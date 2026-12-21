@@ -22,36 +22,26 @@ bool UnitPromotedMomentDispatcher::Initialize() {
                    const int type = static_cast<int>(unit->GetType());
                    const auto player = unit->GetOwner();
                    const int spyType = spy;
-                   if (level != 5) goto check_spy;
-                   if (type == spyType) goto check_spy;
-                   {
-                       constexpr MomentTypes initial = static_cast<MomentTypes>(0x078c91b9);
-                       constexpr MomentTypes repeat = static_cast<MomentTypes>(0xdf3ac57b);
+                   if (level == 5 && type != spyType) {
+                       constexpr MomentTypes initial = MomentTypes::MOMENT_UNIT_HIGH_LEVEL_FIRST;
+                       constexpr MomentTypes repeat = MomentTypes::MOMENT_UNIT_HIGH_LEVEL;
                        Moment moment(HasMoment(initial, player) ? repeat : initial,
                                      player, PlotCoord());
-                       moment.SetExtraData(static_cast<MomentDataTypes>(0xa136e882),
+                       moment.SetExtraData(MomentDataTypes::MOMENT_DATA_UNIT,
                                            static_cast<int>(unit->GetType()));
                        HandleMoment(moment);
-                   }
-                   goto done;
-
-               check_spy:
-                   if (level != 4) goto done;
-                   if (type != spyType) goto done;
-                   {
-                       constexpr MomentTypes initial = static_cast<MomentTypes>(0x382c8608);
-                       constexpr MomentTypes repeat = static_cast<MomentTypes>(0xa91f8d0f);
+                   } else if (level == 4 && type == spyType) {
+                       constexpr MomentTypes initial = MomentTypes::MOMENT_SPY_MAX_LEVEL_FIRST;
+                       constexpr MomentTypes repeat = MomentTypes::MOMENT_SPY_MAX_LEVEL;
                        Moment moment(HasMoment(initial, player) ? repeat : initial,
                                      player, PlotCoord());
-                       moment.SetExtraData(static_cast<MomentDataTypes>(0xa136e882),
+                       moment.SetExtraData(MomentDataTypes::MOMENT_DATA_UNIT,
                                            static_cast<int>(unit->GetType()));
 
                        const auto& name = unit->GetExperience().GetVeteranName();
                        if (name.Compare("") != 0) moment.SetUnitCitizenName(name);
                        HandleMoment(moment);
                    }
-               done:
-                   ;
                });
     }
     return true;

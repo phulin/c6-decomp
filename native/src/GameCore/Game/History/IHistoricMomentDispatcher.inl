@@ -10,6 +10,9 @@ namespace GameCore::Game::History {
 // Linux XP2 RVA 0x29e5680
 // Linux XP2 RVA 0x29e3e20
 // Linux XP2 RVA 0x29e5ad0
+// Linux XP2 RVA 0x29e66a0
+// Linux XP2 RVA 0x29e6f50
+// Linux XP2 RVA 0x29e76a0
 // Linux XP2 RVA 0x29eb750
 // Linux XP2 RVA 0x29eb890
 // Linux XP2 RVA 0x29eb980
