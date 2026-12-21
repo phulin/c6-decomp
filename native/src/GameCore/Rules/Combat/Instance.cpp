@@ -1,6 +1,7 @@
 #include "GameCore/Unit/CombatModifiers.hpp"
 #include "FixedPointT.inl"
 #include <climits>
+#include "Platform/Memory.hpp"
 #include "GameCore/Rules/Combat/Functions.hpp"
 #include "GameCore/Rules/Combat/Instance.hpp"
 #include "GameCore/Combat/Results.hpp"
@@ -27,7 +28,9 @@ namespace GameCore::Rules::Combat {
 
 // Linux XP2 RVA 0x2bd88b0
 bool Instance::IsKindOf(uint type) const {
-    return type == 0 || type == 0x8256dbe1;
+    if (type == 0x8256dbe1) return true;
+    if (!type) return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2bd88d0
@@ -49,7 +52,11 @@ static Instance* ms_pkInstance = nullptr;
 
 // Linux XP2 RVA 0x2bd8820
 IInstance* Create() {
-    if (!ms_pkInstance) ms_pkInstance = new Instance;
+    if (!ms_pkInstance) {
+        ms_pkInstance = new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Rules_Combat.cpp",
+            68, 51, 0) Instance;
+    }
     return ms_pkInstance;
 }
 
@@ -90,9 +97,13 @@ int Instance::GetMinimumCoastalRaidMovement(const Unit::Instance* unit) {
     const int raid = Context::Globals::GetParameters()->COASTAL_RAID_ADVANCED_MOVEMENT_COST();
     const int pillage = Context::Globals::GetParameters()->PILLAGE_ADVANCED_MOVEMENT_COST();
     const int normal = Context::Globals::GetParameters()->PILLAGE_MOVEMENT_COST();
-    int cost = unit->GetCombatModifiers().GetAdvancedCoastalRaid() ? raid : INT_MAX;
-    if (unit->GetCombatModifiers().GetAdvancedPillaging()) cost = std::min(cost, pillage);
-    cost = std::min(cost, normal);
+    int cost = INT_MAX;
+    if (unit->GetCombatModifiers().GetAdvancedCoastalRaid()) cost = raid;
+    cost = std::max(raid, cost);
+    const bool advancedPillaging = unit->GetCombatModifiers().GetAdvancedPillaging();
+    int pillageCost = std::min(cost, pillage);
+    if (!advancedPillaging) pillageCost = cost;
+    cost = std::min(pillageCost, normal);
     return cost == INT_MAX ? unit->GetMaxMoves() : cost;
 }
 
