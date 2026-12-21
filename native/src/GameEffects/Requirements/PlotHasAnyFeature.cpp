@@ -53,8 +53,9 @@ void PlotHasAnyFeature::OnFeatureChanged(const GameCore::Map::Plot::Instance * p
 
 // Linux XP2 RVA 0x23c74b0
 RequirementState PlotHasAnyFeature::TestPlot(const GameCore::Map::Plot::Instance* plot) {
-    return plot && plot->GetFeatureType() != GameCore::FeatureTypes::NO_FEATURE
-        ? RequirementState::Met : RequirementState::NotMet;
+    if (plot && plot->GetFeatureType() != GameCore::FeatureTypes::NO_FEATURE)
+        return RequirementState::Met;
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
