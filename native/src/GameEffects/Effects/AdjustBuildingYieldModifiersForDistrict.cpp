@@ -1,6 +1,7 @@
 #include "FixedPointT.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustBuildingYieldModifiersForDistrict.hpp"
+#include "GameCore/City/Buildings.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/District.hpp"
@@ -31,6 +32,42 @@ bool AdjustBuildingYieldModifiersForDistrict::Initialize(const GameEffects::Effe
     m_Yield = GameCore::YieldTypes(args.GetDefinitionIndex("YieldType",
         GameCore::Definitions::GetYieldDefinitions(), -1));
     return int(m_District) != -1 && int(m_Yield) != -1;
+}
+
+// Linux XP2 RVA 0x23a2350
+bool AdjustBuildingYieldModifiersForDistrict::Apply(GameEffects::CityReference object) {
+    const auto & buildings = GameCore::Definitions::GetBuildingDefinitions();
+    auto building = buildings.begin();
+    const auto end = buildings.end();
+    for (; building != end; ++building) {
+        const auto * definition = *building;
+        if (!definition->GetPrereqDistrict()) continue;
+        if (definition->GetPrereqDistrictReference()->GetCollectionIndex() != static_cast<uint32>(m_District))
+            continue;
+
+        const auto buildingType = static_cast<GameCore::BuildingTypes>(definition->GetCollectionIndex());
+        if (buildingType == GameCore::BuildingTypes(-1)) continue;
+        object->EditBuildings().ChangeYieldModifier(buildingType, m_Yield, m_Amount);
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x23a2400
+bool AdjustBuildingYieldModifiersForDistrict::Remove(GameEffects::CityReference object) {
+    const auto & buildings = GameCore::Definitions::GetBuildingDefinitions();
+    auto building = buildings.begin();
+    const auto end = buildings.end();
+    for (; building != end; ++building) {
+        const auto * definition = *building;
+        if (!definition->GetPrereqDistrict()) continue;
+        if (definition->GetPrereqDistrictReference()->GetCollectionIndex() != static_cast<uint32>(m_District))
+            continue;
+
+        const auto buildingType = static_cast<GameCore::BuildingTypes>(definition->GetCollectionIndex());
+        if (buildingType == GameCore::BuildingTypes(-1)) continue;
+        object->EditBuildings().ChangeYieldModifier(buildingType, m_Yield, static_cast<int>(0u - m_Amount));
+    }
+    return true;
 }
 
 } // namespace GameEffects::Effects
