@@ -16,6 +16,7 @@
 #include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Unit/Operations/Fortify.hpp"
 #include "Localization/String.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Commands {
 
@@ -31,12 +32,16 @@ void HeroTransformUnit::Register() {
 
 // Linux XP2 RVA 0x2d89e20
 HeroTransformUnit* HeroTransformUnit::Create() {
-    return new HeroTransformUnit();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Hero_TransformUnit.cpp",
+        40, 51, 0) HeroTransformUnit();
 }
 
 // Linux XP2 RVA 0x2d8a690
 SharedParameters::InstanceRef HeroTransformUnit::MakeParameters() const {
-    return SharedParameters::InstanceRef(new ClassParameters());
+    return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Hero_TransformUnit.cpp",
+        203, 51, 0) ClassParameters());
 }
 
 // Linux XP2 RVA 0x2d8a8d0
