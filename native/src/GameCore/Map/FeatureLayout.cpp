@@ -19,7 +19,14 @@ namespace GameCore::Map {
 // Linux XP2 RVA 0x2a42840
 void FeatureLayout::Add(uint uiPlotIndex) {
     m_uiLowestPlot = static_cast<std::uint16_t>(uiPlotIndex);
-    for (auto prior : m_kPlots) m_uiLowestPlot = std::min(m_uiLowestPlot, prior);
+    if (m_kPlots.size() != 0) {
+        auto plot = m_kPlots.begin();
+        while (plot != m_kPlots.end()) {
+            const auto prior = *plot;
+            if (prior < m_uiLowestPlot) m_uiLowestPlot = prior;
+            ++plot;
+        }
+    }
     m_kPlots.push_back(static_cast<std::uint16_t>(uiPlotIndex));
 }
 
