@@ -54,13 +54,22 @@ const GameCore::Definition::EmergencyAlliance * Discussion::GetEmergencyReferenc
 
 // Linux XP2 RVA 0x21f45b0
 void Discussion::SetDescription(const char * description) {
-    m_Description = description ? description : "";
+    if (description) {
+        m_Description = description;
+    } else {
+        m_Description.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21f45d0
 void Discussion::SetDiscussionType(const char * discussionType) {
-    m_DiscussionType = discussionType ? discussionType : "";
-    m_DiscussionTypeHash = discussionType ? GameCore::Utilities::MakeHash(discussionType) : 0;
+    if (discussionType) {
+        m_DiscussionType = discussionType;
+        m_DiscussionTypeHash = GameCore::Utilities::MakeHash(discussionType);
+    } else {
+        m_DiscussionType.Empty();
+        m_DiscussionTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x21f4610
@@ -72,13 +81,22 @@ void Discussion::SetEmergencyType(const char * emergencyType) {
 
 // Linux XP2 RVA 0x21f4690
 void Discussion::SetName(const char * name) {
-    m_Name = name ? name : "";
+    if (name) {
+        m_Name = name;
+    } else {
+        m_Name.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21f46b0
 void Discussion::SetProposalType(const char * proposalType) {
-    m_ProposalType = proposalType ? proposalType : "";
-    m_ProposalTypeHash = proposalType ? GameCore::Utilities::MakeHash(proposalType) : 0;
+    if (proposalType) {
+        m_ProposalType = proposalType;
+        m_ProposalTypeHash = GameCore::Utilities::MakeHash(proposalType);
+    } else {
+        m_ProposalType.Empty();
+        m_ProposalTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x228d1d0
@@ -105,7 +123,7 @@ const char * Discussion::GetDescription() const {
 }
 
 // Linux XP2 RVA 0x2c4f9a0
-const char * Discussion::GetEmergencyType() const { return m_EmergencyType ? m_EmergencyType.Get().c_str() : nullptr; }
+const char * Discussion::GetEmergencyType() const { return m_EmergencyType.IsValid() ? m_EmergencyType.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x2c4feb0
 const char * Discussion::GetDiscussionType() const {
