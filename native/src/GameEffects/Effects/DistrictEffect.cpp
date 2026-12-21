@@ -10,9 +10,6 @@ bool DistrictEffect::Remove(GameEffects::DistrictReference district) { return fa
 // Linux XP2 RVA 0x2480e50
 DistrictEffect::DistrictEffect() = default;
 
-// Linux XP2 RVA 0x2434260
-DistrictEffect::~DistrictEffect() = default;
-
 // Linux XP2 RVA 0x2369460
 bool DistrictEffect::Apply(const GameEffects::ModifierObjectReference & object, int) {
     auto* subject = object->QueryInterface<IDistrictInterface>();

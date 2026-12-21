@@ -121,9 +121,6 @@ AdjustUnitStrengthFromCulturalIdentity::~AdjustUnitStrengthFromCulturalIdentity(
 // Linux XP2 RVA 0x2597930
 AllianceEffect::AllianceEffect() = default;
 
-// Linux XP2 RVA 0x24366a0
-AllianceEffect::~AllianceEffect() = default;
-
 // Linux XP2 RVA 0x2436930
 // Linux XP2 RVA 0x2436960
 AlliancePlayersShareSuzerain::~AlliancePlayersShareSuzerain() = default;

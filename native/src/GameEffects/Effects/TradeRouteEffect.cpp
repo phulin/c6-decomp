@@ -31,9 +31,6 @@ bool TradeRouteEffect::Initialize(const GameEffects::EffectParameters &) { retur
 // Linux XP2 RVA 0x2592790
 TradeRouteEffect::TradeRouteEffect() = default;
 
-// Linux XP2 RVA 0x2436f10
-TradeRouteEffect::~TradeRouteEffect() = default;
-
 // Linux XP2 RVA 0x23af6c0
 bool TradeRouteEffect::Apply(const GameEffects::ModifierObjectReference & object, int) {
     auto* subject = object->QueryInterface<ITradeRouteInterface>();
