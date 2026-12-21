@@ -8,16 +8,27 @@
 #include "GameCore/Definition/UnitPromotionClass.hpp"
 #include "GameCore/Definition/Utility.hpp"
 #include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Emergency/Instance.hpp"
 #include "GameCore/Emergency/Manager.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/Religion.hpp"
+#include "GameCore/Map/IInstance.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Religion.hpp"
 #include "GameCore/Player/Techs.hpp"
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/Unit/Manager.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/IEmergencyInterface.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/ModifierObjectReferenceList.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "Types/Vector.inl"
 
 // Linux XP2 RVA 0x23aea30
 bool GameEffects::Effects::GrantReligiousPressureVersusEmergencyMembers::SupportsRemove() const {
@@ -38,6 +49,54 @@ bool GrantReligiousPressureVersusEmergencyMembers::Initialize(const GameEffects:
     m_Owner = parameters.Owner;
     m_Amount = args.GetNumericValue("Amount", 0).AsInt();
     m_Range = args.GetNumericValue("Range", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23ae710
+bool GrantReligiousPressureVersusEmergencyMembers::Apply(GameEffects::CityReference object) {
+    auto & emergencyManager = GameCore::Emergency::Manager::Edit();
+    GameEffects::ModifierObjectReferenceList modifierObjects;
+    auto * emergencyInterface = m_Owner->QueryInterface<GameEffects::IEmergencyInterface>();
+    GameCore::Context::Globals::GetPlayer(object->GetOwner());
+
+    if (!emergencyInterface) return true;
+
+    auto * emergency = emergencyManager.EditEmergency(emergencyInterface->GetEmergency());
+    if (!emergency) return true;
+
+    const auto target = emergency->GetTarget();
+    const auto religion = GameCore::Context::Globals::GetPlayer(target)
+        .GetReligion().GetReligionTypeCreated();
+    if (religion == GameCore::ReligionTypes::NO_RELIGION) return false;
+
+    ::Types::Vector<GameCore::ReligionTypes, ::Types::LinearAlloc::Default<1, 0> > memberReligions;
+    auto member = emergency->GetMemberPlayers();
+    for (; member != emergency->GetMemberPlayersEnd(); ++member) {
+        memberReligions.push_back(GameCore::Context::Globals::GetPlayer(*member)
+            .GetReligion().GetReligionTypeCreated());
+    }
+
+    auto & players = GameCore::Player::Manager::GetInstance().GetWasEverAlive();
+    for (auto * player : players) {
+        auto & cities = player->EditCities();
+        auto city = cities.Begin();
+        for (; city != cities.End(); ++city) {
+            if (GameCore::Context::Globals::GetMap()->GetPlotDistance(
+                    city->GetLocation(), object->GetLocation()) > m_Range) {
+                continue;
+            }
+
+            city->EditReligion().AddReligiousPressure(
+                GameCore::City::FOLLOWER_CHANGE_EMERGENCY, religion,
+                FixedPointT<8>(m_Amount), static_cast<GameCore::PlayerTypes>(-1));
+            for (const auto memberReligion : memberReligions) {
+                if (memberReligion != GameCore::ReligionTypes::NO_RELIGION) {
+                    city->EditReligion().RemovePressureOneReligion(
+                        memberReligion, FixedPointT<8>(m_Amount), emergency->GetTarget());
+                }
+            }
+        }
+    }
     return true;
 }
 
