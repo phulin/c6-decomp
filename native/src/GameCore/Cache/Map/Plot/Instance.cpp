@@ -3,6 +3,7 @@
 #include "GameCore/Map/Region/Instance.hpp"
 #include "GameCore/Map/Plot/CityAttributes.hpp"
 #include "Data/TypedVariantKeyedContainer.hpp"
+#include "Data/TypedVariantVectorMap.hpp"
 #include "GameCore/Cache/Map/Plot/Instance.hpp"
 #include "Data/VariantContainer.hpp"
 #include "GameCore/AI/AiMapChange.hpp"
@@ -132,8 +133,10 @@
 
 namespace GameCore::Cache::Map::Plot {
 
+static ::Data::TypedVariantVectorMap ms_kEmptyProperties;
+
 // Linux XP2 RVA 0x27f7df0
-Instance::Instance() = default;
+Instance::Instance() : m_pkCachedProperties(nullptr) {}
 
 } // namespace GameCore::Cache::Map::Plot
 
@@ -174,6 +177,23 @@ GameCore::Cache::Map::Plot::CityAttributes & Instance::EditCityAttributes() {
     using GameCore::Cache::Map::CityPlots;
     if (!m_iCityAttributeIndex) m_iCityAttributeIndex = static_cast<uint16>(CityPlots::AllocateAttributes());
     return CityPlots::EditAttributes(m_iCityAttributeIndex);
+}
+
+// Linux XP2 RVA 0x27f8bf0
+const GameCore::Map::Plot::Instance::PropertyMap & Instance::GetCachedProperties() const {
+    return m_pkCachedProperties ? *m_pkCachedProperties : ms_kEmptyProperties;
+}
+
+// Linux XP2 RVA 0x27f8c10
+const GameCore::Map::Plot::Instance::PropertyMap & Instance::GetCachedProperties(uint hKey) const {
+    if (m_pkCachedProperties) {
+        auto* variant = m_pkCachedProperties->FindVariant(hKey);
+        if (variant) {
+            auto* properties = static_cast<::Data::TypedVariantKeyedContainer*>(*variant);
+            if (properties) return *properties;
+        }
+    }
+    return ms_kEmptyProperties;
 }
 
 // Linux XP2 RVA 0x2cc9c40
