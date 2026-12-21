@@ -1,3 +1,4 @@
+#include "Types/Vector.inl"
 #include "GameEffects/Effects/AdjustCityYieldChange.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/City/Instance.hpp"

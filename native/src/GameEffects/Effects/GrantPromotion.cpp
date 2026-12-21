@@ -1,3 +1,4 @@
+#include "Types/Vector.inl"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/GrantPromotion.hpp"

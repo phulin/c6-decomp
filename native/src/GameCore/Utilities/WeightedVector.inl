@@ -28,7 +28,8 @@ WeightedVector<T, N>::WeightedElement::WeightedElement() : m_Element(), m_iWeigh
 
 // Linux XP2 template WeightedVector.WeightedElement.WeightedElement
 template<class T, int N>
-WeightedVector<T, N>::WeightedElement::WeightedElement(const WeightedElement&) = default;
+WeightedVector<T, N>::WeightedElement::WeightedElement(const WeightedElement& other)
+    : m_Element(other.m_Element), m_iWeight(other.m_iWeight) {}
 
 // Linux XP2 template WeightedVector.WeightedElement.operator<
 template<class T, int N>
@@ -107,7 +108,10 @@ void WeightedVector<T, N>::StableSortItems() { std::stable_sort(m_pItems.begin()
 template<class T, int N>
 int WeightedVector<T, N>::GetTotalWeight() {
     unsigned total = 0;
-    for (unsigned i = 0; i < m_pItems.size(); ++i) total += m_pItems[i].m_iWeight;
+    for (std::size_t i = 0; i < m_pItems.size(); ++i) {
+        const WeightedElement item(m_pItems[i]);
+        total += item.m_iWeight;
+    }
     return static_cast<int>(total);
 }
 

@@ -1,3 +1,4 @@
+#include "Types/Vector.inl"
 #include "FixedPointT.inl"
 #include "GameEffects/Effects/AdjustGovernmentSlots.hpp"
 #include "GameCore/City/BuildQueue.hpp"
