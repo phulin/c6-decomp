@@ -62,10 +62,12 @@ bool UnitInFormation::OnInitialize(const RequirementParameters& parameters) {
 // Linux XP2 RVA 0x23974e0
 RequirementState UnitInFormation::Test() {
     const auto* view = GetContext()->TryQueryInterface<IUnitInterface>();
-    const auto* unit = view ? view->GetUnit() : nullptr;
-    const auto* formation = unit ? unit->GetFormation() : nullptr;
-    return formation && formation->GetUnitCount() > 1
-        ? RequirementState::Met : RequirementState::NotMet;
+    if (!view) return RequirementState::NotMet;
+    const auto* unit = view->GetUnit();
+    if (!unit) return RequirementState::NotMet;
+    const auto* formation = unit->GetFormation();
+    if (formation && formation->GetUnitCount() > 1) return RequirementState::Met;
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
