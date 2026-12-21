@@ -36,7 +36,7 @@ bool PlayerCapitalCity::GetItems(ModifierObjectReferenceList& items) {
     const auto& roster = player->GetCities();
     for (auto it = roster.Begin(); it != roster.End(); ++it) {
         const auto& city = *it;
-        if (city.IsCapital() && !city.IsDelayedDeath()) items.push_back(MakeObject(&city));
+        if (city.IsCapital() && !city.IsDelayedDeath()) items.emplace_back(MakeObject(&city));
     }
     return true;
 }
@@ -61,14 +61,14 @@ bool PlayerCapitalCity::OnInitialize(const CollectionParameters& parameters) {
 void PlayerCapitalCity::OnPlayerCapitalCityChanged(const GameCore::City::Instance* newCapital) {
     auto* owner = GetOwner()->QueryInterface<IPlayerInterface>();
     const auto id = owner ? owner->GetPlayerId() : GameCore::PlayerTypes::NO_PLAYER;
-    if (id == newCapital->GetOwner()) Invalidate();
+    if (newCapital->GetOwner() == id) Invalidate();
 }
 
 // Linux XP2 RVA 0x23412e0
 void PlayerCapitalCity::OnCityDestroyed(const GameCore::City::Instance* city) {
     auto* owner = GetOwner()->QueryInterface<IPlayerInterface>();
     const auto id = owner ? owner->GetPlayerId() : GameCore::PlayerTypes::NO_PLAYER;
-    if (id == city->GetOwner()) Invalidate();
+    if (city->GetOwner() == id) Invalidate();
 }
 
 } // namespace GameEffects::Collections
