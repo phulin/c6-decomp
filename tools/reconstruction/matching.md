@@ -101,6 +101,11 @@ its callers share `_GameEffects_XP2_All.cpp` (see `0x2326200` and
 `0x237f470`). Clang can then select the same constructor entry point as
 XP2, even when the library exports separate PLT entries for both variants.
 
+GameEffects object queries also share that unit with the interface ID
+getters (see `0x23e9ac0` and `0x2459c00`). The comparison includes the
+corresponding interface definitions so Clang can load GUID constants
+directly. The native code keeps a single definition for each ID.
+
 XP2 likewise compiled the history listener callbacks and their shared
 lookups in `Game_History_MomentHandlers.cpp`. The comparison builds for
 history files calling `Listen` include `IHistoricMomentDispatcher.cpp`

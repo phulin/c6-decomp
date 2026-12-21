@@ -133,6 +133,17 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
                 and processor not in includes
                 and re.search(r"\bArgumentProcessor[ (]", source.read_text())):
             context.extend(["-include", processor])
+        # XP2's object queries see the definitions of the interface GUID
+        # getters in _GameEffects_XP2_All.cpp. Each definition comes from
+        # either a standalone interface file or the event interfaces unit.
+        if source.resolve().parent == ROOT / "native/src/GameEffects/Objects":
+            interfaces = re.findall(r"\b(I\w+Interface)::GetInterfaceTypeId\(", source.read_text())
+            for interface in sorted(set(interfaces)):
+                path = f"GameEffects/{interface}.cpp"
+                if not (ROOT / "native/src" / path).is_file():
+                    path = "GameEffects/EventInterfaces.cpp"
+                if path not in includes and path not in context:
+                    context.extend(["-include", path])
         # XP2's Game_History_MomentHandlers.cpp defines HasMoment et al.
         # alongside the listeners. Their unused receiver disappears at -O1.
         dispatcher = "GameCore/Game/History/IHistoricMomentDispatcher.cpp"
