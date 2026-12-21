@@ -1,6 +1,9 @@
 #include "GameCore/Player/Formations.hpp"
 #include "GameCore/Formation/Instance.hpp"
+#include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "FAutoArchive.hpp"
+#include "FAutoVariableAccess.inl"
 
 #include "RecycledIDContainer.inl"
 
@@ -32,6 +35,21 @@ void Formations::Initialize(GameCore::Player::Instance * pkParent) {
     m_pkParent = pkParent;
 }
 
+// Linux XP2 RVA 0x2b04e20
+GameCore::Formation::Instance * Formations::Create(const uint iUnitID) {
+    GameCore::Formation::Instance * formation = nullptr;
+    const GameCore::IDType id = m_kFormations.Add(&formation);
+    if (formation) {
+        formation->Initialize(m_pkParent);
+        const GameCore::PlayerTypes ownerID = m_pkParent->GetID();
+        CopyAssignment(formation->m_id, id);
+        CopyAssignment(formation->m_eOwner, ownerID);
+        formation->AddUnit(iUnitID);
+        formation->GetAutoArchive().SetID(formation->GetComponentID().GetBits());
+    }
+    return formation;
+}
+
 // Linux XP2 RVA 0x2b04ed0
 GameCore::Formation::Instance * Formations::CreateAt(GameCore::IDType listID) {
     return m_kFormations.AddAt(listID);
@@ -54,7 +72,10 @@ RecycledIDContainer<GameCore::Formation::Instance, 8, 16>::iterator Formations::
 
 // Linux XP2 RVA 0x2b04ee0
 void Formations::Destroy(Formation::Instance* formation) {
-    if (formation) m_kFormations.Remove(formation->GetID());
+    if (formation) {
+        const auto id = formation->GetID();
+        m_kFormations.Remove(id);
+    }
 }
 
 } // namespace GameCore::Player
