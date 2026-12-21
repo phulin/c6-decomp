@@ -27,7 +27,6 @@ bool CollectionAnyMet::GetProgress(int& current, int& total) const {
     double best = -1.0;
     for (const auto& item : items) {
         auto set = std::get<1>(item);
-        if (!set) continue;
         int value = 0, maximum = 0;
         if (!set->GetProgress(value, maximum)) {
             maximum = 1;
