@@ -1,10 +1,13 @@
 #include "FixedPointT.inl"
 #include "GameEffects/Effects/AdjustAllUnitsPurchaseCost.hpp"
 #include "GameCore/City/Instance.hpp"
+#include "GameCore/City/Gold.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Terrain.hpp"
 #include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/Utility.hpp"
+#include "GameCore/Definitions/GetUnitDefinitions.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Unit/Operations/HarvestResource.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
@@ -26,6 +29,57 @@ bool AdjustAllUnitsPurchaseCost::Initialize(const GameEffects::EffectParameters 
     m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
     m_UnitDomain = args.GetStringValue("UnitDomain", "");
     m_bCivilian = args.GetBooleanValue("IncludeCivilian", false);
+    return true;
+}
+
+// Linux XP2 RVA 0x23cd620
+bool AdjustAllUnitsPurchaseCost::Apply(GameEffects::CityReference object) {
+    const auto & units = GameCore::Definitions::GetUnitDefinitions();
+    auto it = units.begin();
+    const auto end = units.end();
+    while (it != end) {
+        const auto unitIndex = (*it)->GetCollectionIndex();
+        if (unitIndex != UINT32_MAX) {
+            const auto * domain = (*it)->GetDomain();
+            if (domain && (m_UnitDomain == domain || m_UnitDomain == ""
+                           || m_UnitDomain == "DOMAIN_ALL")) {
+                if (GameCore::Definition::Utility::NameToFormationClassType(
+                        (*it)->GetFormationClassHash())
+                        != GameCore::FormationClassTypes::FORMATION_CLASS_CIVILIAN
+                    || m_bCivilian) {
+                    object->EditGold().ChangeUnitCostModifier(
+                        GameCore::UnitTypes(unitIndex), m_iAmount);
+                }
+            }
+        }
+        ++it;
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x23cd7e0
+bool AdjustAllUnitsPurchaseCost::Remove(GameEffects::CityReference object) {
+    const auto & units = GameCore::Definitions::GetUnitDefinitions();
+    auto it = units.begin();
+    const auto end = units.end();
+    while (it != end) {
+        const auto unitIndex = (*it)->GetCollectionIndex();
+        if (unitIndex != UINT32_MAX) {
+            const auto * domain = (*it)->GetDomain();
+            if (domain && (m_UnitDomain == domain || m_UnitDomain == ""
+                           || m_UnitDomain == "DOMAIN_ALL")) {
+                if (GameCore::Definition::Utility::NameToFormationClassType(
+                        (*it)->GetFormationClassHash())
+                        != GameCore::FormationClassTypes::FORMATION_CLASS_CIVILIAN
+                    || m_bCivilian) {
+                    object->EditGold().ChangeUnitCostModifier(
+                        GameCore::UnitTypes(unitIndex),
+                        static_cast<int>(0u - static_cast<unsigned int>(m_iAmount)));
+                }
+            }
+        }
+        ++it;
+    }
     return true;
 }
 
