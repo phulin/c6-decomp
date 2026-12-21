@@ -35,13 +35,15 @@
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/Utilities/WeightedVector.hpp"
 
+#include <algorithm>
+
 namespace GameCore::Congress {
 
 // Linux XP2 RVA 0x2c4e2a0
 Policy::Policy() : iActivatedTurn(-1), eTargetItem(-1), ePassed(-1) {
     (void)Player::Manager::GetInstance();
     if (Player::Manager::HasInstance())
-        for (int& votes : iPlayerVotes) votes = 0;
+        std::fill(iPlayerVotes.begin(), iPlayerVotes.end(), 0);
 }
 
 } // namespace GameCore::Congress
@@ -56,7 +58,10 @@ namespace GameCore::Congress {
 
 // Linux XP2 RVA 0x2c4e310
 bool Policy::HasPlayerInteractedWith(PlayerTypes player) const {
-    return !IsVotingAllowed() || GetPlayerVotes(player) != 0;
+    if (!IsVotingAllowed()) return true;
+    const int index = static_cast<int>(player);
+    if (index < 0 || index >= static_cast<int>(iPlayerVotes.size())) return false;
+    return iPlayerVotes[index] != 0;
 }
 
 // Linux XP2 RVA 0x2c4e360
@@ -66,14 +71,15 @@ bool Policy::IsNew() const {
 
 // Linux XP2 RVA 0x280cf20
 int Policy::GetPlayerVotes(PlayerTypes player) const {
-    const auto index = static_cast<uint>(player);
-    return index < iPlayerVotes.size() ? iPlayerVotes[index] : 0;
+    const int index = static_cast<int>(player);
+    if (index < 0 || index >= static_cast<int>(iPlayerVotes.size())) return 0;
+    return iPlayerVotes[index];
 }
 
 // Linux XP2 RVA 0x2c4e380
 bool Policy::SetPlayerVotes(PlayerTypes voter, int votes) {
-    const auto index = static_cast<uint>(voter);
-    if (index >= iPlayerVotes.size()) return false;
+    const int index = static_cast<int>(voter);
+    if (index < 0 || index >= static_cast<int>(iPlayerVotes.size())) return false;
     iPlayerVotes[index] = votes;
     return true;
 }
