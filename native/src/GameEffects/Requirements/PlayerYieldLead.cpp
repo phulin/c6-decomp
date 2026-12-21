@@ -3,8 +3,12 @@
 #include "GameCore/City/Buildings.hpp"
 #include "GameCore/City/Culture.hpp"
 #include "GameCore/City/Instance.hpp"
+#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
+#include "GameCore/Game/Signals.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/Message/Signal.inl"
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Instance.hpp"
@@ -19,6 +23,8 @@
 #include "GameEffects/IPlayerInterface.hpp"
 #include "FixedPointT.inl"
 
+#include <cstdlib>
+
 namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x2389a30
@@ -26,6 +32,23 @@ const char * PlayerYieldLead::GetTypeName() { return "REQUIREMENT_PLAYER_YIELD_L
 
 // Linux XP2 RVA 0x2389a40
 void PlayerYieldLead::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2389a50
+bool PlayerYieldLead::OnInitialize(const GameEffects::RequirementParameters & parameters) {
+    const GameEffects::ArgumentProcessor args(parameters);
+    m_MinimumDelta = std::abs(
+        args.GetNumericValue("MinimumDelta", GameEffects::ArgumentNumeric(5)).AsInt());
+    m_YieldType = GameCore::YieldTypes(args.GetDefinitionIndex(
+        "YieldType", GameCore::Definitions::GetYieldDefinitions(), UINT32_MAX));
+    m_YieldRatio = args.GetNumericValue(
+        "YieldRatio", GameEffects::ArgumentNumeric(0)).AsFloat();
+    m_OnPlayerTurnStartHandle = parameters.GameEffects.GetSignals().OnPlayerTurnStarted.Subscribe(
+        // Linux XP2 RVA 0x24054e0
+        [this](GameCore::Player::Instance * player) {
+            if (player) OnTurnStart(player);
+        });
+    return true;
+}
 
 // Linux XP2 RVA 0x2389c10
 // Linux XP2 RVA 0x2389c70
