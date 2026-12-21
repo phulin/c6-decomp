@@ -198,12 +198,13 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
                 and re.search(r"\bArgumentProcessor[ (]", source.read_text())):
             context.extend(["-include", processor])
         # _GameEffects_XP2_All.cpp includes the final accessors for both
-        # requirement bases. In 0x2386fd0 and 0x23886d0 calling GetSubject
-        # cannot throw after the first shared_ptr copy.
+        # requirement bases. XP2 omits cleanup for GetSubject both when
+        # it follows GetContext (0x2386fd0) and when used alone during
+        # initialization (0x2389490, 0x2377770).
         if source.resolve().parent == ROOT / "native/src/GameEffects/Requirements":
             body = source.read_text()
             header = tree / "include/GameEffects/Requirements" / source.with_suffix(".hpp").name
-            if "GetSubject(" in body and "GetContext(" in body and header.is_file():
+            if "GetSubject(" in body and header.is_file():
                 declaration = header.read_text()
                 for base in ("ConstRequirement", "SimpleRequirement"):
                     definition = f"GameEffects/Requirements/{base}.cpp"
