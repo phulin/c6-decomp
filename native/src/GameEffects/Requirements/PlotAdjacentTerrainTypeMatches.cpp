@@ -1,5 +1,11 @@
 #include "GameEffects/Requirements/PlotAdjacentTerrainTypeMatches.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameCore/Player/CityID.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/Instance.hpp"
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
@@ -20,6 +26,25 @@ PlotAdjacentTerrainTypeMatches::~PlotAdjacentTerrainTypeMatches() {
 // Linux XP2 RVA 0x23c4c30
 const char* PlotAdjacentTerrainTypeMatches::GetTypeName() {
     return "REQUIREMENT_PLOT_ADJACENT_TERRAIN_TYPE_MATCHES";
+}
+
+// Linux XP2 RVA 0x23c4c50
+bool PlotAdjacentTerrainTypeMatches::AdjacentPlotRequirement_OnInitialize(
+    const GameEffects::RequirementParameters& parameters) {
+    GameEffects::ArgumentProcessor arguments(parameters);
+    m_eTerrainType = static_cast<GameCore::TerrainTypes>(arguments.GetDefinitionIndex(
+        "TerrainType", GameCore::Definitions::GetTerrainDefinitions(), -1));
+
+    auto& signals = parameters.GameEffects.GetSignals();
+    const std::weak_ptr<PlotAdjacentTerrainTypeMatches> weak =
+        std::static_pointer_cast<PlotAdjacentTerrainTypeMatches>(shared_from_this());
+    // Linux XP2 RVA 0x24172d0
+    const auto onPlotAnnexed = [weak](GameCore::PlayerTypes, GameCore::City::Instance*,
+                                      GameCore::Map::Plot::Instance* plot, GameCore::Player::CityID) {
+        if (const auto locked = weak.lock()) locked->OnPlotChanged(plot);
+    };
+    m_PlotAnnexedHandle = signals.OnPlotAnnexed.Subscribe(onPlotAnnexed);
+    return true;
 }
 
 // Linux XP2 RVA 0x23c4f30
