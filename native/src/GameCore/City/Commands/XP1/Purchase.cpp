@@ -11,11 +11,16 @@
 #include "GameCore/SharedParameters/Instance.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::City::Commands::XP1 {
 
 // Linux XP2 RVA 0x2820690
-GameCore::City::Commands::XP1::Purchase * Purchase::Create() { return new Purchase(); }
+GameCore::City::Commands::XP1::Purchase * Purchase::Create() {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP1/CityCommands/XP1_City_Commands_Purchase.cpp",
+        38, 51, 0) Purchase();
+}
 
 // Linux XP2 RVA 0x2820700
 Purchase::Purchase() = default;
@@ -27,7 +32,9 @@ void Purchase::Register() {
 
 // Linux XP2 RVA 0x2821220
 SharedParameters::InstanceRef Purchase::MakeParameters() const {
-    return SharedParameters::InstanceRef(new ClassParameters());
+    return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP1/CityCommands/XP1_City_Commands_Purchase.cpp",
+        371, 51, 0) ClassParameters());
 }
 
 // Linux XP2 RVA 0x28212b0
@@ -61,7 +68,7 @@ bool Purchase::MakeRequest(GameCore::DistrictTypes eDistrictType, const GameCore
     if (!handler) return false;
     pkRequest->eCommand = handler->GetType();
     pkRequest->pkParameters = handler->MakeParameters();
-    handler->SetParameters(eDistrictType, kLocation, pkRequest->pkParameters.get());
+    handler->SetParameters(eDistrictType, pkRequest->pkParameters.get());
     return true;
 }
 
