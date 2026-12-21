@@ -1,7 +1,14 @@
 #include "GameCore/Messages/CivicsCommand.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Processor.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.hpp"
 #include "Platform/Memory.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include "Serialization/Enum.inl"
 #include "GameCore/Messages/BaseMessage.inl"
 #include "GameCore/PlayerCulture/Reflection/SlotValuePair.hpp"
 #include "Types/Vector.inl"
@@ -18,6 +25,72 @@ const char* CivicsCommand::ms_szIntanceName = "CivicsCommand";
 // Linux XP2 RVA 0x2d21990
 CivicsCommand::CivicsCommand() : BaseMessage(HashValue, GetInstanceName()) {}
 
+// Linux XP2 RVA 0x2d21a00
+CivicsCommand::CivicsCommand(GameCore::PlayerTypes ePlayer,
+                             CivicsCommandType eCivicsCommand,
+                             int iData1, int iData2)
+    : BaseMessage(HashValue, GetInstanceName()),
+      m_ePlayer(ePlayer), m_eCommand(eCivicsCommand),
+      m_iData1(iData1), m_iData2(iData2) {}
+
+// Linux XP2 RVA 0x2d21a90
+CivicsCommand::CivicsCommand(
+    GameCore::PlayerTypes ePlayer, CivicsCommandType eCivicsCommand,
+    const SlotArray& kClear, const SlotValueArray& kAdd)
+    : BaseMessage(HashValue, GetInstanceName()),
+      m_ePlayer(ePlayer), m_eCommand(eCivicsCommand), m_iData1(-1),
+      m_iData2(-1), m_kClear(kClear), m_kAdd(kAdd) {}
+
+// Linux XP2 RVA 0x2d21b20
+void CivicsCommand::Execute() const {
+    if (static_cast<unsigned int>(m_ePlayer) > 63u) return;
+
+    GameCore::Player::Instance& player =
+        GameCore::Context::Globals::EditPlayer(m_ePlayer);
+    GameCore::Player::Culture& culture = player.EditCulture();
+    bool policyChanged = false;
+    switch (m_eCommand) {
+    case ENACT_POLICY:
+        culture.SlotPolicy(GameCore::PolicyTypes(m_iData1), m_iData2);
+        policyChanged = true;
+        break;
+    case CHANGE_GOVERNMENT:
+        culture.SetCurrentGovernment(GameCore::GovernmentTypes(m_iData1));
+        break;
+    case CLEAR_POLICY_SLOT:
+        culture.ClearPolicySlot(m_iData1);
+        policyChanged = true;
+        break;
+    case MULTI_POLICY_CHANGE: {
+        GameCore::Reporting::Event::BeginBlock(0xd559f80du);
+        auto slot = m_kClear.begin();
+        const auto clearEnd = m_kClear.end();
+        for (; slot != clearEnd; ++slot) {
+            culture.ClearPolicySlot(*slot);
+            policyChanged = true;
+        }
+        auto pair = m_kAdd.begin();
+        const auto addEnd = m_kAdd.end();
+        for (; pair != addEnd; ++pair) {
+            if (culture.SlotPolicy(
+                    static_cast<GameCore::PolicyTypes>(
+                        static_cast<unsigned int>(pair->id)),
+                    pair->index)) {
+                policyChanged = true;
+            }
+        }
+        GameCore::Reporting::Event::EndBlock(0xd559f80du);
+        GameCore::Reporting::Event::Send(
+            GameCore::Reporting::Event::Type(0xd559f80du),
+            static_cast<int>(m_ePlayer));
+        break;
+    }
+    }
+
+    if (policyChanged) culture.SetPolicyChangeMade(true);
+    if (player.IsHuman()) GameCore::Player::Processor::Update(player);
+}
+
 // Linux XP2 RVA 0x2d21fd0
 const char * CivicsCommand::GetInstanceName() { return ms_szIntanceName; }
 
@@ -28,4 +101,78 @@ BaseMessage* CivicsCommand::CreateMessage() {
                 41, 51, 0) CivicsCommand();
 }
 
+// Linux XP2 RVA 0x2d21cc0
+void CivicsCommand::PutInBufferBody(Serialization::OStream& kStream) const {
+    Serialization::EnumToStream(kStream, m_ePlayer);
+    Serialization::EnumToStream(kStream, m_eCommand);
+    kStream << m_iData1;
+    kStream << m_iData2;
+
+    {
+        uint count = m_kClear.size();
+        kStream << count;
+    }
+    auto slot = m_kClear.begin();
+    const auto clearEnd = m_kClear.end();
+    for (; slot != clearEnd; ++slot) {
+        int value = *slot;
+        kStream << value;
+    }
+
+    {
+        uint count = m_kAdd.size();
+        kStream << count;
+    }
+    auto pair = m_kAdd.begin();
+    const auto addEnd = m_kAdd.end();
+    for (; pair != addEnd; ++pair) {
+        uint id = pair->id;
+        kStream << id;
+        kStream << pair->index;
+    }
+}
+
+// Linux XP2 RVA 0x2d21de0
+void CivicsCommand::SetFromBufferBody(Serialization::IStream& kStream) {
+    Serialization::EnumFromStream(kStream, m_ePlayer);
+    Serialization::EnumFromStream(kStream, m_eCommand);
+    kStream >> m_iData1;
+    kStream >> m_iData2;
+
+    m_kClear.clear();
+    uint count;
+    kStream >> count;
+    if (count) {
+        m_kClear.reserve(count);
+        while (count--) {
+            int slot;
+            kStream >> slot;
+            m_kClear.push_back(slot);
+        }
+    }
+
+    m_kAdd.clear();
+    kStream >> count;
+    if (count) {
+        m_kAdd.reserve(count);
+        while (count--) {
+            uint id;
+            int index;
+            kStream >> id;
+            kStream >> index;
+            GameCore::PlayerCulture::Reflection::SlotValuePair pair(
+                GameCore::HashID(id), index);
+            m_kAdd.push_back(std::move(pair));
+        }
+    }
+}
+
 } // namespace GameCore::Messages
+
+namespace GameCore::PlayerCulture::Reflection {
+
+// Linux XP2 RVA 0x27a1030
+SlotValuePair::SlotValuePair(GameCore::HashID vid, int vindex)
+    : id(vid), index(vindex) {}
+
+} // namespace GameCore::PlayerCulture::Reflection
