@@ -5,6 +5,10 @@
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Commands/Types/TypeHash.hpp"
 #include "GameCore/Unit/Commands/Manager.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Formations.hpp"
+#include "GameCore/Unit/Placement.hpp"
 #include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Commands {
@@ -32,6 +36,14 @@ bool ExitFormation::CanStart(const GameCore::Unit::Instance* pkUnit, const Comma
         if (pkUnit->GetFormation()->GetUnitCount() > 1) return true;
     }
     return false;
+}
+
+// Linux XP2 RVA 0x2d83290
+void ExitFormation::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
+    pkUnit->EditFormation()->RemoveUnit(pkUnit->GetID());
+    GameCore::Context::Globals::EditPlayer(pkUnit->GetOwner()).EditFormations().Create(pkUnit->GetID());
+    GameCore::Unit::Placement::Set(pkUnit, pkUnit->GetLocation(), 1, 0);
+    BaseHandler::Start(pkUnit, kCommand);
 }
 
 // Linux XP2 RVA 0x2d83220
