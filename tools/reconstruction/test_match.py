@@ -10,7 +10,7 @@ from unittest.mock import patch
 from match import identify, summarize
 from match_build import ROOT, inline_overlay
 from match_diff import difference
-from match_elf import (GOTPCREL, PC32, PLT32, Elf, Object, Relocation, Symbol, abi_peer,
+from match_elf import (GOTPCREL, PC32, PLT32, Elf, Image, Object, Relocation, Symbol, abi_peer,
                        closure_key, closure_table, compare, linked_aliases, verified_peer)
 
 
@@ -58,6 +58,18 @@ class MatcherTest(unittest.TestCase):
         self.assertEqual(self.resolve(99, 0x1000).status, "unresolved")
         self.code = b"\xe9" + self.code[1:]
         self.assertEqual(self.check().status, "different")
+
+    def test_allocator_path_diagnostics_respect_rodata_bounds(self):
+        image = Image.__new__(Image)
+        image.data = b"..\0../Unit Commands/Airlift.cpp\0Other.cpp\0"
+        sec = SimpleNamespace(address=0x3000, offset=3, size=len(image.data) - 4)
+        image.named = {".rodata": sec}
+        self.assertEqual(image.source_path(0x3000), "../Unit Commands/Airlift.cpp")
+        self.assertIsNone(image.source_path(0x2fff))
+        self.assertIsNone(image.source_path(0x3000 + sec.size - len("Other.cpp")))
+        self.original = b"\x48\x8d\x15" + struct.pack("<i", 0x3000 - self.rva - 7)
+        diff = difference(self.check(), self.rva, {}, source_path=image.source_path)
+        self.assertIn('"../Unit Commands/Airlift.cpp"', diff)
 
     def test_pool_reference_requires_literal_bytes(self):
         self.obj.literal = lambda s: b"x\0"

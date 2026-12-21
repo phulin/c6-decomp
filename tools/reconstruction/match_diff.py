@@ -41,7 +41,7 @@ def inline_frames(image, code, base):
     return list(frames.values())
 
 
-def listing(code, base, labels, unknown):
+def listing(code, base, labels, unknown, source_path=None):
     lines = []
     for pos, size, asm in instructions(code, base):
         for i in range(pos, pos + size):
@@ -54,15 +54,17 @@ def listing(code, base, labels, unknown):
                 addr = int(dest[1], 16)
                 if addr in labels:
                     asm += "  " + labels[addr]
+                elif source_path and asm.startswith("lea ") and (path := source_path(addr)):
+                    asm += '  "' + path + '"'
                 elif base <= addr < base + len(code):
                     asm = asm[:dest.start(1)-2] + f"+0x{addr-base:x}"
         lines.append(asm)
     return lines
 
 
-def difference(result, rva, labels, limit=48):
-    old = listing(result.original, rva, labels, {})
-    new = listing(result.candidate, rva, labels, result.unresolved)
+def difference(result, rva, labels, limit=48, source_path=None):
+    old = listing(result.original, rva, labels, {}, source_path)
+    new = listing(result.candidate, rva, labels, result.unresolved, source_path)
     delta = list(unified_diff(old, new, "XP2", "candidate", n=2, lineterm=""))
     if not delta:
         return "Instruction text agrees. Inspect differing encodings."

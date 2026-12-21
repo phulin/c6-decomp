@@ -211,6 +211,20 @@ class Image(Elf):
             self.units[address] = match[1].rsplit("/", 1)[-1] if match else None
         return self.units[address]
 
+    def source_path(self, address):
+        """Render only bounded, NUL-terminated source filenames from XP2 rodata."""
+        sec = self.named[".rodata"]
+        offset = address - sec.address
+        if not 0 <= offset < sec.size:
+            return None
+        pos = sec.offset + offset
+        end = self.data.find(b"\0", pos, min(pos + 512, sec.offset + sec.size))
+        if end > pos:
+            path = self.data[pos:end]
+            if re.fullmatch(rb"[A-Za-z0-9_ ./+-]+\.(?:cpp|h|hpp|inl)", path):
+                return path.decode("ascii")
+        return None
+
     def literal_matches(self, address, literal):
         sec = self.named[".rodata"]
         start = address - sec.address
