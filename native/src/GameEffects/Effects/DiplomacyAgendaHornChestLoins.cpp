@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/DiplomacyAgendaHornChestLoins.hpp"
 #include "FixedPointT.hpp"

@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameEffects/Effects/AdjustCityIdentityPressureFromAges.hpp"
 #include "GameCore/City/CulturalIdentity.hpp"
 #include "GameCore/City/Instance.hpp"

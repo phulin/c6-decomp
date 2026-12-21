@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Player/Instance.hpp"

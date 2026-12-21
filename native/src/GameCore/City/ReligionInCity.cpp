@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/City/ReligionInCity.hpp"
 
 namespace GameCore::City {

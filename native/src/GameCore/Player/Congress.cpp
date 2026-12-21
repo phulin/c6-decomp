@@ -1,3 +1,4 @@
+#include "GameCore/ParentPtr.inl"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Player/Congress.hpp"
 #include "GameCore/Player/Manager.hpp"

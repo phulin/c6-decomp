@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameEffects/Effects/DiplomacyConvertCity.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"

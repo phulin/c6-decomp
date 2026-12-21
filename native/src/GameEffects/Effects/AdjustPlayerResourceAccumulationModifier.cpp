@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
 #include "GameEffects/Effects/AdjustPlayerResourceAccumulationModifier.hpp"

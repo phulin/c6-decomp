@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/Cache/Unit/Instance.hpp"
 #include "GameCore/Cache/Game/EventStream/GamePauseEntry.hpp"
 #include "GameCore/Cache/Unit/EventStream/Entry.hpp"

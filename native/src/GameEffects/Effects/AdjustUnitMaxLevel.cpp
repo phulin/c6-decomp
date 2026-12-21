@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/AdjustUnitMaxLevel.hpp"
 #include "FixedPointT.hpp"

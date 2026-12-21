@@ -1,3 +1,4 @@
+#include "Types/Vector.inl"
 #include "GameCore/City/CManager.hpp"
 #include "GameCore/Map/Plot/CityAttributes.hpp"
 #include "GameCore/Definition/Utility.hpp"

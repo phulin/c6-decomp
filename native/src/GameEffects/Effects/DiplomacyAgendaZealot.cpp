@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/Religion.hpp"

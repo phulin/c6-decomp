@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/City/Districts.hpp"
 #include "GameEffects/Effects/AdjustCityExtraDistricts.hpp"
 #include "GameCore/City/Instance.hpp"

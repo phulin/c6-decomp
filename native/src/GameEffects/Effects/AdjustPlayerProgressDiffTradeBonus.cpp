@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/AdjustPlayerProgressDiffTradeBonus.hpp"
 #include "GameCore/City/Instance.hpp"

@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameEffects/Effects/AdjustCityGreatPersonPointsModifier.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Era.hpp"

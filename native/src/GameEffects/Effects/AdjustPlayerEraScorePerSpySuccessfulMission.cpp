@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameEffects/Effects/AdjustPlayerEraScorePerSpySuccessfulMission.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Eras.hpp"

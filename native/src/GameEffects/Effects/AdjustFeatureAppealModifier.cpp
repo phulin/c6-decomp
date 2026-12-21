@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/City/Growth.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustFeatureAppealModifier.hpp"

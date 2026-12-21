@@ -1,3 +1,4 @@
+#include "Types/Vector.inl"
 #include "GameCore/Lua/IGameClimate.hpp"
 #include "GameCore/Game/Climate/ClimateData.hpp"
 #include "GameCore/Game/Climate/Manager.hpp"

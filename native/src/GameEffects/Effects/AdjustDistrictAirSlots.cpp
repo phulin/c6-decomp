@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameEffects/Effects/AdjustDistrictAirSlots.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/City/Instance.hpp"

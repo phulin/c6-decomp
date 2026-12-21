@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/Shared/GameSummaryRepository.hpp"
 
 namespace GameCore::Shared {

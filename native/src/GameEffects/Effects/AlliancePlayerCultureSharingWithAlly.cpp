@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameEffects/Effects/AlliancePlayerCultureSharingWithAlly.hpp"
 #include "GameCore/City/Culture.hpp"
 #include "GameCore/Definition/Unit.hpp"

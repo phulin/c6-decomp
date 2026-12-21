@@ -1,3 +1,4 @@
+#include "Types/Vector.inl"
 #include "GameCore/Player/CapturedSpy.hpp"
 #include "AutoVariableString.hpp"
 

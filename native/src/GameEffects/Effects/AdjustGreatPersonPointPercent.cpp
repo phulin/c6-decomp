@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/Player/GreatPeoplePoints.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Definitions/Functions.hpp"

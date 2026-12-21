@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/Cache/Player/Influence.hpp"
 #include "GameCore/Cache/Player/Instance.hpp"
 #include "GameCore/Cache/PlayerInfluence/EventStream/Entry.hpp"

@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/Player/Influence.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Definitions/Functions.hpp"

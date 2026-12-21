@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/Cache/Player/GreatPeoplePoints.hpp"
 #include "GameCore/Cache/Player/Instance.hpp"
 #include "GameCore/Cache/PlayerGreatPeoplePoints/EventStream/Entry.hpp"

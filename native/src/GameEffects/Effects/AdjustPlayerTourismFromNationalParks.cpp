@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/AdjustPlayerTourismFromNationalParks.hpp"

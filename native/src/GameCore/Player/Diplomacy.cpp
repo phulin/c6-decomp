@@ -1,3 +1,5 @@
+#include "FixedPointT.inl"
+#include "GameCore/ParentPtr.inl"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/BannedDiploActionsSpecificCivilizations.hpp"

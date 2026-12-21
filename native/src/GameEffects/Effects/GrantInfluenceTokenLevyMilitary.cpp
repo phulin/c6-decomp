@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameEffects/Effects/GrantInfluenceTokenLevyMilitary.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Definition/District.hpp"

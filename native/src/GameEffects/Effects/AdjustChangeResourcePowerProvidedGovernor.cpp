@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/Governor/Instance.hpp"
 #include "GameEffects/Effects/AdjustChangeResourcePowerProvidedGovernor.hpp"
 #include "GameCore/City/Gold.hpp"

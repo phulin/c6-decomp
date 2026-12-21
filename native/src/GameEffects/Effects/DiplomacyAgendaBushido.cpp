@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/DiplomacyAgendaBushido.hpp"

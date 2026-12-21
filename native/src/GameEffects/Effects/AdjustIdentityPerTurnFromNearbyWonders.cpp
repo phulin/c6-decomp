@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameEffects/Effects/AdjustIdentityPerTurnFromNearbyWonders.hpp"
 #include "GameCore/City/CulturalIdentity.hpp"
 #include "GameCore/City/Instance.hpp"

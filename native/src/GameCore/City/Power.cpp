@@ -1,3 +1,5 @@
+#include "FixedPointT.inl"
+#include "GameCore/ParentPtr.inl"
 #include "GameCore/City/Power.hpp"
 #include "AutoVariableString.hpp"
 #include "GameCore/AI/ValueManager.hpp"

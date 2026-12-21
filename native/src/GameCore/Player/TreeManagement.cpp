@@ -1,3 +1,4 @@
+#include "Types/Vector.inl"
 #include "GameCore/Player/TreeManagement.hpp"
 #include "AutoVariableString.hpp"
 

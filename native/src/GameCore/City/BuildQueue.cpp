@@ -1,3 +1,5 @@
+#include "GameCore/ParentPtr.inl"
+#include "Types/Vector.inl"
 #include "GameCore/Definition/DefinitionCollection.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Player/Manager.hpp"

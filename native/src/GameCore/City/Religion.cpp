@@ -1,3 +1,5 @@
+#include "GameCore/ParentPtr.inl"
+#include "Types/Vector.inl"
 #include "GameCore/City/Buildings.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/Definition/Building.hpp"

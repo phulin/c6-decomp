@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameEffects/Effects/AdjustPlayerCityTiles.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Definition/District.hpp"

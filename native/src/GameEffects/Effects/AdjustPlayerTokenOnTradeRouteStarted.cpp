@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameEffects/Effects/AdjustPlayerTokenOnTradeRouteStarted.hpp"
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"

@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Player/Influence.hpp"
 #include "GameCore/Context/Globals.hpp"

@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Units.hpp"
 #include "GameEffects/Effects/AdjustPlayerRockBandUnitAlbumSales.hpp"

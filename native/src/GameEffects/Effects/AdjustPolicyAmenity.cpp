@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/City/Growth.hpp"
 #include "GameEffects/Effects/AdjustPolicyAmenity.hpp"
 #include "GameCore/City/Districts.hpp"

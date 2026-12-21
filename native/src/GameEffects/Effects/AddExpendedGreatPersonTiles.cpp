@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/City/Culture.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/AddExpendedGreatPersonTiles.hpp"

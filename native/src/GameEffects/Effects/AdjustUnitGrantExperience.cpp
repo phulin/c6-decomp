@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/AdjustUnitGrantExperience.hpp"
 #include "GameCore/AI/ValueManager.hpp"

@@ -1,3 +1,4 @@
+#include "Types/Vector.inl"
 #include "GameCore/Reporting/Notification/ConsiderCongress.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Instance.hpp"

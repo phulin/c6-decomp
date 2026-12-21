@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/GrantCityOwnerInfluenceTokenWonder.hpp"
 #include "FixedPointT.hpp"

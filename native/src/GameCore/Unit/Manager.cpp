@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Configuration/Game/Instance.hpp"
 #include "GameCore/Context/Instance.hpp"

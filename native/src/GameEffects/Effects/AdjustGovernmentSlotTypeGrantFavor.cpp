@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustGovernmentSlotTypeGrantFavor.hpp"
 #include "GameCore/Definition/Building.hpp"

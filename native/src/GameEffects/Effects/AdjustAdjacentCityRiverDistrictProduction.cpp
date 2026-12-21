@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameEffects/Effects/AdjustAdjacentCityRiverDistrictProduction.hpp"
 #include "GameCore/City/Instance.hpp"

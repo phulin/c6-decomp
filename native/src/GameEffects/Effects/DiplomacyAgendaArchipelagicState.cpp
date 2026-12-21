@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameEffects/Effects/DiplomacyAgendaArchipelagicState.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/City/Instance.hpp"

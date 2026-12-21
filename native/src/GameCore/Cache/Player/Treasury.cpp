@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/Cache/Player/Treasury.hpp"
 #include "GameCore/Cache/City/EventStream/Manager.hpp"
 #include "GameCore/Cache/Player/Instance.hpp"

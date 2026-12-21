@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameEffects/Effects/DiplomacyAgendaMagnificences.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/Definition/Utility.hpp"

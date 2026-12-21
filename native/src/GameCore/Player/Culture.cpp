@@ -1,3 +1,6 @@
+#include "FixedPointT.inl"
+#include "GameCore/ParentPtr.inl"
+#include "Types/Vector.inl"
 #include "GameCore/Player/TourismLocation.hpp"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Definitions/Functions.hpp"

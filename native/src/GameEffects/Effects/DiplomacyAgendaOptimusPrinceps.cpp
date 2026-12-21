@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameEffects/Effects/DiplomacyAgendaOptimusPrinceps.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"

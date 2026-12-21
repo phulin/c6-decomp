@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameEffects/Effects/DiplomacyAgendaKaitiakitanga.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/Game/Climate/Manager.hpp"

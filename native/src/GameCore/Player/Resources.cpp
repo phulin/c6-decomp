@@ -1,3 +1,5 @@
+#include "FixedPointT.inl"
+#include "GameCore/ParentPtr.inl"
 #include "GameCore/Definition/Utility.hpp"
 #include "GameCore/Map/Resource/Manager.hpp"
 #include "FAutoVariableAccess.inl"

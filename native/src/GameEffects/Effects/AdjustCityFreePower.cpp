@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/Utilities/Functions.hpp"
 #include "GameEffects/Effects/AdjustCityFreePower.hpp"
 #include "GameCore/City/Districts.hpp"

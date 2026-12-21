@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/Unit/RockBand.hpp"
 #include "GameEffects/Effects/AdjustRockBandLevelNaturalWonder.hpp"
 #include "GameCore/Definition/District.hpp"

@@ -1,3 +1,4 @@
+#include "Types/Vector.inl"
 #include "GameCore/Cache/City/Districts.hpp"
 #include "GameCore/Cache/City/EventStream/Entry.hpp"
 #include "GameCore/Cache/City/Instance.hpp"

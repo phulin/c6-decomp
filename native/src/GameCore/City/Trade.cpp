@@ -1,3 +1,6 @@
+#include "FixedPointT.inl"
+#include "GameCore/ParentPtr.inl"
+#include "Types/Vector.inl"
 #include "GameCore/Player/CityID.hpp"
 #include "GameCore/Trade/Manager.hpp"
 #include "GameCore/Context/Globals.hpp"

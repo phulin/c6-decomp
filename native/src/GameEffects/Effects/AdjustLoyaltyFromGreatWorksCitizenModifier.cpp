@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/City/Culture.hpp"
 #include "GameEffects/Effects/AdjustLoyaltyFromGreatWorksCitizenModifier.hpp"
 #include "GameCore/City/CulturalIdentity.hpp"

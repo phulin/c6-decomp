@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/AdjustFreeCivicBoostFirstTradingPostEachCiv.hpp"
 #include "GameCore/City/Instance.hpp"

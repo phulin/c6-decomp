@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/Unit/GreatPerson.hpp"
 #include "GameEffects/Effects/AdjustUnitGreatPersonCharges.hpp"
 #include "GameCore/City/Instance.hpp"

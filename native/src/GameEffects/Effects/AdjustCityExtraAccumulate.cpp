@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/City/Resources.hpp"
 #include "GameEffects/Effects/AdjustCityExtraAccumulate.hpp"
 #include "GameCore/AI/ValueManager.hpp"

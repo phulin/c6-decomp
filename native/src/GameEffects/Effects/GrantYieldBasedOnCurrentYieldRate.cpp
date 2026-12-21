@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
 #include "GameEffects/Effects/GrantYieldBasedOnCurrentYieldRate.hpp"

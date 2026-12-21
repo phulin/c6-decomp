@@ -1,3 +1,5 @@
+#include "GameCore/ParentPtr.inl"
+#include "Types/Vector.inl"
 #include "GameCore/City/Resources.hpp"
 #include "AutoVariableString.hpp"
 #include "GameCore/AI/CityBuild.hpp"

@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameEffects/Effects/DiplomacyAgendaKublaiPax.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/Player/Stats.hpp"

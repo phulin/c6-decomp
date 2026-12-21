@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameEffects/Effects/DiplomacyAgendaParanoid.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/City/Instance.hpp"

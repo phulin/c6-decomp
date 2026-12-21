@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/Governor/Instance.hpp"
 #include "GameEffects/Effects/AdjustExtraHealGovernor.hpp"
 #include "GameCore/City/Gold.hpp"

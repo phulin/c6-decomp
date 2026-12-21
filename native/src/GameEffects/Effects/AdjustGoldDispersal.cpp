@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustGoldDispersal.hpp"
 #include "GameCore/Definition/Improvement.hpp"

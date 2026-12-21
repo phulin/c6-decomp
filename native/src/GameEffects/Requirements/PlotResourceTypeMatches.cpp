@@ -1,3 +1,4 @@
+#include "Types/Vector.inl"
 #include "GameEffects/Requirements/PlotResourceTypeMatches.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Districts.hpp"

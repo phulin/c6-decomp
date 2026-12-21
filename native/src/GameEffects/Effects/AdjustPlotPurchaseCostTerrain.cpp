@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/City/Gold.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustPlotPurchaseCostTerrain.hpp"

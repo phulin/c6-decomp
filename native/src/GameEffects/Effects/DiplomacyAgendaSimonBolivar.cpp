@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameEffects/Effects/DiplomacyAgendaSimonBolivar.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/Unit/Experience.hpp"
