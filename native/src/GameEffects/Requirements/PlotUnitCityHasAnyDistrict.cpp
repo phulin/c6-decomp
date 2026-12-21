@@ -54,9 +54,11 @@ bool PlotUnitCityHasAnyDistrict::OnInitialize(const GameEffects::RequirementPara
     m_bMustBeFunctioning = arguments.GetBooleanValue("MustBeFunctioning", true);
 
     const auto& subject = GetSubject();
-    if (!subject->QueryInterface<IPlotInterface>()) return false;
+    const auto* plot = subject->QueryInterface<IPlotInterface>();
+    if (!plot) return false;
 
-    if (subject->TryQueryInterface<IUnitInterface>()) {
+    const auto* unit = subject->TryQueryInterface<IUnitInterface>();
+    if (unit) {
         auto& signals = parameters.GameEffects.GetSignals();
         m_OnUnitMovedEventHandle = signals.OnUnitMoved.Subscribe(
             // Linux XP2 RVA 0x2418bb0
