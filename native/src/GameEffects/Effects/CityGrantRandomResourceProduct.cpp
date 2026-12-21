@@ -42,6 +42,14 @@ bool CityGrantRandomResourceProduct::Initialize(const GameEffects::EffectParamet
     return true;
 }
 
+// Linux XP2 RVA 0x235ee60
+bool CityGrantRandomResourceProduct::Apply(GameEffects::CityReference object) {
+    if (object != nullptr && m_eResourceType != GameCore::ResourceTypes(UINT32_MAX)) {
+        GameCore::Game::Economic::Manager::Edit().GrantRandomProduct(object->GetOwner(), object, m_eResourceType);
+    }
+    return false;
+}
+
 // Linux XP2 RVA 0x235eea0
 bool CityGrantRandomResourceProduct::Remove(GameEffects::CityReference object) { return false; }
 
