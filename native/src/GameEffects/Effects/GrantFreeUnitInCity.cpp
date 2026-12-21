@@ -5,6 +5,8 @@
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Citizens.hpp"
 #include "GameCore/City/Instance.hpp"
+#include "GameCore/City/Manager.hpp"
+#include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definition/UnitPromotionClass.hpp"
 #include "GameCore/Definition/Yield.hpp"
@@ -36,6 +38,20 @@ bool GrantFreeUnitInCity::Initialize(const GameEffects::EffectParameters & param
     m_UnitType = GameCore::UnitTypes(args.GetDefinitionIndex("UnitType", GameCore::Definitions::GetUnitDefinitions(), -1));
     m_AllowUniqueOverride = args.GetBooleanValue("AllowUniqueOverride", true);
     return true;
+}
+
+// Linux XP2 RVA 0x236b490
+bool GrantFreeUnitInCity::Apply(GameEffects::CityReference object) {
+    GameCore::Context::Globals::GetPlayer(object->GetOwner());
+    bool success = true;
+    for (int i = 0; i < m_Amount; ++i) {
+        if (GameCore::City::Manager::CreateUnit(object, m_UnitType, object->GetLocation(),
+                GameCore::MilitaryFormationTypes(0), m_AllowUniqueOverride) == nullptr) {
+            success = false;
+            break;
+        }
+    }
+    return success;
 }
 
 // Linux XP2 RVA 0x236b510
