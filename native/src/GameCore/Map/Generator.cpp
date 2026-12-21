@@ -1,4 +1,4 @@
-#include "GameCore/Map/Generator.inl"
+#include "GameCore/Map/Generator.hpp"
 #include "GameCore/Context/ScriptSystem.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/Map.hpp"
