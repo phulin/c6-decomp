@@ -197,4 +197,8 @@ const bool BasicT<A, E>::operator==(const BasicT& other) const {
     return *this == other.c_str();
 }
 
+// XP2 imports the complete-object destructor for String::Basic from Civ6.
+// Keep this host instantiation outside the calling translation units.
+extern template BasicT<Platform::StaticHeapAllocator<5, 0>, ASCII>::~BasicT();
+
 } // namespace String

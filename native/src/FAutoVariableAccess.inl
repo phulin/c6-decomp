@@ -6,7 +6,7 @@
 #include <utility>
 
 template<class T, class Owner>
-const T& FAutoVariable<T, Owner>::get() const { return m_value; }
+__attribute__((always_inline)) const T& FAutoVariable<T, Owner>::get() const { return m_value; }
 
 // Linux XP2 RVA 0x1fe7230
 // Linux XP2 RVA 0x243b3d0
