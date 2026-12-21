@@ -1,4 +1,5 @@
 #include "GameCore/Scripting/Manager.hpp"
+#include "Types/List.inl"
 #include "GameCore/Context/Globals.hpp"
 #include "lua_State.hpp"
 #include "GameCore/Context/Instance.hpp"
