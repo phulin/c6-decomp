@@ -37,7 +37,7 @@ bool AllTeams::GetItems(ModifierObjectReferenceList& items) {
     items.reserve(players.size());
     for (const auto* player : players) {
         if (!player->IsAlive()) continue;
-        items.push_back(MakeObject(player->GetTeam()));
+        items.emplace_back(MakeObject(player->GetTeam()));
     }
     items.erase(std::unique(items.begin(), items.end()), items.end());
     return true;
