@@ -6,6 +6,15 @@
 #include "GameCore/Unit/Commands/Types/TypeHash.hpp"
 #include "GameCore/Unit/Commands/Manager.hpp"
 #include "Platform/Memory.hpp"
+#include "Data/TypedVariant.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Interfaces/IScriptSystem1.hpp"
+#include "GameCore/Lua/Utility/Functions.hpp"
+#include "GameCore/Player/UnitID.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Utilities/Functions.hpp"
+#include "String/BasicT.inl"
 
 namespace GameCore::Unit::Commands {
 
@@ -33,6 +42,32 @@ bool ExecuteScript::CanStart(const GameCore::Unit::Instance* pkUnit, const Comma
     return pkUnit ? pkUnit->GetFormation() != nullptr : false;
 }
 
+// Linux XP2 RVA 0x2d80850
+void ExecuteScript::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
+    if (!pkUnit) return;
+
+    String::BasicU8 functionName(
+        static_cast<const ClassParameters*>(kCommand.pkParameters.get())->sFunctionName);
+    if (functionName.IsEmpty()) return;
+
+    auto* scriptSystem = GameCore::Context::Globals::GetScriptSystem();
+    auto* args = scriptSystem->CreateArgs();
+    args->Push(static_cast<int>(pkUnit->GetOwner()));
+    args->Push(static_cast<int>(pkUnit->GetID()));
+    args->Push(static_cast<const ClassParameters*>(kCommand.pkParameters.get())->kParameters);
+
+    bool result = false;
+    if (GameCore::Lua::Utility::CallHook(scriptSystem, functionName.c_str(), args, result)) {
+        int data = 0;
+        const auto& parameters = static_cast<const ClassParameters*>(kCommand.pkParameters.get())->kParameters;
+        if (const auto* variant = parameters.FindVariant(0x4e0f1ae7u))
+            data = GameCore::Utilities::GetNumberOrHash(variant);
+        const GameCore::Reporting::Event::Type event(0xfc7db95eu, GetHash());
+        GameCore::Reporting::Event::Send(event, pkUnit->GetComponentID(), result, data);
+    }
+    scriptSystem->DestroyArgs(args);
+}
+
 // Linux XP2 RVA 0x2d80a40
 SharedParameters::InstanceRef ExecuteScript::MakeParameters() const {
     return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
@@ -47,6 +82,19 @@ bool ExecuteScript::ClassParameters::Read(Serialization::IStream& in) {
     in >> uiModifiers;
     in >> sFunctionName;
     if (version >= 2) kParameters.Unserialize(in, nullptr);
+    return true;
+}
+
+// Linux XP2 RVA 0x2d80780
+bool ExecuteScript::ClassParameters::Read(const Data::TypedVariantMap& kInParameters) {
+    sFunctionName.Empty();
+    if (const auto* functionName = kInParameters.FindVariant(0xd98081f5u))
+        sFunctionName = functionName->GetAs<const char>();
+    if (sFunctionName.IsEmpty()) {
+        if (const auto* functionName = kInParameters.FindVariant(0x7ab4c6adu))
+            sFunctionName = functionName->GetAs<const char>();
+    }
+    kParameters.Copy(kInParameters, nullptr, false);
     return true;
 }
 
