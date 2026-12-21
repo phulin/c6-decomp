@@ -362,12 +362,15 @@ class MatcherTest(unittest.TestCase):
             (root / "ports.tsv").write_text(f"linkage\toutput\n{a}\ta.cpp\n{b}\tb.cpp\n")
             objects = {"caller": unit("caller", first), root / "a.cpp": unit(a, second),
                        root / "b.cpp": unit(b, None)}
-            def prove():
-                return candidate_aliases(None, self.image, {"caller": [{"linkage": "caller"}]},
-                                         objects, "O1", {})
+            def prove(linkage="caller"):
+                rows = [{"linkage": linkage, "rva": hex(self.rva)}]
+                return candidate_aliases(None, self.image, {"caller": rows}, objects, "O1", {})
             self.assertEqual(prove(), {first: (a, "candidate"), second: (b, "candidate")})
+            self.image.functions["caller"] = [self.sym._replace(name="caller", value=self.rva)]
+            self.assertEqual(prove(""), prove())
             self.code = b"\x90" * 6
             self.assertEqual(prove(), {})
+            self.assertEqual(prove(""), {})
             objects[root / "b.cpp"] = unit(b, first)
             self.original = call(a)
             self.assertEqual(prove(), {})

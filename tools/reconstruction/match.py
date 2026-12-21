@@ -148,8 +148,12 @@ def candidate_aliases(args, image, groups, objects, profile, linked):
     """Follow registered definitions and prove their ABI variants from the leaves up."""
     needed = {}
     for source, group in groups.items():
-        names = (row["linkage"] for row in group)
-        needed.update(needed_variants(image, objects[source], names, linked))
+        obj = objects[source]
+        # An unregistered --source function has no port row yet. Resolve the
+        # same unique symbol as the comparison before following its calls.
+        names = (row["linkage"] or identify(image, obj, int(row["rva"], 16), "")[1].name
+                 for row in group)
+        needed.update(needed_variants(image, obj, names, linked))
     if not needed:
         return {}
     definitions = defaultdict(list)
@@ -214,7 +218,7 @@ def run(args):
         results = []
         compiled = {source: Object(objects[profile, source]) for source in groups}
         aliases = linked.copy()
-        if not args.object and not args.source:
+        if not args.object:
             aliases.update(candidate_aliases(args, image, groups, compiled, profile, linked))
         for source, group in groups.items():
             obj = compiled[source]
