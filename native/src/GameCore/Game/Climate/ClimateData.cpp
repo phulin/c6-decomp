@@ -42,7 +42,9 @@ float ClimateData::GetTemperatureChange() const {
     if (!row) return 0.0f;
     const int perDegree = row->GetCO2For1DegreeTempRise();
     if (perDegree < 1000) return 0.0f;
-    return static_cast<float>(GetTotalCO2Footprint()) / static_cast<float>(perDegree / 1000);
+    const float divisor = static_cast<float>(perDegree / 1000);
+    const float footprint = static_cast<float>(GetTotalCO2Footprint());
+    return footprint / divisor;
 }
 
 // Linux XP2 RVA 0x2968c50
@@ -50,7 +52,11 @@ int ClimateData::GetTotalCO2Footprint() const {
     std::int64_t total = 0;
     for (const auto* player : Player::Manager::GetInstance().GetWasEverAliveMajors())
         total += GetPlayerCO2Footprint(player->GetID(), false);
-    return ScaleFootprint(total, GetCO2FootprintModifier());
+    const int percent = static_cast<int>(GetCO2FootprintModifier() + 100u);
+    const auto product = static_cast<std::int64_t>(static_cast<std::uint64_t>(total) * percent);
+    constexpr int maximum = std::numeric_limits<int>::max();
+    if (product > static_cast<std::int64_t>(maximum) * 100 + 99) return maximum;
+    return static_cast<int>(product / 100);
 }
 
 // Linux XP2 RVA 0x296a6e0
@@ -162,8 +168,10 @@ int ClimateData::GetFertilityRemovalChance() const {
 // Linux XP2 RVA 0x2968f90
 int ClimateData::GetPlayerResourceConsumption(GameCore::PlayerTypes ePlayer, GameCore::ResourceTypes eResource, bool bLastTurn) const {
     for (const auto& item : m_aResourcesExpended.get()) {
-        if (item.m_ePlayer == ePlayer && item.m_eResource == eResource)
-            return (bLastTurn ? item.m_xLastTurnAmount : item.m_xAmount).AsInt();
+        if (item.m_ePlayer == ePlayer && item.m_eResource == eResource) {
+            if (bLastTurn) return item.m_xLastTurnAmount.AsInt();
+            else return item.m_xAmount.AsInt();
+        }
     }
     return 0;
 }
@@ -171,8 +179,10 @@ int ClimateData::GetPlayerResourceConsumption(GameCore::PlayerTypes ePlayer, Gam
 // Linux XP2 RVA 0x2969060
 int ClimateData::GetPlayerRawResourceConsumption(GameCore::PlayerTypes ePlayer, GameCore::ResourceTypes eResource, bool bLastTurn) const {
     for (const auto& item : m_aResourcesExpended.get()) {
-        if (item.m_ePlayer == ePlayer && item.m_eResource == eResource)
-            return (bLastTurn ? item.m_xRawLastTurnAmount : item.m_xRawAmount).AsInt();
+        if (item.m_ePlayer == ePlayer && item.m_eResource == eResource) {
+            if (bLastTurn) return item.m_xRawLastTurnAmount.AsInt();
+            else return item.m_xRawAmount.AsInt();
+        }
     }
     return 0;
 }
@@ -231,6 +241,8 @@ const GameCore::Game::Climate::Storm * ClimateData::GetActiveStormByIndex(int iS
 
 // Linux XP2 RVA 0x2969400
 const GameCore::Game::Climate::Storm * ClimateData::GetStormByID(const GameCore::StormID kID) const {
+    // XP2 calls GetID() once before the bounds check.
+    static_cast<void>(kID.GetID());
     if (kID.GetID() >= m_aStorms.get().size()) return nullptr;
     return &m_aStorms.get()[kID.GetID()];
 }
@@ -298,6 +310,8 @@ const GameCore::Game::Climate::Drought * ClimateData::GetActiveDroughtByIndex(in
 
 // Linux XP2 RVA 0x2969f70
 const GameCore::Game::Climate::Drought * ClimateData::GetDroughtByID(const GameCore::DroughtID kID) const {
+    // XP2 calls GetID() once before the bounds check.
+    static_cast<void>(kID.GetID());
     if (kID.GetID() >= m_aDroughts.get().size()) return nullptr;
     return &m_aDroughts.get()[kID.GetID()];
 }
@@ -344,6 +358,8 @@ const GameCore::Game::Climate::OneOff * ClimateData::GetOneOffByIndex(int iOneOf
 
 // Linux XP2 RVA 0x296a7c0
 const GameCore::Game::Climate::OneOff * ClimateData::GetOneOffByID(const GameCore::OneOffID kID) const {
+    // XP2 calls GetID() once before the bounds check.
+    static_cast<void>(kID.GetID());
     if (kID.GetID() >= m_aOneOffs.get().size()) return nullptr;
     return &m_aOneOffs.get()[kID.GetID()];
 }
