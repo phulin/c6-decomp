@@ -44,7 +44,7 @@ void DefinitionCollection<T>::reserve(uint32_t count) {
 // Linux XP2 template DefinitionCollection.push_back
 template<class T>
 void DefinitionCollection<T>::push_back(T* value) {
-    m_Definitions.push_back(value);
+    m_Definitions.emplace_back(std::move(value));
 }
 
 // Linux XP2 template DefinitionCollection.begin
