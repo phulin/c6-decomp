@@ -36,4 +36,18 @@ bool AdjustPlayerValidImprovement::Initialize(const GameEffects::EffectParameter
     return true;
 }
 
+// Linux XP2 RVA 0x2352240
+bool AdjustPlayerValidImprovement::Apply(GameEffects::PlayerReference object) {
+    (void)GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes(object->GetID()));
+    for (auto type : m_Improvements) object->AddSpecialAllowedImprovement(type);
+    return true;
+}
+
+// Linux XP2 RVA 0x23522a0
+bool AdjustPlayerValidImprovement::Remove(GameEffects::PlayerReference object) {
+    (void)GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes(object->GetID()));
+    for (auto type : m_Improvements) object->RemoveSpecialAllowedImprovement(type);
+    return true;
+}
+
 } // namespace GameEffects::Effects
