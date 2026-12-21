@@ -37,29 +37,34 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f0270
 void CoastalLowland::SetCoastalLowlandType(const char * coastalLowlandType) {
-    m_CoastalLowlandType = coastalLowlandType ? coastalLowlandType : "";
+    if (coastalLowlandType) m_CoastalLowlandType = coastalLowlandType;
+    else m_CoastalLowlandType.Empty();
     m_CoastalLowlandTypeHash = coastalLowlandType ? GameCore::Utilities::MakeHash(coastalLowlandType) : 0;
 }
 
 // Linux XP2 RVA 0x21f02b0
 void CoastalLowland::SetDescription(const char * description) {
-    m_Description = description ? description : "";
+    if (description) m_Description = description;
+    else m_Description.Empty();
 }
 
 // Linux XP2 RVA 0x21f02d0
 void CoastalLowland::SetFloodedEvent(const char * floodedEvent) {
-    m_FloodedEvent = floodedEvent ? floodedEvent : "";
+    if (floodedEvent) m_FloodedEvent = floodedEvent;
+    else m_FloodedEvent.Empty();
     m_FloodedEventHash = floodedEvent ? GameCore::Utilities::MakeHash(floodedEvent) : 0;
 }
 
 // Linux XP2 RVA 0x21f0310
 void CoastalLowland::SetName(const char * name) {
-    m_Name = name ? name : "";
+    if (name) m_Name = name;
+    else m_Name.Empty();
 }
 
 // Linux XP2 RVA 0x21f0330
 void CoastalLowland::SetSubmergedEvent(const char * submergedEvent) {
-    m_SubmergedEvent = submergedEvent ? submergedEvent : "";
+    if (submergedEvent) m_SubmergedEvent = submergedEvent;
+    else m_SubmergedEvent.Empty();
     m_SubmergedEventHash = submergedEvent ? GameCore::Utilities::MakeHash(submergedEvent) : 0;
 }
 
