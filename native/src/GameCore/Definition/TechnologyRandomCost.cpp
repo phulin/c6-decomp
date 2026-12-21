@@ -32,8 +32,12 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x22199e0
 void TechnologyRandomCost::SetTechnologyType(const char * value) {
-        m_TechnologyType = value ? value : "";
+    if (value) {
+        m_TechnologyType = value;
+    } else {
+        m_TechnologyType.Empty();
     }
+}
 
 // Linux XP2 RVA 0x231e950
 void TechnologyRandomCost::ResolveProperties(::Database::IDatabaseQuery1 *) {}
