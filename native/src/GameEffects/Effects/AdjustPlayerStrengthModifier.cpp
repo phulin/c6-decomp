@@ -15,6 +15,21 @@
 #include "GameEffects/ProposedCombat.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameEffects/IGameInterface.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameEffects/IProposedCombatInterface.hpp"
+#include "GameEffects/IUnitInterface.hpp"
+#include "GameEffects/ModifierSystem.hpp"
+#include "Data/TypedVariant.hpp"
+#include "Data/TypedVariantKeyedContainer.hpp"
+
+#include <algorithm>
+#include <cmath>
 
 // Linux XP2 RVA 0x23505b0
 void GameEffects::Effects::AdjustPlayerStrengthModifier::AttachModifier(int modifierId) {
@@ -38,6 +53,89 @@ bool GameEffects::Effects::AdjustPlayerStrengthModifier::SupportsRemove() const 
 }
 
 namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23505f0
+bool AdjustPlayerStrengthModifier::Apply(
+        const GameEffects::ModifierObjectReference & object, int) {
+    m_AmountApplied = 0;
+    const auto * playerInterface = m_Owner->QueryInterface<GameEffects::IPlayerInterface>();
+    auto * proposedCombatInterface = object->QueryInterface<GameEffects::IProposedCombatInterface>();
+    if (!playerInterface || !proposedCombatInterface) return true;
+
+    int amount = m_Amount;
+    if (m_StackPercent != 100) {
+        const int count = m_pGameEffects->GetModifierSystem().GetModifierAffectedByCount(m_ModifierId, object);
+        if (count > 0) {
+            amount += static_cast<int>(std::pow(
+                static_cast<float>(m_Amount) * (static_cast<float>(m_StackPercent) * 0.01f),
+                static_cast<float>(count)));
+        }
+    }
+    const auto * player = playerInterface->GetPlayer();
+    auto * combat = proposedCombatInterface->EditCombat();
+    combat->AdjustPlayerStrengthModifier(player->GetID(), amount);
+    m_AmountApplied += amount;
+
+    int advanceStartBonus = 0;
+    if (GameCore::Context::Globals::GetGame()->GetGameEndTurn() != 0) {
+        const int multiplier = m_AdvanceStartMultiplier;
+        advanceStartBonus = GameCore::Context::Globals::GetGame()->GetGameStartTurn() * multiplier
+            / GameCore::Context::Globals::GetGame()->GetGameEndTurn();
+    }
+    combat->AdjustPlayerStrengthModifier(player->GetID(), advanceStartBonus);
+    m_AmountApplied += advanceStartBonus;
+
+    if (m_Key != UINT32_MAX) {
+        int value = 0;
+        const auto * unitInterface = m_Owner->QueryInterface<GameEffects::IUnitInterface>();
+        if (unitInterface) {
+            const auto * unit = unitInterface->GetUnit();
+            if (unit) {
+                value = static_cast<int>(unit->GetDynamicProperties().GetVariant(m_Key));
+            }
+        }
+        if (playerInterface && value == 0) {
+            const auto * owner = playerInterface->GetPlayer();
+            if (owner) {
+                value = static_cast<int>(owner->GetDynamicProperties().GetVariant(m_Key));
+            }
+        }
+        const auto * gameInterface = m_Owner->QueryInterface<GameEffects::IGameInterface>();
+        if (value == 0 && gameInterface) {
+            const auto * game = gameInterface->GetGame();
+            if (!game) return true;
+            value = static_cast<int>(game->GetDynamicProperties().GetVariant(m_Key));
+        }
+        if (value != 0) {
+            GameCore::FixedPoint scalar = m_Scalar * GameCore::FixedPoint(100);
+            if (m_bInversePlayerScaling) {
+                scalar = scalar / GameCore::FixedPoint(
+                    GameCore::Context::Globals::GetPlayerManager().GetWasEverAliveMajorsCount());
+            }
+            const int scaledAmount = GameCore::FixedPoint(value)
+                .ScaleByPercentage(scalar, nullptr).AsInt();
+            const int amountFromProperty = std::min(scaledAmount, m_Max);
+            combat->AdjustPlayerStrengthModifier(player->GetID(), amountFromProperty);
+            m_AmountApplied += amountFromProperty;
+        }
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x23508d0
+bool AdjustPlayerStrengthModifier::Remove(
+        const GameEffects::ModifierObjectReference & object, int) {
+    const auto * playerInterface = m_Owner->QueryInterface<GameEffects::IPlayerInterface>();
+    auto * proposedCombatInterface = object->QueryInterface<GameEffects::IProposedCombatInterface>();
+    if (!playerInterface) return true;
+    if (!proposedCombatInterface) return true;
+    int amount = 0;
+    amount -= m_AmountApplied;
+    const auto * player = playerInterface->GetPlayer();
+    auto * combat = proposedCombatInterface->EditCombat();
+    combat->AdjustPlayerStrengthModifier(player->GetID(), amount);
+    return true;
+}
 
 // Linux XP2 RVA 0x2350280
 const char * AdjustPlayerStrengthModifier::GetTypeName() {
