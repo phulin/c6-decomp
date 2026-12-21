@@ -1,4 +1,10 @@
 #include "GameEffects/Requirements/PlotFeatureTypeMatches.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/Feature.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameEffects/Instance.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -27,6 +33,35 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 
 namespace GameEffects::Requirements {
+
+// Linux XP2 RVA 0x238cfe0
+bool PlotFeatureTypeMatches::PlotRequirement_OnInitialize(const RequirementParameters & parameters) {
+    m_CanBeAdded = true;
+    m_eFeatureType = GameCore::FeatureTypes::NO_FEATURE;
+
+    ArgumentProcessor args(parameters);
+    const auto & featureDefinitions = GameCore::Definitions::GetFeatureDefinitions();
+    m_eFeatureType = GameCore::FeatureTypes(args.GetDefinitionIndex(
+        "FeatureType", featureDefinitions, UINT32_MAX));
+    if (m_eFeatureType != GameCore::FeatureTypes::NO_FEATURE) {
+        const auto * feature = featureDefinitions.At(static_cast<unsigned>(m_eFeatureType));
+        if (feature) m_CanBeAdded = !feature->IsNaturalWonder();
+    }
+
+    auto & signals = parameters.GameEffects.GetSignals();
+    // Linux XP2 RVA 0x24063a0
+    auto changed = [this](const GameCore::Map::Plot::Instance *, GameCore::FeatureTypes feature) {
+        OnFeaturePlacedOrRemoved(feature);
+    };
+    m_FeaturePlacedEventHandle = signals.OnFeaturePlaced.Subscribe(changed);
+    m_FeatureRemovedEventHandle = signals.OnFeatureRemoved.Subscribe(changed);
+    return true;
+}
+
+// Linux XP2 RVA 0x238d260
+void PlotFeatureTypeMatches::OnFeaturePlacedOrRemoved(GameCore::FeatureTypes feature) {
+    if (feature == m_eFeatureType) Invalidate();
+}
 
 // Linux XP2 RVA 0x238cfa0
 void PlotFeatureTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
