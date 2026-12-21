@@ -6,10 +6,14 @@
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/District/Instance.hpp"
+#include "GameCore/Game/Signals.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameCore/Message/Functions.inl"
 #include "GameCore/Player/Religion.hpp"
+#include "GameCore/Player/UnitID.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Tag/Repository.hpp"
 #include "GameCore/Unit/Experience.hpp"
@@ -43,6 +47,41 @@ AttackerPlotRequirement::~AttackerPlotRequirement() {
 // Linux XP2 RVA 0x2374b00
 bool AttackerPlotRequirement::AttackerPlotRequirement_OnInitialize(const RequirementParameters&) {
     return true;
+}
+
+// Linux XP2 RVA 0x2374960
+const GameCore::Map::Plot::Instance* AttackerPlotRequirement::GetPlot() const {
+    const auto* view = GetSubject()->TryQueryInterface<IProposedCombatInterface>();
+    if (!view) return nullptr;
+
+    const auto* combat = view->GetCombat();
+    if (combat->AttackingUnit) return combat->AttackingUnit->GetPlot();
+    if (combat->AttackingDistrict) return combat->AttackingDistrict->GetPlot();
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x23749a0
+bool AttackerPlotRequirement::OnInitialize(const RequirementParameters& parameters) {
+    const auto* view = GetSubject()->TryQueryInterface<IProposedCombatInterface>();
+    if (view && view->GetCombat()->AttackingUnit) {
+        m_UnitMovedEventHandle = parameters.GameEffects.GetSignals().OnUnitMoved.Subscribe(
+            GameCore::Message::Slot(this, &AttackerPlotRequirement::OnUnitMoved));
+    }
+    return AttackerPlotRequirement_OnInitialize(parameters);
+}
+
+// Linux XP2 RVA 0x2374a70
+void AttackerPlotRequirement::OnUnitMoved(
+    GameCore::Unit::Instance* unit,
+    const GameCore::PlotCoord&,
+    const GameCore::PlotCoord&) {
+    if (!unit) return;
+
+    const auto* view = GetSubject()->TryQueryInterface<IProposedCombatInterface>();
+    if (!view) return;
+
+    const auto* attacker = view->GetCombat()->AttackingUnit;
+    if (attacker && attacker->GetComponentID() == unit->GetComponentID()) SetState(true);
 }
 
 // Linux XP2 RVA 0x2374930
