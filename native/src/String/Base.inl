@@ -3,6 +3,8 @@
 #include "String/Base.hpp"
 #include "Types/ptr64.inl"
 
+#include <cstring>
+
 namespace String {
 
 // Linux Civ6 VA 0x3c77874
@@ -27,5 +29,12 @@ Base<E>::operator const CharType*() const { return m_sz; }
 // Linux Civ6 VA 0x3c774fc
 template<Encoding E>
 const typename Base<E>::CharType* Base<E>::c_str() const { return m_sz; }
+
+// Linux Civ6 VA 0x3c775e8 (ASCII), 0x3c77dd2 (UTF8)
+template<Encoding E>
+int Base<E>::Compare(const CharType* text) const {
+    static_assert(E == ASCII || E == UTF8, "Only byte strings have been reconstructed");
+    return text ? std::strcmp(m_sz, text) : 1;
+}
 
 } // namespace String
