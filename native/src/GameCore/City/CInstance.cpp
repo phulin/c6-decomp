@@ -1,5 +1,5 @@
-#include "GameCore/City/CInstance.hpp"
 #include "FAutoVariableAccess.inl"
+#include "GameCore/City/CInstance.hpp"
 
 namespace GameCore::City {
 

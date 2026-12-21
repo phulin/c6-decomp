@@ -1,9 +1,9 @@
+#include "FAutoVariableAccess.inl"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Map/Functions.hpp"
 #include <algorithm>
 #include "Serialization/Functions.hpp"
-#include "FAutoVariableAccess.inl"
 #include "Platform/Memory.hpp"
 #include "AutoVariableString.hpp"
 #include "FAutoVariableBase.hpp"

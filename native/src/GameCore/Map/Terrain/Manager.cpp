@@ -1,6 +1,6 @@
+#include "FAutoVariableAccess.inl"
 #include "Serialization/FieldStreams.inl"
 #include "GameCore/Map/Terrain/Manager.hpp"
-#include "FAutoVariableAccess.inl"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Game/Climate/Manager.hpp"

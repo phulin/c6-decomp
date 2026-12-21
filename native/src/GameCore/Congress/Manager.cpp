@@ -1,7 +1,7 @@
+#include "FAutoVariableAccess.inl"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Congress/Discussion.hpp"
 #include "GameCore/Types/Functions.hpp"
-#include "FAutoVariableAccess.inl"
 #include "Types/Vector.inl"
 #include <algorithm>
 #include "GameCore/City/Instance.hpp"

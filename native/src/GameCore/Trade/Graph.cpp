@@ -1,3 +1,4 @@
+#include "FAutoVariableAccess.inl"
 #include "GameCore/Trade/Graph.hpp"
 #include "FAutoArchive.hpp"
 #include "FAutoArchiveHeader.hpp"
@@ -22,7 +23,6 @@
 #include "Platform/Job.hpp"
 #include "Serialization/IStream.hpp"
 #include "VertexToIndex.hpp"
-#include "FAutoVariableAccess.inl"
 
 namespace GameCore::Trade {
 
