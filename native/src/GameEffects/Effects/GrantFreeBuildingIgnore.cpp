@@ -47,6 +47,17 @@ bool GrantFreeBuildingIgnore::Initialize(const GameEffects::EffectParameters & p
     return true;
 }
 
+// Linux XP2 RVA 0x236a360
+bool GrantFreeBuildingIgnore::Apply(GameEffects::CityReference object) {
+    const GameCore::PlotCoord location(object->GetLocation());
+    const GameCore::City::BuildQueue & buildQueue = object->GetBuildQueue();
+    if (buildQueue.CanConstruct(m_Building, false, location, nullptr, true, true, true, true, false)) {
+        const GameCore::PlotCoord defaultLocation;
+        object->EditBuildQueue().CreateBuilding(m_Building, defaultLocation, 100, true, true);
+    }
+    return false;
+}
+
 // Linux XP2 RVA 0x236a400
 bool GrantFreeBuildingIgnore::Remove(GameEffects::CityReference object) { return false; }
 
