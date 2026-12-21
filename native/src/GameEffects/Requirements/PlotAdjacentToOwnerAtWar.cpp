@@ -24,6 +24,9 @@
 #include "GameEffects/IPlotInterface.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "FixedPointT.inl"
 
 namespace GameEffects::Requirements {
 
@@ -72,6 +75,71 @@ RequirementState PlotAdjacentToOwnerAtWar::Test() {
         return context->IsFixedLocation() && subject->IsFixedLocation()
             ? RequirementState::NeverMet : RequirementState::NotMet;
     return owner->GetPlayer()->IsAtWarWith(other->GetPlayerId()) ? RequirementState::Met : RequirementState::NotMet;
+}
+
+// Linux XP2 RVA 0x23c4fa0
+bool PlotAdjacentToOwnerAtWar::OnInitialize(const GameEffects::RequirementParameters& parameters) {
+    GameEffects::ArgumentProcessor arguments(parameters);
+    m_MinDistance = arguments.GetNumericValue("MinDistance", FixedPointT<8>(1)).AsInt();
+    m_MaxDistance = arguments.GetNumericValue("MaxDistance", FixedPointT<8>(1)).AsInt();
+
+    const auto& context = GetContext();
+    const auto* contextPlayer = context->QueryInterface<IPlayerInterface>();
+    const auto& subject = GetSubject();
+    const auto* subjectPlayer = subject->QueryInterface<IPlayerInterface>();
+    const auto* contextPlot = context->QueryInterface<IPlotInterface>();
+    const auto* subjectPlot = subject->QueryInterface<IPlotInterface>();
+    if (!contextPlayer || !subjectPlayer || !contextPlot || !subjectPlot) return false;
+
+    auto& signals = parameters.GameEffects.GetSignals();
+    const auto* contextUnit = context->TryQueryInterface<IUnitInterface>();
+    const auto* subjectUnit = subject->TryQueryInterface<IUnitInterface>();
+    if (contextUnit || subjectUnit) {
+        m_OnUnitMovedEventHandle = signals.OnUnitMoved.Subscribe(
+            // Linux XP2 RVA 0x24173f0
+            [this](GameCore::Unit::Instance* unit, const GameCore::PlotCoord& from,
+                   const GameCore::PlotCoord& to) {
+                OnUnitMoved(unit, from, to);
+            });
+    }
+    m_OnWarDeclaredHandle = signals.OnWarDeclared.Subscribe(
+        // Linux XP2 RVA 0x24174d0
+        [this](GameCore::Player::Instance* const& a,
+               GameCore::Player::Instance* const& b,
+               GameCore::WarTypes warType,
+               bool) {
+            OnWarDeclared(a, b, warType);
+        });
+    m_OnPeaceDeclaredHandle = signals.OnPeaceDeclared.Subscribe(
+        // Linux XP2 RVA 0x24175b0
+        [this](GameCore::Player::Instance* const& a,
+               GameCore::Player::Instance* const& b) {
+            OnPeaceDeclared(a, b);
+        });
+    return true;
+}
+
+// Linux XP2 RVA 0x23c5590
+void PlotAdjacentToOwnerAtWar::OnWarDeclared(
+    const GameEffects::PlayerReference& a,
+    const GameEffects::PlayerReference& b,
+    GameCore::WarTypes) {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>();
+    if (context) {
+        const auto player = context->GetPlayerId();
+        if (player == a->GetID() || player == b->GetID()) Invalidate();
+    }
+}
+
+// Linux XP2 RVA 0x23c5600
+void PlotAdjacentToOwnerAtWar::OnPeaceDeclared(
+    const GameEffects::PlayerReference& a,
+    const GameEffects::PlayerReference& b) {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>();
+    if (context) {
+        const auto player = context->GetPlayerId();
+        if (player == a->GetID() || player == b->GetID()) Invalidate();
+    }
 }
 
 } // namespace GameEffects::Requirements
