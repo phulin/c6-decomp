@@ -14,6 +14,8 @@
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IUnitInterface.hpp"
 #include "GameCore/Player/UnitID.hpp"
+#include "GameEffects/IPlotInterface.hpp"
+#include "GameCore/Map/Instance.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -47,6 +49,33 @@ void UnitPlotHasNationalPark::OnUnitMoved(
     if (context && context->GetUnitComponentId() == pUnit->GetComponentID()) Invalidate();
     const auto* subject = GetSubject()->TryQueryInterface<IUnitInterface>();
     if (subject && subject->GetUnitComponentId() == pUnit->GetComponentID()) Invalidate();
+}
+
+// Linux XP2 RVA 0x23f48c0
+RequirementState UnitPlotHasNationalPark::Test() {
+    const auto& context = GetContext();
+    const auto* view = context->TryQueryInterface<IUnitInterface>();
+    bool found = false;
+    if (!view) return RequirementState::NotMet;
+    context->QueryInterface<IPlotInterface>()->GetPlotLocation();
+    const auto* unit = view->GetUnit();
+    const auto* map = GameCore::Context::Globals::GetMap();
+    const auto* center = map->GetPlot(unit->GetLocation());
+    if (!center || !GameCore::Context::Globals::GetGame()) return RequirementState::NotMet;
+
+    const int minimum = m_MinDistance;
+    const int maximum = m_MaxDistance;
+    const bool sameOwner = m_bSameOwner;
+    map->IterateNeighbors(center, static_cast<unsigned>(maximum),
+        // Linux XP2 RVA 0x241ae60
+        [&found, minimum, maximum, map, unit, center, sameOwner](const GameCore::Map::Plot::Instance* plot) {
+            if (!GameCore::Game::NationalParks::Get().IsNationalPark(plot->GetLocation())) return;
+            const auto location = plot->GetLocation();
+            const int distance = map->GetPlotDistance(location, center->GetLocation());
+            if (distance < minimum || distance > maximum) return;
+            if (!sameOwner || plot->GetOwner() == unit->GetOwner()) found = true;
+        });
+    return found ? RequirementState::Met : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

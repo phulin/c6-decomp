@@ -11,6 +11,13 @@
 #include "GameEffects/Instance.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Player/Culture.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IGameInterface.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameEffects/ITeamInterface.hpp"
+#include "GameEffects/Requirements/Victory/Functions.hpp"
+#include "GameCore/Context/Globals.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -69,6 +76,43 @@ int TeamHasAncientRivalsVictory::GetScore(const GameCore::Player::Instance* p) {
 // Linux XP2 RVA 0x2393290
 int TeamHasAncientRivalsVictory::GetPlayerID(const GameCore::Player::Instance* p) {
     return static_cast<int>(p->GetID());
+}
+
+// Linux XP2 RVA 0x2392dc0
+RequirementState TeamHasAncientRivalsVictory::Test() {
+    const auto* context = GetContext()->QueryInterface<IGameInterface>();
+    if (!context) return RequirementState::NotMet;
+    const auto* subject = GetSubject()->QueryInterface<ITeamInterface>();
+    if (!subject) return RequirementState::NotMet;
+    const auto team = subject->GetTeam();
+    const auto* game = context->GetGame();
+    if (!game) return RequirementState::NotMet;
+
+    const auto& teams = game->GetPlayerManager().GetTeamPlayersMap();
+    Victory::TeamScoreVec points;
+    Victory::CalculatePoints(points, teams, GetNumRevealedHexes);
+    Victory::CalculatePoints(points, teams, GetNumTilesPillaged);
+    Victory::CalculatePoints(points, teams, GetNumCivicsCompleted);
+    Victory::CalculatePoints(points, teams, GetNumWonders);
+    Victory::FilterByHighestScore(points);
+    if (!Victory::ContainsTeam(points, team)) return RequirementState::NotMet;
+    if (points.size() == 1) return RequirementState::Met;
+
+    Victory::TeamScoreVec scores;
+    Victory::CalculatePoints(scores, points, GetScore);
+    if (!Victory::ContainsTeam(scores, team)) return RequirementState::NotMet;
+    if (points.size() == 1) return RequirementState::Met;
+    auto winner = GameCore::TeamTypes::NO_TEAM;
+    auto lowest = GameCore::PlayerTypes::NO_PLAYER;
+    for (const auto& row : scores) {
+        const auto* members = std::get<0>(row);
+        const auto id = Victory::FindLowestPlayerID(members);
+        if (winner == GameCore::TeamTypes::NO_TEAM || id < lowest) {
+            winner = GameCore::Context::Globals::GetPlayerManager().GetListTeamID(members);
+            lowest = id;
+        }
+    }
+    return winner == team ? RequirementState::Met : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

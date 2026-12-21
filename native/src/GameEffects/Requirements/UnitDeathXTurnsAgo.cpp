@@ -5,6 +5,12 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IUnitDeathInterface.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Rules/Economic/Functions.hpp"
+#include "GameCore/Rules/Economic/Instance.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -20,6 +26,21 @@ UnitDeathXTurnsAgo::~UnitDeathXTurnsAgo() {
 // Linux XP2 RVA 0x2396520
 const char* UnitDeathXTurnsAgo::GetTypeName() {
     return "REQUIREMENT_UNITDEATH_X_TURNS_AGO";
+}
+
+// Linux XP2 RVA 0x23967f0
+RequirementState UnitDeathXTurnsAgo::Test() {
+    const auto* death = GetSubject()->QueryInterface<IUnitDeathInterface>();
+    if (!death) return RequirementState::NotMet;
+    const auto turn = static_cast<unsigned>(GameCore::Context::Globals::GetGame()->GetCurrentGameTurn());
+    int delay = m_TurnDifference;
+    if (m_bScale && m_eScalingType == GameCore::GameSpeed_ScalingTypes::NO_SCALING)
+        delay = GameCore::Rules::Economic::Get().AdjustForGameSpeed(m_TurnDifference);
+    if (m_bScale && m_eScalingType != GameCore::GameSpeed_ScalingTypes::NO_SCALING)
+        delay = GameCore::Rules::Economic::Get().AdjustForGameSpeed(m_TurnDifference, m_eScalingType);
+    if (static_cast<int>(turn - death->GetTurnOfDeath()) == delay) return RequirementState::Met;
+    return static_cast<int>(turn - death->GetTurnOfDeath()) > delay
+        ? RequirementState::NeverMet : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

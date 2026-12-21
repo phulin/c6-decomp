@@ -26,6 +26,10 @@
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
 #include "GameEffects/IPlotInterface.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -64,6 +68,20 @@ bool UnitInEnemyTerritory::OnInitialize(const RequirementParameters& parameters)
             OnUnitMoved(pUnit, from, to);
         });
     return true;
+}
+
+// Linux XP2 RVA 0x2397210
+RequirementState UnitInEnemyTerritory::Test() {
+    const auto& context = GetContext();
+    if (!context->QueryInterface<IPlotInterface>()) return RequirementState::NeverMet;
+    const auto* view = context->TryQueryInterface<IUnitInterface>();
+    if (!view) return RequirementState::NotMet;
+    const auto* unit = view->GetUnit();
+    const auto* plot = GameCore::Context::Globals::GetMap()->GetPlot(unit->GetLocation());
+    if (!plot) return RequirementState::NotMet;
+    if (plot->GetOwner() == GameCore::PlayerTypes::NO_PLAYER) return RequirementState::NotMet;
+    const auto& diplomacy = GameCore::Context::Globals::GetPlayer(unit->GetOwner()).GetDiplomacy();
+    return diplomacy.IsAtWarWith(plot->GetOwner()) ? RequirementState::Met : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

@@ -77,4 +77,17 @@ bool UnitInOwnerTerritory::OnInitialize(const RequirementParameters& parameters)
     return true;
 }
 
+// Linux XP2 RVA 0x23977c0
+RequirementState UnitInOwnerTerritory::Test() {
+    const auto* subject = GetSubject()->QueryInterface<IPlotInterface>();
+    if (!subject) return RequirementState::NeverMet;
+    const auto* view = GetContext()->TryQueryInterface<IUnitInterface>();
+    if (!view) return RequirementState::NotMet;
+    const auto* unit = view->GetUnit();
+    const auto* plot = subject->GetPlot();
+    if (!plot) return RequirementState::NotMet;
+    const auto owner = unit->GetOwner();
+    return owner == plot->GetOwner() ? RequirementState::Met : RequirementState::NotMet;
+}
+
 } // namespace GameEffects::Requirements
