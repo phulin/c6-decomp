@@ -1,9 +1,20 @@
 #include "Serialization/FieldStreams.inl"
+#include "FixedPointT.inl"
 #include "GameCore/Map/River/Instance.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Functions.hpp"
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Configuration/Game/Instance.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/RandomEvent.hpp"
+#include "GameCore/Game/RandomEvents.hpp"
+#include "GameCore/Map/Player/Visibility/Manager.hpp"
+#include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Reporting/Value.hpp"
 
 namespace GameCore::Map {
 
@@ -91,6 +102,32 @@ void River::Instance::SetCustomName(const String::Basic & kStr) {
 namespace GameCore::Map::River {
 
 const int RiverInstance_CurrentVersion = 4;
+
+// Linux XP2 RVA 0x2de40d0
+void Instance::StoreRiverFloodingData() {
+    const auto& randomEvents = Game::RandomEvents::Get();
+    const FixedPointT<8> expectedTurns(randomEvents.GetExpectedGameTurns());
+    const auto realism = Context::Globals::GetConfiguration()->GetRealism();
+    const FixedPointT<8> zero(0);
+    const auto& definitions = Definitions::GetRandomEventDefinitions();
+    auto it = definitions.begin();
+    const auto end = definitions.end();
+    for (; it != end; ++it) {
+        if (!*it || (*it)->GetEffectOperatorTypeHash() != 0x4916dab4u) continue;
+        const int severity = (*it)->GetSeverity();
+        while (severity >= static_cast<int>(m_floodPeriodsBySeverity.size())) {
+            m_floodPeriodsBySeverity.push_back(FixedPointT<8>(-1));
+            m_floodChanceBySeverity.push_back(FixedPointT<8>(0));
+        }
+        const float frequency = randomEvents.GetFrequency(realism,
+            static_cast<RandomEventTypes>((*it)->GetCollectionIndex()));
+        if (!(frequency > 0.0f)) continue;
+        const FixedPointT<8> frequencyFixed(frequency);
+        m_floodPeriodsBySeverity[severity] = expectedTurns / frequencyFixed;
+        const FixedPointT<8> hundred(100);
+        m_floodChanceBySeverity[severity] = m_floodPeriodsBySeverity[severity] / hundred;
+    }
+}
 
 // Linux XP2 RVA 0x2de4080
 int Instance::GetFloods(RandomEventSeverityTypes eSeverity) const {
@@ -265,6 +302,50 @@ void Instance::Read(Serialization::IStream& in) {
     if (version >= 4) in >> m_aRiverEdgeList;
     Serialization::ReadVersioned(in, m_floodPeriodsBySeverity, version, 2, m_floodPeriodsBySeverity);
     Serialization::ReadVersioned(in, m_floodChanceBySeverity, version, 2, m_floodChanceBySeverity);
+}
+
+// Linux XP2 RVA 0x2de4290
+void Instance::SetFlooded(const Flood& kFlood) {
+    m_aFloods.push_back(kFlood);
+    if (Context::Globals::IsGenerating()) return;
+
+    const auto& map = Map::GetInstance();
+    auto it = m_aFloodplainIndices.begin();
+    const auto end = m_aFloodplainIndices.end();
+    for (; it != end; ++it) {
+        const int plot = *it;
+        Reporting::Event::Type type(0xfc5eac6eu, 0x1c8fa8d7u);
+        const PlotCoord location = map.GetPlotXY(plot);
+        Reporting::Value locationValue(0x8c468e3cu, location);
+        Reporting::Value floodedValue(0x15808e44u, true);
+        const auto& playerVisibility = Context::Globals::GetMap()->GetPlayerVisibility();
+        const auto& visibility = playerVisibility.GetVisibility(Context::Globals::GetLocalObserver());
+        Reporting::Value revealedValue(0xf36f4928u, static_cast<int>(visibility.GetRevealedState(plot)));
+        Reporting::Value mitigatedValue(0x892b274au, static_cast<int>(kFlood.m_bMitigated));
+        Reporting::Event::Send(type, locationValue, floodedValue, revealedValue, mitigatedValue);
+    }
+}
+
+// Linux XP2 RVA 0x2de44b0
+void Instance::DoTurn(int iCurrentTurn) {
+    if (m_aFloods.empty()) return;
+    const auto& flood = m_aFloods.back();
+    if (flood.m_iTurn + flood.m_iDuration != iCurrentTurn) return;
+
+    const auto& map = Map::GetInstance();
+    auto it = m_aFloodplainIndices.begin();
+    const auto end = m_aFloodplainIndices.end();
+    for (; it != end; ++it) {
+        const int plot = *it;
+        Reporting::Event::Type type(0xfc5eac6eu, 0x1c8fa8d7u);
+        const PlotCoord location = map.GetPlotXY(plot);
+        Reporting::Value locationValue(0x8c468e3cu, location);
+        Reporting::Value floodedValue(0x15808e44u, false);
+        const auto& playerVisibility = Context::Globals::GetMap()->GetPlayerVisibility();
+        const auto& visibility = playerVisibility.GetVisibility(Context::Globals::GetLocalObserver());
+        Reporting::Value revealedValue(0xf36f4928u, static_cast<int>(visibility.GetRevealedState(plot)));
+        Reporting::Event::Send(type, locationValue, floodedValue, revealedValue);
+    }
 }
 
 } // namespace GameCore::Map::River
