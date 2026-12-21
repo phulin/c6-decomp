@@ -598,6 +598,13 @@ def _render(record, records, problems, parents, anonymous):
     # emits it with the other observed event pool operations.
     if owner == "GameCore::Cache::KeyedBlockContainer":
         emit({"access": "public"}, "~KeyedBlockContainer();")
+    if owner == "GameCore::IndexList":
+        # Keep both copies defaulted on the first declaration. The quest
+        # list owns unique_ptrs, so its copy operations must stay deleted.
+        for decl in ("IndexList(const IndexList&) = default;", "IndexList(IndexList&&);",
+                     "IndexList& operator=(const IndexList&) = default;", "IndexList& operator=(IndexList&&);",
+                     "~IndexList();"):
+            emit({"access": "public"}, decl)
     lines.append("};")
     if "pack" in record:
         lines.append("#pragma pack(pop)")

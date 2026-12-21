@@ -117,8 +117,18 @@ def member_signatures(records):
             continue
         functions = set()
         for m in item["members"]:
-            if m["kind"] != "method" or m.get("artificial") or not m.get("rvas"):
+            if m["kind"] != "method" or not m.get("rvas"):
                 continue
+            if m.get("artificial"):
+                # Only the observed IndexList special members are explicitly
+                # defaulted and available for individual instantiation.
+                if not owner.startswith("GameCore::IndexList<") or "::AI::" in owner:
+                    continue
+                params = [p["type"] for p in m["params"]]
+                if not (m["name"] == "~IndexList" and not params or
+                        m["name"] in ("IndexList", "operator=") and
+                        params == [owner + " &&"]):
+                    continue
             if owner in MEMBER_TEMPLATES and not m["name"].startswith(MEMBER_TEMPLATES[owner]):
                 continue
             if m["name"].startswith("DoReset<"):

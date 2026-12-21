@@ -5,16 +5,23 @@
 
 namespace GameCore {
 
-// Linux XP2 template IndexList.operator=
-// Linux XP2 template IndexList.~IndexList
-// The generated declaration uses implicit assignment and destruction.
-
 // Linux XP2 template IndexList.IndexList
 template<class T, class C, const C& (*F)(), class E>
 IndexList<T, C, F, E>::IndexList() = default;
 
 template<class T, class C, const C& (*F)(), class E>
 IndexList<T, C, F, E>::IndexList(const T& init) { Reset(init); }
+
+template<class T, class C, const C& (*F)(), class E>
+IndexList<T, C, F, E>::IndexList(IndexList&&) = default;
+
+// Linux XP2 template IndexList.operator=
+template<class T, class C, const C& (*F)(), class E>
+IndexList<T, C, F, E>& IndexList<T, C, F, E>::operator=(IndexList&&) = default;
+
+// Linux XP2 template IndexList.~IndexList
+template<class T, class C, const C& (*F)(), class E>
+IndexList<T, C, F, E>::~IndexList() = default;
 
 // Linux XP2 template IndexList.Initialize
 template<class T, class C, const C& (*F)(), class E>

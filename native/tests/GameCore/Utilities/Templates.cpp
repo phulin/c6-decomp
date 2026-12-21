@@ -5,6 +5,8 @@
 #include "GameCore/ParentPtr.inl"
 #include <cassert>
 #include <memory>
+#include <type_traits>
+#include <utility>
 
 namespace {
 struct Catalog {
@@ -23,6 +25,13 @@ void lists() {
     assert(values.end() - values.begin() == 3 && ref[0] == 3);
     values[-1] = 17;
     assert(ref[3] == 17 && !ref.IsValidIndex(-1) && ref.IsValidIndex(2));
+    List<int> copyValues(values);
+    copyValues[0] = 42;
+    List<int> moved(std::move(copyValues));
+    assert(moved[0] == 42 && moved[-1] == 17 && ref[0] == 3);
+    List<int> assigned;
+    assigned = std::move(moved);
+    assert(assigned[0] == 42 && assigned[-1] == 17);
     values.Reset();
     assert(ref[2] == 0 && ref[-1] == 0);
     enum class Choice { empty, selected };
@@ -31,7 +40,10 @@ void lists() {
     choices.edit()[0] = Choice::empty;
     choices.Reset();
     assert(choices[0] == Choice::selected);
-    List<std::unique_ptr<int>> objects;
+    using Objects = List<std::unique_ptr<int>>;
+    static_assert(!std::is_copy_constructible<Objects>::value);
+    static_assert(!std::is_copy_assignable<Objects>::value);
+    Objects objects;
     objects.Reset();
     objects[0] = std::make_unique<int>(19);
     objects.Reset();
