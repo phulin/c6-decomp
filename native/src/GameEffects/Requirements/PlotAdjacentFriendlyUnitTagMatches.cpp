@@ -4,6 +4,11 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definitions/GetUnitDefinitions.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameCore/Tag/Repository.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/UnitContainer.inl"
@@ -13,9 +18,14 @@
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/Influence.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/UnitID.hpp"
 #include "GameCore/DirectionTypes.hpp"
 #include "Types/Vector.inl"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/Instance.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
+#include "GameEffects/IUnitInterface.hpp"
+#include "GameEffects/RequirementParameters.hpp"
 #include "GameCore/PlotCoord.hpp"
 
 namespace GameEffects::Requirements {
@@ -43,6 +53,37 @@ void PlotAdjacentFriendlyUnitTagMatches::GetTypeInfo(GameEffects::TypeInfo& info
         .Description("Whether or not to include the center hex.")
         .ArgumentType("bool")
         .DefaultValue("true");
+}
+
+// Linux XP2 RVA 0x238a5d0
+bool PlotAdjacentFriendlyUnitTagMatches::OnInitialize(const GameEffects::RequirementParameters& parameters) {
+    const GameEffects::ArgumentProcessor arguments(parameters);
+    auto tag = arguments.GetStringValue("Tag", "");
+    m_bIncludeCenter = arguments.GetBooleanValue("IncludeCenter", true);
+
+    if (tag.empty()) return false;
+    const auto* tags = GameCore::Context::Globals::GetTags();
+    const auto* plot = GetSubject()->QueryInterface<GameEffects::IPlotInterface>();
+    if (!tags || !plot) return false;
+
+    uint32_t tagId = 0;
+    if (!tags->GetTagLookupId(tag.c_str(), tagId)) return false;
+
+    const auto& definitions = GameCore::Definitions::GetUnitDefinitions();
+    m_ValidUnitTypes.reserve(definitions.size());
+    for (const auto* type : definitions) {
+        m_ValidUnitTypes.push_back(tags->HasTag(type->GetTypeHash(), tagId));
+    }
+
+    if (!plot->IsFixedLocation()) {
+        m_OnUnitMovedEventHandle = parameters.GameEffects.GetSignals().OnUnitMoved.Subscribe(
+            // Linux XP2 RVA 0x2405860
+            [this](GameCore::Unit::Instance* unit, const GameCore::PlotCoord& from,
+                   const GameCore::PlotCoord& to) {
+                OnUnitMoved(unit, from, to);
+            });
+    }
+    return true;
 }
 
 // Linux XP2 RVA 0x238a8f0
@@ -100,6 +141,47 @@ bool PlotAdjacentFriendlyUnitTagMatches::IsFriendlyUnit(
         GameCore::PlayerTypes observer, const GameCore::Player::Instance& other) const {
     return other.GetID() == observer || other.GetInfluence().GetSuzerain() == observer ||
            other.GetDiplomacy().HasAllied(observer);
+}
+
+// Linux XP2 RVA 0x238ac20
+void PlotAdjacentFriendlyUnitTagMatches::OnUnitMoved(
+        GameCore::Unit::Instance* unit,
+        const GameCore::PlotCoord& from,
+        const GameCore::PlotCoord& to) {
+    const auto* boundUnit = CascadeQueryInterface<GameEffects::IUnitInterface>();
+    if (boundUnit && boundUnit->GetUnitComponentId() == unit->GetComponentID()) {
+        Invalidate();
+        return;
+    }
+
+    const auto* player = CascadeQueryInterface<GameEffects::IPlayerInterface>();
+    const auto* plot = GetSubject()->QueryInterface<GameEffects::IPlotInterface>();
+    if (!player || !plot) return;
+    const auto observer = player->GetPlayerId();
+    if (!m_ValidUnitTypes[static_cast<int>(unit->GetType())] ||
+        !IsFriendlyUnit(observer, GameCore::Context::Globals::GetPlayer(unit->GetOwner()))) return;
+
+    const GameCore::PlotCoord destination(to);
+    const auto center = plot->GetPlotLocation();
+    if (!destination.IsValid() || !center.IsValid()) return;
+    if (destination == center) {
+        if (m_bIncludeCenter) SetState(GameEffects::RequirementState::Met, true);
+        else Invalidate();
+        return;
+    }
+
+    bool leaving = false;
+    const auto* map = GameCore::Context::Globals::GetMap();
+    for (int direction = 0; direction < 6; ++direction) {
+        const auto neighbor = map->GetAdjacentPlotLocation(
+            center, static_cast<GameCore::DirectionTypes>(direction));
+        if (from == neighbor) leaving = true;
+        if (neighbor == destination) {
+            SetState(GameEffects::RequirementState::Met, true);
+            return;
+        }
+    }
+    if (leaving || from == center) Invalidate();
 }
 
 } // namespace GameEffects::Requirements
