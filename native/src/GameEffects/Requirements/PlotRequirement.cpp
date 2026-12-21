@@ -9,13 +9,32 @@
 #include "GameCore/Map/Route/Builder.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/Player/Stats.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/PlotCoord.hpp"
+#include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Rules/Appeal/Instance.hpp"
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IUnitInterface.hpp"
 #include "GameEffects/IPlotInterface.hpp"
 
 namespace GameEffects::Requirements {
+
+// Linux XP2 RVA 0x238f0c0
+bool PlotRequirement::OnInitialize(const GameEffects::RequirementParameters& parameters) {
+    const auto* unit = GetSubject()->TryQueryInterface<IUnitInterface>();
+    m_bFixedPlot = !unit;
+    if (unit) {
+        m_UnitMovedEventHandle = parameters.GameEffects.GetGameEventHandler().WhenUnitMoves(
+            unit->GetUnitComponentId(),
+            // Linux XP2 RVA 0x2407320
+            [this](GameCore::Unit::Instance*, const GameCore::PlotCoord&, const GameCore::PlotCoord&) {
+                Invalidate();
+            });
+    }
+    return PlotRequirement_OnInitialize(parameters);
+}
 
 // Linux XP2 RVA 0x238f1c0
 bool PlotRequirement::PlotRequirement_OnInitialize(const GameEffects::RequirementParameters &) { return true; }
