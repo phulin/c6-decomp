@@ -42,9 +42,14 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21ef810
 void Civic_XP2::SetCivicType(const char * value) {
-        m_CivicType = value ? value : "";
-        m_CivicTypeHash = value ? GameCore::Utilities::MakeHash(m_CivicType.c_str()) : 0;
+    if (value) {
+        m_CivicType = value;
+        m_CivicTypeHash = GameCore::Utilities::MakeHash(value);
+    } else {
+        m_CivicType.Empty();
+        m_CivicTypeHash = 0;
     }
+}
 
 // Linux XP2 RVA 0x231b2d0
 void Civic_XP2::ResolveProperties(::Database::IDatabaseQuery1 * query) {
