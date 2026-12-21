@@ -927,8 +927,8 @@ GameCore::City::DynamicBonusList Instance::GetDynamicAdjacencyBonuses(GameCore::
 void Instance::RemoveYieldPerTerrainType(GameCore::TerrainTypes eTerrain, GameCore::YieldTypes eYield, GameCore::FixedPoint xValue) {
     auto first = m_aYieldPerTerrainType.edit().begin();
     auto last = m_aYieldPerTerrainType.edit().end();
-    const auto newEnd = std::remove_if(first, last, [eTerrain, eYield, xValue](const auto& row) {
-        return row.m_eTerrainType == eTerrain && row.m_eYieldType == eYield && row.m_xAmount == xValue;
+    const auto newEnd = std::remove_if(first, last, [eTerrain, eYield, xValue](const YieldPerTerrainType& row) {
+        return row.m_eTerrainType == eTerrain && row.m_xAmount == xValue && row.m_eYieldType == eYield;
     });
     m_aYieldPerTerrainType.edit().erase(newEnd, m_aYieldPerTerrainType.edit().end());
 }
@@ -937,7 +937,7 @@ void Instance::RemoveYieldPerTerrainType(GameCore::TerrainTypes eTerrain, GameCo
 void Instance::RemoveImprovementAdjacencyBonus(GameCore::DistrictTypes eDistrict, GameCore::ImprovementTypes eImprovement, GameCore::YieldTypes eYield) {
     auto first = m_aDynamicBonuses.edit().begin();
     auto last = m_aDynamicBonuses.edit().end();
-    const auto newEnd = std::remove_if(first, last, [eDistrict, eImprovement, eYield](const auto& row) {
+    const auto newEnd = std::remove_if(first, last, [eDistrict, eImprovement, eYield](const DynamicAdjacencyBonus& row) {
         return row.m_eDistrict == eDistrict && row.m_eImprovementType == eImprovement && row.m_eYield == eYield;
     });
     m_aDynamicBonuses.edit().erase(newEnd, m_aDynamicBonuses.edit().end());
@@ -948,9 +948,9 @@ void Instance::RemoveDynamicAdjacencyBonus(GameCore::DistrictTypes eDistrict, Ga
     auto first = m_aDynamicBonuses.edit().begin();
     auto last = m_aDynamicBonuses.edit().end();
     const auto newEnd = std::remove_if(first, last,
-        [eDistrict, eTerrain, eFeature, bIsRiver, iAppeal, bAdjacentDistrict, eYield](const auto& row) {
-            return row.m_eDistrict == eDistrict && row.m_eTerrainType == eTerrain &&
-                   row.m_eFeatureType == eFeature && row.m_bRiver == bIsRiver && row.m_iAppeal == iAppeal &&
+        [eDistrict, eFeature, eTerrain, bIsRiver, iAppeal, bAdjacentDistrict, eYield](const DynamicAdjacencyBonus& row) {
+            return row.m_eDistrict == eDistrict && row.m_eFeatureType == eFeature &&
+                   row.m_eTerrainType == eTerrain && row.m_bRiver == bIsRiver && row.m_iAppeal == iAppeal &&
                    row.m_bAdjacentDistrict == bAdjacentDistrict && row.m_eYield == eYield;
         });
     m_aDynamicBonuses.edit().erase(newEnd, m_aDynamicBonuses.edit().end());
