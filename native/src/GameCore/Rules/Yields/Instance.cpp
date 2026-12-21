@@ -82,6 +82,7 @@
 #include "GameCore/XP2/Map/Instance.hpp"
 #include "GameCore/XP2/Reporting/Notification/Manager.hpp"
 #include "GameEffects/ProposedCombat.hpp"
+#include "Platform/Memory.hpp"
 #include "Serialization/IStream.inl"
 #include "Serialization/OStream.hpp"
 
@@ -92,10 +93,14 @@ void GameCore::Rules::Yields::Instance::InitializePostLoad() {
 namespace GameCore::Rules::Yields {
 
 // Linux XP2 RVA 0x2bf5a00
-bool Instance::IsKindOf(uint type) const { return !type || type == GetID(); }
+bool Instance::IsKindOf(uint type) const {
+    if (type == 0x83626bbf) return true;
+    if (!type) return true;
+    return false;
+}
 
 // Linux XP2 RVA 0x2bf5a20
-bool Instance::IsFinalKindOf(uint type) const { return type == GetID(); }
+bool Instance::IsFinalKindOf(uint type) const { return type == 0x83626bbf; }
 
 // Linux XP2 RVA 0x2bf6bc0
 uint Instance::GetID() const { return 0x83626bbf; }
@@ -118,7 +123,11 @@ static Instance* ms_pkInstance = nullptr;
 
 // Linux XP2 RVA 0x2bf5970
 IInstance* Create() {
-    if (!ms_pkInstance) ms_pkInstance = new Instance;
+    if (!ms_pkInstance) {
+        ms_pkInstance = new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Rules_Yield.cpp",
+            61, 51, 0) Instance;
+    }
     return ms_pkInstance;
 }
 
