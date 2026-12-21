@@ -1,6 +1,7 @@
 #include "GameCore/Lua/Utility/Functions.hpp"
 #include "GameCore/Player/Operations/ExecuteScript.hpp"
 #include "GameCore/Player/Operations/Request.hpp"
+#include "Platform/Memory.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 
@@ -47,7 +48,9 @@ bool ExecuteScript::Read(::Serialization::IStream & loadFrom) {
 
 // Linux XP2 RVA 0x2b56260
 BaseHandler * ExecuteScript::Create() {
-    return new ExecuteScript();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Player_Operations_ExecuteScript.cpp",
+        100, 51, 0) ExecuteScript();
 }
 
 } // namespace GameCore::Player::Operations
