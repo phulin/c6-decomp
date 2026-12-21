@@ -652,6 +652,18 @@ def compare(image, original, obj, candidate, aliases=None, depth=0):
                 addr = place - rel.addend + DISP.unpack_from(expected, off)[0]
                 if image.literal_matches(addr, literal):
                     target = addr
+            elif (rel.symbol.info == 3 and not rel.symbol.value and rel.addend == -4
+                  and off + 4 <= len(expected) and 0 < rel.symbol.section < len(obj.sections)
+                  and (sec := obj.sections[rel.symbol.section]).name == ".rodata..Lswitch.table." + candidate.name):
+                # A switch returning constants indexes a value table. Check the
+                # entire immutable section, including default entries between cases.
+                addr = place + 4 + DISP.unpack_from(expected, off)[0]
+                if (sec.kind == 1 and sec.flags == 2 and sec.size > 0
+                        and sec.offset + sec.size <= len(obj.data)
+                        and not obj.relocations.get(rel.symbol.section)
+                        and image.literal_matches(addr, obj.data[sec.offset:sec.offset + sec.size])):
+                    target = addr
+                    evidence[off] = dict(kind="switch-values", symbol=sec.name, address=hex(addr), size=sec.size)
             elif (rel.symbol.info == 3 and off + 4 <= len(expected)
                   and obj.sections[rel.symbol.section].name == ".rodata." + candidate.name):
                 addr = place - rel.addend + DISP.unpack_from(expected, off)[0]
