@@ -30,6 +30,12 @@ FAutoVariable<T, Owner>::operator const T*() const { return &m_value; }
 template<class T, class Owner>
 const T* FAutoVariable<T, Owner>::operator->() const { return &m_value; }
 
+// Linux XP2 RVA 0x299de40
+template<class T, class Owner>
+bool FAutoVariable<T, Owner>::operator==(const T& rhs) const {
+    return m_value == rhs;
+}
+
 // Linux XP2 RVA 0x2bfd320
 template<class T, class Owner>
 bool FAutoVariable<T, Owner>::operator!=(const T& rhs) const {
@@ -48,6 +54,20 @@ template<class T, class Owner>
 __attribute__((always_inline)) T FAutoVariable<T, Owner>::operator++(int) {
     T previous = m_value;
     ++*this;
+    return previous;
+}
+
+// Inlined in the era countdown at 0x2996cd0.
+template<class T, class Owner>
+__attribute__((always_inline)) T& FAutoVariable<T, Owner>::operator--() {
+    if (m_owner) m_owner->touch(*this);
+    return --m_value;
+}
+
+template<class T, class Owner>
+__attribute__((always_inline)) T FAutoVariable<T, Owner>::operator--(int) {
+    T previous = m_value;
+    --*this;
     return previous;
 }
 

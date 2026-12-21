@@ -469,6 +469,12 @@ def _render(record, records, problems, parents, anonymous):
             problems.append(dict(name=owner, reason="inferred final requirement accessor",
                                  witness="0x23b7d80, 0x23beed0"))
             decl = decl.removesuffix(";") + " final;"
+        # PlotCoord initializes two integer sentinels. Espionage tail-calls
+        # the constructor after building both vectors, with no unwind edge.
+        if owner == "GameCore::PlotCoord" and decl == "PlotCoord();" and 0x1fcce90 in addresses:
+            problems.append(dict(name=owner, reason="inferred nonthrowing coordinate constructor",
+                                 witness="0x1fcce90, 0x2c15f80"))
+            decl = "PlotCoord() noexcept;"
         # The area boundary initializer stores four edge sentinels. The final
         # tail call in Area::Instance has no cleanup for either live vector.
         if owner == "GameCore::Map::Area::Boundaries" and 0x2cec430 in addresses:
