@@ -46,24 +46,28 @@ bool AllianceTradeRoutes::GetItems(ModifierObjectReferenceList& items) {
     auto* first = players.EditValidPlayer(std::get<0>(alliance));
     auto* second = players.EditValidPlayer(std::get<1>(alliance));
     if (!first || !first->IsAlive() || !second || !second->IsAlive()) return true;
-    items.reserve(first->GetTrade().CountOutgoingRoutes() + second->GetTrade().CountOutgoingRoutes() +
-                  trade.CountTempRoutes());
-    for (const auto& city : first->GetCities()) {
-        city.GetTrade().IterateOutgoingRoutes(
+    unsigned int count = static_cast<unsigned int>(first->GetTrade().CountOutgoingRoutes() +
+                                                   second->GetTrade().CountOutgoingRoutes());
+    count += trade.CountTempRoutes();
+    items.reserve(count);
+    const auto& firstCities = first->GetCities();
+    for (auto city = firstCities.begin(); city != firstCities.end(); city++) {
+        city->GetTrade().IterateOutgoingRoutes(
             // Linux XP2 RVA 0x240ba80
-            [&items](const GameCore::Trade::Route& route) { items.push_back(MakeObject(&route)); });
+            [&items](const GameCore::Trade::Route& route) { items.emplace_back(MakeObject(&route)); });
     }
-    for (const auto& city : second->GetCities()) {
-        city.GetTrade().IterateOutgoingRoutes(
+    const auto& secondCities = second->GetCities();
+    for (auto city = secondCities.begin(); city != secondCities.end(); city++) {
+        city->GetTrade().IterateOutgoingRoutes(
             // Linux XP2 RVA 0x240bbb0
-            [&items](const GameCore::Trade::Route& route) { items.push_back(MakeObject(&route)); });
+            [&items](const GameCore::Trade::Route& route) { items.emplace_back(MakeObject(&route)); });
     }
     trade.IterateTempRoutes(
         // Linux XP2 RVA 0x240bce0
         [&](const GameCore::Trade::Route& route) {
             const auto origin = route.GetOriginCity();
             if (origin.GetOwner() == first->GetID() || origin.GetOwner() == second->GetID())
-                items.push_back(MakePotentialTradeRouteObject(origin, route.GetDestinationCity()));
+                items.emplace_back(MakePotentialTradeRouteObject(route.GetOriginCity(), route.GetDestinationCity()));
         });
     return true;
 }
@@ -84,13 +88,13 @@ bool AllianceTradeRoutes::OnInitialize(const CollectionParameters& parameters) {
     m_OnTradeRouteRemovedEventHandle = signals.OnTradeRouteEnded.Subscribe(
         // Linux XP2 RVA 0x240b7a0
         [this](GameCore::Player::Instance*, GameCore::Player::Instance*,
-               const GameCore::Player::CityID& start, const GameCore::Player::CityID& end, bool) {
+               GameCore::Player::CityID start, GameCore::Player::CityID end, bool) {
             OnTradeRouteRemoved(start, end);
         });
     m_OnFakeTradeRouteRemovedEventHandle = signals.OnPotentialTradeRouteEnded.Subscribe(
         // Linux XP2 RVA 0x240b8c0
         [this](GameCore::Player::Instance*, GameCore::Player::Instance*,
-               const GameCore::Player::CityID& start, const GameCore::Player::CityID& end) {
+               GameCore::Player::CityID start, GameCore::Player::CityID end) {
             OnPotentialTradeRouteRemoved(start, end);
         });
     m_OnFakeTradeRoutesClearedEventHandle = signals.OnPotentialTradeRoutesCleared.Subscribe(
@@ -107,7 +111,7 @@ void AllianceTradeRoutes::OnTradeRouteAdded(const GameCore::Player::CityID& star
     if (!owner) return;
     const auto alliance = owner->GetAlliance();
     if (start.GetOwner() == std::get<0>(alliance) || start.GetOwner() == std::get<1>(alliance))
-        AddItem(MakeTradeRouteObject(start, end));
+        SimpleCollection::AddItem(MakeTradeRouteObject(start, end));
 }
 
 // Linux XP2 RVA 0x239a9e0
@@ -116,7 +120,7 @@ void AllianceTradeRoutes::OnTradeRouteRemoved(const GameCore::Player::CityID& st
     if (!owner) return;
     const auto alliance = owner->GetAlliance();
     if (start.GetOwner() == std::get<0>(alliance) || start.GetOwner() == std::get<1>(alliance))
-        RemoveItem(MakeTradeRouteObject(start, end));
+        SimpleCollection::RemoveItem(MakeTradeRouteObject(start, end));
 }
 
 // Linux XP2 RVA 0x239aa80
@@ -125,7 +129,7 @@ void AllianceTradeRoutes::OnPotentialTradeRouteAdded(const GameCore::Player::Cit
     if (!owner) return;
     const auto alliance = owner->GetAlliance();
     if (start.GetOwner() == std::get<0>(alliance) || start.GetOwner() == std::get<1>(alliance))
-        AddItem(MakePotentialTradeRouteObject(start, end));
+        SimpleCollection::AddItem(MakePotentialTradeRouteObject(start, end));
 }
 
 // Linux XP2 RVA 0x239ab30
@@ -134,7 +138,7 @@ void AllianceTradeRoutes::OnPotentialTradeRouteRemoved(const GameCore::Player::C
     if (!owner) return;
     const auto alliance = owner->GetAlliance();
     if (start.GetOwner() == std::get<0>(alliance) || start.GetOwner() == std::get<1>(alliance))
-        RemoveItem(MakePotentialTradeRouteObject(start, end));
+        SimpleCollection::RemoveItem(MakePotentialTradeRouteObject(start, end));
 }
 
 } // namespace GameEffects::Collections
