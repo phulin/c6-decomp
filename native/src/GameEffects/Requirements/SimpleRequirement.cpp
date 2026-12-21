@@ -6,6 +6,8 @@
 #include "GameEffects/IRequirementDefinition.hpp"
 #include "GameEffects/Memory/Allocator.inl"
 
+#include <sstream>
+
 // Linux XP2 RVA 0x233aba0
 void GameEffects::Requirements::SimpleRequirement::Deactivate() {
     this->m_IsActive = false;
@@ -37,6 +39,16 @@ bool GameEffects::Requirements::SimpleRequirement::IsEphemeral() const {
 }
 
 namespace GameEffects::Requirements {
+
+// Linux XP2 RVA 0x233ae30
+const std::string& SimpleRequirement::ToString() const {
+    if (m_String.empty()) {
+        std::stringstream text;
+        text << GetInstanceId() << ":" << SimpleRequirement::GetDefinition()->GetId();
+        m_String = text.str();
+    }
+    return m_String;
+}
 
 // Linux XP2 RVA 0x233a290
 void SimpleRequirement::Invalidate() { SetState(true); }

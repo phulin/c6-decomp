@@ -412,6 +412,13 @@ def _render(record, records, problems, parents, anonymous):
                         emit(original, original["decl"])
         elif kind == "method":
             continue
+        elif (kind == "field" and member["name"] == "m_String"
+              and owner in ("GameEffects::Requirements::SimpleRequirement",
+                            "GameEffects::Requirements::ConstRequirement")):
+            # Both const ToString methods store the cached representation at +0x70.
+            witness = "0x233ae30" if owner.endswith("SimpleRequirement") else "0x233a7c0"
+            problems.append(dict(name=owner, reason="inferred mutable m_String", witness=witness))
+            emit(member, "mutable " + member["decl"])
         elif kind == "field" and member.get("type_name") in inline:
             child = records.get(member["type_name"])
             if child:

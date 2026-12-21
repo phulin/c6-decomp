@@ -1,3 +1,6 @@
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IGameInterface.hpp"
+#include "Types/Functions.hpp"
 #include "GameEffects/IAllianceInterface.hpp"
 #include "GameEffects/IDistrictInterface.hpp"
 #include "GameEffects/IEmergencyInterface.hpp"
@@ -9,9 +12,62 @@
 
 #include <cassert>
 #include <cstdint>
+#include <cstdlib>
 #include <cstring>
 
 namespace {
+
+using namespace GameEffects;
+
+struct Probe : IModifierObject, IGameInterface {
+    bool reported = false;
+    unsigned calls = 0;
+    ModifierObjectInterfaceTypeId last{};
+
+    IModifierObjectInterface* QueryInterface(const ModifierObjectInterfaceTypeId& id, bool report) override {
+        ++calls;
+        last = id;
+        reported = report;
+        return id == IGameInterface::GetInterfaceTypeId() ? static_cast<IGameInterface*>(this) : nullptr;
+    }
+
+    GameCore::Game::Instance* EditGame() override { std::abort(); }
+    const GameCore::Game::Instance* GetGame() const override { std::abort(); }
+    ModifierObjectTypeId GetTypeId() const override { std::abort(); }
+    ModifierObjectReference GetPrimaryObject() override { std::abort(); }
+    int GetInstanceId() const override { std::abort(); }
+    void SetInstanceId(int) override { std::abort(); }
+    std::string GetName() const override { std::abort(); }
+    std::string GetTypeName() const override { std::abort(); }
+    std::string ToString() const override { std::abort(); }
+    bool IsTemporary() const override { std::abort(); }
+    void MarkAsOwner(int) override { std::abort(); }
+    void ClearOwner(int) override { std::abort(); }
+    const std::vector<int> & GetOwnedModifiers() const override { std::abort(); }
+    void MarkAsAffected(const ModifierId &, int) override { std::abort(); }
+    void ClearAffected(int) override { std::abort(); }
+    void GetModifiersAffecting(const ModifierId &, std::vector<int> &) const override { std::abort(); }
+    void GetModifiersAffecting(std::vector<int> &) const override { std::abort(); }
+    RequirementReference GetRequirement(const RequirementId &, int) const override { std::abort(); }
+    RequirementSetReference GetRequirementSet(const RequirementSetId &, int) const override { std::abort(); }
+    void CacheRequirement(RequirementReference) override { std::abort(); }
+    void CacheRequirementSet(RequirementSetReference) override { std::abort(); }
+    bool Equals(const IModifierObject &) const override { std::abort(); }
+    bool operator<(const IModifierObject &) const override { std::abort(); }
+    bool operator==(const IModifierObject &) const override { std::abort(); }
+    SignalWithObject & GetOnDestroyed() override { std::abort(); }
+};
+
+void checkDispatch() {
+    Probe probe;
+    IModifierObject& object = probe;
+    assert(object.QueryInterface<IGameInterface>() == static_cast<IGameInterface*>(&probe));
+    assert(probe.calls == 1 && probe.reported);
+    assert(object.TryQueryInterface<IDistrictInterface>() == nullptr);
+    assert(probe.calls == 2 && !probe.reported && probe.last == IDistrictInterface::GetInterfaceTypeId());
+    assert(object.QueryInterface<IDistrictInterface>() == nullptr);
+    assert(probe.calls == 3 && probe.reported && probe.last == IDistrictInterface::GetInterfaceTypeId());
+}
 
 // Check the complete GUID representation returned to XP2 callers on x86-64.
 void check(Types::guid_t id, std::uint64_t low, std::uint64_t high) {
@@ -23,6 +79,7 @@ void check(Types::guid_t id, std::uint64_t low, std::uint64_t high) {
 } // namespace
 
 int main() {
+    checkDispatch();
     using namespace GameEffects;
     check(IDistrictInterface::GetInterfaceTypeId(), 0x461ea2693572089eULL, 0x4b04cdf63e801bbdULL);
     check(IReligionInterface::GetInterfaceTypeId(), 0x45a4e3945fc363c4ULL, 0x98a208353ded3fa4ULL);

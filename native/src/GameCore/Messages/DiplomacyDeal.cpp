@@ -1,3 +1,4 @@
+#include "GameCore/Diplomacy/Deal/Item/Instance.hpp"
 #include "GameCore/Messages/DiplomacyDeal.hpp"
 #include "GameCore/Configuration/Allocation.hpp"
 #include "GameCore/AI/ValueManager.hpp"
