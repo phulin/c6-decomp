@@ -42,11 +42,6 @@ const GameCore::Configuration::Game::Instance * Globals::GetConfiguration() {
     return ms_pkConfiguration;
 }
 
-// Linux XP2 RVA 0x206d4f0
-GameCore::Context::Instance * Globals::GetContext() {
-    return ms_pkCurrentContext;
-}
-
 // Linux XP2 RVA 0x2103fb0
 GameCore::Interfaces::IEngineUtility1 * Globals::GetEngineUtility() {
     return ms_pkEngineUtility;

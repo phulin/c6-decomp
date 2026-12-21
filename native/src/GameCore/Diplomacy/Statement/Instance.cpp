@@ -1,4 +1,4 @@
-#include "GameCore/Diplomacy/Statement/Instance.hpp"
+#include "GameCore/Diplomacy/Statement/Instance.inl"
 #include "Data/TypedVariantManager.hpp"
 #include "Data/VariantModifierType.hpp"
 #include "Data/VariantValueType.hpp"
@@ -22,14 +22,8 @@ SubTypes::Type Instance::GetSubType() const { return m_eSubType; }
 // Linux XP2 RVA 0x291b2a0
 void Instance::SetSubType(SubTypes::Type eSubType) { m_eSubType = eSubType; }
 
-// Linux XP2 RVA 0x29110a0
-PlayerTypes Instance::GetFromPlayer() const { return m_eFromPlayer; }
-
 // Linux XP2 RVA 0x2915470
 void Instance::SetFromPlayer(PlayerTypes ePlayer) { m_eFromPlayer = ePlayer; }
-
-// Linux XP2 RVA 0x29110b0
-PlayerTypes Instance::GetToPlayer() const { return m_eToPlayer; }
 
 // Linux XP2 RVA 0x2915480
 void Instance::SetToPlayer(PlayerTypes ePlayer) { m_eToPlayer = ePlayer; }
