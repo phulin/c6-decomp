@@ -22,7 +22,7 @@ SYSTEM = re.compile(r"u?int(?:_fast|_least)?(?:8|16|32|64|max|ptr)_t|size_t|ptrd
 STANDARD = """algorithm array cstdarg cstddef cstdint cstdio cstdlib cstring ctime deque functional
 iterator limits list map memory set sstream string tuple type_traits unordered_map
 unordered_set utility vector""".split()
-EASTL = """vector vector_map map fixed_vector list fixed_list hash_map hash_set string string_view""".split()
+EASTL = """vector map fixed_vector list fixed_list hash_map hash_set string string_view""".split()
 
 
 def default_members(native):
@@ -427,6 +427,7 @@ class Tree:
         common = ["#pragma once", ""]
         common += [f"#include <{h}>" for h in STANDARD]
         common += [f"#include <EASTL/{h}.h>" for h in EASTL]
+        write(dest / "EastlVectorMap.hpp", Path(__file__).with_name("EastlVectorMap.hpp").read_text())
         write(dest / "EastlHashes.hpp", Path(__file__).with_name("EastlHashes.hpp").read_text())
         common.append('#include "EastlHashes.hpp"')
         write(dest / "Libraries.hpp", "\n".join(common) + "\n")
@@ -437,6 +438,8 @@ class Tree:
             strong = sorted(self.dependencies[name])
             soft = sorted(self.soft[name].difference(strong))
             prelude = ["#pragma once", "", '#include "Libraries.hpp"']
+            if "eastl::vector_map<" in self.bodies[name]:
+                prelude.append('#include "EastlVectorMap.hpp"')
             if "std::MSVC2012::" in self.bodies[name]:
                 prelude.append('#include "MSVC2012.hpp"')
             if soft:

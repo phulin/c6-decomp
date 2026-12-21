@@ -26,6 +26,9 @@ struct Tracked {
 };
 using Node = BlockAllocatorEventStreamNodePolicy<Tracked>;
 using Pool = KeyedBlockContainer<Node, 384>;
+// XP2 City::EventStream::ms_aEventInstances and its cross-reference table.
+static_assert(sizeof(eastl::vector_map<unsigned, Node*>) == 40);
+static_assert(sizeof(Pool) == 80);
 
 void nodes() {
     Tracked::destroyed.clear();

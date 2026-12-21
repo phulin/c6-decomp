@@ -20,10 +20,14 @@ class GenerateTest(unittest.TestCase):
         tmp = TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
+        (self.root / "native").mkdir()
+        (self.root / "native/ports.tsv").write_text("evidence\toutput\tlinkage\trva\n")
 
     def headers(self, *records):
         tree = generate.Tree(list(records), [], [], [], [], [], self.root / "host")
-        return {r["name"]: r for r in tree.emit(self.root)}
+        # These fixture records have no installed native declarations.
+        with patch.object(generate, "ROOT", self.root):
+            return {r["name"]: r for r in tree.emit(self.root)}
 
     def test_dependency_and_incremental_reuse(self):
         records = [record("City", [("parent", "A::Map *")], ["A::Base"]),
@@ -36,6 +40,14 @@ class GenerateTest(unittest.TestCase):
         stamp = path.stat().st_mtime_ns
         self.assertEqual(index, self.headers(*reversed(records)))
         self.assertEqual(stamp, path.stat().st_mtime_ns)
+
+    def test_vector_map_is_local_to_its_consumers(self):
+        self.headers(record("Cache", [("index", "eastl::vector_map<int, int>")]), record("City"))
+        include = self.root / "include"
+        self.assertNotIn("vector_map.h", (include / "Libraries.hpp").read_text())
+        self.assertIn('#include "EastlVectorMap.hpp"', (include / "A/Cache.hpp").read_text())
+        self.assertNotIn("EastlVectorMap", (include / "A/City.hpp").read_text())
+        self.assertTrue((include / "EastlVectorMap.hpp").is_file())
 
     def test_cycle_rejected_before_output(self):
         with self.assertRaises(CycleError):
