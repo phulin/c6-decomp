@@ -69,21 +69,21 @@ RequirementState PlayerHasHighestRankInAnyVictory::Test() {
         manager.GetVictoryProgress(team, static_cast<GameCore::VictoryTypes>(victory->GetCollectionIndex()),
                                    current, total);
         const float progress = static_cast<float>(current) / static_cast<float>(total);
-        bool highest = true;
         for (const auto* rival : majors) {
+            int other = 0, target = INT_MAX;
             const auto rivalTeam = rival->GetTeam();
             if (rivalTeam == player->GetTeam()) continue;
-            int other = 0, target = INT_MAX;
             const auto& victories = game->GetVictoryManager();
             const auto competitor = rival->GetTeam();
             victories.GetVictoryProgress(competitor, static_cast<GameCore::VictoryTypes>(victory->GetCollectionIndex()),
                                           other, target);
             if (static_cast<float>(other) / static_cast<float>(target) >= progress) {
-                highest = false;
-                break;
+                goto nextVictory;
             }
         }
-        if (highest) return RequirementState::Met;
+        return RequirementState::Met;
+nextVictory:
+        ;
     }
     return RequirementState::NotMet;
 }
