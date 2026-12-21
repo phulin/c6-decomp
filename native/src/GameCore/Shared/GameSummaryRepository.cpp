@@ -16,7 +16,10 @@ GameSummaryRepository::PlotState::PlotState()
 // Linux XP2 RVA 0x2d3b5c0
 uint GameSummaryRepository::AddDataSet(const char * szName, const char * szLocName, const char * szLocDescription, bool visible, GameCore::Shared::GameSummaryRepository::CollectionType dataCollectionType) {
     if (!szName || !*szName) return 0;
-    return AddDataSet(std::string(szName), szLocName, szLocDescription, visible, dataCollectionType);
+    std::string name(szName);
+    std::string locName(szLocName);
+    std::string locDescription(szLocDescription);
+    return AddDataSet(name, locName, locDescription, visible, dataCollectionType);
 }
 
 // Linux XP2 RVA 0x2d3be80
@@ -26,8 +29,8 @@ uint GameSummaryRepository::GetDataSetCount() const {
 
 // Linux XP2 RVA 0x2d3bf00
 bool GameSummaryRepository::ClearDataSets() {
-    m_DataSets.clear();
-    return m_DataSets.empty();
+    m_DataSets.erase(m_DataSets.begin(), m_DataSets.end());
+    return m_DataSets.end() == m_DataSets.begin();
 }
 
 // Linux XP2 RVA 0x2d3bf30
@@ -42,7 +45,7 @@ GameCore::Shared::GameSummaryRepository::DataSet GameSummaryRepository::GetDataS
 
 // Linux XP2 RVA 0x2d3c0b0
 bool GameSummaryRepository::HasDataSetValues(uint index) const {
-    return index < m_DataSets.size() && !std::get<2>(m_DataSets[index]).empty();
+    return index < m_DataSets.size() && std::get<2>(m_DataSets[index]).size() != 0;
 }
 
 // Linux XP2 RVA 0x2d3c490
@@ -50,6 +53,7 @@ bool GameSummaryRepository::GetDataSetValue(uint index, uint player, uint turn, 
     if (index >= m_DataSets.size()) return false;
     const auto& values = std::get<2>(m_DataSets[index]);
     unsigned previous = 0;
+    bool found = false;
     for (auto it = values.rbegin(); it != values.rend(); ++it) {
         const auto& [owner, time, sample] = *it;
         if (owner != player) continue;
@@ -60,9 +64,10 @@ bool GameSummaryRepository::GetDataSetValue(uint index, uint player, uint turn, 
         if (time > previous && time < turn) {
             previous = time;
             value = sample;
+            found = true;
         }
     }
-    return previous != 0;
+    return found;
 }
 
 // Linux XP2 RVA 0x2d3c550
@@ -76,8 +81,12 @@ bool GameSummaryRepository::SetDataSetValue(uint index, uint player, uint turn, 
 GameCore::FixedPoint GameSummaryRepository::SumTurnDataForPlayer(uint index, uint player, uint turn) const {
     FixedPoint sum(0);
     if (index < m_DataSets.size()) {
-        for (const auto& [owner, time, sample] : std::get<2>(m_DataSets[index]))
-            if (owner == player && time <= turn) sum += sample;
+        const auto& values = std::get<2>(m_DataSets[index]);
+        for (auto it = values.begin(); it != values.end(); ++it) {
+            const auto& entry = *it;
+            if (std::get<0>(entry) == player && std::get<1>(entry) <= turn)
+                sum += std::get<2>(entry);
+        }
     }
     return sum;
 }
