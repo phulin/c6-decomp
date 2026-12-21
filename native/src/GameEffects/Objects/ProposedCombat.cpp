@@ -11,6 +11,7 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/Religion.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/Religion.hpp"
 #include "GameCore/PlotCoord.hpp"
@@ -29,11 +30,40 @@ bool GameEffects::Objects::ProposedCombat::IsFixedLocation() const {
 
 namespace GameEffects::Objects {
 
+// Linux XP2 RVA 0x23ef160
+ProposedCombat::ProposedCombat(const GameEffects::ProposedCombat& proposedCombat)
+    : m_ProposedCombat(proposedCombat) {}
+
+// Linux XP2 RVA 0x23ef200
+// Linux XP2 RVA 0x23ef250
+ProposedCombat::~ProposedCombat() = default;
+
+// Linux XP2 RVA 0x23ef290
+std::string ProposedCombat::GetTypeName() const {
+    return "LOC_MODIFIER_OBJECT_PROPOSED_COMBAT";
+}
+
+// Linux XP2 RVA 0x23ef2d0
+std::string ProposedCombat::GetName() const {
+    return "ProposedCombat";
+}
+
 // Linux XP2 RVA 0x23ef680
 GameCore::Game::Instance * ProposedCombat::EditGame() { return GameCore::Context::Globals::EditGame(); }
 
 // Linux XP2 RVA 0x23ef6a0
 const GameCore::Game::Instance * ProposedCombat::GetGame() const { return GameCore::Context::Globals::GetGame(); }
+
+// Linux XP2 RVA 0x23ef6c0
+const GameEffects::PlotReference ProposedCombat::GetPlot() const {
+    return const_cast<GameCore::Map::Plot::Instance*>(m_ProposedCombat.Plot);
+}
+
+// Linux XP2 RVA 0x23ef6e0
+const GameEffects::PlotIndex ProposedCombat::GetPlotIndex() const {
+    const auto plot = ProposedCombat::GetPlot();
+    return plot ? plot->GetIndex() : -1;
+}
 
 } // namespace GameEffects::Objects
 
