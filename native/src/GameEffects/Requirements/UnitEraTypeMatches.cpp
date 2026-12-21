@@ -1,4 +1,8 @@
 #include "GameEffects/Requirements/UnitEraTypeMatches.hpp"
+#include "GameCore/Definition/DefinitionCollection.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Unit/Instance.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Definition/Era.hpp"
@@ -17,6 +21,9 @@
 #include "GameEffects/Requirements/UnitHasPromotion.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IUnitInterface.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -25,5 +32,18 @@ const char * UnitEraTypeMatches::GetTypeName() { return "REQUIREMENT_UNIT_ERA_TY
 
 // Linux XP2 RVA 0x2396a50
 void UnitEraTypeMatches::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2396a60
+bool UnitEraTypeMatches::OnInitialize(const RequirementParameters& parameters) {
+    const ArgumentProcessor args(parameters);
+    const auto era = args.GetDefinitionIndex(
+        "EraType", GameCore::Definitions::GetEraDefinitions(), UINT32_MAX);
+    const auto* view = GetSubject()->QueryInterface<IUnitInterface>();
+    const auto* unit = view ? view->GetUnit() : nullptr;
+    SetState(unit && era == static_cast<unsigned>(unit->GetEra())
+        ? RequirementState::AlwaysMet
+        : RequirementState::NeverMet);
+    return true;
+}
 
 } // namespace GameEffects::Requirements
