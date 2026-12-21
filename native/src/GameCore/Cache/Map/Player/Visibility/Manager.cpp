@@ -1,6 +1,7 @@
 #include "Platform/Memory.hpp"
 #include "GameCore/Cache/Map/Player/Visibility/Manager.hpp"
 #include "GameCore/Cache/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/Cache/Player/Manager.hpp"
 #include "GameCore/Cache/Unit/Instance.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Map/Player/Visibility/Manager.hpp"
@@ -50,12 +51,20 @@ void Manager::Update(const GameCore::Map::Player::Visibility::Manager & kManager
 
 // Linux XP2 RVA 0x27f5e00
 uint Manager::GetLayerCount() const {
-    return m_aAllocatedPlayerVisibility.empty() ? 0 : m_aAllocatedPlayerVisibility.front()->GetLayerCount();
+    if (m_aAllocatedPlayerVisibility.size() > 0)
+        return m_aAllocatedPlayerVisibility.front()->GetLayerCount();
+    return 0;
 }
 
 // Linux XP2 RVA 0x27f5e20
 uint Manager::GetLayerIndexID(uint uiIndex) const {
-    return m_aAllocatedPlayerVisibility.empty() ? 0 : m_aAllocatedPlayerVisibility.front()->GetLayerIndexID(uiIndex);
+    if (m_aAllocatedPlayerVisibility.size() > 0)
+        return m_aAllocatedPlayerVisibility.front()->GetLayerIndexID(uiIndex);
+    return 0;
+}
+
+const int * Manager::GetPlayerToIndex() const {
+    return GameCore::Cache::Player::Manager::GetInstance().GetPlayerToIndex();
 }
 
 // Linux XP2 RVA 0x2c91eb0
