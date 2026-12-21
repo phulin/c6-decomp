@@ -43,7 +43,9 @@ namespace GameCore::Unit::Operations {
 
 // Linux XP2 RVA 0x2dac8b0
 SkipTurn::SkipTurn()
-    : BaseHandler(GetOperationHash()) {}
+{
+    m_uiOperationTypeHash = GetOperationHash();
+}
 
 } // namespace GameCore::Unit::Operations
 
