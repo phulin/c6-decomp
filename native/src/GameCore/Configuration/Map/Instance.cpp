@@ -14,7 +14,7 @@ Instance::Instance() : m_pkParent(nullptr), m_pkVariants(nullptr) { Reset(); }
 
 namespace GameCore::Configuration::Map {
 
-constexpr char mapSource[] =
+constexpr const char* mapSource =
     "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Configuration_Map.cpp";
 
 extern Data::VariantKey Key_IsRandomMapScript;

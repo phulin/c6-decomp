@@ -67,11 +67,11 @@ int GameCore::Unit::Instance::GetNoDefensiveBonusCount() const {
     return 0;
 }
 
-namespace GameCore::Unit {
-
-namespace {
-constexpr unsigned int kInvalidUnitFormationID = ~0u;
+namespace GameCore {
+constexpr unsigned int INVALID_ID = ~0u;
 }
+
+namespace GameCore::Unit {
 
 // Linux XP2 RVA 0x213ccb0
 bool Instance::IsGreatPerson() const {
@@ -432,7 +432,7 @@ void Instance::PostAutoArchiveCreate() {
     m_syncArchive.SetID(GetComponentID().GetBits());
     const auto& formations = Context::Globals::GetPlayer(m_eOwner.get()).GetFormations();
     if (auto* formation = formations.Find(m_formationID.get())) SetFormation(formation);
-    else m_formationID = kInvalidUnitFormationID;
+    else m_formationID = INVALID_ID;
 }
 
 // Linux XP2 RVA 0x2c28d20
