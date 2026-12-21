@@ -5,6 +5,7 @@
 #include "GameCore/Definition/Policy.hpp"
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Player/Techs.hpp"
+#include "Platform/Memory.hpp"
 #include "Serialization/IStream.inl"
 #include "Serialization/OStream.hpp"
 
@@ -15,7 +16,11 @@ void GameCore::Rules::Era::Instance::InitializePostLoad() {
 namespace GameCore::Rules::Era {
 
 // Linux XP2 RVA 0x2be60f0
-bool Instance::IsKindOf(uint type) const { return type == 0 || type == 0xffb92716; }
+bool Instance::IsKindOf(uint type) const {
+    if (type == 0xffb92716) return true;
+    if (type) return false;
+    return true;
+}
 
 // Linux XP2 RVA 0x2be6110
 bool Instance::IsFinalKindOf(uint type) const { return type == 0xffb92716; }
@@ -34,7 +39,11 @@ static Instance* ms_pkInstance = nullptr;
 
 // Linux XP2 RVA 0x2be6060
 IInstance* Create() {
-    if (!ms_pkInstance) ms_pkInstance = new Instance;
+    if (!ms_pkInstance) {
+        ms_pkInstance = new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Rules_Era.cpp",
+            25, 51, 0) Instance;
+    }
     return ms_pkInstance;
 }
 
