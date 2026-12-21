@@ -17,8 +17,8 @@ namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x2377700
 void CityLocationMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
-    info.Description("Check if a city's center district is at the specified location.");
-    info.SubjectInterface<GameEffects::ICityInterface>();
+    info.Description("Check if a city's center district is at the specified location.")
+        .SubjectInterface<GameEffects::ICityInterface>();
     info.Argument("X")
         .ArgumentType("int")
         .IsRequired();
