@@ -4,6 +4,7 @@
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "FixedPointT.inl"
 
 namespace GameEffects::Effects {
 
@@ -18,7 +19,8 @@ bool AdjustAccumulatingBonus::Initialize(const GameEffects::EffectParameters & p
     GameEffects::ArgumentProcessor args(parameters);
     m_iIncrement = args.GetNumericValue("Increment", 10).AsInt();
     m_iInterval = args.GetNumericValue("Interval", 10).AsInt();
-    const auto hash = GameCore::Utilities::MakeHash(args.GetStringValue("BonusType", nullptr).c_str());
+    const auto bonusType = args.GetStringValue("BonusType", nullptr);
+    const auto hash = GameCore::Utilities::MakeHash(bonusType.c_str());
     m_eBonus = GameCore::GovernmentBonusTypes(hash == UINT32_MAX ? 0xc819e0a3u : hash);
     return true;
 }
