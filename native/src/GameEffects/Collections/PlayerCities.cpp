@@ -36,7 +36,7 @@ bool PlayerCities::GetItems(ModifierObjectReferenceList& items) {
     const auto& roster = player->GetCities();
     for (auto it = roster.Begin(); it != roster.End(); ++it) {
         const auto& city = *it;
-        if (!city.IsDelayedDeath()) items.push_back(MakeObject(&city));
+        if (!city.IsDelayedDeath()) items.emplace_back(MakeObject(&city));
     }
     return true;
 }
@@ -51,13 +51,13 @@ bool PlayerCities::OnInitialize(const CollectionParameters& parameters) {
         // Linux XP2 RVA 0x240d970
         [this, id](GameCore::City::Instance* city, bool) {
             if (city->GetOwner() == id && !city->IsDelayedDeath())
-                AddItem(MakeObject(city));
+                SimpleCollection::AddItem(MakeObject(city));
         });
     m_OnCityDestroyedEventHandle = signals.OnCityDestroyed.Subscribe(
         // Linux XP2 RVA 0x240dab0
         [this, id](GameCore::City::Instance* city) {
             if (city->GetOwner() == id)
-                RemoveItem(MakeObject(city));
+                SimpleCollection::RemoveItem(MakeObject(city));
         });
     return true;
 }
