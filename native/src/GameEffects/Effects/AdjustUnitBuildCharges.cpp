@@ -6,15 +6,34 @@
 #include "GameCore/Definition/UnitPromotion.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Units.hpp"
 #include "GameCore/Unit/Experience.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Upgrade/Manager.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
 
 namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23557d0
+void AdjustUnitBuildCharges::AttachModifier(int) {
+    auto * owner = m_Owner->QueryInterface<GameEffects::IPlayerInterface>();
+    if (owner && owner->EditPlayer())
+        owner->EditPlayer()->EditUnits().ChangeExtraBuildCharges(m_UnitTypeIndex, m_Amount);
+}
+
+// Linux XP2 RVA 0x2355830
+void AdjustUnitBuildCharges::DetachModifier(int) {
+    auto * owner = m_Owner->QueryInterface<GameEffects::IPlayerInterface>();
+    if (owner && owner->EditPlayer())
+        owner->EditPlayer()->EditUnits().ChangeExtraBuildCharges(
+            m_UnitTypeIndex, static_cast<int>(0u - m_Amount));
+}
 
 // Linux XP2 RVA 0x2355890
 const char * AdjustUnitBuildCharges::GetTypeName() { return "EFFECT_ADJUST_UNIT_BUILD_CHARGES"; }
