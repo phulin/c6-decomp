@@ -10,6 +10,12 @@
 #include "GameCore/Message/Signal.inl"
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/RequirementParameters.hpp"
+#include "GameCore/City/CManager.hpp"
+#include "GameCore/Rules/Districts/Functions.hpp"
+#include "GameCore/Rules/Districts/Instance.hpp"
+#include "GameCore/Definitions/GetDistrictDefinitions.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 
 namespace GameEffects::Requirements {
 
@@ -55,6 +61,17 @@ bool PlotDistrictIsFunctioning::PlotRequirement_OnInitialize(const RequirementPa
     m_DistrictPillagedEventHandle = signals.OnDistrictPillaged.Subscribe(changed);
     m_DistrictRepairedEventHandle = signals.OnDistrictRepaired.Subscribe(changed);
     return true;
+}
+
+// Linux XP2 RVA 0x23c5fc0
+RequirementState PlotDistrictIsFunctioning::TestPlot(const GameCore::Map::Plot::Instance* plot) {
+    const auto* district = GameCore::City::CManager::GetDistrictAt(plot->GetLocation());
+    if (!district) return RequirementState::NotMet;
+    if (!GameCore::Rules::Districts::Get().IsFunctioning(district)) return RequirementState::NotMet;
+    const auto& definitions = GameCore::Definitions::GetDistrictDefinitions();
+    const auto* definition = definitions.Find(static_cast<unsigned>(district->GetType()));
+    if (!definition) return RequirementState::NotMet;
+    return static_cast<RequirementState>(definition->IsInternalOnly());
 }
 
 } // namespace GameEffects::Requirements
