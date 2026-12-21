@@ -49,6 +49,12 @@ bool PlayerAtWarWithNeighbor::OnInitialize(const RequirementParameters& paramete
     return true;
 }
 
+// Linux XP2 RVA 0x23b7ec0
+void PlayerAtWarWithNeighbor::OnWarStateChanged(const PlayerReference playerA, const PlayerReference playerB) {
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    if (subject == playerA || subject == playerB) Invalidate();
+}
+
 // Linux XP2 RVA 0x23b7d80
 RequirementState PlayerAtWarWithNeighbor::Test() {
     const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
