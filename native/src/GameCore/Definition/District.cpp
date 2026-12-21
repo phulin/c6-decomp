@@ -325,8 +325,13 @@ void District::SetAdvisorType(const char * advisorType) {
 
 // Linux XP2 RVA 0x21f48d0
 void District::SetCostProgressionModel(const char * costProgressionModel) {
-    m_CostProgressionModel = costProgressionModel ? costProgressionModel : "";
-    m_CostProgressionModelHash = costProgressionModel ? GameCore::Utilities::MakeHash(costProgressionModel) : 0;
+    if (costProgressionModel) {
+        m_CostProgressionModel = costProgressionModel;
+        m_CostProgressionModelHash = GameCore::Utilities::MakeHash(costProgressionModel);
+    } else {
+        m_CostProgressionModel.Empty();
+        m_CostProgressionModelHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x21f4910
@@ -337,25 +342,41 @@ void District::SetDescription(const char * description) {
 
 // Linux XP2 RVA 0x21f4980
 void District::SetDistrictType(const char * districtType) {
-    m_DistrictType = districtType ? districtType : "";
-    m_DistrictTypeHash = districtType ? GameCore::Utilities::MakeHash(districtType) : 0;
+    if (districtType) {
+        m_DistrictType = districtType;
+        m_DistrictTypeHash = GameCore::Utilities::MakeHash(districtType);
+    } else {
+        m_DistrictType.Empty();
+        m_DistrictTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x21f49c0
 void District::SetMilitaryDomain(const char * militaryDomain) {
-    m_MilitaryDomain = militaryDomain ? militaryDomain : "";
-    m_MilitaryDomainHash = militaryDomain ? GameCore::Utilities::MakeHash(militaryDomain) : 0;
+    if (militaryDomain) {
+        m_MilitaryDomain = militaryDomain;
+        m_MilitaryDomainHash = GameCore::Utilities::MakeHash(militaryDomain);
+    } else {
+        m_MilitaryDomain.Empty();
+        m_MilitaryDomainHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x21f4a00
 void District::SetName(const char * name) {
-    m_Name = name ? name : "";
+    if (name) m_Name = name;
+    else m_Name.Empty();
 }
 
 // Linux XP2 RVA 0x21f4a20
 void District::SetPlunderType(const char * plunderType) {
-    m_PlunderType = plunderType ? plunderType : "";
-    m_PlunderTypeHash = plunderType ? GameCore::Utilities::MakeHash(plunderType) : 0;
+    if (plunderType) {
+        m_PlunderType = plunderType;
+        m_PlunderTypeHash = GameCore::Utilities::MakeHash(plunderType);
+    } else {
+        m_PlunderType.Empty();
+        m_PlunderTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x21f4a60
@@ -400,11 +421,11 @@ bool District::IsAdjacentToLand() const { return m_AdjacentToLand; }
 
 // Linux XP2 RVA 0x2a81250
 const char * District::GetPrereqCivic() const {
-    return m_PrereqCivic ? m_PrereqCivic.Get().c_str() : nullptr;
+    return m_PrereqCivic.IsValid() ? m_PrereqCivic.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x2b8e800
-const char * District::GetPrereqTech() const { return m_PrereqTech ? m_PrereqTech.Get().c_str() : nullptr; }
+const char * District::GetPrereqTech() const { return m_PrereqTech.IsValid() ? m_PrereqTech.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x2c10d70
 bool District::IsTradeEmbark() const { return m_TradeEmbark; }
