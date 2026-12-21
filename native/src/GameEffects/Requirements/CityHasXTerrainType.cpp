@@ -61,45 +61,45 @@ bool CityHasXTerrainType::OnInitialize(const GameEffects::RequirementParameters 
 // Linux XP2 RVA 0x23b3360
 GameEffects::RequirementState CityHasXTerrainType::Test() {
     const auto * view = GetSubject()->QueryInterface<GameEffects::ICityInterface>();
-    GameEffects::RequirementState result = GameEffects::RequirementState::NotMet;
-    if (!view) return result;
-    const auto * city = view->GetCity();
-    if (!city) return result;
-
-    int count = 1;
-    const auto * map = GameCore::Context::Globals::GetMap();
-    const auto * cityPlot = map->GetPlot(city->GetLocation());
-    const auto terrain = m_eTerrainType;
-    const bool hills = m_bHills != 0;
-    map->IterateNeighbors(cityPlot, 3,
-        // Linux XP2 RVA 0x2410990
-        [&count, terrain, hills, &city](const GameCore::Map::Plot::Instance * plot) {
-            if (!plot) return;
-            if (plot->GetOwner() != city->GetOwner()) return;
-            if (plot->GetTerrainType() == terrain) ++count;
-            if (!hills) return;
-            switch (terrain) {
-            case GameCore::TerrainTypes::TERRAIN_SNOW:
-                if (plot->GetTerrainType() == GameCore::TerrainTypes::TERRAIN_SNOW_HILLS) ++count;
-                break;
-            case GameCore::TerrainTypes::TERRAIN_GRASS:
-                if (plot->GetTerrainType() == GameCore::TerrainTypes::TERRAIN_GRASS_HILLS) ++count;
-                break;
-            case GameCore::TerrainTypes::TERRAIN_PLAINS:
-                if (plot->GetTerrainType() == GameCore::TerrainTypes::TERRAIN_PLAINS_HILLS) ++count;
-                break;
-            case GameCore::TerrainTypes::TERRAIN_DESERT:
-                if (plot->GetTerrainType() == GameCore::TerrainTypes::TERRAIN_DESERT_HILLS) ++count;
-                break;
-            case GameCore::TerrainTypes::TERRAIN_TUNDRA:
-                if (plot->GetTerrainType() == GameCore::TerrainTypes::TERRAIN_TUNDRA_HILLS) ++count;
-                break;
-            default:
-                break;
-            }
-        });
-    if (count >= m_Amount) result = GameEffects::RequirementState::Met;
-    return result;
+    if (view) {
+        const auto * city = view->GetCity();
+        if (city) {
+            int count = 1;
+            const auto * map = GameCore::Context::Globals::GetMap();
+            const auto * cityPlot = map->GetPlot(city->GetLocation());
+            const auto terrain = m_eTerrainType;
+            const bool hills = m_bHills != 0;
+            map->IterateNeighbors(cityPlot, 3,
+                // Linux XP2 RVA 0x2410990
+                [&count, terrain, hills, &city](const GameCore::Map::Plot::Instance * plot) {
+                    if (!plot) return;
+                    if (plot->GetOwner() != city->GetOwner()) return;
+                    if (plot->GetTerrainType() == terrain) ++count;
+                    if (!hills) return;
+                    switch (terrain) {
+                    case GameCore::TerrainTypes::TERRAIN_SNOW:
+                        if (plot->GetTerrainType() == GameCore::TerrainTypes::TERRAIN_SNOW_HILLS) ++count;
+                        break;
+                    case GameCore::TerrainTypes::TERRAIN_GRASS:
+                        if (plot->GetTerrainType() == GameCore::TerrainTypes::TERRAIN_GRASS_HILLS) ++count;
+                        break;
+                    case GameCore::TerrainTypes::TERRAIN_PLAINS:
+                        if (plot->GetTerrainType() == GameCore::TerrainTypes::TERRAIN_PLAINS_HILLS) ++count;
+                        break;
+                    case GameCore::TerrainTypes::TERRAIN_DESERT:
+                        if (plot->GetTerrainType() == GameCore::TerrainTypes::TERRAIN_DESERT_HILLS) ++count;
+                        break;
+                    case GameCore::TerrainTypes::TERRAIN_TUNDRA:
+                        if (plot->GetTerrainType() == GameCore::TerrainTypes::TERRAIN_TUNDRA_HILLS) ++count;
+                        break;
+                    default:
+                        break;
+                    }
+                });
+            if (count >= m_Amount) return RequirementState::Met;
+        }
+    }
+    return RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23b34a0

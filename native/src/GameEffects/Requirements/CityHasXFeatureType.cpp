@@ -60,21 +60,23 @@ bool CityHasXFeatureType::OnInitialize(const GameEffects::RequirementParameters 
 // Linux XP2 RVA 0x23b26a0
 GameEffects::RequirementState CityHasXFeatureType::Test() {
     const auto * view = GetSubject()->QueryInterface<GameEffects::ICityInterface>();
-    if (!view) return GameEffects::RequirementState::NotMet;
-    const auto * city = view->GetCity();
-    if (!city) return GameEffects::RequirementState::NotMet;
-
-    int count = 0;
-    const auto * map = GameCore::Context::Globals::GetMap();
-    const auto * cityPlot = map->GetPlot(city->GetLocation());
-    const auto feature = m_eFeatureType;
-    map->IterateNeighbors(cityPlot, 3,
-        // Linux XP2 RVA 0x24103e0
-        [&count, feature, &city](const GameCore::Map::Plot::Instance * plot) {
-            if (!plot) return;
-            if (plot->GetOwner() == city->GetOwner() && plot->GetFeatureType() == feature) ++count;
-        });
-    return count >= m_Amount ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
+    if (view) {
+        const auto * city = view->GetCity();
+        if (city) {
+            int count = 0;
+            const auto * map = GameCore::Context::Globals::GetMap();
+            const auto * cityPlot = map->GetPlot(city->GetLocation());
+            const auto feature = m_eFeatureType;
+            map->IterateNeighbors(cityPlot, 3,
+                // Linux XP2 RVA 0x24103e0
+                [&count, feature, &city](const GameCore::Map::Plot::Instance * plot) {
+                    if (!plot) return;
+                    if (plot->GetOwner() == city->GetOwner() && plot->GetFeatureType() == feature) ++count;
+                });
+            if (count >= m_Amount) return RequirementState::Met;
+        }
+    }
+    return RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23b27d0
