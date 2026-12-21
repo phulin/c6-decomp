@@ -1,7 +1,7 @@
 #include "GameCore/Lua/Utility/Functions.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Interfaces/IEngineUtility1.hpp"
-#include "GameCore/Interfaces/IScriptSystem1.hpp"
+#include "GameCore/Lua/Utility/Events.hpp"
 #include "Data/TypedVariantMap.hpp"
 #include "Data/TypedVariantVectorMap.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
@@ -163,6 +163,20 @@ bool CallAccumulator(GameCore::Interfaces::IScriptSystem1* pkScriptSystem,
     if (hasGameCoreLock)
         GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
     const bool result = pkScriptSystem->CallAccumulator(szName, args, value);
+    if (hasGameCoreLock)
+        GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
+    return result;
+}
+
+// Linux XP2 RVA 0x2ce7bb0
+bool SendLuaEvent(GameCore::Interfaces::IScriptSystem1* pkScriptSystem,
+                  GameCore::Interfaces::IScriptSystem1::EventTarget target,
+                  const char* szName,
+                  GameCore::Interfaces::IScriptSystemArgs1* args) {
+    const bool hasGameCoreLock = GameCore::Context::Globals::GetEngineUtility()->HasGameCoreLock();
+    if (hasGameCoreLock)
+        GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
+    const bool result = pkScriptSystem->SendLuaEvent(target, szName, args);
     if (hasGameCoreLock)
         GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
     return result;
