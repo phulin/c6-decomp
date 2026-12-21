@@ -2,6 +2,7 @@
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Operations/Request.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations {
 
@@ -12,7 +13,9 @@ void AirAttack::Register() {
 
 // Linux XP2 RVA 0x2d94cf0
 AirAttack * AirAttack::Create() {
-    return new AirAttack();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_AirAttack.cpp",
+        27, 51, 0) AirAttack();
 }
 
 // Linux XP2 RVA 0x2d94d30
@@ -27,7 +30,9 @@ AirAttack::AirAttack() {
 
 // Linux XP2 RVA 0x2d951b0
 SharedParameters::InstanceRef AirAttack::MakeParameters() const {
-    return SharedParameters::InstanceRef(new ClassParameters());
+    return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_AirAttack.cpp",
+        170, 51, 0) ClassParameters());
 }
 
 // Linux XP2 RVA 0x2d95240
