@@ -35,6 +35,19 @@ class MatcherTest(unittest.TestCase):
     def check(self):
         return compare(self.image, self.sym, self.obj, self.candidate)
 
+    def test_merged_wide_literals_require_aligned_complete_code_units(self):
+        for width in (2, 4):
+            literal = "AB\0".encode("utf-{}-le".format(width * 8))
+            sec = SimpleNamespace(name=".rodata.str", offset=0, size=len(literal), flags=50, stride=width)
+            self.obj.sections = [None, sec]
+            self.obj.data = literal
+            self.obj.relocations[1] = []
+            sym = Symbol("wide", 1, 1, 0, len(literal))
+            self.assertEqual(Object.literal(self.obj, sym), literal)
+            self.assertIsNone(Object.literal(self.obj, sym._replace(value=1)))
+            sec.size -= 1
+            self.assertIsNone(Object.literal(self.obj, sym))
+
     def test_switch_string_table_checks_each_pointer_and_string(self):
         self.external = Symbol("", 3, 3, 0, 0)
         strings = Symbol("", 3, 4, 0, 0)
