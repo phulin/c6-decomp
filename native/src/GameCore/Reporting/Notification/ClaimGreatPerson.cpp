@@ -49,7 +49,12 @@ Instance* ClaimGreatPerson::Create(Notifications::Types eType, PlayerTypes ePlay
 // Linux XP2 RVA 0x2d2a860
 bool ClaimGreatPerson::IsExpired() const {
     const auto& player = GetPlayer();
-    return !player.IsHuman() || Game::GreatPeople::Get().GetNumActiveClaims(player.GetID()) <= 0;
+    if (player.IsHuman()) {
+        if (Game::GreatPeople::Get().GetNumActiveClaims(player.GetID()) > 0) {
+            return false;
+        }
+    }
+    return true;
 }
 
 } // namespace GameCore::Reporting::Notification
