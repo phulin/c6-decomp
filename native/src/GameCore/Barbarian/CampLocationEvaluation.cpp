@@ -1,4 +1,5 @@
 #include "GameCore/Barbarian/CampLocationEvaluation.hpp"
+#include "FixedPointT.inl"
 #include "AutoVariableString.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/AI/CityBuild.hpp"
@@ -37,7 +38,7 @@
 namespace GameCore::Barbarian {
 
 // Linux XP2 RVA 0x283cd90
-CampLocationEvaluation::CampLocationEvaluation() = default;
+CampLocationEvaluation::CampLocationEvaluation() : Score(-1) {}
 
 // Linux XP2 RVA 0x283d580
 bool CampLocationEvaluation::operator<(const GameCore::Barbarian::CampLocationEvaluation & other) const {

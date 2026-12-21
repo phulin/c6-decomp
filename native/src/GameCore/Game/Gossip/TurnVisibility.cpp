@@ -8,7 +8,10 @@
 namespace GameCore::Game::Gossip {
 
 // Linux XP2 RVA 0x2756c90
-TurnVisibility::TurnVisibility(const GameCore::Game::Gossip::TurnVisibility &) = default;
+TurnVisibility::TurnVisibility(const TurnVisibility& rhs)
+    : m_iTurn(rhs.m_iTurn), m_cViewingPlayer(rhs.m_cViewingPlayer),
+      m_cViewedPlayer(rhs.m_cViewedPlayer), m_cVisibility(rhs.m_cVisibility),
+      m_cSource(rhs.m_cSource), m_iSourceNameIndex(rhs.m_iSourceNameIndex) {}
 
 // Linux XP2 RVA 0x2756a20
 TurnVisibility::TurnVisibility() : m_iTurn(0), m_cViewingPlayer(-1), m_cViewedPlayer(-1),
