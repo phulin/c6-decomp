@@ -29,7 +29,7 @@ bool PlayerPlotYields::GetItems(ModifierObjectReferenceList& items) {
     const auto& collection = m_PlotYields->GetCollection();
     items.reserve(collection.size());
     for (const auto& object : collection)
-        if (ObjectRelevant(object)) items.push_back(object);
+        if (ObjectRelevant(object)) items.emplace_back(object);
     return true;
 }
 
@@ -43,8 +43,8 @@ bool PlayerPlotYields::OnInitialize(const CollectionParameters& parameters) {
     m_PlotYields = &parameters.GameEffects.GetPlotYields();
     m_OnPlotYieldsCollectionItemAddedEventHandle = m_PlotYields->GetCollectionItemAddedEvent().Subscribe(
         // Linux XP2 RVA 0x23fc080
-        [this](ModifierObjectReference& object) {
-            if (ObjectRelevant(object)) AddItem(object);
+        [this](const ModifierObjectReference& object) {
+            if (ObjectRelevant(object)) SimpleCollection::AddItem(object);
         });
     return true;
 }
@@ -52,7 +52,10 @@ bool PlayerPlotYields::OnInitialize(const CollectionParameters& parameters) {
 // Linux XP2 RVA 0x2341e90
 bool PlayerPlotYields::ObjectRelevant(const ModifierObjectReference& object) const {
     auto* subject = object->QueryInterface<IPlayerInterface>();
-    return subject && subject->GetPlayerId() == m_ePlayer;
+    if (!subject) return false;
+    const auto playerId = m_ePlayer;
+    if (playerId == subject->GetPlayerId()) return true;
+    return false;
 }
 
 } // namespace GameEffects::Collections
