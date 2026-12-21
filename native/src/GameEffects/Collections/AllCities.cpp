@@ -33,7 +33,7 @@ bool AllCities::GetItems(ModifierObjectReferenceList& items) {
         const auto& roster = player->GetCities();
         for (auto it = roster.Begin(); it != roster.End(); ++it) {
             const auto& city = *it;
-            if (!city.IsDelayedDeath()) items.push_back(MakeObject(&city));
+            if (!city.IsDelayedDeath()) items.emplace_back(MakeObject(&city));
         }
     }
     return true;
@@ -45,12 +45,12 @@ bool AllCities::OnInitialize(const CollectionParameters& parameters) {
     m_OnCityBuilt = signals.OnCityBuilt.Subscribe(
         // Linux XP2 RVA 0x240ab80
         [this](GameCore::City::Instance* city, bool) {
-            AddItem(MakeObject(city));
+            SimpleCollection::AddItem(MakeObject(city));
         });
     m_OnCityDestroyed = signals.OnCityDestroyed.Subscribe(
         // Linux XP2 RVA 0x240aca0
         [this](GameCore::City::Instance* city) {
-            RemoveItem(MakeObject(city));
+            SimpleCollection::RemoveItem(MakeObject(city));
         });
     return true;
 }
