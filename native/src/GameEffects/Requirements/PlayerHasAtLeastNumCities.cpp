@@ -40,8 +40,11 @@ PlayerHasAtLeastNumCities::~PlayerHasAtLeastNumCities() {
 // Linux XP2 RVA 0x23bc3d0
 RequirementState PlayerHasAtLeastNumCities::Test() {
     const auto* view = GetContext()->QueryInterface<IPlayerInterface>();
-    return view && view->GetPlayer()->GetStats().GetNumCities() >= m_iNumCities
-        ? RequirementState::Met : RequirementState::NotMet;
+    if (view) {
+        if (view->GetPlayer()->GetStats().GetNumCities() >= m_iNumCities)
+            return RequirementState::Met;
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
