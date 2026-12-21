@@ -1,11 +1,18 @@
 #include "FixedPointT.inl"
 #include "GameEffects/IModifierDefinition.hpp"
 #include "GameEffects/Effects/AdjustUnitStrengthFromCulturalIdentity.hpp"
+#include "GameCore/City/CManager.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Map/Plot/CityAttributes.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlotInterface.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameEffects/IProposedCombatInterface.hpp"
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/ProposedCombat.hpp"
 #include "GameEffects/TypeInfo.hpp"
@@ -28,6 +35,62 @@ bool AdjustUnitStrengthFromCulturalIdentity::Initialize(const GameEffects::Effec
     m_iMaxAmount = args.GetNumericValue("Amount", 0).AsInt();
     m_iThresholdPercent = args.GetNumericValue("ThresholdPercent", 100).AsInt();
     m_iCalculatedAmount = 0;
+    return true;
+}
+
+// Linux XP2 RVA 0x23a9a60
+bool AdjustUnitStrengthFromCulturalIdentity::Apply(
+    const GameEffects::ModifierObjectReference & object, int) {
+    auto * playerInterface = m_Owner->QueryInterface<GameEffects::IPlayerInterface>();
+    auto * proposedCombatInterface = object->QueryInterface<GameEffects::IProposedCombatInterface>();
+    auto * plotInterface = object->QueryInterface<GameEffects::IPlotInterface>();
+    if (playerInterface && proposedCombatInterface && plotInterface) {
+        const auto * plot = plotInterface->GetPlot();
+        int amount = 0;
+        if (plot->GetOwner() != GameCore::PlayerTypes::NO_PLAYER) {
+            const auto * city = GameCore::City::CManager::GetCity(
+                plot->GetCityAttributes().GetOwningCity());
+            if (city) {
+                int identityPercent = city->GetCulturalIdentity()
+                    .GetAccumulatedIdentityPercent(playerInterface->GetPlayerId()).AsInt();
+                if (m_iThresholdPercent > 0) {
+                    if (identityPercent > m_iThresholdPercent) identityPercent = m_iThresholdPercent;
+                    amount = identityPercent * m_iMaxAmount / m_iThresholdPercent;
+                }
+            }
+        }
+        const auto * player = playerInterface->GetPlayer();
+        auto * combat = proposedCombatInterface->EditCombat();
+        combat->AdjustPlayerStrengthModifier(player->GetID(), amount);
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x23a9b80
+bool AdjustUnitStrengthFromCulturalIdentity::Remove(
+    const GameEffects::ModifierObjectReference & object, int) {
+    auto * playerInterface = m_Owner->QueryInterface<GameEffects::IPlayerInterface>();
+    auto * proposedCombatInterface = object->QueryInterface<GameEffects::IProposedCombatInterface>();
+    auto * plotInterface = object->QueryInterface<GameEffects::IPlotInterface>();
+    if (playerInterface && proposedCombatInterface && plotInterface) {
+        const auto * plot = plotInterface->GetPlot();
+        int amount = 0;
+        if (plot->GetOwner() != GameCore::PlayerTypes::NO_PLAYER) {
+            const auto * city = GameCore::City::CManager::GetCity(
+                plot->GetCityAttributes().GetOwningCity());
+            if (city) {
+                int identityPercent = city->GetCulturalIdentity()
+                    .GetAccumulatedIdentityPercent(playerInterface->GetPlayerId()).AsInt();
+                if (m_iThresholdPercent > 0) {
+                    if (identityPercent > m_iThresholdPercent) identityPercent = m_iThresholdPercent;
+                    amount = identityPercent * m_iMaxAmount / m_iThresholdPercent;
+                }
+            }
+        }
+        const auto * player = playerInterface->GetPlayer();
+        auto * combat = proposedCombatInterface->EditCombat();
+        combat->AdjustPlayerStrengthModifier(player->GetID(), -amount);
+    }
     return true;
 }
 
