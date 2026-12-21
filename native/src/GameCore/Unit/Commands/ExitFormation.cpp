@@ -5,6 +5,7 @@
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Commands/Types/TypeHash.hpp"
 #include "GameCore/Unit/Commands/Manager.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Commands {
 
@@ -15,7 +16,9 @@ void ExitFormation::Register() {
 
 // Linux XP2 RVA 0x2d831e0
 ExitFormation* ExitFormation::Create() {
-    return new ExitFormation();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Formation.cpp",
+        224, 51, 0) ExitFormation();
 }
 
 // Linux XP2 RVA 0x2d83240
@@ -25,7 +28,10 @@ ExitFormation::ExitFormation() {
 
 // Linux XP2 RVA 0x2d83260
 bool ExitFormation::CanStart(const GameCore::Unit::Instance* pkUnit, const Command& kRequest, bool bIsExclusionTest, ResultsType* pkResults) {
-    return pkUnit->GetFormation() && pkUnit->GetFormation()->GetUnitCount() > 1;
+    if (pkUnit->GetFormation()) {
+        if (pkUnit->GetFormation()->GetUnitCount() > 1) return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2d83220
@@ -36,7 +42,7 @@ GameCore::UnitCommandTypes ExitFormation::GetCommandType() {
 // Linux XP2 RVA 0x2d83320
 bool ExitFormation::MakeRequests(Request* request) {
     request->eCommand = Manager::Get().GetHandlerIDFromHash(Types::EXIT_FORMATION);
-    request->pkParameters.reset();
+    request->pkParameters = {};
     return true;
 }
 
