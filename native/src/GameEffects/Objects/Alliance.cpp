@@ -1,6 +1,8 @@
 #include "GameEffects/Logging/Functions.hpp"
 #include "Types/Functions.hpp"
 #include "Types/guid_t.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Objects/Alliance.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Instance.hpp"
@@ -8,6 +10,15 @@
 #include "GameEffects/IModifierObjectInterface.hpp"
 
 namespace GameEffects::Objects {
+
+// Linux XP2 RVA 0x23e7e50
+Alliance::Alliance(const GameEffects::AllianceReference& alliance) {
+    if (std::get<0>(alliance) > std::get<1>(alliance)) {
+        m_Alliance = std::make_tuple(std::get<1>(alliance), std::get<0>(alliance), std::get<2>(alliance));
+    } else {
+        m_Alliance = alliance;
+    }
+}
 
 // Linux XP2 RVA 0x23e8480
 GameCore::Game::Instance * Alliance::EditGame() { return GameCore::Context::Globals::EditGame(); }
@@ -25,6 +36,20 @@ namespace GameEffects::Objects {
 // Linux XP2 RVA 0x23e8460
 const GameEffects::AllianceReference Alliance::GetAlliance() const {
     return m_Alliance;
+}
+
+// Linux XP2 RVA 0x23e7f40
+std::string Alliance::GetTypeName() const {
+    return "LOC_MODIFIER_OBJECT_ALLIANCE";
+}
+
+// Linux XP2 RVA 0x23e7f80
+std::string Alliance::GetName() const {
+    const auto* first = GameCore::Context::Globals::GetPlayerManager().GetValidPlayer(std::get<0>(m_Alliance));
+    const auto* second = GameCore::Context::Globals::GetPlayerManager().GetValidPlayer(std::get<1>(m_Alliance));
+    if (first && second)
+        return std::string(first->GetName()) + ", " + second->GetName();
+    return "Unknown Alliance";
 }
 
 // Linux XP2 RVA 0x23e7f20
