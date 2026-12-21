@@ -111,11 +111,13 @@ build reconstruction/XP2.stamp: declarations {quote(src)} | {quote(wrapper)}
     # linkage and leave subsequent batch indices unchanged.
     standalone = {
         native / "src/GameCore/Map/Territory/Instance.cpp",
-        native / "src/GameCore/City/Commands/SetFocus.cpp",
-        native / "src/GameCore/City/Commands/NameCity.cpp",
-        native / "src/GameCore/City/Commands/SwapTileOwner.cpp",
-        native / "src/GameCore/Unit/Commands/Promote.cpp",
     }
+    # Command and operation serializers use the same name for their file-local
+    # version. Keep these translation units independent as more are recovered.
+    for directory in ("City/Commands", "Unit/Commands", "Unit/Operations"):
+        for path in (native / "src/GameCore" / directory).glob("*.cpp"):
+            if "static const int CurrentVersion" in path.read_text():
+                standalone.add(path)
     expected = {}
     inline = set()
     table = native / "ports.tsv"
