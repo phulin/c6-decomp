@@ -1,4 +1,7 @@
 #include "GameCore/Rules/Economic/Shared/Instance.hpp"
+#include "FixedPointT.inl"
+#include "GameAttribute.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "Data/TypedVariant.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/District.hpp"
@@ -8,7 +11,20 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 
+namespace GameCore { extern YieldTypes YIELD_FAITH; }
+
 namespace GameCore::Rules::Economic::Shared {
+
+// Linux XP2 RVA 0x26ad840
+GameCore::FixedPoint Instance::GetYieldOffsetFromFaith(GameCore::YieldTypes eYield,
+                                                        const GameCore::City::Instance& kCity) {
+    const GameCore::FixedPoint xModifier(kCity.GetYieldModifierFromFaithCity(eYield));
+    if (eYield == GameCore::YIELD_FAITH || xModifier <= 0) return GameCore::FixedPoint(0);
+    const GameCore::FixedPoint offset =
+        kCity.CalculateYield(GameCore::YIELD_FAITH, false).Value() * xModifier /
+        GameCore::FixedPoint(100);
+    return offset;
+}
 
 // Linux XP2 RVA 0x26ad940
 uint Instance::GetUnitCostGroup(UnitTypes type) {
