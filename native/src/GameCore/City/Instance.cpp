@@ -867,9 +867,10 @@ void Instance::RemoveCityAllowedImprovement(GameCore::ImprovementTypes eImprovem
     auto iter = allowed.begin();
     while (iter != allowed.end()) {
         const auto type = *iter;
-        if (!removed) {
-            if (type == eImprovement) removed = true;
-            else kept.push_back(type);
+        if (!removed && type == eImprovement) {
+            removed = true;
+        } else {
+            kept.push_back(type);
         }
         ++iter;
     }
@@ -968,12 +969,14 @@ void Instance::SetModifierObject(GameEffects::ModifierObjectReference o) const {
 // Linux XP2 RVA 0x2894ac0
 bool Instance::CanBuildUnitsOfDomain(GameCore::DomainTypes domain) const {
     bool canBuild = true;
-    if (!m_kDistricts.get().HasDistrictOfMilitaryDomain(domain) && domain != DomainTypes::DOMAIN_LAND) {
-        canBuild = false;
+    if (!m_kDistricts.get().HasDistrictOfMilitaryDomain(domain)) {
         if (domain == DomainTypes::DOMAIN_SEA) {
             const auto* plot = GetPlot();
-            canBuild = plot->HasCityAttributes() &&
-                       plot->GetCityAttributes().IsDomainValid(DomainMask::DOMAIN_MASK_SEA);
+            if (!plot->HasCityAttributes() ||
+                !plot->GetCityAttributes().IsDomainValid(DomainMask::DOMAIN_MASK_SEA))
+                canBuild = false;
+        } else if (domain != DomainTypes::DOMAIN_LAND) {
+            canBuild = false;
         }
     }
     return canBuild;
@@ -1022,10 +1025,14 @@ GameAttribute Instance::CalculateProductionSpecificYield(GameCore::YieldTypes eY
 GameCore::FixedPoint Instance::GetYield(GameCore::YieldTypes eYield) const {
     const auto index = Types::GetIndex(eYield);
     if (index == YieldTypes::NO_YIELD) return FixedPoint(0);
-    if (!IsStateLocked()) return CalculateYield(index, false).Value();
+    if (!IsStateLocked()) {
+        GameAttribute attr = CalculateYield(index, false);
+        return attr.Value();
+    }
     const auto& cached = m_aCachedYields[int(index)];
-    if (cached.IsCached()) return cached.Get();
-    return cached.Set(CalculateYield(index, false).Value());
+    return cached.IsCached()
+        ? cached.Get()
+        : cached.Set(CalculateYield(index, false).Value());
 }
 
 // Linux XP2 RVA 0x2897780
