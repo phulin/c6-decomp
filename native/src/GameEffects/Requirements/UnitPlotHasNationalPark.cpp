@@ -70,10 +70,10 @@ RequirementState UnitPlotHasNationalPark::Test() {
         // Linux XP2 RVA 0x241ae60
         [&found, minimum, maximum, map, unit, center, sameOwner](const GameCore::Map::Plot::Instance* plot) {
             if (!GameCore::Game::NationalParks::Get().IsNationalPark(plot->GetLocation())) return;
-            const auto location = plot->GetLocation();
-            const int distance = map->GetPlotDistance(location, center->GetLocation());
+            const int distance = map->GetPlotDistance(plot->GetLocation(), center->GetLocation());
             if (distance < minimum || distance > maximum) return;
-            if (!sameOwner || plot->GetOwner() == unit->GetOwner()) found = true;
+            if (!sameOwner) found = true;
+            if (sameOwner && plot->GetOwner() == unit->GetOwner()) found = true;
         });
     return found ? RequirementState::Met : RequirementState::NotMet;
 }
