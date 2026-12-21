@@ -7,9 +7,12 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/GreatWork.hpp"
+#include "GameCore/Definition/Technology.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/District/Instance.hpp"
+#include "GameCore/Game/Culture.hpp"
 #include "GameCore/Game/Eras.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Map/River/Manager.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
@@ -17,6 +20,8 @@
 #include "GameCore/Player/Techs.hpp"
 #include "GameCore/Reporting/Notification/Instance.hpp"
 #include "GameCore/Rules/Manager.hpp"
+#include "GameCore/Rules/Espionage/Functions.hpp"
+#include "GameCore/Rules/Espionage/Instance.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "GameCore/Unit/Experience.hpp"
 #include "GameCore/Unit/Instance.hpp"
@@ -25,6 +30,13 @@
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameCore/Utilities/Queue.hpp"
 #include "Localization/String.hpp"
+
+namespace Localization {
+String Lookup(const char* key);
+}
+
+template<typename T>
+Localization::String& operator<<(Localization::String& string, T value);
 
 namespace GameCore::Unit {
 
@@ -282,3 +294,44 @@ int Espionage::GetEspionageTimeReduction(UnitOperationTypes eOperation) const {
 
 // Linux XP2 RVA 0x206dfe0
 GameCore::UnitOperationTypes GameCore::Unit::Espionage::GetOperation() const { return m_eOperation; }
+
+// Linux XP2 RVA 0x2c16490
+Localization::String GameCore::Unit::Espionage::GetLootName() const {
+    const auto& greatWorkDefinitions = GameCore::Definitions::GetGreatWorkDefinitions();
+    const auto& technologyDefinitions = GameCore::Definitions::GetTechnologyDefinitions();
+    auto result = Localization::Lookup("LOC_ESPIONAGE_NO_LOOT");
+
+    if (GetSiphonedGold() > 0) {
+        {
+            auto goldLoot = Localization::Lookup("LOC_ESPIONAGEOVERVIEW_MISSIONOUTCOME_GOLD");
+            result = goldLoot;
+        }
+        result << GetSiphonedGold();
+        return result;
+    }
+
+    if (GetStolenBoost() != -1) {
+        {
+            auto boostLoot = Localization::Lookup("LOC_ESPIONAGE_ESCAPE_BOOST_LOOT");
+            result = boostLoot;
+        }
+        result << technologyDefinitions.At(static_cast<uint32_t>(GetStolenBoost()))->GetName();
+        return result;
+    }
+
+    if (GetStolenGreatWork() != GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM) {
+        (void)GameCore::Game::Culture::Get().GetGreatWorks()[
+            static_cast<uint32_t>(GetStolenGreatWork())];
+        result = greatWorkDefinitions.At(static_cast<uint32_t>(GetStolenGreatWork()))->GetName();
+    }
+
+    return result;
+}
+
+// Linux XP2 RVA 0x2c16600
+Localization::String GameCore::Unit::Espionage::GetPursuingSpyName() const {
+    auto* counterSpy = GameCore::Rules::Espionage::Get().GetCounterSpy(
+        m_pUnit->GetPlot()->GetLocation());
+    if (counterSpy) return Localization::String(counterSpy->GetName());
+    return Localization::String("");
+}
