@@ -6,11 +6,17 @@ namespace GameCore::Rules {
 
 // Linux XP2 RVA 0x2bf5810
 void Add(GameCore::FixedPointBufferVector * paOut, const GameCore::FixedPointBufferVector & aAdd1, const GameCore::FixedPointBufferVector & aAdd2) {
-    const std::size_t count = std::min(aAdd1.size(), aAdd2.size());
-    if (count == 0 || !paOut) return;
+    const auto count = aAdd1.size() < aAdd2.size() ? aAdd1.size() : aAdd2.size();
+    if (count == 0) return;
     if (paOut->size() < count) paOut->resize(count);
-    for (std::size_t i = 0; i < count; ++i) {
-        (*paOut)[i] = aAdd1[i] + aAdd2[i];
+    auto pAdd1 = aAdd1.begin();
+    auto pAdd2 = aAdd2.begin();
+    auto pOut = paOut->begin();
+    for (auto remaining = count; remaining; --remaining) {
+        *pOut = *pAdd1 + *pAdd2;
+        ++pOut;
+        ++pAdd1;
+        ++pAdd2;
     }
 }
 
@@ -18,9 +24,13 @@ void Add(GameCore::FixedPointBufferVector * paOut, const GameCore::FixedPointBuf
 
 // Linux XP2 RVA 0x2bf5770
 void GameCore::Rules::Add(FixedPointBufferVector* output, const FixedPointBufferVector& add) {
-    const auto count = std::min(output->size(), add.size());
-    if (!count) return;
+    const auto count = output->size() < add.size() ? output->size() : add.size();
+    if (count == 0) return;
     auto dst = output->begin();
     auto src = add.begin();
-    for (uint i = 0; i < count; ++i) dst[i] = dst[i] + src[i];
+    for (auto remaining = count; remaining; --remaining) {
+        *dst = *dst + *src;
+        ++dst;
+        ++src;
+    }
 }
