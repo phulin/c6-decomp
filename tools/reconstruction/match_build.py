@@ -127,7 +127,10 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
             # here, e.g. at 0x238c9d0. GetSignals (0x1fe3900) is a header
             # getter visible in the original game effects compilation unit.
             body = source.read_text()
-            if "ArgumentProcessor " in body or re.search(r"\bauto owner = GetOwner\(\);", body):
+            # Weak captures also require the nonthrowing getter during
+            # subscription (0x2386840, 0x23b0970).
+            if ("ArgumentProcessor " in body or "std::weak_ptr<" in body
+                    or re.search(r"\bauto owner = GetOwner\(\);", body)):
                 if "GameCore/Game/Instance.cpp" not in includes:
                     context.extend(["-include", "GameCore/Game/Instance.cpp"])
         # The same unity source puts GetObjectPool (0x23289e0) and

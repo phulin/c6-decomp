@@ -36,7 +36,7 @@ bool PlotAdjacentTerrainTypeMatches::AdjacentPlotRequirement_OnInitialize(
         "TerrainType", GameCore::Definitions::GetTerrainDefinitions(), -1));
 
     auto& signals = parameters.GameEffects.GetSignals();
-    const std::weak_ptr<PlotAdjacentTerrainTypeMatches> weak =
+    std::weak_ptr<PlotAdjacentTerrainTypeMatches> weak =
         std::static_pointer_cast<PlotAdjacentTerrainTypeMatches>(shared_from_this());
     // Linux XP2 RVA 0x24172d0
     const auto onPlotAnnexed = [weak](GameCore::PlayerTypes, GameCore::City::Instance*,
