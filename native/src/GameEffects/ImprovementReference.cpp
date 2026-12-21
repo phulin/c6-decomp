@@ -21,7 +21,11 @@
 namespace GameEffects {
 
 // Linux XP2 RVA 0x23ddeb0
-ImprovementReference::ImprovementReference() = default;
+ImprovementReference::ImprovementReference() {
+    PlotIndex = -1;
+    eImprovement = static_cast<GameCore::ImprovementTypes>(-1);
+    ePlayerId = static_cast<GameCore::PlayerTypes>(-1);
+}
 
 // Linux XP2 RVA 0x242ea20
 GameEffects::ImprovementReference ImprovementReference::Create(GameCore::Map::Plot::Instance * plot, const GameCore::ImprovementInitializationParameters & kParams) {
@@ -30,8 +34,8 @@ GameEffects::ImprovementReference ImprovementReference::Create(GameCore::Map::Pl
 
 // Linux XP2 RVA 0x23de050
 bool ImprovementReference::operator==(const GameEffects::ImprovementReference & other) const {
-    return PlotIndex == other.PlotIndex && CityId == other.CityId &&
-           eImprovement == other.eImprovement && ePlayerId == other.ePlayerId;
+    return other.PlotIndex == PlotIndex && other.CityId == CityId &&
+           other.eImprovement == eImprovement && other.ePlayerId == ePlayerId;
 }
 
 // Linux XP2 RVA 0x23de0a0
