@@ -1,4 +1,5 @@
 #include "GameCore/Messages/PlayerTurnUnready.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
 #include "GameCore/Exports/Calendar.hpp"
 #include "GameCore/Exports/Definitions.hpp"
@@ -25,11 +26,17 @@ bool GameCore::Messages::PlayerTurnUnready::GetUnreadiesTurn() const {
 
 namespace GameCore::Messages {
 
+const char* PlayerTurnUnready::ms_szIntanceName = "PlayerTurnUnready";
+
 // Linux XP2 RVA 0x2d284b0
-const char * PlayerTurnUnready::GetInstanceName() { return "PlayerTurnUnready"; }
+const char * PlayerTurnUnready::GetInstanceName() { return ms_szIntanceName; }
 
 // Linux XP2 RVA 0x2d284e0
-GameCore::Messages::BaseMessage * PlayerTurnUnready::CreateMessage() { return new PlayerTurnUnready(); }
+BaseMessage* PlayerTurnUnready::CreateMessage() {
+    return new (Platform::GetMemBlockType(),
+                "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_PlayerTurnUnready.h",
+                28, 51, 0) PlayerTurnUnready();
+}
 
 } // namespace GameCore::Messages
 

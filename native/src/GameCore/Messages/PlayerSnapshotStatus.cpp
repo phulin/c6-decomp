@@ -1,4 +1,5 @@
 #include "GameCore/Messages/PlayerSnapshotStatus.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
 #include "GameCore/Exports/Calendar.hpp"
 #include "GameCore/Exports/Definitions.hpp"
@@ -25,10 +26,16 @@ bool GameCore::Messages::PlayerSnapshotStatus::GetUnreadiesTurn() const {
 
 namespace GameCore::Messages {
 
+const char* PlayerSnapshotStatus::ms_szIntanceName = "PlayerSnapshotStatus";
+
 // Linux XP2 RVA 0x2d276b0
-const char * PlayerSnapshotStatus::GetInstanceName() { return "PlayerSnapshotStatus"; }
+const char * PlayerSnapshotStatus::GetInstanceName() { return ms_szIntanceName; }
 
 // Linux XP2 RVA 0x2d27720
-GameCore::Messages::BaseMessage * PlayerSnapshotStatus::CreateMessage() { return new PlayerSnapshotStatus(); }
+BaseMessage* PlayerSnapshotStatus::CreateMessage() {
+    return new (Platform::GetMemBlockType(),
+                "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_PlayerSnapshotStatus.h",
+                29, 51, 0) PlayerSnapshotStatus();
+}
 
 } // namespace GameCore::Messages

@@ -1,4 +1,5 @@
 #include "GameCore/Messages/PlayerTurnComplete.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
 #include "GameCore/Exports/Calendar.hpp"
 #include "GameCore/Exports/Definitions.hpp"
@@ -25,10 +26,16 @@ bool GameCore::Messages::PlayerTurnComplete::GetUnreadiesTurn() const {
 
 namespace GameCore::Messages {
 
+const char* PlayerTurnComplete::ms_szIntanceName = "PlayerTurnComplete";
+
 // Linux XP2 RVA 0x2d28080
-const char * PlayerTurnComplete::GetInstanceName() { return "PlayerTurnComplete"; }
+const char * PlayerTurnComplete::GetInstanceName() { return ms_szIntanceName; }
 
 // Linux XP2 RVA 0x2d280f0
-GameCore::Messages::BaseMessage * PlayerTurnComplete::CreateMessage() { return new PlayerTurnComplete(); }
+BaseMessage* PlayerTurnComplete::CreateMessage() {
+    return new (Platform::GetMemBlockType(),
+                "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_PlayerTurnComplete.h",
+                31, 51, 0) PlayerTurnComplete();
+}
 
 } // namespace GameCore::Messages

@@ -1,4 +1,5 @@
 #include "GameCore/Messages/PlayerSwap.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
 #include "GameCore/Exports/Calendar.hpp"
 #include "GameCore/Exports/Definitions.hpp"
@@ -25,10 +26,16 @@ bool GameCore::Messages::PlayerSwap::GetUnreadiesTurn() const {
 
 namespace GameCore::Messages {
 
+const char* PlayerSwap::ms_szIntanceName = "PlayerSwap";
+
 // Linux XP2 RVA 0x2d27a00
-const char * PlayerSwap::GetInstanceName() { return "PlayerSwap"; }
+const char * PlayerSwap::GetInstanceName() { return ms_szIntanceName; }
 
 // Linux XP2 RVA 0x2d27a30
-GameCore::Messages::BaseMessage * PlayerSwap::CreateMessage() { return new PlayerSwap(); }
+BaseMessage* PlayerSwap::CreateMessage() {
+    return new (Platform::GetMemBlockType(),
+                "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_PlayerSwap.h",
+                29, 51, 0) PlayerSwap();
+}
 
 } // namespace GameCore::Messages

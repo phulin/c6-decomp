@@ -1,4 +1,5 @@
 #include "GameCore/Messages/CityOperation.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/Cache/Player/EventStream/PlayerEntry.hpp"
 #include "GameCore/Cache/Player/InstanceValues.hpp"
 #include "GameCore/City/Operations/Manager.hpp"
@@ -13,12 +14,16 @@ bool GameCore::Messages::CityOperation::GetUnreadiesTurn() const {
 
 namespace GameCore::Messages {
 
+const char* CityOperation::ms_szIntanceName = "CityOperation";
+
 // Linux XP2 RVA 0x2d21840
-const char * CityOperation::GetInstanceName() {
-    return "CityOperation";
-}
+const char * CityOperation::GetInstanceName() { return ms_szIntanceName; }
 
 // Linux XP2 RVA 0x2d218a0
-GameCore::Messages::BaseMessage * CityOperation::CreateMessage() { return new CityOperation(); }
+BaseMessage* CityOperation::CreateMessage() {
+    return new (Platform::GetMemBlockType(),
+                "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_CityOperation.h",
+                28, 51, 0) CityOperation();
+}
 
 } // namespace GameCore::Messages

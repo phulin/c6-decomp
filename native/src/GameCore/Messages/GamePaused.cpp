@@ -1,4 +1,5 @@
 #include "GameCore/Messages/GamePaused.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
 #include "GameCore/Exports/Calendar.hpp"
 #include "GameCore/Exports/Definitions.hpp"
@@ -25,10 +26,16 @@ bool GameCore::Messages::GamePaused::GetUnreadiesTurn() const {
 
 namespace GameCore::Messages {
 
+const char* GamePaused::ms_szIntanceName = "GamePaused";
+
 // Linux XP2 RVA 0x2d231b0
-const char * GamePaused::GetInstanceName() { return "GamePaused"; }
+const char * GamePaused::GetInstanceName() { return ms_szIntanceName; }
 
 // Linux XP2 RVA 0x2d231e0
-GameCore::Messages::BaseMessage * GamePaused::CreateMessage() { return new GamePaused(); }
+BaseMessage* GamePaused::CreateMessage() {
+    return new (Platform::GetMemBlockType(),
+                "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_GamePaused.h",
+                28, 51, 0) GamePaused();
+}
 
 } // namespace GameCore::Messages

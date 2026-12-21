@@ -1,4 +1,5 @@
 #include "GameCore/Messages/PlayerRetire.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
 #include "GameCore/Exports/Calendar.hpp"
 #include "GameCore/Exports/Definitions.hpp"
@@ -25,11 +26,17 @@ bool GameCore::Messages::PlayerRetire::GetUnreadiesTurn() const {
 
 namespace GameCore::Messages {
 
+const char* PlayerRetire::ms_szIntanceName = "PlayerRetire";
+
 // Linux XP2 RVA 0x2d270a0
-const char * PlayerRetire::GetInstanceName() { return "PlayerRetire"; }
+const char * PlayerRetire::GetInstanceName() { return ms_szIntanceName; }
 
 // Linux XP2 RVA 0x2d270d0
-GameCore::Messages::BaseMessage * PlayerRetire::CreateMessage() { return new PlayerRetire(); }
+BaseMessage* PlayerRetire::CreateMessage() {
+    return new (Platform::GetMemBlockType(),
+                "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Messages/Messages_PlayerRetire.h",
+                28, 51, 0) PlayerRetire();
+}
 
 } // namespace GameCore::Messages
 
