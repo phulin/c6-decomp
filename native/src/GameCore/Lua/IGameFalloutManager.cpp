@@ -68,8 +68,13 @@ int32 IGameFalloutManager::lRemoveFallout(lua_State* L) {
 int32 IGameFalloutManager::lGetFalloutTurnsRemaining(lua_State* L) {
     auto* manager = GetInstance(L, 1, true);
     int plot;
-    const bool valid = Utility::GetPlotIndex(L, &plot, 2, 0, nullptr) && plot >= 0;
-    lua_pushinteger(L, valid ? manager->GetFalloutTurnsRemaining(plot) : -1);
+    if (Utility::GetPlotIndex(L, &plot, 2, 0, nullptr)) {
+        if (plot >= 0) {
+            lua_pushinteger(L, manager->GetFalloutTurnsRemaining(plot));
+            return 1;
+        }
+    }
+    lua_pushinteger(L, -1);
     return 1;
 }
 
@@ -87,8 +92,10 @@ int32 IGameFalloutManager::lSetFalloutTurnsRemaining(lua_State* L) {
 int32 IGameFalloutManager::lGetFalloutPreventsWork(lua_State* L) {
     auto* manager = GetInstance(L, 1, true);
     int plot;
-    const bool valid = Utility::GetPlotIndex(L, &plot, 2, 0, nullptr) && plot >= 0;
-    lua_pushboolean(L, valid && manager->GetFalloutPreventsWork(plot));
+    if (Utility::GetPlotIndex(L, &plot, 2, 0, nullptr) && plot >= 0)
+        lua_pushboolean(L, manager->GetFalloutPreventsWork(plot));
+    else
+        lua_pushboolean(L, false);
     return 1;
 }
 
@@ -106,8 +113,10 @@ int32 IGameFalloutManager::lSetFalloutPreventsWork(lua_State* L) {
 int32 IGameFalloutManager::lHasFallout(lua_State* L) {
     auto* manager = GetInstance(L, 1, true);
     int plot;
-    const bool valid = Utility::GetPlotIndex(L, &plot, 2, 0, nullptr) && plot >= 0;
-    lua_pushboolean(L, valid && manager->HasFallout(plot));
+    if (Utility::GetPlotIndex(L, &plot, 2, 0, nullptr) && plot >= 0)
+        lua_pushboolean(L, manager->HasFallout(plot));
+    else
+        lua_pushboolean(L, false);
     return 1;
 }
 
