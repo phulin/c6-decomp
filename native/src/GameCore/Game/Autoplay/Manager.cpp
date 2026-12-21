@@ -6,17 +6,11 @@
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Interfaces/ILogFile1.hpp"
 #include "GameCore/Interfaces/ILoggingManager1.hpp"
-#include "GameCore/Interfaces/IScriptSystem1.hpp"
+#include "GameCore/Lua/Utility/Events.hpp"
 #include "GameCore/Lua/Utility/Functions.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "Platform/Functions.hpp"
-
-namespace GameCore::Lua::Utility {
-bool SendLuaEvent(GameCore::Interfaces::IScriptSystem1*,
-                  GameCore::Interfaces::IScriptSystem1::EventTarget, const char*,
-                  GameCore::Interfaces::IScriptSystemArgs1*);
-}
 
 namespace GameCore::Game::Autoplay {
 
