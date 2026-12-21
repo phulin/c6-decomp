@@ -62,7 +62,7 @@ def xp2_list(header):
         header.write_text(text)
 
 
-def xp2_string_view(header):
+def _string_view_layout(header):
     """XP2 stores [begin, end) and compares lengths after common prefixes."""
     text = header.read_text()
     if "const_pointer mpEnd = nullptr;" in text:
@@ -104,6 +104,44 @@ def xp2_string_view(header):
             raise ValueError(f"Unexpected EASTL string_view, missing {old!r}")
         text = text.replace(old, new)
     header.write_text(text)
+
+
+def xp2_string_view(header):
+    '''Restore XP2's two-stage C-string initialization and length scan.'''
+    _string_view_layout(header)
+    # 0x20dd2d0 clears both pointers and delegates to 0x20e2bb0.
+    # Inlining strlen here changes exception cleanup in 0x23b2850.
+    original = header.read_text()
+    old = 'basic_string_view(const T* s) : mpBegin(s), mpEnd(s + CharStrlen(s)) {}'
+    new = 'basic_string_view(const T* s) { RangeInitialize(s); }'
+    member = "        const_pointer mpBegin = nullptr;"
+    if old in original and member in original:
+        text = original.replace(old, new).replace(member, '''        EA_CPP14_CONSTEXPR void RangeInitialize(const T* s)
+        {
+            mpBegin = s;
+            mpEnd = s + CharStrlen(s);
+        }
+
+        const_pointer mpBegin = nullptr;''')
+        header.write_text(text)
+    elif new not in original or "void RangeInitialize(const T* s)" not in original:
+        raise ValueError("Unexpected EASTL string_view initializer")
+
+    # 0x1fcec40 walks the input to the first zero byte.
+    traits = header.parent / "internal/char_traits.h"
+    original = traits.read_text()
+    start = original.index("inline size_t CharStrlen(const char8_t* p)")
+    end = original.index("inline size_t CharStrlen(const char16_t* p)", start)
+    text = original[:start] + '''inline size_t CharStrlen(const char8_t* p)
+    {
+        const char8_t* current = p;
+        while (*current) ++current;
+        return static_cast<size_t>(current - p);
+    }
+
+    ''' + original[end:]
+    if text != original:
+        traits.write_text(text)
 
 
 def eastl_flags(build, include=INCLUDE):
