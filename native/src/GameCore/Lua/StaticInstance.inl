@@ -27,7 +27,14 @@ void StaticInstance<Derived, InstanceType>::RegisterMethod(lua_State* L, lua_CFu
 // Linux XP2 template StaticInstance.pRegister
 template<class Derived, class InstanceType>
 int StaticInstance<Derived, InstanceType>::pRegister(lua_State* L) {
-    detail::pushGlobalTable(L, Derived::GetInstanceName());
+    const char* name = Derived::GetInstanceName();
+    lua_getglobal(L, name);
+    if (lua_isnil(L, -1)) {
+        lua_pop(L, 1);
+        lua_createtable(L, 0, 0);
+        lua_pushvalue(L, -1);
+        lua_setglobal(L, name);
+    }
     Derived::RegisterMembers(L);
     return 0;
 }
