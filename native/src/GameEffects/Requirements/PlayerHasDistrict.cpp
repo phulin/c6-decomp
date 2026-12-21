@@ -39,10 +39,14 @@ PlayerHasDistrict::~PlayerHasDistrict() {
 // Linux XP2 RVA 0x23bcf00
 RequirementState PlayerHasDistrict::Test() {
     const auto* view = GetSubject()->QueryInterface<IPlayerInterface>();
-    const auto* player = view ? view->GetPlayer() : nullptr;
-    return player && m_eDistrict != GameCore::DistrictTypes::NO_DISTRICT &&
-           player->GetDistricts().GetNumDistrictsOfType(m_eDistrict, false, false) > 0
-        ? RequirementState::AlwaysMet : RequirementState::NotMet;
+    if (view) {
+        const auto* player = view->GetPlayer();
+        if (player && m_eDistrict != GameCore::DistrictTypes::NO_DISTRICT) {
+            if (player->GetDistricts().GetNumDistrictsOfType(m_eDistrict, false, false) > 0)
+                return RequirementState::AlwaysMet;
+        }
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
