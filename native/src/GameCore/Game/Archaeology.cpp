@@ -34,8 +34,15 @@ namespace GameCore::Game {
 uint Archaeology::ms_uiComponentIndex = ~0u;
 uint Archaeology::ms_uiComponentID = 0;
 
+// Linux XP2 RVA 0x295efa0
+void Archaeology::Reset() {
+    m_vkArchaeologyList.edit().clear();
+    m_bLandSitesGenerated = false;
+    m_bSeaSitesGenerated = false;
+}
+
 // Linux XP2 RVA 0x295f000
-void Archaeology::Uninitialize() { Reset(); }
+void Archaeology::Uninitialize() { Archaeology::Reset(); }
 
 // Linux XP2 RVA 0x295ecb0
 const GameCore::Game::Archaeology & Archaeology::Get() {
@@ -56,14 +63,7 @@ void Archaeology::RegisterComponent(const char * pszComponentID, GameCore::Game:
 // Linux XP2 RVA 0x295ef90
 void Archaeology::Initialize(GameCore::Game::IInstance * pkParent) {
     m_pkParent = pkParent;
-    Reset();
-}
-
-// Linux XP2 RVA 0x295efa0
-void Archaeology::Reset() {
-    m_vkArchaeologyList.edit().clear();
-    m_bLandSitesGenerated = false;
-    m_bSeaSitesGenerated = false;
+    Archaeology::Reset();
 }
 
 // Linux XP2 RVA 0x295fc80
@@ -117,7 +117,7 @@ int Archaeology::GetObjectAtPlot(int iPlotIndex) const {
     const auto& records = m_vkArchaeologyList.get();
     for (int i = 0; i < int(records.size()); ++i) {
         const ArchaeologicalRecord record(records[i]);
-        if (plot == record.m_kActionPlot) return i;
+        if (record.m_kActionPlot == plot) return i;
     }
     return -1;
 }
