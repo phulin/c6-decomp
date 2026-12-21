@@ -55,17 +55,14 @@ bool PlotAnyAdjacentResource::AdjacentPlotRequirement_OnInitialize(
 GameEffects::RequirementState PlotAnyAdjacentResource::TestAdjacentPlot(
     const GameCore::Map::Plot::Instance* center,
     const GameCore::Map::Plot::Instance* neighbor) {
-    auto result = GameEffects::RequirementState::NotMet;
     if (neighbor && neighbor->GetResourceType() != GameCore::ResourceTypes::NO_RESOURCE) {
         const auto owner = neighbor->GetOwner();
         if (owner != GameCore::PlayerTypes::NO_PLAYER) {
             const auto& resources = GameCore::Context::Globals::GetPlayer(owner).GetResources();
-            result = resources.IsResourceVisible(center->GetResourceType())
-                ? GameEffects::RequirementState::Met
-                : GameEffects::RequirementState::NotMet;
+            if (resources.IsResourceVisible(center->GetResourceType())) return RequirementState::Met;
         }
     }
-    return result;
+    return RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23c5ab0
