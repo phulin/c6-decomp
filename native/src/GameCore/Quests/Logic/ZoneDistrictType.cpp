@@ -20,6 +20,16 @@
 #include "GameCore/Quests/QuestData.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include "fastdelegate/FastDelegate2.inl"
+
+namespace fastdelegate {
+
+template<class MethodType, class ObjectType, class A, class B, class R>
+FastDelegate2<A, B, R> MakeDelegate(ObjectType* object, R (MethodType::*method)(A, B)) {
+    return FastDelegate2<A, B, R>(object, method);
+}
+
+} // namespace fastdelegate
 
 namespace GameCore::Quests::Logic {
 
@@ -114,7 +124,7 @@ void ZoneDistrictType::StartQuest_Impl(GameCore::Quests::QuestData & kQuestData,
         kQuestData.m_iPrimaryParameter = -1;
         return;
     }
-    Random::RandomNumberDelegate roll(Context::Globals::GetGame(), &Game::Instance::GetRandNum);
+    auto roll = fastdelegate::MakeDelegate(Context::Globals::GetGame(), &Game::Instance::GetRandNum);
     kQuestData.m_iPrimaryParameter = int(candidates.RemoveAtRandom(&roll, "Choosing random district type for Zone District quest"));
 }
 
