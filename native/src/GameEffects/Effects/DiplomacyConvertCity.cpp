@@ -1,6 +1,8 @@
 #include "FixedPointT.inl"
 #include "GameEffects/Effects/DiplomacyConvertCity.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Trade/Manager.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
@@ -12,6 +14,18 @@ bool GameEffects::Effects::DiplomacyConvertCity::SupportsRemove() const {
 }
 
 namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x2366a90
+bool DiplomacyConvertCity::Apply(const GameEffects::PlayerReference & object, int modifierId) {
+    object->GetID();
+    if (GameCore::Trade::Manager::Get().CountOutgoingRoutesTo(GetOwner()->GetID(), object->GetID()) > 0 ||
+        GameCore::Trade::Manager::Get().CountOutgoingRoutesTo(object->GetID(), GetOwner()->GetID()) > 0) {
+        SetModifierValue(m_ConversionPenalty);
+    } else
+        SetModifierValue(0);
+    DiplomacySimpleEffect::Apply(object, modifierId);
+    return true;
+}
 
 // Linux XP2 RVA 0x23669e0
 const char * DiplomacyConvertCity::GetTypeName() { return "EFFECT_DIPLOMACY_CONVERT_CITY"; }
