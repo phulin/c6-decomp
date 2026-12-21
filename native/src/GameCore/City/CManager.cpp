@@ -4,6 +4,7 @@
 #include "GameCore/Player/CityID.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Districts.hpp"
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Player/DistrictID.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -21,6 +22,19 @@ const GameCore::City::Instance * CManager::GetCity(const GameCore::Player::Compo
 const GameCore::City::Instance * CManager::GetCity(GameCore::PlayerTypes ePlayer, uint uiCityID) {
     const auto* player = Player::Manager::Get().GetValidPlayer(ePlayer);
     return player ? player->GetCities().Find(uiCityID) : nullptr;
+}
+
+// Linux XP2 RVA 0x286e0b0
+const GameCore::District::Instance * CManager::GetDistrict(const GameCore::Player::ComponentID & kDistrictID) {
+    if (!kDistrictID.IsValid()) return nullptr;
+    const auto* player = Player::Manager::Get().GetValidPlayer(kDistrictID.GetOwner());
+    return player ? player->GetDistricts().Find(kDistrictID.GetID()) : nullptr;
+}
+
+// Linux XP2 RVA 0x286e110
+const GameCore::District::Instance * CManager::GetDistrict(GameCore::PlayerTypes ePlayer, uint uiDistrictID) {
+    const auto* player = Player::Manager::Get().GetValidPlayer(ePlayer);
+    return player ? player->GetDistricts().Find(uiDistrictID) : nullptr;
 }
 
 // Linux XP2 RVA 0x286e710
