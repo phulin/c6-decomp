@@ -1,3 +1,5 @@
+#include "fastdelegate/FastDelegate1.inl"
+#include "fastdelegate/FastDelegate3.inl"
 #include "GameCore/Cache/Entry.hpp"
 
 namespace GameCore::Cache {

@@ -1,3 +1,5 @@
+#include "fastdelegate/FastDelegate1.inl"
+#include "fastdelegate/FastDelegate3.inl"
 #include "GameCore/Map/Plot/CityAttributes.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Player/Manager.hpp"
