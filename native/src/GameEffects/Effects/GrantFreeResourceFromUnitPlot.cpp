@@ -6,6 +6,8 @@
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Resource/Builder.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Resources.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/EffectParameters.hpp"
@@ -30,6 +32,19 @@ bool GrantFreeResourceFromUnitPlot::Initialize(const GameEffects::EffectParamete
     ArgumentProcessor args(parameters);
     m_Amount = args.GetNumericValue("Amount", 0).AsInt();
     return true;
+}
+
+// Linux XP2 RVA 0x236ad40
+bool GrantFreeResourceFromUnitPlot::Apply(GameEffects::UnitReference object) {
+    auto & player = GameCore::Context::Globals::EditPlayer(object->GetOwner());
+    auto * plot = object->GetPlot();
+    if (plot != nullptr) {
+        const auto resource = player.GetResources().GetVisibleResource(plot->GetResourceType());
+        if (resource != GameCore::ResourceTypes(-1)) {
+            player.EditResources().ChangeFreeResources(resource, m_Amount);
+        }
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x236adc0
