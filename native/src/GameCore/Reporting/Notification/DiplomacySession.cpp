@@ -96,19 +96,22 @@ PlayerTypes DiplomacySession::GetOtherPlayer() const {
 std::unique_ptr<Diplomacy::Statement::Instance> DiplomacySession::CreateStatement() const {
     const auto* value = m_kParameters.FindVariant(0xbaef29be);
     if (!value) return {};
-    std::unique_ptr<Diplomacy::Statement::Instance> statement(
-        Diplomacy::Manager::Create(Diplomacy::Statement::Types::Type(uint(*value))));
-    if (statement) statement->FromVariants(m_kParameters);
-    return statement;
+    auto* statement = Diplomacy::Manager::Create(Diplomacy::Statement::Types::Type(uint(*value)));
+    if (!statement) return {};
+    statement->FromVariants(m_kParameters);
+    return std::unique_ptr<Diplomacy::Statement::Instance>(statement);
 }
 
 // Linux XP2 RVA 0x2d2be40
 bool DiplomacySession::IsNeeded() const {
     const auto statement = CreateStatement();
     using Type = Diplomacy::Statement::Types::Type;
-    if (statement && (statement->GetType() == Type(0x84e9dc8a) ||
-                      statement->GetType() == Type(0x134ca13e)))
-        return static_cast<Diplomacy::Statement::MakeDeal*>(statement.get())->HasDealItems();
+    if (!statement) return true;
+    if (statement->GetType() == Type(0x84e9dc8a) ||
+        statement->GetType() == Type(0x134ca13e)) {
+        if (!static_cast<Diplomacy::Statement::MakeDeal*>(statement.get())->HasDealItems())
+            return false;
+    }
     return true;
 }
 
@@ -163,8 +166,10 @@ void DiplomacySession::DismissMatching(PlayerTypes player, const Diplomacy::Stat
         if (candidate && candidate->GetFromPlayer() == statement->GetFromPlayer() &&
             candidate->GetToPlayer() == statement->GetToPlayer() &&
             candidate->GetType() == statement->GetType() &&
-            candidate->GetSubType() == statement->GetSubType())
-            matches.push_back(entry->GetID());
+            candidate->GetSubType() == statement->GetSubType()) {
+            const auto id = entry->GetID();
+            matches.push_back(id);
+        }
     }
     for (const auto& id : matches) Manager::Edit().Dismiss(id);
 }
