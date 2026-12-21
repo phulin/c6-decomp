@@ -116,7 +116,10 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
         # PlotCoord's inline definitions occur in multiple XP2 units. Both
         # SecretSociety constructors (0x2dcbe30, 0x2dcbea0) see the body of
         # SetInvalid, so the vector cleanup path for that call is absent.
-        if (source.resolve() == ROOT / "native/src/GameCore/Game/SecretSociety.cpp"
+        # The portal closures also copy PlotCoord without a throwing path
+        # in the std::function constructors at 0x23cca80 and 0x23ccb90.
+        if (source.resolve() in (ROOT / "native/src/GameCore/Game/SecretSociety.cpp",
+                                 ROOT / "native/src/GameEffects/Effects/AddMountainPortal.cpp")
                 and "GameCore/PlotCoord.cpp" not in includes):
             context.extend(["-include", "GameCore/PlotCoord.cpp"])
         if (source.resolve().is_relative_to(ROOT / "native/src/GameEffects")
