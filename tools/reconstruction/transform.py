@@ -15,11 +15,12 @@ from migrate import BASE, TAG, contents, emit, linkage_at, method_definition, pu
 from port import Native, Skip, require, rows
 import transform_ai
 import transform_game
+import transform_history
 import transform_objects
 import transform_requirements
 
-RULES = (transform_ai.transform, transform_game.transform, transform_objects.transform,
-         transform_requirements.transform)
+RULES = (transform_ai.transform, transform_game.transform, transform_history.transform,
+         transform_objects.transform, transform_requirements.transform)
 
 
 def source_body(row, source):
