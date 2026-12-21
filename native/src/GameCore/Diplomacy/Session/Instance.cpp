@@ -84,13 +84,19 @@ void Instance::Validate() {
 
 // Linux XP2 RVA 0x2917270
 Statement::Instance* Instance::RemoveNextPendingStatement(PlayerTypes ePlayer, PlayerTypes eOtherPlayer, DiplomacyDirection eDirection) {
-    if (eDirection != OUTGOING) return nullptr;
-    for (auto it = m_kPendingStatements.begin(); it != m_kPendingStatements.end(); ++it) {
-        auto* statement = *it;
-        if (statement->GetFromPlayer() != ePlayer) continue;
-        if (eOtherPlayer != PlayerTypes::NO_PLAYER && statement->GetToPlayer() != eOtherPlayer) continue;
-        m_kPendingStatements.erase(it);
-        return statement;
+    if (eDirection == OUTGOING) {
+        auto it = m_kPendingStatements.begin();
+        if (it != m_kPendingStatements.end()) {
+            do {
+                auto* statement = *it;
+                if (statement->GetFromPlayer() == ePlayer &&
+                    (eOtherPlayer == PlayerTypes::NO_PLAYER || statement->GetToPlayer() == eOtherPlayer)) {
+                    m_kPendingStatements.erase(it);
+                    return statement;
+                }
+                ++it;
+            } while (it != m_kPendingStatements.end());
+        }
     }
     return nullptr;
 }
