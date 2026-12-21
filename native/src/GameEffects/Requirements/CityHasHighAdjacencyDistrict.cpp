@@ -39,11 +39,20 @@ CityHasHighAdjacencyDistrict::~CityHasHighAdjacencyDistrict() {
 RequirementState CityHasHighAdjacencyDistrict::Test() {
     auto* view = GetSubject()->QueryInterface<ICityInterface>();
     if (!view) view = GetContext()->QueryInterface<ICityInterface>();
-    const auto* city = view ? view->GetCity() : nullptr;
-    if (!city) return RequirementState::NotMet;
-    const auto* district = city->GetDistricts().GetDistrict(m_District, true);
-    return district && district->GetAdjacencyYield(m_Yield, false) >= m_Amount
-        ? RequirementState::Met : RequirementState::NotMet;
+    RequirementState result;
+    if (view) {
+        const auto* city = view->GetCity();
+        if (city) {
+            const auto* district = city->GetDistricts().GetDistrict(m_District, true);
+            if (district) {
+                result = RequirementState::Met;
+                if (district->GetAdjacencyYield(m_Yield, false) >= m_Amount) goto done;
+            }
+        }
+    }
+    result = RequirementState::NotMet;
+done:
+    return result;
 }
 
 } // namespace GameEffects::Requirements
