@@ -2,6 +2,7 @@
 
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.hpp"
 #include "GameCore/Utilities/Functions.hpp"
+#include "ASL/StdLib/Lower_bound.inl"
 
 #include <algorithm>
 #include <utility>
@@ -50,15 +51,16 @@ void DefinitionCollectionWithTypeIndex<T>::reserve(uint32_t count) {
 template<class T>
 void DefinitionCollectionWithTypeIndex<T>::push_back(T* value) {
     if (!value) return;
-    m_Definitions.push_back(value);
+    m_Definitions.emplace_back(value);
     // Insert before equal hashes so the most recent match wins.
-    const auto where = std::lower_bound(m_DefinitionsByHash.begin(), m_DefinitionsByHash.end(), value,
+    const auto where = ASL::StdLib::Lower_bound::lower_bound(
+        m_DefinitionsByHash.begin(), m_DefinitionsByHash.end(), value,
         // Linux XP2 template DefinitionCollectionWithTypeIndex.RowLessRow
         [](const T* lhs, const T* rhs) {
             const auto left = static_cast<uint32_t>(lhs->GetTypeHash());
             return left < static_cast<uint32_t>(rhs->GetTypeHash());
         });
-    m_DefinitionsByHash.insert(where, value);
+    m_DefinitionsByHash.emplace(where, value);
 }
 
 // Linux XP2 template DefinitionCollectionWithTypeIndex.begin
@@ -102,9 +104,17 @@ const T* DefinitionCollectionWithTypeIndex<T>::At(uint32_t index) const {
 // Linux XP2 template DefinitionCollectionWithTypeIndex.AtRow
 template<class T>
 const T* DefinitionCollectionWithTypeIndex<T>::AtRow(int32_t rowid) const {
-    for (const auto* row : m_Definitions)
-        if (row->GetDatabaseRowId() == rowid) return row;
-    return nullptr;
+    const T* result = nullptr;
+    auto row = m_Definitions.begin();
+    const auto end = m_Definitions.end();
+    while (row != end) {
+        if ((*row)->GetDatabaseRowId() == rowid) {
+            result = *row;
+            break;
+        }
+        ++row;
+    }
+    return result;
 }
 
 // Linux XP2 template DefinitionCollectionWithTypeIndex.size
@@ -123,7 +133,8 @@ uint32_t DefinitionCollectionWithTypeIndex<T>::GetCount() const {
 template<class T>
 const T* DefinitionCollectionWithTypeIndex<T>::Find(uint32_t key) const {
     if (key < m_Definitions.size()) return m_Definitions[key];
-    const auto first = std::lower_bound(m_DefinitionsByHash.begin(), m_DefinitionsByHash.end(), key,
+    const auto first = ASL::StdLib::Lower_bound::lower_bound(
+        m_DefinitionsByHash.begin(), m_DefinitionsByHash.end(), key,
         // Linux XP2 template DefinitionCollectionWithTypeIndex.RowLessKey
         [](const T* row, uint32_t hash) {
             return static_cast<uint32_t>(row->GetTypeHash()) < hash;
