@@ -571,8 +571,9 @@ void Instance::GetRiverInfo(GameCore::Map::Reflection::RiverInfo1 * pkDest) cons
 
 // Linux XP2 RVA 0x2bc9830
 bool Instance::IsAdjacentToArea(int iAreaID) const {
+    const auto* map = Context::Globals::GetMap();
     for (int d = 0; d < 6; ++d) {
-        const auto* plot = Context::Globals::GetMap()->GetAdjacentPlot(
+        const auto* plot = map->GetAdjacentPlot(
             m_kConstants.m_iX, m_kConstants.m_iY, DirectionTypes{d});
         if (plot && plot->GetArea()->GetID() == iAreaID) return true;
     }
@@ -581,8 +582,9 @@ bool Instance::IsAdjacentToArea(int iAreaID) const {
 
 // Linux XP2 RVA 0x2bca350
 bool Instance::IsAdjacentOwned() const {
+    const auto* map = Context::Globals::GetMap();
     for (int d = 0; d < 6; ++d) {
-        const auto* plot = Context::Globals::GetMap()->GetAdjacentPlot(
+        const auto* plot = map->GetAdjacentPlot(
             m_kConstants.m_iX, m_kConstants.m_iY, DirectionTypes{d});
         if (plot && plot->GetOwner() != PlayerTypes{-1}) return true;
     }
