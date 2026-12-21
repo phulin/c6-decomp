@@ -1,4 +1,22 @@
 #include "GameCore/Map/Terrain/Builder.hpp"
+#include "Data/TypedVariantMap.hpp"
+#include "GameCore/CostProgressionModels.hpp"
+#include "GameCore/Definition/Feature_Remove.hpp"
+#include "GameCore/Definition/Technology.hpp"
+#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Game/Fallout/Manager.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Game/NationalParks.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/Techs.hpp"
+#include "GameCore/Reporting/Functions.hpp"
+#include "GameCore/Rules/Economic/Functions.hpp"
+#include "GameCore/Rules/Economic/Instance.hpp"
+#include "GameCore/Rules/Players/Functions.hpp"
+#include "GameCore/Rules/Players/Instance.hpp"
+#include "Localization/String.hpp"
+#include "GameCore/Unit/Operations/ResultsType.hpp"
 #include "GameCore/Map/Area/Instance.hpp"
 #include "GameCore/Definition/Feature.hpp"
 #include "GameCore/Definitions/Functions.hpp"
@@ -31,6 +49,11 @@
 #include "GameCore/Random.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "RecycledIDContainer.hpp"
+
+namespace Localization { String Lookup(const char* key); }
+template<class T> Localization::String& operator<<(Localization::String&, T);
+
+namespace GameCore { extern YieldTypes YIELD_CULTURE, YIELD_FAITH, YIELD_FOOD, YIELD_GOLD, YIELD_PRODUCTION, YIELD_SCIENCE; }
 
 namespace GameCore::Map::Terrain {
 
@@ -265,6 +288,98 @@ bool Builder::HasCoastAtSECorner(const Map::Plot::Instance * pkPlot) const {
         pkPlot->GetX(), pkPlot->GetY(), DirectionTypes::DIRECTION_SOUTHEAST);
     if (neighbor && neighbor->IsWater()) return true;
     return false;
+}
+
+// Linux XP2 RVA 0x2d180d0
+bool Builder::CanPlayerRemoveFeature(const Map::Plot::Instance* pkPlot, const GameCore::Player::Instance& kPlayer, bool, Unit::Operations::ResultsType* pkResults) const {
+    if (!pkPlot) return false;
+    const auto eFeature = pkPlot->GetFeatureType();
+    if (eFeature == FeatureTypes{-1}) return false;
+    const auto* pkFeature = Definitions::GetFeatureDefinitions().At(static_cast<uint>(eFeature));
+    if (!pkFeature || !pkFeature->IsRemovable()) return false;
+    if (Context::Globals::GetGame() && Game::NationalParks::Get().IsNationalPark(pkPlot->GetLocation())) return false;
+    if (Game::Fallout::Manager::GetInstance().HasFallout(pkPlot->GetIndex()) &&
+        !Rules::Players::Get().IsAllowedToWorkFallout(kPlayer.GetID(), pkPlot->GetIndex())) return false;
+    if (const auto* pkRemoveTech = pkFeature->GetRemoveTechReference()) {
+        const auto iTech = pkRemoveTech->GetCollectionIndex();
+        if (!kPlayer.GetTechs().HasTech(TechTypes(static_cast<int>(iTech)))) {
+            if (!pkResults) return false;
+            Localization::String text = Localization::Lookup("LOC_OPERATION_HARVEST_REQUIRES_TECH");
+            text << Definitions::GetTechnologyDefinitions().At(iTech)->GetName();
+            Reporting::AddString(*pkResults, 0x87150719u, text);
+            return false;
+        }
+    }
+    if (kPlayer.IsChopBanned(eFeature)) {
+        if (!pkResults) return false;
+        Localization::String text;
+        text = static_cast<const Localization::String&>(Localization::Lookup("LOC_OPERATION_REMOVE_FEATURE_BANNED"));
+        Reporting::AddString(*pkResults, 0xa3540d8du, text);
+        return false;
+    }
+    if (!pkResults) return true;
+    pkResults->SetVariant(0x947248c1u, static_cast<uint>(eFeature));
+    Localization::String text;
+    pkFeature = Definitions::GetFeatureDefinitions().At(static_cast<uint>(eFeature));
+    if (pkPlot->HasFeatureBeenAdded()) {
+        text = static_cast<const Localization::String&>(Localization::Lookup("LOC_OPERATION_REMOVE_FEATURE_SECOND_GROWTH"));
+        text << pkFeature->GetName();
+        Reporting::AddString(*pkResults, 0xa3540d8du, text);
+        return true;
+    }
+
+    const auto& removals = pkFeature->GetFeatureRemoveCollection();
+    for (auto it = removals.begin(), end = removals.end(); it != end; ++it) {
+        if (!(*it)->GetYieldReference()) continue;
+        const auto* pkYield = (*it)->GetYieldReference();
+        const int iBaseYield = (*it)->GetYield();
+        const uint iYield = pkYield->GetCollectionIndex();
+        int iProgress = kPlayer.GetTechs().GetPercentCompleteAllTechs();
+        const int iCivicProgress = kPlayer.GetCulture().GetPercentCompleteAllCivics();
+        if (iProgress < iCivicProgress) iProgress = iCivicProgress;
+        int iAmount = Rules::Economic::Get().ComputeCostEscalation(
+            CostProgressionModels::COST_PROGRESSION_GAME_PROGRESS, iBaseYield,
+            Context::Globals::GetParameters()->GAME_COST_ESCALATION(), iProgress, &kPlayer);
+        iAmount = Rules::Economic::Get().AdjustForGameSpeed(iAmount);
+        if (const auto* pkCity = kPlayer.GetCities().FindClosest(pkPlot, true, kPlayer.GetID())) {
+            iAmount = (pkCity->GetResources().GetHarvestBonusModifier() + 100) * iAmount / 100;
+        }
+        if (iYield == static_cast<uint>(GameCore::YIELD_CULTURE)) {
+            text = static_cast<const Localization::String&>(Localization::Lookup("LOC_OPERATION_REMOVE_FEATURE_YIELDS_CULTURE_AMOUNT"));
+            text << iAmount;
+            text << Definitions::GetYieldDefinitions().At(iYield)->GetName();
+            Reporting::AddString(*pkResults, 0xa3540d8du, text);
+        } else if (iYield == static_cast<uint>(GameCore::YIELD_FAITH)) {
+            text = static_cast<const Localization::String&>(Localization::Lookup("LOC_OPERATION_REMOVE_FEATURE_YIELDS_FAITH_AMOUNT"));
+            text << iAmount;
+            text << Definitions::GetYieldDefinitions().At(iYield)->GetName();
+            Reporting::AddString(*pkResults, 0xa3540d8du, text);
+        } else if (iYield == static_cast<uint>(GameCore::YIELD_FOOD)) {
+            text = static_cast<const Localization::String&>(Localization::Lookup("LOC_OPERATION_REMOVE_FEATURE_YIELDS_FOOD_AMOUNT"));
+            text << iAmount;
+            text << Definitions::GetYieldDefinitions().At(iYield)->GetName();
+            Reporting::AddString(*pkResults, 0xa3540d8du, text);
+        } else if (iYield == static_cast<uint>(GameCore::YIELD_GOLD)) {
+            text = static_cast<const Localization::String&>(Localization::Lookup("LOC_OPERATION_REMOVE_FEATURE_YIELDS_GOLD_AMOUNT"));
+            text << iAmount;
+            text << Definitions::GetYieldDefinitions().At(iYield)->GetName();
+            Reporting::AddString(*pkResults, 0xa3540d8du, text);
+        } else if (iYield == static_cast<uint>(GameCore::YIELD_PRODUCTION)) {
+            text = static_cast<const Localization::String&>(Localization::Lookup("LOC_OPERATION_REMOVE_FEATURE_YIELDS_PRODUCTION_AMOUNT"));
+            text << iAmount;
+            text << Definitions::GetYieldDefinitions().At(iYield)->GetName();
+            Reporting::AddString(*pkResults, 0xa3540d8du, text);
+        } else if (iYield == static_cast<uint>(GameCore::YIELD_SCIENCE)) {
+            text = static_cast<const Localization::String&>(Localization::Lookup("LOC_OPERATION_REMOVE_FEATURE_YIELDS_SCIENCE_AMOUNT"));
+            text << iAmount;
+            text << Definitions::GetYieldDefinitions().At(iYield)->GetName();
+            Reporting::AddString(*pkResults, 0xa3540d8du, text);
+        }
+    }
+    text = static_cast<const Localization::String&>(Localization::Lookup("LOC_OPERATION_REMOVE_FEATURE_REMOVES_FEATURE"));
+    text << Definitions::GetFeatureDefinitions().At(static_cast<uint>(eFeature))->GetName();
+    Reporting::AddString(*pkResults, 0xa3540d8du, text);
+    return true;
 }
 
 // Linux XP2 RVA 0x2d18040
