@@ -46,7 +46,123 @@ eastl::map<unsigned int, const char *> ms_mKeyToName;
 String::PaletteAllocator<1024u, Platform::StaticHeapAllocator<5, 0>> ms_kNameBufferAllocator;
 static bool ms_bEventStreamCacheUpdatesEnabled = true;
 static eastl::hash_map<unsigned int, eastl::vector<Entry>> ms_mHandlers;
-void GetEventData(const Data::TypedVariantMap & parameters, Events::EventData1 & data);
+
+// Linux XP2 RVA 0x2723650
+static void GetEventData(const Data::TypedVariantMap & parameters, Events::EventData1 & data) {
+    for (auto iterator = parameters.Begin(); iterator != parameters.End(); ++iterator) {
+        const unsigned int key = (*iterator).first;
+        switch (key) {
+        case 0xa1e5a149:
+            data.hSubType = static_cast<unsigned int>((*iterator).second.GetValue());
+            break;
+        case 0xd6fcf3e4:
+            if ((*iterator).second.GetType() == Data::VariantValueType::dvt_Float)
+                data.fData1 = static_cast<float>((*iterator).second.GetValue());
+            else
+                data.iData1 = static_cast<int>((*iterator).second.GetValue());
+            break;
+        case 0xa1fbc372:
+            if ((*iterator).second.GetType() == Data::VariantValueType::dvt_Float)
+                data.fData2 = static_cast<float>((*iterator).second.GetValue());
+            else
+                data.iData2 = static_cast<int>((*iterator).second.GetValue());
+            break;
+        case 0xc4d568d1:
+            if ((*iterator).second.GetType() == Data::VariantValueType::dvt_char8 && (*iterator).second.GetElementCount())
+                data.pszMessage = static_cast<const char *>((*iterator).second.GetValue());
+            break;
+        case 0x8c468e3c:
+            data.kLocation = *(*iterator).second.GetValue().GetAs<GameCore::PlotCoord>();
+            break;
+        case 0x53777b05:
+            data.kLocation.x = static_cast<int>((*iterator).second.GetValue());
+            break;
+        case 0x4a6c4a44:
+            data.kLocation.y = static_cast<int>((*iterator).second.GetValue());
+            break;
+        case 0xf0548bb7: {
+            const auto * source = (*iterator).second.GetValue().GetAs<GameCore::Player::UnitID>();
+            data.kUnit1.ComponentID::Set(source->GetOwner(), source->GetID());
+            break;
+        }
+        case 0x8753bb21: {
+            const auto * source = (*iterator).second.GetValue().GetAs<GameCore::Player::UnitID>();
+            data.kUnit2.ComponentID::Set(source->GetOwner(), source->GetID());
+            break;
+        }
+        case 0x23739f42: {
+            const auto * source = (*iterator).second.GetValue().GetAs<GameCore::Player::CityID>();
+            data.kCity1.ComponentID::Set(source->GetOwner(), source->GetID());
+            break;
+        }
+        case 0x5474afd4: {
+            const auto * source = (*iterator).second.GetValue().GetAs<GameCore::Player::CityID>();
+            data.kCity2.ComponentID::Set(source->GetOwner(), source->GetID());
+            break;
+        }
+        case 0xf343dc5a: {
+            const auto * source = (*iterator).second.GetValue().GetAs<GameCore::Player::DistrictID>();
+            data.kDistrict1.ComponentID::Set(source->GetOwner(), source->GetID());
+            break;
+        }
+        case 0x8444eccc: {
+            const auto * source = (*iterator).second.GetValue().GetAs<GameCore::Player::DistrictID>();
+            data.kDistrict2.ComponentID::Set(source->GetOwner(), source->GetID());
+            break;
+        }
+        case 0xd6ee6f87:
+            data.kUnit1.SetOwner(static_cast<GameCore::PlayerTypes>(static_cast<int>((*iterator).second.GetValue())));
+            break;
+        case 0x1a446f19:
+            data.kUnit2.SetOwner(static_cast<GameCore::PlayerTypes>(static_cast<int>((*iterator).second.GetValue())));
+            break;
+        case 0x438a2440:
+            data.kUnit1.SetID(static_cast<unsigned int>((*iterator).second.GetValue()));
+            break;
+        case 0xfb364325:
+            data.kUnit2.SetID(static_cast<unsigned int>((*iterator).second.GetValue()));
+            break;
+        case 0x3fefdf17:
+            data.kCity1.SetOwner(static_cast<GameCore::PlayerTypes>(static_cast<int>((*iterator).second.GetValue())));
+            break;
+        case 0xf345df89:
+            data.kCity2.SetOwner(static_cast<GameCore::PlayerTypes>(static_cast<int>((*iterator).second.GetValue())));
+            break;
+        case 0x7b21f796:
+            data.kCity1.SetID(static_cast<unsigned int>((*iterator).second.GetValue()));
+            break;
+        case 0xc39d90f3:
+            data.kCity2.SetID(static_cast<unsigned int>((*iterator).second.GetValue()));
+            break;
+        case 0x65677463:
+            data.kDistrict1.SetOwner(static_cast<GameCore::PlayerTypes>(static_cast<int>((*iterator).second.GetValue())));
+            break;
+        case 0xa9cd74fd:
+            data.kDistrict2.SetOwner(static_cast<GameCore::PlayerTypes>(static_cast<int>((*iterator).second.GetValue())));
+            break;
+        case 0x949929e4:
+            data.kDistrict1.SetID(static_cast<unsigned int>((*iterator).second.GetValue()));
+            break;
+        case 0x2c254e81:
+            data.kDistrict2.SetID(static_cast<unsigned int>((*iterator).second.GetValue()));
+            break;
+        case 0x064207e2: {
+            const auto * source = (*iterator).second.GetValue().GetAs<GameCore::Player::ComponentID>();
+            data.kComponentID1.Set(source->GetOwner(), source->GetID());
+            data.kComponentID1.SetType(GameCore::Player::ComponentID::IMPROVEMENT);
+            break;
+        }
+        case 0x82dc566d:
+            data.kComponentID1.SetOwner(static_cast<GameCore::PlayerTypes>(static_cast<int>((*iterator).second.GetValue())));
+            data.kComponentID1.SetType(GameCore::Player::ComponentID::IMPROVEMENT);
+            break;
+        case 0x4a1faafb:
+            data.kComponentID1.SetID(static_cast<unsigned int>((*iterator).second.GetValue()));
+            data.kComponentID1.SetType(GameCore::Player::ComponentID::IMPROVEMENT);
+            break;
+        }
+    }
+}
 
 // Linux XP2 RVA 0x27231f0
 void Dispatcher::RegisterEntryType(unsigned int hType, const char * pszName) {
