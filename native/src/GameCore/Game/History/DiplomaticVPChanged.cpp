@@ -2,6 +2,7 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/Signals.hpp"
+#include "GameCore/Game/History/Moment.hpp"
 #include "GameCore/Message/Functions.inl"
 
 namespace GameCore::Game::History {
@@ -13,6 +14,15 @@ bool DiplomaticVPChanged::Initialize() {
                Message::Slot(this, &DiplomaticVPChanged::OnSignal));
     }
     return true;
+}
+
+// Linux XP2 RVA 0x29e57b0
+void DiplomaticVPChanged::OnSignal(PlayerTypes ePlayer, int iChange, bool bVictoryResolution) {
+    if (ePlayer == PlayerTypes::NO_PLAYER || iChange <= 0 || !bVictoryResolution) return;
+
+    Moment moment(MomentTypes::MOMENT_PLAYER_EARNED_DIPLOMATIC_VICTORY_POINT,
+                  ePlayer, PlotCoord());
+    HandleMoment(moment);
 }
 
 } // namespace GameCore::Game::History
