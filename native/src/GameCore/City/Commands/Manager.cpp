@@ -21,6 +21,7 @@
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/Messages/CityCommand.hpp"
 #include "GameCore/Player/Processor.hpp"
+#include "Platform/Memory.hpp"
 
 // Linux XP2 RVA 0x281afb0
 void GameCore::City::Commands::Manager::Reset() {
@@ -53,7 +54,9 @@ void Manager::RegisterComponent(const char* pszComponentID, GameCore::Game::Crea
 
 // Linux XP2 RVA 0x281ae60
 Manager* Manager::CreateComponent() {
-    return new Manager();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/CityCommands/City_Commands_Manager.cpp",
+        30, 51, 0) Manager();
 }
 
 // Linux XP2 RVA 0x281af70
@@ -95,9 +98,10 @@ GameCore::CityCommandTypes Manager::GetHandlerIDFromHash(Types::TypeHash hComman
 
 // Linux XP2 RVA 0x281b130
 Types::TypeHash Manager::GetHash(GameCore::CityCommandTypes eCommand) const {
-    const auto index = static_cast<uint>(eCommand);
-    if (index < m_aHandlers.size()) return static_cast<Types::TypeHash>(m_aHandlers[index]->GetHash());
-    return static_cast<Types::TypeHash>(m_kHandlerMap.find(index) != m_kHandlerMap.end() ? index : ~0u);
+    if (static_cast<uint>(eCommand) < m_aHandlers.size())
+        return static_cast<Types::TypeHash>(m_aHandlers[static_cast<uint>(eCommand)]->GetHash());
+    const auto it = m_kHandlerMap.find(static_cast<uint>(eCommand));
+    return static_cast<Types::TypeHash>(it != m_kHandlerMap.end() ? static_cast<uint>(eCommand) : ~0u);
 }
 
 // Linux XP2 RVA 0x281b310
@@ -120,7 +124,9 @@ bool Manager::MakeParameters(GameCore::CityCommandTypes eCommandType, Request* p
 
 // Linux XP2 RVA 0x281afd0
 void Manager::UnregisterCommands() {
-    for (auto* handler : m_aHandlers) delete handler;
+    for (auto handler = m_aHandlers.begin(); handler != m_aHandlers.end(); ++handler) {
+        delete *handler;
+    }
     m_aHandlers.clear();
     m_kHandlerMap.clear();
 }
@@ -139,7 +145,9 @@ void Manager::Register(BaseHandler* handler) {
     const auto id = static_cast<CityCommandTypes>(m_aHandlers.size());
     handler->Register(id);
     m_aHandlers.push_back(handler);
-    m_kHandlerMap[handler->GetHash()] = id;
+    auto& handlerMap = m_kHandlerMap;
+    const auto hash = handler->GetHash();
+    handlerMap[hash] = id;
 }
 
 // Linux XP2 RVA 0x281b1b0
