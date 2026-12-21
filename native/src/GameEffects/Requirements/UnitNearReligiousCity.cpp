@@ -88,7 +88,9 @@ RequirementState UnitNearReligiousCity::Test() {
     const auto majority = city->GetReligion().GetMajorityReligion();
     const auto owner = city->GetOwner();
     const bool sameOwner = owner == unit->GetOwner();
-    return sameOwner == friendly && majority == religion ? RequirementState::Met : RequirementState::NotMet;
+    if (friendly)
+        return sameOwner && majority == religion ? RequirementState::Met : RequirementState::NotMet;
+    return !sameOwner && majority == religion ? RequirementState::Met : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
