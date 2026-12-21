@@ -5,14 +5,20 @@
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definitions/GetUnitDefinitions.hpp"
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Religion.hpp"
+#include "GameCore/Player/Units.hpp"
 #include "GameCore/Tag/Repository.hpp"
 #include "GameCore/Unit/Experience.hpp"
+#include "GameCore/Unit/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Instance.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameEffects/IProposedCombatInterface.hpp"
 #include "GameEffects/Modifiers/DynamicModifier.hpp"
 #include "GameEffects/ProposedCombat.hpp"
 #include "GameEffects/RequirementParameters.hpp"
@@ -28,5 +34,31 @@ const char * OpponentUnitTypeMatches::GetTypeName() {
 
 // Linux XP2 RVA 0x237bef0
 void OpponentUnitTypeMatches::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x237bf00
+bool OpponentUnitTypeMatches::OnInitialize(const GameEffects::RequirementParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    const auto unitType = args.GetDefinitionIndex(
+        "UnitType", GameCore::Definitions::GetUnitDefinitions(), UINT32_MAX);
+    auto * playerInterface = GetContext()->QueryInterface<GameEffects::IPlayerInterface>();
+    auto * combatInterface = GetSubject()->QueryInterface<GameEffects::IProposedCombatInterface>();
+    RequirementState state = RequirementState::NeverMet;
+    if (playerInterface && combatInterface) {
+        const auto * player = playerInterface->GetPlayer();
+        const auto * combat = combatInterface->GetCombat();
+        const auto * unit = combat->PlayerIsAttacking(player->GetID())
+            ? combat->DefendingUnit
+            : combat->AttackingUnit;
+        if (unit) {
+            const auto & owner = GameCore::Context::Globals::GetPlayer(unit->GetOwner());
+            const auto type = unit->GetType();
+            state = type == owner.GetUnits().GetBuildUnit(static_cast<GameCore::UnitTypes>(unitType))
+                ? RequirementState::AlwaysMet
+                : RequirementState::NeverMet;
+        }
+    }
+    SetState(state);
+    return true;
+}
 
 } // namespace GameEffects::Requirements
