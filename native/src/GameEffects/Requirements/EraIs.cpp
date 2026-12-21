@@ -6,12 +6,15 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/Instance.hpp"
 #include "GameCore/Definition/DefinitionCollection.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
 
 namespace GameEffects::Requirements {
 
@@ -27,6 +30,25 @@ EraIs::~EraIs() {
 // Linux XP2 RVA 0x23796f0
 const char* EraIs::GetTypeName() {
     return "REQUIREMENT_ERA_IS";
+}
+
+// Linux XP2 RVA 0x2379710
+bool EraIs::OnInitialize(const GameEffects::RequirementParameters& parameters) {
+    const GameEffects::ArgumentProcessor args(parameters);
+    m_EraChronologyIndex = args.GetDefinitionIndex(
+        "EraType", GameCore::Definitions::GetEraDefinitions(), UINT32_MAX);
+    if (m_EraChronologyIndex != UINT32_MAX) {
+        const auto* era = GameCore::Definitions::GetEraDefinitions().At(
+            static_cast<unsigned>(m_EraChronologyIndex));
+        if (era) m_EraChronologyIndex = era->GetChronologyIndex();
+    }
+
+    m_OnGameEraChangedEventHandle = parameters.GameEffects.GetSignals().OnGameEraChanged.Subscribe(
+        // Linux XP2 RVA 0x23ff750
+        [this](GameCore::EraTypes oldEra, GameCore::EraTypes era) {
+            OnGameEraChanged(oldEra, era);
+        });
+    return true;
 }
 
 // Linux XP2 RVA 0x23798e0
