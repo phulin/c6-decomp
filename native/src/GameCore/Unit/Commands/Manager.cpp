@@ -2,12 +2,19 @@
 #include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/UnitCommand.hpp"
+#include "GameCore/Definition/UnitCommandCollection.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "Data/TypedVariantMap.hpp"
 #include "GameCore/Game/IInstance.hpp"
+#include "GameCore/Phase/Processor.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Unit/Commands/BaseHandler.hpp"
 #include "GameCore/Unit/Commands/Command.hpp"
 #include "GameCore/Unit/Commands/Request.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Operations/Manager.hpp"
 #include "Platform/Memory.hpp"
 
 // Linux XP2 RVA 0x2d8b5d0
@@ -134,6 +141,75 @@ void Manager::Register(BaseHandler* handler) {
     handler->Register(id);
     m_aHandlers.push_back(handler);
     m_kHandlerMap[static_cast<const uint&>(handler->GetHash())] = id;
+}
+
+// Linux XP2 RVA 0x2d8b510
+Manager::~Manager() {
+    Uninitialize();
+}
+
+// Linux XP2 RVA 0x2d8b7b0
+bool Manager::CanStart(const GameCore::Unit::Instance* pkUnit,
+                       const GameCore::Unit::Commands::Command& kCommand,
+                       bool bIsExclusionTest,
+                       GameCore::Unit::Commands::ResultsType* pkResults) {
+    if (!bIsExclusionTest &&
+        !GameCore::Phase::Processor::IsAllowTacticalCommands(pkUnit->GetOwner()))
+        return false;
+
+    const auto& player = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
+    if (!bIsExclusionTest && !player.IsTurnActive()) return false;
+
+    const auto& game = Game::GetInstance();
+    if (!bIsExclusionTest && player.IsHuman() && game.IsPaused()) return false;
+
+    if (pkUnit->GetOperationQueue().GetSize() > 0 &&
+        !GameCore::Unit::Operations::Manager::Get().CanCurrentOperationBeInterrupted(
+            pkUnit, static_cast<GameCore::UnitOperationTypes>(-1)))
+        return false;
+    if (pkUnit->IsDead() || pkUnit->IsDelayedDeath()) return false;
+
+    return GetHandler(kCommand.eCommand)->CanStart(pkUnit, kCommand, bIsExclusionTest, pkResults);
+}
+
+// Linux XP2 RVA 0x2d8b8d0
+bool Manager::GetResults(const GameCore::Unit::Instance* pkUnit,
+                         const GameCore::Unit::Commands::Command& kCommand,
+                         bool bIsExclusionTest,
+                         GameCore::Unit::Commands::ResultsType* pkResults) {
+    if (!bIsExclusionTest &&
+        !GameCore::Phase::Processor::IsAllowTacticalCommands(pkUnit->GetOwner()))
+        return false;
+
+    const auto& player = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
+    if (!bIsExclusionTest && !player.IsTurnActive()) return false;
+
+    const auto& game = Game::GetInstance();
+    if (!bIsExclusionTest && player.IsHuman() && game.IsPaused()) return false;
+
+    if (pkUnit->GetOperationQueue().GetSize() > 0 &&
+        !GameCore::Unit::Operations::Manager::Get().CanCurrentOperationBeInterrupted(
+            pkUnit, static_cast<GameCore::UnitOperationTypes>(-1)))
+        return false;
+    if (pkUnit->IsDead() || pkUnit->IsDelayedDeath()) return false;
+
+    return GetHandler(kCommand.eCommand)->GetResults(pkUnit, kCommand, bIsExclusionTest, pkResults);
+}
+
+// Linux XP2 RVA 0x2d8bb00
+bool Manager::HoldCycling(const GameCore::Unit::Instance* pkUnit) {
+    const auto& definitions = GameCore::Definitions::GetUnitCommandDefinitions();
+    for (auto it = m_aHandlers.begin(); it != m_aHandlers.end(); ++it) {
+        const auto* definition = definitions.Find((*it)->GetHash());
+        if (!definition || !definition->IsHoldCycling()) continue;
+
+        GameCore::Unit::Commands::Command command;
+        GameCore::Unit::Commands::ResultsType results;
+        command.eCommand = GetHandlerIDFromHash(
+            static_cast<GameCore::Unit::Commands::Types::TypeHash>((*it)->GetHash()));
+        if (CanStart(pkUnit, command, false, &results)) return true;
+    }
+    return false;
 }
 
 } // namespace GameCore::Unit::Commands
