@@ -1,6 +1,7 @@
 #include "GameCore/Unit/Commands/HeroForceLevyMilitary.hpp"
 #include "GameCore/Unit/Commands/Types/TypeHash.hpp"
 #include "GameCore/Unit/Commands/Manager.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Commands {
 
@@ -11,7 +12,9 @@ void HeroForceLevyMilitary::Register() {
 
 // Linux XP2 RVA 0x2d85f10
 HeroForceLevyMilitary* HeroForceLevyMilitary::Create() {
-    return new HeroForceLevyMilitary();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Hero_ForceLevyMilitary.cpp",
+        35, 51, 0) HeroForceLevyMilitary();
 }
 
 // Linux XP2 RVA 0x2d85f80
