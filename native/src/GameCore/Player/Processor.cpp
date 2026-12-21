@@ -18,6 +18,30 @@
 #include "GameCore/Reporting/Event/Type.hpp"
 #include "GameCore/Interfaces/IEngineUtility1.hpp"
 
+namespace Platform {
+
+struct DateTime {
+    int Year;
+    int Month;
+    int Day;
+    int Hour;
+    int Minute;
+    int Second;
+};
+
+void GetLoggingOptions(unsigned long&, unsigned long&);
+long GetSecondsSinceEpoch();
+void LocalTimeFromEpoch(DateTime*, long);
+int vscprintf_dargs(const char*, ...);
+int snprintf(char*, unsigned long, const char*, ...);
+char* strncat(char*, const char*, unsigned long);
+void* Malloc(unsigned long, const char*, int, int, int);
+void* memset(void*, int, unsigned long);
+void Free(void*);
+void LogEvent(const wchar_t*, const char*, unsigned int);
+
+} // namespace Platform
+
 namespace GameCore::Player {
 
 static ::Types::StaticArray<bool, 64> ms_abNeedsTurnActivateEvent;
@@ -69,6 +93,66 @@ void Processor::SetTurnActive(Instance & kPlayer, bool bState) {
     CopyAssignment(kPlayer.m_bIsTurnActive, bState);
 
     ms_abProcessedTurnAutomation[static_cast<long>(kPlayer.GetID())] = false;
+
+    unsigned long loggingEnabled = 1;
+    unsigned long loggingOptions = 1;
+    Platform::DateTime time;
+    char message[0x117];
+    Platform::GetLoggingOptions(loggingEnabled, loggingOptions);
+    if (loggingEnabled) {
+        Platform::LocalTimeFromEpoch(&time, Platform::GetSecondsSinceEpoch());
+
+        const uint eventLength = Platform::vscprintf_dargs(
+            "Player %i set TurnActive %i, TurnActiveCount: %i\r\n",
+            static_cast<int>(kPlayer.GetID()),
+            static_cast<int>(kPlayer.m_bIsTurnActive.get()),
+            static_cast<int>(ms_uiActiveCount));
+        const uint timeLength = Platform::snprintf(
+            message, 0x17, "[%04d-%02d-%02d %02d:%02d:%02d]\t", time.Year,
+            time.Month, time.Day, time.Hour, time.Minute, time.Second);
+        const uint combinedLength = eventLength + timeLength;
+        if (combinedLength >= 0x118) {
+            const uint allocationSize = combinedLength + 1;
+            const unsigned long bufferSize = allocationSize;
+            char* event = static_cast<char*>(Platform::Malloc(
+                bufferSize, "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Player_Processor.cpp",
+                0x144, 3, 0));
+            char* fullMessage = static_cast<char*>(Platform::Malloc(
+                bufferSize, "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Player_Processor.cpp",
+                0x144, 3, 0));
+            Platform::memset(event, 0, bufferSize);
+            Platform::memset(fullMessage, 0, bufferSize);
+            Platform::snprintf(event, combinedLength,
+                               "Player %i set TurnActive %i, TurnActiveCount: %i\r\n",
+                               static_cast<int>(kPlayer.GetID()),
+                               static_cast<int>(kPlayer.m_bIsTurnActive.get()),
+                               static_cast<int>(ms_uiActiveCount));
+            Platform::strncat(fullMessage, message, bufferSize);
+            Platform::strncat(fullMessage, event, bufferSize);
+            Platform::LogEvent(L"net_message_debug", fullMessage, combinedLength);
+            Platform::Free(event);
+            Platform::Free(fullMessage);
+        } else {
+            char event[0x100];
+            Platform::snprintf(event, sizeof(event),
+                               "Player %i set TurnActive %i, TurnActiveCount: %i\r\n",
+                               static_cast<int>(kPlayer.GetID()),
+                               static_cast<int>(kPlayer.m_bIsTurnActive.get()),
+                               static_cast<int>(ms_uiActiveCount));
+            Platform::strncat(message, event, 0x117 - timeLength);
+            Platform::LogEvent(L"net_message_debug", message, eventLength);
+        }
+    } else {
+        const int eventLength = Platform::snprintf(
+            message, sizeof(message),
+            "Player %i set TurnActive %i, TurnActiveCount: %i\r\n",
+            static_cast<int>(kPlayer.GetID()),
+            static_cast<int>(kPlayer.m_bIsTurnActive.get()),
+            static_cast<int>(ms_uiActiveCount));
+        Platform::LogEvent(L"net_message_debug", message,
+                           static_cast<unsigned int>(eventLength));
+    }
+
     if (bState) {
         ms_abIsTurnComplete[static_cast<long>(kPlayer.GetID())] = false;
         ms_abNeedsTurnActivate[static_cast<long>(kPlayer.GetID())] = false;
@@ -82,11 +166,15 @@ void Processor::SetTurnActive(Instance & kPlayer, bool bState) {
         }
     }
 
-    const uint eventType = kPlayer.GetID() == GameCore::Context::Globals::GetLocalPlayer()
-        ? (bState ? 0x11c07b90u : 0x6e63a083u)
-        : (bState ? 0xd7b3572bu : 0xf16721cfu);
-    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(eventType),
-                                     static_cast<int>(kPlayer.GetID()));
+    if (kPlayer.GetID() == GameCore::Context::Globals::GetLocalPlayer()) {
+        const uint eventType = bState ? 0x11c07b90u : 0x6e63a083u;
+        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(eventType),
+                                         static_cast<int>(kPlayer.GetID()));
+    } else {
+        const uint eventType = bState ? 0xd7b3572bu : 0xf16721cfu;
+        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(eventType),
+                                         static_cast<int>(kPlayer.GetID()));
+    }
 }
 
 // Linux XP2 RVA 0x2b5b7f0
@@ -281,26 +369,82 @@ void Processor::DoAutomation(Instance & kPlayer) {
     ms_ePlayerProcessingAutomation = kPlayer.GetID();
     Units & units = kPlayer.EditUnits();
     auto unit = units.Begin();
-    auto end = units.End();
+    char eventBuffer[0x100];
+    char message[0x117];
 
     bool hasUnitNeedingAttention = false;
-    if (unit != end) {
-        do {
-            GameCore::Unit::Instance & kUnit = *unit;
-            const bool hasPendingOperations = kUnit.HasPendingOperations();
-            GameCore::Unit::Operations::Manager::Edit().UpdateAutomation(&kUnit);
+    while (unit != units.End()) {
+        GameCore::Unit::Instance & kUnit = *unit;
+        const bool hasPendingOperations = kUnit.HasPendingOperations();
+        GameCore::Unit::Operations::Manager::Edit().UpdateAutomation(&kUnit);
 
-            if (isHuman && !GameCore::Unit::Operations::Manager::Get().IsDoingPartialMove(&kUnit) &&
-                hasPendingOperations && ms_abIsTurnComplete[static_cast<long>(kPlayer.GetID())] &&
-                kUnit.IsReadyToMove() && !kUnit.IsDelayedDeath() && !kUnit.IsAutomated() &&
-                !kUnit.CanCyclePast()) {
-                kUnit.SetNeedsAttention(true);
-                hasUnitNeedingAttention = true;
+        if (isHuman && !GameCore::Unit::Operations::Manager::Get().IsDoingPartialMove(&kUnit) &&
+            hasPendingOperations && ms_abIsTurnComplete[static_cast<long>(kPlayer.GetID())] &&
+            kUnit.IsReadyToMove() && !kUnit.IsDelayedDeath() && !kUnit.IsAutomated() &&
+            !kUnit.CanCyclePast()) {
+            kUnit.SetNeedsAttention(true);
+
+            unsigned long loggingEnabled = 1;
+            unsigned long loggingOptions = 1;
+            Platform::GetLoggingOptions(loggingEnabled, loggingOptions);
+            if (loggingEnabled) {
+                Platform::DateTime time;
+                Platform::LocalTimeFromEpoch(&time, Platform::GetSecondsSinceEpoch());
+
+                const int playerID = static_cast<int>(kPlayer.GetID());
+                const int unitID = static_cast<int>(kUnit.GetID());
+                const uint eventLength = Platform::vscprintf_dargs(
+                    "Player %i Unit %i has movement remaining after completing automation.  Attempting to turn active player.\r\n",
+                    playerID, unitID);
+                const uint timeLength = Platform::snprintf(
+                    message, 0x17, "[%04d-%02d-%02d %02d:%02d:%02d]\t",
+                    time.Year, time.Month, time.Day, time.Hour, time.Minute, time.Second);
+                const uint combinedLength = eventLength + timeLength;
+                if (combinedLength >= 0x118) {
+                    const uint allocationSize = combinedLength + 1;
+                    const unsigned long bufferSize = allocationSize;
+                    char* event = static_cast<char*>(Platform::Malloc(
+                        bufferSize,
+                        "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Player_Processor.cpp",
+                        0x300, 3, 0));
+                    char* fullMessage = static_cast<char*>(Platform::Malloc(
+                        bufferSize,
+                        "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Player_Processor.cpp",
+                        0x300, 3, 0));
+                    Platform::memset(event, 0, bufferSize);
+                    Platform::memset(fullMessage, 0, bufferSize);
+                    const int messagePlayerID = static_cast<int>(kPlayer.GetID());
+                    const int messageUnitID = static_cast<int>(kUnit.GetID());
+                    Platform::snprintf(
+                        event, combinedLength,
+                        "Player %i Unit %i has movement remaining after completing automation.  Attempting to turn active player.\r\n",
+                        messagePlayerID, messageUnitID);
+                    Platform::strncat(fullMessage, message, bufferSize);
+                    Platform::strncat(fullMessage, event, bufferSize);
+                    Platform::LogEvent(L"net_message_debug", fullMessage, combinedLength);
+                    Platform::Free(event);
+                    Platform::Free(fullMessage);
+                } else {
+                    const int messagePlayerID = static_cast<int>(kPlayer.GetID());
+                    const int messageUnitID = static_cast<int>(kUnit.GetID());
+                    Platform::snprintf(
+                        eventBuffer, sizeof(eventBuffer),
+                        "Player %i Unit %i has movement remaining after completing automation.  Attempting to turn active player.\r\n",
+                        messagePlayerID, messageUnitID);
+                    Platform::strncat(message, eventBuffer, 0x117 - timeLength);
+                    Platform::LogEvent(L"net_message_debug", message, eventLength);
+                }
+            } else {
+                const uint eventLength = Platform::snprintf(
+                    message, sizeof(message),
+                    "Player %i Unit %i has movement remaining after completing automation.  Attempting to turn active player.\r\n",
+                    static_cast<int>(kPlayer.GetID()), static_cast<int>(kUnit.GetID()));
+                Platform::LogEvent(L"net_message_debug", message, eventLength);
             }
+            hasUnitNeedingAttention = true;
+        }
 
-            ++unit;
-            end = units.End();
-        } while (unit != end);
+        ++unit;
     }
 
     ms_ePlayerProcessingAutomation = PlayerTypes::NO_PLAYER;
@@ -334,8 +478,7 @@ void Processor::DoAutomation(Instance & kPlayer) {
     if (!noHumanUnits || shouldRequestUnready) {
         Request reason = requestType == Request::NONE ? Request::UNIT_NEEDS_ORDERS : requestType;
         if (noHumanUnits) reason = requestType;
-        if (RequestTurnUnready(kPlayer,
-                reason)) {
+        if (RequestTurnUnready(kPlayer, reason)) {
             ms_abIsTurnComplete[static_cast<long>(kPlayer.GetID())] = false;
             SetTurnActive(kPlayer, true);
         }
