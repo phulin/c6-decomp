@@ -67,6 +67,7 @@
 #include "GameEffects/Modifiers/DynamicModifier.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include "Platform/Memory.hpp"
 
 // Linux XP2 RVA 0x290c910
 bool GameCore::Context::Instance::IsInitialized() const {
@@ -97,17 +98,23 @@ const GameCore::Tag::Repository * Instance::GetTags() const {
 
 // Linux XP2 RVA 0x290d590
 GameCore::Tutorial::Instance * Instance::CreateTutorial() {
-    return new Tutorial::Instance(this);
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Context_Instance.cpp",
+        0x271, 51, 0) Tutorial::Instance(this);
 }
 
 // Linux XP2 RVA 0x290d610
 GameCore::Scripting::Manager * Instance::CreateScriptingManager() {
-    return new GameCore::Scripting::Manager;
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Context_Instance.cpp",
+        0x277, 51, 0) GameCore::Scripting::Manager;
 }
 
 // Linux XP2 RVA 0x290d680
 GameCore::WorldBuilder::Manager * Instance::CreateWorldBuilderManager() {
-    return new WorldBuilder::Manager;
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Context_Instance.cpp",
+        0x27d, 51, 0) WorldBuilder::Manager;
 }
 
 // Linux XP2 RVA 0x290d880
