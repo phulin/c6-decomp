@@ -43,13 +43,15 @@ bool TouristsExceedStaycationers::OnInitialize(const RequirementParameters& para
 RequirementState TouristsExceedStaycationers::Test() {
     const auto* context = GetContext()->QueryInterface<IPlayerInterface>();
     const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
-    if (!context || !subject) return RequirementState::NotMet;
-    if (!subject->GetPlayer()->IsMajor()) return RequirementState::Met;
-    const auto id = context->GetPlayer()->GetID();
-    if (id == subject->GetPlayer()->GetID()) return RequirementState::Met;
-    const int tourists = context->GetPlayer()->GetCulture().GetTouristsTo();
-    return tourists > subject->GetPlayer()->GetCulture().GetStaycationers()
-        ? RequirementState::Met : RequirementState::NotMet;
+    if (context && subject) {
+        if (!subject->GetPlayer()->IsMajor()) return RequirementState::Met;
+        if (context->GetPlayer()->GetID() == subject->GetPlayer()->GetID())
+            return RequirementState::Met;
+        if (context->GetPlayer()->GetCulture().GetTouristsTo() >
+            subject->GetPlayer()->GetCulture().GetStaycationers())
+            return RequirementState::Met;
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
