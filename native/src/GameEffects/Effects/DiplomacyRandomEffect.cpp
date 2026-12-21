@@ -8,6 +8,7 @@
 #include "GameCore/Diplomacy/Statement/Warning.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Techs.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
@@ -25,6 +26,30 @@ bool GameEffects::Effects::DiplomacyRandomEffect::SupportsRemove() const {
 }
 
 namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23ace00
+bool DiplomacyRandomEffect::Apply(const GameEffects::PlayerReference & object, int modifierId) {
+    const auto otherPlayer = object->GetID();
+    auto & applied = GetOwner()->EditDiplomacy().EditBlackboard().Get<bool>(
+        modifierId, RELATIONSHIP_SET, static_cast<int>(otherPlayer));
+    if (!applied) {
+        applied = true;
+
+        const GameCore::FixedPoint firstImpression(
+            static_cast<float>(GetOwner()->GetDiplomacy().GetBlackboard().GetFirstImpression(otherPlayer)) * 0.01f);
+        int modifierValue = (firstImpression *
+            GameCore::FixedPoint(static_cast<int>(m_MaxRandomValue * 2 + 1)) -
+            GameCore::FixedPoint(static_cast<int>(m_MaxRandomValue))).AsInt();
+        if (object->IsHuman()) {
+            modifierValue += m_DifficultyOffset;
+        }
+        SetModifierValue(modifierValue);
+    }
+
+    DiplomacySimpleEffect::Apply(object, modifierId);
+    DiplomacySimpleEffect::Remove(object, modifierId);
+    return true;
+}
 
 // Linux XP2 RVA 0x23acd10
 const char * DiplomacyRandomEffect::GetTypeName() { return "EFFECT_DIPLOMACY_RANDOM"; }
