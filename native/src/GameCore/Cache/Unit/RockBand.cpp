@@ -2,6 +2,7 @@
 #include "GameCore/Cache/Unit/Instance.hpp"
 #include "GameCore/Cache/UnitRockBand/EventStream/Entry.hpp"
 #include "GameCore/Unit/RockBand.hpp"
+#include <cstring>
 
 namespace GameCore::Cache::Unit {
 
@@ -11,7 +12,7 @@ RockBand::RockBand(GameCore::Cache::Unit::Instance * pkParent)
 
 // Linux XP2 RVA 0x2807fc0
 void RockBand::Update(const GameCore::Cache::UnitRockBand::EventStream::Entry & kEntry, bool) {
-    m_Variants = kEntry.m_kVariants;
+    std::memcpy(&m_Variants, &kEntry.m_kVariants, 10);
 }
 
 // Linux XP2 RVA 0x2807fe0
