@@ -113,6 +113,15 @@ def register(table, direct, original, strong, install, weak=()):
     for rva, row in rows.items():
         inline = row["evidence"] in {"inline", "source-inline"}
         marker = str(Path(row["output"]).with_suffix(".inl")) if inline else row["output"]
+        if row["evidence"] == "included":
+            # A consumer can emit a weak function defined in a separate,
+            # explicitly included inline file, e.g. Territory/Instance.inl.
+            inline = True
+            marker = direct.get(rva, "")
+            include = marker.removeprefix("src/")
+            if (not marker.startswith("src/") or not marker.endswith(".inl")
+                    or f'#include "{include}"' not in (table.parent / row["output"]).read_text().splitlines()):
+                raise ValueError(f"{rva} missing direct inline include in {row['output']}")
         if marker != direct.get(rva):
             raise ValueError(f"{rva} marker missing from {row['output']}")
         emitted = weak if inline or row["evidence"] == "defaulted" else strong

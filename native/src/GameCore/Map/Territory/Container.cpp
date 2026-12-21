@@ -11,7 +11,7 @@
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/River/Manager.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
-#include "GameCore/Map/Territory/Instance.hpp"
+#include "GameCore/Map/Territory/Instance.inl"
 #include "GameCore/Player/CityID.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/PlotCoord.hpp"
