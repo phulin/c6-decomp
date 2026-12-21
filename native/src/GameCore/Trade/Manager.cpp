@@ -97,7 +97,7 @@ void Manager::DoTurn() {
 
 // Linux XP2 RVA 0x2c05990
 uint Manager::ClearTempRoutes() {
-    const auto count = m_tempRoutes.size();
+    const uint count = static_cast<uint>(m_tempRoutes.size());
     m_tempRoutes.clear();
     return count;
 }
@@ -109,40 +109,42 @@ size_t Manager::CountTempRoutes() const {
 
 // Linux XP2 RVA 0x2c0c890
 void Manager::IterateTempRoutes(const std::function<void (const Route &)> & fnCallback) const {
-    for (const auto& route : m_tempRoutes) fnCallback(route);
+    for (auto route = m_tempRoutes.begin(); route != m_tempRoutes.end(); ++route) fnCallback(*route);
 }
 
 // Linux XP2 RVA 0x2c0ab70
 Route & Manager::CreateTempRoute(Player::CityID originCity, Player::CityID destinationCity, ResourceTypes resourceType) {
     Route route;
     route.Initialize(-1, Context::Globals::GetGame()->GetCurrentGameTurn(), Player::UnitID(), originCity, destinationCity);
-    m_tempRoutes.push_back(route);
+    m_tempRoutes.emplace_back(route);
     return m_tempRoutes.at(m_tempRoutes.size() - 1);
 }
 
 // Linux XP2 RVA 0x2c06540
 void Manager::DestroyTempRoute(Route & toDestroy) {
-    for (auto& route : m_tempRoutes) {
-        if (route.GetID() == toDestroy.GetID()) {
-            route = m_tempRoutes.back();
+    int index = 0;
+    for (auto route = m_tempRoutes.begin(); route != m_tempRoutes.end(); ++route) {
+        if (route->GetID() == toDestroy.GetID()) {
+            m_tempRoutes[index] = m_tempRoutes.back();
             m_tempRoutes.pop_back();
             break;
         }
+        ++index;
     }
 }
 
 // Linux XP2 RVA 0x2c064a0
 Route * Manager::EditTempRoute(Player::CityID fromCity, Player::CityID toCity) {
-    for (auto& route : m_tempRoutes) {
-        if (route.GetOriginCity() == fromCity && route.GetDestinationCity() == toCity) return &route;
+    for (auto route = m_tempRoutes.begin(); route != m_tempRoutes.end(); ++route) {
+        if (route->GetOriginCity() == fromCity && route->GetDestinationCity() == toCity) return &*route;
     }
     return nullptr;
 }
 
 // Linux XP2 RVA 0x2c0c8d0
 const Route * Manager::GetTempRoute(Player::CityID fromCity, Player::CityID toCity) const {
-    for (auto& route : m_tempRoutes) {
-        if (route.GetOriginCity() == fromCity && route.GetDestinationCity() == toCity) return &route;
+    for (auto route = m_tempRoutes.begin(); route != m_tempRoutes.end(); ++route) {
+        if (route->GetOriginCity() == fromCity && route->GetDestinationCity() == toCity) return &*route;
     }
     return nullptr;
 }
@@ -488,7 +490,7 @@ int Manager::CountOutgoingMajorTradingPartners(Player::CityID originCity) const 
     if (!originCity.IsValid()) return 0;
     int count = 0;
     for (auto other : Player::Manager::GetInstance().GetAliveMajorIDs())
-        if (other != originCity.GetOwner() && CountOutgoingRoutesTo(originCity, other) > 0) ++count;
+        if (originCity.GetOwner() != other && CountOutgoingRoutesTo(originCity, other) > 0) ++count;
     return count;
 }
 
