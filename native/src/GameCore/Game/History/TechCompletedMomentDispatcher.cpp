@@ -1,8 +1,19 @@
 #include "GameCore/Game/History/TechCompletedMomentDispatcher.hpp"
+#include "GameCore/Configuration/Game/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Era.hpp"
+#include "GameCore/Definition/Technology.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/History/Moment.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Functions.inl"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Stats.hpp"
+#include "GameCore/PlotCoord.hpp"
+#include "GameCore/Rules/Era/Functions.hpp"
+#include "GameCore/Rules/Era/Instance.hpp"
 
 namespace GameCore::Game::History {
 
@@ -13,6 +24,50 @@ bool TechCompletedMomentDispatcher::Initialize() {
                Message::Slot(this, &TechCompletedMomentDispatcher::OnSignal));
     }
     return true;
+}
+
+// Linux XP2 RVA 0x29e7060
+void TechCompletedMomentDispatcher::OnSignal(Player::Instance* player, TechTypes technology) {
+    if (!player || technology == static_cast<TechTypes>(-1)) return;
+
+    const PlayerTypes playerId = player->GetID();
+    const auto* definition = Definitions::GetTechnologyDefinitions().At(static_cast<uint>(technology));
+    if (!definition) return;
+
+    const auto* era = definition->GetEraReference();
+    if (!era) return;
+    const EraTypes eraType = static_cast<EraTypes>(era->GetEraTypeHash());
+
+    const auto* configuration = Context::Globals::GetConfiguration();
+    if (!configuration) return;
+    const EraTypes startEra = configuration->GetStartEra();
+    if (startEra == eraType) return;
+    if (Rules::Era::Get().GetMaxEra(startEra, eraType) == startEra) return;
+
+    bool firstInWorld = true;
+    bool firstTechnologyForPlayer = false;
+    const auto& players = Player::Manager::GetInstance().GetWasEverAlive();
+    auto playerIt = players.begin();
+    const auto playerEnd = players.end();
+    for (; playerIt != playerEnd; ++playerIt) {
+        const int count = (*playerIt)->GetStats().GetNumTechnologiesResearchedPerEra(eraType);
+        const PlayerTypes otherPlayerId = (*playerIt)->GetID();
+        const bool researchedOne = count == 1;
+        if (otherPlayerId == playerId) {
+            firstTechnologyForPlayer = researchedOne;
+        } else if (count > 0) {
+            firstInWorld = false;
+        }
+    }
+
+    if (!firstTechnologyForPlayer) return;
+    const MomentTypes momentType = firstInWorld
+                                       ? MomentTypes::MOMENT_TECH_RESEARCHED_IN_ERA_FIRST_IN_WORLD
+                                       : MomentTypes::MOMENT_TECH_RESEARCHED_IN_ERA_FIRST;
+    Moment moment(momentType, playerId, PlotCoord());
+    moment.SetExtraData(MomentDataTypes::MOMENT_DATA_PLAYER_ERA, static_cast<int>(eraType));
+    moment.SetExtraData(MomentDataTypes::MOMENT_DATA_TECHNOLOGY, static_cast<int>(technology));
+    HandleMoment(moment);
 }
 
 } // namespace GameCore::Game::History
