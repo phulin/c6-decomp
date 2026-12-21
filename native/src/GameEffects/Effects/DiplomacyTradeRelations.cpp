@@ -4,12 +4,21 @@
 #include "GameCore/Definition/DiplomaticAction.hpp"
 #include "GameCore/Definition/DiplomaticVisibilitySource.hpp"
 #include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Context/Globals.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"
 #include "GameCore/Diplomacy/Statement/Warning.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/Techs.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/CityID.hpp"
+#include "GameCore/Player/Units.hpp"
 #include "GameCore/Player/Trade.hpp"
+#include "GameCore/Trade/Manager.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Trade.hpp"
+#include "GameCore/Types/Functions.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/Effects/DiplomacyConvertCity.hpp"
@@ -44,6 +53,58 @@ bool DiplomacyTradeRelations::DiplomacySimpleEffect_Initialize(const GameEffects
     m_noTradePenalty = args.GetNumericValue("NoTradePenalty", 0).AsInt();
     m_applyBonusPerTradeRoute = args.GetBooleanValue("BonusPerRoute", false);
     m_onlyExamineInboundTrade = args.GetBooleanValue("OnlyInboundTrade", false);
+    return true;
+}
+
+// Linux XP2 RVA 0x23ad0f0
+bool DiplomacyTradeRelations::Apply(const GameEffects::PlayerReference & object, int modifierId) {
+    const int outgoing = GameCore::Trade::Manager::Get().CountOutgoingRoutesTo(
+        GetOwner()->GetID(), object->GetID());
+    const int incoming = GameCore::Trade::Manager::Get().CountOutgoingRoutesTo(
+        object->GetID(), GetOwner()->GetID());
+
+    int modifier = 0;
+    if (incoming > 0) {
+        modifier = (m_applyBonusPerTradeRoute ? incoming : 1) * static_cast<int>(m_TradeBonus);
+    }
+    if (!m_onlyExamineInboundTrade && outgoing > 0 &&
+        (m_applyBonusPerTradeRoute || incoming == 0)) {
+        modifier += (m_applyBonusPerTradeRoute ? outgoing : 1) * static_cast<int>(m_TradeBonus);
+    }
+
+    const bool hasWaitingTrader = HasTraderWaitingToRenew(object->GetID(), GetOwner()->GetID());
+    const int routeCount = GameCore::Trade::Manager::Get().CountOutgoingRoutes(object->GetID());
+    const bool noRelevantRoutes = m_onlyExamineInboundTrade
+        ? routeCount > 0 && incoming == 0
+        : (outgoing | incoming) == 0;
+    if (noRelevantRoutes && !hasWaitingTrader) {
+        modifier -= static_cast<int>(m_noTradePenalty);
+    }
+
+    SetModifierValue(modifier);
+    DiplomacySimpleEffect::Apply(object, modifierId);
+    return true;
+}
+
+// Linux XP2 RVA 0x23ad280
+bool DiplomacyTradeRelations::HasTraderWaitingToRenew(
+    GameCore::PlayerTypes eTraderPlayer, GameCore::PlayerTypes eTradeTarget) const {
+    auto & units = GameCore::Context::Globals::EditPlayer(eTraderPlayer).EditUnits();
+    for (GameCore::Unit::Instance & trader : units) {
+        if (GameCore::Types::GetHash(trader.GetType()) ==
+                GameCore::Utilities::MakeHash("UNIT_TRADER") &&
+            !trader.GetTrade().IsOnActiveRoute()) {
+            const GameCore::Player::CityID destination =
+                trader.GetTrade().GetLastDestinationTradeCity();
+            if (destination.GetOwner() == eTradeTarget) return true;
+        }
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x23ad380
+bool DiplomacyTradeRelations::Remove(const GameEffects::PlayerReference & object, int modifierId) {
+    DiplomacySimpleEffect::Remove(object, modifierId);
     return true;
 }
 
