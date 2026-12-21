@@ -7,12 +7,11 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Reporting/Notification/Manager.hpp"
 #include "GameCore/Reporting/Notification/PoolType.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Reporting::Notification {
 
-namespace {
-PoolType considerGovernmentChangePool;
-}
+static PoolType ms_InstancePool;
 
 // Linux XP2 RVA 0x2d2b520
 ConsiderGovernmentChange::ConsiderGovernmentChange() : Instance(Notifications::Types::NOTIFICATION_CONSIDER_GOVERNMENT_CHANGE) {}
@@ -55,14 +54,18 @@ void ConsiderGovernmentChange::Register() {
 
 // Linux XP2 RVA 0x2d2b660
 void ConsiderGovernmentChange::Unregister() {
-    considerGovernmentChangePool.Clear();
+    ms_InstancePool.Clear();
 }
 
 // Linux XP2 RVA 0x2d2b610
 Instance* ConsiderGovernmentChange::Create(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
     const ::Data::TypedVariantKeyedContainer*) {
-    return Instance::Create([](Notifications::Types) -> Instance* { return new ConsiderGovernmentChange(); },
-        &considerGovernmentChangePool, eType, ePlayer, bIsAuto, nullptr);
+    return Instance::Create([](Notifications::Types) -> Instance* {
+        return new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Notifications/Notification_ConsiderGovernmentChange.cpp",
+            84, 51, 0) ConsiderGovernmentChange();
+    },
+        &ms_InstancePool, eType, ePlayer, bIsAuto, nullptr);
 }
 
 } // namespace GameCore::Reporting::Notification

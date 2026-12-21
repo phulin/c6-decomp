@@ -6,12 +6,11 @@
 #include "GameCore/Phase/Processor.hpp"
 #include "GameCore/Reporting/Notification/Manager.hpp"
 #include "GameCore/Reporting/Notification/PoolType.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Reporting::Notification {
 
-namespace {
-PoolType chooseArtifactPlayerPool;
-}
+static PoolType ms_InstancePool;
 
 // Linux XP2 RVA 0x2d294d0
 bool ChooseArtifactPlayer::IsValidForPhase() const {
@@ -35,14 +34,18 @@ void ChooseArtifactPlayer::Register() {
 
 // Linux XP2 RVA 0x2d29530
 void ChooseArtifactPlayer::Unregister() {
-    chooseArtifactPlayerPool.Clear();
+    ms_InstancePool.Clear();
 }
 
 // Linux XP2 RVA 0x2d294e0
 Instance* ChooseArtifactPlayer::Create(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
     const ::Data::TypedVariantKeyedContainer*) {
-    return Instance::Create([](Notifications::Types) -> Instance* { return new ChooseArtifactPlayer(); },
-        &chooseArtifactPlayerPool, eType, ePlayer, bIsAuto, nullptr);
+    return Instance::Create([](Notifications::Types) -> Instance* {
+        return new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Notifications/Notification_ChooseArtifactPlayer.cpp",
+            68, 51, 0) ChooseArtifactPlayer();
+    },
+        &ms_InstancePool, eType, ePlayer, bIsAuto, nullptr);
 }
 
 // Linux XP2 RVA 0x2d293f0

@@ -4,12 +4,11 @@
 #include "GameCore/Phase/Processor.hpp"
 #include "GameCore/Reporting/Notification/Manager.hpp"
 #include "GameCore/Reporting/Notification/PoolType.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Reporting::Notification {
 
-namespace {
-PoolType acknowledgeEmergencyPool;
-}
+static PoolType ms_InstancePool;
 
 // Linux XP2 RVA 0x2d28ea0
 bool AcknowledgeEmergency::IsValidForPhase() const {
@@ -33,14 +32,18 @@ void AcknowledgeEmergency::Register() {
 
 // Linux XP2 RVA 0x2d28f00
 void AcknowledgeEmergency::Unregister() {
-    acknowledgeEmergencyPool.Clear();
+    ms_InstancePool.Clear();
 }
 
 // Linux XP2 RVA 0x2d28eb0
 Instance* AcknowledgeEmergency::Create(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
     const ::Data::TypedVariantKeyedContainer*) {
-    return Instance::Create([](Notifications::Types) -> Instance* { return new AcknowledgeEmergency(); },
-        &acknowledgeEmergencyPool, eType, ePlayer, bIsAuto, nullptr);
+    return Instance::Create([](Notifications::Types) -> Instance* {
+        return new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Notifications/Notification_AcknowledgeEmergency.cpp",
+            66, 51, 0) AcknowledgeEmergency();
+    },
+        &ms_InstancePool, eType, ePlayer, bIsAuto, nullptr);
 }
 
 // Linux XP2 RVA 0x2d28e60

@@ -4,12 +4,11 @@
 #include "GameCore/Phase/Processor.hpp"
 #include "GameCore/Reporting/Notification/Manager.hpp"
 #include "GameCore/Reporting/Notification/PoolType.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Reporting::Notification {
 
-namespace {
-PoolType chooseEscapeRoutePool;
-}
+static PoolType ms_InstancePool;
 
 // Linux XP2 RVA 0x2d29e10
 bool ChooseEscapeRoute::IsValidForPhase() const {
@@ -33,14 +32,18 @@ void ChooseEscapeRoute::Register() {
 
 // Linux XP2 RVA 0x2d29e70
 void ChooseEscapeRoute::Unregister() {
-    chooseEscapeRoutePool.Clear();
+    ms_InstancePool.Clear();
 }
 
 // Linux XP2 RVA 0x2d29e20
 Instance* ChooseEscapeRoute::Create(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
     const ::Data::TypedVariantKeyedContainer*) {
-    return Instance::Create([](Notifications::Types) -> Instance* { return new ChooseEscapeRoute(); },
-        &chooseEscapeRoutePool, eType, ePlayer, bIsAuto, nullptr);
+    return Instance::Create([](Notifications::Types) -> Instance* {
+        return new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Notifications/Notification_ChooseEscapeRoute.cpp",
+            67, 51, 0) ChooseEscapeRoute();
+    },
+        &ms_InstancePool, eType, ePlayer, bIsAuto, nullptr);
 }
 
 // Linux XP2 RVA 0x2d29dd0

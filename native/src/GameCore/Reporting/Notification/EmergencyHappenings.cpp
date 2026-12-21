@@ -1,12 +1,11 @@
 #include "GameCore/Reporting/Notification/EmergencyHappenings.hpp"
 #include "GameCore/Reporting/Notification/Manager.hpp"
 #include "GameCore/Reporting/Notification/PoolType.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Reporting::Notification {
 
-namespace {
-PoolType emergencyHappeningsPool;
-}
+static PoolType ms_InstancePool;
 
 // Linux XP2 RVA 0x2d2c6f0
 bool EmergencyHappenings::IsDuplicate(const Instance& kCompareTo) const {
@@ -28,14 +27,18 @@ void EmergencyHappenings::Register() {
 
 // Linux XP2 RVA 0x2d2c840
 void EmergencyHappenings::Unregister() {
-    emergencyHappeningsPool.Clear();
+    ms_InstancePool.Clear();
 }
 
 // Linux XP2 RVA 0x2d2c7b0
 Instance* EmergencyHappenings::Create(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
     const ::Data::TypedVariantKeyedContainer* pkParameters) {
-    return Instance::Create([](Notifications::Types) -> Instance* { return new EmergencyHappenings(); },
-        &emergencyHappeningsPool, eType, ePlayer, bIsAuto, pkParameters);
+    return Instance::Create([](Notifications::Types) -> Instance* {
+        return new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Notifications/Notification_EmergencyHappenings.cpp",
+            56, 51, 0) EmergencyHappenings();
+    },
+        &ms_InstancePool, eType, ePlayer, bIsAuto, pkParameters);
 }
 
 } // namespace GameCore::Reporting::Notification

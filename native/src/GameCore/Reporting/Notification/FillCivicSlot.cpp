@@ -7,12 +7,11 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Reporting/Notification/Manager.hpp"
 #include "GameCore/Reporting/Notification/PoolType.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Reporting::Notification {
 
-namespace {
-PoolType fillCivicSlotPool;
-}
+static PoolType ms_InstancePool;
 
 // Linux XP2 RVA 0x2d2c8f0
 FillCivicSlot::FillCivicSlot() : Instance(Notifications::Types::NOTIFICATION_FILL_CIVIC_SLOT) {}
@@ -57,14 +56,18 @@ void FillCivicSlot::Register() {
 
 // Linux XP2 RVA 0x2d2ca50
 void FillCivicSlot::Unregister() {
-    fillCivicSlotPool.Clear();
+    ms_InstancePool.Clear();
 }
 
 // Linux XP2 RVA 0x2d2ca00
 Instance* FillCivicSlot::Create(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
     const ::Data::TypedVariantKeyedContainer*) {
-    return Instance::Create([](Notifications::Types) -> Instance* { return new FillCivicSlot(); },
-        &fillCivicSlotPool, eType, ePlayer, bIsAuto, nullptr);
+    return Instance::Create([](Notifications::Types) -> Instance* {
+        return new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Notifications/Notification_FillCivicSlot.cpp",
+            98, 51, 0) FillCivicSlot();
+    },
+        &ms_InstancePool, eType, ePlayer, bIsAuto, nullptr);
 }
 
 } // namespace GameCore::Reporting::Notification

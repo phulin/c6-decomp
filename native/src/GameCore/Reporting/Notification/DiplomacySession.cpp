@@ -17,15 +17,14 @@
 #include "GameCore/Phase/Processor.hpp"
 #include "GameCore/Reporting/Notification/Manager.hpp"
 #include "GameCore/Reporting/Notification/PoolType.hpp"
+#include "Platform/Memory.hpp"
 
 // Linux XP2 RVA 0x2d2bf30
 bool GameCore::Reporting::Notification::DiplomacySession::IsDuplicate(const GameCore::Reporting::Notification::Instance &) const { return false; }
 
 namespace GameCore::Reporting::Notification {
 
-namespace {
-PoolType diplomacySessionPool;
-}
+static PoolType ms_InstancePool;
 
 // Linux XP2 RVA 0x2d2be30
 bool DiplomacySession::IsValidForPhase() const {
@@ -56,7 +55,7 @@ void DiplomacySession::Register() {
 
 // Linux XP2 RVA 0x2d2c480
 void DiplomacySession::Unregister() {
-    diplomacySessionPool.Clear();
+    ms_InstancePool.Clear();
 }
 
 // Linux XP2 RVA 0x2d2c180
@@ -67,8 +66,12 @@ void DiplomacySession::OnAdd() {
 // Linux XP2 RVA 0x2d2c430
 Instance* DiplomacySession::Create(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
     const ::Data::TypedVariantKeyedContainer* pkParameters) {
-    return Instance::Create([](Notifications::Types) -> Instance* { return new DiplomacySession(); },
-        &diplomacySessionPool, eType, ePlayer, bIsAuto, pkParameters);
+    return Instance::Create([](Notifications::Types) -> Instance* {
+        return new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Notifications/Notification_DiplomacySession.cpp",
+            350, 51, 0) DiplomacySession();
+    },
+        &ms_InstancePool, eType, ePlayer, bIsAuto, pkParameters);
 }
 
 // Linux XP2 RVA 0x2d2bdd0

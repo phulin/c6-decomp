@@ -4,12 +4,11 @@
 #include "GameCore/Phase/Processor.hpp"
 #include "GameCore/Reporting/Notification/Manager.hpp"
 #include "GameCore/Reporting/Notification/PoolType.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Reporting::Notification {
 
-namespace {
-PoolType governorPromotionNotificationPool;
-}
+static PoolType ms_InstancePool;
 
 // Linux XP2 RVA 0x2d2d470
 bool GovernorPromotionNotification::IsValidForPhase() const {
@@ -33,14 +32,18 @@ void GovernorPromotionNotification::Register() {
 
 // Linux XP2 RVA 0x2d2d4d0
 void GovernorPromotionNotification::Unregister() {
-    governorPromotionNotificationPool.Clear();
+    ms_InstancePool.Clear();
 }
 
 // Linux XP2 RVA 0x2d2d480
 Instance* GovernorPromotionNotification::Create(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
     const ::Data::TypedVariantKeyedContainer*) {
-    return Instance::Create([](Notifications::Types) -> Instance* { return new GovernorPromotionNotification(); },
-        &governorPromotionNotificationPool, eType, ePlayer, bIsAuto, nullptr);
+    return Instance::Create([](Notifications::Types) -> Instance* {
+        return new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Notifications/Notification_GovernorPromotion.cpp",
+            66, 51, 0) GovernorPromotionNotification();
+    },
+        &ms_InstancePool, eType, ePlayer, bIsAuto, nullptr);
 }
 
 // Linux XP2 RVA 0x2d2d410

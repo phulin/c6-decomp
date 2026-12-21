@@ -4,12 +4,11 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Reporting/Notification/Manager.hpp"
 #include "GameCore/Reporting/Notification/PoolType.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Reporting::Notification {
 
-namespace {
-PoolType foreignCityBecameFreeCityPool;
-}
+static PoolType ms_InstancePool;
 
 // Linux XP2 RVA 0x2d2cb20
 ForeignCityBecameFreeCity::ForeignCityBecameFreeCity() : Instance(Notifications::Types::NOTIFICATION_FOREIGN_CITY_BECAME_FREE_CITY) {}
@@ -21,14 +20,18 @@ void ForeignCityBecameFreeCity::Register() {
 
 // Linux XP2 RVA 0x2d2cc20
 void ForeignCityBecameFreeCity::Unregister() {
-    foreignCityBecameFreeCityPool.Clear();
+    ms_InstancePool.Clear();
 }
 
 // Linux XP2 RVA 0x2d2cc00
 Instance* ForeignCityBecameFreeCity::Create(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
     const ::Data::TypedVariantKeyedContainer* pkParameters) {
-    return Instance::Create([](Notifications::Types) -> Instance* { return new ForeignCityBecameFreeCity(); },
-        &foreignCityBecameFreeCityPool, eType, ePlayer, bIsAuto, pkParameters);
+    return Instance::Create([](Notifications::Types) -> Instance* {
+        return new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Notifications/Notification_ForeignCityBecameFreeCity.cpp",
+            72, 51, 0) ForeignCityBecameFreeCity();
+    },
+        &ms_InstancePool, eType, ePlayer, bIsAuto, pkParameters);
 }
 
 // Linux XP2 RVA 0x2d2cb40

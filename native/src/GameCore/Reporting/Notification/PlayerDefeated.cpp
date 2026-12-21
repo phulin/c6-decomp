@@ -5,12 +5,11 @@
 #include "GameCore/Phase/Processor.hpp"
 #include "GameCore/Reporting/Notification/Manager.hpp"
 #include "GameCore/Reporting/Notification/PoolType.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Reporting::Notification {
 
-namespace {
-PoolType playerDefeatedPool;
-}
+static PoolType ms_InstancePool;
 
 // Linux XP2 RVA 0x2d31430
 bool PlayerDefeated::IsValidForPhase() const {
@@ -40,14 +39,18 @@ void PlayerDefeated::Register() {
 
 // Linux XP2 RVA 0x2d31570
 void PlayerDefeated::Unregister() {
-    playerDefeatedPool.Clear();
+    ms_InstancePool.Clear();
 }
 
 // Linux XP2 RVA 0x2d31520
 Instance* PlayerDefeated::Create(Notifications::Types eType, PlayerTypes ePlayer, bool bIsAuto,
     const ::Data::TypedVariantKeyedContainer* pkParameters) {
-    return Instance::Create([](Notifications::Types) -> Instance* { return new PlayerDefeated(); },
-        &playerDefeatedPool, eType, ePlayer, bIsAuto, pkParameters);
+    return Instance::Create([](Notifications::Types) -> Instance* {
+        return new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Notifications/Notification_PlayerDefeated.cpp",
+            90, 51, 0) PlayerDefeated();
+    },
+        &ms_InstancePool, eType, ePlayer, bIsAuto, pkParameters);
 }
 
 // Linux XP2 RVA 0x2d31420
