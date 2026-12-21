@@ -10,6 +10,16 @@
 #include "GameEffects/Memory/Allocator.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlotYieldsInterface.hpp"
+#include "GameEffects/PlotYieldData.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+
+#include "FixedPointT.inl"
+#include "Types/Vector.inl"
+
+#include <algorithm>
+#include <iterator>
 
 namespace GameEffects::Effects {
 
@@ -29,6 +39,59 @@ void AdjustPlotYield::GetTypeInfo(GameEffects::TypeInfo & info) {
         .Description("The amount of yield change.  Must be either a single value or multiple to match each yield type.")
         .ArgumentType("int")
         .IsRequired();
+}
+
+// Linux XP2 RVA 0x2352f80
+bool AdjustPlotYield::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+
+    std::array<unsigned int, 32> yieldIndices;
+    std::array<FixedPointT<8>, 32> amounts;
+    const auto amountEnd = args.GetNumericValues("Amount", amounts);
+    m_Amounts.reserve(static_cast<std::size_t>(amountEnd - amounts.begin()));
+    std::transform(amounts.begin(), amountEnd, std::back_inserter(m_Amounts),
+        // Linux XP2 RVA 0x23fcaa0
+        [](const FixedPointT<8> & amount) { return amount.AsInt(); });
+
+    const auto yieldEnd = args.GetDefinitionIndices(
+        "YieldType", GameCore::Definitions::GetYieldDefinitions(), yieldIndices);
+    std::transform(yieldIndices.begin(), yieldEnd, std::back_inserter(m_Yields),
+        // Linux XP2 RVA 0x23fcab0
+        [](const unsigned int & index) { return GameCore::YieldTypes(index); });
+
+    if (m_Yields.size() == 0) return false;
+    if (m_Amounts.size() == 1) return true;
+    return m_Amounts.size() == m_Yields.size();
+}
+
+// Linux XP2 RVA 0x2353110
+bool AdjustPlotYield::Apply(const GameEffects::ModifierObjectReference & object, int) {
+    auto * yields = object->QueryInterface<GameEffects::IPlotYieldsInterface>();
+    if (!yields || m_Amounts.empty() || m_Yields.empty()) return false;
+
+    auto & data = yields->EditPlotYields();
+    for (auto yield = m_Yields.begin(); yield != m_Yields.end(); ++yield) {
+        auto amountIndex = static_cast<std::size_t>(yield - m_Yields.begin());
+        const auto yieldType = *yield;
+        if (amountIndex >= m_Amounts.size()) amountIndex = 0;
+        data.ChangePlotYield(yieldType, m_Amounts[amountIndex]);
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2353270
+bool AdjustPlotYield::Remove(const GameEffects::ModifierObjectReference & object, int) {
+    auto * yields = object->QueryInterface<GameEffects::IPlotYieldsInterface>();
+    if (!yields || m_Amounts.empty() || m_Yields.empty()) return false;
+
+    auto & data = yields->EditPlotYields();
+    for (auto yield = m_Yields.begin(); yield != m_Yields.end(); ++yield) {
+        auto amountIndex = static_cast<std::size_t>(yield - m_Yields.begin());
+        const auto yieldType = *yield;
+        if (amountIndex >= m_Amounts.size()) amountIndex = 0;
+        data.ChangePlotYield(yieldType, static_cast<int>(0u - m_Amounts[amountIndex]));
+    }
+    return true;
 }
 
 } // namespace GameEffects::Effects
