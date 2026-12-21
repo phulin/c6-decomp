@@ -351,7 +351,7 @@ namespace GameCore::Player {
 // Linux XP2 RVA 0x2b84ba0
 bool Stats::IsWonderLostPlot(int iPlotIndex) const {
     const auto& entries = m_aiWondersLostPlots.get();
-    return std::find(entries.begin(), entries.end(), iPlotIndex) != entries.end();
+    return eastl::find(entries.begin(), entries.end(), iPlotIndex) != entries.end();
 }
 
 // Linux XP2 RVA 0x2b80280
@@ -380,14 +380,18 @@ int Stats::GetNumTechsResearched() const {
 
 // Linux XP2 RVA 0x2b81ab0
 int Stats::GetMilitaryStrength(DomainTypes eDomain, bool includeGold) const {
-    switch (eDomain) {
-    case DomainTypes::DOMAIN_SEA: return m_iNavalMilitaryStrength.get();
-    case DomainTypes::DOMAIN_AIR: return m_iAirMilitaryStrength.get();
-    case DomainTypes::DOMAIN_LAND: return m_iLandMilitaryStrength.get();
-    default: break;
+    if (eDomain != DomainTypes::DOMAIN_SEA) {
+        if (eDomain != DomainTypes::DOMAIN_AIR) {
+            if (eDomain == DomainTypes::DOMAIN_LAND) return m_iLandMilitaryStrength.get();
+        } else {
+            return m_iAirMilitaryStrength.get();
+        }
+    } else {
+        return m_iNavalMilitaryStrength.get();
     }
-    return static_cast<int>(static_cast<uint>(m_iMilitaryStrength.get()) -
-                            (includeGold ? 0 : m_iMilitaryStrengthFromGold.get()));
+    uint strengthFromGold = 0;
+    if (!includeGold) strengthFromGold = static_cast<uint>(m_iMilitaryStrengthFromGold.get());
+    return static_cast<int>(static_cast<uint>(m_iMilitaryStrength.get()) - strengthFromGold);
 }
 
 // Linux XP2 RVA 0x2b81bf0
@@ -415,9 +419,10 @@ void Stats::ProjectAdvanced(ProjectTypes eProject) {
 
 // Linux XP2 RVA 0x2b82700
 void Stats::IncrementNumProjectsAdvanced(ProjectTypes eProject) {
-    const auto index = static_cast<uint>(eProject);
-    if (index >= m_aiNumProjectsAdvanced.get().size()) return;
-    auto& count = m_aiNumProjectsAdvanced.edit()[index];
+    const int index = static_cast<int>(eProject);
+    if (index < 0) return;
+    if (index >= static_cast<int>(m_aiNumProjectsAdvanced.get().size())) return;
+    auto& count = m_aiNumProjectsAdvanced.edit()[static_cast<uint>(index)];
     count = static_cast<int>(static_cast<uint>(count) + 1);
 }
 
@@ -428,14 +433,24 @@ FixedPoint Stats::GetTourism() const {
 
 // Linux XP2 RVA 0x2b81d00
 int Stats::GetNumUnitsConstructed(UnitTypes eUnit) const {
-    const auto index = static_cast<uint>(eUnit);
-    return index < m_aiNumUnitsConstructed.get().size() ? m_aiNumUnitsConstructed.get()[index] : 0;
+    const int index = static_cast<int>(eUnit);
+    int count = 0;
+    if (index >= 0) {
+        const auto& counts = m_aiNumUnitsConstructed.get();
+        if (index < static_cast<int>(counts.size())) count = counts[static_cast<uint>(index)];
+    }
+    return count;
 }
 
 // Linux XP2 RVA 0x2b82740
 int Stats::GetNumProjectsAdvanced(ProjectTypes eProject) const {
-    const auto index = static_cast<uint>(eProject);
-    return index < m_aiNumProjectsAdvanced.get().size() ? m_aiNumProjectsAdvanced.get()[index] : 0;
+    const int index = static_cast<int>(eProject);
+    int count = 0;
+    if (index >= 0) {
+        const auto& counts = m_aiNumProjectsAdvanced.get();
+        if (index < static_cast<int>(counts.size())) count = counts[static_cast<uint>(index)];
+    }
+    return count;
 }
 
 // Linux XP2 RVA 0x2b80880
@@ -461,8 +476,11 @@ int Stats::GetNumBuildingsCompleted() const {
 int Stats::GetNumReligiousUnits(bool includeHealers) const {
     int count = 0;
     for (auto it = GetPlayer().GetUnits().Begin(); it != GetPlayer().GetUnits().End(); ++it) {
-        if ((it->GetReligion().GetSpreadCharges() > 0 ||
-             (includeHealers && it->GetReligion().GetReligiousHealCharges() > 0)) && !it->IsDelayedDeath()) ++count;
+        if (it->GetReligion().GetSpreadCharges() > 0 && !it->IsDelayedDeath()) {
+            ++count;
+        } else if (includeHealers && it->GetReligion().GetReligiousHealCharges() > 0 && !it->IsDelayedDeath()) {
+            ++count;
+        }
     }
     return count;
 }
