@@ -3,6 +3,35 @@
 #include "FAutoVariableAccess.inl"
 #include "FAutoVariableDestructor.inl"
 #include "GameCore/Player/Diplomacy.hpp"
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x27cf1e0
+const Instance & Diplomacy::GetPlayer() const {
+    return *m_pPlayer;
+}
+
+// Linux XP2 RVA 0x2ab6e00
+Instance & Diplomacy::EditPlayer() {
+    return *m_pPlayer;
+}
+
+} // namespace GameCore::Player
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2423810
+GameCore::Player::DiplomacyBlackboard & Diplomacy::EditBlackboard() {
+    return m_blackboard.edit();
+}
+
+// Linux XP2 RVA 0x2910560
+GameCore::Player::DiplomacyBlackboard & Diplomacy::GetBlackboard() {
+    return m_blackboard.edit();
+}
+
+} // namespace GameCore::Player
+
 #include "GameCore/Player/BannedDiploActionsSpecificCivilizations.hpp"
 #include "GameCore/Player/DiploActionPrereqOverride.hpp"
 #include "GameCore/Player/DiplomaticCombatModifier.hpp"
@@ -168,11 +197,6 @@ int Diplomacy::GetTurnLastSurpriseWarInitiated() const {
     return m_iTurnLastSurpriseWarInitiated.get();
 }
 
-// Linux XP2 RVA 0x2423810
-GameCore::Player::DiplomacyBlackboard & Diplomacy::EditBlackboard() {
-    return m_blackboard.edit();
-}
-
 // Linux XP2 RVA 0x2425080
 int Diplomacy::GetNumTilesCultureBombed(GameCore::PlayerTypes ePlayer) const {
     return m_iTilesCultureBombed.get()[static_cast<size_t>(ePlayer)];
@@ -301,11 +325,6 @@ int Diplomacy::GetEnemyWarWearinessMultiplier() const {
 // Linux XP2 RVA 0x28e12b0
 int Diplomacy::GetDomesticWarWearinessMultiplier() const {
     return m_iDomesticWarWearinessMultiplier.get();
-}
-
-// Linux XP2 RVA 0x2910560
-GameCore::Player::DiplomacyBlackboard & Diplomacy::GetBlackboard() {
-    return m_blackboard.edit();
 }
 
 // Linux XP2 RVA 0x2988100
@@ -497,16 +516,6 @@ void Diplomacy::AddBannedDiploActionsSpecificCivilizations(GameCore::AI::Diploma
 bool GameCore::Player::Diplomacy::CanEnforceBorders() const { return m_bCanEnforceBorders.get(); }
 
 namespace GameCore::Player {
-
-// Linux XP2 RVA 0x27cf1e0
-const Instance & Diplomacy::GetPlayer() const {
-    return *m_pPlayer;
-}
-
-// Linux XP2 RVA 0x2ab6e00
-Instance & Diplomacy::EditPlayer() {
-    return *m_pPlayer;
-}
 
 // Linux XP2 RVA 0x2aa6f90
 int Diplomacy::GetAtWarChangeTurn(PlayerTypes ePlayer) const {
