@@ -10,6 +10,7 @@
 #include "String/Buffer.inl"
 #include "GameCore/Diplomacy/Deal/Item/Instance.hpp"
 #include "GameCore/Diplomacy/Deal/Manager.hpp"
+#include "String/BasicT.inl"
 
 namespace GameCore::Diplomacy::Deal {
 
@@ -53,7 +54,7 @@ Instance::Instance(const Instance& rhs) { *this = rhs; }
 
 // Linux XP2 RVA 0x2c67f50
 Instance& Instance::operator=(const Instance& rhs) {
-    if (this == &rhs) return *this;
+    if (&rhs == this) return *this;
     ClearItems();
     m_id = rhs.m_id;
     m_ePlayer1 = rhs.m_ePlayer1;
@@ -121,8 +122,8 @@ const Item::Instance* Instance::GetItemParent(const Item::Instance* pkChildItem)
 
 // Linux XP2 RVA 0x2c696b0
 bool Instance::IsExpired() const {
-    for (const auto& item : m_Items) {
-        if (!item->IsExpired()) return false;
+    for (auto it = m_Items.begin(); it != m_Items.end(); ++it) {
+        if (!(*it)->IsExpired()) return false;
     }
     return true;
 }
@@ -132,9 +133,9 @@ void Instance::SetUnacceptableItem(int index) { if (index >= 0 && index < static
 
 // Linux XP2 RVA 0x2c69760
 void Instance::SetUnacceptableItemByID(uint uiID) {
-    for (auto& item : m_Items) {
-        if (item->GetID() == uiID) {
-            item->SetUnacceptable(true);
+    for (auto it = m_Items.begin(); it != m_Items.end(); ++it) {
+        if ((*it)->GetID() == uiID) {
+            (*it)->SetUnacceptable(true);
             break;
         }
     }
