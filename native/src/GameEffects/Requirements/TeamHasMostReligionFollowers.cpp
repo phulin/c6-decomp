@@ -41,8 +41,12 @@ bool TeamHasMostReligionFollowers::OnInitialize(const RequirementParameters& par
 RequirementState TeamHasMostReligionFollowers::Test() {
     Victory::TeamListPtrVec tied;
     int count;
-    return CheckFollowerCount(count, tied) && tied.size() == 0
-        ? RequirementState::Met : RequirementState::NotMet;
+    if (CheckFollowerCount(count, tied)) {
+        if (tied.size() == 0) {
+            return RequirementState::Met;
+        }
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
