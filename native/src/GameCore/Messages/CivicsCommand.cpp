@@ -3,6 +3,8 @@
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 #include "GameCore/Messages/BaseMessage.inl"
+#include "GameCore/PlayerCulture/Reflection/SlotValuePair.hpp"
+#include "Types/Vector.inl"
 
 // Linux XP2 RVA 0x2d22180
 bool GameCore::Messages::CivicsCommand::GetUnreadiesTurn() const {
