@@ -1,3 +1,4 @@
+#include "GameCore/Player/ComponentID.inl"
 #include "FixedPointT.inl"
 #include "GameCore/Cache/Player/Religion.hpp"
 #include "GameCore/Cache/Player/Instance.hpp"

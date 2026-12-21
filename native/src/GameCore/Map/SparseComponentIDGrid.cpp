@@ -3,7 +3,7 @@
 #include "Types/Vector.inl"
 #include "GameCore/Map/SparseComponentIDGrid.hpp"
 #include "GameCore/Map/ComponentIDFixedVector.hpp"
-#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/ComponentID.inl"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 

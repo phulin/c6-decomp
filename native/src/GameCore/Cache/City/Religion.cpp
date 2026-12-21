@@ -5,7 +5,7 @@
 #include "GameCore/Cache/City/Instance.hpp"
 #include "GameCore/City/CityReligiousPressure.hpp"
 #include "GameCore/City/Religion.hpp"
-#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Player/Religion.hpp"
 
 namespace GameCore::Cache::City {

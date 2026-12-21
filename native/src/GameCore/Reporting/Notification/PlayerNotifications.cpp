@@ -1,3 +1,4 @@
+#include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Reporting/Notification/PlayerNotifications.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.hpp"

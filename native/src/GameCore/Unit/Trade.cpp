@@ -1,3 +1,4 @@
+#include "GameCore/Player/ComponentID.inl"
 #include "GameCore/ParentPtr.inl"
 #include "GameCore/Unit/Trade.hpp"
 #include "GameCore/Player/UnitID.hpp"

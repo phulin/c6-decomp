@@ -1,3 +1,4 @@
+#include "GameCore/Player/ComponentID.inl"
 #include "FixedPointT.inl"
 #include "GameCore/Trade/Manager.hpp"
 #include "GameCore/Game/Instance.hpp"

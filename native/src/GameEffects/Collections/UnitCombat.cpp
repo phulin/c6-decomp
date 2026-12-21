@@ -1,3 +1,4 @@
+#include "GameCore/Player/ComponentID.inl"
 #include "GameEffects/Collections/UnitCombat.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameEffects/CollectionParameters.hpp"

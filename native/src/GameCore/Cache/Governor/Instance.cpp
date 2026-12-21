@@ -1,3 +1,4 @@
+#include "GameCore/Player/ComponentID.inl"
 #include "Types/Vector.inl"
 #include "GameCore/Cache/Governor/Instance.hpp"
 #include "GameCore/Cache/City/Instance.hpp"

@@ -1,3 +1,4 @@
+#include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Cache/Unit/Trade.hpp"
 #include "GameCore/Cache/Unit/Instance.hpp"
 #include "GameCore/Cache/UnitTrade/EventStream/Entry.hpp"

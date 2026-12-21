@@ -34,7 +34,7 @@
 #include "GameCore/Events/EventData1.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Messages/CityOperation.hpp"
-#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 
 // Linux XP2 RVA 0x27169a0

@@ -1,3 +1,4 @@
+#include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Trade/Manager.hpp"
 #include "GameEffects/Effects/TradeRouteCancel.hpp"
 #include "GameCore/Context/Globals.hpp"

@@ -3,7 +3,7 @@
 #include "GameCore/Combat/Member.hpp"
 #include "Data/TypedVariantMap.hpp"
 #include "GameCore/Combat/Manager.hpp"
-#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/ComponentID.inl"
 #include "Localization/String.hpp"
 
 namespace GameCore::Combat {

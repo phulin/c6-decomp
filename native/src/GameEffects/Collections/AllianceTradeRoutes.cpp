@@ -1,3 +1,4 @@
+#include "GameCore/Player/ComponentID.inl"
 #include "GameEffects/Collections/AllianceTradeRoutes.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Trade.hpp"

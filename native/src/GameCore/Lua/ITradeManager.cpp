@@ -1,3 +1,4 @@
+#include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Lua/ITradeManager.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/FixedPointBufferVector.hpp"

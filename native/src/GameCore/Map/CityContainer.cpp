@@ -3,7 +3,7 @@
 #include "GameCore/Map/CityContainer.hpp"
 #include "GameCore/Map/IInstance.hpp"
 #include "GameCore/Map/Plot/CityAttributes.hpp"
-#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/ComponentID.inl"
 #include "GameCore/PlotCoord.hpp"
 
 // Linux XP2 RVA 0x2a41620

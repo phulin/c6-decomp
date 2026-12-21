@@ -1,3 +1,4 @@
+#include "GameCore/Player/ComponentID.inl"
 #include "GameEffects/Collections/PlayerImprovements.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Signals.hpp"
