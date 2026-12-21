@@ -49,4 +49,3 @@ void IInstance::AddComponent(GameCore::AI::PlayerComponent * entry) {
 }
 
 } // namespace GameCore::Player
-
