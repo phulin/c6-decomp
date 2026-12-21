@@ -48,8 +48,8 @@ namespace GameEffects::Objects {
 
 // Linux XP2 RVA 0x23ecc10
 const GameCore::City::Instance * Improvement::GetCity() const {
-    const auto city = GetCityComponentId();
-    const auto* player = GetPlayer();
+    const auto city = Improvement::GetCityComponentId();
+    const auto* player = Improvement::GetPlayer();
     return player ? player->GetCities().Find(city.GetID()) : nullptr;
 }
 
@@ -60,8 +60,8 @@ GameCore::ImprovementTypes Improvement::GetImprovement() const {
 
 // Linux XP2 RVA 0x23ecf20
 GameCore::City::Instance * Improvement::EditCity() {
-    const auto city = GetCityComponentId();
-    const auto* player = GetPlayer();
+    const auto city = Improvement::GetCityComponentId();
+    const auto* player = Improvement::GetPlayer();
     return player ? player->GetCities().Find(city.GetID()) : nullptr;
 }
 
@@ -72,17 +72,17 @@ GameCore::Player::ComponentID Improvement::GetCityComponentId() const {
 
 // Linux XP2 RVA 0x23ecf90
 const GameCore::Player::Instance * Improvement::GetPlayer() const {
-    return GameCore::Context::Globals::GetPlayerManager().GetValidPlayer(GetPlayerId());
+    return GameCore::Context::Globals::GetPlayerManager().GetValidPlayer(Improvement::GetPlayerId());
 }
 
 // Linux XP2 RVA 0x23ed0d0
 GameCore::Player::Instance * Improvement::EditPlayer() {
-    return GameCore::Context::Globals::GetPlayerManager().EditValidPlayer(GetPlayerId());
+    return GameCore::Context::Globals::GetPlayerManager().EditValidPlayer(Improvement::GetPlayerId());
 }
 
 // Linux XP2 RVA 0x23ed170
 const GameCore::Player::List * Improvement::GetTeamPlayers() const {
-    const auto id = GetTeam();
+    const auto id = Improvement::GetTeam();
     return id == GameCore::TeamTypes(-1) ? nullptr : GameCore::Context::Globals::GetPlayerManager().GetTeamPlayers(id);
 }
 
@@ -97,17 +97,30 @@ IModifierObjectInterface* Improvement::QueryInterface(const ModifierObjectTypeId
         {0xb9ce0f3a, 0x70aa, 0x4b5d, {0x80, 0x30, 0x31, 0x16, 0x96, 0x85, 0x1d, 0xd6}};
     if (type == improvementId)
         return static_cast<IImprovementInterface*>(this);
-    if (type == IPlotInterface::GetInterfaceTypeId())
+    constexpr ModifierObjectInterfaceTypeId plotId =
+        {0xb653a88b, 0x121d, 0x43af, {0x89, 0x17, 0x2e, 0xad, 0xa2, 0xd3, 0x9f, 0x84}};
+    if (type == plotId)
         return static_cast<IPlotInterface*>(this);
-    if (type == ICityInterface::GetInterfaceTypeId())
-        return GetCity() ? static_cast<ICityInterface*>(this) : nullptr;
-    if (type == IPlayerInterface::GetInterfaceTypeId())
+    constexpr ModifierObjectInterfaceTypeId cityId =
+        {0xde7bb784, 0x1e7f, 0x4245, {0x95, 0xd5, 0x51, 0x72, 0x02, 0xf0, 0xcb, 0x64}};
+    if (type == cityId) {
+        if (!Improvement::GetCity())
+            return nullptr;
+        return static_cast<ICityInterface*>(this);
+    }
+    constexpr ModifierObjectInterfaceTypeId playerId =
+        {0x3bca4c49, 0xf422, 0x44ae, {0x8a, 0x10, 0x85, 0x7b, 0x3e, 0xce, 0xfd, 0x3a}};
+    if (type == playerId)
         return static_cast<IPlayerInterface*>(this);
-    if (type == ITeamInterface::GetInterfaceTypeId())
+    constexpr ModifierObjectInterfaceTypeId teamId =
+        {0x211ebd46, 0x7dba, 0x4f44, {0x83, 0xd8, 0x2c, 0xe4, 0xc7, 0x00, 0xd5, 0x69}};
+    if (type == teamId)
         return static_cast<ITeamInterface*>(this);
-    if (type == IGameInterface::GetInterfaceTypeId())
+    constexpr ModifierObjectInterfaceTypeId gameId =
+        {0x8c5f89f4, 0x5cf8, 0x4ded, {0xa5, 0xc4, 0xdc, 0xbc, 0x1c, 0x2f, 0x51, 0x4b}};
+    if (type == gameId)
         return static_cast<IGameInterface*>(this);
-    if (report) Logging::ObjectDoesNotSupportInterface(ToString(), type);
+    if (report) Logging::ObjectDoesNotSupportInterface(Improvement::ToString(), type);
     return nullptr;
 }
 
