@@ -313,13 +313,19 @@ int Instance::AdjustForGameSpeedInverted(int value) {
 // Linux XP2 RVA 0x2be3980
 int GameSpeedScalingMultiplier(int turns, GameSpeedTypes speed, GameSpeed_ScalingTypes type) {
     const auto* row = Definitions::GetGameSpeedDefinitions().At(static_cast<uint>(speed));
-    for (const auto* scaling : row->GetGameSpeedScalingCollection()) {
-        if (scaling->GetScalingTypeHash() != static_cast<uint>(type)) continue;
-        for (const auto* duration : scaling->GetGameSpeedDurationCollection()) {
-            if (duration->GetNumberOfTurnsOnStandard() == turns)
-                return duration->GetNumberOfTurnsScaled();
+    const auto& scalings = row->GetGameSpeedScalingCollection();
+    auto scaling = scalings.begin();
+    const auto scalingEnd = scalings.end();
+    for (; scaling != scalingEnd; ++scaling) {
+        if ((*scaling)->GetScalingTypeHash() != static_cast<uint>(type)) continue;
+        const auto& durations = (*scaling)->GetGameSpeedDurationCollection();
+        auto duration = durations.begin();
+        const auto durationEnd = durations.end();
+        for (; duration != durationEnd; ++duration) {
+            if ((*duration)->GetNumberOfTurnsOnStandard() == turns)
+                return (*duration)->GetNumberOfTurnsScaled();
         }
-        return Utilities::ScaleByPercentageClamped(turns, scaling->GetDefaultCostMultiplier());
+        return Utilities::ScaleByPercentageClamped(turns, (*scaling)->GetDefaultCostMultiplier());
     }
     return 0;
 }
