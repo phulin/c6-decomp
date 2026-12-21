@@ -1,4 +1,20 @@
+#include "GameCore/City/Culture.hpp"
 #include "GameCore/ParentPtr.inl"
+
+namespace GameCore::City {
+
+// Linux XP2 RVA 0x2882fa0
+GameCore::City::Instance & Culture::EditCity() {
+    return *m_pCity;
+}
+
+// Linux XP2 RVA 0x2882cf0
+const GameCore::City::Instance & Culture::GetCity() const {
+    return *m_pCity;
+}
+
+} // namespace GameCore::City
+
 #include "FixedPointT.inl"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/AI/ValueManager.hpp"
@@ -8,7 +24,6 @@
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Player/Processor.hpp"
 #include "GameCore/Player/Religion.hpp"
-#include "GameCore/City/Culture.hpp"
 #include "AutoVariableString.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
@@ -35,16 +50,6 @@ namespace GameCore::City {
 
 // Linux XP2 RVA 0x287fe50
 Culture::~Culture() = default;
-
-// Linux XP2 RVA 0x2882fa0
-GameCore::City::Instance & Culture::EditCity() {
-    return *m_pCity;
-}
-
-// Linux XP2 RVA 0x2882cf0
-const GameCore::City::Instance & Culture::GetCity() const {
-    return *m_pCity;
-}
 
 // Linux XP2 RVA 0x2a81450
 GameCore::EraTypes Culture::GetMinEraEnhancedTourism() const {
