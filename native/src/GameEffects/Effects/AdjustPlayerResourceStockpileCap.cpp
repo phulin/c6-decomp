@@ -1,6 +1,10 @@
 #include "FixedPointT.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustPlayerResourceStockpileCap.hpp"
+#include "GameCore/Definition/Resource.hpp"
+#include "GameCore/Definition/Resource_Consumption.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Resources.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -12,6 +16,8 @@
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.hpp"
 
 namespace GameEffects::Effects {
 
@@ -27,6 +33,92 @@ bool AdjustPlayerResourceStockpileCap::Initialize(const GameEffects::EffectParam
     m_eResource = GameCore::ResourceTypes(args.GetDefinitionIndex(
         "ResourceType", GameCore::Definitions::GetResourceDefinitions(), UINT32_MAX));
     m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23d4700
+bool AdjustPlayerResourceStockpileCap::Apply(GameEffects::PlayerReference object) {
+    if (m_iAmount == 0) return false;
+
+    const auto resourceType = m_eResource;
+    const auto & resources = GameCore::Definitions::GetResourceDefinitions();
+    if (resourceType != GameCore::ResourceTypes::NO_RESOURCE) {
+        const auto * resource = resources.At(static_cast<unsigned>(m_eResource));
+        if (resource) {
+            const auto & consumptions = GameCore::Definitions::GetResource_ConsumptionDefinitions();
+            const auto * consumption = consumptions.Find(resource->GetTypeHash());
+            if (consumption && consumption->GetStockpileCap() > 0) {
+                object->EditResources().ChangeResourceStockpileCapModifier(m_eResource, m_iAmount);
+                GameCore::Reporting::Event::Send(
+                    GameCore::Reporting::Event::Type(0x1153df52), static_cast<int>(object->GetID()),
+                    static_cast<int>(m_eResource));
+            }
+        }
+        return true;
+    }
+
+    auto resource = resources.begin();
+    const auto end = resources.end();
+    while (resource != end) {
+        const auto * definition = *resource;
+        if (definition) {
+            const auto & consumptions = GameCore::Definitions::GetResource_ConsumptionDefinitions();
+            const auto * consumption = consumptions.Find(definition->GetTypeHash());
+            if (consumption && consumption->GetStockpileCap() > 0) {
+                object->EditResources().ChangeResourceStockpileCapModifier(
+                    static_cast<GameCore::ResourceTypes>(definition->GetCollectionIndex()), m_iAmount);
+            }
+        }
+        ++resource;
+    }
+
+    GameCore::Reporting::Event::Send(
+        GameCore::Reporting::Event::Type(0x1153df52), static_cast<int>(object->GetID()),
+        static_cast<int>(m_eResource));
+    return true;
+}
+
+// Linux XP2 RVA 0x23d4890
+bool AdjustPlayerResourceStockpileCap::Remove(GameEffects::PlayerReference object) {
+    if (m_iAmount == 0) return false;
+
+    const auto resourceType = m_eResource;
+    const auto & resources = GameCore::Definitions::GetResourceDefinitions();
+    if (resourceType != GameCore::ResourceTypes::NO_RESOURCE) {
+        const auto * resource = resources.At(static_cast<unsigned>(m_eResource));
+        if (resource) {
+            const auto & consumptions = GameCore::Definitions::GetResource_ConsumptionDefinitions();
+            const auto * consumption = consumptions.Find(resource->GetTypeHash());
+            if (consumption && consumption->GetStockpileCap() > 0) {
+                object->EditResources().ChangeResourceStockpileCapModifier(
+                    m_eResource, static_cast<int>(0u - static_cast<unsigned>(m_iAmount)));
+                GameCore::Reporting::Event::Send(
+                    GameCore::Reporting::Event::Type(0x1153df52), static_cast<int>(object->GetID()),
+                    static_cast<int>(m_eResource));
+            }
+        }
+        return true;
+    }
+
+    auto resource = resources.begin();
+    const auto end = resources.end();
+    while (resource != end) {
+        const auto * definition = *resource;
+        if (definition) {
+            const auto & consumptions = GameCore::Definitions::GetResource_ConsumptionDefinitions();
+            const auto * consumption = consumptions.Find(definition->GetTypeHash());
+            if (consumption && consumption->GetStockpileCap() > 0) {
+                object->EditResources().ChangeResourceStockpileCapModifier(
+                    static_cast<GameCore::ResourceTypes>(definition->GetCollectionIndex()),
+                    static_cast<int>(0u - static_cast<unsigned>(m_iAmount)));
+            }
+        }
+        ++resource;
+    }
+
+    GameCore::Reporting::Event::Send(
+        GameCore::Reporting::Event::Type(0x1153df52), static_cast<int>(object->GetID()),
+        static_cast<int>(m_eResource));
     return true;
 }
 
