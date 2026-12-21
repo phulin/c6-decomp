@@ -50,7 +50,7 @@ bool TeamCapitalCities::GetItems(ModifierObjectReferenceList& items) {
         const auto& roster = player->GetCities();
         for (auto it = roster.Begin(); it != roster.End(); ++it) {
             const auto& city = *it;
-            if (city.IsCapital() && !city.IsDelayedDeath()) items.push_back(MakeObject(&city));
+            if (city.IsCapital() && !city.IsDelayedDeath()) items.emplace_back(MakeObject(&city));
         }
     }
     return true;
