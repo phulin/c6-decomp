@@ -1,4 +1,5 @@
 #include "GameEffects/Requirements/TeamHasMostPromotionClass.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
@@ -8,6 +9,8 @@
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IGameInterface.hpp"
 #include "GameEffects/ITeamInterface.hpp"
+
+#include <algorithm>
 
 namespace GameEffects::Requirements {
 
@@ -56,6 +59,31 @@ RequirementState TeamHasMostPromotionClass::Test() {
     for (auto it = tied.begin(); it != tied.end(); ++it)
         if (FindLowestPlayerID(*it) < lowest) return RequirementState::NotMet;
     return RequirementState::Met;
+}
+
+// Linux XP2 RVA 0x2394480
+unsigned TeamHasMostPromotionClass::CountTeamScore(const GameCore::Player::List* members) const {
+    unsigned result = 0;
+    if (members) {
+        // Linux XP2 RVA 0x2409070
+        std::for_each(members->begin(), members->end(), [&](const GameCore::Player::Instance* player) {
+            result += player->GetScore();
+        });
+    }
+    return result;
+}
+
+// Linux XP2 RVA 0x2394500
+GameCore::PlayerTypes TeamHasMostPromotionClass::FindLowestPlayerID(const GameCore::Player::List* members) const {
+    GameCore::PlayerTypes result = static_cast<GameCore::PlayerTypes>(-1);
+    if (members) {
+        // Linux XP2 RVA 0x2409090
+        std::for_each(members->begin(), members->end(), [&](const GameCore::Player::Instance* player) {
+            if (result == static_cast<GameCore::PlayerTypes>(-1) || player->GetID() < result)
+                result = player->GetID();
+        });
+    }
+    return result;
 }
 
 } // namespace GameEffects::Requirements
