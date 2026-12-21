@@ -10,6 +10,8 @@
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
 
+int lua_isboolean(lua_State*, int);
+
 namespace GameCore::Lua {
 
 // Linux XP2 RVA 0x2cd6270
@@ -177,7 +179,7 @@ int32 IPlayerDiplomacy::lSetHasEmbassyAt(lua_State* L) {
 int32 IPlayerDiplomacy::lCanMakePeaceWith(lua_State* L) {
     auto* self = GetInstance(L, 1, true);
     const auto other = lua_isnumber(L, 2) ? PlayerTypes(lua_tointeger(L, 2)) : PlayerTypes::NO_PLAYER;
-    const bool ignore = lua_type(L, 3) == 1 && lua_toboolean(L, 3);
+    const bool ignore = lua_isboolean(L, 3) && lua_toboolean(L, 3);
     lua_pushboolean(L, self->CanMakePeaceWith(other, ignore, nullptr));
     return 1;
 }
