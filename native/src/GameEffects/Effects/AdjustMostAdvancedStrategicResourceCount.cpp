@@ -4,13 +4,23 @@
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Citizens.hpp"
 #include "GameCore/City/Instance.hpp"
+#include "GameCore/Definition/Era.hpp"
+#include "GameCore/Definition/Resource.hpp"
+#include "GameCore/Definition/Technology.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definition/UnitPromotionClass.hpp"
 #include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Definitions/GetResourceDefinitions.hpp"
+#include "GameCore/Definitions/GetTechnologyDefinitions.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Player/Goody_Hut.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Resources.hpp"
 #include "GameCore/Player/Stats.hpp"
+#include "GameCore/Rules/Era/Functions.hpp"
+#include "GameCore/Rules/Era/Instance.hpp"
 #include "GameCore/Unit/Experience.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
@@ -33,6 +43,69 @@ bool AdjustMostAdvancedStrategicResourceCount::Initialize(const GameEffects::Eff
     ArgumentProcessor args(parameters);
     m_Amount = args.GetNumericValue("Amount", 0).AsInt();
     return true;
+}
+
+// Linux XP2 RVA 0x23d1f50
+bool AdjustMostAdvancedStrategicResourceCount::Apply(GameEffects::PlayerReference object) {
+    const auto & definitions = GameCore::Definitions::GetResourceDefinitions();
+    auto resource = definitions.begin();
+    const auto end = definitions.end();
+    int bestResource = -1;
+    GameCore::EraTypes bestEra = GameCore::EraTypes::NO_ERA;
+
+    while (resource != end) {
+        const auto * definition = *resource;
+        if (definition->GetResourceClassTypeHash() ==
+            GameCore::Utilities::MakeHash("RESOURCECLASS_STRATEGIC")) {
+            const auto resourceType = static_cast<GameCore::ResourceTypes>(definition->GetCollectionIndex());
+            if (object->GetResources().IsResourceVisible(resourceType)) {
+                const int stockpileCap = object->GetResources().GetResourceStockpileCap(resourceType);
+                if (object->GetResources().GetResourceAmount(
+                        resourceType, GameCore::ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true) <
+                    stockpileCap) {
+                    int resourceIndex = static_cast<int>(resourceType);
+                    if (bestResource == -1) {
+                        bestEra = GameCore::EraTypes::NO_ERA;
+                        if (definition->GetPrereqTech()) {
+                            const auto techIndex = definition->GetPrereqTechReference()->GetCollectionIndex();
+                            const auto * technology = GameCore::Definitions::GetTechnologyDefinitions().Find(techIndex);
+                            if (technology) {
+                                const auto * era = technology->GetEraReference();
+                                if (era) bestEra = static_cast<GameCore::EraTypes>(era->GetEraTypeHash());
+                            }
+                        }
+                        bestResource = resourceIndex;
+                    } else {
+                        GameCore::EraTypes resourceEra = GameCore::EraTypes::NO_ERA;
+                        if (definition->GetPrereqTech()) {
+                            const auto techIndex = definition->GetPrereqTechReference()->GetCollectionIndex();
+                            const auto * technology = GameCore::Definitions::GetTechnologyDefinitions().Find(techIndex);
+                            if (technology) {
+                                const auto * era = technology->GetEraReference();
+                                if (era) resourceEra = static_cast<GameCore::EraTypes>(era->GetEraTypeHash());
+                            }
+                        }
+                        if (GameCore::Rules::Era::Get().GetMaxEra(bestEra, resourceEra) != resourceEra) {
+                            resourceIndex = bestResource;
+                            resourceEra = bestEra;
+                        }
+                        bestEra = resourceEra;
+                        bestResource = resourceIndex;
+                    }
+                }
+            }
+        }
+        ++resource;
+    }
+
+    if (bestResource != -1) {
+        object->EditResources().ChangeResourceAmount(
+            static_cast<GameCore::ResourceTypes>(bestResource),
+            GameCore::ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED,
+            m_Amount);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x23d2180
