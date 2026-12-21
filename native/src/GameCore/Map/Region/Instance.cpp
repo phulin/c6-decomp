@@ -1,5 +1,11 @@
+#include <algorithm>
+
+#include "GameCore/Context/Globals.hpp"
 #include "Types/Vector.inl"
 #include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Region/Chokepoint.hpp"
+#include "GameCore/Map/Region/Container.hpp"
 #include "GameCore/Map/Region/RegionSplitter.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/Pathfinder/Instance.hpp"
@@ -46,6 +52,32 @@ GameCore::IDType Region::Instance::GetArea() const {
 // Linux XP2 RVA 0x2d02a20
 void Region::Instance::SetArea(GameCore::IDType area) {
     m_area = area;
+}
+
+// Linux XP2 RVA 0x2d02a30
+bool Region::Instance::IsChokepoint(const GameCore::PlotCoord & plot) const {
+    auto link = m_joinedRegions.begin();
+    const auto end = m_joinedRegions.end();
+    for (; link != end; ++link) {
+        if (GameCore::Context::Globals::GetMap()->GetRegions().GetChokepoint(*link)->Contains(plot)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2d02aa0
+void Region::Instance::JoinTo(GameCore::IDType region) {
+    if (std::find(m_joinedRegions.begin(), m_joinedRegions.end(), region) == m_joinedRegions.end()) {
+        m_joinedRegions.push_back(region);
+    }
+}
+
+// Linux XP2 RVA 0x2d02b00
+void Region::Instance::BreakLinkTo(GameCore::IDType region) {
+    auto newEnd = std::remove(m_joinedRegions.begin(), m_joinedRegions.end(), region);
+    const uint newSize = newEnd - m_joinedRegions.begin();
+    m_joinedRegions.resize(newSize);
 }
 
 // Linux XP2 RVA 0x2127e90
