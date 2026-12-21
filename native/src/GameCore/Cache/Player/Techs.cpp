@@ -3,6 +3,7 @@
 #include "GameCore/Cache/PlayerTechs/EventStream/Entry.hpp"
 #include "GameCore/Player/Techs.hpp"
 #include "Localization/String.hpp"
+#include "FixedPointT.inl"
 
 namespace GameCore::Cache::Player {
 
@@ -13,8 +14,9 @@ int Techs::GetTurnsLeft() const {
 
 // Linux XP2 RVA 0x27a8b40
 bool Techs::HasTech(GameCore::TechTypes eTech) const {
-    const auto index = static_cast<unsigned>(eTech);
-    return index < m_kValues.m_abHasTech.size() && m_kValues.m_abHasTech[index];
+    const int index = static_cast<int>(eTech);
+    return static_cast<unsigned>(index) < m_kValues.m_abHasTech.size() &&
+           m_kValues.m_abHasTech[index];
 }
 
 // Linux XP2 RVA 0x27a8d50
@@ -24,20 +26,23 @@ GameCore::TechTypes Techs::GetResearchingTech() const {
 
 // Linux XP2 RVA 0x27a8ea0
 bool Techs::HasBoostBeenTriggered(GameCore::TechTypes eTech) const {
-    const auto index = static_cast<unsigned>(eTech);
-    return index < m_kValues.m_abBoostTriggered.size() && m_kValues.m_abBoostTriggered[index];
+    const int index = static_cast<int>(eTech);
+    return static_cast<unsigned>(index) < m_kValues.m_abBoostTriggered.size() &&
+           m_kValues.m_abBoostTriggered[index];
 }
 
 // Linux XP2 RVA 0x27a8ee0
 bool Techs::CanTriggerBoost(GameCore::TechTypes eTech) const {
-    const auto index = static_cast<unsigned>(eTech);
-    return index < m_kValues.m_abBoostTriggered.size() && m_kValues.m_abCanTriggerBoost[index];
+    const int index = static_cast<int>(eTech);
+    return static_cast<unsigned>(index) < m_kValues.m_abBoostTriggered.size() &&
+           m_kValues.m_abCanTriggerBoost[index];
 }
 
 // Linux XP2 RVA 0x27a8f20
 bool Techs::IsTechRevealed(GameCore::TechTypes eTech) const {
-    const auto index = static_cast<unsigned>(eTech);
-    return index < m_kValues.m_abTechRevealed.size() && m_kValues.m_abTechRevealed[index];
+    const int index = static_cast<int>(eTech);
+    return static_cast<unsigned>(index) < m_kValues.m_abTechRevealed.size() &&
+           m_kValues.m_abTechRevealed[index];
 }
 
 // Linux XP2 RVA 0x27ec6a0
@@ -84,8 +89,9 @@ GameCore::FixedPoint Techs::GetScienceYield() const {
 
 // Linux XP2 RVA 0x27a8e50
 GameCore::FixedPoint Techs::GetResearchProgress(GameCore::TechTypes eTech) const {
-    const auto index = static_cast<unsigned>(eTech);
-    if (index >= m_kValues.m_axResearchProgress.size()) return FixedPointT<8>{-1};
+    const int index = static_cast<int>(eTech);
+    if (static_cast<unsigned>(index) >= m_kValues.m_axResearchProgress.size())
+        return FixedPointT<8>{-1};
     return m_kValues.m_axResearchProgress[index];
 }
 
