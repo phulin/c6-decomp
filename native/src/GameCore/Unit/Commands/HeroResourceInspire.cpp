@@ -5,6 +5,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Unit/Commands/Types/TypeHash.hpp"
 #include "GameCore/Unit/Commands/Manager.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Commands {
 
@@ -15,7 +16,9 @@ void HeroResourceInspire::Register() {
 
 // Linux XP2 RVA 0x2d88b40
 HeroResourceInspire* HeroResourceInspire::Create() {
-    return new HeroResourceInspire();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Hero_ResourceInspire.cpp",
+        34, 51, 0) HeroResourceInspire();
 }
 
 // Linux XP2 RVA 0x2d88bb0
