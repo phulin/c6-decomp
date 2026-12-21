@@ -1,6 +1,20 @@
-#include "FixedPointT.inl"
-#include "GameCore/ParentPtr.inl"
 #include "GameCore/City/Power.hpp"
+#include "GameCore/ParentPtr.inl"
+
+namespace GameCore::City {
+
+// Linux XP2 RVA 0x28c0130
+const GameCore::City::Instance & Power::GetCity() const {
+    return *m_pCity;
+}
+
+GameCore::City::Instance & Power::EditCity() {
+    return *m_pCity.edit();
+}
+
+} // namespace GameCore::City
+
+#include "FixedPointT.inl"
 #include "AutoVariableString.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/CulturalIdentity.hpp"
@@ -16,15 +30,17 @@
 namespace GameCore::City {
 
 // Linux XP2 RVA 0x28be590
-Power::Power() = default;
+Power::Power()
+    : m_xFreePower(0),
+      m_xTemporaryPower(0),
+      m_xRequiredPowerTotal(0),
+      m_xRequiredPowerFromModifiers(0),
+      m_bEverGeneratedPower(false),
+      m_iTurnLastNotifiedNeedPower(0),
+      m_iModifiedFreePower(0) {}
 
 // Linux XP2 RVA 0x28be660
 Power::~Power() = default;
-
-// Linux XP2 RVA 0x28c0130
-const GameCore::City::Instance & Power::GetCity() const {
-    return *m_pCity;
-}
 
 // Linux XP2 RVA 0x28be6e0
 void Power::DoTurnActivate() {
