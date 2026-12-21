@@ -125,8 +125,11 @@ unsigned int StartPositioner::GetTotalMapFertility() const {
 // Linux XP2 RVA 0x2d0e1b0
 int StartPositioner::GetNumDivisionsPlanned(bool bMajor) const {
     unsigned total = 0;
-    for (const auto& region : bMajor ? m_MajorStartRegions : m_MinorStartRegions)
-        total += region.GetNumDivisions();
+    if (bMajor) {
+        for (const auto& region : m_MajorStartRegions) total += region.GetNumDivisions();
+    } else {
+        for (const auto& region : m_MinorStartRegions) total += region.GetNumDivisions();
+    }
     return int(total);
 }
 
@@ -152,14 +155,16 @@ void StartPositioner::ComputeTileFertilityValues() {
         const auto fertility = GetPlotFertility(plot, -1, false);
         // XP2 changes a copy before recording the persistent area data.
         auto continents = map.GetContinents();
-        auto match = eastl::find_if(continents.begin(), continents.end(), [&](const auto& row) {
-            return row.GetContinentType() == continent;
+        // Linux XP2 RVA 0x2d113b0
+        auto match = eastl::find_if(continents.begin(), continents.end(), [&](const Continent::Instance& row) {
+            return continent == row.GetContinentType();
         });
         match->ChangePlotCount(1);
         match->ChangeFertility(fertility);
         AddAreaInfo(plot, fertility);
     }
-    eastl::sort(m_ContinentInfo.begin(), m_ContinentInfo.end(), [](const auto& a, const auto& b) {
+    // Linux XP2 RVA 0x2d11850
+    eastl::sort(m_ContinentInfo.begin(), m_ContinentInfo.end(), [](const GameCore::ContinentStartInfo& a, const GameCore::ContinentStartInfo& b) {
         return a.m_uiFertility > b.m_uiFertility;
     });
 }
@@ -188,21 +193,32 @@ void StartPositioner::RecomputeRegionFertility() {
 void StartPositioner::CreateMajorRegions(unsigned int uiMinMajorCivFertility, unsigned int uiMinMinorCivFertility, int iLargestLandmass) {
     for (const auto& area : m_ContinentInfo) {
         if (area.m_uiFertility < uiMinMinorCivFertility) continue;
-        const bool major = area.m_uiFertility >= uiMinMajorCivFertility && (iLargestLandmass == -1 || area.m_iLandmassID == iLargestLandmass);
-        GameCore::Map::StartRegion::Instance region;
-        region.ChangePlotCount(area.m_iPlotCount);
-        region.SetContinentType(area.m_eContinent);
-        region.SetLandmassID(area.m_iLandmassID);
-        region.SetFertility(area.m_uiFertility);
-        region.SetBoundaries(area.m_Boundaries);
-        (major ? m_MajorStartRegions : m_MinorStartRegions).push_back(region);
+        if (area.m_uiFertility >= uiMinMajorCivFertility &&
+            (iLargestLandmass == -1 || area.m_iLandmassID == iLargestLandmass)) {
+            GameCore::Map::StartRegion::Instance region;
+            region.ChangePlotCount(area.m_iPlotCount);
+            region.SetContinentType(area.m_eContinent);
+            region.SetLandmassID(area.m_iLandmassID);
+            region.SetFertility(area.m_uiFertility);
+            region.SetBoundaries(area.m_Boundaries);
+            m_MajorStartRegions.push_back(region);
+        } else {
+            GameCore::Map::StartRegion::Instance region;
+            region.ChangePlotCount(area.m_iPlotCount);
+            region.SetContinentType(area.m_eContinent);
+            region.SetLandmassID(area.m_iLandmassID);
+            region.SetFertility(area.m_uiFertility);
+            region.SetBoundaries(area.m_Boundaries);
+            m_MinorStartRegions.push_back(region);
+        }
     }
 }
 
 // Linux XP2 RVA 0x2d0d540
 void StartPositioner::ComputeNumMajorDivisionsNeeded(int iMajorRegionsNeeded) {
     while (!m_MajorStartRegions.empty() && GetNumDivisionsPlanned(true) < iMajorRegionsNeeded) {
-        eastl::sort(m_MajorStartRegions.begin(), m_MajorStartRegions.end(), [](const auto& a, const auto& b) {
+        // Linux XP2 RVA 0x2d12040
+        eastl::sort(m_MajorStartRegions.begin(), m_MajorStartRegions.end(), [](const GameCore::Map::StartRegion::Instance& a, const GameCore::Map::StartRegion::Instance& b) {
             return a.GetFertility() / (a.GetNumDivisions() + 1u) >
                    b.GetFertility() / (b.GetNumDivisions() + 1u);
         });
@@ -226,7 +242,8 @@ void StartPositioner::DivideMapIntoMajorRegions(int iNumMajorCivs, unsigned int 
     m_iNumMajorCivs = iNumMajorCivs;
     ComputeNumMajorDivisionsNeeded(iNumMajorCivs);
     DivideMajorRegions();
-    eastl::sort(m_MajorStartRegions.begin(), m_MajorStartRegions.end(), [](const auto& a, const auto& b) {
+    // Linux XP2 RVA 0x2d0fd80
+    eastl::sort(m_MajorStartRegions.begin(), m_MajorStartRegions.end(), [](const GameCore::Map::StartRegion::Instance& a, const GameCore::Map::StartRegion::Instance& b) {
         return a.GetFertility() > b.GetFertility();
     });
 }
@@ -234,7 +251,8 @@ void StartPositioner::DivideMapIntoMajorRegions(int iNumMajorCivs, unsigned int 
 // Linux XP2 RVA 0x2d0d900
 void StartPositioner::ComputeNumMinorDivisionsNeeded(int iMinorRegionsNeeded) {
     while (!m_MinorStartRegions.empty() && GetNumDivisionsPlanned(false) < iMinorRegionsNeeded) {
-        eastl::sort(m_MinorStartRegions.begin(), m_MinorStartRegions.end(), [](const auto& a, const auto& b) {
+        // Linux XP2 RVA 0x2d12940
+        eastl::sort(m_MinorStartRegions.begin(), m_MinorStartRegions.end(), [](const GameCore::Map::StartRegion::Instance& a, const GameCore::Map::StartRegion::Instance& b) {
             return a.GetFertility() / (a.GetNumDivisions() + 1u) >
                    b.GetFertility() / (b.GetNumDivisions() + 1u);
         });
@@ -259,7 +277,8 @@ void StartPositioner::DivideMapIntoMinorRegions(int iNumMinorCivs) {
     RecomputeRegionFertility();
     ComputeNumMinorDivisionsNeeded(iNumMinorCivs);
     DivideMinorRegions();
-    eastl::sort(m_MinorStartRegions.begin(), m_MinorStartRegions.end(), [](const auto& a, const auto& b) {
+    // Linux XP2 RVA 0x2d10660
+    eastl::sort(m_MinorStartRegions.begin(), m_MinorStartRegions.end(), [](const GameCore::Map::StartRegion::Instance& a, const GameCore::Map::StartRegion::Instance& b) {
         return a.GetFertility() > b.GetFertility();
     });
 }
