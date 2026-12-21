@@ -12,8 +12,50 @@
 
 namespace GameCore::Analysis {
 
+// Linux XP2 RVA 0x21e5240
+Technology::Technology() = default;
+
 // Linux XP2 RVA 0x21e5250
 void Technology::Initialize() { BuildTechGraph(); }
+
+// Linux XP2 RVA 0x21e5520
+void Technology::FindFullResearchPath(GameCore::TechTypes target, TechPath& techPath) const {
+    GameCore::Utilities::Queue<GameCore::TechTypes, 4> queue;
+    target = GameCore::Types::GetIndex(target);
+    techPath.clear();
+    queue.PushBack(target);
+    while (!queue.IsEmpty()) {
+        const auto current = *queue.Front();
+        if (static_cast<unsigned>(current) >= m_vTechGraph.size()) break;
+        const auto& prerequisites = m_vTechGraph[static_cast<unsigned>(current)].preReqs;
+        for (unsigned i = 0; i < prerequisites.size(); ++i) {
+            const auto required = prerequisites[i];
+            if (required != static_cast<GameCore::TechTypes>(-1)) queue.PushBack(required);
+        }
+        queue.PopFront();
+        for (unsigned i = 0; i < techPath.size(); ++i) {
+            if (techPath[i] == current) techPath.erase(&techPath[i]);
+        }
+        techPath.push_back(current);
+    }
+    eastl::reverse(techPath.begin(), techPath.end());
+}
+
+// Linux XP2 RVA 0x21e56b0
+int Technology::ComputeScienceCost(const TechPath& techPath) const {
+    const auto& techs = GameCore::Game::Techs::Get();
+    int total = 0;
+    for (auto id : techPath) total += techs.GetTechCost(id, true);
+    return total;
+}
+
+// Linux XP2 RVA 0x21e5710
+Technology::GraphSearchNode::GraphSearchNode()
+    : nodeID{-1}, previousNodeID{-1}, distanceCost(INT_MAX) {}
+
+// Linux XP2 RVA 0x21e5730
+Technology::GraphSearchNode::GraphSearchNode(GameCore::TechTypes id)
+    : nodeID{id}, previousNodeID{-1}, distanceCost(INT_MAX) {}
 
 // Linux XP2 RVA 0x21e5260
 void Technology::BuildTechGraph() {
@@ -59,51 +101,5 @@ void Technology::BuildTechGraph() {
         }
     }
 }
-
-// Linux XP2 RVA 0x21e5520
-void Technology::FindFullResearchPath(GameCore::TechTypes target, TechPath& techPath) const {
-    GameCore::Utilities::Queue<GameCore::TechTypes, 4> queue;
-    target = GameCore::Types::GetIndex(target);
-    techPath.clear();
-    queue.PushBack(target);
-    while (!queue.IsEmpty()) {
-        const auto current = *queue.Front();
-        if (static_cast<unsigned>(current) >= m_vTechGraph.size()) break;
-        const auto& prerequisites = m_vTechGraph[static_cast<unsigned>(current)].preReqs;
-        for (unsigned i = 0; i < prerequisites.size(); ++i) {
-            const auto required = prerequisites[i];
-            if (required != static_cast<GameCore::TechTypes>(-1)) queue.PushBack(required);
-        }
-        queue.PopFront();
-        for (unsigned i = 0; i < techPath.size(); ++i) {
-            if (techPath[i] == current) techPath.erase(&techPath[i]);
-        }
-        techPath.push_back(current);
-    }
-    eastl::reverse(techPath.begin(), techPath.end());
-}
-
-// Linux XP2 RVA 0x21e56b0
-int Technology::ComputeScienceCost(const TechPath& techPath) const {
-    const auto& techs = GameCore::Game::Techs::Get();
-    int total = 0;
-    for (auto id : techPath) total += techs.GetTechCost(id, true);
-    return total;
-}
-
-// Linux XP2 RVA 0x21e5710
-Technology::GraphSearchNode::GraphSearchNode()
-    : nodeID{-1}, previousNodeID{-1}, distanceCost(INT_MAX) {}
-
-// Linux XP2 RVA 0x21e5730
-Technology::GraphSearchNode::GraphSearchNode(GameCore::TechTypes id)
-    : nodeID{id}, previousNodeID{-1}, distanceCost(INT_MAX) {}
-
-} // namespace GameCore::Analysis
-
-namespace GameCore::Analysis {
-
-// Linux XP2 RVA 0x21e5240
-Technology::Technology() = default;
 
 } // namespace GameCore::Analysis
