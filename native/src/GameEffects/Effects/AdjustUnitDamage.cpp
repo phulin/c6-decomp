@@ -7,6 +7,7 @@
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Unit/Manager.hpp"
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/Effects/AdjustCityIgnoreStrategicResourceRequirements.hpp"
 #include "GameEffects/Effects/AdjustUnitMaxLevel.hpp"
@@ -36,6 +37,20 @@ void AdjustUnitDamage::GetTypeInfo(GameEffects::TypeInfo &) {}
 bool AdjustUnitDamage::Initialize(const GameEffects::EffectParameters & parameters) {
     GameEffects::ArgumentProcessor args{parameters};
     m_iDamageAmount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x2356a40
+bool AdjustUnitDamage::Apply(GameEffects::UnitReference object) {
+    GameCore::Unit::Manager::Edit().ChangeDamage(
+        object, m_iDamageAmount, static_cast<GameCore::PlayerTypes>(-1));
+    return true;
+}
+
+// Linux XP2 RVA 0x2356a70
+bool AdjustUnitDamage::Remove(GameEffects::UnitReference object) {
+    GameCore::Unit::Manager::Edit().ChangeDamage(
+        object, 0 - m_iDamageAmount, static_cast<GameCore::PlayerTypes>(-1));
     return true;
 }
 
