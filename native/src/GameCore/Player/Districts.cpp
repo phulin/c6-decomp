@@ -1,13 +1,28 @@
 #include "GameCore/ParentPtr.inl"
+#include "FAutoVariableAccess.inl"
+#include "FAutoVariableDestructor.inl"
+#include "GameCore/Player/Districts.hpp"
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2ae4310
+const GameCore::Player::Instance & Districts::GetPlayer() const {
+    return *m_pPlayer;
+}
+
+// Linux XP2 RVA 0x2ae43e0
+GameCore::Player::Instance & Districts::EditPlayer() {
+    return *m_pPlayer;
+}
+
+} // namespace GameCore::Player
+
 #include "RecycledIDContainer.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definition/Feature.hpp"
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Player/Techs.hpp"
-#include "FAutoVariableAccess.inl"
-#include "FAutoVariableDestructor.inl"
-#include "GameCore/Player/Districts.hpp"
 #include "AutoVariableString.hpp"
 #include "FAutoArchive.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -149,16 +164,6 @@ GameCore::District::Instance * Districts::CreateAt(GameCore::IDType listID) {
 // Linux XP2 RVA 0x2ae12f0
 int Districts::GetCost(GameCore::DistrictTypes eDistrict) const {
     return m_aCurrentDistrictCost.get()[static_cast<size_t>(eDistrict)];
-}
-
-// Linux XP2 RVA 0x2ae4310
-const GameCore::Player::Instance & Districts::GetPlayer() const {
-    return *m_pPlayer;
-}
-
-// Linux XP2 RVA 0x2ae43e0
-GameCore::Player::Instance & Districts::EditPlayer() {
-    return *m_pPlayer;
 }
 
 // Linux XP2 RVA 0x2ae4830
