@@ -1,5 +1,6 @@
 #include "fastdelegate/FastDelegate1.inl"
 #include "fastdelegate/FastDelegate3.inl"
+#include "Platform/Memory.hpp"
 #include "GameCore/Map/Plot/CityAttributes.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Player/Manager.hpp"
@@ -36,6 +37,15 @@
 #include "GameCore/Messages/CityOperation.hpp"
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
+
+// Linux XP2 RVA 0x2715d30
+void GameCore::Cache::City::EventStream::Manager::Initialize() {
+    Dispatcher::Register(new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Cache/Cache_City_EventStream.cpp",
+        44, 51, 0) GameCore::Cache::City::EventStream::Manager);
+    Dispatcher::RegisterEntryType("CITY");
+    RegisterEvents();
+}
 
 // Linux XP2 RVA 0x27169a0
 void GameCore::Cache::City::EventStream::Manager::UnregisterEvents() {
@@ -87,6 +97,14 @@ static void PublishPlayerCityCacheUpdate(uint event, PlayerTypes player) {
     const auto& owner = GameCore::Player::Manager::GetInstance().GetPlayer(player);
     for (const auto& city : owner.GetCities())
         PublishCityCacheUpdate(event, city.GetComponentID());
+}
+
+// Linux XP2 RVA 0x2717590
+void Manager::PublishDestroy(uint event, const GameCore::Player::ComponentID& id) {
+    const auto* city = GameCore::City::CManager::GetCity(id);
+    const auto idInStream = Manager::Add(Command::DESTROY, city, false);
+    GameCore::Context::Globals::GetEngineUtility()->SendCacheUpdate(
+        event, GameCore::Events::CacheEventStreamID(0xe431107f, idInStream));
 }
 
 // Linux XP2 RVA 0x2715d80
