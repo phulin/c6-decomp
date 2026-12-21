@@ -43,12 +43,14 @@ bool PlayerIsDifferentSecretSociety::OnInitialize(const RequirementParameters& p
 RequirementState PlayerIsDifferentSecretSociety::Test() {
     auto* owner = GetContext()->QueryInterface<IPlayerInterface>();
     auto* target = GetSubject()->QueryInterface<IPlayerInterface>();
-    if (!owner || !target) return RequirementState::NotMet;
-    const auto& manager = GameCore::Game::SecretSocietyManager::Get();
-    const auto first = owner->GetPlayerId();
-    const auto second = target->GetPlayerId();
-    return manager.IsKnownMemberOfDifferentSociety(first, second)
-        ? RequirementState::Met : RequirementState::NotMet;
+    if (owner && target) {
+        const auto& manager = GameCore::Game::SecretSocietyManager::Get();
+        const auto first = owner->GetPlayerId();
+        const auto second = target->GetPlayerId();
+        if (manager.IsKnownMemberOfDifferentSociety(first, second))
+            return RequirementState::Met;
+    }
+    return RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23bf5b0
