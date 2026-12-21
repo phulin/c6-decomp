@@ -68,13 +68,19 @@ bool AdjustTourismBombRange::Remove(GameEffects::UnitReference object) {
 
 // Linux XP2 RVA 0x23d7670
 bool AdjustUnitAdvancedCoastalRaid::Apply(GameEffects::UnitReference object) {
-    object->EditCombatModifiers().ChangeAdvancedCoastalRaid(m_UseAdvancedCoastalRaid ? 1 : -1);
+    const bool useAdvancedCoastalRaid = m_UseAdvancedCoastalRaid;
+    auto& modifiers = object->EditCombatModifiers();
+    if (useAdvancedCoastalRaid) modifiers.ChangeAdvancedCoastalRaid(1);
+    else modifiers.ChangeAdvancedCoastalRaid(-1);
     return true;
 }
 
 // Linux XP2 RVA 0x23d76a0
 bool AdjustUnitAdvancedCoastalRaid::Remove(GameEffects::UnitReference object) {
-    object->EditCombatModifiers().ChangeAdvancedCoastalRaid(m_UseAdvancedCoastalRaid ? -1 : 1);
+    const bool useAdvancedCoastalRaid = m_UseAdvancedCoastalRaid;
+    auto& modifiers = object->EditCombatModifiers();
+    if (useAdvancedCoastalRaid) modifiers.ChangeAdvancedCoastalRaid(-1);
+    else modifiers.ChangeAdvancedCoastalRaid(1);
     return true;
 }
 
@@ -104,17 +110,15 @@ bool AdjustUnitConvertsBarbarians::Remove(GameEffects::UnitReference object) {
 
 // Linux XP2 RVA 0x23a92d0
 bool AdjustUnitDiploVizCombatModifier::Apply(GameEffects::UnitReference object) {
-    auto& modifiers = object->EditCombatModifiers();
-    if (m_bDeltaWithOpponent) modifiers.ChangeHigherDiploVizCombatModifier(m_iAmount);
-    else modifiers.ChangeEachDiploVizCombatModifier(m_iAmount);
+    if (m_bDeltaWithOpponent) object->EditCombatModifiers().ChangeHigherDiploVizCombatModifier(m_iAmount);
+    else object->EditCombatModifiers().ChangeEachDiploVizCombatModifier(m_iAmount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a9310
 bool AdjustUnitDiploVizCombatModifier::Remove(GameEffects::UnitReference object) {
-    auto& modifiers = object->EditCombatModifiers();
-    if (m_bDeltaWithOpponent) modifiers.ChangeHigherDiploVizCombatModifier(-m_iAmount);
-    else modifiers.ChangeEachDiploVizCombatModifier(-m_iAmount);
+    if (m_bDeltaWithOpponent) object->EditCombatModifiers().ChangeHigherDiploVizCombatModifier(-m_iAmount);
+    else object->EditCombatModifiers().ChangeEachDiploVizCombatModifier(-m_iAmount);
     return true;
 }
 
@@ -139,8 +143,8 @@ bool AdjustUnitEraStrengthModifier::Remove(GameEffects::UnitReference object) {
 // Linux XP2 RVA 0x2357530
 bool AdjustUnitExperienceLevel::Apply(GameEffects::UnitReference object) {
     if (!object) return false;
-    const int level = object->GetExperience().GetLevel() + m_Amount;
-    object->EditExperience().SetLevel(level);
+    const int level = object->GetExperience().GetLevel();
+    object->EditExperience().SetLevel(level + m_Amount);
     return true;
 }
 
@@ -212,13 +216,19 @@ bool AdjustUnitMilitaryFormation::Apply(GameEffects::UnitReference object) {
 
 // Linux XP2 RVA 0x235a8c0
 bool AdjustUnitPromoteNoFinishMoves::Apply(GameEffects::UnitReference object) {
-    object->EditExperience().ChangePromoteNoFinishMoves(m_NoFinishMoves ? 1 : -1);
+    const bool noFinishMoves = m_NoFinishMoves;
+    auto& experience = object->EditExperience();
+    if (noFinishMoves) experience.ChangePromoteNoFinishMoves(1);
+    else experience.ChangePromoteNoFinishMoves(-1);
     return true;
 }
 
 // Linux XP2 RVA 0x235a8f0
 bool AdjustUnitPromoteNoFinishMoves::Remove(GameEffects::UnitReference object) {
-    object->EditExperience().ChangePromoteNoFinishMoves(m_NoFinishMoves ? -1 : 1);
+    const bool noFinishMoves = m_NoFinishMoves;
+    auto& experience = object->EditExperience();
+    if (noFinishMoves) experience.ChangePromoteNoFinishMoves(-1);
+    else experience.ChangePromoteNoFinishMoves(1);
     return true;
 }
 
