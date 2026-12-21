@@ -73,6 +73,19 @@ GameCore::Game::Climate::Storm * ClimateDataHandler::EditStormByID(const GameCor
     return &m_aStorms.edit()[kID.GetID()];
 }
 
+// Linux XP2 RVA 0x296aad0
+void ClimateDataHandler::SetStormInactive(const GameCore::StormID kID) {
+    if (GameCore::Game::Climate::Storm * pStorm = EditStormByID(kID))
+        pStorm->m_bActive = false;
+
+    for (auto it = m_aActiveStorms.begin(); it != m_aActiveStorms.end(); ++it) {
+        if (*it == kID) {
+            m_aActiveStorms.erase(it);
+            break;
+        }
+    }
+}
+
 // Linux XP2 RVA 0x296ab80
 GameCore::Game::Climate::Drought * ClimateDataHandler::EditDroughtByIndex(int iDroughtIndex) {
     if (iDroughtIndex < 0 || iDroughtIndex >= static_cast<int>(m_aDroughts.get().size())) return nullptr;
@@ -91,10 +104,35 @@ GameCore::Game::Climate::Drought * ClimateDataHandler::EditDroughtByID(const Gam
     return &m_aDroughts.edit()[kID.GetID()];
 }
 
+// Linux XP2 RVA 0x296acb0
+void ClimateDataHandler::SetDroughtInactive(const GameCore::DroughtID kID) {
+    if (GameCore::Game::Climate::Drought * pDrought = EditDroughtByID(kID))
+        pDrought->m_bActive = false;
+
+    for (auto it = m_aActiveDroughts.begin(); it != m_aActiveDroughts.end(); ++it) {
+        if (*it == kID) {
+            m_aActiveDroughts.erase(it);
+            break;
+        }
+    }
+}
+
 // Linux XP2 RVA 0x296ad60
 GameCore::Game::Climate::OneOff * ClimateDataHandler::EditOneOffByID(const GameCore::OneOffID kID) {
     if (kID.GetID() < 0 || kID.GetID() >= m_aOneOffs.get().size()) return nullptr;
     return &m_aOneOffs.edit()[kID.GetID()];
+}
+
+// Linux XP2 RVA 0x296add0
+void ClimateDataHandler::SetOneOffInactive(const GameCore::OneOffID kID) {
+    if (EditOneOffByID(kID)) {
+        for (auto it = m_aActiveOneOffs.begin(); it != m_aActiveOneOffs.end(); ++it) {
+            if (*it == kID) {
+                m_aActiveOneOffs.erase(it);
+                break;
+            }
+        }
+    }
 }
 
 } // namespace GameCore::Game::Climate
