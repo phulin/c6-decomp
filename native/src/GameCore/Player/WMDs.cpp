@@ -3,7 +3,11 @@
 #include "GameCore/Game/Signals.hpp"
 #include "Types/Vector.inl"
 #include "GameCore/Reporting/Event/Type.hpp"
+#include "AutoVariable/Functions.hpp"
+#include "AutoVariableString.hpp"
+#include "FAutoArchiveClassContainer.inl"
 #include "FAutoVariableAccess.inl"
+#include "FAutoVariableConstructor.inl"
 #include "FAutoVariableDestructor.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
@@ -15,6 +19,27 @@
 #include "GameCore/Player/Instance.hpp"
 
 namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2bc6050
+WMDs::WMDs(GameCore::Player::Instance * pkParent)
+    : m_syncArchive(*this, "WMDs", AutoVariable::GetSyncManager()),
+      m_pkParent(pkParent),
+      m_aiWMDs("m_aiWMDs", m_syncArchive),
+      m_uiWMDArraySize("m_uiWMDArraySize", m_syncArchive) {}
+
+// Linux XP2 RVA 0x2bc61e0
+void WMDs::Reset() {
+    m_aiWMDs.edit().clear();
+    m_aiWMDs.edit().resize(Definitions::GetWMDDefinitions().GetCount(), 0);
+    m_uiWMDArraySize = m_aiWMDs.get().size();
+}
+
+// Linux XP2 RVA 0x2bc6300
+int WMDs::GetWeaponCount(GameCore::WMDTypes eWMD) const {
+    const int index = int(Types::GetIndex(eWMD));
+    if (index == -1) return -1;
+    return m_aiWMDs.get()[index];
+}
 
 // Linux XP2 RVA 0x2bc6260
 void WMDs::Uninitialize() {
@@ -69,8 +94,8 @@ void WMDs::ChangeWeaponCount(GameCore::WMDTypes eWMD, int iDelta) {
     auto& count = m_aiWMDs.edit()[index];
     count = int(unsigned(count) + unsigned(iDelta));
     Context::Globals::GetGame()->GetSignals().OnWMDCountChanged.Dispatch(m_pkParent, index, iDelta);
-    const Reporting::Event::Type event(0x23f12549u);
-    Reporting::Event::Send(event, int(m_pkParent->GetID()), index);
+    Reporting::Event::Send(Reporting::Event::Type(0x23f12549u),
+        int(m_pkParent->GetID()), index);
 }
 
 // Linux XP2 RVA 0x2bc6330
@@ -78,8 +103,8 @@ void WMDs::SetWeaponCount(GameCore::WMDTypes eWMD, int iValue) {
     const int index = int(eWMD);
     if (index == -1) return;
     m_aiWMDs.edit()[index] = iValue;
-    const Reporting::Event::Type event(0x23f12549u);
-    Reporting::Event::Send(event, int(m_pkParent->GetID()), index);
+    Reporting::Event::Send(Reporting::Event::Type(0x23f12549u),
+        int(m_pkParent->GetID()), index);
 }
 
 } // namespace GameCore::Player
