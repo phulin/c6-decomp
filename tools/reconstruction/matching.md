@@ -32,6 +32,12 @@ independently.
 
 Use `--file` for every registered address in a source, or `--all` to
 refresh the registered tree in `target/reconstruction/match/registered.json`.
+For a batch of edits in one file, list the new addresses after the filename.
+For example, `--file native/src/GameCore/Player/Units.cpp 0x2ba6270 --brief`
+checks both the listed address and all existing registrations in one run.
+Repeated addresses are checked once. An address registered to another file
+is an error. Use repeated `--file` options without extra addresses to check
+several registered files together.
 These modes count missing symbols as failures and keep comparing other bodies.
 They measure registered symbols in `native/ports.tsv`. For recovered inline
 methods the row still names the owning .cpp. The definition and its RVA live

@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from match import brief_differences, callback_diagnostics, candidate_aliases, identify, summarize
+from match import brief_differences, callback_diagnostics, candidate_aliases, identify, select, summarize
 from match_catalog import coverage, factory_context
 from match_build import ROOT, inline_overlay
 from match_diff import difference
@@ -16,6 +16,23 @@ from match_elf import (GOTPCREL, PC32, PLT32, Elf, Image, Object, Relocation, Sy
 
 
 class MatcherTest(unittest.TestCase):
+    def test_file_batch_includes_new_addresses_once_and_respects_ownership(self):
+        with TemporaryDirectory() as tmp, patch("match.ROOT", Path(tmp)):
+            native = Path(tmp) / "native"
+            native.mkdir()
+            (native / "ports.tsv").write_text(
+                "rva\toutput\tlinkage\n0x1\tsrc/A.cpp\tfirst\n0x2\tsrc/B.cpp\tsecond\n")
+            args = SimpleNamespace(file=[native / "src/A.cpp"], all=False, calibrate=False,
+                                   rvas=["0x3", "0x1", "0x3"])
+            self.assertEqual([(r["rva"], r["linkage"]) for r in select(args)],
+                             [("0x1", "first"), ("0x3", "")])
+            args.rvas = ["0x2"]
+            with self.assertRaisesRegex(ValueError, "already belongs"):
+                select(args)
+            args.file.append(native / "src/B.cpp")
+            with self.assertRaisesRegex(ValueError, "single --file"):
+                select(args)
+
     def setUp(self):
         self.rva = 0x2000
         self.sym = Symbol("method", 18, 1, self.rva, 6)

@@ -35,6 +35,16 @@ def select(args):
             return [dict(row, split="registered") for row in rows]
         files = {str(path.resolve().relative_to(ROOT / "native")) for path in args.file}
         selected = [dict(row, split="registered") for row in rows if row["output"] in files]
+        if args.rvas:
+            if len(files) != 1:
+                raise ValueError("additional RVAs require a single --file")
+            output, = files
+            owners = {row["rva"]: row["output"] for row in rows}
+            for addr in dict.fromkeys(args.rvas):
+                if addr not in owners:
+                    selected.append(dict(rva=addr, output=output, linkage="", split="requested"))
+                elif owners[addr] != output:
+                    raise ValueError(f"{addr} already belongs to {owners[addr]}")
         missing = files - {row["output"] for row in selected}
         if missing:
             raise ValueError(f"no registered functions for {sorted(missing)}")
@@ -151,8 +161,17 @@ def candidate_aliases(args, image, groups, objects, profile, linked):
         obj = objects[source]
         # An unregistered --source function has no port row yet. Resolve the
         # same unique symbol as the comparison before following its calls.
-        names = (row["linkage"] or identify(image, obj, int(row["rva"], 16), "")[1].name
-                 for row in group)
+        names = []
+        for row in group:
+            if row["linkage"]:
+                names.append(row["linkage"])
+            else:
+                try:
+                    names.append(identify(image, obj, int(row["rva"], 16), "")[1].name)
+                except ValueError:
+                    # The comparison below reports missing or ambiguous definitions
+                    # individually, so one unfinished method needn't abort a batch.
+                    continue
         needed.update(needed_variants(image, obj, names, linked))
     if not needed:
         return {}
@@ -315,7 +334,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("rvas", nargs="*", type=lambda s: hex(int(s, 16)))
     scope = parser.add_mutually_exclusive_group()
-    scope.add_argument("--file", type=Path, action="append", help="all registered addresses in this .cpp (repeatable)")
+    scope.add_argument("--file", type=Path, action="append",
+                       help="registered addresses in this .cpp (repeatable), plus optional new RVAs for a single file")
     scope.add_argument("--all", action="store_true", help="all registered addresses, summaries only")
     scope.add_argument("--calibrate", action="store_true", help="benchmark registered methods on fixed source sets")
     parser.add_argument("--catalog", action="store_true",
@@ -354,8 +374,8 @@ def main():
     if args.calibrate and (args.rvas or args.source or args.object or args.inlines):
         parser.error("--calibrate selects its own sources and addresses and omits inline traces")
     if args.file or args.all:
-        if args.rvas or args.source or args.object or (args.all and args.inlines):
-            parser.error("file selection requires registered sources, no RVAs, and --inlines needs --file")
+        if args.source or args.object or (args.all and (args.rvas or args.inlines)):
+            parser.error("file selection conflicts with --source and --object, and --all excludes RVAs and --inlines")
     elif not args.calibrate and not args.rvas:
         parser.error("supply an XP2 RVA, --file, --all or --calibrate")
     if args.object and (args.profile or args.inline_get or args.inline_assign or args.include
