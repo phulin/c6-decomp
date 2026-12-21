@@ -19,10 +19,13 @@
 #include "GameCore/Messages/CityCommand.hpp"
 #include "GameCore/Player/Processor.hpp"
 #include "Serialization/IStream.hpp"
+#include "Serialization/Enum.inl"
 #include "Serialization/OStream.hpp"
 #include "Platform/Memory.hpp"
 
 namespace GameCore::City::Commands {
+
+static const int CurrentVersion = 1;
 
 // Linux XP2 RVA 0x28194b0
 GameCore::City::Commands::SetFocus * SetFocus::Create() {
@@ -33,6 +36,40 @@ GameCore::City::Commands::SetFocus * SetFocus::Create() {
 
 // Linux XP2 RVA 0x2819920
 SetFocus::ClassParameters::ClassParameters() : eDirective(0), eYield(YieldTypes::NO_YIELD), bIsFavor(false) {}
+
+// Linux XP2 RVA 0x2819510
+bool SetFocus::ClassParameters::Write(Serialization::OStream& saveTo) const {
+    saveTo << CurrentVersion;
+    saveTo << uiModifiers;
+    saveTo << eDirective;
+    Serialization::EnumToStream(saveTo, eYield);
+    saveTo << bIsFavor;
+    return true;
+}
+
+// Linux XP2 RVA 0x2819570
+bool SetFocus::ClassParameters::Read(Serialization::IStream& loadFrom) {
+    int version;
+    loadFrom >> version;
+    loadFrom >> uiModifiers;
+    loadFrom >> eDirective;
+    Serialization::EnumFromStream(loadFrom, eYield);
+    loadFrom >> bIsFavor;
+    return true;
+}
+
+// Linux XP2 RVA 0x28195d0
+bool SetFocus::ClassParameters::Read(const ::Data::TypedVariantMap& parameters) {
+    if (const auto* directive = parameters.FindVariant(0xc65a8ea6u))
+        eDirective = static_cast<uint>(directive->GetValue());
+    else
+        eDirective = 0;
+    if (const auto* yield = parameters.FindVariant(0x2b8aba02u))
+        eYield = static_cast<YieldTypes>(yield->GetValue().m_iValue);
+    if (const auto* favor = parameters.FindVariant(0xd6fcf3e4u))
+        bIsFavor = favor->GetValue().m_bValue;
+    return true;
+}
 
 // Linux XP2 RVA 0x2819480
 void SetFocus::Register() {
