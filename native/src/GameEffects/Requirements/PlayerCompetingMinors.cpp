@@ -15,6 +15,8 @@
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Player/Influence.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
 
 namespace GameEffects::Requirements {
 
@@ -23,6 +25,23 @@ const char * PlayerCompetingMinors::GetTypeName() { return "REQUIREMENT_PLAYER_C
 
 // Linux XP2 RVA 0x23b8c30
 void PlayerCompetingMinors::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23b8c40
+bool PlayerCompetingMinors::OnInitialize(const GameEffects::RequirementParameters& parameters) {
+    GameEffects::ArgumentProcessor args(parameters);
+    m_PercentCompeting = args.GetNumericValue("PercentCompeting", 0).AsInt();
+    m_OnPlayerGaveInfluenceToken = parameters.GameEffects.GetSignals().OnPlayerGaveInfluenceToken.Subscribe(
+        // Linux XP2 RVA 0x2412250
+        [this](
+            GameCore::Player::Instance* const& a,
+            GameCore::Player::Instance* const& b,
+            int iTokensReceived,
+            GameCore::PlayerTypes,
+            bool) {
+            OnPlayerGaveInfluenceToken(a, b, iTokensReceived);
+        });
+    return true;
+}
 
 // Linux XP2 RVA 0x23b8d70
 // Linux XP2 RVA 0x23b8dd0
