@@ -36,14 +36,15 @@ RequirementState CityHasXPopulation::Test() {
     const auto* view = GetSubject()->QueryInterface<ICityInterface>();
     if (!view) view = GetContext()->QueryInterface<ICityInterface>();
     const auto* city = view ? view->GetCity() : nullptr;
-    return city && city->GetPopulation() >= m_Amount
-        ? RequirementState::Met : RequirementState::NotMet;
+    if (city && city->GetPopulation() >= m_Amount) return RequirementState::Met;
+    return RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23b2a60
 void CityHasXPopulation::OnCityPopulationChanged(const GameCore::City::Instance* city, int) {
+    if (!city) return;
     const auto* view = GetSubject()->QueryInterface<ICityInterface>();
-    if (!view || !city) return;
+    if (!view) return;
     const auto* subject = view->GetCity();
     if (subject && subject->GetID() == city->GetID()) Invalidate();
 }
