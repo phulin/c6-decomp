@@ -71,8 +71,9 @@ RequirementState PlayerCoastalCities::Test() {
     for (const auto& city : subject.GetCities())
         if (city.GetPlot()->IsCoastalLand(-1)) ++coastal;
     const int percent = static_cast<int>(coastal * 100u) / total;
-    return (m_bBelowPercentage ? percent < m_iPercentage : percent > m_iPercentage)
-        ? RequirementState::Met : RequirementState::NotMet;
+    if (m_bBelowPercentage ? percent < m_iPercentage : percent > m_iPercentage)
+        return RequirementState::Met;
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
