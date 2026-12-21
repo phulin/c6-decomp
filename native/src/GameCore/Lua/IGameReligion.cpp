@@ -121,11 +121,11 @@ int32 IGameReligion::lGetReligions(lua_State* L) {
         lua_setfield(L, -2, "Founder");
         lua_pushstring(L, row.m_szCustomName.c_str());
         lua_setfield(L, -2, "CustomName");
-        lua_createtable(L, int(row.m_Beliefs.size()), 0);
-        int slot = 1;
-        for (const auto belief : row.m_Beliefs) {
-            lua_pushinteger(L, int(belief));
-            lua_rawseti(L, -2, slot++);
+        const int beliefCount = int(row.m_Beliefs.size());
+        lua_createtable(L, beliefCount, 0);
+        for (int slot = 0; slot < beliefCount;) {
+            lua_pushinteger(L, int(row.m_Beliefs[slot]));
+            lua_rawseti(L, -2, ++slot);
         }
         lua_setfield(L, -2, "Beliefs");
         lua_rawseti(L, -2, index++);
