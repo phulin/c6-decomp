@@ -11,6 +11,7 @@
 #include "GameCore/Unit/Commands/Command.hpp"
 #include "GameCore/Unit/Commands/Request.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Commands {
 
@@ -26,12 +27,16 @@ void HeroRestoreUnitMoves::Register() {
 
 // Linux XP2 RVA 0x2d89460
 HeroRestoreUnitMoves* HeroRestoreUnitMoves::Create() {
-    return new HeroRestoreUnitMoves();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Hero_RestoreUnitMoves.cpp",
+        35, 51, 0) HeroRestoreUnitMoves();
 }
 
 // Linux XP2 RVA 0x2d89b20
 SharedParameters::InstanceRef HeroRestoreUnitMoves::MakeParameters() const {
-    return SharedParameters::InstanceRef(new ClassParameters());
+    return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Hero_RestoreUnitMoves.cpp",
+        166, 51, 0) ClassParameters());
 }
 
 // Linux XP2 RVA 0x2d89d60
