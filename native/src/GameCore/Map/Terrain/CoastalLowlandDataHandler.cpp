@@ -1,8 +1,14 @@
 #include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/CityAttributes.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/PlotCoord.hpp"
 #include "GameCore/Player/CityID.hpp"
 #include "GameCore/City/CManager.hpp"
 #include "FAutoVariableAccess.inl"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
 #include "GameCore/Map/Terrain/CoastalLowlandDataHandler.hpp"
+#include "GameCore/Map/Terrain/Manager.hpp"
 
 namespace GameCore::Map {
 
@@ -37,6 +43,22 @@ CoastalLowland * CoastalLowlandDataHandler::EditCoastalLowLand(int iPlotIndex) {
     for (auto& plot : m_aCoastalLowlands.edit())
         if (plot.m_iPlotIndex == iPlotIndex) return &plot;
     return nullptr;
+}
+
+// Linux XP2 RVA 0x2defd80
+void CoastalLowlandDataHandler::ClearCoastalFlooding(const GameCore::City::Instance * pkCity) {
+    if (!pkCity) return;
+
+    const auto cityID = pkCity->GetComponentID();
+    auto& lowlands = Manager::Edit().EditCoastalLowlands();
+    auto visit = [&lowlands, cityID](GameCore::PlotCoord location) {
+        const auto* plot = GameCore::Context::Globals::EditMap()->GetPlot(location);
+        if (!plot || plot->GetCityAttributes().GetOwningCity() != cityID) return;
+
+        const int plotIndex = plot->GetIndex();
+        if (lowlands.IsFlooded(plotIndex)) lowlands.SetFlooded(plotIndex, false);
+    };
+    lowlands.EnumerateCityCoastalLowlands(cityID, visit);
 }
 
 // Linux XP2 RVA 0x2defe80
