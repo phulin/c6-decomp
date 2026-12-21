@@ -63,7 +63,7 @@ const char * Leader::GetLeaderType() const { return m_LeaderType.c_str(); }
 
 // Linux XP2 RVA 0x214f660
 const char * Leader::GetOperationList() const {
-    return m_OperationList ? m_OperationList.Get().c_str() : nullptr;
+    return m_OperationList.IsValid() ? m_OperationList.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x214f690
@@ -77,13 +77,19 @@ void Leader::SetInheritFrom(const char * inheritFrom) {
 
 // Linux XP2 RVA 0x22013b0
 void Leader::SetLeaderType(const char * leaderType) {
-    m_LeaderType = leaderType ? leaderType : "";
-    m_LeaderTypeHash = leaderType ? GameCore::Utilities::MakeHash(leaderType) : 0;
+    if (leaderType) {
+        m_LeaderType = leaderType;
+        m_LeaderTypeHash = GameCore::Utilities::MakeHash(leaderType);
+    } else {
+        m_LeaderType.Empty();
+        m_LeaderTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x22013f0
 void Leader::SetName(const char * name) {
-    m_Name = name ? name : "";
+    if (name) m_Name = name;
+    else m_Name.Empty();
 }
 
 // Linux XP2 RVA 0x2201410
@@ -94,7 +100,8 @@ void Leader::SetOperationList(const char * operationList) {
 
 // Linux XP2 RVA 0x2201470
 void Leader::SetSex(const char * sex) {
-    m_Sex = sex ? sex : "";
+    if (sex) m_Sex = sex;
+    else m_Sex.Empty();
 }
 
 // Linux XP2 RVA 0x22993f0
