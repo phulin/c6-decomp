@@ -8,13 +8,13 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Processor.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "String/BasicT.inl"
 
 namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2667940
 bool Manager::ObserverCanSeePlayer(GameCore::PlayerTypes ePlayer) const {
-    const auto observer = GetLocalObserver();
-    return observer == ePlayer || static_cast<int>(observer) == 1000;
+    return m_eLocalObserver == ePlayer || static_cast<int>(m_eLocalObserver) == 1000;
 }
 
 } // namespace GameCore::Player
@@ -94,6 +94,11 @@ namespace GameCore::Player {
 
 static Manager* ms_pkInstance;
 
+// Linux XP2 RVA 0x2b51640
+Manager::~Manager() {
+    if (ms_pkInstance == this) ms_pkInstance = nullptr;
+}
+
 // Linux XP2 RVA 0x1fcc1b0
 Instance & Manager::GetPlayer(PlayerTypes ePlayer) {
     return *m_aIDToPlayer[static_cast<int>(ePlayer)];
@@ -106,17 +111,17 @@ const Instance & Manager::GetPlayer(PlayerTypes ePlayer) const {
 
 // Linux XP2 RVA 0x2423430
 Instance & Manager::EditPlayer(PlayerTypes ePlayer) {
-    return GetPlayer(ePlayer);
+    return *m_aIDToPlayer[static_cast<int>(ePlayer)];
 }
 
 // Linux XP2 RVA 0x2003940
 const Instance * Manager::GetValidPlayer(PlayerTypes ePlayer) const {
-    return IsValid(ePlayer) ? &GetPlayer(ePlayer) : nullptr;
+    return IsValid(ePlayer) ? m_aIDToPlayer[static_cast<int>(ePlayer)] : nullptr;
 }
 
 // Linux XP2 RVA 0x2427d30
 Instance * Manager::EditValidPlayer(PlayerTypes ePlayer) {
-    return IsValid(ePlayer) ? &EditPlayer(ePlayer) : nullptr;
+    return IsValid(ePlayer) ? m_aIDToPlayer[static_cast<int>(ePlayer)] : nullptr;
 }
 
 // Linux XP2 RVA 0x2004680
@@ -146,9 +151,9 @@ List & Manager::EditTeamPlayers(TeamTypes eTeam) {
 
 // Linux XP2 RVA 0x2b52940
 const List * Manager::GetTeamPlayers(TeamTypes eTeam) const {
-    const auto& teams = GetTeamPlayersMap();
-    const auto it = teams.find(eTeam);
-    return it == teams.end() ? nullptr : &it->second;
+    const auto it = m_aTeamPlayersMap.find(eTeam);
+    if (it != m_aTeamPlayersMap.end()) return &it->second;
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x2b529b0
@@ -266,7 +271,7 @@ int Manager::GetAliveMajorsCount() const {
 
 // Linux XP2 RVA 0x20b9e00
 int Manager::GetWasEverAliveCount() const {
-    return static_cast<int>(m_aWasEverAlivePlayers.size());
+    return static_cast<int>(m_aWasEverAlivePlayerIDs.size());
 }
 
 // Linux XP2 RVA 0x20e0680
