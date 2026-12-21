@@ -242,3 +242,23 @@ bool Manager::ChangeGroupHiddenVisibilityCount(VisibilityGroup eGroup, PlayerTyp
 }
 
 } // namespace GameCore::Map::Player::Visibility
+
+namespace GameCore::Map::Player::Visibility {
+
+static Manager* ms_pkInstance;
+
+// Linux XP2 RVA 0x2bc14d0
+Manager::Manager()
+    : m_uiPlayerCount(0), m_pPlayerToIndex(nullptr),
+      m_iRevealedImprovementTypeLayerIndex(~0u), m_iRevealedResourceTypeLayerIndex(~0u),
+      m_iRevealedRouteTypeLayerIndex(~0u), m_bIsInitialized(false),
+      m_bDisabledVisibilityUpdateMessages(false) {
+    ms_pkInstance = this;
+}
+
+// Linux XP2 RVA 0x2bc5250
+GameCore::Map::Player::Visibility::Manager & Manager::GetInstance() {
+    return *ms_pkInstance;
+}
+
+} // namespace GameCore::Map::Player::Visibility

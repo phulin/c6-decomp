@@ -1,3 +1,7 @@
+#include "GameCore/PlayerCulture/Reflection/SlotValuePair.hpp"
+#include "Types/LinearAlloc/DefaultInline.inl"
+#include "GameCore/PlotCoord.hpp"
+#include "Types/Vector.inl"
 #include "GameCore/Map/Region/Chokepoint.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Map/Region/RegionSplitter.hpp"
@@ -14,7 +18,7 @@ void Chokepoint::Reset() { Uninitialize(); }
 namespace GameCore::Map::Region {
 
 // Linux XP2 RVA 0x2d02b70
-Chokepoint::Chokepoint() = default;
+Chokepoint::Chokepoint() : m_initialized(false), m_id(~0u) {}
 
 // Linux XP2 RVA 0x2d02bd0
 Chokepoint::~Chokepoint() = default;
@@ -53,3 +57,16 @@ const GameCore::PlotCoord & Region::Chokepoint::GetEnd() const {
 }
 
 } // namespace GameCore::Map
+
+namespace GameCore::Map::Region {
+
+// Linux XP2 RVA 0x2d02e90
+void Chokepoint::Uninitialize() {
+    m_initialized = false;
+    m_id = ~0u;
+    m_endPoints.clear();
+    m_joinedAreas.clear();
+    m_chokepoints.clear();
+}
+
+} // namespace GameCore::Map::Region

@@ -1,3 +1,4 @@
+#include "GameCore/Context/Globals.hpp"
 #include "GameCore/Map/Functions.hpp"
 #include "GameCore/Map/Area/Instance.hpp"
 #include "GameCore/AI/ValueManager.hpp"
@@ -136,3 +137,62 @@ void Area::Instance::SetBoundaries(const GameCore::Map::Area::Boundaries & newBo
 }
 
 } // namespace GameCore::Map
+
+namespace GameCore::Map::Area {
+
+void Instance::SetID(int id) { m_iID = id; }
+
+// Linux XP2 RVA 0x2cc5490
+bool Instance::HasNoFlatCoast() const {
+    return GetCoastalPlotCount() == GetCoastalHillMountainCount();
+}
+
+// Linux XP2 RVA 0x2d014a0
+int Instance::GetTotalResources() const {
+    unsigned total = 0;
+    for (int value : m_aiResourceCount) total += value;
+    return int(total);
+}
+
+// Linux XP2 RVA 0x2d01590
+int Instance::GetTotalImprovements() const {
+    unsigned total = 0;
+    for (int value : m_aiImprovementCount) total += value;
+    return int(total);
+}
+
+// Linux XP2 RVA 0x2d01600
+void Instance::GetTopAndBottomLatitudes(int * piTopLatitude, int * piBottomLatitude) const {
+    const auto* map = Context::Globals::GetMap();
+    const int height = map->GetGridHeight();
+    const bool vertical = !map->IsWrapX() && map->IsWrapY();
+    const int top = vertical ? m_Boundaries.m_iEastEdge : m_Boundaries.m_iNorthEdge;
+    const int bottom = vertical ? m_Boundaries.m_iWestEdge : m_Boundaries.m_iSouthEdge;
+    const int topPercent = int(top * 100u) / height;
+    const int bottomPercent = int(bottom * 100u) / height;
+    const int north = map->GetTopLatitude();
+    const int south = map->GetBottomLatitude();
+    const unsigned span = unsigned(north) - unsigned(south);
+    const auto latitude = [&](int percent) {
+        const int value = int(unsigned(south) + int(percent * span) / 100);
+        return value < 0 ? int(0u - value) : value;
+    };
+    if (piTopLatitude) *piTopLatitude = latitude(topPercent);
+    if (piBottomLatitude) *piBottomLatitude = latitude(bottomPercent);
+}
+
+// Linux XP2 RVA 0x2d016f0
+int Instance::GetAreaMaxLatitude() const {
+    int top, bottom;
+    GetTopAndBottomLatitudes(&top, &bottom);
+    return std::max(top, bottom);
+}
+
+// Linux XP2 RVA 0x2d01710
+int Instance::GetAreaMinLatitude() const {
+    int top, bottom;
+    GetTopAndBottomLatitudes(&top, &bottom);
+    return std::min(top, bottom);
+}
+
+} // namespace GameCore::Map::Area

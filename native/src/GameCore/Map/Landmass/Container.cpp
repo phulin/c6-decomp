@@ -1,3 +1,5 @@
+#include "GameCore/Map/Landmass/Instance.hpp"
+#include "RecycledIDContainer.inl"
 #include "GameCore/Map/Landmass/Container.hpp"
 
 namespace GameCore::Map {
@@ -52,3 +54,28 @@ GameCore::Map::Landmass::Instance * Landmass::Container::Next(int * pIterIdx, bo
 }
 
 } // namespace GameCore::Map
+
+namespace GameCore::Map::Landmass {
+
+// Linux XP2 RVA 0x2ceeb90
+Container::Container(Map::Instance* parent) : m_pkParent(parent) {
+    m_kLandmasses.Reserve(16);
+}
+
+// Linux XP2 RVA 0x2ceebd0
+int Container::GetCountOfSize(int iPlotCount, bool bMustBeLand) const {
+    int count = 0;
+    for (auto mass : m_kLandmasses)
+        if (mass.GetPlotCount() >= iPlotCount && (!bMustBeLand || !mass.IsWater())) ++count;
+    return count;
+}
+
+// Linux XP2 RVA 0x2ceee30
+GameCore::Map::Landmass::Instance * Container::Add() {
+    Instance* entry = nullptr;
+    const auto id = m_kLandmasses.Add(&entry);
+    entry->SetID(id);
+    return entry;
+}
+
+} // namespace GameCore::Map::Landmass

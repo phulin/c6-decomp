@@ -1,3 +1,5 @@
+#include "GameCore/Map/FeatureLayoutCache.hpp"
+#include "RecycledIDContainer.inl"
 #include "GameCore/Map/FeaturePlots.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Cache/Map/Instance.hpp"
@@ -23,5 +25,63 @@ namespace GameCore::Map {
 
 // Linux XP2 RVA 0x2a428e0
 FeaturePlots::~FeaturePlots() = default;
+
+} // namespace GameCore::Map
+
+namespace GameCore::Map {
+
+static FeatureLayoutCache ms_kFeatureLayoutCache;
+
+// Linux XP2 RVA 0x2a428c0
+FeaturePlots::FeaturePlots(Map::Instance* parent) : m_bInitialized(false), m_pkParent(parent) {
+    ms_kFeatureLayoutCache.Reserve(16);
+}
+
+// Linux XP2 RVA 0x2a42aa0
+const FeatureLayout* FeaturePlots::GetLayout(uint index) {
+    return ms_kFeatureLayoutCache.GetAtIndex(index);
+}
+
+// Linux XP2 RVA 0x2a42ab0
+FeatureLayout* FeaturePlots::EditLayout(uint index) {
+    return ms_kFeatureLayoutCache.GetAtIndex(index);
+}
+
+// Linux XP2 RVA 0x2a42ac0
+uint FeaturePlots::AllocateLayout() {
+    FeatureLayout* layout;
+    return ms_kFeatureLayoutCache.Add(&layout) & 0xffffu;
+}
+
+// Linux XP2 RVA 0x2a42a60
+void FeaturePlots::DeallocateLayout(uint index) {
+    if (!index) return;
+    if (auto* layout = ms_kFeatureLayoutCache.GetAtIndex(index)) {
+        layout->Clear();
+        ms_kFeatureLayoutCache.Remove(index);
+    }
+}
+
+// Linux XP2 RVA 0x2a428f0
+bool FeaturePlots::Initialize() {
+    if (!m_bInitialized) {
+        ms_kFeatureLayoutCache.Clear();
+        ms_kFeatureLayoutCache.AddAt(EMPTY_FEATURE_LAYOUT);
+        m_bInitialized = true;
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2a42930
+void FeaturePlots::Uninitialize() {
+    if (!m_bInitialized) return;
+    m_bInitialized = false;
+    ms_kFeatureLayoutCache.Clear();
+}
+
+// Linux XP2 RVA 0x2a42950
+const GameCore::Map::FeatureLayout * FeaturePlots::GetLayoutIndex(uint uiIndex) const {
+    return uiIndex ? ms_kFeatureLayoutCache.GetAtIndex(uiIndex) : nullptr;
+}
 
 } // namespace GameCore::Map

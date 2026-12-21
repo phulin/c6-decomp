@@ -1,3 +1,5 @@
+#include "GameCore/Map/Functions.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/Route/Portal/AreaInstance.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Map/Area/Instance.hpp"
@@ -27,3 +29,18 @@ const GameCore::Map::Route::Portal::AreaInstance::AreaArray & Route::Portal::Are
 }
 
 } // namespace GameCore::Map
+
+namespace GameCore::Map::Route::Portal {
+
+// Linux XP2 RVA 0x2bcf980
+void AreaInstance::AttachAreas() {
+    const auto& map = Map::GetInstance();
+    for (int index : m_aSourcePlots) {
+        const auto* plot = map.GetPlot(index);
+        if (!plot) continue;
+        const auto* area = plot->GetArea();
+        if (area->IsMountains() && !LinksArea(area)) AddArea(area);
+    }
+}
+
+} // namespace GameCore::Map::Route::Portal

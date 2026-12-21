@@ -1,3 +1,5 @@
+#include "FixedPointT.inl"
+#include "GameCore/TPlotCoord2.inl"
 #include "GameCore/Map/RegionCell.hpp"
 #include "GameCore/Map/MapAnalysis.hpp"
 #include "GameCore/Map/Region/RegionSplitter.hpp"
@@ -14,7 +16,8 @@ RegionCell::RegionCell(GameCore::Map::RegionCell && other) {
 namespace GameCore::Map {
 
 // Linux XP2 RVA 0x2cf4d20
-RegionCell::RegionCell() = default;
+RegionCell::RegionCell()
+    : m_radius(0.0f), m_isRegion(false), m_isChokePoint(false), m_hasBeenPruned(false) {}
 
 } // namespace GameCore::Map
 
@@ -73,6 +76,66 @@ void RegionCell::MarkPruned() {
 // Linux XP2 RVA 0x2cfc780
 bool RegionCell::HasBeenPruned() const {
     return m_hasBeenPruned;
+}
+
+} // namespace GameCore::Map
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2cf4d90
+RegionCell::~RegionCell() = default;
+
+// Linux XP2 RVA 0x2cf4e50
+GameCore::Map::RegionCell & RegionCell::operator=(GameCore::Map::RegionCell && rhs) {
+    if (this == &rhs) return *this;
+    m_hexCoord = rhs.m_hexCoord;
+    m_radius = rhs.m_radius;
+    m_regionFaces = std::move(rhs.m_regionFaces);
+    m_linkedCells = std::move(rhs.m_linkedCells);
+    m_chokePointCells = std::move(rhs.m_chokePointCells);
+    m_isRegion = rhs.m_isRegion;
+    m_isChokePoint = rhs.m_isChokePoint;
+    m_hasBeenPruned = rhs.m_hasBeenPruned;
+    return *this;
+}
+
+// Linux XP2 RVA 0x2cf51c0
+void RegionCell::ChangeChokePoint(int from, int to) {
+    for (uint i = 0; i < m_chokePointCells.size(); i += 2) {
+        auto& a = m_chokePointCells[i];
+        auto& b = m_chokePointCells[i + 1];
+        if (a == from && b != to) a = to;
+        if (b == from && a != to) b = to;
+    }
+}
+
+// Linux XP2 RVA 0x2cf5270
+void RegionCell::RemoveLink(int link) {
+    for (auto it = m_linkedCells.begin(); it != m_linkedCells.end();) {
+        if (*it == link) {
+            it = m_linkedCells.erase(it);
+        } else {
+            if (*it > link) --*it;
+            ++it;
+        }
+    }
+    for (uint i = 0; i < m_chokePointCells.size();) {
+        if (m_chokePointCells[i] == link || m_chokePointCells[i + 1] == link) {
+            m_chokePointCells.erase(m_chokePointCells.begin() + i + 1);
+            m_chokePointCells.erase(m_chokePointCells.begin() + i);
+        } else {
+            if (m_chokePointCells[i] > link) --m_chokePointCells[i];
+            if (m_chokePointCells[i + 1] > link) --m_chokePointCells[i + 1];
+            i += 2;
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2cfc740
+void RegionCell::MakeChokePoint(int regionA, int regionB) {
+    m_isChokePoint = true;
+    m_chokePointCells.push_back(regionA);
+    m_chokePointCells.push_back(regionB);
 }
 
 } // namespace GameCore::Map
