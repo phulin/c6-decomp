@@ -1,9 +1,18 @@
 #include "GameCore/Diplomacy/Statement/Instance.inl"
 #include "Data/TypedVariantManager.hpp"
+#include "Data/TypedVariantVectorMap.hpp"
 #include "Data/VariantModifierType.hpp"
 #include "Data/VariantValueType.hpp"
 #include "GameCore/Diplomacy/Action/StatementResult.hpp"
+#include "GameCore/Context/Globals.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"
+#include "GameCore/Diplomacy/Session/Instance.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Notification/Functions.hpp"
+#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "GameCore/Reporting/Notification/Type.hpp"
+#include "Localization/String.hpp"
+#include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"
 
@@ -70,6 +79,70 @@ InitiatorTypes::Type Instance::GetInitiatorType() const {
     return players.GetPlayer(GetInitiator()).IsHuman() ? InitiatorTypes::Type::HUMAN : InitiatorTypes::Type::AI;
 }
 
+// Linux XP2 RVA 0x29181c0
+void Instance::Process(GameCore::Diplomacy::Session::Instance* pkSession) {
+    if (GetResponseType() == ResponseTypes::Type::INITIAL) {
+        auto& players = Player::Manager::GetInstance();
+        if (players.GetPlayer(GetToPlayer()).IsHuman() &&
+            GetFromPlayer() == GameCore::Context::Globals::GetLocalPlayer()) {
+            Manager::CloseSession(GetSessionID());
+            return;
+        }
+    }
+    if (GetToPlayer() != GameCore::Context::Globals::GetLocalPlayer()) return;
+
+    ParameterMap kParameters;
+    ToVariants(kParameters, pkSession);
+    GameCore::Reporting::Event::Send(0xfc731e25u, kParameters);
+}
+
+// Linux XP2 RVA 0x2918290
+void Instance::ToVariants(ParameterMap& kMap, const GameCore::Diplomacy::Session::Instance* pkSession) const {
+    kMap.SetVariant(0xbaef29beu, static_cast<uint>(m_eType));
+    kMap.SetVariant(0x1226a98fu, static_cast<uint>(m_eSubType));
+    kMap.SetVariant(0x381588cbu, static_cast<int>(m_eInitiator));
+    kMap.SetVariant(0x9c594affu, static_cast<int>(m_eFromPlayer));
+    kMap.SetVariant(0x18383f56u, static_cast<int>(m_eToPlayer));
+    kMap.SetVariant(0x7f30e862u, m_idSession);
+    kMap.SetVariant(0xb387e941u, static_cast<uint>(m_eFromPlayerMood));
+    kMap.SetVariant(0x47ed08aau, static_cast<uint>(m_eToPlayerMood));
+    kMap.SetVariant(0x9bba1fc1u, static_cast<uint>(m_eResponseType));
+    kMap.SetVariant(0xec12c74au, static_cast<uint>(m_xAiStateInformation.iStatementReasonHash));
+    kMap.SetVariant(0xaa26a82au, m_xAiStateInformation.iModifierHash);
+    if (pkSession) {
+        const auto* previous = pkSession->GetResponseStatement(m_eToPlayer);
+        kMap.SetVariant(0x27035944u, !previous || previous->GetType() != m_eType);
+        kMap.SetVariant(0x9ec5f4e8u,
+                        pkSession->GetStatementCount(m_eToPlayer, GameCore::Diplomacy::ANY_DIRECTION));
+    }
+}
+
+// Linux XP2 RVA 0x2918420
+void Instance::FromVariants(const ParameterMap& kMap) {
+    if (const auto* value = kMap.FindVariant(0xbaef29beu))
+        m_eType = static_cast<Types::Type>(static_cast<uint>(*value));
+    if (kMap.FindVariant(0x1226a98fu))
+        m_eSubType = static_cast<SubTypes::Type>(static_cast<uint>(kMap.GetVariant(0x1226a98fu)));
+    if (kMap.FindVariant(0x381588cbu))
+        m_eInitiator = static_cast<PlayerTypes>(static_cast<int>(kMap.GetVariant(0x381588cbu)));
+    if (const auto* value = kMap.FindVariant(0x9c594affu))
+        m_eFromPlayer = static_cast<PlayerTypes>(static_cast<int>(*value));
+    if (const auto* value = kMap.FindVariant(0x18383f56u))
+        m_eToPlayer = static_cast<PlayerTypes>(static_cast<int>(*value));
+    if (const auto* value = kMap.FindVariant(0x7f30e862u))
+        m_idSession = static_cast<GameCore::Diplomacy::SessionID>(static_cast<uint>(*value));
+    if (const auto* value = kMap.FindVariant(0xb387e941u))
+        m_eFromPlayerMood = static_cast<MoodTypes::Type>(static_cast<uint>(*value));
+    if (const auto* value = kMap.FindVariant(0x47ed08aau))
+        m_eToPlayerMood = static_cast<MoodTypes::Type>(static_cast<uint>(*value));
+    if (const auto* value = kMap.FindVariant(0x9bba1fc1u))
+        m_eResponseType = static_cast<ResponseTypes::Type>(static_cast<uint>(*value));
+    if (const auto* value = kMap.FindVariant(0xec12c74au))
+        m_xAiStateInformation.iStatementReasonHash = static_cast<AI::AiReasonTypes::Type>(static_cast<uint>(*value));
+    if (const auto* value = kMap.FindVariant(0xaa26a82au))
+        m_xAiStateInformation.iModifierHash = static_cast<uint>(*value);
+}
+
 // Linux XP2 RVA 0x29185b0
 Instance* Instance::MakeResponse(ResponseTypes::Type eResponseType) const { return MakeResponse(eResponseType, m_eSubType, nullptr); }
 
@@ -92,6 +165,24 @@ Instance* Instance::MakeResponse(ResponseTypes::Type eResponseType, SubTypes::Ty
 
 // Linux XP2 RVA 0x2918630
 void Instance::SendResultAction() { Manager::SendAction(Action::StatementResult::Create(*this)); }
+
+// Linux XP2 RVA 0x2918640
+void Instance::SendNotification(const GameCore::Diplomacy::Session::Instance* pkSession, bool bIsProcessing) const {
+    if (bIsProcessing) return;
+
+    ParameterMap kParameters;
+    ToVariants(kParameters, pkSession);
+    Localization::String kMessage;
+    Localization::String kSummary;
+    if (GetNotificationText(kMessage, kSummary)) {
+        GameCore::Reporting::Notification::Send(GetToPlayer(), GameCore::Reporting::Notification::Type(0xe661da67u),
+                                                kMessage, kSummary, kParameters);
+    } else {
+        GameCore::Reporting::Notification::Send(GetToPlayer(), GameCore::Reporting::Notification::Type(0xe661da67u),
+                                                kParameters);
+    }
+    GameCore::Reporting::Notification::Manager::Edit().Update(GetToPlayer());
+}
 
 // Linux XP2 RVA 0x2918ae0
 void Instance::Register() {
