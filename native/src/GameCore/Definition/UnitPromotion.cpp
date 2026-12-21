@@ -59,12 +59,20 @@ const char * UnitPromotion::GetUnitPromotionType() const { return m_UnitPromotio
 
 // Linux XP2 RVA 0x221d940
 void UnitPromotion::SetDescription(const char * description) {
-    m_Description = description ? description : "";
+    if (description) {
+        m_Description = description;
+    } else {
+        m_Description.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x221d960
 void UnitPromotion::SetName(const char * name) {
-    m_Name = name ? name : "";
+    if (name) {
+        m_Name = name;
+    } else {
+        m_Name.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x221d980
@@ -82,8 +90,13 @@ void UnitPromotion::SetSpecialization(const char * specialization) {
 
 // Linux XP2 RVA 0x221da60
 void UnitPromotion::SetUnitPromotionType(const char * unitPromotionType) {
-    m_UnitPromotionType = unitPromotionType ? unitPromotionType : "";
-    m_UnitPromotionTypeHash = unitPromotionType ? GameCore::Utilities::MakeHash(unitPromotionType) : 0;
+    if (unitPromotionType) {
+        m_UnitPromotionType = unitPromotionType;
+        m_UnitPromotionTypeHash = GameCore::Utilities::MakeHash(unitPromotionType);
+    } else {
+        m_UnitPromotionType.Empty();
+        m_UnitPromotionTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231f0c0
@@ -103,7 +116,7 @@ const char * UnitPromotion::GetName() const {
 }
 
 // Linux XP2 RVA 0x2baa490
-const char * UnitPromotion::GetPromotionClass() const { return m_PromotionClass ? m_PromotionClass.Get().c_str() : nullptr; }
+const char * UnitPromotion::GetPromotionClass() const { return m_PromotionClass.IsValid() ? m_PromotionClass.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x22761c0
 UnitPromotion::UnitPromotion() = default;
