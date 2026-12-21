@@ -1,6 +1,7 @@
 #include "FixedPointT.inl"
 #include "GameEffects/Effects/DiplomacyCulturalId.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
@@ -14,6 +15,29 @@ bool GameEffects::Effects::DiplomacyCulturalId::SupportsRemove() const {
 }
 
 namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23abc90
+bool DiplomacyCulturalId::Apply(const GameEffects::PlayerReference & object, int modifierId) {
+    const auto & stats = object->GetStats();
+    int netCityGain = stats.GetNumCitiesAnnexed() - stats.GetNumCitiesRevolted();
+    if (netCityGain > m_netCityGainUpperBound)
+        netCityGain = m_netCityGainUpperBound;
+    if (m_netCityGainLowerBound >= netCityGain)
+        netCityGain = m_netCityGainLowerBound;
+    netCityGain *= m_netCityGainMultiplier;
+    SetModifierValue(netCityGain);
+    if (netCityGain)
+        DiplomacySimpleEffect::Apply(object, modifierId);
+    else
+        DiplomacySimpleEffect::Remove(object, modifierId);
+    return true;
+}
+
+// Linux XP2 RVA 0x23abd10
+bool DiplomacyCulturalId::Remove(const GameEffects::PlayerReference & object, int modifierId) {
+    DiplomacySimpleEffect::Remove(object, modifierId);
+    return true;
+}
 
 // Linux XP2 RVA 0x23abc70
 const char * DiplomacyCulturalId::GetTypeName() { return "EFFECT_DIPLOMACY_CULTURAL_ID"; }
