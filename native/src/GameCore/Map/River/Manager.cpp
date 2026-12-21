@@ -23,6 +23,7 @@
 #include "Platform/Memory.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include <algorithm>
 
 // Linux XP2 RVA 0x2de6430
 void GameCore::Map::River::Manager::Uninitialize() {
@@ -331,17 +332,13 @@ void Manager::InsertRiverEdge(int a, int b, int riverID, int index) {
     const int size = EditRiverModel().m_aRiverPlots.get().Size();
     if (a >= 0 && a < size) {
         const auto& ids = EditRiverModel().m_aRiverPlots.get()[a];
-        auto it = ids.begin();
-        const auto end = ids.end();
-        for (; it != end && *it != riverID; ++it) {}
-        if (it == ids.end()) EditRiverModel().m_aRiverPlots.edit()[a].push_back(riverID);
+        if (std::find(ids.begin(), ids.end(), riverID) == ids.end())
+            EditRiverModel().m_aRiverPlots.edit()[a].push_back(riverID);
     }
     if (b >= 0 && b < size) {
         const auto& ids = EditRiverModel().m_aRiverPlots.get()[b];
-        auto it = ids.begin();
-        const auto end = ids.end();
-        for (; it != end && *it != riverID; ++it) {}
-        if (it == ids.end()) EditRiverModel().m_aRiverPlots.edit()[b].push_back(riverID);
+        if (std::find(ids.begin(), ids.end(), riverID) == ids.end())
+            EditRiverModel().m_aRiverPlots.edit()[b].push_back(riverID);
     }
 }
 
@@ -351,26 +348,24 @@ void Manager::RemoveRiverEdge(int a, int b, int riverID) {
     if (!river || !river->RemoveEdge(a, b)) return;
     if (!river->ValidatePlotInRiver(a) && EditRiverModel().m_aRiverPlots.get().IsAllocated(a)) {
         auto& ids = EditRiverModel().m_aRiverPlots.edit()[a];
-        auto it = ids.begin();
-        const auto end = ids.end();
-        for (; it != end && *it != riverID; ++it) {}
+        auto it = std::find(ids.begin(), ids.end(), riverID);
         if (it != ids.end()) ids.erase(it);
     }
     if (!river->ValidatePlotInRiver(b) && EditRiverModel().m_aRiverPlots.get().IsAllocated(b)) {
         auto& ids = EditRiverModel().m_aRiverPlots.edit()[b];
-        auto it = ids.begin();
-        const auto end = ids.end();
-        for (; it != end && *it != riverID; ++it) {}
+        auto it = std::find(ids.begin(), ids.end(), riverID);
         if (it != ids.end()) ids.erase(it);
     }
 }
 
 // Linux XP2 RVA 0x2de66e0
 bool Manager::Write(Serialization::OStream& out) const {
-    out << GameCore::Map::River::RiverManager_CurrentVersion << GetRiverModel().m_NextRiverID;
+    out << GameCore::Map::River::RiverManager_CurrentVersion;
+    out << GetRiverModel().m_NextRiverID;
     out << static_cast<unsigned>(GetRiverModel().m_aRivers.size());
     for (const auto* river : GetRiverModel().m_aRivers) out << *river;
-    out << GetRiverModel().m_aRiverPlots << GetRiverModel().m_aRiverFloodPlains;
+    out << GetRiverModel().m_aRiverPlots;
+    out << GetRiverModel().m_aRiverFloodPlains;
     return true;
 }
 
