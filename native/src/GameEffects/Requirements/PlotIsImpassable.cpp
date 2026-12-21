@@ -37,7 +37,8 @@ const char* PlotIsImpassable::GetTypeName() {
 
 // Linux XP2 RVA 0x23c7b70
 RequirementState PlotIsImpassable::TestPlot(const GameCore::Map::Plot::Instance* plot) {
-    return plot && plot->IsImpassable() ? RequirementState::Met : RequirementState::NotMet;
+    if (plot && plot->IsImpassable()) return RequirementState::AlwaysMet;
+    return RequirementState::NeverMet;
 }
 
 } // namespace GameEffects::Requirements
