@@ -335,6 +335,11 @@ a copy of the declaration tree with a forward declaration for the two
 string-view aliases. For 1.11.03 it also included complete container
 element types. Those changes were specific to the experiment.
 
+The pinned headers use mutable iterators for list erase and splice.
+XP2 exports single and range erase at 0x2917cb0 and 0x28e40e0, and
+splice at 0x29b5750 and 0x29b5790. With const iterators, Clang adds a
+conversion and calls a different overload in diplomacy sessions.
+
 Both vector erase calls at 0x2ba62e0 and 0x2b242b0 match with mutable
 iterator parameters. The 1.11.03 snapshot also emits extra exception
 cleanup in the PlayerChoices constructor at 0x2994540. The last row

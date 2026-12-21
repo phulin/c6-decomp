@@ -25,6 +25,30 @@ def xp2_vector(header):
     header.write_text(text)
 
 
+def xp2_list(header):
+    """XP2 list erase (0x2917cb0, 0x28e40e0) and splice (0x29b5750)."""
+    original = header.read_text()
+    # The unequal-allocator splice paths call erase on the source list.
+    lines = original.splitlines(keepends=True)
+    declarations = [i for i, line in enumerate(lines) if "splice(" in line and "iterator position," in line]
+    if len(declarations) != 12:
+        raise ValueError("Unexpected EASTL list splice signatures")
+    for i in declarations:
+        lines[i] = lines[i].replace("const_iterator", "iterator")
+    text = "".join(lines)
+    for old in ("erase(const_iterator position)", "erase(const_iterator first, const_iterator last)",
+                "erase(const_reverse_iterator position)",
+                "erase(const_reverse_iterator first, reverse_iterator last)",
+                "const_iterator itLastBase(", "const_iterator itFirstBase(",
+                "erase(const_iterator((ListNodeBase*)pNode)"):
+        new = old.replace("const_", "")
+        if old not in text and new not in text:
+            raise ValueError(f"Unexpected EASTL list signature: {old}")
+        text = text.replace(old, new)
+    if text != original:
+        header.write_text(text)
+
+
 def xp2_string_view(header):
     """XP2 stores [begin, end) and compares lengths after common prefixes."""
     text = header.read_text()
@@ -101,5 +125,6 @@ if __name__ == "__main__":
         source.extractall(CACHE, filter="data")
     for header in ("vector.h", "vector_map.h"):
         xp2_vector(INCLUDE / "EASTL" / header)
+    xp2_list(INCLUDE / "EASTL/list.h")
     xp2_string_view(INCLUDE / "EASTL/string_view.h")
     print(INCLUDE)
