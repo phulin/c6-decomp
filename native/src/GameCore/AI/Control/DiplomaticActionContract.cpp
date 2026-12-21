@@ -1,3 +1,8 @@
+#include "FAutoVariableAccess.inl"
+#include "GameCore/Definition/DefinitionCollection.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definitions/Functions.hpp"
+#include "Serialization/FieldStreams.inl"
 #include "GameCore/AI/Control/DiplomaticActionContract.hpp"
 #include "GameCore/AI/Control/Handle.hpp"
 #include "GameCore/AI/Diplomatic.hpp"
@@ -24,6 +29,25 @@ GameCore::AI::Control::Handle DiplomaticActionContract::Initialize(GameCore::Pla
     m_enemy.edit() = enemy;
     m_action.edit() = action;
     return InitializeBase(player, owner, priority);
+}
+
+// Linux XP2 RVA 0x200d2a0
+void DiplomaticActionContract::Read(Serialization::IStream& stream) {
+    Contract::Read(stream);
+    unsigned version;
+    stream >> version;
+    stream >> m_enemy;
+    m_action = DiplomaticActions(Serialization::ReadHashToIndexVersioned(
+        stream, Definitions::GetDiplomaticActionDefinitions(), version, 2, -1));
+    if (version <= 1) stream >> m_action;
+}
+
+// Linux XP2 RVA 0x200d330
+void DiplomaticActionContract::Write(Serialization::OStream& stream) const {
+    Contract::Write(stream);
+    stream << 2u;
+    stream << m_enemy;
+    Serialization::WriteIndexToHash(stream, static_cast<unsigned>(m_action.get()), Definitions::GetDiplomaticActionDefinitions());
 }
 
 } // namespace GameCore::AI::Control

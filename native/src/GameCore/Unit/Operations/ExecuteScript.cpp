@@ -1,3 +1,5 @@
+#include "Data/VariantSerializationOptions.hpp"
+#include "Serialization/FieldStreams.inl"
 #include "GameCore/Unit/Operations/ExecuteScript.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 
@@ -36,6 +38,21 @@ ExecuteScript::ClassParameters * ExecuteScript::EditParameters(SharedParameters:
 // Linux XP2 RVA 0x2d9d770
 const ExecuteScript::ClassParameters * ExecuteScript::GetParameters(const SharedParameters::Instance * pkParameters) const {
     return static_cast<const ClassParameters *>(pkParameters);
+}
+
+// Linux XP2 RVA 0x2d9d1b0
+bool ExecuteScript::ClassParameters::Read(Serialization::IStream& in) {
+    int version;
+    in >> version >> uiModifiers;
+    kParameters.Unserialize(in, nullptr);
+    return true;
+}
+
+// Linux XP2 RVA 0x2d9d160
+bool ExecuteScript::ClassParameters::Write(Serialization::OStream& out) const {
+    out << 1 << uiModifiers;
+    kParameters.Serialize(out, Data::VariantSerializationOptions::SaveKeyNames);
+    return true;
 }
 
 } // namespace GameCore::Unit::Operations

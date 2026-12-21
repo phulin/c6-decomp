@@ -1,3 +1,4 @@
+#include "Serialization/FieldStreams.inl"
 #include "GameCore/Map/Feature/Manager.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Game/Functions.hpp"
@@ -247,6 +248,13 @@ void Manager::AddIce(int iPlotIndex, RandomEventTypes eIceLossEvent) {
     m_aIcePlots.edit().push_back(ice);
     if (eIceLossEvent != RandomEventTypes{-1})
         if (auto* plot = Map::EditInstance().EditPlot(iPlotIndex)) plot->SetFeatureAsVolatile(true);
+}
+
+// Linux XP2 RVA 0x2dd35a0
+bool Manager::Write(Serialization::OStream& out) const {
+    out << 7 << m_aPlotExtraYields << m_aVolcanoes << m_aNaturalWonderVolcanoes
+        << m_aVolcanoPlots << m_aIcePlots;
+    return true;
 }
 
 } // namespace GameCore::Map::Feature

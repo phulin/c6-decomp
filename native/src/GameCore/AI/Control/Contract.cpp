@@ -1,3 +1,4 @@
+#include "Serialization/FieldStreams.inl"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/AI/Control/Contract.hpp"
 #include "FAutoArchive.hpp"
@@ -220,3 +221,23 @@ int GameCore::AI::Control::Contract::TimeEstimate() const { return m_timeEstimat
 
 // Linux XP2 RVA 0x200d8d0
 GameCore::PlayerTypes GameCore::AI::Control::Contract::GetPlayer() const { return m_player.get(); }
+
+namespace GameCore::AI::Control {
+
+// Linux XP2 RVA 0x2018be0
+void Contract::Read(Serialization::IStream& stream) {
+    unsigned version;
+    stream >> version >> m_status >> m_player >> m_priority;
+    Serialization::ReadVersioned(stream, m_timeLimit, version, 3, -1);
+    Serialization::ReadVersioned(stream, m_timeEstimate, version, 2, -1);
+    stream >> m_id >> m_owner >> m_extraPresentValue;
+    InitArchive();
+}
+
+// Linux XP2 RVA 0x2018cc0
+void Contract::Write(Serialization::OStream& stream) const {
+    stream << 3u << m_status << m_player << m_priority << m_timeLimit << m_timeEstimate
+           << m_id << m_owner << m_extraPresentValue;
+}
+
+} // namespace GameCore::AI::Control

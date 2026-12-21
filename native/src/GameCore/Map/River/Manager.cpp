@@ -1,3 +1,4 @@
+#include "Serialization/FieldStreams.inl"
 #include "GameCore/Map/River/Manager.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "FAutoVariableAccess.inl"
@@ -343,6 +344,15 @@ void Manager::RemoveRiverEdge(int a, int b, int riverID) {
         auto it = eastl::find(ids.begin(), ids.end(), riverID);
         if (it != ids.end()) ids.erase(it);
     }
+}
+
+// Linux XP2 RVA 0x2de66e0
+bool Manager::Write(Serialization::OStream& out) const {
+    out << 4 << GetRiverModel().m_NextRiverID;
+    out << static_cast<unsigned>(GetRiverModel().m_aRivers.size());
+    for (const auto* river : GetRiverModel().m_aRivers) out << *river;
+    out << GetRiverModel().m_aRiverPlots << GetRiverModel().m_aRiverFloodPlains;
+    return true;
 }
 
 } // namespace GameCore::Map::River

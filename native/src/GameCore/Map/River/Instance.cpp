@@ -1,3 +1,4 @@
+#include "Serialization/FieldStreams.inl"
 #include "GameCore/Map/River/Instance.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Functions.hpp"
@@ -224,6 +225,23 @@ bool Instance::RemovePlot(int iPlotIndex) {
     if (it == m_aPlotIndices.end()) return false;
     m_aPlotIndices.erase(it);
     return true;
+}
+
+// Linux XP2 RVA 0x2de3ee0
+void Instance::Write(Serialization::OStream& out) const {
+    out << 4 << m_eRiver << m_iRiverID << m_aPlotIndices << m_aFloodplainIndices
+        << m_uiDiscoveringCivHash << m_szCustomName << m_aFloods << m_aRiverEdgeList
+        << m_floodPeriodsBySeverity << m_floodChanceBySeverity;
+}
+
+// Linux XP2 RVA 0x2de3fa0
+void Instance::Read(Serialization::IStream& in) {
+    int version;
+    in >> version >> m_eRiver >> m_iRiverID >> m_aPlotIndices >> m_aFloodplainIndices
+       >> m_uiDiscoveringCivHash >> m_szCustomName >> m_aFloods;
+    if (version >= 4) in >> m_aRiverEdgeList;
+    Serialization::ReadVersioned(in, m_floodPeriodsBySeverity, version, 2, m_floodPeriodsBySeverity);
+    Serialization::ReadVersioned(in, m_floodChanceBySeverity, version, 2, m_floodChanceBySeverity);
 }
 
 } // namespace GameCore::Map::River
