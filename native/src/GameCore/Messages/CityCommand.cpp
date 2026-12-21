@@ -4,6 +4,7 @@
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include "GameCore/Messages/BaseMessage.inl"
 
 // Linux XP2 RVA 0x2d21440
 bool GameCore::Messages::CityCommand::GetUnreadiesTurn() const {
@@ -13,6 +14,9 @@ bool GameCore::Messages::CityCommand::GetUnreadiesTurn() const {
 namespace GameCore::Messages {
 
 const char* CityCommand::ms_szIntanceName = "CityCommand";
+
+// Linux XP2 RVA 0x2d21010
+CityCommand::CityCommand() : BaseMessage(HashValue, GetInstanceName()) {}
 
 // Linux XP2 RVA 0x2d21350
 const char * CityCommand::GetInstanceName() { return ms_szIntanceName; }
