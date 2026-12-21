@@ -6,9 +6,11 @@
 #include "GameCore/Game/Climate/Manager.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Player/Visibility/Manager.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Tag/Repository.hpp"
 #include "GameEffects/Effects/AddBelief.hpp"
 #include "GameEffects/Effects/AddUpgradeMilitaryFormationOnCityConquest.hpp"
@@ -53,6 +55,12 @@ const char * ExploreEntireMap::GetTypeName() { return "EFFECT_EXPLORE_ENTIRE_MAP
 
 // Linux XP2 RVA 0x2369820
 void ExploreEntireMap::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2369830
+bool ExploreEntireMap::Apply(GameEffects::PlayerReference object) {
+    GameCore::Context::Globals::EditPlayerVisibility().RevealAllPlots(object->GetID());
+    return false;
+}
 
 // Linux XP2 RVA 0x2369860
 bool ExploreEntireMap::Remove(GameEffects::PlayerReference object) { return false; }
