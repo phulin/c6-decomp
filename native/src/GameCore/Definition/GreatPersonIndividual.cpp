@@ -303,29 +303,42 @@ void GreatPersonIndividual::SetBirthNameTextOverride(const char * birthNameTextO
 
 // Linux XP2 RVA 0x21fcbb0
 void GreatPersonIndividual::SetEraType(const char * eraType) {
-    m_EraType = eraType ? eraType : "";
+    if (eraType) m_EraType = eraType;
+    else m_EraType.Empty();
 }
 
 // Linux XP2 RVA 0x21fcbd0
 void GreatPersonIndividual::SetGender(const char * gender) {
-    m_Gender = gender ? gender : "";
-    m_GenderHash = gender ? GameCore::Utilities::MakeHash(gender) : 0;
+    if (gender) {
+        m_Gender = gender;
+        m_GenderHash = GameCore::Utilities::MakeHash(gender);
+    } else {
+        m_Gender.Empty();
+        m_GenderHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x21fcc10
 void GreatPersonIndividual::SetGreatPersonClassType(const char * greatPersonClassType) {
-    m_GreatPersonClassType = greatPersonClassType ? greatPersonClassType : "";
+    if (greatPersonClassType) m_GreatPersonClassType = greatPersonClassType;
+    else m_GreatPersonClassType.Empty();
 }
 
 // Linux XP2 RVA 0x21fcc30
 void GreatPersonIndividual::SetGreatPersonIndividualType(const char * greatPersonIndividualType) {
-    m_GreatPersonIndividualType = greatPersonIndividualType ? greatPersonIndividualType : "";
-    m_GreatPersonIndividualTypeHash = greatPersonIndividualType ? GameCore::Utilities::MakeHash(greatPersonIndividualType) : 0;
+    if (greatPersonIndividualType) {
+        m_GreatPersonIndividualType = greatPersonIndividualType;
+        m_GreatPersonIndividualTypeHash = GameCore::Utilities::MakeHash(greatPersonIndividualType);
+    } else {
+        m_GreatPersonIndividualType.Empty();
+        m_GreatPersonIndividualTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x21fcc70
 void GreatPersonIndividual::SetName(const char * name) {
-    m_Name = name ? name : "";
+    if (name) m_Name = name;
+    else m_Name.Empty();
 }
 
 // Linux XP2 RVA 0x2295fa0
@@ -361,7 +374,7 @@ const char * GreatPersonIndividual::GetGreatPersonIndividualType() const { retur
 const GameCore::Definition::District * GreatPersonIndividual::GetActionRequiresCompletedDistrictReference() const { return m_ActionRequiresCompletedDistrictReference; }
 
 // Linux XP2 RVA 0x242fa20
-const char * GreatPersonIndividual::GetActionRequiresMilitaryUnitDomain() const { return m_ActionRequiresMilitaryUnitDomain ? m_ActionRequiresMilitaryUnitDomain.Get().c_str() : nullptr; }
+const char * GreatPersonIndividual::GetActionRequiresMilitaryUnitDomain() const { return m_ActionRequiresMilitaryUnitDomain.IsValid() ? m_ActionRequiresMilitaryUnitDomain.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x29074b0
 const char * GreatPersonIndividual::GetGreatPersonClassType() const {
@@ -375,55 +388,55 @@ const char * GreatPersonIndividual::GetName() const { return m_Name.c_str(); }
 const GameCore::Definition::GreatPersonClass * GreatPersonIndividual::GetGreatPersonClassReference() const { return m_GreatPersonClassReference; }
 
 // Linux XP2 RVA 0x29d3d40
-const char * GreatPersonIndividual::GetActionNameTextOverride() const { return m_ActionNameTextOverride ? m_ActionNameTextOverride.Get().c_str() : nullptr; }
+const char * GreatPersonIndividual::GetActionNameTextOverride() const { return m_ActionNameTextOverride.IsValid() ? m_ActionNameTextOverride.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x29d3d90
 bool GreatPersonIndividual::IsActionRequiresUnownedTile() const { return m_ActionRequiresUnownedTile; }
 
 // Linux XP2 RVA 0x29d3e20
-const char * GreatPersonIndividual::GetActionRequiresCityGreatWorkObjectType() const { return m_ActionRequiresCityGreatWorkObjectType ? m_ActionRequiresCityGreatWorkObjectType.Get().c_str() : nullptr; }
+const char * GreatPersonIndividual::GetActionRequiresCityGreatWorkObjectType() const { return m_ActionRequiresCityGreatWorkObjectType.IsValid() ? m_ActionRequiresCityGreatWorkObjectType.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x29d3e50
 const GameCore::Definition::GreatWorkObjectType * GreatPersonIndividual::GetActionRequiresCityGreatWorkObjectTypeReference() const { return m_ActionRequiresCityGreatWorkObjectTypeReference; }
 
 // Linux XP2 RVA 0x29d3e80
-const char * GreatPersonIndividual::GetActionRequiresCompletedDistrictType() const { return m_ActionRequiresCompletedDistrictType ? m_ActionRequiresCompletedDistrictType.Get().c_str() : nullptr; }
+const char * GreatPersonIndividual::GetActionRequiresCompletedDistrictType() const { return m_ActionRequiresCompletedDistrictType.IsValid() ? m_ActionRequiresCompletedDistrictType.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x29d3ec0
 bool GreatPersonIndividual::IsActionRequiresIncompleteWonder() const { return m_ActionRequiresIncompleteWonder; }
 
 // Linux XP2 RVA 0x29d3ee0
-const char * GreatPersonIndividual::GetActionRequiresOnOrAdjacentFeatureType() const { return m_ActionRequiresOnOrAdjacentFeatureType ? m_ActionRequiresOnOrAdjacentFeatureType.Get().c_str() : nullptr; }
+const char * GreatPersonIndividual::GetActionRequiresOnOrAdjacentFeatureType() const { return m_ActionRequiresOnOrAdjacentFeatureType.IsValid() ? m_ActionRequiresOnOrAdjacentFeatureType.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x29d3f10
 const GameCore::Definition::Feature * GreatPersonIndividual::GetActionRequiresOnOrAdjacentFeatureTypeReference() const { return m_ActionRequiresOnOrAdjacentFeatureTypeReference; }
 
 // Linux XP2 RVA 0x29d3f30
-const char * GreatPersonIndividual::GetActionRequiresUnitMilitaryFormation() const { return m_ActionRequiresUnitMilitaryFormation ? m_ActionRequiresUnitMilitaryFormation.Get().c_str() : nullptr; }
+const char * GreatPersonIndividual::GetActionRequiresUnitMilitaryFormation() const { return m_ActionRequiresUnitMilitaryFormation.IsValid() ? m_ActionRequiresUnitMilitaryFormation.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x29d3fa0
-const char * GreatPersonIndividual::GetActionRequiresNearbyUnitWithTagA() const { return m_ActionRequiresNearbyUnitWithTagA ? m_ActionRequiresNearbyUnitWithTagA.Get().c_str() : nullptr; }
+const char * GreatPersonIndividual::GetActionRequiresNearbyUnitWithTagA() const { return m_ActionRequiresNearbyUnitWithTagA.IsValid() ? m_ActionRequiresNearbyUnitWithTagA.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x29d3fd0
-const char * GreatPersonIndividual::GetActionRequiresNearbyUnitWithTagB() const { return m_ActionRequiresNearbyUnitWithTagB ? m_ActionRequiresNearbyUnitWithTagB.Get().c_str() : nullptr; }
+const char * GreatPersonIndividual::GetActionRequiresNearbyUnitWithTagB() const { return m_ActionRequiresNearbyUnitWithTagB.IsValid() ? m_ActionRequiresNearbyUnitWithTagB.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x29d4020
-const char * GreatPersonIndividual::GetActionRequiresMissingBuildingType() const { return m_ActionRequiresMissingBuildingType ? m_ActionRequiresMissingBuildingType.Get().c_str() : nullptr; }
+const char * GreatPersonIndividual::GetActionRequiresMissingBuildingType() const { return m_ActionRequiresMissingBuildingType.IsValid() ? m_ActionRequiresMissingBuildingType.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x29d4050
 const GameCore::Definition::Building * GreatPersonIndividual::GetActionRequiresMissingBuildingTypeReference() const { return m_ActionRequiresMissingBuildingTypeReference; }
 
 // Linux XP2 RVA 0x29d4080
-const char * GreatPersonIndividual::GetActionEffectTextOverride() const { return m_ActionEffectTextOverride ? m_ActionEffectTextOverride.Get().c_str() : nullptr; }
+const char * GreatPersonIndividual::GetActionEffectTextOverride() const { return m_ActionEffectTextOverride.IsValid() ? m_ActionEffectTextOverride.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x29d40b0
 const char * GreatPersonIndividual::GetBirthNameTextOverride() const {
-    return m_BirthNameTextOverride ? m_BirthNameTextOverride.Get().c_str() : nullptr;
+    return m_BirthNameTextOverride.IsValid() ? m_BirthNameTextOverride.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x29d40e0
 const char * GreatPersonIndividual::GetBirthEffectTextOverride() const {
-    return m_BirthEffectTextOverride ? m_BirthEffectTextOverride.Get().c_str() : nullptr;
+    return m_BirthEffectTextOverride.IsValid() ? m_BirthEffectTextOverride.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x29d41a0
