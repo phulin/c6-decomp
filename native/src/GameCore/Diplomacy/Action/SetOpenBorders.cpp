@@ -28,7 +28,6 @@ void SetOpenBorders::Process() {
         return;
 
     if (m_bState) {
-        GameCore::Diplomacy::Deal::ProposalAction result;
         if (to.IsHuman() && ShowUI()) {
             GameCore::Diplomacy::Manager::RequestSession(
                 GameCore::Diplomacy::Statement::OpenBorders::Create(
@@ -36,28 +35,18 @@ void SetOpenBorders::Process() {
             return;
         }
 
-        if (!to.IsHuman()) {
-            result = to.GetDiplomaticAI().ProcessAction(*this, from.GetID());
-            if (result != GameCore::Diplomacy::Deal::ProposalAction::ACCEPTED)
-                goto process_result;
-        }
-
-        {
+        auto result = Deal::ProposalAction::ACCEPTED;
+        if (!to.IsHuman()) result = to.GetDiplomaticAI().ProcessAction(*this, from.GetID());
+        if (result == Deal::ProposalAction::ACCEPTED) {
             const int cost = GameCore::Rules::Economic::Get().GetDiplomaticActionCost(
                 GameCore::Utilities::MakeHash("DIPLOACTION_OPEN_BORDERS"));
-            const GameCore::FixedPoint goldBalance =
-                from.GetTreasury().GetGoldBalance();
-            const GameCore::FixedPoint fixedCost(cost);
-            const bool canAfford = goldBalance >= fixedCost;
-            result = GameCore::Diplomacy::Deal::ProposalAction::ACCEPTED;
-            if (canAfford) {
+            if (from.GetTreasury().GetGoldBalance() >= GameCore::FixedPoint(cost)) {
                 from.EditTreasury().ChangeGoldBalance(GameCore::FixedPoint(-cost));
                 from.EditDiplomacy().SetHasOpenBordersFrom(to.GetID(), true);
                 to.EditTreasury().ChangeGoldBalance(GameCore::FixedPoint(cost));
             }
         }
 
-process_result:
         if (!from.IsHuman())
             from.GetDiplomaticAI().ProcessActionResult(*this, to.GetID(), result);
         return;
