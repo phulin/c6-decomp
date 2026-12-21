@@ -1,7 +1,7 @@
 #include "GameCore/Unit/Archaeology.hpp"
 #include "GameEffects/Effects/AdjustUnitExtractSeaArtifacts.hpp"
 #include "GameCore/Game/Archaeology.hpp"
-#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Instance.inl"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"

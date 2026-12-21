@@ -1,7 +1,7 @@
 #include "FixedPointT.inl"
 #include "GameCore/Unit/CombatModifiers.hpp"
 #include "GameEffects/Effects/AdjustUnitSupportBonusModifier.hpp"
-#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Instance.inl"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/ProposedCombat.hpp"

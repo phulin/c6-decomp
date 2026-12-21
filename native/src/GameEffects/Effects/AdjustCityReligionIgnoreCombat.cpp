@@ -1,6 +1,6 @@
 #include "GameCore/City/Religion.hpp"
 #include "GameEffects/Effects/AdjustCityReligionIgnoreCombat.hpp"
-#include "GameCore/City/Instance.hpp"
+#include "GameCore/City/Instance.inl"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Religion.hpp"
 #include "GameCore/Game/Instance.hpp"

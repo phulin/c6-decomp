@@ -2,7 +2,7 @@
 #include "GameCore/City/Culture.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/AddExpendedGreatPersonTiles.hpp"
-#include "GameCore/City/Instance.hpp"
+#include "GameCore/City/Instance.inl"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Unit/Operations/CoastalRaid.hpp"

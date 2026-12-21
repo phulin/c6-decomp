@@ -2,7 +2,7 @@
 #include "GameCore/City/Buildings.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustWonderYieldChange.hpp"
-#include "GameCore/City/Instance.hpp"
+#include "GameCore/City/Instance.inl"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Feature.hpp"

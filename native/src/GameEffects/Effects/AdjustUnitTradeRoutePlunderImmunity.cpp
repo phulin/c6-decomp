@@ -1,4 +1,4 @@
-#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Instance.inl"
 #include "GameCore/Unit/Trade.hpp"
 #include "GameEffects/Effects/AdjustUnitTradeRoutePlunderImmunity.hpp"
 #include "GameCore/AI/ValueManager.hpp"

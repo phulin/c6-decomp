@@ -3,7 +3,7 @@
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/AdjustHealCharges.hpp"
 #include "FixedPointT.hpp"
-#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Instance.inl"
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"

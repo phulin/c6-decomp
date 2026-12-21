@@ -1,7 +1,7 @@
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameEffects/Effects/AdjustValidFeaturesWonders.hpp"
 #include "GameCore/AI/ValueManager.hpp"
-#include "GameCore/City/Instance.hpp"
+#include "GameCore/City/Instance.inl"
 #include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameEffects/EffectParameters.hpp"

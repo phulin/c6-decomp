@@ -1,5 +1,5 @@
 #include "FixedPointT.inl"
-#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Instance.inl"
 #include "GameEffects/Effects/AdjustUnitAttackExperienceModifier.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definition/UnitAbility.hpp"

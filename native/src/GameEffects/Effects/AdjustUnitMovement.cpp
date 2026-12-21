@@ -1,5 +1,5 @@
 #include "FixedPointT.inl"
-#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Instance.inl"
 #include "GameCore/Unit/MovementModifiers.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/AdjustUnitMovement.hpp"

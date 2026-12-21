@@ -1,7 +1,7 @@
 #include "FixedPointT.inl"
 #include "GameCore/City/Growth.hpp"
 #include "GameEffects/Effects/AdjustCityAppeal.hpp"
-#include "GameCore/City/Instance.hpp"
+#include "GameCore/City/Instance.inl"
 #include "GameCore/Definition/Feature.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/EffectParameters.hpp"

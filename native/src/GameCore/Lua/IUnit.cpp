@@ -7,7 +7,7 @@
 #include "GameCore/Lua/IUnitGreatPerson.hpp"
 #include "GameCore/Lua/IUnitReligion.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
-#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Instance.inl"
 #include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Unit/Operations/Fortify.hpp"
 #include "GameCore/Unit/Operations/HarvestResource.hpp"

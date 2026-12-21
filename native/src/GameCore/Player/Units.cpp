@@ -5,7 +5,7 @@
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Unit/InitializationParameters.hpp"
-#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Instance.inl"
 #include "GameCore/Unit/Archaeology.hpp"
 #include "GameCore/Unit/Experience.hpp"
 #include "GameCore/Definition/Unit.hpp"

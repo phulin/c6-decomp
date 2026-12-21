@@ -1,5 +1,5 @@
 #include "FixedPointT.inl"
-#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Instance.inl"
 #include "GameCore/Unit/Religion.hpp"
 #include "GameEffects/Effects/AdjustUnitEvictPercent.hpp"
 #include "GameCore/City/Instance.hpp"

@@ -1,7 +1,7 @@
 #include "FixedPointT.inl"
 #include "GameCore/City/Religion.hpp"
 #include "GameEffects/Effects/AdjustCityReligiousHeal.hpp"
-#include "GameCore/City/Instance.hpp"
+#include "GameCore/City/Instance.inl"
 #include "GameCore/Unit/HealthModifiers.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"

@@ -1,5 +1,5 @@
 #include "GameCore/Unit/CombatModifiers.hpp"
-#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Instance.inl"
 #include "GameEffects/Effects/AdjustUnitIgnoreRangedVsDistrictPenalty.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameCore/Unit/Operations/CoastalRaid.hpp"

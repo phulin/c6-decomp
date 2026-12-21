@@ -2,7 +2,7 @@
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameEffects/IUnitInterface.hpp"
 #include "GameEffects/Effects/AdjustCityStrategicResourceRequirementModifier.hpp"
-#include "GameCore/City/Instance.hpp"
+#include "GameCore/City/Instance.inl"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/District.hpp"

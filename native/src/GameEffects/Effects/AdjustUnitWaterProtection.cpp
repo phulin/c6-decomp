@@ -1,6 +1,6 @@
 #include "FixedPointT.inl"
 #include "GameCore/Unit/CombatModifiers.hpp"
-#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Instance.inl"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/IUnitInterface.hpp"
 #include "GameEffects/Effects/AdjustUnitWaterProtection.hpp"

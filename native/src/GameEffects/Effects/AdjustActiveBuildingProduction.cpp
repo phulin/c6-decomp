@@ -1,6 +1,6 @@
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameEffects/Effects/AdjustActiveBuildingProduction.hpp"
-#include "GameCore/City/Instance.hpp"
+#include "GameCore/City/Instance.inl"
 #include "GameCore/Definition/Building_XP2.hpp"
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"

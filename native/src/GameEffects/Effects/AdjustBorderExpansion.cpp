@@ -1,7 +1,7 @@
 #include "FixedPointT.inl"
 #include "GameCore/City/Culture.hpp"
 #include "GameEffects/Effects/AdjustBorderExpansion.hpp"
-#include "GameCore/City/Instance.hpp"
+#include "GameCore/City/Instance.inl"
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Unit/Instance.hpp"

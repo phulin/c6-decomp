@@ -12,7 +12,7 @@
 #include "GameCore/City/Commands/WMDStrike.hpp"
 #include "GameCore/City/Commands/XP2/Purchase.hpp"
 #include "GameCore/City/Gold.hpp"
-#include "GameCore/City/Instance.hpp"
+#include "GameCore/City/Instance.inl"
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Game/Economic/Manager.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"

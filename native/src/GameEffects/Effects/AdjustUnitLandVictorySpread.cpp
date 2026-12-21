@@ -1,4 +1,4 @@
-#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Instance.inl"
 #include "GameCore/Unit/Religion.hpp"
 #include "GameEffects/Effects/AdjustUnitLandVictorySpread.hpp"
 #include "GameCore/City/Instance.hpp"

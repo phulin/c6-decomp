@@ -13,7 +13,7 @@
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Boost/Manager.hpp"
 #include "GameCore/City/Culture.hpp"
-#include "GameCore/City/Instance.hpp"
+#include "GameCore/City/Instance.inl"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/District.hpp"

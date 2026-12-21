@@ -65,9 +65,6 @@ GameCore::AI::CityBuild & Instance::EditCityBuildAI() {
     return *m_pCityBuildAI;
 }
 
-// Linux XP2 RVA 0x2420510
-GameCore::City::Trade & Instance::EditTrade() { return m_kTrade.edit(); }
-
 // Linux XP2 RVA 0x2717930
 bool Instance::HasCityBuildAI() const {
     return m_pCityBuildAI != nullptr;
@@ -81,11 +78,6 @@ bool Instance::IsKindOf(uint uiType) const {
 // Linux XP2 RVA 0x2894380
 bool Instance::IsFinalKindOf(uint uiType) const {
     return uiType == 0;
-}
-
-// Linux XP2 RVA 0x2420350
-Data::TypedVariantMap & Instance::EditDynamicProperties() {
-    return m_kProperties.edit();
 }
 
 // Linux XP2 RVA 0x2894b30
@@ -318,19 +310,9 @@ void Instance::RemovePreventMeleeAttackOuterDefenses() {
     --m_iPreventMeleeAttackOuterDefenses.edit();
 }
 
-// Linux XP2 RVA 0x24200c0
-GameCore::City::Districts & Instance::EditDistricts() {
-    return m_kDistricts.edit();
-}
-
 // Linux XP2 RVA 0x1fe24a0
 const GameCore::City::Districts & Instance::GetDistricts() const {
     return m_kDistricts.get();
-}
-
-// Linux XP2 RVA 0x2819910
-GameCore::City::Citizens & Instance::EditCitizens() {
-    return m_kCitizens.edit();
 }
 
 // Linux XP2 RVA 0x1fe4bd0
@@ -338,19 +320,9 @@ const GameCore::City::Citizens & Instance::GetCitizens() const {
     return m_kCitizens.get();
 }
 
-// Linux XP2 RVA 0x241f8b0
-GameCore::City::Culture & Instance::EditCulture() {
-    return m_kCulture.edit();
-}
-
 // Linux XP2 RVA 0x20de150
 const GameCore::City::Culture & Instance::GetCulture() const {
     return m_kCulture.get();
-}
-
-// Linux XP2 RVA 0x241fea0
-GameCore::City::Gold & Instance::EditGold() {
-    return m_kGold.edit();
 }
 
 // Linux XP2 RVA 0x200de00
@@ -358,19 +330,9 @@ const GameCore::City::Gold & Instance::GetGold() const {
     return m_kGold.get();
 }
 
-// Linux XP2 RVA 0x241f9a0
-GameCore::City::Growth & Instance::EditGrowth() {
-    return m_kGrowth.edit();
-}
-
 // Linux XP2 RVA 0x1fe4ba0
 const GameCore::City::Growth & Instance::GetGrowth() const {
     return m_kGrowth.get();
-}
-
-// Linux XP2 RVA 0x1fe4890
-GameCore::City::BuildQueue & Instance::EditBuildQueue() {
-    return m_kBuildQueue.edit();
 }
 
 // Linux XP2 RVA 0x1fcd0d0
@@ -378,19 +340,9 @@ const GameCore::City::BuildQueue & Instance::GetBuildQueue() const {
     return m_kBuildQueue.get();
 }
 
-// Linux XP2 RVA 0x241ff00
-GameCore::City::Buildings & Instance::EditBuildings() {
-    return m_kBuildings.edit();
-}
-
 // Linux XP2 RVA 0x1fe26d0
 const GameCore::City::Buildings & Instance::GetBuildings() const {
     return m_kBuildings.get();
-}
-
-// Linux XP2 RVA 0x241f750
-GameCore::City::Combat & Instance::EditCombat() {
-    return m_kCombat.edit();
 }
 
 // Linux XP2 RVA 0x21d52f0
@@ -398,19 +350,9 @@ const GameCore::City::Combat & Instance::GetCombat() const {
     return m_kCombat.get();
 }
 
-// Linux XP2 RVA 0x2420430
-GameCore::City::Religion & Instance::EditReligion() {
-    return m_kReligion.edit();
-}
-
 // Linux XP2 RVA 0x2002a70
 const GameCore::City::Religion & Instance::GetReligion() const {
     return m_kReligion.get();
-}
-
-// Linux XP2 RVA 0x24222e0
-GameCore::City::Resources & Instance::EditResources() {
-    return m_kResources.edit();
 }
 
 // Linux XP2 RVA 0x2002be0
@@ -436,11 +378,6 @@ GameCore::City::CulturalIdentity & Instance::EditCulturalIdentity() {
 // Linux XP2 RVA 0x1fe5080
 const GameCore::City::Power & Instance::GetPower() const {
     return m_kPower.get();
-}
-
-// Linux XP2 RVA 0x242b310
-GameCore::City::Power & Instance::EditPower() {
-    return m_kPower.edit();
 }
 
 // Linux XP2 RVA 0x28bdee0

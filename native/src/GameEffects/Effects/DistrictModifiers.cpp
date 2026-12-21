@@ -1,4 +1,4 @@
-#include "GameCore/City/Instance.hpp"
+#include "GameCore/City/Instance.inl"
 #include "GameCore/District/Instance.hpp"
 #include "GameEffects/Effects/AdjustDistrictAmenity.hpp"
 #include "GameEffects/Effects/AdjustDistrictAttackRange.hpp"

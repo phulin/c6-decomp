@@ -1,6 +1,6 @@
 #include "FixedPointT.inl"
 #include "GameCore/Definitions/Functions.hpp"
-#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Instance.inl"
 #include "GameCore/Unit/Religion.hpp"
 #include "GameEffects/Effects/AdjustUnitInitiationYieldPopulation.hpp"
 #include "GameCore/City/Instance.hpp"
