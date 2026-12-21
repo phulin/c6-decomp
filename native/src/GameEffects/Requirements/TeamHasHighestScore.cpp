@@ -37,7 +37,7 @@ bool TeamHasHighestScore::OnInitialize(const RequirementParameters& parameters) 
     auto& signals = parameters.GameEffects.GetSignals();
     m_OnGameTurnIncrementedEventHandle = signals.OnPlayerTurnStarted.Subscribe(
         // Linux XP2 RVA 0x2408320
-        [this](GameCore::Player::Instance*) {
+        [this](GameCore::Player::Instance* const&) {
             OnGameTurnIncremented();
         });
     // Linux XP2 RVA 0x2408400
@@ -53,19 +53,19 @@ bool TeamHasHighestScore::OnInitialize(const RequirementParameters& parameters) 
 void TeamHasHighestScore::FilterByHighestScore(std::vector<TeamScore>& scores) {
     const auto best = std::max_element(scores.begin(), scores.end(),
         // Linux XP2 RVA 0x23f9040
-        [](const auto& a, const auto& b) { return std::get<1>(a) < std::get<1>(b); });
+        [](const TeamScore& a, const TeamScore& b) { return std::get<1>(a) < std::get<1>(b); });
     if (best == scores.end()) return;
     const auto high = std::get<1>(*best);
     scores.erase(std::remove_if(scores.begin(), scores.end(),
         // Linux XP2 RVA 0x2408d60
-        [&high](const auto& row) { return std::get<1>(row) != high; }), scores.end());
+        [&high](TeamScore& row) { return std::get<1>(row) != high; }), scores.end());
 }
 
 // Linux XP2 RVA 0x2393a70
 bool TeamHasHighestScore::ContainsTeam(std::vector<TeamScore>& scores, GameCore::TeamTypes team) const {
     return std::any_of(scores.begin(), scores.end(),
         // Linux XP2 RVA 0x2408d70
-        [team](const auto& row) { return std::get<0>(row) == team; });
+        [team](const TeamScore& row) { return std::get<0>(row) == team; });
 }
 
 } // namespace GameEffects::Requirements
