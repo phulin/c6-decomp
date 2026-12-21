@@ -76,7 +76,7 @@ const GameCore::Player::Instance * Unit::GetPlayer() const {
 
 // Linux XP2 RVA 0x23f14f0
 const GameCore::Player::List * Unit::GetTeamPlayers() const {
-    const auto id = GetTeam();
+    const auto id = Unit::GetTeam();
     return id == GameCore::TeamTypes(-1) ? nullptr : GameCore::Context::Globals::GetPlayerManager().GetTeamPlayers(id);
 }
 
@@ -97,7 +97,7 @@ IModifierObjectInterface* Unit::QueryInterface(const ModifierObjectTypeId& type,
         return static_cast<ITeamInterface*>(this);
     if (type == IGameInterface::GetInterfaceTypeId())
         return static_cast<IGameInterface*>(this);
-    if (report) Logging::ObjectDoesNotSupportInterface(ToString(), type);
+    if (report) Logging::ObjectDoesNotSupportInterface(Unit::ToString(), type);
     return nullptr;
 }
 
