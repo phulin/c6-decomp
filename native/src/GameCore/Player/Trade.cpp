@@ -1,7 +1,17 @@
-#include "FixedPointT.inl"
-#include "GameCore/ParentPtr.inl"
 #include "FAutoVariableAccess.inl"
+#include "GameCore/ParentPtr.inl"
 #include "GameCore/Player/Trade.hpp"
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2b97f60
+const GameCore::Player::Instance & Trade::GetPlayer() const {
+    return *m_pPlayer;
+}
+
+} // namespace GameCore::Player
+
+#include "FixedPointT.inl"
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Player/Instance.hpp"
@@ -113,11 +123,6 @@ bool Trade::IsDomesticTradeDisabled() const {
 // Linux XP2 RVA 0x2b96cb0
 void Trade::ChangeYieldBonusForProgressDifference(int iTechsCivicsPerYield) {
     m_iTechsCivicsPerYield = iTechsCivicsPerYield;
-}
-
-// Linux XP2 RVA 0x2b97f60
-const GameCore::Player::Instance & Trade::GetPlayer() const {
-    return *m_pPlayer;
 }
 
 // Linux XP2 RVA 0x2b98640
