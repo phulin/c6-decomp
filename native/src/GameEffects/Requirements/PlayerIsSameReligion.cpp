@@ -62,6 +62,18 @@ RequirementState PlayerIsSameReligion::Test() {
     return RequirementState::NotMet;
 }
 
+// Linux XP2 RVA 0x23bf990
+void PlayerIsSameReligion::OnCityConverted(
+    const GameCore::Player::Instance* pkConvertingPlayer,
+    const GameCore::Player::Instance* pkConvertedPlayer) {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    if (context && context->GetID() == pkConvertedPlayer->GetID())
+        Invalidate();
+    else if (subject && subject->GetID() == pkConvertedPlayer->GetID())
+        Invalidate();
+}
+
 // Linux XP2 RVA 0x23bf900
 bool PlayerIsSameReligion::ArePlayersFollowingSameReligion(
     GameCore::PlayerTypes first, GameCore::PlayerTypes second) {
