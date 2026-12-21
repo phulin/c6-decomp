@@ -2,11 +2,13 @@
 #include "FAutoVariableDestructor.inl"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Congress/Discussion.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/Types/Functions.hpp"
 #include "Types/Vector.inl"
 #include <algorithm>
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Interfaces/ILoggingManager1.hpp"
 #include "GameCore/Definition/Discussion.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Emergency/Instance.hpp"
@@ -258,7 +260,11 @@ void Manager::RegisterComponent(const char* name, Game::CreateComponentFunc fact
 }
 
 // Linux XP2 RVA 0x2c49d80
-Manager* Manager::CreateComponent() { return new Manager; }
+Manager* Manager::CreateComponent() {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/World_Congress.cpp",
+        0xcd, 0x33, 0) Manager();
+}
 
 // Linux XP2 RVA 0x2c4a520
 Game::Instance* Manager::EditParent() { return static_cast<Game::Instance*>(m_pkParent); }
@@ -302,8 +308,9 @@ int Manager::GetTurnsUntilNextNormalSession() const {
     const int last = GetLastCongressTurn();
     if (last == -1) return std::max(0, static_cast<int>(interval - m_iEstablishedTurns.get()));
     const uint elapsed = static_cast<uint>(Game::GetInstance().GetCurrentGameTurn()) - last;
-    if (last == Game::GetInstance().GetCurrentGameTurn()) return 0;
-    return std::max(0, static_cast<int>(interval - elapsed));
+    const int current = Game::GetInstance().GetCurrentGameTurn();
+    const uint elapsedOrInterval = last == current ? interval : elapsed;
+    return std::max(0, static_cast<int>(interval - elapsedOrInterval));
 }
 
 // Linux XP2 RVA 0x2c4e240
@@ -332,7 +339,9 @@ bool Manager::GetResolutionsToVoteOn(ResolutionVector& output, PlayerTypes) cons
 // Linux XP2 RVA 0x2c4d4c0
 bool Manager::GetActiveResolutions(ResolutionVector& output) const {
     output.clear();
-    if (IsInSession() || Phase::Processor::IsCurrentTurnSegment(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_RESOLUTION))
+    if (Phase::Processor::IsCurrentTurnSegment(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_1) ||
+        Phase::Processor::IsCurrentTurnSegment(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_2) ||
+        Phase::Processor::IsCurrentTurnSegment(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_RESOLUTION))
         return false;
     for (const auto& entry : m_Resolutions.get()) output.push_back(entry.GetResolutionType());
     return true;
@@ -341,7 +350,9 @@ bool Manager::GetActiveResolutions(ResolutionVector& output) const {
 // Linux XP2 RVA 0x2c4dec0
 bool Manager::GetActiveDiscussions(DiscussionVector& output) const {
     output.clear();
-    if (IsInSession() || Phase::Processor::IsCurrentTurnSegment(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_RESOLUTION))
+    if (Phase::Processor::IsCurrentTurnSegment(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_1) ||
+        Phase::Processor::IsCurrentTurnSegment(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_2) ||
+        Phase::Processor::IsCurrentTurnSegment(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_RESOLUTION))
         return false;
     for (const auto& entry : m_Discussions.get()) {
         const auto* emergency = DiscussionToEmergency(entry);
@@ -353,7 +364,7 @@ bool Manager::GetActiveDiscussions(DiscussionVector& output) const {
 // Linux XP2 RVA 0x2c4dbc0
 const Discussion* Manager::FindDiscussion(PlayerTypes sender, PlayerTypes receiver) const {
     for (const auto& entry : m_Discussions.get())
-        if (entry.GetRequestingPlayer() == sender && entry.GetTarget() == static_cast<int>(receiver))
+        if (entry.eProposingPlayer == sender && entry.eTargetItem == static_cast<int>(receiver))
             return &entry;
     return nullptr;
 }
@@ -434,18 +445,19 @@ int Manager::CalculateGrievancesFavor(PlayerTypes id) const {
     for (const auto* other : Player::Manager::GetInstance().GetAliveMajors())
         if (other->GetID() != id) balance -= other->GetDiplomacy().GetGrievancesFromPlayer(id);
     int score = static_cast<int>(balance) / Context::Globals::GetParameters()->FAVOR_GRIEVANCES_DIVISOR();
-    score = std::max(score, Context::Globals::GetParameters()->FAVOR_GRIEVANCES_MINIMUM());
-    return std::min(score, Context::Globals::GetParameters()->FAVOR_GRIEVANCES_MAXIMUM());
+    score = std::max(Context::Globals::GetParameters()->FAVOR_GRIEVANCES_MINIMUM(), score);
+    return std::min(Context::Globals::GetParameters()->FAVOR_GRIEVANCES_MAXIMUM(), score);
 }
 
 // Linux XP2 RVA 0x2c4ab50
 int Manager::CalculateCO2Favor(PlayerTypes id) const {
-    uint balance = Game::Climate::Manager::Get().GetLastTurnAverageCO2();
-    balance -= Game::Climate::Manager::Get().GetPlayerThisTurnCO2(id);
-    balance += Game::Climate::Manager::Get().GetPlayerLastTurnCO2(id);
+    const uint average = Game::Climate::Manager::Get().GetLastTurnAverageCO2();
+    const uint thisTurn = Game::Climate::Manager::Get().GetPlayerThisTurnCO2(id);
+    const uint lastTurn = Game::Climate::Manager::Get().GetPlayerLastTurnCO2(id);
+    const uint balance = average - thisTurn + lastTurn;
     int score = static_cast<int>(balance) / Context::Globals::GetParameters()->FAVOR_CO2_DIVISOR();
-    score = std::max(score, Context::Globals::GetParameters()->FAVOR_CO2_MINIMUM());
-    return std::min(score, Context::Globals::GetParameters()->FAVOR_CO2_MAXIMUM());
+    score = std::max(Context::Globals::GetParameters()->FAVOR_CO2_MINIMUM(), score);
+    return std::min(Context::Globals::GetParameters()->FAVOR_CO2_MAXIMUM(), score);
 }
 
 // Linux XP2 RVA 0x2c4abd0
@@ -476,6 +488,10 @@ Manager::Manager()
       m_Discussions("m_Discussions", m_syncArchive),
       m_LastResolutionsOfTypes("m_LastResolutionsOfTypes", m_syncArchive) {
     // XP2 also registers World_Congress.csv through the host logging interface.
+    Context::Globals::GetLogging()->SetLogFileName(
+        0xab763662u, L"World_Congress.csv", 0,
+        "Game Turn, Emergency Type, Action, Player, Target");
+    Context::Globals::GetLogging()->SetTypeEnabled(0xab763662u, true);
     m_syncArchive.SetID(Player::ComponentID(PlayerTypes::NO_PLAYER, 0, Player::ComponentID::WORLD_CONGRESS).GetBits());
 }
 
@@ -506,8 +522,12 @@ void Manager::RemoveEffects() {
 void Manager::GetDiscussionsToApplyThisTurn(TargetVector<Discussion*>& output) {
     output.clear();
     for (auto& entry : m_Discussions.edit()) {
-        const auto* emergency = DiscussionToEmergency(entry);
-        if (emergency && !emergency->IsExpired() && emergency->GetEndingTurn() == -1)
+        const auto* row = Definitions::GetDiscussionDefinitions().Find(static_cast<uint>(entry.GetDiscussionType()));
+        if (!row || !row->GetEmergencyType()) continue;
+        const auto type = Types::GetIndex(static_cast<EmergencyTypes>(row->GetEmergencyTypeHash()));
+        const auto* emergency = Emergency::Manager::Get().GetEmergency(
+            static_cast<PlayerTypes>(entry.GetTarget()), type);
+        if (emergency && !emergency->bExpired && emergency->iEndingTurn == -1)
             output.push_back(&entry);
     }
 }
@@ -515,23 +535,23 @@ void Manager::GetDiscussionsToApplyThisTurn(TargetVector<Discussion*>& output) {
 // Linux XP2 RVA 0x2c4c9b0
 void Manager::RefundVotes(Resolution& resolution) {
     for (auto id : Player::Manager::GetInstance().GetAliveMajorIDs()) {
-        const auto cost = [&] {
-            return Rules::Economic::Get().GetFavorCostOfVotes(resolution.GetPlayerVotes(id));
-        };
         if (resolution.GetSelectedOption(id) != resolution.GetSelectedOption()) {
-            Player::Congress::Edit(id).ChangeDiplomaticFavor(cost(), FavorChangeReason::REFUND);
+            const int cost = Rules::Economic::Get().GetFavorCostOfVotes(resolution.GetPlayerVotes(id));
+            Player::Congress::Edit(id).ChangeDiplomaticFavor(cost, FavorChangeReason::REFUND);
             continue;
         }
         const bool won = resolution.DidPlayerChooseWinningTarget(id);
         auto& player = Player::Congress::Edit(id);
         if (!won) {
-            player.ChangeDiplomaticFavor(cost() / 2, FavorChangeReason::REFUND);
+            const int cost = Rules::Economic::Get().GetFavorCostOfVotes(resolution.GetPlayerVotes(id));
+            player.ChangeDiplomaticFavor(cost / 2, FavorChangeReason::REFUND);
             continue;
         }
         const auto type = resolution.GetResolutionType();
         const int percent = player.GetResolutionEffectRefundPercent(type, resolution.GetSelectedOption());
         if (percent) {
-            const int product = static_cast<int>(static_cast<uint>(cost()) * percent);
+            const int cost = Rules::Economic::Get().GetFavorCostOfVotes(resolution.GetPlayerVotes(id));
+            const int product = static_cast<int>(static_cast<uint>(cost) * percent);
             player.ChangeDiplomaticFavor(product / 100, FavorChangeReason::REFUND);
         }
         Player::Manager::GetInstance().GetPlayer(id).EditStats().ChangeDiplomaticVictoryPointsBasedOnTooltip(
