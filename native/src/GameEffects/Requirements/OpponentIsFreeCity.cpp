@@ -18,6 +18,12 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameEffects/IProposedCombatInterface.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Unit/Instance.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -28,5 +34,43 @@ const char * OpponentIsFreeCity::GetTypeName() {
 
 // Linux XP2 RVA 0x23b6a20
 void OpponentIsFreeCity::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23b6a30
+bool OpponentIsFreeCity::OnInitialize(const GameEffects::RequirementParameters & parameters) {
+    const GameEffects::ArgumentProcessor args(parameters);
+    const auto * owner = GetContext()->QueryInterface<GameEffects::IPlayerInterface>();
+    if (!owner) {
+        return false;
+    }
+    const auto * subject = GetSubject()->TryQueryInterface<GameEffects::IProposedCombatInterface>();
+    if (!subject) {
+        return false;
+    }
+    const auto * player = owner->GetPlayer();
+    const auto * combat = subject->GetCombat();
+    const bool attacking = combat->PlayerIsAttacking(player->GetID());
+    auto state = GameEffects::RequirementState::NeverMet;
+    if (attacking) {
+        if (combat->DefendingDistrict &&
+            GameCore::Player::Manager::GetInstance().IsFreeCities(combat->DefendingDistrict->GetOwner())) {
+            state = GameEffects::RequirementState::AlwaysMet;
+        } else if (combat->DefendingUnit) {
+            state = GameCore::Player::Manager::GetInstance().IsFreeCities(combat->DefendingUnit->GetOwner())
+                ? GameEffects::RequirementState::AlwaysMet
+                : GameEffects::RequirementState::NeverMet;
+        }
+    } else {
+        if (combat->AttackingDistrict &&
+            GameCore::Player::Manager::GetInstance().IsFreeCities(combat->AttackingDistrict->GetOwner())) {
+            state = GameEffects::RequirementState::AlwaysMet;
+        } else if (combat->AttackingUnit) {
+            state = GameCore::Player::Manager::GetInstance().IsFreeCities(combat->AttackingUnit->GetOwner())
+                ? GameEffects::RequirementState::AlwaysMet
+                : GameEffects::RequirementState::NeverMet;
+        }
+    }
+    SetState(state);
+    return true;
+}
 
 } // namespace GameEffects::Requirements
