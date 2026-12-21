@@ -18,6 +18,12 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameEffects/IProposedCombatInterface.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "FixedPointT.inl"
 
 namespace GameEffects::Requirements {
 
@@ -26,5 +32,17 @@ const char * UnitDamageMinimum::GetTypeName() { return "REQUIREMENT_UNIT_DAMAGE_
 
 // Linux XP2 RVA 0x23961c0
 void UnitDamageMinimum::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23961d0
+bool UnitDamageMinimum::OnInitialize(const RequirementParameters& parameters) {
+    const ArgumentProcessor args(parameters);
+    const auto minimum = args.GetNumericValue("MinimumAmount", ArgumentNumeric(0)).AsInt();
+    const auto* view = GetSubject()->QueryInterface<IProposedCombatInterface>();
+    if (!view) return false;
+    const auto* defender = view->GetCombat()->DefendingUnit;
+    const bool met = defender && defender->GetDamage() >= minimum;
+    SetState(met ? RequirementState::AlwaysMet : RequirementState::NeverMet);
+    return true;
+}
 
 } // namespace GameEffects::Requirements

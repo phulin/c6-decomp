@@ -12,6 +12,9 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Player/Instance.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -35,6 +38,15 @@ bool PlayerHasMet::OnInitialize(const RequirementParameters& parameters) {
             OnPlayersMet(a, b);
         });
     return true;
+}
+
+// Linux XP2 RVA 0x23836d0
+RequirementState PlayerHasMet::Test() {
+    auto* owner = GetContext()->QueryInterface<IPlayerInterface>();
+    auto* target = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (!owner || !target) return RequirementState::NotMet;
+    return owner->GetPlayer()->GetDiplomacy().HasMet(target->GetPlayerId())
+        ? RequirementState::AlwaysMet : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

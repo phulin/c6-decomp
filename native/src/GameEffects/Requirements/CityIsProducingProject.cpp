@@ -5,6 +5,12 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/ICityInterface.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/City/BuildQueueNode.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -20,6 +26,16 @@ CityIsProducingProject::~CityIsProducingProject() {
 // Linux XP2 RVA 0x23774d0
 const char* CityIsProducingProject::GetTypeName() {
     return "REQUIREMENT_CITY_IS_PRODUCING_PROJECT";
+}
+
+// Linux XP2 RVA 0x2377640
+RequirementState CityIsProducingProject::Test() {
+    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
+    const auto* city = view ? view->GetCity() : nullptr;
+    if (!city) return RequirementState::NotMet;
+    return !city->GetBuildQueue().IsEmpty() &&
+           city->GetBuildQueue().Front()->GetProjectType() != GameCore::ProjectTypes(-1)
+        ? RequirementState::Met : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

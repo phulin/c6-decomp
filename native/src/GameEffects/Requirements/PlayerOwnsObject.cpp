@@ -17,6 +17,9 @@
 #include "GameEffects/Requirements/PlayerTypeMatches.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -25,5 +28,16 @@ const char * PlayerOwnsObject::GetTypeName() { return "REQUIREMENT_PLAYER_OWNS_O
 
 // Linux XP2 RVA 0x23886c0
 void PlayerOwnsObject::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23886d0
+bool PlayerOwnsObject::OnInitialize(const RequirementParameters&) {
+    const auto context = GetContext();
+    const auto subject = GetSubject();
+    const auto* owner = context && subject ? context->QueryInterface<IPlayerInterface>() : nullptr;
+    const auto* target = owner ? subject->QueryInterface<IPlayerInterface>() : nullptr;
+    const bool met = target && owner->GetPlayer()->GetID() == target->GetPlayer()->GetID();
+    SetState(met ? RequirementState::AlwaysMet : RequirementState::NeverMet);
+    return true;
+}
 
 } // namespace GameEffects::Requirements

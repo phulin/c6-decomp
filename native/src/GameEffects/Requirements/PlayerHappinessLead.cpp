@@ -15,6 +15,9 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "FixedPointT.inl"
 
 namespace GameEffects::Requirements {
 
@@ -32,6 +35,25 @@ PlayerHappinessLead::~PlayerHappinessLead() {
     m_OnBuildingPillagedHandle.Unsubscribe();
     m_OnDistrictConstructedHandle.Unsubscribe();
     m_OnDistrictDestroyedHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23bb900
+RequirementState PlayerHappinessLead::Test() {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    if (!context->GetStats().GetNumCities() || !subject->GetStats().GetNumCities())
+        return RequirementState::NotMet;
+    const auto a = GameCore::FixedPoint(context->GetStats().GetOverallHappiness()) /
+                   GameCore::FixedPoint(context->GetStats().GetNumCities());
+    const auto b = GameCore::FixedPoint(subject->GetStats().GetOverallHappiness()) /
+                   GameCore::FixedPoint(subject->GetStats().GetNumCities());
+    if (!(a > GameCore::FixedPoint(0) || b > GameCore::FixedPoint(0))) return RequirementState::NotMet;
+    const int delta = (a - b).AsInt();
+    if (std::abs(delta) < m_MinimumDelta) return RequirementState::NotMet;
+    const bool met = m_HappinessRatio > 0
+        ? b >= a * GameCore::FixedPoint(m_HappinessRatio)
+        : a >= b * GameCore::FixedPoint(-m_HappinessRatio);
+    return met ? RequirementState::Met : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

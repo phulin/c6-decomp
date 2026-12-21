@@ -18,6 +18,11 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameEffects/IProposedCombatInterface.hpp"
+#include "GameCore/Unit/Instance.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -26,5 +31,19 @@ const char * PlayerIsAttacking::GetTypeName() { return "REQUIREMENT_PLAYER_IS_AT
 
 // Linux XP2 RVA 0x2385e00
 void PlayerIsAttacking::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2385e10
+bool PlayerIsAttacking::OnInitialize(const RequirementParameters&) {
+    const auto* owner = GetContext()->QueryInterface<IPlayerInterface>();
+    const auto* subject = GetSubject()->QueryInterface<IProposedCombatInterface>();
+    bool met = false;
+    if (owner && subject) {
+        const auto* player = owner->GetPlayer();
+        const auto* combat = subject->GetCombat();
+        met = combat->PlayerIsAttacking(player->GetID());
+    }
+    SetState(met ? RequirementState::AlwaysMet : RequirementState::NeverMet);
+    return true;
+}
 
 } // namespace GameEffects::Requirements

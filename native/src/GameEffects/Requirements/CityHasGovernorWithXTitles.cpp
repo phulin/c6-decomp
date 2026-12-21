@@ -9,6 +9,9 @@
 #include "GameEffects/ICityInterface.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameCore/Player/CityID.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Governors.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -49,6 +52,19 @@ void CityHasGovernorWithXTitles::OnGovernorRemoved(
     const auto* view = GetSubject()->QueryInterface<ICityInterface>();
     const auto* subject = view ? view->GetCity() : nullptr;
     if (subject && subject->GetComponentID() == city->GetComponentID()) Invalidate();
+}
+
+// Linux XP2 RVA 0x23b19b0
+RequirementState CityHasGovernorWithXTitles::Test() {
+    auto* view = GetSubject()->QueryInterface<ICityInterface>();
+    if (!view) view = GetContext()->QueryInterface<ICityInterface>();
+    auto* city = view ? view->EditCity() : nullptr;
+    if (!city) return RequirementState::NotMet;
+    const auto& owner = GameCore::Context::Globals::GetPlayer(city->GetOwner());
+    const auto* governor = GameCore::Player::Governors::Get(owner).GetAssignedGovernor(city);
+    if (!governor || (!governor->IsEstablished() && m_Established)) return RequirementState::NotMet;
+    return governor->GetNumTitles() >= m_Amount
+        ? RequirementState::Met : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

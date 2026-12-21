@@ -7,6 +7,12 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameEffects/IEmergencyInterface.hpp"
+#include "GameCore/Emergency/Instance.hpp"
+#include "GameCore/Emergency/Manager.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -15,5 +21,20 @@ const char * PlayerGotHighTierScoreInEmergency::GetTypeName() { return "REQUIREM
 
 // Linux XP2 RVA 0x23f2f20
 void PlayerGotHighTierScoreInEmergency::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23f2f30
+bool PlayerGotHighTierScoreInEmergency::OnInitialize(const RequirementParameters&) {
+    auto& manager = GameCore::Emergency::Manager::Edit();
+    const auto* context = GetContext()->QueryInterface<IEmergencyInterface>();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
+    bool met = false;
+    if (context && subject) {
+        const auto* event = manager.EditEmergency(context->GetEmergency());
+        const auto player = subject->GetPlayerId();
+        met = event && event->IsPlayerInTopScoreBracket(player);
+    }
+    SetState(met ? RequirementState::AlwaysMet : RequirementState::NeverMet);
+    return true;
+}
 
 } // namespace GameEffects::Requirements

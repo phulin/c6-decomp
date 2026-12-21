@@ -17,6 +17,7 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
+#include "FixedPointT.inl"
 
 namespace GameEffects::Requirements {
 
@@ -36,6 +37,19 @@ PlayerDiploVPLead::~PlayerDiploVPLead() {
 void PlayerDiploVPLead::OnPlayerTurnStart(const GameEffects::PlayerReference & player) {
     const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
     if (context->GetID() == player->GetID()) Invalidate();
+}
+
+// Linux XP2 RVA 0x23f2990
+RequirementState PlayerDiploVPLead::Test() {
+    auto* context = GetContext()->QueryInterface<IPlayerInterface>()->EditPlayer();
+    auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->EditPlayer();
+    const auto a = context->GetStats().GetDiplomaticVictoryPoints().Value().AsInt();
+    const auto b = subject->GetStats().GetDiplomaticVictoryPoints().Value().AsInt();
+    if (a <= 0 && b <= 0) return RequirementState::NotMet;
+    const auto delta = static_cast<long long>(a) - static_cast<long long>(b);
+    if ((delta < 0 ? -delta : delta) < m_MinimumDelta) return RequirementState::NotMet;
+    const bool met = m_Ratio > 0 ? b >= a * m_Ratio : a >= -(b * m_Ratio);
+    return met ? RequirementState::Met : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

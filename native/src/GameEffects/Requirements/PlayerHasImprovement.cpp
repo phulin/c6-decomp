@@ -34,4 +34,9 @@ RequirementState PlayerHasImprovement::Test() {
         ? RequirementState::Met : RequirementState::NotMet;
 }
 
+// Linux XP2 RVA 0x2383560
+void PlayerHasImprovement::OnImprovementConstructedOrDestroyed(const ImprovementReference & improvement) {
+    if (improvement.eImprovement == m_eImprovementType) SetState(true);
+}
+
 } // namespace GameEffects::Requirements

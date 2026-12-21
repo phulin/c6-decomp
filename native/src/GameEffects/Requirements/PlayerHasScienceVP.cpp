@@ -41,4 +41,13 @@ void PlayerHasScienceVP::OnScienceVPEarned(GameCore::PlayerTypes player) {
     if (m_PlayerId == player) Invalidate();
 }
 
+// Linux XP2 RVA 0x23f33a0
+bool PlayerHasScienceVP::GetProgress(int & current, int & total) const {
+    const auto* view = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (!view || !view->GetPlayer()) return false;
+    current = view->GetPlayer()->GetStats().GetScienceVictoryPoints().AsInt();
+    total = view->GetPlayer()->GetStats().GetScienceVictoryPointsTotalNeeded().AsInt();
+    return true;
+}
+
 } // namespace GameEffects::Requirements

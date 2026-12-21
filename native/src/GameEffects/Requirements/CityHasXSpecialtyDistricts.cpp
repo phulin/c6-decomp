@@ -15,6 +15,10 @@
 #include "GameEffects/Requirements/CityHasResourceTypeImproved.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/ICityInterface.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/City/Districts.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -41,6 +45,18 @@ CityHasXSpecialtyDistricts::~CityHasXSpecialtyDistricts() {
     m_OnDistrictDestroyedHandle.Unsubscribe();
     m_OnDistrictPillagedHandle.Unsubscribe();
     m_OnDistrictRepairedHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23b2f50
+RequirementState CityHasXSpecialtyDistricts::Test() {
+    auto* view = GetSubject()->TryQueryInterface<ICityInterface>();
+    if (!view) view = GetContext()->QueryInterface<ICityInterface>();
+    if (!view) return RequirementState::NeverMet;
+    const auto* city = view->GetCity();
+    if (!city) return RequirementState::NotMet;
+    const auto count = city->GetDistricts().GetNumDistricts(true, true, false, true, m_bMustBeFunctioning);
+    return count >= m_Amount
+        ? RequirementState::Met : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

@@ -15,6 +15,8 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -34,6 +36,19 @@ void PlayerPopulationLead::OnPopulationChanged() {
 PlayerPopulationLead::~PlayerPopulationLead() {
     m_OnCityConstructedHandle.Unsubscribe();
     m_OnCityPopulationChangedHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23c2e00
+RequirementState PlayerPopulationLead::Test() {
+    auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto a = context->GetStats().GetPopulation();
+    const auto b = subject->GetStats().GetPopulation();
+    const auto delta = static_cast<unsigned>(a) - b;
+    const int magnitude = static_cast<int>(static_cast<int>(delta) < 0 ? 0u - delta : delta);
+    if (magnitude < m_MinimumDelta) return RequirementState::NotMet;
+    const bool met = m_PopulationRatio > 0 ? b >= a * m_PopulationRatio : a >= -(b * m_PopulationRatio);
+    return met ? RequirementState::Met : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

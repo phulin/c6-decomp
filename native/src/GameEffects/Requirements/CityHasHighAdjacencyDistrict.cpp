@@ -15,6 +15,10 @@
 #include "GameEffects/Requirements/CityHasResourceTypeImproved.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/ICityInterface.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/City/Districts.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -29,6 +33,17 @@ void CityHasHighAdjacencyDistrict::GetTypeInfo(GameEffects::TypeInfo &) {}
 CityHasHighAdjacencyDistrict::~CityHasHighAdjacencyDistrict() {
     m_OnDistrictConstructedHandle.Unsubscribe();
     m_OnDistrictDestroyedHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23b1e50
+RequirementState CityHasHighAdjacencyDistrict::Test() {
+    auto* view = GetSubject()->QueryInterface<ICityInterface>();
+    if (!view) view = GetContext()->QueryInterface<ICityInterface>();
+    const auto* city = view ? view->GetCity() : nullptr;
+    if (!city) return RequirementState::NotMet;
+    const auto* district = city->GetDistricts().GetDistrict(m_District, true);
+    return district && district->GetAdjacencyYield(m_Yield, false) >= m_Amount
+        ? RequirementState::Met : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

@@ -17,6 +17,8 @@
 #include "GameEffects/Requirements/PlayerTypeMatches.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -25,5 +27,15 @@ const char * PlayerIsMinor::GetTypeName() { return "REQUIREMENT_PLAYER_IS_MINOR"
 
 // Linux XP2 RVA 0x2386490
 void PlayerIsMinor::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23864a0
+bool PlayerIsMinor::OnInitialize(const RequirementParameters&) {
+    const auto* view = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (!view) view = GetContext()->QueryInterface<IPlayerInterface>();
+    const auto* player = view ? view->GetPlayer() : nullptr;
+    const bool met = player && !player->IsMajor() && !player->IsBarbarian();
+    SetState(met ? RequirementState::AlwaysMet : RequirementState::NeverMet);
+    return true;
+}
 
 } // namespace GameEffects::Requirements

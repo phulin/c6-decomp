@@ -34,4 +34,14 @@ void PlayerHasManyAlliances::OnTurnStarted(const GameCore::Player::Instance * pl
     if (context->GetID() == player->GetID()) Invalidate();
 }
 
+// Linux XP2 RVA 0x23be310
+RequirementState PlayerHasManyAlliances::Test() {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const int count = context->GetDiplomacy().GetNumAlliances();
+    if (count < m_minimumOwnerAlliances) return RequirementState::NotMet;
+    return (subject->GetDiplomacy().GetNumAlliances() < count) == m_checkForFewer
+        ? RequirementState::Met : RequirementState::NotMet;
+}
+
 } // namespace GameEffects::Requirements

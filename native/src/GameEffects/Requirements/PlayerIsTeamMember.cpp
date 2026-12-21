@@ -17,6 +17,9 @@
 #include "GameEffects/Requirements/PlayerTypeMatches.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameEffects/ITeamInterface.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -25,5 +28,16 @@ const char * PlayerIsTeamMember::GetTypeName() { return "REQUIREMENT_PLAYER_IS_T
 
 // Linux XP2 RVA 0x2386fc0
 void PlayerIsTeamMember::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2386fd0
+bool PlayerIsTeamMember::OnInitialize(const RequirementParameters&) {
+    const auto context = GetContext();
+    const auto subject = GetSubject();
+    const auto* owner = context && subject ? context->QueryInterface<ITeamInterface>() : nullptr;
+    const auto* target = owner ? subject->QueryInterface<IPlayerInterface>() : nullptr;
+    const bool met = target && target->GetPlayer()->GetTeam() == owner->GetTeam();
+    SetState(met ? RequirementState::AlwaysMet : RequirementState::NeverMet);
+    return true;
+}
 
 } // namespace GameEffects::Requirements

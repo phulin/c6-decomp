@@ -17,6 +17,7 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
+#include "FixedPointT.inl"
 
 namespace GameEffects::Requirements {
 
@@ -36,6 +37,21 @@ PlayerYieldLead::~PlayerYieldLead() {
 void PlayerYieldLead::OnTurnStart(const GameCore::Player::Instance * player) {
     const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
     if (context->GetID() == player->GetID()) Invalidate();
+}
+
+// Linux XP2 RVA 0x2389c90
+RequirementState PlayerYieldLead::Test() {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto a = context->GetStats().GetYield(m_YieldType, true);
+    const auto b = subject->GetStats().GetYield(m_YieldType, true);
+    if (!(a > GameCore::FixedPoint(0) || b > GameCore::FixedPoint(0))) return RequirementState::NotMet;
+    const int delta = (a - b).AsInt();
+    if (std::abs(delta) < m_MinimumDelta) return RequirementState::NotMet;
+    const bool met = m_YieldRatio > 0
+        ? b >= a * GameCore::FixedPoint(m_YieldRatio)
+        : a >= b * GameCore::FixedPoint(-m_YieldRatio);
+    return met ? RequirementState::Met : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

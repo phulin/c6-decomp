@@ -18,6 +18,9 @@
 #include "GameEffects/ICityInterface.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameCore/Player/CityID.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/City/Buildings.hpp"
+#include "GameCore/Player/Cities.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -40,6 +43,17 @@ void CityHasBuilding::OnBuildingChanged(const GameCore::City::Instance * city, c
     const auto* view = GetSubject()->QueryInterface<ICityInterface>();
     const auto* subject = view ? view->GetCity() : nullptr;
     if (subject && subject->GetComponentID() == city->GetComponentID()) Invalidate();
+}
+
+// Linux XP2 RVA 0x23756f0
+RequirementState CityHasBuilding::Test() {
+    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
+    const auto* city = view ? view->GetCity() : nullptr;
+    if (!city) return RequirementState::NotMet;
+    const auto& owner = GameCore::Context::Globals::GetPlayer(city->GetOwner());
+    const auto type = owner.GetCities().GetBuildBuilding(m_BuildingType);
+    return city->GetBuildings().HasBuilding(type) && !city->GetBuildings().IsPillaged(type)
+        ? RequirementState::Met : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

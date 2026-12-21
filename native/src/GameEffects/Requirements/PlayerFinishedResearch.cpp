@@ -17,6 +17,10 @@
 #include "GameEffects/Requirements/PlayerTypeMatches.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/Techs.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -31,6 +35,21 @@ void PlayerFinishedResearch::GetTypeInfo(GameEffects::TypeInfo &) {}
 PlayerFinishedResearch::~PlayerFinishedResearch() {
     m_OnTechnologyResearchedHandle.Unsubscribe();
     m_OnCivicCulturevatedHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x237ed20
+RequirementState PlayerFinishedResearch::Test() {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const unsigned technologies = context->GetTechs().GetNumTechsResearched(false);
+    const int a = static_cast<int>(technologies + context->GetCulture().GetNumCivicsCompleted(false));
+    const unsigned other = subject->GetTechs().GetNumTechsResearched(false);
+    const int b = static_cast<int>(other + subject->GetCulture().GetNumCivicsCompleted(false));
+    if (a <= 0 && b <= 0) return RequirementState::NotMet;
+    const bool met = m_TechCivicDifferential > 0
+        ? b >= static_cast<int>(static_cast<unsigned>(a) + m_TechCivicDifferential)
+        : a >= static_cast<int>(static_cast<unsigned>(b) - m_TechCivicDifferential);
+    return met ? RequirementState::Met : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

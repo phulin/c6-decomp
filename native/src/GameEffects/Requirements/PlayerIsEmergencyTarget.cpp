@@ -17,6 +17,13 @@
 #include "GameEffects/Requirements/PlayerTypeMatches.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameEffects/IEmergencyInterface.hpp"
+#include "GameCore/Emergency/Instance.hpp"
+#include "GameCore/Emergency/Manager.hpp"
+#include "GameEffects/ModifierObjectReferenceList.hpp"
+#include "GameEffects/Memory/Allocator.inl"
 
 namespace GameEffects::Requirements {
 
@@ -25,5 +32,21 @@ const char * PlayerIsEmergencyTarget::GetTypeName() { return "REQUIREMENT_PLAYER
 
 // Linux XP2 RVA 0x23bf640
 void PlayerIsEmergencyTarget::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23bf650
+bool PlayerIsEmergencyTarget::OnInitialize(const RequirementParameters&) {
+    auto& manager = GameCore::Emergency::Manager::Edit();
+    ModifierObjectReferenceList objects;
+    const auto* context = GetContext()->QueryInterface<IEmergencyInterface>();
+    const auto* event = context ? manager.EditEmergency(context->GetEmergency()) : nullptr;
+    const auto* subject = event ? GetSubject()->QueryInterface<IPlayerInterface>() : nullptr;
+    bool met = false;
+    if (subject) {
+        const auto player = subject->GetPlayerId();
+        met = player == event->GetTarget();
+    }
+    SetState(met ? RequirementState::AlwaysMet : RequirementState::NeverMet);
+    return true;
+}
 
 } // namespace GameEffects::Requirements

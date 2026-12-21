@@ -10,6 +10,10 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -25,6 +29,17 @@ PlayerHasActiveAllianceOfAtLeastLevel::~PlayerHasActiveAllianceOfAtLeastLevel() 
     m_OnAllianceEndedHandle.Unsubscribe();
     m_OnAllianceDeclaredHandle.Unsubscribe();
     m_OnAllianceLeveledHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23bbef0
+RequirementState PlayerHasActiveAllianceOfAtLeastLevel::Test() {
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    if (!subject) return RequirementState::NotMet;
+    for (auto id : GameCore::Player::Manager::GetInstance().GetAliveMajorIDs()) {
+        if (subject->GetDiplomacy().GetAllianceLevelWithPlayer(id) >= m_Level &&
+            subject->GetDiplomacy().HasAllied(id)) return RequirementState::Met;
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

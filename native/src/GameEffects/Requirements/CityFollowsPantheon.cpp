@@ -14,6 +14,8 @@
 #include "GameEffects/IModifierObject.hpp"
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
+#include "GameEffects/IBeliefInterface.hpp"
+#include "GameCore/City/Religion.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -47,6 +49,17 @@ bool CityFollowsPantheon::OnInitialize(const RequirementParameters& parameters) 
             OnCityChangedPantheon(city, eBefore, eAfter);
         });
     return true;
+}
+
+// Linux XP2 RVA 0x2374c90
+RequirementState CityFollowsPantheon::Test() {
+    const auto* belief = GetContext()->QueryInterface<IBeliefInterface>();
+    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
+    if (!belief || !view) return RequirementState::NotMet;
+    const auto type = std::get<0>(belief->GetBelief());
+    const auto* subject = view->GetCity();
+    return subject && subject->GetReligion().GetActivePantheon() == type
+        ? RequirementState::Met : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

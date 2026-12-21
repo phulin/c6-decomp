@@ -10,6 +10,11 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
+#include "GameEffects/IEmergencyInterface.hpp"
+#include "GameCore/Emergency/Instance.hpp"
+#include "GameCore/Emergency/Manager.hpp"
+#include "GameEffects/ModifierObjectReferenceList.hpp"
+#include "GameEffects/Memory/Allocator.inl"
 
 namespace GameEffects::Requirements {
 
@@ -29,6 +34,22 @@ PlayerAtWarWithEmergencyPlayer::~PlayerAtWarWithEmergencyPlayer() {
 void PlayerAtWarWithEmergencyPlayer::OnPlayerTurnStart(const GameEffects::PlayerReference & player) {
     const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
     if (subject && subject->GetID() == player->GetID()) Invalidate();
+}
+
+// Linux XP2 RVA 0x23b7a30
+RequirementState PlayerAtWarWithEmergencyPlayer::Test() {
+    auto& manager = GameCore::Emergency::Manager::Edit();
+    ModifierObjectReferenceList objects;
+    const auto* context = GetContext()->QueryInterface<IEmergencyInterface>();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (!context || !subject) return RequirementState::NotMet;
+    const auto* event = manager.EditEmergency(context->GetEmergency());
+    const auto* player = subject->GetPlayer();
+    if (!event || !player) return RequirementState::NotMet;
+    for (auto it = event->GetMemberPlayers(); it != event->GetMemberPlayersEnd(); ++it) {
+        if (player->GetDiplomacy().IsAtWarWith(*it)) return RequirementState::Met;
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
