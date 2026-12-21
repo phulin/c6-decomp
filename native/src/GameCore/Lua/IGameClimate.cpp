@@ -139,7 +139,7 @@ int32 IGameClimate::lGetTotalCO2Footprint(lua_State* L) {
 // Linux XP2 RVA 0x2cb5c10
 int32 IGameClimate::lGetPlayerCO2Footprint(lua_State* L) {
     const auto& model = GetSharedData(L);
-    const int lastTurn = lua_toboolean(L, 3);
+    const bool lastTurn = lua_toboolean(L, 3);
     const auto& atmosphere = static_cast<const Game::Climate::AtmosphereModel&>(model);
     const auto player = Utility::GetPlayerID(L, 1);
     lua_pushinteger(L, atmosphere.GetPlayerCO2Footprint(player, lastTurn));
@@ -173,7 +173,7 @@ int32 IGameClimate::lGetNextSeaLevelRiseTurns(lua_State* L) {
 // Linux XP2 RVA 0x2cb5d30
 int32 IGameClimate::lGetPlayerResourceConsumption(lua_State* L) {
     const auto& model = GetSharedData(L);
-    const int lastTurn = lua_toboolean(L, 3);
+    const bool lastTurn = lua_toboolean(L, 3);
     const auto& resources = static_cast<const Game::Climate::ResourceModel&>(model);
     const auto player = Utility::GetPlayerID(L, 1);
     const auto resource = ResourceTypes(Utility::GetNumberOrHash(L, 2));
@@ -184,7 +184,7 @@ int32 IGameClimate::lGetPlayerResourceConsumption(lua_State* L) {
 // Linux XP2 RVA 0x2cb5da0
 int32 IGameClimate::lGetPlayerRawResourceConsumption(lua_State* L) {
     const auto& model = GetSharedData(L);
-    const int lastTurn = lua_toboolean(L, 3);
+    const bool lastTurn = lua_toboolean(L, 3);
     const auto& resources = static_cast<const Game::Climate::ResourceModel&>(model);
     const auto player = Utility::GetPlayerID(L, 1);
     const auto resource = ResourceTypes(Utility::GetNumberOrHash(L, 2));
@@ -195,7 +195,7 @@ int32 IGameClimate::lGetPlayerRawResourceConsumption(lua_State* L) {
 // Linux XP2 RVA 0x2cb5e10
 int32 IGameClimate::lGetPlayerResourceCO2Footprint(lua_State* L) {
     const auto& model = GetSharedData(L);
-    const int lastTurn = lua_toboolean(L, 3);
+    const bool lastTurn = lua_toboolean(L, 3);
     const auto& resources = static_cast<const Game::Climate::ResourceModel&>(model);
     const auto player = Utility::GetPlayerID(L, 1);
     const auto resource = ResourceTypes(Utility::GetNumberOrHash(L, 2));
