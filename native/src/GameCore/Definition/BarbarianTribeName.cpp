@@ -48,18 +48,25 @@ void BarbarianTribeName::SetScoutingBehaviorTree(const char * scoutingBehaviorTr
 
 // Linux XP2 RVA 0x21ea230
 void BarbarianTribeName::SetTribeDisplayName(const char * tribeDisplayName) {
-    m_TribeDisplayName = tribeDisplayName ? tribeDisplayName : "";
+    if (tribeDisplayName) m_TribeDisplayName = tribeDisplayName;
+    else m_TribeDisplayName.Empty();
 }
 
 // Linux XP2 RVA 0x21ea250
 void BarbarianTribeName::SetTribeNameType(const char * tribeNameType) {
-    m_TribeNameType = tribeNameType ? tribeNameType : "";
-    m_TribeNameTypeHash = tribeNameType ? GameCore::Utilities::MakeHash(tribeNameType) : 0;
+    if (tribeNameType) {
+        m_TribeNameType = tribeNameType;
+        m_TribeNameTypeHash = GameCore::Utilities::MakeHash(tribeNameType);
+    } else {
+        m_TribeNameType.Empty();
+        m_TribeNameTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x21ea290
 void BarbarianTribeName::SetTribeType(const char * tribeType) {
-    m_TribeType = tribeType ? tribeType : "";
+    if (tribeType) m_TribeType = tribeType;
+    else m_TribeType.Empty();
 }
 
 // Linux XP2 RVA 0x2283be0
@@ -88,12 +95,12 @@ const char * BarbarianTribeName::GetTribeNameType() const {
 
 // Linux XP2 RVA 0x2829760
 const char * BarbarianTribeName::GetScoutingBehaviorTree() const {
-    return m_ScoutingBehaviorTree ? m_ScoutingBehaviorTree.Get().c_str() : nullptr;
+    return m_ScoutingBehaviorTree.IsValid() ? m_ScoutingBehaviorTree.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x28298f0
 const char * BarbarianTribeName::GetRaidingBehaviorTree() const {
-    return m_RaidingBehaviorTree ? m_RaidingBehaviorTree.Get().c_str() : nullptr;
+    return m_RaidingBehaviorTree.IsValid() ? m_RaidingBehaviorTree.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x2222570
