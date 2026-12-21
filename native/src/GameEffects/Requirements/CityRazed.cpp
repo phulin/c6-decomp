@@ -33,9 +33,13 @@ const char* CityRazed::GetTypeName() {
 RequirementState CityRazed::Test() {
     auto* owner = GetContext()->QueryInterface<IPlayerInterface>();
     auto* target = GetSubject()->QueryInterface<IPlayerInterface>();
-    if (!owner || !target) return RequirementState::NotMet;
-    return target->EditPlayer()->GetDiplomacy().GetNumCitiesRazed(owner->GetPlayerId()) > 0
-        ? RequirementState::AlwaysMet : RequirementState::NotMet;
+    if (owner) {
+        if (target) {
+            if (target->EditPlayer()->GetDiplomacy().GetNumCitiesRazed(owner->GetPlayerId()) > 0)
+                return RequirementState::AlwaysMet;
+        }
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
