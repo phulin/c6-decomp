@@ -13,9 +13,12 @@
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Emergency/Instance.hpp"
+#include "GameCore/Emergency/Manager.hpp"
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
 #include "GameEffects/Instance.hpp"
+#include "Types/Vector.inl"
 
 namespace GameEffects::Requirements {
 
@@ -59,6 +62,29 @@ bool CityConverted::OnInitialize(const RequirementParameters& parameters) {
             OnCityConverted(pkConvertingPlayer, pkConvertedPlayer, city);
         });
     return true;
+}
+
+// Linux XP2 RVA 0x23b01f0
+void CityConverted::OnCityConverted(const GameCore::Player::Instance* pkConvertingPlayer,
+                                    const GameCore::Player::Instance* pkConvertedPlayer,
+                                    const GameCore::City::Instance& city) {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>();
+    const auto* owner = context->GetPlayer();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
+    const auto* player = subject->GetPlayer();
+    if (player && player->GetID() == pkConvertingPlayer->GetID() && owner &&
+        owner->GetID() == city.GetOwner() && !pkConvertingPlayer->IsAtWarWith(pkConvertedPlayer->GetID())) {
+        const auto emergencies = GameCore::Emergency::Manager::Get().GetPlayersEmergencies(
+            owner->GetID(), GameCore::EmergencyTypes::NO_EMERGENCY);
+        auto it = emergencies.begin();
+        const auto end = emergencies.end();
+        for (; it != end; ++it) {
+            const auto* emergency = *it;
+            const auto data = emergency->GetData(GameCore::Emergency::Instance::CITY_ID);
+            if (data && *data == city.GetID()) return;
+        }
+        Invalidate();
+    }
 }
 
 } // namespace GameEffects::Requirements
