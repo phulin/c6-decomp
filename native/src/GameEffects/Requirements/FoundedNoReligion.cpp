@@ -47,8 +47,11 @@ bool FoundedNoReligion::OnInitialize(const RequirementParameters& parameters) {
 RequirementState FoundedNoReligion::Test() {
     const auto* view = GetContext()->QueryInterface<IPlayerInterface>();
     const auto* player = view ? view->GetPlayer() : nullptr;
-    return player && player->GetReligion().GetReligionTypeCreated() != GameCore::ReligionTypes::NO_RELIGION
-        ? RequirementState::NeverMet : RequirementState::Met;
+    auto state = RequirementState::NeverMet;
+    if (!player || player->GetReligion().GetReligionTypeCreated() == GameCore::ReligionTypes::NO_RELIGION) {
+        state = RequirementState::Met;
+    }
+    return state;
 }
 
 } // namespace GameEffects::Requirements
