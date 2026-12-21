@@ -91,7 +91,7 @@ void River::Instance::SetCustomName(const String::Basic & kStr) {
 
 namespace GameCore::Map::River {
 
-const int RiverManager_CurrentVersion = 4;
+const int RiverInstance_CurrentVersion = 4;
 
 // Linux XP2 RVA 0x2de4080
 int Instance::GetFloods(RandomEventSeverityTypes eSeverity) const {
@@ -244,7 +244,7 @@ bool Instance::RemovePlot(int iPlotIndex) {
 
 // Linux XP2 RVA 0x2de3ee0
 void Instance::Write(Serialization::OStream& out) const {
-    out << RiverManager_CurrentVersion;
+    out << RiverInstance_CurrentVersion;
     out << m_eRiver;
     out << m_iRiverID;
     out << m_aPlotIndices;
