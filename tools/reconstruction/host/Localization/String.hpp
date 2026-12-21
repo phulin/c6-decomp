@@ -53,6 +53,11 @@ public:
     const char* toUTF8();
     // Civ6 VA 0x3be1a60 appends the argument and returns true in al.
     bool PushArgument(int);
+    // Civ6 VAs 0x3be1950, 0x3be1900 and 0x3be1dd0. XP2 0x23805f0
+    // names the newly appended argument using its one-based index.
+    bool PushArgument(const char*);
+    unsigned int GetArgumentCount() const;
+    void NameArgument(unsigned int, const char*);
 
 private:
     SharedString base;                         // 0x08
