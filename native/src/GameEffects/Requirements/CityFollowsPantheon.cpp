@@ -36,7 +36,7 @@ void CityFollowsPantheon::OnCityChangedPantheon(
     const GameEffects::CityReference & city,
     const GameCore::BeliefTypes &,
     const GameCore::BeliefTypes &) {
-    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
+    const auto* view = SimpleRequirement::GetSubject()->QueryInterface<ICityInterface>();
     const auto* subject = view ? view->GetCity() : nullptr;
     if (subject && subject->GetID() == city->GetID()) Invalidate();
 }
@@ -53,13 +53,16 @@ bool CityFollowsPantheon::OnInitialize(const RequirementParameters& parameters) 
 
 // Linux XP2 RVA 0x2374c90
 RequirementState CityFollowsPantheon::Test() {
-    const auto* belief = GetContext()->QueryInterface<IBeliefInterface>();
-    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
-    if (!belief || !view) return RequirementState::NotMet;
-    const auto type = std::get<0>(belief->GetBelief());
-    const auto* subject = view->GetCity();
-    return subject && subject->GetReligion().GetActivePantheon() == type
-        ? RequirementState::Met : RequirementState::NotMet;
+    const auto* belief = SimpleRequirement::GetContext()->QueryInterface<IBeliefInterface>();
+    const auto* view = SimpleRequirement::GetSubject()->QueryInterface<ICityInterface>();
+    if (belief && view) {
+        const auto type = std::get<0>(belief->GetBelief());
+        const auto* subject = view->GetCity();
+        if (subject && subject->GetReligion().GetActivePantheon() == type) {
+            return RequirementState::Met;
+        }
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
