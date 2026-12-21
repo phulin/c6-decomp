@@ -16,6 +16,7 @@
 #include "GameCore/Player/CityID.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/XP2/Map/Instance.hpp"
+#include "Platform/Memory.hpp"
 #include "RecycledIDContainer.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
@@ -25,6 +26,20 @@ void GameCore::Map::Terrain::Manager::Uninitialize() {
 }
 
 namespace GameCore::Map::Terrain {
+
+const int Manager_CurrentVersion = 6;
+
+// Linux XP2 RVA 0x2df1410
+bool IsNamedTerritoryInList(
+    const eastl::vector<NamedTerritory, eastl::allocator>& list, int type) {
+    const auto* current = list.begin();
+    const auto* end = list.end();
+    while (current != end) {
+        if (current->m_eNamedTerritory == type) return true;
+        ++current;
+    }
+    return false;
+}
 
 // Linux XP2 RVA 0x21d5420
 const GameCore::Map::Terrain::CoastalLowlandDataModel & Manager::GetCoastalLowlands() const {
@@ -53,7 +68,9 @@ bool Manager::IsSubmerged(int plot) const {
 
 // Linux XP2 RVA 0x2dedb50
 GameCore::Map::Terrain::Manager * Manager::CreateComponent(GameCore::Map::IInstance * parent) {
-    return new Manager(parent);
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP2/XP2_Map_Terrain_Manager.cpp",
+        280, 0x33, 0) Manager(parent);
 }
 
 // Linux XP2 RVA 0x2df0120
@@ -138,37 +155,33 @@ void Manager::ClearCoastalFlooding(const GameCore::Player::CityID kCityID) {
 
 // Linux XP2 RVA 0x2df1220
 bool Manager::IsDesertInGame(NamedDesertTypes eDesert) const {
-    for (const auto& item : m_aDeserts.get())
-        if (item.m_eDesert == eDesert) return true;
+    auto current = m_aDeserts.get().begin();
+    for (; current != m_aDeserts.get().end(); ++current)
+        if (current->m_eDesert == eDesert) return true;
     return false;
 }
 
 // Linux XP2 RVA 0x2df1380
 bool Manager::IsMountainInGame(NamedMountainTypes eMountain) const {
-    for (const auto& item : m_aMountainRanges.get())
-        if (item.m_eMountainRange == eMountain) return true;
+    auto current = m_aMountainRanges.get().begin();
+    for (; current != m_aMountainRanges.get().end(); ++current)
+        if (current->m_eMountainRange == eMountain) return true;
     return false;
 }
 
 // Linux XP2 RVA 0x2df13e0
 bool Manager::IsLakeInGame(NamedLakeTypes eLake) const {
-    for (const auto& item : m_aNamedLakes.get())
-        if (item.m_eNamedTerritory == static_cast<int>(eLake)) return true;
-    return false;
+    return IsNamedTerritoryInList(m_aNamedLakes.get(), static_cast<int>(eLake));
 }
 
 // Linux XP2 RVA 0x2df13f0
 bool Manager::IsOceanInGame(NamedOceanTypes eOcean) const {
-    for (const auto& item : m_aNamedOceans.get())
-        if (item.m_eNamedTerritory == static_cast<int>(eOcean)) return true;
-    return false;
+    return IsNamedTerritoryInList(m_aNamedOceans.get(), static_cast<int>(eOcean));
 }
 
 // Linux XP2 RVA 0x2df1400
 bool Manager::IsSeaInGame(NamedSeaTypes eSea) const {
-    for (const auto& item : m_aNamedSeas.get())
-        if (item.m_eNamedTerritory == static_cast<int>(eSea)) return true;
-    return false;
+    return IsNamedTerritoryInList(m_aNamedSeas.get(), static_cast<int>(eSea));
 }
 
 // Linux XP2 RVA 0x2df1450
@@ -182,8 +195,13 @@ bool Manager::FillCache(int plot, Reflection::CoastalLowLand1* out) const {
 
 // Linux XP2 RVA 0x2df02b0
 bool Manager::Write(Serialization::OStream& out) const {
-    out << 6 << m_kCoastalLowlandData.GetList() << m_aDeserts << m_aMountainRanges
-        << m_aNamedLakes << m_aNamedOceans << m_aNamedSeas;
+    out << Manager_CurrentVersion;
+    out << m_kCoastalLowlandData.GetList();
+    out << m_aDeserts;
+    out << m_aMountainRanges;
+    out << m_aNamedLakes;
+    out << m_aNamedOceans;
+    out << m_aNamedSeas;
     return true;
 }
 
