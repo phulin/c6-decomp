@@ -43,7 +43,7 @@ void UnitAbilityModifier::SetUnitAbilityType(const char * unitAbilityType) {
 }
 
 // Linux XP2 RVA 0x231eec0
-void UnitAbilityModifier::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void UnitAbilityModifier::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x22814e0
 // Linux XP2 RVA 0x2281510

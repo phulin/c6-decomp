@@ -48,7 +48,7 @@ void RandomEvent_PillagedBuilding::SetRandomEventType(const char * randomEventTy
 }
 
 // Linux XP2 RVA 0x231db40
-void RandomEvent_PillagedBuilding::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void RandomEvent_PillagedBuilding::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x227f780
 // Linux XP2 RVA 0x227f7b0

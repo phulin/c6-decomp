@@ -33,7 +33,7 @@ void AgendaTrait::SetTraitType(const char * traitType) {
 }
 
 // Linux XP2 RVA 0x231aa40
-void AgendaTrait::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void AgendaTrait::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x2278340
 // Linux XP2 RVA 0x2278370

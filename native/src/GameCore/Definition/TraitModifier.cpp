@@ -46,7 +46,7 @@ void TraitModifier::SetTraitType(const char * traitType) {
 }
 
 // Linux XP2 RVA 0x231eac0
-void TraitModifier::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void TraitModifier::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x2280f70
 // Linux XP2 RVA 0x2280fa0

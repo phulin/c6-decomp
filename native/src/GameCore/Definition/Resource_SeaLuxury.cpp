@@ -25,7 +25,7 @@ void GameCore::Definition::Resource_SeaLuxury::SetCollectionIndex(uint32 index) 
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x231def0
-void Resource_SeaLuxury::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void Resource_SeaLuxury::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x226cc70
 void Resource_SeaLuxury::SetHuge(const GameCore::Optional<int> & huge) {

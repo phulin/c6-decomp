@@ -82,7 +82,7 @@ void AiBuildSpecialization::SetPriorityReference(const GameCore::Definition::Yie
 void AiBuildSpecialization::SetYieldReference(const GameCore::Definition::Yield * yieldReference) { m_YieldReference = yieldReference; }
 
 // Linux XP2 RVA 0x231aa50
-void AiBuildSpecialization::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void AiBuildSpecialization::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x2278390
 // Linux XP2 RVA 0x22783d0

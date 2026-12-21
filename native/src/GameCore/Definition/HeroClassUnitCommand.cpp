@@ -57,7 +57,7 @@ void HeroClassUnitCommand::SetHeroClassReference(const GameCore::Definition::Her
 void HeroClassUnitCommand::SetUnitCommandReference(const GameCore::Definition::UnitCommand * unitCommandReference) { m_UnitCommandReference = unitCommandReference; }
 
 // Linux XP2 RVA 0x231ca20
-void HeroClassUnitCommand::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void HeroClassUnitCommand::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x265b340
 const GameCore::Definition::HeroClass * HeroClassUnitCommand::GetHeroClassReference() const { return m_HeroClassReference; }

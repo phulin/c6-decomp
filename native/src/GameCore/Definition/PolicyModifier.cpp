@@ -38,7 +38,7 @@ void PolicyModifier::SetPolicyType(const char * policyType) {
 }
 
 // Linux XP2 RVA 0x231d520
-void PolicyModifier::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void PolicyModifier::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x227e940
 // Linux XP2 RVA 0x227e970

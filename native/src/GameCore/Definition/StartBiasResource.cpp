@@ -48,7 +48,7 @@ void StartBiasResource::SetResourceType(const char * resourceType) {
 }
 
 // Linux XP2 RVA 0x231e480
-void StartBiasResource::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void StartBiasResource::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x2320ff0
 void StartBiasResource::SetCivilizationReference(const GameCore::Definition::Civilization * civilizationReference) { m_CivilizationReference = civilizationReference; }

@@ -42,7 +42,7 @@ void NamedSeaCivilization::SetNamedSeaType(const char * namedSeaType) {
 void NamedSeaCivilization::SetNamedSeaReference(const GameCore::Definition::NamedSea * namedSeaReference) { m_NamedSeaReference = namedSeaReference; }
 
 // Linux XP2 RVA 0x231d2c0
-void NamedSeaCivilization::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void NamedSeaCivilization::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x2df2f50
 const char * NamedSeaCivilization::GetCivilizationType() const { return m_CivilizationType.c_str(); }

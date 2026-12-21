@@ -42,7 +42,7 @@ void ScenarioSpecificCommand::SetTraitName(const char * traitName) {
 }
 
 // Linux XP2 RVA 0x231e220
-void ScenarioSpecificCommand::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void ScenarioSpecificCommand::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x22801c0
 // Linux XP2 RVA 0x2280200

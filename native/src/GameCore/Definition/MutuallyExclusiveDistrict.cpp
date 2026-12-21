@@ -45,7 +45,7 @@ void MutuallyExclusiveDistrict::SetDistrictReference(const GameCore::Definition:
 void MutuallyExclusiveDistrict::SetMutuallyExclusiveDistrictReference(const GameCore::Definition::District * mutuallyExclusiveDistrictReference) { m_MutuallyExclusiveDistrictReference = mutuallyExclusiveDistrictReference; }
 
 // Linux XP2 RVA 0x231d0e0
-void MutuallyExclusiveDistrict::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void MutuallyExclusiveDistrict::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x285fcd0
 const GameCore::Definition::District * MutuallyExclusiveDistrict::GetMutuallyExclusiveDistrictReference() const { return m_MutuallyExclusiveDistrictReference; }

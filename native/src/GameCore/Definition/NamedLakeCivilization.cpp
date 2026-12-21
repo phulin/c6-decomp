@@ -42,7 +42,7 @@ void NamedLakeCivilization::SetNamedLakeType(const char * namedLakeType) {
 void NamedLakeCivilization::SetNamedLakeReference(const GameCore::Definition::NamedLake * namedLakeReference) { m_NamedLakeReference = namedLakeReference; }
 
 // Linux XP2 RVA 0x231d180
-void NamedLakeCivilization::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void NamedLakeCivilization::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x2df2cd0
 const char * NamedLakeCivilization::GetCivilizationType() const { return m_CivilizationType.c_str(); }

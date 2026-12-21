@@ -62,7 +62,7 @@ void Improvement_ValidResource::SetImprovementReference(const GameCore::Definiti
 void Improvement_ValidResource::SetResourceReference(const GameCore::Definition::Resource * resourceReference) { m_ResourceReference = resourceReference; }
 
 // Linux XP2 RVA 0x231cb70
-void Improvement_ValidResource::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void Improvement_ValidResource::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x227d920
 // Linux XP2 RVA 0x227d950

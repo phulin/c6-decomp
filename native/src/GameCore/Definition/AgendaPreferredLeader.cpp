@@ -56,7 +56,7 @@ void AgendaPreferredLeader::SetLeaderReference(const GameCore::Definition::Leade
 void AgendaPreferredLeader::SetRandomAgendaReference(const GameCore::Definition::RandomAgenda * randomAgendaReference) { m_RandomAgendaReference = randomAgendaReference; }
 
 // Linux XP2 RVA 0x231a9d0
-void AgendaPreferredLeader::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void AgendaPreferredLeader::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x29fbc70
 const GameCore::Definition::RandomAgenda * AgendaPreferredLeader::GetRandomAgendaReference() const { return m_RandomAgendaReference; }

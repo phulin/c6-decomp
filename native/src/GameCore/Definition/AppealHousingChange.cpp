@@ -58,7 +58,7 @@ void AppealHousingChange::SetDistrictType(const char * districtType) {
 }
 
 // Linux XP2 RVA 0x231acb0
-void AppealHousingChange::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void AppealHousingChange::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x22786a0
 // Linux XP2 RVA 0x22786d0

@@ -38,7 +38,7 @@ void RandomEvent_PillagedImprovement::SetRandomEventType(const char * randomEven
 }
 
 // Linux XP2 RVA 0x231dba0
-void RandomEvent_PillagedImprovement::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void RandomEvent_PillagedImprovement::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x29740b0
 const char * RandomEvent_PillagedImprovement::GetImprovementType() const { return m_ImprovementType.c_str(); }

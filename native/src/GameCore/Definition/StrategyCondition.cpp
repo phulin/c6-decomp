@@ -92,7 +92,7 @@ void StrategyCondition::SetStringValue(const char * stringValue) {
 }
 
 // Linux XP2 RVA 0x231e7d0
-void StrategyCondition::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void StrategyCondition::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x2321e60
 void StrategyCondition::SetStrategyReference(const GameCore::Definition::Strategy * strategyReference) { m_StrategyReference = strategyReference; }

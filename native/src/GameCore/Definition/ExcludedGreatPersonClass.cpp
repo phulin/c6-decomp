@@ -42,7 +42,7 @@ void ExcludedGreatPersonClass::SetTraitType(const char * traitType) {
 void ExcludedGreatPersonClass::SetTraitReference(const GameCore::Definition::Trait * traitReference) { m_TraitReference = traitReference; }
 
 // Linux XP2 RVA 0x231beb0
-void ExcludedGreatPersonClass::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void ExcludedGreatPersonClass::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x29d3cf0
 const GameCore::Definition::Trait * ExcludedGreatPersonClass::GetTraitReference() const { return m_TraitReference; }

@@ -52,7 +52,7 @@ void Feature_AdjacentYield::SetYieldType(const char * yieldType) {
 void Feature_AdjacentYield::SetYieldReference(const GameCore::Definition::Yield * yieldReference) { m_YieldReference = yieldReference; }
 
 // Linux XP2 RVA 0x231bf30
-void Feature_AdjacentYield::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void Feature_AdjacentYield::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x2bf6ac0
 const GameCore::Definition::Yield * Feature_AdjacentYield::GetYieldReference() const { return m_YieldReference; }

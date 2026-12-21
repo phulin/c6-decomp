@@ -62,7 +62,7 @@ void Building_CitizenYieldChange::SetYieldType(const char * yieldType) {
 void Building_CitizenYieldChange::SetYieldReference(const GameCore::Definition::Yield * yieldReference) { m_YieldReference = yieldReference; }
 
 // Linux XP2 RVA 0x231b000
-void Building_CitizenYieldChange::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void Building_CitizenYieldChange::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x22794f0
 // Linux XP2 RVA 0x2279520

@@ -39,7 +39,7 @@ void UnitPromotionPrereq::SetUnitPromotion(const char * unitPromotion) {
 }
 
 // Linux XP2 RVA 0x231f170
-void UnitPromotionPrereq::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void UnitPromotionPrereq::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x2325660
 void UnitPromotionPrereq::SetPrereqUnitPromotionReference(const GameCore::Definition::UnitPromotion * prereqUnitPromotionReference) { m_PrereqUnitPromotionReference = prereqUnitPromotionReference; }

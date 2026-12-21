@@ -43,7 +43,7 @@ void CivicRandomCost::SetCivicType(const char * value) {
 void CivicRandomCost::SetCivicReference(const GameCore::Definition::Civic * civicReference) { m_CivicReference = civicReference; }
 
 // Linux XP2 RVA 0x231b320
-void CivicRandomCost::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void CivicRandomCost::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x297acc0
 const GameCore::Definition::Civic * CivicRandomCost::GetCivicReference() const { return m_CivicReference; }

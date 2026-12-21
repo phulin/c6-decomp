@@ -44,7 +44,7 @@ void Resource_TradeRouteYield::SetYieldType(const char * yieldType) {
 }
 
 // Linux XP2 RVA 0x231df50
-void Resource_TradeRouteYield::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void Resource_TradeRouteYield::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x23205a0
 void Resource_TradeRouteYield::SetYieldReference(const GameCore::Definition::Yield * yieldReference) { m_YieldReference = yieldReference; }

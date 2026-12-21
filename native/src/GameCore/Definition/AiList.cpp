@@ -80,7 +80,7 @@ void AiList::SetMaxDifficultyReference(const GameCore::Definition::Difficulty * 
 void AiList::SetMinDifficultyReference(const GameCore::Definition::Difficulty * minDifficultyReference) { m_MinDifficultyReference = minDifficultyReference; }
 
 // Linux XP2 RVA 0x231aac0
-void AiList::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void AiList::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x2278440
 // Linux XP2 RVA 0x22784a0

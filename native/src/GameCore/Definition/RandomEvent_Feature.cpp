@@ -48,7 +48,7 @@ void RandomEvent_Feature::SetRandomEventType(const char * randomEventType) {
 }
 
 // Linux XP2 RVA 0x231da80
-void RandomEvent_Feature::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void RandomEvent_Feature::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x227f630
 // Linux XP2 RVA 0x227f660

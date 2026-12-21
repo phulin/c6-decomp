@@ -55,7 +55,7 @@ void GreatWork_YieldChange::SetYieldType(const char * yieldType) {
 void GreatWork_YieldChange::SetYieldReference(const GameCore::Definition::Yield * yieldReference) { m_YieldReference = yieldReference; }
 
 // Linux XP2 RVA 0x231c850
-void GreatWork_YieldChange::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void GreatWork_YieldChange::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x227d090
 // Linux XP2 RVA 0x227d0c0

@@ -68,7 +68,7 @@ void Improvement_ValidFeature::SetPrereqCivicReference(const GameCore::Definitio
 void Improvement_ValidFeature::SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference) { m_PrereqTechReference = prereqTechReference; }
 
 // Linux XP2 RVA 0x231cb60
-void Improvement_ValidFeature::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void Improvement_ValidFeature::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x2a3e500
 const char * Improvement_ValidFeature::GetFeatureType() const { return m_FeatureType.c_str(); }

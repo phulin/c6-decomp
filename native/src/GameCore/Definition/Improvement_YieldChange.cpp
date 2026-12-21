@@ -59,7 +59,7 @@ void Improvement_YieldChange::SetImprovementReference(const GameCore::Definition
 void Improvement_YieldChange::SetYieldReference(const GameCore::Definition::Yield * yieldReference) { m_YieldReference = yieldReference; }
 
 // Linux XP2 RVA 0x231cbf0
-void Improvement_YieldChange::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void Improvement_YieldChange::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x227da20
 // Linux XP2 RVA 0x227da50

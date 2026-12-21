@@ -33,7 +33,7 @@ void GovernorModifiers::SetModifierId(const char * modifierId) {
 }
 
 // Linux XP2 RVA 0x231c5c0
-void GovernorModifiers::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void GovernorModifiers::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x227c8a0
 // Linux XP2 RVA 0x227c8d0

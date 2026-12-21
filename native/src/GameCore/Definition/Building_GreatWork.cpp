@@ -145,7 +145,7 @@ void Building_GreatWork::SetThemingBonusDescription(const char * themingBonusDes
 }
 
 // Linux XP2 RVA 0x231b020
-void Building_GreatWork::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void Building_GreatWork::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x22795a0
 // Linux XP2 RVA 0x22795e0

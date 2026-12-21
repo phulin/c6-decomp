@@ -58,7 +58,7 @@ void HeroClassProgression::SetHeroClassType(const char * heroClassType) {
 void HeroClassProgression::SetHeroClassReference(const GameCore::Definition::HeroClass * heroClassReference) { m_HeroClassReference = heroClassReference; }
 
 // Linux XP2 RVA 0x231ca10
-void HeroClassProgression::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void HeroClassProgression::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x227d230
 // Linux XP2 RVA 0x227d260

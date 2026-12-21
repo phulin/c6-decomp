@@ -42,7 +42,7 @@ void NamedRiverCivilization::SetNamedRiverType(const char * namedRiverType) {
 void NamedRiverCivilization::SetNamedRiverReference(const GameCore::Definition::NamedRiver * namedRiverReference) { m_NamedRiverReference = namedRiverReference; }
 
 // Linux XP2 RVA 0x231d270
-void NamedRiverCivilization::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void NamedRiverCivilization::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x2dea240
 const char * NamedRiverCivilization::GetCivilizationType() const { return m_CivilizationType.c_str(); }

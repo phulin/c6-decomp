@@ -42,7 +42,7 @@ void NamedDesertCivilization::SetNamedDesertType(const char * namedDesertType) {
 void NamedDesertCivilization::SetNamedDesertReference(const GameCore::Definition::NamedDesert * namedDesertReference) { m_NamedDesertReference = namedDesertReference; }
 
 // Linux XP2 RVA 0x231d130
-void NamedDesertCivilization::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void NamedDesertCivilization::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x2df2a70
 const char * NamedDesertCivilization::GetCivilizationType() const { return m_CivilizationType.c_str(); }

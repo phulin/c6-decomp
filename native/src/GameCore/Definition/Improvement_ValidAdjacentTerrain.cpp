@@ -46,7 +46,7 @@ void Improvement_ValidAdjacentTerrain::SetImprovementReference(const GameCore::D
 void Improvement_ValidAdjacentTerrain::SetTerrainReference(const GameCore::Definition::Terrain * terrainReference) { m_TerrainReference = terrainReference; }
 
 // Linux XP2 RVA 0x231cb40
-void Improvement_ValidAdjacentTerrain::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void Improvement_ValidAdjacentTerrain::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x2a3e460
 const GameCore::Definition::Terrain * Improvement_ValidAdjacentTerrain::GetTerrainReference() const { return m_TerrainReference; }

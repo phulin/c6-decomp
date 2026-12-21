@@ -67,7 +67,7 @@ void GreatWork_ValidSubType::SetObjectReference(const GameCore::Definition::Grea
 void GreatWork_ValidSubType::SetSlotReference(const GameCore::Definition::GreatWorkSlotType * slotReference) { m_SlotReference = slotReference; }
 
 // Linux XP2 RVA 0x231c840
-void GreatWork_ValidSubType::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void GreatWork_ValidSubType::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x227d040
 // Linux XP2 RVA 0x227d070

@@ -51,7 +51,7 @@ void MomentIllustration::SetTexture(const char * texture) {
 }
 
 // Linux XP2 RVA 0x231d000
-void MomentIllustration::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void MomentIllustration::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x227e080
 // Linux XP2 RVA 0x227e0c0

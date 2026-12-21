@@ -58,7 +58,7 @@ void CivilizationCitizenName::SetCivilizationType(const char * civilizationType)
 }
 
 // Linux XP2 RVA 0x231b390
-void CivilizationCitizenName::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void CivilizationCitizenName::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x29b3710
 const char * CivilizationCitizenName::GetCitizenName() const { return m_CitizenName.c_str(); }

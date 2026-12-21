@@ -71,7 +71,7 @@ void BarbarianTribe_UnitCondition::SetUnitType(const char * unitType) {
 }
 
 // Linux XP2 RVA 0x231ade0
-void BarbarianTribe_UnitCondition::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void BarbarianTribe_UnitCondition::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x263d550
 const char * BarbarianTribe_UnitCondition::GetReplacesUnitType() const {

@@ -45,7 +45,7 @@ void BuildingPrereq::SetBuildingReference(const GameCore::Definition::Building *
 void BuildingPrereq::SetPrereqBuildingReference(const GameCore::Definition::Building * prereqBuildingReference) { m_PrereqBuildingReference = prereqBuildingReference; }
 
 // Linux XP2 RVA 0x231b160
-void BuildingPrereq::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void BuildingPrereq::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x2279400
 // Linux XP2 RVA 0x2279430

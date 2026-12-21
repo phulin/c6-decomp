@@ -17,7 +17,7 @@
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x231e100
-void Route_ResourceCost::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void Route_ResourceCost::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x2280080
 // Linux XP2 RVA 0x22800b0

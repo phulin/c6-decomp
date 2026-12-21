@@ -33,7 +33,7 @@ void RandomAgendaEraTag::SetEraType(const char * eraType) {
 }
 
 // Linux XP2 RVA 0x231d950
-void RandomAgendaEraTag::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void RandomAgendaEraTag::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x227f1c0
 // Linux XP2 RVA 0x227f1f0

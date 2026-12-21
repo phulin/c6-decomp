@@ -33,7 +33,7 @@ void GreatWorkModifier::SetModifierID(const char * modifierID) {
 }
 
 // Linux XP2 RVA 0x231c880
-void GreatWorkModifier::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void GreatWorkModifier::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x227ce80
 // Linux XP2 RVA 0x227ceb0

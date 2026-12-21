@@ -130,7 +130,7 @@ void GameCore::Definition::Resource_ValidFeature::SetCollectionIndex(uint32 inde
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x231df80
-void Resource_ValidFeature::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void Resource_ValidFeature::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x227ff30
 // Linux XP2 RVA 0x227ff60

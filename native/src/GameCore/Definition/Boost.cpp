@@ -76,7 +76,7 @@ int32 GameCore::Definition::Boost::GetBoost() const {
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x231af20
-void Boost::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void Boost::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x2278cd0
 // Linux XP2 RVA 0x2278da0

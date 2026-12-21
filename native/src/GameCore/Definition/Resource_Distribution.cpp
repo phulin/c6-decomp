@@ -39,6 +39,6 @@ void GameCore::Definition::Resource_Distribution::SetCollectionIndex(uint32 inde
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x231de90
-void Resource_Distribution::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void Resource_Distribution::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 } // namespace GameCore::Definition

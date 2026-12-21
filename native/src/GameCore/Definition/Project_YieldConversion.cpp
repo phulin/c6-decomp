@@ -56,7 +56,7 @@ void Project_YieldConversion::SetProjectReference(const GameCore::Definition::Pr
 void Project_YieldConversion::SetYieldReference(const GameCore::Definition::Yield * yieldReference) { m_YieldReference = yieldReference; }
 
 // Linux XP2 RVA 0x231d6c0
-void Project_YieldConversion::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void Project_YieldConversion::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x285f780
 const GameCore::Definition::Yield * Project_YieldConversion::GetYieldReference() const { return m_YieldReference; }

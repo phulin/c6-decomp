@@ -47,7 +47,7 @@
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x231eb50
-void TurnPhase::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void TurnPhase::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x2281020
 // Linux XP2 RVA 0x2281060

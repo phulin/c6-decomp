@@ -42,7 +42,7 @@ void UnitCapture::SetCapturedUnitType(const char * capturedUnitType) {
 }
 
 // Linux XP2 RVA 0x231ef80
-void UnitCapture::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void UnitCapture::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x2324dd0
 void UnitCapture::SetBecomeUnitReference(const GameCore::Definition::Unit * becomeUnitReference) { m_BecomeUnitReference = becomeUnitReference; }

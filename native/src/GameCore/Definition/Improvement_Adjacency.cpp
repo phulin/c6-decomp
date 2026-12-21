@@ -45,7 +45,7 @@ void Improvement_Adjacency::SetYieldChangeId(const char * yieldChangeId) {
 void Improvement_Adjacency::SetYieldChangeReference(const GameCore::Definition::Adjacency_YieldChange * yieldChangeReference) { m_YieldChangeReference = yieldChangeReference; }
 
 // Linux XP2 RVA 0x231ca60
-void Improvement_Adjacency::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void Improvement_Adjacency::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x2a41300
 const char * Improvement_Adjacency::GetYieldChangeId() const { return m_YieldChangeId.c_str(); }

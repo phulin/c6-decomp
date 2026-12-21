@@ -37,7 +37,7 @@ void FavoredReligion::SetReligionType(const char * religionType) {
 }
 
 // Linux XP2 RVA 0x231bef0
-void FavoredReligion::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void FavoredReligion::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x227bc40
 // Linux XP2 RVA 0x227bc80

@@ -307,6 +307,7 @@ def _render(record, records, problems, parents, anonymous):
             ("Manager", "0x2930220, 0x29308a0"),
             ("GameCore::Congress::Manager", "0x2c4cc81, 0x2c4cc87")],
         "GameCore::City::Buildings": [("GameCore::Cache::City::Buildings", "0x270dd70")],
+        "GameCore::Formation::Instance": [("GameCore::Player::Formations", "0x2b04e66, 0x2b04e7b")],
         "GameCore::City::Instance": [("GameCore::Cache::City::Instance", "0x271abb0")],
         "GameCore::Map::Instance": [("GameCore::Cache::Map::Instance", "0x27c3480, 0x27c34a0")],
         "GameCore::AI::CityBuild": [("GameCore::City::Instance", "0x2898780")],
@@ -507,6 +508,14 @@ def _render(record, records, problems, parents, anonymous):
             problems.append(dict(name=owner, reason="inferred nonthrowing definition row getter",
                                  witness=f"{min(addresses):#x}, 0x221fcb0, 0x2220860"))
             decl = "int32 GetDatabaseRowId() const noexcept;"
+        # The 152 definition resolvers with the unused 'db' parameter are
+        # single ret instructions. Their collection loops have no unwind
+        # cleanup. The other 172 resolvers use 'pQuery' and can throw.
+        if (owner.startswith("GameCore::Definition::") and addresses
+                and decl == "void ResolveProperties(Database::IDatabaseQuery1 * db);"):
+            problems.append(dict(name=owner, reason="inferred nonthrowing empty property resolver",
+                                 witness=f"{min(addresses):#x}, 0x2260d20"))
+            decl = decl.removesuffix(";") + " noexcept;"
         # The area boundary initializer stores four edge sentinels. The final
         # tail call in Area::Instance has no cleanup for either live vector.
         if owner == "GameCore::Map::Area::Boundaries" and 0x2cec430 in addresses:

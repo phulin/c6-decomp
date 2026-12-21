@@ -50,7 +50,7 @@ void Unit_BuildingPrereq::SetUnit(const char * unit) {
 }
 
 // Linux XP2 RVA 0x231ecf0
-void Unit_BuildingPrereq::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void Unit_BuildingPrereq::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x2325790
 void Unit_BuildingPrereq::SetPrereqBuildingReference(const GameCore::Definition::Building * prereqBuildingReference) { m_PrereqBuildingReference = prereqBuildingReference; }

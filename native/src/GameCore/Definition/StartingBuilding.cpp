@@ -65,7 +65,7 @@ void StartingBuilding::SetMinDifficulty(const char * minDifficulty) {
 }
 
 // Linux XP2 RVA 0x231e680
-void StartingBuilding::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void StartingBuilding::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x23211d0
 void StartingBuilding::SetBuildingReference(const GameCore::Definition::Building * buildingReference) { m_BuildingReference = buildingReference; }

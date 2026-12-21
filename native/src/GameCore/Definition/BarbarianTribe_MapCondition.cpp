@@ -98,7 +98,7 @@ void BarbarianTribe_MapCondition::SetTerrainType(const char * terrainType) {
 void BarbarianTribe_MapCondition::SetMapConditionSetTypeReference(const GameCore::Definition::BarbarianTribe_MapConditionSet * mapConditionSetTypeReference) { m_MapConditionSetTypeReference = mapConditionSetTypeReference; }
 
 // Linux XP2 RVA 0x231ad70
-void BarbarianTribe_MapCondition::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void BarbarianTribe_MapCondition::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x263d050
 const char * BarbarianTribe_MapCondition::GetTerrainType() const {

@@ -64,7 +64,7 @@ void Terrain_YieldChange::SetYieldType(const char * yieldType) {
 }
 
 // Linux XP2 RVA 0x231e9d0
-void Terrain_YieldChange::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void Terrain_YieldChange::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x23232f0
 void Terrain_YieldChange::SetYieldReference(const GameCore::Definition::Yield * yieldReference) { m_YieldReference = yieldReference; }

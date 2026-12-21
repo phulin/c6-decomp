@@ -52,7 +52,7 @@ void Resource_YieldChange::SetYieldType(const char * yieldType) {
 }
 
 // Linux XP2 RVA 0x231dfb0
-void Resource_YieldChange::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void Resource_YieldChange::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x23205d0
 void Resource_YieldChange::SetYieldReference(const GameCore::Definition::Yield * yieldReference) { m_YieldReference = yieldReference; }

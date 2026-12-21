@@ -69,7 +69,7 @@ void Improvement_ValidTerrain::SetPrereqTechReference(const GameCore::Definition
 void Improvement_ValidTerrain::SetTerrainReference(const GameCore::Definition::Terrain * terrainReference) { m_TerrainReference = terrainReference; }
 
 // Linux XP2 RVA 0x231cb80
-void Improvement_ValidTerrain::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void Improvement_ValidTerrain::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x2a3e180
 const char * Improvement_ValidTerrain::GetTerrainType() const { return m_TerrainType.c_str(); }

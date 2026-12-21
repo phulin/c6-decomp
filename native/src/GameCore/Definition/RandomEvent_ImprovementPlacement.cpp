@@ -48,7 +48,7 @@ void RandomEvent_ImprovementPlacement::SetRandomEventType(const char * randomEve
 }
 
 // Linux XP2 RVA 0x231dae0
-void RandomEvent_ImprovementPlacement::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void RandomEvent_ImprovementPlacement::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x227f6d0
 // Linux XP2 RVA 0x227f700

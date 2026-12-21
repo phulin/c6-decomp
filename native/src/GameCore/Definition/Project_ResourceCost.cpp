@@ -56,7 +56,7 @@ void Project_ResourceCost::SetProjectReference(const GameCore::Definition::Proje
 void Project_ResourceCost::SetResourceReference(const GameCore::Definition::Resource * resourceReference) { m_ResourceReference = resourceReference; }
 
 // Linux XP2 RVA 0x231d610
-void Project_ResourceCost::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void Project_ResourceCost::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x285f690
 const GameCore::Definition::Project * Project_ResourceCost::GetProjectReference() const { return m_ProjectReference; }

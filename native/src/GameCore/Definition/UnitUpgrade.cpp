@@ -45,7 +45,7 @@ void UnitUpgrade::SetUpgradeUnit(const char * upgradeUnit) {
 }
 
 // Linux XP2 RVA 0x231f230
-void UnitUpgrade::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void UnitUpgrade::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x2325720
 void UnitUpgrade::SetUnitReference(const GameCore::Definition::Unit * unitReference) { m_UnitReference = unitReference; }

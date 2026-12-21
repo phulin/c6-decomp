@@ -66,7 +66,7 @@ void Building_ResourceCost::SetBuildingReference(const GameCore::Definition::Bui
 void Building_ResourceCost::SetResourceReference(const GameCore::Definition::Resource * resourceReference) { m_ResourceReference = resourceReference; }
 
 // Linux XP2 RVA 0x231b030
-void Building_ResourceCost::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void Building_ResourceCost::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x2705cd0
 const GameCore::Definition::Building * Building_ResourceCost::GetBuildingReference() const { return m_BuildingReference; }

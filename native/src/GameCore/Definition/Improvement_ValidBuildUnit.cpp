@@ -65,7 +65,7 @@ void Improvement_ValidBuildUnit::SetUnitType(const char * unitType) {
 void Improvement_ValidBuildUnit::SetUnitReference(const GameCore::Definition::Unit * unitReference) { m_UnitReference = unitReference; }
 
 // Linux XP2 RVA 0x231cb50
-void Improvement_ValidBuildUnit::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void Improvement_ValidBuildUnit::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x227d870
 // Linux XP2 RVA 0x227d8a0

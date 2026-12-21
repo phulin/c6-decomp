@@ -62,7 +62,7 @@ void Government_SlotCount::SetGovernmentReference(const GameCore::Definition::Go
 void Government_SlotCount::SetSlotReference(const GameCore::Definition::GovernmentSlot * slotReference) { m_SlotReference = slotReference; }
 
 // Linux XP2 RVA 0x231c340
-void Government_SlotCount::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void Government_SlotCount::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x227c6a0
 // Linux XP2 RVA 0x227c6d0

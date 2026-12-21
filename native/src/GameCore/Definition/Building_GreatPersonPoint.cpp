@@ -59,7 +59,7 @@ void Building_GreatPersonPoint::SetBuildingReference(const GameCore::Definition:
 void Building_GreatPersonPoint::SetGreatPersonClassReference(const GameCore::Definition::GreatPersonClass * greatPersonClassReference) { m_GreatPersonClassReference = greatPersonClassReference; }
 
 // Linux XP2 RVA 0x231b010
-void Building_GreatPersonPoint::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void Building_GreatPersonPoint::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x2b146a0
 const GameCore::Definition::Building * Building_GreatPersonPoint::GetBuildingReference() const { return m_BuildingReference; }

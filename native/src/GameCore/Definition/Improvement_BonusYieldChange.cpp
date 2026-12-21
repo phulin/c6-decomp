@@ -82,7 +82,7 @@ void Improvement_BonusYieldChange::SetPrereqTechReference(const GameCore::Defini
 void Improvement_BonusYieldChange::SetYieldReference(const GameCore::Definition::Yield * yieldReference) { m_YieldReference = yieldReference; }
 
 // Linux XP2 RVA 0x231ca70
-void Improvement_BonusYieldChange::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void Improvement_BonusYieldChange::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x2a414f0
 const GameCore::Definition::Yield * Improvement_BonusYieldChange::GetYieldReference() const { return m_YieldReference; }

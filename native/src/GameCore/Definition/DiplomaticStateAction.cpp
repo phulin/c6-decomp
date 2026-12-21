@@ -91,7 +91,7 @@ void DiplomaticStateAction::SetDiplomaticActionReference(const GameCore::Definit
 void DiplomaticStateAction::SetTransitionStateReference(const GameCore::Definition::DiplomaticState * transitionStateReference) { m_TransitionStateReference = transitionStateReference; }
 
 // Linux XP2 RVA 0x231b8f0
-void DiplomaticStateAction::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void DiplomaticStateAction::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x227a930
 // Linux XP2 RVA 0x227a960

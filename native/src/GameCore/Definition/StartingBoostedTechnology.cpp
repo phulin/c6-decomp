@@ -40,7 +40,7 @@ void StartingBoostedTechnology::SetTechnology(const char * technology) {
 }
 
 // Linux XP2 RVA 0x231e650
-void StartingBoostedTechnology::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void StartingBoostedTechnology::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x2321170
 void StartingBoostedTechnology::SetEraReference(const GameCore::Definition::Era * eraReference) { m_EraReference = eraReference; }

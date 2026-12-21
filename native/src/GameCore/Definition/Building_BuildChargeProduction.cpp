@@ -43,7 +43,7 @@ void Building_BuildChargeProduction::SetUnitType(const char * unitType) {
 }
 
 // Linux XP2 RVA 0x231aff0
-void Building_BuildChargeProduction::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void Building_BuildChargeProduction::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x2d7ef20
 const char * Building_BuildChargeProduction::GetBuildingType() const { return m_BuildingType.c_str(); }
