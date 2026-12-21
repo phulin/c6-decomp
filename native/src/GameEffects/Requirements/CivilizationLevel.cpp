@@ -35,11 +35,13 @@ RequirementState CivilizationLevel::Test() {
     if (!context || !subject) return RequirementState::NeverMet;
     const auto* owner = context->GetPlayer();
     const auto* opponent = subject->GetPlayer();
-    if (m_OwnerCivLevelHash != -1 && static_cast<int>(owner->GetLevel()) != m_OwnerCivLevelHash)
-        return RequirementState::NeverMet;
-    if (m_OpponentCivLevelHash != -1 && static_cast<int>(opponent->GetLevel()) != m_OpponentCivLevelHash)
-        return RequirementState::NeverMet;
-    return RequirementState::AlwaysMet;
+    if (m_OwnerCivLevelHash == -1 ||
+        static_cast<int>(owner->GetLevel()) == m_OwnerCivLevelHash) {
+        if (m_OpponentCivLevelHash == -1 ||
+            static_cast<int>(opponent->GetLevel()) == m_OpponentCivLevelHash)
+            return RequirementState::AlwaysMet;
+    }
+    return RequirementState::NeverMet;
 }
 
 } // namespace GameEffects::Requirements
