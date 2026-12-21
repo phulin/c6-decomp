@@ -35,7 +35,7 @@ PlayerTourismLead::~PlayerTourismLead() {
 
 // Linux XP2 RVA 0x23c37d0
 void PlayerTourismLead::OnPlayerTurnStart(const GameEffects::PlayerReference & player) {
-    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* context = SimpleRequirement::GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
     if (context->GetID() == player->GetID()) Invalidate();
 }
 

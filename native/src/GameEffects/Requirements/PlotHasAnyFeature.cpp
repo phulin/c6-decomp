@@ -47,7 +47,7 @@ const char* PlotHasAnyFeature::GetTypeName() {
 
 // Linux XP2 RVA 0x23c74e0
 void PlotHasAnyFeature::OnFeatureChanged(const GameCore::Map::Plot::Instance * plot, GameCore::FeatureTypes) {
-    const auto* view = GetSubject()->QueryInterface<IPlotInterface>();
+    const auto* view = SimpleRequirement::GetSubject()->QueryInterface<IPlotInterface>();
     if (view && view->GetPlotIndex() == plot->GetIndex()) SetState(true);
 }
 

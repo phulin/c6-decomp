@@ -28,7 +28,7 @@ PlayerHasResourceVisibility::~PlayerHasResourceVisibility() {
 void PlayerHasResourceVisibility::OnPlayerResourceVisibilityChanged(
     const GameEffects::PlayerReference & a,
     GameCore::ResourceTypes b) {
-    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* context = SimpleRequirement::GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
     if (context == a && m_ResourceType == b) Invalidate();
 }
 

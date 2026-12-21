@@ -32,7 +32,7 @@ PlayerAtWarWithEmergencyPlayer::~PlayerAtWarWithEmergencyPlayer() {
 
 // Linux XP2 RVA 0x23b7b30
 void PlayerAtWarWithEmergencyPlayer::OnPlayerTurnStart(const GameEffects::PlayerReference & player) {
-    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* subject = SimpleRequirement::GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
     if (subject && subject->GetID() == player->GetID()) Invalidate();
 }
 

@@ -29,7 +29,7 @@ PlayerCityStateProtector::~PlayerCityStateProtector() {
 
 // Linux XP2 RVA 0x237c6a0
 void PlayerCityStateProtector::OnTurnStarted(const GameEffects::PlayerReference player) {
-    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* context = SimpleRequirement::GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
     if (context->GetID() == player->GetID()) Invalidate();
 }
 

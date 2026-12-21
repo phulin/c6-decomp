@@ -33,8 +33,8 @@ const char* DemandReceived::GetTypeName() {
 void DemandReceived::OnDemandReceived(
     const GameEffects::PlayerReference & sender,
     const GameEffects::PlayerReference & sendee) {
-    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
-    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* context = SimpleRequirement::GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* subject = SimpleRequirement::GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
     if (context && context->GetID() == sendee->GetID() &&
         subject && subject->GetID() == sender->GetID())
         Invalidate();

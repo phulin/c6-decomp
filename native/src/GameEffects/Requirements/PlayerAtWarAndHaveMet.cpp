@@ -37,7 +37,7 @@ void PlayerAtWarAndHaveMet::OnWarDeclared(
     const GameEffects::PlayerReference & a,
     const GameEffects::PlayerReference & b,
     GameCore::WarTypes) {
-    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* subject = SimpleRequirement::GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
     if (subject == a || subject == b) Invalidate();
 }
 
@@ -45,7 +45,7 @@ void PlayerAtWarAndHaveMet::OnWarDeclared(
 void PlayerAtWarAndHaveMet::OnPeaceDeclared(
     const GameEffects::PlayerReference & a,
     const GameEffects::PlayerReference & b) {
-    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* subject = SimpleRequirement::GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
     if (subject == a || subject == b) Invalidate();
 }
 

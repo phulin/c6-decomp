@@ -35,7 +35,7 @@ PlayerDiploVPLead::~PlayerDiploVPLead() {
 
 // Linux XP2 RVA 0x23f2aa0
 void PlayerDiploVPLead::OnPlayerTurnStart(const GameEffects::PlayerReference & player) {
-    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* context = SimpleRequirement::GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
     if (context->GetID() == player->GetID()) Invalidate();
 }
 

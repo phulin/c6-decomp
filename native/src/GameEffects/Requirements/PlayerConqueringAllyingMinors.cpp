@@ -40,7 +40,7 @@ void PlayerConqueringAllyingMinors::OnWarDeclared(
     const GameEffects::PlayerReference & a,
     const GameEffects::PlayerReference & b,
     GameCore::WarTypes) {
-    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* subject = SimpleRequirement::GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
     if (subject == a || subject == b) Invalidate();
 }
 
@@ -48,7 +48,7 @@ void PlayerConqueringAllyingMinors::OnWarDeclared(
 void PlayerConqueringAllyingMinors::OnPeaceDeclared(
     const GameEffects::PlayerReference & a,
     const GameEffects::PlayerReference & b) {
-    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* subject = SimpleRequirement::GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
     if (subject == a || subject == b) Invalidate();
 }
 
@@ -57,7 +57,7 @@ void PlayerConqueringAllyingMinors::OnPlayerGaveInfluenceToken(
     const GameEffects::PlayerReference & a,
     const GameEffects::PlayerReference &,
     int) {
-    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* subject = SimpleRequirement::GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
     if (subject == a) Invalidate();
 }
 

@@ -31,19 +31,19 @@ const char* PlayerDistrictThreshold::GetTypeName() {
 
 // Linux XP2 RVA 0x23ba540
 void PlayerDistrictThreshold::OnCityBuilt(GameCore::City::Instance * city) {
-    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* subject = SimpleRequirement::GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
     if (subject->GetID() == city->GetOwner()) Invalidate();
 }
 
 // Linux XP2 RVA 0x23ba590
 void PlayerDistrictThreshold::OnCityDestroyed(const GameCore::City::Instance * city) {
-    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* subject = SimpleRequirement::GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
     if (subject->GetID() == city->GetOwner()) Invalidate();
 }
 
 // Linux XP2 RVA 0x23ba5e0
 void PlayerDistrictThreshold::OnCityPopulationChanged(const GameCore::City::Instance * city, int) {
-    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* subject = SimpleRequirement::GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
     if (subject->GetID() == city->GetOwner()) Invalidate();
 }
 

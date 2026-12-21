@@ -29,7 +29,7 @@ const char* PlayerEraAtLeast::GetTypeName() {
 
 // Linux XP2 RVA 0x237e1e0
 void PlayerEraAtLeast::OnPlayerChangeEra(GameCore::PlayerTypes playerID, GameCore::EraTypes, GameCore::EraTypes) {
-    const auto* view = GetContext()->QueryInterface<IPlayerInterface>();
+    const auto* view = SimpleRequirement::GetContext()->QueryInterface<IPlayerInterface>();
     const auto* player = view ? view->GetPlayer() : nullptr;
     if (player && player->GetID() == playerID) Invalidate();
 }

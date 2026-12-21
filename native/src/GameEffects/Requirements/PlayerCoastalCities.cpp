@@ -34,8 +34,8 @@ PlayerCoastalCities::~PlayerCoastalCities() {
 
 // Linux XP2 RVA 0x23b8a40
 void PlayerCoastalCities::OnCityBuilt(const GameEffects::CityReference & city) {
-    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
-    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* context = SimpleRequirement::GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* subject = SimpleRequirement::GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
     if ((context && context->GetID() == city->GetOwner()) ||
         (subject && subject->GetID() == city->GetOwner()))
         Invalidate();
@@ -43,8 +43,8 @@ void PlayerCoastalCities::OnCityBuilt(const GameEffects::CityReference & city) {
 
 // Linux XP2 RVA 0x23b8b80
 void PlayerCoastalCities::OnCityDestroyed(const GameEffects::CityReference & city) {
-    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
-    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* context = SimpleRequirement::GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* subject = SimpleRequirement::GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
     if ((context && context->GetID() == city->GetOwner()) ||
         (subject && subject->GetID() == city->GetOwner()))
         Invalidate();
@@ -52,8 +52,8 @@ void PlayerCoastalCities::OnCityDestroyed(const GameEffects::CityReference & cit
 
 // Linux XP2 RVA 0x23b8ae0
 void PlayerCoastalCities::OnCityConquered(GameCore::PlayerTypes, const GameCore::City::Instance * city) {
-    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
-    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* context = SimpleRequirement::GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* subject = SimpleRequirement::GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
     if ((context && context->GetID() == city->GetOwner()) ||
         (subject && subject->GetID() == city->GetOwner()))
         Invalidate();

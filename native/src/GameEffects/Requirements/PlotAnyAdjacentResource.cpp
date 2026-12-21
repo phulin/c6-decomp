@@ -26,7 +26,7 @@ const char* PlotAnyAdjacentResource::GetTypeName() {
 
 // Linux XP2 RVA 0x23c5bf0
 void PlotAnyAdjacentResource::OnResourceChanged(GameCore::Map::Plot::Instance * plot) {
-    const auto* view = GetSubject()->QueryInterface<IPlotInterface>();
+    const auto* view = SimpleRequirement::GetSubject()->QueryInterface<IPlotInterface>();
     if (view && view->GetPlotIndex() == plot->GetIndex()) SetState(true);
 }
 

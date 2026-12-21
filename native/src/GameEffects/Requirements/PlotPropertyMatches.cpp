@@ -33,7 +33,7 @@ const char* PlotPropertyMatches::GetTypeName() {
 
 // Linux XP2 RVA 0x238efe0
 RequirementState PlotPropertyMatches::Test() {
-    const auto* view = GetSubject()->QueryInterface<IPlotInterface>();
+    const auto* view = SimpleRequirement::GetSubject()->QueryInterface<IPlotInterface>();
     if (!view) return RequirementState::NeverMet;
     const auto* plot = view->GetPlot();
     if (!plot) return RequirementState::NotMet;

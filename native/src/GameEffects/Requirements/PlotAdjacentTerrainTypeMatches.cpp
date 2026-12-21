@@ -24,7 +24,7 @@ const char* PlotAdjacentTerrainTypeMatches::GetTypeName() {
 
 // Linux XP2 RVA 0x23c4f30
 void PlotAdjacentTerrainTypeMatches::OnPlotChanged(GameCore::Map::Plot::Instance * plot) {
-    const auto* view = GetSubject()->QueryInterface<IPlotInterface>();
+    const auto* view = SimpleRequirement::GetSubject()->QueryInterface<IPlotInterface>();
     if (view && view->GetPlotIndex() == plot->GetIndex()) SetState(true);
 }
 

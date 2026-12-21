@@ -40,13 +40,13 @@ const char* PlayerWallThreshold::GetTypeName() {
 
 // Linux XP2 RVA 0x23c45d0
 void PlayerWallThreshold::OnCityBuilt(GameCore::City::Instance * city) {
-    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* subject = SimpleRequirement::GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
     if (subject->GetID() == city->GetOwner()) Invalidate();
 }
 
 // Linux XP2 RVA 0x23c4620
 void PlayerWallThreshold::OnCityDestroyed(const GameCore::City::Instance * city) {
-    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* subject = SimpleRequirement::GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
     if (subject->GetID() == city->GetOwner()) Invalidate();
 }
 
@@ -56,7 +56,7 @@ void PlayerWallThreshold::OnBuildingConstructed(
     const GameCore::BuildingTypes,
     int,
     bool) {
-    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* subject = SimpleRequirement::GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
     if (subject->GetID() == city->GetOwner()) Invalidate();
 }
 
@@ -66,7 +66,7 @@ void PlayerWallThreshold::OnBuildingDestroyed(
     const GameCore::BuildingTypes,
     int,
     bool) {
-    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* subject = SimpleRequirement::GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
     if (subject->GetID() == city->GetOwner()) Invalidate();
 }
 

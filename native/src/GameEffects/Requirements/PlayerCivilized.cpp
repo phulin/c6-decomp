@@ -38,7 +38,7 @@ const char* PlayerCivilized::GetTypeName() {
 
 // Linux XP2 RVA 0x237cc00
 void PlayerCivilized::OnTurnStarted(const GameEffects::PlayerReference player) {
-    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* context = SimpleRequirement::GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
     if (context->GetID() == player->GetID()) Invalidate();
 }
 
