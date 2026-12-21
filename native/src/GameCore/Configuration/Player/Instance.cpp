@@ -45,6 +45,17 @@
 #include "Data/VariantKey.hpp"
 #include "GameCore/Configuration/Predicates.hpp"
 #include "GameCore/Utilities/Functions.hpp"
+#include "GameCore/Types/Functions.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "Data/VariantKeyPairArray.hpp"
+#include "Database/IDatabaseConnection1.hpp"
+#include "Database/IDatabaseQuery1.hpp"
+#include "String/BasicT.hpp"
+#include "Platform/Memory.hpp"
+#include "Functions.hpp"
+#include "GameCore/Context/Instance.hpp"
+#include "GameCore/Definition/Civilization.hpp"
+#include "GameCore/Definition/Leader.hpp"
 
 namespace Platform { int _stricmp(const char*, const char*); }
 
@@ -88,11 +99,61 @@ extern Data::VariantKey Key_LeaderRandomPoolID;
 extern Data::VariantKey Key_LeaderShortDescription;
 extern Data::VariantKey Key_LeaderTypeID;
 extern Data::VariantKey Key_LeaderTypeName;
+extern Data::VariantKey Key_HandicapTypeID;
 extern Data::VariantKey Key_NickName;
 extern Data::VariantKey Key_PlayerColorType;
+extern Data::VariantKey Key_SlotStatus;
 extern Data::VariantKey Key_StartingEraTypeName;
 extern Data::VariantKey Key_StartingPosition;
 extern Data::VariantKey Key_Team;
+extern Data::VariantKeyPairArray<64, 64> Key_Players;
+
+// Linux XP2 RVA 0x28ead90
+void Instance::Initialize(GameCore::Configuration::Game::Instance* pkParentManager,
+                          GameCore::PlayerTypes eID, Data::TypedVariantMap& kParent) {
+    m_pkParentManager = pkParentManager;
+    m_eID = eID;
+    m_pkParent = &kParent;
+
+    unsigned key;
+    if (static_cast<unsigned>(eID) <= 63) {
+        key = Key_Players[static_cast<unsigned>(eID)].GetKey();
+    } else {
+        key = Utilities::MakeHash("NO_PLAYER");
+    }
+    auto* value = m_pkParent->FindVariant(key);
+    if (value) {
+        m_pkVariants = static_cast<Data::TypedVariantMap*>(*value);
+    } else {
+        m_pkVariants = new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Configuration_Player.cpp",
+            0x36, 0x33, 0) Data::TypedVariantMap;
+        m_pkParent->SetVariant(key, m_pkVariants);
+    }
+}
+
+// Linux XP2 RVA 0x28eafc0
+void Instance::SetSlotStatus(SlotStatus newStatus) {
+    m_pkVariants->SetVariant(Key_SlotStatus, int(newStatus));
+    if (m_pkParentManager) {
+        if (m_pkParentManager->IsPlayByCloud()) {
+            if (newStatus == SlotStatus::SS_OPEN) {
+                if (!IsHumanRequired()) SetHumanRequired(true);
+            } else if (newStatus != SlotStatus::SS_TAKEN) {
+                if (IsHumanRequired()) SetHumanRequired(false);
+            }
+        }
+    }
+    if (m_pkParentManager) {
+        m_pkParentManager->UpdatePlayerLists();
+    }
+}
+
+// Linux XP2 RVA 0x28eb040
+CivilizationTypes Instance::GetCivilizationTypeID() const {
+    const auto* value = m_pkVariants->FindVariant(Key_CivilizationTypeID);
+    return CivilizationTypes(value ? int(*value) : 0);
+}
 
 // Linux XP2 RVA 0x28eae80
 void Instance::UnInitialize() {
@@ -121,6 +182,36 @@ const char* Instance::GetCivilizationTypeName(bool bReturnUnresolvedTypes) const
     return name && *name ? name : "RANDOM";
 }
 
+// Linux XP2 RVA 0x28eb1d0
+const char* Instance::GetCivilizationDescription() const {
+    const char* description = m_pkVariants->GetVariant(Key_CivilizationDescription);
+    return description ? description : "UNDEFINED";
+}
+
+// Linux XP2 RVA 0x28eb220
+const char* Instance::GetCivilizationShortDescription() const {
+    const char* description = m_pkVariants->GetVariant(Key_CivilizationShortDescription);
+    return description ? description : "UNDEFINED";
+}
+
+// Linux XP2 RVA 0x28eb270
+const char* Instance::GetCivilizationAdjective() const {
+    const char* adjective = m_pkVariants->GetVariant(Key_CivilizationAdjective);
+    return adjective ? adjective : "UNDEFINED";
+}
+
+// Linux XP2 RVA 0x28eb2c0
+CivilizationLevelTypes Instance::GetCivilizationLevelTypeID() const {
+    const auto* value = m_pkVariants->FindVariant(Key_CivilizationLevelTypeID);
+    return CivilizationLevelTypes(value ? int(*value) : 0);
+}
+
+// Linux XP2 RVA 0x28eb710
+LeaderTypes Instance::GetLeaderTypeID() const {
+    const auto* value = m_pkVariants->FindVariant(Key_LeaderTypeID);
+    return value ? LeaderTypes(int(*value)) : LeaderTypes(0);
+}
+
 // Linux XP2 RVA 0x28eb2f0
 const char* Instance::GetCivilizationLevelTypeName() const {
     return m_pkVariants->GetVariant(Key_CivilizationLevelTypeName);
@@ -133,6 +224,127 @@ const char* Instance::GetLeaderTypeName(bool bReturnUnresolvedTypes) const {
     if (!value) return "UNDEFINED";
     const char* name = value->GetAs<char>();
     return name && *name ? name : "RANDOM";
+}
+
+// Linux XP2 RVA 0x28ebc70
+const char* Instance::GetLeaderName() const {
+    const char* name = m_pkVariants->GetVariant(Key_LeaderName);
+    return name && *name ? name : GetCivilizationShortDescription();
+}
+
+// Linux XP2 RVA 0x28ebcb0
+LeaderRandomPoolTypes Instance::GetLeaderRandomPoolID() const {
+    const auto* value = m_pkVariants->FindVariant(Key_LeaderRandomPoolID);
+    return LeaderRandomPoolTypes(value ? int(*value) : 0);
+}
+
+// Linux XP2 RVA 0x28eb9d0
+void Instance::SetColor(PlayerColorTypes eColor) {
+    m_pkVariants->SetVariant(Key_PlayerColorType, int(eColor));
+}
+
+// Linux XP2 RVA 0x28ebce0
+TeamTypes Instance::GetTeam() const {
+    const auto* value = m_pkVariants->FindVariant(Key_Team);
+    return TeamTypes(value ? int(*value) : -1);
+}
+
+// Linux XP2 RVA 0x28ebd10
+void Instance::SetTeam(TeamTypes eTeam) {
+    if (eTeam == TeamTypes::NO_TEAM) {
+        m_pkVariants->RemoveVariant(Key_Team);
+    } else {
+        m_pkVariants->SetVariant(Key_Team, int(eTeam));
+    }
+}
+
+// Linux XP2 RVA 0x28ebd50
+const char* Instance::GetNickName() const {
+    const char* nickname = m_pkVariants->GetVariant(Key_NickName);
+    return nickname ? nickname : "UNDEFINED";
+}
+
+// Linux XP2 RVA 0x28ebda0
+void Instance::SetHandicapTypeID(HandicapTypes eHandicap) {
+    if (eHandicap == HandicapTypes(-1)) {
+        m_pkVariants->RemoveVariant(Key_HandicapTypeID);
+    } else {
+        m_pkVariants->SetVariant(Key_HandicapTypeID, Types::GetHash(eHandicap));
+    }
+}
+
+// Linux XP2 RVA 0x28ebe00
+const char* Instance::GetSlotName() const {
+    switch (GetSlotStatus()) {
+    case SlotStatus::SS_OPEN:
+        return IsHumanRequired() ? "LOC_SLOTTYPE_HUMANREQ" : "LOC_SLOTTYPE_OPEN";
+    case SlotStatus::SS_COMPUTER:
+    case SlotStatus::SS_CANDIDATE_COMPUTER:
+        return "LOC_SLOTTYPE_AI";
+    case SlotStatus::SS_CLOSED:
+        return "LOC_SLOTTYPE_CLOSED";
+    case SlotStatus::SS_TAKEN:
+    case SlotStatus::SS_OBSERVER:
+        return GetNickName();
+    case SlotStatus::SS_MAX_SLOT_STATUS:
+        return "Bad slot type!";
+    default:
+        return "Unknown Slot Type!";
+    }
+}
+
+// Linux XP2 RVA 0x28ebe70
+SlotStatus Instance::GetSlotStatus() const {
+    const auto* value = m_pkVariants->FindVariant(Key_SlotStatus);
+    return value ? SlotStatus(int(*value)) : SlotStatus::SS_CLOSED;
+}
+
+// Linux XP2 RVA 0x28ebec0
+const char* Instance::GetPlayerName() const {
+    const auto status = GetSlotStatus();
+    if (status == SlotStatus::SS_COMPUTER) goto leaderName;
+    if (status == SlotStatus::SS_CANDIDATE_COMPUTER) goto leaderName;
+    if (status == SlotStatus::SS_TAKEN) {
+        if (Context::Globals::GetConfiguration()->IsAnyMultiplayer()) return GetNickName();
+        goto leaderName;
+    }
+    return GetSlotName();
+leaderName:
+    return GetLeaderName();
+}
+
+// Linux XP2 RVA 0x28ebf10
+AgendaTypes Instance::GetAgendaTypeID() const {
+    const auto* value = m_pkVariants->FindVariant(Key_AgendaTypeID);
+    return AgendaTypes(value ? int(*value) : 0);
+}
+
+// Linux XP2 RVA 0x28ebff0
+HandicapTypes Instance::GetHandicapTypeID() const {
+    const auto* value = m_pkVariants->FindVariant(Key_HandicapTypeID);
+    return HandicapTypes(value ? int(*value) : -1);
+}
+
+// Linux XP2 RVA 0x28ec050
+EraTypes Instance::GetStartingEraTypeID() const {
+    const auto* value = m_pkVariants->FindVariant(Key_StartingEraTypeName);
+    if (!value) return EraTypes::ERA_UNDEFINED;
+    const char* name = value->GetAs<char>();
+    if (!name || !*name) return EraTypes::NO_ERA;
+    const int hash = int(Utilities::MakeHash(name));
+    if (hash == 0x23e4013a) return EraTypes::NO_ERA;
+    if (hash == 0x45e1d15f) return EraTypes::ERA_UNDEFINED;
+    return EraTypes(hash);
+}
+
+// Linux XP2 RVA 0x29fbd30
+Data::TypedVariantMap& Instance::EditValues() {
+    return *m_pkVariants;
+}
+
+// Linux XP2 RVA 0x29fbd40
+const Data::TypedVariantMap& Instance::GetValues() const {
+    return *m_pkVariants;
 }
 
 // Linux XP2 RVA 0x28ec020
@@ -271,28 +483,24 @@ void Instance::SetLeaderTypeName(const char* pszTypeName) {
         m_pkVariants->SetVariant(Key_LeaderTypeName, "");
         m_pkVariants->SetVariant(Key_LeaderTypeID, uint(-1));
         m_pkVariants->SetVariant(Key_LeaderRandomPoolID, uint(LeaderRandomPoolTypes::LEADER_RANDOM_POOL_DEFAULT));
-        return;
-    }
-    if (Platform::_stricmp(pszTypeName, "RANDOM_POOL1") == 0) {
+    } else if (Platform::_stricmp(pszTypeName, "RANDOM_POOL1") == 0) {
         m_pkVariants->SetVariant(Key_LeaderTypeName, "");
         m_pkVariants->SetVariant(Key_LeaderTypeID, uint(-1));
         m_pkVariants->SetVariant(Key_LeaderRandomPoolID, uint(LeaderRandomPoolTypes::LEADER_RANDOM_POOL_1));
-        return;
-    }
-    if (Platform::_stricmp(pszTypeName, "RANDOM_POOL2") == 0) {
+    } else if (Platform::_stricmp(pszTypeName, "RANDOM_POOL2") == 0) {
         m_pkVariants->SetVariant(Key_LeaderTypeName, "");
         m_pkVariants->SetVariant(Key_LeaderTypeID, uint(-1));
         m_pkVariants->SetVariant(Key_LeaderRandomPoolID, uint(LeaderRandomPoolTypes::LEADER_RANDOM_POOL_2));
-        return;
-    }
-    if (Platform::_stricmp(pszTypeName, "UNDEFINED") == 0) {
-        m_pkVariants->RemoveVariant(Key_LeaderTypeName);
-        m_pkVariants->RemoveVariant(Key_LeaderTypeID);
     } else {
-        m_pkVariants->SetVariant(Key_LeaderTypeName, pszTypeName);
-        m_pkVariants->SetVariant(Key_LeaderTypeID, int(Utilities::MakeHash(pszTypeName)));
+        if (Platform::_stricmp(pszTypeName, "UNDEFINED") == 0) {
+            m_pkVariants->RemoveVariant(Key_LeaderTypeName);
+            m_pkVariants->RemoveVariant(Key_LeaderTypeID);
+        } else {
+            m_pkVariants->SetVariant(Key_LeaderTypeName, pszTypeName);
+            m_pkVariants->SetVariant(Key_LeaderTypeID, int(Utilities::MakeHash(pszTypeName)));
+        }
+        m_pkVariants->RemoveVariant(Key_LeaderRandomPoolID);
     }
-    m_pkVariants->RemoveVariant(Key_LeaderRandomPoolID);
 }
 
 // Linux XP2 RVA 0x28eb9f0
@@ -338,6 +546,99 @@ void Instance::SetAsAI() {
 void Instance::SetStartingPosition(PlotCoord kLocation) {
     m_pkVariants->SetVariant(Key_StartingPosition, kLocation,
                              Data::VariantValueType::dvt_Coord2DInt32, 0x1000000u);
+}
+
+// Linux XP2 RVA 0x28ebae0
+bool Instance::SetLeaderDefaults() {
+    const LeaderTypes leaderType = GetLeaderTypeID();
+    if (static_cast<unsigned>(leaderType) + 1u >= 2u) {
+        const auto* leader = Definitions::GetLeaderDefinitions().Find(static_cast<unsigned>(leaderType));
+        if (leader) {
+            const char* name = m_pkVariants->GetVariant(Key_LeaderName);
+            if (::IsNullOrEmpty(name)) SetLeaderName(leader->GetName());
+        }
+
+        auto* database = Context::Globals::GetContext()->GetGameplayDatabase();
+        Database::QueryPtr query(database->Query(
+            "SELECT AgendaType FROM HistoricalAgendas WHERE LeaderType = ?", -1));
+        query->BindText(1, GetLeaderTypeName(false), -1);
+        if (query->Step()) {
+            String::BasicT<Platform::StaticHeapAllocator<5, 0>, String::ASCII> agenda(query->GetText(0));
+            SetAgendaTypeName(agenda.c_str());
+        } else {
+            SetAgendaTypeName(nullptr);
+        }
+        query->Reset();
+    } else {
+        SetLeaderName(nullptr);
+        SetAgendaTypeName(nullptr);
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x28eb3b0
+bool Instance::SetCivilizationDefaults() {
+    auto* database = Context::Globals::GetContext()->GetGameplayDatabase();
+    if (GetCivilizationTypeID() == CivilizationTypes::CIVILIZATION_UNDEFINED) {
+        if (GetLeaderTypeID() != LeaderTypes::NO_LEADER &&
+            GetLeaderTypeID() != LeaderTypes::LEADER_RANDOM && GetLeaderTypeName(false)) {
+            Database::QueryPtr query(database->Query(
+                "SELECT CivilizationType FROM CivilizationLeaders WHERE LeaderType = ? LIMIT 1", -1));
+            if (query) {
+                query->BindText(1, GetLeaderTypeName(false), -1);
+                if (query->Step()) {
+                    String::BasicT<Platform::StaticHeapAllocator<5, 0>, String::ASCII> civilization(
+                        query->GetText(0));
+                    SetCivilizationTypeName(civilization.c_str());
+                }
+                query->Reset();
+            }
+        } else {
+            SetCivilizationTypeName(nullptr);
+        }
+    }
+
+    const CivilizationTypes civilizationType = GetCivilizationTypeID();
+    if (static_cast<unsigned>(civilizationType) + 1u >= 2u) {
+        if (GetLeaderTypeID() == LeaderTypes::LEADER_UNDEFINED ||
+            GetLeaderTypeID() == LeaderTypes::NO_LEADER ||
+            GetLeaderTypeID() == LeaderTypes::LEADER_RANDOM) {
+            Database::QueryPtr query(database->Query(
+                "SELECT LeaderType FROM CivilizationLeaders WHERE CivilizationType = ? "
+                "ORDER BY LeaderType LIMIT 1", -1));
+            query->BindText(1, GetCivilizationTypeName(false), -1);
+            if (query->Step()) {
+                String::BasicT<Platform::StaticHeapAllocator<5, 0>, String::ASCII> leader(query->GetText(0));
+                SetLeaderTypeName(leader.c_str());
+            }
+            query->Reset();
+            if (IsMajor() && ::IsNullOrEmpty(GetLeaderTypeName(false))) {
+                const auto* leader = Definitions::GetLeaderDefinitions().At(0);
+                SetLeaderTypeName(leader->GetLeaderType());
+            }
+        }
+
+        const auto* civilization = Definitions::GetCivilizationDefinitions().Find(
+            static_cast<unsigned>(civilizationType));
+        if (civilization) {
+            SetCivilizationLevelTypeName(civilization->GetStartingCivilizationLevelType());
+            if (::IsNullOrEmpty(GetCivilizationDescription()))
+                SetCivilizationDescription(civilization->GetDescription());
+            if (::IsNullOrEmpty(GetCivilizationShortDescription()))
+                SetCivilizationShortDescription(civilization->GetName());
+            if (::IsNullOrEmpty(GetCivilizationAdjective()))
+                SetCivilizationAdjective(civilization->GetAdjective());
+        }
+        SetColor(PlayerColorTypes::NO_PLAYER_COLOR);
+    } else {
+        if (civilizationType == CivilizationTypes::NO_CIVILIZATION) {
+            SetLeaderTypeName("UNDEFINED");
+        } else {
+            SetLeaderTypeName("RANDOM");
+        }
+        SetAgendaTypeName(nullptr);
+    }
+    return SetLeaderDefaults();
 }
 
 } // namespace GameCore::Configuration::Player
