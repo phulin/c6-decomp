@@ -1,12 +1,17 @@
+#include "FixedPointT.inl"
 #include "GameCore/Definition/Technology.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/GrantPlayerSpecificTechBoostGreatPerson.hpp"
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/GreatPersonClass.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Techs.hpp"
 #include "GameCore/Player/Culture.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
 
@@ -24,6 +29,24 @@ void GameEffects::Effects::GrantPlayerSpecificTechBoostGreatPerson::BeforeUpdate
 
 // Linux XP2 RVA 0x236c0d0
 void GameEffects::Effects::GrantPlayerSpecificTechBoostGreatPerson::AfterUpdate(int modifierId) {
+}
+
+// Linux XP2 RVA 0x236c0e0
+bool GameEffects::Effects::GrantPlayerSpecificTechBoostGreatPerson::Apply(
+    const GameEffects::ModifierObjectReference & object, int) {
+    auto * playerInterface = m_Owner->QueryInterface<GameEffects::IPlayerInterface>();
+    if (!playerInterface) return false;
+
+    auto * player = playerInterface->EditPlayer();
+    if (m_bGrantTechIfBoosted && player->EditTechs().HasBoostBeenTriggered(m_TechType)) {
+        if (!player->EditTechs().HasTech(m_TechType)) {
+            player->EditTechs().SetResearchProgress(
+                m_TechType, GameCore::FixedPoint(player->EditTechs().GetResearchCost(m_TechType)));
+        }
+    } else {
+        player->EditTechs().TriggerBoost(m_TechType, GameCore::BOOST_SOURCE_GREAT_PERSON);
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x236c1b0
