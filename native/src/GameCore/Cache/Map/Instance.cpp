@@ -1,13 +1,49 @@
+#include "FAutoVariableAccess.inl"
 #include "Platform/Memory.hpp"
+#include "GameCore/Cache/Map/Instance.hpp"
+#include "GameCore/Map/Functions.hpp"
+#include "GameCore/Map/Instance.hpp"
+
+namespace GameCore::Cache::Map {
+
+// Linux XP2 RVA 0x27226f0
+const GameCore::Cache::Map::Player::Visibility::Instance & Instance::GetPlayerVisibility(GameCore::PlayerTypes ePlayer) const {
+    return m_kPlayerVisibility.GetVisibility(ePlayer);
+}
+
+// Linux XP2 RVA 0x2722760
+GameCore::Cache::Map::Player::Visibility::Instance & Instance::EditPlayerVisibility(GameCore::PlayerTypes ePlayer) {
+    return m_kPlayerVisibility.EditVisibility(ePlayer);
+}
+
+// Linux XP2 RVA 0x27c3b20
+const GameCore::Map::Area::Container & Instance::GetAreas() const {
+    return GameCore::Map::GetInstance().GetAreas();
+}
+
+// Linux XP2 RVA 0x27c3b40
+GameCore::Map::Area::Container & Instance::EditAreas() {
+    return GameCore::Map::EditInstance().EditAreas();
+}
+
+// Linux XP2 RVA 0x27c3ba0
+const GameCore::Map::Landmass::Container & Instance::GetLandmasses() const {
+    return GameCore::Map::GetInstance().GetLandmasses();
+}
+
+// Linux XP2 RVA 0x27c3bc0
+GameCore::Map::Landmass::Container & Instance::EditLandmasses() {
+    return GameCore::Map::EditInstance().EditLandmasses();
+}
+
+} // namespace GameCore::Cache::Map
+
 #include "GameCore/Map/UnitContainer.hpp"
 #include "GameCore/Map/Reflection/Resources1.hpp"
 #include "GameCore/Map/Reflection/Counts1.hpp"
-#include "FAutoVariableAccess.inl"
 #include "GameCore/Map/Plot/CityAttributes.hpp"
 #include "GameCore/Cache/Context/Functions.hpp"
-#include "GameCore/Map/Functions.hpp"
 #include "GameCore/Cache/Map/Functions.hpp"
-#include "GameCore/Cache/Map/Instance.hpp"
 #include "GameCore/Cache/City/EventStream/Entry.hpp"
 #include "GameCore/Cache/Context/Instance.hpp"
 #include "GameCore/Cache/District/EventStream/Entry.hpp"
@@ -20,7 +56,6 @@
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Map/Area/Container.hpp"
-#include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Landmass/Container.hpp"
 #include "GameCore/Map/Reflection/Constants1.hpp"
 #include "GameCore/Map/Region/Container.hpp"
@@ -28,19 +63,9 @@
 
 namespace GameCore::Cache::Map {
 
-// Linux XP2 RVA 0x27226f0
-const GameCore::Cache::Map::Player::Visibility::Instance & Instance::GetPlayerVisibility(GameCore::PlayerTypes ePlayer) const {
-    return m_kPlayerVisibility.GetVisibility(ePlayer);
-}
-
 // Linux XP2 RVA 0x2722700
 const GameCore::Cache::Map::Player::Visibility::Manager & Instance::GetPlayerVisibility() const {
     return m_kPlayerVisibility;
-}
-
-// Linux XP2 RVA 0x2722760
-GameCore::Cache::Map::Player::Visibility::Instance & Instance::EditPlayerVisibility(GameCore::PlayerTypes ePlayer) {
-    return m_kPlayerVisibility.EditVisibility(ePlayer);
 }
 
 // Linux XP2 RVA 0x2722770
@@ -182,16 +207,6 @@ int Instance::GetFeatureCount(GameCore::FeatureTypes eFeature) const {
     return GameCore::Map::GetInstance().GetFeatureCount(eFeature);
 }
 
-// Linux XP2 RVA 0x27c3b20
-const GameCore::Map::Area::Container & Instance::GetAreas() const {
-    return GameCore::Map::GetInstance().GetAreas();
-}
-
-// Linux XP2 RVA 0x27c3b40
-GameCore::Map::Area::Container & Instance::EditAreas() {
-    return GameCore::Map::EditInstance().EditAreas();
-}
-
 // Linux XP2 RVA 0x27c3b60
 const GameCore::Map::Continent::ContVector & Instance::GetContinents() const {
     return GameCore::Map::GetInstance().GetContinents();
@@ -200,16 +215,6 @@ const GameCore::Map::Continent::ContVector & Instance::GetContinents() const {
 // Linux XP2 RVA 0x27c3b80
 GameCore::Map::Continent::ContVector & Instance::EditContinents() {
     return GameCore::Map::EditInstance().EditContinents();
-}
-
-// Linux XP2 RVA 0x27c3ba0
-const GameCore::Map::Landmass::Container & Instance::GetLandmasses() const {
-    return GameCore::Map::GetInstance().GetLandmasses();
-}
-
-// Linux XP2 RVA 0x27c3bc0
-GameCore::Map::Landmass::Container & Instance::EditLandmasses() {
-    return GameCore::Map::EditInstance().EditLandmasses();
 }
 
 // Linux XP2 RVA 0x27c3be0
