@@ -31,8 +31,6 @@ void PlayerHandicapAtOrAbove::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x237f470
 bool PlayerHandicapAtOrAbove::OnInitialize(const GameEffects::RequirementParameters & params) {
-    using GameCore::Context::Globals;
-    if (!Globals::GetContext() || !Globals::GetDefinitions()) return false;
     m_handicap = GameCore::HandicapTypes(ArgumentProcessor(params).GetDefinitionIndex(
         "Handicap", GameCore::Definitions::GetDifficultyDefinitions(), UINT32_MAX));
     return true;
@@ -41,8 +39,10 @@ bool PlayerHandicapAtOrAbove::OnInitialize(const GameEffects::RequirementParamet
 // Linux XP2 RVA 0x237f4e0
 RequirementState PlayerHandicapAtOrAbove::Test() {
     const auto* player = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
-    return player && m_handicap != GameCore::HandicapTypes::NO_HANDICAP && player->GetHandicap() >= m_handicap
-        ? RequirementState::AlwaysMet : RequirementState::NeverMet;
+    if (player && m_handicap != GameCore::HandicapTypes::NO_HANDICAP &&
+        player->GetHandicap() >= m_handicap)
+        return RequirementState::AlwaysMet;
+    return RequirementState::NeverMet;
 }
 
 } // namespace GameEffects::Requirements
