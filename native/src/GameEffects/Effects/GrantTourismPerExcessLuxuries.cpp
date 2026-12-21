@@ -3,7 +3,12 @@
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Player/Culture.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Resources.hpp"
+#include "GameCore/Rules/Economic/Functions.hpp"
+#include "GameCore/Rules/Economic/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
@@ -26,6 +31,21 @@ void GrantTourismPerExcessLuxuries::GetTypeInfo(GameEffects::TypeInfo &) {}
 bool GrantTourismPerExcessLuxuries::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);
     m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x236d7a0
+bool GrantTourismPerExcessLuxuries::Apply(GameEffects::CityReference object) {
+    GameCore::Player::Instance & player =
+        GameCore::Context::Globals::EditPlayer(object->GetOwner());
+    const int amount = m_Amount * player.GetResources().CalculateExcessLuxuries();
+    const int adjustedAmount = GameCore::Rules::Economic::Get().AdjustForGameSpeed(amount);
+    for (const auto * major : GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
+        if (major->GetID() != object->GetOwner()) {
+            player.EditCulture().ChangeTourismOn(major->GetID(), FixedPointT<8u>(adjustedAmount));
+            player.EditCulture().RecomputeTourismOn(major->GetID());
+        }
+    }
     return true;
 }
 
