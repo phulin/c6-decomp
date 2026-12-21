@@ -1,5 +1,21 @@
-#include "FixedPointT.inl"
+#include "GameCore/City/Growth.hpp"
 #include "GameCore/ParentPtr.inl"
+
+namespace GameCore::City {
+
+// Linux XP2 RVA 0x288c5d0
+GameCore::City::Instance & Growth::EditCity() {
+    return *m_pCity;
+}
+
+// Linux XP2 RVA 0x271a250
+const GameCore::City::Instance & Growth::GetCity() const {
+    return *m_pCity;
+}
+
+} // namespace GameCore::City
+
+#include "FixedPointT.inl"
 #include "Types/Vector.inl"
 #include "GameCore/Player/Instance.hpp"
 #include "FAutoVariableAccess.inl"
@@ -26,7 +42,6 @@
 #include "GameCore/Player/Resources.hpp"
 #include "GameCore/Player/Treasury.hpp"
 #include "GameCore/Rules/Appeal/Instance.hpp"
-#include "GameCore/City/Growth.hpp"
 #include "AutoVariableString.hpp"
 #include "GameCore/City/FeatureAppealModifier.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -40,16 +55,6 @@ namespace GameCore::City {
 
 // Linux XP2 RVA 0x288a250
 Growth::~Growth() = default;
-
-// Linux XP2 RVA 0x288c5d0
-GameCore::City::Instance & Growth::EditCity() {
-    return *m_pCity;
-}
-
-// Linux XP2 RVA 0x271a250
-const GameCore::City::Instance & Growth::GetCity() const {
-    return *m_pCity;
-}
 
 // Linux XP2 RVA 0x271a320
 GameCore::FixedPoint Growth::GetFood() const {
