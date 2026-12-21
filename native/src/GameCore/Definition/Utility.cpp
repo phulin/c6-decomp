@@ -244,7 +244,7 @@ const char * Utility::GreatPersonActionAttachmentTargetTypeToName(const GreatPer
         "GREAT_PERSON_ACTION_ATTACHMENT_TARGET_UNIT_DOMAIN_MILITARY_IN_TILE",
         "GREAT_PERSON_ACTION_ATTACHMENT_TARGET_CITY",
     };
-    return static_cast<unsigned>(attachmentTargetType) < 6 ? names[static_cast<unsigned>(attachmentTargetType)] : "NO_GREAT_PERSON_ACTION_ATTACHMENT_TARGET";
+    return static_cast<unsigned>(attachmentTargetType) < 6 ? names[static_cast<int>(attachmentTargetType)] : "NO_GREAT_PERSON_ACTION_ATTACHMENT_TARGET";
 }
 
 // Linux XP2 RVA 0x21f1750
