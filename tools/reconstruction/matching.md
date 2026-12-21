@@ -59,7 +59,66 @@ A matching function body says nothing about the implementations of its
 callees, exception tables or the behavior of the entire program. A mismatch
 alone is insufficient evidence of a gameplay bug.
 
-## Calibration on the original 565 registered methods
+## Verifying relocations for the 565-method sample
+
+The historical experiment used the 1.11.03 headers and eight original source
+files in the matcher worktree. The command below uses this checkout's
+3.05.02 headers by default. Pass `--eastl-include DIR` to override them.
+
+~~~sh
+python3 -B tools/reconstruction/match.py --calibrate --profile O1 --profile O2-restricted \
+  --inline-get --inline-assign --include FixedPointT.inl --include Types/Vector.inl \
+  --json target/reconstruction/match/verified-vector.json
+~~~
+
+The two inline switches affect only code generation. The first targets
+FAutoVariable::get() and the second targets its const-reference assignment
+operator. Move assignment stays unchanged. Repeat `--include HEADER` to expose
+template definitions in the given order. Ninja caches these configurations
+separately. Each report records the switches, headers, profiles and hashes
+of the reference binaries.
+
+The matcher checks extra references automatically. Inspect `evidence` at
+each relocation offset in the JSON results.
+
+* XP2 and host aliases require two unique function symbols with the same
+  section, address and nonzero size in one binary. Host evidence only
+  applies to XP2 imports. The matcher looks for Civ6 beside the XP2 image
+  or uses `--host PATH`, and verifies its digest before using it. Without
+  the host executable, unresolved imports remain in the report.
+* For registered methods the matcher may compile additional registered
+  definitions using the same profile. These never enter the sample count.
+  A candidate alias requires the complete and base variants to share a
+  single object span and the callee bytes to match XP2 after relocation.
+  The matcher skips these auxiliary builds for `--object` and `--source`.
+  Deleting destructors are excluded. The report lists unproven variant
+  pairs under `unverified_variants` when the original call points to the
+  other variant.
+* Local PC-relative calls require a unique local symbol in each file and
+  a matching helper body. The matcher follows nested references up to eight
+  levels. Local vtable references require the same symbol name, binding,
+  size and an in-range address point. This checks the referenced address,
+  without comparing every slot in the table.
+
+The table uses the same 565 RVAs with getter inlining enabled throughout.
+Each row adds one change to the preceding row.
+
+| Configuration | O1 matches | O2-restricted matches | O1 unresolved | O1 different |
+| --- | ---: | ---: | ---: | ---: |
+| Previous matcher | 396 | 396 | 92 | 77 |
+| Verified aliases and local references | 450 | 450 | 38 | 77 |
+| Inline const-reference assignment | 461 | 455 | 27 | 77 |
+| Include FixedPointT.inl | 483 | 477 | 5 | 77 |
+| Include Types/Vector.inl | 486 | 480 | 3 | 76 |
+
+The 54 gains from relocation verification comprise 15 methods with host
+aliases, 36 with verified candidate aliases and three with local helpers.
+The vector include gained four O1 matches and lost one at 0x1fccc80 due
+to stack setup placement. The three unresolved methods in the last row
+are 0x2bbb130, 0x2c054f0 and 0x28ceb00. Including FAutoVariable.inl globally
+also requires stream operators absent from the visibility translation unit.
+
+## Earlier calibration on the original 565 registered methods
 
 At checkout `b8ecbe526`, the six calibration files contributed 429 methods
 and the two validation files contributed 136. The file selection is in
@@ -127,3 +186,55 @@ individual-file report. The two reports overlap. Clang can see the definitions
 of ArgumentProcessor constructors and the destructor when compiling the group.
 This affects which entry point it calls and can also affect optimization.
 The command exits 1 if any compared body still differs or is unresolved.
+
+## Comparing EASTL headers with getter inlining fixed
+
+Use a separate report
+path per version. The following example uses the 3.05.02 pin.
+
+~~~sh
+inc=target/reconstruction/EASTL-3.05.02/include
+out=target/reconstruction/match/eastl/3.05.02
+python3 -B tools/reconstruction/match.py --calibrate --inline-get \
+  --profile O1 --profile O2 --profile O2-restricted \
+  --eastl-include "$inc" --json "$out/after.json"
+~~~
+
+The compiler uses a virtual copy of FAutoVariableAccess.inl with an
+always_inline attribute on get(). It includes this copy before the source so
+the attribute is visible at template instantiation time. That raised the
+earlier 348 matches to 368 on the same 565 addresses. The native header now also has this attribute. The measurements below include ten further matches
+from the district and influence corrections.
+
+| EASTL headers | O1 | O2 | O2-restricted |
+| --- | ---: | ---: | ---: |
+| 3.00.00, 3.01.00, 3.01.01, 3.02.01, 3.04.00, 3.05.00, 3.05.02 | 378 | 187 | 378 |
+| [1.11.03 community snapshot](https://github.com/paulhodge/EASTL/tree/6fb0f1a0f743ebd674f227ff91b7cee46b0ea7ac) | 379 | 187 | 379 |
+| Temporary 3.05.02 copy with mutable vector erase parameters | 380 | unmeasured | 380 |
+
+All eight unpatched header sets reproduced 4,794 generated class sizes,
+13,895 field offsets and 3,450 base offsets. Another 25 classes were
+outside the generated set. All seven 3.x versions gave the same status
+at every address per profile. Under O1, 96 bodies had at least one
+relocation referencing an EASTL symbol. Inlined operations can leave no
+such reference.
+
+For the early releases without EASTL/string_view.h this experiment used
+a copy of the declaration tree with a forward declaration for the two
+string-view aliases. For 1.11.03 it also included complete container
+element types. Those changes were specific to the experiment.
+
+Both vector erase calls at 0x2ba62e0 and 0x2b242b0 match with mutable
+iterator parameters. The 1.11.03 snapshot also emits extra exception
+cleanup in the PlayerChoices constructor at 0x2994540. The last row
+isolates the signatures by changing only the declarations and definitions
+of the two forward-iterator erase overloads in a copy of vector.h.
+These historical checks were made in the matcher checkout. They do not identify the exact XP2 library version.
+
+The district loops now reload the end iterator and the six GetNext and
+EditNext overloads retain their result across a loop break. All nine
+district methods match. Influence::GetVirtualTokensReceived at 0x2b21490
+now wraps the final addition at 32 bits and matches. The two copy-strategics
+counters use 32-bit updates and destroy the temporary null parent pointer
+before looking up the player. Their exception cleanup and constructor
+and destructor references still differ.

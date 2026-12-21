@@ -1,11 +1,16 @@
 """Focused checks for XP2 relocation semantics and disassembly diagnostics."""
+import json
+from pathlib import Path
 import struct
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
 
 from match import identify, summarize
+from match_build import ROOT, inline_overlay
 from match_diff import difference
-from match_elf import (GOTPCREL, PC32, PLT32, Elf, Object, Relocation, Symbol, compare)
+from match_elf import (GOTPCREL, PC32, PLT32, Elf, Object, Relocation, Symbol, abi_peer,
+                       compare, linked_aliases, verified_peer)
 
 
 class MatcherTest(unittest.TestCase):
@@ -90,3 +95,107 @@ class MatcherTest(unittest.TestCase):
     def test_summary_includes_failures_in_denominator(self):
         counts = summarize([dict(status=s) for s in ("different", "unresolved", "exact", "relocated")])
         self.assertEqual((counts["matches"], counts["total"]), (2, 4))
+
+    def test_only_complete_and_base_variants_are_candidates(self):
+        self.assertEqual(abi_peer("_ZN1AC1Ei"), "_ZN1AC2Ei")
+        self.assertEqual(abi_peer("_ZN1AD2Ev"), "_ZN1AD1Ev")
+        self.assertIsNone(abi_peer("_ZN1AD0Ev"))
+        self.assertIsNone(abi_peer("_ZN1AC3Ev"))
+        self.assertIsNone(abi_peer("_ZN1AC1E1BD1Ev"))
+
+    def test_host_alias_requires_identical_export_and_import(self):
+        name, peer = "_ZN1AD2Ev", "_ZN1AD1Ev"
+        self.external = self.external._replace(name=name)
+        self.image.plt = {peer: 0x1000}
+        self.image.imports = {peer}
+        host = {n: [self.sym._replace(name=n)] for n in (name, peer)}
+        self.assertFalse(self.resolve(PLT32, 0x1100).unverified_variants)
+        unresolved = self.resolve(PLT32, 0x1000)
+        self.assertEqual(unresolved.status, "unresolved")
+        self.assertEqual(unresolved.unverified_variants[1], dict(symbol=name, peer=peer))
+        aliases = linked_aliases(self.image, host)
+        result = compare(self.image, self.sym, self.obj, self.candidate, aliases)
+        self.assertEqual(result.status, "relocated")
+        self.assertEqual(result.evidence[1]["source"], "host")
+        self.resolve(PLT32, 0x1100)
+        self.assertEqual(compare(self.image, self.sym, self.obj, self.candidate, aliases).status, "different")
+        self.image.imports.clear()
+        self.assertFalse(linked_aliases(self.image, host))
+        self.image.imports.add(peer)
+        host[name][0] = host[name][0]._replace(value=0x2010)
+        self.assertFalse(linked_aliases(self.image, host))
+
+    def test_candidate_alias_checks_span_and_body(self):
+        name, peer = "_ZN1AC1Ei", "_ZN1AC2Ei"
+        self.image.imports = set()
+        self.image.plt = {peer: 0x1000}
+        self.image.functions[peer] = [self.sym._replace(name=peer)]
+        self.obj.functions = {n: [self.candidate._replace(name=n)] for n in (name, peer)}
+        def verified():
+            return verified_peer(self.image, self.obj, name, peer, {})
+        self.assertTrue(verified())
+        self.obj.functions[name][0] = self.obj.functions[name][0]._replace(section=7)
+        self.assertFalse(verified())
+        self.obj.functions[name][0] = self.candidate._replace(name=name)
+        self.code = self.code.replace(b"\x01", b"\x02")
+        self.assertFalse(verified())
+        self.code = self.original
+        self.image.functions[name] = [self.sym._replace(name=name, value=0x2010)]
+        self.assertFalse(verified())
+        self.assertFalse(linked_aliases(self.image))
+        self.image.functions[name][0] = self.sym._replace(name=name)
+        self.assertEqual(linked_aliases(self.image)[name], (peer, "XP2"))
+
+    def test_local_section_requires_unique_matching_helper_and_body(self):
+        self.external = Symbol("", 3, 3, 0, 0)
+        helper = Symbol("lambda", 2, 3, 0, 1)
+        self.obj.locals = {3: [helper]}
+        self.obj.sections = [SimpleNamespace(name=".text.lambda", kind=1)] * 4
+        self.obj.literal = lambda s: None
+        self.obj.functions[helper.name] = [helper]
+        self.obj.relocations[3] = []
+        self.image.functions[helper.name] = [helper._replace(value=0x3000)]
+        self.obj.code = lambda s: self.code if s == self.candidate else b"\xc3"
+        self.image.code = lambda s: self.original if s == self.sym else b"\xc3"
+        self.assertEqual(self.resolve(PC32, 0x3000).status, "relocated")
+        self.assertEqual(self.resolve(PC32, 0x3001).status, "different")
+        self.obj.locals[3].append(helper)
+        self.assertEqual(self.resolve(PC32, 0x3000).status, "unresolved")
+        self.obj.locals[3].pop()
+        self.obj.code = lambda s: self.code if s == self.candidate else b"\x90"
+        self.assertEqual(self.check().status, "unresolved")
+        self.obj.code = lambda s: self.code if s == self.candidate else b"\xc3"
+        self.image.functions[helper.name].append(helper._replace(value=0x3010))
+        self.assertEqual(self.check().status, "unresolved")
+
+    def test_local_vtable_requires_named_symbol_and_in_range_address_point(self):
+        table = Symbol("_ZTV1A", 1, 3, 0, 48)
+        self.external = Symbol("", 3, 3, 0, 0)
+        self.obj.locals = {3: [table]}
+        self.obj.sections = [SimpleNamespace(name=".data.rel.ro._ZTV1A", kind=1)] * 4
+        self.obj.literal = lambda s: None
+        self.obj.vtables = {table.name: [table]}
+        self.image.vtables = {table.name: [table._replace(value=0x4000)]}
+        result = self.resolve(PC32, 0x4010, addend=12)
+        self.assertEqual(result.status, "relocated")
+        self.assertEqual(result.evidence[1]["kind"], "vtable")
+        self.assertEqual(self.resolve(PC32, 0x4030, addend=44).status, "unresolved")
+        self.image.vtables[table.name][0] = table._replace(value=0x4000, size=40)
+        self.assertEqual(self.resolve(PC32, 0x4010, addend=12).status, "unresolved")
+
+    def test_assignment_overlay_is_independent_of_getter_and_move(self):
+        original = ROOT / "native/src/FAutoVariableAccess.inl"
+        before = original.read_text()
+        with TemporaryDirectory() as folder:
+            overlay, header = Path(folder) / "vfs.json", Path(folder) / "access.inl"
+            for getter, assign in ((True, False), (False, True), (True, True)):
+                inline_overlay(overlay, header, getter, assign)
+                roots = json.loads(overlay.read_text())["roots"]
+                self.assertEqual(roots[0]["name"], str(original))
+                self.assertEqual(roots[0]["external-contents"], str(header))
+                lines = [s for s in header.read_text().splitlines() if "always_inline" in s]
+                self.assertEqual(len(lines), 1 + assign)
+                self.assertTrue(any("::get()" in s for s in lines))
+                self.assertTrue(all(s.count("always_inline") == 1 for s in lines))
+                self.assertEqual(any("::operator=(const T&" in s for s in lines), assign)
+        self.assertEqual(original.read_text(), before)
