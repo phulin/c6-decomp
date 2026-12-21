@@ -218,10 +218,16 @@ class Image(Elf):
         self.plt = {}
         self.labels = {}
         self.data_fixups = set()
+        self.string_pointers = {}
+        relro = self.named[".data.rel.ro"]
+        strings = self.named[".rodata"]
         data_section = self.named[".data"]
         self.dso_handle = None
         for table in (".rela.dyn", ".rela.plt"):
             for address, info, addend in self.entries(self.named[table], RELA):
+                if (info == 8 and relro.address <= address <= relro.address + relro.size - 8
+                        and strings.address <= addend < strings.address + strings.size):
+                    self.string_pointers[address] = addend
                 if data_section.address <= address < data_section.address + data_section.size:
                     self.data_fixups.add(address)
                     # R_X86_64_RELATIVE with the address itself as the addend.
@@ -652,6 +658,30 @@ def local_target(image, obj, rel, aliases, depth, caller):
     return target.value, proof
 
 
+def string_table(image, obj, rel, address):
+    """Verify each absolute string relocation against a linked RELATIVE entry."""
+    index = rel.symbol.section
+    table = obj.sections[index]
+    entries = obj.relocations.get(index, ())
+    if (table.kind != 1 or not table.size or table.size != len(entries) * 8
+            or address % 8 or rel.addend != -4 or rel.symbol.value):
+        return None
+    for i, entry in enumerate(sorted(entries, key=lambda r: r.offset)):
+        sym = entry.symbol
+        if (entry.kind != 1 or entry.offset != 8 * i or sym.info != 3 or sym.value
+                or not 0 < sym.section < len(obj.sections)):
+            return None
+        sec = obj.sections[sym.section]
+        if (sec.kind != 1 or not sec.flags & 32 or sec.stride != 1
+                or not 0 <= entry.addend < sec.size):
+            return None
+        string = obj.literal(sym._replace(value=entry.addend))
+        target = image.string_pointers.get(address + entry.offset)
+        if not string or target is None or not image.literal_matches(target, string):
+            return None
+    return dict(kind="switch-strings", symbol=table.name, address=hex(address), entries=len(entries))
+
+
 def jump_table(image, original, obj, candidate, rel, address):
     """Check all PC-relative case destinations against the linked read-only table."""
     sym = rel.symbol
@@ -712,6 +742,13 @@ def compare(image, original, obj, candidate, aliases=None, depth=0):
                 addr = place - rel.addend + DISP.unpack_from(expected, off)[0]
                 if image.literal_matches(addr, literal):
                     target = addr
+            elif (rel.symbol.info == 3 and off + 4 <= len(expected)
+                  and 0 < rel.symbol.section < len(obj.sections)
+                  and obj.sections[rel.symbol.section].name == ".data.rel.ro..Lswitch.table." + candidate.name):
+                addr = place + 4 + DISP.unpack_from(expected, off)[0]
+                proof = string_table(image, obj, rel, addr)
+                if proof:
+                    target, evidence[off] = addr, proof
             elif (rel.symbol.info == 3 and not rel.symbol.value and rel.addend == -4
                   and off + 4 <= len(expected) and 0 < rel.symbol.section < len(obj.sections)
                   and (sec := obj.sections[rel.symbol.section]).name == ".rodata..Lswitch.table." + candidate.name):
