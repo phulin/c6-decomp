@@ -1,6 +1,51 @@
 #include "GameEffects/Instance.hpp"
+#include "GameEffects/CombatProposals.hpp"
+#include "GameEffects/Functions.hpp"
+#include "GameEffects/Logging/Functions.hpp"
+#include "GameEffects/ModifierSystem.hpp"
+#include "GameEffects/ObjectPool.hpp"
+#include "GameEffects/PlotYields.hpp"
+#include "GameEffects/RequirementSystem.hpp"
+#include "GameEffects/Validation.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Instance.hpp"
+
+// Linux XP2 RVA 0x23282d0
+GameEffects::Instance::Instance()
+    : m_ModifierSystem(new GameEffects::ModifierSystem(*this)),
+      m_RequirementSystem(new GameEffects::RequirementSystem(*this)),
+      m_DatabaseUtility(*m_ModifierSystem, *m_RequirementSystem),
+      m_GameEventHandler(*this),
+      m_MetaDataProvider(*this),
+      m_TextProvider(*this),
+      m_CombatProposals(new GameEffects::CombatProposals(*this)),
+      m_PlotYields(new GameEffects::PlotYields(*this)) {
+    Initialize();
+}
+
+// Linux XP2 RVA 0x23284e0
+GameEffects::Instance::~Instance() {
+    m_ModifierSystem->DisableAllModifiers();
+    m_CombatProposals->ForgetAllCombat();
+    m_PlotYields->RemoveAllPlotYields();
+    m_ModifierSystem->ClearAllModifiers();
+    m_ModifierSystem->ClearAllModifierDefinitions();
+    m_RequirementSystem->ClearAllRequirementSetDefinitions();
+    m_RequirementSystem->ClearAllRequirementDefinitions();
+    GameEffects::GetObjectPool()->ClearObjects();
+}
+
+// Linux XP2 RVA 0x2328480
+void GameEffects::Instance::Initialize() {
+    GameEffects::Logging::Initialize();
+    GameEffects::Validation validation(*this);
+    GameEffects::GetObjectPool()->ClearObjects();
+    validation.PreInit_Database_CheckDynamicModifiers();
+    m_ModifierSystem->Initialize();
+    m_RequirementSystem->Initialize();
+    m_DatabaseUtility.Initialize();
+    validation.PostInit_CheckCachedModifierDefinitions();
+}
 
 // Linux XP2 RVA 0x23291c0
 GameEffects::ModifierSystem & GameEffects::Instance::GetModifierSystem() {
