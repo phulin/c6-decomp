@@ -1,4 +1,5 @@
 #include "Serialization/FieldStreams.inl"
+#include "ASL/StdLib/Sort.inl"
 #include "GameCore/Types/Functions.hpp"
 #include "RecycledIDContainer.inl"
 #include "GameCore/Map/Territory/Container.hpp"
@@ -73,6 +74,19 @@ void Territory::Container::Remove(GameCore::Map::Territory::IDType iID) {
 
 namespace GameCore::Map {
 
+// Linux XP2 RVA 0x2d1e290
+void Territory::Container::RegisterComponent(
+    const char * pszComponentID, GameCore::Map::CreateComponentFunc kFunc) {
+    ms_uiComponentIndex = Map::EditInstance().RegisterComponent(pszComponentID, kFunc);
+}
+
+// Linux XP2 RVA 0x2d1e8f0
+void Territory::Container::Initialize(GameCore::Map::IInstance * pkParent) {
+    m_pkParent = pkParent;
+    m_kPlotTerritories.resize(pkParent->GetPlotCount());
+    m_kPlotTerritories.assign(m_pkParent->GetPlotCount(), ~0u);
+}
+
 // Linux XP2 RVA 0x2d1e1d0
 const GameCore::Map::Territory::Container & Territory::Container::Get() {
     return *static_cast<const Territory::Container*>(Map::GetInstance().GetComponentByIndex(ms_uiComponentIndex));
@@ -131,6 +145,25 @@ GameCore::Map::Territory::Instance * Territory::Container::Next(int * pIterIdx, 
 } // namespace GameCore::Map
 
 namespace GameCore::Map::Territory {
+
+// Linux XP2 RVA 0x2d1e770
+int Container::GetSizeNthSmallest(int n, bool bMustBeLand) {
+    if (static_cast<int>(m_kTerritories.Size()) < n) return -1;
+
+    eastl::vector<int> sizes;
+    sizes.reserve(m_kTerritories.Size());
+    const auto water = Types::GetIndex(TerrainClassTypes::TERRAIN_CLASS_WATER);
+    for (const auto& territory : m_kTerritories) {
+        if (bMustBeLand && territory.GetPrimaryTerrainClass() != water) continue;
+        sizes.push_back(territory.GetPlotCount());
+    }
+    if (static_cast<int>(sizes.size()) < n) return -1;
+
+    ASL::StdLib::Sort::sort(sizes.begin(), sizes.end(),
+        // Linux XP2 RVA 0x2d1f0a0
+        [](int a, int b) { return a > b; });
+    return sizes[n - 1];
+}
 
 // Linux XP2 RVA 0x2d1e5e0
 GameCore::Map::Territory::Instance * Container::Add() {
