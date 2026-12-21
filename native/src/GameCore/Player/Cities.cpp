@@ -1,7 +1,21 @@
 #include "FAutoVariableAccess.inl"
 #include "FAutoVariableDestructor.inl"
-#include "GameCore/ParentPtr.inl"
 #include "GameCore/Player/Cities.hpp"
+#include "GameCore/ParentPtr.inl"
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2a5c5b0
+const Instance & Cities::GetPlayer() const {
+    return *m_pPlayer;
+}
+
+Instance & Cities::EditPlayer() {
+    return *m_pPlayer;
+}
+
+} // namespace GameCore::Player
+
 #include "RecycledIDContainer.inl"
 #include "GameCore/City/InitializationParameters.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -119,11 +133,6 @@ void Cities::SetDistrictBuildingBanned(DistrictTypes eDistrict, bool bBan) {
 // Linux XP2 RVA 0x2a5b280
 void Cities::DoTurnDeactivate() {
     CheckUnhandledCityDecisions();
-}
-
-// Linux XP2 RVA 0x2a5c5b0
-const Instance & Cities::GetPlayer() const {
-    return *m_pPlayer;
 }
 
 // Linux XP2 RVA 0x1fcd090
