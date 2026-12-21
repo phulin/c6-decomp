@@ -3,7 +3,7 @@
 #include "Serialization/FieldStreams.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Types/Functions.hpp"
-#include "GameCore/Map/Territory/Instance.hpp"
+#include "GameCore/Map/Territory/Instance.inl"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "Serialization/IStream.hpp"
@@ -12,11 +12,6 @@
 // Linux XP2 RVA 0x2ccf6f0
 int GameCore::Map::Territory::Instance::GetID() const {
     return m_iID;
-}
-
-// Linux XP2 RVA 0x2ccf710
-int GameCore::Map::Territory::Instance::GetPlotCount() const {
-    return m_iPlotCount;
 }
 
 // Linux XP2 RVA 0x2ccf720
@@ -77,11 +72,6 @@ Instance::~Instance() = default;
 
 namespace GameCore::Map {
 
-// Linux XP2 RVA 0x2ccf700
-GameCore::TerrainClassTypes Territory::Instance::GetPrimaryTerrainClass() const {
-    return m_ePrimaryTerrainClass;
-}
-
 // Linux XP2 RVA 0x2ccf780
 const GameCore::PlotCoord & Territory::Instance::GetCentroid() const {
     return m_kCentroid;
@@ -128,12 +118,6 @@ void Territory::Instance::SetName(const Localization::String & szName) {
 }
 
 } // namespace GameCore::Map
-
-namespace GameCore::Map::Territory {
-
-void Instance::SetID(int id) { m_iID = id; }
-
-} // namespace GameCore::Map::Territory
 
 namespace GameCore::Map::Territory {
 

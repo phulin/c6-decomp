@@ -1,7 +1,6 @@
 #include "Serialization/FieldStreams.inl"
 #include "GameCore/Map/River/Instance.hpp"
 #include "GameCore/Map/Instance.hpp"
-#include "GameCore/Map/River/Manager.hpp"
 #include "GameCore/Map/Functions.hpp"
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
@@ -123,11 +122,6 @@ bool Instance::IsFloodable() const {
 // Linux XP2 RVA 0x2de4640
 bool Instance::IsPlotInFloodplain(int iPlotIndex) const {
     return eastl::find(m_aFloodplainIndices.begin(), m_aFloodplainIndices.end(), iPlotIndex) != m_aFloodplainIndices.end();
-}
-
-// Linux XP2 RVA 0x2de4690
-bool Instance::IsPlotInRiver(int iPlotIndex) const {
-    return Manager::Get().IsPlotInRiverID(GetID(), iPlotIndex);
 }
 
 // Linux XP2 RVA 0x2de48d0

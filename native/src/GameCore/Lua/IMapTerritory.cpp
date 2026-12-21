@@ -1,5 +1,5 @@
 #include "GameCore/Lua/IMapTerritory.hpp"
-#include "GameCore/Map/Territory/Instance.hpp"
+#include "GameCore/Map/Territory/Instance.inl"
 #include "GameCore/Scripting/Manager.hpp"
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"

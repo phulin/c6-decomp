@@ -43,6 +43,14 @@ __attribute__((always_inline)) T& FAutoVariable<T, Owner>::operator++() {
     return ++m_value;
 }
 
+// Inlined in River::Manager::AppendRiver at 0x2de68c0.
+template<class T, class Owner>
+__attribute__((always_inline)) T FAutoVariable<T, Owner>::operator++(int) {
+    T previous = m_value;
+    ++*this;
+    return previous;
+}
+
 // Linux XP2 RVA 0x1fd2a50
 template<class T, class Variable>
 void CopyAssignmentDo(Variable& variable, const T& value, std::true_type) {

@@ -28,6 +28,11 @@ with `python3 -B tools/reconstruction/generate.py`. The generator places them
 after their class declarations. An in-class default destructor instead
 replaces its exact declaration at the recorded address, preserving the
 class's choice of key function.
+For `included` rows, the registered source is the translation unit that emits the
+weak function. The address marker belongs in the directly included `.inl` file.
+This keeps the implementation with its class even when a different caller
+instantiates it. The source audit verifies the include and weak linkage.
+
 Rows marked `inline`, `source-inline` or `defaulted` require weak emission.
 The `source-inline` flag keeps the existing Debug source batch. For
 `defaulted` constructors and destructors, the builder contains the RVA
