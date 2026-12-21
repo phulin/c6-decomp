@@ -106,6 +106,9 @@ build reconstruction/XP2.stamp: declarations {quote(src)} | {quote(wrapper)}
     targets = ["reconstruction/XP2.stamp"]
     objects = []
     paths = set()
+    # Both Territory units own a namespace-local CurrentVersion with
+    # different values. Preserve their linkage and the other batch indices.
+    standalone = {native / "src/GameCore/Map/Territory/Instance.cpp"}
     expected = {}
     inline = set()
     table = native / "ports.tsv"
@@ -125,7 +128,7 @@ build reconstruction/XP2.stamp: declarations {quote(src)} | {quote(wrapper)}
                     raise ValueError(f"duplicate linkage {row['linkage']}")
                 expected[row["linkage"]] = row["rva"]
     for path in ([] if headers_only else sorted((native / "src").rglob("*.cpp"))):
-        if path in paths:
+        if path in paths and path not in standalone:
             continue
         obj = "reconstruction/src/" + str(path.relative_to(native / "src").with_suffix(".o"))
         objects.append(quote(obj))
@@ -154,7 +157,8 @@ build reconstruction/XP2.stamp: declarations {quote(src)} | {quote(wrapper)}
     for prefix, batch in (("batch", sorted(paths)), ("candidate", staged)):
         for i in range(0, len(batch), 60):
             name = f"{prefix}_{i // 60}"
-            update(work / (name + ".cpp"), "".join(f'#include "{p}"\n' for p in batch[i:i + 60]))
+            sources = (p for p in batch[i:i + 60] if p not in standalone)
+            update(work / (name + ".cpp"), "".join(f'#include "{p}"\n' for p in sources))
             obj = f"reconstruction/{name}.o"
             objects.append(obj)
             ninja += f"build {obj}: object reconstruction/{name}.cpp | {quote(wrapper)}\n"
