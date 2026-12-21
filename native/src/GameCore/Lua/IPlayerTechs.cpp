@@ -1,4 +1,5 @@
 #include "GameCore/Lua/IPlayerTechs.hpp"
+#include "GameCore/Utilities/Queue.inl"
 #include "GameCore/Map/Route/Builder.hpp"
 #include "GameCore/Player/Techs.hpp"
 #include "lua_State.hpp"
@@ -135,6 +136,22 @@ int32 IPlayerTechs::lGetTurnsLeft(lua_State* L) {
 // Linux XP2 RVA 0x2cdd0b0
 int32 IPlayerTechs::lGetTurnsToResearch(lua_State* L) {
     lua_pushinteger(L, GetInstance(L, 1, true)->GetTurnsLeft(TechTypes(lua_tointeger(L, 2))));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cdcfb0
+int32 IPlayerTechs::lResearchQueueAux(lua_State* L) {
+    auto* techs = GetInstance(L, 1, true);
+    lua_pushvalue(L, -10003); // lua_upvalueindex(1)
+    const int cursor = lua_gettop(L);
+    lua_rawgeti(L, cursor, 1);
+    const unsigned index = lua_type(L, -1) > 0 ? unsigned(lua_tointeger(L, -1)) + 1 : 0;
+    const auto* tech = techs->GetResearchQueue().GetAt(index);
+    lua_pop(L, 1);
+    lua_pushinteger(L, int(index));
+    lua_rawseti(L, cursor, 1);
+    if (!tech) return 0;
+    lua_pushinteger(L, int(*tech));
     return 1;
 }
 

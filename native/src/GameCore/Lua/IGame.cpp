@@ -1,4 +1,5 @@
 #include "GameCore/Lua/IGame.hpp"
+#include "GameEffects/IRequirementSet.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/Game/Fallout/Manager.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
@@ -306,6 +307,45 @@ int32 IGame::lIsDefeatEnabled(lua_State* L) {
     auto& victory = GetInstance(L, 1)->GetVictoryManager();
     lua_pushboolean(L, victory.IsDefeatEnabled(DefeatTypes(type)));
     return 1;
+}
+
+static int gameRuleType(lua_State* L) {
+    switch (lua_type(L, 2)) {
+    case 3: return lua_tointeger(L, 2);
+    case 4: return int(Utilities::MakeHash(lua_tostring(L, 2)));
+    default: luaL_error(L, "Invalid argument type.  Expected number or string.");
+    }
+    return -1;
+}
+
+// Linux XP2 RVA 0x2cb2ee0
+int32 IGame::lGetDefeatRequirements(lua_State* L) {
+    const auto owner = PlayerTypes(luaL_checkinteger(L, 1));
+    const auto type = DefeatTypes(gameRuleType(L));
+    const auto set = GetInstance(L, 1)->GetVictoryManager().GetDefeatRequirements(type, owner);
+    lua_pushinteger(L, set ? set->GetInstanceId() : -1);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cb2fc0
+int32 IGame::lGetVictoryRequirements(lua_State* L) {
+    const auto owner = TeamTypes(luaL_checkinteger(L, 1));
+    const auto type = VictoryTypes(gameRuleType(L));
+    const auto set = GetInstance(L, 1)->GetVictoryManager().GetVictoryRequirements(type, owner);
+    lua_pushinteger(L, set ? set->GetInstanceId() : -1);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cb30a0
+int32 IGame::lGetWinningTeam(lua_State* L) {
+    const auto team = GetInstance(L, 1)->GetVictoryManager().GetWinningTeam();
+    const auto type = GetInstance(L, 1)->GetVictoryManager().GetWinningVictoryType();
+    if (int(team) == -1) return 0;
+    if (L->m_apistack.alloc_top - L->m_apistack.top < 2)
+        L->m_callStack.growApiStack(L, 2);
+    lua_pushinteger(L, int(team));
+    lua_pushinteger(L, int(type));
+    return 2;
 }
 
 } // namespace GameCore::Lua

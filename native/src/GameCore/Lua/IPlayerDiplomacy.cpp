@@ -1,4 +1,7 @@
 #include "GameCore/Lua/IPlayerDiplomacy.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Diplomacy/Deal/Item/Agreements.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/Processor.hpp"
@@ -163,6 +166,26 @@ int32 IPlayerDiplomacy::lHasEmbassyAt(lua_State* L) {
 // Linux XP2 RVA 0x2cd9120
 int32 IPlayerDiplomacy::lSetHasEmbassyAt(lua_State* L) {
     return BasicLuaMethod(L, &Player::Diplomacy::SetHasEmbassyAt);
+}
+
+// Linux XP2 RVA 0x2cd8e80
+int32 IPlayerDiplomacy::lCanMakePeaceWith(lua_State* L) {
+    auto* self = GetInstance(L, 1, true);
+    const auto other = lua_isnumber(L, 2) ? PlayerTypes(lua_tointeger(L, 2)) : PlayerTypes::NO_PLAYER;
+    const bool ignore = lua_type(L, 3) == 1 && lua_toboolean(L, 3);
+    lua_pushboolean(L, self->CanMakePeaceWith(other, ignore, nullptr));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cd8f10
+int32 IPlayerDiplomacy::lSetHasMet(lua_State* L) {
+    auto* self = GetInstance(L, 1, true);
+    const auto other = PlayerTypes(lua_tointeger(L, 2));
+    if (self->HasMet(other))
+        self->SetHasMet(other);
+    else
+        Player::Manager::GetInstance().Meet(self->GetPlayer().GetID(), other, nullptr, {});
+    return 1; // XP2 leaves the existing stack top as the result.
 }
 
 } // namespace GameCore::Lua

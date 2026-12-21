@@ -1,4 +1,5 @@
 #include "GameCore/Lua/IMapFeature.hpp"
+#include "GameCore/Map/FeatureLayout.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
@@ -32,6 +33,24 @@ int32 IMapFeature::lGetType(lua_State* L) {
 // Linux XP2 RVA 0x2cc5d60
 int32 IMapFeature::lGetDirection(lua_State* L) {
     lua_pushinteger(L, int(GetInstance(L, 1, true)->GetFeature().GetDirection()));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc5db0
+int32 IMapFeature::lGetPlots(lua_State* L) {
+    auto* view = GetInstance(L, 1, true);
+    if (const auto* layout = view->GetFeature().GetLayout()) {
+        lua_createtable(L, int(layout->GetPlots().size()), 0);
+        int index = 1;
+        for (auto plot : layout->GetPlots()) {
+            lua_pushinteger(L, plot);
+            lua_rawseti(L, -2, index++);
+        }
+    } else {
+        lua_createtable(L, 1, 0);
+        lua_pushinteger(L, view->GetIndex());
+        lua_rawseti(L, -2, 1);
+    }
     return 1;
 }
 

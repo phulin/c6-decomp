@@ -1,4 +1,5 @@
 #include "GameCore/Lua/XP2/IPlayerTrade.hpp"
+#include "GameCore/Player/Trade.hpp"
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
 
@@ -14,6 +15,11 @@ void IPlayerTrade::PushMethods(lua_State* L, int t) {
     GameCore::Lua::IPlayerTrade::PushMethods(L, t);
     hks_pushnamedcclosure(L, lCalcFavorPerTurnFromTradePartners, 0, "lCalcFavorPerTurnFromTradePartners", 0);
     lua_setfield(L, t, "CalcFavorPerTurnFromTradePartners");
+}
+
+// Linux XP2 RVA 0x2cebd30
+int32 IPlayerTrade::lCalcFavorPerTurnFromTradePartners(lua_State* L) {
+    return BasicLuaMethod(L, &Player::Trade::CalcFavorPerTurnFromTradePartners);
 }
 
 } // namespace GameCore::Lua::XP2

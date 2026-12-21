@@ -663,4 +663,66 @@ int32 IMapPlot::lGetResourceTypeHash(lua_State* L) {
     return 1;
 }
 
+// Linux XP2 RVA 0x2cc90b0
+bool IMapPlot::GetPlotIndex(lua_State* L, int * piPlotIndex, int iParamIndex, int iExtraParameters, int * piNextParamIndex) {
+    const int count = lua_gettop(L) + 1 - iParamIndex - iExtraParameters;
+    int next = iParamIndex;
+    if (count > 0 && CheckScopedInstanceType(L, iParamIndex, GetTypeName())) {
+        auto* view = GetInstance(L, iParamIndex, true);
+        *piPlotIndex = view ? view->GetIndex() : -1;
+        // The scoped plot branch leaves the next argument at the original index.
+    } else if (count == 1) {
+        *piPlotIndex = int(lua_tointeger(L, iParamIndex));
+        ++next;
+    } else if (count == 2) {
+        const int x = int(lua_tointeger(L, iParamIndex));
+        const int y = int(lua_tointeger(L, iParamIndex + 1));
+        *piPlotIndex = Context::Globals::GetMap()->GetPlotIndex(x, y);
+        next += 2;
+    } else {
+        if (piNextParamIndex) *piNextParamIndex = next;
+        return false;
+    }
+    if (piNextParamIndex) *piNextParamIndex = next;
+    return true;
+}
+
+// Linux XP2 RVA 0x2cc92b0
+bool IMapPlot::GetPlotInstance(lua_State* L, const GameCore::Map::Plot::Instance ** ppkPlot, int iParamIndex, int iExtraParameters, int * piNextParamIndex) {
+    const int count = lua_gettop(L) + 1 - iParamIndex - iExtraParameters;
+    if (count == 1 && CheckScopedInstanceType(L, iParamIndex, GetTypeName())) {
+        *ppkPlot = GetInstance(L, iParamIndex, true);
+    } else if (count == 1 || count == 2) {
+        const int first = int(lua_tointeger(L, iParamIndex));
+        if (count == 1) {
+            *ppkPlot = Context::Globals::GetMap()->GetPlot(first);
+        } else {
+            const int y = lua_tointeger(L, iParamIndex + 1);
+            *ppkPlot = Context::Globals::GetMap()->GetPlot(first, y);
+        }
+    } else {
+        if (piNextParamIndex) *piNextParamIndex = iParamIndex;
+        return false;
+    }
+    if (piNextParamIndex) *piNextParamIndex = iParamIndex + count;
+    return true;
+}
+
+// Linux XP2 RVA 0x2cc9470
+bool IMapPlot::EditPlotInstance(lua_State* L, GameCore::Map::Plot::Instance ** ppkPlot, int iParamIndex, int * piNextParamIndex) {
+    const int top = lua_gettop(L);
+    if (top < iParamIndex) return false;
+    if (CheckScopedInstanceType(L, iParamIndex, GetTypeName())) {
+        *ppkPlot = GetInstance(L, iParamIndex, true);
+        if (piNextParamIndex) *piNextParamIndex = iParamIndex + 1;
+    } else {
+        if (top == iParamIndex) return false;
+        const int x = int(lua_tointeger(L, iParamIndex));
+        const int y = int(lua_tointeger(L, iParamIndex + 1));
+        *ppkPlot = Context::Globals::EditMap()->EditPlot(x, y);
+        if (piNextParamIndex) *piNextParamIndex = iParamIndex + 2;
+    }
+    return true;
+}
+
 } // namespace GameCore::Lua
