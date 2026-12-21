@@ -10,6 +10,7 @@
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Rules/Manager.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
+#include "Platform/Memory.hpp"
 #include "Serialization/IStream.inl"
 #include "Serialization/OStream.hpp"
 
@@ -20,7 +21,11 @@ void GameCore::Rules::Cities::Instance::InitializePostLoad() {
 namespace GameCore::Rules::Cities {
 
 // Linux XP2 RVA 0x2bd40e0
-bool Instance::IsKindOf(uint type) const { return type == 0xd65a8912 || type == 0; }
+bool Instance::IsKindOf(uint type) const {
+    if (type == 0xd65a8912) return true;
+    if (type) return false;
+    return true;
+}
 
 // Linux XP2 RVA 0x2bd4100
 bool Instance::IsFinalKindOf(uint type) const { return type == 0xd65a8912; }
@@ -39,7 +44,11 @@ static Instance* ms_pkInstance = nullptr;
 
 // Linux XP2 RVA 0x2bd4050
 IInstance* Create() {
-    if (!ms_pkInstance) ms_pkInstance = new Instance;
+    if (!ms_pkInstance) {
+        ms_pkInstance = new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Rules_Cities.cpp",
+            59, 51, 0) Instance;
+    }
     return ms_pkInstance;
 }
 
