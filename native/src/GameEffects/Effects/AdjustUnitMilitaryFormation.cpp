@@ -1,3 +1,5 @@
+#include "GameCore/Definition/Utility.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 #include "GameEffects/Effects/AdjustUnitMilitaryFormation.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definition/UnitAbility.hpp"
@@ -27,5 +29,13 @@ void AdjustUnitMilitaryFormation::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x23597d0
 bool AdjustUnitMilitaryFormation::Remove(GameEffects::UnitReference object) { return false; }
+
+// Linux XP2 RVA 0x2359700
+bool AdjustUnitMilitaryFormation::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    const auto name = args.GetStringValue("MilitaryFormationType", "NO_MILITARY_FORMATION");
+    m_eFormationType = GameCore::Definition::Utility::NameToMilitaryFormationType(GameCore::Utilities::MakeHash(name.c_str()));
+    return true;
+}
 
 } // namespace GameEffects::Effects

@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameEffects/Effects/DiplomacyOneSidedTrades.hpp"
 #include "GameCore/Definition/Civilization.hpp"
 #include "GameCore/Definition/DiplomaticAction.hpp"
@@ -38,5 +39,12 @@ const char * DiplomacyOneSidedTrades::GetEffectNameTextKey(GameCore::PlayerTypes
 
 // Linux XP2 RVA 0x23678b0
 bool DiplomacyOneSidedTrades::Remove(const GameEffects::PlayerReference & object, int modifierId) { return true; }
+
+// Linux XP2 RVA 0x2367730
+bool DiplomacyOneSidedTrades::DiplomacySimpleEffect_Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_TradeValuePerModifierPoint = args.GetNumericValue("TradeValuePerModifierPoint", 10).AsInt();
+    return true;
+}
 
 } // namespace GameEffects::Effects

@@ -1,3 +1,5 @@
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "FixedPointT.inl"
 #include "GameEffects/Effects/AdjustPlayerGainTilesEnRoute.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/Player/Instance.hpp"
@@ -23,6 +25,13 @@ bool AdjustPlayerGainTilesEnRoute::Apply(GameEffects::PlayerReference object) {
 // Linux XP2 RVA 0x23a76a0
 bool AdjustPlayerGainTilesEnRoute::Remove(GameEffects::PlayerReference object) {
     object->EditTrade().SetGainTilesEnRouteRadius(static_cast<int>(0u - i_GainTileRadius));
+    return true;
+}
+
+// Linux XP2 RVA 0x23a7600
+bool AdjustPlayerGainTilesEnRoute::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    i_GainTileRadius = args.GetNumericValue("GainTileRadius", 0).AsInt();
     return true;
 }
 

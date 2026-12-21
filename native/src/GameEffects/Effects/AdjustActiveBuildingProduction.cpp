@@ -1,3 +1,6 @@
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "FixedPointT.inl"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameEffects/Effects/AdjustActiveBuildingProduction.hpp"
 #include "GameCore/City/Instance.inl"
@@ -17,6 +20,15 @@ void AdjustActiveBuildingProduction::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x2344810
 bool AdjustActiveBuildingProduction::Remove(GameEffects::CityReference object) {
     object->EditBuildQueue().ChangeProductionModifier(m_Building, static_cast<int>(0u - m_ProductionModifier));
+    return true;
+}
+
+// Linux XP2 RVA 0x2344710
+bool AdjustActiveBuildingProduction::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_ProductionModifier = args.GetNumericValue("Amount", 0).AsInt();
+    m_Building = GameCore::BuildingTypes(
+        args.GetDefinitionIndex("BuildingType", GameCore::Definitions::GetBuildingDefinitions(), -1));
     return true;
 }
 

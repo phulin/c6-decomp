@@ -1,3 +1,6 @@
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "FixedPointT.inl"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/GrantPlayerYieldUnitCost.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Gold.hpp"
@@ -16,5 +19,14 @@ void GrantPlayerYieldUnitCost::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x236c530
 bool GrantPlayerYieldUnitCost::Remove(GameEffects::UnitReference object) { return true; }
+
+// Linux XP2 RVA 0x236c310
+bool GrantPlayerYieldUnitCost::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Yield = GameCore::YieldTypes(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), 0));
+    m_UnitCostPercent = args.GetNumericValue("UnitCostPercent", 0).AsInt();
+    return true;
+}
 
 } // namespace GameEffects::Effects

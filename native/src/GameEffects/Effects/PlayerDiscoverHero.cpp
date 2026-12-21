@@ -1,3 +1,5 @@
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/PlayerDiscoverHero.hpp"
 #include "GameCore/Definition/HeroClass.hpp"
 #include "GameCore/Game/HeroesManager.hpp"
@@ -28,5 +30,14 @@ void PlayerDiscoverHero::GetTypeInfo(GameEffects::TypeInfo & info) {
 
 // Linux XP2 RVA 0x23707d0
 bool PlayerDiscoverHero::Remove(GameEffects::PlayerReference object) { return false; }
+
+// Linux XP2 RVA 0x23705e0
+bool PlayerDiscoverHero::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_eHeroClassType = GameCore::HeroClassTypes(
+        args.GetDefinitionIndex("HeroClassType", GameCore::Definitions::GetHeroClassDefinitions(), -1));
+    m_bRandomHero = args.GetBooleanValue("RandomHero", true);
+    return true;
+}
 
 } // namespace GameEffects::Effects

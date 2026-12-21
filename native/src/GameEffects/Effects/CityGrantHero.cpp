@@ -1,3 +1,5 @@
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/CityGrantHero.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Building_XP2.hpp"
@@ -41,6 +43,16 @@ bool CityGrantHero::Apply(GameEffects::CityReference city) {
     GameCore::Game::HeroesManager::Edit().CreateHero(
         city->GetOwner(), m_HeroClassType, city->GetLocation(), m_LocationBuildingType);
     return false;
+}
+
+// Linux XP2 RVA 0x235ec80
+bool CityGrantHero::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_HeroClassType = GameCore::HeroClassTypes(
+        args.GetDefinitionIndex("HeroClassType", GameCore::Definitions::GetHeroClassDefinitions(), -1));
+    m_LocationBuildingType = GameCore::BuildingTypes(
+        args.GetDefinitionIndex("LocationBuildingType", GameCore::Definitions::GetBuildingDefinitions(), -1));
+    return true;
 }
 
 } // namespace GameEffects::Effects

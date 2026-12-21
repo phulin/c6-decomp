@@ -1,3 +1,5 @@
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameEffects/Effects/AdjustValidFeaturesWonders.hpp"
 #include "GameCore/AI/ValueManager.hpp"
@@ -25,6 +27,14 @@ bool AdjustValidFeaturesWonders::Apply(GameEffects::CityReference object) {
 // Linux XP2 RVA 0x235c420
 bool AdjustValidFeaturesWonders::Remove(GameEffects::CityReference object) {
     object->EditBuildQueue().SetModifierValidFeatureWonders(m_Feature, false);
+    return true;
+}
+
+// Linux XP2 RVA 0x235c390
+bool AdjustValidFeaturesWonders::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Feature = GameCore::FeatureTypes(
+        args.GetDefinitionIndex("FeatureType", GameCore::Definitions::GetFeatureDefinitions(), -1));
     return true;
 }
 

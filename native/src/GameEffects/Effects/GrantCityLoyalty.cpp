@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameEffects/Effects/GrantCityLoyalty.hpp"
 #include "GameCore/City/CulturalIdentity.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -21,5 +22,12 @@ void GrantCityLoyalty::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x23ae1d0
 bool GrantCityLoyalty::Remove(GameEffects::CityReference object) { return false; }
+
+// Linux XP2 RVA 0x23ae100
+bool GrantCityLoyalty::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0);
+    return true;
+}
 
 } // namespace GameEffects::Effects

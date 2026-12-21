@@ -1,3 +1,5 @@
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "FixedPointT.inl"
 #include "GameEffects/Effects/AdjustPlayerImprovedRouteLevel.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/Player/Instance.hpp"
@@ -23,6 +25,13 @@ bool AdjustPlayerImprovedRouteLevel::Apply(GameEffects::PlayerReference object) 
 // Linux XP2 RVA 0x234ec90
 bool AdjustPlayerImprovedRouteLevel::Remove(GameEffects::PlayerReference object) {
     object->EditTrade().ChangeImprovedRouteLevel(static_cast<int>(0u - m_iImprovedRouteLevel));
+    return true;
+}
+
+// Linux XP2 RVA 0x234ebf0
+bool AdjustPlayerImprovedRouteLevel::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_iImprovedRouteLevel = args.GetNumericValue("ImprovedRouteLevel", 0).AsInt();
     return true;
 }
 
