@@ -51,23 +51,40 @@ const char * GreatWorkObjectType::GetTypeName() const { return m_GreatWorkObject
 
 // Linux XP2 RVA 0x21fda60
 void GreatWorkObjectType::SetGreatWorkObjectType(const char * greatWorkObjectType) {
-    m_GreatWorkObjectType = greatWorkObjectType ? greatWorkObjectType : "";
-    m_GreatWorkObjectTypeHash = greatWorkObjectType ? GameCore::Utilities::MakeHash(greatWorkObjectType) : 0;
+    if (greatWorkObjectType) {
+        m_GreatWorkObjectType = greatWorkObjectType;
+        m_GreatWorkObjectTypeHash = GameCore::Utilities::MakeHash(greatWorkObjectType);
+    } else {
+        m_GreatWorkObjectType.Empty();
+        m_GreatWorkObjectTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x21fdaa0
 void GreatWorkObjectType::SetIconString(const char * iconString) {
-    m_IconString = iconString ? iconString : "";
+    if (iconString) {
+        m_IconString = iconString;
+    } else {
+        m_IconString.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21fdac0
 void GreatWorkObjectType::SetName(const char * name) {
-    m_Name = name ? name : "";
+    if (name) {
+        m_Name = name;
+    } else {
+        m_Name.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21fdae0
 void GreatWorkObjectType::SetPseudoYieldType(const char * pseudoYieldType) {
-    m_PseudoYieldType = pseudoYieldType ? pseudoYieldType : "";
+    if (pseudoYieldType) {
+        m_PseudoYieldType = pseudoYieldType;
+    } else {
+        m_PseudoYieldType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x22968f0
