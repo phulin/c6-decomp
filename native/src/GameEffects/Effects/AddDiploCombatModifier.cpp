@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/AddDiploCombatModifier.hpp"
 #include "GameCore/Definition/Civilization.hpp"
@@ -18,6 +19,7 @@
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include <cstring>
 
 // Linux XP2 RVA 0x23a0e40
 bool GameEffects::Effects::AddDiploCombatModifier::SupportsRemove() const {
@@ -31,6 +33,33 @@ const char * AddDiploCombatModifier::GetTypeName() { return "EFFECT_ADD_DIPLOMAT
 
 // Linux XP2 RVA 0x23a0b50
 void AddDiploCombatModifier::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23a0b60
+bool AddDiploCombatModifier::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    const auto source = args.GetStringValue("DiplomaticYieldSource", "LIBERATION");
+    if (std::strcmp(source.c_str(), "LIBERATION") == 0) {
+        m_eSource = GameCore::DiplomaticYieldSources::LIBERATION;
+    } else if (std::strcmp(source.c_str(), "WAR_DECLARATION_RECEIVED") == 0) {
+        m_eSource = GameCore::DiplomaticYieldSources::WAR_DECLARATION_RECEIVED;
+    } else if (std::strcmp(source.c_str(), "WAR_DECLARATION_INITIATED") == 0) {
+        m_eSource = GameCore::DiplomaticYieldSources::WAR_DECLARATION_INITIATED;
+    } else if (std::strcmp(source.c_str(), "SURPRISE_WAR_INITIATED") == 0) {
+        m_eSource = GameCore::DiplomaticYieldSources::SURPRISE_WAR_INITIATED;
+    } else if (std::strcmp(source.c_str(), "TERRITORIAL_EXPANSION_WAR_INITIATED") == 0) {
+        m_eSource = GameCore::DiplomaticYieldSources::TERRITORIAL_EXPANSION_WAR_INITIATED;
+    } else if (std::strcmp(source.c_str(), "LIBERATION_WAR_INITIATED") == 0) {
+        m_eSource = GameCore::DiplomaticYieldSources::LIBERATION_WAR_INITIATED;
+    } else if (std::strcmp(source.c_str(), "CITY_CAPTURED") == 0) {
+        m_eSource = GameCore::DiplomaticYieldSources::CITY_CAPTURED;
+    } else if (std::strcmp(source.c_str(), "PROTECTORATE_WAR_INITIATED") == 0) {
+        m_eSource = GameCore::DiplomaticYieldSources::PROTECTORATE_WAR_INITIATED;
+    }
+    m_iTurnsActive = args.GetNumericValue("TurnsActive", 0).AsInt();
+    m_iCombatBonus = args.GetNumericValue("Amount", 0).AsInt();
+    m_bReligiousOnly = args.GetBooleanValue("ReligiousOnly", false);
+    return true;
+}
 
 // Linux XP2 RVA 0x23a0e00
 bool AddDiploCombatModifier::Apply(GameEffects::PlayerReference object) {
