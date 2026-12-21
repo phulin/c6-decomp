@@ -1,8 +1,14 @@
 #include "GameCore/Game/History/CityChangesReligionMomentDispatcher.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/History/IHistoricMomentDispatcher.inl"
+#include "GameCore/Game/History/Moment.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Religion.hpp"
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Functions.inl"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/Instance.hpp"
 
 namespace GameCore::Game::History {
 
@@ -13,6 +19,61 @@ bool CityChangesReligionMomentDispatcher::Initialize() {
                Message::Slot(this, &CityChangesReligionMomentDispatcher::OnSignal));
     }
     return true;
+}
+
+// Linux XP2 RVA 0x29e4910
+void CityChangesReligionMomentDispatcher::OnSignal(
+    const GameCore::City::Instance * pkCity,
+    GameCore::ReligionTypes eOldReligion,
+    GameCore::ReligionTypes eNewReligion) {
+    auto * game = GameCore::Context::Globals::EditGame();
+    if (!pkCity) return;
+    if (eNewReligion == eOldReligion) return;
+    if (eNewReligion == GameCore::ReligionTypes::NO_RELIGION) return;
+    if (!game) return;
+
+    const auto & religion = GameCore::Game::Religion::Get();
+    const auto * newReligion = religion.GetReligion(eNewReligion);
+    if (!newReligion) return;
+
+    const auto founder = newReligion->m_eFounder;
+    if (founder == GameCore::PlayerTypes::NO_PLAYER) return;
+
+    auto & founderPlayer = GameCore::Context::Globals::GetPlayer(founder);
+
+    {
+        auto & ownerPlayer = GameCore::Context::Globals::GetPlayer(pkCity->GetOwner());
+        if (founderPlayer.GetDiplomacy().IsAtWarWith(pkCity->GetOwner()) &&
+            !ownerPlayer.IsFreeCities()) {
+            const auto momentType = static_cast<GameCore::MomentTypes>(0x3590dca3);
+            if (!HasMomentWithActionPlot(momentType, pkCity->GetLocation(), founder)) {
+                GameCore::Game::History::Moment moment(momentType, founder, pkCity->GetLocation());
+                moment.SetExtraData(static_cast<GameCore::MomentDataTypes>(0x971e8b56),
+                                    static_cast<int>(eNewReligion));
+                moment.SetExtraData(static_cast<GameCore::MomentDataTypes>(0xa6fe45c4),
+                                    static_cast<int>(pkCity->GetOwner()));
+                HandleMoment(moment);
+            }
+        }
+    }
+
+    const auto otherHolyCityType = static_cast<GameCore::MomentTypes>(0x3c7d7917);
+    for (const auto & otherReligion : religion.GetReligions()) {
+        if (otherReligion.m_eReligion == eNewReligion) continue;
+        if (!(otherReligion.m_kHolyCityCoord == pkCity->GetLocation())) continue;
+        if (HasMomentWithData(otherHolyCityType,
+                              static_cast<GameCore::MomentDataTypes>(0xc49926ac),
+                              static_cast<int>(otherReligion.m_eReligion), founder))
+            continue;
+
+        const auto oldReligion = otherReligion.m_eReligion;
+        GameCore::Game::History::Moment moment(otherHolyCityType, founder, pkCity->GetLocation());
+        moment.SetExtraData(static_cast<GameCore::MomentDataTypes>(0x971e8b56),
+                            static_cast<int>(eNewReligion));
+        moment.SetExtraData(static_cast<GameCore::MomentDataTypes>(0xc49926ac),
+                            static_cast<int>(oldReligion));
+        HandleMoment(moment);
+    }
 }
 
 } // namespace GameCore::Game::History
