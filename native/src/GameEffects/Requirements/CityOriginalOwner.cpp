@@ -1,4 +1,6 @@
 #include "GameEffects/Requirements/CityOriginalOwner.hpp"
+#include "GameEffects/ICityInterface.hpp"
+#include "GameEffects/IModifierObject.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Diplomacy/Deal/Item/Agreements.hpp"
@@ -18,5 +20,17 @@ const char * CityOriginalOwner::GetTypeName() { return "REQUIREMENT_CITY_IS_ORIG
 
 // Linux XP2 RVA 0x23778e0
 void CityOriginalOwner::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23778f0
+bool CityOriginalOwner::OnInitialize(const RequirementParameters& parameters) {
+    ArgumentProcessor arguments(parameters);
+    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
+    if (!view) view = GetContext()->QueryInterface<ICityInterface>();
+    const auto* city = view ? view->GetCity() : nullptr;
+    const auto owner = city ? city->GetOwner() : GameCore::PlayerTypes::NO_PLAYER;
+    SetState(owner != GameCore::PlayerTypes::NO_PLAYER && city->GetOriginalOwner() == owner
+        ? RequirementState::AlwaysMet : RequirementState::NeverMet);
+    return true;
+}
 
 } // namespace GameEffects::Requirements

@@ -1,4 +1,8 @@
 #include "GameEffects/Requirements/CityHasAnyWonder.hpp"
+#include "GameCore/City/Buildings.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definitions/GetBuildingDefinitions.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
@@ -59,6 +63,18 @@ bool CityHasAnyWonder::OnInitialize(const RequirementParameters& parameters) {
             OnBuildingDestroyed(city, eBuilding);
         });
     return true;
+}
+
+// Linux XP2 RVA 0x2375220
+RequirementState CityHasAnyWonder::Test() {
+    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
+    const auto* city = view ? view->GetCity() : nullptr;
+    if (!city) return RequirementState::NotMet;
+    for (const auto* building : GameCore::Definitions::GetBuildingDefinitions()) {
+        const auto type = static_cast<GameCore::BuildingTypes>(building->GetCollectionIndex());
+        if (city->GetBuildings().HasBuilding(type) && building->IsIsWonder()) return RequirementState::Met;
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

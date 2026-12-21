@@ -1,4 +1,15 @@
 #include "GameEffects/Requirements/CityHasCounterspy.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/CityAttributes.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Player/CityID.hpp"
+#include "GameCore/Player/Units.hpp"
+#include "GameEffects/ICityInterface.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "RecycledIDContainer.inl"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Instance.hpp"
@@ -41,6 +52,55 @@ bool CityHasCounterspy::OnInitialize(const RequirementParameters& parameters) {
             OnUnitMoved(pkUnit, kFrom, kTo);
         });
     return true;
+}
+
+// Linux XP2 RVA 0x2375a10
+RequirementState CityHasCounterspy::Test() {
+    const auto& subject = GetSubject();
+    const auto* playerView = subject->QueryInterface<IPlayerInterface>();
+    const auto* cityView = subject->QueryInterface<ICityInterface>();
+    if (!playerView || !cityView) return RequirementState::NotMet;
+    const auto* player = playerView->GetPlayer();
+    const auto* city = cityView->GetCity();
+    if (!player || !city || !GameCore::Context::Globals::GetMap()) return RequirementState::NotMet;
+    for (const auto& unit : player->GetUnits()) {
+        if (!unit.GetDefinition()->IsSpy() || unit.IsDelayedDeath() || !unit.GetPlot()) continue;
+        const auto owner = unit.GetPlot()->GetCityAttributes().GetOwningCity();
+        if (owner == city->GetComponentID()) return RequirementState::Met;
+    }
+    return RequirementState::NotMet;
+}
+
+// Linux XP2 RVA 0x2375ba0
+void CityHasCounterspy::OnUnitDestroyed(const GameCore::Unit::Instance* unit) {
+    if (!unit) return;
+    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
+    const auto* city = view ? view->GetCity() : nullptr;
+    if (!city || unit->GetOwner() != city->GetOwner()) return;
+    if (!unit->GetDefinition() || !unit->GetDefinition()->IsSpy()) return;
+    Invalidate();
+}
+
+// Linux XP2 RVA 0x2375c30
+void CityHasCounterspy::OnUnitMoved(const GameCore::Unit::Instance* unit,
+                                    const GameCore::PlotCoord& from, const GameCore::PlotCoord& to) {
+    if (!unit) return;
+    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
+    const auto* city = view ? view->GetCity() : nullptr;
+    if (!city || unit->GetOwner() != city->GetOwner()) return;
+    if (!unit->GetDefinition() || !unit->GetDefinition()->IsSpy()) return;
+    if (!GameCore::Context::Globals::GetMap()) return;
+    const auto* start = GameCore::Context::Globals::GetMap()->GetPlot(from);
+    const auto* end = GameCore::Context::Globals::GetMap()->GetPlot(to);
+    if (!start || !end) {
+        Invalidate();
+        return;
+    }
+    const bool entered = city->GetComponentID() != start->GetCityAttributes().GetOwningCity() &&
+                         city->GetComponentID() == end->GetCityAttributes().GetOwningCity();
+    const bool left = city->GetComponentID() == start->GetCityAttributes().GetOwningCity() &&
+                      city->GetComponentID() != end->GetCityAttributes().GetOwningCity();
+    if (entered || left) Invalidate();
 }
 
 } // namespace GameEffects::Requirements

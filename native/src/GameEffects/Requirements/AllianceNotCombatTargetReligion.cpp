@@ -1,4 +1,11 @@
 #include "GameEffects/Requirements/AllianceNotCombatTargetReligion.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Religion.hpp"
+#include "GameEffects/IAllianceInterface.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IProposedCombatInterface.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -28,5 +35,43 @@ const char * AllianceNotCombatTargetReligion::GetTypeName() {
 
 // Linux XP2 RVA 0x23b4900
 void AllianceNotCombatTargetReligion::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23b4910
+bool AllianceNotCombatTargetReligion::OnInitialize(const RequirementParameters&) {
+    auto state = RequirementState::NeverMet;
+    if (const auto* alliance = GetContext()->QueryInterface<IAllianceInterface>()) {
+        const auto [first, second, type] = alliance->GetAlliance();
+        auto* subject = GetSubject()->QueryInterface<IProposedCombatInterface>();
+        const auto& players = GameCore::Context::Globals::GetPlayerManager();
+        if (subject) {
+            const auto* combat = subject->EditCombat();
+            if (combat->CombatType == GameCore::CombatTypes::COMBAT_RELIGIOUS && combat->AttackingUnit) {
+                const auto attacker = combat->AttackingUnit->GetOwner();
+                const auto* target = combat->AttackingUnit;
+                if (attacker == first || attacker == second) {
+                    target = combat->DefendingUnit;
+                    if (target) {
+                        const auto defender = target->GetOwner();
+                        target = defender == first || defender == second ? nullptr : combat->DefendingUnit;
+                    }
+                }
+                if (target) {
+                    const auto religion = target->GetReligion().GetReligionType();
+                    const auto* a = players.GetValidPlayer(first);
+                    const auto* b = players.GetValidPlayer(second);
+                    if (a && b) {
+                        const auto& firstReligion = a->GetReligion();
+                        const auto& secondReligion = b->GetReligion();
+                        const auto firstType = firstReligion.GetReligionTypeCreated();
+                        const auto secondType = secondReligion.GetReligionTypeCreated();
+                        if (religion != firstType && religion != secondType) state = RequirementState::Met;
+                    }
+                }
+            }
+        }
+    }
+    SetState(state);
+    return true;
+}
 
 } // namespace GameEffects::Requirements

@@ -1,4 +1,12 @@
 #include "GameEffects/Requirements/AllianceCityHasRouteBetweenAllies.hpp"
+#include "GameCore/City/CManager.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/City/Trade.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Trade/Route.hpp"
+#include "GameEffects/IAllianceInterface.hpp"
+#include "GameEffects/ICityInterface.hpp"
+#include "GameEffects/IModifierObject.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Player/CityID.hpp"
 #include "GameEffects/Objects/Emergency.hpp"
@@ -43,6 +51,26 @@ bool AllianceCityHasRouteBetweenAllies::OnInitialize(const RequirementParameters
             OnRouteChanged(from, destination->GetID());
         });
     return true;
+}
+
+// Linux XP2 RVA 0x23afbd0
+RequirementState AllianceCityHasRouteBetweenAllies::Test() {
+    GameCore::Context::Globals::GetGame();
+    const auto* alliance = GetContext()->QueryInterface<IAllianceInterface>();
+    if (!alliance) return RequirementState::NotMet;
+    const auto [first, second, type] = alliance->GetAlliance();
+    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
+    const auto* city = view ? view->GetCity() : nullptr;
+    if (!city) return RequirementState::NotMet;
+    const auto ally = city->GetOwner() == first ? second : first;
+    auto state = RequirementState::NotMet;
+    city->GetTrade().IterateOutgoingRoutes(
+        // Linux XP2 RVA 0x240f140
+        [&ally, &state](const GameCore::Trade::Route& route) {
+            const auto* destination = GameCore::City::CManager::GetCity(route.GetDestinationCity());
+            if (destination && destination->GetOwner() == ally) state = RequirementState::Met;
+        });
+    return state;
 }
 
 } // namespace GameEffects::Requirements

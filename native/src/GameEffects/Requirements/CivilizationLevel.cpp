@@ -1,4 +1,7 @@
 #include "GameEffects/Requirements/CivilizationLevel.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Civilization.hpp"
 #include "GameCore/Definition/Feature.hpp"
@@ -24,5 +27,19 @@ const char * CivilizationLevel::GetTypeName() { return "REQUIREMENT_CIVILIZATION
 
 // Linux XP2 RVA 0x2377b50
 void CivilizationLevel::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2377c60
+RequirementState CivilizationLevel::Test() {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (!context || !subject) return RequirementState::NeverMet;
+    const auto* owner = context->GetPlayer();
+    const auto* opponent = subject->GetPlayer();
+    if (m_OwnerCivLevelHash != -1 && static_cast<int>(owner->GetLevel()) != m_OwnerCivLevelHash)
+        return RequirementState::NeverMet;
+    if (m_OpponentCivLevelHash != -1 && static_cast<int>(opponent->GetLevel()) != m_OpponentCivLevelHash)
+        return RequirementState::NeverMet;
+    return RequirementState::AlwaysMet;
+}
 
 } // namespace GameEffects::Requirements

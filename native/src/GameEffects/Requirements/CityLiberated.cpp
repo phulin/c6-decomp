@@ -1,4 +1,7 @@
 #include "GameEffects/Requirements/CityLiberated.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Diplomacy/Deal/Item/Agreements.hpp"
@@ -25,6 +28,21 @@ CityLiberated::~CityLiberated() {
 // Linux XP2 RVA 0x23b3500
 const char* CityLiberated::GetTypeName() {
     return "REQUIREMENT_CITY_LIBERATED";
+}
+
+// Linux XP2 RVA 0x23b36a0
+RequirementState CityLiberated::Test() {
+    auto* context = GetContext()->QueryInterface<IPlayerInterface>();
+    auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (!context || !subject) return RequirementState::NotMet;
+    const auto& history = subject->EditPlayer()->GetDiplomacy();
+    if (m_onlyOwnersCity && history.GetNumCitiesLiberated(context->GetPlayerId()) > 0)
+        return RequirementState::AlwaysMet;
+    const auto& observer = context->EditPlayer()->GetDiplomacy();
+    for (auto id : GameCore::Player::Manager::GetInstance().GetAliveIDs()) {
+        if (observer.HasMet(id) && history.GetNumCitiesLiberated(id) > 0) return RequirementState::AlwaysMet;
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
