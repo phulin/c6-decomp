@@ -102,6 +102,18 @@ const GameCore::Player::List * Governor::GetTeamPlayers() const {
     return team == GameCore::TeamTypes(-1) ? nullptr : GameCore::Context::Globals::GetPlayerManager().GetTeamPlayers(team);
 }
 
+// Linux XP2 RVA 0x23ec580
+const GameCore::PlotCoord Governor::GetPlotLocation() const {
+    const auto * plot = Governor::GetPlot();
+    return plot ? plot->GetLocation() : GameCore::PlotCoord();
+}
+
+// Linux XP2 RVA 0x23ec5f0
+const GameCore::TeamTypes Governor::GetTeam() const {
+    const auto * player = Governor::GetPlayer();
+    return player ? player->GetTeam() : GameCore::TeamTypes(-1);
+}
+
 // Linux XP2 RVA 0x23ebc20
 GameEffects::ModifierObjectTypeId Governor::GetTypeId() const {
     return {0x1946c807, 0x04f8, 0x489a, {0x89, 0xe6, 0x8a, 0x7e, 0x1b, 0x9b, 0x33, 0x23}};
