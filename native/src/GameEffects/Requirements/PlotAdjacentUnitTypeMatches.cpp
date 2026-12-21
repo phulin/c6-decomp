@@ -3,6 +3,7 @@
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/District.hpp"
+#include "GameCore/Definitions/GetUnitDefinitions.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/PlotCoord.hpp"
@@ -75,6 +76,23 @@ RequirementState PlotAdjacentUnitTypeMatches::Test() {
         }
     }
     return RequirementState::NotMet;
+}
+
+// Linux XP2 RVA 0x238c820
+bool PlotAdjacentUnitTypeMatches::OnInitialize(const RequirementParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_eUnitType = GameCore::UnitTypes(
+        args.GetDefinitionIndex("UnitType", GameCore::Definitions::GetUnitDefinitions(), -1));
+
+    const auto& subject = GetSubject();
+    if (subject->QueryInterface<IPlotInterface>() && subject->TryQueryInterface<IUnitInterface>()) {
+        m_OnUnitMovedEventHandle = parameters.GameEffects.GetSignals().OnUnitMoved.Subscribe(
+            [this](GameCore::Unit::Instance* pUnit, const GameCore::PlotCoord& from,
+                   const GameCore::PlotCoord& to) {
+                OnUnitMoved(pUnit, from, to);
+            });
+    }
+    return true;
 }
 
 // Linux XP2 RVA 0x238cb70
