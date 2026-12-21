@@ -11,6 +11,9 @@
 
 namespace GameEffects::Objects {
 
+// Linux XP2 RVA 0x23e99c0
+Congress::Congress() {}
+
 // Linux XP2 RVA 0x23e9d40
 GameCore::Game::Instance * Congress::EditGame() { return GameCore::Context::Globals::EditGame(); }
 
@@ -27,6 +30,16 @@ namespace GameEffects::Objects {
 // Linux XP2 RVA 0x23e9a20
 GameEffects::ModifierObjectTypeId Congress::GetTypeId() const {
     return {0x4cc798de, 0x25c9, 0x41ea, {0x8a, 0xad, 0xaa, 0x5f, 0xc2, 0x5f, 0xdc, 0xf7}};
+}
+
+// Linux XP2 RVA 0x23e9a40
+std::string Congress::GetTypeName() const {
+    return "LOC_MODIFIER_OBJECT_CONGRESS";
+}
+
+// Linux XP2 RVA 0x23e9a80
+std::string Congress::GetName() const {
+    return "World Congress";
 }
 
 // Linux XP2 RVA 0x23e9b50
