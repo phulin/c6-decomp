@@ -34,7 +34,7 @@ void SimpleRequirementSet::RequirementChangedState(RequirementState inner_state)
         const auto keep_alive = shared_from_this();
         SetState(RequirementState::MetOnce, false);
         m_OnStateChanged.Dispatch(this, old, m_State);
-        ResetTrigger();
+        SimpleRequirementSet::ResetTrigger();
     } else {
         SetState(tested, true);
     }
@@ -44,7 +44,7 @@ void SimpleRequirementSet::RequirementChangedState(RequirementState inner_state)
 void SimpleRequirementSet::RemoveAllRequirements() {
     auto members = std::move(m_Requirements);
     auto handles = std::move(m_RequirementHandles);
-    if (!handles.empty()) {
+    if (handles.size() != 0) {
         for (std::size_t i = 0; i < members.size(); ++i)
             members[i]->GetOnStateChanged().Unsubscribe(handles[i]);
     }
