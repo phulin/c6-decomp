@@ -1,3 +1,6 @@
+#include "GameCore/Map/Reflection/Resources1.hpp"
+#include "GameCore/Map/Reflection/Counts1.hpp"
+#include "FAutoVariableAccess.inl"
 #include "GameCore/Map/Plot/CityAttributes.hpp"
 #include "GameCore/Cache/Context/Functions.hpp"
 #include "GameCore/Map/Functions.hpp"
@@ -362,6 +365,19 @@ void Instance::Uninitialize() {
     delete[] m_aPlots;
     m_aPlots = nullptr;
     m_uiAllocatedGidSize = 0;
+}
+
+// Linux XP2 RVA 0x27c3480
+void Instance::Fill(const GameCore::Map::Instance * pkMap, GameCore::Map::Reflection::Counts1 * pkData, bool) {
+    pkData->m_iLandPlots = pkMap->m_iLandPlots.get();
+    pkData->m_iOwnedPlots = pkMap->m_iOwnedPlots.get();
+    pkData->m_iNaturalWonderCount = pkMap->m_iNaturalWonderCount.get();
+}
+
+// Linux XP2 RVA 0x27c34a0
+void Instance::Fill(const GameCore::Map::Instance * pkMap, GameCore::Map::Reflection::Resources1 * pkData, bool) {
+    pkData->m_aiResourceCount = pkMap->m_aiResourceCount.get();
+    pkData->m_aiLandResourceCount = pkMap->m_aiLandResourceCount.get();
 }
 
 } // namespace GameCore::Cache::Map

@@ -1,3 +1,7 @@
+#include "Types/Vector.inl"
+#include <algorithm>
+#include <cstring>
+#include "FAutoVariableAccess.inl"
 #include "GameCore/Cache/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Cache/Unit/Instance.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
@@ -126,6 +130,30 @@ void Instance::Layer::SetCount(uint uiPlotIndex, GameCore::Cache::Map::Player::V
 // Linux XP2 RVA 0x27aa900
 const GameCore::Cache::Map::Player::Visibility::Instance::Layer::EntryType * Instance::Layer::GetEntry(uint uiPlotIndex) const {
     return m_pCount + uiPlotIndex;
+}
+
+// Linux XP2 RVA 0x27f4aa0
+void Instance::FillRevealedCache(const GameCore::Map::Player::Visibility::Instance * pkVisibility, GameCore::Map::Player::Visibility::VisibilityGroup eGroup, bool * pkBuffer, uint uiBufferElementSize) {
+    const uint count = std::min(pkVisibility->m_uiPlotCount.get(), uiBufferElementSize);
+    const auto& revealed = pkVisibility->GetGroupRevealedStateArray(eGroup);
+    if (count) std::memcpy(pkBuffer, revealed.data(), count);
+}
+
+// Linux XP2 RVA 0x27f4a10
+void Instance::Initialize(const GameCore::Map::Player::Visibility::Instance * pkVisibility, bool) {
+    m_eOwner = pkVisibility->GetPlayerID();
+    constexpr auto group = GameCore::Map::Player::Visibility::COMBINED;
+    FillRevealedCache(pkVisibility, group, m_pbRevealed, m_uiPlotCount);
+    for (uint i = 0; i < m_aLayers.size(); ++i)
+        FillLayerCache(pkVisibility, group, i, m_aLayers[i].m_pCount, m_uiPlotCount);
+}
+
+// Linux XP2 RVA 0x27f4ba0
+void Instance::Update(const GameCore::Map::Player::Visibility::Instance * pkVisibility, bool) {
+    constexpr auto group = GameCore::Map::Player::Visibility::COMBINED;
+    FillRevealedCache(pkVisibility, group, m_pbRevealed, m_uiPlotCount);
+    for (uint i = 0; i < m_aLayers.size(); ++i)
+        FillLayerCache(pkVisibility, group, i, m_aLayers[i].m_pCount, m_uiPlotCount);
 }
 
 } // namespace GameCore::Cache::Map::Player::Visibility

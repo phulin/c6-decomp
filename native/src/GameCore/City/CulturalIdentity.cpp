@@ -137,4 +137,11 @@ GameCore::FixedPoint CulturalIdentity::GetIdentityPerTurnFromCityStates(GameCore
     return FixedPoint(Context::Globals::GetParameters()->IDENTITY_PER_TURN_FROM_CITY_STATES());
 }
 
+// Linux XP2 RVA 0x2872ea0
+void CulturalIdentity::Uninitialize() {
+    m_eTransferTo = PlayerTypes(-1);
+    m_eMartialLawTarget = PlayerTypes(-1);
+    m_eLoyaltyLevel = LoyaltyLevels(-1);
+}
+
 } // namespace GameCore::City

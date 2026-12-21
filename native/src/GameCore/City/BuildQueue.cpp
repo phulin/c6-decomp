@@ -1,3 +1,5 @@
+#include "GameCore/Definition/DefinitionCollection.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Map/Functions.hpp"
 #include "GameCore/Reporting/Notification/Type.hpp"
@@ -1210,6 +1212,12 @@ int BuildQueue::GetTurnsLeft(GameCore::HashID eProductionHash, uint eTypeModifie
     if (const auto* def = Definitions::GetProjectDefinitions().Find(eProductionHash))
         return GetTurnsLeft(ProjectTypes(def->GetCollectionIndex()), FixedPoint(0));
     return -1;
+}
+
+// Linux XP2 RVA 0x284d820
+void BuildQueue::RemoveAllIncompleteBuildings() {
+    for (const auto* building : Definitions::GetBuildingDefinitions())
+        JustRemoveBuilding(BuildingTypes(building->GetCollectionIndex()));
 }
 
 } // namespace GameCore::City

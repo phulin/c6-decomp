@@ -1,3 +1,5 @@
+#include "GameCore/ParentPtr.inl"
+#include "GameCore/Player/Techs.hpp"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Player/Religion.hpp"
 #include "GameCore/City/CManager.hpp"
@@ -272,3 +274,28 @@ void Religion::SetTreatAllyCapitalAsHolyCity(bool bValue) {
 
 // Linux XP2 RVA 0x2b60ff0
 GameCore::BeliefTypes GameCore::Player::Religion::GetPantheon() const { return m_ePantheonType.get(); }
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2422790
+void Religion::ChangeEnableWallAttackWholeGameSameReligionPromotionClass(int iDelta, GameCore::UnitPromotionClassTypes ePromotionClass) {
+    m_aiEnableWallAttackWholeGameSameReligionPromotionClass.edit()[uint(ePromotionClass)] += iDelta;
+}
+
+// Linux XP2 RVA 0x2b61690
+int Religion::GetSpreadModifier() const {
+    int modifier = m_iSpreadMultiplier.get();
+    if (m_eSpreadEnhancingTech != TechTypes(-1) && GetPlayer().GetTechs().HasTech(m_eSpreadEnhancingTech.get()))
+        modifier += m_iTechEnabledSpreadMultiplier.get();
+    return modifier;
+}
+
+// Linux XP2 RVA 0x2b5edc0
+void Religion::Uninitialize() {
+    m_syncArchive.SetID(0xffffffffu);
+    m_pPlayer = nullptr;
+    m_pGameReligion = nullptr;
+    m_kGreatPersonActivatedHandle.Unsubscribe();
+}
+
+} // namespace GameCore::Player
