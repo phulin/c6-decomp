@@ -4,8 +4,12 @@
 #include "GameCore/Definition/GreatPersonClass.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Techs.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
 
@@ -26,6 +30,16 @@ void GrantPlayerRandomTechnology::GetTypeInfo(GameEffects::TypeInfo &) {}
 bool GrantPlayerRandomTechnology::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);
     m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x236be60
+bool GrantPlayerRandomTechnology::Apply(const GameEffects::ModifierObjectReference & object, int) {
+    auto * playerInterface = object->QueryInterface<IPlayerInterface>();
+    if (!playerInterface) return false;
+    auto * player = playerInterface->EditPlayer();
+    if (!player) return false;
+    player->EditTechs().GrantRandomTechs(m_Amount);
     return true;
 }
 
