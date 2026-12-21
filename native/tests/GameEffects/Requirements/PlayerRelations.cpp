@@ -23,8 +23,15 @@ int main() {
     assert(PlayerInJointEmergency::GetTypeName() == "REQUIREMENT_PLAYER_IN_JOINT_EMERGENCY"sv);
     assert(PlayerIsSameSex::GetTypeName() == "REQUIREMENT_PLAYER_IS_SAME_SEX"sv);
 
+    Types::Vector<unsigned, Types::LinearAlloc::Default<1, 0>> plots;
+    plots.push_back(7u);
+    plots.push_back(19u);
+    assert(*plots.get_iterator_const(1) == 19u);
+    assert(plots.get_iterator_const(2) == plots.end());
+
     // The target passes the membership query, so joint participation must exclude it separately.
     Emergency::Instance emergency{};
+    assert(emergency.GetData(Emergency::Instance::CITY_ID) == emergency.GetDataEnd());
     assert(emergency.GetMemberPlayers() == emergency.GetMemberPlayersEnd());
     assert(emergency.ContainsPlayerID(emergency.GetTarget()));
     assert(!emergency.ContainsPlayerID(PlayerTypes{1}));
