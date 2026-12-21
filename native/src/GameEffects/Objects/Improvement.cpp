@@ -75,6 +75,12 @@ const GameCore::PlayerTypes Improvement::GetPlayerId() const {
     return m_Improvement.ePlayerId;
 }
 
+// Linux XP2 RVA 0x23ed140
+const GameCore::TeamTypes Improvement::GetTeam() const {
+    const auto* player = Improvement::GetPlayer();
+    return player ? player->GetTeam() : GameCore::TeamTypes(-1);
+}
+
 // Linux XP2 RVA 0x23ed1b0
 GameCore::Game::Instance * Improvement::EditGame() { return GameCore::Context::Globals::EditGame(); }
 
