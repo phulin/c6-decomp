@@ -1,9 +1,22 @@
 #include "Types/StaticArray.inl"
+#include "FAutoVariableAccess.inl"
 #include "GameCore/Player/Processor.hpp"
 #include "GameCore/Player/TurnManager.hpp"
+#include "GameCore/Player/Units.hpp"
 #include "GameCore/Game/Processor.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"
+#include "GameCore/Phase/Processor.hpp"
+#include "GameCore/Diplomacy/Manager.hpp"
+#include "GameCore/Unit/CInstance.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Operations/Manager.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Configuration/Game/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Interfaces/IEngineUtility1.hpp"
 
 namespace GameCore::Player {
 
@@ -46,6 +59,34 @@ void Processor::Initialize(Game::Instance * pkGame) {
 // Linux XP2 RVA 0x2b5b7d0
 void Processor::SetNeedsTurnActivate(Instance & kPlayer, bool bState) {
     ms_abNeedsTurnActivate[static_cast<long>(kPlayer.GetID())] = bState;
+}
+
+// Linux XP2 RVA 0x2b5adc0
+void Processor::SetTurnActive(Instance & kPlayer, bool bState) {
+    if (kPlayer.IsTurnActive() == bState) return;
+
+    ms_uiActiveCount += bState ? 1u : static_cast<uint>(-1);
+    CopyAssignment(kPlayer.m_bIsTurnActive, bState);
+
+    ms_abProcessedTurnAutomation[static_cast<long>(kPlayer.GetID())] = false;
+    if (bState) {
+        ms_abIsTurnComplete[static_cast<long>(kPlayer.GetID())] = false;
+        ms_abNeedsTurnActivate[static_cast<long>(kPlayer.GetID())] = false;
+        ms_abNeedsTurnActivateEvent[static_cast<long>(kPlayer.GetID())] = true;
+
+        if (!ms_humanFirstActivated && kPlayer.IsHuman()) {
+            ms_humanFirstActivated = true;
+        }
+        if (GameCore::Context::Globals::GetConfiguration()->IsHotseat() && kPlayer.IsHuman()) {
+            GameCore::Context::Globals::GetGame()->GetPlayerManager().SetLocalPlayerTo(kPlayer.GetID());
+        }
+    }
+
+    const uint eventType = kPlayer.GetID() == GameCore::Context::Globals::GetLocalPlayer()
+        ? (bState ? 0x11c07b90u : 0x6e63a083u)
+        : (bState ? 0xd7b3572bu : 0xf16721cfu);
+    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(eventType),
+                                     static_cast<int>(kPlayer.GetID()));
 }
 
 // Linux XP2 RVA 0x2b5b7f0
@@ -225,6 +266,85 @@ void Processor::DoTurn(Instance & kPlayer) {
     ++ms_UpdatesThisPhase[static_cast<long>(kPlayer.GetID())];
     ++ms_UpdatesThisTurn[static_cast<long>(kPlayer.GetID())];
     if (!kPlayer.IsHuman()) ++ms_AIUpdatesThisTurn[static_cast<long>(kPlayer.GetID())];
+}
+
+// Linux XP2 RVA 0x2b5b1a0
+void Processor::DoAutomation(Instance & kPlayer) {
+    if (ms_abProcessedTurnAutomation[static_cast<long>(kPlayer.GetID())]) return;
+
+    if (!GameCore::Phase::Processor::IsAllowTacticalCommands(kPlayer.GetID()) || !kPlayer.IsAlive()) {
+        ms_abProcessedTurnAutomation[static_cast<long>(kPlayer.GetID())] = true;
+        return;
+    }
+
+    const bool isHuman = kPlayer.IsHuman();
+    ms_ePlayerProcessingAutomation = kPlayer.GetID();
+    Units & units = kPlayer.EditUnits();
+    auto unit = units.Begin();
+    auto end = units.End();
+
+    bool hasUnits = false;
+    if (unit != end) {
+        do {
+            GameCore::Unit::Instance & kUnit = *unit;
+            const bool hasPendingOperations = kUnit.HasPendingOperations();
+            GameCore::Unit::Operations::Manager::Edit().UpdateAutomation(&kUnit);
+
+            if (isHuman && !GameCore::Unit::Operations::Manager::Get().IsDoingPartialMove(&kUnit) &&
+                hasPendingOperations && ms_abIsTurnComplete[static_cast<long>(kPlayer.GetID())] &&
+                kUnit.IsReadyToMove() && !kUnit.IsDelayedDeath() && !kUnit.IsAutomated() &&
+                !kUnit.CanCyclePast()) {
+                kUnit.SetNeedsAttention(true);
+            }
+
+            hasUnits = true;
+            ++unit;
+            end = units.End();
+        } while (unit != end);
+    } else {
+        hasUnits = false;
+    }
+
+    ms_ePlayerProcessingAutomation = PlayerTypes::NO_PLAYER;
+
+    const auto direction = GameCore::Diplomacy::ANY_DIRECTION;
+    const bool hasDiplomacyWork =
+        GameCore::Diplomacy::Manager::HasPendingSessionStatements(kPlayer.GetID(), direction) ||
+        GameCore::Diplomacy::Manager::HasOpenSession(kPlayer.GetID(), PlayerTypes::NO_PLAYER) ||
+        GameCore::Diplomacy::Manager::HasPendingSessionStatements(kPlayer.GetID(), direction) ||
+        GameCore::Diplomacy::Manager::HasPendingAction(kPlayer.GetID(), direction) ||
+        GameCore::Diplomacy::Manager::HasPendingDeal(kPlayer.GetID(), direction) ||
+        GameCore::Diplomacy::Manager::HasPendingSessionStatements(
+            static_cast<PlayerControlTypes>(1), direction);
+
+    uint requestType = 0xb6fa1284u;
+    bool shouldRequestUnready = false;
+    if (hasDiplomacyWork) {
+        const bool anyMultiplayer = GameCore::Context::Globals::GetConfiguration()->IsAnyMultiplayer();
+        shouldRequestUnready = !anyMultiplayer;
+        if (anyMultiplayer) requestType = 0xfc731e25u;
+
+        if (!GameCore::Context::Globals::GetConfiguration()->IsNetworkMultiplayer() &&
+            GameCore::Context::Globals::GetEngineUtility()->IsRequestingPlayerReactivation(kPlayer.GetID())) {
+            if (requestType == 0xb6fa1284u) requestType = 0xd60b7e54u;
+            shouldRequestUnready = true;
+        }
+    }
+
+    const bool noHumanUnits = !hasUnits || !isHuman;
+    if (!noHumanUnits || shouldRequestUnready) {
+        uint reason = requestType == 0xb6fa1284u ? 0x05006ddau : requestType;
+        if (noHumanUnits) reason = requestType;
+        if (RequestTurnUnready(kPlayer,
+                static_cast<GameCore::Events::TurnRequest::RequestSubTypes>(reason))) {
+            ms_abIsTurnComplete[static_cast<long>(kPlayer.GetID())] = false;
+            SetTurnActive(kPlayer, true);
+        }
+    }
+
+    if (ms_abIsTurnComplete[static_cast<long>(kPlayer.GetID())] || !isHuman) {
+        ms_abProcessedTurnAutomation[static_cast<long>(kPlayer.GetID())] = true;
+    }
 }
 
 // Linux XP2 RVA 0x2b5caa0
