@@ -1,5 +1,6 @@
 #include "GameEffects/Effects/DiplomacyTension.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
@@ -10,6 +11,21 @@ bool GameEffects::Effects::DiplomacyTension::SupportsRemove() const {
 }
 
 namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23dc370
+bool DiplomacyTension::Apply(const GameEffects::PlayerReference & object, int modifierId) {
+    const auto & relations = GameCore::Game::DiplomaticRelations::Get();
+    SetModifierValue(relations.GetTensionScore(GetOwner()->GetID(), object->GetID()));
+    DiplomacySimpleEffect::Apply(object, modifierId);
+    DiplomacyTension::Remove(object, modifierId);
+    return true;
+}
+
+// Linux XP2 RVA 0x23dc3f0
+bool DiplomacyTension::Remove(const GameEffects::PlayerReference & object, int modifierId) {
+    DiplomacySimpleEffect::Remove(object, modifierId);
+    return true;
+}
 
 // Linux XP2 RVA 0x23dc350
 const char * DiplomacyTension::GetTypeName() { return "EFFECT_DIPLOMACY_TENSION"; }
