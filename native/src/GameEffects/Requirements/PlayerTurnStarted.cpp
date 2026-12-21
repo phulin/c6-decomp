@@ -3,10 +3,13 @@
 #include "GameCore/Emergency/Manager.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Processor.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Instance.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
@@ -40,6 +43,13 @@ bool PlayerTurnStarted::OnInitialize(const RequirementParameters& parameters) {
             OnPlayerTurnStart(player);
         });
     return true;
+}
+
+// Linux XP2 RVA 0x2389400
+void PlayerTurnStarted::OnPlayerTurnStart(const GameEffects::PlayerReference& player) {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    if (context && context->GetID() == player->GetID()) Invalidate();
 }
 
 } // namespace GameEffects::Requirements
