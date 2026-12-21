@@ -1,4 +1,5 @@
 #include "GameEffects/Requirements/SpecificLeaderEliminated.hpp"
+#include "GameEffects/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameCore/Definition/Leader.hpp"
 #include "GameCore/Player/EventManager.hpp"

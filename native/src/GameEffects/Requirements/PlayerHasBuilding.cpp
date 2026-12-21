@@ -37,11 +37,12 @@ bool PlayerHasBuilding::OnInitialize(const RequirementParameters& parameters) {
     ArgumentProcessor args(parameters);
     m_eBuilding = GameCore::BuildingTypes(
         args.GetDefinitionIndex("BuildingType", GameCore::Definitions::GetBuildingDefinitions(), -1));
-    m_OnBuildingConstructedHandle = parameters.GameEffects.GetSignals().OnBuildingConstructed.Subscribe(
-        // Linux XP2 RVA 0x2413cf0
-        [this](GameCore::City::Instance* city, GameCore::BuildingTypes building, int, bool original) {
-            if (city && original) OnBuildingCompleted(city, building, original);
-        });
+    // Linux XP2 RVA 0x2413cf0
+    auto listener = [this](GameCore::City::Instance* city, GameCore::BuildingTypes building, int, bool original) {
+        if (city && original) OnBuildingCompleted(city, building, original);
+    };
+    auto& gameEvents = parameters.GameEffects.GetSignals();
+    m_OnBuildingConstructedHandle = gameEvents.OnBuildingConstructed.Subscribe(listener);
     return true;
 }
 
