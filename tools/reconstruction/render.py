@@ -464,6 +464,18 @@ def _render(record, records, problems, parents, anonymous):
             problems.append(dict(name=owner, reason="inferred nonthrowing command constructor",
                                  witness="0x28198c0, 0x281de10, 0x281ddd0, 0x281e470"))
             decl = decl.removesuffix(";") + " noexcept;"
+        # Unit commands have the same vptr-only base constructor. Airlift
+        # and Jump allocate with placement delete available but no cleanup.
+        if owner == "GameCore::Unit::Commands::BaseHandler" and decl == "BaseHandler();":
+            problems.append(dict(name=owner, reason="inferred nonthrowing command constructor",
+                                 witness="0x2d7d0c0, 0x2d7d310, 0x2d8a990"))
+            decl = "BaseHandler() noexcept;"
+        # This overload is a single coordinate copy. The request builders
+        # keep a shared_ptr alive over the call without an unwind path.
+        if owner == "GameCore::SharedParameters::Location0" and 0x281acb0 in addresses:
+            problems.append(dict(name=owner, reason="inferred nonthrowing location setter",
+                                 witness="0x281acb0, 0x2d7de10, 0x2d8b090"))
+            decl = decl.removesuffix(";") + " noexcept;"
         # The XP2 base constructor stores only the vptr. Both factories
         # omit placement-delete cleanup after calling their constructors.
         if owner == "GameCore::Unit::Operations::BaseHandler" and decl == "BaseHandler();":
