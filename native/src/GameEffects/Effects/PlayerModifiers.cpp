@@ -133,13 +133,19 @@ bool AdjustAutoThemedBuildingsWithXSlots::Remove(GameEffects::PlayerReference ob
 
 // Linux XP2 RVA 0x23cdef0
 bool AdjustBannedDiplomaticActions::Apply(GameEffects::PlayerReference object) {
-    object->EditDiplomacy().ChangeBannedDiploActions(m_DiploAction, m_Banned ? 1 : -1);
+    const bool banned = m_Banned;
+    auto& diplomacy = object->EditDiplomacy();
+    if (banned) diplomacy.ChangeBannedDiploActions(m_DiploAction, 1);
+    else diplomacy.ChangeBannedDiploActions(m_DiploAction, -1);
     return true;
 }
 
 // Linux XP2 RVA 0x23cdf30
 bool AdjustBannedDiplomaticActions::Remove(GameEffects::PlayerReference object) {
-    object->EditDiplomacy().ChangeBannedDiploActions(m_DiploAction, m_Banned ? -1 : 1);
+    const bool banned = m_Banned;
+    auto& diplomacy = object->EditDiplomacy();
+    if (banned) diplomacy.ChangeBannedDiploActions(m_DiploAction, -1);
+    else diplomacy.ChangeBannedDiploActions(m_DiploAction, 1);
     return true;
 }
 
@@ -716,13 +722,19 @@ bool AdjustPlayerPostPillageLoyalty::Remove(GameEffects::PlayerReference object)
 
 // Linux XP2 RVA 0x23d41c0
 bool AdjustPlayerPreventHarvestResource::Apply(GameEffects::PlayerReference object) {
-    object->EditResources().ChangePreventHarvestResource(m_bEnable ? 1 : -1);
+    const bool enable = m_bEnable;
+    auto& resources = object->EditResources();
+    if (enable) resources.ChangePreventHarvestResource(1);
+    else resources.ChangePreventHarvestResource(-1);
     return true;
 }
 
 // Linux XP2 RVA 0x23d41f0
 bool AdjustPlayerPreventHarvestResource::Remove(GameEffects::PlayerReference object) {
-    object->EditResources().ChangePreventHarvestResource(m_bEnable ? -1 : 1);
+    const bool enable = m_bEnable;
+    auto& resources = object->EditResources();
+    if (enable) resources.ChangePreventHarvestResource(-1);
+    else resources.ChangePreventHarvestResource(1);
     return true;
 }
 
@@ -752,13 +764,19 @@ bool AdjustPlayerSendTradeRouteFavorByBonusType::Remove(GameEffects::PlayerRefer
 
 // Linux XP2 RVA 0x23d50b0
 bool AdjustPlayerSkipFreeCityStepModifier::Apply(GameEffects::PlayerReference object) {
-    object->EditCulturalIdentity().ChangeGetSkipFreeCityStep(m_Skip ? 1 : -1);
+    const bool skip = m_Skip;
+    auto& identity = object->EditCulturalIdentity();
+    if (skip) identity.ChangeGetSkipFreeCityStep(1);
+    else identity.ChangeGetSkipFreeCityStep(-1);
     return true;
 }
 
 // Linux XP2 RVA 0x23d50e0
 bool AdjustPlayerSkipFreeCityStepModifier::Remove(GameEffects::PlayerReference object) {
-    object->EditCulturalIdentity().ChangeGetSkipFreeCityStep(m_Skip ? -1 : 1);
+    const bool skip = m_Skip;
+    auto& identity = object->EditCulturalIdentity();
+    if (skip) identity.ChangeGetSkipFreeCityStep(-1);
+    else identity.ChangeGetSkipFreeCityStep(1);
     return true;
 }
 
@@ -802,13 +820,17 @@ bool AdjustPlayerSuzerainFavorMultiplier::Remove(GameEffects::PlayerReference ob
 
 // Linux XP2 RVA 0x23d54b0
 bool AdjustPlayerTerrainWorkImpassableModifier::Apply(GameEffects::PlayerReference object) {
-    object->ChangeTerrainWorkImpassable(m_bValid ? 1 : -1, m_eTerrain);
+    const auto valid = m_bValid;
+    if (valid) object->ChangeTerrainWorkImpassable(1, m_eTerrain);
+    else object->ChangeTerrainWorkImpassable(-1, m_eTerrain);
     return true;
 }
 
 // Linux XP2 RVA 0x23d54e0
 bool AdjustPlayerTerrainWorkImpassableModifier::Remove(GameEffects::PlayerReference object) {
-    object->ChangeTerrainWorkImpassable(m_bValid ? -1 : 1, m_eTerrain);
+    const auto valid = m_bValid;
+    if (valid) object->ChangeTerrainWorkImpassable(-1, m_eTerrain);
+    else object->ChangeTerrainWorkImpassable(1, m_eTerrain);
     return true;
 }
 
@@ -882,37 +904,53 @@ bool AdjustPlayerValidBuilding::Remove(GameEffects::PlayerReference object) {
 
 // Linux XP2 RVA 0x23d6490
 bool AdjustRandomEventNoUnitDamage::Apply(GameEffects::PlayerReference object) {
-    object->ChangeRandomEventNoUnitDamage(m_NoDamage ? 1 : -1, m_Event);
+    const bool noDamage = m_NoDamage;
+    const auto event = m_Event;
+    if (noDamage) object->ChangeRandomEventNoUnitDamage(1, event);
+    else object->ChangeRandomEventNoUnitDamage(-1, event);
     return true;
 }
 
 // Linux XP2 RVA 0x23d64c0
 bool AdjustRandomEventNoUnitDamage::Remove(GameEffects::PlayerReference object) {
-    object->ChangeRandomEventNoUnitDamage(m_NoDamage ? -1 : 1, m_Event);
+    const bool noDamage = m_NoDamage;
+    const auto event = m_Event;
+    if (noDamage) object->ChangeRandomEventNoUnitDamage(-1, event);
+    else object->ChangeRandomEventNoUnitDamage(1, event);
     return true;
 }
 
 // Linux XP2 RVA 0x23d7c40
 bool AdjustUnitEnableWallAttackWholeGame::Apply(GameEffects::PlayerReference object) {
-    object->EditUnits().ChangeEnableWallAttackWholeGame(m_Enable ? 1 : -1);
+    const bool enable = m_Enable;
+    auto& units = object->EditUnits();
+    if (enable) units.ChangeEnableWallAttackWholeGame(1);
+    else units.ChangeEnableWallAttackWholeGame(-1);
     return true;
 }
 
 // Linux XP2 RVA 0x23d7c70
 bool AdjustUnitEnableWallAttackWholeGame::Remove(GameEffects::PlayerReference object) {
-    object->EditUnits().ChangeEnableWallAttackWholeGame(m_Enable ? -1 : 1);
+    const bool enable = m_Enable;
+    auto& units = object->EditUnits();
+    if (enable) units.ChangeEnableWallAttackWholeGame(-1);
+    else units.ChangeEnableWallAttackWholeGame(1);
     return true;
 }
 
 // Linux XP2 RVA 0x23d8090
 bool AdjustUnitIgnoreStrategicResourceLevied::Apply(GameEffects::PlayerReference object) {
-    object->ChangeIgnoreStrategicResourceLevied(m_Ignore ? 1 : -1);
+    const bool ignore = m_Ignore;
+    if (ignore) object->ChangeIgnoreStrategicResourceLevied(1);
+    else object->ChangeIgnoreStrategicResourceLevied(-1);
     return true;
 }
 
 // Linux XP2 RVA 0x23d80c0
 bool AdjustUnitIgnoreStrategicResourceLevied::Remove(GameEffects::PlayerReference object) {
-    object->ChangeIgnoreStrategicResourceLevied(m_Ignore ? -1 : 1);
+    const bool ignore = m_Ignore;
+    if (ignore) object->ChangeIgnoreStrategicResourceLevied(-1);
+    else object->ChangeIgnoreStrategicResourceLevied(1);
     return true;
 }
 
