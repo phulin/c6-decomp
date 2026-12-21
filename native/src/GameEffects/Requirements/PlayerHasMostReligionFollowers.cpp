@@ -1,4 +1,8 @@
 #include "GameEffects/Requirements/PlayerHasMostReligionFollowers.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Stats.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameEffects/RequirementParameters.hpp"
@@ -7,6 +11,10 @@
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
 #include "GameEffects/Instance.hpp"
+#include "GameEffects/IGameInterface.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include <utility>
 
 namespace GameEffects::Requirements {
 
@@ -46,6 +54,34 @@ RequirementState PlayerHasMostReligionFollowers::Test() {
             return RequirementState::Met;
     }
     return RequirementState::NotMet;
+}
+
+// Linux XP2 RVA 0x23841e0
+bool PlayerHasMostReligionFollowers::CheckFollowerCount(
+    int& subjectCount, PlayerInstancePtrVec& tiedPlayers) const {
+    const auto* context = GetContext()->QueryInterface<IGameInterface>();
+    if (!context) return false;
+    const auto& object = GetSubject();
+    const auto* subject = object->QueryInterface<IPlayerInterface>();
+    if (!subject) subject = object->QueryInterface<IPlayerInterface>();
+    if (!subject) return false;
+    const auto* game = context->GetGame();
+    if (!game) return false;
+
+    const auto* player = subject->GetPlayer();
+    const auto id = player->GetID();
+    subjectCount = player->GetStats().GetNumFollowers(true, false);
+
+    const auto& players = game->GetPlayerManager().GetAliveMajors();
+    auto it = players.begin();
+    const auto end = players.end();
+    for (; it != end; ++it) {
+        if ((*it)->GetID() == id) continue;
+        const int otherCount = (*it)->GetStats().GetNumFollowers(true, false);
+        if (otherCount > subjectCount) return false;
+        if (otherCount == subjectCount) tiedPlayers.push_back(std::move(*it));
+    }
+    return true;
 }
 
 } // namespace GameEffects::Requirements
