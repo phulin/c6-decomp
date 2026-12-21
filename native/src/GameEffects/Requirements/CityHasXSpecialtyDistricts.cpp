@@ -19,6 +19,9 @@
 #include "GameEffects/ICityInterface.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/City/Districts.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameEffects/Instance.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -38,6 +41,32 @@ void CityHasXSpecialtyDistricts::GetTypeInfo(GameEffects::TypeInfo & info) {
         .DefaultValue("true");
 }
 
+// Linux XP2 RVA 0x23b2b60
+bool CityHasXSpecialtyDistricts::OnInitialize(const GameEffects::RequirementParameters & parameters) {
+    auto* view = GetSubject()->TryQueryInterface<ICityInterface>();
+    if (!view) view = GetContext()->TryQueryInterface<ICityInterface>();
+    if (!view) return false;
+
+    const GameEffects::ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", FixedPointT<8>(0)).AsInt();
+    m_bMustBeFunctioning = args.GetBooleanValue("MustBeFunctioning", true);
+
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnDistrictConstructedHandle = signals.OnDistrictConstructed.Subscribe(
+        // Linux XP2 RVA 0x24105e0
+        [this](const GameCore::District::Instance* district, bool) {
+            OnDistrictUpdated(district);
+        });
+    // Linux XP2 RVA 0x24106c0
+    const auto changed = [this](const GameCore::District::Instance* district) {
+        OnDistrictUpdated(district);
+    };
+    m_OnDistrictDestroyedHandle = signals.OnDistrictDestroyed.Subscribe(changed);
+    m_OnDistrictPillagedHandle = signals.OnDistrictPillaged.Subscribe(changed);
+    m_OnDistrictRepairedHandle = signals.OnDistrictRepaired.Subscribe(changed);
+    return true;
+}
+
 // Linux XP2 RVA 0x23b2e60
 // Linux XP2 RVA 0x23b2f30
 CityHasXSpecialtyDistricts::~CityHasXSpecialtyDistricts() {
@@ -51,12 +80,34 @@ CityHasXSpecialtyDistricts::~CityHasXSpecialtyDistricts() {
 RequirementState CityHasXSpecialtyDistricts::Test() {
     auto* view = GetSubject()->TryQueryInterface<ICityInterface>();
     if (!view) view = GetContext()->QueryInterface<ICityInterface>();
-    if (!view) return RequirementState::NeverMet;
-    const auto* city = view->GetCity();
-    if (!city) return RequirementState::NotMet;
-    const auto count = city->GetDistricts().GetNumDistricts(true, true, false, true, m_bMustBeFunctioning);
-    return count >= m_Amount
-        ? RequirementState::Met : RequirementState::NotMet;
+    RequirementState result;
+    if (view) {
+        const auto* city = view->GetCity();
+        if (city) {
+            const auto count = city->GetDistricts().GetNumDistricts(true, true, false, true, m_bMustBeFunctioning);
+            if (count >= m_Amount) {
+                result = RequirementState::Met;
+                goto done;
+            }
+        }
+        result = RequirementState::NotMet;
+    } else {
+        result = RequirementState::NeverMet;
+    }
+done:
+    return result;
+}
+
+// Linux XP2 RVA 0x23b2fe0
+void CityHasXSpecialtyDistricts::OnDistrictUpdated(const GameCore::District::Instance * district) {
+    if (!district) return;
+    auto* view = GetSubject()->TryQueryInterface<ICityInterface>();
+    if (!view) view = GetContext()->QueryInterface<ICityInterface>();
+    if (!view) return;
+    const auto city = view->GetCityComponentId();
+    if (city.GetOwner() != district->GetOwner()) return;
+    if (city.GetID() != district->GetCityID()) return;
+    Invalidate();
 }
 
 } // namespace GameEffects::Requirements
