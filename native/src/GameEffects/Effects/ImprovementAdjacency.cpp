@@ -42,6 +42,12 @@ bool ImprovementAdjacency::Initialize(const GameEffects::EffectParameters & para
     return true;
 }
 
+// Linux XP2 RVA 0x236f8a0
+bool ImprovementAdjacency::Apply(GameEffects::CityReference object) {
+    object->AddImprovementAdjacencyBonus(m_District, m_Improvement, m_Yield, m_TilesRequired, m_Amount, m_Description);
+    return true;
+}
+
 // Linux XP2 RVA 0x236f920
 bool ImprovementAdjacency::Remove(GameEffects::CityReference object) {
     object->RemoveImprovementAdjacencyBonus(m_District, m_Improvement, m_Yield);
