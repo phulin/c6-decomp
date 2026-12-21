@@ -23,6 +23,9 @@
 #include "GameCore/Unit/Operations/HarvestResource.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/ICityInterface.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
 
@@ -64,6 +67,20 @@ bool AdjustExtraUnitCopy::Initialize(const GameEffects::EffectParameters & param
     return true;
 }
 
+// Linux XP2 RVA 0x234b990
+bool AdjustExtraUnitCopy::Apply(const GameEffects::ModifierObjectReference & object, int) {
+    auto * cityInterface = object->TryQueryInterface<GameEffects::ICityInterface>();
+    auto * playerInterface = object->TryQueryInterface<GameEffects::IPlayerInterface>();
+    if (cityInterface) {
+        auto * city = cityInterface->EditCity();
+        if (city) return Apply(city);
+    } else if (playerInterface) {
+        auto * player = playerInterface->EditPlayer();
+        if (player) return Apply(player);
+    }
+    return false;
+}
+
 // Linux XP2 RVA 0x234ba00
 bool AdjustExtraUnitCopy::Apply(GameEffects::CityReference object) {
     object->EditBuildQueue().ChangeExtraUnitCopy(m_Unit, m_Amount);
@@ -86,6 +103,20 @@ bool AdjustExtraUnitCopy::Apply(GameEffects::PlayerReference object) {
 bool AdjustExtraUnitCopy::Remove(GameEffects::PlayerReference object) {
     object->EditUnits().ChangeExtraUnitCopy(m_Unit, static_cast<int>(0u - m_Amount));
     return true;
+}
+
+// Linux XP2 RVA 0x234ba40
+bool AdjustExtraUnitCopy::Remove(const GameEffects::ModifierObjectReference & object, int) {
+    auto * cityInterface = object->TryQueryInterface<GameEffects::ICityInterface>();
+    auto * playerInterface = object->TryQueryInterface<GameEffects::IPlayerInterface>();
+    if (cityInterface) {
+        auto * city = cityInterface->EditCity();
+        if (city) return Remove(city);
+    } else if (playerInterface) {
+        auto * player = playerInterface->EditPlayer();
+        if (player) return Remove(player);
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x234bb00
