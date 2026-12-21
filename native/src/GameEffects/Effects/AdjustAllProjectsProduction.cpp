@@ -1,5 +1,7 @@
 #include "FixedPointT.inl"
 #include "GameEffects/Effects/AdjustAllProjectsProduction.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Building.hpp"
@@ -34,6 +36,27 @@ void AdjustAllProjectsProduction::GetTypeInfo(GameEffects::TypeInfo &) {}
 bool AdjustAllProjectsProduction::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);
     m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x2344ca0
+bool AdjustAllProjectsProduction::Apply(GameEffects::CityReference object) {
+    for (const auto * project : GameCore::Definitions::GetProjectDefinitions()) {
+        if (project)
+            object->EditBuildQueue().ChangeProductionModifier(
+                GameCore::ProjectTypes(project->GetCollectionIndex()), m_Amount);
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2344d30
+bool AdjustAllProjectsProduction::Remove(GameEffects::CityReference object) {
+    for (const auto * project : GameCore::Definitions::GetProjectDefinitions()) {
+        if (project)
+            object->EditBuildQueue().ChangeProductionModifier(
+                GameCore::ProjectTypes(project->GetCollectionIndex()),
+                static_cast<int>(0u - static_cast<unsigned int>(m_Amount)));
+    }
     return true;
 }
 
