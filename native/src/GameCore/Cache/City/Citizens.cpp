@@ -31,7 +31,10 @@ void Citizens::Check(const GameCore::City::Citizens * pkCityCitizens, const Game
 
 // Linux XP2 RVA 0x2710550
 void Citizens::Update(const GameCore::Cache::CityCitizens::EventStream::Entry & kEntry, bool) {
-    m_kValues = kEntry.m_kValues;
+    m_kValues.m_aiWorkingPlot = kEntry.m_kValues.m_aiWorkingPlot;
+    m_kValues.m_aiForcedWorkingPlot = kEntry.m_kValues.m_aiForcedWorkingPlot;
+    m_kValues.m_abFavoredYields = kEntry.m_kValues.m_abFavoredYields;
+    m_kValues.m_abDisfavoredYields = kEntry.m_kValues.m_abDisfavoredYields;
 }
 
 // Linux XP2 RVA 0x2710600
@@ -43,14 +46,16 @@ int Citizens::GetPlotIndexWorkers(int iCityPlotIndex) const {
 
 // Linux XP2 RVA 0x2710650
 bool Citizens::IsFavoredYield(GameCore::YieldTypes yield) const {
-    const auto index = static_cast<unsigned>(yield);
-    return index < m_kValues.m_abFavoredYields.size() && m_kValues.m_abFavoredYields[index];
+    const int index = static_cast<int>(yield);
+    return index < static_cast<int>(m_kValues.m_abFavoredYields.size())
+        && m_kValues.m_abFavoredYields[index];
 }
 
 // Linux XP2 RVA 0x2710690
 bool Citizens::IsDisfavoredYield(GameCore::YieldTypes yield) const {
-    const auto index = static_cast<unsigned>(yield);
-    return index < m_kValues.m_abDisfavoredYields.size() && m_kValues.m_abDisfavoredYields[index];
+    const int index = static_cast<int>(yield);
+    return index < static_cast<int>(m_kValues.m_abDisfavoredYields.size())
+        && m_kValues.m_abDisfavoredYields[index];
 }
 
 } // namespace GameCore::Cache::City
