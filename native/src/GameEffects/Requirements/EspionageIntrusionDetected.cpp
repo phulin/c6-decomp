@@ -3,10 +3,12 @@
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/PromiseTypes.hpp"
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
 #include "GameEffects/Instance.hpp"
@@ -40,6 +42,23 @@ bool EspionageIntrusionDetected::OnInitialize(const RequirementParameters& param
             OnEspionageDetected(pkDetectingPlayer, pkSpyingPlayer);
         });
     return true;
+}
+
+// Linux XP2 RVA 0x2379b30
+void EspionageIntrusionDetected::OnEspionageDetected(
+    const GameCore::Player::Instance* pkDetectingPlayer,
+    const GameCore::Player::Instance* pkSpyingPlayer) {
+    const auto* contextPlayer = GetContext()->QueryInterface<GameEffects::IPlayerInterface>()->GetPlayer();
+    const auto* subjectPlayer = GetSubject()->QueryInterface<GameEffects::IPlayerInterface>()->GetPlayer();
+
+    if (!contextPlayer) return;
+    if (contextPlayer->GetID() != pkDetectingPlayer->GetID()) return;
+    if (!subjectPlayer) return;
+    if (subjectPlayer->GetID() != pkSpyingPlayer->GetID()) return;
+
+    GetContext()->QueryInterface<GameEffects::IPlayerInterface>()->EditPlayer()->EditDiplomacy().UpdatePromise(
+        subjectPlayer->GetID(), GameCore::PromiseTypes::PROMISE_DONT_SPY_ON_ME);
+    Invalidate();
 }
 
 } // namespace GameEffects::Requirements
