@@ -40,64 +40,54 @@ bool ProjectCompletedMomentDispatcher::Initialize() {
                            return;
 
                        const PlayerTypes owner = city->GetOwner();
-                       const ProjectTypes completedProject = project;
-                       const auto& players = Player::Manager::GetInstance().GetWasEverAlive();
-                       auto player = players.begin();
-                       const auto end = players.end();
-                       bool firstForOwner = false, firstInWorld = true;
-                       if (player != end) {
-                           do {
-                               const int count = player[0]->GetStats().GetNumProjectsAdvanced(completedProject);
-                               const PlayerTypes id = player[0]->GetID();
-                               if (id == owner)
-                                   firstForOwner = count == 1;
-                               else if (count > 0)
-                                   firstInWorld = false;
-                               ++player;
-                           } while (player != end);
+                       bool firstForOwner = false;
+                       bool firstInWorld = true;
+                       for (const auto& player : Player::Manager::GetInstance().GetWasEverAlive()) {
+                           const int count = player->GetStats().GetNumProjectsAdvanced(project);
+                           if (player->GetID() == owner)
+                               firstForOwner = count == 1;
+                           else if (count > 0)
+                               firstInWorld = false;
                        }
 
-                       if (firstForOwner & firstInWorld) {
-                           MomentTypes worldType;
-                           if (completedProject == projects[2])
+                       const bool worldFirst = firstForOwner && firstInWorld;
+                       if (worldFirst) {
+                           MomentTypes worldType = MomentTypes::NO_MOMENT;
+                           if (project == projects[2])
                                worldType = MomentTypes::MOMENT_PROJECT_FOUNDED_SATELLITE_LAUNCH_FIRST_IN_WORLD;
-                           else if (completedProject == projects[3])
+                           else if (project == projects[3])
                                worldType = MomentTypes::MOMENT_PROJECT_FOUNDED_MOON_LANDING_FIRST_IN_WORLD;
-                           else if (completedProject == projects[4])
+                           else if (project == projects[4])
                                worldType = MomentTypes::MOMENT_PROJECT_FOUNDED_MARS_FIRST_IN_WORLD;
-                           else if (completedProject == projects[5])
+                           else if (project == projects[5])
                                worldType = MomentTypes::MOMENT_PROJECT_FOUNDED_EXOPLANET_FIRST_IN_WORLD;
-                           else
-                               goto personal;
 
-                           Moment moment(worldType, owner, PlotCoord());
-                           moment.SetExtraData(MomentDataTypes::MOMENT_DATA_PROJECT,
-                                               static_cast<int>(completedProject));
-                           HandleMoment(moment);
+                           if (worldType != MomentTypes::NO_MOMENT) {
+                               Moment moment(worldType, owner, PlotCoord());
+                               moment.SetExtraData(MomentDataTypes::MOMENT_DATA_PROJECT, static_cast<int>(project));
+                               HandleMoment(moment);
+                           }
                        }
 
-personal:
                        if (!firstForOwner) return;
                        MomentTypes personalType = MomentTypes::NO_MOMENT;
-                       if (completedProject == projects[0])
+                       if (project == projects[0])
                            personalType = MomentTypes::MOMENT_PROJECT_FOUNDED_MANHATTEN;
-                       else if (completedProject == projects[1])
+                       else if (project == projects[1])
                            personalType = MomentTypes::MOMENT_PROJECT_FOUNDED_OPERATION_IVY;
-                       else if (!firstInWorld) {
-                           if (completedProject == projects[2])
-                               personalType = MomentTypes::MOMENT_PROJECT_FOUNDED_SATELLITE_LAUNCH;
-                           else if (completedProject == projects[3])
-                               personalType = MomentTypes::MOMENT_PROJECT_FOUNDED_MOON_LANDING;
-                           else if (completedProject == projects[4])
-                               personalType = MomentTypes::MOMENT_PROJECT_FOUNDED_MARS;
-                           else if (completedProject == projects[5])
-                               personalType = MomentTypes::MOMENT_PROJECT_FOUNDED_EXOPLANET;
-                       }
+                       else if (project == projects[2] && !worldFirst)
+                           personalType = MomentTypes::MOMENT_PROJECT_FOUNDED_SATELLITE_LAUNCH;
+                       else if (project == projects[3] && !worldFirst)
+                           personalType = MomentTypes::MOMENT_PROJECT_FOUNDED_MOON_LANDING;
+                       else if (project == projects[4] && !worldFirst)
+                           personalType = MomentTypes::MOMENT_PROJECT_FOUNDED_MARS;
+                       else if (project == projects[5] && !worldFirst)
+                           personalType = MomentTypes::MOMENT_PROJECT_FOUNDED_EXOPLANET;
 
                        if (personalType != MomentTypes::NO_MOMENT) {
                            Moment moment(personalType, owner, PlotCoord());
                            moment.SetExtraData(MomentDataTypes::MOMENT_DATA_PROJECT,
-                                               static_cast<int>(completedProject));
+                                               static_cast<int>(project));
                            HandleMoment(moment);
                        }
                    });
