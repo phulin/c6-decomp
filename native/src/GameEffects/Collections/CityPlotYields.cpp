@@ -52,7 +52,10 @@ bool CityPlotYields::OnInitialize(const CollectionParameters& parameters) {
 // Linux XP2 RVA 0x233f8f0
 bool CityPlotYields::ObjectRelevant(const ModifierObjectReference& object) const {
     auto* subject = object->QueryInterface<ICityInterface>();
-    return subject && m_CityId == subject->GetCityComponentId();
+    if (subject) {
+        if (m_CityId == subject->GetCityComponentId()) return true;
+    }
+    return false;
 }
 
 } // namespace GameEffects::Collections
