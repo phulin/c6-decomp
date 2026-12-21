@@ -9,8 +9,12 @@
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Game/SecretSocietyManager.hpp"
+#include "GameCore/Governor/Instance.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/Influence.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Governors.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/EffectParameters.hpp"
@@ -31,6 +35,30 @@ void GovernorAdjustCityTokensGranted::GetTypeInfo(GameEffects::TypeInfo &) {}
 bool GovernorAdjustCityTokensGranted::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);
     iNumTokens = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23adb80
+bool GovernorAdjustCityTokensGranted::Apply(GameEffects::GovernorReference object) {
+    auto * assignedCity = object->EditAssignedCity();
+    if (assignedCity) {
+        auto & player = GameCore::Player::Manager::GetInstance().GetPlayer(assignedCity->GetOwner());
+        auto & influence = player.EditInfluence();
+        if (influence.CanReceiveInfluenceFrom(object->GetOwner()))
+            influence.ChangeVirtualTokensReceived(object->GetOwner(), iNumTokens);
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x23adc00
+bool GovernorAdjustCityTokensGranted::Remove(GameEffects::GovernorReference object) {
+    auto * assignedCity = object->EditAssignedCity();
+    if (assignedCity) {
+        auto & player = GameCore::Player::Manager::GetInstance().GetPlayer(assignedCity->GetOwner());
+        auto & influence = player.EditInfluence();
+        if (influence.CanReceiveInfluenceFrom(object->GetOwner()))
+            influence.ChangeVirtualTokensReceived(object->GetOwner(), -iNumTokens);
+    }
     return true;
 }
 
