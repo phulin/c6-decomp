@@ -20,8 +20,11 @@ bool ChooseCivic::IsExpired() const {
     const auto& player = GetPlayer();
     const auto& culture = player.GetCulture();
     const auto civic = culture.GetProgressingCivic();
-    return !player.GetCities().GetCount() || !culture.MoreCivics() ||
-        (civic != CivicTypes(-1) && culture.CanProgress(civic));
+    if (player.GetCities().GetCount() && culture.MoreCivics() &&
+        (civic == CivicTypes(-1) || !culture.CanProgress(civic))) {
+        return false;
+    }
+    return true;
 }
 
 // Linux XP2 RVA 0x2d29a40
