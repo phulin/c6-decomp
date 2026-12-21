@@ -27,12 +27,13 @@ const char * ResolutionUnitOperationTarget::GetResolutionTypeString() const { re
 void ResolutionUnitOperationTarget::FindResolutionOptions() {
     const auto& players = Player::Manager::GetInstance().GetAliveMajorIDs();
     const auto& options = Definitions::GetUnitOperationDefinitions();
-    for (auto player : players) {
-        const auto index = static_cast<size_t>(player);
-        m_possibleTargets[index].clear();
+    auto player = players.begin();
+    const auto playersEnd = players.end();
+    for (; player != playersEnd; ++player) {
+        m_possibleTargets[static_cast<size_t>(*player)].clear();
         for (const auto& option : options)
-            m_possibleTargets[index].push_back(static_cast<UnitOperationTypes>(option->GetCollectionIndex()));
-        m_chosenTargets[index] = static_cast<UnitOperationTypes>(-1);
+            m_possibleTargets[static_cast<size_t>(*player)].push_back(static_cast<UnitOperationTypes>(option->GetCollectionIndex()));
+        m_chosenTargets[static_cast<size_t>(*player)] = static_cast<UnitOperationTypes>(-1);
     }
 }
 
@@ -68,8 +69,7 @@ void ResolutionUnitOperationTarget::SetFinalTarget(uint eCollectionIndex) {
 
 // Linux XP2 RVA 0x2c5ef50
 void ResolutionUnitOperationTarget::SetPlayerChoiceToDefault(PlayerTypes ePlayer) {
-    const auto index = static_cast<size_t>(ePlayer);
-    m_chosenTargets[index] = m_possibleTargets[index][0];
+    m_chosenTargets[static_cast<size_t>(ePlayer)] = m_possibleTargets[static_cast<size_t>(ePlayer)][0];
 }
 
 // Linux XP2 RVA 0x2c5ef90
@@ -85,11 +85,10 @@ void ResolutionUnitOperationTarget::GetPossibleResolutionTargetHashesFor(PlayerT
 // Linux XP2 RVA 0x2c5f030
 void ResolutionUnitOperationTarget::SetPossibleResolutionTargetsByHashFor(PlayerTypes player, const ::Types::Vector<uint, ::Types::LinearAlloc::Default<1, 0>>& hashes) {
     const auto& definitions = Definitions::GetUnitOperationDefinitions();
-    auto& options = m_possibleTargets[static_cast<size_t>(player)];
-    options.clear();
+    m_possibleTargets[static_cast<size_t>(player)].clear();
     for (auto hash : hashes) {
         if (const auto* row = definitions.Find(hash))
-            options.push_back(static_cast<UnitOperationTypes>(row->GetCollectionIndex()));
+            m_possibleTargets[static_cast<size_t>(player)].push_back(static_cast<UnitOperationTypes>(row->GetCollectionIndex()));
     }
 }
 
@@ -97,10 +96,8 @@ void ResolutionUnitOperationTarget::SetPossibleResolutionTargetsByHashFor(Player
 void ResolutionUnitOperationTarget::GetChosenTargetNames(::Types::StaticArray<String::Basic, 64>& output) const {
     const auto& definitions = Definitions::GetUnitOperationDefinitions();
     for (uint i = 0; i < m_chosenTargets.size(); ++i) {
-        const auto value = m_chosenTargets[i];
-        const auto* row = static_cast<uint>(value) == UINT32_MAX ? nullptr
-            : definitions.At(static_cast<uint>(value));
-        if (row) output[i] = row->GetDescription();
+        if (static_cast<uint>(m_chosenTargets[i]) == UINT32_MAX) output[i].Empty();
+        else if (const auto* row = definitions.At(static_cast<uint>(m_chosenTargets[i]))) output[i] = row->GetDescription();
         else output[i].Empty();
     }
 }
@@ -130,7 +127,8 @@ uint ResolutionUnitOperationTarget::GetFinalTargetIndex() const {
     loadFrom >> version;
     m_Operation = static_cast<UnitOperationTypes>(Serialization::ReadHashToIndex(loadFrom, Definitions::GetUnitDefinitions()));
     Serialization::ReadVersioned(loadFrom, m_possibleTargets, version, 2, m_possibleTargets);
-    return Serialization::ReadVersioned(loadFrom, m_chosenTargets, version, 3, m_chosenTargets);
+    Serialization::ReadVersioned(loadFrom, m_chosenTargets, version, 3, m_chosenTargets);
+    return loadFrom;
 }
 
 } // namespace GameCore::Congress
