@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/Utilities/Functions.hpp"
 #include "GameEffects/IModifierDefinition.hpp"
 #include "GameEffects/Effects/AdjustPlayerStrengthModifier.hpp"
@@ -48,9 +49,9 @@ void AdjustPlayerStrengthModifier::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x23502a0
 bool AdjustPlayerStrengthModifier::Initialize(const GameEffects::EffectParameters & parameters) {
-    m_pGameEffects = &parameters.GameEffects;
     m_Owner = parameters.Owner;
     ArgumentProcessor args(parameters);
+    m_pGameEffects = &parameters.GameEffects;
     m_ModifierId = parameters.Definition->GetId();
     m_Amount = args.GetNumericValue("Amount", 0).AsInt();
     m_StackPercent = args.GetNumericValue("StackPercent", 100).AsInt();
