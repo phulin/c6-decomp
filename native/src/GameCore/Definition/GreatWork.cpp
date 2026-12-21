@@ -85,14 +85,24 @@ void GreatWork::SetGreatPersonIndividualType(const char * greatPersonIndividualT
 
 // Linux XP2 RVA 0x21fd560
 void GreatWork::SetGreatWorkObjectType(const char * greatWorkObjectType) {
-    m_GreatWorkObjectType = greatWorkObjectType ? greatWorkObjectType : "";
-    m_GreatWorkObjectTypeHash = greatWorkObjectType ? GameCore::Utilities::MakeHash(greatWorkObjectType) : 0;
+    if (greatWorkObjectType) {
+        m_GreatWorkObjectType = greatWorkObjectType;
+        m_GreatWorkObjectTypeHash = GameCore::Utilities::MakeHash(greatWorkObjectType);
+    } else {
+        m_GreatWorkObjectType.Empty();
+        m_GreatWorkObjectTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x21fd5a0
 void GreatWork::SetGreatWorkType(const char * greatWorkType) {
-    m_GreatWorkType = greatWorkType ? greatWorkType : "";
-    m_GreatWorkTypeHash = greatWorkType ? GameCore::Utilities::MakeHash(greatWorkType) : 0;
+    if (greatWorkType) {
+        m_GreatWorkType = greatWorkType;
+        m_GreatWorkTypeHash = GameCore::Utilities::MakeHash(greatWorkType);
+    } else {
+        m_GreatWorkType.Empty();
+        m_GreatWorkTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x21fd5e0
@@ -103,7 +113,11 @@ void GreatWork::SetImage(const char * image) {
 
 // Linux XP2 RVA 0x21fd640
 void GreatWork::SetName(const char * name) {
-    m_Name = name ? name : "";
+    if (name) {
+        m_Name = name;
+    } else {
+        m_Name.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21fd660
@@ -141,7 +155,7 @@ const char * GreatWork::GetName() const { return m_Name.c_str(); }
 const char * GreatWork::GetGreatWorkObjectType() const { return m_GreatWorkObjectType.c_str(); }
 
 // Linux XP2 RVA 0x2869c90
-const char * GreatWork::GetGreatPersonIndividualType() const { return m_GreatPersonIndividualType ? m_GreatPersonIndividualType.Get().c_str() : nullptr; }
+const char * GreatWork::GetGreatPersonIndividualType() const { return m_GreatPersonIndividualType.IsValid() ? m_GreatPersonIndividualType.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x2238860
 GreatWork::GreatWork() = default;
