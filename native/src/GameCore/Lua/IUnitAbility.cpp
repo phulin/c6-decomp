@@ -59,44 +59,49 @@ int32 IUnitAbility::lRemoveAbilityCount(lua_State* L) {
 // Linux XP2 RVA 0x2ce3d80
 int32 IUnitAbility::lChangeAbilityCount(lua_State* L) {
     auto* unit = GetInstance(L, 1, true);
-    bool result = false;
     if (unit && lua_gettop(L) >= 3) {
-        const auto ability = UnitAbilityTypes(Utility::GetNumberOrHash(L, 2));
-        result = unit->ChangeAbilityCount(ability, lua_tointeger(L, 3));
+        lua_pushboolean(L, unit->ChangeAbilityCount(
+            UnitAbilityTypes(Utility::GetNumberOrHash(L, 2)), lua_tointeger(L, 3)));
+    } else {
+        lua_pushboolean(L, false);
     }
-    lua_pushboolean(L, result);
     return 1;
 }
 
 // Linux XP2 RVA 0x2ce3df0
 int32 IUnitAbility::lHasAbility(lua_State* L) {
     auto* unit = GetInstance(L, 1, true);
-    lua_pushboolean(L, unit && lua_gettop(L) >= 2
-        ? unit->HasAbility(UnitAbilityTypes(Utility::GetNumberOrHash(L, 2))) : 0);
+    if (unit && lua_gettop(L) >= 2) {
+        lua_pushboolean(L, unit->HasAbility(UnitAbilityTypes(Utility::GetNumberOrHash(L, 2))));
+    } else {
+        lua_pushboolean(L, false);
+    }
     return 1;
 }
 
 // Linux XP2 RVA 0x2ce3e50
 int32 IUnitAbility::lGetAbilityCount(lua_State* L) {
     auto* unit = GetInstance(L, 1, true);
-    lua_pushinteger(L, unit && lua_gettop(L) >= 2
-        ? unit->GetAbilityCount(UnitAbilityTypes(Utility::GetNumberOrHash(L, 2))) : 0);
+    if (unit && lua_gettop(L) >= 2) {
+        lua_pushinteger(L, unit->GetAbilityCount(UnitAbilityTypes(Utility::GetNumberOrHash(L, 2))));
+    } else {
+        lua_pushinteger(L, 0);
+    }
     return 1;
 }
 
 // Linux XP2 RVA 0x2ce3bb0
 int32 IUnitAbility::lGetAbilities(lua_State* L) {
     auto* unit = GetInstance(L, 1, true);
-    const auto abilities = unit->GetAbilities();
+    auto abilities = unit->GetAbilities();
     lua_createtable(L, int(abilities.size()), 0);
-    int i = 0;
-    for (auto ability : abilities) {
+    for (std::size_t i = 0; i < abilities.size(); ++i) {
         lua_createtable(L, 0, 2);
-        lua_pushinteger(L, int(ability));
+        lua_pushinteger(L, int(abilities[i]));
         lua_setfield(L, -2, "Ability");
-        lua_pushinteger(L, unit->GetAbilityCount(ability));
+        lua_pushinteger(L, unit->GetAbilityCount(abilities[i]));
         lua_setfield(L, -2, "Count");
-        lua_rawseti(L, -2, ++i);
+        lua_rawseti(L, -2, int(i + 1));
     }
     return 1;
 }
