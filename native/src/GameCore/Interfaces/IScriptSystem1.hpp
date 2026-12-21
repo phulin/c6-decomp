@@ -60,9 +60,9 @@ public:
     virtual void PushDataVariantValue(lua_State*, const Data::TypedVariant&) = 0;
     virtual void PushDataVariantMap(lua_State*, const Data::TypedVariantKeyedContainer&, bool) = 0;
     virtual void PushDataVariantMapOrNil(lua_State*, const Data::TypedVariantKeyedContainer&, bool) = 0;
-    virtual bool ToVariantValue(lua_State*, Data::TypedVariant*, Data::TypedVariantManager*, int) = 0;
-    virtual bool TableToTypedVariantMap(lua_State*, int, Data::TypedVariantMap*) = 0;
-    virtual bool TableToTypedVariantMap(lua_State*, int, Data::TypedVariantVectorMap*) = 0;
+    virtual void ToVariantValue(lua_State*, Data::TypedVariant*, Data::TypedVariantManager*, int) = 0;
+    virtual void TableToTypedVariantMap(lua_State*, int, Data::TypedVariantMap*) = 0;
+    virtual void TableToTypedVariantMap(lua_State*, int, Data::TypedVariantVectorMap*) = 0;
 
     // XP2 map generation logs the seed and locks around lua_gc (0x2d01c30).
     virtual void LockAccess() = 0;
