@@ -20,49 +20,51 @@ void TestAll::GetTypeInfo(GameEffects::TypeInfo & info) {
 
 // Linux XP2 RVA 0x2337720
 bool TestAll::GetProgress(int & current, int & total) const {
-    if (IsMet()) {
-        current = total = 1;
-        return true;
-    }
-    const auto& members = GetRequirements();
-    current = 0;
-    if (members.empty()) {
-        total = 1;
-        return true;
-    }
-    total = 0;
-    if (members.size() == 1) {
-        return members.front()->GetProgress(current, total);
-    }
-    for (const auto& member : members) {
-        const auto weight = member->GetDefinition()->GetProgressWeight();
-        std::int32_t value = 0, maximum = 0;
-        if (weight > 0 && member->GetProgress(value, maximum)) {
-            const auto factor = static_cast<std::uint32_t>(weight);
-            const double percent = maximum ? static_cast<double>(value) / maximum * 100.0
-                                           : -2147483648.0;
-            const int truncated = percent >= -2147483648.0 && percent < 2147483648.0
-                ? static_cast<int>(percent) : std::numeric_limits<int>::min();
-            current += factor * truncated;
-            total += factor * 100;
+    if (SimpleRequirementSet::IsMet()) {
+        current = 1;
+    } else {
+        const auto& members = SimpleRequirementSet::GetRequirements();
+        const auto member_count = members.size();
+        current = 0;
+        if (member_count != 0) {
+            total = 0;
+            if (member_count == 1) {
+                return members.front()->GetProgress(current, total);
+            }
+            for (const auto& member : members) {
+                const auto weight = member->GetDefinition()->GetProgressWeight();
+                if (weight > 0) {
+                    std::int32_t value = 0, maximum = 0;
+                    if (member->GetProgress(value, maximum)) {
+                        const int percentage = static_cast<int>(static_cast<double>(value) / maximum * 100.0);
+                        maximum = 100;
+                        value = percentage;
+                        current += weight * value;
+                        total += weight * maximum;
+                    }
+                }
+            }
+            return true;
         }
     }
+    total = 1;
     return true;
 }
 
 // Linux XP2 RVA 0x2337850
 RequirementState TestAll::Test() {
-    const auto& members = GetRequirements();
+    const auto& members = SimpleRequirementSet::GetRequirements();
     RequirementState result = RequirementState::Met;
     bool has_always = false;
     for (const auto& member : members) {
-        switch (member->GetState()) {
-        case RequirementState::NotMet: result = RequirementState::NotMet; break;
-        case RequirementState::AlwaysMet: has_always = true; break;
-        case RequirementState::NeverMet:
+        const auto state = member->GetState();
+        if (state == RequirementState::NotMet) {
+            result = state;
+        } else if (state == RequirementState::AlwaysMet) {
+            has_always = true;
+        } else if (state == RequirementState::NeverMet) {
             RemoveAllRequirements();
-            return RequirementState::NeverMet;
-        default: break;
+            return state;
         }
     }
     if (has_always) {
@@ -74,9 +76,8 @@ RequirementState TestAll::Test() {
             }
         }
         for (const auto& member : removed) RemoveRequirement(member);
-        removed.clear();
-        if (members.empty()) {
-            return RequirementState::AlwaysMet;
+        if (members.end() == members.begin()) {
+            result = RequirementState::AlwaysMet;
         }
     }
     return result;
