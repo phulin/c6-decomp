@@ -11,7 +11,7 @@ from match import identify, summarize
 from match_build import ROOT, inline_overlay
 from match_diff import difference
 from match_elf import (GOTPCREL, PC32, PLT32, Elf, Image, Object, Relocation, Symbol, abi_peer,
-                       closure_key, closure_table, compare, linked_aliases, verified_peer)
+                       closure_key, closure_table, compare, invoke_target, linked_aliases, verified_peer)
 
 
 class MatcherTest(unittest.TestCase):
@@ -34,6 +34,26 @@ class MatcherTest(unittest.TestCase):
 
     def check(self):
         return compare(self.image, self.sym, self.obj, self.candidate)
+
+    def test_unit_cache_uses_complete_successful_lookups(self):
+        image = Image.__new__(Image)
+        image.path = Path("XP2")
+        image.units = {}
+        listing = 'DW_TAG_compile_unit\n DW_AT_name ("dir/File.cpp")\nDW_TAG_subprogram'
+        with TemporaryDirectory() as tmp, patch("match_elf.subprocess.check_output") as lookup:
+            image.unit_cache = Path(tmp)
+            lookup.return_value = listing
+            self.assertEqual(image.unit_file(self.rva), "File.cpp")
+            image.units.clear()
+            self.assertEqual(image.unit_file(self.rva), "File.cpp")
+            lookup.assert_called_once()
+            image.units.clear()
+            (image.unit_cache / "2000").write_text("truncated")
+            self.assertEqual(image.unit_file(self.rva), "File.cpp")
+            self.assertEqual(lookup.call_count, 2)
+            lookup.side_effect = OSError()
+            self.assertIsNone(image.unit_file(0x2001))
+            self.assertFalse((image.unit_cache / "2001").exists())
 
     def test_strict_bytes_and_size(self):
         self.assertEqual(self.check().status, "exact")
@@ -100,6 +120,39 @@ class MatcherTest(unittest.TestCase):
         for candidates in ([], [target, target], [target._replace(size=4)]):
             self.image.bss["state"] = candidates
             self.assertIsNone(obj.bss_target(self.image, section))
+
+    def test_static_pool_requires_a_unique_owner(self):
+        section = Symbol("", 3, 1, 0, 0)
+        obj = Object.__new__(Object)
+        obj.sections = [None, SimpleNamespace(name=".bss.pool", kind=8, size=32)]
+        obj.bss = {"pool": [Symbol("pool", 1, 1, 0, 32)]}
+        a, b = (Symbol("pool", 1, 1, addr, 32) for addr in (0x3000, 0x3100))
+        self.image.bss = {"pool": [a, b]}
+        self.image.sections = [None, SimpleNamespace(name=".bss")]
+        self.image.local_files = {a: "A.cpp", b: "B.cpp"}
+        self.image.unit_file = {1: "A.cpp", 2: "B.cpp"}.get
+        self.assertEqual(obj.bss_target(self.image, section, 2), b.value)
+        self.assertIsNone(obj.bss_target(self.image, section, 3))
+        self.image.local_files[b] = "A.cpp"
+        self.assertIsNone(obj.bss_target(self.image, section, 1))
+
+    def test_lambda_pointer_conversion_verifies_both_jump_and_body(self):
+        thunk = Symbol("_ZZN4Game6CreateEvEN3$_08__invokeEi", 2, 3, 0, 5)
+        target = thunk._replace(value=0x3100, size=2)
+        body = Symbol("_ZZN4Game6CreateEvENK3$_0clEi", 2, 4, 0, 1)
+        peer = body._replace(value=0x3110)
+        self.obj.relocations = {3: [Relocation(1, PC32, body, -4)], 4: []}
+        self.obj.code = lambda s: b"\xe9\0\0\0\0" if s == thunk else b"\xc3"
+        self.image.functions = {body.name: [peer]}
+        def resolve(jump=b"\xeb\x0e", code=b"\xc3"):
+            self.image.code = lambda s: jump if s == target else code
+            return invoke_target(self.image, self.obj, thunk, target, {}, 0)
+        self.assertEqual(resolve()[1]["callback"]["address"], "0x3110")
+        self.assertIsNone(resolve(b"\xeb\x0f"))
+        self.assertIsNone(resolve(b"\x74\x0e"))
+        self.assertIsNone(resolve(code=b"\x90"))
+        self.obj.relocations[3][0] = Relocation(1, PC32, body._replace(name="other"), -4)
+        self.assertIsNone(resolve())
 
     def test_wrong_file_type(self):
         with self.assertRaises(ValueError):
