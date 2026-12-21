@@ -9,8 +9,12 @@
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Game/SecretSocietyManager.hpp"
+#include "GameCore/Governor/Instance.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/Influence.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Governors.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/EffectParameters.hpp"
@@ -31,6 +35,32 @@ void GovernorAdjustCityTokensGrantedModifier::GetTypeInfo(GameEffects::TypeInfo 
 bool GovernorAdjustCityTokensGrantedModifier::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);
     iPercentageModifier = args.GetNumericValue("Percent", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23add20
+bool GovernorAdjustCityTokensGrantedModifier::Apply(GameEffects::GovernorReference object) {
+    auto * assignedCity = object->EditAssignedCity();
+    if (assignedCity) {
+        auto & player = GameCore::Player::Manager::GetInstance().GetPlayer(assignedCity->GetOwner());
+        auto & influence = player.EditInfluence();
+        if (influence.CanReceiveInfluenceFrom(object->GetOwner())) {
+            influence.ChangeTokensReceivedModifier(object->GetOwner(), iPercentageModifier);
+        }
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x23adda0
+bool GovernorAdjustCityTokensGrantedModifier::Remove(GameEffects::GovernorReference object) {
+    auto * assignedCity = object->EditAssignedCity();
+    if (assignedCity) {
+        auto & player = GameCore::Player::Manager::GetInstance().GetPlayer(assignedCity->GetOwner());
+        auto & influence = player.EditInfluence();
+        if (influence.CanReceiveInfluenceFrom(object->GetOwner())) {
+            influence.ChangeTokensReceivedModifier(object->GetOwner(), 0 - iPercentageModifier);
+        }
+    }
     return true;
 }
 
