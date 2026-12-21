@@ -365,20 +365,20 @@ namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2a73530
 bool Culture::IsPolicyActive(PolicyTypes ePolicy) const {
-    const auto index = static_cast<uint>(ePolicy);
-    return index < m_abPolicyIsInPlace.get().size() && m_abPolicyIsInPlace.get()[index];
+    const int index = static_cast<int>(ePolicy);
+    return static_cast<uint>(index) < m_abPolicyIsInPlace.get().size() && m_abPolicyIsInPlace.get()[index];
 }
 
 // Linux XP2 RVA 0x2a76080
 bool Culture::IsPolicyBanned(PolicyTypes ePolicy) const {
-    const auto index = static_cast<uint>(ePolicy);
-    return index < m_abPolicyBanned.get().size() && m_abPolicyBanned.get()[index];
+    const int index = static_cast<int>(ePolicy);
+    return static_cast<uint>(index) < m_abPolicyBanned.get().size() && m_abPolicyBanned.get()[index];
 }
 
 // Linux XP2 RVA 0x2a76320
 bool Culture::HasPolicyBeenEnacted(PolicyTypes ePolicy) const {
-    const auto index = static_cast<uint>(ePolicy);
-    return index < m_abPolicyHasBeenEnacted.get().size() && m_abPolicyHasBeenEnacted.get()[index];
+    const int index = static_cast<int>(ePolicy);
+    return static_cast<uint>(index) < m_abPolicyHasBeenEnacted.get().size() && m_abPolicyHasBeenEnacted.get()[index];
 }
 
 // Linux XP2 RVA 0x2036610
@@ -393,12 +393,14 @@ bool Culture::GetGovernmentUsageCount(GovernmentTypes eGovernment) const {
 
 // Linux XP2 RVA 0x24217c0
 void Culture::ChangeOtherGovernmentIntoleranceMultiplier(int iDelta) {
-    m_iOtherGovernmentIntoleranceMultiplier = m_iOtherGovernmentIntoleranceMultiplier.get() + FixedPoint(iDelta);
+    const FixedPoint delta(iDelta);
+    m_iOtherGovernmentIntoleranceMultiplier = m_iOtherGovernmentIntoleranceMultiplier.get() + delta;
 }
 
 // Linux XP2 RVA 0x2428da0
 void Culture::ChangeTourismNationalParksModifier(int iModifier) {
-    m_xTourismNationalParksModifier = m_xTourismNationalParksModifier.get() + FixedPoint(iModifier);
+    const FixedPoint delta(iModifier);
+    m_xTourismNationalParksModifier = m_xTourismNationalParksModifier.get() + delta;
 }
 
 // Linux XP2 RVA 0x2a723d0
@@ -414,8 +416,8 @@ CivicTypes Culture::GetProgressingCivic() const {
 
 // Linux XP2 RVA 0x2a73680
 void Culture::SetPolicyActive(PolicyTypes ePolicy, bool active) {
-    const auto index = static_cast<uint>(ePolicy);
-    if (index < m_abPolicyIsInPlace.get().size()) m_abPolicyIsInPlace.edit()[index] = active;
+    const int index = static_cast<int>(ePolicy);
+    if (static_cast<uint>(index) < m_abPolicyIsInPlace.get().size()) m_abPolicyIsInPlace.edit()[index] = active;
 }
 
 // Linux XP2 RVA 0x2a73c00
@@ -428,7 +430,8 @@ bool Culture::IsProgressingCivic(CivicTypes eCivic) const {
 int Culture::GetTurnsLeft(CivicTypes eCivic, FixedPoint xScrollsPerTurn) const {
     if (eCivic == CivicTypes(-1)) return -1;
     const int cost = GetCultureCost(eCivic);
-    const auto progress = GetCulturalProgress(eCivic) + m_xCulturalOverflow.get();
+    FixedPoint progress = GetCulturalProgress(eCivic);
+    progress = progress + m_xCulturalOverflow.get();
     return Utilities::ComputeTurnsLeft(cost, progress, xScrollsPerTurn);
 }
 
@@ -448,22 +451,25 @@ bool Culture::IsGovernmentUnlocked(GovernmentTypes eGovernment) const {
 
 // Linux XP2 RVA 0x2a74490
 bool Culture::CanChangeGovernmentAtAll() const {
-    bool any = false;
+    int any = 0;
     for (const auto* government : Definitions::GetGovernmentDefinitions()) {
-        any |= CanChangeGovernment(GovernmentTypes(government->GetCollectionIndex()));
+        any += CanChangeGovernment(GovernmentTypes(government->GetCollectionIndex()));
     }
-    return any;
+    return any != 0;
 }
 
 // Linux XP2 RVA 0x2a74880
 void Culture::SetPolicyChangeMade(bool bNewValue) {
-    m_iTurnLastPolicyChange = bNewValue ? Context::Globals::GetGame()->GetCurrentGameTurn() : -1;
+    auto * game = Context::Globals::GetGame();
+    if (bNewValue) m_iTurnLastPolicyChange = game->GetCurrentGameTurn();
+    else m_iTurnLastPolicyChange = -1;
 }
 
 // Linux XP2 RVA 0x2a748d0
 int Culture::GetAnarchyTurns(GovernmentTypes eGovernment) const {
-    if (!GetGovernmentUsageCount(eGovernment)) return 0;
-    return static_cast<int>(Context::Globals::GetParameters()->GOVERNMENT_BASE_ANARCHY_TURNS() + 1u);
+    const uint useCount = GetGovernmentUsageCount(eGovernment);
+    if (!useCount) return 0;
+    return static_cast<int>(Context::Globals::GetParameters()->GOVERNMENT_BASE_ANARCHY_TURNS() + useCount);
 }
 
 // Linux XP2 RVA 0x2a74900
@@ -502,8 +508,11 @@ int Culture::GetNumPolicySlotsSpecificType(GovernmentSlotTypes eGovernmentSlot) 
 
 // Linux XP2 RVA 0x2a751b0
 void Culture::SetModifiedPolicySlot(GovernmentSlotTypes eGovSlot, bool bAddSlot) {
-    auto& slots = bAddSlot ? m_aModifiedSlots : m_aModifiedRemovedSlots;
-    slots.edit().push_back(GovernmentSlot{eGovSlot, PolicyTypes(-1)});
+    GovernmentSlot slot;
+    slot.m_eSlotType = eGovSlot;
+    slot.m_ePolicyType = PolicyTypes(-1);
+    if (bAddSlot) m_aModifiedSlots.edit().push_back(slot);
+    else m_aModifiedRemovedSlots.edit().push_back(slot);
     StorePreviousGovernmentPolicies();
     ClearPolicies(GovernmentSlotTypes(-1));
     BuildSlots(m_eCurrentGovernment.get());
@@ -514,11 +523,19 @@ void Culture::SetModifiedPolicySlot(GovernmentSlotTypes eGovSlot, bool bAddSlot)
 // Linux XP2 RVA 0x2a75290
 void Culture::RemoveModifiedPolicySlot(GovernmentSlotTypes eGovSlot, bool bAddSlot) {
     if (eGovSlot == GovernmentSlotTypes(-1)) return;
-    auto& slots = (bAddSlot ? m_aModifiedSlots : m_aModifiedRemovedSlots).edit();
-    for (auto it = slots.begin(); it != slots.end(); ++it) {
-        if (it->m_eSlotType == eGovSlot) {
-            slots.erase(it);
-            break;
+    if (bAddSlot) {
+        for (auto it = m_aModifiedSlots.edit().begin(); it != m_aModifiedSlots.edit().end(); ++it) {
+            if (it->m_eSlotType == eGovSlot) {
+                m_aModifiedSlots.edit().erase(it);
+                break;
+            }
+        }
+    } else {
+        for (auto it = m_aModifiedRemovedSlots.edit().begin(); it != m_aModifiedRemovedSlots.edit().end(); ++it) {
+            if (it->m_eSlotType == eGovSlot) {
+                m_aModifiedRemovedSlots.edit().erase(it);
+                break;
+            }
         }
     }
     ClearPolicies(eGovSlot);
@@ -527,62 +544,68 @@ void Culture::RemoveModifiedPolicySlot(GovernmentSlotTypes eGovSlot, bool bAddSl
 
 // Linux XP2 RVA 0x2a75370
 void Culture::SetReplacedPolicySlot(GovernmentSlotTypes eReplacedSlot, GovernmentSlotTypes eAddedSlot, bool bReplacesAll) {
-    m_aReplacedSlots.edit().push_back(GovernmentSlotReplacement{eReplacedSlot, eAddedSlot, bReplacesAll});
+    GovernmentSlotReplacement replacement;
+    replacement.m_eReplacedSlotType = eReplacedSlot;
+    replacement.m_eAddedSlotType = eAddedSlot;
+    replacement.m_bReplacesAll = bReplacesAll;
+    m_aReplacedSlots.edit().push_back(replacement);
     ClearPolicies(GovernmentSlotTypes(-1));
-    if (m_eCurrentGovernment.get() != GovernmentTypes(-1)) SetCurrentGovernment(m_eCurrentGovernment.get());
+    if (m_eCurrentGovernment != GovernmentTypes(-1)) SetCurrentGovernment(m_eCurrentGovernment.get());
 }
 
 // Linux XP2 RVA 0x2a753e0
 void Culture::RemoveReplacedPolicySlot(GovernmentSlotTypes eReplacedSlot, GovernmentSlotTypes eAddedSlot) {
     if (eReplacedSlot == GovernmentSlotTypes(-1) || eAddedSlot == GovernmentSlotTypes(-1)) return;
     ClearPolicies(GovernmentSlotTypes(-1));
-    auto& slots = m_aReplacedSlots.edit();
-    for (auto it = slots.begin(); it != slots.end();) {
-        if (it->m_eReplacedSlotType == eReplacedSlot && it->m_eAddedSlotType == eAddedSlot) it = slots.erase(it);
+    for (auto it = m_aReplacedSlots.edit().begin(); it != m_aReplacedSlots.edit().end();) {
+        if (it->m_eReplacedSlotType == eReplacedSlot && it->m_eAddedSlotType == eAddedSlot) it = m_aReplacedSlots.edit().erase(it);
         else ++it;
     }
-    if (m_eCurrentGovernment.get() != GovernmentTypes(-1)) SetCurrentGovernment(m_eCurrentGovernment.get());
+    if (m_eCurrentGovernment != GovernmentTypes(-1)) SetCurrentGovernment(m_eCurrentGovernment.get());
 }
 
 // Linux XP2 RVA 0x2a756f0
 int Culture::GetNumPoliciesUnlockedOfType(GovernmentSlotTypes eGovernmentSlot) const {
     int count = 0;
-    for (const auto* policy : Definitions::GetPolicyDefinitions()) {
-        if (!IsPolicyUnlocked(PolicyTypes(policy->GetCollectionIndex()))) continue;
-        const auto* slot = policy->GetSlotReference();
-        if (slot && GovernmentSlotTypes(slot->GetCollectionIndex()) == eGovernmentSlot) ++count;
+    const auto& policies = Definitions::GetPolicyDefinitions();
+    auto it = policies.begin();
+    const auto end = policies.end();
+    for (; it != end; ++it) {
+        if (!IsPolicyUnlocked(PolicyTypes((*it)->GetCollectionIndex()))) continue;
+        if ((*it)->GetSlotReference() &&
+            GovernmentSlotTypes((*it)->GetSlotReference()->GetCollectionIndex()) == eGovernmentSlot) ++count;
     }
     return count;
 }
 
 // Linux XP2 RVA 0x2a75b20
 bool Culture::HasPolicy(PolicyTypes ePolicy) const {
-    const auto index = static_cast<uint>(ePolicy);
-    return static_cast<int>(ePolicy) >= 0 && index < Definitions::GetPolicyDefinitions().size() && m_abPolicyUnlocked.get()[index];
+    const int index = static_cast<int>(ePolicy);
+    return index >= 0 && index < static_cast<int>(Definitions::GetPolicyDefinitions().size()) && m_abPolicyUnlocked.get()[index];
 }
 
 // Linux XP2 RVA 0x2a75b60
 bool Culture::HasGovernment(GovernmentTypes eGovernment) const {
-    const auto index = static_cast<uint>(eGovernment);
-    return static_cast<int>(eGovernment) >= 0 && index < Definitions::GetGovernmentDefinitions().size() && m_abGovernmentUnlocked.get()[index];
+    const int index = static_cast<int>(eGovernment);
+    return index >= 0 && index < static_cast<int>(Definitions::GetGovernmentDefinitions().size()) && m_abGovernmentUnlocked.get()[index];
 }
 
 // Linux XP2 RVA 0x2a75bc0
 void Culture::UnlockPolicy(PolicyTypes ePolicy) {
-    const auto index = static_cast<uint>(ePolicy);
-    if (!HasPolicy(ePolicy) && Definitions::GetPolicyDefinitions().At(index)) m_abPolicyUnlocked.edit()[index] = true;
+    const int index = static_cast<int>(ePolicy);
+    if (!HasPolicy(ePolicy) && Definitions::GetPolicyDefinitions().At(static_cast<uint>(index))) m_abPolicyUnlocked.edit()[index] = true;
 }
 
 // Linux XP2 RVA 0x2a75c10
 void Culture::LockPolicy(PolicyTypes ePolicy) {
-    const auto index = static_cast<uint>(ePolicy);
-    if (HasPolicy(ePolicy) && Definitions::GetPolicyDefinitions().At(index)) m_abPolicyUnlocked.edit()[index] = false;
+    const int index = static_cast<int>(ePolicy);
+    if (HasPolicy(ePolicy) && Definitions::GetPolicyDefinitions().At(static_cast<uint>(index))) m_abPolicyUnlocked.edit()[index] = false;
 }
 
 // Linux XP2 RVA 0x2a75c60
 void Culture::UnlockGovernment(GovernmentTypes eGovernment) {
-    const auto index = static_cast<uint>(eGovernment);
-    if (!IsGovernmentUnlocked(eGovernment) && Definitions::GetGovernmentDefinitions().At(index)) {
+    const int index = static_cast<int>(eGovernment);
+    if (!IsGovernmentUnlocked(eGovernment) && Definitions::GetGovernmentDefinitions().At(static_cast<uint>(index))) {
         m_abGovernmentUnlocked.edit()[index] = true;
     }
 }
@@ -599,7 +622,8 @@ int Culture::GetNumPoliciesUnlocked() const {
 // Linux XP2 RVA 0x2a75e30
 int Culture::GetNumPoliciesEnacted() const {
     int count = 0;
-    for (bool enacted : m_abPolicyHasBeenEnacted.get()) count += enacted;
+    const auto& enacted = m_abPolicyHasBeenEnacted.get();
+    for (auto it = enacted.begin(); it != enacted.end(); ++it) count += *it;
     return count;
 }
 
@@ -607,9 +631,9 @@ int Culture::GetNumPoliciesEnacted() const {
 int Culture::GetNumPoliciesEnactedSpecificType(GovernmentSlotTypes eGovernmentSlot) const {
     int count = 0;
     for (const auto& slot : m_aActivePolicies.get()) {
+        if (slot.m_ePolicyType == PolicyTypes(-1)) continue;
         const auto* policy = Definitions::GetPolicyDefinitions().Find(static_cast<uint>(slot.m_ePolicyType));
-        const auto* type = policy ? policy->GetSlotReference() : nullptr;
-        if (type && GovernmentSlotTypes(type->GetCollectionIndex()) == eGovernmentSlot) ++count;
+        if (policy && GovernmentSlotTypes(policy->GetSlotReference()->GetCollectionIndex()) == eGovernmentSlot) ++count;
     }
     return count;
 }
@@ -628,8 +652,8 @@ GovernmentSlotTypes Culture::GetSlotType(int iSlotIndex) const {
 
 // Linux XP2 RVA 0x2a761f0
 void Culture::SetPolicyEnacted(PolicyTypes ePolicy) {
-    const auto index = static_cast<uint>(ePolicy);
-    if (index < m_abPolicyHasBeenEnacted.get().size()) m_abPolicyHasBeenEnacted.edit()[index] = true;
+    const int index = static_cast<int>(ePolicy);
+    if (static_cast<uint>(index) < m_abPolicyHasBeenEnacted.get().size()) m_abPolicyHasBeenEnacted.edit()[index] = true;
 }
 
 // Linux XP2 RVA 0x2a774c0
@@ -641,15 +665,19 @@ bool Culture::ChangeCurrentCulturalProgress(FixedPoint xChange) {
 int Culture::GetPercentCompleteAllCivics() const {
     const auto& culture = Game::Culture::Get();
     const auto total = culture.GetNumCivics();
+    if (!total) return 100;
     uint owned = 0;
     for (auto civic : culture) owned += HasCivic(civic);
-    return !total || owned > total ? 100 : static_cast<int>(owned * 100) / static_cast<int>(total);
+    if (owned > total) return 100;
+    return static_cast<int>(owned * 100) / static_cast<int>(total);
 }
 
 // Linux XP2 RVA 0x2a77590
 int Culture::GetNumCivicsCompleted(bool bIncludeRepeatedCivics) const {
     uint count = 0;
-    for (const auto* civic : Definitions::GetCivicDefinitions()) {
+    const auto& civics = Definitions::GetCivicDefinitions();
+    for (auto it = civics.begin(); it != civics.end(); ++it) {
+        const auto* civic = *it;
         count += HasCivic(CivicTypes(civic->GetCollectionIndex()));
     }
     if (bIncludeRepeatedCivics) count += m_iNumCivicsRepeated.get();
@@ -660,7 +688,7 @@ int Culture::GetNumCivicsCompleted(bool bIncludeRepeatedCivics) const {
 void Culture::ReverseBoost(CivicTypes eCivic) {
     const auto index = Types::GetIndex(eCivic);
     m_abBoostTriggered.edit()[static_cast<int>(index)] = false;
-    SetCulturalProgress(eCivic, FixedPoint(0));
+    SetCulturalProgress(CivicTypes(index), FixedPoint(0));
 }
 
 // Linux XP2 RVA 0x2a78350
@@ -689,9 +717,12 @@ void Culture::SetFeatureModifiedUnlock(FeatureTypes eFeature, CivicTypes eCivic)
 
 // Linux XP2 RVA 0x2a78460
 bool Culture::CivicUnlocksGovernment(CivicTypes eCivic) const {
-    for (const auto* government : Definitions::GetGovernmentDefinitions()) {
-        const auto* civic = government->GetPrereqCivicReference();
-        if (civic && CivicTypes(civic->GetCollectionIndex()) == eCivic) return true;
+    const auto& governments = Definitions::GetGovernmentDefinitions();
+    auto it = governments.begin();
+    const auto end = governments.end();
+    for (; it != end; ++it) {
+        if ((*it)->GetPrereqCivicReference() &&
+            CivicTypes((*it)->GetPrereqCivicReference()->GetCollectionIndex()) == eCivic) return true;
     }
     return false;
 }
@@ -708,26 +739,32 @@ bool Culture::GovernmentChangeMade() const {
 
 // Linux XP2 RVA 0x2a790d0
 void Culture::ChangeTourismOn(PlayerTypes ePlayer, FixedPoint xValue) {
-    const auto index = static_cast<uint>(ePlayer);
-    if (index < 22) m_axTourismOn.edit()[index] = m_axTourismOn.get()[index] + xValue;
+    const int index = static_cast<int>(ePlayer);
+    if (static_cast<uint>(index) < 22) m_axTourismOn.edit()[index] = m_axTourismOn.get()[index] + xValue;
 }
 
 // Linux XP2 RVA 0x2a79450
 FixedPoint Culture::GetTourismOn(PlayerTypes ePlayer) const {
-    const auto index = static_cast<uint>(ePlayer);
-    return index < 22 ? m_axTourismOn.get()[index] : FixedPoint(0);
+    const int index = static_cast<int>(ePlayer);
+    if (static_cast<uint>(index) >= 64) return FixedPoint(0);
+    if (index < 22) return m_axTourismOn.get()[index];
+    return FixedPoint(0);
 }
 
 // Linux XP2 RVA 0x2a79490
 void Culture::OnPlayerEraChanged(Instance * player, EraTypes eraType) {
-    const int count = m_iNumRandomCivicBoostsOnNewEra.get();
-    if (player->GetID() == GetPlayer().GetID() && count > 0) GrantRandomBoostsByEra(count, eraType, eraType);
+    if (player->GetID() == GetPlayer().GetID()) {
+        const int count = m_iNumRandomCivicBoostsOnNewEra.get();
+        if (count > 0) GrantRandomBoostsByEra(count, eraType, eraType);
+    }
 }
 
 // Linux XP2 RVA 0x2a79a80
 FixedPoint Culture::GetTourismNationalParksModifier() const {
-    const auto& modifier = m_xTourismNationalParksModifier.get();
-    return modifier > FixedPoint(0) ? (FixedPoint(100) + modifier) / FixedPoint(100) : FixedPoint(1);
+    const auto* modifier = &m_xTourismNationalParksModifier.get();
+    FixedPoint result(1);
+    if (*modifier > FixedPoint(0)) result = result * (FixedPoint(100) + *modifier) / FixedPoint(100);
+    return result;
 }
 
 // Linux XP2 RVA 0x2a7c070
@@ -780,7 +817,7 @@ void Culture::AddTourismIntoFavor(int iTourism, int iFavor) {
 
 // Linux XP2 RVA 0x2a7c6f0
 void Culture::RemoveTourismIntoFavor(int iTourism, int iFavor) {
-    const auto entries = m_aTourismIntoFavor.get();
+    auto entries = m_aTourismIntoFavor.get();
     m_aTourismIntoFavor.edit().clear();
     for (const auto& entry : entries) {
         if (entry.m_iTourism != iTourism || entry.m_iFavor != iFavor) m_aTourismIntoFavor.edit().push_back(entry);
@@ -789,9 +826,12 @@ void Culture::RemoveTourismIntoFavor(int iTourism, int iFavor) {
 
 // Linux XP2 RVA 0x2a7c9a0
 int Culture::CalcFavorPerTurnFromCurrentPolicies() const {
-    uint total = 0;
-    for (const auto& slot : m_aActivePolicies.get()) total += GetFavorPerTurnFromPolicy(slot.m_ePolicyType);
-    return static_cast<int>(total);
+    int total = 0;
+    const auto& slots = m_aActivePolicies.get();
+    for (int i = 0; i < static_cast<int>(slots.size()); ++i) {
+        total += GetFavorPerTurnFromPolicy(slots[i].m_ePolicyType);
+    }
+    return total;
 }
 
 // Linux XP2 RVA 0x2b35540
@@ -802,21 +842,21 @@ void Culture::ChangeCultureRateChange(FixedPoint xDelta) {
 // Linux XP2 RVA 0x2a73d20
 FixedPoint Culture::GetCulturalProgress(CivicTypes eCivic) const {
     const auto& values = m_axCulturalProgress.get();
-    if (static_cast<uint>(eCivic) >= values.size() || !Game::Culture::Get().HasCivic(eCivic)) return FixedPoint(0);
+    if (eCivic == CivicTypes(-1) || static_cast<uint>(eCivic) >= values.size() || !Game::Culture::Get().HasCivic(eCivic)) return FixedPoint(0);
     return values[static_cast<int>(Types::GetIndex(eCivic))];
 }
 
 // Linux XP2 RVA 0x2a73e70
 bool Culture::HasCivic(CivicTypes eCivic) const {
     const auto& values = m_abHasCivic.get();
-    if (static_cast<uint>(eCivic) >= values.size() || !Game::Culture::Get().HasCivic(eCivic)) return false;
+    if (eCivic == CivicTypes(-1) || static_cast<uint>(eCivic) >= values.size() || !Game::Culture::Get().HasCivic(eCivic)) return false;
     return values[static_cast<int>(Types::GetIndex(eCivic))];
 }
 
 // Linux XP2 RVA 0x2a76710
 bool Culture::HasBoostBeenTriggered(CivicTypes eCivic) const {
     const auto& values = m_abBoostTriggered.get();
-    if (static_cast<uint>(eCivic) >= values.size() || !Game::Culture::Get().HasCivic(eCivic)) return false;
+    if (eCivic == CivicTypes(-1) || static_cast<uint>(eCivic) >= values.size() || !Game::Culture::Get().HasCivic(eCivic)) return false;
     return values[static_cast<int>(Types::GetIndex(eCivic))];
 }
 
@@ -830,10 +870,9 @@ void Culture::AddCultureBombTrigger(BuildingTypes eBuilding, bool bCapturesOwned
 
 // Linux XP2 RVA 0x2a78840
 void Culture::RemoveCultureBombTrigger(BuildingTypes eBuilding, bool bCapturesOwnedTiles) {
-    auto& triggers = m_aCultureBombTriggers.edit();
-    for (auto it = triggers.begin(); it != triggers.end(); ++it) {
+    for (auto it = m_aCultureBombTriggers.edit().begin(); it != m_aCultureBombTriggers.edit().end(); ++it) {
         if (it->m_eBuilding == eBuilding && it->m_bCapturesOwnedTerritory == bCapturesOwnedTiles) {
-            triggers.erase(it);
+            m_aCultureBombTriggers.edit().erase(it);
             return;
         }
     }
@@ -865,10 +904,9 @@ void Culture::AddCultureBombTrigger(DistrictTypes eDistrict, bool bCapturesOwned
 
 // Linux XP2 RVA 0x2a788e0
 void Culture::RemoveCultureBombTrigger(DistrictTypes eDistrict, bool bCapturesOwnedTiles) {
-    auto& triggers = m_aCultureBombTriggers.edit();
-    for (auto it = triggers.begin(); it != triggers.end(); ++it) {
+    for (auto it = m_aCultureBombTriggers.edit().begin(); it != m_aCultureBombTriggers.edit().end(); ++it) {
         if (it->m_eDistrict == eDistrict && it->m_bCapturesOwnedTerritory == bCapturesOwnedTiles) {
-            triggers.erase(it);
+            m_aCultureBombTriggers.edit().erase(it);
             return;
         }
     }
@@ -900,10 +938,9 @@ void Culture::AddCultureBombTrigger(ImprovementTypes eImprovement, bool bCapture
 
 // Linux XP2 RVA 0x2a78980
 void Culture::RemoveCultureBombTrigger(ImprovementTypes eImprovement, bool bCapturesOwnedTiles) {
-    auto& triggers = m_aCultureBombTriggers.edit();
-    for (auto it = triggers.begin(); it != triggers.end(); ++it) {
+    for (auto it = m_aCultureBombTriggers.edit().begin(); it != m_aCultureBombTriggers.edit().end(); ++it) {
         if (it->m_eImprovement == eImprovement && it->m_bCapturesOwnedTerritory == bCapturesOwnedTiles) {
-            triggers.erase(it);
+            m_aCultureBombTriggers.edit().erase(it);
             return;
         }
     }
@@ -1038,7 +1075,12 @@ int TouristsAt(const eastl::vector<TourismLocation>& locations, int iPlotIndex) 
 
 // Linux XP2 RVA 0x2a79df0
 int Culture::GetTouristsAt(int iPlotIndex) const {
-    return Detail::TouristsAt(m_aTourismLocations.get(), iPlotIndex);
+    const auto& locations = m_aTourismLocations.get();
+    const auto found = eastl::find_if(locations.begin(), locations.end(), [&iPlotIndex](TourismLocation entry) {
+        return entry.m_iPlotIndex == iPlotIndex;
+    });
+    return found != locations.end() && found->m_aTouristCounts.size()
+        ? found->m_aTouristCounts[0].m_iTouristCount : 0;
 }
 
 // Linux XP2 RVA 0x2a79c70
@@ -1047,7 +1089,7 @@ void Culture::AddTourismAtPlot(int plot, int tourism) {
     const int amount = static_cast<int>(percent * tourism) / 100;
     auto first = m_aTourismLocations.edit().begin();
     auto last = m_aTourismLocations.edit().end();
-    auto found = eastl::find_if(first, last, [plot](TourismLocation entry) {
+    auto found = eastl::find_if(first, last, [&plot](TourismLocation entry) {
         return entry.m_iPlotIndex == plot;
     });
     if (found == m_aTourismLocations.edit().end()) {
@@ -1065,26 +1107,30 @@ void Culture::AddTourismAtPlot(int plot, int tourism) {
 bool Culture::HasCivicsFor(BuildingTypes type) const {
     const auto& civics = Definitions::GetCivicDefinitions();
     const auto* row = Definitions::GetBuildingDefinitions().At(static_cast<unsigned>(type));
-    if (!row) return false;
-    if (!row->GetPrereqCivic()) return true;
-    const auto hash = Utilities::MakeHash(row->GetPrereqCivic());
-    auto found = std::find_if(civics.begin(), civics.end(), [&hash](const Definition::Civic* const& civic) {
-        return civic->GetTypeHash() == hash;
-    });
-    return found == civics.end() || HasCivic(CivicTypes((*found)->GetCollectionIndex()));
+    bool allowed = row != nullptr;
+    if (allowed && row->GetPrereqCivic()) {
+        const auto hash = Utilities::MakeHash(row->GetPrereqCivic());
+        auto found = std::find_if(civics.begin(), civics.end(), [&hash](const Definition::Civic* const& civic) {
+            return civic->GetTypeHash() == hash;
+        });
+        allowed = found == civics.end() || HasCivic(CivicTypes((*found)->GetCollectionIndex()));
+    }
+    return allowed;
 }
 
 // Linux XP2 RVA 0x2a78250
 bool Culture::HasCivicsFor(DistrictTypes type) const {
     const auto& civics = Definitions::GetCivicDefinitions();
     const auto* row = Definitions::GetDistrictDefinitions().At(static_cast<unsigned>(type));
-    if (!row) return false;
-    if (!row->GetPrereqCivic()) return true;
-    const auto hash = Utilities::MakeHash(row->GetPrereqCivic());
-    auto found = std::find_if(civics.begin(), civics.end(), [&hash](const Definition::Civic* const& civic) {
-        return civic->GetTypeHash() == hash;
-    });
-    return found == civics.end() || HasCivic(CivicTypes((*found)->GetCollectionIndex()));
+    bool allowed = row != nullptr;
+    if (allowed && row->GetPrereqCivic()) {
+        const auto hash = Utilities::MakeHash(row->GetPrereqCivic());
+        auto found = std::find_if(civics.begin(), civics.end(), [&hash](const Definition::Civic* const& civic) {
+            return civic->GetTypeHash() == hash;
+        });
+        allowed = found == civics.end() || HasCivic(CivicTypes((*found)->GetCollectionIndex()));
+    }
+    return allowed;
 }
 
 } // namespace GameCore::Player
