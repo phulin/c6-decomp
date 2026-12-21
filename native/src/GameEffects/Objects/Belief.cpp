@@ -59,7 +59,7 @@ IModifierObjectInterface* Belief::QueryInterface(const ModifierObjectTypeId& typ
         return static_cast<IReligionInterface*>(this);
     if (type == IGameInterface::GetInterfaceTypeId())
         return static_cast<IGameInterface*>(this);
-    if (report) Logging::ObjectDoesNotSupportInterface(ToString(), type);
+    if (report) Logging::ObjectDoesNotSupportInterface(Belief::ToString(), type);
     return nullptr;
 }
 
