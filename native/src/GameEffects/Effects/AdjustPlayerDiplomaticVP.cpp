@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameEffects/Effects/AdjustPlayerDiplomaticVP.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/EmergencyAlliance.hpp"
@@ -27,6 +28,18 @@ bool AdjustPlayerDiplomaticVP::Initialize(const GameEffects::EffectParameters & 
     TooltippedTrackedValue::Initialize(parameters);
     ArgumentProcessor args(parameters);
     m_bVictoryResolution = args.GetBooleanValue("VictoryResolution", false);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d32f0
+bool AdjustPlayerDiplomaticVP::Apply(GameEffects::PlayerReference object) {
+    auto & tracked = static_cast<TooltippedTrackedValue &>(*this);
+    auto & value = object->EditStats().ChangeDiplomaticVictoryPoints();
+    tracked.UpdateTrackedValue(value, tracked.GetChangeAmount());
+
+    auto & stats = object->EditStats();
+    const auto change = tracked.GetChangeAmount().AsInt();
+    stats.SendDiploVPSignal(change, m_bVictoryResolution);
     return true;
 }
 
