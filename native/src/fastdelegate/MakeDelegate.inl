@@ -1,6 +1,7 @@
 #pragma once
 
 #include "fastdelegate/FastDelegate2.inl"
+#include "fastdelegate/FastDelegate5.inl"
 
 namespace fastdelegate {
 
@@ -8,6 +9,12 @@ namespace fastdelegate {
 template<class MethodType, class ObjectType, class A, class B, class R>
 FastDelegate2<A, B, R> MakeDelegate(ObjectType* object, R (MethodType::*method)(A, B)) {
     return FastDelegate2<A, B, R>(object, method);
+}
+
+// Linux XP2 RVA 0x2ceeaa0
+template<class MethodType, class ObjectType, class A, class B, class C, class D, class E, class R>
+FastDelegate5<A, B, C, D, E, R> MakeDelegate(ObjectType* object, R (MethodType::*method)(A, B, C, D, E)) {
+    return FastDelegate5<A, B, C, D, E, R>(object, method);
 }
 
 } // namespace fastdelegate

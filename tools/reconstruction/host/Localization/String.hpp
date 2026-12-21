@@ -34,6 +34,9 @@ static_assert(sizeof(SharedString) == 0x20);
 // The vector element types can stay incomplete until a member operation is used.
 class String {
 public:
+    // XP2 0x2d04210 loads String::Empty through the GOT at 0x3b12018.
+    static const String Empty;
+
     String();
     String(const char*);
     String(const char*, unsigned int);
