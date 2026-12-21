@@ -113,6 +113,7 @@ build reconstruction/XP2.stamp: declarations {quote(src)} | {quote(wrapper)}
         native / "src/GameCore/Map/Territory/Instance.cpp",
         native / "src/GameCore/City/Commands/SetFocus.cpp",
         native / "src/GameCore/City/Commands/NameCity.cpp",
+        native / "src/GameCore/City/Commands/SwapTileOwner.cpp",
     }
     expected = {}
     inline = set()
