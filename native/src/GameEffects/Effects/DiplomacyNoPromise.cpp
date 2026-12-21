@@ -4,10 +4,13 @@
 #include "GameCore/Definition/DiplomaticAction.hpp"
 #include "GameCore/Definition/DiplomaticVisibilitySource.hpp"
 #include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Context/Globals.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"
 #include "GameCore/Diplomacy/Statement/Warning.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
+#include "GameCore/Player/DiplomacyBlackboard.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Techs.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
@@ -25,6 +28,26 @@ bool GameEffects::Effects::DiplomacyNoPromise::SupportsRemove() const {
 }
 
 namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x23675e0
+bool DiplomacyNoPromise::Apply(const GameEffects::PlayerReference & object, int modifierId) {
+    const GameCore::PlayerTypes owner = GetOwner()->GetID();
+    const GameCore::PlayerTypes other = object->GetID();
+    const int noPromises = GameCore::Context::Globals::GetPlayer(owner)
+                               .GetDiplomacy()
+                               .GetBlackboard()
+                               .GetNoPromisesOn(other);
+    if (noPromises > 0) {
+        AccumulateExtraValue(m_ModifierPerTransgression * noPromises, other);
+        GameCore::Context::Globals::EditPlayer(owner)
+            .EditDiplomacy()
+            .EditBlackboard()
+            .ChangeNoPromisesOn(other, -noPromises);
+        DiplomacySimpleEffect::Apply(object, modifierId);
+        DiplomacySimpleEffect::Remove(object, modifierId);
+    }
+    return true;
+}
 
 // Linux XP2 RVA 0x2367530
 const char * DiplomacyNoPromise::GetTypeName() { return "EFFECT_DIPLOMACY_NO_PROMISE"; }
