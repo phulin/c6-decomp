@@ -1,3 +1,6 @@
+#include "GameEffects/Logging/Functions.hpp"
+#include "Types/Functions.hpp"
+#include "Types/guid_t.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "GameEffects/Objects/Team.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -49,6 +52,39 @@ const GameCore::Player::Instance * Team::GetPlayer() const {
 const GameCore::Player::List * Team::GetTeamPlayers() const {
     const auto id = GetTeam();
     return id == GameCore::TeamTypes(-1) ? nullptr : GameCore::Context::Globals::GetPlayerManager().GetTeamPlayers(id);
+}
+
+// Linux XP2 RVA 0x23ef820
+GameEffects::ModifierObjectTypeId Team::GetTypeId() const {
+    return {0xce553169, 0x1abc, 0x4193, {0x97, 0x12, 0x00, 0xe1, 0x79, 0x54, 0x8d, 0xea}};
+}
+
+// Linux XP2 RVA 0x23ef910
+IModifierObjectInterface* Team::QueryInterface(const ModifierObjectTypeId& type, bool report) {
+    if (type == ITeamInterface::GetInterfaceTypeId())
+        return static_cast<ITeamInterface*>(this);
+    if (type == IPlayerInterface::GetInterfaceTypeId())
+        return static_cast<IPlayerInterface*>(this);
+    if (type == IGameInterface::GetInterfaceTypeId())
+        return static_cast<IGameInterface*>(this);
+    if (report) Logging::ObjectDoesNotSupportInterface(ToString(), type);
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x23efa00
+bool Team::operator<(const IModifierObject& rhs) const {
+    if (!(rhs.GetTypeId() == GetTypeId()))
+        return rhs.GetTypeId() < GetTypeId();
+    const auto& other = static_cast<const Team&>(rhs);
+    return m_Team < other.m_Team;
+}
+
+// Linux XP2 RVA 0x23efa90
+bool Team::operator==(const IModifierObject& rhs) const {
+    if (!(rhs.GetTypeId() == GetTypeId()))
+        return false;
+    const auto& other = static_cast<const Team&>(rhs);
+    return m_Team == other.m_Team;
 }
 
 } // namespace GameEffects::Objects

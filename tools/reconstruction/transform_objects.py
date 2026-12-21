@@ -198,7 +198,39 @@ def reference(cls, method, code, calls):
                          "GameCore/Player/CityID.hpp")
 
 
+def identity_signature(row):
+    """The old 16-byte object ID was replaced by the native GUID aggregate."""
+    owner = row["owner"]
+    return ((row["method"] == "GetTypeId" and owner.startswith("GameEffects::Objects::")
+             and row["native"]["type"] == "GameEffects::ModifierObjectTypeId")
+            or (row["method"] == "GetInterfaceTypeId" and re.fullmatch(r"GameEffects::I\w+Interface", owner)
+                and row["native"]["type"] == "GameEffects::ModifierObjectInterfaceTypeId"))
+
+
+def guid_literal(low, high):
+    tail = ", ".join(f"0x{b:02x}" for b in high.to_bytes(8, "little"))
+    return f"{{0x{low & 0xffffffff:08x}, 0x{low >> 32 & 0xffff:04x}, 0x{low >> 48:04x}, {{{tail}}}}}"
+
+
+def identity(body, code):
+    if len(code) != 3 or code[-1] != "ret":
+        return
+    halves = []
+    for instruction, register in zip(code, ("rax", "rdx")):
+        match = re.fullmatch(rf"movabs {register},(0x[0-9a-f]{{1,16}})", instruction)
+        if not match:
+            return
+        halves.append(int(match[1], 16))
+    # Accept either spelling in the old code, checking all sixteen bytes.
+    values = [int(s, 16) for s in re.findall(r"0x[0-9a-fA-F]+", body)]
+    if values != halves and values != [b for n in halves for b in n.to_bytes(8, "little")]:
+        return
+    return block("modifier-guid", f"return {guid_literal(*halves)};", "Types/guid_t.hpp")
+
+
 def transform(row, body, code):
+    if identity_signature(row) and not row["native"]["params"]:
+        return identity(body, code)
     if not row["owner"].startswith("GameEffects::Objects::"):
         return
     cls, method = row["owner"].split("::")[-1], row["method"]

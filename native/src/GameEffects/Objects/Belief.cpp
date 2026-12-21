@@ -1,3 +1,6 @@
+#include "GameEffects/Logging/Functions.hpp"
+#include "Types/Functions.hpp"
+#include "Types/guid_t.hpp"
 #include "GameEffects/Objects/Belief.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -41,6 +44,39 @@ const GameEffects::BeliefReference Belief::GetBelief() const {
 // Linux XP2 RVA 0x23e8ba0
 const GameEffects::ReligionReference Belief::GetReligion() const {
     return std::get<1>(m_Belief);
+}
+
+// Linux XP2 RVA 0x23e86d0
+GameEffects::ModifierObjectTypeId Belief::GetTypeId() const {
+    return {0x0983574e, 0xc3b5, 0x4345, {0xbf, 0x5a, 0x9f, 0x74, 0x84, 0x5b, 0x66, 0x97}};
+}
+
+// Linux XP2 RVA 0x23e87b0
+IModifierObjectInterface* Belief::QueryInterface(const ModifierObjectTypeId& type, bool report) {
+    if (type == IBeliefInterface::GetInterfaceTypeId())
+        return static_cast<IBeliefInterface*>(this);
+    if (type == IReligionInterface::GetInterfaceTypeId())
+        return static_cast<IReligionInterface*>(this);
+    if (type == IGameInterface::GetInterfaceTypeId())
+        return static_cast<IGameInterface*>(this);
+    if (report) Logging::ObjectDoesNotSupportInterface(ToString(), type);
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x23e8a40
+bool Belief::operator<(const IModifierObject& rhs) const {
+    if (!(rhs.GetTypeId() == Belief::GetTypeId()))
+        return rhs.GetTypeId() < Belief::GetTypeId();
+    const auto& other = static_cast<const Belief&>(rhs);
+    return m_Belief < other.m_Belief;
+}
+
+// Linux XP2 RVA 0x23e8b00
+bool Belief::operator==(const IModifierObject& rhs) const {
+    if (!(rhs.GetTypeId() == Belief::GetTypeId()))
+        return false;
+    const auto& other = static_cast<const Belief&>(rhs);
+    return m_Belief == other.m_Belief;
 }
 
 } // namespace GameEffects::Objects

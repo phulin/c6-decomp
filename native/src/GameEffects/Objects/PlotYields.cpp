@@ -1,3 +1,6 @@
+#include "GameEffects/Logging/Functions.hpp"
+#include "Types/Functions.hpp"
+#include "Types/guid_t.hpp"
 #include "GameCore/Map/Plot/CityAttributes.hpp"
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/CityID.hpp"
@@ -100,6 +103,41 @@ const GameCore::City::Instance * PlotYields::GetCity() const {
 const GameCore::Player::List * PlotYields::GetTeamPlayers() const {
     const auto team = GetTeam();
     return team == GameCore::TeamTypes(-1) ? nullptr : GameCore::Context::Globals::GetPlayerManager().GetTeamPlayers(team);
+}
+
+// Linux XP2 RVA 0x23ede20
+GameEffects::ModifierObjectTypeId PlotYields::GetTypeId() const {
+    return {0xd30ce7a4, 0xd094, 0x4003, {0xa9, 0x0f, 0x7b, 0xc6, 0x89, 0x8c, 0xff, 0xf7}};
+}
+
+// Linux XP2 RVA 0x23edec0
+IModifierObjectInterface* PlotYields::QueryInterface(const ModifierObjectTypeId& type, bool report) {
+    if (type == IPlotYieldsInterface::GetInterfaceTypeId())
+        return static_cast<IPlotYieldsInterface*>(this);
+    if (type == IPlayerInterface::GetInterfaceTypeId())
+        return static_cast<IPlayerInterface*>(this);
+    if (type == IPlotInterface::GetInterfaceTypeId())
+        return static_cast<IPlotInterface*>(this);
+    if (type == ICityInterface::GetInterfaceTypeId())
+        return static_cast<ICityInterface*>(this);
+    if (type == IGameInterface::GetInterfaceTypeId())
+        return static_cast<IGameInterface*>(this);
+    if (report) Logging::ObjectDoesNotSupportInterface(ToString(), type);
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x23ee150
+bool PlotYields::operator<(const IModifierObject& rhs) const {
+    if (!(rhs.GetTypeId() == PlotYields::GetTypeId()))
+        return rhs.GetTypeId() < PlotYields::GetTypeId();
+    return ModifierObject::GetInstanceId() < rhs.GetInstanceId();
+}
+
+// Linux XP2 RVA 0x23ee1e0
+bool PlotYields::operator==(const IModifierObject& rhs) const {
+    if (!(rhs.GetTypeId() == PlotYields::GetTypeId()))
+        return false;
+    return ModifierObject::GetInstanceId() == rhs.GetInstanceId();
 }
 
 } // namespace GameEffects::Objects

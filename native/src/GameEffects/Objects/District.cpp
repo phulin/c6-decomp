@@ -1,3 +1,6 @@
+#include "GameEffects/Logging/Functions.hpp"
+#include "Types/Functions.hpp"
+#include "Types/guid_t.hpp"
 #include "GameCore/Player/Districts.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Definitions/Functions.hpp"
@@ -36,10 +39,6 @@ GameCore::Game::Instance * District::EditGame() { return GameCore::Context::Glob
 
 // Linux XP2 RVA 0x23ea960
 const GameCore::Game::Instance * District::GetGame() const { return GameCore::Context::Globals::GetGame(); }
-
-} // namespace GameEffects::Objects
-
-namespace GameEffects::Objects {
 
 // Linux XP2 RVA 0x23e9f80
 // Linux XP2 RVA 0x23358c0
@@ -104,6 +103,51 @@ GameCore::Player::Instance * District::EditPlayer() {
 const GameCore::Player::List * District::GetTeamPlayers() const {
     const auto id = GetTeam();
     return id == GameCore::TeamTypes(-1) ? nullptr : GameCore::Context::Globals::GetPlayerManager().GetTeamPlayers(id);
+}
+
+// Linux XP2 RVA 0x23e9fa0
+GameEffects::ModifierObjectTypeId District::GetTypeId() const {
+    return {0x8e47cb11, 0x6d4f, 0x4414, {0xab, 0xc2, 0x46, 0x6f, 0x31, 0x1d, 0xd3, 0xc2}};
+}
+
+// Linux XP2 RVA 0x23ea0d0
+IModifierObjectInterface* District::QueryInterface(const ModifierObjectTypeId& type, bool report) {
+    if (type == ICityInterface::GetInterfaceTypeId())
+        return static_cast<ICityInterface*>(this);
+    if (type == IDistrictInterface::GetInterfaceTypeId())
+        return static_cast<IDistrictInterface*>(this);
+    if (type == IPlayerInterface::GetInterfaceTypeId())
+        return static_cast<IPlayerInterface*>(this);
+    if (type == IPlotInterface::GetInterfaceTypeId())
+        return static_cast<IPlotInterface*>(this);
+    if (type == ITeamInterface::GetInterfaceTypeId())
+        return static_cast<ITeamInterface*>(this);
+    if (type == IGameInterface::GetInterfaceTypeId())
+        return static_cast<IGameInterface*>(this);
+    if (report) Logging::ObjectDoesNotSupportInterface(ToString(), type);
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x23ea460
+bool District::operator<(const IModifierObject& rhs) const {
+    if (!(rhs.GetTypeId() == District::GetTypeId()))
+        return rhs.GetTypeId() < District::GetTypeId();
+    const auto& other = static_cast<const District&>(rhs);
+    if (m_District < other.m_District) return true;
+    if (other.m_District < m_District) return false;
+    if (m_SubType < other.m_SubType) return true;
+    if (other.m_SubType < m_SubType) return false;
+    return m_SubValue < other.m_SubValue;
+}
+
+// Linux XP2 RVA 0x23ea530
+bool District::operator==(const IModifierObject& rhs) const {
+    if (!(rhs.GetTypeId() == District::GetTypeId()))
+        return false;
+    const auto& other = static_cast<const District&>(rhs);
+    return m_District == other.m_District &&
+           m_SubType == other.m_SubType &&
+           m_SubValue == other.m_SubValue;
 }
 
 } // namespace GameEffects::Objects

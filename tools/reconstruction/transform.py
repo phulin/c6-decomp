@@ -93,7 +93,9 @@ def collect(owners, replay=None):
     results = {}
     for addr, group in methods.items():
         row = group[0]
-        if row["signature"] not in ("exact", "mechanical") or not re.match(owners, row["owner"]):
+        if not re.match(owners, row["owner"]):
+            continue
+        if row["signature"] not in ("exact", "mechanical") and not transform_objects.identity_signature(row):
             continue
         families = {dep for a in row["ast"] for item in a["simulation"] + a["body_simulation"]
                     for dep in re.findall(r"\bSimulation::(\w+)", item)}
@@ -160,7 +162,7 @@ def run(args):
     results = collect(args.owners)
     counts = Counter(r.get("reason", r.get("rule")) for r in results.values())
     staged = sum(r["status"] == "staged" for r in results.values())
-    print(f"{staged} staged from {len(results)} compatible definitions", flush=True)
+    print(f"{staged} staged from {len(results)} eligible definitions", flush=True)
     print(json.dumps(counts, sort_keys=True), flush=True)
     update(out / "summary.json", json.dumps(counts, indent=2, sort_keys=True) + "\n")
     update(out / "worklist.tsv", worklist(results))

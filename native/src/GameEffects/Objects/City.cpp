@@ -1,3 +1,6 @@
+#include "GameEffects/Logging/Functions.hpp"
+#include "Types/Functions.hpp"
+#include "Types/guid_t.hpp"
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "GameEffects/Objects/City.hpp"
@@ -76,6 +79,49 @@ GameCore::Player::Instance * City::EditPlayer() {
 const GameCore::Player::List * City::GetTeamPlayers() const {
     const auto id = GetTeam();
     return id == GameCore::TeamTypes(-1) ? nullptr : GameCore::Context::Globals::GetPlayerManager().GetTeamPlayers(id);
+}
+
+// Linux XP2 RVA 0x23e8ec0
+GameEffects::ModifierObjectTypeId City::GetTypeId() const {
+    return {0x8f769784, 0x3ad1, 0x4d5f, {0xa5, 0x56, 0xc7, 0x21, 0xef, 0x97, 0x17, 0x60}};
+}
+
+// Linux XP2 RVA 0x23e8ff0
+IModifierObjectInterface* City::QueryInterface(const ModifierObjectTypeId& type, bool report) {
+    if (type == ICityInterface::GetInterfaceTypeId())
+        return static_cast<ICityInterface*>(this);
+    if (type == IPlayerInterface::GetInterfaceTypeId())
+        return static_cast<IPlayerInterface*>(this);
+    if (type == IPlotInterface::GetInterfaceTypeId())
+        return static_cast<IPlotInterface*>(this);
+    if (type == ITeamInterface::GetInterfaceTypeId())
+        return static_cast<ITeamInterface*>(this);
+    if (type == IGameInterface::GetInterfaceTypeId())
+        return static_cast<IGameInterface*>(this);
+    if (report) Logging::ObjectDoesNotSupportInterface(ToString(), type);
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x23e9310
+bool City::operator<(const IModifierObject& rhs) const {
+    if (!(rhs.GetTypeId() == City::GetTypeId()))
+        return rhs.GetTypeId() < City::GetTypeId();
+    const auto& other = static_cast<const City&>(rhs);
+    if (m_City < other.m_City) return true;
+    if (other.m_City < m_City) return false;
+    if (m_SubType < other.m_SubType) return true;
+    if (other.m_SubType < m_SubType) return false;
+    return m_SubValue < other.m_SubValue;
+}
+
+// Linux XP2 RVA 0x23e93e0
+bool City::operator==(const IModifierObject& rhs) const {
+    if (!(rhs.GetTypeId() == City::GetTypeId()))
+        return false;
+    const auto& other = static_cast<const City&>(rhs);
+    return m_City == other.m_City &&
+           m_SubType == other.m_SubType &&
+           m_SubValue == other.m_SubValue;
 }
 
 } // namespace GameEffects::Objects
