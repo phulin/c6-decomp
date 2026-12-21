@@ -3,6 +3,7 @@
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Configuration/Game/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/Building_XP2.hpp"
 #include "GameCore/Definition/District.hpp"
@@ -13,7 +14,10 @@
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Game/Fallout/Manager.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/Player/Districts.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Rules/Economic/Functions.hpp"
+#include "GameCore/Rules/Economic/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
@@ -30,6 +34,30 @@ void PlayerAdjustSpecialtyDistrictCannotBeBuiltAdjacentToCity::GetTypeInfo(GameE
 // Linux XP2 RVA 0x2370100
 bool PlayerAdjustSpecialtyDistrictCannotBeBuiltAdjacentToCity::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);
+    return true;
+}
+
+// Linux XP2 RVA 0x2370120
+bool PlayerAdjustSpecialtyDistrictCannotBeBuiltAdjacentToCity::Apply(GameEffects::PlayerReference object) {
+    for (const auto * district : GameCore::Definitions::GetDistrictDefinitions()) {
+        if (district) {
+            const auto districtType = GameCore::DistrictTypes(district->GetCollectionIndex());
+            if (GameCore::Rules::Economic::Get().IsSpecialtyDistrict(districtType))
+                object->EditDistricts().AddDistrictCannotBeBuiltAdjacentToCity(districtType);
+        }
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x23701a0
+bool PlayerAdjustSpecialtyDistrictCannotBeBuiltAdjacentToCity::Remove(GameEffects::PlayerReference object) {
+    for (const auto * district : GameCore::Definitions::GetDistrictDefinitions()) {
+        if (district) {
+            const auto districtType = GameCore::DistrictTypes(district->GetCollectionIndex());
+            if (GameCore::Rules::Economic::Get().IsSpecialtyDistrict(districtType))
+                object->EditDistricts().RemoveDistrictCannotBeBuiltAdjacentToCity(districtType);
+        }
+    }
     return true;
 }
 
