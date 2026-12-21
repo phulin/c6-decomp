@@ -1,6 +1,5 @@
 #include "FixedPointT.inl"
 #include "FAutoVariableAccess.inl"
-#include "Types/Vector.inl"
 #include "GameCore/Player/Units.hpp"
 #include "AutoVariableString.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -13,7 +12,6 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include <EASTL/algorithm.h>
 #include <algorithm>
-#include <utility>
 
 #include "GameCore/Unit/Placement.hpp"
 
@@ -156,16 +154,12 @@ int Units::GetResourceDemandPerTurn(ResourceTypes eResource) const {
 
 // Linux XP2 RVA 0x242c200
 void Units::ChangeFavoredProductionYieldModifier(int iDelta) {
-    const FixedPoint delta(iDelta * 0.01f);
-    FixedPoint result = m_xFavoredProductionModifier.get() + delta;
-    m_xFavoredProductionModifier = std::move(result);
+    m_xFavoredProductionModifier = m_xFavoredProductionModifier.get() + FixedPoint(iDelta * 0.01f);
 }
 
 // Linux XP2 RVA 0x242ca60
 void Units::ChangeUpgradeCostModifier(int iDelta) {
-    const FixedPoint delta(iDelta * 0.01f);
-    FixedPoint result = m_xUpgradeCostModifier.get() + delta;
-    m_xUpgradeCostModifier = std::move(result);
+    m_xUpgradeCostModifier = m_xUpgradeCostModifier.get() + FixedPoint(iDelta * 0.01f);
 }
 
 // Linux XP2 RVA 0x2422f70
@@ -202,23 +196,6 @@ int Units::GetNumUnitsOfType(UnitTypes eUnit) const {
         if (it->GetType() == eUnit) ++count;
     }
     return count;
-}
-
-// Linux XP2 RVA 0x2ba5e90
-void Units::AddEmbarkUnitPass(UnitTypes eUnit) {
-    if (eUnit != UnitTypes(-1)) m_aUnitEmbarkationPass.edit().push_back(eUnit);
-}
-
-// Linux XP2 RVA 0x2ba5ec0
-void Units::RemoveEmbarkUnitPass(UnitTypes eUnit) {
-    if (eUnit == UnitTypes(-1)) return;
-    ::Types::Vector<UnitTypes, ::Types::LinearAlloc::Default<1, 0>> kept;
-    bool removed = false;
-    for (auto unit : m_aUnitEmbarkationPass.get()) {
-        if (!removed && unit == eUnit) removed = true;
-        else kept.push_back(unit);
-    }
-    m_aUnitEmbarkationPass.edit() = kept;
 }
 
 // Linux XP2 RVA 0x2ba6230
@@ -367,23 +344,6 @@ UnitTypes Units::GetBuildUnit(UnitTypes eUnit) const {
 bool Units::CanEverTrain(UnitTypes eUnit) const {
     const int index = static_cast<int>(eUnit);
     return index >= 0 && m_unitBuildMap.get()[index] == eUnit;
-}
-
-// Linux XP2 RVA 0x2ba5830
-bool Units::FindFreePass(UnitTypes eUnit) const {
-    const auto& entries = m_aUnitFreePass.get();
-    for (auto it = entries.begin(); it != entries.end(); ++it) {
-        if (*it == eUnit) return true;
-    }
-    return false;
-}
-
-// Linux XP2 RVA 0x2ba5e40
-bool Units::HasEmbarkUnitPass(UnitTypes eUnit) const {
-    for (auto type : m_aUnitEmbarkationPass.get()) {
-        if (type == eUnit) return true;
-    }
-    return false;
 }
 
 // Linux XP2 RVA 0x2ba6270
