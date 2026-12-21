@@ -23,11 +23,16 @@
 #include "GameCore/PlotCoord.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::City::Commands {
 
 // Linux XP2 RVA 0x281ead0
-GameCore::City::Commands::SwapTileOwner * SwapTileOwner::Create() { return new SwapTileOwner(); }
+GameCore::City::Commands::SwapTileOwner * SwapTileOwner::Create() {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/CityCommands/City_Commands_SwapTileOwner.cpp",
+        21, 51, 0) SwapTileOwner();
+}
 
 // Linux XP2 RVA 0x281f010
 SwapTileOwner::ClassParameters::ClassParameters() : eDirective(0) {}
@@ -44,7 +49,9 @@ SwapTileOwner::SwapTileOwner() {
 
 // Linux XP2 RVA 0x281eee0
 SharedParameters::InstanceRef SwapTileOwner::MakeParameters() const {
-    return SharedParameters::InstanceRef(new ClassParameters());
+    return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/CityCommands/City_Commands_SwapTileOwner.cpp",
+        146, 51, 0) ClassParameters());
 }
 
 // Linux XP2 RVA 0x281f0f0
