@@ -11,21 +11,26 @@ template<class Collection, class T>
     const auto key = static_cast<uint>(type);
     if (key < definitions.GetCount()) {
         const auto* row = definitions.At(key);
-        return row ? row->GetTypeHash() : UINT32_MAX;
+        if (row) return row->GetTypeHash();
+    } else {
+        HashID id(key);
+        if (id.IsHash()) return id.ID;
     }
-    const HashID id(key);
-    return id.IsHash() ? id.ID : UINT32_MAX;
+    return UINT32_MAX;
 }
 
 // Linux XP2 template Types.GetTypeIndexT
 template<class Collection, class T>
 [[nodiscard]] T GetTypeIndexT(const Collection& definitions, T type) {
     const auto key = static_cast<uint>(type);
-    if (key < definitions.GetCount()) return type;
-    const HashID id(key);
-    if (id.IsHash()) {
-        if (const auto* row = definitions.Find(id.ID))
-            return static_cast<T>(row->GetCollectionIndex());
+    if (key < definitions.GetCount()) {
+        return type;
+    } else {
+        HashID id(key);
+        if (id.IsHash()) {
+            if (const auto* row = definitions.Find(id.ID))
+                return static_cast<T>(row->GetCollectionIndex());
+        }
     }
     return static_cast<T>(-1);
 }
