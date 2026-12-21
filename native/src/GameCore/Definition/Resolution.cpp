@@ -64,7 +64,7 @@ void Resolution::SetAITargetChooser(const char * aITargetChooser) {
 
 // Linux XP2 RVA 0x2c4f1e0
 const char * Resolution::GetEarliestEra() const {
-    return m_EarliestEra ? m_EarliestEra.Get().c_str() : nullptr;
+    return m_EarliestEra.IsValid() ? m_EarliestEra.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x2c4f210
@@ -81,7 +81,7 @@ void Resolution::SetEarliestEra(const char * earliestEra) {
 
 // Linux XP2 RVA 0x280cd60
 const char * Resolution::GetEffect1Description() const {
-    return m_Effect1Description ? m_Effect1Description.Get().c_str() : nullptr;
+    return m_Effect1Description.IsValid() ? m_Effect1Description.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x2214ae0
@@ -92,7 +92,7 @@ void Resolution::SetEffect1Description(const char * effect1Description) {
 
 // Linux XP2 RVA 0x280cd90
 const char * Resolution::GetEffect2Description() const {
-    return m_Effect2Description ? m_Effect2Description.Get().c_str() : nullptr;
+    return m_Effect2Description.IsValid() ? m_Effect2Description.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x2214b40
@@ -113,7 +113,7 @@ void Resolution::SetIsInjectionOnly(bool injectionOnly) {
 
 // Linux XP2 RVA 0x2c4f220
 const char * Resolution::GetLatestEra() const {
-    return m_LatestEra ? m_LatestEra.Get().c_str() : nullptr;
+    return m_LatestEra.IsValid() ? m_LatestEra.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x2c4f250
@@ -170,7 +170,7 @@ void Resolution::SetTargetKind(const char * targetKind) {
 
 // Linux XP2 RVA 0x2c5f5f0
 const char * Resolution::GetValidationLua() const {
-    return m_ValidationLua ? m_ValidationLua.Get().c_str() : nullptr;
+    return m_ValidationLua.IsValid() ? m_ValidationLua.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x2214cd0
