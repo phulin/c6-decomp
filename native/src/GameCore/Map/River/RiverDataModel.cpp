@@ -36,7 +36,7 @@ uint River::RiverDataModel::GetNumRivers() const {
 
 // Linux XP2 RVA 0x2de5c40
 bool River::RiverDataModel::CanBeFlooded(int iPlotIndex) const {
-    return GetRiverForFloodplain(iPlotIndex) != NamedRiverTypes{-1};
+    return River::RiverDataModel::GetRiverForFloodplain(iPlotIndex) != NamedRiverTypes{-1};
 }
 
 } // namespace GameCore::Map
@@ -45,7 +45,11 @@ namespace GameCore::Map::River {
 
 // Linux XP2 RVA 0x2de4d70
 void RiverDataModel::ClearRivers() {
-    for (auto* river : m_aRivers) delete river;
+    auto river = m_aRivers.begin();
+    while (river != m_aRivers.end()) {
+        delete *river;
+        ++river;
+    }
     m_aRivers.clear();
 }
 
@@ -93,8 +97,11 @@ int RiverDataModel::GetRiverIndexByID(RiverID kID) const {
 
 // Linux XP2 RVA 0x2de4f50
 const Instance * RiverDataModel::GetRiver(NamedRiverTypes eRiver) const {
-    for (auto* river : m_aRivers)
-        if (river->GetType() == eRiver) return river;
+    auto river = m_aRivers.begin();
+    while (river != m_aRivers.end()) {
+        if ((*river)->GetType() == eRiver) return *river;
+        ++river;
+    }
     return nullptr;
 }
 
@@ -160,13 +167,15 @@ const RiverIDVector & RiverDataModel::GetRiverIDs(int iPlotIndex) const {
 
 // Linux XP2 RVA 0x2de5f90
 bool RiverDataModel::IsPlotFloodable(int plotIndex) const {
-    return plotIndex >= 0 && plotIndex < static_cast<int>(m_aRiverPlots.get().Size()) &&
-           m_aRiverFloodPlains.get()[plotIndex].size() != 0;
+    if (plotIndex >= 0 && plotIndex < static_cast<int>(m_aRiverPlots.get().Size())) {
+        if (m_aRiverFloodPlains.get()[plotIndex].size()) return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2de5240
 RiverID RiverDataModel::GetRiverIDAtEdge(int iPlotIndex, DirectionTypes eEdgeDirection) const {
-    for (auto id : GetRiverIDs(iPlotIndex)) {
+    for (auto id : RiverDataModel::GetRiverIDs(iPlotIndex)) {
         auto* river = GetRiverByID(id);
         if (river && river->IsEdgeInRiver(iPlotIndex, eEdgeDirection)) return id;
     }
@@ -175,7 +184,7 @@ RiverID RiverDataModel::GetRiverIDAtEdge(int iPlotIndex, DirectionTypes eEdgeDir
 
 // Linux XP2 RVA 0x2de52d0
 const Instance * RiverDataModel::GetRiverAtEdge(int iPlotIndex, DirectionTypes eEdgeDirection) const {
-    for (auto id : GetRiverIDs(iPlotIndex)) {
+    for (auto id : RiverDataModel::GetRiverIDs(iPlotIndex)) {
         auto* river = GetRiverByID(id);
         if (river && river->IsEdgeInRiver(iPlotIndex, eEdgeDirection)) return river;
     }
@@ -184,7 +193,7 @@ const Instance * RiverDataModel::GetRiverAtEdge(int iPlotIndex, DirectionTypes e
 
 // Linux XP2 RVA 0x2de5360
 Instance * RiverDataModel::EditRiverAtEdge(int iPlotIndex, DirectionTypes eEdgeDirection) {
-    for (auto id : GetRiverIDs(iPlotIndex)) {
+    for (auto id : RiverDataModel::GetRiverIDs(iPlotIndex)) {
         auto* river = EditRiverByID(id);
         if (river && river->IsEdgeInRiver(iPlotIndex, eEdgeDirection)) return river;
     }
