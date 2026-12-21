@@ -170,7 +170,10 @@ bool Instance::IsExpired() const {
 
 // Linux XP2 RVA 0x2d2e290
 bool Instance::IsNeeded() const {
-    return !m_bBlocksTurnAdvancement || !IsExpired();
+    if (m_bBlocksTurnAdvancement) {
+        if (IsExpired()) return false;
+    }
+    return true;
 }
 
 // Linux XP2 RVA 0x2d2e2b0
@@ -192,7 +195,11 @@ bool Instance::IsDuplicate(const Instance& kCompareTo) const {
     if (unique && bool(*unique)) return false;
     const auto* subtype = m_kParameters.FindVariant(0x55c7a3f8);
     const auto* other = kCompareTo.m_kParameters.FindVariant(0x55c7a3f8);
-    return subtype && other ? int(*subtype) == int(*other) : !subtype && !other;
+    if (subtype != nullptr && other != nullptr) {
+        return int(*subtype) == int(*other);
+    }
+    if (subtype == nullptr && other == nullptr) return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2d2dd10
