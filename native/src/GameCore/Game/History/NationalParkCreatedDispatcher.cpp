@@ -1,4 +1,5 @@
 #include "GameCore/Game/History/NationalParkCreatedDispatcher.hpp"
+#include "GameCore/Game/History/Moment.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/Signals.hpp"
@@ -14,6 +15,21 @@ bool NationalParkCreatedDispatcher::Initialize() {
                Message::Slot(this, &NationalParkCreatedDispatcher::OnSignal));
     }
     return true;
+}
+
+// Linux XP2 RVA 0x29e6900
+void NationalParkCreatedDispatcher::OnSignal(PlayerTypes ePlayer,
+                                              PlotCoord kLocation) {
+    if (ePlayer == PlayerTypes::NO_PLAYER || !kLocation.IsValid()) return;
+
+    const MomentTypes eFirstInWorld =
+        MomentTypes::MOMENT_NATIONAL_PARK_CREATED_FIRST_IN_WORLD;
+    const MomentTypes eMoment =
+        HasMoment(eFirstInWorld, PlayerTypes::NO_PLAYER)
+            ? MomentTypes::MOMENT_NATIONAL_PARK_CREATED
+            : eFirstInWorld;
+    Moment moment(eMoment, ePlayer, kLocation);
+    HandleMoment(moment);
 }
 
 } // namespace GameCore::Game::History
