@@ -23,6 +23,16 @@ class RenderTest(unittest.TestCase):
     def draw(self, root, *children):
         return render(root, {r["name"]: r for r in (root, *children)}, self.problems)
 
+    def test_pointer_conversion_retains_template_parameter(self):
+        body = self.draw(record("Data::TypedVariant",
+            member("method", "operator const char *", "operator const char *() const;",
+                   type="const char *", linkage="_ZNK4Data12TypedVariantcvPKcEv"),
+            member("method", "operator const char *<const char>", "operator const char *();",
+                   type="const char *", linkage="_ZN4Data12TypedVariantcvPT_IKcEEv", rva=0x2c729e0)))
+        self.assertIn("operator const char *() const;", body)
+        self.assertIn("// XP2 declaration 0x2c729e0\n    template<class MethodT0>\n    operator MethodT0 *();", body)
+        self.assertNotIn("operator const char *();", body)
+
     def test_event_pool_destructor_can_be_instantiated(self):
         destructor = member("method", "~KeyedBlockContainer", "~KeyedBlockContainer();", artificial=True)
         body = self.draw(record("GameCore::Cache::KeyedBlockContainer", destructor))
