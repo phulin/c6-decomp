@@ -11,6 +11,8 @@
 #include "GameCore/Emergency/Manager.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/Religion.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Religion.hpp"
 #include "GameCore/Player/Techs.hpp"
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/Unit/Manager.hpp"
@@ -36,6 +38,26 @@ void AdjustReligiousSpreadDistance::GetTypeInfo(GameEffects::TypeInfo &) {}
 bool AdjustReligiousSpreadDistance::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);
     m_iDistanceChange = args.GetNumericValue("DistanceChange", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x2353b50
+bool AdjustReligiousSpreadDistance::Apply(GameEffects::BeliefReference object) {
+    auto [beliefType, source] = object;
+    auto [player, religionType] = source;
+    (void)beliefType;
+    (void)religionType;
+    GameCore::Context::Globals::GetPlayer(player).EditReligion().ChangeSpreadDistance(m_iDistanceChange);
+    return true;
+}
+
+// Linux XP2 RVA 0x2353b90
+bool AdjustReligiousSpreadDistance::Remove(GameEffects::BeliefReference object) {
+    auto [beliefType, source] = object;
+    auto [player, religionType] = source;
+    (void)beliefType;
+    (void)religionType;
+    GameCore::Context::Globals::GetPlayer(player).EditReligion().ChangeSpreadDistance(-m_iDistanceChange);
     return true;
 }
 
