@@ -4,8 +4,11 @@
 #include "GameCore/Definition/GreatPersonClass.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
 
@@ -23,6 +26,20 @@ void GameEffects::Effects::AdjustCivicBoost::BeforeUpdate(int modifierId) {
 
 // Linux XP2 RVA 0x2349af0
 void GameEffects::Effects::AdjustCivicBoost::AfterUpdate(int modifierId) {
+}
+
+// Linux XP2 RVA 0x2349b00
+bool GameEffects::Effects::AdjustCivicBoost::Apply(const GameEffects::ModifierObjectReference &, int) {
+    if (auto * player = m_Owner->QueryInterface<GameEffects::IPlayerInterface>())
+        player->EditPlayer()->EditCulture().ChangeModifiedBoost(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2349b40
+bool GameEffects::Effects::AdjustCivicBoost::Remove(const GameEffects::ModifierObjectReference &, int) {
+    if (auto * player = m_Owner->QueryInterface<GameEffects::IPlayerInterface>())
+        player->EditPlayer()->EditCulture().ChangeModifiedBoost(static_cast<int>(0u - m_Amount));
+    return true;
 }
 
 // Linux XP2 RVA 0x2431780
