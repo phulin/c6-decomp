@@ -68,9 +68,12 @@ FAMILIES = {
         "GameCore/Message/SignalBase/CollectorDefault.inl", "GameCore/Player/Signals.inl",
         "FixedPointT.inl"),
     "GameCore::Cache::BlockAllocatorEventStreamNodePolicy": (
+        "GameCore/Player/GovernmentSlot.hpp", "GameCore/Player/CityResource.hpp",
         "Localization/String.hpp", "GameAttribute.hpp", "FixedPointT.inl",
         "GameCore/IndexList.inl", "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.inl"),
     "GameCore::Cache::KeyedBlockContainer": (
+        "GameCore/Player/GovernmentSlot.hpp", "GameCore/Player/CityResource.hpp",
+        "GameCore/AI/SettleScoreInformation.hpp",
         "Localization/String.hpp", "GameAttribute.hpp", "FixedPointT.inl",
         "GameCore/Cache/KeyedBlockContainer.inl", "GameCore/Cache/EventStreamPolicy.inl",
         "GameCore/IndexList.inl", "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.inl"),
