@@ -3,6 +3,8 @@
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/AdjustGameProperty.hpp"
 #include "FixedPointT.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Instance.inl"
 #include "GameCore/Game/Archaeology.hpp"
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
@@ -21,6 +23,24 @@ bool AdjustGameProperty::Initialize(const GameEffects::EffectParameters & parame
     GameEffects::ArgumentProcessor args(parameters);
     m_Amount = args.GetNumericValue("Amount", 0).AsInt();
     m_Key = GameCore::Utilities::MakeHash(args.GetStringValue("Key", "").c_str());
+    return true;
+}
+
+// Linux XP2 RVA 0x234cc80
+bool AdjustGameProperty::Apply(GameEffects::GameReference object) {
+    auto& properties = object->EditDynamicProperties();
+    int value = properties.GetVariant(m_Key);
+    value += m_Amount;
+    properties.SetVariant(m_Key, value);
+    return true;
+}
+
+// Linux XP2 RVA 0x234ccd0
+bool AdjustGameProperty::Remove(GameEffects::GameReference object) {
+    auto& properties = object->EditDynamicProperties();
+    int value = properties.GetVariant(m_Key);
+    value -= m_Amount;
+    properties.SetVariant(m_Key, value);
     return true;
 }
 
