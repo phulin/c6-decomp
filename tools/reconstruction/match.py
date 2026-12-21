@@ -33,19 +33,24 @@ def select(args):
     if args.file or args.all:
         if args.all:
             return [dict(row, split="registered") for row in rows]
-        files = {str(path.resolve().relative_to(ROOT / "native")) for path in args.file}
-        selected = [dict(row, split="registered") for row in rows if row["output"] in files]
+        files = defaultdict(list)
+        for filename, *addresses in args.file:
+            output = str(Path(filename).resolve().relative_to(ROOT / "native"))
+            files[output].extend(hex(int(address, 16)) for address in addresses)
         if args.rvas:
             if len(files) != 1:
-                raise ValueError("additional RVAs require a single --file")
-            output, = files
-            owners = {row["rva"]: row["output"] for row in rows}
-            for addr in dict.fromkeys(args.rvas):
+                raise ValueError("put each RVA immediately after its --file path")
+            files[next(iter(files))].extend(args.rvas)
+        selected = [dict(row, split="registered") for row in rows if row["output"] in files]
+        owners = {row["rva"]: row["output"] for row in rows}
+        for output, addresses in files.items():
+            for addr in addresses:
                 if addr not in owners:
+                    owners[addr] = output
                     selected.append(dict(rva=addr, output=output, linkage="", split="requested"))
                 elif owners[addr] != output:
                     raise ValueError(f"{addr} already belongs to {owners[addr]}")
-        missing = files - {row["output"] for row in selected}
+        missing = files.keys() - {row["output"] for row in selected}
         if missing:
             raise ValueError(f"no registered functions for {sorted(missing)}")
         return selected
@@ -334,8 +339,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("rvas", nargs="*", type=lambda s: hex(int(s, 16)))
     scope = parser.add_mutually_exclusive_group()
-    scope.add_argument("--file", type=Path, action="append",
-                       help="registered addresses in this .cpp (repeatable), plus optional new RVAs for a single file")
+    scope.add_argument("--file", action="append", nargs="+", metavar="FILE_OR_RVA",
+                       help="one .cpp and optional extra RVAs, including all registered addresses (repeatable)")
     scope.add_argument("--all", action="store_true", help="all registered addresses, summaries only")
     scope.add_argument("--calibrate", action="store_true", help="benchmark registered methods on fixed source sets")
     parser.add_argument("--catalog", action="store_true",

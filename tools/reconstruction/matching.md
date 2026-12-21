@@ -36,8 +36,16 @@ For a batch of edits in one file, list the new addresses after the filename.
 For example, `--file native/src/GameCore/Player/Units.cpp 0x2ba6270 --brief`
 checks both the listed address and all existing registrations in one run.
 Repeated addresses are checked once. An address registered to another file
-is an error. Use repeated `--file` options without extra addresses to check
-several registered files together.
+is an error. Repeat `--file` to check several files together, placing each
+list of new addresses immediately after the corresponding path. For example,
+the following checks both files with a single incremental build.
+
+~~~sh
+python3 -B tools/reconstruction/match.py --brief \
+  --file native/src/GameEffects/Objects/City.cpp 0x23e8d70 0x23e8ee0 \
+  --file native/src/GameEffects/Objects/Unit.cpp 0x23f0b90 0x23f0d00
+~~~
+
 These modes count missing symbols as failures and keep comparing other bodies.
 They measure registered symbols in `native/ports.tsv`. For recovered inline
 methods the row still names the owning .cpp. The definition and its RVA live
