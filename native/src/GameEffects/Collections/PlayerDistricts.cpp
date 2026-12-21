@@ -51,13 +51,13 @@ bool PlayerDistricts::OnInitialize(const CollectionParameters& parameters) {
         // Linux XP2 RVA 0x240e300
         [this, id](GameCore::District::Instance* district, bool) {
             if (district->GetOwner() == id && district->IsComplete() && !district->IsMarkedForDelete())
-                AddItem(MakeObject(district));
+                SimpleCollection::AddItem(MakeObject(district));
         });
     m_OnDistrictDestroyedEventHandle = signals.OnDistrictDestroyed.Subscribe(
         // Linux XP2 RVA 0x240e450
         [this, id](GameCore::District::Instance* district) {
             if (district->GetOwner() == id)
-                RemoveItem(MakeObject(district));
+                SimpleCollection::RemoveItem(MakeObject(district));
         });
     return true;
 }
