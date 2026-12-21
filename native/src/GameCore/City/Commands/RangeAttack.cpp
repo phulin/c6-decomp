@@ -22,11 +22,16 @@
 #include "GameEffects/ProposedCombat.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::City::Commands {
 
 // Linux XP2 RVA 0x281ddd0
-GameCore::City::Commands::RangeAttack * RangeAttack::Create() { return new RangeAttack(); }
+GameCore::City::Commands::RangeAttack * RangeAttack::Create() {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/CityCommands/City_Commands_RangeAttack.cpp",
+        25, 51, 0) RangeAttack();
+}
 
 // Linux XP2 RVA 0x281e720
 RangeAttack::ClassParameters::ClassParameters() {}
@@ -37,13 +42,15 @@ void RangeAttack::Register() {
 }
 
 // Linux XP2 RVA 0x281de10
-RangeAttack::RangeAttack() {
+RangeAttack::RangeAttack() noexcept {
     m_uiCommandTypeHash = Types::RANGE_ATTACK;
 }
 
 // Linux XP2 RVA 0x281e470
 SharedParameters::InstanceRef RangeAttack::MakeParameters() const {
-    return SharedParameters::InstanceRef(new ClassParameters());
+    return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/CityCommands/City_Commands_RangeAttack.cpp",
+        197, 51, 0) ClassParameters());
 }
 
 // Linux XP2 RVA 0x281e800
@@ -73,6 +80,7 @@ bool RangeAttack::MakeRequest(const GameCore::PlotCoord& kLocation, Request* pkR
     if (!handler) return false;
     pkRequest->eCommand = handler->GetType();
     pkRequest->pkParameters = handler->MakeParameters();
+    pkRequest->iFlags = 0;
     handler->SetParameters(kLocation, pkRequest->pkParameters.get());
     return true;
 }
