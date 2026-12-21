@@ -1,4 +1,6 @@
 #include "GameCore/Lua/IPlayerConfiguration.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Configuration/Game/Instance.hpp"
 #include "GameCore/Configuration/Player/Instance.hpp"
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
@@ -126,6 +128,17 @@ int32 IPlayerConfiguration::lGetHandicapTypeID(lua_State* L) {
 // Linux XP2 RVA 0x2cd6f60
 int32 IPlayerConfiguration::lGetSlotStatus(lua_State* L) {
     return BasicLuaMethod(L, &Configuration::Player::Instance::GetSlotStatus);
+}
+
+// Linux XP2 RVA 0x2cd69e0
+int IPlayerConfiguration::pRegister(lua_State* L) {
+    const auto* config = Context::Globals::GetConfiguration();
+    detail::pushGlobalTable(L, "PlayerConfigurations");
+    for (int id = 0; id < 64; ++id) {
+        Push(L, const_cast<GameCore::Configuration::Player::Instance*>(&config->GetPlayerConfiguration(id)));
+        lua_rawseti(L, -2, id);
+    }
+    return 0;
 }
 
 } // namespace GameCore::Lua

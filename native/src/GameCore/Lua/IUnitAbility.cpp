@@ -1,4 +1,5 @@
 #include "GameCore/Lua/IUnitAbility.hpp"
+#include "Types/Vector.inl"
 #include "GameCore/Unit/Instance.hpp"
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
@@ -80,6 +81,23 @@ int32 IUnitAbility::lGetAbilityCount(lua_State* L) {
     auto* unit = GetInstance(L, 1, true);
     lua_pushinteger(L, unit && lua_gettop(L) >= 2
         ? unit->GetAbilityCount(UnitAbilityTypes(Utility::GetNumberOrHash(L, 2))) : 0);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ce3bb0
+int32 IUnitAbility::lGetAbilities(lua_State* L) {
+    auto* unit = GetInstance(L, 1, true);
+    const auto abilities = unit->GetAbilities();
+    lua_createtable(L, int(abilities.size()), 0);
+    int i = 0;
+    for (auto ability : abilities) {
+        lua_createtable(L, 0, 2);
+        lua_pushinteger(L, int(ability));
+        lua_setfield(L, -2, "Ability");
+        lua_pushinteger(L, unit->GetAbilityCount(ability));
+        lua_setfield(L, -2, "Count");
+        lua_rawseti(L, -2, ++i);
+    }
     return 1;
 }
 

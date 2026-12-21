@@ -1,4 +1,7 @@
 #include "GameCore/Lua/IGameReligion.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Game/ReligionData.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Belief.hpp"
 #include "GameCore/Game/Religion.hpp"
@@ -98,6 +101,41 @@ int32 IGameReligion::lAddBelief(lua_State* L) {
 // Linux XP2 RVA 0x2cbf270
 int32 IGameReligion::lAddBuilding(lua_State* L) {
     return BasicLuaMethod(L, &Game::Religion::AddBuilding);
+}
+
+// Linux XP2 RVA 0x2cbef50
+int32 IGameReligion::lGetReligions(lua_State* L) {
+    const auto& rows = GetInstance(L, 1, true)->GetReligions();
+    lua_createtable(L, int(rows.size()), 0);
+    int index = 1;
+    for (const auto& row : rows) {
+        lua_createtable(L, 0, 4);
+        lua_pushinteger(L, int(row.m_eReligion));
+        lua_setfield(L, -2, "Religion");
+        lua_pushinteger(L, int(row.m_eFounder));
+        lua_setfield(L, -2, "Founder");
+        lua_pushstring(L, row.m_szCustomName.c_str());
+        lua_setfield(L, -2, "CustomName");
+        lua_createtable(L, int(row.m_Beliefs.size()), 0);
+        int slot = 1;
+        for (const auto belief : row.m_Beliefs) {
+            lua_pushinteger(L, int(belief));
+            lua_rawseti(L, -2, slot++);
+        }
+        lua_setfield(L, -2, "Beliefs");
+        lua_rawseti(L, -2, index++);
+    }
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cbf150
+int32 IGameReligion::lAddBeliefHash(lua_State* L) {
+    auto* game = GetInstance(L, 1, true);
+    const auto player = PlayerTypes(lua_tointeger(L, 2));
+    const auto key = unsigned(lua_tointeger(L, 3));
+    const auto belief = Definitions::GetBeliefDefinitions().Find(key)->GetCollectionIndex();
+    if (belief != UINT32_MAX) game->AddBelief(player, BeliefTypes(belief));
+    return 0;
 }
 
 } // namespace GameCore::Lua

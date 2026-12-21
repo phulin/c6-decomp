@@ -113,4 +113,19 @@ int32 IMap::lGetContinentPlots(lua_State* L) {
     return 1;
 }
 
+// Linux XP2 RVA 0x2cc3aa0
+int32 IMap::lGetPlotDistance(lua_State* L) {
+    if (lua_gettop(L) == 2) {
+        const int first = int(lua_tointeger(L, 1)), second = int(lua_tointeger(L, 2));
+        lua_pushinteger(L, Context::Globals::GetMap()->GetPlotDistance(first, second));
+    } else if (lua_gettop(L) == 4) {
+        const int x1 = int(lua_tointeger(L, 1)), y1 = int(lua_tointeger(L, 2));
+        const int x2 = int(lua_tointeger(L, 3)), y2 = int(lua_tointeger(L, 4));
+        lua_pushinteger(L, Context::Globals::GetMap()->GetPlotDistance(x1, y1, x2, y2));
+    } else {
+        lua_pushinteger(L, Context::Globals::GetMap()->GetGridWidth());
+    }
+    return 1;
+}
+
 } // namespace GameCore::Lua

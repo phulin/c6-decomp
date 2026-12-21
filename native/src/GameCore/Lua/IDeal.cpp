@@ -1,4 +1,5 @@
 #include "GameCore/Lua/IDeal.hpp"
+#include "GameCore/Diplomacy/Deal/Item/Types.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
 #include "GameCore/Lua/IDealItem.hpp"
 #include "lua_State.hpp"
@@ -123,6 +124,53 @@ int32 IDeal::lValidate(lua_State* L) {
 // Linux XP2 RVA 0x2ca8610
 int32 IDeal::lGetOtherPlayerID(lua_State* L) {
     lua_pushinteger(L, int(GetInstance(L, 1, true)->GetOtherPlayer(PlayerTypes(lua_tointeger(L, 2)))));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ca8660
+int32 IDeal::lGetItemCount(lua_State* L) {
+    auto* deal = GetInstance(L, 1, true);
+    const int top = lua_gettop(L);
+    int count = 0;
+    if (top == 1) {
+        count = deal->GetItemCount();
+    } else if (top >= 3 && top <= 5) {
+        const auto from = PlayerTypes(lua_tointeger(L, 2));
+        const auto to = PlayerTypes(lua_tointeger(L, 3));
+        using Type = Diplomacy::Deal::Item::Types;
+        const auto type = top >= 4 ? Type(lua_tointeger(L, 4)) : Type::ALL;
+        const unsigned value = top == 5 ? lua_tointeger(L, 5) : UINT32_MAX;
+        count = deal->GetItemCount(from, to, type, value);
+    }
+    lua_pushinteger(L, count);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ca8840
+int32 IDeal::lClearItemsByType(lua_State* L) {
+    auto* deal = GetInstance(L, 1, true);
+    const int top = lua_gettop(L);
+    if (top == 1) {
+        deal->ClearItems();
+    } else if (top >= 3 && top <= 5) {
+        const auto from = PlayerTypes(lua_tointeger(L, 2));
+        const auto to = PlayerTypes(lua_tointeger(L, 3));
+        using Type = Diplomacy::Deal::Item::Types;
+        const auto type = top >= 4 ? Type(lua_tointeger(L, 4)) : Type::ALL;
+        const unsigned subtype = top == 5 ? lua_tointeger(L, 5) : 0;
+        deal->ClearItemsByType(from, to, type, subtype);
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2ca92f0
+int32 IDeal::lFindItemByID(lua_State* L) {
+    auto* deal = GetInstance(L, 1, true);
+    (void)deal->GetPlayer1();
+    (void)deal->GetPlayer2();
+    auto* item = deal->EditItemByID(lua_tointeger(L, 2));
+    if (!item) return 0;
+    IDealItem::Push(L, item);
     return 1;
 }
 

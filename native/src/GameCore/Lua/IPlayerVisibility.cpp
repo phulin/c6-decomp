@@ -1,4 +1,9 @@
 #include "GameCore/Lua/IPlayerVisibility.hpp"
+#include "GameCore/Map/Player/Visibility/Manager.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/PlotCoord.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Lua/Utility/Functions.hpp"
 #include "GameCore/Lua/IPlayer.hpp"
 #include "GameCore/Lua/PlayerReference.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
@@ -49,6 +54,91 @@ int IPlayerVisibility::pRegister(lua_State* L) {
         lua_rawseti(L, -2, id);
     }
     return 0;
+}
+
+// Linux XP2 RVA 0x2cdeee0
+static const Map::Player::Visibility::Instance* GetVisibilityInstance(PlayerTypes player) {
+    using Manager = Map::Player::Visibility::Manager;
+    if (!Manager::GetInstance().IsValid(player) && player != PlayerTypes::OBSERVER_ID) return nullptr;
+    return &Manager::GetInstance().GetVisibility(player);
+}
+
+// Linux XP2 RVA 0x2cdeae0
+int32 IPlayerVisibility::lGetState(lua_State* L) {
+    const auto* view = GetVisibilityInstance(GetInstance(L, 1, true)->m_id);
+    int state = 0;
+    if (view) {
+        PlotCoord location;
+        int next;
+        if (Utility::GetPlotLocation(L, &location, 2, 0, &next) &&
+            location.IsValid() && view->IsValid(location))
+            state = int(view->GetRevealedState(location));
+    }
+    lua_pushinteger(L, state);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cdeb80
+int32 IPlayerVisibility::lChangeVisibilityCount(lua_State* L) {
+    const auto* view = GetVisibilityInstance(GetInstance(L, 1, true)->m_id);
+    int plot, next;
+    if (view && Utility::GetPlotIndex(L, &plot, 2, 1, &next)) {
+        const int delta = int(lua_tointeger(L, next));
+        Context::Globals::EditPlayerVisibility().ChangeVisibilityCount(
+            view->GetPlayerID(), plot, delta, HiddenVisibilityTypes(-1), false, false, -1, 1, {});
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2cdec40
+int32 IPlayerVisibility::lGetVisibilityCount(lua_State* L) {
+    const auto* view = GetVisibilityInstance(GetInstance(L, 1, true)->m_id);
+    int plot, next;
+    if (!view || !Utility::GetPlotIndex(L, &plot, 2, 0, &next)) return 0;
+    lua_pushinteger(L, view->IsValid(plot) ? view->GetVisibilityCount(plot) : 0);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cdecd0
+int32 IPlayerVisibility::lRevealAllPlots(lua_State* L) {
+    const auto* view = GetVisibilityInstance(GetInstance(L, 1, true)->m_id);
+    if (view && view->GetPlayerID() != PlayerTypes::NO_PLAYER)
+        Context::Globals::EditPlayerVisibility().RevealAllPlots(view->GetPlayerID());
+    return 0;
+}
+
+// Linux XP2 RVA 0x2cded30
+int32 IPlayerVisibility::lAddOutgoingVisibility(lua_State* L) {
+    const auto* view = GetVisibilityInstance(GetInstance(L, 1, true)->m_id);
+    bool changed = false;
+    if (view && view->GetPlayerID() != PlayerTypes::NO_PLAYER) {
+        const auto other = Utility::GetPlayerID(L, 2);
+        if (other != PlayerTypes::NO_PLAYER)
+            changed = Context::Globals::EditPlayerVisibility().AddOutgoingVisibility(view->GetPlayerID(), other);
+    }
+    lua_pushboolean(L, changed);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cdedc0
+int32 IPlayerVisibility::lRemoveOutgoingVisibility(lua_State* L) {
+    const auto* view = GetVisibilityInstance(GetInstance(L, 1, true)->m_id);
+    bool changed = false;
+    if (view && view->GetPlayerID() != PlayerTypes::NO_PLAYER) {
+        const auto other = Utility::GetPlayerID(L, 2);
+        if (other != PlayerTypes::NO_PLAYER)
+            changed = Context::Globals::EditPlayerVisibility().RemoveOutgoingVisibility(view->GetPlayerID(), other);
+    }
+    lua_pushboolean(L, changed);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cdee50
+int32 IPlayerVisibility::lGetNumRevealedHexes(lua_State* L) {
+    const auto* view = GetVisibilityInstance(GetInstance(L, 1, true)->m_id);
+    lua_pushnumber(L, view && view->GetPlayerID() != PlayerTypes::NO_PLAYER
+        ? Context::Globals::EditPlayerVisibility().EditVisibility(view->GetPlayerID()).GetNumRevealedHexes() : 0);
+    return 1;
 }
 
 } // namespace GameCore::Lua
