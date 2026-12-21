@@ -47,7 +47,9 @@ namespace GameCore::Unit::Operations {
 
 // Linux XP2 RVA 0x2da42e0
 MoveTo::MoveTo()
-    : BaseHandler(GetOperationHash()) {}
+{
+    m_uiOperationTypeHash = GetOperationHash();
+}
 
 } // namespace GameCore::Unit::Operations
 
