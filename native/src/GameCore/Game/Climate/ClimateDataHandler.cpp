@@ -8,6 +8,7 @@
 #include "GameCore/Definition/Terrain.hpp"
 #include "GameCore/DroughtID.hpp"
 #include "GameCore/Game/Climate/ClimateData.hpp"
+#include "GameCore/Game/Climate/NotificationData.hpp"
 #include "GameCore/Game/Climate/Drought.hpp"
 #include "GameCore/Game/Climate/Manager.hpp"
 #include "GameCore/Game/Climate/OneOff.hpp"
