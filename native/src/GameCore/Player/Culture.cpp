@@ -44,6 +44,9 @@
 #include "GameCore/Utilities/Functions.hpp"
 #include <algorithm>
 
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "EASTL/algorithm.h"
+
 namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2a75ba0
@@ -1032,6 +1035,52 @@ int TouristsAt(const eastl::vector<TourismLocation>& locations, int iPlotIndex) 
 // Linux XP2 RVA 0x2a79df0
 int Culture::GetTouristsAt(int iPlotIndex) const {
     return Detail::TouristsAt(m_aTourismLocations.get(), iPlotIndex);
+}
+
+// Linux XP2 RVA 0x2a79c70
+void Culture::AddTourismAtPlot(int plot, int tourism) {
+    const unsigned percent = 100u + GetPlayer().GetCulture().GetTourismModifier();
+    const int amount = static_cast<int>(percent * tourism) / 100;
+    auto first = m_aTourismLocations.edit().begin();
+    auto last = m_aTourismLocations.edit().end();
+    auto found = eastl::find_if(first, last, [plot](TourismLocation entry) {
+        return entry.m_iPlotIndex == plot;
+    });
+    if (found == m_aTourismLocations.edit().end()) {
+        TourismLocation entry;
+        entry.m_iPlotIndex = plot;
+        entry.m_iLifetimeTourism = amount;
+        entry.m_aTouristCounts.clear();
+        m_aTourismLocations.edit().push_back(entry);
+    } else {
+        found->m_iLifetimeTourism = static_cast<int>(static_cast<unsigned>(found->m_iLifetimeTourism) + amount);
+    }
+}
+
+// Linux XP2 RVA 0x2a78050
+bool Culture::HasCivicsFor(BuildingTypes type) const {
+    const auto& civics = Definitions::GetCivicDefinitions();
+    const auto* row = Definitions::GetBuildingDefinitions().At(static_cast<unsigned>(type));
+    if (!row) return false;
+    if (!row->GetPrereqCivic()) return true;
+    const auto hash = Utilities::MakeHash(row->GetPrereqCivic());
+    auto found = std::find_if(civics.begin(), civics.end(), [&hash](const Definition::Civic* const& civic) {
+        return civic->GetTypeHash() == hash;
+    });
+    return found == civics.end() || HasCivic(CivicTypes((*found)->GetCollectionIndex()));
+}
+
+// Linux XP2 RVA 0x2a78250
+bool Culture::HasCivicsFor(DistrictTypes type) const {
+    const auto& civics = Definitions::GetCivicDefinitions();
+    const auto* row = Definitions::GetDistrictDefinitions().At(static_cast<unsigned>(type));
+    if (!row) return false;
+    if (!row->GetPrereqCivic()) return true;
+    const auto hash = Utilities::MakeHash(row->GetPrereqCivic());
+    auto found = std::find_if(civics.begin(), civics.end(), [&hash](const Definition::Civic* const& civic) {
+        return civic->GetTypeHash() == hash;
+    });
+    return found == civics.end() || HasCivic(CivicTypes((*found)->GetCollectionIndex()));
 }
 
 } // namespace GameCore::Player

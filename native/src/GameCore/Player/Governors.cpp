@@ -34,6 +34,13 @@
 void GameCore::Player::Governors::Uninitialize() {
 }
 
+#include "GameCore/Reporting/Notification/Functions.hpp"
+#include "GameCore/Reporting/Notification/Type.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Influence.hpp"
+#include "GameCore/ParentPtr.inl"
+#include "RecycledIDContainer.inl"
+
 namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2b09560
@@ -167,6 +174,77 @@ void Governors::ChangeGovernorPoints(int iDelta) {
 void Governors::SetTitleConsidered(bool bConsidered) {
     m_bTitleConsidered = bConsidered;
     Processor::UpdateEndTurnBlockingState(*m_pPlayer);
+}
+
+// Linux XP2 RVA 0x2b0c5e0
+void Governors::NeutralizeGovernor(Governor::Instance* governor, int duration) {
+    if (governor) {
+        if (!HasGovernor(governor->GetType())) return;
+        if (governor->GetAssignedCity()) UnassignGovernor(governor, false, true);
+        governor->ChangeNeutralizedTurns(duration);
+    } else if (duration < 0) {
+        for (auto it = m_aPlayerGovernors.Begin(); it != m_aPlayerGovernors.End(); ++it)
+            UnassignGovernor(&*it, false, true);
+    }
+}
+
+// Linux XP2 RVA 0x2b0c790
+void Governors::HandleGovernorTitleMessaging() {
+    SetTitleConsidered(false);
+    m_pPlayer->GetID();
+    const bool appoint = CanAppoint();
+    const bool promote = CanPromote();
+    if (!appoint) {
+        if (promote) {
+            const auto id = m_pPlayer->GetID();
+            Reporting::Notification::Send(id, Reporting::Notification::Type(0xe713cfb6u));
+        }
+        return;
+    }
+    if (!promote) {
+        const int cities = static_cast<int>(m_pPlayer->GetCities().GetCount());
+        if (GetNumGovernors() >= cities) return;
+    }
+    const auto id = m_pPlayer->GetID();
+    Reporting::Notification::Send(id, Reporting::Notification::Type(promote ? 0x66b458a0u : 0x77af5297u));
+    Processor::UpdateEndTurnBlockingState(*m_pPlayer);
+}
+
+// Linux XP2 RVA 0x2b0c920
+bool Governors::HaveIdleGovernors() const {
+    const int cities = static_cast<int>(m_pPlayer->GetCities().GetCount());
+    int assigned = 0;
+    bool idle = false;
+    auto envoy = GovernorTypes::NO_GOVERNOR;
+    for (auto it = m_aPlayerGovernors.Begin(); it != m_aPlayerGovernors.End(); ++it) {
+        if (const auto* city = it->GetAssignedCity()) {
+            const auto owner = city->GetOwner();
+            if (owner == m_pPlayer->GetID()) ++assigned;
+        } else if (it->GetNeutralizedTurns() <= 0) {
+            idle = true;
+            if (it->IsGovernCityState()) envoy = it->GetType();
+        }
+    }
+    if (idle && cities > assigned) return true;
+    if (envoy == GovernorTypes::NO_GOVERNOR) return false;
+    for (auto* minor : Manager::GetInstance().GetAliveMinors()) {
+        if (!minor->GetInfluence().CanReceiveInfluence() ||
+            !m_pPlayer->GetDiplomacy().HasMet(minor->GetID())) continue;
+        for (const auto& city : minor->GetCities())
+            if (CanAssignGovernor(envoy, city.GetComponentID(), nullptr)) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2b0cbe0
+void Governors::ChangeNeutralizedIndefinitely(int delta) {
+    auto& count = m_iNeutralizedIndefinitely.edit();
+    count = static_cast<int>(static_cast<unsigned>(count) + delta);
+    for (auto it = m_aPlayerGovernors.Begin(); it != m_aPlayerGovernors.End(); ++it) {
+        Reporting::Event::Type event(0xcb6c9e05u);
+        const auto id = m_pPlayer->GetID();
+        Reporting::Event::Send(event, static_cast<int>(id), static_cast<int>(it->GetType()));
+    }
 }
 
 } // namespace GameCore::Player

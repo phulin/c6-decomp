@@ -60,6 +60,16 @@
 #include "GameCore/Player/Influence.hpp"
 #include "GameCore/Types/Functions.hpp"
 
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Reporting/Notification/Functions.hpp"
+#include "GameCore/Reporting/Notification/Type.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+
+namespace Localization { String Lookup(const char* key); }
+template<class T> Localization::String& operator<<(Localization::String&, T);
+
 namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2421780
@@ -888,6 +898,42 @@ void Diplomacy::Uninitialize() {
     m_cityReturnedHandle.Unsubscribe();
     m_playerConnectedHandle.Unsubscribe();
     m_blackboard.edit().Uninitialize();
+}
+
+// Linux XP2 RVA 0x2aa2e80
+void Diplomacy::DoWarWearinessDecay() {
+    for (auto* other : Manager::GetInstance().GetAliveMajors()) {
+        if (!HasMet(other->GetID()) || GetWarWearinessFrom(other->GetID()) <= 0) continue;
+        const bool war = IsAtWarWith(other->GetID());
+        const auto id = other->GetID();
+        const auto* parameters = Context::Globals::GetParameters();
+        const int decay = war ? parameters->WAR_WEARINESS_DECAY_TURN_AT_WAR()
+                              : parameters->WAR_WEARINESS_DECAY_TURN_AT_PEACE();
+        ChangeWarWearinessFrom(id, static_cast<int>(0u - decay), war ? "At War Decay" : "At Peace Decay");
+    }
+}
+
+// Linux XP2 RVA 0x2aaa920
+void Diplomacy::SetCanEnforceBorders(bool value) {
+    if (!(m_bCanEnforceBorders != value)) return;
+    m_bCanEnforceBorders = value;
+    for (auto* other : Manager::GetInstance().GetAlive()) {
+        const auto id = other->GetID();
+        if (id == GetPlayer().GetID() || !other->IsAlive()) continue;
+        PlotCoord plot;
+        if (!other->EditDiplomacy().ExpelFromTerritory(GetPlayer().GetID(), ExpelReason::BORDER_CLOSED, &plot))
+            continue;
+
+        Localization::String message, summary;
+        summary = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_BORDERS_NOW_ENFORCED_SUMMARY"));
+        summary << GetPlayer().GetName();
+        message = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_BORDERS_NOW_ENFORCED_MESSAGE"));
+        message << GetPlayer().GetName();
+        const auto recipient = other->GetID();
+        Reporting::Notification::Send(recipient, Reporting::Notification::Type(0x84ad28f0u), plot, message, summary);
+    }
+    Reporting::Event::Type event(0x52e2805cu);
+    Reporting::Event::Send(event, static_cast<int>(GetPlayer().GetID()), !value);
 }
 
 } // namespace GameCore::Player
