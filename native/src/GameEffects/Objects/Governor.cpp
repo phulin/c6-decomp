@@ -22,7 +22,7 @@ namespace GameEffects::Objects {
 
 // Linux XP2 RVA 0x23ec3a0
 GameCore::Player::ComponentID Governor::GetCityComponentId() const {
-    const auto* city = GetCity();
+    const auto* city = Governor::GetCity();
     return city ? city->GetComponentID() : GameCore::Player::ComponentID{};
 }
 
@@ -44,23 +44,23 @@ namespace GameEffects::Objects {
 
 // Linux XP2 RVA 0x23ebce0
 const GameCore::City::Instance * Governor::GetCity() const {
-    auto* player = GetPlayer();
-    auto* governor = GetGovernor();
+    auto* player = Governor::GetPlayer();
+    auto* governor = Governor::GetGovernor();
     if (!player || !governor) return nullptr;
     return GameCore::Player::Governors::Get(player).GetAssignedCity(governor);
 }
 
 // Linux XP2 RVA 0x23ec200
 const GameCore::Governor::Instance * Governor::GetGovernor() const {
-    auto* player = GetPlayer();
+    auto* player = Governor::GetPlayer();
     if (!player) return nullptr;
     return GameCore::Player::Governors::Get(player).GetGovernor(m_Governor.GetID());
 }
 
 // Linux XP2 RVA 0x23ec280
 GameCore::City::Instance * Governor::EditCity() {
-    auto* player = EditPlayer();
-    auto* governor = EditGovernor();
+    auto* player = Governor::EditPlayer();
+    auto* governor = Governor::EditGovernor();
     if (!player || !governor) return nullptr;
     return GameCore::Player::Governors::Edit(player).EditAssignedCity(governor);
 }
@@ -72,7 +72,7 @@ GameCore::Player::Instance * Governor::EditPlayer() {
 
 // Linux XP2 RVA 0x23ec300
 GameCore::Governor::Instance * Governor::EditGovernor() {
-    auto* player = EditPlayer();
+    auto* player = Governor::EditPlayer();
     if (!player) return nullptr;
     return GameCore::Player::Governors::Edit(player).EditGovernor(m_Governor.GetID());
 }
@@ -89,13 +89,13 @@ GameCore::Player::ComponentID Governor::GetGovernorComponentId() const {
 
 // Linux XP2 RVA 0x23ec4b0
 GameCore::GovernorTypes Governor::GetGovernorType() const {
-    const auto* governor = GetGovernor();
+    const auto* governor = Governor::GetGovernor();
     return governor ? governor->GetType() : GameCore::GovernorTypes(-1);
 }
 
 // Linux XP2 RVA 0x23ec620
 const GameCore::Player::List * Governor::GetTeamPlayers() const {
-    const auto team = GetTeam();
+    const auto team = Governor::GetTeam();
     return team == GameCore::TeamTypes(-1) ? nullptr : GameCore::Context::Globals::GetPlayerManager().GetTeamPlayers(team);
 }
 
@@ -106,19 +106,31 @@ GameEffects::ModifierObjectTypeId Governor::GetTypeId() const {
 
 // Linux XP2 RVA 0x23ebd30
 IModifierObjectInterface* Governor::QueryInterface(const ModifierObjectTypeId& type, bool report) {
-    if (type == IGovernorInterface::GetInterfaceTypeId())
+    constexpr ModifierObjectInterfaceTypeId governorId =
+        {0xc58ed836, 0x370a, 0x4e08, {0x8a, 0x5b, 0x03, 0x23, 0xb6, 0x31, 0xb4, 0xb6}};
+    if (type == governorId)
         return static_cast<IGovernorInterface*>(this);
-    if (type == ICityInterface::GetInterfaceTypeId())
+    constexpr ModifierObjectInterfaceTypeId cityId =
+        {0xde7bb784, 0x1e7f, 0x4245, {0x95, 0xd5, 0x51, 0x72, 0x02, 0xf0, 0xcb, 0x64}};
+    if (type == cityId)
         return static_cast<ICityInterface*>(this);
-    if (type == IGameInterface::GetInterfaceTypeId())
+    constexpr ModifierObjectInterfaceTypeId gameId =
+        {0x8c5f89f4, 0x5cf8, 0x4ded, {0xa5, 0xc4, 0xdc, 0xbc, 0x1c, 0x2f, 0x51, 0x4b}};
+    if (type == gameId)
         return static_cast<IGameInterface*>(this);
-    if (type == IPlayerInterface::GetInterfaceTypeId())
+    constexpr ModifierObjectInterfaceTypeId playerId =
+        {0x3bca4c49, 0xf422, 0x44ae, {0x8a, 0x10, 0x85, 0x7b, 0x3e, 0xce, 0xfd, 0x3a}};
+    if (type == playerId)
         return static_cast<IPlayerInterface*>(this);
-    if (type == IPlotInterface::GetInterfaceTypeId())
+    constexpr ModifierObjectInterfaceTypeId plotId =
+        {0xb653a88b, 0x121d, 0x43af, {0x89, 0x17, 0x2e, 0xad, 0xa2, 0xd3, 0x9f, 0x84}};
+    if (type == plotId)
         return static_cast<IPlotInterface*>(this);
-    if (type == ITeamInterface::GetInterfaceTypeId())
+    constexpr ModifierObjectInterfaceTypeId teamId =
+        {0x211ebd46, 0x7dba, 0x4f44, {0x83, 0xd8, 0x2c, 0xe4, 0xc7, 0x00, 0xd5, 0x69}};
+    if (type == teamId)
         return static_cast<ITeamInterface*>(this);
-    if (report) Logging::ObjectDoesNotSupportInterface(ToString(), type);
+    if (report) Logging::ObjectDoesNotSupportInterface(Governor::ToString(), type);
     return nullptr;
 }
 
