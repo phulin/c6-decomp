@@ -51,7 +51,8 @@ HeroKillWeakerUnit::HeroKillWeakerUnit() : m_iRange(1) {
     m_bEndsTurn = false;
     m_bOneUsePerTurn = true;
     m_iMovesCost = 1;
-    if (const auto* command = Definitions::GetUnitCommandDefinitions().Find(m_uiCommandTypeHash)) {
+    const auto* command = Definitions::GetUnitCommandDefinitions().Find(m_uiCommandTypeHash);
+    if (command) {
         m_iRange = static_cast<int>(command->GetProperty(0x9b2c6706u));
     }
     Initialize();
