@@ -1,4 +1,8 @@
 #include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Units.hpp"
+#include "GameCore/Unit/Instance.inl"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/AdjustUnitCombatCapture.hpp"
 #include "GameCore/Unit/CombatModifiers.hpp"
@@ -22,6 +26,22 @@ bool AdjustUnitCombatCapture::Initialize(const GameEffects::EffectParameters & p
     m_bCanCaptureCombatUnits = args.GetBooleanValue("CanCapture", false);
     m_eCapturedUnitType = GameCore::UnitTypes(args.GetDefinitionIndex(
         "UnitType", GameCore::Definitions::GetUnitDefinitions(), -1));
+    return true;
+}
+
+// Linux XP2 RVA 0x2355d80
+bool AdjustUnitCombatCapture::Apply(GameEffects::UnitReference object) {
+    object->EditCombatModifiers().SetCaptureCombatUnits(m_bCanCaptureCombatUnits);
+    m_eCapturedUnitType = GameCore::Context::Globals::GetPlayer(object->GetOwner()).GetUnits().GetBuildUnit(m_eCapturedUnitType);
+    if (m_eCapturedUnitType != GameCore::UnitTypes(-1))
+        object->EditCombatModifiers().SetCapturedCombatUnitType(m_eCapturedUnitType);
+    return true;
+}
+
+// Linux XP2 RVA 0x2355df0
+bool AdjustUnitCombatCapture::Remove(GameEffects::UnitReference object) {
+    object->EditCombatModifiers().SetCaptureCombatUnits(!m_bCanCaptureCombatUnits);
+    object->EditCombatModifiers().SetCapturedCombatUnitType(GameCore::UnitTypes(-1));
     return true;
 }
 
