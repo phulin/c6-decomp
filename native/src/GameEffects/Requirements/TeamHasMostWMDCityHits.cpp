@@ -11,6 +11,7 @@
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IGameInterface.hpp"
 #include "GameEffects/ITeamInterface.hpp"
+#include <algorithm>
 
 namespace GameEffects::Requirements {
 
@@ -35,6 +36,31 @@ void TeamHasMostWMDCityHits::OnWMDDirectCityHitsChanged(const GameCore::Player::
 TeamHasMostWMDCityHits::~TeamHasMostWMDCityHits() {
     m_OnGameTurnIncrementedEventHandle.Unsubscribe();
     m_OnWMDDirectCityHitsChangedEventHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23959f0
+unsigned int TeamHasMostWMDCityHits::CountTeamScore(const GameCore::Player::List* teamMembers) const {
+    unsigned int total = 0;
+    if (teamMembers) {
+        std::for_each(teamMembers->begin(), teamMembers->end(),
+            // Linux XP2 RVA 0x2409540
+            [&total](const GameCore::Player::Instance* player) { total += player->GetScore(); });
+    }
+    return total;
+}
+
+// Linux XP2 RVA 0x2395a70
+GameCore::PlayerTypes TeamHasMostWMDCityHits::FindLowestPlayerID(const GameCore::Player::List* teamMembers) const {
+    auto lowest = GameCore::PlayerTypes(-1);
+    if (teamMembers) {
+        std::for_each(teamMembers->begin(), teamMembers->end(),
+            // Linux XP2 RVA 0x2409560
+            [&lowest](const GameCore::Player::Instance* player) {
+                if (lowest == GameCore::PlayerTypes(-1) || static_cast<int>(player->GetID()) < static_cast<int>(lowest))
+                    lowest = player->GetID();
+            });
+    }
+    return lowest;
 }
 
 // Linux XP2 RVA 0x2395820
