@@ -12,6 +12,8 @@
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "FixedPointT.inl"
+#include "String/BasicT.inl"
 
 namespace GameEffects::Effects {
 
@@ -31,7 +33,7 @@ bool AdjustDistrictYieldBasedOnAppeal::Initialize(const GameEffects::EffectParam
     m_iYieldChange = args.GetNumericValue("YieldChange", 0).AsInt();
     m_District = GameCore::DistrictTypes(
         args.GetDefinitionIndex("DistrictType", GameCore::Definitions::GetDistrictDefinitions(), UINT32_MAX));
-    m_Description = args.GetStringValue("Description", "").c_str();
+    m_Description = GameCore::LocalizationString(args.GetStringValue("Description", "").c_str());
     return true;
 }
 
