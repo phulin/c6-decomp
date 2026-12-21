@@ -470,6 +470,12 @@ def _render(record, records, problems, parents, anonymous):
             problems.append(dict(name=owner, reason="inferred nonthrowing operation constructor",
                                  witness="0x2d95600, 0x2d94cf0, 0x2d97110"))
             decl = "BaseHandler() noexcept;"
+        if owner == "GameCore::Unit::Operations::PreOperationState" and decl == "PreOperationState();":
+            # Just two enum stores. Node transfers control to it without
+            # an unwind path to destroy the already constructed Operation.
+            problems.append(dict(name=owner, reason="inferred nonthrowing pre-operation state constructor",
+                                 witness="0x2da3390, 0x2da30b0"))
+            decl = "PreOperationState() noexcept;"
         if owner == "TrackedValue" and 0x2128a20 in addresses:
             problems.append(dict(name=owner, reason="inferred default arguments",
                                  witness="0x2b87a70, 0x2b882b0"))

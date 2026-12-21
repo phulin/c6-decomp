@@ -3,7 +3,7 @@
 namespace GameCore::Unit::Operations {
 
 // Linux XP2 RVA 0x2da3390
-PreOperationState::PreOperationState()
+PreOperationState::PreOperationState() noexcept
     : eActivity(UnitActivityTypes(-1)), eAutomation(UnitAutomateTypes(-1)) {}
 
 } // namespace GameCore::Unit::Operations
