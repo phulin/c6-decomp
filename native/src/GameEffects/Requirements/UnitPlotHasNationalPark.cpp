@@ -16,6 +16,10 @@
 #include "GameCore/Player/UnitID.hpp"
 #include "GameEffects/IPlotInterface.hpp"
 #include "GameCore/Map/Instance.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/Instance.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -33,6 +37,30 @@ UnitPlotHasNationalPark::~UnitPlotHasNationalPark() {
 // Linux XP2 RVA 0x23f4520
 const char* UnitPlotHasNationalPark::GetTypeName() {
     return "REQUIREMENT_UNIT_PLOT_HAS_NATIONAL_PARK";
+}
+
+// Linux XP2 RVA 0x23f4540
+bool UnitPlotHasNationalPark::OnInitialize(const GameEffects::RequirementParameters& parameters) {
+    GameEffects::ArgumentProcessor arguments(parameters);
+    m_bSameOwner = arguments.GetBooleanValue("SameOwner", false);
+    m_MinDistance = arguments.GetNumericValue("MinDistance", FixedPointT<8>(1)).AsInt();
+    m_MaxDistance = arguments.GetNumericValue("MaxDistance", FixedPointT<8>(1)).AsInt();
+
+    auto& signals = parameters.GameEffects.GetSignals();
+    auto onNationalParkChanged = [this](GameCore::PlayerTypes player, GameCore::PlotCoord plot) {
+        OnNationalParkBuiltOrDestroyed(player, plot);
+    };
+    m_NationalParkConstructedEventHandle = signals.OnNationalParkConstructed.Subscribe(
+        // Linux XP2 RVA 0x241ac60
+        onNationalParkChanged);
+    m_NationalParkDestroyedEventHandle = signals.OnNationalParkDestroyed.Subscribe(onNationalParkChanged);
+    m_OnUnitMovedEventHandle = signals.OnUnitMoved.Subscribe(
+        // Linux XP2 RVA 0x241ad60
+        [this](GameCore::Unit::Instance* unit, const GameCore::PlotCoord& from,
+               const GameCore::PlotCoord& to) {
+            OnUnitMoved(unit, from, to);
+        });
+    return true;
 }
 
 // Linux XP2 RVA 0x23f4a60
