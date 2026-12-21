@@ -65,7 +65,7 @@ const GameCore::City::Instance * Emergency::GetCity() const {
 
 // Linux XP2 RVA 0x23eb440
 GameCore::Player::ComponentID Emergency::GetCityComponentId() const {
-    if (const auto* city = GetCity()) return city->GetComponentID();
+    if (const auto* city = Emergency::GetCity()) return city->GetComponentID();
     return {};
 }
 
@@ -84,7 +84,7 @@ IModifierObjectInterface* Emergency::QueryInterface(const ModifierObjectTypeId& 
         return static_cast<IPlayerInterface*>(this);
     if (type == ICityInterface::GetInterfaceTypeId())
         return static_cast<ICityInterface*>(this);
-    if (report) Logging::ObjectDoesNotSupportInterface(ToString(), type);
+    if (report) Logging::ObjectDoesNotSupportInterface(Emergency::ToString(), type);
     return nullptr;
 }
 
