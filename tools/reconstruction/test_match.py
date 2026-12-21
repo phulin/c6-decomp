@@ -425,6 +425,57 @@ class MatcherTest(unittest.TestCase):
                 self.image.functions[other] = [target._replace(value=0x3010)]
             self.assertEqual(self.check().status, "unresolved")
 
+    def test_matching_closure_groups_require_all_bodies_and_consistent_numbering(self):
+        name = "_ZZN4Game4InitEvEN3$_0C2ERKS_"
+        first = Symbol(name, 2, 3, 0, 1)
+        second = first._replace(name=name.replace("$_0", "$_1"), section=4)
+        x = first._replace(name=name.replace("3$_0", "5$_110"), value=0x3000)
+        y = second._replace(name=name.replace("3$_0", "5$_111"), value=0x3010)
+        self.external = Symbol("", 3, 3, 0, 0)
+        self.obj.locals = {3: [first], 4: [second]}
+        self.obj.sections = [SimpleNamespace(name=".text", kind=1)] * 5
+        self.obj.literal = lambda s: None
+        self.obj.functions = {second.name: [second], first.name: [first]}
+        self.obj.relocations.update({3: [], 4: []})
+        self.image.vtables = {}
+        self.obj.code = lambda s: self.code if s == self.candidate else b"\xc3"
+        self.image.code = lambda s: self.original if s == self.sym else b"\xc3"
+        self.image.functions = {y.name: [y], x.name: [x]}
+        self.assertEqual(self.resolve(PC32, x.value).status, "relocated")
+        self.assertEqual(self.resolve(PC32, y.value).status, "different")
+        self.obj.code = lambda s: self.code if s == self.candidate else b"\x90" if s == second else b"\xc3"
+        self.assertEqual(self.resolve(PC32, x.value).status, "unresolved")
+        self.obj.code = lambda s: self.code if s == self.candidate else b"\xc3"
+        del self.image.closures
+        z = y._replace(name=y.name.replace("111", "112"))
+        self.image.functions = {x.name: [x], z.name: [z]}
+        self.assertEqual(self.resolve(PC32, x.value).status, "unresolved")
+
+    def test_identical_callback_tables_need_a_complete_verified_group(self):
+        table = Symbol("_ZTVNSt3__110__function6__funcI3$_0EE", 1, 3, 0, 88)
+        twin = table._replace(name=table.name.replace("$_0", "$_1"), section=4)
+        first = table._replace(name=table.name.replace("3$_0", "4$_90"), value=0x3000)
+        second = twin._replace(name=twin.name.replace("3$_1", "4$_91"), value=0x3060)
+        peers = [second, first]
+        self.obj.vtables = {table.name: [table], twin.name: [twin]}
+
+        def resolve():
+            return closure_table(self.image, self.obj, table, peers, {}, 0)
+
+        def verified(image, obj, local, targets, aliases, depth):
+            return [(t, {}) for t in targets]
+
+        with patch("match_elf.closure_table_matches", side_effect=verified):
+            address, proof = resolve()
+            self.assertEqual(address, first.value)
+            self.assertEqual(proof["closure_group_size"], 2)
+            del self.obj.vtables[twin.name]
+            self.assertIsNone(resolve())
+            self.obj.vtables[twin.name] = [twin]
+        with patch("match_elf.closure_table_matches", side_effect=lambda *args:
+                   [] if args[2] == twin else verified(*args)):
+            self.assertIsNone(resolve())
+
     def test_closure_wrapper_moves_argument_then_calls_operator(self):
         name = "_ZNSt3__128__invoke_void_return_wrapperIvE6__callIJRZ4InitE3$_1EE"
         wrapper = Symbol(name, 2, 3, 0, 11)
