@@ -295,6 +295,8 @@ def _render(record, records, problems, parents, anonymous):
         "GameCore::Map::Plot::CityAttributes": [
             ("GameCore::Cache::Map::Plot::Instance", "0x27f8670"),
             ("GameCore::Map::CityPlots", "0x2a41900")],
+        "GameCore::Congress::Discussion": [("Manager", "0x2c4dbf0")],
+        "GameCore::Congress::Policy": [("Manager", "0x2c4dbf8")],
         "GameCore::Game::CivicNode": [("Culture", "0x2977270")],
         "GameCore::Player::Instance": [("Processor", "0x2b5ae01, 0x2b5ae0d")],
         "GameCore::Game::TechNode": [("Techs", "0x2a2c3a0")],
@@ -456,6 +458,12 @@ def _render(record, records, problems, parents, anonymous):
     for (visibility, decl), addresses in methods.items():
         markers = "".join(f"// XP2 declaration {address:#x}\n" for address in sorted(addresses))
         decl = re.sub(r"typename (\w+::\*)", r"\1", decl)
+        # The area boundary initializer stores four edge sentinels. The final
+        # tail call in Area::Instance has no cleanup for either live vector.
+        if owner == "GameCore::Map::Area::Boundaries" and 0x2cec430 in addresses:
+            problems.append(dict(name=owner, reason="inferred nonthrowing area boundary constructor",
+                                 witness="0x2cec430, 0x2d013b9"))
+            decl = "Boundaries() noexcept;"
         # The base constructor only stores the vptr. RangeAttack then sets the
         # command hash. Its factory has no unwind cleanup, unlike MakeParameters
         # in the same translation unit with the same placement delete available.
