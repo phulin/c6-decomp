@@ -19,6 +19,17 @@ python3 -B tools/reconstruction/match.py --calibrate -j 4
 python3 -B -m unittest discover -s tools/reconstruction -p test_match.py
 ~~~
 
+The default comparison profile is `O1-noalias`, Clang 6 with `-O1 -fno-strict-aliasing`.
+Use `--profile O1` to reproduce the earlier plain `-O1` comparisons.
+The full catalog at fbce13503 matched 59,150 of 80,794 addresses with plain
+`-O1` and 60,025 with strict aliasing disabled, with no losses. Of the 875
+new matches, 869 came from registry code. At 0x243de00, for example, XP2
+increments the stored vector end pointer after writing the new element.
+Plain `-O1` reuses the register holding the previous pointer instead.
+This comparison is evidence for the compiler setting. It cannot establish
+the exact original build flags. Each profile scores the whole catalog
+independently.
+
 Use `--file` for every registered address in a source, or `--all` to
 refresh the registered tree in `target/reconstruction/match/registered.json`.
 These modes count missing symbols as failures and keep comparing other bodies.
@@ -271,7 +282,7 @@ remain uncertain. All profiles use C++17, libc++ 6, PIC and EASTL 3.05.02.
 | Oz | 195 | 198 |
 | Any tested profile | 322 | 331 |
 
-O1 is the default. O2-restricted disables ordinary inlining, vectorization,
+O1 was the baseline for this calibration. O2-restricted disables ordinary inlining, vectorization,
 loop unrolling and strict aliasing. It matched the same 274 addresses as
 O1 after the fixes. O2-neg5, which sets the LLVM inline threshold to -5,
 matched 66 of the 136 validation addresses compared with 52 for O1.
