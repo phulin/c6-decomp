@@ -7,7 +7,7 @@ namespace GameCore::Cache::Unit {
 
 // Linux XP2 RVA 0x27b09d0
 bool Experience::HasPromotion(GameCore::UnitPromotionTypes ePromotion) const {
-    const auto index = static_cast<unsigned int>(ePromotion);
+    const int index = static_cast<int>(ePromotion);
     return index < m_kValues.m_abHasPromotion.size() && m_kValues.m_abHasPromotion[index];
 }
 
@@ -52,9 +52,17 @@ namespace GameCore::Cache::Unit {
 
 // Linux XP2 RVA 0x28015e0
 void Experience::GetPromotions(GameCore::Cache::Unit::Experience::PromotionTypeArray & kPromotions) const {
-    for (unsigned int i = 0; i < m_kValues.m_abHasPromotion.size(); ++i)
-        if (m_kValues.m_abHasPromotion[i])
-            kPromotions.push_back(static_cast<GameCore::UnitPromotionTypes>(i));
+    const auto* promotions = m_kValues.m_abHasPromotion.begin();
+    const auto* promotionsEnd = m_kValues.m_abHasPromotion.end();
+    if (promotions != promotionsEnd) {
+        const auto count = promotionsEnd - promotions;
+        std::size_t i = 0;
+        do {
+            if (promotions[i])
+                kPromotions.push_back(static_cast<GameCore::UnitPromotionTypes>(i));
+            ++i;
+        } while (i != count);
+    }
 }
 
 } // namespace GameCore::Cache::Unit
