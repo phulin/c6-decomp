@@ -359,6 +359,39 @@ class MatcherTest(unittest.TestCase):
         result = coverage({"0x2000": "direct"}, [], self.image, {"a.cpp": self.obj}, {})
         self.assertEqual(result["counts"], {"ambiguous": 1})
 
+    def test_catalog_requires_a_verified_reference_and_unique_static_helper(self):
+        name = "_ZL6helperv"
+        self.obj.functions = {name: [self.candidate._replace(name=name, info=2)]}
+        peer = self.sym._replace(name=name, info=2)
+        self.image.functions = {name: [peer]}
+        objects = {"a.cpp": self.obj}
+        addresses = {"0x2000": "direct"}
+        proof = dict(symbol=name, kind="function", address="0x2000", references={})
+        rows = [dict(rva="0x3000", status="different", evidence={3: proof})]
+
+        def score():
+            return coverage(addresses, rows, self.image, objects, {})["counts"]
+
+        self.assertEqual(score(), {"exact": 1})
+        self.image.functions[name].append(peer._replace(value=0x4000))
+        self.assertEqual(score(), {"missing": 1})
+        self.image.functions[name].pop()
+        proof["address"] = "0x4000"
+        self.assertEqual(score(), {"missing": 1})
+        proof["address"] = "0x2000"
+        objects["b.cpp"] = SimpleNamespace(functions=self.obj.functions, relocations={2: []},
+                                            code=lambda _: b"\xc3")
+        self.assertEqual(score(), {"mixed": 1})
+
+    def test_catalog_checks_lambda_copy_and_destructor_bodies(self):
+        for suffix in ("C2ERKS4_", "D2Ev"):
+            name = "_ZZN4Game4InitEvEN3$_1" + suffix
+            peer = name.replace("3$_1", "5$_100")
+            self.obj.functions = {name: [self.candidate._replace(name=name, info=2)]}
+            self.image.functions = {peer: [self.sym._replace(name=peer, info=2)]}
+            result = coverage({"0x2000": "direct"}, [], self.image, {"a.cpp": self.obj}, {})
+            self.assertEqual(result["counts"], {"exact": 1})
+
     def test_catalog_verifies_renumbered_callback_body_and_scope(self):
         local = "_ZZN4Game4InitEvENK3$_1clEi"
         peer = local.replace("3$_1", "5$_100")
