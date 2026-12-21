@@ -8,7 +8,7 @@ import unittest
 from unittest.mock import patch
 
 from match import brief_differences, callback_diagnostics, candidate_aliases, identify, summarize
-from match_catalog import coverage
+from match_catalog import coverage, factory_context
 from match_build import ROOT, inline_overlay
 from match_diff import difference
 from match_elf import (GOTPCREL, PC32, PLT32, Elf, Image, Object, Relocation, Symbol, abi_peer,
@@ -304,6 +304,17 @@ class MatcherTest(unittest.TestCase):
     def test_wrong_file_type(self):
         with self.assertRaises(ValueError):
             Elf(b"not an object", 1)
+
+    def test_factory_context_only_includes_existing_product_sources(self):
+        with TemporaryDirectory() as root:
+            source = Path(root) / "native/src/GameEffects/Effects/Example.cpp"
+            source.parent.mkdir(parents=True)
+            source.touch()
+            text = ('#include "GameEffects/Effects/Example.hpp"\n'
+                    '#include "GameEffects/Effects/Other.hpp"\n'
+                    '#include "GameEffects/Factories/EffectFactory.inl"\n')
+            self.assertEqual(factory_context(Path(root), text),
+                             '#include "GameEffects/Effects/Example.cpp"\n' + text)
 
     def test_catalog_counts_unique_addresses_and_preserves_registered_failures(self):
         registered = [dict(rva="0x2000", status="different"), dict(rva="0x3000", status="exact")]

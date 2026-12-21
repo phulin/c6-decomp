@@ -37,7 +37,7 @@ bool EffectFactory<EffectType>::GetSupportsRemove() const { return true; }
 // Linux XP2 template EffectFactory.Create
 template<class EffectType>
 ModifierEffectReference EffectFactory<EffectType>::Create(const EffectParameters& parameters) {
-    return CreateInitialized<EffectType>(parameters);
+    return CreateInitialized<EffectType, ModifierEffectReference>(parameters);
 }
 
 // Linux XP2 template EffectFactory.ValidateDefinition
