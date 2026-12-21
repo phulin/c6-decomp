@@ -38,47 +38,6 @@ EmergencyTradeRoutes::~EmergencyTradeRoutes() {
     m_OnFakeTradeRoutesClearedEventHandle.Unsubscribe();
 }
 
-// Linux XP2 RVA 0x239d3a0
-bool EmergencyTradeRoutes::GetItems(ModifierObjectReferenceList& items) {
-    auto& manager = GameCore::Emergency::Manager::Edit();
-    auto& players = GameCore::Player::Manager::GetInstance();
-    const auto& trade = GameCore::Trade::Manager::Get();
-    auto* owner = GetOwner()->QueryInterface<IEmergencyInterface>();
-    if (!owner) return true;
-    auto* emergency = manager.EditEmergency(owner->GetEmergency());
-    if (!emergency) return true;
-    if (emergency->GetTarget() == GameCore::PlayerTypes::NO_PLAYER) return true;
-    auto* target = players.EditValidPlayer(emergency->GetTarget());
-    size_t count = target ? target->GetTrade().CountOutgoingRoutes() : 0;
-    for (auto it = emergency->GetMemberPlayers(); it != emergency->GetMemberPlayersEnd(); ++it)
-        if (auto* member = players.EditValidPlayer(*it)) count += member->GetTrade().CountOutgoingRoutes();
-    items.reserve(count + trade.CountTempRoutes());
-    if (target) {
-        for (const auto& city : target->GetCities()) {
-            city.GetTrade().IterateOutgoingRoutes(
-                // Linux XP2 RVA 0x240d0d0
-                [&items](const GameCore::Trade::Route& route) { items.push_back(MakeObject(&route)); });
-        }
-    }
-    for (auto it = emergency->GetMemberPlayers(); it != emergency->GetMemberPlayersEnd(); ++it) {
-        auto* member = players.EditValidPlayer(*it);
-        if (!member) continue;
-        for (const auto& city : member->GetCities()) {
-            city.GetTrade().IterateOutgoingRoutes(
-                // Linux XP2 RVA 0x240d200
-                [&items](const GameCore::Trade::Route& route) { items.push_back(MakeObject(&route)); });
-        }
-    }
-    trade.IterateTempRoutes(
-        // Linux XP2 RVA 0x240d330
-        [&](const GameCore::Trade::Route& route) {
-            const auto origin = route.GetOriginCity();
-            if (emergency->ContainsPlayerID(origin.GetOwner()))
-                items.push_back(MakePotentialTradeRouteObject(origin, route.GetDestinationCity()));
-        });
-    return true;
-}
-
 // Linux XP2 RVA 0x239d0c0
 bool EmergencyTradeRoutes::OnInitialize(const CollectionParameters& parameters) {
     auto& signals = parameters.GameEffects.GetSignals();
@@ -95,19 +54,63 @@ bool EmergencyTradeRoutes::OnInitialize(const CollectionParameters& parameters) 
     m_OnTradeRouteRemovedEventHandle = signals.OnTradeRouteEnded.Subscribe(
         // Linux XP2 RVA 0x240cdf0
         [this](GameCore::Player::Instance*, GameCore::Player::Instance*,
-               const GameCore::Player::CityID& start, const GameCore::Player::CityID& end, bool) {
+               GameCore::Player::CityID start, GameCore::Player::CityID end, bool) {
             OnTradeRouteRemoved(start, end);
         });
     m_OnFakeTradeRouteRemovedEventHandle = signals.OnPotentialTradeRouteEnded.Subscribe(
         // Linux XP2 RVA 0x240cf10
         [this](GameCore::Player::Instance*, GameCore::Player::Instance*,
-               const GameCore::Player::CityID& start, const GameCore::Player::CityID& end) {
+               GameCore::Player::CityID start, GameCore::Player::CityID end) {
             OnPotentialTradeRouteRemoved(start, end);
         });
     m_OnFakeTradeRoutesClearedEventHandle = signals.OnPotentialTradeRoutesCleared.Subscribe(
         // Linux XP2 RVA 0x240cff0
         [this]() {
-            Invalidate();
+            SimpleCollection::Invalidate();
+        });
+    return true;
+}
+
+// Linux XP2 RVA 0x239d3a0
+bool EmergencyTradeRoutes::GetItems(ModifierObjectReferenceList& items) {
+    auto& manager = GameCore::Emergency::Manager::Edit();
+    auto& players = GameCore::Player::Manager::GetInstance();
+    const auto& trade = GameCore::Trade::Manager::Get();
+    auto* owner = GetOwner()->QueryInterface<IEmergencyInterface>();
+    if (!owner) return true;
+    auto* emergency = manager.EditEmergency(owner->GetEmergency());
+    if (!emergency) return true;
+    if (emergency->GetTarget() == GameCore::PlayerTypes::NO_PLAYER) return true;
+    auto* target = players.EditValidPlayer(emergency->GetTarget());
+    uint count = target ? target->GetTrade().CountOutgoingRoutes() : 0;
+    for (auto it = emergency->GetMemberPlayers(); it != emergency->GetMemberPlayersEnd(); ++it)
+        if (auto* member = players.EditValidPlayer(*it)) count += member->GetTrade().CountOutgoingRoutes();
+    count += trade.CountTempRoutes();
+    items.reserve(count);
+    if (target) {
+        const auto& cities = target->GetCities();
+        for (auto it = cities.begin(); it != cities.end(); it++) {
+            it->GetTrade().IterateOutgoingRoutes(
+                // Linux XP2 RVA 0x240d0d0
+                [&items](const GameCore::Trade::Route& route) { items.emplace_back(MakeObject(&route)); });
+        }
+    }
+    for (auto it = emergency->GetMemberPlayers(); it != emergency->GetMemberPlayersEnd(); ++it) {
+        auto* member = players.EditValidPlayer(*it);
+        if (!member) continue;
+        const auto& cities = member->GetCities();
+        for (auto city = cities.begin(); city != cities.end(); city++) {
+            city->GetTrade().IterateOutgoingRoutes(
+                // Linux XP2 RVA 0x240d200
+                [&items](const GameCore::Trade::Route& route) { items.emplace_back(MakeObject(&route)); });
+        }
+    }
+    trade.IterateTempRoutes(
+        // Linux XP2 RVA 0x240d330
+        [&](const GameCore::Trade::Route& route) {
+            const auto origin = route.GetOriginCity();
+            if (emergency->ContainsPlayerID(origin.GetOwner()))
+                items.emplace_back(MakePotentialTradeRouteObject(route.GetOriginCity(), route.GetDestinationCity()));
         });
     return true;
 }
@@ -120,7 +123,7 @@ void EmergencyTradeRoutes::OnTradeRouteAdded(const GameCore::Player::CityID& ori
     const auto* emergency = manager.GetEmergency(owner->GetEmergency());
     if (emergency && (emergency->ContainsPlayerID(origin.GetOwner()) ||
                       emergency->ContainsPlayerID(destination.GetOwner())))
-        AddItem(MakeTradeRouteObject(origin, destination));
+        SimpleCollection::AddItem(MakeTradeRouteObject(origin, destination));
 }
 
 // Linux XP2 RVA 0x239d7d0
@@ -131,7 +134,7 @@ void EmergencyTradeRoutes::OnTradeRouteRemoved(const GameCore::Player::CityID& o
     const auto* emergency = manager.GetEmergency(owner->GetEmergency());
     if (emergency && (emergency->ContainsPlayerID(origin.GetOwner()) ||
                       emergency->ContainsPlayerID(destination.GetOwner())))
-        RemoveItem(MakeTradeRouteObject(origin, destination));
+        SimpleCollection::RemoveItem(MakeTradeRouteObject(origin, destination));
 }
 
 // Linux XP2 RVA 0x239d8a0
@@ -142,7 +145,7 @@ void EmergencyTradeRoutes::OnPotentialTradeRouteAdded(const GameCore::Player::Ci
     const auto* emergency = manager.GetEmergency(owner->GetEmergency());
     if (emergency && (emergency->ContainsPlayerID(origin.GetOwner()) ||
                       emergency->ContainsPlayerID(destination.GetOwner())))
-        AddItem(MakePotentialTradeRouteObject(origin, destination));
+        SimpleCollection::AddItem(MakePotentialTradeRouteObject(origin, destination));
 }
 
 // Linux XP2 RVA 0x239d970
@@ -153,7 +156,7 @@ void EmergencyTradeRoutes::OnPotentialTradeRouteRemoved(const GameCore::Player::
     const auto* emergency = manager.GetEmergency(owner->GetEmergency());
     if (emergency && (emergency->ContainsPlayerID(start.GetOwner()) ||
                       emergency->ContainsPlayerID(end.GetOwner())))
-        RemoveItem(MakePotentialTradeRouteObject(start, end));
+        SimpleCollection::RemoveItem(MakePotentialTradeRouteObject(start, end));
 }
 
 } // namespace GameEffects::Collections
