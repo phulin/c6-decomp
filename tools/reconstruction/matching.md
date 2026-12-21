@@ -51,13 +51,19 @@ addresses in `docs/functions/*.tsv`. Registrations outside that set are
 counted separately. Registered rows retain their chosen source and result.
 For other addresses the matcher checks global and weak function definitions
 in all native translation units and the same template instantiations as
-the native archive. The catalog also compares local lambda call operators
-by enclosing function and full signature. Both sides must have the same
-number of operators with a single consistent shift in lambda numbering.
-If several operators share a signature, every pair must match in full,
+the native archive. The catalog also compares local lambda call operators,
+constructors and destructors by enclosing function and full signature. Both
+sides must have the same
+number of methods with a single consistent shift in lambda numbering.
+If several methods share a signature, every pair must match in full,
 including all relocations. An incomplete or inconsistent group is
-ambiguous. The report records the original operator as `peer` alongside
+ambiguous. The report records the original method as `peer` alongside
 the emitted `linkage`. Source markers never select a candidate.
+
+A local helper with a unique mangled name in XP2 can also count when
+a registered method references it through a verified relocation. The
+matcher rechecks the helper body and all its relocations in every object
+that emits it. A helper can match even when its caller differs.
 
 The comparison includes concrete GameEffects methods
 in their factory units to reproduce the visibility of definitions in

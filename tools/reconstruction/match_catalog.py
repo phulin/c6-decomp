@@ -60,10 +60,11 @@ def catalog(root):
 
 
 def callbacks(functions):
-    """Group local lambda operators by enclosing function and full signature."""
+    """Group local lambda methods by enclosing function and full signature."""
     groups = defaultdict(list)
     for name, symbols in functions.items():
-        if name.startswith("_ZZ") and (key := closure_key(name)) and "$_clE" in key:
+        if (name.startswith("_ZZ") and (key := closure_key(name))
+                and any(part in key for part in ("$_clE", "$_C2E", "$_D2E"))):
             groups[key].extend(sym for sym in symbols if sym.info == 2 and sym.size)
     return groups
 
@@ -93,16 +94,34 @@ def scan_callbacks(image, obj, source, originals, aliases, wanted, copies):
                 copies[hex(target.value)].append(entry)
 
 
-def scan(image, objects, aliases, wanted):
+def referenced_helpers(registered):
+    """Collect local callees independently verified while resolving relocations."""
+    pending = [row.get("evidence", {}) for row in registered]
+    while pending:
+        for proof in pending.pop().values():
+            if proof["kind"] != "function" or "references" not in proof:
+                continue
+            pending.append(proof["references"])
+            name = proof["symbol"]
+            if name.startswith("_Z") and "$_" not in name and "peer" not in proof:
+                yield name, proof["address"]
+
+
+def scan(image, objects, aliases, wanted, registered):
     """Compare every emitted copy instead of choosing a favorable weak definition."""
     copies = defaultdict(list)
     originals_by_callback = callbacks(image.functions)
+    helpers = set(referenced_helpers(registered))
     for source, obj in objects.items():
         scan_callbacks(image, obj, source, originals_by_callback, aliases, wanted, copies)
         for name, symbols in obj.functions.items():
-            if not any(sym.info in (18, 34) for sym in symbols):  # global or weak function
-                continue
             originals = image.functions.get(name, ())
+            if not any(sym.info in (18, 34) for sym in symbols):
+                # Require a unique XP2 local, a verified call reference, and
+                # recompare every emitted copy, even in other source files.
+                if (len(originals) != 1 or originals[0].info != 2
+                        or (name, hex(originals[0].value)) not in helpers):
+                    continue
             for orig in originals:
                 address = hex(orig.value)
                 if address not in wanted:
@@ -130,7 +149,7 @@ def collapse(copies):
 
 def coverage(addresses, registered, image, objects, aliases):
     scored = {row["rva"]: row["status"] for row in registered}
-    copies = scan(image, objects, aliases, addresses.keys() - scored.keys())
+    copies = scan(image, objects, aliases, addresses.keys() - scored.keys(), registered)
     groups = defaultdict(Counter)
     results = []
     for address, mapping in addresses.items():
