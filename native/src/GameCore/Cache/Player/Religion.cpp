@@ -15,7 +15,7 @@ namespace GameCore::Cache::Player {
 
 // Linux XP2 RVA 0x27e55e0
 Religion::Religion(GameCore::Cache::Player::Instance * pkPlayer)
-    : m_pkPlayer(pkPlayer), m_FaithYield(true, {}, {}) {}
+    : m_pkPlayer(pkPlayer), m_FaithYield(true, 0, 0) {}
 
 // Linux XP2 RVA 0x27e5880
 void Religion::Update(const GameCore::Cache::PlayerReligion::EventStream::Entry & kEventData, bool) {
