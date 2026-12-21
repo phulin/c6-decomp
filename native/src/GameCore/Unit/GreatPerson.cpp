@@ -26,9 +26,9 @@ bool GreatPerson::IsGreatPerson() const {
 GameCore::GreatPersonClassTypes GreatPerson::GetClass() const { return m_eClass; }
 
 // Linux XP2 RVA 0x2c19550
-GreatPerson::GreatPerson()
-    : m_pUnit(nullptr), m_eIndividual(GreatPersonIndividualTypes(-1)),
-      m_eClass(GreatPersonClassTypes(-1)), m_iActionCharges(0) {}
+GreatPerson::GreatPerson() : m_pUnit(nullptr) {
+    Reset();
+}
 
 // Linux XP2 RVA 0x2c19570
 void GreatPerson::Reset() {
