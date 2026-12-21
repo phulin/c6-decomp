@@ -26,6 +26,17 @@ class MigrationTest(unittest.TestCase):
         result, = member_signatures([record])
         self.assertEqual(result["functions"], [f"auto {name}::operator[](int) -> int (*&)(int);"])
 
+    def test_allocator_instantiates_observed_shared_pointer_overloads(self):
+        target = "std::__1::shared_ptr<GameEffects::IRequirementSet>"
+        owner = f"GameEffects::Memory::Allocator<{target} >"
+        construct = dict(kind="method", name=f"construct<{target}, const {target} &>", type="void",
+                         rvas=[0x244fe60], const=False,
+                         params=[dict(type=target + " *"), dict(type="const " + target + " &")])
+        record = dict(name=owner, members=[construct, dict(construct, name="Allocator")])
+        result, = member_signatures([record])
+        self.assertEqual(result["functions"], [
+            f"void {owner}::{construct['name']}({target} *, const {target} &);"])
+
     def test_tracked_access_and_direct_store(self):
         field = dict(kind="field", offset=32, type="FAutoVariable<int, A>", name="m_count")
         value = dict(type="int", offset=16)

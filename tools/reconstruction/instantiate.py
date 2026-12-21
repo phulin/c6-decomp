@@ -40,6 +40,7 @@ def factories(tree, batch_size=32):
 
 
 FAMILIES = {
+    "GameEffects::Memory::Allocator": ("GameEffects/Memory/Allocator.inl",),
     "GameCore::AutoRegister": ("GameCore/Message/Handle.hpp", "GameCore/AutoRegister.inl"),
     "GameCore::ParentPtr": ("GameCore/ParentPtr.inl",),
     "GameCore::Optional": ("FixedPointT.inl", "String/BasicT.inl", "GameCore/Optional.inl"),
@@ -74,7 +75,7 @@ FAMILIES = {
 # These containers have type-dependent operations. A quest unique_ptr
 # cannot use the copy initializer. Some queue elements have no equality
 # operator. Instantiate only operations observed in XP2.
-MEMBERS = {"GameCore::IndexList", "GameCore::Utilities::Queue",
+MEMBERS = {"GameEffects::Memory::Allocator", "GameCore::IndexList", "GameCore::Utilities::Queue",
            "GameCore::Utilities::WeightedVector"}
 
 
@@ -83,9 +84,14 @@ def member_signatures(records):
         owner = item["name"]
         if owner.partition("<")[0] not in MEMBERS or not owner.endswith(">"):
             continue
+        allocator = owner.startswith("GameEffects::Memory::Allocator<")
+        if allocator and not owner.startswith("GameEffects::Memory::Allocator<std::__1::shared_ptr<GameEffects::"):
+            continue
         functions = set()
         for m in item["members"]:
             if m["kind"] != "method" or m.get("artificial") or not m.get("rvas"):
+                continue
+            if allocator and not m["name"].startswith(("construct<", "destroy<")):
                 continue
             if m["name"].startswith("DoReset<"):
                 # Instantiated by Reset, with the matching SFINAE overload.
@@ -149,6 +155,8 @@ def instances(tree, batch_size=32):
     with (tree / "instances.jsonl").open() as stream:
         for row in map(json.loads, stream):
             if row["owner"] in FAMILIES:
+                if row["owner"] == "GameEffects::Memory::Allocator" and not methods.get(row["name"]):
+                    continue
                 # Read-only blackboard observations cannot instantiate the
                 # mutating operations of BlackboardVector<const T>.
                 if row["owner"].startswith("GameCore::AI::BehaviorTree::") and "<const " in row["name"]:
