@@ -40,7 +40,7 @@ void CityHasGovernorWithXTitles::OnGovernorPromoted(const GameCore::Governor::In
 void CityHasGovernorWithXTitles::OnGovernorEstablished(
     const GameCore::Governor::Instance *,
     const GameCore::City::Instance * city) {
-    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
+    const auto* view = SimpleRequirement::GetSubject()->QueryInterface<ICityInterface>();
     const auto* subject = view ? view->GetCity() : nullptr;
     if (subject && subject->GetComponentID() == city->GetComponentID()) Invalidate();
 }
@@ -49,7 +49,7 @@ void CityHasGovernorWithXTitles::OnGovernorEstablished(
 void CityHasGovernorWithXTitles::OnGovernorRemoved(
     const GameCore::Governor::Instance *,
     const GameCore::City::Instance * city) {
-    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
+    const auto* view = SimpleRequirement::GetSubject()->QueryInterface<ICityInterface>();
     const auto* subject = view ? view->GetCity() : nullptr;
     if (subject && subject->GetComponentID() == city->GetComponentID()) Invalidate();
 }

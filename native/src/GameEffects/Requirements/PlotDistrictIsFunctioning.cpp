@@ -35,7 +35,7 @@ void PlotDistrictIsFunctioning::GetTypeInfo(GameEffects::TypeInfo& info) {
 
 // Linux XP2 RVA 0x23c6030
 void PlotDistrictIsFunctioning::OnDistrictUpdated(const GameEffects::DistrictReference & district) {
-    const auto* view = GetSubject()->QueryInterface<IPlotInterface>();
+    const auto* view = SimpleRequirement::GetSubject()->QueryInterface<IPlotInterface>();
     if (view && view->GetPlotLocation() == district->GetLocation()) Invalidate();
 }
 

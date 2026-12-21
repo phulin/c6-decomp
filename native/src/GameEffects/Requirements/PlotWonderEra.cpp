@@ -35,7 +35,7 @@ void PlotWonderEra::OnBuildingConstructed(
     const GameCore::BuildingTypes eBuilding) {
     const auto& buildings = GameCore::Definitions::GetBuildingDefinitions();
     if (!buildings.At(static_cast<uint32_t>(eBuilding))->IsIsWonder()) return;
-    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
+    const auto* view = SimpleRequirement::GetSubject()->QueryInterface<ICityInterface>();
     const auto* subject = view ? view->GetCity() : nullptr;
     if (subject && subject->GetOwner() == city->GetOwner()) Invalidate();
 }
@@ -46,7 +46,7 @@ void PlotWonderEra::OnBuildingDestroyed(
     const GameCore::BuildingTypes eBuilding) {
     const auto& buildings = GameCore::Definitions::GetBuildingDefinitions();
     if (!buildings.At(static_cast<uint32_t>(eBuilding))->IsIsWonder()) return;
-    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
+    const auto* view = SimpleRequirement::GetSubject()->QueryInterface<ICityInterface>();
     const auto* subject = view ? view->GetCity() : nullptr;
     if (subject && subject->GetOwner() == city->GetOwner()) Invalidate();
 }

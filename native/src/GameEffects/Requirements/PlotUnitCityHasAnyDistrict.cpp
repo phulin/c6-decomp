@@ -48,7 +48,7 @@ void PlotUnitCityHasAnyDistrict::OnUnitMoved(
     GameCore::Unit::Instance * pUnit,
     const GameCore::PlotCoord &,
     const GameCore::PlotCoord &) {
-    const auto* subject = GetSubject()->TryQueryInterface<IUnitInterface>();
+    const auto* subject = SimpleRequirement::GetSubject()->TryQueryInterface<IUnitInterface>();
     if (subject && subject->GetUnitComponentId() == pUnit->GetComponentID()) Invalidate();
 }
 

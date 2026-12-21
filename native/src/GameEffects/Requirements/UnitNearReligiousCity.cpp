@@ -61,9 +61,9 @@ void UnitNearReligiousCity::OnUnitMoved(
     GameCore::Unit::Instance * pUnit,
     const GameCore::PlotCoord &,
     const GameCore::PlotCoord &) {
-    const auto* context = GetContext()->TryQueryInterface<IUnitInterface>();
+    const auto* context = SimpleRequirement::GetContext()->TryQueryInterface<IUnitInterface>();
     if (context && context->GetUnitComponentId() == pUnit->GetComponentID()) Invalidate();
-    const auto* subject = GetSubject()->TryQueryInterface<IUnitInterface>();
+    const auto* subject = SimpleRequirement::GetSubject()->TryQueryInterface<IUnitInterface>();
     if (subject && subject->GetUnitComponentId() == pUnit->GetComponentID()) Invalidate();
 }
 

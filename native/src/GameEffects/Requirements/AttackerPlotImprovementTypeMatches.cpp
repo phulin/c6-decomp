@@ -43,7 +43,7 @@ const char* AttackerPlotImprovementTypeMatches::GetTypeName() {
 void AttackerPlotImprovementTypeMatches::OnImprovementConstructedOrDestroyed(
     const GameCore::Map::Plot::Instance * plot,
     GameCore::ImprovementTypes) {
-    const auto* view = GetSubject()->QueryInterface<IPlotInterface>();
+    const auto* view = SimpleRequirement::GetSubject()->QueryInterface<IPlotInterface>();
     const auto* subject = view ? view->GetPlot() : nullptr;
     if (subject && subject->GetIndex() == plot->GetIndex()) SetState(true);
 }

@@ -36,7 +36,7 @@ PlayerIncomeLead::~PlayerIncomeLead() {
 
 // Linux XP2 RVA 0x2385da0
 void PlayerIncomeLead::OnTurnStarted(const GameCore::Player::Instance * player) {
-    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* context = SimpleRequirement::GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
     if (context->GetID() == player->GetID()) Invalidate();
 }
 
