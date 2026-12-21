@@ -199,34 +199,34 @@ void Instance::Enact() {
 // Linux XP2 RVA 0x2c69b30
 void Instance::RemoveExpiredItems() {
     auto* log = Manager::GetLogFile();
-    bool removed = false;
     bool signaled = false;
+    bool removed = false;
     for (auto it = m_Items.begin(); it != m_Items.end();) {
-        if (!(*it)->IsExpired()) {
-            ++it;
-            continue;
-        }
-        if (log) {
-            if (!removed) {
-                log->Message("Turn %d, Removing expired Deal Items from id %d for player %d and %d",
-                             Game::GetInstance().GetCurrentGameTurn(), GetID(), GetPlayer1(), GetPlayer2());
+        if ((*it)->IsExpired()) {
+            if (log) {
+                if (!removed) {
+                    log->Message("Turn %d, Removing expired Deal Items from id %d for player %d and %d",
+                                 Game::GetInstance().GetCurrentGameTurn(), GetID(), GetPlayer1(), GetPlayer2());
+                }
+                String::Buffer<512, String::ASCII> description;
+                (*it)->MakeLoggingDescription(description.GetBufferWriter(), description.GetBufferSize());
+                log->Message(", Removing expired Deal Item %s", description.c_str());
             }
-            String::Buffer<512, String::ASCII> description;
-            (*it)->MakeLoggingDescription(description.GetBufferWriter(), description.GetBufferSize());
-            log->Message(", Removing expired Deal Item %s", description.c_str());
+            if (Game::DiplomaticRelations::Get().IsAtWar((*it)->GetFromPlayer(), (*it)->GetToPlayer()) && !signaled) {
+                const bool fromStarted = Game::DiplomaticRelations::Get().StartedWarWith(
+                    (*it)->GetFromPlayer(), (*it)->GetToPlayer());
+                auto& signal = Game::GetInstance().GetSignals().OnDealItemReneged;
+                if (fromStarted)
+                    signal.Dispatch((*it)->GetFromPlayer(), (*it)->GetToPlayer(), **it);
+                else
+                    signal.Dispatch((*it)->GetToPlayer(), (*it)->GetFromPlayer(), **it);
+                signaled = true;
+            }
+            it = RemoveItem(it);
+            removed = true;
+        } else {
+            ++it;
         }
-        if (Game::DiplomaticRelations::Get().IsAtWar((*it)->GetFromPlayer(), (*it)->GetToPlayer()) && !signaled) {
-            const bool fromStarted = Game::DiplomaticRelations::Get().StartedWarWith(
-                (*it)->GetFromPlayer(), (*it)->GetToPlayer());
-            auto& signal = Game::GetInstance().GetSignals().OnDealItemReneged;
-            if (fromStarted)
-                signal.Dispatch((*it)->GetFromPlayer(), (*it)->GetToPlayer(), **it);
-            else
-                signal.Dispatch((*it)->GetToPlayer(), (*it)->GetFromPlayer(), **it);
-            signaled = true;
-        }
-        it = RemoveItem(it);
-        removed = true;
     }
 }
 
