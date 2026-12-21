@@ -97,7 +97,13 @@ void IGame::Register(lua_State* L) {
 // Linux XP2 RVA 0x2cb3ba0
 int32 IGame::lGetObjectFromComponentID(lua_State* L) {
     Player::ComponentID key;
-    return ::Lua::Details::Get(L, &key, 1) && Utility::PushObject(L, key) ? 1 : 0;
+    int result = 1;
+    if (!::Lua::Details::Get(L, &key, 1)) goto failed;
+    if (!Utility::PushObject(L, key)) goto failed;
+    return result;
+failed:
+    result = 0;
+    return result;
 }
 
 // Linux XP2 RVA 0x2cb3cc0
@@ -243,9 +249,10 @@ int32 IGame::lGetComponentID(lua_State* L) {
 // Linux XP2 RVA 0x2cb2c80
 int32 IGame::lGetRandNum(lua_State* L) {
     auto* game = GetInstance(L, 1);
-    const auto limit = static_cast<unsigned short>(lua_tointeger(L, 1));
+    const int limit = lua_tointeger(L, 1);
     const char* reason = lua_tostring(L, 2);
-    lua_pushinteger(L, game && limit ? game->GetRandNum(limit, reason) : 0);
+    lua_pushinteger(L, game && static_cast<unsigned int>(static_cast<unsigned short>(limit))
+        ? game->GetRandNum(static_cast<unsigned short>(limit), reason) : 0);
     return 1;
 }
 
@@ -314,19 +321,16 @@ int32 IGame::lIsDefeatEnabled(lua_State* L) {
     return 1;
 }
 
-static int gameRuleType(lua_State* L) {
-    switch (lua_type(L, 2)) {
-    case 3: return lua_tointeger(L, 2);
-    case 4: return int(Utilities::MakeHash(lua_tostring(L, 2)));
-    default: luaL_error(L, "Invalid argument type.  Expected number or string.");
-    }
-    return -1;
-}
-
 // Linux XP2 RVA 0x2cb2ee0
 int32 IGame::lGetDefeatRequirements(lua_State* L) {
     const auto owner = PlayerTypes(luaL_checkinteger(L, 1));
-    const auto type = DefeatTypes(gameRuleType(L));
+    int typeValue = -1;
+    switch (lua_type(L, 2)) {
+    case 3: typeValue = lua_tointeger(L, 2); break;
+    case 4: typeValue = int(Utilities::MakeHash(lua_tostring(L, 2))); break;
+    default: luaL_error(L, "Invalid argument type.  Expected number or string.");
+    }
+    const auto type = DefeatTypes(typeValue);
     const auto set = GetInstance(L, 1)->GetVictoryManager().GetDefeatRequirements(type, owner);
     lua_pushinteger(L, set ? set->GetInstanceId() : -1);
     return 1;
@@ -335,7 +339,13 @@ int32 IGame::lGetDefeatRequirements(lua_State* L) {
 // Linux XP2 RVA 0x2cb2fc0
 int32 IGame::lGetVictoryRequirements(lua_State* L) {
     const auto owner = TeamTypes(luaL_checkinteger(L, 1));
-    const auto type = VictoryTypes(gameRuleType(L));
+    int typeValue = -1;
+    switch (lua_type(L, 2)) {
+    case 3: typeValue = lua_tointeger(L, 2); break;
+    case 4: typeValue = int(Utilities::MakeHash(lua_tostring(L, 2))); break;
+    default: luaL_error(L, "Invalid argument type.  Expected number or string.");
+    }
+    const auto type = VictoryTypes(typeValue);
     const auto set = GetInstance(L, 1)->GetVictoryManager().GetVictoryRequirements(type, owner);
     lua_pushinteger(L, set ? set->GetInstanceId() : -1);
     return 1;
@@ -346,7 +356,7 @@ int32 IGame::lGetWinningTeam(lua_State* L) {
     const auto team = GetInstance(L, 1)->GetVictoryManager().GetWinningTeam();
     const auto type = GetInstance(L, 1)->GetVictoryManager().GetWinningVictoryType();
     if (int(team) == -1) return 0;
-    if (L->m_apistack.alloc_top - L->m_apistack.top < 2)
+    if (L->m_apistack.top + 2 > L->m_apistack.alloc_top)
         L->m_callStack.growApiStack(L, 2);
     lua_pushinteger(L, int(team));
     lua_pushinteger(L, int(type));
