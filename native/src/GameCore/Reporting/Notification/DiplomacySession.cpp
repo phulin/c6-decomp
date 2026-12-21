@@ -189,21 +189,24 @@ bool DiplomacySession::IsExpired() const {
                 type, Diplomacy::Statement::Groups::Group(0x54a5044))) return true;
     }
     const auto* value = m_kParameters.FindVariant(0xbaef29be);
-    if (value && uint(*value) == 0x84e9dc8a) {
-        auto* statement = Diplomacy::Manager::Create(Diplomacy::Statement::Types::Type(0x84e9dc8a));
-        if (statement) {
-            statement->FromVariants(m_kParameters);
-            const auto& data = static_cast<Diplomacy::Statement::MakeDeal*>(statement)->GetDealData();
-            if (data.GetSize()) {
-                Diplomacy::Deal::ValidationResult result;
-                {
-                    Diplomacy::Deal::Instance deal;
-                    deal.FromVariants(data);
-                    GetLock();
-                    result = deal.IsValid(nullptr);
-                    ReleaseLock();
+    if (value) {
+        const auto statementType = Diplomacy::Statement::Types::Type(uint(*value));
+        if (statementType == Diplomacy::Statement::Types::Type(0x84e9dc8a)) {
+            auto* statement = Diplomacy::Manager::Create(statementType);
+            if (statement) {
+                statement->FromVariants(m_kParameters);
+                const auto& data = static_cast<Diplomacy::Statement::MakeDeal*>(statement)->GetDealData();
+                if (data.GetSize()) {
+                    Diplomacy::Deal::ValidationResult result;
+                    {
+                        Diplomacy::Deal::Instance deal;
+                        deal.FromVariants(data);
+                        GetLock();
+                        result = deal.IsValid(nullptr);
+                        ReleaseLock();
+                    }
+                    if (result != Diplomacy::Deal::ValidationResult::VALID) return true;
                 }
-                if (result != Diplomacy::Deal::ValidationResult::VALID) return true;
             }
         }
     }
