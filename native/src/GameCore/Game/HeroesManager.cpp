@@ -35,8 +35,28 @@
 #include "GameCore/Unit/Hero.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Operations/Fortify.hpp"
+#include "FAutoVariableAccess.inl"
+#include "GameCore/Player/ComponentID.hpp"
 
 namespace GameCore::Game {
+
+// Linux XP2 RVA 0x2655220
+void HeroesManager::Initialize(Game::IInstance* parent) {
+    m_pkParent = parent;
+    Player::ComponentID id(PlayerTypes::NO_PLAYER, 0, Player::ComponentID::GAME_HEROESMANAGER);
+    m_syncArchive.SetID(id.GetBits());
+    Reset();
+    SubscribeToSignals();
+    InitializeLogging();
+}
+
+// Linux XP2 RVA 0x2655da0
+void HeroesManager::Uninitialize() {
+    m_syncArchive.SetID(0xffffffffu);
+    m_abHeroClaimPlayers.edit().clear();
+    m_abValidHeroClasses.edit().clear();
+    UnsubscribeFromSignals();
+}
 
 uint HeroesManager::ms_uiComponentIndex = ~0u;
 uint HeroesManager::ms_uiComponentID = 0;

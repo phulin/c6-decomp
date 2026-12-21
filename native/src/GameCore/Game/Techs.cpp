@@ -25,6 +25,12 @@
 
 namespace GameCore::Game {
 
+// Linux XP2 RVA 0x2a2c8b0
+void Techs::Initialize(Game::IInstance* parent) {
+    m_pkParent = parent;
+    ClearTechs();
+}
+
 uint Techs::ms_uiComponentIndex = ~0u;
 uint Techs::ms_uiComponentID = 0;
 

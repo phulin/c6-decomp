@@ -15,8 +15,30 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/Governor.hpp"
+#include "GameCore/Definition/SecretSociety.hpp"
 
 namespace GameCore::Game {
+
+// Linux XP2 RVA 0x2dcc260
+void SecretSocietyManager::Initialize(Game::IInstance* parent) {
+    m_pkParent = parent;
+    Reset();
+    SubscribeToSignals();
+    InitializeLogging();
+}
+
+// Linux XP2 RVA 0x2dcd970
+void SecretSocietyManager::OnGovernorAppointed(const Governor::Instance* governor) {
+    if (!governor) return;
+    for (const auto* society : Definitions::GetSecretSocietyDefinitions()) {
+        if (!society || !society->GetGovernorReference()) continue;
+        const auto type = static_cast<SecretSocietyTypes>(society->GetCollectionIndex());
+        const auto required = static_cast<GovernorTypes>(society->GetGovernorReference()->GetCollectionIndex());
+        if (required == governor->GetType()) JoinSociety(governor->GetOwner(), type);
+    }
+}
 
 uint SecretSocietyManager::ms_uiComponentIndex = ~0u;
 uint SecretSocietyManager::ms_uiComponentID = 0;

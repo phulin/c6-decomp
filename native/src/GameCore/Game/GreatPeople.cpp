@@ -19,8 +19,30 @@
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Utilities/WeightedVector.hpp"
+#include "FAutoVariableAccess.inl"
 
 namespace GameCore::Game {
+
+// Linux XP2 RVA 0x29ceb50
+void GreatPeople::UnsubscribeFromSignals() {
+    m_onGreatPersonPointsChanged.Unsubscribe();
+    m_onGameEraChanged.Unsubscribe();
+    m_onPlayerChangeEra.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x29ceb80
+bool GreatPeople::IsClassAvailable(GreatPersonClassTypes type) const {
+    const auto* person = GetAvailablePerson(type);
+    return person && person->IsValid();
+}
+
+// Linux XP2 RVA 0x29cf880
+void GreatPeople::CheckLapsedClaims() {
+    for (const auto& person : m_vPresentTimeline.edit()) {
+        if (person.IsValid() && person.m_eClaimant != PlayerTypes::NO_PLAYER)
+            RecruitPerson(person.m_eClaimant, person.m_eIndividual);
+    }
+}
 
 uint GreatPeople::ms_uiComponentIndex = ~0u;
 uint GreatPeople::ms_uiComponentID = 0;
