@@ -643,14 +643,16 @@ void Eras::Reset() {
 // Linux XP2 RVA 0x2996430
 int Eras::GetCurrentEraMinimumEndTurn() const {
     int endTurn = 0;
-    if (GetCurrentEraStartTurn() < 0) return endTurn;
-    const auto* era = Definitions::GetEraDefinitions().At(static_cast<unsigned>(GetCurrentEra()));
-    if (!era) return endTurn;
-    const auto* xp1 = Definitions::GetEra_XP1Definitions().Find(era->GetEraTypeHash());
-    if (!xp1) return endTurn;
-    if (!xp1->GetGameEraMinimumTurns().IsValid()) return endTurn;
-    const int duration = Rules::Economic::Get().AdjustForGameSpeed(xp1->GetGameEraMinimumTurns().Get());
-    endTurn = GetCurrentEraStartTurn() + duration;
+    if (GetCurrentEraStartTurn() >= 0) {
+        const auto* era = Definitions::GetEraDefinitions().At(static_cast<unsigned>(GetCurrentEra()));
+        if (era) {
+            const auto* xp1 = Definitions::GetEra_XP1Definitions().Find(era->GetEraTypeHash());
+            if (xp1 && xp1->GetGameEraMinimumTurns().IsValid()) {
+                const int duration = Rules::Economic::Get().AdjustForGameSpeed(xp1->GetGameEraMinimumTurns().Get());
+                endTurn = GetCurrentEraStartTurn() + duration;
+            }
+        }
+    }
     return endTurn;
 }
 
@@ -695,14 +697,14 @@ void Eras::DoTurn() {
         if (GetCurrentEra() == EraTypes::NO_ERA) SetCurrentEra(first);
     }
     if (GetCurrentEra() == Rules::Era::Get().GetLastEra()) return;
-    if (m_iNextEraCountdown.get() == -1 && IsReadyForTransition()) {
+    if (m_iNextEraCountdown == -1 && IsReadyForTransition()) {
         m_iNextEraCountdown = Context::Globals::GetParameters()->NEXT_ERA_TURN_COUNTDOWN();
         for (auto player : Context::Globals::GetPlayerManager().GetAliveMajorIDs()) {
             if (player != PlayerTypes::NO_PLAYER)
                 Reporting::Event::Send(Reporting::Event::Type(0xa47d34e3u), static_cast<int>(player), m_iNextEraCountdown.get());
         }
     }
-    if (m_iNextEraCountdown.get() < 0 || m_iNextEraCountdown.edit()-- > 0) return;
+    if (m_iNextEraCountdown.get() < 0 || m_iNextEraCountdown-- > 0) return;
     m_iNextEraCountdown = -1;
     const auto previous = GetCurrentEra();
     const auto next = Rules::Era::Get().GetNextEra(GetCurrentEra());
