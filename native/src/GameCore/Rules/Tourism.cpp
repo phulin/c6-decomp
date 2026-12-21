@@ -12,6 +12,10 @@
 
 namespace GameCore::Rules {
 
+static constexpr int iThreeDieSixProb[] = {
+    0, 0, 0, 1, 3, 6, 10, 15, 21, 25, 27, 27, 25, 21, 15, 10, 6, 3, 1
+};
+
 // Linux XP2 RVA 0x2bf28a0
 int Tourism::GetTourismBombValueBuilding(BuildingTypes type) {
     const auto* building = Definitions::GetBuildingDefinitions().Find(static_cast<uint>(type));
@@ -39,9 +43,8 @@ int Tourism::ComputeDieRollModifier(const Unit::Instance* band, const PlotCoord&
 
 // Linux XP2 RVA 0x2bf3a70
 int Tourism::GetNumRollsForResult(int low, int high) {
-    static constexpr int counts[] = {0, 0, 0, 1, 3, 6, 10, 15, 21, 25, 27, 27, 25, 21, 15, 10, 6, 3, 1};
     int sum = 0;
-    for (int roll = low; roll <= high; ++roll) sum += counts[roll];
+    for (int roll = low; roll <= high; ++roll) sum += iThreeDieSixProb[roll];
     return sum;
 }
 
@@ -55,13 +58,16 @@ eastl::vector<int> Tourism::GetResultsArray(const Unit::Instance* band, const Pl
     eastl::vector<int> weights;
     weights.resize(results.GetCount(), 0);
     int previous = 19;
-    for (const auto* row : results) {
+    for (auto it = results.begin(), end = results.end(); it != end; ++it) {
         const int modifier = ComputeDieRollModifier(band, location);
-        const int threshold = static_cast<int>(static_cast<uint>(row->GetBaseProbability()) - modifier);
-        const int high = previous - 1;
-        const int minimum = static_cast<int>(results.GetCount() + 2 - row->GetCollectionIndex());
-        previous = std::max(minimum, std::min(high, threshold));
-        weights[row->GetCollectionIndex()] = GetNumRollsForResult(previous, high);
+        int threshold = static_cast<int>(static_cast<uint>((*it)->GetBaseProbability()) - modifier);
+        previous -= 1;
+        const int high = previous;
+        if (threshold > high) threshold = high;
+        const int minimum = static_cast<int>(results.GetCount() + 2 - (*it)->GetCollectionIndex());
+        if (threshold < minimum) threshold = minimum;
+        previous = threshold;
+        weights[(*it)->GetCollectionIndex()] = GetNumRollsForResult(previous, high);
     }
     return weights;
 }
