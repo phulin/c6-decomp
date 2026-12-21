@@ -24,9 +24,6 @@ bool CombatOtherPlayerIsHuman::OnInitialize(const GameEffects::RequirementParame
     return true;
 }
 
-// Linux XP2 RVA 0x2377d40
-CombatOtherPlayerIsHuman::~CombatOtherPlayerIsHuman() = default;
-
 // Linux XP2 RVA 0x2377d60
 RequirementState CombatOtherPlayerIsHuman::Test() {
     const auto* context = GetContext()->QueryInterface<IPlayerInterface>();

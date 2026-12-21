@@ -21,9 +21,6 @@ bool GameIsMultiplayer::OnInitialize(const GameEffects::RequirementParameters &)
     return true;
 }
 
-// Linux XP2 RVA 0x237a350
-GameIsMultiplayer::~GameIsMultiplayer() = default;
-
 // Linux XP2 RVA 0x237a370
 RequirementState GameIsMultiplayer::Test() {
     const auto* view = GetContext()->QueryInterface<IGameInterface>();
