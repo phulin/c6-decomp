@@ -1,8 +1,24 @@
+#include "GameCore/City/Districts.hpp"
+#include "GameCore/ParentPtr.inl"
+
+namespace GameCore::City {
+
+// Linux XP2 RVA 0x2886de0
+const GameCore::City::Instance & Districts::GetCity() const {
+    return *m_pCity;
+}
+
+// Linux XP2 RVA 0x2886e90
+GameCore::City::Instance & Districts::EditCity() {
+    return *m_pCity;
+}
+
+} // namespace GameCore::City
+
 #include "Types/Vector.inl"
 #include "GameCore/City/CManager.hpp"
 #include "GameCore/Map/Plot/CityAttributes.hpp"
 #include "GameCore/Definition/Utility.hpp"
-#include "GameCore/ParentPtr.inl"
 #include "GameCore/Rules/Movement/Functions.hpp"
 #include "GameCore/Rules/Movement/Instance.hpp"
 #include "GameCore/Rules/Districts/Functions.hpp"
@@ -16,7 +32,6 @@
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definitions/Functions.hpp"
-#include "GameCore/City/Districts.hpp"
 #include "AutoVariableString.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/District/Instance.hpp"
@@ -42,16 +57,6 @@ void Districts::Initialize(GameCore::City::Instance * pCity) {
 // Linux XP2 RVA 0x2884c20
 void Districts::InitializeLists() {
     Definitions::GetDistrictDefinitions().GetCount();
-}
-
-// Linux XP2 RVA 0x2886de0
-const GameCore::City::Instance & Districts::GetCity() const {
-    return *m_pCity;
-}
-
-// Linux XP2 RVA 0x2886e90
-GameCore::City::Instance & Districts::EditCity() {
-    return *m_pCity;
 }
 
 // Linux XP2 RVA 0x285fa70
