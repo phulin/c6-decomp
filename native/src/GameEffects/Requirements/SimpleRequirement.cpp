@@ -5,6 +5,7 @@
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IRequirementDefinition.hpp"
 #include "GameEffects/Memory/Allocator.inl"
+#include "GameCore/Message/Signal.inl"
 
 #include <sstream>
 
@@ -56,7 +57,7 @@ void SimpleRequirement::Invalidate() { SetState(true); }
 // Linux XP2 RVA 0x233adc0
 bool SimpleRequirement::GetProgress(int & current, int & total) const {
     total = 1;
-    current = IsMet();
+    current = SimpleRequirement::IsMet();
     return true;
 }
 
@@ -64,6 +65,8 @@ bool SimpleRequirement::GetProgress(int & current, int & total) const {
 GameEffects::RequirementState SimpleRequirement::Inverse(GameEffects::RequirementState state) {
     switch (state) {
     case GameEffects::RequirementState::NotMet: return GameEffects::RequirementState::Met;
+    case GameEffects::RequirementState::Met: return GameEffects::RequirementState::NotMet;
+    case GameEffects::RequirementState::MetOnce: return GameEffects::RequirementState::NotMet;
     case GameEffects::RequirementState::AlwaysMet: return GameEffects::RequirementState::NeverMet;
     case GameEffects::RequirementState::NeverMet: return GameEffects::RequirementState::AlwaysMet;
     default: return GameEffects::RequirementState::NotMet;
@@ -81,7 +84,9 @@ SimpleRequirement::SimpleRequirement()
 
 // Linux XP2 RVA 0x233abb0
 // Linux XP2 RVA 0x23f8ad0
-SimpleRequirement::~SimpleRequirement() = default;
+SimpleRequirement::~SimpleRequirement() {
+    Deactivate();
+}
 
 // Linux XP2 RVA 0x233abe0
 bool SimpleRequirement::Initialize(const RequirementParameters& parameters) {
@@ -89,9 +94,9 @@ bool SimpleRequirement::Initialize(const RequirementParameters& parameters) {
     m_Context = parameters.Context;
     m_Subject = parameters.Subject;
     if (!OnInitialize(parameters)) return false;
-    Activate();
+    SimpleRequirement::Activate();
     if (m_Definition->IsTriggered())
-        ForceState(RequirementState::NotMet);
+        SimpleRequirement::ForceState(RequirementState::NotMet);
     else
         SetState(false);
     return true;
@@ -147,7 +152,8 @@ bool SimpleRequirement::References(const ModifierObjectReference& object) const 
     if (!object) return false;
     if (m_Context && m_Context->GetInstanceId() == object->GetInstanceId()) return true;
     if (m_Subject && m_Subject->GetInstanceId() == object->GetInstanceId()) return true;
-    for (const auto& inner : GetInnerRequirements()) {
+    const auto innerRequirements = GetInnerRequirements();
+    for (const auto& inner : innerRequirements) {
         if (inner->References(object)) return true;
     }
     return false;
