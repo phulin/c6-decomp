@@ -14,8 +14,30 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IModifierObjectInterface.hpp"
+#include <sstream>
 
 namespace GameEffects::Objects {
+
+// Linux XP2 RVA 0x23eaba0
+Emergency::Emergency(const GameEffects::EmergencyReference& emergency) {
+    m_Emergency = emergency;
+}
+
+// Linux XP2 RVA 0x23eaca0
+std::string Emergency::GetTypeName() const {
+    return "LOC_MODIFIER_OBJECT_EMERGENCY";
+}
+
+// Linux XP2 RVA 0x23eace0
+std::string Emergency::GetName() const {
+    const auto* player = GameCore::Context::Globals::GetPlayerManager().GetValidPlayer(std::get<0>(m_Emergency));
+    if (player) {
+        std::stringstream stream;
+        stream << "Emergency Targeting " << player->GetName();
+        return stream.str();
+    }
+    return "Unknown Emergency";
+}
 
 // Linux XP2 RVA 0x23eb280
 GameCore::Game::Instance * Emergency::EditGame() { return GameCore::Context::Globals::EditGame(); }
@@ -43,6 +65,11 @@ GameCore::Player::Instance * Emergency::EditPlayer() {
 // Linux XP2 RVA 0x23eb2f0
 const GameCore::Player::Instance * Emergency::GetPlayer() const {
     return GameCore::Context::Globals::GetPlayerManager().GetValidPlayer(std::get<0>(m_Emergency));
+}
+
+// Linux XP2 RVA 0x23eb320
+const GameCore::PlayerTypes Emergency::GetPlayerId() const {
+    return std::get<0>(m_Emergency);
 }
 
 // Linux XP2 RVA 0x23eb340
