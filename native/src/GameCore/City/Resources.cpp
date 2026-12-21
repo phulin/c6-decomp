@@ -1,6 +1,12 @@
-#include "GameCore/ParentPtr.inl"
-#include "Types/Vector.inl"
 #include "GameCore/City/Resources.hpp"
+#include "GameCore/ParentPtr.inl"
+
+// Linux XP2 RVA 0x28c6da0
+const GameCore::City::Instance & GameCore::City::Resources::GetCity() const {
+    return *m_pCity;
+}
+
+#include "Types/Vector.inl"
 #include "AutoVariableString.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/Functions.hpp"
@@ -35,11 +41,6 @@ namespace GameCore::City {
 
 // Linux XP2 RVA 0x28c6740
 Resources::~Resources() = default;
-
-// Linux XP2 RVA 0x28c6da0
-const GameCore::City::Instance & Resources::GetCity() const {
-    return *m_pCity;
-}
 
 // Linux XP2 RVA 0x2be5980
 const int Resources::GetHarvestBonusModifier() const {
