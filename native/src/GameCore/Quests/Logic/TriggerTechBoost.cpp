@@ -20,14 +20,7 @@
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 #include "fastdelegate/MakeDelegate.inl"
-#include "Localization/String.hpp"
-
-namespace Localization {
-String Lookup(const char * key);
-}
-
-template <typename T>
-Localization::String & operator<<(Localization::String & text, T value);
+#include "Localization/Functions.hpp"
 
 namespace GameCore::Quests::Logic {
 

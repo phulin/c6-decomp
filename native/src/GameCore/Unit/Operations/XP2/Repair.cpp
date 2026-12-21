@@ -13,10 +13,8 @@
 #include "GameCore/Player/Influence.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Reporting/Functions.hpp"
-#include "Localization/String.hpp"
+#include "Localization/Functions.hpp"
 #include "Platform/Memory.hpp"
-
-namespace Localization { String Lookup(const char * key); }
 
 namespace GameCore::Unit::Operations::XP2 {
 

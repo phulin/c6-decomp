@@ -39,7 +39,7 @@
 #include "GameCore/Unit/Upgrade/Manager.hpp"
 #include "GameCore/WorldBuilder/Player/Serializer.hpp"
 #include "GameEffects/Instance.hpp"
-#include "Localization/String.hpp"
+#include "Localization/Functions.hpp"
 #include "Data/VariantKey.hpp"
 #include "Data/TypedVariantVector.hpp"
 #include "GameCore/Configuration/Predicates.hpp"
@@ -48,8 +48,6 @@
 #include "Platform/Memory.hpp"
 #include "Platform/Logging.hpp"
 #include "Platform/String.hpp"
-
-namespace Localization { String Lookup(const char* key); }
 
 namespace GameCore::Configuration::Game {
 

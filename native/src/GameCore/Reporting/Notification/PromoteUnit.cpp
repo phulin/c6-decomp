@@ -10,14 +10,7 @@
 #include "GameCore/Unit/CManager.hpp"
 #include "GameCore/Unit/Experience.hpp"
 #include "GameCore/Unit/Instance.hpp"
-#include "Localization/String.hpp"
-
-namespace Localization {
-String Lookup(const char* key);
-}
-
-template<class T>
-Localization::String& operator<<(Localization::String&, T);
+#include "Localization/Functions.hpp"
 
 namespace GameCore::Reporting::Notification {
 

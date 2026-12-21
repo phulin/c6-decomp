@@ -25,16 +25,9 @@
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Functions.inl"
 #include "GameCore/Utilities/Functions.hpp"
-#include "Localization/String.hpp"
+#include "Localization/Functions.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
-
-namespace Localization {
-String Lookup(const char * key);
-}
-
-template <typename T>
-Localization::String & operator<<(Localization::String & text, T value);
 
 namespace GameCore::Quests::Logic {
 
