@@ -38,7 +38,7 @@ bool PlayerAlliances::GetItems(ModifierObjectReferenceList& items) {
             continue;
         const auto* player = owner->GetPlayer();
         auto type = GameCore::Game::DiplomaticRelations::Get().GetAllianceType(owner->GetPlayerId(), other->GetID());
-        items.push_back(MakeObject(MakeAllianceReference(player, other, type)));
+        items.emplace_back(MakeObject(MakeAllianceReference(player, other, type)));
     }
     return true;
 }
@@ -53,15 +53,16 @@ bool PlayerAlliances::OnInitialize(const CollectionParameters& parameters) {
         // Linux XP2 RVA 0x240d680
         [this, id](const GameCore::Player::Instance* first, const GameCore::Player::Instance* second,
                    GameCore::AllianceTypes type) {
-            if ((first->GetID() == id || second->GetID() == id) && type != GameCore::AllianceTypes::NO_ALLIANCE)
-                AddItem(MakeObject(MakeAllianceReference(first, second, type)));
+            if (((first && first->GetID() == id) || (second && second->GetID() == id)) &&
+                type != GameCore::AllianceTypes::NO_ALLIANCE)
+                SimpleCollection::AddItem(MakeObject(MakeAllianceReference(first, second, type)));
         });
     OnAllianceEndedHandle = signals.OnAllianceEnded.Subscribe(
         // Linux XP2 RVA 0x240d800
         [this, id](const GameCore::Player::Instance* first, const GameCore::Player::Instance* second,
                    GameCore::AllianceTypes type) {
-            if ((first->GetID() == id || second->GetID() == id))
-                RemoveItem(MakeObject(MakeAllianceReference(first, second, type)));
+            if ((first && first->GetID() == id) || (second && second->GetID() == id))
+                SimpleCollection::RemoveItem(MakeObject(MakeAllianceReference(first, second, type)));
         });
     return true;
 }
