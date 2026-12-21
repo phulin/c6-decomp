@@ -45,14 +45,15 @@ PlayerIsHuman::~PlayerIsHuman() {
 // Linux XP2 RVA 0x2386150
 bool PlayerIsHuman::OnInitialize(const RequirementParameters& parameters) {
     auto& signals = parameters.GameEffects.GetSignals();
+    auto& onPlayerDisconnected = signals.OnPlayerDisconnected;
     m_OnPlayerConnectedHandle = signals.OnPlayerConnected.Subscribe(
         // Linux XP2 RVA 0x2404260
-        [this](GameCore::PlayerTypes a) {
+        [this](const GameCore::PlayerTypes& a) {
             OnPlayerConnect(a);
         });
-    m_OnPlayerDisconnectedHandle = signals.OnPlayerDisconnected.Subscribe(
+    m_OnPlayerDisconnectedHandle = onPlayerDisconnected.Subscribe(
         // Linux XP2 RVA 0x2404340
-        [this](GameCore::PlayerTypes a) {
+        [this](const GameCore::PlayerTypes& a) {
             OnPlayerDisconnect(a);
         });
     return true;
