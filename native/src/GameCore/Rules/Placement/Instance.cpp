@@ -11,16 +11,23 @@
 #include "GameCore/Rules/Manager.hpp"
 #include "GameCore/Rules/Placement/ExpelOptions.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "Platform/Memory.hpp"
 #include "Serialization/IStream.inl"
 #include "Serialization/OStream.inl"
 
 namespace GameCore::Rules::Placement {
 
+static const uint kSerializedVersion = 1;
+
 // Linux XP2 RVA 0x2bef0f0
-bool Instance::IsKindOf(uint type) const { return !type || type == GetID(); }
+bool Instance::IsKindOf(uint type) const {
+    if (type == 0xf3e6941e) return true;
+    if (type) return false;
+    return true;
+}
 
 // Linux XP2 RVA 0x2bef110
-bool Instance::IsFinalKindOf(uint type) const { return type == GetID(); }
+bool Instance::IsFinalKindOf(uint type) const { return type == 0xf3e6941e; }
 
 } // namespace GameCore::Rules::Placement
 
@@ -33,7 +40,11 @@ Instance& GetInstance() { return Get(); }
 
 // Linux XP2 RVA 0x2bef060
 IInstance* Create() {
-    if (!ms_pkInstance) ms_pkInstance = new Instance;
+    if (!ms_pkInstance) {
+        ms_pkInstance = new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Rules_Placement.cpp",
+            55, 51, 0) Instance;
+    }
     return ms_pkInstance;
 }
 
@@ -49,7 +60,7 @@ void Instance::Read(::Serialization::IStream& stream) { stream >> m_uiLastReadVe
 // Linux XP2 RVA 0x2bef160
 void Instance::Write(::Serialization::OStream& stream) {
     stream << GetID();
-    stream << 1u;
+    stream << kSerializedVersion;
 }
 
 // Linux XP2 RVA 0x2bef1a0
