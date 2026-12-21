@@ -5,14 +5,21 @@
 
 namespace GameCore::Player {
 
+// Linux XP2 RVA 0x2b1c5e0
+IInstance::IInstance() = default;
+
+// Linux XP2 RVA 0x2b1c600
+// Linux XP2 RVA 0x2b1c630
+IInstance::~IInstance() = default;
+
 // Linux XP2 RVA 0x2b1c650
 const GameCore::Player::Component::IInstance * IInstance::GetComponentByIndex(uint index) const {
-    return index < m_kComponents.size() ? m_kComponents[index].get() : nullptr;
+    return index < static_cast<uint>(m_kComponents.size()) ? m_kComponents[index].get() : nullptr;
 }
 
 // Linux XP2 RVA 0x2b1c670
 GameCore::Player::Component::IInstance * IInstance::EditComponentByIndex(uint index) {
-    return index < m_kComponents.size() ? m_kComponents[index].get() : nullptr;
+    return index < static_cast<uint>(m_kComponents.size()) ? m_kComponents[index].get() : nullptr;
 }
 
 // Linux XP2 RVA 0x2b1c690
@@ -25,12 +32,12 @@ void IInstance::AddComponent(GameCore::Player::Component::IInstance * entry) {
 
 // Linux XP2 RVA 0x2b1c720
 const GameCore::AI::PlayerComponent * IInstance::GetAIComponentByIndex(uint index) const {
-    return index < m_kAIComponents.size() ? m_kAIComponents[index].get() : nullptr;
+    return index < static_cast<uint>(m_kAIComponents.size()) ? m_kAIComponents[index].get() : nullptr;
 }
 
 // Linux XP2 RVA 0x2b1c740
 GameCore::AI::PlayerComponent * IInstance::EditAIComponentByIndex(uint index) {
-    return index < m_kAIComponents.size() ? m_kAIComponents[index].get() : nullptr;
+    return index < static_cast<uint>(m_kAIComponents.size()) ? m_kAIComponents[index].get() : nullptr;
 }
 
 // Linux XP2 RVA 0x2b1c760
@@ -43,13 +50,3 @@ void IInstance::AddComponent(GameCore::AI::PlayerComponent * entry) {
 
 } // namespace GameCore::Player
 
-namespace GameCore::Player {
-
-// Linux XP2 RVA 0x2b1c5e0
-IInstance::IInstance() = default;
-
-// Linux XP2 RVA 0x2b1c600
-// Linux XP2 RVA 0x2b1c630
-IInstance::~IInstance() = default;
-
-} // namespace GameCore::Player
