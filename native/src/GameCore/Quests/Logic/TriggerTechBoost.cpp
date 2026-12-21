@@ -1,3 +1,6 @@
+#include "GameCore/Definition/DefinitionCollection.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "Serialization/Hash.inl"
 #include "GameCore/Player/Influence.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/Technology.hpp"
@@ -90,6 +93,23 @@ void TriggerTechBoost::OnTechnologyBoosted(Player::Instance * pPlayer, TechTypes
             }
         }
     } while (completed);
+}
+
+} // namespace GameCore::Quests::Logic
+
+namespace GameCore::Quests::Logic {
+
+// Linux XP2 RVA 0x2c99680
+void TriggerTechBoost::WriteParameterData(::Serialization::OStream & out, const GameCore::Quests::QuestData & data) {
+    out << 1;
+    Serialization::WriteIndexToHash(out, data.m_iPrimaryParameter, Definitions::GetTechnologyDefinitions());
+}
+
+// Linux XP2 RVA 0x2c996d0
+void TriggerTechBoost::ReadParameterData(::Serialization::IStream & in, GameCore::Quests::QuestData & data) {
+    int version;
+    in >> version;
+    data.m_iPrimaryParameter = Serialization::ReadHashToIndex(in, Definitions::GetTechnologyDefinitions());
 }
 
 } // namespace GameCore::Quests::Logic

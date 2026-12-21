@@ -13,14 +13,17 @@ def infer_access(records, problems):
     aliases = {r["name"] + "::" + m["name"]: (r["name"], m)
                for r in records for m in r["members"]
                if m["kind"] in ("typedef", "enum", "nested") and m["access"] == "private"}
-    # Free-function signatures are outside the record scan below. The
-    # InitializeHexGridData overload at 0x2d07610 names Grid::DATA_T twice.
-    grid = aliases.pop("Hex::DynamicHexGrid::DATA_T", None)
-    if grid:
-        owner, alias = grid
-        problems.append(dict(name=owner, reason="inferred public typedef DATA_T",
-                             original_access=alias["access"], witness="Hex::InitializeHexGridData"))
-        alias["access"] = "public"
+    # Free functions and uses in method bodies are outside the signature scan.
+    # InitializeHexGridData names Grid::DATA_T twice. Several unrelated
+    # callers of GetData pass the DataTypes enumerator CITY_ID (zero).
+    for name, witness in (
+            ("Hex::DynamicHexGrid::DATA_T", "Hex::InitializeHexGridData"),
+            ("GameCore::Emergency::Instance::DataTypes", "GameEffects::Objects::Emergency::GetCity 0x23eb3ee")):
+        if entry := aliases.pop(name, None):
+            owner, alias = entry
+            problems.append(dict(name=owner, reason="inferred public " + alias["kind"] + " " + alias["name"],
+                                 original_access=alias["access"], witness=witness))
+            alias["access"] = "public"
     qualified = re.compile(r"\b\w+(?:::\w+)+")
     inner = re.compile(r"<[^<>]*>")
     for record in records:

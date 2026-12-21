@@ -1,3 +1,6 @@
+#include "GameCore/Definition/DefinitionCollection.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "Serialization/Hash.inl"
 #include "GameCore/Player/Influence.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/Civic.hpp"
@@ -82,6 +85,23 @@ void TriggerCivicBoost::OnCivicBoosted(Player::Instance * pPlayer, CivicTypes eC
         if (q.m_eType == GetType() && pPlayer->GetID() == q.m_eActor && q.m_iPrimaryParameter == int(eCivic))
             CompleteQuest(q);
     }
+}
+
+} // namespace GameCore::Quests::Logic
+
+namespace GameCore::Quests::Logic {
+
+// Linux XP2 RVA 0x2c98d50
+void TriggerCivicBoost::WriteParameterData(::Serialization::OStream & out, const GameCore::Quests::QuestData & data) {
+    out << 1;
+    Serialization::WriteIndexToHash(out, data.m_iPrimaryParameter, Definitions::GetCivicDefinitions());
+}
+
+// Linux XP2 RVA 0x2c98da0
+void TriggerCivicBoost::ReadParameterData(::Serialization::IStream & in, GameCore::Quests::QuestData & data) {
+    int version;
+    in >> version;
+    data.m_iPrimaryParameter = Serialization::ReadHashToIndex(in, Definitions::GetCivicDefinitions());
 }
 
 } // namespace GameCore::Quests::Logic

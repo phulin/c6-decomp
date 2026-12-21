@@ -14,3 +14,12 @@ bool GameEffects::Objects::CombatResults::IsTemporary() const { return true; }
 
 // Linux XP2 RVA 0x2373030
 const GameCore::Combat::Results * GameEffects::Objects::CombatResults::GetCombatResults() const { return m_CombatResults; }
+
+namespace GameEffects::Objects {
+
+// Linux XP2 RVA 0x2373120
+int CombatResults::GetRandomValue(int index) const {
+    return static_cast<unsigned>(index) < 3 ? m_RandNumbers[index] : 100;
+}
+
+} // namespace GameEffects::Objects

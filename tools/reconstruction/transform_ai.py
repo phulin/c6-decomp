@@ -68,9 +68,11 @@ def transform(row, body, code):
         return None
     owner = row["owner"][len("GameCore::AI::"):]
     method = row["method"]
-    if method == "AddPlayerAgenda" and "difficulty" in body:
+    calls = {name for line in code if line.startswith(("call ", "jmp "))
+             for name in re.findall(r"::(\w+)\(", line)}
+    if method == "AddPlayerAgenda" and "difficulty" in body and "GetHandicap" in calls:
         return agenda(owner, body)
-    if method in ("InitArchive", "InitializeArchive") and "m_syncArchive.SetID" in body:
+    if method in ("InitArchive", "InitializeArchive") and "m_syncArchive.SetID" in body and "SetID" in calls:
         headers = [PLAYER, "GameCore/Player/ComponentID.hpp"]
         if owner in ("CultureAi", "Governors"):
             headers.append("GameCore/ParentPtr.inl")
@@ -107,20 +109,20 @@ def transform(row, body, code):
                          "    m_deactivationFunctions.clear();\n")
             body += "}"
         return "ai-archive", body, headers
-    if method in ("GetOwner", "GetPlayerId") and owner in (
+    if method in ("GetOwner", "GetPlayerId") and "GetID" in calls and owner in (
             "Religious", "Diplomatic", "Economic", "Research", "Espionage"):
         player = "m_pPlayer" if owner in ("Diplomatic", "Research") else "m_player"
         return "ai-owner", "{\n    return " + player + "->GetID();\n}", [PLAYER]
-    if owner == "Research" and method in ("HasTech", "HasTechBoostFor", "GetCurrentResearch"):
+    if owner == "Research" and "GetTechs" in calls and method in ("HasTech", "HasTechBoostFor", "GetCurrentResearch"):
         body = body.replace("researchUpkeep(*m_pPlayer).tech_rules, static_cast<int>(tech)", "tech")
         body = body.replace("TechTypes{m_pPlayer->GetTechs()->GetResearchingTech()}", "m_pPlayer->GetTechs()->GetResearchingTech()")
         body = body.replace("GetTechs()->", "GetTechs().")
         return "ai-research", body, [PLAYER, "GameCore/Player/Techs.hpp"]
     if owner == "DiplomaticSupport":
-        if method in ("AtWar", "AtPeace"):
+        if method in ("AtWar", "AtPeace") and "IsAtWarWith" in calls:
             body = body.replace("GetDiplomacy()->at_war.at", "IsAtWarWith")
             return "ai-war", body, [PLAYER]
-        if method in ("HasMaxInfluence", "NotMaxInfluence"):
+        if method in ("HasMaxInfluence", "NotMaxInfluence") and "GetSuzerain" in calls:
             op = "==" if method == "HasMaxInfluence" else "!="
             body = "{\n    return opponent.GetInfluence().GetSuzerain() " + op + " owner.GetID();\n}"
             return "ai-influence", body, [PLAYER, "GameCore/Player/Influence.hpp"]

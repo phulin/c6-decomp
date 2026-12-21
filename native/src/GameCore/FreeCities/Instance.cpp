@@ -56,3 +56,17 @@ Instance::Instance() = default;
 
 // Linux XP2 RVA 0x2cb2630
 const GameCore::PlotCoord & GameCore::FreeCities::Instance::GetLocation() const { return m_cityLocation; }
+
+namespace GameCore::FreeCities {
+
+// Linux XP2 RVA 0x2cb26a0
+int Instance::GetX() const {
+    return m_cityLocation.x;
+}
+
+// Linux XP2 RVA 0x2cb26b0
+int Instance::GetY() const {
+    return m_cityLocation.y;
+}
+
+} // namespace GameCore::FreeCities

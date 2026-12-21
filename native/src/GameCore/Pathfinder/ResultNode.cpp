@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/Pathfinder/ResultNode.hpp"
 #include "AutoVariableString.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -22,5 +23,21 @@ namespace GameCore::Pathfinder {
 
 // Linux XP2 RVA 0x26b17d0
 ResultNode::ResultNode() { Clear(); }
+
+// Linux XP2 RVA 0x26b17f0
+void ResultNode::Clear() {
+    m_iX = m_iY = -1;
+    m_xData1 = 0;
+    m_iData2 = m_iFlags = 0;
+}
+
+} // namespace GameCore::Pathfinder
+
+namespace GameCore::Pathfinder {
+
+// Linux XP2 RVA 0x26b1010
+GameCore::PlotCoord ResultNode::GetLocation() const {
+    return {m_iX, m_iY};
+}
 
 } // namespace GameCore::Pathfinder

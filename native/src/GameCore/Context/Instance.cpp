@@ -134,3 +134,22 @@ void GameCore::Context::Instance::SetLoadingState(bool value) { this->m_bIsLoadi
 
 // Linux XP2 RVA 0x290d760
 void GameCore::Context::Instance::RegisterComponents(uint) {}
+
+namespace GameCore::Context {
+
+// Linux XP2 RVA 0x24264d0
+const GameCore::Configuration::Game::Instance & Instance::GetConfiguration() {
+    return m_kConfiguration;
+}
+
+// Linux XP2 RVA 0x290c9c0
+const GameCore::Game::Capabilities::Manager * Instance::GetCapabilities() const {
+    return m_pkCapabilities.get();
+}
+
+// Linux XP2 RVA 0x290c9d0
+GameCore::Game::Capabilities::Manager * Instance::EditCapabilities() {
+    return m_pkCapabilities.get();
+}
+
+} // namespace GameCore::Context

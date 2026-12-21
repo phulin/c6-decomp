@@ -1,3 +1,5 @@
+#include "GameCore/Player/Districts.hpp"
+#include "GameCore/Player/Manager.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Functions.hpp"
 #include "GameEffects/Objects/District.hpp"
@@ -50,3 +52,58 @@ bool GameEffects::Objects::District::IsTemporary() const { return false; }
 
 // Linux XP2 RVA 0x23ea5c0
 GameEffects::DistrictSubType GameEffects::Objects::District::GetDistrictSubType() const { return m_SubType; }
+
+namespace GameEffects::Objects {
+
+// Linux XP2 RVA 0x23e9fe0
+const GameCore::District::Instance * District::GetDistrict() const {
+    const auto* player = GetPlayer();
+    return player ? player->GetDistricts().Find(m_District.GetID()) : nullptr;
+}
+
+// Linux XP2 RVA 0x23ea5e0
+GameCore::District::Instance * District::EditDistrict() {
+    const auto* player = GetPlayer();
+    return player ? player->GetDistricts().Find(m_District.GetID()) : nullptr;
+}
+
+// Linux XP2 RVA 0x23ea630
+const GameCore::Player::Instance * District::GetPlayer() const {
+    return GameCore::Context::Globals::GetPlayerManager().GetValidPlayer(m_District.GetOwner());
+}
+
+// Linux XP2 RVA 0x23ea680
+GameCore::Player::ComponentID District::GetDistrictComponentId() const {
+    return m_District;
+}
+
+// Linux XP2 RVA 0x23ea6c0
+GameCore::City::Instance * District::EditCity() {
+    auto* district = EditDistrict();
+    return district ? district->EditCity() : nullptr;
+}
+
+// Linux XP2 RVA 0x23ea6f0
+const GameCore::City::Instance * District::GetCity() const {
+    auto* district = GetDistrict();
+    return district ? district->GetCity() : nullptr;
+}
+
+// Linux XP2 RVA 0x23ea720
+GameCore::Player::ComponentID District::GetCityComponentId() const {
+    const auto* district = GetDistrict();
+    return district ? district->GetCity()->GetComponentID() : GameCore::Player::CityID{};
+}
+
+// Linux XP2 RVA 0x23ea790
+GameCore::Player::Instance * District::EditPlayer() {
+    return GameCore::Context::Globals::GetPlayerManager().EditValidPlayer(m_District.GetOwner());
+}
+
+// Linux XP2 RVA 0x23ea900
+const GameCore::Player::List * District::GetTeamPlayers() const {
+    const auto id = GetTeam();
+    return id == GameCore::TeamTypes(-1) ? nullptr : GameCore::Context::Globals::GetPlayerManager().GetTeamPlayers(id);
+}
+
+} // namespace GameEffects::Objects

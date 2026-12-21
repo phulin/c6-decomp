@@ -30,3 +30,17 @@ const GameCore::Game::Instance * Belief::GetGame() const { return GameCore::Cont
 
 // Linux XP2 RVA 0x23e8a30
 bool GameEffects::Objects::Belief::IsTemporary() const { return false; }
+
+namespace GameEffects::Objects {
+
+// Linux XP2 RVA 0x23e8b80
+const GameEffects::BeliefReference Belief::GetBelief() const {
+    return m_Belief;
+}
+
+// Linux XP2 RVA 0x23e8ba0
+const GameEffects::ReligionReference Belief::GetReligion() const {
+    return std::get<1>(m_Belief);
+}
+
+} // namespace GameEffects::Objects

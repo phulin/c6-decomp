@@ -22,3 +22,12 @@ const GameCore::Game::Instance * ArtifactExtraction::GetGame() const { return Ga
 
 // Linux XP2 RVA 0x23728e0
 bool GameEffects::Objects::ArtifactExtraction::IsTemporary() const { return false; }
+
+namespace GameEffects::Objects {
+
+// Linux XP2 RVA 0x23729f0
+int ArtifactExtraction::GetRandomValue(int index) const {
+    return static_cast<unsigned>(index) < 1 ? m_RandNumbers[index] : 100;
+}
+
+} // namespace GameEffects::Objects

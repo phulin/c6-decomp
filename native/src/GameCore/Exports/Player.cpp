@@ -25,3 +25,12 @@ Player::Player(const GameCore::Cache::Player::Instance * player)
     : m_pkPlayer(nullptr), m_pkCachePlayer(player), m_uiRefCount(1) {}
 
 } // namespace GameCore::Exports
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c8c5c0
+GameCore::PlayerTypes Player::GetID() const {
+    return m_pkPlayer ? m_pkPlayer->GetID() : m_pkCachePlayer->GetID();
+}
+
+} // namespace GameCore::Exports

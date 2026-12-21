@@ -54,3 +54,12 @@ GameCore::Game::Instance * SecretSocietyManager::EditParent() {
 }
 
 } // namespace GameCore::Game
+
+namespace GameCore::Game {
+
+// Linux XP2 RVA 0x2dcd950
+bool SecretSocietyManager::IsActive() const {
+    return Capabilities::Manager::Get().HasCapability(0x3d643d2eu);
+}
+
+} // namespace GameCore::Game

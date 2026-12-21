@@ -148,3 +148,12 @@ namespace GameEffects {
 PlotYieldData::~PlotYieldData() = default;
 
 } // namespace GameEffects
+
+namespace GameEffects {
+
+// Linux XP2 RVA 0x23ee420
+GameCore::PlotCoord PlotYieldData::GetPlotLocation() const {
+    return m_pPlot ? m_pPlot->GetLocation() : GameCore::PlotCoord{};
+}
+
+} // namespace GameEffects

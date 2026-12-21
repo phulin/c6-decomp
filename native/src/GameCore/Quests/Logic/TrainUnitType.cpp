@@ -1,3 +1,6 @@
+#include "GameCore/Definition/DefinitionCollection.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "Serialization/Hash.inl"
 #include "GameCore/Player/Influence.hpp"
 #include "GameCore/Rules/Era/Instance.hpp"
 #include "GameCore/Rules/Era/Functions.hpp"
@@ -119,6 +122,23 @@ bool TrainUnitType::IsUnitUpgradeAvailable(PlayerTypes eActor, UnitTypes eUnit) 
         if (hasTech && hasCivic && player.GetUnits().CanEverTrain(UnitTypes(index))) return true;
     }
     return false;
+}
+
+} // namespace GameCore::Quests::Logic
+
+namespace GameCore::Quests::Logic {
+
+// Linux XP2 RVA 0x2c97cf0
+void TrainUnitType::WriteParameterData(::Serialization::OStream & out, const GameCore::Quests::QuestData & data) {
+    out << 1;
+    Serialization::WriteIndexToHash(out, data.m_iPrimaryParameter, Definitions::GetUnitDefinitions());
+}
+
+// Linux XP2 RVA 0x2c97d40
+void TrainUnitType::ReadParameterData(::Serialization::IStream & in, GameCore::Quests::QuestData & data) {
+    int version;
+    in >> version;
+    data.m_iPrimaryParameter = Serialization::ReadHashToIndex(in, Definitions::GetUnitDefinitions());
 }
 
 } // namespace GameCore::Quests::Logic
