@@ -6,8 +6,29 @@
 #include "GameCore/Player/Culture.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Techs.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+
+// Linux XP2 RVA 0x2354720
+bool GameEffects::Effects::AdjustTechnologyBoost::Apply(const GameEffects::ModifierObjectReference & object, int) {
+    auto * playerInterface = m_Owner->QueryInterface<GameEffects::IPlayerInterface>();
+    if (playerInterface) playerInterface->EditPlayer()->EditTechs().ChangeModifiedBoost(m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x2354760
+bool GameEffects::Effects::AdjustTechnologyBoost::Remove(const GameEffects::ModifierObjectReference & object, int) {
+    auto * playerInterface = m_Owner->QueryInterface<GameEffects::IPlayerInterface>();
+    if (playerInterface) {
+        playerInterface->EditPlayer()->EditTechs().ChangeModifiedBoost(
+            static_cast<int>(0u - static_cast<unsigned int>(m_Amount)));
+    }
+    return true;
+}
 
 // Linux XP2 RVA 0x23546e0
 void GameEffects::Effects::AdjustTechnologyBoost::AttachModifier(int modifierId) {
