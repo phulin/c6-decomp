@@ -50,7 +50,7 @@ void StartingGovernment::SetGovernment(const char * government) {
 }
 
 // Linux XP2 RVA 0x231e6e0
-void StartingGovernment::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void StartingGovernment::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x23212f0
 void StartingGovernment::SetEraReference(const GameCore::Definition::Era * eraReference) { m_EraReference = eraReference; }

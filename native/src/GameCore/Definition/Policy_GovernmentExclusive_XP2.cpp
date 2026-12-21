@@ -28,7 +28,7 @@ void Policy_GovernmentExclusive_XP2::SetPolicyType(const char * policyType) {
 }
 
 // Linux XP2 RVA 0x231d4b0
-void Policy_GovernmentExclusive_XP2::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void Policy_GovernmentExclusive_XP2::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x2a80f10
 const char * Policy_GovernmentExclusive_XP2::GetPolicyType() const { return m_PolicyType.IsValid() ? m_PolicyType.Get().c_str() : nullptr; }

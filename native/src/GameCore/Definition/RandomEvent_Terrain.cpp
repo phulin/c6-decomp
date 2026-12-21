@@ -48,7 +48,7 @@ void RandomEvent_Terrain::SetTerrainType(const char * terrainType) {
 }
 
 // Linux XP2 RVA 0x231dbd0
-void RandomEvent_Terrain::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void RandomEvent_Terrain::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x227f870
 // Linux XP2 RVA 0x227f8a0

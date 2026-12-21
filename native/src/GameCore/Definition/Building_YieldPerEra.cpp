@@ -63,7 +63,7 @@ void Building_YieldPerEra::SetYieldType(const char * yieldType) {
 }
 
 // Linux XP2 RVA 0x231b110
-void Building_YieldPerEra::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void Building_YieldPerEra::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x2279820
 // Linux XP2 RVA 0x2279850

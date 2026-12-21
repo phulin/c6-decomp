@@ -58,7 +58,7 @@ void Building_YieldChange::SetYieldType(const char * yieldType) {
 void Building_YieldChange::SetYieldReference(const GameCore::Definition::Yield * yieldReference) { m_YieldReference = yieldReference; }
 
 // Linux XP2 RVA 0x231b0c0
-void Building_YieldChange::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void Building_YieldChange::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x2279720
 // Linux XP2 RVA 0x2279750

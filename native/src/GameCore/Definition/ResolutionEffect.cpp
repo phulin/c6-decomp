@@ -53,7 +53,7 @@ void ResolutionEffect::SetResolutionType(const char * resolutionType) {
 }
 
 // Linux XP2 RVA 0x231dd50
-void ResolutionEffect::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void ResolutionEffect::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x2907880
 const char * ResolutionEffect::GetModifierId() const { return m_ModifierId.c_str(); }

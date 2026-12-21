@@ -98,7 +98,7 @@ void BonusMinorStartingUnit::SetEraReference(const GameCore::Definition::Era * e
 void BonusMinorStartingUnit::SetUnitReference(const GameCore::Definition::Unit * unitReference) { m_UnitReference = unitReference; }
 
 // Linux XP2 RVA 0x231af10
-void BonusMinorStartingUnit::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void BonusMinorStartingUnit::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x2b2c3f0
 const GameCore::Definition::Unit * BonusMinorStartingUnit::GetUnitReference() const { return m_UnitReference; }

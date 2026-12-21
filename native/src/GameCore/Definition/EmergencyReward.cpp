@@ -90,7 +90,7 @@ void EmergencyReward::SetModifierID(const char * modifierID) {
 }
 
 // Linux XP2 RVA 0x231bcb0
-void EmergencyReward::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void EmergencyReward::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x272e980
 const char * EmergencyReward::GetDescription() const {

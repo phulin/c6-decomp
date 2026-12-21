@@ -48,7 +48,7 @@ void CivilizationTrait::SetTraitType(const char * traitType) {
 }
 
 // Linux XP2 RVA 0x231b430
-void CivilizationTrait::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void CivilizationTrait::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x263d5b0
 const char * CivilizationTrait::GetTraitType() const {

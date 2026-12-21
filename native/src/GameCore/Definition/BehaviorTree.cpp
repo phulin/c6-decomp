@@ -44,7 +44,7 @@ void BehaviorTree::SetTreeName(const char * treeName) {
 }
 
 // Linux XP2 RVA 0x231ae60
-void BehaviorTree::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void BehaviorTree::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x26e22b0
 const char * BehaviorTree::GetTreeName() const {

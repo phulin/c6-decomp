@@ -33,7 +33,7 @@ void AllianceEffect::SetModifierID(const char * modifierID) {
 }
 
 // Linux XP2 RVA 0x231ac20
-void AllianceEffect::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void AllianceEffect::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x2278600
 // Linux XP2 RVA 0x2278630

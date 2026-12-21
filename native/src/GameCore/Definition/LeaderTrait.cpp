@@ -33,7 +33,7 @@ void LeaderTrait::SetTraitType(const char * traitType) {
 }
 
 // Linux XP2 RVA 0x231cd50
-void LeaderTrait::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void LeaderTrait::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x227dc30
 // Linux XP2 RVA 0x227dc60

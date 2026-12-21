@@ -108,7 +108,7 @@ void Adjacent_AppealYieldChange::SetYieldType(const char * yieldType) {
 void Adjacent_AppealYieldChange::SetYieldReference(const GameCore::Definition::Yield * yieldReference) { m_YieldReference = yieldReference; }
 
 // Linux XP2 RVA 0x231a980
-void Adjacent_AppealYieldChange::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void Adjacent_AppealYieldChange::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x2bf6b10
 const GameCore::Definition::Yield * Adjacent_AppealYieldChange::GetYieldReference() const { return m_YieldReference; }

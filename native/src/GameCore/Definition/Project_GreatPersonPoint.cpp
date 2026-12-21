@@ -86,7 +86,7 @@ void Project_GreatPersonPoint::SetGreatPersonClassReference(const GameCore::Defi
 void Project_GreatPersonPoint::SetProjectReference(const GameCore::Definition::Project * projectReference) { m_ProjectReference = projectReference; }
 
 // Linux XP2 RVA 0x231d5a0
-void Project_GreatPersonPoint::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void Project_GreatPersonPoint::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x227ecf0
 // Linux XP2 RVA 0x227ed30

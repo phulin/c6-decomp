@@ -53,7 +53,7 @@ void BarbarianTribe_ExtraUnit::SetUnitType(const char * unitType) {
 }
 
 // Linux XP2 RVA 0x231ad60
-void BarbarianTribe_ExtraUnit::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void BarbarianTribe_ExtraUnit::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x28298d0
 const char * BarbarianTribe_ExtraUnit::GetUnitType() const { return m_UnitType.c_str(); }

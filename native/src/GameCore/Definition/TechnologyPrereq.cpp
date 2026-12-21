@@ -39,7 +39,7 @@ void TechnologyPrereq::SetTechnology(const char * value) {
 }
 
 // Linux XP2 RVA 0x231e920
-void TechnologyPrereq::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void TechnologyPrereq::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x23227a0
 void TechnologyPrereq::SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference) { m_PrereqTechReference = prereqTechReference; }

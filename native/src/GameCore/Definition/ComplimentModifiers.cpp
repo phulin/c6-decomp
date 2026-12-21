@@ -38,7 +38,7 @@ void ComplimentModifiers::SetModifierId(const char * modifierId) {
 }
 
 // Linux XP2 RVA 0x231b530
-void ComplimentModifiers::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void ComplimentModifiers::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x227a320
 // Linux XP2 RVA 0x227a350

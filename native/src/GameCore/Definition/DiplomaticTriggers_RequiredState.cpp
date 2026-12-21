@@ -42,7 +42,7 @@ void DiplomaticTriggers_RequiredState::SetTriggerType(const char * triggerType) 
 void DiplomaticTriggers_RequiredState::SetStateReference(const GameCore::Definition::DiplomaticState * stateReference) { m_StateReference = stateReference; }
 
 // Linux XP2 RVA 0x231b960
-void DiplomaticTriggers_RequiredState::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void DiplomaticTriggers_RequiredState::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x227aa90
 // Linux XP2 RVA 0x227aac0

@@ -51,7 +51,7 @@ void Unit_RebellionTag::SetTag(const char * tag) {
 }
 
 // Linux XP2 RVA 0x231ed80
-void Unit_RebellionTag::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void Unit_RebellionTag::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x2879370
 const char * Unit_RebellionTag::GetTag() const { return m_Tag.c_str(); }

@@ -48,7 +48,7 @@ void StartBiasTerrain::SetTerrainType(const char * terrainType) {
 }
 
 // Linux XP2 RVA 0x231e510
-void StartBiasTerrain::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void StartBiasTerrain::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x2321080
 void StartBiasTerrain::SetCivilizationReference(const GameCore::Definition::Civilization * civilizationReference) { m_CivilizationReference = civilizationReference; }

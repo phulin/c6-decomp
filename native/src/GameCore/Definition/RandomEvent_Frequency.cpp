@@ -58,7 +58,7 @@ void RandomEvent_Frequency::SetRealismSettingType(const char * realismSettingTyp
 }
 
 // Linux XP2 RVA 0x231dab0
-void RandomEvent_Frequency::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void RandomEvent_Frequency::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x227f680
 // Linux XP2 RVA 0x227f6b0

@@ -59,7 +59,7 @@ void Project_BuildingCost::SetConsumedBuildingReference(const GameCore::Definiti
 void Project_BuildingCost::SetProjectReference(const GameCore::Definition::Project * projectReference) { m_ProjectReference = projectReference; }
 
 // Linux XP2 RVA 0x231d590
-void Project_BuildingCost::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void Project_BuildingCost::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x227eca0
 // Linux XP2 RVA 0x227ecd0

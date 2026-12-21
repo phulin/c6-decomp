@@ -53,7 +53,7 @@ void ObsoletePolicy::SetPolicyReference(const GameCore::Definition::Policy * pol
 void ObsoletePolicy::SetRequiresAvailableGreatPersonClassReference(const GameCore::Definition::GreatPersonClass * requiresAvailableGreatPersonClassReference) { m_RequiresAvailableGreatPersonClassReference = requiresAvailableGreatPersonClassReference; }
 
 // Linux XP2 RVA 0x231d3e0
-void ObsoletePolicy::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void ObsoletePolicy::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x2a80fc0
 const GameCore::Definition::Policy * ObsoletePolicy::GetPolicyReference() const { return m_PolicyReference; }

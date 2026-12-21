@@ -50,7 +50,7 @@ void UnitAiInfo::SetUnitType(const char * unitType) {
 }
 
 // Linux XP2 RVA 0x231eef0
-void UnitAiInfo::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void UnitAiInfo::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x2324da0
 void UnitAiInfo::SetUnitAiTypeReference(const GameCore::Definition::UnitAiType * unitAiTypeReference) { m_UnitAiTypeReference = unitAiTypeReference; }

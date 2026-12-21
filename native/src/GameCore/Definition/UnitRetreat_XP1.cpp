@@ -68,7 +68,7 @@ void UnitRetreat_XP1::SetUnitType(const char * unitType) {
 }
 
 // Linux XP2 RVA 0x231f200
-void UnitRetreat_XP1::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void UnitRetreat_XP1::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x28e1360
 const char * UnitRetreat_XP1::GetBuildingType() const { return m_BuildingType.IsValid() ? m_BuildingType.Get().c_str() : nullptr; }

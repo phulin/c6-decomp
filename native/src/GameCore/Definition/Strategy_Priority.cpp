@@ -43,7 +43,7 @@ void Strategy_Priority::SetStrategyType(const char * strategyType) {
 }
 
 // Linux XP2 RVA 0x231e770
-void Strategy_Priority::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void Strategy_Priority::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x2280960
 // Linux XP2 RVA 0x2280990

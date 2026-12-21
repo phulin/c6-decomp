@@ -46,7 +46,7 @@ void Improvement_InvalidAdjacentFeature::SetFeatureReference(const GameCore::Def
 void Improvement_InvalidAdjacentFeature::SetImprovementReference(const GameCore::Definition::Improvement * improvementReference) { m_ImprovementReference = improvementReference; }
 
 // Linux XP2 RVA 0x231ca80
-void Improvement_InvalidAdjacentFeature::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void Improvement_InvalidAdjacentFeature::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x2a3e4a0
 const GameCore::Definition::Feature * Improvement_InvalidAdjacentFeature::GetFeatureReference() const { return m_FeatureReference; }

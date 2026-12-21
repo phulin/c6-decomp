@@ -97,7 +97,7 @@ void BoostHandler::SetWinnowFunction(const char * winnowFunction) {
 void BoostHandler::SetBoostTypeReference(const GameCore::Definition::BoostName * boostTypeReference) { m_BoostTypeReference = boostTypeReference; }
 
 // Linux XP2 RVA 0x231af30
-void BoostHandler::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void BoostHandler::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x2278dc0
 // Linux XP2 RVA 0x2278e20

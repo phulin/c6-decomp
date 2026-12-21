@@ -37,7 +37,7 @@ void BarbarianTribeForce::SetTribeType(const char * tribeType) {
 }
 
 // Linux XP2 RVA 0x231ae10
-void BarbarianTribeForce::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void BarbarianTribeForce::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x22788c0
 // Linux XP2 RVA 0x2278900

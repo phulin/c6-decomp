@@ -60,7 +60,7 @@ void Building_YieldChangeBonusWithPower::SetYieldType(const char * yieldType) {
 void Building_YieldChangeBonusWithPower::SetYieldReference(const GameCore::Definition::Yield * yieldReference) { m_YieldReference = yieldReference; }
 
 // Linux XP2 RVA 0x231b0d0
-void Building_YieldChangeBonusWithPower::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void Building_YieldChangeBonusWithPower::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x289c320
 const GameCore::Definition::Yield * Building_YieldChangeBonusWithPower::GetYieldReference() const { return m_YieldReference; }

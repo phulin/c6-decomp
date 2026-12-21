@@ -50,7 +50,7 @@ void GovernorReplace::SetBaseGovernorReference(const GameCore::Definition::Gover
 void GovernorReplace::SetReplacementGovernorReference(const GameCore::Definition::Governor * replacementGovernorReference) { m_ReplacementGovernorReference = replacementGovernorReference; }
 
 // Linux XP2 RVA 0x231c6c0
-void GovernorReplace::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void GovernorReplace::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x2b0d5b0
 const GameCore::Definition::Governor * GovernorReplace::GetBaseGovernorReference() const { return m_BaseGovernorReference; }

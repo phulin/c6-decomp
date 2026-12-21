@@ -38,7 +38,7 @@ void CommemorationModifiers::SetModifierId(const char * modifierId) {
 }
 
 // Linux XP2 RVA 0x231b4c0
-void CommemorationModifiers::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void CommemorationModifiers::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x227a1b0
 // Linux XP2 RVA 0x227a1e0

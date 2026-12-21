@@ -33,7 +33,7 @@ void GovernorPromotionSet::SetGovernorType(const char * governorType) {
 }
 
 // Linux XP2 RVA 0x231c6b0
-void GovernorPromotionSet::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void GovernorPromotionSet::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x227ca90
 // Linux XP2 RVA 0x227cac0

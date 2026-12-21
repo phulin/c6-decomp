@@ -76,7 +76,7 @@ void District_TradeRouteYield::SetDistrictReference(const GameCore::Definition::
 void District_TradeRouteYield::SetYieldReference(const GameCore::Definition::Yield * yieldReference) { m_YieldReference = yieldReference; }
 
 // Linux XP2 RVA 0x231bad0
-void District_TradeRouteYield::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void District_TradeRouteYield::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x2c0d6c0
 const GameCore::Definition::Yield * District_TradeRouteYield::GetYieldReference() const { return m_YieldReference; }

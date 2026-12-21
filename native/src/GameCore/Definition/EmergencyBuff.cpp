@@ -59,7 +59,7 @@ void EmergencyBuff::SetModifierID(const char * modifierID) {
 void EmergencyBuff::SetEmergencyRef(const GameCore::Definition::EmergencyAlliance * emergencyRef) { m_EmergencyRef = emergencyRef; }
 
 // Linux XP2 RVA 0x231bc20
-void EmergencyBuff::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void EmergencyBuff::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x272e920
 const char * EmergencyBuff::GetDescription() const {

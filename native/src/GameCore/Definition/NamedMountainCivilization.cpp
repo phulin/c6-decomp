@@ -42,7 +42,7 @@ void NamedMountainCivilization::SetNamedMountainType(const char * namedMountainT
 void NamedMountainCivilization::SetNamedMountainReference(const GameCore::Definition::NamedMountain * namedMountainReference) { m_NamedMountainReference = namedMountainReference; }
 
 // Linux XP2 RVA 0x231d1d0
-void NamedMountainCivilization::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void NamedMountainCivilization::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x2df2ba0
 const char * NamedMountainCivilization::GetCivilizationType() const { return m_CivilizationType.c_str(); }

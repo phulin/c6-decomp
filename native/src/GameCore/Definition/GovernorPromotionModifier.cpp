@@ -42,7 +42,7 @@ void GovernorPromotionModifier::SetModifierId(const char * modifierId) {
 void GovernorPromotionModifier::SetGovernorPromotionReference(const GameCore::Definition::GovernorPromotion * governorPromotionReference) { m_GovernorPromotionReference = governorPromotionReference; }
 
 // Linux XP2 RVA 0x231c650
-void GovernorPromotionModifier::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void GovernorPromotionModifier::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x242fa80
 const GameCore::Definition::GovernorPromotion * GovernorPromotionModifier::GetGovernorPromotionReference() const { return m_GovernorPromotionReference; }

@@ -42,7 +42,7 @@ void ExcludedAdjacency::SetYieldChangeId(const char * yieldChangeId) {
 void ExcludedAdjacency::SetTraitReference(const GameCore::Definition::Trait * traitReference) { m_TraitReference = traitReference; }
 
 // Linux XP2 RVA 0x231be90
-void ExcludedAdjacency::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void ExcludedAdjacency::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x2a41490
 const char * ExcludedAdjacency::GetYieldChangeId() const { return m_YieldChangeId.c_str(); }

@@ -88,7 +88,7 @@ void DiplomaticTriggeredTransition::SetTransitionStateReference(const GameCore::
 void DiplomaticTriggeredTransition::SetTriggerReference(const GameCore::Definition::DiplomaticTrigger * triggerReference) { m_TriggerReference = triggerReference; }
 
 // Linux XP2 RVA 0x231b950
-void DiplomaticTriggeredTransition::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void DiplomaticTriggeredTransition::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x227aa30
 // Linux XP2 RVA 0x227aa70

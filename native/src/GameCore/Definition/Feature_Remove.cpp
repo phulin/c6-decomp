@@ -59,7 +59,7 @@ void Feature_Remove::SetFeatureReference(const GameCore::Definition::Feature * f
 void Feature_Remove::SetYieldReference(const GameCore::Definition::Yield * yieldReference) { m_YieldReference = yieldReference; }
 
 // Linux XP2 RVA 0x231bfa0
-void Feature_Remove::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void Feature_Remove::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x227bf50
 // Linux XP2 RVA 0x227bf80

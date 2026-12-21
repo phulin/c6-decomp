@@ -42,7 +42,7 @@ void NamedVolcanoCivilization::SetNamedVolcanoType(const char * namedVolcanoType
 void NamedVolcanoCivilization::SetNamedVolcanoReference(const GameCore::Definition::NamedVolcano * namedVolcanoReference) { m_NamedVolcanoReference = namedVolcanoReference; }
 
 // Linux XP2 RVA 0x231d310
-void NamedVolcanoCivilization::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void NamedVolcanoCivilization::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x2dd9650
 const char * NamedVolcanoCivilization::GetCivilizationType() const { return m_CivilizationType.c_str(); }

@@ -43,7 +43,7 @@ void District_BuildChargeProduction::SetUnitType(const char * unitType) {
 }
 
 // Linux XP2 RVA 0x231ba90
-void District_BuildChargeProduction::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void District_BuildChargeProduction::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x2d93720
 const char * District_BuildChargeProduction::GetDistrictType() const { return m_DistrictType.c_str(); }

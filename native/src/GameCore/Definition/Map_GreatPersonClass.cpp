@@ -47,7 +47,7 @@ void Map_GreatPersonClass::SetGreatPersonClassReference(const GameCore::Definiti
 void Map_GreatPersonClass::SetMapSizeReference(const GameCore::Definition::Map * mapSizeReference) { m_MapSizeReference = mapSizeReference; }
 
 // Linux XP2 RVA 0x231ce10
-void Map_GreatPersonClass::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void Map_GreatPersonClass::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x29d4170
 const GameCore::Definition::GreatPersonClass * Map_GreatPersonClass::GetGreatPersonClassReference() const { return m_GreatPersonClassReference; }

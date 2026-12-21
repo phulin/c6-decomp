@@ -113,7 +113,7 @@ void RandomEvent_Damage::SetRandomEventType(const char * randomEventType) {
 void RandomEvent_Damage::SetRandomEventReference(const GameCore::Definition::RandomEvent * randomEventReference) { m_RandomEventReference = randomEventReference; }
 
 // Linux XP2 RVA 0x231da20
-void RandomEvent_Damage::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void RandomEvent_Damage::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x2a13490
 const GameCore::Definition::RandomEvent * RandomEvent_Damage::GetRandomEventReference() const { return m_RandomEventReference; }

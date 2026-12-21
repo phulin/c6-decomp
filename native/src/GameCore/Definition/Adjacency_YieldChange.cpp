@@ -222,7 +222,7 @@ void Adjacency_YieldChange::SetTerrainReference(const GameCore::Definition::Terr
 void Adjacency_YieldChange::SetYieldTypeReference(const GameCore::Definition::Yield * yieldTypeReference) { m_YieldTypeReference = yieldTypeReference; }
 
 // Linux XP2 RVA 0x231a970
-void Adjacency_YieldChange::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void Adjacency_YieldChange::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x2a41360
 const char * Adjacency_YieldChange::GetAdjacentResourceClass() const { return m_AdjacentResourceClass.c_str(); }

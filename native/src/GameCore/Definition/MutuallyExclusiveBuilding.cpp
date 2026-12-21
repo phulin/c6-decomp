@@ -48,7 +48,7 @@ void MutuallyExclusiveBuilding::SetBuildingReference(const GameCore::Definition:
 void MutuallyExclusiveBuilding::SetMutuallyExclusiveBuildingReference(const GameCore::Definition::Building * mutuallyExclusiveBuildingReference) { m_MutuallyExclusiveBuildingReference = mutuallyExclusiveBuildingReference; }
 
 // Linux XP2 RVA 0x231d0d0
-void MutuallyExclusiveBuilding::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void MutuallyExclusiveBuilding::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x227e180
 // Linux XP2 RVA 0x227e1b0

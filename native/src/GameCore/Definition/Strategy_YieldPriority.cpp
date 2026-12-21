@@ -57,7 +57,7 @@ void Strategy_YieldPriority::SetYieldType(const char * yieldType) {
 }
 
 // Linux XP2 RVA 0x231e7a0
-void Strategy_YieldPriority::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void Strategy_YieldPriority::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x2321e90
 void Strategy_YieldPriority::SetPseudoYieldReference(const GameCore::Definition::PseudoYield * pseudoYieldReference) { m_PseudoYieldReference = pseudoYieldReference; }

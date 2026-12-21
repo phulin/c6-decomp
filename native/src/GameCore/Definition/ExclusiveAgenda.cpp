@@ -45,7 +45,7 @@ void ExclusiveAgenda::SetAgendaOneReference(const GameCore::Definition::Agenda *
 void ExclusiveAgenda::SetAgendaTwoReference(const GameCore::Definition::Agenda * agendaTwoReference) { m_AgendaTwoReference = agendaTwoReference; }
 
 // Linux XP2 RVA 0x231bec0
-void ExclusiveAgenda::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void ExclusiveAgenda::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x227bbf0
 // Linux XP2 RVA 0x227bc20

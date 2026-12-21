@@ -40,7 +40,7 @@ void TechnologyRandomCost::SetTechnologyType(const char * value) {
 }
 
 // Linux XP2 RVA 0x231e950
-void TechnologyRandomCost::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void TechnologyRandomCost::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x2322810
 void TechnologyRandomCost::SetTechnologyReference(const GameCore::Definition::Technology * technologyReference) { m_TechnologyReference = technologyReference; }

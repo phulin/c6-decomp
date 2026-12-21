@@ -42,7 +42,7 @@ void CivilizationLeader::SetLeaderType(const char * leaderType) {
 }
 
 // Linux XP2 RVA 0x231b3c0
-void CivilizationLeader::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void CivilizationLeader::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x227a000
 // Linux XP2 RVA 0x227a040

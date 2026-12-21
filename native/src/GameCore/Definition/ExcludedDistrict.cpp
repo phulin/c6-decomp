@@ -42,7 +42,7 @@ void ExcludedDistrict::SetTraitType(const char * traitType) {
 void ExcludedDistrict::SetTraitReference(const GameCore::Definition::Trait * traitReference) { m_TraitReference = traitReference; }
 
 // Linux XP2 RVA 0x231bea0
-void ExcludedDistrict::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void ExcludedDistrict::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x2ae4820
 const GameCore::Definition::Trait * ExcludedDistrict::GetTraitReference() const { return m_TraitReference; }

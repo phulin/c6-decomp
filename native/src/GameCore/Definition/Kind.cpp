@@ -29,7 +29,7 @@ void Kind::SetKind(const char * kind) {
 }
 
 // Linux XP2 RVA 0x231cc80
-void Kind::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void Kind::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x227dac0
 // Linux XP2 RVA 0x227daf0

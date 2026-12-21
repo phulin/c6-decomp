@@ -48,7 +48,7 @@ void RandomEvent_DamagedUnit::SetUnitType(const char * unitType) {
 }
 
 // Linux XP2 RVA 0x231da50
-void RandomEvent_DamagedUnit::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void RandomEvent_DamagedUnit::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x227f5e0
 // Linux XP2 RVA 0x227f610

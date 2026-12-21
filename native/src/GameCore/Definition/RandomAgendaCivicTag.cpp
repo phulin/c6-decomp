@@ -33,7 +33,7 @@ void RandomAgendaCivicTag::SetCivicType(const char * civicType) {
 }
 
 // Linux XP2 RVA 0x231d920
-void RandomAgendaCivicTag::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void RandomAgendaCivicTag::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x227f170
 // Linux XP2 RVA 0x227f1a0

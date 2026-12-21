@@ -48,7 +48,7 @@ void StartBiasFeature::SetFeatureType(const char * featureType) {
 }
 
 // Linux XP2 RVA 0x231e450
-void StartBiasFeature::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void StartBiasFeature::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x2320f90
 void StartBiasFeature::SetCivilizationReference(const GameCore::Definition::Civilization * civilizationReference) { m_CivilizationReference = civilizationReference; }

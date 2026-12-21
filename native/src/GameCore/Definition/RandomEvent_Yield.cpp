@@ -95,7 +95,7 @@ void RandomEvent_Yield::SetYieldType(const char * yieldType) {
 }
 
 // Linux XP2 RVA 0x231dc00
-void RandomEvent_Yield::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void RandomEvent_Yield::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x227f8c0
 // Linux XP2 RVA 0x227f900

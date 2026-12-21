@@ -54,7 +54,7 @@ void PrevailingWind::SetDirectionType(const char * directionType) {
 }
 
 // Linux XP2 RVA 0x231d550
-void PrevailingWind::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void PrevailingWind::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x2974800
 const char * PrevailingWind::GetDirectionType() const { return m_DirectionType.c_str(); }

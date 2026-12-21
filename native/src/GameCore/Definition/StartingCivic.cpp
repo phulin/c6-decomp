@@ -40,7 +40,7 @@ void StartingCivic::SetEra(const char * era) {
 }
 
 // Linux XP2 RVA 0x231e6b0
-void StartingCivic::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void StartingCivic::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x2321290
 void StartingCivic::SetCivicReference(const GameCore::Definition::Civic * civicReference) { m_CivicReference = civicReference; }

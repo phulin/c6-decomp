@@ -64,7 +64,7 @@ void DiplomaticStartState::SetOpponentCivLevelReference(const GameCore::Definiti
 void DiplomaticStartState::SetPlayerCivLevelReference(const GameCore::Definition::CivilizationLevel * playerCivLevelReference) { m_PlayerCivLevelReference = playerCivLevelReference; }
 
 // Linux XP2 RVA 0x231b8a0
-void DiplomaticStartState::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void DiplomaticStartState::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x227a7e0
 // Linux XP2 RVA 0x227a820

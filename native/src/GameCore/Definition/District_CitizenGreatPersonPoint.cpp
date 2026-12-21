@@ -56,7 +56,7 @@ void District_CitizenGreatPersonPoint::SetDistrictReference(const GameCore::Defi
 void District_CitizenGreatPersonPoint::SetGreatPersonClassReference(const GameCore::Definition::GreatPersonClass * greatPersonClassReference) { m_GreatPersonClassReference = greatPersonClassReference; }
 
 // Linux XP2 RVA 0x231baa0
-void District_CitizenGreatPersonPoint::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void District_CitizenGreatPersonPoint::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x2b14650
 const GameCore::Definition::District * District_CitizenGreatPersonPoint::GetDistrictReference() const { return m_DistrictReference; }

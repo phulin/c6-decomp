@@ -58,7 +58,7 @@ void BuildingReplace::SetBaseBuildingReference(const GameCore::Definition::Build
 void BuildingReplace::SetReplacementBuildingReference(const GameCore::Definition::Building * replacementBuildingReference) { m_ReplacementBuildingReference = replacementBuildingReference; }
 
 // Linux XP2 RVA 0x231b170
-void BuildingReplace::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void BuildingReplace::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x26ac1e0
 const GameCore::Definition::Building * BuildingReplace::GetReplacementBuildingReference() const { return m_ReplacementBuildingReference; }

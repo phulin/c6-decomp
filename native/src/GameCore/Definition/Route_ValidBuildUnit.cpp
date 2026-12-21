@@ -40,7 +40,7 @@ void Route_ValidBuildUnit::SetUnitType(const char * unitType) {
 }
 
 // Linux XP2 RVA 0x231e130
-void Route_ValidBuildUnit::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void Route_ValidBuildUnit::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x2320a80
 void Route_ValidBuildUnit::SetRouteReference(const GameCore::Definition::Route * routeReference) { m_RouteReference = routeReference; }

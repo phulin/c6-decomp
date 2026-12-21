@@ -70,7 +70,7 @@ void Feature_YieldChange::SetYieldType(const char * yieldType) {
 void Feature_YieldChange::SetYieldReference(const GameCore::Definition::Yield * yieldReference) { m_YieldReference = yieldReference; }
 
 // Linux XP2 RVA 0x231c070
-void Feature_YieldChange::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void Feature_YieldChange::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x227c040
 // Linux XP2 RVA 0x227c070

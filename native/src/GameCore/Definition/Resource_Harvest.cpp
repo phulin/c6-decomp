@@ -68,7 +68,7 @@ void Resource_Harvest::SetYieldType(const char * yieldType) {
 }
 
 // Linux XP2 RVA 0x231dec0
-void Resource_Harvest::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void Resource_Harvest::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x2320540
 void Resource_Harvest::SetPrereqTechReference(const GameCore::Definition::Technology * prereqTechReference) { m_PrereqTechReference = prereqTechReference; }

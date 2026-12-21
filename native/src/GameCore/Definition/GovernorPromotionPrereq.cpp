@@ -33,7 +33,7 @@ void GovernorPromotionPrereq::SetPrereqGovernorPromotion(const char * prereqGove
 }
 
 // Linux XP2 RVA 0x231c680
-void GovernorPromotionPrereq::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void GovernorPromotionPrereq::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x227ca40
 // Linux XP2 RVA 0x227ca70

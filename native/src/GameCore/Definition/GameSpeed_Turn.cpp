@@ -53,7 +53,7 @@ void GameSpeed_Turn::SetGameSpeedType(const char * gameSpeedType) {
 void GameSpeed_Turn::SetGameSpeedReference(const GameCore::Definition::GameSpeed * gameSpeedReference) { m_GameSpeedReference = gameSpeedReference; }
 
 // Linux XP2 RVA 0x231c190
-void GameSpeed_Turn::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void GameSpeed_Turn::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x227c2c0
 // Linux XP2 RVA 0x227c2f0

@@ -64,7 +64,7 @@ void District_CitizenYieldChange::SetDistrictReference(const GameCore::Definitio
 void District_CitizenYieldChange::SetYieldReference(const GameCore::Definition::Yield * yieldReference) { m_YieldReference = yieldReference; }
 
 // Linux XP2 RVA 0x231bab0
-void District_CitizenYieldChange::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void District_CitizenYieldChange::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x227b1e0
 // Linux XP2 RVA 0x227b210

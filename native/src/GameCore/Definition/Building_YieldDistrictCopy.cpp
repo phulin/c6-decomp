@@ -58,7 +58,7 @@ void Building_YieldDistrictCopy::SetNewYieldTypeReference(const GameCore::Defini
 void Building_YieldDistrictCopy::SetOldYieldTypeReference(const GameCore::Definition::Yield * oldYieldTypeReference) { m_OldYieldTypeReference = oldYieldTypeReference; }
 
 // Linux XP2 RVA 0x231b0e0
-void Building_YieldDistrictCopy::ResolveProperties(::Database::IDatabaseQuery1 *) {}
+void Building_YieldDistrictCopy::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
 
 // Linux XP2 RVA 0x2869a70
 const GameCore::Definition::Yield * Building_YieldDistrictCopy::GetOldYieldTypeReference() const { return m_OldYieldTypeReference; }
