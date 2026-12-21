@@ -185,13 +185,15 @@ each relocation offset in the JSON results.
   applies to XP2 imports. The matcher looks for Civ6 beside the XP2 image
   or uses `--host PATH`, and verifies its digest before using it. Without
   the host executable, unresolved imports remain in the report.
-* For registered methods the matcher may compile additional registered
+* For source comparisons the matcher may compile additional registered
   definitions using the same profile. These never enter the sample count.
   A candidate alias requires the complete and base variants to share a
   single object span and the callee bytes to match XP2 after relocation.
   Nested constructor and destructor calls require the same proof at every
   step. A circular dependency alone proves nothing.
-  The matcher skips these auxiliary builds for `--object` and `--source`.
+  With `--source`, the matcher identifies unregistered callers by RVA and
+  object symbol before following the same registered callees. The matcher
+  skips these auxiliary builds for `--object`.
   Deleting destructors are excluded. The report lists unproven variant
   pairs under `unverified_variants` when the original call points to the
   other variant.
