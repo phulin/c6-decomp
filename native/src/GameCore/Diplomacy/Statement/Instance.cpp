@@ -80,7 +80,7 @@ PlayerTypes Instance::GetOtherPlayer(PlayerTypes ePlayer) const { return GetFrom
 
 // Linux XP2 RVA 0x2918160
 InitiatorTypes::Type Instance::GetInitiatorType() const {
-    auto& players = Player::Manager::GetInstance();
+    const auto& players = Player::Manager::GetInstance();
     if (!players.IsValid(GetInitiator())) return InitiatorTypes::Type::NO_INITIATOR_TYPE;
     return players.GetPlayer(GetInitiator()).IsHuman() ? InitiatorTypes::Type::HUMAN : InitiatorTypes::Type::AI;
 }
