@@ -20,11 +20,6 @@
 
 namespace GameCore::Context {
 
-// Linux XP2 RVA 0x1fcc320
-GameCore::Game::Instance * Globals::GetGame() {
-    return ms_pkCurrentGame;
-}
-
 // Linux XP2 RVA 0x1fe31d0
 GameCore::Interfaces::ILoggingManager1 * Globals::GetLogging() {
     return ms_pkLoggingManager;

@@ -20,7 +20,7 @@ rva	output	evidence	linkage
 0x1fcc140	src/GameCore/Player/Instance.cpp	native	_ZNK8GameCore6Player8Instance5GetIDEv
 0x1fcc1b0	src/GameCore/Player/Manager.cpp	native	_ZN8GameCore6Player7Manager9GetPlayerENS_11PlayerTypesE
 0x1fcc310	src/GameCore/Definition/Leader.cpp	source	_ZNK8GameCore10Definition6Leader13GetLeaderTypeEv
-0x1fcc320	src/GameCore/Context/Globals.cpp	source	_ZN8GameCore7Context7Globals7GetGameEv
+0x1fcc320	src/GameCore/Context/Globals.cpp	source-inline	_ZN8GameCore7Context7Globals7GetGameEv
 0x1fcc330	src/GameCore/Game/Instance.cpp	native	_ZN8GameCore4Game8Instance11GetGlobalAiEv
 0x1fcc340	src/GameCore/AI/GlobalAi.cpp	source	_ZN8GameCore2AI8GlobalAi19GetTechBoostHandlerEv
 0x1fcc600	src/GameCore/Player/Instance.cpp	accessor	_ZNK8GameCore6Player8Instance11GetHandicapEv
