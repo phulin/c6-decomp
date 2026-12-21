@@ -41,18 +41,23 @@ bool AllianceUnits::GetItems(ModifierObjectReferenceList& items) {
     const auto alliance = owner->GetAlliance();
     auto* first = players.EditValidPlayer(std::get<0>(alliance));
     auto* second = players.EditValidPlayer(std::get<1>(alliance));
-    unsigned count = 0;
-    for (const auto* player : {first, second}) {
-        if (!player || !player->IsAlive()) continue;
-        count += player->GetUnits().GetCount();
-    }
+    if (!first || !second) return true;
+    int count = 0;
+    if (first->IsAlive()) count += first->GetUnits().GetCount();
+    if (second->IsAlive()) count += second->GetUnits().GetCount();
     items.reserve(count);
-    for (const auto* player : {first, second}) {
-        if (!player || !player->IsAlive()) continue;
-        const auto& roster = player->GetUnits();
+    if (first->IsAlive()) {
+        const auto& roster = first->GetUnits();
         for (auto it = roster.Begin(); it != roster.End(); ++it) {
             const auto& unit = *it;
-            if (!unit.IsDelayedDeath()) items.push_back(MakeObject(&unit));
+            if (!unit.IsDelayedDeath()) items.emplace_back(MakeObject(&unit));
+        }
+    }
+    if (second->IsAlive()) {
+        const auto& roster = second->GetUnits();
+        for (auto it = roster.Begin(); it != roster.End(); ++it) {
+            const auto& unit = *it;
+            if (!unit.IsDelayedDeath()) items.emplace_back(MakeObject(&unit));
         }
     }
     return true;
