@@ -8,7 +8,10 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
+#include "GameEffects/Instance.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
 #include "FixedPointT.inl"
 
 namespace GameEffects::Requirements {
@@ -25,6 +28,22 @@ PlayerHasScienceVP::~PlayerHasScienceVP() {
 // Linux XP2 RVA 0x23f3380
 const char* PlayerHasScienceVP::GetTypeName() {
     return "REQUIREMENT_PLAYER_HAS_SCIENCE_VICTORY_POINTS";
+}
+
+// Linux XP2 RVA 0x23f3520
+bool PlayerHasScienceVP::OnInitialize(const RequirementParameters& parameters) {
+    const auto* view = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (!view) return false;
+
+    m_PlayerId = view->GetPlayer()->GetID();
+    if (m_PlayerId != GameCore::PlayerTypes::NO_PLAYER) {
+        m_OnScienceVPEarnedEventHandle = parameters.GameEffects.GetSignals().OnScienceVPChanged.Subscribe(
+            // Linux XP2 RVA 0x241a7c0
+            [this](GameCore::PlayerTypes player) {
+                OnScienceVPEarned(player);
+            });
+    }
+    return true;
 }
 
 // Linux XP2 RVA 0x23f3680
