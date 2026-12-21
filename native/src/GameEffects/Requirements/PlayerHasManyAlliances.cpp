@@ -40,8 +40,13 @@ RequirementState PlayerHasManyAlliances::Test() {
     const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
     const int count = context->GetDiplomacy().GetNumAlliances();
     if (count < m_minimumOwnerAlliances) return RequirementState::NotMet;
-    return (subject->GetDiplomacy().GetNumAlliances() < count) == m_checkForFewer
-        ? RequirementState::Met : RequirementState::NotMet;
+    const int subjectCount = subject->GetDiplomacy().GetNumAlliances();
+    if (subjectCount < count) {
+        if (m_checkForFewer) return RequirementState::Met;
+    } else if (!m_checkForFewer) {
+        return RequirementState::Met;
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
