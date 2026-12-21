@@ -1,4 +1,5 @@
 #include "GameCore/Lua/XP1/IPlayerCulture.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
 #include "GameCore/Player/Culture.hpp"
@@ -7,7 +8,11 @@ namespace GameCore::Lua::XP1 {
 
 // Linux XP2 RVA 0x2ceaad0
 void IPlayerCulture::Register(lua_State* L) {
-    if (!ms_pkInitializer) ms_pkInitializer.reset(new IPlayerCulture());
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP1/Lua/XP1_Lua_IPlayerCulture.cpp",
+            27, 51, 0) IPlayerCulture());
+    }
 }
 
 // Linux XP2 RVA 0x2ceab40
