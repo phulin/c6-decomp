@@ -17,6 +17,8 @@ public:
     TypedVariantManager();
     ~TypedVariantManager() override;
     static TypedVariantManager* GetDefault();
+    // Civ6 0x395ec00 forwards to TypedVariant::DestroySelf(this).
+    void DestroyVariant(TypedVariant&);
 
     // Civ6 0x395e390 and 0x395ebd0 return the address of the destination.
     // The scalar overloads forward that result. Reference spelling inferred.
