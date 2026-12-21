@@ -1,5 +1,7 @@
 #include "FAutoVariableAccess.inl"
 #include "FAutoVariableDestructor.inl"
+#include "FixedPointT.inl"
+#include "Types/BlockAllocator.inl"
 #include "GameCore/Trade/Graph.hpp"
 #include "FAutoArchive.hpp"
 #include "FAutoArchiveHeader.hpp"
@@ -33,7 +35,7 @@ Graph::~Graph() = default;
 // Linux XP2 RVA 0x2bfa910
 void Graph::IterateOutgoingRoutes(Player::CityID fromCity, const std::function<void (const Route &)> & fnCallback) const {
     auto it = m_kOriginMap.find(Vertex(fromCity));
-    if (it == m_kOriginMap.end()) return;
+    if (!(it != m_kOriginMap.end())) return;
     for (auto entry = it->second.begin(); entry != it->second.end(); ++entry) {
         const auto* edge = entry.value();
         if (edge->m_bHasActiveRoute.get() && it->first.m_eType == Vertex::VertexTypes::VERTEX_CITY &&
@@ -45,7 +47,7 @@ void Graph::IterateOutgoingRoutes(Player::CityID fromCity, const std::function<v
 // Linux XP2 RVA 0x2bfaa70
 void Graph::IterateIncomingRoutes(Player::CityID toCity, const std::function<void (const Route &)> & fnCallback) const {
     auto it = m_kDestinationMap.find(Vertex(toCity));
-    if (it == m_kDestinationMap.end()) return;
+    if (!(it != m_kDestinationMap.end())) return;
     for (auto entry = it->second.begin(); entry != it->second.end(); ++entry) {
         const auto* edge = entry.value();
         if (edge->m_bHasActiveRoute.get() && it->first.m_eType == Vertex::VertexTypes::VERTEX_CITY &&
@@ -162,18 +164,24 @@ Edge * Graph::EditEdge(int iID) {
 
 // Linux XP2 RVA 0x2bfc240
 const Edge * Graph::GetEdge(Vertex fromVertex, Vertex toVertex) const {
-    Edge* edge = nullptr;
     auto it = m_kOriginMap.find(fromVertex);
-    if (it != m_kOriginMap.end()) it->second.Find(toVertex, &edge);
-    return edge;
+    if (it != m_kOriginMap.end()) {
+        Edge* edge = nullptr;
+        it->second.Find(toVertex, &edge);
+        return edge;
+    }
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x2bfc340
 Edge * Graph::EditEdge(Vertex fromVertex, Vertex toVertex) {
-    Edge* edge = nullptr;
     auto it = m_kOriginMap.find(fromVertex);
-    if (it != m_kOriginMap.end()) it->second.Find(toVertex, &edge);
-    return edge;
+    if (it != m_kOriginMap.end()) {
+        Edge* edge = nullptr;
+        it->second.Find(toVertex, &edge);
+        return edge;
+    }
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x2bfb700
@@ -246,8 +254,9 @@ void Graph::IterateRoutes(const std::function<void (const Route &)> & fnCallback
 bool Graph::HasActiveRoute(int plotIndex) const {
     for (const auto* edge : m_kEdgeMap) {
         if (!edge->m_bHasActiveRoute.get()) continue;
-        for (int index : edge->m_vMostRecentPath.get())
-            if (index == plotIndex) return true;
+        const auto& path = edge->m_vMostRecentPath.get();
+        for (auto index = path.begin(); index != path.end(); ++index)
+            if (*index == plotIndex) return true;
     }
     return false;
 }
@@ -320,10 +329,8 @@ Edge * Graph::AddEdge(Vertex fromVertex, Vertex toVertex) {
 bool Graph::RemoveEdgeByID(int iID) {
     Edge* edge = nullptr;
     if (!m_kEdgeMap.Find(iID, &edge)) return false;
-    const auto& from = edge->m_kFromVertex.get();
-    const auto& to = edge->m_kToVertex.get();
-    m_kOriginMap[from].Erase(to);
-    m_kDestinationMap[to].Erase(from);
+    m_kOriginMap[edge->m_kFromVertex.get()].Erase(edge->m_kToVertex.get());
+    m_kDestinationMap[edge->m_kToVertex.get()].Erase(edge->m_kFromVertex.get());
     m_kEdgeMap.Erase(edge->GetID());
     m_kEdgeAlloc.Free(edge);
     return true;
@@ -332,7 +339,7 @@ bool Graph::RemoveEdgeByID(int iID) {
 // Linux XP2 RVA 0x2bf9ad0
 void Graph::RemoveRouteByCityPair(Player::CityID fromCity, Player::CityID toCity, CityRouteInfo & removedRoute) {
     auto it = m_kOriginMap.find(Vertex(fromCity));
-    if (it == m_kOriginMap.end()) return;
+    if (!(it != m_kOriginMap.end())) return;
     Vertex destination(toCity);
     Edge* edge = nullptr;
     if (!it->second.Find(destination, &edge) || !edge->m_bHasActiveRoute.get()) return;
@@ -420,11 +427,11 @@ bool Graph::Validate() const {
         const auto& from = edge->m_kFromVertex.get();
         const auto& to = edge->m_kToVertex.get();
         auto origin = m_kOriginMap.find(from);
-        if (origin == m_kOriginMap.end()) return false;
+        if (!(origin != m_kOriginMap.end())) return false;
         origin->second.Find(to, &found);
         if (found != edge) return false;
         auto destination = m_kDestinationMap.find(to);
-        if (destination == m_kDestinationMap.end()) return false;
+        if (!(destination != m_kDestinationMap.end())) return false;
         destination->second.Find(from, &found);
         if (found != edge) return false;
     }
