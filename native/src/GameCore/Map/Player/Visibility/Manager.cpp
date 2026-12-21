@@ -127,9 +127,10 @@ void Manager::Destroy() {
 // Linux XP2 RVA 0x2bc18c0
 const Instance & Manager::GetVisibility(PlayerTypes ePlayer) const {
     if (ePlayer == PlayerTypes::OBSERVER_ID) return *m_pkAllVisibility;
-    if (ePlayer == PlayerTypes::NO_PLAYER || ePlayer >= PlayerTypes::MAX_PLAYERS) return *m_pkNoVisibility;
-    const int index = m_pPlayerToIndex[static_cast<int>(ePlayer)];
-    if (index != -1) return *m_aAllocatedPlayerVisibility[index];
+    if (ePlayer != PlayerTypes::NO_PLAYER && ePlayer <= PlayerTypes::BARBARIAN_PLAYER) {
+        const int index = m_pPlayerToIndex[static_cast<int>(ePlayer)];
+        if (index != -1) return *m_aAllocatedPlayerVisibility[index];
+    }
     return *m_pkNoVisibility;
 }
 
