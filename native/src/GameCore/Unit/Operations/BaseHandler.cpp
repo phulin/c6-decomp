@@ -49,22 +49,13 @@ static const int EmptyParameterVersion = 0;
 
 // Linux XP2 RVA 0x2d96520
 static bool IsReadyToSelect(Unit::Instance * pkUnit) {
-    if (pkUnit->GetOwner() == Context::Globals::GetGame()->GetLocalPlayer()) {
-        if (!pkUnit->IsAutomated()) {
-            if (pkUnit->CanMove()) {
-                if (pkUnit->GetOperationQueue().GetSize() <= 1) {
-                    bool readyToSelect = true;
-                    if (pkUnit->GetActivityType() != UnitActivityTypes::ACTIVITY_OPERATION) {
-                        if (pkUnit->GetActivityType() != UnitActivityTypes::ACTIVITY_AWAKE)
-                            readyToSelect = false;
-                    }
-                    return readyToSelect;
-                }
-            }
-        }
-    }
-    return false;
+    if (pkUnit->GetOwner() != Context::Globals::GetGame()->GetLocalPlayer() ||
+        pkUnit->IsAutomated() || !pkUnit->CanMove() || pkUnit->GetOperationQueue().GetSize() > 1)
+        return false;
+    return pkUnit->GetActivityType() == UnitActivityTypes::ACTIVITY_OPERATION ||
+           pkUnit->GetActivityType() == UnitActivityTypes::ACTIVITY_AWAKE;
 }
+
 // Linux XP2 RVA 0x2d95600
 BaseHandler::BaseHandler() noexcept = default;
 
