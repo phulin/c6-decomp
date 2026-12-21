@@ -2,6 +2,8 @@
 #include "GameEffects/Effects/AdjustIdentityPerTurnFromNearbyWonders.hpp"
 #include "GameCore/City/CulturalIdentity.hpp"
 #include "GameCore/City/Instance.hpp"
+#include "GameCore/Player/CulturalIdentity.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
@@ -22,6 +24,28 @@ bool AdjustIdentityPerTurnFromNearbyWonders::Initialize(const GameEffects::Effec
     m_DomesticCities = args.GetBooleanValue("DomesticCities", false);
     m_ForeignCities = args.GetBooleanValue("ForeignCities", false);
     return true;
+}
+
+// Linux XP2 RVA 0x23d19f0
+bool AdjustIdentityPerTurnFromNearbyWonders::Apply(GameEffects::PlayerReference object) {
+    if (m_DomesticCities) {
+        object->EditCulturalIdentity().ChangeDomesticIdentityPerTurnFromNearbyWonders(m_Amount);
+    }
+    if (m_ForeignCities) {
+        object->EditCulturalIdentity().ChangeForeignIdentityPerTurnFromNearbyWonders(m_Amount);
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x23d1a70
+bool AdjustIdentityPerTurnFromNearbyWonders::Remove(GameEffects::PlayerReference object) {
+    if (m_DomesticCities) {
+        object->EditCulturalIdentity().ChangeDomesticIdentityPerTurnFromNearbyWonders(-m_Amount);
+    }
+    if (m_ForeignCities) {
+        object->EditCulturalIdentity().ChangeForeignIdentityPerTurnFromNearbyWonders(-m_Amount);
+    }
+    return false;
 }
 
 } // namespace GameEffects::Effects
