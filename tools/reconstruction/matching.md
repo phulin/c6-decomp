@@ -10,6 +10,7 @@ to use the unoptimized build.
 ~~~sh
 python3 -B tools/reconstruction/match.py --file native/src/GameCore/City/Commands/RangeAttack.cpp
 python3 -B tools/reconstruction/match.py --all -j 8
+python3 -B tools/reconstruction/match.py --all --catalog -j 8
 python3 -B tools/reconstruction/match.py 0x2bbaa50 0x2bbab40
 python3 -B tools/reconstruction/match.py --inlines 0x2422550
 python3 -B tools/reconstruction/match.py --profile O1 --profile O2-no-inline 0x2c0bac0
@@ -32,6 +33,20 @@ For `included` rows, the registered source is the translation unit that emits th
 weak function. The address marker belongs in the directly included `.inl` file.
 This keeps the implementation with its class even when a different caller
 instantiates it. The source audit verifies the include and weak linkage.
+
+For coverage of the original worklist, use `--all --catalog`. Each profile
+keeps the registered comparison and adds a `catalog` report keyed by unique
+addresses in `docs/functions/*.tsv`. Registrations outside that set are
+counted separately. Registered rows retain their chosen source and result.
+For other addresses the matcher checks global and weak function definitions
+in all native translation units and the same template instantiations as
+the native archive. The `copies` table records each candidate source and
+linkage. Every copy must match for an address to count. Different results
+among copies are reported as `mixed` unless all are exact or relocated.
+A missing body means no comparable symbol was emitted in this build.
+An unmapped address lacks a source marker but can still match, for example
+through an implicitly generated member. The catalog includes AI and legacy
+source entries and does not establish simulator completeness.
 
 Rows marked `inline`, `source-inline` or `defaulted` require weak emission.
 The `source-inline` flag keeps the existing Debug source batch. For

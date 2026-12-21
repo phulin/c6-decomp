@@ -8,6 +8,7 @@ import unittest
 from unittest.mock import patch
 
 from match import brief_differences, callback_diagnostics, candidate_aliases, identify, summarize
+from match_catalog import coverage
 from match_build import ROOT, inline_overlay
 from match_diff import difference
 from match_elf import (GOTPCREL, PC32, PLT32, Elf, Image, Object, Relocation, Symbol, abi_peer,
@@ -303,6 +304,36 @@ class MatcherTest(unittest.TestCase):
     def test_wrong_file_type(self):
         with self.assertRaises(ValueError):
             Elf(b"not an object", 1)
+
+    def test_catalog_counts_unique_addresses_and_preserves_registered_failures(self):
+        registered = [dict(rva="0x2000", status="different"), dict(rva="0x3000", status="exact")]
+        result = coverage({"0x2000": "direct", "0x4000": "unmapped"}, registered,
+                          self.image, {"other.cpp": self.obj}, {})
+        self.assertEqual(result["total"], 2)
+        self.assertEqual(result["matches"], 0)
+        self.assertEqual(result["registered_outside"], 1)
+        self.assertEqual(result["counts"], {"different": 1, "missing": 1})
+
+    def test_catalog_requires_each_weak_copy_to_match(self):
+        self.obj.functions["method"] = [self.candidate._replace(info=34)]
+        objects = {"one.cpp": self.obj, "two.cpp": self.obj}
+        addresses = {"0x2000": "template"}
+        result = coverage(addresses, [], self.image, objects, {})
+        self.assertEqual(result["matches"], 1)
+        self.assertEqual(len(result["copies"]["0x2000"]), 2)
+        objects["two.cpp"] = SimpleNamespace(functions=self.obj.functions, relocations={2: []},
+                                             code=lambda _: b"\xc3")
+        result = coverage(addresses, [], self.image, objects, {})
+        self.assertEqual(result["counts"], {"mixed": 1})
+        self.assertEqual(result["matches"], 0)
+
+    def test_catalog_excludes_local_names_and_ambiguous_definitions(self):
+        self.obj.functions["method"] = [self.candidate._replace(info=2)]
+        result = coverage({"0x2000": "direct"}, [], self.image, {"a.cpp": self.obj}, {})
+        self.assertEqual(result["counts"], {"missing": 1})
+        self.obj.functions["method"] = [self.candidate, self.candidate._replace(section=3)]
+        result = coverage({"0x2000": "direct"}, [], self.image, {"a.cpp": self.obj}, {})
+        self.assertEqual(result["counts"], {"ambiguous": 1})
 
     def test_summary_includes_failures_in_denominator(self):
         counts = summarize([dict(status=s) for s in ("different", "unresolved", "exact", "relocated")])
