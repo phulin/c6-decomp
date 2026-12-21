@@ -2,10 +2,13 @@
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Improvement.hpp"
+#include "GameCore/Definition/Resource.hpp"
 #include "GameCore/Definition/TerrainClass.hpp"
+#include "GameCore/Definitions/GetResourceDefinitions.hpp"
 #include "GameCore/Game/NationalParks.hpp"
 #include "GameCore/ImprovementInitializationParameters.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
@@ -27,6 +30,27 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 
 namespace GameEffects::Requirements {
+
+// Linux XP2 RVA 0x238f6a0
+bool PlotResourceTagMatches::PlotRequirement_OnInitialize(const RequirementParameters& parameters) {
+    m_Tag = ArgumentProcessor(parameters).GetStringValue("Tag", "");
+    return true;
+}
+
+// Linux XP2 RVA 0x238f7a0
+RequirementState PlotResourceTagMatches::TestPlot(const GameCore::Map::Plot::Instance* plot) {
+    const auto resourceType = plot->GetResourceType();
+    if (resourceType == GameCore::ResourceTypes::NO_RESOURCE) return RequirementState::NotMet;
+
+    const auto* resource = GameCore::Definitions::GetResourceDefinitions().At(
+        static_cast<unsigned int>(resourceType));
+    if (!resource) return RequirementState::NotMet;
+
+    const auto typeHash = resource->GetTypeHash();
+    return GameCore::Context::Globals::GetTags()->HasTag(typeHash, m_Tag)
+        ? RequirementState::Met
+        : RequirementState::NotMet;
+}
 
 // Linux XP2 RVA 0x238f690
 void PlotResourceTagMatches::GetTypeInfo(GameEffects::TypeInfo &) {}
