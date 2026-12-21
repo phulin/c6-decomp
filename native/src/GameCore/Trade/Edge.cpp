@@ -1,4 +1,4 @@
-#include "Serialization/HeapMemoryOStream.hpp"
+#include "Serialization/HeapMemoryOStream.inl"
 #include "Serialization/MemoryIStream.hpp"
 #include "Serialization/FieldStreams.inl"
 #include "FAutoVariableAccess.inl"
@@ -50,7 +50,7 @@ void Edge::AttachAutoArchive() {
 
 // Linux XP2 RVA 0x2bf91c0
 bool Edge::IsValid() const {
-    return m_iID.get() != -1 && m_kFromVertex.get().IsValid() && m_kToVertex.get().IsValid();
+    return m_iID != -1 && m_kFromVertex.get().IsValid() && m_kToVertex.get().IsValid();
 }
 
 // Linux XP2 RVA 0x2bf92f0
@@ -68,14 +68,14 @@ void Edge::AddNewRoute(const Route & tradeRoute) {
     m_bHasActiveRoute = true;
     m_iPathTraversalIndex = 0;
     m_bPathTraversalGoingForward = true;
-    ++m_iRoutesStarted.edit();
+    ++m_iRoutesStarted;
 }
 
 // Linux XP2 RVA 0x2bf9400
 void Edge::RemoveCurrentRoute() {
     if (!m_bHasActiveRoute.get()) return;
     m_bHasActiveRoute = false;
-    ++m_iRoutesCompleted.edit();
+    ++m_iRoutesCompleted;
 }
 
 // Linux XP2 RVA 0x2bf9460
@@ -89,10 +89,10 @@ void Edge::AddNewPathFromCacheResult(const Pathfinder::ResultNodeArray & kRevers
     auto& path = m_vMostRecentPath.edit();
     path.clear();
     if (kReversePath.size() < 2) return;
-    path.reserve(kReversePath.size());
+    path.reserve(kReversePath.size() - 1);
     const auto& map = Map::GetInstance();
-    for (auto i = kReversePath.size(); i > 0; --i) {
-        const auto location = kReversePath.at(i - 1).GetLocation();
+    for (int i = static_cast<int>(kReversePath.size() - 1); i >= 0; --i) {
+        const auto location = kReversePath.at(i).GetLocation();
         if (map.IsPlot(location)) path.push_back(map.GetPlotIndex(location));
     }
 }
@@ -105,15 +105,24 @@ int Edge::AdvancePathToNextPlot() {
     if (static_cast<unsigned>(m_iPathTraversalIndex.get()) == path.size() - 1)
         m_bPathTraversalGoingForward = false;
     if (!m_iPathTraversalIndex.get()) m_bPathTraversalGoingForward = true;
-    m_iPathTraversalIndex = m_iPathTraversalIndex.get() + (m_bPathTraversalGoingForward.get() ? 1 : -1);
+    const int pathDelta = m_bPathTraversalGoingForward.get() ? 1 : -1;
+    m_iPathTraversalIndex = m_iPathTraversalIndex.get() + pathDelta;
     return path.at(m_iPathTraversalIndex.get());
 }
 
 // Linux XP2 RVA 0x2bf8150
 void Edge::Write(Serialization::OStream& out) const {
-    out << 3 << m_iID << m_kMostRecentRoute << m_bHasActiveRoute << m_iRoutesStarted
-        << m_iRoutesCompleted << m_vMostRecentPath << m_iPathTraversalIndex
-        << m_bPathTraversalGoingForward << m_kFromVertex << m_kToVertex;
+    out << 3;
+    out << m_iID;
+    out << m_kMostRecentRoute;
+    out << m_bHasActiveRoute;
+    out << m_iRoutesStarted;
+    out << m_iRoutesCompleted;
+    out << m_vMostRecentPath;
+    out << m_iPathTraversalIndex;
+    out << m_bPathTraversalGoingForward;
+    out << m_kFromVertex;
+    out << m_kToVertex;
 }
 
 // Linux XP2 RVA 0x2bf9110
