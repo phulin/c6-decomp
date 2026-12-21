@@ -20,6 +20,12 @@
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
 #include "GameCore/Player/CityID.hpp"
+#include "GameCore/Rules/Movement/Functions.hpp"
+#include "GameCore/Rules/Movement/Instance.hpp"
+#include "GameCore/TerritoryTypes.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IUnitInterface.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -49,6 +55,23 @@ bool PlotAdjacentFriendlyTerritory::AdjacentPlotRequirement_OnInitialize(const R
             OnPlotAnnexed(pkPlot);
         });
     return true;
+}
+
+// Linux XP2 RVA 0x23c4bb0
+void PlotAdjacentFriendlyTerritory::OnPlotAnnexed(GameCore::Map::Plot::Instance * plot) {
+    if (plot) SetState(true);
+}
+
+// Linux XP2 RVA 0x23c4bc0
+RequirementState PlotAdjacentFriendlyTerritory::TestAdjacentPlot(
+    const GameCore::Map::Plot::Instance*, const GameCore::Map::Plot::Instance* plot) {
+    const auto* view = GetContext()->TryQueryInterface<IUnitInterface>();
+    if (!view) return RequirementState::NotMet;
+    const auto* unit = view->GetUnit();
+    if (!unit) return RequirementState::NotMet;
+    const auto territory = GameCore::Rules::Movement::Get().GetDiplomaticTerritory(unit->GetOwner(), plot);
+    return territory == GameCore::TerritoryTypes::FRIENDLY_TERRITORY
+        ? RequirementState::Met : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
