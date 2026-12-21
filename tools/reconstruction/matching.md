@@ -340,6 +340,11 @@ XP2 exports single and range erase at 0x2917cb0 and 0x28e40e0, and
 splice at 0x29b5750 and 0x29b5790. With const iterators, Clang adds a
 conversion and calls a different overload in diplomacy sessions.
 
+XP2 also allows exceptions from mutable list `begin()` and `end()`.
+The exception table for the session destructor at 0x2916d70 covers all
+six calls to those methods. The virtual deletes and iterator increments
+fall outside the cleanup ranges.
+
 Both vector erase calls at 0x2ba62e0 and 0x2b242b0 match with mutable
 iterator parameters. The 1.11.03 snapshot also emits extra exception
 cleanup in the PlayerChoices constructor at 0x2994540. The last row
