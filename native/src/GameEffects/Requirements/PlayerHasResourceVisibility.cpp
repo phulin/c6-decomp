@@ -35,8 +35,9 @@ void PlayerHasResourceVisibility::OnPlayerResourceVisibilityChanged(
 // Linux XP2 RVA 0x2385080
 RequirementState PlayerHasResourceVisibility::Test() {
     const auto* player = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
-    return player && player->GetResources().IsResourceVisible(m_ResourceType)
-        ? RequirementState::Met : RequirementState::NotMet;
+    if (player && player->GetResources().IsResourceVisible(m_ResourceType))
+        return RequirementState::Met;
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
