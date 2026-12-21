@@ -20,8 +20,33 @@
 #include "GameCore/PlotCoord.hpp"
 #include "GameEffects/ProposedCombat.hpp"
 #include "GameEffects/Requirements/SimpleRequirement.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Rules/Economic/Functions.hpp"
+#include "GameCore/Rules/Economic/Instance.hpp"
 
 namespace GameCore::Game {
+
+// Linux XP2 RVA 0x2a15ff0
+void Religion::Reset() {
+    m_kReligions.edit().clear();
+    m_iMinimumFaithForNextPantheon = Rules::Economic::Get().AdjustForGameSpeed(
+        Context::Globals::GetParameters()->RELIGION_PANTHEON_MIN_FAITH());
+    m_nextPantheonFounder = -1;
+}
+
+// Linux XP2 RVA 0x2a16060
+void Religion::Uninitialize() {
+    m_kReligions.edit().clear();
+    m_nextPantheonFounder = -1;
+    m_iMinimumFaithForNextPantheon = 0x7fffffff;
+}
+
+// Linux XP2 RVA 0x2a16e70
+bool Religion::HasBeenFounded(ReligionTypes type) const {
+    for (const auto& religion : m_kReligions.get())
+        if (religion.m_eReligion == type) return true;
+    return false;
+}
 
 uint Religion::ms_uiComponentIndex = ~0u;
 uint Religion::ms_uiComponentID = 0;

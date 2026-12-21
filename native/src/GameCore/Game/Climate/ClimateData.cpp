@@ -1,11 +1,68 @@
+#include "GameCore/Game/Climate/Footprint.inl"
 #include "FAutoVariableAccess.inl"
 #include "FixedPointT.inl"
 #include "GameCore/DroughtID.hpp"
 #include "GameCore/Game/Climate/ClimateData.hpp"
 #include "GameCore/OneOffID.hpp"
 #include "GameCore/StormID.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Game/RandomEvents.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/RealismSetting.hpp"
+#include "GameCore/Definition/Map.hpp"
+#include "GameCore/Definition/Map_XP2.hpp"
+#include "GameCore/Definition/Improvement.hpp"
+#include "GameCore/Definition/RandomEvent.hpp"
+#include "GameCore/Definition/RandomEvent_PillagedImprovement.hpp"
 
 namespace GameCore::Game::Climate {
+
+// Linux XP2 RVA 0x2968b20
+int ClimateData::GetClimateChangeFromRealism() const {
+    const auto realism = RandomEvents::Get().GetRealism();
+    const auto* row = Definitions::GetRealismSettingDefinitions().At(static_cast<unsigned>(realism));
+    return row ? row->GetClimateChangePoints() : 0;
+}
+
+// Linux XP2 RVA 0x2968b60
+int ClimateData::GetClimateChangeFromTemperature() const {
+    return FixedPointT<8>(GetTemperatureChange() * 2.0f).AsInt();
+}
+
+// Linux XP2 RVA 0x2968b90
+float ClimateData::GetTemperatureChange() const {
+    const auto* map = Context::Globals::GetMap();
+    if (!map) return 0.0f;
+    const auto* size = Definitions::GetMapDefinitions().At(static_cast<unsigned>(map->GetMapSize()));
+    if (!size) return 0.0f;
+    const auto* row = Definitions::GetMap_XP2Definitions().Find(size->GetMapSizeTypeHash());
+    if (!row) return 0.0f;
+    const int perDegree = row->GetCO2For1DegreeTempRise();
+    if (perDegree < 1000) return 0.0f;
+    return static_cast<float>(GetTotalCO2Footprint()) / static_cast<float>(perDegree / 1000);
+}
+
+// Linux XP2 RVA 0x2968c50
+int ClimateData::GetTotalCO2Footprint() const {
+    std::int64_t total = 0;
+    for (const auto* player : Player::Manager::GetInstance().GetWasEverAliveMajors())
+        total += GetPlayerCO2Footprint(player->GetID(), false);
+    return ScaleFootprint(total, GetCO2FootprintModifier());
+}
+
+// Linux XP2 RVA 0x296a6e0
+bool ClimateData::IsDroughtRelatedImprovement(RandomEventTypes event, ImprovementTypes improvement) const {
+    const auto* row = Definitions::GetRandomEventDefinitions().Find(static_cast<unsigned>(event));
+    if (!row) return false;
+    for (const auto* entry : row->GetPillagedImprovementCollection()) {
+        const auto* definition = Definitions::GetImprovementDefinitions().Find(entry->GetImprovementType());
+        if (definition->GetCollectionIndex() == static_cast<unsigned>(improvement)) return true;
+    }
+    return false;
+}
 
 // Linux XP2 RVA 0x2968b00
 int ClimateData::GetClimateChangeLevel() const {

@@ -1,3 +1,4 @@
+#include "GameCore/Game/EraThreshold.inl"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
@@ -18,8 +19,87 @@
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "Localization/String.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Rules/Era/Functions.hpp"
+#include "GameCore/Rules/Era/Instance.hpp"
 
 namespace GameCore::Game {
+
+// Linux XP2 RVA 0x2994250
+int Eras::PlayerScores::GetTotalScore() const {
+    unsigned total = 0;
+    for (int score : vEraScores) total += score;
+    return static_cast<int>(total);
+}
+
+// Linux XP2 RVA 0x2994790
+int Eras::PlayerThresholds::GetGoldenAgeThreshold() const {
+    return ShiftAgeThreshold(iGoldenAgeBaseThreshold, vThresholdShifts);
+}
+
+// Linux XP2 RVA 0x29947e0
+int Eras::PlayerThresholds::GetDarkAgeThreshold() const {
+    return ShiftAgeThreshold(iDarkAgeBaseThreshold, vThresholdShifts);
+}
+
+// Linux XP2 RVA 0x29962e0
+void Eras::UnsubscribeFromSignals() {
+    if (!GetParent()) return;
+    m_kOnTechnologyBoostTriggeredHandle.Unsubscribe();
+    m_kOnCivicBoostTriggeredHandle.Unsubscribe();
+    m_kOnTechnologyResearchedHandle.Unsubscribe();
+    m_kOnCivicCulturevatedHandle.Unsubscribe();
+    m_kOnCityChangesReligionHandle.Unsubscribe();
+    m_kOnDistrictConstructedHandle.Unsubscribe();
+    m_kOnCombatOccurredHandle.Unsubscribe();
+    m_kOnTradeRouteEndedHandle.Unsubscribe();
+    m_kOnFindNewContinentHandle.Unsubscribe();
+    m_kOnFindWonderHandle.Unsubscribe();
+    m_kOnAchieveMomentHandle.Unsubscribe();
+    m_kOnBuildingConstructedHandle.Unsubscribe();
+    m_kOnSpyDisruptRocketry.Unsubscribe();
+    m_kOnSpyGreatWorkHeist.Unsubscribe();
+    m_kOnSpyRecruitPartisans.Unsubscribe();
+    m_kOnSpySabotageProduction.Unsubscribe();
+    m_kOnSpySiphonFunds.Unsubscribe();
+    m_kOnSpyStealTechBoost.Unsubscribe();
+    m_kOnSpyFabricateScandal.Unsubscribe();
+    m_kOnSpyFomentUnrest.Unsubscribe();
+    m_kOnSpyNeutralizeGovernor.Unsubscribe();
+    m_kOnSpyBreachDam.Unsubscribe();
+    m_kOnArtifactExtracted.Unsubscribe();
+    m_kOnGreatPersonCreated.Unsubscribe();
+    m_kOnTeamVictorious.Unsubscribe();
+    m_kOnPromotionEarned.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x2996610
+int Eras::GetCurrentEraNumPlayersMoreAdvanced() const {
+    if (GetCurrentEra() == EraTypes::NO_ERA) return 0;
+    int count = 0;
+    for (const auto* player : Context::Globals::GetPlayerManager().GetAliveMajors()) {
+        if (!player) continue;
+        const auto era = player->GetEra();
+        if (era != GetCurrentEra() && Rules::Era::Get().GetMaxEra(GetCurrentEra(), era) == era)
+            ++count;
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x29966c0
+int Eras::GetCurrentEraNumPlayersAsOrLessAdvanced() const {
+    const int alive = Context::Globals::GetPlayerManager().GetAliveMajorsCount();
+    return alive - GetCurrentEraNumPlayersMoreAdvanced();
+}
+
+// Linux XP2 RVA 0x2996830
+void Eras::GetPlayerComplimentChoices(PlayerTypes player, eastl::vector<int>& choices) const {
+    choices.clear();
+    const int index = static_cast<int>(player);
+    if (index == -1 || index >= static_cast<int>(m_vCurrentChoices.get().size())) return;
+    choices = m_vCurrentChoices.get()[index].vComplimentOptions;
+}
 
 uint Eras::ms_uiComponentIndex = ~0u;
 uint Eras::ms_uiComponentID = 0;

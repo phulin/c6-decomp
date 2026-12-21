@@ -1,3 +1,7 @@
+#include "FAutoVariableAccess.inl"
+#include "GameCore/Game/ParkData.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/Game/NationalParks.hpp"
@@ -14,6 +18,44 @@ void GameCore::Game::NationalParks::DoTurn() {
 }
 
 namespace GameCore::Game {
+
+// Linux XP2 RVA 0x2a04e30
+void NationalParks::Initialize(Game::IInstance* parent) {
+    m_pkParent = parent;
+    m_kParks.edit().clear();
+}
+
+// Linux XP2 RVA 0x2a04e50
+void NationalParks::Uninitialize() {
+    m_kParks.edit().clear();
+}
+
+// Linux XP2 RVA 0x2a04e70
+void NationalParks::Reset() {
+    m_kParks.edit().clear();
+}
+
+// Linux XP2 RVA 0x2a06410
+bool NationalParks::IsNationalPark(PlotCoord location) const {
+    return FindPark(location) != nullptr;
+}
+
+// Linux XP2 RVA 0x2a06670
+const ParkData* NationalParks::FindPark(PlotCoord location) const {
+    if (!location.IsValid()) return nullptr;
+    const int index = Context::Globals::GetMap()->GetPlotIndex(location);
+    if (index < 0) return nullptr;
+    for (const auto& park : m_kParks.get()) {
+        const auto& plots = park.m_aPlotIndices;
+        if (eastl::find(plots.begin(), plots.end(), index) != plots.end()) return &park;
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2a067f0
+const ParkData* NationalParks::GetAtLocation(PlotCoord location) const {
+    return FindPark(location);
+}
 
 uint NationalParks::ms_uiComponentIndex = ~0u;
 uint NationalParks::ms_uiComponentID = 0;
