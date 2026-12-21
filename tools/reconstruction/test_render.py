@@ -23,6 +23,16 @@ class RenderTest(unittest.TestCase):
     def draw(self, root, *children):
         return render(root, {r["name"]: r for r in (root, *children)}, self.problems)
 
+    def test_rock_band_implicit_constructor_initializes_reflection_state(self):
+        name = "GameCore::UnitRockBand::Reflection::Variants1"
+        fields = [("int", "m_iRockBandLevel", "1"), ("int", "m_iAlbumSales", "0"),
+                  ("bool", "m_bMaxLevel", "false"), ("bool", "m_bMaxPromotions", "false")]
+        body = self.draw(record(name, member("method", "Variants1", "Variants1();", artificial=True),
+                                *(member("field", n, f"{t} {n};") for t, n, _ in fields)))
+        self.assertNotIn("Variants1();", body)
+        for t, n, default in fields:
+            self.assertIn(f"{t} {n} = {default};", body)
+
     def test_final_requirement_accessors_preserve_interface_dispatch(self):
         getters = [member("method", name, f"virtual const Ref & {name}() const;", rva=rva)
                    for name, rva in (("GetContext", 0x233ad90), ("GetSubject", 0x2339b70))]
