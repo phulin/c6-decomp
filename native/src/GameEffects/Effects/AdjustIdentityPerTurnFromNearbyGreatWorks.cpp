@@ -2,6 +2,8 @@
 #include "GameEffects/Effects/AdjustIdentityPerTurnFromNearbyGreatWorks.hpp"
 #include "GameCore/City/CulturalIdentity.hpp"
 #include "GameCore/City/Instance.hpp"
+#include "GameCore/Player/CulturalIdentity.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
@@ -22,6 +24,20 @@ bool AdjustIdentityPerTurnFromNearbyGreatWorks::Initialize(const GameEffects::Ef
     m_DomesticCities = args.GetBooleanValue("DomesticCities", false);
     m_ForeignCities = args.GetBooleanValue("ForeignCities", false);
     return true;
+}
+
+// Linux XP2 RVA 0x23d17f0
+bool AdjustIdentityPerTurnFromNearbyGreatWorks::Apply(GameEffects::PlayerReference object) {
+    if (m_DomesticCities) object->EditCulturalIdentity().ChangeDomesticIdentityPerTurnFromNearbyGreatWorks(m_Amount);
+    if (m_ForeignCities) object->EditCulturalIdentity().ChangeForeignIdentityPerTurnFromNearbyGreatWorks(m_Amount);
+    return false;
+}
+
+// Linux XP2 RVA 0x23d1870
+bool AdjustIdentityPerTurnFromNearbyGreatWorks::Remove(GameEffects::PlayerReference object) {
+    if (m_DomesticCities) object->EditCulturalIdentity().ChangeDomesticIdentityPerTurnFromNearbyGreatWorks(-m_Amount);
+    if (m_ForeignCities) object->EditCulturalIdentity().ChangeForeignIdentityPerTurnFromNearbyGreatWorks(-m_Amount);
+    return false;
 }
 
 } // namespace GameEffects::Effects
