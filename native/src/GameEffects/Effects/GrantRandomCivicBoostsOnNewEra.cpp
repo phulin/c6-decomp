@@ -32,4 +32,10 @@ bool GrantRandomCivicBoostsOnNewEra::Apply(GameEffects::PlayerReference object) 
     return true;
 }
 
+// Linux XP2 RVA 0x236cc00
+bool GrantRandomCivicBoostsOnNewEra::Remove(GameEffects::PlayerReference object) {
+    object->EditCulture().SetNumFreeCivicBoostOnNewEra(-m_Amount, false);
+    return true;
+}
+
 } // namespace GameEffects::Effects
