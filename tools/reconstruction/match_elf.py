@@ -658,10 +658,18 @@ def local_target(image, obj, rel, aliases, depth, caller):
     return target.value, proof
 
 
-def string_table(image, obj, rel, address):
+def string_table(image, obj, candidate, rel, address):
     """Verify each absolute string relocation against a linked RELATIVE entry."""
     index = rel.symbol.section
     table = obj.sections[index]
+    if table.name != ".data.rel.ro..Lswitch.table." + candidate.name:
+        # Itanium local name _ZZ<enclosing encoding>E<source name>.
+        prefix = ".data.rel.ro._ZZ" + candidate.name[2:] + "E"
+        if not candidate.name.startswith("_Z") or not table.name.startswith(prefix):
+            return None
+        name = re.fullmatch(r"([1-9][0-9]*)([a-zA-Z_][a-zA-Z0-9_]*)", table.name[len(prefix):])
+        if not name or int(name[1]) != len(name[2]):
+            return None
     entries = obj.relocations.get(index, ())
     if (table.kind != 1 or not table.size or table.size != len(entries) * 8
             or address % 8 or rel.addend != -4 or rel.symbol.value):
@@ -744,9 +752,9 @@ def compare(image, original, obj, candidate, aliases=None, depth=0):
                     target = addr
             elif (rel.symbol.info == 3 and off + 4 <= len(expected)
                   and 0 < rel.symbol.section < len(obj.sections)
-                  and obj.sections[rel.symbol.section].name == ".data.rel.ro..Lswitch.table." + candidate.name):
+                  and obj.sections[rel.symbol.section].name.startswith((".data.rel.ro..Lswitch.table.", ".data.rel.ro._ZZ"))):
                 addr = place + 4 + DISP.unpack_from(expected, off)[0]
-                proof = string_table(image, obj, rel, addr)
+                proof = string_table(image, obj, candidate, rel, addr)
                 if proof:
                     target, evidence[off] = addr, proof
             elif (rel.symbol.info == 3 and not rel.symbol.value and rel.addend == -4

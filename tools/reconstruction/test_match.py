@@ -55,6 +55,13 @@ class MatcherTest(unittest.TestCase):
             self.obj.relocations[3] = wrong
             self.assertEqual(self.resolve(PC32, 0x3000).status, "unresolved")
         self.obj.relocations[3] = entries
+        self.candidate = self.candidate._replace(name="_Z6methodv")
+        table.name = ".data.rel.ro._ZZ6methodvE5names"
+        self.assertEqual(self.resolve(PC32, 0x3000).status, "relocated")
+        for wrong in (".data.rel.ro._ZZ6methodvE4names", ".data.rel.ro._ZZ6othervE5names"):
+            table.name = wrong
+            self.assertEqual(self.resolve(PC32, 0x3000).status, "unresolved")
+        table.name = ".data.rel.ro._ZZ6methodvE5names"
         del self.image.string_pointers[0x3008]
         self.assertEqual(self.resolve(PC32, 0x3000).status, "unresolved")
 
