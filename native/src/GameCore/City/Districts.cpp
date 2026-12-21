@@ -38,6 +38,19 @@ GameCore::City::Instance & Districts::EditCity() {
 #include "GameCore/Player/Districts.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/PlotCoord.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/District_XP2.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Notification/Type.hpp"
+#include "GameCore/Reporting/Notification/Functions.hpp"
+#include "GameCore/Rules/Appeal/Functions.hpp"
+#include "GameCore/Rules/Appeal/Instance.hpp"
+#include "GameCore/Player/DistrictID.hpp"
+#include "GameCore/Player/Signals.hpp"
+#include "Localization/Functions.hpp"
 
 namespace GameCore::City {
 
@@ -188,6 +201,101 @@ bool Districts::IsContaminated(const GameCore::District::Instance * pkDistrict) 
 // Linux XP2 RVA 0x28861c0
 bool Districts::HasPrereqDistrictAt(GameCore::DistrictTypes eDistrictType, const GameCore::PlotCoord & kLocation) const {
     return HasPrereqDistrictAt(eDistrictType, Context::Globals::GetMap()->GetPlotIndex(kLocation));
+}
+
+} // namespace GameCore::City
+
+namespace GameCore::City {
+
+// Linux XP2 RVA 0x2884f30
+void Districts::Destroy(GameCore::District::Instance * pkDistrict) {
+    if (!pkDistrict) return;
+
+    pkDistrict->MarkForDelete();
+    const auto componentID = pkDistrict->GetComponentID();
+    Reporting::Event::Send(Reporting::Event::Type(0xfdf12323u), componentID,
+        pkDistrict->GetLocation(), 0, 0);
+
+    auto& player = EditPlayer();
+    if (!Context::Globals::IsShuttingDown()) {
+        player.GetSignals().OnDistrictDestroyed.Dispatch(pkDistrict);
+        if (auto* game = Context::Globals::GetGame())
+            game->GetSignals().OnDistrictDestroyed.Dispatch(pkDistrict);
+    }
+
+    CManager::EditAttributes(pkDistrict->GetLocation()).SetDistrict(0xffffffffu);
+
+    const auto* districtXP2 = Definitions::GetDistrict_XP2Definitions().Find(pkDistrict->GetTypeHash());
+    if (districtXP2 && districtXP2->IsCanal()) {
+        auto* plot = Context::Globals::EditMap()->EditPlot(pkDistrict->GetLocation());
+        if (plot->HasCityAttributes())
+            plot->EditCityAttributes().SetDomainValid(GameCore::DomainMask::DOMAIN_MASK_SEA, false);
+    }
+
+    const auto id = pkDistrict->GetID();
+    for (auto it = m_kDistricts.begin(); it != m_kDistricts.end(); ++it) {
+        if (*it == id) {
+            m_kDistricts.erase(it);
+            break;
+        }
+    }
+
+    pkDistrict->GetType();
+    player.EditDistricts().Destroy(pkDistrict);
+}
+
+// Linux XP2 RVA 0x2885c00
+void Districts::SetPillaged(GameCore::District::Instance * pkDistrict, bool bPillaged,
+    GameCore::PlayerTypes ePillagingPlayerForNotification, GameCore::CityTransferTypes eByCityTransferType) {
+    if (!pkDistrict) return;
+
+    const auto districtType = pkDistrict->GetType();
+    pkDistrict->SetPillaged(bPillaged);
+
+    const auto* district = Definitions::GetDistrictDefinitions().Find(static_cast<uint>(districtType));
+    const auto* districtXP2 = district
+        ? Definitions::GetDistrict_XP2Definitions().Find(district->GetDistrictTypeHash())
+        : nullptr;
+    const bool isCanal = districtXP2 && districtXP2->IsCanal();
+
+    const int percent = EditCity().EditBuildQueue().OnDistrictPillagedStateChanged(pkDistrict);
+    if (bPillaged) {
+        if (isCanal) {
+            Context::Globals::EditMap()->EditPlot(pkDistrict->GetLocation())
+                ->EditCityAttributes().SetDomainValid(GameCore::DomainMask::DOMAIN_MASK_SEA, false);
+        }
+
+        if (Context::Globals::GetGame() && eByCityTransferType == GameCore::CityTransferTypes(-1))
+            Context::Globals::GetGame()->GetSignals().OnDistrictPillaged.Dispatch(pkDistrict);
+
+        if (ePillagingPlayerForNotification != GameCore::PlayerTypes::NO_PLAYER) {
+            auto& player = Context::Globals::GetPlayer(ePillagingPlayerForNotification);
+            const auto* notificationDistrict = Definitions::GetDistrictDefinitions().At(static_cast<uint>(districtType));
+            if (notificationDistrict) {
+                auto message = Localization::Lookup("LOC_NOTIFICATION_DISTRICT_PILLAGED_MESSAGE");
+                auto summary = Localization::Lookup("LOC_NOTIFICATION_DISTRICT_PILLAGED_SUMMARY");
+                summary << notificationDistrict->GetName();
+                summary << GetCity().GetName();
+                summary << player.GetCivilizationDescription();
+                Reporting::Notification::Send(GetCity().GetOwner(),
+                    Reporting::Notification::Type(0xcfc1e1c), pkDistrict->GetLocation(), message, summary);
+            }
+        }
+    } else {
+        if (isCanal) {
+            Context::Globals::EditMap()->EditPlot(pkDistrict->GetLocation())
+                ->EditCityAttributes().SetDomainValid(GameCore::DomainMask::DOMAIN_MASK_SEA, true);
+        }
+
+        Game::Fallout::Manager::GetInstance().RemoveFallout(pkDistrict->GetPlot()->GetIndex());
+
+        if (Context::Globals::GetGame() && eByCityTransferType == GameCore::CityTransferTypes(-1))
+            Context::Globals::GetGame()->GetSignals().OnDistrictRepaired.Dispatch(pkDistrict);
+    }
+
+    Reporting::Event::Send(Reporting::Event::Type(0x6d7163b0u, 0x51330671u), pkDistrict->GetComponentID(),
+        pkDistrict->GetLocation(), static_cast<int>(districtType), percent);
+    Rules::Appeal::Get().Update(pkDistrict->GetLocation());
 }
 
 } // namespace GameCore::City
