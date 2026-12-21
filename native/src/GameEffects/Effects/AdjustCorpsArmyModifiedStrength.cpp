@@ -1,4 +1,6 @@
+#include "FixedPointT.inl"
 #include "GameEffects/Effects/AdjustCorpsArmyModifiedStrength.hpp"
+#include "GameCore/Definition/Utility.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definition/UnitAbility.hpp"
 #include "GameCore/Definition/UnitPromotion.hpp"
@@ -11,6 +13,7 @@
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 namespace GameEffects::Effects {
 
@@ -19,5 +22,16 @@ const char * AdjustCorpsArmyModifiedStrength::GetTypeName() { return "EFFECT_ADJ
 
 // Linux XP2 RVA 0x23a41a0
 void AdjustCorpsArmyModifiedStrength::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23a41b0
+bool AdjustCorpsArmyModifiedStrength::Initialize(const GameEffects::EffectParameters & parameters) {
+    GameEffects::ArgumentProcessor args(parameters);
+    m_bCorps = args.GetBooleanValue("Corps", true);
+    const auto domain = args.GetStringValue("Domain", "DOMAIN_LAND");
+    m_eDomain = GameCore::Definition::Utility::NameToDomainType(
+        GameCore::Utilities::MakeHash(domain.c_str()));
+    m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
 
 } // namespace GameEffects::Effects
