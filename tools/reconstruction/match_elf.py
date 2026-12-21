@@ -77,6 +77,7 @@ class Elf:
                 self.vtables[sym.name].append(sym)
             elif sym.info == 1 and sym.name and self.sections[sym.section].kind == 8:
                 self.bss[sym.name].append(sym)
+                self.local_files[sym] = filename
             elif sym.info == 1 and sym.name and self.sections[sym.section].name.startswith(".rodata"):
                 self.constants[sym.name].append(sym)
                 self.local_files[sym] = filename
@@ -125,7 +126,7 @@ class Object(Elf):
                     self.relocations[sec.info].append(
                         Relocation(offset, info & 0xffffffff, symbols[info >> 32], addend))
 
-    def bss_target(self, image, sym):
+    def bss_target(self, image, sym, caller=None):
         # Accept a section reference only for a uniquely named whole object.
         if sym.info != 3 or sym.value or not 0 < sym.section < len(self.sections):
             return None
@@ -135,6 +136,13 @@ class Object(Elf):
         name = sec.name[5:]
         local = self.bss.get(name, ())
         original = image.bss.get(name, ())
+        if len(original) > 1 and caller is not None:
+            # Static objects with the same name occur in distinct units.
+            # Use only DWARF and STT_FILE to choose between them.
+            owner = image.unit_file(caller)
+            if not owner:
+                return None
+            original = [t for t in original if image.local_files.get(t) == owner]
         if len(local) != 1 or len(original) != 1:
             return None
         obj, target = local[0], original[0]
@@ -160,7 +168,7 @@ class Object(Elf):
 
 
 class Image(Elf):
-    def __init__(self, path, digest):
+    def __init__(self, path, digest, unit_cache=None):
         with path.open("rb") as f:
             data = mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ)
         if hashlib.sha256(data).hexdigest() != digest:
@@ -169,6 +177,7 @@ class Image(Elf):
         super().__init__(data, 3)
         self.path = path
         self.units = {}
+        self.unit_cache = unit_cache / digest if unit_cache else None
         # Resolve through the actual GOT slots, including the short .plt.got stubs.
         dyn = list(self.symbols(self.named[".dynsym"]))
         self.imports = {sym.name for sym in dyn if not sym.section}
@@ -201,6 +210,14 @@ class Image(Elf):
     def unit_file(self, address):
         """Use the caller's original compilation unit, independent of its operands."""
         if address not in self.units:
+            # These lookups cost much more than comparing a warm object.
+            # Cache only successful lookups for the exact verified image.
+            cached = self.unit_cache / f"{address:x}" if self.unit_cache else None
+            if cached is not None and cached.is_file():
+                value = cached.read_text()
+                if value.endswith("\n") and value.count("\n") == 1 and value.strip():
+                    self.units[address] = value.rstrip("\n")
+                    return self.units[address]
             try:
                 listing = subprocess.check_output(
                     ["llvm-dwarfdump-18", f"--lookup={address:#x}", self.path], text=True)
@@ -209,6 +226,9 @@ class Image(Elf):
             unit = listing.split("DW_TAG_subprogram", 1)[0]
             match = re.search(r'DW_TAG_compile_unit.*?DW_AT_name\s+\("([^"]+)"\)', unit, re.S)
             self.units[address] = match[1].rsplit("/", 1)[-1] if match else None
+            if cached is not None and self.units[address]:
+                cached.parent.mkdir(parents=True, exist_ok=True)
+                cached.write_text(self.units[address] + "\n")
         return self.units[address]
 
     def source_path(self, address):
@@ -402,6 +422,39 @@ def closure_table(image, obj, sym, targets, aliases, depth):
     return target.value, proof
 
 
+def invoke_target(image, obj, thunk, target, aliases, depth):
+    """Verify Clang's captureless lambda conversion via its exact call operator.
+
+    This identifies a relocation to __invoke. It does not equate the bytes
+    of the short jump in XP2 and the long jump in a split text section.
+    """
+    if (thunk.size != 5 or target.size != 2 or target.info != 2 or target.name != thunk.name
+            or not thunk.name.startswith("_ZZ") or not re.search(r"EN\d+\$_\d+8__invokeE", thunk.name)):
+        return None
+    code = image.code(target)
+    rels = obj.relocations[thunk.section]
+    if (code[0] != 0xeb or obj.code(thunk) != b"\xe9\0\0\0\0" or len(rels) != 1
+            or rels[0].offset != thunk.value + 1 or rels[0].kind != PC32 or rels[0].addend != -4):
+        return None
+    op = rels[0].symbol
+    if op.info == 3 and not op.value:
+        members = obj.locals.get(op.section, ())
+        if len(members) != 1 or members[0].value:
+            return None
+        op = members[0]
+    expected = re.sub(r"EN(\d+\$_\d+)8__invokeE", r"ENK\1clE", thunk.name)
+    peers = image.functions.get(expected, ())
+    if (op.info != 2 or op.name != expected or len(peers) != 1 or peers[0].info != 2
+            or target.value + 2 + int.from_bytes(code[1:], "little", signed=True) != peers[0].value):
+        return None
+    body = compare(image, peers[0], obj, op, aliases, depth + 1)
+    if body.status not in ("exact", "relocated"):
+        return None
+    return target.value, dict(kind="lambda-thunk", symbol=thunk.name, address=hex(target.value),
+                              callback=dict(symbol=op.name, address=hex(peers[0].value),
+                                            references=body.evidence))
+
+
 def local_target(image, obj, rel, aliases, depth, caller):
     """Resolve one local function, constant or vtable using symbol evidence."""
     sym = rel.symbol
@@ -435,6 +488,8 @@ def local_target(image, obj, rel, aliases, depth, caller):
         if kind == "vtable":
             return closure_table(image, obj, sym, targets, aliases, depth)
     if kind == "function":
+        if len(targets) == 1 and targets[0].size != sym.size:
+            return invoke_target(image, obj, sym, targets[0], aliases, depth)
         # File-local helpers can share a name across compilation units. Only
         # use the helper body to disambiguate, never the caller displacement.
         matches = []
@@ -501,7 +556,7 @@ def compare(image, original, obj, candidate, aliases=None, depth=0):
                 if image.literal_matches(addr, literal):
                     target = addr
             elif rel.symbol.info == 3 and obj.sections[rel.symbol.section].kind == 8:
-                target = obj.bss_target(image, rel.symbol)
+                target = obj.bss_target(image, rel.symbol, original.value)
             elif name and rel.symbol.info >> 4 and len(image.functions.get(name, ())) == 1:
                 target = image.functions[name][0].value
             elif not rel.symbol.info >> 4:

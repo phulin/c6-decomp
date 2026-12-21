@@ -131,7 +131,7 @@ def run(args):
         objects = {("object", args.object): args.object}
     else:
         objects = build(args, groups, profiles)
-    image = Image(args.image, MODULE)
+    image = Image(args.image, MODULE, ROOT / "target/reconstruction/match/units")
     host_path = args.host or args.image.with_name("Civ6")
     host = host_symbols(host_path, EXECUTABLE_SHA256) if args.host or host_path.is_file() else None
     linked = linked_aliases(image, host)

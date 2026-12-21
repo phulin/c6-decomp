@@ -70,6 +70,18 @@ calling `GameEffects.GetSignals()`, the comparison build also includes
 These comparison objects overlap and must remain separate from the linked
 library build.
 
+When several local objects share a symbol such as `ms_InstancePool`,
+the matcher uses the caller's DWARF compilation unit to select the
+corresponding ELF file symbol. Ambiguous references remain unresolved.
+Successful filename lookups are cached under `target/reconstruction/match/units`
+by verified image digest and caller address.
+
+A captureless lambda's `__invoke` can use a short jump in XP2 and a
+relocatable near jump in the split object. To resolve a pointer to that
+thunk, the matcher verifies both jump destinations and compares the
+entire named call operator, including its relocations. The two jump
+encodings themselves still differ.
+
 Clang numbers lambdas across a translation unit. When the literal local
 symbol is absent, the matcher can resolve a different ordinal with the
 same enclosing name and signature. Local helper bodies must still match
