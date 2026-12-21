@@ -4,7 +4,7 @@
 #include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Region/Chokepoint.hpp"
-#include "GameCore/Map/Region/Instance.hpp"
+#include "GameCore/Map/Region/Instance.inl"
 #include "GameCore/Map/Region/RegionSplitter.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/Pathfinder/Instance.hpp"

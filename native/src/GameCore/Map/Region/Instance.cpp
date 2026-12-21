@@ -19,11 +19,6 @@ GameCore::IDType GameCore::Map::Region::Instance::GetID() const {
     return m_id;
 }
 
-// Linux XP2 RVA 0x2127a80
-int GameCore::Map::Region::Instance::GetPlotCount() const {
-    return m_plotCount;
-}
-
 namespace GameCore::Map::Region {
 
 // Linux XP2 RVA 0x2d029e0
@@ -80,7 +75,5 @@ namespace GameCore::Map::Region {
 Instance::Instance() : m_plotCount(0), m_chokepoint(false), m_area(~0u), m_eContinentType(ContinentTypes{-1}) {
     m_joinedRegions.reserve(4);
 }
-
-void Instance::SetID(IDType id) { m_id = id; }
 
 } // namespace GameCore::Map::Region
