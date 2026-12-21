@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/Utilities/Functions.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/GrantRelic.hpp"
@@ -37,7 +38,7 @@ bool GrantRelic::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);
     m_Amount = args.GetNumericValue("Amount", 0).AsInt();
     const auto source = args.GetStringValue("RelicSource", "");
-    m_eRelicSource = GameCore::RelicSource(source.empty() ? UINT32_MAX : GameCore::Utilities::MakeHash(source.c_str()));
+    m_eRelicSource = GameCore::RelicSource(source == "" ? UINT32_MAX : GameCore::Utilities::MakeHash(source.c_str()));
     return true;
 }
 
