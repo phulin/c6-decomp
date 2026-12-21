@@ -49,6 +49,8 @@ def _base(instances):
         members.append(dict(kind="method", name=name,
                             type="void" if name in ("Base", "~Base") else "const CharType *",
                             decl=decl, access="public"))
+    members.append(dict(kind="method", name="IsEmpty", type="bool", access="public",
+                        decl="bool IsEmpty() const;"))
     # Civ6 VA 0x3c775e8 (ASCII) and 0x3c77dd2 (UTF8) both tail-call
     # Platform::strcmp, returning 1 for a null argument.
     members.append(dict(kind="method", name="Compare", type="int", access="public",
