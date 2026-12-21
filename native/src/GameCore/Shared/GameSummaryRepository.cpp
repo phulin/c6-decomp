@@ -22,6 +22,36 @@ uint GameSummaryRepository::AddDataSet(const char * szName, const char * szLocNa
     return AddDataSet(name, locName, locDescription, visible, dataCollectionType);
 }
 
+// Linux XP2 RVA 0x2d3b780
+uint GameSummaryRepository::AddDataSet(std::string name, std::string locName, std::string locDescription, bool visible, GameCore::Shared::GameSummaryRepository::CollectionType dataCollectionType) {
+    // Linux XP2 RVA 0x2d3c950
+    auto existing = std::find_if(m_DataSets.begin(), m_DataSets.end(), [&name](decltype(m_DataSets)::value_type& dataSet) {
+        return std::get<0>(dataSet) == name;
+    });
+    if (existing != m_DataSets.end())
+        return static_cast<uint>(existing - m_DataSets.begin());
+
+    auto displayInfo = std::make_tuple(locName, locDescription, visible, dataCollectionType);
+    {
+        DataSet values;
+        m_DataSets.emplace_back(std::move(name), std::move(displayInfo), std::move(values));
+    }
+    return static_cast<uint>(m_DataSets.size() - 1);
+}
+
+// Linux XP2 RVA 0x2d3ba40
+bool GameSummaryRepository::UpdateDataSetDisplayInfo(uint index, std::string locName, std::string locDescription, bool visible, GameCore::Shared::GameSummaryRepository::CollectionType dataCollectionType) {
+    if (index >= m_DataSets.size()) return false;
+
+    auto displayInfo = std::make_tuple(locName, locDescription, visible, dataCollectionType);
+    auto& current = std::get<1>(m_DataSets[index]);
+    std::get<0>(current) = std::get<0>(displayInfo);
+    std::get<1>(current) = std::get<1>(displayInfo);
+    std::get<2>(current) = std::get<2>(displayInfo);
+    std::get<3>(current) = std::get<3>(displayInfo);
+    return true;
+}
+
 // Linux XP2 RVA 0x2d3be80
 uint GameSummaryRepository::GetDataSetCount() const {
     return unsigned(m_DataSets.size());
@@ -56,15 +86,16 @@ bool GameSummaryRepository::GetDataSetValue(uint index, uint player, uint turn, 
     bool found = false;
     for (auto it = values.rbegin(); it != values.rend(); ++it) {
         const auto& [owner, time, sample] = *it;
-        if (owner != player) continue;
-        if (time == turn) {
-            value = sample;
-            return true;
-        }
-        if (time > previous && time < turn) {
-            previous = time;
-            value = sample;
-            found = true;
+        if (owner == player) {
+            if (time == turn) {
+                value = sample;
+                return true;
+            }
+            if (time > previous && time < turn) {
+                previous = time;
+                value = sample;
+                found = true;
+            }
         }
     }
     return found;
