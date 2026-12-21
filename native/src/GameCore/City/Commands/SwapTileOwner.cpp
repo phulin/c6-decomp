@@ -13,19 +13,33 @@
 #include "GameCore/City/Commands/Request.hpp"
 #include "GameCore/City/Commands/WMDStrike.hpp"
 #include "GameCore/City/Commands/XP2/Purchase.hpp"
+#include "GameCore/City/CityHexspace.hpp"
+#include "GameCore/City/Culture.hpp"
 #include "GameCore/City/Gold.hpp"
 #include "GameCore/City/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Game/Economic/Manager.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Messages/CityCommand.hpp"
 #include "GameCore/Player/Processor.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include "Types/LinearAlloc/Default.hpp"
+#include "Types/Vector.hpp"
+#include "Types/Vector.inl"
 #include "Platform/Memory.hpp"
 
+namespace Serialization {
+OStream& operator<<(OStream& saveTo, const GameCore::PlotCoord& readFrom);
+IStream& operator>>(IStream& loadFrom, GameCore::PlotCoord& writeTo);
+}
+
 namespace GameCore::City::Commands {
+
+static const int CurrentVersion = 1;
 
 // Linux XP2 RVA 0x281ead0
 GameCore::City::Commands::SwapTileOwner * SwapTileOwner::Create() {
@@ -45,6 +59,71 @@ void SwapTileOwner::Register() {
 // Linux XP2 RVA 0x281eb10
 SwapTileOwner::SwapTileOwner() {
     m_uiCommandTypeHash = Types::SWAP_TILE_OWNER;
+}
+
+// Linux XP2 RVA 0x281eb30
+bool SwapTileOwner::ClassParameters::Write(Serialization::OStream& saveTo) const {
+    saveTo << CurrentVersion;
+    saveTo << uiModifiers;
+    saveTo << eDirective;
+    saveTo << kLocation0;
+    return true;
+}
+
+// Linux XP2 RVA 0x281eb80
+bool SwapTileOwner::ClassParameters::Read(Serialization::IStream& loadFrom) {
+    int version;
+    loadFrom >> version;
+    loadFrom >> uiModifiers;
+    loadFrom >> eDirective;
+    loadFrom >> kLocation0;
+    return true;
+}
+
+// Linux XP2 RVA 0x281ec80
+bool SwapTileOwner::CanStart(const GameCore::City::Instance* pkCity,
+                             const GameCore::District::Instance*,
+                             const Command& kRequest, bool bIsExclusionTest,
+                             ResultsType* pkResults) {
+    const auto* parameters = GetParameters(kRequest.pkParameters.get());
+    if (parameters) {
+        const auto* map = Context::Globals::GetMap();
+        if (pkCity && map && parameters->eDirective == 6) {
+            ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>> plotIndices;
+            const int plotCount = static_cast<int>(CityHexspace::GetNumPlots());
+            for (int i = 0; i < plotCount; ++i) {
+                const auto* plot = CityHexspace::GetPlotFromCityIndex(pkCity, i);
+                if (!plot) continue;
+
+                const auto& culture = pkCity->GetCulture();
+                if (culture.CanSwapPlotFromCity(plot->GetLocation())) {
+                    if (bIsExclusionTest) return true;
+                    plotIndices.push_back(plot->GetIndex());
+                }
+            }
+
+            if (!plotIndices.empty()) {
+                if (pkResults)
+                    pkResults->SetVariant(0x7341ab55u, &plotIndices.front(), plotIndices.size());
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x281edf0
+void SwapTileOwner::Start(GameCore::City::Instance* pkCity,
+                          GameCore::District::Instance* pkDistrict,
+                          const Command& kRequest) {
+    const auto* parameters = GetParameters(kRequest.pkParameters.get());
+    if (!pkCity || !parameters) return;
+
+    const auto location = parameters->AsLocation();
+    if (pkCity->GetCulture().CanSwapPlotFromCity(location)) {
+        pkCity->EditCulture().SwapPlotFromCity(location);
+        BaseHandler::Start(pkCity, pkDistrict, kRequest);
+    }
 }
 
 // Linux XP2 RVA 0x281eee0
