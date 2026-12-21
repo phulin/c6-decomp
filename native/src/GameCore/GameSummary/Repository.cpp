@@ -10,8 +10,10 @@ Repository::Repository()
 
 // Linux XP2 RVA 0x2d35970
 GameCore::GameSummary::InternedString Repository::PoolString(const char * szString) {
-    if (!szString || !*szString) return {};
-    return InternedString(m_InternalStrings.emplace(szString).first->c_str());
+    const char * pooledString = nullptr;
+    if (szString && *szString)
+        pooledString = m_InternalStrings.emplace(szString).first->c_str();
+    return InternedString(pooledString);
 }
 
 // Linux XP2 RVA 0x2d359e0
@@ -32,23 +34,27 @@ int Repository::CreateObject(const char * szType, GameCore::PlayerTypes eOwnerPl
 
 // Linux XP2 RVA 0x2d35cf0
 GameCore::GameSummary::Object * Repository::FindObject(int objectId) {
-    for (auto& object : m_Objects)
-        if (object.Id == objectId) return &object;
-    return nullptr;
+    const auto object = std::find_if(m_Objects.begin(), m_Objects.end(),
+        [&objectId](const Object & value) { return value.Id == objectId; });
+    return object == m_Objects.end() ? nullptr : &*object;
 }
 
 // Linux XP2 RVA 0x2d35da0
 GameCore::GameSummary::DataPoint * Repository::GetDataPoint(int lookupId) {
-    if (lookupId < 0 || unsigned(lookupId) >= m_DataPoints.size()) return nullptr;
-    auto& slot = m_DataPoints[lookupId];
-    return slot ? &slot.Get() : nullptr;
+    if (lookupId < 0) return nullptr;
+    const auto index = static_cast<std::size_t>(lookupId);
+    if (index >= m_DataPoints.size()) return nullptr;
+    auto& slot = m_DataPoints[index];
+    return slot.IsValid() ? &slot.Get() : nullptr;
 }
 
 // Linux XP2 RVA 0x2d36440
 GameCore::GameSummary::DataSet * Repository::GetDataSet(int lookupId) {
-    if (lookupId < 0 || unsigned(lookupId) >= m_DataSets.size()) return nullptr;
-    auto& slot = m_DataSets[lookupId];
-    return slot ? &slot.Get() : nullptr;
+    if (lookupId < 0) return nullptr;
+    const auto index = static_cast<std::size_t>(lookupId);
+    if (index >= m_DataSets.size()) return nullptr;
+    auto& slot = m_DataSets[index];
+    return slot.IsValid() ? &slot.Get() : nullptr;
 }
 
 // Linux XP2 RVA 0x2d36740
