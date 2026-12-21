@@ -17,14 +17,67 @@
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/Quest.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Quests/Manager.inl"
 #include "GameCore/Quests/QuestData.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Functions.inl"
+#include "GameCore/Utilities/Functions.hpp"
+#include "Localization/String.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 
+namespace Localization {
+String Lookup(const char * key);
+}
+
+template <typename T>
+Localization::String & operator<<(Localization::String & text, T value);
+
 namespace GameCore::Quests::Logic {
+
+// Linux XP2 RVA 0x2c97d80
+void TrainUnitType::GetName(const Quests::QuestData & kQuestData, String::Basic & sText) const {
+    sText = "";
+    const auto * quest = Definitions::GetQuestDefinitions().Find(
+        Utilities::MakeHash(TrainUnitType::GetTypeName()));
+    if (quest && quest->GetInstanceName()) {
+        const auto * unit = Definitions::GetUnitDefinitions().At(kQuestData.m_iPrimaryParameter);
+        if (unit) {
+            Localization::String text = Localization::Lookup(quest->GetInstanceName());
+            text << unit->GetName();
+            sText = text.toUTF8();
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2c97e70
+void TrainUnitType::GetDescription(const Quests::QuestData & kQuestData, String::Basic & sText) const {
+    sText = "";
+    const auto * quest = Definitions::GetQuestDefinitions().Find(
+        Utilities::MakeHash(TrainUnitType::GetTypeName()));
+    if (quest && quest->GetInstanceDescription()) {
+        const auto * unit = Definitions::GetUnitDefinitions().At(kQuestData.m_iPrimaryParameter);
+        if (unit) {
+            Localization::String text = Localization::Lookup(quest->GetInstanceDescription());
+            text << unit->GetName();
+            sText = text.toUTF8();
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2c97f60
+void TrainUnitType::SubscribeToSignals_Impl() {
+    auto * signals = &Context::Globals::GetGame()->GetSignals();
+    m_OnUnitCreated = signals->OnUnitCreated.Subscribe(
+        Message::Slot(this, &TrainUnitType::OnUnitCreated));
+    m_OnTechnologyResearched = signals->OnTechnologyResearched.Subscribe(
+        Message::Slot(this, &TrainUnitType::OnTechnologyResearched));
+    m_OnCivicCulturevated = signals->OnCivicCulturevated.Subscribe(
+        Message::Slot(this, &TrainUnitType::OnCivicCulturevated));
+}
 
 // Linux XP2 RVA 0x2c984a0
 void TrainUnitType::CancelQuest_Impl(GameCore::Quests::QuestData &) {}
