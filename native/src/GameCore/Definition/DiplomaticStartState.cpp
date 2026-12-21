@@ -29,17 +29,29 @@ const GameCore::Definition::DiplomaticState * DiplomaticStartState::GetDiplomati
 
 // Linux XP2 RVA 0x21f32b0
 void DiplomaticStartState::SetDiplomaticStateType(const char * diplomaticStateType) {
-    m_DiplomaticStateType = diplomaticStateType ? diplomaticStateType : "";
+    if (diplomaticStateType) {
+        m_DiplomaticStateType = diplomaticStateType;
+    } else {
+        m_DiplomaticStateType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21f32d0
 void DiplomaticStartState::SetOpponentCivLevel(const char * opponentCivLevel) {
-    m_OpponentCivLevel = opponentCivLevel ? opponentCivLevel : "";
+    if (opponentCivLevel) {
+        m_OpponentCivLevel = opponentCivLevel;
+    } else {
+        m_OpponentCivLevel.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21f32f0
 void DiplomaticStartState::SetPlayerCivLevel(const char * playerCivLevel) {
-    m_PlayerCivLevel = playerCivLevel ? playerCivLevel : "";
+    if (playerCivLevel) {
+        m_PlayerCivLevel = playerCivLevel;
+    } else {
+        m_PlayerCivLevel.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x228c130
