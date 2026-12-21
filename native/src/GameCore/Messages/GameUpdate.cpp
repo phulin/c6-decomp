@@ -1,4 +1,5 @@
 #include "GameCore/Messages/GameUpdate.hpp"
+#include "GameCore/Messages/BaseMessage.inl"
 #include "Platform/Memory.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
 #include "GameCore/Exports/Calendar.hpp"
@@ -25,6 +26,10 @@ bool GameCore::Messages::GameUpdate::GetUnreadiesTurn() const {
 }
 
 namespace GameCore::Messages {
+
+// Linux XP2 RVA 0x2d233d0
+GameUpdate::GameUpdate()
+    : BaseMessage(HashValue, GetInstanceName()) {}
 
 const char* GameUpdate::ms_szIntanceName = "GameUpdate";
 
