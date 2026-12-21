@@ -16,17 +16,29 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21efdd0
 void CivilizationLeader::SetCapitalName(const char * capitalName) {
-    m_CapitalName = capitalName ? capitalName : "";
+    if (capitalName) {
+        m_CapitalName = capitalName;
+    } else {
+        m_CapitalName.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21efdf0
 void CivilizationLeader::SetCivilizationType(const char * civilizationType) {
-    m_CivilizationType = civilizationType ? civilizationType : "";
+    if (civilizationType) {
+        m_CivilizationType = civilizationType;
+    } else {
+        m_CivilizationType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21efe10
 void CivilizationLeader::SetLeaderType(const char * leaderType) {
-    m_LeaderType = leaderType ? leaderType : "";
+    if (leaderType) {
+        m_LeaderType = leaderType;
+    } else {
+        m_LeaderType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x231b3c0
