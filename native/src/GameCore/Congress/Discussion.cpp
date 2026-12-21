@@ -33,11 +33,15 @@
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/Utilities/WeightedVector.hpp"
 
+#include <algorithm>
+
 namespace GameCore::Congress {
 
 // Linux XP2 RVA 0x2c4e3c0
-Discussion::Discussion() : eProposingPlayer(PlayerTypes::NO_PLAYER), eDiscussionPoint(DiscussionTypes::NO_DISCUSSION) {
+Discussion::Discussion() {
+    eProposingPlayer = PlayerTypes::NO_PLAYER;
     vPossibleDiscussions.clear();
+    eDiscussionPoint = DiscussionTypes::NO_DISCUSSION;
 }
 
 } // namespace GameCore::Congress
@@ -51,18 +55,17 @@ GameCore::DiscussionTypes GameCore::Congress::Discussion::GetDiscussionType() co
 namespace GameCore::Congress {
 
 // Linux XP2 RVA 0x2c4e410
-Discussion::Discussion(PlayerTypes target, PlayerTypes proposer)
-    : eProposingPlayer(proposer), eDiscussionPoint(DiscussionTypes::NO_DISCUSSION) {
+Discussion::Discussion(PlayerTypes target, PlayerTypes proposer) {
     iActivatedTurn = -1;
+    eProposingPlayer = proposer;
     eTargetItem = static_cast<int>(target);
     vPossibleDiscussions.clear();
+    eDiscussionPoint = DiscussionTypes::NO_DISCUSSION;
 }
 
 // Linux XP2 RVA 0x2c4e480
 bool Discussion::IsDiscussionAvailable(DiscussionTypes type) const {
-    for (auto choice : vPossibleDiscussions)
-        if (choice == type) return true;
-    return false;
+    return std::find(vPossibleDiscussions.begin(), vPossibleDiscussions.end(), type) != vPossibleDiscussions.end();
 }
 
 // Linux XP2 RVA 0x2c4e570
