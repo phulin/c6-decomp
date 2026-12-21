@@ -48,7 +48,13 @@ void IPlayerVisibility::PushMethods(lua_State* L, int t) {
 
 // Linux XP2 RVA 0x2cde780
 int IPlayerVisibility::pRegister(lua_State* L) {
-    detail::pushGlobalTable(L, "PlayersVisibility");
+    lua_getglobal(L, "PlayersVisibility");
+    if (lua_isnil(L, -1)) {
+        lua_pop(L, 1);
+        lua_createtable(L, 0, 0);
+        lua_pushvalue(L, -1);
+        lua_setglobal(L, "PlayersVisibility");
+    }
     for (int id = 0; id < 64; ++id) {
         Push(L, &IPlayer::GetPlayerReference(PlayerTypes(id)));
         lua_rawseti(L, -2, id);
@@ -66,15 +72,16 @@ static const Map::Player::Visibility::Instance* GetVisibilityInstance(PlayerType
 // Linux XP2 RVA 0x2cdeae0
 int32 IPlayerVisibility::lGetState(lua_State* L) {
     const auto* view = GetVisibilityInstance(GetInstance(L, 1, true)->m_id);
-    int state = 0;
     if (view) {
         PlotCoord location;
-        int next;
-        if (Utility::GetPlotLocation(L, &location, 2, 0, &next) &&
+        if (Utility::GetPlotLocation(L, &location, 2, 0, nullptr) &&
             location.IsValid() && view->IsValid(location))
-            state = int(view->GetRevealedState(location));
+            lua_pushinteger(L, int(view->GetRevealedState(location)));
+        else
+            lua_pushinteger(L, 0);
+    } else {
+        lua_pushinteger(L, 0);
     }
-    lua_pushinteger(L, state);
     return 1;
 }
 
