@@ -31,16 +31,17 @@ const char* UnitDeathXTurnsAgo::GetTypeName() {
 // Linux XP2 RVA 0x23967f0
 RequirementState UnitDeathXTurnsAgo::Test() {
     const auto* death = GetSubject()->QueryInterface<IUnitDeathInterface>();
-    if (!death) return RequirementState::NotMet;
-    const auto turn = static_cast<unsigned>(GameCore::Context::Globals::GetGame()->GetCurrentGameTurn());
-    int delay = m_TurnDifference;
-    if (m_bScale && m_eScalingType == GameCore::GameSpeed_ScalingTypes::NO_SCALING)
-        delay = GameCore::Rules::Economic::Get().AdjustForGameSpeed(m_TurnDifference);
-    if (m_bScale && m_eScalingType != GameCore::GameSpeed_ScalingTypes::NO_SCALING)
-        delay = GameCore::Rules::Economic::Get().AdjustForGameSpeed(m_TurnDifference, m_eScalingType);
-    if (static_cast<int>(turn - death->GetTurnOfDeath()) == delay) return RequirementState::Met;
-    return static_cast<int>(turn - death->GetTurnOfDeath()) > delay
-        ? RequirementState::NeverMet : RequirementState::NotMet;
+    if (death) {
+        const auto turn = static_cast<unsigned>(GameCore::Context::Globals::GetGame()->GetCurrentGameTurn());
+        int delay = m_TurnDifference;
+        if (m_bScale && m_eScalingType == GameCore::GameSpeed_ScalingTypes::NO_SCALING)
+            delay = GameCore::Rules::Economic::Get().AdjustForGameSpeed(m_TurnDifference);
+        if (m_bScale && m_eScalingType != GameCore::GameSpeed_ScalingTypes::NO_SCALING)
+            delay = GameCore::Rules::Economic::Get().AdjustForGameSpeed(m_TurnDifference, m_eScalingType);
+        if (static_cast<int>(turn - death->GetTurnOfDeath()) == delay) return RequirementState::Met;
+        if (static_cast<int>(turn - death->GetTurnOfDeath()) > delay) return RequirementState::NeverMet;
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
