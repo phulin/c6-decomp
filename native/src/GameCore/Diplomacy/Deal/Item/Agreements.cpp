@@ -73,8 +73,11 @@ void Agreements::Revoke() {
 
 // Linux XP2 RVA 0x2c6bcc0
 bool Agreements::IsEquivalent(const Instance& other) const {
-    return Instance::IsEquivalent(other) ||
-           (IsBidirectional() && GetType() == other.GetType() && GetSubType() == other.GetSubType());
+    bool equivalent = true;
+    if (!Instance::IsEquivalent(other) &&
+        (!IsBidirectional() || GetType() != other.GetType() || GetSubType() != other.GetSubType()))
+        equivalent = false;
+    return equivalent;
 }
 
 // Linux XP2 RVA 0x2c6bd30
