@@ -23,6 +23,12 @@
 #include "GameEffects/IUnitInterface.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definitions/GetUnitDefinitions.hpp"
+#include "FixedPointT.inl"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/UnitID.hpp"
+#include "String/BasicT.inl"
 
 namespace GameEffects::Requirements {
 
@@ -38,6 +44,26 @@ PlotNearbyFriendlyUnitTagMatches::~PlotNearbyFriendlyUnitTagMatches() {
 // Linux XP2 RVA 0x23c7bf0
 const char* PlotNearbyFriendlyUnitTagMatches::GetTypeName() {
     return "REQUIREMENT_PLOT_NEARBY_UNIT_TAG_MATCHES";
+}
+
+// Linux XP2 RVA 0x23c7c10
+bool PlotNearbyFriendlyUnitTagMatches::OnInitialize(const GameEffects::RequirementParameters& parameters) {
+    GameEffects::ArgumentProcessor arguments(parameters);
+    m_bHasTag = false;
+    m_sUnitTag = arguments.GetStringValue("Tag", "");
+    m_MinDistance = arguments.GetNumericValue("MinDistance", FixedPointT<8>(1)).AsInt();
+    m_MaxDistance = arguments.GetNumericValue("MaxDistance", FixedPointT<8>(1)).AsInt();
+
+    const auto& subject = GetSubject();
+    if (subject->QueryInterface<IPlotInterface>() && subject->TryQueryInterface<IUnitInterface>()) {
+        m_OnUnitMovedEventHandle = parameters.GameEffects.GetSignals().OnUnitMoved.Subscribe(
+            // Linux XP2 RVA 0x2418ad0
+            [this](GameCore::Unit::Instance* pUnit, const GameCore::PlotCoord& from,
+                   const GameCore::PlotCoord& to) {
+                OnUnitMoved(pUnit, from, to);
+            });
+    }
+    return true;
 }
 
 // Linux XP2 RVA 0x23c7f20
@@ -68,6 +94,21 @@ RequirementState PlotNearbyFriendlyUnitTagMatches::Test() {
         return RequirementState::NotMet;
     }
     return RequirementState::NeverMet;
+}
+
+// Linux XP2 RVA 0x23c80a0
+void PlotNearbyFriendlyUnitTagMatches::OnUnitMoved(
+    GameCore::Unit::Instance* pUnit,
+    const GameCore::PlotCoord&,
+    const GameCore::PlotCoord&) {
+    const auto* context = GetContext()->TryQueryInterface<IUnitInterface>();
+    if (context && context->GetUnitComponentId() == pUnit->GetComponentID()) {
+        Invalidate();
+        return;
+    }
+
+    const auto* subject = GetSubject()->TryQueryInterface<IUnitInterface>();
+    if (subject && subject->GetUnitComponentId() == pUnit->GetComponentID()) Invalidate();
 }
 
 } // namespace GameEffects::Requirements
