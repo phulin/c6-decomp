@@ -63,4 +63,17 @@ RequirementState PlayerHasSameGovernment::Test() {
     return RequirementState::NotMet;
 }
 
+// Linux XP2 RVA 0x23852f0
+void PlayerHasSameGovernment::OnGovernmentChanged(const GameCore::Player::Instance* player, GameCore::GovernmentTypes) {
+    const auto playerID = player->GetID();
+    auto* owner = GetContext()->QueryInterface<IPlayerInterface>();
+    auto* target = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (owner) {
+        if (target) {
+            if (owner->GetPlayerId() == playerID || target->GetPlayerId() == playerID)
+                Invalidate();
+        }
+    }
+}
+
 } // namespace GameEffects::Requirements
