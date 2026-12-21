@@ -47,8 +47,10 @@ RequirementState PlayerIncomeLead::Test() {
     const auto a = context->GetTreasury().GetLastIncome();
     const auto b = subject->GetTreasury().GetLastIncome();
     if (b > GameCore::FixedPoint(0) && std::abs((a - b).AsInt()) >= m_MinimumDelta &&
-        m_YieldRatio > 0 && (a < GameCore::FixedPoint(0) || b >= a * GameCore::FixedPoint(m_YieldRatio)))
-        return RequirementState::Met;
+        m_YieldRatio > 0) {
+        if (a < GameCore::FixedPoint(0) || b >= a * GameCore::FixedPoint(m_YieldRatio))
+            return RequirementState::Met;
+    }
     if (a > GameCore::FixedPoint(0) && std::abs((a - b).AsInt()) >= m_MinimumDelta &&
         m_YieldRatio < 0) {
         if (b < GameCore::FixedPoint(0)) return RequirementState::Met;
