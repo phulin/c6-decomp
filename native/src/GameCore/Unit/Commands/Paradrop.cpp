@@ -3,6 +3,7 @@
 #include "GameCore/SharedParameters/SingleLocation.hpp"
 #include "GameCore/Unit/Commands/Types/TypeHash.hpp"
 #include "GameCore/Unit/Commands/Manager.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Commands {
 
@@ -13,7 +14,9 @@ void Paradrop::Register() {
 
 // Linux XP2 RVA 0x2d8d070
 Paradrop* Paradrop::Create() {
-    return new Paradrop();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/UnitCommands/Unit_Commands_Paradrop.cpp",
+        41, 51, 0) Paradrop();
 }
 
 // Linux XP2 RVA 0x2d8d0d0
@@ -23,7 +26,9 @@ Paradrop::Paradrop() {
 
 // Linux XP2 RVA 0x2d8d9f0
 SharedParameters::InstanceRef Paradrop::MakeParameters() const {
-    return SharedParameters::InstanceRef(new ClassParameters());
+    return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/UnitCommands/Unit_Commands_Paradrop.cpp",
+        326, 51, 0) ClassParameters());
 }
 
 // Linux XP2 RVA 0x2d8d0b0
