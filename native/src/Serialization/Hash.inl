@@ -12,6 +12,14 @@ template<class Collection>
     return row ? static_cast<int>(row->GetCollectionIndex()) : -1;
 }
 
+// Linux XP2 RVA 0x2d514d0
+// Linux XP2 template Serialization.ValidateHash
+template<class Collection>
+[[nodiscard]] uint ValidateHash(uint hash, const Collection& definitions) {
+    const auto row = definitions.Find(hash);
+    return row ? row->GetTypeHash() : UINT32_MAX;
+}
+
 // Linux XP2 template Serialization.IndexToHash
 template<class Collection>
 [[nodiscard]] uint IndexToHash(uint index, const Collection& definitions) {

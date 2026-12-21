@@ -181,7 +181,7 @@ def signal_slots(tree, homes, batch_size=32):
 
 
 STREAM_HELPERS = {
-    "HashToIndex", "IndexToHash", "ReadHashToIndex", "WriteIndexToHash",
+    "HashToIndex", "IndexToHash", "ValidateHash", "ReadHashToIndex", "WriteIndexToHash",
     "ReadHashToIndexVersioned", "ReadIndexHashArray", "WriteIndexHashArray",
     "ReadIndexHashArrayVersioned", "ReadArrayVersioned",
 }
@@ -205,7 +205,7 @@ def stream_helpers(tree, homes, batch_size=32):
                     continue
                 prefix = r"Serialization::[IO]Stream & operator(?:<<|>>)"
             elif function in STREAM_HELPERS:
-                prefix = r"(?:int|bool|uint32|void) " + function
+                prefix = r"(?:int|bool|uint|uint32|void) " + function
             else:
                 continue
             if not re.fullmatch(prefix + r"<[\w:,<> &]+>\([\w:,<> &*]+\);", decl):

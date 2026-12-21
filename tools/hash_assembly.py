@@ -12,6 +12,7 @@ from xp2 import evidence
 
 
 SIGNATURES = {
+    'ValidateHash': 'unsigned int {}(unsigned int, {} const&)',
     'HashToIndex': 'int {}(unsigned int, {} const&)',
     'IndexToHash': 'unsigned int {}(unsigned int, {} const&)',
     'ReadHashToIndex': 'int {}(Serialization::IStream&, {} const&)',
@@ -58,10 +59,10 @@ def group(folder, listings):
         start, size = listings.index[address]
         body = listings.data[start:start+size].decode()
         require(body.startswith(f'    {address}:'), address)
-        if method in ('HashToIndex', 'IndexToHash'):
+        if method in ('HashToIndex', 'IndexToHash', 'ValidateHash'):
             getter = 'GetCollectionIndex' if method == 'HashToIndex' else 'GetTypeHash'
             require((row, getter) in members and f'{row}::{getter}() const@plt' in body, symbol)
-            for name in (('Find',) if method == 'HashToIndex' else ('GetCount', 'At', 'Find')):
+            for name in (('Find',) if method != 'IndexToHash' else ('GetCount', 'At', 'Find')):
                 require((collection, name) in members and f'{collection}::{name}(' in body, symbol)
         else:
             helper = 'IndexToHash' if method == 'WriteIndexToHash' else 'HashToIndex'

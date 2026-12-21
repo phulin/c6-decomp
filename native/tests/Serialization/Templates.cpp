@@ -95,6 +95,9 @@ void playerIds() {
 }
 
 void scalar() {
+    assert(ValidateHash(0, rows) == high);
+    assert(ValidateHash(high, rows) == high);
+    assert(ValidateHash(2048, rows) == UINT32_MAX);
     assert(HashToIndex(0, rows) == 2);
     assert(HashToIndex(2047, rows) == 0);
     assert(HashToIndex(2048, rows) == -1);

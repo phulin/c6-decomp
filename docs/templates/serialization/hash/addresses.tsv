@@ -189,6 +189,7 @@ rva	operation	archetype
 0x297a410		Serialization.ReadHashToIndexVersioned
 0x29c3a50		Serialization.ReadHashToIndexVersioned
 0x2ba9690		Serialization.ReadHashToIndexVersioned
+0x2d514d0		Serialization.ValidateHash
 0x2d4ebe0		Serialization.WriteDefinition
 0x2d4ec50		Serialization.WriteDefinition
 0x2d4ed30		Serialization.WriteDefinition
