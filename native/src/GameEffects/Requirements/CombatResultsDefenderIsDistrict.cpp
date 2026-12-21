@@ -1,8 +1,11 @@
 #include "GameEffects/Requirements/CombatResultsDefenderIsDistrict.hpp"
 #include "GameEffects/Objects/CombatResults.hpp"
 #include "GameEffects/RequirementParameters.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/ICombatResultsInterface.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Combat/Results.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -11,5 +14,19 @@ const char * CombatResultsDefenderIsDistrict::GetTypeName() { return "REQUIREMEN
 
 // Linux XP2 RVA 0x2377fe0
 void CombatResultsDefenderIsDistrict::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2377ff0
+bool CombatResultsDefenderIsDistrict::OnInitialize(const RequirementParameters& parameters) {
+    ArgumentProcessor argumentProcessor(parameters);
+    const auto* combatResults = GetSubject()->QueryInterface<ICombatResultsInterface>();
+    RequirementState state = RequirementState::NeverMet;
+    if (combatResults) {
+        state = combatResults->GetCombatResults()->GetDistrict(GameCore::Combat::MEMBER_DEFENDER)
+            ? RequirementState::AlwaysMet
+            : RequirementState::NeverMet;
+    }
+    SetState(state);
+    return true;
+}
 
 } // namespace GameEffects::Requirements
