@@ -10,6 +10,37 @@
 
 namespace GameCore::Cache::City {
 
+// Linux XP2 RVA 0x271f690
+void Religion::Fill(const GameCore::City::Religion * pkCityReligion, Values & kValues) {
+    kValues.m_kVariants.m_eMajorityReligion = pkCityReligion->GetMajorityReligion();
+    kValues.m_kVariants.m_eActivePantheon = pkCityReligion->GetActivePantheon();
+    kValues.m_kVariants.m_xPressureFromCity = pkCityReligion->GetPressureFromCity();
+    kValues.m_kVariants.m_eNextReligion = pkCityReligion->GetNextReligion();
+    kValues.m_kVariants.m_iTurnsToNextReligion = pkCityReligion->GetTurnsToNextReligion();
+
+    kValues.m_vkReligionsInCity.clear();
+    for (const auto & row : pkCityReligion->m_ReligionStatus) {
+        GameCore::CityReligion::Reflection::ReligionInCity1 value;
+        value.m_eReligion = row.m_eReligion;
+        value.m_iFollowers = row.m_iFollowers;
+        value.m_xPressure = row.m_xPressure;
+        kValues.m_vkReligionsInCity.push_back(value);
+    }
+
+    kValues.m_vkReligiousPressureSources.clear();
+    eastl::vector<GameCore::City::CityReligiousPressure> sources;
+    pkCityReligion->GetReligiousPressureBreakdown(sources);
+    for (const auto & row : sources) {
+        GameCore::CityReligion::Reflection::CityReligiousPressure value;
+        value.kCityID = row.kCityID;
+        value.eReligionType = row.eReligionType;
+        value.xReligiousPressureTotal = row.GetReligiousPressureTotal();
+        value.xReligiousPressureFromCity = row.xReligiousPressureFromCity;
+        value.xReligiousPressureFromTrade = row.xReligiousPressureFromTrade;
+        kValues.m_vkReligiousPressureSources.push_back(value);
+    }
+}
+
 // Linux XP2 RVA 0x271f670
 Religion::Religion(GameCore::Cache::City::Instance * pkParent)
     : m_pkParent(pkParent) {}
