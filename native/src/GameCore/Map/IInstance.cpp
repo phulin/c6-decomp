@@ -3,7 +3,7 @@
 #include "GameCore/Map/Hexspace/Direction.hpp"
 #include <cstdlib>
 #include <algorithm>
-#include "GameCore/Map/IInstance.hpp"
+#include "GameCore/Map/IInstance.inl"
 #include "Data/TypedVariantManager.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Cache/Map/Instance.hpp"
@@ -66,11 +66,6 @@ int GameCore::Map::IInstance::GetPlotCount() const {
 }
 
 namespace GameCore::Map {
-
-// Linux XP2 RVA 0x2004f20
-int IInstance::GetGridWidth() const {
-    return m_kConstants.m_iGridWidth;
-}
 
 // Linux XP2 RVA 0x21436d0
 int IInstance::GetGridHeight() const {
