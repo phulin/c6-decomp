@@ -2,6 +2,7 @@
 #include "Types/Functions.hpp"
 #include "Types/guid_t.hpp"
 #include "GameEffects/Objects/ProposedCombat.hpp"
+#include <sstream>
 #include "FixedPointT.hpp"
 #include "GameCore/City/Combat.hpp"
 #include "GameCore/City/Commands/RangeAttack.hpp"
@@ -60,8 +61,15 @@ IModifierObjectInterface* ProposedCombat::QueryInterface(const ModifierObjectTyp
         return static_cast<IPlotInterface*>(this);
     if (type == IGameInterface::GetInterfaceTypeId())
         return static_cast<IGameInterface*>(this);
-    if (report) Logging::ObjectDoesNotSupportInterface(ToString(), type);
+    if (report) Logging::ObjectDoesNotSupportInterface(ProposedCombat::ToString(), type);
     return nullptr;
+}
+
+// Linux XP2 RVA 0x23ef400
+std::string ProposedCombat::ToString() const {
+    std::stringstream text;
+    text << "ProposedCombat";
+    return text.str();
 }
 
 // Linux XP2 RVA 0x23ef540
