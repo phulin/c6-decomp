@@ -1,5 +1,9 @@
 #include "FAutoVariableAccess.inl"
 #include "FAutoVariableDestructor.inl"
+#include "FAutoVariableConstructor.inl"
+#include "FAutoArchiveClassContainer.inl"
+#include "AutoVariableString.hpp"
+#include "AutoVariable/Functions.hpp"
 #include "GameCore/Unit/IInstance.hpp"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.hpp"
 #include "GameCore/Definition/Unit.hpp"
@@ -15,6 +19,21 @@
 #include "GameCore/LayeredPlotCoord.hpp"
 
 namespace GameCore::Unit {
+
+// Linux XP2 RVA 0x2c1c180
+IInstance::IInstance()
+    : m_syncArchive(*this, "Unit", AutoVariable::GetSyncManager()),
+      m_kDefinitionRef(nullptr),
+      m_id("m_id", m_syncArchive, uint(-1), false),
+      m_eTypeIndex("m_eTypeIndex", m_syncArchive),
+      m_eAIType("m_eAIType", m_syncArchive),
+      m_kLocation("m_kLocation", m_syncArchive),
+      m_eFacingDirection("m_eFacingDirection", m_syncArchive),
+      m_eOwner("m_eOwner", m_syncArchive),
+      m_eOriginalOwner("m_eOriginalOwner", m_syncArchive),
+      m_kAttributes("m_kAttributes", m_syncArchive),
+      m_kProperties("m_kProperties", m_syncArchive),
+      m_bProcessedTurn("m_bProcessedTurn", m_syncArchive) {}
 
 // Linux XP2 RVA 0x1fe4de0
 UnitAITypes IInstance::GetAIType() const {
@@ -93,9 +112,16 @@ void IInstance::InitializePostLoad() {
 
 // Linux XP2 RVA 0x2c1c6e0
 void IInstance::InitializeDefinition(UnitTypes eUnitType) {
-    m_kDefinitionRef = Definitions::GetUnitDefinitions().Find(static_cast<uint>(eUnitType));
-    m_eTypeIndex.edit() = m_kDefinitionRef ? static_cast<UnitTypes>(m_kDefinitionRef->GetCollectionIndex())
-                                          : UnitTypes::NO_UNIT;
+    const auto definition = Definitions::GetUnitDefinitions().Find(static_cast<uint>(eUnitType));
+    uint collectionIndex;
+    if (definition) {
+        m_kDefinitionRef = definition;
+        collectionIndex = definition->GetCollectionIndex();
+    } else {
+        m_kDefinitionRef = nullptr;
+        collectionIndex = uint(-1);
+    }
+    m_eTypeIndex.edit() = static_cast<UnitTypes>(collectionIndex);
 }
 
 // Linux XP2 RVA 0x2c1c640
