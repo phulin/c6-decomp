@@ -1,7 +1,19 @@
+#include "GameCore/City/Buildings.hpp"
+#include "GameCore/ParentPtr.inl"
+
+// Linux XP2 RVA 0x2869290
+GameCore::City::Instance & GameCore::City::Buildings::EditCity() {
+    return *m_pCity;
+}
+
+// Linux XP2 RVA 0x28692a0
+const GameCore::City::Instance & GameCore::City::Buildings::GetCity() const {
+    return *m_pCity;
+}
+
 #include "GameCore/City/BuildingName.hpp"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Map/Functions.hpp"
-#include "GameCore/ParentPtr.inl"
 #include "Types/Vector.inl"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Player/Instance.hpp"
@@ -20,7 +32,6 @@
 #include "GameCore/City/WonderYieldModifier.hpp"
 #include "GameCore/City/YieldChangeFromFeatures.hpp"
 #include "GameCore/Game/Eras.hpp"
-#include "GameCore/City/Buildings.hpp"
 #include "AutoVariableString.hpp"
 #include "GameCore/City/BuildingYieldModifier.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -32,16 +43,6 @@ void GameCore::City::Buildings::DoFoundCity() {
 }
 
 namespace GameCore::City {
-
-// Linux XP2 RVA 0x2869290
-GameCore::City::Instance & Buildings::EditCity() {
-    return *m_pCity;
-}
-
-// Linux XP2 RVA 0x28692a0
-const GameCore::City::Instance & Buildings::GetCity() const {
-    return *m_pCity;
-}
 
 // Linux XP2 RVA 0x2863bf0
 void Buildings::Initialize(GameCore::City::Instance * pCity) {
