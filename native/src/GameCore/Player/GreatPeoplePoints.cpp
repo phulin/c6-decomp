@@ -50,7 +50,8 @@ void GreatPeoplePoints::AddGreatPersonEarnedBoost(GameCore::GreatPersonClassType
 
 // Linux XP2 RVA 0x2b11c10
 bool GreatPeoplePoints::CanEarnPoints() const {
-    if (!(m_pPlayer != nullptr) || !GetPlayer().IsAlive()) return false;
+    if (!(m_pPlayer != nullptr)) return false;
+    if (!GetPlayer().IsAlive()) return false;
     const auto* level = Definitions::GetCivilizationLevelDefinitions().Find(
         static_cast<uint>(GetPlayer().GetLevel()));
     return level && level->IsCanEarnGreatPeople();
@@ -60,7 +61,8 @@ bool GreatPeoplePoints::CanEarnPoints() const {
 void GreatPeoplePoints::ChangeFreeGreatPersonPoints(int iChange) {
     m_iFreeGreatPersonPoints = m_iFreeGreatPersonPoints.get() + iChange;
     Reporting::Event::Type event(0x884c48ceu);
-    Reporting::Event::Send(event, static_cast<int>(GetPlayer().GetID()));
+    const int playerId = static_cast<int>(GetPlayer().GetID());
+    Reporting::Event::Send(event, playerId);
 }
 
 // Linux XP2 RVA 0x2b12840
