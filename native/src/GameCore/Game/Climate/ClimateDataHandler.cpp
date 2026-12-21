@@ -65,9 +65,11 @@ GameCore::Game::Climate::Storm * ClimateDataHandler::EditActiveStormByIndex(int 
     return EditStormByID(m_aActiveStorms[iStormIndex]);
 }
 
+// The ID variants evaluate GetID for both bounds, like the index variants.
+// Its unsigned return type lets Clang drop the lower comparison but retain the call.
 // Linux XP2 RVA 0x296aa60
 GameCore::Game::Climate::Storm * ClimateDataHandler::EditStormByID(const GameCore::StormID kID) {
-    if (kID.GetID() >= m_aStorms.get().size()) return nullptr;
+    if (kID.GetID() < 0 || kID.GetID() >= m_aStorms.get().size()) return nullptr;
     return &m_aStorms.edit()[kID.GetID()];
 }
 
@@ -85,13 +87,13 @@ GameCore::Game::Climate::Drought * ClimateDataHandler::EditActiveDroughtByIndex(
 
 // Linux XP2 RVA 0x296ac40
 GameCore::Game::Climate::Drought * ClimateDataHandler::EditDroughtByID(const GameCore::DroughtID kID) {
-    if (kID.GetID() >= m_aDroughts.get().size()) return nullptr;
+    if (kID.GetID() < 0 || kID.GetID() >= m_aDroughts.get().size()) return nullptr;
     return &m_aDroughts.edit()[kID.GetID()];
 }
 
 // Linux XP2 RVA 0x296ad60
 GameCore::Game::Climate::OneOff * ClimateDataHandler::EditOneOffByID(const GameCore::OneOffID kID) {
-    if (kID.GetID() >= m_aOneOffs.get().size()) return nullptr;
+    if (kID.GetID() < 0 || kID.GetID() >= m_aOneOffs.get().size()) return nullptr;
     return &m_aOneOffs.edit()[kID.GetID()];
 }
 
