@@ -83,6 +83,19 @@ GameCore::Cache::Map::Player::Visibility::Instance::Layer & Instance::AddLayer(u
     return GetLayer(uiLayerID);
 }
 
+// Linux XP2 RVA 0x27f4dd0
+Instance::Layer & Instance::GetLayer(uint uiLayerID) {
+    for (auto layer = m_aLayers.begin(); layer != m_aLayers.end(); ++layer)
+        if (layer->m_id == uiLayerID) return *layer;
+    {
+        Instance::Layer layer(uiLayerID);
+        m_aLayers.push_back(std::move(layer));
+    }
+    m_aLayers.back().m_uiIndex = m_aLayers.size() - 1;
+    m_aLayers.back().Initialize(m_uiPlotCount, m_uiGridWidth);
+    return m_aLayers.back();
+}
+
 // Linux XP2 RVA 0x27f4ed0
 const GameCore::Cache::Map::Player::Visibility::Instance::Layer * Instance::FindLayer(uint uiLayerID) const {
     for (auto layer = m_aLayers.begin(); layer != m_aLayers.end(); ++layer)
@@ -154,6 +167,18 @@ void Instance::Initialize(const GameCore::Map::Player::Visibility::Instance * pk
     FillRevealedCache(pkVisibility, group, m_pbRevealed, m_uiPlotCount);
     for (uint i = 0; i < m_aLayers.size(); ++i)
         FillLayerCache(pkVisibility, group, i, m_aLayers[i].m_pCount, m_uiPlotCount);
+}
+
+// Linux XP2 RVA 0x27f4ae0
+void Instance::FillLayerCache(const GameCore::Map::Player::Visibility::Instance * pkVisibility, GameCore::Map::Player::Visibility::VisibilityGroup eGroup, uint uiLayerIndex, Instance::Layer::EntryType * pkBuffer, uint uiBufferSize) {
+    if (!pkBuffer) return;
+    const auto* layer = pkVisibility->GetLayerIndex(eGroup, uiLayerIndex);
+    if ((!layer || !layer->IsInitialized()) &&
+        eGroup == GameCore::Map::Player::Visibility::COMBINED)
+        layer = pkVisibility->GetLayerIndex(GameCore::Map::Player::Visibility::EXPLICIT, uiLayerIndex);
+    if (!layer || !layer->IsInitialized()) return;
+    if (layer->GetSize() < uiBufferSize) uiBufferSize = layer->GetSize();
+    std::memcpy(pkBuffer, layer->m_pCount, uiBufferSize * sizeof(Instance::Layer::EntryType));
 }
 
 // Linux XP2 RVA 0x27f4ba0
