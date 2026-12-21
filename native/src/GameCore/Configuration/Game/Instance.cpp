@@ -40,11 +40,14 @@
 #include "GameCore/WorldBuilder/Player/Serializer.hpp"
 #include "GameEffects/Instance.hpp"
 #include "Localization/String.hpp"
+#include "Data/VariantKey.hpp"
+#include "GameCore/Configuration/Predicates.hpp"
+#include "GameCore/Configuration/Allocation.hpp"
 
 namespace GameCore::Configuration::Game {
 
 // Linux XP2 RVA 0x28e4460
-Instance::Instance() { Initialize(); }
+Instance::Instance() : m_pkRootVariants(nullptr), m_bOwnsValues(false) { Initialize(); }
 
 // Linux XP2 RVA 0x28e4d50
 bool Instance::IsSynchronousMultiplayer() const {
@@ -56,7 +59,9 @@ bool Instance::IsSynchronousMultiplayer() const {
 namespace GameCore::Configuration::Game {
 
 // Linux XP2 RVA 0x28e46d0
-Instance::~Instance() = default;
+Instance::~Instance() {
+    if (m_bOwnsValues) delete m_pkRootVariants;
+}
 
 } // namespace GameCore::Configuration::Game
 
@@ -77,3 +82,151 @@ GameCore::Configuration::Game::PlayerInstanceList & GameCore::Configuration::Gam
 
 // Linux XP2 RVA 0x28eabf0
 GameCore::Configuration::Map::Instance & GameCore::Configuration::Game::Instance::EditMapConfiguration() { return m_kMapConfiguration; }
+
+namespace GameCore::Configuration::Game {
+
+constexpr char gameSource[] =
+    "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Configuration_Game.cpp";
+
+extern Data::VariantKey Key_Game;
+extern Data::VariantKey Key_GameMode;
+extern Data::VariantKey Key_MaxTurns;
+extern Data::VariantKey Key_QuickMovement;
+extern Data::VariantKey Key_RuleSet;
+extern Data::VariantKey Key_StartYear;
+extern Data::VariantKey Key_TurnTimerType;
+extern Data::VariantKey Key_WorldBuilder;
+
+// Linux XP2 RVA 0x28e4750
+const char* Instance::GetRuleSet() const {
+    return m_pkGameVariants->GetVariant(Key_RuleSet);
+}
+
+// Linux XP2 RVA 0x28e4770
+void Instance::SetRuleSet(const char* pszRuleset) {
+    if (pszRuleset) m_pkGameVariants->SetVariant(Key_RuleSet, pszRuleset);
+    else m_pkGameVariants->RemoveVariant(Key_RuleSet);
+}
+
+// Linux XP2 RVA 0x28e47f0
+bool Instance::HasStartYear() const {
+    return m_pkGameVariants->FindVariant(Key_StartYear) != nullptr;
+}
+
+// Linux XP2 RVA 0x28e4830
+int Instance::GetMaxTurns() const {
+    return m_pkGameVariants->GetVariant(Key_MaxTurns);
+}
+
+// Linux XP2 RVA 0x28e4850
+TurnTimerTypes Instance::GetTurnTimerType() const {
+    return TurnTimerTypes(int(m_pkGameVariants->GetVariant(Key_TurnTimerType)));
+}
+
+// Linux XP2 RVA 0x28e4cd0
+bool Instance::IsQuickMovement() const {
+    return m_pkGameVariants->GetVariant(Key_QuickMovement);
+}
+
+// Linux XP2 RVA 0x28e4cf0
+bool Instance::IsAnyMultiplayer() const {
+    const auto mode = GameModeTypes(uint(m_pkGameVariants->GetVariant(Key_GameMode)));
+    return mode != GameModeTypes::SINGLEPLAYER;
+}
+
+// Linux XP2 RVA 0x28e48b0
+bool Instance::IsNetworkMultiplayer() const {
+    const auto mode = GameModeTypes(uint(m_pkGameVariants->GetVariant(Key_GameMode)));
+    return Detail::IsNetworkMode(mode);
+}
+
+// Linux XP2 RVA 0x28e4d70
+bool Instance::IsHotseat() const {
+    const auto mode = GameModeTypes(uint(m_pkGameVariants->GetVariant(Key_GameMode)));
+    return mode == GameModeTypes::HOTSEAT;
+}
+
+// Linux XP2 RVA 0x28e4d20
+bool Instance::IsLAN() const {
+    const auto mode = GameModeTypes(uint(m_pkGameVariants->GetVariant(Key_GameMode)));
+    return mode == GameModeTypes::LAN;
+}
+
+// Linux XP2 RVA 0x28e4da0
+bool Instance::IsPlayByCloud() const {
+    const auto mode = GameModeTypes(uint(m_pkGameVariants->GetVariant(Key_GameMode)));
+    return mode == GameModeTypes::PLAYBYCLOUD;
+}
+
+// Linux XP2 RVA 0x28e4e60
+GameModeTypes Instance::GetGameMode() const {
+    return GameModeTypes(int(m_pkGameVariants->GetVariant(Key_GameMode)));
+}
+
+// Linux XP2 RVA 0x28e4e80
+bool Instance::IsWorldBuilderEditor() const {
+    return m_pkGameVariants->GetVariant(Key_WorldBuilder);
+}
+
+// Linux XP2 RVA 0x28e5350
+Instance& Instance::operator=(const Data::TypedVariantMap& rhs) {
+    AllocateMap();
+    *m_pkRootVariants = rhs;
+    Initialize();
+    return *this;
+}
+
+// Linux XP2 RVA 0x28e55a0
+void Instance::UpdateMissingTeams() {
+    int next = 0;
+    for (auto& player : m_aPlayerConfigurations) {
+        if (!player.IsParticipant()) continue;
+        while (player.GetTeam() == TeamTypes::NO_TEAM) {
+            if (!IsTeamInUse(TeamTypes(next))) player.SetTeam(TeamTypes(next));
+            ++next;
+        }
+    }
+}
+
+// Linux XP2 RVA 0x28e5420
+void Instance::UpdatePlayerLists() {
+    m_aParticipantIDs.clear();
+    m_aParticipants.clear();
+    for (const auto& player : m_aPlayerConfigurations) {
+        if (!player.IsParticipant()) continue;
+        m_aParticipantIDs.push_back(player.GetID());
+        m_aParticipants.push_back(&player);
+    }
+}
+
+// Linux XP2 RVA 0x28e4540
+void Instance::Initialize() {
+    AllocateMap();
+    m_aPlayerConfigurations.resize(uint(PlayerTypes::MAX_PLAYERS));
+    int index = 0;
+    for (auto& player : m_aPlayerConfigurations)
+        player.Initialize(this, PlayerTypes(index++), *m_pkRootVariants);
+    m_kEmptyPlayerConfiguration.Initialize(this, PlayerTypes::NO_PLAYER, m_kEmptyConfigurationMap);
+    m_kMapConfiguration.Initialize(*m_pkRootVariants);
+    UpdatePlayerLists();
+    InitializeGameVariants();
+}
+
+// Linux XP2 RVA 0x28e54d0
+void Instance::InitializeGameVariants() {
+    if (auto* game = m_pkRootVariants->FindVariant(Key_Game)) {
+        m_pkGameVariants = *game;
+        return;
+    }
+    m_pkGameVariants = new (Platform::GetMemBlockType(), gameSource, 483, 51, 0) MapType;
+    m_pkRootVariants->SetVariant(Key_Game, m_pkGameVariants);
+}
+
+// Linux XP2 RVA 0x28e5390
+void Instance::AllocateMap() {
+    if (m_pkRootVariants) return;
+    m_pkRootVariants = new (Platform::GetMemBlockType(), gameSource, 448, 51, 0) MapType;
+    m_bOwnsValues = true;
+}
+
+} // namespace GameCore::Configuration::Game
