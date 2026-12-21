@@ -1,4 +1,15 @@
+#include "GameCore/City/Gold.hpp"
 #include "GameCore/ParentPtr.inl"
+
+namespace GameCore::City {
+
+// Linux XP2 RVA 0x2889700
+const GameCore::City::Instance & Gold::GetCity() const {
+    return *m_pCity;
+}
+
+} // namespace GameCore::City
+
 #include "Types/Vector.inl"
 #include "GameCore/Definition/DefinitionCollection.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
@@ -18,7 +29,6 @@
 #include "GameCore/Player/Religion.hpp"
 #include "GameCore/Tag/Repository.hpp"
 #include "GameCore/Unit/Operations/HarvestResource.hpp"
-#include "GameCore/City/Gold.hpp"
 #include "AutoVariableString.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/HashID.hpp"
@@ -32,11 +42,6 @@ namespace GameCore::City {
 
 // Linux XP2 RVA 0x2887a00
 Gold::~Gold() = default;
-
-// Linux XP2 RVA 0x2889700
-const GameCore::City::Instance & Gold::GetCity() const {
-    return *m_pCity;
-}
 
 // Linux XP2 RVA 0x2b9c870
 int Gold::GetSiphonedGold() const {
