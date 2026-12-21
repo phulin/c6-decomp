@@ -14,8 +14,11 @@ static PoolType ms_InstancePool;
 
 // Linux XP2 RVA 0x2d2ac40
 bool CommemorationAvailable::IsExpired() const {
-    return !Context::Globals::GetGame() ||
-        Game::Eras::Get().GetPlayerNumAllowedCommemorations(GetPlayer().GetID()) <= 0;
+    if (Context::Globals::GetGame() &&
+        Game::Eras::Get().GetPlayerNumAllowedCommemorations(GetPlayer().GetID()) > 0) {
+        return false;
+    }
+    return true;
 }
 
 // Linux XP2 RVA 0x2d2ac90
