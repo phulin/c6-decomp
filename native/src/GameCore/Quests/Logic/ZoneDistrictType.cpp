@@ -18,9 +18,21 @@
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Quests/Manager.inl"
 #include "GameCore/Quests/QuestData.hpp"
+#include "GameCore/Definition/Quest.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Functions.inl"
+#include "GameCore/Utilities/Functions.hpp"
+#include "Localization/String.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 #include "fastdelegate/MakeDelegate.inl"
+
+namespace Localization {
+String Lookup(const char * key);
+}
+
+template <typename T>
+Localization::String & operator<<(Localization::String & text, T value);
 
 namespace GameCore::Quests::Logic {
 
@@ -30,6 +42,42 @@ void ZoneDistrictType::CancelQuest_Impl(GameCore::Quests::QuestData &) {}
 // Linux XP2 RVA 0x2c9a640
 const char * ZoneDistrictType::GetTypeName() const {
     return "QUEST_ZONE_DISTRICT_TYPE";
+}
+
+// Linux XP2 RVA 0x2c9a060
+void ZoneDistrictType::GetName(const Quests::QuestData & kQuestData, String::Basic & sText) const {
+    sText = "";
+    const auto * quest = Definitions::GetQuestDefinitions().Find(
+        Utilities::MakeHash(GetTypeName()));
+    if (quest && quest->GetInstanceName()) {
+        const auto * district = Definitions::GetDistrictDefinitions().At(kQuestData.m_iPrimaryParameter);
+        if (district) {
+            Localization::String text = Localization::Lookup(quest->GetInstanceName());
+            text << district->GetName();
+            sText = text.toUTF8();
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2c9a150
+void ZoneDistrictType::GetDescription(const Quests::QuestData & kQuestData, String::Basic & sText) const {
+    sText = "";
+    const auto * quest = Definitions::GetQuestDefinitions().Find(
+        Utilities::MakeHash(GetTypeName()));
+    if (quest && quest->GetInstanceDescription()) {
+        const auto * district = Definitions::GetDistrictDefinitions().At(kQuestData.m_iPrimaryParameter);
+        if (district) {
+            Localization::String text = Localization::Lookup(quest->GetInstanceDescription());
+            text << district->GetName();
+            sText = text.toUTF8();
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2c9a240
+void ZoneDistrictType::SubscribeToSignals_Impl() {
+    m_OnDistrictConstructed = Context::Globals::GetGame()->GetSignals().OnDistrictConstructed.Subscribe(
+        Message::Slot(this, &ZoneDistrictType::OnDistrictConstructed));
 }
 
 
