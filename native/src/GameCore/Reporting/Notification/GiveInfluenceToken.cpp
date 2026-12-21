@@ -51,8 +51,11 @@ bool GiveInfluenceToken::IsExpired() const {
     const auto& player = GetPlayer();
     if (!player.IsHuman()) return true;
     const auto& influence = player.GetInfluence();
-    return influence.GetTokensToGive() <= 0 || !influence.CanGiveTokensToAnyPlayer() ||
-        influence.IsGivingTokensConsidered();
+    if (influence.GetTokensToGive() > 0 && influence.CanGiveTokensToAnyPlayer() &&
+        !influence.IsGivingTokensConsidered()) {
+        return false;
+    }
+    return true;
 }
 
 } // namespace GameCore::Reporting::Notification
