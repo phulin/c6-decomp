@@ -1,6 +1,13 @@
 #include "GameEffects/Requirements/CityHasSpecificGovernorPromotion.hpp"
 #include "GameCore/City/Instance.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/GovernorPromotion.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/Signals.hpp"
 #include "GameCore/Governor/Instance.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/Instance.hpp"
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameEffects/TypeInfo.hpp"
@@ -28,6 +35,27 @@ CityHasSpecificGovernorPromotion::~CityHasSpecificGovernorPromotion() {
 // Linux XP2 RVA 0x23b1fa0
 const char* CityHasSpecificGovernorPromotion::GetTypeName() {
     return "REQUIREMENT_CITY_HAS_SPECIFIC_GOVERNOR_PROMOTION_TYPE";
+}
+
+// Linux XP2 RVA 0x23b1fc0
+bool CityHasSpecificGovernorPromotion::OnInitialize(
+    const GameEffects::RequirementParameters & parameters) {
+    const GameEffects::ArgumentProcessor args(parameters);
+    m_Established = args.GetBooleanValue("Established", true);
+    m_eGovernorPromotionType = GameCore::GovernorPromotionTypes(args.GetDefinitionIndex(
+        "GovernorPromotionType", GameCore::Definitions::GetGovernorPromotionDefinitions(), UINT32_MAX));
+    auto & signals = parameters.GameEffects.GetSignals();
+    m_OnGovernorEstablished = signals.OnGovernorEstablished.Subscribe(
+        // Linux XP2 RVA 0x2410030
+        [this](const GameCore::Governor::Instance * governor, const GameCore::City::Instance * city) {
+            OnGovernorEstablished(governor, city);
+        });
+    m_OnGovernorRemoved = signals.OnGovernorRemovedFromCity.Subscribe(
+        // Linux XP2 RVA 0x2410110
+        [this](const GameCore::Governor::Instance * governor, const GameCore::City::Instance * city) {
+            OnGovernorRemoved(governor, city);
+        });
+    return true;
 }
 
 // Linux XP2 RVA 0x23b22e0
