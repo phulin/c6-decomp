@@ -54,4 +54,18 @@ bool RiverAdjacency::Initialize(const GameEffects::EffectParameters & parameters
     return true;
 }
 
+// Linux XP2 RVA 0x23af170
+bool RiverAdjacency::Apply(GameEffects::CityReference object) {
+    object->AddDynamicAdjacencyBonus(m_District, GameCore::TerrainTypes(-1), GameCore::FeatureTypes(-1), true, -1,
+                                     false, m_Yield, 1, m_Amount, m_Description);
+    return true;
+}
+
+// Linux XP2 RVA 0x23af200
+bool RiverAdjacency::Remove(GameEffects::CityReference object) {
+    object->RemoveDynamicAdjacencyBonus(m_District, GameCore::TerrainTypes(-1), GameCore::FeatureTypes(-1), true, -1,
+                                        false, m_Yield);
+    return true;
+}
+
 } // namespace GameEffects::Effects
