@@ -50,8 +50,10 @@ RequirementState PlayerIncomeLead::Test() {
         m_YieldRatio > 0 && (a < GameCore::FixedPoint(0) || b >= a * GameCore::FixedPoint(m_YieldRatio)))
         return RequirementState::Met;
     if (a > GameCore::FixedPoint(0) && std::abs((a - b).AsInt()) >= m_MinimumDelta &&
-        m_YieldRatio < 0 && (b < GameCore::FixedPoint(0) || a >= b * GameCore::FixedPoint(-m_YieldRatio)))
-        return RequirementState::Met;
+        m_YieldRatio < 0) {
+        if (b < GameCore::FixedPoint(0)) return RequirementState::Met;
+        if (a >= b * GameCore::FixedPoint(-m_YieldRatio)) return RequirementState::Met;
+    }
     return RequirementState::NotMet;
 }
 
