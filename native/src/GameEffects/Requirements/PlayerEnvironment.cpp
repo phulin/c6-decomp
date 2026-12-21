@@ -46,9 +46,12 @@ RequirementState PlayerEnvironment::Test() {
     total += static_cast<unsigned>(context->GetStats().GetMetOtherPlayerPlacedForestCount(subject->GetID()))
         * m_iForestPlacedValue;
     const int score = static_cast<int>(total);
-    return (m_bBelowThreshold ? score < m_iOveralExploitationScoreThreshold
-                              : score > m_iOveralExploitationScoreThreshold)
-        ? RequirementState::Met : RequirementState::NotMet;
+    if (m_bBelowThreshold) {
+        if (score < m_iOveralExploitationScoreThreshold) return RequirementState::Met;
+    } else {
+        if (score > m_iOveralExploitationScoreThreshold) return RequirementState::Met;
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
