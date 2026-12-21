@@ -6,12 +6,16 @@
 #include "GameCore/Definition/Trait.hpp"
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
+#include "GameCore/Game/Signals.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
+#include "GameEffects/Instance.hpp"
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/RequirementSystem.hpp"
+#include "GameCore/Message/Signal.inl"
 #include "GameEffects/Requirements/AllianceSharesSecretSociety.hpp"
 #include "GameEffects/Requirements/PlayerEraAtLeast.hpp"
 #include "GameEffects/TypeInfo.hpp"
@@ -22,6 +26,24 @@
 #include "GameCore/Definition/Era.hpp"
 
 namespace GameEffects::Requirements {
+
+// Linux XP2 RVA 0x23b52f0
+bool GameEraIs::OnInitialize(const GameEffects::RequirementParameters & parameters) {
+    const GameEffects::ArgumentProcessor args(parameters);
+    m_eraDefIndex = static_cast<GameCore::EraTypes>(args.GetDefinitionIndex(
+        "EraType", GameCore::Definitions::GetEraDefinitions(), UINT32_MAX));
+    if (static_cast<unsigned>(m_eraDefIndex) == UINT32_MAX) return false;
+
+    const auto* era = GameCore::Definitions::GetEraDefinitions().Find(
+        static_cast<unsigned>(m_eraDefIndex));
+    if (era) m_iGameEraIs = era->GetChronologyIndex();
+
+    m_OnGameEraChangedEventHandle = parameters.GameEffects.GetSignals().OnGameEraChanged.Subscribe(
+        [this](GameCore::EraTypes oldEra, GameCore::EraTypes newEra) {
+            OnGameEraChanged(oldEra, newEra);
+        });
+    return true;
+}
 
 // Linux XP2 RVA 0x23b52e0
 void GameEraIs::GetTypeInfo(GameEffects::TypeInfo &) {}
