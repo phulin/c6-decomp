@@ -5,6 +5,10 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameEffects/IGameInterface.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -25,6 +29,34 @@ PlayerHasMostPromotionClass::~PlayerHasMostPromotionClass() {
 // Linux XP2 RVA 0x23837d0
 const char* PlayerHasMostPromotionClass::GetTypeName() {
     return "REQUIREMENT_PLAYER_HAS_MOST_PROMOTION_CLASS";
+}
+
+// Linux XP2 RVA 0x2383ee0
+RequirementState PlayerHasMostPromotionClass::Test() {
+    const auto* context = GetContext()->QueryInterface<IGameInterface>();
+    if (!context) return RequirementState::NotMet;
+    const auto& object = GetSubject();
+    const auto* subject = object->QueryInterface<IPlayerInterface>();
+    if (!subject) subject = object->QueryInterface<IPlayerInterface>();
+    if (!subject || !context->GetGame()) return RequirementState::NotMet;
+    const auto* player = subject->GetPlayer();
+    const auto id = player->GetID();
+    int count;
+    PlayerInstancePtrVec tied;
+    if (!CheckUnitCount(count, tied)) return RequirementState::NotMet;
+    if (tied.size() == 0) return RequirementState::Met;
+    const int score = player->GetScore();
+    for (auto it = tied.begin(); it != tied.end();) {
+        const int other = (*it)->GetScore();
+        if (other > score) return RequirementState::NotMet;
+        if (other < score) it = tied.erase(it);
+        else ++it;
+    }
+    if (tied.size() == 0) return RequirementState::Met;
+    for (auto it = tied.begin(); it != tied.end(); ++it) {
+        if ((*it)->GetID() < id) return RequirementState::NotMet;
+    }
+    return RequirementState::Met;
 }
 
 } // namespace GameEffects::Requirements

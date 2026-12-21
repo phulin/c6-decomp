@@ -16,6 +16,13 @@
 #include "GameEffects/Requirements/PlayerEraAtLeast.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Configuration/Player/Instance.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include <cstring>
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 
 namespace GameEffects::Requirements {
 
@@ -28,6 +35,21 @@ void PlayerIsSameSex::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x23bfd20
 bool PlayerIsSameSex::OnInitialize(const GameEffects::RequirementParameters &) {
     return true;
+}
+
+// Linux XP2 RVA 0x23bfd30
+RequirementState PlayerIsSameSex::Test() {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (!context || !subject) return RequirementState::NeverMet;
+    const auto* owner = context->GetPlayer();
+    const auto* player = subject->GetPlayer();
+    const auto& leaders = GameCore::Definitions::GetLeaderDefinitions();
+    const auto* first = leaders.Find(static_cast<unsigned>(owner->GetConfiguration().GetLeaderTypeID()));
+    const auto* second = leaders.Find(static_cast<unsigned>(player->GetConfiguration().GetLeaderTypeID()));
+    if (!first || !second) return RequirementState::NeverMet;
+    const char* sex = first->GetSex();
+    return std::strcmp(sex, second->GetSex()) == 0 ? RequirementState::AlwaysMet : RequirementState::NeverMet;
 }
 
 } // namespace GameEffects::Requirements

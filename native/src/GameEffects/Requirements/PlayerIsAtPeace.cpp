@@ -10,6 +10,11 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -26,6 +31,18 @@ PlayerIsAtPeace::~PlayerIsAtPeace() {
     m_OnPeaceDeclaredHandle.Unsubscribe();
     m_OnPlayerMetHandle.Unsubscribe();
     m_OnPlayerTurnStartedHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23bea30
+RequirementState PlayerIsAtPeace::Test() {
+    const auto* owner = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* player = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    if (owner->IsAtWarWith(player->GetID()) || !owner->GetDiplomacy().HasMet(player->GetID()))
+        return RequirementState::NotMet;
+    if (m_minNumberTurns < 0) return RequirementState::Met;
+    const int turn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
+    const int changed = owner->GetDiplomacy().GetAtWarChangeTurn(player->GetID());
+    return turn - changed >= m_minNumberTurns ? RequirementState::Met : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

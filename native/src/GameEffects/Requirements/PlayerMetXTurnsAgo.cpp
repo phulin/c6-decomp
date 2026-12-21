@@ -10,6 +10,11 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -24,6 +29,17 @@ void PlayerMetXTurnsAgo::GetTypeInfo(GameEffects::TypeInfo &) {}
 PlayerMetXTurnsAgo::~PlayerMetXTurnsAgo() {
     m_OnHasMetEventHandle.Unsubscribe();
     m_TurnStartedEventHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x2387d00
+RequirementState PlayerMetXTurnsAgo::Test() {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (!context || !subject) return RequirementState::NotMet;
+    const int turn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
+    if (!context->GetPlayer()->GetDiplomacy().HasMet(subject->GetPlayerId())) return RequirementState::NotMet;
+    const int met = context->GetPlayer()->GetDiplomacy().GetMetTurn(subject->GetPlayerId());
+    return met + m_iTurnsAgo <= turn ? RequirementState::AlwaysMet : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

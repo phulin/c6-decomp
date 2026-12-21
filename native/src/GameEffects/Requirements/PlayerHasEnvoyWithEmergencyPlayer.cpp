@@ -13,6 +13,12 @@
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
 #include "GameEffects/Instance.hpp"
+#include "GameCore/City/CManager.hpp"
+#include "GameCore/Emergency/Instance.hpp"
+#include "GameCore/Emergency/Manager.hpp"
+#include "GameCore/Player/Influence.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameEffects/IEmergencyInterface.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -42,6 +48,26 @@ bool PlayerHasEnvoyWithEmergencyPlayer::OnInitialize(const RequirementParameters
             OnPlayerTurnStart(player);
         });
     return true;
+}
+
+// Linux XP2 RVA 0x23bd110
+RequirementState PlayerHasEnvoyWithEmergencyPlayer::Test() {
+    auto& emergencies = GameCore::Emergency::Manager::Edit();
+    const auto& players = GameCore::Player::Manager::GetInstance();
+    const auto* context = GetContext()->QueryInterface<IEmergencyInterface>();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (!context || !subject) return RequirementState::NotMet;
+    const auto* emergency = emergencies.EditEmergency(context->GetEmergency());
+    if (!emergency) return RequirementState::NotMet;
+    for (auto it = emergency->GetData(GameCore::Emergency::Instance::CITY_ID);
+         it != emergency->GetDataEnd(); ++it) {
+        const auto* city = GameCore::City::CManager::GetCityAt(*it);
+        if (!city) continue;
+        const auto* owner = players.GetValidPlayer(city->GetOriginalOwner());
+        if (owner->IsMinor() && owner->GetInfluence().GetMaxTokensReceived(subject->GetPlayerId()) != 0)
+            return RequirementState::Met;
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

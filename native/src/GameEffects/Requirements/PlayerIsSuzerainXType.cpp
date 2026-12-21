@@ -10,6 +10,18 @@
 #include "GameEffects/Requirements/PlayerIsSuzerainOfX.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Configuration/Game/Instance.hpp"
+#include "GameCore/Configuration/Player/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Context/Instance.hpp"
+#include "GameCore/Definition/Leader.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Player/Influence.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 
 namespace GameEffects::Requirements {
 
@@ -28,6 +40,26 @@ PlayerIsSuzerainXType::~PlayerIsSuzerainXType() {
 // Linux XP2 RVA 0x23c0e50
 void PlayerIsSuzerainXType::OnPlayerGaveInfluenceToken(const GameEffects::PlayerReference &, const GameEffects::PlayerReference &) {
     Invalidate();
+}
+
+// Linux XP2 RVA 0x23c0d20
+RequirementState PlayerIsSuzerainXType::Test() {
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (!subject) return RequirementState::NotMet;
+    const auto* player = subject->GetPlayer();
+    if (!player) return RequirementState::NotMet;
+    int count = 0;
+    for (const auto* minor : GameCore::Context::Globals::GetGame()->GetPlayerManager().GetAliveMinors()) {
+        const auto suzerain = minor->GetInfluence().GetSuzerain();
+        if (suzerain != player->GetID()) continue;
+        const auto& config = GameCore::Context::Globals::GetContext()->GetConfiguration();
+        const auto type = config.GetPlayerConfiguration(static_cast<unsigned>(minor->GetID())).GetLeaderTypeID();
+        const auto* leader = GameCore::Definitions::GetLeaderDefinitions().Find(static_cast<unsigned>(type));
+        if (leader && leader->GetInheritLeaderReference()->GetCollectionIndex() == static_cast<unsigned>(m_eLeaderType))
+            ++count;
+        if (count >= m_iAmount) return RequirementState::Met;
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

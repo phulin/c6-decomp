@@ -8,6 +8,9 @@
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameEffects/IReligionInterface.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -16,5 +19,20 @@ const char * PlayerIsReligionFounder::GetTypeName() { return "REQUIREMENT_PLAYER
 
 // Linux XP2 RVA 0x2386bf0
 void PlayerIsReligionFounder::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2386c00
+RequirementState PlayerIsReligionFounder::Test() {
+    const auto* context = GetContext()->QueryInterface<IReligionInterface>();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (!context || !subject) return RequirementState::NeverMet;
+    const auto [founder, type] = context->GetReligion();
+    const auto* player = subject->GetPlayer();
+    if (!player) return RequirementState::NeverMet;
+    const auto& religion = player->GetReligion();
+    if (religion.IsReligionCreatedBy(type, founder) ||
+        (religion.GetReligionInMajorityOfCities() == type && religion.GainsFounderBeliefOfMajorityReligion()))
+        return RequirementState::AlwaysMet;
+    return RequirementState::NeverMet;
+}
 
 } // namespace GameEffects::Requirements

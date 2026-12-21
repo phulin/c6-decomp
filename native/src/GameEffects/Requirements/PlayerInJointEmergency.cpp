@@ -8,6 +8,13 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Definition/EmergencyAlliance.hpp"
+#include "GameCore/Definition/EmergencyAlliance_XP2.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 
 namespace GameEffects::Requirements {
 
@@ -22,6 +29,31 @@ void PlayerInJointEmergency::GetTypeInfo(GameEffects::TypeInfo &) {}
 PlayerInJointEmergency::~PlayerInJointEmergency() {
     m_OnEmergencyStartHandle.Unsubscribe();
     m_OnEmergencyEndHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23f3940
+RequirementState PlayerInJointEmergency::Test() {
+    const auto* owner = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* player = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    auto result = RequirementState::NotMet;
+    if (m_localEmergencyInstance && m_localEmergencyInstance->GetTarget() != owner->GetID() &&
+        m_localEmergencyInstance->GetTarget() != player->GetID() &&
+        m_localEmergencyInstance->ContainsPlayerID(owner->GetID()) &&
+        m_localEmergencyInstance->ContainsPlayerID(player->GetID())) {
+        if (!m_bHostileOnly) {
+            result = RequirementState::Met;
+        } else {
+            const auto* alliance = GameCore::Definitions::GetEmergencyAllianceDefinitions().Find(
+                static_cast<unsigned>(m_localEmergencyInstance->GetType()));
+            if (alliance) {
+                const auto* expansion = GameCore::Definitions::GetEmergencyAlliance_XP2Definitions().Find(
+                    alliance->GetEmergencyTypeHash());
+                if (!expansion || expansion->IsHostile()) result = RequirementState::Met;
+            }
+        }
+    }
+    m_localEmergencyInstance = nullptr;
+    return result;
 }
 
 } // namespace GameEffects::Requirements

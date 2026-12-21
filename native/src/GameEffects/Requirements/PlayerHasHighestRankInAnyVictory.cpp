@@ -9,6 +9,16 @@
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
 #include "GameEffects/Instance.hpp"
+#include "GameCore/Definition/Victory.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameEffects/IGameInterface.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include <climits>
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 
 namespace GameEffects::Requirements {
 
@@ -37,6 +47,45 @@ bool PlayerHasHighestRankInAnyVictory::OnInitialize(const RequirementParameters&
             OnGameTurnIncremented();
         });
     return true;
+}
+
+// Linux XP2 RVA 0x23bde80
+RequirementState PlayerHasHighestRankInAnyVictory::Test() {
+    const auto* context = GetContext()->QueryInterface<IGameInterface>();
+    if (!context) return RequirementState::NotMet;
+    const auto& object = GetSubject();
+    const auto* subject = object->QueryInterface<IPlayerInterface>();
+    if (!subject) subject = object->QueryInterface<IPlayerInterface>();
+    if (!subject) return RequirementState::NotMet;
+    const auto id = subject->GetPlayerId();
+    const auto* game = context->GetGame();
+    if (!game) return RequirementState::NotMet;
+    const auto& majors = game->GetPlayerManager().GetAliveMajors();
+    for (const auto* victory : GameCore::Definitions::GetVictoryDefinitions()) {
+        const auto* player = game->GetPlayerManager().GetValidPlayer(id);
+        int current = 0, total = INT_MAX;
+        const auto& manager = game->GetVictoryManager();
+        const auto team = player->GetTeam();
+        manager.GetVictoryProgress(team, static_cast<GameCore::VictoryTypes>(victory->GetCollectionIndex()),
+                                   current, total);
+        const float progress = static_cast<float>(current) / static_cast<float>(total);
+        bool highest = true;
+        for (const auto* rival : majors) {
+            const auto rivalTeam = rival->GetTeam();
+            if (rivalTeam == player->GetTeam()) continue;
+            int other = 0, target = INT_MAX;
+            const auto& victories = game->GetVictoryManager();
+            const auto competitor = rival->GetTeam();
+            victories.GetVictoryProgress(competitor, static_cast<GameCore::VictoryTypes>(victory->GetCollectionIndex()),
+                                          other, target);
+            if (static_cast<float>(other) / static_cast<float>(target) >= progress) {
+                highest = false;
+                break;
+            }
+        }
+        if (highest) return RequirementState::Met;
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
