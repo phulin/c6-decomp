@@ -3,6 +3,10 @@
 #include "Types/guid_t.hpp"
 #include "GameEffects/Objects/CombatResults.hpp"
 #include "GameCore/Combat/Results.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include <sstream>
 #include "GameEffects/IModifierObject.hpp"
@@ -21,9 +25,28 @@ const GameCore::Combat::Results * GameEffects::Objects::CombatResults::GetCombat
 
 namespace GameEffects::Objects {
 
+// Linux XP2 RVA 0x2372b80
+CombatResults::CombatResults(const GameCore::Combat::Results * results)
+    : m_CombatResults(results) {
+    for (int & randomNumber : m_RandNumbers) {
+        randomNumber = GameCore::Context::Globals::GetGame()->GetRandNum(
+            100, "Random value for CombatResults Object");
+    }
+}
+
 // Linux XP2 RVA 0x2373120
 int CombatResults::GetRandomValue(int index) const {
     return static_cast<unsigned>(index) < 3 ? m_RandNumbers[index] : 100;
+}
+
+// Linux XP2 RVA 0x2372c80
+std::string CombatResults::GetTypeName() const {
+    return "LOC_MODIFIER_OBJECT_COMBAT_RESULTS";
+}
+
+// Linux XP2 RVA 0x2372cc0
+std::string CombatResults::GetName() const {
+    return "CombatResults";
 }
 
 // Linux XP2 RVA 0x2372c60
@@ -62,6 +85,22 @@ bool CombatResults::operator==(const IModifierObject& rhs) const {
     if (!(rhs.GetTypeId() == CombatResults::GetTypeId()))
         return false;
     return ModifierObject::GetInstanceId() == static_cast<const CombatResults&>(rhs).ModifierObject::GetInstanceId();
+}
+
+// Linux XP2 RVA 0x2373050
+const GameEffects::PlotReference CombatResults::GetPlot() const {
+    return const_cast<GameCore::Map::Plot::Instance *>(
+        GameCore::Context::Globals::GetMap()->GetPlot(m_CombatResults->GetLocation()));
+}
+
+// Linux XP2 RVA 0x23730a0
+const GameEffects::PlotIndex CombatResults::GetPlotIndex() const {
+    return CombatResults::GetPlot() ? CombatResults::GetPlot()->GetIndex() : -1;
+}
+
+// Linux XP2 RVA 0x23730e0
+const GameCore::PlotCoord CombatResults::GetPlotLocation() const {
+    return m_CombatResults->GetLocation();
 }
 
 } // namespace GameEffects::Objects
