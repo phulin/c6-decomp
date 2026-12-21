@@ -1,4 +1,9 @@
 #include "GameEffects/Requirements/DistrictTypeMatches.hpp"
+#include "GameCore/Definition/DefinitionCollection.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Rules/Districts/Functions.hpp"
+#include "GameCore/Rules/Districts/Instance.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -13,6 +18,9 @@
 #include "GameCore/Unit/Experience.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Instance.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IDistrictInterface.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
 #include "GameEffects/Modifiers/DynamicModifier.hpp"
 #include "GameEffects/ProposedCombat.hpp"
 #include "GameEffects/RequirementParameters.hpp"
@@ -28,5 +36,19 @@ const char * DistrictTypeMatches::GetTypeName() {
 
 // Linux XP2 RVA 0x2379600
 void DistrictTypeMatches::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2379610
+bool DistrictTypeMatches::OnInitialize(const GameEffects::RequirementParameters & parameters) {
+    const GameEffects::ArgumentProcessor args(parameters);
+    const auto districtType = args.GetDefinitionIndex(
+        "DistrictType", GameCore::Definitions::GetDistrictDefinitions(), UINT32_MAX);
+    const auto * view = GetSubject()->QueryInterface<GameEffects::IDistrictInterface>();
+    const auto * district = view ? view->GetDistrict() : nullptr;
+    SetState(district && GameCore::Rules::Districts::Get().AreSameOrReplacement(
+        district->GetType(), static_cast<GameCore::DistrictTypes>(districtType))
+        ? GameEffects::RequirementState::AlwaysMet
+        : GameEffects::RequirementState::NeverMet);
+    return true;
+}
 
 } // namespace GameEffects::Requirements
