@@ -11,11 +11,55 @@
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameEffects/IAllianceInterface.hpp"
+#include "GameEffects/ICityInterface.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/Instance.hpp"
 
 namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x23b3f80
 void CityOwnerAllyIsAtWar::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23b3f90
+bool CityOwnerAllyIsAtWar::OnInitialize(const GameEffects::RequirementParameters& parameters) {
+    GameEffects::ArgumentProcessor arguments(parameters);
+    auto* alliance = GetContext()->QueryInterface<GameEffects::IAllianceInterface>();
+    auto* cityInterface = GetSubject()->QueryInterface<GameEffects::ICityInterface>();
+    if (alliance && cityInterface && cityInterface->GetCity()) {
+        const auto [first, second, allianceType] = alliance->GetAlliance();
+        (void)allianceType;
+        const auto owner = cityInterface->GetCity()->GetOwner();
+        if (owner == first) {
+            m_Ally = second;
+        } else {
+            if (cityInterface->GetCity()->GetOwner() == second) {
+                m_Ally = first;
+            }
+        }
+        if (m_Ally == first || m_Ally == second) {
+            auto& signals = parameters.GameEffects.GetSignals();
+            m_OnWarDeclaredHandle = signals.OnWarDeclared.Subscribe(
+                // Linux XP2 RVA 0x2410f80
+                [this](GameCore::Player::Instance* const& a,
+                       GameCore::Player::Instance* const& b,
+                       GameCore::WarTypes,
+                       bool) {
+                    OnWar(a, b);
+                });
+            m_OnPeaceDeclaredHandle = signals.OnPeaceDeclared.Subscribe(
+                // Linux XP2 RVA 0x2411060
+                [this](GameCore::Player::Instance* const& a,
+                       GameCore::Player::Instance* const& b) {
+                    OnWar(a, b);
+                });
+            return true;
+        }
+    }
+    return false;
+}
 
 // Linux XP2 RVA 0x23b41a0
 // Linux XP2 RVA 0x23b4220
