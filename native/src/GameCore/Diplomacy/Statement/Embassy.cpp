@@ -1,8 +1,23 @@
 #include "GameCore/Diplomacy/Statement/Embassy.hpp"
 #include "GameCore/Diplomacy/Action/SetEmbassy.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Diplomacy::Statement {
+
+// Linux XP2 RVA 0x2919ae0
+Instance* Embassy::Create(Types::Type eStatementTypeID) {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_Embassy.cpp",
+        56, 51, 0) Embassy(eStatementTypeID);
+}
+
+// Linux XP2 RVA 0x2919b50
+Embassy* Embassy::Create(PlayerTypes eFromPlayer, PlayerTypes eToPlayer) {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_Embassy.cpp",
+        64, 51, 0) Embassy(Types::Type::RESIDENT_EMBASSY, eFromPlayer, eToPlayer);
+}
 
 // Linux XP2 RVA 0x2919a90
 void Embassy::FromVariants(const ParameterMap& kMap) {
