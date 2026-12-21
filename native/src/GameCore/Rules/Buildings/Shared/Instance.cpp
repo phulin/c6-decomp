@@ -14,18 +14,27 @@ Instance::Instance() = default;
 // Linux XP2 RVA 0x26ac040
 bool Instance::AreSameOrReplacement(BuildingTypes first, BuildingTypes second) {
     if (first == second) return true;
-    const auto replaces = [](BuildingTypes base, BuildingTypes other) {
-        const auto* row = Definitions::GetBuildingDefinitions().At(static_cast<uint>(base));
-        if (!row) return false;
-        for (const auto* link : row->GetReplacedByCollection()) {
+
+    const auto* firstRow = Definitions::GetBuildingDefinitions().At(static_cast<uint>(first));
+    if (firstRow) {
+        for (const auto* link : firstRow->GetReplacedByCollection()) {
             if (!link) continue;
             const auto* replacement = link->GetReplacementBuildingReference();
-            if (replacement && replacement->GetCollectionIndex() == static_cast<uint>(other))
+            if (replacement && replacement->GetCollectionIndex() == static_cast<uint>(second))
                 return true;
         }
-        return false;
-    };
-    return replaces(first, second) || replaces(second, first);
+    }
+
+    const auto* secondRow = Definitions::GetBuildingDefinitions().At(static_cast<uint>(second));
+    if (secondRow) {
+        for (const auto* link : secondRow->GetReplacedByCollection()) {
+            if (!link) continue;
+            const auto* replacement = link->GetReplacementBuildingReference();
+            if (replacement && replacement->GetCollectionIndex() == static_cast<uint>(first))
+                return true;
+        }
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x26ac150
