@@ -10,6 +10,8 @@
 #include "GameCore/Unit/CManager.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/Influence.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/DirectionTypes.hpp"
 #include "Types/Vector.inl"
@@ -91,6 +93,13 @@ RequirementState PlotAdjacentFriendlyUnitTagMatches::Test() {
         }
     }
     return RequirementState::NotMet;
+}
+
+// Linux XP2 RVA 0x238abd0
+bool PlotAdjacentFriendlyUnitTagMatches::IsFriendlyUnit(
+        GameCore::PlayerTypes observer, const GameCore::Player::Instance& other) const {
+    return other.GetID() == observer || other.GetInfluence().GetSuzerain() == observer ||
+           other.GetDiplomacy().HasAllied(observer);
 }
 
 } // namespace GameEffects::Requirements
