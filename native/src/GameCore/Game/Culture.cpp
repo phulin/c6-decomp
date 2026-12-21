@@ -118,17 +118,25 @@ void Culture::Initialize(Game::IInstance* parent) {
 // Linux XP2 RVA 0x2977160
 void Culture::ValidateCivics() {
     const auto& definitions = Definitions::GetCivicDefinitions();
-    const auto missing = [&](CivicTypes type) {
-        return !definitions.Find(static_cast<unsigned>(type));
-    };
     auto nodesEnd = eastl::remove_if(m_vCivicNodes.edit().begin(), m_vCivicNodes.edit().end(),
-        [&](const CivicNode& node) { return missing(node.GetType()); });
+        // Linux XP2 RVA 0x297a1d0
+        [&definitions](CivicNode& node) {
+            return !definitions.Find(static_cast<unsigned>(node.GetType()));
+        });
     m_vCivicNodes.edit().erase(nodesEnd, m_vCivicNodes.edit().end());
-    auto activeEnd = eastl::remove_if(m_vActiveCivics.edit().begin(), m_vActiveCivics.edit().end(), missing);
+    auto activeEnd = eastl::remove_if(m_vActiveCivics.edit().begin(), m_vActiveCivics.edit().end(),
+        // Linux XP2 RVA 0x297a290
+        [&definitions](CivicTypes type) {
+            return !definitions.Find(static_cast<unsigned>(type));
+        });
     m_vActiveCivics.edit().erase(activeEnd, m_vActiveCivics.edit().end());
     for (auto& node : m_vCivicNodes.edit()) {
         auto& prerequisites = node.m_vPrereqs;
-        auto end = eastl::remove_if(prerequisites.begin(), prerequisites.end(), missing);
+        auto end = eastl::remove_if(prerequisites.begin(), prerequisites.end(),
+            // Linux XP2 RVA 0x297a350
+            [&definitions](CivicTypes type) {
+                return !definitions.Find(static_cast<unsigned>(type));
+            });
         prerequisites.erase(end, prerequisites.end());
     }
 }
