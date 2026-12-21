@@ -1,8 +1,10 @@
 #include "GameCore/Emergency/Instance.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "ASL/StdLib/Sort.inl"
 #include "String/BasicT.inl"
 #include "Types/Vector.inl"
+#include <tuple>
 
 // Linux XP2 RVA 0x208e950
 bool GameCore::Emergency::Instance::IsComplete() const {
@@ -142,6 +144,53 @@ bool Instance::IsPlayerInFirstPlace(PlayerTypes playerID) const {
         if (m_PlayerScores[static_cast<long>(*member)] > best) best = m_PlayerScores[static_cast<long>(*member)];
     }
     return best == score && score > 0;
+}
+
+// Linux XP2 RVA 0x2930ad0
+bool Instance::IsPlayerInTopScoreBracket(PlayerTypes playerID) const {
+    ::Types::Vector<std::tuple<GameCore::PlayerTypes, int>, ::Types::LinearAlloc::Default<1, 0> > scores;
+    scores.reserve(m_Members.size());
+    for (auto member = m_Members.begin(), end = m_Members.end(); member != end; ++member) {
+        if (m_PlayerScores[static_cast<long>(*member)] > 0) {
+            scores.push_back(std::tuple<GameCore::PlayerTypes, int>(
+                *member, m_PlayerScores[static_cast<long>(*member)]));
+        }
+    }
+    ASL::StdLib::Sort::sort(scores.begin(), scores.end(),
+        // Linux XP2 RVA 0x29379b0
+        [](std::tuple<GameCore::PlayerTypes, int> a,
+           std::tuple<GameCore::PlayerTypes, int> b) {
+            return std::get<1>(a) > std::get<1>(b);
+        });
+
+    for (unsigned i = 0; i < scores.size(); ++i) {
+        if (std::get<0>(scores[i]) == playerID) return i <= scores.size() / 4;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2930c30
+bool Instance::IsPlayerInBottomScoreBracket(PlayerTypes playerID) const {
+    ::Types::Vector<std::tuple<GameCore::PlayerTypes, int>, ::Types::LinearAlloc::Default<1, 0> > scores;
+    scores.reserve(m_Members.size());
+    for (auto member = m_Members.begin(), end = m_Members.end(); member != end; ++member) {
+        if (m_PlayerScores[static_cast<long>(*member)] > 0) {
+            scores.push_back(std::tuple<GameCore::PlayerTypes, int>(
+                *member, m_PlayerScores[static_cast<long>(*member)]));
+        }
+    }
+    ASL::StdLib::Sort::sort(scores.begin(), scores.end(),
+        // Linux XP2 RVA 0x2938290
+        [](std::tuple<GameCore::PlayerTypes, int> a,
+           std::tuple<GameCore::PlayerTypes, int> b) {
+            return std::get<1>(a) > std::get<1>(b);
+        });
+
+    for (unsigned i = 0; i < scores.size(); ++i) {
+        if (std::get<0>(scores[i]) == playerID)
+            return i > scores.size() / 4 && i <= scores.size() / 2;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2933880
