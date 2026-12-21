@@ -1,13 +1,28 @@
-#include "FixedPointT.inl"
+#include "FAutoVariableAccess.inl"
+#include "GameCore/Player/Culture.hpp"
 #include "GameCore/ParentPtr.inl"
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2a80080
+const GameCore::Player::Instance & Culture::GetPlayer() const {
+    return *m_pPlayer;
+}
+
+// Linux XP2 RVA 0x2a80c00
+GameCore::Player::Instance & Culture::EditPlayer() {
+    return *m_pPlayer;
+}
+
+} // namespace GameCore::Player
+
+#include "FixedPointT.inl"
 #include "Types/Vector.inl"
 #include "GameCore/Player/TourismLocation.hpp"
-#include "FAutoVariableAccess.inl"
 #include "FAutoVariableDestructor.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Types/Functions.hpp"
 #include "GameCore/Game/Culture.hpp"
-#include "GameCore/Player/Culture.hpp"
 #include "GameAttribute.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/AI/ValueManager.hpp"
@@ -224,11 +239,6 @@ GameCore::FixedPoint Culture::GetOtherGovernmentIntoleranceMultiplier() const {
     return m_iOtherGovernmentIntoleranceMultiplier.get();
 }
 
-// Linux XP2 RVA 0x2a80080
-const GameCore::Player::Instance & Culture::GetPlayer() const {
-    return *m_pPlayer;
-}
-
 // Linux XP2 RVA 0x2a803d0
 void Culture::SetLastTurnStaycationers(int iNewValue) {
     m_iLastTurnStaycationers = iNewValue;
@@ -242,11 +252,6 @@ void Culture::SetLastTurnTouristsTo(int iNewValue) {
 // Linux XP2 RVA 0x2a804e0
 GameCore::FixedPoint Culture::GetCultureRateChange() const {
     return m_xCultureRateChange.get();
-}
-
-// Linux XP2 RVA 0x2a80c00
-GameCore::Player::Instance & Culture::EditPlayer() {
-    return *m_pPlayer;
 }
 
 // Linux XP2 RVA 0x2a81170
@@ -761,8 +766,8 @@ void Culture::OnPlayerEraChanged(Instance * player, EraTypes eraType) {
 
 // Linux XP2 RVA 0x2a79a80
 FixedPoint Culture::GetTourismNationalParksModifier() const {
-    const auto* modifier = &m_xTourismNationalParksModifier.get();
     FixedPoint result(1);
+    const auto* modifier = &m_xTourismNationalParksModifier.get();
     if (*modifier > FixedPoint(0)) result = result * (FixedPoint(100) + *modifier) / FixedPoint(100);
     return result;
 }
