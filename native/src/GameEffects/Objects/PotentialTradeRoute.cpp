@@ -1,4 +1,5 @@
 #include "GameCore/Player/ComponentID.inl"
+#include "GameCore/City/CManager.hpp"
 #include "GameEffects/Logging/Functions.hpp"
 #include "Types/Functions.hpp"
 #include "Types/guid_t.hpp"
@@ -14,6 +15,30 @@
 #include "GameEffects/IModifierObjectInterface.hpp"
 
 namespace GameEffects::Objects {
+
+// Linux XP2 RVA 0x23ee650
+PotentialTradeRoute::PotentialTradeRoute(const GameCore::Player::CityID& start, const GameCore::Player::CityID& end) {
+    m_OriginCity = start;
+    m_DestinationCity = end;
+}
+
+// Linux XP2 RVA 0x23ee760
+std::string PotentialTradeRoute::GetTypeName() const {
+    return "LOC_MODIFIER_OBJECT_POTENTIAL_TRADEROUTE";
+}
+
+// Linux XP2 RVA 0x23ee7a0
+std::string PotentialTradeRoute::GetName() const {
+    const auto* origin = GameCore::City::CManager::GetCity(m_OriginCity);
+    const auto* destination = GameCore::City::CManager::GetCity(m_DestinationCity);
+    if (!origin || !destination) return "Unknown Potential Trade Route";
+    return std::string(origin->GetName()) + ", " + destination->GetName() + " Potential TradeRoute";
+}
+
+// Linux XP2 RVA 0x23eef90
+const GameCore::PlayerTypes PotentialTradeRoute::GetPlayerId() const {
+    return m_OriginCity.GetOwner();
+}
 
 // Linux XP2 RVA 0x23eed70
 GameCore::Game::Instance * PotentialTradeRoute::EditGame() { return GameCore::Context::Globals::EditGame(); }
