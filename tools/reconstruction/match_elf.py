@@ -396,6 +396,28 @@ def closure_callback(image, obj, peer, func, aliases, depth):
             return None
         actual, expected = obj.code(func), image.code(peer)
         rels = obj.relocations[func.section]
+        # A nontrivial by-value argument makes libc++ call the lambda
+        # and restore its stack frame. Verify every byte and relocation
+        # of the wrapper, including the move constructor and lambda body.
+        if (func.name.startswith("_ZNSt3__128__invoke_void_return_wrapper")
+                and depth < 7 and len(actual) == len(expected) and actual.endswith(b"\xc3")):
+            result = compare(image, peer, obj, func, aliases, depth + 1)
+            if result.status != "relocated":
+                return None
+            callbacks = [proof for proof in result.evidence.values()
+                         if proof["kind"] == "function" and proof["symbol"].startswith("_ZZ")
+                         and closure_key(proof["symbol"])]
+            if len(callbacks) != 1:
+                return None
+            callback, = callbacks
+
+            def ordinal(name):
+                return re.search(r"\$_\d+", name)[0]
+
+            if (ordinal(callback["symbol"]) != ordinal(func.name)
+                    or ordinal(callback.get("peer", callback["symbol"])) != ordinal(peer.name)):
+                return None
+            return dict(callback, wrapper=hex(peer.value), wrapper_references=result.evidence)
         if (len(rels) != 1 or rels[0].kind != PC32 or rels[0].addend != -4
                 or rels[0].offset != func.value + len(actual) - 4 or actual[-5:] != b"\xe9\0\0\0\0"):
             return None

@@ -11,7 +11,7 @@ from match import brief_differences, callback_diagnostics, candidate_aliases, id
 from match_build import ROOT, inline_overlay
 from match_diff import difference
 from match_elf import (GOTPCREL, PC32, PLT32, Elf, Image, Object, Relocation, Symbol, abi_peer,
-                       closure_key, closure_table, compare, invoke_target, linked_aliases, verified_peer)
+                       closure_callback, closure_key, closure_table, compare, invoke_target, linked_aliases, verified_peer)
 
 
 class MatcherTest(unittest.TestCase):
@@ -363,6 +363,32 @@ class MatcherTest(unittest.TestCase):
             if "101" in wrong:
                 self.image.functions[other] = [target._replace(value=0x3010)]
             self.assertEqual(self.check().status, "unresolved")
+
+    def test_closure_wrapper_moves_argument_then_calls_operator(self):
+        name = "_ZNSt3__128__invoke_void_return_wrapperIvE6__callIJRZ4InitE3$_1EE"
+        wrapper = Symbol(name, 2, 3, 0, 11)
+        body = Symbol("_ZZ4InitvENK3$_1clEv", 2, 4, 0, 1)
+        peer = wrapper._replace(name=name.replace("3$_1", "4$_42"), value=0x3000)
+        op = body._replace(name=body.name.replace("3$_1", "4$_42"), value=0x3100)
+        self.image.functions = {op.name: [op]}
+        self.image.vtables = {}
+        self.obj.functions = {body.name: [body]}
+        self.obj.literal = lambda s: None
+        self.obj.relocations = {3: [Relocation(1, PLT32, self.external, -4),
+                                    Relocation(6, PC32, body, -4)], 4: []}
+        self.obj.code = lambda s: (b"\xe8" + bytes(4)) * 2 + b"\xc3" if s == wrapper else b"\xc3"
+
+        def resolve(move=0x1000, dest=0x3100, code=b"\xc3"):
+            calls = struct.pack("<BiBiB", 0xe8, move - 0x3005, 0xe8, dest - 0x300a, 0xc3)
+            self.image.code = lambda s: calls if s == peer else code
+            return closure_callback(self.image, self.obj, peer, wrapper, {}, 0)
+        self.assertEqual(resolve()["address"], "0x3100")
+        self.assertIsNone(resolve(move=0x1001))
+        self.assertIsNone(resolve(dest=0x3101))
+        self.assertIsNone(resolve(code=b"\x90"))
+        self.image.functions[op.name].append(op._replace(value=0x3200))
+        del self.image.closures
+        self.assertIsNone(resolve())
 
     def test_closure_vtable_follows_the_slot_to_the_real_callback(self):
         table = Symbol("_ZTVNSt3__110__function6__funcI3$_0EE", 1, 3, 0, 88)
