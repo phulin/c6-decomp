@@ -27,9 +27,10 @@ namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23695f0
 bool EnableSpecificBuildingFaithPurchase::Initialize(const GameEffects::EffectParameters & parameters) {
+    const auto & buildingDefinitions = GameCore::Definitions::GetBuildingDefinitions();
     ArgumentProcessor args(parameters);
     m_eBuilding = GameCore::BuildingTypes(
-        args.GetDefinitionIndex("BuildingType", GameCore::Definitions::GetBuildingDefinitions(), UINT32_MAX));
+        args.GetDefinitionIndex("BuildingType", buildingDefinitions, UINT32_MAX));
     return true;
 }
 
