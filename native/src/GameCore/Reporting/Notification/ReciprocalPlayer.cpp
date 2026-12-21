@@ -14,7 +14,8 @@ bool ReciprocalPlayer::IsDuplicate(const Instance& kCompareTo) const {
     const int second = m_kParameters.GetVariant(0x876d1a64);
     const int otherFirst = kCompareTo.GetParameters().GetVariant(0xf06a2af2);
     const int otherSecond = kCompareTo.GetParameters().GetVariant(0x876d1a64);
-    return first == otherFirst && second == otherSecond;
+    return (first == otherFirst && second == otherSecond) ||
+        (second == otherFirst && first == otherSecond);
 }
 
 // Linux XP2 RVA 0x2d31f50
