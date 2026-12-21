@@ -55,6 +55,21 @@ bool ClearBarbarianCamp::IsValidToStartQuest_Impl(PlayerTypes eClient, PlayerTyp
     return IsAnyCampNearClient(eClient);
 }
 
+// Linux XP2 RVA 0x2c95ef0
+void ClearBarbarianCamp::OnImprovementDestroyedByUnit(ImprovementTypes eImprovement, const Unit::Instance * pUnit) {
+    const auto camp = Context::Globals::GetMap()->GetImprovementBuilder().GetBarbarianCampImprovement();
+    if (int(camp) == -1 || camp != eImprovement) return;
+    const auto location = pUnit->GetLocation();
+    if (!location.IsValid()) return;
+    for (auto& q : Manager::Edit().GetCurrentQuestData()) {
+        if (q.m_eType != GetType()) continue;
+        if (pUnit->GetOwner() == q.m_eActor && IsCampNearClient(q.m_eClient, location))
+            CompleteQuest(q);
+        else if (!IsAnyCampNearClient(q.m_eClient))
+            CancelQuest(q);
+    }
+}
+
 // Linux XP2 RVA 0x2c961b0
 PlotCoord ClearBarbarianCamp::GetClientLocation(PlayerTypes eClient) const {
     const auto* capital = Context::Globals::GetPlayer(eClient).GetCities().GetCapitalCity();
@@ -85,21 +100,6 @@ bool ClearBarbarianCamp::IsAnyCampNearClient(PlayerTypes eClient) const {
         if (plot->GetImprovementType() == camp) found = true;
     });
     return found;
-}
-
-// Linux XP2 RVA 0x2c95ef0
-void ClearBarbarianCamp::OnImprovementDestroyedByUnit(ImprovementTypes eImprovement, const Unit::Instance * pUnit) {
-    const auto camp = Context::Globals::GetMap()->GetImprovementBuilder().GetBarbarianCampImprovement();
-    if (int(camp) == -1 || camp != eImprovement) return;
-    const auto location = pUnit->GetLocation();
-    if (!location.IsValid()) return;
-    for (auto& q : Manager::Edit().GetCurrentQuestData()) {
-        if (q.m_eType != GetType()) continue;
-        if (pUnit->GetOwner() == q.m_eActor && IsCampNearClient(q.m_eClient, location))
-            CompleteQuest(q);
-        else if (!IsAnyCampNearClient(q.m_eClient))
-            CancelQuest(q);
-    }
 }
 
 } // namespace GameCore::Quests::Logic
