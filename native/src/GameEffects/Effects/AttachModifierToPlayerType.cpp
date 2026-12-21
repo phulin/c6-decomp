@@ -22,6 +22,14 @@
 #include "GameEffects/Objects/TradeRoute.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameEffects/AttachModifierResult.hpp"
+#include "GameEffects/Functions.hpp"
+#include "GameEffects/IModifier.hpp"
+#include "GameEffects/IModifierDefinition.hpp"
+#include "GameEffects/ModifierSystem.hpp"
+
+#include <algorithm>
 
 namespace GameEffects::Effects {
 
@@ -49,6 +57,58 @@ bool AttachModifierToPlayerType::Initialize(const GameEffects::EffectParameters 
     m_pGameEffects = &parameters.GameEffects;
     m_PlayerID = GameCore::PlayerTypes(args.GetNumericValue("PlayerType", -1).AsInt());
     m_ModifierId = args.GetStringValue("ModifierId", "");
+    return true;
+}
+
+// Linux XP2 RVA 0x23d9620
+bool AttachModifierToPlayerType::Apply(const GameEffects::ModifierObjectReference &, int) {
+    if (m_pGameEffects == nullptr) {
+        return false;
+    }
+
+    const GameCore::Player::Instance * player =
+        GameCore::Player::Manager::GetInstance().GetValidPlayer(m_PlayerID);
+    if (player == nullptr) {
+        return false;
+    }
+
+    const GameEffects::ModifierObjectReference target = GameEffects::MakeObject(player);
+    if (!target) {
+        return false;
+    }
+
+    const GameEffects::AttachModifierResult result =
+        m_pGameEffects->GetModifierSystem().AttachModifier(target, m_ModifierId, true);
+    return result.Code == GameEffects::AttachModifierResultCode::Success;
+}
+
+// Linux XP2 RVA 0x23d96d0
+bool AttachModifierToPlayerType::Remove(const GameEffects::ModifierObjectReference &, int) {
+    if (m_pGameEffects == nullptr) {
+        return false;
+    }
+
+    const GameCore::Player::Instance * player =
+        GameCore::Player::Manager::GetInstance().GetValidPlayer(m_PlayerID);
+    if (player == nullptr) {
+        return false;
+    }
+
+    const GameEffects::ModifierObjectReference target = GameEffects::MakeObject(player);
+    if (!target) {
+        return false;
+    }
+
+    const auto modifiers =
+        m_pGameEffects->GetModifierSystem().GetModifiersOwnedBy(target);
+    const auto modifier = std::find_if(modifiers.begin(), modifiers.end(), [this](const GameEffects::ModifierReference & candidate) {
+        return candidate->GetDefinition()->GetId() == m_ModifierId;
+    });
+    if (modifier == modifiers.end()) {
+        return false;
+    }
+
+    m_pGameEffects->GetModifierSystem().ClearModifier(*modifier);
     return true;
 }
 
