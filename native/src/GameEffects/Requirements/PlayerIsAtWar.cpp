@@ -12,6 +12,10 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -20,6 +24,30 @@ const char * PlayerIsAtWar::GetTypeName() { return "REQUIREMENT_PLAYER_IS_AT_WAR
 
 // Linux XP2 RVA 0x23bf010
 void PlayerIsAtWar::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23bf020
+bool PlayerIsAtWar::OnInitialize(const RequirementParameters& parameters) {
+    ArgumentProcessor arguments(parameters);
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
+    m_Player = subject ? subject->GetPlayerId() : GameCore::PlayerTypes(-1);
+
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnWarDeclaredHandle = signals.OnWarDeclared.Subscribe(
+        // Linux XP2 RVA 0x2414da0
+        [this](GameCore::Player::Instance* const& a,
+               GameCore::Player::Instance* const& b,
+               GameCore::WarTypes,
+               bool) {
+            OnWar(a, b);
+        });
+    // Linux XP2 RVA 0x2414e80
+    const auto changed = [this](GameCore::Player::Instance* const& a,
+                                GameCore::Player::Instance* const& b) {
+        OnWar(a, b);
+    };
+    m_OnPeaceDeclaredHandle = signals.OnPeaceDeclared.Subscribe(changed);
+    return true;
+}
 
 // Linux XP2 RVA 0x23bf1a0
 // Linux XP2 RVA 0x23bf220
