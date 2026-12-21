@@ -5,6 +5,7 @@
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Unit/Experience.hpp"
+#include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Upgrade/Manager.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
@@ -32,6 +33,12 @@ bool AdjustUnitOwner::Initialize(const GameEffects::EffectParameters & parameter
     const auto* owner = parameters.Owner ? parameters.Owner->TryQueryInterface<IPlayerInterface>() : nullptr;
     if (!owner) return false;
     m_OwnerID = owner->GetPlayerId();
+    return true;
+}
+
+// Linux XP2 RVA 0x2359f10
+bool AdjustUnitOwner::Apply(GameEffects::UnitReference object) {
+    GameCore::Unit::Manager::Edit().ChangeOwner(object, m_OwnerID, false, false, nullptr);
     return true;
 }
 
