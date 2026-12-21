@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/AllDistrictsCultureBomb.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Improvement.hpp"
@@ -20,6 +21,36 @@ void AllDistrictsCultureBomb::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x23d8ae0
 bool AllDistrictsCultureBomb::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d8b00
+bool AllDistrictsCultureBomb::Apply(GameEffects::PlayerReference object) {
+    const auto & districts = GameCore::Definitions::GetDistrictDefinitions();
+    auto it = districts.begin();
+    const auto end = districts.end();
+    while (it != end) {
+        if (!(*it)->IsInternalOnly() && !(*it)->IsCityCenter()) {
+            const auto districtType = GameCore::DistrictTypes((*it)->GetCollectionIndex());
+            object->EditCulture().AddCultureBombTrigger(districtType, true);
+        }
+        ++it;
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x23d8b80
+bool AllDistrictsCultureBomb::Remove(GameEffects::PlayerReference object) {
+    const auto & districts = GameCore::Definitions::GetDistrictDefinitions();
+    auto it = districts.begin();
+    const auto end = districts.end();
+    while (it != end) {
+        if (!(*it)->IsInternalOnly() && !(*it)->IsCityCenter()) {
+            const auto districtType = GameCore::DistrictTypes((*it)->GetCollectionIndex());
+            object->EditCulture().RemoveCultureBombTrigger(districtType, true);
+        }
+        ++it;
+    }
     return true;
 }
 
