@@ -87,13 +87,16 @@ void Member::SetLocation(const PlotCoord& kLocation) { m_kLocation = kLocation; 
 void Member::SetLocation(const PlotCoord* pkLocation) { if (pkLocation) m_kLocation = *pkLocation; }
 
 // Linux XP2 RVA 0x28e0440
-bool Member::GetFlag(Member::MemberFlags eFlag) const { return eFlag < MAX_FLAGS && (m_bfFlags & (1u << eFlag)); }
+bool Member::GetFlag(Member::MemberFlags eFlag) const {
+    return static_cast<unsigned>(eFlag) < static_cast<unsigned>(MAX_FLAGS) &&
+           (m_bfFlags & (1u << eFlag));
+}
 
 // Linux XP2 RVA 0x28e05b0
 void Member::SetFlag(Member::MemberFlags eFlag, bool bValue) {
-    if (eFlag >= MAX_FLAGS) return;
-    const unsigned mask = 1u << eFlag;
-    m_bfFlags = static_cast<uint16>((m_bfFlags & ~mask) | (bValue ? mask : 0));
+    if (static_cast<unsigned>(eFlag) >= static_cast<unsigned>(MAX_FLAGS)) return;
+    m_bfFlags &= ~(1 << eFlag);
+    m_bfFlags |= bValue << eFlag;
 }
 
 // Linux XP2 RVA 0x26acdf0
@@ -170,12 +173,13 @@ void Member::SetExperience(int iExperience) { m_iExperienceChange = static_cast<
 // Linux XP2 RVA 0x26acd50
 void Member::AddPreviewText(PreviewTextType type, const Localization::String& str) {
     if (str.IsEmpty()) return;
-    auto* group = FindPreviewText(type);
-    if (!group) {
-        m_CombatPreviewText.push_back(PreviewText(type));
-        group = &m_CombatPreviewText.back();
+    if (auto* group = FindPreviewText(type)) {
+        group->aTextStrings.push_back(str);
+        return;
     }
-    group->aTextStrings.push_back(str);
+
+    m_CombatPreviewText.push_back(static_cast<const PreviewText&>(PreviewText(type)));
+    m_CombatPreviewText.back().aTextStrings.push_back(str);
 }
 
 // Linux XP2 RVA 0x28e27e0
@@ -196,21 +200,56 @@ void Member::Write(::Data::TypedVariantMap & kTo) {
     kTo.SetVariant(0x0e13c019, int(GetCombatSubType()));
     kTo.SetVariant(0x32d7cbf4, int(GetEra()));
 
-    const auto append = [&](PreviewTextType category, unsigned key) {
-        if (const auto* group = FindPreviewText(category))
-            for (const auto& text : group->aTextStrings)
-                Reporting::AddString(kTo, key, text);
-    };
-    append(TERRAIN, 0x240b41bc);
-    append(OPPONENT, 0x3e03e415);
-    append(MODIFIER, 0x3c8e1717);
-    append(ASSIST, 0xb064dc49);
-    append(INTERCEPTOR, 0xb3ac66b4);
-    append(ANTI_AIR, 0x41370dd6);
-    append(HEALTH, 0xdf5078d4);
-    append(PROMOTION, 0x6839883c);
-    append(DEFENSES, 0xac8b21a7);
-    append(RESOURCES, 0x46421e43);
+    if (auto* group = FindPreviewText(TERRAIN)) {
+        auto text = group->aTextStrings.begin();
+        const auto end = group->aTextStrings.end();
+        for (; text != end; ++text) Reporting::AddString(kTo, 0x240b41bc, *text);
+    }
+    if (auto* group = FindPreviewText(OPPONENT)) {
+        auto text = group->aTextStrings.begin();
+        const auto end = group->aTextStrings.end();
+        for (; text != end; ++text) Reporting::AddString(kTo, 0x3e03e415, *text);
+    }
+    if (auto* group = FindPreviewText(MODIFIER)) {
+        auto text = group->aTextStrings.begin();
+        const auto end = group->aTextStrings.end();
+        for (; text != end; ++text) Reporting::AddString(kTo, 0x3c8e1717, *text);
+    }
+    if (auto* group = FindPreviewText(ASSIST)) {
+        auto text = group->aTextStrings.begin();
+        const auto end = group->aTextStrings.end();
+        for (; text != end; ++text) Reporting::AddString(kTo, 0xb064dc49, *text);
+    }
+    if (auto* group = FindPreviewText(INTERCEPTOR)) {
+        auto text = group->aTextStrings.begin();
+        const auto end = group->aTextStrings.end();
+        for (; text != end; ++text) Reporting::AddString(kTo, 0xb3ac66b4, *text);
+    }
+    if (auto* group = FindPreviewText(ANTI_AIR)) {
+        auto text = group->aTextStrings.begin();
+        const auto end = group->aTextStrings.end();
+        for (; text != end; ++text) Reporting::AddString(kTo, 0x41370dd6, *text);
+    }
+    if (auto* group = FindPreviewText(HEALTH)) {
+        auto text = group->aTextStrings.begin();
+        const auto end = group->aTextStrings.end();
+        for (; text != end; ++text) Reporting::AddString(kTo, 0xdf5078d4, *text);
+    }
+    if (auto* group = FindPreviewText(PROMOTION)) {
+        auto text = group->aTextStrings.begin();
+        const auto end = group->aTextStrings.end();
+        for (; text != end; ++text) Reporting::AddString(kTo, 0x6839883c, *text);
+    }
+    if (auto* group = FindPreviewText(DEFENSES)) {
+        auto text = group->aTextStrings.begin();
+        const auto end = group->aTextStrings.end();
+        for (; text != end; ++text) Reporting::AddString(kTo, 0xac8b21a7, *text);
+    }
+    if (auto* group = FindPreviewText(RESOURCES)) {
+        auto text = group->aTextStrings.begin();
+        const auto end = group->aTextStrings.end();
+        for (; text != end; ++text) Reporting::AddString(kTo, 0x46421e43, *text);
+    }
 }
 
 } // namespace GameCore::Combat
