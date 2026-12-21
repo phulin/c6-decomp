@@ -33,6 +33,18 @@ bool AdjustReligionAwardsEnvoy::Initialize(const GameEffects::EffectParameters &
     return true;
 }
 
+// Linux XP2 RVA 0x2353730
+bool AdjustReligionAwardsEnvoy::Apply(GameEffects::BeliefReference object) {
+    auto [beliefType, source] = object;
+    auto [player, religionType] = source;
+    (void)beliefType;
+    (void)player;
+    GameCore::Game::Religion * gameReligion = &GameCore::Game::Religion::Edit();
+    if (gameReligion->GetReligion(religionType) == nullptr) return false;
+    gameReligion->GetReligion(religionType)->SetAwardsEnvoy(m_Enable);
+    return true;
+}
+
 // Linux XP2 RVA 0x2353790
 bool AdjustReligionAwardsEnvoy::Remove(GameEffects::BeliefReference object) { return false; }
 
