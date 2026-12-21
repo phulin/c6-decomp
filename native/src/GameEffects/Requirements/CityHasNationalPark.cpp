@@ -21,6 +21,9 @@
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/ICityInterface.hpp"
 #include "GameCore/Game/NationalParks.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/CityAttributes.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -49,9 +52,25 @@ bool CityHasNationalPark::OnInitialize(const RequirementParameters& parameters) 
 // Linux XP2 RVA 0x23766e0
 RequirementState CityHasNationalPark::Test() {
     const auto* view = GetSubject()->QueryInterface<ICityInterface>();
-    const auto* city = view ? view->GetCity() : nullptr;
-    return city && GameCore::Game::NationalParks::Get().GetParkTourismForCity(city) > 0
-        ? RequirementState::Met : RequirementState::NotMet;
+    if (view) {
+        const auto* city = view->GetCity();
+        if (city && GameCore::Game::NationalParks::Get().GetParkTourismForCity(city) > 0)
+            return RequirementState::Met;
+    }
+    return RequirementState::NotMet;
+}
+
+// Linux XP2 RVA 0x2376730
+void CityHasNationalPark::OnNationalParkBuilt(GameCore::PlayerTypes, GameCore::PlotCoord location) {
+    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
+    if (!view) return;
+    const auto* city = view->GetCity();
+    const auto* plot = GameCore::Context::Globals::GetMap()->GetPlot(location);
+    if (!city || !plot) return;
+
+    const auto cityId = city->GetComponentID();
+    const auto owningCity = plot->GetCityAttributes().GetOwningCity();
+    if (cityId == owningCity) Invalidate();
 }
 
 } // namespace GameEffects::Requirements
