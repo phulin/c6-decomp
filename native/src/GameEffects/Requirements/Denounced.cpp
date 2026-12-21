@@ -35,13 +35,15 @@ const char* Denounced::GetTypeName() {
 RequirementState Denounced::Test() {
     const auto* context = GetContext()->QueryInterface<IPlayerInterface>();
     const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
-    if (!context || !subject) return RequirementState::NotMet;
-    const auto* owner = context->GetPlayer();
-    const auto* player = subject->GetPlayer();
-    GameCore::Context::Globals::GetMap();
-    owner->GetID();
-    return player->GetDiplomacy().HasDenounced(owner->GetID())
-        ? RequirementState::Met : RequirementState::NotMet;
+    if (context && subject) {
+        const auto* owner = context->GetPlayer();
+        const auto* player = subject->GetPlayer();
+        GameCore::Context::Globals::GetMap();
+        owner->GetID();
+        if (player->GetDiplomacy().HasDenounced(owner->GetID()))
+            return RequirementState::Met;
+    }
+    return RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x2379030
@@ -59,6 +61,20 @@ bool Denounced::OnInitialize(const RequirementParameters& parameters) {
                 const_cast<GameCore::Player::Instance*>(denouncee));
         });
     return true;
+}
+
+// Linux XP2 RVA 0x2379290
+void Denounced::OnPlayerDenounced(const GameEffects::PlayerReference&,
+                                  const GameEffects::PlayerReference& denouncee) {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    if (context && context->GetID() == denouncee->GetID()) Invalidate();
+}
+
+// Linux XP2 RVA 0x23792e0
+void Denounced::OnPlayerDenounceEnded(const GameEffects::PlayerReference&,
+                                      const GameEffects::PlayerReference& denouncee) {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    if (context && context->GetID() == denouncee->GetID()) Invalidate();
 }
 
 } // namespace GameEffects::Requirements
