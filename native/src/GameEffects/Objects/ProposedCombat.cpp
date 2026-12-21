@@ -65,6 +65,12 @@ const GameEffects::PlotIndex ProposedCombat::GetPlotIndex() const {
     return plot ? plot->GetIndex() : -1;
 }
 
+// Linux XP2 RVA 0x23ef710
+const GameCore::PlotCoord ProposedCombat::GetPlotLocation() const {
+    const auto plot = ProposedCombat::GetPlot();
+    return plot ? plot->GetLocation() : GameCore::PlotCoord();
+}
+
 } // namespace GameEffects::Objects
 
 // Linux XP2 RVA 0x23ef630
