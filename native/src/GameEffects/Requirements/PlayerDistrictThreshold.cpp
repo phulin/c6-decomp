@@ -55,8 +55,12 @@ RequirementState PlayerDistrictThreshold::Test() {
     const int possible = std::max(1, subject->GetStats().GetNumDistrictsPossible());
     if (possible < m_iMinNumberDistricts) return RequirementState::NotMet;
     const int percent = static_cast<int>(completed * 100u) / possible;
-    return (m_bAboveThreshold ? percent > m_iDistrictPercentThreshold : percent < m_iDistrictPercentThreshold)
-        ? RequirementState::Met : RequirementState::NotMet;
+    if (m_bAboveThreshold) {
+        if (percent <= m_iDistrictPercentThreshold) return RequirementState::NotMet;
+    } else if (percent >= m_iDistrictPercentThreshold) {
+        return RequirementState::NotMet;
+    }
+    return RequirementState::Met;
 }
 
 } // namespace GameEffects::Requirements
