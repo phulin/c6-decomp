@@ -74,28 +74,37 @@ const char * GreatPersonClass::GetTypeName() const { return m_GreatPersonClassTy
 
 // Linux XP2 RVA 0x21fc200
 void GreatPersonClass::SetActionIcon(const char * actionIcon) {
-    m_ActionIcon = actionIcon ? actionIcon : "";
+    if (actionIcon) m_ActionIcon = actionIcon;
+    else m_ActionIcon.Empty();
 }
 
 // Linux XP2 RVA 0x21fc220
 void GreatPersonClass::SetDistrictType(const char * districtType) {
-    m_DistrictType = districtType ? districtType : "";
+    if (districtType) m_DistrictType = districtType;
+    else m_DistrictType.Empty();
 }
 
 // Linux XP2 RVA 0x21fc240
 void GreatPersonClass::SetGreatPersonClassType(const char * greatPersonClassType) {
-    m_GreatPersonClassType = greatPersonClassType ? greatPersonClassType : "";
-    m_GreatPersonClassTypeHash = greatPersonClassType ? GameCore::Utilities::MakeHash(greatPersonClassType) : 0;
+    if (greatPersonClassType) {
+        m_GreatPersonClassType = greatPersonClassType;
+        m_GreatPersonClassTypeHash = GameCore::Utilities::MakeHash(greatPersonClassType);
+    } else {
+        m_GreatPersonClassType.Empty();
+        m_GreatPersonClassTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x21fc280
 void GreatPersonClass::SetIconString(const char * iconString) {
-    m_IconString = iconString ? iconString : "";
+    if (iconString) m_IconString = iconString;
+    else m_IconString.Empty();
 }
 
 // Linux XP2 RVA 0x21fc2a0
 void GreatPersonClass::SetName(const char * name) {
-    m_Name = name ? name : "";
+    if (name) m_Name = name;
+    else m_Name.Empty();
 }
 
 // Linux XP2 RVA 0x21fc2c0
@@ -106,8 +115,13 @@ void GreatPersonClass::SetPseudoYieldType(const char * pseudoYieldType) {
 
 // Linux XP2 RVA 0x21fc320
 void GreatPersonClass::SetUnitType(const char * unitType) {
-    m_UnitType = unitType ? unitType : "";
-    m_UnitTypeHash = unitType ? GameCore::Utilities::MakeHash(unitType) : 0;
+    if (unitType) {
+        m_UnitType = unitType;
+        m_UnitTypeHash = GameCore::Utilities::MakeHash(unitType);
+    } else {
+        m_UnitType.Empty();
+        m_UnitTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x2295b80
