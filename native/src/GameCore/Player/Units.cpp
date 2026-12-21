@@ -1,5 +1,6 @@
 #include "FixedPointT.inl"
 #include "FAutoVariableAccess.inl"
+#include "Types/Vector.inl"
 #include "GameCore/Player/Units.hpp"
 #include "AutoVariableString.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -12,6 +13,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include <EASTL/algorithm.h>
 #include <algorithm>
+#include <utility>
 
 #include "GameCore/Unit/Placement.hpp"
 
@@ -154,12 +156,16 @@ int Units::GetResourceDemandPerTurn(ResourceTypes eResource) const {
 
 // Linux XP2 RVA 0x242c200
 void Units::ChangeFavoredProductionYieldModifier(int iDelta) {
-    m_xFavoredProductionModifier = m_xFavoredProductionModifier.get() + FixedPoint(iDelta * 0.01f);
+    const FixedPoint delta(iDelta * 0.01f);
+    FixedPoint result = m_xFavoredProductionModifier.get() + delta;
+    m_xFavoredProductionModifier = std::move(result);
 }
 
 // Linux XP2 RVA 0x242ca60
 void Units::ChangeUpgradeCostModifier(int iDelta) {
-    m_xUpgradeCostModifier = m_xUpgradeCostModifier.get() + FixedPoint(iDelta * 0.01f);
+    const FixedPoint delta(iDelta * 0.01f);
+    FixedPoint result = m_xUpgradeCostModifier.get() + delta;
+    m_xUpgradeCostModifier = std::move(result);
 }
 
 // Linux XP2 RVA 0x2422f70
@@ -192,7 +198,7 @@ void Units::ChangeExtraBuildCharges(UnitTypes eUnit, int iChange) {
 // Linux XP2 RVA 0x2ba5680
 int Units::GetNumUnitsOfType(UnitTypes eUnit) const {
     int count = 0;
-    for (auto it = Begin(); it != End(); ++it) {
+    for (auto it = m_kUnits.Begin(); it != m_kUnits.End(); ++it) {
         if (it->GetType() == eUnit) ++count;
     }
     return count;
@@ -234,10 +240,12 @@ void Units::RemoveUnlimitedPromotionChoiceUnitType(UnitTypes eUnit) {
 
 // Linux XP2 RVA 0x2ba6680
 bool Units::IsProposedPromotion(IDType iUnitID, UnitPromotionTypes ePromotion) const {
-    for (const auto& row : m_ProposedPromotions.get()) {
-        if (row.m_iUnitID == iUnitID && row.m_ePromotion == ePromotion) return true;
-    }
-    return false;
+    const auto& promotions = m_ProposedPromotions.get();
+    const auto found = eastl::find_if(promotions.begin(), promotions.end(),
+        [&ePromotion, &iUnitID](const ProposedPromotion& row) {
+            return row.m_iUnitID == iUnitID && row.m_ePromotion == ePromotion;
+        });
+    return found != promotions.end();
 }
 
 // Linux XP2 RVA 0x2ba68a0
@@ -364,7 +372,10 @@ bool Units::CanEverTrain(UnitTypes eUnit) const {
 // Linux XP2 RVA 0x2ba5830
 bool Units::FindFreePass(UnitTypes eUnit) const {
     const auto& entries = m_aUnitFreePass.get();
-    return std::find(entries.begin(), entries.end(), eUnit) != entries.end();
+    for (auto it = entries.begin(); it != entries.end(); ++it) {
+        if (*it == eUnit) return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2ba5e40
@@ -385,50 +396,75 @@ bool Units::UnitTypeReceievesUnlimitedPromotionChoices(UnitTypes eUnit) {
 
 // Linux XP2 RVA 0x2ba6950
 CivicTypes Units::GetCorpsArmyUnlockCivic(bool bLand, bool bCorps) const {
-    const auto& value = bLand
-        ? (bCorps ? m_eLandCorpsUnlockCivic : m_eLandArmyUnlockCivic)
-        : (bCorps ? m_eNavalCorpsUnlockCivic : m_eNavalArmyUnlockCivic);
-    return value.get();
+    if (bLand) {
+        if (bCorps) return m_eLandCorpsUnlockCivic.get();
+        return m_eLandArmyUnlockCivic.get();
+    }
+    if (bCorps) return m_eNavalCorpsUnlockCivic.get();
+    return m_eNavalArmyUnlockCivic.get();
 }
 
 // Linux XP2 RVA 0x2ba6990
 void Units::SetCorpsArmyUnlockCivic(bool bLand, bool bCorps, CivicTypes eCivic) {
-    auto& value = bLand
-        ? (bCorps ? m_eLandCorpsUnlockCivic : m_eLandArmyUnlockCivic)
-        : (bCorps ? m_eNavalCorpsUnlockCivic : m_eNavalArmyUnlockCivic);
-    value = eCivic;
+    if (bLand) {
+        if (bCorps) m_eLandCorpsUnlockCivic = eCivic;
+        else m_eLandArmyUnlockCivic = eCivic;
+    } else if (bCorps) {
+        m_eNavalCorpsUnlockCivic = eCivic;
+    } else {
+        m_eNavalArmyUnlockCivic = eCivic;
+    }
 }
 
 // Linux XP2 RVA 0x2ba69d0
 TechTypes Units::GetCorpsArmyUnlockTech(bool bLand, bool bCorps) const {
-    const auto& value = bLand
-        ? (bCorps ? m_eLandCorpsUnlockTech : m_eLandArmyUnlockTech)
-        : (bCorps ? m_eNavalCorpsUnlockTech : m_eNavalArmyUnlockTech);
-    return value.get();
+    if (bLand) {
+        if (bCorps) return m_eLandCorpsUnlockTech.get();
+        return m_eLandArmyUnlockTech.get();
+    }
+    if (bCorps) return m_eNavalCorpsUnlockTech.get();
+    return m_eNavalArmyUnlockTech.get();
 }
 
 // Linux XP2 RVA 0x2ba6a10
 void Units::SetCorpsArmyUnlockTech(bool bLand, bool bCorps, TechTypes eTech) {
-    auto& value = bLand
-        ? (bCorps ? m_eLandCorpsUnlockTech : m_eLandArmyUnlockTech)
-        : (bCorps ? m_eNavalCorpsUnlockTech : m_eNavalArmyUnlockTech);
-    value = eTech;
+    if (bLand) {
+        if (bCorps) m_eLandCorpsUnlockTech = eTech;
+        else m_eLandArmyUnlockTech = eTech;
+    } else if (bCorps) {
+        m_eNavalCorpsUnlockTech = eTech;
+    } else {
+        m_eNavalArmyUnlockTech = eTech;
+    }
 }
 
 // Linux XP2 RVA 0x2ba6a50
 void Units::SetModifiedArmyCorpsStrength(bool bLand, bool bCorps, int iAmount) {
-    auto& value = bLand
-        ? (bCorps ? m_iLandCorpsModifiedStrength : m_iLandArmyModifiedStrength)
-        : (bCorps ? m_iNavalCorpsModifiedStrength : m_iNavalArmyModifiedStrength);
-    value = static_cast<int>(static_cast<uint>(value.get()) + iAmount);
+    if (bLand) {
+        if (bCorps) {
+            m_iLandCorpsModifiedStrength = static_cast<int>(
+                static_cast<uint>(m_iLandCorpsModifiedStrength.get()) + static_cast<uint>(iAmount));
+        } else {
+            m_iLandArmyModifiedStrength = static_cast<int>(
+                static_cast<uint>(m_iLandArmyModifiedStrength.get()) + static_cast<uint>(iAmount));
+        }
+    } else if (bCorps) {
+        m_iNavalCorpsModifiedStrength = static_cast<int>(
+            static_cast<uint>(m_iNavalCorpsModifiedStrength.get()) + static_cast<uint>(iAmount));
+    } else {
+        m_iNavalArmyModifiedStrength = static_cast<int>(
+            static_cast<uint>(m_iNavalArmyModifiedStrength.get()) + static_cast<uint>(iAmount));
+    }
 }
 
 // Linux XP2 RVA 0x2ba6ab0
 int Units::GetModifiedArmyCorpsStrength(bool bLand, bool bCorps) const {
-    const auto& value = bLand
-        ? (bCorps ? m_iLandCorpsModifiedStrength : m_iLandArmyModifiedStrength)
-        : (bCorps ? m_iNavalCorpsModifiedStrength : m_iNavalArmyModifiedStrength);
-    return value.get();
+    if (bLand) {
+        if (bCorps) return m_iLandCorpsModifiedStrength.get();
+        return m_iLandArmyModifiedStrength.get();
+    }
+    if (bCorps) return m_iNavalCorpsModifiedStrength.get();
+    return m_iNavalArmyModifiedStrength.get();
 }
 
 // Linux XP2 RVA 0x21d5f00
@@ -441,8 +477,8 @@ int Units::GetExtraBuildCharges(UnitTypes eUnit) const {
 
 // Linux XP2 RVA 0x285fa00
 bool Units::IsBuildDisabled(UnitTypes eUnit) const {
-    const auto index = static_cast<uint>(eUnit);
-    return index < m_bUnitBuildDisabled.get().size() && m_bUnitBuildDisabled.get()[index];
+    const int index = static_cast<int>(eUnit);
+    return index >= 0 ? m_bUnitBuildDisabled.get()[index] : false;
 }
 
 // Linux XP2 RVA 0x2ba54a0
@@ -460,7 +496,7 @@ void Units::RecomputeAllCosts() {
 
 // Linux XP2 RVA 0x2ba5b10
 int Units::GetResourceCost(UnitTypes eUnit, MilitaryFormationTypes eMilitaryFormation) const {
-    const auto index = static_cast<uint>(eUnit);
+    const int index = static_cast<int>(eUnit);
     uint cost = m_aiCurrentUnitResourceCost.get()[index];
     if (Definitions::GetUnitDefinitions().At(index)) {
         if (eMilitaryFormation == MilitaryFormationTypes::CORPS_MILITARY_FORMATION) cost *= 2;
