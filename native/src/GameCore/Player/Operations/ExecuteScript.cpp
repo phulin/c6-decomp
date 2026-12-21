@@ -1,11 +1,36 @@
 #include "GameCore/Lua/Utility/Functions.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Interfaces/IScriptSystem1.hpp"
 #include "GameCore/Player/Operations/ExecuteScript.hpp"
 #include "GameCore/Player/Operations/Request.hpp"
 #include "Platform/Memory.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include "String/BasicU8.hpp"
+#include "String/BasicT.inl"
 
 namespace GameCore::Player::Operations {
+
+// Linux XP2 RVA 0x2b560c0
+bool ExecuteScript::TryScriptCallback(const char * sCallbackFunctionTypeName) {
+    const auto * pkVariant = m_kParameters.FindVariant(
+        m_kParameters.GetManager()->CreateKey(sCallbackFunctionTypeName));
+    if (!pkVariant) return false;
+
+    String::BasicU8 sCallbackFunctionName(pkVariant->GetValue());
+    if (sCallbackFunctionName.IsEmpty()) return false;
+
+    auto * pkScriptSystem = Context::Globals::GetScriptSystem();
+    auto * pkArgs = pkScriptSystem->CreateArgs();
+    pkArgs->Push(static_cast<int>(m_ePlayer));
+    pkArgs->Push(m_kParameters);
+
+    bool bResult = false;
+    if (Lua::Utility::CallHook(pkScriptSystem, sCallbackFunctionName.c_str(), pkArgs, bResult))
+        bResult = true;
+    pkScriptSystem->DestroyArgs(pkArgs);
+    return bResult;
+}
 
 // Linux XP2 RVA 0x2b561e0
 void ExecuteScript::Start() {
