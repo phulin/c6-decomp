@@ -1,8 +1,22 @@
 #include "FixedPointT.inl"
-#include "GameCore/ParentPtr.inl"
 #include "FAutoVariableAccess.inl"
 #include "FAutoVariableDestructor.inl"
 #include "GameCore/Player/Treasury.hpp"
+#include "GameCore/ParentPtr.inl"
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2b9c7f0
+const GameCore::Player::Instance & Treasury::GetPlayer() const {
+    return *m_pPlayer;
+}
+
+GameCore::Player::Instance & Treasury::EditPlayer() {
+    return *m_pPlayer;
+}
+
+} // namespace GameCore::Player
+
 #include "GameAttribute.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -90,11 +104,6 @@ int Treasury::GetBankruptcyAmenities() const {
 // Linux XP2 RVA 0x2b3d410
 GameCore::FixedPoint Treasury::GetGoldRateChange() const {
     return m_xGoldRateChange.get();
-}
-
-// Linux XP2 RVA 0x2b9c7f0
-const GameCore::Player::Instance & Treasury::GetPlayer() const {
-    return *m_pPlayer;
 }
 
 // Linux XP2 RVA 0x2b9c960
