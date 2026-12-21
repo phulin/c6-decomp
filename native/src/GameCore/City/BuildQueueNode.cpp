@@ -2,11 +2,7 @@
 #include "AutoVariableString.hpp"
 #include "Data/TypedVariant.hpp"
 #include "Data/TypedVariantMap.hpp"
-
-namespace GameCore::Utilities {
-const ::Data::TypedVariant * FindVariant(
-    const ::Data::TypedVariantKeyedContainer & kParameters, unsigned int uiParamType);
-}
+#include "GameCore/Utilities/Functions.hpp"
 
 namespace GameCore::City {
 
