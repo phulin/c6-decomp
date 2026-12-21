@@ -19,6 +19,7 @@ void lua_pushstring(lua_State*, const char*);
 void lua_pushlightuserdata(lua_State*, void*);
 int lua_type(lua_State*, int);
 int lua_isnil(lua_State*, int);
+int lua_isboolean(lua_State*, int);
 int lua_isstring(lua_State*, int);
 const char* lua_tostring(lua_State*, int);
 void* lua_touserdata(lua_State*, int);

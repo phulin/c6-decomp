@@ -10,8 +10,6 @@
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
 
-int lua_isboolean(lua_State*, int);
-
 namespace GameCore::Lua {
 
 // Linux XP2 RVA 0x2cd6270
