@@ -1,11 +1,11 @@
 #include "Types/Vector.inl"
-#include <algorithm>
 #include <cstring>
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Cache/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Cache/Unit/Instance.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/PlotCoord.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Cache::Map::Player::Visibility {
 
@@ -37,8 +37,12 @@ void Instance::Layer::Initialize(uint uiPlotCount, uint uiGridWidth) {
     m_uiCount = uiPlotCount;
     m_uiGridWidth = uiGridWidth;
     if (!uiPlotCount) return;
-    if (!m_pCount) m_pCount = new EntryType[uiPlotCount];
-    std::fill_n(m_pCount, uiPlotCount, 0);
+    if (!m_pCount) {
+        m_pCount = new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Instance.cpp",
+            89, 51, 0) EntryType[uiPlotCount];
+    }
+    Platform::memset(m_pCount, 0, uiPlotCount * sizeof(EntryType));
 }
 
 // Linux XP2 RVA 0x27f4cb0
@@ -66,9 +70,12 @@ void Instance::Initialize(uint uiPlotCount, uint uiGridWidth) {
     m_uiGridHeight = uiGridWidth ? uiPlotCount / uiGridWidth : 0;
     m_aLayers.clear();
     m_pkPlotVisibilityLayer = &GetLayer(0x11351026);
-    if (!uiPlotCount) return;
-    if (!m_pbRevealed) m_pbRevealed = new bool[uiPlotCount];
-    std::fill_n(m_pbRevealed, uiPlotCount, false);
+    if (m_uiPlotCount) {
+        if (!m_pbRevealed) m_pbRevealed = new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Instance.cpp",
+            131, 51, 0) bool[uiPlotCount];
+        Platform::memset(m_pbRevealed, 0, uiPlotCount * sizeof(bool));
+    }
 }
 
 // Linux XP2 RVA 0x27f4e90
@@ -78,8 +85,8 @@ GameCore::Cache::Map::Player::Visibility::Instance::Layer & Instance::AddLayer(u
 
 // Linux XP2 RVA 0x27f4ed0
 const GameCore::Cache::Map::Player::Visibility::Instance::Layer * Instance::FindLayer(uint uiLayerID) const {
-    for (unsigned i = 0; i < m_aLayers.size(); ++i)
-        if (m_aLayers[i].m_id == uiLayerID) return &m_aLayers[i];
+    for (auto layer = m_aLayers.begin(); layer != m_aLayers.end(); ++layer)
+        if (layer->m_id == uiLayerID) return layer;
     return nullptr;
 }
 
@@ -134,9 +141,10 @@ const GameCore::Cache::Map::Player::Visibility::Instance::Layer::EntryType * Ins
 
 // Linux XP2 RVA 0x27f4aa0
 void Instance::FillRevealedCache(const GameCore::Map::Player::Visibility::Instance * pkVisibility, GameCore::Map::Player::Visibility::VisibilityGroup eGroup, bool * pkBuffer, uint uiBufferElementSize) {
-    const uint count = std::min(pkVisibility->m_uiPlotCount.get(), uiBufferElementSize);
+    uint count = pkVisibility->m_uiPlotCount.get();
+    if (count >= uiBufferElementSize) count = uiBufferElementSize;
     const auto& revealed = pkVisibility->GetGroupRevealedStateArray(eGroup);
-    if (count) std::memcpy(pkBuffer, revealed.data(), count);
+    std::memcpy(pkBuffer, revealed.data(), count);
 }
 
 // Linux XP2 RVA 0x27f4a10
