@@ -31,6 +31,8 @@ public:
     TypedVariant& CreateVariant(TypedVariant&, const float*, unsigned int);
     TypedVariant& CreateVariant(TypedVariant&, VariantValueType, const void*, unsigned int, unsigned int, unsigned int);
     TypedVariant& CreateVariant(TypedVariant&, const TypedVariant&);
+    // Civ6 0x395e680. XP2 0x23ae35b uses the returned variant directly.
+    TypedVariant& CreateVariantMap(TypedVariant&);
 };
 
 static_assert(sizeof(TypedVariantManager) == 0x80);
