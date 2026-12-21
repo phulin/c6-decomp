@@ -24,8 +24,15 @@
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/XP2/Map/Instance.hpp"
 #include "Localization/String.hpp"
+#include "Platform/Memory.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+
+#include <algorithm>
+
+namespace GameCore::Map::Feature {
+const int Manager_CurrentVersion = 7;
+}
 
 // Linux XP2 RVA 0x2dd2eb0
 void GameCore::Map::Feature::Manager::Uninitialize() {
@@ -35,7 +42,9 @@ namespace GameCore::Map::Feature {
 
 // Linux XP2 RVA 0x2dd2b80
 GameCore::Map::Feature::Manager * Manager::CreateComponent(GameCore::Map::IInstance * owner) {
-    return new Manager(owner);
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP2/XP2_Map_Feature_Manager.cpp",
+        457, 0x33, 0) Manager(owner);
 }
 
 } // namespace GameCore::Map::Feature
@@ -118,9 +127,11 @@ const XP2::Map::Instance & Manager::GetParent() const {
 
 // Linux XP2 RVA 0x2dd5d50
 const Volcano * Manager::GetVolcano(NamedVolcanoTypes volcano) const {
-    for (const auto& site : m_aVolcanoes.get())
-        if (site.m_eVolcano == volcano) return &site;
-    return nullptr;
+    const auto& sites = m_aVolcanoes.get();
+    auto it = std::find_if(sites.begin(), sites.end(), [volcano](const Volcano& site) {
+        return site.m_eVolcano == volcano;
+    });
+    return it != sites.end() ? &*it : nullptr;
 }
 
 // Linux XP2 RVA 0x2dd5e00
@@ -139,22 +150,27 @@ NamedVolcanoTypes Manager::GetVolcanoType(int iPlotIndex) const {
 // Linux XP2 RVA 0x2dd5ea0
 const IVolcano * Manager::GetVolcanoAt(int iPlotIndex) const {
     auto it = m_mVolcanoes.find(iPlotIndex);
-    if (it == m_mVolcanoes.end()) return nullptr;
-    const auto index = it->second & ~NW_VOLCANO_FLAG;
-    if (it->second & NW_VOLCANO_FLAG) return &m_aNaturalWonderVolcanoes.get()[index];
-    return &m_aVolcanoes.get()[index];
+    if (it != m_mVolcanoes.end()) {
+        const auto index = (*it).second & ~NW_VOLCANO_FLAG;
+        if ((*it).second & NW_VOLCANO_FLAG)
+            return &m_aNaturalWonderVolcanoes.get()[index];
+        return &m_aVolcanoes.get()[index];
+    }
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x2dd63a0
 int Manager::GetPercentVolcanoesActive() const {
     Game::GetInstance().GetCurrentGameTurn();
     uint active = 0, total = 0;
-    for (const auto& site : m_aVolcanoes.get()) {
-        active += site.IsActive();
+    const auto& volcanoes = m_aVolcanoes.get();
+    for (auto it = volcanoes.begin(); it != volcanoes.end(); ++it) {
+        active += it->IsActive();
         ++total;
     }
-    for (const auto& site : m_aNaturalWonderVolcanoes.get()) {
-        active += site.IsActive();
+    const auto& naturalWonderVolcanoes = m_aNaturalWonderVolcanoes.get();
+    for (auto it = naturalWonderVolcanoes.begin(); it != naturalWonderVolcanoes.end(); ++it) {
+        active += it->IsActive();
         ++total;
     }
     return total ? active * 100 / total : 100;
@@ -164,7 +180,8 @@ int Manager::GetPercentVolcanoesActive() const {
 int Manager::GetNumActiveVolcanoes() const {
     Game::GetInstance().GetCurrentGameTurn();
     int count = 0;
-    for (const auto& site : m_aVolcanoes.get()) count += site.IsActive();
+    const auto& volcanoes = m_aVolcanoes.get();
+    for (auto it = volcanoes.begin(); it != volcanoes.end(); ++it) count += it->IsActive();
     return count;
 }
 
@@ -177,23 +194,29 @@ int Manager::GetTotalVolcanoes() const {
 // Linux XP2 RVA 0x2dd6550
 int Manager::GetNumNormalVolcanoes(bool bMustBeNamed) const {
     int count = 0;
-    for (const auto& site : m_aVolcanoes.get())
-        if (!bMustBeNamed || site.m_eVolcano != NamedVolcanoTypes{-1}) ++count;
+    const auto& volcanoes = m_aVolcanoes.get();
+    for (auto it = volcanoes.begin(); it != volcanoes.end(); ++it)
+        if (!bMustBeNamed || it->m_eVolcano != NamedVolcanoTypes{-1}) ++count;
     return count;
 }
 
 // Linux XP2 RVA 0x2dd65d0
 int Manager::GetNumEruptions() const {
     uint count = 0;
-    for (const auto& site : m_aVolcanoes.get()) count += site.m_aEruptions.size();
-    for (const auto& site : m_aNaturalWonderVolcanoes.get()) count += site.m_aEruptions.size();
+    const auto& volcanoes = m_aVolcanoes.get();
+    for (auto it = volcanoes.begin(); it != volcanoes.end(); ++it) count += it->m_aEruptions.size();
+    const auto& naturalWonderVolcanoes = m_aNaturalWonderVolcanoes.get();
+    for (auto it = naturalWonderVolcanoes.begin(); it != naturalWonderVolcanoes.end(); ++it)
+        count += it->m_aEruptions.size();
     return static_cast<int>(count);
 }
 
 // Linux XP2 RVA 0x2dd8110
 int Manager::GetNumNaturalWondersEruptions() const {
     uint count = 0;
-    for (const auto& site : m_aNaturalWonderVolcanoes.get()) count += site.m_aEruptions.size();
+    const auto& naturalWonderVolcanoes = m_aNaturalWonderVolcanoes.get();
+    for (auto it = naturalWonderVolcanoes.begin(); it != naturalWonderVolcanoes.end(); ++it)
+        count += it->m_aEruptions.size();
     return static_cast<int>(count);
 }
 
@@ -211,8 +234,9 @@ bool Manager::IsErupting(int iPlotIndex, RandomEventSeverityTypes * pSeverityOut
 
 // Linux XP2 RVA 0x2dd6c30
 bool Manager::IsVolcanoInGame(NamedVolcanoTypes eVolcano) const {
-    for (const auto& site : m_aVolcanoes.get())
-        if (site.m_eVolcano == eVolcano) return true;
+    const auto& volcanoes = m_aVolcanoes.get();
+    for (auto it = volcanoes.begin(); it != volcanoes.end(); ++it)
+        if (it->m_eVolcano == eVolcano) return true;
     return false;
 }
 
@@ -246,14 +270,18 @@ void Manager::AddIce(int iPlotIndex, RandomEventTypes eIceLossEvent) {
     ice.m_iPlotIndex = iPlotIndex;
     ice.m_eIceLossEvent = eIceLossEvent;
     m_aIcePlots.edit().push_back(ice);
-    if (eIceLossEvent != RandomEventTypes{-1})
+    if (ice.m_eIceLossEvent != RandomEventTypes{-1})
         if (auto* plot = Map::EditInstance().EditPlot(iPlotIndex)) plot->SetFeatureAsVolatile(true);
 }
 
 // Linux XP2 RVA 0x2dd35a0
 bool Manager::Write(Serialization::OStream& out) const {
-    out << 7 << m_aPlotExtraYields << m_aVolcanoes << m_aNaturalWonderVolcanoes
-        << m_aVolcanoPlots << m_aIcePlots;
+    out << Manager_CurrentVersion;
+    out << m_aPlotExtraYields;
+    out << m_aVolcanoes;
+    out << m_aNaturalWonderVolcanoes;
+    out << m_aVolcanoPlots;
+    out << m_aIcePlots;
     return true;
 }
 
