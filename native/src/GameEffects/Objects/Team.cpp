@@ -4,6 +4,7 @@
 #include "GameCore/Player/Manager.hpp"
 #include "GameEffects/Objects/Team.hpp"
 #include "GameCore/City/Instance.hpp"
+#include "GameCore/Configuration/Game/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Belief.hpp"
 #include "GameCore/Definition/Improvement.hpp"
@@ -17,6 +18,7 @@
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Unit/Manager.hpp"
+#include "Localization/String.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IModifierObjectInterface.hpp"
@@ -24,6 +26,20 @@
 #include "GameEffects/Requirements/PlayerHasImprovement.hpp"
 
 namespace GameEffects::Objects {
+
+// Linux XP2 RVA 0x23ef780
+Team::Team(GameCore::TeamTypes team) : m_Team(team) {}
+
+// Linux XP2 RVA 0x23ef840
+std::string Team::GetTypeName() const {
+    return "LOC_MODIFIER_OBJECT_TEAM";
+}
+
+// Linux XP2 RVA 0x23ef880
+std::string Team::GetName() const {
+    auto name = GameCore::Context::Globals::GetConfiguration()->GetTeamName(m_Team);
+    return name.toUTF8();
+}
 
 // Linux XP2 RVA 0x23efd60
 GameCore::Game::Instance * Team::EditGame() { return GameCore::Context::Globals::EditGame(); }
@@ -46,6 +62,22 @@ GameCore::Player::Instance * Team::EditPlayer() {
 // Linux XP2 RVA 0x23efc90
 const GameCore::Player::Instance * Team::GetPlayer() const {
     return GameCore::Context::Globals::GetPlayerManager().GetValidPlayer(GetPlayerId());
+}
+
+// Linux XP2 RVA 0x23efcd0
+const GameCore::PlayerTypes Team::GetPlayerId() const {
+    const auto& players = GameCore::Context::Globals::GetPlayerManager().GetWasEverAlive();
+    auto player = players.begin();
+    const auto end = players.end();
+    for (; player != end; ++player) {
+        if ((*player)->GetTeam() == m_Team) return (*player)->GetID();
+    }
+    return GameCore::PlayerTypes(-1);
+}
+
+// Linux XP2 RVA 0x23efda0
+const GameCore::TeamTypes Team::GetTeam() const {
+    return m_Team;
 }
 
 // Linux XP2 RVA 0x23efdc0
