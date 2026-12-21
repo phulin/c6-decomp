@@ -39,25 +39,29 @@ bool EmergencyUnits::GetItems(ModifierObjectReferenceList& items) {
     auto* emergency = manager.EditEmergency(owner->GetEmergency());
     if (!emergency) return true;
     auto* target = players.EditValidPlayer(emergency->GetTarget());
-    unsigned count = 0;
-    auto countUnits = [&](const GameCore::Player::Instance* player) {
+    int count = 0;
+    if (target && target->IsAlive()) count = target->GetUnits().GetCount();
+    for (auto it = emergency->GetMemberPlayers(); it != emergency->GetMemberPlayersEnd(); ++it) {
+        auto* player = players.EditValidPlayer(*it);
         if (player && player->IsAlive()) count += player->GetUnits().GetCount();
-    };
-    countUnits(target);
-    for (auto it = emergency->GetMemberPlayers(); it != emergency->GetMemberPlayersEnd(); ++it)
-        countUnits(players.EditValidPlayer(*it));
+    }
     items.reserve(count);
-    auto append = [&](const GameCore::Player::Instance* player) {
-        if (!player || !player->IsAlive()) return;
-        const auto& roster = player->GetUnits();
+    if (target && target->IsAlive()) {
+        const auto& roster = target->GetUnits();
         for (auto it = roster.Begin(); it != roster.End(); ++it) {
             const auto& unit = *it;
-            if (!unit.IsDelayedDeath()) items.push_back(MakeObject(&unit));
+            if (!unit.IsDelayedDeath()) items.emplace_back(MakeObject(&unit));
         }
-    };
-    append(target);
-    for (auto it = emergency->GetMemberPlayers(); it != emergency->GetMemberPlayersEnd(); ++it)
-        append(players.EditValidPlayer(*it));
+    }
+    for (auto it = emergency->GetMemberPlayers(); it != emergency->GetMemberPlayersEnd(); ++it) {
+        auto* player = players.EditValidPlayer(*it);
+        if (!player || !player->IsAlive()) continue;
+        const auto& roster = player->GetUnits();
+        for (auto unitIt = roster.Begin(); unitIt != roster.End(); ++unitIt) {
+            const auto& unit = *unitIt;
+            if (!unit.IsDelayedDeath()) items.emplace_back(MakeObject(&unit));
+        }
+    }
     return true;
 }
 
@@ -82,7 +86,7 @@ void EmergencyUnits::OnUnitCreated(GameCore::Unit::Instance* pUnit) {
     auto* owner = GetOwner()->QueryInterface<IEmergencyInterface>();
     if (!owner) return;
     auto* emergency = GameCore::Emergency::Manager::Edit().EditEmergency(owner->GetEmergency());
-    if (emergency->ContainsPlayerID(pUnit->GetOwner())) AddItem(MakeObject(pUnit));
+    if (emergency->ContainsPlayerID(pUnit->GetOwner())) SimpleCollection::AddItem(MakeObject(pUnit));
 }
 
 // Linux XP2 RVA 0x239e030
@@ -90,7 +94,7 @@ void EmergencyUnits::OnUnitDestroyed(GameCore::Unit::Instance* pUnit) {
     auto* owner = GetOwner()->QueryInterface<IEmergencyInterface>();
     if (!owner) return;
     auto* emergency = GameCore::Emergency::Manager::Edit().EditEmergency(owner->GetEmergency());
-    if (emergency->ContainsPlayerID(pUnit->GetOwner())) RemoveItem(MakeObject(pUnit));
+    if (emergency->ContainsPlayerID(pUnit->GetOwner())) SimpleCollection::RemoveItem(MakeObject(pUnit));
 }
 
 } // namespace GameEffects::Collections
