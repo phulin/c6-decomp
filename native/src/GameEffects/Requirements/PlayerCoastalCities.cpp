@@ -1,4 +1,10 @@
 #include "GameEffects/Requirements/PlayerCoastalCities.hpp"
+#include "FixedPointT.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/RequirementParameters.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
@@ -22,6 +28,35 @@ const char * PlayerCoastalCities::GetTypeName() { return "REQUIREMENT_PLAYER_COA
 
 // Linux XP2 RVA 0x23b84a0
 void PlayerCoastalCities::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23b84b0
+bool PlayerCoastalCities::OnInitialize(
+    const GameEffects::RequirementParameters & parameters) {
+    GameEffects::ArgumentProcessor args(parameters);
+    m_iMinimumCities = args.GetNumericValue("MinimumCities", FixedPointT<8>(1)).AsInt();
+    m_iPercentage = args.GetNumericValue("Percentage", FixedPointT<8>(0)).AsInt();
+    m_bBelowPercentage = args.GetBooleanValue("BelowPercentage", false);
+
+    auto & signals = parameters.GameEffects.GetSignals();
+    m_OnCityBuiltHandle = signals.OnCityBuilt.Subscribe(
+        // Linux XP2 RVA 0x2411fb0
+        [this](GameCore::City::Instance * const & city, bool) {
+            OnCityBuilt(city);
+        });
+    // Linux XP2 RVA 0x2412090
+    const auto changed = [this](GameCore::PlayerTypes player,
+                                const GameCore::City::Instance * city) {
+        OnCityConquered(player, city);
+    };
+    m_OnCityConqueredHandle = signals.OnCityOccupied.Subscribe(changed);
+    m_OnLastCityConqueredHandle = signals.OnLastCityOccupied.Subscribe(changed);
+    m_OnCityDestroyedHandle = signals.OnCityDestroyed.Subscribe(
+        // Linux XP2 RVA 0x2412170
+        [this](GameCore::City::Instance * const & city) {
+            OnCityDestroyed(city);
+        });
+    return true;
+}
 
 // Linux XP2 RVA 0x23b87f0
 // Linux XP2 RVA 0x23b88c0
