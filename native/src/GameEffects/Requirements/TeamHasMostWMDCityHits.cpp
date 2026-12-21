@@ -1,6 +1,10 @@
 #include "GameEffects/Requirements/TeamHasMostWMDCityHits.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Processor.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
@@ -20,6 +24,51 @@ const char * TeamHasMostWMDCityHits::GetTypeName() { return "REQUIREMENT_TEAM_HA
 
 // Linux XP2 RVA 0x2395260
 void TeamHasMostWMDCityHits::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2395430
+bool TeamHasMostWMDCityHits::CheckWMDHitCount(
+    int & subjectHits, GameEffects::Requirements::TeamListPtrVec & tiedTeams) const {
+    const auto * context = GetContext()->QueryInterface<IGameInterface>();
+    if (!context) return false;
+    const auto & subject = GetSubject();
+    const auto * team = subject->QueryInterface<ITeamInterface>();
+    if (!team) team = subject->QueryInterface<ITeamInterface>();
+    if (!team) return false;
+    const auto * game = context->GetGame();
+    if (!game) return false;
+    const auto * members = team->GetTeamPlayers();
+    if (!members) return false;
+    subjectHits = CountTeamWMDHits(members);
+    if (subjectHits < m_minHitsRequired.AsInt()) return false;
+    bool hasMostHits = true;
+    const auto & teams = game->GetPlayerManager().GetTeamPlayersMap();
+    for (auto teamIt = teams.begin(); teamIt != teams.end(); ++teamIt) {
+        const int hits = CountTeamWMDHits(&teamIt->second);
+        if (hits > subjectHits) {
+            hasMostHits = false;
+            break;
+        }
+        if (hits == subjectHits) tiedTeams.push_back(&teamIt->second);
+    }
+    return hasMostHits;
+}
+
+// Linux XP2 RVA 0x23955c0
+bool TeamHasMostWMDCityHits::OnInitialize(const GameEffects::RequirementParameters & parameters) {
+    const GameEffects::ArgumentProcessor arguments(parameters);
+    m_minHitsRequired = arguments.GetNumericValue("MinHitsRequired", FixedPointT<8>(0));
+    m_OnGameTurnIncrementedEventHandle = parameters.GameEffects.GetSignals().OnGameTurnStarted.Subscribe(
+        // Linux XP2 RVA 0x2409430
+        [this](const int &) {
+            OnGameTurnStarted();
+        });
+    m_OnWMDDirectCityHitsChangedEventHandle = parameters.GameEffects.GetSignals().OnWMDCityHitsChanged.Subscribe(
+        // Linux XP2 RVA 0x2409510
+        [this](const GameCore::Player::Instance * player, int) {
+            OnWMDDirectCityHitsChanged(player);
+        });
+    return true;
+}
 
 // Linux XP2 RVA 0x2395b70
 void TeamHasMostWMDCityHits::OnGameTurnStarted() {
@@ -61,6 +110,20 @@ GameCore::PlayerTypes TeamHasMostWMDCityHits::FindLowestPlayerID(const GameCore:
             });
     }
     return lowest;
+}
+
+// Linux XP2 RVA 0x2395af0
+unsigned int TeamHasMostWMDCityHits::CountTeamWMDHits(
+    const GameCore::Player::List * teamMembers) const {
+    unsigned int total = 0;
+    if (teamMembers) {
+        std::for_each(teamMembers->begin(), teamMembers->end(),
+            // Linux XP2 RVA 0x2409520
+            [&total](const GameCore::Player::Instance * player) {
+                total += player->GetStats().GetWMDCityHits();
+            });
+    }
+    return total;
 }
 
 // Linux XP2 RVA 0x2395820
