@@ -127,26 +127,46 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f5d50
 void EmergencyAlliance::SetEmergencyText(const char * emergencyText) {
-    m_EmergencyText = emergencyText ? emergencyText : "";
-    m_EmergencyTextHash = emergencyText ? GameCore::Utilities::MakeHash(emergencyText) : 0;
+    if (emergencyText) {
+        m_EmergencyText = emergencyText;
+        m_EmergencyTextHash = GameCore::Utilities::MakeHash(emergencyText);
+    } else {
+        m_EmergencyText.Empty();
+        m_EmergencyTextHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x21f5d90
 void EmergencyAlliance::SetEmergencyType(const char * emergencyType) {
-    m_EmergencyType = emergencyType ? emergencyType : "";
-    m_EmergencyTypeHash = emergencyType ? GameCore::Utilities::MakeHash(emergencyType) : 0;
+    if (emergencyType) {
+        m_EmergencyType = emergencyType;
+        m_EmergencyTypeHash = GameCore::Utilities::MakeHash(emergencyType);
+    } else {
+        m_EmergencyType.Empty();
+        m_EmergencyTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x21f5dd0
 void EmergencyAlliance::SetGoalText(const char * goalText) {
-    m_GoalText = goalText ? goalText : "";
-    m_GoalTextHash = goalText ? GameCore::Utilities::MakeHash(goalText) : 0;
+    if (goalText) {
+        m_GoalText = goalText;
+        m_GoalTextHash = GameCore::Utilities::MakeHash(goalText);
+    } else {
+        m_GoalText.Empty();
+        m_GoalTextHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x21f5e10
 void EmergencyAlliance::SetGoalTrigger(const char * goalTrigger) {
-    m_GoalTrigger = goalTrigger ? goalTrigger : "";
-    m_GoalTriggerHash = goalTrigger ? GameCore::Utilities::MakeHash(goalTrigger) : 0;
+    if (goalTrigger) {
+        m_GoalTrigger = goalTrigger;
+        m_GoalTriggerHash = GameCore::Utilities::MakeHash(goalTrigger);
+    } else {
+        m_GoalTrigger.Empty();
+        m_GoalTriggerHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x21f5e50
@@ -157,7 +177,8 @@ void EmergencyAlliance::SetMemberRequirementSet(const char * memberRequirementSe
 
 // Linux XP2 RVA 0x21f5eb0
 void EmergencyAlliance::SetName(const char * name) {
-    m_Name = name ? name : "";
+    if (name) m_Name = name;
+    else m_Name.Empty();
 }
 
 // Linux XP2 RVA 0x21f5ed0
@@ -168,8 +189,13 @@ void EmergencyAlliance::SetTargetRequirementSet(const char * targetRequirementSe
 
 // Linux XP2 RVA 0x21f5f30
 void EmergencyAlliance::SetTrigger(const char * trigger) {
-    m_Trigger = trigger ? trigger : "";
-    m_TriggerHash = trigger ? GameCore::Utilities::MakeHash(trigger) : 0;
+    if (trigger) {
+        m_Trigger = trigger;
+        m_TriggerHash = GameCore::Utilities::MakeHash(trigger);
+    } else {
+        m_Trigger.Empty();
+        m_TriggerHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x22900d0
@@ -199,10 +225,10 @@ const GameCore::Definition::EmergencyGoalText * EmergencyAlliance::GetGoalTextBl
 const char * EmergencyAlliance::GetEmergencyType() const { return m_EmergencyType.c_str(); }
 
 // Linux XP2 RVA 0x2938d50
-const char * EmergencyAlliance::GetTargetRequirementSet() const { return m_TargetRequirementSet ? m_TargetRequirementSet.Get().c_str() : nullptr; }
+const char * EmergencyAlliance::GetTargetRequirementSet() const { return m_TargetRequirementSet.IsValid() ? m_TargetRequirementSet.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x2938eb0
-const char * EmergencyAlliance::GetMemberRequirementSet() const { return m_MemberRequirementSet ? m_MemberRequirementSet.Get().c_str() : nullptr; }
+const char * EmergencyAlliance::GetMemberRequirementSet() const { return m_MemberRequirementSet.IsValid() ? m_MemberRequirementSet.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x2230ed0
 EmergencyAlliance::EmergencyAlliance() = default;
