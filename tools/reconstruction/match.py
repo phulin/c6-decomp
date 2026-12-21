@@ -319,13 +319,13 @@ def main():
     parser.add_argument("--limit", type=int, default=48, help="diff lines per method, 0 for unlimited")
     parser.add_argument("--inlines", action="store_true", help="show original inlined callees from DWARF")
     parser.add_argument("--callbacks", action="store_true",
-                        help="diagnose lambda bodies marked in --file sources separately from the score")
+                        help="diagnose lambda bodies marked in --file or --source inputs separately from the score")
     parser.add_argument("--brief", action="store_true", help="list only nonmatches with names and sizes")
     parser.add_argument("--quiet", action="store_true", help="omit disassembly diffs")
     parser.add_argument("--json", type=Path, help="write machine-readable results")
     args = parser.parse_args()
-    if args.callbacks and not args.file:
-        parser.error("--callbacks requires --file")
+    if args.callbacks and not (args.file or args.source):
+        parser.error("--callbacks requires --file or --source")
     if args.brief and (args.inlines or args.calibrate):
         parser.error("--brief cannot be combined with --inlines or --calibrate")
     if args.loops and not args.calibrate:
