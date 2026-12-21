@@ -201,6 +201,18 @@ void Instance::Fill(const GameCore::City::Instance * pkCity, GameCore::Cache::Ci
     pkCity->GetCityBuildingPotentialYields(kValues.m_aCityBuildingPotentialYieldsWithoutCityPower, false);
 }
 
+// Linux XP2 RVA 0x271abe0
+void Instance::Fill(const GameCore::City::Instance * pkCity, GameCore::City::Reflection::Variants1 * pkData, bool) {
+    pkData->m_iPopulation = pkCity->m_iPopulation.get();
+    pkData->m_eOwner = pkCity->m_eOwner.get();
+    pkData->m_eOwnerBeforeOccupation = pkCity->m_eOwnerBeforeOccupation.get();
+    pkData->m_szName = pkCity->m_szName.get();
+    pkData->m_bCapital = pkCity->m_bCapital.get();
+    pkData->m_bDelayedDeath = pkCity->m_bDelayedDeath.get();
+    pkData->m_bTransferring = pkCity->m_bTransferring.get();
+    pkData->m_bOccupied = pkCity->IsOccupied(false);
+}
+
 // Linux XP2 RVA 0x271aa30
 void Instance::Check(const GameCore::City::Instance * pkCity, const GameCore::Cache::City::Instance::Values & kValues) {
     Values scratch;
