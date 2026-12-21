@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/Utilities/Functions.hpp"
 #include "GameEffects/Effects/AdjustFlatBonus.hpp"
 #include "GameCore/Congress/Manager.hpp"

@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameEffects/Effects/AdjustTechnologyBoost.hpp"
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/GreatPersonClass.hpp"

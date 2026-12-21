@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/Unit/CombatModifiers.hpp"
 #include "GameEffects/Effects/AdjustUnitFlankingBonusModifier.hpp"
 #include "GameCore/Unit/Instance.hpp"

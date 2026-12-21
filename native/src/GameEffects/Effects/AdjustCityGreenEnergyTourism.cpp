@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameEffects/Effects/AdjustCityGreenEnergyTourism.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Culture.hpp"

@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameEffects/Effects/AdjustDistrictWithinOneHexEspionageDefenseBonus.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Unit.hpp"

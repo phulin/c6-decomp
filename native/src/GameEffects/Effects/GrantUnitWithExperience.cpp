@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/GrantUnitWithExperience.hpp"
 #include "GameCore/Definition/Unit.hpp"

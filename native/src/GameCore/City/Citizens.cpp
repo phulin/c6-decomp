@@ -1,3 +1,5 @@
+#include "GameCore/ParentPtr.inl"
+#include "Types/Vector.inl"
 #include "GameCore/City/CityHexspace.hpp"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/PlotCoord.hpp"

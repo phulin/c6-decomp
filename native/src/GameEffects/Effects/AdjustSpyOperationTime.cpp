@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Unit/Espionage.hpp"
 #include "GameCore/Unit/Instance.hpp"

@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/AdjustMostAdvancedStrategicResourceCount.hpp"
 #include "GameCore/AI/ValueManager.hpp"

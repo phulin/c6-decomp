@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameEffects/Effects/AlliancePlayerScienceForAllyTechs.hpp"
 #include "GameCore/City/Culture.hpp"
 #include "GameCore/Definition/Unit.hpp"

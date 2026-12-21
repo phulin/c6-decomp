@@ -1,3 +1,6 @@
+#include "FixedPointT.inl"
+#include "GameCore/ParentPtr.inl"
+#include "Types/Vector.inl"
 #include "GameCore/Unit/Experience.hpp"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Player/UnitID.hpp"

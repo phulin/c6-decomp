@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameEffects/Effects/AdjustPlayerHealingFromDispersal.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Definition/District.hpp"

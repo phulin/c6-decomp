@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameEffects/Effects/AdjustPlayerEraScorePerTechBoost.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Eras.hpp"

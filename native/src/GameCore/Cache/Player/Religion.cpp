@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/Cache/Player/Religion.hpp"
 #include "GameCore/Cache/Player/Instance.hpp"
 #include "GameCore/Cache/PlayerReligion/EventStream/Entry.hpp"

@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/Player/Influence.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/AdjustDuplicateInfluenceTokenWhenTradeRouteTo.hpp"

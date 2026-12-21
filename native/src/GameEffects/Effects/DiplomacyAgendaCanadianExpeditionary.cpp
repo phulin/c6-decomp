@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameEffects/Effects/DiplomacyAgendaCanadianExpeditionary.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/Player/Stats.hpp"

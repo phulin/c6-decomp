@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/Unit/CombatModifiers.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"

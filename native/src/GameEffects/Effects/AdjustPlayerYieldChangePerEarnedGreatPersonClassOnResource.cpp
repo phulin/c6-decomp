@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Player/GreatPeoplePoints.hpp"
 #include "GameEffects/Effects/AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource.hpp"

@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/Player/Espionage.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/GrantSpy.hpp"

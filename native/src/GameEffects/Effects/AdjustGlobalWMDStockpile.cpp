@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameEffects/IUnitInterface.hpp"
 #include "GameEffects/Effects/AdjustGlobalWMDStockpile.hpp"
 #include "GameCore/Context/Globals.hpp"

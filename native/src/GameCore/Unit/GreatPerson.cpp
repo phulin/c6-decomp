@@ -1,3 +1,4 @@
+#include "GameCore/ParentPtr.inl"
 #include "GameCore/Unit/GreatPerson.hpp"
 #include "GameCore/Player/UnitID.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"

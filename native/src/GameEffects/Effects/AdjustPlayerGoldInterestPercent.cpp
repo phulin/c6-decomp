@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/AdjustPlayerGoldInterestPercent.hpp"
 #include "GameCore/Definition/Improvement.hpp"

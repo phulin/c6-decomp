@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Resources.hpp"
 #include "GameEffects/Effects/AdjustPlayerOwnedLuxuryAmenities.hpp"

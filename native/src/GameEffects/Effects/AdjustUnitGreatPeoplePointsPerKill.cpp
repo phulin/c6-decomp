@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/IUnitInterface.hpp"
 #include "GameEffects/Effects/AdjustUnitGreatPeoplePointsPerKill.hpp"

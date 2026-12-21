@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameEffects/Effects/AdjustUnitSight.hpp"
 #include "GameCore/AI/ValueManager.hpp"

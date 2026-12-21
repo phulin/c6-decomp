@@ -1,3 +1,4 @@
+#include "GameCore/ParentPtr.inl"
 #include "GameCore/Unit/Espionage.hpp"
 #include "GameCore/Types/Functions.hpp"
 #include "AutoVariableString.hpp"

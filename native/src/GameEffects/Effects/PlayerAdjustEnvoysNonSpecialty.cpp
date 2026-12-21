@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/Player/Districts.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/PlayerAdjustEnvoysNonSpecialty.hpp"

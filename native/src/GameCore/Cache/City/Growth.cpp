@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/Cache/City/Growth.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Cache/City/EventStream/Entry.hpp"

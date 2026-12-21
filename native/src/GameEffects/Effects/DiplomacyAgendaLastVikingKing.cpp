@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameEffects/Effects/DiplomacyAgendaLastVikingKing.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"

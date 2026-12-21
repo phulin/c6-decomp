@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameEffects/Effects/AdjustUnitHeal.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Unit/HealthModifiers.hpp"

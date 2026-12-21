@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/MapRemoveCliffsInDirection.hpp"
 #include "GameCore/City/Instance.hpp"

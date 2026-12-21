@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/City/Resources.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustExtraAccumaltionTerrainModifier.hpp"

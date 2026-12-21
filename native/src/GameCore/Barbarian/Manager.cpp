@@ -1,3 +1,4 @@
+#include "Types/Vector.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/Civic.hpp"
 #include "GameCore/Definition/Technology.hpp"

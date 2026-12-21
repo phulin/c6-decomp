@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameEffects/Effects/AdjustPlayerPostPillageLoyalty.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
 #include "GameCore/City/CulturalIdentity.hpp"

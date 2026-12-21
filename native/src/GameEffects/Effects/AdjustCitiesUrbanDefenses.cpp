@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/Player/Cities.hpp"
 #include "GameEffects/Effects/AdjustCitiesUrbanDefenses.hpp"
 #include "GameCore/City/Commands/RangeAttack.hpp"

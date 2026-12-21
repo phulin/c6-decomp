@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameEffects/IModifierDefinition.hpp"
 #include "GameEffects/Effects/AdjustUnitStrengthFromCulturalIdentity.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"

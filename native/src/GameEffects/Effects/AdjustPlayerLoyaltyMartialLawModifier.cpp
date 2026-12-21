@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/Player/CulturalIdentity.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/AdjustPlayerLoyaltyMartialLawModifier.hpp"

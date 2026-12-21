@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/Signals.hpp"
 #include "Types/Vector.inl"

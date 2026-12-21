@@ -1,3 +1,4 @@
+#include "Types/Vector.inl"
 #include "FixedPointT.inl"
 #include "GameEffects/Effects/AdjustAlliancePlayerStrengthModifier.hpp"
 #include "GameEffects/Effects/AdjustAttackerStrengthModifier.hpp"

@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameEffects/Effects/AdjustUnitHealingReligionModifiers.hpp"
 #include "GameCore/City/Instance.hpp"

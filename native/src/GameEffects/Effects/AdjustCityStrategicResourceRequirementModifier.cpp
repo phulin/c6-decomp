@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameEffects/IUnitInterface.hpp"
 #include "GameEffects/Effects/AdjustCityStrategicResourceRequirementModifier.hpp"

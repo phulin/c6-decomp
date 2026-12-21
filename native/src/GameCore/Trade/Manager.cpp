@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/Trade/Manager.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/Functions.hpp"

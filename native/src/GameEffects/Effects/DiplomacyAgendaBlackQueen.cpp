@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameEffects/Effects/DiplomacyAgendaBlackQueen.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/Player/Diplomacy.hpp"

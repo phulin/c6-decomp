@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/IUnitInterface.hpp"
 #include "GameEffects/Effects/AdjustUnitWMDProtection.hpp"

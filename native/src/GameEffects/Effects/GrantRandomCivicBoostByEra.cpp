@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/GrantRandomCivicBoostByEra.hpp"
 #include "GameCore/Definition/Era.hpp"

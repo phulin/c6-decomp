@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/CityReligion/Reflection/CityReligiousPressure.hpp"
 #include "GameCore/Cache/City/Religion.hpp"
 #include "GameCore/Cache/City/EventStream/Entry.hpp"

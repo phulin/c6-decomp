@@ -1,3 +1,4 @@
+#include "Types/Vector.inl"
 #include "GameCore/Cache/Unit/Ability.hpp"
 #include "GameCore/Cache/Unit/Instance.hpp"
 #include "GameCore/Cache/UnitAbility/EventStream/Entry.hpp"

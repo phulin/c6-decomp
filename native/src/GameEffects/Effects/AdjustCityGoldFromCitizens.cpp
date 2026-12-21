@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/City/Gold.hpp"
 #include "GameEffects/Effects/AdjustCityGoldFromCitizens.hpp"
 #include "GameCore/City/Instance.hpp"

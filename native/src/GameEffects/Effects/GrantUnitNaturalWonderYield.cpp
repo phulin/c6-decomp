@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/GrantUnitNaturalWonderYield.hpp"
 #include "GameCore/AI/ValueManager.hpp"
