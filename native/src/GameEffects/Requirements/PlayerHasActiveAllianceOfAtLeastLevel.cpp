@@ -34,10 +34,10 @@ PlayerHasActiveAllianceOfAtLeastLevel::~PlayerHasActiveAllianceOfAtLeastLevel() 
 // Linux XP2 RVA 0x23bbef0
 RequirementState PlayerHasActiveAllianceOfAtLeastLevel::Test() {
     const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
-    if (!subject) return RequirementState::NotMet;
     for (auto id : GameCore::Player::Manager::GetInstance().GetAliveMajorIDs()) {
-        if (subject->GetDiplomacy().GetAllianceLevelWithPlayer(id) >= m_Level &&
-            subject->GetDiplomacy().HasAllied(id)) return RequirementState::Met;
+        if (subject->GetDiplomacy().GetAllianceLevelWithPlayer(id) >= m_Level) {
+            if (subject->GetDiplomacy().HasAllied(id)) return RequirementState::Met;
+        }
     }
     return RequirementState::NotMet;
 }
