@@ -4,9 +4,13 @@
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/City/CityHexspace.hpp"
 #include "GameCore/Definition/Feature.hpp"
 #include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Map/CityPlots.hpp"
+#include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/EffectParameters.hpp"
@@ -34,6 +38,26 @@ bool GrantYieldPerFeatureTypeInCity::Initialize(const GameEffects::EffectParamet
     m_Yield = GameCore::YieldTypes(
         args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), UINT32_MAX));
     m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x236f190
+bool GrantYieldPerFeatureTypeInCity::Apply(GameEffects::CityReference object) {
+    GameCore::Player::Instance & player = GameCore::Context::Globals::EditPlayer(object->GetOwner());
+    const int numPlots = GameCore::City::CityHexspace::GetNumPlots();
+    int matchingFeatures = 0;
+    for (int i = 0; i < numPlots; ++i) {
+        const GameCore::Map::Plot::Instance * plot = GameCore::City::CityHexspace::GetPlotFromCityIndex(object, i);
+        if (plot != nullptr) {
+            const GameCore::City::Instance * workingCity =
+                GameCore::Context::Globals::GetMap()->GetCityPlots().GetWorkingCity(plot->GetLocation());
+            if (workingCity != nullptr && workingCity->GetID() == object->GetID()) {
+                matchingFeatures += plot->GetFeatureType() == m_Feature;
+            }
+        }
+    }
+    const int amount = matchingFeatures * m_Amount;
+    player.GrantYield(m_Yield, GameCore::FixedPoint(amount));
     return true;
 }
 
