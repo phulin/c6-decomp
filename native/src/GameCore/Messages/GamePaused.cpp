@@ -5,6 +5,8 @@
 #include "GameCore/Exports/Calendar.hpp"
 #include "GameCore/Exports/Definitions.hpp"
 #include "GameCore/Exports/DiplomacyManager.hpp"
+#include "GameCore/Game/Functions.hpp"
+#include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/VictoryManager.hpp"
 #include "GameCore/Messages/CityCommand.hpp"
 #include "GameCore/Messages/CityOperation.hpp"
@@ -27,11 +29,32 @@ bool GameCore::Messages::GamePaused::GetUnreadiesTurn() const {
 
 namespace GameCore::Messages {
 
+// Linux XP2 RVA 0x2d23100
+GamePaused::GamePaused(bool gamePaused)
+    : BaseMessage(HashValue, GetInstanceName()), m_gamePaused(gamePaused) {}
+
 // Linux XP2 RVA 0x2d230d0
 GamePaused::GamePaused()
     : BaseMessage(HashValue, GetInstanceName()), m_gamePaused(false) {}
 
 const char* GamePaused::ms_szIntanceName = "GamePaused";
+
+// Linux XP2 RVA 0x2d23140
+void GamePaused::Execute() const {
+    if (GameCore::Game::GetInstance().IsPaused() != m_gamePaused) {
+        GameCore::Game::GetInstance().SetPaused(m_gamePaused);
+    }
+}
+
+// Linux XP2 RVA 0x2d23170
+void GamePaused::PutInBufferBody(Serialization::OStream& kStream) const {
+    kStream << m_gamePaused;
+}
+
+// Linux XP2 RVA 0x2d23180
+void GamePaused::SetFromBufferBody(Serialization::IStream& kStream) {
+    kStream >> m_gamePaused;
+}
 
 // Linux XP2 RVA 0x2d231b0
 const char * GamePaused::GetInstanceName() { return ms_szIntanceName; }
