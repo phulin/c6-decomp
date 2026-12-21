@@ -12,8 +12,50 @@
 
 namespace GameCore::Analysis {
 
+// Linux XP2 RVA 0x21df270
+Civic::Civic() = default;
+
 // Linux XP2 RVA 0x21df280
 void Civic::Initialize() { BuildCivicGraph(); }
+
+// Linux XP2 RVA 0x21df550
+void Civic::FindFullCulturePath(GameCore::CivicTypes target, CivicPath& civicPath) const {
+    GameCore::Utilities::Queue<GameCore::CivicTypes, 4> queue;
+    target = GameCore::Types::GetIndex(target);
+    civicPath.clear();
+    queue.PushBack(target);
+    while (!queue.IsEmpty()) {
+        const auto current = *queue.Front();
+        if (static_cast<unsigned>(current) >= m_vCivicGraph.size()) break;
+        const auto& prerequisites = m_vCivicGraph[static_cast<unsigned>(current)].preReqs;
+        for (unsigned i = 0; i < prerequisites.size(); ++i) {
+            const auto required = prerequisites[i];
+            if (required != static_cast<GameCore::CivicTypes>(-1)) queue.PushBack(required);
+        }
+        queue.PopFront();
+        for (unsigned i = 0; i < civicPath.size(); ++i) {
+            if (civicPath[i] == current) civicPath.erase(&civicPath[i]);
+        }
+        civicPath.push_back(current);
+    }
+    eastl::reverse(civicPath.begin(), civicPath.end());
+}
+
+// Linux XP2 RVA 0x21df6e0
+int Civic::ComputeCultureCost(const CivicPath& civicPath) const {
+    const auto& culture = GameCore::Game::Culture::Get();
+    int total = 0;
+    for (auto id : civicPath) total += culture.GetCivicCost(id, true);
+    return total;
+}
+
+// Linux XP2 RVA 0x21df740
+Civic::GraphSearchNode::GraphSearchNode()
+    : nodeID{-1}, previousNodeID{-1}, distanceCost(INT_MAX) {}
+
+// Linux XP2 RVA 0x21df760
+Civic::GraphSearchNode::GraphSearchNode(GameCore::CivicTypes id)
+    : nodeID{id}, previousNodeID{-1}, distanceCost(INT_MAX) {}
 
 // Linux XP2 RVA 0x21df290
 void Civic::BuildCivicGraph() {
@@ -59,51 +101,5 @@ void Civic::BuildCivicGraph() {
         }
     }
 }
-
-// Linux XP2 RVA 0x21df550
-void Civic::FindFullCulturePath(GameCore::CivicTypes target, CivicPath& civicPath) const {
-    GameCore::Utilities::Queue<GameCore::CivicTypes, 4> queue;
-    target = GameCore::Types::GetIndex(target);
-    civicPath.clear();
-    queue.PushBack(target);
-    while (!queue.IsEmpty()) {
-        const auto current = *queue.Front();
-        if (static_cast<unsigned>(current) >= m_vCivicGraph.size()) break;
-        const auto& prerequisites = m_vCivicGraph[static_cast<unsigned>(current)].preReqs;
-        for (unsigned i = 0; i < prerequisites.size(); ++i) {
-            const auto required = prerequisites[i];
-            if (required != static_cast<GameCore::CivicTypes>(-1)) queue.PushBack(required);
-        }
-        queue.PopFront();
-        for (unsigned i = 0; i < civicPath.size(); ++i) {
-            if (civicPath[i] == current) civicPath.erase(&civicPath[i]);
-        }
-        civicPath.push_back(current);
-    }
-    eastl::reverse(civicPath.begin(), civicPath.end());
-}
-
-// Linux XP2 RVA 0x21df6e0
-int Civic::ComputeCultureCost(const CivicPath& civicPath) const {
-    const auto& culture = GameCore::Game::Culture::Get();
-    int total = 0;
-    for (auto id : civicPath) total += culture.GetCivicCost(id, true);
-    return total;
-}
-
-// Linux XP2 RVA 0x21df740
-Civic::GraphSearchNode::GraphSearchNode()
-    : nodeID{-1}, previousNodeID{-1}, distanceCost(INT_MAX) {}
-
-// Linux XP2 RVA 0x21df760
-Civic::GraphSearchNode::GraphSearchNode(GameCore::CivicTypes id)
-    : nodeID{id}, previousNodeID{-1}, distanceCost(INT_MAX) {}
-
-} // namespace GameCore::Analysis
-
-namespace GameCore::Analysis {
-
-// Linux XP2 RVA 0x21df270
-Civic::Civic() = default;
 
 } // namespace GameCore::Analysis
