@@ -375,13 +375,19 @@ void Improvement::SetDescription(const char * description) {
 
 // Linux XP2 RVA 0x21ff0d0
 void Improvement::SetDomain(const char * domain) {
-    m_Domain = domain ? domain : "";
-    m_DomainHash = domain ? GameCore::Utilities::MakeHash(domain) : 0;
+    if (domain) {
+        m_Domain = domain;
+        m_DomainHash = GameCore::Utilities::MakeHash(domain);
+    } else {
+        m_Domain.Empty();
+        m_DomainHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x21ff110
 void Improvement::SetIcon(const char * icon) {
-    m_Icon = icon ? icon : "";
+    if (icon) m_Icon = icon;
+    else m_Icon.Empty();
 }
 
 // Linux XP2 RVA 0x21ff130
@@ -393,19 +399,30 @@ void Improvement::SetImprovementOnRemove(const char * improvementOnRemove) {
 
 // Linux XP2 RVA 0x21ff1b0
 void Improvement::SetImprovementType(const char * improvementType) {
-    m_ImprovementType = improvementType ? improvementType : "";
-    m_ImprovementTypeHash = improvementType ? GameCore::Utilities::MakeHash(improvementType) : 0;
+    if (improvementType) {
+        m_ImprovementType = improvementType;
+        m_ImprovementTypeHash = GameCore::Utilities::MakeHash(improvementType);
+    } else {
+        m_ImprovementType.Empty();
+        m_ImprovementTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x21ff1f0
 void Improvement::SetName(const char * name) {
-    m_Name = name ? name : "";
+    if (name) m_Name = name;
+    else m_Name.Empty();
 }
 
 // Linux XP2 RVA 0x21ff210
 void Improvement::SetPlunderType(const char * plunderType) {
-    m_PlunderType = plunderType ? plunderType : "";
-    m_PlunderTypeHash = plunderType ? GameCore::Utilities::MakeHash(plunderType) : 0;
+    if (plunderType) {
+        m_PlunderType = plunderType;
+        m_PlunderTypeHash = GameCore::Utilities::MakeHash(plunderType);
+    } else {
+        m_PlunderType.Empty();
+        m_PlunderTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x21ff250
@@ -454,7 +471,7 @@ void Improvement::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 const char * Improvement::GetName() const { return m_Name.c_str(); }
 
 // Linux XP2 RVA 0x26d1580
-const char * Improvement::GetPrereqTech() const { return m_PrereqTech ? m_PrereqTech.Get().c_str() : nullptr; }
+const char * Improvement::GetPrereqTech() const { return m_PrereqTech.IsValid() ? m_PrereqTech.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x2882f10
 bool Improvement::IsCapturable() const { return m_Capturable; }
@@ -466,7 +483,7 @@ const GameCore::Definition::Trait * Improvement::GetTraitReference() const { ret
 bool Improvement::IsAdjacentSeaResource() const { return m_AdjacentSeaResource; }
 
 // Linux XP2 RVA 0x2a81220
-const char * Improvement::GetPrereqCivic() const { return m_PrereqCivic ? m_PrereqCivic.Get().c_str() : nullptr; }
+const char * Improvement::GetPrereqCivic() const { return m_PrereqCivic.IsValid() ? m_PrereqCivic.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x223a0a0
 Improvement::Improvement() = default;
