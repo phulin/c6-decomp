@@ -130,6 +130,15 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
             if "ArgumentProcessor " in body or re.search(r"\bauto owner = GetOwner\(\);", body):
                 if "GameCore/Game/Instance.cpp" not in includes:
                     context.extend(["-include", "GameCore/Game/Instance.cpp"])
+        # The same unity source puts GetObjectPool (0x23289e0) and
+        # Validation::PreInit_Database_CheckDynamicModifiers (0x2328ad0)
+        # beside Instance::Initialize (0x2328480). Its two GetSignals
+        # accessors also see the header-defined game getter (0x1fe3900).
+        if source.resolve() == ROOT / "native/src/GameEffects/Instance.cpp":
+            for path in ("GameEffects/Validation.cpp", "GameEffects/ObjectPool.cpp",
+                         "GameCore/Game/Instance.cpp"):
+                if path not in includes:
+                    context.extend(["-include", path])
         # Both definitions are in _GameEffects_XP2_All.cpp. The count query
         # at 0x2331500 only reads its two explicit arguments. At 0x23a1dbe
         # the call remains but the unused receiver lookup is eliminated.
