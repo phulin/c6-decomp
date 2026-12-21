@@ -7,7 +7,7 @@
 #include "GameCore/Unit/Commands/Manager.hpp"
 #include "Platform/Memory.hpp"
 #include "Data/TypedVariant.hpp"
-#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Context/ScriptSystem.inl"
 #include "GameCore/Interfaces/IScriptSystem1.hpp"
 #include "GameCore/Lua/Utility/Functions.hpp"
 #include "GameCore/Player/UnitID.hpp"

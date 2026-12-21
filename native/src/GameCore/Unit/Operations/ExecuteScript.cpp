@@ -2,7 +2,7 @@
 #include "Data/VariantSerializationOptions.hpp"
 #include "Serialization/FieldStreams.inl"
 #include "GameCore/Unit/Operations/ExecuteScript.hpp"
-#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Context/ScriptSystem.inl"
 #include "GameCore/Interfaces/IScriptSystem1.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.hpp"

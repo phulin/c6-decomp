@@ -1,5 +1,5 @@
 #include "GameCore/Lua/Utility/Functions.hpp"
-#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Context/ScriptSystem.inl"
 #include "GameCore/Interfaces/IScriptSystem1.hpp"
 #include "GameCore/Player/Operations/ExecuteScript.hpp"
 #include "GameCore/Player/Operations/Request.hpp"
@@ -7,7 +7,6 @@
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 #include "String/BasicU8.hpp"
-#include "String/BasicT.inl"
 
 namespace GameCore::Player::Operations {
 
