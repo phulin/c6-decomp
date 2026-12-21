@@ -19,7 +19,23 @@
 #include "GameEffects/IPlayerInterface.hpp"
 #include "GameCore/Player/Congress.hpp"
 
+#include <cstdlib>
+
 namespace GameEffects::Requirements {
+
+// Linux XP2 RVA 0x23f2b10
+bool PlayerFavorLead::OnInitialize(const GameEffects::RequirementParameters& parameters) {
+    GameEffects::ArgumentProcessor args(parameters);
+    m_MinimumDelta = std::abs(
+        args.GetNumericValue("MinimumDelta", GameEffects::ArgumentNumeric(10)).AsInt());
+    m_Ratio = args.GetNumericValue("Ratio", GameEffects::ArgumentNumeric(1.3f)).AsFloat();
+    m_OnPlayerTurnStartHandle = parameters.GameEffects.GetSignals().OnPlayerTurnStarted.Subscribe(
+        // Linux XP2 RVA 0x241a600
+        [this](GameCore::Player::Instance* const& player) {
+            OnPlayerTurnStart(player);
+        });
+    return true;
+}
 
 // Linux XP2 RVA 0x23f2af0
 const char * PlayerFavorLead::GetTypeName() { return "REQUIREMENT_PLAYER_FAVOR_LEAD"; }
