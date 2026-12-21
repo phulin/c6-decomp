@@ -1,3 +1,5 @@
+#include "FixedPointT.inl"
+#include "GameCore/Utilities/Functions.hpp"
 #include "GameEffects/Effects/AdjustCityGreatWorkYield.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Culture.hpp"
@@ -24,6 +26,20 @@ const char * AdjustCityGreatWorkYield::GetTypeName() { return "EFFECT_ADJUST_CIT
 
 // Linux XP2 RVA 0x2346990
 void AdjustCityGreatWorkYield::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23469a0
+bool AdjustCityGreatWorkYield::Initialize(const GameEffects::EffectParameters & parameters) {
+    GameEffects::ArgumentProcessor args(parameters);
+    m_iYieldChange = args.GetNumericValue("YieldChange", 0).AsInt();
+    m_iScalingFactor = args.GetNumericValue("ScalingFactor", 0).AsInt();
+    m_eGreatWorkObject = GameCore::GreatWorkObjectTypes(GameCore::Definition::Utility::NameToGreatWorkObjectType(
+        GameCore::Utilities::MakeHash(args.GetStringValue("GreatWorkObjectType", "").c_str())));
+    m_eYieldType = GameCore::YieldTypes(GameCore::Definition::Utility::NameToYieldType(
+        GameCore::Utilities::MakeHash(args.GetStringValue("YieldType", "").c_str())));
+    if (m_iYieldChange != 0)
+        m_iScalingFactor = 0;
+    return true;
+}
 
 // Linux XP2 RVA 0x2346b50
 bool AdjustCityGreatWorkYield::Apply(GameEffects::CityReference object) {
