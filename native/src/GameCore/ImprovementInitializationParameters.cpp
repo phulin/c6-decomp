@@ -20,8 +20,18 @@
 
 namespace GameCore {
 
+// Linux XP2 RVA 0x2525e80
+ImprovementInitializationParameters::ImprovementInitializationParameters(ImprovementTypes eType)
+    : m_eType(eType), m_eBuilder{-1}, m_eDirection{-1}, m_bFromCityTransfer(false) {}
+
 // Linux XP2 RVA 0x28bcf70
 ImprovementInitializationParameters::ImprovementInitializationParameters()
     : m_eType{-1}, m_eBuilder{-1}, m_eDirection{-1}, m_bFromCityTransfer(false) {}
+
+// Linux XP2 RVA 0x2a3ddc0
+ImprovementInitializationParameters::ImprovementInitializationParameters(
+    ImprovementTypes eType, PlayerTypes eBuilder, DirectionTypes eDirection, bool bFromCityTransfer)
+    : m_eType(eType), m_eBuilder(eBuilder), m_eDirection(eDirection),
+      m_bFromCityTransfer(bFromCityTransfer) {}
 
 } // namespace GameCore
