@@ -38,18 +38,25 @@ bool EmergencyCities::GetItems(ModifierObjectReferenceList& items) {
     if (!owner) return true;
     auto* emergency = manager.EditEmergency(owner->GetEmergency());
     if (!emergency) return true;
-    auto append = [&](const GameCore::Player::Instance* player) {
-        if (!player) return;
-        const auto& roster = player->GetCities();
-        for (auto it = roster.Begin(); it != roster.End(); ++it) {
-            const auto& city = *it;
-            if (!city.IsDelayedDeath()) items.push_back(MakeObject(&city));
+    if (emergency->GetTarget() != GameCore::PlayerTypes::NO_PLAYER) {
+        auto* player = players.EditValidPlayer(emergency->GetTarget());
+        if (player) {
+            const auto& roster = player->GetCities();
+            for (auto it = roster.Begin(); it != roster.End(); ++it) {
+                const auto& city = *it;
+                if (!city.IsDelayedDeath()) items.emplace_back(MakeObject(&city));
+            }
         }
-    };
-    if (emergency->GetTarget() != GameCore::PlayerTypes::NO_PLAYER)
-        append(players.EditValidPlayer(emergency->GetTarget()));
-    for (auto it = emergency->GetMemberPlayers(); it != emergency->GetMemberPlayersEnd(); ++it)
-        append(players.EditValidPlayer(*it));
+    }
+    for (auto it = emergency->GetMemberPlayers(); it != emergency->GetMemberPlayersEnd(); ++it) {
+        auto* player = players.EditValidPlayer(*it);
+        if (!player) continue;
+        const auto& roster = player->GetCities();
+        for (auto cityIt = roster.Begin(); cityIt != roster.End(); ++cityIt) {
+            const auto& city = *cityIt;
+            if (!city.IsDelayedDeath()) items.emplace_back(MakeObject(&city));
+        }
+    }
     return true;
 }
 
@@ -76,18 +83,19 @@ bool EmergencyCities::ObjectRelevant(GameCore::City::Instance* city) {
     auto* owner = GetOwner()->QueryInterface<IEmergencyInterface>();
     if (!owner) return false;
     const auto* emergency = manager.GetEmergency(owner->GetEmergency());
-    return emergency && emergency->ContainsPlayerID(city->GetOwner());
+    if (emergency && emergency->ContainsPlayerID(city->GetOwner())) return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x239c0f0
 void EmergencyCities::OnCityBuilt(GameCore::City::Instance* city) {
     if (city && !city->IsDelayedDeath() && ObjectRelevant(city))
-        AddItem(MakeObject(city));
+        SimpleCollection::AddItem(MakeObject(city));
 }
 
 // Linux XP2 RVA 0x239c1d0
 void EmergencyCities::OnCityDestroyed(GameCore::City::Instance* city) {
-    if (city && ObjectRelevant(city)) RemoveItem(MakeObject(city));
+    if (city && ObjectRelevant(city)) SimpleCollection::RemoveItem(MakeObject(city));
 }
 
 } // namespace GameEffects::Collections
