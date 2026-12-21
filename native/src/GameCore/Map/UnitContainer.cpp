@@ -1,7 +1,10 @@
 #include "GameCore/Map/UnitContainer.hpp"
 #include "AutoVariableString.hpp"
 #include "GameCore/LayeredPlotCoord.hpp"
+#include "GameCore/Map/Functions.hpp"
 #include "GameCore/Map/IInstance.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/SparseComponentIDGrid.hpp"
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/PlotCoord.hpp"
@@ -10,6 +13,10 @@
 #include "Types/Vector.inl"
 
 namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2a4e1e0
+UnitContainer::UnitContainer()
+    : m_uiWidth(0), m_uiHeight(0), m_kAllocator(::Platform::StaticHeapAllocator<51, 0>()) {}
 
 // Linux XP2 RVA 0x2167940
 int UnitContainer::GetUnitCount(const GameCore::PlotCoord & p) const { return GetUnitCount(p.x, p.y); }
@@ -71,6 +78,39 @@ void UnitContainer::DestroyLayers() {
 UnitContainer::UnitContainer(const GameCore::Map::UnitContainer & rhs)
     : m_uiWidth(0), m_uiHeight(0), m_kAllocator(::Platform::StaticHeapAllocator<51, 0>()) {
     *this = rhs;
+}
+
+// Linux XP2 RVA 0x2a4e350
+GameCore::Map::UnitContainer & UnitContainer::operator=(const GameCore::Map::UnitContainer & rhs) {
+    if (this != &rhs) {
+        DestroyLayers();
+        m_uiWidth = rhs.m_uiWidth;
+        m_uiHeight = rhs.m_uiHeight;
+
+        auto entry = rhs.m_aLayers.begin();
+        const auto end = rhs.m_aLayers.end();
+        while (entry != end) {
+            auto* grid = AddLayer(entry->GetID());
+            if (grid) {
+                const auto* source = entry->GetGrid();
+                if (source) {
+                    const auto size = source->GetGridSize();
+                    for (uint index = 0; index < size; ++index) {
+                        if (const auto* units = source->Get(index)) {
+                            auto unit = units->begin();
+                            const auto unitsEnd = units->end();
+                            while (unit != unitsEnd) {
+                                grid->Add(*unit, index);
+                                ++unit;
+                            }
+                        }
+                    }
+                }
+            }
+            ++entry;
+        }
+    }
+    return *this;
 }
 
 // Linux XP2 RVA 0x2a4e480
@@ -180,6 +220,17 @@ uint UnitContainer::RemoveUnit(const GameCore::Player::ComponentID & id, int x, 
         ++entry;
     }
     return last;
+}
+
+// Linux XP2 RVA 0x2a4eb20
+bool UnitContainer::ChangeUnitLayer(const GameCore::Player::ComponentID & id, const GameCore::PlotCoord & p,
+                                    uint from, uint to) {
+    if (RemoveUnit(id, p, from) == 0)
+        --GameCore::Map::EditInstance().EditPlot(p)->m_kVariants.m_cUnitCount;
+    AddUnit(id, p, to);
+    if (to == 0)
+        ++GameCore::Map::EditInstance().EditPlot(p)->m_kVariants.m_cUnitCount;
+    return true;
 }
 
 // Linux XP2 RVA 0x2a4e8f0
