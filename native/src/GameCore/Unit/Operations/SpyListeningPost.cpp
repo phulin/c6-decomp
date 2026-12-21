@@ -1,10 +1,21 @@
 #include "GameCore/Unit/Operations/SpyListeningPost.hpp"
+#include "GameCore/City/CManager.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definitions/GetUnitDefinitions.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Map/Plot/CityAttributes.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/Espionage.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/NameManager.hpp"
+#include "GameCore/Reporting/Notification/Functions.hpp"
+#include "GameCore/Reporting/Notification/Type.hpp"
 #include "GameCore/Rules/Espionage/Functions.hpp"
 #include "GameCore/Rules/Espionage/Instance.hpp"
+#include "GameCore/Rules/EspionageResultTypes.hpp"
+#include "GameCore/Unit/Experience.hpp"
 #include "GameCore/Unit/Instance.inl"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Operations/ProcessingData.hpp"
@@ -15,7 +26,9 @@
 #include "GameCore/Reporting/Event/Type.hpp"
 #include "GameCore/Unit/Espionage.hpp"
 #include "GameCore/Unit/Operations/StartData.hpp"
+#include "Localization/Functions.hpp"
 #include "Platform/Memory.hpp"
+#include "String/BasicT.inl"
 
 namespace GameCore::Unit::Operations {
 
@@ -41,6 +54,31 @@ SpyListeningPost::SpyListeningPost() {
     m_uiOperationTypeHash = GetOperationHash();
 }
 
+// Linux XP2 RVA 0x2db1480
+bool SpyListeningPost::CanStart(const Unit::Instance * pkUnit, const Operation &,
+    const Map::Plot::Instance * pkPlot, bool, ResultsType *) const {
+    bool bCanStart = true;
+    if (pkUnit) {
+        const auto * pkUnitDefinition = Definitions::GetUnitDefinitions().At(
+            static_cast<uint>(pkUnit->GetType()));
+        if (pkUnitDefinition && !pkUnitDefinition->IsSpy()) goto cannot_start;
+        if (!pkUnit->GetLocation().IsValid()) goto cannot_start;
+        if (!pkPlot->GetLocation().IsValid()) goto cannot_start;
+        if (!pkPlot->IsCity()) goto cannot_start;
+        if (pkPlot->GetOwner() == pkUnit->GetOwner()) goto cannot_start;
+        if (Context::Globals::GetPlayer(pkPlot->GetOwner()).GetDiplomacy().HasAllied(
+                pkUnit->GetOwner())) goto cannot_start;
+        const auto * pkCity = City::CManager::GetCityAt(pkPlot->GetLocation());
+        if (Rules::Espionage::Get().IsCityCenterContaminated(pkCity)) goto cannot_start;
+    }
+
+    return bCanStart;
+
+cannot_start:
+    bCanStart = false;
+    return bCanStart;
+}
+
 // Linux XP2 RVA 0x2db1590
 void SpyListeningPost::Start(Unit::Instance *pkUnit, const Node &kNode, StartData &kCallerData) {
     const auto operation = static_cast<UnitOperationTypes>(GetHash());
@@ -64,6 +102,52 @@ bool SpyListeningPost::Update(Unit::Instance * pkUnit, const Node & kNode, Proce
 bool SpyListeningPost::CheckComplete(Unit::Instance * pkUnit, const Node & kNode, ProcessingData & kCallerData) {
     kCallerData.bDone = false;
     return true;
+}
+
+// Linux XP2 RVA 0x2db16b0
+bool SpyListeningPost::TurnStartCheck(Unit::Instance * pkUnit) {
+    if (pkUnit->GetEspionage().GetOperationEndTurn() >
+        Context::Globals::GetGame()->GetCurrentGameTurn()) return false;
+    ResolveOperation(pkUnit);
+    return true;
+}
+
+// Linux XP2 RVA 0x2db1700
+void SpyListeningPost::ResolveOperation(Unit::Instance * pkUnit) {
+    if (auto * pkCity = City::CManager::EditCity(
+            pkUnit->GetPlot()->GetCityAttributes().GetOwningCity()); pkCity) {
+        const int plotIndex = pkCity->GetPlot()->GetIndex();
+        Localization::String summary;
+        summary = static_cast<const Localization::String &>(
+            Localization::Lookup("LOC_NOTIFICATION_SPY_LISTENING_POST_SUMMARY"));
+        summary << pkUnit->GetName();
+        summary << pkCity->GetName();
+        Localization::String message;
+        message = static_cast<const Localization::String &>(
+            Localization::Lookup("LOC_NOTIFICATION_SPY_LISTENING_POST_MESSAGE"));
+        Reporting::Notification::Send(pkUnit->GetOwner(),
+            Reporting::Notification::Type(0xb391ca56u), pkUnit->GetComponentID(), message, summary);
+
+        pkUnit->EditEspionage().SetOperation(UnitOperationTypes::NO_OPERATION);
+        pkUnit->EditEspionage().SetOperationEndTurn(0);
+        Manager::Edit().GetQueue(pkUnit).PopFront();
+        Rules::Espionage::Get().ResetSpyData(pkUnit);
+        Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_AWAKE);
+        Context::Globals::EditPlayer(pkUnit->GetOwner()).EditDiplomacy().RecheckVisibilityOn(
+            pkUnit->GetPlot()->GetOwner());
+
+        const auto operation = static_cast<UnitOperationTypes>(GetHash());
+        const int nameIndex = Context::Globals::GetPlayer(pkUnit->GetOwner()).GetNameManager().
+            GetIndexFromCitizenName(pkUnit->GetName());
+        const int level = pkUnit->GetExperience().GetLevel();
+        Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage().AddSpyMission(
+            nameIndex, operation, pkCity->GetOwner(), plotIndex, pkCity->GetID(),
+            Rules::EspionageResultTypes::ESPIONAGE_SUCCESS_UNDETECTED, level, -1);
+    } else {
+        Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_AWAKE);
+        pkUnit->EditEspionage().SetOperation(UnitOperationTypes::NO_OPERATION);
+        pkUnit->EditEspionage().SetOperationEndTurn(0);
+    }
 }
 
 // Linux XP2 RVA 0x2db1a60
