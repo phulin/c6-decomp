@@ -45,14 +45,21 @@ bool PlayerFoundedOurReligion::OnInitialize(const RequirementParameters& paramet
 RequirementState PlayerFoundedOurReligion::Test() {
     const auto* context = GetContext()->QueryInterface<IPlayerInterface>();
     const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
-    if (!context || !subject) return RequirementState::NotMet;
-    const auto* owner = context->GetPlayer();
-    const auto* player = subject->GetPlayer();
-    if (!owner || !player) return RequirementState::NotMet;
-    const auto religion = player->GetReligion().GetReligionTypeCreated();
-    return religion != GameCore::ReligionTypes::NO_RELIGION &&
-           owner->GetReligion().GetReligionInMajorityOfCities() == religion
-        ? RequirementState::Met : RequirementState::NotMet;
+    if (context) {
+        if (subject) {
+            const auto* owner = context->GetPlayer();
+            const auto* player = subject->GetPlayer();
+            if (owner) {
+                if (player) {
+                    const auto religion = player->GetReligion().GetReligionTypeCreated();
+                    if (religion != GameCore::ReligionTypes::NO_RELIGION &&
+                        religion == owner->GetReligion().GetReligionInMajorityOfCities())
+                        return RequirementState::Met;
+                }
+            }
+        }
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
