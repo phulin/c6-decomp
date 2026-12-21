@@ -7,6 +7,58 @@
 
 namespace GameCore::Cache::City {
 
+// Linux XP2 RVA 0x271c9f0
+void Power::Fill(const GameCore::City::Power * pkPower, Values & kValues) {
+    kValues.m_kVariants.m_xFreePower = pkPower->GetFreePower();
+    kValues.m_kVariants.m_xTemporaryPower = pkPower->GetTemporaryPower();
+    kValues.m_kVariants.m_xRequiredPower = pkPower->GetRequiredPower();
+    kValues.m_kVariants.m_bFullyPowered = pkPower->IsFullyPowered();
+    kValues.m_kVariants.m_bFullyPoweredByActiveProject = pkPower->IsFullyPoweredByActiveProject();
+
+    kValues.m_vFreePowerSources.clear();
+    for (const auto & kSource : pkPower->GetFreePowerSources()) {
+        if (!(kSource.m_xAmount > FixedPoint(0))) continue;
+        GameCore::CityPower::Reflection::FreePowerSource1 kValue;
+        kValue.m_xAmount = kSource.m_xAmount;
+        kValue.m_eSource = kSource.m_eSource;
+        kValue.m_iNumUniqueSources = kSource.m_iNumUniqueSources;
+        kValue.m_kLocation = kSource.m_kLocation;
+        kValues.m_vFreePowerSources.push_back(kValue);
+    }
+
+    kValues.m_vTemporaryPowerSources.clear();
+    for (const auto & kSource : pkPower->GetTemporaryPowerSources()) {
+        if (!(kSource.m_xAmount > FixedPoint(0))) continue;
+        GameCore::CityPower::Reflection::TemporaryPowerSource1 kValue;
+        kValue.m_xAmount = kSource.m_xAmount;
+        kValue.m_eSource = kSource.m_eSource;
+        kValue.m_kFromCity = kSource.m_kFromCity;
+        kValues.m_vTemporaryPowerSources.push_back(kValue);
+    }
+
+    kValues.m_vRequiredPowerSources.clear();
+    for (const auto & kSource : pkPower->GetRequiredPowerSources()) {
+        if (!(kSource.m_xAmount > FixedPoint(0))) continue;
+        GameCore::CityPower::Reflection::RequiredPowerSource1 kValue;
+        kValue.m_xAmount = kSource.m_xAmount;
+        kValue.m_eBuildingSource = kSource.m_eBuildingSource;
+        kValue.m_eProjectSource = kSource.m_eProjectSource;
+        kValues.m_vRequiredPowerSources.push_back(kValue);
+    }
+
+    kValues.m_vGeneratedPowerSources.clear();
+    for (const auto & kSource : pkPower->GetGeneratedPowerSources()) {
+        if (!(kSource.m_xAmount > FixedPoint(0))) continue;
+        GameCore::CityPower::Reflection::GeneratedPowerSource1 kValue;
+        kValue.m_xAmount = kSource.m_xAmount;
+        kValue.m_eSource = kSource.m_eSource;
+        kValue.m_xSourceConsumed = kSource.m_xSourceConsumed;
+        kValue.m_kToCity = kSource.m_kToCity;
+        kValue.m_kLocation = kSource.m_kLocation;
+        kValues.m_vGeneratedPowerSources.push_back(kValue);
+    }
+}
+
 // Linux XP2 RVA 0x271c9d0
 Power::Power(GameCore::Cache::City::Instance * parent)
     : m_pkParent(parent) {}
