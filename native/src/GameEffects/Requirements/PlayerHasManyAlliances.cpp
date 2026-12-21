@@ -14,6 +14,11 @@
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
 
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+
+#include <cstdlib>
+
 namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x23be100
@@ -21,6 +26,20 @@ const char * PlayerHasManyAlliances::GetTypeName() { return "REQUIREMENT_PLAYER_
 
 // Linux XP2 RVA 0x23be110
 void PlayerHasManyAlliances::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23be120
+bool PlayerHasManyAlliances::OnInitialize(const GameEffects::RequirementParameters& parameters) {
+    GameEffects::ArgumentProcessor args(parameters);
+    m_minimumOwnerAlliances = std::abs(
+        args.GetNumericValue("MinOwnerAlliances", GameEffects::ArgumentNumeric(1)).AsInt());
+    m_checkForFewer = args.GetBooleanValue("CheckForFewer", false);
+    m_OnTurnStartHandle = parameters.GameEffects.GetSignals().OnPlayerTurnStarted.Subscribe(
+        // Linux XP2 RVA 0x2414780
+        [this](GameCore::Player::Instance* player) {
+            if (player) OnTurnStarted(player);
+        });
+    return true;
+}
 
 // Linux XP2 RVA 0x23be290
 // Linux XP2 RVA 0x23be2f0
