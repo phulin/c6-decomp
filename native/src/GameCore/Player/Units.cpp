@@ -1,5 +1,5 @@
 #include "FixedPointT.inl"
-#include "FAutoVariableAccess.inl"
+#include "FAutoVariableArithmetic.inl"
 #include "GameCore/Player/Units.hpp"
 #include "AutoVariableString.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -154,12 +154,12 @@ int Units::GetResourceDemandPerTurn(ResourceTypes eResource) const {
 
 // Linux XP2 RVA 0x242c200
 void Units::ChangeFavoredProductionYieldModifier(int iDelta) {
-    m_xFavoredProductionModifier = m_xFavoredProductionModifier.get() + FixedPoint(iDelta * 0.01f);
+    m_xFavoredProductionModifier += FixedPoint(iDelta * 0.01f);
 }
 
 // Linux XP2 RVA 0x242ca60
 void Units::ChangeUpgradeCostModifier(int iDelta) {
-    m_xUpgradeCostModifier = m_xUpgradeCostModifier.get() + FixedPoint(iDelta * 0.01f);
+    m_xUpgradeCostModifier += FixedPoint(iDelta * 0.01f);
 }
 
 // Linux XP2 RVA 0x2422f70
