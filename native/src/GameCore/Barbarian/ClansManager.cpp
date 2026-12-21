@@ -1,4 +1,5 @@
 #include "GameCore/Barbarian/Manager.hpp"
+#include "FAutoVariableAccess.inl"
 
 namespace GameCore::Barbarian {
 
