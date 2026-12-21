@@ -47,10 +47,9 @@ bool OpponentIsFreeCity::OnInitialize(const GameEffects::RequirementParameters &
         return false;
     }
     const auto * player = owner->GetPlayer();
-    const auto * combat = subject->GetCombat();
-    const bool attacking = combat->PlayerIsAttacking(player->GetID());
     auto state = GameEffects::RequirementState::NeverMet;
-    if (attacking) {
+    const auto * combat = subject->GetCombat();
+    if (combat->PlayerIsAttacking(player->GetID())) {
         if (combat->DefendingDistrict &&
             GameCore::Player::Manager::GetInstance().IsFreeCities(combat->DefendingDistrict->GetOwner())) {
             state = GameEffects::RequirementState::AlwaysMet;

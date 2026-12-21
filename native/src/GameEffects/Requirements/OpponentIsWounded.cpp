@@ -35,9 +35,9 @@ void OpponentIsWounded::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x237b8d0
 bool OpponentIsWounded::OnInitialize(const RequirementParameters& parameters) {
     const ArgumentProcessor args(parameters);
+    bool met = false;
     const auto* owner = GetContext()->QueryInterface<IPlayerInterface>();
     const auto* subject = GetSubject()->QueryInterface<IProposedCombatInterface>();
-    bool met = false;
     if (owner && subject) {
         const auto* player = owner->GetPlayer();
         const auto* combat = subject->GetCombat();

@@ -32,9 +32,12 @@ void UnitIsBarbarian::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x2397920
 bool UnitIsBarbarian::OnInitialize(const RequirementParameters& parameters) {
     const ArgumentProcessor args(parameters);
+    bool met = false;
     const auto* view = GetSubject()->QueryInterface<IUnitInterface>();
-    const auto* unit = view ? view->GetUnit() : nullptr;
-    const bool met = unit && unit->IsBarbarian();
+    if (view) {
+        const auto* unit = view->GetUnit();
+        met = unit && unit->IsBarbarian();
+    }
     SetState(met ? RequirementState::AlwaysMet : RequirementState::NeverMet);
     return true;
 }

@@ -21,8 +21,8 @@ bool UnitDeathSpecificUnitType::OnInitialize(const RequirementParameters & param
     const ArgumentProcessor arguments(parameters);
     const auto unitType = arguments.GetDefinitionIndex(
         "UnitType", GameCore::Definitions::GetUnitDefinitions(), UINT32_MAX);
-    const auto * unitDeath = GetSubject()->TryQueryInterface<IUnitDeathInterface>();
     auto state = RequirementState::NeverMet;
+    const auto * unitDeath = GetSubject()->TryQueryInterface<IUnitDeathInterface>();
     if (unitType != UINT32_MAX && unitDeath) {
         state = unitDeath->GetVictimUnitType() == GameCore::UnitTypes(unitType)
             ? RequirementState::AlwaysMet : RequirementState::NeverMet;

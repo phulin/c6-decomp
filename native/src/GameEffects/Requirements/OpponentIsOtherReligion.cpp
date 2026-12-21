@@ -50,9 +50,9 @@ bool OpponentIsOtherReligion::ArePlayersFollowingDifferentReligions(GameCore::Pl
 // Linux XP2 RVA 0x237b540
 bool OpponentIsOtherReligion::OnInitialize(const GameEffects::RequirementParameters & parameters) {
     const GameEffects::ArgumentProcessor args(parameters);
+    auto state = GameEffects::RequirementState::NotMet;
     const auto * owner = GetContext()->QueryInterface<GameEffects::IPlayerInterface>();
     const auto * subject = GetSubject()->QueryInterface<GameEffects::IProposedCombatInterface>();
-    auto state = GameEffects::RequirementState::NotMet;
     if (owner && subject) {
         const auto * player = owner->GetPlayer();
         const auto * combat = subject->GetCombat();
