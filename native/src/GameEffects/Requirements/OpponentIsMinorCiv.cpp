@@ -18,6 +18,12 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameEffects/IProposedCombatInterface.hpp"
+#include "GameCore/Unit/Instance.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -28,5 +34,38 @@ const char * OpponentIsMinorCiv::GetTypeName() {
 
 // Linux XP2 RVA 0x23b6bb0
 void OpponentIsMinorCiv::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23b6bc0
+bool OpponentIsMinorCiv::OnInitialize(const GameEffects::RequirementParameters &) {
+    auto state = GameEffects::RequirementState::NeverMet;
+    const auto * owner = GetContext()->QueryInterface<GameEffects::IPlayerInterface>();
+    const auto * subject = GetSubject()->QueryInterface<GameEffects::IProposedCombatInterface>();
+    if (owner && subject) {
+        const auto * player = owner->GetPlayer();
+        const auto * combat = subject->GetCombat();
+        const bool attacking = combat->PlayerIsAttacking(player->GetID());
+        if (attacking) {
+            if (combat->DefendingDistrict &&
+                GameCore::Player::Manager::GetInstance().IsMinor(combat->DefendingDistrict->GetOwner())) {
+                state = GameEffects::RequirementState::AlwaysMet;
+            } else if (combat->DefendingUnit) {
+                state = GameCore::Player::Manager::GetInstance().IsMinor(combat->DefendingUnit->GetOwner())
+                    ? GameEffects::RequirementState::AlwaysMet
+                    : GameEffects::RequirementState::NeverMet;
+            }
+        } else {
+            if (combat->AttackingDistrict &&
+                GameCore::Player::Manager::GetInstance().IsMinor(combat->AttackingDistrict->GetOwner())) {
+                state = GameEffects::RequirementState::AlwaysMet;
+            } else if (combat->AttackingUnit) {
+                state = GameCore::Player::Manager::GetInstance().IsMinor(combat->AttackingUnit->GetOwner())
+                    ? GameEffects::RequirementState::AlwaysMet
+                    : GameEffects::RequirementState::NeverMet;
+            }
+        }
+    }
+    SetState(state);
+    return true;
+}
 
 } // namespace GameEffects::Requirements
