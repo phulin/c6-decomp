@@ -24,6 +24,15 @@
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 
+namespace fastdelegate {
+
+template<class ObjectType, class MethodType, class A, class B, class R>
+FastDelegate2<A, B, R> MakeDelegate(ObjectType* object, R (MethodType::*method)(A, B)) {
+    return FastDelegate2<A, B, R>(object, method);
+}
+
+} // namespace fastdelegate
+
 namespace GameCore::Quests::Logic {
 
 // Linux XP2 RVA 0x2c984a0
@@ -51,6 +60,60 @@ void TrainUnitType::CompleteQuest_Impl(Quests::QuestData & kQuestData) {
 // Linux XP2 RVA 0x2c982e0
 bool TrainUnitType::IsValidToStartQuest_Impl(PlayerTypes eClient, PlayerTypes eActor) const {
     return IsAnyUnitValid(eActor);
+}
+
+// Linux XP2 RVA 0x2c984b0
+bool TrainUnitType::IsUnitUpgradeAvailable(PlayerTypes eActor, UnitTypes eUnit) const {
+    const auto& player = Context::Globals::GetPlayer(eActor);
+    const auto* info = Definitions::GetUnitDefinitions().At(uint(eUnit));
+    if (!info) return false;
+    for (const auto* link : info->GetUpgradeUnitCollection()) {
+        if (!link || !link->GetUpgradeUnitReference()) continue;
+        const auto index = link->GetUpgradeUnitReference()->GetCollectionIndex();
+        const auto* upgrade = Definitions::GetUnitDefinitions().At(index);
+        if (!upgrade) continue;
+        const auto* tech = upgrade->GetPrereqTechReference();
+        bool hasTech = true;
+        if (tech) {
+            const auto techType = TechTypes(tech->GetCollectionIndex());
+            hasTech = player.GetTechs().HasTech(techType);
+        }
+        const auto* civic = upgrade->GetPrereqCivicReference();
+        bool hasCivic = true;
+        if (civic) {
+            const auto civicType = CivicTypes(civic->GetCollectionIndex());
+            hasCivic = player.GetCulture().HasCivic(civicType);
+        }
+        if (hasTech && hasCivic && player.GetUnits().CanEverTrain(UnitTypes(index))) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2c98630
+bool TrainUnitType::IsUnitValid(PlayerTypes eActor, UnitTypes eUnit) const {
+    const auto& player = Context::Globals::GetPlayer(eActor);
+    if (!player.GetUnits().CanEverTrain(eUnit)) return false;
+    const auto* info = Definitions::GetUnitDefinitions().At(uint(eUnit));
+    if (!info || !info->IsCanTrain()) goto invalid;
+    if (info->GetCombat() <= 0 && info->GetRangedCombat() <= 0 && info->GetBombard() <= 0) goto invalid;
+    if (IsUnitUpgradeAvailable(eActor, eUnit)) goto invalid;
+    if (Rules::Era::Get().GetEraOfPrereqs(eUnit) != player.GetEra()) goto invalid;
+    return true;
+
+invalid:
+    return false;
+}
+
+// Linux XP2 RVA 0x2c98350
+void TrainUnitType::StartQuest_Impl(GameCore::Quests::QuestData & kQuestData, GameCore::PlayerTypes, GameCore::PlayerTypes eActor) {
+    Utilities::WeightedVector<UnitTypes, 1> candidates;
+    FindValidUnits(eActor, candidates);
+    int selected = -1;
+    if (candidates.size() > 0) {
+        auto roll = fastdelegate::MakeDelegate(Context::Globals::GetGame(), &Game::Instance::GetRandNum);
+        selected = int(candidates.RemoveAtRandom(&roll, "Choosing random unit type for Train Unit quest"));
+    }
+    kQuestData.m_iPrimaryParameter = selected;
 }
 
 // Linux XP2 RVA 0x2c982f0
@@ -97,35 +160,6 @@ void TrainUnitType::OnCivicCulturevated(Player::Instance * pPlayer, CivicTypes e
     }
 }
 
-// Linux XP2 RVA 0x2c98630
-bool TrainUnitType::IsUnitValid(PlayerTypes eActor, UnitTypes eUnit) const {
-    const auto& player = Context::Globals::GetPlayer(eActor);
-    if (!player.GetUnits().CanEverTrain(eUnit)) return false;
-    const auto* info = Definitions::GetUnitDefinitions().At(uint(eUnit));
-    return info && info->IsCanTrain() &&
-           (info->GetCombat() > 0 || info->GetRangedCombat() > 0 || info->GetBombard() > 0) &&
-           !IsUnitUpgradeAvailable(eActor, eUnit) && Rules::Era::Get().GetEraOfPrereqs(eUnit) == player.GetEra();
-}
-
-// Linux XP2 RVA 0x2c984b0
-bool TrainUnitType::IsUnitUpgradeAvailable(PlayerTypes eActor, UnitTypes eUnit) const {
-    const auto& player = Context::Globals::GetPlayer(eActor);
-    const auto* info = Definitions::GetUnitDefinitions().At(uint(eUnit));
-    if (!info) return false;
-    for (const auto* link : info->GetUpgradeUnitCollection()) {
-        if (!link || !link->GetUpgradeUnitReference()) continue;
-        const auto index = link->GetUpgradeUnitReference()->GetCollectionIndex();
-        const auto* upgrade = Definitions::GetUnitDefinitions().At(index);
-        if (!upgrade) continue;
-        const auto* tech = upgrade->GetPrereqTechReference();
-        const bool hasTech = !tech || player.GetTechs().HasTech(TechTypes(tech->GetCollectionIndex()));
-        const auto* civic = upgrade->GetPrereqCivicReference();
-        const bool hasCivic = !civic || player.GetCulture().HasCivic(CivicTypes(civic->GetCollectionIndex()));
-        if (hasTech && hasCivic && player.GetUnits().CanEverTrain(UnitTypes(index))) return true;
-    }
-    return false;
-}
-
 } // namespace GameCore::Quests::Logic
 
 namespace GameCore::Quests::Logic {
@@ -141,18 +175,6 @@ void TrainUnitType::ReadParameterData(::Serialization::IStream & in, GameCore::Q
     int version;
     in >> version;
     data.m_iPrimaryParameter = Serialization::ReadHashToIndex(in, Definitions::GetUnitDefinitions());
-}
-
-// Linux XP2 RVA 0x2c98350
-void TrainUnitType::StartQuest_Impl(GameCore::Quests::QuestData & kQuestData, GameCore::PlayerTypes, GameCore::PlayerTypes eActor) {
-    Utilities::WeightedVector<UnitTypes, 1> candidates;
-    FindValidUnits(eActor, candidates);
-    if (candidates.size() <= 0) {
-        kQuestData.m_iPrimaryParameter = -1;
-        return;
-    }
-    Random::RandomNumberDelegate roll(Context::Globals::GetGame(), &Game::Instance::GetRandNum);
-    kQuestData.m_iPrimaryParameter = int(candidates.RemoveAtRandom(&roll, "Choosing random unit type for Train Unit quest"));
 }
 
 } // namespace GameCore::Quests::Logic
