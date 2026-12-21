@@ -1,4 +1,29 @@
 #include "GameCore/Unit/Operations/XP1/SpySiphonFunds.hpp"
+#include "GameCore/CivilizationLevelTypes.hpp"
+#include "GameCore/City/CManager.hpp"
+#include "GameCore/City/Districts.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/UnitOperation.hpp"
+#include "GameCore/Definitions/GetUnitDefinitions.hpp"
+#include "GameCore/Definitions/GetUnitOperationDefinitions.hpp"
+#include "GameCore/District/Instance.hpp"
+#include "GameCore/Map/Plot/CityAttributes.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/PlotCoord.hpp"
+#include "GameCore/Rules/Espionage/Functions.hpp"
+#include "GameCore/Rules/Espionage/Instance.hpp"
+#include "GameCore/Unit/Espionage.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "Data/TypedVariantMap.hpp"
+#include "Types/LinearAlloc/DefaultInline.hpp"
+#include "Types/LinearAlloc/DefaultInline.inl"
+#include "Types/Vector.hpp"
+#include "Types/Vector.inl"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "Platform/Memory.hpp"
 
@@ -24,6 +49,46 @@ UnitOperationTypes SpySiphonFunds::GetOperationType() {
 // Linux XP2 RVA 0x2dc0db0
 SpySiphonFunds::SpySiphonFunds() {
     m_uiOperationTypeHash = GetOperationHash();
+}
+
+// Linux XP2 RVA 0x2dc0de0
+bool SpySiphonFunds::CanStart(const GameCore::Unit::Instance * pkUnit,
+    const GameCore::Unit::Operations::Operation &, const GameCore::Map::Plot::Instance * pkPlot,
+    bool, GameCore::Unit::Operations::ResultsType * pkResults) const {
+    if (!pkUnit) return false;
+
+    const auto * pkUnitDefinition = GameCore::Definitions::GetUnitDefinitions().At(
+        static_cast<uint>(pkUnit->GetType()));
+    if (pkUnitDefinition && !pkUnitDefinition->IsSpy()) return false;
+    if (!pkUnit->GetLocation().IsValid()) return false;
+    if (!pkPlot->GetLocation().IsValid()) return false;
+    if (pkPlot->GetOwner() == pkUnit->GetOwner()) return false;
+    if (!pkPlot->IsCity()) return false;
+    if (GameCore::Context::Globals::GetPlayer(pkPlot->GetOwner()).GetDiplomacy().HasAllied(
+            pkUnit->GetOwner())) return false;
+    if (pkUnit->GetEspionage().GetOperation() != static_cast<GameCore::UnitOperationTypes>(-1)) return false;
+    if (GameCore::Context::Globals::GetPlayer(pkPlot->GetOwner()).GetLevel() ==
+        GameCore::CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE) return false;
+
+    const auto * pkCity = GameCore::City::CManager::GetCity(
+        pkPlot->GetCityAttributes().GetOwningCity());
+    const auto * pkOperationDefinition = GameCore::Definitions::GetUnitOperationDefinitions().Find(GetHash());
+    const auto * pkTargetDistrict = pkOperationDefinition->GetTargetDistrictReference();
+    if (!pkTargetDistrict) return false;
+    const auto districtType = static_cast<GameCore::DistrictTypes>(pkTargetDistrict->GetCollectionIndex());
+    if (!pkCity->GetDistricts().HasDistrict(districtType, true, true)) return false;
+    if (GameCore::Rules::Espionage::Get().IsRequiredDistrictContaminated(pkCity, districtType)) return false;
+
+    if (pkResults) {
+        ::Types::Vector<unsigned int,
+            ::Types::LinearAlloc::DefaultInline<unsigned int, 128, 51, 0>> plotIndices;
+        const auto * pkDistrict = pkCity->GetDistricts().GetDistrict(districtType, true);
+        if (GameCore::Rules::Espionage::Get().DoesPlayerHaveMissionUnderwayAt(
+                pkUnit->GetOwner(), GetOperationType(), pkDistrict->GetLocation())) return false;
+        plotIndices.push_back(pkDistrict->GetPlot()->GetIndex());
+        pkResults->SetVariant(0x7341ab55u, plotIndices.begin(), plotIndices.size());
+    }
+    return true;
 }
 
 } // namespace GameCore::Unit::Operations::XP1
