@@ -164,14 +164,23 @@ def stream_helpers(tree, homes, batch_size=32):
     declarations = set()
     with (tree / "free-functions.jsonl").open() as stream:
         for row in map(json.loads, stream):
-            name, sep, args = row["name"].partition("<")
-            if not sep or not row.get("rvas") or not name.startswith("Serialization::"):
+            if not row.get("rvas") or not row["name"].startswith("Serialization::"):
                 continue
-            function = name.removeprefix("Serialization::")
-            if function not in STREAM_HELPERS or "GameCore::AI::" in args:
+            name = row["name"].removeprefix("Serialization::")
+            if "GameCore::AI::" in name:
                 continue
             decl = spelling(row["decl"])
-            if not re.fullmatch(r"(?:int|bool|uint32|void) " + function + r"<[\w:,<> &]+>\([\w:,<> &*]+\);", decl):
+            function = name.partition("<")[0]
+            if name.startswith(("operator<<<", "operator>><")):
+                # Other operators can contain an IndexList as a nested argument.
+                if not re.search(r"\(Serialization::[IO]Stream & \w+, (?:const )?GameCore::IndexList<", decl):
+                    continue
+                prefix = r"Serialization::[IO]Stream & operator(?:<<|>>)"
+            elif function in STREAM_HELPERS:
+                prefix = r"(?:int|bool|uint32|void) " + function
+            else:
+                continue
+            if not re.fullmatch(prefix + r"<[\w:,<> &]+>\([\w:,<> &*]+\);", decl):
                 raise ValueError(f"unexpected serialization helper declaration {decl}")
             declarations.add(decl)
     ordered = sorted(declarations)
