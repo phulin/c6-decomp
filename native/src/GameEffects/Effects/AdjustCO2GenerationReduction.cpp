@@ -1,5 +1,5 @@
 #include "GameEffects/Effects/AdjustCO2GenerationReduction.hpp"
-#include "FixedPointT.hpp"
+#include "FixedPointT.inl"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Configuration/Game/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -10,6 +10,8 @@
 #include "GameCore/Definition/RandomEvent.hpp"
 #include "GameCore/Definition/Terrain.hpp"
 #include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/Utility.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Game/Fallout/Manager.hpp"
 #include "GameCore/Game/Instance.hpp"
@@ -26,6 +28,16 @@ const char * AdjustCO2GenerationReduction::GetTypeName() { return "EFFECT_ADJUST
 
 // Linux XP2 RVA 0x23ce300
 void AdjustCO2GenerationReduction::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23ce310
+bool AdjustCO2GenerationReduction::Initialize(const GameEffects::EffectParameters & parameters) {
+    GameEffects::ArgumentProcessor args(parameters);
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    const auto usage = args.GetStringValue("ResourceUsageType", "");
+    m_ResourceUsageType = GameCore::Definition::Utility::NameToResourceUsageType(
+        static_cast<int>(GameCore::Utilities::MakeHash(usage.c_str())));
+    return true;
+}
 
 // Linux XP2 RVA 0x23ce400
 bool AdjustCO2GenerationReduction::Apply(GameEffects::PlayerReference object) {
