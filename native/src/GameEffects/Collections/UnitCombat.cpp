@@ -60,7 +60,7 @@ bool UnitCombat::ObjectRelevant(const ModifierObjectReference& object) const {
 
 // Linux XP2 RVA 0x2343790
 void UnitCombat::OnCombatProposed(const ModifierObjectReference& object) {
-    AddItem(object);
+    SimpleCollection::AddItem(object);
 }
 
 } // namespace GameEffects::Collections
