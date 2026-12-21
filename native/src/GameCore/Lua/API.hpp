@@ -22,7 +22,8 @@ int lua_isnil(lua_State*, int);
 int lua_isstring(lua_State*, int);
 const char* lua_tostring(lua_State*, int);
 void* lua_touserdata(lua_State*, int);
-int lua_toboolean(lua_State*, int);
+// XP2 0x2773840 converts the HKS integer result to bool.
+bool lua_toboolean(lua_State*, int);
 lua_Integer lua_tointeger(lua_State*, int);
 lua_Number lua_tonumber(lua_State*, int);
 void lua_createtable(lua_State*, int, int);

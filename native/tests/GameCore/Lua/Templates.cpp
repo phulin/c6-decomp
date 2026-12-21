@@ -81,8 +81,8 @@ int lua_isstring(lua_State* L, int a) {
 void* lua_touserdata(lua_State* L, int a) {
     return symbol<decltype(&lua_touserdata)>("lua_touserdata")(L, a);
 }
-int lua_toboolean(lua_State* L, int a) {
-    return symbol<decltype(&lua_toboolean)>("lua_toboolean")(L, a);
+bool lua_toboolean(lua_State* L, int a) {
+    return symbol<int (*)(lua_State*, int)>("lua_toboolean")(L, a) != 0;
 }
 lua_Number lua_tonumber(lua_State* L, int a) {
     return symbol<decltype(&lua_tonumber)>("lua_tonumber")(L, a);
