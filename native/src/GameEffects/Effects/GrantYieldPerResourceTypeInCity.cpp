@@ -1,3 +1,8 @@
+#include "FixedPointT.inl"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/GrantYieldPerResourceTypeInCity.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -13,6 +18,25 @@ bool GameEffects::Effects::GrantYieldPerResourceTypeInCity::SupportsRemove() con
 }
 
 namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x236f4e0
+bool GrantYieldPerResourceTypeInCity::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_Resource = GameCore::ResourceTypes(
+        args.GetDefinitionIndex("ResourceType", GameCore::Definitions::GetResourceDefinitions(), UINT32_MAX));
+    m_Yield = GameCore::YieldTypes(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), UINT32_MAX));
+    m_Amount = args.GetNumericValue("Amount", 0).AsInt();
+    m_Improved = args.GetBooleanValue("Improved", false);
+    return true;
+}
+
+// Linux XP2 RVA 0x236f600
+bool GrantYieldPerResourceTypeInCity::Apply(GameEffects::CityReference object) {
+    const int amount = m_Amount * object->GetResources().CountLocalResourceTypes(m_Resource, m_Improved);
+    GameCore::Context::Globals::EditPlayer(object->GetOwner()).GrantYield(m_Yield, FixedPointT<8u>(amount));
+    return true;
+}
 
 // Linux XP2 RVA 0x236f4c0
 const char * GrantYieldPerResourceTypeInCity::GetTypeName() { return "EFFECT_GRANT_YIELD_PER_RESOURCE_IN_CITY"; }
