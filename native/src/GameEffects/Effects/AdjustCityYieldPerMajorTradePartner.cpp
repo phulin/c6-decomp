@@ -40,4 +40,10 @@ bool AdjustCityYieldPerMajorTradePartner::Apply(GameEffects::CityReference objec
     return true;
 }
 
+// Linux XP2 RVA 0x23497e0
+bool AdjustCityYieldPerMajorTradePartner::Remove(GameEffects::CityReference object) {
+    object->EditTrade().ChangeYieldPerMajorTradePartner(m_YieldType, m_Amount * GameCore::FixedPoint(-1));
+    return true;
+}
+
 } // namespace GameEffects::Effects
