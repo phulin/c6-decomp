@@ -65,11 +65,6 @@ void Trade::ChangeFreeTechBoostFirstTradingPostEachCiv(int iChange) {
     m_iFreeTechBoostFirstTradingPostEachCiv.edit() += iChange;
 }
 
-// Linux XP2 RVA 0x2422440
-void Trade::ChangeTradeRouteCapacityIncreaseOnMeeting(int iChange) {
-    m_iTradeRouteCapacityIncreaseOnMeeting.edit() += iChange;
-}
-
 // Linux XP2 RVA 0x2428c30
 void Trade::SetGainTilesEnRouteRadius(int iNewValue) {
     m_iGainTilesEnRouteRadius = iNewValue;
@@ -133,11 +128,6 @@ int Trade::GetFreeTechBoostFirstTradingPostEachCiv() const {
 // Linux XP2 RVA 0x2b98650
 int Trade::GetFreeCivicBoostFirstTradingPostEachCiv() const {
     return m_iFreeCivicBoostFirstTradingPostEachCiv.get();
-}
-
-// Linux XP2 RVA 0x2b98660
-int Trade::GetTradeRouteCapacityIncreaseOnMeeting() const {
-    return m_iTradeRouteCapacityIncreaseOnMeeting.get();
 }
 
 // Linux XP2 RVA 0x2c0d3a0
