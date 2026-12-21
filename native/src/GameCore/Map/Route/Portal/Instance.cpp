@@ -93,7 +93,8 @@ const GameCore::Map::Plot::Instance * Route::Portal::Instance::GetExitPlot(uint 
 void Route::Portal::Instance::AddExitAt(int iExitPlotIndex) {
     if (iExitPlotIndex < 0) return;
     for (int index : m_aExitPlots) if (index == iExitPlotIndex) return;
-    m_aExitPlots.push_back(iExitPlotIndex);
+    Route::Portal::Instance::ExitPlotVector::base_type & exitPlots = m_aExitPlots;
+    exitPlots.push_back(iExitPlotIndex);
 }
 
 // Linux XP2 RVA 0x2bcf5d0
@@ -130,7 +131,8 @@ bool Route::Portal::Instance::AddSourceAt(int iSourcePlot) {
     if (iSourcePlot == -1) return false;
     const auto it = std::find(m_aSourcePlots.begin(), m_aSourcePlots.end(), iSourcePlot);
     if (it != m_aSourcePlots.end()) return false;
-    m_aSourcePlots.push_back(iSourcePlot);
+    Route::Portal::Instance::SourcePlotVector::base_type & sourcePlots = m_aSourcePlots;
+    sourcePlots.push_back(iSourcePlot);
     return true;
 }
 
