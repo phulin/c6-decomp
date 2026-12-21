@@ -29,9 +29,12 @@ const char* UnitHasAbility::GetTypeName() {
 // Linux XP2 RVA 0x2396ed0
 RequirementState UnitHasAbility::Test() {
     const auto* view = GetSubject()->QueryInterface<IUnitInterface>();
-    const auto* unit = view ? view->GetUnit() : nullptr;
-    return unit && unit->HasAbility(m_AbilityType)
-        ? RequirementState::Met : RequirementState::NotMet;
+    if (view) {
+        const auto* unit = view->GetUnit();
+        if (unit && unit->HasAbility(m_AbilityType))
+            return RequirementState::Met;
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
