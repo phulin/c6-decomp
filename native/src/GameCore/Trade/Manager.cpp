@@ -423,8 +423,12 @@ int Manager::CheckRoadAlongPath(const PlotIndexArray & pathPlots) const {
         const auto id = static_cast<unsigned>(route);
         if (!routes.At(id)) continue;
         const int value = routes.At(id)->GetPlacementValue();
-        if (!found || value < minimum) minimum = value;
-        found = true;
+        if (!found) {
+            minimum = value;
+            found = true;
+        } else if (value < minimum) {
+            minimum = value;
+        }
     }
     return minimum;
 }
