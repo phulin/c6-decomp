@@ -1,20 +1,94 @@
 #include "GameCore/Diplomacy/Action/StatementResult.hpp"
+#include "Data/TypedVariant.hpp"
+#include "Data/TypedVariantMap.hpp"
 #include "Data/TypedVariantManager.hpp"
+#include "Data/TypedVariantVectorMap.hpp"
 #include "Data/VariantModifierType.hpp"
 #include "Data/VariantValueType.hpp"
+#include "GameCore/Context/Globals.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"
+#include "GameCore/Diplomacy/Statement/Instance.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Diplomacy::Action {
 
 // Linux XP2 RVA 0x2910df0
 bool StatementResult::IsValid() const { return true; }
 
+// Linux XP2 RVA 0x2910d40
+void StatementResult::Process() {
+    auto& fromPlayer = Context::Globals::GetPlayer(GetFromPlayer());
+    auto& toPlayer = Context::Globals::GetPlayer(GetToPlayer());
+    if (fromPlayer.GetID() == toPlayer.GetID()) return;
+
+    const auto* type = m_kStatement.FindVariant(0xbaef29beu);
+    if (!type) return;
+
+    auto* statement = Manager::Create(static_cast<Statement::Types::Type>(static_cast<uint>(*type)));
+    if (!statement) return;
+    statement->FromVariants(m_kStatement);
+    statement->ProcessResultAction();
+    delete statement;
+}
+
 // Linux XP2 RVA 0x2910e00
 bool StatementResult::TestProcess(::Data::TypedVariantMap* pkResults) const { return true; }
+
+// Linux XP2 RVA 0x2910c60
+void StatementResult::ToVariants(::Data::TypedVariantMap& kMap) const {
+    Instance::ToVariants(kMap);
+
+    ::Data::TypedVariant statementParameters;
+    if (auto* parameters = static_cast<::Data::TypedVariantVectorMap*>(
+            kMap.GetManager()->CreateVariantVectorMap(statementParameters)))
+        *parameters = m_kStatement;
+    kMap.SetVariant(0x99a197eeu, static_cast<::Data::TypedVariant&&>(statementParameters));
+}
+
+// Linux XP2 RVA 0x2910cf0
+void StatementResult::FromVariants(const ::Data::TypedVariantMap& kMap) {
+    Instance::FromVariants(kMap);
+    if (const auto* value = kMap.FindVariant(0x99a197eeu)) {
+        if (const auto* parameters = static_cast<const ::Data::TypedVariantVectorMap*>(*value))
+            m_kStatement = *parameters;
+    }
+}
 
 // Linux XP2 RVA 0x2910c20
 StatementResult::StatementResult(Types::Type eType)
     : Instance(eType) {}
+
+// Linux XP2 RVA 0x2910e10
+Instance* StatementResult::Create(Types::Type eStatementTypeID) {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_StatementResult.cpp",
+        94, 51, 0) StatementResult(eStatementTypeID);
+}
+
+// Linux XP2 RVA 0x2910e80
+StatementResult* StatementResult::Create(const Statement::Instance& kStatement) {
+    auto* action = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_StatementResult.cpp",
+        102, 51, 0) StatementResult(Types::Type::STATEMENT_RESULT);
+    action->SetFromPlayer(kStatement.GetFromPlayer());
+    action->SetToPlayer(kStatement.GetToPlayer());
+    kStatement.ToVariants(action->m_kStatement, nullptr);
+    return action;
+}
+
+// Linux XP2 RVA 0x2910f30
+StatementResult* StatementResult::Create(const Statement::ParameterMap& kMap) {
+    auto* action = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_StatementResult.cpp",
+        115, 51, 0) StatementResult(Types::Type::STATEMENT_RESULT);
+    if (const auto* fromPlayer = kMap.FindVariant(0x9c594affu))
+        action->SetFromPlayer(static_cast<PlayerTypes>(static_cast<int>(*fromPlayer)));
+    if (const auto* toPlayer = kMap.FindVariant(0x18383f56u))
+        action->SetToPlayer(static_cast<PlayerTypes>(static_cast<int>(*toPlayer)));
+    action->m_kStatement = kMap;
+    return action;
+}
 
 // Linux XP2 RVA 0x2911000
 void StatementResult::Register() {
