@@ -58,4 +58,13 @@ RequirementState PlayerHasPantheon::Test() {
     return RequirementState::NotMet;
 }
 
+// Linux XP2 RVA 0x2384e70
+void PlayerHasPantheon::OnCityChangedPantheon(
+    const GameEffects::CityReference & city,
+    const GameCore::BeliefTypes &,
+    const GameCore::BeliefTypes &) {
+    const auto * view = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (view && city->GetOwner() == view->GetPlayerId()) Invalidate();
+}
+
 } // namespace GameEffects::Requirements
