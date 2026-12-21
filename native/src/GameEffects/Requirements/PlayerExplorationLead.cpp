@@ -17,6 +17,10 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+
+#include <cstdlib>
 
 namespace GameEffects::Requirements {
 
@@ -25,6 +29,21 @@ const char * PlayerExplorationLead::GetTypeName() { return "REQUIREMENT_PLAYER_E
 
 // Linux XP2 RVA 0x237e760
 void PlayerExplorationLead::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x237e770
+bool PlayerExplorationLead::OnInitialize(const GameEffects::RequirementParameters& parameters) {
+    GameEffects::ArgumentProcessor args(parameters);
+    m_MinimumDelta = std::abs(
+        args.GetNumericValue("MinimumDelta", GameEffects::ArgumentNumeric(5)).AsInt());
+    m_ExplorationRatio = args.GetNumericValue(
+        "ExplorationRatio", GameEffects::ArgumentNumeric(0)).AsFloat();
+    m_OnPlayerTurnStartHandle = parameters.GameEffects.GetSignals().OnPlayerTurnStarted.Subscribe(
+        // Linux XP2 RVA 0x2400a50
+        [this](GameCore::Player::Instance* const& player) {
+            OnPlayerTurnStart(player);
+        });
+    return true;
+}
 
 // Linux XP2 RVA 0x237e900
 // Linux XP2 RVA 0x237e960
