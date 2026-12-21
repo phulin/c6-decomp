@@ -81,38 +81,44 @@ int TeamHasAncientRivalsVictory::GetPlayerID(const GameCore::Player::Instance* p
 // Linux XP2 RVA 0x2392dc0
 RequirementState TeamHasAncientRivalsVictory::Test() {
     const auto* context = GetContext()->QueryInterface<IGameInterface>();
-    if (!context) return RequirementState::NotMet;
-    const auto* subject = GetSubject()->QueryInterface<ITeamInterface>();
-    if (!subject) return RequirementState::NotMet;
-    const auto team = subject->GetTeam();
-    const auto* game = context->GetGame();
-    if (!game) return RequirementState::NotMet;
+    if (context) {
+        const auto* subject = GetSubject()->QueryInterface<ITeamInterface>();
+        if (subject) {
+            const auto team = subject->GetTeam();
+            const auto* game = context->GetGame();
+            if (game) {
+                const auto& teams = game->GetPlayerManager().GetTeamPlayersMap();
+                Victory::TeamScoreVec points;
+                Victory::CalculatePoints(points, teams, GetNumRevealedHexes);
+                Victory::CalculatePoints(points, teams, GetNumTilesPillaged);
+                Victory::CalculatePoints(points, teams, GetNumCivicsCompleted);
+                Victory::CalculatePoints(points, teams, GetNumWonders);
+                Victory::FilterByHighestScore(points);
+                if (Victory::ContainsTeam(points, team)) {
+                    if (points.size() == 1) return RequirementState::Met;
 
-    const auto& teams = game->GetPlayerManager().GetTeamPlayersMap();
-    Victory::TeamScoreVec points;
-    Victory::CalculatePoints(points, teams, GetNumRevealedHexes);
-    Victory::CalculatePoints(points, teams, GetNumTilesPillaged);
-    Victory::CalculatePoints(points, teams, GetNumCivicsCompleted);
-    Victory::CalculatePoints(points, teams, GetNumWonders);
-    Victory::FilterByHighestScore(points);
-    if (!Victory::ContainsTeam(points, team)) return RequirementState::NotMet;
-    if (points.size() == 1) return RequirementState::Met;
+                    Victory::TeamScoreVec scores;
+                    Victory::CalculatePoints(scores, points, GetScore);
+                    if (Victory::ContainsTeam(scores, team)) {
+                        if (points.size() == 1) return RequirementState::Met;
 
-    Victory::TeamScoreVec scores;
-    Victory::CalculatePoints(scores, points, GetScore);
-    if (!Victory::ContainsTeam(scores, team)) return RequirementState::NotMet;
-    if (points.size() == 1) return RequirementState::Met;
-    auto winner = GameCore::TeamTypes::NO_TEAM;
-    auto lowest = GameCore::PlayerTypes::NO_PLAYER;
-    for (const auto& row : scores) {
-        const auto* members = std::get<0>(row);
-        const auto id = Victory::FindLowestPlayerID(members);
-        if (winner == GameCore::TeamTypes::NO_TEAM || id < lowest) {
-            winner = GameCore::Context::Globals::GetPlayerManager().GetListTeamID(members);
-            lowest = id;
+                        auto winner = GameCore::TeamTypes::NO_TEAM;
+                        auto lowest = GameCore::PlayerTypes::NO_PLAYER;
+                        for (auto it = scores.begin(); it != scores.end(); ++it) {
+                            const auto* members = std::get<0>(*it);
+                            const auto id = Victory::FindLowestPlayerID(members);
+                            if (winner == GameCore::TeamTypes::NO_TEAM || id < lowest) {
+                                winner = GameCore::Context::Globals::GetPlayerManager().GetListTeamID(members);
+                                lowest = id;
+                            }
+                        }
+                        if (winner == team) return RequirementState::Met;
+                    }
+                }
+            }
         }
     }
-    return winner == team ? RequirementState::Met : RequirementState::NotMet;
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
