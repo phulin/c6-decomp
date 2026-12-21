@@ -1,12 +1,15 @@
 #include "GameCore/Player/ComponentID.hpp"
 #include "AutoVariableString.hpp"
 
+#include <cstring>
+
 namespace GameCore::Player {
 
 // Linux XP2 RVA 0x1fd0e20
 ComponentID::ComponentID(uint64 newBits)
-    : m_eOwner(static_cast<std::int16_t>(newBits)), m_eType(static_cast<std::int16_t>(newBits >> 16)),
-      m_nID(static_cast<IDType>(newBits >> 32)) {}
+{
+    std::memcpy(this, &newBits, sizeof(newBits));
+}
 
 // Linux XP2 RVA 0x1fd0e30
 GameCore::PlayerTypes ComponentID::GetPlayer() const { return PlayerTypes{m_eOwner}; }
@@ -48,7 +51,7 @@ bool ComponentID::IsInvalid() const {
 
 // Linux XP2 RVA 0x2697520
 ComponentID::ComponentID(const GameCore::Player::ComponentID * prhs)
-    : ComponentID() {
+    : m_eOwner(-1), m_eType(UNDEFINED), m_nID(INVALID_ID) {
     if (prhs) {
         m_eOwner = prhs->m_eOwner;
         m_eType = prhs->m_eType;
