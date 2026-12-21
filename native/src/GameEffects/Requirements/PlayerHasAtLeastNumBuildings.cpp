@@ -31,9 +31,11 @@ const char* PlayerHasAtLeastNumBuildings::GetTypeName() {
 
 // Linux XP2 RVA 0x237f8b0
 RequirementState PlayerHasAtLeastNumBuildings::Test() {
-    const auto* player = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
-    return player && player->GetStats().GetNumBuildingsOfType(m_eBuilding) >= m_Amount
-        ? RequirementState::Met : RequirementState::NotMet;
+    if (const auto* player = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer()) {
+        if (player->GetStats().GetNumBuildingsOfType(m_eBuilding) >= m_Amount)
+            return RequirementState::Met;
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
