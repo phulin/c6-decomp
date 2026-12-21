@@ -29,8 +29,8 @@ int Gold::GetMaxAmount() const {
     if (!Player::Manager::GetInstance().IsValid(m_eFromPlayer)) return 0;
     const auto& player = Player::Manager::GetInstance().GetPlayer(m_eFromPlayer);
     if (!GetDuration()) return player.GetTreasury().GetGoldBalance().AsInt();
-    const auto income = player.GetTreasury().GetGoldYield();
-    return (income - player.GetTreasury().GetTotalMaintenance()).AsInt();
+    return (player.GetTreasury().GetGoldYield() -
+            player.GetTreasury().GetTotalMaintenance()).AsInt();
 }
 
 // Linux XP2 RVA 0x2c706c0
@@ -39,8 +39,8 @@ void Gold::DoTransfer() {
         !Player::Manager::GetInstance().IsAlive(m_eToPlayer)) return;
     auto& from = Player::Manager::GetInstance().GetPlayer(m_eFromPlayer);
     auto& to = Player::Manager::GetInstance().GetPlayer(m_eToPlayer);
-    const int balance = from.GetTreasury().GetGoldBalance().AsInt();
-    const int payment = balance < m_iAmount ? from.GetTreasury().GetGoldBalance().AsInt() : m_iAmount;
+    const auto balance = from.GetTreasury().GetGoldBalance();
+    const int payment = balance.AsInt() < m_iAmount ? from.GetTreasury().GetGoldBalance().AsInt() : m_iAmount;
     from.EditTreasury().ChangeGoldBalance(FixedPointT<8>(static_cast<int>(0u - payment)));
     to.EditTreasury().ChangeGoldBalance(FixedPointT<8>(payment));
 }
