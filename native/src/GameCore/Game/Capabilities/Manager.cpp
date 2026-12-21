@@ -3,9 +3,15 @@
 #include "GameCore/Context/Instance.hpp"
 #include "GameCore/Game/Capabilities/InstanceComparator.hpp"
 #include <algorithm>
+#include "ASL/StdLib/Sort.inl"
+#include "Database/IDatabaseConnection1.hpp"
+#include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Game/Capabilities/Instance.hpp"
 #include "GameCore/Game/Capabilities/PlayerAllowances.hpp"
+#include "GameCore/Configuration/Game/Functions.hpp"
+#include "GameCore/Configuration/Game/Instance.hpp"
 #include "GameCore/Game/IInstance.hpp"
+#include "GameCore/Interfaces/IEngineUtility1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 
 namespace GameCore::Game::Capabilities {
@@ -18,6 +24,44 @@ bool Manager::HasCapability(const char * name) const {
 // Linux XP2 RVA 0x2965360
 Manager::Manager(::Database::IDatabaseConnection1* database) {
     Initialize(database);
+}
+
+// Linux XP2 RVA 0x29653b0
+void Manager::Initialize(::Database::IDatabaseConnection1* database) {
+    m_Capabilities.clear();
+    m_kSharedPlayerAllowances.clear();
+    if (database) {
+        const char* const szCountSQL = "SELECT Count(*) FROM GameCapabilities";
+        const char* const szSQL = "SELECT T.Hash FROM GameCapabilities GC INNER JOIN Types T on GC.GameCapability = T.Type";
+        Database::QueryPtr qCapabilityCount(database->Query(szCountSQL, -1));
+        Database::QueryPtr qManager(database->Query(szSQL, -1));
+        if (qCapabilityCount && qManager && qCapabilityCount->Step()) {
+            const int size = qCapabilityCount->GetInt(0);
+            m_Capabilities.reserve(size);
+            while (qManager->Step()) {
+                const uint uiHash = qManager->GetInt(0);
+                m_Capabilities.push_back(Instance(uiHash));
+            }
+        }
+        ASL::StdLib::Sort::sort(m_Capabilities.begin(), m_Capabilities.end());
+    }
+}
+
+// Linux XP2 RVA 0x2965530
+void Manager::IntializePlayerAllowances() {
+    GameCore::Interfaces::IEngineUtility1* pkIApp = Context::Globals::GetEngineUtility();
+    if (pkIApp) {
+        m_kSharedPlayerAllowances.clear();
+        PlayerAllowances kPlayerAllowances;
+        for (auto& kCapability : m_Capabilities) {
+            kPlayerAllowances.ClearTo(65, AllowanceTypes::Full);
+            for (PlayerTypes ePlayer : GameCore::Configuration::Game::GetInstance().GetParticipantsIDs()) {
+                AllowanceTypes eAllowance = pkIApp->GetCapabilityAllowance(ePlayer, kCapability.GetType());
+                kPlayerAllowances.Set(ePlayer, eAllowance);
+            }
+            kCapability.SetAllowances(GetSharedAllowance(kPlayerAllowances));
+        }
+    }
 }
 
 // Linux XP2 RVA 0x290deb0
@@ -45,6 +89,14 @@ bool Manager::HasCapability(uint32_t hash) const {
 // Linux XP2 RVA 0x2965730
 AllowanceTypes Manager::GetAllowance(PlayerTypes player, const char* name) const {
     return name ? GetAllowance(player, Utilities::MakeHash(name)) : AllowanceTypes::None;
+}
+
+// Linux XP2 RVA 0x2965760
+AllowanceTypes Manager::GetAllowance(PlayerTypes player, uint32_t hash) const {
+    const auto range = std::equal_range(m_Capabilities.begin(), m_Capabilities.end(), hash, InstanceComparator{});
+    if (range.first != range.second) return range.first->GetAllowance(player);
+    auto* engine = Context::Globals::GetEngineUtility();
+    return engine ? engine->GetCapabilityAllowance(player, hash) : AllowanceTypes::None;
 }
 
 // Linux XP2 RVA 0x29657c0
