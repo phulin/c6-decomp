@@ -7,8 +7,7 @@
 namespace GameEffects::Factories {
 
 // Linux XP2 template RequirementSetFactory.RequirementSetFactory
-template<class RequirementSet>
-RequirementSetFactory<RequirementSet>::RequirementSetFactory() = default;
+// Defaulted at its first declaration for value initialization.
 
 // Linux XP2 template RequirementSetFactory.Destroy
 template<class RequirementSet>

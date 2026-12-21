@@ -33,6 +33,14 @@ class RenderTest(unittest.TestCase):
         for t, n, default in fields:
             self.assertIn(f"{t} {n} = {default};", body)
 
+    def test_stateless_requirement_factories_are_value_initialized(self):
+        for name in ("RequirementFactory", "RequirementSetFactory"):
+            ctor = member("method", name, name + "();", rva=0x244cd90)
+            header = self.draw(record("GameEffects::Factories::" + name, ctor))
+            self.assertIn("// XP2 declaration 0x244cd90", header)
+            self.assertIn(name + "() = default;", header)
+            self.assertNotIn("= default;", self.draw(record("Other::" + name, ctor)))
+
     def test_final_requirement_accessors_preserve_interface_dispatch(self):
         getters = [member("method", name, f"virtual const Ref & {name}() const;", rva=rva)
                    for name, rva in (("GetContext", 0x233ad90), ("GetSubject", 0x2339b70))]
