@@ -41,6 +41,7 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Rules/Era/Functions.hpp"
 #include "GameCore/Rules/Era/Instance.hpp"
+#include "String/BasicT.inl"
 
 namespace GameCore::Game {
 
@@ -53,12 +54,18 @@ int Eras::PlayerScores::GetTotalScore() const {
 
 // Linux XP2 RVA 0x2994790
 int Eras::PlayerThresholds::GetGoldenAgeThreshold() const {
-    return ShiftAgeThreshold(iGoldenAgeBaseThreshold, vThresholdShifts);
+    unsigned total = iGoldenAgeBaseThreshold;
+    for (int shift : vThresholdShifts) total += shift;
+    const int result = static_cast<int>(total);
+    return result < 0 ? 0 : result;
 }
 
 // Linux XP2 RVA 0x29947e0
 int Eras::PlayerThresholds::GetDarkAgeThreshold() const {
-    return ShiftAgeThreshold(iDarkAgeBaseThreshold, vThresholdShifts);
+    unsigned total = iDarkAgeBaseThreshold;
+    for (int shift : vThresholdShifts) total += shift;
+    const int result = static_cast<int>(total);
+    return result < 0 ? 0 : result;
 }
 
 // Linux XP2 RVA 0x29962e0
@@ -99,7 +106,7 @@ int Eras::GetCurrentEraNumPlayersMoreAdvanced() const {
     for (const auto* player : Context::Globals::GetPlayerManager().GetAliveMajors()) {
         if (!player) continue;
         const auto era = player->GetEra();
-        if (era != GetCurrentEra() && Rules::Era::Get().GetMaxEra(GetCurrentEra(), era) == era)
+        if (GetCurrentEra() != era && Rules::Era::Get().GetMaxEra(GetCurrentEra(), era) == era)
             ++count;
     }
     return count;
@@ -158,13 +165,15 @@ void Eras::PlayerScores::Reset() {
 // Linux XP2 RVA 0x2994290
 ::String::Basic Eras::PlayerScores::GetLogString() const {
     if (vEraScores.size() != 22) return String::Basic("");
-    std::string result;
-    for (std::size_t i = 0; i < 22; ++i) {
-        result += std::to_string(vEraScores[i]);
-        result += ", ";
+    String::Basic result("");
+    String::Basic item("");
+    for (int i = 0; i < 22; ++i) {
+        item.Format("%d, ", vEraScores[i]);
+        result += item;
     }
-    result += std::to_string(GetTotalScore());
-    return String::Basic(result.c_str());
+    item.Format("%d", GetTotalScore());
+    result += item;
+    return result;
 }
 
 // Linux XP2 RVA 0x2994540
@@ -633,13 +642,16 @@ void Eras::Reset() {
 
 // Linux XP2 RVA 0x2996430
 int Eras::GetCurrentEraMinimumEndTurn() const {
-    if (GetCurrentEraStartTurn() < 0) return 0;
+    int endTurn = 0;
+    if (GetCurrentEraStartTurn() < 0) return endTurn;
     const auto* era = Definitions::GetEraDefinitions().At(static_cast<unsigned>(GetCurrentEra()));
-    if (!era) return 0;
+    if (!era) return endTurn;
     const auto* xp1 = Definitions::GetEra_XP1Definitions().Find(era->GetEraTypeHash());
-    if (!xp1 || !xp1->GetGameEraMinimumTurns().IsValid()) return 0;
-    const unsigned duration = Rules::Economic::Get().AdjustForGameSpeed(xp1->GetGameEraMinimumTurns().Get());
-    return static_cast<int>(GetCurrentEraStartTurn() + duration);
+    if (!xp1) return endTurn;
+    if (!xp1->GetGameEraMinimumTurns().IsValid()) return endTurn;
+    const int duration = Rules::Economic::Get().AdjustForGameSpeed(xp1->GetGameEraMinimumTurns().Get());
+    endTurn = GetCurrentEraStartTurn() + duration;
+    return endTurn;
 }
 
 // Linux XP2 RVA 0x29964f0
@@ -651,9 +663,10 @@ int Eras::GetCurrentEraMaximumEndTurn() const {
     const auto* era = Definitions::GetEraDefinitions().At(static_cast<unsigned>(GetCurrentEra()));
     if (!era) return GetParent()->GetGameEndTurn();
     const auto* xp1 = Definitions::GetEra_XP1Definitions().Find(era->GetEraTypeHash());
-    if (!xp1 || !xp1->GetGameEraMaximumTurns().IsValid()) return GetParent()->GetGameEndTurn();
-    const unsigned duration = Rules::Economic::Get().AdjustForGameSpeed(xp1->GetGameEraMaximumTurns().Get());
-    return static_cast<int>(GetCurrentEraStartTurn() + duration);
+    if (!xp1) return GetParent()->GetGameEndTurn();
+    if (!xp1->GetGameEraMaximumTurns().IsValid()) return GetParent()->GetGameEndTurn();
+    const int duration = Rules::Economic::Get().AdjustForGameSpeed(xp1->GetGameEraMaximumTurns().Get());
+    return GetCurrentEraStartTurn() + duration;
 }
 
 // Linux XP2 RVA 0x2998b70
