@@ -49,7 +49,7 @@ bool TeamCapturedCities::OnInitialize(const CollectionParameters& parameters) {
 void TeamCapturedCities::OnCityConquered(GameCore::PlayerTypes ePlayer, const GameCore::City::Instance* pCity) {
     auto& players = GameCore::Context::Globals::GetPlayerManager();
     const auto* player = players.GetValidPlayer(pCity->GetOwner());
-    if (player && player->GetTeam() == m_TeamId) AddItem(MakeObject(pCity));
+    if (player && player->GetTeam() == m_TeamId) SimpleCollection::AddItem(MakeObject(pCity));
 }
 
 } // namespace GameEffects::Collections
