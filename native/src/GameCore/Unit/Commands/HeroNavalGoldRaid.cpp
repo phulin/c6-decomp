@@ -15,6 +15,7 @@
 #include "GameCore/SharedParameters/SingleLocation.hpp"
 #include "GameCore/Unit/Commands/Command.hpp"
 #include "GameCore/Unit/Commands/Request.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/Unit/HealthModifiers.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Operations/Fortify.hpp"
@@ -34,12 +35,16 @@ void HeroNavalGoldRaid::Register() {
 
 // Linux XP2 RVA 0x2d87f80
 HeroNavalGoldRaid* HeroNavalGoldRaid::Create() {
-    return new HeroNavalGoldRaid();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Hero_NavalGoldRaid.cpp",
+        38, 51, 0) HeroNavalGoldRaid();
 }
 
 // Linux XP2 RVA 0x2d88840
 SharedParameters::InstanceRef HeroNavalGoldRaid::MakeParameters() const {
-    return SharedParameters::InstanceRef(new ClassParameters());
+    return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Hero_NavalGoldRaid.cpp",
+        210, 51, 0) ClassParameters());
 }
 
 // Linux XP2 RVA 0x2d88a80
