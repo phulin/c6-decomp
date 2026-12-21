@@ -39,6 +39,48 @@
 
 #include <sstream>
 
+namespace GameEffects::Objects {
+
+// Linux XP2 RVA 0x23edd30
+PlotYields::PlotYields(const GameCore::Map::Plot::Instance * plot,
+                      const GameCore::City::Instance * city,
+                      GameCore::ImprovementTypes improvementOverride)
+    : m_PlotYields(plot, city, improvementOverride) {}
+
+// Linux XP2 RVA 0x23ede40
+std::string PlotYields::GetTypeName() const {
+    return "LOC_MODIFIER_OBJECT_PLOT_YIELDS";
+}
+
+// Linux XP2 RVA 0x23ede80
+std::string PlotYields::GetName() const {
+    return "PlotYields";
+}
+
+// Linux XP2 RVA 0x23ee2d0
+const GameEffects::PlotReference PlotYields::GetPlot() const {
+    return const_cast<GameCore::Map::Plot::Instance *>(m_PlotYields.GetPlot());
+}
+
+// Linux XP2 RVA 0x23ee300
+const GameEffects::PlotIndex PlotYields::GetPlotIndex() const {
+    return m_PlotYields.GetPlotIndex();
+}
+
+// Linux XP2 RVA 0x23ee350
+const GameCore::PlayerTypes PlotYields::GetPlayerId() const {
+    const auto owner = m_PlotYields.GetPlot()->GetOwner();
+    const auto plot = m_PlotYields.GetPlot();
+    return owner == GameCore::PlayerTypes(-1) ? plot->GetImprovementOwner() : plot->GetOwner();
+}
+
+// Linux XP2 RVA 0x23ee400
+const GameCore::PlotCoord PlotYields::GetPlotLocation() const {
+    return m_PlotYields.GetPlotLocation();
+}
+
+} // namespace GameEffects::Objects
+
 // Linux XP2 RVA 0x23ee460
 bool GameEffects::Objects::PlotYields::IsFixedLocation() const {
     return true;
