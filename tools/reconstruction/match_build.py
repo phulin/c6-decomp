@@ -122,6 +122,15 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
         if (source.resolve().is_relative_to(ROOT / "native/src/GameEffects")
                 and "GameEffects.GetSignals(" in source.read_text()):
             context = ["-include", "GameEffects/Instance.cpp"]
+            # GetSignals (0x2329200) calls two inline pointer getters
+            # (0x1fcc320, 0x1fe3900). Their bodies let Clang prove that
+            # the signal lookup needs no unwind cleanup for a live
+            # argument processor (0x23b7960) or owner (0x233fe40).
+            body = source.read_text()
+            if "ArgumentProcessor " in body or re.search(r"\bauto owner = GetOwner\(\);", body):
+                for path in ("GameCore/Context/Globals.cpp", "GameCore/Game/Instance.cpp"):
+                    if path not in includes:
+                        context.extend(["-include", path])
         # _Definitions_XP2_All.cpp defines the SQL getters and their consumers
         # together (e.g. 0x21e7ca0 and 0x224a0a0). Expose their actual bodies
         # so the collection builder can see constant query strings.
