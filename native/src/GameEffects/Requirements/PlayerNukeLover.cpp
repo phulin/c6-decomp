@@ -11,6 +11,9 @@
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
 #include "GameCore/Player/Manager.hpp"
+#include "FixedPointT.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
 
 namespace GameEffects::Requirements {
 
@@ -19,6 +22,24 @@ const char * PlayerNukeLover::GetTypeName() { return "REQUIREMENT_PLAYER_NUKE_LO
 
 // Linux XP2 RVA 0x23882a0
 void PlayerNukeLover::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23882b0
+bool PlayerNukeLover::OnInitialize(const GameEffects::RequirementParameters & parameters) {
+    const GameEffects::ArgumentProcessor args(parameters);
+    m_iUsedNukeValue = args.GetNumericValue(
+        "UsedNukeValue", GameEffects::ArgumentNumeric(1)).AsInt();
+    m_iBuiltNukeValue = args.GetNumericValue(
+        "BuiltNukeValue", GameEffects::ArgumentNumeric(1)).AsInt();
+    m_iTotalScoreThreshold = args.GetNumericValue(
+        "TotalScoreThreshold", GameEffects::ArgumentNumeric(0)).AsInt();
+    m_bBelowThreshold = args.GetBooleanValue("BelowThreshold", false);
+    m_OnTurnStartedHandle = parameters.GameEffects.GetSignals().OnPlayerTurnStarted.Subscribe(
+        // Linux XP2 RVA 0x2404d00
+        [this](GameCore::Player::Instance * player) {
+            OnTurnStarted(player);
+        });
+    return true;
+}
 
 // Linux XP2 RVA 0x23884c0
 // Linux XP2 RVA 0x2388520
