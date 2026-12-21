@@ -1,8 +1,10 @@
 #include "GameEffects/Requirements/PlayerHasMostWMDCityHits.hpp"
 #include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Game/Signals.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Processor.hpp"
 #include "GameCore/Player/Stats.hpp"
+#include "GameCore/Message/Signal.inl"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/RequirementParameters.hpp"
@@ -11,6 +13,7 @@
 #include "GameEffects/IGameInterface.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
+#include <utility>
 
 namespace GameEffects::Requirements {
 
@@ -35,6 +38,53 @@ void PlayerHasMostWMDCityHits::OnWMDDirectCityHitsChanged(const GameCore::Player
 PlayerHasMostWMDCityHits::~PlayerHasMostWMDCityHits() {
     m_OnGameTurnIncrementedEventHandle.Unsubscribe();
     m_OnWMDDirectCityHitsChangedEventHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x2384820
+bool PlayerHasMostWMDCityHits::OnInitialize(const GameEffects::RequirementParameters& parameters) {
+    const GameEffects::ArgumentProcessor arguments(parameters);
+    m_minHitsRequired = arguments.GetNumericValue("MinHitsRequired", FixedPointT<8>(0));
+
+    m_OnGameTurnIncrementedEventHandle = parameters.GameEffects.GetSignals().OnGameTurnStarted.Subscribe(
+        // Linux XP2 RVA 0x2403790
+        [this](const int&) {
+            OnGameTurnStarted();
+        });
+    m_OnWMDDirectCityHitsChangedEventHandle = parameters.GameEffects.GetSignals().OnWMDCityHitsChanged.Subscribe(
+        // Linux XP2 RVA 0x2403870
+        [this](const GameCore::Player::Instance* player, int) {
+            OnWMDDirectCityHitsChanged(player);
+        });
+    return true;
+}
+
+// Linux XP2 RVA 0x23846e0
+bool PlayerHasMostWMDCityHits::CheckWMDHitCount(
+    int& subjectHits, PlayerInstancePtrVec& tiedPlayers) const {
+    const auto* context = GetContext()->QueryInterface<IGameInterface>();
+    if (!context) return false;
+    const auto& object = GetSubject();
+    const auto* subject = object->QueryInterface<IPlayerInterface>();
+    if (!subject) subject = object->QueryInterface<IPlayerInterface>();
+    if (!subject) return false;
+    const auto* game = context->GetGame();
+    if (!game) return false;
+
+    const auto* player = subject->GetPlayer();
+    const auto id = player->GetID();
+    subjectHits = player->GetStats().GetWMDCityHits();
+    if (subjectHits < m_minHitsRequired.AsInt()) return false;
+
+    const auto& players = game->GetPlayerManager().GetAliveMajors();
+    auto it = players.begin();
+    const auto end = players.end();
+    for (; it != end; ++it) {
+        if ((*it)->GetID() == id) continue;
+        const int otherHits = (*it)->GetStats().GetWMDCityHits();
+        if (otherHits > subjectHits) return false;
+        if (otherHits == subjectHits) tiedPlayers.push_back(std::move(*it));
+    }
+    return true;
 }
 
 // Linux XP2 RVA 0x2384a80
