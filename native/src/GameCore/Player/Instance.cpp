@@ -147,13 +147,11 @@ GameCore::Player::WMDs & Instance::EditWMDs() {
 
 // Linux XP2 RVA 0x24245b0
 GameCore::Player::Heroes & Instance::EditHeroes() {
-    if (!m_pkHeroes) throw std::logic_error("missing player heroes component");
     return *m_pkHeroes;
 }
 
 // Linux XP2 RVA 0x265a690
 const GameCore::Player::Heroes & Instance::GetHeroes() const {
-    if (!m_pkHeroes) throw std::logic_error("missing player heroes component");
     return *m_pkHeroes;
 }
 
@@ -1094,10 +1092,12 @@ void Instance::RemoveSpecialAllowedImprovement(ImprovementTypes eImprovement) {
 
 // Linux XP2 RVA 0x2b32860
 ::Types::Vector<PlunderTypes, ::Types::LinearAlloc::Default<1, 0> > Instance::GetAdditionalPillagingPlunderTypesImprovement(ImprovementTypes eImprovement) const {
+    const auto& entries = m_aPillageAdditionals.get();
+    const int count = static_cast<int>(entries.size());
     ::Types::Vector<PlunderTypes, ::Types::LinearAlloc::Default<1, 0>> result;
-    for (const auto& row : m_aPillageAdditionals.get()) {
-        if (row.m_eImprovementType == eImprovement) {
-            result.push_back(row.m_ePlunderType);
+    for (int i = 0; i < count; ++i) {
+        if (entries.at(i).m_eImprovementType == eImprovement) {
+            result.push_back(entries.at(i).m_ePlunderType);
         }
     }
     return result;
@@ -1105,10 +1105,12 @@ void Instance::RemoveSpecialAllowedImprovement(ImprovementTypes eImprovement) {
 
 // Linux XP2 RVA 0x2b328f0
 ::Types::Vector<PlunderTypes, ::Types::LinearAlloc::Default<1, 0> > Instance::GetAdditionalPillagingPlunderTypesDistrict(DistrictTypes eDistrict) const {
+    const auto& entries = m_aPillageAdditionals.get();
+    const int count = static_cast<int>(entries.size());
     ::Types::Vector<PlunderTypes, ::Types::LinearAlloc::Default<1, 0>> result;
-    for (const auto& row : m_aPillageAdditionals.get()) {
-        if (row.m_eDistrictType == eDistrict) {
-            result.push_back(row.m_ePlunderType);
+    for (int i = 0; i < count; ++i) {
+        if (entries.at(i).m_eDistrictType == eDistrict) {
+            result.push_back(entries.at(i).m_ePlunderType);
         }
     }
     return result;
@@ -1116,10 +1118,12 @@ void Instance::RemoveSpecialAllowedImprovement(ImprovementTypes eImprovement) {
 
 // Linux XP2 RVA 0x2b32980
 ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> > Instance::GetAdditionalPillagingAmountImprovement(ImprovementTypes eImprovement, PlunderTypes ePlunderType) const {
+    const auto& entries = m_aPillageAdditionals.get();
+    const int count = static_cast<int>(entries.size());
     ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>> result;
-    for (const auto& row : m_aPillageAdditionals.get()) {
-        if (row.m_eImprovementType == eImprovement && row.m_ePlunderType == ePlunderType) {
-            result.push_back(row.m_iAmount);
+    for (int i = 0; i < count; ++i) {
+        if (entries.at(i).m_eImprovementType == eImprovement && entries.at(i).m_ePlunderType == ePlunderType) {
+            result.push_back(entries.at(i).m_iAmount);
         }
     }
     return result;
@@ -1127,10 +1131,12 @@ void Instance::RemoveSpecialAllowedImprovement(ImprovementTypes eImprovement) {
 
 // Linux XP2 RVA 0x2b32a30
 ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> > Instance::GetAdditionalPillagingAmountDistrict(DistrictTypes eDistrict, PlunderTypes ePlunderType) const {
+    const auto& entries = m_aPillageAdditionals.get();
+    const int count = static_cast<int>(entries.size());
     ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>> result;
-    for (const auto& row : m_aPillageAdditionals.get()) {
-        if (row.m_eDistrictType == eDistrict && row.m_ePlunderType == ePlunderType) {
-            result.push_back(row.m_iAmount);
+    for (int i = 0; i < count; ++i) {
+        if (entries.at(i).m_eDistrictType == eDistrict && entries.at(i).m_ePlunderType == ePlunderType) {
+            result.push_back(entries.at(i).m_iAmount);
         }
     }
     return result;
@@ -1245,24 +1251,18 @@ void Instance::RemoveSpecialAllowedProject(ProjectTypes project) {
     for (auto& city : EditCities()) city.EditBuildQueue().RemoveProject(project);
 }
 
-namespace Detail {
-bool RemoveChopEntry(const ChopFeatureBehavior& entry, FeatureTypes feature, bool ban, YieldTypes yield) {
-    return entry.m_eFeatureType == feature && (entry.m_bBan == ban || entry.m_eYield == yield);
-}
-
-bool RemovePillageEntry(const AdditionalPillaging& entry, PlunderTypes plunder, ImprovementTypes improvement,
-                        DistrictTypes district, int amount) {
-    return entry.m_ePlunderType == plunder && entry.m_eImprovementType == improvement &&
-           entry.m_eDistrictType == district && entry.m_iAmount == amount;
-}
-} // namespace Detail
-
 // Linux XP2 RVA 0x2b32260
 void Instance::RemoveChopFeatureBehavior(FeatureTypes feature, bool ban, YieldTypes yield) {
     auto previous = m_aChopBehaviors.get();
     m_aChopBehaviors.edit().clear();
-    for (const auto& entry : previous)
-        if (!Detail::RemoveChopEntry(entry, feature, ban, yield)) m_aChopBehaviors.edit().push_back(entry);
+    for (const auto& entry : previous) {
+        if (entry.m_eFeatureType == feature) {
+            if (entry.m_bBan != ban && entry.m_eYield != yield)
+                m_aChopBehaviors.edit().push_back(entry);
+        } else {
+            m_aChopBehaviors.edit().push_back(entry);
+        }
+    }
 }
 
 // Linux XP2 RVA 0x2b32770
@@ -1270,12 +1270,14 @@ void Instance::RemoveAdditionalPillaging(PlunderTypes plunder, ImprovementTypes 
                                          DistrictTypes district, int amount) {
     auto previous = m_aPillageAdditionals.get();
     m_aPillageAdditionals.edit().clear();
-    bool removed = false;
+    bool removeFirst = true;
     for (const auto& entry : previous) {
-        if (!removed && Detail::RemovePillageEntry(entry, plunder, improvement, district, amount))
-            removed = true;
-        else
+        if (removeFirst && entry.m_ePlunderType == plunder && entry.m_eImprovementType == improvement &&
+            entry.m_eDistrictType == district && entry.m_iAmount == amount) {
+            removeFirst = false;
+        } else {
             m_aPillageAdditionals.edit().push_back(entry);
+        }
     }
 }
 
