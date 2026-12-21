@@ -33,10 +33,14 @@ const char* PlayerIsNotWarmonger::GetTypeName() {
 RequirementState PlayerIsNotWarmonger::Test() {
     const auto& observer = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer()->GetDiplomacy();
     const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
-    for (const auto* major : GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
-        if (observer.HasMet(major->GetID()) &&
-            major->GetDiplomacy().GetWarmongerModifierWith(subject->GetID()) != 0)
-            return RequirementState::NotMet;
+    const auto& majors = GameCore::Player::Manager::GetInstance().GetAliveMajors();
+    auto major = majors.begin();
+    const auto end = majors.end();
+    for (; major != end; ++major) {
+        if (observer.HasMet((*major)->GetID())) {
+            if ((*major)->GetDiplomacy().GetWarmongerModifierWith(subject->GetID()) != 0)
+                return RequirementState::NotMet;
+        }
     }
     return RequirementState::Met;
 }
