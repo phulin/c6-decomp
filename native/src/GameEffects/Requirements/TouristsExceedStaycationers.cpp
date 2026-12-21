@@ -54,4 +54,28 @@ RequirementState TouristsExceedStaycationers::Test() {
     return RequirementState::NotMet;
 }
 
+// Linux XP2 RVA 0x2395db0
+bool TouristsExceedStaycationers::GetProgress(int& current, int& total) const {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (!context || !subject) return false;
+
+    if (!subject->GetPlayer()->IsMajor() ||
+        context->GetPlayer()->GetID() == subject->GetPlayer()->GetID()) {
+        current = 1;
+        total = 1;
+    } else {
+        current = context->GetPlayer()->GetCulture().GetTouristsTo();
+        total = subject->GetPlayer()->GetCulture().GetStaycationers();
+    }
+    if (current > total) current = total;
+    return true;
+}
+
+// Linux XP2 RVA 0x2395ea0
+void TouristsExceedStaycationers::OnPlayerTurnStarted(const GameEffects::PlayerReference& player) {
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (subject && player->IsMajor()) Invalidate();
+}
+
 } // namespace GameEffects::Requirements
