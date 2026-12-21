@@ -16,7 +16,6 @@ enum class VariantValueType : short;
 // Civ6 VA 0x395f070 constructs the base then calls the EASTL map
 // constructor at 0x3961ff0. XP2 Data_Variant.h:1239,1305,1310 and
 // the iterator and assignment DIEs supply the inline declarations.
-// Virtual methods after RemoveVariant are still partial.
 class TypedVariantMap : public TypedVariantKeyedContainer {
 public:
     TypedVariantMap();
@@ -24,13 +23,6 @@ public:
     TypedVariantMap(const TypedVariantMap&);
     TypedVariantMap(TypedVariantMap&&);
     ~TypedVariantMap() override;
-    // XP2 PLT 0x1eeaae0. Return type follows TypedVariant::Serialize.
-    void Serialize(::Serialization::OStream&, VariantSerializationOptions) const;
-    virtual void Clear(const ::Types::ArrayMap<unsigned, bool, 128, 1, 0, Platform::StaticHeapAllocator>* filter);
-    // Imported at XP2 PLT 0x1e73580. Callers pass a null filter and false.
-    void Copy(const TypedVariantMap& source,
-              const ::Types::ArrayMap<unsigned, bool, 128, 1, 0, Platform::StaticHeapAllocator>* filter,
-              bool flag);
     // XP2 declaration 0x27bde50
     VariantContainerTypes GetType() const override;
     void SetManager(VariantManager*) override;
@@ -77,14 +69,31 @@ public:
     template<class T>
     TypedVariant* SetVariant(unsigned int key, const T* value, unsigned int count,
                              VariantValueType type, unsigned int flags);
+    TypedVariant* CreateVariant(unsigned int, VariantValueType, VariantModifierType) override;
+    TypedVariant* CreateVariantType(unsigned int, VariantValueType) override;
+    TypedVariant* CreateRegisteredVariant(unsigned int) override;
+    void Clear(const KeyFilter*) override;
+    void Copy(const TypedVariantVectorMap&, const KeyFilter*, bool) override;
+    void Copy(const TypedVariantMap&, const KeyFilter*, bool) override;
+    void Copy(const TypedVariantKeyedContainer&, const KeyFilter*, bool) override;
+    TypedVariant* Copy(unsigned int, const TypedVariant*) override;
+    void MoveFrom(TypedVariantVectorMap&, KeyFilter*, bool) override;
+    void MoveFrom(TypedVariantMap&, KeyFilter*, bool) override;
+    void MoveFrom(TypedVariantKeyedContainer&, KeyFilter*, bool) override;
+    TypedVariant* MoveFrom(unsigned int, TypedVariant*) override;
     // XP2 declaration 0x270bb50
-    virtual TypedVariantMap& operator=(const TypedVariantMap&);
+    TypedVariantMap& operator=(const TypedVariantMap&) override;
     // XP2 declaration 0x2693db0
-    virtual TypedVariantMap& operator=(TypedVariantMap&&);
+    TypedVariantMap& operator=(TypedVariantMap&&) override;
     // XP2 declaration 0x2d4b280
-    virtual TypedVariantMap& operator=(const TypedVariantVectorMap&);
+    TypedVariantMap& operator=(const TypedVariantVectorMap&) override;
+    TypedVariantMap& operator=(TypedVariantVectorMap&&) override;
+    TypedVariantMap& operator=(const TypedVariantKeyedContainer&) override;
+    TypedVariantMap& operator=(TypedVariantKeyedContainer&&) override;
     // XP2 declaration 0x27754c0
-    virtual unsigned int GetSize() const;
+    unsigned int GetSize() const override;
+    bool Validate() const override;
+    void Serialize(::Serialization::OStream&, VariantSerializationOptions) const override;
 
     using const_iterator = eastl::map<unsigned int, TypedVariant>::const_iterator;
     // XP2 declaration 0x27248d0

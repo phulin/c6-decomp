@@ -2,8 +2,10 @@
 
 #include "Data/VariantContainer.hpp"
 #include "Data/TypedVariantManager.hpp"
+#include "Data/VariantSerializationOptions.hpp"
+#include "Platform/StaticHeapAllocator.hpp"
 
-namespace Serialization { class IStream; }
+namespace Serialization { class IStream; class OStream; }
 
 namespace Data {
 
@@ -15,8 +17,9 @@ enum class VariantValueType : short;
 
 // Civ6 VA 0x3961fd0 constructs VariantContainer and installs a new
 // vptr. Both map constructors start their storage at 0x28.
-// Prefix through RemoveVariant (+0x148) from the concrete map vtable
-// at 0x53b3680. Pointer and reference return types are inferred.
+// Virtual order from 0x53b3ec0 and the concrete tables at 0x53b3680
+// and 0x53b39e0. Return types without XP2 DIEs are inferred.
+// KeyFilter names the exact template type in the host symbols.
 class TypedVariantKeyedContainer : public VariantContainer {
 public:
     TypedVariantKeyedContainer();
@@ -55,8 +58,33 @@ public:
     virtual TypedVariant* SetVariant(unsigned int, TypedVariant const&) = 0;
     virtual TypedVariant* SetVariant(unsigned int, TypedVariant&&) = 0;
     virtual bool RemoveVariant(unsigned int) = 0;
+    using KeyFilter = ::Types::ArrayMap<unsigned, bool, 128, 1, 0, Platform::StaticHeapAllocator>;
+    virtual TypedVariant* CreateVariant(unsigned int, VariantValueType, VariantModifierType) = 0;
+    virtual TypedVariant* CreateVariantType(unsigned int, VariantValueType) = 0;
+    virtual TypedVariant* CreateRegisteredVariant(unsigned int) = 0;
+    virtual void Clear(const KeyFilter*) = 0;
+    virtual void Copy(const TypedVariantVectorMap&, const KeyFilter*, bool) = 0;
+    virtual void Copy(const TypedVariantMap&, const KeyFilter*, bool) = 0;
+    virtual void Copy(const TypedVariantKeyedContainer&, const KeyFilter*, bool) = 0;
+    virtual TypedVariant* Copy(unsigned int, const TypedVariant*) = 0;
+    virtual void MoveFrom(TypedVariantVectorMap&, KeyFilter*, bool) = 0;
+    virtual void MoveFrom(TypedVariantMap&, KeyFilter*, bool) = 0;
+    virtual void MoveFrom(TypedVariantKeyedContainer&, KeyFilter*, bool) = 0;
+    virtual TypedVariant* MoveFrom(unsigned int, TypedVariant*) = 0;
+    virtual TypedVariantKeyedContainer& operator=(const TypedVariantMap&) = 0;
+    virtual TypedVariantKeyedContainer& operator=(TypedVariantMap&&) = 0;
+    virtual TypedVariantKeyedContainer& operator=(const TypedVariantVectorMap&) = 0;
+    virtual TypedVariantKeyedContainer& operator=(TypedVariantVectorMap&&) = 0;
+    virtual TypedVariantKeyedContainer& operator=(const TypedVariantKeyedContainer&) = 0;
+    virtual TypedVariantKeyedContainer& operator=(TypedVariantKeyedContainer&&) = 0;
+    virtual unsigned int GetSize() const = 0;
+    virtual bool Validate() const = 0;
     // XP2 PLT 0x1f927b0. ExecuteScript reads with a null manager.
-    void Unserialize(::Serialization::IStream&, TypedVariantManager*);
+    virtual void Unserialize(::Serialization::IStream&, TypedVariantManager*);
+    virtual void Serialize(::Serialization::OStream&, VariantSerializationOptions) const = 0;
+    virtual void SerializeHeader(::Serialization::OStream&, VariantSerializationOptions) const;
+    virtual void SerializeMember(::Serialization::OStream&, unsigned int, const TypedVariant&,
+                                 VariantSerializationOptions) const;
 };
 
 static_assert(sizeof(TypedVariantKeyedContainer) == 0x28);

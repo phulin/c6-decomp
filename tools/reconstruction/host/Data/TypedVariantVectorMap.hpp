@@ -10,8 +10,7 @@ enum class VariantValueType : short;
 
 // Civ6 VA 0x395e7dc allocates 0x48 bytes. At 0x3964b20 the constructor
 // initializes the keyed base then calls the exact vector constructor
-// at 0x3966d40. As for TypedVariantMap the virtual list is partial,
-// so it does not reproduce later dispatch offsets.
+// at 0x3966d40.
 class TypedVariantVectorMap : public TypedVariantKeyedContainer {
 public:
     TypedVariantVectorMap();
@@ -54,12 +53,30 @@ public:
     // XP2 declaration 0x291a370
     template<class T>
     TypedVariant* SetVariant(unsigned int key, const T& value, VariantValueType type, unsigned int flags);
+    TypedVariant* CreateVariant(unsigned int, VariantValueType, VariantModifierType) override;
+    TypedVariant* CreateVariantType(unsigned int, VariantValueType) override;
+    TypedVariant* CreateRegisteredVariant(unsigned int) override;
+    void Clear(const KeyFilter*) override;
+    void Copy(const TypedVariantVectorMap&, const KeyFilter*, bool) override;
+    void Copy(const TypedVariantMap&, const KeyFilter*, bool) override;
+    void Copy(const TypedVariantKeyedContainer&, const KeyFilter*, bool) override;
+    TypedVariant* Copy(unsigned int, const TypedVariant*) override;
+    void MoveFrom(TypedVariantVectorMap&, KeyFilter*, bool) override;
+    void MoveFrom(TypedVariantMap&, KeyFilter*, bool) override;
+    void MoveFrom(TypedVariantKeyedContainer&, KeyFilter*, bool) override;
+    TypedVariant* MoveFrom(unsigned int, TypedVariant*) override;
+    TypedVariantVectorMap& operator=(const TypedVariantMap&) override;
+    TypedVariantVectorMap& operator=(TypedVariantMap&&) override;
     // XP2 declaration 0x2911080
-    virtual TypedVariantVectorMap& operator=(const TypedVariantVectorMap&);
+    TypedVariantVectorMap& operator=(const TypedVariantVectorMap&) override;
+    TypedVariantVectorMap& operator=(TypedVariantVectorMap&&) override;
     // XP2 declaration 0x2d2e740
-    virtual TypedVariantVectorMap& operator=(const TypedVariantKeyedContainer&);
+    TypedVariantVectorMap& operator=(const TypedVariantKeyedContainer&) override;
+    TypedVariantVectorMap& operator=(TypedVariantKeyedContainer&&) override;
     // XP2 declaration 0x291b290
-    virtual unsigned int GetSize() const;
+    unsigned int GetSize() const override;
+    bool Validate() const override;
+    void Serialize(::Serialization::OStream&, VariantSerializationOptions) const override;
 
 private:
     eastl::vector<KeyedTypedVariant> entries; // 0x28, inferred name and access
