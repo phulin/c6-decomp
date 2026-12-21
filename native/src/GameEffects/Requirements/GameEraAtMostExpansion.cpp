@@ -41,8 +41,9 @@ const char* GameEraAtMostExpansion::GetTypeName() {
 RequirementState GameEraAtMostExpansion::Test() {
     const auto eEra = GameCore::Game::Eras::Get().GetCurrentEra();
     const auto* era = GameCore::Definitions::GetEraDefinitions().At(static_cast<unsigned>(eEra));
-    return era && era->GetChronologyIndex() <= m_maxGameEraChronIndex
-        ? RequirementState::AlwaysMet : RequirementState::NotMet;
+    if (era && m_maxGameEraChronIndex >= era->GetChronologyIndex())
+        return RequirementState::AlwaysMet;
+    return RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23b5280
