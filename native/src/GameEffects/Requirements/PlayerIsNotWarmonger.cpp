@@ -7,11 +7,14 @@
 #include "GameCore/Player/Stats.hpp"
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/RequirementSystem.hpp"
+#include "GameEffects/Instance.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
 #include "GameCore/Player/Manager.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
 
 namespace GameEffects::Requirements {
 
@@ -29,6 +32,18 @@ const char* PlayerIsNotWarmonger::GetTypeName() {
     return "REQUIREMENT_PLAYER_IS_NOT_WARMONGER";
 }
 
+// Linux XP2 RVA 0x2386840
+bool PlayerIsNotWarmonger::OnInitialize(const GameEffects::RequirementParameters& parameters) {
+    const std::weak_ptr<PlayerIsNotWarmonger> weak =
+        std::static_pointer_cast<PlayerIsNotWarmonger>(shared_from_this());
+    const auto onPlayerTurnStarted = [weak](GameCore::Player::Instance* const& player) {
+        if (const auto self = weak.lock()) self->OnPlayerTurnStart(player);
+    };
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnPlayerTurnStartHandle = signals.OnPlayerTurnStarted.Subscribe(onPlayerTurnStarted);
+    return true;
+}
+
 // Linux XP2 RVA 0x2386a90
 RequirementState PlayerIsNotWarmonger::Test() {
     const auto& observer = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer()->GetDiplomacy();
@@ -43,6 +58,13 @@ RequirementState PlayerIsNotWarmonger::Test() {
         }
     }
     return RequirementState::Met;
+}
+
+// Linux XP2 RVA 0x2386b70
+void PlayerIsNotWarmonger::OnPlayerTurnStart(const GameEffects::PlayerReference& player) {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    if (subject && subject->GetID() == player->GetID()) Invalidate();
 }
 
 } // namespace GameEffects::Requirements
