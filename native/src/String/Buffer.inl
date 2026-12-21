@@ -5,8 +5,46 @@
 
 #include <cstring>
 #include <string>
+#include <type_traits>
 
 namespace String {
+
+// XP2 0x2c6a040 in Deal_Instance.cpp. Each translation unit has a
+// local copy of the character-count helper.
+static std::size_t Length(const char* text) {
+    return std::strlen(text);
+}
+
+// Linux XP2 RVA 0x2c6af90
+template<unsigned N, Encoding E>
+Buffer<N, E>::Writer::Writer(Buffer* buffer) : m_pBuffer(buffer) {}
+
+// Linux XP2 RVA 0x2c6a3c0
+template<unsigned N, Encoding E>
+Buffer<N, E>::Writer::operator CharType*() {
+    return m_pBuffer->m_szBuffer;
+}
+
+// Linux XP2 RVA 0x2a46bd0
+template<unsigned N, Encoding E>
+typename Buffer<N, E>::CharType* Buffer<N, E>::Writer::GetBuffer() {
+    return m_pBuffer->m_szBuffer;
+}
+
+// Linux XP2 RVA 0x2c6a3e0
+template<unsigned N, Encoding E>
+Buffer<N, E>::Writer::~Writer() {
+    if constexpr (std::is_same<CharType, char>::value)
+        m_pBuffer->m_uiLength = static_cast<uint32>(Length(m_pBuffer->m_szBuffer));
+    else
+        m_pBuffer->m_uiLength = static_cast<uint32>(std::char_traits<CharType>::length(m_pBuffer->m_szBuffer));
+}
+
+// Linux XP2 RVA 0x2c6a3b0
+template<unsigned N, Encoding E>
+typename Buffer<N, E>::Writer Buffer<N, E>::GetBufferWriter() {
+    return Writer(this);
+}
 
 // Linux XP2 RVA 0x2694840
 template<unsigned N, Encoding E>

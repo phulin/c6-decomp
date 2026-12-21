@@ -142,6 +142,16 @@ void fixed_buffers() {
     buffer = copy;
     copy = "a";
     assert(std::strcmp(buffer, "abcd") == 0);
+    {
+        auto writer = buffer.GetBufferWriter();
+        char* text = writer;
+        assert(text == writer.GetBuffer());
+        std::strcpy(text, "xy");
+        assert(buffer.GetLength() == 4);
+    }
+    assert(buffer.GetLength() == 2 && std::strcmp(buffer, "xy") == 0);
+    std::strcpy(buffer.GetBufferWriter(), "");
+    assert(buffer.GetLength() == 0);
     assert(copy.Assign(nullptr) && copy.GetLength() == 0);
 }
 
