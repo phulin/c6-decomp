@@ -46,6 +46,8 @@ public:
     String& operator=(const char*);
     // XP2 call at 0x26acd65 tests the byte result.
     bool IsEmpty() const;
+    // XP2 0x23ef8ae passes the result directly to char_traits<char>::length.
+    const char* toUTF8();
     // Civ6 VA 0x3be1a60 appends the argument and returns true in al.
     bool PushArgument(int);
 
