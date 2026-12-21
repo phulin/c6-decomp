@@ -46,6 +46,8 @@ FAMILIES = {
     "GameCore::Lua::MethodWrapper": (
         "GameCore/Lua/ScopedVirtualInstance.inl", "GameCore/Lua/StaticInstance.inl",
         "GameCore/Lua/StaticVirtualInstance.inl"),
+    "GameEffects::ArgumentProcessor": (
+        "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl", "GameEffects/ArgumentProcessor.inl"),
     "GameEffects::Memory::Allocator": ("GameEffects/Memory/Allocator.inl",),
     "GameCore::AutoRegister": ("GameCore/Message/Handle.hpp", "GameCore/AutoRegister.inl"),
     "GameCore::ParentPtr": ("GameCore/ParentPtr.inl",),
@@ -94,10 +96,17 @@ def ai_event_pool(name):
     return "::Cache::AiGrandStrategic::" in name or "::Cache::PlayerAi::" in name
 
 
+# Member templates on concrete owners have no class specialization in instances.jsonl.
+MEMBER_TEMPLATES = {
+    "GameEffects::ArgumentProcessor": ("GetDefinitionIndex<", "GetDefinitionHash<", "GetDefinitionIndices<"),
+}
+
+
 def member_signatures(records):
     for item in records:
         owner = item["name"]
-        if owner.partition("<")[0] not in MEMBERS or not owner.endswith(">"):
+        if owner not in MEMBER_TEMPLATES and (
+                owner.partition("<")[0] not in MEMBERS or not owner.endswith(">")):
             continue
         if owner.startswith("GameCore::Lua::") and "::AI::" in owner:
             continue
@@ -111,6 +120,8 @@ def member_signatures(records):
         functions = set()
         for m in item["members"]:
             if m["kind"] != "method" or m.get("artificial") or not m.get("rvas"):
+                continue
+            if owner in MEMBER_TEMPLATES and not m["name"].startswith(MEMBER_TEMPLATES[owner]):
                 continue
             if m["name"].startswith("DoReset<"):
                 # Instantiated by Reset, with the matching SFINAE overload.
@@ -238,12 +249,16 @@ def instances(tree, batch_size=32):
                 if row["owner"].startswith("GameCore::AI::BehaviorTree::") and "<const " in row["name"]:
                     continue
                 groups[row["owner"]].add(row["name"])
+    for owner in MEMBER_TEMPLATES:
+        groups[owner].update(methods.get(owner, ()))
     for key, values in sorted(groups.items()):
         names = sorted(values)
         for start in range(0, len(names), batch_size):
             headers = set()
             definitions = []
             for name in names[start:start + batch_size]:
+                if key in MEMBER_TEMPLATES:
+                    name = name.removesuffix(";")
                 if not re.fullmatch(r"[\w:,()&*<> ]+", name):
                     raise ValueError(f"invalid instance name {name}")
                 raw = name
@@ -258,6 +273,9 @@ def instances(tree, batch_size=32):
                     header = homes.get(token, token.replace("::", "/") + ".hpp")
                     if (tree / "include" / header).is_file():
                         headers.add(header)
+                if key in MEMBER_TEMPLATES:
+                    definitions.append(f"template {name};")
+                    continue
                 if key in MEMBERS:
                     definitions.extend("template " + spelling(sig) for sig in methods[raw])
                     continue

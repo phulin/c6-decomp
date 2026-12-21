@@ -4,7 +4,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from member_access import fields, recover
-from instantiate import factories, member_signatures, signal_slots, stream_helpers
+from instantiate import factories, instances, member_signatures, signal_slots, stream_helpers
 from migrate import linkage_at, publish, rejected, transplant, unique_by_address
 from progress import destructor_pairs, register, sites
 
@@ -52,6 +52,30 @@ class MigrationTest(unittest.TestCase):
         self.assertEqual(result["functions"], [
             f"{owner}::Allocator({source});",
             f"{owner}::pointer {owner}::allocate(std::size_t, const void *);"])
+
+    def test_concrete_argument_processor_instantiates_observed_templates_only(self):
+        name = "GameEffects::ArgumentProcessor"
+        rows = "GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Building>"
+        lookup = dict(kind="method", name=f"GetDefinitionIndex<{rows}>", type="uint32_t",
+                      const=True, rvas=[1], params=[dict(type=t) for t in (
+                          name + "::ArgumentName", f"const {rows} &", "uint32_t")])
+        record = dict(name=name, members=[lookup, dict(lookup, name="GetStringValue"),
+                                         dict(lookup, name=f"GetDefinitionHash<{rows}>", rvas=[])])
+        with TemporaryDirectory() as work:
+            root = Path(work)
+            for file in ("coverage", "instances", "free-functions"):
+                (root / (file + ".jsonl")).touch()
+            building = root / "include/GameCore/Definition/Building.hpp"
+            building.parent.mkdir(parents=True)
+            building.touch()
+            entry, = member_signatures([record])
+            (root / "member-instances.jsonl").write_text(json.dumps(entry))
+            (unit, source), = instances(root)
+            self.assertEqual(unit, "ArgumentProcessor_0")
+            self.assertIn('#include "GameCore/Definition/Building.hpp"', source)
+            self.assertIn('#include "GameEffects/ArgumentProcessor.inl"', source)
+            self.assertEqual(source.count("template "), 1)
+            self.assertIn(f"template uint32_t {name}::GetDefinitionIndex<{rows}>(", source)
 
     def test_cache_nodes_use_the_observed_payload_constructor(self):
         node = "GameCore::Cache::BlockAllocatorEventStreamNodePolicy"
