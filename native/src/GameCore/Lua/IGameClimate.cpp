@@ -139,9 +139,10 @@ int32 IGameClimate::lGetTotalCO2Footprint(lua_State* L) {
 // Linux XP2 RVA 0x2cb5c10
 int32 IGameClimate::lGetPlayerCO2Footprint(lua_State* L) {
     const auto& model = GetSharedData(L);
-    const bool lastTurn = lua_toboolean(L, 3);
+    const int lastTurn = lua_toboolean(L, 3);
+    const auto& atmosphere = static_cast<const Game::Climate::AtmosphereModel&>(model);
     const auto player = Utility::GetPlayerID(L, 1);
-    lua_pushinteger(L, model.GetPlayerCO2Footprint(player, lastTurn));
+    lua_pushinteger(L, atmosphere.GetPlayerCO2Footprint(player, lastTurn));
     return 1;
 }
 
@@ -172,30 +173,33 @@ int32 IGameClimate::lGetNextSeaLevelRiseTurns(lua_State* L) {
 // Linux XP2 RVA 0x2cb5d30
 int32 IGameClimate::lGetPlayerResourceConsumption(lua_State* L) {
     const auto& model = GetSharedData(L);
-    const bool lastTurn = lua_toboolean(L, 3);
+    const int lastTurn = lua_toboolean(L, 3);
+    const auto& resources = static_cast<const Game::Climate::ResourceModel&>(model);
     const auto player = Utility::GetPlayerID(L, 1);
     const auto resource = ResourceTypes(Utility::GetNumberOrHash(L, 2));
-    lua_pushinteger(L, model.GetPlayerResourceConsumption(player, resource, lastTurn));
+    lua_pushinteger(L, resources.GetPlayerResourceConsumption(player, resource, lastTurn));
     return 1;
 }
 
 // Linux XP2 RVA 0x2cb5da0
 int32 IGameClimate::lGetPlayerRawResourceConsumption(lua_State* L) {
     const auto& model = GetSharedData(L);
-    const bool lastTurn = lua_toboolean(L, 3);
+    const int lastTurn = lua_toboolean(L, 3);
+    const auto& resources = static_cast<const Game::Climate::ResourceModel&>(model);
     const auto player = Utility::GetPlayerID(L, 1);
     const auto resource = ResourceTypes(Utility::GetNumberOrHash(L, 2));
-    lua_pushinteger(L, model.GetPlayerRawResourceConsumption(player, resource, lastTurn));
+    lua_pushinteger(L, resources.GetPlayerRawResourceConsumption(player, resource, lastTurn));
     return 1;
 }
 
 // Linux XP2 RVA 0x2cb5e10
 int32 IGameClimate::lGetPlayerResourceCO2Footprint(lua_State* L) {
     const auto& model = GetSharedData(L);
-    const bool lastTurn = lua_toboolean(L, 3);
+    const int lastTurn = lua_toboolean(L, 3);
+    const auto& resources = static_cast<const Game::Climate::ResourceModel&>(model);
     const auto player = Utility::GetPlayerID(L, 1);
     const auto resource = ResourceTypes(Utility::GetNumberOrHash(L, 2));
-    lua_pushinteger(L, model.GetPlayerResourceCO2Footprint(player, resource, lastTurn));
+    lua_pushinteger(L, resources.GetPlayerResourceCO2Footprint(player, resource, lastTurn));
     return 1;
 }
 
@@ -324,15 +328,6 @@ static void PushOneOff(lua_State* L, const Game::Climate::OneOff* site) {
     table.Push();
 }
 
-static void pushClimatePlots(lua_State* L, Game::Climate::PlotIndexVector& plots) {
-    lua_createtable(L, int(plots.size()), 0);
-    int index = 1;
-    for (int plot : plots) {
-        lua_pushinteger(L, plot);
-        lua_rawseti(L, -2, index++);
-    }
-}
-
 // Linux XP2 RVA 0x2cb6190
 int32 IGameClimate::lGetActiveStormByIndex(lua_State* L) {
     const auto& model = GetSharedData(L);
@@ -349,7 +344,12 @@ int32 IGameClimate::lGetActiveStormPlotsByIndex(lua_State* L) {
     if (!site) return 0;
     Game::Climate::PlotIndexVector plots;
     model.GetStormPlots(*site, plots);
-    pushClimatePlots(L, plots);
+    lua_createtable(L, int(plots.size()), 0);
+    int index = 1;
+    for (int plot : plots) {
+        lua_pushinteger(L, plot);
+        lua_rawseti(L, -2, index++);
+    }
     return 1;
 }
 
@@ -379,8 +379,11 @@ int32 IGameClimate::lGetActiveStormIDAtPlot(lua_State* L) {
 int32 IGameClimate::lGetActiveStormTypeAtPlot(lua_State* L) {
     const auto& model = GetSharedData(L);
     int plot;
-    lua_pushinteger(L, Utility::GetPlotIndex(L, &plot, 1, 0, nullptr)
-        ? int(model.GetActiveStormTypeAtPlot(plot)) : -1);
+    if (Utility::GetPlotIndex(L, &plot, 1, 0, nullptr)) {
+        lua_pushinteger(L, int(model.GetActiveStormTypeAtPlot(plot)));
+    } else {
+        lua_pushinteger(L, -1);
+    }
     return 1;
 }
 
@@ -400,7 +403,12 @@ int32 IGameClimate::lGetStormPlotsByID(lua_State* L) {
     if (!site) return 0;
     Game::Climate::PlotIndexVector plots;
     model.GetStormPlots(*site, plots);
-    pushClimatePlots(L, plots);
+    lua_createtable(L, int(plots.size()), 0);
+    int index = 1;
+    for (int plot : plots) {
+        lua_pushinteger(L, plot);
+        lua_rawseti(L, -2, index++);
+    }
     return 1;
 }
 
@@ -420,7 +428,12 @@ int32 IGameClimate::lGetActiveDroughtPlotsByIndex(lua_State* L) {
     if (!site || !site->IsActive()) return 0;
     Game::Climate::PlotIndexVector plots;
     model.GetDroughtPlots(*site, plots);
-    pushClimatePlots(L, plots);
+    lua_createtable(L, int(plots.size()), 0);
+    int index = 1;
+    for (int plot : plots) {
+        lua_pushinteger(L, plot);
+        lua_rawseti(L, -2, index++);
+    }
     return 1;
 }
 
@@ -450,8 +463,11 @@ int32 IGameClimate::lGetActiveDroughtIDAtPlot(lua_State* L) {
 int32 IGameClimate::lGetActiveDroughtTypeAtPlot(lua_State* L) {
     const auto& model = GetSharedData(L);
     int plot;
-    lua_pushinteger(L, Utility::GetPlotIndex(L, &plot, 1, 0, nullptr)
-        ? int(model.GetActiveDroughtTypeAtPlot(plot)) : -1);
+    if (Utility::GetPlotIndex(L, &plot, 1, 0, nullptr)) {
+        lua_pushinteger(L, int(model.GetActiveDroughtTypeAtPlot(plot)));
+    } else {
+        lua_pushinteger(L, -1);
+    }
     return 1;
 }
 
@@ -471,7 +487,12 @@ int32 IGameClimate::lGetDroughtPlotsByID(lua_State* L) {
     if (!site) return 0;
     Game::Climate::PlotIndexVector plots;
     model.GetDroughtPlots(*site, plots);
-    pushClimatePlots(L, plots);
+    lua_createtable(L, int(plots.size()), 0);
+    int index = 1;
+    for (int plot : plots) {
+        lua_pushinteger(L, plot);
+        lua_rawseti(L, -2, index++);
+    }
     return 1;
 }
 
@@ -491,7 +512,12 @@ int32 IGameClimate::lGetOneOffPlotsByID(lua_State* L) {
     if (!site) return 0;
     Game::Climate::PlotIndexVector plots;
     model.GetOneOffPlots(*site, plots);
-    pushClimatePlots(L, plots);
+    lua_createtable(L, int(plots.size()), 0);
+    int index = 1;
+    for (int plot : plots) {
+        lua_pushinteger(L, plot);
+        lua_rawseti(L, -2, index++);
+    }
     return 1;
 }
 
@@ -529,9 +555,13 @@ int32 IGameClimate::lGetLocationsForPossibleTriggerableEvents(lua_State* L) {
     events.GetLocationsForPossibleTriggerableEvents(player, plots, PlayerTypes(-1));
     if (plots.size()) {
         lua_createtable(L, int(plots.size()), 0);
-        for (int i = 0; i < int(plots.size()); ++i) {
-            lua_pushinteger(L, plots[i]);
-            lua_rawseti(L, -2, i + 1);
+        if (int(plots.size()) > 0) {
+            int i = 0;
+            do {
+                lua_pushinteger(L, plots[i]);
+                lua_rawseti(L, -2, i + 1);
+                ++i;
+            } while (i < int(plots.size()));
         }
     }
     return 1;
