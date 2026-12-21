@@ -18,29 +18,9 @@
 #include "GameCore/Reporting/Event/Type.hpp"
 #include "GameCore/Interfaces/IEngineUtility1.hpp"
 
-namespace Platform {
-
-struct DateTime {
-    int Year;
-    int Month;
-    int Day;
-    int Hour;
-    int Minute;
-    int Second;
-};
-
-void GetLoggingOptions(unsigned long&, unsigned long&);
-long GetSecondsSinceEpoch();
-void LocalTimeFromEpoch(DateTime*, long);
-int vscprintf_dargs(const char*, ...);
-int snprintf(char*, unsigned long, const char*, ...);
-char* strncat(char*, const char*, unsigned long);
-void* Malloc(unsigned long, const char*, int, int, int);
-void* memset(void*, int, unsigned long);
-void Free(void*);
-void LogEvent(const wchar_t*, const char*, unsigned int);
-
-} // namespace Platform
+#include "Platform/Logging.hpp"
+#include "Platform/Memory.hpp"
+#include "Platform/String.hpp"
 
 namespace GameCore::Player {
 
