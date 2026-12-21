@@ -21,6 +21,9 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/City/CulturalIdentity.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameEffects/Instance.hpp"
 #include "FixedPointT.inl"
 
 namespace GameEffects::Requirements {
@@ -30,6 +33,17 @@ const char * CityHasFullLoyalty::GetTypeName() { return "REQUIREMENT_CITY_HAS_FU
 
 // Linux XP2 RVA 0x23b0960
 void CityHasFullLoyalty::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23b0970
+bool CityHasFullLoyalty::OnInitialize(const RequirementParameters& parameters) {
+    const std::weak_ptr<CityHasFullLoyalty> weak =
+        std::static_pointer_cast<CityHasFullLoyalty>(shared_from_this());
+    auto changed = [weak](GameCore::City::Instance* city) {
+        if (const auto self = weak.lock()) self->OnCityLoyaltyScoreChanged(city);
+    };
+    m_OnCityLoyaltyScoreChangedHandle = parameters.GameEffects.GetSignals().OnCityLoyaltyScoreChanged.Subscribe(changed);
+    return true;
+}
 
 // Linux XP2 RVA 0x23b0b40
 // Linux XP2 RVA 0x23b0ba0
