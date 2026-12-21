@@ -53,15 +53,19 @@ int TeamHasMostTerritory::GetTerritorySize(const GameCore::Player::Instance* p) 
 RequirementState TeamHasMostTerritory::Test() {
     const auto* context = GetContext()->QueryInterface<IGameInterface>();
     const auto* subject = GetSubject()->QueryInterface<ITeamInterface>();
-    if (!context || !subject) return RequirementState::NotMet;
-    const auto team = subject->GetTeam();
-    const auto* game = context->GetGame();
-    if (!game) return RequirementState::NotMet;
-    Victory::TeamScoreVec points;
-    Victory::CalculatePoints(points, game->GetPlayerManager().GetTeamPlayersMap(), GetTerritorySize);
-    if (!Victory::ContainsTeam(points, team)) return RequirementState::NotMet;
-    return points.size() == 1 || Victory::ScoreTieBreaker(points, team)
-        ? RequirementState::Met : RequirementState::NotMet;
+    if (context && subject) {
+        const auto team = subject->GetTeam();
+        const auto* game = context->GetGame();
+        if (game) {
+            Victory::TeamScoreVec points;
+            Victory::CalculatePoints(points, game->GetPlayerManager().GetTeamPlayersMap(), GetTerritorySize);
+            if (Victory::ContainsTeam(points, team)) {
+                if (points.size() == 1) return RequirementState::Met;
+                if (Victory::ScoreTieBreaker(points, team)) return RequirementState::Met;
+            }
+        }
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
