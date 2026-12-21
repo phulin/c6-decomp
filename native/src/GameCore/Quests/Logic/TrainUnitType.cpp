@@ -24,15 +24,6 @@
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 
-namespace fastdelegate {
-
-template<class ObjectType, class MethodType, class A, class B, class R>
-FastDelegate2<A, B, R> MakeDelegate(ObjectType* object, R (MethodType::*method)(A, B)) {
-    return FastDelegate2<A, B, R>(object, method);
-}
-
-} // namespace fastdelegate
-
 namespace GameCore::Quests::Logic {
 
 // Linux XP2 RVA 0x2c984a0
@@ -102,18 +93,6 @@ bool TrainUnitType::IsUnitValid(PlayerTypes eActor, UnitTypes eUnit) const {
 
 invalid:
     return false;
-}
-
-// Linux XP2 RVA 0x2c98350
-void TrainUnitType::StartQuest_Impl(GameCore::Quests::QuestData & kQuestData, GameCore::PlayerTypes, GameCore::PlayerTypes eActor) {
-    Utilities::WeightedVector<UnitTypes, 1> candidates;
-    FindValidUnits(eActor, candidates);
-    int selected = -1;
-    if (candidates.size() > 0) {
-        auto roll = fastdelegate::MakeDelegate(Context::Globals::GetGame(), &Game::Instance::GetRandNum);
-        selected = int(candidates.RemoveAtRandom(&roll, "Choosing random unit type for Train Unit quest"));
-    }
-    kQuestData.m_iPrimaryParameter = selected;
 }
 
 // Linux XP2 RVA 0x2c982f0
