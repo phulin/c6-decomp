@@ -700,14 +700,16 @@ int Diplomacy::AdjustCityWarmongerBySize(int iWarmongerPoints, const City::Insta
 
 // Linux XP2 RVA 0x2aad070
 eastl::vector<PlayerTypes, eastl::allocator> Diplomacy::GetJointWarExperiencePartners(PlayerTypes eOpponent, int & iRange) const {
-    int multiplier;
-    return GetJointWarPartners(eOpponent, multiplier, iRange);
+    eastl::vector<PlayerTypes, eastl::allocator> aReturnList;
+    int iMultiplier;
+    return GetJointWarPartners(eOpponent, iMultiplier, iRange);
 }
 
 // Linux XP2 RVA 0x2aad2d0
 eastl::vector<PlayerTypes, eastl::allocator> Diplomacy::GetJointWarPlunderPartners(PlayerTypes eOpponent, int & iMultiplier) const {
-    int range;
-    return GetJointWarPartners(eOpponent, iMultiplier, range);
+    eastl::vector<PlayerTypes, eastl::allocator> aReturnList;
+    int iRange;
+    return GetJointWarPartners(eOpponent, iMultiplier, iRange);
 }
 
 // Linux XP2 RVA 0x2aaf400
@@ -821,8 +823,9 @@ int Diplomacy::GetNumGossipReports(PlayerTypes ePlayer, GossipTypes eGossipType)
 // Linux XP2 RVA 0x2aa9f10
 void Diplomacy::SetHasMet(PlayerTypes ePlayer) {
     if (GetPlayer().IsMajor() && Context::Globals::GetPlayer(ePlayer).IsMajor()) {
-        const auto& reports = m_GossipReportMap.get();
-        if (reports.find(ePlayer) == reports.end()) {
+        const auto& aReports = m_GossipReportMap.get();
+        const auto iter = aReports.find(ePlayer);
+        if (iter == aReports.end()) {
             const eastl::vector_map<GossipTypes, unsigned> empty;
             m_GossipReportMap.edit()[ePlayer] = empty;
         }
@@ -948,20 +951,21 @@ void Diplomacy::DoWarWearinessDecay() {
 void Diplomacy::SetCanEnforceBorders(bool value) {
     if (!(m_bCanEnforceBorders != value)) return;
     m_bCanEnforceBorders = value;
-    for (auto* other : Manager::GetInstance().GetAlive()) {
-        const auto id = other->GetID();
-        if (id == GetPlayer().GetID() || !other->IsAlive()) continue;
-        PlotCoord plot;
-        if (!other->EditDiplomacy().ExpelFromTerritory(GetPlayer().GetID(), ExpelReason::BORDER_CLOSED, &plot))
-            continue;
-
-        Localization::String summary, message;
-        summary = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_BORDERS_NOW_ENFORCED_SUMMARY"));
-        summary << GetPlayer().GetName();
-        message = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_BORDERS_NOW_ENFORCED_MESSAGE"));
-        message << GetPlayer().GetName();
-        const auto recipient = other->GetID();
-        Reporting::Notification::Send(recipient, Reporting::Notification::Type(0x84ad28f0u), plot, message, summary);
+    for (auto* pkPlayer : Manager::GetInstance().GetAlive()) {
+        const auto id = pkPlayer->GetID();
+        if (id == GetPlayer().GetID() || !pkPlayer->IsAlive()) continue;
+        PlotCoord kExpelPlot;
+        const bool bExpelledOne = pkPlayer->EditDiplomacy().ExpelFromTerritory(
+            GetPlayer().GetID(), ExpelReason::BORDER_CLOSED, &kExpelPlot);
+        if (bExpelledOne) {
+            Localization::String szMessage, szSummary;
+            szSummary = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_BORDERS_NOW_ENFORCED_SUMMARY"));
+            szSummary << GetPlayer().GetName();
+            szMessage = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_BORDERS_NOW_ENFORCED_MESSAGE"));
+            szMessage << GetPlayer().GetName();
+            const auto recipient = pkPlayer->GetID();
+            Reporting::Notification::Send(recipient, Reporting::Notification::Type(0x84ad28f0u), kExpelPlot, szMessage, szSummary);
+        }
     }
     Reporting::Event::Type event(0x52e2805cu);
     Reporting::Event::Send(event, static_cast<int>(GetPlayer().GetID()), !value);
