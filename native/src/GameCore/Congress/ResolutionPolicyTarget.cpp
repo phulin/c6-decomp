@@ -26,12 +26,13 @@ const char * ResolutionPolicyTarget::GetResolutionTypeString() const { return "P
 void ResolutionPolicyTarget::FindResolutionOptions() {
     const auto& players = Player::Manager::GetInstance().GetAliveMajorIDs();
     const auto& options = Definitions::GetPolicyDefinitions();
-    for (auto player : players) {
-        const auto index = static_cast<size_t>(player);
-        m_possibleTargets[index].clear();
+    auto player = players.begin();
+    const auto playersEnd = players.end();
+    for (; player != playersEnd; ++player) {
+        m_possibleTargets[static_cast<size_t>(*player)].clear();
         for (const auto& option : options)
-            m_possibleTargets[index].push_back(static_cast<PolicyTypes>(option->GetCollectionIndex()));
-        m_chosenTargets[index] = static_cast<PolicyTypes>(-1);
+            m_possibleTargets[static_cast<size_t>(*player)].push_back(static_cast<PolicyTypes>(option->GetCollectionIndex()));
+        m_chosenTargets[static_cast<size_t>(*player)] = static_cast<PolicyTypes>(-1);
     }
 }
 
@@ -72,8 +73,8 @@ void ResolutionPolicyTarget::SetFinalTarget(uint eCollectionIndex) {
 
 // Linux XP2 RVA 0x2c5a9f0
 void ResolutionPolicyTarget::SetPlayerChoiceToDefault(PlayerTypes ePlayer) {
-    const auto index = static_cast<size_t>(ePlayer);
-    m_chosenTargets[index] = m_possibleTargets[index][0];
+    m_chosenTargets[static_cast<size_t>(ePlayer)] =
+        m_possibleTargets[static_cast<size_t>(ePlayer)][0];
 }
 
 // Linux XP2 RVA 0x2c5aa30
@@ -89,11 +90,10 @@ void ResolutionPolicyTarget::GetPossibleResolutionTargetHashesFor(PlayerTypes pl
 // Linux XP2 RVA 0x2c5aad0
 void ResolutionPolicyTarget::SetPossibleResolutionTargetsByHashFor(PlayerTypes player, const ::Types::Vector<uint, ::Types::LinearAlloc::Default<1, 0>>& hashes) {
     const auto& definitions = Definitions::GetPolicyDefinitions();
-    auto& options = m_possibleTargets[static_cast<size_t>(player)];
-    options.clear();
+    m_possibleTargets[static_cast<size_t>(player)].clear();
     for (auto hash : hashes) {
         if (const auto* row = definitions.Find(hash))
-            options.push_back(static_cast<PolicyTypes>(row->GetCollectionIndex()));
+            m_possibleTargets[static_cast<size_t>(player)].push_back(static_cast<PolicyTypes>(row->GetCollectionIndex()));
     }
 }
 
@@ -101,10 +101,8 @@ void ResolutionPolicyTarget::SetPossibleResolutionTargetsByHashFor(PlayerTypes p
 void ResolutionPolicyTarget::GetChosenTargetNames(::Types::StaticArray<String::Basic, 64>& output) const {
     const auto& definitions = Definitions::GetPolicyDefinitions();
     for (uint i = 0; i < m_chosenTargets.size(); ++i) {
-        const auto value = m_chosenTargets[i];
-        const auto* row = static_cast<uint>(value) == UINT32_MAX ? nullptr
-            : definitions.At(static_cast<uint>(value));
-        if (row) output[i] = row->GetName();
+        if (static_cast<uint>(m_chosenTargets[i]) == UINT32_MAX) output[i].Empty();
+        else if (const auto* row = definitions.At(static_cast<uint>(m_chosenTargets[i]))) output[i] = row->GetName();
         else output[i].Empty();
     }
 }
@@ -125,7 +123,9 @@ uint ResolutionPolicyTarget::GetFinalTargetIndex() const {
 ::Serialization::OStream& ResolutionPolicyTarget::Write(::Serialization::OStream& saveTo) const {
     saveTo << 3;
     Serialization::WriteIndexToHash(saveTo, static_cast<uint>(m_policy), Definitions::GetPolicyDefinitions());
-    return saveTo << m_possibleTargets << m_chosenTargets;
+    saveTo << m_possibleTargets;
+    saveTo << m_chosenTargets;
+    return saveTo;
 }
 
 // Linux XP2 RVA 0x2c5ad10
@@ -134,7 +134,8 @@ uint ResolutionPolicyTarget::GetFinalTargetIndex() const {
     loadFrom >> version;
     m_policy = static_cast<PolicyTypes>(Serialization::ReadHashToIndex(loadFrom, Definitions::GetPolicyDefinitions()));
     Serialization::ReadVersioned(loadFrom, m_possibleTargets, version, 2, m_possibleTargets);
-    return Serialization::ReadVersioned(loadFrom, m_chosenTargets, version, 3, m_chosenTargets);
+    Serialization::ReadVersioned(loadFrom, m_chosenTargets, version, 3, m_chosenTargets);
+    return loadFrom;
 }
 
 } // namespace GameCore::Congress
