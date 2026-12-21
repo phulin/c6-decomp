@@ -29,7 +29,7 @@ uint32 GameCore::Definition::DiplomaticAction::GetDiplomaticActionTypeHash() con
 }
 
 // Linux XP2 RVA 0x2112ec0
-int32 GameCore::Definition::DiplomaticAction::GetDatabaseRowId() const {
+int32 GameCore::Definition::DiplomaticAction::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

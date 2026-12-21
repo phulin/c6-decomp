@@ -21,7 +21,7 @@ void GameCore::Definition::BarbarianTribe_MapCondition::SetRange(int32 range) {
 }
 
 // Linux XP2 RVA 0x2283c20
-int32 GameCore::Definition::BarbarianTribe_MapCondition::GetDatabaseRowId() const {
+int32 GameCore::Definition::BarbarianTribe_MapCondition::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

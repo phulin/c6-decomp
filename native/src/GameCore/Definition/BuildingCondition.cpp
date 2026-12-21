@@ -15,7 +15,7 @@ void GameCore::Definition::BuildingCondition::SetIsUnlocksFromEffect(bool unlock
 }
 
 // Linux XP2 RVA 0x2287440
-int32 GameCore::Definition::BuildingCondition::GetDatabaseRowId() const {
+int32 GameCore::Definition::BuildingCondition::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

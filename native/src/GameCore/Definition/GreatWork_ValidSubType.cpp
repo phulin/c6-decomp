@@ -11,7 +11,7 @@ void GameCore::Definition::GreatWork_ValidSubType::SetDatabaseRowId(int32 rowId)
 }
 
 // Linux XP2 RVA 0x2296930
-int32 GameCore::Definition::GreatWork_ValidSubType::GetDatabaseRowId() const {
+int32 GameCore::Definition::GreatWork_ValidSubType::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

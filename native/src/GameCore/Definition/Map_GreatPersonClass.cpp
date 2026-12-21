@@ -11,7 +11,7 @@ void GameCore::Definition::Map_GreatPersonClass::SetDatabaseRowId(int32 rowId) {
 }
 
 // Linux XP2 RVA 0x2299950
-int32 GameCore::Definition::Map_GreatPersonClass::GetDatabaseRowId() const {
+int32 GameCore::Definition::Map_GreatPersonClass::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

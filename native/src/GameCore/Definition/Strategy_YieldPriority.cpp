@@ -26,7 +26,7 @@ void GameCore::Definition::Strategy_YieldPriority::SetCollectionIndex(uint32 ind
 }
 
 // Linux XP2 RVA 0x2321b60
-int32 GameCore::Definition::Strategy_YieldPriority::GetDatabaseRowId() const {
+int32 GameCore::Definition::Strategy_YieldPriority::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

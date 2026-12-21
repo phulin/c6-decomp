@@ -26,7 +26,7 @@ uint32 GameCore::Definition::ScoringCategory::GetTypeHash() const {
 }
 
 // Linux XP2 RVA 0x2320b40
-int32 GameCore::Definition::ScoringCategory::GetDatabaseRowId() const {
+int32 GameCore::Definition::ScoringCategory::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

@@ -10,7 +10,7 @@ void GameCore::Definition::DiplomaticStartState::SetDatabaseRowId(int32 rowId) {
 }
 
 // Linux XP2 RVA 0x228b080
-int32 GameCore::Definition::DiplomaticStartState::GetDatabaseRowId() const {
+int32 GameCore::Definition::DiplomaticStartState::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

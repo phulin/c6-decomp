@@ -38,7 +38,7 @@ void GameCore::Definition::EmergencyAlliance_XP2::SetIsNoTarget(bool noTarget) {
 }
 
 // Linux XP2 RVA 0x2290520
-int32 GameCore::Definition::EmergencyAlliance_XP2::GetDatabaseRowId() const {
+int32 GameCore::Definition::EmergencyAlliance_XP2::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

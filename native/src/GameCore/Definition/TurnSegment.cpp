@@ -54,7 +54,7 @@ const char * TurnSegment::GetTypeName() const {
 TurnSegment::~TurnSegment() = default;
 
 // Linux XP2 RVA 0x2323810
-int32 TurnSegment::GetDatabaseRowId() const {
+int32 TurnSegment::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

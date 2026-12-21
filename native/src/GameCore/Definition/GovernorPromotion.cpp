@@ -41,7 +41,7 @@ void GameCore::Definition::GovernorPromotion::SetLevel(int32 level) {
 }
 
 // Linux XP2 RVA 0x2294fd0
-int32 GameCore::Definition::GovernorPromotion::GetDatabaseRowId() const {
+int32 GameCore::Definition::GovernorPromotion::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

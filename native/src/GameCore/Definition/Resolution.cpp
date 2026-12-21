@@ -12,7 +12,7 @@ namespace GameCore::Definition {
 Resolution::~Resolution() = default;
 
 // Linux XP2 RVA 0x210e420
-int32 Resolution::GetDatabaseRowId() const {
+int32 Resolution::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

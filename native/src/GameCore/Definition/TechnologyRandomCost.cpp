@@ -19,7 +19,7 @@ void GameCore::Definition::TechnologyRandomCost::SetCollectionIndex(uint32 index
 }
 
 // Linux XP2 RVA 0x23227f0
-int32 GameCore::Definition::TechnologyRandomCost::GetDatabaseRowId() const {
+int32 GameCore::Definition::TechnologyRandomCost::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

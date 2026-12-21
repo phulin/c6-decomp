@@ -30,7 +30,7 @@ void GameCore::Definition::Adjacent_AppealYieldChange::SetYieldChange(int32 yiel
 }
 
 // Linux XP2 RVA 0x2282240
-int32 GameCore::Definition::Adjacent_AppealYieldChange::GetDatabaseRowId() const {
+int32 GameCore::Definition::Adjacent_AppealYieldChange::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

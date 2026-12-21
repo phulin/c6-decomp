@@ -30,7 +30,7 @@ void GameCore::Definition::UnitAiType::SetCollectionIndex(uint32 index) {
 }
 
 // Linux XP2 RVA 0x2324d90
-int32 GameCore::Definition::UnitAiType::GetDatabaseRowId() const {
+int32 GameCore::Definition::UnitAiType::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

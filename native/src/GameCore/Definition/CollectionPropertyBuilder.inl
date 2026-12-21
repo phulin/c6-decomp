@@ -14,19 +14,19 @@ template<class Bases, class References>
 void CollectionPropertyBuilder<Derived, CollectionType>::ResolveReferences(
     Database::IDatabaseConnection1* connection, Bases& bases, const References& references) {
     Database::QueryPtr query(connection->Query(Derived::GetPropertySql(), -1));
-    if (!query) return;
-
-    auto base = bases.begin();
-    const auto end = bases.end();
-    for (; base != end; ++base) {
-        CollectionType values;
-        query->Bind(1, (*base)->GetDatabaseRowId());
-        while (query->Step()) {
-            if (const auto* value = references.AtRow(query->GetInt(0)))
-                values.push_back(value);
+    if (query) {
+        for (auto& base : bases) {
+            CollectionType values;
+            query->Bind(1, base->GetDatabaseRowId());
+            while (query->Step()) {
+                const auto rowId = query->GetInt(0);
+                const auto* value = references.AtRow(rowId);
+                if (value)
+                    values.push_back(value);
+            }
+            Derived::AssignProperty(base, std::move(values));
+            query->Reset();
         }
-        Derived::AssignProperty(*base, std::move(values));
-        query->Reset();
     }
 }
 

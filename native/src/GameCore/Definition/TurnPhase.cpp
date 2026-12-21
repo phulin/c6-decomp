@@ -54,7 +54,7 @@ void TurnPhase::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 TurnPhase::~TurnPhase() = default;
 
 // Linux XP2 RVA 0x23237a0
-int32 TurnPhase::GetDatabaseRowId() const {
+int32 TurnPhase::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

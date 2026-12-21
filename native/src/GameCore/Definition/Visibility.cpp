@@ -14,7 +14,7 @@ void GameCore::Definition::Visibility::SetIsRevealAgendas(bool revealAgendas) {
 }
 
 // Linux XP2 RVA 0x229c650
-int32 GameCore::Definition::Visibility::GetDatabaseRowId() const {
+int32 GameCore::Definition::Visibility::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

@@ -9,7 +9,7 @@ void GameCore::Definition::ExcludedGreatPersonClass::SetDatabaseRowId(int32 rowI
 }
 
 // Linux XP2 RVA 0x22928d0
-int32 GameCore::Definition::ExcludedGreatPersonClass::GetDatabaseRowId() const {
+int32 GameCore::Definition::ExcludedGreatPersonClass::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

@@ -90,7 +90,7 @@ void GameCore::Definition::EmergencyScoreSource::SetIsSpreadReligion(bool spread
 }
 
 // Linux XP2 RVA 0x2290910
-int32 GameCore::Definition::EmergencyScoreSource::GetDatabaseRowId() const {
+int32 GameCore::Definition::EmergencyScoreSource::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

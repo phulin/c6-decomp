@@ -22,7 +22,7 @@ void GameCore::Definition::Civilization::SetRandomCityNameDepth(int32 randomCity
 }
 
 // Linux XP2 RVA 0x2289700
-int32 GameCore::Definition::Civilization::GetDatabaseRowId() const {
+int32 GameCore::Definition::Civilization::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

@@ -18,7 +18,7 @@ void GameCore::Definition::StartingBuilding::SetIsMinorOnly(bool minorOnly) {
 }
 
 // Linux XP2 RVA 0x2286010
-int32 GameCore::Definition::StartingBuilding::GetDatabaseRowId() const {
+int32 GameCore::Definition::StartingBuilding::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

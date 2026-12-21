@@ -20,7 +20,7 @@ void GameCore::Definition::Feature_Remove::SetYield(int32 yield) {
 }
 
 // Linux XP2 RVA 0x2292e60
-int32 GameCore::Definition::Feature_Remove::GetDatabaseRowId() const {
+int32 GameCore::Definition::Feature_Remove::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

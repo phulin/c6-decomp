@@ -15,7 +15,7 @@ void GameCore::Definition::Building_YieldChangeBonusWithPower::SetYieldChange(in
 }
 
 // Linux XP2 RVA 0x2287c50
-int32 GameCore::Definition::Building_YieldChangeBonusWithPower::GetDatabaseRowId() const {
+int32 GameCore::Definition::Building_YieldChangeBonusWithPower::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

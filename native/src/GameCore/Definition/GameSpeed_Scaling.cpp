@@ -16,7 +16,7 @@ void GameCore::Definition::GameSpeed_Scaling::SetDefaultCostMultiplier(int32 def
 }
 
 // Linux XP2 RVA 0x2293b20
-int32 GameCore::Definition::GameSpeed_Scaling::GetDatabaseRowId() const {
+int32 GameCore::Definition::GameSpeed_Scaling::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

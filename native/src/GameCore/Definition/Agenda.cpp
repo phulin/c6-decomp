@@ -12,7 +12,7 @@ uint32 GameCore::Definition::Agenda::GetCollectionIndex() const {
 }
 
 // Linux XP2 RVA 0x210b400
-int32 GameCore::Definition::Agenda::GetDatabaseRowId() const {
+int32 GameCore::Definition::Agenda::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

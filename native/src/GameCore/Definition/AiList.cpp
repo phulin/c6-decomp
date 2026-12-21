@@ -10,7 +10,7 @@ void GameCore::Definition::AiList::SetDatabaseRowId(int32 rowId) {
 }
 
 // Linux XP2 RVA 0x2282ee0
-int32 GameCore::Definition::AiList::GetDatabaseRowId() const {
+int32 GameCore::Definition::AiList::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

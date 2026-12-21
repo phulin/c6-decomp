@@ -18,7 +18,7 @@ uint32 GameCore::Definition::Discussion::GetTypeHash() const {
 }
 
 // Linux XP2 RVA 0x210e4b0
-int32 GameCore::Definition::Discussion::GetDatabaseRowId() const {
+int32 GameCore::Definition::Discussion::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

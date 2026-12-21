@@ -41,7 +41,7 @@ const char * Building_XP2::GetTypeName() const {
 Building_XP2::~Building_XP2() = default;
 
 // Linux XP2 RVA 0x2287b70
-int32 Building_XP2::GetDatabaseRowId() const {
+int32 Building_XP2::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

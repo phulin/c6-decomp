@@ -43,7 +43,7 @@ void GameCore::Definition::BarbarianTribe::SetTurnsToWarriorSpawn(int32 turnsToW
 }
 
 // Linux XP2 RVA 0x22833a0
-int32 GameCore::Definition::BarbarianTribe::GetDatabaseRowId() const {
+int32 GameCore::Definition::BarbarianTribe::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

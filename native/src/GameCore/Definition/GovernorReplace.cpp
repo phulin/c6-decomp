@@ -9,7 +9,7 @@ void GameCore::Definition::GovernorReplace::SetDatabaseRowId(int32 rowId) {
 }
 
 // Linux XP2 RVA 0x2295ae0
-int32 GameCore::Definition::GovernorReplace::GetDatabaseRowId() const {
+int32 GameCore::Definition::GovernorReplace::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

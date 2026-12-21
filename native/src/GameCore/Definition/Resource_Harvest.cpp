@@ -27,7 +27,7 @@ void GameCore::Definition::Resource_Harvest::SetCollectionIndex(uint32 index) {
 }
 
 // Linux XP2 RVA 0x231f910
-int32 GameCore::Definition::Resource_Harvest::GetDatabaseRowId() const {
+int32 GameCore::Definition::Resource_Harvest::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

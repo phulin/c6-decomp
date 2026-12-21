@@ -56,7 +56,7 @@ void GameCore::Definition::DiplomaticStateAction::SetWorth(int32 worth) {
 }
 
 // Linux XP2 RVA 0x228c2b0
-int32 GameCore::Definition::DiplomaticStateAction::GetDatabaseRowId() const {
+int32 GameCore::Definition::DiplomaticStateAction::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

@@ -23,7 +23,7 @@ void GameCore::Definition::ResolutionEffect::SetCollectionIndex(uint32 index) {
 }
 
 // Linux XP2 RVA 0x231f590
-int32 GameCore::Definition::ResolutionEffect::GetDatabaseRowId() const {
+int32 GameCore::Definition::ResolutionEffect::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

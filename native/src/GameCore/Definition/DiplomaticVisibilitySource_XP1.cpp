@@ -16,7 +16,7 @@ void GameCore::Definition::DiplomaticVisibilitySource_XP1::SetDatabaseRowId(int3
 }
 
 // Linux XP2 RVA 0x228cd90
-int32 GameCore::Definition::DiplomaticVisibilitySource_XP1::GetDatabaseRowId() const {
+int32 GameCore::Definition::DiplomaticVisibilitySource_XP1::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

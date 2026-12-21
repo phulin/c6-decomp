@@ -24,7 +24,7 @@ const char * ScoringLineItem::GetTypeName() const {
 ScoringLineItem::~ScoringLineItem() = default;
 
 // Linux XP2 RVA 0x2320be0
-int32 ScoringLineItem::GetDatabaseRowId() const {
+int32 ScoringLineItem::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

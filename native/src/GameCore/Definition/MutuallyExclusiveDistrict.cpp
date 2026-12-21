@@ -9,7 +9,7 @@ void GameCore::Definition::MutuallyExclusiveDistrict::SetDatabaseRowId(int32 row
 }
 
 // Linux XP2 RVA 0x228eb40
-int32 GameCore::Definition::MutuallyExclusiveDistrict::GetDatabaseRowId() const {
+int32 GameCore::Definition::MutuallyExclusiveDistrict::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

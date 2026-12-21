@@ -11,7 +11,7 @@ void GameCore::Definition::Project_BuildingCost::SetDatabaseRowId(int32 rowId) {
 }
 
 // Linux XP2 RVA 0x229b880
-int32 GameCore::Definition::Project_BuildingCost::GetDatabaseRowId() const {
+int32 GameCore::Definition::Project_BuildingCost::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

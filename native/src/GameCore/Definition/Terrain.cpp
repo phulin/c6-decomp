@@ -133,7 +133,7 @@ void Terrain::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 Terrain::~Terrain() = default;
 
 // Linux XP2 RVA 0x22821c0
-int32 Terrain::GetDatabaseRowId() const {
+int32 Terrain::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

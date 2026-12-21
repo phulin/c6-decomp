@@ -11,7 +11,7 @@ void GameCore::Definition::EmergencyBuff::SetDatabaseRowId(int32 rowId) {
 }
 
 // Linux XP2 RVA 0x228fd70
-int32 GameCore::Definition::EmergencyBuff::GetDatabaseRowId() const {
+int32 GameCore::Definition::EmergencyBuff::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

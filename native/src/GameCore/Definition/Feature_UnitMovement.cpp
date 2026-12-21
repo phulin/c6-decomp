@@ -19,7 +19,7 @@ void GameCore::Definition::Feature_UnitMovement::SetIsAllowPassthrough(bool allo
 }
 
 // Linux XP2 RVA 0x22932a0
-int32 GameCore::Definition::Feature_UnitMovement::GetDatabaseRowId() const {
+int32 GameCore::Definition::Feature_UnitMovement::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

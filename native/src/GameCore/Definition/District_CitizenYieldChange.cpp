@@ -16,7 +16,7 @@ void GameCore::Definition::District_CitizenYieldChange::SetYieldChange(int32 yie
 }
 
 // Linux XP2 RVA 0x228e0c0
-int32 GameCore::Definition::District_CitizenYieldChange::GetDatabaseRowId() const {
+int32 GameCore::Definition::District_CitizenYieldChange::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

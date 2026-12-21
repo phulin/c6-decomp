@@ -24,7 +24,7 @@ void GameCore::Definition::BeliefClass::SetMaxInReligion(int32 maxInReligion) {
 }
 
 // Linux XP2 RVA 0x22840f0
-int32 GameCore::Definition::BeliefClass::GetDatabaseRowId() const {
+int32 GameCore::Definition::BeliefClass::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

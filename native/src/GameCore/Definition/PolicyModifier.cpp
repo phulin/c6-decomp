@@ -8,7 +8,7 @@ void GameCore::Definition::PolicyModifier::SetDatabaseRowId(int32 rowId) {
 }
 
 // Linux XP2 RVA 0x229a7e0
-int32 GameCore::Definition::PolicyModifier::GetDatabaseRowId() const {
+int32 GameCore::Definition::PolicyModifier::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

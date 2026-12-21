@@ -14,7 +14,7 @@ void GameCore::Definition::TraitModifier::SetCollectionIndex(uint32 index) {
 }
 
 // Linux XP2 RVA 0x23233a0
-int32 GameCore::Definition::TraitModifier::GetDatabaseRowId() const {
+int32 GameCore::Definition::TraitModifier::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

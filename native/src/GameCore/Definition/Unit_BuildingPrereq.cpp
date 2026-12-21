@@ -20,7 +20,7 @@ void GameCore::Definition::Unit_BuildingPrereq::SetCollectionIndex(uint32 index)
 }
 
 // Linux XP2 RVA 0x2325770
-int32 GameCore::Definition::Unit_BuildingPrereq::GetDatabaseRowId() const {
+int32 GameCore::Definition::Unit_BuildingPrereq::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

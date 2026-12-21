@@ -19,7 +19,7 @@ void GameCore::Definition::BoostName::SetBoostValue(int32 boostValue) {
 }
 
 // Linux XP2 RVA 0x2284330
-int32 GameCore::Definition::BoostName::GetDatabaseRowId() const {
+int32 GameCore::Definition::BoostName::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

@@ -20,7 +20,7 @@ void GameCore::Definition::Building_GreatPersonPoint::SetPointsPerTurn(int32 poi
 }
 
 // Linux XP2 RVA 0x2284dd0
-int32 GameCore::Definition::Building_GreatPersonPoint::GetDatabaseRowId() const {
+int32 GameCore::Definition::Building_GreatPersonPoint::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

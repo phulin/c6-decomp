@@ -9,7 +9,7 @@ void GameCore::Definition::MutuallyExclusiveBuilding::SetDatabaseRowId(int32 row
 }
 
 // Linux XP2 RVA 0x22854d0
-int32 GameCore::Definition::MutuallyExclusiveBuilding::GetDatabaseRowId() const {
+int32 GameCore::Definition::MutuallyExclusiveBuilding::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

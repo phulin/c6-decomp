@@ -15,7 +15,7 @@ void GameCore::Definition::Route_ValidBuildUnit::SetCollectionIndex(uint32 index
 }
 
 // Linux XP2 RVA 0x23206c0
-int32 GameCore::Definition::Route_ValidBuildUnit::GetDatabaseRowId() const {
+int32 GameCore::Definition::Route_ValidBuildUnit::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

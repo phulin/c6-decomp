@@ -17,7 +17,7 @@ void GameCore::Definition::Moment::SetInterestLevel(int32 interestLevel) {
 }
 
 // Linux XP2 RVA 0x2299d30
-int32 GameCore::Definition::Moment::GetDatabaseRowId() const {
+int32 GameCore::Definition::Moment::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

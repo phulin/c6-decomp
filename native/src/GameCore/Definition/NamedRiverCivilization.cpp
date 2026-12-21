@@ -9,7 +9,7 @@ void GameCore::Definition::NamedRiverCivilization::SetDatabaseRowId(int32 rowId)
 }
 
 // Linux XP2 RVA 0x229a3c0
-int32 GameCore::Definition::NamedRiverCivilization::GetDatabaseRowId() const {
+int32 GameCore::Definition::NamedRiverCivilization::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

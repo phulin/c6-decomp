@@ -28,7 +28,7 @@ void Resource_Consumption::ResolveProperties(::Database::IDatabaseQuery1 * query
 Resource_Consumption::~Resource_Consumption() = default;
 
 // Linux XP2 RVA 0x23204c0
-int32 Resource_Consumption::GetDatabaseRowId() const {
+int32 Resource_Consumption::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

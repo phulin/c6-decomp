@@ -11,7 +11,7 @@ void GameCore::Definition::NamedLake::SetDatabaseRowId(int32 rowId) {
 }
 
 // Linux XP2 RVA 0x229a030
-int32 GameCore::Definition::NamedLake::GetDatabaseRowId() const {
+int32 GameCore::Definition::NamedLake::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

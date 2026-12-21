@@ -10,7 +10,7 @@ void GameCore::Definition::DistrictReplace::SetDatabaseRowId(int32 rowId) {
 }
 
 // Linux XP2 RVA 0x228f240
-int32 GameCore::Definition::DistrictReplace::GetDatabaseRowId() const {
+int32 GameCore::Definition::DistrictReplace::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

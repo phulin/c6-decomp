@@ -14,7 +14,7 @@ void GameCore::Definition::CityName::SetSortIndex(int32 sortIndex) {
 }
 
 // Linux XP2 RVA 0x2289b20
-int32 GameCore::Definition::CityName::GetDatabaseRowId() const {
+int32 GameCore::Definition::CityName::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

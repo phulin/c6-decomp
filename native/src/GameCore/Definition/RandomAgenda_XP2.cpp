@@ -17,7 +17,7 @@ void GameCore::Definition::RandomAgenda_XP2::SetIsRequiresReligion(bool requires
 }
 
 // Linux XP2 RVA 0x229c760
-int32 GameCore::Definition::RandomAgenda_XP2::GetDatabaseRowId() const {
+int32 GameCore::Definition::RandomAgenda_XP2::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

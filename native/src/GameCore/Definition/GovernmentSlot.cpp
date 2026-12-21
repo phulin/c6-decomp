@@ -29,7 +29,7 @@ void GameCore::Definition::GovernmentSlot::SetIsAllowsAnyPolicy(bool allowsAnyPo
 }
 
 // Linux XP2 RVA 0x2294ee0
-int32 GameCore::Definition::GovernmentSlot::GetDatabaseRowId() const {
+int32 GameCore::Definition::GovernmentSlot::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

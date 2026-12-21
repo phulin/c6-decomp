@@ -25,7 +25,7 @@ void GameCore::Definition::District_TradeRouteYield::SetYieldChangeAsOrigin(floa
 }
 
 // Linux XP2 RVA 0x228f650
-int32 GameCore::Definition::District_TradeRouteYield::GetDatabaseRowId() const {
+int32 GameCore::Definition::District_TradeRouteYield::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

@@ -8,7 +8,7 @@ void GameCore::Definition::RandomEvent_PillagedImprovement::SetDatabaseRowId(int
 }
 
 // Linux XP2 RVA 0x229cfc0
-int32 GameCore::Definition::RandomEvent_PillagedImprovement::GetDatabaseRowId() const {
+int32 GameCore::Definition::RandomEvent_PillagedImprovement::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

@@ -55,7 +55,7 @@ void StartEra::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 StartEra::~StartEra() = default;
 
 // Linux XP2 RVA 0x2291af0
-int32 StartEra::GetDatabaseRowId() const {
+int32 StartEra::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

@@ -9,7 +9,7 @@ void GameCore::Definition::CivicPrereq::SetDatabaseRowId(int32 rowId) {
 }
 
 // Linux XP2 RVA 0x2288f60
-int32 GameCore::Definition::CivicPrereq::GetDatabaseRowId() const {
+int32 GameCore::Definition::CivicPrereq::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

@@ -98,7 +98,7 @@ void GameCore::Definition::RandomEvent::SetIsUnitTriggered(bool unitTriggered) {
 }
 
 // Linux XP2 RVA 0x229c7f0
-int32 GameCore::Definition::RandomEvent::GetDatabaseRowId() const {
+int32 GameCore::Definition::RandomEvent::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

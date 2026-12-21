@@ -16,7 +16,7 @@ void GameCore::Definition::GovernorPromotionCondition::SetIsHiddenWithoutPrereqs
 }
 
 // Linux XP2 RVA 0x2295a20
-int32 GameCore::Definition::GovernorPromotionCondition::GetDatabaseRowId() const {
+int32 GameCore::Definition::GovernorPromotionCondition::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

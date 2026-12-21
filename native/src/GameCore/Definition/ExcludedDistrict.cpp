@@ -9,7 +9,7 @@ void GameCore::Definition::ExcludedDistrict::SetDatabaseRowId(int32 rowId) {
 }
 
 // Linux XP2 RVA 0x228e440
-int32 GameCore::Definition::ExcludedDistrict::GetDatabaseRowId() const {
+int32 GameCore::Definition::ExcludedDistrict::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

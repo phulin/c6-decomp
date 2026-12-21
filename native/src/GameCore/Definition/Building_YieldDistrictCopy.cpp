@@ -10,7 +10,7 @@ void GameCore::Definition::Building_YieldDistrictCopy::SetDatabaseRowId(int32 ro
 }
 
 // Linux XP2 RVA 0x2286db0
-int32 GameCore::Definition::Building_YieldDistrictCopy::GetDatabaseRowId() const {
+int32 GameCore::Definition::Building_YieldDistrictCopy::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

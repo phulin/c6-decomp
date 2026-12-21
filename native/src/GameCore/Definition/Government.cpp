@@ -23,7 +23,7 @@ void Government::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 Government::~Government() = default;
 
 // Linux XP2 RVA 0x22884e0
-int32 Government::GetDatabaseRowId() const {
+int32 Government::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

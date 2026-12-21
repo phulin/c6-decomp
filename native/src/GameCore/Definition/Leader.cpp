@@ -37,7 +37,7 @@ void GameCore::Definition::Leader::SetSceneLayers(int32 sceneLayers) {
 }
 
 // Linux XP2 RVA 0x2282d80
-int32 GameCore::Definition::Leader::GetDatabaseRowId() const {
+int32 GameCore::Definition::Leader::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

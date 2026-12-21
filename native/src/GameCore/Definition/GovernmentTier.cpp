@@ -16,7 +16,7 @@ void GameCore::Definition::GovernmentTier::SetSorting(int32 sorting) {
 }
 
 // Linux XP2 RVA 0x2284450
-int32 GameCore::Definition::GovernmentTier::GetDatabaseRowId() const {
+int32 GameCore::Definition::GovernmentTier::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

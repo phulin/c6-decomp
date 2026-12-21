@@ -41,7 +41,7 @@ void Governor::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 Governor::~Governor() = default;
 
 // Linux XP2 RVA 0x2294f30
-int32 Governor::GetDatabaseRowId() const {
+int32 Governor::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

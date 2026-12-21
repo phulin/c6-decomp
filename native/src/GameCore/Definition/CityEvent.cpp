@@ -9,7 +9,7 @@ uint32 GameCore::Definition::CityEvent::GetCollectionIndex() const {
 }
 
 // Linux XP2 RVA 0x210e160
-int32 GameCore::Definition::CityEvent::GetDatabaseRowId() const {
+int32 GameCore::Definition::CityEvent::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

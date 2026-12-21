@@ -9,7 +9,7 @@ void GameCore::Definition::DiplomaticTriggers_RequiredState::SetDatabaseRowId(in
 }
 
 // Linux XP2 RVA 0x228cc10
-int32 GameCore::Definition::DiplomaticTriggers_RequiredState::GetDatabaseRowId() const {
+int32 GameCore::Definition::DiplomaticTriggers_RequiredState::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

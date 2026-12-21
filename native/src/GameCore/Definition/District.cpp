@@ -50,7 +50,7 @@ int32 GameCore::Definition::District::GetPlunderAmount() const {
 }
 
 // Linux XP2 RVA 0x21127d0
-int32 GameCore::Definition::District::GetDatabaseRowId() const {
+int32 GameCore::Definition::District::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

@@ -19,7 +19,7 @@ void GameCore::Definition::GameSpeed_Turn::SetTurnsPerIncrement(int32 turnsPerIn
 }
 
 // Linux XP2 RVA 0x2293ea0
-int32 GameCore::Definition::GameSpeed_Turn::GetDatabaseRowId() const {
+int32 GameCore::Definition::GameSpeed_Turn::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

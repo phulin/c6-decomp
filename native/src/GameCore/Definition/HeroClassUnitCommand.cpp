@@ -12,7 +12,7 @@ void GameCore::Definition::HeroClassUnitCommand::SetDatabaseRowId(int32 rowId) {
 }
 
 // Linux XP2 RVA 0x2296bb0
-int32 GameCore::Definition::HeroClassUnitCommand::GetDatabaseRowId() const {
+int32 GameCore::Definition::HeroClassUnitCommand::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

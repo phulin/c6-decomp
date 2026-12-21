@@ -86,7 +86,7 @@ void GameCore::Definition::Unit_XP2::SetCollectionIndex(uint32 index) {
 }
 
 // Linux XP2 RVA 0x23257e0
-int32 GameCore::Definition::Unit_XP2::GetDatabaseRowId() const {
+int32 GameCore::Definition::Unit_XP2::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

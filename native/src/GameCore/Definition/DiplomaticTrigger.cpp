@@ -16,7 +16,7 @@ void GameCore::Definition::DiplomaticTrigger::SetDatabaseRowId(int32 rowId) {
 }
 
 // Linux XP2 RVA 0x228ca70
-int32 GameCore::Definition::DiplomaticTrigger::GetDatabaseRowId() const {
+int32 GameCore::Definition::DiplomaticTrigger::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

@@ -14,7 +14,7 @@ void GameCore::Definition::CivicRandomCost::SetCost(int32 cost) {
 }
 
 // Linux XP2 RVA 0x22896a0
-int32 GameCore::Definition::CivicRandomCost::GetDatabaseRowId() const {
+int32 GameCore::Definition::CivicRandomCost::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

@@ -24,7 +24,7 @@ void GameCore::Definition::Resource_YieldChange::SetCollectionIndex(uint32 index
 }
 
 // Linux XP2 RVA 0x2320190
-int32 GameCore::Definition::Resource_YieldChange::GetDatabaseRowId() const {
+int32 GameCore::Definition::Resource_YieldChange::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

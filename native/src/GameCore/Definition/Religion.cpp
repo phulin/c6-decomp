@@ -34,7 +34,7 @@ void GameCore::Definition::Religion::SetIsRequiresCustomName(bool requiresCustom
 }
 
 // Linux XP2 RVA 0x2289ea0
-int32 GameCore::Definition::Religion::GetDatabaseRowId() const {
+int32 GameCore::Definition::Religion::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

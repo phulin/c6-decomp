@@ -59,7 +59,7 @@ void GameCore::Definition::Boost::SetTriggerId(int32 triggerId) {
 }
 
 // Linux XP2 RVA 0x2284260
-int32 GameCore::Definition::Boost::GetDatabaseRowId() const {
+int32 GameCore::Definition::Boost::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

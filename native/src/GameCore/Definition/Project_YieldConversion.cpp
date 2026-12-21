@@ -15,7 +15,7 @@ void GameCore::Definition::Project_YieldConversion::SetPercentOfProductionRate(i
 }
 
 // Linux XP2 RVA 0x229b4f0
-int32 GameCore::Definition::Project_YieldConversion::GetDatabaseRowId() const {
+int32 GameCore::Definition::Project_YieldConversion::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

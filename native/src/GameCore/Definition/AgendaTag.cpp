@@ -11,7 +11,7 @@ void GameCore::Definition::AgendaTag::SetDatabaseRowId(int32 rowId) {
 }
 
 // Linux XP2 RVA 0x2282e00
-int32 GameCore::Definition::AgendaTag::GetDatabaseRowId() const {
+int32 GameCore::Definition::AgendaTag::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

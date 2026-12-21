@@ -28,7 +28,7 @@ void GameCore::Definition::BonusMinorStartingUnit::SetQuantity(int32 quantity) {
 }
 
 // Linux XP2 RVA 0x2284140
-int32 GameCore::Definition::BonusMinorStartingUnit::GetDatabaseRowId() const {
+int32 GameCore::Definition::BonusMinorStartingUnit::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

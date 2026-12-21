@@ -9,7 +9,7 @@ void GameCore::Definition::NamedOceanCivilization::SetDatabaseRowId(int32 rowId)
 }
 
 // Linux XP2 RVA 0x229a2b0
-int32 GameCore::Definition::NamedOceanCivilization::GetDatabaseRowId() const {
+int32 GameCore::Definition::NamedOceanCivilization::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

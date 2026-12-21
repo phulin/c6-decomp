@@ -45,7 +45,7 @@ void UnitOperation::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 UnitOperation::~UnitOperation() = default;
 
 // Linux XP2 RVA 0x2324e50
-int32 UnitOperation::GetDatabaseRowId() const {
+int32 UnitOperation::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

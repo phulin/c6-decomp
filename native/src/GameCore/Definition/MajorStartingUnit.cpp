@@ -38,7 +38,7 @@ void GameCore::Definition::MajorStartingUnit::SetQuantity(int32 quantity) {
 }
 
 // Linux XP2 RVA 0x2291390
-int32 GameCore::Definition::MajorStartingUnit::GetDatabaseRowId() const {
+int32 GameCore::Definition::MajorStartingUnit::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

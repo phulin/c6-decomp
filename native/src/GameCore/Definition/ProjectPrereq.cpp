@@ -14,7 +14,7 @@ void GameCore::Definition::ProjectPrereq::SetMinimumPlayerInstances(int32 minimu
 }
 
 // Linux XP2 RVA 0x229aca0
-int32 GameCore::Definition::ProjectPrereq::GetDatabaseRowId() const {
+int32 GameCore::Definition::ProjectPrereq::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 

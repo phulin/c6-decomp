@@ -20,7 +20,7 @@ void GameCore::Definition::Improvement_ValidResource::SetIsMustRemoveFeature(boo
 }
 
 // Linux XP2 RVA 0x2298320
-int32 GameCore::Definition::Improvement_ValidResource::GetDatabaseRowId() const {
+int32 GameCore::Definition::Improvement_ValidResource::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
 }
 
