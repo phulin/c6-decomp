@@ -7,6 +7,8 @@
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IModifierObjectInterface.hpp"
 
+#include <sstream>
+
 namespace GameEffects::Objects {
 
 // Linux XP2 RVA 0x23e9d40
@@ -27,11 +29,18 @@ GameEffects::ModifierObjectTypeId Congress::GetTypeId() const {
     return {0x4cc798de, 0x25c9, 0x41ea, {0x8a, 0xad, 0xaa, 0x5f, 0xc2, 0x5f, 0xdc, 0xf7}};
 }
 
+// Linux XP2 RVA 0x23e9b50
+std::string Congress::ToString() const {
+    std::stringstream stream;
+    stream << "World Congress";
+    return stream.str();
+}
+
 // Linux XP2 RVA 0x23e9ac0
 IModifierObjectInterface* Congress::QueryInterface(const ModifierObjectTypeId& type, bool report) {
     if (type == IGameInterface::GetInterfaceTypeId())
         return static_cast<IGameInterface*>(this);
-    if (report) Logging::ObjectDoesNotSupportInterface(ToString(), type);
+    if (report) Logging::ObjectDoesNotSupportInterface(Congress::ToString(), type);
     return nullptr;
 }
 
