@@ -5,6 +5,8 @@
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Stats.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Player/Religion.hpp"
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameEffects/TypeInfo.hpp"
@@ -48,12 +50,33 @@ bool PlayerIsSameReligion::OnInitialize(const RequirementParameters& parameters)
 RequirementState PlayerIsSameReligion::Test() {
     auto* owner = GetContext()->QueryInterface<IPlayerInterface>();
     auto* target = GetSubject()->QueryInterface<IPlayerInterface>();
-    if (!owner || !target) return RequirementState::NotMet;
-    const auto* context = owner->GetPlayer();
-    const auto* subject = target->GetPlayer();
-    const auto id = context->GetID();
-    return ArePlayersFollowingSameReligion(id, subject->GetID())
-        ? RequirementState::Met : RequirementState::NotMet;
+    if (owner) {
+        if (target) {
+            const auto* context = owner->GetPlayer();
+            const auto* subject = target->GetPlayer();
+            const auto id = context->GetID();
+            if (ArePlayersFollowingSameReligion(id, subject->GetID()))
+                return RequirementState::Met;
+        }
+    }
+    return RequirementState::NotMet;
+}
+
+// Linux XP2 RVA 0x23bf900
+bool PlayerIsSameReligion::ArePlayersFollowingSameReligion(
+    GameCore::PlayerTypes first, GameCore::PlayerTypes second) {
+    auto& firstPlayer = GameCore::Context::Globals::GetPlayer(first);
+    auto& secondPlayer = GameCore::Context::Globals::GetPlayer(second);
+    auto firstType = firstPlayer.GetReligion().GetReligionTypeCreated();
+    if (firstType == GameCore::ReligionTypes::NO_RELIGION)
+        firstType = firstPlayer.GetReligion().GetReligionInMajorityOfCities();
+
+    auto secondType = secondPlayer.GetReligion().GetReligionTypeCreated();
+    if (secondType == GameCore::ReligionTypes::NO_RELIGION)
+        secondType = secondPlayer.GetReligion().GetReligionInMajorityOfCities();
+
+    return firstType != GameCore::ReligionTypes::NO_RELIGION &&
+        secondType != GameCore::ReligionTypes::NO_RELIGION && firstType == secondType;
 }
 
 } // namespace GameEffects::Requirements
