@@ -18,7 +18,9 @@ const char * Resource_SeaStrategicCollectionBuilder::GetBuilderSql() {
 
 // Linux XP2 RVA 0x2216250
 Resource_SeaStrategic * Resource_SeaStrategicCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<Resource_SeaStrategic>();
+    // Linux XP2 RVA 0x226ccd0
+    // Linux XP2 RVA 0x227fec0
+    auto* row = new Resource_SeaStrategic();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetDuel(query->GetInt(1));
     row->SetHuge(query->ColumnType(2) == Database::ColumnTypes::COLTYPE_NULL ? Optional<int>(nullptr) : Optional<int>(query->GetInt(2)));
@@ -27,7 +29,7 @@ Resource_SeaStrategic * Resource_SeaStrategicCollectionBuilder::BuildDefinition(
     row->SetSmall(query->ColumnType(5) == Database::ColumnTypes::COLTYPE_NULL ? Optional<int>(nullptr) : Optional<int>(query->GetInt(5)));
     row->SetStandard(query->ColumnType(6) == Database::ColumnTypes::COLTYPE_NULL ? Optional<int>(nullptr) : Optional<int>(query->GetInt(6)));
     row->SetTiny(query->ColumnType(7) == Database::ColumnTypes::COLTYPE_NULL ? Optional<int>(nullptr) : Optional<int>(query->GetInt(7)));
-    return row.release();
+    return row;
 }
 
 } // namespace GameCore::Definition

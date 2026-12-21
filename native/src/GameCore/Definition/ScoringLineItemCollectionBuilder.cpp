@@ -6,7 +6,8 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2217320
 GameCore::Definition::ScoringLineItem * ScoringLineItemCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<ScoringLineItem>();
+    // Linux XP2 RVA 0x226de60
+    auto* row = new ScoringLineItem();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetIsBuildings(query->GetBool(1));
     row->SetCategory(query->GetText(2));
@@ -31,7 +32,7 @@ GameCore::Definition::ScoringLineItem * ScoringLineItemCollectionBuilder::BuildD
     row->SetTieBreakerPriority(query->GetInt(21));
     row->SetIsTrade(query->GetBool(22));
     row->SetIsWonders(query->GetBool(23));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x2217610

@@ -106,9 +106,6 @@ const GameCore::Definition::Civic * Improvement_Tourism::GetPrereqCivicReference
 // Linux XP2 RVA 0x28831e0
 const GameCore::Definition::Technology * Improvement_Tourism::GetPrereqTechReference() const { return m_PrereqTechReference; }
 
-// Linux XP2 RVA 0x223c0c0
-Improvement_Tourism::Improvement_Tourism() = default;
-
 // Linux XP2 RVA 0x227d770
 // Linux XP2 RVA 0x227d7b0
 Improvement_Tourism::~Improvement_Tourism() = default;

@@ -1,3 +1,6 @@
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/RouteCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Route.hpp"
@@ -7,7 +10,8 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2216920
 GameCore::Definition::Route * RouteCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<Route>();
+    // Linux XP2 RVA 0x226d110
+    auto* row = new Route();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetDescription(query->GetText(1));
     row->SetMovementCost(query->GetFloat(2));
@@ -15,10 +19,14 @@ GameCore::Definition::Route * RouteCollectionBuilder::BuildDefinition(::Database
     row->SetIsPlacementRequiresOwnedTile(query->GetBool(4));
     row->SetIsPlacementRequiresRoutePresent(query->GetBool(5));
     row->SetPlacementValue(query->GetInt(6));
-    row->SetPrereqEra(query->ColumnType(7) == Database::ColumnTypes::COLTYPE_NULL ? nullptr : query->GetText(7));
+    if (query->ColumnType(7) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetPrereqEra(nullptr);
+    } else {
+        row->SetPrereqEra(query->GetText(7));
+    }
     row->SetRouteType(query->GetText(8));
     row->SetIsSupportsBridges(query->GetBool(9));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x2216ac0

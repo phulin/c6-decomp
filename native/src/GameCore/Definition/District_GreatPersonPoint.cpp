@@ -64,9 +64,6 @@ void District_GreatPersonPoint::ResolveProperties(::Database::IDatabaseQuery1 *)
 // Linux XP2 RVA 0x2b14600
 const GameCore::Definition::District * District_GreatPersonPoint::GetDistrictReference() const { return m_DistrictReference; }
 
-// Linux XP2 RVA 0x2230910
-District_GreatPersonPoint::District_GreatPersonPoint() = default;
-
 // Linux XP2 RVA 0x227b230
 // Linux XP2 RVA 0x227b260
 District_GreatPersonPoint::~District_GreatPersonPoint() = default;

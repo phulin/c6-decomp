@@ -170,9 +170,6 @@ const char * Moment::GetInstanceDescription() const { return m_InstanceDescripti
 // Linux XP2 RVA 0x29e12f0
 const char * Moment::GetDescription() const { return m_Description.c_str(); }
 
-// Linux XP2 RVA 0x223ed30
-Moment::Moment() = default;
-
 // Linux XP2 RVA 0x227df80
 // Linux XP2 RVA 0x227e010
 Moment::~Moment() = default;

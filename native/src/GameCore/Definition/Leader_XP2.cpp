@@ -56,9 +56,6 @@ const char * Leader_XP2::GetTypeName() const {
 // Linux XP2 RVA 0x2b35350
 const char * Leader_XP2::GetMinorCivBonusType() const { return m_MinorCivBonusType.IsValid() ? m_MinorCivBonusType.Get().c_str() : nullptr; }
 
-// Linux XP2 RVA 0x223e0b0
-Leader_XP2::Leader_XP2() = default;
-
 // Linux XP2 RVA 0x227dc80
 // Linux XP2 RVA 0x227dcb0
 Leader_XP2::~Leader_XP2() = default;

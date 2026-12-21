@@ -65,9 +65,6 @@ const char * BuildingCondition::GetTypeName() const {
     return m_BuildingType.c_str();
 }
 
-// Linux XP2 RVA 0x2226870
-BuildingCondition::BuildingCondition() = default;
-
 // Linux XP2 RVA 0x22793b0
 // Linux XP2 RVA 0x22793e0
 BuildingCondition::~BuildingCondition() = default;

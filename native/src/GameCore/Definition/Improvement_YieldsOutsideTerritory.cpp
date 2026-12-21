@@ -46,9 +46,6 @@ const char * Improvement_YieldsOutsideTerritory::GetTypeName() const {
     return m_ImprovementType.c_str();
 }
 
-// Linux XP2 RVA 0x223d8b0
-Improvement_YieldsOutsideTerritory::Improvement_YieldsOutsideTerritory() = default;
-
 // Linux XP2 RVA 0x227da70
 // Linux XP2 RVA 0x227daa0
 Improvement_YieldsOutsideTerritory::~Improvement_YieldsOutsideTerritory() = default;

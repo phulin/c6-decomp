@@ -61,9 +61,6 @@ void Project_BuildingCost::SetProjectReference(const GameCore::Definition::Proje
 // Linux XP2 RVA 0x231d590
 void Project_BuildingCost::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 
-// Linux XP2 RVA 0x2242fe0
-Project_BuildingCost::Project_BuildingCost() = default;
-
 // Linux XP2 RVA 0x227eca0
 // Linux XP2 RVA 0x227ecd0
 Project_BuildingCost::~Project_BuildingCost() = default;

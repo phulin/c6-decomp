@@ -48,9 +48,6 @@ const char * StartEra_XP2::GetTypeName() const {
     return m_EraType ? m_EraType.Get().c_str() : nullptr;
 }
 
-// Linux XP2 RVA 0x226f080
-StartEra_XP2::StartEra_XP2() = default;
-
 // Linux XP2 RVA 0x22805e0
 // Linux XP2 RVA 0x2280610
 StartEra_XP2::~StartEra_XP2() = default;

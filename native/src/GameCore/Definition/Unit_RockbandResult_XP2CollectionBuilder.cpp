@@ -6,7 +6,8 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x221e7b0
 GameCore::Definition::Unit_RockbandResult_XP2 * Unit_RockbandResult_XP2CollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<Unit_RockbandResult_XP2>();
+    // Linux XP2 RVA 0x2277320
+    auto* row = new Unit_RockbandResult_XP2();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetAlbumSales(query->GetInt(1));
     row->SetBaseProbability(query->GetInt(2));
@@ -18,7 +19,7 @@ GameCore::Definition::Unit_RockbandResult_XP2 * Unit_RockbandResult_XP2Collectio
     row->SetPerformanceStars(query->GetInt(8));
     row->SetResultType(query->GetText(9));
     row->SetTourismBomb(query->GetInt(10));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x221e940

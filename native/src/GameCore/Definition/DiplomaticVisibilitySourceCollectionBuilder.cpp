@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/DiplomaticVisibilitySourceCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/DiplomaticVisibilitySource.hpp"
@@ -6,7 +8,8 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f4180
 GameCore::Definition::DiplomaticVisibilitySource * DiplomaticVisibilitySourceCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<DiplomaticVisibilitySource>();
+    // Linux XP2 RVA 0x222db90
+    auto* row = new DiplomaticVisibilitySource();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetActionDescription(query->GetText(1));
     row->SetIsAlly(query->GetBool(2));
@@ -14,14 +17,26 @@ GameCore::Definition::DiplomaticVisibilitySource * DiplomaticVisibilitySourceCol
     row->SetDescription(query->GetText(4));
     row->SetIsFromCitizen(query->GetBool(5));
     row->SetGossipString(query->GetText(6));
-    row->SetGreatPersonIndividualType(query->ColumnType(7) == Database::ColumnTypes::COLTYPE_NULL ? nullptr : query->GetText(7));
+    if (query->ColumnType(7) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetGreatPersonIndividualType(nullptr);
+    } else {
+        row->SetGreatPersonIndividualType(query->GetText(7));
+    }
     row->SetLevelRequired(query->GetInt(8));
-    row->SetPrereqTech(query->ColumnType(9) == Database::ColumnTypes::COLTYPE_NULL ? nullptr : query->GetText(9));
+    if (query->ColumnType(9) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetPrereqTech(nullptr);
+    } else {
+        row->SetPrereqTech(query->GetText(9));
+    }
     row->SetIsSpy(query->GetBool(10));
     row->SetIsTrader(query->GetBool(11));
-    row->SetTraitType(query->ColumnType(12) == Database::ColumnTypes::COLTYPE_NULL ? nullptr : query->GetText(12));
+    if (query->ColumnType(12) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetTraitType(nullptr);
+    } else {
+        row->SetTraitType(query->GetText(12));
+    }
     row->SetVisibilitySourceType(query->GetText(13));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x21f43d0

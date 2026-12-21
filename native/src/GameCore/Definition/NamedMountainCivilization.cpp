@@ -50,9 +50,6 @@ const char * NamedMountainCivilization::GetCivilizationType() const { return m_C
 // Linux XP2 RVA 0x2df2bb0
 const GameCore::Definition::NamedMountain * NamedMountainCivilization::GetNamedMountainReference() const { return m_NamedMountainReference; }
 
-// Linux XP2 RVA 0x22401c0
-NamedMountainCivilization::NamedMountainCivilization() = default;
-
 // Linux XP2 RVA 0x227e3e0
 // Linux XP2 RVA 0x227e410
 NamedMountainCivilization::~NamedMountainCivilization() = default;

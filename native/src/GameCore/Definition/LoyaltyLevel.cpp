@@ -110,9 +110,6 @@ const char * LoyaltyLevel::GetTypeName() const {
 // Linux XP2 RVA 0x289c240
 const char * LoyaltyLevel::GetName() const { return m_Name.c_str(); }
 
-// Linux XP2 RVA 0x223e130
-LoyaltyLevel::LoyaltyLevel() = default;
-
 // Linux XP2 RVA 0x227dcd0
 // Linux XP2 RVA 0x227dd10
 LoyaltyLevel::~LoyaltyLevel() = default;

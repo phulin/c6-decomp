@@ -82,9 +82,6 @@ void AiList::SetMinDifficultyReference(const GameCore::Definition::Difficulty * 
 // Linux XP2 RVA 0x231aac0
 void AiList::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 
-// Linux XP2 RVA 0x22214d0
-AiList::AiList() = default;
-
 // Linux XP2 RVA 0x2278440
 // Linux XP2 RVA 0x22784a0
 AiList::~AiList() = default;

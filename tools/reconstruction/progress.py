@@ -115,7 +115,8 @@ def register(table, direct, original, strong, install, weak=()):
         marker = str(Path(row["output"]).with_suffix(".inl")) if inline else row["output"]
         if marker != direct.get(rva):
             raise ValueError(f"{rva} marker missing from {row['output']}")
-        if row["linkage"] not in original[rva] or row["linkage"] not in (weak if inline else strong):
+        emitted = weak if inline or row["evidence"] == "defaulted" else strong
+        if row["linkage"] not in original[rva] or row["linkage"] not in emitted:
             raise ValueError(f"{rva} has incorrect linkage {row['linkage']}")
     before = len(rows)
     known = {row["linkage"] for row in rows.values()}

@@ -97,9 +97,6 @@ void StrategyCondition::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 // Linux XP2 RVA 0x2321e60
 void StrategyCondition::SetStrategyReference(const GameCore::Definition::Strategy * strategyReference) { m_StrategyReference = strategyReference; }
 
-// Linux XP2 RVA 0x2270490
-StrategyCondition::StrategyCondition() = default;
-
 // Linux XP2 RVA 0x2280900
 // Linux XP2 RVA 0x2280940
 StrategyCondition::~StrategyCondition() = default;

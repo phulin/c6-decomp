@@ -6,11 +6,12 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21fbd10
 GameCore::Definition::GovernorPromotionModifier * GovernorPromotionModifierCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<GovernorPromotionModifier>();
+    // Linux XP2 RVA 0x2237180
+    auto* row = new GovernorPromotionModifier();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetGovernorPromotionType(query->GetText(1));
     row->SetModifierId(query->GetText(2));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x21fbdb0

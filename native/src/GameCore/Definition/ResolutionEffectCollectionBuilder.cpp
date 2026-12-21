@@ -6,13 +6,14 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2215060
 GameCore::Definition::ResolutionEffect * ResolutionEffectCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<ResolutionEffect>();
+    // Linux XP2 RVA 0x226b470
+    auto* row = new ResolutionEffect();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetModifierId(query->GetText(1));
     row->SetResolutionEffectId(query->GetInt(2));
     row->SetResolutionType(query->GetText(3));
     row->SetWhichEffect(query->GetInt(4));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x2215140

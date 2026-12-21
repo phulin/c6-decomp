@@ -52,9 +52,6 @@ void Map_GreatPersonClass::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 // Linux XP2 RVA 0x29d4170
 const GameCore::Definition::GreatPersonClass * Map_GreatPersonClass::GetGreatPersonClassReference() const { return m_GreatPersonClassReference; }
 
-// Linux XP2 RVA 0x223e990
-Map_GreatPersonClass::Map_GreatPersonClass() = default;
-
 // Linux XP2 RVA 0x227de90
 // Linux XP2 RVA 0x227dec0
 Map_GreatPersonClass::~Map_GreatPersonClass() = default;

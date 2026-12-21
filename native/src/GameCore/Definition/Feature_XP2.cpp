@@ -91,9 +91,6 @@ const char * Feature_XP2::GetTypeName() const {
     return m_FeatureType.c_str();
 }
 
-// Linux XP2 RVA 0x2234e30
-Feature_XP2::Feature_XP2() = default;
-
 // Linux XP2 RVA 0x227bff0
 // Linux XP2 RVA 0x227c020
 Feature_XP2::~Feature_XP2() = default;

@@ -99,9 +99,6 @@ void BoostHandler::SetBoostTypeReference(const GameCore::Definition::BoostName *
 // Linux XP2 RVA 0x231af30
 void BoostHandler::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 
-// Linux XP2 RVA 0x22243d0
-BoostHandler::BoostHandler() = default;
-
 // Linux XP2 RVA 0x2278dc0
 // Linux XP2 RVA 0x2278e20
 BoostHandler::~BoostHandler() = default;

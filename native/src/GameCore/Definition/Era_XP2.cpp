@@ -57,9 +57,6 @@ const char * Era_XP2::GetTypeName() const {
     return m_EraType.c_str();
 }
 
-// Linux XP2 RVA 0x2232f10
-Era_XP2::Era_XP2() = default;
-
 // Linux XP2 RVA 0x227bab0
 // Linux XP2 RVA 0x227bae0
 Era_XP2::~Era_XP2() = default;

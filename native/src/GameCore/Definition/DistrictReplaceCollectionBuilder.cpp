@@ -6,11 +6,12 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f5380
 GameCore::Definition::DistrictReplace * DistrictReplaceCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<DistrictReplace>();
+    // Linux XP2 RVA 0x222ffb0
+    auto* row = new DistrictReplace();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetCivUniqueDistrictType(query->GetText(1));
     row->SetReplacesDistrictType(query->GetText(2));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x21f5420

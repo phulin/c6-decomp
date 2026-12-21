@@ -23,9 +23,6 @@ void Resource_Consumption::ResolveProperties(::Database::IDatabaseQuery1 * query
     _ResolveProperties(query, GetTypeName());
 }
 
-// Linux XP2 RVA 0x226c610
-Resource_Consumption::Resource_Consumption() = default;
-
 // Linux XP2 RVA 0x227fdd0
 // Linux XP2 RVA 0x227fe00
 Resource_Consumption::~Resource_Consumption() = default;

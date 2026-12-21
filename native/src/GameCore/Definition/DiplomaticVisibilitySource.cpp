@@ -181,9 +181,6 @@ const char * DiplomaticVisibilitySource::GetGossipString() const {
 // Linux XP2 RVA 0x2ab76c0
 const GameCore::Definition::GreatPersonIndividual * DiplomaticVisibilitySource::GetGreatPersonIndividualReference() const { return m_GreatPersonIndividualReference; }
 
-// Linux XP2 RVA 0x222db90
-DiplomaticVisibilitySource::DiplomaticVisibilitySource() = default;
-
 // Linux XP2 RVA 0x227aae0
 // Linux XP2 RVA 0x227ab40
 DiplomaticVisibilitySource::~DiplomaticVisibilitySource() = default;

@@ -121,9 +121,6 @@ const char * Leader::GetSex() const { return m_Sex.c_str(); }
 // Linux XP2 RVA 0x2792a40
 const char * Leader::GetName() const { return m_Name.c_str(); }
 
-// Linux XP2 RVA 0x223d960
-Leader::Leader() = default;
-
 // Linux XP2 RVA 0x227db30
 // Linux XP2 RVA 0x227dbb0
 Leader::~Leader() = default;

@@ -6,12 +6,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f95b0
 GameCore::Definition::Feature_UnitMovement * Feature_UnitMovementCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<Feature_UnitMovement>();
+    // Linux XP2 RVA 0x2234dc0
+    auto* row = new Feature_UnitMovement();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetIsAllowDestination(query->GetBool(1));
     row->SetIsAllowPassthrough(query->GetBool(2));
     row->SetFeatureType(query->GetText(3));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x21f9670

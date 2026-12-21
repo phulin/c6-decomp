@@ -17,11 +17,12 @@ const char * MomentDataTypeCollectionBuilder::GetBuilderSql() {
 
 // Linux XP2 RVA 0x2203070
 MomentDataType * MomentDataTypeCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<MomentDataType>();
+    // Linux XP2 RVA 0x223f320
+    auto* row = new MomentDataType();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetMomentDataType(query->GetText(1));
     row->SetName(query->ColumnType(2) == Database::ColumnTypes::COLTYPE_NULL ? Optional<int>(nullptr) : Optional<int>(query->GetInt(2)));
-    return row.release();
+    return row;
 }
 
 } // namespace GameCore::Definition

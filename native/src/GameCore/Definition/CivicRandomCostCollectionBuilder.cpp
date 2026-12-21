@@ -6,11 +6,12 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21ef740
 GameCore::Definition::CivicRandomCost * CivicRandomCostCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<CivicRandomCost>();
+    // Linux XP2 RVA 0x2229780
+    auto* row = new CivicRandomCost();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetCivicType(query->GetText(1));
     row->SetCost(query->GetInt(2));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x21ef7e0

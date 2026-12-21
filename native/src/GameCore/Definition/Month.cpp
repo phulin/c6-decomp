@@ -55,9 +55,6 @@ const char * Month::GetDescription() const {
     return m_Description.c_str();
 }
 
-// Linux XP2 RVA 0x223f480
-Month::Month() = default;
-
 // Linux XP2 RVA 0x227e130
 // Linux XP2 RVA 0x227e160
 Month::~Month() = default;

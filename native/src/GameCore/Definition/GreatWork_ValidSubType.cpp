@@ -69,9 +69,6 @@ void GreatWork_ValidSubType::SetSlotReference(const GameCore::Definition::GreatW
 // Linux XP2 RVA 0x231c840
 void GreatWork_ValidSubType::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 
-// Linux XP2 RVA 0x22393d0
-GreatWork_ValidSubType::GreatWork_ValidSubType() = default;
-
 // Linux XP2 RVA 0x227d040
 // Linux XP2 RVA 0x227d070
 GreatWork_ValidSubType::~GreatWork_ValidSubType() = default;

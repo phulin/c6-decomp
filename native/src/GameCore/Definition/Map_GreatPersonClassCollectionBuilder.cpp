@@ -18,12 +18,13 @@ const char * Map_GreatPersonClassCollectionBuilder::GetBuilderSql() {
 
 // Linux XP2 RVA 0x2202460
 Map_GreatPersonClass * Map_GreatPersonClassCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<Map_GreatPersonClass>();
+    // Linux XP2 RVA 0x223e990
+    auto* row = new Map_GreatPersonClass();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetGreatPersonClassType(query->GetText(1));
     row->SetMapSizeType(query->GetText(2));
     row->SetMaxWorldInstances(query->ColumnType(3) == Database::ColumnTypes::COLTYPE_NULL ? Optional<int>(nullptr) : Optional<int>(query->GetInt(3)));
-    return row.release();
+    return row;
 }
 
 } // namespace GameCore::Definition

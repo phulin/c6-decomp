@@ -157,9 +157,6 @@ const char * GreatWork::GetGreatWorkObjectType() const { return m_GreatWorkObjec
 // Linux XP2 RVA 0x2869c90
 const char * GreatWork::GetGreatPersonIndividualType() const { return m_GreatPersonIndividualType.IsValid() ? m_GreatPersonIndividualType.Get().c_str() : nullptr; }
 
-// Linux XP2 RVA 0x2238860
-GreatWork::GreatWork() = default;
-
 // Linux XP2 RVA 0x227cdb0
 // Linux XP2 RVA 0x227ce30
 GreatWork::~GreatWork() = default;

@@ -78,9 +78,6 @@ const char * BarbarianTribe_UnitCondition::GetReplacesUnitType() const {
     return m_ReplacesUnitType.IsValid() ? m_ReplacesUnitType.Get().c_str() : nullptr;
 }
 
-// Linux XP2 RVA 0x2222cf0
-BarbarianTribe_UnitCondition::BarbarianTribe_UnitCondition() = default;
-
 // Linux XP2 RVA 0x2278ad0
 // Linux XP2 RVA 0x2278b10
 BarbarianTribe_UnitCondition::~BarbarianTribe_UnitCondition() = default;

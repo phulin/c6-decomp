@@ -51,9 +51,6 @@ const char * Building_BuildChargeProduction::GetBuildingType() const { return m_
 // Linux XP2 RVA 0x2d7ef30
 const char * Building_BuildChargeProduction::GetUnitType() const { return m_UnitType.c_str(); }
 
-// Linux XP2 RVA 0x2226eb0
-Building_BuildChargeProduction::Building_BuildChargeProduction() = default;
-
 // Linux XP2 RVA 0x22794a0
 // Linux XP2 RVA 0x22794d0
 Building_BuildChargeProduction::~Building_BuildChargeProduction() = default;

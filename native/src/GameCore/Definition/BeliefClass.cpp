@@ -75,9 +75,6 @@ const char * BeliefClass::GetTypeName() const {
     return m_BeliefClassType.c_str();
 }
 
-// Linux XP2 RVA 0x22230c0
-BeliefClass::BeliefClass() = default;
-
 // Linux XP2 RVA 0x2278c20
 // Linux XP2 RVA 0x2278c50
 BeliefClass::~BeliefClass() = default;

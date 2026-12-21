@@ -128,9 +128,6 @@ void Terrain::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
 }
 
-// Linux XP2 RVA 0x2271ee0
-Terrain::Terrain() = default;
-
 // Linux XP2 RVA 0x2280d00
 // Linux XP2 RVA 0x2280d70
 Terrain::~Terrain() = default;

@@ -6,11 +6,12 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2218680
 GameCore::Definition::StartingBoostedTechnology * StartingBoostedTechnologyCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<StartingBoostedTechnology>();
+    // Linux XP2 RVA 0x226f350
+    auto* row = new StartingBoostedTechnology();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetEra(query->GetText(1));
     row->SetTechnology(query->GetText(2));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x2218720

@@ -6,11 +6,12 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x22016f0
 GameCore::Definition::LeaderTrait * LeaderTraitCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<LeaderTrait>();
+    // Linux XP2 RVA 0x223e040
+    auto* row = new LeaderTrait();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetLeaderType(query->GetText(1));
     row->SetTraitType(query->GetText(2));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x2201790

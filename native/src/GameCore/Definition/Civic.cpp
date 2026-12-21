@@ -101,9 +101,6 @@ void Civic::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
 }
 
-// Linux XP2 RVA 0x2228540
-Civic::Civic() = default;
-
 // Linux XP2 RVA 0x22799e0
 // Linux XP2 RVA 0x2279ac0
 Civic::~Civic() = default;

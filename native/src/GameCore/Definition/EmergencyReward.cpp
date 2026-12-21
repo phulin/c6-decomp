@@ -100,9 +100,6 @@ const char * EmergencyReward::GetDescription() const {
 // Linux XP2 RVA 0x2939120
 const char * EmergencyReward::GetModifierID() const { return m_ModifierID.c_str(); }
 
-// Linux XP2 RVA 0x2231c20
-EmergencyReward::EmergencyReward() = default;
-
 // Linux XP2 RVA 0x227b610
 // Linux XP2 RVA 0x227b650
 EmergencyReward::~EmergencyReward() = default;

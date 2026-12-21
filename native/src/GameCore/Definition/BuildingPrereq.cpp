@@ -47,9 +47,6 @@ void BuildingPrereq::SetPrereqBuildingReference(const GameCore::Definition::Buil
 // Linux XP2 RVA 0x231b160
 void BuildingPrereq::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 
-// Linux XP2 RVA 0x22269d0
-BuildingPrereq::BuildingPrereq() = default;
-
 // Linux XP2 RVA 0x2279400
 // Linux XP2 RVA 0x2279430
 BuildingPrereq::~BuildingPrereq() = default;

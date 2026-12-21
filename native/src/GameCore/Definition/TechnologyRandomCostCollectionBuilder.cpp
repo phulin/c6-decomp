@@ -6,11 +6,12 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2219a00
 GameCore::Definition::TechnologyRandomCost * TechnologyRandomCostCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<TechnologyRandomCost>();
+    // Linux XP2 RVA 0x2271d10
+    auto* row = new TechnologyRandomCost();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetCost(query->GetInt(1));
     row->SetTechnologyType(query->GetText(2));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x2219aa0

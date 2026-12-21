@@ -51,9 +51,6 @@ const char * Governor_XP2::GetTypeName() const {
     return m_GovernorType.c_str();
 }
 
-// Linux XP2 RVA 0x2237640
-Governor_XP2::Governor_XP2() = default;
-
 // Linux XP2 RVA 0x227cb30
 // Linux XP2 RVA 0x227cb60
 Governor_XP2::~Governor_XP2() = default;

@@ -6,11 +6,12 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2203660
 GameCore::Definition::MutuallyExclusiveDistrict * MutuallyExclusiveDistrictCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<MutuallyExclusiveDistrict>();
+    // Linux XP2 RVA 0x223f760
+    auto* row = new MutuallyExclusiveDistrict();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetDistrict(query->GetText(1));
     row->SetMutuallyExclusiveDistrict(query->GetText(2));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x2203700

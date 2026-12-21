@@ -49,9 +49,6 @@ void District_Adjacency::SetYieldChangeReference(const GameCore::Definition::Adj
 // Linux XP2 RVA 0x231ba60
 void District_Adjacency::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 
-// Linux XP2 RVA 0x2230220
-District_Adjacency::District_Adjacency() = default;
-
 // Linux XP2 RVA 0x227b0f0
 // Linux XP2 RVA 0x227b120
 District_Adjacency::~District_Adjacency() = default;

@@ -66,9 +66,6 @@ const char * MinorCivBonus::GetName() const {
 // Linux XP2 RVA 0x2c606f0
 const char * MinorCivBonus::GetMinorCivBonusType() const { return m_MinorCivBonusType.c_str(); }
 
-// Linux XP2 RVA 0x223ecc0
-MinorCivBonus::MinorCivBonus() = default;
-
 // Linux XP2 RVA 0x227df30
 // Linux XP2 RVA 0x227df60
 MinorCivBonus::~MinorCivBonus() = default;

@@ -64,9 +64,6 @@ void Building_GreatPersonPoint::ResolveProperties(::Database::IDatabaseQuery1 *)
 // Linux XP2 RVA 0x2b146a0
 const GameCore::Definition::Building * Building_GreatPersonPoint::GetBuildingReference() const { return m_BuildingReference; }
 
-// Linux XP2 RVA 0x22270b0
-Building_GreatPersonPoint::Building_GreatPersonPoint() = default;
-
 // Linux XP2 RVA 0x2279540
 // Linux XP2 RVA 0x2279570
 Building_GreatPersonPoint::~Building_GreatPersonPoint() = default;

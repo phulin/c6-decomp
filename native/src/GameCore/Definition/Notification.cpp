@@ -168,9 +168,6 @@ const char * Notification::GetMessageA() const { return m_Message.IsValid() ? m_
 // Linux XP2 RVA 0x2d2e840
 const char * Notification::GetSummary() const { return m_Summary.IsValid() ? m_Summary.Get().c_str() : nullptr; }
 
-// Linux XP2 RVA 0x2241040
-Notification::Notification() = default;
-
 // Linux XP2 RVA 0x227e740
 // Linux XP2 RVA 0x227e7a0
 Notification::~Notification() = default;

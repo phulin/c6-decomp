@@ -61,9 +61,6 @@ const char * Improvement_MODE::GetTypeName() const {
     return m_ImprovementType.c_str();
 }
 
-// Linux XP2 RVA 0x223c050
-Improvement_MODE::Improvement_MODE() = default;
-
 // Linux XP2 RVA 0x227d720
 // Linux XP2 RVA 0x227d750
 Improvement_MODE::~Improvement_MODE() = default;

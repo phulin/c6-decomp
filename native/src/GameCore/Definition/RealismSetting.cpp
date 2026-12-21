@@ -93,9 +93,6 @@ const char * RealismSetting::GetName() const {
     return m_Name.c_str();
 }
 
-// Linux XP2 RVA 0x2246270
-RealismSetting::RealismSetting() = default;
-
 // Linux XP2 RVA 0x227f920
 // Linux XP2 RVA 0x227f950
 RealismSetting::~RealismSetting() = default;

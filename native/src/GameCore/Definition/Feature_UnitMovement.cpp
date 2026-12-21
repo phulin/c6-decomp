@@ -56,9 +56,6 @@ const char * Feature_UnitMovement::GetTypeName() const {
     return m_FeatureType.c_str();
 }
 
-// Linux XP2 RVA 0x2234dc0
-Feature_UnitMovement::Feature_UnitMovement() = default;
-
 // Linux XP2 RVA 0x227bfa0
 // Linux XP2 RVA 0x227bfd0
 Feature_UnitMovement::~Feature_UnitMovement() = default;

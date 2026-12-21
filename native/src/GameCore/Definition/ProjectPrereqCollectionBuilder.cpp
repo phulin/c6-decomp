@@ -6,12 +6,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2206740
 GameCore::Definition::ProjectPrereq * ProjectPrereqCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<ProjectPrereq>();
+    // Linux XP2 RVA 0x2242d60
+    auto* row = new ProjectPrereq();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetMinimumPlayerInstances(query->GetInt(1));
     row->SetPrereqProjectType(query->GetText(2));
     row->SetProjectType(query->GetText(3));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x2206800

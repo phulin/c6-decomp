@@ -6,11 +6,12 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x221ddb0
 GameCore::Definition::UnitPromotionPrereq * UnitPromotionPrereqCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<UnitPromotionPrereq>();
+    // Linux XP2 RVA 0x22767c0
+    auto* row = new UnitPromotionPrereq();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetPrereqUnitPromotion(query->GetText(1));
     row->SetUnitPromotion(query->GetText(2));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x221de50

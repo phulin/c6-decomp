@@ -6,10 +6,11 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21e87b0
 GameCore::Definition::AiEvent * AiEventCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<AiEvent>();
+    // Linux XP2 RVA 0x2221480
+    auto* row = new AiEvent();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetEventType(query->GetText(1));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x21e8830

@@ -60,9 +60,6 @@ const char * DiplomaticVisibilitySource_XP1::GetTypeName() const {
     return m_VisibilitySourceType.c_str();
 }
 
-// Linux XP2 RVA 0x222e000
-DiplomaticVisibilitySource_XP1::DiplomaticVisibilitySource_XP1() = default;
-
 // Linux XP2 RVA 0x227ab60
 // Linux XP2 RVA 0x227ab90
 DiplomaticVisibilitySource_XP1::~DiplomaticVisibilitySource_XP1() = default;

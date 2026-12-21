@@ -60,9 +60,6 @@ const char * UnitAiInfo::GetUnitType() const {
     return m_UnitType.c_str();
 }
 
-// Linux XP2 RVA 0x2275480
-UnitAiInfo::UnitAiInfo() = default;
-
 // Linux XP2 RVA 0x2281530
 // Linux XP2 RVA 0x2281560
 UnitAiInfo::~UnitAiInfo() = default;

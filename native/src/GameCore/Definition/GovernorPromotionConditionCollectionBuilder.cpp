@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/GovernorPromotionConditionCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/GovernorPromotionCondition.hpp"
@@ -6,12 +8,17 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21fbbc0
 GameCore::Definition::GovernorPromotionCondition * GovernorPromotionConditionCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<GovernorPromotionCondition>();
+    // Linux XP2 RVA 0x2237000
+    auto* row = new GovernorPromotionCondition();
     row->SetDatabaseRowId(query->GetInt(0));
-    row->SetEarliestGameEra(query->ColumnType(1) == Database::ColumnTypes::COLTYPE_NULL ? nullptr : query->GetText(1));
+    if (query->ColumnType(1) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetEarliestGameEra(nullptr);
+    } else {
+        row->SetEarliestGameEra(query->GetText(1));
+    }
     row->SetGovernorPromotionType(query->GetText(2));
     row->SetIsHiddenWithoutPrereqs(query->GetBool(3));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x21fbca0

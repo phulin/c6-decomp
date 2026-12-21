@@ -130,9 +130,6 @@ const char * Discussion::GetDiscussionType() const {
     return m_DiscussionType.c_str();
 }
 
-// Linux XP2 RVA 0x222e170
-Discussion::Discussion() = default;
-
 // Linux XP2 RVA 0x227abc0
 // Linux XP2 RVA 0x227ac20
 Discussion::~Discussion() = default;

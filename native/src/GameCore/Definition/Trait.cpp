@@ -79,9 +79,6 @@ const char * Trait::GetTraitType() const {
 // Linux XP2 RVA 0x29d3d00
 const char * Trait::GetName() const { return m_Name.IsValid() ? m_Name.Get().c_str() : nullptr; }
 
-// Linux XP2 RVA 0x2272960
-Trait::Trait() = default;
-
 // Linux XP2 RVA 0x2280ee0
 // Linux XP2 RVA 0x2280f20
 Trait::~Trait() = default;

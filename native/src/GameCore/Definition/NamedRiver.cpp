@@ -65,9 +65,6 @@ const char * NamedRiver::GetTypeName() const {
 // Linux XP2 RVA 0x295dea0
 const char * NamedRiver::GetName() const { return m_Name.c_str(); }
 
-// Linux XP2 RVA 0x2240650
-NamedRiver::NamedRiver() = default;
-
 // Linux XP2 RVA 0x227e4e0
 // Linux XP2 RVA 0x227e520
 NamedRiver::~NamedRiver() = default;

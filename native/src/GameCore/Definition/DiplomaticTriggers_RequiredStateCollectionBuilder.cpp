@@ -6,11 +6,12 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f3ef0
 GameCore::Definition::DiplomaticTriggers_RequiredState * DiplomaticTriggers_RequiredStateCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<DiplomaticTriggers_RequiredState>();
+    // Linux XP2 RVA 0x222da20
+    auto* row = new DiplomaticTriggers_RequiredState();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetRequiredState(query->GetText(1));
     row->SetTriggerType(query->GetText(2));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x21f3f90

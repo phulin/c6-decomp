@@ -6,12 +6,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f55b0
 GameCore::Definition::District_BuildChargeProduction * District_BuildChargeProductionCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<District_BuildChargeProduction>();
+    // Linux XP2 RVA 0x2230390
+    auto* row = new District_BuildChargeProduction();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetDistrictType(query->GetText(1));
     row->SetPercentProductionPerCharge(query->GetInt(2));
     row->SetUnitType(query->GetText(3));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x21f5670

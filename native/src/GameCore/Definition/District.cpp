@@ -430,9 +430,6 @@ const char * District::GetPrereqTech() const { return m_PrereqTech.IsValid() ? m
 // Linux XP2 RVA 0x2c10d70
 bool District::IsTradeEmbark() const { return m_TradeEmbark; }
 
-// Linux XP2 RVA 0x222e470
-District::District() = default;
-
 // Linux XP2 RVA 0x227ad20
 // Linux XP2 RVA 0x227ae70
 District::~District() = default;

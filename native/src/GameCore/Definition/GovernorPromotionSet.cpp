@@ -35,9 +35,6 @@ void GovernorPromotionSet::SetGovernorType(const char * governorType) {
 // Linux XP2 RVA 0x231c6b0
 void GovernorPromotionSet::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 
-// Linux XP2 RVA 0x2237360
-GovernorPromotionSet::GovernorPromotionSet() = default;
-
 // Linux XP2 RVA 0x227ca90
 // Linux XP2 RVA 0x227cac0
 GovernorPromotionSet::~GovernorPromotionSet() = default;

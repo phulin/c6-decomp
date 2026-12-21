@@ -50,9 +50,6 @@ const char * ProposalBlocker::GetTypeName() const {
     return m_ProposalBlockerType.c_str();
 }
 
-// Linux XP2 RVA 0x2244070
-ProposalBlocker::ProposalBlocker() = default;
-
 // Linux XP2 RVA 0x227ef50
 // Linux XP2 RVA 0x227ef80
 ProposalBlocker::~ProposalBlocker() = default;

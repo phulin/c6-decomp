@@ -6,11 +6,12 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x221a3e0
 GameCore::Definition::TraitModifier * TraitModifierCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<TraitModifier>();
+    // Linux XP2 RVA 0x2272b40
+    auto* row = new TraitModifier();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetModifierId(query->GetText(1));
     row->SetTraitType(query->GetText(2));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x221a480

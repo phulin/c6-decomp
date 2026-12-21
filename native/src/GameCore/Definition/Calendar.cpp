@@ -48,9 +48,6 @@ const char * Calendar::GetTypeName() const {
     return m_CalendarType.c_str();
 }
 
-// Linux XP2 RVA 0x22283b0
-Calendar::Calendar() = default;
-
 // Linux XP2 RVA 0x2279870
 // Linux XP2 RVA 0x22798a0
 Calendar::~Calendar() = default;

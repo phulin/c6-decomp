@@ -41,9 +41,6 @@ const char * MomentIllustrationType::GetTypeName() const {
     return m_MomentIllustrationType.c_str();
 }
 
-// Linux XP2 RVA 0x223f430
-MomentIllustrationType::MomentIllustrationType() = default;
-
 // Linux XP2 RVA 0x227e0e0
 // Linux XP2 RVA 0x227e110
 MomentIllustrationType::~MomentIllustrationType() = default;

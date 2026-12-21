@@ -18,7 +18,8 @@ const char * RandomEvent_DamageCollectionBuilder::GetBuilderSql() {
 
 // Linux XP2 RVA 0x2208d20
 RandomEvent_Damage * RandomEvent_DamageCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<RandomEvent_Damage>();
+    // Linux XP2 RVA 0x2245b00
+    auto* row = new RandomEvent_Damage();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetCoastalLowlandPercentage(query->ColumnType(1) == Database::ColumnTypes::COLTYPE_NULL ? Optional<int>(nullptr) : Optional<int>(query->GetInt(1)));
     row->SetDamageType(query->GetText(2));
@@ -30,7 +31,7 @@ RandomEvent_Damage * RandomEvent_DamageCollectionBuilder::BuildDefinition(Databa
     row->SetMinTurn(query->ColumnType(8) == Database::ColumnTypes::COLTYPE_NULL ? Optional<int>(nullptr) : Optional<int>(query->GetInt(8)));
     row->SetPercentage(query->GetInt(9));
     row->SetRandomEventType(query->GetText(10));
-    return row.release();
+    return row;
 }
 
 } // namespace GameCore::Definition

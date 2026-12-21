@@ -119,9 +119,6 @@ const char * Gossip::GetDescription() const {
     return m_Description.IsValid() ? m_Description.Get().c_str() : nullptr;
 }
 
-// Linux XP2 RVA 0x2235c10
-Gossip::Gossip() = default;
-
 // Linux XP2 RVA 0x227c460
 // Linux XP2 RVA 0x227c4a0
 Gossip::~Gossip() = default;

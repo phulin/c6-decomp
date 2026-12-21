@@ -56,9 +56,6 @@ const char * Civic_XP2::GetTypeName() const {
     return m_CivicType.c_str();
 }
 
-// Linux XP2 RVA 0x22298e0
-Civic_XP2::Civic_XP2() = default;
-
 // Linux XP2 RVA 0x2279cd0
 // Linux XP2 RVA 0x2279d00
 Civic_XP2::~Civic_XP2() = default;

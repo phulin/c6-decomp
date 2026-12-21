@@ -21,7 +21,8 @@ const char * StartEraCollectionBuilder::GetBuilderSql() {
 
 // Linux XP2 RVA 0x2218100
 StartEra * StartEraCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<StartEra>();
+    // Linux XP2 RVA 0x226edf0
+    auto* row = new StartEra();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetDistrictProductionRate(query->GetInt(1));
     row->SetEraType(query->GetText(2));
@@ -44,7 +45,7 @@ StartEra * StartEraCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1 
     row->SetStartingRangedStrengthMinor(query->GetInt(19));
     row->SetTiles(query->GetInt(20));
     row->SetYear(query->GetInt(21));
-    return row.release();
+    return row;
 }
 
 } // namespace GameCore::Definition

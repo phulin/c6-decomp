@@ -485,9 +485,6 @@ bool Improvement::IsAdjacentSeaResource() const { return m_AdjacentSeaResource; 
 // Linux XP2 RVA 0x2a81220
 const char * Improvement::GetPrereqCivic() const { return m_PrereqCivic.IsValid() ? m_PrereqCivic.Get().c_str() : nullptr; }
 
-// Linux XP2 RVA 0x223a0a0
-Improvement::Improvement() = default;
-
 // Linux XP2 RVA 0x227d350
 // Linux XP2 RVA 0x227d480
 Improvement::~Improvement() = default;

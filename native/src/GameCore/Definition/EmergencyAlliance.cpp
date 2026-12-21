@@ -230,9 +230,6 @@ const char * EmergencyAlliance::GetTargetRequirementSet() const { return m_Targe
 // Linux XP2 RVA 0x2938eb0
 const char * EmergencyAlliance::GetMemberRequirementSet() const { return m_MemberRequirementSet.IsValid() ? m_MemberRequirementSet.Get().c_str() : nullptr; }
 
-// Linux XP2 RVA 0x2230ed0
-EmergencyAlliance::EmergencyAlliance() = default;
-
 // Linux XP2 RVA 0x227b340
 // Linux XP2 RVA 0x227b3c0
 EmergencyAlliance::~EmergencyAlliance() = default;

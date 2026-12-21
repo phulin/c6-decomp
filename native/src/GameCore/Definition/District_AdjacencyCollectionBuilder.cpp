@@ -6,11 +6,12 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f54a0
 GameCore::Definition::District_Adjacency * District_AdjacencyCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<District_Adjacency>();
+    // Linux XP2 RVA 0x2230220
+    auto* row = new District_Adjacency();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetDistrictType(query->GetText(1));
     row->SetYieldChangeId(query->GetText(2));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x21f5540

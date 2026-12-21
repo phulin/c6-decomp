@@ -6,11 +6,12 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2218580
 GameCore::Definition::StartingBoostedCivic * StartingBoostedCivicCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<StartingBoostedCivic>();
+    // Linux XP2 RVA 0x226f0e0
+    auto* row = new StartingBoostedCivic();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetCivic(query->GetText(1));
     row->SetEra(query->GetText(2));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x2218620

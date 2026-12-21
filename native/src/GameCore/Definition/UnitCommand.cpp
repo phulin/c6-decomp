@@ -165,9 +165,6 @@ const GameCore::Definition::Technology * UnitCommand::GetPrereqTechReference() c
 // Linux XP2 RVA 0x2d7e910
 const char * UnitCommand::GetHelp() const { return m_Help.IsValid() ? m_Help.Get().c_str() : nullptr; }
 
-// Linux XP2 RVA 0x22757f0
-UnitCommand::UnitCommand() = default;
-
 // Linux XP2 RVA 0x2281620
 // Linux XP2 RVA 0x22816b0
 UnitCommand::~UnitCommand() = default;

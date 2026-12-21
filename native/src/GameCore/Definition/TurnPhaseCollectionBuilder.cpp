@@ -19,15 +19,24 @@ const char * TurnPhaseCollectionBuilder::GetBuilderSql() {
 
 // Linux XP2 RVA 0x221a820
 TurnPhase * TurnPhaseCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<TurnPhase>();
+    // Linux XP2 RVA 0x2272e60
+    auto* row = new TurnPhase();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetActiveSegmentType(query->GetText(1));
-    row->SetID(query->ColumnType(2) == Database::ColumnTypes::COLTYPE_NULL ? Optional<int>(nullptr) : Optional<int>(query->GetInt(2)));
-    row->SetInactiveSegmentType(query->ColumnType(3) == Database::ColumnTypes::COLTYPE_NULL ? nullptr : query->GetText(3));
+    if (query->ColumnType(2) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetID(Optional<int>(nullptr));
+    } else {
+        row->SetID(Optional<int>(query->GetInt(2)));
+    }
+    if (query->ColumnType(3) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetInactiveSegmentType(nullptr);
+    } else {
+        row->SetInactiveSegmentType(query->GetText(3));
+    }
     row->SetPhaseOrder(query->GetInt(4));
     row->SetTurnMode(query->GetText(5));
     row->SetTurnPhaseType(query->GetText(6));
-    return row.release();
+    return row;
 }
 
 } // namespace GameCore::Definition

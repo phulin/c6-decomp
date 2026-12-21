@@ -92,9 +92,6 @@ const char * Defeat::GetName() const {
 // Linux XP2 RVA 0x2a34a10
 const char * Defeat::GetRequirementSetId() const { return m_RequirementSetId.c_str(); }
 
-// Linux XP2 RVA 0x222b5c0
-Defeat::Defeat() = default;
-
 // Linux XP2 RVA 0x227a4d0
 // Linux XP2 RVA 0x227a510
 Defeat::~Defeat() = default;

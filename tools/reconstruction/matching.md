@@ -28,9 +28,16 @@ with `python3 -B tools/reconstruction/generate.py`. The generator places them
 after their class declarations. An in-class default destructor instead
 replaces its exact declaration at the recorded address, preserving the
 class's choice of key function.
-Only rows marked `inline` or `source-inline` require weak emission. The
-latter keeps the existing Debug source batch. Check original ELF binding
-and the compiled body before moving a method. Other bodies, including
+Rows marked `inline`, `source-inline` or `defaulted` require weak emission.
+The `source-inline` flag keeps the existing Debug source batch. For
+`defaulted` constructors and destructors, the builder contains the RVA
+at the value initialization site. The generator defaults the constructor at its first
+declaration so Clang zero-initializes the object before construction.
+XP2 returns a raw owning pointer and only releases storage on constructor
+failure. If a later setter throws, the row can leak as in XP2.
+
+Check original ELF binding and the compiled body before moving a method.
+Other bodies, including
 unregistered template instances, require separate verification. In a linked
 worktree specify `--image` and `--tree` for the primary checkout's XP2 shared
 object and generated declarations, and set `C6_CLANG6_ROOT` if needed.
@@ -43,7 +50,9 @@ a unique name shared by the object and XP2 at that address. Aliases for
 identical spans can share a comparison. A missing or ambiguous symbol
 stops the run. There is no link step.
 
-Use `--inlines` to inspect the original inline frames with llvm-symbolizer-18.
+The disassembly labels source paths loaded from XP2 read-only data, including
+filenames passed to placement allocation. Use `--inlines` to inspect the original
+inline frames with llvm-symbolizer-18.
 The first reported location for each callee is an example from the original
 DWARF. Debug information can omit frames. Use `--limit 0` for full GNU
 objdump diffs, `--quiet` to suppress them, and `--json path` for detailed

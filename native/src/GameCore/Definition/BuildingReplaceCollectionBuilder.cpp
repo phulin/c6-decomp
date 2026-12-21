@@ -6,11 +6,12 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21ed980
 GameCore::Definition::BuildingReplace * BuildingReplaceCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<BuildingReplace>();
+    // Linux XP2 RVA 0x2226c40
+    auto* row = new BuildingReplace();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetCivUniqueBuildingType(query->GetText(1));
     row->SetReplacesBuildingType(query->GetText(2));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x21eda20

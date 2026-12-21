@@ -6,14 +6,15 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f2160
 GameCore::Definition::DeforestationLevel * DeforestationLevelCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<DeforestationLevel>();
+    // Linux XP2 RVA 0x222b730
+    auto* row = new DeforestationLevel();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetDeforestationPointsPerTurn(query->GetInt(1));
     row->SetDeforestationType(query->GetText(2));
     row->SetDescription(query->GetText(3));
     row->SetMaxDeforestationPercent(query->GetInt(4));
     row->SetName(query->GetText(5));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x21f2260

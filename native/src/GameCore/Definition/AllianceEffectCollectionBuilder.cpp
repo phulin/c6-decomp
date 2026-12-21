@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/AllianceEffectCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/AllianceEffect.hpp"
@@ -6,12 +8,21 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21e9070
 GameCore::Definition::AllianceEffect * AllianceEffectCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<AllianceEffect>();
+    // Linux XP2 RVA 0x2221a30
+    auto* row = new AllianceEffect();
     row->SetDatabaseRowId(query->GetInt(0));
-    row->SetAllianceType(query->ColumnType(1) == Database::ColumnTypes::COLTYPE_NULL ? nullptr : query->GetText(1));
+    if (query->ColumnType(1) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetAllianceType(nullptr);
+    } else {
+        row->SetAllianceType(query->GetText(1));
+    }
     row->SetLevelRequirement(query->GetInt(2));
-    row->SetModifierID(query->ColumnType(3) == Database::ColumnTypes::COLTYPE_NULL ? nullptr : query->GetText(3));
-    return row.release();
+    if (query->ColumnType(3) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetModifierID(nullptr);
+    } else {
+        row->SetModifierID(query->GetText(3));
+    }
+    return row;
 }
 
 // Linux XP2 RVA 0x21e9170

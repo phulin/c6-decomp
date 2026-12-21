@@ -147,9 +147,6 @@ void Building_GreatWork::SetThemingBonusDescription(const char * themingBonusDes
 // Linux XP2 RVA 0x231b020
 void Building_GreatWork::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 
-// Linux XP2 RVA 0x2227330
-Building_GreatWork::Building_GreatWork() = default;
-
 // Linux XP2 RVA 0x22795a0
 // Linux XP2 RVA 0x22795e0
 Building_GreatWork::~Building_GreatWork() = default;

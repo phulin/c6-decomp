@@ -6,11 +6,12 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x221c830
 GameCore::Definition::UnitCapture * UnitCaptureCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<UnitCapture>();
+    // Linux XP2 RVA 0x2275680
+    auto* row = new UnitCapture();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetBecomesUnitType(query->GetText(1));
     row->SetCapturedUnitType(query->GetText(2));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x221c8d0

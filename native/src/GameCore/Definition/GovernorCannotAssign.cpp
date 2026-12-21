@@ -43,9 +43,6 @@ const char * GovernorCannotAssign::GetTypeName() const {
     return m_GovernorType.c_str();
 }
 
-// Linux XP2 RVA 0x2236c00
-GovernorCannotAssign::GovernorCannotAssign() = default;
-
 // Linux XP2 RVA 0x227c850
 // Linux XP2 RVA 0x227c880
 GovernorCannotAssign::~GovernorCannotAssign() = default;

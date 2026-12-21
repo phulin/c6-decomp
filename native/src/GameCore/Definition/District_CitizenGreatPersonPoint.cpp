@@ -64,9 +64,6 @@ const GameCore::Definition::District * District_CitizenGreatPersonPoint::GetDist
 // Linux XP2 RVA 0x2b14660
 const GameCore::Definition::GreatPersonClass * District_CitizenGreatPersonPoint::GetGreatPersonClassReference() const { return m_GreatPersonClassReference; }
 
-// Linux XP2 RVA 0x2230410
-District_CitizenGreatPersonPoint::District_CitizenGreatPersonPoint() = default;
-
 // Linux XP2 RVA 0x227b190
 // Linux XP2 RVA 0x227b1c0
 District_CitizenGreatPersonPoint::~District_CitizenGreatPersonPoint() = default;

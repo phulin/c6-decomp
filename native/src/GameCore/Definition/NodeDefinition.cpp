@@ -70,9 +70,6 @@ const char * NodeDefinition::GetNodeType() const {
     return m_NodeType.c_str();
 }
 
-// Linux XP2 RVA 0x2240fb0
-NodeDefinition::NodeDefinition() = default;
-
 // Linux XP2 RVA 0x227e6f0
 // Linux XP2 RVA 0x227e720
 NodeDefinition::~NodeDefinition() = default;

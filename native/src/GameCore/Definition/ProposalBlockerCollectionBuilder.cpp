@@ -6,11 +6,12 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x22075a0
 GameCore::Definition::ProposalBlocker * ProposalBlockerCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<ProposalBlocker>();
+    // Linux XP2 RVA 0x2244070
+    auto* row = new ProposalBlocker();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetDescription(query->GetText(1));
     row->SetProposalBlockerType(query->GetText(2));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x2207640

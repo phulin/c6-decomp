@@ -64,9 +64,6 @@ const char * TurnTimer::GetName() const {
     return m_Name.c_str();
 }
 
-// Linux XP2 RVA 0x2273220
-TurnTimer::TurnTimer() = default;
-
 // Linux XP2 RVA 0x22810e0
 // Linux XP2 RVA 0x2281120
 TurnTimer::~TurnTimer() = default;

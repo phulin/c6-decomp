@@ -6,12 +6,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x221ad20
 GameCore::Definition::TurnTimer * TurnTimerCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<TurnTimer>();
+    // Linux XP2 RVA 0x2273220
+    auto* row = new TurnTimer();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetDescription(query->GetText(1));
     row->SetName(query->GetText(2));
     row->SetTurnTimerType(query->GetText(3));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x221ade0

@@ -75,9 +75,6 @@ const char * RandomAgenda::GetTypeName() const {
 // Linux XP2 RVA 0x29fbc80
 const GameCore::Definition::Agenda * RandomAgenda::GetAgendaReference() const { return m_AgendaReference; }
 
-// Linux XP2 RVA 0x2244340
-RandomAgenda::RandomAgenda() = default;
-
 // Linux XP2 RVA 0x227f0f0
 // Linux XP2 RVA 0x227f120
 RandomAgenda::~RandomAgenda() = default;

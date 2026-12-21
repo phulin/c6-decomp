@@ -25,6 +25,30 @@ unordered_set utility vector""".split()
 EASTL = """vector vector_map map fixed_vector list fixed_list hash_map hash_set string string_view""".split()
 
 
+def default_members(native):
+    """A builder can emit both the default constructor and a virtual destructor."""
+    result = {}
+    with (native / "ports.tsv").open() as stream:
+        for row in csv.DictReader(stream, delimiter="\t"):
+            if row["evidence"] != "defaulted":
+                continue
+            source = Path(row["output"]).relative_to("src")
+            owner = source.stem.removesuffix("CollectionBuilder")
+            key = str(source.with_name(owner + ".hpp"))
+            signature = f"{len(owner)}{owner}"
+            if row["linkage"].endswith(signature + "C2Ev"):
+                method = f"{owner}()"
+            elif row["linkage"].endswith(signature + "D0Ev"):
+                method = f"virtual ~{owner}()"
+            else:
+                raise ValueError(f"invalid default member for {source}")
+            members = result.setdefault(key, {})
+            if owner == source.stem or method in members:
+                raise ValueError(f"invalid default member for {source}")
+            members[method] = f"// Linux XP2 RVA {row['rva']}\n{method} = default;\n"
+    return result
+
+
 def inline_definitions(native):
     """Place recovered inline definitions after their owning declarations."""
     result = {}
@@ -43,17 +67,20 @@ def inline_definitions(native):
 
 
 def apply_inline(text, body):
-    """An in-class default destructor is inline at the point of declaration.
+    """Default special members on the first declaration when recovered there.
+
+    Value initialization zeroes the object before invoking a non-user-provided
+    constructor. An out-of-class default constructor skips that step.
 
     The first non-inline virtual method owns the vtable under the Itanium ABI.
     Defaulting out of class can therefore change which object emits it.
     """
-    match = re.fullmatch(r"// Linux XP2 RVA (0x[0-9a-f]+)\n(virtual ~\w+\(\)) = default;\n", body)
+    match = re.fullmatch(r"// Linux XP2 RVA (0x[0-9a-f]+)\n((?:virtual ~)?\w+\(\)) = default;\n", body)
     if not match:
         return text + "\n" + body
     declaration = f"// XP2 declaration {match[1]}\n    {match[2]};"
     if text.count(declaration) != 1:
-        raise ValueError(f"missing or ambiguous destructor declaration for {match[1]}")
+        raise ValueError(f"missing or ambiguous special member declaration for {match[1]}")
     return text.replace(declaration, declaration[:-1] + " = default;")
 
 
@@ -405,6 +432,7 @@ class Tree:
         write(dest / "Libraries.hpp", "\n".join(common) + "\n")
         index = []
         inline = inline_definitions(ROOT / "native")
+        defaults = default_members(ROOT / "native")
         for name, o in sorted(self.nodes.items()):
             strong = sorted(self.dependencies[name])
             soft = sorted(self.soft[name].difference(strong))
@@ -416,6 +444,8 @@ class Tree:
             if strong:
                 prelude += [""] + [f'#include "{header(t)}"' for t in strong]
             text = "\n".join(prelude) + "\n\n" + self.bodies[name] + "\n"
+            for definition in defaults.pop(header(name), {}).values():
+                text = apply_inline(text, definition)
             if header(name) in inline:
                 text = apply_inline(text, inline.pop(header(name)))
             write(dest / header(name), text)
@@ -423,8 +453,8 @@ class Tree:
                               internal=o.get("internal", False), incomplete=o.get("incomplete", False),
                               line=o.get("line"), requires=strong, forward=soft,
                               instances=o.get("instances", [])))
-        if inline:
-            raise ValueError(f"unmapped inline definitions: {sorted(inline)}")
+        if inline or defaults:
+            raise ValueError(f"unmapped inline definitions: {sorted(set(inline) | set(defaults))}")
         jsonlines(out / "declarations.jsonl", index)
         jsonlines(out / "issues.jsonl", self.problems)
         jsonlines(out / "instances.jsonl", (dict(name=k, owner=v) for k, v in sorted(self.families.items())))

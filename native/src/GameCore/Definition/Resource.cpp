@@ -131,9 +131,6 @@ void Resource::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
 }
 
-// Linux XP2 RVA 0x226b500
-Resource::Resource() = default;
-
 // Linux XP2 RVA 0x227fb50
 // Linux XP2 RVA 0x227fc10
 Resource::~Resource() = default;

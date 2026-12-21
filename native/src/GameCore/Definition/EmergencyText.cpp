@@ -108,9 +108,6 @@ const char * EmergencyText::GetExtraRewards() const {
     return m_ExtraRewards.IsValid() ? m_ExtraRewards.Get().c_str() : nullptr;
 }
 
-// Linux XP2 RVA 0x2231fb0
-EmergencyText::EmergencyText() = default;
-
 // Linux XP2 RVA 0x227b6f0
 // Linux XP2 RVA 0x227b750
 EmergencyText::~EmergencyText() = default;

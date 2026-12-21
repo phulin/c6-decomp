@@ -106,9 +106,6 @@ const GameCore::Definition::Unit * BonusMinorStartingUnit::GetUnitReference() co
 // Linux XP2 RVA 0x2b2c410
 const GameCore::Definition::Difficulty * BonusMinorStartingUnit::GetDifficultyReference() const { return m_DifficultyReference; }
 
-// Linux XP2 RVA 0x2223150
-BonusMinorStartingUnit::BonusMinorStartingUnit() = default;
-
 // Linux XP2 RVA 0x2278c70
 // Linux XP2 RVA 0x2278cb0
 BonusMinorStartingUnit::~BonusMinorStartingUnit() = default;

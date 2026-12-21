@@ -6,12 +6,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21efe30
 GameCore::Definition::CivilizationLeader * CivilizationLeaderCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<CivilizationLeader>();
+    // Linux XP2 RVA 0x222a4b0
+    auto* row = new CivilizationLeader();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetCapitalName(query->GetText(1));
     row->SetCivilizationType(query->GetText(2));
     row->SetLeaderType(query->GetText(3));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x21efef0

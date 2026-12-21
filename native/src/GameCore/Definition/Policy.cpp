@@ -131,9 +131,6 @@ const char * Policy::GetName() const {
     return m_Name.c_str();
 }
 
-// Linux XP2 RVA 0x2241660
-Policy::Policy() = default;
-
 // Linux XP2 RVA 0x227e890
 // Linux XP2 RVA 0x227e8f0
 Policy::~Policy() = default;

@@ -46,9 +46,6 @@ const char * GovernmentBonusName::GetTypeName() const {
     return m_GovernmentBonusType.c_str();
 }
 
-// Linux XP2 RVA 0x2236300
-GovernmentBonusName::GovernmentBonusName() = default;
-
 // Linux XP2 RVA 0x227c5b0
 // Linux XP2 RVA 0x227c5e0
 GovernmentBonusName::~GovernmentBonusName() = default;

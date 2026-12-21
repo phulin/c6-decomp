@@ -18,7 +18,8 @@ const char * RandomEvent_NotificationCollectionBuilder::GetBuilderSql() {
 
 // Linux XP2 RVA 0x2209590
 RandomEvent_Notification * RandomEvent_NotificationCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<RandomEvent_Notification>();
+    // Linux XP2 RVA 0x2245ee0
+    auto* row = new RandomEvent_Notification();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetCompilationRadius(query->ColumnType(1) == Database::ColumnTypes::COLTYPE_NULL ? Optional<int>(nullptr) : Optional<int>(query->GetInt(1)));
     row->SetMaxTurn(query->ColumnType(2) == Database::ColumnTypes::COLTYPE_NULL ? Optional<int>(nullptr) : Optional<int>(query->GetInt(2)));
@@ -27,7 +28,7 @@ RandomEvent_Notification * RandomEvent_NotificationCollectionBuilder::BuildDefin
     row->SetRandomEventType(query->GetText(5));
     row->SetSummary(query->GetText(6));
     row->SetTitle(query->GetText(7));
-    return row.release();
+    return row;
 }
 
 } // namespace GameCore::Definition

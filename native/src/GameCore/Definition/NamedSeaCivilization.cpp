@@ -50,9 +50,6 @@ const char * NamedSeaCivilization::GetCivilizationType() const { return m_Civili
 // Linux XP2 RVA 0x2df2f60
 const GameCore::Definition::NamedSea * NamedSeaCivilization::GetNamedSeaReference() const { return m_NamedSeaReference; }
 
-// Linux XP2 RVA 0x2240b20
-NamedSeaCivilization::NamedSeaCivilization() = default;
-
 // Linux XP2 RVA 0x227e5f0
 // Linux XP2 RVA 0x227e620
 NamedSeaCivilization::~NamedSeaCivilization() = default;

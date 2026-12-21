@@ -18,7 +18,9 @@ const char * Resource_SeaLuxuryCollectionBuilder::GetBuilderSql() {
 
 // Linux XP2 RVA 0x2215fa0
 Resource_SeaLuxury * Resource_SeaLuxuryCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<Resource_SeaLuxury>();
+    // Linux XP2 RVA 0x226cc00
+    // Linux XP2 RVA 0x227fea0
+    auto* row = new Resource_SeaLuxury();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetDuel(query->GetInt(1));
     row->SetHuge(query->ColumnType(2) == Database::ColumnTypes::COLTYPE_NULL ? Optional<int>(nullptr) : Optional<int>(query->GetInt(2)));
@@ -27,7 +29,7 @@ Resource_SeaLuxury * Resource_SeaLuxuryCollectionBuilder::BuildDefinition(Databa
     row->SetSmall(query->ColumnType(5) == Database::ColumnTypes::COLTYPE_NULL ? Optional<int>(nullptr) : Optional<int>(query->GetInt(5)));
     row->SetStandard(query->ColumnType(6) == Database::ColumnTypes::COLTYPE_NULL ? Optional<int>(nullptr) : Optional<int>(query->GetInt(6)));
     row->SetTiny(query->ColumnType(7) == Database::ColumnTypes::COLTYPE_NULL ? Optional<int>(nullptr) : Optional<int>(query->GetInt(7)));
-    return row.release();
+    return row;
 }
 
 } // namespace GameCore::Definition

@@ -5,11 +5,30 @@ import unittest
 from unittest.mock import patch
 
 from check import verify_symbols
-from generate import apply_inline, inline_definitions
+from generate import apply_inline, default_members, inline_definitions
 from progress import register
 
 
 class InlineTest(unittest.TestCase):
+    def test_value_initialization_uses_first_declaration_and_builder_object(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            table = root / "ports.tsv"
+            source = "src/Definition/OwnerCollectionBuilder.cpp"
+            name = "_ZN5OwnerC2Ev"
+            table.write_text("rva\toutput\tevidence\tlinkage\n"
+                             f"0x21\t{source}\tdefaulted\t{name}\n")
+            body = default_members(root)["Definition/Owner.hpp"]["Owner()"]
+            decl = "    // XP2 declaration 0x21\n    Owner();\n"
+            self.assertEqual(apply_inline(decl, body), decl.replace("();", "() = default;"))
+            args = (table, {"0x21": source}, {"0x21": {name}})
+            self.assertEqual(register(*args, set(), False, {name}), 0)
+            with self.assertRaises(ValueError):
+                register(*args, {name}, False)
+            table.write_text(table.read_text().replace("OwnerC2Ev", "OtherC2Ev"))
+            with self.assertRaises(ValueError):
+                default_members(root)
+
     def test_default_destructor_on_first_declaration(self):
         decl = "    // XP2 declaration 0xab\n    virtual ~Owner();\n"
         body = "// Linux XP2 RVA 0xab\nvirtual ~Owner() = default;\n"

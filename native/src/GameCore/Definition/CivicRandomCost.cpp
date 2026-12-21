@@ -44,9 +44,6 @@ void CivicRandomCost::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 // Linux XP2 RVA 0x297acc0
 const GameCore::Definition::Civic * CivicRandomCost::GetCivicReference() const { return m_CivicReference; }
 
-// Linux XP2 RVA 0x2229780
-CivicRandomCost::CivicRandomCost() = default;
-
 // Linux XP2 RVA 0x2279c80
 // Linux XP2 RVA 0x2279cb0
 CivicRandomCost::~CivicRandomCost() = default;

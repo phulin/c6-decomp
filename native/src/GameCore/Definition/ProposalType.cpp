@@ -71,9 +71,6 @@ const char * ProposalType::GetTypeName() const {
     return m_ProposalType ? m_ProposalType.Get().c_str() : nullptr;
 }
 
-// Linux XP2 RVA 0x22440e0
-ProposalType::ProposalType() = default;
-
 // Linux XP2 RVA 0x227efa0
 // Linux XP2 RVA 0x227efe0
 ProposalType::~ProposalType() = default;

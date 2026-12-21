@@ -96,9 +96,6 @@ const char * District_XP2::GetTypeName() const {
     return m_DistrictType.c_str();
 }
 
-// Linux XP2 RVA 0x2230e30
-District_XP2::District_XP2() = default;
-
 // Linux XP2 RVA 0x227b2d0
 // Linux XP2 RVA 0x227b300
 District_XP2::~District_XP2() = default;

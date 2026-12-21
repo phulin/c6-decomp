@@ -62,9 +62,6 @@ void HeroClassUnitCommand::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 // Linux XP2 RVA 0x265b340
 const GameCore::Definition::HeroClass * HeroClassUnitCommand::GetHeroClassReference() const { return m_HeroClassReference; }
 
-// Linux XP2 RVA 0x2239e10
-HeroClassUnitCommand::HeroClassUnitCommand() = default;
-
 // Linux XP2 RVA 0x227d280
 // Linux XP2 RVA 0x227d2b0
 HeroClassUnitCommand::~HeroClassUnitCommand() = default;

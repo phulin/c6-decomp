@@ -6,11 +6,12 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21e8450
 GameCore::Definition::AgendaTrait * AgendaTraitCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<AgendaTrait>();
+    // Linux XP2 RVA 0x2221130
+    auto* row = new AgendaTrait();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetAgendaType(query->GetText(1));
     row->SetTraitType(query->GetText(2));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x21e84f0

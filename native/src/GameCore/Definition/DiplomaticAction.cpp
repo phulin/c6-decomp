@@ -376,9 +376,6 @@ bool DiplomaticAction::IsRequiresOccupiedFriendlyCity() const { return m_Require
 // Linux XP2 RVA 0x2c6daa0
 bool DiplomaticAction::IsAgreement() const { return m_Agreement; }
 
-// Linux XP2 RVA 0x222b850
-DiplomaticAction::DiplomaticAction() = default;
-
 // Linux XP2 RVA 0x227a640
 // Linux XP2 RVA 0x227a6d0
 DiplomaticAction::~DiplomaticAction() = default;

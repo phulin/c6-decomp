@@ -66,9 +66,6 @@ const GameCore::Definition::Yield * Building_YieldDistrictCopy::GetOldYieldTypeR
 // Linux XP2 RVA 0x2869a80
 const GameCore::Definition::Yield * Building_YieldDistrictCopy::GetNewYieldTypeReference() const { return m_NewYieldTypeReference; }
 
-// Linux XP2 RVA 0x2227fa0
-Building_YieldDistrictCopy::Building_YieldDistrictCopy() = default;
-
 // Linux XP2 RVA 0x22797c0
 // Linux XP2 RVA 0x2279800
 Building_YieldDistrictCopy::~Building_YieldDistrictCopy() = default;

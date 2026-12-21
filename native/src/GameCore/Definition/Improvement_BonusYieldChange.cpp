@@ -93,9 +93,6 @@ const GameCore::Definition::Technology * Improvement_BonusYieldChange::GetPrereq
 // Linux XP2 RVA 0x2a41520
 const GameCore::Definition::Civic * Improvement_BonusYieldChange::GetPrereqCivicReference() const { return m_PrereqCivicReference; }
 
-// Linux XP2 RVA 0x223b920
-Improvement_BonusYieldChange::Improvement_BonusYieldChange() = default;
-
 // Linux XP2 RVA 0x227d670
 // Linux XP2 RVA 0x227d6b0
 Improvement_BonusYieldChange::~Improvement_BonusYieldChange() = default;

@@ -56,9 +56,6 @@ void StartBiasResource::SetCivilizationReference(const GameCore::Definition::Civ
 // Linux XP2 RVA 0x2321020
 void StartBiasResource::SetResourceReference(const GameCore::Definition::Resource * resourceReference) { m_ResourceReference = resourceReference; }
 
-// Linux XP2 RVA 0x226e790
-StartBiasResource::StartBiasResource() = default;
-
 // Linux XP2 RVA 0x22804a0
 // Linux XP2 RVA 0x22804d0
 StartBiasResource::~StartBiasResource() = default;

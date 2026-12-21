@@ -87,9 +87,6 @@ const char * EmergencyAlliance_XP2::GetTypeName() const {
     return m_EmergencyType ? m_EmergencyType.Get().c_str() : nullptr;
 }
 
-// Linux XP2 RVA 0x2231550
-EmergencyAlliance_XP2::EmergencyAlliance_XP2() = default;
-
 // Linux XP2 RVA 0x227b460
 // Linux XP2 RVA 0x227b4b0
 EmergencyAlliance_XP2::~EmergencyAlliance_XP2() = default;

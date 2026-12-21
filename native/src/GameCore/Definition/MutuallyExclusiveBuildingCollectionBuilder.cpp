@@ -6,11 +6,12 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2203540
 GameCore::Definition::MutuallyExclusiveBuilding * MutuallyExclusiveBuildingCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<MutuallyExclusiveBuilding>();
+    // Linux XP2 RVA 0x223f4f0
+    auto* row = new MutuallyExclusiveBuilding();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetBuilding(query->GetText(1));
     row->SetMutuallyExclusiveBuilding(query->GetText(2));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x22035e0

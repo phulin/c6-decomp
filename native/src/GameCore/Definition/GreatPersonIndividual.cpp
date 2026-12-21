@@ -442,9 +442,6 @@ const char * GreatPersonIndividual::GetBirthEffectTextOverride() const {
 // Linux XP2 RVA 0x29d41a0
 const GameCore::Definition::Era * GreatPersonIndividual::GetEraReference() const { return m_EraReference; }
 
-// Linux XP2 RVA 0x2237c20
-GreatPersonIndividual::GreatPersonIndividual() = default;
-
 // Linux XP2 RVA 0x227cc60
 // Linux XP2 RVA 0x227cd50
 GreatPersonIndividual::~GreatPersonIndividual() = default;

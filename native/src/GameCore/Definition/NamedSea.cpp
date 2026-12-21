@@ -65,9 +65,6 @@ const char * NamedSea::GetTypeName() const {
 // Linux XP2 RVA 0x2df29a0
 const char * NamedSea::GetName() const { return m_Name.c_str(); }
 
-// Linux XP2 RVA 0x2240970
-NamedSea::NamedSea() = default;
-
 // Linux XP2 RVA 0x227e590
 // Linux XP2 RVA 0x227e5d0
 NamedSea::~NamedSea() = default;

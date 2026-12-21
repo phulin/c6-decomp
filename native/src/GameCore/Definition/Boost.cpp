@@ -78,9 +78,6 @@ namespace GameCore::Definition {
 // Linux XP2 RVA 0x231af20
 void Boost::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 
-// Linux XP2 RVA 0x2223520
-Boost::Boost() = default;
-
 // Linux XP2 RVA 0x2278cd0
 // Linux XP2 RVA 0x2278da0
 Boost::~Boost() = default;

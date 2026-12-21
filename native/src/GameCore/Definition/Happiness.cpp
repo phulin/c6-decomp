@@ -69,9 +69,6 @@ const char * Happiness::GetName() const {
     return m_Name.c_str();
 }
 
-// Linux XP2 RVA 0x22397c0
-Happiness::Happiness() = default;
-
 // Linux XP2 RVA 0x227d0f0
 // Linux XP2 RVA 0x227d120
 Happiness::~Happiness() = default;

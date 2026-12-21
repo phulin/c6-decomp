@@ -51,9 +51,6 @@ const char * AiScoutUse::GetTypeName() const {
     return m_ScoutUseType.c_str();
 }
 
-// Linux XP2 RVA 0x2221810
-AiScoutUse::AiScoutUse() = default;
-
 // Linux XP2 RVA 0x2278510
 // Linux XP2 RVA 0x2278540
 AiScoutUse::~AiScoutUse() = default;

@@ -35,9 +35,6 @@ void RandomAgendaEraTag::SetEraType(const char * eraType) {
 // Linux XP2 RVA 0x231d950
 void RandomAgendaEraTag::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 
-// Linux XP2 RVA 0x2244650
-RandomAgendaEraTag::RandomAgendaEraTag() = default;
-
 // Linux XP2 RVA 0x227f1c0
 // Linux XP2 RVA 0x227f1f0
 RandomAgendaEraTag::~RandomAgendaEraTag() = default;

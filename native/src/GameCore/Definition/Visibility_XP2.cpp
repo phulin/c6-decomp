@@ -51,9 +51,6 @@ const char * Visibility_XP2::GetTypeName() const {
     return m_VisibilityType.c_str();
 }
 
-// Linux XP2 RVA 0x22777d0
-Visibility_XP2::Visibility_XP2() = default;
-
 // Linux XP2 RVA 0x2281d00
 // Linux XP2 RVA 0x2281d30
 Visibility_XP2::~Visibility_XP2() = default;

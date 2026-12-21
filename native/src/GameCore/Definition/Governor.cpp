@@ -36,9 +36,6 @@ void Governor::ResolveProperties(::Database::IDatabaseQuery1 * query) {
     _ResolveProperties(query, GetTypeName());
 }
 
-// Linux XP2 RVA 0x2236850
-Governor::Governor() = default;
-
 // Linux XP2 RVA 0x227c760
 // Linux XP2 RVA 0x227c7d0
 Governor::~Governor() = default;

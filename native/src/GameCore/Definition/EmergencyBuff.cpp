@@ -69,9 +69,6 @@ const char * EmergencyBuff::GetDescription() const {
 // Linux XP2 RVA 0x2939100
 const char * EmergencyBuff::GetModifierID() const { return m_ModifierID.c_str(); }
 
-// Linux XP2 RVA 0x2231980
-EmergencyBuff::EmergencyBuff() = default;
-
 // Linux XP2 RVA 0x227b530
 // Linux XP2 RVA 0x227b570
 EmergencyBuff::~EmergencyBuff() = default;

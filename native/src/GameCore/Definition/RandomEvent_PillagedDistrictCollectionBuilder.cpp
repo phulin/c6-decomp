@@ -6,11 +6,12 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2209980
 GameCore::Definition::RandomEvent_PillagedDistrict * RandomEvent_PillagedDistrictCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<RandomEvent_PillagedDistrict>();
+    // Linux XP2 RVA 0x2246040
+    auto* row = new RandomEvent_PillagedDistrict();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetDistrictType(query->GetText(1));
     row->SetRandomEventType(query->GetText(2));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x2209a20

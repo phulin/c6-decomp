@@ -6,12 +6,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f9ff0
 GameCore::Definition::GameSpeed_Turn * GameSpeed_TurnCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<GameSpeed_Turn>();
+    // Linux XP2 RVA 0x2235630
+    auto* row = new GameSpeed_Turn();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetGameSpeedType(query->GetText(1));
     row->SetMonthIncrement(query->GetInt(2));
     row->SetTurnsPerIncrement(query->GetInt(3));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x21fa0b0

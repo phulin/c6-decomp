@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/Definition/Building_XP2CollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Building_XP2.hpp"
@@ -6,7 +8,8 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21ee410
 GameCore::Definition::Building_XP2 * Building_XP2CollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<Building_XP2>();
+    // Linux XP2 RVA 0x2227980
+    auto* row = new Building_XP2();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetIsBlocksCoastalFlooding(query->GetBool(1));
     row->SetIsBridge(query->GetBool(2));
@@ -20,8 +23,12 @@ GameCore::Definition::Building_XP2 * Building_XP2CollectionBuilder::BuildDefinit
     row->SetIsPreventsDrought(query->GetBool(10));
     row->SetIsPreventsFloods(query->GetBool(11));
     row->SetRequiredPower(query->GetInt(12));
-    row->SetResourceTypeConvertedToPower(query->ColumnType(13) == Database::ColumnTypes::COLTYPE_NULL ? nullptr : query->GetText(13));
-    return row.release();
+    if (query->ColumnType(13) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetResourceTypeConvertedToPower(nullptr);
+    } else {
+        row->SetResourceTypeConvertedToPower(query->GetText(13));
+    }
+    return row;
 }
 
 // Linux XP2 RVA 0x21ee610

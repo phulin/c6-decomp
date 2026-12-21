@@ -70,9 +70,6 @@ const char * VotingBlocker::GetTypeName() const {
     return m_VotingBlockerType.c_str();
 }
 
-// Linux XP2 RVA 0x2277840
-VotingBlocker::VotingBlocker() = default;
-
 // Linux XP2 RVA 0x2281d50
 // Linux XP2 RVA 0x2281d80
 VotingBlocker::~VotingBlocker() = default;

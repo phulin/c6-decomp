@@ -111,9 +111,6 @@ const char * Quest::GetInstanceDescription() const {
     return m_InstanceDescription.IsValid() ? m_InstanceDescription.Get().c_str() : nullptr;
 }
 
-// Linux XP2 RVA 0x2244210
-Quest::Quest() = default;
-
 // Linux XP2 RVA 0x227f050
 // Linux XP2 RVA 0x227f0c0
 Quest::~Quest() = default;

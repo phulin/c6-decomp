@@ -156,9 +156,6 @@ const char * HeroClass::GetArtifactGreatWorkType() const {
 // Linux XP2 RVA 0x269ed80
 const GameCore::Definition::Era * HeroClass::GetDiscoveryMinEraReference() const { return m_DiscoveryMinEraReference; }
 
-// Linux XP2 RVA 0x2239920
-HeroClass::HeroClass() = default;
-
 // Linux XP2 RVA 0x227d1a0
 // Linux XP2 RVA 0x227d210
 HeroClass::~HeroClass() = default;

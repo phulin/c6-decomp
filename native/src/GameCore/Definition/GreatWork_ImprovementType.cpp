@@ -61,9 +61,6 @@ const char * GreatWork_ImprovementType::GetTypeName() const {
     return m_GreatWorkType.c_str();
 }
 
-// Linux XP2 RVA 0x22392d0
-GreatWork_ImprovementType::GreatWork_ImprovementType() = default;
-
 // Linux XP2 RVA 0x227cf90
 // Linux XP2 RVA 0x227cfd0
 GreatWork_ImprovementType::~GreatWork_ImprovementType() = default;

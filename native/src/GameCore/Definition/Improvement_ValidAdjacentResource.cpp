@@ -53,9 +53,6 @@ void Improvement_ValidAdjacentResource::SetResourceReference(const GameCore::Def
 // Linux XP2 RVA 0x231cb30
 void Improvement_ValidAdjacentResource::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 
-// Linux XP2 RVA 0x223c470
-Improvement_ValidAdjacentResource::Improvement_ValidAdjacentResource() = default;
-
 // Linux XP2 RVA 0x227d7d0
 // Linux XP2 RVA 0x227d800
 Improvement_ValidAdjacentResource::~Improvement_ValidAdjacentResource() = default;

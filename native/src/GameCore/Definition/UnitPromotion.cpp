@@ -118,9 +118,6 @@ const char * UnitPromotion::GetName() const {
 // Linux XP2 RVA 0x2baa490
 const char * UnitPromotion::GetPromotionClass() const { return m_PromotionClass.IsValid() ? m_PromotionClass.Get().c_str() : nullptr; }
 
-// Linux XP2 RVA 0x22761c0
-UnitPromotion::UnitPromotion() = default;
-
 // Linux XP2 RVA 0x22817f0
 // Linux XP2 RVA 0x2281850
 UnitPromotion::~UnitPromotion() = default;

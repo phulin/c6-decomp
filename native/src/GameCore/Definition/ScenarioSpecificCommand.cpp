@@ -44,9 +44,6 @@ void ScenarioSpecificCommand::SetTraitName(const char * traitName) {
 // Linux XP2 RVA 0x231e220
 void ScenarioSpecificCommand::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 
-// Linux XP2 RVA 0x226dc10
-ScenarioSpecificCommand::ScenarioSpecificCommand() = default;
-
 // Linux XP2 RVA 0x22801c0
 // Linux XP2 RVA 0x2280200
 ScenarioSpecificCommand::~ScenarioSpecificCommand() = default;

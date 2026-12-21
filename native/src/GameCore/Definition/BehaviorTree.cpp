@@ -51,9 +51,6 @@ const char * BehaviorTree::GetTreeName() const {
     return m_TreeName.c_str();
 }
 
-// Linux XP2 RVA 0x2222d90
-BehaviorTree::BehaviorTree() = default;
-
 // Linux XP2 RVA 0x2278b40
 // Linux XP2 RVA 0x2278b70
 BehaviorTree::~BehaviorTree() = default;

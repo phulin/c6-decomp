@@ -58,9 +58,6 @@ void BarbarianTribe_ExtraUnit::ResolveProperties(::Database::IDatabaseQuery1 *) 
 // Linux XP2 RVA 0x28298d0
 const char * BarbarianTribe_ExtraUnit::GetUnitType() const { return m_UnitType.c_str(); }
 
-// Linux XP2 RVA 0x2222910
-BarbarianTribe_ExtraUnit::BarbarianTribe_ExtraUnit() = default;
-
 // Linux XP2 RVA 0x22789c0
 // Linux XP2 RVA 0x22789f0
 BarbarianTribe_ExtraUnit::~BarbarianTribe_ExtraUnit() = default;

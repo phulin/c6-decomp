@@ -150,9 +150,6 @@ const char * Era::GetWarmongerLevelDescription() const {
     return m_WarmongerLevelDescription.IsValid() ? m_WarmongerLevelDescription.Get().c_str() : nullptr;
 }
 
-// Linux XP2 RVA 0x22320c0
-Era::Era() = default;
-
 // Linux XP2 RVA 0x227b7f0
 // Linux XP2 RVA 0x227b8c0
 Era::~Era() = default;

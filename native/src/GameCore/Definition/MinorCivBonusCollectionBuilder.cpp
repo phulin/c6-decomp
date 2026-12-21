@@ -6,11 +6,12 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x22027a0
 GameCore::Definition::MinorCivBonus * MinorCivBonusCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<MinorCivBonus>();
+    // Linux XP2 RVA 0x223ecc0
+    auto* row = new MinorCivBonus();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetMinorCivBonusType(query->GetText(1));
     row->SetName(query->GetText(2));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x2202840

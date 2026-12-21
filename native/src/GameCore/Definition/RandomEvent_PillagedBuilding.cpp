@@ -50,9 +50,6 @@ void RandomEvent_PillagedBuilding::SetRandomEventType(const char * randomEventTy
 // Linux XP2 RVA 0x231db40
 void RandomEvent_PillagedBuilding::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 
-// Linux XP2 RVA 0x2245fd0
-RandomEvent_PillagedBuilding::RandomEvent_PillagedBuilding() = default;
-
 // Linux XP2 RVA 0x227f780
 // Linux XP2 RVA 0x227f7b0
 RandomEvent_PillagedBuilding::~RandomEvent_PillagedBuilding() = default;

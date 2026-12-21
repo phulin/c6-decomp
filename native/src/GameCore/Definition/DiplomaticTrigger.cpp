@@ -53,9 +53,6 @@ const char * DiplomaticTrigger::GetTypeName() const {
     return m_TriggerType.c_str();
 }
 
-// Linux XP2 RVA 0x222d3f0
-DiplomaticTrigger::DiplomaticTrigger() = default;
-
 // Linux XP2 RVA 0x227a9e0
 // Linux XP2 RVA 0x227aa10
 DiplomaticTrigger::~DiplomaticTrigger() = default;

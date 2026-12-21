@@ -6,14 +6,15 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2206a20
 GameCore::Definition::Project_GreatPersonPoint * Project_GreatPersonPointCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<Project_GreatPersonPoint>();
+    // Linux XP2 RVA 0x2243250
+    auto* row = new Project_GreatPersonPoint();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetGreatPersonClassType(query->GetText(1));
     row->SetPointProgressionModel(query->GetText(2));
     row->SetPointProgressionParam1(query->GetInt(3));
     row->SetPoints(query->GetInt(4));
     row->SetProjectType(query->GetText(5));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x2206b20

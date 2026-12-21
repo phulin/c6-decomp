@@ -90,9 +90,6 @@ void DiplomaticTriggeredTransition::SetTriggerReference(const GameCore::Definiti
 // Linux XP2 RVA 0x231b950
 void DiplomaticTriggeredTransition::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 
-// Linux XP2 RVA 0x222d580
-DiplomaticTriggeredTransition::DiplomaticTriggeredTransition() = default;
-
 // Linux XP2 RVA 0x227aa30
 // Linux XP2 RVA 0x227aa70
 DiplomaticTriggeredTransition::~DiplomaticTriggeredTransition() = default;

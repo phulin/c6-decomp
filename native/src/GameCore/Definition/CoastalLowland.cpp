@@ -81,9 +81,6 @@ const char * CoastalLowland::GetTypeName() const {
 // Linux XP2 RVA 0x295e9f0
 const char * CoastalLowland::GetName() const { return m_Name.c_str(); }
 
-// Linux XP2 RVA 0x222a860
-CoastalLowland::CoastalLowland() = default;
-
 // Linux XP2 RVA 0x227a140
 // Linux XP2 RVA 0x227a190
 CoastalLowland::~CoastalLowland() = default;

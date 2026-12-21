@@ -18,15 +18,24 @@ const char * ProposalTypeCollectionBuilder::GetBuilderSql() {
 
 // Linux XP2 RVA 0x2207720
 ProposalType * ProposalTypeCollectionBuilder::BuildDefinition(Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<ProposalType>();
+    // Linux XP2 RVA 0x22440e0
+    auto* row = new ProposalType();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetIsBigVersion(query->GetBool(1));
     row->SetDescription(query->GetText(2));
-    row->SetIcon(query->ColumnType(3) == Database::ColumnTypes::COLTYPE_NULL ? Optional<int>(nullptr) : Optional<int>(query->GetInt(3)));
+    if (query->ColumnType(3) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetIcon(Optional<int>(nullptr));
+    } else {
+        row->SetIcon(Optional<int>(query->GetInt(3)));
+    }
     row->SetName(query->GetText(4));
-    row->SetProposalType(query->ColumnType(5) == Database::ColumnTypes::COLTYPE_NULL ? nullptr : query->GetText(5));
+    if (query->ColumnType(5) == Database::ColumnTypes::COLTYPE_NULL) {
+        row->SetProposalType(nullptr);
+    } else {
+        row->SetProposalType(query->GetText(5));
+    }
     row->SetSort(query->GetInt(6));
-    return row.release();
+    return row;
 }
 
 } // namespace GameCore::Definition

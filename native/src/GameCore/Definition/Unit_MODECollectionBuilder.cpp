@@ -6,11 +6,12 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x221e4d0
 GameCore::Definition::Unit_MODE * Unit_MODECollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<Unit_MODE>();
+    // Linux XP2 RVA 0x2277230
+    auto* row = new Unit_MODE();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetActionCharges(query->GetInt(1));
     row->SetUnitType(query->GetText(2));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x221e570

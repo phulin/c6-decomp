@@ -41,9 +41,6 @@ const char * Flavor::GetTypeName() const {
     return m_FlavorType.c_str();
 }
 
-// Linux XP2 RVA 0x2235050
-Flavor::Flavor() = default;
-
 // Linux XP2 RVA 0x227c090
 // Linux XP2 RVA 0x227c0c0
 Flavor::~Flavor() = default;

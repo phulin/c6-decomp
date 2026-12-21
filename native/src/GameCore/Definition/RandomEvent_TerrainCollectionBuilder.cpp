@@ -6,11 +6,12 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2209bc0
 GameCore::Definition::RandomEvent_Terrain * RandomEvent_TerrainCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<RandomEvent_Terrain>();
+    // Linux XP2 RVA 0x2246120
+    auto* row = new RandomEvent_Terrain();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetRandomEventType(query->GetText(1));
     row->SetTerrainType(query->GetText(2));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x2209c60

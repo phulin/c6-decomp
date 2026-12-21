@@ -6,10 +6,11 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21fae90
 GameCore::Definition::GovernmentBonusName * GovernmentBonusNameCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<GovernmentBonusName>();
+    // Linux XP2 RVA 0x2236300
+    auto* row = new GovernmentBonusName();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetGovernmentBonusType(query->GetText(1));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x21faf10

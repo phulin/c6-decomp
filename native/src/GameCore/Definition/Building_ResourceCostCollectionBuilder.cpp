@@ -6,13 +6,14 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21ee140
 GameCore::Definition::Building_ResourceCost * Building_ResourceCostCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<Building_ResourceCost>();
+    // Linux XP2 RVA 0x2227590
+    auto* row = new Building_ResourceCost();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetBuildingType(query->GetText(1));
     row->SetPerTurnMaintenanceCost(query->GetInt(2));
     row->SetResourceType(query->GetText(3));
     row->SetStartProductionCost(query->GetInt(4));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x21ee220

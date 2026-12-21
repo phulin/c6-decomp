@@ -55,9 +55,6 @@ void CityName::SetLeaderType(const char * leaderType) {
 // Linux XP2 RVA 0x231b260
 void CityName::ResolveProperties(::Database::IDatabaseQuery1 *) {}
 
-// Linux XP2 RVA 0x2228470
-CityName::CityName() = default;
-
 // Linux XP2 RVA 0x2279910
 // Linux XP2 RVA 0x2279950
 CityName::~CityName() = default;

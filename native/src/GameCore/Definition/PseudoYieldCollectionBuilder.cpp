@@ -6,11 +6,12 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2207900
 GameCore::Definition::PseudoYield * PseudoYieldCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<PseudoYield>();
+    // Linux XP2 RVA 0x22441b0
+    auto* row = new PseudoYield();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetDefaultValue(query->GetFloat(1));
     row->SetPseudoYieldType(query->GetText(2));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x22079a0

@@ -59,9 +59,6 @@ const char * Continent::GetContinentType() const { return m_ContinentType.c_str(
 // Linux XP2 RVA 0x295bd20
 const char * Continent::GetDescription() const { return m_Description.IsValid() ? m_Description.Get().c_str() : nullptr; }
 
-// Linux XP2 RVA 0x222b430
-Continent::Continent() = default;
-
 // Linux XP2 RVA 0x227a3d0
 // Linux XP2 RVA 0x227a400
 Continent::~Continent() = default;

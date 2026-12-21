@@ -61,9 +61,6 @@ void Unit_BuildingPrereq::SetUnitReference(const GameCore::Definition::Unit * un
 // Linux XP2 RVA 0x2869280
 const GameCore::Definition::Building * Unit_BuildingPrereq::GetPrereqBuildingReference() const { return m_PrereqBuildingReference; }
 
-// Linux XP2 RVA 0x2276fb0
-Unit_BuildingPrereq::Unit_BuildingPrereq() = default;
-
 // Linux XP2 RVA 0x2281a90
 // Linux XP2 RVA 0x2281ac0
 Unit_BuildingPrereq::~Unit_BuildingPrereq() = default;

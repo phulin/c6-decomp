@@ -51,9 +51,6 @@ const char * District_BuildChargeProduction::GetDistrictType() const { return m_
 // Linux XP2 RVA 0x2d93730
 const char * District_BuildChargeProduction::GetUnitType() const { return m_UnitType.c_str(); }
 
-// Linux XP2 RVA 0x2230390
-District_BuildChargeProduction::District_BuildChargeProduction() = default;
-
 // Linux XP2 RVA 0x227b140
 // Linux XP2 RVA 0x227b170
 District_BuildChargeProduction::~District_BuildChargeProduction() = default;

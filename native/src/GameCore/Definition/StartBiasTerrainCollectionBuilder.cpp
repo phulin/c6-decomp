@@ -6,12 +6,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2217fe0
 GameCore::Definition::StartBiasTerrain * StartBiasTerrainCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<StartBiasTerrain>();
+    // Linux XP2 RVA 0x226eb70
+    auto* row = new StartBiasTerrain();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetCivilizationType(query->GetText(1));
     row->SetTerrainType(query->GetText(2));
     row->SetTier(query->GetInt(3));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x22180a0

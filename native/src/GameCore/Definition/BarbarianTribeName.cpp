@@ -103,9 +103,6 @@ const char * BarbarianTribeName::GetRaidingBehaviorTree() const {
     return m_RaidingBehaviorTree.IsValid() ? m_RaidingBehaviorTree.Get().c_str() : nullptr;
 }
 
-// Linux XP2 RVA 0x2222570
-BarbarianTribeName::BarbarianTribeName() = default;
-
 // Linux XP2 RVA 0x2278930
 // Linux XP2 RVA 0x2278990
 BarbarianTribeName::~BarbarianTribeName() = default;

@@ -61,9 +61,6 @@ const char * GoodyHutSubType_XP2::GetTypeName() const {
     return m_SubTypeGoodyHut.c_str();
 }
 
-// Linux XP2 RVA 0x2235ba0
-GoodyHutSubType_XP2::GoodyHutSubType_XP2() = default;
-
 // Linux XP2 RVA 0x227c410
 // Linux XP2 RVA 0x227c440
 GoodyHutSubType_XP2::~GoodyHutSubType_XP2() = default;

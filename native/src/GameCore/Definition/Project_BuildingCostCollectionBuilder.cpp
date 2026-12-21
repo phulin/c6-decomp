@@ -6,11 +6,12 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x22068c0
 GameCore::Definition::Project_BuildingCost * Project_BuildingCostCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<Project_BuildingCost>();
+    // Linux XP2 RVA 0x2242fe0
+    auto* row = new Project_BuildingCost();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetConsumedBuildingType(query->GetText(1));
     row->SetProjectType(query->GetText(2));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x2206960

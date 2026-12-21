@@ -96,9 +96,6 @@ const char * Agenda::GetName() const {
     return m_Name.c_str();
 }
 
-// Linux XP2 RVA 0x2220790
-Agenda::Agenda() = default;
-
 // Linux XP2 RVA 0x2278180
 // Linux XP2 RVA 0x22781f0
 Agenda::~Agenda() = default;

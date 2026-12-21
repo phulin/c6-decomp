@@ -6,11 +6,12 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2217ec0
 GameCore::Definition::StartBiasRiver * StartBiasRiverCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<StartBiasRiver>();
+    // Linux XP2 RVA 0x226ea10
+    auto* row = new StartBiasRiver();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetCivilizationType(query->GetText(1));
     row->SetTier(query->GetInt(2));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x2217f60

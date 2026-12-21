@@ -59,9 +59,6 @@ const char * ResourceCorporation::GetResourceEffectTExt() const {
     return m_ResourceEffectTExt.IsValid() ? m_ResourceEffectTExt.Get().c_str() : nullptr;
 }
 
-// Linux XP2 RVA 0x226c390
-ResourceCorporation::ResourceCorporation() = default;
-
 // Linux XP2 RVA 0x227fcc0
 // Linux XP2 RVA 0x227fd00
 ResourceCorporation::~ResourceCorporation() = default;

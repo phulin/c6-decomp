@@ -6,13 +6,14 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2205c90
 GameCore::Definition::PrevailingWind * PrevailingWindCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<PrevailingWind>();
+    // Linux XP2 RVA 0x2241f40
+    auto* row = new PrevailingWind();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetDirectionType(query->GetText(1));
     row->SetMaximumLatitude(query->GetInt(2));
     row->SetMinimumLatitude(query->GetInt(3));
     row->SetWeight(query->GetInt(4));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x2205d60

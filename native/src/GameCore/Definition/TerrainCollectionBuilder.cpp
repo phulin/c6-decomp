@@ -1,3 +1,5 @@
+#include "String/BasicT.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Definition/TerrainCollectionBuilder.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Terrain.hpp"
@@ -6,7 +8,8 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2219c40
 GameCore::Definition::Terrain * TerrainCollectionBuilder::BuildDefinition(::Database::IDatabaseQuery1 * query) {
-    auto row = std::make_unique<Terrain>();
+    // Linux XP2 RVA 0x2271ee0
+    auto* row = new Terrain();
     row->SetDatabaseRowId(query->GetInt(0));
     row->SetAntiquityPriority(query->GetInt(1));
     row->SetAppeal(query->GetInt(2));
@@ -22,7 +25,7 @@ GameCore::Definition::Terrain * TerrainCollectionBuilder::BuildDefinition(::Data
     row->SetSightThroughModifier(query->GetInt(12));
     row->SetTerrainType(query->GetText(13));
     row->SetIsWater(query->GetBool(14));
-    return row.release();
+    return row;
 }
 
 // Linux XP2 RVA 0x2219e70

@@ -154,9 +154,6 @@ bool CivilizationLevel::IsCanAnnexTilesWithCulture() const { return m_CanAnnexTi
 // Linux XP2 RVA 0x2b259a0
 bool CivilizationLevel::IsCanReceiveInfluence() const { return m_CanReceiveInfluence; }
 
-// Linux XP2 RVA 0x222a540
-CivilizationLevel::CivilizationLevel() = default;
-
 // Linux XP2 RVA 0x227a070
 // Linux XP2 RVA 0x227a0a0
 CivilizationLevel::~CivilizationLevel() = default;

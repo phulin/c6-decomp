@@ -59,9 +59,6 @@ const char * Unit_RebellionTag::GetTag() const { return m_Tag.c_str(); }
 // Linux XP2 RVA 0x2879380
 const char * Unit_RebellionTag::GetForbiddenTag() const { return m_ForbiddenTag.IsValid() ? m_ForbiddenTag.Get().c_str() : nullptr; }
 
-// Linux XP2 RVA 0x2277290
-Unit_RebellionTag::Unit_RebellionTag() = default;
-
 // Linux XP2 RVA 0x2281b30
 // Linux XP2 RVA 0x2281b60
 Unit_RebellionTag::~Unit_RebellionTag() = default;
