@@ -7,11 +7,13 @@
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Belief.hpp"
+#include "GameCore/Definitions/GetImprovementDefinitions.hpp"
 #include "GameCore/Definition/Improvement.hpp"
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/ImprovementInitializationParameters.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
+#include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/Player/CityID.hpp"
@@ -32,6 +34,46 @@ bool GameEffects::Objects::Improvement::IsFixedLocation() const {
 }
 
 namespace GameEffects::Objects {
+
+// Linux XP2 RVA 0x23ec890
+Improvement::Improvement(const GameEffects::ImprovementReference& improvement)
+    : m_Improvement(improvement) {}
+
+// Linux XP2 RVA 0x23ec9c0
+std::string Improvement::GetTypeName() const {
+    return "LOC_MODIFIER_OBJECT_IMPROVEMENT";
+}
+
+// Linux XP2 RVA 0x23eca00
+std::string Improvement::GetName() const {
+    const auto* definition = GameCore::Definitions::GetImprovementDefinitions().At(
+        static_cast<unsigned>(m_Improvement.eImprovement));
+    if (definition) return definition->GetName();
+    return "Unknown Improvement";
+}
+
+// Linux XP2 RVA 0x23ed000
+const GameEffects::PlotReference Improvement::GetPlot() const {
+    if (m_Improvement.PlotIndex == -1) return nullptr;
+    return const_cast<GameCore::Map::Plot::Instance*>(
+        GameCore::Context::Globals::GetMap()->GetPlot(m_Improvement.PlotIndex));
+}
+
+// Linux XP2 RVA 0x23ed040
+const GameEffects::PlotIndex Improvement::GetPlotIndex() const {
+    return m_Improvement.PlotIndex;
+}
+
+// Linux XP2 RVA 0x23ed060
+const GameCore::PlotCoord Improvement::GetPlotLocation() const {
+    const auto* plot = Improvement::GetPlot();
+    return plot ? plot->GetLocation() : GameCore::PlotCoord();
+}
+
+// Linux XP2 RVA 0x23ed100
+const GameCore::PlayerTypes Improvement::GetPlayerId() const {
+    return m_Improvement.ePlayerId;
+}
 
 // Linux XP2 RVA 0x23ed1b0
 GameCore::Game::Instance * Improvement::EditGame() { return GameCore::Context::Globals::EditGame(); }
