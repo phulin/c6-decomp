@@ -5,7 +5,7 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/Signals.hpp"
-#include "GameCore/Quests/Logic/ConvertCapitalToReligion.hpp"
+#include "GameCore/Quests/Logic/ConvertCapitalToReligion.inl"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Message/Functions.inl"
@@ -24,11 +24,6 @@ void ConvertCapitalToReligion::SubscribeToSignals_Impl() {
 
 // Linux XP2 RVA 0x2c967c0
 void ConvertCapitalToReligion::CancelQuest_Impl(GameCore::Quests::QuestData &) {}
-
-// Linux XP2 RVA 0x2c96810
-const char * ConvertCapitalToReligion::GetTypeName() const {
-    return "QUEST_CONVERT_CAPITAL_TO_RELIGION";
-}
 
 
 // Linux XP2 RVA 0x2c964a0

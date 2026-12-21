@@ -10,7 +10,7 @@
 #include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Unit/GreatPerson.hpp"
 #include "GameCore/Player/Instance.hpp"
-#include "GameCore/Quests/Logic/RecruitGreatPersonClass.hpp"
+#include "GameCore/Quests/Logic/RecruitGreatPersonClass.inl"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/GreatPersonClass.hpp"
 #include "GameCore/Definition/Quest.hpp"
@@ -67,11 +67,6 @@ void RecruitGreatPersonClass::GetDescription(const Quests::QuestData & kQuestDat
             sText = text.toUTF8();
         }
     }
-}
-
-// Linux XP2 RVA 0x2c97060
-const char * RecruitGreatPersonClass::GetTypeName() const {
-    return "QUEST_RECRUIT_GREAT_PERSON_CLASS";
 }
 
 

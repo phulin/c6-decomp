@@ -13,7 +13,7 @@
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Player/Techs.hpp"
 #include "GameCore/Player/Units.hpp"
-#include "GameCore/Quests/Logic/TrainUnitType.hpp"
+#include "GameCore/Quests/Logic/TrainUnitType.inl"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Unit.hpp"
@@ -28,11 +28,6 @@ namespace GameCore::Quests::Logic {
 
 // Linux XP2 RVA 0x2c984a0
 void TrainUnitType::CancelQuest_Impl(GameCore::Quests::QuestData &) {}
-
-// Linux XP2 RVA 0x2c986e0
-const char * TrainUnitType::GetTypeName() const {
-    return "QUEST_TRAIN_UNIT_TYPE";
-}
 
 
 // Linux XP2 RVA 0x2c97c30

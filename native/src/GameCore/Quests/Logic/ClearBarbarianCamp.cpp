@@ -5,7 +5,7 @@
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Player/Instance.hpp"
-#include "GameCore/Quests/Logic/ClearBarbarianCamp.hpp"
+#include "GameCore/Quests/Logic/ClearBarbarianCamp.inl"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/Signals.hpp"
@@ -30,11 +30,6 @@ void ClearBarbarianCamp::StartQuest_Impl(GameCore::Quests::QuestData &, GameCore
 
 // Linux XP2 RVA 0x2c96120
 void ClearBarbarianCamp::CancelQuest_Impl(GameCore::Quests::QuestData &) {}
-
-// Linux XP2 RVA 0x2c96350
-const char * ClearBarbarianCamp::GetTypeName() const {
-    return "QUEST_CLEAR_BARBARIAN_CAMP";
-}
 
 // Linux XP2 RVA 0x2c96360
 void ClearBarbarianCamp::WriteParameterData(::Serialization::OStream &, const GameCore::Quests::QuestData &) {}
