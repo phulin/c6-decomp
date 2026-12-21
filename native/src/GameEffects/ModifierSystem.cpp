@@ -11,6 +11,7 @@
 #include "GameEffects/IModifierDefinition.hpp"
 #include "GameEffects/IModifierEffect.hpp"
 #include "GameEffects/IModifierEffectFactory.hpp"
+#include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/Modifiers/DynamicModifier.hpp"
 #include "GameEffects/TypeInfo.hpp"
@@ -33,3 +34,15 @@ void GameEffects::ModifierSystem::SetNextModifierId(int value) { this->m_nextMod
 
 // Linux XP2 RVA 0x232f090
 GameEffects::ModifierLibrary & GameEffects::ModifierSystem::GetLibrary() { return m_ModifierLibrary; }
+
+// Linux XP2 RVA 0x2331500
+int GameEffects::ModifierSystem::GetModifierAffectedByCount(
+    const GameEffects::ModifierId & id,
+    const GameEffects::ModifierObjectReference & subject) const {
+    if (subject) {
+        std::vector<int> modifiers;
+        subject->GetModifiersAffecting(id, modifiers);
+        return static_cast<int>(modifiers.size());
+    }
+    return 0;
+}
