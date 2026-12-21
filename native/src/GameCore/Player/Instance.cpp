@@ -811,7 +811,8 @@ bool Instance::HasFoundAnyNewContinent() const {
 // Linux XP2 RVA 0x2b31dd0
 bool Instance::HasFoundContinent(GameCore::ContinentTypes eContinentType) const {
     const int index = static_cast<int>(eContinentType);
-    return eContinentType != ContinentTypes::NO_CONTINENT && static_cast<unsigned>(index) < m_abRevealedContinents.get().size() && m_abRevealedContinents.get()[index];
+    return eContinentType != ContinentTypes::NO_CONTINENT &&
+           static_cast<unsigned>(index) < m_abRevealedContinents.get().size() && m_abRevealedContinents.get()[index];
 }
 
 // Linux XP2 RVA 0x2b31e10
@@ -824,7 +825,8 @@ void Instance::SetHasFoundContinent(GameCore::ContinentTypes eContinentType, boo
 // Linux XP2 RVA 0x2b31e60
 bool Instance::GetRevealedFeature(GameCore::FeatureTypes eFeatureType) const {
     const int index = static_cast<int>(eFeatureType);
-    return eFeatureType != FeatureTypes::NO_FEATURE && static_cast<unsigned>(index) < m_abRevealedFeatures.get().size() && m_abRevealedFeatures.get()[index];
+    return eFeatureType != FeatureTypes::NO_FEATURE &&
+           static_cast<unsigned>(index) < m_abRevealedFeatures.get().size() && m_abRevealedFeatures.get()[index];
 }
 
 // Linux XP2 RVA 0x2b31ea0
@@ -901,28 +903,32 @@ void Instance::SetAvoidedRandomEvents(GameCore::RandomEventTypes eEvent) {
 void Instance::ChangeRandomEventNoUnitDamage(int iDelta, GameCore::RandomEventTypes eRandomEvent) {
     if (eRandomEvent == RandomEventTypes::NO_RANDOM_EVENT) return;
     const int index = static_cast<int>(Types::GetIndex(eRandomEvent));
-    if (static_cast<unsigned>(index) < m_aRandomEventNoUnitDamage.get().size()) m_aRandomEventNoUnitDamage.edit()[index] += iDelta;
+    if (static_cast<unsigned>(index) < m_aRandomEventNoUnitDamage.get().size())
+        m_aRandomEventNoUnitDamage.edit()[index] += iDelta;
 }
 
 // Linux XP2 RVA 0x2b32560
 bool Instance::GetRandomEventNoUnitDamage(GameCore::RandomEventTypes eRandomEvent) const {
     if (eRandomEvent == RandomEventTypes::NO_RANDOM_EVENT) return false;
     const int index = static_cast<int>(Types::GetIndex(eRandomEvent));
-    return static_cast<unsigned>(index) < m_aRandomEventNoUnitDamage.get().size() && m_aRandomEventNoUnitDamage.get()[index] > 0;
+    return static_cast<unsigned>(index) < m_aRandomEventNoUnitDamage.get().size() &&
+           m_aRandomEventNoUnitDamage.get()[index] > 0;
 }
 
 // Linux XP2 RVA 0x2b325b0
 void Instance::ChangeRandomEventModifiedDamageOpposingPlayer(int iDelta, GameCore::RandomEventTypes eRandomEvent) {
     if (eRandomEvent == RandomEventTypes::NO_RANDOM_EVENT) return;
     const int index = static_cast<int>(Types::GetIndex(eRandomEvent));
-    if (static_cast<unsigned>(index) < m_aRandomEventModifiedDamageOpposingPlayer.get().size()) m_aRandomEventModifiedDamageOpposingPlayer.edit()[index] += iDelta;
+    if (static_cast<unsigned>(index) < m_aRandomEventModifiedDamageOpposingPlayer.get().size())
+        m_aRandomEventModifiedDamageOpposingPlayer.edit()[index] += iDelta;
 }
 
 // Linux XP2 RVA 0x2b32600
 int Instance::GetRandomEventModifiedDamageOpposingPlayer(GameCore::RandomEventTypes eRandomEvent) const {
     if (eRandomEvent == RandomEventTypes::NO_RANDOM_EVENT) return 0;
     const int index = static_cast<int>(Types::GetIndex(eRandomEvent));
-    return static_cast<unsigned>(index) < m_aRandomEventModifiedDamageOpposingPlayer.get().size() ? m_aRandomEventModifiedDamageOpposingPlayer.get()[index] : 0;
+    return static_cast<unsigned>(index) < m_aRandomEventModifiedDamageOpposingPlayer.get().size()
+        ? m_aRandomEventModifiedDamageOpposingPlayer.get()[index] : 0;
 }
 
 // Linux XP2 RVA 0x2b32640
@@ -1089,7 +1095,9 @@ TeamTypes Instance::GetTeam() const {
 void Instance::RemoveSpecialAllowedImprovement(ImprovementTypes eImprovement) {
     ::Types::Vector<ImprovementTypes, ::Types::LinearAlloc::Default<1, 0>> kept;
     bool removed = false;
-    for (auto entry : m_aAllowedImprovements.get()) {
+    const auto& allowed = m_aAllowedImprovements.get();
+    for (auto it = allowed.begin(); it != allowed.end(); ++it) {
+        const auto entry = *it;
         if (!removed && entry == eImprovement) removed = true;
         else kept.push_back(entry);
     }
