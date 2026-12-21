@@ -50,7 +50,12 @@ bool GameCore::AI::Control::Instance::ShouldDestroy() const {
 namespace GameCore::AI::Control {
 
 // Linux XP2 RVA 0x201cee0
-Instance::Instance() = default;
+Instance::Instance()
+    : m_id(UINT32_MAX),
+      m_runPriority(ControlPriority::CP_LOW_PRIORITY),
+      m_recruitPriority(ControlPriority::CP_LOW_PRIORITY),
+      m_destroy(false),
+      m_callbacks(nullptr) {}
 
 // Linux XP2 RVA 0x201cf10
 Instance::~Instance() = default;
@@ -66,14 +71,19 @@ namespace GameCore::AI::Control {
 void Instance::Read(Serialization::IStream& stream) {
     unsigned version;
     int priority;
-    stream >> version >> m_id >> priority;
+    stream >> version;
+    stream >> m_id;
+    stream >> priority;
     m_runPriority = static_cast<ControlPriority>(priority);
     Serialization::ReadVersioned(stream, m_recruitPriority, version, 2, ControlPriority::CP_MEDIUM_PRIORITY);
 }
 
 // Linux XP2 RVA 0x201ce00
 void Instance::Write(Serialization::OStream& stream) const {
-    stream << 2u << m_id << m_runPriority << m_recruitPriority;
+    stream << 2u;
+    stream << m_id;
+    stream << m_runPriority;
+    stream << m_recruitPriority;
 }
 
 } // namespace GameCore::AI::Control
