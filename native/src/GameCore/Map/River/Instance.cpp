@@ -1,6 +1,7 @@
 #include "Serialization/FieldStreams.inl"
 #include "GameCore/Map/River/Instance.hpp"
 #include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/River/Manager.hpp"
 #include "GameCore/Map/Functions.hpp"
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
@@ -90,6 +91,8 @@ void River::Instance::SetCustomName(const String::Basic & kStr) {
 
 namespace GameCore::Map::River {
 
+const int RiverManager_CurrentVersion = 4;
+
 // Linux XP2 RVA 0x2de4080
 int Instance::GetFloods(RandomEventSeverityTypes eSeverity) const {
     int count = 0;
@@ -111,7 +114,10 @@ bool Instance::IsFlooded(FloodInfo * pkFloodInfo) const {
 
 // Linux XP2 RVA 0x2de9d00
 bool Instance::IsFloodable() const {
-    return m_eRiver != NamedRiverTypes{-1} && m_aFloodplainIndices.size() != 0;
+    bool floodable = false;
+    if (m_eRiver != NamedRiverTypes{-1})
+        floodable = m_aFloodplainIndices.size() != 0;
+    return floodable;
 }
 
 // Linux XP2 RVA 0x2de4640
@@ -121,18 +127,25 @@ bool Instance::IsPlotInFloodplain(int iPlotIndex) const {
 
 // Linux XP2 RVA 0x2de4690
 bool Instance::IsPlotInRiver(int iPlotIndex) const {
-    return eastl::find(m_aPlotIndices.begin(), m_aPlotIndices.end(), iPlotIndex) != m_aPlotIndices.end();
+    return Manager::Get().IsPlotInRiverID(GetID(), iPlotIndex);
 }
 
 // Linux XP2 RVA 0x2de48d0
 int Instance::ValidatePlotInRiver(int iPlotIndex) const {
-    return eastl::find(m_aPlotIndices.begin(), m_aPlotIndices.end(), iPlotIndex) != m_aPlotIndices.end();
+    auto it = m_aPlotIndices.begin();
+    const auto end = m_aPlotIndices.end();
+    for (; it != end; ++it)
+        if (*it == iPlotIndex) return 1;
+    return 0;
 }
 
 // Linux XP2 RVA 0x2de9d30
 bool Instance::IsPlotFloodable(int plotIndex) const {
     if (!IsFloodable()) return false;
-    return eastl::find(m_aFloodplainIndices.begin(), m_aFloodplainIndices.end(), plotIndex) != m_aFloodplainIndices.end();
+    auto it = m_aFloodplainIndices.begin();
+    const auto end = m_aFloodplainIndices.end();
+    for (; it != end && *it != plotIndex; ++it) {}
+    return it != m_aFloodplainIndices.end();
 }
 
 // Linux XP2 RVA 0x2de4730
@@ -183,8 +196,10 @@ bool Instance::InsertEdge(int iPlotIndex1, int iPlotIndex2, int iIndex) {
     PlotCoord edge(iPlotIndex1, iPlotIndex2);
     int index = m_aRiverEdgeList.size();
     m_aRiverEdgeList.push_back(edge);
-    for (; index > iIndex; --index) m_aRiverEdgeList[index] = m_aRiverEdgeList[index - 1];
-    m_aRiverEdgeList[iIndex] = edge;
+    if (index > iIndex) {
+        for (; index > iIndex; --index) m_aRiverEdgeList[index] = m_aRiverEdgeList[index - 1];
+        m_aRiverEdgeList[iIndex] = edge;
+    }
     RebuildPlotList();
     return true;
 }
@@ -229,16 +244,30 @@ bool Instance::RemovePlot(int iPlotIndex) {
 
 // Linux XP2 RVA 0x2de3ee0
 void Instance::Write(Serialization::OStream& out) const {
-    out << 4 << m_eRiver << m_iRiverID << m_aPlotIndices << m_aFloodplainIndices
-        << m_uiDiscoveringCivHash << m_szCustomName << m_aFloods << m_aRiverEdgeList
-        << m_floodPeriodsBySeverity << m_floodChanceBySeverity;
+    out << RiverManager_CurrentVersion;
+    out << m_eRiver;
+    out << m_iRiverID;
+    out << m_aPlotIndices;
+    out << m_aFloodplainIndices;
+    out << m_uiDiscoveringCivHash;
+    out << m_szCustomName;
+    out << m_aFloods;
+    out << m_aRiverEdgeList;
+    out << m_floodPeriodsBySeverity;
+    out << m_floodChanceBySeverity;
 }
 
 // Linux XP2 RVA 0x2de3fa0
 void Instance::Read(Serialization::IStream& in) {
     int version;
-    in >> version >> m_eRiver >> m_iRiverID >> m_aPlotIndices >> m_aFloodplainIndices
-       >> m_uiDiscoveringCivHash >> m_szCustomName >> m_aFloods;
+    in >> version;
+    in >> m_eRiver;
+    in >> m_iRiverID;
+    in >> m_aPlotIndices;
+    in >> m_aFloodplainIndices;
+    in >> m_uiDiscoveringCivHash;
+    in >> m_szCustomName;
+    in >> m_aFloods;
     if (version >= 4) in >> m_aRiverEdgeList;
     Serialization::ReadVersioned(in, m_floodPeriodsBySeverity, version, 2, m_floodPeriodsBySeverity);
     Serialization::ReadVersioned(in, m_floodChanceBySeverity, version, 2, m_floodChanceBySeverity);
