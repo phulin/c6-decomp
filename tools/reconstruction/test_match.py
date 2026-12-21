@@ -22,15 +22,22 @@ class MatcherTest(unittest.TestCase):
             native.mkdir()
             (native / "ports.tsv").write_text(
                 "rva\toutput\tlinkage\n0x1\tsrc/A.cpp\tfirst\n0x2\tsrc/B.cpp\tsecond\n")
-            args = SimpleNamespace(file=[native / "src/A.cpp"], all=False, calibrate=False,
-                                   rvas=["0x3", "0x1", "0x3"])
+            args = SimpleNamespace(file=[[native / "src/A.cpp", "0x3", "0x1", "03"]], all=False,
+                                   calibrate=False, rvas=[])
             self.assertEqual([(r["rva"], r["linkage"]) for r in select(args)],
                              [("0x1", "first"), ("0x3", "")])
             args.rvas = ["0x2"]
             with self.assertRaisesRegex(ValueError, "already belongs"):
                 select(args)
-            args.file.append(native / "src/B.cpp")
-            with self.assertRaisesRegex(ValueError, "single --file"):
+            args.file.append([native / "src/B.cpp", "0x4"])
+            with self.assertRaisesRegex(ValueError, "immediately after"):
+                select(args)
+            args.rvas = []
+            self.assertEqual({r["rva"]: r["output"] for r in select(args)},
+                             {"0x1": "src/A.cpp", "0x2": "src/B.cpp",
+                              "0x3": "src/A.cpp", "0x4": "src/B.cpp"})
+            args.file[-1].append("0x3")
+            with self.assertRaisesRegex(ValueError, "already belongs"):
                 select(args)
 
     def setUp(self):
