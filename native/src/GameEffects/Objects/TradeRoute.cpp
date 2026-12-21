@@ -1,4 +1,5 @@
 #include "GameCore/Player/ComponentID.inl"
+#include "GameCore/City/CManager.hpp"
 #include "GameEffects/Logging/Functions.hpp"
 #include "Types/Functions.hpp"
 #include "Types/guid_t.hpp"
@@ -14,7 +15,40 @@
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IModifierObjectInterface.hpp"
 
+#include <string>
+
 namespace GameEffects::Objects {
+
+// Linux XP2 RVA 0x23effa0
+TradeRoute::TradeRoute(const GameCore::Trade::Route * route) {
+    m_OriginCity = route->GetOriginCity();
+    m_DestinationCity = route->GetDestinationCity();
+}
+
+// Linux XP2 RVA 0x23f0080
+TradeRoute::TradeRoute(const GameCore::Player::CityID & start, const GameCore::Player::CityID & end) {
+    m_OriginCity = start;
+    m_DestinationCity = end;
+}
+
+// Linux XP2 RVA 0x23f0190
+std::string TradeRoute::GetTypeName() const {
+    return "LOC_MODIFIER_OBJECT_TRADEROUTE";
+}
+
+// Linux XP2 RVA 0x23f01d0
+std::string TradeRoute::GetName() const {
+    const GameCore::City::Instance * origin = GameCore::City::CManager::GetCity(m_OriginCity);
+    const GameCore::City::Instance * destination = GameCore::City::CManager::GetCity(m_DestinationCity);
+    if (!origin || !destination) return "Unknown Trade Route";
+
+    return std::string(origin->GetName()) + ", " + destination->GetName() + " TradeRoute";
+}
+
+// Linux XP2 RVA 0x23f09c0
+const GameCore::PlayerTypes TradeRoute::GetPlayerId() const {
+    return m_OriginCity.GetOwner();
+}
 
 // Linux XP2 RVA 0x23f07a0
 GameCore::Game::Instance * TradeRoute::EditGame() { return GameCore::Context::Globals::EditGame(); }
