@@ -3,6 +3,7 @@ import fcntl
 import json
 from hashlib import sha256
 from pathlib import Path
+import re
 import shlex
 import subprocess
 
@@ -125,6 +126,13 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
                 path = f"GameEffects/{definition}.cpp"
                 if use in body and path not in includes:
                     context.extend(["-include", path])
+        # The requirements construct ArgumentProcessor in the same unit
+        # as its definition. Clang can call the base constructor directly.
+        processor = "GameEffects/ArgumentProcessor.cpp"
+        if (source.resolve().parent == ROOT / "native/src/GameEffects/Requirements"
+                and processor not in includes
+                and re.search(r"\bArgumentProcessor[ (]", source.read_text())):
+            context.extend(["-include", processor])
         # XP2's Game_History_MomentHandlers.cpp defines HasMoment et al.
         # alongside the listeners. Their unused receiver disappears at -O1.
         dispatcher = "GameCore/Game/History/IHistoricMomentDispatcher.cpp"
