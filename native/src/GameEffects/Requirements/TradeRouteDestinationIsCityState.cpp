@@ -1,6 +1,11 @@
 #include "GameEffects/Requirements/TradeRouteDestinationIsCityState.hpp"
 #include "GameCore/Congress/Manager.hpp"
+#include "GameCore/Player/CityID.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
 #include "GameEffects/Objects/Emergency.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/ITradeRouteInterface.hpp"
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameEffects/TypeInfo.hpp"
@@ -15,5 +20,20 @@ const char * TradeRouteDestinationIsCityState::GetTypeName() {
 
 // Linux XP2 RVA 0x23c9bf0
 void TradeRouteDestinationIsCityState::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23c9c00
+bool TradeRouteDestinationIsCityState::OnInitialize(const GameEffects::RequirementParameters &) {
+    auto & players = GameCore::Player::Manager::GetInstance();
+    auto state = GameEffects::RequirementState::NeverMet;
+    auto * route = GetSubject()->QueryInterface<GameEffects::ITradeRouteInterface>();
+    if (route) {
+        const auto destination = route->GetDestinationCity();
+        const auto * player = players.GetValidPlayer(destination.GetOwner());
+        if (player) state = player->IsMinor() ? GameEffects::RequirementState::AlwaysMet
+                                              : GameEffects::RequirementState::NeverMet;
+    }
+    SetState(state);
+    return true;
+}
 
 } // namespace GameEffects::Requirements
