@@ -33,7 +33,7 @@ Instance* PlayerNotifications::FindEndTurnBlocking(EndTurnBlockingTypes eBlockin
 // Linux XP2 RVA 0x2d30e20
 bool PlayerNotifications::HasEndTurnBlocking(EndTurnBlockingTypes eBlockingType) const {
     for (auto* entry : m_lstNotifications)
-        if (entry->GetEndTurnBlocking() == eBlockingType) return true;
+        if (entry->GetEndTurnBlocking() == eBlockingType) return entry != nullptr;
     return false;
 }
 
@@ -77,15 +77,16 @@ void PlayerNotifications::Initialize(PlayerTypes ePlayer) {
 
 // Linux XP2 RVA 0x2d307a0
 void PlayerNotifications::Uninitialize() {
-    for (auto* entry : m_lstNotifications) entry->Release();
+    for (auto it = m_lstNotifications.begin(); it != m_lstNotifications.end(); ++it)
+        (*it)->Release();
     m_lstNotifications.clear();
 }
 
 // Linux XP2 RVA 0x2d30850
 bool PlayerNotifications::Dismiss(uint uiID) {
-    for (auto* entry : m_lstNotifications) {
-        if (entry->GetID().GetID() != uiID) continue;
-        if (!entry->IsDismissed()) entry->Dismiss();
+    for (auto it = m_lstNotifications.begin(); it != m_lstNotifications.end(); ++it) {
+        if ((*it)->GetID().GetID() != uiID) continue;
+        if (!(*it)->IsDismissed()) (*it)->Dismiss();
         return true;
     }
     return false;
@@ -99,9 +100,9 @@ bool PlayerNotifications::CanUserDismiss(uint uiID) {
 
 // Linux XP2 RVA 0x2d309f0
 bool PlayerNotifications::Activate(uint uiID, bool bByUser) {
-    for (auto* entry : m_lstNotifications) {
-        if (entry->GetID().GetID() != uiID) continue;
-        if (!entry->IsDismissed()) entry->Activate(bByUser);
+    for (auto it = m_lstNotifications.begin(); it != m_lstNotifications.end(); ++it) {
+        if ((*it)->GetID().GetID() != uiID) continue;
+        if (!(*it)->IsDismissed()) (*it)->Activate(bByUser);
         return true;
     }
     return false;
