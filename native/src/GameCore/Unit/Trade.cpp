@@ -1,6 +1,7 @@
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/ParentPtr.inl"
 #include "GameCore/Unit/Trade.hpp"
+#include "Types/StaticArray.inl"
 #include "GameCore/Player/UnitID.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.hpp"
@@ -23,7 +24,9 @@
 namespace GameCore::Unit {
 
 // Linux XP2 RVA 0x2c485a0
-Trade::Trade() { Reset(); }
+Trade::Trade() : m_pUnit(nullptr), m_vDomainPlunderImmunities{} {
+    Reset();
+}
 
 // Linux XP2 RVA 0x2429480
 Player::CityID Trade::GetLastDestinationTradeCity() const {

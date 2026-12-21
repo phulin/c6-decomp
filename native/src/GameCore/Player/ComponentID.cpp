@@ -1,4 +1,4 @@
-#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/ComponentID.inl"
 #include "AutoVariableString.hpp"
 
 #include <cstring>
@@ -33,12 +33,6 @@ uint64 ComponentID::GetBits() const {
 
 // Linux XP2 RVA 0x1fe6b70
 GameCore::PlayerTypes ComponentID::GetOwner() const { return PlayerTypes{m_eOwner}; }
-
-// Linux XP2 RVA 0x2003840
-void ComponentID::Reset() {
-    m_eOwner = -1;
-    m_nID = INVALID_ID;
-}
 
 // Linux XP2 RVA 0x21a37d0
 bool ComponentID::IsInvalid() const {
