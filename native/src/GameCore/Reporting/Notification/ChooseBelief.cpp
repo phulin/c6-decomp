@@ -51,8 +51,11 @@ Instance* ChooseBelief::Create(Notifications::Types eType, PlayerTypes ePlayer, 
 bool ChooseBelief::IsExpired() const {
     const auto& player = GetPlayer();
     const auto* religion = player.GetReligion().GetReligionCreated();
-    return !religion || !player.IsHuman() ||
-        player.GetReligion().GetNumBeliefsEarned() <= int(religion->m_Beliefs.size());
+    if (religion && player.IsHuman() &&
+        player.GetReligion().GetNumBeliefsEarned() > int(religion->m_Beliefs.size())) {
+        return false;
+    }
+    return true;
 }
 
 } // namespace GameCore::Reporting::Notification
