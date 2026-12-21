@@ -44,9 +44,11 @@ bool PlayerHasMet::OnInitialize(const RequirementParameters& parameters) {
 RequirementState PlayerHasMet::Test() {
     auto* owner = GetContext()->QueryInterface<IPlayerInterface>();
     auto* target = GetSubject()->QueryInterface<IPlayerInterface>();
-    if (!owner || !target) return RequirementState::NotMet;
-    return owner->GetPlayer()->GetDiplomacy().HasMet(target->GetPlayerId())
-        ? RequirementState::AlwaysMet : RequirementState::NotMet;
+    if (owner && target) {
+        if (owner->GetPlayer()->GetDiplomacy().HasMet(target->GetPlayerId()))
+            return RequirementState::AlwaysMet;
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
