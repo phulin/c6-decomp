@@ -112,3 +112,18 @@ source annotation.
 * At 0x2c0bac0 the operands of an equality comparison are swapped. At
   0x2bbab00 the loop increments a pointer with ADD versus LEA and then
   overwrites the flags. Neither difference changes the computed result.
+
+## GameEffects compilation boundaries
+
+Run `python3 -B tools/reconstruction/match_effects.py` to compare GameEffects
+definitions that DWARF places in `_GameEffects_XP2_All.cpp`. The command
+builds one incremental Clang 6 O1 object from the native GameEffects files
+represented in that unit, ordered by first registered address. This approximates
+the original compilation context. Definitions outside the GameEffects tree,
+missing source and the original include order are outside this check.
+
+Read `target/reconstruction/match/effects-unity.json` separately from the
+individual-file report. The two reports overlap. Clang can see the definitions
+of ArgumentProcessor constructors and the destructor when compiling the group.
+This affects which entry point it calls and can also affect optimization.
+The command exits 1 if any compared body still differs or is unresolved.
