@@ -5,6 +5,7 @@
 #include "GameCore/Pathfinder/Instance.hpp"
 #include "GameCore/Map/Region/RegionSplitter.hpp"
 #include "Hex/DynamicHexGrid.inl"
+#include "Types/DynamicArray.inl"
 
 // Linux XP2 RVA 0x2d075e0
 GameCore::Map::Region::RegionSplitter::MarkData::MarkData() : mMark(254) {}
