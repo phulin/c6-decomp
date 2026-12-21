@@ -9,6 +9,7 @@
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Player/GovernmentSlot.hpp"
 #include "Localization/String.hpp"
+#include "FixedPointT.inl"
 
 namespace GameCore::Cache::Player {
 
@@ -19,8 +20,9 @@ int Culture::GetTurnsLeft() const {
 
 // Linux XP2 RVA 0x27a1070
 bool Culture::HasCivic(GameCore::CivicTypes civic) const {
-    const auto index = static_cast<unsigned>(civic);
-    return index < m_kValues.m_abHasCivic.size() && m_kValues.m_abHasCivic[index];
+    const int index = static_cast<int>(civic);
+    return static_cast<unsigned>(index) < m_kValues.m_abHasCivic.size() &&
+           m_kValues.m_abHasCivic[index];
 }
 
 // Linux XP2 RVA 0x27a10b0
@@ -35,20 +37,23 @@ int Culture::GetExtraTradeRouteTourismModifier() const {
 
 // Linux XP2 RVA 0x27a1530
 bool Culture::CanTriggerBoost(GameCore::CivicTypes civic) const {
-    const auto index = static_cast<unsigned>(civic);
-    return index < m_kValues.m_abBoostTriggered.size() && m_kValues.m_abCanTriggerBoost[index];
+    const int index = static_cast<int>(civic);
+    return static_cast<unsigned>(index) < m_kValues.m_abBoostTriggered.size() &&
+           m_kValues.m_abCanTriggerBoost[index];
 }
 
 // Linux XP2 RVA 0x27a15e0
 bool Culture::HasBoostBeenTriggered(GameCore::TechTypes civic) const {
-    const auto index = static_cast<unsigned>(civic);
-    return index < m_kValues.m_abBoostTriggered.size() && m_kValues.m_abBoostTriggered[index];
+    const int index = static_cast<int>(civic);
+    return static_cast<unsigned>(index) < m_kValues.m_abBoostTriggered.size() &&
+           m_kValues.m_abBoostTriggered[index];
 }
 
 // Linux XP2 RVA 0x27a18b0
 bool Culture::IsCivicRevealed(GameCore::CivicTypes civic) const {
-    const auto index = static_cast<unsigned>(civic);
-    return index < m_kValues.m_abCivicRevealed.size() && m_kValues.m_abCivicRevealed[index];
+    const int index = static_cast<int>(civic);
+    return static_cast<unsigned>(index) < m_kValues.m_abCivicRevealed.size() &&
+           m_kValues.m_abCivicRevealed[index];
 }
 
 // Linux XP2 RVA 0x27ca140
@@ -143,8 +148,9 @@ GameCore::FixedPoint Culture::GetLifetimeCulture() const {
 
 // Linux XP2 RVA 0x27a1470
 GameCore::FixedPoint Culture::GetCulturalProgress(GameCore::CivicTypes eCivic) const {
-    const auto index = static_cast<unsigned>(eCivic);
-    if (index >= m_kValues.m_axCulturalProgress.size()) return FixedPointT<8>{-1};
+    const int index = static_cast<int>(eCivic);
+    if (static_cast<unsigned>(index) >= m_kValues.m_axCulturalProgress.size())
+        return FixedPointT<8>{-1};
     return m_kValues.m_axCulturalProgress[index];
 }
 
