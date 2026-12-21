@@ -27,6 +27,18 @@ const char * PlayerDiploVPLead::GetTypeName() { return "REQUIREMENT_PLAYER_DIPLO
 // Linux XP2 RVA 0x23f2770
 void PlayerDiploVPLead::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x23f2780
+bool PlayerDiploVPLead::OnInitialize(const GameEffects::RequirementParameters & parameters) {
+    GameEffects::ArgumentProcessor args(parameters);
+    m_MinimumDelta = std::abs(args.GetNumericValue("MinimumDelta", 1).AsInt());
+    m_Ratio = args.GetNumericValue("Ratio", 1.5f).AsFloat();
+    m_OnPlayerTurnStartHandle = parameters.GameEffects.GetSignals().OnPlayerTurnStarted.Subscribe(
+        [this](GameCore::Player::Instance * const & player) {
+            OnPlayerTurnStart(player);
+        });
+    return true;
+}
+
 // Linux XP2 RVA 0x23f2910
 // Linux XP2 RVA 0x23f2970
 PlayerDiploVPLead::~PlayerDiploVPLead() {
