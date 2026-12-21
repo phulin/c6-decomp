@@ -2,6 +2,9 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustPlayerWMDCount.hpp"
 #include "GameCore/Definition/WMD.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Signals.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/WMDs.hpp"
@@ -29,6 +32,13 @@ bool AdjustPlayerWMDCount::Initialize(const GameEffects::EffectParameters & para
     m_eType = GameCore::WMDTypes(args.GetDefinitionIndex(
         "Type", GameCore::Definitions::GetWMDDefinitions(), UINT32_MAX));
     m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23524b0
+bool AdjustPlayerWMDCount::Apply(GameCore::Player::Instance * player) {
+    player->EditWMDs().ChangeWeaponCount(m_eType, m_iAmount);
+    GameCore::Context::Globals::GetGame()->GetSignals().OnWMDBuilt.Dispatch(player, m_iAmount);
     return true;
 }
 
