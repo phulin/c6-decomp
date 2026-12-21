@@ -48,14 +48,19 @@ bool EmergencyCapitalCities::GetItems(ModifierObjectReferenceList& items) {
     if (!owner) return true;
     auto* emergency = manager.EditEmergency(owner->GetEmergency());
     if (!emergency) return true;
-    auto append = [&](const GameCore::Player::Instance* player) {
-        if (!player) return;
-        if (const auto* city = player->GetCities().GetCapitalCity()) items.push_back(MakeObject(city));
-    };
-    if (emergency->GetTarget() != GameCore::PlayerTypes::NO_PLAYER)
-        append(players.EditValidPlayer(emergency->GetTarget()));
-    for (auto it = emergency->GetMemberPlayers(); it != emergency->GetMemberPlayersEnd(); ++it)
-        append(players.EditValidPlayer(*it));
+    if (emergency->GetTarget() != GameCore::PlayerTypes::NO_PLAYER) {
+        auto* player = players.EditValidPlayer(emergency->GetTarget());
+        if (player) {
+            const auto* city = player->GetCities().GetCapitalCity();
+            if (city) items.emplace_back(MakeObject(city));
+        }
+    }
+    for (auto it = emergency->GetMemberPlayers(); it != emergency->GetMemberPlayersEnd(); ++it) {
+        auto* player = players.EditValidPlayer(*it);
+        if (!player) continue;
+        const auto* city = player->GetCities().GetCapitalCity();
+        if (city) items.emplace_back(MakeObject(city));
+    }
     return true;
 }
 
