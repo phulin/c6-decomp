@@ -19,6 +19,15 @@
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 
+namespace fastdelegate {
+
+template<class MethodType, class ObjectType, class A, class B, class R>
+FastDelegate2<A, B, R> MakeDelegate(ObjectType* object, R (MethodType::*method)(A, B)) {
+    return FastDelegate2<A, B, R>(object, method);
+}
+
+} // namespace fastdelegate
+
 namespace GameCore::Quests::Logic {
 
 // Linux XP2 RVA 0x2c96f90
@@ -68,14 +77,20 @@ void RecruitGreatPersonClass::FindValidClasses(PlayerTypes eActor, Utilities::We
 
 // Linux XP2 RVA 0x2c96fa0
 bool RecruitGreatPersonClass::IsClassValid(PlayerTypes eActor, GreatPersonClassTypes eClass) const {
-    const auto* info = Definitions::GetGreatPersonClassDefinitions().At(uint(eClass));
-    if (!Context::Globals::GetGame() || !info) return false;
-    const auto& people = Game::GreatPeople::Get();
-    if (!people.CanEverEarnClass(eActor, eClass, true, nullptr)) return false;
-    const auto era = Context::Globals::GetPlayer(eActor).GetEra();
-    const auto available = people.GetAvailablePersonEraByClass(eClass);
-    if (int(era) == -1 || int(available) == -1) return false;
-    return Rules::Era::Get().GetMaxEra(era, available) == era || Rules::Era::Get().GetNextEra(era) == available;
+    const auto* info = GameCore::Definitions::GetGreatPersonClassDefinitions().At(uint(eClass));
+    GameCore::Game::Instance* game = GameCore::Context::Globals::GetGame();
+    if (info && game) {
+        const auto& people = Game::GreatPeople::Get();
+        if (people.CanEverEarnClass(eActor, eClass, true, nullptr)) {
+            const GameCore::EraTypes era = GameCore::Context::Globals::GetPlayer(eActor).GetEra();
+            const GameCore::EraTypes available = people.GetAvailablePersonEraByClass(eClass);
+            if (int(era) != -1 && int(available) != -1) {
+                if (GameCore::Rules::Era::Get().GetMaxEra(era, available) == era) return true;
+                if (GameCore::Rules::Era::Get().GetNextEra(era) == available) return true;
+            }
+        }
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2c96ce0
@@ -116,7 +131,7 @@ void RecruitGreatPersonClass::StartQuest_Impl(GameCore::Quests::QuestData & kQue
         kQuestData.m_iPrimaryParameter = -1;
         return;
     }
-    Random::RandomNumberDelegate roll(Context::Globals::GetGame(), &Game::Instance::GetRandNum);
+    auto roll = fastdelegate::MakeDelegate(Context::Globals::GetGame(), &Game::Instance::GetRandNum);
     kQuestData.m_iPrimaryParameter = int(candidates.RemoveAtRandom(&roll, "Choosing random class type for Recruit Great Person Class quest"));
 }
 
