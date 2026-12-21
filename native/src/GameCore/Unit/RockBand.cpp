@@ -16,11 +16,20 @@
 #include "GameCore/Formation/Instance.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/Map/Functions.hpp"
+#include "GameCore/Map/IInstance.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Processor.hpp"
+#include "GameCore/PlotCoord.hpp"
+#include "GameCore/Requirements/Results.hpp"
+#include "GameCore/Rules/Tourism.hpp"
 #include "GameCore/Unit/Experience.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Manager.hpp"
+#include "GameCore/Unit/Movement/PlotEntry.hpp"
 #include "GameCore/Unit/Operations/HarvestResource.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 
@@ -227,6 +236,26 @@ bool RockBand::GetRockBandPlayedAtPlot(int iPlotIndex) const {
         if (plot == iPlotIndex) return true;
     }
     return false;
+}
+
+// Linux XP2 RVA 0x2c45310
+void RockBand::GetActivationPlots(Movement::PlotList & plotList, int range) const {
+    plotList.clear();
+    const auto & map = Map::GetInstance();
+    const auto & visibility = Context::Globals::GetPlayerVisibility(m_pUnit->GetOwner());
+    const auto visit = [this, &visibility, &plotList](const Map::Plot::Instance * plot) {
+        if (plot == nullptr) return;
+        if (!visibility.IsRevealed(plot->GetLocation())) return;
+        Requirements::Results results;
+        if (!Rules::Tourism::CanTourismBomb(plot, m_pUnit.get(), results)) return;
+        plotList.push_back(Movement::PlotEntry(plot->GetIndex()));
+    };
+    if (range != -1) {
+        map.IterateNeighbors(m_pUnit->GetPlot(), range, visit);
+    } else {
+        const int plotCount = map.GetPlotCount();
+        for (int i = 0; i < plotCount; ++i) visit(map.GetPlot(i));
+    }
 }
 
 // Linux XP2 RVA 0x2c45230
