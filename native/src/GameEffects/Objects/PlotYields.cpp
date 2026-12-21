@@ -37,6 +37,8 @@
 #include "GameEffects/IModifierObjectInterface.hpp"
 #include "GameEffects/Validation.hpp"
 
+#include <sstream>
+
 // Linux XP2 RVA 0x23ee460
 bool GameEffects::Objects::PlotYields::IsFixedLocation() const {
     return true;
@@ -110,27 +112,24 @@ GameEffects::ModifierObjectTypeId PlotYields::GetTypeId() const {
     return {0xd30ce7a4, 0xd094, 0x4003, {0xa9, 0x0f, 0x7b, 0xc6, 0x89, 0x8c, 0xff, 0xf7}};
 }
 
+// Linux XP2 RVA 0x23ee010
+std::string PlotYields::ToString() const {
+    std::stringstream stream;
+    stream << "PlotYields";
+    return stream.str();
+}
+
 // Linux XP2 RVA 0x23edec0
 IModifierObjectInterface* PlotYields::QueryInterface(const ModifierObjectTypeId& type, bool report) {
-    constexpr ModifierObjectInterfaceTypeId plotYieldsId =
-        {0x0f636a11, 0xf075, 0x48f6, {0x8b, 0x64, 0x54, 0xce, 0x81, 0x10, 0x91, 0x9c}};
-    if (type == plotYieldsId)
+    if (type == IPlotYieldsInterface::GetInterfaceTypeId())
         return static_cast<IPlotYieldsInterface*>(this);
-    constexpr ModifierObjectInterfaceTypeId playerId =
-        {0x3bca4c49, 0xf422, 0x44ae, {0x8a, 0x10, 0x85, 0x7b, 0x3e, 0xce, 0xfd, 0x3a}};
-    if (type == playerId)
+    if (type == IPlayerInterface::GetInterfaceTypeId())
         return static_cast<IPlayerInterface*>(this);
-    constexpr ModifierObjectInterfaceTypeId plotId =
-        {0xb653a88b, 0x121d, 0x43af, {0x89, 0x17, 0x2e, 0xad, 0xa2, 0xd3, 0x9f, 0x84}};
-    if (type == plotId)
+    if (type == IPlotInterface::GetInterfaceTypeId())
         return static_cast<IPlotInterface*>(this);
-    constexpr ModifierObjectInterfaceTypeId cityId =
-        {0xde7bb784, 0x1e7f, 0x4245, {0x95, 0xd5, 0x51, 0x72, 0x02, 0xf0, 0xcb, 0x64}};
-    if (type == cityId)
+    if (type == ICityInterface::GetInterfaceTypeId())
         return static_cast<ICityInterface*>(this);
-    constexpr ModifierObjectInterfaceTypeId gameId =
-        {0x8c5f89f4, 0x5cf8, 0x4ded, {0xa5, 0xc4, 0xdc, 0xbc, 0x1c, 0x2f, 0x51, 0x4b}};
-    if (type == gameId)
+    if (type == IGameInterface::GetInterfaceTypeId())
         return static_cast<IGameInterface*>(this);
     if (report) Logging::ObjectDoesNotSupportInterface(PlotYields::ToString(), type);
     return nullptr;
