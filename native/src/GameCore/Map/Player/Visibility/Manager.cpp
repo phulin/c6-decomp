@@ -1,3 +1,4 @@
+#include "Types/Vector.inl"
 #include "GameCore/Map/Player/Visibility/Manager.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"
@@ -149,14 +150,14 @@ uint Manager::GetLayerIndexID(uint uiIndex) const {
 
 // Linux XP2 RVA 0x2bc36f0
 const SharedVisibilityPlayerCount & Manager::GetOutgoingVisibility(PlayerTypes ePlayer) {
-    static const SharedVisibilityPlayerCount empty;
-    return IsValid(ePlayer) ? GetVisibility(ePlayer).GetOutgoingVisibility() : empty;
+    static const SharedVisibilityPlayerCount ms_kEmpty;
+    return IsValid(ePlayer) ? GetVisibility(ePlayer).GetOutgoingVisibility() : ms_kEmpty;
 }
 
 // Linux XP2 RVA 0x2bc48b0
 const SharedVisibilityPlayerCount & Manager::GetOutgoingVisibilityBlockers(PlayerTypes ePlayer) {
-    static const SharedVisibilityPlayerCount empty;
-    return IsValid(ePlayer) ? GetVisibility(ePlayer).GetOutgoingVisibilityBlockers() : empty;
+    static const SharedVisibilityPlayerCount ms_kEmpty;
+    return IsValid(ePlayer) ? GetVisibility(ePlayer).GetOutgoingVisibilityBlockers() : ms_kEmpty;
 }
 
 // Linux XP2 RVA 0x2bc4ea0

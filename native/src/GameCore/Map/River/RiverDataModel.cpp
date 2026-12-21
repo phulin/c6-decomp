@@ -153,8 +153,8 @@ NamedRiverTypesVector RiverDataModel::GetRiverTypes(int iPlotIndex) const {
 const RiverIDVector & RiverDataModel::GetRiverIDs(int iPlotIndex) const {
     if (iPlotIndex >= 0 && iPlotIndex < static_cast<int>(m_aRiverPlots.get().Size()))
         return m_aRiverPlots.get()[iPlotIndex];
-    static const RiverIDVector empty;
-    return empty;
+    static const RiverIDVector aEmptyVec;
+    return aEmptyVec;
 }
 
 // Linux XP2 RVA 0x2de5f90

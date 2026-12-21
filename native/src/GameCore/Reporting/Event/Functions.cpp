@@ -12,18 +12,16 @@
 
 namespace GameCore::Reporting::Event {
 
-namespace {
-bool enabled = true;
-}
+static bool ms_bEnabled = true;
 
 // Linux XP2 RVA 0x2d49170
 bool Enable(bool state) {
-    return std::exchange(enabled, state);
+    return std::exchange(ms_bEnabled, state);
 }
 
 // Linux XP2 RVA 0x2d49180
 bool IsEnabled() {
-    return enabled;
+    return ms_bEnabled;
 }
 
 // Linux XP2 RVA 0x2d49190

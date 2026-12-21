@@ -29,8 +29,8 @@ void ArgumentFunction::Remove(ArgumentFunction* fn) {
 
 // Linux XP2 RVA 0x2325ce0
 std::vector<ArgumentFunction*, Memory::Allocator<ArgumentFunction*>>& ArgumentFunction::GetFunctions() {
-    static std::vector<ArgumentFunction*, Memory::Allocator<ArgumentFunction*>> functions;
-    return functions;
+    static std::vector<ArgumentFunction*, Memory::Allocator<ArgumentFunction*>> ms_Instance;
+    return ms_Instance;
 }
 
 } // namespace GameEffects
