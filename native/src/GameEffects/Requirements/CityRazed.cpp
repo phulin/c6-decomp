@@ -12,6 +12,9 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameEffects/Instance.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -40,6 +43,35 @@ RequirementState CityRazed::Test() {
         }
     }
     return RequirementState::NotMet;
+}
+
+// Linux XP2 RVA 0x23b42e0
+bool CityRazed::OnInitialize(const GameEffects::RequirementParameters & parameters) {
+    GameEffects::ArgumentProcessor arguments(parameters);
+    m_onlyOwnersCity = arguments.GetBooleanValue("OnlyOwnersCity", true);
+    m_OnCityRazedHandle = parameters.GameEffects.GetSignals().OnCityRazed.Subscribe(
+        [this](GameCore::PlayerTypes eOwnerBeforeOccupation, GameCore::City::Instance * city) {
+            OnCityRazed(eOwnerBeforeOccupation, city);
+        });
+    return true;
+}
+
+// Linux XP2 RVA 0x23b44d0
+void CityRazed::OnCityRazed(GameCore::PlayerTypes eOwnerBeforeOccupation,
+                            GameCore::City::Instance * city) {
+    auto * context = GetContext()->QueryInterface<IPlayerInterface>();
+    auto * subject = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (context && subject) {
+        auto * owner = context->EditPlayer();
+        owner->GetDiplomacy();
+        const auto subjectPlayerId = subject->GetPlayerId();
+        if (subjectPlayerId == city->GetOwner()) {
+            if (m_onlyOwnersCity) {
+                if (owner->GetID() != eOwnerBeforeOccupation) return;
+            }
+            Invalidate();
+        }
+    }
 }
 
 } // namespace GameEffects::Requirements
