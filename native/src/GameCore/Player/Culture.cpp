@@ -1,4 +1,5 @@
 #include "FAutoVariableAccess.inl"
+#include "FAutoVariableArithmetic.inl"
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/ParentPtr.inl"
 
@@ -399,13 +400,13 @@ bool Culture::GetGovernmentUsageCount(GovernmentTypes eGovernment) const {
 // Linux XP2 RVA 0x24217c0
 void Culture::ChangeOtherGovernmentIntoleranceMultiplier(int iDelta) {
     const FixedPoint delta(iDelta);
-    m_iOtherGovernmentIntoleranceMultiplier = m_iOtherGovernmentIntoleranceMultiplier.get() + delta;
+    m_iOtherGovernmentIntoleranceMultiplier += delta;
 }
 
 // Linux XP2 RVA 0x2428da0
 void Culture::ChangeTourismNationalParksModifier(int iModifier) {
     const FixedPoint delta(iModifier);
-    m_xTourismNationalParksModifier = m_xTourismNationalParksModifier.get() + delta;
+    m_xTourismNationalParksModifier += delta;
 }
 
 // Linux XP2 RVA 0x2a723d0
@@ -480,7 +481,7 @@ int Culture::GetAnarchyTurns(GovernmentTypes eGovernment) const {
 // Linux XP2 RVA 0x2a74900
 void Culture::PlaceInAnarchy(int iDuration) {
     m_iAnarchyEndTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
-    m_iAnarchyEndTurn = static_cast<int>(static_cast<uint>(m_iAnarchyEndTurn.get()) + iDuration);
+    m_iAnarchyEndTurn += iDuration;
 }
 
 // Linux XP2 RVA 0x2a74de0
@@ -646,13 +647,13 @@ int Culture::GetNumPoliciesEnactedSpecificType(GovernmentSlotTypes eGovernmentSl
 // Linux XP2 RVA 0x2a75f20
 PolicyTypes Culture::GetSlotPolicy(int iSlotIndex) const {
     const auto& slots = m_aActivePolicies.get();
-    return static_cast<uint>(iSlotIndex) < slots.size() ? slots[iSlotIndex].m_ePolicyType : PolicyTypes(-1);
+    return iSlotIndex < static_cast<int>(slots.size()) ? slots[static_cast<size_t>(iSlotIndex)].m_ePolicyType : PolicyTypes(-1);
 }
 
 // Linux XP2 RVA 0x2a75f60
 GovernmentSlotTypes Culture::GetSlotType(int iSlotIndex) const {
     const auto& slots = m_aActivePolicies.get();
-    return static_cast<uint>(iSlotIndex) < slots.size() ? slots[iSlotIndex].m_eSlotType : GovernmentSlotTypes(-1);
+    return iSlotIndex < static_cast<int>(slots.size()) ? slots[static_cast<size_t>(iSlotIndex)].m_eSlotType : GovernmentSlotTypes(-1);
 }
 
 // Linux XP2 RVA 0x2a761f0
@@ -752,8 +753,8 @@ void Culture::ChangeTourismOn(PlayerTypes ePlayer, FixedPoint xValue) {
 FixedPoint Culture::GetTourismOn(PlayerTypes ePlayer) const {
     const int index = static_cast<int>(ePlayer);
     if (static_cast<uint>(index) >= 64) return FixedPoint(0);
-    if (index < 22) return m_axTourismOn.get()[index];
-    return FixedPoint(0);
+    if (index >= 22) return FixedPoint(0);
+    return m_axTourismOn.get()[index];
 }
 
 // Linux XP2 RVA 0x2a79490
