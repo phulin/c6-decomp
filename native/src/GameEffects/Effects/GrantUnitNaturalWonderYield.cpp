@@ -10,8 +10,10 @@
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Map/Route/Manager.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Player/Trade.hpp"
+#include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameCore/Unit/RockBand.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
@@ -39,6 +41,26 @@ bool GrantUnitNaturalWonderYield::Initialize(const GameEffects::EffectParameters
         args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), UINT32_MAX));
     m_Amount = args.GetNumericValue("Amount", 0).AsInt();
     return true;
+}
+
+// Linux XP2 RVA 0x236e470
+bool GrantUnitNaturalWonderYield::Apply(GameEffects::UnitReference object) {
+    if (object->GetOwner() == GameCore::PlayerTypes(-1)) return false;
+    const auto * plot = object->GetPlot();
+    const auto * map = GameCore::Context::Globals::GetMap();
+    const auto owner = object->GetOwner();
+    auto & player = GameCore::Context::Globals::GetPlayer(owner);
+    if (plot->IsNaturalWonder()) {
+        player.GrantYield(m_YieldType, FixedPointT<8u>(m_Amount));
+    }
+    for (int direction = 0; direction < 6; ++direction) {
+        const auto * adjacent = map->GetAdjacentPlot(
+            plot->GetLocation(), static_cast<GameCore::DirectionTypes>(direction));
+        if (adjacent && adjacent->IsNaturalWonder()) {
+            player.GrantYield(m_YieldType, FixedPointT<8u>(m_Amount));
+        }
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x236e570
