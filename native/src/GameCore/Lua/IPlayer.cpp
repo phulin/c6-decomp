@@ -473,9 +473,9 @@ int32 IPlayer::lSetProperty(lua_State* L) {
     uint key;
     const auto result = Utility::SetProperty(L, 2, player->EditDynamicProperties(), &key);
     if (result == Utility::PropertyResult::Updated || result == Utility::PropertyResult::Removed) {
-        const Reporting::Event::Type type(0x153e72c2u);
-        const Reporting::Value owner(0xf06a2af2u, int(player->GetID()));
-        Reporting::Event::Send(type, owner, Reporting::Value(0xd6fcf3e4u, key));
+        Reporting::Event::Send(Reporting::Event::Type(0x153e72c2u),
+            Reporting::Value(0xf06a2af2u, int(player->GetID())),
+            Reporting::Value(0xd6fcf3e4u, key));
     }
     return 0;
 }
