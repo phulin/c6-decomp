@@ -44,6 +44,18 @@ bool AddReligiousBuilding::Initialize(const GameEffects::EffectParameters & para
     return true;
 }
 
+// Linux XP2 RVA 0x2344420
+bool AddReligiousBuilding::Apply(GameEffects::BeliefReference object) {
+    auto [beliefType, source] = object;
+    auto [player, religion] = source;
+    (void)beliefType;
+    (void)player;
+    GameCore::Game::Religion * gameReligion = &GameCore::Game::Religion::Edit();
+    if (gameReligion->GetReligion(religion) == nullptr) return false;
+    gameReligion->AddBuilding(religion, m_Building);
+    return true;
+}
+
 // Linux XP2 RVA 0x2344470
 bool AddReligiousBuilding::Remove(GameEffects::BeliefReference object) { return false; }
 
