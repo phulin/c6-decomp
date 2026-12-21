@@ -8,9 +8,9 @@ namespace GameCore::AI::Operation {
 
 // Linux XP2 RVA 0x215dfc0
 bool OperationConditionFunctions::MeetsCondition(uint conditionHash, const GameCore::AI::Operation::Operation * operation) {
-    if (m_operationConditionFunctions.find(conditionHash) == m_operationConditionFunctions.end())
-        return false;
-    return m_operationConditionFunctions[conditionHash](operation);
+    if (m_operationConditionFunctions.find(conditionHash) != m_operationConditionFunctions.end())
+        return m_operationConditionFunctions[conditionHash](operation);
+    return false;
 }
 
 // Linux XP2 RVA 0x215e170
