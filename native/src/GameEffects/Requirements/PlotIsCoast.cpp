@@ -37,7 +37,8 @@ const char* PlotIsCoast::GetTypeName() {
 
 // Linux XP2 RVA 0x238e6d0
 RequirementState PlotIsCoast::TestPlot(const GameCore::Map::Plot::Instance* plot) {
-    return plot && plot->IsShallowWater() ? RequirementState::Met : RequirementState::NotMet;
+    if (plot && plot->IsShallowWater()) return RequirementState::Met;
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

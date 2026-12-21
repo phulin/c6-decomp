@@ -37,7 +37,8 @@ const char* PlotIsMountain::GetTypeName() {
 
 // Linux XP2 RVA 0x23c7bc0
 RequirementState PlotIsMountain::TestPlot(const GameCore::Map::Plot::Instance* plot) {
-    return plot && plot->IsMountain() ? RequirementState::Met : RequirementState::NotMet;
+    if (plot && plot->IsMountain()) return RequirementState::AlwaysMet;
+    return RequirementState::NeverMet;
 }
 
 } // namespace GameEffects::Requirements

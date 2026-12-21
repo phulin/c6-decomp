@@ -35,7 +35,8 @@ void PlotIsLake::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x238e7d0
 RequirementState PlotIsLake::TestPlot(const GameCore::Map::Plot::Instance* plot) {
-    return plot && plot->IsLake() ? RequirementState::Met : RequirementState::NotMet;
+    if (plot && plot->IsLake()) return RequirementState::Met;
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

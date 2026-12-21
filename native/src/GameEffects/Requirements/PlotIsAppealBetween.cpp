@@ -33,8 +33,8 @@ PlotIsAppealBetween::~PlotIsAppealBetween() {
 RequirementState PlotIsAppealBetween::TestPlot(const GameCore::Map::Plot::Instance* plot) {
     if (!plot) return RequirementState::NotMet;
     const int appeal = plot->GetAppeal();
-    return appeal >= m_iMinAppeal && appeal <= m_iMaxAppeal
-        ? RequirementState::Met : RequirementState::NotMet;
+    if (appeal >= m_iMinAppeal && appeal <= m_iMaxAppeal) return RequirementState::Met;
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

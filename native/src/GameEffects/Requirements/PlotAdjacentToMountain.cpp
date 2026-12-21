@@ -39,8 +39,8 @@ const char* PlotAdjacentToMountain::GetTypeName() {
 RequirementState PlotAdjacentToMountain::TestAdjacentPlot(
     const GameCore::Map::Plot::Instance*, const GameCore::Map::Plot::Instance* plot) {
     const bool matches = plot->IsMountain();
-    if (IsFixedPlot()) return matches ? RequirementState::AlwaysMet : RequirementState::NeverMet;
-    return matches ? RequirementState::Met : RequirementState::NotMet;
+    if (matches) return IsFixedPlot() ? RequirementState::AlwaysMet : RequirementState::Met;
+    return IsFixedPlot() ? RequirementState::NeverMet : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
