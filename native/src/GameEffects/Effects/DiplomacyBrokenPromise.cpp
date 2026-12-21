@@ -8,6 +8,8 @@
 #include "GameCore/Diplomacy/Statement/Warning.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/DiplomacyBlackboard.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Techs.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
@@ -26,6 +28,20 @@ bool GameEffects::Effects::DiplomacyBrokenPromise::SupportsRemove() const {
 
 namespace GameEffects::Effects {
 
+// Linux XP2 RVA 0x23668b0
+bool DiplomacyBrokenPromise::Apply(const GameEffects::PlayerReference & object, int modifierId) {
+    GetOwner()->GetID();
+    const GameCore::PlayerTypes other = object->GetID();
+    const int count = GetOwner()->GetDiplomacy().GetBlackboard().GetBrokenPromisesOn(other);
+    if (count > 0) {
+        AccumulateExtraValue(m_ModifierPerTransgression * count, object->GetID());
+        GetOwner()->EditDiplomacy().EditBlackboard().ResetBrokenPromisesOn(other);
+        DiplomacySimpleEffect::Apply(object, modifierId);
+        DiplomacyBrokenPromise::Remove(object, modifierId);
+    }
+    return true;
+}
+
 // Linux XP2 RVA 0x2366800
 const char * DiplomacyBrokenPromise::GetTypeName() { return "EFFECT_DIPLOMACY_BROKEN_PROMISE"; }
 
@@ -35,6 +51,12 @@ void DiplomacyBrokenPromise::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x2434090
 const char * DiplomacyBrokenPromise::GetEffectNameTextKey(GameCore::PlayerTypes) const {
     return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_BROKEN_PROMISE";
+}
+
+// Linux XP2 RVA 0x2366970
+bool DiplomacyBrokenPromise::Remove(const GameEffects::PlayerReference & object, int modifierId) {
+    DiplomacySimpleEffect::Remove(object, modifierId);
+    return true;
 }
 
 // Linux XP2 RVA 0x2366820
