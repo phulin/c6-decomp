@@ -1,4 +1,5 @@
 #include "FixedPointT.inl"
+#include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/GrantFreeGreatPersonClassInCity.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -33,6 +34,15 @@ bool GrantFreeGreatPersonClassInCity::Initialize(const GameEffects::EffectParame
     m_Amount = args.GetNumericValue("Amount", 0).AsInt();
     m_GreatPersonClassType = GameCore::GreatPersonClassTypes(
         args.GetDefinitionIndex("GreatPersonClassType", GameCore::Definitions::GetGreatPersonClassDefinitions(), -1));
+    return true;
+}
+
+// Linux XP2 RVA 0x236ac20
+bool GrantFreeGreatPersonClassInCity::Apply(GameEffects::CityReference object) {
+    GameCore::Context::Globals::GetGame();
+    auto & greatPeople = GameCore::Game::GreatPeople::Edit();
+    for (int i = 0; i < m_Amount; ++i)
+        greatPeople.AwardFreePersonByClass(object->GetOwner(), m_GreatPersonClassType);
     return true;
 }
 
