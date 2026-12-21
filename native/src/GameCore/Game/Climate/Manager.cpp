@@ -46,7 +46,7 @@ uint Manager::ms_uiComponentID = 0;
 const GameCore::Game::Climate::ClimateDataModel & Manager::GetClimateModel() const { return m_kValues; }
 
 // Linux XP2 RVA 0x2730cc0
-const GameCore::Game::Climate::ClimateData & Manager::GetValues() const { return GetClimateModel().GetValues(); }
+const GameCore::Game::Climate::ClimateData & Manager::GetValues() const { return m_kValues.GetValues(); }
 
 // Linux XP2 RVA 0x29735b0
 GameCore::Game::Climate::ClimateData & Manager::EditValues() {
@@ -55,12 +55,12 @@ GameCore::Game::Climate::ClimateData & Manager::EditValues() {
 
 // Linux XP2 RVA 0x29746f0
 float Manager::GetTemperatureChange() const {
-    return GetAtmosphereModel().GetTemperatureChange();
+    return m_kValues.GetTemperatureChange();
 }
 
 // Linux XP2 RVA 0x2974ab0
 bool Manager::HaltStormFertility() const {
-    return GetAtmosphereModel().HaltStormFertility();
+    return m_kValues.HaltStormFertility();
 }
 
 // Linux XP2 RVA 0x2a13520
@@ -96,7 +96,7 @@ void Manager::Initialize(GameCore::Game::IInstance * pkParent) {
 
 // Linux XP2 RVA 0x296b110
 void Manager::Reset() {
-    Initialize(m_pkParent);
+    Manager::Initialize(m_pkParent);
 }
 
 // Linux XP2 RVA 0x213d1c0
@@ -111,17 +111,17 @@ const GameCore::Game::Climate::DroughtModel & Manager::GetDroughtModel() const {
 
 // Linux XP2 RVA 0x2430380
 int Manager::GetClimateChangeLevel() const {
-    return GetClimateModel().GetClimateChangeLevel();
+    return m_kValues.GetClimateChangeLevel();
 }
 
 // Linux XP2 RVA 0x2974490
 int Manager::GetClimateChangeFromRealism() const {
-    return GetClimateModel().GetClimateChangeFromRealism();
+    return m_kValues.GetClimateChangeFromRealism();
 }
 
 // Linux XP2 RVA 0x2974420
 int Manager::GetClimateChangeForLastSeaLevelEvent() const {
-    return GetSeaLevelModel().GetClimateChangeForLastSeaLevelEvent();
+    return m_kValues.GetClimateChangeForLastSeaLevelEvent();
 }
 
 // Linux XP2 RVA 0x2974580
@@ -131,7 +131,7 @@ void Manager::SetClimateChangeForLastSeaLevelEvent(int iLevel) {
 
 // Linux XP2 RVA 0x2974520
 int Manager::GetSeverityForLastSeaLevelEvent() const {
-    return GetSeaLevelModel().GetSeverityForLastSeaLevelEvent();
+    return m_kValues.GetSeverityForLastSeaLevelEvent();
 }
 
 // Linux XP2 RVA 0x2974590
@@ -141,32 +141,32 @@ void Manager::SetSeverityForLastSeaLevelEvent(int iLevel) {
 
 // Linux XP2 RVA 0x2a13500
 int Manager::GetTotalCO2Footprint() const {
-    return GetAtmosphereModel().GetTotalCO2Footprint();
+    return m_kValues.GetTotalCO2Footprint();
 }
 
 // Linux XP2 RVA 0x242d2e0
 int Manager::GetPlayerCO2Footprint(GameCore::PlayerTypes ePlayer, bool bLastTurn) const {
-    return GetAtmosphereModel().GetPlayerCO2Footprint(ePlayer, bLastTurn);
+    return m_kValues.GetPlayerCO2Footprint(ePlayer, bLastTurn);
 }
 
 // Linux XP2 RVA 0x2939330
 int Manager::GetPlayerThisTurnCO2(GameCore::PlayerTypes ePlayer) const {
-    return GetAtmosphereModel().GetPlayerThisTurnCO2(ePlayer);
+    return m_kValues.GetPlayerThisTurnCO2(ePlayer);
 }
 
 // Linux XP2 RVA 0x2939350
 int Manager::GetPlayerLastTurnCO2(GameCore::PlayerTypes ePlayer) const {
-    return GetAtmosphereModel().GetPlayerLastTurnCO2(ePlayer);
+    return m_kValues.GetPlayerLastTurnCO2(ePlayer);
 }
 
 // Linux XP2 RVA 0x2939390
 int Manager::GetLastTurnAverageCO2() const {
-    return GetAtmosphereModel().GetLastTurnAverageCO2();
+    return m_kValues.GetLastTurnAverageCO2();
 }
 
 // Linux XP2 RVA 0x2939370
 int Manager::GetLastTurnWorstCO2() const {
-    return GetAtmosphereModel().GetLastTurnWorstCO2();
+    return m_kValues.GetLastTurnWorstCO2();
 }
 
 // Linux XP2 RVA 0x2df1f60
@@ -181,12 +181,12 @@ void Manager::ChangeTilesSubmerged(int iDelta) {
 
 // Linux XP2 RVA 0x29743f0
 int Manager::GetCO2FootprintModifier() const {
-    return GetAtmosphereModel().GetCO2FootprintModifier();
+    return m_kValues.GetCO2FootprintModifier();
 }
 
 // Linux XP2 RVA 0x2974b30
 int Manager::GetFertilityRemovalChance() const {
-    return GetAtmosphereModel().GetFertilityRemovalChance();
+    return m_kValues.GetFertilityRemovalChance();
 }
 
 // Linux XP2 RVA 0x2967930
