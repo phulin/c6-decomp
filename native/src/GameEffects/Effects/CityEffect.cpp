@@ -10,9 +10,6 @@ bool CityEffect::Remove(GameEffects::CityReference city) { return false; }
 // Linux XP2 RVA 0x2468510
 CityEffect::CityEffect() = default;
 
-// Linux XP2 RVA 0x2433b90
-CityEffect::~CityEffect() = default;
-
 // Linux XP2 RVA 0x235eb40
 bool CityEffect::Apply(const GameEffects::ModifierObjectReference & object, int) {
     auto* subject = object->QueryInterface<ICityInterface>();

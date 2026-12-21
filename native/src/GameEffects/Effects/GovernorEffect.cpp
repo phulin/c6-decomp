@@ -30,9 +30,6 @@ bool GovernorEffect::Initialize(const GameEffects::EffectParameters &) { return 
 // Linux XP2 RVA 0x25834f0
 GovernorEffect::GovernorEffect() = default;
 
-// Linux XP2 RVA 0x2436d00
-GovernorEffect::~GovernorEffect() = default;
-
 // Linux XP2 RVA 0x23adf10
 bool GovernorEffect::Apply(const GameEffects::ModifierObjectReference & object, int) {
     auto* subject = object->QueryInterface<IGovernorInterface>();

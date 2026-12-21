@@ -10,9 +10,6 @@ bool PlayerEffect::Remove(GameEffects::PlayerReference player) { return false; }
 // Linux XP2 RVA 0x2468a90
 PlayerEffect::PlayerEffect() = default;
 
-// Linux XP2 RVA 0x2434d00
-PlayerEffect::~PlayerEffect() = default;
-
 // Linux XP2 RVA 0x2370dc0
 bool PlayerEffect::Apply(const GameEffects::ModifierObjectReference & object, int) {
     auto* subject = object->QueryInterface<IPlayerInterface>();

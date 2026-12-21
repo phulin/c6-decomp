@@ -10,9 +10,6 @@ bool UnitEffect::Remove(GameEffects::UnitReference unit) { return false; }
 // Linux XP2 RVA 0x2424860
 UnitEffect::UnitEffect() = default;
 
-// Linux XP2 RVA 0x2434e30
-UnitEffect::~UnitEffect() = default;
-
 // Linux XP2 RVA 0x2371be0
 bool UnitEffect::Apply(const GameEffects::ModifierObjectReference & object, int) {
     auto* subject = object->QueryInterface<IUnitInterface>();

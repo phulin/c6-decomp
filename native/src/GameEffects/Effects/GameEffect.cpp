@@ -10,9 +10,6 @@ bool GameEffect::Remove(GameEffects::GameReference game) { return false; }
 // Linux XP2 RVA 0x248d020
 GameEffect::GameEffect() = default;
 
-// Linux XP2 RVA 0x2434320
-GameEffect::~GameEffect() = default;
-
 // Linux XP2 RVA 0x2369880
 bool GameEffect::Apply(const GameEffects::ModifierObjectReference & object, int) {
     auto* subject = object->QueryInterface<IGameInterface>();
