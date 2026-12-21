@@ -85,9 +85,6 @@ GameCore::Configuration::Map::Instance & GameCore::Configuration::Game::Instance
 
 namespace GameCore::Configuration::Game {
 
-constexpr char gameSource[] =
-    "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Configuration_Game.cpp";
-
 extern Data::VariantKey Key_Game;
 extern Data::VariantKey Key_GameMode;
 extern Data::VariantKey Key_MaxTurns;
@@ -137,7 +134,8 @@ bool Instance::IsAnyMultiplayer() const {
 // Linux XP2 RVA 0x28e48b0
 bool Instance::IsNetworkMultiplayer() const {
     const auto mode = GameModeTypes(uint(m_pkGameVariants->GetVariant(Key_GameMode)));
-    return Detail::IsNetworkMode(mode);
+    return mode == GameModeTypes::CROSSPLAY || mode == GameModeTypes::LAN ||
+           mode == GameModeTypes::NETWORKMULTIPLAYER || mode == GameModeTypes::INTERNET;
 }
 
 // Linux XP2 RVA 0x28e4d70
@@ -194,8 +192,17 @@ void Instance::UpdatePlayerLists() {
     m_aParticipants.clear();
     for (const auto& player : m_aPlayerConfigurations) {
         if (!player.IsParticipant()) continue;
-        m_aParticipantIDs.push_back(player.GetID());
-        m_aParticipants.push_back(&player);
+        using PlayerIDVector = eastl::vector<
+            GameCore::PlayerTypes,
+            eastl::fixed_vector_allocator<sizeof(GameCore::PlayerTypes), 64,
+                                           alignof(GameCore::PlayerTypes), 0, true, eastl::allocator>>;
+        using PlayerVector = eastl::vector<
+            const GameCore::Configuration::Player::Instance *,
+            eastl::fixed_vector_allocator<sizeof(const GameCore::Configuration::Player::Instance *), 64,
+                                           alignof(const GameCore::Configuration::Player::Instance *),
+                                           0, true, eastl::allocator>>;
+        static_cast<PlayerIDVector &>(m_aParticipantIDs).push_back(player.GetID());
+        static_cast<PlayerVector &>(m_aParticipants).push_back(&player);
     }
 }
 
@@ -218,14 +225,18 @@ void Instance::InitializeGameVariants() {
         m_pkGameVariants = *game;
         return;
     }
-    m_pkGameVariants = new (Platform::GetMemBlockType(), gameSource, 483, 51, 0) MapType;
+    m_pkGameVariants = new (Platform::GetMemBlockType(),
+                            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Configuration_Game.cpp",
+                            483, 51, 0) MapType;
     m_pkRootVariants->SetVariant(Key_Game, m_pkGameVariants);
 }
 
 // Linux XP2 RVA 0x28e5390
 void Instance::AllocateMap() {
     if (m_pkRootVariants) return;
-    m_pkRootVariants = new (Platform::GetMemBlockType(), gameSource, 448, 51, 0) MapType;
+    m_pkRootVariants = new (Platform::GetMemBlockType(),
+                            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Configuration_Game.cpp",
+                            448, 51, 0) MapType;
     m_bOwnsValues = true;
 }
 
