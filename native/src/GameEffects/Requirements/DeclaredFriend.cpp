@@ -37,6 +37,21 @@ void DeclaredFriend::OnPlayerTurnStart(const GameEffects::PlayerReference & play
     if (subject && subject->GetID() == player->GetID()) Invalidate();
 }
 
+// Linux XP2 RVA 0x23786a0
+void DeclaredFriend::OnDeclareFriendship(const GameEffects::PlayerReference & playerA,
+                                         const GameEffects::PlayerReference & playerB) {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (context && subject) {
+        const auto* contextPlayer = context->GetPlayer();
+        const auto* subjectPlayer = subject->GetPlayer();
+        if (contextPlayer != subjectPlayer &&
+            (contextPlayer == playerA || contextPlayer == playerB) &&
+            (subjectPlayer == playerA || subjectPlayer == playerB))
+            Invalidate();
+    }
+}
+
 // Linux XP2 RVA 0x23785c0
 RequirementState DeclaredFriend::Test() {
     const auto* context = GetContext()->QueryInterface<IPlayerInterface>();
