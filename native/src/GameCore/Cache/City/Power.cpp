@@ -102,11 +102,11 @@ uint Power::CountFreePowerByPlots(GameCore::Cache::City::Power::FreePowerSourceF
     vFreePowerPlots.clear();
     for (const auto& row : m_kValues.m_vFreePowerSources) {
         if (!row.m_kLocation.IsValid() || !(row.m_xAmount > FixedPoint(0))) continue;
-        const auto found = eastl::find_if(vFreePowerPlots.begin(), vFreePowerPlots.end(), [row](const auto& item) {
+        const auto found = eastl::find_if(vFreePowerPlots.begin(), vFreePowerPlots.end(), [row](const GameCore::CityPower::Reflection::FreePowerSource1& item) {
             return item.m_kLocation == row.m_kLocation;
         });
-        if (found == vFreePowerPlots.end()) {
-            vFreePowerPlots.push_back(row);
+        if (found == nullptr || found == vFreePowerPlots.end()) {
+            static_cast<FreePowerSourceFixedList::base_type&>(vFreePowerPlots).push_back(row);
         } else {
             found->m_xAmount += row.m_xAmount;
             found->m_iNumUniqueSources = static_cast<int>(static_cast<uint>(found->m_iNumUniqueSources) + row.m_iNumUniqueSources);
@@ -120,11 +120,11 @@ uint Power::CountGeneratedPowerByPlots(GameCore::Cache::City::Power::GeneratedPo
     vGeneratedPowerPlots.clear();
     for (const auto& row : m_kValues.m_vGeneratedPowerSources) {
         if (!row.m_kLocation.IsValid() || !(row.m_xAmount > FixedPoint(0))) continue;
-        const auto found = eastl::find_if(vGeneratedPowerPlots.begin(), vGeneratedPowerPlots.end(), [row](const auto& item) {
+        const auto found = eastl::find_if(vGeneratedPowerPlots.begin(), vGeneratedPowerPlots.end(), [row](const GameCore::CityPower::Reflection::GeneratedPowerSource1& item) {
             return item.m_kLocation == row.m_kLocation && item.m_eSource == row.m_eSource;
         });
-        if (found == vGeneratedPowerPlots.end()) {
-            vGeneratedPowerPlots.push_back(row);
+        if (found == nullptr || found == vGeneratedPowerPlots.end()) {
+            static_cast<GeneratedPowerSourceFixedList::base_type&>(vGeneratedPowerPlots).push_back(row);
         } else {
             found->m_xAmount += row.m_xAmount;
             found->m_xSourceConsumed += row.m_xSourceConsumed;
