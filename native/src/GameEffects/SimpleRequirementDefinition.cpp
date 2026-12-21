@@ -1,4 +1,5 @@
 #include "GameEffects/SimpleRequirementDefinition.hpp"
+#include "GameEffects/Memory/Allocator.inl"
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/Requirements/SimpleRequirement.hpp"
 #include "GameEffects/TypeInfo.hpp"
@@ -7,13 +8,36 @@
 
 namespace GameEffects {
 
+// Linux XP2 RVA 0x233b5c0
+SimpleRequirementDefinition::SimpleRequirementDefinition(
+    GameEffects::RequirementId && id,
+    GameEffects::RequirementTypeId typeId,
+    int impact,
+    int likeliness,
+    int progressweight,
+    bool inverse,
+    bool persistent,
+    bool reverse,
+    bool triggered,
+    GameEffects::ArgumentList && arguments)
+    : m_Id(id), m_TypeId(typeId), m_Arguments(arguments), m_Impact(impact), m_Likeliness(likeliness),
+      m_ProgressWeight(progressweight), m_Inverse(inverse), m_Persistent(persistent), m_Reverse(reverse),
+      m_Triggered(triggered) {}
+
+// Linux XP2 RVA 0x233b680
+GameEffects::RequirementTypeId SimpleRequirementDefinition::GetTypeId() const { return m_TypeId; }
+
 // Linux XP2 RVA 0x233b720
 bool SimpleRequirementDefinition::Matches(GameEffects::IRequirementDefinition * other) const {
-    return other && GetTypeId() == other->GetTypeId() && GetImpact() == other->GetImpact() &&
-           GetLikeliness() == other->GetLikeliness() && GetProgressWeight() == other->GetProgressWeight() &&
-           IsInverse() == other->IsInverse() && IsPersistent() == other->IsPersistent() &&
-           IsReverse() == other->IsReverse() && IsTriggered() == other->IsTriggered() &&
-           GetArguments() == other->GetArguments();
+    return other && SimpleRequirementDefinition::GetTypeId() == other->GetTypeId() &&
+           SimpleRequirementDefinition::GetImpact() == other->GetImpact() &&
+           SimpleRequirementDefinition::GetLikeliness() == other->GetLikeliness() &&
+           SimpleRequirementDefinition::GetProgressWeight() == other->GetProgressWeight() &&
+           SimpleRequirementDefinition::IsInverse() == other->IsInverse() &&
+           SimpleRequirementDefinition::IsPersistent() == other->IsPersistent() &&
+           SimpleRequirementDefinition::IsReverse() == other->IsReverse() &&
+           SimpleRequirementDefinition::IsTriggered() == other->IsTriggered() &&
+           SimpleRequirementDefinition::GetArguments() == other->GetArguments();
 }
 
 } // namespace GameEffects
