@@ -10,9 +10,11 @@
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Map/Route/Manager.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
+#include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/RockBand.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/EffectParameters.hpp"
@@ -36,6 +38,27 @@ bool GrantUnitFeatureYield::Initialize(const GameEffects::EffectParameters & par
         args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), UINT32_MAX));
     m_Amount = args.GetNumericValue("Amount", 0).AsInt();
     return true;
+}
+
+// Linux XP2 RVA 0x236de90
+bool GrantUnitFeatureYield::Apply(GameEffects::UnitReference object) {
+    if (object->GetOwner() == GameCore::PlayerTypes::NO_PLAYER) return false;
+
+    const auto * plot = object->GetPlot();
+    const auto * map = GameCore::Context::Globals::GetMap();
+    auto & player = GameCore::Context::Globals::GetPlayer(object->GetOwner());
+
+    if (plot->GetFeatureType() == m_FeatureType)
+        player.GrantYield(m_YieldType, GameCore::FixedPoint(m_Amount));
+
+    for (int direction = 0; direction < 6; ++direction) {
+        const auto * adjacent = map->GetAdjacentPlot(
+            plot->GetLocation(), static_cast<GameCore::DirectionTypes>(direction));
+        if (adjacent != nullptr && adjacent->GetFeatureType() == m_FeatureType)
+            player.GrantYield(m_YieldType, GameCore::FixedPoint(m_Amount));
+    }
+
+    return false;
 }
 
 // Linux XP2 RVA 0x236df90
