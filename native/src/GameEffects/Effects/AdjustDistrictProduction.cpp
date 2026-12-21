@@ -1,7 +1,9 @@
 #include "FixedPointT.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustDistrictProduction.hpp"
+#include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/City/Instance.hpp"
+#include "GameCore/City/Instance.inl"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/District.hpp"
@@ -15,6 +17,8 @@
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/Districts.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Techs.hpp"
 #include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Unit/Operations/HarvestResource.hpp"
@@ -37,6 +41,27 @@ bool AdjustDistrictProduction::Initialize(const GameEffects::EffectParameters & 
     m_ProductionModifier = args.GetNumericValue("Amount", 0).AsInt();
     m_District = GameCore::DistrictTypes(
         args.GetDefinitionIndex("DistrictType", GameCore::Definitions::GetDistrictDefinitions(), UINT32_MAX));
+    return true;
+}
+
+// Linux XP2 RVA 0x234a960
+bool AdjustDistrictProduction::Apply(GameEffects::CityReference object) {
+    auto & buildQueue = object->EditBuildQueue();
+    auto & player = GameCore::Context::Globals::GetPlayer(object->GetOwner());
+    m_District = player.GetDistricts().GetBuildDistrict(m_District);
+    if (m_District != GameCore::DistrictTypes::NO_DISTRICT)
+        buildQueue.ChangeProductionModifier(m_District, m_ProductionModifier);
+    return true;
+}
+
+// Linux XP2 RVA 0x234a9c0
+bool AdjustDistrictProduction::Remove(GameEffects::CityReference object) {
+    auto & buildQueue = object->EditBuildQueue();
+    auto & player = GameCore::Context::Globals::GetPlayer(object->GetOwner());
+    m_District = player.GetDistricts().GetBuildDistrict(m_District);
+    if (m_District != GameCore::DistrictTypes::NO_DISTRICT)
+        buildQueue.ChangeProductionModifier(
+            m_District, static_cast<int>(0u - static_cast<unsigned int>(m_ProductionModifier)));
     return true;
 }
 
