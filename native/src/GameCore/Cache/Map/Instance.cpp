@@ -1,4 +1,4 @@
-#include "GameCore/Configuration/Allocation.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/Map/UnitContainer.hpp"
 #include "GameCore/Map/Reflection/Resources1.hpp"
 #include "GameCore/Map/Reflection/Counts1.hpp"
@@ -24,9 +24,6 @@
 #include "GameCore/Map/Reflection/Constants1.hpp"
 #include "GameCore/Map/Region/Container.hpp"
 #include "GameCore/PlotCoord.hpp"
-
-void* operator new[](std::size_t, int, const char*, int, int, int);
-void operator delete[](void*, int, const char*, int, int, int) noexcept;
 
 namespace GameCore::Cache::Map {
 

@@ -1,6 +1,6 @@
 #include "GameCore/Diplomacy/Deal/Item/Instance.hpp"
 #include "GameCore/Messages/DiplomacyDeal.hpp"
-#include "GameCore/Configuration/Allocation.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"

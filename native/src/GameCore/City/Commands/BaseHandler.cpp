@@ -15,7 +15,7 @@
 namespace GameCore::City::Commands {
 
 // Linux XP2 RVA 0x28198c0
-BaseHandler::BaseHandler() = default;
+BaseHandler::BaseHandler() noexcept = default;
 
 // Linux XP2 RVA 0x2819460
 GameCore::CityCommandTypes BaseHandler::GetType() const {

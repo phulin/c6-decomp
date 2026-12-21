@@ -455,6 +455,15 @@ def _render(record, records, problems, parents, anonymous):
     for (visibility, decl), addresses in methods.items():
         markers = "".join(f"// XP2 declaration {address:#x}\n" for address in sorted(addresses))
         decl = re.sub(r"typename (\w+::\*)", r"\1", decl)
+        # The base constructor only stores the vptr. RangeAttack then sets the
+        # command hash. Its factory has no unwind cleanup, unlike MakeParameters
+        # in the same translation unit with the same placement delete available.
+        if (owner, decl) in {
+                ("GameCore::City::Commands::BaseHandler", "BaseHandler();"),
+                ("GameCore::City::Commands::RangeAttack", "RangeAttack();")}:
+            problems.append(dict(name=owner, reason="inferred nonthrowing command constructor",
+                                 witness="0x28198c0, 0x281de10, 0x281ddd0, 0x281e470"))
+            decl = decl.removesuffix(";") + " noexcept;"
         if owner == "TrackedValue" and 0x2128a20 in addresses:
             problems.append(dict(name=owner, reason="inferred default arguments",
                                  witness="0x2b87a70, 0x2b882b0"))

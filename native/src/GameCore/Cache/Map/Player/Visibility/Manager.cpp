@@ -1,4 +1,4 @@
-#include "GameCore/Configuration/Allocation.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/Cache/Map/Player/Visibility/Manager.hpp"
 #include "GameCore/Cache/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Cache/Unit/Instance.hpp"
