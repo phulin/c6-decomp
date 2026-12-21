@@ -38,13 +38,19 @@ bool AdjustActiveBuildingProduction::Apply(GameEffects::CityReference object) {
 
 // Linux XP2 RVA 0x23448b0
 bool AdjustAddAmenityPerAdjacentLuxury::Apply(GameEffects::CityReference object) {
-    object->EditGrowth().ChangeAddAmenityPerAdjacentLuxury(m_AddAmenity ? 1 : -1);
+    const bool addAmenity = m_AddAmenity;
+    auto& growth = object->EditGrowth();
+    if (addAmenity) growth.ChangeAddAmenityPerAdjacentLuxury(1);
+    else growth.ChangeAddAmenityPerAdjacentLuxury(-1);
     return true;
 }
 
 // Linux XP2 RVA 0x23448e0
 bool AdjustAddAmenityPerAdjacentLuxury::Remove(GameEffects::CityReference object) {
-    object->EditGrowth().ChangeAddAmenityPerAdjacentLuxury(m_AddAmenity ? -1 : 1);
+    const bool addAmenity = m_AddAmenity;
+    auto& growth = object->EditGrowth();
+    if (addAmenity) growth.ChangeAddAmenityPerAdjacentLuxury(-1);
+    else growth.ChangeAddAmenityPerAdjacentLuxury(1);
     return true;
 }
 
@@ -201,13 +207,19 @@ bool AdjustDistrictBuildingProduction::Remove(GameEffects::CityReference object)
 
 // Linux XP2 RVA 0x234ddb0
 bool AdjustNoFreshWaterHousing::Apply(GameEffects::CityReference object) {
-    object->EditGrowth().ChangeNoFreshWaterHousing(m_NoHousing ? 1 : -1);
+    const bool noHousing = m_NoHousing;
+    auto& growth = object->EditGrowth();
+    if (noHousing) growth.ChangeNoFreshWaterHousing(1);
+    else growth.ChangeNoFreshWaterHousing(-1);
     return true;
 }
 
 // Linux XP2 RVA 0x234dde0
 bool AdjustNoFreshWaterHousing::Remove(GameEffects::CityReference object) {
-    object->EditGrowth().ChangeNoFreshWaterHousing(m_NoHousing ? -1 : 1);
+    const bool noHousing = m_NoHousing;
+    auto& growth = object->EditGrowth();
+    if (noHousing) growth.ChangeNoFreshWaterHousing(-1);
+    else growth.ChangeNoFreshWaterHousing(1);
     return true;
 }
 
