@@ -47,7 +47,7 @@ bool AllianceTrainedUnits::GetItems(ModifierObjectReferenceList& items) {
 // Linux XP2 RVA 0x239ad60
 void AllianceTrainedUnits::OnUnitCreated(const UnitReference& unit) {
     if (unit->GetOwner() == std::get<0>(m_Alliance) || unit->GetOwner() == std::get<1>(m_Alliance))
-        AddItem(MakeObject(unit));
+        SimpleCollection::AddItem(MakeObject(unit));
 }
 
 } // namespace GameEffects::Collections
