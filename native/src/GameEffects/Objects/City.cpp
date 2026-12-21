@@ -50,13 +50,13 @@ namespace GameEffects::Objects {
 
 // Linux XP2 RVA 0x23e8f00
 const GameCore::City::Instance * City::GetCity() const {
-    const auto* player = GetPlayer();
+    const auto* player = City::GetPlayer();
     return player ? player->GetCities().Find(m_City.GetID()) : nullptr;
 }
 
 // Linux XP2 RVA 0x23e9490
 GameCore::City::Instance * City::EditCity() {
-    const auto* player = GetPlayer();
+    const auto* player = City::GetPlayer();
     return player ? player->GetCities().Find(m_City.GetID()) : nullptr;
 }
 
@@ -77,7 +77,7 @@ GameCore::Player::Instance * City::EditPlayer() {
 
 // Linux XP2 RVA 0x23e96e0
 const GameCore::Player::List * City::GetTeamPlayers() const {
-    const auto id = GetTeam();
+    const auto id = City::GetTeam();
     return id == GameCore::TeamTypes(-1) ? nullptr : GameCore::Context::Globals::GetPlayerManager().GetTeamPlayers(id);
 }
 
@@ -98,7 +98,7 @@ IModifierObjectInterface* City::QueryInterface(const ModifierObjectTypeId& type,
         return static_cast<ITeamInterface*>(this);
     if (type == IGameInterface::GetInterfaceTypeId())
         return static_cast<IGameInterface*>(this);
-    if (report) Logging::ObjectDoesNotSupportInterface(ToString(), type);
+    if (report) Logging::ObjectDoesNotSupportInterface(City::ToString(), type);
     return nullptr;
 }
 
