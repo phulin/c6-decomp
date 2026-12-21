@@ -15,6 +15,7 @@
 #include "GameCore/Cache/Map/Component/IInstance.hpp"
 #include "GameCore/Cache/Map/EventStream/PlotEntry.hpp"
 #include "GameCore/Cache/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/Cache/Map/Player/Visibility/Manager.inl"
 #include "GameCore/Cache/Map/Plot/Instance.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"

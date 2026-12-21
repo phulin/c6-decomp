@@ -91,28 +91,6 @@ bool Manager::IsValid(GameCore::PlayerTypes ePlayer) const {
     return unsigned(ePlayer) < 64 && GetPlayerToIndex()[int(ePlayer)] != -1;
 }
 
-// Linux XP2 RVA 0x27227d0
-GameCore::Cache::Map::Player::Visibility::Instance & Manager::EditVisibility(GameCore::PlayerTypes ePlayer) {
-    if (ePlayer != PlayerTypes::NO_PLAYER) {
-        if (ePlayer == PlayerTypes::OBSERVER_ID) return *m_pkAllVisibility;
-        const int player = static_cast<int>(ePlayer);
-        if (GetPlayerToIndex()[player] == -1) return *m_pkNoVisibility;
-        return *m_aAllocatedPlayerVisibility[GetPlayerToIndex()[player]];
-    }
-    return *m_pkNoVisibility;
-}
-
-// Linux XP2 RVA 0x2722830
-const GameCore::Cache::Map::Player::Visibility::Instance & Manager::GetVisibility(GameCore::PlayerTypes ePlayer) const {
-    if (ePlayer != PlayerTypes::NO_PLAYER) {
-        if (ePlayer == PlayerTypes::OBSERVER_ID) return *m_pkAllVisibility;
-        const int player = static_cast<int>(ePlayer);
-        if (GetPlayerToIndex()[player] == -1) return *m_pkNoVisibility;
-        return *m_aAllocatedPlayerVisibility[GetPlayerToIndex()[player]];
-    }
-    return *m_pkNoVisibility;
-}
-
 // Linux XP2 RVA 0x27f5ab0
 void Manager::UninitializePlayer(GameCore::PlayerTypes ePlayer) {
     if (!m_bIsInitialized) return;
