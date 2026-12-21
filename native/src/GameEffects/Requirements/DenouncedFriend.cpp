@@ -1,6 +1,9 @@
 #include "GameEffects/Requirements/DenouncedFriend.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/RequirementSystem.hpp"
@@ -27,6 +30,26 @@ DenouncedFriend::~DenouncedFriend() {
 // Linux XP2 RVA 0x2379330
 const char* DenouncedFriend::GetTypeName() {
     return "REQUIREMENT_DENOUNCED_FRIEND";
+}
+
+// Linux XP2 RVA 0x2379480
+RequirementState DenouncedFriend::Test() {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (context && subject) {
+        const auto* owner = context->GetPlayer();
+        const auto* player = subject->GetPlayer();
+        GameCore::Context::Globals::GetMap();
+        owner->GetID();
+        auto* game = GameCore::Context::Globals::GetGame();
+        const auto& majors = game->GetPlayerManager().GetAliveMajors();
+        for (auto it = majors.begin(), end = majors.end(); it != end; ++it) {
+            if (owner->GetDiplomacy().HasDeclaredFriendship((*it)->GetID()) &&
+                player->GetDiplomacy().HasDenounced((*it)->GetID()))
+                return RequirementState::Met;
+        }
+    }
+    return RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23795a0
