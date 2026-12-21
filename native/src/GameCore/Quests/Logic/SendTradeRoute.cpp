@@ -3,13 +3,22 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Quests/Logic/SendTradeRoute.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Signals.hpp"
 #include "GameCore/Player/CityID.hpp"
+#include "GameCore/Message/Functions.inl"
+#include "GameCore/Game/Instance.hpp"
 #include "GameCore/Quests/Manager.inl"
 #include "GameCore/Quests/QuestData.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 
 namespace GameCore::Quests::Logic {
+
+// Linux XP2 RVA 0x2c978a0
+void SendTradeRoute::SubscribeToSignals_Impl() {
+    m_OnTradeRouteStartedHandle = Context::Globals::GetGame()->GetSignals().OnTradeRouteStarted.Subscribe(
+        Message::Slot(this, &SendTradeRoute::OnTradeRouteStarted));
+}
 
 // Linux XP2 RVA 0x2c97a60
 void SendTradeRoute::StartQuest_Impl(GameCore::Quests::QuestData &, GameCore::PlayerTypes, GameCore::PlayerTypes) {}
@@ -42,7 +51,10 @@ void SendTradeRoute::CompleteQuest_Impl(Quests::QuestData & kQuestData) {
 
 // Linux XP2 RVA 0x2c97a20
 bool SendTradeRoute::IsValidToStartQuest_Impl(PlayerTypes eClient, PlayerTypes eActor) const {
-    return Context::Globals::GetGame() && Trade::Manager::Get().CountOutgoingRoutesTo(eActor, eClient) == 0;
+    if (Context::Globals::GetGame()) {
+        if (Trade::Manager::Get().CountOutgoingRoutesTo(eActor, eClient) == 0) return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2c97960
