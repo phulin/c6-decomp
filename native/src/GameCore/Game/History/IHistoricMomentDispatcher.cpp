@@ -24,6 +24,8 @@
 #include "GameCore/Game/History/ImprovementConstructedMomentDispatcher.hpp"
 #include "GameCore/Game/History/InquisitionLaunchedMomentDispatcher.hpp"
 #include "GameCore/Game/History/Manager.hpp"
+#include "GameCore/Game/History/Moment.hpp"
+#include "GameCore/PlotCoord.hpp"
 #include "GameCore/Game/History/NationalParkCreatedDispatcher.hpp"
 #include "GameCore/Game/History/ProjectCompletedMomentDispatcher.hpp"
 #include "GameCore/Game/History/RandomEventSeaLevelDispatcher.hpp"
@@ -68,6 +70,40 @@ void IHistoricMomentDispatcher::Shutdown() {
 // Linux XP2 RVA 0x29e1730
 void IHistoricMomentDispatcher::HandleMoment(GameCore::Game::History::Moment & moment) {
     if (Context::Globals::EditGame()) Manager::Edit().HandleMoment(moment);
+}
+
+// Linux XP2 RVA 0x29e1760
+bool IHistoricMomentDispatcher::HasMoment(MomentTypes type, PlayerTypes player) const {
+    for (const auto& moment : Manager::Get().GetMomentList()) {
+        if (moment.GetType() == type &&
+            (player == PlayerTypes::NO_PLAYER || moment.GetActingPlayerID() == player))
+            return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x29e17e0
+bool IHistoricMomentDispatcher::HasMomentWithData(
+        MomentTypes type, MomentDataTypes dataType, int value, PlayerTypes player) const {
+    for (const auto& moment : Manager::Get().GetMomentList()) {
+        if (moment.GetType() == type &&
+            (player == PlayerTypes::NO_PLAYER || moment.GetActingPlayerID() == player) &&
+            moment.GetExtraData(dataType) == value)
+            return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x29e1880
+bool IHistoricMomentDispatcher::HasMomentWithActionPlot(
+        MomentTypes type, PlotCoord plot, PlayerTypes player) const {
+    for (const auto& moment : Manager::Get().GetMomentList()) {
+        if (moment.GetType() == type &&
+            (player == PlayerTypes::NO_PLAYER || moment.GetActingPlayerID() == player) &&
+            moment.GetActionPlot().IsValid() && moment.GetActionPlot() == plot)
+            return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x29ed7f0
