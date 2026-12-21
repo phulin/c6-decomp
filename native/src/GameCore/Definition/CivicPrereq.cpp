@@ -22,13 +22,21 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21ef600
 void CivicPrereq::SetCivic(const char * value) {
-        m_Civic = value ? value : "";
+    if (value) {
+        m_Civic = value;
+    } else {
+        m_Civic.Empty();
     }
+}
 
 // Linux XP2 RVA 0x21ef620
 void CivicPrereq::SetPrereqCivic(const char * value) {
-        m_PrereqCivic = value ? value : "";
+    if (value) {
+        m_PrereqCivic = value;
+    } else {
+        m_PrereqCivic.Empty();
     }
+}
 
 // Linux XP2 RVA 0x2289630
 void CivicPrereq::SetCivicReference(const GameCore::Definition::Civic * civicReference) { m_CivicReference = civicReference; }
