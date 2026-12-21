@@ -3,6 +3,9 @@
 #include "GameCore/Types/Functions.hpp"
 #include "GameCore/Game/Signals.hpp"
 #include "FixedPointT.inl"
+#include "GameCore/CachedValue.inl"
+#include "Types/Vector.inl"
+#include "String/BasicT.inl"
 #include <algorithm>
 #include "GameCore/Rules/Districts/Functions.hpp"
 #include "GameCore/Rules/Districts/Instance.hpp"
@@ -645,7 +648,11 @@ int Instance::GetLastWarmongerPenalty(GameCore::PlayerTypes ePlayer) const {
 
 // Linux XP2 RVA 0x2898d10
 void Instance::AddYieldPerTerrainType(GameCore::TerrainTypes eTerrain, GameCore::YieldTypes eYield, GameCore::FixedPoint xValue) {
-    m_aYieldPerTerrainType.edit().push_back({eTerrain, eYield, xValue});
+    YieldPerTerrainType value;
+    value.m_eTerrainType = eTerrain;
+    value.m_eYieldType = eYield;
+    value.m_xAmount = xValue;
+    m_aYieldPerTerrainType.edit().push_back(value);
 }
 
 // Linux XP2 RVA 0x28949a0
@@ -744,19 +751,31 @@ void Instance::ChangeYieldChange(GameCore::YieldTypes eYield, int iDelta) {
 
 // Linux XP2 RVA 0x2897cf0
 void Instance::AddCityHappinessModifier(GameCore::HappinessTypes eHappiness, GameCore::YieldTypes eYield, GameCore::GreatPersonClassTypes eGreatPersonClass, int iYieldChange, int iGreatPersonChange) {
-    if (iYieldChange > 0 || iGreatPersonChange > 0)
-        m_aCityHappinessModifierList.edit().push_back({eHappiness, eGreatPersonClass, eYield, iYieldChange, iGreatPersonChange});
+    if (iYieldChange > 0 || iGreatPersonChange > 0) {
+        HappinessModifiers modifier;
+        modifier.m_eHappinessType = eHappiness;
+        modifier.m_eYieldType = eYield;
+        modifier.m_eGreatPersonClassType = eGreatPersonClass;
+        modifier.iYieldAmount = iYieldChange;
+        modifier.iGreatPersonAmount = iGreatPersonChange;
+        m_aCityHappinessModifierList.edit().push_back(modifier);
+    }
 }
 
 // Linux XP2 RVA 0x2897d40
 void Instance::RemoveCityHappinessModifier(GameCore::HappinessTypes eHappiness, GameCore::YieldTypes eYield, GameCore::GreatPersonClassTypes eGreatPersonClass, int iYieldChange, int iGreatPersonChange) {
     if (iYieldChange >= 0 && iGreatPersonChange >= 0) return;
     // The first matching key stops the copy of the remaining rows.
-    const auto previous = m_aCityHappinessModifierList.edit();
+    auto previous = m_aCityHappinessModifierList.edit();
     m_aCityHappinessModifierList.edit().clear();
+    bool removed = false;
     for (const auto& row : previous) {
+        if (removed) continue;
         if (row.m_eHappinessType == eHappiness || row.m_eYieldType == eYield ||
-            row.m_eGreatPersonClassType == eGreatPersonClass) break;
+            row.m_eGreatPersonClassType == eGreatPersonClass) {
+            removed = true;
+            continue;
+        }
         if (row.iYieldAmount == iYieldChange || row.iGreatPersonAmount == iGreatPersonChange) continue;
         m_aCityHappinessModifierList.edit().push_back(row);
     }
@@ -764,55 +783,83 @@ void Instance::RemoveCityHappinessModifier(GameCore::HappinessTypes eHappiness, 
 
 // Linux XP2 RVA 0x2897f90
 void Instance::AddCityTerrainModifier(GameCore::TerrainTypes eTerrain, GameCore::ImprovementTypes eAdjacentImprovement, GameCore::YieldTypes eYield, int iYieldChange) {
-    if (int(eAdjacentImprovement) != -1 && iYieldChange > 0)
-        m_aCityTerrainModifierList.edit().push_back({eTerrain, eAdjacentImprovement, eYield, iYieldChange});
+    if (int(eAdjacentImprovement) != -1 && iYieldChange > 0) {
+        TerrainModifiers modifier;
+        modifier.m_eTerrainType = eTerrain;
+        modifier.m_eYieldType = eYield;
+        modifier.m_eAdjacentImprovementType = eAdjacentImprovement;
+        modifier.iYieldAmount = iYieldChange;
+        m_aCityTerrainModifierList.edit().push_back(modifier);
+    }
 }
 
 // Linux XP2 RVA 0x2897fd0
 void Instance::RemoveCityTerrainModifier(GameCore::TerrainTypes eTerrain, GameCore::ImprovementTypes eAdjacentImprovement, GameCore::YieldTypes eYield, int iYieldChange) {
     if (!(int(eAdjacentImprovement) != -1 && iYieldChange > 0)) return;
     // The first matching key stops the copy of the remaining rows.
-    const auto previous = m_aCityTerrainModifierList.edit();
+    auto previous = m_aCityTerrainModifierList.edit();
     m_aCityTerrainModifierList.edit().clear();
+    bool removed = false;
     for (const auto& row : previous) {
+        if (removed) continue;
         if (row.m_eTerrainType == eTerrain || row.m_eAdjacentImprovementType == eAdjacentImprovement ||
-            row.iYieldAmount == iYieldChange) break;
+            row.iYieldAmount == iYieldChange) {
+            removed = true;
+            continue;
+        }
         m_aCityTerrainModifierList.edit().push_back(row);
     }
 }
 
 // Linux XP2 RVA 0x28981d0
 void Instance::AddCityValidTerrainImprovement(GameCore::ImprovementTypes eImprovement, GameCore::TerrainTypes eTerrain) {
-    if (int(eImprovement) != -1 && int(eTerrain) != -1)
-        m_aCityImprovementValidTerrainList.edit().push_back({eTerrain, eImprovement});
+    if (int(eImprovement) != -1 && int(eTerrain) != -1) {
+        const ImprovementValidTerrain modifier{eTerrain, eImprovement};
+        m_aCityImprovementValidTerrainList.edit().push_back(modifier);
+    }
 }
 
 // Linux XP2 RVA 0x2898200
 void Instance::RemoveCityValidTerrainImprovement(GameCore::ImprovementTypes eImprovement, GameCore::TerrainTypes eTerrain) {
     if (!(int(eImprovement) != -1 && int(eTerrain) != -1)) return;
     // The first matching key stops the copy of the remaining rows.
-    const auto previous = m_aCityImprovementValidTerrainList.edit();
+    auto previous = m_aCityImprovementValidTerrainList.edit();
     m_aCityImprovementValidTerrainList.edit().clear();
+    bool removed = false;
     for (const auto& row : previous) {
-        if (row.m_eTerrainType == eTerrain || row.m_eImprovementType == eImprovement) break;
+        if (removed) continue;
+        if (row.m_eTerrainType == eTerrain || row.m_eImprovementType == eImprovement) {
+            removed = true;
+            continue;
+        }
         m_aCityImprovementValidTerrainList.edit().push_back(row);
     }
 }
 
 // Linux XP2 RVA 0x2898350
 void Instance::AddYieldPerTerrainClassCitiesImprovement(GameCore::YieldTypes eYield, GameCore::ImprovementTypes eImprovement, int iDelta) {
-    if (int(eYield) != -1 && int(eImprovement) != -1)
-        m_aCityYieldPerTerrainClassCitiesImprovementList.edit().push_back({eImprovement, eYield, iDelta});
+    if (int(eYield) != -1 && int(eImprovement) != -1) {
+        TerrainClassYieldImprovementModifiers modifier;
+        modifier.m_eYieldType = eYield;
+        modifier.m_eImprovementType = eImprovement;
+        modifier.m_iAmount = iDelta;
+        m_aCityYieldPerTerrainClassCitiesImprovementList.edit().push_back(modifier);
+    }
 }
 
 // Linux XP2 RVA 0x2898390
 void Instance::RemoveYieldPerTerrainClassCitiesImprovement(GameCore::YieldTypes eYield, GameCore::ImprovementTypes eImprovement, int iDelta) {
     if (!(int(eYield) != -1 && int(eImprovement) != -1)) return;
     // The first matching key stops the copy of the remaining rows.
-    const auto previous = m_aCityYieldPerTerrainClassCitiesImprovementList.edit();
+    auto previous = m_aCityYieldPerTerrainClassCitiesImprovementList.edit();
     m_aCityYieldPerTerrainClassCitiesImprovementList.edit().clear();
+    bool removed = false;
     for (const auto& row : previous) {
-        if (row.m_eYieldType == eYield || row.m_eImprovementType == eImprovement || row.m_iAmount == iDelta) break;
+        if (removed) continue;
+        if (row.m_eYieldType == eYield || row.m_eImprovementType == eImprovement || row.m_iAmount == iDelta) {
+            removed = true;
+            continue;
+        }
         m_aCityYieldPerTerrainClassCitiesImprovementList.edit().push_back(row);
     }
 }
@@ -867,66 +914,109 @@ int Instance::GetYieldPerTerrainClassCitiesImprovement(GameCore::YieldTypes eYie
 // Linux XP2 RVA 0x2898fb0
 bool Instance::GetCityAllowedImprovement(GameCore::ImprovementTypes eImprovement) const {
     const auto& allowed = m_aAllowedImprovements.get();
-    return std::find(allowed.begin(), allowed.end(), eImprovement) != allowed.end();
+    auto iter = allowed.begin();
+    while (iter != allowed.end()) {
+        if (*iter == eImprovement) return true;
+        ++iter;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2898ed0
 void Instance::RemoveCityAllowedImprovement(GameCore::ImprovementTypes eImprovement) {
     ::Types::Vector<ImprovementTypes, ::Types::LinearAlloc::Default<1, 0>> kept;
     bool removed = false;
-    for (auto type : m_aAllowedImprovements.get()) {
-        if (!removed && type == eImprovement) removed = true;
-        else kept.push_back(type);
+    const auto& allowed = m_aAllowedImprovements.get();
+    auto iter = allowed.begin();
+    while (iter != allowed.end()) {
+        const auto type = *iter;
+        if (!removed) {
+            if (type == eImprovement) removed = true;
+            else kept.push_back(type);
+        }
+        ++iter;
     }
     m_aAllowedImprovements.edit() = kept;
 }
 
 // Linux XP2 RVA 0x2898840
 void Instance::AddDynamicAdjacencyBonus(GameCore::DistrictTypes eDistrict, GameCore::TerrainTypes eTerrain, GameCore::FeatureTypes eFeature, bool bIsRiver, int iAppeal, bool bAdjacentDistrict, GameCore::YieldTypes eYield, int iTilesRequired, int iValue, GameCore::LocalizationString szString) {
-    m_aDynamicBonuses.edit().push_back({eDistrict, eTerrain, eFeature, ImprovementTypes(-1), bIsRiver,
-                                       bAdjacentDistrict, iAppeal, eYield, iTilesRequired, iValue, szString});
+    DynamicAdjacencyBonus bonus;
+    bonus.m_eDistrict = eDistrict;
+    bonus.m_eTerrainType = eTerrain;
+    bonus.m_eFeatureType = eFeature;
+    bonus.m_eImprovementType = ImprovementTypes(-1);
+    bonus.m_bRiver = bIsRiver;
+    bonus.m_iAppeal = iAppeal;
+    bonus.m_bAdjacentDistrict = bAdjacentDistrict;
+    bonus.m_eYield = eYield;
+    bonus.m_iTilesRequired = iTilesRequired;
+    bonus.m_iAmount = iValue;
+    bonus.m_szDescription = szString;
+    m_aDynamicBonuses.edit().push_back(bonus);
 }
 
 // Linux XP2 RVA 0x2898a90
 void Instance::AddImprovementAdjacencyBonus(GameCore::DistrictTypes eDistrict, GameCore::ImprovementTypes eImprovement, GameCore::YieldTypes eYield, int iTilesRequired, int iValue, GameCore::LocalizationString szString) {
-    m_aDynamicBonuses.edit().push_back({eDistrict, TerrainTypes(-1), FeatureTypes(-1), eImprovement, false,
-                                       false, -1, eYield, iTilesRequired, iValue, szString});
+    DynamicAdjacencyBonus bonus;
+    bonus.m_eDistrict = eDistrict;
+    bonus.m_eTerrainType = TerrainTypes(-1);
+    bonus.m_eFeatureType = FeatureTypes(-1);
+    bonus.m_eImprovementType = eImprovement;
+    bonus.m_iAppeal = -1;
+    bonus.m_eYield = eYield;
+    bonus.m_iTilesRequired = iTilesRequired;
+    bonus.m_bRiver = false;
+    bonus.m_bAdjacentDistrict = false;
+    bonus.m_iAmount = iValue;
+    bonus.m_szDescription = szString;
+    m_aDynamicBonuses.edit().push_back(bonus);
 }
 
 // Linux XP2 RVA 0x2898c80
 GameCore::City::DynamicBonusList Instance::GetDynamicAdjacencyBonuses(GameCore::DistrictTypes eDistrict, GameCore::YieldTypes eYield) const {
     DynamicBonusList result;
-    for (const auto& row : m_aDynamicBonuses.get())
+    const auto& bonuses = m_aDynamicBonuses.get();
+    for (auto iter = bonuses.begin(); iter != bonuses.end(); ++iter) {
+        const auto& row = *iter;
         if (Rules::Districts::Get().AreSameOrReplacement(row.m_eDistrict, eDistrict) &&
             (eYield == YieldTypes::NO_YIELD || row.m_eYield == eYield))
             result.push_back(row);
+    }
     return result;
 }
 
 // Linux XP2 RVA 0x2898d70
 void Instance::RemoveYieldPerTerrainType(GameCore::TerrainTypes eTerrain, GameCore::YieldTypes eYield, GameCore::FixedPoint xValue) {
-    auto& rows = m_aYieldPerTerrainType.edit();
-    rows.erase(std::remove_if(rows.begin(), rows.end(), [&](const auto& row) {
+    auto first = m_aYieldPerTerrainType.edit().begin();
+    auto last = m_aYieldPerTerrainType.edit().end();
+    const auto newEnd = std::remove_if(first, last, [eTerrain, eYield, xValue](const auto& row) {
         return row.m_eTerrainType == eTerrain && row.m_eYieldType == eYield && row.m_xAmount == xValue;
-    }), rows.end());
+    });
+    m_aYieldPerTerrainType.edit().erase(newEnd, m_aYieldPerTerrainType.edit().end());
 }
 
 // Linux XP2 RVA 0x2898b50
 void Instance::RemoveImprovementAdjacencyBonus(GameCore::DistrictTypes eDistrict, GameCore::ImprovementTypes eImprovement, GameCore::YieldTypes eYield) {
-    auto& rows = m_aDynamicBonuses.edit();
-    rows.erase(std::remove_if(rows.begin(), rows.end(), [&](const auto& row) {
+    auto first = m_aDynamicBonuses.edit().begin();
+    auto last = m_aDynamicBonuses.edit().end();
+    const auto newEnd = std::remove_if(first, last, [eDistrict, eImprovement, eYield](const auto& row) {
         return row.m_eDistrict == eDistrict && row.m_eImprovementType == eImprovement && row.m_eYield == eYield;
-    }), rows.end());
+    });
+    m_aDynamicBonuses.edit().erase(newEnd, m_aDynamicBonuses.edit().end());
 }
 
 // Linux XP2 RVA 0x2898910
 void Instance::RemoveDynamicAdjacencyBonus(GameCore::DistrictTypes eDistrict, GameCore::TerrainTypes eTerrain, GameCore::FeatureTypes eFeature, bool bIsRiver, int iAppeal, bool bAdjacentDistrict, GameCore::YieldTypes eYield) {
-    auto& rows = m_aDynamicBonuses.edit();
-    rows.erase(std::remove_if(rows.begin(), rows.end(), [&](const auto& row) {
-        return row.m_eDistrict == eDistrict && row.m_eTerrainType == eTerrain &&
-               row.m_eFeatureType == eFeature && row.m_bRiver == bIsRiver && row.m_iAppeal == iAppeal &&
-               row.m_bAdjacentDistrict == bAdjacentDistrict && row.m_eYield == eYield;
-    }), rows.end());
+    auto first = m_aDynamicBonuses.edit().begin();
+    auto last = m_aDynamicBonuses.edit().end();
+    const auto newEnd = std::remove_if(first, last,
+        [eDistrict, eTerrain, eFeature, bIsRiver, iAppeal, bAdjacentDistrict, eYield](const auto& row) {
+            return row.m_eDistrict == eDistrict && row.m_eTerrainType == eTerrain &&
+                   row.m_eFeatureType == eFeature && row.m_bRiver == bIsRiver && row.m_iAppeal == iAppeal &&
+                   row.m_bAdjacentDistrict == bAdjacentDistrict && row.m_eYield == eYield;
+        });
+    m_aDynamicBonuses.edit().erase(newEnd, m_aDynamicBonuses.edit().end());
 }
 
 } // namespace GameCore::City
@@ -940,17 +1030,23 @@ void Instance::SetModifierObject(GameEffects::ModifierObjectReference o) const {
 
 // Linux XP2 RVA 0x2894ac0
 bool Instance::CanBuildUnitsOfDomain(GameCore::DomainTypes domain) const {
-    if (m_kDistricts.get().HasDistrictOfMilitaryDomain(domain) || domain == DomainTypes::DOMAIN_LAND) return true;
-    if (domain != DomainTypes::DOMAIN_SEA) return false;
-    const auto* plot = GetPlot();
-    return plot->HasCityAttributes() && plot->GetCityAttributes().IsDomainValid(DomainMask::DOMAIN_MASK_SEA);
+    bool canBuild = true;
+    if (!m_kDistricts.get().HasDistrictOfMilitaryDomain(domain) && domain != DomainTypes::DOMAIN_LAND) {
+        canBuild = false;
+        if (domain == DomainTypes::DOMAIN_SEA) {
+            const auto* plot = GetPlot();
+            canBuild = plot->HasCityAttributes() &&
+                       plot->GetCityAttributes().IsDomainValid(DomainMask::DOMAIN_MASK_SEA);
+        }
+    }
+    return canBuild;
 }
 
 // Linux XP2 RVA 0x2894cf0
 void Instance::ChangePopulation(int iChange) {
-    const int population = static_cast<int>(unsigned(m_iPopulation.get()) + iChange);
+    int population = static_cast<int>(unsigned(m_iPopulation.get()) + iChange);
     if (population <= 0) return;
-    m_iPopulation = population;
+    m_iPopulation = static_cast<int>(population);
     EditCitizens().ChangeNumCitizens(iChange);
     EditReligion().DoPopulationChange(iChange);
     Context::Globals::GetGame()->GetSignals().OnCityPopulationChanged.Dispatch(this, iChange);
@@ -959,10 +1055,11 @@ void Instance::ChangePopulation(int iChange) {
 
 // Linux XP2 RVA 0x2894da0
 void Instance::SetAsCapital(bool bNewValue) {
-    if (m_bCapital.get() == bNewValue) return;
-    m_bCapital = bNewValue;
-    Context::Globals::GetGame()->GetSignals().OnCapitalCityChanged.Dispatch(this);
-    Reporting::Event::Send(Reporting::Event::Type(0x7bbbe6e0), GetComponentID());
+    if (m_bCapital != bNewValue) {
+        m_bCapital = bNewValue;
+        Context::Globals::GetGame()->GetSignals().OnCapitalCityChanged.Dispatch(this);
+        Reporting::Event::Send(Reporting::Event::Type(0x7bbbe6e0), GetComponentID());
+    }
 }
 
 // Linux XP2 RVA 0x2894e30
