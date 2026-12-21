@@ -104,19 +104,26 @@ def member_signatures(records):
         if ai_event_pool(owner):
             continue
         allocator = owner.startswith("GameEffects::Memory::Allocator<")
-        if allocator and not owner.startswith("GameEffects::Memory::Allocator<std::__1::shared_ptr<GameEffects::"):
+        # The registration batches already emit allocators for the four factory families.
+        if allocator and any("GameEffects::" + family + "::" in owner for family in (
+                "Effects", "Requirements", "Collections", "RequirementSets")):
             continue
         functions = set()
         for m in item["members"]:
             if m["kind"] != "method" or m.get("artificial") or not m.get("rvas"):
-                continue
-            if allocator and not m["name"].startswith(("construct<", "destroy<")):
                 continue
             if m["name"].startswith("DoReset<"):
                 # Instantiated by Reset, with the matching SFINAE overload.
                 continue
             result = m["type"]
             args = ", ".join(p["type"] for p in m["params"])
+            if allocator:
+                # DWARF spells the nested size alias unqualified and gives
+                # converting constructors a void result and template arguments.
+                args = re.sub(r"(?<!::)\bsize_type\b", "std::size_t", args)
+                if m["name"].startswith("Allocator<"):
+                    functions.add(f"{owner}::Allocator({args});")
+                    continue
             suffix = " const" if m["const"] else ""
             signature = f'{owner}::{m["name"]}({args}){suffix}'
             # References to function pointers need a trailing return type.

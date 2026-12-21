@@ -32,10 +32,26 @@ class MigrationTest(unittest.TestCase):
         construct = dict(kind="method", name=f"construct<{target}, const {target} &>", type="void",
                          rvas=[0x244fe60], const=False,
                          params=[dict(type=target + " *"), dict(type="const " + target + " &")])
-        record = dict(name=owner, members=[construct, dict(construct, name="Allocator")])
+        default = dict(construct, name="Allocator", type="", params=[])
+        record = dict(name=owner, members=[construct, default])
         result, = member_signatures([record])
         self.assertEqual(result["functions"], [
+            f"{owner}::Allocator();",
             f"void {owner}::{construct['name']}({target} *, const {target} &);"])
+
+    def test_allocator_rebind_and_size_alias(self):
+        owner = "GameEffects::Memory::Allocator<unsigned int>"
+        source = "const GameEffects::Memory::Allocator<GameEffects::IModifier> &"
+        convert = dict(kind="method", name="Allocator<GameEffects::IModifier>", type="void",
+                       const=False, rvas=[1], params=[dict(type=source)])
+        allocate = dict(convert, name="allocate", type=owner + "::pointer",
+                        params=[dict(type="size_type"), dict(type="const void *")])
+        record = dict(name=owner, members=[convert, allocate])
+        factory = dict(record, name="GameEffects::Memory::Allocator<GameEffects::Effects::AddFavor>")
+        result, = member_signatures([record, factory])
+        self.assertEqual(result["functions"], [
+            f"{owner}::Allocator({source});",
+            f"{owner}::pointer {owner}::allocate(std::size_t, const void *);"])
 
     def test_cache_nodes_use_the_observed_payload_constructor(self):
         node = "GameCore::Cache::BlockAllocatorEventStreamNodePolicy"
