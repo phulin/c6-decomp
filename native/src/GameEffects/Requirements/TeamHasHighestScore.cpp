@@ -1,7 +1,17 @@
 #include "GameEffects/Requirements/TeamHasHighestScore.hpp"
 #include "GameCore/City/Instance.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/IProperties.hpp"
+#include "GameCore/Definition/ScoringLineItem.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Scoring.hpp"
 #include "GameCore/Player/EventManager.hpp"
+#include "GameEffects/IGameInterface.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/ITeamInterface.hpp"
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
@@ -9,7 +19,10 @@
 #include "GameCore/Message/Signal.inl"
 #include "GameEffects/Instance.hpp"
 #include "FixedPointT.inl"
+#include "ASL/StdLib/Sort.inl"
 #include <algorithm>
+#include <iterator>
+#include <map>
 
 namespace GameEffects::Requirements {
 
@@ -66,6 +79,83 @@ bool TeamHasHighestScore::ContainsTeam(std::vector<TeamScore>& scores, GameCore:
     return std::any_of(scores.begin(), scores.end(),
         // Linux XP2 RVA 0x2408d70
         [team](const TeamScore& row) { return std::get<0>(row) == team; });
+}
+
+// Linux XP2 RVA 0x2393540
+RequirementState TeamHasHighestScore::Test() {
+    const auto& object = GetSubject();
+    const auto* context = object->QueryInterface<IGameInterface>();
+    const auto* subject = object->QueryInterface<ITeamInterface>();
+    if (context && subject) {
+        const auto team = subject->GetTeam();
+        const auto* game = context->GetGame();
+        if (game) {
+            const auto& majors = game->GetPlayerManager().GetAliveMajors();
+            if (std::any_of(majors.begin(), majors.end(),
+                // Linux XP2 RVA 0x2408410
+                [&team](const GameCore::Player::Instance* player) {
+                    return player->GetTeam() == team;
+                })) {
+
+                std::map<GameCore::TeamTypes, FixedPointT<8>> totals;
+                for (const auto* player : majors) totals.emplace(player->GetTeam(), 0);
+                for (const auto* player : majors) {
+                    const FixedPointT<8> score(player->GetScore());
+                    totals[player->GetTeam()] += score;
+                }
+
+                std::vector<TeamScore> scores;
+                scores.reserve(majors.size());
+                std::transform(totals.begin(), totals.end(), std::back_inserter(scores),
+                    // Linux XP2 RVA 0x2408430
+                    [](std::pair<GameCore::TeamTypes, FixedPointT<8>> entry) {
+                        return TeamScore(entry.first, entry.second);
+                    });
+                FilterByHighestScore(scores);
+                if (!ContainsTeam(scores, team)) return RequirementState::NotMet;
+                if (scores.size() == 1) return RequirementState::Met;
+
+                const auto& definitions = GameCore::Definitions::GetScoringLineItemDefinitions();
+                std::vector<const GameCore::Definition::ScoringLineItem*> tieBreakers(
+                    definitions.begin(), definitions.end());
+                ASL::StdLib::Sort::sort(tieBreakers.begin(), tieBreakers.end(),
+                    // Linux XP2 RVA 0x2408970
+                    [](const GameCore::Definition::ScoringLineItem* const& a,
+                       const GameCore::Definition::ScoringLineItem* const& b) {
+                        return a->GetTieBreakerPriority() > b->GetTieBreakerPriority();
+                    });
+
+                for (const auto& item : tieBreakers) {
+                    std::transform(scores.begin(), scores.end(), scores.begin(),
+                        // Linux XP2 RVA 0x2408c90
+                        [&majors, &team, &item](TeamScore& row) {
+                            FixedPointT<8> score(0);
+                            const auto id = std::get<0>(row);
+                            const auto& players = majors;
+                            auto player = players.begin();
+                            const auto end = players.end();
+                            for (; player != end; ++player) {
+                                if ((*player)->GetTeam() == team)
+                                    score += FixedPointT<8>((*player)->GetScoring().GetRawScore(item));
+                            }
+                            return TeamScore(id, score);
+                        });
+                    FilterByHighestScore(scores);
+                    if (!ContainsTeam(scores, team)) return RequirementState::NotMet;
+                    if (scores.size() == 1) return RequirementState::Met;
+                }
+
+                const auto first = std::min_element(scores.begin(), scores.end(),
+                    // Linux XP2 RVA 0x23f9030
+                    [](const TeamScore& a, const TeamScore& b) {
+                        return std::get<0>(a) < std::get<0>(b);
+                    });
+                return first != scores.end() && std::get<0>(*first) == team
+                    ? RequirementState::Met : RequirementState::NotMet;
+            }
+        }
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
