@@ -56,6 +56,15 @@ int main() {
     assert(processor.GetStringValue("Missing", nullptr).empty());
     assert(processor.GetStringValue("Missing", std::string("Y")) == "Y");
 
+    // A shared prefix alone is not a match in XP2's EASTL string view.
+    eastl::basic_string_view<char> name("xFlags+", 7);
+    name.remove_prefix(1);
+    name.remove_suffix(1);
+    assert(name.size() == 5 && name.compare("Flags") == 0);
+    assert(name.compare("Flag") > 0 && name.compare("Flags2") < 0);
+    assert(name.substr(0, 4).compare("Flag") == 0);
+    assert(name.find_first_of(eastl::basic_string_view<char>("s")) == 4);
+
     std::array<bool, 32> flags{};
     assert(processor.GetBooleanValues("Flags", flags) == flags.begin() + 4);
     assert(!flags[0] && !flags[1] && flags[2] && flags[3]);
