@@ -41,6 +41,8 @@ int GameCore::Map::Territory::Instance::GetTotalFeatures() const {
 
 namespace GameCore::Map::Territory {
 
+const int CurrentVersion = 2;
+
 // Linux XP2 RVA 0x2d04280
 void Instance::Uninitialize() { Reset(); }
 
@@ -48,14 +50,14 @@ void Instance::Uninitialize() { Reset(); }
 int Instance::GetMaxLatitude() const {
     int top, bottom;
     GetTopAndBottomLatitudes(&top, &bottom);
-    return std::max(top, bottom);
+    return top <= bottom ? bottom : top;
 }
 
 // Linux XP2 RVA 0x2d04510
 int Instance::GetMinLatitude() const {
     int top, bottom;
     GetTopAndBottomLatitudes(&top, &bottom);
-    return std::min(top, bottom);
+    return std::min(bottom, top);
 }
 
 } // namespace GameCore::Map::Territory
@@ -123,12 +125,22 @@ namespace GameCore::Map::Territory {
 
 // Linux XP2 RVA 0x2d03e90
 bool Instance::Write(Serialization::OStream& out) const {
-    out << 2 << m_iID << m_ePrimaryTerrainClass;
-    out << m_iPlotCount << m_iCoastalPlotCount << m_iCoastalHillMtnCount;
-    out << m_iRiverEdgeCount << m_iNaturalWonderCount << m_iFeatureCount;
-    out << m_bIsLake << m_bIsSea;
-    out << m_Boundaries.m_iEastEdge << m_Boundaries.m_iNorthEdge;
-    out << m_Boundaries.m_iSouthEdge << m_Boundaries.m_iWestEdge << m_kCentroidDelta;
+    out << CurrentVersion;
+    out << m_iID;
+    out << m_ePrimaryTerrainClass;
+    out << m_iPlotCount;
+    out << m_iCoastalPlotCount;
+    out << m_iCoastalHillMtnCount;
+    out << m_iRiverEdgeCount;
+    out << m_iNaturalWonderCount;
+    out << m_iFeatureCount;
+    out << m_bIsLake;
+    out << m_bIsSea;
+    out << m_Boundaries.m_iEastEdge;
+    out << m_Boundaries.m_iNorthEdge;
+    out << m_Boundaries.m_iSouthEdge;
+    out << m_Boundaries.m_iWestEdge;
+    out << m_kCentroidDelta;
     const auto* counts = &m_aFeatureCounts.front();
     Serialization::WriteIndexHashArray(out, counts, Definitions::GetFeatureDefinitions());
     out << m_szName;
@@ -139,13 +151,22 @@ bool Instance::Write(Serialization::OStream& out) const {
 bool Instance::Read(Serialization::IStream& in) {
     Reset();
     int version;
-    in >> version >> m_iID >> m_ePrimaryTerrainClass;
-    in >> m_iPlotCount >> m_iCoastalPlotCount >> m_iCoastalHillMtnCount;
-    in >> m_iRiverEdgeCount >> m_iNaturalWonderCount >> m_iFeatureCount;
+    in >> version;
+    in >> m_iID;
+    in >> m_ePrimaryTerrainClass;
+    in >> m_iPlotCount;
+    in >> m_iCoastalPlotCount;
+    in >> m_iCoastalHillMtnCount;
+    in >> m_iRiverEdgeCount;
+    in >> m_iNaturalWonderCount;
+    in >> m_iFeatureCount;
     Serialization::ReadVersioned(in, m_bIsLake, version, 2, false);
     Serialization::ReadVersioned(in, m_bIsSea, version, 2, false);
-    in >> m_Boundaries.m_iEastEdge >> m_Boundaries.m_iNorthEdge;
-    in >> m_Boundaries.m_iSouthEdge >> m_Boundaries.m_iWestEdge >> m_kCentroidDelta;
+    in >> m_Boundaries.m_iEastEdge;
+    in >> m_Boundaries.m_iNorthEdge;
+    in >> m_Boundaries.m_iSouthEdge;
+    in >> m_Boundaries.m_iWestEdge;
+    in >> m_kCentroidDelta;
     auto* counts = &m_aFeatureCounts.front();
     Serialization::ReadIndexHashArray(in, counts, Definitions::GetFeatureDefinitions());
     in >> m_szName;
