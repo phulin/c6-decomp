@@ -1,6 +1,7 @@
 #include "FixedPointT.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustPlayerTradeRouteYieldModifier.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Improvement.hpp"
@@ -31,6 +32,32 @@ bool AdjustPlayerTradeRouteYieldModifier::Initialize(const GameEffects::EffectPa
     b_AffectsOrigin = args.GetBooleanValue("Origin", false);
     b_AffectsDestination = args.GetBooleanValue("Destination", false);
     m_YieldType = GameCore::YieldTypes(args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), -1));
+    return true;
+}
+
+// Linux XP2 RVA 0x23a8130
+bool AdjustPlayerTradeRouteYieldModifier::Apply(GameEffects::PlayerReference object) {
+    if (b_AffectsDestination) {
+        object->EditTrade().ChangeDestinationYieldModifier(
+            m_YieldType, GameCore::FixedPoint(m_Amount) / GameCore::FixedPoint(100));
+    }
+    if (b_AffectsOrigin) {
+        object->EditTrade().ChangeOriginYieldModifier(
+            m_YieldType, GameCore::FixedPoint(m_Amount) / GameCore::FixedPoint(100));
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x23a8200
+bool AdjustPlayerTradeRouteYieldModifier::Remove(GameEffects::PlayerReference object) {
+    if (b_AffectsDestination) {
+        object->EditTrade().ChangeDestinationYieldModifier(
+            m_YieldType, GameCore::FixedPoint(-m_Amount) / GameCore::FixedPoint(100));
+    }
+    if (b_AffectsOrigin) {
+        object->EditTrade().ChangeOriginYieldModifier(
+            m_YieldType, GameCore::FixedPoint(-m_Amount) / GameCore::FixedPoint(100));
+    }
     return true;
 }
 
