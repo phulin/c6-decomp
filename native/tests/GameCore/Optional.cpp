@@ -135,6 +135,7 @@ void fixed_buffers() {
     assert(unnamed.c_str() == String::Base<String::UTF8>::EmptyString);
     assert(*unnamed.c_str() == '\0');
     String::Base<String::UTF8> veteranName("Ada");
+    assert(unnamed.IsEmpty() && !veteranName.IsEmpty());
     assert(veteranName.Compare("") > 0 && veteranName.Compare("Ada") == 0);
     Types::ptr64<const char> ptr;
     assert(!ptr);
