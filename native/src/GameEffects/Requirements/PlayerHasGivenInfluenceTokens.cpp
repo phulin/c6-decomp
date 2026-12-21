@@ -32,12 +32,14 @@ PlayerHasGivenInfluenceTokens::~PlayerHasGivenInfluenceTokens() {
 RequirementState PlayerHasGivenInfluenceTokens::Test() {
     auto* owner = GetContext()->QueryInterface<IPlayerInterface>();
     auto* target = GetSubject()->QueryInterface<IPlayerInterface>();
-    if (!owner || !target) return RequirementState::NotMet;
-    const auto* context = owner->GetPlayer();
-    const auto* subject = target->GetPlayer();
-    if (!context || !subject) return RequirementState::NotMet;
-    return context->GetInfluence().GetTokensReceived(subject->GetID()) >= m_MinimumTokens
-        ? RequirementState::Met : RequirementState::NotMet;
+    if (owner && target) {
+        const auto* context = owner->GetPlayer();
+        const auto* subject = target->GetPlayer();
+        if (context && subject &&
+            context->GetInfluence().GetTokensReceived(subject->GetID()) >= m_MinimumTokens)
+            return RequirementState::Met;
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
