@@ -1,8 +1,16 @@
 #include "GameCore/Diplomacy/Action/SetPromise.hpp"
+#include "Data/TypedVariantMap.hpp"
 #include "Data/TypedVariantManager.hpp"
 #include "Data/VariantModifierType.hpp"
 #include "Data/VariantValueType.hpp"
+#include "GameCore/AI/Diplomatic.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/DiplomacyBlackboard.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Diplomacy::Action {
 
@@ -16,6 +24,86 @@ bool SetPromise::TestProcess(::Data::TypedVariantMap* pkResults) const { return 
 SetPromise::SetPromise(Types::Type eType)
     : Instance(eType), m_ePromiseType(PromiseTypes::NO_PROMISE),
       m_iTurnPromiseMade(-1), m_bPromiseTurnedDown(false) {}
+
+// Linux XP2 RVA 0x2910180
+void SetPromise::ToVariants(::Data::TypedVariantMap & fields) const {
+    Instance::ToVariants(fields);
+    fields.SetVariant(0x19ac94e2u, static_cast<int>(m_ePromiseType));
+    fields.SetVariant(0xee611ffbu, m_iTurnPromiseMade);
+    fields.SetVariant(0x64540af5u, static_cast<int>(m_bPromiseTurnedDown));
+}
+
+// Linux XP2 RVA 0x29101e0
+void SetPromise::FromVariants(const ::Data::TypedVariantMap & fields) {
+    Instance::FromVariants(fields);
+    if (const auto* promise = fields.FindVariant(0x19ac94e2u))
+        m_ePromiseType = static_cast<PromiseTypes>(static_cast<int>(*promise));
+    if (const auto* turn = fields.FindVariant(0xee611ffbu))
+        m_iTurnPromiseMade = static_cast<int>(*turn);
+    if (const auto* turnedDown = fields.FindVariant(0x64540af5u))
+        m_bPromiseTurnedDown = static_cast<int>(*turnedDown) != 0;
+}
+
+// Linux XP2 RVA 0x2910260
+void SetPromise::Process() {
+    GameCore::Player::Instance & from =
+        GameCore::Context::Globals::GetPlayer(GetFromPlayer());
+    GameCore::Player::Instance & to =
+        GameCore::Context::Globals::GetPlayer(GetToPlayer());
+    GameCore::Game::DiplomaticRelations & relations =
+        GameCore::Game::DiplomaticRelations::Edit();
+
+    if (from.GetID() == to.GetID())
+        return;
+
+    const PromiseTypes promise = m_ePromiseType;
+    if (promise == PromiseTypes::NO_PROMISE)
+        return;
+
+    if (m_bPromiseTurnedDown) {
+        GameCore::Player::DiplomacyBlackboard & blackboard =
+            GameCore::Context::Globals::EditPlayer(GetFromPlayer())
+                .EditDiplomacy().GetBlackboard();
+        if (promise == PromiseTypes::PLEDGE_KEEP_TROOPS_AWAY_FROM_ME)
+            blackboard.ChangeNoPledgesOn(GetToPlayer(), 1);
+        else {
+            blackboard.ChangeNoPromisesOn(GetToPlayer(), 1);
+            relations.LogPromiseRefused(&from, &to, m_ePromiseType);
+        }
+    } else if (!from.IsHuman()) {
+        from.GetDiplomaticAI().MakePromise(GetToPlayer(), m_ePromiseType);
+        relations.LogPromiseMade(&from, &to, m_ePromiseType);
+    }
+
+    from.EditDiplomacy().AddPromiseData(GetToPlayer(), m_ePromiseType,
+                                        m_iTurnPromiseMade,
+                                        m_bPromiseTurnedDown);
+}
+
+// Linux XP2 RVA 0x29103c0
+GameCore::Diplomacy::Action::Instance * SetPromise::Create(
+    Types::Type eStatementTypeID) {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_SetPromise.cpp",
+        136, 51, 0) SetPromise(eStatementTypeID);
+}
+
+// Linux XP2 RVA 0x2910430
+SetPromise * SetPromise::Create(GameCore::PlayerTypes from,
+                                GameCore::PlayerTypes to,
+                                GameCore::PromiseTypes promise, int turn,
+                                bool refused) {
+    SetPromise * action = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Action_SetPromise.cpp",
+        144, 51, 0) SetPromise(Types::Type::MAKE_PROMISE);
+    action->SetFromPlayer(from);
+    action->SetToPlayer(to);
+    action->SetSubType(static_cast<uint>(promise));
+    action->m_ePromiseType = promise;
+    action->m_iTurnPromiseMade = turn;
+    action->m_bPromiseTurnedDown = refused;
+    return action;
+}
 
 // Linux XP2 RVA 0x29104f0
 void SetPromise::Register() {
