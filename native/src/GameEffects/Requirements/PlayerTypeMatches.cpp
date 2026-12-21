@@ -31,8 +31,8 @@ bool PlayerTypeMatches::OnInitialize(const GameEffects::RequirementParameters & 
     const auto * playerInterface = GetSubject()->QueryInterface<GameEffects::IPlayerInterface>();
     if (!playerInterface) return false;
 
-    const auto * player = playerInterface->GetPlayer();
     auto state = GameEffects::RequirementState::NeverMet;
+    const auto * player = playerInterface->GetPlayer();
     if (player) {
         if (!civilization || civilization == static_cast<uint32_t>(player->GetConfiguration().GetCivilizationTypeID())) {
             if (!leader || leader == static_cast<uint32_t>(player->GetConfiguration().GetLeaderTypeID()))
