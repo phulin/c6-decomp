@@ -55,4 +55,11 @@ bool HadFriendlyMeeting::OnInitialize(const RequirementParameters& parameters) {
     return true;
 }
 
+// Linux XP2 RVA 0x237aca0
+void HadFriendlyMeeting::OnPlayersMet(const PlayerReference& playerA, const PlayerReference& playerB) {
+    const auto* owner = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    if (owner && (owner->GetID() == playerA->GetID() || owner->GetID() == playerB->GetID()))
+        Invalidate();
+}
+
 } // namespace GameEffects::Requirements
