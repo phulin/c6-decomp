@@ -42,9 +42,14 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2219ac0
 void Technology_XP2::SetTechnologyType(const char * value) {
-        m_TechnologyType = value ? value : "";
-        m_TechnologyTypeHash = value ? GameCore::Utilities::MakeHash(m_TechnologyType.c_str()) : 0;
+    if (value) {
+        m_TechnologyType = value;
+        m_TechnologyTypeHash = GameCore::Utilities::MakeHash(value);
+    } else {
+        m_TechnologyType.Empty();
+        m_TechnologyTypeHash = 0;
     }
+}
 
 // Linux XP2 RVA 0x231e8c0
 void Technology_XP2::ResolveProperties(::Database::IDatabaseQuery1 * query) {
