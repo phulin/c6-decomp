@@ -1,5 +1,6 @@
 #include "GameCore/Unit/Commands/XP2/NameUnit.hpp"
 #include "GameCore/Unit/Commands/Manager.hpp"
+#include "GameCore/Unit/Commands/Types/TypeHash.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Unit/Commands/Command.hpp"
@@ -24,7 +25,9 @@ GameCore::Unit::Commands::XP2::NameUnit * NameUnit::Create() {
 }
 
 // Linux XP2 RVA 0x2d93860
-NameUnit::NameUnit() = default;
+NameUnit::NameUnit() {
+    m_uiCommandTypeHash = Types::NAME_UNIT;
+}
 
 // Linux XP2 RVA 0x2d93770
 void NameUnit::Register() {
