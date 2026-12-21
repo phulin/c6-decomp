@@ -1,10 +1,16 @@
 #include "GameEffects/Requirements/PlotResourceClassTypeMatches.hpp"
+#include <cstring>
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameEffects/Instance.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Improvement.hpp"
+#include "GameCore/Definition/Resource.hpp"
 #include "GameCore/Definition/TerrainClass.hpp"
 #include "GameCore/Game/NationalParks.hpp"
 #include "GameCore/ImprovementInitializationParameters.hpp"
@@ -30,6 +36,24 @@
 
 namespace GameEffects::Requirements {
 
+// Linux XP2 RVA 0x238f260
+bool PlotResourceClassTypeMatches::PlotRequirement_OnInitialize(
+    const GameEffects::RequirementParameters & parameters) {
+    GameEffects::ArgumentProcessor arguments(parameters);
+    m_ResourceClassType = arguments.GetStringValue("ResourceClassType", "");
+
+    auto & signals = parameters.GameEffects.GetSignals();
+    std::weak_ptr<PlotResourceClassTypeMatches> weak =
+        std::static_pointer_cast<PlotResourceClassTypeMatches>(shared_from_this());
+    // Linux XP2 RVA 0x2407480
+    auto onResourceChanged = [weak](const GameCore::Map::Plot::Instance * plot,
+                                    GameCore::ResourceTypes) {
+        if (const auto self = weak.lock()) self->OnResourceChangedConst(plot);
+    };
+    m_ResourceHarvestedHandle = signals.OnResourceHarvested.Subscribe(onResourceChanged);
+    return true;
+}
+
 // Linux XP2 RVA 0x238f250
 void PlotResourceClassTypeMatches::GetTypeInfo(GameEffects::TypeInfo &) {}
 
@@ -42,6 +66,18 @@ PlotResourceClassTypeMatches::~PlotResourceClassTypeMatches() {
 // Linux XP2 RVA 0x238f240
 const char* PlotResourceClassTypeMatches::GetTypeName() {
     return "REQUIREMENT_PLOT_RESOURCE_CLASS_TYPE_MATCHES";
+}
+
+// Linux XP2 RVA 0x238f5b0
+GameEffects::RequirementState PlotResourceClassTypeMatches::TestPlot(
+    const GameCore::Map::Plot::Instance * plot) {
+    auto resource = GameCore::Definitions::GetResourceDefinitions().At(
+        static_cast<unsigned int>(plot->GetResourceType()));
+    if (!resource) return GameEffects::RequirementState::NotMet;
+    auto state = GameEffects::RequirementState::Met;
+    if (std::strcmp(resource->GetResourceClassType(), m_ResourceClassType.c_str()))
+        state = GameEffects::RequirementState::NotMet;
+    return state;
 }
 
 // Linux XP2 RVA 0x238f630
