@@ -15,12 +15,8 @@
 #include "GameEffects/ITeamInterface.hpp"
 #include "GameEffects/IUnitInterface.hpp"
 
-#include <cstdio>
+#include "Platform/String.hpp"
 #include <cstring>
-
-namespace Platform {
-int sprintf(char* destination, const char* format, ...);
-}
 
 // Linux XP2 RVA 0x233cdc0
 static void AssignOrClear(std::string& field, const char* text) {
@@ -211,7 +207,7 @@ TypeInfo& TypeInfo::ContextInterface(const ModifierObjectTypeId& id) {
     char text[64] = {};
     Platform::sprintf(text,
         "{%08lX-%04hX-%04hX-%02hhX%02hhX-%02hhX%02hhX%02hhX%02hhX%02hhX%02hhX}",
-        id.data1, id.data2, id.data3, b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7]);
+        static_cast<unsigned long>(id.data1), id.data2, id.data3, b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7]);
     return ContextInterface(text);
 }
 
@@ -245,7 +241,7 @@ TypeInfo& TypeInfo::SubjectInterface(const ModifierObjectTypeId& id) {
     char text[64] = {};
     Platform::sprintf(text,
         "{%08lX-%04hX-%04hX-%02hhX%02hhX-%02hhX%02hhX%02hhX%02hhX%02hhX%02hhX}",
-        id.data1, id.data2, id.data3, b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7]);
+        static_cast<unsigned long>(id.data1), id.data2, id.data3, b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7]);
     return SubjectInterface(text);
 }
 
