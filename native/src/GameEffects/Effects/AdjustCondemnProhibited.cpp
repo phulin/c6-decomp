@@ -32,4 +32,26 @@ bool AdjustCondemnProhibited::Initialize(const GameEffects::EffectParameters & p
     return true;
 }
 
+// Linux XP2 RVA 0x23cfb60
+bool AdjustCondemnProhibited::Apply(const GameEffects::ModifierObjectReference &, int) {
+    if (m_eReligion == GameCore::ReligionTypes::NO_RELIGION
+        || m_eReligion == GameCore::ReligionTypes::RELIGION_PANTHEON) return false;
+    GameCore::Game::Religion * gameReligion = &GameCore::Game::Religion::Edit();
+    GameCore::Game::ReligionData * religionData = gameReligion->GetReligion(m_eReligion);
+    if (religionData == nullptr) return false;
+    religionData->SetCondemnProhibited(m_Prohibited);
+    return true;
+}
+
+// Linux XP2 RVA 0x23cfba0
+bool AdjustCondemnProhibited::Remove(const GameEffects::ModifierObjectReference &, int) {
+    if (m_eReligion == GameCore::ReligionTypes::NO_RELIGION
+        || m_eReligion == GameCore::ReligionTypes::RELIGION_PANTHEON) return false;
+    GameCore::Game::Religion * gameReligion = &GameCore::Game::Religion::Edit();
+    GameCore::Game::ReligionData * religionData = gameReligion->GetReligion(m_eReligion);
+    if (religionData == nullptr) return false;
+    religionData->SetCondemnProhibited(!m_Prohibited);
+    return true;
+}
+
 } // namespace GameEffects::Effects
