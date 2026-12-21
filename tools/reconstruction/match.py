@@ -139,9 +139,35 @@ def callback_diagnostics(image, obj, source, aliases, limit, compact):
                     print(difference(result, target.value, image.labels, limit, image.rodata_text))
 
 
-def build(args, sources, profiles):
+def build(args, sources, profiles, *, common_text=False):
     return compile_sources(sources, profiles, args.tree, args.j, eastl=args.eastl_include,
-                           inline_get=args.inline_get, inline_assign=args.inline_assign, includes=args.include)
+                           inline_get=args.inline_get, inline_assign=args.inline_assign,
+                           includes=args.include, common_text=common_text)
+
+
+def verified_text(image, obj, aliases):
+    """Prove the layout and contents of every function in one unsplit .text."""
+    base = None
+    verified = {}
+    for name, entries in obj.functions.items():
+        for sym in entries:
+            if obj.sections[sym.section].name != ".text":
+                continue
+            peers = image.functions.get(name, ())
+            if len(entries) != 1 or len(peers) != 1:
+                return {}
+            peer, = peers
+            if peer.size != sym.size or peer.info != sym.info:
+                return {}
+            if base is None:
+                base = peer.value - sym.value
+            if base + sym.value != peer.value:
+                return {}
+            result = compare(image, peer, obj, sym, aliases)
+            if result.status not in MATCHES:
+                return {}
+            verified[peer] = result
+    return verified
 
 
 def needed_variants(image, obj, names, linked):
@@ -251,6 +277,7 @@ def run(args):
             aliases.update(candidate_aliases(args, image, groups, compiled, profile, linked))
         for source, group in groups.items():
             obj = compiled[source]
+            common = None
             if args.callbacks:
                 callback_diagnostics(image, obj, source, aliases, args.limit, args.brief or args.quiet)
             for row in group:
@@ -266,10 +293,23 @@ def run(args):
                     matched = False
                     continue
                 c = compare(image, xp2, obj, sym, aliases)
+                # The assembler can only shorten local jumps when both ends
+                # are in the same section. Recompile once per affected file.
+                unsplit = False
+                if (not args.object and not args.calibrate and c.status == "unresolved"
+                        and any(label.startswith("reloc 2 .text.") for label in c.unresolved.values())):
+                    if common is None:
+                        paths = build(args, [source], [profile], common_text=True)
+                        common = verified_text(image, Object(paths[profile, source]), aliases)
+                    if xp2 in common:
+                        c = common[xp2]
+                        unsplit = True
                 result = dict(rva=row["rva"], linkage=xp2.name, split=row["split"],
                               source=str(source.relative_to(ROOT) if source.is_relative_to(ROOT) else source),
                               original_size=len(c.original), candidate_size=len(c.candidate),
                               status=c.status, relocations=c.relocations, unresolved=c.unresolved)
+                if unsplit:
+                    result["common_text_symbols"] = len(common)
                 if c.evidence:
                     result["evidence"] = c.evidence
                 if c.unverified_variants:

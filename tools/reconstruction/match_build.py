@@ -74,7 +74,7 @@ def inline_overlay(overlay, header, inline_get, inline_assign):
 
 
 def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=False,
-                    inline_assign=False, includes=()):
+                    inline_assign=False, includes=(), common_text=False):
     """Ninja tracks the full include graph. Serialize changes to the per-checkout log."""
     if not (BUILD / "build.ninja").is_file():
         raise SystemExit("Configure target/cpp first (see AGENTS.md)")
@@ -84,6 +84,8 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
                "-I" + str(tree.resolve() / "include"), "-fPIC", "-ffunction-sections",
                "-fdata-sections", "-fno-color-diagnostics", "-x", "c++"]
     dependencies = [wrapper]
+    if common_text:
+        options.remove("-ffunction-sections")
     if inline_get or inline_assign:
         tag = "inline" + ("-get" if inline_get else "") + ("-assign" if inline_assign else "")
         overlay, header = WORK / (tag + ".json"), WORK / (tag + ".inl")
@@ -249,7 +251,8 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
                 and "Listen(" in source.read_text()):
             context = ["-include", dispatcher]
         for profile in profiles:
-            obj = Path("match") / profile / (key + ".o")
+            directory = profile + "-common-text" if common_text else profile
+            obj = Path("match") / directory / (key + ".o")
             lines += [f"build {obj}: codegen {quote(source.resolve())} | {implicit}",
                       "  flags = " + shlex.join([*PROFILES[profile], *context])]
             objects[profile, source] = BUILD / obj
