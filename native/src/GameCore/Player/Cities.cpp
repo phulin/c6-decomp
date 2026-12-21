@@ -1,5 +1,7 @@
 #include "FAutoVariableAccess.inl"
+#include "GameCore/ParentPtr.inl"
 #include "GameCore/Player/Cities.hpp"
+#include "RecycledIDContainer.inl"
 #include "GameCore/City/InitializationParameters.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
@@ -104,8 +106,12 @@ void Cities::SetDistrictBuildingBanned(DistrictTypes eDistrict, bool bBan) {
     if (bBan) {
         entries.push_back(eDistrict);
     } else {
-        auto it = std::find(entries.begin(), entries.end(), eDistrict);
-        if (it != entries.end()) entries.erase(it);
+        for (auto it = entries.begin(); it != m_bannedDistrictBuildings.edit().end(); ++it) {
+            if (*it == eDistrict) {
+                m_bannedDistrictBuildings.edit().erase(it);
+                break;
+            }
+        }
     }
 }
 
@@ -154,25 +160,49 @@ bool Cities::CanEverConstruct(BuildingTypes eBuilding) const {
 // Linux XP2 RVA 0x2a5a650
 bool Cities::IsCityProductionBanned(BuildingTypes eBuilding) const {
     const auto& entries = m_bannedBuildings.get();
-    return std::find(entries.begin(), entries.end(), eBuilding) != entries.end();
+    auto it = entries.begin();
+    const auto end = entries.end();
+    while (it != end) {
+        if (*it == eBuilding) return true;
+        ++it;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2a5a6a0
 bool Cities::IsCityProductionBanned(DistrictTypes eDistrict) const {
     const auto& entries = m_bannedDistricts.get();
-    return std::find(entries.begin(), entries.end(), eDistrict) != entries.end();
+    auto it = entries.begin();
+    const auto end = entries.end();
+    while (it != end) {
+        if (*it == eDistrict) return true;
+        ++it;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2a5a6f0
 bool Cities::IsCityProductionBanned(ProjectTypes eProject) const {
     const auto& entries = m_bannedProjects.get();
-    return std::find(entries.begin(), entries.end(), eProject) != entries.end();
+    auto it = entries.begin();
+    const auto end = entries.end();
+    while (it != end) {
+        if (*it == eProject) return true;
+        ++it;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2a5a7e0
 bool Cities::IsDistrictBuildingBanned(DistrictTypes eDistrict) const {
     const auto& entries = m_bannedDistrictBuildings.get();
-    return std::find(entries.begin(), entries.end(), eDistrict) != entries.end();
+    auto it = entries.begin();
+    const auto end = entries.end();
+    while (it != end) {
+        if (*it == eDistrict) return true;
+        ++it;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2a5af10
@@ -186,8 +216,12 @@ const City::Instance * Cities::GetOriginalCapitalCity() const {
     const auto owner = m_pPlayer->GetID();
     for (auto* player : Manager::GetInstance().GetWasEverAlive()) {
         auto& cities = player->GetCities();
-        for (auto it = cities.Begin(); it != cities.End(); ++it) {
-            if (it->IsOriginalCapital() && it->GetOriginalOwner() == owner) return &*it;
+        CityList::const_iterator it;
+        it = cities.Begin();
+        while (it != cities.End()) {
+            auto* city = &*it;
+            if (city->IsOriginalCapital() && city->GetOriginalOwner() == owner) return city;
+            it++;
         }
     }
     return nullptr;
@@ -198,8 +232,12 @@ City::Instance * Cities::EditOriginalCapitalCity() {
     const auto owner = m_pPlayer->GetID();
     for (auto* player : Manager::GetInstance().GetWasEverAlive()) {
         auto& cities = player->EditCities();
-        for (auto it = cities.Begin(); it != cities.End(); ++it) {
-            if (it->IsOriginalCapital() && it->GetOriginalOwner() == owner) return &*it;
+        CityList::iterator it;
+        it = cities.Begin();
+        while (it != cities.End()) {
+            auto* city = &*it;
+            if (city->IsOriginalCapital() && city->GetOriginalOwner() == owner) return city;
+            it++;
         }
     }
     return nullptr;
@@ -207,16 +245,24 @@ City::Instance * Cities::EditOriginalCapitalCity() {
 
 // Linux XP2 RVA 0x2a59930
 City::Instance * Cities::GetCapitalCity() const {
-    for (auto it = Begin(); it != End(); ++it) {
-        if (it->IsCapital()) return const_cast<City::Instance*>(&*it);
+    CityList::const_iterator it;
+    it = Begin();
+    while (it != End()) {
+        auto* city = &*it;
+        if (city->IsCapital()) return const_cast<City::Instance*>(city);
+        it++;
     }
     return nullptr;
 }
 
 // Linux XP2 RVA 0x2a599e0
 City::Instance * Cities::EditCapitalCity() {
-    for (auto it = Begin(); it != End(); ++it) {
-        if (it->IsCapital()) return &*it;
+    CityList::iterator it;
+    it = Begin();
+    while (it != End()) {
+        auto* city = &*it;
+        if (city->IsCapital()) return city;
+        it++;
     }
     return nullptr;
 }
@@ -224,14 +270,22 @@ City::Instance * Cities::EditCapitalCity() {
 // Linux XP2 RVA 0x2a5b040
 int Cities::GetNumOriginalCities() const {
     int count = 0;
-    for (const auto& city : *this) count += city.GetOwner() == city.GetOriginalOwner();
+    auto it = m_kCities.begin();
+    const auto end = m_kCities.end();
+    for (; it != end; ++it) {
+        const auto& city = *it;
+        count += city.GetOwner() == city.GetOriginalOwner();
+    }
     return count;
 }
 
 // Linux XP2 RVA 0x2a5b0e0
 int Cities::GetNumOriginalCapitalsCaptured() const {
     int count = 0;
-    for (const auto& city : *this) {
+    auto it = m_kCities.begin();
+    const auto end = m_kCities.end();
+    for (; it != end; ++it) {
+        const auto& city = *it;
         if (city.GetOwner() != city.GetOriginalOwner() && city.IsOriginalCapital()) ++count;
     }
     return count;
@@ -240,7 +294,10 @@ int Cities::GetNumOriginalCapitalsCaptured() const {
 // Linux XP2 RVA 0x2a5af60
 int Cities::GetNumCapturedCityStates() const {
     int count = 0;
-    for (const auto& city : *this) {
+    auto it = m_kCities.begin();
+    const auto end = m_kCities.end();
+    for (; it != end; ++it) {
+        const auto& city = *it;
         if (city.GetOwner() != city.GetOriginalOwner() &&
             !Context::Globals::GetPlayer(city.GetOriginalOwner()).IsMajor() &&
             !Context::Globals::GetPlayer(city.GetOriginalOwner()).IsBarbarian()) ++count;
@@ -251,15 +308,20 @@ int Cities::GetNumCapturedCityStates() const {
 // Linux XP2 RVA 0x2a5b4b0
 int Cities::GetNumBuildings(BuildingTypes eBuilding) const {
     int count = 0;
-    for (auto it = Begin(); it != End(); ++it) count += it->GetBuildings().HasBuilding(eBuilding);
+    CityList::const_iterator it;
+    it = Begin();
+    while (it != End()) {
+        count += it->GetBuildings().HasBuilding(eBuilding);
+        ++it;
+    }
     return count;
 }
 
 // Linux XP2 RVA 0x2a5b570
 void Cities::RemoveUnassignedProductionOverflow() {
-    for (auto it = Begin(); it != End(); ++it) {
+    for (auto it = m_kCities.Begin(); it != m_kCities.End(); ++it) {
         auto* city = Find(it->GetID());
-        if (city && !city->GetBuildQueue().Front()) city->EditBuildQueue().ClearOverflow();
+        if (!city->GetBuildQueue().Front()) city->EditBuildQueue().ClearOverflow();
     }
 }
 
@@ -273,19 +335,26 @@ void Cities::DoSetTurnComplete(Events::TurnRequest::RequestSubTypes eRequestType
 
 // Linux XP2 RVA 0x2a5a830
 bool Cities::HasSlotForGreatWork(GreatWorkListIndex iIndex) const {
-    for (auto it = Begin(); it != End(); ++it) {
-        if (it->GetBuildings().CanAddGreatWork(iIndex, nullptr)) return true;
+    CityList::const_iterator it;
+    it = Begin();
+    while (it != End()) {
+        if ((*it).GetBuildings().CanAddGreatWork(iIndex, nullptr)) return true;
+        it++;
     }
     return false;
 }
 
 // Linux XP2 RVA 0x2a5a8f0
 void Cities::AddGreatWork(GreatWorkListIndex iIndex) {
-    for (auto it = Begin(); it != End(); ++it) {
-        if (it->GetBuildings().CanAddGreatWork(iIndex, nullptr)) {
-            it->EditBuildings().AddGreatWork(iIndex);
+    CityList::iterator it;
+    it = Begin();
+    while (it != End()) {
+        auto& city = *it;
+        if (city.GetBuildings().CanAddGreatWork(iIndex, nullptr)) {
+            city.EditBuildings().AddGreatWork(iIndex);
             return;
         }
+        it++;
     }
 }
 
