@@ -1,4 +1,5 @@
 #include "GameCore/Messages/PlayerOperation.hpp"
+#include "GameCore/Messages/BaseMessage.inl"
 #include "Platform/Memory.hpp"
 #include "GameCore/Messages/CityOperation.hpp"
 #include "Serialization/IStream.hpp"
@@ -12,6 +13,10 @@ bool GameCore::Messages::PlayerOperation::GetUnreadiesTurn() const {
 namespace GameCore::Messages {
 
 const char* PlayerOperation::ms_szIntanceName = "PlayerOperation";
+
+// Linux XP2 RVA 0x2d26c90
+PlayerOperation::PlayerOperation()
+    : BaseMessage(HashValue, GetInstanceName()) {}
 
 // Linux XP2 RVA 0x2d26ee0
 const char * PlayerOperation::GetInstanceName() { return ms_szIntanceName; }
