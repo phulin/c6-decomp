@@ -43,12 +43,12 @@ const char* CityHasCounterspy::GetTypeName() {
 bool CityHasCounterspy::OnInitialize(const RequirementParameters& parameters) {
     m_OnUnitDestroyedHandle = parameters.GameEffects.GetSignals().OnUnitDestroyed.Subscribe(
         // Linux XP2 RVA 0x23fde60
-        [this](GameCore::Unit::Instance* pkUnit) {
+        [this](const GameCore::Unit::Instance* pkUnit) {
             OnUnitDestroyed(pkUnit);
         });
     m_OnUnitMovedHandle = parameters.GameEffects.GetSignals().OnUnitMoved.Subscribe(
         // Linux XP2 RVA 0x23fdf40
-        [this](GameCore::Unit::Instance* pkUnit, const GameCore::PlotCoord& kFrom, const GameCore::PlotCoord& kTo) {
+        [this](const GameCore::Unit::Instance* pkUnit, const GameCore::PlotCoord& kFrom, const GameCore::PlotCoord& kTo) {
             OnUnitMoved(pkUnit, kFrom, kTo);
         });
     return true;

@@ -106,10 +106,18 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
         key_input = (str(source.resolve()) if eastl == INCLUDE and not (inline_get or inline_assign or includes)
                      else json.dumps(inputs))
         key = sha256(key_input.encode()).hexdigest()[:16]
+        # The original _GameEffects_XP2_All.cpp contains both GetSignals
+        # (0x2329200) and its callers, e.g. 0x2375050. With the definition
+        # visible Clang can eliminate the unused receiver, even at -O1.
+        # These are isolated comparison objects and are never linked.
+        context = []
+        if (source.resolve().is_relative_to(ROOT / "native/src/GameEffects")
+                and "GameEffects.GetSignals(" in source.read_text()):
+            context = ["-include", "GameEffects/Instance.cpp"]
         for profile in profiles:
             obj = Path("match") / profile / (key + ".o")
             lines += [f"build {obj}: codegen {quote(source.resolve())} | {implicit}",
-                      "  flags = " + shlex.join(PROFILES[profile])]
+                      "  flags = " + shlex.join([*PROFILES[profile], *context])]
             objects[profile, source] = BUILD / obj
     with (WORK / "lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
