@@ -503,14 +503,6 @@ def _render(record, records, problems, parents, anonymous):
             if witness:
                 problems.append(dict(name=owner, reason="inferred final requirement accessor", witness=witness))
                 decl = decl.removesuffix(";") + " final;"
-        # The 189 XP2 signal destructors unlink listeners and tail-call
-        # Dec_Ref without a termination pad. Both helpers only manipulate
-        # pointers, release the callable and destroy the link.
-        if (owner == "GameCore::Message::SignalBase::ProtoSignal::SignalLink"
-                and decl in ("void Dec_Ref();", "void Unlink();")):
-            problems.append(dict(name=owner, reason="inferred nonthrowing signal link cleanup",
-                                 witness="0x2181200, 0x2181230, 0x241b350"))
-            decl = decl.removesuffix(";") + " noexcept;"
         # These getters are direct integer loads. Preserve the absence of
         # unwind edges in the original unity build's property resolvers.
         if (owner.startswith("GameCore::Definition::") and addresses

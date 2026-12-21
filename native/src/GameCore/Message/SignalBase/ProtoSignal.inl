@@ -24,7 +24,7 @@ void ProtoSignal<R(Args...), Collector>::SignalLink::Inc_Ref() {
 
 // Linux XP2 template ProtoSignal.SignalLink.Dec_Ref
 template<class Collector, class R, class... Args>
-void ProtoSignal<R(Args...), Collector>::SignalLink::Dec_Ref() noexcept {
+void ProtoSignal<R(Args...), Collector>::SignalLink::Dec_Ref() {
     if (--RefCount) return;
     Unlink();
     delete this;
@@ -32,7 +32,7 @@ void ProtoSignal<R(Args...), Collector>::SignalLink::Dec_Ref() noexcept {
 
 // Linux XP2 template ProtoSignal.SignalLink.Unlink
 template<class Collector, class R, class... Args>
-void ProtoSignal<R(Args...), Collector>::SignalLink::Unlink() noexcept {
+void ProtoSignal<R(Args...), Collector>::SignalLink::Unlink() {
     Function = nullptr;
     if (Next) Next->Prev = Prev;
     if (Prev) Prev->Next = Next;
@@ -76,7 +76,7 @@ ProtoSignal<R(Args...), Collector>::ProtoSignal(const CallbackFunction method)
 template<class Collector, class R, class... Args>
 ProtoSignal<R(Args...), Collector>::~ProtoSignal() {
     if (!m_callbackRing) return;
-    // XP2 0x241b350 detaches outstanding subscriptions without deleting them.
+    // XP2 0x266bdc0 detaches outstanding subscriptions without deleting them.
     while (m_callbackRing->Next != m_callbackRing)
         m_callbackRing->Next->Unlink();
     m_callbackRing->Dec_Ref();
