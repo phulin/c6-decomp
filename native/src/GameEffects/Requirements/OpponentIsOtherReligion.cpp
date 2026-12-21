@@ -19,6 +19,7 @@
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
 #include "GameEffects/IProposedCombatInterface.hpp"
 #include "GameCore/Unit/Instance.hpp"
