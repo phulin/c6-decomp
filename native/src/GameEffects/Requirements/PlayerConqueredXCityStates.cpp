@@ -33,18 +33,24 @@ const char* PlayerConqueredXCityStates::GetTypeName() {
 // Linux XP2 RVA 0x237cf50
 RequirementState PlayerConqueredXCityStates::Test() {
     const auto* context = GetContext()->QueryInterface<IGameInterface>();
-    if (!context) return RequirementState::NotMet;
-    const auto& subject = GetSubject();
-    auto* interface = subject->QueryInterface<IPlayerInterface>();
-    if (!interface) interface = subject->QueryInterface<IPlayerInterface>();
-    if (!interface) return RequirementState::NotMet;
-    const auto* game = context->GetGame();
-    if (!game) return RequirementState::NotMet;
-    if (game->GetPlayerManager().GetWasEverAliveMinorsCount() <= 0) return RequirementState::NeverMet;
-    const auto* player = interface->GetPlayer();
-    player->GetID();
-    const int captured = player->GetCities().GetNumCapturedCityStates();
-    return captured >= m_conqueredTriggerCount.AsInt() ? RequirementState::Met : RequirementState::NotMet;
+    if (context) {
+        const auto& subject = GetSubject();
+        auto* interface = subject->QueryInterface<IPlayerInterface>();
+        if (!interface) interface = subject->QueryInterface<IPlayerInterface>();
+        if (interface) {
+            const auto* game = context->GetGame();
+            if (game) {
+                if (game->GetPlayerManager().GetWasEverAliveMinorsCount() <= 0)
+                    return RequirementState::NeverMet;
+                const auto* player = interface->GetPlayer();
+                player->GetID();
+                const int captured = player->GetCities().GetNumCapturedCityStates();
+                if (captured >= m_conqueredTriggerCount.AsInt())
+                    return RequirementState::Met;
+            }
+        }
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
