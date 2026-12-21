@@ -112,12 +112,11 @@ const GameCore::Map::Area::Instance * Container::FindBiggestArea(bool bWater) co
     const Instance* largest = nullptr;
     int size = 0;
     for (auto it = m_kAreas.Begin(); it != m_kAreas.End(); ++it) {
-        if ((*it).IsWater() != bWater) continue;
-        const int plots = (*it).GetPlotCount();
-        if (plots > size) {
-            size = plots;
-            largest = &*it;
-        }
+        const Instance* area = &*it;
+        if (area->IsWater() != bWater) continue;
+        const int plots = area->GetPlotCount();
+        largest = plots > size ? area : largest;
+        size = plots >= size ? plots : size;
     }
     return largest;
 }
