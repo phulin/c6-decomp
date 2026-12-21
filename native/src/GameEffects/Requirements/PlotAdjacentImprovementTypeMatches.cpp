@@ -6,8 +6,11 @@
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Improvement.hpp"
 #include "GameCore/Definition/TerrainClass.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/Signals.hpp"
 #include "GameCore/Game/NationalParks.hpp"
 #include "GameCore/ImprovementInitializationParameters.hpp"
+#include "GameCore/Message/Signal.inl"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/Player/EventManager.hpp"
@@ -17,6 +20,7 @@
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/ImprovementReference.hpp"
+#include "GameEffects/Instance.hpp"
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameEffects/Requirements/PlotAdjacentTerrainTypeMatches.hpp"
@@ -44,6 +48,45 @@ PlotAdjacentImprovementTypeMatches::~PlotAdjacentImprovementTypeMatches() {
 // Linux XP2 RVA 0x238b590
 const char* PlotAdjacentImprovementTypeMatches::GetTypeName() {
     return "REQUIREMENT_PLOT_ADJACENT_IMPROVEMENT_TYPE_MATCHES";
+}
+
+// Linux XP2 RVA 0x238b5b0
+bool PlotAdjacentImprovementTypeMatches::AdjacentPlotRequirement_OnInitialize(
+    const GameEffects::RequirementParameters& parameters) {
+    GameEffects::ArgumentProcessor arguments(parameters);
+    m_eImprovementType = static_cast<GameCore::ImprovementTypes>(arguments.GetDefinitionIndex(
+        "ImprovementType", GameCore::Definitions::GetImprovementDefinitions(), -1));
+
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_ImprovementConstructedEventHandle = signals.OnImprovementConstructed.Subscribe(
+        // Linux XP2 RVA 0x2405a20
+        [this](GameCore::Map::Plot::Instance* plot,
+               const GameCore::ImprovementInitializationParameters& improvement) {
+            OnImprovementConstructedOrDestroyed(GameEffects::ImprovementReference::Create(
+                plot, GameCore::ImprovementInitializationParameters(improvement.m_eType)));
+        });
+    m_ImprovementDestroyedEventHandle = signals.OnImprovementDestroyed.Subscribe(
+        // Linux XP2 RVA 0x2405b40
+        [this](GameCore::Map::Plot::Instance* plot, GameCore::PlayerTypes,
+               GameCore::ImprovementTypes improvement, bool) {
+            OnImprovementConstructedOrDestroyed(GameEffects::ImprovementReference::Create(
+                plot, GameCore::ImprovementInitializationParameters(improvement)));
+        });
+    auto onImprovementChanged =
+        // Linux XP2 RVA 0x2405c60
+        [this](GameCore::Map::Plot::Instance* plot, GameCore::ImprovementTypes improvement) {
+            OnImprovementConstructedOrDestroyed(GameEffects::ImprovementReference::Create(
+                plot, GameCore::ImprovementInitializationParameters(improvement)));
+        };
+    m_ImprovementPillagedEventHandle = signals.OnImprovementPillaged.Subscribe(onImprovementChanged);
+    m_ImprovementRepairedEventHandle = signals.OnImprovementRepaired.Subscribe(onImprovementChanged);
+    return true;
+}
+
+// Linux XP2 RVA 0x238b960
+void PlotAdjacentImprovementTypeMatches::OnImprovementConstructedOrDestroyed(
+    const GameEffects::ImprovementReference& improvement) {
+    if (improvement.eImprovement == m_eImprovementType) SetState(true);
 }
 
 // Linux XP2 RVA 0x238b920
