@@ -35,8 +35,10 @@ const char* Delegation::GetTypeName() {
 void Delegation::OnDelegationEstablished(
     const GameEffects::PlayerReference & sender,
     const GameEffects::PlayerReference & sendee) {
-    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
-    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* context = SimpleRequirement::GetContext()
+        ->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* subject = SimpleRequirement::GetSubject()
+        ->QueryInterface<IPlayerInterface>()->GetPlayer();
     if (context && context->GetID() == sendee->GetID() &&
         subject && subject->GetID() == sender->GetID())
         Invalidate();
@@ -44,15 +46,19 @@ void Delegation::OnDelegationEstablished(
 
 // Linux XP2 RVA 0x2378c20
 RequirementState Delegation::Test() {
-    const auto* context = GetContext()->QueryInterface<IPlayerInterface>();
-    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
-    if (!context || !subject) return RequirementState::NotMet;
-    const auto* owner = context->GetPlayer();
-    const auto* player = subject->GetPlayer();
-    GameCore::Context::Globals::GetMap();
-    owner->GetID();
-    return player->GetDiplomacy().HasDelegationAt(owner->GetID())
-        ? RequirementState::Met : RequirementState::NotMet;
+    const auto* context = SimpleRequirement::GetContext()
+        ->QueryInterface<IPlayerInterface>();
+    const auto* subject = SimpleRequirement::GetSubject()
+        ->QueryInterface<IPlayerInterface>();
+    if (context && subject) {
+        const auto* owner = context->GetPlayer();
+        const auto* player = subject->GetPlayer();
+        GameCore::Context::Globals::GetMap();
+        owner->GetID();
+        if (player->GetDiplomacy().HasDelegationAt(owner->GetID()))
+            return RequirementState::Met;
+    }
+    return RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x2378a50
