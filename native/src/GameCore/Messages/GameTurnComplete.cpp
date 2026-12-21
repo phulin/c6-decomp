@@ -1,4 +1,5 @@
 #include "GameCore/Messages/GameTurnComplete.hpp"
+#include "GameCore/Messages/BaseMessage.inl"
 #include "Platform/Memory.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
 #include "GameCore/Exports/Calendar.hpp"
@@ -27,6 +28,10 @@ bool GameCore::Messages::GameTurnComplete::GetUnreadiesTurn() const {
 namespace GameCore::Messages {
 
 const char* GameTurnComplete::ms_szIntanceName = "GameTurnComplete";
+
+// Linux XP2 RVA 0x2d23230
+GameTurnComplete::GameTurnComplete()
+    : BaseMessage(HashValue, GetInstanceName()), m_ePlayer(PlayerTypes::NO_PLAYER) {}
 
 // Linux XP2 RVA 0x2d23350
 const char * GameTurnComplete::GetInstanceName() { return ms_szIntanceName; }
