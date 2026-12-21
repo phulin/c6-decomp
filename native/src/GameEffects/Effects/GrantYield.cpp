@@ -10,7 +10,10 @@
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Player/Goody_Hut.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Stats.hpp"
+#include "GameCore/Rules/Economic/Functions.hpp"
+#include "GameCore/Rules/Economic/Instance.hpp"
 #include "GameCore/Unit/Experience.hpp"
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
@@ -36,6 +39,14 @@ bool GrantYield::Initialize(const GameEffects::EffectParameters & parameters) {
     m_ScaleWithGameSpeed = args.GetBooleanValue("Scale", false);
     m_Yield = GameCore::YieldTypes(args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), -1));
     return true;
+}
+
+// Linux XP2 RVA 0x236ece0
+bool GrantYield::Apply(GameEffects::PlayerReference object) {
+    if (m_ScaleWithGameSpeed)
+        m_Amount = GameCore::Rules::Economic::Get().AdjustForGameSpeed(m_Amount);
+    object->GrantYield(m_Yield, FixedPointT<8u>(m_Amount));
+    return false;
 }
 
 // Linux XP2 RVA 0x236ed40
