@@ -13,6 +13,8 @@
 #include "GameCore/Player/Influence.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
 
 namespace GameEffects::Requirements {
 
@@ -21,6 +23,36 @@ const char * PlayerIsSuzerain::GetTypeName() { return "REQUIREMENT_PLAYER_IS_SUZ
 
 // Linux XP2 RVA 0x23c0620
 void PlayerIsSuzerain::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23c0630
+bool PlayerIsSuzerain::OnInitialize(const GameEffects::RequirementParameters & parameters) {
+    auto & signals = parameters.GameEffects.GetSignals();
+    m_OnPlayerGaveInfluenceTokenEventHandle = signals.OnPlayerGaveInfluenceToken.Subscribe(
+        // Linux XP2 RVA 0x24153d0
+        [this](GameCore::Player::Instance * const & givingPlayer,
+            GameCore::Player::Instance * const & recipientPlayer,
+            int,
+            GameCore::PlayerTypes,
+            bool) {
+            OnPlayerGaveInfluenceToken(givingPlayer, recipientPlayer);
+        });
+    // Linux XP2 RVA 0x24154b0
+    const auto onAllianceChanged = [this](const GameCore::Player::Instance * alliancePlayer,
+        const GameCore::Player::Instance * otherPlayer,
+        GameCore::AllianceTypes) {
+        OnAllianceChanged(alliancePlayer->GetID(), otherPlayer->GetID());
+    };
+    m_OnAllianceEndedHandle = signals.OnAllianceEnded.Subscribe(onAllianceChanged);
+    m_OnAllianceStartedHandle = signals.OnAllianceDeclared.Subscribe(onAllianceChanged);
+    m_OnAllianceLeveledHandle = signals.OnAllianceLeveled.Subscribe(
+        // Linux XP2 RVA 0x24155b0
+        [this](GameCore::Player::Instance & alliancePlayer,
+            GameCore::Player::Instance & otherPlayer,
+            int) {
+            OnAllianceChanged(alliancePlayer.GetID(), otherPlayer.GetID());
+        });
+    return true;
+}
 
 // Linux XP2 RVA 0x23c0870
 // Linux XP2 RVA 0x23c0940
@@ -46,6 +78,28 @@ RequirementState PlayerIsSuzerain::Test() {
     const auto& relations = GameCore::Game::DiplomaticRelations::Get();
     const auto shared = minor->GetInfluence().GetSuzerain();
     return relations.SharesSuzerain(shared, player->GetID()) ? RequirementState::Met : RequirementState::NotMet;
+}
+
+// Linux XP2 RVA 0x23c0a50
+void PlayerIsSuzerain::OnPlayerGaveInfluenceToken(
+    const GameEffects::PlayerReference &,
+    const GameEffects::PlayerReference & recipientPlayer) {
+    auto* owner = GetContext()->QueryInterface<IPlayerInterface>();
+    if (owner && owner->GetPlayerId() == recipientPlayer->GetID()) Invalidate();
+}
+
+// Linux XP2 RVA 0x23c0aa0
+void PlayerIsSuzerain::OnAllianceChanged(
+    const GameCore::PlayerTypes a,
+    const GameCore::PlayerTypes b) {
+    auto* context = GetContext()->QueryInterface<IPlayerInterface>();
+    if (context) {
+        const auto* player = context->GetPlayer();
+        if (player) {
+            const auto suzerain = player->GetInfluence().GetSuzerain();
+            if (suzerain == a || suzerain == b) Invalidate();
+        }
+    }
 }
 
 } // namespace GameEffects::Requirements
