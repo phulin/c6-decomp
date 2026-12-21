@@ -96,17 +96,29 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f3fc0
 void DiplomaticVisibilitySource::SetActionDescription(const char * actionDescription) {
-    m_ActionDescription = actionDescription ? actionDescription : "";
+    if (actionDescription) {
+        m_ActionDescription = actionDescription;
+    } else {
+        m_ActionDescription.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21f3fe0
 void DiplomaticVisibilitySource::SetDescription(const char * description) {
-    m_Description = description ? description : "";
+    if (description) {
+        m_Description = description;
+    } else {
+        m_Description.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21f4000
 void DiplomaticVisibilitySource::SetGossipString(const char * gossipString) {
-    m_GossipString = gossipString ? gossipString : "";
+    if (gossipString) {
+        m_GossipString = gossipString;
+    } else {
+        m_GossipString.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21f4020
@@ -129,8 +141,13 @@ void DiplomaticVisibilitySource::SetTraitType(const char * traitType) {
 
 // Linux XP2 RVA 0x21f4140
 void DiplomaticVisibilitySource::SetVisibilitySourceType(const char * visibilitySourceType) {
-    m_VisibilitySourceType = visibilitySourceType ? visibilitySourceType : "";
-    m_VisibilitySourceTypeHash = visibilitySourceType ? GameCore::Utilities::MakeHash(visibilitySourceType) : 0;
+    if (visibilitySourceType) {
+        m_VisibilitySourceType = visibilitySourceType;
+        m_VisibilitySourceTypeHash = GameCore::Utilities::MakeHash(visibilitySourceType);
+    } else {
+        m_VisibilitySourceType.Empty();
+        m_VisibilitySourceTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x228ccf0
