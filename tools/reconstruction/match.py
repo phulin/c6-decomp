@@ -110,6 +110,21 @@ def brief_differences(profile, results):
     return lines
 
 
+def mismatch_report(profiles):
+    """Group all nonmatching bodies from one comparison by profile and file."""
+    for profile, detail in profiles.items():
+        rows = [r for r in detail["results"] if r["status"] not in MATCHES]
+        groups = defaultdict(list)
+        for row, heading in zip(rows, brief_differences(profile, rows), strict=True):
+            groups[row["source"]].append((heading, row))
+        for source, entries in groups.items():
+            yield f"=== {source} ({len(entries)})"
+            for heading, row in entries:
+                yield heading.rstrip()
+                yield row["error"] if "error" in row else row["diff"]
+                yield ""
+
+
 def callback_diagnostics(image, obj, source, aliases, limit, compact):
     """Show marked lambda operators independently of parent relocation scoring."""
     markers = {int(addr, 16) for addr in re.findall(
@@ -314,6 +329,8 @@ def run(args):
                     result["evidence"] = c.evidence
                 if c.unverified_variants:
                     result["unverified_variants"] = c.unverified_variants
+                if args.diff_report and c.status not in MATCHES:
+                    result["diff"] = difference(c, rva, image.labels, args.limit, image.rodata_text)
                 results.append(result)
                 matched &= c.status in MATCHES
                 if not args.calibrate and not args.all and not args.brief:
@@ -333,7 +350,7 @@ def run(args):
                         for frame in frames[rva]:
                             print("  XP2 inline {rva} {file}:{line} {function}".format(**frame))
                     if c.status not in MATCHES and not args.quiet:
-                        print(difference(c, rva, image.labels, args.limit, image.rodata_text))
+                        print(result.get("diff") or difference(c, rva, image.labels, args.limit, image.rodata_text))
         stats = summarize(results)
         splits = {split: summarize([r for r in results if r["split"] == split])
                   for split in sorted({r["split"] for r in results})}
@@ -363,6 +380,10 @@ def run(args):
                   if r["status"] in MATCHES}
         report["matched_any_profile"] = len(unique)
         print(f"Matched at least once: {len(unique)}/{len(rows)}")
+    if args.diff_report:
+        args.diff_report.parent.mkdir(parents=True, exist_ok=True)
+        args.diff_report.write_text("\n".join(mismatch_report(report["profiles"])))
+        print("Mismatch report", args.diff_report)
     dest = args.json
     if args.all and not dest:
         dest = ROOT / "target/reconstruction/match/registered.json"
@@ -404,10 +425,14 @@ def main():
     parser.add_argument("--inlines", action="store_true", help="show original inlined callees from DWARF")
     parser.add_argument("--callbacks", action="store_true",
                         help="diagnose lambda bodies marked in --file or --source inputs separately from the score")
+    parser.add_argument("--diff-report", type=Path,
+                        help="save nonmatching disassembly grouped by file, even with --brief")
     parser.add_argument("--brief", action="store_true", help="list only nonmatches with names and sizes")
     parser.add_argument("--quiet", action="store_true", help="omit disassembly diffs")
     parser.add_argument("--json", type=Path, help="write machine-readable results")
     args = parser.parse_args()
+    if args.diff_report and (args.calibrate or args.all or args.diff_report == args.json):
+        parser.error("--diff-report requires a focused comparison and a separate output path")
     if args.catalog and not args.all:
         parser.error("--catalog requires --all")
     if args.callbacks and not (args.file or args.source):

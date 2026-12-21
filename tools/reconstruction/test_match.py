@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from match import brief_differences, callback_diagnostics, candidate_aliases, identify, select, summarize, verified_text
+from match import brief_differences, callback_diagnostics, candidate_aliases, identify, mismatch_report, select, summarize, verified_text
 from match_catalog import coverage, factory_context
 from match_build import ROOT, inline_overlay
 from match_diff import difference
@@ -178,6 +178,17 @@ class MatcherTest(unittest.TestCase):
         self.assertEqual(brief_differences("O1", rows),
                          ["O1 0x1 unresolved 9/9 B 1 unresolved  A::f", "O1 0x2 missing  A::g"])
         self.assertFalse(brief_differences("O1", rows[:2]))
+
+    def test_mismatch_report_groups_files_and_skips_successes(self):
+        rows = [dict(source="A.cpp", status="different", linkage="_ZN1A1fEv", rva="0x1", diff="-ret"),
+                dict(source="B.cpp", status="missing", linkage="", rva="0x2", error="not emitted"),
+                dict(source="A.cpp", status="unresolved", linkage="_ZN1A1gEv", rva="0x3", diff="+call"),
+                dict(source="B.cpp", status="relocated")]
+        self.assertEqual(list(mismatch_report({"O1": dict(results=rows)})), [
+            "=== A.cpp (2)", "O1 0x1 different  A::f", "-ret", "",
+            "O1 0x3 unresolved  A::g", "+call", "",
+            "=== B.cpp (1)", "O1 0x2 missing", "not emitted", ""])
+        self.assertFalse(list(mismatch_report({"O1": dict(results=rows[-1:])})))
 
     def test_callback_diagnostics_compare_all_candidates_and_only_marked_addresses(self):
         source = SimpleNamespace(read_text=lambda: "// Linux XP2 RVA 0x2000\n")

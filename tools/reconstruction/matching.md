@@ -57,6 +57,13 @@ python3 -B tools/reconstruction/match.py --brief \
   --file native/src/GameEffects/Objects/Unit.cpp 0x23f0b90 0x23f0d00
 ~~~
 
+Add `--brief --diff-report target/cpp/mismatches.diff --limit 0` to see
+the remaining names in the terminal and save their full instruction diffs
+together, grouped by file. Read the report between edits without starting
+the matcher again. A completed comparison replaces the report, leaving it
+empty when every method matches. A failed compile produces no new report.
+If you also use `--json`, each differing body includes a `diff` field.
+
 These modes count missing symbols as failures and keep comparing other bodies.
 They measure registered symbols in `native/ports.tsv`. For recovered inline
 methods the row still names the owning .cpp. The definition and its RVA live
