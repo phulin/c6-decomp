@@ -1,4 +1,5 @@
 #include "GameCore/Messages/DiplomacyAction.hpp"
+#include "GameCore/Messages/BaseMessage.inl"
 #include "Platform/Memory.hpp"
 #include "Data/TypedVariant.hpp"
 #include "GameCore/Congress/Manager.hpp"
@@ -50,6 +51,10 @@ bool GameCore::Messages::DiplomacyAction::GetUnreadiesTurn() const {
 namespace GameCore::Messages {
 
 const char* DiplomacyAction::ms_szIntanceName = "DiplomacyAction";
+
+// Linux XP2 RVA 0x2d22200
+DiplomacyAction::DiplomacyAction()
+    : BaseMessage(HashValue, GetInstanceName()) {}
 
 // Linux XP2 RVA 0x2d224b0
 const char * DiplomacyAction::GetInstanceName() { return ms_szIntanceName; }
