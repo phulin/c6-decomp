@@ -1,6 +1,9 @@
 #include "Data/ArrayVariant.hpp"
 #include "Data/TypedVariant.hpp"
 #include "GameCore/Utilities/Functions.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Context/Globals.hpp"
 #include "GameCore/City/Operations/BaseHandler.hpp"
 #include "Data/TypedVariantMap.hpp"
 #include "GameCore/AI/ValueManager.hpp"
@@ -70,6 +73,15 @@ namespace GameCore::City::Operations {
 
 // Linux XP2 RVA 0x2822940
 BaseHandler::BaseHandler() = default;
+
+// Linux XP2 RVA 0x28215f0
+void BaseHandler::Start(GameCore::City::Instance * pkCity, const Request &) {
+    if (pkCity->GetOwner() != GameCore::Context::Globals::GetLocalPlayer()) return;
+    const GameCore::Reporting::Event::Type event(0xee1daddcu);
+    const auto cityID = pkCity->GetComponentID();
+    const int operationType = static_cast<int>(GetHash());
+    GameCore::Reporting::Event::Send(event, cityID, operationType, 0);
+}
 
 // Linux XP2 RVA 0x28215e0
 void BaseHandler::Register(CityOperationTypes eRegistration) {
