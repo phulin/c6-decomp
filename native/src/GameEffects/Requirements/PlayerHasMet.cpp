@@ -51,4 +51,12 @@ RequirementState PlayerHasMet::Test() {
     return RequirementState::NotMet;
 }
 
+// Linux XP2 RVA 0x2383750
+void PlayerHasMet::OnPlayersMet(GameEffects::PlayerReference a, GameEffects::PlayerReference b) {
+    const auto* owner = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    if ((owner == a && subject == b) || (owner == b && subject == a))
+        Invalidate();
+}
+
 } // namespace GameEffects::Requirements
