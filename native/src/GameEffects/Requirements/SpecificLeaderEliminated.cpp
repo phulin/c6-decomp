@@ -1,4 +1,5 @@
 #include "GameEffects/Requirements/SpecificLeaderEliminated.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameCore/Definition/Leader.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameEffects/RequirementParameters.hpp"
@@ -12,6 +13,8 @@
 #include "GameCore/Configuration/Player/Instance.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
 
 namespace GameEffects::Requirements {
 
@@ -27,6 +30,19 @@ SpecificLeaderEliminated::~SpecificLeaderEliminated() {
 // Linux XP2 RVA 0x23917b0
 const char* SpecificLeaderEliminated::GetTypeName() {
     return "REQUIREMENT_SPECIFIC_LEADER_ELIMINATED";
+}
+
+// Linux XP2 RVA 0x23917d0
+bool SpecificLeaderEliminated::OnInitialize(const GameEffects::RequirementParameters& parameters) {
+    GameEffects::ArgumentProcessor arguments(parameters);
+    m_eSpecificLeader = static_cast<GameCore::LeaderTypes>(arguments.GetDefinitionIndex(
+        "LeaderType", GameCore::Definitions::GetLeaderDefinitions(), -1));
+    m_OnPlayerTurnStartHandle = parameters.GameEffects.GetSignals().OnPlayerTurnStarted.Subscribe(
+        // Linux XP2 RVA 0x2407e80
+        [this](GameCore::Player::Instance* const& player) {
+            OnPlayerTurnStart(player);
+        });
+    return true;
 }
 
 // Linux XP2 RVA 0x2391a50
