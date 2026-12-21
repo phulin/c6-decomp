@@ -372,11 +372,6 @@ void Feature::SetName(const char * name) {
     else m_Name.Empty();
 }
 
-// Linux XP2 RVA 0x2194af0
-bool Feature::IsNaturalWonder() const {
-    return m_NaturalWonder;
-}
-
 // Linux XP2 RVA 0x2233a30
 void Feature::SetIsNaturalWonder(bool naturalWonder) {
     m_NaturalWonder = naturalWonder;

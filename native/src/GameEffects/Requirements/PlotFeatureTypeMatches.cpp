@@ -1,6 +1,6 @@
 #include "GameEffects/Requirements/PlotFeatureTypeMatches.hpp"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
-#include "GameCore/Definition/Feature.hpp"
+#include "GameCore/Definition/Feature.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
