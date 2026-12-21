@@ -16,9 +16,9 @@ void Manager::ClearLists() {
     m_aWasEverAliveMajorCivs.clear();
     m_aWasEverAliveMajorCivIDs.clear();
     m_aAliveMinorCivs.clear();
+    m_aAliveMinorCivIDs.clear();
     m_aAliveBarbarianCivs.clear();
     m_aAliveBarbarianCivIDs.clear();
-    m_aIDToIndex.clear();
 }
 
 // Linux XP2 RVA 0x27e36e0
