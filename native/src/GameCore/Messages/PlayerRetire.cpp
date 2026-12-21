@@ -1,4 +1,5 @@
 #include "GameCore/Messages/PlayerRetire.hpp"
+#include "GameCore/Messages/BaseMessage.inl"
 #include "Platform/Memory.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
 #include "GameCore/Exports/Calendar.hpp"
@@ -30,6 +31,10 @@ const char* PlayerRetire::ms_szIntanceName = "PlayerRetire";
 
 // Linux XP2 RVA 0x2d270a0
 const char * PlayerRetire::GetInstanceName() { return ms_szIntanceName; }
+
+// Linux XP2 RVA 0x2d26fb0
+PlayerRetire::PlayerRetire()
+    : BaseMessage(HashValue, GetInstanceName()), m_ePlayer(GameCore::PlayerTypes::NO_PLAYER) {}
 
 // Linux XP2 RVA 0x2d270d0
 BaseMessage* PlayerRetire::CreateMessage() {
