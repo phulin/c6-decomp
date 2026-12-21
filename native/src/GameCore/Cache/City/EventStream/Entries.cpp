@@ -1,4 +1,5 @@
 #include "GameAttribute.hpp"
+#include "GameCore/IndexList.inl"
 #include "Localization/String.hpp"
 #include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.inl"
 #include "GameCore/Cache/KeyedBlockContainer.inl"

@@ -1,4 +1,5 @@
 #include "GameCore/City/Reflection/Constants1.hpp"
+#include "GameCore/IndexList.inl"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Cache/City/Instance.hpp"
 #include "GameCore/Cache/City/EventStream/Entry.hpp"
