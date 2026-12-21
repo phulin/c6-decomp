@@ -100,7 +100,8 @@ int32 ITradeManager::lCanStartRoute(lua_State* L) {
     auto* manager = GetInstance(L, 1, true);
     Player::CityID from, to;
     bool allowed = false;
-    if (GetOriginAndDestination(L, 2, from, to)) {
+    const bool valid = GetOriginAndDestination(L, 2, from, to);
+    if (valid) {
         allowed = manager->CanStartRoute(from, to, false);
     }
     lua_pushboolean(L, allowed);
@@ -112,7 +113,8 @@ int32 ITradeManager::lCanStartRouteWithResource(lua_State* L) {
     auto* manager = GetInstance(L, 1, true);
     Player::CityID from, to;
     bool allowed = false;
-    if (GetOriginAndDestination(L, 2, from, to)) {
+    const bool valid = GetOriginAndDestination(L, 2, from, to);
+    if (valid) {
         const auto resource = ResourceTypes(lua_tointeger(L, 6));
         allowed = manager->CanStartRouteWithResource(from, to, resource);
     }
@@ -140,7 +142,8 @@ int32 ITradeManager::lCalculateOriginYieldsFromPotentialRoute(lua_State* L) {
     auto* storage = static_cast<FixedPoint*>(__builtin_alloca(sizeof(FixedPoint) * count));
     FixedPointBufferVector amounts(storage, count);
     Player::CityID from, to;
-    if (GetOriginAndDestination(L, 2, from, to)) {
+    const bool valid = GetOriginAndDestination(L, 2, from, to);
+    if (valid) {
         manager->CalculateOriginYieldsFromPotentialRoute(from, to, &amounts);
     } else {
         amounts.assign(amounts.size(), FixedPoint(0));
@@ -169,7 +172,8 @@ int32 ITradeManager::lCalculateDestinationYieldsFromPotentialRoute(lua_State* L)
     auto* storage = static_cast<FixedPoint*>(__builtin_alloca(sizeof(FixedPoint) * count));
     FixedPointBufferVector amounts(storage, count);
     Player::CityID from, to;
-    if (GetOriginAndDestination(L, 2, from, to)) {
+    const bool valid = GetOriginAndDestination(L, 2, from, to);
+    if (valid) {
         manager->CalculateDestinationYieldsFromPotentialRoute(from, to, &amounts);
     } else {
         amounts.assign(amounts.size(), FixedPoint(0));
@@ -199,7 +203,8 @@ int32 ITradeManager::lCalculateOriginYieldsFromAttachingResource(lua_State* L) {
     auto* storage = static_cast<FixedPoint*>(__builtin_alloca(sizeof(FixedPoint) * count));
     FixedPointBufferVector amounts(storage, count);
     Player::CityID from, to;
-    if (GetOriginAndDestination(L, 2, from, to)) {
+    const bool valid = GetOriginAndDestination(L, 2, from, to);
+    if (valid) {
         const auto resource = ResourceTypes(lua_tointeger(L, 6));
         manager->CalculateOriginYieldsFromAttachingResource(from, to, &amounts, resource);
     } else {
@@ -230,7 +235,8 @@ int32 ITradeManager::lCalculateDestinationYieldsFromAttachingResource(lua_State*
     auto* storage = static_cast<FixedPoint*>(__builtin_alloca(sizeof(FixedPoint) * count));
     FixedPointBufferVector amounts(storage, count);
     Player::CityID from, to;
-    if (GetOriginAndDestination(L, 2, from, to)) {
+    const bool valid = GetOriginAndDestination(L, 2, from, to);
+    if (valid) {
         const auto resource = ResourceTypes(lua_tointeger(L, 6));
         manager->CalculateDestinationYieldsFromAttachingResource(from, to, &amounts, resource);
     } else {
@@ -260,7 +266,8 @@ int32 ITradeManager::lCalculateOriginYieldsFromPath(lua_State* L) {
     auto* storage = static_cast<FixedPoint*>(__builtin_alloca(sizeof(FixedPoint) * count));
     FixedPointBufferVector amounts(storage, count);
     Player::CityID from, to;
-    if (GetOriginAndDestination(L, 2, from, to)) {
+    const bool valid = GetOriginAndDestination(L, 2, from, to);
+    if (valid) {
         manager->CalculateOriginYieldsFromPath(from, to, &amounts);
     } else {
         amounts.assign(amounts.size(), FixedPoint(0));
@@ -289,7 +296,8 @@ int32 ITradeManager::lCalculateDestinationYieldsFromPath(lua_State* L) {
     auto* storage = static_cast<FixedPoint*>(__builtin_alloca(sizeof(FixedPoint) * count));
     FixedPointBufferVector amounts(storage, count);
     Player::CityID from, to;
-    if (GetOriginAndDestination(L, 2, from, to)) {
+    const bool valid = GetOriginAndDestination(L, 2, from, to);
+    if (valid) {
         manager->CalculateDestinationYieldsFromPath(from, to, &amounts);
     } else {
         amounts.assign(amounts.size(), FixedPoint(0));
@@ -319,7 +327,8 @@ int32 ITradeManager::lCalculateOriginYieldsFromModifiers(lua_State* L) {
     auto* storage = static_cast<FixedPoint*>(__builtin_alloca(sizeof(FixedPoint) * count));
     FixedPointBufferVector amounts(storage, count);
     Player::CityID from, to;
-    if (GetOriginAndDestination(L, 2, from, to)) {
+    const bool valid = GetOriginAndDestination(L, 2, from, to);
+    if (valid) {
         const auto resource = ResourceTypes(lua_tointeger(L, 6));
         manager->CalculateOriginYieldsFromModifiers(from, to, &amounts, resource, true, YieldTypes(-1));
     } else {
@@ -350,7 +359,8 @@ int32 ITradeManager::lCalculateDestinationYieldsFromModifiers(lua_State* L) {
     auto* storage = static_cast<FixedPoint*>(__builtin_alloca(sizeof(FixedPoint) * count));
     FixedPointBufferVector amounts(storage, count);
     Player::CityID from, to;
-    if (GetOriginAndDestination(L, 2, from, to)) {
+    const bool valid = GetOriginAndDestination(L, 2, from, to);
+    if (valid) {
         const auto resource = ResourceTypes(lua_tointeger(L, 6));
         manager->CalculateDestinationYieldsFromModifiers(from, to, &amounts, resource, true, YieldTypes(-1));
     } else {
