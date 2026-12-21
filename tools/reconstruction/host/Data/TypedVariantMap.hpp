@@ -2,8 +2,11 @@
 
 #include "Data/TypedVariantKeyedContainer.hpp"
 #include "Data/TypedVariant.hpp"
+#include "Data/VariantSerializationOptions.hpp"
 #include "Platform/StaticHeapAllocator.hpp"
 #include <EASTL/map.h>
+
+namespace Serialization { class OStream; }
 
 namespace Data {
 
@@ -22,6 +25,8 @@ public:
     TypedVariantMap(const TypedVariantMap&);
     TypedVariantMap(TypedVariantMap&&);
     ~TypedVariantMap() override;
+    // XP2 PLT 0x1eeaae0. Return type follows TypedVariant::Serialize.
+    void Serialize(::Serialization::OStream&, VariantSerializationOptions) const;
     virtual void Clear(const ::Types::ArrayMap<unsigned, bool, 128, 1, 0, Platform::StaticHeapAllocator>* filter);
     // Imported at XP2 PLT 0x1e73580. Callers pass a null filter and false.
     void Copy(const TypedVariantMap& source,
