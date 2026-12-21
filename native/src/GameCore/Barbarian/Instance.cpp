@@ -494,14 +494,17 @@ void Instance::AdjustForceNeeded(uint & numMelee, uint & numRanged, uint & numSi
 bool Instance::HasUnit(const char * tag) const {
     const auto* tags = Context::Globals::GetTags();
     if (!tag) return false;
-    for (const auto* unit : Definitions::GetUnitDefinitions()) {
-        if (!tags->HasTag(unit->GetTypeHash(), tag)) continue;
-        if (!m_player->GetUnits().CanEverTrain(UnitTypes(unit->GetCollectionIndex()))) continue;
-        if (unit->GetPrereqTechReference()) {
-            if (!m_player->GetTechs().HasTech(TechTypes(unit->GetPrereqTechReference()->GetCollectionIndex()))) continue;
+    const auto& definitions = Definitions::GetUnitDefinitions();
+    auto unit = definitions.begin();
+    const auto end = definitions.end();
+    for (; unit != end; ++unit) {
+        if (!tags->HasTag((*unit)->GetTypeHash(), tag)) continue;
+        if (!m_player->GetUnits().CanEverTrain(UnitTypes((*unit)->GetCollectionIndex()))) continue;
+        if ((*unit)->GetPrereqTechReference()) {
+            if (!m_player->GetTechs().HasTech(TechTypes((*unit)->GetPrereqTechReference()->GetCollectionIndex()))) continue;
         }
-        if (unit->GetPrereqCivicReference() &&
-            !m_player->GetCulture().HasCivic(CivicTypes(unit->GetPrereqCivicReference()->GetCollectionIndex()))) continue;
+        if ((*unit)->GetPrereqCivicReference() &&
+            !m_player->GetCulture().HasCivic(CivicTypes((*unit)->GetPrereqCivicReference()->GetCollectionIndex()))) continue;
         return true;
     }
     return false;
@@ -515,14 +518,17 @@ UnitTypes Instance::FindBestAvailableUnit(const char * pTag) const {
     auto best = UnitTypes(-1);
     int strength = 0;
     if (!pTag) return best;
-    for (const auto* unit : Definitions::GetUnitDefinitions()) {
-        if (!tags->HasTag(unit->GetTypeHash(), pTag)) continue;
-        const auto type = UnitTypes(unit->GetCollectionIndex());
+    const auto& definitions = Definitions::GetUnitDefinitions();
+    auto unit = definitions.begin();
+    const auto end = definitions.end();
+    for (; unit != end; ++unit) {
+        if (!tags->HasTag((*unit)->GetTypeHash(), pTag)) continue;
+        const auto type = UnitTypes((*unit)->GetCollectionIndex());
         bool eligible = manager.CanTribeTrainUnitNow(m_tribeIndex, type);
         if (manager.GetClansManager().IsActive())
             eligible |= manager.GetClansManager().CanTribeTrainUnit(this, type);
-        if (eligible && (int(best) == -1 || unit->GetCombat() > strength)) {
-            strength = unit->GetCombat();
+        if (eligible && (int(best) == -1 || (*unit)->GetCombat() > strength)) {
+            strength = (*unit)->GetCombat();
             best = type;
         }
     }
