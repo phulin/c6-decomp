@@ -283,7 +283,7 @@ void Processor::DoAutomation(Instance & kPlayer) {
     auto unit = units.Begin();
     auto end = units.End();
 
-    bool hasUnits = false;
+    bool hasUnitNeedingAttention = false;
     if (unit != end) {
         do {
             GameCore::Unit::Instance & kUnit = *unit;
@@ -295,14 +295,12 @@ void Processor::DoAutomation(Instance & kPlayer) {
                 kUnit.IsReadyToMove() && !kUnit.IsDelayedDeath() && !kUnit.IsAutomated() &&
                 !kUnit.CanCyclePast()) {
                 kUnit.SetNeedsAttention(true);
+                hasUnitNeedingAttention = true;
             }
 
-            hasUnits = true;
             ++unit;
             end = units.End();
         } while (unit != end);
-    } else {
-        hasUnits = false;
     }
 
     ms_ePlayerProcessingAutomation = PlayerTypes::NO_PLAYER;
@@ -315,28 +313,29 @@ void Processor::DoAutomation(Instance & kPlayer) {
         GameCore::Diplomacy::Manager::HasPendingAction(kPlayer.GetID(), direction) ||
         GameCore::Diplomacy::Manager::HasPendingDeal(kPlayer.GetID(), direction) ||
         GameCore::Diplomacy::Manager::HasPendingSessionStatements(
-            static_cast<PlayerControlTypes>(1), direction);
+            PlayerControlTypes::AI_CONTROL, direction);
 
-    uint requestType = 0xb6fa1284u;
+    using Request = GameCore::Events::TurnRequest::RequestSubTypes;
+    Request requestType = Request::NONE;
     bool shouldRequestUnready = false;
     if (hasDiplomacyWork) {
         const bool anyMultiplayer = GameCore::Context::Globals::GetConfiguration()->IsAnyMultiplayer();
         shouldRequestUnready = !anyMultiplayer;
-        if (anyMultiplayer) requestType = 0xfc731e25u;
+        if (anyMultiplayer) requestType = Request::DIPLOMACY;
 
         if (!GameCore::Context::Globals::GetConfiguration()->IsNetworkMultiplayer() &&
             GameCore::Context::Globals::GetEngineUtility()->IsRequestingPlayerReactivation(kPlayer.GetID())) {
-            if (requestType == 0xb6fa1284u) requestType = 0xd60b7e54u;
+            if (requestType == Request::NONE) requestType = Request::APP_UI;
             shouldRequestUnready = true;
         }
     }
 
-    const bool noHumanUnits = !hasUnits || !isHuman;
+    const bool noHumanUnits = !hasUnitNeedingAttention || !isHuman;
     if (!noHumanUnits || shouldRequestUnready) {
-        uint reason = requestType == 0xb6fa1284u ? 0x05006ddau : requestType;
+        Request reason = requestType == Request::NONE ? Request::UNIT_NEEDS_ORDERS : requestType;
         if (noHumanUnits) reason = requestType;
         if (RequestTurnUnready(kPlayer,
-                static_cast<GameCore::Events::TurnRequest::RequestSubTypes>(reason))) {
+                reason)) {
             ms_abIsTurnComplete[static_cast<long>(kPlayer.GetID())] = false;
             SetTurnActive(kPlayer, true);
         }
