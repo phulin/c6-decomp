@@ -36,7 +36,11 @@ def sites(root):
                         raise ValueError(f"duplicate native marker {m[1]} in {path} and {index[m[1]]}")
                     index[m[1]] = str(path.relative_to(root / "native"))
     problems = []
-    groups = template_sites.bindings(root, problems)
+    by_file = defaultdict(list)
+    for address, path in direct.items():
+        by_file[path].append(address)
+    singletons = {(op, addr) for op, path in operations.items() for addr in by_file[path]}
+    groups = template_sites.bindings(root, problems, singleton_sites=singletons)
     if problems:
         raise ValueError(problems[0])
     unknown = operations.keys() - groups.keys()
