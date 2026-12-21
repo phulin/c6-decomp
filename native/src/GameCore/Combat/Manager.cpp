@@ -317,8 +317,9 @@ bool Manager::GenerateICBMCombatResults(Results* pkCombatResults, bool bUseAvera
 
 // Linux XP2 RVA 0x28d5660
 void Manager::ResolveICBMCombat(const Results& kResults, uint uiParentEventID) {
-    if (kResults.GetUnit(MEMBER_ATTACKER)) ResolveUnitICBMCombat(kResults, uiParentEventID);
-    else if (kResults.GetDistrict(MEMBER_ATTACKER)) ResolveDistrictICBMCombat(kResults, uiParentEventID);
+    (void)uiParentEventID;
+    if (kResults.GetUnit(MEMBER_ATTACKER)) ResolveUnitICBMCombat(kResults, 0);
+    else if (kResults.GetDistrict(MEMBER_ATTACKER)) ResolveDistrictICBMCombat(kResults, 0);
 }
 
 // Linux XP2 RVA 0x28cdef0
@@ -348,10 +349,10 @@ bool Manager::GenerateCombatResults(Results* pkCombatResults, bool bUseAverageDa
         break;
     default: break;
     }
-    constexpr CombatMemberTypes slots[] = {MEMBER_ATTACKER, MEMBER_DEFENDER, MEMBER_INTERCEPTOR, MEMBER_ANTI_AIR};
+    CombatMemberTypes slots[] = {MEMBER_ATTACKER, MEMBER_DEFENDER, MEMBER_INTERCEPTOR, MEMBER_ANTI_AIR};
     for (auto slot : slots) {
         auto* member = pkCombatResults->EditCombatMember(slot);
-        if (!member || !member->IsUnit() || member->GetFinalDamageTo() < member->GetMaxHitPoints()) continue;
+        if (!member->IsUnit() || member->GetFinalDamageTo() < member->GetMaxHitPoints()) continue;
         const auto* unit = Unit::CManager::GetUnit(member->GetUnitID());
         if (!unit) continue;
         const auto& retreats = Definitions::GetUnitRetreat_XP1Definitions();
@@ -364,14 +365,14 @@ bool Manager::GenerateCombatResults(Results* pkCombatResults, bool bUseAverageDa
         member->SetFlag(Member::FLAG_WOULD_HAVE_DIED, true);
         if (!FindRetreatWhenKilledPlot(unit, true).IsValid()) continue;
         const int damage = member->GetDamageTo() + unit->GetDamage();
-        const int adjustment = member->GetMaxHitPoints() - damage - 1;
-        member->SetDamageTo(member->GetDamageTo() + adjustment);
+        const int adjustment = member->GetMaxHitPoints() - damage;
+        member->SetDamageTo(member->GetDamageTo() + adjustment - 1);
         member->SetFinalDamageTo(member->GetMaxHitPoints() - 1);
         for (auto other : slots) {
             if (slot == other || !pkCombatResults->EditCombatMember(other)->IsValid()) continue;
             auto* source = pkCombatResults->EditCombatMember(other);
-            // XP2 adds the adjustment a second time after reading the updated damage.
-            source->SetDamageFrom(member->GetDamageTo() + adjustment);
+            // XP2 adds the adjustment again after reading the updated damage.
+            source->SetDamageFrom(member->GetDamageTo() + adjustment - 1);
             break;
         }
     }
@@ -388,37 +389,53 @@ void Manager::AddSupportMembers(Results* pkCombatResults, uint uiOptions) {
     auto* defender = pkCombatResults->GetUnit(MEMBER_DEFENDER);
     auto* district = pkCombatResults->GetDistrict(MEMBER_DEFENDER);
     auto* attacker = pkCombatResults->GetUnit(MEMBER_ATTACKER);
-    if (!attacker) return;
-    PlotCoord location = pkCombatResults->GetLocation();
-    if (!location.IsValid()) location = pkCombatResults->GetLocation(MEMBER_DEFENDER);
-    if (!location.IsValid()) return;
-    if (district) defender = nullptr;
-    if (defender || type != CombatTypes::COMBAT_ICBM) {
+    if (defender && !district) {
+        if (!attacker) return;
+        PlotCoord location = pkCombatResults->GetLocation();
+        if (!location.IsValid()) location = pkCombatResults->GetLocation(MEMBER_DEFENDER);
+        if (!location.IsValid()) return;
         if (auto* interceptor = GetBestInterceptor(location, defender, PlayerTypes::NO_PLAYER,
-                                                   attacker->GetOwner(), attacker, uiOptions)) {
-            if (!defender)
-                Unit::Operations::Manager::Edit().SetAutomateType(interceptor, UnitAutomateTypes::NO_AUTOMATE);
+                                                   attacker->GetOwner(), attacker, uiOptions))
             pkCombatResults->SetUnit(MEMBER_INTERCEPTOR, interceptor);
+        if (auto* antiAir = GetBestAntiAir(location, defender, PlayerTypes::NO_PLAYER,
+                                           attacker->GetOwner(), attacker, uiOptions))
+            pkCombatResults->SetUnit(MEMBER_ANTI_AIR, antiAir);
+    } else {
+        if (!attacker) return;
+        PlotCoord location = pkCombatResults->GetLocation();
+        if (!location.IsValid()) location = pkCombatResults->GetLocation(MEMBER_DEFENDER);
+        if (!location.IsValid()) return;
+        if (type != CombatTypes::COMBAT_ICBM) {
+            if (auto* interceptor = GetBestInterceptor(location, nullptr, PlayerTypes::NO_PLAYER,
+                                                       attacker->GetOwner(), attacker, uiOptions)) {
+                Unit::Operations::Manager::Edit().SetAutomateType(interceptor, UnitAutomateTypes::NO_AUTOMATE);
+                pkCombatResults->SetUnit(MEMBER_INTERCEPTOR, interceptor);
+            }
         }
+        if (auto* antiAir = GetBestAntiAir(location, nullptr, PlayerTypes::NO_PLAYER,
+                                           attacker->GetOwner(), attacker, uiOptions))
+            pkCombatResults->SetUnit(MEMBER_ANTI_AIR, antiAir);
     }
-    if (auto* antiAir = GetBestAntiAir(location, defender, PlayerTypes::NO_PLAYER,
-                                       attacker->GetOwner(), attacker, uiOptions))
-        pkCombatResults->SetUnit(MEMBER_ANTI_AIR, antiAir);
 }
 
 // Linux XP2 RVA 0x28ce400
 bool Manager::WMDStrikeInto(Unit::Instance* pkAttacker, const PlotCoord& kLocation, WMDTypes eWMD) {
     Results results;
-    results.SetLocation(kLocation);
-    results.SetUnit(MEMBER_ATTACKER, pkAttacker);
-    results.SetWMDType(eWMD);
-    results.SetType(pkAttacker->GetDomain() == DomainTypes::DOMAIN_AIR
-                        ? CombatTypes::COMBAT_AIR : CombatTypes::COMBAT_ICBM);
-    AddSupportMembers(&results, NO_OPTIONS);
-    if (auto* interceptor = results.GetUnit(MEMBER_INTERCEPTOR))
+    auto* combatResults = &results;
+    combatResults->SetLocation(kLocation);
+    combatResults->SetUnit(MEMBER_ATTACKER, pkAttacker);
+    combatResults->SetWMDType(eWMD);
+    CombatTypes type;
+    if (pkAttacker->GetDomain() == DomainTypes::DOMAIN_AIR)
+        type = CombatTypes::COMBAT_AIR;
+    else
+        type = CombatTypes::COMBAT_ICBM;
+    combatResults->SetType(type);
+    AddSupportMembers(combatResults, NO_OPTIONS);
+    if (auto* interceptor = combatResults->GetUnit(MEMBER_INTERCEPTOR))
         Unit::Operations::Manager::Edit().SetAutomateType(interceptor, UnitAutomateTypes::NO_AUTOMATE);
-    if (!GenerateCombatResults(&results, false, true)) return false;
-    ResolveCombat(results);
+    if (!GenerateCombatResults(combatResults, false, true)) return false;
+    ResolveCombat(*combatResults);
     return true;
 }
 
@@ -426,22 +443,18 @@ bool Manager::WMDStrikeInto(Unit::Instance* pkAttacker, const PlotCoord& kLocati
 bool Manager::WMDStrikeInto(District::Instance* pkDistrict, const PlotCoord& kSourceLocation,
         const PlotCoord& kTargetLocation, WMDTypes eWMD) {
     Results results;
-    results.SetLocation(kTargetLocation);
-    results.SetAltSourceLocation(kSourceLocation);
-    results.SetDistrict(MEMBER_ATTACKER, pkDistrict);
-    results.SetWMDType(eWMD);
-    results.SetType(CombatTypes::COMBAT_ICBM);
+    auto* combatResults = &results;
+    combatResults->SetLocation(kTargetLocation);
+    combatResults->SetAltSourceLocation(kSourceLocation);
+    combatResults->SetDistrict(MEMBER_ATTACKER, pkDistrict);
+    combatResults->SetWMDType(eWMD);
+    combatResults->SetType(CombatTypes::COMBAT_ICBM);
     if (auto* antiAir = GetBestAntiAir(kTargetLocation, nullptr, PlayerTypes::NO_PLAYER,
                                        pkDistrict->GetOwner(), pkDistrict, NO_OPTIONS))
-        results.SetUnit(MEMBER_ANTI_AIR, antiAir);
-    if (!GenerateCombatResults(&results, false, true)) return false;
-    ResolveCombat(results);
+        combatResults->SetUnit(MEMBER_ANTI_AIR, antiAir);
+    if (!GenerateCombatResults(combatResults, false, true)) return false;
+    ResolveCombat(*combatResults);
     return true;
-}
-
-static uint defenderOptions(const Unit::Instance* attacker, uint options) {
-    return Rules::Combat::Get().CanAttackDomain(attacker, DomainTypes::DOMAIN_AIR, 0)
-        ? options : options | MUST_NOT_BE_AIR_UNIT;
 }
 
 // Linux XP2 RVA 0x28ccc20
@@ -449,7 +462,8 @@ bool Manager::TestPriorityTargetAttackInto(const Unit::Instance* pkAttacker, con
     if (pkAttacker->GetAttacksRemaining() <= 0) return false;
     auto* district = GetEnemyDistrict(kLocation, pkAttacker->GetOwner());
     if (district && district->IsDefensible()) return false;
-    const uint options = defenderOptions(pkAttacker, MUST_BE_AT_WAR | CAN_BE_NON_COMBAT | BYPASS_COMBAT_UNIT);
+    const uint options = (!Rules::Combat::Get().CanAttackDomain(pkAttacker, DomainTypes::DOMAIN_AIR, 0) << 4) |
+                         MUST_BE_AT_WAR | CAN_BE_NON_COMBAT | BYPASS_COMBAT_UNIT;
     auto* defender = GetBestDefender(kLocation, PlayerTypes::NO_PLAYER, pkAttacker->GetOwner(), pkAttacker, options);
     if (!defender || defender->IsCombat()) return false;
     return Rules::Combat::Get().CanAttackTarget(pkAttacker, defender, GetCombatType(pkAttacker, defender));
@@ -469,7 +483,8 @@ bool Manager::TestAttackInto(const Unit::Instance* pkAttacker, const PlotCoord& 
     auto* district = GetEnemyDistrict(kLocation, pkAttacker->GetOwner());
     if (district && district->IsDefensible())
         return Rules::Combat::Get().CanAttackTarget(pkAttacker, district, CombatTypes::COMBAT_MELEE);
-    const uint options = defenderOptions(pkAttacker, MUST_BE_AT_WAR | CAN_BE_NON_COMBAT);
+    const uint options = (!Rules::Combat::Get().CanAttackDomain(pkAttacker, DomainTypes::DOMAIN_AIR, 0) << 4) |
+                         MUST_BE_AT_WAR | CAN_BE_NON_COMBAT;
     auto* defender = GetBestDefender(kLocation, PlayerTypes::NO_PLAYER, pkAttacker->GetOwner(), pkAttacker, options);
     return defender && Rules::Combat::Get().CanAttackTarget(pkAttacker, defender, CombatTypes::COMBAT_MELEE);
 }
@@ -485,7 +500,8 @@ bool Manager::TestRangedAttackInto(const Unit::Instance* pkAttacker, const PlotC
         if (type == CombatTypes::NO_COMBAT) type = GetCombatType(pkAttacker, district);
         return Rules::Combat::Get().CanAttackTarget(pkAttacker, district, type);
     }
-    const uint options = defenderOptions(pkAttacker, MUST_BE_AT_WAR);
+    const uint options = (!Rules::Combat::Get().CanAttackDomain(pkAttacker, DomainTypes::DOMAIN_AIR, 0) << 4) |
+                         MUST_BE_AT_WAR;
     auto* defender = GetBestDefender(kLocation, PlayerTypes::NO_PLAYER, pkAttacker->GetOwner(), pkAttacker, options);
     if (!defender) return false;
     if (type == CombatTypes::NO_COMBAT) type = GetCombatType(pkAttacker, defender);
@@ -512,7 +528,8 @@ bool Manager::PriorityTargetAttackInto(Unit::Instance* pkAttacker, const PlotCoo
     Results results;
     const auto type = pkAttacker->GetBombardCombat() > pkAttacker->GetRangedCombat()
         ? CombatTypes::COMBAT_BOMBARD : CombatTypes::COMBAT_RANGED;
-    const uint options = defenderOptions(pkAttacker, MUST_BE_AT_WAR | CAN_BE_NON_COMBAT | BYPASS_COMBAT_UNIT);
+    const uint options = (!Rules::Combat::Get().CanAttackDomain(pkAttacker, DomainTypes::DOMAIN_AIR, 0) << 4) |
+                         MUST_BE_AT_WAR | CAN_BE_NON_COMBAT | BYPASS_COMBAT_UNIT;
     auto* defender = GetBestDefender(kLocation, PlayerTypes::NO_PLAYER, pkAttacker->GetOwner(), pkAttacker, options);
     if (!defender || !GenerateCombatResults(type, pkAttacker, defender, &results, NO_OPTIONS)) return false;
     Unit::Operations::Manager::Edit().SetAutomateType(defender, UnitAutomateTypes::NO_AUTOMATE);
@@ -531,7 +548,8 @@ bool Manager::RangedAttackInto(Unit::Instance* pkAttacker, const PlotCoord& kLoc
     if (auto* district = GetEnemyDefensibleDistrict(kLocation, pkAttacker->GetOwner())) {
         if (!GenerateCombatResults(type, pkAttacker, district, &results, NO_OPTIONS)) return false;
     } else {
-        const uint options = defenderOptions(pkAttacker, MUST_BE_AT_WAR);
+        const uint options = (!Rules::Combat::Get().CanAttackDomain(pkAttacker, DomainTypes::DOMAIN_AIR, 0) << 4) |
+                         MUST_BE_AT_WAR;
         auto* defender = GetBestDefender(kLocation, PlayerTypes::NO_PLAYER, pkAttacker->GetOwner(), pkAttacker,
         options);
         if (!defender || !GenerateCombatResults(type, pkAttacker, defender, &results, NO_OPTIONS)) return false;
@@ -555,25 +573,30 @@ bool Manager::AirAttackInto(Unit::Instance* pkAttacker, const PlotCoord& kLocati
     bool pillage = false;
     if (district && district->IsDefensible()) {
         results.SetDistrict(MEMBER_DEFENDER, district);
+        AddSupportMembers(&results, NO_OPTIONS);
+        if (auto* interceptor = results.GetUnit(MEMBER_INTERCEPTOR))
+            Unit::Operations::Manager::Edit().SetAutomateType(interceptor, UnitAutomateTypes::NO_AUTOMATE);
     } else {
         const int bombard = pkAttacker->GetBombardCombat();
         const int ranged = pkAttacker->GetRangedCombat();
-        const uint options = defenderOptions(pkAttacker, MUST_BE_AT_WAR | CAN_BE_NON_COMBAT);
+        const uint options = (!Rules::Combat::Get().CanAttackDomain(pkAttacker, DomainTypes::DOMAIN_AIR, 0) << 4) |
+                             MUST_BE_AT_WAR | CAN_BE_NON_COMBAT;
         if (auto* defender = GetBestDefender(kLocation, PlayerTypes::NO_PLAYER, pkAttacker->GetOwner(),
                                              pkAttacker, options)) {
             Unit::Operations::Manager::Edit().SetAutomateType(defender, UnitAutomateTypes::NO_AUTOMATE);
             results.SetUnit(MEMBER_DEFENDER, defender);
         } else if (bombard > ranged) {
-            pillage = district != nullptr;
-            if (!district) {
+            if (district) {
+                pillage = true;
+            } else {
                 const auto* plot = Context::Globals::GetMap()->GetPlot(kLocation);
                 pillage = plot->GetImprovementType() != ImprovementTypes::NO_IMPROVEMENT && !plot->IsImprovementPillaged();
             }
         }
+        AddSupportMembers(&results, NO_OPTIONS);
+        if (auto* interceptor = results.GetUnit(MEMBER_INTERCEPTOR))
+            Unit::Operations::Manager::Edit().SetAutomateType(interceptor, UnitAutomateTypes::NO_AUTOMATE);
     }
-    AddSupportMembers(&results, NO_OPTIONS);
-    if (auto* interceptor = results.GetUnit(MEMBER_INTERCEPTOR))
-        Unit::Operations::Manager::Edit().SetAutomateType(interceptor, UnitAutomateTypes::NO_AUTOMATE);
     if (!GenerateCombatResults(&results, false, true) && !pillage) return false;
     ResolveCombat(results);
     return true;
@@ -604,13 +627,19 @@ District::Instance* Manager::GetDefensibleDistrict(const PlotCoord& kLocation) {
     const auto id = Context::Globals::GetMap()->GetCities().GetCityAttributes(kLocation).GetDistrict();
     if (!id.IsValid()) return nullptr;
     auto* district = City::CManager::EditDistrict(id);
-    return district && district->IsDefensible() ? district : nullptr;
+    if (district) {
+        if (district->IsDefensible()) return district;
+    }
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x28c9da0
 District::Instance* Manager::GetEnemyDefensibleDistrict(const PlotCoord& kLocation, PlayerTypes ePlayer) {
     auto* district = GetEnemyDistrict(kLocation, ePlayer);
-    return district && district->IsDefensible() ? district : nullptr;
+    if (district) {
+        if (district->IsDefensible()) return district;
+    }
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x28cf0a0
@@ -633,7 +662,8 @@ bool Manager::IsInAlliedLand(PlotCoord kLocation, const Unit::Instance* pkUnit) 
     if (!pkUnit) return false;
     const auto owner = Context::Globals::GetMap()->GetPlot(kLocation)->GetOwner();
     if (owner == pkUnit->GetOwner()) return true;
-    return owner != PlayerTypes::NO_PLAYER && Context::Globals::GetPlayer(pkUnit->GetOwner()).GetDiplomacy().HasAllied(owner);
+    if (owner == PlayerTypes::NO_PLAYER) return false;
+    return Context::Globals::GetPlayer(pkUnit->GetOwner()).GetDiplomacy().HasAllied(owner);
 }
 
 // Linux XP2 RVA 0x28df180
@@ -735,8 +765,10 @@ bool Manager::GenerateCombatResults(CombatTypes eType, District::Instance* pkAtt
 
 // Linux XP2 RVA 0x28cf160
 CombatTypes Manager::GetCombatType(const District::Instance* pkAttacker, const Unit::Instance* pkDefender) {
-    return pkAttacker && pkAttacker->CanAttack() && pkAttacker->GetAttackRange() > 0
-        ? CombatTypes::COMBAT_RANGED : CombatTypes::NO_COMBAT;
+    CombatTypes type = CombatTypes::NO_COMBAT;
+    if (pkAttacker && pkAttacker->CanAttack() && pkAttacker->GetAttackRange() > 0)
+        type = CombatTypes::COMBAT_RANGED;
+    return type;
 }
 
 // Linux XP2 RVA 0x28ccce0
@@ -798,7 +830,8 @@ bool Manager::HasReligiousDefender(const Map::ComponentIDFixedVector& kPlotUnits
         if (eDefendingPlayer != PlayerTypes::NO_PLAYER && unit->GetOwner() != eDefendingPlayer) continue;
         if (visibility && !visibility->IsVisible(unit)) continue;
         if ((uiOptions & MUST_BE_ABLE_TO_MOVE) && (!unit->CanMove() || unit->IsCargo())) continue;
-        if (unit->GetReligion().GetReligiousStrength() > 0) return true;
+        if (unit->GetReligion().GetReligiousStrength() <= 0) continue;
+        return true;
     }
     return false;
 }
@@ -829,8 +862,7 @@ bool Manager::IsUnitVisible(PlayerTypes eAttackingPlayer, const Unit::Instance* 
     const PlotCoord location = pkUnit->GetLocation();
     if (!location.IsValid()) return false;
     if (!(uiOptions & CAN_SEE_PLOT) && !visibility.IsVisible(location)) return false;
-    const auto owner = pkUnit->GetOwner();
-    if (!(uiOptions & CAN_SEE_PLOT) && owner != eAttackingPlayer && pkUnit->HasHiddenVisibility()) {
+    if (!(uiOptions & CAN_SEE_PLOT) && pkUnit->GetOwner() != eAttackingPlayer && pkUnit->HasHiddenVisibility()) {
         const auto layer = visibility.GetParent().GetHiddenVisibilityLayerID(HiddenVisibilityTypes{0});
         if (!visibility.IsLayerVisible(location, layer)) return false;
     }
