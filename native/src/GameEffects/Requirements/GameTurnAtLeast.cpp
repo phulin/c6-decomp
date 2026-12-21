@@ -10,6 +10,7 @@
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/Instance.hpp"
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameEffects/Requirements/AllianceSharesSecretSociety.hpp"
@@ -19,6 +20,10 @@
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IGameInterface.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameCore/Rules/Economic/Functions.hpp"
+#include "GameCore/Rules/Economic/Instance.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -28,6 +33,23 @@ void GameTurnAtLeast::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x237a700
 GameEffects::RequirementState GameTurnAtLeast::Test() {
     return IsTurnAtLeast() ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NotMet;
+}
+
+// Linux XP2 RVA 0x237a500
+bool GameTurnAtLeast::OnInitialize(const GameEffects::RequirementParameters & parameters) {
+    const GameEffects::ArgumentProcessor arguments(parameters);
+    m_MinGameTurn = arguments.GetNumericValue("MinGameTurn", 0).AsInt();
+    m_AdjustForGameSpeed = arguments.GetBooleanValue("AdjustForGameSpeed", false);
+    if (m_AdjustForGameSpeed) {
+        m_MinGameTurn = GameCore::Rules::Economic::Get().AdjustForGameSpeed(
+            m_MinGameTurn, GameCore::GameSpeed_ScalingTypes::SCALING_HALF);
+    }
+    m_OnGameTurnIncrementedEventHandle = parameters.GameEffects.GetSignals().OnPlayerTurnStarted.Subscribe(
+        // Linux XP2 RVA 0x23ffbb0
+        [this](GameCore::Player::Instance * const &) {
+            OnGameTurnIncremented();
+        });
+    return true;
 }
 
 // Linux XP2 RVA 0x237a710
