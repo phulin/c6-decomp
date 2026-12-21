@@ -18,6 +18,7 @@
 #include "Platform/Allocator.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include "GameCore/Messages/BaseMessage.inl"
 
 // Linux XP2 RVA 0x2d27a70
 bool GameCore::Messages::PlayerSwap::GetUnreadiesTurn() const {
@@ -27,6 +28,12 @@ bool GameCore::Messages::PlayerSwap::GetUnreadiesTurn() const {
 namespace GameCore::Messages {
 
 const char* PlayerSwap::ms_szIntanceName = "PlayerSwap";
+
+// Linux XP2 RVA 0x2d27770
+PlayerSwap::PlayerSwap()
+    : BaseMessage(HashValue, GetInstanceName()),
+      m_firstPlayer(GameCore::PlayerTypes::NO_PLAYER),
+      m_secondPlayer(GameCore::PlayerTypes::NO_PLAYER) {}
 
 // Linux XP2 RVA 0x2d27a00
 const char * PlayerSwap::GetInstanceName() { return ms_szIntanceName; }
