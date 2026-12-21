@@ -123,7 +123,7 @@ void AwardPoints(TeamScoreVec& points, TeamScoreVec& scores) {
             const auto it = std::find_if(points.begin(), points.end(),
                 // Linux XP2 RVA 0x240aa60
                 [&row](const TeamScoreVec::value_type& other) { return std::get<0>(other) == std::get<0>(row); });
-            if (it == points.end()) points.push_back(TeamScoreVec::value_type(std::get<0>(row), 1));
+            if (it == points.end()) points.push_back(std::make_tuple(std::get<0>(row), 1));
             else std::get<1>(*it) = static_cast<int>(1u + std::get<1>(*it));
         });
 }
