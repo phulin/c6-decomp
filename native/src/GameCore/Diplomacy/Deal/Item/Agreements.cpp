@@ -48,27 +48,27 @@ void Agreements::Revoke() {
     auto& from = Context::Globals::GetPlayer(GetFromPlayer());
     auto& to = Context::Globals::GetPlayer(GetToPlayer());
     const auto type = GetAgreementType();
-    switch (type) {
-    case AgreementTypes::RESEARCH_AGREEMENT:
+    if (type == AgreementTypes::RESEARCH_AGREEMENT) {
         to.EditDiplomacy().SetResearchAgreementTech(from.GetID(), TechTypes::NO_TECH);
-        break;
-    case AgreementTypes::OPEN_BORDERS:
-        to.EditDiplomacy().SetHasOpenBordersFrom(from.GetID(), false);
-        break;
-    case AgreementTypes::DEFENSIVE_PACT:
-        to.EditDiplomacy().SetHasDefensivePact(from.GetID(), false);
-        break;
-    case AgreementTypes::THIRD_PARTY_WAR:
-    case AgreementTypes::JOINT_WAR: {
+        return;
+    }
+    if (type == AgreementTypes::JOINT_WAR) {
         const auto target = static_cast<PlayerTypes>(static_cast<int>(GetValueType()));
-        if (type == AgreementTypes::THIRD_PARTY_WAR)
-            from.EditDiplomacy().SetFightingJointWar(target, PlayerTypes::NO_PLAYER);
         to.EditDiplomacy().SetFightingJointWar(target, PlayerTypes::NO_PLAYER);
-        break;
+        return;
     }
-    default:
-        break;
+    if (type == AgreementTypes::DEFENSIVE_PACT) {
+        to.EditDiplomacy().SetHasDefensivePact(from.GetID(), false);
+        return;
     }
+    if (type == AgreementTypes::THIRD_PARTY_WAR) {
+        const auto target = static_cast<PlayerTypes>(static_cast<int>(GetValueType()));
+        from.EditDiplomacy().SetFightingJointWar(target, PlayerTypes::NO_PLAYER);
+        to.EditDiplomacy().SetFightingJointWar(target, PlayerTypes::NO_PLAYER);
+        return;
+    }
+    if (type == AgreementTypes::OPEN_BORDERS)
+        to.EditDiplomacy().SetHasOpenBordersFrom(from.GetID(), false);
 }
 
 // Linux XP2 RVA 0x2c6bcc0
