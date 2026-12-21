@@ -41,15 +41,16 @@ bool PlayerIsSameSex::OnInitialize(const GameEffects::RequirementParameters &) {
 RequirementState PlayerIsSameSex::Test() {
     const auto* context = GetContext()->QueryInterface<IPlayerInterface>();
     const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
-    if (!context || !subject) return RequirementState::NeverMet;
-    const auto* owner = context->GetPlayer();
-    const auto* player = subject->GetPlayer();
-    const auto& leaders = GameCore::Definitions::GetLeaderDefinitions();
-    const auto* first = leaders.Find(static_cast<unsigned>(owner->GetConfiguration().GetLeaderTypeID()));
-    const auto* second = leaders.Find(static_cast<unsigned>(player->GetConfiguration().GetLeaderTypeID()));
-    if (!first || !second) return RequirementState::NeverMet;
-    const char* sex = first->GetSex();
-    return std::strcmp(sex, second->GetSex()) == 0 ? RequirementState::AlwaysMet : RequirementState::NeverMet;
+    if (context && subject) {
+        const auto* owner = context->GetPlayer();
+        const auto* player = subject->GetPlayer();
+        const auto& leaders = GameCore::Definitions::GetLeaderDefinitions();
+        const auto* first = leaders.Find(static_cast<unsigned>(owner->GetConfiguration().GetLeaderTypeID()));
+        const auto* second = leaders.Find(static_cast<unsigned>(player->GetConfiguration().GetLeaderTypeID()));
+        if (first && second && std::strcmp(first->GetSex(), second->GetSex()) == 0)
+            return RequirementState::AlwaysMet;
+    }
+    return RequirementState::NeverMet;
 }
 
 } // namespace GameEffects::Requirements
