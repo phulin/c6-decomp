@@ -15,11 +15,6 @@
 
 namespace GameCore::Unit::Operations {
 
-// Linux XP2 RVA 0x2d98720
-GameCore::Unit::Operations::Types::TypeHash BuildImprovement::GetOperationHash() {
-    return Types::TypeHash::BUILD_IMPROVEMENT;
-}
-
 // Linux XP2 RVA 0x2d970e0
 void BuildImprovement::Register() {
     Manager::Edit().Register(Create());

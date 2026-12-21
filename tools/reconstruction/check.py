@@ -42,14 +42,23 @@ def port_sources(ports):
     return sorted(paths), expected
 
 
-def verify_symbols(archive, expected):
-    # One strong definition per XP2 symbol. The compiler can emit additional
-    # definitions such as multiple destructor variants and weak inline bodies.
+def verify_symbols(archive, expected, inline=()):
+    # Only explicitly recovered inline definitions can have multiple weak copies.
     output = subprocess.check_output(["nm", "-g", "--defined-only", archive], text=True)
-    found = Counter(words[-1] for line in output.splitlines()
-                    if len(words := line.split()) == 3 and words[-2] == "T")
-    errors = [dict(rva=rva, linkage=name, count=found[name]) for name, rva in expected.items()
-              if found[name] != 1]
+    found = Counter()
+    weak = Counter()
+    for line in output.splitlines():
+        fields = line.split()
+        if len(fields) == 3 and fields[1] in ("T", "W"):
+            (found if fields[1] == "T" else weak)[fields[2]] += 1
+    errors = []
+    for name, rva in expected.items():
+        if name in inline:
+            valid = not found[name] and weak[name] > 0
+        else:
+            valid = found[name] == 1
+        if not valid:
+            errors.append(dict(rva=rva, linkage=name, count=found[name], weak=weak[name]))
     update(archive.with_suffix(".symbols.json"),
            json.dumps(dict(expected=len(expected), errors=errors), indent=2) + "\n")
     if errors:
@@ -98,6 +107,7 @@ build reconstruction/XP2.stamp: declarations {quote(src)} | {quote(wrapper)}
     objects = []
     paths = set()
     expected = {}
+    inline = set()
     table = native / "ports.tsv"
     if not headers_only and table.exists():
         with table.open() as stream:
@@ -107,7 +117,9 @@ build reconstruction/XP2.stamp: declarations {quote(src)} | {quote(wrapper)}
                     raise ValueError(f"invalid native source {path}")
                 # Adding an independently checked symbol must not reshuffle
                 # batches or combine previously separate translation units.
-                if row["evidence"] not in {"native", "accessor", "stream", "transform"}:
+                if row["evidence"] in {"inline", "source-inline"}:
+                    inline.add(row["linkage"])
+                if row["evidence"] not in {"native", "inline", "accessor", "stream", "transform"}:
                     paths.add(path)
                 if row["linkage"] in expected:
                     raise ValueError(f"duplicate linkage {row['linkage']}")
@@ -168,7 +180,7 @@ build reconstruction/XP2.stamp: declarations {quote(src)} | {quote(wrapper)}
     update(manifest, ninja)
     rc = subprocess.call(["ninja", "-C", build, "-f", manifest.name, "-j", str(jobs), "-k", "0", *targets])
     if not rc and expected:
-        verify_symbols(build / archive, expected)
+        verify_symbols(build / archive, expected, inline)
     if not rc:
         for binary in binaries:
             subprocess.run([binary], cwd=ROOT, check=True)

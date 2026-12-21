@@ -21,7 +21,14 @@ python3 -B -m unittest discover -s tools/reconstruction -p test_match.py
 Use `--file` for every registered address in a source, or `--all` to
 refresh the registered tree in `target/reconstruction/match/registered.json`.
 These modes count missing symbols as failures and keep comparing other bodies.
-They measure the strong symbols in `native/ports.tsv`. Other bodies, including
+They measure registered symbols in `native/ports.tsv`. For recovered inline
+methods the row still names the owning .cpp. The definition and its RVA live
+in the sibling .inl. Regenerate the headers after editing those definitions
+with `python3 -B tools/reconstruction/generate.py`. The generator places them
+after their class declarations so every caller sees the same definition.
+Only rows marked `inline` or `source-inline` require weak emission. The
+latter keeps the existing Debug source batch. Check original ELF binding
+and the compiled body before moving a method. Other bodies, including
 unregistered template instances, require separate verification. In a linked
 worktree specify `--image` and `--tree` for the primary checkout's XP2 shared
 object and generated declarations, and set `C6_CLANG6_ROOT` if needed.

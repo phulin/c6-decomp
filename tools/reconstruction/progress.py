@@ -107,13 +107,15 @@ def annotate(root, direct, original, strong):
         file.write_text(text)
 
 
-def register(table, direct, original, strong, install):
+def register(table, direct, original, strong, install, weak=()):
     """Keep the compiler manifest limited to actually emitted, unambiguous symbols."""
     rows = {row["rva"]: row for row in records(table)}
     for rva, row in rows.items():
-        if row["output"] != direct.get(rva):
+        inline = row["evidence"] in {"inline", "source-inline"}
+        marker = str(Path(row["output"]).with_suffix(".inl")) if inline else row["output"]
+        if marker != direct.get(rva):
             raise ValueError(f"{rva} marker missing from {row['output']}")
-        if row["linkage"] not in original[rva] or row["linkage"] not in strong:
+        if row["linkage"] not in original[rva] or row["linkage"] not in (weak if inline else strong):
             raise ValueError(f"{rva} has incorrect linkage {row['linkage']}")
     before = len(rows)
     known = {row["linkage"] for row in rows.values()}
@@ -152,7 +154,7 @@ def main():
     if args.pair_destructors:
         annotate(ROOT / "native", direct, original, strong)
         direct, shared, operations = sites(ROOT)
-    added = register(ROOT / "native/ports.tsv", direct, original, strong, args.register)
+    added = register(ROOT / "native/ports.tsv", direct, original, strong, args.register, weak)
     print(f"{added} new strong symbols " + ("registered" if args.register else "available"))
     catalog = {}
     for path in sorted((ROOT / "docs/functions").glob("*.tsv")):

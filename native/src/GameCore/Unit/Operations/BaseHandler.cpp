@@ -32,7 +32,7 @@ bool GameCore::Unit::Operations::BaseHandler::CanBeInterrupted() const {
 namespace GameCore::Unit::Operations {
 
 // Linux XP2 RVA 0x2d95600
-BaseHandler::BaseHandler() = default;
+BaseHandler::BaseHandler() noexcept = default;
 
 // Linux XP2 RVA 0x2d95610
 UnitOperationTypes BaseHandler::GetType() const {

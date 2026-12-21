@@ -61,11 +61,6 @@ void ResolutionGreatPersonClassTarget::SubmitTarget(PlayerTypes player, const Gr
     m_chosenTargets[static_cast<size_t>(player)] = target;
 }
 
-// Linux XP2 RVA 0x2c616c0
-const ::Types::Vector<GreatPersonClassTypes, ::Types::LinearAlloc::Default<1, 0>>& ResolutionGreatPersonClassTarget::GetPossibleResolutionTargetsFor(PlayerTypes player, GreatPersonClassTypes) {
-    return m_possibleTargets[static_cast<size_t>(player)];
-}
-
 // Linux XP2 RVA 0x2c5c5a0
 void ResolutionGreatPersonClassTarget::SetFinalTarget(uint eCollectionIndex) {
     m_greatPersonClass = static_cast<GreatPersonClassTypes>(eCollectionIndex);

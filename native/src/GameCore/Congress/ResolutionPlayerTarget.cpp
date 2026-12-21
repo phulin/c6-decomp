@@ -62,11 +62,6 @@ void ResolutionPlayerTarget::SubmitTarget(PlayerTypes player, const PlayerTypes&
     m_chosenTargets[static_cast<size_t>(player)] = target;
 }
 
-// Linux XP2 RVA 0x2c61370
-const ::Types::Vector<PlayerTypes, ::Types::LinearAlloc::Default<1, 0>>& ResolutionPlayerTarget::GetPossibleResolutionTargetsFor(PlayerTypes player, PlayerTypes) {
-    return m_possibleTargets[static_cast<size_t>(player)];
-}
-
 // Linux XP2 RVA 0x2c587a0
 void ResolutionPlayerTarget::SetFinalTarget(uint eCollectionIndex) {
     m_player = static_cast<PlayerTypes>(eCollectionIndex);

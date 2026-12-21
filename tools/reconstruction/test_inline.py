@@ -1,0 +1,41 @@
+"""Verify inline methods retain their provenance, owner and ELF linkage."""
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+
+from check import verify_symbols
+from generate import inline_definitions
+from progress import register
+
+
+class InlineTest(unittest.TestCase):
+    def test_only_registered_inline_functions_accept_weak_copies(self):
+        with TemporaryDirectory() as folder:
+            archive = Path(folder) / "native.a"
+            expected = {"regular": "0x1", "accessor": "0x2"}
+            with patch("check.subprocess.check_output", return_value="0 T regular\n0 W accessor\n1 W accessor"):
+                verify_symbols(archive, expected, {"accessor"})
+                with self.assertRaises(ValueError):
+                    verify_symbols(archive, expected)
+            for invalid in ["0 T regular", "0 T regular\n1 T accessor", "0 W regular\n1 W accessor"]:
+                with patch("check.subprocess.check_output", return_value=invalid):
+                    with self.assertRaises(ValueError):
+                        verify_symbols(archive, expected, {"accessor"})
+
+    def test_missing_marker_or_wrong_linkage_is_rejected(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "src").mkdir()
+            table = root / "ports.tsv"
+            table.write_text("rva\toutput\tevidence\tlinkage\n0x1\tsrc/Owner.cpp\tinline\tmethod\n")
+            source = root / "src/Owner.inl"
+            source.write_text("// Linux XP2 RVA 0x1\ninline int Owner::get() { return value; }\n")
+            self.assertEqual(inline_definitions(root), {"Owner.hpp": source.read_text()})
+            args = (table, {"0x1": "src/Owner.inl"}, {"0x1": {"method"}})
+            self.assertEqual(register(*args, set(), False, {"method"}), 0)
+            with self.assertRaises(ValueError):
+                register(*args, {"method"}, False)
+            source.write_text("")
+            with self.assertRaises(ValueError):
+                inline_definitions(root)
