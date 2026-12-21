@@ -4,6 +4,20 @@
 #include "FAutoVariableAccess.inl"
 #include "FAutoVariableDestructor.inl"
 #include "GameCore/Player/Religion.hpp"
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2b622f0
+const GameCore::Player::Instance & Religion::GetPlayer() const {
+    return *m_pPlayer;
+}
+
+// Linux XP2 RVA 0x2b624b0
+GameCore::Player::Instance & Religion::EditPlayer() {
+    return *m_pPlayer;
+}
+
+} // namespace GameCore::Player
 #include "GameCore/City/CManager.hpp"
 #include "GameAttribute.hpp"
 #include "GameCore/AI/Religious.hpp"
@@ -187,19 +201,9 @@ void Religion::SetGainsAllFollowerBeliefs(bool bNewValue) {
     m_bGainsAllFollowerBeliefs = bNewValue;
 }
 
-// Linux XP2 RVA 0x2b622f0
-const GameCore::Player::Instance & Religion::GetPlayer() const {
-    return *m_pPlayer;
-}
-
 // Linux XP2 RVA 0x2b62490
 int Religion::GetReligiousPressurePerGreatPersonActivated() {
     return m_iReligiousPressurePerGreatPersonActivated.get();
-}
-
-// Linux XP2 RVA 0x2b624b0
-GameCore::Player::Instance & Religion::EditPlayer() {
-    return *m_pPlayer;
 }
 
 // Linux XP2 RVA 0x2b625d0
