@@ -48,7 +48,9 @@ RequirementState PlayerInJointEmergency::Test() {
             if (alliance) {
                 const auto* expansion = GameCore::Definitions::GetEmergencyAlliance_XP2Definitions().Find(
                     alliance->GetEmergencyTypeHash());
-                if (!expansion || expansion->IsHostile()) result = RequirementState::Met;
+                result = expansion
+                    ? (expansion->IsHostile() ? RequirementState::Met : RequirementState::NotMet)
+                    : RequirementState::Met;
             }
         }
     }
