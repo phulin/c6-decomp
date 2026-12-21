@@ -68,7 +68,8 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x221ec10
 void Victory::SetBlurb(const char * blurb) {
-    m_Blurb = blurb ? blurb : "";
+    if (blurb) m_Blurb = blurb;
+    else m_Blurb.Empty();
 }
 
 // Linux XP2 RVA 0x221ec30
@@ -85,18 +86,25 @@ void Victory::SetIcon(const char * icon) {
 
 // Linux XP2 RVA 0x221ecf0
 void Victory::SetName(const char * name) {
-    m_Name = name ? name : "";
+    if (name) m_Name = name;
+    else m_Name.Empty();
 }
 
 // Linux XP2 RVA 0x221ed10
 void Victory::SetRequirementSetId(const char * requirementSetId) {
-    m_RequirementSetId = requirementSetId ? requirementSetId : "";
+    if (requirementSetId) m_RequirementSetId = requirementSetId;
+    else m_RequirementSetId.Empty();
 }
 
 // Linux XP2 RVA 0x221ed30
 void Victory::SetVictoryType(const char * victoryType) {
-    m_VictoryType = victoryType ? victoryType : "";
-    m_VictoryTypeHash = victoryType ? GameCore::Utilities::MakeHash(victoryType) : 0;
+    if (victoryType) {
+        m_VictoryType = victoryType;
+        m_VictoryTypeHash = GameCore::Utilities::MakeHash(victoryType);
+    } else {
+        m_VictoryType.Empty();
+        m_VictoryTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231f260
