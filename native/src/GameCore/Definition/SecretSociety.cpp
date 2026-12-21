@@ -74,12 +74,14 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2217750
 void SecretSociety::SetDescription(const char * description) {
-    m_Description = description ? description : "";
+    if (description) m_Description = description;
+    else m_Description.Empty();
 }
 
 // Linux XP2 RVA 0x2217770
 void SecretSociety::SetDiscoveryText(const char * discoveryText) {
-    m_DiscoveryText = discoveryText ? discoveryText : "";
+    if (discoveryText) m_DiscoveryText = discoveryText;
+    else m_DiscoveryText.Empty();
 }
 
 // Linux XP2 RVA 0x2217790
@@ -90,28 +92,37 @@ void SecretSociety::SetGovernorType(const char * governorType) {
 
 // Linux XP2 RVA 0x22177f0
 void SecretSociety::SetIconString(const char * iconString) {
-    m_IconString = iconString ? iconString : "";
+    if (iconString) m_IconString = iconString;
+    else m_IconString.Empty();
 }
 
 // Linux XP2 RVA 0x2217810
 void SecretSociety::SetMembershipText(const char * membershipText) {
-    m_MembershipText = membershipText ? membershipText : "";
+    if (membershipText) m_MembershipText = membershipText;
+    else m_MembershipText.Empty();
 }
 
 // Linux XP2 RVA 0x2217830
 void SecretSociety::SetName(const char * name) {
-    m_Name = name ? name : "";
+    if (name) m_Name = name;
+    else m_Name.Empty();
 }
 
 // Linux XP2 RVA 0x2217850
 void SecretSociety::SetSecretSocietyType(const char * secretSocietyType) {
-    m_SecretSocietyType = secretSocietyType ? secretSocietyType : "";
-    m_SecretSocietyTypeHash = secretSocietyType ? GameCore::Utilities::MakeHash(secretSocietyType) : 0;
+    if (secretSocietyType) {
+        m_SecretSocietyType = secretSocietyType;
+        m_SecretSocietyTypeHash = GameCore::Utilities::MakeHash(secretSocietyType);
+    } else {
+        m_SecretSocietyType.Empty();
+        m_SecretSocietyTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x2217890
 void SecretSociety::SetSmallIcon(const char * smallIcon) {
-    m_SmallIcon = smallIcon ? smallIcon : "";
+    if (smallIcon) m_SmallIcon = smallIcon;
+    else m_SmallIcon.Empty();
 }
 
 // Linux XP2 RVA 0x231e370
