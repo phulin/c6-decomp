@@ -20,6 +20,9 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameEffects/ICombatResultsInterface.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Combat/Results.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameEffects/IModifierObject.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -34,6 +37,43 @@ void OpponentWasKilled::GetTypeInfo(GameEffects::TypeInfo& info) {
     info.Description("Is the player in the context the victor in the provided combat results?");
     info.ContextInterface<GameEffects::IPlayerInterface>();
     info.SubjectInterface<GameEffects::ICombatResultsInterface>();
+}
+
+// Linux XP2 RVA 0x23b6d20
+bool OpponentWasKilled::OnInitialize(const GameEffects::RequirementParameters& parameters) {
+    const GameEffects::ArgumentProcessor args(parameters);
+    const auto* context = GetContext()->QueryInterface<GameEffects::IPlayerInterface>();
+    const auto* subject = GetSubject()->QueryInterface<GameEffects::ICombatResultsInterface>();
+
+    GameEffects::RequirementState state;
+    if (context && subject) {
+        const auto player = context->GetPlayerId();
+        const auto* results = subject->GetCombatResults();
+        if (results) {
+            const auto* attacker = results->GetUnit(GameCore::Combat::MEMBER_ATTACKER);
+            const auto* defender = results->GetUnit(GameCore::Combat::MEMBER_DEFENDER);
+
+            auto defenderOwner = GameCore::PlayerTypes::NO_PLAYER;
+            auto attackerOwner = GameCore::PlayerTypes::NO_PLAYER;
+            if (attacker) attackerOwner = attacker->GetOwner();
+            if (defender) defenderOwner = defender->GetOwner();
+
+            if (defender && attackerOwner == player && defender->IsDead()) {
+                state = GameEffects::RequirementState::AlwaysMet;
+            } else if (attacker && defenderOwner == player) {
+                state = attacker->IsDead() ? GameEffects::RequirementState::AlwaysMet
+                                           : GameEffects::RequirementState::NeverMet;
+            } else {
+                state = GameEffects::RequirementState::NeverMet;
+            }
+        } else {
+            state = GameEffects::RequirementState::NeverMet;
+        }
+    } else {
+        state = GameEffects::RequirementState::NeverMet;
+    }
+    SetState(state);
+    return true;
 }
 
 } // namespace GameEffects::Requirements
