@@ -6,6 +6,7 @@
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
@@ -26,6 +27,22 @@ bool AdjustWarWeariness::Initialize(const GameEffects::EffectParameters & parame
     m_bDomestic = args.GetBooleanValue("Domestic", false);
     m_bOverall = args.GetBooleanValue("Overall", false);
     m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x235c560
+bool AdjustWarWeariness::Apply(GameEffects::PlayerReference object) {
+    if (m_bEnemy) object->EditDiplomacy().ChangeEnemyWarWearinessMultiplier(m_iAmount);
+    else if (m_bDomestic) object->EditDiplomacy().ChangeDomesticWarWearinessMultiplier(m_iAmount);
+    else if (m_bOverall) object->EditDiplomacy().ChangeOverallWarWearinessMultiplier(m_iAmount);
+    return true;
+}
+
+// Linux XP2 RVA 0x235c5c0
+bool AdjustWarWeariness::Remove(GameEffects::PlayerReference object) {
+    if (m_bEnemy) object->EditDiplomacy().ChangeEnemyWarWearinessMultiplier(-m_iAmount);
+    else if (m_bDomestic) object->EditDiplomacy().ChangeDomesticWarWearinessMultiplier(-m_iAmount);
+    else if (m_bOverall) object->EditDiplomacy().ChangeOverallWarWearinessMultiplier(-m_iAmount);
     return true;
 }
 
