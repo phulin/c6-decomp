@@ -52,13 +52,20 @@ void CityHasSpecificGovernorPromotion::OnGovernorRemoved(
 RequirementState CityHasSpecificGovernorPromotion::Test() {
     auto* view = GetSubject()->TryQueryInterface<ICityInterface>();
     if (!view) view = GetContext()->QueryInterface<ICityInterface>();
-    auto* city = view ? view->EditCity() : nullptr;
-    if (!city) return RequirementState::NotMet;
-    const auto& owner = GameCore::Context::Globals::GetPlayer(city->GetOwner());
-    const auto* governor = GameCore::Player::Governors::Get(owner).GetAssignedGovernor(city);
-    if (!governor || (!governor->IsEstablished() && m_Established)) return RequirementState::NotMet;
-    return governor->HasPromotion(m_eGovernorPromotionType)
-        ? RequirementState::Met : RequirementState::NotMet;
+    if (view) {
+        auto* city = view->EditCity();
+        if (city) {
+            const auto& owner = GameCore::Context::Globals::GetPlayer(city->GetOwner());
+            const auto* governor = GameCore::Player::Governors::Get(owner).GetAssignedGovernor(city);
+            if (governor) {
+                if (governor->IsEstablished() || !m_Established) {
+                    if (governor->HasPromotion(m_eGovernorPromotionType))
+                        return RequirementState::Met;
+                }
+            }
+        }
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
