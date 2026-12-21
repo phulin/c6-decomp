@@ -35,7 +35,8 @@ bool AllArtifactExtractions::OnInitialize(const CollectionParameters& parameters
     m_OnExtraction = signals.OnArtifactExtracted.Subscribe(
         // Linux XP2 RVA 0x23f9e40
         [this](GameCore::Unit::Instance*, GameCore::Map::Plot::Instance* plot, GameCore::GreatWorkTypes) {
-            AddItem(MakeObject(plot->GetLocation(), GameCore::Context::Globals::GetGame()->GetCurrentGameTurn()));
+            if (plot == nullptr) return;
+            SimpleCollection::AddItem(MakeObject(plot->GetLocation(), GameCore::Context::Globals::GetGame()->GetCurrentGameTurn()));
         });
     return true;
 }
