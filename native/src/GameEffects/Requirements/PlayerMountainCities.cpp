@@ -3,6 +3,7 @@
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Stats.hpp"
@@ -59,6 +60,19 @@ void PlayerMountainCities::OnCityConquered(GameCore::PlayerTypes, const GameCore
         Invalidate();
 }
 
+// Linux XP2 RVA 0x23c1470
+bool PlayerMountainCities::IsMountainWithinXTiles(const GameCore::Map::Plot::Instance * pkPlot, int iRange) {
+    const auto* map = GameCore::Context::Globals::GetMap();
+    if (-iRange > iRange) return false;
+    for (int dx = -iRange; dx <= iRange; ++dx) {
+        for (int dy = -iRange; dy <= iRange; ++dy) {
+            const auto* plot = map->GetPlotFromDeltaWithRangeCheck(pkPlot->GetLocation(), dx, dy, iRange);
+            if (plot && plot->IsMountain()) return true;
+        }
+    }
+    return false;
+}
+
 // Linux XP2 RVA 0x23c1310
 RequirementState PlayerMountainCities::Test() {
     const auto owner = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer()->GetID();
@@ -72,8 +86,12 @@ RequirementState PlayerMountainCities::Test() {
         if (IsMountainWithinXTiles(city.GetPlot(), m_iDistanceToMountain)) ++count;
     }
     const int percent = count * 100 / total;
-    const bool met = m_bBelowPercentage ? percent < m_iPercentage : percent > m_iPercentage;
-    return met ? RequirementState::Met : RequirementState::NotMet;
+    if (m_bBelowPercentage) {
+        if (percent < m_iPercentage) return RequirementState::Met;
+    } else if (percent > m_iPercentage) {
+        return RequirementState::Met;
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
