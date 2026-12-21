@@ -34,6 +34,15 @@ bool AdjustReligionAwardsEnvoyReligiousPressure::Initialize(const GameEffects::E
     return true;
 }
 
+// Linux XP2 RVA 0x23a86b0
+bool AdjustReligionAwardsEnvoyReligiousPressure::Apply(GameEffects::BeliefReference object) {
+    auto & religion = GameCore::Game::Religion::Edit();
+    const auto religionType = std::get<1>(std::get<1>(object));
+    if (!religion.GetReligion(religionType)) return false;
+    religion.GetReligion(religionType)->SetAwardsEnvoyReligiousPressure(m_Amount);
+    return true;
+}
+
 // Linux XP2 RVA 0x23a8710
 bool AdjustReligionAwardsEnvoyReligiousPressure::Remove(GameEffects::BeliefReference object) { return false; }
 
