@@ -1,5 +1,6 @@
 #include "GameCore/Diplomacy/Deal/Item/Instance.hpp"
 #include "GameCore/Messages/DiplomacyDeal.hpp"
+#include "GameCore/Messages/BaseMessage.inl"
 #include "Platform/Memory.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -22,6 +23,10 @@ bool GameCore::Messages::DiplomacyDeal::GetUnreadiesTurn() const {
 }
 
 namespace GameCore::Messages {
+
+// Linux XP2 RVA 0x2d22560
+DiplomacyDeal::DiplomacyDeal()
+    : BaseMessage(HashValue, GetInstanceName()) {}
 
 const char* DiplomacyDeal::ms_szIntanceName = "DiplomacyDeal";
 
