@@ -60,7 +60,7 @@ Movement & Movement::Edit() {
 
 // Linux XP2 RVA 0x2c101d0
 void Movement::SetMaxPathFinders(uint uiMaxPathFinders) {
-    m_uiMaxPathFinders = uiMaxPathFinders ? uiMaxPathFinders : 1;
+    m_uiMaxPathFinders = std::max(1u, uiMaxPathFinders);
 }
 
 // Linux XP2 RVA 0x2c101e0
@@ -71,8 +71,10 @@ void Movement::Uninitialize() {
 // Linux XP2 RVA 0x2c10240
 MovementPathFinder * Movement::AcquirePathFinder() {
     for (;;) {
-        for (const auto& finder : m_kPathFinders)
-            if (finder->TryLock()) return finder.get();
+        for (auto finder = m_kPathFinders.begin(); finder != m_kPathFinders.end(); ++finder) {
+            auto* pathFinder = finder->get();
+            if (pathFinder->TryLock()) return pathFinder;
+        }
     }
 }
 
@@ -93,15 +95,18 @@ bool Movement::TestPath(MovementPathFinder * pkPathFinder, PlayerTypes ePlayer, 
 // Linux XP2 RVA 0x2c106c0
 bool Movement::GeneratePath(MovementPathFinder * pkPathFinder, PlayerTypes ePlayer, const PlotCoord & kFromLocation, const PlotCoord & kToLocation, uint uiModifiers, Pathfinder::ResultNodeArray * pkPath) {
     pkPathFinder->m_ePlayer = ePlayer;
-    const bool result = pkPathFinder->GeneratePath(kFromLocation.x, kFromLocation.y,
-                                                   kToLocation.x, kToLocation.y, uiModifiers, false);
+    bool result = false;
+    if (pkPathFinder) result = pkPathFinder->GeneratePath(kFromLocation.x, kFromLocation.y,
+                                                          kToLocation.x, kToLocation.y, uiModifiers, false);
     if (pkPath) Pathfinder::Instance::CopyPath(pkPathFinder->GetLastNode(), *pkPath);
     return result;
 }
 
 // Linux XP2 RVA 0x2c0f8c0
 int Movement::PathDest(int iToX, int iToY, const void * pointer, Pathfinder::Instance * pkFinder) {
-    return pkFinder->GetDestX() == iToX && pkFinder->GetDestY() == iToY;
+    if (pkFinder->GetDestX() != iToX) return 0;
+    if (pkFinder->GetDestY() != iToY) return 0;
+    return 1;
 }
 
 // Linux XP2 RVA 0x2c0f900
@@ -133,8 +138,9 @@ bool Movement::IsOnlyLandPlot(const Map::Plot::Instance * pkPlot) {
 // Linux XP2 RVA 0x2c10aa0
 bool Movement::IsHardDomainTransition(const Map::Plot::Instance * pkFromPlot, const Map::Plot::Instance * pkToPlot) {
     if (!pkFromPlot || !pkToPlot) return false;
-    return (IsOnlyLandPlot(pkFromPlot) && IsOnlyWaterPlot(pkToPlot)) ||
-           (IsOnlyWaterPlot(pkFromPlot) && IsOnlyLandPlot(pkToPlot));
+    if (IsOnlyLandPlot(pkFromPlot) && IsOnlyWaterPlot(pkToPlot)) return true;
+    if (IsOnlyWaterPlot(pkFromPlot) && IsOnlyLandPlot(pkToPlot)) return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2c100e0
@@ -157,7 +163,7 @@ int Movement::PathNodeGetExtraChildren(Pathfinder::WorkingNode * pkNode, int iIn
 int Movement::PathAdd(Pathfinder::WorkingNode * pkParent, Pathfinder::WorkingNode * pkNode, int data, const void * pointer, Pathfinder::Instance * pkFinder) {
     if (data == 5) return 1;
     auto* cache = static_cast<TradePathCacheData*>(pkFinder->GetScratchBuffer());
-    if (pkParent && pkParent->m_iX == pkFinder->GetStartX() && pkParent->m_iY == pkFinder->GetStartY())
+    if (pkParent && pkFinder && pkParent->m_iX == pkFinder->GetStartX() && pkParent->m_iY == pkFinder->GetStartY())
         pkParent->m_xData1 = cache->m_iBaseRange;
     CalculateMovementPoints(pkParent, pkNode, pointer, pkFinder);
     pkNode->m_xData1 = cache->m_xLastMovementRange;
