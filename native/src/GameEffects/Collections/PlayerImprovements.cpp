@@ -48,7 +48,7 @@ bool PlayerImprovements::GetItems(ModifierObjectReferenceList& items) {
         const auto* plot = map->GetPlot(index);
         if (!plot || plot->GetImprovementType() == GameCore::ImprovementTypes::NO_IMPROVEMENT ||
             plot->GetImprovement().IsPillaged()) continue;
-        items.push_back(MakeObject(ImprovementReference(plot, plot->GetImprovementType())));
+        items.emplace_back(MakeObject(ImprovementReference(plot, plot->GetImprovementType())));
     }
     return true;
 }
@@ -63,25 +63,25 @@ bool PlayerImprovements::OnInitialize(const CollectionParameters& parameters) {
         // Linux XP2 RVA 0x23fb9b0
         [this, id](GameCore::Map::Plot::Instance* plot,
                    const GameCore::ImprovementInitializationParameters& params) {
-            if (params.m_eBuilder == id) AddItem(MakeObject(ImprovementReference(plot, params.m_eType)));
+            if (params.m_eBuilder == id) SimpleCollection::AddItem(MakeObject(ImprovementReference(plot, params.m_eType)));
         });
     OnImprovementPillagedEventHandle = signals.OnImprovementPillaged.Subscribe(
         // Linux XP2 RVA 0x23fbaf0
         [this, id](GameCore::Map::Plot::Instance* plot,
                    GameCore::ImprovementTypes type) {
-            if (plot->GetImprovementOwner() == id) RemoveItem(MakeObject(ImprovementReference(plot, type)));
+            if (plot->GetImprovementOwner() == id) SimpleCollection::RemoveItem(MakeObject(ImprovementReference(plot, type)));
         });
     OnImprovementRepairedEventHandle = signals.OnImprovementRepaired.Subscribe(
         // Linux XP2 RVA 0x23fbc40
         [this, id](GameCore::Map::Plot::Instance* plot,
                    GameCore::ImprovementTypes type) {
-            if (plot->GetImprovementOwner() == id) AddItem(MakeObject(ImprovementReference(plot, type)));
+            if (plot->GetImprovementOwner() == id) SimpleCollection::AddItem(MakeObject(ImprovementReference(plot, type)));
         });
     OnImprovementDestroyedEventHandle = signals.OnImprovementDestroyed.Subscribe(
         // Linux XP2 RVA 0x23fbd90
         [this, id](GameCore::Map::Plot::Instance* plot,
                    GameCore::PlayerTypes previous, GameCore::ImprovementTypes type, bool pillaged) {
-            if (previous == id && !pillaged) RemoveItem(MakeObject(ImprovementReference(plot, type)));
+            if (previous == id && !pillaged) SimpleCollection::RemoveItem(MakeObject(ImprovementReference(plot, type)));
         });
     OnTileAnnexedEventHandle = signals.OnPlotAnnexed.Subscribe(
         // Linux XP2 RVA 0x23fbef0
@@ -89,7 +89,7 @@ bool PlayerImprovements::OnInitialize(const CollectionParameters& parameters) {
                    GameCore::Player::CityID) {
             if (plot->GetImprovementOwner() != id) return;
             if (plot->GetImprovement().IsValid() && !plot->GetImprovement().IsPillaged())
-                AddItem(MakeObject(ImprovementReference(plot, plot->GetImprovementType())));
+                SimpleCollection::AddItem(MakeObject(ImprovementReference(plot, plot->GetImprovementType())));
         });
     return true;
 }
