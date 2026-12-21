@@ -10,6 +10,7 @@
 #include "GameCore/Definition/RandomEvent.hpp"
 #include "GameCore/Definition/Terrain.hpp"
 #include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Game/Fallout/Manager.hpp"
 #include "GameCore/Game/Instance.hpp"
@@ -30,6 +31,31 @@ void CityRecommissionReactor::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x23d9900
 bool CityRecommissionReactor::Initialize(const GameEffects::EffectParameters &) {
     return true;
+}
+
+// Linux XP2 RVA 0x23d9910
+bool CityRecommissionReactor::Apply(GameEffects::CityReference object) {
+    if (!object->GetLocation().IsValid()) return false;
+
+    GameCore::Game::Fallout::Manager & falloutManager = GameCore::Game::Fallout::Manager::GetInstance();
+    const auto & buildingXP2Definitions = GameCore::Definitions::GetBuilding_XP2Definitions();
+    auto buildingXP2 = buildingXP2Definitions.begin();
+    const auto buildingXP2End = buildingXP2Definitions.end();
+    for (; buildingXP2 != buildingXP2End; ++buildingXP2) {
+        const auto * buildingXP2Definition = *buildingXP2;
+        if (!buildingXP2Definition->IsNuclearReactor()) continue;
+
+        const auto * building = GameCore::Definitions::GetBuildingDefinitions().Find(buildingXP2Definition->GetTypeHash());
+        if (!building) continue;
+
+        const int location = object->GetBuildings().GetBuildingLocation(
+            static_cast<GameCore::BuildingTypes>(building->GetCollectionIndex()));
+        if (location >= 0) {
+            falloutManager.ResetReactorAge(location);
+            return true;
+        }
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x23d99f0
