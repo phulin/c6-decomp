@@ -47,13 +47,15 @@ void CityHasFullLoyalty::OnCityLoyaltyScoreChanged(const GameCore::City::Instanc
 // Linux XP2 RVA 0x23b0bc0
 RequirementState CityHasFullLoyalty::Test() {
     const auto* view = GetSubject()->QueryInterface<ICityInterface>();
-    const auto* city = view ? view->GetCity() : nullptr;
-    if (!city) return RequirementState::NotMet;
-    if (!GameCore::Context::Globals::GetParameters()) return RequirementState::NotMet;
-    const auto loyalty = city->GetCulturalIdentity().GetLoyalty();
-    const auto maximum = GameCore::Context::Globals::GetParameters()->LOYALTY_MAXIMUM();
-    return loyalty >= GameCore::FixedPoint(maximum)
-        ? RequirementState::Met : RequirementState::NotMet;
+    if (view) {
+        const auto* city = view->GetCity();
+        if (city && GameCore::Context::Globals::GetParameters()) {
+            const auto loyalty = city->GetCulturalIdentity().GetLoyalty();
+            const auto maximum = GameCore::Context::Globals::GetParameters()->LOYALTY_MAXIMUM();
+            if (loyalty >= GameCore::FixedPoint(maximum)) return RequirementState::Met;
+        }
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
