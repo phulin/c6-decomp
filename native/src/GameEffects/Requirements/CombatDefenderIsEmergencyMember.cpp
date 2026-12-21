@@ -33,19 +33,14 @@ bool CombatDefenderIsEmergencyMember::OnInitialize(const RequirementParameters &
     if (emergencyInterface && combatInterface) {
         const auto * emergency = manager.EditEmergency(emergencyInterface->GetEmergency());
         const auto * combat = combatInterface->GetCombat();
-        if (emergency && combat) {
-            GameCore::PlayerTypes owner;
-            bool hasDefender = true;
-            if (combat->DefendingUnit) {
-                owner = combat->DefendingUnit->GetOwner();
-            } else if (!combat->DefendingDistrict) {
-                hasDefender = false;
-            } else {
-                owner = combat->DefendingDistrict->GetOwner();
-            }
-            if (hasDefender && emergency->ContainsPlayerID(owner)) {
-                state = static_cast<RequirementState>(
-                    2 | (emergency->GetTarget() == owner));
+        if (emergency && combat && (combat->DefendingUnit || combat->DefendingDistrict)) {
+            const auto defender = combat->DefendingUnit
+                ? combat->DefendingUnit->GetOwner()
+                : combat->DefendingDistrict->GetOwner();
+            if (emergency->ContainsPlayerID(defender)) {
+                state = emergency->GetTarget() == defender
+                    ? RequirementState::NeverMet
+                    : RequirementState::AlwaysMet;
             }
         }
     }
