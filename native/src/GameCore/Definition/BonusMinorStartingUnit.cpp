@@ -61,13 +61,19 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21eb310
 void BonusMinorStartingUnit::SetDistrict(const char * district) {
-    m_District = district ? district : "";
-    m_DistrictHash = district ? GameCore::Utilities::MakeHash(district) : 0;
+    if (district) {
+        m_District = district;
+        m_DistrictHash = GameCore::Utilities::MakeHash(district);
+    } else {
+        m_District.Empty();
+        m_DistrictHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x21eb350
 void BonusMinorStartingUnit::SetEra(const char * era) {
-    m_Era = era ? era : "";
+    if (era) m_Era = era;
+    else m_Era.Empty();
 }
 
 // Linux XP2 RVA 0x21eb370
@@ -78,7 +84,8 @@ void BonusMinorStartingUnit::SetMinDifficulty(const char * minDifficulty) {
 
 // Linux XP2 RVA 0x21eb3d0
 void BonusMinorStartingUnit::SetUnit(const char * unit) {
-    m_Unit = unit ? unit : "";
+    if (unit) m_Unit = unit;
+    else m_Unit.Empty();
 }
 
 // Linux XP2 RVA 0x2284160
