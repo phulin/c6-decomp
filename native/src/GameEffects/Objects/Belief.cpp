@@ -6,6 +6,7 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Belief.hpp"
 #include "GameCore/Definition/Improvement.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/ImprovementInitializationParameters.hpp"
@@ -22,6 +23,22 @@
 #include "GameEffects/Requirements/PlayerHasImprovement.hpp"
 
 namespace GameEffects::Objects {
+
+// Linux XP2 RVA 0x23e8620
+Belief::Belief(const GameEffects::BeliefReference& belief) : m_Belief(belief) {}
+
+// Linux XP2 RVA 0x23e86f0
+std::string Belief::GetTypeName() const {
+    return "LOC_MODIFIER_OBJECT_BELIEF";
+}
+
+// Linux XP2 RVA 0x23e8730
+std::string Belief::GetName() const {
+    const auto* definition = GameCore::Definitions::GetBeliefDefinitions().At(
+        static_cast<uint32_t>(std::get<0>(m_Belief)));
+    if (definition) return definition->GetName();
+    return "Unknown Belief";
+}
 
 // Linux XP2 RVA 0x23e8bc0
 GameCore::Game::Instance * Belief::EditGame() { return GameCore::Context::Globals::EditGame(); }
