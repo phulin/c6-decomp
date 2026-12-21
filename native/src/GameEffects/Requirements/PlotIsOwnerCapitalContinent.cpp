@@ -1,5 +1,6 @@
 #include "GameEffects/Requirements/PlotIsOwnerCapitalContinent.hpp"
 #include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Context/Globals.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Building.hpp"
@@ -10,7 +11,9 @@
 #include "GameCore/ImprovementInitializationParameters.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
+#include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Tag/Repository.hpp"
 #include "GameCore/Unit/Manager.hpp"
@@ -29,6 +32,18 @@ namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x238e800
 void PlotIsOwnerCapitalContinent::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x238e810
+RequirementState PlotIsOwnerCapitalContinent::TestPlot(const GameCore::Map::Plot::Instance* plot) {
+    const auto owner = plot->GetOwner();
+    if (owner == GameCore::PlayerTypes::NO_PLAYER) return RequirementState::NotMet;
+
+    const auto& player = GameCore::Context::Globals::GetPlayer(plot->GetOwner());
+    const auto hasCapital = player.GetCities().GetCapitalCity() != nullptr;
+    const auto continent = plot->GetContinentType();
+    const auto capitalContinent = player.GetCapitalContinent();
+    return hasCapital && continent != capitalContinent ? RequirementState::NotMet : RequirementState::Met;
+}
 
 // Linux XP2 RVA 0x238e7f0
 const char* PlotIsOwnerCapitalContinent::GetTypeName() {
