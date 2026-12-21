@@ -16,18 +16,27 @@ Instance::Instance() = default;
 // Linux XP2 RVA 0x26ae920
 bool Instance::AreSameOrReplacement(UnitTypes first, UnitTypes second) {
     if (first == second) return true;
-    const auto replaces = [](UnitTypes base, UnitTypes other) {
-        const auto* row = Definitions::GetUnitDefinitions().At(static_cast<uint>(base));
-        if (!row) return false;
-        for (const auto* link : row->GetReplacedByCollection()) {
+
+    const auto* firstRow = Definitions::GetUnitDefinitions().At(static_cast<uint>(first));
+    if (firstRow) {
+        for (const auto* link : firstRow->GetReplacedByCollection()) {
             if (!link) continue;
             const auto* replacement = link->GetReplacementUnitReference();
-            if (replacement && replacement->GetCollectionIndex() == static_cast<uint>(other))
+            if (replacement && replacement->GetCollectionIndex() == static_cast<uint>(second))
                 return true;
         }
-        return false;
-    };
-    return replaces(first, second) || replaces(second, first);
+    }
+
+    const auto* secondRow = Definitions::GetUnitDefinitions().At(static_cast<uint>(second));
+    if (secondRow) {
+        for (const auto* link : secondRow->GetReplacedByCollection()) {
+            if (!link) continue;
+            const auto* replacement = link->GetReplacementUnitReference();
+            if (replacement && replacement->GetCollectionIndex() == static_cast<uint>(first))
+                return true;
+        }
+    }
+    return false;
 }
 
 } // namespace GameCore::Rules::Units::Shared
