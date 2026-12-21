@@ -16,14 +16,16 @@ void CollectionPropertyBuilder<Derived, CollectionType>::ResolveReferences(
     Database::QueryPtr query(connection->Query(Derived::GetPropertySql(), -1));
     if (!query) return;
 
-    for (auto* base : bases) {
+    auto base = bases.begin();
+    const auto end = bases.end();
+    for (; base != end; ++base) {
         CollectionType values;
-        query->Bind(1, base->GetDatabaseRowId());
+        query->Bind(1, (*base)->GetDatabaseRowId());
         while (query->Step()) {
             if (const auto* value = references.AtRow(query->GetInt(0)))
                 values.push_back(value);
         }
-        Derived::AssignProperty(base, std::move(values));
+        Derived::AssignProperty(*base, std::move(values));
         query->Reset();
     }
 }
