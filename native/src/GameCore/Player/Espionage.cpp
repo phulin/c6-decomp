@@ -100,3 +100,12 @@ void Espionage::AddCounterSpyYieldAwardPerLevel(GameCore::YieldTypes eYield, int
 
 // Linux XP2 RVA 0x21d6390
 int GameCore::Player::Espionage::GetSpyCapacity() const { return m_iSpyCapacity.get(); }
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2af1f30
+void Espionage::ChangeSpyCapacity(int iDelta) {
+    m_iSpyCapacity = m_pPlayer->IsMajor() ? m_iSpyCapacity.get() + iDelta : 0;
+}
+
+} // namespace GameCore::Player

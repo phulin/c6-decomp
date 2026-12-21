@@ -1,3 +1,7 @@
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Player/Processor.hpp"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Player/Governors.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
@@ -132,6 +136,37 @@ GameCore::Player::Governors & Governors::Edit(GameCore::Player::IInstance & kPla
 // Linux XP2 RVA 0x2b0cbd0
 const int Governors::GetBaseTurnsUntilEstablished() const {
     return Context::Globals::GetParameters()->GOVERNOR_BASE_TURNS_TO_ESTABLISH();
+}
+
+// Linux XP2 RVA 0x2b099f0
+void Governors::Reset() {
+    m_iGovernorPoints = 0;
+    m_aPlayerGovernors.Clear();
+    m_iNeutralizedIndefinitely = 0;
+    m_bTitleConsidered = false;
+    m_eFavoredGovernor = GovernorTypes::NO_GOVERNOR;
+    m_iDiplomaticFavor = 0;
+    Definitions::GetGovernorDefinitions();
+    m_iMaxGovernorTitles = Definitions::GetGovernorPromotionDefinitions().size();
+}
+
+// Linux XP2 RVA 0x2b0c6e0
+void Governors::ChangeGovernorPoints(int iDelta) {
+    if (!m_pPlayer->IsMajor()) return;
+    if (iDelta > 0) {
+        m_iGovernorPoints = m_iGovernorPoints.get() + iDelta;
+        if (m_iGovernorPoints.get() > m_iMaxGovernorTitles)
+            m_iGovernorPoints = m_iMaxGovernorTitles;
+        HandleGovernorTitleMessaging();
+    }
+    Reporting::Event::Type event(0xda3ef23du);
+    Reporting::Event::Send(event, static_cast<int>(m_pPlayer->GetID()), iDelta);
+}
+
+// Linux XP2 RVA 0x2b0af40
+void Governors::SetTitleConsidered(bool bConsidered) {
+    m_bTitleConsidered = bConsidered;
+    Processor::UpdateEndTurnBlockingState(*m_pPlayer);
 }
 
 } // namespace GameCore::Player

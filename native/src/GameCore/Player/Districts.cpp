@@ -1,3 +1,8 @@
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/Feature.hpp"
+#include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/Techs.hpp"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Player/Districts.hpp"
 #include "AutoVariableString.hpp"
@@ -187,6 +192,42 @@ int Districts::GetSpecificDistrictGrantEnvoys(GameCore::DistrictTypes eDistrict)
 // Linux XP2 RVA 0x2ae2100
 bool Districts::GetDistrictCannotBeBuiltAdjacentToCity(GameCore::DistrictTypes eDistrict) const {
     return eDistrict != DistrictTypes::NO_DISTRICT && m_aDistrictCannotBeBuiltAdjacentToCity.get()[static_cast<size_t>(eDistrict)] > 0;
+}
+
+// Linux XP2 RVA 0x2ae1cd0
+void Districts::AddDistrictCreateUnit(GameCore::DistrictTypes eDistrict, GameCore::UnitTypes eUnit) {
+    const auto& units = Definitions::GetUnitDefinitions();
+    DistrictCreateUnit row;
+    row.m_eDistrict = eDistrict;
+    row.m_eUnitTypeHash = units.At(static_cast<uint>(eUnit))->GetUnitTypeHash();
+    m_aCreationUnits.edit().push_back(row);
+}
+
+// Linux XP2 RVA 0x2ae2130
+bool Districts::HasAnyRequiredFeatures() const {
+    for (const auto* feature : Definitions::GetFeatureDefinitions()) {
+        if (m_aFeatureRequiredForSpecialtyDistricts.get()[feature->GetCollectionIndex()] > 0)
+            return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2ae2240
+bool Districts::HasDistrictUnlockModifiedCivic(GameCore::DistrictTypes eDistrict) const {
+    for (const auto& row : m_aUnlockCivics.get()) {
+        if (row.m_eDistrict == eDistrict && GetPlayer().GetCulture().HasCivic(row.m_eCivic))
+            return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2ae2350
+bool Districts::HasDistrictUnlockModifiedTech(GameCore::DistrictTypes eDistrict) const {
+    for (const auto& row : m_aUnlockTechs.get()) {
+        if (row.m_eDistrict == eDistrict && GetPlayer().GetTechs().HasTech(row.m_eTechnology))
+            return true;
+    }
+    return false;
 }
 
 } // namespace GameCore::Player

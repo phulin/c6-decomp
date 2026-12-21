@@ -1,3 +1,4 @@
+#include "GameCore/Types/Functions.hpp"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Player/Bonuses.hpp"
 #include "GameCore/Player/Manager.hpp"
@@ -57,6 +58,19 @@ GameCore::Player::Bonuses & Bonuses::Edit(GameCore::Player::IInstance & kPlayer)
 GameCore::Player::Bonuses & Bonuses::operator=(const GameCore::Player::Bonuses & rhs) {
     m_iFlatBonuses = rhs.m_iFlatBonuses.get();
     return *this;
+}
+
+// Linux XP2 RVA 0x2a568b0
+int Bonuses::GetFlatBonus(GameCore::GovernmentBonusTypes eBonus) const {
+    const int index = static_cast<int>(Types::GetIndex(eBonus));
+    if (index == -1 || m_pPlayer->GetCulture().IsInAnarchy()) return 0;
+    return m_iFlatBonuses.get()[index];
+}
+
+// Linux XP2 RVA 0x2a56910
+void Bonuses::ChangeFlatBonus(GameCore::GovernmentBonusTypes eBonus, int iDelta) {
+    const int index = static_cast<int>(Types::GetIndex(eBonus));
+    if (index != -1) m_iFlatBonuses.edit()[index] += iDelta;
 }
 
 } // namespace GameCore::Player
