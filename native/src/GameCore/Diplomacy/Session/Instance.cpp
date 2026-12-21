@@ -1,5 +1,11 @@
 #include "GameCore/Diplomacy/Session/Instance.hpp"
+#include "GameCore/Diplomacy/Manager.hpp"
 #include "GameCore/Diplomacy/Statement/Instance.hpp"
+#include "GameCore/Game/Functions.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Messages/DiplomacySession.hpp"
+#include "GameCore/Messages/DiplomacyStatement.hpp"
+#include "GameCore/Messages/Manager.hpp"
 #include "GameCore/Player/Manager.hpp"
 
 namespace GameCore::Diplomacy::Session {
@@ -177,6 +183,72 @@ bool Instance::HasQueuedStatement(PlayerTypes ePlayer, DiplomacyDirection eDirec
         }
     }
     return false;
+}
+
+// Linux XP2 RVA 0x29176d0
+bool Instance::Add(Statement::Instance* pkStatement) {
+    pkStatement->SetSessionID(m_id);
+    if (pkStatement->GetInitiator() == PlayerTypes::NO_PLAYER)
+        pkStatement->SetInitiator(GetFromPlayer());
+
+    Manager::Log(pkStatement, "Adding to pending");
+    m_kPendingStatements.push_back(pkStatement);
+
+    if (pkStatement->GetFromPlayer() == Game::GetInstance().GetLocalPlayer()) {
+        Manager::Log(pkStatement, "Broadcasting");
+        Messages::DiplomacyStatement message;
+        message.Init(*pkStatement);
+        Messages::Manager::BroadcastMessage(message);
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x29177b0
+bool Instance::AddStatement(PlayerTypes eFromPlayer, Statement::Types::Type eType,
+                            const Statement::ParameterMap* pkValue) {
+    const PlayerTypes eToPlayer = eFromPlayer == m_eFromPlayer ? m_eToPlayer : m_eFromPlayer;
+    Statement::Instance* pkStatement = Manager::Create(eType, eFromPlayer, eToPlayer, nullptr);
+    if (pkValue) pkStatement->FromVariants(*pkValue);
+    return Add(pkStatement);
+}
+
+// Linux XP2 RVA 0x2917800
+bool Instance::AddResponse(PlayerTypes eFromPlayer, uint uiResponseKey,
+                           const Statement::ParameterMap*) {
+    const auto eResponseType = static_cast<Statement::ResponseTypes::Type>(uiResponseKey);
+    Statement::Instance* pkStatement;
+    if (const Statement::Instance* pkResponseStatement = GetResponseStatement(eFromPlayer)) {
+        pkStatement = pkResponseStatement->MakeResponse(eResponseType);
+    } else {
+        const PlayerTypes eToPlayer = eFromPlayer == m_eFromPlayer ? m_eToPlayer : m_eFromPlayer;
+        pkStatement = Manager::Create(Statement::Types::Type::RESPONSE, eFromPlayer, eToPlayer, nullptr);
+        pkStatement->SetResponseType(eResponseType);
+    }
+    return Add(pkStatement);
+}
+
+// Linux XP2 RVA 0x2917910
+bool Instance::AddCommand(CommandTypes::Type eCommand, PlayerTypes eFromPlayer,
+                          const Statement::ParameterMap*) {
+    Messages::DiplomacySession message(m_id, eCommand, eFromPlayer);
+    Messages::Manager::BroadcastMessage(message);
+    return true;
+}
+
+// Linux XP2 RVA 0x2917ac0
+bool Instance::ProcessQueue() {
+    if (m_kQueuedStatements.size() != 0) {
+        Statement::Instance* pkStatement = m_kQueuedStatements.front();
+        Manager::Log(pkStatement, "Processing Queued Statement");
+        m_kQueuedStatements.pop_front();
+        Process(pkStatement);
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2917b30
+void Instance::Close(PlayerTypes eFromPlayer) {
+    AddCommand(CommandTypes::Type::CLOSE, eFromPlayer, nullptr);
 }
 
 } // namespace GameCore::Diplomacy::Session
