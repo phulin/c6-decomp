@@ -35,7 +35,7 @@ const char* PlayerHasGoldenHordeVictory::GetTypeName() {
 bool PlayerHasGoldenHordeVictory::OnInitialize(const RequirementParameters& parameters) {
     m_OnGameTurnIncrementedEventHandle = parameters.GameEffects.GetSignals().OnGameTurnStarted.Subscribe(
         // Linux XP2 RVA 0x2402400
-        [this](unsigned int) {
+        [this](const int&) {
             OnGameTurnStarted();
         });
     return true;
@@ -80,19 +80,21 @@ int PlayerHasGoldenHordeVictory::GetPlayerScore(const GameCore::Player::Instance
 void PlayerHasGoldenHordeVictory::FilterByHighestScore(PlayerScoreVec& scores) const {
     const auto best = std::max_element(scores.begin(), scores.end(),
         // Linux XP2 RVA 0x23f8fe0
-        [](const auto& a, const auto& b) { return std::get<1>(a) < std::get<1>(b); });
+        [](const PlayerScoreVec::value_type& a, const PlayerScoreVec::value_type& b) {
+            return std::get<1>(a) < std::get<1>(b);
+        });
     if (best == scores.end()) return;
     const int high = std::get<1>(*best);
     scores.erase(std::remove_if(scores.begin(), scores.end(),
         // Linux XP2 RVA 0x2402440
-        [&high](const auto& row) { return std::get<1>(row) != high; }), scores.end());
+        [&high](PlayerScoreVec::value_type& row) { return std::get<1>(row) != high; }), scores.end());
 }
 
 // Linux XP2 RVA 0x2382580
 bool PlayerHasGoldenHordeVictory::ContainsPlayer(PlayerScoreVec& scores, GameCore::PlayerTypes player) const {
     return std::any_of(scores.begin(), scores.end(),
         // Linux XP2 RVA 0x2402450
-        [player](const auto& row) { return std::get<0>(row)->GetID() == player; });
+        [player](const PlayerScoreVec::value_type& row) { return std::get<0>(row)->GetID() == player; });
 }
 
 // Linux XP2 RVA 0x23823f0
@@ -102,7 +104,7 @@ void PlayerHasGoldenHordeVictory::CalculatePoints(PlayerScoreVec& points,
     scores.reserve(players.size());
     std::transform(players.begin(), players.end(), std::back_inserter(scores),
         // Linux XP2 RVA 0x2402470
-        [&metric](auto* player) { return std::make_tuple(player, metric(player)); });
+        [&metric](GameCore::Player::Instance* player) { return std::make_tuple(player, metric(player)); });
     AwardPoints(points, scores);
 }
 
@@ -111,11 +113,15 @@ void PlayerHasGoldenHordeVictory::AwardPoints(PlayerScoreVec& points,
     PlayerScoreVec& scores) const {
     std::for_each(scores.begin(), scores.end(),
         // Linux XP2 RVA 0x2402490
-        [&points](const auto& row) {
+        [&points](PlayerScoreVec::value_type& row) {
             const auto it = std::find_if(points.begin(), points.end(),
                 // Linux XP2 RVA 0x2402530
-                [&row](const auto& other) { return std::get<0>(other) == std::get<0>(row); });
-            if (it == points.end()) points.push_back(row);
+                [&row](const PlayerScoreVec::value_type& other) {
+                    return std::get<0>(other) == std::get<0>(row);
+                });
+            if (it == points.end()) {
+                points.push_back(std::make_tuple(std::get<0>(row), std::get<1>(row)));
+            }
             else std::get<1>(*it) = static_cast<int>(static_cast<unsigned>(std::get<1>(*it)) + std::get<1>(row));
         });
 }
