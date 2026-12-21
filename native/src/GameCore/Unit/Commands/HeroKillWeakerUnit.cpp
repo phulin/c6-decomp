@@ -12,6 +12,7 @@
 #include "GameCore/Unit/Commands/Request.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Operations/Fortify.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Commands {
 
@@ -27,12 +28,16 @@ void HeroKillWeakerUnit::Register() {
 
 // Linux XP2 RVA 0x2d874a0
 HeroKillWeakerUnit* HeroKillWeakerUnit::Create() {
-    return new HeroKillWeakerUnit();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Hero_KillWeakerUnit.cpp",
+        37, 51, 0) HeroKillWeakerUnit();
 }
 
 // Linux XP2 RVA 0x2d87c80
 SharedParameters::InstanceRef HeroKillWeakerUnit::MakeParameters() const {
-    return SharedParameters::InstanceRef(new ClassParameters());
+    return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Hero_KillWeakerUnit.cpp",
+        196, 51, 0) ClassParameters());
 }
 
 // Linux XP2 RVA 0x2d87ec0
