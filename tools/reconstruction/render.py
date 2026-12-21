@@ -290,6 +290,7 @@ def _render(record, records, problems, parents, anonymous):
     # DWARF preserves access levels but omits the friendship that lets
     # these callers use their collaborators' nonpublic members.
     friends = {
+        "GameCore::Unit::Archaeology": [("GameCore::Cache::Unit::Archaeology", "0x27fccc0")],
         "GameCore::City::Citizens": [("GameCore::Cache::City::Citizens", "0x2710420")],
         "GameCore::Cache::Map::Player::Visibility::Instance": [("Manager", "0x27f5710")],
         "GameCore::Map::Plot::CityAttributes": [
@@ -472,6 +473,11 @@ def _render(record, records, problems, parents, anonymous):
     for (visibility, decl), addresses in methods.items():
         markers = "".join(f"// XP2 declaration {address:#x}\n" for address in sorted(addresses))
         decl = re.sub(r"typename (\w+::\*)", r"\1", decl)
+        if (owner in ("GameCore::Lua::ScopedInstance", "GameCore::Lua::ScopedVirtualInstance")
+                and decl == "static InstanceType * GetInstance(lua_State * L, int idx, bool bErrorOnFail);"):
+            problems.append(dict(name=owner, reason="inferred Lua instance error flag default",
+                                 witness="0x2ca2f60, 0x2ca2fb0"))
+            decl = decl.replace("bool bErrorOnFail", "bool bErrorOnFail = true")
         # XP2 value-initializes these two stateless factory families before
         # calling their constructors. An out-of-class default suppresses that
         # initial zero store. Keep the default on the first declaration.
