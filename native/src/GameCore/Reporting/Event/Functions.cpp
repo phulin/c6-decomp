@@ -31,14 +31,16 @@ bool IsSuspended() {
 
 // Linux XP2 RVA 0x2d491a0
 void AddID(const Player::ComponentID& id, ParameterMap& parameters) {
-    uint key;
-    if (id.GetType() == Player::ComponentID::UNIT) key = 0xf0548bb7;
-    else if (id.GetType() == Player::ComponentID::CITY) key = 0x23739f42;
-    else if (id.GetType() == Player::ComponentID::DISTRICT) key = 0xf343dc5a;
-    else if (id.GetType() == Player::ComponentID::PLAYER_NOTIFICATION) key = 0xeab69e5a;
-    else if (id.GetType() == Player::ComponentID::FORMATION) key = 0xb4f9542d;
-    else return;
-    parameters.SetVariant(key, id, ::Data::VariantValueType(0x400), 0x1000000);
+    if (id.GetType() == Player::ComponentID::UNIT)
+        parameters.SetVariant(0xf0548bb7, id, ::Data::VariantValueType(0x400), 0x1000000);
+    else if (id.GetType() == Player::ComponentID::CITY)
+        parameters.SetVariant(0x23739f42, id, ::Data::VariantValueType(0x400), 0x1000000);
+    else if (id.GetType() == Player::ComponentID::DISTRICT)
+        parameters.SetVariant(0xf343dc5a, id, ::Data::VariantValueType(0x400), 0x1000000);
+    else if (id.GetType() == Player::ComponentID::PLAYER_NOTIFICATION)
+        parameters.SetVariant(0xeab69e5a, id, ::Data::VariantValueType(0x400), 0x1000000);
+    else if (id.GetType() == Player::ComponentID::FORMATION)
+        parameters.SetVariant(0xb4f9542d, id, ::Data::VariantValueType(0x400), 0x1000000);
 }
 
 // Linux XP2 RVA 0x2d49230
@@ -59,7 +61,7 @@ void AddIDs(const Player::ComponentID& first, const Player::ComponentID& second,
         district = 0x8444eccc;
     } else if (first.GetType() == ID::PLAYER_NOTIFICATION) {
         parameters.SetVariant(0xeab69e5a, first, type, 0x1000000);
-    } else if (first.GetType() == ID::GOVERNOR) {
+    } else if (first.GetType() == ID::IMPROVEMENT) {
         parameters.SetVariant(0x064207e2, first, type, 0x1000000);
     }
     if (second.GetType() == ID::UNIT) parameters.SetVariant(unit, second, type, 0x1000000);
