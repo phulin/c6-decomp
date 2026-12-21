@@ -7,6 +7,8 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Difficulty.hpp"
 #include "GameCore/Game/Eras.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Stats.hpp"
