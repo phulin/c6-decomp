@@ -18,6 +18,7 @@
 #include "Localization/String.hpp"
 #include "GameCore/Unit/Operations/ResultsType.hpp"
 #include "GameCore/Map/Area/Instance.hpp"
+#include "GameCore/Map/Continent/Instance.hpp"
 #include "GameCore/Definition/Feature.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Map/Terrain/Manager.hpp"
@@ -157,6 +158,29 @@ void Builder::SetTerrainType(Map::Plot::Instance * pkPlot, TerrainTypes eNewValu
     if (Context::Globals::GetMap()->GetPlayerVisibility().AreVisibilityUpdateMessagesDisabled()) return;
     Reporting::Event::Send(Reporting::Event::Type(0x13ae3a55), pkPlot->GetLocation(), static_cast<int>(eNewValue));
     Rules::Appeal::Get().Update(pkPlot->GetLocation());
+}
+
+// Linux XP2 RVA 0x2d159f0
+void Builder::SetContinentType(Map::Plot::Instance * pkPlot, ContinentTypes eType) {
+    if (pkPlot->IsWater() && !pkPlot->IsLake()) {
+        pkPlot->m_kConstants.m_eContinentType = ContinentTypes{-1};
+        return;
+    }
+
+    pkPlot->m_kConstants.m_eContinentType = eType;
+    auto * pkContinent = Context::Globals::EditMap()->AddContinentInUse(eType);
+    if (!pkContinent) return;
+
+    auto boundaries = pkContinent->GetBoundaries();
+    if (boundaries.m_iWestEdge == -1 || pkPlot->GetX() < boundaries.m_iWestEdge)
+        boundaries.m_iWestEdge = pkPlot->GetX();
+    if (boundaries.m_iEastEdge == -1 || pkPlot->GetX() > boundaries.m_iEastEdge)
+        boundaries.m_iEastEdge = pkPlot->GetX();
+    if (boundaries.m_iSouthEdge == -1 || pkPlot->GetY() < boundaries.m_iSouthEdge)
+        boundaries.m_iSouthEdge = pkPlot->GetY();
+    if (boundaries.m_iNorthEdge == -1 || pkPlot->GetY() > boundaries.m_iNorthEdge)
+        boundaries.m_iNorthEdge = pkPlot->GetY();
+    pkContinent->SetBoundaries(boundaries);
 }
 
 // Linux XP2 RVA 0x2d16df0
