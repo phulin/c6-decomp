@@ -2,6 +2,8 @@
 
 #include "Data/VariantContainer.hpp"
 
+namespace Serialization { class IStream; }
+
 namespace Data {
 
 class TypedVariantManager;
@@ -15,6 +17,8 @@ public:
     ~TypedVariantKeyedContainer() override;
     // XP2 declaration 0x27bde40
     virtual TypedVariantManager* GetManager();
+    // XP2 PLT 0x1f927b0. ExecuteScript reads with a null manager.
+    void Unserialize(::Serialization::IStream&, TypedVariantManager*);
 };
 
 static_assert(sizeof(TypedVariantKeyedContainer) == 0x28);
