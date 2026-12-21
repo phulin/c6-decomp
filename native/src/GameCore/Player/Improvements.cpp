@@ -1,8 +1,16 @@
-#include "GameCore/ParentPtr.inl"
-#include "GameCore/Player/ComponentID.hpp"
 #include "FAutoVariableAccess.inl"
-#include "FAutoVariableDestructor.inl"
 #include "GameCore/Player/Improvements.hpp"
+#include "GameCore/ParentPtr.inl"
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2b1d570
+const GameCore::Player::Instance & Improvements::GetPlayer() const { return *m_pPlayer; }
+
+} // namespace GameCore::Player
+
+#include "GameCore/Player/ComponentID.hpp"
+#include "FAutoVariableDestructor.inl"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -23,13 +31,6 @@
 #include "GameCore/Unit/Operations/Fortify.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Operations/Pillage.hpp"
-
-namespace GameCore::Player {
-
-// Linux XP2 RVA 0x2b1d570
-const GameCore::Player::Instance & Improvements::GetPlayer() const { return *m_pPlayer; }
-
-} // namespace GameCore::Player
 
 namespace GameCore::Player {
 
@@ -61,10 +62,11 @@ void Improvements::Initialize(GameCore::Player::Instance * player) {
 void Improvements::AddImprovement(int iPlotID) {
     if (iPlotID < 0) return;
     const auto& plots = m_aiImprovements.get();
+    bool found = false;
     for (size_t i = 0; i < plots.size(); ++i) {
-        if (plots[i] == iPlotID) return;
+        if (plots[i] == iPlotID) found = true;
     }
-    m_aiImprovements.edit().push_back(iPlotID);
+    if (!found) m_aiImprovements.edit().push_back(iPlotID);
 }
 
 // Linux XP2 RVA 0x2b1d090
