@@ -544,3 +544,46 @@ void Plot::Instance::SetFeatureLayoutIndex(int iIndex) {
 }
 
 } // namespace GameCore::Map
+
+namespace GameCore::Map::Plot {
+
+// Linux XP2 RVA 0x2bca020
+void Instance::GetRiverInfo(GameCore::Map::Reflection::RiverInfo1 * pkDest) const {
+    if (!pkDest) return;
+    pkDest->m_eRiverEFlowDirection = m_kConstants.m_eRiverEFlowDirection;
+    pkDest->m_eRiverSEFlowDirection = m_kConstants.m_eRiverSEFlowDirection;
+    pkDest->m_eRiverSWFlowDirection = m_kConstants.m_eRiverSWFlowDirection;
+    pkDest->m_eRiverWFlowDirection = -1;
+    pkDest->m_eRiverNWFlowDirection = -1;
+    pkDest->m_eRiverNEFlowDirection = -1;
+    pkDest->m_iRiverCrossingCount = m_kConstants.m_iRiverCrossingCount;
+    pkDest->m_cRiverCrossing = m_kConstants.m_cRiverCrossing;
+    pkDest->m_bWOfRiver = m_kConstants.m_bWOfRiver;
+    pkDest->m_bNWOfRiver = m_kConstants.m_bNWOfRiver;
+    pkDest->m_bNEOfRiver = m_kConstants.m_bNEOfRiver;
+    pkDest->m_bEOfRiver = false;
+    pkDest->m_bSEOfRiver = false;
+    pkDest->m_bSWOfRiver = false;
+}
+
+// Linux XP2 RVA 0x2bc9830
+bool Instance::IsAdjacentToArea(int iAreaID) const {
+    for (int d = 0; d < 6; ++d) {
+        const auto* plot = Context::Globals::GetMap()->GetAdjacentPlot(
+            m_kConstants.m_iX, m_kConstants.m_iY, DirectionTypes{d});
+        if (plot && plot->GetArea()->GetID() == iAreaID) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2bca350
+bool Instance::IsAdjacentOwned() const {
+    for (int d = 0; d < 6; ++d) {
+        const auto* plot = Context::Globals::GetMap()->GetAdjacentPlot(
+            m_kConstants.m_iX, m_kConstants.m_iY, DirectionTypes{d});
+        if (plot && plot->GetOwner() != PlayerTypes{-1}) return true;
+    }
+    return false;
+}
+
+} // namespace GameCore::Map::Plot

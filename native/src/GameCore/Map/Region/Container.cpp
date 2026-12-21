@@ -1,3 +1,5 @@
+#include "RecycledIDContainer.inl"
+#include "Types/Vector.inl"
 #include "GameCore/Map/Region/Container.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Map/Instance.hpp"
@@ -87,3 +89,49 @@ void Region::Container::Initialize() {
 }
 
 } // namespace GameCore::Map
+
+namespace GameCore::Map::Region {
+
+// Linux XP2 RVA 0x2d098b0
+Container::Container(Map::Instance* map) : m_map(map) {
+    Initialize();
+}
+
+// Linux XP2 RVA 0x2d09940
+void Container::Uninitialize() {
+    for (auto& region : m_regions) region.Uninitialize();
+    for (auto& point : m_chokepoints) point.Uninitialize();
+    Clear();
+}
+
+// Linux XP2 RVA 0x2d09a50
+int Container::GetCountOfSize(int iPlotCount, bool bSkipCheckpoints) const {
+    int count = 0;
+    for (auto region : m_regions)
+        if (region.GetPlotCount() >= iPlotCount) ++count;
+    return count;
+}
+
+// Linux XP2 RVA 0x2d09a30
+void Container::Clear() {
+    m_regions.Clear();
+    m_chokepoints.Clear();
+}
+
+// Linux XP2 RVA 0x2d09b30
+GameCore::Map::Region::Instance * Container::Add() {
+    Instance* entry = nullptr;
+    const auto id = m_regions.Add(&entry);
+    entry->SetID(id);
+    return entry;
+}
+
+// Linux XP2 RVA 0x2d09b90
+GameCore::Map::Region::Chokepoint * Container::AddChokepoint() {
+    Chokepoint* entry = nullptr;
+    const auto id = m_chokepoints.Add(&entry);
+    entry->SetID(id);
+    return entry;
+}
+
+} // namespace GameCore::Map::Region

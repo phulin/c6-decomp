@@ -125,3 +125,9 @@ void Territory::Instance::SetName(const Localization::String & szName) {
 }
 
 } // namespace GameCore::Map
+
+namespace GameCore::Map::Territory {
+
+void Instance::SetID(int id) { m_iID = id; }
+
+} // namespace GameCore::Map::Territory

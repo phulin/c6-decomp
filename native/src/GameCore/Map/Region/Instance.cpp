@@ -1,3 +1,4 @@
+#include "Types/Vector.inl"
 #include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Map/Region/RegionSplitter.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
@@ -72,3 +73,14 @@ GameCore::IDType Region::Instance::GetLink(uint link) const {
 }
 
 } // namespace GameCore::Map
+
+namespace GameCore::Map::Region {
+
+// Linux XP2 RVA 0x2d02980
+Instance::Instance() : m_plotCount(0), m_chokepoint(false), m_area(~0u), m_eContinentType(ContinentTypes{-1}) {
+    m_joinedRegions.reserve(4);
+}
+
+void Instance::SetID(IDType id) { m_id = id; }
+
+} // namespace GameCore::Map::Region

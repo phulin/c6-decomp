@@ -1,3 +1,4 @@
+#include "RecycledIDContainer.inl"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Cache/Map/Instance.hpp"
 #include "GameCore/Cache/Map/Plot/Instance.hpp"
@@ -87,3 +88,38 @@ GameCore::Map::Area::Instance * Area::Container::Next(int * pIterIdx, bool bRev)
 }
 
 } // namespace GameCore::Map
+
+namespace GameCore::Map::Area {
+
+// Linux XP2 RVA 0x2cec7f0
+GameCore::Map::Area::Instance * Container::Add() {
+    Instance* entry = nullptr;
+    const auto id = m_kAreas.Add(&entry);
+    entry->SetID(id);
+    return entry;
+}
+
+// Linux XP2 RVA 0x2cec5c0
+int Container::GetLandCount() const {
+    int count = 0;
+    for (auto it = m_kAreas.Begin(); it != m_kAreas.End(); ++it)
+        if (!(*it).IsWater()) ++count;
+    return count;
+}
+
+// Linux XP2 RVA 0x2cec8b0
+const GameCore::Map::Area::Instance * Container::FindBiggestArea(bool bWater) const {
+    const Instance* largest = nullptr;
+    int size = 0;
+    for (auto it = m_kAreas.Begin(); it != m_kAreas.End(); ++it) {
+        if ((*it).IsWater() != bWater) continue;
+        const int plots = (*it).GetPlotCount();
+        if (plots > size) {
+            size = plots;
+            largest = &*it;
+        }
+    }
+    return largest;
+}
+
+} // namespace GameCore::Map::Area
