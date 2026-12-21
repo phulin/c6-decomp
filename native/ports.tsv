@@ -19481,6 +19481,7 @@ rva	output	evidence	linkage
 0x27e3600	src/GameCore/Player/Instance.cpp	native	_ZNK8GameCore6Player8Instance19GetCulturalIdentityEv
 0x27e3610	src/GameCore/Player/Congress.cpp	native	_ZNK8GameCore6Player8Congress34GetDiplomaticFavorEnteringCongressEv
 0x27e36e0	src/GameCore/Cache/Player/Manager.cpp	native	_ZN8GameCore5Cache6Player7ManagerC2Ev
+0x27e3910	src/GameCore/Cache/Player/Manager.cpp	native	_ZN8GameCore5Cache6Player7Manager10ClearListsEv
 0x27e3ce0	src/GameCore/Cache/Player/Manager.cpp	native	_ZN8GameCore5Cache6Player7Manager12UninitializeEv
 0x27e42e0	src/GameCore/Cache/Player/Manager.cpp	native	_ZN8GameCore5Cache6Player7Manager11GetInstanceEv
 0x27e55e0	src/GameCore/Cache/Player/Religion.cpp	source	_ZN8GameCore5Cache6Player8ReligionC2EPNS1_8InstanceE
