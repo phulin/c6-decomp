@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Techs.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
@@ -33,7 +34,11 @@ void AdjustPlayerRandomTechnologyBoostGoodyHut::GetTypeInfo(GameEffects::TypeInf
 bool AdjustPlayerRandomTechnologyBoostGoodyHut::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);
     m_Amount = args.GetNumericValue("Amount", 0).AsInt();
-    m_eSource = GameCore::BoostSource(args.GetStringValue("Source", "") == "CAPTURED_CITY" ? 7 : 1);
+    m_eSource = GameCore::BoostSource(1);
+    const auto source = args.GetStringValue("Source", "");
+    if (source == "CAPTURED_CITY") {
+        m_eSource = GameCore::BoostSource(7);
+    }
     return true;
 }
 
