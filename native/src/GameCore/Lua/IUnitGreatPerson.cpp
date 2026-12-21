@@ -47,12 +47,12 @@ int32 IUnitGreatPerson::lGetActionCharges(lua_State* L) {
 // Linux XP2 RVA 0x2ce4720
 int32 IUnitGreatPerson::lGetIndividualHash(lua_State* L) {
     const auto* person = GetInstance(L, 1, true);
-    int hash = -1;
     if (person->IsGreatPerson()) {
         const auto& definitions = Definitions::GetGreatPersonIndividualDefinitions();
-        hash = static_cast<int>(definitions.Find(static_cast<unsigned>(person->GetIndividual()))->GetTypeHash());
+        lua_pushinteger(L, static_cast<int>(definitions.Find(static_cast<unsigned>(person->GetIndividual()))->GetTypeHash()));
+    } else {
+        lua_pushinteger(L, -1);
     }
-    lua_pushinteger(L, hash);
     return 1;
 }
 
