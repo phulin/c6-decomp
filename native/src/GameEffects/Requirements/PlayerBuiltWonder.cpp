@@ -3,7 +3,12 @@
 #include "GameCore/City/Buildings.hpp"
 #include "GameCore/City/Culture.hpp"
 #include "GameCore/City/Instance.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definitions/GetBuildingDefinitions.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Player/EventManager.hpp"
@@ -34,6 +39,22 @@ const char* PlayerBuiltWonder::GetTypeName() {
     return "REQUIREMENT_PLAYER_BUILT_WONDER";
 }
 
+// Linux XP2 RVA 0x237c070
+bool PlayerBuiltWonder::OnInitialize(const GameEffects::RequirementParameters& parameters) {
+    GameEffects::ArgumentProcessor args(parameters);
+    m_WonderRatio = args.GetNumericValue("WonderRatio", FixedPointT<8>(0)).AsFloat();
+
+    auto& gameEvents = parameters.GameEffects.GetSignals();
+    m_OnBuildingConstructedHandle = gameEvents.OnBuildingConstructed.Subscribe(
+        // Linux XP2 RVA 0x2400070
+        [this](GameCore::City::Instance* city, GameCore::BuildingTypes building, int count, bool) {
+            if (city && static_cast<char>(count) &&
+                GameCore::Definitions::GetBuildingDefinitions().At(static_cast<unsigned>(building))->IsIsWonder())
+                OnBuildingCompleted(city, building, false);
+        });
+    return true;
+}
+
 // Linux XP2 RVA 0x237c220
 RequirementState PlayerBuiltWonder::Test() {
     auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
@@ -48,6 +69,16 @@ RequirementState PlayerBuiltWonder::Test() {
         }
     }
     return RequirementState::NotMet;
+}
+
+// Linux XP2 RVA 0x237c2d0
+void PlayerBuiltWonder::OnBuildingCompleted(
+    const GameCore::City::Instance* city,
+    GameCore::BuildingTypes,
+    bool) {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    if (context->GetID() == city->GetOwner() || subject->GetID() == city->GetOwner()) Invalidate();
 }
 
 } // namespace GameEffects::Requirements
