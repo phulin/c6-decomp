@@ -9,7 +9,13 @@
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Definition/Civic.hpp"
+#include "GameCore/Definition/CivicPrereq.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
 #include "GameCore/Player/Stats.hpp"
+#include "CivicTypesSet.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/RequirementParameters.hpp"
@@ -28,6 +34,55 @@ const char * PlayerHasCivic::GetTypeName() { return "REQUIREMENT_PLAYER_HAS_CIVI
 
 // Linux XP2 RVA 0x237fca0
 void PlayerHasCivic::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x237fcb0
+bool PlayerHasCivic::OnInitialize(const GameEffects::RequirementParameters & parameters) {
+    const GameEffects::ArgumentProcessor args(parameters);
+    const auto * view = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (!view) return false;
+    m_PlayerId = view->GetPlayerId();
+    m_eCivic = GameCore::CivicTypes(args.GetDefinitionIndex(
+        "CivicType", GameCore::Definitions::GetCivicDefinitions(), UINT32_MAX));
+    if (m_eCivic != GameCore::CivicTypes::NO_CIVIC && m_PlayerId != GameCore::PlayerTypes::NO_PLAYER) {
+        m_OnCivicCompletedEventHandle = parameters.GameEffects.GetSignals().OnCivicCulturevated.Subscribe(
+            // Linux XP2 RVA 0x2401310
+            [this](GameCore::Player::Instance * player, GameCore::CivicTypes eCivic) {
+                OnCivicCompleted(player, eCivic);
+            });
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x237fe00
+bool PlayerHasCivic::GetProgress(int & current, int & total) const {
+    if (m_PlayerId == GameCore::PlayerTypes::NO_PLAYER || m_eCivic == GameCore::CivicTypes::NO_CIVIC)
+        return false;
+    total = 0;
+    current = 0;
+    const auto & player = GameCore::Context::Globals::GetPlayerManager().GetPlayer(m_PlayerId);
+    const auto & culture = player.GetCulture();
+    CivicTypesSet seen;
+    std::function<void(GameCore::CivicTypes)> visit =
+    // Linux XP2 RVA 0x2401410
+    [&seen, &total, &culture, &current, &visit](GameCore::CivicTypes civic) {
+        seen.insert(civic);
+        total += culture.GetCultureCost(civic);
+        current += culture.GetCulturalProgress(civic).AsInt();
+        const auto * definition = GameCore::Definitions::GetCivicDefinitions().At(
+            static_cast<unsigned int>(civic));
+        if (!definition) return;
+        const auto & prerequisites = definition->GetPrereqCivicCollection();
+        auto it = prerequisites.begin();
+        const auto end = prerequisites.end();
+        for (; it != end; ++it) {
+            const auto prerequisite = (*it)->GetPrereqCivicReference()->GetCollectionIndex();
+            const auto prerequisiteCivic = static_cast<GameCore::CivicTypes>(prerequisite);
+            if (seen.find(prerequisiteCivic) == seen.end()) visit(prerequisiteCivic);
+        }
+    };
+    visit(m_eCivic);
+    return true;
+}
 
 // Linux XP2 RVA 0x2380150
 // Linux XP2 RVA 0x23801b0
