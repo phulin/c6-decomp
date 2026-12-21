@@ -48,25 +48,41 @@ void PlotAdjacentFriendlyUnitTypeMatches::GetTypeInfo(GameEffects::TypeInfo& inf
 RequirementState PlotAdjacentFriendlyUnitTypeMatches::Test() {
     const auto* plot = GetSubject()->QueryInterface<IPlotInterface>();
     const auto* player = CascadeQueryInterface<IPlayerInterface>();
-    if (!plot || !player) return RequirementState::NotMet;
-    const auto center = plot->GetPlotLocation();
-    if (!center.IsValid()) return RequirementState::NotMet;
-    const auto observer = player->GetPlayerId();
-    const auto* map = GameCore::Context::Globals::GetMap();
-    if (!map) return RequirementState::NotMet;
-    const auto& units = map->GetUnits();
-    const int layers = units.GetLayerCount();
-    for (int direction = m_bIncludeCenter ? -1 : 0; direction < 6; ++direction) {
-        const auto* adjacent = direction < 0 ? nullptr :
-            map->GetAdjacentPlot(center, static_cast<GameCore::DirectionTypes>(direction));
-        if (direction >= 0 && !adjacent) continue;
-        for (int layer = 0; layer < layers; ++layer) {
-            const auto& ids = adjacent ? units.GetUnitsByIndex(adjacent->GetLocation(), layer)
-                                       : units.GetUnitsByIndex(center, layer);
-            for (auto id = ids.begin(); id != ids.end(); ++id) {
-                if (!id->IsValid()) continue;
-                const auto* unit = GameCore::Unit::CManager::GetUnit(*id);
-                if (unit && TestUnit(observer, unit)) return RequirementState::Met;
+    if (plot && player) {
+        const auto center = plot->GetPlotLocation();
+        if (center.IsValid()) {
+            const auto observer = player->GetPlayerId();
+            const auto* map = GameCore::Context::Globals::GetMap();
+            if (map) {
+                const auto& units = map->GetUnits();
+                const int layers = units.GetLayerCount();
+
+                if (m_bIncludeCenter) {
+                    for (int layer = 0; layer < layers; ++layer) {
+                        const auto& ids = units.GetUnitsByIndex(center, layer);
+                        for (auto id = ids.begin(); id != ids.end(); ++id) {
+                            if (!id->IsValid()) continue;
+                            const auto* unit = GameCore::Unit::CManager::GetUnit(*id);
+                            if (unit && TestUnit(observer, unit))
+                                return RequirementState::Met;
+                        }
+                    }
+                }
+
+                for (int direction = 0; direction < 6; ++direction) {
+                    const auto* adjacent = map->GetAdjacentPlot(
+                        center, static_cast<GameCore::DirectionTypes>(direction));
+                    if (!adjacent) continue;
+                    for (int layer = 0; layer < layers; ++layer) {
+                        const auto& ids = units.GetUnitsByIndex(adjacent->GetLocation(), layer);
+                        for (auto id = ids.begin(); id != ids.end(); ++id) {
+                            if (!id->IsValid()) continue;
+                            const auto* unit = GameCore::Unit::CManager::GetUnit(*id);
+                            if (unit && TestUnit(observer, unit))
+                                return RequirementState::Met;
+                        }
+                    }
+                }
             }
         }
     }
