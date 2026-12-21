@@ -185,19 +185,19 @@ const char* Instance::GetCivilizationTypeName(bool bReturnUnresolvedTypes) const
 // Linux XP2 RVA 0x28eb1d0
 const char* Instance::GetCivilizationDescription() const {
     const char* description = m_pkVariants->GetVariant(Key_CivilizationDescription);
-    return description ? description : "UNDEFINED";
+    return description ? description : "";
 }
 
 // Linux XP2 RVA 0x28eb220
 const char* Instance::GetCivilizationShortDescription() const {
     const char* description = m_pkVariants->GetVariant(Key_CivilizationShortDescription);
-    return description ? description : "UNDEFINED";
+    return description ? description : "";
 }
 
 // Linux XP2 RVA 0x28eb270
 const char* Instance::GetCivilizationAdjective() const {
     const char* adjective = m_pkVariants->GetVariant(Key_CivilizationAdjective);
-    return adjective ? adjective : "UNDEFINED";
+    return adjective ? adjective : "";
 }
 
 // Linux XP2 RVA 0x28eb2c0
@@ -261,7 +261,7 @@ void Instance::SetTeam(TeamTypes eTeam) {
 // Linux XP2 RVA 0x28ebd50
 const char* Instance::GetNickName() const {
     const char* nickname = m_pkVariants->GetVariant(Key_NickName);
-    return nickname ? nickname : "UNDEFINED";
+    return nickname ? nickname : "";
 }
 
 // Linux XP2 RVA 0x28ebda0
