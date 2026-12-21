@@ -31,5 +31,14 @@ layouts](../../docs/templates/eastl/VectorBase.md) with an empty allocator,
 32-bit container sizes and uncached lists. The XP2 hash map of two unsigned
 integers occupies 40 bytes (DWARF DIE `0x80d60`). These checks establish
 specific layout matches. The original EASTL revision remains unknown.
+
+Run the installer again for a cache created before the vector correction.
+After verifying and extracting the archive, it changes the iterator
+`erase` overloads of `vector` and `vector_map` to take mutable iterators. The XP2 forward overloads at
+`0x21dff10` and `0x27cba80` and the reverse overload at `0x2829a70` use
+those parameter types. The reverse overloads call the forward ones.
+The XP2 map wrapper at `0x27f7600` passes a mutable pair pointer.
+This only affects the native reconstruction's copy of EASTL.
+
 `EastlHashes.hpp` supplies declarations for the XP2 hash operators that
 the public release lacks. Their bodies remain pending.

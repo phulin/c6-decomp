@@ -10,6 +10,21 @@ INCLUDE = CACHE / f"EASTL-{VERSION}/include"
 SHA256 = "ef837d508c84322db6a329d9bbd9c41481c6e38cf35ea058a8e5a17a82d59dd7"
 
 
+def xp2_vector(header):
+    """XP2 exports mutable iterator overloads of vector and vector_map erase."""
+    text = header.read_text()
+    # e.g. CivicTypes at 0x21dff10 and 0x27cba80, reversed TechTypes at
+    # 0x2829a70. The reverse overloads delegate to the forward overloads.
+    for iterator in ("iterator", "reverse_iterator"):
+        for args in ("{} position", "{} first, {} last"):
+            signature = "erase(" + args.format(iterator, iterator) + ")"
+            original = signature.replace(iterator, "const_" + iterator)
+            if text.count(original) != 2:  # declaration and definition
+                raise ValueError(f"Unexpected EASTL vector signature: {original}")
+            text = text.replace(original, signature)
+    header.write_text(text)
+
+
 def eastl_flags(build, include=INCLUDE):
     include = include.absolute()
     if not (include / "EASTL/internal/config.h").is_file():
@@ -40,4 +55,6 @@ if __name__ == "__main__":
         raise SystemExit(f"Wrong SHA-256 for {archive}")
     with tarfile.open(archive) as source:
         source.extractall(CACHE, filter="data")
+    for header in ("vector.h", "vector_map.h"):
+        xp2_vector(INCLUDE / "EASTL" / header)
     print(INCLUDE)
