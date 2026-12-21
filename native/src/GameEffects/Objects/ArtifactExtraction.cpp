@@ -2,6 +2,7 @@
 #include "Types/Functions.hpp"
 #include "GameCore/TPlotCoord2.inl"
 #include <functional>
+#include <sstream>
 #include "Types/guid_t.hpp"
 #include "GameEffects/Objects/ArtifactExtraction.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -40,6 +41,18 @@ GameEffects::ModifierObjectTypeId ArtifactExtraction::GetTypeId() const {
     return {0x3cdd3a5c, 0x1ded, 0x4be9, {0xbf, 0xb5, 0x3e, 0x5c, 0x99, 0x1a, 0x22, 0xbb}};
 }
 
+// Linux XP2 RVA 0x2372520
+std::string ArtifactExtraction::GetName() const {
+    return "Artifact Extraction";
+}
+
+// Linux XP2 RVA 0x2372650
+std::string ArtifactExtraction::ToString() const {
+    std::stringstream stream;
+    stream << ArtifactExtraction::GetName();
+    return stream.str();
+}
+
 // Linux XP2 RVA 0x2372560
 IModifierObjectInterface* ArtifactExtraction::QueryInterface(const ModifierObjectTypeId& type, bool report) {
     if (type == IPlotInterface::GetInterfaceTypeId())
@@ -48,7 +61,7 @@ IModifierObjectInterface* ArtifactExtraction::QueryInterface(const ModifierObjec
         return static_cast<IGameInterface*>(this);
     if (type == IRandomInterface::GetInterfaceTypeId())
         return static_cast<IRandomInterface*>(this);
-    if (report) Logging::ObjectDoesNotSupportInterface(ToString(), type);
+    if (report) Logging::ObjectDoesNotSupportInterface(ArtifactExtraction::ToString(), type);
     return nullptr;
 }
 
