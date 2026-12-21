@@ -40,7 +40,7 @@ bool TeamPlayers::GetItems(ModifierObjectReferenceList& items) {
     for (const auto* player : players) {
         if (!player->IsAlive()) continue;
         if (player->GetTeam() != team) continue;
-        items.push_back(MakeObject(player));
+        items.emplace_back(MakeObject(player));
     }
     return true;
 }
