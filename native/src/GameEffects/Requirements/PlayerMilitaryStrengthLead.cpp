@@ -17,6 +17,12 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Definition/Utility.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameCore/Utilities/Functions.hpp"
+
+#include <cstdlib>
 
 namespace GameEffects::Requirements {
 
@@ -25,6 +31,23 @@ const char * PlayerMilitaryStrengthLead::GetTypeName() { return "REQUIREMENT_PLA
 
 // Linux XP2 RVA 0x2387ee0
 void PlayerMilitaryStrengthLead::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2387ef0
+bool PlayerMilitaryStrengthLead::OnInitialize(const GameEffects::RequirementParameters & parameters) {
+    const GameEffects::ArgumentProcessor args(parameters);
+    m_MinimumDelta = std::abs(
+        args.GetNumericValue("MinimumDelta", GameEffects::ArgumentNumeric(5)).AsInt());
+    m_StrengthRatio = args.GetNumericValue(
+        "StrengthRatio", GameEffects::ArgumentNumeric(0)).AsFloat();
+    m_MilitaryType = GameCore::Definition::Utility::NameToDomainType(
+        GameCore::Utilities::MakeHash(args.GetStringValue("DomainType", "").c_str()));
+    m_OnTurnStartedHandle = parameters.GameEffects.GetSignals().OnPlayerTurnStarted.Subscribe(
+        // Linux XP2 RVA 0x2404c20
+        [this](GameCore::Player::Instance * player) {
+            OnTurnStarted(player);
+        });
+    return true;
+}
 
 // Linux XP2 RVA 0x23880e0
 // Linux XP2 RVA 0x2388140
