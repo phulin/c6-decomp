@@ -39,7 +39,7 @@ bool TeamUnits::GetItems(ModifierObjectReferenceList& items) {
     auto* owner = GetOwner()->QueryInterface<ITeamInterface>();
     if (!owner) return true;
     const auto team = owner->GetTeam();
-    unsigned count = 0;
+    unsigned long count = 0;
     for (const auto* player : players) {
         if (!player->IsAlive() || player->GetTeam() != team) continue;
         count += player->GetUnits().GetCount();
@@ -50,7 +50,7 @@ bool TeamUnits::GetItems(ModifierObjectReferenceList& items) {
         const auto& roster = player->GetUnits();
         for (auto it = roster.Begin(); it != roster.End(); ++it) {
             const auto& unit = *it;
-            if (!unit.IsDelayedDeath()) items.push_back(MakeObject(&unit));
+            if (!unit.IsDelayedDeath()) items.emplace_back(MakeObject(&unit));
         }
     }
     return true;
