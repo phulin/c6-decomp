@@ -4,7 +4,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from member_access import fields, recover
-from instantiate import factories, member_signatures
+from instantiate import factories, member_signatures, signal_slots
 from migrate import linkage_at, publish, rejected, transplant, unique_by_address
 from progress import destructor_pairs, register, sites
 
@@ -41,6 +41,30 @@ class MigrationTest(unittest.TestCase):
         direct = [(48, "m_count", "int", False)]
         self.assertEqual(recover(put, store, direct, {}), "this->m_count = value;")
         self.assertIsNone(recover(put, store, [(48, "ptr", "int *", False)], {}))
+
+    def test_slot_instances_use_dwarf_receiver_types_and_declaration_homes(self):
+        with TemporaryDirectory() as work:
+            root = Path(work)
+            (root / "include").mkdir()
+            (root / "include/Owner.hpp").touch()
+            owner = "GameCore::City::Owner"
+            pointer = dict(name=f"GameCore::Message::Slot<{owner}, void>", rvas=[1],
+                           decl=f"std::__1::function<void ()> Slot<{owner}, void>({owner} *, void ({owner}::*)());")
+            reference = dict(name=f"GameCore::Message::Slot<{owner}, {owner}, void>", rvas=[2],
+                             decl=f"std::__1::function<void ()> Slot<{owner}, {owner}, void>({owner} &, void ({owner}::*)());")
+            file = root / "free-functions.jsonl"
+            rows = [pointer, reference, pointer, dict(pointer, rvas=[]), dict(pointer, name="other")]
+            file.write_text("".join(json.dumps(row) + "\n" for row in rows))
+            (name, source), = signal_slots(root, {owner: "Owner.hpp"})
+            self.assertEqual(name, "MessageSlot_0")
+            self.assertIn('#include "Owner.hpp"', source)
+            self.assertIn('#include "GameCore/Message/Functions.inl"', source)
+            self.assertEqual(source.count("template std::function"), 2)
+            self.assertIn(owner + " &", source)
+            self.assertIn(owner + " *", source)
+            file.write_text(json.dumps(dict(pointer, decl="void Other();")))
+            with self.assertRaises(ValueError):
+                list(signal_slots(root, {}))
 
     def test_factory_instance(self):
         with TemporaryDirectory() as work:
