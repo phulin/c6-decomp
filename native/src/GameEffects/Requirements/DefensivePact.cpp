@@ -31,6 +31,17 @@ const char* DefensivePact::GetTypeName() {
     return "REQUIREMENT_DEFENSIVE_PACT";
 }
 
+// Linux XP2 RVA 0x2378990
+void DefensivePact::OnDefensivePactEstablished(
+    const GameEffects::PlayerReference & sender,
+    const GameEffects::PlayerReference & sendee) {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    if (context && context->GetID() == sender->GetID() &&
+        subject && subject->GetID() == sendee->GetID())
+        Invalidate();
+}
+
 // Linux XP2 RVA 0x2378900
 RequirementState DefensivePact::Test() {
     const auto* context = GetContext()->QueryInterface<IPlayerInterface>();
