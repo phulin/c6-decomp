@@ -112,11 +112,11 @@ build reconstruction/XP2.stamp: declarations {quote(src)} | {quote(wrapper)}
     standalone = {
         native / "src/GameCore/Map/Territory/Instance.cpp",
     }
-    # Command and operation serializers use the same name for their file-local
+    # Command, operation and deal serializers use the same name for their file-local
     # version. Keep these translation units independent as more are recovered.
-    for directory in ("City/Commands", "Unit/Commands", "Unit/Operations"):
+    for directory in ("City/Commands", "Unit/Commands", "Unit/Operations", "Diplomacy/Deal/Item"):
         for path in (native / "src/GameCore" / directory).glob("*.cpp"):
-            if "static const int CurrentVersion" in path.read_text():
+            if "const int CurrentVersion" in path.read_text():
                 standalone.add(path)
     expected = {}
     inline = set()
