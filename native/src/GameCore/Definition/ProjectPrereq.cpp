@@ -38,12 +38,20 @@ const GameCore::Definition::Project * ProjectPrereq::GetProjectReference() const
 
 // Linux XP2 RVA 0x2206700
 void ProjectPrereq::SetPrereqProjectType(const char * prereqProjectType) {
-    m_PrereqProjectType = prereqProjectType ? prereqProjectType : "";
+    if (prereqProjectType) {
+        m_PrereqProjectType = prereqProjectType;
+    } else {
+        m_PrereqProjectType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2206720
 void ProjectPrereq::SetProjectType(const char * projectType) {
-    m_ProjectType = projectType ? projectType : "";
+    if (projectType) {
+        m_ProjectType = projectType;
+    } else {
+        m_ProjectType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x229b810

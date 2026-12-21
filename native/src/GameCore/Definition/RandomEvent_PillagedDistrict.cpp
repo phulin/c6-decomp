@@ -27,14 +27,24 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2209900
 void RandomEvent_PillagedDistrict::SetDistrictType(const char * districtType) {
-    m_DistrictType = districtType ? districtType : "";
-    m_DistrictTypeHash = districtType ? GameCore::Utilities::MakeHash(districtType) : 0;
+    if (districtType) {
+        m_DistrictType = districtType;
+        m_DistrictTypeHash = GameCore::Utilities::MakeHash(districtType);
+    } else {
+        m_DistrictType.Empty();
+        m_DistrictTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x2209940
 void RandomEvent_PillagedDistrict::SetRandomEventType(const char * randomEventType) {
-    m_RandomEventType = randomEventType ? randomEventType : "";
-    m_RandomEventTypeHash = randomEventType ? GameCore::Utilities::MakeHash(randomEventType) : 0;
+    if (randomEventType) {
+        m_RandomEventType = randomEventType;
+        m_RandomEventTypeHash = GameCore::Utilities::MakeHash(randomEventType);
+    } else {
+        m_RandomEventType.Empty();
+        m_RandomEventTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231db70

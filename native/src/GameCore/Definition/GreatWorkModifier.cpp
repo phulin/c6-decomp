@@ -16,12 +16,20 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21fd960
 void GreatWorkModifier::SetGreatWorkType(const char * greatWorkType) {
-    m_GreatWorkType = greatWorkType ? greatWorkType : "";
+    if (greatWorkType) {
+        m_GreatWorkType = greatWorkType;
+    } else {
+        m_GreatWorkType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21fd980
 void GreatWorkModifier::SetModifierID(const char * modifierID) {
-    m_ModifierID = modifierID ? modifierID : "";
+    if (modifierID) {
+        m_ModifierID = modifierID;
+    } else {
+        m_ModifierID.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x231c880

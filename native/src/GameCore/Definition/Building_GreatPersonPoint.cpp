@@ -36,12 +36,20 @@ const GameCore::Definition::GreatPersonClass * Building_GreatPersonPoint::GetGre
 
 // Linux XP2 RVA 0x21edcf0
 void Building_GreatPersonPoint::SetBuildingType(const char * buildingType) {
-    m_BuildingType = buildingType ? buildingType : "";
+    if (buildingType) {
+        m_BuildingType = buildingType;
+    } else {
+        m_BuildingType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21edd10
 void Building_GreatPersonPoint::SetGreatPersonClassType(const char * greatPersonClassType) {
-    m_GreatPersonClassType = greatPersonClassType ? greatPersonClassType : "";
+    if (greatPersonClassType) {
+        m_GreatPersonClassType = greatPersonClassType;
+    } else {
+        m_GreatPersonClassType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2287610

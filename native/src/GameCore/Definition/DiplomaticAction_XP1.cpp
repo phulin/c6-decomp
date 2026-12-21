@@ -59,8 +59,13 @@ void DiplomaticAction_XP1::SetAllianceType(const char * allianceType) {
 
 // Linux XP2 RVA 0x21f2da0
 void DiplomaticAction_XP1::SetDiplomaticActionType(const char * diplomaticActionType) {
-    m_DiplomaticActionType = diplomaticActionType ? diplomaticActionType : "";
-    m_DiplomaticActionTypeHash = diplomaticActionType ? GameCore::Utilities::MakeHash(diplomaticActionType) : 0;
+    if (diplomaticActionType) {
+        m_DiplomaticActionType = diplomaticActionType;
+        m_DiplomaticActionTypeHash = GameCore::Utilities::MakeHash(diplomaticActionType);
+    } else {
+        m_DiplomaticActionType.Empty();
+        m_DiplomaticActionTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x21f2de0
@@ -89,7 +94,7 @@ const char * DiplomaticAction_XP1::GetTypeName() const {
 const GameCore::Definition::CommemorationType * DiplomaticAction_XP1::GetRequiresGoldenAgeCommemorationTypeReference() const { return m_RequiresGoldenAgeCommemorationTypeReference; }
 
 // Linux XP2 RVA 0x2ab7000
-const char * DiplomaticAction_XP1::GetAllianceType() const { return m_AllianceType ? m_AllianceType.Get().c_str() : nullptr; }
+const char * DiplomaticAction_XP1::GetAllianceType() const { return m_AllianceType.IsValid() ? m_AllianceType.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x222c2c0
 DiplomaticAction_XP1::DiplomaticAction_XP1() = default;

@@ -41,13 +41,22 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x22080b0
 void RandomAgendaForCivic::SetCivicType(const char * civicType) {
-    m_CivicType = civicType ? civicType : "";
-    m_CivicTypeHash = civicType ? GameCore::Utilities::MakeHash(civicType) : 0;
+    if (civicType) {
+        m_CivicType = civicType;
+        m_CivicTypeHash = GameCore::Utilities::MakeHash(civicType);
+    } else {
+        m_CivicType.Empty();
+        m_CivicTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x22080f0
 void RandomAgendaForCivic::SetVisibilityType(const char * visibilityType) {
-    m_VisibilityType = visibilityType ? visibilityType : "";
+    if (visibilityType) {
+        m_VisibilityType = visibilityType;
+    } else {
+        m_VisibilityType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x229c5d0

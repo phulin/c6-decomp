@@ -22,8 +22,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f9970
 void Flavor::SetFlavorType(const char * flavorType) {
-    m_FlavorType = flavorType ? flavorType : "";
-    m_FlavorTypeHash = flavorType ? GameCore::Utilities::MakeHash(flavorType) : 0;
+    if (flavorType) {
+        m_FlavorType = flavorType;
+        m_FlavorTypeHash = GameCore::Utilities::MakeHash(flavorType);
+    } else {
+        m_FlavorType.Empty();
+        m_FlavorTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231c0a0

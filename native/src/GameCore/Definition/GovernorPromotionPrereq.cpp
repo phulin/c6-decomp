@@ -16,12 +16,20 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21fbde0
 void GovernorPromotionPrereq::SetGovernorPromotionType(const char * governorPromotionType) {
-    m_GovernorPromotionType = governorPromotionType ? governorPromotionType : "";
+    if (governorPromotionType) {
+        m_GovernorPromotionType = governorPromotionType;
+    } else {
+        m_GovernorPromotionType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21fbe00
 void GovernorPromotionPrereq::SetPrereqGovernorPromotion(const char * prereqGovernorPromotion) {
-    m_PrereqGovernorPromotion = prereqGovernorPromotion ? prereqGovernorPromotion : "";
+    if (prereqGovernorPromotion) {
+        m_PrereqGovernorPromotion = prereqGovernorPromotion;
+    } else {
+        m_PrereqGovernorPromotion.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x231c680

@@ -25,12 +25,20 @@ const GameCore::Definition::Adjacency_YieldChange * District_Adjacency::GetYield
 
 // Linux XP2 RVA 0x21f5460
 void District_Adjacency::SetDistrictType(const char * type) {
-    m_DistrictType = type ? type : "";
+    if (type) {
+        m_DistrictType = type;
+    } else {
+        m_DistrictType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21f5480
 void District_Adjacency::SetYieldChangeId(const char * id) {
-    m_YieldChangeId = id ? id : "";
+    if (id) {
+        m_YieldChangeId = id;
+    } else {
+        m_YieldChangeId.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x228faa0

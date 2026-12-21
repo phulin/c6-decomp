@@ -36,12 +36,20 @@ const GameCore::Definition::Yield * Feature_Remove::GetYieldReference() const { 
 
 // Linux XP2 RVA 0x21f9430
 void Feature_Remove::SetFeatureType(const char * featureType) {
-    m_FeatureType = featureType ? featureType : "";
+    if (featureType) {
+        m_FeatureType = featureType;
+    } else {
+        m_FeatureType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21f9450
 void Feature_Remove::SetYieldType(const char * yieldType) {
-    m_YieldType = yieldType ? yieldType : "";
+    if (yieldType) {
+        m_YieldType = yieldType;
+    } else {
+        m_YieldType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x22939c0

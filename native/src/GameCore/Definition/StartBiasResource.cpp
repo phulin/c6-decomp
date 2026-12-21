@@ -29,13 +29,22 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2217d40
 void StartBiasResource::SetCivilizationType(const char * civilizationType) {
-    m_CivilizationType = civilizationType ? civilizationType : "";
-    m_CivilizationTypeHash = civilizationType ? GameCore::Utilities::MakeHash(civilizationType) : 0;
+    if (civilizationType) {
+        m_CivilizationType = civilizationType;
+        m_CivilizationTypeHash = GameCore::Utilities::MakeHash(civilizationType);
+    } else {
+        m_CivilizationType.Empty();
+        m_CivilizationTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x2217d80
 void StartBiasResource::SetResourceType(const char * resourceType) {
-    m_ResourceType = resourceType ? resourceType : "";
+    if (resourceType) {
+        m_ResourceType = resourceType;
+    } else {
+        m_ResourceType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x231e480

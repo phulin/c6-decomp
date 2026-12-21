@@ -33,12 +33,20 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2218aa0
 void StartingGovernment::SetEra(const char * era) {
-    m_Era = era ? era : "";
+    if (era) {
+        m_Era = era;
+    } else {
+        m_Era.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2218ac0
 void StartingGovernment::SetGovernment(const char * government) {
-    m_Government = government ? government : "";
+    if (government) {
+        m_Government = government;
+    } else {
+        m_Government.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x231e6e0

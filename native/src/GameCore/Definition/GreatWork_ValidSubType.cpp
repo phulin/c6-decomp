@@ -40,14 +40,24 @@ const GameCore::Definition::GreatWorkObjectType * GreatWork_ValidSubType::GetObj
 
 // Linux XP2 RVA 0x21fe120
 void GreatWork_ValidSubType::SetGreatWorkObjectType(const char * greatWorkObjectType) {
-    m_GreatWorkObjectType = greatWorkObjectType ? greatWorkObjectType : "";
-    m_GreatWorkObjectTypeHash = greatWorkObjectType ? GameCore::Utilities::MakeHash(greatWorkObjectType) : 0;
+    if (greatWorkObjectType) {
+        m_GreatWorkObjectType = greatWorkObjectType;
+        m_GreatWorkObjectTypeHash = GameCore::Utilities::MakeHash(greatWorkObjectType);
+    } else {
+        m_GreatWorkObjectType.Empty();
+        m_GreatWorkObjectTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x21fe160
 void GreatWork_ValidSubType::SetGreatWorkSlotType(const char * greatWorkSlotType) {
-    m_GreatWorkSlotType = greatWorkSlotType ? greatWorkSlotType : "";
-    m_GreatWorkSlotTypeHash = greatWorkSlotType ? GameCore::Utilities::MakeHash(greatWorkSlotType) : 0;
+    if (greatWorkSlotType) {
+        m_GreatWorkSlotType = greatWorkSlotType;
+        m_GreatWorkSlotTypeHash = GameCore::Utilities::MakeHash(greatWorkSlotType);
+    } else {
+        m_GreatWorkSlotType.Empty();
+        m_GreatWorkSlotTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x2296950

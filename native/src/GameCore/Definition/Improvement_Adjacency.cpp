@@ -25,12 +25,20 @@ const GameCore::Definition::Adjacency_YieldChange * Improvement_Adjacency::GetYi
 
 // Linux XP2 RVA 0x21ffc60
 void Improvement_Adjacency::SetImprovementType(const char * improvementType) {
-    m_ImprovementType = improvementType ? improvementType : "";
+    if (improvementType) {
+        m_ImprovementType = improvementType;
+    } else {
+        m_ImprovementType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21ffc80
 void Improvement_Adjacency::SetYieldChangeId(const char * yieldChangeId) {
-    m_YieldChangeId = yieldChangeId ? yieldChangeId : "";
+    if (yieldChangeId) {
+        m_YieldChangeId = yieldChangeId;
+    } else {
+        m_YieldChangeId.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2298a20

@@ -16,12 +16,20 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2207fb0
 void RandomAgendaEraTag::SetAgendaTag(const char * agendaTag) {
-    m_AgendaTag = agendaTag ? agendaTag : "";
+    if (agendaTag) {
+        m_AgendaTag = agendaTag;
+    } else {
+        m_AgendaTag.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2207fd0
 void RandomAgendaEraTag::SetEraType(const char * eraType) {
-    m_EraType = eraType ? eraType : "";
+    if (eraType) {
+        m_EraType = eraType;
+    } else {
+        m_EraType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x231d950

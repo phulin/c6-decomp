@@ -42,13 +42,22 @@ const char * UnitPromotionClass::GetTypeName() const { return m_PromotionClassTy
 
 // Linux XP2 RVA 0x221dc40
 void UnitPromotionClass::SetName(const char * name) {
-    m_Name = name ? name : "";
+    if (name) {
+        m_Name = name;
+    } else {
+        m_Name.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x221dc60
 void UnitPromotionClass::SetPromotionClassType(const char * promotionClassType) {
-    m_PromotionClassType = promotionClassType ? promotionClassType : "";
-    m_PromotionClassTypeHash = promotionClassType ? GameCore::Utilities::MakeHash(promotionClassType) : 0;
+    if (promotionClassType) {
+        m_PromotionClassType = promotionClassType;
+        m_PromotionClassTypeHash = GameCore::Utilities::MakeHash(promotionClassType);
+    } else {
+        m_PromotionClassType.Empty();
+        m_PromotionClassTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231f120

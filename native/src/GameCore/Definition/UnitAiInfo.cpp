@@ -31,13 +31,22 @@ const GameCore::Definition::UnitAiType * UnitAiInfo::GetUnitAiTypeReference() co
 
 // Linux XP2 RVA 0x221c520
 void UnitAiInfo::SetAiType(const char * aiType) {
-    m_AiType = aiType ? aiType : "";
-    m_AiTypeHash = aiType ? GameCore::Utilities::MakeHash(aiType) : 0;
+    if (aiType) {
+        m_AiType = aiType;
+        m_AiTypeHash = GameCore::Utilities::MakeHash(aiType);
+    } else {
+        m_AiType.Empty();
+        m_AiTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x221c560
 void UnitAiInfo::SetUnitType(const char * unitType) {
-    m_UnitType = unitType ? unitType : "";
+    if (unitType) {
+        m_UnitType = unitType;
+    } else {
+        m_UnitType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x231eef0

@@ -44,13 +44,22 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2217160
 void ScoringCategory::SetCategoryType(const char * categoryType) {
-    m_CategoryType = categoryType ? categoryType : "";
-    m_CategoryTypeHash = categoryType ? GameCore::Utilities::MakeHash(categoryType) : 0;
+    if (categoryType) {
+        m_CategoryType = categoryType;
+        m_CategoryTypeHash = GameCore::Utilities::MakeHash(categoryType);
+    } else {
+        m_CategoryType.Empty();
+        m_CategoryTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x22171a0
 void ScoringCategory::SetName(const char * name) {
-    m_Name = name ? name : "";
+    if (name) {
+        m_Name = name;
+    } else {
+        m_Name.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x231e250

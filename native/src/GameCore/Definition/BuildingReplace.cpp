@@ -33,13 +33,22 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21ed920
 void BuildingReplace::SetCivUniqueBuildingType(const char * civUniqueBuildingType) {
-    m_CivUniqueBuildingType = civUniqueBuildingType ? civUniqueBuildingType : "";
-    m_CivUniqueBuildingTypeHash = civUniqueBuildingType ? GameCore::Utilities::MakeHash(civUniqueBuildingType) : 0;
+    if (civUniqueBuildingType) {
+        m_CivUniqueBuildingType = civUniqueBuildingType;
+        m_CivUniqueBuildingTypeHash = GameCore::Utilities::MakeHash(civUniqueBuildingType);
+    } else {
+        m_CivUniqueBuildingType.Empty();
+        m_CivUniqueBuildingTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x21ed960
 void BuildingReplace::SetReplacesBuildingType(const char * replacesBuildingType) {
-    m_ReplacesBuildingType = replacesBuildingType ? replacesBuildingType : "";
+    if (replacesBuildingType) {
+        m_ReplacesBuildingType = replacesBuildingType;
+    } else {
+        m_ReplacesBuildingType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2287540

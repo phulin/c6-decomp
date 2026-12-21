@@ -41,12 +41,20 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21e92d0
 void AppealHousingChange::SetDescription(const char * description) {
-    m_Description = description ? description : "";
+    if (description) {
+        m_Description = description;
+    } else {
+        m_Description.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21e92f0
 void AppealHousingChange::SetDistrictType(const char * districtType) {
-    m_DistrictType = districtType ? districtType : "";
+    if (districtType) {
+        m_DistrictType = districtType;
+    } else {
+        m_DistrictType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x231acb0

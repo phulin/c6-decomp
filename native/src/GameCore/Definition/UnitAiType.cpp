@@ -38,8 +38,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x221c640
 void UnitAiType::SetAiType(const char * aiType) {
-    m_AiType = aiType ? aiType : "";
-    m_AiTypeHash = aiType ? GameCore::Utilities::MakeHash(aiType) : 0;
+    if (aiType) {
+        m_AiType = aiType;
+        m_AiTypeHash = GameCore::Utilities::MakeHash(aiType);
+    } else {
+        m_AiType.Empty();
+        m_AiTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231ef20

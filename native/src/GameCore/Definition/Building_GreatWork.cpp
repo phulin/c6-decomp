@@ -120,13 +120,22 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21ede30
 void Building_GreatWork::SetBuildingType(const char * buildingType) {
-    m_BuildingType = buildingType ? buildingType : "";
+    if (buildingType) {
+        m_BuildingType = buildingType;
+    } else {
+        m_BuildingType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21ede50
 void Building_GreatWork::SetGreatWorkSlotType(const char * greatWorkSlotType) {
-    m_GreatWorkSlotType = greatWorkSlotType ? greatWorkSlotType : "";
-    m_GreatWorkSlotTypeHash = greatWorkSlotType ? GameCore::Utilities::MakeHash(greatWorkSlotType) : 0;
+    if (greatWorkSlotType) {
+        m_GreatWorkSlotType = greatWorkSlotType;
+        m_GreatWorkSlotTypeHash = GameCore::Utilities::MakeHash(greatWorkSlotType);
+    } else {
+        m_GreatWorkSlotType.Empty();
+        m_GreatWorkSlotTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x21ede90

@@ -21,7 +21,11 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2201270
 void Kind::SetKind(const char * kind) {
-    m_Kind = kind ? kind : "";
+    if (kind) {
+        m_Kind = kind;
+    } else {
+        m_Kind.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x231cc80

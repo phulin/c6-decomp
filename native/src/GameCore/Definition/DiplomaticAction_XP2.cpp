@@ -68,8 +68,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f2fe0
 void DiplomaticAction_XP2::SetDiplomaticActionType(const char * diplomaticActionType) {
-    m_DiplomaticActionType = diplomaticActionType ? diplomaticActionType : "";
-    m_DiplomaticActionTypeHash = diplomaticActionType ? GameCore::Utilities::MakeHash(diplomaticActionType) : 0;
+    if (diplomaticActionType) {
+        m_DiplomaticActionType = diplomaticActionType;
+        m_DiplomaticActionTypeHash = GameCore::Utilities::MakeHash(diplomaticActionType);
+    } else {
+        m_DiplomaticActionType.Empty();
+        m_DiplomaticActionTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x21f3020
@@ -97,7 +102,7 @@ const char * DiplomaticAction_XP2::GetTypeName() const {
 }
 
 // Linux XP2 RVA 0x2ab70a0
-const char * DiplomaticAction_XP2::GetRequiredPromise() const { return m_RequiredPromise ? m_RequiredPromise.Get().c_str() : nullptr; }
+const char * DiplomaticAction_XP2::GetRequiredPromise() const { return m_RequiredPromise.IsValid() ? m_RequiredPromise.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x222c580
 DiplomaticAction_XP2::DiplomaticAction_XP2() = default;

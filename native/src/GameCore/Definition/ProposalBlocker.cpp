@@ -22,13 +22,22 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2207540
 void ProposalBlocker::SetDescription(const char * description) {
-    m_Description = description ? description : "";
+    if (description) {
+        m_Description = description;
+    } else {
+        m_Description.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2207560
 void ProposalBlocker::SetProposalBlockerType(const char * proposalBlockerType) {
-    m_ProposalBlockerType = proposalBlockerType ? proposalBlockerType : "";
-    m_ProposalBlockerTypeHash = proposalBlockerType ? GameCore::Utilities::MakeHash(proposalBlockerType) : 0;
+    if (proposalBlockerType) {
+        m_ProposalBlockerType = proposalBlockerType;
+        m_ProposalBlockerTypeHash = GameCore::Utilities::MakeHash(proposalBlockerType);
+    } else {
+        m_ProposalBlockerType.Empty();
+        m_ProposalBlockerTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231d700

@@ -48,8 +48,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f1f20
 void DeforestationEffect::SetDeforestationEffectType(const char * deforestationEffectType) {
-    m_DeforestationEffectType = deforestationEffectType ? deforestationEffectType : "";
-    m_DeforestationEffectTypeHash = deforestationEffectType ? GameCore::Utilities::MakeHash(deforestationEffectType) : 0;
+    if (deforestationEffectType) {
+        m_DeforestationEffectType = deforestationEffectType;
+        m_DeforestationEffectTypeHash = GameCore::Utilities::MakeHash(deforestationEffectType);
+    } else {
+        m_DeforestationEffectType.Empty();
+        m_DeforestationEffectTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x21f1f60
@@ -70,7 +75,7 @@ const char * DeforestationEffect::GetTypeName() const {
 
 // Linux XP2 RVA 0x295e7b0
 const char * DeforestationEffect::GetName() const {
-    return m_Name ? m_Name.Get().c_str() : nullptr;
+    return m_Name.IsValid() ? m_Name.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x222b6a0

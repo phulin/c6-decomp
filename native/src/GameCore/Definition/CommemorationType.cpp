@@ -45,8 +45,13 @@ void CommemorationType::SetCategoryDescription(const char * categoryDescription)
 
 // Linux XP2 RVA 0x21f05f0
 void CommemorationType::SetCommemorationType(const char * commemorationType) {
-    m_CommemorationType = commemorationType ? commemorationType : "";
-    m_CommemorationTypeHash = commemorationType ? GameCore::Utilities::MakeHash(commemorationType) : 0;
+    if (commemorationType) {
+        m_CommemorationType = commemorationType;
+        m_CommemorationTypeHash = GameCore::Utilities::MakeHash(commemorationType);
+    } else {
+        m_CommemorationType.Empty();
+        m_CommemorationTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x21f0630

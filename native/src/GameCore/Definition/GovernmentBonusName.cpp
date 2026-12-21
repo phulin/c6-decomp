@@ -27,8 +27,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21fae50
 void GovernmentBonusName::SetGovernmentBonusType(const char * governmentBonusType) {
-    m_GovernmentBonusType = governmentBonusType ? governmentBonusType : "";
-    m_GovernmentBonusTypeHash = governmentBonusType ? GameCore::Utilities::MakeHash(governmentBonusType) : 0;
+    if (governmentBonusType) {
+        m_GovernmentBonusType = governmentBonusType;
+        m_GovernmentBonusTypeHash = GameCore::Utilities::MakeHash(governmentBonusType);
+    } else {
+        m_GovernmentBonusType.Empty();
+        m_GovernmentBonusTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231c3d0

@@ -21,12 +21,20 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2209a40
 void RandomEvent_PillagedImprovement::SetImprovementType(const char * improvementType) {
-    m_ImprovementType = improvementType ? improvementType : "";
+    if (improvementType) {
+        m_ImprovementType = improvementType;
+    } else {
+        m_ImprovementType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2209a60
 void RandomEvent_PillagedImprovement::SetRandomEventType(const char * randomEventType) {
-    m_RandomEventType = randomEventType ? randomEventType : "";
+    if (randomEventType) {
+        m_RandomEventType = randomEventType;
+    } else {
+        m_RandomEventType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x231dba0

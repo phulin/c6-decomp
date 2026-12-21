@@ -32,8 +32,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21fdc40
 void GreatWorkSlotType::SetGreatWorkSlotType(const char * greatWorkSlotType) {
-    m_GreatWorkSlotType = greatWorkSlotType ? greatWorkSlotType : "";
-    m_GreatWorkSlotTypeHash = greatWorkSlotType ? GameCore::Utilities::MakeHash(greatWorkSlotType) : 0;
+    if (greatWorkSlotType) {
+        m_GreatWorkSlotType = greatWorkSlotType;
+        m_GreatWorkSlotTypeHash = GameCore::Utilities::MakeHash(greatWorkSlotType);
+    } else {
+        m_GreatWorkSlotType.Empty();
+        m_GreatWorkSlotTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231c8e0

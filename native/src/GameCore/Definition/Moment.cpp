@@ -57,7 +57,11 @@ void Moment::SetCommemorationType(const char * commemorationType) {
 
 // Linux XP2 RVA 0x2202920
 void Moment::SetDescription(const char * description) {
-    m_Description = description ? description : "";
+    if (description) {
+        m_Description = description;
+    } else {
+        m_Description.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2202940
@@ -92,13 +96,22 @@ void Moment::SetMomentIllustrationType(const char * momentIllustrationType) {
 
 // Linux XP2 RVA 0x2202b40
 void Moment::SetMomentType(const char * momentType) {
-    m_MomentType = momentType ? momentType : "";
-    m_MomentTypeHash = momentType ? GameCore::Utilities::MakeHash(momentType) : 0;
+    if (momentType) {
+        m_MomentType = momentType;
+        m_MomentTypeHash = GameCore::Utilities::MakeHash(momentType);
+    } else {
+        m_MomentType.Empty();
+        m_MomentTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x2202b80
 void Moment::SetName(const char * name) {
-    m_Name = name ? name : "";
+    if (name) {
+        m_Name = name;
+    } else {
+        m_Name.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2202ba0
@@ -131,7 +144,7 @@ const char * Moment::GetTypeName() const {
 
 // Linux XP2 RVA 0x242fb40
 const char * Moment::GetCommemorationType() const {
-    return m_CommemorationType ? m_CommemorationType.Get().c_str() : nullptr;
+    return m_CommemorationType.IsValid() ? m_CommemorationType.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x2792530
@@ -152,7 +165,7 @@ const GameCore::Definition::Era * Moment::GetMaximumGameEraReference() const { r
 const GameCore::Definition::Era * Moment::GetObsoleteEraReference() const { return m_ObsoleteEraReference; }
 
 // Linux XP2 RVA 0x29e12c0
-const char * Moment::GetInstanceDescription() const { return m_InstanceDescription ? m_InstanceDescription.Get().c_str() : nullptr; }
+const char * Moment::GetInstanceDescription() const { return m_InstanceDescription.IsValid() ? m_InstanceDescription.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x29e12f0
 const char * Moment::GetDescription() const { return m_Description.c_str(); }

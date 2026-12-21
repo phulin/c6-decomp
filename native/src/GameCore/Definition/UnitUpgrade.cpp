@@ -26,13 +26,22 @@ const GameCore::Definition::Unit * UnitUpgrade::GetUnitReference() const { retur
 
 // Linux XP2 RVA 0x221e250
 void UnitUpgrade::SetUnit(const char * unit) {
-    m_Unit = unit ? unit : "";
-    m_UnitHash = unit ? GameCore::Utilities::MakeHash(unit) : 0;
+    if (unit) {
+        m_Unit = unit;
+        m_UnitHash = GameCore::Utilities::MakeHash(unit);
+    } else {
+        m_Unit.Empty();
+        m_UnitHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x221e290
 void UnitUpgrade::SetUpgradeUnit(const char * upgradeUnit) {
-    m_UpgradeUnit = upgradeUnit ? upgradeUnit : "";
+    if (upgradeUnit) {
+        m_UpgradeUnit = upgradeUnit;
+    } else {
+        m_UpgradeUnit.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x231f230

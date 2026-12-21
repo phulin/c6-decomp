@@ -38,8 +38,13 @@ void DiplomaticVisibilitySource_XP1::SetTradePostTrait(const char * tradePostTra
 
 // Linux XP2 RVA 0x21f4480
 void DiplomaticVisibilitySource_XP1::SetVisibilitySourceType(const char * visibilitySourceType) {
-    m_VisibilitySourceType = visibilitySourceType ? visibilitySourceType : "";
-    m_VisibilitySourceTypeHash = visibilitySourceType ? GameCore::Utilities::MakeHash(visibilitySourceType) : 0;
+    if (visibilitySourceType) {
+        m_VisibilitySourceType = visibilitySourceType;
+        m_VisibilitySourceTypeHash = GameCore::Utilities::MakeHash(visibilitySourceType);
+    } else {
+        m_VisibilitySourceType.Empty();
+        m_VisibilitySourceTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x228cdb0

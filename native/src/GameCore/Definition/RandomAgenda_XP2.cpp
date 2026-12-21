@@ -40,13 +40,22 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x22083b0
 void RandomAgenda_XP2::SetAgendaTag(const char * agendaTag) {
-    m_AgendaTag = agendaTag ? agendaTag : "";
+    if (agendaTag) {
+        m_AgendaTag = agendaTag;
+    } else {
+        m_AgendaTag.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x22083d0
 void RandomAgenda_XP2::SetAgendaType(const char * agendaType) {
-    m_AgendaType = agendaType ? agendaType : "";
-    m_AgendaTypeHash = agendaType ? GameCore::Utilities::MakeHash(agendaType) : 0;
+    if (agendaType) {
+        m_AgendaType = agendaType;
+        m_AgendaTypeHash = GameCore::Utilities::MakeHash(agendaType);
+    } else {
+        m_AgendaType.Empty();
+        m_AgendaTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x229c780

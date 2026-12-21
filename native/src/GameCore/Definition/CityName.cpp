@@ -27,7 +27,11 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21eee20
 void CityName::SetCityName(const char * cityName) {
-    m_CityName = cityName ? cityName : "";
+    if (cityName) {
+        m_CityName = cityName;
+    } else {
+        m_CityName.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21eee40

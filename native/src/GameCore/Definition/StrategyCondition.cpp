@@ -69,7 +69,7 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21dd4d0
 const char * StrategyCondition::GetStringValue() const {
-    return m_StringValue ? m_StringValue.Get().c_str() : nullptr;
+    return m_StringValue.IsValid() ? m_StringValue.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x2218d70

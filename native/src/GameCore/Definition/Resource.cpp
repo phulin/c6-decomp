@@ -247,7 +247,7 @@ void Resource::SetPeakEra(const char * peakEra) {
 
 // Linux XP2 RVA 0x2b74d70
 const char * Resource::GetPrereqCivic() const {
-    return m_PrereqCivic ? m_PrereqCivic.Get().c_str() : nullptr;
+    return m_PrereqCivic.IsValid() ? m_PrereqCivic.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x22151a0
@@ -258,7 +258,7 @@ void Resource::SetPrereqCivic(const char * prereqCivic) {
 
 // Linux XP2 RVA 0x242bf60
 const char * Resource::GetPrereqTech() const {
-    return m_PrereqTech ? m_PrereqTech.Get().c_str() : nullptr;
+    return m_PrereqTech.IsValid() ? m_PrereqTech.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x2215200

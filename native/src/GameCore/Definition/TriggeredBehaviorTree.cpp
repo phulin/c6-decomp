@@ -48,13 +48,18 @@ const char * TriggeredBehaviorTree::GetTreeName() const {
 
 // Linux XP2 RVA 0x21124c0
 const char * TriggeredBehaviorTree::GetOperationName() const {
-    return m_OperationName ? m_OperationName.Get().c_str() : nullptr;
+    return m_OperationName.IsValid() ? m_OperationName.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x221a4a0
 void TriggeredBehaviorTree::SetAIEvent(const char * aIEvent) {
-    m_AIEvent = aIEvent ? aIEvent : "";
-    m_AIEventHash = aIEvent ? GameCore::Utilities::MakeHash(aIEvent) : 0;
+    if (aIEvent) {
+        m_AIEvent = aIEvent;
+        m_AIEventHash = GameCore::Utilities::MakeHash(aIEvent);
+    } else {
+        m_AIEvent.Empty();
+        m_AIEventHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x221a4e0
@@ -65,13 +70,22 @@ void TriggeredBehaviorTree::SetOperationName(const char * operationName) {
 
 // Linux XP2 RVA 0x221a540
 void TriggeredBehaviorTree::SetTreeName(const char * treeName) {
-    m_TreeName = treeName ? treeName : "";
+    if (treeName) {
+        m_TreeName = treeName;
+    } else {
+        m_TreeName.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x221a560
 void TriggeredBehaviorTree::SetTriggerType(const char * triggerType) {
-    m_TriggerType = triggerType ? triggerType : "";
-    m_TriggerTypeHash = triggerType ? GameCore::Utilities::MakeHash(triggerType) : 0;
+    if (triggerType) {
+        m_TriggerType = triggerType;
+        m_TriggerTypeHash = GameCore::Utilities::MakeHash(triggerType);
+    } else {
+        m_TriggerType.Empty();
+        m_TriggerTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231eaf0

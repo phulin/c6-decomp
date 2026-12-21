@@ -22,13 +22,22 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x22033e0
 void Month::SetDescription(const char * description) {
-    m_Description = description ? description : "";
+    if (description) {
+        m_Description = description;
+    } else {
+        m_Description.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2203400
 void Month::SetMonthType(const char * monthType) {
-    m_MonthType = monthType ? monthType : "";
-    m_MonthTypeHash = monthType ? GameCore::Utilities::MakeHash(monthType) : 0;
+    if (monthType) {
+        m_MonthType = monthType;
+        m_MonthTypeHash = GameCore::Utilities::MakeHash(monthType);
+    } else {
+        m_MonthType.Empty();
+        m_MonthTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231d090

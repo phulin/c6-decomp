@@ -18,7 +18,11 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2216fa0
 void ScenarioSpecificCommand::SetCommandName(const char * commandName) {
-    m_CommandName = commandName ? commandName : "";
+    if (commandName) {
+        m_CommandName = commandName;
+    } else {
+        m_CommandName.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2216fc0
@@ -30,7 +34,11 @@ void ScenarioSpecificCommand::SetTargetHeuristic(const char * targetHeuristic) {
 
 // Linux XP2 RVA 0x2217040
 void ScenarioSpecificCommand::SetTraitName(const char * traitName) {
-    m_TraitName = traitName ? traitName : "";
+    if (traitName) {
+        m_TraitName = traitName;
+    } else {
+        m_TraitName.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x231e220

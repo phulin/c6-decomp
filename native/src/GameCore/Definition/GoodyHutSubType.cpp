@@ -134,18 +134,31 @@ void GoodyHutSubType::SetDescription(const char * description) {
 
 // Linux XP2 RVA 0x21fa2c0
 void GoodyHutSubType::SetGoodyHut(const char * goodyHut) {
-    m_GoodyHut = goodyHut ? goodyHut : "";
+    if (goodyHut) {
+        m_GoodyHut = goodyHut;
+    } else {
+        m_GoodyHut.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21fa2e0
 void GoodyHutSubType::SetModifierID(const char * modifierID) {
-    m_ModifierID = modifierID ? modifierID : "";
+    if (modifierID) {
+        m_ModifierID = modifierID;
+    } else {
+        m_ModifierID.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21fa300
 void GoodyHutSubType::SetSubTypeGoodyHut(const char * subTypeGoodyHut) {
-    m_SubTypeGoodyHut = subTypeGoodyHut ? subTypeGoodyHut : "";
-    m_SubTypeGoodyHutHash = subTypeGoodyHut ? GameCore::Utilities::MakeHash(subTypeGoodyHut) : 0;
+    if (subTypeGoodyHut) {
+        m_SubTypeGoodyHut = subTypeGoodyHut;
+        m_SubTypeGoodyHutHash = GameCore::Utilities::MakeHash(subTypeGoodyHut);
+    } else {
+        m_SubTypeGoodyHut.Empty();
+        m_SubTypeGoodyHutHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231c200
@@ -166,7 +179,7 @@ const char * GoodyHutSubType::GetGoodyHut() const { return m_GoodyHut.c_str(); }
 
 // Linux XP2 RVA 0x2b07dd0
 const char * GoodyHutSubType::GetDescription() const {
-    return m_Description ? m_Description.Get().c_str() : nullptr;
+    return m_Description.IsValid() ? m_Description.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x2235a70

@@ -38,23 +38,36 @@ const char * Agenda::GetAgendaType() const { return m_AgendaType.c_str(); }
 
 // Linux XP2 RVA 0x214f8a0
 const char * Agenda::GetOperationList() const {
-    return m_OperationList ? m_OperationList.Get().c_str() : nullptr;
+    return m_OperationList.IsValid() ? m_OperationList.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x21e7f80
 void Agenda::SetAgendaType(const char * agendaType) {
-    m_AgendaType = agendaType ? agendaType : "";
-    m_AgendaTypeHash = agendaType ? GameCore::Utilities::MakeHash(agendaType) : 0;
+    if (agendaType) {
+        m_AgendaType = agendaType;
+        m_AgendaTypeHash = GameCore::Utilities::MakeHash(agendaType);
+    } else {
+        m_AgendaType.Empty();
+        m_AgendaTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x21e7fc0
 void Agenda::SetDescription(const char * description) {
-    m_Description = description ? description : "";
+    if (description) {
+        m_Description = description;
+    } else {
+        m_Description.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21e7fe0
 void Agenda::SetName(const char * name) {
-    m_Name = name ? name : "";
+    if (name) {
+        m_Name = name;
+    } else {
+        m_Name.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21e8000

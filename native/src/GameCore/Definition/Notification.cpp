@@ -112,8 +112,13 @@ void Notification::SetMessage(const char * message) {
 
 // Linux XP2 RVA 0x2204a10
 void Notification::SetNotificationType(const char * notificationType) {
-    m_NotificationType = notificationType ? notificationType : "";
-    m_NotificationTypeHash = notificationType ? GameCore::Utilities::MakeHash(notificationType) : 0;
+    if (notificationType) {
+        m_NotificationType = notificationType;
+        m_NotificationTypeHash = GameCore::Utilities::MakeHash(notificationType);
+    } else {
+        m_NotificationType.Empty();
+        m_NotificationTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x2204a50
@@ -148,20 +153,20 @@ const char * Notification::GetTypeName() const {
 
 // Linux XP2 RVA 0x2cd0340
 const char * Notification::GetIcon() const {
-    return m_Icon ? m_Icon.Get().c_str() : nullptr;
+    return m_Icon.IsValid() ? m_Icon.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x2d2e760
-const char * Notification::GetSeverityType() const { return m_SeverityType ? m_SeverityType.Get().c_str() : nullptr; }
+const char * Notification::GetSeverityType() const { return m_SeverityType.IsValid() ? m_SeverityType.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x2d2e7a0
-const char * Notification::GetGroupType() const { return m_GroupType ? m_GroupType.Get().c_str() : nullptr; }
+const char * Notification::GetGroupType() const { return m_GroupType.IsValid() ? m_GroupType.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x2d2e810
-const char * Notification::GetMessageA() const { return m_Message ? m_Message.Get().c_str() : nullptr; }
+const char * Notification::GetMessageA() const { return m_Message.IsValid() ? m_Message.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x2d2e840
-const char * Notification::GetSummary() const { return m_Summary ? m_Summary.Get().c_str() : nullptr; }
+const char * Notification::GetSummary() const { return m_Summary.IsValid() ? m_Summary.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x2241040
 Notification::Notification() = default;

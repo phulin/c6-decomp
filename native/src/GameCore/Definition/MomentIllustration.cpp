@@ -16,22 +16,38 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2203180
 void MomentIllustration::SetGameDataType(const char * gameDataType) {
-    m_GameDataType = gameDataType ? gameDataType : "";
+    if (gameDataType) {
+        m_GameDataType = gameDataType;
+    } else {
+        m_GameDataType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x22031a0
 void MomentIllustration::SetMomentDataType(const char * momentDataType) {
-    m_MomentDataType = momentDataType ? momentDataType : "";
+    if (momentDataType) {
+        m_MomentDataType = momentDataType;
+    } else {
+        m_MomentDataType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x22031c0
 void MomentIllustration::SetMomentIllustrationType(const char * momentIllustrationType) {
-    m_MomentIllustrationType = momentIllustrationType ? momentIllustrationType : "";
+    if (momentIllustrationType) {
+        m_MomentIllustrationType = momentIllustrationType;
+    } else {
+        m_MomentIllustrationType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x22031e0
 void MomentIllustration::SetTexture(const char * texture) {
-    m_Texture = texture ? texture : "";
+    if (texture) {
+        m_Texture = texture;
+    } else {
+        m_Texture.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x231d000

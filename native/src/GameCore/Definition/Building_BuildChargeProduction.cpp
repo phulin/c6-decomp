@@ -26,12 +26,20 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21eda60
 void Building_BuildChargeProduction::SetBuildingType(const char * buildingType) {
-    m_BuildingType = buildingType ? buildingType : "";
+    if (buildingType) {
+        m_BuildingType = buildingType;
+    } else {
+        m_BuildingType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21eda80
 void Building_BuildChargeProduction::SetUnitType(const char * unitType) {
-    m_UnitType = unitType ? unitType : "";
+    if (unitType) {
+        m_UnitType = unitType;
+    } else {
+        m_UnitType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x231aff0

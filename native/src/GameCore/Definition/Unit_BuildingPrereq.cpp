@@ -33,12 +33,20 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x221e370
 void Unit_BuildingPrereq::SetPrereqBuilding(const char * prereqBuilding) {
-    m_PrereqBuilding = prereqBuilding ? prereqBuilding : "";
+    if (prereqBuilding) {
+        m_PrereqBuilding = prereqBuilding;
+    } else {
+        m_PrereqBuilding.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x221e390
 void Unit_BuildingPrereq::SetUnit(const char * unit) {
-    m_Unit = unit ? unit : "";
+    if (unit) {
+        m_Unit = unit;
+    } else {
+        m_Unit.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x231ecf0

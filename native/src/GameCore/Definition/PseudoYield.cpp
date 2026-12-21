@@ -42,8 +42,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x22078c0
 void PseudoYield::SetPseudoYieldType(const char * pseudoYieldType) {
-    m_PseudoYieldType = pseudoYieldType ? pseudoYieldType : "";
-    m_PseudoYieldTypeHash = pseudoYieldType ? GameCore::Utilities::MakeHash(pseudoYieldType) : 0;
+    if (pseudoYieldType) {
+        m_PseudoYieldType = pseudoYieldType;
+        m_PseudoYieldTypeHash = GameCore::Utilities::MakeHash(pseudoYieldType);
+    } else {
+        m_PseudoYieldType.Empty();
+        m_PseudoYieldTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231d7e0

@@ -35,8 +35,13 @@ void ResourceIndustry::SetResourceEffectTExt(const char * resourceEffectTExt) {
 
 // Linux XP2 RVA 0x2215820
 void ResourceIndustry::SetResourceType(const char * resourceType) {
-    m_ResourceType = resourceType ? resourceType : "";
-    m_ResourceTypeHash = resourceType ? GameCore::Utilities::MakeHash(resourceType) : 0;
+    if (resourceType) {
+        m_ResourceType = resourceType;
+        m_ResourceTypeHash = GameCore::Utilities::MakeHash(resourceType);
+    } else {
+        m_ResourceType.Empty();
+        m_ResourceTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231e040
@@ -50,7 +55,7 @@ const char * ResourceIndustry::GetTypeName() const {
 }
 
 // Linux XP2 RVA 0x2d987a0
-const char * ResourceIndustry::GetResourceEffectTExt() const { return m_ResourceEffectTExt ? m_ResourceEffectTExt.Get().c_str() : nullptr; }
+const char * ResourceIndustry::GetResourceEffectTExt() const { return m_ResourceEffectTExt.IsValid() ? m_ResourceEffectTExt.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x226c420
 ResourceIndustry::ResourceIndustry() = default;

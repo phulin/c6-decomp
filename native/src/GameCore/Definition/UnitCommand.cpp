@@ -66,13 +66,22 @@ void UnitCommand::SetCategoryInUI(const char * categoryInUI) {
 
 // Linux XP2 RVA 0x221c950
 void UnitCommand::SetCommandType(const char * commandType) {
-    m_CommandType = commandType ? commandType : "";
-    m_CommandTypeHash = commandType ? GameCore::Utilities::MakeHash(commandType) : 0;
+    if (commandType) {
+        m_CommandType = commandType;
+        m_CommandTypeHash = GameCore::Utilities::MakeHash(commandType);
+    } else {
+        m_CommandType.Empty();
+        m_CommandTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x221c990
 void UnitCommand::SetDescription(const char * description) {
-    m_Description = description ? description : "";
+    if (description) {
+        m_Description = description;
+    } else {
+        m_Description.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x221c9b0
@@ -95,7 +104,11 @@ void UnitCommand::SetHotkeyId(const char * hotkeyId) {
 
 // Linux XP2 RVA 0x221cad0
 void UnitCommand::SetIcon(const char * icon) {
-    m_Icon = icon ? icon : "";
+    if (icon) {
+        m_Icon = icon;
+    } else {
+        m_Icon.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x221caf0
@@ -150,7 +163,7 @@ const GameCore::Definition::Civic * UnitCommand::GetPrereqCivicReference() const
 const GameCore::Definition::Technology * UnitCommand::GetPrereqTechReference() const { return m_PrereqTechReference; }
 
 // Linux XP2 RVA 0x2d7e910
-const char * UnitCommand::GetHelp() const { return m_Help ? m_Help.Get().c_str() : nullptr; }
+const char * UnitCommand::GetHelp() const { return m_Help.IsValid() ? m_Help.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x22757f0
 UnitCommand::UnitCommand() = default;

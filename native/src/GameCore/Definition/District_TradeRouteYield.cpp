@@ -53,12 +53,20 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f5a70
 void District_TradeRouteYield::SetDistrictType(const char * districtType) {
-    m_DistrictType = districtType ? districtType : "";
+    if (districtType) {
+        m_DistrictType = districtType;
+    } else {
+        m_DistrictType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21f5a90
 void District_TradeRouteYield::SetYieldType(const char * yieldType) {
-    m_YieldType = yieldType ? yieldType : "";
+    if (yieldType) {
+        m_YieldType = yieldType;
+    } else {
+        m_YieldType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x228fc70

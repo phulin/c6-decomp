@@ -34,13 +34,22 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2203be0
 void NamedMountain::SetName(const char * name) {
-    m_Name = name ? name : "";
+    if (name) {
+        m_Name = name;
+    } else {
+        m_Name.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2203c00
 void NamedMountain::SetNamedMountainType(const char * namedMountainType) {
-    m_NamedMountainType = namedMountainType ? namedMountainType : "";
-    m_NamedMountainTypeHash = namedMountainType ? GameCore::Utilities::MakeHash(namedMountainType) : 0;
+    if (namedMountainType) {
+        m_NamedMountainType = namedMountainType;
+        m_NamedMountainTypeHash = GameCore::Utilities::MakeHash(namedMountainType);
+    } else {
+        m_NamedMountainType.Empty();
+        m_NamedMountainTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231d190

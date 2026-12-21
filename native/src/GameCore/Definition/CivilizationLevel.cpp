@@ -129,8 +129,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21eff10
 void CivilizationLevel::SetCivilizationLevelType(const char * civilizationLevelType) {
-    m_CivilizationLevelType = civilizationLevelType ? civilizationLevelType : "";
-    m_CivilizationLevelTypeHash = civilizationLevelType ? GameCore::Utilities::MakeHash(civilizationLevelType) : 0;
+    if (civilizationLevelType) {
+        m_CivilizationLevelType = civilizationLevelType;
+        m_CivilizationLevelTypeHash = GameCore::Utilities::MakeHash(civilizationLevelType);
+    } else {
+        m_CivilizationLevelType.Empty();
+        m_CivilizationLevelTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231b3d0

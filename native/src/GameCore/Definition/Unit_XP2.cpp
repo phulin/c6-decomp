@@ -129,8 +129,13 @@ void Unit_XP2::SetResourceMaintenanceType(const char * resourceMaintenanceType) 
 
 // Linux XP2 RVA 0x221e9e0
 void Unit_XP2::SetUnitType(const char * unitType) {
-    m_UnitType = unitType ? unitType : "";
-    m_UnitTypeHash = unitType ? GameCore::Utilities::MakeHash(unitType) : 0;
+    if (unitType) {
+        m_UnitType = unitType;
+        m_UnitTypeHash = GameCore::Utilities::MakeHash(unitType);
+    } else {
+        m_UnitType.Empty();
+        m_UnitTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231ee10
@@ -147,7 +152,7 @@ const char * Unit_XP2::GetTypeName() const {
 void Unit_XP2::SetResourceReference(const GameCore::Definition::Resource * resourceReference) { m_ResourceReference = resourceReference; }
 
 // Linux XP2 RVA 0x2bab2a0
-const char * Unit_XP2::GetResourceMaintenanceType() const { return m_ResourceMaintenanceType ? m_ResourceMaintenanceType.Get().c_str() : nullptr; }
+const char * Unit_XP2::GetResourceMaintenanceType() const { return m_ResourceMaintenanceType.IsValid() ? m_ResourceMaintenanceType.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x2277420
 Unit_XP2::Unit_XP2() = default;

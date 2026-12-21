@@ -22,12 +22,20 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f8400
 void ExcludedDistrict::SetDistrictType(const char * districtType) {
-    m_DistrictType = districtType ? districtType : "";
+    if (districtType) {
+        m_DistrictType = districtType;
+    } else {
+        m_DistrictType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21f8420
 void ExcludedDistrict::SetTraitType(const char * traitType) {
-    m_TraitType = traitType ? traitType : "";
+    if (traitType) {
+        m_TraitType = traitType;
+    } else {
+        m_TraitType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2292890

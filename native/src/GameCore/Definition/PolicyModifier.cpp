@@ -21,12 +21,20 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2205730
 void PolicyModifier::SetModifierId(const char * modifierId) {
-    m_ModifierId = modifierId ? modifierId : "";
+    if (modifierId) {
+        m_ModifierId = modifierId;
+    } else {
+        m_ModifierId.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2205750
 void PolicyModifier::SetPolicyType(const char * policyType) {
-    m_PolicyType = policyType ? policyType : "";
+    if (policyType) {
+        m_PolicyType = policyType;
+    } else {
+        m_PolicyType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x231d520

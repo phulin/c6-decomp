@@ -23,12 +23,20 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2218640
 void StartingBoostedTechnology::SetEra(const char * era) {
-    m_Era = era ? era : "";
+    if (era) {
+        m_Era = era;
+    } else {
+        m_Era.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2218660
 void StartingBoostedTechnology::SetTechnology(const char * technology) {
-    m_Technology = technology ? technology : "";
+    if (technology) {
+        m_Technology = technology;
+    } else {
+        m_Technology.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x231e650

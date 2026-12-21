@@ -39,12 +39,20 @@ const GameCore::Definition::Resource * Improvement_ValidResource::GetResourceRef
 
 // Linux XP2 RVA 0x2200b40
 void Improvement_ValidResource::SetImprovementType(const char * improvementType) {
-    m_ImprovementType = improvementType ? improvementType : "";
+    if (improvementType) {
+        m_ImprovementType = improvementType;
+    } else {
+        m_ImprovementType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2200b60
 void Improvement_ValidResource::SetResourceType(const char * resourceType) {
-    m_ResourceType = resourceType ? resourceType : "";
+    if (resourceType) {
+        m_ResourceType = resourceType;
+    } else {
+        m_ResourceType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2298e90

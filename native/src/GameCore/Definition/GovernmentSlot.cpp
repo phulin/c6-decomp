@@ -45,13 +45,22 @@ const char * GovernmentSlot::GetTypeName() const { return m_GovernmentSlotType.c
 
 // Linux XP2 RVA 0x21faf30
 void GovernmentSlot::SetGovernmentSlotType(const char * governmentSlotType) {
-    m_GovernmentSlotType = governmentSlotType ? governmentSlotType : "";
-    m_GovernmentSlotTypeHash = governmentSlotType ? GameCore::Utilities::MakeHash(governmentSlotType) : 0;
+    if (governmentSlotType) {
+        m_GovernmentSlotType = governmentSlotType;
+        m_GovernmentSlotTypeHash = GameCore::Utilities::MakeHash(governmentSlotType);
+    } else {
+        m_GovernmentSlotType.Empty();
+        m_GovernmentSlotTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x21faf70
 void GovernmentSlot::SetName(const char * name) {
-    m_Name = name ? name : "";
+    if (name) {
+        m_Name = name;
+    } else {
+        m_Name.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x231c430

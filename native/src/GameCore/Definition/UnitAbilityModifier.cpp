@@ -26,12 +26,20 @@ const char * UnitAbilityModifier::GetModifierId() const {
 
 // Linux XP2 RVA 0x221c420
 void UnitAbilityModifier::SetModifierId(const char * modifierId) {
-    m_ModifierId = modifierId ? modifierId : "";
+    if (modifierId) {
+        m_ModifierId = modifierId;
+    } else {
+        m_ModifierId.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x221c440
 void UnitAbilityModifier::SetUnitAbilityType(const char * unitAbilityType) {
-    m_UnitAbilityType = unitAbilityType ? unitAbilityType : "";
+    if (unitAbilityType) {
+        m_UnitAbilityType = unitAbilityType;
+    } else {
+        m_UnitAbilityType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x231eec0

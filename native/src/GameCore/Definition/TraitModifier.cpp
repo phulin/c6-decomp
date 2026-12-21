@@ -27,13 +27,22 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x221a380
 void TraitModifier::SetModifierId(const char * modifierId) {
-    m_ModifierId = modifierId ? modifierId : "";
-    m_ModifierIdHash = modifierId ? GameCore::Utilities::MakeHash(modifierId) : 0;
+    if (modifierId) {
+        m_ModifierId = modifierId;
+        m_ModifierIdHash = GameCore::Utilities::MakeHash(modifierId);
+    } else {
+        m_ModifierId.Empty();
+        m_ModifierIdHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x221a3c0
 void TraitModifier::SetTraitType(const char * traitType) {
-    m_TraitType = traitType ? traitType : "";
+    if (traitType) {
+        m_TraitType = traitType;
+    } else {
+        m_TraitType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x231eac0

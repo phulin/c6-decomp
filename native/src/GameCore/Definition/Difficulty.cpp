@@ -32,13 +32,22 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f2280
 void Difficulty::SetDifficultyType(const char * difficultyType) {
-    m_DifficultyType = difficultyType ? difficultyType : "";
-    m_DifficultyTypeHash = difficultyType ? GameCore::Utilities::MakeHash(difficultyType) : 0;
+    if (difficultyType) {
+        m_DifficultyType = difficultyType;
+        m_DifficultyTypeHash = GameCore::Utilities::MakeHash(difficultyType);
+    } else {
+        m_DifficultyType.Empty();
+        m_DifficultyTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x21f22c0
 void Difficulty::SetName(const char * name) {
-    m_Name = name ? name : "";
+    if (name) {
+        m_Name = name;
+    } else {
+        m_Name.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x231b780

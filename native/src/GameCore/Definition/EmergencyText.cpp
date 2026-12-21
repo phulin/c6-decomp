@@ -64,8 +64,13 @@ void EmergencyText::SetFlavor(const char * flavor) {
 
 // Linux XP2 RVA 0x21f77b0
 void EmergencyText::SetType(const char * type) {
-    m_Type = type ? type : "";
-    m_TypeHash = type ? GameCore::Utilities::MakeHash(type) : 0;
+    if (type) {
+        m_Type = type;
+        m_TypeHash = GameCore::Utilities::MakeHash(type);
+    } else {
+        m_Type.Empty();
+        m_TypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231bd60
@@ -80,27 +85,27 @@ const char * EmergencyText::GetTypeName() const {
 
 // Linux XP2 RVA 0x272ea40
 const char * EmergencyText::GetDescription() const {
-    return m_Description ? m_Description.Get().c_str() : nullptr;
+    return m_Description.IsValid() ? m_Description.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x272ea70
 const char * EmergencyText::GetDescriptionShorter() const {
-    return m_DescriptionShorter ? m_DescriptionShorter.Get().c_str() : nullptr;
+    return m_DescriptionShorter.IsValid() ? m_DescriptionShorter.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x272ebd0
 const char * EmergencyText::GetFlavor() const {
-    return m_Flavor ? m_Flavor.Get().c_str() : nullptr;
+    return m_Flavor.IsValid() ? m_Flavor.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x272ec00
 const char * EmergencyText::GetExtraEffects() const {
-    return m_ExtraEffects ? m_ExtraEffects.Get().c_str() : nullptr;
+    return m_ExtraEffects.IsValid() ? m_ExtraEffects.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x272ec30
 const char * EmergencyText::GetExtraRewards() const {
-    return m_ExtraRewards ? m_ExtraRewards.Get().c_str() : nullptr;
+    return m_ExtraRewards.IsValid() ? m_ExtraRewards.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x2231fb0

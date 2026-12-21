@@ -113,7 +113,7 @@ void TurnSegment::SetIsAllowTurnUnready(bool allowTurnUnready) {
 
 // Linux XP2 RVA 0x295d3a0
 const char * TurnSegment::GetName() const {
-    return m_Name ? m_Name.Get().c_str() : nullptr;
+    return m_Name.IsValid() ? m_Name.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x221a9d0
@@ -124,7 +124,7 @@ void TurnSegment::SetName(const char * name) {
 
 // Linux XP2 RVA 0x2a55bf0
 const char * TurnSegment::GetSound() const {
-    return m_Sound ? m_Sound.Get().c_str() : nullptr;
+    return m_Sound.IsValid() ? m_Sound.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x221aa30

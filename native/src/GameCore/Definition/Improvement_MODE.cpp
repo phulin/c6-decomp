@@ -42,8 +42,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2200150
 void Improvement_MODE::SetImprovementType(const char * improvementType) {
-    m_ImprovementType = improvementType ? improvementType : "";
-    m_ImprovementTypeHash = improvementType ? GameCore::Utilities::MakeHash(improvementType) : 0;
+    if (improvementType) {
+        m_ImprovementType = improvementType;
+        m_ImprovementTypeHash = GameCore::Utilities::MakeHash(improvementType);
+    } else {
+        m_ImprovementType.Empty();
+        m_ImprovementTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231cab0

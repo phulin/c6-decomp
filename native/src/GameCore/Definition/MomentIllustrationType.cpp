@@ -22,8 +22,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2203300
 void MomentIllustrationType::SetMomentIllustrationType(const char * momentIllustrationType) {
-    m_MomentIllustrationType = momentIllustrationType ? momentIllustrationType : "";
-    m_MomentIllustrationTypeHash = momentIllustrationType ? GameCore::Utilities::MakeHash(momentIllustrationType) : 0;
+    if (momentIllustrationType) {
+        m_MomentIllustrationType = momentIllustrationType;
+        m_MomentIllustrationTypeHash = GameCore::Utilities::MakeHash(momentIllustrationType);
+    } else {
+        m_MomentIllustrationType.Empty();
+        m_MomentIllustrationTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231d030

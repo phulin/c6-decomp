@@ -26,12 +26,20 @@ const char * Strategy_Priority::GetListType() const {
 
 // Linux XP2 RVA 0x2219060
 void Strategy_Priority::SetListType(const char * listType) {
-    m_ListType = listType ? listType : "";
+    if (listType) {
+        m_ListType = listType;
+    } else {
+        m_ListType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2219080
 void Strategy_Priority::SetStrategyType(const char * strategyType) {
-    m_StrategyType = strategyType ? strategyType : "";
+    if (strategyType) {
+        m_StrategyType = strategyType;
+    } else {
+        m_StrategyType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x231e770

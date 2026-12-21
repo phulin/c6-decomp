@@ -23,12 +23,20 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x22189a0
 void StartingCivic::SetCivic(const char * civic) {
-    m_Civic = civic ? civic : "";
+    if (civic) {
+        m_Civic = civic;
+    } else {
+        m_Civic.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x22189c0
 void StartingCivic::SetEra(const char * era) {
-    m_Era = era ? era : "";
+    if (era) {
+        m_Era = era;
+    } else {
+        m_Era.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x231e6b0

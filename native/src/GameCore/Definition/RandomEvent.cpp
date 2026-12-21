@@ -216,7 +216,11 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2208520
 void RandomEvent::SetDescription(const char * description) {
-    m_Description = description ? description : "";
+    if (description) {
+        m_Description = description;
+    } else {
+        m_Description.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2208540
@@ -252,7 +256,11 @@ void RandomEvent::SetLongDescription(const char * longDescription) {
 
 // Linux XP2 RVA 0x2208770
 void RandomEvent::SetName(const char * name) {
-    m_Name = name ? name : "";
+    if (name) {
+        m_Name = name;
+    } else {
+        m_Name.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2208790
@@ -263,8 +271,13 @@ void RandomEvent::SetNaturalWonder(const char * naturalWonder) {
 
 // Linux XP2 RVA 0x2208800
 void RandomEvent::SetRandomEventType(const char * randomEventType) {
-    m_RandomEventType = randomEventType ? randomEventType : "";
-    m_RandomEventTypeHash = randomEventType ? GameCore::Utilities::MakeHash(randomEventType) : 0;
+    if (randomEventType) {
+        m_RandomEventType = randomEventType;
+        m_RandomEventTypeHash = GameCore::Utilities::MakeHash(randomEventType);
+    } else {
+        m_RandomEventType.Empty();
+        m_RandomEventTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x229cf10
@@ -288,7 +301,7 @@ const char * RandomEvent::GetName() const { return m_Name.c_str(); }
 const GameCore::Definition::Feature * RandomEvent::GetNaturalWonderReference() const { return m_NaturalWonderReference; }
 
 // Linux XP2 RVA 0x2df21d0
-const char * RandomEvent::GetLongDescription() const { return m_LongDescription ? m_LongDescription.Get().c_str() : nullptr; }
+const char * RandomEvent::GetLongDescription() const { return m_LongDescription.IsValid() ? m_LongDescription.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x2245100
 RandomEvent::RandomEvent() = default;

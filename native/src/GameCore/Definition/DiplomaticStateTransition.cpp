@@ -57,12 +57,12 @@ const GameCore::Definition::DiplomaticState * DiplomaticStateTransition::GetTran
 
 // Linux XP2 RVA 0x2096b50
 const char * DiplomaticStateTransition::GetAllowTransitionCheck() const {
-    return m_AllowTransitionCheck ? m_AllowTransitionCheck.Get().c_str() : nullptr;
+    return m_AllowTransitionCheck.IsValid() ? m_AllowTransitionCheck.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x2096b90
 const char * DiplomaticStateTransition::GetOnTransitionAction() const {
-    return m_OnTransitionAction ? m_OnTransitionAction.Get().c_str() : nullptr;
+    return m_OnTransitionAction.IsValid() ? m_OnTransitionAction.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x21f37b0
@@ -74,7 +74,11 @@ void DiplomaticStateTransition::SetAllowTransitionCheck(const char * allowTransi
 
 // Linux XP2 RVA 0x21f3830
 void DiplomaticStateTransition::SetBaseState(const char * baseState) {
-    m_BaseState = baseState ? baseState : "";
+    if (baseState) {
+        m_BaseState = baseState;
+    } else {
+        m_BaseState.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21f3850
@@ -86,7 +90,11 @@ void DiplomaticStateTransition::SetOnTransitionAction(const char * onTransitionA
 
 // Linux XP2 RVA 0x21f38d0
 void DiplomaticStateTransition::SetTransitionState(const char * transitionState) {
-    m_TransitionState = transitionState ? transitionState : "";
+    if (transitionState) {
+        m_TransitionState = transitionState;
+    } else {
+        m_TransitionState.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x228ca00

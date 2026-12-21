@@ -17,7 +17,11 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21e9f70
 void BarbarianTribeForce::SetAttackForceType(const char * attackForceType) {
-    m_AttackForceType = attackForceType ? attackForceType : "";
+    if (attackForceType) {
+        m_AttackForceType = attackForceType;
+    } else {
+        m_AttackForceType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21e9f90

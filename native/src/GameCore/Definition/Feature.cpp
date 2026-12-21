@@ -222,7 +222,7 @@ void Feature::SetIsCoast(bool coast) {
 
 // Linux XP2 RVA 0x2d19cf0
 const char * Feature::GetCustomPlacement() const {
-    return m_CustomPlacement ? m_CustomPlacement.Get().c_str() : nullptr;
+    return m_CustomPlacement.IsValid() ? m_CustomPlacement.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x21f89c0

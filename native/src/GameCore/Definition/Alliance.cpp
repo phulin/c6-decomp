@@ -39,7 +39,7 @@ void GameCore::Definition::Alliance::SetCollectionIndex(uint32 index) {
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2104270
-const char * Alliance::GetAllianceType() const { return m_AllianceType ? m_AllianceType.Get().c_str() : nullptr; }
+const char * Alliance::GetAllianceType() const { return m_AllianceType.IsValid() ? m_AllianceType.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x21e8dd0
 void Alliance::SetAllianceType(const char * allianceType) {
@@ -50,12 +50,20 @@ void Alliance::SetAllianceType(const char * allianceType) {
 
 // Linux XP2 RVA 0x21e8e50
 void Alliance::SetDescription(const char * description) {
-    m_Description = description ? description : "";
+    if (description) {
+        m_Description = description;
+    } else {
+        m_Description.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21e8e70
 void Alliance::SetName(const char * name) {
-    m_Name = name ? name : "";
+    if (name) {
+        m_Name = name;
+    } else {
+        m_Name.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x231ab90

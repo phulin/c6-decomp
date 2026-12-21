@@ -29,7 +29,11 @@ void FavoredReligion::SetLeaderType(const char * leaderType) {
 
 // Linux XP2 RVA 0x21f8800
 void FavoredReligion::SetReligionType(const char * religionType) {
-    m_ReligionType = religionType ? religionType : "";
+    if (religionType) {
+        m_ReligionType = religionType;
+    } else {
+        m_ReligionType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x231bef0

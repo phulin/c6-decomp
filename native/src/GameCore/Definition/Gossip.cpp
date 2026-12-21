@@ -79,8 +79,13 @@ void Gossip::SetDescription(const char * description) {
 
 // Linux XP2 RVA 0x21fa6e0
 void Gossip::SetGossipType(const char * gossipType) {
-    m_GossipType = gossipType ? gossipType : "";
-    m_GossipTypeHash = gossipType ? GameCore::Utilities::MakeHash(gossipType) : 0;
+    if (gossipType) {
+        m_GossipType = gossipType;
+        m_GossipTypeHash = GameCore::Utilities::MakeHash(gossipType);
+    } else {
+        m_GossipType.Empty();
+        m_GossipTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x21fa720
@@ -92,7 +97,11 @@ void Gossip::SetGroupType(const char * groupType) {
 
 // Linux XP2 RVA 0x21fa7a0
 void Gossip::SetMessage(const char * message) {
-    m_Message = message ? message : "";
+    if (message) {
+        m_Message = message;
+    } else {
+        m_Message.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x231c2c0
@@ -107,7 +116,7 @@ const char * Gossip::GetTypeName() const {
 
 // Linux XP2 RVA 0x295be30
 const char * Gossip::GetDescription() const {
-    return m_Description ? m_Description.Get().c_str() : nullptr;
+    return m_Description.IsValid() ? m_Description.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x2235c10

@@ -89,14 +89,24 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2208ca0
 void RandomEvent_Damage::SetDamageType(const char * damageType) {
-    m_DamageType = damageType ? damageType : "";
-    m_DamageTypeHash = damageType ? GameCore::Utilities::MakeHash(damageType) : 0;
+    if (damageType) {
+        m_DamageType = damageType;
+        m_DamageTypeHash = GameCore::Utilities::MakeHash(damageType);
+    } else {
+        m_DamageType.Empty();
+        m_DamageTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x2208ce0
 void RandomEvent_Damage::SetRandomEventType(const char * randomEventType) {
-    m_RandomEventType = randomEventType ? randomEventType : "";
-    m_RandomEventTypeHash = randomEventType ? GameCore::Utilities::MakeHash(randomEventType) : 0;
+    if (randomEventType) {
+        m_RandomEventType = randomEventType;
+        m_RandomEventTypeHash = GameCore::Utilities::MakeHash(randomEventType);
+    } else {
+        m_RandomEventType.Empty();
+        m_RandomEventTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x229da30

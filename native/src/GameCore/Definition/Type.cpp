@@ -27,13 +27,22 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x221ae00
 void Type::SetKind(const char * kind) {
-    m_Kind = kind ? kind : "";
+    if (kind) {
+        m_Kind = kind;
+    } else {
+        m_Kind.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x221ae20
 void Type::SetType(const char * type) {
-    m_Type = type ? type : "";
-    m_TypeHash = type ? GameCore::Utilities::MakeHash(type) : 0;
+    if (type) {
+        m_Type = type;
+        m_TypeHash = GameCore::Utilities::MakeHash(type);
+    } else {
+        m_Type.Empty();
+        m_TypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231ec40

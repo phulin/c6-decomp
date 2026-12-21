@@ -24,12 +24,20 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2202420
 void Map_GreatPersonClass::SetGreatPersonClassType(const char * greatPersonClassType) {
-    m_GreatPersonClassType = greatPersonClassType ? greatPersonClassType : "";
+    if (greatPersonClassType) {
+        m_GreatPersonClassType = greatPersonClassType;
+    } else {
+        m_GreatPersonClassType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2202440
 void Map_GreatPersonClass::SetMapSizeType(const char * mapSizeType) {
-    m_MapSizeType = mapSizeType ? mapSizeType : "";
+    if (mapSizeType) {
+        m_MapSizeType = mapSizeType;
+    } else {
+        m_MapSizeType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2299c70

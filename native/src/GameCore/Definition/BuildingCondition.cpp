@@ -43,8 +43,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21ed6f0
 void BuildingCondition::SetBuildingType(const char * buildingType) {
-    m_BuildingType = buildingType ? buildingType : "";
-    m_BuildingTypeHash = buildingType ? GameCore::Utilities::MakeHash(buildingType) : 0;
+    if (buildingType) {
+        m_BuildingType = buildingType;
+        m_BuildingTypeHash = GameCore::Utilities::MakeHash(buildingType);
+    } else {
+        m_BuildingType.Empty();
+        m_BuildingTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x2287460

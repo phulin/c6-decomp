@@ -37,13 +37,22 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x221efb0
 void Visibility::SetName(const char * name) {
-    m_Name = name ? name : "";
+    if (name) {
+        m_Name = name;
+    } else {
+        m_Name.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x221efd0
 void Visibility::SetVisibilityType(const char * visibilityType) {
-    m_VisibilityType = visibilityType ? visibilityType : "";
-    m_VisibilityTypeHash = visibilityType ? GameCore::Utilities::MakeHash(visibilityType) : 0;
+    if (visibilityType) {
+        m_VisibilityType = visibilityType;
+        m_VisibilityTypeHash = GameCore::Utilities::MakeHash(visibilityType);
+    } else {
+        m_VisibilityType.Empty();
+        m_VisibilityTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231f2c0

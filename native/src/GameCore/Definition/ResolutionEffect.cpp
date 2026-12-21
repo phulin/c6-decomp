@@ -36,12 +36,20 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2215020
 void ResolutionEffect::SetModifierId(const char * modifierId) {
-    m_ModifierId = modifierId ? modifierId : "";
+    if (modifierId) {
+        m_ModifierId = modifierId;
+    } else {
+        m_ModifierId.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2215040
 void ResolutionEffect::SetResolutionType(const char * resolutionType) {
-    m_ResolutionType = resolutionType ? resolutionType : "";
+    if (resolutionType) {
+        m_ResolutionType = resolutionType;
+    } else {
+        m_ResolutionType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x231dd50

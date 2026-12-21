@@ -32,8 +32,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21fb2e0
 void Government_XP2::SetGovernmentType(const char * governmentType) {
-    m_GovernmentType = governmentType ? governmentType : "";
-    m_GovernmentTypeHash = governmentType ? GameCore::Utilities::MakeHash(governmentType) : 0;
+    if (governmentType) {
+        m_GovernmentType = governmentType;
+        m_GovernmentTypeHash = GameCore::Utilities::MakeHash(governmentType);
+    } else {
+        m_GovernmentType.Empty();
+        m_GovernmentTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231c370

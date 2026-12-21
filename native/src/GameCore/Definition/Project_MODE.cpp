@@ -35,8 +35,13 @@ void Project_MODE::SetPrereqImprovement(const char * prereqImprovement) {
 
 // Linux XP2 RVA 0x2206be0
 void Project_MODE::SetProjectType(const char * projectType) {
-    m_ProjectType = projectType ? projectType : "";
-    m_ProjectTypeHash = projectType ? GameCore::Utilities::MakeHash(projectType) : 0;
+    if (projectType) {
+        m_ProjectType = projectType;
+        m_ProjectTypeHash = GameCore::Utilities::MakeHash(projectType);
+    } else {
+        m_ProjectType.Empty();
+        m_ProjectTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x2206c20

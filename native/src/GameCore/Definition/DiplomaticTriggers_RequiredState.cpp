@@ -22,12 +22,20 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f3eb0
 void DiplomaticTriggers_RequiredState::SetRequiredState(const char * requiredState) {
-    m_RequiredState = requiredState ? requiredState : "";
+    if (requiredState) {
+        m_RequiredState = requiredState;
+    } else {
+        m_RequiredState.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21f3ed0
 void DiplomaticTriggers_RequiredState::SetTriggerType(const char * triggerType) {
-    m_TriggerType = triggerType ? triggerType : "";
+    if (triggerType) {
+        m_TriggerType = triggerType;
+    } else {
+        m_TriggerType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x228cc30

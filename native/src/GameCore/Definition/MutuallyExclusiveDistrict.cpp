@@ -22,12 +22,20 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2203620
 void MutuallyExclusiveDistrict::SetDistrict(const char * district) {
-    m_District = district ? district : "";
+    if (district) {
+        m_District = district;
+    } else {
+        m_District.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2203640
 void MutuallyExclusiveDistrict::SetMutuallyExclusiveDistrict(const char * mutuallyExclusiveDistrict) {
-    m_MutuallyExclusiveDistrict = mutuallyExclusiveDistrict ? mutuallyExclusiveDistrict : "";
+    if (mutuallyExclusiveDistrict) {
+        m_MutuallyExclusiveDistrict = mutuallyExclusiveDistrict;
+    } else {
+        m_MutuallyExclusiveDistrict.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2299eb0

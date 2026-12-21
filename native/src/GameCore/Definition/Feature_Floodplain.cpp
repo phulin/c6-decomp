@@ -22,8 +22,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f9350
 void Feature_Floodplain::SetFeatureType(const char * featureType) {
-    m_FeatureType = featureType ? featureType : "";
-    m_FeatureTypeHash = featureType ? GameCore::Utilities::MakeHash(featureType) : 0;
+    if (featureType) {
+        m_FeatureType = featureType;
+        m_FeatureTypeHash = GameCore::Utilities::MakeHash(featureType);
+    } else {
+        m_FeatureType.Empty();
+        m_FeatureTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231bf60

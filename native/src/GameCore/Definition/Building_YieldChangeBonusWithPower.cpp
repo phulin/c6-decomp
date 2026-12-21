@@ -38,13 +38,22 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21ee7a0
 void Building_YieldChangeBonusWithPower::SetBuildingType(const char * buildingType) {
-    m_BuildingType = buildingType ? buildingType : "";
-    m_BuildingTypeHash = buildingType ? GameCore::Utilities::MakeHash(buildingType) : 0;
+    if (buildingType) {
+        m_BuildingType = buildingType;
+        m_BuildingTypeHash = GameCore::Utilities::MakeHash(buildingType);
+    } else {
+        m_BuildingType.Empty();
+        m_BuildingTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x21ee7e0
 void Building_YieldChangeBonusWithPower::SetYieldType(const char * yieldType) {
-    m_YieldType = yieldType ? yieldType : "";
+    if (yieldType) {
+        m_YieldType = yieldType;
+    } else {
+        m_YieldType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2287c70

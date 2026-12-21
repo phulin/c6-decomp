@@ -38,8 +38,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f8110
 void Era_XP2::SetEraType(const char * eraType) {
-    m_EraType = eraType ? eraType : "";
-    m_EraTypeHash = eraType ? GameCore::Utilities::MakeHash(eraType) : 0;
+    if (eraType) {
+        m_EraType = eraType;
+        m_EraTypeHash = GameCore::Utilities::MakeHash(eraType);
+    } else {
+        m_EraType.Empty();
+        m_EraTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231be50

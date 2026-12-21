@@ -32,8 +32,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21fc100
 void Governor_XP2::SetGovernorType(const char * governorType) {
-    m_GovernorType = governorType ? governorType : "";
-    m_GovernorTypeHash = governorType ? GameCore::Utilities::MakeHash(governorType) : 0;
+    if (governorType) {
+        m_GovernorType = governorType;
+        m_GovernorTypeHash = GameCore::Utilities::MakeHash(governorType);
+    } else {
+        m_GovernorType.Empty();
+        m_GovernorTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231c500

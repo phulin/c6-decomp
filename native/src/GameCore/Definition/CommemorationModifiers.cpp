@@ -21,12 +21,20 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f0490
 void CommemorationModifiers::SetCommemorationType(const char * commemorationType) {
-    m_CommemorationType = commemorationType ? commemorationType : "";
+    if (commemorationType) {
+        m_CommemorationType = commemorationType;
+    } else {
+        m_CommemorationType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21f04b0
 void CommemorationModifiers::SetModifierId(const char * modifierId) {
-    m_ModifierId = modifierId ? modifierId : "";
+    if (modifierId) {
+        m_ModifierId = modifierId;
+    } else {
+        m_ModifierId.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x231b4c0

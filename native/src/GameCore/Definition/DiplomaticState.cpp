@@ -54,13 +54,22 @@ const char * DiplomaticState::GetStateType() const {
 
 // Linux XP2 RVA 0x21f3420
 void DiplomaticState::SetName(const char * name) {
-    m_Name = name ? name : "";
+    if (name) {
+        m_Name = name;
+    } else {
+        m_Name.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21f3440
 void DiplomaticState::SetStateType(const char * stateType) {
-    m_StateType = stateType ? stateType : "";
-    m_StateTypeHash = stateType ? GameCore::Utilities::MakeHash(stateType) : 0;
+    if (stateType) {
+        m_StateType = stateType;
+        m_StateTypeHash = GameCore::Utilities::MakeHash(stateType);
+    } else {
+        m_StateType.Empty();
+        m_StateTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231b8b0

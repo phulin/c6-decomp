@@ -41,7 +41,11 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f9d20
 void GameSpeed_Duration::SetGameSpeedScalingType(const char * gameSpeedScalingType) {
-    m_GameSpeedScalingType = gameSpeedScalingType ? gameSpeedScalingType : "";
+    if (gameSpeedScalingType) {
+        m_GameSpeedScalingType = gameSpeedScalingType;
+    } else {
+        m_GameSpeedScalingType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x231c140

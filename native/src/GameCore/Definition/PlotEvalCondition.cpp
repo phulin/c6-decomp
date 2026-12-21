@@ -58,18 +58,23 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2126b90
 const char * PlotEvalCondition::GetPoorTooltipString() const {
-    return m_PoorTooltipString ? m_PoorTooltipString.Get().c_str() : nullptr;
+    return m_PoorTooltipString.IsValid() ? m_PoorTooltipString.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x2126cd0
 const char * PlotEvalCondition::GetGoodTooltipString() const {
-    return m_GoodTooltipString ? m_GoodTooltipString.Get().c_str() : nullptr;
+    return m_GoodTooltipString.IsValid() ? m_GoodTooltipString.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x22050b0
 void PlotEvalCondition::SetConditionType(const char * conditionType) {
-    m_ConditionType = conditionType ? conditionType : "";
-    m_ConditionTypeHash = conditionType ? GameCore::Utilities::MakeHash(conditionType) : 0;
+    if (conditionType) {
+        m_ConditionType = conditionType;
+        m_ConditionTypeHash = GameCore::Utilities::MakeHash(conditionType);
+    } else {
+        m_ConditionType.Empty();
+        m_ConditionTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x22050f0

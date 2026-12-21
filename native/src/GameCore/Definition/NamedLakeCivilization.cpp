@@ -22,12 +22,20 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2203ad0
 void NamedLakeCivilization::SetCivilizationType(const char * civilizationType) {
-    m_CivilizationType = civilizationType ? civilizationType : "";
+    if (civilizationType) {
+        m_CivilizationType = civilizationType;
+    } else {
+        m_CivilizationType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2203af0
 void NamedLakeCivilization::SetNamedLakeType(const char * namedLakeType) {
-    m_NamedLakeType = namedLakeType ? namedLakeType : "";
+    if (namedLakeType) {
+        m_NamedLakeType = namedLakeType;
+    } else {
+        m_NamedLakeType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x229a100

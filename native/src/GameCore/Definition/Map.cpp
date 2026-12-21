@@ -141,13 +141,22 @@ void Map::SetDescription(const char * description) {
 
 // Linux XP2 RVA 0x2201eb0
 void Map::SetMapSizeType(const char * mapSizeType) {
-    m_MapSizeType = mapSizeType ? mapSizeType : "";
-    m_MapSizeTypeHash = mapSizeType ? GameCore::Utilities::MakeHash(mapSizeType) : 0;
+    if (mapSizeType) {
+        m_MapSizeType = mapSizeType;
+        m_MapSizeTypeHash = GameCore::Utilities::MakeHash(mapSizeType);
+    } else {
+        m_MapSizeType.Empty();
+        m_MapSizeTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x2201ef0
 void Map::SetName(const char * name) {
-    m_Name = name ? name : "";
+    if (name) {
+        m_Name = name;
+    } else {
+        m_Name.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x231cdd0

@@ -16,12 +16,20 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21fb840
 void GovernorModifiers::SetGovernorType(const char * governorType) {
-    m_GovernorType = governorType ? governorType : "";
+    if (governorType) {
+        m_GovernorType = governorType;
+    } else {
+        m_GovernorType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21fb860
 void GovernorModifiers::SetModifierId(const char * modifierId) {
-    m_ModifierId = modifierId ? modifierId : "";
+    if (modifierId) {
+        m_ModifierId = modifierId;
+    } else {
+        m_ModifierId.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x231c5c0

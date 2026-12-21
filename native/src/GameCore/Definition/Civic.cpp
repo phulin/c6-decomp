@@ -159,7 +159,7 @@ void Civic::SetIsEmbarkAll(bool embarkAll) {
 
 // Linux XP2 RVA 0x2baaaa0
 const char * Civic::GetEmbarkUnitType() const {
-    return m_EmbarkUnitType ? m_EmbarkUnitType.Get().c_str() : nullptr;
+    return m_EmbarkUnitType.IsValid() ? m_EmbarkUnitType.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x21ef240

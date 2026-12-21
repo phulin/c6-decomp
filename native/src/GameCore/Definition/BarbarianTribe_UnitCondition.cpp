@@ -50,14 +50,24 @@ void BarbarianTribe_UnitCondition::SetReplacesUnitType(const char * replacesUnit
 
 // Linux XP2 RVA 0x21ead50
 void BarbarianTribe_UnitCondition::SetTribeType(const char * tribeType) {
-    m_TribeType = tribeType ? tribeType : "";
-    m_TribeTypeHash = tribeType ? GameCore::Utilities::MakeHash(tribeType) : 0;
+    if (tribeType) {
+        m_TribeType = tribeType;
+        m_TribeTypeHash = GameCore::Utilities::MakeHash(tribeType);
+    } else {
+        m_TribeType.Empty();
+        m_TribeTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x21ead90
 void BarbarianTribe_UnitCondition::SetUnitType(const char * unitType) {
-    m_UnitType = unitType ? unitType : "";
-    m_UnitTypeHash = unitType ? GameCore::Utilities::MakeHash(unitType) : 0;
+    if (unitType) {
+        m_UnitType = unitType;
+        m_UnitTypeHash = GameCore::Utilities::MakeHash(unitType);
+    } else {
+        m_UnitType.Empty();
+        m_UnitTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231ade0
@@ -65,7 +75,7 @@ void BarbarianTribe_UnitCondition::ResolveProperties(::Database::IDatabaseQuery1
 
 // Linux XP2 RVA 0x263d550
 const char * BarbarianTribe_UnitCondition::GetReplacesUnitType() const {
-    return m_ReplacesUnitType ? m_ReplacesUnitType.Get().c_str() : nullptr;
+    return m_ReplacesUnitType.IsValid() ? m_ReplacesUnitType.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x2222cf0

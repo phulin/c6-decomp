@@ -22,13 +22,22 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2217630
 void Season::SetDescription(const char * description) {
-    m_Description = description ? description : "";
+    if (description) {
+        m_Description = description;
+    } else {
+        m_Description.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2217650
 void Season::SetSeasonType(const char * seasonType) {
-    m_SeasonType = seasonType ? seasonType : "";
-    m_SeasonTypeHash = seasonType ? GameCore::Utilities::MakeHash(seasonType) : 0;
+    if (seasonType) {
+        m_SeasonType = seasonType;
+        m_SeasonTypeHash = GameCore::Utilities::MakeHash(seasonType);
+    } else {
+        m_SeasonType.Empty();
+        m_SeasonTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231e310

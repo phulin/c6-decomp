@@ -37,13 +37,22 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2204770
 void NodeDefinition::SetDescription(const char * description) {
-    m_Description = description ? description : "";
+    if (description) {
+        m_Description = description;
+    } else {
+        m_Description.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2204790
 void NodeDefinition::SetNodeType(const char * nodeType) {
-    m_NodeType = nodeType ? nodeType : "";
-    m_NodeTypeHash = nodeType ? GameCore::Utilities::MakeHash(nodeType) : 0;
+    if (nodeType) {
+        m_NodeType = nodeType;
+        m_NodeTypeHash = GameCore::Utilities::MakeHash(nodeType);
+    } else {
+        m_NodeType.Empty();
+        m_NodeTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231d340

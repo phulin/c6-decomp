@@ -39,13 +39,22 @@ const GameCore::Definition::District * DistrictReplace::GetReplacementDistrictRe
 
 // Linux XP2 RVA 0x21f5320
 void DistrictReplace::SetCivUniqueDistrictType(const char * civUniqueDistrictType) {
-    m_CivUniqueDistrictType = civUniqueDistrictType ? civUniqueDistrictType : "";
-    m_CivUniqueDistrictTypeHash = civUniqueDistrictType ? GameCore::Utilities::MakeHash(civUniqueDistrictType) : 0;
+    if (civUniqueDistrictType) {
+        m_CivUniqueDistrictType = civUniqueDistrictType;
+        m_CivUniqueDistrictTypeHash = GameCore::Utilities::MakeHash(civUniqueDistrictType);
+    } else {
+        m_CivUniqueDistrictType.Empty();
+        m_CivUniqueDistrictTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x21f5360
 void DistrictReplace::SetReplacesDistrictType(const char * replacesDistrictType) {
-    m_ReplacesDistrictType = replacesDistrictType ? replacesDistrictType : "";
+    if (replacesDistrictType) {
+        m_ReplacesDistrictType = replacesDistrictType;
+    } else {
+        m_ReplacesDistrictType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x228f9d0

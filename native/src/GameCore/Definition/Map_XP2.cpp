@@ -82,8 +82,13 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x22025b0
 void Map_XP2::SetMapSizeType(const char * mapSizeType) {
-    m_MapSizeType = mapSizeType ? mapSizeType : "";
-    m_MapSizeTypeHash = mapSizeType ? GameCore::Utilities::MakeHash(mapSizeType) : 0;
+    if (mapSizeType) {
+        m_MapSizeType = mapSizeType;
+        m_MapSizeTypeHash = GameCore::Utilities::MakeHash(mapSizeType);
+    } else {
+        m_MapSizeType.Empty();
+        m_MapSizeTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231ce40

@@ -32,13 +32,22 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2202740
 void MinorCivBonus::SetMinorCivBonusType(const char * minorCivBonusType) {
-    m_MinorCivBonusType = minorCivBonusType ? minorCivBonusType : "";
-    m_MinorCivBonusTypeHash = minorCivBonusType ? GameCore::Utilities::MakeHash(minorCivBonusType) : 0;
+    if (minorCivBonusType) {
+        m_MinorCivBonusType = minorCivBonusType;
+        m_MinorCivBonusTypeHash = GameCore::Utilities::MakeHash(minorCivBonusType);
+    } else {
+        m_MinorCivBonusType.Empty();
+        m_MinorCivBonusTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x2202780
 void MinorCivBonus::SetName(const char * name) {
-    m_Name = name ? name : "";
+    if (name) {
+        m_Name = name;
+    } else {
+        m_Name.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x231cf00
