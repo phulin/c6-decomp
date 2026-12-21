@@ -87,7 +87,7 @@ const GameCore::Cache::Player::Cities::CityList & Cities::GetList() const {
 void Cities::Update(const GameCore::Cache::City::EventStream::Entry & kEventEntry, bool bUpdateChildObjects) {
     using Command = City::EventStream::Command;
     const auto& common = kEventEntry.m_kCommon;
-    const uint id = common.m_kValues.m_kConstants.m_id;
+    const auto& id = common.m_kValues.m_kConstants.m_id;
     switch (common.m_eCommand) {
     case Command::CREATE:
         m_kCities.AddAt(id)->Update(kEventEntry, bUpdateChildObjects);
