@@ -1,6 +1,25 @@
 #include "GameCore/Unit/Commands/BuildingProduction.hpp"
 #include "GameCore/Unit/Commands/Types/TypeHash.hpp"
 #include "GameCore/Unit/Commands/Manager.hpp"
+#include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/City/CManager.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/Building_BuildChargeProduction.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/Map/Plot/CityAttributes.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/UnitID.hpp"
+#include "GameCore/Player/Units.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "FixedPointT.inl"
 #include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Commands {
@@ -25,6 +44,93 @@ BuildingProduction::BuildingProduction() {
 // Linux XP2 RVA 0x2d7ea10
 GameCore::UnitCommandTypes BuildingProduction::GetCommandType() {
     return Manager::Get().GetHandlerIDFromHash(Types::BUILDING_PRODUCTION);
+}
+
+// Linux XP2 RVA 0x2d7ea50
+bool BuildingProduction::CanStart(const GameCore::Unit::Instance* pkUnit,
+                                  const Command&,
+                                  bool,
+                                  ResultsType*) {
+    if (pkUnit == nullptr || pkUnit->GetBuildCharges() <= 0 || pkUnit->IsGreatPerson() ||
+        !pkUnit->CanMove()) return false;
+
+    const auto* plot = pkUnit->GetPlot();
+    if (plot == nullptr) return false;
+    if (plot->GetOwner() != GameCore::PlayerTypes{-1} && plot->GetOwner() != pkUnit->GetOwner())
+        return false;
+
+    if (plot->GetCityAttributes().GetDistrictType() == GameCore::DistrictTypes{-1} ||
+        !plot->GetCityAttributes().IsDistrictComplete()) return false;
+    if (GameCore::Definitions::GetDistrictDefinitions().At(static_cast<uint32_t>(
+            plot->GetCityAttributes().GetDistrictType()))->IsInternalOnly()) return false;
+
+    const auto* city = GameCore::City::CManager::EditCity(plot->GetCityAttributes().GetOwningCity());
+    const auto& queue = city->GetBuildQueue();
+    if (queue.GetCurrentProductionBuilding() == GameCore::BuildingTypes{-1}) return false;
+    if (queue.GetConstructionPlot(queue.GetCurrentProductionBuilding()) != pkUnit->GetPlot()->GetIndex())
+        return false;
+
+    int percent = 0;
+    return CanAddProduction(pkUnit, queue.GetCurrentProductionBuilding(), percent);
+}
+
+// Linux XP2 RVA 0x2d7ebd0
+bool BuildingProduction::CanAddProduction(const GameCore::Unit::Instance* pkUnit,
+                                          GameCore::BuildingTypes eBuilding,
+                                          int& iPercentAdded) {
+    const auto& productions = GameCore::Definitions::GetBuilding_BuildChargeProductionDefinitions();
+    auto production = productions.begin();
+    const auto end = productions.end();
+    for (; production != end; ++production) {
+        const auto* chargeProduction = *production;
+        const auto* building = GameCore::Definitions::GetBuildingDefinitions().Find(
+            chargeProduction->GetBuildingType());
+        if (building == nullptr || building->GetCollectionIndex() != static_cast<uint32>(eBuilding)) continue;
+
+        const auto* unit = GameCore::Definitions::GetUnitDefinitions().Find(
+            chargeProduction->GetUnitType());
+        if (unit == nullptr || unit->GetCollectionIndex() != static_cast<uint32>(pkUnit->GetType())) continue;
+
+        iPercentAdded = chargeProduction->GetPercentProductionPerCharge();
+        return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2d7ecb0
+void BuildingProduction::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
+    auto& player = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
+    const auto* plot = pkUnit->GetPlot();
+    auto* city = GameCore::City::CManager::EditCity(plot->GetCityAttributes().GetOwningCity());
+    auto& queue = city->EditBuildQueue();
+    int percentAdded = 0;
+    if (!CanAddProduction(pkUnit, queue.GetCurrentProductionBuilding(), percentAdded)) return;
+
+    const GameCore::FixedPoint percent(percentAdded);
+    const GameCore::FixedPoint cost(queue.GetBuildingProductionCost(
+        queue.GetCurrentProductionBuilding(), GameCore::FeatureTypes{-1},
+        GameCore::ResourceTypes{-1}));
+    queue.AddProgress(cost * percent / GameCore::FixedPoint(100), GameCore::FixedPoint(0), true);
+
+    if (GameCore::Context::Globals::ObserverCanSeePlayer(pkUnit->GetOwner())) {
+        GameCore::Reporting::Event::Send(
+            GameCore::Reporting::Event::Type(0xb6b48d9cu), pkUnit->GetX(), pkUnit->GetY());
+    }
+    if (GameCore::Context::Globals::GetLocalPlayerVisibility().IsVisible(pkUnit->GetLocation())) {
+        GameCore::Reporting::Event::Send(
+            GameCore::Reporting::Event::Type(0xe23b112du), pkUnit->GetComponentID(),
+            static_cast<int>(0xb164c04cu));
+    }
+
+    pkUnit->ChangeBuildCharges(-1);
+    if (pkUnit->GetBuildCharges() > 0) {
+        pkUnit->FinishMoves();
+    } else {
+        GameCore::Reporting::Event::Send(
+            GameCore::Reporting::Event::Type(0xc1300ee7u), pkUnit->GetComponentID(), 0);
+        player.EditUnits().DelayedDestroy(pkUnit);
+    }
+    BaseHandler::Start(pkUnit, kCommand);
 }
 
 } // namespace GameCore::Unit::Commands
