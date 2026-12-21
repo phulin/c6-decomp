@@ -1,4 +1,5 @@
 #include "GameEffects/Collections/MajorTeams.hpp"
+#include "ASL/StdLib/Sort.inl"
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
 #include "GameCore/Player/Instance.hpp"
@@ -33,9 +34,9 @@ bool MajorTeams::GetItems(ModifierObjectReferenceList& items) {
     for (const auto* player : players) {
         const auto team = player->GetTeam();
         if (!player->IsAlive()) continue;
-        items.push_back(MakeObject(team));
+        items.emplace_back(MakeObject(team));
     }
-    std::sort(items.begin(), items.end());
+    ASL::StdLib::Sort::sort(items.begin(), items.end());
     items.erase(std::unique(items.begin(), items.end()), items.end());
     return true;
 }
