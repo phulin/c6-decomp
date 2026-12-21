@@ -1,8 +1,25 @@
 #include "GameCore/Map/Landmass/Instance.hpp"
 #include "RecycledIDContainer.inl"
+#include "ASL/StdLib/Sort.inl"
 #include "GameCore/Map/Landmass/Container.hpp"
 
 namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2ceecb0
+int Landmass::Container::GetSizeNthSmallest(int n, bool bMustBeLand) const {
+    if (static_cast<int>(m_kLandmasses.Size()) < n) return -1;
+
+    eastl::vector<int> sizes;
+    for (const auto& landmass : m_kLandmasses) {
+        if (!bMustBeLand || !landmass.IsWater()) sizes.push_back(landmass.GetPlotCount());
+    }
+    if (static_cast<int>(sizes.size()) < n) return -1;
+
+    ASL::StdLib::Sort::sort(sizes.begin(), sizes.end(),
+        // Linux XP2 RVA 0x2cef3e0
+        [](int a, int b) { return a > b; });
+    return sizes[n - 1];
+}
 
 // Linux XP2 RVA 0x2ceee10
 const GameCore::Map::Landmass::Instance * Landmass::Container::Get(int iID) const {
