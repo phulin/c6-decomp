@@ -78,6 +78,8 @@ class Elf:
                 continue
             if sym.info & 15 == 2:
                 self.functions[sym.name].append(sym)
+                if sym.info == 2:
+                    self.local_files[sym] = filename
             elif sym.info & 15 == 1 and sym.name.startswith("_ZTV"):
                 self.vtables[sym.name].append(sym)
             elif sym.info == 1 and sym.name and self.sections[sym.section].kind == 8:
@@ -536,6 +538,11 @@ def local_target(image, obj, rel, aliases, depth, caller):
         return None
     candidates, targets = ours.get(sym.name, ()), theirs.get(sym.name, ())
     owner = None
+    if (kind == "function" and len(targets) > 1 and not closure_key(sym.name)
+            and all(image.local_files.get(t) for t in targets)):
+        owner = image.unit_file(caller)
+        if owner:
+            targets = [t for t in targets if image.local_files[t] == owner]
     if kind == "constant" and len(targets) > 1:
         owner = image.unit_file(caller)
         if not owner:
@@ -550,8 +557,8 @@ def local_target(image, obj, rel, aliases, depth, caller):
     if kind == "function":
         if len(targets) == 1 and targets[0].size != sym.size:
             return invoke_target(image, obj, sym, targets[0], aliases, depth)
-        # File-local helpers can share a name across compilation units. Only
-        # use the helper body to disambiguate, never the caller displacement.
+        # Require one matching body even after filtering by compilation unit.
+        # Never use the caller displacement to disambiguate.
         matches = []
         for target in targets:
             if target.info != sym.info or target.size != sym.size:
