@@ -4,7 +4,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from member_access import fields, recover
-from instantiate import factories, member_signatures, signal_slots
+from instantiate import factories, member_signatures, signal_slots, stream_helpers
 from migrate import linkage_at, publish, rejected, transplant, unique_by_address
 from progress import destructor_pairs, register, sites
 
@@ -76,6 +76,31 @@ class MigrationTest(unittest.TestCase):
             file.write_text(json.dumps(dict(pointer, decl="void Other();")))
             with self.assertRaises(ValueError):
                 list(signal_slots(root, {}))
+
+    def test_stream_helpers_retain_observed_types_and_declaration_homes(self):
+        with TemporaryDirectory() as work:
+            root = Path(work)
+            (root / "include").mkdir()
+            (root / "include/Owner.hpp").touch()
+            value = "GameCore::Game::GreatPeople::TimelineEntry"
+            args = f"{value}, GameCore::Definition::Collection"
+            decl = (f"bool ReadIndexHashArray<{args}>(Serialization::IStream & stream, "
+                    f"{value} * values, const GameCore::Definition::Collection & rows);")
+            helper = dict(name=f"Serialization::ReadIndexHashArray<{args}>", decl=decl, rvas=[1])
+            file = root / "free-functions.jsonl"
+            rows = [helper, helper, dict(helper, rvas=[], decl="unaddressed"),
+                    dict(helper, name="Serialization::ReadVersioned<int, int>"),
+                    dict(helper, name="Serialization::ReadIndexHashArray<GameCore::AI::UnitInfo, Rows>")]
+            file.write_text("".join(json.dumps(row) + "\n" for row in rows))
+            (name, source), = stream_helpers(root, {value: "Owner.hpp"})
+            self.assertEqual(name, "StreamHelpers_0")
+            self.assertIn('#include "Owner.hpp"', source)
+            self.assertIn('#include "Serialization/Array.inl"', source)
+            self.assertEqual(source.count("template "), 1)
+            self.assertIn("template " + decl, source)
+            file.write_text(json.dumps(dict(helper, decl="bool ReadIndexHashArray<int>(); void Other();")))
+            with self.assertRaises(ValueError):
+                list(stream_helpers(root, {}))
 
     def test_factory_instance(self):
         with TemporaryDirectory() as work:

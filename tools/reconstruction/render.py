@@ -18,6 +18,8 @@ def infer_access(records, problems):
     # callers of GetData pass the DataTypes enumerator CITY_ID (zero).
     for name, witness in (
             ("Hex::DynamicHexGrid::DATA_T", "Hex::InitializeHexGridData"),
+            ("GameCore::Game::GreatPeople::TimelineEntry",
+             "Serialization::operator<< 0x29cdd50, Serialization::operator>> 0x29cddc0"),
             ("GameCore::Emergency::Instance::DataTypes", "GameEffects::Objects::Emergency::GetCity 0x23eb3ee")):
         if entry := aliases.pop(name, None):
             owner, alias = entry

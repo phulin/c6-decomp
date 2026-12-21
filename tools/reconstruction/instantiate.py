@@ -152,12 +152,53 @@ def signal_slots(tree, homes, batch_size=32):
         yield f"MessageSlot_{start // batch_size}", "\n".join(lines) + "\n"
 
 
+STREAM_HELPERS = {
+    "HashToIndex", "IndexToHash", "ReadHashToIndex", "WriteIndexToHash",
+    "ReadHashToIndexVersioned", "ReadIndexHashArray", "WriteIndexHashArray",
+    "ReadIndexHashArrayVersioned", "ReadArrayVersioned",
+}
+
+
+def stream_helpers(tree, homes, batch_size=32):
+    """Instantiate the collection and array helpers recorded in Serialization_Helpers.h."""
+    declarations = set()
+    with (tree / "free-functions.jsonl").open() as stream:
+        for row in map(json.loads, stream):
+            name, sep, args = row["name"].partition("<")
+            if not sep or not row.get("rvas") or not name.startswith("Serialization::"):
+                continue
+            function = name.removeprefix("Serialization::")
+            if function not in STREAM_HELPERS or "GameCore::AI::" in args:
+                continue
+            decl = spelling(row["decl"])
+            if not re.fullmatch(r"(?:int|bool|uint32|void) " + function + r"<[\w:,<> &]+>\([\w:,<> &*]+\);", decl):
+                raise ValueError(f"unexpected serialization helper declaration {decl}")
+            declarations.add(decl)
+    ordered = sorted(declarations)
+    for start in range(0, len(ordered), batch_size):
+        batch = ordered[start:start + batch_size]
+        headers = {"uint32.hpp", "FixedPointT.inl", "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"}
+        for decl in batch:
+            for token in re.findall(r"(?:\w+::)+\w+", decl):
+                path = homes.get(token, token.replace("::", "/") + ".hpp")
+                if (tree / "include" / path).is_file():
+                    headers.add(path)
+            if "GameCore::IndexList<" in decl:
+                headers.update(("GameCore/IndexList.inl", "GameCore/Definitions/Functions.hpp"))
+        lines = [f'#include "{path}"' for path in sorted(headers)]
+        lines += ['#include "Serialization/Array.inl"', "", "namespace Serialization {"]
+        lines.extend("template " + decl for decl in batch)
+        lines.append("} // namespace Serialization")
+        yield f"StreamHelpers_{start // batch_size}", "\n".join(lines) + "\n"
+
+
 def instances(tree, batch_size=32):
     """Use recovered declaration homes, including nested classes in their owners."""
     yield from factories(tree, batch_size)
     with (tree / "coverage.jsonl").open() as stream:
         homes = {r["name"]: r["header"] for r in map(json.loads, stream) if r["header"]}
     yield from signal_slots(tree, homes, batch_size)
+    yield from stream_helpers(tree, homes, batch_size)
     with (tree / "member-instances.jsonl").open() as stream:
         methods = {row["name"]: row["functions"] for row in map(json.loads, stream)}
     groups = defaultdict(set)
