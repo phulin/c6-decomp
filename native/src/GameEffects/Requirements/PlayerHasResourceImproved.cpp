@@ -10,7 +10,12 @@
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
 #include "GameCore/City/Resources.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
 #include "GameCore/Player/Cities.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/Instance.hpp"
 #include "RecycledIDContainer.inl"
 
 namespace GameEffects::Requirements {
@@ -20,6 +25,20 @@ const char * PlayerHasResourceImproved::GetTypeName() { return "REQUIREMENT_PLAY
 
 // Linux XP2 RVA 0x23f30a0
 void PlayerHasResourceImproved::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23f30b0
+bool PlayerHasResourceImproved::OnInitialize(const GameEffects::RequirementParameters & parameters) {
+    const GameEffects::ArgumentProcessor args(parameters);
+    m_ResourceType = GameCore::ResourceTypes(args.GetDefinitionIndex(
+        "ResourceType", GameCore::Definitions::GetResourceDefinitions(), UINT32_MAX));
+    m_OnPlayerResourcesChanged = parameters.GameEffects.GetSignals().OnPlayerResourcesChanged.Subscribe(
+        // Linux XP2 RVA 0x241a6e0
+        [this](GameCore::Player::Instance * const& player, GameCore::ResourceTypes resource,
+               GameCore::ResourceOwnershipTypes, int) {
+            OnPlayerResourcesChanged(player, resource);
+        });
+    return true;
+}
 
 // Linux XP2 RVA 0x23f31c0
 // Linux XP2 RVA 0x23f3220
