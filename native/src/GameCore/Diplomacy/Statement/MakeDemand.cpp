@@ -1,7 +1,15 @@
 #include "GameCore/Diplomacy/Statement/MakeDemand.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Diplomacy::Statement {
+
+// Linux XP2 RVA 0x291b330
+Instance* MakeDemand::Create(Types::Type eStatementTypeID) {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_MakeDemand.cpp",
+        32, 51, 0) MakeDemand(eStatementTypeID);
+}
 
 // Linux XP2 RVA 0x291b410
 MakeDemand* MakeDemand::Create(Types::Type eStatementTypeID, PlayerTypes eFromPlayer, PlayerTypes eToPlayer) {
