@@ -8,6 +8,8 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IModifierObjectInterface.hpp"
 
@@ -18,11 +20,40 @@ bool GameEffects::Objects::ArtifactExtraction::IsFixedLocation() const {
 
 namespace GameEffects::Objects {
 
+// Linux XP2 RVA 0x23723d0
+ArtifactExtraction::ArtifactExtraction(GameCore::PlotCoord plotId, int turn) {
+    m_PlotID = plotId;
+    m_Turn = turn;
+    m_RandNumbers[0] = GameCore::Context::Globals::GetGame()->GetRandNum(
+        100, "Random value for UnitDeath Object");
+}
+
 // Linux XP2 RVA 0x23728f0
 GameCore::Game::Instance * ArtifactExtraction::EditGame() { return GameCore::Context::Globals::EditGame(); }
 
 // Linux XP2 RVA 0x2372910
 const GameCore::Game::Instance * ArtifactExtraction::GetGame() const { return GameCore::Context::Globals::GetGame(); }
+
+// Linux XP2 RVA 0x23724e0
+std::string ArtifactExtraction::GetTypeName() const {
+    return "LOC_MODIFIER_OBJECT_ARTIFACT_EXTRACTION";
+}
+
+// Linux XP2 RVA 0x2372930
+const GameEffects::PlotReference ArtifactExtraction::GetPlot() const {
+    return GameCore::Context::Globals::EditMap()->EditPlot(m_PlotID);
+}
+
+// Linux XP2 RVA 0x2372960
+const GameEffects::PlotIndex ArtifactExtraction::GetPlotIndex() const {
+    const auto plot = ArtifactExtraction::GetPlot();
+    return plot ? plot->GetIndex() : -1;
+}
+
+// Linux XP2 RVA 0x2372990
+const GameCore::PlotCoord ArtifactExtraction::GetPlotLocation() const {
+    return m_PlotID;
+}
 
 } // namespace GameEffects::Objects
 
