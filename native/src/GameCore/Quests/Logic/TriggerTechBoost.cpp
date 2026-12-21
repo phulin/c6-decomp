@@ -14,8 +14,18 @@
 #include "GameCore/Player/Techs.hpp"
 #include "GameCore/Quests/Manager.inl"
 #include "GameCore/Quests/QuestData.hpp"
+#include "fastdelegate/FastDelegate2.inl"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+
+namespace fastdelegate {
+
+template<class MethodType, class ObjectType, class A, class B, class R>
+FastDelegate2<A, B, R> MakeDelegate(ObjectType* object, R (MethodType::*method)(A, B)) {
+    return FastDelegate2<A, B, R>(object, method);
+}
+
+} // namespace fastdelegate
 
 namespace GameCore::Quests::Logic {
 
@@ -122,7 +132,7 @@ void TriggerTechBoost::StartQuest_Impl(GameCore::Quests::QuestData & kQuestData,
         kQuestData.m_iPrimaryParameter = -1;
         return;
     }
-    Random::RandomNumberDelegate roll(Context::Globals::GetGame(), &Game::Instance::GetRandNum);
+    auto roll = fastdelegate::MakeDelegate(Context::Globals::GetGame(), &Game::Instance::GetRandNum);
     kQuestData.m_iPrimaryParameter = int(candidates.RemoveAtRandom(&roll, "Choosing random tech type for Trigger Tech Boost quest"));
 }
 
