@@ -1,5 +1,14 @@
 #include "GameCore/Unit/Operations/WaitFor.hpp"
+#include "GameCore/Player/UnitID.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/SharedParameters/SingleUnit.hpp"
+#include "GameCore/Unit/CManager.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Operations/BaseHandler.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
+#include "GameCore/Unit/Operations/Node.hpp"
+#include "GameCore/Unit/Operations/ProcessingData.hpp"
 #include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations {
@@ -24,6 +33,32 @@ UnitOperationTypes WaitFor::GetOperationType() {
 // Linux XP2 RVA 0x2dba140
 WaitFor::WaitFor() {
     m_uiOperationTypeHash = GetOperationHash();
+}
+
+// Linux XP2 RVA 0x2dba170
+bool WaitFor::CheckComplete(Unit::Instance * pkUnit, const Node & kNode, ProcessingData & kCallerData) {
+    const auto * pWaitForUnit = Unit::CManager::EditUnit(GetParameters(kNode.pkParameters.get())->AsUnitID());
+    if (pWaitForUnit && pWaitForUnit->IsBusy()) {
+        Manager::Edit().SetTimer(pkUnit, 1);
+    } else {
+        kCallerData.bDone = true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2dba1f0
+void WaitFor::Insert(Unit::Instance * pkUnit, Unit::Instance * pkWaitForUnit) {
+    const WaitFor * pHandler = static_cast<const WaitFor *>(Manager::Get().GetHandlerFromHash(GetOperationHash()));
+    if (pHandler) {
+        Node kOperationNode;
+        kOperationNode.eOperation = pHandler->GetType();
+        kOperationNode.pkParameters = pHandler->MakeParameters();
+        pHandler->EditParameters(kOperationNode.pkParameters.get())->SetAsUnitID(pkWaitForUnit->GetComponentID());
+        kOperationNode.iFlags = 0;
+        Manager::Edit().GetPushNodeDefaults(kOperationNode, pkUnit);
+        Manager::Edit().GetQueue(pkUnit).PushFront(kOperationNode);
+        Reporting::Event::Send(Reporting::Event::Type(0x15c35863u), pkUnit->GetComponentID(), static_cast<int>(kOperationNode.eOperation));
+    }
 }
 
 // Linux XP2 RVA 0x2dba360
