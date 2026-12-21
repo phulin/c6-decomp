@@ -72,7 +72,8 @@ void Manager::Clear() {
 
 // Linux XP2 RVA 0x27169c0
 void Manager::GetStatus(GameCore::Cache::System::EventStream::EntryStatusList & kList) const {
-    kList.push_back(System::EventStream::EntryStatus());
+    System::EventStream::EntryStatus kStatus;
+    kList.push_back(kStatus);
     kList.back().m_hType = static_cast<uint>(Type::STREAM_TYPE);
     kList.back().m_uiAllocated = ms_aEventInstances.size();
     kList.back().m_uiReserved = ms_aEventInstances.capacity();
