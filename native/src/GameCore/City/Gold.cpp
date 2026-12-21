@@ -107,14 +107,16 @@ void Gold::ChangeGoldFromCitizens(int iDelta) {
 bool Gold::IsUnitFaithPurchaseEnabled(GameCore::UnitTypes unitType) const {
     if (unitType == UnitTypes::NO_UNIT) return false;
     const auto* definition = Definitions::GetUnitDefinitions().Find(static_cast<uint>(unitType));
-    return m_aiUnitFaithPurchaseEnabled[definition->GetCollectionIndex()] > 0;
+    const int index = static_cast<int>(definition->GetCollectionIndex());
+    return m_aiUnitFaithPurchaseEnabled[index] > 0;
 }
 
 // Linux XP2 RVA 0x2888460
 bool Gold::IsBuildingFaithPurchaseEnabled(GameCore::BuildingTypes buildingType) const {
     if (buildingType == BuildingTypes::NO_BUILDING) return false;
     const auto* definition = Definitions::GetBuildingDefinitions().Find(static_cast<uint>(buildingType));
-    return m_aiBuildingFaithPurchaseEnabled[definition->GetCollectionIndex()] > 0;
+    const int index = static_cast<int>(definition->GetCollectionIndex());
+    return m_aiBuildingFaithPurchaseEnabled[index] > 0;
 }
 
 } // namespace GameCore::City
@@ -128,8 +130,11 @@ namespace GameCore::City {
 void Gold::SetBuildingFaithPurchaseByDistrict(GameCore::DistrictTypes eDistrict, bool bNewValue) {
     for (const auto* building : Definitions::GetBuildingDefinitions()) {
         const auto* district = building->GetPrereqDistrictReference();
-        if (district && district->GetCollectionIndex() == uint(eDistrict))
-            m_aiBuildingFaithPurchaseEnabled[building->GetCollectionIndex()] += bNewValue ? 1 : -1;
+        if (district && district->GetCollectionIndex() == uint(eDistrict)) {
+            int& count = m_aiBuildingFaithPurchaseEnabled[building->GetCollectionIndex()];
+            if (bNewValue) ++count;
+            else --count;
+        }
     }
 }
 
