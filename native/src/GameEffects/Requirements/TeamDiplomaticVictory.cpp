@@ -36,16 +36,27 @@ void TeamDiplomaticVictory::GetTypeInfo(GameEffects::TypeInfo& info) {
 
 // Linux XP2 RVA 0x23f3e80
 bool TeamDiplomaticVictory::GetProgress(int& current, int& total) const {
-    if (m_Team == GameCore::TeamTypes::NO_TEAM) return false;
-    const auto* members = GameCore::Context::Globals::GetPlayerManager().GetTeamPlayers(m_Team);
-    if (!members) return false;
-    current = 0;
-    total = GameCore::Context::Globals::GetGame()->GetParameters().DIPLOMATIC_VICTORY_POINTS_REQUIRED();
-    for (const auto* player : *members) {
-        if (!player || !player->IsAlive()) continue;
-        current = Platform::Max(current, player->GetStats().GetDiplomaticVictoryPoints().Value().AsInt());
+    bool hasTeamPlayers;
+    if (m_Team == GameCore::TeamTypes::NO_TEAM) {
+        hasTeamPlayers = false;
+    } else {
+        const auto* members = GameCore::Context::Globals::GetPlayerManager().GetTeamPlayers(m_Team);
+        if (!members) {
+            hasTeamPlayers = false;
+        } else {
+            current = 0;
+            total = GameCore::Context::Globals::GetGame()->GetParameters().DIPLOMATIC_VICTORY_POINTS_REQUIRED();
+            hasTeamPlayers = true;
+            int playerPoints;
+            for (const auto* player : *members) {
+                if (player && player->IsAlive()) {
+                    playerPoints = player->GetStats().GetDiplomaticVictoryPoints().Value().AsInt();
+                    current = Platform::Max(current, playerPoints);
+                }
+            }
+        }
     }
-    return true;
+    return hasTeamPlayers;
 }
 
 // Linux XP2 RVA 0x23f40f0
@@ -54,9 +65,11 @@ RequirementState TeamDiplomaticVictory::Test() {
     const auto* members = GameCore::Context::Globals::GetPlayerManager().GetTeamPlayers(m_Team);
     if (!members) return RequirementState::NotMet;
     const int required = GameCore::Context::Globals::GetGame()->GetParameters().DIPLOMATIC_VICTORY_POINTS_REQUIRED();
-    for (const auto* player : *members) {
-        if (!player || !player->IsAlive()) continue;
-        if (player->GetStats().GetDiplomaticVictoryPoints().Value().AsInt() >= required)
+    auto player = members->begin();
+    const auto end = members->end();
+    for (; player != end; ++player) {
+        if (*player && (*player)->IsAlive() &&
+            (*player)->GetStats().GetDiplomaticVictoryPoints().Value().AsInt() >= required)
             return RequirementState::AlwaysMet;
     }
     return RequirementState::NotMet;
