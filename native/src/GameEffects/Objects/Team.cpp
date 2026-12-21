@@ -1,3 +1,4 @@
+#include "GameCore/Player/Manager.hpp"
 #include "GameEffects/Objects/Team.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -31,3 +32,23 @@ const GameCore::Game::Instance * Team::GetGame() const { return GameCore::Contex
 
 // Linux XP2 RVA 0x23efc40
 bool GameEffects::Objects::Team::IsTemporary() const { return false; }
+
+namespace GameEffects::Objects {
+
+// Linux XP2 RVA 0x23efc50
+GameCore::Player::Instance * Team::EditPlayer() {
+    return GameCore::Context::Globals::GetPlayerManager().EditValidPlayer(GetPlayerId());
+}
+
+// Linux XP2 RVA 0x23efc90
+const GameCore::Player::Instance * Team::GetPlayer() const {
+    return GameCore::Context::Globals::GetPlayerManager().GetValidPlayer(GetPlayerId());
+}
+
+// Linux XP2 RVA 0x23efdc0
+const GameCore::Player::List * Team::GetTeamPlayers() const {
+    const auto id = GetTeam();
+    return id == GameCore::TeamTypes(-1) ? nullptr : GameCore::Context::Globals::GetPlayerManager().GetTeamPlayers(id);
+}
+
+} // namespace GameEffects::Objects

@@ -16,3 +16,12 @@ const GameCore::Game::Instance * Alliance::GetGame() const { return GameCore::Co
 
 // Linux XP2 RVA 0x23e8310
 bool GameEffects::Objects::Alliance::IsTemporary() const { return false; }
+
+namespace GameEffects::Objects {
+
+// Linux XP2 RVA 0x23e8460
+const GameEffects::AllianceReference Alliance::GetAlliance() const {
+    return m_Alliance;
+}
+
+} // namespace GameEffects::Objects

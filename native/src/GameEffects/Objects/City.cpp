@@ -1,3 +1,5 @@
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Manager.hpp"
 #include "GameEffects/Objects/City.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -40,3 +42,40 @@ bool GameEffects::Objects::City::IsTemporary() const { return false; }
 
 // Linux XP2 RVA 0x23e9470
 GameEffects::CitySubType GameEffects::Objects::City::GetCitySubType() const { return m_SubType; }
+
+namespace GameEffects::Objects {
+
+// Linux XP2 RVA 0x23e8f00
+const GameCore::City::Instance * City::GetCity() const {
+    const auto* player = GetPlayer();
+    return player ? player->GetCities().Find(m_City.GetID()) : nullptr;
+}
+
+// Linux XP2 RVA 0x23e9490
+GameCore::City::Instance * City::EditCity() {
+    const auto* player = GetPlayer();
+    return player ? player->GetCities().Find(m_City.GetID()) : nullptr;
+}
+
+// Linux XP2 RVA 0x23e94e0
+const GameCore::Player::Instance * City::GetPlayer() const {
+    return GameCore::Context::Globals::GetPlayerManager().GetValidPlayer(m_City.GetOwner());
+}
+
+// Linux XP2 RVA 0x23e9530
+GameCore::Player::ComponentID City::GetCityComponentId() const {
+    return m_City;
+}
+
+// Linux XP2 RVA 0x23e9570
+GameCore::Player::Instance * City::EditPlayer() {
+    return GameCore::Context::Globals::GetPlayerManager().EditValidPlayer(m_City.GetOwner());
+}
+
+// Linux XP2 RVA 0x23e96e0
+const GameCore::Player::List * City::GetTeamPlayers() const {
+    const auto id = GetTeam();
+    return id == GameCore::TeamTypes(-1) ? nullptr : GameCore::Context::Globals::GetPlayerManager().GetTeamPlayers(id);
+}
+
+} // namespace GameEffects::Objects

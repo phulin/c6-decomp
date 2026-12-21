@@ -57,6 +57,36 @@ the run and write to `filtered`. Inspect the decision log `ports.jsonl` and
 candidate sources there. Use `--install` to add accepted definitions.
 The installed tree remains the source of truth for manually migrated methods.
 
+### Replacing simulator dependencies
+
+After refreshing the source audit and running `progress.py`, use the family rules
+on the remaining compatible signatures.
+
+~~~sh
+python3 -B tools/reconstruction/transform.py --preview
+python3 -B tools/reconstruction/transform.py --owners '^GameEffects::Objects::' -j 4
+python3 -B tools/reconstruction/transform.py --install -j 4
+python3 -B tools/reconstruction/transform.py --replay
+~~~
+
+The preview writes decisions and staged sources under `target/reconstruction/transform`.
+Use `ports.jsonl` to identify files in the current run. Earlier files can remain on
+disk. The `worklist.tsv` report groups skipped methods by owner. Instruction and
+indirect call or jump counts come from the original GNU listing. Short functions
+can still require manual work, especially when the indirect target is unknown.
+
+Each rule takes one audited method, its source body and the pinned instruction
+sequence. It returns a rule name, a native body and required includes, or
+declines the method. The driver restores the DWARF signature, preserves source
+parameter names and skips ambiguous, partial or already installed definitions.
+A nested address may represent a callback that needs separate handling.
+Use the installed archive and focused tests after publication, then refresh
+the progress report. Replay regenerates bodies marked `transform` in the manifest
+and checks them against the installed method at each address. It leaves the
+source tree untouched. A successful replay establishes reproducibility only.
+
+### Accessors and streams
+
 Run `python3 -B tools/reconstruction/member_access.py -j 6` to recover simple
 accessors that depend on simulator types or have different field names.
 It checks the full original leaf body, declaration, symbol, field type and

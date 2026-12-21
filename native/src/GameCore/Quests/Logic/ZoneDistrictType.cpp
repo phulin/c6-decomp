@@ -1,3 +1,6 @@
+#include "GameCore/Definition/DefinitionCollection.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "Serialization/Hash.inl"
 #include "GameCore/Player/Influence.hpp"
 #include "GameCore/Rules/Era/Instance.hpp"
 #include "GameCore/Rules/Era/Functions.hpp"
@@ -82,6 +85,23 @@ bool ZoneDistrictType::IsDistrictValid(PlayerTypes eActor, DistrictTypes eDistri
     if (info->GetMaxPerPlayer() < 0) return true;
     const int count = player.GetStats().GetNumDistrictsOfType(eDistrict, true, true, true);
     return count < info->GetMaxPerPlayer();
+}
+
+} // namespace GameCore::Quests::Logic
+
+namespace GameCore::Quests::Logic {
+
+// Linux XP2 RVA 0x2c99fd0
+void ZoneDistrictType::WriteParameterData(::Serialization::OStream & out, const GameCore::Quests::QuestData & data) {
+    out << 1;
+    Serialization::WriteIndexToHash(out, data.m_iPrimaryParameter, Definitions::GetDistrictDefinitions());
+}
+
+// Linux XP2 RVA 0x2c9a020
+void ZoneDistrictType::ReadParameterData(::Serialization::IStream & in, GameCore::Quests::QuestData & data) {
+    int version;
+    in >> version;
+    data.m_iPrimaryParameter = Serialization::ReadHashToIndex(in, Definitions::GetDistrictDefinitions());
 }
 
 } // namespace GameCore::Quests::Logic

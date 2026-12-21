@@ -6,6 +6,7 @@
 #include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/Analysis/Manager.hpp"
 #include "GameCore/Combat/Manager.hpp"
+#include "GameCore/Context/Globals.hpp"
 #include "GameCore/Context/Instance.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Game/Signals.hpp"
@@ -153,6 +154,136 @@ uint32 Instance::CountSeqHumanTurnsUntilPlayerTurn(GameCore::PlayerTypes playerI
 // Linux XP2 RVA 0x2661de0
 uint32 Instance::GetBasePhaseTimeLimit() {
     return Phase::Processor::GetPhaseTimeLimit();
+}
+
+// Linux XP2 RVA 0x2661af0
+GameCore::PlayerTypes Instance::GetLocalPlayer() const {
+    return m_pkPlayers->GetLocalPlayer();
+}
+
+// Linux XP2 RVA 0x2661b00
+GameCore::PlayerTypes Instance::GetLocalObserver() const {
+    return m_pkPlayers->GetLocalObserver();
+}
+
+// Linux XP2 RVA 0x2661b10
+bool Instance::ObserverCanSeePlayer(GameCore::PlayerTypes ePlayer) const {
+    return m_pkPlayers->ObserverCanSeePlayer(ePlayer);
+}
+
+// Linux XP2 RVA 0x2661ae0
+GameCore::Player::Instance & Instance::GetPlayer(GameCore::PlayerTypes ePlayer) {
+    return m_pkPlayers->GetPlayer(ePlayer);
+}
+
+// Linux XP2 RVA 0x2661b20
+GameCore::Player::Instance & Instance::EditPlayer(GameCore::PlayerTypes ePlayer) {
+    return m_pkPlayers->GetPlayer(ePlayer);
+}
+
+// Linux XP2 RVA 0x2661b30
+const GameCore::Player::Instance & Instance::GetPlayer(GameCore::PlayerTypes ePlayer) const {
+    return m_pkPlayers->GetPlayer(ePlayer);
+}
+
+// Linux XP2 RVA 0x2667730
+GameCore::Player::Manager & Instance::EditPlayerManager() {
+    return *m_pkPlayers;
+}
+
+// Linux XP2 RVA 0x20e0670
+GameCore::Player::Manager & Instance::GetPlayerManager() {
+    return *m_pkPlayers;
+}
+
+// Linux XP2 RVA 0x24251c0
+const GameCore::Player::Manager & Instance::GetPlayerManager() const {
+    return *m_pkPlayers;
+}
+
+// Linux XP2 RVA 0x214f390
+GameCore::Map::Instance & Instance::EditMap() {
+    return *m_pkMap;
+}
+
+// Linux XP2 RVA 0x2425350
+const GameCore::Map::Instance & Instance::GetMap() const {
+    return *m_pkMap;
+}
+
+// Linux XP2 RVA 0x20de950
+const GameCore::Game::GlobalParameters & Instance::GetParameters() {
+    return *m_pkFixedParameters;
+}
+
+// Linux XP2 RVA 0x21043e0
+GameCore::AI::GlobalAi & Instance::EditGlobalAi() {
+    return *m_pkGlobalAi;
+}
+
+// Linux XP2 RVA 0x1fe3900
+GameCore::Game::Signals & Instance::GetSignals() {
+    return *m_pkGameSignals;
+}
+
+// Linux XP2 RVA 0x26677f0
+GameCore::Game::VictoryManager & Instance::EditVictoryManager() {
+    return *m_pkVictoryManager;
+}
+
+// Linux XP2 RVA 0x2003820
+GameCore::Game::VictoryManager & Instance::GetVictoryManager() {
+    return *m_pkVictoryManager;
+}
+
+// Linux XP2 RVA 0x242a320
+const GameCore::Game::VictoryManager & Instance::GetVictoryManager() const {
+    return *m_pkVictoryManager;
+}
+
+// Linux XP2 RVA 0x2661d30
+GameEffects::Instance * Instance::GetGameEffects() {
+    return m_GameEffects.get();
+}
+
+// Linux XP2 RVA 0x2661d40
+const GameEffects::Instance * Instance::GetGameEffects() const {
+    return m_GameEffects.get();
+}
+
+// Linux XP2 RVA 0x24212c0
+::Data::TypedVariantMap & Instance::EditDynamicProperties() {
+    return m_kProperties.edit();
+}
+
+// Linux XP2 RVA 0x2661590
+const GameCore::Context::Instance & Instance::GetParent() const {
+    return *m_pkParent;
+}
+
+// Linux XP2 RVA 0x2660e70
+GameCore::Context::Instance & Instance::EditParent() {
+    return *m_pkParent;
+}
+
+// Linux XP2 RVA 0x289bdb0
+bool Instance::IsGameStateLocked() const {
+    return m_uiGameStateLock != 0;
+}
+
+// Linux XP2 RVA 0x2660620
+const GameCore::Game::Instance & Instance::Get() {
+    return *Context::Globals::GetGame();
+}
+
+// Linux XP2 RVA 0x2660630
+GameCore::Game::Instance & Instance::Edit() {
+    return *Context::Globals::GetGame();
+}
+
+// Linux XP2 RVA 0x2660640
+bool Instance::IsInstanced() {
+    return Context::Globals::GetGame() != nullptr;
 }
 
 } // namespace GameCore::Game

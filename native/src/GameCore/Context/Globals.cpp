@@ -1,3 +1,4 @@
+#include "GameCore/Game/Initializer.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "Database/IDatabaseConnection1.hpp"
 #include "GameCore/Configuration/Game/Instance.hpp"
@@ -103,3 +104,63 @@ GameCore::Game::Instance* GameCore::Context::Globals::ms_pkCurrentGame = nullptr
 const GameCore::Map::Instance* GameCore::Context::Globals::GetMap() {
     return &GetGame()->GetMap();
 }
+
+namespace GameCore::Context {
+
+// Linux XP2 RVA 0x290b930
+GameCore::Player::Instance& Globals::GetPlayer(PlayerTypes ePlayer) {
+    return ms_pkCurrentGame->GetPlayer(ePlayer);
+}
+
+// Linux XP2 RVA 0x290b950
+GameCore::Player::Instance& Globals::EditPlayer(PlayerTypes ePlayer) {
+    return ms_pkCurrentGame->GetPlayer(ePlayer);
+}
+
+// Linux XP2 RVA 0x290b990
+bool Globals::IsPlayerAlive(PlayerTypes ePlayer) {
+    return ms_pkCurrentGame->GetPlayer(ePlayer).IsAlive();
+}
+
+// Linux XP2 RVA 0x290b9b0
+const GameCore::Map::Player::Visibility::Instance& Globals::GetPlayerVisibility(PlayerTypes ePlayer) {
+    return GetMap()->GetPlayerVisibility(ePlayer);
+}
+
+} // namespace GameCore::Context
+
+namespace GameCore::Context {
+
+// Linux XP2 RVA 0x290b8b0
+GameCore::Map::Instance * Globals::EditMap() {
+    return &EditGame()->EditMap();
+}
+
+// Linux XP2 RVA 0x290b920
+GameCore::Player::Manager & Globals::GetPlayerManager() {
+    return ms_pkCurrentGame->GetPlayerManager();
+}
+
+// Linux XP2 RVA 0x290ba20
+GameCore::PlayerTypes Globals::GetLocalPlayer() {
+    return ms_pkCurrentGame->GetLocalPlayer();
+}
+
+// Linux XP2 RVA 0x290ba30
+GameCore::PlayerTypes Globals::GetLocalObserver() {
+    return ms_pkCurrentGame->GetLocalObserver();
+}
+
+// Linux XP2 RVA 0x290bb60
+bool Globals::IsGenerating() {
+    const bool generating = WorldBuilder::Manager::GetInstance().IsGenerating();
+    return Game::Initializer::IsGenerating() || generating;
+}
+
+// Linux XP2 RVA 0x290bb80
+bool Globals::IsShuttingDown() {
+    const auto* game = GetGame();
+    return !game || game->IsUninitializing();
+}
+
+} // namespace GameCore::Context

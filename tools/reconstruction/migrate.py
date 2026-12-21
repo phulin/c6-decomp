@@ -110,6 +110,13 @@ def definition(row, spell, header):
             body = "\n    " + prefix[initializer.start():].strip() + " " + body
     if any(re.search(r"\[|\(\*", p["type"]) for p in m["params"]):
         return None
+    return method_definition(row, body, spell, header)
+
+
+def method_definition(row, body, spell, header):
+    """Keep the source parameter names while restoring the original signature."""
+    a, = row["ast"]
+    m, owner, name = row["native"], row["owner"], row["native"]["name"]
     args = ", ".join((spell(p["type"]) + " " + q["name"]).strip()
                      for p, q in zip(m["params"], a["params"], strict=True))
     result = spell(m["type"]) + " " if m["type"] else ""
@@ -232,6 +239,8 @@ def emit(out, candidates, headers):
             if row["evidence"] == "source":
                 deps.update(INCLUDE.findall(contents(ROOT / row["source"]).decode()))
         deps.intersection_update(headers)
+        for row in group:
+            deps.update(row.get("includes", ()))
         text = "\n".join(r["body"] for r in group)
         if path.startswith("src/GameCore/Definition/Repository/"):
             for collection in re.findall(r"GameCore::Definition::(\w+Collection)\b", text):
@@ -245,7 +254,8 @@ def emit(out, candidates, headers):
         if "MakeHash(" in text:
             deps.add("GameCore/Utilities/Functions.hpp")
         # Destructors and library templates can require complete objects.
-        deps.update(complete.get(header, ()))
+        if any(r["evidence"] != "transform" for r in group):
+            deps.update(complete.get(header, ()))
         if header.startswith("GameCore/WorldBuilder/"):
             deps.add("GameCore/WorldBuilder/Mod/LocalizationPair.hpp")
             deps.add("GameCore/WorldBuilder/ChangedObjectEntry.hpp")
@@ -279,7 +289,7 @@ def emit(out, candidates, headers):
         refs = {}
         opened = False
         for r in group:
-            if ns and r["evidence"] == "source" and not opened:
+            if ns and r["evidence"] in {"source", "transform"} and not opened:
                 lines.extend(["", f"namespace {ns} {{"])
                 opened = True
             lines.append("")

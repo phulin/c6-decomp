@@ -25,3 +25,12 @@ GameCore::Game::Instance * UnitDeath::EditGame() { return GameCore::Context::Glo
 
 // Linux XP2 RVA 0x2373880
 bool GameEffects::Objects::UnitDeath::IsTemporary() const { return false; }
+
+namespace GameEffects::Objects {
+
+// Linux XP2 RVA 0x2373980
+int UnitDeath::GetRandomValue(int index) const {
+    return static_cast<unsigned>(index) < 3 ? m_RandNumbers[index] : 100;
+}
+
+} // namespace GameEffects::Objects

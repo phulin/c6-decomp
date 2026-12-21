@@ -22,7 +22,7 @@ public:
     TypedVariantMap(const TypedVariantMap&);
     TypedVariantMap(TypedVariantMap&&);
     ~TypedVariantMap() override;
-    void Clear(const ::Types::ArrayMap<unsigned, bool, 128, 1, 0, Platform::StaticHeapAllocator>* filter);
+    virtual void Clear(const ::Types::ArrayMap<unsigned, bool, 128, 1, 0, Platform::StaticHeapAllocator>* filter);
     // Imported at XP2 PLT 0x1e73580. Callers pass a null filter and false.
     void Copy(const TypedVariantMap& source,
               const ::Types::ArrayMap<unsigned, bool, 128, 1, 0, Platform::StaticHeapAllocator>* filter,
@@ -32,14 +32,19 @@ public:
     void SetManager(VariantManager*) override;
     virtual const TypedVariant* FindVariant(unsigned int) const;
     virtual TypedVariant* FindVariant(unsigned int);
+    // XP2 PLT 0x1e81e60. GetVariant returns a reference even on a miss.
+    virtual const TypedVariant& GetVariant(unsigned int) const;
     // Imported Civ6 overloads. The result type follows the XP2 setters below.
-    TypedVariant* SetVariant(unsigned int key, bool);
-    TypedVariant* SetVariant(unsigned int key, int);
-    TypedVariant* SetVariant(unsigned int key, unsigned int);
+    virtual TypedVariant* SetVariant(unsigned int key, bool);
+    virtual TypedVariant* SetVariant(unsigned int key, int);
+    virtual TypedVariant* SetVariant(unsigned int key, unsigned int);
     TypedVariant* SetVariant(unsigned int key, float);
-    TypedVariant* SetVariant(unsigned int key, const char*);
+    virtual TypedVariant* SetVariant(unsigned int key, const char*);
     TypedVariant* SetVariant(unsigned int key, const TypedVariant&);
     TypedVariant* SetVariant(unsigned int key, TypedVariant&&);
+    // Inferred from the calls at 0x28ea37a (+0x118) and 0x28eae80 (+0x148).
+    virtual TypedVariant* SetVariant(unsigned int key, TypedVariantMap*);
+    virtual bool RemoveVariant(unsigned int key);
     // XP2 declaration 0x24233a0
     // XP2 declaration 0x24233d0
     // XP2 declaration 0x28698c0

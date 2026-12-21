@@ -1,3 +1,6 @@
+#include "GameCore/Definition/DefinitionCollection.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "Serialization/Hash.inl"
 #include "GameCore/Player/Influence.hpp"
 #include "GameCore/Rules/Era/Instance.hpp"
 #include "GameCore/Rules/Era/Functions.hpp"
@@ -84,6 +87,23 @@ void RecruitGreatPersonClass::OnGreatPersonCreated(Unit::Instance * pkUnit, Grea
         else if (!Game::GreatPeople::Get().IsClassAvailable(type))
             CancelQuest(q);
     }
+}
+
+} // namespace GameCore::Quests::Logic
+
+namespace GameCore::Quests::Logic {
+
+// Linux XP2 RVA 0x2c969c0
+void RecruitGreatPersonClass::WriteParameterData(::Serialization::OStream & out, const GameCore::Quests::QuestData & data) {
+    out << 1;
+    Serialization::WriteIndexToHash(out, data.m_iPrimaryParameter, Definitions::GetGreatPersonClassDefinitions());
+}
+
+// Linux XP2 RVA 0x2c96a10
+void RecruitGreatPersonClass::ReadParameterData(::Serialization::IStream & in, GameCore::Quests::QuestData & data) {
+    int version;
+    in >> version;
+    data.m_iPrimaryParameter = Serialization::ReadHashToIndex(in, Definitions::GetGreatPersonClassDefinitions());
 }
 
 } // namespace GameCore::Quests::Logic

@@ -1,3 +1,4 @@
+#include "GameCore/Game/Capabilities/Manager.hpp"
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/Game/Economic/Manager.hpp"
@@ -47,6 +48,15 @@ GameCore::Game::Economic::Manager & Manager::Edit() {
 void Manager::RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc) {
     ms_uiComponentIndex = Game::GetInstance().RegisterComponent(pszComponentID, kFunc);
     ms_uiComponentID = Utilities::MakeHash(pszComponentID);
+}
+
+} // namespace GameCore::Game::Economic
+
+namespace GameCore::Game::Economic {
+
+// Linux XP2 RVA 0x26471c0
+bool Manager::IsActive() const {
+    return Capabilities::Manager::Get().HasCapability(0x10c40410u);
 }
 
 } // namespace GameCore::Game::Economic
