@@ -8,7 +8,7 @@
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Leader.hpp"
 #include "GameCore/Definition/LeaderCollection.hpp"
-#include "GameCore/Definitions/GetDistrictDefinitions.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Game/History/IHistoricMomentDispatcher.inl"
 #include "GameCore/Game/History/Moment.hpp"
@@ -19,11 +19,6 @@
 
 namespace GameCore {
 extern YieldTypes YIELD_CULTURE, YIELD_FAITH, YIELD_GOLD, YIELD_PRODUCTION, YIELD_SCIENCE;
-}
-
-namespace GameCore::Definitions {
-const GameCore::Definition::CivilizationCollection& GetCivilizationDefinitions();
-const GameCore::Definition::LeaderCollection& GetLeaderDefinitions();
 }
 
 namespace GameCore::Game::History {
