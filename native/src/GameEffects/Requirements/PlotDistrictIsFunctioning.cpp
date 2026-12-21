@@ -44,11 +44,11 @@ bool PlotDistrictIsFunctioning::PlotRequirement_OnInitialize(const RequirementPa
     auto& signals = parameters.GameEffects.GetSignals();
     m_DistrictBuiltEventHandle = signals.OnDistrictConstructed.Subscribe(
         // Linux XP2 RVA 0x2417b90
-        [this](GameCore::District::Instance* district, bool) {
+        [this](GameCore::District::Instance* const& district, bool) {
             OnDistrictUpdated(district);
         });
     // Linux XP2 RVA 0x2417c70
-    const auto changed = [this](GameCore::District::Instance* district) {
+    const auto changed = [this](GameCore::District::Instance* const& district) {
         OnDistrictUpdated(district);
     };
     m_DistrictDestroyedEventHandle = signals.OnDistrictDestroyed.Subscribe(changed);

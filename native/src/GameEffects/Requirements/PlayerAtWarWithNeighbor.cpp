@@ -38,12 +38,12 @@ bool PlayerAtWarWithNeighbor::OnInitialize(const RequirementParameters& paramete
     auto& signals = parameters.GameEffects.GetSignals();
     m_onWarDeclaredHandle = signals.OnWarDeclared.Subscribe(
         // Linux XP2 RVA 0x2411c30
-        [this](GameCore::Player::Instance* playerA, GameCore::Player::Instance* playerB, GameCore::WarTypes, bool) {
+        [this](GameCore::Player::Instance* const& playerA, GameCore::Player::Instance* const& playerB, GameCore::WarTypes, bool) {
             OnWarStateChanged(playerA, playerB);
         });
     m_onPeaceDeclaredHandle = signals.OnPeaceDeclared.Subscribe(
         // Linux XP2 RVA 0x2411d10
-        [this](GameCore::Player::Instance* playerA, GameCore::Player::Instance* playerB) {
+        [this](GameCore::Player::Instance* const& playerA, GameCore::Player::Instance* const& playerB) {
             OnWarStateChanged(playerA, playerB);
         });
     return true;

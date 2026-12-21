@@ -36,7 +36,7 @@ const char* PlayerTurnStarted::GetTypeName() {
 bool PlayerTurnStarted::OnInitialize(const RequirementParameters& parameters) {
     m_OnPlayerTurnStartHandle = parameters.GameEffects.GetSignals().OnPlayerTurnStarted.Subscribe(
         // Linux XP2 RVA 0x2405240
-        [this](GameCore::Player::Instance* player) {
+        [this](GameCore::Player::Instance* const& player) {
             OnPlayerTurnStart(player);
         });
     return true;

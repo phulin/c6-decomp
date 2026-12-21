@@ -42,7 +42,7 @@ void PlayerPeacefulOnContinent::OnPeaceDeclared(
 bool PlayerPeacefulOnContinent::OnInitialize(const RequirementParameters& parameters) {
     m_OnPeaceDeclaredHandle = parameters.GameEffects.GetSignals().OnPeaceDeclared.Subscribe(
         // Linux XP2 RVA 0x2416050
-        [this](GameCore::Player::Instance* a, GameCore::Player::Instance* b) {
+        [this](GameCore::Player::Instance* const& a, GameCore::Player::Instance* const& b) {
             OnPeaceDeclared(a, b);
         });
     return true;

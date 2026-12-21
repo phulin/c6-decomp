@@ -66,19 +66,19 @@ bool PlayerNotInvolvedMinors::OnInitialize(const RequirementParameters& paramete
     auto& signals = parameters.GameEffects.GetSignals();
     m_OnWarDeclaredHandle = signals.OnWarDeclared.Subscribe(
         // Linux XP2 RVA 0x2415b10
-        [this](GameCore::Player::Instance* a, GameCore::Player::Instance* b, GameCore::WarTypes warType, bool) {
+        [this](GameCore::Player::Instance* const& a, GameCore::Player::Instance* const& b, GameCore::WarTypes warType, bool) {
             OnWarDeclared(a, b, warType);
         });
     m_OnPeaceDeclaredHandle = signals.OnPeaceDeclared.Subscribe(
         // Linux XP2 RVA 0x2415bf0
-        [this](GameCore::Player::Instance* a, GameCore::Player::Instance* b) {
+        [this](GameCore::Player::Instance* const& a, GameCore::Player::Instance* const& b) {
             OnPeaceDeclared(a, b);
         });
     m_OnPlayerGaveInfluenceToken = signals.OnPlayerGaveInfluenceToken.Subscribe(
         // Linux XP2 RVA 0x2415cd0
         [this](
-            GameCore::Player::Instance* a,
-            GameCore::Player::Instance* b,
+            GameCore::Player::Instance* const& a,
+            GameCore::Player::Instance* const& b,
             int iTokensReceived,
             GameCore::PlayerTypes,
             bool) {

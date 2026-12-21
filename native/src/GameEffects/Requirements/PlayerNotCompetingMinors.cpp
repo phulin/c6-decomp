@@ -46,8 +46,8 @@ bool PlayerNotCompetingMinors::OnInitialize(const RequirementParameters& paramet
     m_OnPlayerGaveInfluenceToken = parameters.GameEffects.GetSignals().OnPlayerGaveInfluenceToken.Subscribe(
         // Linux XP2 RVA 0x2415a30
         [this](
-            GameCore::Player::Instance* a,
-            GameCore::Player::Instance* b,
+            GameCore::Player::Instance* const& a,
+            GameCore::Player::Instance* const& b,
             int iTokensReceived,
             GameCore::PlayerTypes,
             bool) {

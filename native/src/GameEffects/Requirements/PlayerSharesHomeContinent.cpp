@@ -64,7 +64,7 @@ bool PlayerSharesHomeContinent::OnInitialize(const RequirementParameters& parame
     auto& signals = parameters.GameEffects.GetSignals();
     m_OnCityBuiltHandle = signals.OnCityBuilt.Subscribe(
         // Linux XP2 RVA 0x24163d0
-        [this](GameCore::City::Instance* city, bool) {
+        [this](GameCore::City::Instance* const& city, bool) {
             OnCityBuilt(city);
         });
     // Linux XP2 RVA 0x24164b0
@@ -75,7 +75,7 @@ bool PlayerSharesHomeContinent::OnInitialize(const RequirementParameters& parame
     m_OnLastCityConqueredHandle = signals.OnLastCityOccupied.Subscribe(changed);
     m_OnCityDestroyedHandle = signals.OnCityDestroyed.Subscribe(
         // Linux XP2 RVA 0x2416590
-        [this](GameCore::City::Instance* city) {
+        [this](GameCore::City::Instance* const& city) {
             OnCityDestroyed(city);
         });
     return true;

@@ -66,19 +66,19 @@ bool PlayerConqueringAllyingMinors::OnInitialize(const RequirementParameters& pa
     auto& signals = parameters.GameEffects.GetSignals();
     m_OnWarDeclaredHandle = signals.OnWarDeclared.Subscribe(
         // Linux XP2 RVA 0x2412330
-        [this](GameCore::Player::Instance* a, GameCore::Player::Instance* b, GameCore::WarTypes warType, bool) {
+        [this](GameCore::Player::Instance* const& a, GameCore::Player::Instance* const& b, GameCore::WarTypes warType, bool) {
             OnWarDeclared(a, b, warType);
         });
     m_OnPeaceDeclaredHandle = signals.OnPeaceDeclared.Subscribe(
         // Linux XP2 RVA 0x2412410
-        [this](GameCore::Player::Instance* a, GameCore::Player::Instance* b) {
+        [this](GameCore::Player::Instance* const& a, GameCore::Player::Instance* const& b) {
             OnPeaceDeclared(a, b);
         });
     m_OnPlayerGaveInfluenceToken = signals.OnPlayerGaveInfluenceToken.Subscribe(
         // Linux XP2 RVA 0x24124f0
         [this](
-            GameCore::Player::Instance* a,
-            GameCore::Player::Instance* b,
+            GameCore::Player::Instance* const& a,
+            GameCore::Player::Instance* const& b,
             int iTokensReceived,
             GameCore::PlayerTypes,
             bool) {

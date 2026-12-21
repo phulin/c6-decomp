@@ -38,7 +38,7 @@ void PlayerHasPantheon::GetTypeInfo(GameEffects::TypeInfo& info) {
 bool PlayerHasPantheon::OnInitialize(const RequirementParameters& parameters) {
     m_OnCityChangesPantheonEventHandle = parameters.GameEffects.GetSignals().OnCityChangesPantheon.Subscribe(
         // Linux XP2 RVA 0x2403950
-        [this](GameCore::City::Instance* city, GameCore::BeliefTypes eBefore, GameCore::BeliefTypes eAfter) {
+        [this](GameCore::City::Instance* const& city, GameCore::BeliefTypes const& eBefore, GameCore::BeliefTypes const& eAfter) {
             OnCityChangedPantheon(city, eBefore, eAfter);
         });
     return true;

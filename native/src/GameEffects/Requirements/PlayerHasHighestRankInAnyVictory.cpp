@@ -43,7 +43,7 @@ const char* PlayerHasHighestRankInAnyVictory::GetTypeName() {
 bool PlayerHasHighestRankInAnyVictory::OnInitialize(const RequirementParameters& parameters) {
     m_OnGameTurnIncrementedEventHandle = parameters.GameEffects.GetSignals().OnPlayerTurnStarted.Subscribe(
         // Linux XP2 RVA 0x24146a0
-        [this](GameCore::Player::Instance*) {
+        [this](GameCore::Player::Instance* const&) {
             OnGameTurnIncremented();
         });
     return true;

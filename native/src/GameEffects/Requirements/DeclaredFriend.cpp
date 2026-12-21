@@ -55,12 +55,12 @@ bool DeclaredFriend::OnInitialize(const RequirementParameters& parameters) {
     auto& signals = parameters.GameEffects.GetSignals();
     m_OnPlayerTurnStartHandle = signals.OnPlayerTurnStarted.Subscribe(
         // Linux XP2 RVA 0x23feed0
-        [this](GameCore::Player::Instance* player) {
+        [this](GameCore::Player::Instance* const& player) {
             OnPlayerTurnStart(player);
         });
     m_OnDeclaredFriendHandle = signals.OnFriendshipDeclared.Subscribe(
         // Linux XP2 RVA 0x23fefb0
-        [this](GameCore::Player::Instance* playerA, GameCore::Player::Instance* playerB) {
+        [this](GameCore::Player::Instance* const& playerA, GameCore::Player::Instance* const& playerB) {
             OnDeclareFriendship(playerA, playerB);
         });
     return true;

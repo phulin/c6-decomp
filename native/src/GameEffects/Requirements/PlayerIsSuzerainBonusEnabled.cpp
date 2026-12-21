@@ -34,7 +34,7 @@ PlayerIsSuzerainBonusEnabled::~PlayerIsSuzerainBonusEnabled() {
 bool PlayerIsSuzerainBonusEnabled::OnInitialize(const RequirementParameters& parameters) {
     m_OnPlayerSuzerainUniqueBonusDisableChangedEventHandle = parameters.GameEffects.GetSignals().OnPlayerSuzerainUniqueBonusDisableChanged.Subscribe(
         // Linux XP2 RVA 0x241a980
-        [this](GameCore::Player::Instance* affectedMinorPlayer, bool) {
+        [this](GameCore::Player::Instance* const& affectedMinorPlayer, bool) {
             OnPlayerSuzerainUniqueBonusDisableChanged(affectedMinorPlayer, false);
         });
     return true;
