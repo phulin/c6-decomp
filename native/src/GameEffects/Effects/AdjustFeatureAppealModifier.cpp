@@ -2,7 +2,7 @@
 #include "GameCore/City/Growth.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustFeatureAppealModifier.hpp"
-#include "GameCore/City/Instance.hpp"
+#include "GameCore/City/Instance.inl"
 #include "GameCore/Definition/Feature.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/EffectParameters.hpp"

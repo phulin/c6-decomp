@@ -4,7 +4,7 @@
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Operations/SpyZombify.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
-#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Instance.inl"
 #include "GameCore/Unit/Operations/Node.hpp"
 #include "GameCore/Unit/Operations/Operation.hpp"
 #include "GameCore/Unit/Operations/ProcessingData.hpp"

@@ -5,7 +5,7 @@
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Rules/Espionage/Functions.hpp"
 #include "GameCore/Rules/Espionage/Instance.hpp"
-#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Instance.inl"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Operations/ProcessingData.hpp"
 #include "GameCore/Context/Globals.hpp"

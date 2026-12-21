@@ -1,7 +1,7 @@
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/AdjustCityIgnoreStrategicResourceRequirements.hpp"
-#include "GameCore/City/Instance.hpp"
+#include "GameCore/City/Instance.inl"
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"

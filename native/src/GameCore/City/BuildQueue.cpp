@@ -28,7 +28,7 @@
 #include "GameCore/City/BuildQueueNode.hpp"
 #include "GameCore/City/Buildings.hpp"
 #include "GameCore/City/Districts.hpp"
-#include "GameCore/City/Instance.hpp"
+#include "GameCore/City/Instance.inl"
 #include "GameCore/City/Operations/Manager.hpp"
 #include "GameCore/City/Operations/Operation.hpp"
 #include "GameCore/City/Operations/XP2/Build.hpp"

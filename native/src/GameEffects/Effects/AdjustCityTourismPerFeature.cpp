@@ -2,7 +2,7 @@
 #include "GameEffects/Effects/AdjustCityTourismPerFeature.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Culture.hpp"
-#include "GameCore/City/Instance.hpp"
+#include "GameCore/City/Instance.inl"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/GreatWorkObjectType.hpp"

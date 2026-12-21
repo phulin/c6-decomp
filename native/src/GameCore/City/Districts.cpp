@@ -33,7 +33,7 @@ GameCore::City::Instance & Districts::EditCity() {
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "AutoVariableString.hpp"
-#include "GameCore/City/Instance.hpp"
+#include "GameCore/City/Instance.inl"
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Player/Districts.hpp"
 #include "GameCore/Player/Instance.hpp"

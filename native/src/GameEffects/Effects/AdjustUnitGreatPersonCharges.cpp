@@ -8,7 +8,7 @@
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
-#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Instance.inl"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"

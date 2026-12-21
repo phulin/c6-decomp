@@ -1,4 +1,4 @@
-#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Instance.inl"
 #include "GameCore/Unit/MovementModifiers.hpp"
 #include "GameEffects/Effects/AdjustUnitEscortMobility.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"

@@ -9,7 +9,7 @@
 #include "GameCore/Game/ReligionData.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Religion.hpp"
-#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Instance.inl"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"

@@ -1,5 +1,5 @@
 #include "GameCore/Unit/Espionage.hpp"
-#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Instance.inl"
 #include "GameEffects/Effects/AdjustSpyCounterspyEntireCity.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Unit.hpp"

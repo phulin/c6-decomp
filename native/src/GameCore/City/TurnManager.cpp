@@ -1,7 +1,7 @@
 #include "GameCore/City/TurnManager.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/CulturalIdentity.hpp"
-#include "GameCore/City/Instance.hpp"
+#include "GameCore/City/Instance.inl"
 #include "GameCore/Definition/Building_XP2.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Map/Instance.hpp"

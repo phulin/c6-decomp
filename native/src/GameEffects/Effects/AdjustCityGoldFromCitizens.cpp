@@ -1,7 +1,7 @@
 #include "FixedPointT.inl"
 #include "GameCore/City/Gold.hpp"
 #include "GameEffects/Effects/AdjustCityGoldFromCitizens.hpp"
-#include "GameCore/City/Instance.hpp"
+#include "GameCore/City/Instance.inl"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Terrain.hpp"

@@ -1,6 +1,6 @@
 #include "FixedPointT.inl"
 #include "GameCore/Unit/CombatModifiers.hpp"
-#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Instance.inl"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/AdjustUnitFriendlyTerritoryCombat.hpp"
 #include "GameCore/Unit/Operations/CoastalRaid.hpp"

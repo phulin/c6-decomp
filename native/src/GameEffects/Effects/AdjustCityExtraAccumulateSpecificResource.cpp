@@ -3,7 +3,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustCityExtraAccumulateSpecificResource.hpp"
 #include "GameCore/AI/ValueManager.hpp"
-#include "GameCore/City/Instance.hpp"
+#include "GameCore/City/Instance.inl"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
 #include "GameCore/Map/Instance.hpp"

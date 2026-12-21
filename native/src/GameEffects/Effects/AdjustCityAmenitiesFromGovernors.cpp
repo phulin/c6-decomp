@@ -2,7 +2,7 @@
 #include "GameCore/City/Growth.hpp"
 #include "GameEffects/Effects/AdjustCityAmenitiesFromGovernors.hpp"
 #include "GameCore/City/Gold.hpp"
-#include "GameCore/City/Instance.hpp"
+#include "GameCore/City/Instance.inl"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/GovernorPromotion.hpp"
 #include "GameCore/Definition/IProperties.hpp"

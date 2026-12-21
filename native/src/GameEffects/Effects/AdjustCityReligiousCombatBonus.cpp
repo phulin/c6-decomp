@@ -1,7 +1,7 @@
 #include "FixedPointT.inl"
 #include "GameCore/City/Religion.hpp"
 #include "GameEffects/Effects/AdjustCityReligiousCombatBonus.hpp"
-#include "GameCore/City/Instance.hpp"
+#include "GameCore/City/Instance.inl"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Religion.hpp"
 #include "GameCore/Game/Instance.hpp"

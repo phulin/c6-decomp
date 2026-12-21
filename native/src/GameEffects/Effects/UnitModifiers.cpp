@@ -1,4 +1,4 @@
-#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Instance.inl"
 #include "GameCore/Unit/Manager.hpp"
 #include "GameEffects/Effects/AdjustBoostAllSpies.hpp"
 #include "GameEffects/Effects/AdjustCityReligionOnCapture.hpp"

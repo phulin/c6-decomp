@@ -179,11 +179,6 @@ const CombatModifiers& Instance::GetCombatModifiers() const {
     return m_kCombatModifers.get();
 }
 
-// Linux XP2 RVA 0x213d020
-Experience& Instance::EditExperience() {
-    return m_kExperience.edit();
-}
-
 // Linux XP2 RVA 0x21ac9e0
 const Trade& Instance::GetTrade() const {
     return m_kTrade.get();
@@ -194,29 +189,9 @@ void Instance::SetAiPlanner(AI::Planning::Instance* planner) {
     m_aiPlanner = planner;
 }
 
-// Linux XP2 RVA 0x241fee0
-Religion& Instance::EditReligion() {
-    return m_kReligion.edit();
-}
-
 // Linux XP2 RVA 0x2420460
 void Instance::SetDominantOnConquer(bool bChange) {
     m_bDominantConquer.edit() = bChange;
-}
-
-// Linux XP2 RVA 0x2421030
-Espionage& Instance::EditEspionage() {
-    return m_kEspionage.edit();
-}
-
-// Linux XP2 RVA 0x24224d0
-CombatModifiers& Instance::EditCombatModifiers() {
-    return m_kCombatModifers.edit();
-}
-
-// Linux XP2 RVA 0x2422630
-MovementModifiers& Instance::EditMovementModifiers() {
-    return m_kMovementModifiers.edit();
 }
 
 // Linux XP2 RVA 0x2422860
@@ -224,39 +199,9 @@ void Instance::SetExertsZOC(bool bExertZOC) {
     m_bExertZOC = bExertZOC;
 }
 
-// Linux XP2 RVA 0x24228b0
-Archaeology& Instance::EditArchaeology() {
-    return m_kArchaeology.edit();
-}
-
-// Linux XP2 RVA 0x24229e0
-GreatPerson& Instance::EditGreatPerson() {
-    return m_kGreatPerson.edit();
-}
-
 // Linux XP2 RVA 0x2422c90
 void Instance::SetCanAttackAfterMoving(bool bCanAttack) {
     m_bAttackAfterMoving.edit() = bCanAttack;
-}
-
-// Linux XP2 RVA 0x2423000
-::Data::TypedVariantMap& Instance::EditDynamicProperties() {
-    return m_kProperties.edit();
-}
-
-// Linux XP2 RVA 0x2423180
-Trade& Instance::EditTrade() {
-    return m_kTrade.edit();
-}
-
-// Linux XP2 RVA 0x2423e60
-HealthModifiers& Instance::EditHealthModifiers() {
-    return m_kHealthModifiers.edit();
-}
-
-// Linux XP2 RVA 0x242cb80
-RockBand& Instance::EditRockBand() {
-    return m_kRockBand.edit();
 }
 
 // Linux XP2 RVA 0x242ce30

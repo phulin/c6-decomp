@@ -1,6 +1,6 @@
 #include "FixedPointT.inl"
 #include "GameCore/Unit/CombatModifiers.hpp"
-#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Instance.inl"
 #include "GameEffects/Effects/AdjustUnitPostCombatHeal.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Unit/HealthModifiers.hpp"

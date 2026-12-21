@@ -18,7 +18,7 @@ Instance & Cities::EditPlayer() {
 
 #include "RecycledIDContainer.inl"
 #include "GameCore/City/InitializationParameters.hpp"
-#include "GameCore/City/Instance.hpp"
+#include "GameCore/City/Instance.inl"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"

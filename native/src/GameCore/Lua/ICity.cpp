@@ -1,6 +1,6 @@
 #include "GameCore/Lua/ICity.hpp"
 #include "Platform/Memory.hpp"
-#include "GameCore/City/Instance.hpp"
+#include "GameCore/City/Instance.inl"
 #include "GameCore/Lua/ICityBuildQueue.hpp"
 #include "GameCore/Lua/ICityCitizens.hpp"
 #include "GameCore/Lua/ICityReligion.hpp"

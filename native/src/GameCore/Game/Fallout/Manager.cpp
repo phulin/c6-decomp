@@ -20,7 +20,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/Fallout/Manager.hpp"
 #include "AutoVariableString.hpp"
-#include "GameCore/City/Instance.hpp"
+#include "GameCore/City/Instance.inl"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/RandomEvent.hpp"
 #include "GameCore/Game/HistoricalEvent.hpp"

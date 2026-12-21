@@ -2,7 +2,7 @@
 #include "GameCore/City/Culture.hpp"
 #include "GameEffects/Effects/AdjustLoyaltyFromGreatWorksCitizenModifier.hpp"
 #include "GameCore/City/CulturalIdentity.hpp"
-#include "GameCore/City/Instance.hpp"
+#include "GameCore/City/Instance.inl"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"

@@ -2,7 +2,7 @@
 #include "GameCore/City/Combat.hpp"
 #include "GameEffects/Effects/AdjustCityFriendlyCombatBonus.hpp"
 #include "GameCore/City/Commands/RangeAttack.hpp"
-#include "GameCore/City/Instance.hpp"
+#include "GameCore/City/Instance.inl"
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Unit/Manager.hpp"

@@ -2,7 +2,7 @@
 #include "GameCore/City/Trade.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustCityTradeRouteYieldPerLocalStrategicResourceForInternational.hpp"
-#include "GameCore/City/Instance.hpp"
+#include "GameCore/City/Instance.inl"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Improvement.hpp"
 #include "GameCore/Definition/Terrain.hpp"
