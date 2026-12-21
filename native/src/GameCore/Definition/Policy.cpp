@@ -68,18 +68,25 @@ void Policy::SetDescription(const char * description) {
 
 // Linux XP2 RVA 0x2205380
 void Policy::SetGovernmentSlotType(const char * governmentSlotType) {
-    m_GovernmentSlotType = governmentSlotType ? governmentSlotType : "";
+    if (governmentSlotType) m_GovernmentSlotType = governmentSlotType;
+    else m_GovernmentSlotType.Empty();
 }
 
 // Linux XP2 RVA 0x22053a0
 void Policy::SetName(const char * name) {
-    m_Name = name ? name : "";
+    if (name) m_Name = name;
+    else m_Name.Empty();
 }
 
 // Linux XP2 RVA 0x22053c0
 void Policy::SetPolicyType(const char * policyType) {
-    m_PolicyType = policyType ? policyType : "";
-    m_PolicyTypeHash = policyType ? GameCore::Utilities::MakeHash(policyType) : 0;
+    if (policyType) {
+        m_PolicyType = policyType;
+        m_PolicyTypeHash = GameCore::Utilities::MakeHash(policyType);
+    } else {
+        m_PolicyType.Empty();
+        m_PolicyTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x2205400
