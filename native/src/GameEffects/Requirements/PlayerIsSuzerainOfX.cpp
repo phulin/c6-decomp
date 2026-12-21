@@ -44,14 +44,17 @@ RequirementState PlayerIsSuzerainOfX::Test() {
     if (!subject) return RequirementState::NotMet;
     const auto* player = subject->GetPlayer();
     if (!player) return RequirementState::NotMet;
-    for (const auto* minor : GameCore::Context::Globals::GetGame()->GetPlayerManager().GetAliveMinors()) {
-        const auto suzerain = minor->GetInfluence().GetSuzerain();
-        if (suzerain != player->GetID()) continue;
-        const auto& config = GameCore::Context::Globals::GetContext()->GetConfiguration();
-        const auto type = config.GetPlayerConfiguration(static_cast<unsigned>(minor->GetID())).GetLeaderTypeID();
-        const auto* leader = GameCore::Definitions::GetLeaderDefinitions().Find(static_cast<unsigned>(type));
-        if (leader && leader->GetCollectionIndex() == static_cast<unsigned>(m_eLeaderType))
-            return RequirementState::Met;
+    const auto& minors = GameCore::Context::Globals::GetGame()->GetPlayerManager().GetAliveMinors();
+    auto minor = minors.begin();
+    const auto end = minors.end();
+    for (; minor != end; ++minor) {
+        if ((*minor)->GetInfluence().GetSuzerain() == player->GetID()) {
+            const auto& config = GameCore::Context::Globals::GetContext()->GetConfiguration();
+            const auto type = config.GetPlayerConfiguration(static_cast<unsigned>((*minor)->GetID())).GetLeaderTypeID();
+            const auto* leader = GameCore::Definitions::GetLeaderDefinitions().Find(static_cast<unsigned>(type));
+            if (leader && leader->GetCollectionIndex() == static_cast<unsigned>(m_eLeaderType))
+                return RequirementState::Met;
+        }
     }
     return RequirementState::NotMet;
 }
