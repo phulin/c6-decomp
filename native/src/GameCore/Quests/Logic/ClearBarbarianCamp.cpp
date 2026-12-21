@@ -7,6 +7,9 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Quests/Logic/ClearBarbarianCamp.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Functions.inl"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Quests/Manager.inl"
 #include "GameCore/Quests/QuestData.hpp"
@@ -15,6 +18,12 @@
 #include "Serialization/OStream.hpp"
 
 namespace GameCore::Quests::Logic {
+
+// Linux XP2 RVA 0x2c95e50
+void ClearBarbarianCamp::SubscribeToSignals_Impl() {
+    m_OnImprovementDestroyedByUnit = Context::Globals::GetGame()->GetSignals().OnImprovementDestroyedByUnit.Subscribe(
+        Message::Slot(this, &ClearBarbarianCamp::OnImprovementDestroyedByUnit));
+}
 
 // Linux XP2 RVA 0x2c960f0
 void ClearBarbarianCamp::StartQuest_Impl(GameCore::Quests::QuestData &, GameCore::PlayerTypes, GameCore::PlayerTypes) {}
