@@ -1,11 +1,16 @@
 #include "GameCore/Types/Functions.hpp"
 #include "FAutoVariableAccess.inl"
+#include "FAutoVariableConstructor.inl"
+#include "FAutoVariableDestructor.inl"
+#include "FAutoArchiveClassContainer.inl"
 #include "GameCore/Player/Bonuses.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/GovernmentBonusName.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "AutoVariable/Functions.hpp"
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Player/IInstance.hpp"
 #include "GameCore/Player/Instance.hpp"
@@ -17,6 +22,24 @@
 #include "Platform/Memory.hpp"
 
 namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2a56540
+void Bonuses::Register(const char * pszComponentID, GameCore::Player::CreateComponentFunc kFunc) {
+    ms_uiComponentIndex = Manager::GetInstance().RegisterComponent(pszComponentID, kFunc);
+}
+
+// Linux XP2 RVA 0x2a56620
+Bonuses::Bonuses()
+    : m_syncArchive(*this, "PlayerBonuses", AutoVariable::GetSyncManager()),
+      m_iFlatBonuses("m_iFlatBonuses", m_syncArchive) {
+    Reset();
+}
+
+// Linux XP2 RVA 0x2a56710
+// Linux XP2 RVA 0x2a56780
+Bonuses::~Bonuses() {
+    Uninitialize();
+}
 
 // Linux XP2 RVA 0x2a565b0
 GameCore::Player::Bonuses * Bonuses::Create() {
@@ -65,6 +88,12 @@ GameCore::Player::Bonuses & Bonuses::Edit(GameCore::Player::IInstance & kPlayer)
 GameCore::Player::Bonuses & Bonuses::operator=(const GameCore::Player::Bonuses & rhs) {
     CopyAssignment(m_iFlatBonuses, rhs.m_iFlatBonuses.get());
     return *this;
+}
+
+// Linux XP2 RVA 0x2a56850
+void Bonuses::Reset() {
+    m_iFlatBonuses.edit().clear();
+    m_iFlatBonuses.edit().resize(Definitions::GetGovernmentBonusNameDefinitions().size(), 0);
 }
 
 // Linux XP2 RVA 0x2a568b0
