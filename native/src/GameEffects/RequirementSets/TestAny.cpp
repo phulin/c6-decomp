@@ -20,26 +20,32 @@ void TestAny::GetTypeInfo(GameEffects::TypeInfo & info) {
 
 // Linux XP2 RVA 0x2337a20
 bool TestAny::GetProgress(int & current, int & total) const {
-    if (IsMet()) {
-        current = total = 1;
+    if (SimpleRequirementSet::IsMet()) {
+        current = 1;
+        total = 1;
         return true;
     }
-    const auto& members = GetRequirements();
+    const auto& members = SimpleRequirementSet::GetRequirements();
+    const auto count = members.size();
     current = 0;
     total = 1;
-    if (members.size() == 1) {
+    if (count == 0) {
+        return true;
+    }
+    if (count == 1) {
         return members.front()->GetProgress(current, total);
     }
     double best = -1.0;
     for (const auto& member : members) {
-        std::int32_t value = 0, maximum = 0;
-        if (member->GetDefinition()->GetProgressWeight() > 0 &&
-            member->GetProgress(value, maximum) && maximum > 0) {
-            const double ratio = static_cast<double>(value) / maximum;
-            if (ratio > best) {
-                current = value;
-                total = maximum;
-                best = ratio;
+        if (member->GetDefinition()->GetProgressWeight() > 0) {
+            std::int32_t value = 0, maximum = 0;
+            if (member->GetProgress(value, maximum) && maximum > 0) {
+                const double ratio = static_cast<double>(value) / maximum;
+                if (ratio > best) {
+                    current = value;
+                    total = maximum;
+                    best = ratio;
+                }
             }
         }
     }
@@ -48,18 +54,18 @@ bool TestAny::GetProgress(int & current, int & total) const {
 
 // Linux XP2 RVA 0x2337b60
 RequirementState TestAny::Test() {
-    const auto& members = GetRequirements();
+    const auto& members = SimpleRequirementSet::GetRequirements();
     RequirementState result = RequirementState::NotMet;
     bool has_never = false;
     for (const auto& member : members) {
-        switch (member->GetState()) {
-        case RequirementState::Met:
-        case RequirementState::MetOnce: result = RequirementState::Met; break;
-        case RequirementState::NeverMet: has_never = true; break;
-        case RequirementState::AlwaysMet:
+        const RequirementState state = member->GetState();
+        if (state == RequirementState::Met || state == RequirementState::MetOnce) {
+            result = RequirementState::Met;
+        } else if (state == RequirementState::NeverMet) {
+            has_never = true;
+        } else if (state == RequirementState::AlwaysMet) {
             RemoveAllRequirements();
             return RequirementState::AlwaysMet;
-        default: break;
         }
     }
     if (has_never) {
@@ -71,10 +77,7 @@ RequirementState TestAny::Test() {
             }
         }
         for (const auto& member : removed) RemoveRequirement(member);
-        removed.clear();
-        if (members.empty()) {
-            return RequirementState::NeverMet;
-        }
+        result = members.size() == 0 ? RequirementState::NeverMet : result;
     }
     return result;
 }
