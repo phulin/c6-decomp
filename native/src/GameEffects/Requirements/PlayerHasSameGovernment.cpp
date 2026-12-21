@@ -51,12 +51,16 @@ bool PlayerHasSameGovernment::OnInitialize(const RequirementParameters& paramete
 RequirementState PlayerHasSameGovernment::Test() {
     auto* owner = GetContext()->QueryInterface<IPlayerInterface>();
     auto* target = GetSubject()->QueryInterface<IPlayerInterface>();
-    if (!owner || !target) return RequirementState::NotMet;
-    const auto* context = owner->GetPlayer();
-    const auto* subject = target->GetPlayer();
-    const auto government = context->GetCulture().GetCurrentGovernment();
-    return government == subject->GetCulture().GetCurrentGovernment()
-        ? RequirementState::Met : RequirementState::NotMet;
+    if (owner) {
+        if (target) {
+            const auto* context = owner->GetPlayer();
+            const auto* subject = target->GetPlayer();
+            const auto government = context->GetCulture().GetCurrentGovernment();
+            if (government == subject->GetCulture().GetCurrentGovernment())
+                return RequirementState::Met;
+        }
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
