@@ -43,13 +43,6 @@ GameCore::Barbarian::Instance * Manager::GetTribe(int index) {
     return EditTribe(index);
 }
 
-} // namespace GameCore::Barbarian
-
-// Linux XP2 RVA 0x21a36b0
-const GameCore::Barbarian::ClansManager & GameCore::Barbarian::Manager::GetClansManager() const { return m_kClansManager.get(); }
-
-namespace GameCore::Barbarian {
-
 uint Manager::ms_uiComponentIndex;
 uint Manager::ms_uiComponentID;
 
@@ -69,19 +62,9 @@ void Manager::RegisterComponent(const char * pszComponentID, Game::CreateCompone
     ms_uiComponentID = Utilities::MakeHash(pszComponentID);
 }
 
-// Linux XP2 RVA 0x263cdd0
-TribeInstanceVector & Manager::EditTribes() {
-    return m_tribes.edit();
-}
-
 // Linux XP2 RVA 0x263d3e0
 const TribeInstanceVector & Manager::GetTribes() const {
     return m_tribes.get();
-}
-
-// Linux XP2 RVA 0x263d2d0
-ClansManager & Manager::EditClansManager() {
-    return m_kClansManager.edit();
 }
 
 // Linux XP2 RVA 0x263d340
@@ -340,8 +323,11 @@ bool Manager::CanTribeTrainUnitNow(int iTribeIndex, UnitTypes eUnitType) const {
         if (!m_player->GetTechs().HasTech(tech) && !(GetClansManager().IsActive() && tribe.HasClanTech(tech)))
             return false;
     }
-    return !unit->GetPrereqCivicReference() ||
-           m_player->GetCulture().HasCivic(CivicTypes(unit->GetPrereqCivicReference()->GetCollectionIndex()));
+    if (unit->GetPrereqCivicReference()) {
+        if (!m_player->GetCulture().HasCivic(CivicTypes(unit->GetPrereqCivicReference()->GetCollectionIndex())))
+            return false;
+    }
+    return true;
 }
 
 // Linux XP2 RVA 0x2831640
