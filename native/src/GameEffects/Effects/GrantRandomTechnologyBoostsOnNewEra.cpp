@@ -33,4 +33,10 @@ bool GrantRandomTechnologyBoostsOnNewEra::Apply(GameEffects::PlayerReference obj
     return true;
 }
 
+// Linux XP2 RVA 0x236cf00
+bool GrantRandomTechnologyBoostsOnNewEra::Remove(GameEffects::PlayerReference object) {
+    object->EditTechs().SetNumFreeTechBoostOnNewEra(-m_Amount, false);
+    return true;
+}
+
 } // namespace GameEffects::Effects
