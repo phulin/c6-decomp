@@ -142,7 +142,9 @@ void Builder::SendCliffChangedEvent(const Map::Plot::Instance * pkPlot, Directio
     const auto location = pkPlot->GetLocation();
     const auto adjacent = Map::GetInstance().GetAdjacentPlotLocation(location, eEdge);
     const Reporting::Event::Type event(bAdded ? 0x1ee4173au : 0xbad6985fu);
-    Reporting::Event::Send(event, location, static_cast<int>(eEdge), adjacent.x, adjacent.y);
+    const int adjacentX = adjacent.x;
+    const int adjacentY = adjacent.y;
+    Reporting::Event::Send(event, location, static_cast<int>(eEdge), adjacentX, adjacentY);
 }
 
 // Linux XP2 RVA 0x2d16ac0
@@ -151,7 +153,9 @@ void Builder::SendRiverChangedEvent(const Map::Plot::Instance * pkPlot, Directio
     const auto location = pkPlot->GetLocation();
     const auto adjacent = Map::GetInstance().GetAdjacentPlotLocation(location, eEdge);
     const Reporting::Event::Type event(bAdded ? 0x2d1591e5u : 0x932ee748u);
-    Reporting::Event::Send(event, location, static_cast<int>(eEdge), adjacent.x, adjacent.y);
+    const int adjacentX = adjacent.x;
+    const int adjacentY = adjacent.y;
+    Reporting::Event::Send(event, location, static_cast<int>(eEdge), adjacentX, adjacentY);
 }
 
 // Linux XP2 RVA 0x2d15af0
@@ -183,11 +187,15 @@ bool Builder::GetFeaturePlotList(int iX, int iY, PlotIndexArray & aPlots) const 
 bool Builder::GetFeaturePlotList(const Map::Plot::Instance * pkPlot, PlotIndexArray & aPlots) const {
     aPlots.clear();
     if (pkPlot->GetFeatureType() == FeatureTypes{-1}) return false;
-    if (const auto* layout = pkPlot->GetFeature().GetLayout()) {
-        for (auto index : layout->GetPlots()) aPlots.push_back(static_cast<int>(index));
-    } else {
+    const auto feature = pkPlot->GetFeature();
+    const auto* layout = feature.GetLayout();
+    if (!layout) {
         aPlots.push_back(pkPlot->GetIndex());
+        return true;
     }
+    const auto& plots = layout->GetPlots();
+    for (auto plot = plots.begin(), end = plots.end(); plot != end; ++plot)
+        aPlots.push_back(static_cast<int>(*plot));
     return true;
 }
 
@@ -205,7 +213,7 @@ bool Builder::GetFeaturePlacementPlotList(const Map::Plot::Instance * pkPlot, Bu
 // Linux XP2 RVA 0x2d15eb0
 bool Builder::SetMultiTiledFeatureType(Map::Plot::Instance * pkPlot, Builder::FeatureParam kFeature) {
     PlotIndexArray plots;
-    const auto* feature = Definitions::GetFeatureDefinitions().Find(static_cast<uint>(kFeature.eFeature));
+    const auto* feature = Definitions::GetFeatureDefinitions().At(static_cast<uint>(kFeature.eFeature));
     if (!feature) return false;
     feature->GetTiles();
     FeatureCheckOptions options;
@@ -250,10 +258,12 @@ bool Builder::CanHaveMultiTiled(const Map::Plot::Instance * pkPlot, Builder::Fea
 bool Builder::HasCoastAtSECorner(const Map::Plot::Instance * pkPlot) const {
     if (pkPlot->IsWater()) return true;
     const auto* map = Context::Globals::GetMap();
-    for (auto direction : {DirectionTypes::DIRECTION_EAST, DirectionTypes::DIRECTION_SOUTHEAST}) {
-        const auto* neighbor = map->GetAdjacentPlot(pkPlot->GetX(), pkPlot->GetY(), direction);
-        if (neighbor && neighbor->IsWater()) return true;
-    }
+    const auto* neighbor = map->GetAdjacentPlot(
+        pkPlot->GetX(), pkPlot->GetY(), DirectionTypes::DIRECTION_EAST);
+    if (neighbor && neighbor->IsWater()) return true;
+    neighbor = map->GetAdjacentPlot(
+        pkPlot->GetX(), pkPlot->GetY(), DirectionTypes::DIRECTION_SOUTHEAST);
+    if (neighbor && neighbor->IsWater()) return true;
     return false;
 }
 
