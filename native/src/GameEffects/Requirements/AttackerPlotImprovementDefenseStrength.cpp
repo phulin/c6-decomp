@@ -4,10 +4,15 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Era.hpp"
+#include "GameCore/Definition/Improvement.hpp"
 #include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/District/Instance.hpp"
+#include "GameCore/ImprovementInitializationParameters.hpp"
+#include "GameCore/Game/Signals.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Message/Signal.inl"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/Player/Religion.hpp"
 #include "GameCore/Tag/Repository.hpp"
@@ -41,6 +46,53 @@ const char* AttackerPlotImprovementDefenseStrength::GetTypeName() {
     return "REQUIREMENT_ATTACKER_PLOT_IMPROVEMENT_DEFENSE_STRENGTH";
 }
 
+// Linux XP2 RVA 0x2374160
+bool AttackerPlotImprovementDefenseStrength::AttackerPlotRequirement_OnInitialize(
+    const GameEffects::RequirementParameters& parameters) {
+    const GameEffects::ArgumentProcessor args(parameters);
+    m_iAmount = args.GetNumericValue("Amount", FixedPointT<8>(0)).AsInt();
+
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_ImprovementConstructedEventHandle = signals.OnImprovementConstructed.Subscribe(
+        // Linux XP2 RVA 0x23fd3e0
+        [this](const GameCore::Map::Plot::Instance* plot,
+               const GameCore::ImprovementInitializationParameters& improvement) {
+            OnImprovementConstructedOrDestroyed(plot, improvement.m_eType);
+        });
+    m_ImprovementDestroyedEventHandle = signals.OnImprovementDestroyed.Subscribe(
+        // Linux XP2 RVA 0x23fd4c0
+        [this](const GameCore::Map::Plot::Instance* plot, GameCore::PlayerTypes,
+               GameCore::ImprovementTypes improvement, bool) {
+            OnImprovementConstructedOrDestroyed(plot, improvement);
+        });
+    const auto improvementChanged =
+        // Linux XP2 RVA 0x23fd5a0
+        [this](GameCore::Map::Plot::Instance* plot, GameCore::ImprovementTypes improvement) {
+            OnImprovementConstructedOrDestroyed(plot, improvement);
+        };
+    m_ImprovementPillagedEventHandle = signals.OnImprovementPillaged.Subscribe(improvementChanged);
+    m_ImprovementRepairedEventHandle = signals.OnImprovementRepaired.Subscribe(improvementChanged);
+    return true;
+}
+
+// Linux XP2 RVA 0x2374570
+GameEffects::RequirementState AttackerPlotImprovementDefenseStrength::TestPlot(
+    const GameCore::Map::Plot::Instance* plot) {
+    if (plot) {
+        if (!plot->IsImprovementPillaged()) {
+            if (plot->GetImprovementType() != GameCore::ImprovementTypes::NO_IMPROVEMENT) {
+                const auto* improvement = GameCore::Definitions::GetImprovementDefinitions().Find(
+                    static_cast<unsigned>(plot->GetImprovementType()));
+                const int amount = m_iAmount;
+                const int defense = improvement->GetDefenseModifier();
+                if (amount > defense) return GameEffects::RequirementState::NotMet;
+                return GameEffects::RequirementState::Met;
+            }
+        }
+        return GameEffects::RequirementState::NotMet;
+    }
+    return GameEffects::RequirementState::NeverMet;
+}
 // Linux XP2 RVA 0x23745e0
 void AttackerPlotImprovementDefenseStrength::OnImprovementConstructedOrDestroyed(
     const GameCore::Map::Plot::Instance * plot,
