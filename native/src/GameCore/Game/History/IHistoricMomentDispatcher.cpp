@@ -100,9 +100,6 @@ InquisitionLaunchedMomentDispatcher::~InquisitionLaunchedMomentDispatcher() = de
 // Linux XP2 RVA 0x29ed830
 NationalParkCreatedDispatcher::~NationalParkCreatedDispatcher() = default;
 
-// Linux XP2 RVA 0x29ed850
-ProjectCompletedMomentDispatcher::~ProjectCompletedMomentDispatcher() = default;
-
 // Linux XP2 RVA 0x29ed870
 RandomEventSeaLevelDispatcher::~RandomEventSeaLevelDispatcher() = default;
 
