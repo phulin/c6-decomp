@@ -16,9 +16,6 @@
 
 namespace GameCore::Player::Operations {
 
-// Linux XP2 RVA 0x26a58b0
-HireClan::~HireClan() = default;
-
 // Linux XP2 RVA 0x26a4dc0
 HireClan::HireClan() {
     m_eOperationType = Types::TypeHash::HIRE_CLAN;

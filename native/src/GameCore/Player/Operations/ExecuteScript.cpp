@@ -16,9 +16,6 @@ void ExecuteScript::Start() {
 
 namespace GameCore::Player::Operations {
 
-// Linux XP2 RVA 0x2b562d0
-ExecuteScript::~ExecuteScript() = default;
-
 // Linux XP2 RVA 0x2b560a0
 ExecuteScript::ExecuteScript() {
     m_eOperationType = Types::TypeHash::EXECUTE_SCRIPT;

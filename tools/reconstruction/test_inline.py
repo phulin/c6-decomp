@@ -5,11 +5,21 @@ import unittest
 from unittest.mock import patch
 
 from check import verify_symbols
-from generate import inline_definitions
+from generate import apply_inline, inline_definitions
 from progress import register
 
 
 class InlineTest(unittest.TestCase):
+    def test_default_destructor_on_first_declaration(self):
+        decl = "    // XP2 declaration 0xab\n    virtual ~Owner();\n"
+        body = "// Linux XP2 RVA 0xab\nvirtual ~Owner() = default;\n"
+        self.assertEqual(apply_inline(decl, body), decl.replace("();", "() = default;"))
+        for invalid in (decl * 2, decl.replace("Owner", "Other"), decl.replace("ab", "cd")):
+            with self.assertRaises(ValueError):
+                apply_inline(invalid, body)
+        other = "inline Owner::~Owner() = default;\n"
+        self.assertEqual(apply_inline(decl, other), decl + "\n" + other)
+
     def test_only_registered_inline_functions_accept_weak_copies(self):
         with TemporaryDirectory() as folder:
             archive = Path(folder) / "native.a"

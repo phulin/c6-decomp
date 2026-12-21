@@ -193,18 +193,12 @@ DiplomacySimpleEffect::~DiplomacySimpleEffect() = default;
 // Linux XP2 RVA 0x261fa80
 GrantRouteInRadius::GrantRouteInRadius() = default;
 
-// Linux XP2 RVA 0x2438bc0
-GrantRouteInRadius::~GrantRouteInRadius() = default;
-
 // Linux XP2 RVA 0x24ef4c0
 GrantStrengthPerAdjacentUnitType::GrantStrengthPerAdjacentUnitType() = default;
 
 // Linux XP2 RVA 0x24348b0
 // Linux XP2 RVA 0x24348e0
 GrantStrengthPerAdjacentUnitType::~GrantStrengthPerAdjacentUnitType() = default;
-
-// Linux XP2 RVA 0x2434b40
-MapRemoveCliffsInDirection::~MapRemoveCliffsInDirection() = default;
 
 // Linux XP2 RVA 0x25fdfd0
 TooltippedTrackedValue::TooltippedTrackedValue()

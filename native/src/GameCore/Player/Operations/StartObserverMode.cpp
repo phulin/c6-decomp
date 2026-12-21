@@ -24,9 +24,6 @@ GameCore::Player::Operations::BaseHandler * StartObserverMode::Create() { return
 
 namespace GameCore::Player::Operations {
 
-// Linux XP2 RVA 0x2b5a600
-StartObserverMode::~StartObserverMode() = default;
-
 // Linux XP2 RVA 0x2b5a450
 StartObserverMode::StartObserverMode() {
     m_eOperationType = Types::TypeHash::START_OBSERVER_MODE;

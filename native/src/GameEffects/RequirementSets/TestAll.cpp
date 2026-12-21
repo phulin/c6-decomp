@@ -86,7 +86,4 @@ RequirementState TestAll::Test() {
 
 namespace GameEffects::RequirementSets {
 
-// Linux XP2 RVA 0x2430aa0
-TestAll::~TestAll() = default;
-
 } // namespace GameEffects::RequirementSets
