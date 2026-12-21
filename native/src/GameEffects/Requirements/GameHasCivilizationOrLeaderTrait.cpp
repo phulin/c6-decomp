@@ -23,8 +23,8 @@ const char * GameHasCivilizationOrLeaderTrait::GetTypeName() { return "REQUIREME
 // Linux XP2 RVA 0x23b5560
 void GameHasCivilizationOrLeaderTrait::GetTypeInfo(GameEffects::TypeInfo &) {}
 
-// Linux XP2 RVA 0x23b5610
-GameHasCivilizationOrLeaderTrait::~GameHasCivilizationOrLeaderTrait() = default;
+// Linux XP2 RVA 0x23b5570
+void GameHasCivilizationOrLeaderTrait::PushTextArguments(LocalizedString&) const {}
 
 // Linux XP2 RVA 0x23b5580
 bool GameHasCivilizationOrLeaderTrait::OnInitialize(const GameEffects::RequirementParameters & parameters) {
