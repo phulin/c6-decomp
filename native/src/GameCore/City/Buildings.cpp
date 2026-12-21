@@ -1,3 +1,5 @@
+#include "GameCore/City/BuildingName.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Map/Functions.hpp"
 #include "GameCore/ParentPtr.inl"
 #include "Types/Vector.inl"
@@ -561,6 +563,26 @@ void Buildings::RemoveAllBuildings() {
     const auto end = m_aiBuildingLoc.end();
     int index = 0;
     for (auto it = begin; it != end; ++it) RemoveBuilding(BuildingTypes(index++));
+}
+
+} // namespace GameCore::City
+
+namespace GameCore::City {
+
+// Linux XP2 RVA 0x2863c30
+Buildings& Buildings::operator=(const Buildings& source) {
+    Initialize(const_cast<Instance*>(source.m_pCity.get()));
+    const auto& buildings = Definitions::GetBuildingDefinitions();
+    for (int i = 0; i < int(buildings.GetCount()); ++i) {
+        m_aiBuildingLoc[i] = source.m_aiBuildingLoc[i];
+        m_abPillaged[i] = source.m_abPillaged[i];
+        m_aeEraCreated[i] = source.m_aeEraCreated[i];
+        m_aiNumUnitsSupported[i] = source.m_aiNumUnitsSupported[i];
+    }
+    m_aGreatWorkBuildings = source.m_aGreatWorkBuildings;
+    m_aExtraGreatWorks = source.m_aExtraGreatWorks;
+    m_aBuildingNameOverrides = source.m_aBuildingNameOverrides;
+    return *this;
 }
 
 } // namespace GameCore::City

@@ -1,3 +1,7 @@
+#include "GameCore/Cache/Context/Functions.hpp"
+#include "GameCore/City/Placement.hpp"
+#include "GameCore/Map/Region/Instance.hpp"
+#include "GameCore/Map/Plot/CityAttributes.hpp"
 #include "Data/TypedVariantKeyedContainer.hpp"
 #include "GameCore/Cache/Map/Plot/Instance.hpp"
 #include "Data/VariantContainer.hpp"
@@ -211,6 +215,117 @@ namespace GameCore::Cache::Map::Plot {
 // Linux XP2 RVA 0x27f7e50
 Instance::~Instance() {
     delete m_pkCachedProperties;
+}
+
+} // namespace GameCore::Cache::Map::Plot
+
+namespace GameCore::Cache::Map::Plot {
+
+// Linux XP2 RVA 0x27f7e90
+void Instance::Initialize(const GameCore::Map::Plot::Instance* plot, bool) {
+    m_pkArea = plot->m_pkArea;
+    m_pkLandmass = plot->m_pkLandmass;
+    m_pkRegion = plot->m_pkRegion;
+    Fill(plot, &m_kConstants);
+    Fill(plot, &m_kVariants, false);
+    Fill(plot, &m_kCacheVariants);
+    InitializeCityAttributes();
+    const auto& city = plot->GetCityAttributes();
+    if (city.IsValid()) EditCityAttributes().Update(city.m_kValues);
+    delete m_pkCachedProperties;
+    m_pkCachedProperties = nullptr;
+}
+
+// Linux XP2 RVA 0x27f7f40
+void Instance::Fill(const GameCore::Map::Plot::Instance* plot, GameCore::Map::Plot::Reflection::Constants1* data) {
+    const auto& source = plot->m_kConstants;
+    data->m_iX = source.m_iX;
+    data->m_iY = source.m_iY;
+    data->m_eTerrainType = source.m_eTerrainType;
+    data->m_eContinentType = source.m_eContinentType;
+    data->m_eRiverEFlowDirection = source.m_eRiverEFlowDirection;
+    data->m_eRiverSEFlowDirection = source.m_eRiverSEFlowDirection;
+    data->m_eRiverSWFlowDirection = source.m_eRiverSWFlowDirection;
+    data->m_iRiverCrossingCount = source.m_iRiverCrossingCount;
+    data->m_cRiverCrossing = source.m_cRiverCrossing;
+    data->m_bNEOfRiver = source.m_bNEOfRiver;
+    data->m_bWOfRiver = source.m_bWOfRiver;
+    data->m_bNWOfRiver = source.m_bNWOfRiver;
+    data->m_bNEOfCliff = source.m_bNEOfCliff;
+    data->m_bWOfCliff = source.m_bWOfCliff;
+    data->m_bNWOfCliff = source.m_bNWOfCliff;
+    data->m_bHills = source.m_bHills;
+    data->m_bRoughFeature = source.m_bRoughFeature;
+    data->m_bIsAdjacentToLand = source.m_bIsAdjacentToLand;
+    data->m_bIsImpassable = source.m_bIsImpassable;
+}
+
+// Linux XP2 RVA 0x27f8040
+void Instance::Fill(const GameCore::Map::Plot::Instance* plot, GameCore::Map::Plot::Reflection::Variants1* data, bool) {
+    const auto& source = plot->m_kVariants;
+    data->m_cUnitCount = source.m_cUnitCount;
+    data->m_eFeatureType = source.m_eFeatureType;
+    data->m_uiFeatureLayoutIndex = source.m_uiFeatureLayoutIndex;
+    data->m_eResourceType = source.m_eResourceType;
+    data->m_iResourceNum = source.m_iResourceNum;
+    data->m_eImprovementType = source.m_eImprovementType;
+    data->m_eImprovementOwner = source.m_eImprovementOwner;
+    data->m_eRouteType = source.m_eRouteType;
+    data->m_eRouteEra = source.m_eRouteEra;
+    data->m_iPlotAppeal = source.m_iPlotAppeal;
+    data->m_bImprovementPillaged = source.m_bImprovementPillaged;
+    data->m_bRoutePillaged = source.m_bRoutePillaged;
+    data->m_bRouteIsBridgey = source.m_bRouteIsBridgey;
+    data->m_bStartingPlot = source.m_bStartingPlot;
+    data->m_bFeatureAdded = source.m_bFeatureAdded;
+    data->m_bIsFeatureVolatile = source.m_bIsFeatureVolatile;
+    data->m_iPlotAppeal = plot->GetAppeal();
+}
+
+// Linux XP2 RVA 0x27f80f0
+void Instance::Fill(const GameCore::Map::Plot::Instance* plot, GameCore::Map::Plot::Reflection::CacheVariants1* data) {
+    data->m_iMovementCost = plot->GetMovementCost();
+    data->m_bChokepoint = plot->GetRegion() && plot->GetRegion()->IsChokepoint(plot->GetLocation());
+    data->m_cWorkerCount = plot->GetWorkerCount();
+    data->m_iDefenseModifier = plot->GetDefenseModifier();
+    const int x = plot->GetX();
+    const int y = plot->GetY();
+    data->m_bValidFoundLocation = GameCore::City::Placement::IsValidFoundLocation(PlayerTypes::NO_PLAYER, x, y) == 1;
+    data->m_bWorkedOverride = plot->IsForcedWorkedState();
+}
+
+// Linux XP2 RVA 0x27f81c0
+void Instance::Update(const GameCore::Map::Plot::Instance* plot, bool) {
+    m_pkArea = plot->m_pkArea;
+    m_pkLandmass = plot->m_pkLandmass;
+    m_pkRegion = plot->m_pkRegion;
+    Fill(plot, &m_kConstants);
+    Fill(plot, &m_kVariants, false);
+    Fill(plot, &m_kCacheVariants);
+    const auto& city = plot->GetCityAttributes();
+    if (city.IsValid()) EditCityAttributes().Update(city.m_kValues);
+    else ClearCityAttributes();
+}
+
+// Linux XP2 RVA 0x27f8250
+void Instance::Update(const EventStream::PlotEntry& event, bool) {
+    GameCore::Cache::Context::EditMap().Update(event, *this);
+    m_kConstants = event.m_kConstants;
+    m_kVariants = event.m_kVariants;
+    m_kCacheVariants = event.m_kCacheVariants;
+    if (event.m_kCityAttributes.IsValid()) EditCityAttributes().Update(event.m_kCityAttributes);
+    else ClearCityAttributes();
+}
+
+// Linux XP2 RVA 0x27f8440
+void Instance::ClearCachedProperties(uint key) {
+    if (m_pkCachedProperties) m_pkCachedProperties->RemoveVariant(key);
+}
+
+// Linux XP2 RVA 0x27f8670
+void Instance::Fill(const GameCore::Map::Plot::Instance* plot,
+                    GameCore::Map::Plot::Reflection::CityAttributes1* data, bool) {
+    *data = plot->GetCityAttributes().m_kValues;
 }
 
 } // namespace GameCore::Cache::Map::Plot

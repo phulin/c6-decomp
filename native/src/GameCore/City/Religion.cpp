@@ -1,3 +1,9 @@
+#include "GameCore/City/Buildings.hpp"
+#include "GameCore/City/Districts.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Player/Religion.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/City/Religion.hpp"
@@ -145,6 +151,27 @@ GameCore::BeliefTypes Religion::GetActivePantheon() const {
 void Religion::RemoveOtherReligions(GameCore::ReligionTypes eReligion, int iRemovalPercent, GameCore::PlayerTypes eResponsiblePlayer) {
     GetMajorityReligion();
     RemoveOtherReligionsFromList(eReligion, iRemovalPercent, m_ReligionStatus);
+}
+
+} // namespace GameCore::City
+
+namespace GameCore::City {
+
+// Linux XP2 RVA 0x28c3440
+bool Religion::HasHolySite() const {
+    const auto& districts = Definitions::GetDistrictDefinitions();
+    for (auto it = districts.begin(); it != districts.end(); ++it) {
+        if ((*it)->IsAllowsHolyCity() &&
+            GetCity().GetDistricts().HasDistrict(DistrictTypes((*it)->GetCollectionIndex()), true, false))
+            return true;
+    }
+    const auto& buildings = Definitions::GetBuildingDefinitions();
+    for (auto it = buildings.begin(); it != buildings.end(); ++it) {
+        if ((*it)->IsAllowsHolyCity() &&
+            GetCity().GetBuildings().HasBuilding(BuildingTypes((*it)->GetCollectionIndex())))
+            return true;
+    }
+    return false;
 }
 
 } // namespace GameCore::City

@@ -1,3 +1,5 @@
+#include "GameCore/ParentPtr.inl"
+#include "FixedPointT.inl"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/CulturalIdentity.hpp"
@@ -141,3 +143,53 @@ int GameCore::City::Culture::GetExpendedGreatPersonTiles() const { return m_iExp
 
 // Linux XP2 RVA 0x241f8c0
 void GameCore::City::Culture::ChangeExpendedGreatPersonTiles(int value) { this->m_iExpendedGreatPersonTiles += value; }
+
+namespace GameCore::City {
+
+// Linux XP2 RVA 0x287fd90
+Culture::Culture() {
+    m_xCulture = 0;
+    m_iPlotsAcquired = 0;
+    m_iPlotsAcquiredFromCulture = 0;
+    m_iBorderExpansionModifier = 0;
+    m_eMinEraEnhancedTourism = EraTypes(-1);
+    m_iEnhancedTourismModifier = 0;
+    m_iImprovementTourismModifier = 0;
+    m_iNationalParkTourismModifier = 0;
+    m_iTourismFromGreenEnergyModifier = 0;
+    m_aTourismModifiers.clear();
+    m_aGreatWorkYieldModifiers.clear();
+    m_iExpendedGreatPersonTiles = 0;
+    m_iNextBuyablePlot = -1;
+    m_bNoCultureBorderExpansion = false;
+    m_iTourismPerFeature = 0;
+    m_iLoyaltyFromGreatWorksCitizenModifier = 0;
+}
+
+// Linux XP2 RVA 0x2881610
+void Culture::ChangeTourism(ImprovementTypes improvement, GreatWorkObjectTypes object,
+                            bool wonders, bool religious, int scalingFactor, int modifierID) {
+    if (scalingFactor > 0) {
+        const TourismModifier modifier{improvement, object, wonders, religious, scalingFactor, modifierID};
+        m_aTourismModifiers.push_back(modifier);
+    } else if (scalingFactor < 0) {
+        auto previous = m_aTourismModifiers;
+        m_aTourismModifiers.clear();
+        for (const auto& entry : previous) {
+            if (entry.m_eImprovement != improvement || entry.m_eGreatWorkObject != object ||
+                entry.m_bAffectsWonder != wonders || entry.m_bAffectsReligiousTourism != religious ||
+                entry.m_iTourismModifierID != modifierID)
+                m_aTourismModifiers.push_back(entry);
+        }
+    }
+}
+
+// Linux XP2 RVA 0x28817d0
+int Culture::GetWonderTourismModifier() const {
+    int total = 100;
+    for (const auto& entry : m_aTourismModifiers)
+        if (entry.m_bAffectsWonder) total += entry.m_iScalingFactor - 100;
+    return total;
+}
+
+} // namespace GameCore::City

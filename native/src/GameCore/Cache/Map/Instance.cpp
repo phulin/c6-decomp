@@ -1,3 +1,5 @@
+#include "GameCore/Configuration/Allocation.hpp"
+#include "GameCore/Map/UnitContainer.hpp"
 #include "GameCore/Map/Reflection/Resources1.hpp"
 #include "GameCore/Map/Reflection/Counts1.hpp"
 #include "FAutoVariableAccess.inl"
@@ -22,6 +24,9 @@
 #include "GameCore/Map/Reflection/Constants1.hpp"
 #include "GameCore/Map/Region/Container.hpp"
 #include "GameCore/PlotCoord.hpp"
+
+void* operator new[](std::size_t, int, const char*, int, int, int);
+void operator delete[](void*, int, const char*, int, int, int) noexcept;
 
 namespace GameCore::Cache::Map {
 
@@ -378,6 +383,65 @@ void Instance::Fill(const GameCore::Map::Instance * pkMap, GameCore::Map::Reflec
 void Instance::Fill(const GameCore::Map::Instance * pkMap, GameCore::Map::Reflection::Resources1 * pkData, bool) {
     pkData->m_aiResourceCount = pkMap->m_aiResourceCount.get();
     pkData->m_aiLandResourceCount = pkMap->m_aiLandResourceCount.get();
+}
+
+} // namespace GameCore::Cache::Map
+
+namespace GameCore::Cache::Map {
+
+// Linux XP2 RVA 0x27c3120
+void Instance::Initialize(const GameCore::Map::Instance* map, bool initializeChildren) {
+    Fill(map, &m_kConstants);
+    Fill(map, &m_kCounts, false);
+    Fill(map, &m_kResources, false);
+    if (m_uiAllocatedGidSize != uint(m_kConstants.m_iGridSize) || !m_aPlots) {
+        m_uiAllocatedGidSize = m_kConstants.m_iGridSize;
+        delete[] m_aPlots;
+        constexpr const char* source =
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Cache/Cache_Map_Instance.cpp";
+        m_aPlots = new (Platform::GetMemBlockType(), source, 71, 19, 0) Plot::Instance[m_kConstants.m_iGridSize];
+    }
+    if (!initializeChildren) return;
+
+    m_kCityPlots.Initialize();
+    for (int i = 0; i < m_kConstants.m_iGridSize; ++i)
+        m_aPlots[i].Initialize(map->GetPlot(i), true);
+
+    m_kUnits.GameCore::Map::UnitContainer::Initialize(m_kConstants.m_iGridWidth, m_kConstants.m_iGridHeight);
+    m_kUnits.AddLayer(0);
+    const auto& units = map->GetUnits();
+    for (int layer = 0; layer < units.GetLayerCount(); ++layer) {
+        m_kUnits.AddLayer(units.GetLayerIndexID(layer));
+        for (int y = 0; y < m_kConstants.m_iGridHeight; ++y)
+            for (int x = 0; x < m_kConstants.m_iGridWidth; ++x)
+                m_kUnits.Initialize(x, y, units.GetUnitsByIndex(x, y, layer), layer);
+    }
+    m_kPlayerVisibility.Initialize(m_kConstants.m_iGridHeight * m_kConstants.m_iGridWidth,
+                                   m_kConstants.m_iGridWidth);
+    m_kPlayerVisibility.Initialize(GameCore::Context::Globals::GetPlayerVisibility(), initializeChildren);
+    RegisterComponents();
+}
+
+// Linux XP2 RVA 0x27c3760
+void Instance::Update(const EventStream::PlotEntry& event, const Plot::Instance& plot) {
+    const int previous = int(plot.GetResourceType());
+    const int current = event.m_kVariants.m_eResourceType;
+    if (previous == current) {
+        if (previous == -1) return;
+        const int delta = event.m_kVariants.m_iResourceNum - plot.GetResourceCount();
+        if (!delta) return;
+        m_kResources.m_aiResourceCount[previous] += delta;
+        if (!plot.IsWater()) m_kResources.m_aiLandResourceCount[current] += delta;
+        return;
+    }
+    if (previous != -1) {
+        m_kResources.m_aiResourceCount[previous] -= plot.GetResourceCount();
+        if (!plot.IsWater()) m_kResources.m_aiLandResourceCount[previous] -= plot.GetResourceCount();
+    }
+    if (current != -1) {
+        m_kResources.m_aiResourceCount[current] += event.m_kVariants.m_iResourceNum;
+        if (!plot.IsWater()) m_kResources.m_aiLandResourceCount[current] += event.m_kVariants.m_iResourceNum;
+    }
 }
 
 } // namespace GameCore::Cache::Map
