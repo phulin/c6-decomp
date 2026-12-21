@@ -1,4 +1,5 @@
 #include "GameCore/Messages/DiplomacySession.hpp"
+#include "GameCore/Messages/BaseMessage.inl"
 #include "Platform/Memory.hpp"
 #include "Data/TypedVariant.hpp"
 #include "GameCore/Congress/Manager.hpp"
@@ -49,6 +50,12 @@ bool GameCore::Messages::DiplomacySession::GetUnreadiesTurn() const {
 namespace GameCore::Messages {
 
 const char* DiplomacySession::ms_szIntanceName = "DiplomacySession";
+
+// Linux XP2 RVA 0x2d22850
+DiplomacySession::DiplomacySession()
+    : BaseMessage(HashValue, GetInstanceName())
+    , m_eCommand(GameCore::Diplomacy::Session::CommandTypes::Type::NO_COMMAND)
+    , m_eFromPlayer(GameCore::PlayerTypes::NO_PLAYER) {}
 
 // Linux XP2 RVA 0x2d22c80
 const char * DiplomacySession::GetInstanceName() { return ms_szIntanceName; }
