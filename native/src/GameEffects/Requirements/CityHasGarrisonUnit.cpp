@@ -1,9 +1,11 @@
 #include "GameEffects/Requirements/CityHasGarrisonUnit.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/Utility.hpp"
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/TPlotCoord2.inl"
 #include "GameEffects/ICityInterface.hpp"
+#include "GameEffects/Instance.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/BuildQueue.hpp"
@@ -12,10 +14,12 @@
 #include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/ObjectPairing/Manager.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/UnitID.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameCore/Unit/RockBand.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/Requirements/CityHasAnyWonder.hpp"
@@ -30,6 +34,23 @@ const char * CityHasGarrisonUnit::GetTypeName() { return "REQUIREMENT_CITY_HAS_G
 
 // Linux XP2 RVA 0x23b0ce0
 void CityHasGarrisonUnit::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23b0cf0
+bool CityHasGarrisonUnit::OnInitialize(const GameEffects::RequirementParameters & parameters) {
+    const GameEffects::ArgumentProcessor arguments(parameters);
+    m_MilitaryFormation = GameCore::Definition::Utility::NameToMilitaryFormationType(
+        GameCore::Utilities::MakeHash(arguments.GetStringValue("MilitaryFormation", "").c_str()));
+
+    if (GetSubject()->TryQueryInterface<GameEffects::ICityInterface>()) {
+        m_OnUnitMovedEventHandle = parameters.GameEffects.GetSignals().OnUnitMoved.Subscribe(
+            // Linux XP2 RVA 0x240f850
+            [this](GameCore::Unit::Instance * unit, const GameCore::PlotCoord & from,
+                   const GameCore::PlotCoord & to) {
+                OnUnitMoved(unit, from, to);
+            });
+    }
+    return true;
+}
 
 // Linux XP2 RVA 0x23b0e50
 // Linux XP2 RVA 0x23b0eb0
@@ -66,6 +87,27 @@ RequirementState CityHasGarrisonUnit::Test() {
         }
     }
     return RequirementState::NotMet;
+}
+
+// Linux XP2 RVA 0x23b1050
+void CityHasGarrisonUnit::OnUnitMoved(
+    GameCore::Unit::Instance * pUnit,
+    const GameCore::PlotCoord &,
+    const GameCore::PlotCoord & to) {
+    const auto * city = GetSubject()->QueryInterface<GameEffects::ICityInterface>();
+    // XP2 performs this read before the interface-null check.
+    (void)city->GetCityComponentId().GetPlayer();
+    if (!city) return;
+    if (city->GetCityComponentId().GetPlayer() != pUnit->GetComponentID().GetPlayer()) return;
+    if (!pUnit->CanAttack()) return;
+
+    if (city->GetCity()->GetLocation() == to) {
+        pMovedUnit = pUnit;
+        Invalidate();
+        return;
+    }
+    pMovedUnit = nullptr;
+    Invalidate();
 }
 
 } // namespace GameEffects::Requirements
