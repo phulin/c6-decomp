@@ -35,8 +35,8 @@ bool AlliancePlayers::GetItems(ModifierObjectReferenceList& items) {
     auto* first = players.EditValidPlayer(std::get<0>(alliance));
     auto* second = players.EditValidPlayer(std::get<1>(alliance));
     items.reserve(2);
-    if (first && first->IsAlive()) items.push_back(MakeObject(first));
-    if (second && second->IsAlive()) items.push_back(MakeObject(second));
+    if (first && first->IsAlive()) items.emplace_back(MakeObject(first));
+    if (second && second->IsAlive()) items.emplace_back(MakeObject(second));
     return true;
 }
 
@@ -55,7 +55,10 @@ bool AlliancePlayers::OnInitialize(const CollectionParameters& parameters) {
 // Linux XP2 RVA 0x239a1b0
 void AlliancePlayers::OnPlayerRemovedFromOrAddedToGame(GameCore::Player::Instance* player) {
     auto* owner = GetOwner()->QueryInterface<IAllianceInterface>();
-    if (!owner) return;
+    if (!owner) {
+        Invalidate();
+        return;
+    }
     const auto alliance = owner->GetAlliance();
     if (player->GetID() == std::get<0>(alliance) || player->GetID() == std::get<1>(alliance))
         Invalidate();
