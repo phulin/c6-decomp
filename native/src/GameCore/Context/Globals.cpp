@@ -4,8 +4,11 @@
 #include "GameCore/Configuration/Game/Instance.hpp"
 #include "GameCore/Context/Instance.hpp"
 #include "GameCore/Definition/Repository.hpp"
+#include "GameCore/Events/Functions.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/Interfaces/IEngineUtility1.hpp"
+#include "GameCore/Interfaces/ILoggingManager1.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Map/Player/Visibility/Manager.hpp"
@@ -13,6 +16,7 @@
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Tag/Repository.hpp"
 #include "GameCore/WorldBuilder/Manager.hpp"
+#include "Types/guid_t.hpp"
 
 namespace GameCore::Context {
 
@@ -24,6 +28,13 @@ GameCore::Game::Instance * Globals::GetGame() {
 // Linux XP2 RVA 0x1fe31d0
 GameCore::Interfaces::ILoggingManager1 * Globals::GetLogging() {
     return ms_pkLoggingManager;
+}
+
+// Linux XP2 RVA 0x290b8c0
+GameCore::Interfaces::ILogFile1 * Globals::GetLogFile() {
+    auto* loggingManager = ms_pkLoggingManager;
+    if (!loggingManager) return nullptr;
+    return loggingManager->GetLogFile(0x2a318542);
 }
 
 // Linux XP2 RVA 0x1fe4cb0
@@ -149,6 +160,60 @@ GameCore::PlayerTypes Globals::GetLocalPlayer() {
 // Linux XP2 RVA 0x290ba30
 GameCore::PlayerTypes Globals::GetLocalObserver() {
     return ms_pkCurrentGame->GetLocalObserver();
+}
+
+// Linux XP2 RVA 0x290b9f0
+const GameCore::Map::Player::Visibility::Instance& Globals::GetLocalPlayerVisibility() {
+    auto player = GetLocalPlayer();
+    if (player == PlayerTypes::NO_PLAYER) player = GetLocalObserver();
+    return GetMap()->GetPlayerVisibility(player);
+}
+
+// Linux XP2 RVA 0x290ba40
+const GameCore::Map::Player::Visibility::Instance& Globals::GetLocalObserverVisibility() {
+    const auto* map = GetMap();
+    return map->GetPlayerVisibility(GetLocalObserver());
+}
+
+// Linux XP2 RVA 0x290ba60
+bool Globals::ObserverCanSeePlayer(PlayerTypes ePlayer) {
+    const auto observer = GetLocalObserver();
+    if (observer == ePlayer) return true;
+    return GetLocalObserver() == PlayerTypes::OBSERVER_ID;
+}
+
+// Linux XP2 RVA 0x290ba80
+void Globals::SetEngineUtility(GameCore::Interfaces::IEngineUtility1 * pkInterface) {
+    if (ms_pkEngineUtility) {
+        GameCore::Interfaces::ICvUnknown::operator delete(ms_pkEngineUtility);
+    }
+
+    ms_pkEngineUtility = pkInterface
+        ? static_cast<GameCore::Interfaces::IEngineUtility1 *>(
+              pkInterface->QueryInterface(GameCore::Interfaces::IEngineUtility1::GetInterfaceId()))
+        : nullptr;
+    if (ms_pkEngineUtility) {
+        auto* scriptSystem = ms_pkEngineUtility->GetScriptSystem();
+        if (ms_pkEngineUtility) {
+            ms_pkScriptSystem = scriptSystem;
+            ms_pkLoggingManager = ms_pkEngineUtility->GetLoggingManager();
+        } else {
+            ms_pkScriptSystem = scriptSystem;
+            ms_pkLoggingManager = nullptr;
+        }
+    } else {
+        ms_pkScriptSystem = nullptr;
+        ms_pkLoggingManager = nullptr;
+    }
+
+    if (ms_pkEngineUtility) GameCore::Events::Register();
+}
+
+// Linux XP2 RVA 0x290bb30
+bool Globals::IsUnserializing() {
+    const bool isUnserializing = WorldBuilder::Manager::GetInstance().IsUnserializing();
+    if (GetContext()) return GetContext()->IsLoading() || isUnserializing;
+    return isUnserializing;
 }
 
 // Linux XP2 RVA 0x290bb60
