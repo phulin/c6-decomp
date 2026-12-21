@@ -50,6 +50,7 @@ FAMILIES = {
         "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl", "GameEffects/ArgumentProcessor.inl"),
     "GameEffects::Memory::Allocator": ("GameEffects/Memory/Allocator.inl",),
     "GameCore::AutoRegister": ("GameCore/Message/Handle.hpp", "GameCore/AutoRegister.inl"),
+    "GameCore::Pathfinder::NodeVector": ("GameCore/Pathfinder/NodeVector.inl",),
     "GameCore::ParentPtr": ("GameCore/ParentPtr.inl",),
     "GameCore::Optional": ("FixedPointT.inl", "String/BasicT.inl", "GameCore/Optional.inl"),
     "GameCore::Utilities::Queue": ("Functions.hpp", "GameCore/Utilities/Queue.inl",),
