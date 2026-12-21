@@ -73,4 +73,11 @@ RequirementState PlayerAlwaysAllowedCommemorationQuest::Test() {
     return RequirementState::NotMet;
 }
 
+// Linux XP2 RVA 0x23b7340
+void PlayerAlwaysAllowedCommemorationQuest::OnCommemorationBegun(
+    GameCore::CommemorationTypes, GameCore::PlayerTypes ePlayer) {
+    const auto* player = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    if (player && player->GetID() == ePlayer) Invalidate();
+}
+
 } // namespace GameEffects::Requirements
