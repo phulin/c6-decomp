@@ -48,7 +48,7 @@ const char * ZoneDistrictType::GetTypeName() const {
 void ZoneDistrictType::GetName(const Quests::QuestData & kQuestData, String::Basic & sText) const {
     sText = "";
     const auto * quest = Definitions::GetQuestDefinitions().Find(
-        Utilities::MakeHash(GetTypeName()));
+        Utilities::MakeHash(ZoneDistrictType::GetTypeName()));
     if (quest && quest->GetInstanceName()) {
         const auto * district = Definitions::GetDistrictDefinitions().At(kQuestData.m_iPrimaryParameter);
         if (district) {
@@ -63,7 +63,7 @@ void ZoneDistrictType::GetName(const Quests::QuestData & kQuestData, String::Bas
 void ZoneDistrictType::GetDescription(const Quests::QuestData & kQuestData, String::Basic & sText) const {
     sText = "";
     const auto * quest = Definitions::GetQuestDefinitions().Find(
-        Utilities::MakeHash(GetTypeName()));
+        Utilities::MakeHash(ZoneDistrictType::GetTypeName()));
     if (quest && quest->GetInstanceDescription()) {
         const auto * district = Definitions::GetDistrictDefinitions().At(kQuestData.m_iPrimaryParameter);
         if (district) {
