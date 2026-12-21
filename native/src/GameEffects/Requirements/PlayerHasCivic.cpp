@@ -38,10 +38,14 @@ PlayerHasCivic::~PlayerHasCivic() {
 // Linux XP2 RVA 0x23801d0
 RequirementState PlayerHasCivic::Test() {
     const auto* view = GetSubject()->QueryInterface<IPlayerInterface>();
-    const auto* player = view ? view->GetPlayer() : nullptr;
-    return player && m_eCivic != GameCore::CivicTypes::NO_CIVIC &&
-           player->GetCulture().HasCivic(m_eCivic)
-        ? RequirementState::AlwaysMet : RequirementState::NotMet;
+    if (view) {
+        if (const auto* player = view->GetPlayer()) {
+            if (m_eCivic != GameCore::CivicTypes::NO_CIVIC &&
+                player->GetCulture().HasCivic(m_eCivic))
+                return RequirementState::AlwaysMet;
+        }
+    }
+    return RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x2380230
