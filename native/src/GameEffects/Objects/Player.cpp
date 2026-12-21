@@ -1,4 +1,5 @@
 #include "GameEffects/Logging/Functions.hpp"
+#include "GameEffects/Functions.hpp"
 #include "Types/Functions.hpp"
 #include "Types/guid_t.hpp"
 #include "GameCore/Player/Manager.hpp"
@@ -25,6 +26,28 @@
 
 namespace GameEffects::Objects {
 
+// Linux XP2 RVA 0x23ed4c0
+Player::Player(const GameCore::Player::Instance * player, GameEffects::PlayerSubType subType, int32_t subValue)
+    : m_Player(player ? player->GetID() : GameCore::PlayerTypes(-1)),
+      m_SubType(player ? subType : GameEffects::PlayerSubType(0)),
+      m_SubValue(player ? subValue : 0) {}
+
+// Linux XP2 RVA 0x23ed5d0
+GameEffects::ModifierObjectReference Player::GetPrimaryObject() {
+    return GameEffects::MakeObject(GetPlayer());
+}
+
+// Linux XP2 RVA 0x23ed5f0
+std::string Player::GetTypeName() const {
+    return "LOC_MODIFIER_OBJECT_PLAYER";
+}
+
+// Linux XP2 RVA 0x23ed630
+std::string Player::GetName() const {
+    const auto * player = GetPlayer();
+    return player ? player->GetName() : "Unknown Player";
+}
+
 // Linux XP2 RVA 0x23edb30
 GameCore::Game::Instance * Player::EditGame() { return GameCore::Context::Globals::EditGame(); }
 
@@ -40,6 +63,22 @@ bool GameEffects::Objects::Player::IsTemporary() const { return false; }
 GameEffects::PlayerSubType GameEffects::Objects::Player::GetPlayerSubType() const { return m_SubType; }
 
 namespace GameEffects::Objects {
+
+// Linux XP2 RVA 0x23eda30
+int32_t Player::GetPlayerSubValue() const {
+    return m_SubValue;
+}
+
+// Linux XP2 RVA 0x23edaa0
+const GameCore::PlayerTypes Player::GetPlayerId() const {
+    return m_Player;
+}
+
+// Linux XP2 RVA 0x23edac0
+const GameCore::TeamTypes Player::GetTeam() const {
+    const auto * player = GetPlayer();
+    return player ? player->GetTeam() : GameCore::TeamTypes(-1);
+}
 
 // Linux XP2 RVA 0x23eda40
 GameCore::Player::Instance * Player::EditPlayer() {
