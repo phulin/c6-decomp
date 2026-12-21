@@ -1,6 +1,7 @@
 #include "FixedPointT.inl"
 #include "GameEffects/Effects/AdjustAllDistrictsPurchaseCost.hpp"
 #include "GameCore/City/Instance.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Terrain.hpp"
@@ -24,6 +25,35 @@ void AdjustAllDistrictsPurchaseCost::GetTypeInfo(GameEffects::TypeInfo &) {}
 bool AdjustAllDistrictsPurchaseCost::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);
     m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23cd1d0
+bool AdjustAllDistrictsPurchaseCost::Apply(GameEffects::CityReference object) {
+    const auto & districts = GameCore::Definitions::GetDistrictDefinitions();
+    auto it = districts.begin();
+    const auto end = districts.end();
+    while (it != end) {
+        const int index = (*it)->GetCollectionIndex();
+        if (index != -1)
+            object->EditGold().ChangeDistrictCostModifier(GameCore::DistrictTypes(index), m_iAmount);
+        ++it;
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x23cd250
+bool AdjustAllDistrictsPurchaseCost::Remove(GameEffects::CityReference object) {
+    const auto & districts = GameCore::Definitions::GetDistrictDefinitions();
+    auto it = districts.begin();
+    const auto end = districts.end();
+    while (it != end) {
+        const int index = (*it)->GetCollectionIndex();
+        if (index != -1)
+            object->EditGold().ChangeDistrictCostModifier(
+                GameCore::DistrictTypes(index), static_cast<int>(0u - m_iAmount));
+        ++it;
+    }
     return true;
 }
 
