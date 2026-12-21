@@ -1,0 +1,176 @@
+"""Compare native C++ functions against Linux XP2 without linking the simulator."""
+import argparse
+from collections import Counter, defaultdict
+import csv
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+from match_build import PROFILES, ROOT, TREE, compile_sources, sample
+from match_diff import difference, inline_frames
+from match_elf import Image, Object, compare
+
+sys.path.insert(0, str(ROOT / "tools"))
+from inventory import IMAGE, MODULE
+
+MATCHES = {"exact", "relocated"}
+
+
+def select(args):
+    with (ROOT / "native/ports.tsv").open() as stream:
+        rows = list(csv.DictReader(stream, delimiter="\t"))
+    if args.calibrate:
+        files = sample(args.loops)
+        selected = [dict(r, split=files[r["output"]]) for r in rows if r["output"] in files]
+        if {r["output"] for r in selected} != set(files):
+            raise ValueError("calibration files missing from native/ports.tsv")
+        return selected
+    by_rva = {row["rva"]: row for row in rows}
+    selected = []
+    for addr in dict.fromkeys(args.rvas):
+        row = by_rva.get(addr)
+        if not row:
+            if not (args.source or args.object):
+                raise ValueError(f"{addr} has no registered source. Supply --source or --object.")
+            row = dict(rva=addr, output="", linkage="")
+        selected.append(dict(row, split="requested"))
+    return selected
+
+
+def identify(image, obj, rva, linkage):
+    if linkage:
+        found = [s for s in image.functions.get(linkage, ()) if s.value == rva]
+    else:
+        # Unregistered definitions can be compared before updating the port table.
+        found = [s for name in obj.functions for s in image.functions.get(name, ()) if s.value == rva]
+        # Complete and base destructors can share a body. Require identical object spans.
+        if len(found) > 1:
+            spans = {(s.section, s.value, s.size) for sym in found for s in obj.functions[sym.name]}
+            if len(spans) == 1 and len({s.size for s in found}) == 1:
+                found = found[:1]
+    if len(found) != 1:
+        raise ValueError(f"{rva:#x}: expected one matching XP2 symbol, found {len(found)}")
+    sym, = found
+    candidates = obj.functions.get(sym.name, ())
+    if len(candidates) != 1:
+        raise ValueError(f"{rva:#x}: expected one definition of {sym.name}, found {len(candidates)}")
+    return sym, candidates[0]
+
+
+def summarize(results):
+    counts = Counter(r["status"] for r in results)
+    return dict(total=len(results), matches=sum(counts[k] for k in MATCHES),
+                **{key: counts[key] for key in ("exact", "relocated", "unresolved", "different")})
+
+
+def run(args):
+    rows = select(args)
+    groups = defaultdict(list)
+    for row in rows:
+        source = args.source or args.object or ROOT / "native" / row["output"]
+        groups[source].append(row)
+    profiles = args.profile or (list(PROFILES) if args.calibrate else ["O1"])
+    if args.object:
+        profiles = ["object"]
+        objects = {("object", args.object): args.object}
+    else:
+        objects = compile_sources(groups, profiles, args.tree, args.j)
+    image = Image(args.image, MODULE)
+    report = dict(image_sha256=MODULE, profiles={})
+    if args.calibrate:
+        report["checkout"] = subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    if args.calibrate:
+        print(f"{'profile':<17} {'calibration':>12} {'validation':>12} {'total':>11} "
+              f"{'exact':>7} {'reloc':>7} {'unresolved':>11} {'different':>10}")
+    frames = {}
+    matched = True
+    for profile in profiles:
+        results = []
+        for source, group in groups.items():
+            obj = Object(objects[profile, source])
+            for row in group:
+                rva = int(row["rva"], 16)
+                xp2, sym = identify(image, obj, rva, row["linkage"])
+                c = compare(image, xp2, obj, sym)
+                result = dict(rva=row["rva"], linkage=xp2.name, split=row["split"],
+                              source=str(source.relative_to(ROOT) if source.is_relative_to(ROOT) else source),
+                              original_size=len(c.original), candidate_size=len(c.candidate),
+                              status=c.status, relocations=c.relocations, unresolved=c.unresolved)
+                results.append(result)
+                matched &= c.status in MATCHES
+                if not args.calibrate:
+                    print(f"{profile} {rva:#x} {c.status}  XP2 {len(c.original)} B, "
+                          f"candidate {len(c.candidate)} B, {c.relocations} relocations")
+                    if args.inlines:
+                        if rva not in frames:
+                            frames[rva] = inline_frames(args.image, c.original, rva)
+                        result["inlines"] = frames[rva]
+                        for frame in frames[rva]:
+                            print("  XP2 inline {rva} {file}:{line} {function}".format(**frame))
+                    if c.status not in MATCHES and not args.quiet:
+                        print(difference(c, rva, image.labels, args.limit))
+        stats = summarize(results)
+        splits = {split: summarize([r for r in results if r["split"] == split])
+                  for split in sorted({r["split"] for r in results})}
+        report["profiles"][profile] = dict(flags=PROFILES.get(profile), summary=stats,
+                                           splits=splits, results=results)
+        if args.calibrate:
+            def rate(group):
+                return f"{group['matches']}/{group['total']}"
+            print(f"{profile:<17} {rate(splits['calibration']):>12} {rate(splits['validation']):>12} "
+                  f"{rate(stats):>11} {stats['exact']:7} {stats['relocated']:7} "
+                  f"{stats['unresolved']:11} {stats['different']:10}")
+    if args.calibrate:
+        unique = {r["rva"] for p in report["profiles"].values() for r in p["results"]
+                  if r["status"] in MATCHES}
+        report["matched_any_profile"] = len(unique)
+        print(f"Matched at least once: {len(unique)}/{len(rows)}")
+    dest = args.json
+    if args.calibrate and not dest:
+        dest = ROOT / "target/reconstruction/match" / ("loops.json" if args.loops else "calibration.json")
+    if dest:
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(json.dumps(report, indent=2) + "\n")
+        print("Report", dest)
+    return 0 if args.calibrate or matched else 1
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("rvas", nargs="*", type=lambda s: hex(int(s, 16)))
+    parser.add_argument("--calibrate", action="store_true", help="benchmark registered methods on fixed source sets")
+    parser.add_argument("--loops", action="store_true", help="use the separate loop-heavy calibration set")
+    parser.add_argument("--profile", action="append", choices=PROFILES, help="repeat to compare profiles (default O1)")
+    candidates = parser.add_mutually_exclusive_group()
+    candidates.add_argument("--source", type=Path, help="compile this candidate .cpp instead of the registered file")
+    candidates.add_argument("--object", type=Path, help="compare an existing x86-64 ELF object, no compilation")
+    parser.add_argument("--tree", type=Path, default=TREE, help="generated declaration tree")
+    parser.add_argument("--image", type=Path, default=IMAGE, help="pinned libGameCore_XP2.so")
+    parser.add_argument("-j", type=int, default=3)
+    parser.add_argument("--limit", type=int, default=48, help="diff lines per method, 0 for unlimited")
+    parser.add_argument("--inlines", action="store_true", help="show original inlined callees from DWARF")
+    parser.add_argument("--quiet", action="store_true", help="omit disassembly diffs")
+    parser.add_argument("--json", type=Path, help="write machine-readable results")
+    args = parser.parse_args()
+    if args.loops and not args.calibrate:
+        parser.error("--loops requires --calibrate")
+    if args.calibrate and (args.rvas or args.source or args.object or args.inlines):
+        parser.error("--calibrate selects its own sources and addresses and omits inline traces")
+    if not args.calibrate and not args.rvas:
+        parser.error("supply an XP2 RVA or --calibrate")
+    if args.object and args.profile:
+        parser.error("--profile requires code generation")
+    if args.j < 1 or args.limit < 0:
+        parser.error("jobs must be positive and diff limit nonnegative")
+    if args.profile:
+        args.profile = list(dict.fromkeys(args.profile))
+    try:
+        return run(args)
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+        parser.error(str(error))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

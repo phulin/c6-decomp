@@ -1,0 +1,80 @@
+"""Incremental object code generation for XP2 comparisons, separate from test builds."""
+import fcntl
+from hashlib import sha256
+from pathlib import Path
+import shlex
+import subprocess
+
+from check import ROOT, quote, update
+from eastl_flags import eastl_flags
+
+BUILD = ROOT / "target/cpp"
+WORK = BUILD / "match"
+TREE = ROOT / "target/reconstruction/generated"
+PROFILES = {
+    **{opt: [f"-{opt}"] for opt in ("O0", "O1", "O2", "O3", "Os", "Oz")},
+    "O1-no-inline": ["-O1", "-fno-inline"],
+    "O1-ndebug": ["-O1", "-DNDEBUG"],
+    "O1-sse42": ["-O1", "-msse4.2"],
+    "O1-inline": ["-O1", "-finline-functions"],
+    "O1-threshold0": ["-O1", "-mllvm", "-inline-threshold=0"],
+    **{f"O2-neg{n}": ["-O2", "-mllvm", f"-inline-threshold=-{n}"] for n in (5, 15, 40, 100)},
+    "O2-threshold0": ["-O2", "-mllvm", "-inline-threshold=0"],
+    "O2-threshold25": ["-O2", "-mllvm", "-inline-threshold=25"],
+    "O2-no-inline": ["-O2", "-fno-inline"],
+    "O2-no-unroll": ["-O2", "-fno-inline", "-fno-unroll-loops"],
+    "O2-no-vector": ["-O2", "-fno-inline", "-fno-vectorize", "-fno-slp-vectorize"],
+    "O2-no-alias": ["-O2", "-fno-inline", "-fno-strict-aliasing"],
+    "O2-restricted": ["-O2", "-fno-inline", "-fno-vectorize", "-fno-slp-vectorize",
+                      "-fno-unroll-loops", "-fno-strict-aliasing"],
+    "O2-frame": ["-O2", "-fno-omit-frame-pointer"],
+    "O2-stack": ["-O2", "-fstack-protector-strong"],
+    "O2-sse42": ["-O2", "-msse4.2"],
+    "O2-fast": ["-O2", "-ffast-math"],
+}
+# Entire source files, chosen before measuring matches. Reserve other owners for validation.
+CALIBRATION = ("Player/Influence", "Map/Player/Visibility/Instance", "Trade/Manager",
+               "Combat/Manager", "Game/Eras", "Definition/Boost")
+VALIDATION = ("City/Districts", "Player/Units")
+
+
+# Additional independent set with frequent source loops to distinguish optimization passes.
+LOOPS = ("City/Buildings", "Player/Culture", "City/BuildQueue", "Emergency/Manager",
+         "Trade/Graph", "Diplomacy/Session/Instance", "Map/River/RiverDataModel")
+LOOP_VALIDATION = ("Reporting/Notification/PlayerNotifications", "Player/Cities",
+                   "Congress/Manager", "Map/Feature/Manager", "Map/StartPositioner", "Map/MapAnalysis")
+
+
+def sample(loops=False):
+    first, second = (LOOPS, LOOP_VALIDATION) if loops else (CALIBRATION, VALIDATION)
+    return {f"src/GameCore/{name}.cpp": split for split, names in
+            [("calibration", first), ("validation", second)] for name in names}
+
+
+def compile_sources(sources, profiles, tree, jobs):
+    """Ninja tracks the full include graph. Serialize changes to the per-checkout log."""
+    if not (BUILD / "build.ninja").is_file():
+        raise SystemExit("Configure target/cpp first (see AGENTS.md)")
+    wrapper = Path(__file__).with_name("clang6.sh").resolve()
+    options = [str(wrapper), *eastl_flags(BUILD), "-I" + str(ROOT / "native/src"),
+               "-I" + str(tree.resolve() / "include"), "-fPIC", "-ffunction-sections",
+               "-fdata-sections", "-fno-color-diagnostics", "-x", "c++"]
+    lines = ["builddir = match", "compiler = " + shlex.join(options).replace("$", "$$"),
+             "rule codegen",
+             "  command = $compiler $flags -MD -MF $out.d -MT $out -c $in -o $out",
+             "  depfile = $out.d", "  deps = gcc", "  description = Codegen $flags $in"]
+    objects = {}
+    for source in sorted(set(sources)):
+        key = sha256(str(source.resolve()).encode()).hexdigest()[:16]
+        for profile in profiles:
+            obj = Path("match") / profile / (key + ".o")
+            lines += [f"build {obj}: codegen {quote(source.resolve())} | {quote(wrapper)}",
+                      "  flags = " + shlex.join(PROFILES[profile])]
+            objects[profile, source] = BUILD / obj
+    WORK.mkdir(exist_ok=True)
+    with (WORK / "lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        update(WORK / "codegen.ninja", "\n".join(lines) + "\n")
+        subprocess.run(["ninja", "-C", str(BUILD), "-f", "match/codegen.ninja", "-j", str(jobs),
+                        "--quiet"], check=True)
+    return objects
