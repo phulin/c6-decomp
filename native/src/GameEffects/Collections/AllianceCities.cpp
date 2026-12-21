@@ -37,16 +37,19 @@ bool AllianceCities::GetItems(ModifierObjectReferenceList& items) {
     auto* first = players.EditValidPlayer(std::get<0>(alliance));
     auto* second = players.EditValidPlayer(std::get<1>(alliance));
     unsigned count = 0;
-    for (const auto* player : {first, second}) {
-        if (!player || !player->IsAlive()) continue;
-        count += player->GetCities().GetCount();
-    }
+    if (first && first->IsAlive()) count += first->GetCities().GetCount();
+    if (second && second->IsAlive()) count += second->GetCities().GetCount();
     items.reserve(count);
-    for (const auto* player : {first, second}) {
-        if (!player || !player->IsAlive()) continue;
-        const auto& roster = player->GetCities();
-        for (const auto& city : roster) {
-            if (!city.IsDelayedDeath()) items.push_back(MakeObject(&city));
+    if (first && first->IsAlive()) {
+        for (auto city = first->GetCities().begin(); city != first->GetCities().end(); ++city) {
+            const auto& item = *city;
+            if (!item.IsDelayedDeath()) items.emplace_back(MakeObject(&item));
+        }
+    }
+    if (second && second->IsAlive()) {
+        for (auto city = second->GetCities().begin(); city != second->GetCities().end(); ++city) {
+            const auto& item = *city;
+            if (!item.IsDelayedDeath()) items.emplace_back(MakeObject(&item));
         }
     }
     return true;
