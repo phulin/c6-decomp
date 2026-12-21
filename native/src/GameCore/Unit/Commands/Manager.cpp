@@ -8,6 +8,7 @@
 #include "GameCore/Unit/Commands/Command.hpp"
 #include "GameCore/Unit/Commands/Request.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "Platform/Memory.hpp"
 
 // Linux XP2 RVA 0x2d8b5d0
 void GameCore::Unit::Commands::Manager::Reset() {
@@ -40,7 +41,9 @@ void Manager::RegisterComponent(const char* pszComponentID, GameCore::Game::Crea
 
 // Linux XP2 RVA 0x2d8b480
 Manager* Manager::CreateComponent() {
-    return new Manager();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/UnitCommands/Unit_Commands_Manager.cpp",
+        30, 51, 0) Manager();
 }
 
 // Linux XP2 RVA 0x2d8b590
@@ -109,7 +112,9 @@ bool Manager::MakeParameters(Request* pkRequest) const {
 
 // Linux XP2 RVA 0x2d8b5f0
 void Manager::UnregisterCommands() {
-    for (auto* handler : m_aHandlers) delete handler;
+    for (auto it = m_aHandlers.begin(); it != m_aHandlers.end(); ++it) {
+        if (*it) delete *it;
+    }
     m_aHandlers.clear();
     m_kHandlerMap.clear();
 }
@@ -128,7 +133,7 @@ void Manager::Register(BaseHandler* handler) {
     const auto id = static_cast<UnitCommandTypes>(m_aHandlers.size());
     handler->Register(id);
     m_aHandlers.push_back(handler);
-    m_kHandlerMap[handler->GetHash()] = id;
+    m_kHandlerMap[static_cast<const uint&>(handler->GetHash())] = id;
 }
 
 } // namespace GameCore::Unit::Commands
