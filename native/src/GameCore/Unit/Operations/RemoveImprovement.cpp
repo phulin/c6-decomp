@@ -17,6 +17,11 @@ RemoveImprovement * RemoveImprovement::Create() {
         30, 51, 0) RemoveImprovement();
 }
 
+// Linux XP2 RVA 0x2da9d90
+UnitOperationTypes RemoveImprovement::GetOperationType() {
+    return Manager::Get().GetHandlerIDFromHash(GetOperationHash());
+}
+
 // Linux XP2 RVA 0x2da9dc0
 RemoveImprovement::RemoveImprovement() {
     m_uiOperationTypeHash = GetOperationHash();
