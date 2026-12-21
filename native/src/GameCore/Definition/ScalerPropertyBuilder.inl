@@ -14,7 +14,7 @@ void ScalerPropertyBuilder<Derived>::ResolveReferences(
     Database::QueryPtr query(connection->Query(Derived::GetPropertySql(), -1));
     if (!query) return;
 
-    for (auto* base : bases) {
+    for (const auto& base : bases) {
         query->Bind(1, base->GetDatabaseRowId());
         if (query->Step()) {
             if (const auto* value = references.AtRow(query->GetInt(0)))
