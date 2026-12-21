@@ -11,6 +11,7 @@
 #include "GameCore/Game/IInstance.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "Platform/Memory.hpp"
 
 // Linux XP2 RVA 0x2c48b90
 void GameCore::Unit::Upgrade::Manager::Uninitialize() {
@@ -76,7 +77,9 @@ void Manager::RegisterComponent(const char* pszComponentID, Game::CreateComponen
 
 // Linux XP2 RVA 0x2c48ae0
 Upgrade::Manager* Manager::CreateComponent() {
-    return new Manager();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Unit_Upgrade_Manager.cpp",
+        42, 51, 0) Manager();
 }
 
 // Linux XP2 RVA 0x2c48ba0
