@@ -118,6 +118,12 @@ original and rebuilt symbols identify one tagged definition. Rebuild after
 installation or registration. `specials.py --probe` can identify implicit
 special members. Probe-only symbols never enter the library.
 
+## Matching machine code
+
+[Compare individual XP2 functions and calibrate compiler options](matching.md)
+with `python3 -B tools/reconstruction/match.py 0x2bbaa50`. This uses a separate
+incremental code generation step and leaves the native test settings unchanged.
+
 ## Reading the results
 
 `generated/include/XP2.hpp` includes all generated declarations. Use each
