@@ -41,7 +41,7 @@ bool AllCapturedCities::OnInitialize(const CollectionParameters& parameters) {
 
 // Linux XP2 RVA 0x233e6e0
 void AllCapturedCities::OnCityConquered(GameCore::PlayerTypes ePlayer, const GameCore::City::Instance* pCity) {
-    AddItem(MakeObject(pCity));
+    SimpleCollection::AddItem(MakeObject(pCity));
 }
 
 } // namespace GameEffects::Collections
