@@ -1,3 +1,5 @@
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
 #include "GameEffects/Effects/GrantYieldBasedOnCurrentYieldRate.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Citizens.hpp"
@@ -28,5 +30,16 @@ void GrantYieldBasedOnCurrentYieldRate::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x236eef0
 bool GrantYieldBasedOnCurrentYieldRate::Remove(GameEffects::PlayerReference object) { return false; }
+
+// Linux XP2 RVA 0x236ed80
+bool GrantYieldBasedOnCurrentYieldRate::Initialize(const GameEffects::EffectParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    m_YieldToGrant = GameCore::YieldTypes(args.GetDefinitionIndex(
+        "YieldToGrant", GameCore::Definitions::GetYieldDefinitions(), UINT32_MAX));
+    m_YieldToBaseOn = GameCore::YieldTypes(args.GetDefinitionIndex(
+        "YieldToBaseOn", GameCore::Definitions::GetYieldDefinitions(), UINT32_MAX));
+    m_Multiplier = args.GetNumericValue("Multiplier", ArgumentNumeric(0));
+    return true;
+}
 
 } // namespace GameEffects::Effects

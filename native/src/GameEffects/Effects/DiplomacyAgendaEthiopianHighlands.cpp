@@ -1,3 +1,4 @@
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/DiplomacyAgendaEthiopianHighlands.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/AI/CivKnowledge.hpp"
@@ -47,6 +48,13 @@ bool DiplomacyAgendaEthiopianHighlands::DiplomacySimpleEffect_Initialize(const G
     m_iMaxDiploMagnitude = args.GetNumericValue("MaxDiploModifierMagnitude", 25).AsInt();
     m_iHighScoreThreshold = args.GetNumericValue("HighThreshold", 5).AsInt();
     m_iLowScoreThreshold = args.GetNumericValue("LowThreshold", -5).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x235fd50
+bool DiplomacyAgendaEthiopianHighlands::Apply(const GameEffects::PlayerReference & object, int modifierId) {
+    SetModifierValue(CalculateScore(object->GetID()));
+    DiplomacySimpleEffect::Apply(object, modifierId);
     return true;
 }
 

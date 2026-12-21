@@ -1,3 +1,4 @@
+#include "GameCore/Trade/Manager.hpp"
 #include "GameEffects/Effects/TradeRouteCancel.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Instance.hpp"
@@ -22,6 +23,15 @@ bool TradeRouteCancel::Initialize(const GameEffects::EffectParameters &) {
 
 // Linux XP2 RVA 0x23af6a0
 bool TradeRouteCancel::Remove(GameCore::Trade::Route &) {
+    return true;
+}
+
+// Linux XP2 RVA 0x23af640
+bool TradeRouteCancel::Apply(GameCore::Trade::Route & route) {
+    auto& manager = GameCore::Trade::Manager::Edit();
+    const auto origin = route.GetOriginCity();
+    const auto destination = route.GetDestinationCity();
+    manager.CancelRoute(origin, destination);
     return true;
 }
 

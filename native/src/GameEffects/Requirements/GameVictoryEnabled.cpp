@@ -1,3 +1,6 @@
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameEffects/ArgumentProcessor.inl"
 #include "GameEffects/Requirements/GameVictoryEnabled.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Victory.hpp"
@@ -15,5 +18,15 @@ const char * GameVictoryEnabled::GetTypeName() { return "REQUIREMENT_GAME_VICTOR
 
 // Linux XP2 RVA 0x237aa00
 void GameVictoryEnabled::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x237aa10
+bool GameVictoryEnabled::OnInitialize(const GameEffects::RequirementParameters & parameters) {
+    ArgumentProcessor args(parameters);
+    const auto hash = args.GetDefinitionHash("VictoryType", GameCore::Definitions::GetVictoryDefinitions(), 0);
+    auto* game = hash ? GameCore::Context::Globals::GetGame() : nullptr;
+    const bool enabled = game && game->GetVictoryManager().IsVictoryEnabled(GameCore::VictoryTypes(hash));
+    SetState(enabled ? RequirementState::AlwaysMet : RequirementState::NeverMet);
+    return true;
+}
 
 } // namespace GameEffects::Requirements

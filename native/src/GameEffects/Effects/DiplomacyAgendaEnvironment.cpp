@@ -1,3 +1,4 @@
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/DiplomacyAgendaEnvironment.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
@@ -41,6 +42,13 @@ bool DiplomacyAgendaEnvironment::DiplomacySimpleEffect_Initialize(const GameEffe
     m_iHighScoreThreshold = args.GetNumericValue("HighThreshold", 5).AsInt();
     m_iLowScoreThreshold = args.GetNumericValue("LowThreshold", -3).AsInt();
     m_iScoreAllowancePerEra = args.GetNumericValue("ScoreAllowancePerEra", 2).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x2361eb0
+bool DiplomacyAgendaEnvironment::Apply(const GameEffects::PlayerReference & object, int modifierId) {
+    SetModifierValue(CalculateScore(object->GetID()));
+    DiplomacySimpleEffect::Apply(object, modifierId);
     return true;
 }
 

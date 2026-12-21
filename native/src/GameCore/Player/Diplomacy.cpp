@@ -868,4 +868,26 @@ int Diplomacy::CalculateFavorPerDelegation() const {
     return count * rate;
 }
 
+// Linux XP2 RVA 0x2aa2b80
+void Diplomacy::Uninitialize() {
+    m_syncArchive.SetID(UINT32_MAX);
+    m_playerMetHandle.Unsubscribe();
+    m_playerDestroyedHandle.Unsubscribe();
+    m_startTradeRouteHandle.Unsubscribe();
+    m_endTradeRoutedHandle.Unsubscribe();
+    m_techResearchedHandle.Unsubscribe();
+    m_civicCulturevatedHandle.Unsubscribe();
+    m_playerTurnStartedHandle.Unsubscribe();
+    m_cityBuiltHandle.Unsubscribe();
+    m_nukeUsedHandle.Unsubscribe();
+    m_cityOccupiedHandle.Unsubscribe();
+    m_lastCityOccupiedHandle.Unsubscribe();
+    m_cityLiberatedHandle.Unsubscribe();
+    m_cityCededHandle.Unsubscribe();
+    m_cityRazedHandle.Unsubscribe();
+    m_cityReturnedHandle.Unsubscribe();
+    m_playerConnectedHandle.Unsubscribe();
+    m_blackboard.edit().Uninitialize();
+}
+
 } // namespace GameCore::Player

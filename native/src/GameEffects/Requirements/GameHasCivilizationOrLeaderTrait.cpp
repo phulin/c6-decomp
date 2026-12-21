@@ -1,3 +1,4 @@
+#include "GameEffects/ArgumentDefinition.hpp"
 #include "GameEffects/Requirements/GameHasCivilizationOrLeaderTrait.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Civilization.hpp"
@@ -27,5 +28,18 @@ void GameHasCivilizationOrLeaderTrait::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x23b5610
 GameHasCivilizationOrLeaderTrait::~GameHasCivilizationOrLeaderTrait() = default;
+
+// Linux XP2 RVA 0x23b5580
+bool GameHasCivilizationOrLeaderTrait::OnInitialize(const GameEffects::RequirementParameters & parameters) {
+    // Keep the definition's spelling alive instead of retaining a temporary string's c_str().
+    struct TraitArguments : ArgumentProcessor {
+        using ArgumentProcessor::ArgumentProcessor;
+        using ArgumentProcessor::FindArgument;
+    };
+    TraitArguments args(parameters);
+    const auto* trait = args.FindArgument("TraitType");
+    m_szTrait = trait ? trait->Value.c_str() : "";
+    return true;
+}
 
 } // namespace GameEffects::Requirements
