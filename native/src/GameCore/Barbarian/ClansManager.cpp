@@ -40,6 +40,7 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "GameCore/ParentPtr.inl"
 
 // Linux XP2 RVA 0x2708f40
 int GameCore::Barbarian::ClansManager::GetConversionPointThreshold() const {
@@ -111,15 +112,15 @@ int ClansManager::GetTribePriorityForPlot(BarbarianTribeTypes eTribeType, Map::P
     Context::Globals::GetMap();
     const bool coastal = pkPlot->IsCoastalLand(-1);
     if (tribe->IsIsCoastal() && !coastal) return 0;
-    bool hasConditions = false;
     int priority = 0;
+    bool noConditions = true;
     for (auto* set : Definitions::GetBarbarianTribe_MapConditionSetDefinitions()) {
         if (set->GetTribeTypeHash() != tribe->GetTypeHash()) continue;
-        hasConditions = true;
+        noConditions = false;
         if (TestBarbarianTribeMapCondition(set, pkPlot) && set->GetPriority() > priority)
             priority = set->GetPriority();
     }
-    if (!hasConditions) priority = 1;
+    if (noConditions) priority = 1;
     return coastal && tribe->IsIsCoastal() ? int(unsigned(priority) * 3u) : priority;
 }
 
