@@ -31,11 +31,12 @@ const char* CityIsProducingProject::GetTypeName() {
 // Linux XP2 RVA 0x2377640
 RequirementState CityIsProducingProject::Test() {
     const auto* view = GetSubject()->QueryInterface<ICityInterface>();
-    const auto* city = view ? view->GetCity() : nullptr;
-    if (!city) return RequirementState::NotMet;
-    return !city->GetBuildQueue().IsEmpty() &&
-           city->GetBuildQueue().Front()->GetProjectType() != GameCore::ProjectTypes(-1)
-        ? RequirementState::Met : RequirementState::NotMet;
+    if (!view) return RequirementState::NotMet;
+    const auto* city = view->GetCity();
+    if (city && !city->GetBuildQueue().IsEmpty() &&
+        city->GetBuildQueue().Front()->GetProjectType() != GameCore::ProjectTypes(-1))
+        return RequirementState::Met;
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
