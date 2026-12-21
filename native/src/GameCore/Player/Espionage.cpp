@@ -1,7 +1,21 @@
-#include "GameCore/ParentPtr.inl"
 #include "FAutoVariableAccess.inl"
 #include "FAutoVariableDestructor.inl"
 #include "GameCore/Player/Espionage.hpp"
+#include "GameCore/ParentPtr.inl"
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2af47c0
+const GameCore::Player::Instance & Espionage::GetPlayer() const {
+    return *m_pPlayer;
+}
+
+// Linux XP2 RVA 0x2af4be0
+GameCore::Player::Instance & Espionage::EditPlayer() {
+    return *m_pPlayer;
+}
+
+} // namespace GameCore::Player
 #include "GameCore/Player/CounterSpyYieldAward.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
@@ -55,16 +69,6 @@ const GameCore::Player::MissionHistoryList & Espionage::GetMissionHistories() co
     return m_MissionHistories.get();
 }
 
-// Linux XP2 RVA 0x2af47c0
-const GameCore::Player::Instance & Espionage::GetPlayer() const {
-    return *m_pPlayer;
-}
-
-// Linux XP2 RVA 0x2af4be0
-GameCore::Player::Instance & Espionage::EditPlayer() {
-    return *m_pPlayer;
-}
-
 // Linux XP2 RVA 0x2bea380
 int Espionage::GetGlobalOffenseBonus() const {
     return m_iGlobalOffenseBonus.get();
@@ -107,7 +111,11 @@ namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2af1f30
 void Espionage::ChangeSpyCapacity(int iDelta) {
-    m_iSpyCapacity = m_pPlayer->IsMajor() ? m_iSpyCapacity.get() + iDelta : 0;
+    if (m_pPlayer->IsMajor()) {
+        m_iSpyCapacity = m_iSpyCapacity.get() + iDelta;
+    } else {
+        m_iSpyCapacity = 0;
+    }
 }
 
 } // namespace GameCore::Player
