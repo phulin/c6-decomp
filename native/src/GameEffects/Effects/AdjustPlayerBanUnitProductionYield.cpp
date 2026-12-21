@@ -32,4 +32,10 @@ bool AdjustPlayerBanUnitProductionYield::Apply(GameEffects::PlayerReference obje
     return true;
 }
 
+// Linux XP2 RVA 0x23d2cd0
+bool AdjustPlayerBanUnitProductionYield::Remove(GameEffects::PlayerReference object) {
+    object->EditUnits().SetBannedProductionYield(GameCore::YieldTypes::NO_YIELD);
+    return true;
+}
+
 } // namespace GameEffects::Effects
