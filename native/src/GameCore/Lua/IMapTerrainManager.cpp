@@ -29,7 +29,7 @@ void IMapTerrainManager::RegisterMembers(lua_State* L) {
 }
 
 // Linux XP2 RVA 0x2ccea00
-static const Map::Terrain::CoastalLowlandDataModel& getCoastalLowlands(lua_State* L) {
+static const Map::Terrain::CoastalLowlandDataModel& GetSharedData(lua_State* L) {
     if (Scripting::Manager::GetInstance().IsGameCoreState(L))
         return Map::Terrain::Manager::Get().GetCoastalLowlands();
     return Cache::Map::Terrain::Manager::Get().GetCoastalLowlands();
@@ -39,7 +39,7 @@ static const Map::Terrain::CoastalLowlandDataModel& getCoastalLowlands(lua_State
 int32 IMapTerrainManager::lIsFlooded(lua_State* L) {
     int plot;
     lua_pushboolean(L, Utility::GetPlotIndex(L, &plot, 1, 0, nullptr) &&
-                       getCoastalLowlands(L).IsFlooded(plot));
+                       GetSharedData(L).IsFlooded(plot));
     return 1;
 }
 
@@ -47,7 +47,7 @@ int32 IMapTerrainManager::lIsFlooded(lua_State* L) {
 int32 IMapTerrainManager::lIsSubmerged(lua_State* L) {
     int plot;
     lua_pushboolean(L, Utility::GetPlotIndex(L, &plot, 1, 0, nullptr) &&
-                       getCoastalLowlands(L).IsSubmerged(plot));
+                       GetSharedData(L).IsSubmerged(plot));
     return 1;
 }
 
@@ -55,7 +55,7 @@ int32 IMapTerrainManager::lIsSubmerged(lua_State* L) {
 int32 IMapTerrainManager::lIsProtected(lua_State* L) {
     int plot;
     lua_pushboolean(L, Utility::GetPlotIndex(L, &plot, 1, 0, nullptr) &&
-                       getCoastalLowlands(L).IsProtected(plot));
+                       GetSharedData(L).IsProtected(plot));
     return 1;
 }
 
@@ -63,7 +63,7 @@ int32 IMapTerrainManager::lIsProtected(lua_State* L) {
 int32 IMapTerrainManager::lGetCoastalLowlandType(lua_State* L) {
     int plot;
     lua_pushinteger(L, Utility::GetPlotIndex(L, &plot, 1, 0, nullptr)
-        ? int(getCoastalLowlands(L).GetCoastalLowlandType(plot)) : -1);
+        ? int(GetSharedData(L).GetCoastalLowlandType(plot)) : -1);
     return 1;
 }
 
