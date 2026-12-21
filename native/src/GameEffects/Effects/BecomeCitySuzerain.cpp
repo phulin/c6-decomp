@@ -6,7 +6,12 @@
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definition/UnitPromotionClass.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Player/Influence.hpp"
 #include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/Instance.hpp"
@@ -34,6 +39,20 @@ namespace GameEffects::Effects {
 bool BecomeCitySuzerain::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);
     m_bRemoveOthers = args.GetBooleanValue("RemoveOthers", false);
+    return true;
+}
+
+// Linux XP2 RVA 0x235e7a0
+bool BecomeCitySuzerain::Apply(GameEffects::UnitReference object) {
+    if (!object || !object->GetPlot()) return false;
+
+    auto & owner = GameCore::Player::Manager::GetInstance().EditPlayer(object->GetOwner());
+    auto & cityState = GameCore::Player::Manager::GetInstance().EditPlayer(object->GetPlot()->GetOwner());
+    if (!cityState.IsValid() || !owner.IsValid()) return false;
+    if (!cityState.IsMinor() || !owner.IsMajor()) return false;
+
+    cityState.EditInfluence().GrantPlayerSuzerainship(object->GetOwner());
+    if (m_bRemoveOthers) cityState.EditInfluence().RemoveNonSuzerainTokens();
     return true;
 }
 
