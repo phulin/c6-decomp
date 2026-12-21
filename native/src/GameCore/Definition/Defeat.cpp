@@ -48,23 +48,32 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f1cd0
 void Defeat::SetBlurb(const char * blurb) {
-    m_Blurb = blurb ? blurb : "";
+    if (blurb) m_Blurb = blurb;
+    else m_Blurb.Empty();
 }
 
 // Linux XP2 RVA 0x21f1cf0
 void Defeat::SetDefeatType(const char * defeatType) {
-    m_DefeatType = defeatType ? defeatType : "";
-    m_DefeatTypeHash = defeatType ? GameCore::Utilities::MakeHash(defeatType) : 0;
+    uint32 defeatTypeHash = 0;
+    if (defeatType) {
+        m_DefeatType = defeatType;
+        defeatTypeHash = GameCore::Utilities::MakeHash(defeatType);
+    } else {
+        m_DefeatType.Empty();
+    }
+    m_DefeatTypeHash = defeatTypeHash;
 }
 
 // Linux XP2 RVA 0x21f1d30
 void Defeat::SetName(const char * name) {
-    m_Name = name ? name : "";
+    if (name) m_Name = name;
+    else m_Name.Empty();
 }
 
 // Linux XP2 RVA 0x21f1d50
 void Defeat::SetRequirementSetId(const char * requirementSetId) {
-    m_RequirementSetId = requirementSetId ? requirementSetId : "";
+    if (requirementSetId) m_RequirementSetId = requirementSetId;
+    else m_RequirementSetId.Empty();
 }
 
 // Linux XP2 RVA 0x231b660
