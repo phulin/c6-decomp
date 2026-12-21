@@ -1,11 +1,25 @@
 #include "GameEffects/Requirements/TeamConqueredXCityStates.hpp"
 #include "GameCore/City/Instance.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Signals.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Context/Globals.hpp"
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/ITeamInterface.hpp"
+#include "GameEffects/IGameInterface.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "FixedPointT.inl"
+
+#include <algorithm>
 
 namespace GameEffects::Requirements {
 
@@ -23,6 +37,112 @@ TeamConqueredXCityStates::~TeamConqueredXCityStates() {
 // Linux XP2 RVA 0x2391a60
 const char* TeamConqueredXCityStates::GetTypeName() {
     return "REQUIREMENT_TEAM_CONQUERED_X_CITY_STATES";
+}
+
+// Linux XP2 RVA 0x2391bf0
+bool TeamConqueredXCityStates::OnInitialize(const GameEffects::RequirementParameters& parameters) {
+    const GameEffects::ArgumentProcessor arguments(parameters);
+    m_conqueredTriggerCount = arguments.GetNumericValue("CityStatesConquered", GameEffects::ArgumentNumeric(0));
+    m_OnCityConqueredEventHandle = parameters.GameEffects.GetSignals().OnCityConquered.Subscribe(
+        // Linux XP2 RVA 0x2407f80
+        [this](GameCore::PlayerTypes previousOwner, const GameCore::City::Instance* city) {
+            OnCityConquered(previousOwner, city);
+        });
+    m_OnCityCededEventHandle = parameters.GameEffects.GetSignals().OnCityCeded.Subscribe(
+        // Linux XP2 RVA 0x2408060
+        [this](GameCore::PlayerTypes previousOwner, const GameCore::City::Instance* city) {
+            OnCityCeded(previousOwner, city);
+        });
+    m_OnCityReturnedEventHandle = parameters.GameEffects.GetSignals().OnCityReturned.Subscribe(
+        // Linux XP2 RVA 0x2408140
+        [this](GameCore::PlayerTypes previousOwner, const GameCore::City::Instance* city) {
+            OnCityReturned(previousOwner, city);
+        });
+    return true;
+}
+
+// Linux XP2 RVA 0x2391f40
+GameEffects::RequirementState TeamConqueredXCityStates::Test() {
+    const auto* context = GetContext()->QueryInterface<GameEffects::IGameInterface>();
+    if (context) {
+        const auto& subject = GetSubject();
+        const auto* team = subject->QueryInterface<GameEffects::ITeamInterface>();
+        if (!team) team = subject->QueryInterface<GameEffects::ITeamInterface>();
+        if (team) {
+            const auto* game = context->GetGame();
+            if (game) {
+                if (game->GetPlayerManager().GetWasEverAliveMinorsCount() <= 0)
+                    return GameEffects::RequirementState::NeverMet;
+
+                const auto* members = team->GetTeamPlayers();
+                if (members) {
+                    int count = 0;
+                    std::for_each(members->begin(), members->end(),
+                        // Linux XP2 RVA 0x2408150
+                        [&count](const GameCore::Player::Instance* player) {
+                            count += player->GetCities().GetNumCapturedCityStates();
+                        });
+                    if (count >= m_conqueredTriggerCount.AsInt())
+                        return GameEffects::RequirementState::Met;
+                }
+            }
+        }
+    }
+    return GameEffects::RequirementState::NotMet;
+}
+
+// Linux XP2 RVA 0x2392060
+void TeamConqueredXCityStates::OnCityConquered(
+    GameCore::PlayerTypes previousOwner, const GameCore::City::Instance* city) {
+    const auto& subject = GetSubject();
+    const auto* team = subject->QueryInterface<GameEffects::ITeamInterface>();
+    if (!team) team = subject->QueryInterface<GameEffects::ITeamInterface>();
+    if (team) {
+        const auto& originalOwner = GameCore::Context::Globals::GetPlayer(city->GetOriginalOwner());
+        if (!originalOwner.IsMajor() && !originalOwner.IsBarbarian()) {
+            const auto subjectTeam = team->GetTeam();
+            const auto& currentOwner = GameCore::Context::Globals::GetPlayer(city->GetOwner());
+            const auto& previousPlayer = GameCore::Context::Globals::GetPlayer(previousOwner);
+            if (currentOwner.GetTeam() == subjectTeam || previousPlayer.GetTeam() == subjectTeam)
+                Invalidate();
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2392120
+void TeamConqueredXCityStates::OnCityCeded(
+    GameCore::PlayerTypes previousOwner, const GameCore::City::Instance* city) {
+    const auto& subject = GetSubject();
+    const auto* team = subject->QueryInterface<GameEffects::ITeamInterface>();
+    if (!team) team = subject->QueryInterface<GameEffects::ITeamInterface>();
+    if (team) {
+        const auto& originalOwner = GameCore::Context::Globals::GetPlayer(city->GetOriginalOwner());
+        if (!originalOwner.IsMajor() && !originalOwner.IsBarbarian()) {
+            const auto subjectTeam = team->GetTeam();
+            const auto& currentOwner = GameCore::Context::Globals::GetPlayer(city->GetOwner());
+            const auto& previousPlayer = GameCore::Context::Globals::GetPlayer(previousOwner);
+            if (currentOwner.GetTeam() == subjectTeam || previousPlayer.GetTeam() == subjectTeam)
+                Invalidate();
+        }
+    }
+}
+
+// Linux XP2 RVA 0x23921e0
+void TeamConqueredXCityStates::OnCityReturned(
+    GameCore::PlayerTypes previousOwner, const GameCore::City::Instance* city) {
+    const auto& subject = GetSubject();
+    const auto* team = subject->QueryInterface<GameEffects::ITeamInterface>();
+    if (!team) team = subject->QueryInterface<GameEffects::ITeamInterface>();
+    if (team) {
+        const auto& originalOwner = GameCore::Context::Globals::GetPlayer(city->GetOriginalOwner());
+        if (!originalOwner.IsMajor() && !originalOwner.IsBarbarian()) {
+            const auto subjectTeam = team->GetTeam();
+            const auto& currentOwner = GameCore::Context::Globals::GetPlayer(city->GetOwner());
+            const auto& previousPlayer = GameCore::Context::Globals::GetPlayer(previousOwner);
+            if (currentOwner.GetTeam() == subjectTeam || previousPlayer.GetTeam() == subjectTeam)
+                Invalidate();
+        }
+    }
 }
 
 } // namespace GameEffects::Requirements
