@@ -1,8 +1,23 @@
 #include "GameCore/Diplomacy/Statement/DeclareFriend.hpp"
 #include "GameCore/Diplomacy/Action/SetFriend.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Diplomacy::Statement {
+
+// Linux XP2 RVA 0x2918d40
+Instance* DeclareFriend::Create(Types::Type eStatementTypeID) {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_DeclareFriend.cpp",
+        61, 51, 0) DeclareFriend(eStatementTypeID);
+}
+
+// Linux XP2 RVA 0x2918db0
+DeclareFriend* DeclareFriend::Create(PlayerTypes eFromPlayer, PlayerTypes eToPlayer) {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_DeclareFriend.cpp",
+        69, 51, 0) DeclareFriend(Types::Type::DECLARE_FRIEND, eFromPlayer, eToPlayer);
+}
 
 // Linux XP2 RVA 0x2918cc0
 void DeclareFriend::FromVariants(const ParameterMap& kMap) {
