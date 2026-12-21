@@ -55,6 +55,7 @@
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Utilities/WeightedVector.inl"
 
 // Linux XP2 RVA 0x2825220
 void GameCore::Barbarian::Instance::InitializeSignals() {
@@ -292,10 +293,19 @@ void Instance::StealTech(TechTypes eTech) {
 
 // Linux XP2 RVA 0x28281d0
 void Instance::SetConversionEnabled(bool bEnable) {
-    if (IsConversionEnabled() == bEnable) return;
-    m_iConversionPoints = bEnable ? 0 : -1;
-    const Reporting::Event::Type event(bEnable ? 0x085098ebu : 0xb0c7744cu);
-    Reporting::Event::Send(event, m_campLocation, m_tribeIndex);
+    const bool enabled = IsConversionEnabled();
+    if (bEnable) {
+        if (enabled) return;
+        m_iConversionPoints = 0;
+        const Reporting::Event::Type event(0x085098ebu);
+        Reporting::Event::Send(event, m_campLocation, m_tribeIndex);
+        return;
+    } else {
+        if (!enabled) return;
+        m_iConversionPoints = -1;
+        const Reporting::Event::Type event(0xb0c7744cu);
+        Reporting::Event::Send(event, m_campLocation, m_tribeIndex);
+    }
 }
 
 // Linux XP2 RVA 0x2828420
@@ -373,14 +383,13 @@ PlayerTypes Instance::GetAttackTarget() const {
 
 // Linux XP2 RVA 0x2828810
 void Instance::AddInciteTarget(PlayerTypes ePlayer) {
-    for (auto& item : m_aInciteTargets) {
-        if (item.m_Element == ePlayer) {
-            ++item.m_iWeight;
-            m_aInciteTargets.StableSortItems();
-            return;
-        }
+    auto it = m_aInciteTargets.begin();
+    const auto end = m_aInciteTargets.end();
+    for (; it != end; ++it) {
+        if (it->m_Element == ePlayer) break;
     }
-    m_aInciteTargets.push_back(ePlayer, 1);
+    if (it == end) m_aInciteTargets.push_back(ePlayer, 1);
+    else ++it->m_iWeight;
     m_aInciteTargets.StableSortItems();
 }
 
@@ -400,7 +409,8 @@ const Utilities::WeightedVector<PlayerTypes, 1> Instance::GetAvailableInciteTarg
 // Linux XP2 RVA 0x2828950
 PlayerTypes Instance::SelectInciteTarget(PlayerTypes eByPlayer) const {
     const auto targets = GetAvailableInciteTargetsForPlayer(eByPlayer);
-    return targets.begin() == targets.end() ? PlayerTypes::NO_PLAYER : targets.begin()->m_Element;
+    const auto first = targets.begin();
+    return first == targets.end() ? PlayerTypes::NO_PLAYER : first->m_Element;
 }
 
 // Linux XP2 RVA 0x282b3b0
@@ -425,7 +435,7 @@ void Instance::RecalculateLocalFoodYield() {
             if (plot && plot->GetOwner() == PlayerTypes::NO_PLAYER)
                 m_iLocalFoodYield += plot->GetYield(YIELD_FOOD);
         });
-    if (m_iLocalFoodYield <= 0) m_iLocalFoodYield = 1;
+    m_iLocalFoodYield = m_iLocalFoodYield > 0 ? m_iLocalFoodYield : 1;
 }
 
 // Linux XP2 RVA 0x2825bc0
@@ -441,21 +451,29 @@ bool Instance::CreateScouts(const PlotCoord & location, int range, int num) {
 
 // Linux XP2 RVA 0x28276a0
 const Definition::BarbarianAttackForce * Instance::GetAttackForceForTribe(HandicapTypes targetHandicap, bool raidingForce) const {
-    const auto findForce = [&](const auto& forces) -> const Definition::BarbarianAttackForce* {
-        for (const auto* force : forces) {
-            if (!force || force->IsRaidingForce() != raidingForce) continue;
-            if (int(targetHandicap) == -1) return force;
-            if (force->GetMinDifficultyReference() &&
-                int(force->GetMinDifficultyReference()->GetCollectionIndex()) > int(targetHandicap)) continue;
-            if (!force->GetMaxDifficultyReference() ||
-                int(force->GetMaxDifficultyReference()->GetCollectionIndex()) >= int(targetHandicap)) return force;
-        }
-        return nullptr;
-    };
     const auto* name = Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName));
-    if (const auto* force = findForce(name->GetAttackCollection())) return force;
+    for (const auto* force : name->GetAttackCollection()) {
+        if (force && force->IsRaidingForce() == raidingForce) {
+            if (int(targetHandicap) == -1) return force;
+            if (!force->GetMinDifficultyReference() ||
+                int(force->GetMinDifficultyReference()->GetCollectionIndex()) <= int(targetHandicap)) {
+                if (!force->GetMaxDifficultyReference() ||
+                    int(force->GetMaxDifficultyReference()->GetCollectionIndex()) >= int(targetHandicap)) return force;
+            }
+        }
+    }
     const auto* fallback = Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName));
-    return findForce(fallback->GetTribeTypeReference()->GetAttackCollection());
+    for (const auto* force : fallback->GetTribeTypeReference()->GetAttackCollection()) {
+        if (force && force->IsRaidingForce() == raidingForce) {
+            if (int(targetHandicap) == -1) return force;
+            if (!force->GetMinDifficultyReference() ||
+                int(force->GetMinDifficultyReference()->GetCollectionIndex()) <= int(targetHandicap)) {
+                if (!force->GetMaxDifficultyReference() ||
+                    int(force->GetMaxDifficultyReference()->GetCollectionIndex()) >= int(targetHandicap)) return force;
+            }
+        }
+    }
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x2827590
@@ -479,10 +497,12 @@ bool Instance::HasUnit(const char * tag) const {
     for (const auto* unit : Definitions::GetUnitDefinitions()) {
         if (!tags->HasTag(unit->GetTypeHash(), tag)) continue;
         if (!m_player->GetUnits().CanEverTrain(UnitTypes(unit->GetCollectionIndex()))) continue;
-        if (unit->GetPrereqTechReference() &&
-            !m_player->GetTechs().HasTech(TechTypes(unit->GetPrereqTechReference()->GetCollectionIndex()))) continue;
-        if (!unit->GetPrereqCivicReference() ||
-            m_player->GetCulture().HasCivic(CivicTypes(unit->GetPrereqCivicReference()->GetCollectionIndex()))) return true;
+        if (unit->GetPrereqTechReference()) {
+            if (!m_player->GetTechs().HasTech(TechTypes(unit->GetPrereqTechReference()->GetCollectionIndex()))) continue;
+        }
+        if (unit->GetPrereqCivicReference() &&
+            !m_player->GetCulture().HasCivic(CivicTypes(unit->GetPrereqCivicReference()->GetCollectionIndex()))) continue;
+        return true;
     }
     return false;
 }
