@@ -4,7 +4,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from member_access import fields, recover
-from instantiate import factories, instances, member_signatures, signal_slots, stream_helpers
+from instantiate import factories, instances, member_signatures, occurrence_factories, signal_slots, stream_helpers
 from migrate import linkage_at, publish, rejected, transplant, unique_by_address
 from progress import destructor_pairs, register, sites
 
@@ -174,6 +174,17 @@ class MigrationTest(unittest.TestCase):
             self.assertEqual(source.count("template "), 2)
             for row in rows[::2]:
                 self.assertIn("template " + row["decl"], source)
+
+    def test_occurrence_factories_instantiate_entry_points_only(self):
+        owner = "GameCore::Game::Gossip::OccurrenceInstance"
+        name = owner + "<GameCore::Game::Gossip::AgendaData, GameCore::GOSSIP_AGENDA_KUDOS>"
+        methods = occurrence_factories({name: owner, "Other<int>": "Other"})
+        instance = name.replace("GameCore::GOSSIP_", "GameCore::GossipTypes::GOSSIP_")
+        self.assertEqual(methods.splitlines(), [
+            f"template {instance}* {instance}::Create(GameCore::PlayerTypes);",
+            f"template GameCore::Game::Gossip::Occurrence* {instance}::CreateBase();",
+            f"template GameCore::GossipTypes {instance}::GetInstanceType();",
+        ])
 
     def test_factory_instance(self):
         with TemporaryDirectory() as work:
