@@ -61,11 +61,6 @@ void ResolutionUnitOperationTarget::SubmitTarget(PlayerTypes player, const UnitO
     m_chosenTargets[static_cast<size_t>(player)] = target;
 }
 
-// Linux XP2 RVA 0x2c61840
-const ::Types::Vector<UnitOperationTypes, ::Types::LinearAlloc::Default<1, 0>>& ResolutionUnitOperationTarget::GetPossibleResolutionTargetsFor(PlayerTypes player, UnitOperationTypes) {
-    return m_possibleTargets[static_cast<size_t>(player)];
-}
-
 // Linux XP2 RVA 0x2c5ef40
 void ResolutionUnitOperationTarget::SetFinalTarget(uint eCollectionIndex) {
     m_Operation = static_cast<UnitOperationTypes>(eCollectionIndex);

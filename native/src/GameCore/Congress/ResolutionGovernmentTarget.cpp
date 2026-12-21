@@ -61,11 +61,6 @@ void ResolutionGovernmentTarget::SubmitTarget(PlayerTypes player, const Governme
     m_chosenTargets[static_cast<size_t>(player)] = target;
 }
 
-// Linux XP2 RVA 0x2c61600
-const ::Types::Vector<GovernmentTypes, ::Types::LinearAlloc::Default<1, 0>>& ResolutionGovernmentTarget::GetPossibleResolutionTargetsFor(PlayerTypes player, GovernmentTypes) {
-    return m_possibleTargets[static_cast<size_t>(player)];
-}
-
 // Linux XP2 RVA 0x2c5b0d0
 void ResolutionGovernmentTarget::SetFinalTarget(uint eCollectionIndex) {
     m_government = static_cast<GovernmentTypes>(eCollectionIndex);

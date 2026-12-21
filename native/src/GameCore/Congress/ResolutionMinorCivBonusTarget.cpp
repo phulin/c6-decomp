@@ -61,11 +61,6 @@ void ResolutionMinorCivBonusTarget::SubmitTarget(PlayerTypes player, const Minor
     m_chosenTargets[static_cast<size_t>(player)] = target;
 }
 
-// Linux XP2 RVA 0x2c61700
-const ::Types::Vector<MinorCivBonusTypes, ::Types::LinearAlloc::Default<1, 0>>& ResolutionMinorCivBonusTarget::GetPossibleResolutionTargetsFor(PlayerTypes player, MinorCivBonusTypes) {
-    return m_possibleTargets[static_cast<size_t>(player)];
-}
-
 // Linux XP2 RVA 0x2c5cc90
 void ResolutionMinorCivBonusTarget::SetFinalTarget(uint eCollectionIndex) {
     m_minorCivBonus = static_cast<MinorCivBonusTypes>(eCollectionIndex);

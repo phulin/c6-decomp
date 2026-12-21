@@ -45,11 +45,6 @@ bool AirAttack::MakeRequest(const PlotCoord & kWhere, Request * pkRequest) {
     return true;
 }
 
-// Linux XP2 RVA 0x2d955f0
-Types::TypeHash AirAttack::GetOperationHash() {
-    return Types::TypeHash::AIR_ATTACK;
-}
-
 // Linux XP2 RVA 0x2d956e0
 AirAttack::ClassParameters * AirAttack::EditParameters(SharedParameters::Instance * pkParameters) const {
     return static_cast<ClassParameters *>(pkParameters);

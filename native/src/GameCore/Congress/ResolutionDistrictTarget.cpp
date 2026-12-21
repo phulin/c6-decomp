@@ -61,11 +61,6 @@ void ResolutionDistrictTarget::SubmitTarget(PlayerTypes player, const DistrictTy
     m_chosenTargets[static_cast<size_t>(player)] = target;
 }
 
-// Linux XP2 RVA 0x2c61580
-const ::Types::Vector<DistrictTypes, ::Types::LinearAlloc::Default<1, 0>>& ResolutionDistrictTarget::GetPossibleResolutionTargetsFor(PlayerTypes player, DistrictTypes) {
-    return m_possibleTargets[static_cast<size_t>(player)];
-}
-
 // Linux XP2 RVA 0x2c5a2f0
 void ResolutionDistrictTarget::SetFinalTarget(uint eCollectionIndex) {
     m_district = static_cast<DistrictTypes>(eCollectionIndex);

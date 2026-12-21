@@ -464,6 +464,12 @@ def _render(record, records, problems, parents, anonymous):
             problems.append(dict(name=owner, reason="inferred nonthrowing command constructor",
                                  witness="0x28198c0, 0x281de10, 0x281ddd0, 0x281e470"))
             decl = decl.removesuffix(";") + " noexcept;"
+        # The XP2 base constructor stores only the vptr. Both factories
+        # omit placement-delete cleanup after calling their constructors.
+        if owner == "GameCore::Unit::Operations::BaseHandler" and decl == "BaseHandler();":
+            problems.append(dict(name=owner, reason="inferred nonthrowing operation constructor",
+                                 witness="0x2d95600, 0x2d94cf0, 0x2d97110"))
+            decl = "BaseHandler() noexcept;"
         if owner == "TrackedValue" and 0x2128a20 in addresses:
             problems.append(dict(name=owner, reason="inferred default arguments",
                                  witness="0x2b87a70, 0x2b882b0"))

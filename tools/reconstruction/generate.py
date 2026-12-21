@@ -1,6 +1,7 @@
 """Generate C++17 native declarations and their dependency and provenance index."""
 import argparse
 from collections import defaultdict
+import csv
 from graphlib import TopologicalSorter
 import json
 from pathlib import Path
@@ -22,6 +23,23 @@ STANDARD = """algorithm array cstdarg cstddef cstdint cstdio cstdlib cstring cti
 iterator limits list map memory set sstream string tuple type_traits unordered_map
 unordered_set utility vector""".split()
 EASTL = """vector vector_map map fixed_vector list fixed_list hash_map hash_set string string_view""".split()
+
+
+def inline_definitions(native):
+    """Place recovered inline definitions after their owning declarations."""
+    result = {}
+    with (native / "ports.tsv").open() as stream:
+        for row in csv.DictReader(stream, delimiter="\t"):
+            if row["evidence"] not in {"inline", "source-inline"}:
+                continue
+            source = Path(row["output"]).relative_to("src")
+            header_path = str(source.with_suffix(".hpp"))
+            if header_path not in result:
+                body = (native / "src" / source.with_suffix(".inl")).read_text()
+                result[header_path] = body
+            if f"// Linux XP2 RVA {row['rva']}\n" not in result[header_path]:
+                raise ValueError(f"missing inline body for {row['rva']}")
+    return result
 
 
 def rows(directory, stem):
@@ -371,6 +389,7 @@ class Tree:
         common.append('#include "EastlHashes.hpp"')
         write(dest / "Libraries.hpp", "\n".join(common) + "\n")
         index = []
+        inline = inline_definitions(ROOT / "native")
         for name, o in sorted(self.nodes.items()):
             strong = sorted(self.dependencies[name])
             soft = sorted(self.soft[name].difference(strong))
@@ -382,11 +401,15 @@ class Tree:
             if strong:
                 prelude += [""] + [f'#include "{header(t)}"' for t in strong]
             text = "\n".join(prelude) + "\n\n" + self.bodies[name] + "\n"
+            if header(name) in inline:
+                text += "\n" + inline.pop(header(name))
             write(dest / header(name), text)
             index.append(dict(name=name, header=header(name), kind=o["kind"], source=o.get("file"),
                               internal=o.get("internal", False), incomplete=o.get("incomplete", False),
                               line=o.get("line"), requires=strong, forward=soft,
                               instances=o.get("instances", [])))
+        if inline:
+            raise ValueError(f"unmapped inline definitions: {sorted(inline)}")
         jsonlines(out / "declarations.jsonl", index)
         jsonlines(out / "issues.jsonl", self.problems)
         jsonlines(out / "instances.jsonl", (dict(name=k, owner=v) for k, v in sorted(self.families.items())))

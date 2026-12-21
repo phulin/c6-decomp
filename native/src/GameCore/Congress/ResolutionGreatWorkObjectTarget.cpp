@@ -61,11 +61,6 @@ void ResolutionGreatWorkObjectTarget::SubmitTarget(PlayerTypes player, const Gre
     m_chosenTargets[static_cast<size_t>(player)] = target;
 }
 
-// Linux XP2 RVA 0x2c61680
-const ::Types::Vector<GreatWorkObjectTypes, ::Types::LinearAlloc::Default<1, 0>>& ResolutionGreatWorkObjectTarget::GetPossibleResolutionTargetsFor(PlayerTypes player, GreatWorkObjectTypes) {
-    return m_possibleTargets[static_cast<size_t>(player)];
-}
-
 // Linux XP2 RVA 0x2c5beb0
 void ResolutionGreatWorkObjectTarget::SetFinalTarget(uint eCollectionIndex) {
     m_greatWorkObject = static_cast<GreatWorkObjectTypes>(eCollectionIndex);
