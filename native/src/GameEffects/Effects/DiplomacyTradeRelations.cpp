@@ -58,6 +58,7 @@ bool DiplomacyTradeRelations::DiplomacySimpleEffect_Initialize(const GameEffects
 
 // Linux XP2 RVA 0x23ad0f0
 bool DiplomacyTradeRelations::Apply(const GameEffects::PlayerReference & object, int modifierId) {
+    object->GetID();
     const int outgoing = GameCore::Trade::Manager::Get().CountOutgoingRoutesTo(
         GetOwner()->GetID(), object->GetID());
     const int incoming = GameCore::Trade::Manager::Get().CountOutgoingRoutesTo(
