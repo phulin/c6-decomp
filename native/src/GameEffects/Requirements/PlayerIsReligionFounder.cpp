@@ -24,14 +24,19 @@ void PlayerIsReligionFounder::GetTypeInfo(GameEffects::TypeInfo &) {}
 RequirementState PlayerIsReligionFounder::Test() {
     const auto* context = GetContext()->QueryInterface<IReligionInterface>();
     const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
-    if (!context || !subject) return RequirementState::NeverMet;
-    const auto [founder, type] = context->GetReligion();
-    const auto* player = subject->GetPlayer();
-    if (!player) return RequirementState::NeverMet;
-    const auto& religion = player->GetReligion();
-    if (religion.IsReligionCreatedBy(type, founder) ||
-        (religion.GetReligionInMajorityOfCities() == type && religion.GainsFounderBeliefOfMajorityReligion()))
-        return RequirementState::AlwaysMet;
+    if (context) {
+        if (subject) {
+            const auto [founder, type] = context->GetReligion();
+            if (const auto* player = subject->GetPlayer()) {
+                const auto& religion = player->GetReligion();
+                if (religion.IsReligionCreatedBy(type, founder))
+                    return RequirementState::AlwaysMet;
+                if (religion.GetReligionInMajorityOfCities() == type &&
+                    religion.GainsFounderBeliefOfMajorityReligion())
+                    return RequirementState::AlwaysMet;
+            }
+        }
+    }
     return RequirementState::NeverMet;
 }
 
