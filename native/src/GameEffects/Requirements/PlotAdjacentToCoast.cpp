@@ -38,9 +38,9 @@ const char* PlotAdjacentToCoast::GetTypeName() {
 // Linux XP2 RVA 0x238bc70
 RequirementState PlotAdjacentToCoast::TestAdjacentPlot(
     const GameCore::Map::Plot::Instance*, const GameCore::Map::Plot::Instance* plot) {
-    const bool matches = plot && plot->IsShallowWater();
-    if (IsFixedPlot()) return matches ? RequirementState::AlwaysMet : RequirementState::NeverMet;
-    return matches ? RequirementState::Met : RequirementState::NotMet;
+    if (plot && plot->IsShallowWater())
+        return IsFixedPlot() ? RequirementState::AlwaysMet : RequirementState::Met;
+    return IsFixedPlot() ? RequirementState::NeverMet : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
