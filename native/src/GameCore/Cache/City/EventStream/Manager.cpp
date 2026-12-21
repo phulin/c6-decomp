@@ -55,7 +55,7 @@ void Manager::OnCityRemovedFromMap(uint event, const GameCore::Events::EventData
 
 namespace GameCore::Cache::City::EventStream {
 
-// Local publishers in XP2 (0x27175f0 and 0x2717690).
+// Linux XP2 RVA 0x27175f0
 static void PublishCityCacheCreate(GameCore::Player::ComponentID id) {
     const auto* city = GameCore::City::CManager::GetCity(id);
     const auto idInStream = Manager::Add(Command::CREATE, city, false);
@@ -69,6 +69,7 @@ static void PublishCityCacheCreate(GameCore::Player::ComponentID id) {
         0x20f2116e, PlayerTypes{id.GetPlayer()});
 }
 
+// Linux XP2 RVA 0x2717690
 static void PublishCityCacheUpdate(uint event, GameCore::Player::ComponentID id) {
     if (!id.IsValid()) return;
     const auto* city = GameCore::City::CManager::GetCity(id);
