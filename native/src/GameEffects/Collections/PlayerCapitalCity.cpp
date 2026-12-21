@@ -51,7 +51,7 @@ bool PlayerCapitalCity::OnInitialize(const CollectionParameters& parameters) {
         });
     m_CityDestroyedEventHandle = signals.OnCityDestroyed.Subscribe(
         // Linux XP2 RVA 0x23fb7d0
-        [this](GameCore::City::Instance* city) {
+        [this](const GameCore::City::Instance* city) {
             if (!city->IsTransferring()) OnCityDestroyed(city);
         });
     return true;

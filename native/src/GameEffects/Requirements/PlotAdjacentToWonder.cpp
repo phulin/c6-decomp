@@ -90,12 +90,12 @@ bool PlotAdjacentToWonder::AdjacentPlotRequirement_OnInitialize(const Requiremen
     auto& signals = parameters.GameEffects.GetSignals();
     m_OnBuildingConstructedHandle = signals.OnBuildingConstructed.Subscribe(
         // Linux XP2 RVA 0x2405f40
-        [this](GameCore::City::Instance* city, GameCore::BuildingTypes eBuilding, int, bool) {
+        [this](const GameCore::City::Instance* city, GameCore::BuildingTypes eBuilding, int, bool) {
             OnBuildingConstructed(city, eBuilding);
         });
     m_OnBuildingDestroyedHandle = signals.OnBuildingDestroyed.Subscribe(
         // Linux XP2 RVA 0x2406020
-        [this](GameCore::City::Instance* city, GameCore::BuildingTypes eBuilding, int, bool) {
+        [this](const GameCore::City::Instance* city, GameCore::BuildingTypes eBuilding, int, bool) {
             OnBuildingDestroyed(city, eBuilding);
         });
     m_OnBuildingPillagedHandle = signals.OnBuildingPillageChanged.Subscribe(

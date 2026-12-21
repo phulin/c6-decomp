@@ -69,22 +69,22 @@ bool PlotHasAnyImprovement::PlotRequirement_OnInitialize(const RequirementParame
     auto& signals = parameters.GameEffects.GetSignals();
     m_ImprovementConstructedEventHandle = signals.OnImprovementConstructed.Subscribe(
         // Linux XP2 RVA 0x2406480
-        [this](GameCore::Map::Plot::Instance* plot, const GameCore::ImprovementInitializationParameters& improvement) {
+        [this](const GameCore::Map::Plot::Instance* plot, const GameCore::ImprovementInitializationParameters& improvement) {
             OnImprovementConstructedOrDestroyed(plot, improvement.m_eType);
         });
     m_ImprovementDestroyedEventHandle = signals.OnImprovementDestroyed.Subscribe(
         // Linux XP2 RVA 0x2406560
-        [this](GameCore::Map::Plot::Instance* plot, GameCore::PlayerTypes, GameCore::ImprovementTypes improvement, bool) {
+        [this](const GameCore::Map::Plot::Instance* plot, GameCore::PlayerTypes, GameCore::ImprovementTypes improvement, bool) {
             OnImprovementConstructedOrDestroyed(plot, improvement);
         });
     m_ImprovementPillagedEventHandle = signals.OnImprovementPillaged.Subscribe(
         // Linux XP2 RVA 0x2406640
-        [this](GameCore::Map::Plot::Instance* plot, GameCore::ImprovementTypes improvement) {
+        [this](const GameCore::Map::Plot::Instance* plot, GameCore::ImprovementTypes improvement) {
             OnImprovementConstructedOrDestroyed(plot, improvement);
         });
     m_ImprovementRepairedEventHandle = signals.OnImprovementRepaired.Subscribe(
         // Linux XP2 RVA 0x2406720
-        [this](GameCore::Map::Plot::Instance* plot, GameCore::ImprovementTypes improvement) {
+        [this](const GameCore::Map::Plot::Instance* plot, GameCore::ImprovementTypes improvement) {
             OnImprovementConstructedOrDestroyed(plot, improvement);
         });
     return true;
