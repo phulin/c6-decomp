@@ -49,14 +49,14 @@ CoastalLowland * CoastalLowlandDataHandler::EditCoastalLowLand(int iPlotIndex) {
 void CoastalLowlandDataHandler::ClearCoastalFlooding(const GameCore::City::Instance * pkCity) {
     if (!pkCity) return;
 
-    const auto cityID = pkCity->GetComponentID();
+    auto cityID = pkCity->GetComponentID();
     auto& lowlands = Manager::Edit().EditCoastalLowlands();
+    // Linux XP2 RVA 0x2df1d10
     auto visit = [&lowlands, cityID](GameCore::PlotCoord location) {
-        const auto* plot = GameCore::Context::Globals::EditMap()->GetPlot(location);
-        if (!plot || plot->GetCityAttributes().GetOwningCity() != cityID) return;
+        const auto* plot = GameCore::Context::Globals::EditMap()->EditPlot(location);
+        if (!plot || !(plot->GetCityAttributes().GetOwningCity() == cityID)) return;
 
-        const int plotIndex = plot->GetIndex();
-        if (lowlands.IsFlooded(plotIndex)) lowlands.SetFlooded(plotIndex, false);
+        if (lowlands.IsFlooded(plot->GetIndex())) lowlands.SetFlooded(plot->GetIndex(), false);
     };
     lowlands.EnumerateCityCoastalLowlands(cityID, visit);
 }
