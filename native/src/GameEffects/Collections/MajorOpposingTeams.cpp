@@ -10,7 +10,7 @@
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/Memory/Allocator.inl"
 #include "GameEffects/TypeInfo.hpp"
-#include <algorithm>
+#include "ASL/StdLib/Sort.inl"
 
 namespace GameEffects::Collections {
 
@@ -38,11 +38,11 @@ bool MajorOpposingTeams::GetItems(ModifierObjectReferenceList& items) {
     items.reserve(players.size());
     for (const auto* player : players) {
         const auto team = player->GetTeam();
-        if (team == m_eTeam) continue;
-        if (!player->IsAlive()) continue;
-        items.push_back(MakeObject(team));
+        if (player->IsAlive()) {
+            if (team != m_eTeam) items.emplace_back(MakeObject(team));
+        }
     }
-    std::sort(items.begin(), items.end());
+    ASL::StdLib::Sort::sort(items.begin(), items.end());
     items.erase(std::unique(items.begin(), items.end()), items.end());
     return true;
 }
