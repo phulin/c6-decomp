@@ -2,6 +2,7 @@
 #include "GameCore/Rules/Appeal/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/PlotCoord.hpp"
+#include "Platform/Memory.hpp"
 #include "Serialization/IStream.inl"
 #include "Serialization/OStream.hpp"
 
@@ -18,7 +19,11 @@ static Instance* ms_pkInstance = nullptr;
 
 // Linux XP2 RVA 0x2bd3460
 IInstance* Create() {
-    if (!ms_pkInstance) ms_pkInstance = new Instance;
+    if (!ms_pkInstance) {
+        ms_pkInstance = new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Rules_Appeal.cpp",
+            42, 51, 0) Instance;
+    }
     return ms_pkInstance;
 }
 
@@ -26,7 +31,11 @@ IInstance* Create() {
 Instance& Get() { return *ms_pkInstance; }
 
 // Linux XP2 RVA 0x2bd34f0
-bool Instance::IsKindOf(uint type) const { return !type || type == 0x997e7b28; }
+bool Instance::IsKindOf(uint type) const {
+    if (type == 0x997e7b28) return true;
+    if (!type) return true;
+    return false;
+}
 
 // Linux XP2 RVA 0x2bd3510
 bool Instance::IsFinalKindOf(uint type) const { return type == 0x997e7b28; }
