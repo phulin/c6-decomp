@@ -6,9 +6,12 @@
 #include "GameCore/Player/Influence.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/Technology.hpp"
+#include "GameCore/Definition/Quest.hpp"
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Boost/Manager.hpp"
 #include "GameCore/Quests/Logic/TriggerTechBoost.inl"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Functions.inl"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Techs.hpp"
@@ -17,8 +20,55 @@
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 #include "fastdelegate/MakeDelegate.inl"
+#include "Localization/String.hpp"
+
+namespace Localization {
+String Lookup(const char * key);
+}
+
+template <typename T>
+Localization::String & operator<<(Localization::String & text, T value);
 
 namespace GameCore::Quests::Logic {
+
+// Linux XP2 RVA 0x2c99710
+void TriggerTechBoost::GetName(const Quests::QuestData & kQuestData, String::Basic & sText) const {
+    sText = "";
+    const auto * quest = Definitions::GetQuestDefinitions().Find(
+        Utilities::MakeHash(TriggerTechBoost::GetTypeName()));
+    if (quest && quest->GetInstanceName()) {
+        const auto * technology = Definitions::GetTechnologyDefinitions().At(kQuestData.m_iPrimaryParameter);
+        if (technology) {
+            Localization::String text = Localization::Lookup(quest->GetInstanceName());
+            text << technology->GetName();
+            sText = text.toUTF8();
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2c99800
+void TriggerTechBoost::GetDescription(const Quests::QuestData & kQuestData, String::Basic & sText) const {
+    sText = "";
+    const auto * quest = Definitions::GetQuestDefinitions().Find(
+        Utilities::MakeHash(TriggerTechBoost::GetTypeName()));
+    if (quest && quest->GetInstanceDescription()) {
+        const auto * technology = Definitions::GetTechnologyDefinitions().At(kQuestData.m_iPrimaryParameter);
+        if (technology) {
+            Localization::String text = Localization::Lookup(quest->GetInstanceDescription());
+            text << technology->GetName();
+            sText = text.toUTF8();
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2c998f0
+void TriggerTechBoost::SubscribeToSignals_Impl() {
+    auto * signals = &Context::Globals::GetGame()->GetSignals();
+    m_OnTechnologyResearched = signals->OnTechnologyResearched.Subscribe(
+        Message::Slot(this, &TriggerTechBoost::OnTechnologyResearched));
+    m_OnTechnologyBoosted = signals->OnTechnologyBoostTriggered.Subscribe(
+        Message::Slot(this, &TriggerTechBoost::OnTechnologyBoosted));
+}
 
 // Linux XP2 RVA 0x2c99d00
 void TriggerTechBoost::CancelQuest_Impl(GameCore::Quests::QuestData &) {}
