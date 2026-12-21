@@ -11,8 +11,12 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/ReligionData.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameEffects/ArgumentProcessor.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -21,6 +25,18 @@ const char * PlayerFoundedReligionWithBelief::GetTypeName() { return "REQUIREMEN
 
 // Linux XP2 RVA 0x237f1e0
 void PlayerFoundedReligionWithBelief::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x237f1f0
+bool PlayerFoundedReligionWithBelief::OnInitialize(const GameEffects::RequirementParameters& parameters) {
+    GameEffects::ArgumentProcessor args(parameters);
+    m_BeliefType = GameCore::BeliefTypes(args.GetDefinitionIndex(
+        "BeliefType", GameCore::Definitions::GetBeliefDefinitions(), UINT32_MAX));
+    m_OnBeliefAddedToReligion = parameters.GameEffects.GetSignals().OnBeliefAddedToReligion.Subscribe(
+        [this](GameCore::PlayerTypes ePlayer, GameCore::ReligionTypes eReligion, GameCore::BeliefTypes eBelief) {
+            OnBeliefAddedToReligion(ePlayer, eReligion, eBelief);
+        });
+    return true;
+}
 
 // Linux XP2 RVA 0x237f300
 // Linux XP2 RVA 0x237f360
@@ -40,6 +56,12 @@ RequirementState PlayerFoundedReligionWithBelief::Test() {
     for (auto belief : religion->m_Beliefs)
         if (belief == m_BeliefType) return RequirementState::Met;
     return RequirementState::NotMet;
+}
+
+// Linux XP2 RVA 0x237f440
+void PlayerFoundedReligionWithBelief::OnBeliefAddedToReligion(
+    GameCore::PlayerTypes, GameCore::ReligionTypes, GameCore::BeliefTypes eBelief) {
+    if (eBelief == m_BeliefType) Invalidate();
 }
 
 } // namespace GameEffects::Requirements
