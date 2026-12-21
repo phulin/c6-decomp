@@ -95,6 +95,12 @@ factory (`0x2327e00`), the collection and effect parameter constructors
 comparison objects include these definitions when used. That lets Clang
 derive which calls can throw and which can change the argument vector.
 
+Requirement sources that construct an `ArgumentProcessor` also include
+`GameEffects/ArgumentProcessor.cpp` for comparison. The constructor and
+its callers share `_GameEffects_XP2_All.cpp` (see `0x2326200` and
+`0x237f470`). Clang can then select the same constructor entry point as
+XP2, even when the library exports separate PLT entries for both variants.
+
 XP2 likewise compiled the history listener callbacks and their shared
 lookups in `Game_History_MomentHandlers.cpp`. The comparison builds for
 history files calling `Listen` include `IHistoricMomentDispatcher.cpp`
