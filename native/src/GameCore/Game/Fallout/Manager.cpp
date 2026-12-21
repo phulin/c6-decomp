@@ -58,8 +58,8 @@ void Manager::Reset() {
 
 // Linux XP2 RVA 0x29a8830
 void Manager::UpdateNuclearReactorStatus() {
-    for (auto& reactor : m_aNuclearReactors)
-        reactor.iBuildingAge = static_cast<int>(reactor.iBuildingAge + 1u);
+    for (auto it = m_aNuclearReactors.begin(); it != m_aNuclearReactors.end(); ++it)
+        it->iBuildingAge = static_cast<int>(it->iBuildingAge + 1u);
 }
 
 // Linux XP2 RVA 0x29a89f0
@@ -87,16 +87,16 @@ void Manager::RemoveNuclearReactor(int plot) {
 // Linux XP2 RVA 0x29a8ed0
 bool Manager::HasNuclearReactor(int plot) const {
     if (plot < 0) return false;
-    for (const auto& reactor : m_aNuclearReactors)
-        if (reactor.iPlotIndex == plot) return true;
+    for (auto it = m_aNuclearReactors.begin(); it != m_aNuclearReactors.end(); ++it)
+        if (it->iPlotIndex == plot) return true;
     return false;
 }
 
 // Linux XP2 RVA 0x29a90b0
 int Manager::GetReactorAge(int plot) const {
     if (plot < 0) return 0;
-    for (const auto& reactor : m_aNuclearReactors)
-        if (reactor.iPlotIndex == plot) return reactor.iBuildingAge;
+    for (auto it = m_aNuclearReactors.begin(); it != m_aNuclearReactors.end(); ++it)
+        if (it->iPlotIndex == plot) return it->iBuildingAge;
     return 0;
 }
 
@@ -104,10 +104,13 @@ int Manager::GetReactorAge(int plot) const {
 int Manager::GetReactorAge(const City::Instance* city) const {
     if (!city) return 0;
     const auto& buildings = city->GetBuildings();
-    for (const auto* building : Definitions::GetBuildingDefinitions()) {
-        const auto* xp2 = Definitions::GetBuilding_XP2Definitions().Find(building->GetTypeHash());
+    const auto& definitions = Definitions::GetBuildingDefinitions();
+    auto it = definitions.begin();
+    const auto end = definitions.end();
+    for (; it != end; ++it) {
+        const auto* xp2 = Definitions::GetBuilding_XP2Definitions().Find((*it)->GetTypeHash());
         if (!xp2 || !xp2->IsNuclearReactor()) continue;
-        const int plot = buildings.GetBuildingLocation(static_cast<BuildingTypes>(building->GetCollectionIndex()));
+        const int plot = buildings.GetBuildingLocation(static_cast<BuildingTypes>((*it)->GetCollectionIndex()));
         if (plot >= 0) return GetReactorAge(plot);
     }
     return 0;
@@ -116,9 +119,9 @@ int Manager::GetReactorAge(const City::Instance* city) const {
 // Linux XP2 RVA 0x29a9c20
 void Manager::SetReactorAccidentTurn(int plot, int turn) {
     if (plot < 0) return;
-    for (auto& reactor : m_aNuclearReactors) {
-        if (reactor.iPlotIndex == plot) {
-            reactor.iLastAccidentTurn = turn;
+    for (auto it = m_aNuclearReactors.begin(); it != m_aNuclearReactors.end(); ++it) {
+        if (it->iPlotIndex == plot) {
+            it->iLastAccidentTurn = turn;
             return;
         }
     }
@@ -212,8 +215,9 @@ bool Manager::AddFallout(int plot, int turns) {
     Context::Globals::GetGame()->GetSignals().FalloutChanged.Dispatch(location, turns, prevent);
     Reporting::Event::Send(Reporting::Event::Type(0x8e5e1e95u), location, turns, prevent);
     const auto& visibility = Map::GetInstance().GetPlayerVisibility().GetVisibility(Context::Globals::GetLocalObserver());
-    if (visibility.GetRevealedState(tile->GetIndex()) == RevealedState::VISIBLE)
-        Reporting::Event::Send(Reporting::Event::Type(0x8cbda9f3u), tile->GetLocation(), 2);
+    const auto state = visibility.GetRevealedState(tile->GetIndex());
+    if (state == RevealedState::VISIBLE)
+        Reporting::Event::Send(Reporting::Event::Type(0x8cbda9f3u), tile->GetLocation(), static_cast<int>(state));
     return true;
 }
 
@@ -242,9 +246,9 @@ void Manager::SetFalloutPreventsWork(int plot, bool prevent) {
 // Linux XP2 RVA 0x29a8f30
 void Manager::ResetReactorAge(int plot) {
     if (plot < 0) return;
-    for (auto& reactor : m_aNuclearReactors) {
-        if (reactor.iPlotIndex != plot) continue;
-        reactor.iBuildingAge = 0;
+    for (auto it = m_aNuclearReactors.begin(); it != m_aNuclearReactors.end(); ++it) {
+        if (it->iPlotIndex != plot) continue;
+        it->iBuildingAge = 0;
         if (const auto* tile = Context::Globals::GetMap()->GetPlot(plot)) {
             for (const auto* xp2 : Definitions::GetBuilding_XP2Definitions()) {
                 if (!xp2->IsNuclearReactor()) continue;
@@ -272,24 +276,49 @@ void Manager::SendNotification(const City::Instance* city, const PlotCoord& loca
     const int turn = Game::GetInstance().GetCurrentGameTurn();
     if (!city || !definition) return;
     Localization::String message, summary;
-    const auto notify = [&](unsigned hash, const char* messageKey, const char* summaryKey) {
-        message = static_cast<const Localization::String&>(Localization::Lookup(messageKey));
-        summary = static_cast<const Localization::String&>(Localization::Lookup(summaryKey));
+    if (definition->GetSeverity() == 0) {
+        message = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_NUCLEAR_ACCIDENT_SEV0_MESSAGE"));
+        summary = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_NUCLEAR_ACCIDENT_SEV0_SUMMARY"));
         summary << city->GetName();
         summary << tiles;
         summary << population;
         summary << units;
-        for (const auto* player : Player::Manager::GetInstance().GetAliveMajors()) {
-            if (player->GetVisibility().IsRevealed(location))
-                Reporting::Notification::Send(player->GetID(), Reporting::Notification::Type(hash), location, message, summary);
+        const auto& players = Player::Manager::GetInstance().GetAliveMajors();
+        auto player = players.begin();
+        const auto playerEnd = players.end();
+        for (; player != playerEnd; ++player) {
+            if ((*player)->GetVisibility().IsRevealed(location))
+                Reporting::Notification::Send((*player)->GetID(), Reporting::Notification::Type(0x68aaa411u), location, message, summary);
         }
-    };
-    if (definition->GetSeverity() == 0)
-        notify(0x68aaa411u, "LOC_NOTIFICATION_NUCLEAR_ACCIDENT_SEV0_MESSAGE", "LOC_NOTIFICATION_NUCLEAR_ACCIDENT_SEV0_SUMMARY");
-    else if (definition->GetSeverity() == 1)
-        notify(0x1fad9487u, "LOC_NOTIFICATION_NUCLEAR_ACCIDENT_SEV1_MESSAGE", "LOC_NOTIFICATION_NUCLEAR_ACCIDENT_SEV1_SUMMARY");
-    else if (definition->GetSeverity() == 2)
-        notify(0x86a4c53du, "LOC_NOTIFICATION_NUCLEAR_ACCIDENT_SEV2_MESSAGE", "LOC_NOTIFICATION_NUCLEAR_ACCIDENT_SEV2_SUMMARY");
+    } else if (definition->GetSeverity() == 1) {
+        message = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_NUCLEAR_ACCIDENT_SEV1_MESSAGE"));
+        summary = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_NUCLEAR_ACCIDENT_SEV1_SUMMARY"));
+        summary << city->GetName();
+        summary << tiles;
+        summary << population;
+        summary << units;
+        const auto& players = Player::Manager::GetInstance().GetAliveMajors();
+        auto player = players.begin();
+        const auto playerEnd = players.end();
+        for (; player != playerEnd; ++player) {
+            if ((*player)->GetVisibility().IsRevealed(location))
+                Reporting::Notification::Send((*player)->GetID(), Reporting::Notification::Type(0x1fad9487u), location, message, summary);
+        }
+    } else if (definition->GetSeverity() == 2) {
+        message = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_NUCLEAR_ACCIDENT_SEV2_MESSAGE"));
+        summary = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_NUCLEAR_ACCIDENT_SEV2_SUMMARY"));
+        summary << city->GetName();
+        summary << tiles;
+        summary << population;
+        summary << units;
+        const auto& players = Player::Manager::GetInstance().GetAliveMajors();
+        auto player = players.begin();
+        const auto playerEnd = players.end();
+        for (; player != playerEnd; ++player) {
+            if ((*player)->GetVisibility().IsRevealed(location))
+                Reporting::Notification::Send((*player)->GetID(), Reporting::Notification::Type(0x86a4c53du), location, message, summary);
+        }
+    }
     if (auto* log = Context::Globals::GetLogging()->GetLogFile(0x139cb572u)) {
         ::String::Basic text;
         text.Reserve(128);
