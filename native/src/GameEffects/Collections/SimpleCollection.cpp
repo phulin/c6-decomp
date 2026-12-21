@@ -50,7 +50,8 @@ bool SimpleCollection::GetMetaDataValue(const std::string&, ModifierObjectRefere
 
 // Linux XP2 RVA 0x2327240
 bool SimpleCollection::References(const ModifierObjectReference& object) const {
-    return object->GetInstanceId() == m_Owner->GetInstanceId();
+    const auto objectId = object->GetInstanceId();
+    return m_Owner->GetInstanceId() == objectId;
 }
 
 // Linux XP2 RVA 0x2327270
