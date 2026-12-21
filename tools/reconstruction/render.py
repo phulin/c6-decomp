@@ -290,6 +290,7 @@ def _render(record, records, problems, parents, anonymous):
     # DWARF preserves access levels but omits the friendship that lets
     # these callers use their collaborators' nonpublic members.
     friends = {
+        "GameCore::District::Instance": [("Combat", "0x291cb60")],
         "GameCore::Unit::Archaeology": [("GameCore::Cache::Unit::Archaeology", "0x27fccc0")],
         "GameCore::City::Citizens": [("GameCore::Cache::City::Citizens", "0x2710420")],
         "GameCore::Cache::Map::Player::Visibility::Instance": [("Manager", "0x27f5710")],
