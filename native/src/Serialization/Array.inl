@@ -40,6 +40,25 @@ bool ReadIndexHashArray(IStream& in, T* values, const Collection& definitions) {
     return true;
 }
 
+// Linux XP2 RVA 0x1ff7480
+// Linux XP2 RVA 0x2a55ae0
+// Linux XP2 RVA 0x2b78e70
+template<class T, class C, const C& (*F)()>
+OStream& operator<<(OStream& out, const GameCore::IndexList<T, C, F, void>& list) {
+    WriteIndexHashArray(out, list.get().data(), F());
+    return out;
+}
+
+// Linux XP2 RVA 0x1ff7100
+// Linux XP2 RVA 0x2a55a90
+// Linux XP2 RVA 0x2b78e00
+template<class T, class C, const C& (*F)()>
+IStream& operator>>(IStream& in, GameCore::IndexList<T, C, F, void>& list) {
+    list.Reset();
+    ReadIndexHashArray(in, list.edit().data(), F());
+    return in;
+}
+
 // Linux XP2 template Serialization.ReadIndexHashArrayVersioned
 template<class T, class Default, class Collection>
 bool ReadIndexHashArrayVersioned(IStream& in, T* values, const Collection& definitions,
@@ -53,18 +72,19 @@ bool ReadIndexHashArrayVersioned(IStream& in, T* values, const Collection& defin
 template<class T, class Default>
 int ReadArrayVersioned(IStream& in, T* values, std::size_t capacity,
                        int version, int&& required, Default fallback) {
-    if (version < required) {
-        for (std::size_t i = 0; i < capacity; ++i) values[i] = fallback;
-        return static_cast<int>(capacity);
-    }
     uint count;
-    in >> count;
-    for (uint i = 0; i < count; ++i) {
-        if (i < capacity) {
-            in >> values[i];
-        } else {
-            T discarded;
-            in >> discarded;
+    if (version < required) {
+        for (uint i = 0; i < capacity; ++i) values[i] = fallback;
+        count = static_cast<uint>(capacity);
+    } else {
+        in >> count;
+        for (uint i = 0; i < count; ++i) {
+            if (i < capacity) {
+                in >> values[i];
+            } else {
+                T discarded;
+                in >> discarded;
+            }
         }
     }
     return static_cast<int>(count);

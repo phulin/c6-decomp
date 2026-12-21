@@ -5,6 +5,7 @@
 #include "GameCore/AI/BehaviorTree/DataTypes.hpp"
 #include "GameCore/City/Operations/Types/TypeHash.hpp"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/IndexList.inl"
 #include "GameCore/Types/Functions.inl"
 #include "GameCore/PlayerTypes.hpp"
 #include "Serialization/Array.inl"
@@ -138,6 +139,26 @@ void records() {
     assert(!in.OutstandingRequests() && in.GetSizeLeft() == 0);
 }
 
+using Catalog = GameCore::Definition::DefinitionCollectionWithTypeIndex<Row>;
+Catalog yields;
+const Catalog& yieldDefinitions() { return yields; }
+
+void indexLists() {
+    yields.push_back(new Row{high, 0, "A", nullptr, nullptr});
+    yields.push_back(new Row{2047, 1, "B", nullptr, nullptr});
+    GameCore::IndexList<GameCore::FixedPoint, Catalog, yieldDefinitions, void> values;
+    values.Reset();
+    values[0].SetRaw(-325);
+    values[1].SetRaw(400);
+    Output out;
+    assert(&(out << values) == &out);
+    assert((out.words == std::vector<uint>{2, high, uint(-325), 2047, 400}));
+    // Restore by hash, consume unrecognized values and clear absent ones.
+    Input in{2, 2047, 123, 9999, 456};
+    assert(&(in >> values) == &in && in.cursor == 5);
+    assert(values[0].GetRaw() == 0 && values[1].GetRaw() == 123);
+}
+
 void arrays() {
     int values[]{-4, 5, 6};
     Output out;
@@ -173,6 +194,7 @@ int main() {
     scalar();
     records();
     arrays();
+    indexLists();
 
     rows.push_back(new Row{high, 1, "LATEST", nullptr, nullptr});
     assert(Serialization::HashToIndex(high, rows) == 1);

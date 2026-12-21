@@ -102,6 +102,27 @@ class MigrationTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 list(stream_helpers(root, {}))
 
+    def test_stream_helpers_select_only_direct_index_list_operands(self):
+        with TemporaryDirectory() as work:
+            root = Path(work)
+            args = "int, Rows, &GameCore::Definitions::GetRows"
+            operand = f"GameCore::IndexList<{args}, void>"
+            rows = []
+            for op, stream, cv in ((">>", "IStream", ""), ("<<", "OStream", "const ")):
+                stream = "Serialization::" + stream
+                name = f"operator{op}<{args}>"
+                decl = f"{stream} & {name}({stream} & s, {cv}{operand} & values);"
+                rows.append(dict(name="Serialization::" + name, decl=decl, rvas=[1]))
+                nested = decl.replace(operand, f"Vector<{operand}>")
+                rows.append(dict(name=f"Serialization::operator{op}<{operand}>", decl=nested, rvas=[2]))
+            (root / "free-functions.jsonl").write_text("".join(json.dumps(row) + "\n" for row in rows))
+            (_, source), = stream_helpers(root, {})
+            self.assertIn('#include "GameCore/IndexList.inl"', source)
+            self.assertIn('#include "GameCore/Definitions/Functions.hpp"', source)
+            self.assertEqual(source.count("template "), 2)
+            for row in rows[::2]:
+                self.assertIn("template " + row["decl"], source)
+
     def test_factory_instance(self):
         with TemporaryDirectory() as work:
             root = Path(work)
