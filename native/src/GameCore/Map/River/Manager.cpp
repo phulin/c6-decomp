@@ -1,7 +1,7 @@
+#include "FAutoVariableAccess.inl"
 #include "Serialization/FieldStreams.inl"
 #include "GameCore/Map/River/Manager.hpp"
 #include "GameCore/Game/Instance.hpp"
-#include "FAutoVariableAccess.inl"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Building.hpp"

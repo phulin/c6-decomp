@@ -1,3 +1,4 @@
+#include "FAutoVariableAccess.inl"
 #include "GameCore/Game/DiplomaticDeals.inl"
 #include "GameCore/Game/GrievanceLogItem.hpp"
 
