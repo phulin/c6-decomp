@@ -7,10 +7,15 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/ICityInterface.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/City/BuildQueueNode.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/RequirementParameters.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -28,6 +33,17 @@ const char* CityIsProducingProject::GetTypeName() {
     return "REQUIREMENT_CITY_IS_PRODUCING_PROJECT";
 }
 
+// Linux XP2 RVA 0x23774f0
+bool CityIsProducingProject::OnInitialize(const GameEffects::RequirementParameters& parameters) {
+    GameEffects::ArgumentProcessor args(parameters);
+    m_OnTurnBeginsHandle = parameters.GameEffects.GetSignals().OnPlayerTurnStarted.Subscribe(
+        // Linux XP2 RVA 0x23fed00
+        [this](const GameCore::Player::Instance* player) {
+            OnTurnBegins(player->GetID());
+        });
+    return true;
+}
+
 // Linux XP2 RVA 0x2377640
 RequirementState CityIsProducingProject::Test() {
     const auto* view = GetSubject()->QueryInterface<ICityInterface>();
@@ -37,6 +53,12 @@ RequirementState CityIsProducingProject::Test() {
         city->GetBuildQueue().Front()->GetProjectType() != GameCore::ProjectTypes(-1))
         return RequirementState::Met;
     return RequirementState::NotMet;
+}
+
+// Linux XP2 RVA 0x23776b0
+void CityIsProducingProject::OnTurnBegins(GameCore::PlayerTypes player) {
+    const auto* view = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (view && view->GetPlayerId() == player) Invalidate();
 }
 
 } // namespace GameEffects::Requirements
