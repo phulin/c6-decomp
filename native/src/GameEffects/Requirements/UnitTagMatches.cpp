@@ -1,17 +1,25 @@
 #include "GameEffects/Requirements/UnitTagMatches.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Congress/Manager.hpp"
+#include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Tag/Repository.hpp"
 #include "GameCore/Unit/HealthModifiers.hpp"
+#include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Operations/Fortify.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Instance.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameEffects/IProposedCombatInterface.hpp"
+#include "GameEffects/IUnitInterface.hpp"
 #include "GameEffects/ProposedCombat.hpp"
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/Requirements/UnitHasPromotion.hpp"
@@ -25,5 +33,46 @@ const char * UnitTagMatches::GetTypeName() { return "REQUIREMENT_UNIT_TAG_MATCHE
 
 // Linux XP2 RVA 0x23986e0
 void UnitTagMatches::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23986f0
+bool UnitTagMatches::OnInitialize(const GameEffects::RequirementParameters & parameters) {
+    GameEffects::ArgumentProcessor arguments(parameters);
+    const auto tag = arguments.GetStringValue("Tag", "");
+    if (tag.empty()) return false;
+
+    const auto & subject = GetSubject();
+    const auto * unitInterface = subject->TryQueryInterface<GameEffects::IUnitInterface>();
+    const GameCore::Unit::Instance * unit = nullptr;
+    if (unitInterface) {
+        unit = unitInterface->GetUnit();
+        if (!unit) return false;
+    } else {
+        const auto * playerInterface =
+            GetContext()->TryQueryInterface<GameEffects::IPlayerInterface>();
+        const auto * combatInterface =
+            subject->TryQueryInterface<GameEffects::IProposedCombatInterface>();
+        if (!playerInterface || !combatInterface) return false;
+
+        const auto * player = playerInterface->GetPlayer();
+        const auto * combat = combatInterface->GetCombat();
+        unit = combat->PlayerIsAttacking(player->GetID())
+            ? combat->AttackingUnit
+            : combat->DefendingUnit;
+        if (!unit) return false;
+    }
+
+    const auto * definition = GameCore::Definitions::GetUnitDefinitions().At(
+        static_cast<uint32_t>(unit->GetType()));
+    auto state = GameEffects::RequirementState::NeverMet;
+    if (definition) {
+        const auto typeHash = definition->GetTypeHash();
+        const auto * tags = GameCore::Context::Globals::GetTags();
+        state = tags->HasTag(typeHash, tag)
+            ? GameEffects::RequirementState::AlwaysMet
+            : GameEffects::RequirementState::NeverMet;
+    }
+    SetState(state);
+    return true;
+}
 
 } // namespace GameEffects::Requirements
