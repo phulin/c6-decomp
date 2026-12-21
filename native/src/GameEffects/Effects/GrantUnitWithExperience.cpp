@@ -1,12 +1,23 @@
 #include "FixedPointT.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/GrantUnitWithExperience.hpp"
+#include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definition/UnitAbility.hpp"
 #include "GameCore/Definition/UnitPromotion.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/Stats.hpp"
+#include "GameCore/Player/Units.hpp"
+#include "GameCore/PlotCoord.hpp"
+#include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Experience.hpp"
+#include "GameCore/Unit/IInstance.hpp"
+#include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Upgrade/Manager.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
@@ -45,6 +56,33 @@ bool GrantUnitWithExperience::Initialize(const GameEffects::EffectParameters & p
     m_Experience = args.GetNumericValue("Experience", 0).AsInt();
     m_UnitType = GameCore::UnitTypes(args.GetDefinitionIndex("UnitType", GameCore::Definitions::GetUnitDefinitions(), UINT32_MAX));
     m_UniqueOverride = args.GetBooleanValue("UniqueOverride", false);
+    return true;
+}
+
+// Linux XP2 RVA 0x236ea50
+bool GrantUnitWithExperience::Apply(GameEffects::UnitReference object) {
+    GameCore::UnitTypes unitType = m_UnitType;
+    GameCore::Player::Instance & player = GameCore::Context::Globals::GetPlayer(object->GetOwner());
+    if (object->GetOwner() != GameCore::PlayerTypes::NO_PLAYER && m_UniqueOverride) {
+        unitType = player.GetUnits().GetBuildUnit(m_UnitType);
+    }
+
+    GameCore::Definitions::GetUnitDefinitions().Find(static_cast<uint32_t>(m_UnitType));
+    const GameCore::PlotCoord location = object->GetPlot()->GetLocation();
+    if (location.IsValid()) {
+        GameCore::Unit::Instance * unit = GameCore::Unit::Manager::Edit().InitUnit(&player, unitType, location);
+        if (unit != nullptr) {
+            if (m_Experience >= 0) {
+                unit->EditExperience().ChangeExperience(m_Experience);
+            } else {
+                const int experienceNeeded = unit->GetExperience().GetExperienceForNextLevel()
+                    - unit->GetExperience().GetExperiencePoints();
+                unit->EditExperience().ChangeExperience(experienceNeeded);
+            }
+            GameCore::Context::Globals::GetGame()->GetSignals().OnUnitInitialized.Dispatch(unit, nullptr);
+            player.EditStats().UnitConstructed(unit);
+        }
+    }
     return true;
 }
 
