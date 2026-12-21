@@ -211,19 +211,24 @@ void Espionage::RemoveEspionageBonus(UnitOperationTypes eOperation, bool bOffens
     EspionageBonusList previous;
     previous = m_aEspionageBonuses;
     m_aEspionageBonuses.clear();
-    for (auto bonus : previous) {
+    for (auto it = previous.begin(); it != previous.end(); ++it) {
+        const auto& bonus = *it;
         if (bonus.m_eOperationType == operation && bonus.m_bOffensive == bOffensive) {
-            bonus.m_iAmount -= iAmount;
-            if (!bonus.m_iAmount) continue;
+            const auto amount = bonus.m_iAmount - iAmount;
+            if (!amount) continue;
+            const EspionageBonus updated{operation, bOffensive, amount};
+            m_aEspionageBonuses.push_back(updated);
+        } else {
+            m_aEspionageBonuses.push_back(bonus);
         }
-        m_aEspionageBonuses.push_back(bonus);
     }
 }
 
 // Linux XP2 RVA 0x2c16240
 int Espionage::GetEspionageBonus(UnitOperationTypes eOperation, bool bOffensive) const {
     const auto operation = Types::GetIndex(eOperation);
-    for (const auto& bonus : m_aEspionageBonuses) {
+    for (auto it = m_aEspionageBonuses.begin(); it != m_aEspionageBonuses.end(); ++it) {
+        const auto& bonus = *it;
         if (bonus.m_eOperationType == operation && bonus.m_bOffensive == bOffensive) return bonus.m_iAmount;
     }
     return 0;
@@ -248,12 +253,16 @@ void Espionage::RemoveEspionageTimeReduction(UnitOperationTypes eOperation, int 
     EspionageTimeReductionList previous;
     previous = m_aEspionageTimeReductions;
     m_aEspionageTimeReductions.clear();
-    for (auto entry : previous) {
+    for (auto it = previous.begin(); it != previous.end(); ++it) {
+        const auto& entry = *it;
         if (entry.m_eOperationType == operation) {
-            entry.m_iReductionPercent -= iReductionPercent;
-            if (!entry.m_iReductionPercent) continue;
+            const auto reduction = entry.m_iReductionPercent - iReductionPercent;
+            if (!reduction) continue;
+            const EspionageTimeReduction updated{operation, reduction};
+            m_aEspionageTimeReductions.push_back(updated);
+        } else {
+            m_aEspionageTimeReductions.push_back(entry);
         }
-        m_aEspionageTimeReductions.push_back(entry);
     }
 }
 
@@ -261,8 +270,10 @@ void Espionage::RemoveEspionageTimeReduction(UnitOperationTypes eOperation, int 
 int Espionage::GetEspionageTimeReduction(UnitOperationTypes eOperation) const {
     const auto operation = Types::GetIndex(eOperation);
     // XP2 advances on equality at 0x2c16475.
-    for (const auto& entry : m_aEspionageTimeReductions) {
-        if (entry.m_eOperationType != operation) return entry.m_iReductionPercent;
+    for (auto it = m_aEspionageTimeReductions.begin(); it != m_aEspionageTimeReductions.end(); ++it) {
+        const auto& entry = *it;
+        if (entry.m_eOperationType == operation) continue;
+        return entry.m_iReductionPercent;
     }
     return 0;
 }
