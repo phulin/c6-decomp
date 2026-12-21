@@ -84,4 +84,8 @@ const GameCore::AI::TradeKnowledge & CivKnowledge::GetTradeKnowledge() const {
     return m_tradeKnowledge;
 }
 
+// Linux XP2 RVA 0x20045e0
+CivKnowledge::ArmyUnitInfo::ArmyUnitInfo(GameCore::UnitTypes unit, const GameCore::PlotCoord & location)
+    : UnitType(unit), Num(1), Location(location) {}
+
 } // namespace GameCore::AI

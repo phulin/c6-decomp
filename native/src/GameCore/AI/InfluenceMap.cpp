@@ -1,3 +1,4 @@
+#include "GameCore/Map/Instance.hpp"
 #include "GameCore/AI/InfluenceMap.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/AI/Planning/Instance.hpp"
@@ -31,6 +32,11 @@ namespace GameCore::AI {
 // Linux XP2 RVA 0x2140fe0
 InfluenceMap::~InfluenceMap() {
     Uninitialize();
+}
+
+// Linux XP2 RVA 0x2141db0
+int InfluenceMap::GetInfluence(const GameCore::PlotCoord & plot) const {
+    return GetInfluence(Context::Globals::GetMap()->GetPlotIndex(plot));
 }
 
 } // namespace GameCore::AI

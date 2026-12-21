@@ -1,3 +1,4 @@
+#include "GameCore/Player/ComponentID.hpp"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/GENERALIZEDASSIGNMENT_ALGORITHM/Functions.hpp"
@@ -82,10 +83,6 @@ void Religious::SetFavoredReligion(GameCore::ReligionTypes rel) {
     m_favoredReligion.edit() = rel;
 }
 
-} // namespace GameCore::AI
-
-namespace GameCore::AI {
-
 // Linux XP2 RVA 0x2171ea0
 void Religious::InitializeBeliefAnalyzers() {
     const auto count = Context::Globals::GetContext() && Context::Globals::GetDefinitions()
@@ -103,3 +100,24 @@ bool GameCore::AI::Religious::IsReligionComplete() const { return m_isReligionCo
 
 // Linux XP2 RVA 0x20ddec0
 GameCore::ReligionTypes GameCore::AI::Religious::GetFavoredReligion() const { return m_favoredReligion.get(); }
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x21738a0
+GameCore::PlayerTypes Religious::GetOwner() const {
+    return m_player->GetID();
+}
+
+// Linux XP2 RVA 0x2172c40
+void Religious::InitializeArchive() {
+    m_syncArchive.SetID(m_player->IsParticipant()
+        ? Player::ComponentID{m_player->GetID(), 0, Player::ComponentID::AI_RELIGION}.GetBits()
+        : UINT32_MAX);
+}
+
+// Linux XP2 RVA 0x2174c80
+void Religious::OnReligionFounded(GameCore::PlayerTypes founder, GameCore::ReligionTypes religion) {
+    if (founder == m_player->GetID()) m_favoredReligion = religion;
+}
+
+} // namespace GameCore::AI

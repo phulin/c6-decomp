@@ -1,3 +1,4 @@
+#include "GameCore/Player/Manager.hpp"
 #include "GameCore/AI/Operation/OperationEvaluator.hpp"
 #include "Data/TypedVariantManager.hpp"
 #include "GameCore/AI/CityBuild.hpp"
@@ -47,3 +48,27 @@ const GameCore::PlotCoord & GameCore::AI::Operation::OperationEvaluator::GetTarg
 
 // Linux XP2 RVA 0x214ed40
 const GameCore::PlotCoord & GameCore::AI::Operation::OperationEvaluator::GetRally() const { return m_rally; }
+
+namespace GameCore::AI::Operation {
+
+// Linux XP2 RVA 0x216fee0
+void OperationEvaluator::Initialize(const GameCore::AI::Operation::OperationDef & op, GameCore::PlayerTypes enemy) {
+    m_operation = &op;
+    m_enemy = Player::Manager::GetInstance().GetValidPlayer(enemy);
+    m_isValid = false;
+    m_operationBackupId = UINT32_MAX;
+}
+
+// Linux XP2 RVA 0x216ff20
+void OperationEvaluator::SetBackupTargetSearch(const GameCore::PlotCoord & searchFrom, int searchStrength, GameCore::AI::Operation::Operation * op) {
+    m_searchPoint = searchFrom;
+    m_combatStrength = searchStrength;
+    m_operationBackupId = op->GetControlId();
+}
+
+// Linux XP2 RVA 0x2171420
+GameCore::PlayerTypes OperationEvaluator::GetEnemy() const {
+    return m_enemy ? m_enemy->GetID() : PlayerTypes::NO_PLAYER;
+}
+
+} // namespace GameCore::AI::Operation

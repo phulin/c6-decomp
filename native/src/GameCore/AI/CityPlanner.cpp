@@ -1,3 +1,4 @@
+#include "GameCore/Context/Globals.hpp"
 #include "GameCore/AI/CityPlanner.hpp"
 #include "AutoVariableString.hpp"
 #include "GameAttribute.hpp"
@@ -90,3 +91,19 @@ void CityPlanner::ChangeExpansionScore(int delta) {
 
 // Linux XP2 RVA 0x21135a0
 GameCore::AI::CityPlanner::CityEvaluation & GameCore::AI::CityPlanner::GetSettlePreferences() { return m_settlePreferences; }
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x211ef30
+void CityPlanner::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
+    auto& wondersHandler = Context::Globals::GetGame()->GetGlobalAi().GetWondersHandler();
+    auto& districtsHandler = Context::Globals::GetGame()->GetGlobalAi().GetDistrictsHandler();
+    auto& citySpecializationHandler = Context::Globals::GetGame()->GetGlobalAi().GetCitySpecializationHandler();
+    auto& citySiteHandler = Context::Globals::GetGame()->GetGlobalAi().GetCitySiteHandler();
+    wondersHandler.ExecuteAgendaQuery(m_wonderPreferences, agenda, m_player->GetHandicap());
+    districtsHandler.ExecuteAgendaQuery(m_districtPreferences, agenda, m_player->GetHandicap());
+    citySpecializationHandler.ExecuteAgendaQuery(m_defaultCitySpecializationOffsets, agenda, m_player->GetHandicap());
+    citySiteHandler.ExecuteAgendaQuery(m_settlePreferences, agenda, m_player->GetHandicap());
+}
+
+} // namespace GameCore::AI

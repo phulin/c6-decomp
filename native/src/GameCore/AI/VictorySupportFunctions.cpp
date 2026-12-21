@@ -1,3 +1,4 @@
+#include "GameCore/Player/Cities.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/AI/VictorySupportFunctions.hpp"
 #include "GameCore/AI/CityBuild.hpp"
@@ -45,5 +46,20 @@ namespace GameCore::AI {
 
 // Linux XP2 RVA 0x21d9ee0
 VictorySupportFunctions::VictorySupportFunctions() = default;
+
+// Linux XP2 RVA 0x21db850
+bool VictorySupportFunctions::FewCities(const GameCore::Player::Instance & player, int threshold, const char *) {
+    return static_cast<int>(player.GetCities().GetCount()) <= threshold;
+}
+
+// Linux XP2 RVA 0x21dbb50
+bool VictorySupportFunctions::HandicapBelow(const GameCore::Player::Instance & player, int threshold, const char *) {
+    return static_cast<int>(player.GetHandicap()) <= threshold;
+}
+
+// Linux XP2 RVA 0x21dbc90
+bool VictorySupportFunctions::IsNotMajorCiv(const GameCore::Player::Instance & player, int threshold, const char *) {
+    return !player.IsMajor();
+}
 
 } // namespace GameCore::AI

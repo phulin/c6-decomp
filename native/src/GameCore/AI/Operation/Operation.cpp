@@ -1,3 +1,7 @@
+#include "GameCore/AI/DistrictDefenses.hpp"
+#include "GameCore/AI/CityKnowledge.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "Types/Vector.inl"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/AI/Operation/Operation.hpp"
 #include "AutoVariableString.hpp"
@@ -85,3 +89,41 @@ int GameCore::AI::Operation::Operation::GetCombatStrength() const { return m_opS
 
 // Linux XP2 RVA 0x2702cf0
 int GameCore::AI::Operation::Operation::GetTargetStrength() const { return m_targetStrength.get(); }
+
+namespace GameCore::AI::Operation {
+
+// Linux XP2 RVA 0x215c8c0
+void Operation::InitArchive() {
+    const Player::ComponentID key{m_player ? m_player->GetID() : PlayerTypes::NO_PLAYER, m_controlId.get(), Player::ComponentID::AI_OPERATION};
+    m_syncArchive.SetID(key.GetBits());
+}
+
+// Linux XP2 RVA 0x206dfc0
+const GameCore::PlotCoord & Operation::GetTargetPoint() const {
+    return m_target.get().Location;
+}
+
+// Linux XP2 RVA 0x2702c80
+bool Operation::HasBackupTarget() const {
+    return m_backupTarget.get().Location.IsValid() && m_backupTarget.get().TargetType == m_target.get().TargetType;
+}
+
+// Linux XP2 RVA 0x2163c80
+void Operation::ClearBackupTarget() {
+    m_backupTarget.edit().Enemy = PlayerTypes{-1};
+    m_backupTarget.edit().Location = PlotCoord{};
+    m_backupTarget.edit().Rally = PlotCoord{};
+    m_backupTarget.edit().TargetType = AiTargetType{-1};
+}
+
+// Linux XP2 RVA 0x2162610
+void Operation::SetTargetAndRallyPoints(const GameCore::PlotCoord & target, const GameCore::PlotCoord & rally) {
+    m_target.edit().Location = target;
+    m_rallyPoint = rally;
+    for (auto& team : m_teams.edit()) {
+        team.SetRallyPoint(m_rallyPoint.get());
+        team.SetTargetPoint(m_target.get().Location);
+    }
+}
+
+} // namespace GameCore::AI::Operation

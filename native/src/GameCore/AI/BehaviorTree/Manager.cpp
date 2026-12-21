@@ -1,3 +1,5 @@
+#include "GameCore/Player/ComponentID.hpp"
+#include "RecycledIDContainer.inl"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "FAutoArchive.hpp"
@@ -73,3 +75,25 @@ bool Manager::DestroyBehaviorTree(FAutoArchiveHeader & destroyArchive) {
 
 // Linux XP2 RVA 0x26b8430
 const GameCore::AI::BehaviorTree::Blackboard & GameCore::AI::BehaviorTree::Manager::GetBlackboard() const { return m_blackboard.get(); }
+
+namespace GameCore::AI::BehaviorTree {
+
+// Linux XP2 RVA 0x26e5350
+void Manager::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
+    auto& handler = Context::Globals::GetGame()->GetGlobalAi().GetTriggeredTreesHandler();
+    handler.ExecuteAgendaQuery(m_triggeredTrees, agenda, m_player->GetHandicap());
+}
+
+// Linux XP2 RVA 0x26e4860
+void Manager::InitializeArchive() {
+    const Player::ComponentID id{m_player->GetID(), 0, Player::ComponentID::AI_BEHAVIORTREE_MANAGER};
+    m_syncArchive.SetID(id.GetBits());
+    m_syncArchive.getHeader().SetPriority(3);
+}
+
+// Linux XP2 RVA 0x26e5300
+void Manager::OnPlayerConnectionChange(GameCore::PlayerTypes player) {
+    if (player == m_player->GetID() && m_player->IsHuman()) m_behaviorTrees.Destroy();
+}
+
+} // namespace GameCore::AI::BehaviorTree

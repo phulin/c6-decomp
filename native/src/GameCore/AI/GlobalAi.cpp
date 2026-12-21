@@ -362,10 +362,6 @@ GameCore::AI::MayhemTracker & GlobalAi::GetMayhemTracker() {
     return m_mayhemTracker.edit();
 }
 
-} // namespace GameCore::AI
-
-namespace GameCore::AI {
-
 // Linux XP2 RVA 0x20f6760
 GlobalAi::~GlobalAi() = default;
 
@@ -376,3 +372,19 @@ GameCore::AI::GameEffectAnalyzer & GameCore::AI::GlobalAi::GetEffectAnalyzer() {
 
 // Linux XP2 RVA 0x1fe4270
 GameCore::AI::Lists::Handler<::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII> > & GameCore::AI::GlobalAi::GetCityEventHandler() { return m_cityTriggersQuery; }
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x20fb0d0
+bool GlobalAi::HasAiPersonality(const GameCore::Player::Instance * player) {
+    return player->IsBarbarian() || player->WasEverAlive();
+}
+
+// Linux XP2 RVA 0x20f8560
+void GlobalAi::OnPlayerIntroduced(const GameCore::Player::Instance * pkPlayer, GameCore::PlayerIntroductionTypes) {
+    if (!pkPlayer) return;
+    m_espionageManager.OnPlayerIntroduced(pkPlayer->GetID());
+    m_religiousManager.OnPlayerIntroduced(pkPlayer->GetID());
+}
+
+} // namespace GameCore::AI

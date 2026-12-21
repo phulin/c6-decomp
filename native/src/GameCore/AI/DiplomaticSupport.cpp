@@ -1,3 +1,4 @@
+#include "GameCore/Player/Influence.hpp"
 #include "GameCore/Types/Functions.hpp"
 #include "GameCore/AI/DiplomaticSupport.hpp"
 #include "GameCore/AI/DiplomaticTransition.hpp"
@@ -36,5 +37,25 @@ namespace GameCore::AI {
 
 // Linux XP2 RVA 0x209ac00
 DiplomaticSupport::DiplomaticSupport() = default;
+
+// Linux XP2 RVA 0x209b870
+bool DiplomaticSupport::AtWar(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & opponent) {
+    return owner.IsAtWarWith(opponent.GetID());
+}
+
+// Linux XP2 RVA 0x209b890
+bool DiplomaticSupport::AtPeace(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & opponent) {
+    return !owner.IsAtWarWith(opponent.GetID());
+}
+
+// Linux XP2 RVA 0x209be80
+bool DiplomaticSupport::HasMaxInfluence(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & opponent) {
+    return opponent.GetInfluence().GetSuzerain() == owner.GetID();
+}
+
+// Linux XP2 RVA 0x209beb0
+bool DiplomaticSupport::NotMaxInfluence(const GameCore::Player::Instance & owner, const GameCore::Player::Instance & opponent) {
+    return opponent.GetInfluence().GetSuzerain() != owner.GetID();
+}
 
 } // namespace GameCore::AI

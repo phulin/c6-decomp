@@ -1,3 +1,5 @@
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/AI/CityBuild.hpp"
 #include "FAutoArchive.hpp"
@@ -85,3 +87,21 @@ int GameCore::AI::CityBuild::DefendersNeeded() const { return m_defendersNeeded.
 
 // Linux XP2 RVA 0x1fde5b0
 void GameCore::AI::CityBuild::DoTurnDeactivate(GameCore::AI::Control::ControlPriority) {}
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x1fd81c0
+void CityBuild::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
+    auto& player = Player::Manager::GetInstance().GetPlayer(m_pCity->GetOwner());
+    auto& handler = Context::Globals::GetGame()->GetGlobalAi().GetCityEventHandler();
+    handler.ExecuteAgendaQuery(m_eventHandles.edit(), agenda, player.GetHandicap());
+}
+
+// Linux XP2 RVA 0x1fe08f0
+void CityBuild::AssignDefender(GameCore::Unit::Instance * defender) {
+    defender->SetAiController(UINT32_MAX);
+    defender->SetAIType(UnitAITypes::UNITAI_DEFENDER);
+    defender->SetBarbarianTribeIndex(int(m_pCity->GetID()));
+}
+
+} // namespace GameCore::AI

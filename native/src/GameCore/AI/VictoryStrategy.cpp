@@ -1,3 +1,4 @@
+#include "GameCore/ParentPtr.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/AI/VictoryStrategy.hpp"
 #include "AutoVariableString.hpp"
@@ -86,6 +87,12 @@ bool VictoryStrategy::IsPursuingStrategy(int iStrategyIndex) const {
     const auto& strategies = Definitions::GetStrategyDefinitions();
     return iStrategyIndex >= 0 && unsigned(iStrategyIndex) < strategies.GetCount() &&
            unsigned(iStrategyIndex) < m_pursuingStrategies.size() && m_pursuingStrategies[iStrategyIndex];
+}
+
+// Linux XP2 RVA 0x21d9e40
+void VictoryStrategy::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
+    auto& handler = Context::Globals::GetGame()->GetGlobalAi().GetVictoryStrategyHandler();
+    handler.ExecuteAgendaQuery(m_extraStrategyConditions, agenda, m_player->GetHandicap());
 }
 
 } // namespace GameCore::AI

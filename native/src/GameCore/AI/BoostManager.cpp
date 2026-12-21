@@ -32,4 +32,10 @@ void BoostManager::Uninitialize() {
     m_player = nullptr;
 }
 
+// Linux XP2 RVA 0x1fc9970
+void BoostManager::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
+    auto& handler = Context::Globals::GetGame()->GetGlobalAi().GetTechBoostHandler();
+    handler.ExecuteAgendaQuery(m_supportFunctions, agenda, m_player->GetHandicap());
+}
+
 } // namespace GameCore::AI

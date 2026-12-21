@@ -1,3 +1,4 @@
+#include "GameCore/Context/Globals.hpp"
 #include "GameCore/AI/MilitaryDefense.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Player/Instance.hpp"
@@ -39,6 +40,14 @@ bool MilitaryDefense::IsType(GameCore::AI::MilitaryDefense::DefenseType defType)
 // Linux XP2 RVA 0x2159a60
 GameCore::IDType MilitaryDefense::GetId() const {
     return m_subject;
+}
+
+// Linux XP2 RVA 0x2146660
+void MilitaryDefense::Initialize(const GameCore::City::Instance * city) {
+    m_player = &Context::Globals::GetPlayer(city->GetOwner());
+    m_subject = city->GetID();
+    m_type = DefenseType::CITY;
+    m_desiredNumUnits = 1;
 }
 
 } // namespace GameCore::AI

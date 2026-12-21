@@ -1,3 +1,6 @@
+#include "FAutoVariableAccess.inl"
+#include "GameCore/IndexList.inl"
+#include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/AI/Research.hpp"
@@ -103,5 +106,39 @@ namespace GameCore::AI {
 
 // Linux XP2 RVA 0x2184fa0
 Research::~Research() = default;
+
+// Linux XP2 RVA 0x2187200
+void Research::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
+    auto& handler = Context::Globals::GetGame()->GetGlobalAi().GetTechsHandler();
+    handler.ExecuteAgendaQuery(m_favoredTechs.edit().edit(), agenda, m_pPlayer->GetHandicap());
+    m_boostManager.edit().AddPlayerAgenda(agenda);
+}
+
+// Linux XP2 RVA 0x2186b40
+GameCore::PlayerTypes Research::GetOwner() const {
+    return m_pPlayer->GetID();
+}
+
+// Linux XP2 RVA 0x2186d70
+GameCore::TechTypes Research::GetCurrentResearch() const {
+    return m_pPlayer->GetTechs().GetResearchingTech();
+}
+
+// Linux XP2 RVA 0x2186db0
+bool Research::HasTech(GameCore::TechTypes tech) const {
+    return m_pPlayer->GetTechs().HasTech(tech);
+}
+
+// Linux XP2 RVA 0x2187040
+bool Research::HasTechBoostFor(GameCore::TechTypes tech) const {
+    return m_pPlayer->GetTechs().HasBoostBeenTriggered(tech);
+}
+
+// Linux XP2 RVA 0x2185100
+void Research::InitArchive() {
+    m_syncArchive.SetID(m_pPlayer->IsParticipant()
+        ? Player::ComponentID{m_pPlayer->GetID(), 0, Player::ComponentID::AI_RESEARCH}.GetBits()
+        : UINT32_MAX);
+}
 
 } // namespace GameCore::AI

@@ -1,3 +1,5 @@
+#include "GameCore/ParentPtr.inl"
+#include "GameCore/Player/ComponentID.hpp"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/AI/CultureAi.hpp"
 #include "GameCore/AI/CityBuild.hpp"
@@ -134,3 +136,27 @@ bool CultureAi::HasAnalyzedCivicTree() const {
 
 // Linux XP2 RVA 0x213d030
 const ::Types::Vector<GameCore::AI::RockBandAnalysis, ::Types::LinearAlloc::Default<1, 0> > & GameCore::AI::CultureAi::GetRockBandDestinations() const { return m_rockbandAnalyzers.get(); }
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x2031100
+void CultureAi::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
+    auto& civics = Context::Globals::GetGame()->GetGlobalAi().GetCivicsHandler();
+    auto& policies = Context::Globals::GetGame()->GetGlobalAi().GetPoliciesHandler();
+    auto& resolutions = Context::Globals::GetGame()->GetGlobalAi().GetResolutionHandler();
+    auto& discussions = Context::Globals::GetGame()->GetGlobalAi().GetDiscussionHandler();
+    civics.ExecuteAgendaQuery(m_favoredCivics.edit(), agenda, m_player->GetHandicap());
+    policies.ExecuteAgendaQuery(m_favoredPolicies.edit(), agenda, m_player->GetHandicap());
+    resolutions.ExecuteAgendaQuery(m_favoredResolutions.edit(), agenda, m_player->GetHandicap());
+    discussions.ExecuteAgendaQuery(m_favoredDiscussions.edit(), agenda, m_player->GetHandicap());
+    m_boostManager.edit().AddPlayerAgenda(agenda);
+}
+
+// Linux XP2 RVA 0x20292f0
+void CultureAi::InitArchive() {
+    m_syncArchive.SetID(m_player->IsParticipant()
+        ? Player::ComponentID{m_player->GetID(), 0, Player::ComponentID::AI_CULTURE}.GetBits()
+        : UINT32_MAX);
+}
+
+} // namespace GameCore::AI

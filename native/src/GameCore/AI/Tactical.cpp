@@ -1,3 +1,5 @@
+#include "FAutoVariableAccess.inl"
+#include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/AI/Tactical.hpp"
 #include "GameCore/AI/AiTarget.hpp"
 #include "GameCore/AI/CombatOrders.hpp"
@@ -60,6 +62,20 @@ void Tactical::PlotChaseTargetMoves() {
 void Tactical::RemoveUnitFromTurnList(GameCore::IDType unit) {
     if (std::find(m_CurrentTurnUnits.begin(), m_CurrentTurnUnits.end(), unit) != m_CurrentTurnUnits.end())
         m_usedUnits.push_back(unit);
+}
+
+// Linux XP2 RVA 0x2196310
+void Tactical::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
+    m_prioritizedMoves.edit().Modify(agenda, MoveListType::TACTICAL_MOVE_LIST,
+                                    m_pPlayer->GetHandicap());
+    m_prioritizedMoves.edit().Update();
+}
+
+// Linux XP2 RVA 0x2195e90
+void Tactical::InitArchive() {
+    m_syncArchive.SetID(m_pPlayer->IsParticipant()
+        ? Player::ComponentID{m_pPlayer->GetID(), 0, Player::ComponentID::AI_TACTICAL}.GetBits()
+        : UINT32_MAX);
 }
 
 } // namespace GameCore::AI

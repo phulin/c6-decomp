@@ -1,3 +1,5 @@
+#include "FAutoVariableAccess.inl"
+#include "Types/Vector.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/AI/Economic.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
@@ -79,5 +81,26 @@ namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20a3b80
 Economic::~Economic() = default;
+
+// Linux XP2 RVA 0x20a42d0
+void Economic::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
+    auto& handler = Context::Globals::GetGame()->GetGlobalAi().GetSavingsHandler();
+    handler.ExecuteAgendaQuery(m_savingWeights.edit(), agenda, m_player->GetHandicap());
+    unsigned total = 0;
+    for (int weight : m_savingWeights.get()) total += static_cast<unsigned>(weight);
+    m_totalSavingWeight = static_cast<int>(total);
+}
+
+// Linux XP2 RVA 0x20a5a60
+GameCore::PlayerTypes Economic::GetOwner() const {
+    return m_player->GetID();
+}
+
+// Linux XP2 RVA 0x20a3f70
+void Economic::InitArchive() {
+    m_syncArchive.SetID(m_player->IsParticipant()
+        ? Player::ComponentID{m_player->GetID(), 0, Player::ComponentID::AI_ECONOMIC}.GetBits()
+        : UINT32_MAX);
+}
 
 } // namespace GameCore::AI
