@@ -89,6 +89,18 @@ calling `GameEffects.GetSignals()`, the comparison build also includes
 These comparison objects overlap and must remain separate from the linked
 library build.
 
+The same GameEffects compilation unit contains the dynamic modifier
+factory (`0x2327e00`), the collection and effect parameter constructors
+(`0x241b730`, `0x241b760`), and type metadata (`0x233ccc0`). Factory
+comparison objects include these definitions when used. That lets Clang
+derive which calls can throw and which can change the argument vector.
+
+XP2 likewise compiled the history listener callbacks and their shared
+lookups in `Game_History_MomentHandlers.cpp`. The comparison builds for
+history files calling `Listen` include `IHistoricMomentDispatcher.cpp`
+so Clang sees which operations use their receiver (see `0x29e1760` and
+`0x29ea130`). The native archive still links each definition only once.
+
 When several local objects share a symbol such as `ms_InstancePool`,
 the matcher uses the caller's DWARF compilation unit to select the
 corresponding ELF file symbol. Ambiguous references remain unresolved.
