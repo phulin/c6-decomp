@@ -58,7 +58,7 @@ void PlayerUnitCombatResults::OnCombatOccurred(const GameCore::Combat::Results& 
     const auto* defender = results.GetUnit(GameCore::Combat::MEMBER_DEFENDER);
     if ((attacker && attacker->GetOwner() == m_OwningPlayer) ||
         (defender && defender->GetOwner() == m_OwningPlayer))
-        AddItem(MakeObject(&results));
+        SimpleCollection::AddItem(MakeObject(&results));
 }
 
 } // namespace GameEffects::Collections
