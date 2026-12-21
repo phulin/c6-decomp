@@ -111,12 +111,18 @@ void Religion::ChangeNumExtraPromotions(int iDelta) {
 }
 
 // Linux XP2 RVA 0x28c2bf0
-Religion::Religion()
-    : m_eMajorityReligion(ReligionTypes::NO_RELIGION),
-      m_ePreviousRealReligion(ReligionTypes::NO_RELIGION), m_eNextReligion(ReligionTypes::NO_RELIGION),
-      m_iTurnsToNextReligion(0), m_iPressureModifier(0), m_iReligiousCombatBonus(0),
-      m_iExtraReligiousHeal(0), m_bReligionIgnorePressure(false), m_bReligionIgnoreCombat(false),
-      m_iNumExtraPromotions(0) {}
+Religion::Religion() {
+    m_eMajorityReligion = ReligionTypes::NO_RELIGION;
+    m_ePreviousRealReligion = ReligionTypes::NO_RELIGION;
+    m_eNextReligion = ReligionTypes::NO_RELIGION;
+    m_iTurnsToNextReligion = 0;
+    m_iPressureModifier = 0;
+    m_iReligiousCombatBonus = 0;
+    m_iExtraReligiousHeal = 0;
+    m_bReligionIgnorePressure = false;
+    m_bReligionIgnoreCombat = false;
+    m_iNumExtraPromotions = 0;
+}
 
 // Linux XP2 RVA 0x28c2c50
 Religion::~Religion() = default;
