@@ -36,9 +36,7 @@ const char* OpenBorders::GetTypeName() {
 // Linux XP2 RVA 0x237ae80
 bool OpenBorders::OnInitialize(const GameEffects::RequirementParameters& parameters) {
     GameEffects::ArgumentProcessor argumentProcessor(parameters);
-    eastl::basic_string_view<char> gracePeriodName("GracePeriod");
-    FixedPointT<8> defaultGracePeriod(0);
-    m_gracePeriod = argumentProcessor.GetNumericValue(gracePeriodName, defaultGracePeriod).AsInt();
+    m_gracePeriod = argumentProcessor.GetNumericValue("GracePeriod", FixedPointT<8>(0)).AsInt();
 
     auto* contextInterface = GetContext()->QueryInterface<GameEffects::IPlayerInterface>();
     const int owner = contextInterface ? static_cast<int>(contextInterface->GetPlayer()->GetID()) : -1;
@@ -64,21 +62,18 @@ bool OpenBorders::OnInitialize(const GameEffects::RequirementParameters& paramet
 GameEffects::RequirementState OpenBorders::Test() {
     auto* contextInterface = GetContext()->QueryInterface<GameEffects::IPlayerInterface>();
     auto* subjectInterface = GetSubject()->QueryInterface<GameEffects::IPlayerInterface>();
-    auto result = GameEffects::RequirementState::NotMet;
     if (contextInterface && subjectInterface) {
         const auto* context = contextInterface->GetPlayer();
         const auto* subject = subjectInterface->GetPlayer();
         GameCore::Context::Globals::GetMap();
         context->GetID();
-        result = GameEffects::RequirementState::Met;
-        if (context->GetDiplomacy().HasOpenBordersFrom(subject->GetID())) return result;
-        if (m_gracePeriod <= 0) return result;
-        const auto elapsed = context->GetDiplomacy().GetTurnsSinceOpenBordersEnded(subject->GetID());
-        if (elapsed >= 0) {
-            if (elapsed >= m_gracePeriod) result = GameEffects::RequirementState::NotMet;
+        if (context->GetDiplomacy().HasOpenBordersFrom(subject->GetID())) return RequirementState::Met;
+        if (m_gracePeriod > 0) {
+            const auto elapsed = context->GetDiplomacy().GetTurnsSinceOpenBordersEnded(subject->GetID());
+            if (elapsed >= 0 && elapsed < m_gracePeriod) return RequirementState::Met;
         }
     }
-    return result;
+    return RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x237b2c0
