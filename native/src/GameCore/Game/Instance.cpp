@@ -251,11 +251,6 @@ const GameEffects::Instance * Instance::GetGameEffects() const {
     return m_GameEffects.get();
 }
 
-// Linux XP2 RVA 0x24212c0
-::Data::TypedVariantMap & Instance::EditDynamicProperties() {
-    return m_kProperties.edit();
-}
-
 // Linux XP2 RVA 0x2661590
 const GameCore::Context::Instance & Instance::GetParent() const {
     return *m_pkParent;

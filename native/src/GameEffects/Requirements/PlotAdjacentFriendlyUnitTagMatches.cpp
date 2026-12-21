@@ -6,7 +6,7 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
-#include "GameCore/Map/UnitContainer.hpp"
+#include "GameCore/Map/UnitContainer.inl"
 #include "GameCore/Unit/CManager.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Player/ComponentID.hpp"

@@ -42,9 +42,6 @@ namespace GameCore { extern int NUM_YIELD_TYPES; }
 
 namespace GameCore::District {
 
-// Linux XP2 RVA 0x2420e20
-::Data::TypedVariantMap & Instance::EditDynamicProperties() { return m_kProperties.edit(); }
-
 // Linux XP2 RVA 0x28bcfc0
 FAutoArchive & Instance::GetAutoArchive() {
     return m_syncArchive;

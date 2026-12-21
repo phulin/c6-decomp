@@ -67,11 +67,6 @@ Game::Instance & Manager::EditParent() {
     return static_cast<Game::Instance&>(*m_pkParent);
 }
 
-// Linux XP2 RVA 0x2c958b0
-eastl::vector<QuestData, eastl::allocator> & Manager::GetCurrentQuestData() {
-    return m_vCurrentQuestData.edit();
-}
-
 // Linux XP2 RVA 0x26a7400
 void Manager::Reset() {
     m_iNumQuestsEverAssigned = 0;

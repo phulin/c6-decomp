@@ -8,7 +8,7 @@
 #include "GameCore/Quests/Logic/ClearBarbarianCamp.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/PlotCoord.hpp"
-#include "GameCore/Quests/Manager.hpp"
+#include "GameCore/Quests/Manager.inl"
 #include "GameCore/Quests/QuestData.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "Serialization/IStream.hpp"

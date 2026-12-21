@@ -20,7 +20,7 @@
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlotInterface.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
-#include "GameCore/Map/UnitContainer.hpp"
+#include "GameCore/Map/UnitContainer.inl"
 #include "GameCore/Unit/CManager.hpp"
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Player/Instance.hpp"

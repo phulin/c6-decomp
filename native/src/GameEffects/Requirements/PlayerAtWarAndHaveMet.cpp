@@ -2,7 +2,7 @@
 #include "GameCore/Diplomacy/Deal/Item/Agreements.hpp"
 #include "GameCore/Emergency/Manager.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
-#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/Diplomacy.inl"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Processor.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
