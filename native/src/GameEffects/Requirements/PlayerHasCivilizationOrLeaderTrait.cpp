@@ -23,9 +23,6 @@ const char * PlayerHasCivilizationOrLeaderTrait::GetTypeName() { return "REQUIRE
 // Linux XP2 RVA 0x2380280
 void PlayerHasCivilizationOrLeaderTrait::GetTypeInfo(GameEffects::TypeInfo &) {}
 
-// Linux XP2 RVA 0x2380320
-PlayerHasCivilizationOrLeaderTrait::~PlayerHasCivilizationOrLeaderTrait() = default;
-
 // Linux XP2 RVA 0x2380290
 bool PlayerHasCivilizationOrLeaderTrait::OnInitialize(const GameEffects::RequirementParameters & parameters) {
     // GetStringValue returns a temporary. Borrow the same value from the retained definition.
