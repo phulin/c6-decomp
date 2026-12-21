@@ -41,8 +41,8 @@ class RenderTest(unittest.TestCase):
             self.assertIn(name + "() = default;", header)
             self.assertNotIn("= default;", self.draw(record("Other::" + name, ctor)))
 
-    def test_provider_destructors_preserve_addressed_definitions(self):
-        for name in ("TextProvider", "MetaDataProvider", "DatabaseUtility"):
+    def test_trivial_destructors_preserve_addressed_definitions(self):
+        for name in ("TextProvider", "MetaDataProvider", "DatabaseUtility", "ModifierFlags"):
             owner = "GameEffects::" + name
             destructor = member("method", "~" + name, f"~{name}();")
             self.assertIn(f"~{name}() = default;", self.draw(record(owner, destructor)))

@@ -2,7 +2,19 @@
 
 #include "MSVC2012.hpp"
 
+#include "Types/BitwiseHash.inl"
+
+#include <string>
+
 namespace std::MSVC2012 {
+
+template<>
+struct hash<std::string> {
+    // Linux XP2 RVA 0x20ead40
+    size_t operator()(const std::string& key) const {
+        return Detail::_Hash_seq(reinterpret_cast<const unsigned char*>(key.data()), key.size());
+    }
+};
 
 // XP2 0x2439500, 0x2439570. A pair of inclusive endpoints per bucket.
 template<class M, class A>

@@ -490,6 +490,12 @@ def _render(record, records, problems, parents, anonymous):
             problems.append(dict(name=owner, reason="inferred Lua instance error flag default",
                                  witness="0x2ca2f60, 0x2ca2fb0"))
             decl = decl.replace("bool bErrorOnFail", "bool bErrorOnFail = true")
+        # ModifierFlags holds four bits. The SimpleModifierDefinition
+        # constructors clean up strings and arguments but never the flags.
+        if owner == "GameEffects::ModifierFlags" and not addresses and decl == "~ModifierFlags();":
+            problems.append(dict(name=owner, reason="inferred trivial flags destructor",
+                                 witness="0x233b160, 0x233b240"))
+            decl = "~ModifierFlags() = default;"
         # These providers store references only. Their owner emits no calls
         # to destroy them, even when construction of another member fails.
         if (owner in {"GameEffects::DatabaseUtility", "GameEffects::MetaDataProvider",
