@@ -6,8 +6,11 @@
 #include "GameCore/Player/Culture.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Player/Instance.hpp"
 
 // Linux XP2 RVA 0x236bdb0
 bool GameEffects::Effects::GrantPlayerRandomCivic::SupportsRemove() const {
@@ -15,6 +18,15 @@ bool GameEffects::Effects::GrantPlayerRandomCivic::SupportsRemove() const {
 }
 
 namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x236bd70
+bool GrantPlayerRandomCivic::Apply(const GameEffects::ModifierObjectReference & object, int) {
+    auto* subject = object->QueryInterface<GameEffects::IPlayerInterface>();
+    auto* player = subject ? subject->EditPlayer() : nullptr;
+    if (!player) return false;
+    player->EditCulture().GrantRandomCivics(m_Amount);
+    return true;
+}
 
 // Linux XP2 RVA 0x236bcd0
 const char * GrantPlayerRandomCivic::GetTypeName() { return "EFFECT_GRANT_PLAYER_RANDOM_CIVIC"; }
