@@ -25,11 +25,16 @@
 #include "GameCore/Unit/Upgrade/Manager.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Commands {
 
 // Linux XP2 RVA 0x2d8f990
-GameCore::Unit::Commands::Promote * Promote::Create() { return new Promote(); }
+GameCore::Unit::Commands::Promote * Promote::Create() {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Promote.cpp",
+        24, 51, 0) Promote();
+}
 
 // Linux XP2 RVA 0x2d8fa50
 bool Promote::ClassParameters::Read(const ::Data::TypedVariantMap& kParameters) {
@@ -50,7 +55,9 @@ Promote::Promote() {
 
 // Linux XP2 RVA 0x2d8ff70
 SharedParameters::InstanceRef Promote::MakeParameters() const {
-    return SharedParameters::InstanceRef(new ClassParameters());
+    return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Promote.cpp",
+        182, 51, 0) ClassParameters());
 }
 
 // Linux XP2 RVA 0x2d8fa80

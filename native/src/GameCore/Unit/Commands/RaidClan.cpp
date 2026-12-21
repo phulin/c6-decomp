@@ -5,6 +5,7 @@
 #include "GameCore/Unit/Commands/Types/TypeHash.hpp"
 #include "GameCore/Unit/Commands/Request.hpp"
 #include "GameCore/Unit/Commands/Manager.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Commands {
 
@@ -15,7 +16,9 @@ void RaidClan::Register() {
 
 // Linux XP2 RVA 0x2d90500
 RaidClan* RaidClan::Create() {
-    return new RaidClan();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_RaidClan.cpp",
+        32, 51, 0) RaidClan();
 }
 
 // Linux XP2 RVA 0x2d90c40

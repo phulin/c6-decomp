@@ -3,6 +3,7 @@
 #include "GameCore/SharedParameters/SingleUnit.hpp"
 #include "GameCore/Unit/Commands/Types/TypeHash.hpp"
 #include "GameCore/Unit/Commands/Manager.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Commands {
 
@@ -13,7 +14,9 @@ void EnterFormation::Register() {
 
 // Linux XP2 RVA 0x2d82930
 EnterFormation* EnterFormation::Create() {
-    return new EnterFormation();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Formation.cpp",
+        25, 51, 0) EnterFormation();
 }
 
 // Linux XP2 RVA 0x2d82990
@@ -23,7 +26,9 @@ EnterFormation::EnterFormation() {
 
 // Linux XP2 RVA 0x2d830d0
 SharedParameters::InstanceRef EnterFormation::MakeParameters() const {
-    return SharedParameters::InstanceRef(new ClassParameters());
+    return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Formation.cpp",
+        217, 51, 0) ClassParameters());
 }
 
 // Linux XP2 RVA 0x2d82970

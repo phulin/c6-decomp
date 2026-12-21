@@ -21,11 +21,16 @@
 #include "GameCore/Unit/Operations/MakeTradeRoute.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Upgrade/Manager.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Commands {
 
 // Linux XP2 RVA 0x2d920e0
-GameCore::Unit::Commands::Wake * Wake::Create() { return new Wake(); }
+GameCore::Unit::Commands::Wake * Wake::Create() {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Wake.cpp",
+        17, 51, 0) Wake();
+}
 
 // Linux XP2 RVA 0x2d92060
 void Wake::Register() {

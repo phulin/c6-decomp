@@ -2,6 +2,7 @@
 #include "GameCore/Unit/Commands/Request.hpp"
 #include "GameCore/Unit/Commands/Types/TypeHash.hpp"
 #include "GameCore/Unit/Commands/Manager.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Commands {
 
@@ -12,7 +13,9 @@ void HarvestWonder::Register() {
 
 // Linux XP2 RVA 0x2d835b0
 HarvestWonder* HarvestWonder::Create() {
-    return new HarvestWonder();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_HarvestWonder.cpp",
+        28, 51, 0) HarvestWonder();
 }
 
 // Linux XP2 RVA 0x2d835f0

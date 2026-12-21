@@ -2,6 +2,7 @@
 #include "GameCore/Unit/Commands/Request.hpp"
 #include "GameCore/Unit/Commands/Types/TypeHash.hpp"
 #include "GameCore/Unit/Commands/Manager.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Commands {
 
@@ -12,7 +13,9 @@ void ActivateGreatPerson::Register() {
 
 // Linux XP2 RVA 0x2d7c1e0
 ActivateGreatPerson* ActivateGreatPerson::Create() {
-    return new ActivateGreatPerson();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_ActivateGreatPerson.cpp",
+        38, 51, 0) ActivateGreatPerson();
 }
 
 // Linux XP2 RVA 0x2d7c220

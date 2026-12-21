@@ -2,6 +2,7 @@
 #include "GameCore/Unit/Commands/Request.hpp"
 #include "GameCore/Unit/Commands/Types/TypeHash.hpp"
 #include "GameCore/Unit/Commands/Manager.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Commands {
 
@@ -12,7 +13,9 @@ void DistrictProduction::Register() {
 
 // Linux XP2 RVA 0x2d801b0
 DistrictProduction* DistrictProduction::Create() {
-    return new DistrictProduction();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_DistrictProduction.cpp",
+        29, 51, 0) DistrictProduction();
 }
 
 // Linux XP2 RVA 0x2d801f0

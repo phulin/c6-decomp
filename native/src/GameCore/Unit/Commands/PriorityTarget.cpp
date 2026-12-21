@@ -3,6 +3,7 @@
 #include "GameCore/SharedParameters/SingleLocation.hpp"
 #include "GameCore/Unit/Commands/Types/TypeHash.hpp"
 #include "GameCore/Unit/Commands/Manager.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Commands {
 
@@ -13,7 +14,9 @@ void PriorityTarget::Register() {
 
 // Linux XP2 RVA 0x2d8ea90
 PriorityTarget* PriorityTarget::Create() {
-    return new PriorityTarget();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/UnitCommands/Unit_Commands_PriorityTarget.cpp",
+        31, 51, 0) PriorityTarget();
 }
 
 // Linux XP2 RVA 0x2d8ead0
@@ -23,7 +26,9 @@ PriorityTarget::PriorityTarget() {
 
 // Linux XP2 RVA 0x2d8f120
 SharedParameters::InstanceRef PriorityTarget::MakeParameters() const {
-    return SharedParameters::InstanceRef(new ClassParameters());
+    return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/UnitCommands/Unit_Commands_PriorityTarget.cpp",
+        185, 51, 0) ClassParameters());
 }
 
 // Linux XP2 RVA 0x2d8f0d0

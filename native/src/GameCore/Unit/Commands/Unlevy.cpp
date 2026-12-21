@@ -2,6 +2,7 @@
 #include "GameCore/Unit/Commands/Request.hpp"
 #include "GameCore/Unit/Commands/Types/TypeHash.hpp"
 #include "GameCore/Unit/Commands/Manager.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Commands {
 
@@ -12,7 +13,9 @@ void Unlevy::Register() {
 
 // Linux XP2 RVA 0x2d91580
 Unlevy* Unlevy::Create() {
-    return new Unlevy();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Unlevy.cpp",
+        26, 51, 0) Unlevy();
 }
 
 // Linux XP2 RVA 0x2d915e0

@@ -12,11 +12,16 @@
 #include "GameCore/Unit/Instance.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Commands {
 
 // Linux XP2 RVA 0x2d8ca30
-GameCore::Unit::Commands::NameUnit * NameUnit::Create() { return new NameUnit(); }
+GameCore::Unit::Commands::NameUnit * NameUnit::Create() {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_NameUnit.cpp",
+        24, 51, 0) NameUnit();
+}
 
 // Linux XP2 RVA 0x2d8c9b0
 void NameUnit::Register() {
@@ -30,7 +35,9 @@ NameUnit::NameUnit() {
 
 // Linux XP2 RVA 0x2d8cdb0
 SharedParameters::InstanceRef NameUnit::MakeParameters() const {
-    return SharedParameters::InstanceRef(new ClassParameters());
+    return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_NameUnit.cpp",
+        156, 51, 0) ClassParameters());
 }
 
 // Linux XP2 RVA 0x2d8caf0

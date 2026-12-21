@@ -22,11 +22,16 @@
 #include "GameCore/Unit/Operations/MakeTradeRoute.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Upgrade/Manager.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Commands {
 
 // Linux XP2 RVA 0x2d7eff0
-GameCore::Unit::Commands::Cancel * Cancel::Create() { return new Cancel(); }
+GameCore::Unit::Commands::Cancel * Cancel::Create() {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Cancel.cpp",
+        16, 51, 0) Cancel();
+}
 
 // Linux XP2 RVA 0x2d7ef70
 void Cancel::Register() {
