@@ -15,16 +15,17 @@ SquareGridPolicyX_OptionalWrapX::SquareGridPolicyX_OptionalWrapX()
 
 // Linux XP2 RVA 0x2d083a0
 HEXVec_i SquareGridPolicyX_OptionalWrapX::ToHexFromGrid(FGXInt2 pos) const {
-    return {int(unsigned(pos.i) - unsigned(pos.j >> 1)), pos.j};
+    HEXVec_i hex(int(unsigned(pos.i) - unsigned(pos.j >> 1)), pos.j);
+    return HEXVec_i(hex.i, hex.j);
 }
 
 // Linux XP2 RVA 0x2d08410
 FGXInt2 SquareGridPolicyX_OptionalWrapX::ToIndexFromGrid(FGXInt2 pos) const {
     if (m_bWrapX) {
-        // XP2 adds 16 widths until nonnegative, then takes the remainder.
-        // For map widths this gives the same result in one division.
+        while (pos.i < 0) {
+            pos.i += m_i2Dims.i << 4;
+        }
         pos.i %= m_i2Dims.i;
-        if (pos.i < 0) pos.i += m_i2Dims.i;
     }
     return pos;
 }
