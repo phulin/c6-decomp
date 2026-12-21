@@ -296,6 +296,8 @@ def _render(record, records, problems, parents, anonymous):
         "GameCore::Unit::Archaeology": [("GameCore::Cache::Unit::Archaeology", "0x27fccc0")],
         "GameCore::City::Citizens": [("GameCore::Cache::City::Citizens", "0x2710420")],
         "GameCore::City::Religion": [("GameCore::Cache::City::Religion", "0x271f6fb")],
+        "GameCore::Cache::Map::Plot::Instance": [
+            ("GameCore::Cache::Map::CityPlots", "0x27bb2d2, 0x27bb332")],
         "GameCore::Cache::Map::Player::Visibility::Instance": [("Manager", "0x27f5710")],
         "GameCore::Map::Plot::CityAttributes": [
             ("GameCore::Cache::Map::Plot::Instance", "0x27f8670"),
