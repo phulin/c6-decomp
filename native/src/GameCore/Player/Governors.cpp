@@ -29,6 +29,7 @@
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "RecycledIDContainer.hpp"
+#include "Platform/Memory.hpp"
 
 // Linux XP2 RVA 0x2b099e0
 void GameCore::Player::Governors::Uninitialize() {
@@ -44,7 +45,11 @@ void GameCore::Player::Governors::Uninitialize() {
 namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2b09560
-GameCore::Player::Governors * Governors::Create() { return new Governors; }
+GameCore::Player::Governors * Governors::Create() {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Player_Governors.cpp",
+        127, 51, 0) Governors;
+}
 
 // Linux XP2 RVA 0x2b0c910
 bool Governors::IsGovernorEstablished(GameCore::Governor::Instance * governor) {
@@ -166,8 +171,8 @@ void Governors::ChangeGovernorPoints(int iDelta) {
             m_iGovernorPoints = m_iMaxGovernorTitles;
         HandleGovernorTitleMessaging();
     }
-    Reporting::Event::Type event(0xda3ef23du);
-    Reporting::Event::Send(event, static_cast<int>(m_pPlayer->GetID()), iDelta);
+    Reporting::Event::Send(Reporting::Event::Type(0xda3ef23du),
+        static_cast<int>(m_pPlayer->GetID()), iDelta);
 }
 
 // Linux XP2 RVA 0x2b0af40
@@ -194,20 +199,21 @@ void Governors::HandleGovernorTitleMessaging() {
     m_pPlayer->GetID();
     const bool appoint = CanAppoint();
     const bool promote = CanPromote();
-    if (!appoint) {
+    if (appoint) {
         if (promote) {
             const auto id = m_pPlayer->GetID();
-            Reporting::Notification::Send(id, Reporting::Notification::Type(0xe713cfb6u));
+            Reporting::Notification::Send(id, Reporting::Notification::Type(0x66b458a0u));
+        } else {
+            const int cities = static_cast<int>(m_pPlayer->GetCities().GetCount());
+            if (GetNumGovernors() >= cities) return;
+            const auto id = m_pPlayer->GetID();
+            Reporting::Notification::Send(id, Reporting::Notification::Type(0x77af5297u));
         }
-        return;
+        Processor::UpdateEndTurnBlockingState(*m_pPlayer);
+    } else if (promote) {
+        const auto id = m_pPlayer->GetID();
+        Reporting::Notification::Send(id, Reporting::Notification::Type(0xe713cfb6u));
     }
-    if (!promote) {
-        const int cities = static_cast<int>(m_pPlayer->GetCities().GetCount());
-        if (GetNumGovernors() >= cities) return;
-    }
-    const auto id = m_pPlayer->GetID();
-    Reporting::Notification::Send(id, Reporting::Notification::Type(promote ? 0x66b458a0u : 0x77af5297u));
-    Processor::UpdateEndTurnBlockingState(*m_pPlayer);
 }
 
 // Linux XP2 RVA 0x2b0c920
