@@ -1,6 +1,7 @@
 #include "GameCore/Emergency/Instance.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "String/BasicT.inl"
 #include "Types/Vector.inl"
 
 // Linux XP2 RVA 0x208e950
@@ -79,7 +80,7 @@ int Instance::GetTurnsRemaining() const {
 
 // Linux XP2 RVA 0x2430320
 int Instance::GetPlayerScore(PlayerTypes ePlayer) const {
-    return unsigned(ePlayer) < m_PlayerScores.size() ? m_PlayerScores[unsigned(ePlayer)] : 0;
+    return unsigned(ePlayer) < m_PlayerScores.size() ? m_PlayerScores[static_cast<long>(ePlayer)] : 0;
 }
 
 // Linux XP2 RVA 0x272eb70
@@ -130,17 +131,22 @@ void Instance::SetPlayerExamined(PlayerTypes playerID, bool bNewValue) {
 
 // Linux XP2 RVA 0x2930a10
 bool Instance::IsPlayerInFirstPlace(PlayerTypes playerID) const {
-    int score = 0, best = 0;
-    for (auto member : m_Members) {
-        if (member == playerID) score = m_PlayerScores[unsigned(playerID)];
-        if (m_PlayerScores[unsigned(member)] > best) best = m_PlayerScores[unsigned(member)];
+    int score;
+    int best;
+    score = 0;
+    best = 0;
+    auto member = m_Members.begin();
+    auto end = m_Members.end();
+    for (; member != end; ++member) {
+        if (*member == playerID) score = m_PlayerScores[static_cast<long>(playerID)];
+        if (m_PlayerScores[static_cast<long>(*member)] > best) best = m_PlayerScores[static_cast<long>(*member)];
     }
-    return score > 0 && score == best;
+    return best == score && score > 0;
 }
 
 // Linux XP2 RVA 0x2933880
 int Instance::GetPlayerTier(PlayerTypes playerID) const {
-    if (!ContainsPlayerID(playerID) || !m_PlayerScores[unsigned(playerID)]) return -1;
+    if (!ContainsPlayerID(playerID) || !m_PlayerScores[static_cast<long>(playerID)]) return -1;
     if (IsPlayerInFirstPlace(playerID)) return 1;
     if (IsPlayerInTopScoreBracket(playerID)) return 2;
     return IsPlayerInBottomScoreBracket(playerID) ? 3 : 0;
