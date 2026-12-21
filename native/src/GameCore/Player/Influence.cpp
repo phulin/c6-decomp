@@ -275,22 +275,26 @@ void Influence::RemoveLevyDiscountPercent(int iRemoveValue) {
 
 // Linux XP2 RVA 0x2b20960
 bool Influence::CanGiveInfluence() const {
-    if (!(m_pPlayer != nullptr) || !GetPlayer().IsAlive()) return false;
+    if (!(m_pPlayer != nullptr)) return false;
+    if (!GetPlayer().IsAlive()) return false;
     const auto* level = Definitions::GetCivilizationLevelDefinitions().Find(unsigned(GetPlayer().GetLevel()));
     return level && level->IsCanGiveInfluence();
 }
 
 // Linux XP2 RVA 0x2b21ec0
 bool Influence::CanReceiveInfluence() const {
-    if (!(m_pPlayer != nullptr) || !GetPlayer().IsAlive()) return false;
+    if (!(m_pPlayer != nullptr)) return false;
+    if (!GetPlayer().IsAlive()) return false;
     const auto* level = Definitions::GetCivilizationLevelDefinitions().Find(unsigned(GetPlayer().GetLevel()));
     return level && level->IsCanReceiveInfluence();
 }
 
 // Linux XP2 RVA 0x2b210a0
 bool Influence::CanReceiveInfluenceFrom(PlayerTypes fromPlayer) const {
-    return m_pPlayer != nullptr && unsigned(fromPlayer) < 64 && GetPlayer().IsAlive() &&
-           CanReceiveInfluence() && !m_disallowTokensFrom.get()[unsigned(fromPlayer)];
+    const bool hasPlayer = m_pPlayer != nullptr;
+    if (unsigned(fromPlayer) >= 64 || !hasPlayer) return false;
+    if (!GetPlayer().IsAlive() || !CanReceiveInfluence()) return false;
+    return !m_disallowTokensFrom.get()[unsigned(fromPlayer)];
 }
 
 // Linux XP2 RVA 0x2b22690
@@ -512,8 +516,7 @@ void Influence::ChangePointsEarned(FixedPoint change) {
 void Influence::SetBasePointsPerTurn(FixedPoint value) {
     if (!(value >= FixedPoint(0))) value = 0;
     m_xBasePointsPerTurn = value;
-    const Reporting::Event::Type event(0xd35e571du);
-    Reporting::Event::Send(event, int(GetPlayer().GetID()));
+    Reporting::Event::Send(Reporting::Event::Type(0xd35e571du), int(GetPlayer().GetID()));
 }
 
 // Linux XP2 RVA 0x2b24310
@@ -521,30 +524,27 @@ void Influence::SetPointsEarned(FixedPoint value) {
     if (!CanGiveInfluence()) return;
     if (!(value >= FixedPoint(0))) value = 0;
     m_xPointsEarned = value;
-    const Reporting::Event::Type event(0xd35e571du);
-    Reporting::Event::Send(event, int(GetPlayer().GetID()));
+    Reporting::Event::Send(Reporting::Event::Type(0xd35e571du), int(GetPlayer().GetID()));
 }
 
 // Linux XP2 RVA 0x2b243a0
 void Influence::SetPointsThreshold(int value) {
     if (value < 0) value = 0;
     m_iPointsThreshold = value;
-    const Reporting::Event::Type event(0xd35e571du);
-    Reporting::Event::Send(event, int(GetPlayer().GetID()));
+    Reporting::Event::Send(Reporting::Event::Type(0xd35e571du), int(GetPlayer().GetID()));
 }
 
 // Linux XP2 RVA 0x2b24400
 void Influence::SetTokensPerThreshold(int value) {
     if (value < 0) value = 0;
     m_iTokensPerThreshold = value;
-    const Reporting::Event::Type event(0xd35e571du);
-    Reporting::Event::Send(event, int(GetPlayer().GetID()));
+    Reporting::Event::Send(Reporting::Event::Type(0xd35e571du), int(GetPlayer().GetID()));
 }
 
 // Linux XP2 RVA 0x2b21770
 void Influence::SetTokensToGive(int value) {
-    const int old = m_iTokensToGive.get();
     if (value < 0) value = 0;
+    const int old = m_iTokensToGive.get();
     m_iTokensToGive = value;
     const Reporting::Event::Type event(0xd35e571du);
     Reporting::Event::Send(event, int(GetPlayer().GetID()));
@@ -583,7 +583,9 @@ FixedPoint Influence::GetPointsPerTurn() const {
         points = m_xBasePointsPerTurn.get();
         points += GetPlayer().GetDiplomacy().GetEnvoyPointsBonusFromAlliances();
         const int bonus = Bonuses::Get(GetPlayer()).GetTotalBonus(GovernmentBonusTypes::GOVERNMENTBONUS_ENVOYS);
-        points += points * FixedPoint(float(bonus) * 0.01f);
+        const FixedPoint multiplier(float(bonus) * 0.01f);
+        const FixedPoint bonusPoints = points * multiplier;
+        points += bonusPoints;
     }
     return points;
 }
