@@ -3,6 +3,21 @@
 #include "GameEffects/IUnitInterface.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/City/CManager.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/City/Districts.hpp"
+#include "GameCore/Definitions/GetDistrictDefinitions.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/District/Instance.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Map/Plot/CityAttributes.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/RequirementParameters.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -38,6 +53,64 @@ void PlotUnitCityHasDistrictSameOwner::GetTypeInfo(GameEffects::TypeInfo& info) 
         .Description("Require that the district be functioning (not pillaged).")
         .ArgumentType("bool")
         .DefaultValue("true");
+}
+
+// Linux XP2 RVA 0x23c8850
+bool PlotUnitCityHasDistrictSameOwner::PlotRequirement_OnInitialize(
+    const GameEffects::RequirementParameters& parameters) {
+    GameEffects::ArgumentProcessor arguments(parameters);
+    m_eDistrictType = static_cast<GameCore::DistrictTypes>(arguments.GetDefinitionIndex(
+        "DistrictType", GameCore::Definitions::GetDistrictDefinitions(), UINT32_MAX));
+    m_bExactMatch = arguments.GetBooleanValue("ExactMatch", false);
+    m_bMustBeFunctioning = arguments.GetBooleanValue("MustBeFunctioning", true);
+
+    bool initialized = false;
+    const auto* plot = GetSubject()->QueryInterface<GameEffects::IPlotInterface>();
+    if (plot && m_eDistrictType != static_cast<GameCore::DistrictTypes>(-1)) {
+        auto& signals = parameters.GameEffects.GetSignals();
+        m_OnDistrictConstructedHandle = signals.OnDistrictConstructed.Subscribe(
+            // Linux XP2 RVA 0x2418e50
+            [this](const GameCore::District::Instance* district, bool) {
+                OnDistrictUpdated(district);
+            });
+        // Linux XP2 RVA 0x2418f30
+        const auto changed = [this](const GameCore::District::Instance* district) {
+            OnDistrictUpdated(district);
+        };
+        m_OnDistrictDestroyedHandle = signals.OnDistrictDestroyed.Subscribe(changed);
+        if (m_bMustBeFunctioning) {
+            m_OnDistrictPillagedHandle = signals.OnDistrictPillaged.Subscribe(changed);
+            m_OnDistrictRepairedHandle = signals.OnDistrictRepaired.Subscribe(changed);
+        }
+        initialized = true;
+    }
+    return initialized;
+}
+
+// Linux XP2 RVA 0x23c8c40
+GameEffects::RequirementState PlotUnitCityHasDistrictSameOwner::TestPlot(
+    const GameCore::Map::Plot::Instance* plot) {
+    const auto* unit = GetSubject()->QueryInterface<GameEffects::IUnitInterface>();
+    if (!unit) return GameEffects::RequirementState::NeverMet;
+    const auto owner = plot->GetOwner();
+    if (owner == GameCore::PlayerTypes(-1) || owner != unit->GetUnitComponentId().GetOwner())
+        return GameEffects::RequirementState::NotMet;
+    const auto& owningCity = plot->GetCityAttributes().GetOwningCity();
+    const auto* city = GameCore::City::CManager::GetCity(owningCity);
+    return static_cast<GameEffects::RequirementState>(
+        !city || !city->GetDistricts().HasDistrict(
+                     m_eDistrictType, m_bMustBeFunctioning, !m_bExactMatch));
+}
+
+// Linux XP2 RVA 0x23c8d10
+void PlotUnitCityHasDistrictSameOwner::OnDistrictUpdated(
+    const GameCore::District::Instance* district) {
+    const auto* view = GetSubject()->QueryInterface<GameEffects::IPlotInterface>();
+    if (!district || !view) return;
+    const auto* plot = view->GetPlot();
+    if (!plot) return;
+    if (plot->GetCityAttributes().GetOwningCity() == district->GetCity()->GetComponentID())
+        Invalidate();
 }
 
 } // namespace GameEffects::Requirements
