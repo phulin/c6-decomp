@@ -1,17 +1,32 @@
+#include "FAutoVariableAccess.inl"
+#include "GameCore/Player/GreatPeoplePoints.hpp"
+#include "GameCore/ParentPtr.inl"
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2b13940
+const GameCore::Player::Instance & GreatPeoplePoints::GetPlayer() const {
+    return *m_pPlayer;
+}
+
+// Linux XP2 RVA 0x2b145d0
+GameCore::Player::Instance & GreatPeoplePoints::EditPlayer() {
+    return *m_pPlayer;
+}
+
+} // namespace GameCore::Player
+
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/CivilizationLevel.hpp"
 #include "GameCore/Player/Instance.hpp"
-#include "FAutoVariableAccess.inl"
-#include "GameCore/Player/GreatPeoplePoints.hpp"
 #include "GameCore/Player/GreatPersonEarnedBoost.hpp"
 
 #include "GameCore/Definition/GreatPersonClass.hpp"
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Player/YieldChangePerEarnedGreatPersonClassOnResourceType.hpp"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
-#include "GameCore/ParentPtr.inl"
 #include "Types/Vector.inl"
 #include "FixedPointT.inl"
 
@@ -25,16 +40,6 @@ int GreatPeoplePoints::GetFreeGreatPersonPoints() const {
 // Linux XP2 RVA 0x2b12830
 int GreatPeoplePoints::GetPointsRefundPercent() const {
     return m_iPointsRefundPercent.get();
-}
-
-// Linux XP2 RVA 0x2b13940
-const GameCore::Player::Instance & GreatPeoplePoints::GetPlayer() const {
-    return *m_pPlayer;
-}
-
-// Linux XP2 RVA 0x2b145d0
-GameCore::Player::Instance & GreatPeoplePoints::EditPlayer() {
-    return *m_pPlayer;
 }
 
 // Linux XP2 RVA 0x20a10a0
