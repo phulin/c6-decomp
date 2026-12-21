@@ -5,6 +5,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Unit/Commands/Types/TypeHash.hpp"
 #include "GameCore/Unit/Commands/Manager.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Commands {
 
@@ -15,7 +16,9 @@ void HeroAreaDamageHeal::Register() {
 
 // Linux XP2 RVA 0x2d839c0
 HeroAreaDamageHeal* HeroAreaDamageHeal::Create() {
-    return new HeroAreaDamageHeal();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitCommands/Unit_Commands_Hero_AreaDamageHeal.cpp",
+        32, 51, 0) HeroAreaDamageHeal();
 }
 
 // Linux XP2 RVA 0x2d83a30
