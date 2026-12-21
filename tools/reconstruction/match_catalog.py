@@ -1,0 +1,80 @@
+"""Count every original catalog RVA once, including shared template instantiations."""
+from collections import Counter, defaultdict
+
+from match_elf import compare
+
+
+def sources(root, tree):
+    from instantiate import instances
+    from match_build import update
+
+    yield from sorted((root / "native/src").rglob("*.cpp"))
+    directory = root / "target/cpp/match/instances"
+    directory.mkdir(parents=True, exist_ok=True)
+    for name, text in instances(tree):
+        path = directory / (name + ".cpp")
+        update(path, text)
+        yield path
+
+
+def catalog(root):
+    from progress import records, sites
+
+    direct, shared, _ = sites(root)
+    addresses = {row["rva"] for path in (root / "docs/functions").glob("*.tsv")
+                 for row in records(path)}
+    return {addr: "direct" if addr in direct else "template" if addr in shared else "unmapped"
+            for addr in sorted(addresses, key=lambda a: int(a, 16))}
+
+
+def scan(image, objects, aliases, wanted):
+    """Compare every emitted copy instead of choosing a favorable weak definition."""
+    copies = defaultdict(list)
+    for source, obj in objects.items():
+        for name, symbols in obj.functions.items():
+            if not any(sym.info in (18, 34) for sym in symbols):  # global or weak function
+                continue
+            originals = image.functions.get(name, ())
+            for orig in originals:
+                address = hex(orig.value)
+                if address not in wanted:
+                    continue
+                entry = dict(source=str(source), linkage=name)
+                if len(originals) != 1 or len(symbols) != 1:
+                    entry.update(status="ambiguous")
+                else:
+                    candidate, = symbols
+                    result = compare(image, orig, obj, candidate, aliases)
+                    entry.update(status=result.status, original_size=orig.size,
+                                 candidate_size=candidate.size)
+                copies[address].append(entry)
+    return copies
+
+
+def collapse(copies):
+    if not copies:
+        return "missing"
+    states = {copy["status"] for copy in copies}
+    if states <= {"exact", "relocated"}:
+        return "relocated" if "relocated" in states else "exact"
+    return next(iter(states)) if len(states) == 1 else "mixed"
+
+
+def coverage(addresses, registered, image, objects, aliases):
+    scored = {row["rva"]: row["status"] for row in registered}
+    copies = scan(image, objects, aliases, addresses.keys() - scored.keys())
+    groups = defaultdict(Counter)
+    results = []
+    for address, mapping in addresses.items():
+        if address in scored:
+            status = scored[address]
+            group = "registered"
+        else:
+            status = collapse(copies.get(address))
+            group = mapping
+        groups[group][status] += 1
+        results.append(dict(rva=address, group=group, status=status))
+    totals = sum(groups.values(), Counter())
+    return dict(total=len(addresses), matches=totals["exact"] + totals["relocated"],
+                registered_outside=len(scored.keys() - addresses.keys()),
+                counts=totals, groups=groups, results=results, copies=copies)

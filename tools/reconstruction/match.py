@@ -193,6 +193,11 @@ def run(args):
     for row in rows:
         source = args.source or args.object or ROOT / "native" / row["output"]
         groups[source].append(row)
+    if args.catalog:
+        from match_catalog import catalog, coverage, sources
+        addresses = catalog(ROOT)
+        for source in sources(ROOT, args.tree):
+            groups.setdefault(source, [])
     profiles = args.profile or (list(PROFILES) if args.calibrate else ["O1"])
     if args.object:
         profiles = ["object"]
@@ -270,6 +275,14 @@ def run(args):
                   for split in sorted({r["split"] for r in results})}
         report["profiles"][profile] = dict(flags=PROFILES.get(profile), summary=stats,
                                            splits=splits, results=results)
+        if args.catalog:
+            detail = coverage(addresses, results, image,
+                              {src.relative_to(ROOT): obj for src, obj in compiled.items()}, aliases)
+            report["profiles"][profile]["catalog"] = detail
+            matched &= detail["matches"] == detail["total"]
+            print(profile, "catalog", {k: detail[k] for k in ("total", "matches", "registered_outside")})
+            for group, counts in detail["groups"].items():
+                print(" ", group, dict(counts))
         if args.brief:
             for line in brief_differences(profile, results):
                 print(line)
@@ -305,6 +318,8 @@ def main():
     scope.add_argument("--file", type=Path, action="append", help="all registered addresses in this .cpp (repeatable)")
     scope.add_argument("--all", action="store_true", help="all registered addresses, summaries only")
     scope.add_argument("--calibrate", action="store_true", help="benchmark registered methods on fixed source sets")
+    parser.add_argument("--catalog", action="store_true",
+                        help="with --all, also compare unregistered catalog addresses across native objects")
     parser.add_argument("--loops", action="store_true", help="use the separate loop-heavy calibration set")
     parser.add_argument("--profile", action="append", choices=PROFILES, help="repeat to compare profiles (default O1)")
     candidates = parser.add_mutually_exclusive_group()
@@ -328,6 +343,8 @@ def main():
     parser.add_argument("--quiet", action="store_true", help="omit disassembly diffs")
     parser.add_argument("--json", type=Path, help="write machine-readable results")
     args = parser.parse_args()
+    if args.catalog and not args.all:
+        parser.error("--catalog requires --all")
     if args.callbacks and not (args.file or args.source):
         parser.error("--callbacks requires --file or --source")
     if args.brief and (args.inlines or args.calibrate):
