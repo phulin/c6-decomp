@@ -6,7 +6,9 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Experience.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IModifierObjectInterface.hpp"
@@ -20,11 +22,92 @@ bool GameEffects::Objects::UnitDeath::IsFixedLocation() const {
 
 namespace GameEffects::Objects {
 
+// Linux XP2 RVA 0x2373150
+UnitDeath::UnitDeath(const GameCore::Combat::Results * combatResults, int UniqueID)
+    : m_UniqueID(UniqueID),
+      m_VictimUnit(GameCore::UnitTypes(-1)),
+      m_VictimPlayer(GameCore::PlayerTypes(-1)),
+      m_KillingPlayer(GameCore::PlayerTypes(-1)),
+      m_KillingUnit(GameCore::UnitTypes(-1)),
+      m_KillingDistrict(GameCore::DistrictTypes(-1)) {
+    m_Turn = -1;
+    if (!combatResults) return;
+
+    for (auto & random : m_RandNumbers) {
+        random = GameCore::Context::Globals::GetGame()->GetRandNum(
+            100, "Random value for UnitDeath Object");
+    }
+
+    if (combatResults->GetUnit(GameCore::Combat::MEMBER_ATTACKER) &&
+        combatResults->GetUnit(GameCore::Combat::MEMBER_ATTACKER)->IsDelayedDeath()) {
+        if (combatResults->GetUnit(GameCore::Combat::MEMBER_DEFENDER)) {
+            const auto * killer = combatResults->GetUnit(GameCore::Combat::MEMBER_DEFENDER);
+            m_KillingUnit = killer->GetType();
+            m_KillingPlayer = killer->GetOwner();
+        } else if (combatResults->GetDistrict(GameCore::Combat::MEMBER_DEFENDER)) {
+            const auto * killer = combatResults->GetDistrict(GameCore::Combat::MEMBER_DEFENDER);
+            m_KillingDistrict = killer->GetType();
+            m_KillingPlayer = killer->GetOwner();
+        }
+
+        const auto * victim = combatResults->GetUnit(GameCore::Combat::MEMBER_ATTACKER);
+        m_VictimUnit = victim->GetType();
+        m_VictimPlayer = victim->GetOwner();
+        m_Turn = UnitDeath::GetGame()->GetCurrentGameTurn();
+    } else {
+        if (!combatResults->GetUnit(GameCore::Combat::MEMBER_DEFENDER) ||
+            !combatResults->GetUnit(GameCore::Combat::MEMBER_DEFENDER)->IsDelayedDeath()) return;
+
+        if (combatResults->GetUnit(GameCore::Combat::MEMBER_ATTACKER)) {
+            const auto * killer = combatResults->GetUnit(GameCore::Combat::MEMBER_ATTACKER);
+            m_KillingUnit = killer->GetType();
+            m_KillingPlayer = killer->GetOwner();
+        } else if (combatResults->GetDistrict(GameCore::Combat::MEMBER_ATTACKER)) {
+            const auto * killer = combatResults->GetDistrict(GameCore::Combat::MEMBER_ATTACKER);
+            m_KillingDistrict = killer->GetType();
+            m_KillingPlayer = killer->GetOwner();
+        }
+
+        const auto * victim = combatResults->GetUnit(GameCore::Combat::MEMBER_DEFENDER);
+        m_VictimUnit = victim->GetType();
+        m_VictimPlayer = victim->GetOwner();
+        m_Turn = UnitDeath::GetGame()->GetCurrentGameTurn();
+    }
+
+    m_PlotID = combatResults->GetLocation();
+}
+
+// Linux XP2 RVA 0x23734b0
+std::string UnitDeath::GetTypeName() const {
+    return "LOC_MODIFIER_OBJECT_UNIT_DEATH";
+}
+
+// Linux XP2 RVA 0x23734f0
+std::string UnitDeath::GetName() const {
+    return "UnitDeath";
+}
+
 // Linux XP2 RVA 0x2373460
 const GameCore::Game::Instance * UnitDeath::GetGame() const { return GameCore::Context::Globals::GetGame(); }
 
 // Linux XP2 RVA 0x2373890
 GameCore::Game::Instance * UnitDeath::EditGame() { return GameCore::Context::Globals::EditGame(); }
+
+// Linux XP2 RVA 0x23738c0
+const GameEffects::PlotReference UnitDeath::GetPlot() const {
+    return GameCore::Context::Globals::EditMap()->EditPlot(m_PlotID);
+}
+
+// Linux XP2 RVA 0x23738f0
+const GameEffects::PlotIndex UnitDeath::GetPlotIndex() const {
+    const auto plot = UnitDeath::GetPlot();
+    return plot ? plot->GetIndex() : -1;
+}
+
+// Linux XP2 RVA 0x2373920
+const GameCore::PlotCoord UnitDeath::GetPlotLocation() const {
+    return m_PlotID;
+}
 
 } // namespace GameEffects::Objects
 
