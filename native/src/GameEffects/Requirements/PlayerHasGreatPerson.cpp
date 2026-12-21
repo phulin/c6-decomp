@@ -1,9 +1,13 @@
 #include "GameEffects/Requirements/PlayerHasGreatPerson.hpp"
 #include "GameCore/Definition/GreatPersonClass.hpp"
 #include "GameCore/Definition/GreatPersonIndividual.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/Instance.hpp"
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
@@ -32,6 +36,46 @@ PlayerHasGreatPerson::~PlayerHasGreatPerson() {
 // Linux XP2 RVA 0x23bd7a0
 const char* PlayerHasGreatPerson::GetTypeName() {
     return "REQUIREMENT_PLAYER_HAS_GREAT_PERSON";
+}
+
+// Linux XP2 RVA 0x23bd7c0
+bool PlayerHasGreatPerson::OnInitialize(const GameEffects::RequirementParameters & parameters) {
+    GameEffects::ArgumentProcessor arguments(parameters);
+    m_eGreatPerson = GameCore::GreatPersonIndividualTypes(arguments.GetDefinitionIndex(
+        "GreatPersonIndividual", GameCore::Definitions::GetGreatPersonIndividualDefinitions(), UINT32_MAX));
+
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnGreatPersonCreated = signals.OnGreatPersonCreated.Subscribe(
+        // Linux XP2 RVA 0x2414320
+        [this](GameCore::Unit::Instance * unit, GameCore::GreatPersonIndividualTypes,
+               GameCore::YieldTypes, int) {
+            OnUnitChanged(unit);
+        });
+    m_OnGreatPersonActivated = signals.OnGreatPersonActivated.Subscribe(
+        // Linux XP2 RVA 0x2414400
+        [this](GameCore::Unit::Instance * unit, GameCore::GreatPersonIndividualTypes) {
+            OnUnitChanged(unit);
+        });
+    m_OnUnitRetreated = signals.OnUnitRetreated.Subscribe(
+        // Linux XP2 RVA 0x24144e0
+        [this](GameCore::Unit::Instance * unit) {
+            OnUnitChanged(unit);
+        });
+    m_OnUnitDestroyed = signals.OnUnitDestroyed.Subscribe(
+        // Linux XP2 RVA 0x24145c0
+        [this](GameCore::Unit::Instance * unit) {
+            OnUnitChanged(unit);
+        });
+    return true;
+}
+
+// Linux XP2 RVA 0x23bdcc0
+void PlayerHasGreatPerson::OnUnitChanged(GameCore::Unit::Instance * unit) {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>();
+    if (!context) return;
+    const auto* player = context->GetPlayer();
+    if (!player) return;
+    if (unit->GetOwner() == player->GetID()) Invalidate();
 }
 
 // Linux XP2 RVA 0x23bdb50
