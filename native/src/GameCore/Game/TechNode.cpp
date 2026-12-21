@@ -54,7 +54,8 @@ const GameCore::Game::TechList & TechNode::GetPrereqs() const {
 // Linux XP2 RVA 0x2a2c580
 void TechNode::AddPrereq(GameCore::TechTypes ePrereq) {
     const auto found = eastl::find_if(m_vPrereqs.begin(), m_vPrereqs.end(),
-        [ePrereq](auto value) { return value == ePrereq; });
+        // Linux XP2 RVA 0x2a2d730
+        [ePrereq](GameCore::TechTypes value) { return value == ePrereq; });
     if (!found || found == m_vPrereqs.end()) m_vPrereqs.push_back(ePrereq);
 }
 
