@@ -118,8 +118,42 @@ def statements(calls, write, owner, fields, aliases):
         return output
 
 
+UINT_READ = "call 1e57840 <Serialization::IStream& Serialization::IStream::operator>><unsigned int>(unsigned int&)@plt>"
+UINT_WRITE = "call 1e20270 <Serialization::OStream& Serialization::OStream::operator<< <unsigned int>(unsigned int const&)@plt>"
+
+
+def indexed_enum(code, owner, write):
+    """Check the getter and its concrete collection before emitting either transfer."""
+    if len(code) != (15 if write else 20):
+        return
+    getter = code[5 if write else 9]
+    match = re.fullmatch(r"call [0-9a-f]+ <GameCore::Definitions::Get(\w+)Definitions\(\)@plt>", getter)
+    if not match:
+        return
+    row = match[1]
+    definitions = f"GameCore::Definitions::Get{row}Definitions()"
+    collection = f"GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::{row}>"
+    helper = code[9 if write else 12]
+    if write:
+        target = f"void Serialization::WriteIndexToHash<{collection} >(Serialization::OStream&, unsigned int, {collection} const&)"
+        expected = ("push rbp", "push rbx", "push rax", "mov rbx,rdi", "mov ebp,DWORD PTR [rsi]", getter,
+                    "mov rdi,rbx", "mov esi,ebp", "mov rdx,rax", helper, "mov rax,rbx", "add rsp,0x8",
+                    "pop rbx", "pop rbp", "ret")
+        body = [f"WriteIndexToHash(stream, static_cast<unsigned int>(value), {definitions});"]
+    else:
+        target = f"int Serialization::HashToIndex<{collection} >(unsigned int, {collection} const&)"
+        expected = ("push rbp", "push r14", "push rbx", "sub rsp,0x10", "mov r14,rsi", "mov rbx,rdi",
+                    "lea rsi,[rsp+0xc]", UINT_READ, "mov ebp,DWORD PTR [rsp+0xc]", getter, "mov edi,ebp",
+                    "mov rsi,rax", helper, "mov DWORD PTR [r14],eax", "mov rax,rbx", "add rsp,0x10",
+                    "pop rbx", "pop r14", "pop rbp", "ret")
+        body = ["unsigned int hash;", "stream >> hash;",
+                f"value = static_cast<{owner}>(HashToIndex(hash, {definitions}));"]
+    if code == expected and re.fullmatch(r"call [0-9a-f]+ <" + re.escape(target) + "@plt>", helper):
+        return body
+
+
 def enum_body(code, owner, write):
-    # Transfer through an int temporary even for unsigned-backed enums.
+    # XP2 streams signed and unsigned temporaries through distinct overloads.
     if write:
         expected = ("push rbx", "sub rsp,0x10", "mov rbx,rdi", "mov eax,DWORD PTR [rsi]",
                     "mov DWORD PTR [rsp+0xc],eax", "lea rsi,[rsp+0xc]",
@@ -127,6 +161,8 @@ def enum_body(code, owner, write):
                     "mov rax,rbx", "add rsp,0x10", "pop rbx", "ret")
         if code == expected:
             return ["const int raw = static_cast<int>(value);", "stream << raw;"]
+        if code == expected[:6] + (UINT_WRITE,) + expected[7:]:
+            return ["const unsigned int raw = static_cast<unsigned int>(value);", "stream << raw;"]
     else:
         expected = ("push r14", "push rbx", "push rax", "mov r14,rsi", "mov rbx,rdi", "lea rsi,[rsp+0x4]",
                     "call 1e757d0 <Serialization::IStream& Serialization::IStream::operator>><int>(int&)@plt>",
@@ -134,6 +170,10 @@ def enum_body(code, owner, write):
                     "add rsp,0x8", "pop rbx", "pop r14", "ret")
         if code == expected:
             return ["int raw;", "stream >> raw;", f"value = static_cast<{owner}>(raw);"]
+
+        if code == expected[:6] + (UINT_READ,) + expected[7:]:
+            return ["unsigned int raw;", "stream >> raw;", f"value = static_cast<{owner}>(raw);"]
+    return indexed_enum(code, owner, write)
 
 
 def candidates(base, native):
@@ -217,6 +257,10 @@ def emit(out, items):
         groups[row["output"]].append(row)
     for name, group in groups.items():
         includes = {"Serialization/Array.inl", *(r["header"] for r in group)}
+        for row in group:
+            for getter in re.findall(r"GameCore::Definitions::Get(\w+)Definitions\(\)", " ".join(row["body"])):
+                includes.update(("GameCore/Definitions/Functions.hpp", f"GameCore/Definition/{getter}.hpp",
+                                 "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"))
         lines = [f'#include "{header}"' for header in sorted(includes)]
         lines.extend(["", "namespace Serialization {"])
         for row in sorted(group, key=lambda r: int(r["rva"], 16)):

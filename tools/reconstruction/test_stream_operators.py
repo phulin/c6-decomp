@@ -1,8 +1,48 @@
-from stream_operators import instructions, statements
+from stream_operators import enum_body, instructions, statements
 import unittest
 
 
 class StreamOperators(unittest.TestCase):
+    def test_unsigned_enum(self):
+        read = ("push r14", "push rbx", "push rax", "mov r14,rsi", "mov rbx,rdi", "lea rsi,[rsp+0x4]",
+                "call 1e57840 <Serialization::IStream& Serialization::IStream::operator>><unsigned int>(unsigned int&)@plt>",
+                "mov eax,DWORD PTR [rsp+0x4]", "mov DWORD PTR [r14],eax", "mov rax,rbx", "add rsp,0x8",
+                "pop rbx", "pop r14", "ret")
+        write = ("push rbx", "sub rsp,0x10", "mov rbx,rdi", "mov eax,DWORD PTR [rsi]",
+                 "mov DWORD PTR [rsp+0xc],eax", "lea rsi,[rsp+0xc]",
+                 "call 1e20270 <Serialization::OStream& Serialization::OStream::operator<< <unsigned int>(unsigned int const&)@plt>",
+                 "mov rax,rbx", "add rsp,0x10", "pop rbx", "ret")
+        self.assertEqual(enum_body(read, "Key", False),
+                         ["unsigned int raw;", "stream >> raw;", "value = static_cast<Key>(raw);"])
+        self.assertEqual(enum_body(write, "Key", True),
+                         ["const unsigned int raw = static_cast<unsigned int>(value);", "stream << raw;"])
+
+    def test_indexed_enum_requires_matching_collection(self):
+        read = ("push rbp", "push r14", "push rbx", "sub rsp,0x10", "mov r14,rsi", "mov rbx,rdi",
+                "lea rsi,[rsp+0xc]",
+                "call 1e57840 <Serialization::IStream& Serialization::IStream::operator>><unsigned int>(unsigned int&)@plt>",
+                "mov ebp,DWORD PTR [rsp+0xc]",
+                "call 1e9d690 <GameCore::Definitions::GetDifficultyDefinitions()@plt>", "mov edi,ebp",
+                "mov rsi,rax",
+                "call 1e9b120 <int Serialization::HashToIndex<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Difficulty> >(unsigned int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Difficulty> const&)@plt>",
+                "mov DWORD PTR [r14],eax", "mov rax,rbx", "add rsp,0x10", "pop rbx", "pop r14",
+                "pop rbp", "ret")
+        write = ("push rbp", "push rbx", "push rax", "mov rbx,rdi", "mov ebp,DWORD PTR [rsi]",
+                 "call 1e9d690 <GameCore::Definitions::GetDifficultyDefinitions()@plt>", "mov rdi,rbx",
+                 "mov esi,ebp", "mov rdx,rax",
+                 "call 1e64da0 <void Serialization::WriteIndexToHash<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Difficulty> >(Serialization::OStream&, unsigned int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Difficulty> const&)@plt>",
+                 "mov rax,rbx", "add rsp,0x8", "pop rbx", "pop rbp", "ret")
+        definitions = "GameCore::Definitions::GetDifficultyDefinitions()"
+        self.assertEqual(enum_body(write, "HandicapTypes", True),
+                         [f"WriteIndexToHash(stream, static_cast<unsigned int>(value), {definitions});"])
+        self.assertEqual(enum_body(read, "HandicapTypes", False),
+                         ["unsigned int hash;", "stream >> hash;",
+                          f"value = static_cast<HandicapTypes>(HashToIndex(hash, {definitions}));"])
+        for code, writing in ((read, False), (write, True)):
+            wrong = tuple(op.replace("GetDifficulty", "GetCivic") for op in code)
+            self.assertIsNone(enum_body(wrong, "HandicapTypes", writing))
+            self.assertIsNone(enum_body(code[:-1] + ("jne 0", "ret"), "HandicapTypes", writing))
+
     def test_version_and_field(self):
         code = ("push r14", "push rbx", "push rax", "mov rbx,rsi", "mov r14,rdi",
                 "mov DWORD PTR [rsp+0x4],0x2", "lea rsi,[rsp+0x4]",
