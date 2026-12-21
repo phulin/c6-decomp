@@ -10,6 +10,7 @@
 #include "GameCore/Unit/Operations/Fortify.hpp"
 #include "GameCore/Unit/Operations/HarvestResource.hpp"
 #include "Localization/String.hpp"
+#include "Platform/Memory.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 
@@ -42,7 +43,9 @@ bool HireClan::Read(::Serialization::IStream & loadFrom) {
 
 // Linux XP2 RVA 0x26a57a0
 BaseHandler * HireClan::Create() {
-    return new HireClan();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Player_Operations_HireClan.cpp",
+        305, 51, 0) HireClan();
 }
 
 } // namespace GameCore::Player::Operations
