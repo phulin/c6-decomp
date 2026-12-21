@@ -23,4 +23,22 @@ bool AdjustDistrictProperty::Initialize(const GameEffects::EffectParameters & pa
     return true;
 }
 
+// Linux XP2 RVA 0x234ab30
+bool AdjustDistrictProperty::Apply(GameEffects::DistrictReference object) {
+    auto & properties = object->EditDynamicProperties();
+    const int currentValue = properties.GetVariant(m_Key);
+    const uint32_t adjustedValue = currentValue + static_cast<uint32_t>(m_Amount);
+    properties.SetVariant(m_Key, static_cast<int32_t>(adjustedValue));
+    return true;
+}
+
+// Linux XP2 RVA 0x234ab80
+bool AdjustDistrictProperty::Remove(GameEffects::DistrictReference object) {
+    auto & properties = object->EditDynamicProperties();
+    const int currentValue = properties.GetVariant(m_Key);
+    const uint32_t adjustedValue = currentValue - static_cast<uint32_t>(m_Amount);
+    properties.SetVariant(m_Key, static_cast<int32_t>(adjustedValue));
+    return true;
+}
+
 } // namespace GameEffects::Effects
