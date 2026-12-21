@@ -1,7 +1,15 @@
 #include "GameEffects/Requirements/PlayerHasCompStompVictory.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameEffects/Functions.hpp"
+#include "fastdelegate/FastDelegate1.inl"
+#include "GameEffects/IGameInterface.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "Localization/String.hpp"
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
@@ -57,6 +65,85 @@ int PlayerHasCompStompVictory::GetAICitiesCaptured(const GameCore::Player::Insta
 // Linux XP2 RVA 0x2380eb0
 int PlayerHasCompStompVictory::GetCivScore(const GameCore::Player::Instance* p) {
     return p->GetScore();
+}
+
+// Linux XP2 RVA 0x23805f0
+void PlayerHasCompStompVictory::AddStatusIcon(const char* statusName,
+    GameCore::PlayerTypes localPlayerID, GameEffects::LocalizedString& str,
+    const GameCore::Player::List& aliveMajorPlayers,
+    GameEffects::Requirements::GetCompStompScoreFunction scoringFunction) const {
+    PlayerScoreVec points;
+    CalculatePoints(points, aliveMajorPlayers, scoringFunction);
+    FilterByHighestScore(points);
+
+    auto state = GameEffects::SubRequirementState::InProgress;
+    if (ContainsPlayer(points, localPlayerID)) {
+        state = points.size() == 1 ? GameEffects::SubRequirementState::Completed
+                                   : GameEffects::SubRequirementState::Tied;
+    }
+    str.PushArgument(GameEffects::SubRequirementStateIcon(state));
+    const auto argumentIndex = str.GetArgumentCount();
+    str.NameArgument(argumentIndex, statusName);
+}
+
+// Linux XP2 RVA 0x23808a0
+GameEffects::RequirementState PlayerHasCompStompVictory::Test() {
+    const auto notMet = GameEffects::RequirementState::NotMet;
+    const auto* context = GetContext()->QueryInterface<GameEffects::IGameInterface>();
+    if (!context) return notMet;
+
+    const auto& object = GetSubject();
+    auto* subject = object->QueryInterface<GameEffects::IPlayerInterface>();
+    if (!subject) subject = object->QueryInterface<GameEffects::IPlayerInterface>();
+    if (!subject) return notMet;
+
+    const auto owner = subject->GetPlayerId();
+    const auto* game = context->GetGame();
+    if (!game) return notMet;
+
+    const auto& majors = game->GetPlayerManager().GetAliveMajors();
+    if (std::any_of(majors.begin(), majors.end(),
+        // Linux XP2 RVA 0x24018b0
+        [](const GameCore::Player::Instance* player) { return player->IsAI(); }))
+        return notMet;
+    if (!std::any_of(majors.begin(), majors.end(),
+        // Linux XP2 RVA 0x24018c0
+        [&owner](const GameCore::Player::Instance* player) { return player->GetID() == owner; }))
+        return notMet;
+
+    PlayerScoreVec points;
+    CalculatePoints(points, majors, GetAICitiesCaptured);
+    FilterByHighestScore(points);
+    if (ContainsPlayer(points, owner) && points.size() == 1)
+        return GameEffects::RequirementState::Met;
+    return ScoreTieBreaker(points, owner);
+}
+
+// Linux XP2 RVA 0x2380c60
+GameEffects::RequirementState PlayerHasCompStompVictory::ScoreTieBreaker(
+    PlayerScoreVec& tiedPlayers, GameCore::PlayerTypes ownerPlayerID) {
+    PlayerScoreVec scores;
+    GameCore::Player::List tied;
+    std::for_each(tiedPlayers.begin(), tiedPlayers.end(),
+        // Linux XP2 RVA 0x24019e0
+        [&tied](PlayerScoreVec::value_type& row) {
+            using Base = eastl::vector<GameCore::Player::Instance*,
+                eastl::fixed_vector_allocator<8, 64, 8, 0, true, eastl::allocator>>;
+            static_cast<Base&>(tied).push_back(std::get<0>(row));
+        });
+
+    CalculatePoints(scores, tied, GetCivScore);
+    if (!ContainsPlayer(scores, ownerPlayerID)) return GameEffects::RequirementState::NotMet;
+    if (scores.size() == 1) return GameEffects::RequirementState::Met;
+
+    const auto first = std::min_element(scores.begin(), scores.end(),
+        // Linux XP2 RVA 0x23f8f80
+        [](const PlayerScoreVec::value_type& a, const PlayerScoreVec::value_type& b) {
+            return std::get<0>(a)->GetID() < std::get<0>(b)->GetID();
+        });
+    if (first == scores.end()) return GameEffects::RequirementState::NotMet;
+    return std::get<0>(*first)->GetID() == ownerPlayerID
+        ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x2380b70
