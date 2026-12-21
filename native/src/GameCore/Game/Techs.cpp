@@ -70,17 +70,25 @@ namespace GameCore::Game {
 // Linux XP2 RVA 0x2a2c290
 void Techs::ValidateTechs() {
     const auto& definitions = Definitions::GetTechnologyDefinitions();
-    const auto missing = [&](TechTypes type) {
-        return !definitions.Find(static_cast<unsigned>(type));
-    };
     auto nodesEnd = eastl::remove_if(m_vTechNodes.edit().begin(), m_vTechNodes.edit().end(),
-        [&](const TechNode& node) { return missing(node.GetType()); });
+        // Linux XP2 RVA 0x2a2e040
+        [&definitions](TechNode& node) {
+            return !definitions.Find(static_cast<unsigned>(node.GetType()));
+        });
     m_vTechNodes.edit().erase(nodesEnd, m_vTechNodes.edit().end());
-    auto activeEnd = eastl::remove_if(m_vActiveTechs.edit().begin(), m_vActiveTechs.edit().end(), missing);
+    auto activeEnd = eastl::remove_if(m_vActiveTechs.edit().begin(), m_vActiveTechs.edit().end(),
+        // Linux XP2 RVA 0x2a2e100
+        [&definitions](TechTypes type) {
+            return !definitions.Find(static_cast<unsigned>(type));
+        });
     m_vActiveTechs.edit().erase(activeEnd, m_vActiveTechs.edit().end());
     for (auto& node : m_vTechNodes.edit()) {
         auto& prerequisites = node.m_vPrereqs;
-        auto end = eastl::remove_if(prerequisites.begin(), prerequisites.end(), missing);
+        auto end = eastl::remove_if(prerequisites.begin(), prerequisites.end(),
+            // Linux XP2 RVA 0x2a2e1c0
+            [&definitions](TechTypes type) {
+                return !definitions.Find(static_cast<unsigned>(type));
+            });
         prerequisites.erase(end, prerequisites.end());
     }
 }

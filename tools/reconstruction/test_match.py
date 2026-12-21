@@ -554,7 +554,12 @@ class MatcherTest(unittest.TestCase):
             self.assertEqual(self.check().status, "unresolved")
 
     def test_matching_closure_groups_require_all_bodies_and_consistent_numbering(self):
-        name = "_ZZN4Game4InitEvEN3$_0C2ERKS_"
+        self.check_matching_closure_group("_ZZN4Game4InitEvEN3$_0C2ERKS_")
+
+    def test_duplicate_predicates_require_all_bodies_and_consistent_numbering(self):
+        self.check_matching_closure_group("_ZZN4Game4InitEvENK3$_0clEi")
+
+    def check_matching_closure_group(self, name):
         first = Symbol(name, 2, 3, 0, 1)
         second = first._replace(name=name.replace("$_0", "$_1"), section=4)
         x = first._replace(name=name.replace("3$_0", "5$_110"), value=0x3000)

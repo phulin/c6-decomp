@@ -633,8 +633,10 @@ def local_target(image, obj, rel, aliases, depth, caller):
         if not matches:
             return None
         if len(matches) > 1:
-            # Different lambda types can have byte-identical copy constructors.
-            if not sym.name.startswith("_ZZ") or "C2E" not in sym.name:
+            # ValidateCivics and ValidateTechs use distinct lambdas with identical
+            # call operators for active entries and prerequisites.
+            key = closure_key(sym.name)
+            if not key or not key.startswith("_ZZ") or ("C2E" not in key and "$_clE" not in key):
                 return None
             pairs = closure_pairs(obj.functions, sym, targets)
             if not pairs:
