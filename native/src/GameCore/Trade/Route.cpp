@@ -1,4 +1,5 @@
 #include "GameCore/Trade/Route.hpp"
+#include "FixedPointT.inl"
 #include "AutoVariableString.hpp"
 #include "GameCore/Boost/Manager.hpp"
 #include "GameCore/City/Instance.hpp"
