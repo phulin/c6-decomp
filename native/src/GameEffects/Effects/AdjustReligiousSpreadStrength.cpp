@@ -12,6 +12,8 @@
 #include "GameCore/Emergency/Manager.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/Religion.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Religion.hpp"
 #include "GameCore/Player/Techs.hpp"
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/Unit/Manager.hpp"
@@ -36,6 +38,27 @@ bool AdjustReligiousSpreadStrength::Initialize(const GameEffects::EffectParamete
     m_eSpreadEnhancingTech = static_cast<GameCore::TechTypes>(
         args.GetDefinitionIndex("EnhancingTechType", technologies, UINT32_MAX));
     m_iTechEnabledSpreadMultiplier = args.GetNumericValue("TechEnabledSpreadMultiplier", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x2353d20
+bool AdjustReligiousSpreadStrength::Apply(GameEffects::BeliefReference object) {
+    auto [beliefType, source] = object;
+    auto [player, religionType] = source;
+    (void)beliefType;
+    (void)religionType;
+    GameCore::Context::Globals::GetPlayer(player).EditReligion().SetSpreadModifier(
+        m_iSpreadMultiplier, m_eSpreadEnhancingTech, m_iTechEnabledSpreadMultiplier);
+    return true;
+}
+
+// Linux XP2 RVA 0x2353d60
+bool AdjustReligiousSpreadStrength::Remove(GameEffects::BeliefReference object) {
+    auto [beliefType, source] = object;
+    auto [player, religionType] = source;
+    (void)beliefType;
+    (void)religionType;
+    GameCore::Context::Globals::GetPlayer(player).EditReligion().SetSpreadModifier(0, GameCore::TechTypes(-1), 0);
     return true;
 }
 
