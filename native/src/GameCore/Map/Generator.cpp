@@ -1,5 +1,5 @@
-#include "GameCore/Map/Generator.hpp"
-#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Map/Generator.inl"
+#include "GameCore/Context/ScriptSystem.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/Map.hpp"
 #include "GameCore/Game/InitialItemsOverrides.hpp"
@@ -11,10 +11,6 @@
 #include "GameCore/Random.hpp"
 #include "Platform/Functions.hpp"
 #include "String/Buffer.inl"
-
-int lua_isfunction(lua_State *, int);
-int lua_next(lua_State *, int);
-int lua_gc(lua_State *, int, int);
 
 namespace GameCore::Map {
 
@@ -38,11 +34,6 @@ Generator::~Generator() {
 // Linux XP2 RVA 0x2d01930
 bool Generator::IsValid() {
     return m_pkLuaState != nullptr;
-}
-
-// Linux XP2 RVA 0x29fb8d0
-GameCore::Random & Generator::GetRandom() {
-    return ms_kRandom;
 }
 
 // Linux XP2 RVA 0x2d01a00
