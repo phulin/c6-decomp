@@ -34,18 +34,11 @@
 #include "GameCore/Unit/Operations/SpyZombify.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameCore/Utilities/Queue.hpp"
-#include "Localization/String.hpp"
+#include "Localization/Functions.hpp"
 
 namespace GameCore {
 extern YieldTypes YIELD_CULTURE, YIELD_FAITH, YIELD_GOLD, YIELD_SCIENCE;
 }
-
-namespace Localization {
-String Lookup(const char* key);
-}
-
-template<typename T>
-Localization::String& operator<<(Localization::String& string, T value);
 
 namespace GameCore::Rules::Espionage::Shared {
 
