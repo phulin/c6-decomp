@@ -30,6 +30,9 @@
 #include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/Unit_XP2.hpp"
+#include "GameCore/Definition/Utility.hpp"
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Player/Techs.hpp"
 #include <algorithm>
@@ -588,6 +591,19 @@ void Stats::UnitUpgraded(Unit::Instance * pkUnit) {
         UpdateMaxRangedStrengthTrained(pkUnit->GetRangedCombat());
         UpdateMaxBombardStrengthTrained(pkUnit->GetBombardCombat());
     }
+}
+
+// Linux XP2 RVA 0x2b81b60
+bool Stats::IsUnitAffectMaxStrengthStats(GameCore::UnitTypes eUnitType) const {
+    if (int(eUnitType) == -1) return false;
+    const auto * unit = Definitions::GetUnitDefinitions().At(uint32(eUnitType));
+    if (!unit) return false;
+    if (Definition::Utility::NameToDomainType(unit->GetDomainHash()) == GameCore::DomainTypes::DOMAIN_AIR) return false;
+    if (unit->GetProperty(0x36c125c9u)) return false;
+
+    const auto * unitXP2 = Definitions::GetUnit_XP2Definitions().Find(unit->GetTypeHash());
+    if (unitXP2 && !unitXP2->IsCanFormMilitaryFormation()) return false;
+    return true;
 }
 
 // Linux XP2 RVA 0x2b82050
