@@ -1,3 +1,5 @@
+#include "Data/VariantSerializationOptions.hpp"
+#include "Serialization/FieldStreams.inl"
 #include "GameCore/Unit/Commands/ExecuteScript.hpp"
 #include "GameCore/Unit/Commands/Command.hpp"
 #include "GameCore/Unit/Instance.hpp"
@@ -29,6 +31,21 @@ bool ExecuteScript::CanStart(const GameCore::Unit::Instance* pkUnit, const Comma
 // Linux XP2 RVA 0x2d80a40
 SharedParameters::InstanceRef ExecuteScript::MakeParameters() const {
     return SharedParameters::InstanceRef(new ClassParameters());
+}
+
+// Linux XP2 RVA 0x2d80720
+bool ExecuteScript::ClassParameters::Read(Serialization::IStream& in) {
+    int version;
+    in >> version >> uiModifiers >> sFunctionName;
+    if (version >= 2) kParameters.Unserialize(in, nullptr);
+    return true;
+}
+
+// Linux XP2 RVA 0x2d806d0
+bool ExecuteScript::ClassParameters::Write(Serialization::OStream& out) const {
+    out << 2 << uiModifiers << sFunctionName;
+    kParameters.Serialize(out, Data::VariantSerializationOptions::SaveKeyNames);
+    return true;
 }
 
 } // namespace GameCore::Unit::Commands

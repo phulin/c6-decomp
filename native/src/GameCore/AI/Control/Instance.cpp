@@ -1,3 +1,4 @@
+#include "Serialization/FieldStreams.inl"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/Control/UnitEvaluator.hpp"
@@ -58,3 +59,21 @@ Instance::~Instance() = default;
 
 // Linux XP2 RVA 0x2021440
 GameCore::AI::Control::ControlPriority GameCore::AI::Control::Instance::GetRecruitPriority() const { return m_recruitPriority; }
+
+namespace GameCore::AI::Control {
+
+// Linux XP2 RVA 0x201ce70
+void Instance::Read(Serialization::IStream& stream) {
+    unsigned version;
+    int priority;
+    stream >> version >> m_id >> priority;
+    m_runPriority = static_cast<ControlPriority>(priority);
+    Serialization::ReadVersioned(stream, m_recruitPriority, version, 2, ControlPriority::CP_MEDIUM_PRIORITY);
+}
+
+// Linux XP2 RVA 0x201ce00
+void Instance::Write(Serialization::OStream& stream) const {
+    stream << 2u << m_id << m_runPriority << m_recruitPriority;
+}
+
+} // namespace GameCore::AI::Control

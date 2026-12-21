@@ -1,3 +1,6 @@
+#include "Serialization/HeapMemoryOStream.hpp"
+#include "Serialization/MemoryIStream.hpp"
+#include "Serialization/FieldStreams.inl"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Trade/Edge.hpp"
 #include "FAutoArchive.hpp"
@@ -103,6 +106,24 @@ int Edge::AdvancePathToNextPlot() {
     if (!m_iPathTraversalIndex.get()) m_bPathTraversalGoingForward = true;
     m_iPathTraversalIndex = m_iPathTraversalIndex.get() + (m_bPathTraversalGoingForward.get() ? 1 : -1);
     return path.at(m_iPathTraversalIndex.get());
+}
+
+// Linux XP2 RVA 0x2bf8150
+void Edge::Write(Serialization::OStream& out) const {
+    out << 3 << m_iID << m_kMostRecentRoute << m_bHasActiveRoute << m_iRoutesStarted
+        << m_iRoutesCompleted << m_vMostRecentPath << m_iPathTraversalIndex
+        << m_bPathTraversalGoingForward << m_kFromVertex << m_kToVertex;
+}
+
+// Linux XP2 RVA 0x2bf9110
+Edge& Edge::Assign(const Edge& rhs) {
+    Serialization::HeapMemoryOStream<Platform::c_eMPoolGameCore, 0, 1024> out;
+    rhs.Write(out);
+    Serialization::MemoryIStream in;
+    const auto* bytes = out.GetBytes();
+    in.Open(bytes, out.GetOffset());
+    Read(in);
+    return *this;
 }
 
 } // namespace GameCore::Trade

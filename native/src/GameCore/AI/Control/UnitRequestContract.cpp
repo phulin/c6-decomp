@@ -1,3 +1,6 @@
+#include "GameCore/Definition/DefinitionCollection.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "Serialization/FieldStreams.inl"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/AI/Control/UnitRequestContract.hpp"
@@ -55,3 +58,32 @@ GameCore::BuildingTypes GameCore::AI::Control::UnitRequestContract::GetBuilding(
 
 // Linux XP2 RVA 0x1fe4c60
 GameCore::DistrictTypes GameCore::AI::Control::UnitRequestContract::GetDistrict() const { return m_desiredDistrict.get(); }
+
+namespace GameCore::AI::Control {
+
+// Linux XP2 RVA 0x200c1a0
+void UnitRequestContract::Read(Serialization::IStream& stream) {
+    Contract::Read(stream);
+    unsigned version;
+    stream >> version;
+    m_desiredUnit = UnitTypes(Serialization::ReadHashToIndex(stream, Definitions::GetUnitDefinitions()));
+    m_desiredBuilding = BuildingTypes(Serialization::ReadHashToIndex(stream, Definitions::GetBuildingDefinitions()));
+    m_desiredDistrict = DistrictTypes(Serialization::ReadHashToIndex(stream, Definitions::GetDistrictDefinitions()));
+    stream >> m_desiredLocation;
+    stream >> m_requiredCity;
+    stream >> m_keepControl;
+}
+
+// Linux XP2 RVA 0x200c260
+void UnitRequestContract::Write(Serialization::OStream& stream) const {
+    Contract::Write(stream);
+    stream << 1u;
+    Serialization::WriteIndexToHash(stream, static_cast<unsigned>(m_desiredUnit.get()), Definitions::GetUnitDefinitions());
+    Serialization::WriteIndexToHash(stream, static_cast<unsigned>(m_desiredBuilding.get()), Definitions::GetBuildingDefinitions());
+    Serialization::WriteIndexToHash(stream, static_cast<unsigned>(m_desiredDistrict.get()), Definitions::GetDistrictDefinitions());
+    stream << m_desiredLocation;
+    stream << m_requiredCity;
+    stream << m_keepControl;
+}
+
+} // namespace GameCore::AI::Control

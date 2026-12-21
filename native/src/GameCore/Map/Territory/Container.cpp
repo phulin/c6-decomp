@@ -1,3 +1,4 @@
+#include "Serialization/FieldStreams.inl"
 #include "GameCore/Types/Functions.hpp"
 #include "RecycledIDContainer.inl"
 #include "GameCore/Map/Territory/Container.hpp"
@@ -216,6 +217,19 @@ void Container::SetAtPlot(int iPlotIndex, GameCore::Map::Territory::Instance * p
 // Linux XP2 RVA 0x2d1eb90
 void Container::SetAtPlot(const GameCore::PlotCoord & kLocation, GameCore::Map::Territory::Instance * pkInstance) {
     SetAtPlot(GetParent().GetPlotIndex(kLocation), pkInstance);
+}
+
+// Linux XP2 RVA 0x2d1ea10
+bool Container::Write(Serialization::OStream& out) const {
+    out << 1 << m_kTerritories << m_kPlotTerritories;
+    return true;
+}
+
+// Linux XP2 RVA 0x2d1e9d0
+bool Container::Read(Serialization::IStream& in, unsigned) {
+    int version;
+    in >> version >> m_kTerritories >> m_kPlotTerritories;
+    return true;
 }
 
 } // namespace GameCore::Map::Territory

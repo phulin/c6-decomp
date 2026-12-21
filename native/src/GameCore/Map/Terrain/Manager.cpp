@@ -1,3 +1,4 @@
+#include "Serialization/FieldStreams.inl"
 #include "GameCore/Map/Terrain/Manager.hpp"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/AI/ValueManager.hpp"
@@ -168,6 +169,22 @@ bool Manager::IsSeaInGame(NamedSeaTypes eSea) const {
     for (const auto& item : m_aNamedSeas.get())
         if (item.m_eNamedTerritory == static_cast<int>(eSea)) return true;
     return false;
+}
+
+// Linux XP2 RVA 0x2df1450
+bool Manager::FillCache(int plot, Reflection::CoastalLowLand1* out) const {
+    if (!out) return false;
+    const auto* lowland = GetCoastalLowlands().GetCoastalLowLand(plot);
+    if (!lowland) return false;
+    *out = *lowland;
+    return true;
+}
+
+// Linux XP2 RVA 0x2df02b0
+bool Manager::Write(Serialization::OStream& out) const {
+    out << 6 << m_kCoastalLowlandData.GetList() << m_aDeserts << m_aMountainRanges
+        << m_aNamedLakes << m_aNamedOceans << m_aNamedSeas;
+    return true;
 }
 
 } // namespace GameCore::Map::Terrain
