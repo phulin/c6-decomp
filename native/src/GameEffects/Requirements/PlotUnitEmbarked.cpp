@@ -18,6 +18,8 @@
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlotInterface.hpp"
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
 
@@ -45,6 +47,35 @@ bool PlotUnitEmbarked::PlotRequirement_OnInitialize(const RequirementParameters&
             OnUnitMoved(pUnit, from, to);
         });
     return true;
+}
+
+// Linux XP2 RVA 0x23c8ef0
+RequirementState PlotUnitEmbarked::TestPlot(const GameCore::Map::Plot::Instance* plot) {
+    if (!plot || plot->GetUnitCount() <= 0) return RequirementState::NeverMet;
+
+    GameCore::Map::ComponentIDFixedVector units =
+        GameCore::Context::Globals::GetMap()->GetUnits().GetUnits(plot->GetLocation(), -1);
+    auto unit = units.begin();
+    const auto end = units.end();
+    while (unit != end) {
+        const auto* pUnit = GameCore::Unit::CManager::GetUnit(*unit);
+        if (pUnit->IsEmbarked()) return RequirementState::Met;
+        ++unit;
+    }
+    return RequirementState::NotMet;
+}
+
+// Linux XP2 RVA 0x23c8fd0
+void PlotUnitEmbarked::OnUnitMoved(
+    GameCore::Unit::Instance*,
+    const GameCore::PlotCoord&,
+    const GameCore::PlotCoord&) {
+    const auto* view = GetSubject()->QueryInterface<GameEffects::IPlotInterface>();
+    if (!view) return;
+
+    const auto* plot = view->GetPlot();
+    if (!plot || plot->GetUnitCount() <= 0 || !plot->IsWater()) return;
+    if (view->GetPlotIndex() == plot->GetIndex()) Invalidate();
 }
 
 } // namespace GameEffects::Requirements
