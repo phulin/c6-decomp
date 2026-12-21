@@ -29,7 +29,7 @@ void Manager::Initialize(uint uiPlotCount, uint uiGridWidth) {
 
 // Linux XP2 RVA 0x27f56a0
 void Manager::Destroy() {
-    while (!m_aAllocatedPlayerVisibility.empty()) m_aAllocatedPlayerVisibility.pop_back();
+    m_aAllocatedPlayerVisibility.clear();
     m_bIsInitialized = false;
 }
 
@@ -41,7 +41,7 @@ void Manager::Uninitialize() {
 // Linux XP2 RVA 0x27f5b10
 void Manager::Update(const GameCore::Map::Player::Visibility::Manager & kManager, bool bUpdateChildObjects) {
     for (unsigned i = 0; i < m_uiPlayerCount; ++i) {
-        if (auto& player = m_aAllocatedPlayerVisibility.at(i))
+        if (auto& player = m_aAllocatedPlayerVisibility[i])
             player->Update(&kManager.GetVisibilityByIndex(i), bUpdateChildObjects);
     }
     if (m_pkAllVisibility)
@@ -84,20 +84,24 @@ bool Manager::IsValid(GameCore::PlayerTypes ePlayer) const {
 
 // Linux XP2 RVA 0x27227d0
 GameCore::Cache::Map::Player::Visibility::Instance & Manager::EditVisibility(GameCore::PlayerTypes ePlayer) {
-    if (ePlayer == PlayerTypes::NO_PLAYER) return *m_pkNoVisibility;
-    if (ePlayer == PlayerTypes::OBSERVER_ID) return *m_pkAllVisibility;
-    const int player = static_cast<int>(ePlayer);
-    if (GetPlayerToIndex()[player] == -1) return *m_pkNoVisibility;
-    return *m_aAllocatedPlayerVisibility[GetPlayerToIndex()[player]];
+    if (ePlayer != PlayerTypes::NO_PLAYER) {
+        if (ePlayer == PlayerTypes::OBSERVER_ID) return *m_pkAllVisibility;
+        const int player = static_cast<int>(ePlayer);
+        if (GetPlayerToIndex()[player] == -1) return *m_pkNoVisibility;
+        return *m_aAllocatedPlayerVisibility[GetPlayerToIndex()[player]];
+    }
+    return *m_pkNoVisibility;
 }
 
 // Linux XP2 RVA 0x2722830
 const GameCore::Cache::Map::Player::Visibility::Instance & Manager::GetVisibility(GameCore::PlayerTypes ePlayer) const {
-    if (ePlayer == PlayerTypes::NO_PLAYER) return *m_pkNoVisibility;
-    if (ePlayer == PlayerTypes::OBSERVER_ID) return *m_pkAllVisibility;
-    const int player = static_cast<int>(ePlayer);
-    if (GetPlayerToIndex()[player] == -1) return *m_pkNoVisibility;
-    return *m_aAllocatedPlayerVisibility[GetPlayerToIndex()[player]];
+    if (ePlayer != PlayerTypes::NO_PLAYER) {
+        if (ePlayer == PlayerTypes::OBSERVER_ID) return *m_pkAllVisibility;
+        const int player = static_cast<int>(ePlayer);
+        if (GetPlayerToIndex()[player] == -1) return *m_pkNoVisibility;
+        return *m_aAllocatedPlayerVisibility[GetPlayerToIndex()[player]];
+    }
+    return *m_pkNoVisibility;
 }
 
 // Linux XP2 RVA 0x27f5ab0
@@ -113,9 +117,6 @@ void Manager::UninitializePlayer(GameCore::PlayerTypes ePlayer) {
 
 namespace GameCore::Cache::Map::Player::Visibility {
 
-constexpr char visibilitySource[] =
-    "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Manager.cpp";
-
 // Linux XP2 RVA 0x27f5710
 void Manager::Initialize(const GameCore::Map::Player::Visibility::Manager& manager, bool initializeChildren) {
     m_bIsInitialized = true;
@@ -123,13 +124,17 @@ void Manager::Initialize(const GameCore::Map::Player::Visibility::Manager& manag
     if (!initializeChildren) return;
 
     const uint layers = manager.GetLayerCount();
-    m_pkNoVisibility.reset(new (Platform::GetMemBlockType(), visibilitySource, 62, 51, 0) Instance);
+    m_pkNoVisibility.reset(new (Platform::GetMemBlockType(),
+                                "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Manager.cpp",
+                                62, 51, 0) Instance);
     m_pkNoVisibility->Initialize(m_uiPlotCount, m_uiGridWidth);
-    m_pkAllVisibility.reset(new (Platform::GetMemBlockType(), visibilitySource, 65, 51, 0) Instance);
+    m_pkAllVisibility.reset(new (Platform::GetMemBlockType(),
+                                 "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Manager.cpp",
+                                 65, 51, 0) Instance);
     m_pkAllVisibility->Initialize(m_uiPlotCount, m_uiGridWidth);
     for (uint i = 0; i < layers; ++i)
         m_pkAllVisibility->AddLayer(manager.GetLayerIndexID(i));
-    m_pkAllVisibility->Initialize(&manager.GetAllVisibilityInstance(), true);
+    m_pkAllVisibility->Initialize(&manager.GetAllVisibilityInstance(), initializeChildren);
     m_iRevealedImprovementTypeLayerIndex = m_pkAllVisibility->GetLayer(0xf7a356cf).GetIndex();
     m_iRevealedResourceTypeLayerIndex = m_pkAllVisibility->GetLayer(0xd180288f).GetIndex();
     m_iRevealedRouteTypeLayerIndex = m_pkAllVisibility->GetLayer(0xa8a6f95c).GetIndex();
@@ -145,9 +150,11 @@ void Manager::InitializePlayer(PlayerTypes player, bool initializeChildren) {
     const uint layers = live.GetLayerCount();
     const int index = GetPlayerToIndex()[int(player)];
     if (index < 0) return;
-    if (m_aAllocatedPlayerVisibility.size() <= uint(index))
-        m_aAllocatedPlayerVisibility.resize(uint(index) + 1);
-    auto* visibility = new (Platform::GetMemBlockType(), visibilitySource, 107, 51, 0) Instance;
+    if (m_aAllocatedPlayerVisibility.size() <= std::size_t(index))
+        m_aAllocatedPlayerVisibility.resize(std::size_t(index) + 1);
+    auto* visibility = new (Platform::GetMemBlockType(),
+                            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Cache/Cache_Player_Visibility_Manager.cpp",
+                            107, 51, 0) Instance;
     m_aAllocatedPlayerVisibility[index].reset(visibility);
     if (!visibility) return;
     visibility->Initialize(m_uiPlotCount, m_uiGridWidth);
