@@ -33,7 +33,7 @@
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Rules/Manager.hpp"
-#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Instance.inl"
 #include "Localization/String.hpp"
 #include "Platform/Memory.hpp"
 #include "Serialization/IStream.inl"
@@ -41,9 +41,10 @@
 
 namespace Localization {
 String Lookup(const char* key);
-template <typename T>
-String& operator<<(String& value, T text);
 }
+
+template<class T>
+Localization::String& operator<<(Localization::String&, T);
 
 // Linux XP2 RVA 0x2be6310
 void GameCore::Rules::Espionage::Instance::InitializePostLoad() {
@@ -229,17 +230,6 @@ int Instance::ComputeEscapeNeededDieRoll(Unit::Instance* spy, Unit::Instance* co
     return base - boost;
 }
 
-// Linux XP2 RVA 0x2be9b90
-void Instance::DisplaceSpiesOnAlliance(const City::Instance* city, PlayerTypes ally) {
-    if (city && ally != PlayerTypes::NO_PLAYER)
-        DisplacePlayerSpiesFromCity(city, ally, EspionageCityDisplacementReasonTypes::DISPLACEMENT_REASON_ALLIANCE);
-}
-
-// Linux XP2 RVA 0x2be9fe0
-void Instance::DisplaceSpiesOnCityDestroy(const City::Instance* city) {
-    DisplaceSpiesOnCityCapture(city);
-}
-
 // Linux XP2 RVA 0x2be7f20
 void Instance::ResetSpyData(Unit::Instance* spy) {
     auto& espionage = spy->EditEspionage();
@@ -253,6 +243,17 @@ void Instance::ResetSpyData(Unit::Instance* spy) {
     espionage.SetEscapeRoute(static_cast<DistrictTypes>(-1));
 }
 
+// Linux XP2 RVA 0x2be9b90
+void Instance::DisplaceSpiesOnAlliance(const City::Instance* city, PlayerTypes ally) {
+    if (city && ally != PlayerTypes::NO_PLAYER)
+        DisplacePlayerSpiesFromCity(city, ally, EspionageCityDisplacementReasonTypes::DISPLACEMENT_REASON_ALLIANCE);
+}
+
+// Linux XP2 RVA 0x2be9fe0
+void Instance::DisplaceSpiesOnCityDestroy(const City::Instance* city) {
+    DisplaceSpiesOnCityCapture(city);
+}
+
 // Linux XP2 RVA 0x2be9bb0
 void Instance::DisplacePlayerSpiesFromCity(const City::Instance* city, PlayerTypes player,
                                            EspionageCityDisplacementReasonTypes reason) {
@@ -260,16 +261,15 @@ void Instance::DisplacePlayerSpiesFromCity(const City::Instance* city, PlayerTyp
     auto& owner = Context::Globals::EditPlayer(player);
     auto& units = owner.EditUnits();
     for (auto unitIterator = units.Begin(); unitIterator != units.End(); ++unitIterator) {
-        auto* unit = unitIterator.operator->();
-        if (unit->IsDelayedDeath()) continue;
-        const auto definition = unit->GetDefinition();
+        if (unitIterator->IsDelayedDeath()) continue;
+        const auto definition = unitIterator->GetDefinition();
         if (!definition) continue;
-        if (!unit->GetDefinition()->IsSpy()) continue;
-        if (!unit->GetPlot()) continue;
-        const auto owningCity = unit->GetPlot()->GetCityAttributes().GetOwningCity();
+        if (!unitIterator->GetDefinition()->IsSpy()) continue;
+        if (!unitIterator->GetPlot()) continue;
+        const auto owningCity = unitIterator->GetPlot()->GetCityAttributes().GetOwningCity();
         if (!(owningCity == city->GetComponentID())) continue;
 
-        auto* spy = Unit::CManager::EditUnit(unit->GetComponentID());
+        auto* spy = Unit::CManager::EditUnit(unitIterator->GetComponentID());
         Unit::Operations::Manager::Edit().Clear(spy);
         Unit::Operations::Manager::Edit().SetActivityType(spy, UnitActivityTypes::ACTIVITY_AWAKE);
         ResetSpyData(spy);
@@ -277,23 +277,23 @@ void Instance::DisplacePlayerSpiesFromCity(const City::Instance* city, PlayerTyp
         if (auto* capital = owner.GetCities().GetCapitalCity()) {
             const PlotCoord location = capital->GetLocation();
             Unit::Placement::Set(spy, location, 0, 0);
-            Localization::String message;
             Localization::String summary;
+            Localization::String message;
             if (reason == EspionageCityDisplacementReasonTypes::DISPLACEMENT_REASON_ALLIANCE) {
-                message = static_cast<const Localization::String&>(
-                    Localization::Lookup("LOC_NOTIFICATION_SPY_FLED_CITY_ALLIANCE_MESSAGE"));
                 summary = static_cast<const Localization::String&>(
                     Localization::Lookup("LOC_NOTIFICATION_SPY_FLED_CITY_ALLIANCE_SUMMARY"));
-            } else {
                 message = static_cast<const Localization::String&>(
-                    Localization::Lookup("LOC_NOTIFICATION_SPY_FLED_CITY_MESSAGE"));
+                    Localization::Lookup("LOC_NOTIFICATION_SPY_FLED_CITY_ALLIANCE_MESSAGE"));
+            } else {
                 summary = static_cast<const Localization::String&>(
                     Localization::Lookup("LOC_NOTIFICATION_SPY_FLED_CITY_SUMMARY"));
+                message = static_cast<const Localization::String&>(
+                    Localization::Lookup("LOC_NOTIFICATION_SPY_FLED_CITY_MESSAGE"));
             }
-            message << spy->GetName();
-            message << city->GetName();
+            summary << spy->GetName();
+            summary << city->GetName();
             Reporting::Notification::Send(spy->GetOwner(), Reporting::Notification::Type(0xb89fc9ccu),
-                                          spy->GetLocation(), summary, message);
+                                          spy->GetLocation(), message, summary);
         } else {
             Unit::Manager::Edit().Kill(spy, true, PlayerTypes::NO_PLAYER);
         }
