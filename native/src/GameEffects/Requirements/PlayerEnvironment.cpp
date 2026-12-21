@@ -7,6 +7,9 @@
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameEffects/Instance.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
 
@@ -24,6 +27,26 @@ PlayerEnvironment::~PlayerEnvironment() {
 // Linux XP2 RVA 0x237db20
 const char* PlayerEnvironment::GetTypeName() {
     return "REQUIREMENT_PLAYER_ENVIRONMENT";
+}
+
+// Linux XP2 RVA 0x237db40
+bool PlayerEnvironment::OnInitialize(const GameEffects::RequirementParameters& parameters) {
+    GameEffects::ArgumentProcessor args(parameters);
+    m_iPlotFeatureRemovedValue = args.GetNumericValue(
+        "PlotFeaturesRemovedValue", FixedPointT<8>(5)).AsInt();
+    m_iNationalParkConstructedValue = args.GetNumericValue(
+        "NationalParksConstructedValue", FixedPointT<8>(5)).AsInt();
+    m_iForestPlacedValue = args.GetNumericValue(
+        "ForestPlacedValue", FixedPointT<8>(5)).AsInt();
+    m_iOveralExploitationScoreThreshold = args.GetNumericValue(
+        "TotalScoreThreshold", FixedPointT<8>(50)).AsInt();
+    m_bBelowThreshold = args.GetBooleanValue("BelowThreshold", false);
+    m_OnTurnStartedHandle = parameters.GameEffects.GetSignals().OnPlayerTurnStarted.Subscribe(
+        // Linux XP2 RVA 0x24007b0
+        [this](GameCore::Player::Instance* player) {
+            OnTurnStarted(player);
+        });
+    return true;
 }
 
 // Linux XP2 RVA 0x237df40
