@@ -108,11 +108,41 @@ def spelling(name):
         "String::BasicStringAlloc, ASCII", "Platform::StaticHeapAllocator<5, 0>, String::ASCII")
 
 
+def signal_slots(tree, homes, batch_size=32):
+    """Emit the original message adapters, including both receiver overloads."""
+    declarations = set()
+    with (tree / "free-functions.jsonl").open() as stream:
+        for row in map(json.loads, stream):
+            if not row["name"].startswith("GameCore::Message::Slot<") or not row.get("rvas"):
+                continue
+            if row["name"].startswith("GameCore::Message::Slot<GameCore::AI::"):
+                continue
+            decl = spelling(row["decl"])
+            if not re.fullmatch(r"std::function<[-\w:,()&*<> ]+> Slot<[-\w:,()&*<> ]+>\([-\w:,()&*<> ]+\);", decl):
+                raise ValueError(f"unexpected message slot declaration {decl}")
+            declarations.add(decl)
+    ordered = sorted(declarations)
+    for start in range(0, len(ordered), batch_size):
+        batch = ordered[start:start + batch_size]
+        headers = set()
+        for decl in batch:
+            for token in re.findall(r"(?:\w+::)+\w+", decl):
+                path = homes.get(token, token.replace("::", "/") + ".hpp")
+                if (tree / "include" / path).is_file():
+                    headers.add(path)
+        lines = [f'#include "{path}"' for path in sorted(headers)]
+        lines += ['#include "GameCore/Message/Functions.inl"', "", "namespace GameCore::Message {"]
+        lines.extend("template " + decl for decl in batch)
+        lines.append("} // namespace GameCore::Message")
+        yield f"MessageSlot_{start // batch_size}", "\n".join(lines) + "\n"
+
+
 def instances(tree, batch_size=32):
     """Use recovered declaration homes, including nested classes in their owners."""
     yield from factories(tree, batch_size)
     with (tree / "coverage.jsonl").open() as stream:
         homes = {r["name"]: r["header"] for r in map(json.loads, stream) if r["header"]}
+    yield from signal_slots(tree, homes, batch_size)
     with (tree / "member-instances.jsonl").open() as stream:
         methods = {row["name"]: row["functions"] for row in map(json.loads, stream)}
     groups = defaultdict(set)
