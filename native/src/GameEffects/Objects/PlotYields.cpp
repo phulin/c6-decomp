@@ -149,6 +149,12 @@ const GameCore::Player::List * PlotYields::GetTeamPlayers() const {
     return team == GameCore::TeamTypes(-1) ? nullptr : GameCore::Context::Globals::GetPlayerManager().GetTeamPlayers(team);
 }
 
+// Linux XP2 RVA 0x23ee5e0
+const GameCore::TeamTypes PlotYields::GetTeam() const {
+    const auto * player = PlotYields::GetPlayer();
+    return player ? player->GetTeam() : GameCore::TeamTypes(-1);
+}
+
 // Linux XP2 RVA 0x23ede20
 GameEffects::ModifierObjectTypeId PlotYields::GetTypeId() const {
     return {0xd30ce7a4, 0xd094, 0x4003, {0xa9, 0x0f, 0x7b, 0xc6, 0x89, 0x8c, 0xff, 0xf7}};
