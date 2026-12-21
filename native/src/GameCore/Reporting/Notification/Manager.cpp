@@ -13,12 +13,21 @@
 #include "GameCore/Reporting/Notification/PlayerNotifications.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 #include "Platform/Memory.hpp"
+#include "Serialization/IStream.hpp"
+#include "Serialization/OStream.hpp"
+
+namespace Serialization {
+OStream& operator<<(OStream&, const GameCore::Reporting::Notification::PlayerNotifications&);
+IStream& operator>>(IStream&, GameCore::Reporting::Notification::PlayerNotifications&);
+}
 
 // Linux XP2 RVA 0x2d2ef30
 void GameCore::Reporting::Notification::Manager::Reset() {
 }
 
 namespace GameCore::Reporting::Notification {
+
+const int CurrentVersion = 1;
 
 // Linux XP2 RVA 0x2d2f900
 void Manager::RegisterParameters() {
@@ -218,6 +227,27 @@ void Manager::RestoreVisualState(PlayerTypes ePlayer) {
     if (Context::Globals::GetConfiguration()->IsPlayByCloud() &&
         m_pkParent && static_cast<Game::Instance*>(m_pkParent)->GetLocalPlayer() == ePlayer)
         ProcessAutoActivate(ePlayer);
+}
+
+// Linux XP2 RVA 0x2d2f820
+bool Manager::Read(Serialization::IStream& loadFrom) {
+    int version;
+    loadFrom >> version;
+    int playerCount;
+    loadFrom >> playerCount;
+    for (int i = 0; i < playerCount && i < int(PlayerTypes::MAX_PLAYERS); ++i)
+        loadFrom >> EditPlayerNotifications(PlayerTypes(i));
+    return true;
+}
+
+// Linux XP2 RVA 0x2d2f890
+bool Manager::Write(Serialization::OStream& writeTo) {
+    writeTo << CurrentVersion;
+    int playerCount = int(PlayerTypes::MAX_PLAYERS);
+    writeTo << playerCount;
+    for (int i = 0; i < int(PlayerTypes::MAX_PLAYERS); ++i)
+        writeTo << EditPlayerNotifications(PlayerTypes(i));
+    return true;
 }
 
 // Linux XP2 RVA 0x2d2fa90
