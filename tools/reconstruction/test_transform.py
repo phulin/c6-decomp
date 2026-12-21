@@ -1,6 +1,8 @@
+import json
 import unittest
 
-from port import Skip
+from transform_history import transform as history
+from port import ROOT, Skip
 from transform import apply, source_body, worklist
 from transform_game import transform as game
 from transform_objects import transform as objects
@@ -50,6 +52,24 @@ class TransformTest(unittest.TestCase):
                               ("GetOwner", "GetID")):
             self.assertIsNone(objects(row, source, tuple(s.replace(before, after) for s in code)))
         self.assertIsNone(objects(row, source, code + ("call rax",)))
+
+    @unittest.skipUnless((ROOT / "target/classes/assembly.json").is_file() and
+                         (ROOT / "target/reconstruction/types.jsonl").is_file(), "requires XP2 evidence")
+    def test_history_subscription(self):
+        folder = ROOT / "target/classes"
+        row = dict(owner="GameCore::Game::History::CityBuiltMomentDispatcher", method="Initialize", rva="0x29e3ef0")
+        start, size = json.loads((folder / "assembly.json").read_text())["index"][row["rva"]]
+        with (folder / "assembly.txt").open("rb") as listing:
+            listing.seek(start)
+            code = tuple(" ".join(line.split(": ", 1)[1].split())
+                         for line in listing.read(size).decode().splitlines())
+        source = "{ if (game.game_attached) Listen(game.GetSignals().city_built, callback); return true; }"
+        result = history(row, source, code)
+        self.assertIn("game->GetSignals().OnCityBuilt", result[1])
+        self.assertIn("Message::Slot(this, &CityBuiltMomentDispatcher::OnSignal)", result[1])
+        for before, after in (("0x288", "0x289"), ("0x21", "0x19"), ("je ", "jne "),
+                              ("EditGame", "GetGame"), ("CityBuiltMomentDispatcher", "OtherDispatcher")):
+            self.assertIsNone(history(row, source, tuple(s.replace(before, after) for s in code)))
 
     def test_versioned_quest(self):
         row = dict(owner="GameCore::Quests::Logic::TrainUnitType", method="WriteParameterData")
