@@ -342,8 +342,13 @@ void Building::SetAdvisorType(const char * advisorType) {
 
 // Linux XP2 RVA 0x21ec840
 void Building::SetBuildingType(const char * buildingType) {
-    m_BuildingType = buildingType ? buildingType : "";
-    m_BuildingTypeHash = buildingType ? GameCore::Utilities::MakeHash(buildingType) : 0;
+    if (buildingType) {
+        m_BuildingType = buildingType;
+        m_BuildingTypeHash = GameCore::Utilities::MakeHash(buildingType);
+    } else {
+        m_BuildingType.Empty();
+        m_BuildingTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x21ec880
@@ -366,12 +371,14 @@ void Building::SetGovernmentTierRequirement(const char * governmentTierRequireme
 
 // Linux XP2 RVA 0x21ec9d0
 void Building::SetName(const char * name) {
-    m_Name = name ? name : "";
+    if (name) m_Name = name;
+    else m_Name.Empty();
 }
 
 // Linux XP2 RVA 0x21ec9f0
 void Building::SetObsoleteEra(const char * obsoleteEra) {
-    m_ObsoleteEra = obsoleteEra ? obsoleteEra : "";
+    if (obsoleteEra) m_ObsoleteEra = obsoleteEra;
+    else m_ObsoleteEra.Empty();
 }
 
 // Linux XP2 RVA 0x21eca10
@@ -450,22 +457,22 @@ void Building::ResolveProperties(::Database::IDatabaseQuery1 * query) {
 }
 
 // Linux XP2 RVA 0x241fe60
-const char * Building::GetPrereqDistrict() const { return m_PrereqDistrict ? m_PrereqDistrict.Get().c_str() : nullptr; }
+const char * Building::GetPrereqDistrict() const { return m_PrereqDistrict.IsValid() ? m_PrereqDistrict.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x2423c50
-const char * Building::GetPrereqCivic() const { return m_PrereqCivic ? m_PrereqCivic.Get().c_str() : nullptr; }
+const char * Building::GetPrereqCivic() const { return m_PrereqCivic.IsValid() ? m_PrereqCivic.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x2423c80
-const char * Building::GetPrereqTech() const { return m_PrereqTech ? m_PrereqTech.Get().c_str() : nullptr; }
+const char * Building::GetPrereqTech() const { return m_PrereqTech.IsValid() ? m_PrereqTech.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x285fbb0
-const char * Building::GetCityAdjacentTerrain() const { return m_CityAdjacentTerrain ? m_CityAdjacentTerrain.Get().c_str() : nullptr; }
+const char * Building::GetCityAdjacentTerrain() const { return m_CityAdjacentTerrain.IsValid() ? m_CityAdjacentTerrain.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x285fbe0
 const GameCore::Definition::Terrain * Building::GetCityAdjacentTerrainReference() const { return m_CityAdjacentTerrainReference; }
 
 // Linux XP2 RVA 0x285fc20
-const char * Building::GetGovernmentTierRequirement() const { return m_GovernmentTierRequirement ? m_GovernmentTierRequirement.Get().c_str() : nullptr; }
+const char * Building::GetGovernmentTierRequirement() const { return m_GovernmentTierRequirement.IsValid() ? m_GovernmentTierRequirement.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x29ef7a0
 const GameCore::Definition::Trait * Building::GetTraitReference() const { return m_TraitReference; }
