@@ -1,11 +1,24 @@
 #include "GameCore/Unit/Commands/HeroCreateRandomResource.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/Resource.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/Economic/Manager.hpp"
+#include "GameCore/Game/Instance.hpp"
 #include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/Resource/Builder.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Reporting/Functions.hpp"
 #include "GameCore/Unit/Commands/Types/TypeHash.hpp"
 #include "GameCore/Unit/Commands/Manager.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Player/UnitID.hpp"
+#include "GameCore/Utilities/WeightedVector.inl"
+#include "Localization/String.hpp"
 #include "Platform/Memory.hpp"
+#include "fastdelegate/MakeDelegate.inl"
 
 namespace GameCore::Unit::Commands {
 
@@ -25,6 +38,103 @@ HeroCreateRandomResource* HeroCreateRandomResource::Create() {
 HeroCreateRandomResource::HeroCreateRandomResource() {
     m_uiCommandTypeHash = Types::CREATE_RANDOM_RESOURCE;
     Initialize();
+}
+
+// Linux XP2 RVA 0x2d84ca0
+bool HeroCreateRandomResource::CanStart(const GameCore::Unit::Instance* pkUnit, const Command& kRequest,
+                                        bool bIsExclusionTest, ResultsType* pkResults) {
+    if (!HeroBaseHandler::CanStart(pkUnit, kRequest, bIsExclusionTest, pkResults)) return false;
+
+    eastl::vector<Localization::String> errors;
+    const GameCore::PlotCoord location(pkUnit->GetLocation());
+    if (!location.IsValid()) return false;
+
+    const auto* map = Context::Globals::GetMap();
+    if (!map) return false;
+
+    const auto* plot = map->GetPlot(location);
+    if (!plot) return false;
+
+    if (plot->GetOwner() != static_cast<GameCore::PlayerTypes>(-1)) {
+        Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_OWNED_PLOT");
+        errors.push_back(error);
+    } else if (plot->GetResourceType() != static_cast<GameCore::ResourceTypes>(-1)) {
+        Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_ON_RESOURCE");
+        errors.push_back(error);
+    } else if (plot->GetImprovementType() != static_cast<GameCore::ImprovementTypes>(-1)) {
+        Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_ON_IMPROVEMENT");
+        errors.push_back(error);
+    } else {
+        const auto& resources = Definitions::GetResourceDefinitions();
+        auto resource = resources.begin();
+        const auto end = resources.end();
+        bool canStart = false;
+        while (resource != end && !canStart) {
+            canStart = ResourceIsValidAtTarget(*resource, plot);
+            ++resource;
+        }
+        if (canStart) return true;
+        Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_NO_VALID_RESOURCES");
+        errors.push_back(error);
+    }
+
+    if (pkResults && errors.size()) {
+        auto error = errors.begin();
+        const auto end = errors.end();
+        for (; error != end; ++error) {
+            Localization::String text(*error);
+            Reporting::AddString(*pkResults, 0x87150719u, text);
+        }
+    }
+    return bIsExclusionTest;
+}
+
+// Linux XP2 RVA 0x2d84f80
+void HeroCreateRandomResource::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
+    if (!pkUnit) return;
+
+    const GameCore::PlotCoord location(pkUnit->GetLocation());
+    if (!location.IsValid()) return;
+
+    const auto* map = Context::Globals::GetMap();
+    if (!map) return;
+
+    const auto* plot = map->GetPlot(location);
+    if (!plot) return;
+
+    const bool restrict = GameCore::Game::Economic::Manager::Get().IsActive();
+    GameCore::Utilities::WeightedVector<GameCore::ResourceTypes, 1> choices;
+    const auto& resources = Definitions::GetResourceDefinitions();
+    auto resource = resources.begin();
+    const auto end = resources.end();
+    for (; resource != end; ++resource) {
+        const auto* info = *resource;
+        if (restrict && map->GetResourceCount(
+                            static_cast<GameCore::ResourceTypes>(info->GetCollectionIndex())) <= 0) continue;
+        if (!ResourceIsValidAtTarget(info, plot)) continue;
+
+        const int weight = 90 + Context::Globals::GetGame()->GetRandNum(
+                                     20, "[HeroCreateRandomResource::Start] Random Weight Variance");
+        choices.push_back(static_cast<GameCore::ResourceTypes>(info->GetCollectionIndex()), weight);
+    }
+
+    auto rndFcn = fastdelegate::MakeDelegate(Context::Globals::EditGame(),
+                                             &GameCore::Game::Instance::GetRandNum);
+    const auto resourceType = choices.ChooseByWeight(
+        &rndFcn, "[HeroCreateRandomResource::Start] Selecting ResourceType by weight");
+    if (resourceType != static_cast<GameCore::ResourceTypes>(-1)) {
+        auto* editMap = Context::Globals::EditMap();
+        auto* editPlot = editMap->EditPlot(location);
+        editMap->GetResourceBuilder().SetResourceType(editPlot, resourceType, 1);
+
+        Reporting::Event::Send(
+            Reporting::Event::Type(0x869c969eu), pkUnit->GetComponentID(), pkUnit->GetLocation(),
+            editPlot->GetX(), editPlot->GetY());
+        Reporting::Event::Send(
+            Reporting::Event::Type(0x81748a58u), pkUnit->GetComponentID(), pkUnit->GetLocation(),
+            pkUnit->GetX(), pkUnit->GetY());
+        HeroBaseHandler::Start(pkUnit, kCommand);
+    }
 }
 
 // Linux XP2 RVA 0x2d84f00
