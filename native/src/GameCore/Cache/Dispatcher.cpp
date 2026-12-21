@@ -12,8 +12,8 @@
 #include "GameCore/Events/CacheEventData.hpp"
 #include "GameCore/Events/EventData1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
-#include "Platform/StaticHeapAllocator.hpp"
-#include "String/PaletteAllocator.hpp"
+#include "Platform/StaticHeapAllocator.inl"
+#include "String/PaletteAllocator.inl"
 
 namespace Platform {
 char * strcpy(char * destination, const char * source);
