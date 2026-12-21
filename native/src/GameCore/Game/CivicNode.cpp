@@ -54,7 +54,7 @@ const GameCore::Game::CivicList & CivicNode::GetPrereqs() const {
 // Linux XP2 RVA 0x2977450
 void CivicNode::AddPrereq(GameCore::CivicTypes ePrereq) {
     const auto found = eastl::find_if(m_vPrereqs.begin(), m_vPrereqs.end(),
-        [ePrereq](auto value) { return value == ePrereq; });
+        [ePrereq](GameCore::CivicTypes value) { return value == ePrereq; });
     if (!found || found == m_vPrereqs.end()) m_vPrereqs.push_back(ePrereq);
 }
 
