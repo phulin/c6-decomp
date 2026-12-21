@@ -1,3 +1,4 @@
+#include "GameCore/Map/Plot/Instance.hpp"
 #include "Serialization/FieldStreams.inl"
 #include "GameCore/Map/FeatureLayoutCache.hpp"
 #include "RecycledIDContainer.inl"
@@ -94,6 +95,24 @@ void FeaturePlots::Write(Serialization::OStream& out) const {
 void FeaturePlots::Read(Serialization::IStream& in) {
     int version;
     in >> version >> ms_kFeatureLayoutCache;
+}
+
+} // namespace GameCore::Map
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2a429b0
+void FeaturePlots::Clear(int x, int y) {
+    const auto* plot = m_pkParent->GetPlot(x, y);
+    if (!plot) return;
+    const auto index = plot->GetFeatureLayoutIndex();
+    if (!index) return;
+    const auto& plots = ms_kFeatureLayoutCache.GetAtIndex(index)->GetPlots();
+    auto& map = EditInstance();
+    for (auto it = plots.begin(); it != plots.end(); ++it)
+        if (auto* part = map.EditPlot(*it))
+            part->SetFeatureLayoutIndex(EMPTY_FEATURE_LAYOUT);
+    DeallocateLayout(index);
 }
 
 } // namespace GameCore::Map

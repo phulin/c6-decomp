@@ -1,3 +1,6 @@
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/Feature.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Map/CityPlots.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Rules/Appeal/Functions.hpp"
@@ -582,6 +585,29 @@ bool Instance::IsAdjacentOwned() const {
         const auto* plot = Context::Globals::GetMap()->GetAdjacentPlot(
             m_kConstants.m_iX, m_kConstants.m_iY, DirectionTypes{d});
         if (plot && plot->GetOwner() != PlayerTypes{-1}) return true;
+    }
+    return false;
+}
+
+} // namespace GameCore::Map::Plot
+
+namespace GameCore::Map::Plot {
+
+// Linux XP2 RVA 0x2bc9b00
+bool Instance::IsFreshWater() const {
+    if (IsWater() || IsImpassable() || IsMountain()) return false;
+    if (IsRiver()) return true;
+    const auto* map = Context::Globals::GetMap();
+    for (int dx = -1; dx <= 1; ++dx) {
+        for (int dy = -1; dy <= 1; ++dy) {
+            const auto* plot = map->GetPlotFromDeltaWithRangeCheck(GetLocation(), dx, dy, 1);
+            if (!plot) continue;
+            if (plot->IsLake()) return true;
+            const auto feature = plot->GetFeatureType();
+            if (feature != FeatureTypes::NO_FEATURE &&
+                Definitions::GetFeatureDefinitions().At(static_cast<uint>(feature))->IsAddsFreshWater())
+                return true;
+        }
     }
     return false;
 }

@@ -1,3 +1,7 @@
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/IndexList.inl"
+#include <algorithm>
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Map/Functions.hpp"
 #include "GameCore/Map/Area/Instance.hpp"
@@ -193,6 +197,36 @@ int Instance::GetAreaMinLatitude() const {
     int top, bottom;
     GetTopAndBottomLatitudes(&top, &bottom);
     return std::min(top, bottom);
+}
+
+} // namespace GameCore::Map::Area
+
+namespace GameCore::Map::Area {
+
+// Linux XP2 RVA 0x2d011d0
+void Instance::Reset() {
+    m_bWater = m_bMountains = m_bCanyons = false;
+    m_iPlotCount = m_iCoastalPlotCount = m_iCoastalHillMtnCount = 0;
+    m_iOwnedPlotCount = m_iRiverEdgeCount = m_iUnitCount = m_iCityCount = 0;
+    m_iTotalPopulation = m_iStartingPlotCount = m_iNaturalWonderCount = 0;
+    std::fill_n(m_aiUnitsPerPlayer, 64, 0);
+    std::fill_n(m_aiCitiesPerPlayer, 64, 0);
+    std::fill_n(m_aiPopulationPerPlayer, 64, 0);
+    std::fill_n(m_aiFreeSpecialist, 64, 0);
+    for (auto& modifiers : m_aaiYieldRateModifier) modifiers.Reset(0);
+    std::fill_n(m_aiRevealedPlotCount, 64, 0);
+    m_aiResourceCount.clear();
+    m_aiImprovementCount.clear();
+    m_Boundaries.m_iNorthEdge = m_Boundaries.m_iSouthEdge = 0;
+    m_Boundaries.m_iEastEdge = m_Boundaries.m_iWestEdge = 0;
+    if (const auto count = Definitions::GetResourceDefinitions().GetCount()) {
+        m_aiResourceCount.clear();
+        m_aiResourceCount.resize(count, 0);
+    }
+    if (const auto count = Definitions::GetImprovementDefinitions().GetCount()) {
+        m_aiImprovementCount.clear();
+        m_aiImprovementCount.resize(count, 0);
+    }
 }
 
 } // namespace GameCore::Map::Area
