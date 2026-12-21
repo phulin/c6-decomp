@@ -3,6 +3,8 @@
 #include "GameCore/Trade/Movement.hpp"
 #include "GameCore/Trade/MovementPathFinder.hpp"
 
+extern "C" int _InterlockedCompareExchange(volatile int * destination, int exchange, int comparand);
+
 namespace GameCore::Trade {
 
 // Linux XP2 RVA 0x2bf9580
@@ -16,6 +18,21 @@ PathfinderCachingJob::~PathfinderCachingJob() = default;
 void PathfinderCachingJob::Initialize(PathfinderCachingJob::WorkEntryArray * pkWorkEntries, PathfinderCachingJob::WorkEntryInUseArray * pkInUseEntries) {
     m_pkWorkEntries = pkWorkEntries;
     m_pkWorkInUseEntries = pkInUseEntries;
+}
+
+// Linux XP2 RVA 0x2bf9630
+void PathfinderCachingJob::Execute(const uint32 threadID) {
+    MovementPathFinder * pkPathfinder = Movement::Edit().AcquirePathFinder();
+    if (pkPathfinder) {
+        const unsigned int uiCount = m_pkWorkInUseEntries->size();
+        for (unsigned long i = 0; i < uiCount; ++i) {
+            if (_InterlockedCompareExchange(
+                    reinterpret_cast<volatile int *>(&m_pkWorkInUseEntries->at(i)), 1, 0) == 0)
+                Execute(pkPathfinder, m_pkWorkEntries->at(i));
+        }
+        pkPathfinder->ReleaseLock();
+    }
+    (void)threadID;
 }
 
 // Linux XP2 RVA 0x2bf96e0
