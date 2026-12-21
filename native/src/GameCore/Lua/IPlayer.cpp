@@ -39,9 +39,6 @@ namespace GameCore::Lua {
 // Linux XP2 RVA 0x2cd1cf0
 void IPlayer::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
-// Linux XP2 RVA 0x2cd33b0
-const char * IPlayer::GetTypeName() { return "Player"; }
-
 // Linux XP2 RVA 0x2cd1aa0
 void IPlayer::Register(lua_State* L) {
     if (!ms_pkInitializer) {

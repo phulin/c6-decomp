@@ -27835,7 +27835,7 @@ rva	output	evidence	linkage
 0x2cd3130	src/GameCore/Lua/IPlayer.cpp	native	_ZN8GameCore3Lua7IPlayer17GetPlayerInstanceEP9lua_State
 0x2cd3190	src/GameCore/Lua/IPlayer.cpp	native	_ZN8GameCore3Lua7IPlayer17GetPlayerInstanceEP9lua_Statei
 0x2cd3220	src/GameCore/Lua/IPlayer.cpp	native	_ZN8GameCore3Lua7IPlayer11GetPlayerIDEP9lua_Statei
-0x2cd33b0	src/GameCore/Lua/IPlayer.cpp	source	_ZN8GameCore3Lua7IPlayer11GetTypeNameEv
+0x2cd33b0	src/GameCore/Lua/TypeNames.cpp	source	_ZN8GameCore3Lua7IPlayer11GetTypeNameEv
 0x2cd3630	src/GameCore/Player/Instance.cpp	native	_ZNK8GameCore6Player8Instance14GetComponentIDEv
 0x2cd60b0	src/GameCore/Player/Instance.cpp	native	_ZN8GameCore6Player8Instance22ChangeScoringScenario1Ei
 0x2cd60d0	src/GameCore/Player/Instance.cpp	native	_ZN8GameCore6Player8Instance22ChangeScoringScenario2Ei
