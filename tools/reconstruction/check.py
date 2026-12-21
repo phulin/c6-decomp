@@ -114,6 +114,7 @@ build reconstruction/XP2.stamp: declarations {quote(src)} | {quote(wrapper)}
         native / "src/GameCore/City/Commands/SetFocus.cpp",
         native / "src/GameCore/City/Commands/NameCity.cpp",
         native / "src/GameCore/City/Commands/SwapTileOwner.cpp",
+        native / "src/GameCore/Unit/Commands/Promote.cpp",
     }
     expected = {}
     inline = set()
