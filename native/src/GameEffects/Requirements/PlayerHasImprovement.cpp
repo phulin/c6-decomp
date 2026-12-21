@@ -30,8 +30,9 @@ const char* PlayerHasImprovement::GetTypeName() {
 // Linux XP2 RVA 0x2383510
 RequirementState PlayerHasImprovement::Test() {
     const auto* player = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
-    return player && player->GetStats().GetNumImprovementsOfType(m_eImprovementType) > 0
-        ? RequirementState::Met : RequirementState::NotMet;
+    if (player && player->GetStats().GetNumImprovementsOfType(m_eImprovementType) > 0)
+        return RequirementState::Met;
+    return RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x2383560
