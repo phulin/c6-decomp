@@ -1,6 +1,6 @@
 #include "FAutoVariableAccess.inl"
 #include "FAutoVariableDestructor.inl"
-#include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/Map/Player/Visibility/Instance.inl"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Map/Functions.hpp"
 #include <algorithm>
@@ -95,11 +95,6 @@ GameCore::Map::Player::Visibility::Instance::Layer::EntryType Player::Visibility
 // Linux XP2 RVA 0x2bba5e0
 GameCore::Map::Player::Visibility::Instance::Layer & Player::Visibility::Instance::AddLayer(GameCore::Map::Player::Visibility::VisibilityGroup eGroup, uint uiLayerID) {
     return EditLayer(eGroup, uiLayerID);
-}
-
-// Linux XP2 RVA 0x1fe6b40
-const GameCore::Map::Player::Visibility::RevealedStateArray & Player::Visibility::Instance::GetGroupRevealedStateArray(GameCore::Map::Player::Visibility::VisibilityGroup eGroup) const {
-    return m_pbPlayerRevealed.get();
 }
 
 // Linux XP2 RVA 0x2bbb760

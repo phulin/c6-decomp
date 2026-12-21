@@ -3,7 +3,7 @@
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Cache/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Cache/Unit/Instance.hpp"
-#include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/Map/Player/Visibility/Instance.inl"
 #include "GameCore/PlotCoord.hpp"
 #include "Platform/Memory.hpp"
 
