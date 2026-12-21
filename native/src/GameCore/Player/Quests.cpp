@@ -1,6 +1,9 @@
 #include "GameCore/Player/ComponentID.hpp"
+#include "FAutoArchiveClassContainer.inl"
 #include "GameCore/ParentPtr.inl"
 #include "GameCore/Player/Quests.hpp"
+#include "AutoVariable/Functions.hpp"
+#include "AutoVariableString.hpp"
 #include "GameCore/Player/Influence.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -40,6 +43,11 @@ void GameCore::Player::Quests::DoTurn() {
 
 namespace GameCore::Player {
 
+// Linux XP2 RVA 0x2b5ccc0
+Quests::Quests()
+    : m_syncArchive(*this, "Player::Quests", AutoVariable::GetSyncManager()),
+      m_pPlayer(nullptr) {}
+
 // Linux XP2 RVA 0x2b5cd30
 void Quests::Uninitialize() {
     m_syncArchive.SetID(UINT32_MAX);
@@ -47,7 +55,6 @@ void Quests::Uninitialize() {
 
 // Linux XP2 RVA 0x2b5cdb0
 const GameCore::Player::Instance & Quests::GetPlayer() const {
-    if (m_pPlayer.IsNULL()) throw std::logic_error("unbound player quests");
     return *m_pPlayer;
 }
 
