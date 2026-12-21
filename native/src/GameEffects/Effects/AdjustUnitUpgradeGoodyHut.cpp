@@ -11,6 +11,7 @@
 #include "GameCore/Player/Goody_Hut.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Unit/Experience.hpp"
+#include "GameCore/Unit/Upgrade/Manager.hpp"
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
@@ -33,6 +34,14 @@ bool AdjustUnitUpgradeGoodyHut::Initialize(const GameEffects::EffectParameters &
     ArgumentProcessor args(parameters);
     m_Amount = args.GetNumericValue("Amount", 0).AsInt();
     return true;
+}
+
+// Linux XP2 RVA 0x235bec0
+bool AdjustUnitUpgradeGoodyHut::Apply(GameEffects::UnitReference object) {
+    for (int n = 0; n < m_Amount; ++n) {
+        object = GameCore::Unit::Upgrade::Manager::Edit().GoodyHutUpgradeUnit(object);
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x235bf10
