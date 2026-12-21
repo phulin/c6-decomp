@@ -214,6 +214,12 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
         # getters in _GameEffects_XP2_All.cpp. Each definition comes from
         # either a standalone interface file or the event interfaces unit.
         if source.resolve().parent == ROOT / "native/src/GameEffects/Objects":
+            # Governor assigns a GovernorID without an exception cleanup
+            # at 0x23ebac0. As in CityCommand, expose ComponentID::operator=.
+            # CityID::operator= (0x20b3ce0) needs the opaque base call.
+            component = "GameCore/Player/ComponentID.cpp"
+            if source.name == "Governor.cpp" and component not in includes:
+                context.extend(["-include", component])
             # The unity source also contains PlotYieldData's constructor
             # (0x23f1c80). At 0x23edd30 Clang can therefore tail-call it
             # without emitting a cleanup for the ModifierObject base.
