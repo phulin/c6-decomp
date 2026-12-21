@@ -21,13 +21,7 @@
 #include "Platform/Allocator.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
-
-namespace Serialization {
-template<class Enum>
-void EnumToStream(OStream&, const Enum&);
-template<class Enum>
-void EnumFromStream(IStream&, Enum&);
-} // namespace Serialization
+#include "Serialization/Enum.inl"
 
 // Linux XP2 RVA 0x2d27110
 bool GameCore::Messages::PlayerRetire::GetUnreadiesTurn() const {
