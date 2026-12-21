@@ -40,4 +40,10 @@ bool AdjustPlayerTradeRouteYieldPerFollower::Apply(GameEffects::PlayerReference 
     return true;
 }
 
+// Linux XP2 RVA 0x2351600
+bool AdjustPlayerTradeRouteYieldPerFollower::Remove(GameEffects::PlayerReference object) {
+    object->EditTrade().ChangeYieldPerFollower(m_YieldType, m_Amount * GameCore::FixedPoint(-1));
+    return true;
+}
+
 } // namespace GameEffects::Effects
