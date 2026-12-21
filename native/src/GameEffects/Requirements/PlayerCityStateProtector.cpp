@@ -4,6 +4,8 @@
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Stats.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/RequirementParameters.hpp"
@@ -20,6 +22,21 @@ const char * PlayerCityStateProtector::GetTypeName() { return "REQUIREMENT_PLAYE
 
 // Linux XP2 RVA 0x237c370
 void PlayerCityStateProtector::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x237c380
+bool PlayerCityStateProtector::OnInitialize(const GameEffects::RequirementParameters & parameters) {
+    GameEffects::ArgumentProcessor args(parameters);
+    m_iUpperBound = args.GetNumericValue("UpperBound", FixedPointT<8>(0)).AsInt();
+    m_iLowerBound = args.GetNumericValue("LowerBound", FixedPointT<8>(0)).AsInt();
+    m_bNoUpperBound = args.GetBooleanValue("NoUpperBound", false);
+    m_bNoLowerBound = args.GetBooleanValue("NoLowerBound", false);
+    m_OnTurnStartedHandle = parameters.GameEffects.GetSignals().OnPlayerTurnStarted.Subscribe(
+        // Linux XP2 RVA 0x2400190
+        [this](GameCore::Player::Instance * player) {
+            OnTurnStarted(player);
+        });
+    return true;
+}
 
 // Linux XP2 RVA 0x237c560
 // Linux XP2 RVA 0x237c5c0
