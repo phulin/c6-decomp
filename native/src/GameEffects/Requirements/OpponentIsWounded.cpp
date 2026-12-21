@@ -41,8 +41,8 @@ bool OpponentIsWounded::OnInitialize(const RequirementParameters& parameters) {
     if (owner && subject) {
         const auto* player = owner->GetPlayer();
         const auto* combat = subject->GetCombat();
-        const bool attacking = combat->PlayerIsAttacking(player->GetID());
-        met = attacking && combat->DefendingUnit && combat->DefendingUnit->GetDamage() > 0;
+        met = combat->PlayerIsAttacking(player->GetID()) &&
+            combat->DefendingUnit && combat->DefendingUnit->GetDamage() > 0;
     }
     SetState(met ? RequirementState::AlwaysMet : RequirementState::NeverMet);
     return true;
