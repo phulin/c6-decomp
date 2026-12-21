@@ -41,8 +41,12 @@ const char* GameEraAtLeastExpansion::GetTypeName() {
 RequirementState GameEraAtLeastExpansion::Test() {
     const auto eEra = GameCore::Game::Eras::Get().GetCurrentEra();
     const auto* era = GameCore::Definitions::GetEraDefinitions().At(static_cast<unsigned>(eEra));
-    return era && era->GetChronologyIndex() >= m_minGameEraChronIndex
-        ? RequirementState::AlwaysMet : RequirementState::NotMet;
+    if (era) {
+        const auto chronologyIndex = era->GetChronologyIndex();
+        if (m_minGameEraChronIndex <= chronologyIndex)
+            return RequirementState::AlwaysMet;
+    }
+    return RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23b5000
