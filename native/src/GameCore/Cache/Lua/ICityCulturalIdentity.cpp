@@ -1,4 +1,5 @@
 #include "GameCore/Cache/Lua/ICityCulturalIdentity.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/Cache/City/CulturalIdentity.hpp"
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
@@ -14,7 +15,11 @@ const char * ICityCulturalIdentity::GetTypeName() { return "CacheCityCulturalIde
 
 // Linux XP2 RVA 0x2776a90
 void ICityCulturalIdentity::Register(lua_State* L) {
-    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<ICityCulturalIdentity>();
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP1/Cache/Cache_Lua_ICityCulturalIdentity.cpp",
+            31, 51, 0) ICityCulturalIdentity());
+    }
 }
 
 // Linux XP2 RVA 0x2776b10

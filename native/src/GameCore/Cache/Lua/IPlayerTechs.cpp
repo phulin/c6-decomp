@@ -1,4 +1,5 @@
 #include "GameCore/Cache/Lua/IPlayerTechs.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/Cache/Player/Techs.hpp"
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
@@ -14,7 +15,11 @@ void IPlayerTechs::HandleMissingInstance(lua_State * L) { DefaultHandleMissingIn
 
 // Linux XP2 RVA 0x27a81e0
 void IPlayerTechs::Register(lua_State* L) {
-    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IPlayerTechs>();
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IPlayerTechs.cpp",
+            31, 51, 0) IPlayerTechs());
+    }
 }
 
 // Linux XP2 RVA 0x27a8260

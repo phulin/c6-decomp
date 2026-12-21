@@ -1,4 +1,5 @@
 #include "GameCore/Cache/Lua/IGameEconomicManager.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/Cache/Game/Economic/Manager.hpp"
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
@@ -14,7 +15,11 @@ void IGameEconomicManager::HandleMissingInstance(lua_State * L) { DefaultHandleM
 
 // Linux XP2 RVA 0x278bc40
 void IGameEconomicManager::Register(lua_State* L) {
-    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IGameEconomicManager>();
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Cache/Cache_Lua_IGameEconomicManager.cpp",
+            25, 51, 0) IGameEconomicManager());
+    }
 }
 
 // Linux XP2 RVA 0x278bcc0

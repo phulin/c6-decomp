@@ -1,4 +1,5 @@
 #include "GameCore/Lua/IGameDiplomacy.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
@@ -19,7 +20,11 @@ int32 IGameDiplomacy::lSetAlliesShareVisFlag(lua_State * L) {
 
 // Linux XP2 RVA 0x2cb78d0
 void IGameDiplomacy::Register(lua_State* L) {
-    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IGameDiplomacy>();
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Lua/Lua_IGameDiplomacy.cpp",
+            26, 51, 0) IGameDiplomacy());
+    }
 }
 
 // Linux XP2 RVA 0x2cb7950

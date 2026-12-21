@@ -1,4 +1,5 @@
 #include "GameCore/Cache/Lua/XP1/IPlayerCities.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
 
@@ -6,7 +7,11 @@ namespace GameCore::Cache::Lua::XP1 {
 
 // Linux XP2 RVA 0x280f070
 void IPlayerCities::Register(lua_State* L) {
-    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IPlayerCities>();
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP1/Cache/XP1_Cache_Lua_IPlayerCities.cpp",
+            20, 51, 0) IPlayerCities());
+    }
 }
 
 // Linux XP2 RVA 0x280f0e0

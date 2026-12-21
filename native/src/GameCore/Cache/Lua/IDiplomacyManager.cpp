@@ -1,4 +1,5 @@
 #include "GameCore/Cache/Lua/IDiplomacyManager.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/Cache/Diplomacy/Manager.hpp"
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
@@ -30,7 +31,11 @@ const char * IDiplomacyManager::GetInstanceName() { return "DiplomacyManager"; }
 
 // Linux XP2 RVA 0x2780890
 void IDiplomacyManager::Register(lua_State* L) {
-    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IDiplomacyManager>();
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IDiplomacyManager.cpp",
+            30, 51, 0) IDiplomacyManager());
+    }
     RegisterMethods(L);
 }
 

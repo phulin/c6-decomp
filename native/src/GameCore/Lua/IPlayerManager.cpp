@@ -1,4 +1,5 @@
 #include "GameCore/Lua/IPlayerManager.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/Lua/IPlayer.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "lua_State.hpp"
@@ -47,7 +48,11 @@ const char * IPlayerManager::GetInstanceName() { return "PlayerManager"; }
 
 // Linux XP2 RVA 0x2cdaaf0
 void IPlayerManager::Register(lua_State* L) {
-    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IPlayerManager>();
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Lua/Lua_IPlayerManager.cpp",
+            34, 51, 0) IPlayerManager());
+    }
     RegisterMethods(L);
 }
 

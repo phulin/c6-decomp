@@ -1,4 +1,5 @@
 #include "GameCore/Lua/XP1/IGame.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Lua/IGameEras.hpp"
@@ -16,7 +17,11 @@ void IGame::RegisterMembers(lua_State * L) {
 
 // Linux XP2 RVA 0x2cea400
 void IGame::Register(lua_State* L) {
-    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IGame>();
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP1/Lua/XP1_Lua_IGame.cpp",
+            22, 51, 0) IGame());
+    }
     RegisterMethods(L);
 }
 

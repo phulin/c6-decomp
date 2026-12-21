@@ -1,4 +1,5 @@
 #include "GameCore/Cache/Lua/IMap.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/Cache/Map/Instance.hpp"
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
@@ -43,7 +44,11 @@ const char * IMap::GetInstanceName() { return "Map"; }
 
 // Linux XP2 RVA 0x2797930
 void IMap::Register(lua_State* L) {
-    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IMap>();
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IMap.cpp",
+            35, 51, 0) IMap());
+    }
     RegisterMethods(L);
 }
 

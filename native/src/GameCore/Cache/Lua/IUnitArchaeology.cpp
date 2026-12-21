@@ -1,4 +1,5 @@
 #include "GameCore/Cache/Lua/IUnitArchaeology.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/Cache/Unit/Archaeology.hpp"
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
@@ -14,7 +15,11 @@ void IUnitArchaeology::HandleMissingInstance(lua_State * L) { DefaultHandleMissi
 
 // Linux XP2 RVA 0x27afd60
 void IUnitArchaeology::Register(lua_State* L) {
-    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IUnitArchaeology>();
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IUnitArchaeology.cpp",
+            27, 51, 0) IUnitArchaeology());
+    }
 }
 
 // Linux XP2 RVA 0x27afde0

@@ -1,4 +1,5 @@
 #include "GameCore/Lua/XP1/IPlayer.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
 
@@ -6,7 +7,11 @@ namespace GameCore::Lua::XP1 {
 
 // Linux XP2 RVA 0x2cea760
 void IPlayer::Register(lua_State* L) {
-    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IPlayer>();
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP1/Lua/XP1_Lua_IPlayer.cpp",
+            25, 51, 0) IPlayer());
+    }
     GameCore::Lua::IPlayer::Register(L);
 }
 

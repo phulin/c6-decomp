@@ -1,4 +1,5 @@
 #include "GameCore/Cache/Lua/IDealManager.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/Cache/Diplomacy/Deal/Manager.hpp"
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
@@ -25,7 +26,11 @@ const char * IDealManager::GetInstanceName() { return "DealManager"; }
 
 // Linux XP2 RVA 0x2780050
 void IDealManager::Register(lua_State* L) {
-    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IDealManager>();
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IDealManager.cpp",
+            33, 51, 0) IDealManager());
+    }
     RegisterMethods(L);
 }
 

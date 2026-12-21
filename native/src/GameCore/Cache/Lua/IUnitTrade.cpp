@@ -1,4 +1,5 @@
 #include "GameCore/Cache/Lua/IUnitTrade.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/Cache/Unit/Trade.hpp"
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
@@ -14,7 +15,11 @@ void IUnitTrade::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInst
 
 // Linux XP2 RVA 0x27b4900
 void IUnitTrade::Register(lua_State* L) {
-    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IUnitTrade>();
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IUnitTrade.cpp",
+            26, 51, 0) IUnitTrade());
+    }
 }
 
 // Linux XP2 RVA 0x27b4980

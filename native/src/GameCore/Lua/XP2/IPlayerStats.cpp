@@ -1,4 +1,5 @@
 #include "GameCore/Lua/XP2/IPlayerStats.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
 
@@ -6,7 +7,11 @@ namespace GameCore::Lua::XP2 {
 
 // Linux XP2 RVA 0x2cebb10
 void IPlayerStats::Register(lua_State* L) {
-    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IPlayerStats>();
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP2/Lua/XP2_Lua_IPlayerStats.cpp",
+            26, 51, 0) IPlayerStats());
+    }
 }
 
 // Linux XP2 RVA 0x2cebb80

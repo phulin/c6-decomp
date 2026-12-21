@@ -1,4 +1,5 @@
 #include "GameCore/Cache/Lua/XP2/ICityCulturalIdentity.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
 
@@ -6,7 +7,11 @@ namespace GameCore::Cache::Lua::XP2 {
 
 // Linux XP2 RVA 0x280fc00
 void ICityCulturalIdentity::Register(lua_State* L) {
-    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<ICityCulturalIdentity>();
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP2/Cache/XP2_Cache_Lua_ICityCulturalIdentity.cpp",
+            24, 51, 0) ICityCulturalIdentity());
+    }
 }
 
 // Linux XP2 RVA 0x280fc70

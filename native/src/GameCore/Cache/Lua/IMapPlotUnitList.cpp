@@ -1,4 +1,5 @@
 #include "GameCore/Cache/Lua/IMapPlotUnitList.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/Map/ComponentIDFixedVector.hpp"
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
@@ -14,7 +15,11 @@ void IMapPlotUnitList::HandleMissingInstance(lua_State * L) { DefaultHandleMissi
 
 // Linux XP2 RVA 0x2799f50
 void IMapPlotUnitList::Register(lua_State* L) {
-    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IMapPlotUnitList>();
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IMapPlotUnitList.cpp",
+            31, 51, 0) IMapPlotUnitList());
+    }
 }
 
 // Linux XP2 RVA 0x2799fd0

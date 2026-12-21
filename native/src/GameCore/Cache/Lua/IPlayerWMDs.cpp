@@ -1,4 +1,5 @@
 #include "GameCore/Cache/Lua/IPlayerWMDs.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/Cache/Player/WMDs.hpp"
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
@@ -14,7 +15,11 @@ void IPlayerWMDs::HandleMissingInstance(lua_State * L) { DefaultHandleMissingIns
 
 // Linux XP2 RVA 0x27aab80
 void IPlayerWMDs::Register(lua_State* L) {
-    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IPlayerWMDs>();
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_IPlayerWMDs.cpp",
+            27, 51, 0) IPlayerWMDs());
+    }
 }
 
 // Linux XP2 RVA 0x27aac00

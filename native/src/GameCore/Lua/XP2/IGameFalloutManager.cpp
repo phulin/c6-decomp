@@ -1,4 +1,5 @@
 #include "GameCore/Lua/XP2/IGameFalloutManager.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/Game/Fallout/Manager.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "lua_State.hpp"
@@ -14,7 +15,11 @@ int32 IGameFalloutManager::lGetReactorCount(lua_State * L) {
 
 // Linux XP2 RVA 0x2cead60
 void IGameFalloutManager::Register(lua_State* L) {
-    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<IGameFalloutManager>();
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP2/Lua/XP2_Lua_IFalloutManager.cpp",
+            19, 51, 0) IGameFalloutManager());
+    }
 }
 
 // Linux XP2 RVA 0x2ceadd0

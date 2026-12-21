@@ -1,4 +1,5 @@
 #include "GameCore/Cache/Lua/ICityGrowth.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/Cache/City/Growth.hpp"
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
@@ -14,7 +15,11 @@ void ICityGrowth::HandleMissingInstance(lua_State * L) { DefaultHandleMissingIns
 
 // Linux XP2 RVA 0x277b060
 void ICityGrowth::Register(lua_State* L) {
-    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<ICityGrowth>();
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Cache/Cache_Lua_ICityGrowth.cpp",
+            27, 51, 0) ICityGrowth());
+    }
 }
 
 // Linux XP2 RVA 0x277b0e0

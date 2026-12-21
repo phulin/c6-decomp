@@ -1,4 +1,5 @@
 #include "GameCore/Lua/ICityManager.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Manager.hpp"
@@ -34,7 +35,11 @@ const char * ICityManager::GetInstanceName() { return "CityManager"; }
 
 // Linux XP2 RVA 0x2ca57e0
 void ICityManager::Register(lua_State* L) {
-    if (!ms_pkInitializer) ms_pkInitializer = std::make_unique<ICityManager>();
+    if (!ms_pkInitializer) {
+        ms_pkInitializer.reset(new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/Lua/Lua_ICityManager.cpp",
+            32, 51, 0) ICityManager());
+    }
     RegisterMethods(L);
 }
 
