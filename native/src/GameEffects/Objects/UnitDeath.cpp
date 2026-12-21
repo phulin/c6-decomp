@@ -11,6 +11,8 @@
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IModifierObjectInterface.hpp"
 
+#include <sstream>
+
 // Linux XP2 RVA 0x2373960
 bool GameEffects::Objects::UnitDeath::IsFixedLocation() const {
     return true;
@@ -41,6 +43,13 @@ GameEffects::ModifierObjectTypeId UnitDeath::GetTypeId() const {
     return {0x4692ad40, 0x38f9, 0x4dc0, {0x90, 0xa8, 0xbd, 0xfc, 0xc6, 0x2f, 0xd8, 0x43}};
 }
 
+// Linux XP2 RVA 0x2373650
+std::string UnitDeath::ToString() const {
+    std::stringstream stream;
+    stream << "UnitDeath";
+    return stream.str();
+}
+
 // Linux XP2 RVA 0x2373530
 IModifierObjectInterface* UnitDeath::QueryInterface(const ModifierObjectTypeId& type, bool report) {
     if (type == IPlotInterface::GetInterfaceTypeId())
@@ -51,7 +60,7 @@ IModifierObjectInterface* UnitDeath::QueryInterface(const ModifierObjectTypeId& 
         return static_cast<IUnitDeathInterface*>(this);
     if (type == IRandomInterface::GetInterfaceTypeId())
         return static_cast<IRandomInterface*>(this);
-    if (report) Logging::ObjectDoesNotSupportInterface(ToString(), type);
+    if (report) Logging::ObjectDoesNotSupportInterface(UnitDeath::ToString(), type);
     return nullptr;
 }
 
