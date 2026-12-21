@@ -39,18 +39,27 @@ bool EmergencyDistricts::GetItems(ModifierObjectReferenceList& items) {
     if (!owner) return true;
     auto* emergency = manager.EditEmergency(owner->GetEmergency());
     if (!emergency) return true;
-    auto append = [&](const GameCore::Player::Instance* player) {
-        if (!player) return;
-        const auto& roster = player->GetDistricts();
-        for (auto it = roster.Begin(); it != roster.End(); ++it) {
-            const auto& district = *it;
-            if (!district.IsMarkedForDelete() && district.IsComplete()) items.push_back(MakeObject(&district));
+    if (emergency->GetTarget() != GameCore::PlayerTypes::NO_PLAYER) {
+        const auto* player = players.EditValidPlayer(emergency->GetTarget());
+        if (player) {
+            const auto& districts = player->GetDistricts();
+            for (auto it = districts.Begin(); it != districts.End(); ++it) {
+                const auto& district = *it;
+                if (!district.IsMarkedForDelete() && district.IsComplete())
+                    items.emplace_back(MakeObject(&district));
+            }
         }
-    };
-    if (emergency->GetTarget() != GameCore::PlayerTypes::NO_PLAYER)
-        append(players.EditValidPlayer(emergency->GetTarget()));
-    for (auto it = emergency->GetMemberPlayers(); it != emergency->GetMemberPlayersEnd(); ++it)
-        append(players.EditValidPlayer(*it));
+    }
+    for (auto it = emergency->GetMemberPlayers(); it != emergency->GetMemberPlayersEnd(); ++it) {
+        const auto* player = players.EditValidPlayer(*it);
+        if (!player) continue;
+        const auto& districts = player->GetDistricts();
+        for (auto districtIt = districts.Begin(); districtIt != districts.End(); ++districtIt) {
+            const auto& district = *districtIt;
+            if (!district.IsMarkedForDelete() && district.IsComplete())
+                items.emplace_back(MakeObject(&district));
+        }
+    }
     return true;
 }
 
@@ -77,18 +86,19 @@ bool EmergencyDistricts::ObjectRelevant(GameCore::District::Instance* city) {
     auto* owner = GetOwner()->QueryInterface<IEmergencyInterface>();
     if (!owner) return false;
     const auto* emergency = manager.GetEmergency(owner->GetEmergency());
-    return emergency && emergency->ContainsPlayerID(city->GetOwner());
+    if (emergency && emergency->ContainsPlayerID(city->GetOwner())) return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x239ca60
 void EmergencyDistricts::OnDistrictBuilt(GameCore::District::Instance* city) {
     if (city && !city->IsMarkedForDelete() && city->IsComplete() && ObjectRelevant(city))
-        AddItem(MakeObject(city));
+        SimpleCollection::AddItem(MakeObject(city));
 }
 
 // Linux XP2 RVA 0x239cb50
 void EmergencyDistricts::OnDistrictDestroyed(GameCore::District::Instance* city) {
-    if (city && ObjectRelevant(city)) RemoveItem(MakeObject(city));
+    if (city && ObjectRelevant(city)) SimpleCollection::RemoveItem(MakeObject(city));
 }
 
 } // namespace GameEffects::Collections
