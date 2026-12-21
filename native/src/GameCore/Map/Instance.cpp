@@ -65,8 +65,11 @@ GameCore::Map::StartPositioner & Instance::GetStartPositioner() { return m_pkVal
 // Linux XP2 RVA 0x2a48370
 GameCore::Map::Continent::Instance * Instance::GetContinentInUse(GameCore::ContinentTypes type) {
     if (type == GameCore::ContinentTypes{-1}) return nullptr;
-    for (auto& row : EditContinents())
-        if (row.GetContinentType() == type) return &row;
+    auto it = EditContinents().begin();
+    while (it != EditContinents().end()) {
+        if (it->GetContinentType() == type) return &*it;
+        ++it;
+    }
     return nullptr;
 }
 
@@ -77,7 +80,7 @@ GameCore::Map::Continent::Instance * Instance::AddContinentInUse(GameCore::Conti
     Continent::Instance entry;
     entry.SetContinentType(type);
     EditContinents().push_back(entry);
-    return &EditContinents().back();
+    return &EditContinents()[EditContinents().size() - 1];
 }
 
 // Linux XP2 RVA 0x2a485f0
@@ -319,7 +322,8 @@ GameCore::Map::Plot::Instance * Instance::EditPlotCheckInvalid(int iX, int iY) {
 
 // Linux XP2 RVA 0x2a48ca0
 const GameCore::Map::Plot::Instance * Instance::GetPlotCheckInvalid(int iX, int iY) const {
-    if (iX == PlotCoord::INVALID_COORD || iY == PlotCoord::INVALID_COORD) return nullptr;
+    if (iX == PlotCoord::INVALID_COORD) return nullptr;
+    if (iY == PlotCoord::INVALID_COORD) return nullptr;
     return &m_aPlots.get()[GetPlotIndex(iX, iY)];
 }
 
@@ -331,7 +335,8 @@ GameCore::Map::Plot::Instance * Instance::EditPlotCheckInvalid(const GameCore::P
 
 // Linux XP2 RVA 0x2a48d20
 const GameCore::Map::Plot::Instance * Instance::GetPlotCheckInvalid(const GameCore::PlotCoord & kLocation) const {
-    if (kLocation.x == PlotCoord::INVALID_COORD || kLocation.y == PlotCoord::INVALID_COORD) return nullptr;
+    if (kLocation.x == PlotCoord::INVALID_COORD) return nullptr;
+    if (kLocation.y == PlotCoord::INVALID_COORD) return nullptr;
     return &m_aPlots.get()[GetPlotIndex(kLocation.x, kLocation.y)];
 }
 
