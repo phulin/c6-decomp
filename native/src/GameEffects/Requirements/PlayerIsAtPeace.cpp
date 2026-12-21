@@ -37,12 +37,15 @@ PlayerIsAtPeace::~PlayerIsAtPeace() {
 RequirementState PlayerIsAtPeace::Test() {
     const auto* owner = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
     const auto* player = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
-    if (owner->IsAtWarWith(player->GetID()) || !owner->GetDiplomacy().HasMet(player->GetID()))
-        return RequirementState::NotMet;
-    if (m_minNumberTurns < 0) return RequirementState::Met;
-    const int turn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
-    const int changed = owner->GetDiplomacy().GetAtWarChangeTurn(player->GetID());
-    return turn - changed >= m_minNumberTurns ? RequirementState::Met : RequirementState::NotMet;
+    if (!owner->IsAtWarWith(player->GetID())) {
+        if (owner->GetDiplomacy().HasMet(player->GetID())) {
+            if (m_minNumberTurns < 0) return RequirementState::Met;
+            const int turn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
+            const int changed = owner->GetDiplomacy().GetAtWarChangeTurn(player->GetID());
+            if (turn - changed >= m_minNumberTurns) return RequirementState::Met;
+        }
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
