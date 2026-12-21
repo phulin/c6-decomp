@@ -19,7 +19,7 @@
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 #include "FAutoVariableAccess.inl"
-#include "GameCore/Barbarian/Manager.hpp"
+#include "GameCore/Barbarian/Manager.inl"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Barbarian/CampLocationEvaluation.hpp"
 #include "GameCore/Barbarian/Instance.hpp"

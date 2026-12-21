@@ -13,7 +13,7 @@
 #include "GameCore/Quests/Logic/RecruitGreatPersonClass.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/GreatPersonClass.hpp"
-#include "GameCore/Quests/Manager.hpp"
+#include "GameCore/Quests/Manager.inl"
 #include "GameCore/Quests/QuestData.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "Serialization/IStream.hpp"

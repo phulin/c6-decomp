@@ -1,7 +1,7 @@
 #include "GameCore/Lua/IDistrict.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Instance.hpp"
-#include "GameCore/District/Instance.hpp"
+#include "GameCore/District/Instance.inl"
 #include "GameCore/Lua/ICity.hpp"
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"

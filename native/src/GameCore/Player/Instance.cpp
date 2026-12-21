@@ -436,11 +436,6 @@ GameCore::Player::Resources & Instance::EditResources() {
     return *m_pkResources;
 }
 
-// Linux XP2 RVA 0x2421870
-::Data::TypedVariantMap & Instance::EditDynamicProperties() {
-    return m_kProperties.edit();
-}
-
 // Linux XP2 RVA 0x2421a10
 const ::Data::TypedVariantMap & Instance::GetDynamicProperties() const {
     return m_kProperties.get();

@@ -6,7 +6,7 @@
 #include "GameCore/Quests/Logic/ConvertCapitalToReligion.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
-#include "GameCore/Quests/Manager.hpp"
+#include "GameCore/Quests/Manager.inl"
 #include "GameCore/Quests/QuestData.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"

@@ -4,7 +4,7 @@
 #include "GameCore/Quests/Logic/SendTradeRoute.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Player/CityID.hpp"
-#include "GameCore/Quests/Manager.hpp"
+#include "GameCore/Quests/Manager.inl"
 #include "GameCore/Quests/QuestData.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"

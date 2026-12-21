@@ -5,7 +5,7 @@
 #include "GameCore/Game/Fallout/Manager.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Game/HeroesManager.hpp"
-#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Instance.inl"
 #include "GameCore/Game/Religion.hpp"
 #include "GameCore/Game/VictoryManager.hpp"
 #include "GameCore/Lua/IBarbarianTribes.hpp"

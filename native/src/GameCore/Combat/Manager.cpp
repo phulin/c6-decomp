@@ -28,7 +28,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Map/Functions.hpp"
 #include "GameCore/Map/Instance.hpp"
-#include "GameCore/Map/UnitContainer.hpp"
+#include "GameCore/Map/UnitContainer.inl"
 #include "GameCore/Unit/CManager.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Combat/Manager.hpp"

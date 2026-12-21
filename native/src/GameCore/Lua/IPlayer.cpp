@@ -19,7 +19,7 @@
 #include "GameCore/Lua/IPlayerUnits.hpp"
 #include "GameCore/Lua/PlayerReference.hpp"
 #include "GameCore/Map/Route/Builder.hpp"
-#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/Stats.hpp"
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"

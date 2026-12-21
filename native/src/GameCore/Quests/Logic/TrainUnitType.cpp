@@ -18,7 +18,7 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Player/Instance.hpp"
-#include "GameCore/Quests/Manager.hpp"
+#include "GameCore/Quests/Manager.inl"
 #include "GameCore/Quests/QuestData.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "Serialization/IStream.hpp"
