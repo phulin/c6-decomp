@@ -6,11 +6,14 @@
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Processor.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
 
@@ -41,6 +44,21 @@ bool PlayerDealEnacted::OnInitialize(const RequirementParameters& parameters) {
             OnDealEnacted(a, b, deal);
         });
     return true;
+}
+
+// Linux XP2 RVA 0x237d230
+void PlayerDealEnacted::OnDealEnacted(
+    GameCore::PlayerTypes a,
+    GameCore::PlayerTypes b,
+    const GameCore::Diplomacy::Deal::Instance &) {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const int contextId = context ? static_cast<int>(context->GetID()) : -1;
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const int subjectId = subject ? static_cast<int>(subject->GetID()) : -1;
+    if (contextId != subjectId
+        && (contextId == static_cast<int>(a) || contextId == static_cast<int>(b))
+        && (subjectId == static_cast<int>(a) || subjectId == static_cast<int>(b)))
+        Invalidate();
 }
 
 } // namespace GameEffects::Requirements
