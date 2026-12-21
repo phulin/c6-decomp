@@ -36,27 +36,27 @@ RequirementState PlayerDeclaredWar::Test() {
     const auto player = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer()->GetID();
     const auto& relations = GameCore::Game::DiplomaticRelations::Get();
     if (context->GetID() == player) return RequirementState::NeverMet;
-    auto result = RequirementState::NotMet;
     if (!m_mustHaveMet || context->GetDiplomacy().HasMet(player)) {
         for (const auto& other : GameCore::Player::Manager::GetInstance().GetAliveIDs()) {
             if (other == player) continue;
-            if (m_localPlayerWatch != GameCore::PlayerTypes::NO_PLAYER && m_localPlayerWatch != other) continue;
+            if (m_localPlayerWatch != GameCore::PlayerTypes::NO_PLAYER && other != m_localPlayerWatch) continue;
             if (m_neededWarType != GameCore::WarTypes::NO_WAR &&
                 relations.GetWarType(player, other) != m_neededWarType) continue;
             if (m_neededWarType == GameCore::WarTypes::JOINT_WAR) {
-                if (other == context->GetID() || !context->GetDiplomacy().IsFightingAnyJointWarWith(player))
-                    continue;
-            } else {
-                if (!relations.StartedWarWith(player, other)) continue;
-                if (m_neededWarType != GameCore::WarTypes::NO_WAR &&
-                    relations.GetWarType(player, other) != m_neededWarType) continue;
+                if (other != context->GetID() && context->GetDiplomacy().IsFightingAnyJointWarWith(player)) {
+                    m_localPlayerWatch = GameCore::PlayerTypes::NO_PLAYER;
+                    return RequirementState::Met;
+                }
+            } else if (relations.StartedWarWith(player, other) &&
+                       (m_neededWarType == GameCore::WarTypes::NO_WAR ||
+                        relations.GetWarType(player, other) == m_neededWarType)) {
+                m_localPlayerWatch = GameCore::PlayerTypes::NO_PLAYER;
+                return RequirementState::Met;
             }
-            result = RequirementState::Met;
-            break;
         }
     }
     m_localPlayerWatch = GameCore::PlayerTypes::NO_PLAYER;
-    return result;
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
