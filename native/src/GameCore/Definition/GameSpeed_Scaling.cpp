@@ -44,19 +44,33 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f9e20
 void GameSpeed_Scaling::SetGameSpeedScalingType(const char * gameSpeedScalingType) {
-    m_GameSpeedScalingType = gameSpeedScalingType ? gameSpeedScalingType : "";
-    m_GameSpeedScalingTypeHash = gameSpeedScalingType ? GameCore::Utilities::MakeHash(gameSpeedScalingType) : 0;
+    if (gameSpeedScalingType) {
+        m_GameSpeedScalingType = gameSpeedScalingType;
+        m_GameSpeedScalingTypeHash = GameCore::Utilities::MakeHash(gameSpeedScalingType);
+    } else {
+        m_GameSpeedScalingType.Empty();
+        m_GameSpeedScalingTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x21f9e60
 void GameSpeed_Scaling::SetGameSpeedType(const char * gameSpeedType) {
-    m_GameSpeedType = gameSpeedType ? gameSpeedType : "";
+    if (gameSpeedType) {
+        m_GameSpeedType = gameSpeedType;
+    } else {
+        m_GameSpeedType.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21f9e80
 void GameSpeed_Scaling::SetScalingType(const char * scalingType) {
-    m_ScalingType = scalingType ? scalingType : "";
-    m_ScalingTypeHash = scalingType ? GameCore::Utilities::MakeHash(scalingType) : 0;
+    if (scalingType) {
+        m_ScalingType = scalingType;
+        m_ScalingTypeHash = GameCore::Utilities::MakeHash(scalingType);
+    } else {
+        m_ScalingType.Empty();
+        m_ScalingTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231c150
