@@ -27,7 +27,16 @@ void Resources::Uninitialize() {
 
 // Linux XP2 RVA 0x27e7e00
 void Resources::Update(const GameCore::Cache::PlayerResources::EventStream::Entry & kEventData, bool) {
-    m_kValues = kEventData.m_kValues;
+    m_kValues.m_aiResources = kEventData.m_kValues.m_aiResources;
+    m_kValues.m_aiExportedResources = kEventData.m_kValues.m_aiExportedResources;
+    m_kValues.m_aCityResourceAllocation = kEventData.m_kValues.m_aCityResourceAllocation;
+    m_kValues.m_aiReservedResources = kEventData.m_kValues.m_aiReservedResources;
+    m_kValues.m_aAccumulatedResourcePerTurn = kEventData.m_kValues.m_aAccumulatedResourcePerTurn;
+    m_kValues.m_aImportedResourcePerTurn = kEventData.m_kValues.m_aImportedResourcePerTurn;
+    m_kValues.m_aBonusResourcePerTurn = kEventData.m_kValues.m_aBonusResourcePerTurn;
+    m_kValues.m_aUnitResourceDemandPerTurn = kEventData.m_kValues.m_aUnitResourceDemandPerTurn;
+    m_kValues.m_aPowerResourceDemandPerTurn = kEventData.m_kValues.m_aPowerResourceDemandPerTurn;
+    m_kValues.m_aiResourceStockpileCap = kEventData.m_kValues.m_aiResourceStockpileCap;
 }
 
 } // namespace GameCore::Cache::Player
@@ -45,9 +54,10 @@ namespace GameCore::Cache::Player {
 void Resources::GetResourceAllocationCities(GameCore::ResourceTypes resource, ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0> > & cityIDs) const {
     cityIDs.clear();
     const auto& allocations = m_kValues.m_aCityResourceAllocation;
-    for (unsigned int i = 0; i < allocations.size(); ++i) {
-        const auto& allocation = allocations[i];
-        if (allocation.m_eResource == resource) cityIDs.push_back(allocation.m_cityID);
+    auto allocation = allocations.begin();
+    const auto end = allocations.end();
+    for (; allocation != end; ++allocation) {
+        if (allocation->m_eResource == resource) cityIDs.push_back(allocation->m_cityID);
     }
 }
 
@@ -55,9 +65,10 @@ void Resources::GetResourceAllocationCities(GameCore::ResourceTypes resource, ::
 void Resources::GetCityResourceAllocations(uint cityID, ::Types::Vector<GameCore::ResourceTypes, ::Types::LinearAlloc::Default<1, 0> > & resources) const {
     resources.clear();
     const auto& allocations = m_kValues.m_aCityResourceAllocation;
-    for (unsigned int i = 0; i < allocations.size(); ++i) {
-        const auto& allocation = allocations[i];
-        if (allocation.m_cityID == cityID) resources.push_back(allocation.m_eResource);
+    auto allocation = allocations.begin();
+    const auto end = allocations.end();
+    for (; allocation != end; ++allocation) {
+        if (allocation->m_cityID == cityID) resources.push_back(allocation->m_eResource);
     }
 }
 
