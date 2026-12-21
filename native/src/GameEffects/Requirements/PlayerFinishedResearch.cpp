@@ -30,6 +30,25 @@ const char * PlayerFinishedResearch::GetTypeName() { return "REQUIREMENT_PLAYER_
 // Linux XP2 RVA 0x237eab0
 void PlayerFinishedResearch::GetTypeInfo(GameEffects::TypeInfo &) {}
 
+// Linux XP2 RVA 0x237eac0
+bool PlayerFinishedResearch::OnInitialize(const GameEffects::RequirementParameters & parameters) {
+    const GameEffects::ArgumentProcessor args(parameters);
+    m_TechCivicDifferential = args.GetNumericValue(
+        "TechCivicDifferential", FixedPointT<8>(0)).AsInt();
+
+    m_OnTechnologyResearchedHandle = parameters.GameEffects.GetSignals().OnTechnologyResearched.Subscribe(
+        // Linux XP2 RVA 0x2400b30
+        [this](GameCore::Player::Instance * player, GameCore::TechTypes tech) {
+            if (player) OnTechnologyResearched(player, tech);
+        });
+    m_OnCivicCulturevatedHandle = parameters.GameEffects.GetSignals().OnCivicCulturevated.Subscribe(
+        // Linux XP2 RVA 0x2400c10
+        [this](GameCore::Player::Instance * player, GameCore::CivicTypes civic) {
+            if (player) OnCivicCulturevated(player, civic);
+        });
+    return true;
+}
+
 // Linux XP2 RVA 0x237ec80
 // Linux XP2 RVA 0x237ed00
 PlayerFinishedResearch::~PlayerFinishedResearch() {
@@ -53,6 +72,22 @@ RequirementState PlayerFinishedResearch::Test() {
         }
     }
     return RequirementState::NotMet;
+}
+
+// Linux XP2 RVA 0x237edf0
+void PlayerFinishedResearch::OnTechnologyResearched(
+    const GameCore::Player::Instance * player, GameCore::TechTypes) {
+    const auto * context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto * subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    if (context->GetID() == player->GetID() || subject->GetID() == player->GetID()) Invalidate();
+}
+
+// Linux XP2 RVA 0x237ee80
+void PlayerFinishedResearch::OnCivicCulturevated(
+    const GameCore::Player::Instance * player, GameCore::CivicTypes) {
+    const auto * context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto * subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    if (context->GetID() == player->GetID() || subject->GetID() == player->GetID()) Invalidate();
 }
 
 } // namespace GameEffects::Requirements
