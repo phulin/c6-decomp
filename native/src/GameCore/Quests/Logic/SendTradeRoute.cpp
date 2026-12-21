@@ -1,7 +1,7 @@
 #include "GameCore/Player/Influence.hpp"
 #include "GameCore/Trade/Manager.hpp"
 #include "GameCore/Player/Instance.hpp"
-#include "GameCore/Quests/Logic/SendTradeRoute.hpp"
+#include "GameCore/Quests/Logic/SendTradeRoute.inl"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Player/CityID.hpp"
@@ -25,11 +25,6 @@ void SendTradeRoute::StartQuest_Impl(GameCore::Quests::QuestData &, GameCore::Pl
 
 // Linux XP2 RVA 0x2c97a90
 void SendTradeRoute::CancelQuest_Impl(GameCore::Quests::QuestData &) {}
-
-// Linux XP2 RVA 0x2c97ae0
-const char * SendTradeRoute::GetTypeName() const {
-    return "QUEST_SEND_TRADE_ROUTE";
-}
 
 // Linux XP2 RVA 0x2c97af0
 void SendTradeRoute::WriteParameterData(::Serialization::OStream &, const GameCore::Quests::QuestData &) {}

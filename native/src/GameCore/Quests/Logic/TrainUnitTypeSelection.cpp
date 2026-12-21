@@ -1,4 +1,4 @@
-#include "GameCore/Quests/Logic/TrainUnitType.hpp"
+#include "GameCore/Quests/Logic/TrainUnitType.inl"
 #include "GameCore/Quests/QuestData.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Instance.hpp"
