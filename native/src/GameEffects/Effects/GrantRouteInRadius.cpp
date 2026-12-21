@@ -1,3 +1,4 @@
+#include "GameCore/Definition/Route.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/GrantRouteInRadius.hpp"

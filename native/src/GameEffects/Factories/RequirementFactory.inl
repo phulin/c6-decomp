@@ -34,7 +34,7 @@ void RequirementFactory<Requirement>::GetTypeInfo(TypeInfo& info) const {
 // Linux XP2 template RequirementFactory.Create
 template<class Requirement>
 RequirementReference RequirementFactory<Requirement>::Create(const RequirementParameters& parameters) {
-    return CreateInitialized<Requirement>(parameters);
+    return CreateInitialized<Requirement, RequirementReference>(parameters);
 }
 
 // Linux XP2 template RequirementFactory.ExtendArguments
@@ -62,10 +62,11 @@ bool RequirementFactory<Requirement>::ExtendArguments(RequirementDefinitionRefer
 template<class Requirement>
 ValidateDefinitionResult RequirementFactory<Requirement>::ValidateDefinition(
     const RequirementDefinitionReference& definition) const {
-    if (!definition) return ValidateDefinitionResult::UnknownError;
-    const auto type = GameCore::Utilities::MakeHash(Requirement::GetTypeName());
-    return definition->GetTypeId() == type ? ValidateDefinitionResult::Valid
-                                           : ValidateDefinitionResult::UnknownError;
+    if (definition) {
+        const auto type = GameCore::Utilities::MakeHash(Requirement::GetTypeName());
+        if (definition->GetTypeId() == type) return ValidateDefinitionResult::Valid;
+    }
+    return ValidateDefinitionResult::UnknownError;
 }
 
 } // namespace GameEffects::Factories

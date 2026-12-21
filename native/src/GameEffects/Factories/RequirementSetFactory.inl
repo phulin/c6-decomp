@@ -29,17 +29,18 @@ void RequirementSetFactory<RequirementSet>::GetTypeInfo(TypeInfo& info) const {
 // Linux XP2 template RequirementSetFactory.Create
 template<class RequirementSet>
 RequirementSetReference RequirementSetFactory<RequirementSet>::Create(const RequirementSetParameters& parameters) {
-    return CreateInitialized<RequirementSet>(parameters);
+    return CreateInitialized<RequirementSet, RequirementSetReference>(parameters);
 }
 
 // Linux XP2 template RequirementSetFactory.ValidateDefinition
 template<class RequirementSet>
 ValidateDefinitionResult RequirementSetFactory<RequirementSet>::ValidateDefinition(
     const RequirementSetDefinitionReference& definition) const {
-    if (!definition) return ValidateDefinitionResult::UnknownError;
-    const auto type = GameCore::Utilities::MakeHash(RequirementSet::GetTypeName());
-    return definition->GetTypeId() == type ? ValidateDefinitionResult::Valid
-                                           : ValidateDefinitionResult::UnknownError;
+    if (definition) {
+        const auto type = GameCore::Utilities::MakeHash(RequirementSet::GetTypeName());
+        if (definition->GetTypeId() == type) return ValidateDefinitionResult::Valid;
+    }
+    return ValidateDefinitionResult::UnknownError;
 }
 
 } // namespace GameEffects::Factories

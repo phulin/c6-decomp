@@ -1,3 +1,4 @@
+#include "GameCore/Definition/Technology.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/GrantPlayerSpecificTechBoostGreatPerson.hpp"
 #include "GameCore/Definition/Era.hpp"

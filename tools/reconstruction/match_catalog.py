@@ -4,6 +4,19 @@ from collections import Counter, defaultdict
 from match_elf import compare
 
 
+def factory_context(root, text):
+    # _GameEffects_XP2_All.cpp also defines the concrete methods. Seeing
+    # them lets Clang eliminate calls to empty GetTypeInfo implementations
+    # and fold checks on Initialize when the result is constant.
+    includes = []
+    for line in text.splitlines():
+        if line.startswith('#include "GameEffects/') and line.endswith('.hpp"'):
+            path = line.split('"')[1].removesuffix(".hpp") + ".cpp"
+            if (root / "native/src" / path).is_file():
+                includes.append(f'#include "{path}"')
+    return "\n".join(includes + [text])
+
+
 def sources(root, tree):
     from instantiate import instances
     from match_build import update
@@ -13,6 +26,8 @@ def sources(root, tree):
     directory.mkdir(parents=True, exist_ok=True)
     for name, text in instances(tree):
         path = directory / (name + ".cpp")
+        if "Factory_" in name:
+            text = factory_context(root, text)
         update(path, text)
         yield path
 

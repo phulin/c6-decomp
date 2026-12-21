@@ -40,7 +40,10 @@ addresses in `docs/functions/*.tsv`. Registrations outside that set are
 counted separately. Registered rows retain their chosen source and result.
 For other addresses the matcher checks global and weak function definitions
 in all native translation units and the same template instantiations as
-the native archive. The `copies` table records each candidate source and
+the native archive. The comparison includes concrete GameEffects methods
+in their factory units to reproduce the visibility of definitions in
+`_GameEffects_XP2_All.cpp`. These units are for code generation only.
+The `copies` table records each candidate source and
 linkage. Every copy must match for an address to count. Different results
 among copies are reported as `mixed` unless all are exact or relocated.
 A missing body means no comparable symbol was emitted in this build.
