@@ -25,6 +25,15 @@ int main() {
             assert(std::is_heap(heap.begin(), heap.end()));
             ASL::StdLib::Sort::sort_heap(heap.begin(), heap.end());
             assert(heap == expected);
+
+            const auto descending = [](int a, int b) { return a > b; };
+            std::reverse(expected.begin(), expected.end());
+            ASL::StdLib::Sort::sort(values.begin(), values.end(), descending);
+            assert(values == expected);
+            ASL::StdLib::Sort::make_heap(heap.begin(), heap.end(), descending);
+            assert(std::is_heap(heap.begin(), heap.end(), descending));
+            ASL::StdLib::Sort::sort_heap(heap.begin(), heap.end(), descending);
+            assert(heap == expected);
         }
     }
     // XP2 promotes the right child when both children have equal keys.
