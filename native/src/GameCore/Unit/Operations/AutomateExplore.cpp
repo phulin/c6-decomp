@@ -1,6 +1,25 @@
 #include "GameCore/Unit/Operations/AutomateExplore.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
+#include "GameCore/AI/Homeland.hpp"
+#include "GameCore/AI/InfluenceMap.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definitions/GetImprovementDefinitions.hpp"
+#include "GameCore/Definition/Improvement.hpp"
+#include "GameCore/Formation/Instance.hpp"
+#include "GameCore/Formation/Movement.hpp"
+#include "GameCore/Interfaces/ILogFile1.hpp"
+#include "GameCore/Interfaces/ILoggingManager1.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Reporting/Functions.hpp"
+#include "GameCore/Unit/Experience.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Operations/ProcessingData.hpp"
+#include "Localization/Functions.hpp"
 #include "Platform/Memory.hpp"
+#include "Types/Vector.inl"
 
 namespace GameCore::Unit::Operations {
 
@@ -24,6 +43,103 @@ UnitOperationTypes AutomateExplore::GetOperationType() {
 // Linux XP2 RVA 0x2d95e40
 AutomateExplore::AutomateExplore() {
     m_uiOperationTypeHash = GetOperationHash();
+}
+
+// Linux XP2 RVA 0x2d95e70
+bool AutomateExplore::Update(Unit::Instance * pkUnit, const Node &, ProcessingData & kCallerData) {
+    ::Types::Vector<PlotCoord, ::Types::LinearAlloc::Default<1, 0> > forbiddenLocations;
+    forbiddenLocations.reserve(pkUnit->GetMovesRemaining().AsInt());
+    auto * pkCallerData = &kCallerData;
+    const auto * pkPlayer = &Player::Manager::GetInstance().GetPlayer(pkUnit->GetOwner());
+    bool first = true;
+    while (!pkUnit->IsDelayedDeath() && pkUnit->CanMove() &&
+           pkPlayer->GetInfluenceMap().GetInfluence(pkUnit->GetLocation()) == 0 &&
+           !pkUnit->GetExperience().CanPromote()) {
+        if (pkUnit->GetFormation()->GetUnitCount() != 1) {
+            break;
+        }
+        auto * log = Context::Globals::GetLogging()->GetLogFile(0xa5819a7cu);
+        const auto target = AI::Homeland::FindExplorationPoint(
+            pkUnit, 0x1042, *pkPlayer, forbiddenLocations, first, log);
+        if (!target.IsValid()) {
+            if (!first) {
+                pkUnit->FinishMoves();
+            }
+            break;
+        }
+        const auto origin = pkUnit->GetLocation();
+        auto * pkFormation = pkUnit->EditFormation();
+        if (pkFormation->HasMovedIntoZOC()) {
+            break;
+        }
+        auto previous = pkUnit->GetLocation();
+        while (Formation::Movement::MoveTo(pkFormation, target, 0x1042) > 0 &&
+               pkUnit->GetLocation() != previous) {
+            previous = pkUnit->GetLocation();
+        }
+        first = false;
+        if (pkUnit->GetLocation() == origin) {
+            pkUnit->FinishMoves();
+            break;
+        }
+    }
+    pkCallerData->bDone = first;
+    return false;
+}
+
+// Linux XP2 RVA 0x2d960d0
+bool AutomateExplore::CanStart(const Unit::Instance * pkUnit, const Operation &,
+                               const Map::Plot::Instance *, bool bIsExclusionTest,
+                               ResultsType * pkResults) const {
+    if (pkUnit->GetFormationClass() != FormationClassTypes::FORMATION_CLASS_LAND_COMBAT &&
+        pkUnit->GetFormationClass() != FormationClassTypes::FORMATION_CLASS_NAVAL) {
+        return false;
+    }
+    if (pkUnit->GetDomain() != DomainTypes::DOMAIN_LAND &&
+        pkUnit->GetDomain() != DomainTypes::DOMAIN_SEA) {
+        return false;
+    }
+
+    auto & playerManager = Player::Manager::GetInstance();
+    const auto & player = playerManager.GetPlayer(pkUnit->GetOwner());
+    if (bIsExclusionTest) {
+        return player.IsHuman();
+    }
+
+    ::Types::Vector<PlotCoord, ::Types::LinearAlloc::Default<1, 0> > forbiddenLocations;
+    forbiddenLocations.reserve(pkUnit->GetMovesRemaining().AsInt());
+    const auto target = AI::Homeland::FindExplorationPoint(
+        pkUnit, 0x42, Player::Manager::GetInstance().GetPlayer(pkUnit->GetOwner()),
+        forbiddenLocations, true, nullptr);
+    bool hasReportedReason = false;
+    if (pkResults) {
+        const auto * plot = Context::Globals::GetMap()->GetPlot(target);
+        if (plot && plot->IsGoodyHut()) {
+            auto text = Localization::Lookup("LOC_HUD_UNIT_ACTION_AUTOEXPLORE_NEAR_GOODY_HUT");
+            const auto * improvement = Definitions::GetImprovementDefinitions().Find(
+                static_cast<uint>(plot->GetImprovementType()));
+            text << improvement->GetName();
+            Reporting::AddString(*pkResults, 0x87150719u, text);
+            hasReportedReason = true;
+        } else if (pkUnit->GetFormation() && pkUnit->GetFormation()->GetUnitCount() >= 2) {
+            auto text = Localization::Lookup("LOC_HUD_UNIT_ACTION_AUTOEXPLORE_IN_FORMATION");
+            Reporting::AddString(*pkResults, 0x87150719u, text);
+            hasReportedReason = true;
+        } else if (player.GetInfluenceMap().GetInfluence(pkUnit->GetLocation()) > 0) {
+            auto text = Localization::Lookup("LOC_HUD_UNIT_ACTION_AUTOEXPLORE_IN_DANGER");
+            Reporting::AddString(*pkResults, 0x87150719u, text);
+            hasReportedReason = true;
+        } else if (pkUnit->GetExperience().CanPromote()) {
+            auto text = Localization::Lookup("LOC_HUD_UNIT_ACTION_AUTOEXPLORE_PROMOTION_AVAILABLE");
+            Reporting::AddString(*pkResults, 0x87150719u, text);
+            hasReportedReason = true;
+        }
+    }
+    const bool isHuman = player.IsHuman();
+    if (hasReportedReason || !isHuman) {
+        return false;
+    }
+    return target.IsValid();
 }
 
 // Linux XP2 RVA 0x2d963a0
