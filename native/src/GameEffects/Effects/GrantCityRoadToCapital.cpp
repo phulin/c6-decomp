@@ -7,6 +7,8 @@
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/Route/Builder.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/Unit/Operations/Pillage.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
@@ -25,6 +27,19 @@ const char * GrantCityRoadToCapital::GetTypeName() { return "EFFECT_GRANT_CITY_R
 
 // Linux XP2 RVA 0x2369cc0
 void GrantCityRoadToCapital::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2369cd0
+bool GrantCityRoadToCapital::Apply(GameEffects::CityReference object) {
+    GameCore::Player::Instance & player = GameCore::Context::Globals::EditPlayer(object->GetOwner());
+    GameCore::Map::Instance * map = GameCore::Context::Globals::EditMap();
+    if (map) {
+        GameCore::City::Instance * capital = player.GetCities().GetCapitalCity();
+        if (capital) {
+            map->GetRouteBuilder().PlaceRouteForPlayer(object, capital, object->GetOwner());
+        }
+    }
+    return false;
+}
 
 // Linux XP2 RVA 0x2369d40
 bool GrantCityRoadToCapital::Remove(GameEffects::CityReference object) { return false; }
