@@ -7,6 +7,8 @@
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Resource/Builder.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Resources.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/EffectParameters.hpp"
@@ -27,6 +29,22 @@ bool GrantFreeResourceInCity::Initialize(const GameEffects::EffectParameters & p
     m_Amount = args.GetNumericValue("Amount", 0).AsInt();
     m_ResourceType = GameCore::ResourceTypes(
         args.GetDefinitionIndex("ResourceType", GameCore::Definitions::GetResourceDefinitions(), UINT32_MAX));
+    return true;
+}
+
+// Linux XP2 RVA 0x236aec0
+bool GrantFreeResourceInCity::Apply(GameEffects::CityReference object) {
+    GameCore::Context::Globals::EditPlayer(object->GetOwner())
+        .EditResources()
+        .ChangeFreeResources(m_ResourceType, m_Amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x236aef0
+bool GrantFreeResourceInCity::Remove(GameEffects::CityReference object) {
+    GameCore::Context::Globals::EditPlayer(object->GetOwner())
+        .EditResources()
+        .ChangeFreeResources(m_ResourceType, static_cast<int>(0u - m_Amount));
     return true;
 }
 
