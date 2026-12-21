@@ -1,4 +1,17 @@
 #include "GameCore/Unit/Operations/XP1/SpyListeningPost.hpp"
+#include "GameCore/CivilizationLevelTypes.hpp"
+#include "GameCore/City/CManager.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definitions/GetUnitDefinitions.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/PlotCoord.hpp"
+#include "GameCore/Rules/Espionage/Functions.hpp"
+#include "GameCore/Rules/Espionage/Instance.hpp"
+#include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "Platform/Memory.hpp"
 
@@ -24,6 +37,36 @@ UnitOperationTypes SpyListeningPost::GetOperationType() {
 // Linux XP2 RVA 0x2dbe6d0
 SpyListeningPost::SpyListeningPost() {
     m_uiOperationTypeHash = GetOperationHash();
+}
+
+// Linux XP2 RVA 0x2dbe700
+bool SpyListeningPost::CanStart(const GameCore::Unit::Instance * pkUnit,
+    const GameCore::Unit::Operations::Operation &, const GameCore::Map::Plot::Instance * pkPlot,
+    bool, GameCore::Unit::Operations::ResultsType *) const {
+    bool bCanStart = true;
+    if (pkUnit) {
+        const auto * pkUnitDefinition = GameCore::Definitions::GetUnitDefinitions().At(
+            static_cast<uint>(pkUnit->GetType()));
+        if (pkUnitDefinition && !pkUnitDefinition->IsSpy()) goto cannot_start;
+        if (!pkUnit->GetLocation().IsValid()) goto cannot_start;
+        if (!pkPlot->GetLocation().IsValid()) goto cannot_start;
+        if (!pkPlot->IsCity()) goto cannot_start;
+        if (pkUnit->GetEspionage().GetOperation() != static_cast<GameCore::UnitOperationTypes>(-1)) goto cannot_start;
+        if (pkPlot->GetOwner() == pkUnit->GetOwner()) goto cannot_start;
+        if (GameCore::Context::Globals::GetPlayer(pkPlot->GetOwner()).GetLevel() ==
+            GameCore::CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE) goto cannot_start;
+        if (GameCore::Context::Globals::GetPlayer(pkPlot->GetOwner()).GetDiplomacy().HasAllied(
+                pkUnit->GetOwner())) goto cannot_start;
+        const auto * pkCity = GameCore::City::CManager::GetCityAt(pkPlot->GetLocation());
+        if (GameCore::Rules::Espionage::Get().IsCityCenterContaminated(pkCity)) goto cannot_start;
+        if (GameCore::Rules::Espionage::Get().DoesPlayerHaveMissionUnderwayAt(
+                pkUnit->GetOwner(), GetOperationType(), pkCity->GetLocation())) goto cannot_start;
+    }
+    return bCanStart;
+
+cannot_start:
+    bCanStart = false;
+    return bCanStart;
 }
 
 } // namespace GameCore::Unit::Operations::XP1
