@@ -34,9 +34,13 @@ const char* CityHasResourceTypeImproved::GetTypeName() {
 // Linux XP2 RVA 0x2376e50
 RequirementState CityHasResourceTypeImproved::Test() {
     const auto* view = GetSubject()->QueryInterface<ICityInterface>();
-    const auto* city = view ? view->GetCity() : nullptr;
-    return city && city->GetResources().CountLocalResourceTypes(m_ResourceType, true) > 0
-        ? RequirementState::Met : RequirementState::NotMet;
+    if (view) {
+        if (const auto* city = view->GetCity()) {
+            if (city->GetResources().CountLocalResourceTypes(m_ResourceType, true) > 0)
+                return RequirementState::Met;
+        }
+    }
+    return RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x2376f20
