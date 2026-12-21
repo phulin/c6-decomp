@@ -2,10 +2,21 @@
 #include "GameEffects/IPlotInterface.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/RequirementParameters.hpp"
+#include "GameEffects/Instance.hpp"
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameEffects/IModifierObject.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameCore/City/CManager.hpp"
+#include "GameCore/Rules/Districts/Functions.hpp"
+#include "GameCore/Rules/Districts/Instance.hpp"
+#include "GameCore/Definitions/GetDistrictDefinitions.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 
 namespace GameEffects::Requirements {
 
@@ -40,6 +51,49 @@ void PlotDistrictTypeMatches::GetTypeInfo(GameEffects::TypeInfo& info) {
         .Description("Require the district be functioning (not pillaged).")
         .ArgumentType("bool")
         .DefaultValue("true");
+}
+
+// Linux XP2 RVA 0x23c6770
+bool PlotDistrictTypeMatches::PlotRequirement_OnInitialize(
+    const GameEffects::RequirementParameters& parameters) {
+    GameEffects::ArgumentProcessor arguments(parameters);
+    m_eDistrictType = static_cast<GameCore::DistrictTypes>(arguments.GetDefinitionIndex(
+        "DistrictType", GameCore::Definitions::GetDistrictDefinitions(), -1));
+    m_bExactMatch = arguments.GetBooleanValue("ExactMatch", false);
+    m_bMustBeFunctioning = arguments.GetBooleanValue("MustBeFunctioning", true);
+
+    if (m_eDistrictType == static_cast<GameCore::DistrictTypes>(-1)) return false;
+
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_DistrictBuiltEventHandle = signals.OnDistrictConstructed.Subscribe(
+        // Linux XP2 RVA 0x2417f10
+        [this](GameCore::District::Instance* const& district, bool) {
+            OnDistrictUpdated(district);
+        });
+    // Linux XP2 RVA 0x2417ff0
+    const auto changed = [this](GameCore::District::Instance* const& district) {
+        OnDistrictUpdated(district);
+    };
+    m_DistrictDestroyedEventHandle = signals.OnDistrictDestroyed.Subscribe(changed);
+    if (m_bMustBeFunctioning) {
+        m_DistrictPillagedEventHandle = signals.OnDistrictPillaged.Subscribe(changed);
+        m_DistrictRepairedEventHandle = signals.OnDistrictRepaired.Subscribe(changed);
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x23c6b50
+GameEffects::RequirementState PlotDistrictTypeMatches::TestPlot(
+    const GameCore::Map::Plot::Instance* plot) {
+    const auto* district = GameCore::City::CManager::GetDistrictAt(plot->GetLocation());
+    if (!district || !GameCore::Rules::Districts::Get().IsActive(district))
+        return GameEffects::RequirementState::NotMet;
+    if (!GameCore::Rules::Districts::Get().DistrictsMatch(
+            district, m_eDistrictType, m_bExactMatch))
+        return GameEffects::RequirementState::NotMet;
+    if (m_bMustBeFunctioning && !GameCore::Rules::Districts::Get().IsFunctioning(district))
+        return GameEffects::RequirementState::NotMet;
+    return GameEffects::RequirementState::Met;
 }
 
 // Linux XP2 RVA 0x23c6be0
