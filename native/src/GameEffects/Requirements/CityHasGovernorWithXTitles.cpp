@@ -5,6 +5,10 @@
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameEffects/ICityInterface.hpp"
 #include "GameEffects/IModifierObject.hpp"
@@ -29,6 +33,31 @@ CityHasGovernorWithXTitles::~CityHasGovernorWithXTitles() {
 // Linux XP2 RVA 0x23b1640
 const char* CityHasGovernorWithXTitles::GetTypeName() {
     return "REQUIREMENT_CITY_HAS_GOVERNOR_WITH_X_TITLES";
+}
+
+// Linux XP2 RVA 0x23b1660
+bool CityHasGovernorWithXTitles::OnInitialize(
+    const GameEffects::RequirementParameters & parameters) {
+    const GameEffects::ArgumentProcessor args(parameters);
+    m_Established = args.GetBooleanValue("Established", true);
+    m_Amount = args.GetNumericValue("Amount", FixedPointT<8>(0)).AsInt();
+    auto & signals = parameters.GameEffects.GetSignals();
+    m_OnGovernorEstablished = signals.OnGovernorEstablished.Subscribe(
+        // Linux XP2 RVA 0x240fbd0
+        [this](const GameCore::Governor::Instance * governor, const GameCore::City::Instance * city) {
+            OnGovernorEstablished(governor, city);
+        });
+    m_OnGovernorRemoved = signals.OnGovernorRemovedFromCity.Subscribe(
+        // Linux XP2 RVA 0x240fcb0
+        [this](const GameCore::Governor::Instance * governor, const GameCore::City::Instance * city) {
+            OnGovernorRemoved(governor, city);
+        });
+    m_OnGovernorPromoted = signals.OnGovernorPromoted.Subscribe(
+        // Linux XP2 RVA 0x240fd90
+        [this](const GameCore::Governor::Instance * governor, GameCore::GovernorPromotionTypes promotion) {
+            OnGovernorPromoted(governor, promotion);
+        });
+    return true;
 }
 
 // Linux XP2 RVA 0x23b1b50
