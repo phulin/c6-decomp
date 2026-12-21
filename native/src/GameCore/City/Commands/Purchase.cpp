@@ -11,11 +11,16 @@
 #include "GameCore/PlotCoord.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::City::Commands {
 
 // Linux XP2 RVA 0x281c930
-GameCore::City::Commands::Purchase * Purchase::Create() { return new Purchase(); }
+GameCore::City::Commands::Purchase * Purchase::Create() {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/CityCommands/City_Commands_Purchase.cpp",
+        39, 51, 0) Purchase();
+}
 
 // Linux XP2 RVA 0x281dbc0
 Purchase::ClassParameters::ClassParameters()
@@ -34,7 +39,9 @@ Purchase::Purchase() {
 
 // Linux XP2 RVA 0x281d580
 SharedParameters::InstanceRef Purchase::MakeParameters() const {
-    return SharedParameters::InstanceRef(new ClassParameters());
+    return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/CityCommands/City_Commands_Purchase.cpp",
+        411, 51, 0) ClassParameters());
 }
 
 // Linux XP2 RVA 0x2705d40
