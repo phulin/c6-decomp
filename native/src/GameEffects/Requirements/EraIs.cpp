@@ -33,8 +33,12 @@ const char* EraIs::GetTypeName() {
 RequirementState EraIs::Test() {
     const auto eEra = GameCore::Game::Eras::Get().GetCurrentEra();
     const auto* era = GameCore::Definitions::GetEraDefinitions().At(static_cast<unsigned>(eEra));
-    return era && era->GetChronologyIndex() == m_EraChronologyIndex
-        ? RequirementState::Met : RequirementState::NotMet;
+    if (era) {
+        const auto chronologyIndex = era->GetChronologyIndex();
+        if (m_EraChronologyIndex == chronologyIndex)
+            return RequirementState::Met;
+    }
+    return RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x2379980
