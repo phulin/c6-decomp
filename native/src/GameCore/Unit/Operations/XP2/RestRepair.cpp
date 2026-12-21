@@ -109,8 +109,8 @@ bool RestRepair::CanStart(const GameCore::Unit::Instance * pkUnit,
             }
         }
     } else {
-        int improvementHealRate = 0;
         const int districtHealRate = player.GetDistricts().GetReligionHealRate(pkPlot);
+        int improvementHealRate = 0;
         if (pkPlot->GetOwner() == pkUnit->GetOwner() &&
             pkPlot->GetImprovementType() != GameCore::ImprovementTypes{-1} &&
             !pkPlot->IsImprovementPillaged()) {
@@ -120,7 +120,7 @@ bool RestRepair::CanStart(const GameCore::Unit::Instance * pkUnit,
                 improvementHealRate = improvement->GetReligiousUnitHealRate();
             }
         }
-        healRate = districtHealRate >= improvementHealRate ? districtHealRate : improvementHealRate;
+        healRate = districtHealRate > improvementHealRate ? districtHealRate : improvementHealRate;
         if (territory == GameCore::TerritoryTypes::FRIENDLY_TERRITORY) {
             healRate += pkUnit->GetHealthReligionModifiers().GetExtraFriendlyHealReligion();
         } else if (territory == GameCore::TerritoryTypes::NEUTRAL_TERRITORY) {
