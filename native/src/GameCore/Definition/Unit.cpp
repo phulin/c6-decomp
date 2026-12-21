@@ -475,7 +475,7 @@ const char * Unit::GetUnitType() const { return m_UnitType.c_str(); }
 const GameCore::Definition::PseudoYield * Unit::GetPseudoYieldReference() const { return m_PseudoYieldReference; }
 
 // Linux XP2 RVA 0x1fe5290
-const char * Unit::GetPromotionClass() const { return m_PromotionClass ? m_PromotionClass.Get().c_str() : nullptr; }
+const char * Unit::GetPromotionClass() const { return m_PromotionClass.IsValid() ? m_PromotionClass.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x20a1110
 const GameCore::Definition::UnitPromotionClass * Unit::GetPromotionClassReference() const { return m_PromotionClassReference; }
@@ -509,8 +509,13 @@ void Unit::SetAdvisorType(const char * advisorType) {
 
 // Linux XP2 RVA 0x221afb0
 void Unit::SetCostProgressionModel(const char * costProgressionModel) {
-    m_CostProgressionModel = costProgressionModel ? costProgressionModel : "";
-    m_CostProgressionModelHash = costProgressionModel ? GameCore::Utilities::MakeHash(costProgressionModel) : 0;
+    if (costProgressionModel) {
+        m_CostProgressionModel = costProgressionModel;
+        m_CostProgressionModelHash = GameCore::Utilities::MakeHash(costProgressionModel);
+    } else {
+        m_CostProgressionModel.Empty();
+        m_CostProgressionModelHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x221aff0
@@ -521,8 +526,13 @@ void Unit::SetDescription(const char * description) {
 
 // Linux XP2 RVA 0x221b060
 void Unit::SetDomain(const char * domain) {
-    m_Domain = domain ? domain : "";
-    m_DomainHash = domain ? GameCore::Utilities::MakeHash(domain) : 0;
+    if (domain) {
+        m_Domain = domain;
+        m_DomainHash = GameCore::Utilities::MakeHash(domain);
+    } else {
+        m_Domain.Empty();
+        m_DomainHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x221b0a0
@@ -533,8 +543,13 @@ void Unit::SetFlavor(const char * flavor) {
 
 // Linux XP2 RVA 0x221b110
 void Unit::SetFormationClass(const char * formationClass) {
-    m_FormationClass = formationClass ? formationClass : "";
-    m_FormationClassHash = formationClass ? GameCore::Utilities::MakeHash(formationClass) : 0;
+    if (formationClass) {
+        m_FormationClass = formationClass;
+        m_FormationClassHash = GameCore::Utilities::MakeHash(formationClass);
+    } else {
+        m_FormationClass.Empty();
+        m_FormationClassHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x221b150
@@ -557,7 +572,8 @@ void Unit::SetMandatoryObsoleteTech(const char * mandatoryObsoleteTech) {
 
 // Linux XP2 RVA 0x221b2a0
 void Unit::SetName(const char * name) {
-    m_Name = name ? name : "";
+    if (name) m_Name = name;
+    else m_Name.Empty();
 }
 
 // Linux XP2 RVA 0x221b2c0
@@ -624,8 +640,13 @@ void Unit::SetTraitType(const char * traitType) {
 
 // Linux XP2 RVA 0x221b740
 void Unit::SetUnitType(const char * unitType) {
-    m_UnitType = unitType ? unitType : "";
-    m_UnitTypeHash = unitType ? GameCore::Utilities::MakeHash(unitType) : 0;
+    if (unitType) {
+        m_UnitType = unitType;
+        m_UnitTypeHash = GameCore::Utilities::MakeHash(unitType);
+    } else {
+        m_UnitType.Empty();
+        m_UnitTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231eca0
@@ -673,18 +694,18 @@ void Unit::SetYieldReference(const GameCore::Definition::Yield * yieldReference)
 const char * Unit::GetFormationClass() const { return m_FormationClass.c_str(); }
 
 // Linux XP2 RVA 0x285f7f0
-const char * Unit::GetStrategicResource() const { return m_StrategicResource ? m_StrategicResource.Get().c_str() : nullptr; }
+const char * Unit::GetStrategicResource() const { return m_StrategicResource.IsValid() ? m_StrategicResource.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x29c75d0
 const char * Unit::GetTraitType() const {
-    return m_TraitType ? m_TraitType.Get().c_str() : nullptr;
+    return m_TraitType.IsValid() ? m_TraitType.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x2a811f0
-const char * Unit::GetPrereqCivic() const { return m_PrereqCivic ? m_PrereqCivic.Get().c_str() : nullptr; }
+const char * Unit::GetPrereqCivic() const { return m_PrereqCivic.IsValid() ? m_PrereqCivic.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x2b8e7d0
-const char * Unit::GetPrereqTech() const { return m_PrereqTech ? m_PrereqTech.Get().c_str() : nullptr; }
+const char * Unit::GetPrereqTech() const { return m_PrereqTech.IsValid() ? m_PrereqTech.Get().c_str() : nullptr; }
 
 // Linux XP2 RVA 0x2bab600
 bool Unit::IsAllowBarbarians() const { return m_AllowBarbarians; }
