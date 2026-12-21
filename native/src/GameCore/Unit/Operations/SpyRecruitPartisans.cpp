@@ -1,23 +1,37 @@
 #include "GameCore/Unit/Operations/SpyRecruitPartisans.hpp"
+#include "Data/TypedVariantMap.hpp"
+#include "GameCore/City/Buildings.hpp"
+#include "GameCore/City/CManager.hpp"
+#include "GameCore/City/Districts.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/Rules/Espionage/Functions.hpp"
 #include "GameCore/Rules/Espionage/Instance.hpp"
 #include "GameCore/Unit/Espionage.hpp"
+#include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Unit/Instance.inl"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Operations/ProcessingData.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/UnitOperation.hpp"
+#include "GameCore/Definitions/GetUnitDefinitions.hpp"
 #include "GameCore/Definitions/GetUnitOperationDefinitions.hpp"
+#include "GameCore/District/Instance.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/Map/Plot/CityAttributes.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/UnitID.hpp"
+#include "GameCore/PlotCoord.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.hpp"
 #include "GameCore/Unit/Operations/StartData.hpp"
 #include "Platform/Memory.hpp"
+#include "Types/LinearAlloc/DefaultInline.hpp"
+#include "Types/LinearAlloc/DefaultInline.inl"
+#include "Types/Vector.hpp"
+#include "Types/Vector.inl"
 
 namespace GameCore::Unit::Operations {
 
@@ -41,6 +55,40 @@ UnitOperationTypes SpyRecruitPartisans::GetOperationType() {
 // Linux XP2 RVA 0x2db1d10
 SpyRecruitPartisans::SpyRecruitPartisans() {
     m_uiOperationTypeHash = GetOperationHash();
+}
+
+// Linux XP2 RVA 0x2db1d40
+bool SpyRecruitPartisans::CanStart(const Unit::Instance * pkUnit, const Operation &,
+        const Map::Plot::Instance * pkPlot, bool, ResultsType * pkResults) const {
+    if (!pkUnit) return false;
+
+    const auto * pkUnitDefinition = Definitions::GetUnitDefinitions().At(
+        static_cast<uint>(pkUnit->GetType()));
+    if (pkUnitDefinition && !pkUnitDefinition->IsSpy()) return false;
+    if (!pkUnit->GetLocation().IsValid()) return false;
+    if (pkPlot->GetOwner() == pkUnit->GetOwner()) return false;
+    if (!pkPlot->IsCity()) return false;
+    if (Context::Globals::GetPlayer(pkPlot->GetOwner()).GetDiplomacy().HasAllied(
+            pkUnit->GetOwner())) return false;
+    if (!pkPlot->GetLocation().IsValid()) return false;
+
+    const auto * pkCity = City::CManager::GetCity(pkPlot->GetCityAttributes().GetOwningCity());
+    const auto * pkOperationDefinition = Definitions::GetUnitOperationDefinitions().Find(GetHash());
+    if (!pkOperationDefinition) return false;
+    const auto * pkTargetDistrict = pkOperationDefinition->GetTargetDistrictReference();
+    if (!pkTargetDistrict) return false;
+    const auto districtType = static_cast<DistrictTypes>(pkTargetDistrict->GetCollectionIndex());
+    if (!HasDistrictsToRecruit(pkCity)) return false;
+
+    if (pkResults) {
+        using DestinationFixedArray = ::Types::Vector<unsigned int,
+            ::Types::LinearAlloc::DefaultInline<unsigned int, 128, 51, 0>>;
+        DestinationFixedArray plotIndices;
+        const auto * pkDistrict = pkCity->GetDistricts().GetDistrict(districtType, true);
+        plotIndices.push_back(pkDistrict->GetPlot()->GetIndex());
+        pkResults->SetVariant(0x7341ab55u, plotIndices.begin(), plotIndices.size());
+    }
+    return true;
 }
 
 // Linux XP2 RVA 0x2db1f60
@@ -73,6 +121,28 @@ bool SpyRecruitPartisans::CheckComplete(Unit::Instance * pkUnit, const Node & kN
     return true;
 }
 
+// Linux XP2 RVA 0x2db20d0
+bool SpyRecruitPartisans::TurnStartCheck(Unit::Instance * pkUnit) {
+    if (!pkUnit) return false;
+
+    const auto * pkCity = City::CManager::GetCity(
+        pkUnit->GetPlot()->GetCityAttributes().GetOwningCity());
+    if (!pkCity) return false;
+
+    if (Context::Globals::GetPlayer(pkUnit->GetOwner()).GetDiplomacy().HasAllied(pkCity->GetOwner())) {
+        const auto operation = static_cast<UnitOperationTypes>(GetHash());
+        Rules::Espionage::Get().AbortMission(operation, pkUnit);
+    }
+    if (!HasDistrictsToRecruit(pkCity)) {
+        const auto operation = static_cast<UnitOperationTypes>(GetHash());
+        Rules::Espionage::Get().AbortMission(operation, pkUnit);
+    }
+    if (pkUnit->GetEspionage().GetOperationEndTurn() > Context::Globals::GetGame()->GetCurrentGameTurn())
+        return false;
+    ResolveOperation(pkUnit);
+    return true;
+}
+
 // Linux XP2 RVA 0x2db21e0
 int SpyRecruitPartisans::GetTimeToComplete(Unit::Instance * pkUnit) const {
     const auto type = static_cast<UnitOperationTypes>(GetHash());
@@ -81,6 +151,30 @@ int SpyRecruitPartisans::GetTimeToComplete(Unit::Instance * pkUnit) const {
 
 // Linux XP2 RVA 0x2db22f0
 void SpyRecruitPartisans::ResolveOperation(Unit::Instance * pkUnit) {}
+
+// Linux XP2 RVA 0x2db2300
+void SpyRecruitPartisans::PillageAllBuildingsInTile(Unit::Instance * pkUnit) {
+    auto * pkDistrict = City::CManager::EditDistrictAt(pkUnit->GetPlot()->GetLocation());
+    if (!pkDistrict) return;
+
+    auto building = pkDistrict->GetFirstPillagableBuilding();
+    while (building != static_cast<BuildingTypes>(-1)) {
+        pkDistrict->EditCity()->EditBuildings().SetPillaged(building, true, false, PlayerTypes::NO_PLAYER);
+        building = pkDistrict->GetFirstPillagableBuilding();
+    }
+}
+
+// Linux XP2 RVA 0x2db2370
+bool SpyRecruitPartisans::HasDistrictsToRecruit(const City::Instance * pkCity) const {
+    const auto * pkOperationDefinition = Definitions::GetUnitOperationDefinitions().Find(GetHash());
+    if (!pkOperationDefinition) return false;
+    const auto * pkTargetDistrict = pkOperationDefinition->GetTargetDistrictReference();
+    if (!pkTargetDistrict) return false;
+    const auto districtType = static_cast<DistrictTypes>(pkTargetDistrict->GetCollectionIndex());
+    if (Rules::Espionage::Get().IsRequiredDistrictContaminated(pkCity, districtType)) return false;
+    if (pkCity->GetDistricts().AreAnyPillaged(districtType)) return false;
+    return pkCity->GetDistricts().HasDistrict(districtType, true, true);
+}
 
 // Linux XP2 RVA 0x2db2410
 bool SpyRecruitPartisans::Deactivate(Unit::Instance * pkUnit, const Node & kNode) {
