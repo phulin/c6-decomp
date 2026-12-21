@@ -13,6 +13,8 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/PlotCoord.hpp"
 
+#include "GameCore/Player/DistrictCreateYield.hpp"
+
 namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2ae08f0
@@ -228,6 +230,25 @@ bool Districts::HasDistrictUnlockModifiedTech(GameCore::DistrictTypes eDistrict)
             return true;
     }
     return false;
+}
+
+// Linux XP2 RVA 0x2ae1960
+int Districts::GetDistrictCreationYield(YieldTypes& yield, DistrictTypes district,
+                                         const Map::Plot::Instance* plot) const {
+    const auto improvement = plot->GetImprovementType();
+    yield = YieldTypes::NO_YIELD;
+    const auto& entries = m_aCreationYields.get();
+    for (auto it = entries.begin(); it != entries.end(); ++it) {
+        if (it->m_eDistrict != district ||
+            (it->m_bMustReplaceImprovement && it->m_eImprovement != improvement)) continue;
+        const int scale = it->m_bYieldBasedOnAppeal ? plot->GetAppeal() : 1;
+        if (scale <= 0) continue;
+        const int amount = static_cast<int>(static_cast<unsigned>(scale) * it->m_iAmount);
+        if (amount <= 0) continue;
+        yield = it->m_eYield;
+        return amount;
+    }
+    return 0;
 }
 
 } // namespace GameCore::Player

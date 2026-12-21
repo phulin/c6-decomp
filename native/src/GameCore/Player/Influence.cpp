@@ -21,6 +21,8 @@
 #include "GameCore/Player/Bonuses.hpp"
 #include "GameCore/Definition/Government.hpp"
 
+#include "GameCore/ParentPtr.inl"
+
 namespace GameCore::Player {
 
 // Linux XP2 RVA 0x208ec40
@@ -603,6 +605,32 @@ void Influence::OnGovernmentRetracted(Instance * player, GovernmentTypes oldGove
     }
     CheckForTokensEarned();
     CheckSendTokenNotification();
+}
+
+// Linux XP2 RVA 0x2b22ea0
+void Influence::IncrementOpenBordersCount(PlayerTypes other) {
+    const auto index = static_cast<unsigned>(other);
+    if (!(m_pPlayer != nullptr) || index >= 64) return;
+    auto& count = m_aiOpenBordersCount.edit()[index];
+    count = static_cast<int>(static_cast<unsigned>(count) + 1u);
+    if (!CanReceiveInfluence()) return;
+    auto& player = Context::Globals::EditPlayer(other);
+    if (m_aiOpenBordersCount.get()[index] > 0 &&
+        !player.GetDiplomacy().HasOpenBordersFrom(GetPlayer().GetID()))
+        player.EditDiplomacy().SetHasOpenBordersFrom(GetPlayer().GetID(), true);
+}
+
+// Linux XP2 RVA 0x2b22fa0
+void Influence::DecrementOpenBordersCount(PlayerTypes other) {
+    const auto index = static_cast<unsigned>(other);
+    if (!(m_pPlayer != nullptr) || index >= 64) return;
+    auto& count = m_aiOpenBordersCount.edit()[index];
+    count = static_cast<int>(static_cast<unsigned>(count) - 1u);
+    if (!CanReceiveInfluence()) return;
+    auto& player = Context::Globals::EditPlayer(other);
+    if (m_aiOpenBordersCount.get()[index] <= 0 &&
+        player.GetDiplomacy().HasOpenBordersFrom(GetPlayer().GetID()))
+        player.EditDiplomacy().SetHasOpenBordersFrom(GetPlayer().GetID(), false);
 }
 
 } // namespace GameCore::Player

@@ -2,6 +2,8 @@
 #include "GameCore/Formation/Instance.hpp"
 #include "GameCore/Player/Instance.hpp"
 
+#include "RecycledIDContainer.inl"
+
 namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2b04df0
@@ -48,6 +50,11 @@ RecycledIDContainer<GameCore::Formation::Instance, 8, 16>::iterator Formations::
 // Linux XP2 RVA 0x2ba1850
 RecycledIDContainer<GameCore::Formation::Instance, 8, 16>::iterator Formations::Begin() {
     return m_kFormations.Begin();
+}
+
+// Linux XP2 RVA 0x2b04ee0
+void Formations::Destroy(Formation::Instance* formation) {
+    if (formation) m_kFormations.Remove(formation->GetID());
 }
 
 } // namespace GameCore::Player

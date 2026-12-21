@@ -91,6 +91,28 @@ void GameCore::Player::Instance::InitializeCivilization() {
 #include "GameCore/Phase/Processor.hpp"
 #include <algorithm>
 
+#include "GameCore/Player/Bonuses.hpp"
+#include "GameCore/Player/Governors.hpp"
+#include "GameCore/Player/PlayerDiploInitParameters.hpp"
+#include "GameCore/Player/AdditionalPillaging.hpp"
+#include "GameCore/Player/ChopFeatureBehavior.hpp"
+#include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/City/Citizens.hpp"
+#include "GameCore/City/Buildings.hpp"
+#include "GameCore/Unit/Sight/Manager.hpp"
+#include "GameCore/Unit/Sight/PlotEntry.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/Feature.hpp"
+#include "GameCore/Definition/Continent.hpp"
+#include "GameCore/Definition/Terrain.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/IndexList.inl"
+#include "RecycledIDContainer.inl"
+#include "FixedPointT.inl"
+
+namespace GameCore { extern YieldTypes YIELD_CULTURE, YIELD_GOLD, YIELD_SCIENCE, YIELD_FAITH; }
+
 namespace GameCore::Player {
 
 // Linux XP2 RVA 0x1fe5110
@@ -1154,6 +1176,134 @@ bool Instance::CanUnreadyTurn() const {
 // Linux XP2 RVA 0x2b31740
 bool Instance::IsAtWarWith(PlayerTypes ePlayer) const {
     return GetDiplomacy().IsAtWarWith(ePlayer);
+}
+
+// Linux XP2 RVA 0x2b30ef0
+bool Instance::Reset() {
+    SharedClears();
+    const auto units = Definitions::GetUnitDefinitions().GetCount();
+    m_abUnitsEncountered.edit().clear();
+    m_abUnitsEncountered.edit().resize(units, false);
+    const auto features = Definitions::GetFeatureDefinitions().GetCount();
+    m_abRevealedFeatures.edit().clear();
+    m_abRevealedFeatures.edit().resize(features, false);
+    const auto continents = Definitions::GetContinentDefinitions().GetCount();
+    m_abRevealedContinents.edit().clear();
+    m_abRevealedContinents.edit().resize(continents, false);
+
+    EditFormations().Reset();
+    EditCities().Reset();
+    EditDistricts().Reset();
+    EditUnits().Reset();
+    PlayerDiploInitParameters params;
+    params.m_bIsScratch = IsScratch();
+    EditDiplomacy().Reset(params);
+    EditCulture().Reset();
+    EditReligion().Reset();
+    Bonuses::Edit(this).Reset();
+    EditEspionage().Reset();
+    EditResources().Reset();
+    EditStats().Reset();
+    EditTechs().Reset();
+    EditTreasury().Reset();
+    EditEras().Reset();
+    EditTurnManager().Reset();
+    EditEvents().Reset();
+    EditGoodyHut().Reset();
+    EditTrade().Reset();
+    EditGreatPeoplePoints().Reset();
+    EditInfluence().Reset();
+    EditQuests().Reset();
+    EditWMDs().Reset();
+    EditHeroes().Reset();
+    EditImprovements().Reset();
+    Governors::Edit(this).Reset();
+    EditCulturalIdentity().Reset();
+    m_pkBehaviorMonitor->Reset();
+
+    m_aAllowedImprovements.edit().clear();
+    m_goodyHutReplacements.edit().Reset(ImprovementTypes::NO_IMPROVEMENT);
+    m_aRandomEventsAvoided.edit().clear();
+    m_aFoundForeignContinentCityAddUnitClass.edit().clear();
+    m_aDistrictAddNavalUnit.edit().clear();
+    m_viSpecialAllowedProjects.edit().Reset();
+    m_aChopBehaviors.edit().clear();
+    const auto terrains = Definitions::GetTerrainDefinitions().GetCount();
+    m_aTerrainWorkImpassable.edit().clear();
+    m_aTerrainWorkImpassable.edit().resize(terrains, 0);
+    return true;
+}
+
+// Linux XP2 RVA 0x2b31c90
+void Instance::ChangeYieldRate(YieldTypes yield, int amount) {
+    if (yield == YIELD_CULTURE) EditCulture().ChangeCultureRateChange(FixedPoint(amount));
+    else if (yield == YIELD_GOLD) EditTreasury().ChangeGoldRateChange(FixedPoint(amount));
+    else if (yield == YIELD_SCIENCE) EditTechs().ChangeScienceRateChange(FixedPoint(amount));
+    else if (yield == YIELD_FAITH) EditReligion().ChangeFaithRateChange(FixedPoint(amount));
+}
+
+// Linux XP2 RVA 0x2b32110
+void Instance::RemoveSpecialAllowedProject(ProjectTypes project) {
+    auto& count = m_viSpecialAllowedProjects.edit()[static_cast<int>(Types::GetIndex(project))];
+    count = static_cast<int>(static_cast<unsigned>(count) - 1u);
+    if (m_viSpecialAllowedProjects.edit()[static_cast<int>(Types::GetIndex(project))]) return;
+    for (auto& city : EditCities()) city.EditBuildQueue().RemoveProject(project);
+}
+
+namespace Detail {
+bool RemoveChopEntry(const ChopFeatureBehavior& entry, FeatureTypes feature, bool ban, YieldTypes yield) {
+    return entry.m_eFeatureType == feature && (entry.m_bBan == ban || entry.m_eYield == yield);
+}
+
+bool RemovePillageEntry(const AdditionalPillaging& entry, PlunderTypes plunder, ImprovementTypes improvement,
+                        DistrictTypes district, int amount) {
+    return entry.m_ePlunderType == plunder && entry.m_eImprovementType == improvement &&
+           entry.m_eDistrictType == district && entry.m_iAmount == amount;
+}
+} // namespace Detail
+
+// Linux XP2 RVA 0x2b32260
+void Instance::RemoveChopFeatureBehavior(FeatureTypes feature, bool ban, YieldTypes yield) {
+    auto previous = m_aChopBehaviors.get();
+    m_aChopBehaviors.edit().clear();
+    for (const auto& entry : previous)
+        if (!Detail::RemoveChopEntry(entry, feature, ban, yield)) m_aChopBehaviors.edit().push_back(entry);
+}
+
+// Linux XP2 RVA 0x2b32770
+void Instance::RemoveAdditionalPillaging(PlunderTypes plunder, ImprovementTypes improvement,
+                                         DistrictTypes district, int amount) {
+    auto previous = m_aPillageAdditionals.get();
+    m_aPillageAdditionals.edit().clear();
+    bool removed = false;
+    for (const auto& entry : previous) {
+        if (!removed && Detail::RemovePillageEntry(entry, plunder, improvement, district, amount))
+            removed = true;
+        else
+            m_aPillageAdditionals.edit().push_back(entry);
+    }
+}
+
+// Linux XP2 RVA 0x2b32be0
+void Instance::InitializePostLoad() {
+    EditTargets().InitializePostLoad();
+    GetBehaviorTreeManager().InitializePostLoad();
+    GetCultureAI().InitializePostLoad();
+    GetDiplomaticAI().InitializePostLoad();
+    GetEconomicAI().InitializePostLoad();
+    GetGrandStrategicAI().InitializePostLoad();
+    GetReligiousAI().InitializePostLoad();
+    GetResearchAI().InitializePostLoad();
+    GetAiControlManager().InitializePostLoad();
+
+    for (auto& unit : EditUnits()) {
+        if (!unit.IsDead() && unit.GetLocation().IsValid() && unit.GetSightPlots().size() == 0)
+            Unit::Sight::Manager::PolulateSight(&unit, unit.GetLocation());
+    }
+    for (auto& city : EditCities()) {
+        city.EditBuildings().InitializePostLoad();
+        city.EditCitizens().InitializePostLoad();
+    }
 }
 
 } // namespace GameCore::Player

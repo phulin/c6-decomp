@@ -13,6 +13,8 @@
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
 
+#include "GameCore/Player/ComponentID.hpp"
+
 namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2a565b0
@@ -71,6 +73,14 @@ int Bonuses::GetFlatBonus(GameCore::GovernmentBonusTypes eBonus) const {
 void Bonuses::ChangeFlatBonus(GameCore::GovernmentBonusTypes eBonus, int iDelta) {
     const int index = static_cast<int>(Types::GetIndex(eBonus));
     if (index != -1) m_iFlatBonuses.edit()[index] += iDelta;
+}
+
+// Linux XP2 RVA 0x2a567c0
+void Bonuses::Initialize(GameCore::Player::IInstance* player) {
+    m_pPlayer = static_cast<Instance*>(player);
+    m_syncArchive.SetID(m_pPlayer->IsScratch() ? UINT32_MAX :
+        ComponentID(m_pPlayer->GetID(), 0, ComponentID::PLAYER_BONUSES).GetBits());
+    Reset();
 }
 
 } // namespace GameCore::Player

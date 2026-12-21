@@ -28,6 +28,10 @@
 #include "GameCore/Player/Processor.hpp"
 #include "GameCore/Utilities/Queue.hpp"
 
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/Technology.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+
 namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2b8a800
@@ -112,6 +116,20 @@ int CountTechs(const ::Types::Vector<bool, ::Types::LinearAlloc::Default<1, 0>>&
 // Linux XP2 RVA 0x2b8d970
 int Techs::GetNumTechsResearched(bool bIncludeRepeatedTechs) const {
     return Detail::CountTechs(m_abHasTech.get(), bIncludeRepeatedTechs ? m_iNumTechsRepeated.get() : 0);
+}
+
+// Linux XP2 RVA 0x2b8b9b0
+int Techs::EstimateTurnsTo(TechTypes tech) const {
+    const auto& definitions = Definitions::GetTechnologyDefinitions();
+    const auto& game = Game::Techs::Get();
+    if (tech == TechTypes::NO_TECH || HasTech(tech) ||
+        !definitions.At(static_cast<unsigned>(tech)) || !game.HasTech(tech)) return 0;
+
+    unsigned total = 0;
+    for (auto prereq : game.GetTechPrerequisites(tech)) total += EstimateTurnsTo(prereq);
+    const int turns = GetTurnsLeft(tech);
+    total += turns < 0 ? 10u * GetResearchCost(tech) : turns;
+    return static_cast<int>(total);
 }
 
 } // namespace GameCore::Player

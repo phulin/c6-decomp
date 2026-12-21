@@ -11,6 +11,8 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include <algorithm>
 
+#include "GameCore/Unit/Placement.hpp"
+
 namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2ba5580
@@ -452,6 +454,16 @@ int Units::GetNumUnitsFromCity(UnitTypes eUnitType, IDType cityID) const {
         if (it->GetType() == eUnitType && it->GetArchaeology().GetHomeCityID() == cityID) ++count;
     }
     return count;
+}
+
+// Linux XP2 RVA 0x2ba52c0
+Unit::Instance* Units::Create(const Unit::InitializationParameters& parameters,
+                              const Unit::Placement::Parameters& placement) {
+    auto* unit = Create(parameters);
+    if (!unit) return nullptr;
+    if (Unit::Placement::Set(unit, placement.m_kWhere, 1, 0)) return unit;
+    Destroy(unit);
+    return nullptr;
 }
 
 } // namespace GameCore::Player

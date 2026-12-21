@@ -7,6 +7,14 @@
 #include "GameCore/Player/GreatPeoplePoints.hpp"
 #include "GameCore/Player/GreatPersonEarnedBoost.hpp"
 
+#include "GameCore/Definition/GreatPersonClass.hpp"
+#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Player/YieldChangePerEarnedGreatPersonClassOnResourceType.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/ParentPtr.inl"
+#include "Types/Vector.inl"
+#include "FixedPointT.inl"
+
 namespace GameCore::Player {
 
 // Linux XP2 RVA 0x29d3be0
@@ -72,6 +80,42 @@ void GreatPeoplePoints::Uninitialize() {
     m_axYieldModifierPerEarnedGreatPerson.edit().clear();
     m_aYieldChangePerEarnedGreatPersonClass.edit().clear();
     m_syncArchive.SetID(UINT32_MAX);
+}
+
+// Linux XP2 RVA 0x2b11850
+void GreatPeoplePoints::Reset() {
+    m_iFreeGreatPersonPoints = 0;
+    m_iPointsRefundPercent = 0;
+    m_bNoPatronageFaith = false;
+    m_bNoPatronageGold = false;
+    m_axPointsTotal.edit().clear();
+    m_axBonusPointsPerTurn.edit().clear();
+    m_aiBonusPointsPerTurnPercent.edit().clear();
+    m_aiPatronageDiscountPercent.edit().clear();
+    m_axYieldModifierPerEarnedGreatPerson.edit().clear();
+
+    const auto classes = Definitions::GetGreatPersonClassDefinitions().GetCount();
+    m_axPointsTotal.edit().resize(classes, FixedPoint(0));
+    m_axPointsEarnedThisTurn.edit().assign(classes, FixedPoint(0));
+    m_axBonusPointsPerTurn.edit().resize(classes, FixedPoint(0));
+    m_aiBonusPointsPerTurnPercent.edit().resize(classes, 0);
+    const auto yields = Definitions::GetYieldDefinitions().GetCount();
+    m_aiPatronageDiscountPercent.edit().resize(yields, 0);
+    m_axYieldModifierPerEarnedGreatPerson.edit().resize(yields, FixedPoint(0));
+    m_aYieldChangePerEarnedGreatPersonClass.edit().clear();
+    m_aGreatPersonBoostList.edit().clear();
+    m_aGreatPersonClassNoPoints.edit().clear();
+}
+
+// Linux XP2 RVA 0x2b11b20
+void GreatPeoplePoints::DoTurn() {
+    if (!CanEarnPoints()) return;
+    for (const auto* row : Definitions::GetGreatPersonClassDefinitions()) {
+        const auto type = GreatPersonClassTypes(row->GetCollectionIndex());
+        const auto points = CalculatePointsPerTurn(type);
+        m_axPointsEarnedThisTurn.edit()[static_cast<size_t>(type)] = points;
+        if (points != FixedPoint(0)) ChangePointsTotal(type, points);
+    }
 }
 
 } // namespace GameCore::Player
