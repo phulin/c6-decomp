@@ -50,8 +50,10 @@ void MoveAssignment(Variable& variable, T&& value) {
     MoveAssignmentDo(variable, std::move(value), std::is_move_assignable<T>{});
 }
 
+// XP2 emits the move overload out of line, but folds const-reference
+// assignment into the caller and keeps the CopyAssignment call.
 template<class T, class Owner>
-FAutoVariable<T, Owner>& FAutoVariable<T, Owner>::operator=(const T& rhs) {
+__attribute__((always_inline)) FAutoVariable<T, Owner>& FAutoVariable<T, Owner>::operator=(const T& rhs) {
     CopyAssignment(*this, rhs);
     return *this;
 }

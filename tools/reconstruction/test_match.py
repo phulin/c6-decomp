@@ -5,6 +5,7 @@ import struct
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 from match import identify, summarize
 from match_build import ROOT, inline_overlay
@@ -188,14 +189,20 @@ class MatcherTest(unittest.TestCase):
         before = original.read_text()
         with TemporaryDirectory() as folder:
             overlay, header = Path(folder) / "vfs.json", Path(folder) / "access.inl"
+            fixture = Path(folder) / "native/src/FAutoVariableAccess.inl"
+            fixture.parent.mkdir(parents=True)
+            fixture.write_text(before.replace("__attribute__((always_inline)) ", ""))
             for getter, assign in ((True, False), (False, True), (True, True)):
-                inline_overlay(overlay, header, getter, assign)
+                with patch("match_build.ROOT", Path(folder)):
+                    inline_overlay(overlay, header, getter, assign)
                 roots = json.loads(overlay.read_text())["roots"]
-                self.assertEqual(roots[0]["name"], str(original))
+                self.assertEqual(roots[0]["name"], str(fixture))
                 self.assertEqual(roots[0]["external-contents"], str(header))
                 lines = [s for s in header.read_text().splitlines() if "always_inline" in s]
-                self.assertEqual(len(lines), 1 + assign)
-                self.assertTrue(any("::get()" in s for s in lines))
+                self.assertEqual(len(lines), getter + assign)
+                self.assertEqual(any("::get()" in s for s in lines), getter)
                 self.assertTrue(all(s.count("always_inline") == 1 for s in lines))
                 self.assertEqual(any("::operator=(const T&" in s for s in lines), assign)
+            inline_overlay(overlay, header, True, True)
+            self.assertEqual(header.read_text(), before)
         self.assertEqual(original.read_text(), before)
