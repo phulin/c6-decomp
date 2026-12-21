@@ -127,13 +127,22 @@ const char * WMD::GetTypeName() const {
 
 // Linux XP2 RVA 0x221f370
 void WMD::SetName(const char * name) {
-    m_Name = name ? name : "";
+    if (name) {
+        m_Name = name;
+    } else {
+        m_Name.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x221f390
 void WMD::SetWeaponType(const char * weaponType) {
-    m_WeaponType = weaponType ? weaponType : "";
-    m_WeaponTypeHash = weaponType ? GameCore::Utilities::MakeHash(weaponType) : 0;
+    if (weaponType) {
+        m_WeaponType = weaponType;
+        m_WeaponTypeHash = GameCore::Utilities::MakeHash(weaponType);
+    } else {
+        m_WeaponType.Empty();
+        m_WeaponTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231f440
