@@ -1,6 +1,7 @@
 #include "GameCore/Player/Operations/RansomClan.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "Types/Vector.inl"
 #include "GameCore/Barbarian/Instance.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/Barbarian/ClansManager.hpp"
