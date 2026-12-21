@@ -40,6 +40,9 @@ def factories(tree, batch_size=32):
 
 
 FAMILIES = {
+    "GameCore::Lua::MethodWrapper": (
+        "GameCore/Lua/ScopedVirtualInstance.inl", "GameCore/Lua/StaticInstance.inl",
+        "GameCore/Lua/StaticVirtualInstance.inl"),
     "GameEffects::Memory::Allocator": ("GameEffects/Memory/Allocator.inl",),
     "GameCore::AutoRegister": ("GameCore/Message/Handle.hpp", "GameCore/AutoRegister.inl"),
     "GameCore::ParentPtr": ("GameCore/ParentPtr.inl",),
@@ -75,14 +78,16 @@ FAMILIES = {
 # These containers have type-dependent operations. A quest unique_ptr
 # cannot use the copy initializer. Some queue elements have no equality
 # operator. Instantiate only operations observed in XP2.
-MEMBERS = {"GameEffects::Memory::Allocator", "GameCore::IndexList", "GameCore::Utilities::Queue",
-           "GameCore::Utilities::WeightedVector"}
+MEMBERS = {"GameCore::Lua::MethodWrapper", "GameEffects::Memory::Allocator", "GameCore::IndexList",
+           "GameCore::Utilities::Queue", "GameCore::Utilities::WeightedVector"}
 
 
 def member_signatures(records):
     for item in records:
         owner = item["name"]
         if owner.partition("<")[0] not in MEMBERS or not owner.endswith(">"):
+            continue
+        if owner.startswith("GameCore::Lua::MethodWrapper<") and "::AI::" in owner:
             continue
         allocator = owner.startswith("GameEffects::Memory::Allocator<")
         if allocator and not owner.startswith("GameEffects::Memory::Allocator<std::__1::shared_ptr<GameEffects::"):
@@ -155,7 +160,7 @@ def instances(tree, batch_size=32):
     with (tree / "instances.jsonl").open() as stream:
         for row in map(json.loads, stream):
             if row["owner"] in FAMILIES:
-                if row["owner"] == "GameEffects::Memory::Allocator" and not methods.get(row["name"]):
+                if row["owner"] in MEMBERS and not methods.get(row["name"]):
                     continue
                 # Read-only blackboard observations cannot instantiate the
                 # mutating operations of BlackboardVector<const T>.
@@ -174,7 +179,11 @@ def instances(tree, batch_size=32):
                 name = spelling(raw)
                 if key.endswith("::OccurrenceInstance"):
                     name = name.replace(", GameCore::GOSSIP_", ", GameCore::GossipTypes::GOSSIP_")
-                for token in re.findall(r"(?:\w+::)+\w+", name):
+                # Lua wrapper enum types appear only in the member pointer signature.
+                types = name
+                if key == "GameCore::Lua::MethodWrapper":
+                    types += " " + " ".join(methods[raw])
+                for token in re.findall(r"(?:\w+::)+\w+", types):
                     header = homes.get(token, token.replace("::", "/") + ".hpp")
                     if (tree / "include" / header).is_file():
                         headers.add(header)
