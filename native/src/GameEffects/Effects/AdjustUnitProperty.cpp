@@ -1,8 +1,10 @@
 #include "FixedPointT.inl"
+#include "Data/TypedVariantMap.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/AdjustUnitProperty.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Instance.inl"
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
@@ -20,6 +22,24 @@ bool AdjustUnitProperty::Initialize(const GameEffects::EffectParameters & parame
     GameEffects::ArgumentProcessor args(parameters);
     m_Amount = args.GetNumericValue("Amount", 0).AsInt();
     m_Key = GameCore::Utilities::MakeHash(args.GetStringValue("Key", "").c_str());
+    return true;
+}
+
+// Linux XP2 RVA 0x235aa40
+bool AdjustUnitProperty::Apply(GameEffects::UnitReference object) {
+    auto& properties = object->EditDynamicProperties();
+    int value = properties.GetVariant(m_Key);
+    value += m_Amount;
+    properties.SetVariant(m_Key, value);
+    return true;
+}
+
+// Linux XP2 RVA 0x235aa90
+bool AdjustUnitProperty::Remove(GameEffects::UnitReference object) {
+    auto& properties = object->EditDynamicProperties();
+    int value = properties.GetVariant(m_Key);
+    value -= m_Amount;
+    properties.SetVariant(m_Key, value);
     return true;
 }
 
