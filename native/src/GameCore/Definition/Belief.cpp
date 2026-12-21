@@ -44,24 +44,42 @@ const char * Belief::GetBeliefType() const { return m_BeliefType.c_str(); }
 
 // Linux XP2 RVA 0x21eafe0
 void Belief::SetBeliefClassType(const char * beliefClassType) {
-    m_BeliefClassType = beliefClassType ? beliefClassType : "";
-    m_BeliefClassTypeHash = beliefClassType ? GameCore::Utilities::MakeHash(beliefClassType) : 0;
+    if (beliefClassType) {
+        m_BeliefClassType = beliefClassType;
+        m_BeliefClassTypeHash = GameCore::Utilities::MakeHash(beliefClassType);
+    } else {
+        m_BeliefClassType.Empty();
+        m_BeliefClassTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x21eb020
 void Belief::SetBeliefType(const char * beliefType) {
-    m_BeliefType = beliefType ? beliefType : "";
-    m_BeliefTypeHash = beliefType ? GameCore::Utilities::MakeHash(beliefType) : 0;
+    if (beliefType) {
+        m_BeliefType = beliefType;
+        m_BeliefTypeHash = GameCore::Utilities::MakeHash(beliefType);
+    } else {
+        m_BeliefType.Empty();
+        m_BeliefTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x21eb060
 void Belief::SetDescription(const char * description) {
-    m_Description = description ? description : "";
+    if (description) {
+        m_Description = description;
+    } else {
+        m_Description.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21eb080
 void Belief::SetName(const char * name) {
-    m_Name = name ? name : "";
+    if (name) {
+        m_Name = name;
+    } else {
+        m_Name.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x2284100
