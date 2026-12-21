@@ -69,18 +69,31 @@ const char * GovernorPromotion::GetGovernorPromotionType() const {
 
 // Linux XP2 RVA 0x21fb940
 void GovernorPromotion::SetDescription(const char * description) {
-    m_Description = description ? description : "";
+    if (description) {
+        m_Description = description;
+    } else {
+        m_Description.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x21fb960
 void GovernorPromotion::SetGovernorPromotionType(const char * governorPromotionType) {
-    m_GovernorPromotionType = governorPromotionType ? governorPromotionType : "";
-    m_GovernorPromotionTypeHash = governorPromotionType ? GameCore::Utilities::MakeHash(governorPromotionType) : 0;
+    if (governorPromotionType) {
+        m_GovernorPromotionType = governorPromotionType;
+        m_GovernorPromotionTypeHash = GameCore::Utilities::MakeHash(governorPromotionType);
+    } else {
+        m_GovernorPromotionType.Empty();
+        m_GovernorPromotionTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x21fb9a0
 void GovernorPromotion::SetName(const char * name) {
-    m_Name = name ? name : "";
+    if (name) {
+        m_Name = name;
+    } else {
+        m_Name.Empty();
+    }
 }
 
 // Linux XP2 RVA 0x231c5d0
