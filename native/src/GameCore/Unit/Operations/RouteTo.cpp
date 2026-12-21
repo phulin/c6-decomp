@@ -1,7 +1,12 @@
 #include "GameCore/Unit/Operations/MoveTo.hpp"
 #include "GameCore/Unit/Operations/RouteTo.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Player/UnitID.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "GameCore/SharedParameters/Instance.hpp"
 #include "GameCore/Unit/Instance.hpp"
@@ -42,14 +47,46 @@ bool RouteTo::Update(Unit::Instance * pkUnit, const Node & kNode, ProcessingData
     return false;
 }
 
+// Linux XP2 RVA 0x2dab430
+bool RouteTo::CheckComplete(Unit::Instance * pkUnit, const Node & kNode, ProcessingData & kCallerData) {
+    const auto & location = pkUnit->GetLocation();
+    const auto * parameters = GetParameters(kNode.pkParameters.get());
+    static_cast<void>(location == parameters->AsLocation());
+    return false;
+}
+
 // Linux XP2 RVA 0x2dab490
 bool RouteTo::TimerComplete(Unit::Instance * pkUnit, const Node & kNode, ProcessingData & kCallerData) {
     return MoveTo::ChangeSelectionCycle(pkUnit);
 }
 
+// Linux XP2 RVA 0x2dab4a0
+const Map::Plot::Instance * RouteTo::GetTargetPlot(Unit::Instance * pkUnit, const Node & kNode) const {
+    return Context::Globals::GetMap()->GetPlot(
+        GetParameters(kNode.pkParameters.get())->AsLocation());
+}
+
+// Linux XP2 RVA 0x2dab500
+int RouteTo::CalculateTimer(Unit::Instance * pkUnit, const Node & kNode, int iBaseTime, int iSteps) {
+    const Map::Plot::Instance * targetPlot = GetTargetPlot(pkUnit, kNode);
+    if (targetPlot != nullptr && pkUnit->GetLocation() == targetPlot->GetLocation()) {
+        return iBaseTime + iSteps;
+    }
+    return iBaseTime < 3 ? iBaseTime : 2;
+}
+
 // Linux XP2 RVA 0x2dab580
 bool RouteTo::CanStart(const Unit::Instance * pkUnit, const Operation & kRequest, const Map::Plot::Instance * pkPlot, bool bIsExclusionTest, ResultsType * pkResults) const {
     return false;
+}
+
+// Linux XP2 RVA 0x2dab590
+void RouteTo::Start(Unit::Instance * pkUnit, const Node & kNode, StartData & kCallerData) {
+    if (!pkUnit->CanMove()) {
+        return;
+    }
+    Reporting::Event::Send(Reporting::Event::Type(0x3d4006f2u, GetHash()), pkUnit->GetComponentID(), 0);
+    Reporting::Event::Send(Reporting::Event::Type(0x4b28bc37u), pkUnit->GetComponentID());
 }
 
 // Linux XP2 RVA 0x2dab620
