@@ -1,6 +1,8 @@
 #include "FixedPointT.inl"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/AdjustUnitCombatStrength.hpp"
+#include "GameCore/Unit/CombatModifiers.hpp"
+#include "GameCore/Unit/Instance.inl"
 #include "GameCore/Unit/Operations/CoastalRaid.hpp"
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
@@ -24,6 +26,44 @@ bool AdjustUnitCombatStrength::Initialize(const GameEffects::EffectParameters & 
     else if (type == "BOMBARD") m_eType = StrengthTypes::BOMBARD;
     else if (type == "ANTIAIR") m_eType = StrengthTypes::ANTIAIR;
     else m_eType = StrengthTypes::MELEE;
+    return true;
+}
+
+// Linux XP2 RVA 0x23560a0
+bool AdjustUnitCombatStrength::Apply(GameEffects::UnitReference object) {
+    switch (m_eType) {
+    case StrengthTypes::MELEE:
+        object->EditCombatModifiers().ChangeCombatStrengthModifier(m_iAmount);
+        break;
+    case StrengthTypes::RANGED:
+        object->EditCombatModifiers().ChangeRangedStrengthModifier(m_iAmount);
+        break;
+    case StrengthTypes::BOMBARD:
+        object->EditCombatModifiers().ChangeBombardStrengthModifier(m_iAmount);
+        break;
+    case StrengthTypes::ANTIAIR:
+        object->EditCombatModifiers().ChangeAntiAirStrengthModifier(m_iAmount);
+        break;
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2356120
+bool AdjustUnitCombatStrength::Remove(GameEffects::UnitReference object) {
+    switch (m_eType) {
+    case StrengthTypes::MELEE:
+        object->EditCombatModifiers().ChangeCombatStrengthModifier(static_cast<int>(0u - m_iAmount));
+        break;
+    case StrengthTypes::RANGED:
+        object->EditCombatModifiers().ChangeRangedStrengthModifier(static_cast<int>(0u - m_iAmount));
+        break;
+    case StrengthTypes::BOMBARD:
+        object->EditCombatModifiers().ChangeBombardStrengthModifier(static_cast<int>(0u - m_iAmount));
+        break;
+    case StrengthTypes::ANTIAIR:
+        object->EditCombatModifiers().ChangeAntiAirStrengthModifier(static_cast<int>(0u - m_iAmount));
+        break;
+    }
     return true;
 }
 
