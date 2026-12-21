@@ -8,6 +8,8 @@ StormID::StormID(uint objectID)
 
 // Linux XP2 RVA 0x2973f20
 StormID::StormID()
-    : StormID(UINT32_MAX) {}
+{
+    m_eType = GAME_STORM;
+}
 
 } // namespace GameCore
