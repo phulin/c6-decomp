@@ -3,6 +3,8 @@
 #include "Serialization/FieldStreams.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Types/Functions.hpp"
+#include "GameCore/Map/Functions.hpp"
+#include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Territory/Instance.inl"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -173,6 +175,113 @@ bool Instance::Read(Serialization::IStream& in) {
     m_kCentroid.x = m_iPlotCount ? m_kCentroidDelta.x / m_iPlotCount : -1;
     m_kCentroid.y = m_iPlotCount ? m_kCentroidDelta.y / m_iPlotCount : -1;
     return true;
+}
+
+} // namespace GameCore::Map::Territory
+
+namespace GameCore::Map::Territory {
+
+// Linux XP2 RVA 0x2d041b0
+void Instance::Initialize(uint iID, GameCore::TerrainClassTypes eType) {
+    Reset();
+    m_iID = iID;
+    m_ePrimaryTerrainClass = eType;
+    m_kCentroidDelta.x = 0;
+    m_kCentroidDelta.y = 0;
+    m_kCentroid.x = 0;
+    m_kCentroid.y = 0;
+    m_aFeatureCounts.assign(Definitions::GetFeatureDefinitions().GetCount(), 0);
+}
+
+// Linux XP2 RVA 0x2d04210
+void Instance::Reset() {
+    m_ePrimaryTerrainClass = static_cast<GameCore::TerrainClassTypes>(-1);
+    m_iPlotCount = 0;
+    m_iCoastalPlotCount = 0;
+    m_iCoastalHillMtnCount = 0;
+    m_iRiverEdgeCount = 0;
+    m_iNaturalWonderCount = 0;
+    m_iFeatureCount = 0;
+    m_bIsLake = false;
+    m_bIsSea = false;
+    m_Boundaries.m_iNorthEdge = 0;
+    m_Boundaries.m_iSouthEdge = 0;
+    m_Boundaries.m_iEastEdge = 0;
+    m_Boundaries.m_iWestEdge = 0;
+    m_szName = Localization::String::Empty;
+    m_aFeatureCounts.clear();
+    m_aFeatureCounts.assign(Definitions::GetFeatureDefinitions().GetCount(), 0);
+}
+
+// Linux XP2 RVA 0x2d04290
+void Instance::ChangeCentroid(const GameCore::PlotCoord & kDelta) {
+    m_kCentroidDelta += kDelta;
+    if (m_iPlotCount > 0) {
+        m_kCentroid.x = m_kCentroidDelta.x / m_iPlotCount;
+        m_kCentroid.y = m_kCentroidDelta.y / m_iPlotCount;
+    }
+}
+
+// Linux XP2 RVA 0x2d042c0
+void Instance::ChangePlotCount(int iChange) {
+    m_iPlotCount += iChange;
+    if (m_iPlotCount > 0) {
+        m_kCentroid.x = m_kCentroidDelta.x / m_iPlotCount;
+        m_kCentroid.y = m_kCentroidDelta.y / m_iPlotCount;
+    } else {
+        m_kCentroid.x = -1;
+        m_kCentroid.y = -1;
+    }
+}
+
+// Linux XP2 RVA 0x2d04330
+int Instance::GetFeatureCount(GameCore::FeatureTypes eFeature) const {
+    if (eFeature == static_cast<GameCore::FeatureTypes>(-1)) return 0;
+    const uint iIndex = static_cast<uint>(GameCore::Types::GetIndex(eFeature));
+    if (iIndex < m_aFeatureCounts.size()) return m_aFeatureCounts[iIndex];
+    return 0;
+}
+
+// Linux XP2 RVA 0x2d04370
+void Instance::ChangeFeatureCount(GameCore::FeatureTypes eFeature, int iChange) {
+    if (eFeature == static_cast<GameCore::FeatureTypes>(-1)) return;
+    const uint iIndex = static_cast<uint>(GameCore::Types::GetIndex(eFeature));
+    if (iIndex >= m_aFeatureCounts.size()) return;
+    m_aFeatureCounts[iIndex] += iChange;
+    m_iFeatureCount += iChange;
+}
+
+// Linux XP2 RVA 0x2d043c0
+void Instance::SetIsLake(bool bIsLake) {
+    GameCore::Types::GetIndex(GameCore::TerrainClassTypes::TERRAIN_CLASS_WATER);
+    m_bIsLake = bIsLake;
+}
+
+// Linux XP2 RVA 0x2d043e0
+void Instance::SetIsSea(bool bIsSea) {
+    GameCore::Types::GetIndex(GameCore::TerrainClassTypes::TERRAIN_CLASS_WATER);
+    m_bIsSea = bIsSea;
+}
+
+// Linux XP2 RVA 0x2d04410
+void Instance::GetTopAndBottomLatitudes(int * piTopLatitude, int * piBottomLatitude) const {
+    const GameCore::Map::Instance & map = GameCore::Map::GetInstance();
+    const int iGridHeight = map.GetGridHeight();
+    const bool bVertical = !map.IsWrapX() && map.IsWrapY();
+    const int * piTopEdge = bVertical ? &m_Boundaries.m_iEastEdge : &m_Boundaries.m_iNorthEdge;
+    const int * piBottomEdge = bVertical ? &m_Boundaries.m_iWestEdge : &m_Boundaries.m_iSouthEdge;
+    const int iTopPercent = *piTopEdge * 100 / iGridHeight;
+    const int iBottomPercent = *piBottomEdge * 100 / iGridHeight;
+    const int iTopMapLatitude = map.GetTopLatitude();
+    const int iBottomMapLatitude = map.GetBottomLatitude();
+    const int iLatitudeRange = iTopMapLatitude - iBottomMapLatitude;
+    const int iBottomLatitude = iBottomMapLatitude + iBottomPercent * iLatitudeRange / 100;
+    const int iBottomAbsLatitude = iBottomLatitude < 0 ? -iBottomLatitude : iBottomLatitude;
+    if (piTopLatitude) {
+        const int iTopLatitude = iBottomMapLatitude + iTopPercent * iLatitudeRange / 100;
+        *piTopLatitude = iTopLatitude < 0 ? -iTopLatitude : iTopLatitude;
+    }
+    if (piBottomLatitude) *piBottomLatitude = iBottomAbsLatitude;
 }
 
 } // namespace GameCore::Map::Territory
