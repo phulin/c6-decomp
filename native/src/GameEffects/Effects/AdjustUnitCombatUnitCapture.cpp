@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/IModifierDefinition.hpp"
 #include "GameEffects/Effects/AdjustUnitCombatUnitCapture.hpp"
@@ -27,9 +28,9 @@ void AdjustUnitCombatUnitCapture::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x23a9030
 bool AdjustUnitCombatUnitCapture::Initialize(const GameEffects::EffectParameters & parameters) {
-    m_pGameEffects = &parameters.GameEffects;
     m_Owner = parameters.Owner;
     ArgumentProcessor args(parameters);
+    m_pGameEffects = &parameters.GameEffects;
     m_ModifierId = parameters.Definition->GetId();
     m_bCanCapture = args.GetBooleanValue("CanCapture", false);
     m_eCapturedUnitType = GameCore::UnitTypes(
