@@ -26,6 +26,15 @@ def select(args):
         if {r["output"] for r in selected} != set(files):
             raise ValueError("calibration files missing from native/ports.tsv")
         return selected
+    if args.file or args.all:
+        if args.all:
+            return [dict(row, split="registered") for row in rows]
+        files = {str(path.resolve().relative_to(ROOT / "native")) for path in args.file}
+        selected = [dict(row, split="registered") for row in rows if row["output"] in files]
+        missing = files - {row["output"] for row in selected}
+        if missing:
+            raise ValueError(f"no registered functions for {sorted(missing)}")
+        return selected
     by_rva = {row["rva"]: row for row in rows}
     selected = []
     for addr in dict.fromkeys(args.rvas):
@@ -61,7 +70,7 @@ def identify(image, obj, rva, linkage):
 def summarize(results):
     counts = Counter(r["status"] for r in results)
     return dict(total=len(results), matches=sum(counts[k] for k in MATCHES),
-                **{key: counts[key] for key in ("exact", "relocated", "unresolved", "different")})
+                **{key: counts[key] for key in ("exact", "relocated", "unresolved", "different", "missing")})
 
 
 def run(args):
@@ -92,7 +101,16 @@ def run(args):
             obj = Object(objects[profile, source])
             for row in group:
                 rva = int(row["rva"], 16)
-                xp2, sym = identify(image, obj, rva, row["linkage"])
+                try:
+                    xp2, sym = identify(image, obj, rva, row["linkage"])
+                except ValueError as error:
+                    if not (args.file or args.all):
+                        raise
+                    results.append(dict(rva=row["rva"], linkage=row["linkage"], split=row["split"],
+                                        source=str(source.relative_to(ROOT)), status="missing", error=str(error)))
+                    print(error, file=sys.stderr)
+                    matched = False
+                    continue
                 c = compare(image, xp2, obj, sym)
                 result = dict(rva=row["rva"], linkage=xp2.name, split=row["split"],
                               source=str(source.relative_to(ROOT) if source.is_relative_to(ROOT) else source),
@@ -100,7 +118,7 @@ def run(args):
                               status=c.status, relocations=c.relocations, unresolved=c.unresolved)
                 results.append(result)
                 matched &= c.status in MATCHES
-                if not args.calibrate:
+                if not args.calibrate and not args.all:
                     print(f"{profile} {rva:#x} {c.status}  XP2 {len(c.original)} B, "
                           f"candidate {len(c.candidate)} B, {c.relocations} relocations")
                     if args.inlines:
@@ -116,6 +134,8 @@ def run(args):
                   for split in sorted({r["split"] for r in results})}
         report["profiles"][profile] = dict(flags=PROFILES.get(profile), summary=stats,
                                            splits=splits, results=results)
+        if args.file or args.all:
+            print(profile, stats)
         if args.calibrate:
             def rate(group):
                 return f"{group['matches']}/{group['total']}"
@@ -128,6 +148,8 @@ def run(args):
         report["matched_any_profile"] = len(unique)
         print(f"Matched at least once: {len(unique)}/{len(rows)}")
     dest = args.json
+    if args.all and not dest:
+        dest = ROOT / "target/reconstruction/match/registered.json"
     if args.calibrate and not dest:
         dest = ROOT / "target/reconstruction/match" / ("loops.json" if args.loops else "calibration.json")
     if dest:
@@ -140,7 +162,10 @@ def run(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("rvas", nargs="*", type=lambda s: hex(int(s, 16)))
-    parser.add_argument("--calibrate", action="store_true", help="benchmark registered methods on fixed source sets")
+    scope = parser.add_mutually_exclusive_group()
+    scope.add_argument("--file", type=Path, action="append", help="all registered addresses in this .cpp (repeatable)")
+    scope.add_argument("--all", action="store_true", help="all registered addresses, summaries only")
+    scope.add_argument("--calibrate", action="store_true", help="benchmark registered methods on fixed source sets")
     parser.add_argument("--loops", action="store_true", help="use the separate loop-heavy calibration set")
     parser.add_argument("--profile", action="append", choices=PROFILES, help="repeat to compare profiles (default O1)")
     candidates = parser.add_mutually_exclusive_group()
@@ -158,8 +183,11 @@ def main():
         parser.error("--loops requires --calibrate")
     if args.calibrate and (args.rvas or args.source or args.object or args.inlines):
         parser.error("--calibrate selects its own sources and addresses and omits inline traces")
-    if not args.calibrate and not args.rvas:
-        parser.error("supply an XP2 RVA or --calibrate")
+    if args.file or args.all:
+        if args.rvas or args.source or args.object or (args.all and args.inlines):
+            parser.error("file selection requires registered sources, no RVAs, and --inlines needs --file")
+    elif not args.calibrate and not args.rvas:
+        parser.error("supply an XP2 RVA, --file, --all or --calibrate")
     if args.object and args.profile:
         parser.error("--profile requires code generation")
     if args.j < 1 or args.limit < 0:
