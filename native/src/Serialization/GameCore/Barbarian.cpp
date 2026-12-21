@@ -3,10 +3,11 @@
 
 namespace Serialization {
 
+static const int CurrentVersion = 3;
+
 // Linux XP2 RVA 0x2636d80
 OStream& operator<<(OStream& stream, const GameCore::Barbarian::UniqueUnitClaimData& value) {
-    const int version = 3;
-    stream << version;
+    stream << CurrentVersion;
     stream << value.m_eUnitType;
     stream << value.m_iTribeIndex;
     stream << value.m_iTurnClaimed;

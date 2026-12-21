@@ -3,10 +3,11 @@
 
 namespace Serialization {
 
+static const int CurrentVersion = 1;
+
 // Linux XP2 RVA 0x2a53b90
 OStream& operator<<(OStream& stream, const GameCore::Pathfinder::ResultNode& value) {
-    const int version = 1;
-    stream << version;
+    stream << CurrentVersion;
     stream << value.m_xData1;
     stream << value.m_iData2;
     stream << value.m_iFlags;

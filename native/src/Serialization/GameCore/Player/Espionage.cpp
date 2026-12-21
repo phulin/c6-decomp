@@ -1,0 +1,65 @@
+#include "GameCore/Player/CityWithSources.hpp"
+#include "GameCore/Player/CounterSpyYieldAward.hpp"
+#include "GameCore/Player/TargetCitySpyYieldPercent.hpp"
+#include "Serialization/Array.inl"
+
+namespace Serialization {
+
+static const int CurrentVersion = 17;
+
+// Linux XP2 RVA 0x2af0150
+OStream& operator<<(OStream& stream, const GameCore::Player::CityWithSources& value) {
+    stream << CurrentVersion;
+    stream << value.m_ePlayer;
+    stream << value.m_uiID;
+    stream << value.m_iExpireTurn;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2af01a0
+IStream& operator>>(IStream& stream, GameCore::Player::CityWithSources& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_ePlayer;
+    stream >> value.m_uiID;
+    stream >> value.m_iExpireTurn;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2af03a0
+OStream& operator<<(OStream& stream, const GameCore::Player::CounterSpyYieldAward& value) {
+    stream << CurrentVersion;
+    stream << value.m_eYieldType;
+    stream << value.m_iAmount;
+    stream << value.m_iPerXLevel;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2af03f0
+IStream& operator>>(IStream& stream, GameCore::Player::CounterSpyYieldAward& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_eYieldType;
+    stream >> value.m_iAmount;
+    stream >> value.m_iPerXLevel;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2af0440
+OStream& operator<<(OStream& stream, const GameCore::Player::TargetCitySpyYieldPercent& value) {
+    stream << CurrentVersion;
+    stream << value.m_eYieldType;
+    stream << value.m_iPercent;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2af0480
+IStream& operator>>(IStream& stream, GameCore::Player::TargetCitySpyYieldPercent& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_eYieldType;
+    stream >> value.m_iPercent;
+    return stream;
+}
+
+} // namespace Serialization
