@@ -7,6 +7,7 @@
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/Route/Builder.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/Unit/Operations/Pillage.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
@@ -28,6 +29,34 @@ bool TradeRouteDisable::Initialize(const GameEffects::EffectParameters & paramet
     m_DisableInternationalMajor = args.GetBooleanValue("InternationalMajors", false);
     m_DisableInternationalMinor = args.GetBooleanValue("InternationalMinors", false);
     m_DisableDomestic = args.GetBooleanValue("Domestic", false);
+    return true;
+}
+
+// Linux XP2 RVA 0x23dd9e0
+bool TradeRouteDisable::Apply(GameEffects::PlayerReference player) {
+    if (m_DisableInternationalMajor) {
+        player->EditTrade().ChangeInternationalMajorsTradeDisabledCount(1);
+    }
+    if (m_DisableInternationalMinor) {
+        player->EditTrade().ChangeInternationalMinorsTradeDisabledCount(1);
+    }
+    if (m_DisableDomestic) {
+        player->EditTrade().ChangeDomesticTradeDisabledCount(1);
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x23dda50
+bool TradeRouteDisable::Remove(GameEffects::PlayerReference player) {
+    if (m_DisableInternationalMajor) {
+        player->EditTrade().ChangeInternationalMajorsTradeDisabledCount(-1);
+    }
+    if (m_DisableInternationalMinor) {
+        player->EditTrade().ChangeInternationalMinorsTradeDisabledCount(-1);
+    }
+    if (m_DisableDomestic) {
+        player->EditTrade().ChangeDomesticTradeDisabledCount(-1);
+    }
     return true;
 }
 
