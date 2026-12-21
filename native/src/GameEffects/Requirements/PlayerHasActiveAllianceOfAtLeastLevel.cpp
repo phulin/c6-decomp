@@ -2,6 +2,8 @@
 #include "GameCore/Diplomacy/Deal/Item/Agreements.hpp"
 #include "GameCore/Emergency/Manager.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Processor.hpp"
@@ -14,8 +16,40 @@
 #include "GameEffects/IPlayerInterface.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"
+#include "FixedPointT.hpp"
 
 namespace GameEffects::Requirements {
+
+// Linux XP2 RVA 0x23bbca0
+bool PlayerHasActiveAllianceOfAtLeastLevel::OnInitialize(
+    const GameEffects::RequirementParameters & parameters) {
+    GameEffects::ArgumentProcessor arguments(parameters);
+    m_Level = arguments.GetNumericValue("Level", FixedPointT<8>(0)).AsInt();
+
+    auto & signals = parameters.GameEffects.GetSignals();
+    m_OnAllianceEndedHandle = signals.OnAllianceEnded.Subscribe(
+        // Linux XP2 RVA 0x2413750
+        [this](const GameCore::Player::Instance * player,
+               const GameCore::Player::Instance * otherPlayer,
+               GameCore::AllianceTypes) {
+            OnAllianceUpdated(player->GetID(), otherPlayer->GetID());
+        });
+    m_OnAllianceDeclaredHandle = signals.OnAllianceDeclared.Subscribe(
+        // Linux XP2 RVA 0x2413850
+        [this](const GameCore::Player::Instance * player,
+               const GameCore::Player::Instance * otherPlayer,
+               GameCore::AllianceTypes) {
+            OnAllianceUpdated(player->GetID(), otherPlayer->GetID());
+        });
+    m_OnAllianceLeveledHandle = signals.OnAllianceLeveled.Subscribe(
+        // Linux XP2 RVA 0x2413950
+        [this](GameCore::Player::Instance & player,
+               GameCore::Player::Instance & otherPlayer,
+               int) {
+            OnAllianceUpdated(player.GetID(), otherPlayer.GetID());
+        });
+    return true;
+}
 
 // Linux XP2 RVA 0x23bbc80
 const char * PlayerHasActiveAllianceOfAtLeastLevel::GetTypeName() { return "REQUIREMENT_PLAYER_HAS_ACTIVE_ALLIANCE_OF_AT_LEAST_LEVEL"; }
@@ -40,6 +74,15 @@ RequirementState PlayerHasActiveAllianceOfAtLeastLevel::Test() {
         }
     }
     return RequirementState::NotMet;
+}
+
+// Linux XP2 RVA 0x23bbfb0
+void PlayerHasActiveAllianceOfAtLeastLevel::OnAllianceUpdated(
+    GameCore::PlayerTypes ePlayer1, GameCore::PlayerTypes ePlayer2) {
+    const auto * player = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto playerId = player->GetID();
+    if (playerId != ePlayer1 && playerId != ePlayer2) return;
+    Invalidate();
 }
 
 } // namespace GameEffects::Requirements
