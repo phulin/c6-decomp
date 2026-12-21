@@ -32,6 +32,8 @@
 #include "GameCore/Diplomacy/Statement/RenewAlliance.hpp"
 #include "GameCore/Diplomacy/Statement/Response.hpp"
 #include "GameCore/Diplomacy/Statement/Warning.hpp"
+#include "GameCore/Game/Functions.hpp"
+#include "GameCore/Game/Instance.hpp"
 #include "GameCore/Messages/DiplomacyDeal.hpp"
 #include "GameCore/Messages/DiplomacySession.hpp"
 #include "GameCore/Messages/DiplomacyStatement.hpp"
@@ -41,7 +43,13 @@
 #include "GameCore/Reporting/Notification/PlayerNotifications.hpp"
 #include "Localization/String.hpp"
 #include "Serialization/IStream.hpp"
+#include "Serialization/Enum.inl"
 #include "Serialization/OStream.hpp"
+
+namespace Data {
+Serialization::OStream& operator<<(Serialization::OStream&, const TypedVariantMap&);
+Serialization::IStream& operator>>(Serialization::IStream&, TypedVariantMap&);
+}
 
 // Linux XP2 RVA 0x2d22550
 bool GameCore::Messages::DiplomacyAction::GetUnreadiesTurn() const {
@@ -55,6 +63,61 @@ const char* DiplomacyAction::ms_szIntanceName = "DiplomacyAction";
 // Linux XP2 RVA 0x2d22200
 DiplomacyAction::DiplomacyAction()
     : BaseMessage(HashValue, GetInstanceName()) {}
+
+// Linux XP2 RVA 0x2d22250
+DiplomacyAction::DiplomacyAction(
+    GameCore::PlayerTypes eFromPlayer,
+    GameCore::PlayerTypes eToPlayer,
+    const ::Data::TypedVariantMap& kValues)
+    : BaseMessage(HashValue, GetInstanceName()) {
+    Init(eFromPlayer, eToPlayer, kValues);
+}
+
+// Linux XP2 RVA 0x2d222d0
+void DiplomacyAction::Init(
+    GameCore::PlayerTypes eFromPlayer,
+    GameCore::PlayerTypes eToPlayer,
+    const ::Data::TypedVariantMap& kValues) {
+    m_eFromPlayer = eFromPlayer;
+    m_eToPlayer = eToPlayer;
+    m_kValues = kValues;
+}
+
+// Linux XP2 RVA 0x2d222f0
+DiplomacyAction::DiplomacyAction(
+    const GameCore::Diplomacy::Action::Instance& kAction)
+    : BaseMessage(HashValue, GetInstanceName()) {
+    Init(kAction);
+}
+
+// Linux XP2 RVA 0x2d22360
+void DiplomacyAction::Init(
+    const GameCore::Diplomacy::Action::Instance& kAction) {
+    m_eFromPlayer = kAction.GetFromPlayer();
+    m_eToPlayer = kAction.GetToPlayer();
+    kAction.ToVariants(m_kValues);
+}
+
+// Linux XP2 RVA 0x2d223a0
+void DiplomacyAction::Execute() const {
+    GameCore::Diplomacy::Manager::ProcessAction(
+        m_eFromPlayer, m_eToPlayer, m_kValues);
+    GameCore::Game::GetInstance().Update();
+}
+
+// Linux XP2 RVA 0x2d223c0
+void DiplomacyAction::PutInBufferBody(Serialization::OStream& kStream) const {
+    Serialization::EnumToStream(kStream, m_eFromPlayer);
+    Serialization::EnumToStream(kStream, m_eToPlayer);
+    Data::operator<<(kStream, m_kValues);
+}
+
+// Linux XP2 RVA 0x2d22400
+void DiplomacyAction::SetFromBufferBody(Serialization::IStream& kStream) {
+    Serialization::EnumFromStream(kStream, m_eFromPlayer);
+    Serialization::EnumFromStream(kStream, m_eToPlayer);
+    Data::operator>>(kStream, m_kValues);
+}
 
 // Linux XP2 RVA 0x2d224b0
 const char * DiplomacyAction::GetInstanceName() { return ms_szIntanceName; }
