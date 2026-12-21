@@ -38,13 +38,15 @@ bool PlayerCityStateUnits::GetItems(ModifierObjectReferenceList& items) {
     auto* owner = GetOwner()->QueryInterface<IPlayerInterface>();
     if (!owner) return true;
     const auto* suzerain = owner->GetPlayer();
-    if (!suzerain) return true;
-    for (const auto* player : minors) {
-        if (player->GetInfluence().GetSuzerain() != suzerain->GetID()) continue;
-        const auto& roster = player->GetUnits();
+    auto player = minors.begin();
+    const auto end = minors.end();
+    for (; player != end; ++player) {
+        if ((*player)->GetInfluence().GetSuzerain() != suzerain->GetID()) continue;
+        const auto& roster = (*player)->GetUnits();
         for (auto it = roster.Begin(); it != roster.End(); ++it) {
             const auto& unit = *it;
-            if (!unit.IsDelayedDeath()) items.push_back(MakeObject(&unit));
+            if (unit.IsDelayedDeath()) continue;
+            items.emplace_back(MakeObject(&unit));
         }
     }
     return true;
@@ -59,27 +61,36 @@ bool PlayerCityStateUnits::OnInitialize(const CollectionParameters& parameters) 
     m_OnUnitCreatedEventHandle = signals.OnUnitCreated.Subscribe(
         // Linux XP2 RVA 0x240dbe0
         [this, id](GameCore::Unit::Instance* unit, const GameCore::City::Instance*) {
-            if (GameCore::Player::Manager::GetInstance().GetPlayer(unit->GetOwner()).GetInfluence().GetSuzerain() == id)
-                AddItem(MakeObject(unit));
+            if (static_cast<const GameCore::Player::Manager&>(GameCore::Player::Manager::GetInstance())
+                    .GetPlayer(unit->GetOwner()).GetInfluence().GetSuzerain() == id)
+                SimpleCollection::AddItem(MakeObject(unit));
         });
     m_OnUnitDestroyedEventHandle = signals.OnUnitDestroyed.Subscribe(
         // Linux XP2 RVA 0x240dd40
         [this, id](GameCore::Unit::Instance* unit) {
-            if (GameCore::Player::Manager::GetInstance().GetPlayer(unit->GetOwner()).GetInfluence().GetSuzerain() == id)
-                RemoveItem(MakeObject(unit));
+            if (static_cast<const GameCore::Player::Manager&>(GameCore::Player::Manager::GetInstance())
+                    .GetPlayer(unit->GetOwner()).GetInfluence().GetSuzerain() == id)
+                SimpleCollection::RemoveItem(MakeObject(unit));
         });
     m_OnInfluenceTokenEventHandle = signals.OnPlayerGaveInfluenceToken.Subscribe(
         // Linux XP2 RVA 0x240dea0
         [this, id](const GameCore::Player::Instance*, const GameCore::Player::Instance* minor, int,
                    GameCore::PlayerTypes previous, bool) {
             const auto current = minor->GetInfluence().GetSuzerain();
-            if (current == previous || (previous != id && current != id)) return;
+            if (current == previous) return;
+            if (previous == id) {
+                const auto& units = minor->GetUnits();
+                for (auto it = units.Begin(); it != units.End(); ++it) {
+                    const auto& unit = *it;
+                    if (!unit.IsDelayedDeath()) SimpleCollection::RemoveItem(MakeObject(&unit));
+                }
+                return;
+            }
+            if (current != id) return;
             const auto& units = minor->GetUnits();
             for (auto it = units.Begin(); it != units.End(); ++it) {
                 const auto& unit = *it;
-                if (unit.IsDelayedDeath()) continue;
-                if (previous == id) RemoveItem(MakeObject(&unit));
-                else AddItem(MakeObject(&unit));
+                if (!unit.IsDelayedDeath()) SimpleCollection::AddItem(MakeObject(&unit));
             }
         });
     // Linux XP2 RVA 0x240e140
