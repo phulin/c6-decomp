@@ -6,7 +6,9 @@
 #include "GameCore/City/Operations/Types/TypeHash.hpp"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Types/Functions.inl"
+#include "GameCore/PlayerTypes.hpp"
 #include "Serialization/Array.inl"
+#include "Serialization/Enum.inl"
 
 #include "WordInput.hpp"
 #include <cassert>
@@ -75,6 +77,20 @@ void typeLookups() {
     assert(GetHashT<RowKey>(GameCore::HashID(0)) == high);
     assert(GetIndexT<RowKey>(GameCore::HashID(high)) == RowKey(2));
     assert(GetNameT<RowKey>(GameCore::HashID(high)) == rows.At(0)->type);
+}
+
+void playerIds() {
+    using GameCore::PlayerTypes;
+    Output out;
+    EnumToStream(out, PlayerTypes::NO_PLAYER);
+    EnumToStream(out, PlayerTypes::BARBARIAN_PLAYER);
+    assert((out.words == std::vector<uint>{UINT32_MAX, 63}));
+    Input in{UINT32_MAX, 63};
+    PlayerTypes id{};
+    EnumFromStream(in, id);
+    assert(id == PlayerTypes::NO_PLAYER);
+    EnumFromStream(in, id);
+    assert(id == PlayerTypes::BARBARIAN_PLAYER && in.cursor == 2);
 }
 
 void scalar() {
@@ -153,6 +169,7 @@ int main() {
     rows.push_back(new Row{high, 2, "TYPE", "Name", "Description"});
     rows.push_back(new Row{2047, 0, "OTHER", nullptr, nullptr});
     typeLookups();
+    playerIds();
     scalar();
     records();
     arrays();

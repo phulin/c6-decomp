@@ -1,3 +1,4 @@
+#include "Serialization/Enum.inl"
 #include "GameCore/AI/BehaviorTree/Streams.hpp"
 #include "GameCore/Definitions/GetBuildingDefinitions.hpp"
 #include "GameCore/Definition/CivicCollection.hpp"
@@ -18,20 +19,6 @@ template<class Collection>
 void WriteIndexToHash(OStream&, unsigned, const Collection&);
 template<class Collection>
 int ReadHashToIndex(IStream&, const Collection&);
-
-// Linux XP2 RVA 0x26c36a0
-template<class Enum>
-void EnumToStream(OStream& out, const Enum& value) {
-    out << static_cast<int>(value);
-}
-
-// Linux XP2 RVA 0x26c36c0
-template<class Enum>
-void EnumFromStream(IStream& in, Enum& value) {
-    int raw;
-    in >> raw;
-    value = static_cast<Enum>(raw);
-}
 
 // Linux XP2 template BehaviorTreePriority.write
 // Linux XP2 RVA 0x26c3260
