@@ -13,6 +13,8 @@
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
 #include "GameEffects/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Player/Manager.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -44,6 +46,24 @@ bool PlayerPeacefulOnContinent::OnInitialize(const RequirementParameters& parame
             OnPeaceDeclared(a, b);
         });
     return true;
+}
+
+// Linux XP2 RVA 0x23c2630
+RequirementState PlayerPeacefulOnContinent::Test() {
+    const auto contextId = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer()->GetID();
+    const auto& context = GameCore::Context::Globals::GetPlayer(contextId);
+    const auto subjectId = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer()->GetID();
+    const auto& subject = GameCore::Context::Globals::GetPlayer(subjectId);
+    if (context.GetCapitalContinent() == GameCore::ContinentTypes::NO_CONTINENT ||
+        subject.GetCapitalContinent() == GameCore::ContinentTypes::NO_CONTINENT ||
+        context.GetCapitalContinent() != subject.GetCapitalContinent()) return RequirementState::NotMet;
+    const auto& relations = GameCore::Game::DiplomaticRelations::Get();
+    for (const auto& id : GameCore::Player::Manager::GetInstance().GetAliveIDs()) {
+        if (!relations.StartedWarWith(subjectId, id)) continue;
+        const auto& other = GameCore::Context::Globals::GetPlayer(id);
+        if (context.GetCapitalContinent() == other.GetCapitalContinent()) return RequirementState::NotMet;
+    }
+    return RequirementState::Met;
 }
 
 } // namespace GameEffects::Requirements

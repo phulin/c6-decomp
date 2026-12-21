@@ -10,6 +10,7 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Player/Manager.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -29,6 +30,23 @@ PlayerNukeLover::~PlayerNukeLover() {
 void PlayerNukeLover::OnTurnStarted(const GameEffects::PlayerReference player) {
     const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
     if (context->GetID() == player->GetID()) Invalidate();
+}
+
+// Linux XP2 RVA 0x2388540
+RequirementState PlayerNukeLover::Test() {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    if (context->GetID() == subject->GetID()) return RequirementState::NotMet;
+    unsigned used = 0;
+    for (int id = 0; id < static_cast<int>(GameCore::PlayerTypes::MAX_PLAYERS); ++id) {
+        const auto* victim = GameCore::Player::Manager::GetInstance().GetValidPlayer(
+            static_cast<GameCore::PlayerTypes>(id));
+        if (victim) used += victim->GetDiplomacy().NukesUsedAgainstMe(subject->GetID());
+    }
+    const unsigned known = context->GetStats().GetOtherPlayerKnownWMDCount(subject->GetID());
+    const int total = static_cast<int>(used * m_iUsedNukeValue + known * m_iBuiltNukeValue);
+    const bool met = m_bBelowThreshold ? total < m_iTotalScoreThreshold : total > m_iTotalScoreThreshold;
+    return met ? RequirementState::Met : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

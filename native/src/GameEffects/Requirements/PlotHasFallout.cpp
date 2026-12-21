@@ -18,6 +18,9 @@
 #include "GameCore/Player/UnitID.hpp"
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
+#include "GameEffects/IPlotInterface.hpp"
+#include "GameEffects/IGameInterface.hpp"
+#include "GameCore/Game/Fallout/Manager.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -58,6 +61,17 @@ bool PlotHasFallout::OnInitialize(const RequirementParameters& parameters) {
             OnUnitMoved(pUnit, from, to);
         });
     return true;
+}
+
+// Linux XP2 RVA 0x238d850
+RequirementState PlotHasFallout::Test() {
+    const auto* plot = GetSubject()->TryQueryInterface<IPlotInterface>();
+    if (!plot) return RequirementState::NotMet;
+    const auto* game = GetContext()->QueryInterface<IGameInterface>();
+    if (!game) return RequirementState::NotMet;
+    const auto index = plot->GetPlotIndex();
+    return game->GetGame() && GameCore::Game::Fallout::Manager::Get().HasFallout(index)
+        ? RequirementState::Met : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

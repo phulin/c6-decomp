@@ -27,6 +27,12 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlotInterface.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/PlotCoord.hpp"
+#include "GameEffects/IPlotYieldsInterface.hpp"
+#include "GameEffects/PlotYieldData.hpp"
+#include "GameCore/Map/Improvement/Builder.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -54,6 +60,24 @@ void PlotImprovementTypeMatches::OnImprovementConstructedOrDestroyed(
     GameCore::ImprovementTypes) {
     const auto* view = GetSubject()->QueryInterface<IPlotInterface>();
     if (view && view->GetPlotIndex() == plot->GetIndex()) SetState(true);
+}
+
+// Linux XP2 RVA 0x238e2d0
+RequirementState PlotImprovementTypeMatches::Test() {
+    const auto& subject = GetSubject();
+    const auto* view = subject->QueryInterface<IPlotInterface>();
+    if (!view) return RequirementState::NeverMet;
+    const auto* plot = view->GetPlot();
+    if (!plot) return RequirementState::NotMet;
+    if (const auto* yields = subject->TryQueryInterface<IPlotYieldsInterface>()) {
+        const auto type = yields->GetPlotYields().GetImprovementOverride();
+        if (type != GameCore::ImprovementTypes::NO_IMPROVEMENT && type == m_eImprovementType)
+            return RequirementState::Met;
+    }
+    if (plot->GetImprovementType() == m_eImprovementType && !plot->IsImprovementPillaged())
+        return RequirementState::Met;
+    return GameCore::Context::Globals::GetMap()->GetImprovementBuilder().CanEverHave(m_eImprovementType, m_ePlayer)
+        ? RequirementState::NotMet : RequirementState::NeverMet;
 }
 
 } // namespace GameEffects::Requirements

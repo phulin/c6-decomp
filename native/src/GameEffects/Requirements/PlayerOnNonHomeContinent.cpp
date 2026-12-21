@@ -13,6 +13,10 @@
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
 #include "GameEffects/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "RecycledIDContainer.inl"
+#include "GameCore/Map/Plot/Instance.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -78,6 +82,21 @@ bool PlayerOnNonHomeContinent::OnInitialize(const RequirementParameters& paramet
             OnCityDestroyed(city);
         });
     return true;
+}
+
+// Linux XP2 RVA 0x23c21c0
+RequirementState PlayerOnNonHomeContinent::Test() {
+    const auto contextId = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer()->GetID();
+    const auto subjectId = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer()->GetID();
+    const auto& context = GameCore::Context::Globals::GetPlayer(contextId);
+    const auto& subject = GameCore::Context::Globals::GetPlayer(subjectId);
+    if (contextId == subjectId) return RequirementState::NotMet;
+    if (context.GetCapitalContinent() == GameCore::ContinentTypes::NO_CONTINENT) return RequirementState::NotMet;
+    for (auto city = subject.GetCities().Begin(); city != subject.GetCities().End(); ++city) {
+        const auto* plot = city->GetPlot();
+        if (plot && plot->GetContinentType() != context.GetCapitalContinent()) return RequirementState::Met;
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

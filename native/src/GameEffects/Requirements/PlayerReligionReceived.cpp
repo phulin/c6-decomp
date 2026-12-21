@@ -11,6 +11,12 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "RecycledIDContainer.inl"
+#include "GameCore/City/Religion.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -34,6 +40,20 @@ bool PlayerReligionReceived::OnInitialize(const RequirementParameters& parameter
             OnCityChangedReligion(city, eBefore, eAfter);
         });
     return true;
+}
+
+// Linux XP2 RVA 0x2388ca0
+RequirementState PlayerReligionReceived::Test() {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (!context || !subject) return RequirementState::NotMet;
+    const auto type = subject->GetPlayer()->GetReligion().GetReligionTypeCreated();
+    if (type <= GameCore::ReligionTypes::RELIGION_PANTHEON) return RequirementState::NotMet;
+    const auto& player = GameCore::Context::Globals::GetPlayer(context->GetPlayerId());
+    for (const auto& city : player.GetCities()) {
+        if (city.GetReligion().GetMajorityReligion() == type) return RequirementState::Met;
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

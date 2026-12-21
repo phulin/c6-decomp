@@ -17,6 +17,17 @@
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlotInterface.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Map/UnitContainer.hpp"
+#include "GameCore/Unit/CManager.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/DirectionTypes.hpp"
+#include "Types/Vector.inl"
+#include "GameEffects/IUnitInterface.hpp"
+#include "GameCore/Player/Units.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -32,6 +43,34 @@ PlotAdjacentUnitTypeMatches::~PlotAdjacentUnitTypeMatches() {
 // Linux XP2 RVA 0x238c800
 const char* PlotAdjacentUnitTypeMatches::GetTypeName() {
     return "REQUIREMENT_PLOT_ADJACENT_UNIT_TYPE_MATCHES";
+}
+
+// Linux XP2 RVA 0x238c9d0
+RequirementState PlotAdjacentUnitTypeMatches::Test() {
+    const auto& context = GetContext();
+    if (!context->QueryInterface<IPlotInterface>()) return RequirementState::NotMet;
+    const auto* view = context->TryQueryInterface<IUnitInterface>();
+    if (!view) return RequirementState::NotMet;
+    const auto* unit = view->GetUnit();
+    const auto* map = GameCore::Context::Globals::GetMap();
+    const auto* plot = map->GetPlot(unit->GetLocation());
+    if (!map || !plot) return RequirementState::NotMet;
+    const auto center = plot->GetLocation();
+    const auto& units = GameCore::Context::Globals::GetMap()->GetUnits();
+    for (int direction = 0; direction < 6; ++direction) {
+        const auto* adjacent = map->GetAdjacentPlot(center, static_cast<GameCore::DirectionTypes>(direction));
+        if (!adjacent) continue;
+        const auto& ids = units.GetUnits(adjacent->GetLocation());
+        for (auto id = ids.begin(); id != ids.end(); ++id) {
+            if (!id->IsValid()) continue;
+            const auto* candidate = GameCore::Unit::CManager::GetUnit(*id);
+            if (!candidate) continue;
+            const auto& owner = GameCore::Context::Globals::GetPlayer(candidate->GetOwner());
+            const auto type = candidate->GetType();
+            if (type == owner.GetUnits().GetBuildUnit(m_eUnitType)) return RequirementState::Met;
+        }
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

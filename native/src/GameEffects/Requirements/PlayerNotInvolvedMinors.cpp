@@ -14,6 +14,10 @@
 #include "GameEffects/IPlayerInterface.hpp"
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Influence.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -81,6 +85,21 @@ bool PlayerNotInvolvedMinors::OnInitialize(const RequirementParameters& paramete
             OnPlayerGaveInfluenceToken(a, b, iTokensReceived);
         });
     return true;
+}
+
+// Linux XP2 RVA 0x23c1c80
+RequirementState PlayerNotInvolvedMinors::Test() {
+    GameCore::Context::Globals::GetPlayer(GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer()->GetID());
+    const auto subjectId = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer()->GetID();
+    const auto& subject = GameCore::Context::Globals::GetPlayer(subjectId);
+    if (subject.GetDiplomacy().HasActiveDOWOnMinor() || subject.GetDiplomacy().HasConqueredMinor())
+        return RequirementState::NotMet;
+    for (auto id : GameCore::Player::Manager::GetInstance().GetAliveIDs()) {
+        const auto& player = GameCore::Context::Globals::GetPlayer(id);
+        if (!player.IsMajor() && !player.IsBarbarian() && player.GetInfluence().GetSuzerain() == subjectId)
+            return RequirementState::NotMet;
+    }
+    return RequirementState::Met;
 }
 
 } // namespace GameEffects::Requirements

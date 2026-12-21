@@ -15,6 +15,9 @@
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlotInterface.hpp"
+#include "GameCore/PlotCoord.hpp"
 
 namespace GameEffects::Requirements {
 
@@ -29,6 +32,21 @@ void PlotAdjacentToOwner::GetTypeInfo(GameEffects::TypeInfo &) {}
 PlotAdjacentToOwner::~PlotAdjacentToOwner() {
     m_OnContextMovedEventHandle.Unsubscribe();
     m_OnSubjectMovedEventHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x238c1d0
+RequirementState PlotAdjacentToOwner::Test() {
+    const auto* context = GetContext()->QueryInterface<IPlotInterface>();
+    const auto* subject = GetSubject()->QueryInterface<IPlotInterface>();
+    if (!context || !subject) return RequirementState::NeverMet;
+    const auto a = context->GetPlotLocation();
+    const auto b = subject->GetPlotLocation();
+    const bool valid = a.IsValid() && b.IsValid();
+    const int distance = valid ? GameCore::Context::Globals::GetMap()->GetPlotDistance(a, b) : 0;
+    const bool fixed = context->IsFixedLocation() && subject->IsFixedLocation();
+    const bool match = valid && m_MinDistance <= distance && distance <= m_MaxDistance;
+    if (fixed) return match ? RequirementState::AlwaysMet : RequirementState::NeverMet;
+    return match ? RequirementState::Met : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
