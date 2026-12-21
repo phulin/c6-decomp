@@ -46,12 +46,12 @@ bool AllDistricts::OnInitialize(const CollectionParameters& parameters) {
         // Linux XP2 RVA 0x240adc0
         [this](GameCore::District::Instance* district, bool) {
             if (district->IsComplete() && !district->IsMarkedForDelete())
-                AddItem(MakeObject(district));
+                SimpleCollection::AddItem(MakeObject(district));
         });
     m_OnDistrictDestroyed = signals.OnDistrictDestroyed.Subscribe(
         // Linux XP2 RVA 0x240af00
         [this](GameCore::District::Instance* district) {
-            RemoveItem(MakeObject(district));
+            SimpleCollection::RemoveItem(MakeObject(district));
         });
     return true;
 }
