@@ -49,7 +49,10 @@ Instance* ChooseEscapeRoute::Create(Notifications::Types eType, PlayerTypes ePla
 // Linux XP2 RVA 0x2d29dd0
 bool ChooseEscapeRoute::IsExpired() const {
     const auto& player = GetPlayer();
-    return !player.IsHuman() || !player.GetEspionage().HasEscapingSpy();
+    if (player.IsHuman() && player.GetEspionage().HasEscapingSpy()) {
+        return false;
+    }
+    return true;
 }
 
 } // namespace GameCore::Reporting::Notification

@@ -19,8 +19,11 @@ ChooseTech::ChooseTech() : Instance(Notifications::Types::NOTIFICATION_CHOOSE_TE
 bool ChooseTech::IsExpired() const {
     const auto& player = GetPlayer();
     const auto tech = player.GetTechs().GetResearchingTech();
-    return !player.GetCities().GetCount() || !player.IsHuman() || !player.GetTechs().MoreToResearch() ||
-        (tech != TechTypes(-1) && player.GetTechs().CanResearch(tech));
+    if (player.GetCities().GetCount() && player.IsHuman() && player.GetTechs().MoreToResearch() &&
+        (tech == TechTypes(-1) || !player.GetTechs().CanResearch(tech))) {
+        return false;
+    }
+    return true;
 }
 
 // Linux XP2 RVA 0x2d2a3a0

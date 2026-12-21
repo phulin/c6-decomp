@@ -22,8 +22,11 @@ bool CityRangeAttack::IsDuplicate(const Instance& kCompareTo) const {
 // Linux XP2 RVA 0x2d2a540
 bool CityRangeAttack::IsExpired() const {
     const auto player = GetPlayerID();
-    return player == PlayerTypes::NO_PLAYER ||
-        Context::Globals::GetPlayer(player).GetCities().GetFirstRangedAttackCityID() == Player::ComponentID::INVALID_ID;
+    if (player != PlayerTypes::NO_PLAYER &&
+        Context::Globals::GetPlayer(player).GetCities().GetFirstRangedAttackCityID() != Player::ComponentID::INVALID_ID) {
+        return false;
+    }
+    return true;
 }
 
 // Linux XP2 RVA 0x2d2a570

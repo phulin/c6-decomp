@@ -49,10 +49,14 @@ Instance* GovernorPromotionNotification::Create(Notifications::Types eType, Play
 // Linux XP2 RVA 0x2d2d410
 bool GovernorPromotionNotification::IsExpired() const {
     const auto& player = GetPlayer();
-    if (!player.IsHuman()) return true;
-    const auto& governors = Player::Governors::Get(player);
-    return governors.GetGovernorPoints() <= governors.GetGovernorPointsSpent() ||
-        governors.HasTitleBeenConsidered();
+    if (player.IsHuman()) {
+        const auto& governors = Player::Governors::Get(player);
+        if (governors.GetGovernorPoints() > governors.GetGovernorPointsSpent() &&
+            !governors.HasTitleBeenConsidered()) {
+            return false;
+        }
+    }
+    return true;
 }
 
 } // namespace GameCore::Reporting::Notification
