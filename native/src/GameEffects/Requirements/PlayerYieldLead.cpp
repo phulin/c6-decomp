@@ -45,13 +45,13 @@ RequirementState PlayerYieldLead::Test() {
     const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
     const auto a = context->GetStats().GetYield(m_YieldType, true);
     const auto b = subject->GetStats().GetYield(m_YieldType, true);
-    if (!(a > GameCore::FixedPoint(0) || b > GameCore::FixedPoint(0))) return RequirementState::NotMet;
-    const int delta = (a - b).AsInt();
-    if (std::abs(delta) < m_MinimumDelta) return RequirementState::NotMet;
-    const bool met = m_YieldRatio > 0
-        ? b >= a * GameCore::FixedPoint(m_YieldRatio)
-        : a >= b * GameCore::FixedPoint(-m_YieldRatio);
-    return met ? RequirementState::Met : RequirementState::NotMet;
+    if (!(a > GameCore::FixedPoint(0) || b > GameCore::FixedPoint(0)) ||
+        std::abs((a - b).AsInt()) < m_MinimumDelta) return RequirementState::NotMet;
+    if (m_YieldRatio > 0
+            ? b >= a * GameCore::FixedPoint(m_YieldRatio)
+            : a >= b * GameCore::FixedPoint(-m_YieldRatio))
+        return RequirementState::Met;
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
