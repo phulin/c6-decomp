@@ -1,5 +1,6 @@
 #include "GameCore/Unit/Operations/SwapUnits.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations {
 
@@ -10,7 +11,9 @@ void SwapUnits::Register() {
 
 // Linux XP2 RVA 0x2db7700
 SwapUnits * SwapUnits::Create() {
-    return new SwapUnits();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_SwapUnits.cpp",
+        21, 51, 0) SwapUnits();
 }
 
 // Linux XP2 RVA 0x2db7740
@@ -25,7 +28,9 @@ SwapUnits::SwapUnits() {
 
 // Linux XP2 RVA 0x2db7b30
 SharedParameters::InstanceRef SwapUnits::MakeParameters() const {
-    return SharedParameters::InstanceRef(new ClassParameters());
+    return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_SwapUnits.cpp",
+        90, 51, 0) ClassParameters());
 }
 
 // Linux XP2 RVA 0x2db7eb0

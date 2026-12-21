@@ -8,11 +8,16 @@
 #include "GameCore/Unit/Operations/Node.hpp"
 #include "GameCore/Unit/Operations/Operation.hpp"
 #include "GameCore/Unit/Operations/StartData.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations {
 
 // Linux XP2 RVA 0x2d9cbb0
-GameCore::Unit::Operations::Embark * Embark::Create() { return new Embark(); }
+GameCore::Unit::Operations::Embark * Embark::Create() {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Embark.cpp",
+        18, 51, 0) Embark();
+}
 
 // Linux XP2 RVA 0x2d9cb80
 void Embark::Register() {

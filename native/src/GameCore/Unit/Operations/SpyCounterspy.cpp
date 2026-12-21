@@ -4,6 +4,7 @@
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Operations/ProcessingData.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations {
 
@@ -14,7 +15,9 @@ void SpyCounterspy::Register() {
 
 // Linux XP2 RVA 0x2dadb60
 SpyCounterspy * SpyCounterspy::Create() {
-    return new SpyCounterspy();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_SpyCounterspy.cpp",
+        36, 51, 0) SpyCounterspy();
 }
 
 // Linux XP2 RVA 0x2dadbd0
@@ -29,7 +32,9 @@ SpyCounterspy::SpyCounterspy() {
 
 // Linux XP2 RVA 0x2dae0e0
 SharedParameters::InstanceRef SpyCounterspy::MakeParameters() const {
-    return SharedParameters::InstanceRef(new ClassParameters());
+    return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_SpyCounterspy.cpp",
+        167, 51, 0) ClassParameters());
 }
 
 // Linux XP2 RVA 0x2dae170

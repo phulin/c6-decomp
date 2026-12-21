@@ -1,5 +1,6 @@
 #include "GameCore/Unit/Operations/XP2/TourismBomb.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations::XP2 {
 
@@ -10,7 +11,9 @@ void TourismBomb::Register() {
 
 // Linux XP2 RVA 0x2dc9f40
 TourismBomb * TourismBomb::Create() {
-    return new TourismBomb();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP2/UnitOperations/XP2_Unit_Operations_TourismBomb.cpp",
+        45, 51, 0) TourismBomb();
 }
 
 // Linux XP2 RVA 0x2dc9f80
@@ -25,7 +28,9 @@ TourismBomb::TourismBomb() {
 
 // Linux XP2 RVA 0x2dca760
 SharedParameters::InstanceRef TourismBomb::MakeParameters() const {
-    return SharedParameters::InstanceRef(new ClassParameters());
+    return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP2/UnitOperations/XP2_Unit_Operations_TourismBomb.cpp",
+        240, 51, 0) ClassParameters());
 }
 
 // Linux XP2 RVA 0x2dca9c0

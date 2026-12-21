@@ -14,6 +14,7 @@
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.hpp"
 #include "GameCore/Unit/Operations/StartData.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations::XP1 {
 
@@ -24,7 +25,9 @@ void SpyFomentUnrest::Register() {
 
 // Linux XP2 RVA 0x2dbced0
 SpyFomentUnrest * SpyFomentUnrest::Create() {
-    return new SpyFomentUnrest();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP1/UnitOperations/XP1_Unit_Operations_SpyFomentUnrest.cpp",
+        36, 51, 0) SpyFomentUnrest();
 }
 
 // Linux XP2 RVA 0x2dbcf40

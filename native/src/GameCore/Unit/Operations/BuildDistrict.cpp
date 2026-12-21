@@ -13,6 +13,7 @@
 #include "GameCore/Unit/Operations/StartData.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations {
 
@@ -23,7 +24,9 @@ void BuildDistrict::Register() {
 
 // Linux XP2 RVA 0x2d968d0
 BuildDistrict * BuildDistrict::Create() {
-    return new BuildDistrict();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_BuildDistrict.cpp",
+        42, 51, 0) BuildDistrict();
 }
 
 // Linux XP2 RVA 0x2d96910
@@ -43,7 +46,9 @@ void BuildDistrict::SetAsRequestDistrictType(SharedParameters::InstanceRef pkOpe
 
 // Linux XP2 RVA 0x2d96ef0
 SharedParameters::InstanceRef BuildDistrict::MakeParameters() const {
-    return SharedParameters::InstanceRef(new ClassParameters());
+    return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_BuildDistrict.cpp",
+        258, 51, 0) ClassParameters());
 }
 
 // Linux XP2 RVA 0x2d97060

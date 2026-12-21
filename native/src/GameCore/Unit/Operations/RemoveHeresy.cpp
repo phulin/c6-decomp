@@ -1,6 +1,7 @@
 #include "GameCore/Unit/Operations/RemoveHeresy.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Operations/Request.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations {
 
@@ -11,7 +12,9 @@ void RemoveHeresy::Register() {
 
 // Linux XP2 RVA 0x2da9780
 RemoveHeresy * RemoveHeresy::Create() {
-    return new RemoveHeresy();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_RemoveHeresy.cpp",
+        34, 51, 0) RemoveHeresy();
 }
 
 // Linux XP2 RVA 0x2da97f0

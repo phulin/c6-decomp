@@ -1,6 +1,7 @@
 #include "GameCore/Unit/Operations/ClearContamination.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Operations/Request.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations {
 
@@ -11,7 +12,9 @@ void ClearContamination::Register() {
 
 // Linux XP2 RVA 0x2d99bf0
 ClearContamination * ClearContamination::Create() {
-    return new ClearContamination();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_ClearContamination.cpp",
+        33, 51, 0) ClearContamination();
 }
 
 // Linux XP2 RVA 0x2d99c30

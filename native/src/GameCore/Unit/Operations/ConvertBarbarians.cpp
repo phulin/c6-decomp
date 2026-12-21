@@ -1,5 +1,6 @@
 #include "GameCore/Unit/Operations/ConvertBarbarians.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations {
 
@@ -10,7 +11,9 @@ void ConvertBarbarians::Register() {
 
 // Linux XP2 RVA 0x2d9b2b0
 ConvertBarbarians * ConvertBarbarians::Create() {
-    return new ConvertBarbarians();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_ConvertBarbarians.cpp",
+        28, 51, 0) ConvertBarbarians();
 }
 
 // Linux XP2 RVA 0x2d9b2f0

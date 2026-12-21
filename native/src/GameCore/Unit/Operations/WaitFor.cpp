@@ -1,5 +1,6 @@
 #include "GameCore/Unit/Operations/WaitFor.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations {
 
@@ -10,7 +11,9 @@ void WaitFor::Register() {
 
 // Linux XP2 RVA 0x2dba0d0
 WaitFor * WaitFor::Create() {
-    return new WaitFor();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_WaitFor.cpp",
+        22, 51, 0) WaitFor();
 }
 
 // Linux XP2 RVA 0x2dba110
@@ -25,7 +28,9 @@ WaitFor::WaitFor() {
 
 // Linux XP2 RVA 0x2dba360
 SharedParameters::InstanceRef WaitFor::MakeParameters() const {
-    return SharedParameters::InstanceRef(new ClassParameters());
+    return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_WaitFor.cpp",
+        78, 51, 0) ClassParameters());
 }
 
 // Linux XP2 RVA 0x2dba4c0

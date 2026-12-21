@@ -1,6 +1,7 @@
 #include "GameCore/Unit/Operations/Pillage.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Operations/Request.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations {
 
@@ -11,7 +12,9 @@ void Pillage::Register() {
 
 // Linux XP2 RVA 0x2da5210
 Pillage * Pillage::Create() {
-    return new Pillage();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Pillage.cpp",
+        45, 51, 0) Pillage();
 }
 
 // Linux XP2 RVA 0x2da5250
@@ -37,7 +40,9 @@ void Pillage::SetAsRequestImprovementType(SharedParameters::InstanceRef pkOperat
 
 // Linux XP2 RVA 0x2da5be0
 SharedParameters::InstanceRef Pillage::MakeParameters() const {
-    return SharedParameters::InstanceRef(new ClassParameters());
+    return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Pillage.cpp",
+        415, 51, 0) ClassParameters());
 }
 
 // Linux XP2 RVA 0x2da5c70

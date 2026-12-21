@@ -1,6 +1,7 @@
 #include "GameCore/Unit/Operations/Upgrade.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Operations/Request.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations {
 
@@ -11,7 +12,9 @@ void Upgrade::Register() {
 
 // Linux XP2 RVA 0x2db8de0
 Upgrade * Upgrade::Create() {
-    return new Upgrade();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Upgrade.cpp",
+        35, 51, 0) Upgrade();
 }
 
 // Linux XP2 RVA 0x2db8e20

@@ -37,6 +37,7 @@
 #include "GameCore/Unit/Operations/StartData.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameCore/Utilities/Queue.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations {
 
@@ -49,7 +50,11 @@ SkipTurn::SkipTurn()
 namespace GameCore::Unit::Operations {
 
 // Linux XP2 RVA 0x2dac840
-GameCore::Unit::Operations::SkipTurn * SkipTurn::Create() { return new SkipTurn(); }
+GameCore::Unit::Operations::SkipTurn * SkipTurn::Create() {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_SkipTurn.cpp",
+        23, 51, 0) SkipTurn();
+}
 
 // Linux XP2 RVA 0x2dac810
 void SkipTurn::Register() {

@@ -1,6 +1,7 @@
 #include "GameCore/Unit/Operations/XP2/BuildRoute.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Operations/Request.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations::XP2 {
 
@@ -11,7 +12,9 @@ void BuildRoute::Register() {
 
 // Linux XP2 RVA 0x2dc5380
 BuildRoute * BuildRoute::Create() {
-    return new BuildRoute();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP2/UnitOperations/XP2_Unit_Operations_BuildRoute.cpp",
+        36, 51, 0) BuildRoute();
 }
 
 // Linux XP2 RVA 0x2dc53f0

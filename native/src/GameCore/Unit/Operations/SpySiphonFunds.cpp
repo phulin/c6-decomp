@@ -17,6 +17,7 @@
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.hpp"
 #include "GameCore/Unit/Operations/StartData.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations {
 
@@ -27,7 +28,9 @@ void SpySiphonFunds::Register() {
 
 // Linux XP2 RVA 0x2db35f0
 SpySiphonFunds * SpySiphonFunds::Create() {
-    return new SpySiphonFunds();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_SpySiphonFunds.cpp",
+        36, 51, 0) SpySiphonFunds();
 }
 
 // Linux XP2 RVA 0x2db3660

@@ -1,6 +1,7 @@
 #include "GameCore/Unit/Operations/Fortify.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Operations/Request.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations {
 
@@ -11,7 +12,9 @@ void Fortify::Register() {
 
 // Linux XP2 RVA 0x2d9de20
 Fortify * Fortify::Create() {
-    return new Fortify();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Fortify.cpp",
+        21, 51, 0) Fortify();
 }
 
 // Linux XP2 RVA 0x2d9de60

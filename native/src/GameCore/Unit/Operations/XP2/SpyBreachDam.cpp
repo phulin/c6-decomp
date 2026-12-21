@@ -17,6 +17,7 @@
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.hpp"
 #include "GameCore/Unit/Operations/StartData.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations::XP2 {
 
@@ -27,7 +28,9 @@ void SpyBreachDam::Register() {
 
 // Linux XP2 RVA 0x2dc8d20
 SpyBreachDam * SpyBreachDam::Create() {
-    return new SpyBreachDam();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP2/UnitOperations/XP2_Unit_Operations_SpyBreachDam.cpp",
+        37, 51, 0) SpyBreachDam();
 }
 
 // Linux XP2 RVA 0x2dc8d90

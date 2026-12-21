@@ -1,6 +1,7 @@
 #include "GameCore/Unit/Operations/RemoveFeature.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Operations/Request.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations {
 
@@ -11,7 +12,9 @@ void RemoveFeature::Register() {
 
 // Linux XP2 RVA 0x2da8b00
 RemoveFeature * RemoveFeature::Create() {
-    return new RemoveFeature();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_RemoveFeature.cpp",
+        44, 51, 0) RemoveFeature();
 }
 
 // Linux XP2 RVA 0x2da8b40

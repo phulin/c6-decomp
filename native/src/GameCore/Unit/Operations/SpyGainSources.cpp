@@ -14,6 +14,7 @@
 #include "GameCore/Reporting/Event/Type.hpp"
 #include "GameCore/Unit/Espionage.hpp"
 #include "GameCore/Unit/Operations/StartData.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations {
 
@@ -24,7 +25,9 @@ void SpyGainSources::Register() {
 
 // Linux XP2 RVA 0x2daf740
 SpyGainSources * SpyGainSources::Create() {
-    return new SpyGainSources();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_SpyGainSources.cpp",
+        32, 51, 0) SpyGainSources();
 }
 
 // Linux XP2 RVA 0x2daf7b0

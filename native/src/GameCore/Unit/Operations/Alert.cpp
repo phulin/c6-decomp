@@ -1,6 +1,7 @@
 #include "GameCore/Unit/Operations/Alert.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Operations/Request.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations {
 
@@ -11,7 +12,9 @@ void Alert::Register() {
 
 // Linux XP2 RVA 0x2d95730
 Alert * Alert::Create() {
-    return new Alert();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_Alert.cpp",
+        24, 51, 0) Alert();
 }
 
 // Linux XP2 RVA 0x2d95770

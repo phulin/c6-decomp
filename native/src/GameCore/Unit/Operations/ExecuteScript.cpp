@@ -2,6 +2,7 @@
 #include "Serialization/FieldStreams.inl"
 #include "GameCore/Unit/Operations/ExecuteScript.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations {
 
@@ -12,7 +13,9 @@ void ExecuteScript::Register() {
 
 // Linux XP2 RVA 0x2d9d0f0
 ExecuteScript * ExecuteScript::Create() {
-    return new ExecuteScript();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_ExecuteScript.cpp",
+        30, 51, 0) ExecuteScript();
 }
 
 // Linux XP2 RVA 0x2d9d210
@@ -22,7 +25,9 @@ ExecuteScript::ExecuteScript() {
 
 // Linux XP2 RVA 0x2d9d590
 SharedParameters::InstanceRef ExecuteScript::MakeParameters() const {
-    return SharedParameters::InstanceRef(new ClassParameters());
+    return SharedParameters::InstanceRef(new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_ExecuteScript.cpp",
+        156, 51, 0) ClassParameters());
 }
 
 // Linux XP2 RVA 0x2d9d760

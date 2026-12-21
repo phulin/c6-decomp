@@ -1,5 +1,6 @@
 #include "GameCore/Unit/Operations/XP2/CoastalRaid.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations::XP2 {
 
@@ -10,7 +11,9 @@ void CoastalRaid::Register() {
 
 // Linux XP2 RVA 0x2dc5df0
 CoastalRaid * CoastalRaid::Create() {
-    return new CoastalRaid();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP2/UnitOperations/XP2_Unit_Operations_CoastalRaid.cpp",
+        42, 51, 0) CoastalRaid();
 }
 
 // Linux XP2 RVA 0x2dc5e60

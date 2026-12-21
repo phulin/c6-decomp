@@ -15,6 +15,7 @@
 #include "GameCore/Reporting/Event/Type.hpp"
 #include "GameCore/Unit/Espionage.hpp"
 #include "GameCore/Unit/Operations/StartData.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations {
 
@@ -25,7 +26,9 @@ void SpyListeningPost::Register() {
 
 // Linux XP2 RVA 0x2db13b0
 SpyListeningPost * SpyListeningPost::Create() {
-    return new SpyListeningPost();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_SpyListeningPost.cpp",
+        33, 51, 0) SpyListeningPost();
 }
 
 // Linux XP2 RVA 0x2db1420

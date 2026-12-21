@@ -1,5 +1,6 @@
 #include "GameCore/Unit/Operations/RepairRoute.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations {
 
@@ -10,7 +11,9 @@ void RepairRoute::Register() {
 
 // Linux XP2 RVA 0x2daa890
 RepairRoute * RepairRoute::Create() {
-    return new RepairRoute();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_RepairRoute.cpp",
+        24, 51, 0) RepairRoute();
 }
 
 // Linux XP2 RVA 0x2daa8d0

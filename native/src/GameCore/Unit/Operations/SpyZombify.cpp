@@ -21,6 +21,7 @@
 #include "GameCore/Player/UnitID.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations {
 
@@ -31,7 +32,9 @@ void SpyZombify::Register() {
 
 // Linux XP2 RVA 0x2db63e0
 SpyZombify * SpyZombify::Create() {
-    return new SpyZombify();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_SpyZombify.cpp",
+        39, 51, 0) SpyZombify();
 }
 
 // Linux XP2 RVA 0x2db6450

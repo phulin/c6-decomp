@@ -1,5 +1,6 @@
 #include "GameCore/Unit/Operations/EvangelizeBelief.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations {
 
@@ -10,7 +11,9 @@ void EvangelizeBelief::Register() {
 
 // Linux XP2 RVA 0x2d9cd00
 EvangelizeBelief * EvangelizeBelief::Create() {
-    return new EvangelizeBelief();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/UnitOperations/Unit_Operations_EvangelizeBelief.cpp",
+        32, 51, 0) EvangelizeBelief();
 }
 
 // Linux XP2 RVA 0x2d9cd40
