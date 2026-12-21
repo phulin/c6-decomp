@@ -63,20 +63,35 @@ namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2209c80
 void RandomEvent_Yield::SetFeatureType(const char * featureType) {
-    m_FeatureType = featureType ? featureType : "";
-    m_FeatureTypeHash = featureType ? GameCore::Utilities::MakeHash(featureType) : 0;
+    if (featureType) {
+        m_FeatureType = featureType;
+        m_FeatureTypeHash = GameCore::Utilities::MakeHash(featureType);
+    } else {
+        m_FeatureType.Empty();
+        m_FeatureTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x2209cc0
 void RandomEvent_Yield::SetRandomEventType(const char * randomEventType) {
-    m_RandomEventType = randomEventType ? randomEventType : "";
-    m_RandomEventTypeHash = randomEventType ? GameCore::Utilities::MakeHash(randomEventType) : 0;
+    if (randomEventType) {
+        m_RandomEventType = randomEventType;
+        m_RandomEventTypeHash = GameCore::Utilities::MakeHash(randomEventType);
+    } else {
+        m_RandomEventType.Empty();
+        m_RandomEventTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x2209d00
 void RandomEvent_Yield::SetYieldType(const char * yieldType) {
-    m_YieldType = yieldType ? yieldType : "";
-    m_YieldTypeHash = yieldType ? GameCore::Utilities::MakeHash(yieldType) : 0;
+    if (yieldType) {
+        m_YieldType = yieldType;
+        m_YieldTypeHash = GameCore::Utilities::MakeHash(yieldType);
+    } else {
+        m_YieldType.Empty();
+        m_YieldTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x231dc00
