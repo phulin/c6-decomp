@@ -3,13 +3,26 @@
 #include "GameEffects/Effects/GrantUnitByClassAndApplyAbility.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Instance.hpp"
+#include "GameCore/City/Manager.hpp"
+#include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definition/UnitPromotionClass.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Stats.hpp"
+#include "GameCore/Player/Units.hpp"
+#include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
+#include "GameEffects/AttachModifierResult.hpp"
 #include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/Functions.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/ICityInterface.hpp"
+#include "GameEffects/IUnitInterface.hpp"
 #include "GameEffects/Instance.hpp"
+#include "GameEffects/ModifierSystem.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
 
@@ -38,6 +51,53 @@ bool GrantUnitByClassAndApplyAbility::Initialize(const GameEffects::EffectParame
     m_pGameEffects = &parameters.GameEffects;
     m_Owner = parameters.Owner;
     m_ModifierId = args.GetStringValue("ModifierId", "");
+    return true;
+}
+
+// Linux XP2 RVA 0x236da80
+bool GrantUnitByClassAndApplyAbility::Apply(const GameEffects::ModifierObjectReference & object, int) {
+    auto * cityInterface = object->QueryInterface<GameEffects::ICityInterface>();
+    const auto * unitInterface = object->QueryInterface<GameEffects::IUnitInterface>();
+    GameCore::PlotCoord location;
+    GameCore::PlayerTypes owner = GameCore::PlayerTypes(-1);
+    GameCore::City::Instance * city = cityInterface ? cityInterface->EditCity() : nullptr;
+    if (city) {
+        location = city->GetLocation();
+        owner = city->GetOwner();
+    }
+    if (const auto * unit = unitInterface ? unitInterface->GetUnit() : nullptr) {
+        location = unit->GetLocation();
+        city = GameCore::Context::Globals::GetPlayer(unit->GetOwner()).GetCities().GetCapitalCity();
+        owner = unit->GetOwner();
+    }
+    if (!city || !location.IsValid() || owner == GameCore::PlayerTypes(-1)) return false;
+
+    GameCore::Player::Instance & player = GameCore::Context::Globals::GetPlayer(owner);
+    GameCore::UnitTypes unitType = player.GetStats().GetBestUnitOfPromotionClass(m_eClass);
+    if (!GameCore::Definitions::GetUnitDefinitions().Find(static_cast<uint32_t>(unitType))) {
+        const auto & definitions = GameCore::Definitions::GetUnitDefinitions();
+        int lowestStrength = 0x7fffffff;
+        for (auto definition = definitions.begin(), definitionEnd = definitions.end();
+             definition != definitionEnd; ++definition) {
+            if (!player.GetUnits().CanEverTrain(GameCore::UnitTypes((*definition)->GetCollectionIndex()))) continue;
+            const auto * promotionClass = (*definition)->GetPromotionClassReference();
+            if (!promotionClass || promotionClass->GetCollectionIndex() != static_cast<uint32_t>(m_eClass)) continue;
+            const int strength = std::max((*definition)->GetCombat(), (*definition)->GetRangedCombat());
+            if (strength >= lowestStrength) continue;
+            lowestStrength = strength;
+            unitType = GameCore::UnitTypes((*definition)->GetCollectionIndex());
+        }
+    }
+    if (unitType == GameCore::UnitTypes(-1)) return true;
+    GameCore::Unit::Instance * unit = GameCore::City::Manager::CreateUnit(
+        city, unitType, location, GameCore::MilitaryFormationTypes(0), false);
+    if (!unit) return false;
+    GameEffects::ModifierObjectReference createdObject;
+    createdObject = GameEffects::MakeObject(unit);
+    if (!createdObject) return false;
+    const GameEffects::AttachModifierResult attachResult =
+        m_pGameEffects->GetModifierSystem().AttachModifier(createdObject, m_ModifierId, true);
+    static_cast<void>(attachResult);
     return true;
 }
 
