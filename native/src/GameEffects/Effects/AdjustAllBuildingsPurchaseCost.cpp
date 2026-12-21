@@ -1,7 +1,9 @@
 #include "FixedPointT.inl"
+#include "GameCore/City/Gold.hpp"
 #include "GameEffects/Effects/AdjustAllBuildingsPurchaseCost.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Terrain.hpp"
 #include "GameCore/Definition/Unit.hpp"
@@ -24,6 +26,32 @@ void AdjustAllBuildingsPurchaseCost::GetTypeInfo(GameEffects::TypeInfo &) {}
 bool AdjustAllBuildingsPurchaseCost::Initialize(const GameEffects::EffectParameters & parameters) {
     ArgumentProcessor args(parameters);
     m_iAmount = args.GetNumericValue("Amount", 0).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23a1860
+bool AdjustAllBuildingsPurchaseCost::Apply(GameEffects::CityReference object) {
+    const auto & buildings = GameCore::Definitions::GetBuildingDefinitions();
+    for (auto it = buildings.begin(), end = buildings.end(); it != end; ++it) {
+        const auto index = (*it)->GetCollectionIndex();
+        if (index != static_cast<unsigned int>(-1))
+            object->EditGold().ChangeBuildingCostModifier(GameCore::BuildingTypes(index), m_iAmount);
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x23a18e0
+bool AdjustAllBuildingsPurchaseCost::Remove(GameEffects::CityReference object) {
+    const auto & buildings = GameCore::Definitions::GetBuildingDefinitions();
+    for (auto it = buildings.begin(), end = buildings.end(); it != end; ++it) {
+        const auto index = (*it)->GetCollectionIndex();
+        if (index != static_cast<unsigned int>(-1)) {
+            auto & gold = object->EditGold();
+            gold.ChangeBuildingCostModifier(
+                GameCore::BuildingTypes(index),
+                static_cast<int>(0u - static_cast<unsigned int>(m_iAmount)));
+        }
+    }
     return true;
 }
 
