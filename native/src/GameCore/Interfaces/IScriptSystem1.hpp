@@ -3,7 +3,13 @@
 #include <cstddef>
 
 struct lua_State;
-namespace Data { class TypedVariantKeyedContainer; }
+namespace Data {
+class TypedVariant;
+class TypedVariantKeyedContainer;
+class TypedVariantManager;
+class TypedVariantMap;
+class TypedVariantVectorMap;
+}
 
 namespace GameCore::Interfaces {
 
@@ -24,10 +30,12 @@ public:
     virtual void Push(Data::TypedVariantKeyedContainer&&) = 0;
 };
 
-// Host ScriptSystem vtable at 0x53a6398, through CallTestAny. Type names
+// Host ScriptSystem vtable at 0x53a6398, through Log. Type names
 // and argument order come from exports. Return types are inferred from callers.
 class IScriptSystem1 {
 public:
+    enum class EventTarget : int { GAMECORE = 0, UI = 1, ALL = 2 };
+
     virtual lua_State* CreateLuaThread(const char*, bool) = 0;
     virtual void FreeLuaThread(lua_State*) = 0;
     virtual void ExposeStateToTuner(lua_State*) = 0;
@@ -47,6 +55,20 @@ public:
     virtual bool CallAccumulator(const char*, IScriptSystemArgs1*, float&) = 0;
     virtual bool CallTestAll(const char*, IScriptSystemArgs1*, bool&) = 0;
     virtual bool CallTestAny(const char*, IScriptSystemArgs1*, bool&) = 0;
+    virtual bool SendLuaEvent(EventTarget, const char*, IScriptSystemArgs1*) = 0;
+    virtual void LuaStackToString(lua_State*, char*, std::size_t) = 0;
+    virtual void PushDataVariantValue(lua_State*, const Data::TypedVariant&) = 0;
+    virtual void PushDataVariantMap(lua_State*, const Data::TypedVariantKeyedContainer&, bool) = 0;
+    virtual void PushDataVariantMapOrNil(lua_State*, const Data::TypedVariantKeyedContainer&, bool) = 0;
+    virtual bool ToVariantValue(lua_State*, Data::TypedVariant*, Data::TypedVariantManager*, int) = 0;
+    virtual bool TableToTypedVariantMap(lua_State*, int, Data::TypedVariantMap*) = 0;
+    virtual bool TableToTypedVariantMap(lua_State*, int, Data::TypedVariantVectorMap*) = 0;
+
+    // XP2 map generation logs the seed and locks around lua_gc (0x2d01c30).
+    virtual void LockAccess() = 0;
+    virtual void UnlockAccess() = 0;
+    virtual void PumpGarbage(lua_State*) = 0;
+    virtual void Log(const char*) = 0;
 };
 
 } // namespace GameCore::Interfaces
