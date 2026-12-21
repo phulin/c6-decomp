@@ -58,9 +58,13 @@ class Elf:
         self.sections = [Section(self.string(names + name), *rest) for name, *rest in headers]
         self.named = {s.name: s for s in self.sections}
         self.functions = defaultdict(list)
+        self.bss = defaultdict(list)
         for sym in self.symbols(self.named[".symtab"]):
             if sym.info & 15 == 2 and sym.size and 0 < sym.section < count:
                 self.functions[sym.name].append(sym)
+            elif (sym.info == 1 and sym.name and sym.size and 0 < sym.section < count
+                  and self.sections[sym.section].kind == 8):  # local STT_OBJECT, SHT_NOBITS
+                self.bss[sym.name].append(sym)
 
     def string(self, offset):
         end = self.data.find(b"\0", offset)
@@ -101,6 +105,24 @@ class Object(Elf):
                 for offset, info, addend in self.entries(sec, RELA):
                     self.relocations[sec.info].append(
                         Relocation(offset, info & 0xffffffff, symbols[info >> 32], addend))
+
+    def bss_target(self, image, sym):
+        # Accept a section reference only for a uniquely named whole object.
+        if sym.info != 3 or sym.value or not 0 < sym.section < len(self.sections):
+            return None
+        sec = self.sections[sym.section]
+        if sec.kind != 8 or not sec.name.startswith(".bss."):
+            return None
+        name = sec.name[5:]
+        local = self.bss.get(name, ())
+        original = image.bss.get(name, ())
+        if len(local) != 1 or len(original) != 1:
+            return None
+        obj, target = local[0], original[0]
+        if (obj.section != sym.section or obj.value or obj.size != sec.size or
+                target.size != obj.size or image.sections[target.section].name != ".bss"):
+            return None
+        return target.value
 
     def literal(self, sym):
         """Only self-contained mergeable strings and fixed-size constant pool entries."""
@@ -195,6 +217,8 @@ def compare(image, original, obj, candidate):
                 addr = place - rel.addend + DISP.unpack_from(expected, off)[0]
                 if image.literal_matches(addr, literal):
                     target = addr
+            elif rel.symbol.info == 3:
+                target = obj.bss_target(image, rel.symbol)
             elif name and rel.symbol.info >> 4 and len(image.functions.get(name, ())) == 1:
                 target = image.functions[name][0].value
         if target is None or off + 4 > len(actual):
