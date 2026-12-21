@@ -1,4 +1,9 @@
 #include "GameEffects/Requirements/PlayerMountainCities.hpp"
+#include "FixedPointT.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/Instance.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
@@ -23,6 +28,36 @@ const char * PlayerMountainCities::GetTypeName() { return "REQUIREMENT_PLAYER_MO
 
 // Linux XP2 RVA 0x23c0e70
 void PlayerMountainCities::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23c0e80
+bool PlayerMountainCities::OnInitialize(
+    const GameEffects::RequirementParameters & parameters) {
+    GameEffects::ArgumentProcessor args(parameters);
+    m_iMinimumCities = args.GetNumericValue("MinimumCities", FixedPointT<8>(1)).AsInt();
+    m_iPercentage = args.GetNumericValue("Percentage", FixedPointT<8>(0)).AsInt();
+    m_bBelowPercentage = args.GetBooleanValue("BelowPercentage", false);
+    m_iDistanceToMountain = args.GetNumericValue("DistanceToMountain", FixedPointT<8>(2)).AsInt();
+
+    auto & signals = parameters.GameEffects.GetSignals();
+    m_OnCityBuiltHandle = signals.OnCityBuilt.Subscribe(
+        // Linux XP2 RVA 0x2415790
+        [this](GameCore::City::Instance * const & city, bool) {
+            OnCityBuilt(city);
+        });
+    // Linux XP2 RVA 0x2415870
+    const auto changed = [this](GameCore::PlayerTypes player,
+                                const GameCore::City::Instance * city) {
+        OnCityConquered(player, city);
+    };
+    m_OnCityConqueredHandle = signals.OnCityOccupied.Subscribe(changed);
+    m_OnLastCityConqueredHandle = signals.OnLastCityOccupied.Subscribe(changed);
+    m_OnCityDestroyedHandle = signals.OnCityDestroyed.Subscribe(
+        // Linux XP2 RVA 0x2415950
+        [this](GameCore::City::Instance * const & city) {
+            OnCityDestroyed(city);
+        });
+    return true;
+}
 
 // Linux XP2 RVA 0x23c1220
 // Linux XP2 RVA 0x23c12f0
