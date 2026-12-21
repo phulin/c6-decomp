@@ -1,6 +1,7 @@
 #include "GameEffects/Memory/Allocator.inl"
 #include "Platform/HeapAllocator.inl"
 #include "Platform/StaticHeapAllocator.inl"
+#include "String/PaletteAllocator.inl"
 
 #include <cassert>
 #include <cstdint>
@@ -55,6 +56,25 @@ void ownership() {
     a.deallocate(p, 3);
 }
 
+void palette() {
+    String::PaletteAllocator<1024, Platform::StaticHeapAllocator<5, 0>> names;
+    auto* first = static_cast<byte*>(names.Alloc(7, 4));
+    auto* other = static_cast<byte*>(names.Alloc(12, 8));
+    auto* second = static_cast<byte*>(names.Alloc(8, 4));
+    assert(first && other && second == first + 8);
+    assert(reinterpret_cast<std::uintptr_t>(other) % 8 == 0);
+    first[6] = 11;
+    other[11] = 12;
+    second[7] = 13;
+    auto* large = static_cast<byte*>(names.Alloc(1024, 16));
+    assert(large);
+    large[1023] = 14;
+    assert(first[6] == 11 && other[11] == 12 && second[7] == 13);
+    names.Release();
+    names.Release();
+    assert(names.Alloc(64, 1));
+}
+
 void aligned() {
     Platform::HeapAllocator<0, 0> heap;
     auto copy = heap;
@@ -81,4 +101,5 @@ int main() {
     storage();
     ownership();
     aligned();
+    palette();
 }
