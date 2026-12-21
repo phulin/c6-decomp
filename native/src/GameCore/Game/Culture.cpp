@@ -1,10 +1,15 @@
+#include <EASTL/algorithm.h>
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/Civic.hpp"
+#include "GameCore/Types/Functions.hpp"
 #include "GameCore/Game/GreatWork.hpp"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/Game/Culture.hpp"
-#include "FixedPointT.hpp"
+#include "FixedPointT.inl"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Boost/Manager.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -57,6 +62,75 @@ void Culture::RegisterComponent(const char * pszComponentID, GameCore::Game::Cre
 void Culture::Uninitialize() {
     m_kGreatWorks.edit().clear();
     ClearCivics();
+}
+
+} // namespace GameCore::Game
+
+namespace GameCore {
+GreatWorkSlotTypes GREATWORKSLOT_ART;
+GreatWorkSlotTypes GREATWORKSLOT_ARTIFACT;
+GreatWorkSlotTypes GREATWORKSLOT_CATHEDRAL;
+GreatWorkSlotTypes GREATWORKSLOT_MUSIC;
+GreatWorkSlotTypes GREATWORKSLOT_PALACE;
+GreatWorkSlotTypes GREATWORKSLOT_RELIC;
+GreatWorkSlotTypes GREATWORKSLOT_WRITING;
+GreatWorkSlotTypes GREATWORKSLOT_HERO;
+GreatWorkSlotTypes GREATWORKSLOT_PRODUCT;
+GreatWorkObjectTypes GREATWORKOBJECT_SCULPTURE;
+GreatWorkObjectTypes GREATWORKOBJECT_PORTRAIT;
+GreatWorkObjectTypes GREATWORKOBJECT_LANDSCAPE;
+GreatWorkObjectTypes GREATWORKOBJECT_RELIGIOUS;
+GreatWorkObjectTypes GREATWORKOBJECT_ARTIFACT;
+GreatWorkObjectTypes GREATWORKOBJECT_WRITING;
+GreatWorkObjectTypes GREATWORKOBJECT_MUSIC;
+GreatWorkObjectTypes GREATWORKOBJECT_RELIC;
+GreatWorkObjectTypes GREATWORKOBJECT_HERO;
+GreatWorkObjectTypes GREATWORKOBJECT_PRODUCT;
+} // namespace GameCore
+
+namespace GameCore::Game {
+
+// Linux XP2 RVA 0x29778d0
+void Culture::Initialize(Game::IInstance* parent) {
+    m_pkParent = parent;
+    m_kGreatWorks.edit().clear();
+    GREATWORKSLOT_ART = Types::GetIndex(GreatWorkSlotTypes::HASH_GREATWORKSLOT_ART);
+    GREATWORKSLOT_ARTIFACT = Types::GetIndex(GreatWorkSlotTypes::HASH_GREATWORKSLOT_ARTIFACT);
+    GREATWORKSLOT_CATHEDRAL = Types::GetIndex(GreatWorkSlotTypes::HASH_GREATWORKSLOT_CATHEDRAL);
+    GREATWORKSLOT_MUSIC = Types::GetIndex(GreatWorkSlotTypes::HASH_GREATWORKSLOT_MUSIC);
+    GREATWORKSLOT_PALACE = Types::GetIndex(GreatWorkSlotTypes::HASH_GREATWORKSLOT_PALACE);
+    GREATWORKSLOT_RELIC = Types::GetIndex(GreatWorkSlotTypes::HASH_GREATWORKSLOT_RELIC);
+    GREATWORKSLOT_WRITING = Types::GetIndex(GreatWorkSlotTypes::HASH_GREATWORKSLOT_WRITING);
+    GREATWORKSLOT_HERO = Types::GetIndex(GreatWorkSlotTypes::HASH_GREATWORKSLOT_HERO);
+    GREATWORKSLOT_PRODUCT = Types::GetIndex(GreatWorkSlotTypes::HASH_GREATWORKSLOT_PRODUCT);
+    GREATWORKOBJECT_SCULPTURE = Types::GetIndex(GreatWorkObjectTypes::HASH_GREATWORKOBJECT_SCULPTURE);
+    GREATWORKOBJECT_PORTRAIT = Types::GetIndex(GreatWorkObjectTypes::HASH_GREATWORKOBJECT_PORTRAIT);
+    GREATWORKOBJECT_LANDSCAPE = Types::GetIndex(GreatWorkObjectTypes::HASH_GREATWORKOBJECT_LANDSCAPE);
+    GREATWORKOBJECT_RELIGIOUS = Types::GetIndex(GreatWorkObjectTypes::HASH_GREATWORKOBJECT_RELIGIOUS);
+    GREATWORKOBJECT_ARTIFACT = Types::GetIndex(GreatWorkObjectTypes::HASH_GREATWORKOBJECT_ARTIFACT);
+    GREATWORKOBJECT_WRITING = Types::GetIndex(GreatWorkObjectTypes::HASH_GREATWORKOBJECT_WRITING);
+    GREATWORKOBJECT_MUSIC = Types::GetIndex(GreatWorkObjectTypes::HASH_GREATWORKOBJECT_MUSIC);
+    GREATWORKOBJECT_RELIC = Types::GetIndex(GreatWorkObjectTypes::HASH_GREATWORKOBJECT_RELIC);
+    GREATWORKOBJECT_HERO = Types::GetIndex(GreatWorkObjectTypes::HASH_GREATWORKOBJECT_HERO);
+    GREATWORKOBJECT_PRODUCT = Types::GetIndex(GreatWorkObjectTypes::HASH_GREATWORKOBJECT_PRODUCT);
+}
+
+// Linux XP2 RVA 0x2977160
+void Culture::ValidateCivics() {
+    const auto& definitions = Definitions::GetCivicDefinitions();
+    const auto missing = [&](CivicTypes type) {
+        return !definitions.Find(static_cast<unsigned>(type));
+    };
+    auto nodesEnd = eastl::remove_if(m_vCivicNodes.edit().begin(), m_vCivicNodes.edit().end(),
+        [&](const CivicNode& node) { return missing(node.GetType()); });
+    m_vCivicNodes.edit().erase(nodesEnd, m_vCivicNodes.edit().end());
+    auto activeEnd = eastl::remove_if(m_vActiveCivics.edit().begin(), m_vActiveCivics.edit().end(), missing);
+    m_vActiveCivics.edit().erase(activeEnd, m_vActiveCivics.edit().end());
+    for (auto& node : m_vCivicNodes.edit()) {
+        auto& prerequisites = node.m_vPrereqs;
+        auto end = eastl::remove_if(prerequisites.begin(), prerequisites.end(), missing);
+        prerequisites.erase(end, prerequisites.end());
+    }
 }
 
 } // namespace GameCore::Game

@@ -1,8 +1,13 @@
+#include <EASTL/algorithm.h>
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/Technology.hpp"
+#include "FAutoVariableAccess.inl"
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/Game/Techs.hpp"
-#include "FixedPointT.hpp"
+#include "FixedPointT.inl"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Boost/Manager.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -56,6 +61,28 @@ GameCore::Game::Techs & Techs::Edit() {
 void Techs::RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc) {
     ms_uiComponentIndex = Game::GetInstance().RegisterComponent(pszComponentID, kFunc);
     ms_uiComponentID = Utilities::MakeHash(pszComponentID);
+}
+
+} // namespace GameCore::Game
+
+namespace GameCore::Game {
+
+// Linux XP2 RVA 0x2a2c290
+void Techs::ValidateTechs() {
+    const auto& definitions = Definitions::GetTechnologyDefinitions();
+    const auto missing = [&](TechTypes type) {
+        return !definitions.Find(static_cast<unsigned>(type));
+    };
+    auto nodesEnd = eastl::remove_if(m_vTechNodes.edit().begin(), m_vTechNodes.edit().end(),
+        [&](const TechNode& node) { return missing(node.GetType()); });
+    m_vTechNodes.edit().erase(nodesEnd, m_vTechNodes.edit().end());
+    auto activeEnd = eastl::remove_if(m_vActiveTechs.edit().begin(), m_vActiveTechs.edit().end(), missing);
+    m_vActiveTechs.edit().erase(activeEnd, m_vActiveTechs.edit().end());
+    for (auto& node : m_vTechNodes.edit()) {
+        auto& prerequisites = node.m_vPrereqs;
+        auto end = eastl::remove_if(prerequisites.begin(), prerequisites.end(), missing);
+        prerequisites.erase(end, prerequisites.end());
+    }
 }
 
 } // namespace GameCore::Game

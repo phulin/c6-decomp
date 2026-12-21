@@ -1,3 +1,5 @@
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
@@ -67,6 +69,31 @@ GameCore::Game::GreatPeople & GreatPeople::Edit() {
 void GreatPeople::RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc) {
     ms_uiComponentIndex = Game::GetInstance().RegisterComponent(pszComponentID, kFunc);
     ms_uiComponentID = Utilities::MakeHash(pszComponentID);
+}
+
+} // namespace GameCore::Game
+
+namespace GameCore::Game {
+
+// Linux XP2 RVA 0x29ce8c0
+void GreatPeople::Initialize(Game::IInstance* parent) {
+    m_pkParent = parent;
+    Reset();
+    SubscribeToSignals();
+    InitializeLogging();
+}
+
+// Linux XP2 RVA 0x29d2d50
+void GreatPeople::Reset() {
+    m_bTimelineInitialized = false;
+    const unsigned count = Definitions::GetGreatPersonClassDefinitions().GetCount();
+    m_vPastTimeline.edit().clear();
+    m_vPresentTimeline.edit().clear();
+    m_vPresentTimeline.edit().resize(count, TimelineEntry{});
+    for (unsigned i = 0; i < count; ++i)
+        m_vPresentTimeline.edit().at(i).m_eClass = static_cast<GreatPersonClassTypes>(i);
+    m_vRejectionList.edit().clear();
+    m_vGuaranteeList.edit().clear();
 }
 
 } // namespace GameCore::Game

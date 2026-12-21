@@ -1,3 +1,7 @@
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "FixedPointT.inl"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -113,3 +117,40 @@ const GameCore::Game::ReligionList & Religion::GetReligions() const {
 
 // Linux XP2 RVA 0x2767400
 int GameCore::Game::Religion::GetMinimumFaithNextPantheon() const { return m_iMinimumFaithForNextPantheon.get(); }
+
+namespace GameCore::Game {
+
+// Linux XP2 RVA 0x2a160c0
+void Religion::DoTurn() {
+    const int previous = m_nextPantheonFounder.get();
+    m_nextPantheonFounder = -1;
+    FixedPoint best(0);
+    for (const auto* player : Player::Manager::GetInstance().GetAliveMajors()) {
+        const auto& religion = player->GetReligion();
+        if (religion.HasCreatedPantheon() || static_cast<int>(player->GetID()) == previous) continue;
+        const auto faith = religion.GetFaithBalance();
+        if (m_nextPantheonFounder.get() == -1 || faith > best) {
+            m_nextPantheonFounder = static_cast<int>(player->GetID());
+            best = faith;
+        }
+    }
+    if (m_nextPantheonFounder.get() == -1 && previous != -1 &&
+        !Context::Globals::GetPlayer(static_cast<PlayerTypes>(previous)).GetReligion().HasCreatedPantheon())
+        m_nextPantheonFounder = previous;
+}
+
+// Linux XP2 RVA 0x2a17120
+int Religion::GetNumBeliefsOfClass(unsigned hash, ReligionTypes type) const {
+    const auto& definitions = Definitions::GetBeliefDefinitions();
+    int count = 0;
+    for (const auto& row : m_kReligions.get()) {
+        if (row.m_eReligion != type) continue;
+        for (auto index : row.m_Beliefs) {
+            const auto* belief = definitions.At(static_cast<unsigned>(index));
+            if (belief && belief->GetBeliefClassTypeHash() == hash) ++count;
+        }
+    }
+    return count;
+}
+
+} // namespace GameCore::Game
