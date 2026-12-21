@@ -25,6 +25,50 @@ def xp2_vector(header):
     header.write_text(text)
 
 
+def xp2_string_view(header):
+    """XP2 stores [begin, end) and compares lengths after common prefixes."""
+    text = header.read_text()
+    if "const_pointer mpEnd = nullptr;" in text:
+        return
+    # The two pointer loads at 0x241b1a0 feed the range comparator at
+    # 0x243dbc0. The pinned release has a count and only compares the prefix.
+    replacements = [
+        ("size_type mnCount = 0;", "const_pointer mpEnd = nullptr;"),
+        ("mnCount(0)", "mpEnd(nullptr)"),
+        ("mnCount(count)", "mpEnd(s + count)"),
+        ("mnCount(CharStrlen(s))", "mpEnd(s + CharStrlen(s))"),
+        ("mpBegin + mnCount", "mpEnd"),
+        ("return mnCount;", "return static_cast<size_type>(mpEnd - mpBegin);"),
+        ("mnCount == 0", "mpBegin == mpEnd"),
+        ("swap(mnCount, v.mnCount)", "swap(mpEnd, v.mpEnd)"),
+        ("mpBegin += n;\n\t\t\tmnCount -= n;", "mpBegin += n;"),
+        ("mnCount -= n;", "mpEnd -= n;"),
+        ("find_first_of(sw.mpBegin, pos, mnCount)", "find_first_of(sw.mpBegin, pos, sw.size())"),
+        ("mnCount", "size()"),
+        ("return Compare(mpBegin, sw.data(), eastl::min_alt(size(), sw.size()));",
+         "return compare(mpBegin, mpEnd, sw.mpBegin, sw.mpEnd);"),
+        ("return compare(basic_string_view(s));",
+         "return compare(mpBegin, mpEnd, s, s + CharStrlen(s));"),
+        ("protected:\n\t\tconst_pointer mpBegin", """protected:
+        static EA_CPP14_CONSTEXPR int compare(const T* first1, const T* last1,
+                                              const T* first2, const T* last2)
+        {
+            const auto n1 = last1 - first1;
+            const auto n2 = last2 - first2;
+            const int order = Compare(first1, first2, eastl::min_alt(n1, n2));
+            if (order) return order;
+            return n1 < n2 ? -1 : n1 > n2;
+        }
+
+        const_pointer mpBegin"""),
+    ]
+    for old, new in replacements:
+        if old not in text:
+            raise ValueError(f"Unexpected EASTL string_view, missing {old!r}")
+        text = text.replace(old, new)
+    header.write_text(text)
+
+
 def eastl_flags(build, include=INCLUDE):
     include = include.absolute()
     if not (include / "EASTL/internal/config.h").is_file():
@@ -57,4 +101,5 @@ if __name__ == "__main__":
         source.extractall(CACHE, filter="data")
     for header in ("vector.h", "vector_map.h"):
         xp2_vector(INCLUDE / "EASTL" / header)
+    xp2_string_view(INCLUDE / "EASTL/string_view.h")
     print(INCLUDE)
