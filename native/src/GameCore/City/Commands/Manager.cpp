@@ -3,6 +3,9 @@
 #include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Phase/Processor.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "Data/TypedVariantMap.hpp"
 #include "GameCore/City/Citizens.hpp"
 #include "GameCore/City/Commands/BaseHandler.hpp"
@@ -33,6 +36,9 @@ void GameCore::City::Commands::Manager::RegisterCommands() {
 
 namespace GameCore::City::Commands {
 
+// Linux XP2 RVA 0x281aef0
+Manager::~Manager() { Uninitialize(); }
+
 // Linux XP2 RVA 0x281afa0
 void Manager::Uninitialize() { UnregisterCommands(); }
 
@@ -57,6 +63,24 @@ Manager* Manager::CreateComponent() {
     return new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/CityCommands/City_Commands_Manager.cpp",
         30, 51, 0) Manager();
+}
+
+// Linux XP2 RVA 0x281b230
+bool Manager::CanStart(const GameCore::City::Instance* city,
+                       const GameCore::District::Instance* district,
+                       const Command& command, bool isExclusionTest,
+                       ResultsType* results) {
+    const auto& player = Context::Globals::GetPlayer(city->GetOwner());
+    if (isExclusionTest) {
+        Game::GetInstance();
+    } else {
+        if (!player.IsTurnActive() ||
+            !Phase::Processor::IsAllowStrategicCommands(city->GetOwner())) return false;
+        auto* game = &Game::GetInstance();
+        if (player.IsHuman() && game->IsPaused()) return false;
+    }
+    auto* handler = GetHandler(command.eCommand);
+    return handler && handler->CanStart(city, district, command, isExclusionTest, results);
 }
 
 // Linux XP2 RVA 0x281af70
