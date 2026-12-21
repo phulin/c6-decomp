@@ -116,13 +116,19 @@ void Era::SetEraTechBackgroundTexture(const char * eraTechBackgroundTexture) {
 
 // Linux XP2 RVA 0x21f7b30
 void Era::SetEraType(const char * eraType) {
-    m_EraType = eraType ? eraType : "";
-    m_EraTypeHash = eraType ? GameCore::Utilities::MakeHash(eraType) : 0;
+    if (eraType) {
+        m_EraType = eraType;
+        m_EraTypeHash = GameCore::Utilities::MakeHash(eraType);
+    } else {
+        m_EraType.Empty();
+        m_EraTypeHash = 0;
+    }
 }
 
 // Linux XP2 RVA 0x21f7b70
 void Era::SetName(const char * name) {
-    m_Name = name ? name : "";
+    if (name) m_Name = name;
+    else m_Name.Empty();
 }
 
 // Linux XP2 RVA 0x21f7b90
@@ -141,7 +147,7 @@ const char * Era::GetName() const { return m_Name.c_str(); }
 
 // Linux XP2 RVA 0x2bf1ea0
 const char * Era::GetWarmongerLevelDescription() const {
-    return m_WarmongerLevelDescription ? m_WarmongerLevelDescription.Get().c_str() : nullptr;
+    return m_WarmongerLevelDescription.IsValid() ? m_WarmongerLevelDescription.Get().c_str() : nullptr;
 }
 
 // Linux XP2 RVA 0x22320c0
