@@ -1,3 +1,8 @@
+#include "GameCore/Interfaces/ILoggingManager1.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/HistoricalEvent.hpp"
+#include "String/BasicT.inl"
+#include "FixedPointT.inl"
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -52,6 +57,34 @@ int RandomEvents::DestroyImprovement(int plot) {
 int RandomEvents::PillageDistrict(int plot) {
     PlayerTypes owner;
     return PillageDistrict(plot, owner);
+}
+
+} // namespace GameCore::Game
+
+namespace GameCore::Game {
+
+// Linux XP2 RVA 0x2a0f300
+void RandomEvents::Initialize(Game::IInstance* parent) {
+    m_pkParent = parent;
+    ::String::Basic header("Game Turn, Realism, Total CO2, CO2 Bldgs, CO2 Projects, CO2 Routes, CO2 Units, "
+                           "Deforestation, ClimateChange, Volcanoes (Total), NW Volcanoes, Volcanoes (Active), "
+                           "Eruptions, Floodable Rivers, Floods, NaturalWonderEruptions");
+    Context::Globals::GetLogging()->SetLogFileName(0x139cb572u, L"Game_RandomEvents.csv", 0, header.c_str());
+    Context::Globals::GetLogging()->SetTypeEnabled(0x139cb572u, true);
+    m_xEruptionPercentChance = 0;
+    m_xFloodPercentChance = 0;
+    m_xStormPercentChance = 0;
+    m_xDroughtPercentChance = 0;
+    m_xFirePercentChance = 0;
+    m_xOneOffPercentChance = 0;
+    m_xEruptionClimateIncreasedChance = 0;
+    m_xFloodClimateIncreasedChance = 0;
+    m_xStormClimateIncreasedChance = 0;
+    m_xDroughtClimateIncreasedChance = 0;
+    m_xFireClimateIncreasedChance = 0;
+    m_xOneOffClimateIncreasedChance = 0;
+    m_eRealismOverride = RealismSettingTypes::NO_REALISM_SETTING;
+    m_aHistoricalEvents.clear();
 }
 
 } // namespace GameCore::Game

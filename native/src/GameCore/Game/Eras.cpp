@@ -1,3 +1,21 @@
+#include "GameCore/Context/Instance.hpp"
+#include "GameCore/Configuration/Game/Instance.hpp"
+#include "GameCore/Definition/CommemorationType.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/Era.hpp"
+#include "GameCore/Definition/Era_XP1.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/Capabilities/Manager.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Game/History/Moment.hpp"
+#include "GameCore/Game/Initializer.hpp"
+#include "GameCore/Optional.inl"
+#include "GameCore/Reporting/Notification/Functions.hpp"
+#include "GameCore/Reporting/Notification/Type.hpp"
+#include "GameCore/Reporting/Value.hpp"
+#include "GameCore/Rules/Economic/Functions.hpp"
+#include "GameCore/Rules/Economic/Instance.hpp"
+#include "GameCore/Types/Functions.hpp"
 #include "GameCore/Game/EraThreshold.inl"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Game/Functions.hpp"
@@ -560,3 +578,160 @@ int Eras::GetPlayerEraScorePerUnitPromotionEarned(GameCore::PlayerTypes ePlayer)
 
 // Linux XP2 RVA 0x21d5c00
 int GameCore::Game::Eras::GetThresholdShiftFromGovernment(GameCore::GovernmentTypes) { return 0; }
+
+namespace Localization {
+String Lookup(const char*);
+}
+
+template<class T>
+Localization::String& operator<<(Localization::String&, T);
+
+namespace GameCore::Game {
+
+// Linux XP2 RVA 0x2995540
+void Eras::Initialize(Game::IInstance* parent) {
+    m_pkParent = parent;
+    Reset();
+    SubscribeToSignals();
+    InitializeLogging();
+    if (const auto* config = Context::Globals::GetConfiguration())
+        SetCurrentEra(Types::GetIndex(config->GetStartEra()));
+}
+
+// Linux XP2 RVA 0x2999ec0
+void Eras::Reset() {
+    m_eCurrentGameEra = EraTypes::NO_ERA;
+    m_iCurrentEraStartTurn = -1;
+    m_iNextEraCountdown = -1;
+    m_bPlayerErasChanged = false;
+    m_bStartingThresholdsCalculated = false;
+    m_vCurrentGoldenAges.edit().clear();
+    m_vCurrentGoldenAges.edit().resize(64, false);
+    m_vCurrentDarkAges.edit().clear();
+    m_vCurrentDarkAges.edit().resize(64, false);
+    m_vSuperGoldenAgeCredits.edit().clear();
+    m_vSuperGoldenAgeCredits.edit().resize(64, 0);
+    m_vAlwaysAllowCommemorationQuestCounts.edit().clear();
+    m_vAlwaysAllowCommemorationQuestCounts.edit().resize(64, 0);
+    m_vExtraEraScorePerPrideMoment.edit().clear();
+    m_vExtraEraScorePerPrideMoment.edit().resize(64, 0);
+    m_vMinScoreForExtraEraScore.edit().clear();
+    m_vMinScoreForExtraEraScore.edit().resize(64, 1);
+    m_vCurrentScores.edit().clear();
+    m_vCurrentScores.edit().resize(64, PlayerScores{});
+    m_vPreviousScores.edit().clear();
+    m_vPreviousScores.edit().resize(64, PlayerScores{});
+    m_vPreviousPreviousScores.edit().clear();
+    m_vPreviousPreviousScores.edit().resize(64, PlayerScores{});
+    m_vCurrentChoices.edit().clear();
+    m_vCurrentChoices.edit().resize(64, PlayerChoices{});
+    m_vCurrentThresholds.edit().clear();
+    m_vCurrentThresholds.edit().resize(64, PlayerThresholds{});
+    m_vPreviousThresholds.edit().clear();
+    m_vPreviousThresholds.edit().resize(64, PlayerThresholds{});
+}
+
+// Linux XP2 RVA 0x2996430
+int Eras::GetCurrentEraMinimumEndTurn() const {
+    if (GetCurrentEraStartTurn() < 0) return 0;
+    const auto* era = Definitions::GetEraDefinitions().At(static_cast<unsigned>(GetCurrentEra()));
+    if (!era) return 0;
+    const auto* xp1 = Definitions::GetEra_XP1Definitions().Find(era->GetEraTypeHash());
+    if (!xp1 || !xp1->GetGameEraMinimumTurns().IsValid()) return 0;
+    const unsigned duration = Rules::Economic::Get().AdjustForGameSpeed(xp1->GetGameEraMinimumTurns().Get());
+    return static_cast<int>(GetCurrentEraStartTurn() + duration);
+}
+
+// Linux XP2 RVA 0x29964f0
+int Eras::GetCurrentEraMaximumEndTurn() const {
+    if (!GetParent()) return 0x7fffffff;
+    if (GetCurrentEraStartTurn() < 0) return GetParent()->GetGameEndTurn();
+    GetParent()->GetCurrentGameTurn();
+    GetCurrentEraStartTurn();
+    const auto* era = Definitions::GetEraDefinitions().At(static_cast<unsigned>(GetCurrentEra()));
+    if (!era) return GetParent()->GetGameEndTurn();
+    const auto* xp1 = Definitions::GetEra_XP1Definitions().Find(era->GetEraTypeHash());
+    if (!xp1 || !xp1->GetGameEraMaximumTurns().IsValid()) return GetParent()->GetGameEndTurn();
+    const unsigned duration = Rules::Economic::Get().AdjustForGameSpeed(xp1->GetGameEraMaximumTurns().Get());
+    return static_cast<int>(GetCurrentEraStartTurn() + duration);
+}
+
+// Linux XP2 RVA 0x2998b70
+void Eras::SendQuestRecordedNotification(PlayerTypes player, Localization::String era, EraScoreTypes score) {
+    auto message = Localization::Lookup("LOC_NOTIFICATION_QUEST_RECORDED_MESSAGE");
+    auto summary = Localization::Lookup("LOC_NOTIFICATION_QUEST_RECORDED_SUMMARY");
+    summary << era;
+    Reporting::Notification::Send(player, Reporting::Notification::Type(0xb620cc6au), message, summary,
+        Reporting::Value(0xf06a2af2u, static_cast<int>(player)), Reporting::Value(0x876d1a64u, static_cast<int>(score)));
+}
+
+// Linux XP2 RVA 0x2996cd0
+void Eras::DoTurn() {
+    if (!Context::Globals::GetContext()->GetCapabilities()->HasCapability(0xf10572beu)) return;
+    if (GetCurrentEra() == EraTypes::NO_ERA || !m_bStartingThresholdsCalculated.get()) {
+        auto first = GetCurrentEra();
+        if (first == EraTypes::NO_ERA) {
+            const auto* config = Context::Globals::GetConfiguration();
+            first = config ? Types::GetIndex(config->GetStartEra()) : Rules::Era::Get().GetFirstEra();
+        }
+        if (!m_bStartingThresholdsCalculated.get()) {
+            for (auto player : Context::Globals::GetPlayerManager().GetAliveMajorIDs())
+                RecalculateThresholdShifts(player, first);
+        }
+        m_bStartingThresholdsCalculated = true;
+        if (GetCurrentEra() == EraTypes::NO_ERA) SetCurrentEra(first);
+    }
+    if (GetCurrentEra() == Rules::Era::Get().GetLastEra()) return;
+    if (m_iNextEraCountdown.get() == -1 && IsReadyForTransition()) {
+        m_iNextEraCountdown = Context::Globals::GetParameters()->NEXT_ERA_TURN_COUNTDOWN();
+        for (auto player : Context::Globals::GetPlayerManager().GetAliveMajorIDs()) {
+            if (player != PlayerTypes::NO_PLAYER)
+                Reporting::Event::Send(Reporting::Event::Type(0xa47d34e3u), static_cast<int>(player), m_iNextEraCountdown.get());
+        }
+    }
+    if (m_iNextEraCountdown.get() < 0 || m_iNextEraCountdown.edit()-- > 0) return;
+    m_iNextEraCountdown = -1;
+    const auto previous = GetCurrentEra();
+    const auto next = Rules::Era::Get().GetNextEra(GetCurrentEra());
+    if (previous == next) return;
+    m_vPreviousPreviousScores = m_vPreviousScores.get();
+    m_vPreviousScores = m_vCurrentScores.get();
+    m_vPreviousThresholds = m_vCurrentThresholds.get();
+    History::MomentList moments;
+    History::Manager::Get().FindGlobalTopMoments(GetCurrentEra(), 6, moments);
+    LogTopGlobalMoments(GetCurrentEra(), moments);
+    for (auto player : Context::Globals::GetPlayerManager().GetAliveMajorIDs()) {
+        const int index = static_cast<int>(player);
+        if (index < 0 || index >= static_cast<int>(m_vCurrentChoices.get().size())) continue;
+        UncommemorateAll(player);
+        PlayerChoices choices;
+        for (const auto* entry : Definitions::GetCommemorationTypeDefinitions()) {
+            const auto type = static_cast<CommemorationTypes>(entry->GetCollectionIndex());
+            if (entry->GetMinimumGameEraReference()) {
+                const auto minEra = static_cast<EraTypes>(entry->GetMinimumGameEraReference()->GetCollectionIndex());
+                if (minEra != next && Rules::Era::Get().GetMaxEra(minEra, next) == minEra) continue;
+            }
+            if (entry->GetMaximumGameEraReference()) {
+                const auto maxEra = static_cast<EraTypes>(entry->GetMaximumGameEraReference()->GetCollectionIndex());
+                if (maxEra != next && Rules::Era::Get().GetMaxEra(maxEra, next) == next) continue;
+            }
+            choices.vCommemorateOptions.push_back(type);
+        }
+        const auto& options = choices.vCommemorateOptions;
+        choices.iNumAllowedCommemorations =
+            static_cast<int>(options.size()) < Context::Globals::GetParameters()->COMMEMORATE_BASE_CHOICES_ALLOWED()
+                ? static_cast<int>(options.size()) : Context::Globals::GetParameters()->COMMEMORATE_BASE_CHOICES_ALLOWED();
+        m_vCurrentChoices.edit()[index] = choices;
+        if (Context::Globals::GetPlayer(player).IsHuman()) {
+            Reporting::Notification::Send(player, Reporting::Notification::Type(0x403ba153u));
+            Reporting::Notification::Send(player, Reporting::Notification::Type(0x23ec7effu));
+        }
+    }
+    if (Context::Globals::GetContext()->GetCapabilities()->HasCapability(0xfbe05539u)) {
+        DoGoldenAgesAndDarkAges(previous, next);
+        Initializer::InitializePlayerRandomAgendasForEra(next);
+    }
+    SetCurrentEra(next);
+}
+
+} // namespace GameCore::Game

@@ -1,3 +1,10 @@
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Functions.inl"
+#include "GameCore/IndexList.inl"
+#include "GameCore/Player/ComponentID.hpp"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -58,3 +65,45 @@ int GameCore::Game::Stats::GetLargestEmergencyAllianceSize() const { return m_La
 
 // Linux XP2 RVA 0x241f0f0
 int GameCore::Game::Stats::GetNumUnitsKilled() const { return m_NumUnitsKilled.get(); }
+
+namespace GameCore::Game {
+
+// Linux XP2 RVA 0x2a1bda0
+void Stats::Initialize(Game::IInstance* parent) {
+    m_pkParent = parent;
+    m_syncArchive.SetID(Player::ComponentID(PlayerTypes::NO_PLAYER, 0, Player::ComponentID::GAME_STATS).GetBits());
+    m_buildingConstructedHandle = EditParent().GetSignals().OnBuildingConstructed.Subscribe(
+        Message::Slot(this, &Stats::OnBuildingConstructed));
+    Reset();
+}
+
+// Linux XP2 RVA 0x2a1bee0
+void Stats::Reset() {
+    const auto& units = Definitions::GetUnitDefinitions();
+    m_aiNumUnitsConstructed.edit().clear();
+    m_aiNumUnitsConstructed.edit().resize(units.GetCount(), 0);
+    m_wondersBuilt.edit().Reset(0);
+    m_TotalAlliancesFormed = 0;
+    m_TotalEmergencyAlliancesFormed = 0;
+    m_TotalFreeCities = 0;
+    m_SmallestEmergencyAllianceSize = 0;
+    m_LargestEmergencyAllianceSize = 0;
+    m_AverageEmergencyAllianceSize = 0.0f;
+    m_NumUnitsKilled.edit() = 0;
+}
+
+// Linux XP2 RVA 0x2a1c020
+void Stats::UnitConstructed(const Unit::Instance* unit) {
+    if (unit) IncrementNumUnitsConstructed(unit->GetType());
+}
+
+// Linux XP2 RVA 0x2a1c080
+void Stats::OnCombatOccuredBeforeSignal(const Combat::Results& result) {
+    if ((result.GetUnit(Combat::MEMBER_ATTACKER) && result.GetUnit(Combat::MEMBER_ATTACKER)->IsDelayedDeath()) ||
+        (result.GetUnit(Combat::MEMBER_DEFENDER) && result.GetUnit(Combat::MEMBER_DEFENDER)->IsDelayedDeath())) {
+        int& killed = m_NumUnitsKilled.edit();
+        killed = static_cast<int>(killed + 1u);
+    }
+}
+
+} // namespace GameCore::Game
