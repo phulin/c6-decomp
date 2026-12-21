@@ -1,4 +1,9 @@
 #include "GameEffects/Requirements/CityHasFeature.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Map/CityPlots.hpp"
+#include "GameCore/Map/Functions.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Player/CityID.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -42,6 +47,25 @@ void CityHasFeature::OnCityChanged(const CityReference& city) {
     if (!view || !city) return;
     const auto* subject = view->GetCity();
     if (subject && subject->GetID() == city->GetID()) Invalidate();
+}
+
+// Linux XP2 RVA 0x23762a0
+RequirementState CityHasFeature::Test() {
+    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
+    const auto* city = view ? view->GetCity() : nullptr;
+    if (!city) return RequirementState::NotMet;
+    const auto& player = GameCore::Context::Globals::GetPlayer(city->GetOwner());
+    const auto& map = GameCore::Map::GetInstance();
+    const auto id = city->GetID();
+    const GameCore::Player::CityID key(player.GetID(), id);
+    const auto& plots = map.GetCityPlots();
+    eastl::vector<int> purchased;
+    plots.GetPurchasedPlots(key, purchased);
+    for (int index : purchased) {
+        const auto* plot = map.GetPlot(index);
+        if (plot && m_FeatureType == plot->GetFeatureType()) return RequirementState::Met;
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

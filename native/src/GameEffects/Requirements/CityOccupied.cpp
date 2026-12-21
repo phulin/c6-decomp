@@ -1,4 +1,7 @@
 #include "GameEffects/Requirements/CityOccupied.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Diplomacy/Deal/Item/Agreements.hpp"
@@ -29,6 +32,22 @@ CityOccupied::~CityOccupied() {
 // Linux XP2 RVA 0x23b3840
 const char* CityOccupied::GetTypeName() {
     return "REQUIREMENT_CITY_OCCUPIED";
+}
+
+// Linux XP2 RVA 0x23b3c70
+RequirementState CityOccupied::Test() {
+    const auto* context = GetContext()->QueryInterface<IPlayerInterface>();
+    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (!context || !subject) return RequirementState::NotMet;
+    const auto* owner = context->GetPlayer();
+    const auto* occupier = subject->GetPlayer();
+    const auto ownerId = owner->GetID();
+    const auto occupierId = occupier->GetID();
+    for (auto id : GameCore::Player::Manager::GetInstance().GetAliveIDs()) {
+        if (id == occupierId || (id != ownerId && m_onlyOwnersCity)) continue;
+        if (occupier->GetDiplomacy().IsOccupyingOriginalCity(id)) return RequirementState::Met;
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

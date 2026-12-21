@@ -1,4 +1,10 @@
 #include "GameEffects/Requirements/CityHasGarrisonUnit.hpp"
+#include "GameCore/City/Districts.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/District/Instance.hpp"
+#include "GameCore/TPlotCoord2.inl"
+#include "GameEffects/ICityInterface.hpp"
+#include "GameEffects/IModifierObject.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -29,6 +35,31 @@ void CityHasGarrisonUnit::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x23b0eb0
 CityHasGarrisonUnit::~CityHasGarrisonUnit() {
     m_OnUnitMovedEventHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23b0ed0
+RequirementState CityHasGarrisonUnit::Test() {
+    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
+    const auto* city = view ? view->GetCity() : nullptr;
+    if (!city) return RequirementState::NotMet;
+    for (const auto id : city->GetDistricts()) {
+        const auto* district = city->GetDistricts().GetDistrictByID(id);
+        if (!district) continue;
+        const auto* unit = pMovedUnit;
+        if (!district->IsDefensible()) continue;
+        if (unit) {
+            if (district->GetDefinition()->IsInternalOnly()) continue;
+            if (!(district->GetLocation() == pMovedUnit->GetLocation())) continue;
+            unit = pMovedUnit;
+        } else {
+            if (!district->HasGarrisonedUnit()) continue;
+            unit = district->GetGarrisonedUnit();
+            if (!unit) continue;
+        }
+        if (m_MilitaryFormation == GameCore::MilitaryFormationTypes::NO_MILITARY_FORMATION ||
+            m_MilitaryFormation == unit->GetMilitaryFormation()) return RequirementState::Met;
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

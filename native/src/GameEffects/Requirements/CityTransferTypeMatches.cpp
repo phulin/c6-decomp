@@ -1,4 +1,6 @@
 #include "GameEffects/Requirements/CityTransferTypeMatches.hpp"
+#include "GameCore/Utilities/Functions.hpp"
+#include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/ICityInterface.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Congress/Manager.hpp"
@@ -29,6 +31,19 @@ void CityTransferTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
     info.Argument("TransferType")
         .Description("BY_COMBAT, BY_GIFT, BY_LIBERATION, BY_CULTURAL_IDENTITY, BY_SETTLER")
         .ArgumentType("text");
+}
+
+// Linux XP2 RVA 0x2377a20
+bool CityTransferTypeMatches::OnInitialize(const RequirementParameters& parameters) {
+    ArgumentProcessor arguments(parameters);
+    const auto type = static_cast<GameCore::CityTransferTypes>(
+        GameCore::Utilities::MakeHash(arguments.GetStringValue("TransferType", "").c_str()));
+    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
+    if (!view) view = GetContext()->QueryInterface<ICityInterface>();
+    const auto* city = view ? view->GetCity() : nullptr;
+    SetState(city && city->GetOwner() != GameCore::PlayerTypes::NO_PLAYER && city->GetLastTransferType() == type
+        ? RequirementState::AlwaysMet : RequirementState::NeverMet);
+    return true;
 }
 
 } // namespace GameEffects::Requirements

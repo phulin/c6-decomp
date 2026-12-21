@@ -1,4 +1,9 @@
 #include "GameEffects/Requirements/CityFollowsReligion.hpp"
+#include "GameCore/City/Religion.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/ReligionData.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
+#include "GameEffects/IReligionInterface.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Game/Religion.hpp"
 #include "GameCore/Player/EventManager.hpp"
@@ -47,6 +52,26 @@ bool CityFollowsReligion::OnInitialize(const RequirementParameters& parameters) 
             OnCityChangedReligion(city, eBefore, eAfter);
         });
     return true;
+}
+
+// Linux XP2 RVA 0x2374ec0
+RequirementState CityFollowsReligion::Test() {
+    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
+    const auto* city = view ? view->GetCity() : nullptr;
+    if (!city) return RequirementState::NotMet;
+    const auto& owner = GameCore::Context::Globals::GetPlayer(city->GetOwner());
+    const auto& context = GetContext();
+    if (const auto* religion = context->TryQueryInterface<IReligionInterface>()) {
+        const auto type = std::get<1>(religion->GetReligion());
+        if (city->GetReligion().GetMajorityReligion() == type) return RequirementState::Met;
+        return owner.GetReligion().GainsAllFollowerBeliefs() && city->GetReligion().GetNumFollowers(type) > 0
+            ? RequirementState::Met : RequirementState::NotMet;
+    }
+    const auto* player = context->QueryInterface<IPlayerInterface>();
+    if (!player) return RequirementState::NotMet;
+    const auto* created = player->GetPlayer()->GetReligion().GetReligionCreated();
+    return created && city->GetReligion().GetMajorityReligion() == created->m_eReligion
+        ? RequirementState::Met : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

@@ -1,4 +1,9 @@
 #include "GameEffects/Requirements/CityIsOwnerCapitalContinent.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameEffects/ICityInterface.hpp"
+#include "GameEffects/IModifierObject.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -27,6 +32,20 @@ void CityIsOwnerCapitalContinent::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x23773c0
 CityIsOwnerCapitalContinent::~CityIsOwnerCapitalContinent() {
     m_OnCapitalChangedHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x23773e0
+RequirementState CityIsOwnerCapitalContinent::Test() {
+    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
+    if (!view) view = GetContext()->QueryInterface<ICityInterface>();
+    const auto* city = view ? view->GetCity() : nullptr;
+    if (!city) return RequirementState::NotMet;
+    const auto owner = city->GetOwner();
+    if (owner == GameCore::PlayerTypes::NO_PLAYER) return RequirementState::NotMet;
+    const auto& player = GameCore::Context::Globals::GetPlayer(owner);
+    if (!player.GetCities().GetCapitalCity()) return RequirementState::Met;
+    const auto continent = player.GetCapitalContinent();
+    return continent == city->GetPlot()->GetContinentType() ? RequirementState::Met : RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
