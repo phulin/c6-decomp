@@ -6,6 +6,7 @@
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Unit/Manager.hpp"
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/Effects/AdjustCityIgnoreStrategicResourceRequirements.hpp"
 #include "GameEffects/Effects/AdjustUnitMaxLevel.hpp"
@@ -34,6 +35,13 @@ void RestoreUnitMovement::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x23710b0
 bool RestoreUnitMovement::Initialize(const GameEffects::EffectParameters & parameters) {
     b_MovementOnly = GameEffects::ArgumentProcessor(parameters).GetBooleanValue("MovementOnly", false);
+    return true;
+}
+
+// Linux XP2 RVA 0x2371110
+bool RestoreUnitMovement::Apply(GameEffects::UnitReference object) {
+    GameCore::Unit::Manager::Edit().RestoreMovement(object);
+    if (!b_MovementOnly) GameCore::Unit::Manager::Edit().RestoreAttacksRemaining(object);
     return true;
 }
 
