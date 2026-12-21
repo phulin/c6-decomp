@@ -47,11 +47,6 @@ GameCore::Interfaces::IEngineUtility1 * Globals::GetEngineUtility() {
     return ms_pkEngineUtility;
 }
 
-// Linux XP2 RVA 0x2171660
-GameCore::Interfaces::IScriptSystem1 * Globals::GetScriptSystem() {
-    return ms_pkScriptSystem;
-}
-
 // Linux XP2 RVA 0x21e3ef0
 GameCore::Game::Instance * Globals::EditGame() {
     return ms_pkCurrentGame;
