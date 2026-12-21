@@ -4,8 +4,9 @@ namespace GameCore::Map {
 
 // Linux XP2 RVA 0x2a4ece0
 GameCore::Player::ComponentID * ComponentIDFixedVector::Find(const GameCore::Player::ComponentID & id) {
-    for (auto& entry : *this)
-        if (entry == id) return &entry;
+    for (auto* entry = begin(); entry != end(); ++entry) {
+        if (*entry == id) return entry;
+    }
     return nullptr;
 }
 
@@ -22,8 +23,9 @@ bool ComponentIDFixedVector::Remove(const GameCore::Player::ComponentID & id) {
 
 // Linux XP2 RVA 0x2a4ede0
 const GameCore::Player::ComponentID * ComponentIDFixedVector::Find(const GameCore::Player::ComponentID & id) const {
-    for (const auto& entry : *this)
-        if (entry == id) return &entry;
+    for (auto* entry = begin(); entry != end(); ++entry) {
+        if (*entry == id) return entry;
+    }
     return nullptr;
 }
 
