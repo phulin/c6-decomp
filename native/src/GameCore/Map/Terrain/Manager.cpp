@@ -1,3 +1,4 @@
+#include "GameCore/Player/ComponentID.inl"
 #include "FAutoVariableAccess.inl"
 #include "Serialization/FieldStreams.inl"
 #include "GameCore/Map/Terrain/Manager.hpp"

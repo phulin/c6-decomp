@@ -1,3 +1,4 @@
+#include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Reporting/Notification/DiplomacySession.hpp"
 #include "GameCore/Diplomacy/Deal/Item/Instance.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"

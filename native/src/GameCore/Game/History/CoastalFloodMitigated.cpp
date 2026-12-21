@@ -1,3 +1,4 @@
+#include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Game/History/CoastalFloodMitigated.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Instance.hpp"

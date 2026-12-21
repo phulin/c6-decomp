@@ -1,3 +1,4 @@
+#include "GameCore/Player/ComponentID.inl"
 #include "GameCore/City/CManager.hpp"
 #include "GameCore/Unit/CManager.hpp"
 #include "GameCore/Player/UnitID.hpp"

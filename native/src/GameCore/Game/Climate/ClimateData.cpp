@@ -1,3 +1,4 @@
+#include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Game/Climate/Footprint.inl"
 #include "FAutoVariableAccess.inl"
 #include "FixedPointT.inl"

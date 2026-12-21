@@ -1,3 +1,4 @@
+#include "GameCore/Player/ComponentID.inl"
 #include "GameCore/AI/Trade/CityTradeConnection.hpp"
 
 namespace GameCore::AI::Trade {

@@ -1,3 +1,4 @@
+#include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/AI/CityKnowledge.hpp"
 #include "AutoVariableString.hpp"

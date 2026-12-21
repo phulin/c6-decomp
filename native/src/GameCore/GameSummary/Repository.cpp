@@ -1,6 +1,6 @@
 #include "GameCore/GameSummary/Repository.hpp"
 #include "GameCore/GameSummary/InternedString.hpp"
-#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/ComponentID.inl"
 
 namespace GameCore::GameSummary {
 

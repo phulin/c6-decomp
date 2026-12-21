@@ -1,3 +1,4 @@
+#include "GameCore/Player/ComponentID.inl"
 #include "FAutoVariableAccess.inl"
 #include "FAutoVariableDestructor.inl"
 #include "FixedPointT.inl"

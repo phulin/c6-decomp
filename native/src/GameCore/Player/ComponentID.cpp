@@ -34,10 +34,6 @@ uint64 ComponentID::GetBits() const {
 // Linux XP2 RVA 0x1fe6b70
 GameCore::PlayerTypes ComponentID::GetOwner() const { return PlayerTypes{m_eOwner}; }
 
-// Linux XP2 RVA 0x1ff8e80
-ComponentID::ComponentID(const GameCore::Player::ComponentID & rhs)
-    : m_eOwner(rhs.m_eOwner), m_eType(rhs.m_eType), m_nID(rhs.m_nID) {}
-
 // Linux XP2 RVA 0x2003840
 void ComponentID::Reset() {
     m_eOwner = -1;

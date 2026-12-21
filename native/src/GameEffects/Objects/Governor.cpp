@@ -1,3 +1,4 @@
+#include "GameCore/Player/ComponentID.inl"
 #include "GameEffects/Logging/Functions.hpp"
 #include "Types/Functions.hpp"
 #include "Types/guid_t.hpp"

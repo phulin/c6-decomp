@@ -1,3 +1,4 @@
+#include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Lua/IMapTerrainManager.hpp"
 #include "GameCore/Game/Climate/Manager.hpp"
 #include "GameCore/Map/Terrain/Manager.hpp"

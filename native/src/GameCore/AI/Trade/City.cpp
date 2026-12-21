@@ -1,3 +1,4 @@
+#include "GameCore/Player/ComponentID.inl"
 #include "GameCore/AI/Trade/City.hpp"
 #include "AutoVariableString.hpp"
 #include "GameCore/AI/Targets.hpp"

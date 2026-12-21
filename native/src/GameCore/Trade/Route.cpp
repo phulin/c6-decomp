@@ -1,3 +1,4 @@
+#include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Trade/Route.hpp"
 #include "FixedPointT.inl"
 #include "AutoVariableString.hpp"

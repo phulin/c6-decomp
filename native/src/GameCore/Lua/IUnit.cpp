@@ -1,3 +1,4 @@
+#include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Lua/IUnit.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Formation/Instance.hpp"

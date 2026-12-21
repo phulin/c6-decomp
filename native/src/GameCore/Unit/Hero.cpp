@@ -1,3 +1,4 @@
+#include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Unit/Hero.hpp"
 #include "GameCore/ParentPtr.inl"
 #include "FAutoVariableAccess.inl"

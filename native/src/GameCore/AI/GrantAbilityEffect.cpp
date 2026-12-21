@@ -1,3 +1,4 @@
+#include "GameCore/Player/ComponentID.inl"
 #include "GameCore/AI/GrantAbilityEffect.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/AI/AiMapChange.hpp"
