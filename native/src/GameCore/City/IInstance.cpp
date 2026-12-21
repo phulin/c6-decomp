@@ -1,6 +1,10 @@
 #include "GameCore/Map/Instance.hpp"
 #include "FAutoVariableAccess.inl"
 #include "FAutoVariableDestructor.inl"
+#include "FAutoVariableConstructor.inl"
+#include "FAutoArchiveClassContainer.inl"
+#include "AutoVariableString.hpp"
+#include "AutoVariable/Functions.hpp"
 #include "GameCore/Map/Functions.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"
@@ -15,6 +19,23 @@ void GameCore::City::IInstance::InitializePostLoad() {
 }
 
 namespace GameCore::City {
+
+// Linux XP2 RVA 0x288cb70
+IInstance::IInstance()
+    : m_syncArchive(*this, "City", AutoVariable::GetSyncManager()),
+      m_id("m_id", m_syncArchive, uint(-1), false),
+      m_kLocation("m_kLocation", m_syncArchive),
+      m_eOwner("m_eOwner", m_syncArchive),
+      m_eOriginalOwner("m_eOriginalOwner", m_syncArchive),
+      m_kAttributes("m_kAttributes", m_syncArchive),
+      m_kProperties("m_kProperties", m_syncArchive) {}
+
+// Linux XP2 RVA 0x288ce40
+void IInstance::Initialize(const IInitializationParameters&) {
+    m_kLocation.edit().SetInvalid();
+    m_kProperties.edit().Clear(nullptr);
+    m_kAttributes.edit().Clear(nullptr);
+}
 
 // Linux XP2 RVA 0x1fe2720
 uint IInstance::GetID() const {
