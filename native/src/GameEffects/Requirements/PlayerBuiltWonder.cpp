@@ -47,8 +47,8 @@ bool PlayerBuiltWonder::OnInitialize(const GameEffects::RequirementParameters& p
     auto& gameEvents = parameters.GameEffects.GetSignals();
     m_OnBuildingConstructedHandle = gameEvents.OnBuildingConstructed.Subscribe(
         // Linux XP2 RVA 0x2400070
-        [this](GameCore::City::Instance* city, GameCore::BuildingTypes building, int count, bool) {
-            if (city && static_cast<char>(count) &&
+        [this](GameCore::City::Instance* city, GameCore::BuildingTypes building, int, bool original) {
+            if (city && original &&
                 GameCore::Definitions::GetBuildingDefinitions().At(static_cast<unsigned>(building))->IsIsWonder())
                 OnBuildingCompleted(city, building, false);
         });
