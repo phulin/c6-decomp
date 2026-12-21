@@ -38,9 +38,8 @@ bool MajorOpposingPlayers::GetItems(ModifierObjectReferenceList& items) {
     items.reserve(players.size());
     for (const auto* player : players) {
         const auto team = player->GetTeam();
-        if (team == m_eTeam) continue;
-        if (!player->IsAlive()) continue;
-        items.push_back(MakeObject(player));
+        if (player->IsAlive() && team != m_eTeam)
+            items.emplace_back(MakeObject(player));
     }
     return true;
 }
@@ -55,12 +54,14 @@ bool MajorOpposingPlayers::OnInitialize(const CollectionParameters& parameters) 
     auto& signals = parameters.GameEffects.GetSignals();
     m_OnPlayerRemovedFromGameEventHandle = signals.OnPlayerDestroyed.Subscribe(
         // Linux XP2 RVA 0x23fad10
-        [this](GameCore::Player::Instance* player) {
-            if (player->IsMajor() && player->GetTeam() != m_eTeam) RemoveItem(MakeObject(player));
+        [this](const GameCore::Player::Instance* player) {
+            if (player->IsMajor() && player->GetTeam() != m_eTeam)
+                SimpleCollection::RemoveItem(MakeObject(player));
         });
     // Linux XP2 RVA 0x23fae50
     auto added = [this](const GameCore::Player::Instance* player) {
-        if (player->IsMajor() && player->GetTeam() != m_eTeam) AddItem(MakeObject(player));
+        if (player->IsMajor() && player->GetTeam() != m_eTeam)
+            SimpleCollection::AddItem(MakeObject(player));
     };
     m_OnPlayerAddedToGameEventHandle = signals.OnPlayerInitialized.Subscribe(added);
     m_OnPlayerRevivedEventHandle = signals.OnPlayerRevived.Subscribe(added);
