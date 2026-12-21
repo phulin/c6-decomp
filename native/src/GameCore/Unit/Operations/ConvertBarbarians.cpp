@@ -1,5 +1,21 @@
 #include "GameCore/Unit/Operations/ConvertBarbarians.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
+#include "GameCore/Unit/Operations/Node.hpp"
+#include "GameCore/Unit/Operations/StartData.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Map/UnitContainer.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/UnitID.hpp"
+#include "GameCore/Player/Units.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Manager.hpp"
+#include "GameCore/Unit/Religion.hpp"
 #include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations {
@@ -24,6 +40,111 @@ UnitOperationTypes ConvertBarbarians::GetOperationType() {
 // Linux XP2 RVA 0x2d9b320
 ConvertBarbarians::ConvertBarbarians() {
     m_uiOperationTypeHash = GetOperationHash();
+}
+
+// Linux XP2 RVA 0x2d9b350
+bool ConvertBarbarians::CanStart(const Unit::Instance * pkUnit, const Operation &,
+                                 const Map::Plot::Instance *, bool bIsExclusionTest,
+                                 ResultsType *) const {
+    const auto * map = Context::Globals::GetMap();
+    if (pkUnit->GetReligion().GetSpreadCharges() <= 0) return false;
+    if (!pkUnit->GetReligion().IsConvertsBarbarians()) return false;
+    const bool canMove = pkUnit->CanMove();
+    if (!canMove) return canMove;
+    if (bIsExclusionTest) return canMove;
+
+    for (int direction = 0; direction < 6; ++direction) {
+        const auto * plot = map->GetAdjacentPlot(pkUnit->GetLocation(),
+            static_cast<DirectionTypes>(direction));
+        if (!plot) continue;
+
+        const auto & units = Context::Globals::GetMap()->GetUnits().GetUnits(
+            plot->GetLocation(), 0u);
+        auto unit = units.begin();
+        if (unit != units.end()) {
+            do {
+                if (Context::Globals::GetPlayer(unit->GetOwner()).IsBarbarian()) return true;
+                ++unit;
+            } while (unit != units.end());
+        }
+    }
+
+    const auto & units = Context::Globals::GetMap()->GetUnits().GetUnits(
+        pkUnit->GetLocation(), 0u);
+    auto unit = units.begin();
+    if (unit != units.end()) {
+        do {
+            if (Context::Globals::GetPlayer(unit->GetOwner()).IsBarbarian()) return true;
+            ++unit;
+        } while (unit != units.end());
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2d9b500
+void ConvertBarbarians::Start(Unit::Instance * pkUnit, const Node &,
+                              StartData & kCallerData) {
+    const auto * map = Context::Globals::GetMap();
+    if (Context::Globals::ObserverCanSeePlayer(pkUnit->GetOwner())) {
+        Reporting::Event::Send(Reporting::Event::Type(0xb6b48d9cu),
+            pkUnit->GetX(), pkUnit->GetY());
+    }
+
+    auto & player = Context::Globals::GetPlayer(pkUnit->GetOwner());
+    Reporting::Event::Send(Reporting::Event::Type(0x3d4006f2u, GetHash()),
+        pkUnit->GetComponentID(), 0);
+    if (Context::Globals::GetLocalPlayerVisibility().IsVisible(pkUnit)) {
+        Reporting::Event::Send(Reporting::Event::Type(0x981a9186u, 0x70d07fdeu),
+            pkUnit->GetComponentID());
+    }
+
+    eastl::vector<Player::ComponentID> converted;
+    for (int direction = 0; direction < 6; ++direction) {
+        const auto * plot = map->GetAdjacentPlot(pkUnit->GetLocation(),
+            static_cast<DirectionTypes>(direction));
+        if (!plot) continue;
+
+        const auto & units = Context::Globals::GetMap()->GetUnits().GetUnits(
+            plot->GetLocation(), 0u);
+        for (auto unit = units.begin(); unit != units.end(); ++unit) {
+            if (!Context::Globals::GetPlayer(unit->GetOwner()).IsBarbarian()) continue;
+            Player::ComponentID convertedUnit;
+            convertedUnit.SetID(unit->GetID());
+            convertedUnit.SetPlayer(unit->GetOwner());
+            converted.push_back(convertedUnit);
+        }
+    }
+
+    const auto & units = Context::Globals::GetMap()->GetUnits().GetUnits(
+        pkUnit->GetLocation(), 0u);
+    auto unit = units.begin();
+    if (unit != units.end()) {
+        do {
+            if (Context::Globals::GetPlayer(unit->GetOwner()).IsBarbarian()) {
+                Player::ComponentID convertedUnit;
+                convertedUnit.SetID(unit->GetID());
+                convertedUnit.SetPlayer(unit->GetOwner());
+                converted.push_back(convertedUnit);
+            }
+            ++unit;
+        } while (unit != units.end());
+    }
+
+    for (auto & unit : converted) {
+        auto * convertedUnit = Context::Globals::GetPlayer(unit.GetPlayer()).GetUnits().Find(
+            unit.GetID());
+        Unit::Manager::Edit().ChangeOwner(convertedUnit, pkUnit->GetOwner(), false, true, nullptr);
+    }
+
+    pkUnit->EditReligion().ChangeSpreadCharges(-1);
+    if (pkUnit->GetReligion().GetSpreadCharges() > 0) {
+        pkUnit->FinishMoves();
+    } else {
+        Reporting::Event::Send(Reporting::Event::Type(0xc1300ee7u),
+            pkUnit->GetComponentID(), 0);
+        player.EditUnits().DelayedDestroy(pkUnit);
+    }
+    kCallerData.bAction = true;
 }
 
 } // namespace GameCore::Unit::Operations
