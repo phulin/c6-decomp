@@ -1,6 +1,8 @@
 #include "GameCore/ParentPtr.inl"
 #include "FAutoVariableAccess.inl"
 #include "FAutoVariableDestructor.inl"
+#include "FAutoVariableConstructor.inl"
+#include "FAutoArchiveClassContainer.inl"
 #include "GameCore/Player/Congress.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "AutoVariableString.hpp"

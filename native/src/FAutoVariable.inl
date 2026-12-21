@@ -2,17 +2,7 @@
 
 #include "FAutoVariableAccess.inl"
 #include "FAutoVariableDestructor.inl"
-
-// Linux XP2 RVA 0x2b32fc0
-template<class T, class Owner>
-FAutoVariable<T, Owner>::FAutoVariable(const AutoVariableString& name, FAutoArchive& owner)
-    : FAutoVariableBase(name, owner), m_owner(&owner), m_value() {}
-
-// Linux XP2 RVA 0x2b33030
-template<class T, class Owner>
-FAutoVariable<T, Owner>::FAutoVariable(
-    const AutoVariableString& name, FAutoArchive& owner, T&& value, bool track)
-    : FAutoVariableBase(name, owner, track), m_owner(&owner), m_value(std::move(value)) {}
+#include "FAutoVariableConstructor.inl"
 
 // Linux XP2 RVA 0x2b3f2e0
 template<class T, class Owner>
