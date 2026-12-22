@@ -88,7 +88,7 @@ def add_functions(tree, rows, ident, header, qualify):
 
 def stream_friends(tree, rows, evidence):
     """Only grant the exact operators observed accessing nonpublic members."""
-    functions = {hex(a): row for row in rows if row.get("header") and row["namespace"] in ("Serialization", "")
+    functions = {hex(a): row for row in rows if row.get("header")
                  for a in row["rvas"]}
     friends = defaultdict(list)
     for line in evidence:
@@ -109,14 +109,14 @@ def stream_friends(tree, rows, evidence):
         tree.problems.append(dict(name=owner, reason="inferred stream operator friendship",
                                   witness=address, members=members.split(",")))
         tree.use(owner, stream, False)
-        if not row["namespace"] and "::" in owner:
-            raise ValueError(f"global stream operator needs a global owner at {address}")
+        if row["namespace"] not in ("Serialization", owner.rpartition("::")[0]):
+            raise ValueError(f"stream operator outside owner namespace for {owner} at {address}")
         friends[owner].append((row["namespace"], op, args))
     for owner, overloads in friends.items():
         declarations = []
         grants = []
         for namespace, op, (result, value) in overloads:
-            if not namespace:
+            if namespace != "Serialization":
                 grants.append(f"    friend ::{result} {op}(::{result}, {value});")
                 continue
             declarations.append(f"{result} {op}({result}, {value});")

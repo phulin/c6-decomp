@@ -95,3 +95,9 @@ class FreeFunctionsTest(unittest.TestCase):
             friends = [line for line in header.splitlines() if "friend " in line
                        and f"std::shared_ptr<GameEffects::Objects::{name}>" in line]
             self.assertEqual({line.split("::operator")[1][:2] for line in friends}, operators)
+
+    @unittest.skipUnless((OUT / "free-functions.jsonl").exists(), "requires XP2 DWARF index")
+    def test_configuration_game_input_friend(self):
+        header = (OUT / "include/GameCore/Configuration/Game/Instance.hpp").read_text()
+        self.assertIn("friend ::Serialization::IStream & operator>>(::Serialization::IStream &, "
+                      "GameCore::Configuration::Game::Instance &);", header)
