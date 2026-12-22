@@ -611,7 +611,7 @@ void Manager::CalculateOriginYieldsFromModifiers(Player::CityID originCity,
         const City::Trade & destinationCityTrade = pDestinationCity->GetTrade();
 
         const auto initDestinationCityNumDistricts = [pDestinationCity]() {
-            return pDestinationCity->GetDistricts().GetNumDistricts(false, true, false, true, false);
+            return pDestinationCity->GetDistricts().GetNumDistricts(true, true, false, true, false);
         };
         const auto initDestinationCityNumLocalStrategicResources = [pDestinationCity]() {
             return pDestinationCity->GetResources().CountLocalResources(
@@ -622,7 +622,7 @@ void Manager::CalculateOriginYieldsFromModifiers(Player::CityID originCity,
                 ResourceClassTypes::RESOURCECLASS_LUXURY);
         };
         const auto initOriginCityNumDistricts = [pOriginCity]() {
-            return pOriginCity->GetDistricts().GetNumDistricts(false, true, false, true, false);
+            return pOriginCity->GetDistricts().GetNumDistricts(true, true, false, true, false);
         };
         const auto initOriginCityNumLocalBonusResources = [pOriginCity]() {
             return pOriginCity->GetResources().CountLocalResources(

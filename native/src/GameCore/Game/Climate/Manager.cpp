@@ -644,7 +644,8 @@ bool Manager::FindRequiredTilesAroundPlot(
     eastl::vector<int, eastl::allocator> aRingTiles;
     auto fProcessOuterTile = [&aOuterEligibility, &aRingTiles, &f_ValidateSingleTile](
         const GameCore::Map::Plot::Instance * pkCandidatePlot) {
-        aOuterEligibility.push_back(f_ValidateSingleTile(pkCandidatePlot));
+        const bool bEligible = f_ValidateSingleTile(pkCandidatePlot);
+        aOuterEligibility.push_back(bEligible);
         aRingTiles.push_back(pkCandidatePlot->GetIndex());
     };
     pkMap->IterateRingClockwise(pkPlot, iRadius, fProcessOuterTile);
