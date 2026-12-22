@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <cstring>
 #include "FixedPointT.inl"
 #include "Types/Vector.inl"
@@ -88,7 +89,10 @@
 #include "GameCore/AI/BehaviorTree/UseScriptedCommand.hpp"
 #include "GameCore/AI/BehaviorTree/WillUseNukesNode.hpp"
 #include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/AI/Control/Contract.hpp"
 #include "GameCore/AI/Control/Handle.hpp"
+#include "GameCore/AI/Control/Instance.hpp"
+#include "GameCore/AI/Control/Manager.hpp"
 #include "GameCore/AI/Military.hpp"
 #include "GameCore/AI/Operation/Operation.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
@@ -97,6 +101,7 @@
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
 #include "RecycledIDContainer.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
@@ -193,6 +198,35 @@ Operation::Operation* BehaviorTree::EditOperation() {
     return m_treeManager->GetOwner()->GetMilitaryAI().EditOperation(m_operationId.get());
 }
 
+// Linux XP2 RVA 0x26b5c20
+void BehaviorTree::SynchronizeDefinitions(FAutoVariableBase* nodeDefs) {
+    const Player::ComponentID id(nodeDefs->GetOwnerID());
+    const PlayerTypes owner = id.GetPlayer();
+    auto& manager = Player::Manager::GetInstance().GetPlayer(owner).GetBehaviorTreeManager();
+    if (auto* tree = manager.FindById(id.GetID())) tree->SyncDefsToBlackboard();
+}
+
+// Linux XP2 RVA 0x26b64b0
+void BehaviorTree::AddToAiControl(Player::Instance& player, Control::ControlPriority priority) {
+    if (auto* controller = player.GetAiControlManager().CreateController(&m_callbacks)) {
+        controller->SetRunPriority(priority);
+        m_controlId = controller->GetID();
+    }
+    m_requestPriority = priority;
+}
+
+// Linux XP2 RVA 0x26b6f50
+bool BehaviorTree::CheckForDestroy(Control::ControlPriority priority) {
+    if (m_requestPriority.get() != priority) return false;
+    if (m_markForDestroy.get() ||
+        (m_isTemporary.get() && GetActionState() != ACTION_STATE::BT_RUNNING &&
+         GetActionState() != ACTION_STATE::BT_READY)) {
+        m_treeManager->DestroyTree(m_treeId.get(), m_operationId.get());
+        return true;
+    }
+    return false;
+}
+
 // Linux XP2 RVA 0x26b6fb0
 int BehaviorTree::CreateChildTree(const ::String::Basic & treeName, const char * tags) {
     return -1;
@@ -232,6 +266,49 @@ void BehaviorTree::AssignOperation(GameCore::AI::Operation::Operation * operatio
 // Linux XP2 RVA 0x26b7060
 void BehaviorTree::ManageContract(GameCore::AI::Control::Handle & contract) {
     m_managedContracts.edit().push_back(contract);
+}
+
+// Linux XP2 RVA 0x26b7080
+Control::Handle BehaviorTree::GetContract(IDType id) {
+    for (const auto& contract : m_managedContracts.get())
+        if (contract->GetId() == id) return contract;
+    return {};
+}
+
+// Linux XP2 RVA 0x26b7110
+const Control::Handle BehaviorTree::GetContract(IDType id) const {
+    for (const auto& contract : m_managedContracts.get())
+        if (contract->GetId() == id) return contract;
+    return {};
+}
+
+// Linux XP2 RVA 0x26b71a0
+void BehaviorTree::RemoveContract(IDType id) {
+    m_managedContracts.edit().erase(
+        std::remove_if(m_managedContracts.edit().begin(), m_managedContracts.edit().end(),
+                       [&id](const Control::Handle& contract) { return contract->GetId() == id; }),
+        m_managedContracts.edit().end());
+}
+
+// Linux XP2 RVA 0x26b7760
+const ::String::Basic& BehaviorTree::GetTreeName() const {
+    return m_name.get();
+}
+
+// Linux XP2 RVA 0x26b8400
+ACTION_STATE BehaviorTree::GetActionState() const {
+    if (m_numNodes.get()) return m_actionStates.get()[0];
+    return ACTION_STATE::BT_ERROR;
+}
+
+// Linux XP2 RVA 0x26d72c0
+GameCore::FixedPoint BehaviorTree::GetPresentValue() const {
+    return m_presentValue.get();
+}
+
+// Linux XP2 RVA 0x26e5860
+bool BehaviorTree::IsInitialized() const {
+    return m_numNodes.get() != 0;
 }
 
 // Linux XP2 RVA 0x26b7460
