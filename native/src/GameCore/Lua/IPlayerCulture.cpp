@@ -194,9 +194,9 @@ int32 IPlayerCulture::lSetProgressingCivic(lua_State* L) {
         Utility::NumberOrHashArray kArray;
         Utility::GetNumberOrHashArray(L, 2, kArray);
         if (kArray.size()) {
-            using CivicQueue = GameCore::Utilities::Queue<GameCore::CivicTypes, 4>;
-            CivicQueue kQueue(reinterpret_cast<const GameCore::CivicTypes*>(kArray.data()),
-                static_cast<uint>(kArray.size()));
+            // Lua supplies integers. Convert each value before the queue reads it as an enum.
+            Player::Culture::CivicQueue kQueue;
+            for (int value : kArray) kQueue.PushBack(static_cast<CivicTypes>(value));
             Player::Culture::InsertMode eInsertMode = Player::Culture::EXCLUSIVE;
             if (lua_gettop(L) >= 3)
                 eInsertMode = static_cast<Player::Culture::InsertMode>(lua_tointeger(L, 3));
