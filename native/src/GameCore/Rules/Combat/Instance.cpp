@@ -46,6 +46,9 @@
 #include "GameCore/Unit/Instance.hpp"
 #include "Localization/Functions.hpp"
 #include "GameEffects/Instance.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IModifier.hpp"
+#include "GameEffects/IPlayerInterface.hpp"
 #include "GameEffects/ProposedCombat.hpp"
 #include "Serialization/IStream.inl"
 #include "Serialization/OStream.hpp"
@@ -766,6 +769,118 @@ FixedPoint Instance::GetDefenseStrengthModifier(
     const unsigned int handle = combatProposals.ProposeCombat(combat);
     FixedPoint modifier = GetDefenseStrengthModifier(
         pkDefender, eDefenseType, pkAttacker, eCombatType, handle, pkResults, eMemberType);
+    combatProposals.ForgetCombat(handle);
+    return modifier;
+}
+
+// Linux XP2 RVA 0x2bdd250
+FixedPoint Instance::GetDefenseStrengthModifier(
+    const District::Instance* pkDefender,
+    DefenseTypes,
+    const Unit::Instance* pkAttacker,
+    CombatTypes eCombatType,
+    GameEffects::CombatProposals::Handle handle,
+    ::GameCore::Combat::Results* pkResults,
+    ::GameCore::Combat::CombatMemberTypes eMemberType) {
+    FixedPoint xBonus(0);
+    if (pkDefender->GetMaxDamage(DefenseTypes::DISTRICT_DEFENSE_GARRISON) == 0) {
+        return xBonus;
+    }
+    const int iPercentDamaged = pkDefender->GetDamage(
+        DefenseTypes::DISTRICT_DEFENSE_GARRISON) * 100 /
+        pkDefender->GetMaxDamage(DefenseTypes::DISTRICT_DEFENSE_GARRISON);
+    const Unit::Instance* pkDefendingUnit = pkDefender->GetGarrisonedUnit();
+    int iStrengthReductionForDamageMod = 0;
+    if (pkDefendingUnit) {
+        iStrengthReductionForDamageMod =
+            pkDefendingUnit->GetCombatModifiers().GetStrengthReductionForDamageModifier();
+    }
+    FixedPoint xPenalty = FixedPoint(0) - GetDistrictStrengthReductionForDamage(
+        iPercentDamaged, iStrengthReductionForDamageMod, pkResults);
+    if (xPenalty.Round() < 0 && pkResults) {
+        Localization::String szString = Localization::Lookup(
+            "LOC_COMBAT_PREVIEW_DAMAGED_DISTRICT_DESC");
+        szString << xPenalty.Round();
+        pkResults->AddPreviewText(eMemberType,
+                                  ::GameCore::Combat::Member::HEALTH, szString);
+    }
+
+    const Map::Plot::Instance* pkDefensePlot = pkDefender->GetPlot();
+    const Map::Plot::Instance* pkAttackPlot = pkAttacker->GetPlot();
+    xBonus += GetTerrainBonus(pkDefensePlot, pkAttackPlot, pkAttacker,
+                              eCombatType, pkResults);
+
+    const PlayerTypes defenderID = pkDefender->GetOwner();
+    GameCore::Game::Instance* pInstance = Context::Globals::GetGame();
+    GameEffects::Instance* gameEffects = pInstance->GetGameEffects();
+    GameEffects::CombatProposals& combatProposals = gameEffects->GetCombatProposals();
+    const GameEffects::ProposedCombat* combatReference =
+        combatProposals.GetCombatInfo(handle);
+    if (combatReference) {
+        xBonus += FixedPoint(combatReference->DefenderStrengthModifier);
+        if (pkResults) {
+            GameEffects::ModifierReferenceList modifiers = combatProposals.GetModifiers(handle);
+            for (std::shared_ptr<GameEffects::IModifier>& mod : modifiers) {
+                GameEffects::ModifierObjectReference owner = mod->GetOwner();
+                if (owner) {
+                    GameEffects::IPlayerInterface* playerInterface =
+                        owner->QueryInterface<GameEffects::IPlayerInterface>();
+                    if (playerInterface &&
+                        playerInterface->GetPlayer()->GetID() == defenderID) {
+                        Localization::String szString =
+                            gameEffects->GetTextProvider().GetTextByContext(
+                                mod, "Preview", owner);
+                        pkResults->AddPreviewText(eMemberType,
+                                                  ::GameCore::Combat::Member::MODIFIER,
+                                                  szString);
+                    }
+                }
+            }
+        }
+    }
+    return xBonus + xPenalty;
+}
+
+// Linux XP2 RVA 0x2bde430
+FixedPoint Instance::GetAttackStrengthModifier(
+    const Unit::Instance* pkAttacker,
+    const PlotCoord& kFromLocation,
+    const Unit::Instance* pkDefender,
+    CombatTypes eCombatType,
+    ::GameCore::Combat::Results* pkResults,
+    bool bShowDamage) {
+    const Map::Instance* pkMap = Context::Globals::GetMap();
+    GameCore::Game::Instance* pInstance = Context::Globals::GetGame();
+    GameEffects::Instance* gameEffects = pInstance->GetGameEffects();
+    GameEffects::CombatProposals& combatProposals = gameEffects->GetCombatProposals();
+    GameEffects::ProposedCombat combat(
+        pkAttacker, pkDefender, pkMap->GetPlot(kFromLocation), eCombatType);
+    const unsigned int handle = combatProposals.ProposeCombat(combat);
+    FixedPoint modifier = GetAttackStrengthModifier(
+        pkAttacker, kFromLocation, pkDefender, eCombatType, handle, pkResults, bShowDamage);
+    combatProposals.ForgetCombat(handle);
+    return modifier;
+}
+
+// Linux XP2 RVA 0x2bdf470
+FixedPoint Instance::GetAttackStrengthModifier(
+    const Unit::Instance* pkAttacker,
+    const PlotCoord& kFromLocation,
+    const District::Instance* pkDefender,
+    DefenseTypes eDefenseType,
+    CombatTypes eCombatType,
+    ::GameCore::Combat::Results* pkResults,
+    bool bShowDamage) {
+    const Map::Instance* pkMap = Context::Globals::GetMap();
+    GameCore::Game::Instance* pInstance = Context::Globals::GetGame();
+    GameEffects::Instance* gameEffects = pInstance->GetGameEffects();
+    GameEffects::CombatProposals& combatProposals = gameEffects->GetCombatProposals();
+    GameEffects::ProposedCombat combat(
+        pkAttacker, pkDefender, pkMap->GetPlot(kFromLocation), eCombatType);
+    const unsigned int handle = combatProposals.ProposeCombat(combat);
+    FixedPoint modifier = GetAttackStrengthModifier(
+        pkAttacker, kFromLocation, pkDefender, eDefenseType, eCombatType,
+        handle, pkResults, bShowDamage);
     combatProposals.ForgetCombat(handle);
     return modifier;
 }
