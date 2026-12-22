@@ -1,11 +1,55 @@
 #include "GameCore/Unit/CombatModifiers.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+
+#include <algorithm>
+#include <cstdint>
 
 namespace GameCore::Unit {
 
 // Linux XP2 RVA 0x2c2c000
 void CombatModifiers::Reset() {
-    *this = {};
+    m_iPerLuxuryAttackModifier = 0;
+    m_iPlunderYieldModifier = 0;
+    m_iRaidBonus = 0;
+    m_iPostCombatHeal = 0;
+    m_iVersusBarbarians = 0;
+    m_iFriendlyTerritoryCombatMod = 0;
+    m_iFlankingBonusModifier = 0;
+    m_iSupportBonusModifier = 0;
+    m_bBypassWalls = false;
+    m_bEnableWallAttack = false;
+    m_bCannotAttack = false;
+    m_bAdvancedPillaging = false;
+    m_bBypassCombatUnits = false;
+    m_bConductRaid = false;
+    m_bNoReductionForDamage = false;
+    m_bCaptureCombatUnits = false;
     m_eCapturedCombatUnitType = UnitTypes::NO_UNIT;
+    m_iBonusAttacks = 0;
+    m_bCanForceRetreat = false;
+    m_bIgnoreRangedVsDistrictPenalty = false;
+    m_bFightWhileEmbarked = false;
+    m_iCombatStrengthModifier = 0;
+    m_iRangedStrengthModifier = 0;
+    m_iBombardStrengthModifier = 0;
+    m_iAntiAirStrengthModifier = 0;
+    m_iNumberHolyCitiesCombatModifier = 0;
+    m_iNumberMilitaryPoliciesCombatModifier = 0;
+    m_iNumberNeighborCombatBonus = 0;
+    m_iDirectLoyaltyDamage = 0;
+    m_iCombatBonusAgainstDistrict = 0;
+    m_iWMDBlastResistance = 0;
+    m_iWMDFalloutResistance = 0;
+    m_iWaterDamageResistance = 0;
+    m_iNumberAlliesCombatModifier = 0;
+    m_iStrengthReductionInsufficientFuel = 0;
+    m_iPerUnusedMovementCombatModifier = 0;
+    m_iAdvancedCoastalRaid = 0;
+    m_iStrengthReductionForDamageModifier = 0;
+    m_iHigherDiploVizCombatMod = 0;
+    m_iEachDiploVizCombatMod = 0;
+    m_iAdjacentLevyCombatModifier = 0;
 }
 
 } // namespace GameCore::Unit
@@ -109,6 +153,11 @@ void GameCore::Unit::CombatModifiers::SetNoReductionForDamage(bool value) { this
 // Linux XP2 RVA 0x28e07a0
 int GameCore::Unit::CombatModifiers::GetStrengthReductionForDamageModifier() const { return m_iStrengthReductionForDamageModifier; }
 
+// Linux XP2 RVA 0x2423120
+void GameCore::Unit::CombatModifiers::ChangeStrengthReductionForDamageModifier(int iDelta) {
+    m_iStrengthReductionForDamageModifier = std::clamp(m_iStrengthReductionForDamageModifier + iDelta, 0, 100);
+}
+
 // Linux XP2 RVA 0x28e0810
 bool GameCore::Unit::CombatModifiers::CanForceRetreat() const { return m_bCanForceRetreat; }
 
@@ -127,8 +176,18 @@ void GameCore::Unit::CombatModifiers::SetCapturedCombatUnitType(GameCore::UnitTy
 // Linux XP2 RVA 0x2be23e0
 int GameCore::Unit::CombatModifiers::GetHigherDiploVizCombatModifier() const { return m_iHigherDiploVizCombatMod; }
 
+// Linux XP2 RVA 0x2428f30
+void GameCore::Unit::CombatModifiers::ChangeHigherDiploVizCombatModifier(int iDelta) {
+    m_iHigherDiploVizCombatMod = std::clamp(m_iHigherDiploVizCombatMod + iDelta, 0, 100);
+}
+
 // Linux XP2 RVA 0x2be23d0
 int GameCore::Unit::CombatModifiers::GetEachDiploVizCombatModifier() const { return m_iEachDiploVizCombatMod; }
+
+// Linux XP2 RVA 0x2428f50
+void GameCore::Unit::CombatModifiers::ChangeEachDiploVizCombatModifier(int iDelta) {
+    m_iEachDiploVizCombatMod = std::clamp(m_iEachDiploVizCombatMod + iDelta, 0, 100);
+}
 
 // Linux XP2 RVA 0x2be2400
 int GameCore::Unit::CombatModifiers::GetAdjacentLevyCombatModifier() const { return m_iAdjacentLevyCombatModifier; }
@@ -153,6 +212,9 @@ int GameCore::Unit::CombatModifiers::GetPerUnusedMovementCombatModifier() const 
 
 // Linux XP2 RVA 0x242cf90
 void GameCore::Unit::CombatModifiers::ChangePerUnusedMovementCombatModifier(int value) { this->m_iPerUnusedMovementCombatModifier += value; }
+
+// Linux XP2 RVA 0x2be25a0
+bool GameCore::Unit::CombatModifiers::GetAdvancedCoastalRaid() const { return m_iAdvancedCoastalRaid > 0; }
 
 // Linux XP2 RVA 0x242cdd0
 void GameCore::Unit::CombatModifiers::ChangeAdvancedCoastalRaid(int value) { this->m_iAdvancedCoastalRaid += value; }
@@ -213,6 +275,14 @@ void GameCore::Unit::CombatModifiers::SetFightWhileEmbarked(bool value) { this->
 
 // Linux XP2 RVA 0x2d914c0
 int GameCore::Unit::CombatModifiers::GetDirectLoyaltyDamage() const { return m_iDirectLoyaltyDamage; }
+
+// Linux XP2 RVA 0x2428f80
+void GameCore::Unit::CombatModifiers::ChangeDirectLoyaltyDamage(int iDelta) {
+    m_iDirectLoyaltyDamage = static_cast<int>(static_cast<std::uint32_t>(m_iDirectLoyaltyDamage) + static_cast<std::uint32_t>(iDelta));
+    const int maximum = GameCore::Context::Globals::GetParameters()->UNIT_MAX_DIRECT_LOYALTY_DAMAGE();
+    m_iDirectLoyaltyDamage = m_iDirectLoyaltyDamage < 0 ? 0 :
+        (m_iDirectLoyaltyDamage <= maximum ? m_iDirectLoyaltyDamage : maximum);
+}
 
 // Linux XP2 RVA 0x2c2c4d0
 int GameCore::Unit::CombatModifiers::GetCombatStrengthModifier() const { return m_iCombatStrengthModifier; }
