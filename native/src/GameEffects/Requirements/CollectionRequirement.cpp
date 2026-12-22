@@ -1,19 +1,125 @@
 #include "GameEffects/Requirements/CollectionRequirement.hpp"
 #include "FixedPointT.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/CollectionParameters.hpp"
+#include "GameEffects/IModifierCollectionFactory.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IRequirementSet.hpp"
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/RequirementParameters.hpp"
+#include "GameEffects/RequirementSystem.hpp"
+#include "GameEffects/Registry.hpp"
+#include "GameEffects/Registry.inl"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameCore/Utilities/Functions.hpp"
 #include "GameEffects/Memory/Allocator.inl"
 #include "GameEffects/IModifierCollection.hpp"
+
+#include <algorithm>
+#include <iterator>
+#include <memory>
+#include <utility>
 
 namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x23397d0
 bool CollectionRequirement::CollectionRequirement_OnInitialize(const GameEffects::RequirementParameters &) { return true; }
+
+// Linux XP2 RVA 0x23397e0
+bool CollectionRequirement::OnInitialize(const GameEffects::RequirementParameters& parameters) {
+    m_GameEffects = &parameters.GameEffects;
+
+    GameEffects::ArgumentProcessor arguments(parameters);
+    m_CollectionId = GameCore::Utilities::MakeHash(
+        arguments.GetStringValue("CollectionType", "").c_str());
+    m_RequirementSetId = arguments.GetStringValue("RequirementSetId", "");
+
+    auto& collectionFactories = GameEffects::Registry<GameEffects::IModifierCollectionFactory>::GetTypes();
+    auto collectionIt = std::find_if(collectionFactories.begin(), collectionFactories.end(),
+        // Linux XP2 RVA 0x23f99b0
+        [this](const std::unique_ptr<GameEffects::IModifierCollectionFactory>& candidate) {
+            return candidate->GetTypeId() == m_CollectionId;
+        });
+    if (collectionIt == collectionFactories.end()) return false;
+
+    {
+        GameEffects::CollectionParameters params(parameters.GameEffects, GetSubject());
+        m_Collection = (*collectionIt)->Create(params);
+    }
+    if (!m_Collection) return false;
+
+    m_OnCollectionUpdatedEventHandle = m_Collection->GetOnChanged().Subscribe(
+        // Linux XP2 RVA 0x23f9aa0
+        [this]() { OnCollectionUpdated(); });
+    m_OnCollectionItemsAddedOrRemovedHandle = m_Collection->GetOnItemsAddedOrRemoved().Subscribe(
+        // Linux XP2 RVA 0x23f9b80
+        [this](std::shared_ptr<GameEffects::IModifierObject>&, bool) { OnCollectionUpdated(); });
+
+    UpdateRequirements();
+    return CollectionRequirement_OnInitialize(parameters);
+}
+
+// Linux XP2 RVA 0x2339bc0
+void CollectionRequirement::UpdateRequirements() {
+    if (!m_Collection) return;
+
+    GameEffects::ModifierObjectReferenceList pending;
+    if (!m_Collection->Items(pending)) return;
+
+    auto it = m_CollectionItemRequirements.begin();
+    const auto itemEnd = m_CollectionItemRequirements.end();
+    for (; it != itemEnd; ++it) {
+        auto& item = *it;
+        const auto found = std::find(pending.begin(), pending.end(), std::get<0>(item));
+        if (found != pending.end()) {
+            pending.erase(found);
+            continue;
+        }
+
+        auto& requirementSet = std::get<1>(item);
+        if (requirementSet) {
+            requirementSet->GetOnStateChanged().Unsubscribe(std::get<2>(item));
+        }
+        std::get<1>(item) = std::shared_ptr<GameEffects::IRequirementSet>{};
+        std::get<0>(item) = std::shared_ptr<GameEffects::IModifierObject>{};
+    }
+
+    const auto end = std::remove_if(m_CollectionItemRequirements.begin(), m_CollectionItemRequirements.end(),
+        // Linux XP2 RVA 0x23f9b90
+        [](const Item& item) { return !std::get<0>(item); });
+    m_CollectionItemRequirements.erase(end, m_CollectionItemRequirements.end());
+
+    GameEffects::ModifierObjectReference owner = GetSubject();
+    auto& requirementSystem = m_GameEffects->GetRequirementSystem();
+    ItemList additions;
+    additions.reserve(pending.size());
+    std::weak_ptr<CollectionRequirement> weak =
+        std::static_pointer_cast<CollectionRequirement>(weak_from_this().lock());
+
+    for (auto object : pending) {
+        if (m_RequirementSetId.empty()) {
+            additions.emplace_back(object, nullptr, GameCore::Message::Handle());
+            continue;
+        }
+
+        auto requirementSet = requirementSystem.GetRequirementSet(owner, object, m_RequirementSetId);
+        if (!requirementSet) continue;
+
+        auto listener =
+            // Linux XP2 RVA 0x23f9cf0
+            [weak](const GameEffects::IRequirementSet*, GameEffects::RequirementState,
+                   GameEffects::RequirementState) {
+                if (auto self = weak.lock()) self->OnRequirementStateChanged();
+            };
+        auto handle = requirementSet->GetOnStateChanged().Subscribe(listener);
+        additions.emplace_back(object, requirementSet, std::move(handle));
+    }
+
+    m_CollectionItemRequirements.insert(m_CollectionItemRequirements.end(),
+        std::make_move_iterator(additions.begin()), std::make_move_iterator(additions.end()));
+}
 
 // Linux XP2 RVA 0x233a270
 void CollectionRequirement::OnCollectionUpdated() {
