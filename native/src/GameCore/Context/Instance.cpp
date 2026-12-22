@@ -43,7 +43,7 @@
 #include "GameCore/Game/Gossip/Manager.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Game/HeroesManager.hpp"
-#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Instance.inl"
 #include "GameCore/Game/NameManager.hpp"
 #include "GameCore/Game/Religion.hpp"
 #include "GameCore/Game/SecretSocietyManager.hpp"

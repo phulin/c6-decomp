@@ -10,7 +10,7 @@
 #include "GameCore/Interfaces/IEngineUtility1.hpp"
 #include "GameCore/Game/Processor.hpp"
 #include "GameCore/Phase/Processor.hpp"
-#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Instance.inl"
 #include "FAutoVariable.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/Analysis/Manager.hpp"
@@ -126,16 +126,6 @@ GameCore::Analysis::Manager & Instance::EditAnalysisManager() {
 // Linux XP2 RVA 0x2d7b4d0
 const GameCore::Random & Instance::GetSyncRandom() const {
     return m_kSyncRandom.get();
-}
-
-// Linux XP2 RVA 0x28e8af0
-GameCore::Random & Instance::GetSyncRandom() {
-    return m_kSyncRandom.edit();
-}
-
-// Linux XP2 RVA 0x2662460
-GameCore::Random & Instance::EditSyncRandom() {
-    return m_kSyncRandom.edit();
 }
 
 // Linux XP2 RVA 0x2661cb0

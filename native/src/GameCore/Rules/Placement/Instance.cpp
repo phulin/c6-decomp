@@ -226,9 +226,6 @@ namespace GameCore::Rules::Placement {
 
 static Instance* ms_pkInstance = nullptr;
 
-// Linux XP2 RVA 0x2889810
-Instance& GetInstance() { return Get(); }
-
 // Linux XP2 RVA 0x2bef060
 IInstance* Create() {
     if (!ms_pkInstance) {

@@ -45,7 +45,7 @@
 #include "GameCore/Rules/Combat/Instance.hpp"
 #include "GameCore/Rules/Diplomacy/Instance.hpp"
 #include "GameCore/Rules/Improvements/Instance.hpp"
-#include "GameCore/Rules/Placement/Functions.hpp"
+#include "GameCore/Rules/Placement/Functions.inl"
 #include "GameCore/Rules/Placement/Instance.hpp"
 #include "GameCore/Rules/Players/Functions.hpp"
 #include "GameCore/Rules/Players/Instance.hpp"

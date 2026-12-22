@@ -2,6 +2,7 @@
 
 #include "GameCore/Map/UnitContainer.hpp"
 #include "GameCore/PlotCoord.hpp"
+#include "GameCore/LayeredPlotCoord.hpp"
 
 namespace GameCore::Map {
 
@@ -13,6 +14,11 @@ inline const ComponentIDFixedVector& UnitContainer::GetUnits(const PlotCoord& p,
 // Linux XP2 RVA 0x2424230
 inline const ComponentIDFixedVector& UnitContainer::GetUnitsByIndex(const PlotCoord& p, int index) const {
     return GetUnitsByIndex(p.x, p.y, index);
+}
+
+// Linux XP2 RVA 0x21a3c30
+inline const GameCore::Map::ComponentIDFixedVector & UnitContainer::GetUnits(const GameCore::LayeredPlotCoord & kLayeredLocation) const {
+    return GetUnits(kLayeredLocation.x, kLayeredLocation.y, kLayeredLocation.hLayerID);
 }
 
 } // namespace GameCore::Map

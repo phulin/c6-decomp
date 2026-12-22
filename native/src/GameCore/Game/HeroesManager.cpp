@@ -83,7 +83,7 @@
 #include "GameCore/Unit/Archaeology.hpp"
 #include "GameCore/Unit/InitializationParameters.hpp"
 #include "GameCore/Unit/Hero.hpp"
-#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Instance.inl"
 #include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Unit/Placement.hpp"
 #include "GameCore/Unit/Operations/Fortify.hpp"

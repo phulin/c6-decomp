@@ -8,7 +8,7 @@
 #include "FAutoVariableConstructor.inl"
 #include "FAutoVariableDestructor.inl"
 #include "AutoVariableString.hpp"
-#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Instance.inl"
 #include "GameCore/Player/UnitID.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.hpp"
@@ -242,11 +242,6 @@ int Instance::GetDisasterCharges() const {
 // Linux XP2 RVA 0x265ae30
 const Hero& Instance::GetHero() const {
     return m_kHero.get();
-}
-
-// Linux XP2 RVA 0x265ae50
-Hero& Instance::EditHero() {
-    return m_kHero.edit();
 }
 
 // Linux XP2 RVA 0x265b1c0

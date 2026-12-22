@@ -10,4 +10,14 @@ inline ::Data::TypedVariantMap& Instance::EditDynamicProperties() {
     return m_kProperties.edit();
 }
 
+// Linux XP2 RVA 0x28e8af0
+inline GameCore::Random & Instance::GetSyncRandom() {
+    return m_kSyncRandom.edit();
+}
+
+// Linux XP2 RVA 0x2662460
+inline GameCore::Random & Instance::EditSyncRandom() {
+    return m_kSyncRandom.edit();
+}
+
 } // namespace GameCore::Game

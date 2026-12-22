@@ -59,11 +59,6 @@ namespace GameCore::Map {
 // Linux XP2 RVA 0x2df22f0
 Terrain::CoastalLowlandDataHandler::CoastalLowlandDataHandler(GameCore::Map::IInstance * pkParent, FAutoArchive & kParentArchive) : CoastalLowlandDataModel(pkParent, kParentArchive) {}
 
-// Linux XP2 RVA 0x2df2660
-GameCore::Map::Terrain::CoastalLowlandList & Terrain::CoastalLowlandDataHandler::EditList() {
-    return m_aCoastalLowlands.edit();
-}
-
 } // namespace GameCore::Map
 
 namespace GameCore::Map {

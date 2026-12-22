@@ -327,11 +327,6 @@ const Instance::MapType& Instance::GetGameValues() const {
     return *m_pkGameVariants;
 }
 
-// Linux XP2 RVA 0x29fbd20
-GameCore::Configuration::Player::Instance& Instance::EditPlayerConfiguration(uint playerIndex) {
-    return m_aPlayerConfigurations[playerIndex];
-}
-
 // Linux XP2 RVA 0x29fbd50
 Instance::MapType& Instance::EditGameValues() {
     return *m_pkGameVariants;

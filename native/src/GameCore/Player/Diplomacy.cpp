@@ -23,15 +23,6 @@ Instance & Diplomacy::EditPlayer() {
 
 } // namespace GameCore::Player
 
-namespace GameCore::Player {
-
-// Linux XP2 RVA 0x2910560
-GameCore::Player::DiplomacyBlackboard & Diplomacy::GetBlackboard() {
-    return m_blackboard.edit();
-}
-
-} // namespace GameCore::Player
-
 #include "GameCore/Player/BannedDiploActionsSpecificCivilizations.hpp"
 #include "GameCore/Player/DiploActionPrereqOverride.hpp"
 #include "GameCore/Player/DiplomaticCombatModifier.hpp"

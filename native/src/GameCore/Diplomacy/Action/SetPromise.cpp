@@ -7,7 +7,7 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"
-#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/Diplomacy.inl"
 #include "GameCore/Player/DiplomacyBlackboard.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "Platform/Memory.hpp"

@@ -60,4 +60,9 @@ inline RockBand& Instance::EditRockBand() {
     return m_kRockBand.edit();
 }
 
+// Linux XP2 RVA 0x265ae50
+inline Hero& Instance::EditHero() {
+    return m_kHero.edit();
+}
+
 } // namespace GameCore::Unit
