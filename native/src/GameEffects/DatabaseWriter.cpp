@@ -1,6 +1,5 @@
-#include "GameEffects/DatabaseWriter.hpp"
+#include "GameEffects/DatabaseWriter.inl"
 #include "Database/IDatabaseConnection1.hpp"
-#include "Database/IDatabaseQuery1.hpp"
 #include "GameEffects/IModifierCollectionFactory.hpp"
 #include "GameEffects/IModifierEffectFactory.hpp"
 #include "GameEffects/IRequirementFactory.hpp"
