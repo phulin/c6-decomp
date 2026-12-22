@@ -1559,6 +1559,48 @@ void Culture::GrantRandomBoostsByEra(int iNumFreeBoosts, GameCore::EraTypes eSta
     }
 }
 
+// Linux XP2 RVA 0x2a779e0
+void Culture::GrantRandomBoostGoodyHut(int iNumFreeBoosts, GameCore::BoostSource eSource) {
+    GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1> civics;
+    const auto& eraDefinitions = GameCore::Definitions::GetEraDefinitions();
+    const auto& gameCivics = GameCore::Game::Culture::Get();
+    const GameCore::Definition::Era* earliestEra = nullptr;
+    for (const auto eCivic : gameCivics) {
+        const auto* civic = GameCore::Definitions::GetCivicDefinitions().Find(
+            static_cast<unsigned int>(eCivic));
+        if (!civic || HasCivic(eCivic) || HasBoostBeenTriggered(eCivic)) continue;
+        const auto* era = civic->GetEraReference();
+        if (earliestEra
+            && era->GetChronologyIndex() >= earliestEra->GetChronologyIndex()) continue;
+        if (!civic->GetBoostCollectionRef().GetCount()) continue;
+        earliestEra = era;
+    }
+
+    if (earliestEra) {
+        for (const auto* era : eraDefinitions) {
+            if (era->GetChronologyIndex() != earliestEra->GetChronologyIndex()) continue;
+            const auto& civicReferences = era->GetCivicCollectionReference();
+            for (auto civic = civicReferences.begin(); civic != civicReferences.end(); ++civic) {
+                if (!*civic || !GameCore::Boost::Manager::HasBoost(*civic)) continue;
+                const auto eCivic = static_cast<GameCore::CivicTypes>(
+                    (*civic)->GetCollectionIndex());
+                if (gameCivics.HasCivic(eCivic) && !HasCivic(eCivic)
+                    && !HasBoostBeenTriggered(eCivic)) {
+                    civics.push_back(eCivic, 1);
+                }
+            }
+        }
+    }
+
+    auto random = fastdelegate::MakeDelegate(GameCore::Context::Globals::GetGame(),
+        &GameCore::Game::Instance::GetRandNum);
+    for (int i = 0; i < iNumFreeBoosts && civics.size() > 0; ++i) {
+        const auto eCivic = civics.RemoveAtRandom(
+            &random, "Choosing random civic boost to grant based on era");
+        if (!HasBoostBeenTriggered(eCivic)) TriggerBoost(eCivic, eSource);
+    }
+}
+
 // Linux XP2 RVA 0x2a77cc0
 void Culture::GrantRandomCivics(int iNumCivics) {
     GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1> civics;
