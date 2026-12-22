@@ -311,8 +311,6 @@ void Resources::GetResourcesExtractedByCity(uint cityID, GameCore::Player::Resou
             } else {
                 kSource.m_iResourceAmount = pkPlot->GetResourceCount();
             }
-        } else {
-            kSource.m_iResourceAmount = pkPlot->GetResourceCount();
         }
         kList.push_back(kSource);
     }
@@ -942,7 +940,7 @@ void Resources::PayResourceMaintenanceCosts() {
                     ? GetResourceAmount(eResource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true)
                     : pkBuildingResourceCostInfo->GetPerTurnMaintenanceCost();
             ChangeResourceAmount(eResource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, -iAmountToUse);
-            m_aPowerResourceDemandPerTurn.edit()[static_cast<int>(eResource)] -= FixedPoint(iAmountToUse);
+            m_aAccumulatedResourcePerTurn.edit()[static_cast<int>(eResource)] -= FixedPoint(iAmountToUse);
             GameCore::Game::Climate::Manager::Edit().ConsumeResource(
                 GetPlayer().GetID(), eResource, iAmountToUse, static_cast<GameCore::ResourceUsageType>(0));
         }
