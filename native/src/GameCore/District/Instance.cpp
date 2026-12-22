@@ -1,3 +1,4 @@
+#include "GameCore/ParentPtr.inl"
 #include "String/BasicT.inl"
 #include "Types/Vector.inl"
 #include "FAutoVariableDestructor.inl"

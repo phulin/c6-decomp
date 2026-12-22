@@ -1,3 +1,5 @@
+#include "FixedPointT.inl"
+#include "Types/VectorLifetime.inl"
 #include "GameCore/Cache/City/EventStream/Entry.hpp"
 #include "GameAttribute.hpp"
 

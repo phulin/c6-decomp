@@ -1,3 +1,6 @@
+#include "FixedPointT.inl"
+#include "GameCore/IndexListDestructor.inl"
+#include "Types/VectorLifetime.inl"
 #include "GameCore/ParentPtr.inl"
 #include "Data/TypedVariantMap.hpp"
 #include "Data/VariantMap.hpp"

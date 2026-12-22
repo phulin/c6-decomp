@@ -1,3 +1,6 @@
+#include "FixedPointT.inl"
+#include "GameCore/Optional.inl"
+#include "Types/VectorLifetime.inl"
 #include "GameCore/Cache/Player/Stats.hpp"
 #include "GameCore/Cache/Player/Instance.hpp"
 #include "GameCore/Cache/PlayerStats/EventStream/Entry.hpp"

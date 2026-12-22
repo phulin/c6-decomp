@@ -1,3 +1,4 @@
+#include "Types/VectorLifetime.inl"
 #include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.inl"
 #include "GameCore/Cache/KeyedBlockContainer.inl"
 #include "GameCore/City/Instance.hpp"

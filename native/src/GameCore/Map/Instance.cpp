@@ -1,3 +1,5 @@
+#include "GameCore/Map/Landmass/Instance.hpp"
+#include "RecycledIDContainer.inl"
 #include "Data/TypedVariantManager.hpp"
 #include "AutoVariable/Functions.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"

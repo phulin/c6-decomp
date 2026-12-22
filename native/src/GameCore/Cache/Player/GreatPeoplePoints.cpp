@@ -1,3 +1,4 @@
+#include "Types/VectorLifetime.inl"
 #include "FixedPointT.inl"
 #include "GameCore/Cache/Player/GreatPeoplePoints.hpp"
 #include "GameCore/Cache/Player/Instance.hpp"

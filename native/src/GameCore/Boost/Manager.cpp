@@ -1,3 +1,4 @@
+#include "Types/VectorLifetime.inl"
 #include "GameCore/Boost/Manager.hpp"
 #include "GameCore/Boost/TriggerType.hpp"
 #include "GameCore/City/Buildings.hpp"

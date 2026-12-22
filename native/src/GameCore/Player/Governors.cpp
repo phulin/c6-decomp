@@ -1,3 +1,4 @@
+#include "Types/Vector.inl"
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.hpp"
 #include "GameCore/Definitions/Functions.hpp"

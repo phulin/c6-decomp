@@ -1,3 +1,4 @@
+#include "GameCore/Optional.inl"
 #include "GameCore/InvalidID.hpp"
 #include "GameCore/AI/CityManager.hpp"
 #include "GameCore/Map/Plot/CityAttributes.hpp"

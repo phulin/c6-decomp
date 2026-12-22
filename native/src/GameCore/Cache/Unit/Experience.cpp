@@ -1,3 +1,4 @@
+#include "Types/VectorLifetime.inl"
 #include "GameCore/Cache/Unit/Experience.hpp"
 #include "GameCore/Cache/Unit/Instance.hpp"
 #include "GameCore/Cache/UnitExperience/EventStream/Entry.hpp"

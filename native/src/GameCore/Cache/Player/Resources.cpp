@@ -1,3 +1,4 @@
+#include "Types/VectorLifetime.inl"
 #include "GameCore/Player/CityResource.hpp"
 #include "GameCore/Cache/Player/Resources.hpp"
 #include "GameCore/Cache/Map/Plot/Instance.hpp"

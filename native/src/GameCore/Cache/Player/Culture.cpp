@@ -1,3 +1,4 @@
+#include "GameCore/Optional.inl"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Game/Culture.hpp"
 #include "GameCore/Player/Culture.hpp"
