@@ -34,6 +34,7 @@
 #include "GameCore/Events/TurnRequest/RequestSubTypes.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.hpp"
+#include "fastdelegate/FastDelegate1.inl"
 #include "Data/TypedVariantVectorMap.hpp"
 #include "Platform/HeapAllocator.hpp"
 #include "Platform/HeapAllocator.inl"
@@ -46,22 +47,22 @@
 #include "Serialization/OStream.inl"
 #include "Serialization/MemoryIStream.hpp"
 #include "Serialization/MemoryOStream.hpp"
+#include "Serialization/MemoryOStream.inl"
 
 namespace Platform { void* memcpy(void*, const void*, size_t); }
 
 namespace GameCore::Messages {
 static void WriteRecordQueueEntry(Serialization::OStream&, const GameCore::Messages::MessageEntry&);
-namespace {
-MessageMap ms_MessageMap;
-MessageQueue ms_kMessageQueue;
-MessageQueue ms_kMessageRecordQueue;
-bool ms_bIsExecutingMessage = false;
-bool ms_bRecording = false;
-bool ms_bPlayback = false;
-bool ms_bHasDoneInitialRecordingWrite = false;
-bool ms_bRecordQueueCanPlayback = false;
-const uint RECORD_STREAM_VERSION = 1;
-}
+static MessageMap ms_MessageMap;
+static MessageQueue ms_kMessageQueue;
+static MessageQueue ms_kMessageRecordQueue;
+static bool ms_bIsExecutingMessage = false;
+static bool ms_bRecording = false;
+static bool ms_bPlayback = false;
+static bool ms_bHasDoneInitialRecordingWrite = false;
+static bool ms_bRecordQueueCanPlayback = false;
+static const uint RECORD_STREAM_VERSION = 1;
+static Platform::HeapAllocator<51, 0> ms_outMsgAlloc;
 
 // Linux XP2 RVA 0x2d23910
 void Manager::Initialize(GameCore::Game::Instance*) {
@@ -90,7 +91,8 @@ void Manager::Initialize(GameCore::Game::Instance*) {
 // Linux XP2 RVA 0x2d23c80
 void Manager::Uninitialize() {
     for (auto iter = ms_MessageMap.begin(); iter != ms_MessageMap.end(); ++iter) {
-        if (iter->second) delete iter->second;
+        GameCore::Messages::BaseMessage* message = iter->second;
+        if (message) delete message;
     }
     ms_MessageMap.clear();
     ms_bIsExecutingMessage = false;
@@ -106,23 +108,21 @@ void Manager::Uninitialize() {
 void Manager::RegisterMessage(const GameCore::Messages::BaseMessage& newMessage) {
     GameCore::Messages::BaseMessage& ourNewMessage =
         const_cast<GameCore::Messages::BaseMessage&>(newMessage);
-    const uint hash = ourNewMessage.GetHash();
-    auto iter = ms_MessageMap.find(hash);
-    if (iter == ms_MessageMap.end()) {
-        GameCore::Messages::BaseMessage* newMessageType = ourNewMessage.CreateMessage();
-        ms_MessageMap[newMessageType->GetHash()] = newMessageType;
-    }
+    auto iter = ms_MessageMap.find(ourNewMessage.GetHash());
+    if (iter != ms_MessageMap.end()) return;
+    GameCore::Messages::BaseMessage* newMessageType = ourNewMessage.CreateMessage();
+    uint hash = newMessageType->GetHash();
+    ms_MessageMap[hash] = newMessageType;
 }
 
 // Linux XP2 RVA 0x2d23df0
 void Manager::BroadcastMessage(GameCore::Messages::BaseMessage& msg) {
-    messageSendFunction sendFunction(&Manager::BroadcastMessage);
-    HandleSendTurnUnready(msg, sendFunction);
+    HandleSendTurnUnready(msg, messageSendFunction(&Manager::BroadcastMessage));
 
-    char szDebugLog[1024];
-    const int debugLogSize = 1024;
-    msg.DebugPrint(szDebugLog, debugLogSize);
     char szTmp[0x117];
+    char szDebugLog[1024];
+    msg.DebugPrint(szDebugLog, 1024);
+    const int debugLogSize = 1024;
     unsigned long globalTimestampEnable = 1;
     unsigned long globalDisplayAssertEnable = 1;
     Platform::GetLoggingOptions(globalTimestampEnable, globalDisplayAssertEnable);
@@ -168,8 +168,7 @@ void Manager::BroadcastMessage(GameCore::Messages::BaseMessage& msg) {
                            static_cast<unsigned int>(uiLen));
     }
 
-    Platform::HeapAllocator<51, 0> allocator;
-    Serialization::MemoryOStream outStream(allocator, 0x400);
+    Serialization::MemoryOStream outStream(ms_outMsgAlloc, 0x400);
     msg.PutInBuffer(outStream);
     GameCore::Context::Globals::GetEngineUtility()->SendMessage(outStream);
 }
@@ -195,13 +194,12 @@ bool Manager::HandleSendTurnUnready(
 
 // Linux XP2 RVA 0x2d24120
 void Manager::SendMessageToLocal(GameCore::Messages::BaseMessage& msg) {
-    messageSendFunction sendFunction(&Manager::SendMessageToLocal);
-    HandleSendTurnUnready(msg, sendFunction);
+    HandleSendTurnUnready(msg, messageSendFunction(&Manager::SendMessageToLocal));
 
-    char szDebugLog[1024];
-    const int debugLogSize = 1024;
-    msg.DebugPrint(szDebugLog, debugLogSize);
     char szTmp[0x117];
+    char szDebugLog[1024];
+    msg.DebugPrint(szDebugLog, 1024);
+    const int debugLogSize = 1024;
     unsigned long globalTimestampEnable = 1;
     unsigned long globalDisplayAssertEnable = 1;
     Platform::GetLoggingOptions(globalTimestampEnable, globalDisplayAssertEnable);
@@ -249,8 +247,7 @@ void Manager::SendMessageToLocal(GameCore::Messages::BaseMessage& msg) {
                            static_cast<unsigned int>(uiLen));
     }
 
-    Platform::HeapAllocator<51, 0> allocator;
-    Serialization::MemoryOStream outStream(allocator, 0x400);
+    Serialization::MemoryOStream outStream(ms_outMsgAlloc, 0x400);
     msg.PutInBuffer(outStream);
     GameCore::Context::Globals::GetEngineUtility()->SendMessageToLocal(outStream);
 }
@@ -262,11 +259,10 @@ void Manager::ReceiveMessage(int sender, Serialization::MemoryIStream& inStream)
     inStream.SetOffset(0);
     auto msgIter = ms_MessageMap.find(msgHashType);
     if (msgIter == ms_MessageMap.end()) return;
-    GameCore::Messages::BaseMessage* newMessageType = msgIter->second;
-    newMessageType->SetFromBuffer(inStream);
+    msgIter->second->SetFromBuffer(inStream);
 
     char szDebugLog[1024];
-    newMessageType->DebugPrint(szDebugLog, 1024);
+    msgIter->second->DebugPrint(szDebugLog, 1024);
     unsigned long globalTimestampEnable = 1;
     unsigned long globalDisplayAssertEnable = 1;
     Platform::GetLoggingOptions(globalTimestampEnable, globalDisplayAssertEnable);
@@ -317,7 +313,7 @@ void Manager::ReceiveMessage(int sender, Serialization::MemoryIStream& inStream)
     }
 
     ms_bIsExecutingMessage = true;
-    newMessageType->Execute();
+    msgIter->second->Execute();
     ms_bIsExecutingMessage = false;
 }
 
@@ -345,7 +341,7 @@ void Manager::QueueMessage(int sender, Serialization::MemoryIStream& inStream) {
     }
     WriteLastRecordQueueEntry(kStream);
     Data::TypedVariantVectorMap kEventData;
-    kEventData.SetVariant(0xa1e5a149, 0x75c04710);
+    kEventData.SetVariant(0xa1e5a149, static_cast<uint>(0x75c04710));
     kEventData.SetVariant(0x82966bf0, kStream.GetBytes(), kStream.GetOffset());
     GameCore::Reporting::Event::Send(0xef48b524, kEventData);
 }
@@ -366,15 +362,14 @@ bool Manager::WriteLastRecordQueueEntry(Serialization::OStream& out) {
 
 // Linux XP2 RVA 0x2d248a0
 void Manager::ProcessMessages() {
-    if (!ms_kMessageQueue.size()) return;
-    do {
+    while (ms_kMessageQueue.size()) {
         GameCore::Messages::MessageEntry& kEntry = ms_kMessageQueue.front();
         Serialization::MemoryIStream kStream(kEntry.m_kData.data(), kEntry.m_kData.size());
         ReceiveMessage(kEntry.m_iSender, kStream);
         ms_kMessageQueue.pop_front();
         GameCore::Reporting::Event::Type kEvent(0x9ea4c222);
         GameCore::Reporting::Event::Send(kEvent);
-    } while (ms_kMessageQueue.size());
+    }
 }
 
 // Linux XP2 RVA 0x2d24980
@@ -398,9 +393,9 @@ void Manager::SetRecording(bool bState) {
     if (ms_bRecording == bState) return;
     ms_bRecording = bState;
     if (ms_bRecording) {
-        GameCore::Reporting::Event::Type kEvent(0xc43968ee);
         GameCore::Reporting::Event::Send(
-            kEvent, GameCore::Game::GetInstance().GetCurrentGameTurn());
+            GameCore::Reporting::Event::Type(0xc43968ee),
+            GameCore::Game::GetInstance().GetCurrentGameTurn());
     }
 }
 
@@ -416,7 +411,7 @@ bool Manager::IsPlayback() {
 
 // Linux XP2 RVA 0x2d24a40
 bool Manager::SetPlayback(bool bState) {
-    if (ms_bPlayback == bState) return false;
+    if (bState == ms_bPlayback) return false;
     ms_bPlayback = bState;
     if (ms_bPlayback) {
         ms_kMessageQueue.insert(ms_kMessageQueue.end(),
@@ -429,11 +424,13 @@ bool Manager::SetPlayback(bool bState) {
 
 // Linux XP2 RVA 0x2d24ae0
 bool Manager::HasPlayback() {
-    return ms_bRecordQueueCanPlayback && ms_kMessageRecordQueue.size();
+    if (!ms_bRecordQueueCanPlayback) return false;
+    return ms_kMessageRecordQueue.size() != 0;
 }
 
 // Linux XP2 RVA 0x2d24b10
 bool Manager::WriteRecordQueue(Serialization::OStream& out) {
+    bool bResult = true;
     out << RECORD_STREAM_VERSION;
     uint uiSize = ms_kMessageRecordQueue.size();
     out << uiSize;
@@ -442,14 +439,15 @@ bool Manager::WriteRecordQueue(Serialization::OStream& out) {
         WriteRecordQueueEntry(out, *itr);
         ++itr;
     }
-    return true;
+    return bResult;
 }
 
 // Linux XP2 RVA 0x2d24c60
 bool Manager::ReadRecordQueue(Serialization::IStream& in) {
+    bool bResult = false;
     uint uiVersion;
     in >> uiVersion;
-    if (uiVersion > RECORD_STREAM_VERSION) return false;
+    if (uiVersion > RECORD_STREAM_VERSION) return bResult;
     uint uiQueueSize;
     in >> uiQueueSize;
     if (uiQueueSize != static_cast<uint>(-1)) {
@@ -483,13 +481,14 @@ bool Manager::ReadRecordQueue(Serialization::IStream& in) {
         }
     }
     ms_bRecordQueueCanPlayback = true;
-    return true;
+    bResult = true;
+    return bResult;
 }
 
 // Linux XP2 RVA 0x2d24e40
 void Manager::OnSaveComplete(
-    int eResult, int, int, bool, Data::TypedVariantKeyedContainer*) {
-    if (eResult) {
+    int, int, int, bool bIsAutosave, Data::TypedVariantKeyedContainer*) {
+    if (bIsAutosave) {
         ms_bHasDoneInitialRecordingWrite = false;
         ClearRecordingQueue();
     }
