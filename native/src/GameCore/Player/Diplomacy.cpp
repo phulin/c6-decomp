@@ -44,12 +44,16 @@ GameCore::Player::DiplomacyBlackboard & Diplomacy::GetBlackboard() {
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Configuration/Game/Instance.hpp"
 #include "GameCore/Definition/Discussion.hpp"
+#include "GameCore/Definition/DiplomaticVisibilitySource.hpp"
+#include "GameCore/Definition/DiplomaticVisibilitySource_XP1.hpp"
+#include "GameCore/Definition/Technology.hpp"
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
 #include "GameCore/Diplomacy/Deal/Item/Agreements.hpp"
 #include "GameCore/Diplomacy/Deal/Item/Instance.hpp"
 #include "GameCore/Diplomacy/AI/AiStateInformation.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"
+#include "GameCore/Trade/Manager.hpp"
 #include "GameCore/Diplomacy/Statement/DeclareFriend.hpp"
 #include "GameCore/Diplomacy/Statement/DeclareWar.hpp"
 #include "GameCore/Diplomacy/Statement/Defeat.hpp"
@@ -71,6 +75,7 @@ GameCore::Player::DiplomacyBlackboard & Diplomacy::GetBlackboard() {
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/CityWarWeariness.hpp"
 #include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/Espionage.hpp"
 #include "GameCore/Player/Functions.hpp"
 #include "GameCore/Player/IncursionData.hpp"
 #include "GameCore/Player/Instance.hpp"
@@ -80,9 +85,11 @@ GameCore::Player::DiplomacyBlackboard & Diplomacy::GetBlackboard() {
 #include "GameCore/Player/PromiseData.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Player/Religion.hpp"
+#include "GameCore/Player/Trade.hpp"
 #include "GameCore/Player/Techs.hpp"
 #include "GameCore/Player/Eras.hpp"
 #include "GameCore/BoostSource.hpp"
+#include "GameCore/Boost/Manager.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Reporting/Notification/PlayerNotifications.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
@@ -1105,6 +1112,22 @@ void Diplomacy::SetCanEnforceBorders(bool value) {
     Reporting::Event::Send(event, static_cast<int>(GetPlayer().GetID()), !value);
 }
 
+// Linux XP2 RVA 0x2aaa5e0
+bool Diplomacy::ExpelForeignUnitsFromTerritory(ExpelReason reason) {
+    bool bExpelledOne = false;
+    if (CanEnforceBorders()) {
+        for (auto* pkPlayer : Manager::GetInstance().GetAlive()) {
+            if (pkPlayer->GetID() == GetPlayer().GetID()) continue;
+            if (!pkPlayer->IsAlive()) continue;
+            if (pkPlayer->GetDiplomacy().HasOpenBordersFrom(GetPlayer().GetID())) continue;
+            PlotCoord kExpelPlot;
+            bExpelledOne = pkPlayer->EditDiplomacy().ExpelFromTerritory(
+                GetPlayer().GetID(), reason, &kExpelPlot);
+        }
+    }
+    return bExpelledOne;
+}
+
 // Linux XP2 RVA 0x2aa7340
 bool Diplomacy::GetBannedDiploActionsSpecificCivilizations(
     AI::DiplomaticActions action, CivilizationTypes civilization) const {
@@ -1178,6 +1201,52 @@ DynamicBonusList Diplomacy::GetDynamicVisibility(DiplomaticVisibilitySources sou
     return result;
 }
 
+// Linux XP2 RVA 0x2aad560
+bool Diplomacy::IsVisibilitySourceActive(PlayerTypes player,
+                                         DiplomaticVisibilitySources source) const {
+    const auto& kSources = Definitions::GetDiplomaticVisibilitySourceDefinitions();
+    const auto* kSource = kSources.At(static_cast<unsigned>(source));
+    bool active = false;
+    if (kSource->GetPrereqTechReference()) {
+        DynamicBonusList kList = GetDynamicVisibility(source);
+        active = kList.size() != 0;
+    } else if (kSource->IsTrader()) {
+        active = GameCore::Trade::Manager::Get().CountOutgoingRoutesTo(
+                     GetPlayer().GetID(), player) > 0;
+    } else if (kSource->IsDelegate()) {
+        active = HasDelegationAt(player);
+        if (!active) active = HasEmbassyAt(player);
+    } else if (kSource->GetTraitReference()) {
+        DynamicBonusList kList = GetDynamicVisibility(source);
+        active = kList.size() != 0;
+    } else if (kSource->IsAlly()) {
+        active = HasAllied(player);
+    } else if (kSource->IsSpy()) {
+        const int levelRequired = kSource->GetLevelRequired();
+        const int spyingLevel = Context::Globals::GetPlayer(m_pPlayer->GetID())
+                                    .GetEspionage().GetSpyingOnLevel(player);
+        if (levelRequired == 0) {
+            active = spyingLevel > 0;
+        } else {
+            active = spyingLevel >= kSource->GetLevelRequired();
+        }
+    } else if (kSource->GetGreatPersonIndividualReference()) {
+        DynamicBonusList kList = GetDynamicVisibility(source);
+        active = kList.size() != 0;
+    }
+
+    if (active) return active;
+
+    const auto& kSourcesXP1 = Definitions::GetDiplomaticVisibilitySource_XP1Definitions();
+    const auto* kSourceXP1 = kSourcesXP1.Find(kSource->GetTypeHash());
+    if (kSourceXP1 && kSourceXP1->GetTradePostTraitReference()) {
+        DynamicBonusList kList = GetDynamicVisibility(source);
+        if (kList.size() != 0)
+            active = GetPlayer().GetTrade().HasTradingPostInOpponentCity(player, false);
+    }
+    return active;
+}
+
 // Linux XP2 RVA 0x2aad820
 void Diplomacy::RecheckVisibilityOnAll() {
     const auto& players = Context::Globals::GetPlayerManager().GetAliveIDs();
@@ -1244,6 +1313,27 @@ FixedPoint Diplomacy::GetScienceMultiplierFromAlliances() const {
         }
     }
     return FixedPoint(0);
+}
+
+// Linux XP2 RVA 0x2aabc10
+int Diplomacy::ComputeResearchAgreementTurns(PlayerTypes player, TechTypes technology) const {
+    const auto& techs = Definitions::GetTechnologyDefinitions();
+    const int iPercent = Context::Globals::GetParameters()
+                             ->DIPLOMACY_RESEARCH_AGREEMENT_BEAKER_PERCENTAGE();
+    FixedPoint xMyScience = m_pPlayer->GetTechs().GetScienceYield();
+    FixedPoint xTheirScience = Context::Globals::GetPlayer(player).GetTechs().GetScienceYield();
+    const auto* technologyDefinition = techs.At(static_cast<unsigned>(technology));
+    int iBoostAmount = 0;
+    for (const auto& boost : technologyDefinition->GetBoostCollectionReference()) {
+        if (boost) iBoostAmount += Boost::Manager::GetBoostValue(boost);
+    }
+
+    FixedPoint xReturnValue(100);
+    if (xMyScience + xTheirScience > FixedPoint(0)) {
+        xReturnValue = (FixedPoint(iPercent) * (xMyScience + xTheirScience)) /
+                       (FixedPoint(100) * FixedPoint(iBoostAmount));
+    }
+    return xReturnValue.AsInt();
 }
 
 // Linux XP2 RVA 0x2aab450
