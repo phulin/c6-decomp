@@ -8,6 +8,8 @@
 0x1ffd180	GameCore::AI::WarKnowledge	m_currentTally,m_goalScore,m_isActive,m_opponent
 0x1ffd300	GameCore::AI::CivKnowledge	Write
 0x1ffd410	GameCore::AI::CivKnowledge	Read
+0x2018210	GameCore::AI::Control::Contract	Write
+0x2018230	GameCore::AI::Control::Contract	Read
 0x2018250	GameCore::AI::Control::Handle	m_id,m_player
 0x20182a0	GameCore::AI::Control::Handle	m_id,m_player
 0x201c890	GameCore::AI::Control::Factory	m_currentContractId
