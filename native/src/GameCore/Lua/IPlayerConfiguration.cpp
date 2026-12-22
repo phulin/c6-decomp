@@ -2,9 +2,11 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Configuration/Game/Instance.hpp"
 #include "GameCore/Configuration/Player/Instance.hpp"
+#include "GameCore/PlotCoord.hpp"
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/ScopedInstance.inl"
+#include "Lua/Table.inl"
 
 namespace GameCore::Lua {
 
@@ -125,6 +127,18 @@ int32 IPlayerConfiguration::lGetHandicapTypeID(lua_State* L) {
 // Linux XP2 RVA 0x2cd6f60
 int32 IPlayerConfiguration::lGetSlotStatus(lua_State* L) {
     return BasicLuaMethod(L, &Configuration::Player::Instance::GetSlotStatus);
+}
+
+// Linux XP2 RVA 0x2cd6d60
+int32 IPlayerConfiguration::lGetStartingPosition(lua_State* L) {
+    auto* pPlayerConfig = GetInstance(L, 1, true);
+    const auto location = pPlayerConfig->GetStartingPosition();
+
+    lua_createtable(L, 0, 2);
+    ::Lua::Table kLuaTable(L, -1);
+    kLuaTable["x"] = location.x;
+    kLuaTable["y"] = location.y;
+    return 1;
 }
 
 // Linux XP2 RVA 0x2cd69e0
