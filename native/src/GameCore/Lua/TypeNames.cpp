@@ -16,7 +16,6 @@
 #include "GameCore/Lua/IGameReligion.hpp"
 #include "GameCore/Lua/IMapArea.hpp"
 #include "GameCore/Lua/IMapFeature.hpp"
-#include "GameCore/Lua/IMapPlot.hpp"
 #include "GameCore/Lua/IPlayer.hpp"
 #include "GameCore/Lua/IPlayerCities.hpp"
 #include "GameCore/Lua/IPlayerConfiguration.hpp"
@@ -93,9 +92,6 @@ const char * IMapArea::GetTypeName() { return "Area"; }
 
 // Linux XP2 RVA 0x2cc5fc0
 const char * IMapFeature::GetTypeName() { return "MapFeature"; }
-
-// Linux XP2 RVA 0x2cc90a0
-const char * IMapPlot::GetTypeName() { return "Plot"; }
 
 // Linux XP2 RVA 0x2cd33b0
 const char * IPlayer::GetTypeName() { return "Player"; }
