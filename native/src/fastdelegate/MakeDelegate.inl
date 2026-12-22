@@ -17,4 +17,10 @@ FastDelegate5<A, B, C, D, E, R> MakeDelegate(ObjectType* object, R (MethodType::
     return FastDelegate5<A, B, C, D, E, R>(object, method);
 }
 
+// Linux XP2 RVA 0x1e2bc50
+template<class MethodType, class ObjectType, class A, class B, class C, class D, class R>
+FastDelegate4<A, B, C, D, R> MakeDelegate(ObjectType* object, R (MethodType::*method)(A, B, C, D)) {
+    return FastDelegate4<A, B, C, D, R>(object, method);
+}
+
 } // namespace fastdelegate
