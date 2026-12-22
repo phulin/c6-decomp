@@ -1,5 +1,7 @@
 #include "GameCore/City/Culture.hpp"
 #include "Serialization/FieldStreams.inl"
+#include "FixedPointT.inl"
+#include "Types/Vector.inl"
 #include "GameCore/City/GreatWorkYieldModifier.hpp"
 #include "GameCore/City/TourismModifier.hpp"
 #include "Serialization/Array.inl"
@@ -43,6 +45,37 @@ IStream& operator>>(IStream& stream, GameCore::City::GreatWorkYieldModifier& val
         value.m_eYield = GameCore::YIELD_FOOD;
     ReadVersioned(stream, value.m_iYieldChange, version, 7, 0);
     stream >> value.m_iScalingFactor;
+    return stream;
+}
+
+// Linux XP2 RVA 0x287fad0
+IStream& operator>>(IStream& stream, GameCore::City::Culture& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_xCulture;
+    stream >> value.m_iPlotsAcquired;
+    stream >> value.m_iBorderExpansionModifier;
+    if (version <= 2) {
+        int legacyValue;
+        ReadVersioned(stream, legacyValue, version, 2, 0);
+        bool legacyFlag;
+        ReadVersioned(stream, legacyFlag, version, 2, 0);
+    }
+    ReadVersioned(stream, value.m_eMinEraEnhancedTourism, version, 2,
+                  static_cast<GameCore::EraTypes>(-1));
+    ReadVersioned(stream, value.m_iEnhancedTourismModifier, version, 2, 0);
+    ReadVersioned(stream, value.m_iImprovementTourismModifier, version, 15, 0);
+    ReadVersioned(stream, value.m_iNationalParkTourismModifier, version, 15, 0);
+    ReadVersioned(stream, value.m_iTourismFromGreenEnergyModifier, version, 17, 0);
+    ReadVersioned(stream, value.m_aTourismModifiers, version, 3, value.m_aTourismModifiers);
+    ReadVersioned(stream, value.m_aGreatWorkYieldModifiers, version, 5,
+                  value.m_aGreatWorkYieldModifiers);
+    ReadVersioned(stream, value.m_iExpendedGreatPersonTiles, version, 6, 0);
+    ReadVersioned(stream, value.m_iPlotsAcquiredFromCulture, version, 9, 0);
+    ReadVersioned(stream, value.m_iNextBuyablePlot, version, 10, -1);
+    ReadVersioned(stream, value.m_iTourismPerFeature, version, 13, 0);
+    ReadVersioned(stream, value.m_iLoyaltyFromGreatWorksCitizenModifier, version, 14, 0);
+    ReadVersioned(stream, value.m_bNoCultureBorderExpansion, version, 16, 0);
     return stream;
 }
 
