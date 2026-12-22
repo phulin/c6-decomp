@@ -1,5 +1,5 @@
 #include "Serialization/Bitfield.inl"
-#include "Serialization/Functions.hpp"
+#include "Serialization/Sequence.inl"
 #include "Serialization/IStream.inl"
 #include "Serialization/OStream.inl"
 
@@ -79,6 +79,24 @@ void Check(T first, T second, T third) {
     }
 }
 
+void CheckSequences() {
+    using Entry = eastl::pair<int, int>;
+    const eastl::vector<Entry> original{{2, -7}, {11, 19}};
+    Output out;
+    out << original;
+    const int expected[]{2, 2, -7, 11, 19};
+    assert(out.bytes.size() == sizeof(expected));
+    assert(std::memcmp(out.bytes.data(), expected, sizeof(expected)) == 0);
+    out << eastl::vector<Entry>{};
+
+    Input in(out);
+    eastl::vector<Entry> result{{3, 4}};
+    in >> result;
+    assert(result == original);
+    in >> result;
+    assert(result.empty() && in.GetOffset() == in.GetSize());
+}
+
 void CheckBitfield() {
     Serialization::Bitfield<24> flags;
     for (unsigned i = 0; i < 17; ++i) flags.Add(i == 0 || i == 7 || i == 16);
@@ -109,6 +127,7 @@ void CheckBitfield() {
 } // namespace
 
 int main() {
+    CheckSequences();
     CheckBitfield();
     Check<uint32>(0xfedcba98u, 1, 0);
     Check<int32>(-9, 7, -11);

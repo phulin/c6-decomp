@@ -1,6 +1,7 @@
 """Compile shared template definitions with XP2's observed concrete types."""
 from collections import defaultdict
 import json
+from pathlib import Path
 import re
 
 REGISTRATION = re.compile(
@@ -231,6 +232,12 @@ STREAM_HELPERS = {
 def stream_helpers(tree, homes, batch_size=32):
     """Instantiate the collection and array helpers recorded in Serialization_Helpers.h."""
     declarations = set()
+    # Recover the concrete vector streams from their original DWARF signatures.
+    # Instantiate only recovered addresses. The pair operators and writer
+    # functors are emitted by those vector streams.
+    sequence = Path(__file__).resolve().parents[2] / "native/src/Serialization/Sequence.inl"
+    addresses = {int(a, 16) for a in re.findall(r"^// Linux XP2 RVA (0x[0-9a-f]+)", sequence.read_text(), re.M)}
+    vectors = set()
     with (tree / "free-functions.jsonl").open() as stream:
         for row in map(json.loads, stream):
             if not row.get("rvas") or not row["name"].startswith("Serialization::"):
@@ -240,6 +247,13 @@ def stream_helpers(tree, homes, batch_size=32):
                 continue
             decl = spelling(row["decl"])
             function = name.partition("<")[0]
+            if (addresses.intersection(row["rvas"]) and
+                    re.search(r"\(Serialization::[IO]Stream & \w+, (?:const )?(?:Types::Vector|eastl::vector)<", decl)):
+                if not re.fullmatch(r"(?:Serialization::[IO]Stream & operator(?:<<|>>)|void SerializeToSequenceContainer)"
+                                    r"<[\w:,<> &]+>\([\w:,<> &]+\);", decl):
+                    raise ValueError(f"unexpected sequence declaration {decl}")
+                vectors.add(decl)
+                continue
             if name.startswith(("operator<<<", "operator>><")):
                 # Other operators can contain an IndexList as a nested argument.
                 if not re.search(r"\(Serialization::[IO]Stream & \w+, (?:const )?GameCore::IndexList<", decl):
@@ -252,6 +266,11 @@ def stream_helpers(tree, homes, batch_size=32):
             if not re.fullmatch(prefix + r"<[\w:,<> &]+>\([\w:,<> &*]+\);", decl):
                 raise ValueError(f"unexpected serialization helper declaration {decl}")
             declarations.add(decl)
+    yield from stream_batches(tree, homes, declarations, batch_size, "StreamHelpers", "Array")
+    yield from stream_batches(tree, homes, vectors, batch_size, "SequenceStreams", "Sequence")
+
+
+def stream_batches(tree, homes, declarations, batch_size, prefix, source):
     ordered = sorted(declarations)
     for start in range(0, len(ordered), batch_size):
         batch = ordered[start:start + batch_size]
@@ -264,10 +283,10 @@ def stream_helpers(tree, homes, batch_size=32):
             if "GameCore::IndexList<" in decl:
                 headers.update(("GameCore/IndexList.inl", "GameCore/Definitions/Functions.hpp"))
         lines = [f'#include "{path}"' for path in sorted(headers)]
-        lines += ['#include "Serialization/Array.inl"', "", "namespace Serialization {"]
+        lines += [f'#include "Serialization/{source}.inl"', "", "namespace Serialization {"]
         lines.extend("template " + decl for decl in batch)
         lines.append("} // namespace Serialization")
-        yield f"StreamHelpers_{start // batch_size}", "\n".join(lines) + "\n"
+        yield f"{prefix}_{start // batch_size}", "\n".join(lines) + "\n"
 
 
 def occurrence_factories(families):
