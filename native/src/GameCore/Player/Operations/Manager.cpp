@@ -160,7 +160,8 @@ void Manager::Initialize() {
     RegisterHandler("INCITE_CLAN", InciteClan::Create);
 }
 
-bool GetInsertMode(const Data::TypedVariantVectorMap & kParameters, Request * pkRequest) {
+// Linux XP2 RVA 0x2b57830
+static bool GetInsertMode(const Data::TypedVariantVectorMap & kParameters, Request * pkRequest) {
     const Data::TypedVariant * pkMode = kParameters.FindVariant(0xac2fdc09u);
     if (!pkMode) return true;
     const int mode = *pkMode;
