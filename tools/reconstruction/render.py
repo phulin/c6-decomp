@@ -297,6 +297,10 @@ def _render(record, records, problems, parents, anonymous):
     # DWARF preserves access levels but omits the friendship that lets
     # these callers use their collaborators' nonpublic members.
     friends = {
+        # The managers call the protected registration slot on a BaseHandler*.
+        "GameCore::City::Commands::BaseHandler": [("Manager", "0x281b462")],
+        "GameCore::Unit::Commands::BaseHandler": [("Manager", "0x2d8bcb2")],
+        "GameCore::City::Operations::BaseHandler": [("Manager", "0x2823192")],
         "GameCore::District::Instance": [("Combat", "0x291cb60")],
         "GameCore::Unit::Archaeology": [("GameCore::Cache::Unit::Archaeology", "0x27fccc0")],
         "GameCore::City::Citizens": [("GameCore::Cache::City::Citizens", "0x2710420")],
@@ -350,11 +354,6 @@ def _render(record, records, problems, parents, anonymous):
     for friend, witness in friends.get(owner, ()):
         problems.append(dict(name=owner, reason=f"inferred {friend} friendship", witness=witness))
         lines.append(f"    friend class {friend};")
-    if owner in ("GameCore::City::Commands::BaseHandler", "GameCore::Unit::Commands::BaseHandler"):
-        # The managers call the protected registration slot on a BaseHandler*.
-        witness = "0x281b462" if "::City::" in owner else "0x2d8bcb2"
-        problems.append(dict(name=owner, reason="inferred Manager friendship", witness=witness))
-        lines.append("    friend class Manager;")
     if owner == "GameCore::City::BuildQueue":
         problems.append(dict(name=owner, reason="inferred cache access to protected queue methods",
                              witness="0x2709730, 0x2709a90"))
