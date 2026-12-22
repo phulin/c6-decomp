@@ -1,6 +1,8 @@
 #pragma once
 
 #include "fastdelegate/FastDelegate1.hpp"
+#include "fastdelegate/detail/ClosurePtr.inl"
+#include "fastdelegate/detail/ImplicitCast.inl"
 
 namespace fastdelegate {
 
@@ -26,6 +28,13 @@ FastDelegate1<A, R>::FastDelegate1(DesiredRetType (*function)(A)) {
 template<class A, class R>
 FastDelegate1<A, R>::FastDelegate1(const FastDelegate1& other) {
     m_Closure.CopyFrom(this, other.m_Closure);
+}
+
+// Linux XP2 RVA 0x2bbc350
+template<class A, class R>
+template<class MethodType, class ObjectType>
+FastDelegate1<A, R>::FastDelegate1(ObjectType* object, DesiredRetType (MethodType::*method)(A)) {
+    m_Closure.bindmemfunc(detail::implicit_cast<MethodType*>(object), method);
 }
 
 } // namespace fastdelegate
