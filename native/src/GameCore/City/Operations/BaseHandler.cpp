@@ -72,7 +72,7 @@ const GameCore::SharedParameters::Instance * BaseHandler::GetParameters(const Ga
 namespace GameCore::City::Operations {
 
 // Linux XP2 RVA 0x2822940
-BaseHandler::BaseHandler() = default;
+BaseHandler::BaseHandler() noexcept = default;
 
 // Linux XP2 RVA 0x28215f0
 void BaseHandler::Start(GameCore::City::Instance * pkCity, const Request &) {

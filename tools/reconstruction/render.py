@@ -584,6 +584,10 @@ def _render(record, records, problems, parents, anonymous):
             decl = decl.removesuffix(";") + " noexcept;"
         # The XP2 base constructor stores only the vptr. Both factories
         # omit placement-delete cleanup after calling their constructors.
+        if owner == "GameCore::City::Operations::BaseHandler" and decl == "BaseHandler();":
+            problems.append(dict(name=owner, reason="inferred nonthrowing city operation constructor",
+                                 witness="0x2822940, 0x2821a10, 0x28219d0"))
+            decl = "BaseHandler() noexcept;"
         if owner == "GameCore::Unit::Operations::BaseHandler" and decl == "BaseHandler();":
             problems.append(dict(name=owner, reason="inferred nonthrowing operation constructor",
                                  witness="0x2d95600, 0x2d94cf0, 0x2d97110"))
@@ -594,6 +598,12 @@ def _render(record, records, problems, parents, anonymous):
             problems.append(dict(name=owner, reason="inferred nonthrowing pre-operation state constructor",
                                  witness="0x2da3390, 0x2da30b0"))
             decl = "PreOperationState() noexcept;"
+        # The compiler-generated Game::Signals constructor materializes an
+        # empty std::function for each member, then destroys it after the call.
+        if owner == "GameCore::Message::Signal" and decl == "Signal(const Signal::CallbackFunction & method);":
+            problems.append(dict(name=owner, reason="inferred empty signal callback default",
+                                 witness="0x2662484, 0x2662492, 0x266249c"))
+            decl = "Signal(const Signal::CallbackFunction & method = {});"
         if owner == "TrackedValue" and 0x2128a20 in addresses:
             problems.append(dict(name=owner, reason="inferred default arguments",
                                  witness="0x2b87a70, 0x2b882b0"))

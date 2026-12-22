@@ -33,6 +33,17 @@ class RenderTest(unittest.TestCase):
         self.assertIn("friend class GameCore::Unit::Operations::MakeTradeRoute;",
                       self.draw(record("GameCore::Trade::Graph")))
 
+    def test_signal_accepts_empty_callback_by_default(self):
+        ctor = member("method", "Signal", "Signal(const Signal::CallbackFunction & method);")
+        self.assertIn("Signal(const Signal::CallbackFunction & method = {});",
+                      self.draw(record("GameCore::Message::Signal", ctor)))
+        self.assertNotIn("method = {}", self.draw(record("Other::Signal", ctor)))
+
+    def test_city_operation_base_constructor_does_not_throw(self):
+        ctor = member("method", "BaseHandler", "BaseHandler();", rva=0x2822940)
+        self.assertIn("BaseHandler() noexcept;", self.draw(record("GameCore::City::Operations::BaseHandler", ctor)))
+        self.assertNotIn("noexcept", self.draw(record("Other::BaseHandler", ctor)))
+
     def test_unit_operations_update_automation_and_activity(self):
         self.assertIn("friend class GameCore::Unit::Operations::Manager;",
                       self.draw(record("GameCore::Unit::CInstance")))
