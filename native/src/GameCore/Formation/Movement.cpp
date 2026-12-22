@@ -503,11 +503,11 @@ int Movement::PathDestValid(int x, int y, const void * pointer, GameCore::Pathfi
     if (!pkFormation) return 1;
     if ((movementFinder->m_uiModifiers & 0x4000) &&
         !pkCacheData->GetPlayerVisibility().IsVisible(x, y)) return 1;
-    bool valid = false;
     PlotCoord kLocation(x, y);
+    bool valid = false;
     if (Unit::Placement::IsValidLocation(
-            pkFormation, kLocation, MoveOptionsToPlacementValidateOptions(finder->GetInfo()),
-            nullptr, 0x7fffffff, {}) == 1) {
+        pkFormation, kLocation, MoveOptionsToPlacementValidateOptions(finder->GetInfo()),
+        nullptr, 0x7fffffff, {}) == 1) {
         valid = true;
     }
     return valid;
@@ -932,17 +932,11 @@ void Movement::PathInitialize(const void *, GameCore::Pathfinder::Instance * bas
     cache->m_pkPlayerVisibility = &m_pkParent->GetPlayerVisibility(cache->m_ePlayerID);
     cache->m_uiUnitPlotLimit = Context::Globals::GetParameters()->PLOT_UNIT_LIMIT();
     cache->m_kStartLocation = formation->GetLocation();
-    cache->m_pkFinalDestination = m_pkParent->GetPlot(finder->GetDestX(), finder->GetDestY());
-    auto & player = Context::Globals::GetPlayer(cache->m_ePlayerID);
+    cache->m_pkFinalDestination = Context::Globals::GetMap()->GetPlot(
+        finder->GetDestX(), finder->GetDestY());
+    auto & player = Context::Globals::GetPlayer(formation->GetOwner());
     cache->m_bIsHuman = player.IsHuman();
     const auto & playerUnits = player.GetUnits();
-    cache->m_uiModifiers = finder->m_uiModifiers;
-    cache->m_pkLastCostSource = nullptr;
-    cache->m_pkLastCostDest = nullptr;
-    cache->m_xLastMovementCost = 0;
-    cache->m_xLastMovementRemaining = 0;
-    cache->m_xLastMovementExitCost = 0;
-    cache->m_iLastMovementTurns = 0;
     for (int i = 0; i < 5; ++i) cache->m_aBaseMoves[i] = 0x7fffffff;
     const uint unitCount = formation->GetUnitCount();
     for (uint i = 0; i < unitCount; ++i) {
@@ -951,10 +945,13 @@ void Movement::PathInitialize(const void *, GameCore::Pathfinder::Instance * bas
         cache->m_bIsEmbarked |= unit->IsEmbarked();
         cache->m_bIsAutomated |= unit->IsAutomated();
         cache->m_bCanAttack |= unit->CanAttack();
-        if (cache->m_iMaxMoves < unit->GetMaxMoves()) cache->m_iMaxMoves = unit->GetMaxMoves();
+        cache->m_iMaxMoves = cache->m_iMaxMoves >= unit->GetMaxMoves()
+            ? unit->GetMaxMoves() : cache->m_iMaxMoves;
         for (int domain = 0; domain < 5; ++domain) {
-            if (cache->m_aBaseMoves[domain] >= unit->GetBaseMoves(static_cast<DomainTypes>(domain)))
-                cache->m_aBaseMoves[domain] = unit->GetBaseMoves(static_cast<DomainTypes>(domain));
+            cache->m_aBaseMoves[domain] =
+                cache->m_aBaseMoves[domain] >= unit->GetBaseMoves(static_cast<DomainTypes>(domain))
+                ? unit->GetBaseMoves(static_cast<DomainTypes>(domain))
+                : cache->m_aBaseMoves[domain];
         }
     }
     if (cache->IncludesNavalUnit() || cache->IsEmbarked()) {
@@ -967,6 +964,13 @@ void Movement::PathInitialize(const void *, GameCore::Pathfinder::Instance * bas
         cache->m_eDomainType = static_cast<DomainTypes>(4);
     }
     cache->m_uiLayerID = formation->GetLocationLayer();
+    cache->m_uiModifiers = finder->m_uiModifiers;
+    cache->m_pkLastCostSource = nullptr;
+    cache->m_pkLastCostDest = nullptr;
+    cache->m_xLastMovementCost = 0;
+    cache->m_xLastMovementRemaining = 0;
+    cache->m_xLastMovementExitCost = 0;
+    cache->m_iLastMovementTurns = 0;
     cache->m_xStartingMovementRemaining = formation->GetMovesRemaining();
 }
 
@@ -980,21 +984,21 @@ void Movement::PathNodeInitializeCache(GameCore::Pathfinder::WorkingNode * paren
     const PlotCoord location(node->m_iX, node->m_iY);
     const auto * plot = m_pkParent->GetPlotUnchecked(location);
     const auto * formation = static_cast<const Formation::Instance *>(pointer);
+    const PlotCoord startLocation = formation->GetLocation();
     auto * cache = static_cast<UnitPathCacheData *>(finder->GetScratchBuffer());
+    const PlayerTypes owner = cache->GetOwner();
     const auto & units = m_pkParent->GetUnits().GetUnits(location, cache->m_uiLayerID);
     nodeCache.bInitialized = true;
     nodeCache.bPlotVisibleToTeam = cache->GetPlayerVisibility().IsVisible(
         static_cast<uint>(plot->GetIndex()));
     int friendly = Unit::Placement::GetFriendlyUnitsOfTypeCount(formation, units, false);
-    if (location == formation->GetLocation()) --friendly;
+    if (plot->GetLocation() == startLocation) --friendly;
     nodeCache.SetNumFriendlyUnitsOfType(static_cast<uint>(friendly));
     nodeCache.bIsMountain = plot->IsMountain();
     nodeCache.bIsCanyon = plot->IsImpassable() && !nodeCache.bIsMountain;
     nodeCache.bIsWater = plot->IsWater();
-    PlotCoord outputLocation;
-    std::function<bool(const Map::Plot::Instance *, const Unit::Instance *, const Definition::Unit *)> territoryCheck;
     nodeCache.bCanEnterTerrain = Unit::Placement::IsValidLocation(
-        formation, location, 1, &outputLocation, 0x7fffffff, territoryCheck) == 1;
+        formation, location, 1, nullptr, 0x7fffffff, {}) == 1;
     nodeCache.bCanEndTurnOnTerrain = nodeCache.bCanEnterTerrain;
     nodeCache.bIsRevealedToTeam = cache->GetPlayerVisibility().IsRevealed(
         static_cast<uint>(plot->GetIndex()));
@@ -1010,8 +1014,8 @@ void Movement::PathNodeInitializeCache(GameCore::Pathfinder::WorkingNode * paren
         const auto & city = plot->GetCityAttributes();
         if (city.IsCity()) {
             const auto cityOwner = city.GetWorkingCity().GetOwner();
-            if (cityOwner != static_cast<PlayerTypes>(-1) && cityOwner != cache->GetOwner()) {
-                const bool atWar = Context::Globals::GetPlayer(cache->GetOwner())
+            if (cityOwner != static_cast<PlayerTypes>(-1) && cityOwner != owner) {
+                const bool atWar = Context::Globals::GetPlayer(owner)
                     .GetDiplomacy().IsAtWarWith(cityOwner);
                 nodeCache.bContainsVisibleEnemyCity = atWar;
                 nodeCache.bContainsVisibleOtherFriendlyTeamCity = !atWar;
@@ -1020,8 +1024,8 @@ void Movement::PathNodeInitializeCache(GameCore::Pathfinder::WorkingNode * paren
         const auto districtID = city.GetDistrict();
         if (districtID.IsValid()) {
             const auto * district = City::CManager::GetDistrict(districtID);
-            if (district && district->IsDefensible() && district->GetOwner() != cache->GetOwner()) {
-                const bool atWar = Context::Globals::GetPlayer(cache->GetOwner())
+            if (district && district->IsDefensible() && district->GetOwner() != owner) {
+                const bool atWar = Context::Globals::GetPlayer(owner)
                     .GetDiplomacy().IsAtWarWith(district->GetOwner());
                 nodeCache.bContainsVisibleEnemyOutpost = atWar;
                 nodeCache.bContainsVisibleOtherFriendlyTeamOutpost = !atWar;
