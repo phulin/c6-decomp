@@ -1355,6 +1355,53 @@ void Culture::SetProgressingCivic(const CivicQueue& kCivics, InsertMode eWhere) 
         GameCore::Reporting::Event::Type(0xac2769a3u), static_cast<int>(GetPlayer().GetID()));
 }
 
+// Linux XP2 RVA 0x2a754b0
+bool Culture::CanFillAllPolicySlots() const {
+    struct PolicySlotFillInfo {
+        GameCore::GovernmentSlotTypes eSlotType;
+        bool bAllowsAnyPolicy;
+        int iNumSlots;
+        int iNumUnlocked;
+    };
+
+    eastl::fixed_vector<PolicySlotFillInfo, 6, true, eastl::allocator> fillInfos;
+    const auto& governmentSlots = GameCore::Definitions::GetGovernmentSlotDefinitions();
+    for (const auto* slotInfo : governmentSlots) {
+        if (!slotInfo) continue;
+        PolicySlotFillInfo fillInfo;
+        fillInfo.eSlotType = static_cast<GameCore::GovernmentSlotTypes>(
+            slotInfo->GetCollectionIndex());
+        fillInfo.bAllowsAnyPolicy = slotInfo->IsAllowsAnyPolicy();
+        fillInfo.iNumSlots = GetNumPolicySlotsSpecificType(fillInfo.eSlotType);
+        fillInfo.iNumUnlocked = GetNumPoliciesUnlockedOfType(fillInfo.eSlotType);
+        fillInfos.push_back(fillInfo);
+    }
+
+    auto fillInfo = fillInfos.begin();
+    const auto fillInfoEnd = fillInfos.end();
+    for (; fillInfo != fillInfoEnd; ++fillInfo) {
+        auto& currentInfo = *fillInfo;
+        if (currentInfo.bAllowsAnyPolicy || currentInfo.iNumSlots <= 0) continue;
+        int iNumToAssign = currentInfo.iNumUnlocked;
+        if (currentInfo.iNumSlots < iNumToAssign)
+            iNumToAssign = currentInfo.iNumSlots;
+        currentInfo.iNumUnlocked -= iNumToAssign;
+        currentInfo.iNumSlots -= iNumToAssign;
+    }
+    for (auto& fillInfo : fillInfos) {
+        if (!fillInfo.bAllowsAnyPolicy || fillInfo.iNumSlots <= 0) continue;
+        for (auto& availableInfo : fillInfos) {
+            const int iNumToAssign = std::min(fillInfo.iNumSlots, availableInfo.iNumUnlocked);
+            availableInfo.iNumUnlocked -= iNumToAssign;
+            fillInfo.iNumSlots -= iNumToAssign;
+            if (fillInfo.iNumSlots == 0) break;
+        }
+    }
+    for (const auto& fillInfo : fillInfos)
+        if (fillInfo.iNumSlots > 0) return false;
+    return true;
+}
+
 // Linux XP2 RVA 0x2a7bee0
 bool Culture::HasGreatWork(GameCore::GreatWorkListIndex iIndex,
         GameCore::Player::CityID* pCityId, GameCore::BuildingTypes* pBuilding, int* pSlot) const {
