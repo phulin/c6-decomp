@@ -177,6 +177,7 @@ GameCore::Player::Instance & Culture::EditPlayer() {
 #include "GameCore/Definition/Civic.hpp"
 #include "GameCore/Definition/Civic_XP2.hpp"
 #include "GameCore/Definition/Government.hpp"
+#include "GameCore/Definition/Government_SlotCount.hpp"
 #include "GameCore/Definition/GovernmentSlot.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Game/Eras.hpp"
@@ -2351,6 +2352,83 @@ void Culture::ClearPolicies(GameCore::GovernmentSlotTypes eSlotType) {
         }
         m_aActivePolicies.edit().clear();
     }
+}
+
+// Linux XP2 RVA 0x2a74960
+void Culture::BuildSlots(GameCore::GovernmentTypes eGovernment) {
+    const auto addActiveSlot = [this](GameCore::GovernmentSlotTypes eSlotType) {
+        GameCore::Player::GovernmentSlot slot;
+        slot.m_eSlotType = eSlotType;
+        slot.m_ePolicyType = GameCore::PolicyTypes(-1);
+        m_aActivePolicies.edit().push_back(slot);
+    };
+    const auto removeActiveSlot = [this](GameCore::GovernmentSlotTypes eSlotType) {
+        auto& activePolicies = m_aActivePolicies.edit();
+        auto slot = activePolicies.begin();
+        for (; slot != activePolicies.end(); ++slot) {
+            if (slot->m_eSlotType != eSlotType) continue;
+            activePolicies.erase(slot);
+            break;
+        }
+    };
+
+    if (eGovernment != GameCore::GovernmentTypes(-1)) {
+        const auto* pGovernment = GameCore::Definitions::GetGovernmentDefinitions().At(
+            static_cast<unsigned int>(eGovernment));
+        const auto& governmentSlots = pGovernment->GetGovernmentSlotsReference();
+        for (auto* pSlotCount : governmentSlots) {
+            for (int iSlot = 0; iSlot < pSlotCount->GetNumSlots(); ++iSlot) {
+                addActiveSlot(static_cast<GameCore::GovernmentSlotTypes>(
+                    pSlotCount->GetSlotReference()->GetCollectionIndex()));
+            }
+        }
+    }
+
+    for (const auto& slot : m_aModifiedSlots.get()) {
+        addActiveSlot(slot.m_eSlotType);
+    }
+    for (const auto& slot : m_aModifiedRemovedSlots.get()) {
+        removeActiveSlot(slot.m_eSlotType);
+    }
+    for (const auto& modifier : m_aGovernmentTypeModifiedSlots.get()) {
+        if (modifier.m_eGovernmentType != GetCurrentGovernment()) continue;
+        const int iDelta = modifier.m_iDelta;
+        if (iDelta > 0) {
+            for (int iSlot = 0; iSlot < iDelta; ++iSlot) {
+                addActiveSlot(modifier.m_eSlotType);
+            }
+        } else {
+            const unsigned int iSlotsToRemove = 0u - static_cast<unsigned int>(iDelta);
+            for (unsigned int iSlot = 0; iSlot < iSlotsToRemove; ++iSlot) {
+                removeActiveSlot(modifier.m_eSlotType);
+            }
+        }
+    }
+
+    for (const auto& replacement : m_aReplacedSlots.get()) {
+        int iSlot = static_cast<int>(m_aActivePolicies.get().size()) - 1;
+        for (; iSlot >= 0; --iSlot) {
+            auto& activePolicies = m_aActivePolicies.edit();
+            if (activePolicies[static_cast<size_t>(iSlot)].m_eSlotType
+                != replacement.m_eReplacedSlotType) {
+                continue;
+            }
+            activePolicies.erase(activePolicies.get_iterator(static_cast<unsigned int>(iSlot)));
+            addActiveSlot(replacement.m_eAddedSlotType);
+            if (!replacement.m_bReplacesAll) break;
+        }
+    }
+
+    auto slot = m_aActivePolicies.edit().begin();
+    for (; slot != m_aActivePolicies.edit().end(); ++slot) {
+        if (GetNumPolicySlotsOpen() < 2) break;
+        const auto previous = GetAppropriatePreviousGovernmentPolicy(slot->m_eSlotType);
+        if (previous.m_ePolicyType != GameCore::PolicyTypes(-1)
+            && CanPolicyBeSlotted(previous.m_ePolicyType, eGovernment)) {
+            slot->m_ePolicyType = previous.m_ePolicyType;
+        }
+    }
+    m_pPlayer->GetSignals().OnCivicCompleted.Dispatch(GameCore::CivicTypes(-1));
 }
 
 // Linux XP2 RVA 0x2a757f0
