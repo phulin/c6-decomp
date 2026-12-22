@@ -96,6 +96,8 @@ Instance & Diplomacy::EditPlayer() {
 #include "GameCore/Reporting/Notification/Manager.hpp"
 #include "GameCore/Reporting/Notification/DiplomacySession.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
+#include "GameCore/Rules/Players/Functions.hpp"
+#include "GameCore/Rules/Players/Instance.hpp"
 #include "GameCore/Unit/Operations/SkipTurn.hpp"
 #include "Localization/Functions.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
@@ -161,6 +163,105 @@ extern DiplomaticActions INDEX_DIPLOACTION_DECLARE_COLONIAL_WAR;
 } // namespace GameCore::AI
 
 namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2a9db60
+void Diplomacy::Reset(const PlayerDiploInitParameters& kParams) {
+    m_diplomaticVisibility.edit().resize(64, DiplomaticVisibilityTypes(0));
+    std::fill(m_diplomaticVisibility.edit().begin(), m_diplomaticVisibility.edit().end(),
+              DiplomaticVisibilityTypes(0));
+    m_visibilitySource.edit().resize(64, static_cast<DiplomaticVisibilitySources>(-1));
+    m_iAlliancePointsPerPlayer.edit().resize(64, 0);
+    const uint32_t DiploCount = Definitions::GetDiplomaticActionDefinitions().GetCount();
+    m_aiBannedDiploActions.edit().clear();
+    m_aiBannedDiploActions.edit().resize(DiploCount, 0);
+    std::fill(m_visibilitySource.edit().begin(), m_visibilitySource.edit().end(),
+              static_cast<DiplomaticVisibilitySources>(-1));
+    m_GossipReportMap.edit().clear();
+    m_aDynamicBonuses.edit().clear();
+    m_PromisesMadeMap.edit().clear();
+    m_LastPromisesMadeMap.edit().clear();
+    m_IncursionsMadeMap.edit().clear();
+    m_aDiplomaticYieldModifiers.edit().clear();
+    m_aDiplomaticMovementModifiers.edit().clear();
+    m_aDiplomaticCombatModifiers.edit().clear();
+    m_aDiploActionOverrides.edit().clear();
+    m_aBannedDiploActionsSpecificCivilizations.edit().clear();
+    m_bCanEnforceBorders = false;
+
+    for (uint i = 0; i < 64; ++i) {
+        m_bHadFriendlyMeeting.edit()[i] = false;
+        m_bHasDelegation.edit()[i] = false;
+        m_bHasEmbassy.edit()[i] = false;
+        m_iOpenBordersFromCount.edit()[i] = 0;
+        m_iOpenBordersEndedTurn.edit()[i] = -1;
+        m_iDenounced.edit()[i] = -1;
+        m_iCitiesRazed.edit()[i] = 0;
+        m_iCitiesLiberated.edit()[i] = 0;
+        m_iTilesCultureBombed.edit()[i] = 0;
+        m_iNukesUsedAgainstYou.edit()[i] = 0;
+        m_bConvertedCity.edit()[i] = false;
+        m_bOccupiesOriginalCity.edit()[i] = false;
+        m_iEraPlayerMet.edit()[i] = -1;
+        m_iAlliancePointsPerPlayer.edit()[i] = 0;
+        m_aCasusBelliAvailable.edit()[i].m_bColonialWar = false;
+        m_aCasusBelliAvailable.edit()[i].m_bHolyWar = false;
+        m_aCasusBelliAvailable.edit()[i].m_bLiberationWar = false;
+        m_aCasusBelliAvailable.edit()[i].m_bProtectorateWar = false;
+        m_aCasusBelliAvailable.edit()[i].m_bReconquestWar = false;
+        m_aCasusBelliAvailable.edit()[i].m_bTerritorialWar = false;
+        m_bAvailableCongressDiscussions.edit()[i].Reset(false);
+    }
+
+    m_iOpenBordersEndedTurn.edit().fill(-1);
+    m_aYieldPerDelegation.edit().Reset(0);
+    m_aYieldPerEmbassy.edit().Reset(0);
+    m_iOfferedDeal.edit().fill(0);
+    m_iWarWeariness.edit().fill(0);
+    m_iWarmongerModifier.edit().fill(0);
+    m_iEnemyWarWearinessMultiplier = 0;
+    m_iDomesticWarWearinessMultiplier = 0;
+    m_iOverallWarWearinessMultiplier = 0;
+    m_iJointWarExperienceRange = 0;
+    m_iJointWarPlunderMultiplier = 0;
+    m_iAlliedWarWarmongerDiscount = 0;
+    m_iMaxWarmongerPercent = INT32_MAX;
+    m_iAlliancePointsForModifier = 0;
+    m_iAlliancePointsForTradeModifier = 0;
+    m_iAlliancePointsForCommonEnemyModifier = 0;
+    m_xWarmongerScalingMultiplier = FixedPointT<8>(1);
+    m_bNoOccupationPenalties = false;
+    m_bAllAlliancesProvideSharedVis = false;
+    m_iGrievanceGenerationModifier = 0;
+    m_iGrievanceDecayModifier = 0;
+    m_bGrievanceDecayDisabled = false;
+    m_AllianceScienceMultiplier = 0;
+    m_AllianceTourismMultiplier = 0;
+    m_AllianceCultureMultiplier = 0;
+    m_AllianceFaithPerCitizen = 0;
+    m_AllianceReligiousPressureMultiplier = 0;
+    m_AllianceEnvoysMultiplier = 0;
+    m_AllianceResearchTurns = 0;
+    m_iFavorPerDelegation = 0;
+    m_iFavorPerEmbassy = 0;
+    m_iTurnLastWarInitiated = 0;
+    m_iTurnLastWarReceived = 0;
+    m_iTurnLastCityLiberated = 0;
+    m_iTurnLastSurpriseWarInitiated = 0;
+    m_iTurnLastLiberationWarInitiated = 0;
+    m_iTurnLastProtectorateWarInitiated = 0;
+    m_iTurnLastTerritorialWarInitiated = 0;
+    m_iTurnLastCityCaptured = 0;
+    m_iNumWarsDeclared = 0;
+    m_iNumSurpriseWarsDeclared = 0;
+
+    m_blackboard.edit().Uninitialize();
+    m_blackboard.edit().Initialize(m_pPlayer.edit(), kParams);
+    m_aWarWearinessAllocations.edit().clear();
+    m_heldMessages.edit().clear();
+    const int iUnitCount = Definitions::GetUnitDefinitions().GetCount();
+    m_abUnitsBlockedEntry.edit().clear();
+    m_abUnitsBlockedEntry.edit().resize(iUnitCount, false);
+}
 
 // Linux XP2 RVA 0x2421780
 void Diplomacy::SetNoOccupationPenalties(bool value) {
@@ -895,6 +996,123 @@ void Diplomacy::SetHasOpenBordersFrom(PlayerTypes player, bool value) {
 // Linux XP2 RVA 0x2aa7240
 bool Diplomacy::HasBeenDenouncedBy(PlayerTypes ePlayer) const {
     return Manager::GetInstance().GetPlayer(ePlayer).GetDiplomacy().HasDenounced(GetPlayer().GetID());
+}
+
+// Linux XP2 RVA 0x2aa9390
+bool Diplomacy::IsDealItemValid(const GameCore::Diplomacy::Deal::Item::Instance& kItem) const {
+    using GameCore::Diplomacy::Deal::Item::ActionTypes;
+    using GameCore::Diplomacy::Deal::Item::Agreements;
+
+    if (kItem.GetType() != static_cast<uint>(GameCore::Diplomacy::Deal::Item::Types::AGREEMENTS)) {
+        return false;
+    }
+    if (!Manager::GetInstance().IsValid(kItem.GetToPlayer())) {
+        return false;
+    }
+
+    Instance& recipient = Context::Globals::GetPlayer(kItem.GetToPlayer());
+    const ActionTypes agreementType = static_cast<const Agreements&>(kItem).GetAgreementType();
+    switch (agreementType) {
+    case ActionTypes::JOINT_WAR: {
+        const PlayerTypes opponent = static_cast<PlayerTypes>(
+            static_cast<uint>(kItem.GetValueType()));
+        const PlayerTypes recipientID = recipient.GetID();
+        WarTypes warType = IsJointWarTypeAllowed(WarTypes::GOLDEN_AGE_WAR,
+                                                 recipientID, opponent)
+            ? WarTypes::GOLDEN_AGE_WAR
+            : WarTypes::FORMAL_WAR;
+        if (kItem.GetParameters().FindVariant(0xc9f3bfe3u)) {
+            warType = static_cast<WarTypes>(static_cast<uint>(
+                kItem.GetParameters().GetVariant(0xc9f3bfe3u)));
+        }
+
+        if (!Manager::GetInstance().IsValid(opponent) ||
+            !Manager::GetInstance().IsAlive(opponent) ||
+            !Manager::GetInstance().IsMajor(opponent)) {
+            return false;
+        }
+        const PlayerTypes playerID = GetPlayer().GetID();
+        if (GameCore::Rules::Players::Get().AreOnSameTeam(playerID, opponent) ||
+            GameCore::Rules::Players::Get().AreOnSameTeam(recipientID, opponent) ||
+            HasAllied(opponent) || recipient.GetDiplomacy().HasAllied(opponent) ||
+            HasDeclaredFriendship(opponent) ||
+            recipient.GetDiplomacy().HasDeclaredFriendship(opponent) ||
+            IsAtWarWith(opponent) || recipient.GetDiplomacy().IsAtWarWith(opponent) ||
+            !HasMet(opponent) || !recipient.GetDiplomacy().HasMet(opponent)) {
+            return false;
+        }
+        if (!IsJointWarTypeAllowed(warType, recipientID, opponent)) {
+            return false;
+        }
+        if (!CanDeclareWarOn(opponent, WarTypes::JOINT_WAR, true, false, -1, nullptr)) {
+            return false;
+        }
+        return recipient.GetDiplomacy().CanDeclareWarOn(
+            opponent, WarTypes::JOINT_WAR, true, false, -1, nullptr);
+    }
+    case ActionTypes::THIRD_PARTY_WAR: {
+        const PlayerTypes opponent = static_cast<PlayerTypes>(
+            static_cast<uint>(kItem.GetValueType()));
+        const PlayerTypes recipientID = recipient.GetID();
+        WarTypes warType = IsThirdPartyWarTypeAllowed(WarTypes::GOLDEN_AGE_WAR,
+                                                      recipientID, opponent)
+            ? WarTypes::GOLDEN_AGE_WAR
+            : WarTypes::FORMAL_WAR;
+        if (kItem.GetParameters().FindVariant(0xc9f3bfe3u)) {
+            warType = static_cast<WarTypes>(static_cast<uint>(
+                kItem.GetParameters().GetVariant(0xc9f3bfe3u)));
+        }
+
+        if (!Manager::GetInstance().IsValid(opponent) ||
+            !Manager::GetInstance().IsAlive(opponent) ||
+            !Manager::GetInstance().IsMajor(opponent) ||
+            !recipient.GetDiplomacy().IsAtWarWith(opponent)) {
+            return false;
+        }
+        const PlayerTypes playerID = GetPlayer().GetID();
+        if (GameCore::Rules::Players::Get().AreOnSameTeam(playerID, opponent) ||
+            HasAllied(opponent) || HasDeclaredFriendship(opponent) ||
+            IsAtWarWith(opponent) || !HasMet(opponent) ||
+            !recipient.GetDiplomacy().HasMet(opponent)) {
+            return false;
+        }
+        if (!IsThirdPartyWarTypeAllowed(warType, recipientID, opponent)) {
+            return false;
+        }
+        return CanDeclareWarOn(opponent, WarTypes::JOINT_WAR, true, false, -1, nullptr);
+    }
+    case ActionTypes::ALLIANCE: {
+        const PlayerTypes recipientID = recipient.GetID();
+        if (HasAllied(recipientID)) return false;
+        const AllianceTypes alliance = static_cast<AllianceTypes>(
+            static_cast<uint>(kItem.GetValueType()));
+        return GetPlayerWithAllianceType(alliance) == PlayerTypes::NO_PLAYER &&
+            recipient.GetDiplomacy().GetPlayerWithAllianceType(alliance) == PlayerTypes::NO_PLAYER;
+    }
+    case ActionTypes::RESEARCH_AGREEMENT: {
+        const TechTypes eTech = static_cast<TechTypes>(Types::GetIndex(
+            static_cast<TechTypes>(static_cast<uint>(kItem.GetValueType()))));
+        if (recipient.GetTechs().HasBoostBeenTriggered(eTech) ||
+            GetPlayer().GetTechs().HasBoostBeenTriggered(eTech) ||
+            recipient.GetTechs().HasTech(eTech) || GetPlayer().GetTechs().HasTech(eTech)) {
+            return false;
+        }
+        if (!recipient.GetTechs().CanResearch(eTech) &&
+            !GetPlayer().GetTechs().CanResearch(eTech)) {
+            return false;
+        }
+        bool valid = true;
+        for (const Instance* player : Context::Globals::GetPlayerManager().GetAliveMajors()) {
+            if (GetResearchAgreementTech(player->GetID()) == eTech) {
+                valid = false;
+                break;
+            }
+        }
+        return valid;
+    }
+    default:
+        return false;
+    }
 }
 
 // Linux XP2 RVA 0x2aa99f0
@@ -3676,10 +3894,16 @@ void Diplomacy::OnWarDeclared(const Instance* declarer, const Instance* receiver
         DeclareWarOn(declarer->GetID(), WarTypes::DEFENSIVE_PACT, false, false, false);
     }
 
-    if (HasMet(declarer->GetID()) && !IsAtWarWith(declarer->GetID()) &&
-        (eWarType == WarTypes::PROTECTORATE_WAR || receiver->IsMinor())) {
-        EditPlayer().EditStats().ChangeMetCityStateWarCounts(
-            declarer->GetID(), eWarType == WarTypes::PROTECTORATE_WAR ? 1 : -1);
+    const PlayerTypes declarerID = declarer->GetID();
+    if (HasMet(declarerID)) {
+        if (eWarType == WarTypes::PROTECTORATE_WAR) {
+            if (!IsAtWarWith(declarerID)) {
+                EditPlayer().EditStats().ChangeMetCityStateWarCounts(declarerID, 1);
+            }
+        } else if (!IsAtWarWith(declarerID) &&
+                   receiver->GetLevel() == CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE) {
+            EditPlayer().EditStats().ChangeMetCityStateWarCounts(declarerID, -1);
+        }
     }
 
     int warmongerPoints = 0;
