@@ -79,6 +79,7 @@ GameCore::Player::DiplomacyBlackboard & Diplomacy::GetBlackboard() {
 #include "GameCore/Player/PlayerDiploInitParameters.hpp"
 #include "GameCore/Player/PromiseData.hpp"
 #include "GameCore/Player/Stats.hpp"
+#include "GameCore/Player/Religion.hpp"
 #include "GameCore/Player/Techs.hpp"
 #include "GameCore/Player/Eras.hpp"
 #include "GameCore/BoostSource.hpp"
@@ -109,6 +110,7 @@ GameCore::Player::DiplomacyBlackboard & Diplomacy::GetBlackboard() {
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Player/Visibility/Manager.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/ReligionData.hpp"
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Rules/Economic/Functions.hpp"
@@ -1219,6 +1221,125 @@ int Diplomacy::GetAllianceLevelWithPlayer(PlayerTypes otherPlayer) const {
     return level;
 }
 
+// Linux XP2 RVA 0x2aab350
+FixedPoint Diplomacy::GetScienceMultiplierFromAlliances() const {
+    const AllianceTypes allianceIndex = Types::GetIndex(AllianceTypes::ALLIANCE_RESEARCH);
+    const PlayerTypes otherplayer = GetPlayerWithAllianceType(allianceIndex);
+    if (otherplayer != PlayerTypes(-1)) {
+        int amountMultiplier = m_AllianceScienceMultiplier.get();
+        if (amountMultiplier != 0) {
+            const Instance* pkOtherPlayer = Manager::Get().GetValidPlayer(otherplayer);
+            if (pkOtherPlayer) {
+                const Techs& otherTech = pkOtherPlayer->GetTechs();
+                const Techs& myTech = GetPlayer().GetTechs();
+                if (myTech.GetResearchingTech() != TechTypes(-1) &&
+                    otherTech.HasTech(myTech.GetResearchingTech()))
+                    return FixedPoint(amountMultiplier);
+
+                if (otherTech.GetResearchingTech() != myTech.GetResearchingTech() &&
+                    otherTech.GetResearchingTech() != TechTypes(-1) &&
+                    myTech.HasTech(otherTech.GetResearchingTech()))
+                    return FixedPoint(amountMultiplier);
+            }
+        }
+    }
+    return FixedPoint(0);
+}
+
+// Linux XP2 RVA 0x2aab450
+FixedPoint Diplomacy::GetTourismFromAlliances() const {
+    const AllianceTypes allianceIndex = Types::GetIndex(AllianceTypes::ALLIANCE_CULTURAL);
+    const PlayerTypes otherplayer = GetPlayerWithAllianceType(allianceIndex);
+    if (otherplayer != PlayerTypes(-1)) {
+        int amountMultiplier = m_AllianceTourismMultiplier.get();
+        if (amountMultiplier != 0) {
+            FixedPoint fpAmount(amountMultiplier);
+            const FixedPoint amountMultiplierFraction = fpAmount / FixedPoint(100);
+            const Instance* pkOtherPlayer = Manager::Get().GetValidPlayer(otherplayer);
+            if (pkOtherPlayer) {
+                const Cities& otherCities = pkOtherPlayer->GetCities();
+                FixedPoint outputamount(0);
+                for (const auto& city : otherCities) {
+                    outputamount +=
+                        FixedPoint(city.GetCulture().GetTourism()) * amountMultiplierFraction;
+                }
+                return outputamount;
+            }
+        }
+    }
+    return FixedPoint(0);
+}
+
+// Linux XP2 RVA 0x2aab5b0
+FixedPoint Diplomacy::GetCultureFromAlliances() const {
+    const AllianceTypes allianceIndex = Types::GetIndex(AllianceTypes::ALLIANCE_CULTURAL);
+    const PlayerTypes otherplayer = GetPlayerWithAllianceType(allianceIndex);
+    if (otherplayer != PlayerTypes(-1)) {
+        int amountMultiplier = m_AllianceCultureMultiplier.get();
+        if (amountMultiplier != 0) {
+            FixedPoint fpAmount(amountMultiplier);
+            const FixedPoint amountMultiplierFraction = fpAmount / FixedPoint(100);
+            const Instance* pkOtherPlayer = Manager::Get().GetValidPlayer(otherplayer);
+            if (pkOtherPlayer) {
+                const Cities& otherCities = pkOtherPlayer->GetCities();
+                FixedPoint outputamount(0);
+                for (const auto& city : otherCities) {
+                    outputamount += FixedPoint(city.GetCulture().GetCultureYield()) *
+                                    amountMultiplierFraction;
+                }
+                return outputamount;
+            }
+        }
+    }
+    return FixedPoint(0);
+}
+
+// Linux XP2 RVA 0x2aab710
+FixedPoint Diplomacy::GetFaithBonusFromAlliances() const {
+    const AllianceTypes allianceIndex = Types::GetIndex(AllianceTypes::ALLIANCE_RELIGIOUS);
+    const PlayerTypes otherplayer = GetPlayerWithAllianceType(allianceIndex);
+    if (otherplayer != PlayerTypes(-1)) {
+        int amountMultiplier = m_AllianceFaithPerCitizen.get();
+        if (amountMultiplier != 0) {
+            FixedPoint fpAmount(amountMultiplier);
+            FixedPoint outputamount(0);
+            Game::ReligionData* otherReligion =
+                Context::Globals::GetPlayer(otherplayer).GetReligion().GetReligionCreated();
+            if (otherReligion) {
+                const Cities& myCities = GetPlayer().GetCities();
+                for (const auto& playerCity : myCities) {
+                    outputamount += FixedPoint(playerCity.GetReligion().GetNumFollowers(
+                                         otherReligion->m_eReligion)) * fpAmount;
+                }
+            }
+            return outputamount;
+        }
+    }
+    return FixedPoint(0);
+}
+
+// Linux XP2 RVA 0x2aab860
+FixedPoint Diplomacy::GetReligiousPressureIncreaseFromAlliances(
+    const City::Religion& cityReligion) const {
+    const AllianceTypes allianceIndex = Types::GetIndex(AllianceTypes::ALLIANCE_RELIGIOUS);
+    const PlayerTypes otherplayer = GetPlayerWithAllianceType(allianceIndex);
+    if (otherplayer != PlayerTypes(-1)) {
+        int amountMultiplier = m_AllianceReligiousPressureMultiplier.get();
+        if (amountMultiplier != 0) {
+            FixedPoint fpAmount(amountMultiplier);
+            const FixedPoint amountMultiplierFraction = fpAmount / FixedPoint(100);
+            FixedPoint outputamount(0);
+            if (Context::Globals::GetPlayer(otherplayer).GetReligion().GetReligionCreated()) {
+                if (cityReligion.GetNumFollowers(
+                        Context::Globals::GetPlayer(otherplayer).GetReligion().GetReligionTypeCreated()) == 0)
+                    outputamount += amountMultiplierFraction;
+            }
+            return outputamount;
+        }
+    }
+    return FixedPoint(0);
+}
+
 // Linux XP2 RVA 0x2aad330
 void Diplomacy::SetVisibilityOn(PlayerTypes player, DiplomaticVisibilityTypes newVisibility) {
     if (newVisibility >= DiplomaticVisibilityTypes(5)) newVisibility = DiplomaticVisibilityTypes(4);
@@ -1366,6 +1487,63 @@ int Diplomacy::AdjustAnyWarmongerByFriendship(int warmongerPoints, PlayerTypes o
     return warmongerPoints;
 }
 
+// Linux XP2 RVA 0x2aac690
+int Diplomacy::ComputeDOWWarmongerPoints(PlayerTypes warRecipient, WarTypes warType) const {
+    int iEraWarmongerPoints = 0;
+    const auto& kActions = Definitions::GetDiplomaticActionDefinitions();
+    AI::DiplomaticActions action = AI::DiplomaticActions(-1);
+    switch (warType) {
+    case WarTypes::SURPRISE_WAR:
+        action = AI::DiplomaticActions::DIPLOACTION_DECLARE_SURPRISE_WAR;
+        break;
+    case WarTypes::FORMAL_WAR:
+        action = AI::DiplomaticActions::DIPLOACTION_DECLARE_FORMAL_WAR;
+        break;
+    case WarTypes::HOLY_WAR:
+        action = AI::DiplomaticActions::DIPLOACTION_DECLARE_HOLY_WAR;
+        break;
+    case WarTypes::RECONQUEST_WAR:
+        action = AI::DiplomaticActions::DIPLOACTION_DECLARE_RECONQUEST_WAR;
+        break;
+    case WarTypes::LIBERATION_WAR:
+        action = AI::DiplomaticActions::DIPLOACTION_DECLARE_LIBERATION_WAR;
+        break;
+    case WarTypes::JOINT_WAR:
+        action = AI::DiplomaticActions::DIPLOACTION_JOINT_WAR;
+        break;
+    case WarTypes::COLONIAL_WAR:
+        action = AI::DiplomaticActions::DIPLOACTION_DECLARE_COLONIAL_WAR;
+        break;
+    case WarTypes::TERRITORIAL_WAR:
+        action = AI::DiplomaticActions::DIPLOACTION_DECLARE_TERRITORIAL_WAR;
+        break;
+    case WarTypes::GOLDEN_AGE_WAR:
+        action = AI::DiplomaticActions::DIPLOACTION_DECLARE_GOLDEN_AGE_WAR;
+        break;
+    case WarTypes::WAR_OF_RETRIBUTION:
+        action = AI::DiplomaticActions::DIPLOACTION_DECLARE_WAR_OF_RETRIBUTION;
+        break;
+    case WarTypes::IDEOLOGICAL_WAR:
+        action = AI::DiplomaticActions::DIPLOACTION_DECLARE_IDEOLOGICAL_WAR;
+        break;
+    case WarTypes::PROTECTORATE_WAR:
+        action = AI::DiplomaticActions::DIPLOACTION_DECLARE_PROTECTORATE_WAR;
+        break;
+    default:
+        break;
+    }
+
+    if (action != AI::DiplomaticActions(-1)) {
+        const auto* actionRef = kActions.Find(static_cast<unsigned>(action));
+        if (actionRef) iEraWarmongerPoints = actionRef->GetWarmongerPercent();
+    }
+    const int iMaxWarmongerPercent = GetMaxWarmongerPercent();
+    const int iFinalPoints = iEraWarmongerPoints <= iMaxWarmongerPercent
+                                 ? iEraWarmongerPoints
+                                 : iMaxWarmongerPercent;
+    return iFinalPoints;
+}
+
 // Linux XP2 RVA 0x2aac370
 bool Diplomacy::IsOccupyingOriginalCapital(PlayerTypes player) const {
     auto city = GetPlayer().GetCities().Begin();
@@ -1384,6 +1562,24 @@ bool Diplomacy::CanLiberateCityTo(PlayerTypes player) const {
     if (Context::Globals::GetConfiguration()->IsPlayByCloud() && recipient.IsHuman() &&
         !recipient.IsAlive()) return false;
     return true;
+}
+
+// Linux XP2 RVA 0x2aac240
+void Diplomacy::CheckIfOccupyingCities(PlayerTypes player) {
+    if (player == PlayerTypes(-1)) return;
+
+    Instance& kPlayer = Context::Globals::GetPlayer(player);
+    bool bIsOccupier = false;
+    if (!kPlayer.IsFreeCities() && !kPlayer.IsBarbarian()) {
+        for (auto city = GetPlayer().GetCities().Begin();
+             city != GetPlayer().GetCities().End(); ++city) {
+            if (city->IsOccupied(true) && city->GetOwnerBeforeOccupation() == player) {
+                bIsOccupier = true;
+                break;
+            }
+        }
+    }
+    m_bOccupiesOriginalCity.edit()[static_cast<long>(player)] = bIsOccupier;
 }
 
 // Linux XP2 RVA 0x2aaf220
