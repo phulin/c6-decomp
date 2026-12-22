@@ -53,9 +53,31 @@
 #include "GameCore/Definition/BarbarianAttackForce.hpp"
 #include "GameCore/Definition/BarbarianTribeName.hpp"
 #include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Utilities/WeightedVector.inl"
+#include "GameCore/AI/Control/Manager.hpp"
+#include "GameCore/AI/Operation/Operation.hpp"
+#include "GameCore/Interfaces/ILogFile1.hpp"
+#include "GameCore/Interfaces/ILoggingManager1.hpp"
+#include "GameCore/Map/UnitContainer.hpp"
+#include "GameCore/Map/Functions.hpp"
+#include "GameCore/Reporting/Notification/Functions.hpp"
+#include "GameCore/Reporting/Notification/Type.hpp"
+#include "GameCore/Unit/Placement.hpp"
+#include "GameCore/Unit/Operations/Manager.hpp"
+#include "GameCore/Player/UnitID.hpp"
+#include "GameCore/Configuration/Game/Instance.hpp"
+#include "GameCore/Definition/Utility.hpp"
+#include "GameCore/Map/Plot/CityAttributes.hpp"
+#include "GameCore/City/CManager.hpp"
+#include "GameCore/Message/Functions.inl"
+#include "GameCore/Utilities/Functions.hpp"
+#include "Localization/Functions.hpp"
+#include "String/Functions.hpp"
+#include <climits>
+#include <cmath>
 
 // Linux XP2 RVA 0x2825220
 void GameCore::Barbarian::Instance::InitializeSignals() {
@@ -293,18 +315,16 @@ void Instance::StealTech(TechTypes eTech) {
 
 // Linux XP2 RVA 0x28281d0
 void Instance::SetConversionEnabled(bool bEnable) {
-    const bool enabled = IsConversionEnabled();
-    if (bEnable) {
-        if (enabled) return;
-        m_iConversionPoints = 0;
-        const Reporting::Event::Type event(0x085098ebu);
-        Reporting::Event::Send(event, m_campLocation, m_tribeIndex);
-        return;
-    } else {
-        if (!enabled) return;
-        m_iConversionPoints = -1;
-        const Reporting::Event::Type event(0xb0c7744cu);
-        Reporting::Event::Send(event, m_campLocation, m_tribeIndex);
+    if (IsConversionEnabled() != bEnable) {
+        if (bEnable) {
+            m_iConversionPoints = 0;
+            const Reporting::Event::Type event(0x085098ebu);
+            Reporting::Event::Send(event, m_campLocation, m_tribeIndex);
+        } else {
+            m_iConversionPoints = -1;
+            const Reporting::Event::Type event(0xb0c7744cu);
+            Reporting::Event::Send(event, m_campLocation, m_tribeIndex);
+        }
     }
 }
 
@@ -395,22 +415,25 @@ void Instance::AddInciteTarget(PlayerTypes ePlayer) {
 
 // Linux XP2 RVA 0x2828880
 const Utilities::WeightedVector<PlayerTypes, 1> Instance::GetAvailableInciteTargetsForPlayer(PlayerTypes eForPlayer) const {
-    Utilities::WeightedVector<PlayerTypes, 1> targets;
-    if (eForPlayer == PlayerTypes::NO_PLAYER) return targets;
-    const auto* player = Player::Manager::GetInstance().GetValidPlayer(eForPlayer);
-    if (!player) return targets;
-    const auto& diplomacy = player->GetDiplomacy();
-    for (const auto& item : m_aInciteTargets)
-        if (item.m_Element != eForPlayer && diplomacy.HasMet(item.m_Element))
-            targets.push_back(item.m_Element, item.m_iWeight);
-    return targets;
+    Utilities::WeightedVector<PlayerTypes, 1> aResults;
+    if (eForPlayer == PlayerTypes::NO_PLAYER) return aResults;
+    const Player::Instance * const pkPlayer = Player::Manager::GetInstance().GetValidPlayer(eForPlayer);
+    if (!pkPlayer) return aResults;
+    const Player::Diplomacy & kPlayerDiplo = pkPlayer->GetDiplomacy();
+    for (const auto & itr : m_aInciteTargets) {
+        if (itr.m_Element != eForPlayer && kPlayerDiplo.HasMet(itr.m_Element)) {
+            const PlayerTypes eTargetPlayer = itr.m_Element;
+            aResults.push_back(eTargetPlayer, itr.m_iWeight);
+        }
+    }
+    return aResults;
 }
 
 // Linux XP2 RVA 0x2828950
 PlayerTypes Instance::SelectInciteTarget(PlayerTypes eByPlayer) const {
-    const auto targets = GetAvailableInciteTargetsForPlayer(eByPlayer);
-    const auto first = targets.begin();
-    return first == targets.end() ? PlayerTypes::NO_PLAYER : first->m_Element;
+    const auto & kTargetsForPlayer = GetAvailableInciteTargetsForPlayer(eByPlayer);
+    for (const auto & itr : kTargetsForPlayer) return itr.m_Element;
+    return PlayerTypes::NO_PLAYER;
 }
 
 // Linux XP2 RVA 0x282b3b0
@@ -452,7 +475,7 @@ bool Instance::CreateScouts(const PlotCoord & location, int range, int num) {
 // Linux XP2 RVA 0x28276a0
 const Definition::BarbarianAttackForce * Instance::GetAttackForceForTribe(HandicapTypes targetHandicap, bool raidingForce) const {
     const auto* name = Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName));
-    for (const auto* force : name->GetAttackCollection()) {
+    for (const Definition::BarbarianAttackForce * const & force : name->GetAttackCollection()) {
         if (force && force->IsRaidingForce() == raidingForce) {
             if (int(targetHandicap) == -1) return force;
             if (!force->GetMinDifficultyReference() ||
@@ -463,7 +486,7 @@ const Definition::BarbarianAttackForce * Instance::GetAttackForceForTribe(Handic
         }
     }
     const auto* fallback = Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName));
-    for (const auto* force : fallback->GetTribeTypeReference()->GetAttackCollection()) {
+    for (const Definition::BarbarianAttackForce * const & force : fallback->GetTribeTypeReference()->GetAttackCollection()) {
         if (force && force->IsRaidingForce() == raidingForce) {
             if (int(targetHandicap) == -1) return force;
             if (!force->GetMinDifficultyReference() ||
@@ -533,6 +556,480 @@ UnitTypes Instance::FindBestAvailableUnit(const char * pTag) const {
         }
     }
     return best;
+}
+
+// Linux XP2 RVA 0x263d630
+const eastl::vector<TechTypes, eastl::allocator> Instance::GetStolenTechs() const {
+    return m_clanTechs;
+}
+
+// Linux XP2 RVA 0x28256e0
+void Instance::Initialize(Player::Instance * player, int index, BarbarianNameTypes tribeType,
+                          const PlotCoord & campLocation) {
+    m_player = player;
+    m_tribeName = tribeType;
+    m_tribeIndex = index;
+    m_campLocation = campLocation;
+    m_living = true;
+    const int invalidIndex = -1;
+    m_rampageTarget = PlayerTypes(invalidIndex);
+    m_boldness = -1;
+    m_curNumScouts = 0;
+    m_turnsSinceScoutDeath = 0;
+    m_numStandardMilitaryUnits = 0;
+    m_turnsSinceLastWarriorSpawn = 0;
+    m_percentRangedUnits = 25;
+    m_requiredMeleeSpawn = 0;
+    m_requiredRangedSpawn = 0;
+    m_requiredSiegeSpawn = 0;
+    m_requiredSupportSpawn = 0;
+    m_neededUnitTags.clear();
+    m_iTechStealTurnsCooldown = invalidIndex;
+    m_iConversionPoints = invalidIndex;
+    m_aPlayerBribeTurnsRemaining.clear();
+    m_aPlayerBribeTurnsRemaining.resize(64);
+    m_aClanPlayerStats.clear();
+    m_aClanPlayerStats.resize(64);
+    m_aInciteTargets.clear();
+    m_scoutingBehaviorTree = IDType(-1);
+    m_raidingBehaviorTree = IDType(-1);
+    m_cityAttackBehaviorTree = IDType(-1);
+    m_raidingScore = 0;
+    m_turnsInEnemyTerritory = 0;
+    m_maxNumScouts = 1;
+    const auto & tribeDef = Definitions::GetBarbarianTribeNameDefinitions().At(uint(tribeType));
+    const auto & tribeTypeDef = tribeDef->GetTribeTypeReference();
+    if (tribeDef->GetNumScouts().IsValid()) m_maxNumScouts = tribeDef->GetNumScouts().Get();
+    m_maxStandardMilitaryUnits = 5;
+    if (tribeDef->GetNumMilitary().IsValid())
+        m_maxStandardMilitaryUnits = tribeDef->GetNumMilitary().Get();
+    m_turnsBetweenWarriorSpawn = 15;
+    if (tribeDef->GetTurnsToWarriorSpawn().IsValid())
+        m_turnsBetweenWarriorSpawn = tribeDef->GetTurnsToWarriorSpawn().Get();
+    SetWarriorSpawnRate(-1);
+    if (tribeDef->GetPercentRangedUnits().IsValid())
+        m_percentRangedUnits = tribeDef->GetPercentRangedUnits().Get();
+    else
+        m_percentRangedUnits = tribeTypeDef->GetPercentRangedUnits();
+
+    if (campLocation.IsValid()) {
+        auto * configuration = Context::Globals::GetConfiguration();
+        if (configuration && !configuration->IsWorldBuilderEditor()) {
+            CreateDefender(campLocation);
+            CreateScouts(campLocation, 3, m_maxNumScouts);
+            CreateBonusUnits(campLocation, 3);
+        }
+    }
+    RecalculateLocalFoodYield();
+}
+
+// Linux XP2 RVA 0x2825a00
+bool Instance::CreateDefender(const PlotCoord & location) {
+    const auto * tribeName = Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName));
+    const BarbarianTribeTypes tribe =
+        BarbarianTribeTypes(tribeName->GetTribeTypeReference()->GetCollectionIndex());
+    const auto & tribeDef = Definitions::GetBarbarianTribeDefinitions().At(uint(tribe));
+    const char * const & defenderTag = tribeDef->GetDefenderTag();
+    auto * log = Context::Globals::GetLogging()->GetLogFile(0xde69960au);
+    Types::Vector<Unit::Instance *, Types::LinearAlloc::Default<1, 0> > units =
+        CreateUnits(defenderTag, location, 0, 1, false);
+    const int iGameTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+    for (Unit::Instance *& unit : units) {
+        unit->SetAIType(UnitAITypes::UNITAI_DEFENDER);
+        if (log && log->IsEnabled()) {
+            const auto & name = Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName));
+            log->Message("%d, %s, %s, %d-%d", iGameTurn, name->GetTribeDisplayName(),
+                         unit->GetDefinition()->GetUnitType(), unit->GetLocation().x, unit->GetLocation().y);
+        }
+    }
+    return units.size() != 0;
+}
+
+// Linux XP2 RVA 0x2826820
+Types::Vector<Unit::Instance *, Types::LinearAlloc::Default<1, 0> > Instance::CreateUnits(
+    const char * tag, const PlotCoord & location, int range, int numUnits, bool bUnitTypeNotTag) {
+    Types::Vector<Unit::Instance *, Types::LinearAlloc::Default<1, 0> > createdUnits;
+    if (!tag) return createdUnits;
+    UnitTypes bestUnit = static_cast<UnitTypes>(-1);
+    if (bUnitTypeNotTag) {
+        const auto * unit = Definitions::GetUnitDefinitions().Find(tag);
+        if (!unit) return createdUnits;
+        bestUnit = static_cast<UnitTypes>(unit->GetCollectionIndex());
+        if (bestUnit == UnitTypes(-1)) return createdUnits;
+    } else {
+        bestUnit = FindBestAvailableUnit(tag);
+        if (int(bestUnit) == -1) return createdUnits;
+    }
+    const int numToSpawn = numUnits;
+    const auto * unitInfo = Definitions::GetUnitDefinitions().At(uint(bestUnit));
+    const DomainTypes domain = Definition::Utility::NameToDomainType(unitInfo->GetDomainHash());
+    int numSpawned = 0;
+    auto unitPlacer = [&numSpawned, &createdUnits, numToSpawn, domain, bestUnit, this](const Map::Plot::Instance * plot) {
+        if (numSpawned >= numToSpawn || plot->IsImpassable() ||
+            int(plot->GetCityAttributes().GetDistrictType()) != -1 || plot->GetUnitCount() != 0 ||
+            plot->IsWater() != (domain == static_cast<DomainTypes>(0))) return;
+        PlotCoord unitLocation = plot->GetLocation();
+        auto * unit = Unit::Manager::Edit().InitUnit(m_player, bestUnit, unitLocation);
+        if (!unit) return;
+        unit->SetBarbarianTribeIndex(m_tribeIndex);
+        PlotCoord destination;
+        if (!Unit::Placement::IsValidLocation(unit, plot->GetLocation(), 16, &destination, 2, {})) {
+            Unit::Manager::Edit().Kill(unit, true, PlayerTypes(-1));
+            return;
+        }
+        Unit::Placement::Set(unit, destination, 1, 0);
+        createdUnits.push_back(unit);
+        ++numSpawned;
+        Context::Globals::GetGame()->GetSignals().OnUnitInitialized.Dispatch(unit, nullptr);
+        const int turn = Context::Globals::GetGame()->GetCurrentGameTurn();
+        if (auto * log = Context::Globals::GetLogging()->GetLogFile(0x94da6ae3u))
+            log->Message("%d, %d, %s", turn, m_tribeIndex, unit->GetDefinition()->GetName());
+    };
+    Context::Globals::GetMap()->IterateNeighbors(location, uint(range), unitPlacer);
+    return createdUnits;
+}
+
+// Linux XP2 RVA 0x2826c10
+bool Instance::StartCityAttackBehaviorTree(const AI::GameModifierAnalysis & trigger) {
+    if (m_raidingBehaviorTree != IDType(-1) || m_cityAttackBehaviorTree != IDType(-1)) return false;
+    const auto * name = Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName));
+    const char * operation = name->GetTribeTypeReference()->GetCityAttackOperation();
+    auto & military = m_player->GetMilitaryAI();
+    const uint operationHash = Utilities::MakeHash(operation);
+    auto * started = military.StartMilitaryOperation(operationHash, trigger.City->GetLocation(), true);
+    if (!started) return false;
+    started->SetTargetAndRallyPoints(trigger.City->GetLocation(), m_campLocation);
+    started->SetEnemyPlayer(trigger.City->GetOwner());
+    auto & behaviorManager = m_player->GetBehaviorTreeManager();
+    auto * behaviorTree = behaviorManager.FindById(started->GetTreeManagerId());
+    if (behaviorTree) {
+        behaviorTree->AssignTrigger(trigger);
+        String::Basic ownerName;
+        ownerName.Format("Tribe %d", m_tribeIndex);
+        behaviorTree->ChangeOwnerName(ownerName);
+        m_cityAttackBehaviorTree = behaviorTree->GetTreeId();
+    }
+    Context::Globals::GetGame()->GetSignals().OnBarbarianInvasionStarted.Dispatch(m_tribeName, trigger.City);
+    return true;
+}
+
+// Linux XP2 RVA 0x2826d80
+bool Instance::StartRaidingBehaviorTree(const AI::GameModifierAnalysis & trigger) {
+    if (m_raidingBehaviorTree != IDType(-1) || m_cityAttackBehaviorTree != IDType(-1)) return false;
+    const auto * name = Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName));
+    const char * treeName = name->GetRaidingBehaviorTree();
+    if (!treeName) {
+        const auto * fallbackName = Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName));
+        treeName = fallbackName->GetTribeTypeReference()->GetRaidingBehaviorTree();
+    }
+    auto & military = m_player->GetMilitaryAI();
+    const uint treeHash = Utilities::MakeHash(treeName);
+    auto * started = military.StartMilitaryOperation(treeHash, trigger.City->GetLocation(), true);
+    if (!started) return false;
+    started->SetTargetAndRallyPoints(trigger.City->GetLocation(), m_campLocation);
+    auto & behaviorManager = m_player->GetBehaviorTreeManager();
+    auto * behaviorTree = behaviorManager.FindById(started->GetTreeManagerId());
+    if (behaviorTree) {
+        behaviorTree->AssignTrigger(trigger);
+        String::Basic ownerName;
+        ownerName.Format("Tribe %d", m_tribeIndex);
+        behaviorTree->ChangeOwnerName(ownerName);
+        m_raidingBehaviorTree = behaviorTree->GetTreeId();
+    }
+    ResetRaidScore();
+    Context::Globals::GetGame()->GetSignals().OnBarbarianRaidStarted.Dispatch(m_tribeName, trigger.City);
+    return true;
+}
+
+// Linux XP2 RVA 0x2827970
+const City::Instance * Instance::GetNearestPlayerCity(int iMaxDistance, PlayerTypes eOwner) const {
+    const City::Instance * nearest = nullptr;
+    int bestDistance = iMaxDistance + 1;
+    auto cityId = m_scoutedCities.begin();
+    const auto scoutedEnd = m_scoutedCities.end();
+    for (; cityId != scoutedEnd; ++cityId) {
+        Player::ComponentID id(*cityId);
+        if (eOwner != PlayerTypes(-1) && id.GetOwner() != eOwner) continue;
+        const auto * city = City::CManager::GetCity(id);
+        if (!city) continue;
+        const int distance = Context::Globals::GetMap()->GetPlotDistance(city->GetLocation(), m_campLocation);
+        if (distance < bestDistance) {
+            nearest = City::CManager::GetCity(city->GetComponentID());
+            bestDistance = distance;
+        }
+    }
+    auto raidedCityId = m_raidedCities.begin();
+    const auto raidedEnd = m_raidedCities.end();
+    for (; raidedCityId != raidedEnd; ++raidedCityId) {
+        Player::ComponentID id(*raidedCityId);
+        if (eOwner != PlayerTypes(-1) && id.GetOwner() != eOwner) continue;
+        const auto * city = City::CManager::GetCity(id);
+        if (!city) continue;
+        const int distance = Context::Globals::GetMap()->GetPlotDistance(city->GetLocation(), m_campLocation);
+        if (distance < bestDistance) {
+            nearest = City::CManager::GetCity(city->GetComponentID());
+            bestDistance = distance;
+        }
+    }
+    if (nearest) return nearest;
+    return Rules::Cities::Shared::Instance::GetNearestPlayerCity(eOwner, m_campLocation, iMaxDistance);
+}
+
+// Linux XP2 RVA 0x2828710
+Unit::Instance * Instance::FindFirstRansomUnit(PlayerTypes ePlayer) const {
+    for (Unit::Instance & unit : m_player->EditUnits()) {
+        if (unit.GetBarbarianTribeIndex() != m_tribeIndex) continue;
+        if (unit.IsDead() || unit.IsDelayedDeath() || unit.IsCombat()) continue;
+        if (unit.GetOriginalOwner() == ePlayer) return &unit;
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2826130
+void Instance::OnTurnActivate() {
+    if (!m_living || !m_campLocation.IsValid()) return;
+    auto * game = Context::Globals::GetGame();
+    game->GetCurrentGameTurn();
+    RecalculateLocalFoodYield();
+    const auto & barbarianManager = Manager::Get();
+    const auto & clans = barbarianManager.GetClansManager();
+    if (clans.IsActive()) {
+        if (IsConversionEnabled()) {
+            const int chance = game->GetParameters().BARBARIAN_CLANS_CIV_CONVERSION_INCREMENT_CHANCE();
+            const int roll = game->GetRandNum(100, "[BarbarianTribe_Instance] Conversion Point Chance");
+            if (chance < roll) {
+                const int logPoints = int(::logf(float(m_iConversionPoints)));
+                const int increment = logPoints < 2 ? 1 : int(::logf(float(m_iConversionPoints)));
+                m_iConversionPoints += increment;
+            }
+        }
+        for (int i = 0; i < int(m_aPlayerBribeTurnsRemaining.size()); ++i) {
+            if (m_aPlayerBribeTurnsRemaining[i] > 0) {
+                --m_aPlayerBribeTurnsRemaining[i];
+                if (m_aPlayerBribeTurnsRemaining[i] == 0)
+                    game->GetSignals().OnBarbarianTribeBribeExpired.Dispatch(this, PlayerTypes(i));
+            }
+        }
+        if (m_iTechStealTurnsCooldown <= 0 || m_iTechStealTurnsCooldown-- == 1) {
+            const TechTypes tech = barbarianManager.GetClansManager().GetBestTechStealForTribe(this);
+            if (int(tech) != -1) {
+                StealTech(tech);
+                const int baseCooldown = Rules::Economic::Get().AdjustForGameSpeed(
+                    game->GetParameters().BARBARIAN_CLANS_TECH_STEAL_INTERVAL_STANDARD());
+                const int variance = Rules::Economic::Get().AdjustForGameSpeed(
+                    game->GetParameters().BARBARIAN_CLANS_TECH_STEAL_VARIANCE_STANDARD());
+                const int randomVariance = game->GetRandNum(uint16(variance),
+                    "[BarbarianTribe_Instance] Tech Steal Cooldown");
+                m_iTechStealTurnsCooldown = baseCooldown - variance / 2 + randomVariance;
+            }
+        }
+    }
+    ++m_turnsSinceLastWarriorSpawn;
+    if (m_turnsSinceLastWarriorSpawn < m_turnsBetweenWarriorSpawn) {
+        if (m_curNumScouts < m_maxNumScouts && ++m_turnsSinceScoutDeath > 4) {
+            CreateScouts(m_campLocation, 2, 1);
+            m_turnsSinceScoutDeath = 0;
+        }
+    } else {
+        m_turnsSinceLastWarriorSpawn = 0;
+        if (m_neededUnitTags.size() != 0) {
+            CreateUnits(m_neededUnitTags.begin()->c_str(), m_campLocation, 1, 1, false);
+            m_neededUnitTags.erase(m_neededUnitTags.begin());
+        } else if (m_requiredMeleeSpawn > 0 && CreateMeleeUnit(m_campLocation, 1)) {
+            --m_requiredMeleeSpawn;
+        } else if (m_requiredRangedSpawn > 0 && CreateRangedUnit(m_campLocation, 1)) {
+            --m_requiredRangedSpawn;
+        } else if (m_requiredSiegeSpawn > 0 && CreateSiegeUnit(m_campLocation, 1)) {
+            --m_requiredSiegeSpawn;
+        } else if (m_requiredSupportSpawn > 0 && CreateSupportUnit(m_campLocation, 1)) {
+            --m_requiredSupportSpawn;
+        } else if (m_numStandardMilitaryUnits < m_maxStandardMilitaryUnits) {
+            const int roll = game->GetRandNum(100, "Barbarian Ranged unit roll");
+            if (m_percentRangedUnits > roll) CreateRangedUnit(m_campLocation, 1);
+            else CreateMeleeUnit(m_campLocation, 1);
+        }
+    }
+    const auto & behaviorManager = m_player->GetBehaviorTreeManager();
+    if (m_scoutingBehaviorTree != IDType(-1) && !behaviorManager.FindById(m_scoutingBehaviorTree))
+        m_scoutingBehaviorTree = IDType(-1);
+    if (m_raidingBehaviorTree != IDType(-1) && !behaviorManager.FindById(m_raidingBehaviorTree))
+        m_raidingBehaviorTree = IDType(-1);
+    if (m_cityAttackBehaviorTree != IDType(-1) && !behaviorManager.FindById(m_cityAttackBehaviorTree))
+        m_cityAttackBehaviorTree = IDType(-1);
+    m_boldness += Context::Globals::GetParameters()->BARBARIAN_BOLDNESS_PER_TURN();
+    if (m_raidedCities.size() != 0 && m_cityAttackBehaviorTree == IDType(-1)) {
+        const auto & tribeDef = Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName));
+        const int neededBoldness = tribeDef->GetTribeTypeReference()->GetCityAttackBoldness();
+        if (m_boldness < neededBoldness) return;
+        AI::GameModifierAnalysis trigger;
+        const auto * city = City::CManager::GetCity(m_raidedCities.back());
+        if (city) {
+            trigger.City = city;
+            trigger.Count = m_tribeIndex;
+            trigger.Plot = city->GetPlot();
+            trigger.Handicap = Player::Manager::GetInstance().GetPlayer(city->GetOwner()).GetHandicap();
+            if (!StartCityAttackBehaviorTree(trigger)) return;
+        }
+        m_raidedCities.pop_back();
+    } else if (m_scoutedCities.size() != 0 && m_raidingBehaviorTree == IDType(-1)) {
+        const auto & tribeDef = Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName));
+        const int neededBoldness = tribeDef->GetRaidingBoldness().IsValid()
+            ? tribeDef->GetRaidingBoldness().Get()
+            : tribeDef->GetTribeTypeReference()->GetRaidingBoldness();
+        if (m_boldness < neededBoldness) return;
+        AI::GameModifierAnalysis trigger;
+        const auto * city = City::CManager::GetCity(m_scoutedCities.back());
+        if (city) {
+            trigger.City = city;
+            trigger.Count = m_tribeIndex;
+            trigger.Plot = city->GetPlot();
+            trigger.Handicap = Player::Manager::GetInstance().GetPlayer(city->GetOwner()).GetHandicap();
+            if (!StartRaidingBehaviorTree(trigger)) return;
+        }
+        m_scoutedCities.pop_back();
+    }
+}
+
+// Linux XP2 RVA 0x2826f00
+void Instance::OnBehaviorTreeNotice(IDType treeId) {
+    const auto & tribeDef = Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName));
+    auto & behaviorManager = m_player->GetBehaviorTreeManager();
+    auto * const & behaviorTree = behaviorManager.FindById(treeId);
+    if (!behaviorTree) return;
+    Types::Vector<uint, Types::LinearAlloc::Default<1, 0> > scoutingUnits;
+    AI::GameModifierAnalysis trigger(behaviorTree->GetTrigger());
+    scoutingUnits.clear();
+    if (!trigger.City) return;
+    const Player::Instance & opponent = Player::Manager::GetInstance().GetPlayer(trigger.City->GetOwner());
+    trigger.Handicap = opponent.GetHandicap();
+    trigger.Plot = trigger.City->GetPlot();
+    Types::Vector<Player::ComponentID, Types::LinearAlloc::Default<1, 0> > * recordCityList = nullptr;
+    std::function<bool(const AI::GameModifierAnalysis &)> startTree;
+    int neededBoldness = -1;
+    bool readyForNextPhase = true;
+    if (m_scoutingBehaviorTree != IDType(-1) && treeId == m_scoutingBehaviorTree) {
+        if (tribeDef->GetRaidingBoldness().IsValid())
+            neededBoldness = tribeDef->GetRaidingBoldness().Get();
+        else
+            neededBoldness = tribeDef->GetTribeTypeReference()->GetRaidingBoldness();
+        startTree = Message::Slot(this, &Instance::StartRaidingBehaviorTree);
+        recordCityList = &m_scoutedCities;
+        readyForNextPhase = m_raidingBehaviorTree == IDType(-1);
+        m_player->GetAiControlManager().GetMyUnits(treeId, scoutingUnits);
+        for (const uint & scoutId : scoutingUnits) {
+            Unit::Instance * scoutUnit = m_player->GetUnits().Find(scoutId);
+            scoutUnit->SetBarbarianTargetPlayer(PlayerTypes(-1));
+        }
+    } else if (m_raidingBehaviorTree != IDType(-1) && treeId == m_raidingBehaviorTree) {
+        neededBoldness = tribeDef->GetTribeTypeReference()->GetCityAttackBoldness();
+        startTree = Message::Slot(this, &Instance::StartCityAttackBehaviorTree);
+        recordCityList = &m_raidedCities;
+    }
+    const bool notBribed = GetPlayerBribeTurnsRemaining(trigger.City->GetOwner()) <= 0;
+    if (m_boldness >= neededBoldness && readyForNextPhase && notBribed && recordCityList &&
+        !startTree(trigger)) return;
+    if (recordCityList) recordCityList->push_back(trigger.City->GetComponentID());
+}
+
+// Linux XP2 RVA 0x2827260
+void Instance::OnCitySpotted(const Unit::Instance * unit, const City::Instance * city) {
+    if (!city || m_scoutingBehaviorTree != IDType(-1) || !Player::Manager::GetInstance().IsMajor(city->GetOwner())) return;
+    Player::Instance & opponent = Player::Manager::GetInstance().GetPlayer(city->GetOwner());
+    AI::GameModifierAnalysis trigger;
+    trigger.Unit = unit;
+    trigger.City = city;
+    trigger.Count = m_tribeIndex;
+    trigger.Handicap = opponent.IsHuman() ? opponent.GetHandicap() : HandicapTypes(3);
+    trigger.Plot = Context::Globals::GetMap()->GetPlotUnchecked(m_campLocation);
+    trigger.UnitList.push_back(unit->GetID());
+    const auto * name = Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName));
+    const char * treeName = name->GetScoutingBehaviorTree();
+    if (!treeName) treeName = name->GetTribeTypeReference()->GetScoutingBehaviorTree();
+    auto & behaviorManager = m_player->GetBehaviorTreeManager();
+    String::Basic request(treeName);
+    String::Basic owner("Barbarian Behavior");
+    auto * tree = behaviorManager.CreateOneUseBehaviorTree(request, owner);
+    if (tree) {
+        tree->AssignTrigger(trigger);
+        tree->AddToAiControl(*m_player, AI::Control::ControlPriority(3));
+        m_scoutingBehaviorTree = tree->GetTreeId();
+    }
+    const_cast<Unit::Instance *>(unit)->SetBarbarianTargetPlayer(city->GetOwner());
+    Context::Globals::GetGame()->GetSignals().OnBarbarianSpottedCity.Dispatch(m_tribeName, city);
+    Utilities::MakeHash("BARBARIAN_SPOTTED_CITY");
+    Utilities::MakeHash("BARBARIAN_RAID_STARTED");
+    const Reporting::Event::Type event(0xb19dd18bu);
+    Reporting::Event::Send(event, city->GetComponentID(), unit->GetComponentID());
+}
+
+// Linux XP2 RVA 0x2827ba0
+void Instance::ExpelForeignUnitsFromCamp() {
+    Map::Instance & map = Map::EditInstance();
+    const Map::UnitContainer & units = map.GetUnits();
+    for (int layer = 0; layer < int(units.GetLayerCount()); ++layer) {
+        Map::ComponentIDFixedVector plotUnits(units.GetUnitsByIndex(m_campLocation, layer));
+        for (auto & unitId : plotUnits) {
+            Unit::Instance * unit = Unit::CManager::EditUnit(unitId);
+            if (unit->IsBarbarian() && unit->GetBarbarianTribeIndex() == m_tribeIndex) continue;
+            const Player::Instance & unitPlayer = Player::Manager::GetInstance().GetPlayer(unit->GetOwner());
+            PlotCoord newCoord;
+            const auto result = Unit::Placement::IsValidLocation(unit, m_campLocation, 0x20, &newCoord, 2, {});
+            if (int(result) == 2) {
+                Unit::Placement::Set(unit, newCoord, 0, 0);
+                unit->FinishMoves();
+            }
+            if (unitPlayer.IsHuman()) {
+                const auto * tribeName = GetTribeNameReference();
+                if (int(result) == 2) {
+                    Localization::String message =
+                        Localization::Lookup("LOC_NOTIFICATION_CLAN_RAID_REPRISAL_UNIT_MOVED_MESSAGE");
+                    Localization::String summary =
+                        Localization::Lookup("LOC_NOTIFICATION_CLAN_RAID_REPRISAL_UNIT_MOVED_SUMMARY");
+                    summary << unit->GetName();
+                    summary << tribeName->GetTribeDisplayName();
+                    const Reporting::Notification::Type notification(0x1ed7d191u);
+                    Reporting::Notification::Send(unit->GetOwner(), notification, newCoord, message, summary);
+                } else {
+                    Localization::String message =
+                        Localization::Lookup("LOC_NOTIFICATION_CLAN_RAID_REPRISAL_UNIT_KILLED_MESSAGE");
+                    Localization::String summary =
+                        Localization::Lookup("LOC_NOTIFICATION_CLAN_RAID_REPRISAL_UNIT_KILLED_SUMMARY");
+                    summary << unit->GetName();
+                    summary << tribeName->GetTribeDisplayName();
+                    const Reporting::Notification::Type notification(0x3f11d594u);
+                    Reporting::Notification::Send(unit->GetOwner(), notification, m_campLocation, message, summary);
+                }
+            }
+            if (int(result) != 2)
+                Unit::Manager::Edit().Kill(unit, false, PlayerTypes(-1));
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2827f60
+void Instance::ExpelTribeUnitsFromPlayerTerritory(PlayerTypes ePlayer) {
+    std::function<bool(const Map::Plot::Instance *, const Unit::Instance *, const Definition::Unit *)> pFunc = [ePlayer](
+        const Map::Plot::Instance * plot, const Unit::Instance *, const Definition::Unit *) {
+        return plot->GetOwner() == ePlayer;
+    };
+    Manager & kBarbManager = Manager::Edit();
+    const ClansManager & kBarbClanManager = Manager::Get().GetClansManager();
+    Player::Instance & kBarbPlayer = Context::Globals::EditPlayer(kBarbManager.GetPlayer()->GetID());
+    Player::Units & kBarbUnits = kBarbPlayer.EditUnits();
+    for (Unit::Instance & kUnitID : kBarbUnits) {
+        Unit::Instance * pkUnit = kBarbUnits.Find(kUnitID.GetID());
+        if (pkUnit->GetBarbarianTribeIndex() != m_tribeIndex) continue;
+        if (kBarbClanManager.IsClanExcludeUnitType(pkUnit->GetType())) continue;
+        if (!pkUnit->GetPlot() || pkUnit->GetPlot()->GetOwner() != ePlayer) continue;
+        PlotCoord alternateLocation;
+        const Formation::Instance * formation = pkUnit->GetFormation();
+        const auto result = Unit::Placement::IsValidLocation(
+            formation, pkUnit->GetLocation(), 0x20, &alternateLocation, INT_MAX, pFunc);
+        if (int(result) != 2) continue;
+        Unit::Placement::Set(pkUnit->EditFormation(), alternateLocation, 1, 0);
+        Unit::Operations::Manager::Edit().Clear(pkUnit);
+        Unit::Operations::Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_AWAKE);
+    }
 }
 
 } // namespace GameCore::Barbarian
