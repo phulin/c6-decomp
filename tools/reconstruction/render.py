@@ -472,6 +472,12 @@ def _render(record, records, problems, parents, anonymous):
                         emit(original, original["decl"])
         elif kind == "method":
             continue
+        elif owner == "Serialization::Bitfield" and kind == "enum" and "BYTE_COUNT" in member["decl"]:
+            # The only DWARF instantiation is Bitfield<24>. Read rounds
+            # its bit count up to whole bytes at 0x2bcabc9.
+            emit(member, "enum { BITS_PER_BYTE = 8, BYTE_COUNT = (BITS + BITS_PER_BYTE - 1) / BITS_PER_BYTE };")
+        elif owner == "Serialization::Bitfield" and kind == "field" and member["name"] == "m_kBits":
+            emit(member, "uchar m_kBits[BYTE_COUNT];")
         elif kind == "field" and owner == "Types::HashTable_Base":
             # XP2 value-initializes the base, then its implicit constructor
             # clears the counters and both storage pointers.
