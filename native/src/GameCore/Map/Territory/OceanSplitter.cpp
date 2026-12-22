@@ -148,11 +148,13 @@ uint GameCore::Map::Territory::OceanSplitter::ReplaceMark(
 // Linux XP2 RVA 0x2d1d390
 uint GameCore::Map::Territory::OceanSplitter::ExecuteFloodfillWithRange(
     MarkGrid& kGrid, uint nSeedLocations, int iMaxDistance, uint8 mOld) {
+    uint iStart = 0;
     uint iEnd = nSeedLocations;
-    for (uint iStart = 0; iStart < iEnd; ++iStart) {
+    while (iEnd > iStart) {
         const FloodFillNode& kCurr = m_aStack[iStart];
         const HEXVec_i hiCurr = kCurr.hiPos;
         FGXInt2 i2Curr = kGrid.ToGridFromHex(hiCurr);
+        ++iStart;
         if (kCurr.iDistance + 1 >= iMaxDistance) break;
         for (uint i = 0; i < 6; ++i) {
             const HEXVec_i& translation = HEXVec_i::TRANSLATIONS[i];
@@ -174,11 +176,13 @@ uint GameCore::Map::Territory::OceanSplitter::ExecuteFloodfillWithRange(
 // Linux XP2 RVA 0x2d1d660
 uint GameCore::Map::Territory::OceanSplitter::ExecuteFloodfill(
     MarkGrid& kGrid, uint nSeedLocations, uint8 mOld) {
+    uint iStart = 0;
     uint iEnd = nSeedLocations;
-    for (uint iStart = 0; iStart < iEnd; ++iStart) {
+    while (iEnd > iStart) {
         const FloodFillNode& kCurr = m_aStack[iStart];
         const HEXVec_i hiCurr = kCurr.hiPos;
         FGXInt2 i2Curr = kGrid.ToGridFromHex(hiCurr);
+        ++iStart;
         for (uint i = 0; i < 6; ++i) {
             const HEXVec_i& translation = HEXVec_i::TRANSLATIONS[i];
             HEXVec_i hiNeighbor(hiCurr.i + translation.i, hiCurr.j + translation.j,
@@ -199,12 +203,14 @@ uint GameCore::Map::Territory::OceanSplitter::ExecuteFloodfill(
 // Linux XP2 RVA 0x2d1db60
 uint GameCore::Map::Territory::OceanSplitter::FindSingularPoints(
     MarkGrid& kGrid, uint nSeedLocations, uint8 mOld) {
-    uint iEnd = nSeedLocations;
     uint iSingularPoints = 0;
-    for (uint iStart = 0; iStart < iEnd; ++iStart) {
+    uint iStart = 0;
+    uint iEnd = nSeedLocations;
+    while (iEnd > iStart) {
         const FloodFillNode& kCurr = m_aStack[iStart];
         const HEXVec_i hiCurr = kCurr.hiPos;
         FGXInt2 i2Curr = kGrid.ToGridFromHex(hiCurr);
+        ++iStart;
         uint iAddedNeighbors = 0;
         for (uint i = 0; i < 6; ++i) {
             const HEXVec_i& translation = HEXVec_i::TRANSLATIONS[i];
@@ -220,8 +226,10 @@ uint GameCore::Map::Territory::OceanSplitter::FindSingularPoints(
             ++iEnd;
             ++iAddedNeighbors;
         }
-        if (!iAddedNeighbors && kCurr.iDistance > 0)
-            m_aSingularPoints[iSingularPoints++] = kCurr;
+        if (!iAddedNeighbors && kCurr.iDistance > 0) {
+            m_aSingularPoints[iSingularPoints] = kCurr;
+            ++iSingularPoints;
+        }
     }
     return iSingularPoints;
 }
