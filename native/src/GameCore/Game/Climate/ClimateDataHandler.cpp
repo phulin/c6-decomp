@@ -1,4 +1,6 @@
 #include "FAutoVariableAccess.inl"
+#include "FAutoVariableDestructor.inl"
+#include "Types/VectorLifetime.inl"
 #include "GameCore/Game/Climate/ClimateDataHandler.hpp"
 #include "FAutoArchive.hpp"
 #include "GameCore/City/Instance.hpp"

@@ -3,6 +3,7 @@
 #include "GameCore/Player/DiplomaticModifierTracker.hpp"
 #include "FixedPointT.inl"
 #include "Types/VectorLifetime.inl"
+#include "GameCore/IndexListDestructor.inl"
 #include "GameCore/ParentPtr.inl"
 #include "Data/TypedVariantMap.hpp"
 #include "Data/VariantMap.hpp"

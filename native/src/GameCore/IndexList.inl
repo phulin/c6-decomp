@@ -1,6 +1,7 @@
 #pragma once
 
 #include "GameCore/IndexListDestructor.inl"
+#include "Types/Vector.inl"
 
 namespace GameCore {
 

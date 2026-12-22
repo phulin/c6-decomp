@@ -1,3 +1,4 @@
+#include "GameEffects/Memory/Allocator.inl"
 #include "GameEffects/DatabaseWriter.inl"
 #include "Database/IDatabaseConnection1.hpp"
 #include "GameEffects/IModifierCollectionFactory.hpp"
