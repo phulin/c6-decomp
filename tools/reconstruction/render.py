@@ -293,11 +293,31 @@ def _render(record, records, problems, parents, anonymous):
     if record.get("bases"):
         head += " : " + ", ".join(base["decl"] for base in record["bases"])
     lines = []
+    if owner == "RecycledIDContainer":
+        lines.extend([
+            "template<class T, unsigned N, unsigned Bits> class RecycledIDContainer;",
+            "namespace Serialization {",
+            "template<class T, unsigned N, unsigned Bits>",
+            "OStream& operator<<(OStream&, const RecycledIDContainer<T, N, Bits>&);",
+            "template<class T, unsigned N, unsigned Bits>",
+            "IStream& operator>>(IStream&, RecycledIDContainer<T, N, Bits>&);",
+            "}", "",
+        ])
     if record.get("template_forward") and not parents:
         lines.append(record["template_forward"])
     if "pack" in record:
         lines.append(f'#pragma pack(push, {record["pack"]})')
     lines.append(head + " {")
+    # Both stream operators touch the container's protected free list directly.
+    if owner == "RecycledIDContainer":
+        problems.append(dict(name=owner, reason="inferred stream operator friendship",
+                             witness="0x2b04ff8, 0x2b0516b"))
+        lines.extend([
+            "    friend ::Serialization::OStream& ::Serialization::operator<< <>(",
+            "        ::Serialization::OStream&, const RecycledIDContainer&);",
+            "    friend ::Serialization::IStream& ::Serialization::operator>> <>(",
+            "        ::Serialization::IStream&, RecycledIDContainer&);",
+        ])
     if owner == "Types::HashTable":
         problems.append(dict(name=owner, reason="inferred public base operations",
                              witness="0x2bf99c0, 0x2bfa860"))
