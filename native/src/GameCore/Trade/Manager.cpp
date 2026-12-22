@@ -1,4 +1,5 @@
 #include "Types/Vector.inl"
+#include "Types/BufferVector.inl"
 #include "GameCore/Player/ComponentID.inl"
 #include "AutoVariable/Functions.hpp"
 #include "GameCore/Message/Functions.inl"
@@ -935,8 +936,8 @@ FixedPoint Manager::CalculateOriginReligiousPressureFromPotentialRoute(Player::C
     if (originCity.GetPlayer() == PlayerTypes::NO_PLAYER) return value;
     const Player::Instance & kRouteOwnerPlayer =
         Context::Globals::GetGame()->GetPlayer(originCity.GetPlayer());
-    const FixedPoint modifier(kRouteOwnerPlayer.GetReligion().GetSpreadTradeRoutePressureOriginModifier());
-    value += value * modifier / FixedPoint(100);
+    const int modifier = kRouteOwnerPlayer.GetReligion().GetSpreadTradeRoutePressureOriginModifier();
+    value += value * FixedPoint(modifier) / FixedPoint(100);
     return value;
 }
 
@@ -951,8 +952,8 @@ FixedPoint Manager::CalculateDestinationReligiousPressureFromPotentialRoute(Play
     if (originCity.GetPlayer() == PlayerTypes::NO_PLAYER) return value;
     const Player::Instance & kRouteOwnerPlayer =
         Context::Globals::GetGame()->GetPlayer(originCity.GetPlayer());
-    const FixedPoint modifier(kRouteOwnerPlayer.GetReligion().GetSpreadTradeRoutePressureDestinationModifier());
-    value += value * modifier / FixedPoint(100);
+    const int modifier = kRouteOwnerPlayer.GetReligion().GetSpreadTradeRoutePressureDestinationModifier();
+    value += value * FixedPoint(modifier) / FixedPoint(100);
     return value;
 }
 
@@ -1481,7 +1482,7 @@ void Manager::RelocateTrader(Unit::Instance * pTraderUnit, PlotCoord preferredLo
     for (const City::Instance & kCity : kOwner.GetCities()) {
         if (kCity.IsDelayedDeath()) continue;
         if (preferredLocation.IsValid() && preferredLocation != originalTraderLocation &&
-            kCity.GetLocation() == preferredLocation) {
+            preferredLocation == kCity.GetLocation()) {
             newTraderLocation = kCity.GetLocation();
             break;
         }
@@ -1491,10 +1492,11 @@ void Manager::RelocateTrader(Unit::Instance * pTraderUnit, PlotCoord preferredLo
             newTraderLocation = kCity.GetLocation();
         }
     }
-    if (!newTraderLocation.IsValid() || newTraderLocation == originalTraderLocation) return;
-    Unit::Placement::Set(pTraderUnit, newTraderLocation, 0, 0);
-    Unit::Operations::Manager::Edit().Clear(pTraderUnit);
-    pTraderUnit->FinishMoves();
+    if (newTraderLocation.IsValid() && originalTraderLocation != newTraderLocation) {
+        Unit::Placement::Set(pTraderUnit, newTraderLocation, 0, 0);
+        Unit::Operations::Manager::Edit().Clear(pTraderUnit);
+        pTraderUnit->FinishMoves();
+    }
 }
 
 // Linux XP2 RVA 0x2c0be40
