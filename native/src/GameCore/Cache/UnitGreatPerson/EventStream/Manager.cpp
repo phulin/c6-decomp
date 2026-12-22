@@ -1,3 +1,5 @@
+#include "Platform/Memory.hpp"
+#include "GameCore/Cache/Dispatcher.hpp"
 #include "GameCore/Cache/UnitGreatPerson/EventStream/Manager.hpp"
 #include "Data/TypedVariantMap.hpp"
 #include "GameCore/Events/CacheEventData.hpp"
@@ -6,6 +8,15 @@
 #include "GameCore/Unit/Instance.hpp"
 
 namespace GameCore::Cache::UnitGreatPerson::EventStream {
+
+// Linux XP2 RVA 0x2803560
+void Manager::Initialize() {
+    Dispatcher::Register(new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Cache/Cache_Unit_GreatPerson_EventStream.cpp",
+        30, 51, 0) Manager);
+    Dispatcher::RegisterEntryType("UNIT_GREATPERSON");
+    RegisterEvents();
+}
 
 // Linux XP2 RVA 0x2803620
 const char * Manager::GetName() const {

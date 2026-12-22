@@ -1,3 +1,5 @@
+#include "Platform/Memory.hpp"
+#include "GameCore/Cache/Dispatcher.hpp"
 #include "GameCore/Cache/CityBuildQueue/EventStream/Manager.hpp"
 #include "GameCore/City/CManager.hpp"
 #include "GameCore/Events/CacheEventStreamID.hpp"
@@ -13,6 +15,15 @@
 #include "GameCore/Player/ComponentID.hpp"
 
 namespace GameCore::Cache::CityBuildQueue::EventStream {
+
+// Linux XP2 RVA 0x270c160
+void Manager::Initialize() {
+    Dispatcher::Register(new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Cache/Cache_City_BuildQueue_EventStream.cpp",
+        30, 51, 0) Manager);
+    Dispatcher::RegisterEntryType("CITY_BUILDQUEUE");
+    RegisterEvents();
+}
 
 // Linux XP2 RVA 0x270c2d0
 const char * Manager::GetName() const {
