@@ -1,4 +1,5 @@
 #include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Interfaces/ILoggingManager1.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/AI/TriggeredTreeInfo.hpp"
 #include "GameCore/Definitions/Functions.hpp"
@@ -100,6 +101,17 @@ void Manager::InitializeArchive() {
     const Player::ComponentID id{m_player->GetID(), 0, Player::ComponentID::AI_BEHAVIORTREE_MANAGER};
     m_syncArchive.SetID(id.GetBits());
     m_syncArchive.getHeader().SetPriority(3);
+
+    GameCore::Context::Globals::GetLogging()->SetLogFileName(
+        0xfb86ecbfu,
+        L"AI_Behavior_Trees.csv",
+        0,
+        "Game Turn, Player, System, Tree, Node, Result, Data");
+    GameCore::Interfaces::ILoggingManager1* logging =
+        GameCore::Context::Globals::GetLogging();
+    logging->SetTypeEnabled(
+        0xfb86ecbfu,
+        GameCore::Context::Globals::GetLogging()->IsEnabled(0x10b39140u));
 }
 
 // Linux XP2 RVA 0x26e5300
