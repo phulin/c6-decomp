@@ -1,3 +1,4 @@
+#include "GameCore/InvalidID.hpp"
 #include "GameCore/ParentPtr.inl"
 #include "fastdelegate/FastDelegate1.inl"
 #include "FixedPointT.inl"
@@ -97,10 +98,6 @@
 // Linux XP2 RVA 0x2c28e00
 int GameCore::Unit::Instance::GetNoDefensiveBonusCount() const {
     return 0;
-}
-
-namespace GameCore {
-constexpr unsigned int INVALID_ID = ~0u;
 }
 
 namespace GameCore::Unit {
