@@ -3011,7 +3011,7 @@ bool Culture::SlotPolicy(GameCore::PolicyTypes ePolicy, int iSlotIndex) {
 
 // Linux XP2 RVA 0x2a76230
 bool Culture::ClearPolicySlot(int iSlotIndex) {
-    if (m_aActivePolicies.get().size() <= iSlotIndex) return false;
+    if (static_cast<int>(m_aActivePolicies.get().size()) <= iSlotIndex) return false;
     const auto ePolicy = m_aActivePolicies.get()[static_cast<size_t>(iSlotIndex)].m_ePolicyType;
     if (ePolicy == GameCore::PolicyTypes(-1)) return false;
     SetPolicyActive(ePolicy, false);
