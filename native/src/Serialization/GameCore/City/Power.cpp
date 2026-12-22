@@ -103,4 +103,24 @@ OStream& operator<<(OStream& stream, const GameCore::City::Power& value) {
     return stream;
 }
 
+// Linux XP2 RVA 0x28be390
+IStream& operator>>(IStream& stream, GameCore::City::Power& value) {
+    value.InitializeLists();
+
+    int version;
+    stream >> version;
+    stream >> value.m_xFreePower;
+    stream >> value.m_xTemporaryPower;
+    ReadVersioned(stream, value.m_xRequiredPowerTotal, version, 2, 0);
+    ReadVersioned(stream, value.m_xRequiredPowerFromModifiers, version, 3, 0);
+    ReadVersioned(stream, value.m_bEverGeneratedPower, version, 4, 0);
+    ReadVersioned(stream, value.m_iTurnLastNotifiedNeedPower, version, 5, 0);
+    ReadVersioned(stream, value.m_vFreePowerSources, version, 6, value.m_vFreePowerSources);
+    ReadVersioned(stream, value.m_vTemporaryPowerSources, version, 6, value.m_vTemporaryPowerSources);
+    ReadVersioned(stream, value.m_vRequiredPowerSources, version, 6, value.m_vRequiredPowerSources);
+    ReadVersioned(stream, value.m_vGeneratedPowerSources, version, 8, value.m_vGeneratedPowerSources);
+    ReadVersioned(stream, value.m_iModifiedFreePower, version, 10, 0);
+    return stream;
+}
+
 } // namespace Serialization
