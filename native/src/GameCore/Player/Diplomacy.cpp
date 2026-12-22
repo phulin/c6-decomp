@@ -86,6 +86,7 @@ GameCore::Player::DiplomacyBlackboard & Diplomacy::GetBlackboard() {
 #include "GameCore/Player/NotificationID.hpp"
 #include "GameCore/Player/PlayerDiploInitParameters.hpp"
 #include "GameCore/Player/PromiseData.hpp"
+#include "GameCore/Player/PromiseTypeMadeList.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Player/Religion.hpp"
 #include "GameCore/Player/Trade.hpp"
@@ -2011,6 +2012,50 @@ void Diplomacy::ChangeWarWearinessFrom(PlayerTypes player, int delta, const char
                      static_cast<int>(player), delta,
                      m_iWarWeariness.get()[static_cast<long>(player)], reason);
     }
+}
+
+// Linux XP2 RVA 0x2aaec60
+void Diplomacy::AddPromiseData(PlayerTypes otherPlayer, PromiseTypes promiseType,
+                               int turnPromiseMade, bool promiseSkipped) {
+    auto promisesItr = m_PromisesMadeMap.edit().find(otherPlayer);
+    if (promisesItr != m_PromisesMadeMap.edit().end()) {
+        auto* promise = promisesItr->second.find(promiseType);
+        if (promise && promise != promisesItr->second.end()) {
+            promise->second.m_TurnMade = turnPromiseMade;
+            promise->second.m_bPromiseSkipped = promiseSkipped;
+        } else {
+            promisesItr->second[promiseType].m_TurnMade = turnPromiseMade;
+            promisesItr->second[promiseType].m_bPromiseSkipped = promiseSkipped;
+            promisesItr->second[promiseType].m_bPromiseBrokenNotificationSent = false;
+            promisesItr->second[promiseType].m_bPromiseReportRepeatOffense = false;
+        }
+    } else {
+        PromiseTypeMadeList newPromises;
+        newPromises[promiseType].m_TurnMade = turnPromiseMade;
+        newPromises[promiseType].m_bPromiseSkipped = promiseSkipped;
+        newPromises[promiseType].m_bPromiseBrokenNotificationSent = false;
+        newPromises[promiseType].m_bPromiseReportRepeatOffense = false;
+        m_PromisesMadeMap.edit()[otherPlayer] = newPromises;
+    }
+
+    const auto& pDefs = Definitions::GetDiplomaticAction_XP2Definitions();
+    for (auto* const& singleDef : pDefs) {
+        if (singleDef->GetPromiseTypeHash() != static_cast<unsigned>(promiseType)) continue;
+        if (promiseSkipped) {
+            Congress::Edit(GetPlayer().GetID()).ChangeDiplomaticFavor(
+                singleDef->GetFavorCost(), FavorChangeReason::REFUND);
+            if (singleDef->GetGrievancesForRefusal() != 0) {
+                ApplyGrievancesFromPlayer(
+                    otherPlayer, singleDef->GetGrievancesForRefusal(),
+                    "LOC_DIPLO_GRIEVANCE_LOG_PROMISE_REFUSED", nullptr, false);
+            }
+        } else {
+            Congress::Edit(otherPlayer).ChangeDiplomaticFavor(
+                singleDef->GetFavorCost(), FavorChangeReason::REQUEST);
+        }
+        break;
+    }
+    RecordLastPromiseData(otherPlayer, promiseType, turnPromiseMade);
 }
 
 // Linux XP2 RVA 0x2aaef30
