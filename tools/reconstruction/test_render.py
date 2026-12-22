@@ -40,6 +40,9 @@ class RenderTest(unittest.TestCase):
     def test_context_sets_global_configuration(self):
         self.assertIn("friend class Instance;", self.draw(record("GameCore::Context::Globals")))
 
+    def test_city_placement_edits_tracked_location(self):
+        self.assertIn("friend class Placement;", self.draw(record("GameCore::City::IInstance")))
+
     def test_ocean_splitter_assigns_plots_to_territories(self):
         self.assertIn("friend class OceanSplitter;", self.draw(record("GameCore::Map::Territory::Builder")))
 
