@@ -54,6 +54,7 @@
 #include "GameCore/Rules/Economic/Functions.hpp"
 #include "GameCore/Rules/Economic/Instance.hpp"
 #include "GameCore/Rules/Placement/Functions.hpp"
+#include "GameCore/Rules/Placement/Instance.hpp"
 #include "GameCore/Types/Functions.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Manager.hpp"
@@ -751,32 +752,59 @@ void CulturalIdentity::DoCityTransferred(
     GameCore::FixedPoint xLoyaltyBeforeTransfer) {
     m_eTransferTo = PlayerTypes::NO_PLAYER;
     ResetAccumulatedIdentity();
-    const GameCore::PlayerTypes eCityOwner = GetCity().GetOwner();
-    if (Context::Globals::GetPlayer(eCityOwner).IsFreeCities())
-        m_aIdentitiesPresent = kIdentitiesBeforeTransfer;
-
-    int iStartingLoyalty = Context::Globals::GetParameters()->LOYALTY_START();
-    if (eTransferType == GameCore::CityTransferTypes::BY_CULTURAL_IDENTITY) {
-        iStartingLoyalty = Context::Globals::GetParameters()->LOYALTY_AFTER_TRANSFERRED_BY_CULTURAL_IDENTITY();
-    } else if (eTransferType == GameCore::CityTransferTypes::BY_LIBERATION) {
-        iStartingLoyalty = Context::Globals::GetParameters()->LOYALTY_AFTER_TRANSFERRED_BY_LIBERATION();
-    } else if (eTransferType == GameCore::CityTransferTypes::BY_COMBAT) {
-        if (eOwnerBeforeTransfer == GetCity().GetOriginalOwner())
-            iStartingLoyalty = Context::Globals::GetParameters()->LOYALTY_AFTER_TRANSFERRED_BY_COMBAT_ORIGINAL_OWNER();
-        else if (eOwnerBeforeTransfer == GetCity().GetOwnerBeforeOccupation())
-            iStartingLoyalty = Context::Globals::GetParameters()->LOYALTY_AFTER_TRANSFERRED_BY_COMBAT_OWNER_BEFORE_OCCUPATION();
+    const auto& kCityOwner = Context::Globals::GetPlayer(GetCity().GetOwner());
+    switch (eTransferType) {
+    case CityTransferTypes::BY_GIFT:
+        if (kCityOwner.IsFreeCities()) {
+            m_aIdentitiesPresent = kIdentitiesBeforeTransfer;
+            m_xLoyalty = FixedPoint(Context::Globals::GetParameters()->LOYALTY_START());
+        } else {
+            m_xLoyalty = xLoyaltyBeforeTransfer;
+        }
+        break;
+    case CityTransferTypes::BY_COMBAT:
+        if (GetCity().GetOwner() == GetCity().GetOriginalOwner())
+            m_xLoyalty = FixedPoint(Context::Globals::GetParameters()->LOYALTY_AFTER_TRANSFERRED_BY_COMBAT_ORIGINAL_OWNER());
+        else if (GetCity().GetOwner() == GetCity().GetOwnerBeforeOccupation())
+            m_xLoyalty = FixedPoint(Context::Globals::GetParameters()->LOYALTY_AFTER_TRANSFERRED_BY_COMBAT_OWNER_BEFORE_OCCUPATION());
         else
-            iStartingLoyalty = Context::Globals::GetParameters()->LOYALTY_AFTER_TRANSFERRED_BY_COMBAT();
+            m_xLoyalty = FixedPoint(Context::Globals::GetParameters()->LOYALTY_AFTER_TRANSFERRED_BY_COMBAT());
+        break;
+    case CityTransferTypes::BY_LIBERATION:
+        m_xLoyalty = FixedPoint(Context::Globals::GetParameters()->LOYALTY_AFTER_TRANSFERRED_BY_LIBERATION());
+        break;
+    case CityTransferTypes::BY_CULTURAL_IDENTITY:
+        m_aIdentitiesPresent = kIdentitiesBeforeTransfer;
+        m_xLoyalty = FixedPoint(Context::Globals::GetParameters()->LOYALTY_AFTER_TRANSFERRED_BY_CULTURAL_IDENTITY());
+        break;
+    default:
+        m_xLoyalty = FixedPoint(Context::Globals::GetParameters()->LOYALTY_START());
+        break;
     }
-    m_xLoyalty = FixedPoint(iStartingLoyalty);
-    if (IsMartialLaw()) EndMartialLaw();
-    if (eTransferType == GameCore::CityTransferTypes::BY_COMBAT &&
-        eOwnerBeforeTransfer != PlayerTypes::NO_PLAYER &&
+
+    if (eTransferType == CityTransferTypes::BY_COMBAT &&
         Context::Globals::GetPlayerManager().IsMajor(eOwnerBeforeTransfer) &&
         Context::Globals::GetPlayerManager().IsAlive(eOwnerBeforeTransfer))
         BeginMartialLaw(eOwnerBeforeTransfer);
+    else if (IsMartialLaw())
+        EndMartialLaw();
+
+    auto& kPlayerManager = Player::Manager::GetInstance();
+    if (eTransferType == CityTransferTypes::BY_CULTURAL_IDENTITY)
+        Rules::Placement::Get().ExpelFromCity(m_pCity->GetComponentID(), Player::Diplomacy::ExpelReason::CULTURE_FLIP);
+    Context::Globals::GetPlayer(m_pCity->GetOwner());
+    const auto playerList = kPlayerManager.GetAliveMajorIDs();
+    GameCore::PlotCoord kLocation = m_pCity->GetLocation();
+    for (auto eOtherPlayer : playerList) {
+        if (m_pCity->GetOwner() == eOtherPlayer) continue;
+        auto& kOtherPlayer = Context::Globals::GetPlayer(eOtherPlayer);
+        kOtherPlayer.EditDiplomacy().ExpelFromTile(Player::Diplomacy::ExpelReason::TRANSFER, kLocation, nullptr);
+    }
     RecalculateConversionTrends();
-    (void)xLoyaltyBeforeTransfer;
+    if (eTransferType == CityTransferTypes::BY_COMBAT)
+        HandleLogging("City Captured");
+    else
+        HandleLogging("City Transferred");
 }
 
 // Linux XP2 RVA 0x28737e0

@@ -312,7 +312,7 @@ void Manager::CalculateResourceMonopolies() {
             if (playerIndex >= m_aPlayerControlledResources.get().size() ||
                 static_cast<unsigned int>(i) >= m_aPlayerControlledResources.get()[playerIndex].size()) continue;
             const int controlled = m_aPlayerControlledResources.get()[playerIndex][static_cast<unsigned int>(i)];
-            Types::Vector<ResourceMonopolySummary, Types::LinearAlloc::Default<1, 0> > & summaries =
+            ::Types::Vector<ResourceMonopolySummary, ::Types::LinearAlloc::Default<1, 0> > & summaries =
                 m_aResourceMonopolies.edit();
             if (static_cast<unsigned int>(i) >= summaries.size()) continue;
             ResourceMonopolySummary & summary = summaries[static_cast<unsigned long>(i)];
