@@ -1,0 +1,57 @@
+#include "GameCore/Exports/CityOperations.hpp"
+#include "GameCore/Cache/Player/Instance.hpp"
+#include "GameCore/Cache/Player/Manager.hpp"
+#include "GameCore/City/Operations/Manager.hpp"
+#include "GameCore/City/Operations/Request.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Messages/CityOperation.hpp"
+#include "GameCore/Messages/Manager.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/Instance.hpp"
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c7bf20
+bool CityOperations::CanStart(
+    const GameCore::Player::ComponentID& kCity,
+    GameCore::City::Operations::Types::TypeHash eOperation,
+    const ::Data::TypedVariantMap& kParameters,
+    bool bIsExclusionTest,
+    ::Data::TypedVariantMap* pkResults) {
+    if (static_cast<uint>(kCity.GetOwner()) <= 63) {
+        const GameCore::Player::Instance& kPlayer =
+            GameCore::Context::Globals::GetPlayer(kCity.GetOwner());
+        const GameCore::City::Instance* pkCity = kPlayer.GetCities().Find(kCity.GetID());
+        if (pkCity) {
+            GameCore::City::Operations::Request kRequest;
+            if (GameCore::City::Operations::Manager::Get().MakeRequest(
+                    eOperation, kParameters, &kRequest)) {
+                return GameCore::City::Operations::Manager::Get().CanStart(
+                    pkCity, kRequest, bIsExclusionTest, pkResults);
+            }
+        }
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2c7c010
+void CityOperations::Request(
+    const GameCore::Player::ComponentID& kCity,
+    GameCore::City::Operations::Types::TypeHash eOperation,
+    const ::Data::TypedVariantMap& kParameters) {
+    if (static_cast<uint>(kCity.GetOwner()) > 63) return;
+
+    const auto& player = GameCore::Cache::Player::Manager::GetInstance().GetPlayer(kCity.GetOwner());
+    if (!player.IsTurnActive()) return;
+
+    GameCore::City::Operations::Request request;
+    if (GameCore::City::Operations::Manager::Get().MakeRequest(
+            eOperation, kParameters, &request)) {
+        GameCore::Messages::CityOperation message;
+        message.Init(kCity, request);
+        GameCore::Messages::Manager::BroadcastMessage(message);
+    }
+}
+
+} // namespace GameCore::Exports
