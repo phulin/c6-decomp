@@ -228,11 +228,6 @@ GameCore::AI::GlobalAi & Instance::EditGlobalAi() {
     return *m_pkGlobalAi;
 }
 
-// Linux XP2 RVA 0x1fe3900
-GameCore::Game::Signals & Instance::GetSignals() {
-    return *m_pkGameSignals;
-}
-
 // Linux XP2 RVA 0x26677f0
 GameCore::Game::VictoryManager & Instance::EditVictoryManager() {
     return *m_pkVictoryManager;
