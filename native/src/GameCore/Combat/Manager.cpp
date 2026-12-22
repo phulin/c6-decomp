@@ -718,15 +718,17 @@ void Manager::DestroyBuildingsOnCapture(District::Instance* pkDistrict) {
     auto* city = pkDistrict->EditCity();
     ::Types::Vector<BuildingTypes, ::Types::LinearAlloc::Default<1, 0>> buildingsAtLocation;
     city->GetBuildings().GetBuildingsAtLocation(pkDistrict->GetPlot()->GetIndex(), buildingsAtLocation);
-    for (auto it = buildingsAtLocation.begin(); it != buildingsAtLocation.end(); ++it) {
+    auto it = buildingsAtLocation.begin();
+    auto end = buildingsAtLocation.end();
+    for (; it != end; ++it) {
         const auto building = *it;
-        const auto* definition = buildingDefinitions.At(static_cast<uint>(building));
-        if (definition->IsCapital()) {
+        if (buildingDefinitions.At(static_cast<uint>(building))->IsCapital()) {
             city->EditBuildings().RemoveBuilding(building);
             continue;
         }
-        if (definition->IsIsWonder()) continue;
-        const auto* buildingXP2 = Definitions::GetBuilding_XP2Definitions().Find(definition->GetBuildingTypeHash());
+        if (buildingDefinitions.At(static_cast<uint>(building))->IsIsWonder()) continue;
+        const auto* buildingXP2 = Definitions::GetBuilding_XP2Definitions().Find(
+            buildingDefinitions.At(static_cast<uint>(building))->GetBuildingTypeHash());
         if (buildingXP2 && !buildingXP2->IsPillage()) continue;
         city->EditBuildings().SetPillaged(building, true, false, PlayerTypes::NO_PLAYER);
     }
