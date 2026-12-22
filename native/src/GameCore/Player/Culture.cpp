@@ -1699,10 +1699,9 @@ int Culture::GetTourismAt(int iPlotIndex, Localization::String * pkDetailsString
             if (pkDistrict) {
                 ::Types::Vector<GameCore::BuildingTypes, ::Types::LinearAlloc::Default<1, 0> > aBldgs;
                 pkCityInstance->GetBuildings().GetBuildingsAtLocation(iPlotIndex, aBldgs);
-                const auto * pkDistrictInfo = GameCore::Definitions::GetDistrictDefinitions().At(
-                    static_cast<unsigned int>(eDistrict));
-                const bool bInternalOnly = pkDistrictInfo->IsInternalOnly();
-                if (bInternalOnly && aBldgs.size() > 0) {
+                if (GameCore::Definitions::GetDistrictDefinitions().At(
+                        static_cast<unsigned int>(eDistrict))->IsInternalOnly()
+                    && aBldgs.size() > 0) {
                     const GameCore::BuildingTypes eBuilding = aBldgs[0];
                     {
                         const auto lookup = Localization::Lookup("LOC_TOURISM_LENS_TITLE");
@@ -1780,7 +1779,9 @@ int Culture::GetTourismAt(int iPlotIndex, Localization::String * pkDetailsString
                     iReturnValue += iDistrictYieldTourism;
                 }
 
-                if (bInternalOnly && aBldgs.size() > 0) {
+                if (GameCore::Definitions::GetDistrictDefinitions().At(
+                        static_cast<unsigned int>(eDistrict))->IsInternalOnly()
+                    && aBldgs.size() > 0) {
                     int iWonderTourism =
                         pkCityInstance->GetBuildings().GetTourismFromOneWonder(aBldgs[0]);
                     if (iWonderTourism > 0) {
@@ -1819,57 +1820,59 @@ int Culture::GetTourismAt(int iPlotIndex, Localization::String * pkDetailsString
         iReturnValue = 0;
         const auto & kImprovementInfo = GameCore::Definitions::GetImprovementDefinitions();
         const auto & kTourismInfo = GameCore::Definitions::GetImprovement_TourismDefinitions();
-        const auto * pkImprovementInfo = kImprovementInfo.At(
-            static_cast<unsigned int>(eImprovement));
-        const auto * pkImprovementTourism = kTourismInfo.Find(pkImprovementInfo->GetTypeHash());
-        if (pkImprovementTourism) {
-            bool bAllowed = true;
-            const auto * pkPrereqCivic = pkImprovementTourism->GetPrereqCivicReference();
-            if (pkPrereqCivic && !kPlayer.GetCulture().HasCivic(
-                    GameCore::CivicTypes(pkPrereqCivic->GetCollectionIndex()))) {
-                bAllowed = false;
-            }
-            const auto * pkPrereqTech = pkImprovementTourism->GetPrereqTechReference();
-            if (bAllowed && pkPrereqTech && !kPlayer.GetTechs().HasTech(
-                    GameCore::TechTypes(pkPrereqTech->GetCollectionIndex()))) {
-                bAllowed = false;
-            }
-            if (bAllowed) {
+        const auto * pkImprovementTourism = kTourismInfo.Find(
+            kImprovementInfo.At(static_cast<unsigned int>(eImprovement))->GetTypeHash());
+        if (pkImprovementTourism
+            && (!pkImprovementTourism->GetPrereqCivicReference()
+                || kPlayer.GetCulture().HasCivic(GameCore::CivicTypes(
+                    pkImprovementTourism->GetPrereqCivicReference()->GetCollectionIndex())))) {
+            if (!pkImprovementTourism->GetPrereqTechReference()
+                || kPlayer.GetTechs().HasTech(GameCore::TechTypes(
+                    pkImprovementTourism->GetPrereqTechReference()->GetCollectionIndex()))) {
                 const GameCore::TourismSourceTypes eTourismType =
                     GameCore::Definition::Utility::NameToTourismSourceType(
                         pkImprovementTourism->GetTourismSourceHash());
                 const GameCore::City::Instance * pkCityInstance = GameCore::City::CManager::GetCity(
                     pkPlot->GetCityAttributes().GetOwningCity());
                 if (pkCityInstance) {
-                    const int iCityModifier =
-                        pkCityInstance->GetCulture().GetImprovementTourismModifier(eImprovement);
-                    iReturnValue = GameCore::City::Culture::GetTourismFromImprovementOnPlot(
-                        eTourismType, pkPlot, iCityModifier);
+                    iReturnValue = pkCityInstance->GetCulture().GetTourismFromImprovementOnPlot(
+                        eTourismType, pkPlot,
+                        pkCityInstance->GetCulture().GetImprovementTourismModifier(eImprovement));
                     iReturnValue = iReturnValue * (100 + iModifier) / 100;
                     if (pkDetailsString) {
                         {
                             const auto lookup = Localization::Lookup("LOC_TOURISM_LENS_TITLE");
                             szTitleString = lookup;
                         }
-                        szTitleString << pkImprovementInfo->GetName();
+                        szTitleString << kImprovementInfo.At(
+                            static_cast<unsigned int>(eImprovement))->GetName();
                         if (eTourismType == GameCore::TourismSourceTypes::TOURISMSOURCE_CULTURE) {
                             {
-                                const auto lookup = Localization::Lookup("LOC_TOURISM_LENS_IMPROVEMENT_CULTURE_TOOLTIP");
+                                const auto lookup = Localization::Lookup(
+                                    "LOC_TOURISM_LENS_IMPROVEMENT_CULTURE_TOOLTIP");
                                 szTourismInfoString = lookup;
                             }
+                            szTourismInfoString << iReturnValue;
                         } else if (eTourismType == GameCore::TourismSourceTypes::TOURISMSOURCE_APPEAL) {
-                            {
-                                const auto lookup = Localization::Lookup("LOC_TOURISM_LENS_IMPROVEMENT_APPEAL_TOOLTIP");
-                                szTourismInfoString = lookup;
+                            const auto * pkImprovement = kImprovementInfo.Find(
+                                static_cast<unsigned int>(eImprovement));
+                            if (pkImprovement) {
+                                {
+                                    const auto lookup = Localization::Lookup(
+                                        "LOC_TOURISM_LENS_IMPROVEMENT_APPEAL_TOOLTIP");
+                                    szTourismInfoString = lookup;
+                                }
+                                szTourismInfoString << pkImprovement->GetName();
+                                szTourismInfoString << iReturnValue;
                             }
-                            szTourismInfoString << pkImprovementInfo->GetName();
                         } else {
                             {
-                                const auto lookup = Localization::Lookup("LOC_TOURISM_LENS_IMPROVEMENT_OTHER_TOOLTIP");
+                                const auto lookup = Localization::Lookup(
+                                    "LOC_TOURISM_LENS_IMPROVEMENT_OTHER_TOOLTIP");
                                 szTourismInfoString = lookup;
                             }
+                            szTourismInfoString << iReturnValue;
                         }
-                        szTourismInfoString << iReturnValue;
                     }
                 }
             }
@@ -1949,10 +1952,9 @@ int Culture::GetTourismAt(int iPlotIndex, Localization::String * pkDetailsString
         const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(
             pkPlot->GetCityAttributes().GetOwningCity());
         if (pkCity) {
-            const GameCore::EraTypes eMinEra = pkCity->GetCulture().GetMinEraEnhancedTourism();
-            if (eMinEra != GameCore::EraTypes(-1)) {
+            if (pkCity->GetCulture().GetMinEraEnhancedTourism() != GameCore::EraTypes(-1)) {
                 const auto * pkMinEraInfo = GameCore::Definitions::GetEraDefinitions().At(
-                    static_cast<unsigned int>(eMinEra));
+                    static_cast<unsigned int>(pkCity->GetCulture().GetMinEraEnhancedTourism()));
                 if (pkMinEraInfo) {
                     Localization::String szTemp(szTourismInfoString);
                     {
