@@ -367,6 +367,7 @@ def _render(record, records, problems, parents, anonymous):
         "GameCore::City::Commands::Destroy": [
             ("GameCore::Player::TurnManager", "0x2ba12b2, 0x2ba12c3"),
             ("GameCore::Player::Cities", "0x2a5b3c6"),
+            ("GameCore::Combat::Manager", "0x28d87a0, 0x28d8821, 0x28d895c, 0x28d8970"),
         ],
         "GameCore::Unit::Commands::BaseHandler": [("Manager", "0x2d8bcb2")],
         "GameCore::City::Operations::BaseHandler": [("Manager", "0x2823192")],
