@@ -24,6 +24,16 @@ void Manager::Uninitialize() {
     m_kChangedObjects.Clear();
 }
 
+// Linux XP2 RVA 0x2d59750
+void Manager::ClearValueHandlers() {
+    for (auto it = m_kCityValueHandlers.begin(); it != m_kCityValueHandlers.end(); ++it)
+        delete it->second;
+    for (auto it = m_kDistrictValueHandlers.begin(); it != m_kDistrictValueHandlers.end(); ++it)
+        delete it->second;
+    m_kCityValueHandlers.clear();
+    m_kDistrictValueHandlers.clear();
+}
+
 } // namespace GameCore::WorldBuilder::City
 
 namespace GameCore::WorldBuilder::City {

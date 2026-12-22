@@ -70,6 +70,7 @@ public:
     _Hash(const typename Traits::key_compare& compare, const typename Traits::allocator_type& alloc);
     iterator find(const key_type& key);
     const_iterator find(const key_type& key) const;
+    iterator begin();
     const_iterator begin() const;
     const_iterator end() const;
     void clear() noexcept;
@@ -126,6 +127,9 @@ class unordered_map<unsigned, M, hash<unsigned>, std::equal_to<unsigned>, A>
     void _Insert(iterator node);
 public:
     using const_iterator = typename List::const_iterator;
+    using _Mybase = Detail::_Hash<Detail::_Umap_traits<unsigned, M,
+        Detail::_Uhash_compare<unsigned, hash<unsigned>, std::equal_to<unsigned>>, A, false>>;
+    using _Mybase::end;
     unordered_map();
     const_iterator find(const unsigned& key) const;
     const_iterator end() const;

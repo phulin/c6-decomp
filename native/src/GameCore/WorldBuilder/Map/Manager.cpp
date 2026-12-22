@@ -15,6 +15,13 @@ void Manager::Uninitialize() {
     ClearValueHandlers();
 }
 
+// Linux XP2 RVA 0x2d5ffc0
+void Manager::ClearValueHandlers() {
+    for (auto it = m_kValueHandlers.begin(); it != m_kValueHandlers.end(); ++it)
+        delete it->second;
+    m_kValueHandlers.clear();
+}
+
 } // namespace GameCore::WorldBuilder::Map
 
 namespace GameCore::WorldBuilder::Map {
