@@ -26,7 +26,7 @@
 namespace GameCore::City::Operations {
 
 static const uint BuildClassParameters_CurrentVersion = 1;
-static const int CurrentVersion = 1;
+static const int CurrentVersion = 2;
 
 // Linux XP2 RVA 0x28219d0
 GameCore::City::Operations::Build * Build::Create() {

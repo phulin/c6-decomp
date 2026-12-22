@@ -58,7 +58,7 @@ void slots() {
 
 void map_signal() {
     using Map = GameCore::Map::Instance;
-    Signal<void(Map*), CollectorDefault<void>> signal({});
+    Signal<void(Map*), CollectorDefault<void>> signal;
     int calls = 0;
     auto handle = signal.Subscribe([&](Map* map) {
         check(map == nullptr, "map pointer propagated");
