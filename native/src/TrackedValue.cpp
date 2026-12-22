@@ -2,6 +2,7 @@
 #include "FixedPointT.inl"
 #include "GameCore/Optional.inl"
 #include "Localization/Functions.hpp"
+#include "TrackedValue.inl"
 #include "Platform/Math.inl"
 
 #include "ASL/StdLib/Lower_bound.inl"
@@ -112,3 +113,14 @@ void TrackedValue::ShrinkToFit() { m_Steps.shrink_to_fit(); }
 bool TrackedValue::TrackedStepComparer::operator()(const TrackedStep& step, const int& priority) const {
     return std::get<3>(step) < priority;
 }
+
+// Argument packs used by XP2's localized value breakdowns.
+template void TrackedValue::AddStep(GameCore::FixedPoint, const char*, const char*&&);
+template void TrackedValue::AddStep(GameCore::FixedPoint, const char*, const char (&)[17]);
+template void TrackedValue::AddStep(GameCore::FixedPoint, const char*, int&);
+template void TrackedValue::AddStep(GameCore::FixedPoint, const char*, const char*&&, int&&);
+template void TrackedValue::AddStep(GameCore::FixedPoint, const char*, const char*&&, int&&, int&);
+template void TrackedValue::AddStep(GameCore::FixedPoint, const char*, const char*&&, int&, int&);
+template void TrackedValue::AddStep(GameCore::FixedPoint, const char*, const char*&&, int&, int&, int&);
+template void TrackedValue::AddStep(GameCore::FixedPoint, unsigned, int, const char*, float&&);
+template void TrackedValue::AddStep(GameCore::FixedPoint, unsigned, int, const char*, int&&);
