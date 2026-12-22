@@ -106,6 +106,7 @@ GameCore::Player::Instance & Culture::EditPlayer() {
 #include "GameCore/Definition/GovernmentSlot.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Game/Eras.hpp"
+#include "GameCore/Game/VictoryManager.hpp"
 #include "GameCore/Configuration/Game/Instance.hpp"
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/City/Buildings.hpp"
@@ -114,6 +115,7 @@ GameCore::Player::Instance & Culture::EditPlayer() {
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Player/Districts.hpp"
 #include "GameCore/Utilities/Functions.hpp"
+#include "GameCore/PlotCoord.hpp"
 #include <algorithm>
 #include <cstring>
 
@@ -2622,6 +2624,123 @@ void Culture::OnPlayerCivicCulturevated(GameCore::Player::Instance * pPlayer,
     }
     if (iKnownMajors >= iRequiredMajors) {
         SetCulturalProgress(eCivic, GameCore::FixedPoint(GetCultureCost(eCivic) - 1));
+    }
+}
+
+// Linux XP2 RVA 0x2a72a70
+void Culture::CheckForDominance() {
+    const int iTourists = GetTouristsTo();
+    const auto ePlayer = GetPlayer().GetID();
+    const auto eTeam = GetPlayer().GetTeam();
+    const auto& aliveMajors = GameCore::Player::Manager::GetInstance().GetAliveMajors();
+    auto major = aliveMajors.begin();
+    const auto majorEnd = aliveMajors.end();
+    for (; major != majorEnd; ++major) {
+        const auto eOtherPlayer = (*major)->GetID();
+        if ((*major)->GetTeam() == eTeam || !GetPlayer().GetDiplomacy().HasMet(eOtherPlayer)) {
+            SetDominantOver(eOtherPlayer, false);
+            SetTurnsUntilDominant(eOtherPlayer, -1);
+            continue;
+        }
+
+        const int iStaycationers = (*major)->GetCulture().GetStaycationers();
+        if (iTourists > iStaycationers) {
+            SetTurnsUntilDominant(eOtherPlayer, 0);
+            if (IsDominantOver(eOtherPlayer)) continue;
+            SetDominantOver(eOtherPlayer, true);
+
+            Localization::String szMessage;
+            Localization::String szSummary;
+            {
+                const auto lookup = Localization::Lookup(
+                    "LOC_NOTIFICATION_MY_DOMINANT_CULTURE_MESSAGE");
+                szMessage = lookup;
+            }
+            {
+                const auto lookup = Localization::Lookup(
+                    "LOC_NOTIFICATION_MY_DOMINANT_CULTURE_SUMMARY");
+                szSummary = lookup;
+            }
+            szSummary << GameCore::Context::Globals::GetConfiguration()->
+                GetPlayerConfiguration(static_cast<unsigned int>(eOtherPlayer)).
+                GetCivilizationShortDescription();
+            GameCore::Reporting::Notification::Send(
+                ePlayer, GameCore::Reporting::Notification::Type(0xf813f600u),
+                GameCore::PlotCoord(), szMessage, szSummary);
+
+            {
+                const auto lookup = Localization::Lookup(
+                    "LOC_NOTIFICATION_OTHER_DOMINANT_CULTURE_MESSAGE");
+                szMessage = lookup;
+            }
+            {
+                const auto lookup = Localization::Lookup(
+                    "LOC_NOTIFICATION_OTHER_DOMINANT_CULTURE_SUMMARY");
+                szSummary = lookup;
+            }
+            szSummary << GameCore::Context::Globals::GetConfiguration()->
+                GetPlayerConfiguration(static_cast<unsigned int>(ePlayer)).
+                GetCivilizationShortDescription();
+            GameCore::Reporting::Notification::Send(
+                eOtherPlayer, GameCore::Reporting::Notification::Type(0x14b5c70du),
+                GameCore::PlotCoord(), szMessage, szSummary);
+        } else if (iTourists < iStaycationers) {
+            SetDominantOver(eOtherPlayer, false);
+            const int iTurnsUntilDominant = ComputeTurnsUntilDominant(eOtherPlayer);
+            SetTurnsUntilDominant(eOtherPlayer,
+                iTurnsUntilDominant < -1 ? -1 : iTurnsUntilDominant);
+        }
+    }
+
+    auto* pGame = GameCore::Context::Globals::GetGame();
+    if (!pGame) return;
+    auto& victoryManager = pGame->GetVictoryManager();
+    const auto eVictory = GameCore::VictoryTypes(
+        GameCore::Utilities::MakeHash("VICTORY_CULTURE"));
+    if (victoryManager.GetWinningTeam() != GameCore::TeamTypes(-1)
+        || !victoryManager.IsVictoryEnabled(eVictory)) {
+        return;
+    }
+    const int iTurnsUntilVictory = GetTurnsUntilVictory();
+    if (static_cast<unsigned int>(iTurnsUntilVictory) > 10) return;
+
+    Localization::String szMessage;
+    Localization::String szSummary;
+    {
+        const auto lookup = Localization::Lookup(
+            "LOC_NOTIFICATION_MY_CULTURE_VICTORY_SOON_MESSAGE");
+        szMessage = lookup;
+    }
+    {
+        const auto lookup = Localization::Lookup(
+            "LOC_NOTIFICATION_MY_CULTURE_VICTORY_SOON_SUMMARY");
+        szSummary = lookup;
+    }
+    GameCore::Reporting::Notification::Send(
+        GetPlayer().GetID(), GameCore::Reporting::Notification::Type(0xe5c810cau),
+        GameCore::PlotCoord(), szMessage, szSummary);
+
+    const auto& victoryMajors = GameCore::Player::Manager::GetInstance().GetAliveMajors();
+    auto victoryMajor = victoryMajors.begin();
+    const auto victoryMajorEnd = victoryMajors.end();
+    for (; victoryMajor != victoryMajorEnd; ++victoryMajor) {
+        if (!GetPlayer().GetDiplomacy().HasMet((*victoryMajor)->GetID())) continue;
+        {
+            const auto lookup = Localization::Lookup(
+                "LOC_NOTIFICATION_OTHER_CULTURE_VICTORY_SOON_MESSAGE");
+            szMessage = lookup;
+        }
+        {
+            const auto lookup = Localization::Lookup(
+                "LOC_NOTIFICATION_OTHER_CULTURE_VICTORY_SOON_SUMMARY");
+            szSummary = lookup;
+        }
+        szSummary << GameCore::Context::Globals::GetConfiguration()->
+            GetPlayerConfiguration(static_cast<unsigned int>(GetPlayer().GetID())).
+            GetCivilizationShortDescription();
+        GameCore::Reporting::Notification::Send(
+            (*victoryMajor)->GetID(), GameCore::Reporting::Notification::Type(0x63eaf28cu),
+            GameCore::PlotCoord(), szMessage, szSummary);
     }
 }
 
