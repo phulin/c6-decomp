@@ -1,4 +1,37 @@
 #include "GameCore/Unit/Operations/XP2/BuildRoute.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/DefinitionCollection.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/Resource.hpp"
+#include "GameCore/Definition/Route.hpp"
+#include "GameCore/Definition/Route_ResourceCost.hpp"
+#include "GameCore/Definition/Route_ValidBuildUnit.hpp"
+#include "GameCore/Definition/Route_XP2.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/Climate/Manager.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/Map/Route/Builder.hpp"
+#include "GameCore/Player/ComponentID.inl"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Resources.hpp"
+#include "GameCore/Player/UnitID.hpp"
+#include "GameCore/Player/Units.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Reporting/Functions.hpp"
+#include "GameCore/ResourceUsageType.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Operations/Node.hpp"
+#include "GameCore/Unit/Operations/Operation.hpp"
+#include "GameCore/Unit/Operations/StartData.hpp"
+#include "Localization/Functions.hpp"
+#include "Localization/String.hpp"
+#include "GameCore/Map/Player/Visibility/Instance.inl"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Unit/Instance.inl"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Operations/Request.hpp"
 #include "Platform/Memory.hpp"
@@ -25,6 +58,177 @@ UnitOperationTypes BuildRoute::GetOperationType() {
 // Linux XP2 RVA 0x2dc5420
 BuildRoute::BuildRoute() {
     m_uiOperationTypeHash = GetOperationHash();
+}
+
+// Linux XP2 RVA 0x2dc5450
+bool BuildRoute::CanStart(const Unit::Instance * pkUnit, const Operation &,
+    const Map::Plot::Instance * pkPlot, bool bIsExclusionTest, ResultsType * pkResults) const {
+    if (!pkUnit) return false;
+
+    const auto * map = Context::Globals::GetMap();
+    if (!map || !pkUnit->GetLocation().IsValid()) return false;
+
+    const auto & routeBuilder = map->GetRouteBuilder();
+    const auto * unitPlot = pkUnit->GetPlot();
+    const auto routeType = routeBuilder.GetBestRouteToBuild(unitPlot, pkUnit->GetOwner(), pkUnit->GetType());
+
+    if (!bIsExclusionTest) {
+        if (routeType == RouteTypes{-1}) return false;
+        if (routeType == pkPlot->GetRouteType()) return false;
+        if (!routeBuilder.CanHaveRoute(pkPlot, routeType)) return false;
+    }
+
+    const auto & player = Context::Globals::GetPlayer(pkUnit->GetOwner());
+    const auto & validBuildUnits = Definitions::GetRoute_ValidBuildUnitDefinitions();
+    const auto * matchingRoute = static_cast<const Definition::Route *>(nullptr);
+    for (auto it = validBuildUnits.begin(), end = validBuildUnits.end(); it != end; ++it) {
+        const auto * definition = *it;
+        const auto * unit = definition->GetUnitReference();
+        const auto * route = definition->GetRouteReference();
+        if (!unit || !route) continue;
+
+        const auto unitIndex = unit->GetCollectionIndex();
+        const auto routeIndex = route->GetCollectionIndex();
+        const auto unitType = pkUnit->GetType();
+        const bool unitMatches = unitIndex == static_cast<uint32>(unitType);
+        if (!unitMatches) continue;
+        if (bIsExclusionTest) return true;
+        if (routeIndex != static_cast<uint32>(routeType)) continue;
+
+        matchingRoute = route;
+        break;
+    }
+    if (!matchingRoute) return false;
+
+    if (pkResults) {
+        auto text = Localization::Lookup("LOC_HUD_UNIT_ACTION_BUILD_ROUTE_BY_TYPE");
+        text << matchingRoute->GetName();
+        pkResults->SetVariant(0x1f6eef50u, text.toUTF8());
+        pkResults->SetVariant(0x3b130e7bu, matchingRoute->GetTypeName());
+    }
+
+    const auto * routeDefinition = Definitions::GetRouteDefinitions().Find(
+        static_cast<uint32>(routeType));
+    int chargeCost = 0;
+    if (routeDefinition) {
+        const auto * routeXP2 = Definitions::GetRoute_XP2Definitions().Find(
+            routeDefinition->GetRouteTypeHash());
+        if (routeXP2) chargeCost = routeXP2->GetBuildWithUnitChargeCost();
+    }
+    const auto buildCharges = pkUnit->GetBuildCharges();
+
+    if (pkResults) {
+        auto text = Localization::Lookup("LOC_HUD_UNIT_ACTION_BUILD_ROUTE_REQUIRES_BUILD_CHARGES");
+        text << chargeCost;
+        Reporting::AddString(*pkResults, 0xa3540d8du, text);
+    }
+
+    bool hasEnoughResources = true;
+    const auto & resourceCosts = Definitions::GetRoute_ResourceCostDefinitions();
+    for (auto it = resourceCosts.begin(), end = resourceCosts.end(); it != end; ++it) {
+        const auto * definition = *it;
+        if (!definition) continue;
+
+        const auto * route = definition->GetRouteReference();
+        if (!route) continue;
+        const auto * resource = definition->GetResourceReference();
+        if (!resource) continue;
+        const auto routeIndex = definition->GetRouteReference()->GetCollectionIndex();
+        const auto resourceType = static_cast<ResourceTypes>(
+            definition->GetResourceReference()->GetCollectionIndex());
+        if (routeIndex != static_cast<uint32>(routeType)) continue;
+
+        const auto amount = player.GetResources().GetResourceAmount(
+            resourceType, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
+        const auto cost = definition->GetBuildWithUnitCost();
+        if (amount < cost) {
+            hasEnoughResources = false;
+        }
+        if (pkResults) {
+            if (amount < cost) {
+                auto text = Localization::Lookup(
+                    "LOC_HUD_UNIT_ACTION_BUILD_ROUTE_REQUIRES_RESOURCE_AMOUNT_UNMET");
+                text << definition->GetBuildWithUnitCost();
+                text << definition->GetResourceReference()->GetName();
+                Reporting::AddString(*pkResults, 0x87150719u, text);
+            } else {
+                auto text = Localization::Lookup(
+                    "LOC_HUD_UNIT_ACTION_BUILD_ROUTE_REQUIRES_RESOURCE_AMOUNT_MET");
+                text << definition->GetBuildWithUnitCost();
+                text << definition->GetResourceReference()->GetName();
+                Reporting::AddString(*pkResults, 0xa3540d8du, text);
+            }
+        }
+    }
+
+    return buildCharges >= chargeCost && hasEnoughResources;
+}
+
+// Linux XP2 RVA 0x2dc58f0
+void BuildRoute::Start(Unit::Instance * pkUnit, const Node &, StartData & kCallerData) {
+    if (Context::Globals::ObserverCanSeePlayer(pkUnit->GetOwner())) {
+        Reporting::Event::Send(Reporting::Event::Type(0xb6b48d9cu), pkUnit->GetX(), pkUnit->GetY());
+    }
+
+    auto & player = Context::Globals::GetPlayer(pkUnit->GetOwner());
+    auto & routes = Context::Globals::GetMap()->GetRouteBuilder();
+    const auto routeType = routes.GetBestRouteToBuild(pkUnit->GetPlot(), pkUnit->GetOwner(), pkUnit->GetType());
+    if (routeType != RouteTypes{-1}) {
+        auto & editRouteBuilder = Context::Globals::EditMap()->GetRouteBuilder();
+        auto * editPlot = Context::Globals::EditMap()->EditPlot(pkUnit->GetLocation());
+        editRouteBuilder.SetRouteType(editPlot, routeType, pkUnit->GetOwner());
+
+        Reporting::Event::Send(Reporting::Event::Type(0x3d4006f2u, GetHash()),
+            pkUnit->GetComponentID(), static_cast<int>(routeType));
+        if (Context::Globals::GetLocalPlayerVisibility().IsVisible(pkUnit)) {
+            Reporting::Event::Send(Reporting::Event::Type(0x981a9186u, 0x5b4aebc1u),
+                pkUnit->GetComponentID());
+        }
+
+        const auto & resourceCosts = Definitions::GetRoute_ResourceCostDefinitions();
+        for (auto it = resourceCosts.begin(), end = resourceCosts.end(); it != end; ++it) {
+            const auto * definition = *it;
+            if (!definition) continue;
+
+            const auto * route = definition->GetRouteReference();
+            if (!route) continue;
+            const auto * resource = definition->GetResourceReference();
+            if (!resource) continue;
+            const auto routeIndex = definition->GetRouteReference()->GetCollectionIndex();
+            const auto resourceType = static_cast<ResourceTypes>(
+                definition->GetResourceReference()->GetCollectionIndex());
+            if (routeIndex != static_cast<uint32>(routeType)) continue;
+
+            const auto cost = definition->GetBuildWithUnitCost();
+            if (player.GetResources().GetResourceAmount(
+                    resourceType, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true) <
+                definition->GetBuildWithUnitCost()) continue;
+
+            player.EditResources().ChangeResourceAmount(
+                resourceType, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, -cost);
+            auto & climate = Game::Climate::Manager::Edit();
+            climate.ConsumeResource(player.GetID(), resourceType, cost, ResourceUsageType::RESOURCE_USAGE_ROUTE);
+        }
+
+        int chargeCost = 0;
+        const auto * routeDefinition = Definitions::GetRouteDefinitions().Find(
+            static_cast<uint32>(routeType));
+        if (routeDefinition) {
+            const auto * routeXP2 = Definitions::GetRoute_XP2Definitions().Find(
+                routeDefinition->GetRouteTypeHash());
+            if (routeXP2) chargeCost = routeXP2->GetBuildWithUnitChargeCost();
+        }
+
+        pkUnit->ChangeBuildCharges(-chargeCost);
+        if (pkUnit->GetBuildCharges() > 0 || pkUnit->IsCombat()) {
+            pkUnit->FinishMoves();
+        } else {
+            Reporting::Event::Send(Reporting::Event::Type(0xc1300ee7u), pkUnit->GetComponentID(), 0);
+            player.EditUnits().DelayedDestroy(pkUnit);
+        }
+        kCallerData.bAction = true;
+    }
+    kCallerData.bDelete = true;
 }
 
 // Linux XP2 RVA 0x2dc5c90
