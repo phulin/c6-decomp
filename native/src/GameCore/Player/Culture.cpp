@@ -1,10 +1,82 @@
 #include "FAutoVariableAccess.inl"
 #include "FAutoVariableArithmetic.inl"
+#include "FAutoArchiveClassContainer.inl"
+#include "FAutoVariableConstructor.inl"
+#include "AutoVariable/Functions.hpp"
+#include "AutoVariableString.hpp"
 #include "ASL/StdLib/Sort.inl"
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/ParentPtr.inl"
 
 namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2a6fdd0
+Culture::Culture(GameCore::Player::Instance * pPlayer)
+    : m_syncArchive(*this, AutoVariableString("PlayerCulture"), AutoVariable::GetSyncManager()),
+      m_pPlayer(pPlayer),
+      m_iModifiedBoost("m_iModifiedBoost", m_syncArchive),
+      m_eCurrentGovernment("m_eCurrentGovernment", m_syncArchive),
+      m_ePostAnarchyGovernment("m_ePostAnarchyGovernment", m_syncArchive),
+      m_iTurnAdopted("m_iTurnAdopted", m_syncArchive),
+      m_iAnarchyEndTurn("m_iAnarchyEndTurn", m_syncArchive),
+      m_abGovernmentUnlocked("m_abGovernmentUnlocked", m_syncArchive),
+      m_aiGovernmentUsageCount("m_aiGovernmentUsageCount", m_syncArchive),
+      m_aLastGovernmentUsed("m_aLastGovernmentUsed", m_syncArchive),
+      m_aActivePolicies("m_aActivePolicies", m_syncArchive),
+      m_aPreviousGovernmentPolicies("m_aPreviousGovernmentPolicies", m_syncArchive),
+      m_aModifiedSlots("m_aModifiedSlots", m_syncArchive),
+      m_aModifiedRemovedSlots("m_aModifiedRemovedSlots", m_syncArchive),
+      m_aReplacedSlots("m_aReplacedSlots", m_syncArchive),
+      m_aGovernmentTypeModifiedSlots("m_aGovernmentTypeModifiedSlots", m_syncArchive),
+      m_abPolicyUnlocked("m_abPolicyUnlocked", m_syncArchive),
+      m_abPolicyPurchased("m_abPolicyPurchased", m_syncArchive),
+      m_abPolicyHasBeenEnacted("m_abPolicyHasBeenEnacted", m_syncArchive),
+      m_abPolicyIsInPlace("m_abPolicyIsInPlace", m_syncArchive),
+      m_abPolicyBanned("m_abPolicyBanned", m_syncArchive),
+      m_abHasCivic("m_abHasCivic", m_syncArchive),
+      m_abBoostTriggered("m_abBoostTriggered", m_syncArchive),
+      m_axCulturalProgress("m_axCulturalProgress", m_syncArchive),
+      m_uiCivicArraySize("m_uiCivicArraySize", m_syncArchive),
+      m_kCivicQueue("m_kCivicQueue", m_syncArchive),
+      m_xCulturalOverflow("m_xCulturalOverflow", m_syncArchive),
+      m_xCultureRateChange("m_xCultureRateChange", m_syncArchive),
+      m_bCivicCompletedThisTurn("m_bCivicCompletedThisTurn", m_syncArchive),
+      m_eCivicCompletedThisTurn("m_eCivicCompletedThisTurn", m_syncArchive),
+      m_axTourismOn("m_axTourismOn", m_syncArchive),
+      m_abDominantOver("m_abDominantOver", m_syncArchive),
+      m_aiTurnsUntilDominant("m_aiTurnsUntilDominant", m_syncArchive),
+      m_iTourismModifier("m_iTourismModifier", m_syncArchive),
+      m_axCachedAllianceTourismBonus("m_axCachedAllianceTourismBonus", m_syncArchive),
+      m_axCachedAllianceCultureBonus("m_axCachedAllianceCultureBonus", m_syncArchive),
+      m_iReligiousTourismReduction("m_iReligiousTourismReduction", m_syncArchive),
+      m_iOverallTourismReduction("m_iOverallTourismReduction", m_syncArchive),
+      m_bAlwaysFullReligiousTourism("m_bAlwaysFullReligiousTourism", m_syncArchive),
+      m_xLifetimeCulture("m_xLifetimeCulture", m_syncArchive),
+      m_iStaycationers("m_iStaycationers", m_syncArchive),
+      m_iLastTurnStaycationers("m_iLastTurnStaycationers", m_syncArchive),
+      m_iLastTurnTouristsTo("m_iLastTurnTouristsTo", m_syncArchive),
+      m_aTouristsFrom("m_aTouristsFrom", m_syncArchive),
+      m_iExtraTradeRouteTourismModifier("m_iExtraTradeRouteTourismModifier", m_syncArchive),
+      m_eAutoThemedBuilding("m_eAutoThemedBuilding", m_syncArchive),
+      m_aTourismLocations("m_aTourismLocations", m_syncArchive),
+      m_aCultureBombTriggers("m_aCultureBombTriggers", m_syncArchive),
+      m_aTourismIntoFavor("m_aTourismIntoFavor", m_syncArchive),
+      m_bCultureBombConvertsCity("m_bCultureBombConvertsCity", m_syncArchive),
+      m_aUnlockFeatures("m_aUnlockFeatures", m_syncArchive),
+      m_xTourismNationalParksModifier("m_xTourismNationalParksModifier", m_syncArchive),
+      m_aGreatWorkObjectTourismModifiers("m_aGreatWorkObjectTourismModifiers", m_syncArchive),
+      m_aPolicyFavorList("m_aPolicyFavorList", m_syncArchive),
+      m_aBuildingFavorList("m_aBuildingFavorList", m_syncArchive),
+      m_iTurnLastPolicyChange("m_iTurnLastPolicyChange", m_syncArchive),
+      m_iNumRandomCivicBoostsOnNewEra("m_iNumRandomCivicBoostsOnNewEra", m_syncArchive),
+      m_iFreeCivicBoostWonderEra("m_iFreeCivicBoostWonderEra", m_syncArchive),
+      m_iOtherGovernmentIntoleranceMultiplier("m_iOtherGovernmentIntoleranceMultiplier", m_syncArchive),
+      m_iOtherGovernmentIntoleranceModifier("m_iOtherGovernmentIntoleranceModifier", m_syncArchive),
+      m_iNumCivicsRepeated("m_iNumCivicsRepeated", m_syncArchive),
+      m_iAutoThemedBuildingsWithXSlots("m_iAutoThemedBuildingsWithXSlots", m_syncArchive),
+      m_iAutoThemedWondersWithXSlots("m_iAutoThemedWondersWithXSlots", m_syncArchive),
+      m_iAllGreatWorksTourismModifier("m_iAllGreatWorksTourismModifier", m_syncArchive),
+      m_iAllGreatWorksYieldModifier("m_iAllGreatWorksYieldModifier", m_syncArchive) {}
 
 // Linux XP2 RVA 0x2a80080
 const GameCore::Player::Instance & Culture::GetPlayer() const {
@@ -56,6 +128,7 @@ GameCore::Player::Instance & Culture::EditPlayer() {
 #include "GameCore/Definition/GameSpeed.hpp"
 #include "GameCore/Definition/GovernmentTier.hpp"
 #include "GameCore/Definition/Policy.hpp"
+#include "GameCore/Game/Economic/Manager.hpp"
 #include "GameCore/Definition/StartingCivic.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
@@ -79,6 +152,7 @@ GameCore::Player::Instance & Culture::EditPlayer() {
 #include "GameCore/Player/Religion.hpp"
 #include "GameCore/Player/Techs.hpp"
 #include "GameCore/Player/Eras.hpp"
+#include "GameCore/Trade/Manager.hpp"
 #include "GameCore/Utilities/WeightedVector.hpp"
 #include "GameCore/Utilities/WeightedVector.inl"
 #include "fastdelegate/MakeDelegate.inl"
@@ -2843,6 +2917,91 @@ int Culture::ComputeTouristsFrom(const GameCore::Player::Instance * pkPlayer) co
         return iTourists * iCitizens / std::max(1, iTheoreticalTourists);
     }
     return iTourists;
+}
+
+// Linux XP2 RVA 0x2a78be0
+GameCore::FixedPoint Culture::ComputeTourismOn(GameCore::PlayerTypes ePlayer) const {
+    GameCore::FixedPoint xTourismThisTurn(0);
+    const auto& kGovernments = GameCore::Definitions::GetGovernmentDefinitions();
+    const auto eMyReligion = GetPlayer().GetReligion().GetReligionTypeCreated();
+    auto& kPlayer = GameCore::Context::Globals::GetPlayer(ePlayer);
+    const auto eTheirReligion = kPlayer.GetReligion().GetReligionInMajorityOfCities();
+    const bool bSameOrMissingReligion = eMyReligion == GameCore::ReligionTypes(-1)
+        || eTheirReligion == GameCore::ReligionTypes(-1) || eMyReligion == eTheirReligion;
+
+    auto city = GetPlayer().GetCities().Begin();
+    for (; city != GetPlayer().GetCities().End(); ++city) {
+        const auto* pCity = city.operator->();
+        int iReligiousTourism = pCity->GetCulture().GetReligiousTourism();
+        if (iReligiousTourism > 0) {
+            const int iReduction = kPlayer.GetCulture().GetReligiousTourismReduction();
+            if (iReduction > 0 && !IsAlwaysFullReligiousTourism()) {
+                iReligiousTourism = iReligiousTourism * (100 - iReduction) / 100;
+            }
+            if (!bSameOrMissingReligion) {
+                const int iReduction = GameCore::Context::Globals::GetParameters()->
+                    TOURISM_DIFFERENT_RELIGION_REDUCTION();
+                iReligiousTourism = iReligiousTourism * (100 - iReduction) / 100;
+            }
+        }
+
+        int iCityTourism = iReligiousTourism + pCity->GetCulture().GetNonreligiousTourism();
+        if (iCityTourism <= 0) continue;
+
+        const auto eCityMinEra = pCity->GetCulture().GetMinEraEnhancedTourism();
+        if (eCityMinEra != GameCore::EraTypes(-1)) {
+            const auto* pOtherEra = GameCore::Definitions::GetEraDefinitions().At(
+                static_cast<unsigned int>(kPlayer.GetEras().GetEra()));
+            const auto* pCityEra = GameCore::Definitions::GetEraDefinitions().At(
+                static_cast<unsigned int>(eCityMinEra));
+            if (pOtherEra && pCityEra
+                && pOtherEra->GetChronologyIndex() >= pCityEra->GetChronologyIndex()) {
+                iCityTourism = iCityTourism
+                    * (100 + pCity->GetCulture().GetEnhancedTourismModifier()) / 100;
+            }
+        }
+        xTourismThisTurn += GameCore::FixedPoint(iCityTourism);
+    }
+
+    if (xTourismThisTurn > GameCore::FixedPoint(0)) {
+        int iModifiers = 0;
+        const auto eMyPlayer = GetPlayer().GetID();
+        if (GameCore::Trade::Manager::Get().HasAnyRoute(eMyPlayer, ePlayer)) {
+            iModifiers += GameCore::Context::Globals::GetParameters()->
+                TOURISM_TRADE_ROUTE_BONUS();
+            iModifiers += GetExtraTradeRouteTourismModifier();
+        }
+        if (GetPlayer().GetDiplomacy().HasOpenBordersFrom(ePlayer)) {
+            iModifiers += GameCore::Context::Globals::GetParameters()->
+                TOURISM_OPEN_BORDERS_BONUS();
+        }
+
+        const auto eMyGovernment = GetCurrentGovernment();
+        const auto eTheirGovernment = kPlayer.GetCulture().GetCurrentGovernment();
+        if (eMyGovernment != GameCore::GovernmentTypes(-1)
+            && eTheirGovernment != GameCore::GovernmentTypes(-1)
+            && eMyGovernment != eTheirGovernment) {
+            const int iIntolerance =
+                kGovernments.At(static_cast<unsigned int>(eMyGovernment))->
+                    GetOtherGovernmentIntolerance()
+                + kGovernments.At(static_cast<unsigned int>(eTheirGovernment))->
+                    GetOtherGovernmentIntolerance();
+            iModifiers += iIntolerance * GameCore::Context::Globals::GetParameters()->
+                TOURISM_CONFLICTING_GOVERNMENT_MULTIPLIER();
+        }
+
+        const auto& kEconomicManager = GameCore::Game::Economic::Manager::Get();
+        if (kEconomicManager.IsAllowedToUse(eMyPlayer)) {
+            const int iMonopolyTourism = kEconomicManager.GetTourismFromMonopolies(eMyPlayer);
+            if (iMonopolyTourism > 0) iModifiers += iMonopolyTourism;
+        }
+
+        iModifiers -= kPlayer.GetCulture().GetOverallTourismReduction();
+        if (iModifiers < -100) iModifiers = -100;
+        xTourismThisTurn *= GameCore::FixedPoint(100 + iModifiers);
+        xTourismThisTurn /= GameCore::FixedPoint(100);
+    }
+    return xTourismThisTurn + m_axCachedAllianceTourismBonus.get();
 }
 
 // Linux XP2 RVA 0x2a79140
