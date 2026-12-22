@@ -2,6 +2,11 @@
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Player/Influence.hpp"
 #include "GameCore/ParentPtr.inl"
+#include "FAutoArchiveClassContainer.inl"
+#include "FAutoVariableConstructor.inl"
+#include "FAutoVariableDestructor.inl"
+#include "AutoVariable/Functions.hpp"
+#include "String/BasicT.inl"
 
 namespace GameCore::Player {
 
@@ -16,6 +21,8 @@ GameCore::Player::Instance & Influence::EditPlayer() {
 }
 
 } // namespace GameCore::Player
+
+
 
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
@@ -37,6 +44,154 @@ GameCore::Player::Instance & Influence::EditPlayer() {
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/Bonuses.hpp"
 #include "GameCore/Definition/Government.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/City/IInstance.hpp"
+#include "GameCore/Definition/Era_XP1.hpp"
+#include "GameCore/Definition/Resource.hpp"
+#include "GameCore/Definition/Resource_Consumption.hpp"
+#include "GameCore/Definition/Utility.hpp"
+#include "GameCore/Game/DiplomaticRelations.hpp"
+#include "GameCore/Game/Eras.hpp"
+#include "GameCore/Game/ReligionData.hpp"
+#include "GameCore/Map/Player/Visibility/Manager.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Player/Congress.hpp"
+#include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/Religion.hpp"
+#include "GameCore/Player/Resources.hpp"
+#include "GameCore/Player/Signals.hpp"
+#include "GameCore/Player/Stats.hpp"
+#include "GameCore/Player/Treasury.hpp"
+#include "GameCore/Player/UnitID.hpp"
+#include "GameCore/Player/Units.hpp"
+#include "GameCore/Trade/Manager.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Manager.hpp"
+#include "GameCore/Unit/CManager.hpp"
+#include "Data/TypedVariant.hpp"
+#include "Localization/Functions.hpp"
+#include "Localization/String.hpp"
+#include "GameCore/Player/ComponentID.inl"
+#include "GameCore/PlotCoord.inl"
+#include "GameCore/Player/Instance.inl"
+
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2b1f5f0
+Influence::Influence()
+    : m_syncArchive(*this, "PlayerInfluence", AutoVariable::GetSyncManager()),
+      m_isInitialized("m_isInitialized", m_syncArchive, false, false),
+      m_xPointsEarned("m_xPointsEarned", m_syncArchive),
+      m_xBasePointsPerTurn("m_xBasePointsPerTurn", m_syncArchive),
+      m_bNotEarningPoints("m_bNotEarningPoints", m_syncArchive, false, false),
+      m_iPointsThreshold("m_iPointsThreshold", m_syncArchive),
+      m_iTokensPerThreshold("m_iTokensPerThreshold", m_syncArchive),
+      m_iTokensToGive("m_iTokensToGive", m_syncArchive),
+      m_iDuplicateFirstTokens("m_iDuplicateFirstTokens", m_syncArchive),
+      m_iTokensOnFirstToMeet("m_iTokensOnFirstToMeet", m_syncArchive),
+      m_iTokensOnTradeRouteStarted("m_iTokensOnTradeRouteStarted", m_syncArchive),
+      m_iDuplicateTokensWhenRivalGovernment("m_iDuplicateTokensWhenRivalGovernment", m_syncArchive),
+      m_iDuplicateTokensWhenTradeRouteTo("m_iDuplicateTokensWhenTradeRouteTo", m_syncArchive),
+      m_iDuplicateTokensWhenSameReligion("m_iDuplicateTokensWhenSameReligion", m_syncArchive),
+      m_aiTokensReceived("m_aiTokensReceived", m_syncArchive),
+      m_aiVirtualTokensReceived("m_aiVirtualTokensReceived", m_syncArchive),
+      m_aiTokensReceivedModifier("m_aiTokensReceivedModifier", m_syncArchive),
+      m_aiMaxTokensReceived("m_aiMaxTokensReceived", m_syncArchive),
+      m_aiOpenBordersCount("m_aiOpenBordersCount", m_syncArchive),
+      m_aiLevyDiscountPercent("m_aiLevyDiscountPercent", m_syncArchive),
+      m_aiCopyLuxuriesCount("m_aiCopyLuxuriesCount", m_syncArchive),
+      m_aiCopyStrategicsCount("m_aiCopyStrategicsCount", m_syncArchive),
+      m_disallowTokensFrom("m_disallowTokensFrom", m_syncArchive),
+      m_axYieldPerGivenToken("m_axYieldPerGivenToken", m_syncArchive),
+      m_axYieldPerTributary("m_axYieldPerTributary", m_syncArchive),
+      m_axYieldModifierPerTributary("m_axYieldModifierPerTributary", m_syncArchive),
+      m_eSuzerain("m_eSuzerain", m_syncArchive, PlayerTypes::NO_PLAYER, false),
+      m_iSuzerainChangedCount("m_iSuzerainChangedCount", m_syncArchive, 0, false),
+      m_iSuzerainUniqueBonusDisabledCount("m_iSuzerainUniqueBonusDisabledCount", m_syncArchive, 0, false),
+      m_iLevyTurnCounter("m_iLevyTurnCounter", m_syncArchive, -1, false),
+      m_iSuzerainVisibilityCounter("m_iSuzerainVisibilityCounter", m_syncArchive, 0, false),
+      m_iLevyDiscountPercent("m_iLevyDiscountPercent", m_syncArchive, 0, false),
+      m_pPlayer(nullptr),
+      m_bGivingTokensConsidered(true) {}
+
+// Linux XP2 RVA 0x2b1f540
+void Influence::Initialize(GameCore::Player::Instance * pPlayer) {
+    if (m_isInitialized.get()) return;
+    {
+        GameCore::ParentPtr<GameCore::Player::Instance> player(pPlayer);
+        m_pPlayer = player;
+    }
+    GameCore::Player::ComponentID id(GetPlayer().GetID(), 0, GameCore::Player::ComponentID::PLAYER_INFLUENCE);
+    m_syncArchive.SetID(id.GetBits());
+    InitializeLogging();
+    Reset();
+    m_isInitialized = true;
+}
+
+// Linux XP2 RVA 0x2b202b0
+void Influence::Reset() {
+    m_xPointsEarned = FixedPoint(0);
+    m_xBasePointsPerTurn = FixedPoint(0);
+    m_bNotEarningPoints = false;
+    m_iPointsThreshold = 0;
+    m_iTokensPerThreshold = 0;
+    m_iTokensToGive = 0;
+    m_iDuplicateFirstTokens = 0;
+    m_iTokensOnFirstToMeet = 0;
+    m_iTokensOnTradeRouteStarted = 0;
+    m_iDuplicateTokensWhenRivalGovernment = 0;
+    m_iDuplicateTokensWhenTradeRouteTo = 0;
+    m_iDuplicateTokensWhenSameReligion = 0;
+
+    m_aiTokensReceived.edit().clear();
+    m_aiTokensReceived.edit().resize(64, 0);
+    m_aiVirtualTokensReceived.edit().clear();
+    m_aiVirtualTokensReceived.edit().resize(64, 0);
+    m_aiMaxTokensReceived.edit().clear();
+    m_aiMaxTokensReceived.edit().resize(64, 0);
+    m_aiTokensReceivedModifier.edit().clear();
+    m_aiTokensReceivedModifier.edit().resize(64, 0);
+    m_aiOpenBordersCount.edit().clear();
+    m_aiOpenBordersCount.edit().resize(64, 0);
+    m_aiLevyDiscountPercent.edit().clear();
+    m_aiCopyLuxuriesCount.edit().clear();
+    m_aiCopyLuxuriesCount.edit().resize(64, 0);
+    m_aiCopyStrategicsCount.edit().clear();
+    m_aiCopyStrategicsCount.edit().resize(64, 0);
+    m_disallowTokensFrom.edit().clear();
+    m_disallowTokensFrom.edit().resize(64, false);
+
+    m_axYieldPerGivenToken.edit().clear();
+    m_axYieldPerTributary.edit().clear();
+    m_axYieldModifierPerTributary.edit().clear();
+    const unsigned yieldCount = Definitions::GetYieldDefinitions().GetCount();
+    m_axYieldPerGivenToken.edit().resize(yieldCount, FixedPoint(0));
+    m_axYieldPerTributary.edit().resize(yieldCount, FixedPoint(0));
+    m_axYieldModifierPerTributary.edit().resize(yieldCount, FixedPoint(0));
+
+    m_eSuzerain = PlayerTypes::NO_PLAYER;
+    m_iSuzerainChangedCount = 0;
+    m_iSuzerainUniqueBonusDisabledCount = 0;
+    m_iLevyTurnCounter = -1;
+    m_iSuzerainVisibilityCounter = 0;
+    m_iLevyDiscountPercent = 0;
+}
+
+// Linux XP2 RVA 0x2b206f0
+void Influence::Uninitialize() {
+    if (!m_isInitialized.get()) return;
+    m_aiTokensReceived.edit().clear();
+    m_aiVirtualTokensReceived.edit().clear();
+    m_aiTokensReceivedModifier.edit().clear();
+    m_aiMaxTokensReceived.edit().clear();
+    m_disallowTokensFrom.edit().clear();
+    m_syncArchive.SetID(static_cast<unsigned long>(0xffffffffu));
+    m_isInitialized = false;
+}
+
+} // namespace GameCore::Player
 
 namespace GameCore::Player {
 
@@ -652,6 +807,585 @@ void Influence::DecrementOpenBordersCount(PlayerTypes other) {
     if (m_aiOpenBordersCount.get()[index] <= 0 &&
         player.GetDiplomacy().HasOpenBordersFrom(GetPlayer().GetID()))
         player.EditDiplomacy().SetHasOpenBordersFrom(GetPlayer().GetID(), false);
+}
+
+} // namespace GameCore::Player
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2b207a0
+void Influence::DoTurn() {
+    if (m_iSuzerainVisibilityCounter.get() > 0 && HasSuzerain()) {
+        const PlayerTypes suzerain = GetSuzerain();
+        const auto * capital = GetPlayer().GetCities().GetCapitalCity();
+        if (capital && capital->IsOriginalCapital() &&
+            capital->GetOriginalOwner() == GetPlayer().GetID() && capital->GetLocation().IsValid()) {
+            auto * map = Context::Globals::GetMap();
+            const auto * plot = map->GetPlot(capital->GetLocation());
+            if (plot) {
+                Context::Globals::EditPlayerVisibility().ChangeRadiusVisibilityCount(
+                    suzerain, plot->GetIndex(), 3, -m_iSuzerainVisibilityCounter.get());
+                m_iSuzerainVisibilityCounter = 0;
+                Map::Player::Visibility::Manager::GetInstance().AddOutgoingVisibility(
+                    GetPlayer().GetID(), suzerain);
+            }
+        }
+    }
+    if (CanGiveInfluence()) {
+        ChangePointsEarned(GetPointsPerTurn());
+        CheckForTokensEarned();
+        CheckSendTokenNotification();
+        ManageIndividualLevies();
+    }
+    if (HasLevyActive()) IncrementLevyTurnCounter();
+}
+
+// Linux XP2 RVA 0x2b20c20
+void Influence::ManageIndividualLevies() {
+    eastl::vector<GameCore::Player::UnitID, eastl::allocator> unitsToReturn;
+    for (const auto & unit : GetPlayer().GetUnits().GetList()) {
+        if (!unit.IsLevied() || unit.IsDelayedDeath() ||
+            unit.GetOriginalOwner() == unit.GetOwner()) continue;
+        const auto * pLevyTurn = unit.GetDynamicProperties().FindVariant(0xa61b2d8cu);
+        const auto * pLevyDuration = unit.GetDynamicProperties().FindVariant(0x22d3a66au);
+        if (!pLevyTurn || !pLevyDuration) continue;
+        const int levyTurn = static_cast<int>(*pLevyTurn);
+        const int levyDuration = static_cast<int>(*pLevyDuration);
+        if (levyTurn + levyDuration <= Context::Globals::GetGame()->GetCurrentGameTurn())
+            unitsToReturn.push_back(unit.GetComponentID());
+    }
+    for (GameCore::Player::UnitID id : unitsToReturn) {
+        if (auto * unit = Unit::CManager::EditUnit(id)) {
+            if (Context::Globals::IsPlayerAlive(unit->GetOriginalOwner()))
+                Unit::Manager::Edit().ChangeOwner(unit, unit->GetOriginalOwner(), false, true, nullptr);
+            else
+                Unit::Manager::Edit().Kill(unit, true, PlayerTypes::NO_PLAYER);
+        }
+    }
+    Reporting::Event::Send(Reporting::Event::Type(0xf2f69b23u), int(GetPlayer().GetID()));
+}
+
+// Linux XP2 RVA 0x2b20ec0
+void Influence::IncrementLevyTurnCounter() {
+    if (!CanReceiveInfluence()) return;
+    ++m_iLevyTurnCounter;
+    if (m_iLevyTurnCounter.get() >= GetLevyTurnLimit()) {
+        const PlayerTypes suzerain = GetSuzerain();
+        if (suzerain == PlayerTypes::NO_PLAYER) return;
+        Context::Globals::EditPlayer(suzerain).EditInfluence().ReturnLeviedMilitary(GetPlayer().GetID());
+    }
+    Reporting::Event::Send(Reporting::Event::Type(0xf2f69b23u), int(GetPlayer().GetID()));
+}
+
+// Linux XP2 RVA 0x2b22610
+void Influence::ResetLevyTurnCounter() {
+    if (GetPlayer().IsAlive() && !CanReceiveInfluence()) return;
+    m_iLevyTurnCounter = -1;
+    Reporting::Event::Send(Reporting::Event::Type(0xf2f69b23u), int(GetPlayer().GetID()));
+}
+
+// Linux XP2 RVA 0x2b21d40
+bool Influence::CanLevyMilitary(PlayerTypes subjectPlayer) const {
+    const auto & subject = Context::Globals::GetPlayer(subjectPlayer);
+    bool hasUnitsToLevy = false;
+    for (const auto & unit : subject.GetUnits().GetList()) {
+        if (unit.CanBeLevied(subjectPlayer)) {
+            hasUnitsToLevy = true;
+            break;
+        }
+    }
+    if (!hasUnitsToLevy || !subject.GetInfluence().CanReceiveInfluence() ||
+        subject.GetInfluence().HasLevyActive() || subject.GetInfluence().GetSuzerain() != GetPlayer().GetID() ||
+        GetPlayer().IsAtWarWith(subjectPlayer)) return false;
+    return GetPlayer().GetTreasury().GetGoldBalance() > FixedPoint(GetLevyMilitaryCost(subjectPlayer));
+}
+
+// Linux XP2 RVA 0x2b21f60
+int Influence::GetLevyMilitaryCost(PlayerTypes subjectPlayer) const {
+    FixedPoint cost(0);
+    for (const auto & unit : Context::Globals::GetPlayer(subjectPlayer).GetUnits().GetList()) {
+        if (!unit.CanBeLevied(subjectPlayer)) continue;
+        const int productionCost = GetPlayer().GetUnits().GetCost(unit.GetType());
+        cost += FixedPoint(Rules::Economic::Get().CalculatePurchaseCostFromProductionCost(
+            productionCost, YieldTypes::OLD_YIELD_GOLD));
+    }
+    FixedPoint percentOfPurchaseCost(Context::Globals::GetParameters()->LEVY_MILITARY_PERCENT_OF_UNIT_PURCHASE_COST());
+    percentOfPurchaseCost = GetLevyDiscountPercent(percentOfPurchaseCost);
+    return ((cost * percentOfPurchaseCost) / FixedPoint(100)).AsInt();
+}
+
+// Linux XP2 RVA 0x2b22120
+FixedPoint Influence::GetLevyDiscountPercent(FixedPoint iOldValue) const {
+    FixedPoint result(iOldValue);
+    for (int discount : m_aiLevyDiscountPercent.get())
+        result = result * (FixedPoint(100 - discount) / FixedPoint(100));
+    return result;
+}
+
+// Linux XP2 RVA 0x2b221d0
+void Influence::LevyMilitary(PlayerTypes subjectPlayer) {
+    if (!CanLevyMilitary(subjectPlayer)) return;
+    const int levyCost = GetLevyMilitaryCost(subjectPlayer);
+    EditPlayer().EditTreasury().ChangeGoldBalance(FixedPoint(-levyCost));
+
+    eastl::vector<GameCore::Player::UnitID, eastl::allocator> unitsToLevy;
+    for (const auto & unit : Context::Globals::EditPlayer(subjectPlayer).GetUnits().GetList())
+        if (unit.CanBeLevied(subjectPlayer)) unitsToLevy.push_back(unit.GetComponentID());
+    for (GameCore::Player::UnitID id : unitsToLevy)
+        if (auto * unit = Unit::CManager::EditUnit(id))
+            Unit::Manager::Edit().ChangeOwner(unit, GetPlayer().GetID(), true, true, nullptr);
+
+    Context::Globals::EditPlayer(subjectPlayer).EditInfluence().IncrementLevyTurnCounter();
+    EditPlayer().EditStats().ChangeGoldSpentLevying(levyCost);
+    Context::Globals::GetGame()->GetSignals().OnPlayerLevyMilitary.Dispatch(GetPlayer().GetID(), subjectPlayer);
+}
+
+// Linux XP2 RVA 0x2b22430
+void Influence::ReturnLeviedMilitary(PlayerTypes subjectPlayer) {
+    auto & subject = Context::Globals::EditPlayer(subjectPlayer);
+    eastl::vector<GameCore::Player::UnitID, eastl::allocator> unitsToReturn;
+    for (const auto & unit : GetPlayer().GetUnits().GetList())
+        if (unit.IsLevied() && !unit.IsDelayedDeath() && unit.GetOriginalOwner() == subjectPlayer)
+            unitsToReturn.push_back(unit.GetComponentID());
+    for (GameCore::Player::UnitID id : unitsToReturn) {
+        if (auto * unit = Unit::CManager::EditUnit(id)) {
+            if (subject.IsAlive())
+                Unit::Manager::Edit().ChangeOwner(unit, subjectPlayer, false, true, nullptr);
+            else
+                Unit::Manager::Edit().Kill(unit, true, PlayerTypes::NO_PLAYER);
+        }
+    }
+    subject.EditInfluence().ResetLevyTurnCounter();
+}
+
+// Linux XP2 RVA 0x2b22710
+void Influence::SetTokensReceived(PlayerTypes fromPlayer, int value) {
+    if (unsigned(fromPlayer) >= 64) return;
+    const int oldValue = m_aiTokensReceived.get().at(unsigned(fromPlayer));
+    const int delta = value - oldValue;
+    const int modifier = m_aiTokensReceivedModifier.get().at(unsigned(fromPlayer));
+    const int adjustedDelta = (modifier / 100 + 1) * delta;
+    if (adjustedDelta == 0) return;
+
+    const PlayerTypes oldSuzerain = GetSuzerain();
+    const bool levyActive = HasLevyActive();
+    m_aiTokensReceived.edit()[unsigned(fromPlayer)] = value;
+    UpdateSuzerain();
+
+    auto & sender = Context::Globals::GetPlayer(fromPlayer);
+    const auto createdReligion = sender.GetReligion().GetReligionTypeCreated();
+    const auto * religion = sender.GetReligion().GetReligionCreated();
+    const auto * capital = GetPlayer().GetCities().GetCapitalCity();
+    if (createdReligion != ReligionTypes::NO_RELIGION && religion && capital) {
+        const FixedPoint pressure(religion->GetAwardsEnvoyReligiousPressure());
+        if (pressure > FixedPoint(0))
+            Context::Globals::EditPlayer(GetPlayer().GetID()).EditCities().EditCapitalCity()->EditReligion().
+                AddReligiousPressure(City::ReligiousFollowerChangeReason(8), createdReligion,
+                                     pressure, fromPlayer);
+    }
+    if (adjustedDelta > 0 && GetPlayer().IsMinor() && GetPlayer().GetMinorCivBonus() != MinorCivBonusTypes::NO_MINOR_CIV_BONUS) {
+        auto & congress = Congress::Edit(fromPlayer);
+        congress.ChangeDiplomaticFavor(
+            adjustedDelta * congress.GetSendInfluenceTokenFavorByBonusType(GetPlayer().GetMinorCivBonus()),
+            FavorChangeReason::INFLUENCE);
+    }
+    Context::Globals::GetGame()->GetSignals().OnPlayerGaveInfluenceToken.Dispatch(
+        &sender, m_pPlayer.edit(), adjustedDelta, oldSuzerain, levyActive);
+    Manager::GetInstance().EditPlayer(fromPlayer).GetSignals().OnInfluenceGivenTo.Dispatch(
+        GetPlayer().GetID(), adjustedDelta);
+    m_pPlayer.edit()->GetSignals().OnInfluenceReceivedFrom.Dispatch(fromPlayer, adjustedDelta);
+    Reporting::Event::Send(Reporting::Event::Type(0x65c1d0a2u), int(GetPlayer().GetID()));
+
+    if (m_aiMaxTokensReceived.get().at(unsigned(fromPlayer)) < value)
+        m_aiMaxTokensReceived.edit()[unsigned(fromPlayer)] = value;
+}
+
+// Linux XP2 RVA 0x2b22ae0
+void Influence::SetVirtualTokensReceived(PlayerTypes fromPlayer, int value) {
+    if (unsigned(fromPlayer) >= 64) return;
+    const int oldValue = m_aiVirtualTokensReceived.get().at(unsigned(fromPlayer));
+    const int delta = value - oldValue;
+    const int modifier = m_aiTokensReceivedModifier.get().at(unsigned(fromPlayer));
+    const int adjustedDelta = (modifier / 100 + 1) * delta;
+    if (adjustedDelta == 0) return;
+
+    const PlayerTypes oldSuzerain = GetSuzerain();
+    const bool levyActive = HasLevyActive();
+    m_aiVirtualTokensReceived.edit()[unsigned(fromPlayer)] = value;
+    UpdateSuzerain();
+    Context::Globals::GetGame()->GetSignals().OnPlayerGaveInfluenceToken.Dispatch(
+        &Context::Globals::GetPlayer(fromPlayer), m_pPlayer.edit(), adjustedDelta, oldSuzerain, levyActive);
+    Manager::GetInstance().EditPlayer(fromPlayer).GetSignals().OnInfluenceGivenTo.Dispatch(
+        GetPlayer().GetID(), adjustedDelta);
+    m_pPlayer.edit()->GetSignals().OnInfluenceReceivedFrom.Dispatch(fromPlayer, adjustedDelta);
+    Reporting::Event::Send(Reporting::Event::Type(0x65c1d0a2u), int(GetPlayer().GetID()));
+    if (m_aiMaxTokensReceived.get().at(unsigned(fromPlayer)) < value)
+        m_aiMaxTokensReceived.edit()[unsigned(fromPlayer)] = value;
+}
+
+// Linux XP2 RVA 0x2b231c0
+void Influence::IncrementCopyLuxuriesCount(PlayerTypes toPlayer) {
+    if (m_pPlayer == nullptr || unsigned(toPlayer) >= 64 || GetPlayer().GetID() == toPlayer) return;
+    const int oldValue = m_aiCopyLuxuriesCount.get()[unsigned(toPlayer)];
+    ++m_aiCopyLuxuriesCount.edit()[unsigned(toPlayer)];
+    if (oldValue > 0 || m_aiCopyLuxuriesCount.get()[unsigned(toPlayer)] <= 0) return;
+    auto & recipient = Context::Globals::EditPlayer(toPlayer);
+    const auto & definitions = Definitions::GetResourceDefinitions();
+    for (auto it = definitions.begin(); it != definitions.end(); ++it) {
+        const auto * resourceInfo = *it;
+        if (!resourceInfo) continue;
+        const auto resource = ResourceTypes(resourceInfo->GetCollectionIndex());
+        if (!Definition::Utility::IsResourceLuxury(resource)) continue;
+        const int owned = GetPlayer().GetResources().GetResourceAmount(
+            resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
+        if (owned > 0) recipient.EditResources().BeginImportResource(resource, owned);
+    }
+}
+
+// Linux XP2 RVA 0x2b23330
+void Influence::DecrementCopyLuxuriesCount(PlayerTypes toPlayer) {
+    if (m_pPlayer == nullptr || unsigned(toPlayer) >= 64 || GetPlayer().GetID() == toPlayer) return;
+    const int oldValue = m_aiCopyLuxuriesCount.get()[unsigned(toPlayer)];
+    --m_aiCopyLuxuriesCount.edit()[unsigned(toPlayer)];
+    if (oldValue <= 0 || m_aiCopyLuxuriesCount.get()[unsigned(toPlayer)] > 0) return;
+    auto & recipient = Context::Globals::EditPlayer(toPlayer);
+    const auto & definitions = Definitions::GetResourceDefinitions();
+    for (auto it = definitions.begin(); it != definitions.end(); ++it) {
+        const auto * resourceInfo = *it;
+        if (!resourceInfo) continue;
+        const auto resource = ResourceTypes(resourceInfo->GetCollectionIndex());
+        if (!Definition::Utility::IsResourceLuxury(resource)) continue;
+        const int owned = GetPlayer().GetResources().GetResourceAmount(
+            resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
+        if (owned > 0) recipient.EditResources().EndImportResource(resource, owned);
+    }
+}
+
+// Linux XP2 RVA 0x2b23d00
+void Influence::OnWarDeclared(GameCore::Player::Instance * offender,
+                              GameCore::Player::Instance * defender, GameCore::WarTypes) {
+    if (offender->IsFreeCities()) return;
+    if (defender->IsFreeCities()) return;
+    if (!defender) return;
+    if (!offender) return;
+    if (offender->GetID() == GetPlayer().GetID()) return;
+    if (defender->GetID() == GetPlayer().GetID()) return;
+    const WarTypes followWar = static_cast<WarTypes>(0x5064ce64u);
+    if (offender->GetID() == GetSuzerain())
+        EditPlayer().EditDiplomacy().DeclareWarOn(defender->GetID(), followWar, false, false, false);
+    if (defender->GetID() == GetSuzerain())
+        EditPlayer().EditDiplomacy().DeclareWarOn(offender->GetID(), followWar, false, false, false);
+}
+
+// Linux XP2 RVA 0x2b23e20
+void Influence::OnPeaceDeclared(GameCore::Player::Instance * offender,
+                                GameCore::Player::Instance * defender) {
+    if (offender->IsFreeCities()) return;
+    if (defender->IsFreeCities()) return;
+    if (!defender) return;
+    if (!offender) return;
+    if (offender->GetID() == GetPlayer().GetID()) return;
+    if (defender->GetID() == GetPlayer().GetID()) return;
+    if (offender->GetID() == GetSuzerain()) EditPlayer().EditDiplomacy().MakePeaceWith(defender->GetID(), false);
+    if (defender->GetID() == GetSuzerain()) EditPlayer().EditDiplomacy().MakePeaceWith(offender->GetID(), false);
+}
+
+// Linux XP2 RVA 0x2b23f30
+void Influence::OnPlayerDestroyed(GameCore::Player::Instance * player) {
+    if (!player || !Context::Globals::GetGame() || Context::Globals::GetGame()->IsUninitializing()) return;
+    if (player->GetID() == GetPlayer().GetID()) ClearAllTokensReceived();
+    else SetTokensReceived(player->GetID(), 0);
+}
+
+// Linux XP2 RVA 0x2b24030
+void Influence::OnCityLiberated(PlayerTypes liberator, const GameCore::City::Instance * city) {
+    if (!city || city->GetOwner() != GetPlayer().GetID() || !city->IsOriginalCapital() ||
+        city->GetOriginalOwner() != GetPlayer().GetID()) return;
+    ClearAllTokensReceived();
+    if (!Context::Globals::GetPlayer(liberator).GetInfluence().CanGiveInfluence() ||
+        !GetPlayer().GetInfluence().CanReceiveInfluence() || !Context::Globals::GetGame()) return;
+    const EraTypes era = Game::Eras::Get().GetCurrentEra();
+    if (era == EraTypes::NO_ERA) return;
+    const auto * info = Definitions::GetEra_XP1Definitions().Find(unsigned(era));
+    SetTokensReceived(liberator, info->GetLiberatedEnvoys());
+    EditPlayer().EditDiplomacy().MakePeaceWith(liberator, false);
+}
+
+// Linux XP2 RVA 0x2b24160
+void Influence::OnTradeRouteStarted(GameCore::Player::CityID origin,
+                                    GameCore::Player::CityID destination) {
+    if (!origin.IsValid() || !destination.IsValid()) return;
+    auto & owner = Manager::Edit().EditPlayer(origin.GetOwner());
+    auto & recipient = Manager::Edit().EditPlayer(destination.GetOwner());
+    if (owner.GetID() != GetPlayer().GetID() || !owner.GetInfluence().CanGiveInfluence() ||
+        !recipient.GetInfluence().CanReceiveInfluenceFrom(owner.GetID())) return;
+    const int tokens = owner.GetInfluence().GetTokensOnTradeRouteStarted();
+    if (tokens < 0) return;
+    for (int i = 0; i < tokens; ++i) recipient.EditInfluence().GiveFreeTokenToPlayer(owner.GetID());
+}
+
+// Linux XP2 RVA 0x2b24ed0
+void Influence::GrantPlayerSuzerainship(PlayerTypes fromPlayer) {
+    auto * sender = Manager::GetInstance().EditValidPlayer(fromPlayer);
+    if (!sender) return;
+    sender->EditDiplomacy().MakePeaceWith(GetPlayer().GetID(), true);
+    const int minimumTokensRequired = Context::Globals::GetParameters()->INFLUENCE_TOKENS_MINIMUM_FOR_SUZERAIN();
+    const int mostTokensReceived = GetMostTokensReceived();
+    int tokensRequired;
+    if (mostTokensReceived >= minimumTokensRequired)
+        tokensRequired = mostTokensReceived + 1;
+    else
+        tokensRequired = minimumTokensRequired;
+    if (!CanReceiveInfluence() ||
+        !Context::Globals::GetPlayer(fromPlayer).GetInfluence().CanGiveTokensToAnyPlayer()) return;
+    SetTokensReceived(fromPlayer, tokensRequired);
+}
+
+// Linux XP2 RVA 0x2b24f90
+void Influence::RemoveNonSuzerainTokens() {
+    const PlayerTypes suzerain = GetSuzerain();
+    const auto & playerIDs = Context::Globals::GetPlayerManager().GetWasEverAliveIDs();
+    auto it = playerIDs.begin();
+    const auto end = playerIDs.end();
+    for (; it != end; ++it) {
+        const PlayerTypes playerID = *it;
+        const PlayerTypes owner = GetPlayer().GetID();
+        if (playerID != suzerain && playerID != owner) SetTokensReceived(playerID, 0);
+    }
+}
+
+// Linux XP2 RVA 0x2b21180
+bool Influence::GiveFreeTokenToPlayer(PlayerTypes toPlayer) {
+    if (!CanGiveTokensToPlayer(toPlayer)) return false;
+    auto & recipient = Context::Globals::EditPlayer(toPlayer);
+    const PlayerTypes sender = GetPlayer().GetID();
+    const PlayerTypes oldSuzerain = recipient.GetInfluence().GetSuzerain();
+    if (recipient.GetInfluence().GetTokensReceived(sender) <=
+        recipient.GetInfluence().GetVirtualTokensReceived(sender))
+        recipient.EditInfluence().ChangeTokensReceived(sender, GetDuplicateFirstTokens());
+    if (recipient.GetInfluence().HasSuzerain() && recipient.GetInfluence().GetSuzerain() != sender) {
+        const auto suzerain = recipient.GetInfluence().GetSuzerain();
+        if (GetPlayer().GetCulture().GetCurrentGovernment() !=
+            Context::Globals::GetPlayer(suzerain).GetCulture().GetCurrentGovernment())
+            recipient.EditInfluence().ChangeTokensReceived(sender, GetDuplicateTokensWhenRivalGovernment());
+    }
+    if (GameCore::Trade::Manager::Get().HasAnyRoute(sender, toPlayer))
+        recipient.EditInfluence().ChangeTokensReceived(sender, GetDuplicateTokensWhenTradeRouteTo());
+    const auto religion = GetPlayer().GetReligion().GetReligionInMajorityOfCities();
+    if (religion == recipient.GetReligion().GetReligionInMajorityOfCities() &&
+        religion != ReligionTypes::NO_RELIGION)
+        recipient.EditInfluence().ChangeTokensReceived(sender, GetDuplicateTokensWhenSameReligion());
+    recipient.EditInfluence().ChangeTokensReceived(sender, 1);
+    LogTokenGiven(sender, toPlayer, oldSuzerain == sender);
+    return true;
+}
+
+// Linux XP2 RVA 0x2b23640
+void Influence::OnPlayerResourcesChanged(GameCore::Player::Instance * player,
+                                         ResourceTypes resource,
+                                         ResourceOwnershipTypes ownershipType,
+                                         int amountChanged) {
+    if (!player || player->GetID() != GetPlayer().GetID() || amountChanged == 0 ||
+        ownershipType != ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED) return;
+
+    if (HasSuzerain()) {
+        auto & suzerain = Context::Globals::EditPlayer(GetSuzerain());
+        const auto & resourceInfo = Definitions::GetResourceDefinitions().At(unsigned(resource));
+        const auto * consumption = Definitions::GetResource_ConsumptionDefinitions().Find(resourceInfo->GetTypeHash());
+        if (consumption && consumption->IsAccumulate()) {
+            if (amountChanged > 0) {
+                suzerain.EditResources().ChangeResourceAmount(
+                    resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, amountChanged);
+                player->EditResources().ChangeResourceAmount(
+                    resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, -amountChanged);
+            }
+        } else if (amountChanged > 0) {
+            suzerain.EditResources().BeginImportResource(resource, amountChanged);
+        } else {
+            suzerain.EditResources().EndImportResource(resource, -amountChanged);
+        }
+    }
+    if (Definition::Utility::IsResourceStrategic(resource)) {
+        for (unsigned i = 0; i < m_aiCopyStrategicsCount.get().size(); ++i) {
+            if (m_aiCopyStrategicsCount.get()[i] <= 0) continue;
+            const auto & resourceInfo = Definitions::GetResourceDefinitions().At(unsigned(resource));
+            const auto * consumption = Definitions::GetResource_ConsumptionDefinitions().Find(resourceInfo->GetTypeHash());
+            if (!consumption || !consumption->IsAccumulate() ||
+                PlayerTypes(i) == player->GetID() || amountChanged <= 0) continue;
+            Context::Globals::EditPlayer(PlayerTypes(i)).EditResources().ChangeResourceAmount(
+                resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, amountChanged);
+        }
+    }
+    if (Definition::Utility::IsResourceLuxury(resource)) {
+        for (unsigned i = 0; i < m_aiCopyLuxuriesCount.get().size(); ++i) {
+            if (m_aiCopyLuxuriesCount.get()[i] <= 0 || PlayerTypes(i) == player->GetID()) continue;
+            auto & recipient = Context::Globals::EditPlayer(PlayerTypes(i));
+            if (amountChanged > 0) recipient.EditResources().BeginImportResource(resource, amountChanged);
+            else recipient.EditResources().EndImportResource(resource, -amountChanged);
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2b24b50
+void Influence::ChangeTokensReceivedModifier(PlayerTypes fromPlayer, int iDelta) {
+    if (unsigned(fromPlayer) >= 64 || iDelta == 0) return;
+    const int oldVirtualTokens = GetVirtualTokensReceived(fromPlayer);
+    const PlayerTypes oldSuzerain = GetSuzerain();
+    const bool levyActive = HasLevyActive();
+    m_aiTokensReceivedModifier.edit()[unsigned(fromPlayer)] += iDelta;
+    UpdateSuzerain();
+    const int tokensChanged = GetVirtualTokensReceived(fromPlayer) - oldVirtualTokens;
+    if (tokensChanged == 0) return;
+    Context::Globals::GetGame()->GetSignals().OnPlayerGaveInfluenceToken.Dispatch(
+        &Context::Globals::GetPlayer(fromPlayer), m_pPlayer.edit(), tokensChanged, oldSuzerain, levyActive);
+    Manager::GetInstance().EditPlayer(fromPlayer).GetSignals().OnInfluenceGivenTo.Dispatch(
+        GetPlayer().GetID(), tokensChanged);
+    m_pPlayer.edit()->GetSignals().OnInfluenceReceivedFrom.Dispatch(fromPlayer, tokensChanged);
+    Reporting::Event::Send(Reporting::Event::Type(0x65c1d0a2u), int(GetPlayer().GetID()));
+}
+
+// Linux XP2 RVA 0x2b238e0
+void Influence::OnPlayersMet(GameCore::Player::Instance * firstPlayer,
+                             GameCore::Player::Instance * secondPlayer) {
+    if (!firstPlayer || !secondPlayer) return;
+    GameCore::Player::Instance * dominantPlayer = firstPlayer;
+    GameCore::Player::Instance * subordinatePlayer = secondPlayer;
+    if (!dominantPlayer->GetInfluence().CanReceiveInfluence() ||
+        !subordinatePlayer->GetInfluence().CanGiveInfluence()) {
+        if (!firstPlayer->GetInfluence().CanGiveInfluence() ||
+            !secondPlayer->GetInfluence().CanReceiveInfluence()) return;
+        dominantPlayer = secondPlayer;
+        subordinatePlayer = firstPlayer;
+    }
+    if (dominantPlayer->GetID() == GetPlayer().GetID() ||
+        subordinatePlayer->GetID() == GetPlayer().GetID()) return;
+
+    if (subordinatePlayer->GetInfluence().GetTokensToGive() > 0) {
+        subordinatePlayer->EditInfluence().SetGivingTokensConsidered(false);
+        subordinatePlayer->EditInfluence().CheckSendTokenNotification();
+    }
+    if (const auto * capital = dominantPlayer->GetCities().GetCapitalCity()) {
+        if (const auto * plot = capital->GetPlot())
+            Context::Globals::EditPlayerVisibility().ChangeRadiusVisibilityCount(
+                subordinatePlayer->GetID(), plot->GetIndex(), 1, 0);
+    }
+
+    bool firstDominantMet = false;
+    for (auto * player : Context::Globals::GetPlayerManager().GetWasEverAlive()) {
+        if (player && player->GetID() != subordinatePlayer->GetID() &&
+            player->GetInfluence().CanGiveInfluence() &&
+            player->GetDiplomacy().HasMet(dominantPlayer->GetID())) {
+            firstDominantMet = true;
+            break;
+        }
+    }
+    if (!firstDominantMet &&
+        dominantPlayer->GetInfluence().GetTokensReceived(subordinatePlayer->GetID()) == 0) {
+        const int numEnvoys = Context::Globals::GetParameters()->INFLUENCE_TOKENS_FREE_FOR_FIRST_PLAYER_MEET() +
+                              subordinatePlayer->GetInfluence().GetTokensOnFirstToMeet();
+        if (numEnvoys > 0) {
+            for (int i = 0; i < numEnvoys; ++i)
+                subordinatePlayer->EditInfluence().GiveFreeTokenToPlayer(dominantPlayer->GetID());
+            Localization::String message = Localization::Lookup("LOC_NOTIFICATION_CITYSTATE_MET_FIRST_MESSAGE");
+            Localization::String summary = Localization::Lookup("LOC_NOTIFICATION_CITYSTATE_MET_FIRST_SUMMARY");
+            summary << dominantPlayer->GetCivilizationDescription();
+            summary << numEnvoys;
+            GameCore::PlotCoord location;
+            if (const auto * capital = dominantPlayer->GetCities().GetCapitalCity())
+                location = capital->GetLocation();
+            GameCore::Player::ComponentID componentID(dominantPlayer->GetID(), 0,
+                                                       GameCore::Player::ComponentID::PLAYER);
+            Reporting::Notification::Send(subordinatePlayer->GetID(),
+                Reporting::Notification::Type(0x651da64au), componentID, location, message, summary);
+        }
+    }
+    const PlayerTypes suzerain = dominantPlayer->GetInfluence().GetSuzerain();
+    if (suzerain != PlayerTypes::NO_PLAYER && subordinatePlayer->GetDiplomacy().IsAtWarWith(suzerain))
+        dominantPlayer->EditDiplomacy().DeclareWarOn(
+            subordinatePlayer->GetID(), WarTypes(0x5064ce64u), false, false, false);
+}
+
+// Linux XP2 RVA 0x2b24460
+void Influence::UpdateSuzerain() {
+    const PlayerTypes oldSuzerain = GetSuzerain();
+    PlayerTypes newSuzerain = PlayerTypes::NO_PLAYER;
+    if (GetPlayer().IsAlive()) {
+        if (!CanReceiveInfluence()) return;
+        const int minimumTokensRequired = Context::Globals::GetParameters()->INFLUENCE_TOKENS_MINIMUM_FOR_SUZERAIN();
+        int highestTokenAmount = -1;
+        for (PlayerTypes playerID : Manager::GetInstance().GetAliveIDs()) {
+            const int tokenAmount = GetTokensReceived(playerID);
+            if (tokenAmount < minimumTokensRequired) continue;
+            if (tokenAmount > highestTokenAmount) {
+                newSuzerain = playerID;
+                highestTokenAmount = tokenAmount;
+            } else if (tokenAmount == highestTokenAmount) {
+                newSuzerain = PlayerTypes::NO_PLAYER;
+            }
+        }
+    }
+    if (newSuzerain == oldSuzerain) return;
+    if (oldSuzerain != PlayerTypes::NO_PLAYER && !Manager::GetInstance().IsValid(oldSuzerain)) return;
+    if (newSuzerain != PlayerTypes::NO_PLAYER && !Manager::GetInstance().IsValid(newSuzerain)) return;
+
+    if (oldSuzerain != PlayerTypes::NO_PLAYER) {
+        auto & oldPlayer = Context::Globals::EditPlayer(oldSuzerain);
+        const auto & gameDiplomacy = Game::DiplomaticRelations::Get();
+        for (auto * player : Context::Globals::GetPlayerManager().GetAlive()) {
+            if (!player || player->GetID() == GetPlayer().GetID() || player->IsBarbarian() ||
+                player->IsFreeCities() || !GetPlayer().IsAtWarWith(player->GetID()) ||
+                player->GetID() == oldSuzerain) continue;
+            if (player->IsMajor() && gameDiplomacy.StartedWarWith(player->GetID(), GetPlayer().GetID())) continue;
+            EditPlayer().EditDiplomacy().MakePeaceWith(player->GetID(), false);
+            Game::DiplomaticRelations::Edit().EditWarChangedTurn(player->GetID(), GetPlayer().GetID()) = -1;
+        }
+        Map::Player::Visibility::Manager::GetInstance().RemoveOutgoingVisibility(
+            GetPlayer().GetID(), oldSuzerain);
+        DecrementOpenBordersCount(oldSuzerain);
+        if (HasLevyActive()) oldPlayer.EditInfluence().ReturnLeviedMilitary(GetPlayer().GetID());
+
+        Localization::String message = Localization::Lookup("LOC_NOTIFICATION_CITYSTATE_USURPED_MESSAGE");
+        Localization::String summary = Localization::Lookup("LOC_NOTIFICATION_CITYSTATE_USURPED_SUMMARY");
+        summary << GetPlayer().GetCivilizationDescription();
+        GameCore::PlotCoord location;
+        if (const auto * capital = GetPlayer().GetCities().GetCapitalCity()) location = capital->GetLocation();
+        GameCore::Player::ComponentID componentID(GetPlayer().GetID(), 0,
+                                                   GameCore::Player::ComponentID::PLAYER);
+        Reporting::Notification::Send(oldSuzerain, Reporting::Notification::Type(0x167aade4u),
+                                      componentID, location, message, summary);
+    }
+
+    m_eSuzerain = newSuzerain;
+    ++m_iSuzerainChangedCount.edit();
+    if (newSuzerain != PlayerTypes::NO_PLAYER) {
+        auto & newPlayer = Context::Globals::EditPlayer(newSuzerain);
+        for (auto * player : Context::Globals::GetPlayerManager().GetAlive()) {
+            if (player && player->GetID() != GetPlayer().GetID() && !player->IsBarbarian() &&
+                !player->IsFreeCities() && newPlayer.IsAtWarWith(player->GetID()))
+                EditPlayer().EditDiplomacy().DeclareWarOn(
+                    player->GetID(), WarTypes(0x5064ce64u), false, false, false);
+        }
+        Map::Player::Visibility::Manager::GetInstance().AddOutgoingVisibility(
+            GetPlayer().GetID(), newSuzerain);
+        IncrementOpenBordersCount(newSuzerain);
+    }
+
+    const auto & resources = Definitions::GetResourceDefinitions();
+    for (auto it = resources.begin(); it != resources.end(); ++it) {
+        const auto * resourceInfo = *it;
+        if (!resourceInfo) continue;
+        const auto * consumption = Definitions::GetResource_ConsumptionDefinitions().Find(
+            resourceInfo->GetTypeHash());
+        if (consumption && consumption->IsAccumulate()) continue;
+        const ResourceTypes resource = ResourceTypes(resourceInfo->GetCollectionIndex());
+        const int owned = GetPlayer().GetResources().GetResourceAmount(
+            resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
+        if (owned <= 0) continue;
+        if (oldSuzerain != PlayerTypes::NO_PLAYER)
+            Context::Globals::EditPlayer(oldSuzerain).EditResources().EndImportResource(resource, owned);
+        if (newSuzerain != PlayerTypes::NO_PLAYER)
+            Context::Globals::EditPlayer(newSuzerain).EditResources().BeginImportResource(resource, owned);
+    }
 }
 
 } // namespace GameCore::Player
