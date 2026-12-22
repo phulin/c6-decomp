@@ -21,7 +21,12 @@ namespace Serialization {
 // Linux XP2 RVA 0x26c36a0
 template<class Enum>
 void EnumToStream(OStream& out, const Enum& value) {
-    out << static_cast<int>(value);
+    if constexpr (std::is_enum<Enum>::value || std::is_integral<Enum>::value) {
+        out << static_cast<int>(value);
+    } else {
+        // The formation stream passes its archived domain directly (0x293dc90).
+        out << static_cast<int>(value.get());
+    }
 }
 
 // Linux XP2 RVA 0x1fe5ca0
