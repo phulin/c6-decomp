@@ -44,6 +44,7 @@ LUA_INSTANCES = ("ScopedInstance", "ScopedVirtualInstance", "StaticInstance", "S
 
 FAMILIES = {
     "CoreComponent": ("CoreComponent.inl",),
+    "Lua::Details::ToLuaAnalog": ("Lua/Details/Conversions.inl",),
     "GameCore::InitializeOnUse": ("GameCore/InitializeOnUse.inl",),
     "CoreComponentContainer": ("CoreComponentContainer.inl",),
     **{"GameCore::Lua::" + family: (f"GameCore/Lua/{family}.inl",) for family in LUA_INSTANCES},
@@ -101,6 +102,7 @@ FAMILIES = {
 # cannot use the copy initializer. Some queue elements have no equality
 # operator. Instantiate only operations observed in XP2.
 MEMBERS = {"GameCore::Lua::" + family for family in LUA_INSTANCES} | {
+           "Lua::Details::ToLuaAnalog",
            "GameCore::Lua::MethodWrapper", "GameEffects::Memory::Allocator", "GameCore::IndexList",
            "GameCore::Cache::BlockAllocatorEventStreamNodePolicy",
            "GameCore::Utilities::Queue", "GameCore::Utilities::WeightedVector"}
