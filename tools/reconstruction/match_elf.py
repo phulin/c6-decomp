@@ -712,7 +712,7 @@ def shared_text_callee(image, obj, sym, peer, aliases, depth):
                             address=hex(peer.value), common_text=True, references=references)
 
 
-def local_target(image, obj, rel, aliases, depth, caller):
+def local_target(image, obj, rel, aliases, depth, caller, memo=None):
     """Resolve one local function, constant or vtable using symbol evidence."""
     sym = rel.symbol
     if sym.info == 3 and sym.value == 0:  # STT_SECTION, local binding
@@ -763,7 +763,7 @@ def local_target(image, obj, rel, aliases, depth, caller):
         for target in targets:
             if target.info != sym.info or target.size != sym.size:
                 continue
-            nested = compare(image, target, obj, sym, aliases, depth + 1)
+            nested = compare(image, target, obj, sym, aliases, depth + 1, memo)
             if nested.status in ("exact", "relocated"):
                 matches.append((target, nested))
         if not matches:
@@ -782,7 +782,7 @@ def local_target(image, obj, rel, aliases, depth, caller):
             for local, peer in pairs:
                 if local.info != 2 or peer.info != 2 or not local.size or local.size != peer.size:
                     return None
-                check = compare(image, peer, obj, local, aliases, depth + 1)
+                check = compare(image, peer, obj, local, aliases, depth + 1, memo)
                 if check.status not in ("exact", "relocated"):
                     return None
                 if local == sym:
@@ -872,7 +872,7 @@ def jump_table(image, original, obj, candidate, rel, address):
     return None
 
 
-def compare(image, original, obj, candidate, aliases=None, depth=0):
+def compare(image, original, obj, candidate, aliases=None, depth=0, memo=None):
     """Relocate candidate bytes at the original RVA. Never wildcard unknown fixups."""
     expected = image.code(original)
     actual = bytearray(obj.code(candidate))
@@ -938,7 +938,16 @@ def compare(image, original, obj, candidate, aliases=None, depth=0):
             elif name and rel.symbol.info >> 4 and len(image.functions.get(name, ())) == 1:
                 target = image.functions[name][0].value
             elif not rel.symbol.info >> 4:
-                resolved = local_target(image, obj, rel, aliases, depth, original.value)
+                # Recursive sorts can reference the same local helper many
+                # times. Only reuse completed proofs in this comparison tree.
+                # Caller selects the DWARF unit and depth bounds recursion.
+                # The displacement is still checked separately at every site.
+                if memo is None:
+                    memo = {}
+                key = (original.value, depth, rel.symbol, rel.addend)
+                if key not in memo:
+                    memo[key] = local_target(image, obj, rel, aliases, depth, original.value, memo)
+                resolved = memo[key]
                 if resolved:
                     target, evidence[off] = resolved
         if target is None or off + 4 > len(actual):
