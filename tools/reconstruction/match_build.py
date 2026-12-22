@@ -183,7 +183,7 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
         # at 0x23de346 and in the modifier attachment loops (0x23e2fc0).
         if source.resolve() == ROOT / "native/src/GameEffects/GameEventHandler.cpp":
             for path in ("GameCore/Game/Signals.cpp", "GameEffects/Instance.cpp",
-                         "GameEffects/Logging/Functions.cpp"):
+                         "GameEffects/Logging/Functions.cpp", "GameEffects/ObjectPool.cpp"):
                 if path not in includes and path not in context:
                     context.extend(["-include", path])
         # The same unity source puts GetObjectPool (0x23289e0) and
