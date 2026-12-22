@@ -100,6 +100,8 @@ GameCore::Player::DiplomacyBlackboard & Diplomacy::GetBlackboard() {
 #include "GameCore/Reporting/Notification/Functions.hpp"
 #include "GameCore/Reporting/Notification/Type.hpp"
 #include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Player/Visibility/Manager.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Game/Signals.hpp"
@@ -1413,6 +1415,50 @@ int Diplomacy::CalcFavorPerTurnFromAlliances() const {
     favor *= static_cast<unsigned>(allianceLevelTotal);
     favor *= static_cast<unsigned>(allianceMultiplier);
     return static_cast<int>(favor / 100u);
+}
+
+// Linux XP2 RVA 0x2aacdc0
+void Diplomacy::SetHasDeclaredFriendship(PlayerTypes player, bool value) {
+    auto& relations = Game::DiplomaticRelations::Edit();
+    relations.SetHasDeclaredFriendship(GetPlayer().GetID(), player, value);
+    if (value) {
+        Reporting::Event::Type event(0x04d49a86u);
+        const int selfPlayer = static_cast<int>(GetPlayer().GetID());
+        Reporting::Event::Send(event, selfPlayer, static_cast<int>(player), -1);
+    }
+}
+
+// Linux XP2 RVA 0x2aa8680
+bool Diplomacy::GetDiploActionPrereqOverride(AI::DiplomaticActions action,
+                                             CivicTypes& civic, TechTypes& technology) const {
+    for (const auto& override : m_aDiploActionOverrides.get()) {
+        if (override.m_eDiploAction != action) continue;
+        civic = override.m_eCivicType;
+        technology = override.m_eTechType;
+        return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2aa6270
+void Diplomacy::SetHasEmbassyAt(PlayerTypes player, bool value) {
+    m_bHasEmbassy.edit()[static_cast<size_t>(player)] = value;
+    if (value) {
+        auto& visibility = Context::Globals::EditPlayerVisibility();
+        const auto* capital = Context::Globals::GetPlayer(player).GetCities().GetCapitalCity();
+        if (capital) {
+            const PlotCoord location = capital->GetLocation();
+            const int plotIndex = Context::Globals::GetMap()->GetPlotIndex(location);
+            visibility.ChangeRadiusVisibilityCount(m_pPlayer->GetID(), plotIndex, 1, 0);
+        }
+        Context::Globals::GetGame()->GetSignals().OnEmbassyEstablished.Dispatch(
+            &Manager::GetInstance().GetPlayer(GetPlayer().GetID()),
+            &Manager::GetInstance().GetPlayer(player));
+    } else {
+        Context::Globals::GetGame()->GetSignals().OnEmbassyEnded.Dispatch(
+            &Manager::GetInstance().GetPlayer(GetPlayer().GetID()),
+            &Manager::GetInstance().GetPlayer(player));
+    }
 }
 
 // Linux XP2 RVA 0x2aa89a0
