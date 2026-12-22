@@ -1,4 +1,5 @@
 #include "FAutoVariableAccess.inl"
+#include "FixedPointT.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/Technology.hpp"
 #include "GameCore/Definitions/Functions.hpp"
