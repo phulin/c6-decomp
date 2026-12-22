@@ -1,12 +1,25 @@
 #include "GameEffects/DatabaseUtility.hpp"
+#include "Database/IDatabaseConnection1.hpp"
+#include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Context/Instance.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/Player/EventManager.hpp"
+#include "GameEffects/ArgumentDefinition.hpp"
+#include "GameEffects/ArgumentList.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/Functions.hpp"
 #include "GameEffects/Instance.hpp"
+#include "GameEffects/Logging/Functions.hpp"
+#include "GameEffects/Memory/Allocator.hpp"
+#include "GameEffects/Memory/Allocator.inl"
+#include "GameEffects/ModifierFlags.hpp"
 #include "GameEffects/ModifierSystem.hpp"
 #include "GameEffects/RequirementSystem.hpp"
+#include "GameEffects/SimpleModifierDefinition.hpp"
+#include "GameEffects/SimpleRequirementDefinition.hpp"
+#include "GameEffects/SimpleRequirementSetDefinition.hpp"
 #include "GameEffects/Requirements/PlayerHasMostWMDCityHits.hpp"
 #include "GameEffects/Requirements/PlayerIsDifferentSecretSociety.hpp"
 #include "GameEffects/Requirements/PlayerIsSameSecretSociety.hpp"
@@ -16,6 +29,277 @@
 #include "Localization/String.hpp"
 
 namespace GameEffects {
+
+// Linux XP2 RVA 0x23cab80
+DatabaseUtility::DatabaseUtility(ModifierSystem & modifierSystem, RequirementSystem & requirementSystem)
+    : m_ModifierSystem(modifierSystem), m_RequirementSystem(requirementSystem) {}
+
+// Linux XP2 RVA 0x2328d60
+void DatabaseUtility::Initialize() {
+    auto * pDB = GameCore::Context::Globals::GetContext()->GetGameplayDatabase();
+    PopulateModifierDefinitions(pDB, m_ModifierSystem);
+    PopulateRequirementDefinitions(pDB, m_RequirementSystem);
+    PopulateRequirementSetDefinitions(pDB, m_RequirementSystem);
+}
+
+// Linux XP2 RVA 0x232eed0
+std::vector<DatabaseUtility::DynamicModifier> DatabaseUtility::GetDynamicModifiers() {
+    auto * pDB = GameCore::Context::Globals::GetContext()->GetGameplayDatabase();
+    std::vector<DynamicModifier> dynamicModifiers;
+    const char * szSQL =
+        "SELECT ModifierTypes.Hash, CollectionTypes.Hash, EffectTypes.Hash from DynamicModifiers inner "
+        "join Types as ModifierTypes on DynamicModifiers.ModifierType = ModifierTypes.Type inner join "
+        "Types as CollectionTypes on DynamicModifiers.CollectionType = CollectionTypes.Type inner join "
+        "Types as EffectTypes on DynamicModifiers.EffectType = EffectTypes.Type order by "
+        "DynamicModifiers.rowid";
+    std::unique_ptr<Database::IDatabaseQuery1> pQuery(pDB->Query(szSQL, -1));
+    while (pQuery && pQuery->Step()) {
+        DynamicModifier dynamicModifier;
+        dynamicModifier.ModifierTypeId = pQuery->GetInt(0);
+        dynamicModifier.CollectionTypeId = pQuery->GetInt(1);
+        dynamicModifier.EffectTypeId = pQuery->GetInt(2);
+        dynamicModifiers.push_back(dynamicModifier);
+    }
+    return dynamicModifiers;
+}
+
+// Linux XP2 RVA 0x23cab90
+void DatabaseUtility::PopulateModifierDefinitions(Database::IDatabaseConnection1 * pDB,
+                                                   ModifierSystem & modifierSystem) {
+    std::unique_ptr<Database::IDatabaseQuery1> pModifierQuery(pDB->Query(
+        "SELECT M.ModifierId, T.Hash, M.RunOnce, M.Permanent, M.NewOnly, M.Repeatable, "
+        "M.OwnerRequirementSetId, M.SubjectRequirementSetId, M.OwnerStackLimit, M.SubjectStackLimit "
+        "FROM Types T INNER JOIN Modifiers M ON T.Type = M.ModifierType ORDER BY T.Hash", -1));
+    std::unique_ptr<Database::IDatabaseQuery1> pArgumentsQuery(pDB->Query(
+        "SELECT Name, Value, Type, Extra, SecondExtra FROM ModifierArguments WHERE ModifierId = ?", -1));
+    if (!pModifierQuery || !pArgumentsQuery) {
+        Logging::ErrorLoadingModifierDefinitions();
+        return;
+    }
+
+    unsigned count = 0;
+    while (pModifierQuery->Step()) {
+        std::string id = StringOrEmpty(pModifierQuery->GetText(0));
+        ModifierTypeId typeId = static_cast<ModifierTypeId>(pModifierQuery->GetInt(1));
+        bool runOnce = pModifierQuery->GetBool(2);
+        bool permanent = pModifierQuery->GetBool(3);
+        bool newOnly = pModifierQuery->GetBool(4);
+        bool repeatable = pModifierQuery->GetBool(5);
+        std::string ownerRequirementSetId = StringOrEmpty(pModifierQuery->GetText(6));
+        std::string subjectRequirementSetId = StringOrEmpty(pModifierQuery->GetText(7));
+        int ownerStackLimit = pModifierQuery->GetInt(8);
+        int subjectStackLimit = pModifierQuery->GetInt(9);
+        if (id.empty()) continue;
+
+        ArgumentList arguments;
+        pArgumentsQuery->BindText(1, id.c_str(), -1);
+        while (pArgumentsQuery->Step()) {
+            std::string name = StringOrEmpty(pArgumentsQuery->GetText(0));
+            std::string value = StringOrEmpty(pArgumentsQuery->GetText(1));
+            std::string function = StringOrEmpty(pArgumentsQuery->GetText(2));
+            std::string extra = StringOrEmpty(pArgumentsQuery->GetText(3));
+            std::string secondExtra = StringOrEmpty(pArgumentsQuery->GetText(4));
+            arguments.emplace_back(std::move(name), std::move(value), std::move(function),
+                                   std::move(extra), std::move(secondExtra));
+        }
+        pArgumentsQuery->Reset();
+
+        ModifierFlags flags;
+        flags.RunOnce = runOnce;
+        flags.Permanent = permanent;
+        flags.NewOnly = newOnly;
+        flags.Repeatable = repeatable;
+        GameEffects::Memory::Allocator<IModifierDefinition> allocator;
+        ModifierDefinitionReference definition = std::allocate_shared<SimpleModifierDefinition>(
+            allocator, std::move(id), typeId, flags, std::move(arguments),
+            std::move(ownerRequirementSetId), std::move(subjectRequirementSetId),
+            static_cast<uint16_t>(ownerStackLimit > 0 ? ownerStackLimit : 0),
+            static_cast<uint16_t>(subjectStackLimit > 0 ? subjectStackLimit : 0));
+        modifierSystem.AddModifierDefinition(std::move(definition));
+        ++count;
+    }
+    Logging::LoadedModifierDefinitions(count);
+    pModifierQuery->Reset();
+}
+
+// Linux XP2 RVA 0x23cb230
+void DatabaseUtility::PopulateRequirementDefinitions(Database::IDatabaseConnection1 * pDB,
+                                                      RequirementSystem & requirementSystem) {
+    std::unique_ptr<Database::IDatabaseQuery1> pQuery(pDB->Query(
+        "Select R.RequirementId, T.Hash, R.Inverse, R.Persistent, R.Reverse, R.Triggered, R.Impact, "
+        "R.Likeliness, R.ProgressWeight from Types T inner join Requirements R on T.Type = "
+        "R.RequirementType order by T.Hash", -1));
+    std::unique_ptr<Database::IDatabaseQuery1> pArgumentsQuery(pDB->Query(
+        "SELECT Name, Value, Type, Extra, SecondExtra from RequirementArguments where RequirementId = ?", -1));
+    if (!pQuery || !pArgumentsQuery) {
+        Logging::ErrorLoadingRequirementDefinitions();
+        return;
+    }
+
+    std::vector<RequirementDefinitionReference> requirements;
+    unsigned count = 0;
+    while (pQuery->Step()) {
+        std::string id = StringOrEmpty(pQuery->GetText(0));
+        RequirementTypeId typeId = static_cast<RequirementTypeId>(pQuery->GetInt(1));
+        bool inverse = pQuery->GetBool(2);
+        bool persistent = pQuery->GetBool(3);
+        bool reverse = pQuery->GetBool(4);
+        bool triggered = pQuery->GetBool(5);
+        int impact = pQuery->GetInt(6);
+        int likeliness = pQuery->GetInt(7);
+        int progressweight = pQuery->GetInt(8);
+        if (id.empty()) continue;
+
+        ArgumentList arguments;
+        pArgumentsQuery->BindText(1, id.c_str(), -1);
+        while (pArgumentsQuery->Step()) {
+            std::string name = StringOrEmpty(pArgumentsQuery->GetText(0));
+            std::string value = StringOrEmpty(pArgumentsQuery->GetText(1));
+            std::string function = StringOrEmpty(pArgumentsQuery->GetText(2));
+            std::string extra = StringOrEmpty(pArgumentsQuery->GetText(3));
+            std::string secondExtra = StringOrEmpty(pArgumentsQuery->GetText(4));
+            arguments.emplace_back(std::move(name), std::move(value), std::move(function),
+                                   std::move(extra), std::move(secondExtra));
+        }
+        pArgumentsQuery->Reset();
+
+        GameEffects::Memory::Allocator<SimpleRequirementDefinition> allocator;
+        RequirementDefinitionReference definition = std::allocate_shared<SimpleRequirementDefinition>(
+            allocator, std::move(id), typeId, impact, likeliness, progressweight, inverse,
+            persistent, reverse, triggered, std::move(arguments));
+        requirements.push_back(std::move(definition));
+        ++count;
+    }
+
+    for (auto first = requirements.begin(); first != requirements.end(); ++first) {
+        std::vector<std::string> aliases;
+        requirementSystem.AddRequirementDefinition(*first);
+        for (auto next = first + 1; next != requirements.end();) {
+            if ((*first)->Matches(next->get())) {
+                requirementSystem.AddRequirementDefinition(*next);
+                Logging::DuplicateRequirementDefinition(first->get(), next->get());
+                aliases.emplace_back(next->get()->GetId());
+                next = requirements.erase(next);
+            } else {
+                ++next;
+            }
+        }
+    }
+    Logging::LoadedRequirementDefinitions(count);
+    pQuery->Reset();
+}
+
+// Linux XP2 RVA 0x23cba70
+void DatabaseUtility::PopulateRequirementSetDefinitions(Database::IDatabaseConnection1 * pDB,
+                                                         RequirementSystem & requirementSystem) {
+    std::unique_ptr<Database::IDatabaseQuery1> pQuery(pDB->Query(
+        "Select RequirementSets.RequirementSetId, Types.Hash from Types inner join RequirementSets on "
+        "Types.Type = RequirementSets.RequirementSetType order by Types.Hash", -1));
+    std::unique_ptr<Database::IDatabaseQuery1> pRequirementsQuery(pDB->Query(
+        "Select RequirementId from RequirementSetRequirements where RequirementSetId = ?", -1));
+    if (!pQuery || !pRequirementsQuery) {
+        Logging::ErrorLoadingRequirementSetDefinitions();
+        return;
+    }
+
+    unsigned count = 0;
+    while (pQuery->Step()) {
+        std::string id = StringOrEmpty(pQuery->GetText(0));
+        RequirementSetTypeId typeId = static_cast<RequirementSetTypeId>(pQuery->GetInt(1));
+        if (id.empty()) continue;
+
+        std::vector<std::string, GameEffects::Memory::Allocator<std::string>> requirements;
+        pRequirementsQuery->BindText(1, id.c_str(), -1);
+        while (pRequirementsQuery->Step()) {
+            std::string requirement = StringOrEmpty(pRequirementsQuery->GetText(0));
+            if (!requirement.empty()) requirements.emplace_back(std::move(requirement));
+        }
+        pRequirementsQuery->Reset();
+
+        GameEffects::Memory::Allocator<SimpleRequirementDefinition> allocator;
+        RequirementSetDefinitionReference definition = std::allocate_shared<SimpleRequirementSetDefinition>(
+            allocator, std::move(id), typeId, std::move(requirements));
+        requirementSystem.AddRequirementSetDefinition(std::move(definition));
+        ++count;
+    }
+    Logging::LoadedRequirementSetDefinitions(count);
+    pQuery->Reset();
+}
+
+// Linux XP2 RVA 0x23cbdc0
+std::unique_ptr<Database::IDatabaseQuery1> DatabaseUtility::CreateModifierQuery(const char * szQuery) const {
+    auto * pDB = GameCore::Context::Globals::GetContext()->GetGameplayDatabase();
+    std::unique_ptr<Database::IDatabaseQuery1> pQuery(pDB ? pDB->Query(szQuery, -1) : nullptr);
+    return pQuery;
+}
+
+// Linux XP2 RVA 0x23cbe00
+bool DatabaseUtility::GetModifierDefinitions(Database::IDatabaseQuery1 * pQuery,
+                                             ModifierDefinitionReferenceList & list) const {
+    if (!pQuery) return false;
+    std::string modifierId;
+    while (pQuery->Step()) {
+        modifierId = StringOrEmpty(pQuery->GetText(0));
+        if (modifierId.empty()) continue;
+        auto definition = m_ModifierSystem.GetModifierDefinition(modifierId);
+        if (definition) list.emplace_back(std::move(definition));
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x23cbfd0
+ModifierDefinitionReferenceList DatabaseUtility::GetModifierDefinitions(Database::IDatabaseQuery1 * pQuery) const {
+    ModifierDefinitionReferenceList definitions;
+    if (pQuery) {
+        std::string modifierId;
+        while (pQuery->Step()) {
+            modifierId = StringOrEmpty(pQuery->GetText(0));
+            if (!modifierId.empty()) {
+                auto definition = m_ModifierSystem.GetModifierDefinition(modifierId);
+                if (definition) definitions.emplace_back(std::move(definition));
+            }
+        }
+        pQuery->Reset();
+    }
+    return definitions;
+}
+
+// Linux XP2 RVA 0x23cc1c0
+ModifierDefinitionReferenceList DatabaseUtility::GetModifierDefinitions(const char * modQueryString) const {
+    auto * pDB = GameCore::Context::Globals::GetContext()->GetGameplayDatabase();
+    std::unique_ptr<Database::IDatabaseQuery1> pQuery(pDB->Query(modQueryString, -1));
+    if (pQuery) return GetModifierDefinitions(pQuery.get());
+    ModifierDefinitionReferenceList emptyModifiers;
+    return emptyModifiers;
+}
+
+// Linux XP2 RVA 0x23cc2a0
+ModifierDefinitionReferenceList DatabaseUtility::GetModifierDefinitions(const char * modQueryString,
+                                                                         const char * modQueryArg1) const {
+    auto * pDB = GameCore::Context::Globals::GetContext()->GetGameplayDatabase();
+    std::unique_ptr<Database::IDatabaseQuery1> pQuery(pDB->Query(modQueryString, -1));
+    if (pQuery) {
+        pQuery->BindText(1, modQueryArg1, -1);
+        return GetModifierDefinitions(pQuery.get());
+    }
+    ModifierDefinitionReferenceList emptyModifiers;
+    return emptyModifiers;
+}
+
+// Linux XP2 RVA 0x23cc3a0
+ModifierDefinitionReferenceList DatabaseUtility::GetModifierDefinitions(const char * modQueryString,
+                                                                         const char * modQueryArg1,
+                                                                         const char * modQueryArg2) const {
+    auto * pDB = GameCore::Context::Globals::GetContext()->GetGameplayDatabase();
+    std::unique_ptr<Database::IDatabaseQuery1> pQuery(pDB->Query(modQueryString, -1));
+    if (pQuery) {
+        pQuery->BindText(1, modQueryArg1, -1);
+        pQuery->BindText(2, modQueryArg2, -1);
+        return GetModifierDefinitions(pQuery.get());
+    }
+    ModifierDefinitionReferenceList emptyModifiers;
+    return emptyModifiers;
+}
 
 // Linux XP2 RVA 0x23cc4c0
 const char * DatabaseUtility::GetAllianceModifiersSingleLevelSql() {
