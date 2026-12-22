@@ -1,6 +1,6 @@
 #pragma once
 
-#include "RecycledIDContainer.hpp"
+#include "RecycledIDFreeList.inl"
 #include "Serialization/Array.inl"
 
 static const unsigned RecycledIDContainerVersion_Current = 0x10001;

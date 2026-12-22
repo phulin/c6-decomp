@@ -1,6 +1,6 @@
 #pragma once
 
-#include "RecycledIDContainer.hpp"
+#include "RecycledIDFreeList.inl"
 #include "Platform/Memory.hpp"
 #include <new>
 
@@ -22,10 +22,6 @@ uint RecycledIDContainer<T, N, B>::Capacity() const { return m_kBlocks.size() * 
 // Linux XP2 RVA 0x1fcda40
 template<class T, unsigned N, unsigned B>
 uint RecycledIDContainer<T, N, B>::Size() const { return m_uiCount; }
-
-// Linux XP2 RVA 0x2a5d3c0
-template<class T, unsigned N, unsigned B>
-uint RecycledIDContainer<T, N, B>::FreeSize() const { return Capacity() - Size(); }
 
 // Linux XP2 RVA 0x20bcfd0
 template<class T, unsigned N, unsigned B>
@@ -60,16 +56,6 @@ template<class T, unsigned N, unsigned B>
 typename RecycledIDContainer<T, N, B>::BlockEntry& RecycledIDContainer<T, N, B>::GetBlockEntry(GameCore::IDType id) {
     const uint i = id & IndexBitsMask;
     return m_kBlocks[i / N]->m_aEntries[i % N];
-}
-
-// Linux XP2 RVA 0x2a5d3e0
-template<class T, unsigned N, unsigned B>
-uint RecycledIDContainer<T, N, B>::BeginFreeEntryIndex() const { return m_uiHeadFreeEntry; }
-
-// Linux XP2 RVA 0x2a5d3f0
-template<class T, unsigned N, unsigned B>
-uint RecycledIDContainer<T, N, B>::NextFreeEntryIndex(uint i) const {
-    return i == InvalidID ? i : m_kBlocks[i / N]->m_aEntries[i % N].m_uiPrev;
 }
 
 // Linux XP2 RVA 0x2a5d350
