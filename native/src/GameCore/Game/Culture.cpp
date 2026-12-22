@@ -156,7 +156,7 @@ CivicNode * Culture::EditCivicNode(CivicTypes eCivic) {
     }
     CivicNode * pkNode = eastl::find_if(m_vCivicNodes.edit().begin(), m_vCivicNodes.edit().end(),
         // Linux XP2 RVA 0x2979660
-        [eCivic](CivicNode & node) {
+        [eCivic](const CivicNode & node) {
             return node.GetType() == eCivic;
         });
     if (pkNode && pkNode != m_vCivicNodes.edit().end()) return pkNode;
