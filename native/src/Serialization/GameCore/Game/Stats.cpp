@@ -25,4 +25,22 @@ OStream& operator<<(OStream& stream, const GameCore::Game::Stats& value) {
     return stream;
 }
 
+// Linux XP2 RVA 0x2a1b570
+IStream& operator>>(IStream& stream, GameCore::Game::Stats& value) {
+    int version;
+    stream >> version;
+    value.Reset();
+    ReadIndexHashArray(stream, &value.m_aiNumUnitsConstructed.edit().front(),
+                       GameCore::Definitions::GetUnitDefinitions());
+    ReadVersioned(stream, value.m_wondersBuilt, version, 2, value.m_wondersBuilt);
+    ReadVersioned(stream, value.m_TotalAlliancesFormed, version, 3, 0);
+    ReadVersioned(stream, value.m_TotalEmergencyAlliancesFormed, version, 3, 0);
+    ReadVersioned(stream, value.m_TotalFreeCities, version, 3, 0);
+    ReadVersioned(stream, value.m_SmallestEmergencyAllianceSize, version, 3, 0);
+    ReadVersioned(stream, value.m_LargestEmergencyAllianceSize, version, 3, 0);
+    ReadVersioned(stream, value.m_AverageEmergencyAllianceSize, version, 3, 0.0f);
+    ReadVersioned(stream, value.m_NumUnitsKilled, version, 4, 0);
+    return stream;
+}
+
 } // namespace Serialization
