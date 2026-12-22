@@ -49,7 +49,7 @@ RegionSplitter::~RegionSplitter() = default;
 void RegionSplitter::SplitAreaIntoContinents(
     ContinentList &aOutContinentList, GameCore::IDType nAreaID,
     uint nSplits, uint nMinContinentSize,
-    const Types::ArrayWrapper<GameCore::ContinentTypes> aContinentIndices) {
+    const ::Types::ArrayWrapper<GameCore::ContinentTypes> aContinentIndices) {
     if (nSplits > 253) nSplits = 253;
     if (!nSplits) return;
     if (nSplits == 1) {
@@ -104,7 +104,7 @@ void RegionSplitter::SplitAreaIntoContinents(
 
     CopyMarkGrid(m_kTempGridA, m_kTerrainGrid);
     FloodfillFromSingularPoints(m_kTempGridA,
-                                Types::ArrayWrapper<ContinentData>(aSingularPoints, nSingularPoints));
+                                ::Types::ArrayWrapper<ContinentData>(aSingularPoints, nSingularPoints));
     eastl::sort(aSingularPoints, aSingularPoints + nSingularPoints,
                 [](const ContinentData &a, const ContinentData &b) {
                     return a.nPlots < b.nPlots;
@@ -120,7 +120,7 @@ void RegionSplitter::SplitAreaIntoContinents(
 
 // Linux XP2 RVA 0x2d06b80
 void RegionSplitter::AssignAreasToContinents(
-    Types::ArrayWrapper<GameCore::Map::Region::AreaContinentPair> aInOutAreasToAssign,
+    ::Types::ArrayWrapper<GameCore::Map::Region::AreaContinentPair> aInOutAreasToAssign,
     const ContinentList &aContinentList) {
     MarkData kBlank(254);
     m_kTerrainGrid.SetAll(kBlank);
@@ -145,7 +145,7 @@ void RegionSplitter::AssignAreasToContinents(
 
 // Linux XP2 RVA 0x2d06de0
 void RegionSplitter::FillRemainingLandTiles(
-    const Types::ArrayWrapper<GameCore::ContinentTypes> aContinentIndices) {
+    const ::Types::ArrayWrapper<GameCore::ContinentTypes> aContinentIndices) {
     const FGXInt2 i2Dims = m_kTerrainGrid.GetDims();
     MarkData kPlotData(254);
     m_kTerrainGrid.SetAll(kPlotData);
@@ -196,7 +196,7 @@ void RegionSplitter::FillRemainingLandTiles(
 
 // Linux XP2 RVA 0x2d07f00
 void RegionSplitter::FloodfillFromSingularPoints(
-    MarkGrid &kOut, Types::ArrayWrapper<ContinentData> aSingularPoints) {
+    MarkGrid &kOut, ::Types::ArrayWrapper<ContinentData> aSingularPoints) {
     for (uint8 i = 0; i < aSingularPoints.size(); ++i) {
         SetFloodfillSeedLocation(i, aSingularPoints[i].hiSingularPoint, kOut, i);
     }
@@ -401,7 +401,7 @@ uint RegionSplitter::MarkContinentTiles(
 
 // Linux XP2 RVA 0x2d092a0
 uint RegionSplitter::MarkContinentListTiles(
-    MarkGrid &kGrid, const Types::ArrayWrapper<GameCore::ContinentTypes> aContinentIndices) {
+    MarkGrid &kGrid, const ::Types::ArrayWrapper<GameCore::ContinentTypes> aContinentIndices) {
     const FGXInt2 i2Dims = m_pMap->GetGridDimensions();
     uint nMarked = 0;
     MarkData kPlotData;
@@ -429,7 +429,7 @@ uint RegionSplitter::MarkContinentListTiles(
 // Linux XP2 RVA 0x2d076f0
 void RegionSplitter::BuildContinentFromArea(
     ContinentList &aOutContinentList, GameCore::IDType nAreaID,
-    const Types::ArrayWrapper<GameCore::ContinentTypes> aContinentIndices) {
+    const ::Types::ArrayWrapper<GameCore::ContinentTypes> aContinentIndices) {
     MarkGrid &kGrid = m_kTerrainGrid;
     MarkData kBlank;
     kGrid.SetAll(kBlank);
@@ -441,7 +441,7 @@ void RegionSplitter::BuildContinentFromArea(
 // Linux XP2 RVA 0x2d080c0
 void RegionSplitter::BuildContinentFromMark(
     ContinentList &aOutContinentList,
-    const Types::ArrayWrapper<GameCore::ContinentTypes> aContinentIndices,
+    const ::Types::ArrayWrapper<GameCore::ContinentTypes> aContinentIndices,
     const MarkGrid &kGrid, uint8 mMark) {
     int nPlots = 0;
     const FGXInt2 i2Dims = m_pMap->GetGridDimensions();
