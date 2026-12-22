@@ -25,6 +25,22 @@ def xp2_vector(header):
     header.write_text(text)
 
 
+def xp2_pair(header):
+    """Keep the implicit move ABI for pairs of trivial elements."""
+    # XP2 vector_map::insert at 0x2ab5070 returns pair<iterator, bool>
+    # in registers. A user-defined move ctor adds a hidden result pointer
+    # at the call sites (e.g. 0x2a9e620) even when both elements are trivial.
+    original = header.read_text()
+    guard = "#if (EABASE_VERSION_N >= 20040) && !defined(EA_COMPILER_NO_DEFAULTED_FUNCTIONS)"
+    move = "\n\t\t\t\tpair(pair&& p) = default;"
+    restricted = guard + " && defined(_MSC_VER) && (EA_COMPILER_VERSION >= 1900)" + move
+    if guard + move in original:
+        return
+    if original.count(restricted) != 1:
+        raise ValueError("Unexpected EASTL pair move constructor")
+    header.write_text(original.replace(restricted, guard + move))
+
+
 def xp2_min(header):
     """XP2 passes both operands by reference, including scalar types."""
     # int at 0x2bea450, unsigned at 0x2c4f940. The newer SFINAE overload
@@ -214,6 +230,7 @@ if __name__ == "__main__":
         source.extractall(CACHE, filter="data")
     for header in ("vector.h", "vector_map.h"):
         xp2_vector(INCLUDE / "EASTL" / header)
+    xp2_pair(INCLUDE / "EASTL/utility.h")
     xp2_min(INCLUDE / "EASTL/algorithm.h")
     xp2_sort(INCLUDE / "EASTL/sort.h")
     xp2_list(INCLUDE / "EASTL/list.h")
