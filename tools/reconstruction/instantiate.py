@@ -243,15 +243,33 @@ def stream_helpers(tree, homes, batch_size=32):
     sequence = Path(__file__).resolve().parents[2] / "native/src/Serialization/Sequence.inl"
     addresses = {int(a, 16) for a in re.findall(r"^// Linux XP2 RVA (0x[0-9a-f]+)", sequence.read_text(), re.M)}
     vectors = set()
+    versioned = set()
+    copies = set()
     with (tree / "free-functions.jsonl").open() as stream:
         for row in map(json.loads, stream):
-            if not row.get("rvas") or not row["name"].startswith("Serialization::"):
+            if not row.get("rvas") or "GameCore::AI::" in row["name"]:
+                continue
+            # Clang 6 emits defaulted IndexList copies through their callers.
+            # Instantiate the observed callers to preserve implicit deletion
+            # of the copy operations on lists of move-only elements.
+            if row["name"].startswith("CopyAssignmentDo<GameCore::IndexList<"):
+                decl = spelling(row["decl"])
+                if not re.fullmatch(r"void CopyAssignmentDo<GameCore::IndexList<[\w:,<> &]+>\("
+                                    r"FAutoVariable<[\w:,<> &]+, std::true_type\);", decl):
+                    raise ValueError(f"unexpected IndexList assignment declaration {decl}")
+                copies.add(decl)
+                continue
+            if not row["name"].startswith("Serialization::"):
                 continue
             name = row["name"].removeprefix("Serialization::")
-            if "GameCore::AI::" in name:
-                continue
             decl = spelling(row["decl"])
             function = name.partition("<")[0]
+            if name.startswith("ReadVersioned<GameCore::IndexList<"):
+                if not re.fullmatch(r"Serialization::IStream & ReadVersioned<[\w:,<> &]+>\("
+                                    r"Serialization::IStream & [\w:,<> &]+\);", decl):
+                    raise ValueError(f"unexpected versioned IndexList declaration {decl}")
+                versioned.add(decl)
+                continue
             if (addresses.intersection(row["rvas"]) and
                     re.search(r"\(Serialization::[IO]Stream & \w+, (?:const )?(?:Types::Vector|eastl::vector)<", decl)):
                 if not re.fullmatch(r"(?:Serialization::[IO]Stream & operator(?:<<|>>)|void SerializeToSequenceContainer)"
@@ -273,6 +291,8 @@ def stream_helpers(tree, homes, batch_size=32):
             declarations.add(decl)
     yield from stream_batches(tree, homes, declarations, batch_size, "StreamHelpers", "Array")
     yield from stream_batches(tree, homes, vectors, batch_size, "SequenceStreams", "Sequence")
+    yield from stream_batches(tree, homes, versioned, batch_size, "IndexListStreams", "FieldStreams")
+    yield from stream_batches(tree, homes, copies, batch_size, "IndexListAssignments", None)
 
 
 def stream_batches(tree, homes, declarations, batch_size, prefix, source):
@@ -288,9 +308,13 @@ def stream_batches(tree, homes, declarations, batch_size, prefix, source):
             if "GameCore::IndexList<" in decl:
                 headers.update(("GameCore/IndexList.inl", "GameCore/Definitions/Functions.hpp"))
         lines = [f'#include "{path}"' for path in sorted(headers)]
-        lines += [f'#include "Serialization/{source}.inl"', "", "namespace Serialization {"]
+        if source:
+            lines += [f'#include "Serialization/{source}.inl"', "", "namespace Serialization {"]
+        else:
+            lines.insert(0, '#include "FAutoVariableAccess.inl"')
         lines.extend("template " + decl for decl in batch)
-        lines.append("} // namespace Serialization")
+        if source:
+            lines.append("} // namespace Serialization")
         yield f"{prefix}_{start // batch_size}", "\n".join(lines) + "\n"
 
 
