@@ -14,6 +14,7 @@ void* StaticHeapAllocator<Pool, Tag>::StaticAlloc(size_t bytes, size_t alignment
         "../../../CivTech/Libs/Platform/Common/Platform_Allocators.h", 159, Pool, Tag);
 }
 
+// Linux XP2 RVA 0x1fcd9f0
 // Linux XP2 RVA 0x2053660
 // Linux XP2 RVA 0x243c1f0
 template<int Pool, int Tag>

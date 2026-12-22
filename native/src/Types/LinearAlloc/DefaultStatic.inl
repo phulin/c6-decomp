@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Types/LinearAlloc/DefaultStatic.hpp"
-#include "Platform/StaticHeapAllocator.inl"
+#include "Platform/StaticHeapAllocator.hpp"
 
 #include <algorithm>
 

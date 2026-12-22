@@ -104,7 +104,7 @@ void Vector<T, A>::RequestLinearBlock(unsigned requested, bool exact) {
 // Linux XP2 RVA 0x26cb300
 template<class T, class A>
 unsigned Vector<T, A>::push_back() {
-    if (m_nCurrSize == m_kBlock.nElements) RequestLinearBlock(m_nCurrSize + 1, false);
+    if (m_nCurrSize == m_kBlock.nElements) RequestLinearBlock(m_kBlock.nElements + 1, false);
     ::new (m_kBlock.pBlock + m_nCurrSize) T();
     return m_nCurrSize++;
 }
@@ -199,7 +199,7 @@ T* Vector<T, A>::end() { return m_kBlock.pBlock + m_nCurrSize; }
 // Linux XP2 RVA 0x26c4a90
 template<class T, class A>
 unsigned Vector<T, A>::push_back(T&& value) {
-    if (m_nCurrSize == m_kBlock.nElements) RequestLinearBlock(m_nCurrSize + 1, false);
+    if (m_nCurrSize == m_kBlock.nElements) RequestLinearBlock(m_kBlock.nElements + 1, false);
     ::new (m_kBlock.pBlock + m_nCurrSize) T(std::move(value));
     return m_nCurrSize++;
 }
@@ -221,7 +221,7 @@ void Vector<T, A>::RequestAndAppendLinearBlock(unsigned count, const T& value, b
 template<class T, class A>
 unsigned Vector<T, A>::push_back(const T& value) {
     if (m_nCurrSize == m_kBlock.nElements)
-        RequestAndAppendLinearBlock(m_nCurrSize + 1, value, false);
+        RequestAndAppendLinearBlock(m_kBlock.nElements + 1, value, false);
     else
         ::new (m_kBlock.pBlock + m_nCurrSize) T(value);
     return m_nCurrSize++;
