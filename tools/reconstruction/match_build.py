@@ -133,7 +133,10 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
                                  ROOT / "native/src/GameEffects/Effects/AddMountainPortal.cpp")
                 and "GameCore/PlotCoord.cpp" not in includes):
             context.extend(["-include", "GameCore/PlotCoord.cpp"])
+        # XP2 compiles this requirement as its own DWARF unit at 0x2641540;
+        # keep the candidate's GetSignals call opaque to preserve its `this` argument.
         if (source.resolve().is_relative_to(ROOT / "native/src/GameEffects")
+                and source.name != "PlotImprovedResourceClassTypeMatches.cpp"
                 and "GameEffects.GetSignals(" in source.read_text()):
             context = ["-include", "GameEffects/Instance.cpp"]
             # GetGame (0x1fcc320) is defined in Context_Globals.h. GetMap
