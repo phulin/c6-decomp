@@ -1,5 +1,38 @@
+#include "FixedPointT.inl"
 #include "GameCore/AI/BehaviorTree/Blackboard.inl"
 #include "GameCore/AI/BehaviorTree/DataEntry.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "Serialization/Sequence.inl"
+#include <stdexcept>
+
+namespace Serialization {
+
+template<class T>
+OStream& operator<<(OStream& stream, const GameCore::AI::BehaviorTree::BlackboardData<T>& entry) {
+    GameCore::AI::BehaviorTree::BlackboardData<T>::Serialize(stream, entry);
+    return stream;
+}
+
+template<class T>
+OStream& operator<<(OStream& stream, const GameCore::AI::BehaviorTree::BlackboardVector<T>& entries) {
+    GameCore::AI::BehaviorTree::BlackboardVector<T>::Serialize(stream, entries);
+    return stream;
+}
+
+template<class T>
+IStream& operator>>(IStream& stream, GameCore::AI::BehaviorTree::BlackboardData<T>& entry) {
+    GameCore::AI::BehaviorTree::BlackboardData<T>::Deserialize(stream, entry);
+    return stream;
+}
+
+template<class T>
+IStream& operator>>(IStream& stream, GameCore::AI::BehaviorTree::BlackboardVector<T>& entries) {
+    GameCore::AI::BehaviorTree::BlackboardVector<T>::Deserialize(stream, entries);
+    return stream;
+}
+
+} // namespace Serialization
 
 namespace GameCore::AI::BehaviorTree {
 
@@ -28,6 +61,22 @@ Blackboard::Blackboard() : m_jobIndex(1) {
 // Linux XP2 RVA 0x26c46a0
 Blackboard::~Blackboard() = default;
 
+// Linux XP2 RVA 0x26c4740
+void Blackboard::Initialize() {
+    m_unitsData.reserve(20);
+    m_techsData.reserve(20);
+    m_buildingData.reserve(20);
+    m_intData.reserve(20);
+    m_boolData.reserve(20);
+    m_plotData.reserve(20);
+    m_stringData.reserve(20);
+    m_improvementsData.reserve(20);
+    m_idData.reserve(20);
+    m_fixedPointData.reserve(20);
+    m_districtsData.reserve(20);
+    m_civicsData.reserve(20);
+}
+
 // Linux XP2 RVA 0x26c4810
 void Blackboard::Clear() {
     m_unitsData.clear();
@@ -46,11 +95,72 @@ void Blackboard::Clear() {
     m_jobs.clear();
 }
 
+// Linux XP2 RVA 0x26c48c0
+void Blackboard::CleanJobs() {
+    const int turn = Context::Globals::GetGame()->GetCurrentGameTurn();
+    for (auto job = m_jobs.begin(); job != m_jobs.end();) {
+        if (job->Turn < turn)
+            job = m_jobs.erase(job);
+        else
+            ++job;
+    }
+}
+
+// Linux XP2 RVA 0x26c4920
+int Blackboard::AddJobs(::Platform::Job* jobs) {
+    JobHolder entry;
+    entry.JobNumber = m_jobIndex++;
+    entry.Turn = Context::Globals::GetGame()->GetCurrentGameTurn();
+    entry.Jobs = jobs;
+    m_jobs.push_back(entry);
+    return entry.JobNumber;
+}
+
 // Linux XP2 RVA 0x26c4990
 ::Platform::Job * Blackboard::GetJobs(int jobNumber) {
     for (const auto& entry : m_jobs)
         if (entry.JobNumber == jobNumber) return entry.Jobs;
     return nullptr;
+}
+
+// Linux XP2 RVA 0x26c38f0
+void Blackboard::Write(Serialization::OStream& stream) const {
+    stream << 3u;
+    stream << m_dataStringTable;
+    stream << m_unitsData;
+    stream << m_techsData;
+    stream << m_buildingData;
+    stream << m_intData;
+    stream << m_boolData;
+    stream << m_plotData;
+    stream << m_stringData;
+    stream << m_improvementsData;
+    stream << m_idData;
+    stream << m_fixedPointData;
+    stream << m_districtsData;
+    stream << m_civicsData;
+    stream << m_jobIndex;
+}
+
+// Linux XP2 RVA 0x26c3a00
+void Blackboard::Read(Serialization::IStream& stream) {
+    uint version;
+    stream >> version;
+    if (version != 3) throw std::runtime_error("Unsupported behavior tree blackboard version");
+    stream >> m_dataStringTable;
+    stream >> m_unitsData;
+    stream >> m_techsData;
+    stream >> m_buildingData;
+    stream >> m_intData;
+    stream >> m_boolData;
+    stream >> m_plotData;
+    stream >> m_stringData;
+    stream >> m_improvementsData;
+    stream >> m_idData;
+    stream >> m_fixedPointData;
+    stream >> m_districtsData;
+    stream >> m_civicsData;
+    stream >> m_jobIndex;
 }
 
 } // namespace GameCore::AI::BehaviorTree
