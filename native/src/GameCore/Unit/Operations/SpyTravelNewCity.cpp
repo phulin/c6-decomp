@@ -1,10 +1,38 @@
 #include "GameCore/Unit/Operations/SpyTravelNewCity.hpp"
+#include "Data/TypedVariant.hpp"
+#include "GameCore/City/CManager.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definitions/GetUnitDefinitions.hpp"
+#include "GameCore/Map/Functions.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/CityAttributes.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/Espionage.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/UnitID.hpp"
 #include "GameCore/PlotCoord.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Unit/Espionage.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Operations/Node.hpp"
+#include "GameCore/Unit/Operations/Operation.hpp"
+#include "GameCore/Unit/Operations/StartData.hpp"
+#include "GameCore/Unit/Placement.hpp"
+#include "GameCore/Game/Instance.hpp"
 #include "GameCore/Rules/Espionage/Functions.hpp"
 #include "GameCore/Rules/Espionage/Instance.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Operations/Request.hpp"
 #include "Platform/Memory.hpp"
+#include "Types/LinearAlloc/DefaultInline.hpp"
+#include "Types/Vector.hpp"
+#include "Types/Vector.inl"
 
 namespace GameCore::Unit::Operations {
 
@@ -28,6 +56,157 @@ UnitOperationTypes SpyTravelNewCity::GetOperationType() {
 // Linux XP2 RVA 0x2db59c0
 SpyTravelNewCity::SpyTravelNewCity() {
     m_uiOperationTypeHash = GetOperationHash();
+}
+
+// Linux XP2 RVA 0x2db59f0
+bool SpyTravelNewCity::CanStart(const Unit::Instance * pkUnit,
+    const Operation & kRequest, const Map::Plot::Instance * pkPlot,
+    bool bIsExclusionTest, ResultsType * pkResults) const {
+    if (!pkUnit->GetLocation().IsValid()) return false;
+    if (!CanUnitEverTeleport(pkUnit)) return false;
+    if (bIsExclusionTest) return true;
+    if (!pkUnit->CanMove()) return false;
+    if (!pkPlot->IsCity()) return false;
+
+    const auto * pkUnitDefinition = Definitions::GetUnitDefinitions().At(
+        static_cast<uint>(pkUnit->GetType()));
+    if (pkUnitDefinition && !pkUnitDefinition->IsSpy()) {
+        if (pkPlot->GetOwner() != pkUnit->GetOwner()) return false;
+    }
+
+    const auto destination = kRequest.pkParameters
+        ? GetParameters(kRequest.pkParameters.get())->AsLocation()
+        : PlotCoord();
+    if (destination.IsValid()) {
+        const auto targetOwner = Map::GetInstance().GetPlot(destination)->GetOwner();
+        if (Context::Globals::GetPlayer(targetOwner).GetDiplomacy().HasAllied(
+                pkUnit->GetOwner())) return false;
+        if (!IsValidTeleportDestination(pkUnit, destination)) return false;
+        return true;
+    }
+
+    if (pkResults) {
+        ::Types::Vector<unsigned int,
+            ::Types::LinearAlloc::DefaultInline<unsigned int, 128, 51, 0>> destinations;
+        const auto & players = Player::Manager::GetInstance().GetAlive();
+        for (auto player = players.begin(), playerEnd = players.end();
+                player != playerEnd; ++player) {
+            const auto & cities = (*player)->GetCities().GetList();
+            auto city = cities.begin();
+            const auto cityEnd = cities.end();
+            if (city != cityEnd) {
+                do {
+                    const auto * pkCityPlot = (*city).GetPlot();
+                    if (pkCityPlot && IsValidTeleportDestination(pkUnit,
+                            pkCityPlot->GetLocation())) {
+                        destinations.push_back(static_cast<unsigned int>(pkCityPlot->GetIndex()));
+                    }
+                    ++city;
+                } while (city != cityEnd);
+            }
+        }
+
+        if (!destinations.empty()) {
+            pkResults->SetVariant(0x7341ab55u, destinations.begin(), destinations.size());
+            return true;
+        }
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2db5d00
+void SpyTravelNewCity::Start(Unit::Instance * pkUnit, const Node & kNode,
+    StartData &) {
+    const auto destination = GetParameters(kNode.pkParameters.get())->AsLocation();
+    if (!destination.IsValid()) return;
+
+    const auto * pkCity = City::CManager::GetCityAt(destination);
+    if (!pkCity) return;
+    const auto previousOwner = pkUnit->GetPlot()->GetOwner();
+    const auto endTime = Rules::Espionage::Get().GetTravelTime(pkUnit, pkCity) +
+        Rules::Espionage::Get().GetEstablishInCityTime(pkUnit, pkCity);
+    auto & espionage = Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage();
+    const auto endTurn = endTime + Context::Globals::GetGame()->GetCurrentGameTurn();
+    espionage.MoveSpyOffMap(pkUnit, endTurn, destination);
+
+    Context::Globals::EditPlayer(pkUnit->GetOwner()).EditDiplomacy().RecheckVisibilityOn(
+        previousOwner);
+    Reporting::Event::Send(Reporting::Event::Type(0x3d4006f2u, GetHash()),
+        pkUnit->GetComponentID(), 0);
+}
+
+// Linux XP2 RVA 0x2db5e50
+bool SpyTravelNewCity::TurnStartCheck(Unit::Instance * pkUnit) {
+    if (!pkUnit) return false;
+    const auto * pkPlot = pkUnit->GetPlot();
+    if (!pkPlot) return false;
+    const auto cityID = pkPlot->GetCityAttributes().GetOwningCity();
+    const auto * pkCity = City::CManager::GetCity(cityID);
+    if (!pkCity) return false;
+
+    if (Context::Globals::GetPlayer(pkUnit->GetOwner()).GetDiplomacy().HasAllied(
+            pkCity->GetOwner())) {
+        const auto operationHash = static_cast<UnitOperationTypes>(GetHash());
+        Rules::Espionage::Get().AbortMission(operationHash, pkUnit);
+        return true;
+    }
+
+    if (pkUnit->GetEspionage().GetOperationEndTurn() >
+        Context::Globals::GetGame()->GetCurrentGameTurn()) return false;
+
+    Unit::Placement::Set(pkUnit, pkUnit->GetEspionage().GetOperationEndDestination(), 0, 0);
+    pkUnit->EditEspionage().SetOperation(static_cast<UnitOperationTypes>(-1));
+    pkUnit->EditEspionage().SetOperationEndTurn(0);
+    pkUnit->EditEspionage().SetOperationEndDestination(PlotCoord(-9999, -9999));
+    pkUnit->FinishMoves();
+    return true;
+}
+
+// Linux XP2 RVA 0x2db6080
+bool SpyTravelNewCity::CanUnitEverTeleport(const Unit::Instance * pkUnit) const {
+    if (pkUnit) {
+        const auto * pkUnitDefinition = Definitions::GetUnitDefinitions().At(
+            static_cast<uint>(pkUnit->GetType()));
+        if (pkUnitDefinition && pkUnitDefinition->IsSpy()) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2db60d0
+bool SpyTravelNewCity::IsValidTeleportDestination(const Unit::Instance * pkUnit,
+    const PlotCoord kDestination) const {
+    if (pkUnit && kDestination.IsValid() && CanUnitEverTeleport(pkUnit)) {
+        const auto * pkCity = City::CManager::GetCityAt(kDestination);
+        if (pkCity) {
+            bool canTeleport = false;
+            const auto * pkUnitDefinition = Definitions::GetUnitDefinitions().At(
+                static_cast<uint>(pkUnit->GetType()));
+            if (pkUnitDefinition) {
+                const bool isSpy = pkUnitDefinition->IsSpy();
+                const auto cityOwner = pkCity->GetOwner();
+                if (isSpy) {
+                    const auto & cityOwnerPlayer = Context::Globals::GetPlayer(cityOwner);
+                    const bool isMajor = cityOwnerPlayer.IsMajor();
+                    if (cityOwnerPlayer.GetID() == pkUnit->GetOwner()) return true;
+                    if (cityOwnerPlayer.GetTeam() == static_cast<TeamTypes>(-1)) return true;
+                    if (Context::Globals::GetPlayer(pkUnit->GetOwner()).GetTeam() ==
+                        static_cast<TeamTypes>(-1)) return true;
+                    if (cityOwnerPlayer.GetTeam() ==
+                        Context::Globals::GetPlayer(pkUnit->GetOwner()).GetTeam()) return false;
+                    canTeleport = isMajor;
+                } else {
+                    canTeleport = cityOwner == pkUnit->GetOwner();
+                }
+            }
+
+            if (pkCity->GetLocation() != pkUnit->GetLocation() && canTeleport) {
+                const auto placementResult = Unit::Placement::IsValidLocation(pkUnit,
+                    kDestination, 1, nullptr, 0x7fffffff, {});
+                if (placementResult == 1) return true;
+            }
+        }
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2db5fc0
