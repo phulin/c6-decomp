@@ -88,6 +88,7 @@ GameCore::Player::Instance & Culture::EditPlayer() {
 #include "GameCore/Reporting/Notification/Type.hpp"
 #include "GameCore/Unit/RockBand.hpp"
 #include "GameCore/Utilities/Queue.hpp"
+#include "GameCore/Utilities/Queue.inl"
 #include "Localization/String.hpp"
 #include "GameCore/Definition/Civic.hpp"
 #include "GameCore/Definition/Civic_XP2.hpp"
@@ -1290,6 +1291,62 @@ void Culture::SetProgressingCivic(GameCore::CivicTypes eCivic, InsertMode eWhere
     const GameCore::CivicTypes eNewFront = queue.IsEmpty()
         ? GameCore::CivicTypes(-1) : *queue.Front();
     if (eNewFront != eOldFront) {
+        GameCore::Reporting::Event::Send(
+            GameCore::Reporting::Event::Type(0xc5613042u),
+            static_cast<int>(GetPlayer().GetID()), static_cast<int>(eNewFront));
+    }
+    GameCore::Reporting::Event::Send(
+        GameCore::Reporting::Event::Type(0xac2769a3u), static_cast<int>(GetPlayer().GetID()));
+}
+
+// Linux XP2 RVA 0x2a74130
+void Culture::SetProgressingCivic(const CivicQueue& kCivics, InsertMode eWhere) {
+    bool bFrontChanged = false;
+    if (eWhere == APPEND) {
+        const auto& current = m_kCivicQueue.get();
+        if (!(kCivics != current)) return;
+        if (current.GetSize()) static_cast<void>(current.GetAt(0));
+        CivicQueue civicsList;
+        civicsList.PushBack(kCivics);
+        civicsList.Remove(current);
+        auto& queue = m_kCivicQueue.edit();
+        queue.PushBack(civicsList);
+        if (queue.GetSize()) static_cast<void>(queue.GetAt(0));
+        bFrontChanged = true;
+    } else if (eWhere == PREPEND) {
+        const auto& current = m_kCivicQueue.get();
+        if (!(kCivics != current)) return;
+        const GameCore::CivicTypes ePreviousFront = current.GetSize()
+            ? *current.GetAt(0) : GameCore::CivicTypes(-1);
+        auto& queue = m_kCivicQueue.edit();
+        queue.Remove(kCivics);
+        queue.PushFront(kCivics);
+        const GameCore::CivicTypes eNewFront = queue.GetSize()
+            ? *queue.GetAt(0) : GameCore::CivicTypes(-1);
+        bFrontChanged = ePreviousFront != eNewFront;
+    } else if (eWhere == EXCLUSIVE) {
+        const auto& current = m_kCivicQueue.get();
+        if (!(kCivics != current)) return;
+        const uint currentSize = current.GetSize();
+        const uint civicSize = kCivics.GetSize();
+        if (!currentSize) {
+            bFrontChanged = civicSize != 0;
+        } else if (!civicSize) {
+            bFrontChanged = true;
+        } else {
+            bFrontChanged = *kCivics.GetAt(0) != *current.GetAt(0);
+        }
+        auto& queue = m_kCivicQueue.edit();
+        queue.Clear();
+        queue.PushBack(kCivics);
+    } else {
+        return;
+    }
+
+    if (bFrontChanged) {
+        const auto& queue = m_kCivicQueue.get();
+        const GameCore::CivicTypes eNewFront = queue.GetSize()
+            ? *queue.GetAt(0) : GameCore::CivicTypes(-1);
         GameCore::Reporting::Event::Send(
             GameCore::Reporting::Event::Type(0xc5613042u),
             static_cast<int>(GetPlayer().GetID()), static_cast<int>(eNewFront));
