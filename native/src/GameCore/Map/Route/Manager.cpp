@@ -5,6 +5,7 @@
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/Route/Portal/AreaInstance.hpp"
+#include "GameCore/Map/SparseAttributeTable.inl"
 #include "GameCore/PlotCoord.hpp"
 #include "Platform/Memory.hpp"
 #include "Serialization/IStream.inl"
@@ -167,13 +168,9 @@ void Route::Manager::AddPortalLinks(
         if (&kOtherPortal == pkNewPortal || !kOtherPortal.LinksAnyArea(pkNewPortal->GetAreas()))
             continue;
 
-        const GameCore::PlotCoord kOtherLocation = kOtherPortal.GetEntrancePlotLocation();
-        const int iWidth = kMap.GetGridWidth();
-        const int iHeight = kMap.GetGridHeight();
-        const bool bWrapX = kMap.IsWrapX();
-        const bool bWrapY = kMap.IsWrapY();
         if (!GameCore::Map::IsAdjacentPlotCoord(
-                kOtherLocation, kNewPortalLocation, iWidth, iHeight, bWrapX, bWrapY)) {
+                kOtherPortal.GetEntrancePlotLocation(), kNewPortalLocation,
+                kMap.GetGridWidth(), kMap.GetGridHeight(), kMap.IsWrapX(), kMap.IsWrapY())) {
             kOtherPortal.AddExitAt(kNewPortalLocation);
             pkNewPortal->AddExitAt(kOtherPortal.GetEntrancePlotLocation());
         }
