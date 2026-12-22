@@ -1,0 +1,18 @@
+#include "GameCore/Game/Gossip/AgendaData.hpp"
+#include "Serialization/FieldStreams.inl"
+
+namespace Serialization {
+
+static const int CurrentVersion = 6;
+
+// Linux XP2 RVA 0x29b5d30
+OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::AgendaData& value) {
+    stream << CurrentVersion;
+    stream << static_cast<int>(value.eAgendaLeader);
+    stream << static_cast<int>(value.eOtherLeader);
+    stream << static_cast<int>(value.eOtherPlayer);
+    stream << value.uiModifierHash;
+    return stream;
+}
+
+} // namespace Serialization
