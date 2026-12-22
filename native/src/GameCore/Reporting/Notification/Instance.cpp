@@ -5,7 +5,11 @@
 #include "GameCore/Definition/Notification.hpp"
 #include "GameCore/Definition/NotificationCollection.hpp"
 #include "GameCore/Game/Instance.hpp"
-#include "GameCore/Map/IInstance.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Map/Functions.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Reporting/Notification/Functions.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Processor.hpp"
@@ -19,23 +23,6 @@
 #include "Localization/String.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
-
-namespace GameCore::Definitions {
-const Definition::NotificationCollection& GetNotificationDefinitions();
-}
-
-namespace GameCore::Map {
-const IInstance& Get();
-}
-
-namespace GameCore::Reporting::Notification {
-Notifications::Severity::Types GetSeverityTypeFromHash(uint);
-}
-
-namespace GameCore::Utilities {
-const Data::TypedVariant* FindVariant(const Data::TypedVariantKeyedContainer&, unsigned int);
-unsigned int GetNumberOrHash(const Data::TypedVariant*);
-}
 
 namespace Serialization {
 IStream& operator>>(IStream&, GameCore::Player::NotificationID&);
@@ -102,7 +89,7 @@ void GameCore::Reporting::Notification::Instance::OnAdd() {}
 namespace GameCore::Reporting::Notification {
 
 static PoolType ms_InstancePool;
-static const int CurrentVersion = 5;
+static const int NotificationInstanceVersion = 5;
 
 // Linux XP2 RVA 0x2d2d6a0
 Instance::Instance(Notifications::Types eType) : m_eType(eType), m_eSeverity(Notifications::Severity::Types::LOW),
@@ -452,7 +439,7 @@ bool Instance::Read(Serialization::IStream& loadFrom) {
 
 // Linux XP2 RVA 0x2d2e0b0
 bool Instance::Write(Serialization::OStream& writeTo) const {
-    writeTo << CurrentVersion;
+    writeTo << NotificationInstanceVersion;
     writeTo << m_ID;
     writeTo << m_eType;
     writeTo << m_eSeverity;
