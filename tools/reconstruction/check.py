@@ -168,6 +168,14 @@ build reconstruction/XP2.stamp: declarations {quote(src)} | {quote(wrapper)}
         if expected.keys() & extra.keys():
             raise ValueError("staged definitions overlap installed native symbols")
         expected.update(extra)
+        # Distinct XP2 serialization units define their own CurrentVersion.
+        # Keep their staged objects independent just like the installed ones.
+        for path in staged:
+            if "static const int CurrentVersion =" in path.read_text():
+                standalone.add(path)
+                obj = "reconstruction/candidate/" + str(path.relative_to(ports.resolve() / "src").with_suffix(".o"))
+                objects.append(quote(obj))
+                ninja += f"build {quote(obj)}: object {quote(path)} | {quote(wrapper)}\n"
     for prefix, batch in (("batch", sorted(paths)), ("candidate", staged)):
         for i in range(0, len(batch), 60):
             name = f"{prefix}_{i // 60}"
