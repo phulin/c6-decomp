@@ -33,6 +33,7 @@
 #include "GameCore/Unit/Placement.hpp"
 #include "GameCore/Unit/Religion.hpp"
 #include <climits>
+#include <cstring>
 #include "GameCore/Combat/CHECK_OPTIONS.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definition/UnitCollection.hpp"
@@ -1349,6 +1350,182 @@ bool Manager::GenerateBombardUnitVsDistrictCombatResults(Results* pkCombatResult
     auto& kDefenderPlayer = Context::Globals::GetPlayer(pkDefender->GetOwner());
     pkCombatResults->SetEra(MEMBER_ATTACKER, kAttackerPlayer.GetEra());
     pkCombatResults->SetEra(MEMBER_DEFENDER, kDefenderPlayer.GetEra());
+    return true;
+}
+
+// Linux XP2 RVA 0x28d2a40
+bool Manager::GenerateAirUnitVsUnitCombatResults(Results* pkCombatResults,
+        bool bUseAverageDamage, bool bAbridgedResults) {
+    auto* pkAttacker = pkCombatResults->GetUnit(MEMBER_ATTACKER);
+    auto* pkDefender = pkCombatResults->GetUnit(MEMBER_DEFENDER);
+    auto* pkInterceptor = pkCombatResults->GetUnit(MEMBER_INTERCEPTOR);
+    auto* pkAntiAir = pkCombatResults->GetUnit(MEMBER_ANTI_AIR);
+    auto* pkPlot = Context::Globals::GetMap()->GetPlot(pkCombatResults->GetLocation());
+    const auto* definition = pkDefender->GetDefinition();
+    const auto* promotionClass = definition ? definition->GetPromotionClass() : nullptr;
+    const bool bIgnoreDefenderEmbarked = promotionClass &&
+        std::strcmp(promotionClass, "PROMOTION_CLASS_AIR_FIGHTER") == 0;
+    FixedPoint xAttackerStrength(pkAttacker->GetCombat(true));
+    FixedPoint xDefenderStrength(pkDefender->GetCombat(bIgnoreDefenderEmbarked));
+    FixedPoint xAttackerStrengthModifier(0);
+    FixedPoint xDefenseStrengthModifier(0);
+    const FixedPoint xDefenseAntiAir(pkDefender->GetAntiAirCombat());
+    bool bDefenderCausesDamage = bIgnoreDefenderEmbarked;
+    if (!bDefenderCausesDamage && xDefenseAntiAir > FixedPoint(0)) {
+        xDefenderStrength = xDefenseAntiAir;
+        bDefenderCausesDamage = true;
+    }
+
+    auto* pInstance = Context::Globals::GetGame();
+    auto* gameEffects = pInstance->GetGameEffects();
+    auto& combatProposals = gameEffects->GetCombatProposals();
+    int iTotalDamageToAttacker = 0;
+    int iDamageToInterceptor = 0;
+    if (pkInterceptor) {
+        GameEffects::ProposedCombat combat(pkAttacker, pkInterceptor, pkPlot,
+            CombatTypes::COMBAT_AIR);
+        const auto handle = combatProposals.ProposeCombat(combat);
+        const FixedPoint xInterceptorStrength(pkInterceptor->GetCombat(false));
+        FixedPoint xInterceptorStrengthModifier(0);
+        xAttackerStrengthModifier = Rules::Combat::Get().GetAttackStrengthModifier(
+            pkAttacker, pkCombatResults->GetLocation(), pkInterceptor, CombatTypes::COMBAT_AIR,
+            handle, bAbridgedResults ? nullptr : pkCombatResults, true);
+        xInterceptorStrengthModifier = Rules::Combat::Get().GetDefenseStrengthModifier(
+            pkInterceptor, pkPlot, pkAttacker, CombatTypes::COMBAT_AIR, handle,
+            bAbridgedResults ? nullptr : pkCombatResults, MEMBER_INTERCEPTOR);
+        const int iDamageToAttackerFromInterceptor =
+            Rules::Combat::Get().CalculateUnitVsUnitDamage(xAttackerStrength,
+                xAttackerStrengthModifier, xInterceptorStrength, xInterceptorStrengthModifier,
+                bUseAverageDamage);
+        iDamageToInterceptor = Rules::Combat::Get().CalculateUnitVsUnitDamage(
+            xInterceptorStrength, xInterceptorStrengthModifier, xAttackerStrength,
+            xAttackerStrengthModifier, bUseAverageDamage);
+        iTotalDamageToAttacker += iDamageToAttackerFromInterceptor;
+        pkCombatResults->SetDamageTo(MEMBER_INTERCEPTOR, iDamageToInterceptor);
+        pkCombatResults->SetDamageFrom(MEMBER_INTERCEPTOR, iDamageToAttackerFromInterceptor);
+        pkCombatResults->SetFinalDamageTo(MEMBER_INTERCEPTOR,
+            pkInterceptor->GetDamage() + iDamageToInterceptor);
+        pkCombatResults->SetCombatStrength(MEMBER_INTERCEPTOR, xInterceptorStrength.AsInt());
+        pkCombatResults->SetStrengthModifier(MEMBER_INTERCEPTOR,
+            xInterceptorStrengthModifier.Round());
+        const bool bAttackerDefeated = iTotalDamageToAttacker >=
+            Context::Globals::GetParameters()->COMBAT_MAX_HIT_POINTS();
+        pkCombatResults->SetExperience(MEMBER_ATTACKER,
+            Rules::Combat::Get().CalculateExperienceEarned(true, pkAttacker, pkInterceptor,
+                CombatTypes::COMBAT_AIR, CombatVersusTypes::COMBAT_UNIT_VS_UNIT,
+                bAttackerDefeated, PlayerTypes::NO_PLAYER));
+        pkCombatResults->SetExperience(MEMBER_INTERCEPTOR,
+            Rules::Combat::Get().CalculateExperienceEarned(false, pkAttacker, pkInterceptor,
+                CombatTypes::COMBAT_AIR, CombatVersusTypes::COMBAT_UNIT_VS_UNIT,
+                bAttackerDefeated, PlayerTypes::NO_PLAYER));
+        combatProposals.ForgetCombat(handle);
+    }
+
+    if (pkAntiAir) {
+        GameEffects::ProposedCombat combat(pkAttacker, pkAntiAir, pkPlot,
+            CombatTypes::COMBAT_AIR);
+        const auto handle = combatProposals.ProposeCombat(combat);
+        const FixedPoint xAntiAirStrength(pkAntiAir->GetAntiAirCombat());
+        FixedPoint xAntiAirStrengthModifier(0);
+        xAntiAirStrengthModifier = Rules::Combat::Get().GetAttackStrengthModifier(
+            pkAttacker, pkCombatResults->GetLocation(), pkAntiAir, CombatTypes::COMBAT_AIR,
+            handle, bAbridgedResults ? nullptr : pkCombatResults, true);
+        xAttackerStrengthModifier = xAntiAirStrengthModifier;
+        const auto xDefenseAntiAirModifier = Rules::Combat::Get().GetDefenseStrengthModifier(
+            pkAntiAir, pkPlot, pkAttacker, CombatTypes::COMBAT_AIR, handle,
+            bAbridgedResults ? nullptr : pkCombatResults, MEMBER_ANTI_AIR);
+        const int iDamageToAttackerFromAA = Rules::Combat::Get().CalculateUnitVsUnitDamage(
+            xAttackerStrength, xAttackerStrengthModifier, xAntiAirStrength,
+            xDefenseAntiAirModifier, bUseAverageDamage);
+        iTotalDamageToAttacker += iDamageToAttackerFromAA;
+        if (!bAbridgedResults) {
+            const int iPercentDamaged = (pkAttacker->GetDamage() + iTotalDamageToAttacker) * 100 /
+                Context::Globals::GetParameters()->COMBAT_MAX_HIT_POINTS();
+            const auto xDamagePenalty = Rules::Combat::Get().GetStrengthReductionForDamage(
+                iPercentDamaged,
+                pkAttacker->GetCombatModifiers().GetStrengthReductionForDamageModifier(), -1,
+                pkCombatResults);
+            FixedPoint xInterceptorDamagePenalty(0);
+            auto szString = Localization::Lookup("LOC_COMBAT_PREVIEW_DAMAGE_FROM_ANTI_AIR");
+            szString << (xDamagePenalty - xInterceptorDamagePenalty).Round();
+            pkCombatResults->AddPreviewText(MEMBER_ATTACKER, Member::ANTI_AIR, szString);
+        }
+        pkCombatResults->SetDamageFrom(MEMBER_ANTI_AIR, iDamageToAttackerFromAA);
+        pkCombatResults->SetCombatStrength(MEMBER_ANTI_AIR, xAntiAirStrength.AsInt());
+        pkCombatResults->SetStrengthModifier(MEMBER_ANTI_AIR,
+            xAntiAirStrengthModifier.Round());
+        if (pkAntiAir->GetCombat(false) > 0) {
+            pkCombatResults->SetExperience(MEMBER_DEFENDER,
+                Rules::Combat::Get().CalculateExperienceEarned(false, pkAttacker, pkAntiAir,
+                    CombatTypes::COMBAT_AIR, CombatVersusTypes::COMBAT_UNIT_VS_UNIT, false,
+                    PlayerTypes::NO_PLAYER));
+        }
+        combatProposals.ForgetCombat(handle);
+    }
+
+    CombatTypes eCombat = CombatTypes::COMBAT_AIR;
+    if (pkDefender->GetDomain() != DomainTypes::DOMAIN_SEA) {
+        const int iRangedStrength = pkAttacker->GetRangedCombat();
+        const int iBombardStrength = pkAttacker->GetBombardCombat();
+        if (iRangedStrength > iBombardStrength) {
+            xAttackerStrength = iRangedStrength;
+            eCombat = CombatTypes::COMBAT_RANGED;
+        } else if (iBombardStrength > iRangedStrength) {
+            xAttackerStrength = iBombardStrength;
+            eCombat = CombatTypes::COMBAT_BOMBARD;
+        }
+    }
+    GameEffects::ProposedCombat combat(pkAttacker, pkDefender, pkPlot, eCombat);
+    const auto handle = combatProposals.ProposeCombat(combat);
+    if (!pkAttacker->GetCombatModifiers().IsNoReductionForDamage() && iTotalDamageToAttacker > 0) {
+        const int iPercentDamaged = (pkAttacker->GetDamage() + iTotalDamageToAttacker) * 100 /
+            Context::Globals::GetParameters()->COMBAT_MAX_HIT_POINTS();
+        xAttackerStrengthModifier -= Rules::Combat::Get().GetStrengthReductionForDamage(
+            iPercentDamaged,
+            pkAttacker->GetCombatModifiers().GetStrengthReductionForDamageModifier(), -1,
+            nullptr);
+    }
+    xAttackerStrengthModifier += Rules::Combat::Get().GetAttackStrengthModifier(pkAttacker,
+        pkCombatResults->GetLocation(), pkDefender, eCombat, handle,
+        bAbridgedResults ? nullptr : pkCombatResults, true);
+    xDefenseStrengthModifier = Rules::Combat::Get().GetDefenseStrengthModifier(pkDefender,
+        pkPlot, pkAttacker, eCombat, handle, bAbridgedResults ? nullptr : pkCombatResults,
+        MEMBER_DEFENDER);
+    combatProposals.ForgetCombat(handle);
+
+    const int iDamageToDefender = Rules::Combat::Get().CalculateUnitVsUnitDamage(
+        xDefenderStrength, xDefenseStrengthModifier, xAttackerStrength,
+        xAttackerStrengthModifier, bUseAverageDamage);
+    const int iTotalDamageToDefender = pkDefender->GetDamage() + iDamageToDefender;
+    if (bDefenderCausesDamage) {
+        const int iDamageFromDefender = Rules::Combat::Get().CalculateUnitVsUnitDamage(
+            xAttackerStrength, xAttackerStrengthModifier, xDefenderStrength,
+            xDefenseStrengthModifier, bUseAverageDamage);
+        iTotalDamageToAttacker += iDamageFromDefender;
+        pkCombatResults->SetDamageFrom(MEMBER_DEFENDER, iDamageFromDefender);
+    }
+    pkCombatResults->SetType(eCombat);
+    pkCombatResults->SetDamageTo(MEMBER_DEFENDER, iDamageToDefender);
+    pkCombatResults->SetFinalDamageTo(MEMBER_DEFENDER, iTotalDamageToDefender);
+    pkCombatResults->SetDamageTo(MEMBER_ATTACKER, iTotalDamageToAttacker);
+    pkCombatResults->SetFinalDamageTo(MEMBER_ATTACKER,
+        pkAttacker->GetDamage() + iTotalDamageToAttacker);
+    pkCombatResults->SetCombatStrength(MEMBER_ATTACKER, xAttackerStrength.AsInt());
+    pkCombatResults->SetCombatStrength(MEMBER_DEFENDER, xDefenderStrength.AsInt());
+    pkCombatResults->SetStrengthModifier(MEMBER_ATTACKER, xAttackerStrengthModifier.Round());
+    pkCombatResults->SetStrengthModifier(MEMBER_DEFENDER, xDefenseStrengthModifier.Round());
+    pkCombatResults->SetMaxHitPoints(MEMBER_ATTACKER, pkAttacker->GetMaxDamage());
+    pkCombatResults->SetMaxHitPoints(MEMBER_DEFENDER, pkDefender->GetMaxDamage());
+    pkCombatResults->SetExperience(MEMBER_DEFENDER,
+        Rules::Combat::Get().CalculateExperienceEarned(false, pkAttacker, pkDefender, eCombat,
+            CombatVersusTypes::COMBAT_UNIT_VS_UNIT, false, PlayerTypes::NO_PLAYER));
+    const bool bDefeated = iTotalDamageToDefender >=
+        Context::Globals::GetParameters()->COMBAT_MAX_HIT_POINTS();
+    pkCombatResults->SetExperience(MEMBER_ATTACKER,
+        Rules::Combat::Get().CalculateExperienceEarned(true, pkAttacker, pkDefender, eCombat,
+            CombatVersusTypes::COMBAT_UNIT_VS_UNIT, bDefeated, PlayerTypes::NO_PLAYER));
+    pkCombatResults->SetAttackerAdvances(false);
+    pkCombatResults->SetDefenderRetaliates(eCombat == CombatTypes::COMBAT_AIR);
     return true;
 }
 
