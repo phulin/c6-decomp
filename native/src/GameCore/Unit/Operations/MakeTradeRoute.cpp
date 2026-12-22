@@ -10,8 +10,32 @@
 #include "GameCore/Unit/Operations/ProcessingData.hpp"
 #include "GameCore/Unit/Operations/Request.hpp"
 #include "GameCore/Unit/Operations/StartData.hpp"
+#include "GameCore/City/CManager.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/City/IInstance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/UnitReference.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/OperationResultsTypes.hpp"
+#include "GameCore/Player/UnitID.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/SharedParameters/SingleLocation.hpp"
+#include "GameCore/Trade/Edge.hpp"
+#include "GameCore/Trade/Graph.hpp"
+#include "GameCore/Trade/Manager.hpp"
+#include "GameCore/Trade/Movement.hpp"
+#include "GameCore/Types/Functions.hpp"
+#include "Types/LinearAlloc/DefaultInline.inl"
+#include "Types/Vector.inl"
+#include "Serialization/FieldStreams.inl"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include "Serialization/Functions.hpp"
 
 // Linux XP2 RVA 0x2da0920
 bool GameCore::Unit::Operations::MakeTradeRoute::CanBeInterrupted() const {
@@ -20,6 +44,8 @@ bool GameCore::Unit::Operations::MakeTradeRoute::CanBeInterrupted() const {
 #include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Operations {
+
+static const int CurrentVersion = 1;
 
 // Linux XP2 RVA 0x2da0420
 void MakeTradeRoute::Register() {
@@ -62,11 +88,6 @@ SharedParameters::InstanceRef MakeTradeRoute::MakeParameters() const {
         308, 51, 0) ClassParameters());
 }
 
-// Linux XP2 RVA 0x2da1090
-ResourceTypes MakeTradeRoute::ClassParameters::GetResource() const {
-    return eResource;
-}
-
 // Linux XP2 RVA 0x2da10c0
 void MakeTradeRoute::ClassParameters::SetResource(ResourceTypes eRes) {
     eResource = eRes;
@@ -83,6 +104,187 @@ MakeTradeRoute::ClassParameters * MakeTradeRoute::EditParameters(SharedParameter
 // Linux XP2 RVA 0x2da11d0
 const MakeTradeRoute::ClassParameters * MakeTradeRoute::GetParameters(const SharedParameters::Instance * pkParameters) const {
     return static_cast<const ClassParameters *>(pkParameters);
+}
+
+// Linux XP2 RVA 0x2da04c0
+bool MakeTradeRoute::ClassParameters::Write(Serialization::OStream & saveTo) const {
+    saveTo << CurrentVersion;
+    saveTo << uiModifiers;
+    saveTo << kLocation0;
+    saveTo << kLocation1;
+    saveTo << eResource;
+    return true;
+}
+
+// Linux XP2 RVA 0x2da0520
+bool MakeTradeRoute::ClassParameters::Read(Serialization::IStream & loadFrom) {
+    int version;
+    loadFrom >> version;
+    loadFrom >> uiModifiers;
+    loadFrom >> kLocation0;
+    loadFrom >> kLocation1;
+    loadFrom >> eResource;
+    return true;
+}
+
+// Linux XP2 RVA 0x2da0580
+bool MakeTradeRoute::ClassParameters::Read(const Data::TypedVariantMap & kParameters) {
+    SharedParameters::SingleLocation::Read(kParameters, 0x53777b05u, 0x4a6c4a44u, &kLocation0);
+    SharedParameters::SingleLocation::Read(kParameters, 0x24704b93u, 0x3d6b7ad2u, &kLocation1);
+    const auto * resource = kParameters.FindVariant(0xf6ddb036u);
+    if (resource)
+        eResource = ::GameCore::Types::GetIndex(static_cast<ResourceTypes>(resource->GetValue().m_iValue));
+    else
+        eResource = static_cast<ResourceTypes>(-1);
+    return true;
+}
+
+// Linux XP2 RVA 0x2da06a0
+bool MakeTradeRoute::CanStart(const Unit::Instance * pkUnit, const Operation & kRequest,
+    const Map::Plot::Instance *, bool bIsExclusionTest, ResultsType * pkResults) const {
+    const Definition::UnitReference pkUnitInfo = Definitions::GetUnitDefinitions().At(
+        static_cast<uint32>(pkUnit->GetType()));
+    if (!pkUnitInfo || !pkUnitInfo->IsMakeTradeRoute()) return false;
+
+    if (pkUnit->GetOperationQueue().GetSize() != 0) {
+        if (pkUnit->GetOperationQueue().GetAt(0) != &kRequest &&
+            pkUnit->GetOperationQueue().GetAt(0)->eOperation == GetOperationType()) return false;
+    }
+
+    bool bCanStart = pkUnit->CanMove();
+    if (bCanStart && !bIsExclusionTest) {
+        ::GameCore::Trade::Manager & kTradeManager = ::GameCore::Trade::Manager::Edit();
+        PlotCoord kTargetLocation;
+        if (kRequest.pkParameters)
+            kTargetLocation = GetParameters(kRequest.pkParameters.get())->AsLocation();
+        if (kTargetLocation.IsValid()) {
+            const City::Instance * pOriginCity = City::CManager::GetCityAt(pkUnit->GetLocation());
+            const City::Instance * pDestinationCity = City::CManager::GetCityAt(kTargetLocation);
+            ResourceTypes eResourceAttachment =
+                GetParameters(kRequest.pkParameters.get())->GetResource();
+            bCanStart = false;
+            if (pOriginCity && pDestinationCity) {
+                bCanStart = true;
+                if (!kTradeManager.CanStartRouteWithResource(pOriginCity->GetComponentID(),
+                        pDestinationCity->GetComponentID(), eResourceAttachment))
+                    bCanStart = false;
+            }
+        } else {
+            OperationResultsTypes eResultsHint = pkResults
+                ? static_cast<OperationResultsTypes>(static_cast<uint>(pkResults->GetVariant(0x3ba54863u)))
+                : OperationResultsTypes::OPERATION_RESULTS_NO_TARGETS;
+            if (eResultsHint == OperationResultsTypes::OPERATION_RESULTS_NO_TARGETS) {
+                bCanStart = kTradeManager.FindPotentialRouteDestinations(*pkUnit, nullptr);
+            } else {
+                ::GameCore::Trade::PlotIndexFixedArray aTradePlots;
+                if (kTradeManager.FindPotentialRouteDestinations(*pkUnit, &aTradePlots)) {
+                    if (aTradePlots.size() != 0)
+                        pkResults->SetVariant(0x7341ab55u, &aTradePlots.front(), aTradePlots.size());
+                    bCanStart = true;
+                } else {
+                    bCanStart = false;
+                }
+            }
+        }
+    }
+    return bCanStart;
+}
+
+// Linux XP2 RVA 0x2da0930
+void MakeTradeRoute::Start(Unit::Instance * pkUnit, const Node & kNode, StartData & kCallerData) {
+    auto * originCity = City::CManager::EditCityAt(pkUnit->GetLocation());
+    auto * destinationCity = City::CManager::EditCityAt(
+        GetParameters(kNode.pkParameters.get())->AsLocation());
+    if (!originCity || !destinationCity) return;
+
+    const auto resource = GetParameters(kNode.pkParameters.get())->GetResource();
+    ::GameCore::Trade::Manager::Edit().StartRoute(*pkUnit, originCity->GetComponentID(),
+        destinationCity->GetComponentID(), resource);
+
+    if (Context::Globals::ObserverCanSeePlayer(pkUnit->GetOwner()))
+        Reporting::Event::Send(Reporting::Event::Type(0xb6b48d9cu), pkUnit->GetX(), pkUnit->GetY());
+
+    Reporting::Event::Send(Reporting::Event::Type(0x3d4006f2u, GetHash()), pkUnit->GetComponentID(), 0);
+    if (Context::Globals::GetLocalPlayerVisibility().IsVisible(pkUnit->GetLocation()))
+        Reporting::Event::Send(Reporting::Event::Type(0x981a9186u, 0x68e80f6cu), pkUnit->GetComponentID());
+    kCallerData.bAction = true;
+}
+
+// Linux XP2 RVA 0x2da0ae0
+bool MakeTradeRoute::Update(Unit::Instance * pkUnit, const Node & kNode, ProcessingData &) {
+    const auto destination = GetParameters(kNode.pkParameters.get())->AsLocation1();
+    if (!destination.IsValid()) return false;
+
+    auto * destinationCity = City::CManager::EditCityAt(destination);
+    if (!destinationCity) return false;
+    const auto origin = GetParameters(kNode.pkParameters.get())->AsLocation0();
+    auto * originCity = City::CManager::EditCityAt(origin);
+    if (!originCity) return false;
+
+    auto * formation = pkUnit->EditFormation();
+    if (!formation) return false;
+    auto & graph = ::GameCore::Trade::Manager::Edit().m_kGraph;
+    auto * edge = graph.EditEdge(destinationCity->GetComponentID(), originCity->GetComponentID());
+    if (!edge) return false;
+
+    const int nextPlot = edge->AdvancePathToNextPlot();
+    auto * plot = Context::Globals::GetMap()->GetPlot(nextPlot);
+    if (!plot) return false;
+    if (!plot->GetLocation().IsValid()) return false;
+    ::GameCore::Trade::Movement::MoveTo(formation, plot->GetLocation());
+    return false;
+}
+
+// Linux XP2 RVA 0x2da0c30
+bool MakeTradeRoute::CheckComplete(Unit::Instance * pkUnit, const Node & kNode, ProcessingData & kCallerData) {
+    PlotCoord kOriginLocation = GetParameters(kNode.pkParameters.get())->AsLocation1();
+    if (!kOriginLocation.IsValid()) {
+        kCallerData.bDone = true;
+        return false;
+    }
+
+    City::Instance * pkOriginCity = City::CManager::EditCityAt(kOriginLocation);
+    City::Instance * pkDestinationCity = City::CManager::EditCityAt(
+        GetParameters(kNode.pkParameters.get())->AsLocation0());
+    if (!pkOriginCity || !pkDestinationCity) {
+        kCallerData.bDone = true;
+        return false;
+    }
+
+    ::GameCore::Trade::Manager & kTradeManager = ::GameCore::Trade::Manager::Edit();
+    if (kTradeManager.HasOutgoingRoute(pkOriginCity->GetComponentID(),
+            pkDestinationCity->GetComponentID(), pkUnit->GetComponentID())) {
+        if (!(pkUnit->GetLocation() == kOriginLocation)) return false;
+
+        int iStartTurn = kNode.iPushTurn;
+        int iCurrentTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+        if (iCurrentTurn < kTradeManager.GetEarliestEndTurnForRoute(iStartTurn)) return false;
+        kTradeManager.ExpireRoute(pkOriginCity->GetComponentID(), pkDestinationCity->GetComponentID());
+    }
+    kCallerData.bDone = true;
+    return false;
+}
+
+// Linux XP2 RVA 0x2da0da0
+bool MakeTradeRoute::Deactivate(Unit::Instance * pkUnit, const Node & kNode) {
+    auto * originCity = City::CManager::EditCityAt(
+        GetParameters(kNode.pkParameters.get())->AsLocation1());
+    auto * destinationCity = City::CManager::EditCityAt(
+        GetParameters(kNode.pkParameters.get())->AsLocation0());
+
+    if (originCity && destinationCity) {
+        auto & trade = ::GameCore::Trade::Manager::Edit();
+        if (trade.HasOutgoingRoute(originCity->GetComponentID(), destinationCity->GetComponentID(),
+                pkUnit->GetComponentID()))
+            trade.CancelRoute(originCity->GetComponentID(), destinationCity->GetComponentID());
+    }
+    if (pkUnit) pkUnit->FinishMoves();
+    return BaseHandler::Deactivate(pkUnit, kNode);
+}
+
+// Linux XP2 RVA 0x2da1090
+ResourceTypes MakeTradeRoute::ClassParameters::GetResource() const {
+    return eResource;
 }
 
 } // namespace GameCore::Unit::Operations
