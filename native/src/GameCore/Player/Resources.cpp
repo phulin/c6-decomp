@@ -247,7 +247,8 @@ void Resources::GetUnitResourceDemandsPerTurn(::Types::Vector<int, ::Types::Line
 void Resources::GetPowerResourceDemandsPerTurn(::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> > & amounts) const {
     amounts.clear();
     amounts.resize(GameCore::Definitions::GetResourceDefinitions().GetCount(), 0);
-    (void)m_pPlayer->GetID();
+    const GameCore::PlayerTypes ePlayer = m_pPlayer->GetID();
+    (void)ePlayer;
     for (const auto * const pkResourceInfo : GameCore::Definitions::GetResourceDefinitions()) {
         const ResourceTypes resource = static_cast<ResourceTypes>(pkResourceInfo->GetCollectionIndex());
         amounts[static_cast<int>(resource)] = m_aPowerResourceDemandPerTurn.get()[static_cast<int>(resource)].AsInt();
@@ -276,7 +277,7 @@ void Resources::GetCityStateResourcesPerTurn(::Types::Vector<int, ::Types::Linea
             const ResourceTypes resource = static_cast<ResourceTypes>(pkResourceInfo->GetCollectionIndex());
             const int iAmount = minorCiv->GetResources().GetResourceAccumulationPerTurn(resource).AsInt();
             amounts[static_cast<int>(resource)] += iAmount;
-            if (minorCiv->GetInfluence().GetCopyStrategicsCount(GetPlayer().GetID()) > 0)
+            if (minorCiv->GetInfluence().GetCopyStrategicsCount(m_pPlayer->GetID()) > 0)
                 amounts[static_cast<int>(resource)] += iAmount;
         }
     }
@@ -449,7 +450,7 @@ void Resources::RevealResourceOnVisibleTiles(ResourceTypes resource) {
 
         GameCore::Game::Instance * const pkGame = GameCore::Context::Globals::GetGame();
         pkGame->GetSignals().OnPlayerResourcesPlotVisibilityChanged.Dispatch(m_pPlayer.edit(), resource, pkPlot);
-        if (pkPlot->GetOwner() != m_pPlayer->GetID()) continue;
+        if (m_pPlayer->GetID() != pkPlot->GetOwner()) continue;
         const auto * const resourceInfo = GameCore::Definitions::GetResourceDefinitions().At(static_cast<uint>(resource));
         if (resourceInfo == nullptr) continue;
         Localization::String szMessage = Localization::Lookup("LOC_NOTIFICATION_DISCOVER_RESOURCE_MESSAGE");
@@ -466,10 +467,10 @@ void Resources::ChangeResourceAmount(ResourceTypes resource, ResourceOwnershipTy
     const int kind = static_cast<int>(ownership);
     if (index < 0) return;
     if (static_cast<uint>(index) >= m_aResourceOwnership.get().size() || static_cast<uint>(kind) > 2) return;
-    (void)GetPlayer().GetID();
+    (void)m_pPlayer->GetID();
     const auto * const pkResourceInfo = GameCore::Definitions::GetResourceDefinitions().At(static_cast<uint>(index));
     if (pkResourceInfo == nullptr) return;
-    const auto * const pkConsumption = GameCore::Definitions::GetResource_ConsumptionDefinitions().Find(pkResourceInfo->GetTypeHash());
+    const auto * const pkConsumption = GameCore::Definitions::GetResource_ConsumptionDefinitions().Find(pkResourceInfo->GetResourceTypeHash());
     const bool bAccumulatedResource = pkConsumption != nullptr && pkConsumption->IsAccumulate();
     if ((kind == 1 || kind == 2) && bAccumulatedResource) return;
     int & iCurrentAmount = m_aResourceOwnership.edit()[index][kind];
@@ -478,7 +479,8 @@ void Resources::ChangeResourceAmount(ResourceTypes resource, ResourceOwnershipTy
     GameCore::Game::Instance * const pkGame = GameCore::Context::Globals::GetGame();
     if (pkGame != nullptr) {
         if (!pkGame->IsUninitializing()) AllocateLuxuries();
-        pkGame->GetSignals().OnPlayerResourcesChanged.Dispatch(m_pPlayer.edit(), resource, ownership, amount);
+        GameCore::Game::Signals & kGameSignals = pkGame->GetSignals();
+        kGameSignals.OnPlayerResourcesChanged.Dispatch(m_pPlayer.edit(), resource, ownership, amount);
     }
     GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x1153df52), static_cast<int>(m_pPlayer->GetID()), index);
 }
@@ -531,15 +533,15 @@ void Resources::CheckNotifications() {
         const ResourceTypes resource = static_cast<ResourceTypes>(resourceInfo->GetCollectionIndex());
         (void)IsObsolete(resource);
         const FixedPoint demand = GetUnitResourceDemandPerTurn(resource) + GetPowerResourceDemandPerTurn(resource);
-        if (GetResourceAccumulationPerTurn(resource) >= FixedPoint(demand.AsInt())) continue;
-
-        GameCore::Interfaces::IScriptSystem1 * const scriptSystem = GameCore::Context::Globals::GetScriptSystem();
-        GameCore::Interfaces::IScriptSystemArgs1 * const args = scriptSystem->CreateArgs();
-        args->Push(static_cast<int>(m_pPlayer->GetID()));
-        args->Push(static_cast<int>(resource));
-        bool result = false;
-        GameCore::Lua::Utility::CallHook(scriptSystem, "AdvisorNegativeResourceRate", args, result);
-        scriptSystem->DestroyArgs(args);
+        if (GetResourceAccumulationPerTurn(resource) < FixedPoint(demand.AsInt())) {
+            GameCore::Interfaces::IScriptSystem1 * const pScriptSystem = GameCore::Context::Globals::GetScriptSystem();
+            GameCore::Interfaces::IScriptSystemArgs1 * const pArgs = pScriptSystem->CreateArgs();
+            pArgs->Push(static_cast<int>(m_pPlayer->GetID()));
+            pArgs->Push(static_cast<int>(resource));
+            bool bSuccess;
+            GameCore::Lua::Utility::CallHook(pScriptSystem, "AdvisorNegativeResourceRate", pArgs, bSuccess);
+            pScriptSystem->DestroyArgs(pArgs);
+        }
     }
 }
 
@@ -951,16 +953,21 @@ void Resources::OnImprovementConstructed(GameCore::Map::Plot::Instance * plot, c
 // Linux XP2 RVA 0x2b708c0
 void Resources::HandleResourceChangeOnTile(const GameCore::Map::Plot::Instance * plot, ResourceTypes oldResource, ResourceTypes newResource) {
     if (plot == nullptr || oldResource == newResource || (oldResource != ResourceTypes(-1) && newResource != ResourceTypes(-1))) return;
-    const bool adding = oldResource == ResourceTypes(-1);
-    const ResourceTypes resource = adding ? newResource : oldResource;
-    if (resource == ResourceTypes(-1)) return;
-    const auto * const pkResourceInfo = GameCore::Definitions::GetResourceDefinitions().Find(static_cast<uint>(resource));
-    if (pkResourceInfo == nullptr) return;
-    const auto * const pkConsumption = GameCore::Definitions::GetResource_ConsumptionDefinitions().Find(pkResourceInfo->GetResourceTypeHash());
-    if (pkConsumption != nullptr && pkConsumption->IsAccumulate()) return;
-    int amount = plot->GetResourceCount();
-    if (!adding) amount = -amount;
-    ChangeResourceAmount(resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, amount);
+    if (oldResource == ResourceTypes(-1) && newResource != ResourceTypes(-1)) {
+        const auto * const pkResourceInfo = GameCore::Definitions::GetResourceDefinitions().Find(static_cast<uint>(newResource));
+        if (pkResourceInfo == nullptr) return;
+        const auto * const pkConsumption = GameCore::Definitions::GetResource_ConsumptionDefinitions().Find(pkResourceInfo->GetResourceTypeHash());
+        if (pkConsumption != nullptr && pkConsumption->IsAccumulate()) return;
+        ChangeResourceAmount(newResource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, plot->GetResourceCount());
+        return;
+    }
+    if (oldResource != ResourceTypes(-1) && newResource == ResourceTypes(-1)) {
+        const auto * const pkResourceInfo = GameCore::Definitions::GetResourceDefinitions().Find(static_cast<uint>(oldResource));
+        if (pkResourceInfo == nullptr) return;
+        const auto * const pkConsumption = GameCore::Definitions::GetResource_ConsumptionDefinitions().Find(pkResourceInfo->GetResourceTypeHash());
+        if (pkConsumption != nullptr && pkConsumption->IsAccumulate()) return;
+        ChangeResourceAmount(oldResource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, -plot->GetResourceCount());
+    }
 }
 
 // Linux XP2 RVA 0x2b709c0
@@ -1098,10 +1105,9 @@ void Resources::OnPlayerCivicCulturevated(GameCore::Player::Instance * pkPlayer,
 // Linux XP2 RVA 0x2b707b0
 void Resources::OnResourceTraded(ResourceTypes resource, const GameCore::Player::CityID & fromCity, const GameCore::Player::CityID & toCity) {
     if (resource == ResourceTypes(-1)) return;
-    const GameCore::PlayerTypes player = GetPlayer().GetID();
-    if (fromCity.GetOwner() == player)
+    if (fromCity.GetOwner() == GetPlayer().GetID())
         ChangeResourceAmount(resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, -1);
-    if (toCity.GetOwner() == player)
+    if (toCity.GetOwner() == GetPlayer().GetID())
         ChangeResourceAmount(resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, 1);
 }
 
