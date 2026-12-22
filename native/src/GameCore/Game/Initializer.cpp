@@ -92,6 +92,9 @@
 #include "GameCore/Utilities/WeightedVector.hpp"
 #include "GameCore/WorldBuilder/Manager.hpp"
 #include "GameCore/WorldBuilder/Player/Serializer.hpp"
+#include "ASL/StdLib/Sort.inl"
+#include "MSVC2012.hpp"
+#include "MSVC2012.inl"
 #include "Path/FixedBuffer.hpp"
 #include "String/BufferIOPath.inl"
 #include "String/Functions.hpp"
@@ -100,10 +103,15 @@
 #include "fastdelegate/MakeDelegate.inl"
 
 #include <algorithm>
+#include <iterator>
 #include <memory>
 #include <string>
 #include <tuple>
 #include <vector>
+
+namespace Platform {
+int strcmp(const char*, const char*);
+}
 
 namespace GameCore::Configuration::Game {
 extern Data::VariantKey Key_StartTurn;
@@ -129,6 +137,19 @@ void PublishEvent(Telemetry::TagData&);
 namespace GameCore::Game {
 
 using LeaderInfoList = std::vector<std::tuple<std::string, std::string>>;
+using LeaderAliasMap = std::MSVC2012::unordered_multimap<
+    std::string, std::string, std::MSVC2012::hash<std::string>, std::equal_to<std::string>,
+    std::allocator<std::pair<const std::string, std::string>>>;
+
+static bool GetPossibleValuesForPlayer(GameCore::Configuration::Player::Instance&, LeaderInfoList&);
+static bool ResolveRandomLeaderForPlayerFromCustomPool(
+    unsigned int, GameCore::Configuration::Game::Instance&, const LeaderInfoList&,
+    GameCore::LeaderRandomPoolTypes);
+static bool PickRandomLeader_DistinctCivilization(
+    GameCore::Configuration::Game::Instance&, const LeaderInfoList&, unsigned int&);
+static bool PickRandomLeader_DistinctLeader(
+    GameCore::Configuration::Game::Instance&, const LeaderInfoList&, unsigned int&);
+static void PickRandomLeader(const LeaderInfoList&, unsigned int&);
 
 // Linux XP2 RVA 0x29f8870
 static void GetAllPossibleLeaders(GameCore::Configuration::Game::Instance&, LeaderInfoList& leaders) {
@@ -150,19 +171,52 @@ static bool ResolveRandomLeaderForPlayer(unsigned int ePlayer,
                                   const LeaderInfoList& leaders) {
     GameCore::Configuration::Player::Instance& player = kConfig.EditPlayerConfiguration(ePlayer);
     if (!player.IsMajor()) return true;
+
+    GameCore::Interfaces::ILogFile1* log = GameCore::Context::Globals::GetLogFile();
+    if (log) log->Message("Resolving random leader for player %i", ePlayer);
+
+    const GameCore::LeaderRandomPoolTypes poolID = player.GetLeaderRandomPoolID();
+    if (poolID != GameCore::LeaderRandomPoolTypes::LEADER_RANDOM_POOL_DEFAULT &&
+        ResolveRandomLeaderForPlayerFromCustomPool(ePlayer, kConfig, leaders, poolID)) return true;
+
     const GameCore::LeaderTypes eLeader = player.GetLeaderTypeID();
     if (eLeader != static_cast<GameCore::LeaderTypes>(-1) &&
-        eLeader != static_cast<GameCore::LeaderTypes>(0x193ce2ac)) return true;
-    if (leaders.empty()) return false;
+        eLeader != static_cast<GameCore::LeaderTypes>(0x193ce2ac)) {
+        if (log) log->Message("Player already has a leader selected, skipping!");
+        return true;
+    }
 
-    const unsigned int iIndex = static_cast<unsigned int>(
-        GameCore::Context::Globals::GetGame()->GetRandNum(static_cast<unsigned short>(leaders.size()),
-                                                          "Random Leader"));
-    const auto& leader = std::get<0>(leaders[iIndex]);
-    const auto& civilization = std::get<1>(leaders[iIndex]);
+    LeaderInfoList values;
+    if (!GetPossibleValuesForPlayer(player, values)) {
+        if (log) log->Message("Player did not include player-specific set of leaders, using all available");
+        values = leaders;
+    }
+    if (values.empty()) {
+        if (log) log->Message("There are no available possible values, using all available.");
+        values = leaders;
+    }
+
+    // Linux XP2 RVA 0x29fab90
+    auto formatLeader = [](const std::tuple<std::string, std::string>& leader) {
+        return std::get<1>(leader) + "::" + std::get<0>(leader);
+    };
+    std::stringstream str;
+    std::transform(values.begin(), values.end(), std::ostream_iterator<std::string>(str, ", "),
+                   formatLeader);
+    const std::string possibleValues = str.str();
+    if (log) log->Message("Possible Values: %s", possibleValues.c_str());
+
+    unsigned int iIndex = 0;
+    if (!PickRandomLeader_DistinctCivilization(kConfig, values, iIndex) &&
+        !PickRandomLeader_DistinctLeader(kConfig, values, iIndex))
+        PickRandomLeader(values, iIndex);
+
+    const auto& leader = std::get<0>(values[iIndex]);
+    const auto& civilization = std::get<1>(values[iIndex]);
     player.SetLeaderTypeName(leader.c_str());
     player.SetCivilizationTypeName(civilization.c_str());
     player.SetCivilizationDefaults();
+    if (log) log->Message("Player %i is now using leader %s.", ePlayer, leader.c_str());
     return true;
 }
 
@@ -176,6 +230,358 @@ static const char* GetSlotTypeName(GameCore::SlotStatus eStatus) {
     case GameCore::SlotStatus::SS_OBSERVER: return "Observer";
     default: return "Unknown";
     }
+}
+
+// Linux XP2 RVA 0x29f94e0
+static bool GetPossibleValuesForPlayer(GameCore::Configuration::Player::Instance& kPlayerConfig,
+                                       LeaderInfoList& values) {
+    const unsigned int key = Data::VariantManager::DefaultKeyCreator("LEADER_VALUES");
+    const Data::TypedVariant* leaderValues =
+        kPlayerConfig.GetValues().FindVariant(key);
+    if (!leaderValues) return false;
+
+    Database::IDatabaseConnection1* pConnection =
+        GameCore::Context::Globals::GetContext()->GetGameplayDatabase();
+    if (!pConnection) return false;
+    Database::QueryPtr query(pConnection->Query(
+        "SELECT CivilizationType from CivilizationLeaders where LeaderType = ? ORDER BY rowid", -1));
+    if (!query) return false;
+
+    const char* text = *leaderValues;
+    if (!text) return false;
+    std::string leaderList(text);
+    std::vector<std::string> leaders;
+    std::size_t begin = 0;
+    for (;;) {
+        const std::size_t end = leaderList.find(",", begin);
+        std::string substring = leaderList.substr(begin, end - begin);
+        leaders.push_back(std::move(substring));
+        if (end == std::string::npos) break;
+        begin = end + 1;
+    }
+
+    // Linux XP2 RVA 0x29faa40
+    auto getLeaderName = [](const std::string& value) {
+        if (value.find_last_of("::") == std::string::npos) return value;
+        return value.substr(value.find_last_of("::") + 1);
+    };
+    std::transform(leaders.begin(), leaders.end(), leaders.begin(), getLeaderName);
+
+    for (const std::string& leader : leaders) {
+        query->BindText(1, leader.c_str(), -1);
+        while (query->Step()) {
+            const char* civilization = query->GetText(0);
+            if (civilization) values.emplace_back(leader, civilization);
+        }
+        query->Reset();
+    }
+    return true;
+}
+
+static bool LeaderInUse(GameCore::Configuration::Game::Instance& kConfig,
+                        const std::string& candidate, const LeaderAliasMap& aliases,
+                        GameCore::Interfaces::ILogFile1* log) {
+    const auto range = aliases.equal_range(candidate);
+    for (GameCore::PlayerTypes id : kConfig.GetParticipantsIDs()) {
+        const GameCore::Configuration::Player::Instance& player =
+            kConfig.GetPlayerConfiguration(static_cast<uint>(id));
+        const char* leader = player.GetLeaderTypeName(false);
+        if (!leader) continue;
+        if (candidate.compare(leader) == 0) {
+            if (log) log->Message("Leader already used: Player %i - %s", id, leader);
+            return true;
+        }
+        for (LeaderAliasMap::const_iterator it = range.first; it != range.second; ++it) {
+            if (it->second.compare(leader) == 0) {
+                if (log) log->Message("Leader already used: Player %i - %s (alias for %s)",
+                                      id, leader, candidate.c_str());
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+static bool CivilizationInUse(GameCore::Configuration::Game::Instance& kConfig,
+                              const std::string& candidate, const LeaderAliasMap& aliases,
+                              GameCore::Interfaces::ILogFile1* log) {
+    const auto range = aliases.equal_range(candidate);
+    Database::IDatabaseConnection1* pConnection =
+        GameCore::Context::Globals::GetContext()->GetGameplayDatabase();
+    Database::QueryPtr query(pConnection ? pConnection->Query(
+        "SELECT CivilizationType from CivilizationLeaders where LeaderType = ? ORDER BY rowid", -1)
+        : nullptr);
+    for (GameCore::PlayerTypes id : kConfig.GetParticipantsIDs()) {
+        const GameCore::Configuration::Player::Instance& player =
+            kConfig.GetPlayerConfiguration(static_cast<uint>(id));
+        const char* civilization = player.GetCivilizationTypeName(false);
+        if (civilization) {
+            if (candidate.compare(civilization) == 0) {
+                if (log) log->Message("Civilization already used: Player %i - %s", id, civilization);
+                return true;
+            }
+            for (LeaderAliasMap::const_iterator it = range.first; it != range.second; ++it) {
+                if (it->second.compare(civilization) == 0) {
+                    if (log) log->Message("Civilization already used: Player %i - %s (alias for %s)",
+                                          id, civilization, candidate.c_str());
+                    return true;
+                }
+            }
+        } else {
+            const char* leader = player.GetLeaderTypeName(false);
+            if (!leader || !query || !query->BindText(1, leader, -1)) continue;
+            while (query->Step()) {
+                const char* linkedCivilization = query->GetText(0);
+                if (!linkedCivilization) continue;
+                if (candidate.compare(linkedCivilization) == 0) {
+                    if (log) log->Message("Civilization already used: Player %i - %s", id,
+                                          linkedCivilization);
+                    return true;
+                }
+                for (LeaderAliasMap::const_iterator it = range.first; it != range.second; ++it) {
+                    if (it->second.compare(linkedCivilization) == 0) {
+                        if (log) log->Message("Civilization already used: Player %i - %s (alias for %s)",
+                                              id, linkedCivilization, candidate.c_str());
+                        return true;
+                    }
+                }
+            }
+            query->Reset();
+        }
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x29f9970
+static bool PickRandomLeader_DistinctCivilization(
+    GameCore::Configuration::Game::Instance& kConfig, const LeaderInfoList& leaders,
+    unsigned int& index) {
+    GameCore::Interfaces::ILogFile1* log = GameCore::Context::Globals::GetLogFile();
+    if (log) log->Message("Attempting to find a distinct civilization for the player");
+
+    std::vector<unsigned int> possibleValues;
+    possibleValues.reserve(leaders.size());
+    Database::IDatabaseConnection1* pConnection =
+        GameCore::Context::Globals::GetContext()->GetGameplayDatabase();
+    LeaderAliasMap civilizationAliases;
+    if (pConnection) {
+        Database::QueryPtr query(pConnection->Query(
+            "SELECT CivilizationType, OtherCivilizationType from DuplicateCivilizations", -1));
+        if (query) {
+            while (query->Step()) {
+                const char* civilization = query->GetText(0);
+                const char* otherCivilization = query->GetText(1);
+                if (civilization && otherCivilization) {
+                    std::string civ(civilization);
+                    std::string otherCiv(otherCivilization);
+                    civilizationAliases.emplace(civ, otherCiv);
+                    civilizationAliases.emplace(otherCiv, civ);
+                }
+            }
+        }
+    }
+    LeaderAliasMap leaderAliases;
+    if (pConnection) {
+        Database::QueryPtr query(pConnection->Query(
+            "SELECT LeaderType, OtherLeaderType from DuplicateLeaders", -1));
+        if (query) {
+            while (query->Step()) {
+                const char* leader = query->GetText(0);
+                const char* otherLeader = query->GetText(1);
+                if (leader && otherLeader) {
+                    std::string leaderName(leader);
+                    std::string otherLeaderName(otherLeader);
+                    leaderAliases.emplace(leaderName, otherLeaderName);
+                    leaderAliases.emplace(otherLeaderName, leaderName);
+                }
+            }
+        }
+    }
+
+    for (unsigned int i = 0; i < leaders.size(); ++i) {
+        const std::string& leader = std::get<0>(leaders[i]);
+        const std::string& civilization = std::get<1>(leaders[i]);
+        if (LeaderInUse(kConfig, leader, leaderAliases, log) ||
+            CivilizationInUse(kConfig, civilization, civilizationAliases, log)) continue;
+        possibleValues.push_back(i);
+    }
+    if (possibleValues.empty()) {
+        if (log) log->Message("Unable to find any unused civilizations.");
+        return false;
+    }
+
+    std::vector<std::string> civilizations;
+    civilizations.reserve(possibleValues.size());
+    // Linux XP2 RVA 0x29fb0c0
+    auto candidateCivilization = [&leaders](unsigned int i) {
+        return std::get<1>(leaders[i]);
+    };
+    std::transform(possibleValues.begin(), possibleValues.end(),
+                   std::back_inserter(civilizations), candidateCivilization);
+    ASL::StdLib::Sort::sort(civilizations.begin(), civilizations.end());
+    civilizations.erase(std::unique(civilizations.begin(), civilizations.end()), civilizations.end());
+
+    GameCore::Utilities::WeightedVector<unsigned int, 1> possibleCivilizations;
+    possibleCivilizations.reserve(static_cast<unsigned int>(civilizations.size()));
+    for (unsigned int i = 0; i < civilizations.size(); ++i)
+        possibleCivilizations.push_back(i, 1);
+    GameCore::Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
+        GameCore::Context::Globals::GetGame(), &GameCore::Game::Instance::GetRandNum);
+    const std::string chosenCivilization =
+        civilizations[possibleCivilizations.ChooseByWeight(&fcn, "Choose random civilization")];
+
+    GameCore::Utilities::WeightedVector<unsigned int, 1> shuffledValues;
+    shuffledValues.reserve(static_cast<unsigned int>(possibleValues.size()));
+    for (unsigned int i : possibleValues) {
+        if (std::get<1>(leaders[i]) == chosenCivilization) shuffledValues.push_back(i, 1);
+    }
+    index = shuffledValues.ChooseByWeight(&fcn, "Choose random civilization/leader combo");
+    return true;
+}
+
+// Linux XP2 RVA 0x29fa300
+static bool PickRandomLeader_DistinctLeader(
+    GameCore::Configuration::Game::Instance& kConfig, const LeaderInfoList& leaders,
+    unsigned int& index) {
+    LeaderAliasMap leaderAliases;
+    Database::IDatabaseConnection1* pConnection =
+        GameCore::Context::Globals::GetContext()->GetGameplayDatabase();
+    if (pConnection) {
+        Database::QueryPtr query(pConnection->Query(
+            "SELECT LeaderType, OtherLeaderType from DuplicateLeaders", -1));
+        if (query) {
+            while (query->Step()) {
+                const char* leader = query->GetText(0);
+                const char* otherLeader = query->GetText(1);
+                if (leader && otherLeader) {
+                    std::string leaderName(leader);
+                    std::string otherLeaderName(otherLeader);
+                    leaderAliases.emplace(leaderName, otherLeaderName);
+                    leaderAliases.emplace(otherLeaderName, leaderName);
+                }
+            }
+        }
+    }
+    LeaderInfoList possibleValues = leaders;
+    // Linux XP2 RVA 0x29fb280
+    const auto newEnd = std::remove_if(possibleValues.begin(), possibleValues.end(),
+        [&kConfig, &leaderAliases](const std::tuple<std::string, std::string>& leader) {
+            return LeaderInUse(kConfig, std::get<0>(leader), leaderAliases, nullptr);
+        });
+    possibleValues.erase(newEnd, possibleValues.end());
+    if (possibleValues.empty()) return false;
+
+    std::vector<std::string> possibleLeaders;
+    possibleLeaders.reserve(possibleValues.size());
+    // Linux XP2 RVA 0x29fb2a0
+    auto candidateLeader = [](const std::tuple<std::string, std::string>& leader) {
+        return std::get<0>(leader);
+    };
+    std::transform(possibleValues.begin(), possibleValues.end(),
+                   std::back_inserter(possibleLeaders), candidateLeader);
+    ASL::StdLib::Sort::sort(possibleLeaders.begin(), possibleLeaders.end());
+    possibleLeaders.erase(std::unique(possibleLeaders.begin(), possibleLeaders.end()), possibleLeaders.end());
+
+    GameCore::Utilities::WeightedVector<std::string, 1> shuffledValues;
+    for (const std::string& leader : possibleLeaders) shuffledValues.push_back(leader, 1);
+    GameCore::Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
+        GameCore::Context::Globals::GetGame(), &GameCore::Game::Instance::GetRandNum);
+    const std::string chosenLeader = shuffledValues.ChooseByWeight(&fcn, "Choose random leader");
+
+    GameCore::Utilities::WeightedVector<unsigned int, 1> matchingValues;
+    for (unsigned int i = 0; i < leaders.size(); ++i) {
+        if (std::get<0>(leaders[i]) == chosenLeader) matchingValues.push_back(i, 1);
+    }
+    index = matchingValues.ChooseByWeight(&fcn, "Choose random civilization/leader combo");
+    return true;
+}
+
+// Linux XP2 RVA 0x29fa8c0
+static void PickRandomLeader(const LeaderInfoList& leaders, unsigned int& index) {
+    GameCore::Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
+        GameCore::Context::Globals::GetGame(), &GameCore::Game::Instance::GetRandNum);
+    GameCore::Utilities::WeightedVector<unsigned int, 1> possibleValues;
+    for (unsigned int i = 0; i < leaders.size(); ++i) possibleValues.push_back(i, 1);
+    index = possibleValues.ChooseByWeight(&fcn, "Choose random civilization/leader combo");
+}
+
+// Linux XP2 RVA 0x29f8e70
+static bool ResolveRandomLeaderForPlayerFromCustomPool(
+    unsigned int ePlayer, GameCore::Configuration::Game::Instance& kConfig,
+    const LeaderInfoList& all, GameCore::LeaderRandomPoolTypes poolID) {
+    GameCore::Configuration::Player::Instance& player = kConfig.EditPlayerConfiguration(ePlayer);
+    if (!player.IsMajor()) return true;
+    GameCore::Interfaces::ILogFile1* log = GameCore::Context::Globals::GetLogFile();
+    if (log) log->Message("Resolving random leader for player %i from custom pool %i", ePlayer,
+                          static_cast<int>(poolID));
+
+    LeaderInfoList values;
+    if (!GetPossibleValuesForPlayer(player, values)) {
+        if (log) log->Message("Player did not include player-specific set of leaders, using all available");
+        values = all;
+    }
+    if (values.empty()) {
+        if (log) log->Message("There are no available possible values, using all available.");
+        values = all;
+    }
+
+    const Data::TypedVariantMap& gameValues = kConfig.GetGameValues();
+    const Data::VariantManager* manager = gameValues.GetManager();
+    if (!manager) return false;
+    const Data::TypedVariant* poolVariant;
+    if (poolID == GameCore::LeaderRandomPoolTypes::LEADER_RANDOM_POOL_1) {
+        poolVariant = kConfig.GetGameValues().FindVariant(manager->CreateKey("LEADER_POOL_1"));
+    } else if (poolID == GameCore::LeaderRandomPoolTypes::LEADER_RANDOM_POOL_2) {
+        poolVariant = kConfig.GetGameValues().FindVariant(manager->CreateKey("LEADER_POOL_2"));
+    } else {
+        return false;
+    }
+    if (!poolVariant) return false;
+    const Data::TypedVariantMap* poolValues = *poolVariant;
+    if (!poolValues) return false;
+
+    LeaderInfoList filteredValues;
+    for (const auto& leader : values) {
+        bool excluded = false;
+        for (Data::TypedVariantMap::const_iterator it = poolValues->begin();
+             it != poolValues->end(); ++it) {
+            const char* excludedLeader = it->second;
+            if (Platform::strcmp(std::get<0>(leader).c_str(), excludedLeader) == 0) {
+                excluded = true;
+                break;
+            }
+        }
+        if (!excluded) filteredValues.push_back(leader);
+    }
+    values.swap(filteredValues);
+
+    // Linux XP2 RVA 0x29fa9a0
+    auto formatLeader = [](const std::tuple<std::string, std::string>& leader) {
+        return std::get<1>(leader) + "::" + std::get<0>(leader);
+    };
+    std::stringstream str;
+    std::transform(values.begin(), values.end(), std::ostream_iterator<std::string>(str, ", "),
+                   formatLeader);
+    const std::string possibleValues = str.str();
+    if (log) log->Message("Possible Values: %s", possibleValues.c_str());
+
+    unsigned int index = 0;
+    if (!PickRandomLeader_DistinctCivilization(kConfig, values, index) &&
+        !PickRandomLeader_DistinctLeader(kConfig, values, index)) {
+        const Data::TypedVariant* noDuplicates = kConfig.GetGameValues().FindVariant(
+            manager->CreateKey("NO_DUPLICATE_LEADERS"));
+        if (!noDuplicates || static_cast<bool>(noDuplicates->GetValue())) return false;
+        PickRandomLeader(values, index);
+    }
+
+    const std::string& leader = std::get<0>(values[index]);
+    const std::string& civilization = std::get<1>(values[index]);
+    player.SetLeaderTypeName(leader.c_str());
+    player.SetCivilizationTypeName(civilization.c_str());
+    player.SetCivilizationDefaults();
+    if (log) log->Message("Player %i is now using leader %s from custom pool %i.", ePlayer,
+                          leader.c_str(), static_cast<int>(poolID));
+    return true;
 }
 
 // Linux XP2 RVA 0x29f6e00
