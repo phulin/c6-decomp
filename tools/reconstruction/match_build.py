@@ -115,6 +115,8 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
         # visible Clang can eliminate the unused receiver, even at -O1.
         # These are isolated comparison objects and are never linked.
         context = []
+        standalone_plot_resource_requirement = (
+            source.resolve() == ROOT / "native/src/GameEffects/Requirements/PlotImprovedResourceClassTypeMatches.cpp")
         # CityCommand::Init assigns a ComponentID (0x1fcd6d0). The XP2
         # constructor at 0x2d21070 sees the nonthrowing assignment and
         # tail-calls Init after constructing its request member.
@@ -133,10 +135,11 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
                                  ROOT / "native/src/GameEffects/Effects/AddMountainPortal.cpp")
                 and "GameCore/PlotCoord.cpp" not in includes):
             context.extend(["-include", "GameCore/PlotCoord.cpp"])
-        # XP2 compiles this requirement as its own DWARF unit at 0x2641540;
-        # keep the candidate's GetSignals call opaque to preserve its `this` argument.
+        # XP2 compiles this requirement as its own DWARF unit at 0x2641540.
+        # Keep its callees opaque: visible GetSignals drops `this`, while the
+        # ArgumentProcessor unit shifts its callback closure ordinals.
         if (source.resolve().is_relative_to(ROOT / "native/src/GameEffects")
-                and source.name != "PlotImprovedResourceClassTypeMatches.cpp"
+                and not standalone_plot_resource_requirement
                 and "GameEffects.GetSignals(" in source.read_text()):
             context = ["-include", "GameEffects/Instance.cpp"]
             # GetGame (0x1fcc320) is defined in Context_Globals.h. GetMap
@@ -201,6 +204,7 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
         # as its definition. Clang can call the base constructor directly.
         processor = "GameEffects/ArgumentProcessor.cpp"
         if (source.resolve().parent == ROOT / "native/src/GameEffects/Requirements"
+                and not standalone_plot_resource_requirement
                 and processor not in includes
                 and re.search(r"\bArgumentProcessor[ (]", source.read_text())):
             context.extend(["-include", processor])
