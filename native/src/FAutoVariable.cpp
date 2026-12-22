@@ -11,6 +11,17 @@
 #include "GameCore/City/Resources.hpp"
 #include "GameCore/City/Trade.hpp"
 #include "GameCore/Random.hpp"
+#include "GameCore/Barbarian/ClansManager.hpp"
+#include "GameCore/Pathfinder/ResultNodeArray.hpp"
+#include "GameCore/Player/DiplomacyBlackboard.hpp"
+#include "GameCore/Unit/Espionage.hpp"
+#include "GameCore/Unit/Experience.hpp"
+#include "GameCore/Unit/GreatPerson.hpp"
+#include "GameCore/Unit/Hero.hpp"
+#include "GameCore/Unit/Operations/OperationQueue.hpp"
+#include "GameCore/Unit/Religion.hpp"
+#include "GameCore/Unit/RockBand.hpp"
+#include "GameCore/Unit/Trade.hpp"
 #include "Localization/String.hpp"
 #include "GameCore/Player/PromiseData.hpp"
 #include "GameCore/Player/OldPromiseData_Do_Not_Use.hpp"
@@ -63,3 +74,35 @@ template void FAutoVariable<GameCore::City::Trade, GameCore::City::Instance>::re
 // Linux XP2 RVA 0x28b6660
 template void FAutoVariable<GameCore::City::Power, GameCore::City::Instance>::reset();
 template GameCore::Random& FAutoVariable<GameCore::Random, GameCore::Game::Instance>::edit();
+
+// Linux XP2 RVA 0x26925a0
+template void FAutoVariable<GameCore::Random, GameCore::Game::Instance>::reset();
+// Linux XP2 RVA 0x283add0
+template void FAutoVariable<GameCore::Barbarian::ClansManager, GameCore::Barbarian::Manager>::reset();
+// Linux XP2 RVA 0x2943440
+template void FAutoVariable<GameCore::Pathfinder::ResultNodeArray, GameCore::Formation::Instance>::reset();
+// Linux XP2 RVA 0x2ac9880
+template void FAutoVariable<GameCore::Player::DiplomacyBlackboard, GameCore::Player::Diplomacy>::reset();
+// Linux XP2 RVA 0x2c3a6f0
+template void FAutoVariable<GameCore::Unit::Espionage, GameCore::Unit::Instance>::reset();
+// Linux XP2 RVA 0x2c3b190
+template void FAutoVariable<GameCore::Unit::Experience, GameCore::Unit::Instance>::reset();
+// Linux XP2 RVA 0x2c3bcd0
+template void FAutoVariable<GameCore::Unit::GreatPerson, GameCore::Unit::Instance>::reset();
+// Linux XP2 RVA 0x2c3c790
+template void FAutoVariable<GameCore::Unit::Religion, GameCore::Unit::Instance>::reset();
+// Linux XP2 RVA 0x2c3d230
+template void FAutoVariable<GameCore::Unit::RockBand, GameCore::Unit::Instance>::reset();
+// Linux XP2 RVA 0x2c3ddd0
+template void FAutoVariable<GameCore::Unit::Trade, GameCore::Unit::Instance>::reset();
+// Linux XP2 RVA 0x2c3e8d0
+template void FAutoVariable<GameCore::Unit::Operations::OperationQueue, GameCore::Unit::Instance>::reset();
+// Linux XP2 RVA 0x2c405b0
+template void FAutoVariable<GameCore::Unit::Hero, GameCore::Unit::Instance>::reset();
+
+// Linux XP2 RVA 0x2c2d280
+template void CopyAssignment(FAutoVariable<GameCore::Unit::RockBand, GameCore::Unit::Instance>&,
+                             const GameCore::Unit::RockBand&);
+// Linux XP2 RVA 0x2c2d570
+template void CopyAssignment(FAutoVariable<GameCore::Unit::Hero, GameCore::Unit::Instance>&,
+                             const GameCore::Unit::Hero&);
