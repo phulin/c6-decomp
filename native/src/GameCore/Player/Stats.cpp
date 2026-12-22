@@ -892,21 +892,21 @@ void Stats::ChangeDiplomaticVictoryPointsBasedOnTooltip(std::string sTooltip, in
 
 // Linux XP2 RVA 0x2b83350
 GameAttribute Stats::CalculateTourism(bool bIncludeSteps) const {
-    GameAttribute result(bIncludeSteps, GameCore::FixedPoint(0), GameCore::FixedPoint(0));
+    GameAttribute tourism(bIncludeSteps, GameCore::FixedPoint(0), GameCore::FixedPoint(0));
     TrackedValue fromCities(false, GameCore::FixedPoint(0));
     for (auto city = GetPlayer().GetCities().Begin(); city != GetPlayer().GetCities().End(); ++city) {
         if (!city->IsDelayedDeath()) {
             fromCities.AddStep(GameCore::FixedPoint(city->GetCulture().GetTourism()), city->GetName());
         }
     }
-    result.Base().AddStep(std::move(fromCities), "LOC_PLAYER_YIELD_CULTURE_FROM_CITIES");
+    tourism.Base().AddStep(std::move(fromCities), "LOC_PLAYER_YIELD_CULTURE_FROM_CITIES");
     const GameCore::FixedPoint zero(0);
-    if (result.Value() != zero) {
-        result.Modifier().AddStep(
-            GameCore::FixedPoint(100) * GetPlayer().GetDiplomacy().GetTourismFromAlliances() / result.Value(),
+    if (tourism.Value() != zero) {
+        tourism.Modifier().AddStep(
+            GameCore::FixedPoint(100) * GetPlayer().GetDiplomacy().GetTourismFromAlliances() / tourism.Value(),
             "LOC_PLAYER_YIELD_CULTURE_FROM_ALLIANCES");
     }
-    return result;
+    return tourism;
 }
 
 // Linux XP2 RVA 0x2b80370
@@ -928,14 +928,16 @@ int Stats::GetNumImprovedTiles() const {
 
 // Linux XP2 RVA 0x2b80470
 int Stats::GetNumDifferentTerrainTypesForCities() const {
+    int iReturnValue = 0;
     const int iTerrainClassCount = Definitions::GetTerrainClassDefinitions().GetCount();
     ::Types::Vector<bool, ::Types::LinearAlloc::Default<1, 0>> aTerrainClasses;
     aTerrainClasses.resize(static_cast<uint>(iTerrainClassCount), false);
-    for (auto city = GetPlayer().GetCities().Begin(); city != GetPlayer().GetCities().End(); ++city) {
-        const auto* plot = city->GetPlot();
+    for (auto it = GetPlayer().GetCities().Begin(); it != GetPlayer().GetCities().End(); ++it) {
+        const auto* plot = it->GetPlot();
         if (plot) {
-            const TerrainTypes eTerrain = city->GetPlot()->GetTerrainType();
-            const auto* terrain = Definitions::GetTerrainDefinitions().Find(static_cast<uint>(eTerrain));
+            const TerrainTypes eTerrain = it->GetPlot()->GetTerrainType();
+            const auto& terrains = Definitions::GetTerrainDefinitions();
+            const auto* terrain = terrains.Find(static_cast<uint>(eTerrain));
             if (terrain) {
                 const auto& terrainClasses = terrain->GetTerrainClasses();
                 for (const auto* const& terrainClass : terrainClasses) {
@@ -945,7 +947,6 @@ int Stats::GetNumDifferentTerrainTypesForCities() const {
             }
         }
     }
-    int iReturnValue = 0;
     for (int i = 0; i < iTerrainClassCount; ++i) iReturnValue += aTerrainClasses[static_cast<size_t>(i)];
     return iReturnValue;
 }
