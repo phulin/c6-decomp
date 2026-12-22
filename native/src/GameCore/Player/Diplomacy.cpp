@@ -755,6 +755,32 @@ bool Diplomacy::HasOpenBordersFrom(PlayerTypes ePlayer) const {
     return m_iOpenBordersFromCount.get()[static_cast<long>(ePlayer)] != 0 || HasAllied(ePlayer) || HasPermanentAlliance(ePlayer);
 }
 
+// Linux XP2 RVA 0x2aaa150
+void Diplomacy::SetHasOpenBordersFrom(PlayerTypes player, bool value) {
+    int iCurrentCount = m_iOpenBordersFromCount.get()[static_cast<long>(player)];
+    int iNewCount = iCurrentCount + 2 * value - 1;
+    m_iOpenBordersFromCount.edit()[static_cast<long>(player)] = std::max(iNewCount, 0);
+
+    if (iNewCount <= 0) {
+        m_iOpenBordersEndedTurn.edit()[static_cast<long>(player)] =
+            Context::Globals::GetGame()->GetCurrentGameTurn();
+    }
+    if (std::max(iNewCount, 0) == 1 && value) {
+        Context::Globals::GetGame()->GetSignals().OnOpenBordersDeclared.Dispatch(
+            &Manager::GetInstance().GetPlayer(GetPlayer().GetID()),
+            &Manager::GetInstance().GetPlayer(player));
+    }
+    if (iNewCount <= 0) {
+        ExpelFromTerritory(player, ExpelReason::BORDER_CLOSED, nullptr);
+        Context::Globals::GetGame()->GetSignals().OnOpenBordersEnded.Dispatch(
+            &Manager::GetInstance().GetPlayer(GetPlayer().GetID()),
+            &Manager::GetInstance().GetPlayer(player));
+    }
+
+    Reporting::Event::Type event(0x52e2805cu);
+    Reporting::Event::Send(event, static_cast<int>(GetPlayer().GetID()), value);
+}
+
 // Linux XP2 RVA 0x2aa7240
 bool Diplomacy::HasBeenDenouncedBy(PlayerTypes ePlayer) const {
     return Manager::GetInstance().GetPlayer(ePlayer).GetDiplomacy().HasDenounced(GetPlayer().GetID());
