@@ -1673,13 +1673,12 @@ void Manager::ScoreOnSacrificedUnit(const Unit::Instance * pUnit,
 // Linux XP2 RVA 0x2931fe0
 void Manager::ScoreOnProjectComplete(City::Instance * pCity, ProjectTypes eProject,
         const Definition::EmergencyScoreSourceReference & kScoreSource) {
-    const auto * project = Definitions::GetProjectDefinitions().Find(static_cast<uint>(eProject));
-    if (!project || !kScoreSource->GetFromProject() ||
-            project->GetProjectTypeHash() != kScoreSource->GetFromProjectHash()) return;
-    const auto player = pCity->GetOwner();
-    ChangePlayerScore(player, static_cast<EmergencyTypes>(kScoreSource->GetEmergencyTypeHash()),
-        kScoreSource->GetScoreAmount());
-    Reporting::Event::Send(Reporting::Event::Type(0x6a1f04b8), static_cast<int>(player),
+    const auto * const & pDef = Definitions::GetProjectDefinitions().Find(static_cast<uint>(eProject));
+    if (!pDef || !kScoreSource->GetFromProject() ||
+            pDef->GetProjectTypeHash() != kScoreSource->GetFromProjectHash()) return;
+    ChangePlayerScore(pCity->GetOwner(),
+        static_cast<EmergencyTypes>(kScoreSource->GetEmergencyTypeHash()), kScoreSource->GetScoreAmount());
+    Reporting::Event::Send(Reporting::Event::Type(0x6a1f04b8), static_cast<int>(pCity->GetOwner()),
         static_cast<int>(Types::GetIndex(static_cast<EmergencyTypes>(kScoreSource->GetEmergencyTypeHash()))));
 }
 
@@ -1687,10 +1686,9 @@ void Manager::ScoreOnProjectComplete(City::Instance * pCity, ProjectTypes eProje
 void Manager::ScoreOnAttackedEnemyCity(const Combat::Results & kResults,
         const Definition::EmergencyScoreSourceReference & kScoreSource) {
     if (static_cast<uint>(kResults.GetVersusType()) != 0xc2f3d823) return;
-    auto * cityCenter = kResults.GetDistrict(Combat::MEMBER_DEFENDER);
-    if (!cityCenter->IsCityCenter()) return;
+    if (!kResults.GetDistrict(Combat::MEMBER_DEFENDER)->IsCityCenter()) return;
     const auto attacker = kResults.GetUnit(Combat::MEMBER_ATTACKER)->GetOwner();
-    const auto target = cityCenter->GetOwner();
+    const auto target = kResults.GetDistrict(Combat::MEMBER_DEFENDER)->GetOwner();
     ChangePlayerScore(attacker, target, static_cast<EmergencyTypes>(kScoreSource->GetEmergencyTypeHash()),
         kScoreSource->GetScoreAmount());
 }
@@ -1698,14 +1696,14 @@ void Manager::ScoreOnAttackedEnemyCity(const Combat::Results & kResults,
 // Linux XP2 RVA 0x2932330
 void Manager::ScoreOnKilledEnemy(const Combat::Results & kResults,
         const Definition::EmergencyScoreSourceReference & kScoreSource) {
-    auto * defender = kResults.GetUnit(Combat::MEMBER_DEFENDER);
+    auto * pDefender = kResults.GetUnit(Combat::MEMBER_DEFENDER);
     PlayerTypes attacker;
-    if (auto * attackerUnit = kResults.GetUnit(Combat::MEMBER_ATTACKER))
-        attacker = attackerUnit->GetOwner();
+    if (kResults.GetUnit(Combat::MEMBER_ATTACKER))
+        attacker = kResults.GetUnit(Combat::MEMBER_ATTACKER)->GetOwner();
     else
         attacker = kResults.GetDistrict(Combat::MEMBER_ATTACKER)->GetOwner();
-    if (!defender || !defender->IsDelayedDeath()) return;
-    ChangePlayerScore(attacker, defender->GetOwner(),
+    if (!kResults.GetUnit(Combat::MEMBER_DEFENDER) || !pDefender->IsDelayedDeath()) return;
+    ChangePlayerScore(attacker, pDefender->GetOwner(),
         static_cast<EmergencyTypes>(kScoreSource->GetEmergencyTypeHash()), kScoreSource->GetScoreAmount());
 }
 
