@@ -375,6 +375,29 @@ class MatcherTest(unittest.TestCase):
         self.obj.relocations[3][0] = Relocation(1, PC32, body._replace(name="other"), -4)
         self.assertIsNone(resolve())
 
+    def test_lambda_template_thunk_requires_exact_local_destination(self):
+        thunk = Symbol("_Z4wrapIZ4GamevE3$_0EvT_", 2, 3, 0, 5)
+        target = thunk._replace(value=0x3100, size=2)
+        body = Symbol("_Z4workIZ4GamevE3$_0EvT_", 2, 4, 0, 1)
+        peer = body._replace(value=0x3110)
+        self.obj.functions = {body.name: [body], thunk.name: [thunk]}
+        self.obj.relocations = {3: [Relocation(1, PC32, body, -4)], 4: []}
+        self.obj.code = lambda s: b"\xe9\0\0\0\0" if s == thunk else b"\xc3"
+        self.image.functions = {body.name: [peer], thunk.name: [target]}
+
+        def resolve(jump=b"\xeb\x0e", code=b"\xc3"):
+            self.image.code = lambda s: jump if s == target else code
+            return invoke_target(self.image, self.obj, thunk, target, {}, 0)
+
+        self.assertEqual(resolve()[1]["callback"]["address"], "0x3110")
+        self.assertIsNone(resolve(b"\xeb\x0d"))
+        self.assertIsNone(resolve(code=b"\x90"))
+        self.obj.functions[body.name].append(body._replace(section=5))
+        self.assertIsNone(resolve())
+        self.obj.functions[body.name].pop()
+        self.image.functions[thunk.name].append(target._replace(value=0x3300))
+        self.assertIsNone(resolve())
+
     def test_common_text_requires_every_local_body_at_its_original_relative_offset(self):
         original = Symbol("local", 2, 1, self.rva + 16, 1)
         local = Symbol("local", 2, 2, self.candidate.value + 16, 1)
