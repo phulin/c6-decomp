@@ -82,4 +82,59 @@ OStream& operator<<(OStream& stream, const GameCore::Player::Religion& value) {
     return stream;
 }
 
+// Linux XP2 RVA 0x2b5d3d0
+IStream& operator>>(IStream& stream, GameCore::Player::Religion& value) {
+    int iVersion;
+    stream >> iVersion;
+    stream >> value.m_xFaithBalance;
+    stream >> value.m_xFaithRateChange;
+    stream >> value.m_ePantheonType;
+    stream >> value.m_iNumBeliefsEarned;
+    stream >> value.m_kHolyCityCoord;
+    stream >> value.m_BeliefYields;
+    ReadVersioned(stream, value.m_BuildingYieldModifiers, iVersion, 9,
+                  value.m_BuildingYieldModifiers);
+    ReadVersioned(stream, value.m_iReligionBuildingDiscount, iVersion, 9, 0);
+    stream >> value.m_iSpreadDistance;
+    ReadVersioned(stream, value.m_iCombatLoss, iVersion, 11, 0);
+    stream >> value.m_bInquisition;
+    ReadVersioned(stream, value.m_bGainsAllFollowerBeliefs.edit(), iVersion, 3, 0);
+    ReadVersioned(stream, value.m_bFounderBeliefOfMajorityReligion.edit(), iVersion, 10, false);
+    ReadVersioned(stream, value.m_iFaithPerPeacefulReligionFounder.edit(), iVersion, 7, 0);
+    ReadVersioned(stream, value.m_iAddFaithHarvestModifier.edit(), iVersion, 6, 0);
+    ReadVersioned(stream, value.m_iAddFaithChopModifier.edit(), iVersion, 6, 0);
+    ReadVersioned(stream, value.m_iAddFaithBarbarianPlunderModifier.edit(), iVersion, 6, 0);
+    ReadVersioned(stream, value.m_bAdoptsAllyFoundedReligions.edit(), iVersion, 2, 0);
+    ReadVersioned(stream, value.m_bTreatAllyCapitalAsHolyCity.edit(), iVersion, 2, 0);
+    ReadVersioned(stream, value.m_bTreatHolySitesAsHolyCity.edit(), iVersion, 13, 0);
+    ReadVersioned(stream, value.m_iSpreadMultiplier.edit(), iVersion, 4, 0);
+    ReadVersioned(stream, value.m_eSpreadEnhancingTech.edit(), iVersion, 4,
+                  static_cast<GameCore::TechTypes>(-1));
+    ReadVersioned(stream, value.m_iTechEnabledSpreadMultiplier.edit(), iVersion, 4, 0);
+    ReadVersioned(stream, value.m_iNaturalWonderRelic.edit(), iVersion, 8, 0);
+    ReadVersioned(stream, value.m_iFaithFromDispersal.edit(), iVersion, 12, 0);
+    ReadVersioned(stream, value.m_iReligiousPressurePerGreatPersonActivated.edit(), iVersion, 18, 0);
+    ReadVersioned(stream, value.m_aiEnableWallAttackWholeGameSameReligion.edit(), iVersion, 19, 0);
+
+    const auto& rPromotionClassDefinitions =
+        GameCore::Definitions::GetUnitPromotionClassDefinitions();
+    value.m_aiEnableWallAttackWholeGameSameReligionPromotionClass.edit().resize(
+        rPromotionClassDefinitions.GetCount());
+    ReadIndexHashArrayVersioned(
+        stream,
+        &value.m_aiEnableWallAttackWholeGameSameReligionPromotionClass.edit().front(),
+        rPromotionClassDefinitions, iVersion, 20, 0);
+
+    ReadVersioned(stream, value.m_iStartInquisitionCharges.edit(), iVersion, 15, -1);
+    ReadVersioned(stream, value.m_iSpreadTradeRoutePressureDestinationModifier.edit(),
+                  iVersion, 17, 0);
+    ReadVersioned(stream, value.m_iSpreadTradeRoutePressureOriginModifier.edit(),
+                  iVersion, 17, 0);
+    ReadVersioned(stream, value.m_eGreatPersonFounder.edit(), iVersion, 14,
+                  static_cast<GameCore::GreatPersonIndividualTypes>(-1));
+    ReadVersioned(stream, value.m_aUnitsReligionStrengthByReligion.edit(), iVersion, 16,
+                  value.m_aUnitsReligionStrengthByReligion.get());
+    return stream;
+}
+
 } // namespace Serialization
