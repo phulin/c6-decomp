@@ -95,6 +95,11 @@ int GameCore::Game::Stats::GetSmallestEmergencyAllianceSize() const { return m_S
 // Linux XP2 RVA 0x2c88e20
 int GameCore::Game::Stats::GetLargestEmergencyAllianceSize() const { return m_LargestEmergencyAllianceSize.get(); }
 
+// Linux XP2 RVA 0x2c88e30
+float GameCore::Game::Stats::GetAverageEmergencyAllianceSize() const {
+    return m_AverageEmergencyAllianceSize.get();
+}
+
 // Linux XP2 RVA 0x241f0f0
 int GameCore::Game::Stats::GetNumUnitsKilled() const { return m_NumUnitsKilled.get(); }
 
@@ -131,8 +136,8 @@ void Stats::UnitConstructed(const Unit::Instance* unit) {
 
 // Linux XP2 RVA 0x2a1be80
 void Stats::OnBuildingConstructed(City::Instance*, BuildingTypes building, int plotIndex, bool original) {
-    if (plotIndex < 0) return;
     if (building == BuildingTypes::NO_BUILDING) return;
+    if (plotIndex < 0) return;
     if (original) ++m_wondersBuilt.edit()[static_cast<int>(building)];
 }
 
