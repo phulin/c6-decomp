@@ -177,9 +177,11 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
                 if path not in includes:
                     context.extend(["-include", path])
         # The four Validation::Check_No*References methods (0x233d790
-        # through 0x233dde0) use the same translation-unit-local pool.
+        # through 0x233dde0) and MakeObject overloads (e.g. 0x233e320)
+        # use the same translation-unit-local pool.
         # Clang folds GetObjectPool into the address of s_ObjectPool.
-        if (source.resolve() == ROOT / "native/src/GameEffects/Validation.cpp"
+        if (source.resolve() in (ROOT / "native/src/GameEffects/Validation.cpp",
+                                 ROOT / "native/src/GameEffects/Functions.cpp")
                 and "GameEffects/ObjectPool.cpp" not in includes):
             context.extend(["-include", "GameEffects/ObjectPool.cpp"])
         # Both definitions are in _GameEffects_XP2_All.cpp. The count query
