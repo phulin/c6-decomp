@@ -1,5 +1,20 @@
 #include "GameCore/City/Culture.hpp"
 #include "GameCore/ParentPtr.inl"
+
+namespace GameCore::City {
+
+// Linux XP2 RVA 0x2882fa0
+GameCore::City::Instance & Culture::EditCity() {
+    return *m_pCity;
+}
+
+// Linux XP2 RVA 0x2882cf0
+const GameCore::City::Instance & Culture::GetCity() const {
+    return *m_pCity;
+}
+
+} // namespace GameCore::City
+
 #include "FixedPointT.inl"
 #include "GameCore/City/CManager.hpp"
 #include "GameCore/City/CityHexspace.hpp"
@@ -57,41 +72,17 @@
 #include "GameCore/Reporting/Event/Type.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 #include "Types/Vector.inl"
-
 #include <cmath>
 #include <cstdint>
-
-namespace GameCore { extern YieldTypes YIELD_CULTURE; extern int NUM_YIELD_TYPES; }
-
-namespace GameCore::City {
-
-// Linux XP2 RVA 0x2882fa0
-GameCore::City::Instance & Culture::EditCity() {
-    return *m_pCity;
-}
-
-// Linux XP2 RVA 0x2882cf0
-const GameCore::City::Instance & Culture::GetCity() const {
-    return *m_pCity;
-}
-
-} // namespace GameCore::City
-
-#include "FixedPointT.inl"
-#include "GameCore/Player/Manager.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/CulturalIdentity.hpp"
 #include "GameCore/Definition/Building_XP2.hpp"
-#include "GameCore/Map/Improvement/Yields.hpp"
-#include "GameCore/Map/Instance.hpp"
 #include "GameCore/Player/Processor.hpp"
-#include "GameCore/Player/Religion.hpp"
 #include "AutoVariableString.hpp"
-#include "GameCore/City/Instance.hpp"
-#include "GameCore/Map/Plot/Instance.hpp"
-#include "GameCore/Player/Instance.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Unit/Instance.hpp"
+
+namespace GameCore { extern YieldTypes YIELD_CULTURE; extern int NUM_YIELD_TYPES; }
 
 // Linux XP2 RVA 0x242d6c0
 void GameCore::City::Culture::SetNoCultureBorderExpansion(bool bValue) {
