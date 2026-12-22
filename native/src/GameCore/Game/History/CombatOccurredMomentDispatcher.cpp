@@ -1,4 +1,5 @@
 #include "GameCore/Game/History/CombatOccurredMomentDispatcher.hpp"
+#include "GameCore/PlotCoord.inl"
 #include "GameCore/Combat/Results.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definitions/Functions.hpp"
@@ -37,21 +38,25 @@ bool CombatOccurredMomentDispatcher::Initialize() {
         Listen(game->GetSignals().OnCombatOccurred,
             // Linux XP2 RVA 0x29e92b0
             [=](const Combat::Results & results) {
-                const auto * attackerMember = results.GetCombatMember(Combat::MEMBER_ATTACKER);
-                const auto * defenderMember = results.GetCombatMember(Combat::MEMBER_DEFENDER);
+                const Combat::Member * const attackerMember =
+                    results.GetCombatMember(Combat::MEMBER_ATTACKER);
+                const Combat::Member * const defenderMember =
+                    results.GetCombatMember(Combat::MEMBER_DEFENDER);
                 if (!attackerMember || !defenderMember) return;
 
                 auto & playerManager = Player::Manager::GetInstance();
                 if (!playerManager.IsValid(defenderMember->GetPlayer())) return;
 
-                auto * attackerPlayer = &Context::Globals::GetPlayer(attackerMember->GetPlayer());
-                auto * defenderPlayer = &Context::Globals::GetPlayer(defenderMember->GetPlayer());
-                auto * attacker = results.GetUnit(Combat::MEMBER_ATTACKER);
-                auto * defender = results.GetUnit(Combat::MEMBER_DEFENDER);
+                const Player::Instance & attackerPlayer =
+                    Context::Globals::GetPlayer(attackerMember->GetPlayer());
+                const Player::Instance & defenderPlayer =
+                    Context::Globals::GetPlayer(defenderMember->GetPlayer());
+                Unit::Instance * const attacker = results.GetUnit(Combat::MEMBER_ATTACKER);
+                Unit::Instance * const defender = results.GetUnit(Combat::MEMBER_DEFENDER);
                 if (attacker && defender && defenderMember->GetFinalDamageTo() >= 100) {
-                    const auto attackerFormation = attacker->GetMilitaryFormation();
-                    const auto defenderFormation = defender->GetMilitaryFormation();
-                    auto award = MomentTypes::NO_MOMENT;
+                    const MilitaryFormationTypes attackerFormation = attacker->GetMilitaryFormation();
+                    const MilitaryFormationTypes defenderFormation = defender->GetMilitaryFormation();
+                    MomentTypes award = MomentTypes::NO_MOMENT;
                     if (attackerFormation != MilitaryFormationTypes::NO_MILITARY_FORMATION &&
                         defenderFormation != MilitaryFormationTypes::NO_MILITARY_FORMATION &&
                         ((attackerFormation == MilitaryFormationTypes::STANDARD_MILITARY_FORMATION &&
@@ -64,127 +69,116 @@ bool CombatOccurredMomentDispatcher::Initialize() {
                     if (attacker->GetExperience().GetLevel() + 2 <= defender->GetExperience().GetLevel())
                         award = MomentTypes::MOMENT_UNIT_KILLED_UNDERDOG_PROMOTIONS;
 
-                    auto * map = Context::Globals::GetMap();
-                    const auto location = attacker->GetLocation();
-                    const auto owner = attacker->GetOwner();
-                    const auto other = defender->GetOwner();
-                    int individual = -1;
+                    const Map::Instance * const map = Context::Globals::GetMap();
+                    const PlotCoord location = attacker->GetLocation();
+                    const PlayerTypes attackerOwner = attacker->GetOwner();
+                    const PlayerTypes defenderOwner = defender->GetOwner();
+                    GreatPersonIndividualTypes individual =
+                        GreatPersonIndividualTypes::NO_GREAT_PERSON_INDIVIDUAL;
                     if (map && location.IsValid()) {
                         if (attacker->HasAbility(static_cast<UnitAbilityTypes>(admiralAbility))) {
-                            const auto & playerUnits = Context::Globals::GetPlayer(owner).GetUnits();
-                            auto it = playerUnits.begin();
-                            const auto end = playerUnits.end();
-                            if (it != end) {
-                                int nearest = 3;
-                                do {
-                                    const auto & candidate = *it;
-                                    if (candidate.GetType() == static_cast<UnitTypes>(admiralUnit) &&
-                                        candidate.GetLocation().IsValid()) {
-                                        const int distance = map->GetPlotDistance(location, candidate.GetLocation());
-                                        const int value = static_cast<int>(candidate.GetGreatPerson().GetIndividual());
-                                        if (distance < nearest &&
-                                            !HasMomentWithData(MomentTypes::MOMENT_UNIT_KILLED_ASSISTED_BY_ADMIRAL,
-                                                MomentDataTypes::MOMENT_DATA_GREAT_PERSON_INDIVIDUAL,
-                                                value, owner)) {
-                                            nearest = distance;
-                                            individual = value;
-                                        }
+                            int nearest = 3;
+                            const Player::Instance & attackingPlayer =
+                                Context::Globals::GetPlayer(attackerOwner);
+                            for (const Unit::Instance & candidate : attackingPlayer.GetUnits()) {
+                                if (candidate.GetType() == static_cast<UnitTypes>(admiralUnit) &&
+                                    candidate.GetLocation().IsValid()) {
+                                    const int distance = map->GetPlotDistance(location, candidate.GetLocation());
+                                    const GreatPersonIndividualTypes value =
+                                        candidate.GetGreatPerson().GetIndividual();
+                                    if (distance < nearest &&
+                                        !HasMomentWithData(MomentTypes::MOMENT_UNIT_KILLED_ASSISTED_BY_ADMIRAL,
+                                            MomentDataTypes::MOMENT_DATA_GREAT_PERSON_INDIVIDUAL,
+                                            static_cast<int>(value), attackerOwner)) {
+                                        nearest = distance;
+                                        individual = value;
                                     }
-                                    ++it;
-                                } while (it != end);
-                                if (individual != -1)
-                                    award = MomentTypes::MOMENT_UNIT_KILLED_ASSISTED_BY_ADMIRAL;
+                                }
                             }
+                            if (individual != GreatPersonIndividualTypes::NO_GREAT_PERSON_INDIVIDUAL)
+                                award = MomentTypes::MOMENT_UNIT_KILLED_ASSISTED_BY_ADMIRAL;
                         }
                         if (attacker->HasAbility(static_cast<UnitAbilityTypes>(generalAbility))) {
-                            const auto & playerUnits = Context::Globals::GetPlayer(owner).GetUnits();
-                            auto it = playerUnits.begin();
-                            const auto end = playerUnits.end();
-                            if (it != end) {
-                                int nearest = 3;
-                                do {
-                                    const auto & candidate = *it;
-                                    if (candidate.GetType() == static_cast<UnitTypes>(generalUnit) &&
-                                        candidate.GetLocation().IsValid()) {
-                                        const int distance = map->GetPlotDistance(location, candidate.GetLocation());
-                                        const int value = static_cast<int>(candidate.GetGreatPerson().GetIndividual());
-                                        if (distance < nearest &&
-                                            !HasMomentWithData(MomentTypes::MOMENT_UNIT_KILLED_ASSISTED_BY_GENERAL,
-                                                MomentDataTypes::MOMENT_DATA_GREAT_PERSON_INDIVIDUAL,
-                                                value, owner)) {
-                                            nearest = distance;
-                                            individual = value;
-                                        }
+                            int nearest = 3;
+                            const Player::Instance & attackingPlayer =
+                                Context::Globals::GetPlayer(attackerOwner);
+                            for (const Unit::Instance & candidate : attackingPlayer.GetUnits()) {
+                                if (candidate.GetType() == static_cast<UnitTypes>(generalUnit) &&
+                                    candidate.GetLocation().IsValid()) {
+                                    const int distance = map->GetPlotDistance(location, candidate.GetLocation());
+                                    const GreatPersonIndividualTypes value =
+                                        candidate.GetGreatPerson().GetIndividual();
+                                    if (distance < nearest &&
+                                        !HasMomentWithData(MomentTypes::MOMENT_UNIT_KILLED_ASSISTED_BY_GENERAL,
+                                            MomentDataTypes::MOMENT_DATA_GREAT_PERSON_INDIVIDUAL,
+                                            static_cast<int>(value), attackerOwner)) {
+                                        nearest = distance;
+                                        individual = value;
                                     }
-                                    ++it;
-                                } while (it != end);
-                                if (individual != -1)
-                                    award = MomentTypes::MOMENT_UNIT_KILLED_ASSISTED_BY_GENERAL;
+                                }
                             }
+                            if (individual != GreatPersonIndividualTypes::NO_GREAT_PERSON_INDIVIDUAL)
+                                award = MomentTypes::MOMENT_UNIT_KILLED_ASSISTED_BY_GENERAL;
                         } else if (attacker->HasAbility(static_cast<UnitAbilityTypes>(comandanteAbility))) {
-                            const auto & playerUnits = Context::Globals::GetPlayer(owner).GetUnits();
-                            auto it = playerUnits.begin();
-                            const auto end = playerUnits.end();
-                            if (it != end) {
-                                int nearest = 3;
-                                do {
-                                    const auto & candidate = *it;
-                                    if (candidate.GetType() == static_cast<UnitTypes>(comandanteUnit) &&
-                                        candidate.GetLocation().IsValid()) {
-                                        const int distance = map->GetPlotDistance(location, candidate.GetLocation());
-                                        const int value = static_cast<int>(candidate.GetGreatPerson().GetIndividual());
-                                        if (distance < nearest &&
-                                            !HasMomentWithData(MomentTypes::MOMENT_UNIT_KILLED_ASSISTED_BY_GENERAL,
-                                                MomentDataTypes::MOMENT_DATA_GREAT_PERSON_INDIVIDUAL,
-                                                value, owner)) {
-                                            nearest = distance;
-                                            individual = value;
-                                        }
+                            int nearest = 3;
+                            const Player::Instance & attackingPlayer =
+                                Context::Globals::GetPlayer(attackerOwner);
+                            for (const Unit::Instance & candidate : attackingPlayer.GetUnits()) {
+                                if (candidate.GetType() == static_cast<UnitTypes>(comandanteUnit) &&
+                                    candidate.GetLocation().IsValid()) {
+                                    const int distance = map->GetPlotDistance(location, candidate.GetLocation());
+                                    const GreatPersonIndividualTypes value =
+                                        candidate.GetGreatPerson().GetIndividual();
+                                    if (distance < nearest &&
+                                        !HasMomentWithData(MomentTypes::MOMENT_UNIT_KILLED_ASSISTED_BY_GENERAL,
+                                            MomentDataTypes::MOMENT_DATA_GREAT_PERSON_INDIVIDUAL,
+                                            static_cast<int>(value), attackerOwner)) {
+                                        nearest = distance;
+                                        individual = value;
                                     }
-                                    ++it;
-                                } while (it != end);
-                                if (individual != -1)
-                                    award = MomentTypes::MOMENT_UNIT_KILLED_ASSISTED_BY_GENERAL;
+                                }
                             }
+                            if (individual != GreatPersonIndividualTypes::NO_GREAT_PERSON_INDIVIDUAL)
+                                award = MomentTypes::MOMENT_UNIT_KILLED_ASSISTED_BY_GENERAL;
                         }
                     }
 
                     if (award != MomentTypes::NO_MOMENT) {
-                        Moment moment(award, owner, location);
+                        Moment moment(award, attackerOwner, location);
                         moment.SetExtraData(MomentDataTypes::MOMENT_DATA_UNIT,
                                             static_cast<int>(attacker->GetType()));
                         moment.SetExtraData(MomentDataTypes::MOMENT_DATA_TARGET_PLAYER,
-                                            static_cast<int>(other));
-                        if (individual != -1)
+                                            static_cast<int>(defenderOwner));
+                        if (individual != GreatPersonIndividualTypes::NO_GREAT_PERSON_INDIVIDUAL)
                             moment.SetExtraData(MomentDataTypes::MOMENT_DATA_GREAT_PERSON_INDIVIDUAL,
-                                                individual);
+                                                static_cast<int>(individual));
                         HandleMoment(moment);
                     }
                 }
 
-                const auto * map = Context::Globals::GetMap();
-                const auto * plot = map->GetPlot(results.GetLocation());
+                const Map::Instance * const map = Context::Globals::GetMap();
+                const Map::Plot::Instance * const plot = map->GetPlot(results.GetLocation());
                 if (plot->IsWater() &&
                     (defenderMember->GetFinalDamageTo() >= 100 ||
                      attackerMember->GetFinalDamageTo() >= 100)) {
                     Moment moment(MomentTypes::MOMENT_SHIP_SUNK,
-                                  attackerPlayer->GetID(), results.GetLocation());
+                                  attackerPlayer.GetID(), results.GetLocation());
                     moment.SetExtraData(MomentDataTypes::MOMENT_DATA_PLAYER_ERA,
-                                        static_cast<int>(attackerPlayer->GetEra()));
+                                        static_cast<int>(attackerPlayer.GetEra()));
                     moment.SetExtraData(MomentDataTypes::MOMENT_DATA_TARGET_PLAYER,
-                                        static_cast<int>(defenderPlayer->GetID()));
+                                        static_cast<int>(defenderPlayer.GetID()));
                     moment.SetExtraData(MomentDataTypes::MOMENT_DATA_TARGET_PLAYER_ERA,
-                                        static_cast<int>(defenderPlayer->GetEra()));
+                                        static_cast<int>(defenderPlayer.GetEra()));
                     HandleMoment(moment);
                 } else {
                     Moment moment(MomentTypes::MOMENT_BATTLE_FOUGHT,
-                                  attackerPlayer->GetID(), results.GetLocation());
+                                  attackerPlayer.GetID(), results.GetLocation());
                     moment.SetExtraData(MomentDataTypes::MOMENT_DATA_PLAYER_ERA,
-                                        static_cast<int>(attackerPlayer->GetEra()));
+                                        static_cast<int>(attackerPlayer.GetEra()));
                     moment.SetExtraData(MomentDataTypes::MOMENT_DATA_TARGET_PLAYER,
-                                        static_cast<int>(defenderPlayer->GetID()));
+                                        static_cast<int>(defenderPlayer.GetID()));
                     moment.SetExtraData(MomentDataTypes::MOMENT_DATA_TARGET_PLAYER_ERA,
-                                        static_cast<int>(defenderPlayer->GetEra()));
+                                        static_cast<int>(defenderPlayer.GetEra()));
                     HandleMoment(moment);
                 }
             });
