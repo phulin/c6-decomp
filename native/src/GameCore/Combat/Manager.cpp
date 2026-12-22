@@ -193,23 +193,24 @@ Unit::Instance* Manager::GetBestDefender(const PlotCoord& kLocation, PlayerTypes
     const auto& units = map->GetUnits().GetUnits(kLocation, uint{0});
     PlayerTypes attackingPlayer = PlayerTypes::NO_PLAYER;
     const Map::Player::Visibility::Instance* visibility = nullptr;
+    bool skipWarCheck = true;
     if (pkAttackingDistrict) {
         attackingPlayer = pkAttackingDistrict->GetOwner();
-        if (attackingPlayer != PlayerTypes::NO_PLAYER)
+        if (attackingPlayer != PlayerTypes::NO_PLAYER) {
             visibility = &Context::Globals::GetPlayerVisibility(attackingPlayer);
+            skipWarCheck = false;
+        }
     }
     Unit::Instance* best = nullptr;
     for (auto it = units.begin(); it != units.end(); ++it) {
         auto* unit = Unit::CManager::EditUnit(*it);
         if (!unit || unit->IsDelayedDeath()) continue;
-        if (unit->GetOwner() == attackingPlayer) continue;
         if (eDefendingPlayer != PlayerTypes::NO_PLAYER && unit->GetOwner() != eDefendingPlayer) continue;
-        if (attackingPlayer != PlayerTypes::NO_PLAYER && (uiOptions & MUST_BE_AT_WAR) &&
-            !IsEnemy(unit->GetOwner(), attackingPlayer)) continue;
-        if (visibility && !IsUnitVisible(attackingPlayer, unit, uiOptions)) continue;
-        if ((uiOptions & MUST_BE_ABLE_TO_MOVE) && (!unit->CanMove() || unit->IsCargo())) continue;
-        if ((uiOptions & MUST_NOT_BE_AIR_UNIT) && unit->GetDomain() == DomainTypes::DOMAIN_AIR) continue;
+        if (unit->GetOwner() == attackingPlayer) continue;
+        if ((uiOptions & MUST_BE_AT_WAR) && !skipWarCheck && !IsEnemy(unit->GetOwner(), attackingPlayer)) continue;
         if (!(uiOptions & CAN_BE_NON_COMBAT) && !unit->IsCombat()) continue;
+        if (visibility && !visibility->IsVisible(unit)) continue;
+        if ((uiOptions & MUST_BE_ABLE_TO_MOVE) && (!unit->CanMove() || unit->IsCargo())) continue;
         if (Rules::Combat::Get().IsBetterDefenderThan(unit, best, pkAttackingDistrict)) best = unit;
     }
     return best;
