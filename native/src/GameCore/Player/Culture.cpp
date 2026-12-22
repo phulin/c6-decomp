@@ -47,6 +47,7 @@ GameCore::Player::Instance & Culture::EditPlayer() {
 #include "GameCore/Definition/ObsoletePolicy.hpp"
 #include "GameCore/Definition/GreatPersonClass.hpp"
 #include "GameCore/Definition/Policy_XP1.hpp"
+#include "GameCore/Definition/Policy_GovernmentExclusive_XP2.hpp"
 #include "GameCore/Definition/Technology.hpp"
 #include "GameCore/Definition/GreatWorkObjectType.hpp"
 #include "GameCore/Definition/GameSpeed.hpp"
@@ -1951,6 +1952,62 @@ int Culture::GetPolicyToUnlock(GameCore::BuildingTypes eBuilding) const {
     const int iPolicy = static_cast<int>(policyReference->GetCollectionIndex());
     if (HasPolicy(static_cast<GameCore::PolicyTypes>(iPolicy))) return -1;
     return iPolicy;
+}
+
+// Linux XP2 RVA 0x2a74e40
+bool Culture::CanPolicyBeSlotted(GameCore::PolicyTypes ePolicy,
+        GameCore::GovernmentTypes eGovernment) const {
+    if (!IsPolicyUnlocked(ePolicy)) return false;
+
+    const auto* policy = GameCore::Definitions::GetPolicyDefinitions().Find(
+        static_cast<unsigned int>(ePolicy));
+    const auto* policyXP1 = GameCore::Definitions::GetPolicy_XP1Definitions().Find(
+        policy->GetTypeHash());
+    if (policyXP1) {
+        if (policyXP1->GetMinimumGameEra()) {
+            const auto minimumEra = policyXP1->GetMinimumGameEraReference()->GetCollectionIndex();
+            if (GetPlayer().GetEras().GetGameEra()
+                < static_cast<GameCore::EraTypes>(minimumEra)) return false;
+        }
+        if (policyXP1->GetMaximumGameEra()) {
+            const auto maximumEra = policyXP1->GetMaximumGameEraReference()->GetCollectionIndex();
+            if (GetPlayer().GetEras().GetGameEra()
+                > static_cast<GameCore::EraTypes>(maximumEra)) return false;
+        }
+        if (policyXP1->IsRequiresDarkAge() && !GetPlayer().GetEras().HasDarkAge()
+            && !static_cast<bool>(GetPlayer().GetDynamicProperties().GetVariant(0x45c5bd3eu))) {
+            return false;
+        }
+        if (policyXP1->IsRequiresGoldenAge() && !GetPlayer().GetEras().HasGoldenAge()) return false;
+    }
+
+    const auto eCurrentGovernment = GetCurrentGovernment();
+    if (eCurrentGovernment != GameCore::GovernmentTypes(-1)) {
+        const auto* government = GameCore::Definitions::GetGovernmentDefinitions().Find(
+            static_cast<unsigned int>(eCurrentGovernment));
+        if (government && government->GetPolicyToUnlockReference()
+            && government->GetPolicyToUnlockReference()->GetCollectionIndex()
+                == static_cast<unsigned int>(ePolicy)) {
+            return false;
+        }
+    }
+
+    bool bFoundGovernmentExclusive = false;
+    const auto& exclusives = GameCore::Definitions::GetPolicy_GovernmentExclusive_XP2Definitions();
+    for (const auto* exclusive : exclusives) {
+        if (GameCore::Utilities::MakeHash(exclusive->GetPolicyType()) != policy->GetTypeHash()) continue;
+        bFoundGovernmentExclusive = true;
+        const auto eTargetGovernment = eGovernment == GameCore::GovernmentTypes(-1)
+            ? eCurrentGovernment : eGovernment;
+        if (eTargetGovernment == GameCore::GovernmentTypes(-1)) continue;
+        const auto* government = GameCore::Definitions::GetGovernmentDefinitions().Find(
+            static_cast<unsigned int>(eTargetGovernment));
+        if (government && government->GetGovernmentTypeHash()
+            == GameCore::Utilities::MakeHash(exclusive->GetGovernmentType())) {
+            return true;
+        }
+    }
+    return !bFoundGovernmentExclusive;
 }
 
 // Linux XP2 RVA 0x2a759d0
