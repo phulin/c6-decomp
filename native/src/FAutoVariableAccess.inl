@@ -74,7 +74,9 @@ __attribute__((always_inline)) T FAutoVariable<T, Owner>::operator--(int) {
 // Linux XP2 RVA 0x1fd2a50
 template<class T, class Variable>
 void CopyAssignmentDo(Variable& variable, const T& value, std::true_type) {
-    if (std::addressof(variable.get()) != std::addressof(value)) variable.edit() = value;
+    if (std::addressof(variable.m_value) == std::addressof(value)) return;
+    if (variable.m_owner) variable.m_owner->touch(variable);
+    variable.m_value = value;
 }
 
 // Linux XP2 RVA 0x1fd2a40

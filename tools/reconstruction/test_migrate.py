@@ -199,6 +199,32 @@ class MigrationTest(unittest.TestCase):
             for row in rows[::2]:
                 self.assertIn("template " + row["decl"], source)
 
+    def test_index_list_copies_are_emitted_through_observed_callers(self):
+        with TemporaryDirectory() as work:
+            root = Path(work)
+            operand = "GameCore::IndexList<int, Rows, &GameCore::Definitions::GetRows, void>"
+            variable = f"FAutoVariable<{operand}, GameCore::Player::Instance>"
+            read = f"ReadVersioned<{operand}, const {operand} &>"
+            copy = f"CopyAssignmentDo<{operand}, {variable} >"
+            rows = [
+                dict(name="Serialization::" + read, rvas=[1], decl=(
+                    f"Serialization::IStream & {read}(Serialization::IStream & in, "
+                    f"{operand} & data, int version, int && required, const {operand} & initData);")),
+                dict(name=copy, rvas=[2], decl=(
+                    f"void {copy}({variable} & dst, const {operand} & rhs, std::__1::true_type);"))]
+            file = root / "free-functions.jsonl"
+            file.write_text("".join(json.dumps(row) + "\n" for row in rows + rows))
+            batches = dict(stream_helpers(root, {}))
+            self.assertEqual(set(batches), {"IndexListStreams_0", "IndexListAssignments_0"})
+            streams = batches["IndexListStreams_0"]
+            self.assertIn('#include "Serialization/FieldStreams.inl"', streams)
+            self.assertIn("namespace Serialization {", streams)
+            self.assertEqual(streams.count("template " + rows[0]["decl"]), 1)
+            assignments = batches["IndexListAssignments_0"]
+            self.assertNotIn("namespace Serialization", assignments)
+            self.assertIn('#include "FAutoVariableAccess.inl"', assignments)
+            self.assertEqual(assignments.count("template " + rows[1]["decl"].replace("std::__1::", "std::")), 1)
+
     def test_occurrence_factories_instantiate_entry_points_only(self):
         owner = "GameCore::Game::Gossip::OccurrenceInstance"
         name = owner + "<GameCore::Game::Gossip::AgendaData, GameCore::GOSSIP_AGENDA_KUDOS>"

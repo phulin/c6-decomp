@@ -320,6 +320,15 @@ def _render(record, records, problems, parents, anonymous):
     if "pack" in record:
         lines.append(f'#pragma pack(push, {record["pack"]})')
     lines.append(head + " {")
+    if owner == "FAutoVariable":
+        # FAutoVariable.h:379-383 checks the value address and owner, then
+        # calls FAutoArchive::touch directly before copying the stored value.
+        problems.append(dict(name=owner, reason="inferred copy assignment friendship",
+                             witness="0x2a1c670, 0x2b750d0, 0x2c2d4d0"))
+        lines.extend([
+            "    template<class T, class Variable>",
+            "    friend void CopyAssignmentDo(Variable&, const T&, std::true_type);",
+        ])
     # Both stream operators touch the container's protected free list directly.
     if owner == "RecycledIDContainer":
         problems.append(dict(name=owner, reason="inferred stream operator friendship",
