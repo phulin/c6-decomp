@@ -631,7 +631,7 @@ bool Instance::CreateDefender(const PlotCoord & location) {
     const auto & tribeDef = Definitions::GetBarbarianTribeDefinitions().At(uint(tribe));
     const char * const & defenderTag = tribeDef->GetDefenderTag();
     auto * log = Context::Globals::GetLogging()->GetLogFile(0xde69960au);
-    Types::Vector<Unit::Instance *, Types::LinearAlloc::Default<1, 0> > units =
+    ::Types::Vector<Unit::Instance *, ::Types::LinearAlloc::Default<1, 0> > units =
         CreateUnits(defenderTag, location, 0, 1, false);
     const int iGameTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
     for (Unit::Instance *& unit : units) {
@@ -646,9 +646,9 @@ bool Instance::CreateDefender(const PlotCoord & location) {
 }
 
 // Linux XP2 RVA 0x2826820
-Types::Vector<Unit::Instance *, Types::LinearAlloc::Default<1, 0> > Instance::CreateUnits(
+::Types::Vector<Unit::Instance *, ::Types::LinearAlloc::Default<1, 0> > Instance::CreateUnits(
     const char * tag, const PlotCoord & location, int range, int numUnits, bool bUnitTypeNotTag) {
-    Types::Vector<Unit::Instance *, Types::LinearAlloc::Default<1, 0> > createdUnits;
+    ::Types::Vector<Unit::Instance *, ::Types::LinearAlloc::Default<1, 0> > createdUnits;
     if (!tag) return createdUnits;
     UnitTypes bestUnit = static_cast<UnitTypes>(-1);
     if (bUnitTypeNotTag) {
@@ -896,14 +896,14 @@ void Instance::OnBehaviorTreeNotice(IDType treeId) {
     auto & behaviorManager = m_player->GetBehaviorTreeManager();
     auto * const & behaviorTree = behaviorManager.FindById(treeId);
     if (!behaviorTree) return;
-    Types::Vector<uint, Types::LinearAlloc::Default<1, 0> > scoutingUnits;
+    ::Types::Vector<uint, ::Types::LinearAlloc::Default<1, 0> > scoutingUnits;
     AI::GameModifierAnalysis trigger(behaviorTree->GetTrigger());
     scoutingUnits.clear();
     if (!trigger.City) return;
     const Player::Instance & opponent = Player::Manager::GetInstance().GetPlayer(trigger.City->GetOwner());
     trigger.Handicap = opponent.GetHandicap();
     trigger.Plot = trigger.City->GetPlot();
-    Types::Vector<Player::ComponentID, Types::LinearAlloc::Default<1, 0> > * recordCityList = nullptr;
+    ::Types::Vector<Player::ComponentID, ::Types::LinearAlloc::Default<1, 0> > * recordCityList = nullptr;
     std::function<bool(const AI::GameModifierAnalysis &)> startTree;
     int neededBoldness = -1;
     bool readyForNextPhase = true;
