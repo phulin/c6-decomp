@@ -6,6 +6,9 @@
 #include "GameCore/Map/Player/Visibility/Manager.hpp"
 #include "GameCore/Context/Globals.hpp"
 
+namespace GameCore { extern YieldTypes YIELD_CULTURE, YIELD_GOLD, YIELD_SCIENCE, YIELD_FAITH; }
+namespace GameCore::Configuration::Player { extern Data::VariantKey Key_IsAlive; }
+
 namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2b31ef0
@@ -98,6 +101,30 @@ GameCore::Map::Player::Visibility::Instance & Instance::EditVisibility() {
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/Player/WMDs.hpp"
 #include "GameCore/Rules/Manager.hpp"
+#include "GameCore/Rules/Players/Functions.hpp"
+#include "GameCore/Rules/Players/Instance.hpp"
+#include "GameCore/Rules/Economic/Functions.hpp"
+#include "GameCore/Rules/Economic/Instance.hpp"
+#include "GameCore/Definition/Leader.hpp"
+#include "GameCore/Definition/Leader_XP2.hpp"
+#include "GameCore/Definition/MinorCivBonus.hpp"
+#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/Religion.hpp"
+#include "GameCore/City/Manager.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Processor.hpp"
+#include "GameCore/Context/Instance.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Message/Functions.inl"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Reporting/ConfigurationEvent/Functions.hpp"
+#include "GameCore/Reporting/ConfigurationEvent/Type.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Reporting/Value.hpp"
+#include "Data/VariantKey.hpp"
 #include "GameCore/Scripting/Manager.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
@@ -282,6 +309,382 @@ Instance::~Instance() {
     delete m_pkBehaviorMonitor;
     delete m_pkAiControlManager;
     delete m_pkInfluenceMap;
+}
+
+// Linux XP2 RVA 0x2b2f4c0
+bool Instance::Initialize(const GameCore::Player::InitializationParameters& kParams) {
+    if (m_Initialized) return true;
+    m_bInUse = true;
+    CopyAssignment(m_id, kParams.m_ePlayer);
+    CopyAssignment(m_eHandicap, kParams.m_eHandicap);
+    m_bIsScratch = kParams.m_bIsScratch;
+    m_bIsObserver = kParams.m_bIsObserver;
+    if (!m_bIsScratch && !m_bIsObserver) {
+        if (!kParams.m_bSerialization && !kParams.m_bIsCandidate) {
+            InitializeAliveState(kParams.m_bAlive);
+        }
+        m_bWasEverAlive = true;
+    }
+
+    auto* syncArchive = &m_syncArchive;
+    if (!IsParticipant() || IsScratch()) {
+        syncArchive->SetID(0xffffffffu);
+    } else {
+        GameCore::Player::ComponentID componentID(m_id.get(), 0,
+                                                   GameCore::Player::ComponentID::PLAYER);
+        syncArchive->SetID(componentID.GetBits());
+    }
+
+    const auto unitCount = GameCore::Definitions::GetUnitDefinitions().GetCount();
+    m_abUnitsEncountered.edit().clear();
+    m_abUnitsEncountered.edit().resize(unitCount, false);
+    const auto featureCount = GameCore::Definitions::GetFeatureDefinitions().GetCount();
+    m_abRevealedFeatures.edit().clear();
+    m_abRevealedFeatures.edit().resize(featureCount, false);
+    const auto continentCount = GameCore::Definitions::GetContinentDefinitions().GetCount();
+    m_abRevealedContinents.edit().clear();
+    m_abRevealedContinents.edit().resize(continentCount, false);
+
+    m_pkPlayerSignals.reset(new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Player_Instance.cpp", 347, 51, 0)
+        GameCore::Player::Signals);
+    EditResources().Initialize(this);
+    EditStats().Initialize(this);
+    EditTechs().Initialize(this);
+    EditTreasury().Initialize(this);
+    EditEras().Initialize(this);
+    EditTurnManager().Initialize(this);
+    EditEvents().Initialize(this);
+    GameCore::Player::Bonuses::Edit(this).Initialize(this);
+    EditEspionage().Initialize(this);
+    EditCulture().Initialize(this);
+    GameCore::Player::PlayerDiploInitParameters diploParams;
+    diploParams.m_bIsScratch = kParams.m_bIsScratch;
+    diploParams.m_bSerialization = kParams.m_bSerialization;
+    EditDiplomacy().Initialize(this, diploParams);
+    EditReligion().Initialize(this, &GameCore::Game::Religion::Edit());
+    EditDistricts().Initialize(this);
+    EditCities().Initialize(this);
+    EditNameManager().Initialize();
+    EditUnits().Initialize(this);
+    EditFormations().Initialize(this);
+    EditGoodyHut().Initialize(this);
+    EditTrade().Initialize(this);
+    EditGreatPeoplePoints().Initialize(this);
+    EditInfluence().Initialize(this);
+    EditQuests().Initialize(this);
+    EditWMDs().Initialize(this);
+    EditHeroes().Initialize(this);
+    if (!kParams.m_bIsScratch) {
+        EditImprovements().Initialize(this);
+        GameCore::Player::Governors::Edit(this).Initialize(this);
+        EditCulturalIdentity().Initialize(this);
+        GameCore::Player::Congress::Edit(this).Initialize(this);
+    }
+
+    const auto terrainCount = GameCore::Definitions::GetTerrainDefinitions().GetCount();
+    m_aTerrainWorkImpassable.edit().clear();
+    m_aTerrainWorkImpassable.edit().resize(terrainCount, 0);
+    const auto randomEventCount = GameCore::Definitions::GetRandomEventDefinitions().GetCount();
+    m_aRandomEventNoUnitDamage.edit().clear();
+    m_aRandomEventNoUnitDamage.edit().resize(randomEventCount, 0);
+    m_aRandomEventModifiedDamageOpposingPlayer.edit().clear();
+    m_aRandomEventModifiedDamageOpposingPlayer.edit().resize(randomEventCount, 0);
+    m_aPlayerAgendas.edit().assign(
+        GameCore::Context::Globals::GetParameters()->AGENDAS_MAJOR_CIV_RANDOM_AGENDAS() +
+            GameCore::Context::Globals::GetParameters()->AGENDAS_MAJOR_CIV_HISTORICAL_AGENDAS(),
+        GameCore::AgendaTypes(-1));
+    m_aAgendaVisibilities.edit().assign(
+        GameCore::Context::Globals::GetParameters()->AGENDAS_MAJOR_CIV_RANDOM_AGENDAS() +
+            GameCore::Context::Globals::GetParameters()->AGENDAS_MAJOR_CIV_HISTORICAL_AGENDAS(),
+        GameCore::DiplomaticVisibilityTypes(-1));
+    m_viSpecialAllowedProjects.edit().Reset(0);
+    m_aChopBehaviors.edit().clear();
+    m_aPillageAdditionals.edit().clear();
+    m_aCO2GenerationReductions.edit().clear();
+    m_aCO2GenerationReductions.edit().resize(4, 0);
+    m_goodyHutReplacements.edit().Initialize(GameCore::ImprovementTypes(-1));
+
+    m_kCityDestroyedHandle = GameCore::Context::Globals::GetGame()->GetSignals().OnCityDestroyed.Subscribe(
+        GameCore::Message::Slot(this, &Instance::OnCityDestroyed));
+    m_kCityLiberatedHandle = GameCore::Context::Globals::GetGame()->GetSignals().OnCityLiberated.Subscribe(
+        GameCore::Message::Slot(this, &Instance::OnCityLiberated));
+    m_kCityLoyaltyChangedHandle = GameCore::Context::Globals::GetGame()->GetSignals().OnCityLoyaltyChanged.Subscribe(
+        GameCore::Message::Slot(this, &Instance::OnCityLiberated));
+    m_kPlayerDefeatedHandle = GameCore::Context::Globals::GetGame()->GetSignals().PlayerDefeated.Subscribe(
+        GameCore::Message::Slot(this, &Instance::OnPlayerDefeated));
+    m_kPlayerLevyMilitaryHandle = GameCore::Context::Globals::GetGame()->GetSignals().OnPlayerLevyMilitary.Subscribe(
+        GameCore::Message::Slot(this, &Instance::OnPlayerLevyMilitary));
+    m_kPlayerGoldenAgeChangedHandle = GameCore::Context::Globals::GetGame()->GetSignals().OnPlayerGoldenAgeChanged.Subscribe(
+        GameCore::Message::Slot(this, &Instance::OnPlayerGoldenAgeChanged));
+    m_kCityFoundedNewContinentHandle = GameCore::Context::Globals::GetGame()->GetSignals().OnCityFoundedNewContinent.Subscribe(
+        GameCore::Message::Slot(this, &Instance::OnCityFoundedNewContinent));
+    m_kDistrictConstructedHandle = GameCore::Context::Globals::GetGame()->GetSignals().OnDistrictConstructed.Subscribe(
+        GameCore::Message::Slot(this, &Instance::OnDistrictConstructed));
+    m_kGreatPersonCreatedHandle = GameCore::Context::Globals::GetGame()->GetSignals().OnGreatPersonCreated.Subscribe(
+        GameCore::Message::Slot(this, &Instance::OnGreatPersonCreated));
+    m_kStartingValues.Initialize();
+    m_Initialized = true;
+    return true;
+}
+
+// Linux XP2 RVA 0x2b30080
+void Instance::InitializeAliveState(bool bIsAlive) {
+    CopyAssignment(m_bIsAlive, bIsAlive);
+    GameCore::Context::Globals::EditConfiguration()->EditPlayerConfiguration(static_cast<uint>(m_id.get())).SetAlive(bIsAlive);
+    const uint aliveKey = GameCore::Configuration::Player::Key_IsAlive;
+    GameCore::Reporting::ConfigurationEvent::Send(
+        GameCore::Reporting::ConfigurationEvent::Type(0x6d134254u, aliveKey), m_id.get(),
+        GameCore::Context::Globals::EditContext()->EditConfiguration().EditRootValues());
+}
+
+// Linux XP2 RVA 0x2b30110
+void Instance::OnCityDestroyed(const GameCore::City::Instance* city) {
+    GameCore::Rules::Players::Get().CityDestroyed(this, city);
+}
+
+// Linux XP2 RVA 0x2b30140
+void Instance::OnCityLiberated(GameCore::PlayerTypes liberator, const GameCore::City::Instance* city) {
+    (void)liberator;
+    GameCore::Rules::Players::Get().CityLiberated(this, city, 0xd2022433);
+}
+
+// Linux XP2 RVA 0x2b30170
+void Instance::OnPlayerDefeated(GameCore::PlayerTypes player, GameCore::DefeatTypes defeatType) {
+    GameCore::Rules::Players::Get().PlayerDefeated(this, player, defeatType);
+}
+
+// Linux XP2 RVA 0x2b301a0
+void Instance::OnPlayerLevyMilitary(GameCore::PlayerTypes player1, GameCore::PlayerTypes player2) {
+    if (m_iModifiedLevyTokens.get() > 0 && m_id.get() == player1) {
+        for (int i = 0; i < m_iModifiedLevyTokens.get(); ++i) {
+            m_pkInfluence->GiveFreeTokenToPlayer(player2);
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2b301f0
+void Instance::OnPlayerGoldenAgeChanged(GameCore::PlayerTypes player, bool bStarted) {
+    if (m_iGoldenAgeAddTradeRoute.get() > 0 && bStarted && m_id.get() == player) {
+        m_pkTrade->ChangeOutgoingRouteCapacity(m_iGoldenAgeAddTradeRoute.get());
+    }
+}
+
+// Linux XP2 RVA 0x2b30220
+void Instance::OnCityFoundedNewContinent(GameCore::City::Instance* city,
+                                         GameCore::ContinentTypes eContinentType) {
+    if (!city || GetCapitalContinent() == eContinentType || city->GetOwner() != m_id.get()) return;
+    if (m_iFoundForeignContinentCityAddTradeRoute.get() > 0) {
+        m_pkTrade->ChangeOutgoingRouteCapacity(m_iFoundForeignContinentCityAddTradeRoute.get());
+    }
+    const int unitClassCount = static_cast<int>(GetFoundForeignContinentCityAddUnitClasses().size());
+    if (unitClassCount > 0) {
+        auto unitClasses = GetFoundForeignContinentCityAddUnitClasses();
+        for (int i = 0; i < unitClassCount; ++i) {
+            const auto& stats = GetStats();
+            const auto unitClass = unitClasses[static_cast<unsigned>(i)];
+            const auto unit = stats.GetBestUnitOfPromotionClass(unitClass);
+            GameCore::City::Manager::CreateUnit(city, unit, city->GetLocation(),
+                                                GameCore::MilitaryFormationTypes(0), false);
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2b30340
+void Instance::OnDistrictConstructed(GameCore::District::Instance* district, bool bFirst) {
+    if (!district || district->GetOwner() != m_id.get() || !bFirst) return;
+    if (GetDistrictAddNavalUnitsArray().size() == 0) return;
+    if (!GetDistrictAddNavalUnits(district->GetType())) return;
+    const auto unit = GetStats().GetBestUnitOfDomain(GameCore::DomainTypes(0));
+    GameCore::City::Manager::CreateUnit(district->EditCity(), unit, district->GetLocation(),
+                                        GameCore::MilitaryFormationTypes(0), false);
+}
+
+// Linux XP2 RVA 0x2b30400
+void Instance::OnGreatPersonCreated(GameCore::Unit::Instance* pUnit,
+                                    GameCore::GreatPersonIndividualTypes, GameCore::YieldTypes, int) {
+    if (!pUnit || pUnit->GetOwner() != m_id.get()) return;
+    auto& congress = GameCore::Player::Congress::Edit(GetID());
+    if (congress.GetGreatPersonFavorModifier() <= 0) return;
+    const int adjusted = GameCore::Rules::Economic::Get().AdjustForGameSpeed(
+        congress.GetGreatPersonFavorModifier());
+    congress.ChangeDiplomaticFavor(adjusted, static_cast<GameCore::FavorChangeReason>(8));
+}
+
+// Linux XP2 RVA 0x2b304e0
+void Instance::SetAlive(bool bIsAlive) {
+    const bool changed = m_bIsAlive != bIsAlive;
+    InitializeAliveState(bIsAlive);
+    GameCore::Player::Manager::GetInstance().InitializeLists();
+    if (bIsAlive && changed) {
+        GameCore::Player::Processor::SetPlayerRevived(*this);
+        GameCore::Context::Globals::GetGame()->GetSignals().OnPlayerRevived.Dispatch(this);
+    }
+    if (changed) {
+        GameCore::Reporting::Event::Type eventType(0xa0a8f479u);
+        GameCore::Reporting::Value player(0xf06a2af2u, static_cast<int>(GetID()));
+        GameCore::Reporting::Value alive(0x15808e44u, m_bIsAlive.get());
+        GameCore::Reporting::Event::Send(eventType, player, alive);
+    }
+}
+
+// Linux XP2 RVA 0x2b305f0
+void Instance::Uninitialize() {
+    if (!m_Initialized) return;
+    m_Initialized = false;
+    m_kCityDestroyedHandle.Unsubscribe();
+    m_kCityLiberatedHandle.Unsubscribe();
+    m_kCityLoyaltyChangedHandle.Unsubscribe();
+    m_kPlayerDefeatedHandle.Unsubscribe();
+    m_kPlayerLevyMilitaryHandle.Unsubscribe();
+    m_kPlayerGoldenAgeChangedHandle.Unsubscribe();
+    m_kCityFoundedNewContinentHandle.Unsubscribe();
+    m_kDistrictConstructedHandle.Unsubscribe();
+    m_kGreatPersonCreatedHandle.Unsubscribe();
+    m_syncArchive.SetID(0xffffffffu);
+    SharedClears();
+    m_pkBehaviorMonitor->Uninitialize();
+    m_pkCultureAi->Uninitialize();
+    m_pkDiplomaticAi->Uninitialize();
+    m_pkEconomicAI->Uninitialize();
+    GameCore::AI::Governors::Edit(this).Uninitialize();
+    m_pkGrandStrategicAI->Uninitialize();
+    m_pkHomelandAI->Uninitialize();
+    m_pkMilitaryAI->Uninitialize();
+    m_pkResearchAI->Uninitialize();
+    m_pkHomelandAI->Uninitialize();
+    m_pkTacticalAI->Uninitialize();
+    m_pkTargetingAI->Uninitialize();
+    m_pkUnitPlanningManager->Uninitialize();
+    m_pkInfluenceMap->Uninitialize();
+    m_pkAiControlManager->Uninitialize();
+    m_pkCityAIManager->Uninitialize();
+    m_abUnitsEncountered.edit().clear();
+    m_abRevealedFeatures.edit().clear();
+    m_abRevealedContinents.edit().clear();
+    EditFormations().Uninitialize();
+    EditCities().Uninitialize();
+    EditNameManager().Uninitialize();
+    EditDistricts().Uninitialize();
+    EditUnits().Uninitialize();
+    EditDiplomacy().Uninitialize();
+    EditCulture().Uninitialize();
+    EditReligion().Uninitialize();
+    EditResources().Uninitialize();
+    EditStats().Uninitialize();
+    EditTechs().Uninitialize();
+    EditTreasury().Uninitialize();
+    EditEras().Uninitialize();
+    EditTurnManager().Uninitialize();
+    EditEvents().Uninitialize();
+    EditGoodyHut().Uninitialize();
+    EditTrade().Uninitialize();
+    EditGreatPeoplePoints().Uninitialize();
+    EditInfluence().Uninitialize();
+    EditQuests().Uninitialize();
+    EditWMDs().Uninitialize();
+    EditHeroes().Uninitialize();
+    EditImprovements().Uninitialize();
+    GameCore::Player::Governors::Edit(this).Uninitialize();
+    EditCulturalIdentity().Uninitialize();
+    GameCore::Player::Bonuses::Edit(this).Uninitialize();
+    EditEspionage().Uninitialize();
+    EditEvents().Uninitialize();
+    m_aAllowedImprovements.edit().clear();
+    m_goodyHutReplacements.edit().Reset(GameCore::ImprovementTypes(-1));
+    m_aRandomEventsAvoided.edit().clear();
+    m_aFoundForeignContinentCityAddUnitClass.edit().clear();
+    m_aDistrictAddNavalUnit.edit().clear();
+    m_viSpecialAllowedProjects.edit().Reset(0);
+    m_aChopBehaviors.edit().clear();
+    m_aPillageAdditionals.edit().clear();
+    m_aPlayerAgendas.edit().clear();
+    m_aAgendaVisibilities.edit().clear();
+    m_pkPlayerSignals.reset();
+    m_kStartingValues.Uninitialize();
+}
+
+// Linux XP2 RVA 0x2b30a70
+void Instance::SharedClears() {
+    m_bIsAlive = false;
+    m_bWasEverAlive = false;
+    m_bIsScratch = false;
+    m_bIsObserver = false;
+    m_iScore = 0;
+    m_bIsTurnActive = false;
+    m_bDynamicTurnsSimultaneousMode = true;
+    m_bCircumnavigatedWorld = false;
+    m_bMilitaryCombatAdjacency = false;
+    m_eEndTurnBlockingType = GameCore::EndTurnBlockingTypes(0);
+    m_eHandicap = GameCore::HandicapTypes(-1);
+    m_eMoveCapitalDistrict = GameCore::DistrictTypes(-1);
+    m_iModifiedTiles = 0;
+    m_iModifiedPillageDistrict = 0;
+    m_iModifiedPillageImprovement = 0;
+    m_iUnitModifiedDistrictPercent = 0;
+    m_iUnitModifiedProjectPercent = 0;
+    m_iUnitModifiedWonderPercent = 0;
+    m_iModifiedScoringScenario1 = 0;
+    m_iModifiedScoringScenario2 = 0;
+    m_iModifiedScoringScenario3 = 0;
+    m_iModifiedLevyTokens = 0;
+    m_iGoldenAgeAddTradeRoute = 0;
+    m_iFoundForeignContinentCityAddTradeRoute = 0;
+    m_iIgnoreStrategicResourceLevied = 0;
+    m_iHealingFromDispersal = 0;
+}
+
+// Linux XP2 RVA 0x2b31610
+GameCore::MinorCivBonusTypes Instance::GetMinorCivBonus() const {
+    const GameCore::LeaderTypes leaderID = GetConfiguration().GetLeaderTypeID();
+    if (leaderID == GameCore::LeaderTypes(-1)) return GameCore::MinorCivBonusTypes(-1);
+    const auto* leader = GameCore::Definitions::GetLeaderDefinitions().Find(static_cast<unsigned>(leaderID));
+    if (!leader) return GameCore::MinorCivBonusTypes(-1);
+    const auto* xp2Leader = GameCore::Definitions::GetLeader_XP2Definitions().Find(leader->GetLeaderTypeHash());
+    if (!xp2Leader) return GameCore::MinorCivBonusTypes(-1);
+    const auto* bonus = GameCore::Definitions::GetMinorCivBonusDefinitions().Find(xp2Leader->GetMinorCivBonusType());
+    return bonus ? static_cast<GameCore::MinorCivBonusTypes>(bonus->GetCollectionIndex())
+                 : GameCore::MinorCivBonusTypes(-1);
+}
+
+// Linux XP2 RVA 0x2b31b00
+void Instance::GrantYield(GameCore::YieldTypes eYield, GameCore::FixedPoint xAmount) {
+    if (eYield == YIELD_CULTURE) EditCulture().ChangeCurrentCulturalProgress(xAmount);
+    else if (eYield == YIELD_GOLD) EditTreasury().ChangeGoldBalance(xAmount);
+    else if (eYield == YIELD_SCIENCE) EditTechs().ChangeCurrentResearchProgress(xAmount);
+    else if (eYield == YIELD_FAITH) EditReligion().ChangeFaithBalance(xAmount);
+}
+
+// Linux XP2 RVA 0x2b31be0
+GameCore::FixedPoint Instance::GetYieldRate(GameCore::YieldTypes eYield) const {
+    const int index = GameCore::Definitions::GetYieldDefinitions().FindIndex(static_cast<unsigned>(eYield));
+    if (index == static_cast<int>(YIELD_CULTURE)) return GetCulture().GetCultureYield();
+    if (index == static_cast<int>(YIELD_GOLD)) return GetTreasury().GetGoldYield();
+    if (index == static_cast<int>(YIELD_SCIENCE)) return GetTechs().GetScienceYield();
+    if (index == static_cast<int>(YIELD_FAITH)) return GetReligion().GetFaithYield();
+    return GameCore::FixedPoint(0);
+}
+
+// Linux XP2 RVA 0x2b32220
+void Instance::AddChopFeatureBehavior(GameCore::FeatureTypes eFeature, bool bBan,
+                                      GameCore::YieldTypes eYield, int iAmount) {
+    GameCore::Player::ChopFeatureBehavior behavior;
+    behavior.m_eFeatureType = eFeature;
+    behavior.m_bBan = bBan;
+    if (!bBan) {
+        behavior.m_eYield = eYield;
+        behavior.m_iAmount = iAmount;
+    }
+    m_aChopBehaviors.edit().push_back(behavior);
+}
+
+// Linux XP2 RVA 0x2b32e30
+int Instance::GetCO2GenerationReduction(GameCore::ResourceUsageType eUsageType) const {
+    int reduction = 0;
+    if (static_cast<unsigned>(eUsageType) <= 3) {
+        reduction = m_aCO2GenerationReductions.get()[static_cast<int>(eUsageType)];
+    }
+    return reduction;
 }
 
 } // namespace GameCore::Player
