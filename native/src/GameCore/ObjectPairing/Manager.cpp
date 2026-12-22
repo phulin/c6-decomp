@@ -1,3 +1,4 @@
+#include "FAutoVariableAccess.inl"
 #include "FAutoArchiveClassContainer.inl"
 #include "FAutoVariableConstructor.inl"
 #include "FAutoVariableDestructor.inl"

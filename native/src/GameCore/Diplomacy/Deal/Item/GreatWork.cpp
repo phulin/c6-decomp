@@ -181,26 +181,19 @@ void GreatWork::CreatePossible(
         !Player::Manager::GetInstance().IsAlive(toPlayer))
         return;
 
-    auto& from = Player::Manager::GetInstance().GetPlayer(fromPlayer);
-    auto city = from.GetCities().Begin();
-    for (; city != from.GetCities().End(); ++city) {
-        ::Types::Vector<GameCore::City::GreatWorkBuilding,
-                        ::Types::LinearAlloc::Default<1, 0>> buildings(
-            city->GetBuildings().GetGreatWorkBuildings());
-        auto building = buildings.begin();
-        auto buildingEnd = buildings.end();
-        for (; building != buildingEnd; ++building) {
-            auto& slots = building->m_kSlots;
-            auto slot = slots.begin();
-            auto slotEnd = slots.end();
-            for (; slot != slotEnd; ++slot) {
-                if (slot->m_eGreatWorkIndex ==
-                    GameCore::GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM)
+    const auto& from = Player::Manager::GetInstance().GetPlayer(fromPlayer);
+    for (auto city = from.GetCities().Begin(); city != from.GetCities().End(); ++city) {
+        auto buildings = city->GetBuildings().GetGreatWorkBuildings();
+        for (auto& building : buildings) {
+            // Deal_Item_GreatWork.cpp:241 constructs this list for each building.
+            eastl::vector<unsigned int> aCreatorNameHashes;
+            for (auto& slot : building.m_kSlots) {
+                if (slot.m_eGreatWorkIndex == GameCore::GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM)
                     continue;
-                std::unique_ptr<Instance> item(Create());
+                auto* item = Create();
                 item->SetPlayers(fromPlayer, toPlayer);
-                static_cast<GreatWork&>(*item).SetGreatWorkIndex(slot->m_eGreatWorkIndex);
-                items.push_back(std::move(item));
+                item->SetGreatWorkIndex(slot.m_eGreatWorkIndex);
+                items.push_back(std::unique_ptr<Instance>(item));
             }
         }
     }
