@@ -873,9 +873,9 @@ Resources::ConvertResourceResults Resources::ConvertAvailableResourceToPowerCity
             if (pkResourceConsumptionInfo != nullptr && pkResourceConsumptionInfo->GetPowerProvided() > 0) {
                 if (kCityToPower.GetPower().GetMissingPower() > FixedPoint(0) &&
                     xExtraPowerAvailable > FixedPoint(0)) {
-                    const FixedPoint xMissingPower = kCityToPower.GetPower().GetMissingPower();
-                    const FixedPoint xExtraPowerToUse = xExtraPowerAvailable < xMissingPower
-                        ? xExtraPowerAvailable : xMissingPower;
+                    const FixedPoint xExtraPowerToUse = xExtraPowerAvailable <
+                        kCityToPower.GetPower().GetMissingPower()
+                        ? xExtraPowerAvailable : kCityToPower.GetPower().GetMissingPower();
                     kCityToPower.EditPower().ChangeTemporaryPower(
                         xExtraPowerToUse, eResource, FixedPoint(0), kCityToConvertResource.GetComponentID(), kLocation);
                     xExtraPowerAvailable -= xExtraPowerToUse;
@@ -888,14 +888,14 @@ Resources::ConvertResourceResults Resources::ConvertAvailableResourceToPowerCity
                     const GameCore::Governor::Instance * const pkGovernor =
                         kPlayerGovernors.GetAssignedGovernor(&kCityToPower);
                     if (pkGovernor != nullptr)
-                        xPowerProvided += FixedPoint(pkGovernor->GetResourcePowerProvidedChange());
+                        xPowerProvided = xPowerProvided + FixedPoint(pkGovernor->GetResourcePowerProvidedChange());
 
                     const FixedPoint xResourcesToConvert = kCityToPower.GetPower().GetMissingPower() / xPowerProvided;
-                    const int iResourcesToConvert = xResourcesToConvert.Ceil();
                     const int iAvailableResources =
                         GetResourceAmount(eResource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
-                    const int iNumResourcesToConvert = iAvailableResources < iResourcesToConvert
-                        ? iAvailableResources : iResourcesToConvert;
+                    const int iNumResourcesToConvert = iAvailableResources < xResourcesToConvert.Ceil()
+                        ? GetResourceAmount(eResource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true)
+                        : xResourcesToConvert.Ceil();
                     ChangePowerResourceDemandPerTurn(eResource, iNumResourcesToConvert);
                     ChangeResourceAmount(eResource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED,
                         -iNumResourcesToConvert);
@@ -903,15 +903,16 @@ Resources::ConvertResourceResults Resources::ConvertAvailableResourceToPowerCity
                         GetPlayer().GetID(), eResource, iNumResourcesToConvert,
                         static_cast<GameCore::ResourceUsageType>(0));
 
-                    if (xExtraPowerAvailable != FixedPoint(0)) xExtraPowerAvailable = 0;
+                    if (!(xExtraPowerAvailable == FixedPoint(0))) xExtraPowerAvailable = 0;
                     xExtraPowerAvailable += FixedPoint(xPowerProvided.AsInt() * iNumResourcesToConvert);
-                    FixedPoint xPowerToUse = kCityToPower.GetPower().GetMissingPower();
-                    if (xExtraPowerAvailable < xPowerToUse) xPowerToUse = xExtraPowerAvailable;
+                    const FixedPoint xPowerToUse = xExtraPowerAvailable <
+                        kCityToPower.GetPower().GetMissingPower()
+                        ? xExtraPowerAvailable : kCityToPower.GetPower().GetMissingPower();
                     kCityToPower.EditPower().ChangeTemporaryPower(
                         xPowerToUse, eResource, FixedPoint(iNumResourcesToConvert),
                         kCityToConvertResource.GetComponentID(), kLocation);
                     xExtraPowerAvailable -= xPowerToUse;
-                    if (xExtraPowerAvailable < FixedPoint(0)) xExtraPowerAvailable = 0;
+                    if (!(xExtraPowerAvailable >= FixedPoint(0))) xExtraPowerAvailable = 0;
                     kResults.iNumResourcesConverted += iNumResourcesToConvert;
                     kResults.xTotalPowerGenerated +=
                         FixedPoint(xPowerProvided.AsInt() * iNumResourcesToConvert);
