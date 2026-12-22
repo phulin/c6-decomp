@@ -268,76 +268,56 @@ int Movement::MoveTo(Formation::Instance * formation, const PlotCoord destinatio
     if (!TestMoveTo(formation, destination, modifiers)) return result;
     auto * map = Context::Globals::GetMap();
     const auto * target = map->GetPlot(destination);
-    const PlotCoord from = formation->GetLocation();
+    const auto * fromPlot = map->GetPlot(formation->GetLocation());
     const bool air = formation->IncludesUnitOfDomain(static_cast<DomainTypes>(1));
     const auto * first = air ? target : formation->GetPathFirstPlot();
     if (!first) return result;
     bool requeue = false;
     auto & path = formation->m_kLastPath.edit();
-    if (path.size()) {
-        if (!air && path.size() > 1 && path[path.size() - 2].GetTurns() > 1) return -1;
-        if (!(modifiers & 0x10) && path.front().GetTurns() == 1) {
-            PlotCoord outputLocation;
-            std::function<bool(const Map::Plot::Instance *, const Unit::Instance *,
-                               const Definition::Unit *)> territoryCheck;
-            if (Unit::Placement::IsValidLocation(formation, destination, 0, &outputLocation,
-                                                  0x7fffffff, territoryCheck) != 1 &&
+    const uint pathSize = path.size();
+    if (pathSize) {
+        if (pathSize > 1 && !air && path[pathSize - 2].GetTurns() > 1) return -1;
+        const int turns = path.front().GetTurns();
+        if (!(modifiers & 0x10) && turns == 1) {
+            if (Unit::Placement::IsValidLocation(formation, destination, 0, nullptr, 0x7fffffff, {}) != 1 &&
                 !Combat::Manager::GetBestDefender(destination, static_cast<PlayerTypes>(-1),
                                                    formation->GetOwner(), nullptr, 0x101) &&
                 !Combat::Manager::IsEnemyCity(destination, formation->GetOwner())) {
-                PlotCoord attackLocation;
-                std::function<bool(const Map::Plot::Instance *, const Unit::Instance *,
-                                   const Definition::Unit *)> attackTerritoryCheck;
-                if (Unit::Placement::IsValidLocation(formation, destination, 1, &attackLocation,
-                                                      0x7fffffff, attackTerritoryCheck) == 1) {
+                if (Unit::Placement::IsValidLocation(formation, destination, 1, nullptr, 0x7fffffff, {}) == 1)
                     modifiers |= 0x10;
-                }
             }
         }
         const uint placementOptions = (modifiers >> 4) & 1;
-        const PlotCoord to = first->GetLocation();
-        PlotCoord outputLocation;
-        std::function<bool(const Map::Plot::Instance *, const Unit::Instance *,
-                           const Definition::Unit *)> territoryCheck;
-        if (Unit::Placement::IsValidLocation(formation, to, placementOptions, &outputLocation,
-                                              0x7fffffff, territoryCheck) != 1 &&
+        if (Unit::Placement::IsValidLocation(formation, first->GetLocation(), placementOptions,
+                                              nullptr, 0x7fffffff, {}) != 1 &&
             formation->GetMovesRemaining() > GameCore::FixedPoint(0) &&
             formation->IncludesUnitOfDomain(static_cast<DomainTypes>(0)) && !first->IsWater()) {
-            PlotCoord relaxedLocation;
-            std::function<bool(const Map::Plot::Instance *, const Unit::Instance *,
-                               const Definition::Unit *)> relaxedTerritoryCheck;
-            if (Unit::Placement::IsValidLocation(formation, to, placementOptions | 0x80,
-                                                  &relaxedLocation, 0x7fffffff,
-                                                  relaxedTerritoryCheck) == 1) {
+            if (Unit::Placement::IsValidLocation(formation, first->GetLocation(), placementOptions | 0x80,
+                                                  nullptr, 0x7fffffff, {}) == 1) {
                 Unit::InstanceArray units;
                 formation->GetUnits(&units);
-                for (auto unit = units.begin(); unit != units.end(); ++unit) {
+                for (auto unit = units.begin(), end = units.end(); unit != end; ++unit) {
                     if ((*unit)->GetDomain() != static_cast<DomainTypes>(0)) continue;
                     formation->RemoveUnit((*unit)->GetID());
                     Context::Globals::EditPlayer((*unit)->GetOwner()).EditFormations().Create((*unit)->GetID());
                     Unit::Placement::Set(*unit, (*unit)->GetLocation(), 1, 0);
-                    if ((*unit)->GetOperationQueue().GetSize()) requeue = true;
+                    requeue = requeue || (*unit)->GetOperationQueue().GetSize() != 0;
                 }
             }
         }
     }
 
-    const PlotCoord to = first->GetLocation();
-    const auto * fromPlot = map->GetPlot(from);
-    const auto * toPlot = first;
-    const int baseMoves = formation->GetBaseMoves(
-        static_cast<DomainTypes>(toPlot->IsWater() ? 0 : -1));
-    const auto maxMoves = GameCore::FixedPoint(formation->GetMaxMoves());
-    const auto movesRemaining = formation->GetMovesRemaining();
     GameCore::FixedPoint cost;
     if (formation->CanAttack()) {
-        cost = MovementCostNoZOC(formation, fromPlot, toPlot, target, baseMoves,
-                                 maxMoves, movesRemaining, modifiers);
+        cost = MovementCostNoZOC(formation, fromPlot, first, target,
+            formation->GetBaseMoves(static_cast<DomainTypes>(first->IsWater() ? 0 : -1)),
+            GameCore::FixedPoint(formation->GetMaxMoves()), formation->GetMovesRemaining(), modifiers);
     } else {
-        cost = MovementCost(formation, fromPlot, toPlot, target, baseMoves,
-                            maxMoves, movesRemaining, modifiers);
+        cost = MovementCost(formation, fromPlot, first, target,
+            formation->GetBaseMoves(static_cast<DomainTypes>(first->IsWater() ? 0 : -1)),
+            GameCore::FixedPoint(formation->GetMaxMoves()), formation->GetMovesRemaining(), modifiers);
     }
-    if (formation->HasMoved() && cost > formation->GetMovesRemaining()) {
+    if (formation->HasMoved() && !(cost <= formation->GetMovesRemaining())) {
         Unit::Placement::CompleteMovement(formation);
         result = -1;
         if (requeue) {
@@ -356,10 +336,10 @@ int Movement::MoveTo(Formation::Instance * formation, const PlotCoord destinatio
 
     uint validateOptions = MoveOptionsToPlacementValidateOptions(modifiers);
     if (first != target) validateOptions |= 8;
-    const uint placed = Unit::Placement::Set(formation, to, 3, validateOptions);
+    const uint placed = Unit::Placement::Set(formation, first->GetLocation(), 3, validateOptions);
     if (placed == 1) {
         if (formation->CanCapture()) {
-            const auto & unitsAtPlot = map->GetUnits().GetUnits(to, formation->GetLocationLayer());
+            const auto & unitsAtPlot = map->GetUnits().GetUnits(first->GetLocation(), formation->GetLocationLayer());
             auto & unitManager = Unit::Manager::Edit();
             for (uint i = unitsAtPlot.size(); i > 0; --i) {
                 auto * unit = unitManager.EditUnit(unitsAtPlot[i - 1]);
@@ -393,7 +373,7 @@ int Movement::MoveTo(Formation::Instance * formation, const PlotCoord destinatio
         }
         formation->ChangeMovesRemaining(-cost);
         const bool moveComplete = first == target || cost > formation->GetMovesRemaining();
-        MoveChildren(formation, from, to, moveComplete);
+        MoveChildren(formation, fromPlot->GetLocation(), first->GetLocation(), moveComplete);
         formation->UpdateAttributes();
         formation->SetHasMoved(true);
         const bool inZOC = IsInZOC(formation);
@@ -413,9 +393,11 @@ int Movement::MoveTo(Formation::Instance * formation, const PlotCoord destinatio
         }
         if (moveComplete) Unit::Placement::CompleteMovement(formation);
     }
-    if (path.size() == 0) return 1;
-    result = placed == 1 ? path.front().m_iData2 : 0;
-    if (placed == 1 && path.size() >= 3) {
+    const uint remaining = path.size();
+    if (!remaining) return 1;
+    const auto & goal = path[0];
+    result = placed == 1 ? goal.m_iData2 : 0;
+    if (placed == 1 && remaining >= 3) {
         path.pop_back();
     } else {
         formation->ClearPathCache();
