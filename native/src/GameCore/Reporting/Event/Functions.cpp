@@ -3,12 +3,14 @@
 #include "Data/TypedVariant.hpp"
 #include "Data/TypedVariantVectorMap.hpp"
 #include "GameCore/Cache/Dispatcher.hpp"
+#include "GameCore/Interfaces/IEngineUtility1.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Reporting/Event/Type.hpp"
 #include "GameCore/Reporting/Value.hpp"
 #include "Localization/String.hpp"
+#include "EASTL/vector.h"
 
 namespace GameCore::Reporting::Event {
 
@@ -77,6 +79,402 @@ void AddLocation(const PlotCoord& location, uint key, ParameterMap& parameters) 
 // Linux XP2 RVA 0x2d49410
 void AddLocation(const PlotCoord& location, ParameterMap& parameters) {
     parameters.SetVariant(0x8c468e3c, location, ::Data::VariantValueType(0), 0x1000000);
+}
+
+// The original reporting block stack is process-wide.
+static eastl::vector<uint> ms_kInBlock;
+
+// Linux XP2 RVA 0x2d49430
+int Send(Type kEvent) {
+    if (!IsEnabled() || IsSuspended()) return -1;
+    ParameterMap kParameters;
+    kParameters.SetVariant(0xa1e5a149, kEvent.m_hSubType);
+    Cache::Dispatcher::Send(kEvent.m_hType, &kParameters);
+    return Context::Globals::GetEngineUtility()->SendEvent(kEvent.m_hType, kParameters);
+}
+
+// Linux XP2 RVA 0x2d494d0
+int Send(Type kEvent, const Player::ComponentID& kID) {
+    if (!IsEnabled() || IsSuspended()) return -1;
+    ParameterMap kParameters;
+    AddID(kID, kParameters);
+    kParameters.SetVariant(0xa1e5a149, kEvent.m_hSubType);
+    Cache::Dispatcher::Send(kEvent.m_hType, &kParameters);
+    return Context::Globals::GetEngineUtility()->SendEvent(kEvent.m_hType, kParameters);
+}
+
+// Linux XP2 RVA 0x2d49580
+int Send(Type kEvent, const Player::ComponentID& kID, int iData) {
+    if (!IsEnabled() || IsSuspended()) return -1;
+    ParameterMap kParameters;
+    kParameters.SetVariant(0xa1e5a149, kEvent.m_hSubType);
+    AddID(kID, kParameters);
+    kParameters.SetVariant(0xd6fcf3e4, iData);
+    Cache::Dispatcher::Send(kEvent.m_hType, &kParameters);
+    return Context::Globals::GetEngineUtility()->SendEvent(kEvent.m_hType, kParameters);
+}
+
+// Linux XP2 RVA 0x2d49650
+int Send(Type kEvent, const Player::ComponentID& kID, int iData1, int iData2) {
+    if (!IsEnabled() || IsSuspended()) return -1;
+    ParameterMap kParameters;
+    kParameters.SetVariant(0xa1e5a149, kEvent.m_hSubType);
+    AddID(kID, kParameters);
+    kParameters.SetVariant(0xd6fcf3e4, iData1);
+    kParameters.SetVariant(0xa1fbc372, iData2);
+    Cache::Dispatcher::Send(kEvent.m_hType, &kParameters);
+    return Context::Globals::GetEngineUtility()->SendEvent(kEvent.m_hType, kParameters);
+}
+
+// Linux XP2 RVA 0x2d49730
+int Send(Type kEvent, const Player::ComponentID& kID, int iData1, int iData2, int iData3) {
+    int iResult = -1;
+    if (IsEnabled() && !IsSuspended()) {
+        ParameterMap kParameters;
+        kParameters.SetVariant(0xa1e5a149, kEvent.m_hSubType);
+        AddID(kID, kParameters);
+        kParameters.SetVariant(0xd6fcf3e4, iData1);
+        kParameters.SetVariant(0xa1fbc372, iData2);
+        kParameters.SetVariant(0x38f292c8, iData3);
+        Cache::Dispatcher::Send(kEvent.m_hType, &kParameters);
+        iResult = Context::Globals::GetEngineUtility()->SendEvent(kEvent.m_hType, kParameters);
+    }
+    return iResult;
+}
+
+// Linux XP2 RVA 0x2d49820
+int Send(Type kEvent, const Player::ComponentID& kID, float fData) {
+    if (!IsEnabled() || IsSuspended()) return -1;
+    ParameterMap kParameters;
+    kParameters.SetVariant(0xa1e5a149, kEvent.m_hSubType);
+    AddID(kID, kParameters);
+    kParameters.SetVariant(0xd6fcf3e4, fData);
+    Cache::Dispatcher::Send(kEvent.m_hType, &kParameters);
+    return Context::Globals::GetEngineUtility()->SendEvent(kEvent.m_hType, kParameters);
+}
+
+// Linux XP2 RVA 0x2d498f0
+int Send(Type kEvent, const Player::ComponentID& kID, FixedPoint xData) {
+    return Send(kEvent, kID, xData.AsFloat());
+}
+
+// Linux XP2 RVA 0x2d49920
+int Send(Type kEvent, const Player::ComponentID& kID, const PlotCoord& kPosition) {
+    if (!IsEnabled() || IsSuspended()) return -1;
+    ParameterMap kParameters;
+    kParameters.SetVariant(0xa1e5a149, kEvent.m_hSubType);
+    AddID(kID, kParameters);
+    kParameters.SetVariant(0x8c468e3c, kPosition, ::Data::VariantValueType(0), 0x1000000);
+    Cache::Dispatcher::Send(kEvent.m_hType, &kParameters);
+    return Context::Globals::GetEngineUtility()->SendEvent(kEvent.m_hType, kParameters);
+}
+
+// Linux XP2 RVA 0x2d499f0
+int Send(Type kEvent, const Player::ComponentID& kID1, const Player::ComponentID& kID2) {
+    if (!IsEnabled() || IsSuspended()) return -1;
+    ParameterMap kParameters;
+    kParameters.SetVariant(0xa1e5a149, kEvent.m_hSubType);
+    AddIDs(kID1, kID2, kParameters);
+    Cache::Dispatcher::Send(kEvent.m_hType, &kParameters);
+    return Context::Globals::GetEngineUtility()->SendEvent(kEvent.m_hType, kParameters);
+}
+
+// Linux XP2 RVA 0x2d49ab0
+int Send(Type kEvent, const Player::ComponentID& kID1, const Player::ComponentID& kID2, int iData1, int iData2) {
+    if (!IsEnabled() || IsSuspended()) return -1;
+    ParameterMap kParameters;
+    kParameters.SetVariant(0xa1e5a149, kEvent.m_hSubType);
+    AddIDs(kID1, kID2, kParameters);
+    kParameters.SetVariant(0xd6fcf3e4, iData1);
+    kParameters.SetVariant(0xa1fbc372, iData2);
+    Cache::Dispatcher::Send(kEvent.m_hType, &kParameters);
+    return Context::Globals::GetEngineUtility()->SendEvent(kEvent.m_hType, kParameters);
+}
+
+// Linux XP2 RVA 0x2d49b90
+int Send(Type kEvent, const Player::ComponentID& kID1, const Player::ComponentID& kID2, int iData1, int iData2, int iData3) {
+    if (!IsEnabled() || IsSuspended()) return -1;
+    ParameterMap kParameters;
+    kParameters.SetVariant(0xa1e5a149, kEvent.m_hSubType);
+    AddIDs(kID1, kID2, kParameters);
+    kParameters.SetVariant(0xd6fcf3e4, iData1);
+    kParameters.SetVariant(0xa1fbc372, iData2);
+    kParameters.SetVariant(0x38f292c8, iData3);
+    Cache::Dispatcher::Send(kEvent.m_hType, &kParameters);
+    return Context::Globals::GetEngineUtility()->SendEvent(kEvent.m_hType, kParameters);
+}
+
+// Linux XP2 RVA 0x2d49ca0
+int Send(Type kEvent, const Player::ComponentID& kID, const PlotCoord& kPosition, int iData1, int iData2) {
+    if (!IsEnabled() || IsSuspended()) return -1;
+    ParameterMap kParameters;
+    kParameters.SetVariant(0xa1e5a149, kEvent.m_hSubType);
+    AddID(kID, kParameters);
+    kParameters.SetVariant(0x8c468e3c, kPosition, ::Data::VariantValueType(0), 0x1000000);
+    kParameters.SetVariant(0xd6fcf3e4, iData1);
+    kParameters.SetVariant(0xa1fbc372, iData2);
+    Cache::Dispatcher::Send(kEvent.m_hType, &kParameters);
+    return Context::Globals::GetEngineUtility()->SendEvent(kEvent.m_hType, kParameters);
+}
+
+// Linux XP2 RVA 0x2d49d90
+int Send(Type kEvent, const Player::ComponentID& kID, const PlotCoord& kPosition, int iData1, int iData2, int iData3) {
+    if (!IsEnabled() || IsSuspended()) return -1;
+    ParameterMap kParameters;
+    kParameters.SetVariant(0xa1e5a149, kEvent.m_hSubType);
+    AddID(kID, kParameters);
+    kParameters.SetVariant(0x8c468e3c, kPosition, ::Data::VariantValueType(0), 0x1000000);
+    kParameters.SetVariant(0xd6fcf3e4, iData1);
+    kParameters.SetVariant(0xa1fbc372, iData2);
+    kParameters.SetVariant(0x38f292c8, iData3);
+    Cache::Dispatcher::Send(kEvent.m_hType, &kParameters);
+    return Context::Globals::GetEngineUtility()->SendEvent(kEvent.m_hType, kParameters);
+}
+
+// Linux XP2 RVA 0x2d49ec0
+int Send(Type kEvent, int iData) {
+    if (!IsEnabled() || IsSuspended()) return -1;
+    ParameterMap kParameters;
+    kParameters.SetVariant(0xa1e5a149, kEvent.m_hSubType);
+    kParameters.SetVariant(0xd6fcf3e4, iData);
+    Cache::Dispatcher::Send(kEvent.m_hType, &kParameters);
+    return Context::Globals::GetEngineUtility()->SendEvent(kEvent.m_hType, kParameters);
+}
+
+// Linux XP2 RVA 0x2d49f70
+int Send(Type kEvent, int iData1, int iData2) {
+    if (!IsEnabled() || IsSuspended()) return -1;
+    ParameterMap kParameters;
+    kParameters.SetVariant(0xa1e5a149, kEvent.m_hSubType);
+    kParameters.SetVariant(0xd6fcf3e4, iData1);
+    kParameters.SetVariant(0xa1fbc372, iData2);
+    Cache::Dispatcher::Send(kEvent.m_hType, &kParameters);
+    return Context::Globals::GetEngineUtility()->SendEvent(kEvent.m_hType, kParameters);
+}
+
+// Linux XP2 RVA 0x2d4a040
+int Send(Type kEvent, int iData1, int iData2, int iData3) {
+    if (!IsEnabled() || IsSuspended()) return -1;
+    ParameterMap kParameters;
+    kParameters.SetVariant(0xa1e5a149, kEvent.m_hSubType);
+    kParameters.SetVariant(0xd6fcf3e4, iData1);
+    kParameters.SetVariant(0xa1fbc372, iData2);
+    kParameters.SetVariant(0x38f292c8, iData3);
+    Cache::Dispatcher::Send(kEvent.m_hType, &kParameters);
+    return Context::Globals::GetEngineUtility()->SendEvent(kEvent.m_hType, kParameters);
+}
+
+// Linux XP2 RVA 0x2d4a120
+int Send(Type kEvent, const PlotCoord& kPosition) {
+    if (!IsEnabled() || IsSuspended()) return -1;
+    ParameterMap kParameters;
+    kParameters.SetVariant(0xa1e5a149, kEvent.m_hSubType);
+    kParameters.SetVariant(0x8c468e3c, kPosition, ::Data::VariantValueType(0), 0x1000000);
+    Cache::Dispatcher::Send(kEvent.m_hType, &kParameters);
+    return Context::Globals::GetEngineUtility()->SendEvent(kEvent.m_hType, kParameters);
+}
+
+// Linux XP2 RVA 0x2d4a1d0
+int Send(Type kEvent, const PlotCoord& kPosition, int iData) {
+    if (!IsEnabled() || IsSuspended()) return -1;
+    ParameterMap kParameters;
+    kParameters.SetVariant(0xa1e5a149, kEvent.m_hSubType);
+    kParameters.SetVariant(0x8c468e3c, kPosition, ::Data::VariantValueType(0), 0x1000000);
+    kParameters.SetVariant(0xd6fcf3e4, iData);
+    Cache::Dispatcher::Send(kEvent.m_hType, &kParameters);
+    return Context::Globals::GetEngineUtility()->SendEvent(kEvent.m_hType, kParameters);
+}
+
+// Linux XP2 RVA 0x2d4a2b0
+int Send(Type kEvent, const PlotCoord& kPosition, int iData1, int iData2) {
+    if (!IsEnabled() || IsSuspended()) return -1;
+    ParameterMap kParameters;
+    kParameters.SetVariant(0xa1e5a149, kEvent.m_hSubType);
+    kParameters.SetVariant(0x8c468e3c, kPosition, ::Data::VariantValueType(0), 0x1000000);
+    kParameters.SetVariant(0xd6fcf3e4, iData1);
+    kParameters.SetVariant(0xa1fbc372, iData2);
+    Cache::Dispatcher::Send(kEvent.m_hType, &kParameters);
+    return Context::Globals::GetEngineUtility()->SendEvent(kEvent.m_hType, kParameters);
+}
+
+// Linux XP2 RVA 0x2d4a3a0
+int Send(Type kEvent, const PlotCoord& kPosition, int iData1, int iData2, int iData3) {
+    if (!IsEnabled() || IsSuspended()) return -1;
+    ParameterMap kParameters;
+    kParameters.SetVariant(0xa1e5a149, kEvent.m_hSubType);
+    kParameters.SetVariant(0x8c468e3c, kPosition, ::Data::VariantValueType(0), 0x1000000);
+    kParameters.SetVariant(0xd6fcf3e4, iData1);
+    kParameters.SetVariant(0xa1fbc372, iData2);
+    kParameters.SetVariant(0x38f292c8, iData3);
+    Cache::Dispatcher::Send(kEvent.m_hType, &kParameters);
+    return Context::Globals::GetEngineUtility()->SendEvent(kEvent.m_hType, kParameters);
+}
+
+// Linux XP2 RVA 0x2d4a4b0
+int Send(uint hEventType, const ParameterMap& kParameters) {
+    if (!IsEnabled() || IsSuspended()) return -1;
+    Cache::Dispatcher::Send(hEventType, &kParameters);
+    return Context::Globals::GetEngineUtility()->SendEvent(hEventType, kParameters);
+}
+
+// Linux XP2 RVA 0x2d4a500
+int Send(uint hEventType, const ::Data::TypedVariantVectorMap& kValues) {
+    if (!IsEnabled() || IsSuspended()) return -1;
+    ParameterMap kParameters;
+    kParameters = kValues;
+    Cache::Dispatcher::Send(hEventType, &kParameters);
+    return Context::Globals::GetEngineUtility()->SendEvent(hEventType, kParameters);
+}
+
+// Linux XP2 RVA 0x2d4a590
+int Send(Type kEvent, const Player::ComponentID& kID, const PlotCoord& kPosition, Localization::String& szMessage) {
+    if (!IsEnabled() || IsSuspended()) return -1;
+    ParameterMap kParameters;
+    kParameters.SetVariant(0xa1e5a149, kEvent.m_hSubType);
+    AddID(kID, kParameters);
+    kParameters.SetVariant(0x8c468e3c, kPosition, ::Data::VariantValueType(0), 0x1000000);
+    kParameters.SetVariant(0xc4d568d1, szMessage.toUTF8());
+    Cache::Dispatcher::Send(kEvent.m_hType, &kParameters);
+    return Context::Globals::GetEngineUtility()->SendEvent(kEvent.m_hType, kParameters);
+}
+
+// Linux XP2 RVA 0x2d4a680
+int Send(Type kEvent, const Player::ComponentID& kID, const PlotCoord& kPosition, Localization::String& szMessage, int iData1, int iData2) {
+    if (!IsEnabled() || IsSuspended()) return -1;
+    ParameterMap kParameters;
+    kParameters.SetVariant(0xa1e5a149, kEvent.m_hSubType);
+    AddID(kID, kParameters);
+    kParameters.SetVariant(0x8c468e3c, kPosition, ::Data::VariantValueType(0), 0x1000000);
+    kParameters.SetVariant(0xc4d568d1, szMessage.toUTF8());
+    kParameters.SetVariant(0xd6fcf3e4, iData1);
+    kParameters.SetVariant(0xa1fbc372, iData2);
+    Cache::Dispatcher::Send(kEvent.m_hType, &kParameters);
+    return Context::Globals::GetEngineUtility()->SendEvent(kEvent.m_hType, kParameters);
+}
+
+// Linux XP2 RVA 0x2d4a7b0
+int Send(Type kEvent, const Player::ComponentID& kID, const PlotCoord& kPosition, Localization::String& szMessage, float fData1, float fData2) {
+    if (!IsEnabled() || IsSuspended()) return -1;
+    ParameterMap kParameters;
+    kParameters.SetVariant(0xa1e5a149, kEvent.m_hSubType);
+    AddID(kID, kParameters);
+    kParameters.SetVariant(0x8c468e3c, kPosition, ::Data::VariantValueType(0), 0x1000000);
+    kParameters.SetVariant(0xc4d568d1, szMessage.toUTF8());
+    kParameters.SetVariant(0xd6fcf3e4, fData1);
+    kParameters.SetVariant(0xa1fbc372, fData2);
+    Cache::Dispatcher::Send(kEvent.m_hType, &kParameters);
+    return Context::Globals::GetEngineUtility()->SendEvent(kEvent.m_hType, kParameters);
+}
+
+// Linux XP2 RVA 0x2d4a8e0
+int Send(Type kEvent, const Value& kValue) {
+    if (!IsEnabled() || IsSuspended()) return -1;
+    ParameterMap kParameters;
+    kParameters.SetVariant(0xa1e5a149, kEvent.m_hSubType);
+    kParameters.SetVariant(kValue.GetKey(), kValue.GetValue());
+    Cache::Dispatcher::Send(kEvent.m_hType, &kParameters);
+    return Context::Globals::GetEngineUtility()->SendEvent(kEvent.m_hType, kParameters);
+}
+
+// Linux XP2 RVA 0x2d4a9a0
+int Send(Type kEvent, const Value& kValue0, const Value& kValue1) {
+    if (!IsEnabled() || IsSuspended()) return -1;
+    ParameterMap kParameters;
+    kParameters.SetVariant(0xa1e5a149, kEvent.m_hSubType);
+    kParameters.SetVariant(kValue0.GetKey(), kValue0.GetValue());
+    kParameters.SetVariant(kValue1.GetKey(), kValue1.GetValue());
+    Cache::Dispatcher::Send(kEvent.m_hType, &kParameters);
+    return Context::Globals::GetEngineUtility()->SendEvent(kEvent.m_hType, kParameters);
+}
+
+// Linux XP2 RVA 0x2d4aa90
+int Send(Type kEvent, const Value& kValue0, const Value& kValue1, const Value& kValue2) {
+    if (!IsEnabled() || IsSuspended()) return -1;
+    ParameterMap kParameters;
+    kParameters.SetVariant(0xa1e5a149, kEvent.m_hSubType);
+    kParameters.SetVariant(kValue0.GetKey(), kValue0.GetValue());
+    kParameters.SetVariant(kValue1.GetKey(), kValue1.GetValue());
+    kParameters.SetVariant(kValue2.GetKey(), kValue2.GetValue());
+    Cache::Dispatcher::Send(kEvent.m_hType, &kParameters);
+    return Context::Globals::GetEngineUtility()->SendEvent(kEvent.m_hType, kParameters);
+}
+
+// Linux XP2 RVA 0x2d4aba0
+int Send(Type kEvent, const Value& kValue0, const Value& kValue1, const Value& kValue2, const Value& kValue3) {
+    if (!IsEnabled() || IsSuspended()) return -1;
+    ParameterMap kParameters;
+    kParameters.SetVariant(0xa1e5a149, kEvent.m_hSubType);
+    kParameters.SetVariant(kValue0.GetKey(), kValue0.GetValue());
+    kParameters.SetVariant(kValue1.GetKey(), kValue1.GetValue());
+    kParameters.SetVariant(kValue2.GetKey(), kValue2.GetValue());
+    kParameters.SetVariant(kValue3.GetKey(), kValue3.GetValue());
+    Cache::Dispatcher::Send(kEvent.m_hType, &kParameters);
+    return Context::Globals::GetEngineUtility()->SendEvent(kEvent.m_hType, kParameters);
+}
+
+// Linux XP2 RVA 0x2d4acf0
+int Send(Type kEvent, const Value& kValue0, const Value& kValue1, const Value& kValue2, const Value& kValue3, const Value& kValue4) {
+    if (!IsEnabled() || IsSuspended()) return -1;
+    ParameterMap kParameters;
+    kParameters.SetVariant(0xa1e5a149, kEvent.m_hSubType);
+    kParameters.SetVariant(kValue0.GetKey(), kValue0.GetValue());
+    kParameters.SetVariant(kValue1.GetKey(), kValue1.GetValue());
+    kParameters.SetVariant(kValue2.GetKey(), kValue2.GetValue());
+    kParameters.SetVariant(kValue3.GetKey(), kValue3.GetValue());
+    kParameters.SetVariant(kValue4.GetKey(), kValue4.GetValue());
+    Cache::Dispatcher::Send(kEvent.m_hType, &kParameters);
+    return Context::Globals::GetEngineUtility()->SendEvent(kEvent.m_hType, kParameters);
+}
+
+// Linux XP2 RVA 0x2d4ae60
+int Send(Type kEvent, const Value& kValue0, const Value& kValue1, const Value& kValue2, const Value& kValue3, const Value& kValue4, const Value& kValue5) {
+    if (!IsEnabled() || IsSuspended()) return -1;
+    ParameterMap kParameters;
+    kParameters.SetVariant(0xa1e5a149, kEvent.m_hSubType);
+    kParameters.SetVariant(kValue0.GetKey(), kValue0.GetValue());
+    kParameters.SetVariant(kValue1.GetKey(), kValue1.GetValue());
+    kParameters.SetVariant(kValue2.GetKey(), kValue2.GetValue());
+    kParameters.SetVariant(kValue3.GetKey(), kValue3.GetValue());
+    kParameters.SetVariant(kValue4.GetKey(), kValue4.GetValue());
+    kParameters.SetVariant(kValue5.GetKey(), kValue5.GetValue());
+    Cache::Dispatcher::Send(kEvent.m_hType, &kParameters);
+    return Context::Globals::GetEngineUtility()->SendEvent(kEvent.m_hType, kParameters);
+}
+
+// Linux XP2 RVA 0x2d4b000
+int Send(Type kEvent, const Value& kValue0, const Value& kValue1, const Value& kValue2, const Value& kValue3, const Value& kValue4, const Value& kValue5, const Value& kValue6) {
+    if (!IsEnabled() || IsSuspended()) return -1;
+    ParameterMap kParameters;
+    kParameters.SetVariant(0xa1e5a149, kEvent.m_hSubType);
+    kParameters.SetVariant(kValue0.GetKey(), kValue0.GetValue());
+    kParameters.SetVariant(kValue1.GetKey(), kValue1.GetValue());
+    kParameters.SetVariant(kValue2.GetKey(), kValue2.GetValue());
+    kParameters.SetVariant(kValue3.GetKey(), kValue3.GetValue());
+    kParameters.SetVariant(kValue4.GetKey(), kValue4.GetValue());
+    kParameters.SetVariant(kValue5.GetKey(), kValue5.GetValue());
+    kParameters.SetVariant(kValue6.GetKey(), kValue6.GetValue());
+    Cache::Dispatcher::Send(kEvent.m_hType, &kParameters);
+    return Context::Globals::GetEngineUtility()->SendEvent(kEvent.m_hType, kParameters);
+}
+
+// Linux XP2 RVA 0x2d4b1c0
+void BeginBlock(uint hEvent) {
+    ms_kInBlock.push_back(hEvent);
+    Context::Globals::GetEngineUtility()->BeginReportingBlock(hEvent);
+}
+
+// Linux XP2 RVA 0x2d4b1f0
+void EndBlock(uint hEvent) {
+    if (ms_kInBlock.size() == 0) return;
+    ms_kInBlock.pop_back();
+    Context::Globals::GetEngineUtility()->EndReportingBlock(hEvent);
+}
+
+// Linux XP2 RVA 0x2d4b230
+bool IsInBlock(uint hEvent) {
+    for (uint uiBlock : ms_kInBlock)
+        if (uiBlock == hEvent) return true;
+    return false;
 }
 
 } // namespace GameCore::Reporting::Event
