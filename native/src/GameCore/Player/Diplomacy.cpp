@@ -1533,6 +1533,27 @@ void Diplomacy::OnPlayerConnected(GameCore::PlayerTypes player) {
     m_heldMessages.edit().clear();
 }
 
+// Linux XP2 RVA 0x2aa1a50
+void Diplomacy::OnPlayerDestroyed(GameCore::Player::Instance* player) {
+    if (m_pPlayer.get() == player) return;
+
+    Game::DiplomaticRelations::Edit().SetAtWar(
+        GetPlayer().GetID(), player->GetID(), WarTypes::NO_WAR);
+    ClearPromiseData(player->GetID());
+    ClearLastPromiseData(player->GetID());
+    ClearIncursionData(player->GetID());
+}
+
+// Linux XP2 RVA 0x2aa1b90
+void Diplomacy::TechResearched(const GameCore::Player::Instance* player, GameCore::TechTypes) {
+    if (player->GetID() != GetPlayer().GetID()) return;
+
+    for (GameCore::Player::Instance* otherPlayer : Manager::GetInstance().GetAliveMajors()) {
+        if (otherPlayer->GetID() == GetPlayer().GetID()) continue;
+        RecheckVisibilityOn(otherPlayer->GetID());
+    }
+}
+
 // Linux XP2 RVA 0x2aac130
 void Diplomacy::UpdatePromise(GameCore::PlayerTypes otherPlayer, GameCore::PromiseTypes promiseType) {
     int turnPromiseMade = -1;
