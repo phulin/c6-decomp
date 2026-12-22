@@ -142,7 +142,10 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
         # in the std::function constructors at 0x23cca80 and 0x23ccb90.
         # At 0x2c15fae the Espionage constructor also tail-calls the
         # nonthrowing PlotCoord constructor after constructing both vectors.
+        # The camp-distance callback at 0x2831600 also copies PlotCoord
+        # into the heap closure without a cleanup edge after allocation.
         if (source.resolve() in (ROOT / "native/src/GameCore/Game/SecretSociety.cpp",
+                                 ROOT / "native/src/GameCore/Barbarian/Manager.cpp",
                                  ROOT / "native/src/GameCore/Unit/Espionage.cpp",
                                  ROOT / "native/src/GameEffects/Effects/AddMountainPortal.cpp")
                 and "GameCore/PlotCoord.cpp" not in includes):
