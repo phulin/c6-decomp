@@ -5,6 +5,13 @@
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/ScopedInstance.inl"
+#include "Data/TypedVariant.hpp"
+#include "Data/TypedVariantMap.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Context/ScriptSystem.inl"
+#include "GameCore/Diplomacy/Deal/Manager.hpp"
+#include "GameCore/Diplomacy/Deal/Item/Instance.hpp"
+#include "GameCore/Interfaces/IScriptSystem1.hpp"
 
 namespace GameCore::Lua {
 
@@ -205,6 +212,233 @@ int32 IDeal::lFindItemByID(lua_State* L) {
     if (!item) return 0;
     IDealItem::Push(L, item);
     return 1;
+}
+
+// Linux XP2 RVA 0x2ca8790
+int32 IDeal::lClearItemsByValue(lua_State* L) {
+    auto* deal = GetInstance(L, 1, true);
+    if (lua_gettop(L) == 6) {
+        const auto from = PlayerTypes(lua_tointeger(L, 2));
+        const auto to = PlayerTypes(lua_tointeger(L, 3));
+        const auto type = Diplomacy::Deal::Item::Types(lua_tointeger(L, 4));
+        const auto subtype = unsigned(lua_tointeger(L, 5));
+        const auto value = unsigned(lua_tointeger(L, 6));
+        deal->ClearItemsByValue(from, to, type, subtype, value);
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2ca8960
+int32 IDeal::lIsValid(lua_State* L) {
+    auto* deal = GetInstance(L, 1, true);
+    if (lua_gettop(L) >= 2 && lua_toboolean(L, 2)) {
+        Data::TypedVariantMap results;
+        const int result = int(deal->IsValid(&results));
+        lua_pushboolean(L, result == 1);
+        lua_pushinteger(L, result);
+        Context::Globals::GetScriptSystem()->PushDataVariantMapOrNil(L, results, false);
+        return 3;
+    }
+    const int result = int(deal->IsValid(nullptr));
+    lua_pushboolean(L, result == 1);
+    lua_pushinteger(L, result);
+    return 2;
+}
+
+// Linux XP2 RVA 0x2ca8a90
+int32 IDeal::lAddItemOfType(lua_State* L) {
+    auto* pkInstance = GetInstance(L, 1, true);
+    GameCore::PlayerTypes eFromPlayer = pkInstance->GetPlayer1();
+    GameCore::PlayerTypes eToPlayer = pkInstance->GetPlayer2();
+    const GameCore::Diplomacy::Deal::Item::Types eType = IDealItem::GetItemType(L, 2);
+    if (lua_gettop(L) >= 3) {
+        eFromPlayer = PlayerTypes(lua_tointeger(L, 3));
+        if (lua_gettop(L) >= 4) eToPlayer = PlayerTypes(lua_tointeger(L, 4));
+        else eToPlayer = pkInstance->GetOtherPlayer(eFromPlayer);
+    }
+    Diplomacy::Deal::ItemRef rItem = Diplomacy::Deal::Manager::CreateDealItem(eType);
+    if (!rItem) return 0;
+    if (lua_gettop(L) >= 5) {
+        const int subtype = lua_tointeger(L, 5);
+        rItem->SetSubType(subtype);
+    }
+    if (lua_gettop(L) >= 6) {
+        const int valueType = lua_tointeger(L, 6);
+        rItem->SetValueType(Data::TypedVariant(valueType));
+    }
+    rItem->SetFromPlayer(eFromPlayer);
+    rItem->SetToPlayer(eToPlayer);
+    pkInstance->AddItem(rItem.get());
+    IDealItem::Push(L, rItem.release());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ca8c60
+int32 IDeal::lRemoveItem(lua_State* L) {
+    auto* deal = GetInstance(L, 1, true);
+    if (CheckScopedInstanceType(L, 2, IDealItem::GetTypeName())) {
+        if (auto* item = IDealItem::GetInstance(L, 2, true)) deal->RemoveItem(item);
+    } else {
+        deal->RemoveItemIndex(lua_tointeger(L, 2));
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2ca8ce0
+int32 IDeal::lFindItemsByValueType(lua_State* L) {
+    auto* pkInstance = GetInstance(L, 1, true);
+    auto eFromPlayer = pkInstance->GetPlayer1();
+    auto eToPlayer = pkInstance->GetPlayer2();
+    const auto eType = IDealItem::GetItemType(L, 2);
+    const auto eSubType = unsigned(lua_tointeger(L, 3));
+    const auto eValueType = IDealItem::GetItemValueType(L, 4, eType, eSubType);
+    if (lua_gettop(L) >= 5) {
+        eFromPlayer = PlayerTypes(lua_tointeger(L, 5));
+        if (lua_gettop(L) >= 6) eToPlayer = PlayerTypes(lua_tointeger(L, 6));
+        else eToPlayer = pkInstance->GetOtherPlayer(eFromPlayer);
+    }
+
+    auto& kItems = pkInstance->EditItems();
+    int iCount = 0;
+    for (auto& kItem : kItems) {
+        if (kItem->GetType() == uint(eType) && (!eSubType || kItem->GetSubType() == eSubType))
+            iCount += eValueType == unsigned(kItem->GetValueType());
+    }
+    if (iCount > 0) {
+        lua_createtable(L, iCount, 0);
+        int index = 1;
+        for (auto& kItem : kItems) {
+            if (kItem->GetType() == uint(eType) && (!eSubType || kItem->GetSubType() == eSubType) &&
+                eValueType == unsigned(kItem->GetValueType())) {
+                IDealItem::Push(L, kItem.get());
+                lua_rawseti(L, -2, index);
+                ++index;
+            }
+        }
+        return 1;
+    }
+    (void)eToPlayer;
+    return 0;
+}
+
+// Linux XP2 RVA 0x2ca8f00
+int32 IDeal::lFindItemByValueType(lua_State* L) {
+    auto* deal = GetInstance(L, 1, true);
+    auto from = deal->GetPlayer1();
+    auto to = deal->GetPlayer2();
+    const auto type = IDealItem::GetItemType(L, 2);
+    const auto subtype = unsigned(lua_tointeger(L, 3));
+    const auto value = IDealItem::GetItemValueType(L, 4, type, subtype);
+    if (lua_gettop(L) >= 5) {
+        from = PlayerTypes(lua_tointeger(L, 5));
+        if (lua_gettop(L) >= 6) to = PlayerTypes(lua_tointeger(L, 6));
+        else to = deal->GetOtherPlayer(from);
+    }
+    auto* item = deal->EditItemByValue(from, to, type, subtype, value);
+    if (!item) return 0;
+    IDealItem::Push(L, item);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ca9000
+int32 IDeal::lFindItemsByType(lua_State* L) {
+    auto* pkInstance = GetInstance(L, 1, true);
+    auto eFromPlayer = pkInstance->GetPlayer1();
+    auto eToPlayer = pkInstance->GetPlayer2();
+    const auto eType = IDealItem::GetItemType(L, 2);
+    unsigned eSubType = 0;
+    if (lua_gettop(L) >= 3) eSubType = lua_tointeger(L, 3);
+    if (lua_gettop(L) >= 4) {
+        eFromPlayer = PlayerTypes(lua_tointeger(L, 4));
+        if (lua_gettop(L) >= 5) eToPlayer = PlayerTypes(lua_tointeger(L, 5));
+        else eToPlayer = pkInstance->GetOtherPlayer(eFromPlayer);
+    }
+
+    auto& kItems = pkInstance->EditItems();
+    int iCount = 0;
+    for (auto& kItem : kItems) {
+        if (kItem->GetType() == uint(eType) && (!eSubType || kItem->GetSubType() == eSubType))
+            iCount += kItem->GetFromPlayer() == eFromPlayer;
+    }
+    if (iCount > 0) {
+        lua_createtable(L, iCount, 0);
+        int index = 1;
+        for (auto& kItem : kItems) {
+            if (kItem->GetType() == uint(eType) && (!eSubType || kItem->GetSubType() == eSubType) &&
+                kItem->GetFromPlayer() == eFromPlayer) {
+                IDealItem::Push(L, kItem.get());
+                lua_rawseti(L, -2, index);
+                ++index;
+            }
+        }
+        return 1;
+    }
+    (void)eToPlayer;
+    return 0;
+}
+
+// Linux XP2 RVA 0x2ca9200
+int32 IDeal::lFindItemByType(lua_State* L) {
+    auto* deal = GetInstance(L, 1, true);
+    auto from = deal->GetPlayer1();
+    auto to = deal->GetPlayer2();
+    const auto type = IDealItem::GetItemType(L, 2);
+    unsigned subtype = 0;
+    if (lua_gettop(L) >= 3) subtype = lua_tointeger(L, 3);
+    if (lua_gettop(L) >= 4) {
+        from = PlayerTypes(lua_tointeger(L, 4));
+        if (lua_gettop(L) >= 5) to = PlayerTypes(lua_tointeger(L, 5));
+        else to = deal->GetOtherPlayer(from);
+    }
+    auto* item = deal->EditItemByType(from, to, type, subtype);
+    if (!item) return 0;
+    IDealItem::Push(L, item);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ca9360
+int32 IDeal::lGetItemParent(lua_State* L) {
+    auto* pkInstance = GetInstance(L, 1, true);
+    Diplomacy::Deal::Item::Instance* pkParentItem = nullptr;
+    if (CheckScopedInstanceType(L, 2, IDealItem::GetTypeName())) {
+        auto* pkItem = IDealItem::GetInstance(L, 2, true);
+        if (pkItem) pkParentItem = pkInstance->EditItemParent(pkItem);
+    } else {
+        auto* pkItem = pkInstance->EditItemByID(lua_tointeger(L, 2));
+        if (pkItem) pkParentItem = pkInstance->EditItemParent(pkItem);
+    }
+    if (pkParentItem) {
+        IDealItem::Push(L, pkParentItem);
+        return 1;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2ca9450
+int32 IDeal::lItemsAux(lua_State* L) {
+    auto* pkInstance = GetInstance(L, 1, true);
+    int it = 1;
+    lua_pushvalue(L, -10003); // lua_upvalueindex(1)
+    const int cursor = lua_gettop(L);
+    lua_rawgeti(L, cursor, 1);
+    const auto& kItems = pkInstance->GetItems();
+    GameCore::Diplomacy::Deal::Item::Instance* pkItem;
+    if (lua_type(L, -1) > 0) {
+        it = lua_tointeger(L, -1);
+        pkItem = int(kItems.size()) > it ? kItems.at(it).get() : nullptr;
+        ++it;
+    } else {
+        if (kItems.size() > 0) pkItem = kItems.at(0).get();
+        else pkItem = nullptr;
+    }
+    int t = 1;
+    lua_pop(L, 1);
+    lua_pushinteger(L, it);
+    lua_rawseti(L, cursor, 1);
+    if (pkItem) {
+        IDealItem::Push(L, pkItem);
+    } else t = 0;
+    return t;
 }
 
 } // namespace GameCore::Lua
