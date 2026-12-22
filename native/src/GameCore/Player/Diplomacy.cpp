@@ -841,6 +841,39 @@ eastl::vector<PlayerTypes, eastl::allocator> Diplomacy::GetJointWarExperiencePar
     return GetJointWarPartners(eOpponent, iMultiplier, iRange);
 }
 
+// Linux XP2 RVA 0x2aad0d0
+eastl::vector<PlayerTypes, eastl::allocator> Diplomacy::GetJointWarPartners(
+    PlayerTypes eOpponent, int& iMultiplier, int& iRange) const {
+    eastl::vector<PlayerTypes, eastl::allocator> aPartners;
+    PlayerTypes eJointWarBuffPlayer = PlayerTypes::NO_PLAYER;
+    Manager& kPlayerManager = Manager::GetInstance();
+
+    if (kPlayerManager.IsValid(eOpponent) &&
+        !Context::Globals::GetPlayer(eOpponent).IsBarbarian()) {
+        for (GameCore::Player::Instance* const& kPlayer : kPlayerManager.GetAliveMajors()) {
+            if (!kPlayer->GetDiplomacy().IsAtWarWith(eOpponent)) continue;
+            if (kPlayer->GetDiplomacy().GetJointWarExperienceRange() <= 0 &&
+                kPlayer->GetDiplomacy().GetJointWarPlunderMultiplier() <= 0) continue;
+
+            eJointWarBuffPlayer = kPlayer->GetID();
+            iMultiplier = kPlayer->GetDiplomacy().GetJointWarPlunderMultiplier();
+            iRange = kPlayer->GetDiplomacy().GetJointWarExperienceRange();
+        }
+    }
+
+    if (eJointWarBuffPlayer != PlayerTypes::NO_PLAYER) {
+        for (GameCore::Player::Instance* const& kPlayer : kPlayerManager.GetAliveMajors()) {
+            if (kPlayer->GetID() == eJointWarBuffPlayer) {
+                aPartners.push_back(kPlayer->GetID());
+            } else if (kPlayer->GetDiplomacy().HasAllied(eJointWarBuffPlayer) &&
+                       kPlayer->GetDiplomacy().IsAtWarWith(eOpponent)) {
+                aPartners.push_back(kPlayer->GetID());
+            }
+        }
+    }
+    return aPartners;
+}
+
 // Linux XP2 RVA 0x2aad2d0
 eastl::vector<PlayerTypes, eastl::allocator> Diplomacy::GetJointWarPlunderPartners(PlayerTypes eOpponent, int & iMultiplier) const {
     eastl::vector<PlayerTypes, eastl::allocator> aReturnList;
