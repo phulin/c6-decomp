@@ -39,13 +39,15 @@ bool WeightedVector<T, N>::WeightedElement::operator<(const WeightedElement& rhs
 // Linux XP2 template WeightedVector.WeightedElement.Read
 template<class T, int N>
 void WeightedVector<T, N>::WeightedElement::Read(::Serialization::IStream& stream) {
-    stream >> m_Element >> m_iWeight;
+    stream >> m_Element;
+    stream >> m_iWeight;
 }
 
 // Linux XP2 template WeightedVector.WeightedElement.Write
 template<class T, int N>
 void WeightedVector<T, N>::WeightedElement::Write(::Serialization::OStream& stream) const {
-    stream << m_Element << m_iWeight;
+    stream << m_Element;
+    stream << m_iWeight;
 }
 
 // Linux XP2 template WeightedVector.Read
