@@ -74,6 +74,9 @@ GameCore::Player::Instance & Culture::EditPlayer() {
 #include "GameCore/Player/Religion.hpp"
 #include "GameCore/Player/Techs.hpp"
 #include "GameCore/Player/Eras.hpp"
+#include "GameCore/Utilities/WeightedVector.hpp"
+#include "GameCore/Utilities/WeightedVector.inl"
+#include "fastdelegate/MakeDelegate.inl"
 #include "GameCore/Rules/Economic/Functions.hpp"
 #include "GameCore/Rules/Economic/Instance.hpp"
 #include "GameCore/Rules/Era/Functions.hpp"
@@ -1514,6 +1517,30 @@ bool Culture::CanTriggerBoost(GameCore::CivicTypes eCivic) const {
         }
     }
     return false;
+}
+
+// Linux XP2 RVA 0x2a77cc0
+void Culture::GrantRandomCivics(int iNumCivics) {
+    GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1> civics;
+    const auto& gameCivics = GameCore::Game::Culture::Get();
+    for (const auto eCivic : gameCivics) {
+        const auto* civic = GameCore::Definitions::GetCivicDefinitions().Find(
+            static_cast<unsigned int>(eCivic));
+        if (civic && !HasCivic(eCivic) && CanProgress(eCivic)) {
+            civics.push_back(eCivic, 1);
+        }
+    }
+
+    auto random = fastdelegate::MakeDelegate(GameCore::Context::Globals::GetGame(),
+        &GameCore::Game::Instance::GetRandNum);
+    for (int i = 0; i < iNumCivics && civics.size() > 0; ++i) {
+        const auto eCivic = civics.RemoveAtRandom(
+            &random, "Choosing random civic to grant based on era");
+        if (!HasCivic(eCivic)) {
+            SetCulturalProgress(eCivic, GameCore::FixedPoint(GetCultureCost(eCivic)));
+        }
+    }
+    ObsoletePolicies();
 }
 
 // Linux XP2 RVA 0x2a77f50
