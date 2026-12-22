@@ -1,3 +1,10 @@
+#include "String/BasicT.inl"
+#include "Types/Vector.inl"
+#include "FAutoVariableDestructor.inl"
+#include "FAutoVariableConstructor.inl"
+#include "FAutoArchiveClassContainer.inl"
+#include "AutoVariableString.hpp"
+#include "AutoVariable/Functions.hpp"
 #include <cstring>
 #include <algorithm>
 #include "FixedPointT.inl"
@@ -21,26 +28,123 @@
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Instance.hpp"
+#include "GameCore/City/Manager.hpp"
 #include "GameCore/Combat/Results.hpp"
 #include "GameCore/Combat/Manager.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/Building_YieldChange.hpp"
+#include "GameCore/Definition/UnitAbility.hpp"
+#include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
 #include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/Route/Builder.hpp"
 #include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/Signals.hpp"
+#include "GameCore/Player/UnitID.hpp"
+#include "GameCore/Player/Districts.hpp"
+#include "GameCore/Player/Influence.hpp"
+#include "GameCore/Player/Units.hpp"
+#include "GameCore/ObjectPairing/Manager.hpp"
+#include "GameCore/Rules/Combat/Functions.hpp"
+#include "GameCore/Rules/Combat/Instance.hpp"
+#include "GameCore/Rules/Placement/Functions.hpp"
+#include "GameCore/Rules/Placement/Instance.hpp"
+#include "GameCore/Unit/Placement.hpp"
 #include "GameCore/Player/DistrictID.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Manager.hpp"
 #include "GameEffects/Validation.hpp"
+#include "Localization/Functions.hpp"
 
 namespace GameCore { extern int NUM_YIELD_TYPES; }
 
 namespace GameCore::District {
+
+// Linux XP2 RVA 0x291d4b0
+Instance::Instance()
+    : m_syncArchive(*this, "District::Instance", AutoVariable::GetSyncManager()),
+      m_id("m_id", m_syncArchive),
+      m_MarkedForDelete(false),
+      m_kLocation("m_kLocation", m_syncArchive),
+      m_iCityID("m_iCityID", m_syncArchive),
+      m_eDistrictType("m_eDistrictType", m_syncArchive),
+      m_aYieldChanges("m_aYieldChanges", m_syncArchive),
+      m_aBaseYieldChanges("m_aBaseYieldChanges", m_syncArchive),
+      m_aYieldAdjacencyModifiers("m_aYieldAdjacencyModifiers", m_syncArchive),
+      m_aYieldAdjacencyMirrors("m_aYieldAdjacencyMirrors", m_syncArchive),
+      m_aAppealYieldChanges("m_aAppealYieldChanges", m_syncArchive),
+      m_aGreatPersonPointChanges("m_aGreatPersonPointChanges", m_syncArchive),
+      m_iGreatPersonPointMultiplier("m_iGreatPersonPointMultiplier", m_syncArchive),
+      m_iGreatPersonPointAdder("m_iGreatPersonPointAdder", m_syncArchive),
+      m_iTourismChange("m_iTourismChange", m_syncArchive),
+      m_iExtraRegionalRange("m_iExtraRegionalRange", m_syncArchive),
+      m_iExtraRegionalEntertainment("m_iExtraRegionalEntertainment", m_syncArchive),
+      m_iExtraEntertainment("m_iExtraEntertainment", m_syncArchive),
+      m_aExtraRegionalYields("m_aExtraRegionalYields", m_syncArchive),
+      m_aTourismAdjacencyYieldModifier("m_aTourismAdjacencyYieldModifier", m_syncArchive),
+      m_iGarrisonDamage("m_iGarrisonDamage", m_syncArchive),
+      m_iOuterDefensesDamage("m_iOuterDefensesDamage", m_syncArchive),
+      m_iLastTurnDamaged("m_iLastTurnDamaged", m_syncArchive),
+      m_iRemainingAttacks("m_iRemainingAttacks", m_syncArchive),
+      m_kProperties("m_kProperties", m_syncArchive),
+      m_iCost("m_iCost", m_syncArchive),
+      m_bIsComplete("m_bIsComplete", m_syncArchive),
+      m_iAirSlotsModifier("m_iAirSlotsModifier", m_syncArchive),
+      m_iWithinOneHexEspionageDefenseBonus("m_iWithinOneHexEspionageDefenseBonus", m_syncArchive),
+      m_bUnderSiege("m_bUnderSiege", m_syncArchive),
+      m_bPillaged("m_bPillaged", m_syncArchive) {}
+
+// Linux XP2 RVA 0x291e020
+void Instance::Initialize() {
+    m_id = uint(-1);
+    m_kLocation.edit().SetInvalid();
+    m_iCityID = uint(-1);
+    m_eDistrictType = DistrictTypes(-1);
+    m_iTourismChange = 0;
+    m_iExtraRegionalRange = 0;
+    m_iExtraRegionalEntertainment = 0;
+    m_iExtraEntertainment = 0;
+    m_iGarrisonDamage = 0;
+    m_iOuterDefensesDamage = 0;
+    m_iLastTurnDamaged = -100;
+    m_iRemainingAttacks = 0;
+    m_iCost = 0;
+    m_bIsComplete = false;
+    m_aYieldChanges.edit().Reset(0);
+    m_aBaseYieldChanges.edit().Reset(0);
+    m_aYieldAdjacencyModifiers.edit().Reset(0);
+    m_aYieldAdjacencyMirrors.edit().clear();
+    m_aExtraRegionalYields.edit().Reset(0);
+    m_aTourismAdjacencyYieldModifier.edit().Reset(0);
+    m_aGreatPersonPointChanges.edit().clear();
+    m_aGreatPersonPointChanges.edit().resize(Definitions::GetGreatPersonClassDefinitions().GetCount(), FixedPoint(0));
+    m_iGreatPersonPointMultiplier = 0;
+    m_iGreatPersonPointAdder = 0;
+    m_iAirSlotsModifier = 0;
+    m_iWithinOneHexEspionageDefenseBonus = 0;
+    m_bUnderSiege = false;
+    m_bPillaged = false;
+    m_kCombat.Initialize(this);
+    m_syncArchive.getHeader().SetPriority(1);
+}
+
+// Linux XP2 RVA 0x291e300
+Instance::~Instance() {
+    GameEffects::Instance * gameEffects = Context::Globals::GetGame()->GetGameEffects();
+    if (gameEffects) {
+        GameEffects::Validation validation(*gameEffects);
+        validation.Check_NoDistrictReferences(this);
+    }
+}
 
 // Linux XP2 RVA 0x28bcfc0
 FAutoArchive & Instance::GetAutoArchive() {
@@ -331,6 +435,105 @@ bool Instance::HasGarrisonedUnit() const {
     return false;
 }
 
+// Linux XP2 RVA 0x2920550
+const GameCore::Unit::Instance * Instance::GetGarrisonedUnit() const {
+    if (!IsComplete()) return nullptr;
+    if (GetDefinition()->IsInternalOnly()) return nullptr;
+    const auto * pkUnit = GameCore::Combat::Manager::GetBestDefender(GetLocation(), PlayerTypes::NO_PLAYER,
+        PlayerTypes::NO_PLAYER, nullptr, 0);
+    if (pkUnit && pkUnit->IsCombat()) return pkUnit;
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2920240
+bool Instance::IsBesieged() const {
+    const GameCore::Map::Instance * pkMap = Context::Globals::GetMap();
+    const GameCore::Player::Instance & kOwner = Context::Globals::GetPlayer(GetOwner());
+    const GameCore::City::Instance * pkCity = GetCity();
+    bool bBesieged = true;
+    if (pkCity && pkCity->GetCombat().HasSiegeProtection()) {
+        bBesieged = false;
+    } else {
+        const GameCore::Unit::Instance * pkDefender = GameCore::Combat::Manager::GetBestDefender(
+            GetLocation(), PlayerTypes::NO_PLAYER, GetOwner(), nullptr, 1);
+        if (!pkDefender) {
+            const GameCore::Map::UnitContainer & kUnits = pkMap->GetUnits();
+            const auto & unitAbilities = Definitions::GetUnitAbilityDefinitions();
+            const UnitAbilityTypes eAutoSiegeAbility =
+                static_cast<UnitAbilityTypes>(unitAbilities.FindIndex("ABILITY_AUTO_SIEGE"));
+            for (int i = 0; i < 6; ++i) {
+                const auto * pkAdjacentPlot = pkMap->GetAdjacentPlot(GetLocation(), DirectionTypes(i));
+                if (!pkAdjacentPlot) continue;
+                if (!pkAdjacentPlot->GetLocation().IsValid() || pkAdjacentPlot->IsImpassable()) continue;
+                const auto & kUnitList = kUnits.GetUnits(pkAdjacentPlot->GetLocation(), uint(0));
+                for (auto itr = kUnitList.begin(); itr != kUnitList.end(); ++itr) {
+                    if (!itr->IsValid()) continue;
+                    const GameCore::Player::Instance & kPlayer = Context::Globals::GetPlayer(itr->GetOwner());
+                    GameCore::Unit::Instance * pkUnit = kPlayer.GetUnits().Find(itr->GetID());
+                    if (pkUnit && pkUnit->HasAbility(eAutoSiegeAbility) && kOwner.IsAtWarWith(kPlayer.GetID()))
+                        return true;
+                }
+                if (!GameCore::Combat::Manager::IsEnemyOrZOC(GetOwner(), pkAdjacentPlot->GetLocation()))
+                    bBesieged = false;
+            }
+        }
+    }
+    return bBesieged;
+}
+
+// Linux XP2 RVA 0x2920650
+GameCore::BuildingTypes Instance::GetFirstPillagableBuilding() const {
+    const auto & buildings = Definitions::GetBuildingDefinitions();
+    if (GetMaxDamage(DefenseTypes::DISTRICT_DEFENSE_GARRISON) > 0) return static_cast<BuildingTypes>(-1);
+    const auto * pkDefinition = Definitions::GetDistrictDefinitions().At(uint(GetType()));
+    if (pkDefinition->IsInternalOnly()) return static_cast<BuildingTypes>(-1);
+
+    const auto * pkCity = GetCity();
+    ::Types::Vector<BuildingTypes, ::Types::LinearAlloc::Default<1, 0> > kBuildingList;
+    pkCity->GetBuildings().GetBuildingsAtLocation(GetPlot()->GetIndex(), kBuildingList);
+    BuildingTypes eReturnValue = static_cast<BuildingTypes>(-1);
+    int iMaxCost = -1;
+    auto it = kBuildingList.begin();
+    const auto end = kBuildingList.end();
+    for (; it != end; ++it) {
+        const BuildingTypes eBuilding = *it;
+        if (pkCity->GetBuildings().IsPillaged(eBuilding)) continue;
+        const int iCost = buildings.At(uint(eBuilding))->GetCost();
+        const int iPreviousMaxCost = iMaxCost;
+        if (iCost >= iMaxCost) iMaxCost = iCost;
+        if (iCost > iPreviousMaxCost) eReturnValue = eBuilding;
+    }
+    return eReturnValue;
+}
+
+// Linux XP2 RVA 0x29207a0
+int Instance::GetAirUnitCount() const {
+    const auto & kChildren = ObjectPairing::Manager::GetInstance().GetChildren(GetComponentID());
+    int iUnitCount = 0;
+    for (auto it = kChildren.begin(); it != kChildren.end(); ++it) {
+        if (it->GetType() != Player::ComponentID::UNIT) continue;
+        const auto & pkPlayer = Context::Globals::GetPlayer(GetOwner());
+        const auto & pkPlayerUnits = pkPlayer.GetUnits();
+        Unit::Instance * pkUnit = pkPlayerUnits.Find(it->GetID());
+        if (pkUnit && pkUnit->GetDomain() == DomainTypes::DOMAIN_AIR) ++iUnitCount;
+    }
+    return iUnitCount;
+}
+
+// Linux XP2 RVA 0x2920880
+bool Instance::GetAirUnits(GameCore::District::Instance::ComponentIDArray & kUnitList) const {
+    const auto & kChildArray = ObjectPairing::Manager::GetInstance().GetChildren(GetComponentID());
+    for (auto it = kChildArray.begin(); it != kChildArray.end(); ++it) {
+        if (it->GetType() != Player::ComponentID::UNIT) continue;
+        const auto & pkPlayer = Context::Globals::GetPlayer(GetOwner());
+        const auto & pkPlayerUnits = pkPlayer.GetUnits();
+        const GameCore::Unit::Instance * pkUnit = pkPlayerUnits.Find(it->GetID());
+        if (pkUnit && pkUnit->GetDomain() == DomainTypes::DOMAIN_AIR)
+            kUnitList.push_back(pkUnit->GetComponentID());
+    }
+    return kUnitList.size() != 0;
+}
+
 // Linux XP2 RVA 0x2920ab0
 void Instance::SetCity(GameCore::City::Instance * pCity) {
     m_iCityID = pCity->GetID();
@@ -374,6 +577,65 @@ const GameCore::City::Instance * Instance::GetCity() const {
     return Context::Globals::GetPlayer(owner).GetCities().Find(m_iCityID.get());
 }
 
+// Linux XP2 RVA 0x291e780
+void Instance::SetComplete(bool bState, bool bOriginalCompletion) {
+    m_bIsComplete = bState;
+    if (!bState) return;
+    if (!Context::Globals::GetGame()) return;
+    const GameCore::City::Instance * pkCity = GetCity();
+    if (!pkCity) return;
+
+    GameCore::Player::Instance & kPlayer = Context::Globals::EditPlayer(GetOwner());
+    GameCore::City::Instance * pkEditCity = EditCity();
+    kPlayer.GetSignals().OnDistrictCreatedInCity.Dispatch(GetType(), pkEditCity->GetID());
+    Context::Globals::GetGame()->GetSignals().OnDistrictConstructed.Dispatch(this, bOriginalCompletion);
+
+    const auto * pkDefinition = Definitions::GetDistrictDefinitions().At(uint(GetType()));
+    const uint32 districtHash = pkDefinition->GetTypeHash();
+    uint32 foundDistrictHash;
+    const auto * startUnits = kPlayer.GetUnits().GetAddOnDistrictFounding(districtHash, &foundDistrictHash);
+    if (!startUnits) return;
+    for (auto startUnitIter = startUnits->begin(); startUnitIter != startUnits->end(); ++startUnitIter) {
+        if (startUnitIter->second == 0) continue;
+        const uint32 startUnitHash = startUnitIter->first;
+        GameCore::Game::GreatPeople & greatPeopleManager = GameCore::Game::GreatPeople::Edit();
+        const GameCore::GreatPersonClassTypes greatPersonClass =
+            greatPeopleManager.GreatPersonClassTypeForUnitHash(startUnitHash);
+        if (greatPersonClass != GameCore::GreatPersonClassTypes(-1)) {
+            greatPeopleManager.AwardFreePersonByClass(pkEditCity->GetOwner(), greatPersonClass);
+        } else {
+            const auto * unitDef = Definitions::GetUnitDefinitions().Find(startUnitHash);
+            if (unitDef) {
+                const GameCore::UnitTypes eUnitType = static_cast<GameCore::UnitTypes>(unitDef->GetCollectionIndex());
+                const GameCore::UnitTypes eBuildUnit = kPlayer.GetUnits().GetBuildUnit(eUnitType);
+                GameCore::PlotCoord initialSpawnLocation = GetLocation();
+                const uint uiTargetUnitMapLayer = Rules::Placement::GetInstance().GetDefaultMapLayer(eBuildUnit);
+                const auto & kMap = *Context::Globals::GetMap();
+                const auto & kUnitManager = GameCore::Unit::Manager::Get();
+                const auto & kDistrictUnits = kMap.GetUnits().GetUnits(initialSpawnLocation, uiTargetUnitMapLayer);
+                const GameCore::Unit::Instance * interferingUnit = nullptr;
+                for (auto itr = kDistrictUnits.begin(); itr != kDistrictUnits.end(); ++itr) {
+                    const GameCore::Unit::Instance * pUnit = GameCore::Unit::CManager::GetUnit(*itr);
+                    if (pUnit && kUnitManager.AreSameFormationClass(eBuildUnit, pUnit->GetType())) {
+                        interferingUnit = pUnit;
+                        break;
+                    }
+                }
+                if (interferingUnit) {
+                    const auto * validPlotForNewUnit = GameCore::Unit::Placement::FindAlternateLocation(
+                        interferingUnit, initialSpawnLocation, 1, false,
+                        [](const GameCore::Map::Plot::Instance *, const GameCore::Unit::Instance *,
+                           const GameCore::Definition::Unit *) { return true; });
+                    if (validPlotForNewUnit) initialSpawnLocation = validPlotForNewUnit->GetLocation();
+                }
+                GameCore::City::Manager::CreateUnit(pkEditCity, eBuildUnit, initialSpawnLocation,
+                    MilitaryFormationTypes::STANDARD_MILITARY_FORMATION, false);
+            }
+        }
+        kPlayer.EditUnits().ChangeAddOnDistrictFounding(foundDistrictHash, startUnitIter->first, -1);
+    }
+}
+
 // Linux XP2 RVA 0x291e740
 GameCore::City::Instance * Instance::EditCity() {
     const auto owner = GetPlot()->GetOwner();
@@ -403,6 +665,26 @@ const char * Instance::GetName() const {
 int Instance::GetYield(GameCore::YieldTypes eYield) const {
     const auto base = GetBaseYield(eYield);
     return static_cast<int>(unsigned(base) + GetAdjacencyYield(eYield, true));
+}
+
+// Linux XP2 RVA 0x291ee40
+int Instance::GetYieldIncludingBuildings(GameCore::YieldTypes eYield) const {
+    int iAmount = GetYield(eYield);
+    const GameCore::City::Instance * city = GetCity();
+    if (!city) return iAmount;
+
+    const Definition::BuildingCollection & kBuildings = Definitions::GetBuildingDefinitions();
+    for (int iI = 0; iI < static_cast<int>(kBuildings.GetCount()); ++iI) {
+        const auto eBuilding = static_cast<BuildingTypes>(iI);
+        if (!city->GetBuildings().HasBuilding(eBuilding)) continue;
+        if (city->GetBuildings().IsPillaged(eBuilding)) continue;
+        if (city->GetBuildings().GetBuildingLocation(eBuilding) != GetPlot()->GetIndex()) continue;
+        for (const auto * yieldChange : kBuildings.At(uint(eBuilding))->GetYieldChanges()) {
+            if (yieldChange && static_cast<int>(yieldChange->GetYieldReference()->GetCollectionIndex()) == int(eYield))
+                iAmount += yieldChange->GetYieldChange();
+        }
+    }
+    return iAmount;
 }
 
 // Linux XP2 RVA 0x291ed00
@@ -564,6 +846,125 @@ void Instance::ChangeDamage(GameCore::DefenseTypes eDefenseType, int iChange, Ga
     }
     SetDamage(eDefenseType, static_cast<int>(unsigned(GetDamage(eDefenseType)) + iChange));
     if (iChange > 0) SetLastTurnDamaged(Context::Globals::GetGame()->GetCurrentGameTurn());
+}
+
+// Linux XP2 RVA 0x291f950
+GameCore::FixedPoint Instance::GetBaseDefenseStrength() const {
+    FixedPoint xStrength(0);
+    const auto * pkDefinition = GetDefinition();
+    if (pkDefinition && pkDefinition->GetHitPoints().IsValid() && pkDefinition->GetHitPoints().Get() > 0) {
+        const auto & kOwningPlayer = Context::Globals::GetPlayer(GetOwner());
+        GameCore::PlayerTypes eStrengthPlayer = GetOwner();
+        if (kOwningPlayer.IsFreeCities()) eStrengthPlayer = GetCity()->GetOriginalOwner();
+        const FixedPoint xMilitiaModifier(Context::Globals::GetParameters()->COMBAT_GARRISON_MILITIA_MODIFIER());
+        xStrength = FixedPoint(Context::Globals::GetPlayer(eStrengthPlayer).GetStats().GetMaxMeleeStrengthTrained()) - xMilitiaModifier;
+    }
+    return xStrength;
+}
+
+// Linux XP2 RVA 0x291fa60
+GameCore::FixedPoint Instance::GetBaseDefenseStrengthModifiers(GameCore::Combat::Results * pkResults,
+                                                                 bool bIgnoreDefensiveUnit) const {
+    FixedPoint xStrength(0);
+    FixedPoint xBaseStrength = GetBaseDefenseStrength();
+    const auto * pkDefinition = GetDefinition();
+    if (!pkDefinition || !pkDefinition->GetHitPoints().IsValid() || pkDefinition->GetHitPoints().Get() <= 0)
+        return xStrength;
+
+    auto * pkUnit = GameCore::Combat::Manager::GetBestDefender(GetLocation(), PlayerTypes::NO_PLAYER,
+        PlayerTypes::NO_PLAYER, nullptr, 0x10);
+    if (pkUnit && !bIgnoreDefensiveUnit) {
+        FixedPoint xUnitStrength(pkUnit->GetCombat(false));
+        const int iDamage = pkUnit->GetDamage() * 100 / Context::Globals::GetParameters()->COMBAT_MAX_HIT_POINTS();
+        auto & kCombatRules = Rules::Combat::Get();
+        const int iStrengthReductionForDamageModifier = pkUnit->GetCombatModifiers().GetStrengthReductionForDamageModifier();
+        const FixedPoint xStrengthReduction = kCombatRules.GetStrengthReductionForDamage(
+            iDamage, iStrengthReductionForDamageModifier, -1, pkResults);
+        xUnitStrength -= xStrengthReduction;
+        if (xUnitStrength > xBaseStrength) {
+            xStrength = xUnitStrength - xBaseStrength;
+            if (pkResults && xStrength.Round() > 0) {
+                Localization::String szString = Localization::Lookup("LOC_COMBAT_PREVIEW_DISTRICT_GARRISONED_UNIT_BONUS");
+                szString << xStrength.Round();
+                Localization::String unitName = Localization::Lookup(pkUnit->GetName());
+                szString << unitName;
+                pkResults->AddPreviewText(::GameCore::Combat::MEMBER_DEFENDER,
+                    ::GameCore::Combat::Member::PreviewTextType(6), szString);
+            }
+        }
+    }
+
+    if (HasWalls()) {
+        const auto & kBuildingDefinitions = Definitions::GetBuildingDefinitions();
+        int iStrMod = 0;
+        for (int iI = 0; iI < static_cast<int>(kBuildingDefinitions.GetCount()); ++iI) {
+            const auto eBuilding = static_cast<BuildingTypes>(iI);
+            if (GetCity()->GetBuildings().HasBuilding(eBuilding))
+                iStrMod += kBuildingDefinitions.At(uint(eBuilding))->GetOuterDefenseStrength();
+        }
+        if (iStrMod > 0) {
+            const int iOuterDefenseStrengthModifier = GetCity()->GetCombat().GetOuterDefenseStrengthModifier();
+            xStrength += FixedPoint(iStrMod + iOuterDefenseStrengthModifier);
+            if (pkResults) {
+                Localization::String szString = Localization::Lookup("LOC_COMBAT_PREVIEW_DISTRICT_WALLS_BONUS");
+                szString << iStrMod;
+                pkResults->AddPreviewText(::GameCore::Combat::MEMBER_DEFENDER,
+                    ::GameCore::Combat::Member::PreviewTextType(6), szString);
+                if (iOuterDefenseStrengthModifier > 0) {
+                    Localization::String szEnhancedWalls = Localization::Lookup("LOC_COMBAT_PREVIEW_DISTRICT_ENHANCED_WALLS_BONUS");
+                    szEnhancedWalls << iOuterDefenseStrengthModifier;
+                    pkResults->AddPreviewText(::GameCore::Combat::MEMBER_DEFENDER,
+                        ::GameCore::Combat::Member::PreviewTextType(6), szEnhancedWalls);
+                }
+            }
+        }
+    }
+
+    FixedPoint xBonusFromDistricts(0);
+    const auto & kDistricts = Definitions::GetDistrictDefinitions();
+    const auto & kPlayerDistricts = Context::Globals::GetPlayer(GetOwner()).GetDistricts();
+    const auto & kCityDistricts = GetCity()->GetDistricts();
+    for (auto it = kCityDistricts.Begin(); it != kCityDistricts.End(); ++it) {
+        auto * pkDistrict = kPlayerDistricts.Find(*it);
+        if (!pkDistrict || !pkDistrict->IsComplete() || pkDistrict->IsPillaged()) continue;
+        const auto * pkDistrictDefinition = kDistricts.Find(pkDistrict->GetTypeHash());
+        xBonusFromDistricts += FixedPoint(pkDistrictDefinition->GetCityStrengthModifier());
+    }
+    if (xBonusFromDistricts > FixedPoint(0)) {
+        xStrength += xBonusFromDistricts;
+        if (pkResults) {
+            Localization::String szString = Localization::Lookup("LOC_COMBAT_PREVIEW_DISTRICT_STRENGTH_BONUS");
+            szString << xBonusFromDistricts.AsInt();
+            pkResults->AddPreviewText(::GameCore::Combat::MEMBER_DEFENDER,
+                ::GameCore::Combat::Member::PreviewTextType(6), szString);
+        }
+    }
+
+    const auto & kPlayerInfluence = Context::Globals::GetPlayer(GetOwner()).GetInfluence();
+    if (kPlayerInfluence.CanReceiveInfluence()) {
+        const int iHighestEnvoyCount = kPlayerInfluence.GetMostTokensReceived();
+        if (iHighestEnvoyCount > 0) {
+            const auto * pkParameters = Context::Globals::GetParameters();
+            const FixedPoint xStrFromInfluence = FixedPoint(iHighestEnvoyCount) * FixedPoint(pkParameters->COMBAT_STRENGTH_FROM_ENVOYS());
+            xStrength += xStrFromInfluence;
+            if (pkResults && xStrFromInfluence > FixedPoint(0)) {
+                Localization::String szString = Localization::Lookup("LOC_COMBAT_PREVIEW_ENVOY_STRENGTH_BONUS");
+                szString << xStrFromInfluence.AsInt();
+                pkResults->AddPreviewText(::GameCore::Combat::MEMBER_DEFENDER,
+                    ::GameCore::Combat::Member::PreviewTextType(6), szString);
+            }
+        }
+    }
+
+    const FixedPoint xInnerDefenseStrengthModifier(GetCity()->GetCombat().GetInnerDefenseStrengthModifier());
+    xStrength += xInnerDefenseStrengthModifier;
+    if (pkResults && xInnerDefenseStrengthModifier.AsInt() > 0) {
+        Localization::String szString = Localization::Lookup("LOC_COMBAT_PREVIEW_DISTRICT_PALACE_BONUS");
+        szString << xInnerDefenseStrengthModifier.AsInt();
+        pkResults->AddPreviewText(::GameCore::Combat::MEMBER_DEFENDER,
+            ::GameCore::Combat::Member::PreviewTextType(6), szString);
+    }
+    return xStrength;
 }
 
 // Linux XP2 RVA 0x29200f0
