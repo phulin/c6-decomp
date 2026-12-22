@@ -133,7 +133,7 @@ int32 IPlayerTechs::lSetResearchingTech(lua_State* L) {
         Utility::GetNumberOrHashArray(L, 2, kArray);
         if (kArray.size()) {
             // Lua supplies integers. Convert each value before the queue reads it as an enum.
-            Player::Techs::ResearchQueue kQueue;
+            Utilities::Queue<TechTypes, 4> kQueue;
             for (int value : kArray) kQueue.PushBack(static_cast<TechTypes>(value));
             Player::Techs::InsertMode eInsertMode = Player::Techs::EXCLUSIVE;
             if (lua_gettop(L) >= 3)
