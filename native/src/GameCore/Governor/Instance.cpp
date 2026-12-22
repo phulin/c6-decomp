@@ -16,6 +16,7 @@
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Player/Governors.hpp"
+#include "GameCore/Player/GovernorID.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Instance.inl"
 #include "GameCore/Reporting/Notification/Functions.hpp"
@@ -71,6 +72,97 @@ int GameCore::Governor::Instance::GetExtraHeal() const { return m_iExtraHeal; }
 void GameCore::Governor::Instance::ChangeExtraHeal(int value) { this->m_iExtraHeal += value; }
 
 namespace GameCore::Governor {
+
+// Linux XP2 RVA 0x276d070
+const int Instance::GetID() const {
+    return m_iGovernorID;
+}
+
+// Linux XP2 RVA 0x211e0d0
+const GameCore::GovernorTypes Instance::GetType() const {
+    return m_eGovernorType;
+}
+
+// Linux XP2 RVA 0x242fdd0
+const ::String::Basic Instance::GetName() const {
+    return m_sGovernorName;
+}
+
+// Linux XP2 RVA 0x2b0d7a0
+void Instance::SetName(::String::Basic sName) {
+    m_sGovernorName = sName;
+}
+
+// Linux XP2 RVA 0x21d71f0
+const GameCore::Player::CityID Instance::GetAssignedCityID() const {
+    return m_AssignedCityID;
+}
+
+// Linux XP2 RVA 0x2b0da10
+void Instance::SetAssignedCityID(GameCore::Player::CityID cityID) {
+    m_AssignedCityID = cityID;
+}
+
+// Linux XP2 RVA 0x24294d0
+const GameCore::PlayerTypes Instance::GetOwner() const {
+    return m_eOwningPlayer;
+}
+
+// Linux XP2 RVA 0x242fd90
+const GameCore::Player::GovernorID Instance::GetComponentID() const {
+    return Player::GovernorID(m_eOwningPlayer, m_iGovernorID);
+}
+
+// Linux XP2 RVA 0x2429930
+const bool Instance::IsEstablished() const {
+    return m_bIsEstablished;
+}
+
+// Linux XP2 RVA 0x276d080
+const bool Instance::IsGovernCityState() const {
+    return m_bGovernCityState;
+}
+
+// Linux XP2 RVA 0x276d090
+const bool Instance::CanAssignToMajorCiv() const {
+    return m_bAssignToMajor;
+}
+
+// Linux XP2 RVA 0x2b0d960
+void Instance::SetPromotion(GameCore::GovernorPromotionTypes ePromotion) {
+    m_abPromotionsEarned[static_cast<int>(ePromotion)] = true;
+}
+
+// Linux XP2 RVA 0x2879490
+const int Instance::GetIdentityPressureDomestic() const {
+    return m_iDomesticIdentityPressure;
+}
+
+// Linux XP2 RVA 0x28794a0
+const int Instance::GetIdentityPressureForeign() const {
+    return m_iForeignIdentityPressure;
+}
+
+// Linux XP2 RVA 0x2879470
+const int Instance::GetIdentityPressureDomesticOncePerCity() const {
+    return m_iDomesticIdentityPressureOncePerCity;
+}
+
+// Linux XP2 RVA 0x2879480
+const int Instance::GetIdentityPressureForeignOncePerCity() const {
+    return m_iForeignIdentityPressureOncePerCity;
+}
+
+// Linux XP2 RVA 0x29887d0
+const int Instance::GetAlliancePoints() const {
+    return m_iAlliancePoints;
+}
+
+// Linux XP2 RVA 0x2a37ca0
+const int Instance::GetIdentityPerTitle() const {
+    return m_iIdentityPerTitle;
+}
+
 
 // Linux XP2 RVA 0x2879160
 bool Instance::GetIgnoreIdentityPressure() const {

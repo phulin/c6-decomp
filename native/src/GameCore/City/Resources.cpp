@@ -260,3 +260,18 @@ void Resources::ChangeExtraAccumulationSpecificResourceModifier(GameCore::Resour
 
 // Linux XP2 RVA 0x28c65c0
 void GameCore::City::Resources::Uninitialize() {}
+
+// Linux XP2 RVA 0x2b74d20
+const int GameCore::City::Resources::GetExtraAccumulationModifier() const {
+    return m_iExtraAccumulationModifier;
+}
+
+// Linux XP2 RVA 0x2b74d50
+const int GameCore::City::Resources::GetExtraAccumulationForStrategicDiversityModifier() const {
+    return m_iExtraAccumulationForStrategicDiversityModifier;
+}
+
+// Linux XP2 RVA 0x288c730
+const int GameCore::City::Resources::GetExtraAmenityModifier() const {
+    return m_iExtraAmenityModifier;
+}
