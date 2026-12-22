@@ -1113,10 +1113,9 @@ void Manager::ApplyBuffs(Instance * pEmergency) {
     if (!pEmergencyDefinition || pEmergencyDefinition->GetEffects().GetCount() == 0) return;
 
     auto & modifierSystem = EditParent()->GetGameEffects()->GetModifierSystem();
-    const auto emergencyReference = GameEffects::MakeEmergencyReference(
+    const auto emergencyObject = GameEffects::MakeObject(GameEffects::MakeEmergencyReference(
         pEmergency->eTarget, static_cast<EmergencyTypes>(pEmergencyDefinition->GetCollectionIndex()),
-        pEmergency->iStartingTurn);
-    const auto emergencyObject = GameEffects::MakeObject(emergencyReference);
+        pEmergency->iStartingTurn));
     for (const auto * pBuff : pEmergencyDefinition->GetEffects())
         modifierSystem.AttachModifier(emergencyObject, pBuff->GetModifierID(), true);
 }
@@ -1129,10 +1128,9 @@ void Manager::RemoveBuffs(Instance * pEmergency) {
     if (!pEmergencyDefinition || pEmergencyDefinition->GetEffects().GetCount() == 0) return;
 
     auto & modifierSystem = EditParent()->GetGameEffects()->GetModifierSystem();
-    const auto emergencyReference = GameEffects::MakeEmergencyReference(
+    const auto emergencyObject = GameEffects::MakeObject(GameEffects::MakeEmergencyReference(
         pEmergency->eTarget, static_cast<EmergencyTypes>(pEmergencyDefinition->GetCollectionIndex()),
-        pEmergency->iStartingTurn);
-    const auto emergencyObject = GameEffects::MakeObject(emergencyReference);
+        pEmergency->iStartingTurn));
     const auto modifiers = modifierSystem.GetModifiersOwnedBy(emergencyObject);
     for (auto modifier : modifiers) {
         const uint modifierHash = Utilities::MakeHash(modifier->GetDefinition()->GetId().c_str());
@@ -1623,7 +1621,8 @@ void Manager::OnPlayerDestroyed(Player::Instance * pDestroyedPlayer) {
         for (;;) {
             if (*member == player) {
                 member = pEmergency->m_Members.erase(member);
-                EditParent()->GetSignals().OnEmergencyMemberKilled.Dispatch(
+                auto & memberKilled = EditParent()->GetSignals().OnEmergencyMemberKilled;
+                memberKilled.Dispatch(
                     pEmergency->eTarget, pEmergency->eEmergencyType, pEmergency->iStartingTurn);
             } else {
                 ++member;
