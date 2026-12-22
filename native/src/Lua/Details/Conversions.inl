@@ -4,6 +4,7 @@
 #include "Lua/Details/ArgValidator.hpp"
 #include "Lua/Details/FromLuaAnalog.hpp"
 #include "Lua/Details/Functions.hpp"
+#include "Lua/Details/ToLuaAnalog.hpp"
 
 #include <limits>
 
@@ -67,6 +68,25 @@ Analog& FromLuaAnalog<T>::Convert(Analog& value) {
 template<>
 inline unsigned int FromLuaAnalog<unsigned int>::Convert(lua_Number value) {
     return DecodeU32(value);
+}
+
+// Linux XP2 RVA 0x2775860
+// Linux XP2 RVA 0x2775970
+// Linux XP2 RVA 0x2779c50
+// Linux XP2 RVA 0x277ef50
+// Linux XP2 RVA 0x27862b0
+// Linux XP2 RVA 0x27865b0
+// Linux XP2 RVA 0x27866b0
+// Linux XP2 RVA 0x278b9e0
+// Linux XP2 RVA 0x2796f10
+// Linux XP2 RVA 0x27acd80
+// Linux XP2 RVA 0x27babd0
+// Linux XP2 RVA 0x27bacd0
+// Linux XP2 RVA 0x2cbec70
+template<class TLuaAnalog>
+template<class T>
+T& ToLuaAnalog<TLuaAnalog>::Convert(T& arg) {
+    return arg;
 }
 
 } // namespace Lua::Details
