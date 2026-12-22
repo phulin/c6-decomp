@@ -1,0 +1,57 @@
+#include "FAutoVariableAccess.inl"
+#include "GameCore/Quests/Logic/BaseQuest.hpp"
+#include "GameCore/Quests/Manager.hpp"
+#include "Serialization/FieldStreams.inl"
+
+namespace Serialization {
+
+static const int CurrentVersion = 2;
+
+// Linux XP2 RVA 0x26a6c00
+OStream& operator<<(OStream& saveTo, const GameCore::Quests::Manager& readFrom) {
+    saveTo << CurrentVersion;
+    saveTo << readFrom.m_iNumQuestsEverAssigned;
+    saveTo << readFrom.m_vCurrentQuestData;
+    saveTo << readFrom.m_vCompletedQuestData;
+
+    for (const auto& currentData : readFrom.m_vCurrentQuestData.get()) {
+        if (currentData.m_eType != GameCore::QuestTypes(-1)) {
+            readFrom.m_vpQuestLogic[static_cast<int>(currentData.m_eType)]->WriteParameterData(
+                saveTo, currentData);
+        }
+    }
+    for (const auto& completedData : readFrom.m_vCompletedQuestData.get()) {
+        if (completedData.m_eType != GameCore::QuestTypes(-1)) {
+            readFrom.m_vpQuestLogic[static_cast<int>(completedData.m_eType)]->WriteParameterData(
+                saveTo, completedData);
+        }
+    }
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x26a6d20
+IStream& operator>>(IStream& loadFrom, GameCore::Quests::Manager& writeTo) {
+    int iVersion;
+    loadFrom >> iVersion;
+    loadFrom >> writeTo.m_iNumQuestsEverAssigned;
+    loadFrom >> writeTo.m_vCurrentQuestData;
+    loadFrom >> writeTo.m_vCompletedQuestData;
+
+    if (iVersion >= CurrentVersion) {
+        for (auto& currentData : writeTo.m_vCurrentQuestData.edit()) {
+            if (currentData.m_eType != GameCore::QuestTypes(-1)) {
+                writeTo.m_vpQuestLogic[static_cast<int>(currentData.m_eType)]->ReadParameterData(
+                    loadFrom, currentData);
+            }
+        }
+        for (auto& completedData : writeTo.m_vCompletedQuestData.edit()) {
+            if (completedData.m_eType != GameCore::QuestTypes(-1)) {
+                writeTo.m_vpQuestLogic[static_cast<int>(completedData.m_eType)]->ReadParameterData(
+                    loadFrom, completedData);
+            }
+        }
+    }
+    return loadFrom;
+}
+
+} // namespace Serialization
