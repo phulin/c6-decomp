@@ -53,6 +53,19 @@ class FreeFunctionsTest(unittest.TestCase):
             self.assertIn(f"friend ::Serialization::IStream & operator>>(::Serialization::IStream &, {name} &);", text)
 
     @unittest.skipUnless((OUT / "free-functions.jsonl").exists(), "requires XP2 DWARF index")
+    def test_nested_stream_operators_follow_their_types(self):
+        common = (OUT / "include/Serialization/Functions.hpp").read_text()
+        for owner, nested in (("GameCore/Game/GreatPeople", "TimelineEntry"),
+                              ("GameCore/Game/Eras", "PlayerChoices"),
+                              ("GameCore/AI/MilitaryDefense", "Assignment")):
+            self.assertNotIn(f'#include "{owner}.hpp"', common)
+            body = (OUT / "include" / (owner + ".hpp")).read_text()
+            operators = body.rsplit("namespace Serialization {", 1)[1]
+            name = owner.replace("/", "::") + "::" + nested
+            for op in ("operator<<", "operator>>"):
+                self.assertTrue(any(op in line and name in line for line in operators.splitlines()))
+
+    @unittest.skipUnless((OUT / "free-functions.jsonl").exists(), "requires XP2 DWARF index")
     def test_pinned_declarations(self):
         headers = {}
         getters = set()
