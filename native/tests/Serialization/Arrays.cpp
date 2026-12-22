@@ -1,0 +1,89 @@
+#include "Serialization/Functions.hpp"
+#include "Serialization/IStream.inl"
+#include "Serialization/OStream.inl"
+
+#include <cassert>
+#include <cstdlib>
+#include <cstring>
+#include <vector>
+
+namespace {
+
+struct Output final : Serialization::OStream {
+    std::vector<uchar> bytes;
+    bool IsOpen() const override { return true; }
+    size_t GetOffset() const override { return bytes.size(); }
+    void SetOffset(size_t) override { std::abort(); }
+    int Write(const void* data, size_t size) override {
+        assert(size);
+        const auto* first = static_cast<const uchar*>(data);
+        bytes.insert(bytes.end(), first, first + size);
+        return 1;
+    }
+    int Write(const Platform::MemoryBuffer&) override { std::abort(); }
+};
+
+struct Input final : Serialization::IStream {
+    explicit Input(const Output& output) : bytes(output.bytes) {}
+    const std::vector<uchar>& bytes;
+    size_t cursor = 0;
+    std::vector<size_t> reads;
+    unsigned blocks = 0;
+    bool pending = false;
+    bool IsOpen() const override { return true; }
+    size_t GetSize() const override { return bytes.size(); }
+    size_t GetOffset() const override { return cursor; }
+    void SetOffset(size_t) override { std::abort(); }
+    void Read(const ReadRequest&, Platform::Allocator&, bool) override { std::abort(); }
+    void Read(const ReadRequest&, Platform::MemoryBuffer&, bool) override { std::abort(); }
+    void Read(const ReadRequest& request, void* data, size_t size) override {
+        assert(!pending && size && cursor + size <= bytes.size());
+        assert(request.m_uiSize == size && request.m_uiAlignment == 16);
+        assert(request.m_uiStart == UINT32_MAX);
+        std::memcpy(data, bytes.data() + cursor, size);
+        cursor += size;
+        reads.push_back(size);
+        pending = true;
+    }
+    void Block() override {
+        pending = false;
+        ++blocks;
+    }
+    void Recieve(unsigned int) override { std::abort(); }
+    unsigned int OutstandingRequests() override { return pending ? 1 : 0; }
+};
+
+template<class T>
+void Check(T first, T second, T third) {
+    const T values[]{first, second, third};
+    Output out;
+    assert(Serialization::WriteArray(out, values, 3));
+    assert(out.bytes.size() == sizeof(uint32) + sizeof(values));
+    assert(std::memcmp(out.bytes.data() + sizeof(uint32), values, sizeof(values)) == 0);
+    assert(Serialization::WriteArray(out, values, 0));
+
+    for (size_t capacity : {0u, 2u, 3u, 4u}) {
+        Input in(out);
+        T result[]{third, first, first, first};
+        assert(Serialization::ReadArray(in, result, capacity) == 3);
+        const size_t kept = capacity < 3 ? capacity : 3;
+        for (size_t i = 0; i < kept; ++i) assert(result[i] == values[i]);
+        assert(result[kept] == (kept ? first : third));
+        std::vector<size_t> expected{sizeof(uint32)};
+        if (kept) expected.push_back(kept * sizeof(T));
+        expected.insert(expected.end(), (3 - kept) * sizeof(T), 1);
+        assert(in.reads == expected && in.blocks == expected.size() + 1);
+        assert(Serialization::ReadArray(in, result, capacity) == 0);
+        assert(in.GetOffset() == in.GetSize() && !in.pending);
+    }
+}
+
+} // namespace
+
+int main() {
+    Check<uint32>(0xfedcba98u, 1, 0);
+    Check<int32>(-9, 7, -11);
+    Check<uint16>(65535, 21, 33000);
+    Check<int16>(-1, -30000, 8);
+    Check<bool>(true, false, false);
+}
