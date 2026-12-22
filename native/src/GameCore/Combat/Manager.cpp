@@ -626,8 +626,6 @@ void Manager::AwardPostCombatEffects(const Results& kResults) {
             bool bDefenderDead = false;
             int iDefeatedStrength;
             int iDefeatedReligiousStrength;
-            Player::Instance* pkVictorPlayer = nullptr;
-            Player::Instance* pkDefeatedPlayer = nullptr;
             if (bAttackerDead) {
                 pkVictor = pkDefender;
                 pkDefeated = pkAttacker;
@@ -635,8 +633,8 @@ void Manager::AwardPostCombatEffects(const Results& kResults) {
                 iDefeatedStrength = pkDefeated->GetCombat(false);
                 iDefeatedReligiousStrength =
                     pkDefeated->GetReligion().GetReligiousStrength();
-                pkVictorPlayer = &Context::Globals::GetPlayer(pkVictor->GetOwner());
-                pkDefeatedPlayer = &Context::Globals::GetPlayer(pkDefeated->GetOwner());
+                Player::Instance& kPlayer = Context::Globals::GetPlayer(pkVictor->GetOwner());
+                Player::Instance& kOtherPlayer = Context::Globals::GetPlayer(pkDefeated->GetOwner());
 
                 const auto& kGreatPersonClassDefinitions =
                     Definitions::GetGreatPersonClassDefinitions();
@@ -645,10 +643,10 @@ void Manager::AwardPostCombatEffects(const Results& kResults) {
                     const auto* pkGreatPersonClass = *it;
                     const GreatPersonClassTypes eGreatPerson =
                         static_cast<GreatPersonClassTypes>(pkGreatPersonClass->GetCollectionIndex());
-                    if (!pkVictorPlayer->GetGreatPeoplePoints().IsGreatPersonClassNoPoints(eGreatPerson)) {
+                    if (!kPlayer.GetGreatPeoplePoints().IsGreatPersonClassNoPoints(eGreatPerson)) {
                         const int iAmount = pkVictor->GetBonusPointsPerKill(eGreatPerson);
                         if (iAmount != 0) {
-                            pkVictorPlayer->EditGreatPeoplePoints().ChangePointsTotal(
+                            kPlayer.EditGreatPeoplePoints().ChangePointsTotal(
                                 eGreatPerson, FixedPoint(iAmount));
                             if (Context::Globals::GetLocalPlayerVisibility().IsVisible(kVictorLocation)) {
                                 Localization::String szString =
@@ -666,9 +664,9 @@ void Manager::AwardPostCombatEffects(const Results& kResults) {
                     if (iPoints <= 0) continue;
                     if (!Game::GreatPeople::Get().CanEverEarnClass(pkVictor->GetOwner(),
                             eGreatPerson, true, nullptr)) continue;
-                    if (!pkDefeatedPlayer->IsMajor() && !pkDefeatedPlayer->IsMinor()) continue;
+                    if (!kOtherPlayer.IsMajor() && !kOtherPlayer.IsMinor()) continue;
 
-                    pkVictorPlayer->EditGreatPeoplePoints().ChangePointsTotal(
+                    kPlayer.EditGreatPeoplePoints().ChangePointsTotal(
                         eGreatPerson, FixedPoint(iPoints));
                     if (Context::Globals::GetLocalPlayerVisibility().IsVisible(kVictorLocation)) {
                         Localization::String szString =
@@ -691,13 +689,13 @@ void Manager::AwardPostCombatEffects(const Results& kResults) {
                     if (pkCity) {
                         int iLoyaltyChange = 0;
                         if (pkCity->GetOwner() == pkVictor->GetOwner()) {
-                            iLoyaltyChange = pkVictorPlayer->GetCulturalIdentity()
+                            iLoyaltyChange = kPlayer.GetCulturalIdentity()
                                 .GetPostCombatLocalLoyalty();
                         } else {
-                            iLoyaltyChange = pkVictorPlayer->GetCulturalIdentity()
+                            iLoyaltyChange = kPlayer.GetCulturalIdentity()
                                 .GetPostCombatForeignLoyalty();
-                            if (iLoyaltyChange != 0 && pkDefeatedPlayer->GetEras().HasGoldenAge())
-                                iLoyaltyChange += pkVictorPlayer->GetCulturalIdentity()
+                            if (iLoyaltyChange != 0 && kOtherPlayer.GetEras().HasGoldenAge())
+                                iLoyaltyChange += kPlayer.GetCulturalIdentity()
                                     .GetAdditionalGoldenAgePostCombatLoyalty();
                         }
                         if (iLoyaltyChange != 0) {
@@ -726,8 +724,8 @@ void Manager::AwardPostCombatEffects(const Results& kResults) {
                 iDefeatedStrength = pkDefeated->GetCombat(false);
                 iDefeatedReligiousStrength =
                     pkDefeated->GetReligion().GetReligiousStrength();
-                pkVictorPlayer = &Context::Globals::GetPlayer(pkVictor->GetOwner());
-                pkDefeatedPlayer = &Context::Globals::GetPlayer(pkDefeated->GetOwner());
+                Player::Instance& kPlayer = Context::Globals::GetPlayer(pkVictor->GetOwner());
+                Player::Instance& kOtherPlayer = Context::Globals::GetPlayer(pkDefeated->GetOwner());
 
                 const auto& kGreatPersonClassDefinitions =
                     Definitions::GetGreatPersonClassDefinitions();
@@ -736,10 +734,10 @@ void Manager::AwardPostCombatEffects(const Results& kResults) {
                     const auto* pkGreatPersonClass = *it;
                     const GreatPersonClassTypes eGreatPerson =
                         static_cast<GreatPersonClassTypes>(pkGreatPersonClass->GetCollectionIndex());
-                    if (!pkVictorPlayer->GetGreatPeoplePoints().IsGreatPersonClassNoPoints(eGreatPerson)) {
+                    if (!kPlayer.GetGreatPeoplePoints().IsGreatPersonClassNoPoints(eGreatPerson)) {
                         const int iAmount = pkVictor->GetBonusPointsPerKill(eGreatPerson);
                         if (iAmount != 0) {
-                            pkVictorPlayer->EditGreatPeoplePoints().ChangePointsTotal(
+                            kPlayer.EditGreatPeoplePoints().ChangePointsTotal(
                                 eGreatPerson, FixedPoint(iAmount));
                             if (Context::Globals::GetLocalPlayerVisibility().IsVisible(kVictorLocation)) {
                                 Localization::String szString =
@@ -757,9 +755,9 @@ void Manager::AwardPostCombatEffects(const Results& kResults) {
                     if (iPoints <= 0) continue;
                     if (!Game::GreatPeople::Get().CanEverEarnClass(pkVictor->GetOwner(),
                             eGreatPerson, true, nullptr)) continue;
-                    if (!pkDefeatedPlayer->IsMajor() && !pkDefeatedPlayer->IsMinor()) continue;
+                    if (!kOtherPlayer.IsMajor() && !kOtherPlayer.IsMinor()) continue;
 
-                    pkVictorPlayer->EditGreatPeoplePoints().ChangePointsTotal(
+                    kPlayer.EditGreatPeoplePoints().ChangePointsTotal(
                         eGreatPerson, FixedPoint(iPoints));
                     if (Context::Globals::GetLocalPlayerVisibility().IsVisible(kVictorLocation)) {
                         Localization::String szString =
@@ -782,13 +780,13 @@ void Manager::AwardPostCombatEffects(const Results& kResults) {
                     if (pkCity) {
                         int iLoyaltyChange = 0;
                         if (pkCity->GetOwner() == pkVictor->GetOwner()) {
-                            iLoyaltyChange = pkVictorPlayer->GetCulturalIdentity()
+                            iLoyaltyChange = kPlayer.GetCulturalIdentity()
                                 .GetPostCombatLocalLoyalty();
                         } else {
-                            iLoyaltyChange = pkVictorPlayer->GetCulturalIdentity()
+                            iLoyaltyChange = kPlayer.GetCulturalIdentity()
                                 .GetPostCombatForeignLoyalty();
-                            if (iLoyaltyChange != 0 && pkDefeatedPlayer->GetEras().HasGoldenAge())
-                                iLoyaltyChange += pkVictorPlayer->GetCulturalIdentity()
+                            if (iLoyaltyChange != 0 && kOtherPlayer.GetEras().HasGoldenAge())
+                                iLoyaltyChange += kPlayer.GetCulturalIdentity()
                                     .GetAdditionalGoldenAgePostCombatLoyalty();
                         }
                         if (iLoyaltyChange != 0) {
