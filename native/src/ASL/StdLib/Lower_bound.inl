@@ -1,5 +1,7 @@
 #pragma once
 
+#include <iterator>
+
 namespace ASL::StdLib::Lower_bound {
 
 // Linux XP2 RVA 0x2115170
@@ -7,12 +9,13 @@ namespace ASL::StdLib::Lower_bound {
 template<class Iterator, class Value, class Compare>
 Iterator _Lower_bound_unchecked(Iterator first, Iterator last,
                                 const Value& value, Compare& compare) {
-    auto count = last - first;
+    auto count = std::distance(first, last);
     while (count > 0) {
         const auto half = count / 2;
-        auto middle = first + half;
+        auto middle = first;
+        std::advance(middle, half);
         if (compare(*middle, value)) {
-            first = middle + 1;
+            first = ++middle;
             count -= half + 1;
         } else {
             count = half;
