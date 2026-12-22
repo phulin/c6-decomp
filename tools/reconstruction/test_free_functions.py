@@ -40,6 +40,18 @@ class FreeFunctionsTest(unittest.TestCase):
             self.assertEqual(rows[3]["reason"], "template instance")
             self.assertFalse((root / "include/Functions.hpp").exists())
 
+    @unittest.skipUnless((OUT / "include/Lua/Details/Functions.hpp").exists(), "requires XP2 declarations")
+    def test_lua_get_specializations_and_global_stream_friends(self):
+        header = (OUT / "include/Lua/Details/Functions.hpp").read_text()
+        self.assertEqual(header.count("template<class T> T Get("), 1)
+        for name in ("GameCore::PlotCoord", "GameCore::Player::ComponentID"):
+            self.assertIn(f"template<> {name} Get<{name}>(", header)
+        self.assertNotIn("Get<int>(", header)
+        for name in ("GameAttribute", "TrackedValue"):
+            text = (OUT / f"include/{name}.hpp").read_text()
+            self.assertIn(f"friend ::Serialization::OStream & operator<<(::Serialization::OStream &, const {name} &);", text)
+            self.assertIn(f"friend ::Serialization::IStream & operator>>(::Serialization::IStream &, {name} &);", text)
+
     @unittest.skipUnless((OUT / "free-functions.jsonl").exists(), "requires XP2 DWARF index")
     def test_pinned_declarations(self):
         headers = {}

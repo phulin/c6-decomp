@@ -110,6 +110,17 @@ class RenderTest(unittest.TestCase):
             self.assertEqual(body.count("friend class Manager;"), 1)
         self.assertNotIn("friend class Manager;", self.draw(record("Other::BaseHandler")))
 
+    def test_value_conversion_template_collects_all_specializations(self):
+        body = self.draw(record("Field",
+            member("method", "operator int<int>", "operator int() const;",
+                   type="int", linkage="_ZNK3Lua5Table5FieldcvT_IiEEv", rva=0x27b3cb0),
+            member("method", "operator unsigned int<unsigned int>", "operator unsigned int() const;",
+                   type="unsigned int", linkage="_ZNK3Lua5Table5FieldcvT_IjEEv", rva=0x2ce88a0)))
+        self.assertEqual(body.count("operator MethodT0() const;"), 1)
+        self.assertIn("// XP2 declaration 0x27b3cb0", body)
+        self.assertIn("// XP2 declaration 0x2ce88a0", body)
+        self.assertNotIn("operator int()", body)
+
     def test_pointer_conversion_retains_template_parameter(self):
         body = self.draw(record("Data::TypedVariant",
             member("method", "operator const char *", "operator const char *() const;",

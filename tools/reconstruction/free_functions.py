@@ -3,9 +3,20 @@ from collections import defaultdict
 import re
 
 
+def lua_get_specialization(row):
+    # Lua_Utility.cpp defines these two strong specializations. The
+    # primitive conversions in Lua_Common.h are weak instantiations.
+    return bool(row.get("rvas")) and row["name"] in {
+        "Lua::Details::Get<GameCore::PlotCoord>",
+        "Lua::Details::Get<GameCore::Player::ComponentID>",
+    }
+
+
 def omission(row, tree, private, ident):
     if row["namespace"].startswith("rapidjson::") or "rapidjson::" in row["decl"]:
         return "RapidJSON dependency"
+    if lua_get_specialization(row):
+        return None
     if row.get("template"):
         return "template instance"
     if not row.get("rvas"):
@@ -49,19 +60,21 @@ def add_functions(tree, rows, ident, header, qualify):
         ns = group[0]["namespace"]
         tree.nodes[owner] = dict(kind="functions", namespace=ns)
         lines = []
+        if any(map(lua_get_specialization, group)):
+            lines.append("template<class T> T Get(lua_State * L, int idx);")
         for row in sorted(group, key=lambda r: (r["name"], r["linkage"])):
             decl = tree.spell(row["decl"])
             for token in ident.findall(decl):
                 ref, nested = tree.resolve(token, ns)
                 tree.use(owner, ref, nested)
             lines.extend("// XP2 declaration " + hex(a) for a in row["rvas"])
-            lines.append(decl)
+            lines.append("template<> " + decl if lua_get_specialization(row) else decl)
         tree.bodies[owner] = qualify(ns, "\n".join(lines))
 
 
 def stream_friends(tree, rows, evidence):
     """Only grant the exact operators observed accessing nonpublic members."""
-    functions = {hex(a): row for row in rows if row.get("header") == "Serialization/Functions.hpp"
+    functions = {hex(a): row for row in rows if row.get("header") in ("Serialization/Functions.hpp", "Functions.hpp")
                  for a in row["rvas"]}
     friends = defaultdict(list)
     for line in evidence:
@@ -82,17 +95,24 @@ def stream_friends(tree, rows, evidence):
         tree.problems.append(dict(name=owner, reason="inferred stream operator friendship",
                                   witness=address, members=members.split(",")))
         tree.use(owner, stream, False)
-        friends[owner].append((op, args))
+        if not row["namespace"] and "::" in owner:
+            raise ValueError(f"global stream operator needs a global owner at {address}")
+        friends[owner].append((row["namespace"], op, args))
     for owner, overloads in friends.items():
-        declarations = [tree.forward[owner], "namespace Serialization {"]
+        declarations = []
         grants = []
-        for op, (result, value) in overloads:
+        for namespace, op, (result, value) in overloads:
+            if not namespace:
+                grants.append(f"    friend ::{result} {op}(::{result}, {value});")
+                continue
             declarations.append(f"{result} {op}({result}, {value});")
             grants.append(f"    friend ::{result} ::Serialization::{op}(::{result}, {value});")
-        declarations.append("}")
         name = tree.records[owner]["short_name"]
         pattern = r"((?:class|struct) " + re.escape(name) + r"(?: : [^{};]+)? \{\n)"
         body, count = re.subn(pattern, lambda m: m[1] + "\n".join(grants) + "\n", tree.bodies[owner])
         if count != 1:
             raise ValueError(f"stream friend owner definition missing for {owner}")
-        tree.bodies[owner] = "\n".join(declarations) + "\n\n" + body
+        if declarations:
+            declarations = [tree.forward[owner], "namespace Serialization {", *declarations, "}"]
+            body = "\n".join(declarations) + "\n\n" + body
+        tree.bodies[owner] = body

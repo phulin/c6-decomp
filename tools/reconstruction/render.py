@@ -248,6 +248,11 @@ def _methods(record, members, problems):
 def _method(member):
     name = member["name"]
     decl = member["decl"]
+    # cvT_I encodes conversion to the template parameter itself. The
+    # four Field conversions share one template at Lua_Types.h:300.
+    if (name.startswith("operator ") and "cvT_I" in member.get("linkage", "")
+            and decl == "operator " + member["type"] + "() const;"):
+        return "template<class MethodT0>\noperator MethodT0() const;"
     # The specialization name contains the concrete pointee, but cvPT_
     # encodes the conversion target as a pointer to the template parameter.
     if (name.startswith("operator ") and "cvPT_I" in member.get("linkage", "")
