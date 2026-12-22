@@ -1120,6 +1120,206 @@ void BuildQueue::UpdateProjectProgress(const GameCore::City::BuildQueueNode * pF
     kParams.xCurrentProgress = m_axProjectProgress[int(eProjectType)];
 }
 
+// Linux XP2 RVA 0x285abd0
+bool BuildQueue::OnNewFrontUnit() {
+    const auto* pFront = Front();
+    const auto eUnit = pFront->GetUnitType();
+    const auto eMilitaryFormation = pFront->GetMilitaryFormationType();
+    const auto eDirective = pFront->eDirective;
+    bool bResult = false;
+    const auto pUnitInfo = Definitions::GetUnitDefinitions().At(uint(eUnit));
+    if (pUnitInfo) {
+        bResult = CanTrain(eUnit, false, nullptr, eMilitaryFormation, false, true);
+        if (!bResult) {
+            JustPopFront();
+        } else {
+            const auto* pResourceInfo = pUnitInfo->GetStrategicResourceReference();
+            if (pResourceInfo && !HasProductionProgress(eUnit)) {
+                const auto eResource = ResourceTypes(pResourceInfo->GetCollectionIndex());
+                auto& kPlayer = Player::Manager::GetInstance().GetPlayer(GetCity().GetOwner());
+                auto& kPlayerResources = kPlayer.EditResources();
+                const int iRequiredResourceAmount = GetUnitResourceCost(eUnit, eMilitaryFormation);
+                if (kPlayerResources.GetResourceAmount(eResource,
+                        ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true) < iRequiredResourceAmount) {
+                    GetQueue().PopFront();
+                    if (GetSize()) m_bRequiresFrontCheck = true;
+                    bResult = false;
+                } else {
+                    kPlayerResources.ChangeReservedResourceAmount(eResource, iRequiredResourceAmount);
+                }
+            }
+        }
+    }
+
+    Reporting::Event::Send(Reporting::Event::Type(0x2842ce14), GetCity().GetComponentID(),
+        int(eDirective), int(eUnit), int(eMilitaryFormation));
+    return bResult;
+}
+
+// Linux XP2 RVA 0x285b3a0
+bool BuildQueue::OnNewFrontProject() {
+    const auto* pFront = Front();
+    const auto eProject = pFront->GetProjectType();
+    const auto eDirective = pFront->eDirective;
+    bool bResult = false;
+    const auto* pProjectInfo = Definitions::GetProjectDefinitions().At(uint(eProject));
+    if (pProjectInfo) {
+        if (!CanAdvance(eProject, false, nullptr, true)) {
+            JustPopFront();
+        } else {
+            auto& kPlayer = Player::Manager::GetInstance().GetPlayer(GetCity().GetOwner());
+            auto& kPlayerResources = kPlayer.EditResources();
+            const auto& kResourceCosts = Definitions::GetProject_ResourceCostDefinitions();
+            bResult = true;
+            for (auto it = kResourceCosts.begin(); it != kResourceCosts.end(); ++it) {
+                const auto* pResourceCostInfo = *it;
+                if (!pResourceCostInfo || !pResourceCostInfo->GetProjectReference() ||
+                    !pResourceCostInfo->GetResourceReference()) continue;
+                if (pResourceCostInfo->GetProjectReference()->GetCollectionIndex() != uint(eProject)) continue;
+
+                const auto eResource = ResourceTypes(pResourceCostInfo->GetResourceReference()->GetCollectionIndex());
+                const int iStartProductionCost = pResourceCostInfo->GetStartProductionCost();
+                const int iRequiredResourceAmount = Rules::Economic::Get().AdjustForGameSpeed(iStartProductionCost);
+                if (kPlayerResources.GetResourceAmount(eResource,
+                        ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true) < iRequiredResourceAmount) {
+                    JustPopFront();
+                    bResult = false;
+                } else {
+                    kPlayerResources.ChangeReservedResourceAmount(eResource, iRequiredResourceAmount);
+                }
+            }
+
+            if (bResult) {
+                const auto* pVisualBuildingInfo = pProjectInfo->GetVisualBuildingReference();
+                if (pVisualBuildingInfo) bResult = PreCreateBuilding(*pVisualBuildingInfo, pFront->GetLocation());
+            }
+        }
+    }
+
+    Reporting::Event::Send(Reporting::Event::Type(0x2842ce14), GetCity().GetComponentID(),
+        int(eDirective), int(eProject), -1);
+    return bResult;
+}
+
+// Linux XP2 RVA 0x285b190
+bool BuildQueue::OnNewFrontDistrict() {
+    auto* pFront = GetQueue().Front();
+    const auto eDistrict = pFront->GetDistrictType();
+    const auto eDirective = pFront->eDirective;
+    bool bResult = false;
+    const auto* pDistrictInfo = Definitions::GetDistrictDefinitions().At(uint(eDistrict));
+    if (pDistrictInfo) {
+        if (pDistrictInfo->IsRequiresPlacement() && !pFront->GetLocation().IsValid() && HasBeenPlaced(eDistrict)) {
+            pFront->SetLocation(Map::GetInstance().GetPlotXY(GetConstructionPlot(eDistrict)));
+        }
+
+        Requirements::Results kResults;
+        if (!CanZone(eDistrict, pFront->GetLocation(), kResults, false, false, false)) {
+            JustPopFront();
+        } else {
+            const auto* pkMap = Context::Globals::GetMap();
+            (void)pkMap->GetImprovementBuilder();
+            const auto& kTerrainBuilder = pkMap->GetTerrainBuilder();
+            const auto& kLocation = pFront->GetLocation();
+            if (kLocation.IsValid()) {
+                const auto* pkDistrictPlot = pkMap->GetPlot(kLocation);
+                if (pkDistrictPlot) {
+                    const auto& kCity = GetCity();
+                    (void)kTerrainBuilder.CanCityRemoveFeature(pkDistrictPlot, kCity, false);
+                    (void)Map::Resource::Manager::CanCityAutoHarvestResource(pkDistrictPlot, kCity, false);
+                    (void)GetValidFeatureForDistrict(eDistrict, pkDistrictPlot->GetFeatureType());
+                    bResult = PreCreateDistrict(*pDistrictInfo, pkDistrictPlot->GetLocation());
+                }
+            }
+        }
+    }
+
+    Reporting::Event::Send(Reporting::Event::Type(0x2842ce14), GetCity().GetComponentID(),
+        int(eDirective), int(eDistrict), -1);
+    return bResult;
+}
+
+// Linux XP2 RVA 0x285ada0
+bool BuildQueue::OnNewFrontBuilding() {
+    const auto* pFront = Front();
+    const auto eBuilding = pFront->GetBuildingType();
+    const auto eDirective = pFront->eDirective;
+    bool bResult = false;
+    const auto* pBuildingInfo = Definitions::GetBuildingDefinitions().At(uint(eBuilding));
+    if (pBuildingInfo) {
+        Requirements::Results kResults;
+        if (!CanConstruct(eBuilding, kResults, false, false, false, true, false)) {
+            JustPopFront();
+        } else {
+            auto& kPlayer = Player::Manager::GetInstance().GetPlayer(GetCity().GetOwner());
+            auto& kPlayerResources = kPlayer.EditResources();
+            const auto& kResourceCosts = Definitions::GetBuilding_ResourceCostDefinitions();
+            bResult = true;
+            for (auto it = kResourceCosts.begin(); it != kResourceCosts.end(); ++it) {
+                const auto* pResourceCostInfo = *it;
+                if (!pResourceCostInfo || !pResourceCostInfo->GetBuildingReference() ||
+                    !pResourceCostInfo->GetResourceReference()) continue;
+                if (pResourceCostInfo->GetBuildingReference()->GetCollectionIndex() != uint(eBuilding)) continue;
+
+                const auto eResource = ResourceTypes(pResourceCostInfo->GetResourceReference()->GetCollectionIndex());
+                const int iRequiredResourceAmount = pResourceCostInfo->GetStartProductionCost();
+                if (kPlayerResources.GetResourceAmount(eResource,
+                        ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true) < iRequiredResourceAmount) {
+                    JustPopFront();
+                    bResult = false;
+                } else {
+                    kPlayerResources.ChangeReservedResourceAmount(eResource, iRequiredResourceAmount);
+                }
+            }
+
+            if (bResult) {
+                if (pBuildingInfo->IsRequiresPlacement()) {
+                    const auto& kInputLocation = pFront->GetLocation();
+                    if (kInputLocation.IsValid()) {
+                        const auto* pkMap = Context::Globals::GetMap();
+                        const auto* pkWonderPlot = pkMap->GetPlot(kInputLocation);
+                        if (!pkWonderPlot) {
+                            JustPopFront();
+                            bResult = false;
+                        } else {
+                            const auto& kImprovementBuilder = pkMap->GetImprovementBuilder();
+                            const auto& kTerrainBuilder = pkMap->GetTerrainBuilder();
+                            const bool modifiedValidFeature = GetValidFeatureForWonder(pkWonderPlot->GetFeatureType());
+                            const bool canAutomaticallyRemoveFeature =
+                                kTerrainBuilder.CanCityRemoveFeature(pkWonderPlot, GetCity(), false);
+                            const bool canAutomaticallyHarvestResource =
+                                Map::Resource::Manager::CanCityAutoHarvestResource(pkWonderPlot, GetCity(), false);
+                            if (kImprovementBuilder.CanHaveWonder(pkWonderPlot, eBuilding, GetCity().GetOwner(),
+                                    false, canAutomaticallyRemoveFeature, canAutomaticallyHarvestResource, false,
+                                    modifiedValidFeature, &GetCity())) {
+                                bResult = PreCreateBuilding(*pBuildingInfo, kInputLocation);
+                            } else {
+                                JustPopFront();
+                                bResult = false;
+                            }
+                        }
+                    } else {
+                        const auto* pkWonderPlot =
+                            Rules::Cities::Get().GetBestWonderLocation(&GetCity(), eBuilding);
+                        if (pkWonderPlot) {
+                            bResult = PreCreateBuilding(*pBuildingInfo, pkWonderPlot->GetLocation());
+                        } else {
+                            JustPopFront();
+                            bResult = false;
+                        }
+                    }
+                } else {
+                    bResult = PreCreateBuilding(*pBuildingInfo, pFront->GetLocation());
+                }
+            }
+        }
+    }
+
+    Reporting::Event::Send(Reporting::Event::Type(0x2842ce14), GetCity().GetComponentID(),
+        int(eDirective), int(eBuilding), -1);
+    return bResult;
+}
+
 // Linux XP2 RVA 0x2850fc0
 void BuildQueue::ClearOverflow() {
     m_xProductionOverflow = 0;
