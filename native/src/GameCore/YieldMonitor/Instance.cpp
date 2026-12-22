@@ -4,7 +4,6 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Events/CacheEventData.hpp"
 #include "GameCore/Events/EventData1.hpp"
-#include "GameCore/IndexList.inl"
 #include "GameCore/Map/Functions.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
