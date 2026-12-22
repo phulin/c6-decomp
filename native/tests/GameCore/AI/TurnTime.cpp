@@ -3,15 +3,7 @@
 #include "Platform/SimpleTimer.hpp"
 #include <cassert>
 
-namespace Platform {
-
-static timestamp_t counter;
-timestamp_t QueryPlatformCounter() { return counter; }
-double CounterDeltaToSeconds(timestamp_t start, timestamp_t end) {
-    return static_cast<double>(end - start) / 1024.0;
-}
-
-} // namespace Platform
+namespace Platform { extern timestamp_t counter; }
 
 int main() {
     using namespace GameCore::AI::Control;
