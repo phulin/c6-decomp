@@ -1,5 +1,7 @@
 #include "GameCore/Lua/IGameGreatPeople.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Lua/Utility/Functions.hpp"
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/GreatPersonClass.hpp"
 #include "GameCore/Definition/GreatPersonIndividual.hpp"
@@ -9,6 +11,29 @@
 #include "GameCore/Lua/ScopedInstance.inl"
 
 namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2cbd770
+int32 IGameGreatPeople::lGrantPerson(lua_State * L) {
+    Game::GreatPeople * pkInstance = GetInstance(L, 1);
+    const Definition::GreatPersonIndividual * const pIndividualInfo =
+        Definitions::GetGreatPersonIndividualDefinitions().Find(Utility::GetNumberOrHash(L, 2));
+    const GreatPersonIndividualTypes eIndividual =
+        static_cast<GreatPersonIndividualTypes>(pIndividualInfo->GetCollectionIndex());
+    const Definition::GreatPersonClass * const pClassInfo =
+        Definitions::GetGreatPersonClassDefinitions().Find(Utility::GetNumberOrHash(L, 3));
+    const GreatPersonClassTypes eClass =
+        static_cast<GreatPersonClassTypes>(pClassInfo->GetCollectionIndex());
+    const Definition::Era * const pEraInfo =
+        Definitions::GetEraDefinitions().Find(Utility::GetNumberOrHash(L, 4));
+    const EraTypes eEra = static_cast<EraTypes>(pEraInfo->GetCollectionIndex());
+    const int iCost = static_cast<int>(lua_tointeger(L, 5));
+    Game::GreatPeople::TimelineEntry kTimeline(eIndividual, eClass, eEra, iCost);
+    const PlayerTypes ePlayer = static_cast<PlayerTypes>(lua_tointeger(L, 6));
+    const bool bLocation = lua_toboolean(L, 7);
+    (void)bLocation;
+    pkInstance->GrantPerson(kTimeline, ePlayer, {});
+    return 0;
+}
 
 // Linux XP2 RVA 0x2cbd880
 void IGameGreatPeople::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
