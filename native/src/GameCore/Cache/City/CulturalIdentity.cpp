@@ -1,12 +1,108 @@
 #include "GameCore/Player/ComponentID.inl"
 #include "FixedPointT.inl"
+#include "FAutoVariableAccess.inl"
+#include "GameCore/Context/Globals.hpp"
 #include "GameCore/Cache/City/CulturalIdentity.hpp"
 #include "GameCore/Cache/City/EventStream/Entry.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Cache/City/Instance.hpp"
+#include "GameCore/City/CityIdentityPressure.hpp"
 #include "GameCore/City/CulturalIdentity.hpp"
+#include "GameCore/City/GreatWorkIdentityPressure.hpp"
+#include "GameCore/City/GovernorIdentityPressure.hpp"
 #include "GameCore/City/Instance.hpp"
 
 namespace GameCore::Cache::City {
+
+// Linux XP2 RVA 0x27121d0
+void CulturalIdentity::Fill(const GameCore::City::CulturalIdentity * pkCulturalIdentity,
+    GameCore::Cache::City::CulturalIdentity::Values & kValues) {
+    kValues.m_xLoyalty = pkCulturalIdentity->GetLoyalty();
+    kValues.m_xMaxLoyalty = Context::Globals::GetParameters()->LOYALTY_MAXIMUM();
+    kValues.m_xLoyaltyPerTurn = pkCulturalIdentity->IsAlwaysFullyLoyal()
+        ? GameCore::FixedPoint(0) : pkCulturalIdentity->CalculateLoyaltyPerTurn();
+
+    kValues.m_aPlayerIdentitiesPresent.clear();
+    const auto & identities = pkCulturalIdentity->m_aIdentitiesPresent.get();
+    for (auto identity = identities.begin(); identity != identities.end(); ++identity) {
+        GameCore::CityCulturalIdentity::Reflection::PlayerIdentityPresence presence;
+        presence.ePlayer = identity->ePlayer;
+        presence.xIdentityTotal = identity->xIdentityTotal;
+        presence.xIdentityPerTurn = pkCulturalIdentity->CalculateIdentityPerTurn(identity->ePlayer);
+        kValues.m_aPlayerIdentitiesPresent.push_back(presence);
+    }
+
+    kValues.m_aCityIdentityPressures.clear();
+    eastl::vector<GameCore::City::CityIdentityPressure, eastl::allocator> cityPressures;
+    kValues.m_xLoyaltyPerTurnFromIdentityPressureRatio =
+        GameCore::City::CulturalIdentity::GetLoyaltyPerTurnFromIdentityPressureRatio(
+            pkCulturalIdentity->GetCity().GetOwner(), pkCulturalIdentity->GetCity().GetLocation(),
+            pkCulturalIdentity->GetCity().GetLiberator(), &cityPressures, false, false);
+    for (const auto & pressure : cityPressures) {
+        GameCore::CityCulturalIdentity::Reflection::CityIdentityPressure value;
+        value.kCityID = pressure.kCityID;
+        value.xIdentityPressureTotal = pressure.GetIdentityPressureTotal();
+        value.xIdentityPressureFromOwnership = pressure.xIdentityPressureFromOwnership;
+        value.xIdentityPressureFromPopulation = pressure.xIdentityPressureFromPopulation;
+        value.xIdentityPressureFromAges = pressure.xIdentityPressureFromAges;
+        value.xIdentityPressureFromModifiers = pressure.xIdentityPressureFromModifiers;
+        kValues.m_aCityIdentityPressures.push_back(value);
+    }
+
+    kValues.m_aGovernorIdentityPressures.clear();
+    eastl::vector<GameCore::City::GovernorIdentityPressure, eastl::allocator> governorPressures;
+    GameCore::City::CulturalIdentity::GetIdentityPerTurnFromNearbyGovernors(
+        pkCulturalIdentity->GetCity().GetOwner(), pkCulturalIdentity->GetCity().GetLocation(),
+        GameCore::PlayerTypes(-1), pkCulturalIdentity->GetCity().GetLiberator(), &governorPressures);
+    for (const auto & pressure : governorPressures) {
+        GameCore::CityCulturalIdentity::Reflection::GovernorIdentityPressure value;
+        value.kCityID = pressure.kCityID;
+        value.eGovernorOwner = pressure.eGovernorOwner;
+        value.xIdentityPressureFromGovernor = pressure.xIdentityPressureFromGovernor;
+        kValues.m_aGovernorIdentityPressures.push_back(value);
+    }
+
+    kValues.m_aGreatWorkIdentityPressures.clear();
+    eastl::vector<GameCore::City::GreatWorkIdentityPressure, eastl::allocator> greatWorkPressures;
+    GameCore::City::CulturalIdentity::GetIdentityPerTurnFromNearbyGreatWorks(
+        pkCulturalIdentity->GetCity().GetOwner(), pkCulturalIdentity->GetCity().GetLocation(),
+        GameCore::PlayerTypes(-1), pkCulturalIdentity->GetCity().GetLiberator(), &greatWorkPressures);
+    for (const auto & pressure : greatWorkPressures) {
+        GameCore::CityCulturalIdentity::Reflection::GreatWorkIdentityPressure value;
+        value.kCityID = pressure.kCityID;
+        value.eGreatWorkOwner = pressure.eGreatWorkOwner;
+        value.xIdentityPressureFromGreatWork = pressure.xIdentityPressureFromGreatWork;
+        kValues.m_aGreatWorkIdentityPressures.push_back(value);
+    }
+
+    kValues.m_xIdentityPerTurnFromOwnership =
+        GameCore::City::CulturalIdentity::GetIdentityPerTurnFromOwnership(
+            pkCulturalIdentity->GetCity().GetOwner(), pkCulturalIdentity->GetCity().GetLocation());
+    kValues.m_xIdentityPerTurnFromMartialLaw = pkCulturalIdentity->GetIdentityPerTurnFromMartialLaw();
+    kValues.m_xIdentityPerTurnFromOccupation = pkCulturalIdentity->GetIdentityPerTurnFromOccupation();
+    kValues.m_xIdentityPerTurnFromStarvation = pkCulturalIdentity->GetIdentityPerTurnFromStarvation();
+    kValues.m_xIdentityPerTurnFromTradeRoutes = pkCulturalIdentity->GetIdentityPerTurnFromTradeRoutes();
+    kValues.m_xIdentityPerTurnFromGovernor = pkCulturalIdentity->GetIdentityPerTurnFromGovernor();
+    kValues.m_xIdentityPerTurnFromHappiness = pkCulturalIdentity->GetIdentityPerTurnFromHappiness();
+    kValues.m_xIdentityPerTurnFromReligion = pkCulturalIdentity->GetIdentityPerTurnFromReligion();
+    kValues.m_xIdentityPerTurnFromInfluenceTokens = pkCulturalIdentity->GetIdentityPerTurnFromInfluenceTokens();
+    kValues.m_xIdentityPerTurnFromModifiers = pkCulturalIdentity->GetIdentityPerTurnFromModifiers();
+    kValues.m_xIdentityPerTurnFromOriginalOwnership = pkCulturalIdentity->GetIdentityPerTurnFromOriginalOwnership();
+    kValues.m_xIdentityPerTurnFromOwnershipBeforeOccupation =
+        pkCulturalIdentity->GetIdentityPerTurnFromOwnershipBeforeOccupation();
+    kValues.m_xIdentityPerTurnFromFreeCities =
+        GameCore::City::CulturalIdentity::GetIdentityPerTurnFromFreeCities(
+            pkCulturalIdentity->GetCity().GetOwner(), pkCulturalIdentity->GetCity().GetLocation());
+    kValues.m_xIdentityPerTurnFromCityStates =
+        GameCore::City::CulturalIdentity::GetIdentityPerTurnFromCityStates(
+            pkCulturalIdentity->GetCity().GetOwner(), pkCulturalIdentity->GetCity().GetLocation());
+    kValues.m_ePotentialTransferPlayer = pkCulturalIdentity->GetPotentialTransferPlayer();
+    kValues.m_eMartialLawTargetPlayer = pkCulturalIdentity->GetMartialLawTarget();
+    kValues.m_eConversionOutcome = pkCulturalIdentity->GetConversionOutcome();
+    kValues.m_iTurnsToConversion = pkCulturalIdentity->GetTurnsToConversion();
+    kValues.m_bAlwaysFullyLoyal = pkCulturalIdentity->IsAlwaysFullyLoyal();
+    kValues.m_eLoyaltyLevel = pkCulturalIdentity->GetLoyaltyLevel();
+}
 
 // Linux XP2 RVA 0x27121b0
 CulturalIdentity::CulturalIdentity(GameCore::Cache::City::Instance * pkParent)
