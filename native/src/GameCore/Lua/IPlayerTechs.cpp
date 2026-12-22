@@ -5,6 +5,7 @@
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/ScopedInstance.inl"
+#include "GameCore/Lua/Utility/Functions.hpp"
 
 namespace GameCore::Lua {
 
@@ -122,6 +123,31 @@ int32 IPlayerTechs::lSetResearchProgress(lua_State* L) {
 // Linux XP2 RVA 0x2cdd310
 int32 IPlayerTechs::lChangeCurrentResearchProgress(lua_State* L) {
     return BasicLuaMethod(L, &Player::Techs::ChangeCurrentResearchProgress);
+}
+
+// Linux XP2 RVA 0x2cdd100
+int32 IPlayerTechs::lSetResearchingTech(lua_State* L) {
+    Player::Techs* pkInstance = GetInstance(L, 1, true);
+    if (lua_istable(L, 2)) {
+        Utility::NumberOrHashArray kArray;
+        Utility::GetNumberOrHashArray(L, 2, kArray);
+        if (kArray.size()) {
+            Utilities::Queue<TechTypes, 4> kQueue(
+                reinterpret_cast<const TechTypes*>(kArray.data()), kArray.size());
+            Player::Techs::InsertMode eInsertMode = static_cast<Player::Techs::InsertMode>(0);
+            if (lua_gettop(L) >= 3)
+                eInsertMode = static_cast<Player::Techs::InsertMode>(lua_tointeger(L, 3));
+            pkInstance->SetResearchingTech(kQueue, eInsertMode);
+        }
+    } else {
+        TechTypes eTech = static_cast<TechTypes>(Utility::GetNumberOrHash(L, 2));
+        Player::Techs::InsertMode eInsertMode = static_cast<Player::Techs::InsertMode>(0);
+        if (lua_gettop(L) >= 3)
+            eInsertMode = static_cast<Player::Techs::InsertMode>(lua_tointeger(L, 3));
+        pkInstance->SetResearchingTech(eTech, eInsertMode);
+    }
+    lua_tointeger(L, 2);
+    return 1;
 }
 
 // Linux XP2 RVA 0x2cdd080
