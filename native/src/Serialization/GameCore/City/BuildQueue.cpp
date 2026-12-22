@@ -1,6 +1,20 @@
+#include "Types/Vector.inl"
+#include "FixedPointT.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/Feature.hpp"
+#include "GameCore/Definition/Project.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/City/BuildQueueNode.hpp"
+#include "GameCore/City/Operations/Types/TypeHash.hpp"
 #include "GameCore/City/DistrictBuildingProductionModifier.hpp"
 #include "GameCore/City/FeatureOverride.hpp"
 #include "Serialization/Array.inl"
+#include "Serialization/FieldStreams.inl"
+#include "Serialization/Sequence.inl"
 
 namespace Serialization {
 
@@ -37,6 +51,183 @@ IStream& operator>>(IStream& stream, GameCore::City::DistrictBuildingProductionM
     stream >> version;
     stream >> value.m_eDistrict;
     stream >> value.m_iModifier;
+    return stream;
+}
+
+// Linux XP2 RVA 0x284c220
+OStream& operator<<(OStream& stream, const GameCore::City::BuildQueue& value) {
+    (void)GameCore::Definitions::GetUnitDefinitions();
+    stream << CurrentVersion;
+
+    const uint count = value.GetSize();
+    stream << count;
+    for (uint i = 0; i < value.GetSize(); ++i) {
+        const GameCore::City::BuildQueueNode* node = value.GetAt(i);
+        const GameCore::City::Operations::Types::TypeHash typeHash =
+            static_cast<GameCore::City::Operations::Types::TypeHash>(0x2c0f4a46u);
+        stream << typeHash;
+        value.Write(stream, *node);
+    }
+
+    stream << value.m_eYield;
+    stream << value.m_xWonderProductionMultiplier;
+    stream << value.m_xRiverDistrictProductionMultiplier;
+    stream << value.m_xRiverWonderProductionMultiplier;
+    stream << value.m_xBuildingProductionModifier;
+    stream << value.m_xBuildingNonWonderProductionModifier;
+    stream << value.m_xCityUnitProductionModifier;
+    stream << value.m_xDistrictProductionModifier;
+    stream << value.m_xAdjacentCityRiverBuildingProductionMultiplier;
+    stream << value.m_xAdjacentCityRiverDistrictProductionMultiplier;
+
+    WriteIndexHashArray(stream, &value.m_axDistrictAdjacentNaturalWonderProductionModifier.front(),
+                        GameCore::Definitions::GetFeatureDefinitions());
+    WriteIndexHashArray(stream, &value.m_axWonderAdjacentNaturalWonderProductionModifier.front(),
+                        GameCore::Definitions::GetFeatureDefinitions());
+    WriteIndexHashArray(stream, &value.m_axBuildingProgress.front(),
+                        GameCore::Definitions::GetBuildingDefinitions());
+    WriteIndexHashArray(stream, &value.m_aiConstructionPlot.front(),
+                        GameCore::Definitions::GetBuildingDefinitions());
+    WriteIndexHashArray(stream, &value.m_axUnitProgress.front(),
+                        GameCore::Definitions::GetUnitDefinitions());
+    WriteIndexHashArray(stream, &value.m_axDistrictProgress.front(),
+                        GameCore::Definitions::GetDistrictDefinitions());
+    WriteIndexHashArray(stream, &value.m_axProjectProgress.front(),
+                        GameCore::Definitions::GetProjectDefinitions());
+    WriteIndexHashArray(stream, &value.m_aiZoningPlot.front(),
+                        GameCore::Definitions::GetDistrictDefinitions());
+    WriteIndexHashArray(stream, &value.m_axBuildingProductionMultiplier.front(),
+                        GameCore::Definitions::GetBuildingDefinitions());
+    WriteIndexHashArray(stream, &value.m_axUnitProductionMultiplier.front(),
+                        GameCore::Definitions::GetUnitDefinitions());
+    WriteIndexHashArray(stream, &value.m_axDistrictProductionMultiplier.front(),
+                        GameCore::Definitions::GetDistrictDefinitions());
+    WriteIndexHashArray(stream, &value.m_aiExtraUnitCopy.front(),
+                        GameCore::Definitions::GetUnitDefinitions());
+    WriteIndexHashArray(stream, &value.m_abFeaturesValidWonders.front(),
+                        GameCore::Definitions::GetFeatureDefinitions());
+
+    stream << value.m_xProductionOverflow;
+    stream << value.m_xProductionSalvage;
+    stream << value.m_aFeatureOverrides;
+    WriteIndexHashArray(stream, &value.m_axCorpsArmyDiscount.front(),
+                        GameCore::Definitions::GetUnitDefinitions());
+    WriteIndexHashArray(stream, &value.m_axProjectProductionMultiplier.front(),
+                        GameCore::Definitions::GetProjectDefinitions());
+    stream << value.m_uiPreviousProductionTypeHash;
+    stream << value.m_bIgnoreStrategicResourceRequirements;
+    stream << value.m_xStrategicResourceRequirementModifier;
+    stream << value.m_aDistrictBuildingProductionModifiers;
+    return stream;
+}
+
+// Linux XP2 RVA 0x284c6e0
+IStream& operator>>(IStream& stream, GameCore::City::BuildQueue& value) {
+    value.Reset();
+
+    (void)GameCore::Definitions::GetUnitDefinitions();
+    const auto& districtDefinitions = GameCore::Definitions::GetDistrictDefinitions();
+    (void)GameCore::Definitions::GetFeatureDefinitions();
+
+    int version;
+    stream >> version;
+    uint count;
+    stream >> count;
+    for (uint i = 0; i < count; ++i) {
+        uint typeHash;
+        stream >> typeHash;
+        GameCore::City::BuildQueueNode node;
+        value.Read(stream, node);
+        value.GetQueue().PushBack(node);
+    }
+
+    stream >> value.m_eYield;
+    ReadVersioned(stream, value.m_xWonderProductionMultiplier, version, 2, 0);
+    stream >> value.m_xRiverDistrictProductionMultiplier;
+    stream >> value.m_xRiverWonderProductionMultiplier;
+    if (version > 9) stream >> value.m_xBuildingProductionModifier;
+    ReadVersioned(stream, value.m_xBuildingNonWonderProductionModifier, version, 15, 1);
+    stream >> value.m_xCityUnitProductionModifier;
+    stream >> value.m_xDistrictProductionModifier;
+    ReadVersioned(stream, value.m_xAdjacentCityRiverBuildingProductionMultiplier, version, 12, 1);
+    ReadVersioned(stream, value.m_xAdjacentCityRiverDistrictProductionMultiplier, version, 12, 1);
+
+    if (version >= 11) {
+        ReadIndexHashArray(stream, &value.m_axDistrictAdjacentNaturalWonderProductionModifier.front(),
+                           GameCore::Definitions::GetFeatureDefinitions());
+        ReadIndexHashArray(stream, &value.m_axWonderAdjacentNaturalWonderProductionModifier.front(),
+                           GameCore::Definitions::GetFeatureDefinitions());
+    }
+    ReadIndexHashArray(stream, &value.m_axBuildingProgress.front(),
+                       GameCore::Definitions::GetBuildingDefinitions());
+    ReadIndexHashArray(stream, &value.m_aiConstructionPlot.front(),
+                       GameCore::Definitions::GetBuildingDefinitions());
+    ReadIndexHashArray(stream, &value.m_axUnitProgress.front(),
+                       GameCore::Definitions::GetUnitDefinitions());
+    ReadIndexHashArray(stream, &value.m_axDistrictProgress.front(),
+                       GameCore::Definitions::GetDistrictDefinitions());
+    ReadIndexHashArray(stream, &value.m_axProjectProgress.front(),
+                       GameCore::Definitions::GetProjectDefinitions());
+    ReadIndexHashArray(stream, &value.m_aiZoningPlot.front(),
+                       GameCore::Definitions::GetDistrictDefinitions());
+    ReadIndexHashArray(stream, &value.m_axBuildingProductionMultiplier.front(),
+                       GameCore::Definitions::GetBuildingDefinitions());
+    ReadIndexHashArray(stream, &value.m_axUnitProductionMultiplier.front(),
+                       GameCore::Definitions::GetUnitDefinitions());
+    if (version >= 6) {
+        ReadIndexHashArray(stream, &value.m_axDistrictProductionMultiplier.front(),
+                           districtDefinitions);
+    } else {
+        value.m_axDistrictProductionMultiplier.clear();
+        const int count = districtDefinitions.GetCount();
+        FixedPointT<8> one(1);
+        value.m_axDistrictProductionMultiplier.resize(count, one);
+    }
+    ReadIndexHashArray(stream, &value.m_aiExtraUnitCopy.front(),
+                       GameCore::Definitions::GetUnitDefinitions());
+    ReadIndexHashArray(stream, &value.m_abFeaturesValidWonders.front(),
+                       GameCore::Definitions::GetFeatureDefinitions());
+
+    stream >> value.m_xProductionOverflow;
+    if (version >= 16) {
+        stream >> value.m_xProductionSalvage;
+    } else {
+        value.m_xProductionSalvage = 0;
+    }
+    stream >> value.m_aFeatureOverrides;
+
+    if (version >= 4) {
+        ReadIndexHashArray(stream, &value.m_axCorpsArmyDiscount.front(),
+                           GameCore::Definitions::GetUnitDefinitions());
+    } else {
+        FixedPointT<8> discarded;
+        stream >> discarded;
+    }
+
+    if (version >= 7) {
+        ReadIndexHashArray(stream, &value.m_axProjectProductionMultiplier.front(),
+                           GameCore::Definitions::GetProjectDefinitions());
+    } else if (version >= 5) {
+        FixedPointT<8> projectMultiplier;
+        stream >> projectMultiplier;
+        const auto& projectDefinitions = GameCore::Definitions::GetProjectDefinitions();
+        auto project = projectDefinitions.begin();
+        const auto end = projectDefinitions.end();
+        for (; project != end; ++project) {
+            const auto* definition = *project;
+            if (definition) {
+                const GameCore::ProjectTypes eProject =
+                    static_cast<GameCore::ProjectTypes>(definition->GetCollectionIndex());
+                value.m_axProjectProductionMultiplier[static_cast<int>(eProject)] = projectMultiplier;
+            }
+        }
+    }
+
+    ReadVersioned(stream, value.m_uiPreviousProductionTypeHash, version, 8, 0);
+    ReadVersioned(stream, value.m_bIgnoreStrategicResourceRequirements, version, 9, false);
+    ReadVersioned(stream, value.m_xStrategicResourceRequirementModifier, version, 13, 0);
+    ReadVersioned(stream, value.m_aDistrictBuildingProductionModifiers, version, 14,
+                  value.m_aDistrictBuildingProductionModifiers);
     return stream;
 }
 
