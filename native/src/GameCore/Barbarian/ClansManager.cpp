@@ -881,7 +881,8 @@ bool GameCore::Barbarian::ClansManager::TestBarbarianTribeMapCondition(
             const auto eTerrain = static_cast<GameCore::TerrainTypes>(pkTerrainInfo->GetCollectionIndex());
             bValidTerrain = false;
             if (iRange > 0) {
-                const auto fTerrainCheck = [eTerrain, &bValidTerrain](
+                // Linux XP2 RVA 0x263c980
+                const auto fTerrainCheck = [&eTerrain, &bValidTerrain](
                     const GameCore::Map::Plot::Instance * pkNeighbor) {
                     if (pkNeighbor->GetOwner() == static_cast<GameCore::PlayerTypes>(-1) &&
                         pkNeighbor->GetTerrainType() == eTerrain)
@@ -900,7 +901,8 @@ bool GameCore::Barbarian::ClansManager::TestBarbarianTribeMapCondition(
             const auto eFeature = static_cast<GameCore::FeatureTypes>(pkFeatureInfo->GetCollectionIndex());
             bValidFeature = false;
             if (iRange > 0) {
-                const auto fFeatureCheck = [eFeature, &bValidFeature](
+                // Linux XP2 RVA 0x263ca90
+                const auto fFeatureCheck = [&eFeature, &bValidFeature](
                     const GameCore::Map::Plot::Instance * pkNeighbor) {
                     if (pkNeighbor->GetOwner() == static_cast<GameCore::PlayerTypes>(-1) &&
                         pkNeighbor->GetFeatureType() == eFeature)
@@ -919,7 +921,8 @@ bool GameCore::Barbarian::ClansManager::TestBarbarianTribeMapCondition(
             const auto eResource = static_cast<GameCore::ResourceTypes>(pkResourceInfo->GetCollectionIndex());
             bValidResource = false;
             if (iRange > 0) {
-                const auto fResourceCheck = [eResource, &bValidResource](
+                // Linux XP2 RVA 0x263cba0
+                const auto fResourceCheck = [&eResource, &bValidResource](
                     const GameCore::Map::Plot::Instance * pkNeighbor) {
                     if (pkNeighbor->GetOwner() == static_cast<GameCore::PlayerTypes>(-1) &&
                         pkNeighbor->GetResourceType() == eResource)

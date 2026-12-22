@@ -1289,42 +1289,34 @@ void Eras::DoTurn() {
      m_kOnTechnologyBoostTriggeredHandle = kSignals.OnTechnologyBoostTriggered.Subscribe(
          // Linux XP2 RVA 0x299b970
          [this](const GameCore::Player::Instance* pkPlayer, GameCore::TechTypes) {
-             if (!pkPlayer) return;
-             const GameCore::PlayerTypes ePlayer = pkPlayer->GetID();
-             const int iPlayer = static_cast<int>(ePlayer);
-             if (iPlayer == -1 || iPlayer >= static_cast<int>(m_vCurrentScores.get().size())) return;
-             const int iAmount = m_vCurrentScores.get()[iPlayer].iEraScorePerTechBoost;
-             if (iAmount) ChangeEraScore(ePlayer, iAmount, EraScoreTypes::TECH_BOOST);
+             if (!pkPlayer || pkPlayer->GetID() == GameCore::PlayerTypes::NO_PLAYER ||
+                 static_cast<int>(pkPlayer->GetID()) >= static_cast<int>(m_vCurrentScores.get().size())) return;
+             const int iAmount = m_vCurrentScores.get()[static_cast<uint>(pkPlayer->GetID())].iEraScorePerTechBoost;
+             if (iAmount) ChangeEraScore(pkPlayer->GetID(), iAmount, EraScoreTypes::TECH_BOOST);
          });
      m_kOnCivicBoostTriggeredHandle = kSignals.OnCivicBoostTriggered.Subscribe(
          // Linux XP2 RVA 0x299bad0
          [this](const GameCore::Player::Instance* pkPlayer, GameCore::CivicTypes) {
-             if (!pkPlayer) return;
-             const GameCore::PlayerTypes ePlayer = pkPlayer->GetID();
-             const int iPlayer = static_cast<int>(ePlayer);
-             if (iPlayer == -1 || iPlayer >= static_cast<int>(m_vCurrentScores.get().size())) return;
-             const int iAmount = m_vCurrentScores.get()[iPlayer].iEraScorePerCivicBoost;
-             if (iAmount) ChangeEraScore(ePlayer, iAmount, EraScoreTypes::CIVIC_BOOST);
+             if (!pkPlayer || pkPlayer->GetID() == GameCore::PlayerTypes::NO_PLAYER ||
+                 static_cast<int>(pkPlayer->GetID()) >= static_cast<int>(m_vCurrentScores.get().size())) return;
+             const int iAmount = m_vCurrentScores.get()[static_cast<uint>(pkPlayer->GetID())].iEraScorePerCivicBoost;
+             if (iAmount) ChangeEraScore(pkPlayer->GetID(), iAmount, EraScoreTypes::CIVIC_BOOST);
          });
      m_kOnTechnologyResearchedHandle = kSignals.OnTechnologyResearched.Subscribe(
          // Linux XP2 RVA 0x299bc30
          [this](const GameCore::Player::Instance* pkPlayer, GameCore::TechTypes) {
-             if (!pkPlayer) return;
-             const GameCore::PlayerTypes ePlayer = pkPlayer->GetID();
-             const int iPlayer = static_cast<int>(ePlayer);
-             if (iPlayer == -1 || iPlayer >= static_cast<int>(m_vCurrentScores.get().size())) return;
-             const int iAmount = m_vCurrentScores.get()[iPlayer].iEraScorePerCurrentTech;
-             if (iAmount) ChangeEraScore(ePlayer, iAmount, EraScoreTypes::CURRENT_TECH);
+             if (!pkPlayer || pkPlayer->GetID() == GameCore::PlayerTypes::NO_PLAYER ||
+                 static_cast<int>(pkPlayer->GetID()) >= static_cast<int>(m_vCurrentScores.get().size())) return;
+             const int iAmount = m_vCurrentScores.get()[static_cast<uint>(pkPlayer->GetID())].iEraScorePerCurrentTech;
+             if (iAmount) ChangeEraScore(pkPlayer->GetID(), iAmount, EraScoreTypes::CURRENT_TECH);
          });
      m_kOnCivicCulturevatedHandle = kSignals.OnCivicCulturevated.Subscribe(
          // Linux XP2 RVA 0x299bd90
          [this](const GameCore::Player::Instance* pkPlayer, GameCore::CivicTypes) {
-             if (!pkPlayer) return;
-             const GameCore::PlayerTypes ePlayer = pkPlayer->GetID();
-             const int iPlayer = static_cast<int>(ePlayer);
-             if (iPlayer == -1 || iPlayer >= static_cast<int>(m_vCurrentScores.get().size())) return;
-             const int iAmount = m_vCurrentScores.get()[iPlayer].iEraScorePerCurrentCivic;
-             if (iAmount) ChangeEraScore(ePlayer, iAmount, EraScoreTypes::CURRENT_CIVIC);
+             if (!pkPlayer || pkPlayer->GetID() == GameCore::PlayerTypes::NO_PLAYER ||
+                 static_cast<int>(pkPlayer->GetID()) >= static_cast<int>(m_vCurrentScores.get().size())) return;
+             const int iAmount = m_vCurrentScores.get()[static_cast<uint>(pkPlayer->GetID())].iEraScorePerCurrentCivic;
+             if (iAmount) ChangeEraScore(pkPlayer->GetID(), iAmount, EraScoreTypes::CURRENT_CIVIC);
          });
      m_kOnCityChangesReligionHandle = kSignals.OnCityChangesReligion.Subscribe(
          // Linux XP2 RVA 0x299bef0
