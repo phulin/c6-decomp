@@ -73,7 +73,7 @@ void map_signal() {
 void collectors() {
     using Priority = GameCore::AI::Control::ControlPriority;
     constexpr auto priority = Priority::CP_HIGH_PRIORITY;
-    Signal<bool(Priority), CollectorOr<bool>> signal({});
+    Signal<bool(Priority), CollectorOr<bool>> signal;
     int calls = 0;
     check(!signal.Dispatch(priority), "empty disjunction");
     auto first = signal.Subscribe([&](Priority p) { ++calls; return p == priority; });
@@ -98,7 +98,7 @@ void collectors() {
 }
 
 void nested_dispatch() {
-    Notify signal({});
+    Notify signal;
     std::vector<int> order;
     Handle current, pending, tail;
     auto edit = [&](int& n) {

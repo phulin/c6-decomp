@@ -18,7 +18,7 @@ namespace GameEffects::RequirementSets {
 
 // Linux XP2 RVA 0x2336430
 SimpleRequirementSet::SimpleRequirementSet()
-    : m_Id(-1), m_State(RequirementState::NotMet), m_OnStateChanged({}) {}
+    : m_Id(-1), m_State(RequirementState::NotMet), m_OnStateChanged() {}
 
 // Linux XP2 RVA 0x23f88b0
 SimpleRequirementSet::~SimpleRequirementSet() { RemoveAllRequirements(); }

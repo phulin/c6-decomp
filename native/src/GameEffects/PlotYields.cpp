@@ -29,7 +29,7 @@ namespace GameEffects {
 PlotYields::PlotYields(GameEffects::Instance & gameEffects)
     : m_GameEffects(gameEffects),
       m_Counter(0),
-      m_CollectionItemAddedEvent({}),
+      m_CollectionItemAddedEvent(),
       m_ObjectHandles(),
       m_Objects() {}
 
