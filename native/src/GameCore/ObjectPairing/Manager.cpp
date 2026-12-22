@@ -12,11 +12,74 @@
 #include "GameCore/Utilities/Functions.hpp"
 #include "Platform/Memory.hpp"
 #include "Platform/Functions.hpp"
+#include "Serialization/Functions.hpp"
+#include "Serialization/Sequence.inl"
 
 namespace GameCore::ObjectPairing {
 
 uint Manager::ms_uiComponentIndex;
 uint Manager::ms_uiComponentID;
+
+} // namespace GameCore::ObjectPairing
+
+namespace Serialization {
+
+static const int CurrentVersion = 1;
+
+// Linux XP2 RVA 0x26961a0
+OStream& operator<<(OStream& saveTo, const GameCore::ObjectPairing::Manager& readFrom) {
+    saveTo << CurrentVersion;
+
+    const auto& childLists = readFrom.m_ChildLists.get();
+    saveTo << static_cast<unsigned int>(childLists.size());
+    for (const auto& it : childLists) {
+        saveTo << it.first;
+        saveTo << it.second;
+    }
+
+    const auto& parents = readFrom.m_Parents.get();
+    saveTo << static_cast<unsigned int>(parents.size());
+    for (const auto& it : parents) {
+        saveTo << it.first;
+        saveTo << it.second;
+    }
+    return saveTo;
+}
+
+// Linux XP2 RVA 0x26962f0
+IStream& operator>>(IStream& loadFrom, GameCore::ObjectPairing::Manager& writeTo) {
+    int iVersion;
+    loadFrom >> iVersion;
+
+    int iChildListSize;
+    loadFrom >> iChildListSize;
+    if (iChildListSize > 0) {
+        for (int i = 0; i < iChildListSize; ++i) {
+            GameCore::Player::ComponentID parentID;
+            GameCore::ObjectPairing::IDArray childArray;
+            loadFrom >> parentID;
+            loadFrom >> childArray;
+            writeTo.m_ChildLists.edit()[parentID] = childArray;
+        }
+    }
+
+    int iParentListSize;
+    loadFrom >> iParentListSize;
+    if (iParentListSize > 0) {
+        for (int i = 0; i < iParentListSize; ++i) {
+            GameCore::Player::ComponentID childID;
+            GameCore::Player::ComponentID parentID;
+            loadFrom >> childID;
+            loadFrom >> parentID;
+            writeTo.m_Parents.edit()[childID] = parentID;
+        }
+    }
+    return loadFrom;
+}
+
+} // namespace Serialization
+
+namespace GameCore::ObjectPairing {
 
 // Linux XP2 RVA 0x2696440
 const Manager& Manager::Get() {
