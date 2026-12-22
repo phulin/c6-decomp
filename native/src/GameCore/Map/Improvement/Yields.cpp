@@ -309,6 +309,7 @@ int Yields::GetPlayerYieldFrom(GameCore::PlayerTypes player, const GameCore::Def
             const auto districtType = adjacent->GetCityAttributes().GetDistrictType();
             if (districtType != static_cast<GameCore::DistrictTypes>(-1)) {
                 if (changes && changes->size() != 0) {
+                    // Linux XP2 RVA 0x2a41070
                     const auto change = std::find_if(changes->begin(), changes->end(), [adjacent](const GameCore::AI::AiMapChange & row) {
                         return row.PlotIndex == adjacent->GetIndex();
                     });
@@ -353,6 +354,7 @@ int Yields::GetPlayerYieldFrom(GameCore::PlayerTypes player, const GameCore::Def
         if (yieldChange->GetDistrictReference()) {
             const auto target = yieldChange->GetDistrictReference()->GetCollectionIndex();
             if (changes && changes->size() != 0) {
+                // Linux XP2 RVA 0x2a41090
                 const auto change = std::find_if(changes->begin(), changes->end(), [adjacent](const GameCore::AI::AiMapChange & row) {
                     return row.PlotIndex == adjacent->GetIndex();
                 });
@@ -431,8 +433,10 @@ int Yields::GetYieldFromAdjacentDistrict(int amount, const GameCore::Map::Plot::
     }
     (void)Context::Globals::GetPlayer(plot->GetCityAttributes().GetPlayer());
     auto * map = Context::Globals::GetMap();
+    // Linux XP2 RVA 0x2a41190
     const auto callback = [player, amount, changes, &total](const GameCore::Map::Plot::Instance * adjacent) {
         if (changes) {
+            // Linux XP2 RVA 0x2a41270
             auto it = std::find_if(changes->begin(), changes->end(), [adjacent](const GameCore::AI::AiMapChange & change) {
                 return change.PlotIndex == adjacent->GetIndex();
             });
