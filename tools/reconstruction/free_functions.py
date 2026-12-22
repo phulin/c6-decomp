@@ -103,15 +103,29 @@ def stream_friends(tree, rows, evidence):
         values = {prefix + owner + " &", prefix + "std::shared_ptr<" + owner + "> &"}
         if args[0] != stream + " &" or args[1] not in values or row["type"] != args[0]:
             raise ValueError(f"wrong stream signature at {address}")
-        observed = {m["name"] for m in tree.records[owner]["members"] if "name" in m}
-        if set(members.split(",")) - observed:
-            raise ValueError(f"unknown member at {address}")
-        tree.problems.append(dict(name=owner, reason="inferred stream operator friendship",
-                                  witness=address, members=members.split(",")))
-        tree.use(owner, stream, False)
         if row["namespace"] not in ("Serialization", owner.rpartition("::")[0]):
             raise ValueError(f"stream operator outside owner namespace for {owner} at {address}")
-        friends[owner].append((row["namespace"], op, args))
+        # A stream can access a private field of an embedded record directly.
+        # Keep the actual parameter type in the grant on both classes.
+        accessed = defaultdict(set)
+        for path in members.split(","):
+            record = owner
+            for part in path.split("."):
+                if record not in tree.records:
+                    raise ValueError(f"expected embedded record in {path} at {address}")
+                member = next((m for m in tree.records[record]["members"] if m.get("name") == part), None)
+                if member is None:
+                    raise ValueError(f"unknown member {path} at {address}")
+                accessed[record].add(part)
+                if len(accessed) > 1 and row["namespace"] != "Serialization":
+                    raise ValueError(f"unsupported nested stream namespace at {address}")
+                record = member.get("type")
+        for record, names in accessed.items():
+            tree.problems.append(dict(name=record, reason="inferred stream operator friendship",
+                                      witness=address, members=sorted(names)))
+            tree.use(record, stream, False)
+            tree.use(record, owner, False)
+            friends[record].append((row["namespace"], op, args))
     for owner, overloads in friends.items():
         declarations = []
         grants = []

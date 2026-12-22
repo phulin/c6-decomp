@@ -101,3 +101,10 @@ class FreeFunctionsTest(unittest.TestCase):
         header = (OUT / "include/GameCore/Configuration/Game/Instance.hpp").read_text()
         self.assertIn("friend ::Serialization::IStream & operator>>(::Serialization::IStream &, "
                       "GameCore::Configuration::Game::Instance &);", header)
+
+    @unittest.skipUnless((OUT / "free-functions.jsonl").exists(), "requires XP2 DWARF index")
+    def test_player_reader_can_load_the_embedded_starting_location(self):
+        header = (OUT / "include/GameCore/Player/StartingValues.hpp").read_text()
+        self.assertIn("friend ::Serialization::IStream & ::Serialization::operator>>("
+                      "::Serialization::IStream &, GameCore::Player::Instance &);", header)
+        self.assertNotIn("operator<<", header)
