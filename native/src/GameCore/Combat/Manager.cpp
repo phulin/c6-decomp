@@ -31,8 +31,12 @@
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/Player/Religion.hpp"
 #include "GameCore/Player/Stats.hpp"
+#include "GameCore/Player/Techs.hpp"
+#include "GameCore/Player/Treasury.hpp"
+#include "GameCore/Player/Culture.hpp"
 #include "GameCore/Player/UnitID.hpp"
 #include "GameCore/Player/WMDs.hpp"
+#include "GameCore/Events/EventTypes.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.hpp"
 #include "GameCore/Reporting/Notification/Functions.hpp"
@@ -4405,6 +4409,188 @@ void Manager::ExecutePostPillageEffects(Unit::Instance* pkPillagingUnit,
     const int iDamageHealed = iPreHealDamage - pkPillagingUnit->GetDamage();
     Context::Globals::GetGame()->GetSignals().UnitHealed.Dispatch(
         pkPillagingUnit, iHealAmount, iDamageHealed);
+}
+
+// Linux XP2 RVA 0x28de530
+void Manager::AwardPlunder(Unit::Instance* pkUnit, const PlotCoord& kLocation) {
+    const Map::Instance* pkMap = Context::Globals::GetMap();
+    const Map::Plot::Instance* pkPlot = pkMap->GetPlot(kLocation);
+    const DistrictTypes eDistrict = pkPlot->GetCityAttributes().GetDistrictType();
+    const ImprovementTypes eImprovement = pkPlot->GetImprovementType();
+    const bool bIsDistrict = eDistrict != DistrictTypes::NO_DISTRICT;
+    Player::Instance& kPlayer = Context::Globals::GetPlayer(pkUnit->GetOwner());
+    const Events::EventTypes eEventType = bIsDistrict
+        ? static_cast<Events::EventTypes>(0x6d7163b0u)
+        : static_cast<Events::EventTypes>(0x30ae2a3du);
+    const PlunderTypes eBasePlunderType = GetPlunderType(pkUnit, kLocation);
+
+    for (int i = 0; i < static_cast<int>(PlunderTypes::NUM_PLUNDER_TYPES); ++i) {
+        Localization::String szString;
+        Localization::String szFloaterString;
+        const PlunderTypes ePlunderType = static_cast<PlunderTypes>(i);
+        const bool bAdjustForGameSpeedAndTechProgression =
+            ePlunderType != PlunderTypes::PLUNDER_HEAL;
+        int iPlunderAmount = 0;
+        if (eBasePlunderType == ePlunderType)
+            iPlunderAmount = GetPlunderAmount(pkUnit, pkPlot->GetLocation(),
+                bAdjustForGameSpeedAndTechProgression);
+
+        int iJointPlunderMultiplier = 0;
+        auto aPlunderPartners = kPlayer.GetDiplomacy().GetJointWarPlunderPartners(
+            pkPlot->GetOwner(), iJointPlunderMultiplier);
+        const int iAdditionalPlunderAmount = GetAdditionalPlunderAmounts(pkUnit, pkPlot->GetLocation(),
+            bAdjustForGameSpeedAndTechProgression, ePlunderType);
+        iPlunderAmount += iAdditionalPlunderAmount;
+        if (iPlunderAmount <= 0) continue;
+
+        switch (ePlunderType) {
+        case PlunderTypes::PLUNDER_HEAL: {
+            const int iHealingAmount = GetPlunderAmount(pkUnit, kLocation, false);
+            pkUnit->ChangeDamage(-iHealingAmount);
+            {
+                const Localization::String szLookup =
+                    Localization::Lookup("LOC_PLUNDER_UNIT_HEALED");
+                szString = szLookup;
+            }
+            szString << Unit::CManager::GetTypeName(pkUnit);
+            break;
+        }
+        case PlunderTypes::PLUNDER_SCIENCE:
+            kPlayer.EditTechs().ChangeCurrentResearchProgress(FixedPoint(iPlunderAmount));
+            for (const PlayerTypes ePartner : aPlunderPartners) {
+                if (ePartner != pkUnit->GetOwner())
+                    Context::Globals::EditPlayer(ePartner).EditTechs()
+                        .ChangeCurrentResearchProgress(FixedPoint(
+                            iPlunderAmount * iJointPlunderMultiplier / 100));
+            }
+            {
+                const Localization::String szLookup = Localization::Lookup("LOC_PLUNDER_SCIENCE");
+                szString = szLookup;
+            }
+            szString << iPlunderAmount;
+            {
+                const Localization::String szLookup = Localization::Lookup("LOC_KILL_SCIENCE");
+                szFloaterString = szLookup;
+            }
+            szFloaterString << iPlunderAmount;
+            break;
+        case PlunderTypes::PLUNDER_GOLD:
+            kPlayer.EditTreasury().ChangeGoldBalance(FixedPoint(iPlunderAmount));
+            for (const PlayerTypes ePartner : aPlunderPartners) {
+                if (ePartner != pkUnit->GetOwner())
+                    Context::Globals::EditPlayer(ePartner).EditTreasury()
+                        .ChangeGoldBalance(FixedPoint(
+                            iPlunderAmount * iJointPlunderMultiplier / 100));
+            }
+            {
+                const Localization::String szLookup = Localization::Lookup("LOC_PLUNDER_GOLD");
+                szString = szLookup;
+            }
+            szString << iPlunderAmount;
+            {
+                const Localization::String szLookup = Localization::Lookup("LOC_KILL_GOLD");
+                szFloaterString = szLookup;
+            }
+            szFloaterString << iPlunderAmount;
+            break;
+        case PlunderTypes::PLUNDER_CULTURE:
+            kPlayer.EditCulture().ChangeCurrentCulturalProgress(FixedPoint(iPlunderAmount));
+            for (const PlayerTypes ePartner : aPlunderPartners) {
+                if (ePartner != pkUnit->GetOwner())
+                    Context::Globals::EditPlayer(ePartner).EditCulture()
+                        .ChangeCurrentCulturalProgress(FixedPoint(
+                            iPlunderAmount * iJointPlunderMultiplier / 100));
+            }
+            {
+                const Localization::String szLookup = Localization::Lookup("LOC_PLUNDER_CULTURE");
+                szString = szLookup;
+            }
+            szString << iPlunderAmount;
+            {
+                const Localization::String szLookup = Localization::Lookup("LOC_KILL_CULTURE");
+                szFloaterString = szLookup;
+            }
+            szFloaterString << iPlunderAmount;
+            break;
+        case PlunderTypes::PLUNDER_FAITH:
+            kPlayer.EditReligion().ChangeFaithBalance(FixedPoint(iPlunderAmount));
+            for (const PlayerTypes ePartner : aPlunderPartners) {
+                if (ePartner != pkUnit->GetOwner())
+                    Context::Globals::EditPlayer(ePartner).EditReligion()
+                        .ChangeFaithBalance(FixedPoint(
+                            iPlunderAmount * iJointPlunderMultiplier / 100));
+            }
+            {
+                const Localization::String szLookup = Localization::Lookup("LOC_PLUNDER_FAITH");
+                szString = szLookup;
+            }
+            szString << iPlunderAmount;
+            {
+                const Localization::String szLookup = Localization::Lookup("LOC_KILL_FAITH");
+                szFloaterString = szLookup;
+            }
+            szFloaterString << iPlunderAmount;
+            break;
+        default:
+            break;
+        }
+
+        Reporting::Status::Send(static_cast<uint>(eEventType), pkUnit->GetOwner(), szString);
+        if (!szFloaterString.IsEmpty() &&
+                Context::Globals::GetLocalPlayerVisibility().IsVisible(pkUnit->GetLocation())) {
+            Reporting::Event::Send(Reporting::Event::Type(0x45b517d6u),
+                pkUnit->GetComponentID(), pkUnit->GetLocation(), szFloaterString);
+        }
+
+        if (pkUnit->GetReligion().GetDistrictFaithOnPlunder() != 0 && bIsDistrict) {
+            const int iDistrictFaithOnPlunder =
+                pkUnit->GetReligion().GetDistrictFaithOnPlunder();
+            kPlayer.EditReligion().ChangeFaithBalance(FixedPoint(iDistrictFaithOnPlunder));
+            Localization::String szFaithString;
+            Localization::String szFaithFloater;
+            {
+                const Localization::String szLookup = Localization::Lookup("LOC_PLUNDER_FAITH");
+                szFaithString = szLookup;
+            }
+            szFaithString << iDistrictFaithOnPlunder;
+            {
+                const Localization::String szLookup = Localization::Lookup("LOC_KILL_FAITH");
+                szFaithFloater = szLookup;
+            }
+            szFaithFloater << iDistrictFaithOnPlunder;
+            Reporting::Status::Send(static_cast<uint>(eEventType), pkUnit->GetOwner(), szFaithString);
+            if (!szFaithFloater.IsEmpty() &&
+                Context::Globals::GetLocalPlayerVisibility().IsVisible(pkUnit->GetLocation())) {
+                Reporting::Event::Send(Reporting::Event::Type(0x45b517d6u), pkUnit->GetComponentID(),
+                    pkUnit->GetLocation(), szFaithFloater);
+            }
+        } else {
+            if (pkUnit->GetReligion().GetImprovementFaithOnPlunder() != 0 &&
+                eImprovement != ImprovementTypes::NO_IMPROVEMENT) {
+                const int iImprovementFaithOnPlunder =
+                    pkUnit->GetReligion().GetImprovementFaithOnPlunder();
+                kPlayer.EditReligion().ChangeFaithBalance(FixedPoint(iImprovementFaithOnPlunder));
+                Localization::String szFaithString;
+                Localization::String szFaithFloater;
+                {
+                    const Localization::String szLookup = Localization::Lookup("LOC_PLUNDER_FAITH");
+                    szFaithString = szLookup;
+                }
+                szFaithString << iImprovementFaithOnPlunder;
+                {
+                    const Localization::String szLookup = Localization::Lookup("LOC_KILL_FAITH");
+                    szFaithFloater = szLookup;
+                }
+                szFaithFloater << iImprovementFaithOnPlunder;
+                Reporting::Status::Send(static_cast<uint>(eEventType), pkUnit->GetOwner(), szFaithString);
+                if (!szFaithFloater.IsEmpty() &&
+                    Context::Globals::GetLocalPlayerVisibility().IsVisible(pkUnit->GetLocation())) {
+                    Reporting::Event::Send(Reporting::Event::Type(0x45b517d6u), pkUnit->GetComponentID(),
+                        pkUnit->GetLocation(), szFaithFloater);
+                }
+            }
+        }
+    }
 }
 
 // Linux XP2 RVA 0x28df210
