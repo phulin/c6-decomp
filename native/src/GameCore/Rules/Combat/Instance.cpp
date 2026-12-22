@@ -19,6 +19,7 @@
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/CityID.hpp"
 #include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Player/DistrictID.hpp"
 #include "GameCore/Player/Influence.hpp"
 #include "GameCore/Player/Units.hpp"
@@ -632,12 +633,15 @@ DefenseTypes Instance::GetDefenseType(const District::Instance* pkDefender,
                                       const PlotCoord& kFromLocation,
                                       const Unit::Instance* pkAttacker,
                                       CombatTypes) {
+    DefenseTypes eDefenseType = DefenseTypes::DISTRICT_DEFENSE_OUTER;
     const int iOuterDamage = pkDefender->GetDamage(DefenseTypes::DISTRICT_DEFENSE_OUTER);
-    if (iOuterDamage != pkDefender->GetMaxDamage(DefenseTypes::DISTRICT_DEFENSE_OUTER) &&
-        CanBypassOuterDefenses(pkDefender, pkAttacker)) {
-        return DefenseTypes::DISTRICT_DEFENSE_GARRISON;
+    if (iOuterDamage == pkDefender->GetMaxDamage(DefenseTypes::DISTRICT_DEFENSE_OUTER)) {
+        return eDefenseType;
     }
-    return DefenseTypes::DISTRICT_DEFENSE_OUTER;
+    if (CanBypassOuterDefenses(pkDefender, pkAttacker)) {
+        eDefenseType = DefenseTypes::DISTRICT_DEFENSE_GARRISON;
+    }
+    return eDefenseType;
 }
 
 // Linux XP2 RVA 0x2be0240
@@ -758,10 +762,9 @@ bool Instance::HasRivalUnit(const Formation::Instance* pkFormation,
                             const Map::ComponentIDFixedVector& kCompareList) {
     Unit::ConstInstanceArray kFormationUnits;
     if (!pkFormation->GetUnits(&kFormationUnits)) return false;
-    for (auto formationIt = kFormationUnits.begin(); formationIt != kFormationUnits.end(); ++formationIt) {
-        const Unit::Instance* pkFormationUnit = *formationIt;
-        for (auto compareIt = kCompareList.begin(); compareIt != kCompareList.end(); ++compareIt) {
-            Player::ComponentID kUnitID(*compareIt);
+    for (const Unit::Instance* const pkFormationUnit : kFormationUnits) {
+        for (const Player::ComponentID& compareID : kCompareList) {
+            const Player::ComponentID kUnitID(compareID);
             const Unit::Instance* pkCompareUnit = Unit::CManager::GetUnit(kUnitID);
             if (pkCompareUnit && AreRivalUnits(pkFormationUnit, pkCompareUnit)) return true;
         }
@@ -774,10 +777,9 @@ bool Instance::HasRivalUnit(const Formation::Instance* pkFormation,
                             const Unit::ConstInstanceArray& kCompareList) {
     Unit::ConstInstanceArray kFormationUnits;
     if (!pkFormation->GetUnits(&kFormationUnits)) return false;
-    for (auto formationIt = kFormationUnits.begin(); formationIt != kFormationUnits.end(); ++formationIt) {
-        const Unit::Instance* pkFormationUnit = *formationIt;
-        for (auto compareIt = kCompareList.begin(); compareIt != kCompareList.end(); ++compareIt) {
-            if (AreRivalUnits(pkFormationUnit, *compareIt)) return true;
+    for (const Unit::Instance* pkFormationUnit : kFormationUnits) {
+        for (const Unit::Instance* pkCompareUnit : kCompareList) {
+            if (AreRivalUnits(pkFormationUnit, pkCompareUnit)) return true;
         }
     }
     return false;
@@ -788,30 +790,30 @@ bool Instance::HasRivalUnit(const Formation::Instance* pkFormation,
                             const Unit::ConstInstanceArray& kCompareList,
                             bool* pbIsCombat) {
     if (pbIsCombat) *pbIsCombat = false;
+    bool bResult = false;
     Unit::ConstInstanceArray kFormationUnits;
-    bool bHasRivalUnit = false;
     if (pkFormation->GetUnits(&kFormationUnits)) {
-        for (auto formationIt = kFormationUnits.begin(); formationIt != kFormationUnits.end(); ++formationIt) {
-            const Unit::Instance* pkFormationUnit = *formationIt;
-            for (auto compareIt = kCompareList.begin(); compareIt != kCompareList.end(); ++compareIt) {
-                const bool bAreRivalUnits = AreRivalUnits(pkFormationUnit, *compareIt);
-                if (pbIsCombat && bAreRivalUnits) *pbIsCombat = true;
-                if (bAreRivalUnits) bHasRivalUnit = true;
+        for (const Unit::Instance* pkFormationUnit : kFormationUnits) {
+            for (const Unit::Instance* pkCompareUnit : kCompareList) {
+                if (AreRivalUnits(pkFormationUnit, pkCompareUnit)) {
+                    if (pbIsCombat) *pbIsCombat = true;
+                    bResult = true;
+                }
             }
         }
     }
-    return bHasRivalUnit;
+    return bResult;
 }
 
 // Linux XP2 RVA 0x2be15f0
 bool Instance::HasRivalUnit(const Map::ComponentIDFixedVector& kList1,
                             const Map::ComponentIDFixedVector& kList2) {
-    for (auto firstIt = kList1.begin(); firstIt != kList1.end(); ++firstIt) {
-        Player::ComponentID kFirstID(*firstIt);
+    for (const Player::ComponentID& firstID : kList1) {
+        const Player::ComponentID kFirstID(firstID);
         const Unit::Instance* pkFirstUnit = Unit::CManager::GetUnit(kFirstID);
         if (!pkFirstUnit) continue;
-        for (auto secondIt = kList2.begin(); secondIt != kList2.end(); ++secondIt) {
-            Player::ComponentID kSecondID(*secondIt);
+        for (const Player::ComponentID& secondID : kList2) {
+            const Player::ComponentID kSecondID(secondID);
             const Unit::Instance* pkSecondUnit = Unit::CManager::GetUnit(kSecondID);
             if (pkSecondUnit && AreRivalUnits(pkFirstUnit, pkSecondUnit)) return true;
         }
@@ -824,9 +826,9 @@ bool Instance::HasEnemyUnit(PlayerTypes ePlayer, const Unit::ConstInstanceArray&
     const Player::Instance* pkPlayer = Player::Manager::Get().GetValidPlayer(ePlayer);
     if (!pkPlayer) return false;
     const Player::Diplomacy& kDiplomacy = pkPlayer->GetDiplomacy();
-    for (auto outerIt = kCompareList.begin(); outerIt != kCompareList.end(); ++outerIt) {
-        for (auto compareIt = kCompareList.begin(); compareIt != kCompareList.end(); ++compareIt) {
-            if (kDiplomacy.IsAtWarWith((*compareIt)->GetOwner())) return true;
+    for (const Unit::Instance* pkUnit : kCompareList) {
+        for (const Unit::Instance* pkCompareUnit : kCompareList) {
+            if (kDiplomacy.IsAtWarWith(pkCompareUnit->GetOwner())) return true;
         }
     }
     return false;
@@ -840,17 +842,16 @@ bool Instance::HasEnemyUnit(PlayerTypes ePlayer,
     const Player::Instance* pkPlayer = Player::Manager::Get().GetValidPlayer(ePlayer);
     if (!pkPlayer) return false;
     const Player::Diplomacy& kDiplomacy = pkPlayer->GetDiplomacy();
-    bool bHasEnemyUnit = false;
-    for (auto outerIt = kCompareList.begin(); outerIt != kCompareList.end(); ++outerIt) {
-        for (auto compareIt = kCompareList.begin(); compareIt != kCompareList.end(); ++compareIt) {
-            const Unit::Instance* pkUnit = *compareIt;
-            if (kDiplomacy.IsAtWarWith(pkUnit->GetOwner())) {
-                bHasEnemyUnit = true;
-                if (pbIsCombat && pkUnit->IsCombat()) *pbIsCombat = true;
+    bool bResult = false;
+    for (const Unit::Instance* pkUnit : kCompareList) {
+        for (const Unit::Instance* pkCompareUnit : kCompareList) {
+            if (kDiplomacy.IsAtWarWith(pkCompareUnit->GetOwner())) {
+                bResult = true;
+                if (pbIsCombat) *pbIsCombat |= pkCompareUnit->IsCombat();
             }
         }
     }
-    return bHasEnemyUnit;
+    return bResult;
 }
 
 
@@ -868,11 +869,10 @@ bool Instance::CanAttackPlayer(PlayerTypes eAttackingPlayer,
         return false;
     }
     const AI::DiplomaticActions eDeclareWar = AI::DiplomaticActions::DIPLOACTION_DECLARE_SURPRISE_WAR;
-    bool bCanAttack = false;
-    if (!kPlayerDiplomacy.GetBannedDiploActions(eDeclareWar)) {
-        bCanAttack = !Context::Globals::GetPlayer(eDefendingPlayer).GetDiplomacy().GetBannedDiploActions(eDeclareWar);
-    }
-    return bCanAttack;
+    return !kPlayerDiplomacy.GetBannedDiploActions(eDeclareWar) &&
+        !Context::Globals::GetPlayer(eDefendingPlayer)
+             .GetDiplomacy()
+             .GetBannedDiploActions(eDeclareWar);
 }
 
 
@@ -1020,11 +1020,9 @@ FixedPoint Instance::GetAirSupportBonus(
                             Context::Globals::GetParameters()->COMBAT_MAX_HIT_POINTS();
                         const FixedPoint xDamagePercent(
                             static_cast<float>(iDamagePercent) * 0.01f);
-                        const FixedPoint xHealthyPercent = FixedPoint(1) - xDamagePercent;
-                        const FixedPoint xBonus = xHealthyPercent * FixedPoint(
+                        xReturnValue += (FixedPoint(1) - xDamagePercent) * FixedPoint(
                             Context::Globals::GetParameters()
                                 ->COMBAT_AIR_SUPPORT_BONUS_MODIFIER());
-                        xReturnValue += xBonus;
                         ++iSupportCount;
                     }
                 }
@@ -1076,11 +1074,9 @@ FixedPoint Instance::GetAntiAirSupportBonus(
                             Context::Globals::GetParameters()->COMBAT_MAX_HIT_POINTS();
                         const FixedPoint xDamagePercent(
                             static_cast<float>(iDamagePercent) * 0.01f);
-                        const FixedPoint xHealthyPercent = FixedPoint(1) - xDamagePercent;
-                        const FixedPoint xBonus = xHealthyPercent * FixedPoint(
+                        xReturnValue += (FixedPoint(1) - xDamagePercent) * FixedPoint(
                             Context::Globals::GetParameters()
                                 ->COMBAT_ANTI_AIR_SUPPORT_BONUS_MODIFIER());
-                        xReturnValue += xBonus;
                         ++iSupportCount;
                     }
                 }
@@ -1195,8 +1191,9 @@ FixedPoint Instance::GetSupportBonus(
             xReturnValue = iSupportCount * iBaseSupportBonus;
             const int iSupportBonusModifier =
                 pkDefender->GetCombatModifiers().GetSupportBonusModifier();
-            xReturnValue += xReturnValue *
-                (FixedPoint(iSupportBonusModifier) / FixedPoint(100));
+            const FixedPoint xPercentBonus =
+                FixedPoint(iSupportBonusModifier) / FixedPoint(100);
+            xReturnValue += xReturnValue * xPercentBonus;
             if (pkResults) {
                 Localization::String szString = Localization::Lookup(
                     "LOC_COMBAT_PREVIEW_SUPPORT_BONUS_DESC");
@@ -1227,10 +1224,8 @@ FixedPoint Instance::GetReligiousSupportBonus(
             const auto& kUnitIDs = Context::Globals::GetMap()->GetUnits().GetUnits(
                 pkAdjacentPlot->GetLocation(), 3);
             if (kUnitIDs.size() > 0) {
-                auto unitIt = kUnitIDs.begin();
-                const auto unitEnd = kUnitIDs.end();
-                for (; unitIt != unitEnd; ++unitIt) {
-                    const Unit::Instance* pkUnit = Unit::CManager::GetUnit(*unitIt);
+                for (const Player::ComponentID& unitID : kUnitIDs) {
+                    const Unit::Instance* pkUnit = Unit::CManager::GetUnit(unitID);
                     if (pkUnit && pkUnit->GetReligion().GetReligiousStrength() > 0 &&
                         pkUnit->GetReligion().GetReligionType() ==
                             pkDefender->GetReligion().GetReligionType() &&
@@ -1247,8 +1242,9 @@ FixedPoint Instance::GetReligiousSupportBonus(
             xReturnValue = iSupportCount * iBaseSupportBonus;
             const int iSupportBonusModifier =
                 pkDefender->GetCombatModifiers().GetSupportBonusModifier();
-            xReturnValue += xReturnValue *
-                (FixedPoint(iSupportBonusModifier) / FixedPoint(100));
+            const FixedPoint xPercentBonus =
+                FixedPoint(iSupportBonusModifier) / FixedPoint(100);
+            xReturnValue += xReturnValue * xPercentBonus;
             if (pkResults) {
                 Localization::String szString = Localization::Lookup(
                     "LOC_COMBAT_PREVIEW_SUPPORT_BONUS_DESC");
@@ -1409,7 +1405,8 @@ FixedPoint Instance::GetAdjacentLevyBonus(
         if (iAdjacentLevyCount > 0) {
             const int iBonus = iAdjacentLevyCount *
                 pkUnit->GetCombatModifiers().GetAdjacentLevyCombatModifier();
-            xReturnValue += FixedPoint(iBonus);
+            FixedPoint xPercentBonus(iBonus);
+            xReturnValue += xPercentBonus;
             if (pkResults && xReturnValue > FixedPoint(0)) {
                 Localization::String szString = Localization::Lookup(
                     "LOC_COMBAT_PREVIEW_ADJACENT_LEVIED_BONUS_DESC");
@@ -1439,7 +1436,8 @@ FixedPoint Instance::GetNumberAlliesCombatBonus(
         if (iNumberAlliances > 0) {
             const int iBonus = iNumberAlliances *
                 pkUnit->GetCombatModifiers().GetNumberAlliesCombatModifier();
-            xReturnValue += FixedPoint(iBonus);
+            FixedPoint xPercentBonus(iBonus);
+            xReturnValue += xPercentBonus;
             if (pkResults && xReturnValue > FixedPoint(0)) {
                 Localization::String szString = Localization::Lookup(
                     "LOC_COMBAT_PREVIEW_NUMBER_ALLIES_BONUS_DESC");
@@ -1608,8 +1606,9 @@ FixedPoint Instance::GetFlankingBonus(
         xReturnValue = iFlankingCount * iBaseFlankingBonus;
         const int iFlankingBonusModifier =
             pkAttacker->GetCombatModifiers().GetFlankingBonusModifier();
-        xReturnValue += xReturnValue *
-            (FixedPoint(iFlankingBonusModifier) / FixedPoint(100));
+        const FixedPoint xPercentBonus =
+            FixedPoint(iFlankingBonusModifier) / FixedPoint(100);
+        xReturnValue += xReturnValue * xPercentBonus;
         if (pkResults) {
             Localization::String szString = Localization::Lookup(
                 "LOC_COMBAT_PREVIEW_FLANKING_BONUS_DESC");
@@ -1640,10 +1639,8 @@ FixedPoint Instance::GetReligiousFlankingBonus(
             const auto& kUnitIDs = Context::Globals::GetMap()->GetUnits().GetUnits(
                 pkAdjacentPlot->GetLocation(), 3);
             if (kUnitIDs.size() > 0) {
-                auto unitIt = kUnitIDs.begin();
-                const auto unitEnd = kUnitIDs.end();
-                for (; unitIt != unitEnd; ++unitIt) {
-                    const Unit::Instance* pkUnit = Unit::CManager::GetUnit(*unitIt);
+                for (const Player::ComponentID& unitID : kUnitIDs) {
+                    const Unit::Instance* pkUnit = Unit::CManager::GetUnit(unitID);
                     if (pkUnit && pkUnit->GetReligion().GetReligionType() ==
                             pkAttacker->GetReligion().GetReligionType() &&
                         pkUnit->GetComponentID() != pkAttacker->GetComponentID()) {
@@ -1659,8 +1656,9 @@ FixedPoint Instance::GetReligiousFlankingBonus(
             xReturnValue = iFlankingCount * iBaseFlankingBonus;
             const int iFlankingBonusModifier =
                 pkAttacker->GetCombatModifiers().GetFlankingBonusModifier();
-            xReturnValue += xReturnValue *
-                (FixedPoint(iFlankingBonusModifier) / FixedPoint(100));
+            const FixedPoint xPercentBonus =
+                FixedPoint(iFlankingBonusModifier) / FixedPoint(100);
+            xReturnValue += xReturnValue * xPercentBonus;
             if (pkResults) {
                 Localization::String szString = Localization::Lookup(
                     "LOC_COMBAT_PREVIEW_FLANKING_BONUS_DESC");
@@ -2624,10 +2622,10 @@ bool Instance::CanAttackPlot(const Unit::Instance* pkAttacker,
 
 // Linux XP2 RVA 0x2be06d0
 bool Instance::CanCapture(const Unit::Instance* pkAttacker, const District::Instance*) {
-    int iCombat = pkAttacker->GetRangedCombat();
-    if (iCombat > pkAttacker->GetCombat(false)) return false;
-    iCombat = pkAttacker->GetBombardCombat();
-    return iCombat <= pkAttacker->GetCombat(false);
+    if (pkAttacker->GetRangedCombat() <= pkAttacker->GetCombat(false)) {
+        return pkAttacker->GetBombardCombat() <= pkAttacker->GetCombat(false);
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2be0720
@@ -2682,9 +2680,9 @@ bool Instance::CanAirPillage(const Unit::Instance* pkAttacker,
     const int iMinHealthPercent = bAdvancedPillaging
         ? Context::Globals::GetParameters()->COMBAT_MIN_HEALTH_PERCENT_TO_ADVANCED_AIR_PILLAGE()
         : Context::Globals::GetParameters()->COMBAT_MIN_HEALTH_PERCENT_TO_AIR_PILLAGE();
-    const int iMaxHitPoints = Context::Globals::GetParameters()->COMBAT_MAX_HIT_POINTS();
-    if (iMaxHitPoints > 0) {
-        const int iPercentDamaged = (pkAttacker->GetDamage() + iInitialDamage) * 100 / iMaxHitPoints;
+    const int iUnitMaxHealth = Context::Globals::GetParameters()->COMBAT_MAX_HIT_POINTS();
+    if (iUnitMaxHealth > 0) {
+        const int iPercentDamaged = (pkAttacker->GetDamage() + iInitialDamage) * 100 / iUnitMaxHealth;
         if (100 - iPercentDamaged < iMinHealthPercent) return false;
     }
     const PlayerTypes eAttackingPlayer = pkAttacker->GetOwner();
@@ -2700,7 +2698,7 @@ bool Instance::CanAirPillage(const Unit::Instance* pkAttacker,
     }
     const ImprovementTypes eImprovement = targetPlot->GetImprovementType();
     if (eImprovement == ImprovementTypes::NO_IMPROVEMENT || targetPlot->IsImprovementPillaged() ||
-        targetPlot->GetImprovementOwner() == eAttackingPlayer || targetPlot->IsImpassable()) {
+        targetPlot->GetImprovementOwner() == pkAttacker->GetOwner() || targetPlot->IsImpassable()) {
         return false;
     }
     bool bCanAirPillage = false;
@@ -2833,14 +2831,11 @@ int Instance::GetCaptureChance(Unit::Instance* pUnit, Unit::Instance* pCapturing
     FixedPoint xCombatStrengthDifference = FixedPoint(iAttackingStrength) -
         FixedPoint(pUnit->GetCombat(false));
     FixedPoint xCaptureModifier(Context::Globals::GetParameters()->COMBAT_BASE_CAPTURE_STRENGTH_DIFFERENCE());
-    FixedPoint xZero(0);
-    if (xCaptureModifier > xZero) {
+    if (xCaptureModifier > 0) {
         FixedPoint xBonusChance = FixedPoint(50) * (xCombatStrengthDifference / xCaptureModifier);
         const int iBonusChance = xBonusChance.AsInt();
-        iCaptureChance = 100;
-        if (iBonusChance <= 50) {
-            iCaptureChance = std::max(iBonusChance + 50, 0);
-        }
+        iCaptureChance = std::max(iBonusChance + 50, 0);
+        if (iBonusChance > 50) iCaptureChance = 100;
     }
     return iCaptureChance;
 }
