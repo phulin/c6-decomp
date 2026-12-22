@@ -18,6 +18,9 @@
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Player/Visibility/Manager.hpp"
+#include "GameCore/Player/List.hpp"
+#include <algorithm>
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
@@ -351,6 +354,74 @@ bool Manager::CanTribeTrainUnitNow(int iTribeIndex, UnitTypes eUnitType) const {
         if (!m_player->GetCulture().HasCivic(CivicTypes(unit->GetPrereqCivicReference()->GetCollectionIndex())))
             return false;
     }
+    return true;
+}
+
+// Linux XP2 RVA 0x28312a0
+bool Manager::EvaluateCampLocation(const Map::Plot::Instance* plot, CampLocationEvaluation& eval) const {
+    auto* const game = Context::Globals::GetGame();
+    auto& map = game->GetMap();
+    const auto& playerVisibility = map.GetPlayerVisibility();
+    auto& builder = map.GetImprovementBuilder();
+    eval.Location = plot->GetLocation();
+    if (plot->IsOwned() || playerVisibility.IsVisibleToAnyPlayer(plot->GetIndex()) ||
+        !builder.CanHaveImprovement(plot, m_campImprovement.get(), PlayerTypes::NO_PLAYER, false))
+        return false;
+
+    const int cityMinDistance = Context::Globals::GetParameters()->BARBARIAN_CAMP_MINIMUM_DISTANCE_CITY();
+    const int campMinDistance = Context::Globals::GetParameters()->BARBARIAN_CAMP_MINIMUM_DISTANCE_ANOTHER_CAMP();
+    auto lowestHumanHandicap = HandicapTypes::NO_HANDICAP;
+    for (const auto& player : Player::Manager::GetInstance().GetAliveMajors()) {
+        if (player->IsHuman()) {
+            if (lowestHumanHandicap == HandicapTypes::NO_HANDICAP)
+                lowestHumanHandicap = player->GetHandicap();
+            else
+                lowestHumanHandicap = std::min(lowestHumanHandicap, player->GetHandicap());
+        }
+    }
+    constexpr HandicapTypes PRINCE_DIFFICULTY{3};
+    const int humanCityMinDistance = cityMinDistance +
+        (lowestHumanHandicap != HandicapTypes::NO_HANDICAP && lowestHumanHandicap < PRINCE_DIFFICULTY
+            ? Context::Globals::GetParameters()->BARBARIAN_CAMP_EXTRA_DISTANCE_PER_LOW_DIFFICULTY() *
+                  (int(PRINCE_DIFFICULTY) - int(lowestHumanHandicap))
+            : 0);
+    const int checkDistance = std::max(humanCityMinDistance, campMinDistance);
+
+    bool somethingTooClose = false;
+    int majorCityDist = 0;
+    const auto& baseLocation = plot->GetLocation();
+    const ImprovementTypes campType = m_campImprovement.get();
+    // Linux XP2 RVA 0x2831be0
+    auto plotDistanceCheck = [&somethingTooClose, &majorCityDist, &map, humanCityMinDistance,
+                              cityMinDistance, campMinDistance, campType, baseLocation](const Map::Plot::Instance* neighbor) {
+        const int distance = map.GetPlotDistance(baseLocation, neighbor->GetLocation());
+        if (neighbor->IsCity() && Player::Manager::GetInstance().GetPlayer(neighbor->GetOwner()).IsMajor()) {
+            majorCityDist = std::max(majorCityDist, distance);
+            somethingTooClose |= distance < cityMinDistance;
+            if (!somethingTooClose && humanCityMinDistance > cityMinDistance &&
+                Player::Manager::GetInstance().GetPlayer(neighbor->GetOwner()).IsHuman())
+                somethingTooClose |= distance < humanCityMinDistance;
+        }
+        if (distance <= campMinDistance && neighbor->GetImprovementType() == campType)
+            somethingTooClose = true;
+    };
+    map.IterateNeighbors(plot, checkDistance, plotDistanceCheck);
+    if (somethingTooClose) return false;
+
+    int closestCamp = -1;
+    int nextClosestCamp = -1;
+    for (const auto& tribe : m_tribes.get()) {
+        const int dist = map.GetPlotDistance(eval.Location, tribe.m_campLocation);
+        if (closestCamp < 0 || dist < closestCamp) {
+            nextClosestCamp = closestCamp;
+            closestCamp = dist;
+        } else if (nextClosestCamp < 0 || dist < nextClosestCamp) {
+            nextClosestCamp = dist;
+        }
+    }
+    const int historicalDistance = GetPreviousCampDistanceFromPlot(plot->GetIndex());
+    eval.Score = std::max(0, closestCamp + nextClosestCamp + historicalDistance);
+    eval.Score += majorCityDist;
     return true;
 }
 
