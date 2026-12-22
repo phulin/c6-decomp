@@ -2581,6 +2581,50 @@ void Diplomacy::OnCityOccupied(PlayerTypes oldOwner, const City::Instance* city)
                               "LOC_DIPLO_GRIEVANCE_LOG_CITY_OCCUPIED", city->GetName(), false);
 }
 
+// Linux XP2 RVA 0x2aa22c0
+void Diplomacy::OnLastCityOccupied(PlayerTypes oldOwner, const City::Instance* city) {
+    if (city->GetOwner() == GetPlayer().GetID())
+        m_iTurnLastCityCaptured = Context::Globals::GetGame()->GetCurrentGameTurn();
+    if (!GetPlayer().IsMajor()) return;
+    if (!HasMet(city->GetOwner())) return;
+
+    if (!Context::Globals::GetPlayer(oldOwner).IsMajor() &&
+        !Context::Globals::GetPlayer(oldOwner).IsFreeCities()) {
+        const int grievances =
+            Context::Globals::GetParameters()->GRIEVANCES_ALL_PLAYERS_CITY_STATE_CONQUEST();
+        if (grievances != 0 && HasMet(oldOwner)) {
+            ApplyGrievancesFromPlayer(city->GetOwner(), grievances,
+                                      "LOC_DIPLO_GRIEVANCE_LOG_CITY_STATE_CONQUERED",
+                                      city->GetName(), false);
+        }
+        return;
+    }
+
+    if (Context::Globals::GetPlayer(city->GetOwner())
+            .GetDiplomacy()
+            .IsFightingJointWarAgainst(oldOwner) == m_pPlayer->GetID()) {
+        return;
+    }
+
+    const int baseWarmonger = Context::Globals::GetPlayer(city->GetOwner())
+                                  .GetDiplomacy()
+                                  .ComputeCityWarmongerPoints(city, oldOwner,
+                                                              WarTypes::SURPRISE_WAR, false);
+    const int finalCityMultiplier =
+        Context::Globals::GetParameters()->WARMONGER_FINAL_MAJOR_CITY_MULTIPLIER();
+    const int warmongerChange =
+        AdjustAnyWarmongerByFriendship(baseWarmonger * finalCityMultiplier / 100, oldOwner);
+    if (warmongerChange != 0) {
+        ApplyGrievancesFromPlayer(city->GetOwner(), warmongerChange,
+                                  "LOC_DIPLO_GRIEVANCE_LOG_LAST_CITY_OCCUPIED", city->GetName(),
+                                  false);
+    }
+
+    auto* ownerCity =
+        Context::Globals::GetPlayer(city->GetOwner()).GetCities().Find(city->GetID());
+    if (ownerCity) ownerCity->SetLastWarmongerPenalty(GetPlayer().GetID(), warmongerChange);
+}
+
 // Linux XP2 RVA 0x2aa2500
 void Diplomacy::OnCityLiberated(PlayerTypes liberator, const City::Instance* city) {
     if (m_pPlayer->GetID() == liberator) {
