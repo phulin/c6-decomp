@@ -1054,8 +1054,7 @@ GameCore::FixedPoint Instance::GetYieldFromPopulation(GameCore::YieldTypes eYiel
 
 // Linux XP2 RVA 0x2896100
 TrackedValue Instance::CalculateYieldFromDistricts(GameCore::YieldTypes eYield, bool bIncludeSteps) const {
-    FixedPoint xZero(0);
-    TrackedValue tv(bIncludeSteps, xZero);
+    TrackedValue tv(bIncludeSteps, FixedPoint(0));
     auto it = m_kDistricts.get().Begin();
     while (it != m_kDistricts.get().End()) {
         const GameCore::District::Instance* pkDistrict = m_kDistricts.get().Find(*it);
@@ -1067,8 +1066,8 @@ TrackedValue Instance::CalculateYieldFromDistricts(GameCore::YieldTypes eYield, 
     }
     if (m_aYieldPerDistrict.get()[int(eYield)] > 0) {
         int numDistricts = GetDistricts().GetNumDistricts(true, true, false, true, true);
-        const int fromNumDistricts = numDistricts * m_aYieldPerDistrict.get()[int(eYield)];
-        tv.AddStep(FixedPoint(fromNumDistricts), "LOC_CITY_YIELD_FROM_NUM_DISTRICTS_TOOLTIP", numDistricts);
+        FixedPoint fromNumDistricts(numDistricts * m_aYieldPerDistrict.get()[int(eYield)]);
+        tv.AddStep(fromNumDistricts, "LOC_CITY_YIELD_FROM_NUM_DISTRICTS_TOOLTIP", numDistricts);
     }
     tv.ShrinkToFit();
     return tv;
@@ -1602,13 +1601,13 @@ void Instance::AddProductionSpecificYield(GameAttribute& attr, GameCore::YieldTy
     GameCore::City::ProductionKind eProductionKind) const {
     if (eYield != YIELD_PRODUCTION) return;
 
-    if (eProductionKind == GameCore::City::ProductionKind::BUILDING) {
-        attr.Base().AddStep(FixedPoint(GetBuildingProductionBonus()),
-            "LOC_CITY_YIELD_FROM_BUILDING_PRODUCTION_BONUS");
-        if (m_kBuildQueue.get().GetBuildingProductionModifier() != FixedPoint(1)) {
+    if (eProductionKind == GameCore::City::ProductionKind::UNIT) {
+        attr.Base().AddStep(FixedPoint(GetUnitProductionBonus()),
+            "LOC_CITY_YIELD_FROM_UNIT_PRODUCTION_BONUS");
+        if (m_kBuildQueue.get().GetCityUnitProductionModifier() != FixedPoint(1)) {
             const int iAmount = (FixedPoint(100) *
-                (m_kBuildQueue.get().GetBuildingProductionModifier() - FixedPoint(1))).Round();
-            attr.Modifier().AddStep(FixedPoint(iAmount), "LOC_CITY_GET_BUILDING_PRODUCTION_MODIFIER");
+                (m_kBuildQueue.get().GetCityUnitProductionModifier() - FixedPoint(1))).Round();
+            attr.Modifier().AddStep(FixedPoint(iAmount), "LOC_CITY_GET_UNIT_PRODUCTION_MODIFIER");
         }
     } else if (eProductionKind == GameCore::City::ProductionKind::DISTRICT) {
         attr.Base().AddStep(FixedPoint(GetDistrictProductionBonus()),
@@ -1618,13 +1617,13 @@ void Instance::AddProductionSpecificYield(GameAttribute& attr, GameCore::YieldTy
                 (m_kBuildQueue.get().GetDistrictProductionModifier() - FixedPoint(1))).Round();
             attr.Modifier().AddStep(FixedPoint(iAmount), "LOC_CITY_GET_DISTRICT_PRODUCTION_MODIFIER");
         }
-    } else if (eProductionKind == GameCore::City::ProductionKind::UNIT) {
-        attr.Base().AddStep(FixedPoint(GetUnitProductionBonus()),
-            "LOC_CITY_YIELD_FROM_UNIT_PRODUCTION_BONUS");
-        if (m_kBuildQueue.get().GetCityUnitProductionModifier() != FixedPoint(1)) {
+    } else if (eProductionKind == GameCore::City::ProductionKind::BUILDING) {
+        attr.Base().AddStep(FixedPoint(GetBuildingProductionBonus()),
+            "LOC_CITY_YIELD_FROM_BUILDING_PRODUCTION_BONUS");
+        if (m_kBuildQueue.get().GetBuildingProductionModifier() != FixedPoint(1)) {
             const int iAmount = (FixedPoint(100) *
-                (m_kBuildQueue.get().GetCityUnitProductionModifier() - FixedPoint(1))).Round();
-            attr.Modifier().AddStep(FixedPoint(iAmount), "LOC_CITY_GET_UNIT_PRODUCTION_MODIFIER");
+                (m_kBuildQueue.get().GetBuildingProductionModifier() - FixedPoint(1))).Round();
+            attr.Modifier().AddStep(FixedPoint(iAmount), "LOC_CITY_GET_BUILDING_PRODUCTION_MODIFIER");
         }
     }
 }
@@ -1765,6 +1764,8 @@ void Instance::GetCityBuildingPotentialYields(
     const uint uiNumBuildingTypes = Definitions::GetBuildingDefinitions().GetCount();
     rOut.clear();
     rOut.reserve(uiNumBuildingTypes);
+    const GameCore::City::Districts& thisCityDistricts = m_kDistricts.get();
+    const GameCore::City::Buildings& thisCityBuildings = m_kBuildings.get();
     for (uint uiBuildingType = 0; uiBuildingType < uiNumBuildingTypes; ++uiBuildingType) {
         rOut.emplace_back();
         GameCore::City::Instance::BuildingYields& rBuildingYields = rOut.back();
@@ -1782,7 +1783,7 @@ void Instance::GetCityBuildingPotentialYields(
             if (pkDistrictType) {
                 const GameCore::DistrictTypes eDistrictType =
                     GameCore::DistrictTypes(pkDistrictType->GetCollectionIndex());
-                pkRegionalYieldDistrict = GetDistricts().GetDistrict(eDistrictType, false);
+                pkRegionalYieldDistrict = thisCityDistricts.GetDistrict(eDistrictType, false);
             }
         }
         if (pkRegionalYieldDistrict) {
@@ -1793,7 +1794,7 @@ void Instance::GetCityBuildingPotentialYields(
                 const FixedPoint xBaseYield = GameCore::City::CalculateYieldFromBuildingType(
                     pkBuildingType, eYield, bWithCityPower, iPowerYield);
                 const FixedPoint xBuildingYield = GameCore::City::ApplyYieldModifiers(
-                    xBaseYield, eYield, eBuildingType, GetBuildings());
+                    xBaseYield, eYield, eBuildingType, thisCityBuildings);
                 rBuildingYields.m_axYields[uiYield] = xBuildingYield +
                     FixedPoint(pkRegionalYieldDistrict->GetExtraRegionalYield(eYield));
             }
@@ -1805,7 +1806,7 @@ void Instance::GetCityBuildingPotentialYields(
                 const FixedPoint xBaseYield = GameCore::City::CalculateYieldFromBuildingType(
                     pkBuildingType, eYield, bWithCityPower, iPowerYield);
                 const FixedPoint xBuildingYield = GameCore::City::ApplyYieldModifiers(
-                    xBaseYield, eYield, eBuildingType, GetBuildings());
+                    xBaseYield, eYield, eBuildingType, thisCityBuildings);
                 rBuildingYields.m_axYields[uiYield] = xBuildingYield;
             }
         }
