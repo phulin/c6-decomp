@@ -109,13 +109,14 @@ void Manager::Initialize(Game::IInstance* pkParent) {
     if (!pkParent) return;
     m_pkParent = pkParent;
 
-    auto* logging = Context::Globals::GetLogging();
-    logging->SetLogFileName(0x9845bb05u, L"Game_Boosts.csv", 0,
+    Context::Globals::GetLogging()->SetLogFileName(0x9845bb05u, L"Game_Boosts.csv", 0,
                             "Game Turn, Player, Boosted System, Progress");
-    logging->SetTypeEnabled(0x9845bb05u, true);
+    Context::Globals::GetLogging()->SetTypeEnabled(0x9845bb05u, true);
 
     const auto& kBoostDefinitions = Definitions::GetBoostDefinitions();
+    m_handles.reserve(2 * kBoostDefinitions.GetCount());
     auto& signals = EditParent().GetSignals();
+    // Linux XP2 RVA 0x28417f0
     const auto add = [this](Message::Handle handle) {
         m_handles.push_back(std::move(handle));
     };
@@ -123,280 +124,19 @@ void Manager::Initialize(Game::IInstance* pkParent) {
     for (const auto& boost : kBoostDefinitions) {
         const auto trigger = static_cast<TriggerType>(boost->GetTriggerId());
         switch (trigger) {
-        case TriggerType::BOOST_TRIGGER_MEET_CIV:
-            add(signals.OnPlayersMet.Subscribe(
-                [this, boost](Player::Instance* first, Player::Instance* second) {
-                    OnCivsMet(first, second, boost);
-                }));
-            break;
-        case TriggerType::BOOST_TRIGGER_ENCOUNTER_UNIT:
-            add(signals.OnEncounterUnit.Subscribe(
-                [this, boost](PlayerTypes player, UnitTypes unit) {
-                    OnEncounterUnit(player, unit, boost);
-                }));
-            break;
-        case TriggerType::BOOST_TRIGGER_TRAIN_UNIT:
-            add(signals.OnUnitCreated.Subscribe(
-                [this, boost](Unit::Instance* unit, const City::Instance*) {
-                    OnUnitCreated(unit, boost);
-                }));
-            break;
-        case TriggerType::BOOST_TRIGGER_OWN_TWO_UNIT_TYPES:
-            add(signals.OnUnitCreated.Subscribe(
-                [this, boost](Unit::Instance* unit, const City::Instance*) {
-                    CheckForTwoUnitTypes(unit, boost);
-                }));
-            break;
-        case TriggerType::BOOST_TRIGGER_CONSTRUCT_BUILDING:
-            add(signals.OnBuildingConstructed.Subscribe(
-                [this, boost](City::Instance* city, BuildingTypes building, int, bool) {
-                    if (city) OnBuildingConstructed(city, building, boost);
-                }));
-            break;
-        case TriggerType::BOOST_TRIGGER_KILL_WITH:
-            add(signals.OnCombatOccurred.Subscribe(
-                [this, boost](const Combat::Results& results) {
-                    CheckKillWith(results, boost);
-                }));
-            break;
-        case TriggerType::BOOST_TRIGGER_CLEAR_CAMP:
-            add(signals.OnImprovementDestroyedByUnit.Subscribe(
-                [this, boost](ImprovementTypes camp, const Unit::Instance* unit) {
-                    OnCampDestroyed(camp, unit, boost);
-                }));
-            break;
-        case TriggerType::BOOST_TRIGGER_SETTLE_COAST:
-            add(signals.OnCityBuilt.Subscribe(
-                [this, boost](City::Instance* city, bool copied) {
-                    if (city) CheckCoastalCity(city, copied, boost);
-                }));
-            break;
-        case TriggerType::BOOST_TRIGGER_FIND_NATURAL_WONDER:
-            add(signals.OnFindWonder.Subscribe(
-                [this, boost](PlayerTypes player, FeatureTypes, PlotCoord) {
-                    TriggerFromPlayer(player, boost);
-                }));
-            break;
-        case TriggerType::BOOST_TRIGGER_OWN_X_UNITS_OF_TYPE:
-            add(signals.OnUnitCreated.Subscribe(
-                [this, boost](Unit::Instance* unit, const City::Instance*) {
-                    OnUnitCreated(unit, boost);
-                }));
-            break;
-        case TriggerType::BOOST_TRIGGER_RESEARCH_TECH:
-            add(signals.OnTechnologyResearched.Subscribe(
-                [this, boost](Player::Instance* player, TechTypes tech) {
-                    OnResearchedTech(player->GetID(), tech, boost);
-                }));
-            break;
-        case TriggerType::BOOST_TRIGGER_IMPROVE_SPECIFIC_RESOURCE:
-            add(signals.OnImprovementConstructed.Subscribe(
-                [this, boost](Map::Plot::Instance* plot,
-                              const ImprovementInitializationParameters& parameters) {
-                    OnImprovementConstructed(plot, parameters.m_eType, boost);
-                }));
-            add(signals.OnPlayerResourcesPlotVisibilityChanged.Subscribe(
-                [this, boost](Player::Instance* player, ResourceTypes resource,
-                              const Map::Plot::Instance* plot) {
-                    PlayerResourceCheck(player, resource, plot, boost);
-                }));
-            break;
-        case TriggerType::BOOST_TRIGGER_NUM_IMPROVED_TILES:
-            add(signals.OnImprovementConstructed.Subscribe(
-                [this, boost](Map::Plot::Instance* plot,
-                              const ImprovementInitializationParameters& parameters) {
-                    CheckNumImprovements(plot, parameters.m_eType, boost);
-                }));
-            break;
-        case TriggerType::BOOST_TRIGGER_MEET_X_PERCENT_CIVS_HAVE_DISTRICT:
-            add(signals.OnPlayersMet.Subscribe(
-                [this, boost](Player::Instance* first, Player::Instance* second) {
-                    CheckPercentCivsMetAndDistrict(first, second, boost);
-                }));
-            add(signals.OnDistrictConstructed.Subscribe(
-                [this, boost](District::Instance* district, bool) {
-                    CheckPercentCivsMetAndDistrict(
-                        &Context::Globals::GetPlayer(district->GetOwner()), nullptr, boost);
-                }));
-            break;
-        case TriggerType::BOOST_TRIGGER_GOLD_PROFIT:
-            add(signals.OnPlayerTreasuryChanged.Subscribe(
-                [this, boost](PlayerTypes player, int) {
-                    CheckGoldProfit(player, boost);
-                }));
-            break;
-        case TriggerType::BOOST_TRIGGER_HAVE_X_GOLD_HAVE_X_UNIT:
-            add(signals.OnUnitCreated.Subscribe(
-                [this, boost](Unit::Instance* unit, const City::Instance*) {
-                    if (unit) CheckGoldAndUnit(unit->GetOwner(), boost);
-                }));
-            add(signals.OnPlayerTreasuryChanged.Subscribe(
-                [this, boost](PlayerTypes player, int) {
-                    CheckGoldAndUnit(player, boost);
-                }));
-            break;
-        case TriggerType::BOOST_TRIGGER_HAVE_X_BUILDINGS:
-            add(signals.OnBuildingConstructed.Subscribe(
-                [this, boost](City::Instance* city, BuildingTypes building, int, bool) {
-                    if (city) CheckNumBuildings(city, building, boost);
-                }));
-            break;
-        case TriggerType::BOOST_TRIGGER_PILLAGE:
-            add(signals.OnPillage.Subscribe(
-                [this, boost](const Unit::Instance* unit, ImprovementTypes,
-                              BuildingTypes, DistrictTypes, int) {
-                    TriggerFromUnit(unit, boost);
-                }));
-            break;
-        case TriggerType::BOOST_TRIGGER_REPAIR:
-            add(signals.OnImprovementRepaired.Subscribe(
-                [this, boost](Map::Plot::Instance* plot, ImprovementTypes) {
-                    TriggerFromPlot(plot, boost);
-                }));
-            break;
-        case TriggerType::BOOST_TRIGGER_MAINTAIN_X_TRADE_ROUTES:
-            add(signals.OnTradeRouteStarted.Subscribe(
-                [this, boost](Player::CityID origin, Player::CityID destination) {
-                    CheckNumTradeRoutes(origin, destination, boost);
-                }));
-            break;
-        case TriggerType::BOOST_TRIGGER_HAVE_X_DISTRICTS:
-            add(signals.OnDistrictConstructed.Subscribe(
-                [this, boost](District::Instance* district, bool) {
-                    CheckNumDistricts(district, boost);
-                }));
-            break;
-        case TriggerType::BOOST_TRIGGER_HAVE_X_IMPROVEMENTS:
-            add(signals.OnImprovementConstructed.Subscribe(
-                [this, boost](Map::Plot::Instance* plot,
-                              const ImprovementInitializationParameters& parameters) {
-                    OnImprovementConstructed(plot, parameters.m_eType, boost);
-                }));
-            add(signals.OnPlotPurchased.Subscribe(
-                [this, boost](const Player::Instance&, City::Instance*, Map::Plot::Instance* plot) {
-                    OnImprovementConstructed(plot, plot->GetImprovementType(), boost);
-                }));
-            add(signals.OnImprovementRepaired.Subscribe(
-                [this, boost](Map::Plot::Instance* plot, ImprovementTypes improvement) {
-                    OnImprovementConstructed(plot, improvement, boost);
-                }));
-            break;
-        case TriggerType::BOOST_TRIGGER_NUM_CITIES:
-            add(signals.OnDistrictConstructed.Subscribe(
-                [this, boost](District::Instance* district, bool) {
-                    CheckNumCities(district, boost);
-                }));
-            break;
-        case TriggerType::BOOST_TRIGGER_LAND_UNIT_LEVEL:
-            add(signals.OnUnitPromotionEarned.Subscribe(
-                [this, boost](Unit::Instance* unit, UnitPromotionTypes promotion) {
-                    CheckUnitLevel(unit, promotion, boost);
-                }));
-            break;
-        case TriggerType::BOOST_TRIGGER_NAVAL_UNIT_LEVEL:
-            add(signals.OnUnitPromotionEarned.Subscribe(
-                [this, boost](Unit::Instance* unit, UnitPromotionTypes promotion) {
-                    CheckUnitLevel(unit, promotion, boost);
-                }));
-            break;
-        case TriggerType::BOOST_TRIGGER_CONQUER_CITY:
-            add(signals.OnCityConquered.Subscribe(
-                [this, boost](PlayerTypes player, const City::Instance*) {
-                    TriggerFromPlayer(player, boost);
-                }));
-            break;
-        case TriggerType::BOOST_TRIGGER_HAVE_X_POLICY_SLOTS: {
-            const auto checkPolicies = [this, boost](Player::Instance* player, int) {
-                CheckNumPolicies(player, boost);
-            };
-            add(signals.OnGovernmentEnacted.Subscribe(
-                [checkPolicies](Player::Instance* player, GovernmentTypes government) {
-                    checkPolicies(player, static_cast<int>(government));
-                }));
-            add(signals.OnPolicyEnacted.Subscribe(
-                [checkPolicies](Player::Instance* player, PolicyTypes policy) {
-                    checkPolicies(player, static_cast<int>(policy));
-                }));
-            break;
-        }
-        case TriggerType::BOOST_TRIGGER_RECEIVE_DOW:
-            add(signals.OnWarDeclared.Subscribe(
-                [this, boost](Player::Instance* initiator, Player::Instance* target,
-                              WarTypes war, bool accepted) {
-                    OnDOW(initiator, target, war, boost);
-                }));
-            break;
-        case TriggerType::BOOST_TRIGGER_HAVE_X_LAND_UNITS:
-            add(signals.OnUnitCreated.Subscribe(
-                [this, boost](Unit::Instance* unit, const City::Instance*) {
-                    CheckNumLandUnits(unit, boost);
-                }));
-            break;
-        case TriggerType::BOOST_TRIGGER_EMPIRE_POPULATION:
-            add(signals.OnCityPopulationChanged.Subscribe(
-                [this, boost](const City::Instance* city, int change) {
-                    OnCityPopulationChanged(city, change, boost);
-                }));
-            break;
-        case TriggerType::BOOST_TRIGGER_CITY_POPULATION:
-            add(signals.OnCityPopulationChanged.Subscribe(
-                [this, boost](const City::Instance* city, int change) {
-                    OnCityPopulationChanged(city, change, boost);
-                }));
-            break;
-        case TriggerType::BOOST_TRIGGER_HAVE_X_WONDERS:
-            add(signals.OnBuildingConstructed.Subscribe(
-                [this, boost](City::Instance* city, BuildingTypes building, int, bool) {
-                    if (city) CheckNumWonders(city, building, boost);
-                }));
-            break;
-        case TriggerType::BOOST_TRIGGER_CREATE_PANTHEON:
-            add(signals.OnPantheonFounded.Subscribe(
-                [this, boost](PlayerTypes player, BeliefTypes) {
-                    TriggerFromPlayer(player, boost);
-                }));
-            break;
-        case TriggerType::BOOST_TRIGGER_HAVE_X_UNIQUE_SPECIALTY_DISTRICTS:
-            add(signals.OnDistrictConstructed.Subscribe(
-                [this, boost](District::Instance* district, bool) {
-                    CheckUniqueSpecialtyDistricts(district->GetOwner(), boost);
-                }));
-            break;
-        case TriggerType::BOOST_TRIGGER_DISCOVER_CONTINENT:
-            add(signals.OnFindNewContinent.Subscribe(
-                [this, boost](PlayerTypes player, ContinentTypes continent) {
-                    OnContinentDiscovered(player, continent, boost);
-                }));
-            break;
-        case TriggerType::BOOST_TRIGGER_MEET_X_CITY_STATES:
-            add(signals.OnPlayersMet.Subscribe(
-                [this, boost](Player::Instance* first, Player::Instance* second) {
-                    CheckNumCityStatesMet(first, second, boost);
-                }));
-            break;
-        case TriggerType::BOOST_TRIGGER_FOUND_RELIGION:
-            add(signals.OnReligionFounded.Subscribe(
-                [this, boost](PlayerTypes player, ReligionTypes) {
-                    TriggerFromPlayer(player, boost);
-                }));
-            break;
-        case TriggerType::BOOST_TRIGGER_NUM_BARBS_KILLED:
-            add(signals.OnCombatOccurred.Subscribe(
-                [this, boost](const Combat::Results& results) {
-                    CheckNumBarbKills(results, boost);
-                }));
-            break;
         case TriggerType::BOOST_TRIGGER_REQUIERMENTSET: {
             auto* gameEffects = EditParent().GetGameEffects();
             auto& requirementSystem = gameEffects->GetRequirementSystem();
             const auto& players = Player::Manager::GetInstance().GetAliveMajors();
-            for (auto* player : players) {
-                const auto object = GameEffects::MakeObject(player);
+            for (const auto& player : players) {
+                const char* szRequirementSet = boost->GetRequirementSetId();
+                if (!szRequirementSet || !*szRequirementSet) continue;
                 auto requirement = requirementSystem.GetRequirementSet(
-                    object, object, std::string(boost->GetRequirementSetId()));
+                    GameEffects::MakeObject(player), GameEffects::MakeObject(player), szRequirementSet);
                 if (requirement) {
                     auto handle = requirement->GetOnStateChanged().Subscribe(
-                        [this, boost, player, requirement](
+                        // Linux XP2 RVA 0x28452b0
+                        [this, boost, requirement, player](
                             const GameEffects::IRequirementSet*, GameEffects::RequirementState,
                             GameEffects::RequirementState state) {
                             if (state == GameEffects::RequirementState::Met ||
@@ -410,176 +150,508 @@ void Manager::Initialize(Game::IInstance* pkParent) {
             }
             break;
         }
-        case TriggerType::BOOST_TRIGGER_CULTURVATE_CIVIC:
-            add(signals.OnCivicCulturevated.Subscribe(
-                [this, boost](Player::Instance* player, CivicTypes civic) {
-                    OnCulturvatedCivic(player->GetID(), civic, boost);
-                }));
-            break;
-        case TriggerType::BOOST_TRIGGER_HAVE_POLICY_TYPE:
-            add(signals.OnPolicyEnacted.Subscribe(
-                [this, boost](Player::Instance* player, PolicyTypes policy) {
-                    OnPolicyEnacted(player, policy, boost);
-                }));
-            break;
-        case TriggerType::BOOST_TRIGGER_HAVE_BUILDING_MOUNTAIN:
-            add(signals.OnBuildingConstructed.Subscribe(
-                [this, boost](City::Instance* city, BuildingTypes building, int, bool) {
-                    if (city) CheckBuildingMountain(city, building, boost);
-                }));
-            break;
-        case TriggerType::BOOST_TRIGGER_HAVE_WONDER_PAST_X_ERA:
-            add(signals.OnBuildingConstructed.Subscribe(
-                [this, boost](City::Instance* city, BuildingTypes building, int, bool) {
-                    if (city) CheckWonderPastEra(city, building, boost);
-                }));
-            break;
-        case TriggerType::BOOST_TRIGGER_ARTIFACT_EXTRACTED:
-            add(signals.OnArtifactExtracted.Subscribe(
-                [this, boost](Unit::Instance* unit, Map::Plot::Instance*, GreatWorkTypes) {
-                    OnArtifactExtracted(unit, boost);
-                }));
-            break;
-        case TriggerType::BOOST_TRIGGER_HAVE_AN_ALLIANCE:
-            add(signals.OnAllianceDeclared.Subscribe(
-                [this, boost](const Player::Instance* first, const Player::Instance* second,
-                              AllianceTypes) {
-                    OnAllianceDeclared(first, second, boost);
-                }));
-            break;
-        case TriggerType::BOOST_TRIGGER_HAVE_X_CITIES_FOLLOWING_YOUR_RELIGION:
-            add(signals.OnNewMajorityReligion.Subscribe(
-                [this, boost](PlayerTypes, ReligionTypes religion) {
-                    CheckNumCitiesFollowingYourReligion(religion, boost);
-                }));
-            break;
-        case TriggerType::BOOST_TRIGGER_DISTRICT_APPEAL_LEVEL_MINIMUM_X:
-            add(signals.OnDistrictConstructed.Subscribe(
-                [this, boost](District::Instance* district, bool) {
-                    CheckDistrictMinAppeal(district, boost);
-                }));
-            break;
-        case TriggerType::BOOST_TRIGGER_HAVE_X_CORPS:
-            add(signals.OnUnitCreated.Subscribe(
-                [this, boost](Unit::Instance* unit, const City::Instance*) {
-                    CheckNumCorps(unit, boost);
-                }));
-            add(signals.OnUnitCorpsFormed.Subscribe(
-                [this, boost](const Unit::Instance* unit) {
-                    CheckNumCorps(unit, boost);
-                }));
-            break;
-        case TriggerType::BOOST_TRIGGER_NONE_LATE_GAME_CRITICAL_TECH:
-            break;
-        case TriggerType::BOOST_TRIGGER_KILL_SPECIFIC_UNIT:
-            add(signals.OnCombatOccurred.Subscribe(
-                [this, boost](const Combat::Results& results) {
-                    CheckKillSpecificUnit(results, boost);
-                }));
-            break;
-        case TriggerType::BOOST_TRIGGER_HAVE_RESEARCH_AGREEMENT:
-            add(signals.OnResearchAgreementEnded.Subscribe(
-                [this, boost](const Player::Instance* first, const Player::Instance* second) {
-                    OnResearchAgreement(first, second, boost);
-                }));
-            break;
-        case TriggerType::BOOST_TRIGGER_CREATED_NATIONAL_PARK:
-            add(signals.OnNationalParkConstructed.Subscribe(
-                [this, boost](PlayerTypes player, PlotCoord) {
-                    TriggerFromPlayer(player, boost);
-                }));
-            break;
-        case TriggerType::BOOST_TRIGGER_HAVE_X_THEMED_BUILDINGS:
-            add(signals.OnBuildingThemed.Subscribe(
-                [this, boost](City::Instance* city, BuildingTypes building) {
-                    CheckNumThemedBuildings(city, building, boost);
-                }));
-            break;
-        case TriggerType::BOOST_TRIGGER_DOW_CASUS_BELLI:
-            add(signals.OnWarDeclared.Subscribe(
-                [this, boost](Player::Instance* initiator, Player::Instance* target,
-                              WarTypes war, bool accepted) {
-                    OnDOW(initiator, target, war, boost);
-                }));
-            break;
         case TriggerType::BOOST_TRIGGER_AIRBASE_FOREIGN_CONTINENT:
             add(signals.OnImprovementConstructed.Subscribe(
-                [this, boost](Map::Plot::Instance* plot,
+                // Linux XP2 RVA 0x28453d0
+                [boost, this](Map::Plot::Instance* plot,
                               const ImprovementInitializationParameters&) {
                     CheckAirbaseForeignContinent(plot, boost);
                 }));
             add(signals.OnDistrictConstructed.Subscribe(
-                [this, boost](District::Instance* district, bool) {
+                // Linux XP2 RVA 0x28454c0
+                [boost, this](const District::Instance* district, bool) {
                     CheckAirbaseForeignContinent(district->GetPlot(), boost);
+                }));
+            break;
+        case TriggerType::BOOST_TRIGGER_ARTIFACT_EXTRACTED:
+            add(signals.OnArtifactExtracted.Subscribe(
+                // Linux XP2 RVA 0x28455c0
+                [boost, this](Unit::Instance* unit, Map::Plot::Instance*, GreatWorkTypes) {
+                    OnArtifactExtracted(unit, boost);
+                }));
+            break;
+        case TriggerType::BOOST_TRIGGER_CITY_POPULATION:
+            add(signals.OnCityPopulationChanged.Subscribe(
+                // Linux XP2 RVA 0x28456b0
+                [boost, this](const City::Instance* city, int change) {
+                    OnCityPopulationChanged(city, change, boost);
+                }));
+            break;
+        case TriggerType::BOOST_TRIGGER_CLEAR_CAMP:
+            add(signals.OnImprovementDestroyedByUnit.Subscribe(
+                // Linux XP2 RVA 0x28457a0
+                [boost, this](ImprovementTypes camp, const Unit::Instance* unit) {
+                    OnCampDestroyed(camp, unit, boost);
+                }));
+            break;
+        case TriggerType::BOOST_TRIGGER_CONQUER_CITY:
+            add(signals.OnCityConquered.Subscribe(
+                // Linux XP2 RVA 0x2845890
+                [boost, this](PlayerTypes, const City::Instance* city) {
+                    TriggerFromPlayer(city->GetOwner(), boost);
+                }));
+            break;
+        case TriggerType::BOOST_TRIGGER_CONSTRUCT_BUILDING:
+            add(signals.OnBuildingConstructed.Subscribe(
+                // Linux XP2 RVA 0x2845990
+                [boost, this](const City::Instance* city, BuildingTypes building, int, bool) {
+                    OnBuildingConstructed(city, building, boost);
+                }));
+            break;
+        case TriggerType::BOOST_TRIGGER_CREATED_NATIONAL_PARK:
+            add(signals.OnNationalParkConstructed.Subscribe(
+                // Linux XP2 RVA 0x2845aa0
+                [boost, this](PlayerTypes player, PlotCoord) {
+                    TriggerFromPlayer(player, boost);
+                }));
+            break;
+        case TriggerType::BOOST_TRIGGER_CREATE_PANTHEON:
+            add(signals.OnPantheonFounded.Subscribe(
+                // Linux XP2 RVA 0x2845b90
+                [boost, this](PlayerTypes player, BeliefTypes) {
+                    TriggerFromPlayer(player, boost);
+                }));
+            break;
+        case TriggerType::BOOST_TRIGGER_CULTURVATE_CIVIC:
+            add(signals.OnCivicCulturevated.Subscribe(
+                // Linux XP2 RVA 0x2845c80
+                [boost, this](Player::Instance* player, CivicTypes civic) {
+                    OnCulturvatedCivic(player->GetID(), civic, boost);
+                }));
+            break;
+        case TriggerType::BOOST_TRIGGER_DISCOVER_CONTINENT:
+            add(signals.OnFindNewContinent.Subscribe(
+                // Linux XP2 RVA 0x2845d90
+                [boost, this](PlayerTypes player, ContinentTypes continent) {
+                    OnContinentDiscovered(player, continent, boost);
+                }));
+            break;
+        case TriggerType::BOOST_TRIGGER_DOW_CASUS_BELLI:
+            add(signals.OnWarDeclared.Subscribe(
+                // Linux XP2 RVA 0x2845e80
+                [boost, this](const Player::Instance* initiator, const Player::Instance* target,
+                              WarTypes war, bool accepted) {
+                    OnDOW(initiator, target, war, boost);
+                }));
+            break;
+        case TriggerType::BOOST_TRIGGER_EMPIRE_POPULATION:
+            add(signals.OnCityPopulationChanged.Subscribe(
+                // Linux XP2 RVA 0x2845f70
+                [boost, this](const City::Instance* city, int change) {
+                    OnCityPopulationChanged(city, change, boost);
+                }));
+            break;
+        case TriggerType::BOOST_TRIGGER_ENCOUNTER_UNIT:
+            add(signals.OnEncounterUnit.Subscribe(
+                // Linux XP2 RVA 0x2846060
+                [boost, this](PlayerTypes player, UnitTypes unit) {
+                    OnEncounterUnit(player, unit, boost);
+                }));
+            break;
+        case TriggerType::BOOST_TRIGGER_FIND_NATURAL_WONDER:
+            add(signals.OnFindWonder.Subscribe(
+                // Linux XP2 RVA 0x2846170
+                [boost, this](PlayerTypes player, FeatureTypes, PlotCoord) {
+                    TriggerFromPlayer(player, boost);
+                }));
+            break;
+        case TriggerType::BOOST_TRIGGER_FOUND_RELIGION:
+            add(signals.OnReligionFounded.Subscribe(
+                // Linux XP2 RVA 0x2846260
+                [boost, this](PlayerTypes player, ReligionTypes) {
+                    TriggerFromPlayer(player, boost);
+                }));
+            break;
+        case TriggerType::BOOST_TRIGGER_HAVE_AN_ALLIANCE:
+            add(signals.OnAllianceDeclared.Subscribe(
+                // Linux XP2 RVA 0x2846350
+                [boost, this](const Player::Instance* first, const Player::Instance* second,
+                              AllianceTypes) {
+                    OnAllianceDeclared(first, second, boost);
+                }));
+            break;
+        case TriggerType::BOOST_TRIGGER_HAVE_BUILDING_MOUNTAIN:
+            add(signals.OnBuildingConstructed.Subscribe(
+                // Linux XP2 RVA 0x2846440
+                [boost, this](const City::Instance* city, BuildingTypes building, int, bool) {
+                    CheckBuildingMountain(city, building, boost);
+                }));
+            break;
+        case TriggerType::BOOST_TRIGGER_HAVE_RESEARCH_AGREEMENT:
+            add(signals.OnResearchAgreementEnded.Subscribe(
+                // Linux XP2 RVA 0x2846530
+                [boost, this](const Player::Instance* first, const Player::Instance* second) {
+                    OnResearchAgreement(first, second, boost);
+                }));
+            break;
+        case TriggerType::BOOST_TRIGGER_DISTRICT_APPEAL_LEVEL_MINIMUM_X:
+            add(signals.OnDistrictConstructed.Subscribe(
+                // Linux XP2 RVA 0x2846620
+                [boost, this](const District::Instance* district, bool) {
+                    CheckDistrictMinAppeal(district, boost);
+                }));
+            break;
+        case TriggerType::BOOST_TRIGGER_HAVE_POLICY_TYPE:
+            add(signals.OnPolicyEnacted.Subscribe(
+                // Linux XP2 RVA 0x2846710
+                [boost, this](Player::Instance* player, PolicyTypes policy) {
+                    OnPolicyEnacted(player, policy, boost);
+                }));
+            break;
+        case TriggerType::BOOST_TRIGGER_HAVE_WONDER_PAST_X_ERA:
+            add(signals.OnBuildingConstructed.Subscribe(
+                // Linux XP2 RVA 0x2846800
+                [boost, this](const City::Instance* city, BuildingTypes building, int, bool) {
+                    CheckWonderPastEra(city, building, boost);
+                }));
+            break;
+        case TriggerType::BOOST_TRIGGER_HAVE_X_ARMIES:
+            add(signals.OnUnitCreated.Subscribe(
+                // Linux XP2 RVA 0x28468f0
+                [boost, this](const Unit::Instance* unit, const City::Instance*) {
+                    CheckNumArmies(unit, boost);
+                }));
+            add(signals.OnUnitArmyFormed.Subscribe(
+                // Linux XP2 RVA 0x28469e0
+                [boost, this](const Unit::Instance* unit) {
+                    CheckNumArmies(unit, boost);
+                }));
+            break;
+        case TriggerType::BOOST_TRIGGER_HAVE_X_BUILDINGS:
+            add(signals.OnBuildingConstructed.Subscribe(
+                // Linux XP2 RVA 0x2846ad0
+                [boost, this](const City::Instance* city, BuildingTypes building, int, bool) {
+                    CheckNumBuildings(city, building, boost);
+                }));
+            break;
+        case TriggerType::BOOST_TRIGGER_HAVE_X_CITIES_FOLLOWING_YOUR_RELIGION:
+            add(signals.OnCityChangesReligion.Subscribe(
+                // Linux XP2 RVA 0x2846bc0
+                [boost, this](City::Instance*, ReligionTypes, ReligionTypes religion) {
+                    CheckNumCitiesFollowingYourReligion(religion, boost);
+                }));
+            break;
+        case TriggerType::BOOST_TRIGGER_HAVE_X_CORPS:
+            add(signals.OnUnitCreated.Subscribe(
+                // Linux XP2 RVA 0x2846cb0
+                [boost, this](const Unit::Instance* unit, const City::Instance*) {
+                    CheckNumCorps(unit, boost);
+                }));
+            add(signals.OnUnitCorpsFormed.Subscribe(
+                // Linux XP2 RVA 0x2846da0
+                [boost, this](const Unit::Instance* unit) {
+                    CheckNumCorps(unit, boost);
+                }));
+            break;
+        case TriggerType::BOOST_TRIGGER_HAVE_X_DISTRICTS:
+            add(signals.OnDistrictConstructed.Subscribe(
+                // Linux XP2 RVA 0x2846e90
+                [boost, this](const District::Instance* district, bool) {
+                    CheckNumDistricts(district, boost);
+                }));
+            break;
+        case TriggerType::BOOST_TRIGGER_HAVE_X_GOLD_HAVE_X_UNIT:
+            add(signals.OnUnitCreated.Subscribe(
+                // Linux XP2 RVA 0x2846f80
+                [boost, this](const Unit::Instance* unit, const City::Instance*) {
+                    CheckGoldAndUnit(unit->GetOwner(), boost);
+                }));
+            add(signals.OnPlayerTreasuryChanged.Subscribe(
+                // Linux XP2 RVA 0x2847080
+                [boost, this](PlayerTypes player, int) {
+                    CheckGoldAndUnit(player, boost);
+                }));
+            break;
+        case TriggerType::BOOST_TRIGGER_HAVE_X_IMPROVEMENTS:
+            add(signals.OnImprovementConstructed.Subscribe(
+                // Linux XP2 RVA 0x2847170
+                [boost, this](Map::Plot::Instance* plot,
+                              const ImprovementInitializationParameters& parameters) {
+                    OnImprovementConstructed(plot, parameters.m_eType, boost);
+                }));
+            add(signals.OnPlotPurchased.Subscribe(
+                // Linux XP2 RVA 0x2847260
+                [boost, this](const Player::Instance&, City::Instance*, Map::Plot::Instance* plot) {
+                    OnImprovementConstructed(plot, plot->GetImprovementType(), boost);
+                }));
+            add(signals.OnImprovementRepaired.Subscribe(
+                // Linux XP2 RVA 0x2847370
+                [boost, this](Map::Plot::Instance* plot, ImprovementTypes improvement) {
+                    OnImprovementConstructed(plot, improvement, boost);
                 }));
             break;
         case TriggerType::BOOST_TRIGGER_HAVE_X_GREAT_PEOPLE:
             add(signals.OnGreatPersonCreated.Subscribe(
-                [this, boost](Unit::Instance* unit, GreatPersonIndividualTypes,
+                // Linux XP2 RVA 0x2847460
+                [boost, this](Unit::Instance* unit, GreatPersonIndividualTypes,
                               YieldTypes, int) {
-                    if (unit) CheckGreatPersonCount(unit, boost);
+                    CheckGreatPersonCount(unit, boost);
+                }));
+            break;
+        case TriggerType::BOOST_TRIGGER_HAVE_X_LAND_UNITS:
+            add(signals.OnUnitCreated.Subscribe(
+                // Linux XP2 RVA 0x2847550
+                [boost, this](const Unit::Instance* unit, const City::Instance*) {
+                    CheckNumLandUnits(unit, boost);
+                }));
+            break;
+        case TriggerType::BOOST_TRIGGER_HAVE_X_POLICY_SLOTS:
+            add(signals.OnGovernmentEnacted.Subscribe(
+                // Linux XP2 RVA 0x2847640
+                [boost, this](Player::Instance* player, GovernmentTypes) {
+                    CheckNumPolicies(player, boost);
+                }));
+            add(signals.OnPolicyEnacted.Subscribe(
+                // Linux XP2 RVA 0x2847730
+                [boost, this](Player::Instance* player, PolicyTypes) {
+                    CheckNumPolicies(player, boost);
+                }));
+            break;
+        case TriggerType::BOOST_TRIGGER_HAVE_X_THEMED_BUILDINGS:
+            add(signals.OnBuildingThemed.Subscribe(
+                // Linux XP2 RVA 0x2847820
+                [boost, this](const City::Instance* city, BuildingTypes building) {
+                    CheckNumThemedBuildings(city, building, boost);
+                }));
+            break;
+        case TriggerType::BOOST_TRIGGER_HAVE_X_UNIQUE_SPECIALTY_DISTRICTS:
+            add(signals.OnDistrictConstructed.Subscribe(
+                // Linux XP2 RVA 0x2847910
+                [boost, this](const District::Instance* district, bool) {
+                    CheckUniqueSpecialtyDistricts(district->GetOwner(), boost);
+                }));
+            break;
+        case TriggerType::BOOST_TRIGGER_HAVE_X_WONDERS:
+            add(signals.OnBuildingConstructed.Subscribe(
+                // Linux XP2 RVA 0x2847a10
+                [boost, this](const City::Instance* city, BuildingTypes building, int, bool) {
+                    CheckNumWonders(city, building, boost);
+                }));
+            break;
+        case TriggerType::BOOST_TRIGGER_IMPROVE_SPECIFIC_RESOURCE:
+            add(signals.OnImprovementConstructed.Subscribe(
+                // Linux XP2 RVA 0x2847b00
+                [boost, this](Map::Plot::Instance* plot,
+                              const ImprovementInitializationParameters& parameters) {
+                    OnImprovementConstructed(plot, parameters.m_eType, boost);
+                }));
+            add(signals.OnPlayerResourcesPlotVisibilityChanged.Subscribe(
+                // Linux XP2 RVA 0x2847bf0
+                [boost, this](Player::Instance* player, ResourceTypes resource,
+                              const Map::Plot::Instance* plot) {
+                    PlayerResourceCheck(player, resource, plot, boost);
+                }));
+            break;
+        case TriggerType::BOOST_TRIGGER_KILL_SPECIFIC_UNIT:
+            add(signals.OnCombatOccurred.Subscribe(
+                // Linux XP2 RVA 0x2847ce0
+                [boost, this](const Combat::Results& results) {
+                    CheckKillSpecificUnit(results, boost);
+                }));
+            break;
+        case TriggerType::BOOST_TRIGGER_KILL_WITH:
+            add(signals.OnCombatOccurred.Subscribe(
+                // Linux XP2 RVA 0x2847dd0
+                [boost, this](const Combat::Results& results) {
+                    CheckKillWith(results, boost);
+                }));
+            break;
+        case TriggerType::BOOST_TRIGGER_LAND_UNIT_LEVEL:
+            add(signals.OnUnitPromotionEarned.Subscribe(
+                // Linux XP2 RVA 0x2847ec0
+                [boost, this](const Unit::Instance* unit, UnitPromotionTypes promotion) {
+                    CheckUnitLevel(unit, promotion, boost);
+                }));
+            break;
+        case TriggerType::BOOST_TRIGGER_MAINTAIN_X_TRADE_ROUTES:
+            add(signals.OnTradeRouteStarted.Subscribe(
+                // Linux XP2 RVA 0x2847fb0
+                [boost, this](const Player::CityID& origin, const Player::CityID& destination) {
+                    CheckNumTradeRoutes(origin, destination, boost);
+                }));
+            break;
+        case TriggerType::BOOST_TRIGGER_MEET_CIV:
+            add(signals.OnPlayersMet.Subscribe(
+                // Linux XP2 RVA 0x28480a0
+                [boost, this](Player::Instance* first, Player::Instance* second) {
+                    OnCivsMet(first, second, boost);
+                }));
+            break;
+        case TriggerType::BOOST_TRIGGER_MEET_X_CITY_STATES:
+            add(signals.OnPlayersMet.Subscribe(
+                // Linux XP2 RVA 0x2848190
+                [boost, this](Player::Instance* first, Player::Instance* second) {
+                    CheckNumCityStatesMet(first, second, boost);
+                }));
+            break;
+        case TriggerType::BOOST_TRIGGER_MEET_X_PERCENT_CIVS_HAVE_DISTRICT:
+            add(signals.OnPlayersMet.Subscribe(
+                // Linux XP2 RVA 0x2848280
+                [boost, this](Player::Instance* first, Player::Instance* second) {
+                    CheckPercentCivsMetAndDistrict(first, second, boost);
+                }));
+            add(signals.OnDistrictConstructed.Subscribe(
+                // Linux XP2 RVA 0x2848370
+                [boost, this](const District::Instance* district, bool) {
+                    CheckPercentCivsMetAndDistrict(
+                        &Context::Globals::GetPlayer(district->GetOwner()), nullptr, boost);
+                }));
+            break;
+        case TriggerType::BOOST_TRIGGER_NAVAL_UNIT_LEVEL:
+            add(signals.OnUnitPromotionEarned.Subscribe(
+                // Linux XP2 RVA 0x2848480
+                [boost, this](const Unit::Instance* unit, UnitPromotionTypes promotion) {
+                    CheckUnitLevel(unit, promotion, boost);
+                }));
+            break;
+        case TriggerType::BOOST_TRIGGER_NONE_LATE_GAME_CRITICAL_TECH:
+            break;
+        case TriggerType::BOOST_TRIGGER_NUM_CITIES:
+            add(signals.OnDistrictConstructed.Subscribe(
+                // Linux XP2 RVA 0x2848570
+                [boost, this](const District::Instance* district, bool) {
+                    CheckNumCities(district, boost);
+                }));
+            break;
+        case TriggerType::BOOST_TRIGGER_NUM_BARBS_KILLED:
+            add(signals.OnCombatOccurred.Subscribe(
+                // Linux XP2 RVA 0x2848660
+                [boost, this](const Combat::Results& results) {
+                    CheckNumBarbKills(results, boost);
+                }));
+            break;
+        case TriggerType::BOOST_TRIGGER_NUM_IMPROVED_TILES:
+            add(signals.OnImprovementConstructed.Subscribe(
+                // Linux XP2 RVA 0x2848750
+                [boost, this](Map::Plot::Instance* plot,
+                              const ImprovementInitializationParameters& parameters) {
+                    CheckNumImprovements(plot, parameters.m_eType, boost);
+                }));
+            break;
+        case TriggerType::BOOST_TRIGGER_OWN_TWO_UNIT_TYPES:
+            add(signals.OnUnitCreated.Subscribe(
+                // Linux XP2 RVA 0x2848840
+                [boost, this](const Unit::Instance* unit, const City::Instance*) {
+                    CheckForTwoUnitTypes(unit, boost);
+                }));
+            break;
+        case TriggerType::BOOST_TRIGGER_OWN_X_UNITS_OF_TYPE:
+            add(signals.OnUnitCreated.Subscribe(
+                // Linux XP2 RVA 0x2848930
+                [boost, this](const Unit::Instance* unit, const City::Instance*) {
+                    OnUnitCreated(unit, boost);
+                }));
+            break;
+        case TriggerType::BOOST_TRIGGER_PILLAGE:
+            add(signals.OnPillage.Subscribe(
+                // Linux XP2 RVA 0x2848a20
+                [boost, this](const Unit::Instance* unit, ImprovementTypes,
+                              BuildingTypes, DistrictTypes, int) {
+                    TriggerFromUnit(unit, boost);
+                }));
+            break;
+        case TriggerType::BOOST_TRIGGER_RECEIVE_DOW:
+            add(signals.OnWarDeclared.Subscribe(
+                // Linux XP2 RVA 0x2848b10
+                [boost, this](const Player::Instance* initiator, const Player::Instance* target,
+                              WarTypes war, bool accepted) {
+                    OnDOW(initiator, target, war, boost);
+                }));
+            break;
+        case TriggerType::BOOST_TRIGGER_REPAIR:
+            add(signals.OnImprovementRepaired.Subscribe(
+                // Linux XP2 RVA 0x2848c00
+                [boost, this](Map::Plot::Instance* plot, ImprovementTypes) {
+                    TriggerFromPlot(plot, boost);
+                }));
+            break;
+        case TriggerType::BOOST_TRIGGER_RESEARCH_TECH:
+            add(signals.OnTechnologyResearched.Subscribe(
+                // Linux XP2 RVA 0x2848cf0
+                [boost, this](Player::Instance* player, TechTypes tech) {
+                    OnResearchedTech(player->GetID(), tech, boost);
+                }));
+            break;
+        case TriggerType::BOOST_TRIGGER_SETTLE_COAST:
+            add(signals.OnCityBuilt.Subscribe(
+                // Linux XP2 RVA 0x2848e00
+                [boost, this](const City::Instance* city, bool copied) {
+                    CheckCoastalCity(city, copied, boost);
+                }));
+            break;
+        case TriggerType::BOOST_TRIGGER_SUZERAIN_X_CITY_STATES:
+            add(signals.OnPlayerGaveInfluenceToken.Subscribe(
+                // Linux XP2 RVA 0x2848ef0
+                [boost, this](Player::Instance* sender, Player::Instance*, int,
+                              PlayerTypes, bool) {
+                    CheckNumCityStatesSuzerain(sender, boost);
+                }));
+            break;
+        case TriggerType::BOOST_TRIGGER_TRAIN_UNIT:
+            add(signals.OnUnitCreated.Subscribe(
+                // Linux XP2 RVA 0x2848fe0
+                [boost, this](const Unit::Instance* unit, const City::Instance*) {
+                    OnUnitCreated(unit, boost);
                 }));
             break;
         case TriggerType::BOOST_TRIGGER_HAVE_MAJORITY_RELIGION:
             add(signals.OnCityChangesReligion.Subscribe(
-                [this, boost](City::Instance* city, ReligionTypes, ReligionTypes religion) {
-                    if (city) OnHaveMajorityReligion(city, religion, boost);
+                // Linux XP2 RVA 0x28490d0
+                [boost, this](City::Instance* city, ReligionTypes, ReligionTypes religion) {
+                    OnHaveMajorityReligion(city, religion, boost);
+                }));
+            break;
+        case TriggerType::BOOST_TRIGGER_GOLD_PROFIT:
+            add(signals.OnPlayerTreasuryChanged.Subscribe(
+                // Linux XP2 RVA 0x28491c0
+                [boost, this](PlayerTypes player, int) {
+                    CheckGoldProfit(player, boost);
                 }));
             break;
         case TriggerType::BOOST_TRIGGER_TURN_NUMBER:
             add(signals.OnPlayerTurnStarted.Subscribe(
-                [this, boost](Player::Instance* player) {
+                // Linux XP2 RVA 0x28492b0
+                [boost, this](const Player::Instance* player) {
                     CheckTurnNumber(player, boost);
                 }));
             break;
         case TriggerType::BOOST_TRIGGER_REVEAL_X_OF_RESOURCE:
             add(signals.OnPlayerTurnStarted.Subscribe(
-                [this, boost](Player::Instance* player) {
+                // Linux XP2 RVA 0x28493a0
+                [boost, this](const Player::Instance* player) {
                     CheckResourceRevealed(player, boost);
-                }));
-            break;
-        case TriggerType::BOOST_TRIGGER_SUZERAIN_X_CITY_STATES:
-            add(signals.OnPlayerGaveInfluenceToken.Subscribe(
-                [this, boost](Player::Instance* sender, Player::Instance*, int,
-                              PlayerTypes, bool) {
-                    CheckNumCityStatesSuzerain(sender, boost);
                 }));
             break;
         case TriggerType::BOOST_TRIGGER_HAVE_UNIT_AND_IMPROVEMENT:
             add(signals.OnUnitCreated.Subscribe(
-                [this, boost](Unit::Instance* unit, const City::Instance*) {
-                    if (unit) CheckUnitAndImprovement(unit->GetOwner(), boost);
+                // Linux XP2 RVA 0x2849490
+                [boost, this](const Unit::Instance* unit, const City::Instance*) {
+                    CheckUnitAndImprovement(unit->GetOwner(), boost);
                 }));
             add(signals.OnImprovementConstructed.Subscribe(
-                [this, boost](Map::Plot::Instance* plot,
+                // Linux XP2 RVA 0x2849590
+                [boost, this](Map::Plot::Instance* plot,
                               const ImprovementInitializationParameters&) {
                     CheckUnitAndImprovement(plot->GetOwner(), boost);
                 }));
             break;
-        case TriggerType::BOOST_TRIGGER_HAVE_X_ARMIES:
-            add(signals.OnUnitCreated.Subscribe(
-                [this, boost](Unit::Instance* unit, const City::Instance*) {
-                    CheckNumArmies(unit, boost);
-                }));
-            add(signals.OnUnitArmyFormed.Subscribe(
-                [this, boost](const Unit::Instance* unit) {
-                    CheckNumArmies(unit, boost);
-                }));
-            break;
         case TriggerType::BOOST_TRIGGER_HAVE_ALLIANCE_LEVEL_X:
             add(signals.OnAllianceDeclared.Subscribe(
-                [this, boost](const Player::Instance* first, const Player::Instance* second,
+                // Linux XP2 RVA 0x2849690
+                [boost, this](const Player::Instance* first, const Player::Instance* second,
                               AllianceTypes) {
                     HaveAllianceLevelNum(first->GetID(), second->GetID(), boost);
                 }));
             add(signals.OnAllianceLeveled.Subscribe(
-                [this, boost](Player::Instance& first, Player::Instance& second, int) {
+                // Linux XP2 RVA 0x28497b0
+                [boost, this](Player::Instance& first, Player::Instance& second, int) {
                     HaveAllianceLevelNum(first.GetID(), second.GetID(), boost);
                 }));
             break;
         case TriggerType::BOOST_TRIGGER_HAVE_GOVERNMENT_TIER:
             add(signals.OnGovernmentEnacted.Subscribe(
-                [this, boost](Player::Instance* player, GovernmentTypes government) {
+                // Linux XP2 RVA 0x28498d0
+                [boost, this](Player::Instance* player, GovernmentTypes government) {
                     CheckGovernmentTier(player, government, boost);
                 }));
             break;
