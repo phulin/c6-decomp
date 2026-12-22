@@ -1673,6 +1673,7 @@ bool Culture::CanFillAllPolicySlots() const {
 
 // Linux XP2 RVA 0x2a79f20
 int Culture::GetTourismAt(int iPlotIndex, Localization::String * pkDetailsString) const {
+    const bool bOutputtingString = pkDetailsString != nullptr;
     Localization::String szTitleString("");
     Localization::String szTourismInfoString("");
     int iReturnValue;
@@ -1839,7 +1840,7 @@ int Culture::GetTourismAt(int iPlotIndex, Localization::String * pkDetailsString
                         eTourismType, pkPlot,
                         pkCityInstance->GetCulture().GetImprovementTourismModifier(eImprovement));
                     iReturnValue = iReturnValue * (100 + iModifier) / 100;
-                    if (pkDetailsString) {
+                    if (bOutputtingString) {
                         {
                             const auto lookup = Localization::Lookup("LOC_TOURISM_LENS_TITLE");
                             szTitleString = lookup;
@@ -1884,7 +1885,7 @@ int Culture::GetTourismAt(int iPlotIndex, Localization::String * pkDetailsString
             pkPlot->GetCityAttributes().GetOwningCity());
         if (pkCityInstance) {
             iReturnValue = pkCityInstance->GetCulture().GetTourismPerFeature();
-            if (pkDetailsString) {
+            if (bOutputtingString) {
                 {
                     const auto lookup = Localization::Lookup("LOC_TOURISM_LENS_TITLE");
                     szTitleString = lookup;
@@ -1908,7 +1909,7 @@ int Culture::GetTourismAt(int iPlotIndex, Localization::String * pkDetailsString
         int iTourism = GameCore::Game::NationalParks::Get().GetTourismFromParkAt(iPlotIndex);
         iTourism = iTourism * (100 + iModifier) / 100;
         iReturnValue += iTourism;
-        if (pkDetailsString) {
+        if (bOutputtingString) {
             {
                 const auto lookup = Localization::Lookup("LOC_TOURISM_LENS_TITLE");
                 szTitleString = lookup;
@@ -1933,7 +1934,7 @@ int Culture::GetTourismAt(int iPlotIndex, Localization::String * pkDetailsString
                 int iTourism = (iPower * 100 + iGreenTourismModifier) / 100;
                 iTourism = iTourism * (100 + iModifier) / 100;
                 iReturnValue += iTourism;
-                if (pkDetailsString) {
+                if (bOutputtingString) {
                     {
                         const auto lookup = Localization::Lookup("LOC_TOURISM_LENS_GREEN_ENERGY_TOOLTIP");
                         szTourismInfoString = lookup;
@@ -1944,7 +1945,7 @@ int Culture::GetTourismAt(int iPlotIndex, Localization::String * pkDetailsString
         }
     }
 
-    if (pkDetailsString && iReturnValue > 0) {
+    if (bOutputtingString && iReturnValue > 0) {
         const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(
             pkPlot->GetCityAttributes().GetOwningCity());
         if (pkCity) {
@@ -1992,7 +1993,7 @@ int Culture::GetTourismAt(int iPlotIndex, Localization::String * pkDetailsString
         }
     }
 
-    if (pkDetailsString) {
+    if (bOutputtingString) {
         const auto & locations = m_aTourismLocations.get();
         const auto it = eastl::find_if(locations.begin(), locations.end(),
             [&iPlotIndex](GameCore::Player::TourismLocation location) {
