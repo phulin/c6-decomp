@@ -213,8 +213,10 @@ GameCore::PlotCoord GetAdjacentPlotCoord(const GameCore::PlotCoord& kCoord,
         iX = iXHex + Hexspace::Direction::X(eDirection);
         iY += Hexspace::Direction::Y(eDirection);
         iX = Hexspace::XToPlotX(iX, iY);
+        iX = CoordRange(iX, iMapWidth, bWrapX);
+    } else {
+        iX = CoordRange(iX, iMapWidth, bWrapY);
     }
-    iX = CoordRange(iX, iMapWidth, bWrapX);
     iY = CoordRange(iY, iMapHeight, bWrapY);
     if (iX < 0 || iY >= iMapHeight || iX >= iMapWidth || iY < 0) return {};
     return {iX, iY};
@@ -237,8 +239,8 @@ int orientation(const FloatCoord& a, const FloatCoord& b, const GameCore::PlotCo
     const GameCore::FixedPoint orient =
         (b.x * 2 + b.y - (a.x * 2 + a.y)) * (GameCore::FixedPoint(c.y) - b.y) -
         (GameCore::FixedPoint(2 * c.x + c.y) - (b.x * 2 + b.y)) * (b.y - a.y);
-    const GameCore::FixedPoint zero(0.0f);
-    return orient == zero ? 0 : (orient < zero ? 1 : 2);
+    if (orient == GameCore::FixedPoint(0.0f)) return 0;
+    return orient < GameCore::FixedPoint(0) ? 1 : 2;
 }
 
 // Linux XP2 RVA 0x2cf0a30
@@ -246,11 +248,10 @@ int orientation(const GameCore::PlotCoord& a, const GameCore::PlotCoord& b, cons
     const GameCore::FixedPoint orient =
         GameCore::FixedPoint(2 * b.x + b.y - 2 * a.x - a.y) *
             (c.y - GameCore::FixedPoint(b.y)) -
-        (c.x * 2 + c.y -
-         (GameCore::FixedPoint(2 * b.x) + GameCore::FixedPoint(b.y))) *
+        (c.x * 2 + c.y - GameCore::FixedPoint(2 * b.x) - GameCore::FixedPoint(b.y)) *
             GameCore::FixedPoint(b.y - a.y);
-    const GameCore::FixedPoint zero(0.0f);
-    return orient == zero ? 0 : (orient < zero ? 1 : 2);
+    if (orient == GameCore::FixedPoint(0.0f)) return 0;
+    return orient < GameCore::FixedPoint(0) ? 1 : 2;
 }
 
 // Linux XP2 RVA 0x2cf0c00
@@ -289,19 +290,15 @@ GameCore::PlotCoord CoordToPlot(const FloatCoord& coord, FloatCoord& delta, bool
 
 // Linux XP2 RVA 0x2cf12b0
 bool onSegment(const FloatCoord& a, const GameCore::PlotCoord& x, const GameCore::PlotCoord& y) {
-    if (a.x.AsFloat() == static_cast<float>(x.x) && a.y.AsFloat() == static_cast<float>(x.y))
-        return false;
-    if (a.x.AsFloat() == static_cast<float>(y.y) && a.y.AsFloat() == static_cast<float>(y.y))
-        return false;
-    const FloatCoord first{GameCore::FixedPoint(x.x), GameCore::FixedPoint(x.y)};
+    if (a.x == GameCore::FixedPoint(x.x) && a.y == GameCore::FixedPoint(x.y)) return false;
+    if (a.x == GameCore::FixedPoint(y.y) && a.y == GameCore::FixedPoint(y.y)) return false;
     const GameCore::FixedPoint projectedA = a.x * GameCore::FixedPoint(2) + a.y;
-    const GameCore::FixedPoint projectedFirst = first.x * GameCore::FixedPoint(2) + first.y;
-    const GameCore::FixedPoint projectedSecond =
-        GameCore::FixedPoint(y.x) * GameCore::FixedPoint(2) + GameCore::FixedPoint(y.y);
-    return projectedA <= std::max(projectedFirst, projectedSecond) &&
-           projectedA >= std::min(projectedFirst, projectedSecond) &&
-           a.y <= std::max(first.y, GameCore::FixedPoint(y.y)) &&
-           a.y >= std::min(first.y, GameCore::FixedPoint(y.y));
+    return projectedA <=
+               GameCore::FixedPoint(std::max(2 * x.x + x.y, 2 * y.x + y.y)) &&
+           projectedA >=
+               GameCore::FixedPoint(std::min(2 * x.x + x.y, 2 * y.x + y.y)) &&
+           a.y <= GameCore::FixedPoint(std::max(x.y, y.y)) &&
+           a.y >= GameCore::FixedPoint(std::min(x.y, y.y));
 }
 
 // Linux XP2 RVA 0x2cf14b0
