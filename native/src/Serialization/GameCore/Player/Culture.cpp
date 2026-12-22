@@ -15,18 +15,11 @@
 #include "GameCore/Player/BuildingFavor.hpp"
 #include "GameCore/Player/CultureBombTrigger.hpp"
 #include "GameCore/Player/FeatureUnlock.hpp"
-#include "GameCore/Player/GovernmentSlotReplacement.hpp"
-#include "GameCore/Player/GovernmentTypeSlotModifier.hpp"
 #include "GameCore/Player/GreatWorkObjectTourismModifier.hpp"
 #include "GameCore/Player/PolicyFavor.hpp"
 #include "GameCore/Player/TourismIntoFavor.hpp"
-#include "Serialization/Array.inl"
+#include "Serialization/ElementArray.inl"
 #include "Serialization/FieldStreams.inl"
-
-namespace Serialization {
-template<class T> bool WriteArray(OStream&, const T*, size_t);
-template<class T> int ReadArray(IStream&, T*, size_t);
-}
 
 namespace Serialization {
 

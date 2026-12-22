@@ -17,34 +17,14 @@
 #include "GameCore/Player/BasePromotion.hpp"
 #include "GameCore/Player/ProposedPromotion.hpp"
 #include "GameCore/Player/RandomPromotionSelection.hpp"
-#include "Serialization/Array.inl"
+#include "Serialization/Associative.inl"
+#include "Serialization/ElementArray.inl"
 #include "Serialization/FieldStreams.inl"
 #include "Types/Vector.inl"
 
 namespace Serialization {
 
 static const int CurrentVersion = 22;
-
-template<class Key, class Value>
-OStream& operator<<(OStream& stream, const eastl::hash_map<Key, Value>& map);
-
-// Linux XP2 RVA 0x2ba94a0
-template<class T>
-int ReadArray(IStream& stream, T* values, size_t capacity) {
-    uint count;
-    stream >> count;
-    if (count != 0) {
-        for (uint i = 0; i < count; ++i) {
-            if (i < capacity) {
-                stream >> values[i];
-            } else {
-                T discarded;
-                stream >> discarded;
-            }
-        }
-    }
-    return static_cast<int>(count);
-}
 
 // Linux XP2 RVA 0x2ba1a80
 OStream& operator<<(OStream& stream, const GameCore::Player::Units& value) {
