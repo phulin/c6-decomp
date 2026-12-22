@@ -162,11 +162,13 @@ Session::Instance * Manager::FindOpenSession(SessionID id) {
 // Linux XP2 RVA 0x2911670
 bool Manager::HasOpenSession(PlayerTypes ePlayer, PlayerTypes eOtherPlayer) {
     if (eOtherPlayer == PlayerTypes::NO_PLAYER) {
-        auto it = ms_kOpenSessions.begin();
-        const auto end = ms_kOpenSessions.end();
-        while (it != end) {
-            if ((*it)->GetFromPlayer() == ePlayer || (*it)->GetToPlayer() == ePlayer) return true;
-            ++it;
+        const SessionList & sessions = ms_kOpenSessions;
+        auto itr = sessions.begin();
+        if (itr != sessions.end()) {
+            do {
+            if ((*itr)->GetFromPlayer() == ePlayer || (*itr)->GetToPlayer() == ePlayer) return true;
+            ++itr;
+            } while (itr != sessions.end());
         }
         return false;
     }
@@ -283,12 +285,18 @@ bool Manager::HasPendingActions() {
 // Linux XP2 RVA 0x2913ef0
 bool Manager::HasPendingAction(PlayerTypes ePlayer, DiplomacyDirection eDirection) {
     for (const PendingAction & kAction : ms_kPendingActions) {
-        if (eDirection == INCOMING) {
-            if (kAction.GetToPlayer() == ePlayer) return true;
-        } else if (eDirection == OUTGOING) {
-            if (kAction.GetFromPlayer() == ePlayer) return true;
-        } else if (eDirection == ANY_DIRECTION) {
+        switch (eDirection) {
+        case ANY_DIRECTION:
             if (kAction.GetFromPlayer() == ePlayer || kAction.GetToPlayer() == ePlayer) return true;
+            break;
+        case OUTGOING:
+            if (kAction.GetFromPlayer() == ePlayer) return true;
+            break;
+        case INCOMING:
+            if (kAction.GetToPlayer() == ePlayer) return true;
+            break;
+        default:
+            break;
         }
     }
     return false;
@@ -490,6 +498,8 @@ bool Manager::AbandonSession(SessionID id, PlayerTypes eFromPlayer) {
             Player::Manager::GetInstance().IsAI(eFromPlayer))) {
             Session::Instance * session = it->get();
             if (session == GetActiveSession()) ms_pkActiveSession = nullptr;
+            it->release();
+            delete session;
             ms_kOpenSessions.erase(it);
             return true;
         }
@@ -522,21 +532,21 @@ bool Manager::HasQueuedSession(PlayerTypes ePlayer) {
 
 // Linux XP2 RVA 0x2911900
 bool Manager::ProcessPendingSessionStatement(PlayerTypes ePlayer, PlayerTypes eOtherPlayer, DiplomacyDirection eDirection) {
-    auto it = ms_kOpenSessions.begin();
-    const auto end = ms_kOpenSessions.end();
-    if (it != end && eDirection == OUTGOING) {
-        do {
-            if (((*it)->GetFromPlayer() == ePlayer || (*it)->GetToPlayer() == ePlayer) &&
-                (eOtherPlayer == PlayerTypes::NO_PLAYER || (*it)->GetToPlayer() == eOtherPlayer ||
-                 (*it)->GetFromPlayer() == eOtherPlayer)) {
-                if (auto * statement = (*it)->RemoveNextPendingStatement(ePlayer, eOtherPlayer, eDirection)) {
-                    ProcessStatement(statement);
-                    return true;
-                }
+    const SessionList & sessions = ms_kOpenSessions;
+    auto itr = sessions.begin();
+    if (itr == sessions.end()) return false;
+    if (eDirection != OUTGOING) return false;
+    do {
+        if (((*itr)->GetFromPlayer() == ePlayer || (*itr)->GetToPlayer() == ePlayer) &&
+            (eOtherPlayer == PlayerTypes::NO_PLAYER || (*itr)->GetToPlayer() == eOtherPlayer ||
+             (*itr)->GetFromPlayer() == eOtherPlayer)) {
+            if (auto * statement = (*itr)->RemoveNextPendingStatement(ePlayer, eOtherPlayer, eDirection)) {
+                ProcessStatement(statement);
+                return true;
             }
-            ++it;
-        } while (it != end);
-    }
+        }
+        ++itr;
+    } while (itr != sessions.end());
     return false;
 }
 
@@ -545,11 +555,15 @@ Session::MemberTypes::Type Manager::GetSessionMemberType(SessionID id) {
     const PlayerTypes first = Session::GetPlayer1FromID(id);
     const PlayerTypes second = Session::GetPlayer2FromID(id);
     auto & players = Player::Manager::GetInstance();
-    if (!players.IsValid(first) || !players.IsValid(second)) return Session::MemberTypes::Type::INVALID;
-    const bool firstHuman = players.IsHuman(first);
-    const bool secondHuman = players.IsHuman(second);
-    if (firstHuman) return Session::MemberTypes::Type(secondHuman + 1);
-    return Session::MemberTypes::Type(secondHuman);
+    Session::MemberTypes::Type memberType = Session::MemberTypes::Type::INVALID;
+    if (players.IsValid(first) && players.IsValid(second)) {
+        const bool firstHuman = players.IsHuman(first);
+        const bool secondHuman = players.IsHuman(second);
+        int value = static_cast<int>(secondHuman);
+        if (firstHuman) ++value;
+        memberType = Session::MemberTypes::Type(value);
+    }
+    return memberType;
 }
 
 } // namespace GameCore::Diplomacy
@@ -784,22 +798,35 @@ bool Manager::SendAction(Action::Instance * pkAction) {
     Messages::DiplomacyAction message;
     message.Init(*pkAction);
     const uint flags = pkAction->GetFlags();
-    const PlayerTypes from = flags & 2 ? pkAction->GetToPlayer() : pkAction->GetFromPlayer();
-    const PlayerTypes to = flags & 2 ? pkAction->GetFromPlayer() : pkAction->GetToPlayer();
-    auto & players = Player::Manager::GetInstance();
-    if (players.IsHuman(from)) {
-        if (players.IsHuman(to)) {
-            const PlayerTypes local = players.GetLocalPlayer();
-            if (local == from || local == to || Context::Globals::GetConfiguration()->IsSynchronousMultiplayer()) {
+    PlayerTypes eSender;
+    PlayerTypes eReceiver;
+    if (flags & 2u) {
+        eSender = pkAction->GetToPlayer();
+        eReceiver = pkAction->GetFromPlayer();
+    } else {
+        eSender = pkAction->GetFromPlayer();
+        eReceiver = pkAction->GetToPlayer();
+    }
+    if (Player::Manager::GetInstance().IsHuman(eReceiver)) {
+        if (Player::Manager::GetInstance().IsHuman(eSender)) {
+            if (Player::Manager::GetInstance().GetLocalPlayer() == eSender ||
+                Player::Manager::GetInstance().GetLocalPlayer() == eReceiver ||
+                Context::Globals::GetConfiguration()->IsSynchronousMultiplayer()) {
                 Log(pkAction, "Sending Action");
                 Messages::Manager::BroadcastMessage(message);
             }
-        } else if (players.GetLocalPlayer() == from || Context::Globals::GetConfiguration()->IsSynchronousMultiplayer()) {
+        } else {
+            Log(pkAction, "Processing Action From AI to Human");
+            pkAction->Process();
+        }
+    } else if (Player::Manager::GetInstance().IsHuman(eSender)) {
+        if (Player::Manager::GetInstance().GetLocalPlayer() == eSender ||
+            Context::Globals::GetConfiguration()->IsSynchronousMultiplayer()) {
             Log(pkAction, "Sending Action");
             Messages::Manager::BroadcastMessage(message);
         }
     } else {
-        Log(pkAction, players.IsHuman(to) ? "Processing Action From AI to Human" : "Processing Action From AI to AI");
+        Log(pkAction, "Processing Action From AI to AI");
         pkAction->Process();
     }
     delete pkAction;
@@ -961,9 +988,7 @@ bool Manager::ProcessStatement(Statement::Instance * pkStatement) {
     const PlayerTypes local = playerManager.GetLocalPlayer();
     auto * configuration = Context::Globals::GetConfiguration();
     Log(pkStatement, "Processing Statement");
-    const PlayerTypes from = pkStatement->GetFromPlayer();
-    const PlayerTypes to = pkStatement->GetToPlayer();
-    if (from != local && to != local) {
+    if (pkStatement->GetFromPlayer() != local && pkStatement->GetToPlayer() != local) {
         if (configuration->IsAnyMultiplayer()) {
             Log(pkStatement, "Not for local adding to notification");
             pkStatement->SendNotification(nullptr, false);
@@ -974,29 +999,52 @@ bool Manager::ProcessStatement(Statement::Instance * pkStatement) {
         return false;
     }
     if (configuration->IsAnyMultiplayer()) {
-        auto & toPlayer = playerManager.GetPlayer(to);
-        auto & fromPlayer = playerManager.GetPlayer(from);
+        auto & toPlayer = Player::Manager::GetInstance().GetPlayer(pkStatement->GetToPlayer());
+        auto & fromPlayer = Player::Manager::GetInstance().GetPlayer(pkStatement->GetFromPlayer());
         const bool toHuman = toPlayer.IsHuman();
         const bool fromHuman = fromPlayer.IsHuman();
-        if (toHuman != fromHuman) {
-            if (toPlayer.GetID() == local && toPlayer.IsTurnActive()) {
-                pkStatement->SendNotification(nullptr, true);
-            } else if (fromPlayer.GetID() == local && fromPlayer.IsTurnActive()) {
-                pkStatement->SendNotification(nullptr, true);
+        const PlayerTypes toPlayerID = toPlayer.GetID();
+        const bool bIsHumanToHuman = toHuman == fromHuman;
+        bool bIsProcessing = false;
+        if (bIsHumanToHuman) {
+            if (toPlayerID == local) {
+                Session::Instance * activeSession = GetActiveSession();
+                bIsProcessing = activeSession && activeSession->GetID() == pkStatement->GetSessionID();
+                pkStatement->SendNotification(nullptr, bIsProcessing);
+                if (!bIsProcessing) {
+                    Log(pkStatement, "Notification sent; closing local session");
+                    AbandonSession(pkStatement->GetSessionID(), fromPlayer.GetID());
+                    delete pkStatement;
+                    return true;
+                }
             } else {
                 pkStatement->SendNotification(nullptr, false);
-                AbandonSession(pkStatement->GetSessionID(), fromPlayer.GetID());
-                delete pkStatement;
-                return true;
             }
         } else {
-            const bool active = GetActiveSession() && GetActiveSession()->GetID() == pkStatement->GetSessionID();
-            pkStatement->SendNotification(nullptr, active && fromPlayer.GetID() == local);
-            if (!active) {
-                Log(pkStatement, "Notification sent; closing local session");
-                AbandonSession(pkStatement->GetSessionID(), fromPlayer.GetID());
+            if (toPlayerID == local && toPlayer.IsTurnActive()) {
+                bIsProcessing = true;
+            } else if (fromPlayer.GetID() == local && fromPlayer.IsTurnActive()) {
+                bIsProcessing = true;
+            }
+            if (!bIsProcessing) {
+                pkStatement->SendNotification(nullptr, false);
+                Log(pkStatement, "Notification sent; closing session");
+                AbandonSession(pkStatement->GetSessionID(), PlayerTypes::NO_PLAYER);
                 delete pkStatement;
-                return true;
+                return false;
+            }
+            if (fromPlayer.GetID() == local) {
+                pkStatement->SendNotification(nullptr, true);
+            } else {
+                Session::Instance * activeSession = GetActiveSession();
+                bIsProcessing = activeSession && activeSession->GetID() == pkStatement->GetSessionID();
+                pkStatement->SendNotification(nullptr, bIsProcessing);
+                if (!bIsProcessing) {
+                    Log(pkStatement, "Notification sent; closing local session");
+                    AbandonSession(pkStatement->GetSessionID(), fromPlayer.GetID());
+                    delete pkStatement;
+                    return true;
+                }
             }
         }
     }
@@ -1006,8 +1054,8 @@ bool Manager::ProcessStatement(Statement::Instance * pkStatement) {
             "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.cpp", 0x339, 0x33, 0)
             Session::Instance();
         session->SetID(pkStatement->GetSessionID());
-        session->SetFromPlayer(from);
-        session->SetToPlayer(to);
+        session->SetFromPlayer(pkStatement->GetFromPlayer());
+        session->SetToPlayer(pkStatement->GetToPlayer());
         ms_kOpenSessions.push_back(SessionPtr(session));
     }
     if (!GetActiveSession()) SetActiveSession(session->GetID());
