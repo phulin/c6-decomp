@@ -27,7 +27,7 @@
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameEffects/PlotYieldData.hpp"
-#include "HEXVec_i.hpp"
+#include "HEXVec_i.inl"
 #include "TFGXInt2.inl"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
@@ -148,23 +148,17 @@ bool IInstance::WriteComponents(::Serialization::OStream & saveTo) const {
 
 namespace Hex {
 
+// Linux XP2 RVA 0x2a44850
 template<class Visitor>
 void EnumerateNeighborhood(const HEXVec_i & center, unsigned radius, Visitor & visit) {
     static const int aIndex[6] = {1, 2, 0, 4, 5, 3};
     visit(center);
     for (unsigned ring = 1; ring <= radius; ++ring) {
         for (unsigned side = 0; side < 6; ++side) {
-            const auto & translation = HEXVec_i::TRANSLATIONS[side];
-            const HEXVec_i cornerOffset(translation.i * static_cast<int>(ring),
-                                        translation.j * static_cast<int>(ring));
-            const HEXVec_i corner(center.i + cornerOffset.i, center.j + cornerOffset.j,
-                                  center.k + cornerOffset.k);
+            const HEXVec_i corner = center + HEXVec_i::TRANSLATIONS[side] * static_cast<int>(ring);
             visit(corner);
             for (unsigned step = 1; step < ring; ++step) {
-                const auto & along = HEXVec_i::TRANSLATIONS[aIndex[side]];
-                const HEXVec_i offset(along.i * static_cast<int>(step), along.j * static_cast<int>(step));
-                const HEXVec_i point(corner.i + offset.i, corner.j + offset.j, corner.k + offset.k);
-                visit(point);
+                visit(corner + HEXVec_i::TRANSLATIONS[aIndex[side]] * static_cast<int>(step));
             }
         }
     }
@@ -189,6 +183,7 @@ int IInstance::GetPlotLatitude(int iX, int iY) const {
 void IInstance::IterateNeighbors(int iX, int iY, uint iRange,
                                  std::function<void (const GameCore::Map::Plot::Instance *)> FUNC) const {
     const HEXVec_i center(GameCore::Map::Hexspace::PlotXToX(iX, iY), iY);
+    // Linux XP2 RVA 0x2a459e0
     auto visit = [this, &FUNC](const HEXVec_i & hex) {
         const GameCore::PlotCoord location(GameCore::Map::Hexspace::XToPlotX(hex.i, hex.j), hex.j);
         const auto * plot = GetPlot(location);
@@ -213,6 +208,7 @@ void IInstance::IterateNeighbors(const GameCore::Map::Plot::Instance * pPlot, ui
 
 namespace Hex {
 
+// Linux XP2 RVA 0x2a44b30
 template<class Visitor>
 void EnumerateRing(const HEXVec_i & center, unsigned radius, Visitor & visit) {
     static const int aIndex[6] = {1, 2, 0, 4, 5, 3};
@@ -221,40 +217,27 @@ void EnumerateRing(const HEXVec_i & center, unsigned radius, Visitor & visit) {
         return;
     }
     for (unsigned side = 0; side < 6; ++side) {
-        const auto & translation = HEXVec_i::TRANSLATIONS[side];
-        const HEXVec_i cornerOffset(translation.i * static_cast<int>(radius),
-                                    translation.j * static_cast<int>(radius));
-        const HEXVec_i corner(center.i + cornerOffset.i, center.j + cornerOffset.j,
-                              center.k + cornerOffset.k);
+        const HEXVec_i corner = center + HEXVec_i::TRANSLATIONS[side] * static_cast<int>(radius);
         visit(corner);
         for (unsigned step = 1; step < radius; ++step) {
-            const auto & along = HEXVec_i::TRANSLATIONS[aIndex[side]];
-            const HEXVec_i offset(along.i * static_cast<int>(step), along.j * static_cast<int>(step));
-            const HEXVec_i point(corner.i + offset.i, corner.j + offset.j, corner.k + offset.k);
-            visit(point);
+            visit(corner + HEXVec_i::TRANSLATIONS[aIndex[side]] * static_cast<int>(step));
         }
     }
 }
 
+// Linux XP2 RVA 0x2a44de0
 template<class Visitor>
 void EnumerateRingClockwise(const HEXVec_i & center, unsigned radius, Visitor & visit) {
-    static const int aIndex[6] = {3, 5, 4, 0, 2, 1};
+    static const int aIndex[6] = {2, 3, 4, 5, 0, 1};
     if (!radius) {
         visit(center);
         return;
     }
     for (unsigned side = 0; side < 6; ++side) {
-        const auto & translation = HEXVec_i::TRANSLATIONS_CLOCKWISE[side];
-        const HEXVec_i cornerOffset(translation.i * static_cast<int>(radius),
-                                    translation.j * static_cast<int>(radius));
-        const HEXVec_i corner(center.i + cornerOffset.i, center.j + cornerOffset.j,
-                              center.k + cornerOffset.k);
+        const HEXVec_i corner = center + HEXVec_i::TRANSLATIONS_CLOCKWISE[side] * static_cast<int>(radius);
         visit(corner);
         for (unsigned step = 1; step < radius; ++step) {
-            const auto & along = HEXVec_i::TRANSLATIONS_CLOCKWISE[aIndex[side]];
-            const HEXVec_i offset(along.i * static_cast<int>(step), along.j * static_cast<int>(step));
-            const HEXVec_i point(corner.i + offset.i, corner.j + offset.j, corner.k + offset.k);
-            visit(point);
+            visit(corner + HEXVec_i::TRANSLATIONS_CLOCKWISE[aIndex[side]] * static_cast<int>(step));
         }
     }
 }
@@ -267,6 +250,8 @@ namespace GameCore::Map {
 void IInstance::IterateRing(int iX, int iY, uint iRange,
                             std::function<void (const GameCore::Map::Plot::Instance *)> FUNC) const {
     const HEXVec_i center(GameCore::Map::Hexspace::PlotXToX(iX, iY), iY);
+    // Linux XP2 RVA 0x2a45a40
+    // Linux XP2 RVA 0x2a45aa0
     auto visit = [this, &FUNC](const HEXVec_i & hex) {
         const GameCore::PlotCoord location(GameCore::Map::Hexspace::XToPlotX(hex.i, hex.j), hex.j);
         const auto * plot = GetPlot(location);
@@ -325,21 +310,6 @@ void IInstance::IterateEdgeNeighbors(const GameCore::Map::Plot::Instance * pPlot
                                                          GameCore::Map::EdgeNeighborDir)> FUNC) const {
     const auto location = pPlot->GetLocation();
     switch (eEdge) {
-    case GameCore::DirectionTypes::DIRECTION_WEST: {
-        const auto * other = GetAdjacentPlot(location, GameCore::DirectionTypes::DIRECTION_WEST);
-        if (other) IterateEdgeNeighbors(other, GameCore::DirectionTypes::DIRECTION_EAST, FUNC);
-        return;
-    }
-    case GameCore::DirectionTypes::DIRECTION_NORTHWEST: {
-        const auto * other = GetAdjacentPlot(location, GameCore::DirectionTypes::DIRECTION_NORTHWEST);
-        if (other) IterateEdgeNeighbors(other, GameCore::DirectionTypes::DIRECTION_SOUTHEAST, FUNC);
-        return;
-    }
-    case GameCore::DirectionTypes::DIRECTION_NORTHEAST: {
-        const auto * other = GetAdjacentPlot(location, GameCore::DirectionTypes::DIRECTION_NORTHEAST);
-        if (other) IterateEdgeNeighbors(other, GameCore::DirectionTypes::DIRECTION_SOUTHWEST, FUNC);
-        return;
-    }
     case GameCore::DirectionTypes::DIRECTION_EAST: {
         const auto * east = GetAdjacentPlot(location, GameCore::DirectionTypes::DIRECTION_EAST);
         const auto * northeast = GetAdjacentPlot(location, GameCore::DirectionTypes::DIRECTION_NORTHEAST);
@@ -366,6 +336,21 @@ void IInstance::IterateEdgeNeighbors(const GameCore::Map::Plot::Instance * pPlot
         if (southwest) FUNC(southwest, GameCore::DirectionTypes::DIRECTION_EAST, GameCore::Map::EdgeNeighborDir::SOUTH);
         if (west) FUNC(west, GameCore::DirectionTypes::DIRECTION_SOUTHEAST, GameCore::Map::EdgeNeighborDir::WEST);
         break;
+    }
+    case GameCore::DirectionTypes::DIRECTION_WEST: {
+        const auto * other = GetAdjacentPlot(location, GameCore::DirectionTypes::DIRECTION_WEST);
+        if (other) IterateEdgeNeighbors(other, GameCore::DirectionTypes::DIRECTION_EAST, FUNC);
+        return;
+    }
+    case GameCore::DirectionTypes::DIRECTION_NORTHWEST: {
+        const auto * other = GetAdjacentPlot(location, GameCore::DirectionTypes::DIRECTION_NORTHWEST);
+        if (other) IterateEdgeNeighbors(other, GameCore::DirectionTypes::DIRECTION_SOUTHEAST, FUNC);
+        return;
+    }
+    case GameCore::DirectionTypes::DIRECTION_NORTHEAST: {
+        const auto * other = GetAdjacentPlot(location, GameCore::DirectionTypes::DIRECTION_NORTHEAST);
+        if (other) IterateEdgeNeighbors(other, GameCore::DirectionTypes::DIRECTION_SOUTHWEST, FUNC);
+        return;
     }
     default:
         return;
@@ -498,16 +483,6 @@ namespace GameCore::Map {
 // Linux XP2 RVA 0x21436d0
 int IInstance::GetGridHeight() const {
     return m_kConstants.m_iGridHeight;
-}
-
-// Linux XP2 RVA 0x2a460f0
-int IInstance::GetTopLatitude() const {
-    return m_kConstants.m_iTopLatitude;
-}
-
-// Linux XP2 RVA 0x2a46100
-int IInstance::GetBottomLatitude() const {
-    return m_kConstants.m_iBottomLatitude;
 }
 
 // Linux XP2 RVA 0x2799060
