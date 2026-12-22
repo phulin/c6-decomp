@@ -23,6 +23,7 @@
 #include "GameCore/Interfaces/ILogFile1.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/CulturalIdentity.hpp"
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/Improvements.hpp"
 #include "GameCore/Player/Manager.hpp"
@@ -957,6 +958,294 @@ void Manager::ResolveRangedDistrictVsUnitCombat(const Results& kResults, uint ui
     Unit::Operations::Manager::Edit().Clear(pkDefender);
     Reporting::Event::Send(Reporting::Event::Type(0x47261a7du, 0x599feed4u),
         pkAttacker->GetComponentID());
+}
+
+// Linux XP2 RVA 0x28d89a0
+void Manager::ResolveRangedUnitVsUnitCombat(const Results& kResults, uint uiParentEventID) {
+    Unit::Instance* pkAttacker = kResults.GetUnit(CombatMemberTypes::MEMBER_ATTACKER);
+    Unit::Instance* pkDefender = kResults.GetUnit(CombatMemberTypes::MEMBER_DEFENDER);
+    const Map::Plot::Instance* pkTargetPlot = Context::Globals::GetMap()->GetPlot(kResults.GetLocation());
+    if (pkDefender && !pkTargetPlot)
+        pkTargetPlot = Context::Globals::GetMap()->GetPlot(pkDefender->GetLocation());
+    if (!pkAttacker || !pkDefender || !pkTargetPlot) return;
+
+    const int iDamageToDefender = kResults.GetDamageTo(CombatMemberTypes::MEMBER_DEFENDER);
+    const int iDamageToAttacker = kResults.GetDamageTo(CombatMemberTypes::MEMBER_ATTACKER);
+    Unit::Manager::Edit().ChangeDamage(pkDefender, iDamageToDefender, pkAttacker->GetOwner());
+    pkAttacker->EditExperience().ChangeExperience(
+        kResults.GetExperience(CombatMemberTypes::MEMBER_ATTACKER));
+    pkDefender->EditExperience().ChangeExperience(
+        kResults.GetExperience(CombatMemberTypes::MEMBER_DEFENDER));
+    AwardJointWarExperience(pkAttacker->GetOwner(), pkDefender->GetOwner(),
+        kResults.GetLocation(), kResults.GetExperience(CombatMemberTypes::MEMBER_ATTACKER));
+    AwardJointWarExperience(pkDefender->GetOwner(), pkAttacker->GetOwner(),
+        kResults.GetLocation(), kResults.GetExperience(CombatMemberTypes::MEMBER_DEFENDER));
+
+    if (pkDefender->IsDead()) {
+        Game::Instance* pInstance = Context::Globals::GetGame();
+        GameEffects::Instance* gameEffects = pInstance->GetGameEffects();
+        GameEffects::CombatProposals& combatProposals = gameEffects->GetCombatProposals();
+        GameEffects::ProposedCombat combat(pkAttacker, pkDefender, pkTargetPlot,
+            CombatTypes::COMBAT_RANGED);
+        const uint handle = combatProposals.ProposeCombat(combat);
+        const GameEffects::ProposedCombat* combatReference = combatProposals.GetCombatInfo(handle);
+        const bool bCanCaptureCombatUnits = combatReference->CanCaptureCombatUnits();
+        bool bUnitCaptured = false;
+        if (bCanCaptureCombatUnits && pkAttacker->GetDomain() == pkDefender->GetDomain()) {
+            const PlotCoord kLocation = pkTargetPlot->GetLocation();
+            const UnitTypes eCaptureUnitType = combatReference->GetCaptureUnitType();
+            Player::CityID kOfflimitsCity;
+            if (TryCaptureUnit(pkDefender, pkAttacker, kLocation, eCaptureUnitType,
+                    bCanCaptureCombatUnits, kOfflimitsCity) ==
+                    CaptureResultTypes::CAPTURE_RESULT_CAPTURED) {
+                bUnitCaptured = true;
+                Localization::String szString;
+                {
+                    const Localization::String szLookup = Localization::Lookup(
+                        "LOC_COMBAT_YOUR_UNIT_CAPTURED_ENEMY_UNIT");
+                    szString = szLookup;
+                }
+                szString << Unit::CManager::GetTypeName(pkAttacker)
+                    << Unit::CManager::GetTypeName(pkDefender);
+                Reporting::Status::Send(uiParentEventID, pkAttacker->GetOwner(), szString);
+
+                {
+                    const Localization::String szLookup = Localization::Lookup(
+                        "LOC_COMBAT_YOUR_UNIT_WAS_CAPTURED_BY_ENEMY_UNIT");
+                    szString = szLookup;
+                }
+                szString << Unit::CManager::GetTypeName(pkDefender)
+                    << Unit::CManager::GetTypeName(pkAttacker);
+                Reporting::Status::Send(uiParentEventID, pkDefender->GetOwner(), szString);
+            }
+        }
+        if (!bUnitCaptured) {
+            const RelicSource eRelicSource = pkDefender->GetReligion().IsRelicUponDeath();
+            if (eRelicSource == RelicSource::RELIC_SOURCE_GOVERNOR)
+                Context::Globals::EditPlayer(pkDefender->GetOwner()).EditReligion().CreateRelic(
+                    pkDefender->GetLocation(), eRelicSource);
+            const uint uiEventID = Reporting::Event::Send(Reporting::Event::Type(0x754cbd1bu),
+                pkDefender->GetComponentID(), pkAttacker->GetComponentID());
+            Localization::String szString;
+            {
+                const Localization::String szLookup = Localization::Lookup(
+                    "LOC_COMBAT_YOUR_UNIT_DESTROYED_ENEMY");
+                szString = szLookup;
+            }
+            szString << Unit::CManager::GetTypeName(pkAttacker) << iDamageToAttacker
+                << Unit::CManager::GetTypeName(pkDefender);
+            Reporting::Status::Send(uiEventID, pkAttacker->GetOwner(), szString);
+
+            {
+                const Localization::String szLookup = Localization::Lookup(
+                    "LOC_COMBAT_YOUR_UNIT_DIED_DEFENDING");
+                szString = szLookup;
+            }
+            szString << Unit::CManager::GetOwnerCivilizationAdjective(pkDefender)
+                << Unit::CManager::GetTypeName(pkDefender)
+                << Unit::CManager::GetOwnerCivilizationAdjective(pkAttacker)
+                << Unit::CManager::GetTypeName(pkAttacker) << iDamageToAttacker;
+            Reporting::Status::Send(uiEventID, pkDefender->GetOwner(), szString);
+            SendUnitDeathNotification(pkDefender, pkAttacker, kResults.GetLocation(), szString);
+        }
+        combatProposals.ForgetCombat(handle);
+    } else {
+        Localization::String szString;
+        {
+            const Localization::String szLookup = Localization::Lookup(
+                "LOC_COMBAT_YOUR_UNIT_BOMBARDED_ENEMY");
+            szString = szLookup;
+        }
+        szString << Unit::CManager::GetTypeName(pkAttacker)
+            << Unit::CManager::GetTypeName(pkDefender) << iDamageToDefender;
+        Reporting::Status::Send(uiParentEventID, pkAttacker->GetOwner(), szString);
+
+        {
+            const Localization::String szLookup = Localization::Lookup(
+                "LOC_COMBAT_YOUR_UNIT_WAS_BOMBARDED_BY_ENEMY");
+            szString = szLookup;
+        }
+        szString << Unit::CManager::GetTypeName(pkDefender)
+            << Unit::CManager::GetTypeName(pkAttacker) << iDamageToDefender;
+        Reporting::Status::Send(uiParentEventID, pkDefender->GetOwner(), szString);
+
+        if (Context::Globals::GetConfiguration()->IsAnyMultiplayer()) {
+            Localization::String szMessage = Localization::Lookup(
+                "LOC_NOTIFICATION_UNIT_ATTACKED_MESSAGE");
+            Localization::String szSummary = Localization::Lookup(
+                "LOC_NOTIFICATION_UNIT_ATTACKED_SUMMARY");
+            szSummary << Unit::CManager::GetTypeName(pkDefender)
+                << Context::Globals::GetPlayer(pkAttacker->GetOwner()).GetCivilizationDescription();
+            Reporting::Notification::Send(pkDefender->GetOwner(),
+                Reporting::Notification::Type(0x1ed7d191u), pkDefender->GetLocation(),
+                szMessage, szSummary);
+        }
+    }
+
+    Unit::Operations::Manager::Edit().Clear(pkAttacker);
+    Unit::Operations::Manager::Edit().Clear(pkDefender);
+    pkAttacker->SetEligibleToHeal(pkAttacker->GetHealthModifiers().CanHealAfterAction());
+}
+
+} // namespace GameCore::Combat
+
+#include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/AI/Diplomatic.hpp"
+#include "GameCore/City/Commands/Destroy.hpp"
+#include "GameCore/City/Commands/Manager.hpp"
+#include "GameCore/City/Commands/Request.hpp"
+#include "GameCore/City/Districts.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameCore/Rules/Players/Functions.hpp"
+#include "GameCore/Rules/Players/Instance.hpp"
+#include "GameCore/Rules/Units/Functions.hpp"
+#include "GameCore/Rules/Units/Instance.hpp"
+
+namespace GameCore::Combat {
+
+// Linux XP2 RVA 0x28d8380
+District::Instance* Manager::Capture(District::Instance* pkDistrict,
+        PlayerTypes eCapturingPlayer, Unit::Instance* pkCapturingUnit) {
+    City::Instance* pkCity = pkDistrict->EditCity();
+    const bool bIsCityCapture = pkDistrict->IsCityCenter();
+
+    KillCaptureGarrisonUnits(pkDistrict, eCapturingPlayer, pkCapturingUnit, bIsCityCapture);
+    RemoveDefensiveBuildings(pkDistrict);
+    DestroyBuildingsOnCapture(pkDistrict);
+
+    if (bIsCityCapture) {
+        const PlayerTypes ePreviousOwner = pkCity->GetOwner();
+        const bool bWasCapital = pkCity->IsCapital();
+        const bool bWasOriginalCapital = pkCity->IsOriginalCapital();
+        (void)bWasCapital;
+        (void)bWasOriginalCapital;
+        const City::Districts& kCityDistricts = pkCity->GetDistricts();
+        auto districtId = kCityDistricts.begin();
+        const auto kCityDistrictEnd = kCityDistricts.end();
+        for (; districtId != kCityDistrictEnd; ++districtId) {
+            District::Instance* pkCityDistrict =
+                pkCity->EditDistricts().EditDistrictByID(*districtId);
+            if (!pkCityDistrict || pkCityDistrict == pkDistrict || pkCityDistrict->IsPillaged() ||
+                pkCityDistrict->GetMaxDamage(DefenseTypes::DISTRICT_DEFENSE_GARRISON) <= 0)
+                continue;
+            KillCaptureGarrisonUnits(pkCityDistrict, eCapturingPlayer, pkCapturingUnit,
+                bIsCityCapture);
+        }
+
+        const bool bOccupiedBeforeCapture = pkCity->IsOccupied(true);
+        const PlayerTypes eOwnerBeforeOccupation = pkCity->GetOwnerBeforeOccupation();
+        const PlayerTypes eOriginalOwner = pkCity->GetOriginalOwner();
+        const PlayerTypes eOwnerBeforeCapture = pkCity->GetOwner();
+        const PlotCoord kOriginalLocation = pkCity->GetLocation();
+        City::Commands::Request aiCityDispositionCommand;
+        Player::Instance& kCapturingPlayer = Player::Manager::GetInstance().GetPlayer(eCapturingPlayer);
+
+        if (kCapturingPlayer.IsMajor()) {
+            Context::Globals::GetGame()->GetSignals().OnPreCityConquered.Dispatch(
+                eCapturingPlayer, pkCity, pkCapturingUnit);
+            pkCity = City::Manager::Transfer(pkCity, eCapturingPlayer, CityTransferTypes::BY_COMBAT);
+            Context::Globals::GetGame()->GetSignals().OnCityConquered.Dispatch(
+                ePreviousOwner, pkCity);
+
+            if (pkCapturingUnit &&
+                kCapturingPlayer.GetUnits().IsUpgradeMilitaryFormationOnCityConquest()) {
+                const MilitaryFormationTypes eMilitaryFormation = pkCapturingUnit->GetMilitaryFormation();
+                if (eMilitaryFormation == MilitaryFormationTypes::CORPS_MILITARY_FORMATION) {
+                    if (Rules::Units::Get().CanFormMilitaryFormation(eCapturingPlayer,
+                            pkCapturingUnit->GetDomain(), MilitaryFormationTypes::ARMY_MILITARY_FORMATION,
+                            pkCapturingUnit))
+                        pkCapturingUnit->SetMilitaryFormation(MilitaryFormationTypes::ARMY_MILITARY_FORMATION);
+                } else if (eMilitaryFormation == MilitaryFormationTypes::STANDARD_MILITARY_FORMATION &&
+                        Rules::Units::Get().CanFormMilitaryFormation(eCapturingPlayer,
+                            pkCapturingUnit->GetDomain(), MilitaryFormationTypes::CORPS_MILITARY_FORMATION,
+                            pkCapturingUnit)) {
+                    pkCapturingUnit->SetMilitaryFormation(MilitaryFormationTypes::CORPS_MILITARY_FORMATION);
+                }
+            }
+        } else {
+            City::Manager::Destroy(pkDistrict, false);
+            return nullptr;
+        }
+
+        pkCity->SetOwnerBeforeOccupation(eOwnerBeforeOccupation);
+        int iNumOptions = 1;
+        if (!Context::Globals::GetParameters()->COMBAT_KEEP_ALL_CITIES_ON_CAPTURE()) {
+            iNumOptions = 2;
+            if (eOwnerBeforeOccupation == eCapturingPlayer) --iNumOptions;
+            if (eOriginalOwner != eCapturingPlayer) ++iNumOptions;
+            if (Rules::Players::Get().CanRaze(pkCity, eCapturingPlayer)) ++iNumOptions;
+        }
+
+        if (kCapturingPlayer.IsHuman()) {
+            if (iNumOptions >= 2) {
+                pkCity->SetJustConqueredFrom(eOwnerBeforeCapture);
+                Reporting::Notification::Send(pkCity->GetOwner(),
+                    Reporting::Notification::Type(0xdac0133bu), pkCity->GetLocation());
+            } else if (Context::Globals::GetParameters()->COMBAT_KEEP_ALL_CITIES_ON_CAPTURE()) {
+                Context::Globals::EditPlayer(pkCity->GetOwner()).EditDiplomacy().SetOccupyingOriginalCity(
+                    pkCity->GetOwnerBeforeOccupation(), true);
+                Context::Globals::GetGame()->GetSignals().OnCityOccupied.Dispatch(
+                    pkCity->GetOwnerBeforeOccupation(), pkCity);
+            }
+        } else {
+            pkCity->SetJustConqueredFrom(eOwnerBeforeCapture);
+            const AI::CityDisposition aiCityDisposition =
+                kCapturingPlayer.GetDiplomaticAI().DisposeOfCapturedCity(pkCity);
+            switch (aiCityDisposition) {
+            case AI::CityDisposition::OCCUPY:
+                City::Commands::Destroy::MakeRequest(
+                    City::Commands::Destroy::DirectiveTypes::KEEP, &aiCityDispositionCommand);
+                break;
+            case AI::CityDisposition::LIBERATE_PREVIOUS_OWNER:
+                City::Commands::Destroy::MakeRequest(
+                    City::Commands::Destroy::DirectiveTypes::LIBERATE_PREVIOUS_OWNER, &aiCityDispositionCommand);
+                break;
+            case AI::CityDisposition::LIBERATE_ORIGINAL_OWNER:
+                City::Commands::Destroy::MakeRequest(
+                    City::Commands::Destroy::DirectiveTypes::LIBERATE_FOUNDER, &aiCityDispositionCommand);
+                break;
+            case AI::CityDisposition::RAZE:
+                City::Commands::Destroy::MakeRequest(
+                    City::Commands::Destroy::DirectiveTypes::RAZE, &aiCityDispositionCommand);
+                break;
+            default:
+                break;
+            }
+        }
+
+        if (bOccupiedBeforeCapture) {
+            if (eOwnerBeforeOccupation == eCapturingPlayer)
+                pkCity->SetOccupied(false);
+        } else {
+            pkCity->SetOwnerBeforeOccupation(ePreviousOwner);
+        }
+        Context::Globals::EditPlayer(eCapturingPlayer).EditDiplomacy().CheckIfOccupyingCities(
+            eOwnerBeforeOccupation);
+
+        if (City::Commands::Manager::Edit().CanStart(pkCity, pkDistrict,
+                aiCityDispositionCommand, false, nullptr)) {
+            const PlotCoord kLocation = pkCity->GetLocation();
+            City::Commands::Manager::Edit().Start(pkCity, pkDistrict, aiCityDispositionCommand);
+            pkCity = City::CManager::EditCityAt(kLocation);
+        }
+
+        if (pkCity && pkCapturingUnit && pkCity->GetOwner() == pkCapturingUnit->GetOwner() &&
+            pkCity->IsOccupied(false) && pkCity->HasCityBuildAI())
+            pkCity->EditCityBuildAI().AssignDefender(pkCapturingUnit);
+
+        return pkCity ? &pkCity->EditDistrict() : nullptr;
+    }
+
+    if (pkDistrict->IsDefensible()) {
+        City::Instance* pkCity = pkDistrict->EditCity();
+        City::Districts& kCityDistricts = pkCity->EditDistricts();
+        const DistrictTypes eDistrictType = pkDistrict->GetType();
+        const PlotCoord kLocation = pkDistrict->GetLocation();
+        kCityDistricts.SetPillaged(eDistrictType, kLocation, true,
+            PlayerTypes::NO_PLAYER, CityTransferTypes::NO_TRANSFER_TYPE);
+        return pkDistrict;
+    }
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x28d55f0
@@ -2922,6 +3211,67 @@ void Manager::DestroyBuildingsOnCapture(District::Instance* pkDistrict) {
         if (buildingXP2 && !buildingXP2->IsPillage()) continue;
         city->EditBuildings().SetPillaged(building, true, false, PlayerTypes::NO_PLAYER);
     }
+}
+
+// Linux XP2 RVA 0x28df520
+void Manager::ExecutePostPillageEffects(Unit::Instance* pkPillagingUnit,
+        const PlotCoord& kPillageLocation) {
+    if (!pkPillagingUnit || !kPillageLocation.IsValid() ||
+        pkPillagingUnit->GetOwner() == PlayerTypes::NO_PLAYER)
+        return;
+
+    const Player::Instance& kPlayer = Context::Globals::GetPlayer(pkPillagingUnit->GetOwner());
+    const Player::CulturalIdentity& kIdentity = kPlayer.GetCulturalIdentity();
+    (void)kIdentity;
+    const Map::Plot::Instance* pkPlot =
+        Context::Globals::GetMap()->GetPlot(kPillageLocation);
+    City::Instance* pkCity = City::CManager::EditCity(
+        pkPlot->GetCityAttributes().GetOwningCity());
+    if (!pkCity) return;
+
+    int iLoyaltyChange = 0;
+    if (pkCity->GetOwner() == pkPillagingUnit->GetOwner()) {
+        iLoyaltyChange = kPlayer.GetCulturalIdentity().GetPostPillageLocalLoyalty();
+    } else if (kPlayer.GetDiplomacy().IsAtWarWith(pkCity->GetOwner())) {
+        iLoyaltyChange = kPlayer.GetCulturalIdentity().GetPostPillageForeignLoyalty();
+    }
+
+    if (iLoyaltyChange != 0) {
+        pkCity->EditCulturalIdentity().ChangeLoyalty(FixedPointT<8u>(iLoyaltyChange));
+        if (Context::Globals::GetLocalPlayerVisibility().IsVisible(kPillageLocation)) {
+            Localization::String szString;
+            if (iLoyaltyChange > 0) {
+                {
+                    const Localization::String szLookup =
+                        Localization::Lookup("LOC_POST_COMBAT_LOYALTY_PLUS");
+                    szString = szLookup;
+                }
+                szString << iLoyaltyChange;
+            } else {
+                {
+                    const Localization::String szLookup =
+                        Localization::Lookup("LOC_POST_COMBAT_LOYALTY_MINUS");
+                    szString = szLookup;
+                }
+                szString << iLoyaltyChange;
+            }
+            Reporting::Event::Send(Reporting::Event::Type(0x45b517d6u),
+                pkPillagingUnit->GetComponentID(), pkCity->GetLocation(), szString);
+        }
+    }
+
+    if (!kPlayer.GetDiplomacy().IsAtWarWith(pkCity->GetOwner())) return;
+    const Data::TypedVariant* pkHealAmount =
+        pkPillagingUnit->EditDynamicProperties().FindVariant(0x2c0247e5u);
+    if (!pkHealAmount) return;
+    const int iHealAmount = static_cast<int>(*pkHealAmount);
+    if (iHealAmount == 0) return;
+
+    const int iPreHealDamage = pkPillagingUnit->GetDamage();
+    pkPillagingUnit->ChangeDamage(-iHealAmount);
+    const int iDamageHealed = iPreHealDamage - pkPillagingUnit->GetDamage();
+    Context::Globals::GetGame()->GetSignals().UnitHealed.Dispatch(
+        pkPillagingUnit, iHealAmount, iDamageHealed);
 }
 
 // Linux XP2 RVA 0x28df210
