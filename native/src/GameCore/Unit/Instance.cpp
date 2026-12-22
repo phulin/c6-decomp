@@ -189,11 +189,6 @@ const Utilities::Queue<Operations::Node, 4>& Instance::GetOperationQueue() const
     return m_kOperations.get();
 }
 
-// Linux XP2 RVA 0x20e0900
-const Religion& Instance::GetReligion() const {
-    return m_kReligion.get();
-}
-
 // Linux XP2 RVA 0x213ca00
 const AI::Planning::Instance* Instance::GetAiPlanner() const {
     return m_aiPlanner;
@@ -1038,39 +1033,42 @@ Formation::Instance* Instance::EditFormation() {
 
 // Linux XP2 RVA 0x2c28450
 GameCore::EraTypes Instance::GetEra() const {
-    const GameCore::Definition::Unit*const pUnitInfo = GetDefinition();
-    if (!pUnitInfo) return static_cast<GameCore::EraTypes>(-1);
-    GameCore::EraTypes eEra = static_cast<GameCore::EraTypes>(-1);
-    int iChronology = INT_MIN;
-    if (const auto* pTechInfo = pUnitInfo->GetPrereqTechReference()) {
-        if (const auto* pEraInfo = pTechInfo->GetEraReference()) {
-            if (pEraInfo->GetChronologyIndex() != INT_MIN) {
-                iChronology = pEraInfo->GetChronologyIndex();
-                eEra = static_cast<GameCore::EraTypes>(pEraInfo->GetCollectionIndex());
+    GameCore::EraTypes eEra = EraTypes::NO_ERA;
+    const GameCore::Definition::Unit* const pUnitInfo = GetDefinition();
+    if (pUnitInfo) {
+        int iChronology = INT_MIN;
+        if (const auto* pTechInfo = pUnitInfo->GetPrereqTechReference()) {
+            if (const auto* pEraInfo = pTechInfo->GetEraReference()) {
+                if (pEraInfo->GetChronologyIndex() != INT_MIN) {
+                    iChronology = pEraInfo->GetChronologyIndex();
+                    eEra = static_cast<GameCore::EraTypes>(pEraInfo->GetCollectionIndex());
+                }
             }
         }
-    }
-    if (const auto* pCivicInfo = pUnitInfo->GetPrereqCivicReference()) {
-        if (const auto* pEraInfo = pCivicInfo->GetEraReference()) {
-            if (pEraInfo->GetChronologyIndex() > iChronology) {
-                iChronology = pEraInfo->GetChronologyIndex();
-                eEra = static_cast<GameCore::EraTypes>(pEraInfo->GetCollectionIndex());
+        if (const auto* pCivicInfo = pUnitInfo->GetPrereqCivicReference()) {
+            if (const auto* pEraInfo = pCivicInfo->GetEraReference()) {
+                if (pEraInfo->GetChronologyIndex() > iChronology) {
+                    iChronology = pEraInfo->GetChronologyIndex();
+                    eEra = static_cast<GameCore::EraTypes>(pEraInfo->GetCollectionIndex());
+                }
             }
         }
-    }
-    if (eEra != static_cast<GameCore::EraTypes>(-1)) return eEra;
-    const GameCore::Tag::Repository* tags = Context::Globals::GetTags();
-    if (tags->HasTag(pUnitInfo->GetTypeHash(), "CLASS_ALL_ERAS")) {
-        const auto& kPlayer = Context::Globals::GetPlayer(GetOwner());
-        const auto ePlayerEra = kPlayer.GetEra();
-        if (ePlayerEra != EraTypes::NO_ERA) return ePlayerEra;
-    }
-    const auto& eras = Definitions::GetEraDefinitions();
-    int iChronologyIndex = INT_MAX;
-    for (const auto* pEraInfo : eras) {
-        if (pEraInfo && pEraInfo->GetChronologyIndex() < iChronologyIndex) {
-            iChronologyIndex = pEraInfo->GetChronologyIndex();
-            eEra = static_cast<GameCore::EraTypes>(pEraInfo->GetCollectionIndex());
+        if (eEra == EraTypes::NO_ERA) {
+            const GameCore::Tag::Repository* tags = Context::Globals::GetTags();
+            if (tags->HasTag(pUnitInfo->GetTypeHash(), "CLASS_ALL_ERAS")) {
+                const auto& kPlayer = Context::Globals::GetPlayer(GetOwner());
+                const auto ePlayerEra = kPlayer.GetEra();
+                eEra = ePlayerEra;
+            }
+            if (eEra == EraTypes::NO_ERA) {
+                iChronology = INT_MAX;
+                for (auto* const pEraInfo : Definitions::GetEraDefinitions()) {
+                    if (pEraInfo && pEraInfo->GetChronologyIndex() < iChronology) {
+                        iChronology = pEraInfo->GetChronologyIndex();
+                        eEra = static_cast<GameCore::EraTypes>(pEraInfo->GetCollectionIndex());
+                    }
+                }
+            }
         }
     }
     return eEra;
@@ -1305,9 +1303,7 @@ bool Instance::ChangeAbilityCount(UnitAbilityTypes eAbility, int iDelta) {
     const int iSize = static_cast<int>(m_aiAbilitiesPossessed.get().size());
     const auto ability = Types::GetIndex(eAbility);
     const int iIndex = static_cast<int>(ability);
-    if (iIndex >= iSize) return false;
-    if (!iDelta) return false;
-    if (iIndex == -1) return false;
+    if (iIndex == -1 || iDelta == 0 || iIndex >= iSize) return false;
     int iCount = m_aiAbilitiesPossessed.get()[iIndex];
     bool bGainingAbility = false;
     bool bLosingAbility = false;
@@ -1455,7 +1451,7 @@ int GameCore::Unit::Instance::GetUpgradeDiscount() const { return m_iUpgradeDisc
 
 // Linux XP2 RVA 0x2c299b0
 bool GameCore::Unit::Instance::RestoreVisibility() {
-    if (IsDead() || IsDelayedDeath() || !GetLocation().IsValid()) return false;
+    if (IsDead() || IsDelayedDeath() || !GetLocation().IsValid()) return true;
     const int iRevealedState = static_cast<int>(GameCore::Context::Globals::GetLocalPlayerVisibility().GetRevealedState(this));
     if (iRevealedState) {
         GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xc1300ee7u), GetComponentID(), iRevealedState);
@@ -1469,9 +1465,8 @@ bool GameCore::Unit::Instance::RestoreVisibility() {
     if (iCharges) {
         GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xb2176dc4u), GetComponentID(), iCharges, 0);
     }
-    const int iActivity = static_cast<int>(GetActivityType());
-    if (iActivity != 0x6b25012e) {
-        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xe23b112du), GetComponentID(), iActivity);
+    if (GetActivityType() != UnitActivityTypes::ACTIVITY_AWAKE) {
+        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xe23b112du), GetComponentID(), static_cast<int>(GetActivityType()));
     }
     return true;
 }
