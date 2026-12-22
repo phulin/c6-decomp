@@ -293,7 +293,7 @@ bool Manager::ChangeGroupHiddenVisibilityCount(VisibilityGroup eGroup, PlayerTyp
 
 namespace GameCore::Map::Player::Visibility {
 
-void PropagateVisibilityChanges(GameCore::PlayerTypes ePlayer, int iPlotIndex,
+static void PropagateVisibilityChanges(GameCore::PlayerTypes ePlayer, int iPlotIndex,
                                 GameCore::RevealedState eVisState,
                                 VisibilityMask eVisibilityMask, bool bFirstReveal,
                                 int iSourceCenter, int iSightRange,
@@ -658,7 +658,7 @@ void Manager::ViewPlotContents(GameCore::PlayerTypes eOwner, int iPlotIndex,
 }
 
 // Linux XP2 RVA 0x2bc1b20
-void PropagateVisibilityChanges(GameCore::PlayerTypes ePlayer, int iPlotIndex,
+static void PropagateVisibilityChanges(GameCore::PlayerTypes ePlayer, int iPlotIndex,
                                 GameCore::RevealedState eVisState,
                                 VisibilityMask eVisibilityMask, bool bFirstReveal,
                                 int iSourceCenter, int iSightRange,
