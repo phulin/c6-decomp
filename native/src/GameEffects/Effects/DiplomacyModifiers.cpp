@@ -5,7 +5,6 @@
 #include "GameEffects/Effects/DiplomacyBaseEffect.hpp"
 #include "GameEffects/Effects/DiplomacySimpleEffect.hpp"
 #include "GameEffects/Effects/DiplomacyThirdPartyEffects.hpp"
-#include <cstring>
 #include <iterator>
 
 namespace GameEffects::Effects {
@@ -105,19 +104,6 @@ const char * DiplomacyThirdPartyEffects::GetEffectNameTextKey(GameCore::PlayerTy
     };
     const auto index = unsigned(m_eEfectType) - 1;
     return index < std::size(keys) ? keys[index] : nullptr;
-}
-
-// Linux XP2 RVA 0x2368160
-GameEffects::Effects::DiplomacyThirdPartyEffects::ThirdPartyEffectType DiplomacyThirdPartyEffects::ConvertTPETNameToEnum(const char * pTPETName) {
-    if (!std::strcmp(pTPETName, "DeclaredSurpriseWarOnFriend")) return TPET_DeclaredSurpriseWarOnFriend;
-    if (!std::strcmp(pTPETName, "DenoucedFriend")) return TPET_DenoucedFriend;
-    if (!std::strcmp(pTPETName, "DeclaredFriendshipWithFriend")) return TPET_DeclaredFriendshipWithFriend;
-    if (!std::strcmp(pTPETName, "AlliedWithFriend")) return TPET_AlliedWithFriend;
-    if (!std::strcmp(pTPETName, "DeclaredSurpriseWarOnEnemy")) return TPET_DeclaredSurpriseWarOnEnemy;
-    if (!std::strcmp(pTPETName, "DenouncedEnemy")) return TPET_DenouncedEnemy;
-    if (!std::strcmp(pTPETName, "DeclaredFriendshipWithEnemy")) return TPET_DeclaredFriendshipWithEnemy;
-    if (!std::strcmp(pTPETName, "AlliedWithEnemy")) return TPET_AlliedWithEnemy;
-    return TPET_NONE;
 }
 
 } // namespace GameEffects::Effects
