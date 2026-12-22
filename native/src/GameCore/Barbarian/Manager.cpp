@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "Types/Vector.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/Civic.hpp"
@@ -8,6 +9,9 @@
 #include "GameCore/Definition/Unit_XP2.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Map/Area/Instance.hpp"
+#include "GameCore/Map/Area/Container.hpp"
+#include "GameCore/Map/Region/Container.hpp"
+#include "GameCore/Map/Region/Instance.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/City/CManager.hpp"
 #include "GameCore/Map/Plot/CityAttributes.hpp"
@@ -22,6 +26,8 @@
 #include "GameCore/Barbarian/Manager.inl"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Barbarian/CampLocationEvaluation.hpp"
+#include "GameCore/AI/RegionEvaluator.inl"
+#include "RecycledIDContainer.inl"
 #include "GameCore/Barbarian/Instance.hpp"
 #include "GameCore/Combat/Results.hpp"
 #include "GameCore/Game/Capabilities/Manager.hpp"
@@ -45,6 +51,24 @@ GameCore::Barbarian::Instance * Manager::GetTribe(int index) {
 
 uint Manager::ms_uiComponentIndex;
 uint Manager::ms_uiComponentID;
+
+// Linux XP2 RVA 0x282dae0
+void Manager::InitializeCampEvaluators() {
+    const auto* map = Context::Globals::GetMap();
+    const auto& regions = map->GetRegions();
+    m_campEvaluators.reserve(regions.GetCount());
+    for (const auto& region : regions) {
+        const auto* area = map->GetAreas().Get(region.GetArea());
+        if (region.GetPlotCount() > 10 || (area && area->GetPlotCount() > 10)) {
+            m_campEvaluators.push_back();
+            m_campEvaluators.back().Initialize(m_player->GetID(), region.GetID(),
+                // Linux XP2 RVA 0x28317f0
+                [this](const Map::Plot::Instance* plot, CampLocationEvaluation& eval, int&) {
+                    return EvaluateCampLocation(plot, eval);
+                }, nullptr);
+        }
+    }
+}
 
 // Linux XP2 RVA 0x282dd00
 const Manager & Manager::Get() {
