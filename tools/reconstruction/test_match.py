@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from match import brief_differences, callback_diagnostics, candidate_aliases, identify, mismatch_report, select, summarize, verified_text
+from match import main, brief_differences, callback_diagnostics, candidate_aliases, identify, mismatch_report, select, summarize, verified_text
 from match_catalog import coverage, factory_context
 from match_build import ROOT, inline_overlay
 from match_diff import difference
@@ -16,6 +16,19 @@ from match_elf import (GOTPCREL, PC32, PLT32, Elf, Image, Object, Relocation, Sy
 
 
 class MatcherTest(unittest.TestCase):
+    def test_catalog_can_save_registered_diffs_without_overwriting_json(self):
+        with TemporaryDirectory() as tmp, patch("match.ROOT", Path(tmp)), patch("match.run") as run:
+            default = Path(tmp) / "target/reconstruction/match/registered.json"
+            argv = ["match.py", "--all", "--catalog", "--diff-report"]
+            with patch("sys.argv", argv + ["batch.diff"]):
+                main()
+            args = run.call_args.args[0]
+            self.assertEqual(args.json, default)
+            self.assertEqual(args.diff_report, Path("batch.diff"))
+            with patch("sys.argv", argv + [str(default)]), patch("sys.stderr"), self.assertRaises(SystemExit):
+                main()
+            run.assert_called_once()
+
     def test_file_batch_includes_new_addresses_once_and_respects_ownership(self):
         with TemporaryDirectory() as tmp, patch("match.ROOT", Path(tmp)):
             native = Path(tmp) / "native"

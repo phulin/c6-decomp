@@ -385,8 +385,6 @@ def run(args):
         args.diff_report.write_text("\n".join(mismatch_report(report["profiles"])))
         print("Mismatch report", args.diff_report)
     dest = args.json
-    if args.all and not dest:
-        dest = ROOT / "target/reconstruction/match/registered.json"
     if args.calibrate and not dest:
         dest = ROOT / "target/reconstruction/match" / ("loops.json" if args.loops else "calibration.json")
     if dest:
@@ -431,8 +429,10 @@ def main():
     parser.add_argument("--quiet", action="store_true", help="omit disassembly diffs")
     parser.add_argument("--json", type=Path, help="write machine-readable results")
     args = parser.parse_args()
-    if args.diff_report and (args.calibrate or args.all or args.diff_report == args.json):
-        parser.error("--diff-report requires a focused comparison and a separate output path")
+    if args.all and not args.json:
+        args.json = ROOT / "target/reconstruction/match/registered.json"
+    if args.diff_report and (args.calibrate or (args.json and args.diff_report.resolve() == args.json.resolve())):
+        parser.error("--diff-report requires a separate output path and cannot be used with --calibrate")
     if args.catalog and not args.all:
         parser.error("--catalog requires --all")
     if args.callbacks and not (args.file or args.source):
