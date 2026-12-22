@@ -70,6 +70,7 @@ GameCore::Player::Instance & Culture::EditPlayer() {
 #include "GameCore/Player/Signals.hpp"
 #include "GameCore/Player/Processor.hpp"
 #include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Units.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Player/Religion.hpp"
@@ -117,6 +118,7 @@ GameCore::Player::Instance & Culture::EditPlayer() {
 #include "EASTL/sort.h"
 
 AutoVariableString& operator<<(AutoVariableString& value, const GameCore::PlayerTypes& player);
+namespace GameCore::AI { extern AiEvent AI_EVENT_GAIN_CIVIC; }
 
 namespace GameCore::Player {
 
@@ -1619,6 +1621,40 @@ void Culture::SetAllCivicsByPreviousEra(GameCore::EraTypes eEraType) {
         EditPlayer().GetSignals().OnCivicCompleted.Dispatch(
             static_cast<GameCore::CivicTypes>(eLastCivic));
     }
+}
+
+// Linux XP2 RVA 0x2a764b0
+void Culture::SetCivic(GameCore::CivicTypes eCivic, bool bValue) {
+    const auto eCivicIndex = GameCore::Types::GetIndex(eCivic);
+    auto& civicFlags = m_abHasCivic.get();
+    if (static_cast<unsigned int>(eCivicIndex) >= civicFlags.size()) return;
+
+    const bool bWasOwned = civicFlags[static_cast<unsigned int>(eCivicIndex)];
+    m_abHasCivic.edit()[static_cast<unsigned int>(eCivicIndex)] = bValue;
+    if (!GameCore::Game::Culture::Get().HasCivic(eCivicIndex) || !bValue) return;
+
+    if (bWasOwned) {
+        const auto* civic = GameCore::Definitions::GetCivicDefinitions().At(
+            static_cast<unsigned int>(eCivicIndex));
+        if (civic && civic->IsRepeatable()) m_iNumCivicsRepeated.edit() += 1;
+    }
+
+    EditPlayer().GetSignals().OnCivicCompleted.Dispatch(eCivicIndex);
+    EditPlayer().GetSignals().OnAiUnitEvent.Dispatch(GameCore::AI::AI_EVENT_GAIN_CIVIC, nullptr);
+    EditPlayer().EditUnits().RecomputeAllCosts();
+    EditPlayer().EditDistricts().RecomputeAllCosts();
+
+    const auto& aliveMajors = GameCore::Player::Manager::GetInstance().GetAliveMajors();
+    for (GameCore::Player::Instance* major : aliveMajors) {
+        if (major->GetID() == GetPlayer().GetID() || major->GetTeam() != GetPlayer().GetTeam()) continue;
+        if (!major->GetCulture().HasBoostBeenTriggered(eCivicIndex)) {
+            major->EditCulture().TriggerBoost(eCivicIndex,
+                static_cast<GameCore::BoostSource>(6));
+        }
+    }
+
+    GameCore::Context::Globals::GetGame()->GetSignals().OnCivicCulturevated.Dispatch(
+        m_pPlayer.edit(), eCivicIndex);
 }
 
 // Linux XP2 RVA 0x2a77600
