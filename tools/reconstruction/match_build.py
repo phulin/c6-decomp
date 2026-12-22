@@ -178,6 +178,13 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
                 and "GameEffects/Instance.cpp" not in includes
                 and "GameEffects/Instance.cpp" not in context):
             context.extend(["-include", "GameEffects/Instance.cpp"])
+        # _GameEffects_XP2_All.cpp has the getter (0x2329280) and
+        # GetDynamicModifiers (0x232eed0) in the same unit as Initialize
+        # (0x232eca0). The database query does not use its receiver.
+        if source.resolve() == ROOT / "native/src/GameEffects/ModifierLibrary.cpp":
+            for path in ("GameEffects/Instance.cpp", "GameEffects/DatabaseUtility.cpp"):
+                if path not in includes and path not in context:
+                    context.extend(["-include", path])
         # The game effects unity build also sees the Instance accessors
         # and log priority getter. Their nonthrowing bodies affect cleanup
         # at 0x23de346 and in the modifier attachment loops (0x23e2fc0).
@@ -283,6 +290,13 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
                     path = "GameEffects/EventInterfaces.cpp"
                 if path not in includes and path not in context:
                     context.extend(["-include", path])
+        # SharedParameters.cpp contains the empty base destructor
+        # (0x2d51fd0) alongside the concrete parameters (0x2d52030,
+        # 0x2d51e50). Their deleting destructors omit the empty call.
+        if (source.resolve().parent == ROOT / "native/src/GameCore/SharedParameters"
+                and source.name in ("SingleLocation.cpp", "SingleUnit.cpp")
+                and "GameCore/SharedParameters/Instance.cpp" not in includes):
+            context.extend(["-include", "GameCore/SharedParameters/Instance.cpp"])
         # XP2's Game_History_MomentHandlers.cpp defines HasMoment et al.
         # alongside the listeners. Their unused receiver disappears at -O1.
         dispatcher = "GameCore/Game/History/IHistoricMomentDispatcher.cpp"
