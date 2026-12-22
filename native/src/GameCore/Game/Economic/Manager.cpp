@@ -374,12 +374,15 @@ bool Manager::HasResourceMonopoly(GameCore::PlayerTypes player) const {
         if (i >= m_aMapResources.get().size()) continue;
         const FixedPointT<8> worldAmount(m_aMapResources.get()[i]);
         if (!(worldAmount > FixedPointT<8>(0))) continue;
-        if (!(worldAmount > FixedPointT<8>(1))) return true;
-        const float requiredPercent = static_cast<float>(
-            Context::Globals::GetParameters()->MONOPOLY_REQUIRED_RESOURCE_CONTROL_PERCENTAGE()) * 0.01f;
-        const FixedPointT<8> requiredPercentFixed(requiredPercent);
-        const int requiredAmount = (worldAmount * requiredPercentFixed).AsInt();
-        if (resources[i] >= requiredAmount) return true;
+        bool hasMonopoly = true;
+        if (worldAmount > FixedPointT<8>(1)) {
+            const float requiredPercent = static_cast<float>(
+                Context::Globals::GetParameters()->MONOPOLY_REQUIRED_RESOURCE_CONTROL_PERCENTAGE()) * 0.01f;
+            const FixedPointT<8> requiredPercentFixed(requiredPercent);
+            const int requiredAmount = (worldAmount * requiredPercentFixed).AsInt();
+            hasMonopoly = resources[i] >= requiredAmount;
+        }
+        if (hasMonopoly) return true;
     }
     return false;
 }
@@ -461,11 +464,11 @@ void Manager::GetPlayerIndustries(PlayerIndustryArray & buffer) const {
     for (const PlayerIndustry & source : m_aPlayerIndustries.get()) {
         const GameCore::PlayerTypes player = source.m_ePlayer;
         const GameCore::ResourceTypes resource = source.m_eResource;
-        const unsigned char disabled =
-            *reinterpret_cast<const unsigned char *>(&source.m_bDisabled) & 1;
+        unsigned char disabled = *reinterpret_cast<const unsigned char *>(&source.m_bDisabled);
         PlayerIndustry industry;
         industry.m_ePlayer = player;
         industry.m_eResource = resource;
+        disabled &= 1;
         *reinterpret_cast<unsigned char *>(&industry.m_bDisabled) = disabled;
         buffer.push_back(industry);
     }
@@ -740,6 +743,8 @@ void Manager::OnImprovementDestroyed(GameCore::Map::Plot::Instance * plot,
         Definitions::GetImprovementDefinitions().At(static_cast<unsigned int>(improvementType));
     if (!plot || !improvement) return;
     const GameCore::PlayerTypes player = plot->GetOwner();
+    const GameCore::ResourceTypes resource = plot->GetResourceType();
+    (void)resource;
     const GameCore::Definition::Improvement_MODE * mode =
         Definitions::GetImprovement_MODEDefinitions().Find(improvement->GetTypeHash());
     if (!mode) return;
@@ -755,16 +760,19 @@ void Manager::OnImprovementDestroyedByUnit(GameCore::ImprovementTypes improvemen
         Definitions::GetImprovementDefinitions().At(static_cast<unsigned int>(improvementType));
     if (!unit || !improvement) return;
     const GameCore::PlayerTypes player = unit->GetOwner();
-    const GameCore::Map::Plot::Instance * plot = Map::GetInstance().GetPlot(unit->GetLocation());
-    if (!plot) return;
+    const GameCore::Map::Instance * map = Context::Globals::GetMap();
+    const GameCore::Map::Plot::Instance * plot = map->GetPlot(unit->GetLocation());
     const GameCore::ResourceTypes resource = plot->GetResourceType();
     const GameCore::Definition::Improvement_MODE * mode =
         Definitions::GetImprovement_MODEDefinitions().Find(improvement->GetTypeHash());
     if (!mode) return;
-    if (mode->IsIndustry() && !CanHaveIndustry(player, resource, nullptr))
-        RemoveIndustry(player, plot->GetLocation());
-    else if (mode->IsCorporation() && !CanHaveCorporation(player, resource, nullptr))
-        RemoveCorporation(player, plot->GetLocation());
+    if (mode->IsIndustry()) {
+        if (!CanHaveIndustry(player, resource, nullptr))
+            RemoveIndustry(player, plot->GetLocation());
+    } else if (mode->IsCorporation()) {
+        if (!CanHaveCorporation(player, resource, nullptr))
+            RemoveCorporation(player, plot->GetLocation());
+    }
 }
 
 // Linux XP2 RVA 0x2648580
@@ -1144,9 +1152,12 @@ void Manager::DeactivateCorporation(GameCore::PlayerTypes player, GameCore::Plot
     const GameCore::ImprovementTypes improvement = plot->GetImprovementType();
     if (resource == GameCore::ResourceTypes::NO_RESOURCE ||
         improvement == GameCore::ImprovementTypes::NO_IMPROVEMENT) return;
-    for (PlayerCorporation corporation : m_aPlayerCorporations.edit())
-        if (corporation.m_ePlayer == player && corporation.m_eResource != resource)
+    for (PlayerCorporation corporation : m_aPlayerCorporations.edit()) {
+        if (corporation.m_ePlayer == player && corporation.m_eResource == resource) {
             corporation.m_bDisabled = true;
+            return;
+        }
+    }
 }
 
 // Linux XP2 RVA 0x2649ad0
@@ -1172,9 +1183,12 @@ void Manager::ReactivateCorporation(GameCore::PlayerTypes player, GameCore::Plot
     const GameCore::ImprovementTypes improvement = plot->GetImprovementType();
     if (resource == GameCore::ResourceTypes::NO_RESOURCE ||
         improvement == GameCore::ImprovementTypes::NO_IMPROVEMENT) return;
-    for (PlayerCorporation corporation : m_aPlayerCorporations.edit())
-        if (corporation.m_ePlayer == player && corporation.m_eResource != resource)
+    for (PlayerCorporation corporation : m_aPlayerCorporations.edit()) {
+        if (corporation.m_ePlayer == player && corporation.m_eResource == resource) {
             corporation.m_bDisabled = false;
+            return;
+        }
+    }
 }
 
 // Linux XP2 RVA 0x2649c60
