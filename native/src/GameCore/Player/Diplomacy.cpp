@@ -1554,6 +1554,20 @@ void Diplomacy::TechResearched(const GameCore::Player::Instance* player, GameCor
     }
 }
 
+// Linux XP2 RVA 0x2aa2730
+void Diplomacy::OnCityCeded(GameCore::PlayerTypes,
+                            const GameCore::City::Instance* city) {
+    if (!HasMet(city->GetOwner())) return;
+    if (!Context::Globals::GetPlayer(city->GetOwner()).IsMajor()) return;
+
+    const int warmongerChange = city->GetLastWarmongerPenalty(GetPlayer().GetID());
+    const bool playerIsMajor = GetPlayer().IsMajor();
+    if (warmongerChange == 0 || !playerIsMajor) return;
+
+    ApplyGrievancesFromPlayer(city->GetOwner(), warmongerChange,
+                              "LOC_DIPLO_GRIEVANCE_LOG_CITY_CEDED", city->GetName(), false);
+}
+
 // Linux XP2 RVA 0x2aac130
 void Diplomacy::UpdatePromise(GameCore::PlayerTypes otherPlayer, GameCore::PromiseTypes promiseType) {
     int turnPromiseMade = -1;
