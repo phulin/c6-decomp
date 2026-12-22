@@ -7,6 +7,9 @@
 #include "GameCore/Cache/Player/Instance.hpp"
 #include "GameCore/Cache/Player/Manager.hpp"
 #include "GameCore/Cache/Unit/Manager.hpp"
+#include "GameCore/Configuration/Game/Instance.hpp"
+#include "GameCore/Configuration/Player/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
 #include "GameCore/Context/Instance.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
 #include "GameCore/Events/CacheEventData.hpp"
@@ -38,17 +41,33 @@
 #include "GameCore/Messages/DiplomacyDeal.hpp"
 #include "GameCore/Messages/DiplomacySession.hpp"
 #include "GameCore/Messages/DiplomacyStatement.hpp"
+#include "GameCore/Messages/GamePaused.hpp"
+#include "GameCore/Messages/GameUpdate.hpp"
 #include "GameCore/Messages/Manager.hpp"
+#include "GameCore/Messages/PlayerConnectionChange.hpp"
 #include "GameCore/Messages/PlayerOperation.hpp"
+#include "GameCore/Messages/PlayerRetire.hpp"
+#include "GameCore/Messages/PlayerSnapshotStatus.hpp"
+#include "GameCore/Messages/PlayerSwap.hpp"
+#include "GameCore/Messages/PlayerTurnComplete.hpp"
+#include "GameCore/Messages/PlayerTurnUnready.hpp"
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Player/Operations/Manager.hpp"
 #include "GameCore/Player/Operations/Request.hpp"
+#include "GameCore/Player/Processor.hpp"
+#include "GameCore/Reporting/Notification/Functions.hpp"
+#include "GameCore/Reporting/Notification/Type.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/WorldBuilder/Manager.hpp"
+#include "Localization/Functions.hpp"
+#include "Localization/String.hpp"
 #include "Platform/Allocator.hpp"
 #include "Platform/Memory.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+
+#include <EASTL/string.h>
 
 namespace GameCore::Exports {
 
@@ -146,6 +165,175 @@ bool Context::IsWorldBuilderActive() {
 // Linux XP2 RVA 0x2c7d490
 void Context::RequestAction(GameCore::ActionTypes eAction, GameCore::PlayerTypes eRequester) {
     Context::RequestAction(eAction, eRequester, Interfaces::VariantParameters());
+}
+
+// Linux XP2 RVA 0x2c7d4f0
+void Context::RequestAction(GameCore::ActionTypes eAction, GameCore::PlayerTypes eRequester,
+                            const GameCore::Interfaces::VariantParameters& kParameters) {
+    using Reason = Events::TurnRequest::RequestSubTypes;
+    using Reporting::Notification::Send;
+    using Reporting::Notification::Type;
+    if (Context::IsWorldBuilderActive()) return;
+    PlayerTypes requestPlayerID = eRequester;
+    if (requestPlayerID == PlayerTypes::NO_PLAYER)
+        requestPlayerID = GameCore::Context::Globals::GetLocalPlayer();
+
+    switch (eAction) {
+    case ActionTypes::ACTION_ENDTURN: {
+        Reason eReason = Reason::NONE;
+        if (const auto* parameter = kParameters.FindVariant(0x34bfb075))
+            eReason = static_cast<Reason>(Utilities::GetNumberOrHash(parameter));
+        Messages::PlayerTurnComplete message(requestPlayerID, eReason);
+        Messages::Manager::BroadcastMessage(message);
+        break;
+    }
+    case ActionTypes::ACTION_PLAYER_CONNECT: {
+        Messages::PlayerConnectionChange message(requestPlayerID, true, false);
+        Messages::Manager::BroadcastMessage(message);
+        break;
+    }
+    case ActionTypes::ACTION_PLAYER_DISCONNECT: {
+        const auto* parameter = kParameters.FindVariant(0xf1995fd1);
+        const bool kicked = parameter && static_cast<bool>(*parameter);
+        Messages::PlayerConnectionChange message(requestPlayerID, false, kicked);
+        Messages::Manager::BroadcastMessage(message);
+        break;
+    }
+    case ActionTypes::ACTION_PLAYER_SWAP: {
+        const auto* parameter = kParameters.FindVariant(0xaad94993);
+        const int targetPlayerID = parameter ? static_cast<int>(*parameter) : -1;
+        Messages::PlayerSwap message(requestPlayerID, static_cast<PlayerTypes>(targetPlayerID));
+        Messages::Manager::BroadcastMessage(message);
+        break;
+    }
+    case ActionTypes::ACTION_PLAYER_SNAPSHOT_REQUESTED: {
+        Messages::PlayerSnapshotStatus message(requestPlayerID, false, SnapshotTypes::SNAPSHOTREASON_NONE, false);
+        Messages::Manager::BroadcastMessage(message);
+        break;
+    }
+    case ActionTypes::ACTION_PLAYER_SNAPSHOT_PROCESSED: {
+        SnapshotTypes snapshotType = SnapshotTypes::SNAPSHOTREASON_LOADGAME;
+        if (const auto* parameter = kParameters.FindVariant(0xcbc644a2))
+            snapshotType = static_cast<SnapshotTypes>(static_cast<int>(*parameter));
+        const auto* parameter = kParameters.FindVariant(0x4726fb97);
+        const bool isHost = parameter && static_cast<bool>(*parameter);
+        Messages::PlayerSnapshotStatus message(requestPlayerID, true, snapshotType, isHost);
+        Messages::Manager::BroadcastMessage(message);
+        break;
+    }
+    case ActionTypes::ACTION_PLAYER_MOD_STATUS: {
+        const auto* remaining = kParameters.FindVariant(0xd04fb732);
+        const int modsRemaining = remaining ? static_cast<int>(*remaining) : 0;
+        const auto* required = kParameters.FindVariant(0x9789ca06);
+        const int modsRequired = required ? static_cast<int>(*required) : 0;
+        const auto& player = m_pkContext->GetConfiguration().GetPlayerConfiguration(static_cast<uint>(eRequester));
+        Data::TypedVariantVectorMap values;
+        Localization::String message;
+        message = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_PLAYER_MOD_STATUS"));
+        message << player.GetPlayerName();
+        Localization::String summary;
+        summary = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_PLAYER_MOD_STATUS_TT"));
+        summary << player.GetPlayerName();
+        summary << modsRemaining;
+        summary << modsRequired;
+        Send(Context::GetLocalPlayer(), Type(0x22b21ce1), message, summary, values);
+        break;
+    }
+    case ActionTypes::ACTION_HOST_MIGRATION_STARTED: {
+        Data::TypedVariantVectorMap values;
+        Localization::String message;
+        message = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_HOST_MIGRATION"));
+        Localization::String summary;
+        summary = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_HOST_MIGRATION_TT"));
+        Send(Context::GetLocalPlayer(), Type(0xb6299d35), message, summary, values);
+        break;
+    }
+    case ActionTypes::ACTION_HOST_MIGRATION_FINISHED: {
+        if (eRequester == PlayerTypes::NO_PLAYER) break;
+        Data::TypedVariantVectorMap values;
+        const auto& player = m_pkContext->GetConfiguration().GetPlayerConfiguration(static_cast<uint>(eRequester));
+        Localization::String message;
+        message = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_HOST_CHANGED"));
+        Localization::String summary;
+        summary = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_HOST_CHANGED_TT"));
+        summary << player.GetPlayerName();
+        Send(Context::GetLocalPlayer(), Type(0x48f3b58c), message, summary, values);
+        break;
+    }
+    case ActionTypes::ACTION_PLAYBYCLOUD_YOURTURN: {
+        eastl::string gameName;
+        if (const auto* parameter = kParameters.FindVariant(0xcfcadc3e)) {
+            if (const char* name = static_cast<const char*>(*parameter)) gameName = name;
+        }
+        const auto* kind = kParameters.FindVariant(0x6065b5cf);
+        const int notifyType = kind ? static_cast<int>(*kind) : 0;
+        const auto* match = kParameters.FindVariant(0xf4eda5cb);
+        const int matchID = match ? static_cast<int>(*match) : -1;
+        Localization::String message;
+        Localization::String summary;
+        if (notifyType == 1) {
+            message = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_PLAYBYCLOUD_YOURTURN"));
+            summary = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_PLAYBYCLOUD_YOURTURN_TT"));
+        } else if (notifyType == 2) {
+            message = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_PLAYBYCLOUD_GAMEREADY"));
+            summary = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_PLAYBYCLOUD_GAMEREADY_TT"));
+        }
+        summary << gameName.c_str();
+        Data::TypedVariantVectorMap values;
+        values.SetVariant(0xb7e81d78, matchID);
+        values.SetVariant(0xca3a1440, gameName.c_str());
+        Send(Context::GetLocalPlayer(), Type(0xd3e96b9d), message, summary, values);
+        break;
+    }
+    case ActionTypes::ACTION_PLAYBYCLOUD_NEWCOMPLETE: {
+        eastl::string gameName;
+        if (const auto* parameter = kParameters.FindVariant(0xcfcadc3e)) {
+            if (const char* name = static_cast<const char*>(*parameter)) gameName = name;
+        }
+        const auto* match = kParameters.FindVariant(0xf4eda5cb);
+        const int matchID = match ? static_cast<int>(*match) : -1;
+        Data::TypedVariantVectorMap values;
+        values.SetVariant(0xb7e81d78, matchID);
+        values.SetVariant(0xca3a1440, gameName.c_str());
+        m_pkContext->GetConfiguration().GetPlayerConfiguration(static_cast<uint>(eRequester));
+        Localization::String message;
+        message = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_PLAYBYCLOUD_UNSEENCOMPLETE"));
+        Localization::String summary;
+        summary = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_PLAYBYCLOUD_UNSEENCOMPLETE_TT"));
+        summary << gameName.c_str();
+        Send(Context::GetLocalPlayer(), Type(0xf089a5f9), message, summary, values);
+        break;
+    }
+    case ActionTypes::ACTION_RETIRE: {
+        Messages::PlayerRetire message(requestPlayerID);
+        Messages::Manager::BroadcastMessage(message);
+        break;
+    }
+    case ActionTypes::ACTION_GAME_UPDATE: {
+        const auto* initial = kParameters.FindVariant(0xc4af951d);
+        const bool initialProcessing = initial && static_cast<bool>(*initial);
+        const auto* count = kParameters.FindVariant(0xef0eacf9);
+        const uint passes = count ? static_cast<uint>(*count) : 1;
+        Messages::GameUpdate message(requestPlayerID, initialProcessing, passes);
+        Messages::Manager::BroadcastMessage(message);
+        break;
+    }
+    case ActionTypes::ACTION_GAME_PAUSED: {
+        const auto* parameter = kParameters.FindVariant(0x86c5b7d8);
+        const bool paused = parameter && static_cast<bool>(*parameter);
+        Messages::GamePaused message(paused);
+        Messages::Manager::BroadcastMessage(message);
+        break;
+    }
+    case ActionTypes::ACTION_UNREADYTURN:
+        if (GameCore::Player::Processor::RequestTurnUnready(requestPlayerID, Reason::APP_UI)) {
+            Messages::PlayerTurnUnready message(requestPlayerID);
+            Messages::Manager::BroadcastMessage(message);
+        }
+        break;
+    default:
+        break;
+    }
 }
 
 // Linux XP2 RVA 0x2c7e2c0
