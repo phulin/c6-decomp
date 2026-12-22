@@ -1,3 +1,5 @@
+#include "GameCore/ParentPtr.inl"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "Serialization/Enum.inl"
 #include "GameCore/Player/Quests.hpp"
@@ -12,6 +14,17 @@ IStream& operator>>(IStream& stream, GameCore::Player::Quests& value) {
     GameCore::PlayerTypes player = GameCore::PlayerTypes::NO_PLAYER;
     EnumFromStream(stream, player);
     value.Initialize(&GameCore::Context::Globals::GetPlayer(player));
+    return stream;
+}
+
+static const int CurrentVersion = 1;
+
+// Linux XP2 RVA 0x2b5cb40
+OStream& operator<<(OStream& stream, const GameCore::Player::Quests& value) {
+    stream << CurrentVersion;
+    const auto player = value.m_pPlayer != nullptr
+        ? value.m_pPlayer->GetID() : GameCore::PlayerTypes::NO_PLAYER;
+    EnumToStream(stream, player);
     return stream;
 }
 

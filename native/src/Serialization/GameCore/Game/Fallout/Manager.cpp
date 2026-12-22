@@ -1,3 +1,5 @@
+#include "GameCore/FalloutDamages.hpp"
+#include "FAutoVariableAccess.inl"
 #include "GameCore/Game/Fallout/Manager.hpp"
 #include "Serialization/FieldStreams.inl"
 
@@ -11,6 +13,17 @@ OStream& operator<<(OStream& stream, const GameCore::Game::Fallout::Manager& val
     stream << value.m_Plots;
     stream << value.m_aNuclearReactors;
     stream << value.m_damageOverride;
+    return stream;
+}
+
+// Linux XP2 RVA 0x29a8190
+IStream& operator>>(IStream& stream, GameCore::Game::Fallout::Manager& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_Plots;
+    if (version >= 3) stream >> value.m_aNuclearReactors;
+    ReadVersioned(stream, value.m_damageOverride, version, 4,
+                  GameCore::FalloutDamages::USE_FALLOUT_DEFAULT);
     return stream;
 }
 

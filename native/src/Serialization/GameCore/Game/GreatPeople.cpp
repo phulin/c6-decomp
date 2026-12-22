@@ -34,6 +34,42 @@ IStream& operator>>(IStream& stream, GameCore::Game::GreatPeople::TimelineEntry&
     return stream;
 }
 
+// Linux XP2 RVA 0x29cde50
+OStream& operator<<(OStream& stream, const GameCore::Game::GreatPeople::RejectionEntry& value) {
+    stream << CurrentVersion;
+    stream << value.m_eIndividual;
+    stream << value.m_eRejectingPlayer;
+    return stream;
+}
+
+// Linux XP2 RVA 0x29cde90
+IStream& operator>>(IStream& stream, GameCore::Game::GreatPeople::RejectionEntry& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_eIndividual;
+    stream >> value.m_eRejectingPlayer;
+    return stream;
+}
+
+// Linux XP2 RVA 0x29cded0
+OStream& operator<<(OStream& stream, const GameCore::Game::GreatPeople::GuaranteeEntry& value) {
+    stream << CurrentVersion;
+    stream << value.m_eClass;
+    stream << value.m_ePlayer;
+    stream << value.m_eEra;
+    return stream;
+}
+
+// Linux XP2 RVA 0x29cdf20
+IStream& operator>>(IStream& stream, GameCore::Game::GreatPeople::GuaranteeEntry& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_eClass;
+    stream >> value.m_ePlayer;
+    ReadVersioned(stream, value.m_eEra, version, 5, GameCore::EraTypes{-1});
+    return stream;
+}
+
 // Linux XP2 RVA 0x29cdf90
 OStream& operator<<(OStream& stream, const GameCore::Game::GreatPeople& value) {
     stream << CurrentVersion;

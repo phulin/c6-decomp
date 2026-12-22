@@ -19,4 +19,22 @@ OStream& operator<<(OStream& stream, const GameCore::Quests::QuestData& value) {
     return stream;
 }
 
+// Linux XP2 RVA 0x2c9a9c0
+IStream& operator>>(IStream& stream, GameCore::Quests::QuestData& value) {
+    int version;
+    stream >> version;
+    EnumFromStream(stream, value.m_eState);
+    stream >> value.m_eClient;
+    stream >> value.m_eActor;
+    stream >> value.m_eType;
+    stream >> value.m_iID;
+    stream >> value.m_iTurnStarted;
+    stream >> value.m_iTurnCompleted;
+    if (version < 2) {
+        stream >> value.m_iPrimaryParameter;
+        stream >> value.m_iSecondaryParameter;
+    }
+    return stream;
+}
+
 } // namespace Serialization

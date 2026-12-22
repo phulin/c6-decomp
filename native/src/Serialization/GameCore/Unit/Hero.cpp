@@ -13,4 +13,17 @@ OStream& operator<<(OStream& stream, const GameCore::Unit::Hero& value) {
     return stream;
 }
 
+// Linux XP2 RVA 0x2c1bb60
+IStream& operator>>(IStream& stream, GameCore::Unit::Hero& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_eClass;
+    int obsolete;
+    if (version < 4) stream >> obsolete;
+    if (version < 5) stream >> obsolete;
+    if (version < 2) stream >> obsolete;
+    if (version >= 3) stream >> value.m_kOriginCityID;
+    return stream;
+}
+
 } // namespace Serialization
