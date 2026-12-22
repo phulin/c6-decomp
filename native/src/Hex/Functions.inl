@@ -48,7 +48,10 @@ void InitializeHexGridData(Grid* grid, FGXInt2 dims, const typename Grid::DATA_T
     static_assert(std::is_trivially_copyable_v<typename Grid::DATA_T>);
     grid->m_i2Dims = dims;
     grid->m_pData = data;
-    std::uninitialized_fill_n(data, dims.i * dims.j, value);
+    const int count = dims.i * dims.j;
+    for (int i = 0; i < count; ++i) {
+        ::new (static_cast<void*>(grid->m_pData + i)) typename Grid::DATA_T(value);
+    }
 }
 
 // Linux XP2 template HexGrid.allocate
