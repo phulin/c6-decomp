@@ -448,7 +448,8 @@ bool Manager::ReadRecordQueue(Serialization::IStream& in) {
     uint uiVersion;
     in >> uiVersion;
     if (uiVersion > RECORD_STREAM_VERSION) return bResult;
-    uint uiQueueSize;
+    uint uiDataSize;
+    uint uiQueueSize = 0;
     in >> uiQueueSize;
     if (uiQueueSize != static_cast<uint>(-1)) {
         while (uiQueueSize--) {
@@ -456,7 +457,6 @@ bool Manager::ReadRecordQueue(Serialization::IStream& in) {
                 ms_kMessageRecordQueue.push_back();
             in >> kEntry.m_iSender;
             in >> kEntry.m_uiTimestamp;
-            uint uiDataSize;
             in >> uiDataSize;
             kEntry.m_kData.resize(uiDataSize);
             Serialization::IStream::ReadRequest kRequest(
@@ -470,7 +470,6 @@ bool Manager::ReadRecordQueue(Serialization::IStream& in) {
                 ms_kMessageRecordQueue.push_back();
             in >> kEntry.m_iSender;
             in >> kEntry.m_uiTimestamp;
-            uint uiDataSize;
             in >> uiDataSize;
             kEntry.m_kData.resize(uiDataSize);
             Serialization::IStream::ReadRequest kRequest(
