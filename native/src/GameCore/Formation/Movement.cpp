@@ -75,10 +75,17 @@
 
 namespace GameCore::Formation {
 
+// Linux XP2 RVA 0x29455b0
 static uint MoveOptionsToPlacementValidateOptions(uint flags) {
-    return ((flags & 4u) << 1) | ((flags >> 4) & 3u) | ((flags >> 6) & 0x80u);
+    const uint placementInfo = flags & 4u;
+    const uint movementInfo = flags >> 4;
+    uint result = (movementInfo & 1u) + (placementInfo << 1);
+    result |= movementInfo & 2u;
+    result |= (flags >> 6) & 0x80u;
+    return result;
 }
 
+// Linux XP2 RVA 0x2948e60
 void AddPathMetaData(GameCore::Pathfinder::ResultNodeArray & path,
                      const GameCore::Formation::Instance * formation) {
     const auto * map = Context::Globals::GetMap();
@@ -104,17 +111,18 @@ bool Movement::GeneratePath(GameCore::Pathfinder::ResultNodeArray * output,
                             const Formation::Instance * formation,
                             const PlotCoord & destination, uint modifiers,
                             bool reuse, int * pathTurns) {
-    auto * finder = Movement::GetInstance().AcquirePathFinder();
-    finder->SetData(formation);
-    if (!formation->m_bHasMoved.get()) modifiers |= 0x100;
+    auto * finder = static_cast<MovementPathFinder *>(Movement::GetInstance().AcquirePathFinder());
+    finder->m_pkPathFormation = formation;
+    finder->m_uiModifiers = modifiers;
+    if (!formation->m_bHasMoved.get()) finder->m_uiModifiers |= 0x100;
     if (formation->GetDomain() == static_cast<DomainTypes>(0) &&
         formation->GetUnitCount() >= 2 &&
         (formation->IncludesUnitOfDomain(static_cast<DomainTypes>(2)) ||
          formation->IncludesUnitOfDomain(static_cast<DomainTypes>(4)))) {
-        modifiers |= 0x2000;
+        finder->m_uiModifiers |= 0x2000;
     }
     const bool found = finder->GeneratePathTo(formation, destination.x, destination.y,
-                                               static_cast<int>(modifiers), reuse);
+                                               static_cast<int>(finder->m_uiModifiers), reuse);
     if (output) {
         GameCore::Pathfinder::Instance::CopyPath(finder->GetLastNode(), *output);
         AddPathMetaData(*output, formation);
@@ -135,17 +143,18 @@ bool Movement::GeneratePath(GameCore::Pathfinder::ResultNodeArray * output,
 // Linux XP2 RVA 0x2948d20
 bool Movement::GeneratePath(Formation::Instance * formation, const PlotCoord & destination,
                             uint modifiers, bool reuse, int * pathTurns) {
-    auto * finder = Movement::GetInstance().AcquirePathFinder();
-    finder->SetData(formation);
-    if (!formation->m_bHasMoved.get()) modifiers |= 0x100;
+    auto * finder = static_cast<MovementPathFinder *>(Movement::GetInstance().AcquirePathFinder());
+    finder->m_pkPathFormation = formation;
+    finder->m_uiModifiers = modifiers;
+    if (!formation->m_bHasMoved.get()) finder->m_uiModifiers |= 0x100;
     if (formation->GetDomain() == static_cast<DomainTypes>(0) &&
         formation->GetUnitCount() >= 2 &&
         (formation->IncludesUnitOfDomain(static_cast<DomainTypes>(2)) ||
          formation->IncludesUnitOfDomain(static_cast<DomainTypes>(4)))) {
-        modifiers |= 0x2000;
+        finder->m_uiModifiers |= 0x2000;
     }
     const bool found = finder->GeneratePathTo(formation, destination.x, destination.y,
-                                               static_cast<int>(modifiers), reuse);
+                                               static_cast<int>(finder->m_uiModifiers), reuse);
     CopyAssignment(formation->m_kLastPathCacheLocation, destination);
     auto & output = formation->m_kLastPath.edit();
     GameCore::Pathfinder::Instance::CopyPath(finder->GetLastNode(), output);
@@ -188,8 +197,7 @@ int Movement::PathDest(int x, int y, const void *, GameCore::Pathfinder::Instanc
 int Movement::TestMoveTo(Formation::Instance * formation, const Map::Plot::Instance * plot,
                          uint modifiers) {
     if (!plot) return 0;
-    const PlotCoord location = plot->GetLocation();
-    return TestMoveTo(formation, location, modifiers);
+    return TestMoveTo(formation, plot->GetLocation(), modifiers);
 }
 
 // Linux XP2 RVA 0x26b0db0
@@ -206,10 +214,8 @@ int Movement::TestMoveTo(Formation::Instance * formation, const PlotCoord locati
     auto * map = Context::Globals::GetMap();
     if (!map->IsPlot(location)) return 0;
     if (formation->IncludesUnitOfDomain(static_cast<DomainTypes>(1))) {
-        PlotCoord outputLocation;
-        std::function<bool(const Map::Plot::Instance *, const Unit::Instance *, const Definition::Unit *)> territoryCheck;
-        if (Unit::Placement::IsValidLocation(formation, location, 1, &outputLocation,
-                0x7fffffff, territoryCheck) == 1) {
+        if (Unit::Placement::IsValidLocation(formation, location, 1, nullptr,
+                0x7fffffff, {}) == 1) {
             formation->ClearPathCache();
             return 1;
         }
@@ -218,18 +224,16 @@ int Movement::TestMoveTo(Formation::Instance * formation, const PlotCoord locati
     if (!(modifiers & 0x10)) {
         const auto & visibility = Context::Globals::GetPlayerVisibility(formation->GetOwner());
         if (visibility.IsVisible(location)) {
-            PlotCoord outputLocation;
-            std::function<bool(const Map::Plot::Instance *, const Unit::Instance *, const Definition::Unit *)> territoryCheck;
-            if (!Unit::Placement::IsValidLocation(formation, location, 0, &outputLocation,
-                    0x7fffffff, territoryCheck)) {
+            if (!Unit::Placement::IsValidLocation(formation, location, 0, nullptr,
+                    0x7fffffff, {})) {
                 formation->ClearPathCache();
                 return 0;
             }
         }
     }
     if (!UpdatePathCache(formation, location, modifiers)) return 0;
-    const auto & path = formation->GetPathNodeArray();
-    return path.size() ? path.front().GetTurns() : 0;
+    const auto & path = formation->m_kLastPath.get();
+    return path.size() ? path.front().m_iData2 : 0;
 }
 
 // Linux XP2 RVA 0x2948a30
@@ -239,16 +243,12 @@ int Movement::TestMoveTo(GameCore::Pathfinder::ResultNodeArray * outputPathList,
     if (formation->GetLocation() == location) return 0;
     if (!Context::Globals::GetMap()->IsPlot(location)) return 0;
     if (formation->IncludesUnitOfDomain(static_cast<DomainTypes>(1))) {
-        PlotCoord outputLocation;
-        std::function<bool(const Map::Plot::Instance *, const Unit::Instance *, const Definition::Unit *)> territoryCheck;
-        return Unit::Placement::IsValidLocation(formation, location, 1, &outputLocation,
-            0x7fffffff, territoryCheck) == 1;
+        return Unit::Placement::IsValidLocation(formation, location, 1, nullptr,
+            0x7fffffff, {}) == 1;
     }
     if (!(modifiers & 0x10) && Context::Globals::GetPlayerVisibility(formation->GetOwner()).IsVisible(location)) {
-        PlotCoord outputLocation;
-        std::function<bool(const Map::Plot::Instance *, const Unit::Instance *, const Definition::Unit *)> territoryCheck;
-        if (!Unit::Placement::IsValidLocation(formation, location, 0, &outputLocation,
-                0x7fffffff, territoryCheck)) return 0;
+        if (!Unit::Placement::IsValidLocation(formation, location, 0, nullptr,
+                0x7fffffff, {})) return 0;
     }
     int turns = 0x7fffffff;
     return GeneratePath(outputPathList, formation, location, modifiers, false, &turns) ? turns : 0;
@@ -257,9 +257,8 @@ int Movement::TestMoveTo(GameCore::Pathfinder::ResultNodeArray * outputPathList,
 // Linux XP2 RVA 0x2948ce0
 int Movement::TestMoveTo(const Formation::Instance * formation, const PlotCoord location,
                          uint modifiers) {
-    PlotCoord copy(location);
     return TestMoveTo(static_cast<GameCore::Pathfinder::ResultNodeArray *>(nullptr),
-                      formation, copy, modifiers);
+                      formation, location, modifiers);
 }
 
 // Linux XP2 RVA 0x2947680
@@ -550,7 +549,8 @@ int Movement::PathNodeAdd(GameCore::Pathfinder::WorkingNode *,
                           GameCore::Pathfinder::WorkingNode * node, int data,
                           const void *, GameCore::Pathfinder::Instance * finder) {
     if (static_cast<uint>(data) > 1) return 1;
-    if (!(node->m_xData1 > GameCore::FixedPoint(0))) return 1;
+    const GameCore::FixedPoint zero(0);
+    if (!(node->m_xData1 > zero)) return 1;
     if (finder->IsPathDest(node->m_iX, node->m_iY)) return 1;
     if (!(finder->GetInfo() & 4)) return 1;
     if (!m_pkParent->GetPlotUnchecked(node->m_iX, node->m_iY)->IsMountain() &&
@@ -694,7 +694,7 @@ int Movement::BreadthFirstPathValid(GameCore::Pathfinder::WorkingNode * parent,
                 forcedStop = hitPoints.IsValid() && hitPoints.Get() > 0;
             }
         }
-        if (!forcedStop && plot->IsUnit() && !(finder->GetInfo() & 0x200)) {
+        if (!forcedStop && plot->IsUnit() && !(finder->m_uiModifiers & 0x200)) {
             const auto & occupants = m_pkParent->GetUnits().GetUnits(location, cache->m_uiLayerID);
             for (const auto & occupant : occupants) {
                 if (!Context::Globals::GetPlayer(cache->GetOwner()).GetDiplomacy().IsAtWarWith(
@@ -710,7 +710,7 @@ int Movement::BreadthFirstPathValid(GameCore::Pathfinder::WorkingNode * parent,
         cache->m_xLastMovementRemaining = 0;
         cache->m_xLastMovementExitCost = 0;
     }
-    if (parent && !(finder->GetInfo() & 0x200) &&
+    if (parent && !(finder->m_uiModifiers & 0x200) &&
         !(parent->m_iX == cache->m_kStartLocation.x &&
           parent->m_iY == cache->m_kStartLocation.y)) {
         const auto * from = m_pkParent->GetPlotUnchecked(parent->m_iX, parent->m_iY);
@@ -913,7 +913,8 @@ void Movement::PathUninitialize(const void *, GameCore::Pathfinder::Instance *) 
 
 // Linux XP2 RVA 0x2947210
 void Movement::PathInitialize(const void * pointer, GameCore::Pathfinder::Instance * finder) {
-    const auto * formation = static_cast<const Formation::Instance *>(pointer);
+    auto * movementFinder = static_cast<MovementPathFinder *>(finder);
+    const auto * formation = movementFinder->m_pkPathFormation;
     auto * cache = static_cast<UnitPathCacheData *>(finder->GetScratchBuffer());
     cache->m_ePlayerID = formation->GetOwner();
     cache->m_bIncludesLandUnit = formation->IncludesUnitOfDomain(static_cast<DomainTypes>(2));
@@ -926,14 +927,14 @@ void Movement::PathInitialize(const void * pointer, GameCore::Pathfinder::Instan
     cache->m_bIsEmbarked = false;
     cache->m_bIsAutomated = false;
     cache->m_bCanAttack = false;
-    cache->m_iMaxMoves = 0x7fffffff;
+    cache->m_iMaxMoves = 0;
     cache->m_pkPlayerVisibility = &m_pkParent->GetPlayerVisibility(cache->m_ePlayerID);
     cache->m_uiUnitPlotLimit = Context::Globals::GetParameters()->PLOT_UNIT_LIMIT();
     cache->m_kStartLocation = formation->GetLocation();
     cache->m_pkFinalDestination = m_pkParent->GetPlot(finder->GetDestX(), finder->GetDestY());
     auto & player = Context::Globals::GetPlayer(cache->m_ePlayerID);
     cache->m_bIsHuman = player.IsHuman();
-    cache->m_uiModifiers = finder->GetInfo();
+    cache->m_uiModifiers = movementFinder->m_uiModifiers;
     cache->m_pkLastCostSource = nullptr;
     cache->m_pkLastCostDest = nullptr;
     cache->m_xLastMovementCost = 0;
@@ -947,7 +948,7 @@ void Movement::PathInitialize(const void * pointer, GameCore::Pathfinder::Instan
         cache->m_bIsEmbarked |= unit->IsEmbarked();
         cache->m_bIsAutomated |= unit->IsAutomated();
         cache->m_bCanAttack |= unit->CanAttack();
-        if (cache->m_iMaxMoves >= unit->GetMaxMoves()) cache->m_iMaxMoves = unit->GetMaxMoves();
+        if (cache->m_iMaxMoves < unit->GetMaxMoves()) cache->m_iMaxMoves = unit->GetMaxMoves();
         for (int domain = 0; domain < 5; ++domain) {
             if (cache->m_aBaseMoves[domain] >= unit->GetBaseMoves(static_cast<DomainTypes>(domain)))
                 cache->m_aBaseMoves[domain] = unit->GetBaseMoves(static_cast<DomainTypes>(domain));
@@ -1056,9 +1057,9 @@ void Movement::PathNodeInitializeCache(GameCore::Pathfinder::WorkingNode * paren
 void Movement::CustomMovesRemainingPathInitialize(const void * pointer,
                                                    GameCore::Pathfinder::Instance * finder) {
     PathInitialize(pointer, finder);
+    const auto * formation = static_cast<MovementPathFinder *>(finder)->m_pkPathFormation;
     auto * cache = static_cast<UnitPathCacheData *>(finder->GetScratchBuffer());
-    cache->m_xStartingMovementRemaining =
-        static_cast<const Formation::Instance *>(pointer)->GetMaxMoves();
+    cache->m_xStartingMovementRemaining = formation->GetMaxMoves();
 }
 
 // Linux XP2 RVA 0x2945790
@@ -1066,6 +1067,7 @@ void Movement::CalculateMovementPoints(GameCore::Pathfinder::WorkingNode * paren
                                        GameCore::Pathfinder::WorkingNode * node,
                                        const void * pointer,
                                        GameCore::Pathfinder::Instance * finder) {
+    auto * movementFinder = static_cast<MovementPathFinder *>(finder);
     auto * cache = static_cast<UnitPathCacheData *>(finder->GetScratchBuffer());
     if (cache->m_pkLastCostSource == parent && cache->m_pkLastCostDest == node) return;
     if (!parent) {
@@ -1103,7 +1105,7 @@ void Movement::CalculateMovementPoints(GameCore::Pathfinder::WorkingNode * paren
         GameCore::Formation::MovementCost::Values values(
             formation, from, to, baseMoves, GameCore::FixedPoint(cache->GetMaxMoves()),
             available, parent->m_xExitCost, zoc);
-        cost += MovementCost(values, cache->m_pkFinalDestination, finder->GetInfo());
+        cost += MovementCost(values, cache->m_pkFinalDestination, movementFinder->m_uiModifiers);
         exit = values.GetToPlotExitCost();
     } else if (cost == GameCore::FixedPoint(0)) {
         cost = 1;
