@@ -1,3 +1,4 @@
+#include "fastdelegate/FastDelegate1.inl"
 #include "FixedPointT.inl"
 #include "Types/Vector.inl"
 #include "FAutoVariableAccess.inl"
@@ -505,9 +506,9 @@ bool Instance::Initialize(const GameCore::Unit::InitializationParameters& kParam
 
 // Linux XP2 RVA 0x2c24f10
 Instance::Instance()
-    : m_aiController(AutoVariableString("m_aiController"), m_syncArchive, uint(-1), false),
+    : m_aiController(AutoVariableString("m_aiController"), m_syncArchive),
       m_aiGoal(AutoVariableString("m_aiGoal"), m_syncArchive),
-      m_bIsLevied(AutoVariableString("m_bIsLevied"), m_syncArchive),
+      m_bIsLevied(AutoVariableString("m_bIsLevied"), m_syncArchive, false, false),
       m_aiAbilitiesPossessed(AutoVariableString("m_aiAbilitiesPossessed"), m_syncArchive),
       m_abInvalidTerrainTypes(AutoVariableString("m_abInvalidTerrainTypes"), m_syncArchive),
       m_abIgnoreTerrainTypes(AutoVariableString("m_abIgnoreTerrainTypes"), m_syncArchive),
@@ -517,7 +518,7 @@ Instance::Instance()
       m_aiBypassWallsPromotionClass(AutoVariableString("m_aiBypassWallsPromotionClass"), m_syncArchive),
       m_aiEnableWallAttackPromotionClass(AutoVariableString("m_aiEnableWallAttackPromotionClass"), m_syncArchive),
       m_eMilitaryFormation(AutoVariableString("m_eMilitaryFormation"), m_syncArchive),
-      m_iDamage(AutoVariableString("m_iDamage"), m_syncArchive),
+      m_iDamage(AutoVariableString("m_iDamage"), m_syncArchive, true),
       m_iFortifyTurns(AutoVariableString("m_iFortifyTurns"), m_syncArchive),
       m_xMovesRemaining(AutoVariableString("m_xMovesRemaining"), m_syncArchive),
       m_iAttacksRemaining(AutoVariableString("m_iAttacksRemaining"), m_syncArchive),
@@ -530,8 +531,8 @@ Instance::Instance()
       m_iUpgradeDiscount(AutoVariableString("m_iUpgradeDiscount"), m_syncArchive),
       m_iDisasterCharges(AutoVariableString("m_iDisasterCharges"), m_syncArchive),
       m_iEraStrengthModifier(AutoVariableString("m_iEraStrengthModifier"), m_syncArchive),
-      m_iBarbarianTribeIndex(AutoVariableString("m_iBarbarianTribeIndex"), m_syncArchive),
-      m_eBarbarianPlayerTarget(AutoVariableString("m_eBarbarianPlayerTarget"), m_syncArchive),
+      m_iBarbarianTribeIndex(AutoVariableString("m_iBarbarianTribeIndex"), m_syncArchive, -1, false),
+      m_eBarbarianPlayerTarget(AutoVariableString("m_eBarbarianPlayerTarget"), m_syncArchive, PlayerTypes::NO_PLAYER, false),
       m_bAttackAfterMoving(AutoVariableString("m_bAttackAfterMoving"), m_syncArchive),
       m_iMoveAfterAttacking(AutoVariableString("m_iMoveAfterAttacking"), m_syncArchive),
       m_bIgnoreTerrainCost(AutoVariableString("m_bIgnoreTerrainCost"), m_syncArchive),
@@ -540,7 +541,7 @@ Instance::Instance()
       m_bCanSeeThroughFeatures(AutoVariableString("m_bCanSeeThroughFeatures"), m_syncArchive),
       m_bCanSeeThroughTerrain(AutoVariableString("m_bCanSeeThroughTerrain"), m_syncArchive),
       m_bNeedsMovementCompletion(AutoVariableString("m_bNeedsMovementCompletion"), m_syncArchive),
-      m_bEligibleToHeal(AutoVariableString("m_bEligibleToHeal"), m_syncArchive),
+      m_bEligibleToHeal(AutoVariableString("m_bEligibleToHeal"), m_syncArchive, false, true),
       m_bHasHiddenVisibility(AutoVariableString("m_bHasHiddenVisibility"), m_syncArchive),
       m_bHiddenVisibilityForfeited(AutoVariableString("m_bHiddenVisibilityForfeited"), m_syncArchive),
       m_bNeedsAttention(AutoVariableString("m_bNeedsAttention"), m_syncArchive),
@@ -559,12 +560,12 @@ Instance::Instance()
       m_kRockBand(AutoVariableString("m_kRockBand"), m_syncArchive),
       m_kTrade(AutoVariableString("m_kTrade"), m_syncArchive),
       m_kSightPlots(AutoVariableString("m_kSightPlots"), m_syncArchive),
-      m_formationID(AutoVariableString("m_formationID"), m_syncArchive, INVALID_ID, false),
+      m_formationID(AutoVariableString("m_formationID"), m_syncArchive),
       m_pkFormation(nullptr),
       m_aiPlanner(nullptr),
       m_kOperationsDisabled(AutoVariableString("m_kOperationsDisabled"), m_syncArchive),
       m_kOperations(AutoVariableString("m_kOperations"), m_syncArchive),
-      m_kHero(AutoVariableString("m_kHero"), m_syncArchive),
+      m_kHero(),
       m_ModifierObject() {
     m_kArchaeology.edit().Initialize(this);
     m_kEspionage.edit().Initialize(this);
@@ -586,7 +587,14 @@ void Instance::OnFormationIDChanged(FAutoVariableBase*) {
 }
 
 // Linux XP2 RVA 0x2c263f0
-Instance::~Instance() {}
+// Linux XP2 RVA 0x2c26a70
+Instance::~Instance() {
+    SetModifierObject(nullptr);
+    if (auto* gameEffects = Context::Globals::GetGame()->GetGameEffects()) {
+        GameEffects::Validation validation(*gameEffects);
+        validation.Check_NoUnitReferences(this);
+    }
+}
 
 // Linux XP2 RVA 0x2c27140
 int Instance::GetMaxNumAttacks() const {
@@ -1165,13 +1173,13 @@ GameCore::EraTypes Instance::GetEra() const {
     if (eEra != static_cast<GameCore::EraTypes>(-1)) return eEra;
     const GameCore::Tag::Repository* tags = Context::Globals::GetTags();
     if (tags->HasTag(pUnitInfo->GetTypeHash(), "CLASS_ALL_ERAS")) {
-        eEra = Context::Globals::GetPlayer(GetOwner()).GetEra();
-        if (eEra != static_cast<GameCore::EraTypes>(-1)) return eEra;
+        const auto& kPlayer = Context::Globals::GetPlayer(GetOwner());
+        const auto ePlayerEra = kPlayer.GetEra();
+        if (ePlayerEra != EraTypes::NO_ERA) return ePlayerEra;
     }
     const auto& eras = Definitions::GetEraDefinitions();
     int iChronologyIndex = INT_MAX;
-    for (auto it = eras.begin(); it != eras.end(); ++it) {
-        const auto* pEraInfo = *it;
+    for (const auto* pEraInfo : eras) {
         if (pEraInfo && pEraInfo->GetChronologyIndex() < iChronologyIndex) {
             iChronologyIndex = pEraInfo->GetChronologyIndex();
             eEra = static_cast<GameCore::EraTypes>(pEraInfo->GetCollectionIndex());
@@ -1469,15 +1477,19 @@ bool Instance::CanHaveAbility(GameCore::UnitAbilityTypes eAbility) const {
     const int iAbility = static_cast<int>(Types::GetIndex(eAbility));
     if (iAbility == -1) return false;
     const auto*const pkAbility = Definitions::GetUnitAbilityDefinitions().At(iAbility);
-    if (!pkAbility) return false;
-    const uint iAbilityHash = pkAbility->GetTypeHash();
-    const auto*const tags = Context::Globals::GetTags();
-    if (tags->HasTag(iAbilityHash, "CLASS_ALL_UNITS")) return true;
-    if (tags->HasTag(iAbilityHash, "CLASS_ALL_COMBAT_UNITS") &&
-        (pkDefinition->GetCombat() > 0 || pkDefinition->GetRangedCombat() > 0 || pkDefinition->GetBombard() > 0)) return true;
-    const auto typeTags = tags->GetTypeTags(pkDefinition->GetTypeName());
-    for (auto it = typeTags.begin(); it != typeTags.end(); ++it) {
-        if (tags->HasTag(iAbilityHash, *it)) return true;
+    if (pkAbility) {
+        const char* pUnitTypeName = pkDefinition->GetTypeName();
+        const uint abilityType = pkAbility->GetTypeHash();
+        const auto* const pkTags = Context::Globals::GetTags();
+        if (pkTags->HasTag(abilityType, "CLASS_ALL_UNITS")) return true;
+        if (pkTags->HasTag(abilityType, "CLASS_ALL_COMBAT_UNITS") &&
+            (pkDefinition->GetCombat() > 0 || pkDefinition->GetRangedCombat() > 0 ||
+             pkDefinition->GetBombard() > 0)) return true;
+
+        auto unitTags = pkTags->GetTypeTags(pUnitTypeName);
+        for (auto itr = unitTags.begin(); itr != unitTags.end(); ++itr) {
+            if (pkTags->HasTag(abilityType, *itr)) return true;
+        }
     }
     return false;
 }
