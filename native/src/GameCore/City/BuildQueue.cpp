@@ -19,6 +19,7 @@ const GameCore::City::Instance & BuildQueue::GetCity() const {
 #include "GameCore/Definition/DefinitionCollection.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Bonuses.hpp"
 #include "GameCore/Player/Initializer.hpp"
 #include "GameCore/Map/Functions.hpp"
 #include "GameCore/Reporting/Notification/Type.hpp"
@@ -63,6 +64,7 @@ const GameCore::City::Instance & BuildQueue::GetCity() const {
 #include "GameCore/Definition/Project_XP2.hpp"
 #include "GameCore/Definition/ProjectPrereq.hpp"
 #include "GameCore/Definition/Project_YieldConversion.hpp"
+#include "GameCore/Definition/Resource.hpp"
 #include "GameCore/Definition/Utility.hpp"
 #include "GameCore/Definition/UnitReference.hpp"
 #include "GameCore/Definition/Yield.hpp"
@@ -101,6 +103,8 @@ const GameCore::City::Instance & BuildQueue::GetCity() const {
 #include "GameCore/Rules/Economic/Shared/Instance.hpp"
 #include "GameCore/Rules/Economic/Functions.hpp"
 #include "GameCore/Rules/Economic/Instance.hpp"
+#include "GameCore/Rules/Units/Functions.hpp"
+#include "GameCore/Rules/Units/Instance.hpp"
 #include "GameCore/Rules/Cities/Functions.hpp"
 #include "GameCore/Rules/Cities/Instance.hpp"
 #include "Data/TypedVariant.hpp"
@@ -826,6 +830,108 @@ void BuildQueue::AddProgress(GameCore::FixedPoint xProgress, GameCore::FixedPoin
 // Linux XP2 RVA 0x284e390
 void BuildQueue::AddProgress(GameCore::FixedPoint xProgress) {
     AddProgress(xProgress, xProgress, true);
+}
+
+// Linux XP2 RVA 0x284f8c0
+void BuildQueue::UpdateUnitProgress(const GameCore::City::BuildQueueNode * pFront,
+    GameCore::City::BuildQueue::ProgressUpdateParameters & kParams) {
+    if (pFront->eDirective != OrderTypes::ORDER_TRAIN) return;
+
+    const auto eUnitType = pFront->GetUnitType();
+    if (eUnitType == UnitTypes::NO_UNIT) {
+        PopFront();
+        return;
+    }
+
+    auto& kPlayer = Player::Manager::GetInstance().GetPlayer(GetCity().GetOwner());
+    const bool bHasProgress = m_axUnitProgress[int(eUnitType)] > FixedPoint(0);
+    const auto eMilitaryFormation = pFront->GetMilitaryFormationType();
+    if (CanTrain(eUnitType, false, nullptr, eMilitaryFormation, false, true)) {
+        const auto iOverallBonus = Player::Bonuses::Get(kPlayer).GetTotalBonus(
+            GovernmentBonusTypes::GOVERNMENTBONUS_OVERALL_PRODUCTION);
+        const auto iUnitBonus = Player::Bonuses::Get(kPlayer).GetTotalBonus(
+            GovernmentBonusTypes::GOVERNMENTBONUS_UNIT_PRODUCTION);
+        const FixedPoint xGovernmentBonus(1.0f + float(iOverallBonus + iUnitBonus) * 0.01f);
+        kParams.xTotalBonuses *= GetUnitProductionMultiplier(eUnitType) * xGovernmentBonus;
+
+        const GameCore::Definition::UnitReference pUnitInfo =
+            Definitions::GetUnitDefinitions().At(uint(eUnitType));
+        if (kPlayer.IsMajor() && !bHasProgress && !CanIgnoreStrategicResourceRequirements() && pUnitInfo) {
+            const auto* pResourceInfo = pUnitInfo->GetStrategicResourceReference();
+            if (pResourceInfo) {
+                auto& kPlayerResources = kPlayer.EditResources();
+                const int iRequiredResourceAmount = GetUnitResourceCost(eUnitType, eMilitaryFormation);
+                kPlayerResources.ChangeReservedResourceAmount(
+                    ResourceTypes(pResourceInfo->GetCollectionIndex()), -iRequiredResourceAmount);
+                kPlayerResources.ChangeResourceAmount(ResourceTypes(pResourceInfo->GetCollectionIndex()),
+                    ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, -iRequiredResourceAmount);
+                Game::Climate::Manager::Edit().ConsumeResource(kPlayer.GetID(),
+                    ResourceTypes(pResourceInfo->GetCollectionIndex()), iRequiredResourceAmount, ResourceUsageType(3));
+            }
+        }
+
+        kParams.xProgress *= kParams.xTotalBonuses;
+        m_axUnitProgress[int(eUnitType)] += kParams.xProgress;
+        if (pUnitInfo) kParams.itemBeingBuilt = pUnitInfo->GetUnitType();
+        kParams.xCurrentProgress = m_axUnitProgress[int(eUnitType)];
+        Reporting::Event::Send(Reporting::Event::Type(0x4d2a6519, 0x15d11e18),
+            GetCity().GetComponentID(), int(eUnitType), int(eMilitaryFormation));
+        return;
+    }
+
+    const FixedPoint xCarryoverProgress = m_axUnitProgress[int(eUnitType)];
+    const GameCore::Definition::UnitReference kUnitRef =
+        Definitions::GetUnitDefinitions().At(uint(eUnitType));
+    const auto eUpgradeUnit = Rules::Units::Get().GetAvailableUpgrade(kUnitRef, &kPlayer);
+    if (eUpgradeUnit == UnitTypes::NO_UNIT) {
+        PopFront();
+        return;
+    }
+
+    const auto iOverallBonus = Player::Bonuses::Get(kPlayer).GetTotalBonus(
+        GovernmentBonusTypes::GOVERNMENTBONUS_OVERALL_PRODUCTION);
+    const auto iUnitBonus = Player::Bonuses::Get(kPlayer).GetTotalBonus(
+        GovernmentBonusTypes::GOVERNMENTBONUS_UNIT_PRODUCTION);
+    const FixedPoint xGovernmentBonus(1.0f + float(iOverallBonus + iUnitBonus) * 0.01f);
+    kParams.xTotalBonuses *= GetUnitProductionMultiplier(eUpgradeUnit) * xGovernmentBonus;
+    kParams.xProgress *= kParams.xTotalBonuses;
+    kParams.xProgress += xCarryoverProgress;
+    if (!CanTrain(eUpgradeUnit, false, nullptr, eMilitaryFormation, false, false)) return;
+
+    PopFront();
+    Operations::Request kRequest;
+    Operations::Build::MakeRequest(eUpgradeUnit, eMilitaryFormation, &kRequest);
+    kRequest.eInsertMode = Operations::Request::PREPEND;
+    Add(kRequest);
+    m_axUnitProgress[int(eUpgradeUnit)] = kParams.xProgress;
+    m_axUnitProgress[int(eUnitType)] -= kParams.xProgress;
+
+    if (kPlayer.IsMajor() && kParams.xProgress > FixedPoint(0) &&
+        !CanIgnoreStrategicResourceRequirements()) {
+        const GameCore::Definition::UnitReference pUnitInfo =
+            Definitions::GetUnitDefinitions().At(uint(eUpgradeUnit));
+        if (pUnitInfo) {
+            const auto* pResourceInfo = pUnitInfo->GetStrategicResourceReference();
+            if (pResourceInfo) {
+                auto& kPlayerResources = kPlayer.EditResources();
+                const int iRequiredResourceAmount = GetUnitResourceCost(eUpgradeUnit, eMilitaryFormation);
+                kPlayerResources.ChangeReservedResourceAmount(
+                    ResourceTypes(pResourceInfo->GetCollectionIndex()), -iRequiredResourceAmount);
+                kPlayerResources.ChangeResourceAmount(ResourceTypes(pResourceInfo->GetCollectionIndex()),
+                    ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, -iRequiredResourceAmount);
+                Game::Climate::Manager::Edit().ConsumeResource(kPlayer.GetID(),
+                    ResourceTypes(pResourceInfo->GetCollectionIndex()),
+                    iRequiredResourceAmount, ResourceUsageType(3));
+            }
+        }
+    }
+
+    const GameCore::Definition::UnitReference pUnitInfo =
+        Definitions::GetUnitDefinitions().At(uint(eUpgradeUnit));
+    if (pUnitInfo) kParams.itemBeingBuilt = pUnitInfo->GetUnitType();
+    kParams.xCurrentProgress = m_axUnitProgress[int(eUpgradeUnit)];
+    Reporting::Event::Send(Reporting::Event::Type(0x4d2a6519, 0x15d11e18),
+        GetCity().GetComponentID(), int(eUpgradeUnit), int(eMilitaryFormation));
 }
 
 // Linux XP2 RVA 0x2850fc0
