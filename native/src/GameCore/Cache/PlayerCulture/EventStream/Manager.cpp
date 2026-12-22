@@ -1,3 +1,5 @@
+#include "Platform/Memory.hpp"
+#include "GameCore/Cache/Dispatcher.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Events/CacheEventStreamID.hpp"
 #include "GameCore/Interfaces/IEngineUtility1.hpp"
@@ -14,6 +16,15 @@
 #include "GameCore/Player/Instance.hpp"
 
 namespace GameCore::Cache::PlayerCulture::EventStream {
+
+// Linux XP2 RVA 0x27cbd50
+void Manager::Initialize() {
+    Dispatcher::Register(new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Cache/Cache_Player_Culture_EventStream.cpp",
+        32, 51, 0) Manager);
+    Dispatcher::RegisterEntryType("PLAYER_CULTURE");
+    RegisterEvents();
+}
 
 // Linux XP2 RVA 0x27cc3f0
 const char * Manager::GetName() const {

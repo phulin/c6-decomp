@@ -1,3 +1,5 @@
+#include "Platform/Memory.hpp"
+#include "GameCore/Cache/Dispatcher.hpp"
 #include "GameCore/Cache/GameHistoryManager/EventStream/Manager.hpp"
 #include "Data/TypedVariantMap.hpp"
 #include "GameCore/Events/CacheEventData.hpp"
@@ -5,6 +7,16 @@
 #include "GameCore/Game/Instance.hpp"
 
 namespace GameCore::Cache::GameHistoryManager::EventStream {
+
+// Linux XP2 RVA 0x275f9b0
+void Manager::Initialize() {
+    Dispatcher::Register(new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Cache/Cache_Game_History_Manager_EventStream.cpp",
+        35, 51, 0) Manager);
+    Dispatcher::RegisterEntryType("GAME_HISTORY_REBUILD");
+    Dispatcher::RegisterEntryType("GAME_HISTORY_MOMENT");
+    RegisterEvents();
+}
 
 // Linux XP2 RVA 0x275fa90
 const char * Manager::GetName() const {

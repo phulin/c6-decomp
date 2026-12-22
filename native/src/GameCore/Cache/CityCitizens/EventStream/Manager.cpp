@@ -1,3 +1,5 @@
+#include "Platform/Memory.hpp"
+#include "GameCore/Cache/Dispatcher.hpp"
 #include "GameCore/Cache/CityCitizens/EventStream/Manager.hpp"
 #include "Data/TypedVariantMap.hpp"
 #include "GameCore/Cache/City/EventStream/Manager.hpp"
@@ -13,6 +15,15 @@
 #include "GameCore/Player/ComponentID.hpp"
 
 namespace GameCore::Cache::CityCitizens::EventStream {
+
+// Linux XP2 RVA 0x2710770
+void Manager::Initialize() {
+    Dispatcher::Register(new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Cache/Cache_City_Citizens_EventStream.cpp",
+        30, 51, 0) Manager);
+    Dispatcher::RegisterEntryType("CITY_CITIZENS");
+    RegisterEvents();
+}
 
 // Linux XP2 RVA 0x2710870
 const char * Manager::GetName() const {
