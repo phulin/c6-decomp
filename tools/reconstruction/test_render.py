@@ -30,6 +30,10 @@ class RenderTest(unittest.TestCase):
     def test_deal_manager_assigns_players_and_id(self):
         self.assertIn("friend class Manager;", self.draw(record("GameCore::Diplomacy::Deal::Instance")))
 
+    def test_route_builder_updates_trade_paths(self):
+        self.assertIn("friend class GameCore::Map::Route::Builder;",
+                      self.draw(record("GameCore::Trade::Manager")))
+
     def test_make_trade_route_edits_graph(self):
         self.assertIn("friend class GameCore::Unit::Operations::MakeTradeRoute;",
                       self.draw(record("GameCore::Trade::Manager")))
