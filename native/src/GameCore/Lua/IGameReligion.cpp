@@ -140,4 +140,14 @@ int32 IGameReligion::lAddBeliefHash(lua_State* L) {
     return 0;
 }
 
+// Linux XP2 RVA 0x2cbf0e0
+int32 IGameReligion::lFoundPantheonHash(lua_State* L) {
+    auto* game = GetInstance(L, 1, true);
+    const auto player = PlayerTypes(lua_tointeger(L, 2));
+    const auto key = unsigned(lua_tointeger(L, 3));
+    const auto belief = Definitions::GetBeliefDefinitions().Find(key)->GetCollectionIndex();
+    if (belief != UINT32_MAX) game->FoundPantheon(player, BeliefTypes(belief));
+    return 0;
+}
+
 } // namespace GameCore::Lua
