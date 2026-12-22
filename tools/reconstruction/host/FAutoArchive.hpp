@@ -42,6 +42,7 @@ public:
     void clearDelta();
     void reset();
     void SetID(std::uint64_t);
+    void SetDebugFullPayloadDeltaUnion(bool);
     void SetDeltaDesyncCallback(FAutoVariableBase*, desyncCallbackFunction);
 
 private:
