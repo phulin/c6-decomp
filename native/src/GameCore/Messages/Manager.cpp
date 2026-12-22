@@ -14,6 +14,8 @@
 #include "GameCore/Messages/CityCommand.hpp"
 #include "GameCore/Messages/PlayerOperation.hpp"
 #include "GameCore/Messages/CivicsCommand.hpp"
+#include "GameCore/PlayerCulture/Reflection/SlotValuePair.hpp"
+#include "Types/Vector.inl"
 #include "GameCore/Messages/DiplomacyStatement.hpp"
 #include "GameCore/Messages/DiplomacySession.hpp"
 #include "GameCore/Messages/DiplomacyAction.hpp"
