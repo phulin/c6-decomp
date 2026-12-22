@@ -2,6 +2,12 @@
 #include "FAutoArchiveClassContainer.inl"
 #include "GameCore/ParentPtr.inl"
 #include "GameCore/Player/Quests.hpp"
+
+// Linux XP2 RVA 0x2b5cdb0
+const GameCore::Player::Instance & GameCore::Player::Quests::GetPlayer() const {
+    return *m_pPlayer;
+}
+
 #include "AutoVariable/Functions.hpp"
 #include "AutoVariableString.hpp"
 #include "GameCore/Player/Influence.hpp"
@@ -51,11 +57,6 @@ Quests::Quests()
 // Linux XP2 RVA 0x2b5cd30
 void Quests::Uninitialize() {
     m_syncArchive.SetID(UINT32_MAX);
-}
-
-// Linux XP2 RVA 0x2b5cdb0
-const GameCore::Player::Instance & Quests::GetPlayer() const {
-    return *m_pPlayer;
 }
 
 // Linux XP2 RVA 0x2b5cd50
