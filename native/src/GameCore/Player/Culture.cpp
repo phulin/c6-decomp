@@ -68,6 +68,7 @@ GameCore::Player::Instance & Culture::EditPlayer() {
 #include "GameCore/Player/PreviousGovernmentPolicySort.hpp"
 #include "GameCore/Player/GovernmentTypeSlotModifier.hpp"
 #include "GameCore/Player/Influence.hpp"
+#include "GameCore/Player/GreatPeoplePoints.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Signals.hpp"
 #include "GameCore/Player/Processor.hpp"
@@ -122,6 +123,7 @@ GameCore::Player::Instance & Culture::EditPlayer() {
 
 AutoVariableString& operator<<(AutoVariableString& value, const GameCore::PlayerTypes& player);
 namespace GameCore::AI { extern AiEvent AI_EVENT_GAIN_CIVIC; }
+namespace GameCore { extern YieldTypes YIELD_CULTURE; }
 
 namespace GameCore::Player {
 
@@ -579,6 +581,60 @@ void Culture::ChangeOtherGovernmentIntoleranceMultiplier(int iDelta) {
 void Culture::ChangeTourismNationalParksModifier(int iModifier) {
     const FixedPoint delta(iModifier);
     m_xTourismNationalParksModifier += delta;
+}
+
+// Linux XP2 RVA 0x2a736e0
+GameAttribute Culture::CalculateCultureYield(bool bIncludeSteps) const {
+    GameAttribute cultureYield(bIncludeSteps, GameCore::FixedPoint(0), GameCore::FixedPoint(0));
+    if (IsInAnarchy()) {
+        cultureYield.Base().AddStep("LOC_PLAYER_YIELD_CULTURE_FROM_ANARCHY");
+        return cultureYield;
+    }
+
+    const GameCore::Player::Cities& kPlayerCities = GetPlayer().GetCities();
+    if (kPlayerCities.GetCount() != 0) {
+        TrackedValue fromCities(bIncludeSteps, GameCore::FixedPoint(0));
+        decltype(kPlayerCities.Begin()) cityIt;
+        cityIt = kPlayerCities.Begin();
+        for (; cityIt != kPlayerCities.End(); cityIt++) {
+            const GameCore::City::Instance& kCity = *cityIt;
+            fromCities.AddStep(kCity.GetYield(GameCore::YIELD_CULTURE),
+                "LOC_PLAYER_YIELD_CULTURE_FROM_CITY", kCity.GetName());
+        }
+        cultureYield.Base().AddStep(std::move(fromCities),
+            "LOC_PLAYER_YIELD_CULTURE_FROM_CITIES");
+    }
+
+    cultureYield.Base().AddStep(GetPlayer().GetReligion().GetYieldFromBeliefs(GameCore::YIELD_CULTURE),
+        "LOC_PLAYER_YIELD_CULTURE_FROM_BELIEFS");
+    cultureYield.Base().AddStep(GetPlayer().GetInfluence().GetYieldFromGivenTokens(GameCore::YIELD_CULTURE),
+        "LOC_PLAYER_YIELD_CULTURE_FROM_TOKENS");
+    cultureYield.Base().AddStep(GetPlayer().GetInfluence().GetYieldFromTributaries(GameCore::YIELD_CULTURE),
+        "LOC_PLAYER_YIELD_CULTURE_FROM_TRIBUTARIES");
+    cultureYield.Base().AddStep(GameCore::FixedPoint(
+        GetPlayer().GetDiplomacy().CalculateYieldPerDelegation(GameCore::YIELD_CULTURE)),
+        "LOC_PLAYER_YIELD_DELEGATIONS");
+    cultureYield.Base().AddStep(GameCore::FixedPoint(
+        GetPlayer().GetDiplomacy().CalculateYieldPerEmbassy(GameCore::YIELD_CULTURE)),
+        "LOC_PLAYER_YIELD_EMBASSIES");
+    cultureYield.Base().AddStep(GetCultureRateChange(),
+        "LOC_PLAYER_YIELD_CULTURE_FROM_OTHER");
+
+    cultureYield.Modifier().AddStep(
+        GetPlayer().GetInfluence().GetYieldModifierFromTributaries(GameCore::YIELD_CULTURE),
+        "LOC_PLAYER_YIELD_CULTURE_MODIFIER_FROM_TRIBUTARIES");
+    cultureYield.Modifier().AddStep(
+        GetPlayer().GetGreatPeoplePoints().GetYieldModifierFromEarnedGreatPeople(GameCore::YIELD_CULTURE),
+        "LOC_PLAYER_YIELD_CULTURE_MODIFIER_FROM_EARNED_GREAT_PEOPLE");
+    if (cultureYield.Value() != GameCore::FixedPoint(0)) {
+        const GameCore::FixedPoint allianceCulture =
+            GetPlayer().GetDiplomacy().GetCultureFromAlliances();
+        const GameCore::FixedPoint allianceModifier = GameCore::FixedPoint(100) * allianceCulture
+            / cultureYield.Value();
+        cultureYield.Modifier().AddStep(allianceModifier,
+            "LOC_PLAYER_YIELD_CULTURE_FROM_ALLIANCES");
+    }
+    return cultureYield;
 }
 
 // Linux XP2 RVA 0x2a723d0
