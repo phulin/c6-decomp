@@ -479,14 +479,12 @@ bool Diplomacy::IsDiplomaticActionValidIgnoringNotifications(GameCore::AI::Diplo
 bool Diplomacy::HasPendingNotificationForAction(GameCore::AI::DiplomaticActions action,
                                                 GameCore::PlayerTypes eTargetPlayer) const {
     const unsigned int actionHash = Types::GetHash(action);
-    bool pending = HasPendingNotificationForAction(action, GetPlayer().GetID(), eTargetPlayer);
+    const bool pending = HasPendingNotificationForAction(action, GetPlayer().GetID(), eTargetPlayer);
     if (actionHash == static_cast<unsigned int>(AI::DiplomaticActions::DIPLOACTION_VIEW_DEMAND_TRIBUTE) ||
         actionHash == static_cast<unsigned int>(AI::DiplomaticActions::DIPLOACTION_VIEW_TRADE)) {
-        if (pending) pending = HasPendingNotificationForAction(action, eTargetPlayer, GetPlayer().GetID());
-    } else if (!pending) {
-        pending = HasPendingNotificationForAction(action, eTargetPlayer, GetPlayer().GetID());
+        return pending && HasPendingNotificationForAction(action, eTargetPlayer, GetPlayer().GetID());
     }
-    return pending;
+    return pending || HasPendingNotificationForAction(action, eTargetPlayer, GetPlayer().GetID());
 }
 
 // Linux XP2 RVA 0x2aa9280
@@ -1542,6 +1540,35 @@ void Diplomacy::OnPlayerDestroyed(GameCore::Player::Instance* player) {
     ClearPromiseData(player->GetID());
     ClearLastPromiseData(player->GetID());
     ClearIncursionData(player->GetID());
+}
+
+// Linux XP2 RVA 0x2aa1980
+void Diplomacy::OnPlayersMet(GameCore::Player::Instance* player1,
+                             GameCore::Player::Instance* player2) {
+    const GameCore::Player::Instance* thisPlayer = m_pPlayer.get();
+    if (!player2 || thisPlayer != player1) return;
+
+    m_iEraPlayerMet.edit()[static_cast<long>(player2->GetID())] =
+        static_cast<int>(m_pPlayer->GetEras().GetEra());
+    player2->EditDiplomacy().m_iEraPlayerMet.edit()[static_cast<long>(m_pPlayer->GetID())] =
+        static_cast<int>(player2->GetEras().GetEra());
+}
+
+// Linux XP2 RVA 0x2aabe60
+void Diplomacy::SetHasCityConvertedBy(GameCore::PlayerTypes player, bool value,
+                                      const GameCore::City::Instance& city) {
+    m_bConvertedCity.edit()[static_cast<long>(player)] = value;
+
+    auto& convertedSignal = Context::Globals::GetGame()->GetSignals().OnCityConverted;
+    GameCore::Player::Instance* otherPlayer = &Context::Globals::GetPlayer(player);
+    GameCore::Player::Instance* thisPlayer = m_pPlayer.edit();
+    convertedSignal.Dispatch(otherPlayer, thisPlayer, city);
+
+    const int currentTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+    if (value) {
+        AddIncursionData(player, PromiseTypes::PROMISE_DONT_CONVERT_MY_CITIES, currentTurn);
+        UpdatePromise(player, PromiseTypes::PROMISE_DONT_CONVERT_MY_CITIES);
+    }
 }
 
 // Linux XP2 RVA 0x2aa1b90
