@@ -64,6 +64,10 @@ class RenderTest(unittest.TestCase):
         self.assertIn("friend class GameCore::Map::Terrain::Builder;",
                       self.draw(record("GameCore::Map::Instance")))
 
+    def test_clans_can_initialize_a_converted_city_state(self):
+        self.assertIn("friend class GameCore::Barbarian::ClansManager;",
+                      self.draw(record("GameCore::Player::Instance")))
+
     def test_initializer_can_start_player_systems(self):
         self.assertIn("friend class GameCore::Game::Initializer;",
                       self.draw(record("GameCore::Player::Instance")))
