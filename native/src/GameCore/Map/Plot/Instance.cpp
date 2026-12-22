@@ -940,7 +940,7 @@ bool Instance::IsFreshWater() const {
 } // namespace GameCore::Map::Plot
 
 namespace GameCore::Map {
-static Data::TypedVariantMap ms_kEmptyMap;
+extern Data::TypedVariantMap ms_kEmptyMap;
 }
 
 namespace GameCore::Map::Plot {

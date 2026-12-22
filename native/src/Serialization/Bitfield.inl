@@ -41,7 +41,7 @@ void Bitfield<BITS>::Read(IStream& stream, uint bitsToRead) {
     const unsigned bytes = (bitsToRead + BITS_PER_BYTE - 1) / BITS_PER_BYTE;
     for (unsigned i = 0; i < bytes; ++i) {
         uchar byte;
-        stream >> byte;
+        stream.operator>>(byte);
         if (i < BYTE_COUNT) m_kBits[i] = byte;
     }
     m_uiCount = 0;
@@ -50,7 +50,7 @@ void Bitfield<BITS>::Read(IStream& stream, uint bitsToRead) {
 // Linux XP2 RVA 0x2bcab50
 template<unsigned BITS>
 void Bitfield<BITS>::Write(OStream& stream) {
-    for (unsigned i = 0; i < BYTE_COUNT; ++i) stream << m_kBits[i];
+    for (unsigned i = 0; i < BYTE_COUNT; ++i) stream.operator<<(m_kBits[i]);
 }
 
 } // namespace Serialization
