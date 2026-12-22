@@ -58,6 +58,7 @@ class RenderTest(unittest.TestCase):
     def test_area_builder_can_assign_plot_area(self):
         body = self.draw(record("GameCore::Map::Plot::Instance"))
         self.assertIn("friend class GameCore::Map::Area::Builder;", body)
+        self.assertIn("friend class GameCore::Map::Route::Builder;", body)
         self.assertNotIn("Area::Builder", self.draw(record("Other::Plot::Instance")))
 
     def test_culture_cache_access_and_civics_command_type(self):
