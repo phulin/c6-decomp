@@ -159,11 +159,10 @@ bool Airlift::CanStart(const GameCore::Unit::Instance* pkUnit, const Command& kR
             // Linux XP2 RVA 0x2d7e000
             map->IterateNeighbors(district->GetLocation(), 1,
                 [pkUnit, &targetPlots, locationLayer](const GameCore::Map::Plot::Instance* plot) {
-                    const GameCore::PlotCoord location(plot->GetLocation());
                     if (GameCore::Unit::Placement::IsValidLocation(
-                            pkUnit, location, 5, nullptr, 0x7fffffff, {}) != 1) return;
+                            pkUnit, plot->GetLocation(), 5, nullptr, 0x7fffffff, {}) != 1) return;
                     const auto& unitContainer = Context::Globals::GetMap()->GetUnits();
-                    const auto& units = unitContainer.GetUnits(location, locationLayer);
+                    const auto& units = unitContainer.GetUnits(plot->GetLocation(), locationLayer);
                     const auto count = GameCore::Unit::Placement::GetFriendlyUnitsOfTypeCount(
                         pkUnit->GetFormation(), units, false);
                     if (count >= Context::Globals::GetParameters()->PLOT_UNIT_LIMIT()) return;
@@ -184,11 +183,10 @@ bool Airlift::CanStart(const GameCore::Unit::Instance* pkUnit, const Command& kR
                 // Linux XP2 RVA 0x2d7e1d0
                 map->IterateNeighbors(plot->GetLocation(), 1,
                     [pkUnit, &targetPlots, locationLayer](const GameCore::Map::Plot::Instance* neighbor) {
-                        const GameCore::PlotCoord location(neighbor->GetLocation());
                         if (GameCore::Unit::Placement::IsValidLocation(
-                                pkUnit, location, 5, nullptr, 0x7fffffff, {}) != 1) return;
+                                pkUnit, neighbor->GetLocation(), 5, nullptr, 0x7fffffff, {}) != 1) return;
                         const auto& unitContainer = Context::Globals::GetMap()->GetUnits();
-                        const auto& units = unitContainer.GetUnits(location, locationLayer);
+                        const auto& units = unitContainer.GetUnits(neighbor->GetLocation(), locationLayer);
                         const auto count = GameCore::Unit::Placement::GetFriendlyUnitsOfTypeCount(
                             pkUnit->GetFormation(), units, false);
                         if (count >= Context::Globals::GetParameters()->PLOT_UNIT_LIMIT()) return;
