@@ -106,7 +106,245 @@
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 
+#include "GameCore/AI/BehaviorTree/NodeTypes.hpp"
+#include "GameCore/IndexList.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+
 namespace GameCore::AI::BehaviorTree {
+
+bool BehaviorTree::s_UpdateFunctionsInitialized;
+decltype(BehaviorTree::s_SelectorUpdateFunctions) BehaviorTree::s_SelectorUpdateFunctions;
+decltype(BehaviorTree::s_DecoratorUpdateFunctions) BehaviorTree::s_DecoratorUpdateFunctions;
+decltype(BehaviorTree::s_SelectorParentFunctions) BehaviorTree::s_SelectorParentFunctions;
+decltype(BehaviorTree::s_LeafUpdateFunctions) BehaviorTree::s_LeafUpdateFunctions;
+decltype(BehaviorTree::s_DecisionUpdateFunctions) BehaviorTree::s_DecisionUpdateFunctions;
+decltype(BehaviorTree::s_ExecuteFunctions) BehaviorTree::s_ExecuteFunctions;
+decltype(BehaviorTree::s_NextIndexFunctions) BehaviorTree::s_NextIndexFunctions;
+decltype(BehaviorTree::s_LogFunctions) BehaviorTree::s_LogFunctions;
+
+// Linux XP2 RVA 0x26b4600
+void BehaviorTree::InitializeUpdateFunctions() {
+    s_UpdateFunctionsInitialized = true;
+    s_SelectorUpdateFunctions.Reset(nullptr);
+    s_DecoratorUpdateFunctions.Reset(nullptr);
+    s_SelectorParentFunctions.Reset(nullptr);
+    s_LeafUpdateFunctions.Reset(nullptr);
+    s_DecisionUpdateFunctions.Reset(nullptr);
+    s_ExecuteFunctions.Reset(nullptr);
+    s_NextIndexFunctions.Reset(nullptr);
+    s_LogFunctions.Reset(nullptr);
+
+    s_SelectorUpdateFunctions[NT_CONCURRENT] = &ConcurrentNode::Update;
+    s_SelectorUpdateFunctions[NT_PRIORITY] = &PriorityNode::Update;
+    s_SelectorUpdateFunctions[NT_SEQUENCE] = &SequenceNode::Update;
+
+    s_DecoratorUpdateFunctions[NT_CONTRACT_DECORATOR] = &ContractManagerDecorator::Update;
+    s_DecoratorUpdateFunctions[NT_DIFFICULTY_DECORATOR] = &DifficultyDecorator::Update;
+    s_DecoratorUpdateFunctions[NT_NOT] = &NotNode::Update;
+    s_DecoratorUpdateFunctions[NT_INTERVAL_DECORATOR] = &IntervalDecorator::Update;
+    s_DecoratorUpdateFunctions[NT_PLAYER_ABILITY_DECORATOR] = &HasPlayerAbilityDecorator::Update;
+    s_DecoratorUpdateFunctions[NT_TURNLIMIT_DECORATOR] = &TurnLimitDecorator::Update;
+    s_DecoratorUpdateFunctions[NT_NAVAL_CHOOSE_TARGET] = &NavalChooseTargetDecorator::Update;
+
+    s_SelectorParentFunctions[NT_CONCURRENT] = &ConcurrentNode::ParentUpdate;
+    s_SelectorParentFunctions[NT_PRIORITY] = &PriorityNode::ParentUpdate;
+    s_SelectorParentFunctions[NT_SEQUENCE] = &SequenceNode::ParentUpdate;
+    s_SelectorParentFunctions[NT_CONTRACT_DECORATOR] = &ContractManagerDecorator::ParentUpdate;
+    s_SelectorParentFunctions[NT_DIFFICULTY_DECORATOR] = &DifficultyDecorator::ParentUpdate;
+    s_SelectorParentFunctions[NT_NOT] = &NotNode::ParentUpdate;
+    s_SelectorParentFunctions[NT_INTERVAL_DECORATOR] = &IntervalDecorator::ParentUpdate;
+    s_SelectorParentFunctions[NT_PLAYER_ABILITY_DECORATOR] = &HasPlayerAbilityDecorator::ParentUpdate;
+    s_SelectorParentFunctions[NT_TURNLIMIT_DECORATOR] = &TurnLimitDecorator::ParentUpdate;
+    s_SelectorParentFunctions[NT_NAVAL_CHOOSE_TARGET] = &NavalChooseTargetDecorator::ParentUpdate;
+
+    s_LeafUpdateFunctions[NT_ADDGOALTECH] = &AddGoalTechNode::Update;
+    s_LeafUpdateFunctions[NT_ARCHAEOLOGIST_DIG] = &ArcheologistDigNode::Update;
+    s_LeafUpdateFunctions[NT_ARCHAEOLOGIST_DONATE] = &ArchaeologistDonateNode::Update;
+    s_LeafUpdateFunctions[NT_BARBARIAN_SPAWN] = &BarbarianSpawnRateNode::Update;
+    s_LeafUpdateFunctions[NT_BUILDIMPROVEMENT] = &BuildImprovementNode::Update;
+    s_LeafUpdateFunctions[NT_BUILDMILITARYIMPROVEMENT] = &BuildMilitaryImprovementNode::Update;
+    s_LeafUpdateFunctions[NT_BUILDPRODUCTION] = &BuildProductionNode::Update;
+    s_LeafUpdateFunctions[NT_BUILD_FROM_CITY] = &BuildFromCityNode::Update;
+    s_LeafUpdateFunctions[NT_CITY_ATTACK_UNITS] = &CityAttackUnitsNode::Update;
+    s_LeafUpdateFunctions[NT_CLEAR_PLOT] = &ClearPlotNode::Update;
+    s_LeafUpdateFunctions[NT_DIPLOMACY] = &OperationDiplomacy::Update;
+    s_LeafUpdateFunctions[NT_LAUNCH_INQUISITION] = &LaunchInquisitionNode::Update;
+    s_LeafUpdateFunctions[NT_MAKE_FORMATION] = &MakeFormationNode::Update;
+    s_LeafUpdateFunctions[NT_OPERATION_MILITARY_FORMATION] = &OperationMakeFormation::Update;
+    s_LeafUpdateFunctions[NT_USE_SCRIPTED_COMMAND] = &UseScriptedCommand::Update;
+    s_LeafUpdateFunctions[NT_MOVEUNIT] = &MoveUnitNode::Update;
+    s_LeafUpdateFunctions[NT_NAVAL_PATROL] = &NavalPatrolNode::Update;
+    s_LeafUpdateFunctions[NT_NAVAL_PILLAGE] = &NavalPillageNode::Update;
+    s_LeafUpdateFunctions[NT_NOTIFY_OWNER] = &NotifyOwnerNode::Update;
+    s_LeafUpdateFunctions[NT_SETTLE_ACTION] = &SettleActionNode::Update;
+    s_LeafUpdateFunctions[NT_OPERATION_MOVE] = &OperationMoveNode::Update;
+    s_LeafUpdateFunctions[NT_OPERATION_ATTACK] = &OperationAttackTarget::Update;
+    s_LeafUpdateFunctions[NT_OPERATION_CHANGE_TARGET] = &OperationChangeTarget::Update;
+    s_LeafUpdateFunctions[NT_OPERATION_AIR_ATTACK] = &OperationAirstrikeCityNode::Update;
+    s_LeafUpdateFunctions[NT_OPERATION_CITY_ATTACK] = &OperationAttackCityNode::Update;
+    s_LeafUpdateFunctions[NT_OPERATION_GARRISON_CITY] = &OperationGarrisonCityNode::Update;
+    s_LeafUpdateFunctions[NT_OPERATION_LAUNCH_NUKES] = &LaunchNukesNode::Update;
+    s_LeafUpdateFunctions[NT_OPERATION_NAVAL_ESCORT] = &OperationNavalEscort::Update;
+    s_LeafUpdateFunctions[NT_OPERATION_PILLAGE] = &OperationPillageCityNode::Update;
+    s_LeafUpdateFunctions[NT_OPERATION_PROTECT] = &OperationProtectUnits::Update;
+    s_LeafUpdateFunctions[NT_OPERATION_SIEGE_CITY] = &OperationSiegeCityNode::Update;
+    s_LeafUpdateFunctions[NT_OPERATION_MOVE_ATTACK] = &OperationAttackUnits::Update;
+    s_LeafUpdateFunctions[NT_PROTECT_UNIT] = &ProtectUnitNode::Update;
+    s_LeafUpdateFunctions[NT_PURCHASE_PLOT] = &PurchasePlotNode::Update;
+    s_LeafUpdateFunctions[NT_SPY_DO_OPERATION] = &SpyDoOperationNode::Update;
+    s_LeafUpdateFunctions[NT_SPY_MOVE_TO_CITY] = &SpyMoveToCityNode::Update;
+    s_LeafUpdateFunctions[NT_UPGRADE_UNITS] = &UpgradeUnitsNode::Update;
+    s_LeafUpdateFunctions[NT_USE_GREAT_PERSON] = &UseGreatPersonNode::Update;
+
+    s_DecisionUpdateFunctions[NT_BARBARIAN_RAID] = &BarbarianRaidingScoreNode::Update;
+    s_DecisionUpdateFunctions[NT_BARBARIAN_RECRUIT] = &BarbarianRecruitNode::Update;
+    s_DecisionUpdateFunctions[NT_CANCEL_CONTRACT] = &CancelContractNode::Update;
+    s_DecisionUpdateFunctions[NT_CHECK_PLOT] = &CheckPlotNode::Update;
+    s_DecisionUpdateFunctions[NT_CHOOSE_CITY] = &ChooseCityForBuildingNode::Update;
+    s_DecisionUpdateFunctions[NT_CHOOSE_IMPROVEMENT] = &ChooseImprovementNode::Update;
+    s_DecisionUpdateFunctions[NT_CITY_THREATENED] = &IsCityThreatenedNode::Update;
+    s_DecisionUpdateFunctions[NT_CITY_CAN_ALPHA] = &CanAlphaStrikeCityNode::Update;
+    s_DecisionUpdateFunctions[NT_CITY_BUILD_RAILROAD] = &ChooseRailroadTarget::Update;
+    s_DecisionUpdateFunctions[NT_DECODE_TRIGGER] = &DecodeTriggerNode::Update;
+    s_DecisionUpdateFunctions[NT_FIND_TARGETS] = &FindTargetsNode::Update;
+    s_DecisionUpdateFunctions[NT_HAS_VALID_TARGET] = &HasValidTargetNode::Update;
+    s_DecisionUpdateFunctions[NT_FINDUNIT] = &FindAvailableUnitNode::Update;
+    s_DecisionUpdateFunctions[NT_HAS_GREAT_PERSON] = &HasGreatPersonNode::Update;
+    s_DecisionUpdateFunctions[NT_HAS_INQUISITION] = &HasInquisitionNode::Update;
+    s_DecisionUpdateFunctions[NT_IS_AT_WAR] = &IsAtWarNode::Update;
+    s_DecisionUpdateFunctions[NT_IS_NEAR_FALLOUT] = &IsNearFalloutNode::Update;
+    s_DecisionUpdateFunctions[NT_LOCK_UNITS] = &LockUnitsNode::Update;
+    s_DecisionUpdateFunctions[NT_LUA_SCRIPT] = &LuaScriptNode::Update;
+    s_DecisionUpdateFunctions[NT_OPERATION_IS_READY] = &OperationIsReadyNode::Update;
+    s_DecisionUpdateFunctions[NT_RECRUIT_UNITS] = &RecruitUnitsNode::Update;
+    s_DecisionUpdateFunctions[NT_RESERVE_PLOT] = &ReservePlotNode::Update;
+    s_DecisionUpdateFunctions[NT_RUNTREE] = &RunBehaviorTreeNode::Update;
+    s_DecisionUpdateFunctions[NT_SPY_CHOOSE_MISSION] = &SpyChooseMissionNode::Update;
+    s_DecisionUpdateFunctions[NT_WILL_USE_NUKES] = &WillUseNukesNode::Update;
+
+    s_ExecuteFunctions[NT_ADDGOALTECH] = &AddGoalTechNode::Execute;
+    s_ExecuteFunctions[NT_ARCHAEOLOGIST_DIG] = &ArcheologistDigNode::Execute;
+    s_ExecuteFunctions[NT_ARCHAEOLOGIST_DONATE] = &ArchaeologistDonateNode::Execute;
+    s_ExecuteFunctions[NT_BARBARIAN_SPAWN] = &BarbarianSpawnRateNode::Execute;
+    s_ExecuteFunctions[NT_BUILDIMPROVEMENT] = &BuildImprovementNode::Execute;
+    s_ExecuteFunctions[NT_BUILDMILITARYIMPROVEMENT] = &BuildMilitaryImprovementNode::Execute;
+    s_ExecuteFunctions[NT_BUILDPRODUCTION] = &BuildProductionNode::Execute;
+    s_ExecuteFunctions[NT_BUILD_FROM_CITY] = &BuildFromCityNode::Execute;
+    s_ExecuteFunctions[NT_CANCEL_CONTRACT] = &CancelContractNode::Execute;
+    s_ExecuteFunctions[NT_CITY_ATTACK_UNITS] = &CityAttackUnitsNode::Execute;
+    s_ExecuteFunctions[NT_CLEAR_PLOT] = &ClearPlotNode::Execute;
+    s_ExecuteFunctions[NT_DIPLOMACY] = &OperationDiplomacy::Execute;
+    s_ExecuteFunctions[NT_LAUNCH_INQUISITION] = &LaunchInquisitionNode::Execute;
+    s_ExecuteFunctions[NT_MAKE_FORMATION] = &MakeFormationNode::Execute;
+    s_ExecuteFunctions[NT_OPERATION_MILITARY_FORMATION] = &OperationMakeFormation::Execute;
+    s_ExecuteFunctions[NT_USE_SCRIPTED_COMMAND] = &UseScriptedCommand::Execute;
+    s_ExecuteFunctions[NT_MOVEUNIT] = &MoveUnitNode::Execute;
+    s_ExecuteFunctions[NT_NAVAL_PATROL] = &NavalPatrolNode::Execute;
+    s_ExecuteFunctions[NT_NAVAL_PILLAGE] = &NavalPillageNode::Execute;
+    s_ExecuteFunctions[NT_NOTIFY_OWNER] = &NotifyOwnerNode::Execute;
+    s_ExecuteFunctions[NT_SETTLE_ACTION] = &SettleActionNode::Execute;
+    s_ExecuteFunctions[NT_OPERATION_MOVE] = &OperationMoveNode::Execute;
+    s_ExecuteFunctions[NT_OPERATION_ATTACK] = &OperationAttackTarget::Execute;
+    s_ExecuteFunctions[NT_OPERATION_CHANGE_TARGET] = &OperationChangeTarget::Execute;
+    s_ExecuteFunctions[NT_OPERATION_AIR_ATTACK] = &OperationAirstrikeCityNode::Execute;
+    s_ExecuteFunctions[NT_OPERATION_CITY_ATTACK] = &OperationAttackCityNode::Execute;
+    s_ExecuteFunctions[NT_OPERATION_GARRISON_CITY] = &OperationGarrisonCityNode::Execute;
+    s_ExecuteFunctions[NT_OPERATION_IS_READY] = &OperationIsReadyNode::Execute;
+    s_ExecuteFunctions[NT_OPERATION_LAUNCH_NUKES] = &LaunchNukesNode::Execute;
+    s_ExecuteFunctions[NT_OPERATION_NAVAL_ESCORT] = &OperationNavalEscort::Execute;
+    s_ExecuteFunctions[NT_OPERATION_PILLAGE] = &OperationPillageCityNode::Execute;
+    s_ExecuteFunctions[NT_OPERATION_PROTECT] = &OperationProtectUnits::Execute;
+    s_ExecuteFunctions[NT_OPERATION_SIEGE_CITY] = &OperationSiegeCityNode::Execute;
+    s_ExecuteFunctions[NT_OPERATION_MOVE_ATTACK] = &OperationAttackUnits::Execute;
+    s_ExecuteFunctions[NT_PROTECT_UNIT] = &ProtectUnitNode::Execute;
+    s_ExecuteFunctions[NT_PURCHASE_PLOT] = &PurchasePlotNode::Execute;
+    s_ExecuteFunctions[NT_RECRUIT_UNITS] = &RecruitUnitsNode::Execute;
+    s_ExecuteFunctions[NT_SPY_DO_OPERATION] = &SpyDoOperationNode::Execute;
+    s_ExecuteFunctions[NT_SPY_MOVE_TO_CITY] = &SpyMoveToCityNode::Execute;
+    s_ExecuteFunctions[NT_UPGRADE_UNITS] = &UpgradeUnitsNode::Execute;
+    s_ExecuteFunctions[NT_USE_GREAT_PERSON] = &UseGreatPersonNode::Execute;
+
+    for (uint i = 0; i < s_NextIndexFunctions.get().size(); ++i) {
+        s_NextIndexFunctions[i] = &BehaviorTree::DefaultNextIndexFunction;
+        s_LogFunctions[i] = &BehaviorTree::DefaultLogFunction;
+    }
+
+    s_NextIndexFunctions[NT_DIFFICULTY_DECORATOR] = &DifficultyDecorator::Next;
+    s_NextIndexFunctions[NT_INTERVAL_DECORATOR] = &IntervalDecorator::Next;
+    s_NextIndexFunctions[NT_NAVAL_CHOOSE_TARGET] = &NavalChooseTargetDecorator::Next;
+    s_NextIndexFunctions[NT_CONTRACT_DECORATOR] = &ContractManagerDecorator::Next;
+    s_NextIndexFunctions[NT_SEQUENCE] = &SequenceNode::Next;
+
+    s_LogFunctions[NT_ADDGOALTECH] = &AddGoalTechNode::Log;
+    s_LogFunctions[NT_ARCHAEOLOGIST_DIG] = &ArcheologistDigNode::Log;
+    s_LogFunctions[NT_ARCHAEOLOGIST_DONATE] = &ArchaeologistDonateNode::Log;
+    s_LogFunctions[NT_BARBARIAN_RAID] = &BarbarianRaidingScoreNode::Log;
+    s_LogFunctions[NT_BARBARIAN_RECRUIT] = &BarbarianRecruitNode::Log;
+    s_LogFunctions[NT_BARBARIAN_SPAWN] = &BarbarianSpawnRateNode::Log;
+    s_LogFunctions[NT_BUILDIMPROVEMENT] = &BuildImprovementNode::Log;
+    s_LogFunctions[NT_BUILDMILITARYIMPROVEMENT] = &BuildMilitaryImprovementNode::Log;
+    s_LogFunctions[NT_BUILDPRODUCTION] = &BuildProductionNode::Log;
+    s_LogFunctions[NT_BUILD_FROM_CITY] = &BuildFromCityNode::Log;
+    s_LogFunctions[NT_CANCEL_CONTRACT] = &CancelContractNode::Log;
+    s_LogFunctions[NT_CHECK_PLOT] = &CheckPlotNode::Log;
+    s_LogFunctions[NT_CHOOSE_IMPROVEMENT] = &ChooseImprovementNode::Log;
+    s_LogFunctions[NT_CITY_ATTACK_UNITS] = &CityAttackUnitsNode::Log;
+    s_LogFunctions[NT_CITY_THREATENED] = &IsCityThreatenedNode::Log;
+    s_LogFunctions[NT_CITY_CAN_ALPHA] = &CanAlphaStrikeCityNode::Log;
+    s_LogFunctions[NT_CITY_BUILD_RAILROAD] = &ChooseRailroadTarget::Log;
+    s_LogFunctions[NT_CLEAR_PLOT] = &ClearPlotNode::Log;
+    s_LogFunctions[NT_DECODE_TRIGGER] = &DecodeTriggerNode::Log;
+    s_LogFunctions[NT_DIPLOMACY] = &OperationDiplomacy::Log;
+    s_LogFunctions[NT_FIND_TARGETS] = &FindTargetsNode::Log;
+    s_LogFunctions[NT_HAS_VALID_TARGET] = &HasValidTargetNode::Log;
+    s_LogFunctions[NT_FINDUNIT] = &FindAvailableUnitNode::Log;
+    s_LogFunctions[NT_IS_AT_WAR] = &IsAtWarNode::Log;
+    s_LogFunctions[NT_IS_NEAR_FALLOUT] = &IsNearFalloutNode::Log;
+    s_LogFunctions[NT_LUA_SCRIPT] = &LuaScriptNode::Log;
+    s_LogFunctions[NT_RECRUIT_UNITS] = &RecruitUnitsNode::Log;
+    s_LogFunctions[NT_CHOOSE_CITY] = &ChooseCityForBuildingNode::Log;
+    s_LogFunctions[NT_LOCK_UNITS] = &LockUnitsNode::Log;
+    s_LogFunctions[NT_OPERATION_MILITARY_FORMATION] = &OperationMakeFormation::Log;
+    s_LogFunctions[NT_USE_SCRIPTED_COMMAND] = &UseScriptedCommand::Log;
+    s_LogFunctions[NT_NAVAL_CHOOSE_TARGET] = &NavalChooseTargetDecorator::Log;
+    s_LogFunctions[NT_NAVAL_PATROL] = &NavalPatrolNode::Log;
+    s_LogFunctions[NT_NAVAL_PILLAGE] = &NavalPillageNode::Log;
+    s_LogFunctions[NT_NOTIFY_OWNER] = &NotifyOwnerNode::Log;
+    s_LogFunctions[NT_OPERATION_MOVE] = &OperationMoveNode::Log;
+    s_LogFunctions[NT_OPERATION_ATTACK] = &OperationAttackTarget::Log;
+    s_LogFunctions[NT_OPERATION_CHANGE_TARGET] = &OperationChangeTarget::Log;
+    s_LogFunctions[NT_OPERATION_AIR_ATTACK] = &OperationAirstrikeCityNode::Log;
+    s_LogFunctions[NT_OPERATION_CITY_ATTACK] = &OperationAttackCityNode::Log;
+    s_LogFunctions[NT_OPERATION_IS_READY] = &OperationIsReadyNode::Log;
+    s_LogFunctions[NT_OPERATION_GARRISON_CITY] = &OperationGarrisonCityNode::Log;
+    s_LogFunctions[NT_OPERATION_LAUNCH_NUKES] = &LaunchNukesNode::Log;
+    s_LogFunctions[NT_OPERATION_NAVAL_ESCORT] = &OperationNavalEscort::Log;
+    s_LogFunctions[NT_OPERATION_PILLAGE] = &OperationPillageCityNode::Log;
+    s_LogFunctions[NT_OPERATION_PROTECT] = &OperationProtectUnits::Log;
+    s_LogFunctions[NT_OPERATION_SIEGE_CITY] = &OperationSiegeCityNode::Log;
+    s_LogFunctions[NT_OPERATION_MOVE_ATTACK] = &OperationAttackUnits::Log;
+    s_LogFunctions[NT_HAS_GREAT_PERSON] = &HasGreatPersonNode::Log;
+    s_LogFunctions[NT_HAS_INQUISITION] = &HasInquisitionNode::Log;
+    s_LogFunctions[NT_LAUNCH_INQUISITION] = &LaunchInquisitionNode::Log;
+    s_LogFunctions[NT_MAKE_FORMATION] = &MakeFormationNode::Log;
+    s_LogFunctions[NT_MOVEUNIT] = &MoveUnitNode::Log;
+    s_LogFunctions[NT_PROTECT_UNIT] = &ProtectUnitNode::Log;
+    s_LogFunctions[NT_RESERVE_PLOT] = &ReservePlotNode::Log;
+    s_LogFunctions[NT_RUNTREE] = &RunBehaviorTreeNode::Log;
+    s_LogFunctions[NT_SETTLE_ACTION] = &SettleActionNode::Log;
+    s_LogFunctions[NT_SPY_CHOOSE_MISSION] = &SpyChooseMissionNode::Log;
+    s_LogFunctions[NT_SPY_DO_OPERATION] = &SpyDoOperationNode::Log;
+    s_LogFunctions[NT_SPY_MOVE_TO_CITY] = &SpyMoveToCityNode::Log;
+    s_LogFunctions[NT_DIFFICULTY_DECORATOR] = &DifficultyDecorator::Log;
+    s_LogFunctions[NT_INTERVAL_DECORATOR] = &IntervalDecorator::Log;
+    s_LogFunctions[NT_PLAYER_ABILITY_DECORATOR] = &HasPlayerAbilityDecorator::Log;
+    s_LogFunctions[NT_TURNLIMIT_DECORATOR] = &TurnLimitDecorator::Log;
+    s_LogFunctions[NT_CONTRACT_DECORATOR] = &ContractManagerDecorator::Log;
+    s_LogFunctions[NT_PURCHASE_PLOT] = &PurchasePlotNode::Log;
+    s_LogFunctions[NT_UPGRADE_UNITS] = &UpgradeUnitsNode::Log;
+    s_LogFunctions[NT_USE_GREAT_PERSON] = &UseGreatPersonNode::Log;
+    s_LogFunctions[NT_WILL_USE_NUKES] = &WillUseNukesNode::Log;
+}
 
 // Linux XP2 RVA 0x1fcce50
 void BehaviorTree::AssignTrigger(const GameModifierAnalysis& trigger) {
