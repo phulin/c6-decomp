@@ -54,7 +54,7 @@ void RegionEvaluator<T, U>::Initialize(PlayerTypes player, IDType region,
     m_playerId = player;
     m_regionId = region;
     m_evaluator = evaluator;
-    const auto* found = Context::Globals::GetMap()->GetRegions().Get(int(m_regionId));
+    const auto* found = Context::Globals::GetMap()->GetRegions().Get(int(region));
     if (found) {
         m_evaluations.resize(found->GetPlotCount());
         if (initializor) initializor(Scratchpad());
@@ -85,7 +85,7 @@ void RegionEvaluator<T, U>::Execute(uint32) {
         const auto* map = Context::Globals::GetMap();
         unsigned next = 0;
         for (int i = 0; i < map->GetPlotCount(); ++i) {
-            const auto* plot = map->GetPlot(i);
+            const auto* plot = map->GetPlotUnchecked(i);
             if (!plot || !plot->GetRegion() || plot->GetRegion()->GetID() != m_regionId) continue;
             if (next >= m_evaluations.size()) break;
             m_hasPositiveEval |= m_evaluator(plot, m_evaluations[next++], Scratchpad());
