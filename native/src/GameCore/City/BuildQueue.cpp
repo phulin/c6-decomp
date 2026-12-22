@@ -139,6 +139,44 @@ GameCore::City::BuildQueue::~BuildQueue() {
     }
 }
 
+// Linux XP2 RVA 0x284d8f0
+GameCore::City::BuildQueue & GameCore::City::BuildQueue::operator=(GameCore::City::BuildQueue && rhs) {
+    m_eYield = rhs.m_eYield;
+    m_xWonderProductionMultiplier = rhs.m_xWonderProductionMultiplier;
+    m_xRiverDistrictProductionMultiplier = rhs.m_xRiverDistrictProductionMultiplier;
+    m_xRiverWonderProductionMultiplier = rhs.m_xRiverWonderProductionMultiplier;
+    m_xBuildingProductionModifier = rhs.m_xBuildingProductionModifier;
+    m_xBuildingNonWonderProductionModifier = rhs.m_xBuildingNonWonderProductionModifier;
+    m_xCityUnitProductionModifier = rhs.m_xCityUnitProductionModifier;
+    m_xDistrictProductionModifier = rhs.m_xDistrictProductionModifier;
+    m_xAdjacentCityRiverBuildingProductionMultiplier = rhs.m_xAdjacentCityRiverBuildingProductionMultiplier;
+    m_xAdjacentCityRiverDistrictProductionMultiplier = rhs.m_xAdjacentCityRiverDistrictProductionMultiplier;
+    m_axDistrictAdjacentNaturalWonderProductionModifier = std::move(rhs.m_axDistrictAdjacentNaturalWonderProductionModifier);
+    m_axWonderAdjacentNaturalWonderProductionModifier = std::move(rhs.m_axWonderAdjacentNaturalWonderProductionModifier);
+    m_axCorpsArmyDiscount = std::move(rhs.m_axCorpsArmyDiscount);
+    m_xProductionOverflow = rhs.m_xProductionOverflow;
+    m_xProductionSalvage = rhs.m_xProductionSalvage;
+    m_axBuildingProgress = std::move(rhs.m_axBuildingProgress);
+    m_aiConstructionPlot = std::move(rhs.m_aiConstructionPlot);
+    m_axUnitProgress = std::move(rhs.m_axUnitProgress);
+    m_axDistrictProgress = std::move(rhs.m_axDistrictProgress);
+    m_axProjectProgress = std::move(rhs.m_axProjectProgress);
+    m_aiZoningPlot = std::move(rhs.m_aiZoningPlot);
+    m_axBuildingProductionMultiplier = std::move(rhs.m_axBuildingProductionMultiplier);
+    m_axUnitProductionMultiplier = std::move(rhs.m_axUnitProductionMultiplier);
+    m_axDistrictProductionMultiplier = std::move(rhs.m_axDistrictProductionMultiplier);
+    m_axProjectProductionMultiplier = std::move(rhs.m_axProjectProductionMultiplier);
+    m_aiExtraUnitCopy = std::move(rhs.m_aiExtraUnitCopy);
+    m_abFeaturesValidWonders = std::move(rhs.m_abFeaturesValidWonders);
+    m_aFeatureOverrides = std::move(rhs.m_aFeatureOverrides);
+    m_uiPreviousProductionTypeHash = rhs.m_uiPreviousProductionTypeHash;
+    m_bIgnoreStrategicResourceRequirements = rhs.m_bIgnoreStrategicResourceRequirements;
+    m_xStrategicResourceRequirementModifier = rhs.m_xStrategicResourceRequirementModifier;
+    m_aDistrictBuildingProductionModifiers = std::move(rhs.m_aDistrictBuildingProductionModifiers);
+    GameCore::City::BuildQueueType::operator=(std::move(rhs));
+    return *this;
+}
+
 // Linux XP2 RVA 0x2854870
 int GameCore::City::BuildQueue::GetBuildingProductionCost(
     GameCore::BuildingTypes eBuilding, GameCore::FeatureTypes eFeature, GameCore::ResourceTypes) const {
