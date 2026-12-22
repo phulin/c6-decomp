@@ -29,6 +29,43 @@ namespace Serialization {
 
 static const int CurrentVersion = 15;
 
+// Linux XP2 RVA 0x2825230
+OStream& operator<<(OStream& stream,
+                    const GameCore::Barbarian::Instance::ClanPlayerStats& value) {
+    stream << CurrentVersion;
+    stream << value.m_iRaidCount;
+    stream << value.m_iHireCount;
+    stream << value.m_iBribeCount;
+    stream << value.m_iInciteCount;
+    stream << value.m_iRansomCount;
+    stream << value.m_aUnitTypesHired;
+    stream << value.m_iLastTurnRaided;
+    stream << value.m_iLastTurnHired;
+    stream << value.m_iLastTurnBribed;
+    stream << value.m_iLastTurnIncited;
+    stream << value.m_iLastTurnRansomed;
+    return stream;
+}
+
+// Linux XP2 RVA 0x28252e0
+IStream& operator>>(IStream& stream,
+                    GameCore::Barbarian::Instance::ClanPlayerStats& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_iRaidCount;
+    stream >> value.m_iHireCount;
+    stream >> value.m_iBribeCount;
+    stream >> value.m_iInciteCount;
+    stream >> value.m_iRansomCount;
+    stream >> value.m_aUnitTypesHired;
+    ReadVersioned(stream, value.m_iLastTurnRaided, version, 15, -1);
+    ReadVersioned(stream, value.m_iLastTurnHired, version, 15, -1);
+    ReadVersioned(stream, value.m_iLastTurnBribed, version, 15, -1);
+    ReadVersioned(stream, value.m_iLastTurnIncited, version, 15, -1);
+    ReadVersioned(stream, value.m_iLastTurnRansomed, version, 15, -1);
+    return stream;
+}
+
 // Linux XP2 RVA 0x2824c40
 OStream& operator<<(OStream& stream, const GameCore::Barbarian::Instance& value) {
     stream << CurrentVersion;
