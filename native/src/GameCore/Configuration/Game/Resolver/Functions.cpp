@@ -21,7 +21,7 @@
 #include "Path/FixedBuffer.hpp"
 #include "String/Buffer.hpp"
 #include "String/Buffer.inl"
-#include "Types/HashTable.hpp"
+#include "Types/HashTable.inl"
 #include "Types/HashTableForwardIterator.hpp"
 #include "ASL/StdLib/Sort.inl"
 
@@ -79,10 +79,10 @@ bool NO_BARBARIANS(GameCore::Configuration::Game::Instance& kConfig) {
                 kPlayerConfig.SetCivilizationShortDescription(pkBarbarianCiv->GetName());
                 kPlayerConfig.SetCivilizationLevelTypeName(pkBarbarianCiv->GetStartingCivilizationLevelType());
                 kPlayerConfig.SetCivilizationAdjective(pkBarbarianCiv->GetAdjective());
-                const char* pszAgenda;
-                if (noBarbarians) pszAgenda = "NO_BARBARIAN_TRIBES";
-                else pszAgenda = nullptr;
-                kPlayerConfig.SetAgendaTypeName(pszAgenda);
+                if (noBarbarians)
+                    kPlayerConfig.SetAgendaTypeName("NO_BARBARIAN_TRIBES");
+                else
+                    kPlayerConfig.SetAgendaTypeName(nullptr);
                 break;
             }
         }
@@ -131,7 +131,7 @@ bool RandomCityStates(GameCore::Configuration::Game::Instance& kConfig) {
         unsigned int uiIndex = 0;
         do {
             GameCore::Configuration::Player::Instance& kPlayerConfig = *itr;
-            if (!kPlayerConfig.IsInUse() &&
+            if (kPlayerConfig.IsInUse() &&
                 kPlayerConfig.GetCivilizationLevelTypeID() ==
                     GameCore::CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE &&
                 (kPlayerConfig.GetCivilizationTypeID() == GameCore::CivilizationTypes::CIVILIZATION_RANDOM ||
@@ -192,10 +192,10 @@ bool FREE_CITIES(GameCore::Configuration::Game::Instance& kConfig) {
                 kPlayerConfig.SetCivilizationShortDescription(pkFreeCitiesCiv->GetName());
                 kPlayerConfig.SetCivilizationLevelTypeName(pkFreeCitiesCiv->GetStartingCivilizationLevelType());
                 kPlayerConfig.SetLeaderTypeName("LEADER_FREE_CITIES");
-                const char* pszAgenda;
-                if (noFreeCities) pszAgenda = "NO_FREE_CITIES";
-                else pszAgenda = nullptr;
-                kPlayerConfig.SetAgendaTypeName(pszAgenda);
+                if (noFreeCities)
+                    kPlayerConfig.SetAgendaTypeName("NO_FREE_CITIES");
+                else
+                    kPlayerConfig.SetAgendaTypeName(nullptr);
                 break;
             }
         }
@@ -224,17 +224,18 @@ static void GetPossibleCityStates(GameCore::Configuration::Game::Instance& kConf
     Database::IDatabaseConnection1* pkDatabase = kWorldBuilder.GetSerializationDatabase();
     bool bIsTargetMapGUID = false;
     if (pkDatabase) {
-        Database::QueryPtr qMetaData(pkDatabase->Query("SELECT Value FROM MetaData where Name = 'ID'", -1));
-        if (qMetaData && qMetaData->Step()) {
-            const char* pszGuid = qMetaData->GetText(0);
-            if (pszGuid) {
-                Types::GUID kGUID;
-                if (Platform::StringToGUID(&kGUID, pszGuid)) {
-                    bIsTargetMapGUID = GameCore::Censorship::IsTargetedGUID(kGUID);
+        {
+            Database::QueryPtr qMetaData(pkDatabase->Query("SELECT Value FROM MetaData where Name = 'ID'", -1));
+            if (qMetaData && qMetaData->Step()) {
+                const char* pszGuid = qMetaData->GetText(0);
+                if (pszGuid) {
+                    Types::GUID kGUID;
+                    if (Platform::StringToGUID(&kGUID, pszGuid)) {
+                        bIsTargetMapGUID = GameCore::Censorship::IsTargetedGUID(kGUID);
+                    }
                 }
             }
         }
-        if (qMetaData) qMetaData->Reset();
 
         Database::QueryPtr qPlayerValues(pkDatabase->Query(
             "SELECT CivilizationType FROM Players where CivilizationLevelType = 'CIVILIZATION_LEVEL_CITY_STATE'", -1));
@@ -245,7 +246,7 @@ static void GetPossibleCityStates(GameCore::Configuration::Game::Instance& kConf
                 const GameCore::Definition::Civilization* civ = kCivs.Find(pszCivilization);
                 if (!civ) continue;
                 if (bIsTargetMapGUID && !GameCore::Censorship::IsCivilizationAllowed(civ)) continue;
-                out.push_back(civ->GetCollectionIndex());
+                out.emplace_back(civ->GetCollectionIndex());
             }
             qPlayerValues->Reset();
         }
@@ -289,15 +290,7 @@ static void GetPossibleCityStates(GameCore::Configuration::Game::Instance& kConf
                         startPositionsByPlotIndex.Emplace(iPlot, civ->GetCollectionIndex());
                     }
                     qStartPositions->Reset();
-
-                    qStartPositions->BindText(1, "NONE", -1);
-                    while (qStartPositions->Step()) {
-                        startPositionsByPlotIndex.Erase(qStartPositions->GetInt(0));
-                    }
-                    qStartPositions->Reset();
                 }
-            } else {
-                qHasStartPositions->Reset();
             }
         }
     }
@@ -418,8 +411,11 @@ static void GetPossibleCityStates(GameCore::Configuration::Game::Instance& kConf
 
     std::set<unsigned int> excluded_city_states;
     const Data::TypedVariantManager* manager = kConfig.GetGameValues().GetManager();
-    const unsigned int key = manager->CreateKey("EXCLUDE_CITY_STATES");
-    const Data::TypedVariant* variant = kConfig.GetGameValues().FindVariant(key);
+    const Data::TypedVariant* variant = nullptr;
+    if (manager) {
+        const unsigned int key = manager->CreateKey("EXCLUDE_CITY_STATES");
+        variant = kConfig.GetGameValues().FindVariant(key);
+    }
     if (variant) {
         const Data::TypedVariantMap* excludedCityStates = *variant;
         if (excludedCityStates) {
