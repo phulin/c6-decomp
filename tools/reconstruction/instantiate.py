@@ -52,6 +52,8 @@ FAMILIES = {
         "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl", "GameEffects/ArgumentProcessor.inl"),
     "GameEffects::Memory::Allocator": ("GameEffects/Memory/Allocator.inl",),
     "GameCore::AutoRegister": ("GameCore/Message/Handle.hpp", "GameCore/AutoRegister.inl"),
+    "GameCore::GameSummary::AutoRegister": (
+        "GameCore/Message/Handle.hpp", "GameCore/GameSummary/AutoRegister.inl"),
     "GameCore::Map::SparsePlotData": (
         "GameCore/IndexList.inl",
         "GameCore/Map/SparsePlotData.inl"),
@@ -245,6 +247,17 @@ def stream_helpers(tree, homes, batch_size=32):
     vectors = set()
     versioned = set()
     copies = set()
+    # These FAutoVariable methods are the callers of implicit queue and
+    # sparse plot assignments. Their reset paths use move assignment.
+    containers = set()
+    for instance in homes:
+        if instance.startswith(("FAutoVariable<GameCore::Map::SparsePlotData<",
+                                   "FAutoVariable<GameCore::Utilities::Queue<GameCore::CivicTypes,",
+                                   "FAutoVariable<GameCore::Utilities::Queue<GameCore::TechTypes,")):
+            name = spelling(instance)
+            if not re.fullmatch(r"FAutoVariable<[\w:,<> &]+>", name):
+                raise ValueError(f"unexpected synchronized container {name}")
+            containers.add(f"void {name}::reset();")
     with (tree / "free-functions.jsonl").open() as stream:
         for row in map(json.loads, stream):
             if not row.get("rvas") or "GameCore::AI::" in row["name"]:
@@ -252,12 +265,17 @@ def stream_helpers(tree, homes, batch_size=32):
             # Clang 6 emits defaulted IndexList copies through their callers.
             # Instantiate the observed callers to preserve implicit deletion
             # of the copy operations on lists of move-only elements.
-            if row["name"].startswith("CopyAssignmentDo<GameCore::IndexList<"):
+            if row["name"].startswith(("CopyAssignmentDo<GameCore::IndexList<",
+                                       "CopyAssignmentDo<GameCore::Map::SparsePlotData<",
+                                       "CopyAssignmentDo<GameCore::Utilities::Queue<")):
                 decl = spelling(row["decl"])
-                if not re.fullmatch(r"void CopyAssignmentDo<GameCore::IndexList<[\w:,<> &]+>\("
+                if not re.fullmatch(r"void CopyAssignmentDo<GameCore::[\w:,<> &]+>\("
                                     r"FAutoVariable<[\w:,<> &]+, std::true_type\);", decl):
-                    raise ValueError(f"unexpected IndexList assignment declaration {decl}")
-                copies.add(decl)
+                    raise ValueError(f"unexpected container assignment declaration {decl}")
+                if "CopyAssignmentDo<GameCore::IndexList<" in decl:
+                    copies.add(decl)
+                else:
+                    containers.add(decl)
                 continue
             if not row["name"].startswith("Serialization::"):
                 continue
@@ -293,6 +311,7 @@ def stream_helpers(tree, homes, batch_size=32):
     yield from stream_batches(tree, homes, vectors, batch_size, "SequenceStreams", "Sequence")
     yield from stream_batches(tree, homes, versioned, batch_size, "IndexListStreams", "FieldStreams")
     yield from stream_batches(tree, homes, copies, batch_size, "IndexListAssignments", None)
+    yield from stream_batches(tree, homes, containers, batch_size, "ContainerAssignments", None)
 
 
 def stream_batches(tree, homes, declarations, batch_size, prefix, source):
@@ -310,6 +329,9 @@ def stream_batches(tree, homes, declarations, batch_size, prefix, source):
         lines = [f'#include "{path}"' for path in sorted(headers)]
         if source:
             lines += [f'#include "Serialization/{source}.inl"', "", "namespace Serialization {"]
+        elif prefix == "ContainerAssignments":
+            lines[:0] = ['#include "FAutoVariable.inl"', '#include "GameCore/Map/SparsePlotData.inl"',
+                         '#include "GameCore/Utilities/Queue.inl"']
         else:
             lines.insert(0, '#include "FAutoVariableAccess.inl"')
         lines.extend("template " + decl for decl in batch)
@@ -397,4 +419,7 @@ def instances(tree, batch_size=32):
                     definitions.append(f"template class {signal};")
             lines = [f'#include "{path}"' for path in sorted(headers)]
             lines.extend(f'#include "{path}"' for path in FAMILIES[key])
-            yield f"{key.split('::')[-1]}_{start // batch_size}", "\n".join(lines + [""] + definitions) + "\n"
+            stem = key.split("::")[-1]
+            if key == "GameCore::GameSummary::AutoRegister":
+                stem = "GameSummaryAutoRegister"
+            yield f"{stem}_{start // batch_size}", "\n".join(lines + [""] + definitions) + "\n"

@@ -39,8 +39,13 @@ void SerializeFromSequenceContainer<ElementType, ContainerType>::operator()(Elem
 // Linux XP2 RVA 0x1fefe20
 // Linux XP2 RVA 0x269f2d0
 // Linux XP2 RVA 0x269fa60
+// Linux XP2 RVA 0x282ae60
+// Linux XP2 RVA 0x299f0c0
+// Linux XP2 RVA 0x299fc40
+// Linux XP2 RVA 0x29a0580
 // Linux XP2 RVA 0x2a38a80
 // Linux XP2 RVA 0x2a69590
+// Linux XP2 RVA 0x2de14e0
 template<class T, class Container>
 void SerializeToSequenceContainer(IStream& stream, Container& container) {
     container.clear();
