@@ -4885,12 +4885,13 @@ void Manager::KillCaptureGarrisonUnits(District::Instance* pkDistrict, PlayerTyp
 
 // Linux XP2 RVA 0x28dff70
 bool Manager::IsInAlliedLand(PlotCoord kLocation, const Unit::Instance* pkUnit) {
-    if (!pkUnit) return false;
-    const auto owner = Context::Globals::GetMap()->GetPlot(kLocation)->GetOwner();
-    if (owner == pkUnit->GetOwner()) return true;
-    if (owner == PlayerTypes::NO_PLAYER) return false;
-    if (Context::Globals::GetPlayer(pkUnit->GetOwner()).GetDiplomacy().HasAllied(owner))
-        return true;
+    if (pkUnit) {
+        const auto owner = Context::Globals::GetMap()->GetPlot(kLocation)->GetOwner();
+        if (owner == pkUnit->GetOwner()) return true;
+        if (owner != PlayerTypes::NO_PLAYER &&
+            Context::Globals::GetPlayer(pkUnit->GetOwner()).GetDiplomacy().HasAllied(owner))
+            return true;
+    }
     return false;
 }
 
