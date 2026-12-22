@@ -1,5 +1,14 @@
 #include "FAutoVariableAccess.inl"
+#include "FAutoVariableConstructor.inl"
 #include "FAutoVariableDestructor.inl"
+#include "FixedPointT.inl"
+#include "AutoVariableString.hpp"
+#include "GameCore/City/CManager.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.hpp"
+#include "GameCore/Definition/NamedRiver.hpp"
+#include "GameCore/Definition/RandomEvent.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/District/Instance.hpp"
 #include "GameCore/Map/River/RiverDataModel.hpp"
 #include "GameCore/Map/SparsePlotData.inl"
 #include "FAutoArchive.hpp"
@@ -10,15 +19,28 @@
 #include "GameCore/Definition/RandomEvent.hpp"
 #include "GameCore/Game/RandomEvents.hpp"
 #include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/CityAttributes.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Map/River/Instance.hpp"
 #include "GameCore/Map/River/Manager.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/DistrictID.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Utilities/WeightedVector.hpp"
+#include "Localization/Functions.hpp"
 #include "Localization/String.hpp"
 
 namespace GameCore::Map::River {
+
+// Linux XP2 RVA 0x2de4c00
+RiverDataModel::RiverDataModel(FAutoArchive & kParentArchive)
+    : m_NextRiverID(AutoVariableString("m_NextRiverID"), kParentArchive),
+      m_aRiverPlots(AutoVariableString("m_aRiverPlots"), kParentArchive),
+      m_aRiverFloodPlains(AutoVariableString("m_aRiverFloodPlains"), kParentArchive) {}
 
 // Linux XP2 RVA 0x2de4d20
 // Linux XP2 RVA 0x2de4dd0
@@ -43,6 +65,192 @@ bool River::RiverDataModel::CanBeFlooded(int iPlotIndex) const {
 } // namespace GameCore::Map
 
 namespace GameCore::Map::River {
+
+// Linux XP2 RVA 0x2de53f0
+Localization::String RiverDataModel::GetRiverNameString(int iPlotIndex) const {
+    const auto & kRivers = GameCore::Definitions::GetNamedRiverDefinitions();
+    Localization::String szReturnValue;
+    if (iPlotIndex < 0 || iPlotIndex >= static_cast<int>(m_aRiverPlots.get().Size()))
+        return szReturnValue;
+
+    const NamedRiverTypes eFloodableRiver = RiverDataModel::GetRiverForFloodplain(iPlotIndex);
+    if (eFloodableRiver != NamedRiverTypes{-1}) {
+        const auto * pkRiverDef = kRivers.Find(static_cast<uint32_t>(eFloodableRiver));
+        Localization::String szTemp = Localization::Lookup(pkRiverDef->GetName());
+        szReturnValue = szTemp;
+        return szReturnValue;
+    }
+
+    const RiverIDVector & riverIDs = m_aRiverPlots.get()[iPlotIndex];
+    auto riverId = riverIDs.begin();
+    const auto end = riverIDs.end();
+    if (riverId == end) return szReturnValue;
+
+    bool bAddedOne = false;
+    do {
+        const RiverID & currentRiverId = *riverId;
+        const Instance * pkRiver = GetRiverByID(currentRiverId);
+        if (pkRiver) {
+            Localization::String szNextName;
+            if (pkRiver->GetType() != NamedRiverTypes{-1}) {
+                if (pkRiver->GetCustomName().GetLength()) {
+                    szNextName = pkRiver->GetCustomName().c_str();
+                } else {
+                    const auto * pkRiverDef = kRivers.Find(static_cast<uint32_t>(pkRiver->GetType()));
+                    if (pkRiverDef) {
+                        Localization::String szLocalizedName = Localization::Lookup(pkRiverDef->GetName());
+                        szNextName = szLocalizedName;
+                    }
+                }
+
+                if (!bAddedOne) {
+                    bAddedOne = true;
+                    szReturnValue = szNextName;
+                } else {
+                    Localization::String szTemp(szReturnValue);
+                    Localization::String szSeparator = Localization::Lookup("LOC_RIVER_CONCATENATION_STRING");
+                    szReturnValue = szSeparator;
+                    szReturnValue << szTemp;
+                    szReturnValue << szNextName;
+                }
+            }
+        }
+        ++riverId;
+    } while (riverId != end);
+    return szReturnValue;
+}
+
+// Linux XP2 RVA 0x2de5700
+Localization::String RiverDataModel::GetRiverName(NamedRiverTypes eRiver) const {
+    Localization::String szReturnValue;
+    for (const Instance * pkRiver : m_aRivers) {
+        if (pkRiver->GetType() == eRiver) {
+            if (pkRiver->GetCustomName().GetLength()) {
+                szReturnValue = pkRiver->GetCustomName().c_str();
+            } else {
+                const auto & kRivers = GameCore::Definitions::GetNamedRiverDefinitions();
+                const auto * pkRiverDef = kRivers.Find(static_cast<uint32_t>(pkRiver->GetType()));
+                if (pkRiverDef) {
+                    Localization::String szTemp = Localization::Lookup(pkRiverDef->GetName());
+                    szReturnValue = szTemp;
+                }
+            }
+        }
+    }
+    return szReturnValue;
+}
+
+// Linux XP2 RVA 0x2de5930
+GameCore::PlotCoord RiverDataModel::GetFloodplainLocation(NamedRiverTypes eRiver) const {
+    GameCore::PlotCoord result;
+    auto river = m_aRivers.begin();
+    const auto end = m_aRivers.end();
+    while (river != end) {
+        const Instance * current = *river;
+        if (current->GetType() == eRiver && current->GetFloodplains().size()) {
+            const GameCore::Map::Instance * map = GameCore::Context::Globals::GetMap();
+            result = map->GetPlot(current->GetFloodplains()[0])->GetLocation();
+            break;
+        }
+        ++river;
+    }
+    return result;
+}
+
+// Linux XP2 RVA 0x2de5c70
+bool RiverDataModel::HasDistrictOnFloodplain(DistrictTypes eDistrict, NamedRiverTypes eRiver,
+        bool bMustBeCompleted, PlayerTypes eFilterByPlayer, PlayerTypes & eOwningPlayer) const {
+    const Instance * pkRiver = GetRiver(eRiver);
+    if (pkRiver) {
+        if (!pkRiver->IsFloodable()) return true;
+
+        for (int iPlotIndex : pkRiver->GetFloodplains()) {
+            const auto * pkPlot = GameCore::Context::Globals::GetMap()->GetPlot(iPlotIndex);
+            const DistrictTypes eRiverDistrict = pkPlot->GetDistrictType();
+            if (eRiverDistrict != eDistrict) continue;
+            if (eFilterByPlayer != PlayerTypes{-1} && pkPlot->GetOwner() != eFilterByPlayer) continue;
+
+            const auto districtID = pkPlot->GetCityAttributes().GetDistrict();
+            const auto * pkDistrict = GameCore::City::CManager::GetDistrict(districtID);
+            if (!pkDistrict) continue;
+            if (bMustBeCompleted) {
+                if (!pkDistrict->IsComplete()) continue;
+                if (pkDistrict->IsPillaged()) continue;
+            }
+
+            eOwningPlayer = pkDistrict->GetOwner();
+            return true;
+        }
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2de5da0
+bool RiverDataModel::HasWonderOnFloodplain(BuildingTypes eBuilding, NamedRiverTypes eRiver,
+        bool, PlayerTypes eFilterByPlayer, PlayerTypes & eOwningPlayer) const {
+    const Instance * pkRiver = GetRiver(eRiver);
+    if (pkRiver) {
+        if (!pkRiver->IsFloodable()) return true;
+
+        for (int iPlotIndex : pkRiver->GetFloodplains()) {
+            const auto * pkPlot = GameCore::Context::Globals::GetMap()->GetPlot(iPlotIndex);
+            const BuildingTypes eRiverBuilding = pkPlot->GetCityAttributes().GetWonderType();
+            if (eRiverBuilding != eBuilding) continue;
+            if (eFilterByPlayer != PlayerTypes{-1} && pkPlot->GetOwner() != eFilterByPlayer) continue;
+
+            const auto & kCityAttributes = GameCore::City::CManager::GetAttributes(pkPlot);
+            const auto districtID = pkPlot->GetCityAttributes().GetDistrict();
+            const auto * pkDistrict = GameCore::City::CManager::GetDistrict(districtID);
+            if (!pkDistrict) continue;
+            if (pkDistrict->IsPillaged()) continue;
+            if (kCityAttributes.IsWonderComplete()) {
+                eOwningPlayer = pkDistrict->GetOwner();
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2de5ee0
+bool RiverDataModel::AvoidsRandomEvent(int iPlotIndex, RandomEventTypes eEvent) const {
+    const auto * definition = GameCore::Definitions::GetRandomEventDefinitions().Find(static_cast<uint32_t>(eEvent));
+    if (!definition) return false;
+
+    const auto * plot = GameCore::Context::Globals::GetMap()->GetPlot(iPlotIndex);
+    if (!plot) return false;
+
+    const auto & players = GameCore::Player::Manager::GetInstance().GetAliveMajors();
+    auto player = players.begin();
+    const auto end = players.end();
+    while (player != end) {
+        if ((*player)->GetID() == plot->GetOwner())
+            return (*player)->GetAvoidedRandomEvents(eEvent);
+        ++player;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2de5fe0
+FixedPoint RiverDataModel::GetFloodPeriod(int iPlotIndex, int iMinSeverity) const {
+    FixedPoint total(0);
+    if (iPlotIndex >= 0 && iPlotIndex < static_cast<int>(m_aRiverPlots.get().Size())) {
+        for (RiverID id : m_aRiverFloodPlains.get()[iPlotIndex]) {
+            const Instance * river = GetRiverByID(id);
+            if (!river || !river->IsPlotFloodable(iPlotIndex)) continue;
+
+            const auto & periods = river->GetFloodPeriods();
+            if (static_cast<int>(periods.size()) < iMinSeverity) continue;
+            auto period = periods.begin() + iMinSeverity;
+            while (period < periods.end()) {
+                total += FixedPoint(100) / *period;
+                ++period;
+            }
+        }
+    }
+    if (total > FixedPoint(0)) return FixedPoint(100) / total;
+    return FixedPoint(-1);
+}
 
 // Linux XP2 RVA 0x2de4d70
 void RiverDataModel::ClearRivers() {
@@ -152,8 +360,10 @@ PlotIndexVectorPtr RiverDataModel::GetFloodplainPlots(NamedRiverTypes eRiver) co
 NamedRiverTypesVector RiverDataModel::GetRiverTypes(int iPlotIndex) const {
     NamedRiverTypesVector types;
     if (iPlotIndex >= 0 && iPlotIndex < static_cast<int>(m_aRiverPlots.get().Size())) {
-        for (auto id : m_aRiverPlots.get()[iPlotIndex])
-            if (auto* river = GetRiverByID(id)) types.push_back(river->GetType());
+        for (const RiverID & riverId : m_aRiverPlots.get()[iPlotIndex]) {
+            const Instance * pkRiver = GetRiverByID(riverId);
+            if (pkRiver) types.push_back(pkRiver->GetType());
+        }
     }
     return types;
 }
