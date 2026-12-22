@@ -115,6 +115,7 @@ GameCore::Player::DiplomacyBlackboard & Diplomacy::GetBlackboard() {
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Reporting/Functions.hpp"
 #include "GameCore/Reporting/Notification/Functions.hpp"
 #include "GameCore/Reporting/Notification/Type.hpp"
 #include "GameCore/Interfaces/ILogFile1.hpp"
@@ -887,6 +888,54 @@ void Diplomacy::MakePeaceWith(PlayerTypes recipient, bool overrideChecks) {
                                                                    true);
         }
     }
+}
+
+// Linux XP2 RVA 0x2aa6ba0
+bool Diplomacy::CanMakePeaceWith(PlayerTypes recipient, bool ignoreTurnLimit,
+                                 Data::TypedVariantMap* results) const {
+    const auto& actions = Definitions::GetDiplomaticActionDefinitions();
+    const auto* action = actions.Find(0x209afa81u);
+    const char* actionName = action ? action->GetName() : "";
+
+    if (Context::Globals::GetParameters()->DIPLOMACY_WAR_LAST_FOREVER()) {
+        if (results) {
+            Localization::String reason = Localization::Lookup(
+                "LOC_DIPLOMACY_ACTION_FAILURE_REASON_WAR_WITHOUT_END");
+            reason << actionName;
+            GameCore::Reporting::AddString(*results, 0xbd03bdd8u, reason);
+        }
+        return false;
+    }
+
+    int minimumTurns = Rules::Economic::Get().AdjustForGameSpeed(
+        Context::Globals::GetParameters()->DIPLOMACY_WAR_MIN_TURNS(),
+        GameSpeed_ScalingTypes::SCALING_HALF);
+    if (ignoreTurnLimit) minimumTurns = 0;
+
+    const auto& otherPlayer = Context::Globals::GetPlayer(recipient);
+    if (!otherPlayer.IsMajor()) {
+        const PlayerTypes suzerain = otherPlayer.GetInfluence().GetSuzerain();
+        if (suzerain != PlayerTypes(-1) && m_pPlayer->IsAtWarWith(suzerain)) return false;
+    }
+
+    const int warChangedTurn = GetAtWarChangeTurn(recipient);
+    if (warChangedTurn == -1) return true;
+    if (Game::DiplomaticRelations::Get().GetWarType(m_pPlayer->GetID(), recipient) ==
+        WarTypes::SUZERAIN_WAR) {
+        return true;
+    }
+
+    const int currentTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+    const bool allowed = GetAtWarChangeTurn(recipient) + minimumTurns <= currentTurn;
+    if (!allowed && results) {
+        Localization::String reason = Localization::Lookup(
+            "LOC_DIPLOMACY_ACTION_FAILURE_REASON_WAR_TOO_RECENT");
+        reason << actionName;
+        reason << minimumTurns;
+        reason << (minimumTurns - currentTurn + GetAtWarChangeTurn(recipient));
+        GameCore::Reporting::AddString(*results, 0xbd03bdd8u, reason);
+    }
+    return allowed;
 }
 
 // Linux XP2 RVA 0x2aaaba0
