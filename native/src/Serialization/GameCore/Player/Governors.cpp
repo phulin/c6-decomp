@@ -1,5 +1,8 @@
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Player/Governors.hpp"
+#include "GameCore/Governor/Instance.hpp"
+#include "RecycledIDContainer.inl"
+#include "Serialization/RecycledIDStreams.inl"
 #include "Serialization/FieldStreams.inl"
 
 namespace Serialization {
