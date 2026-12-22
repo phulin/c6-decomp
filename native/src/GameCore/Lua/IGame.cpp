@@ -8,6 +8,7 @@
 #include "GameCore/Game/Instance.inl"
 #include "GameCore/Game/Religion.hpp"
 #include "GameCore/Game/VictoryManager.hpp"
+#include "GameCore/Interfaces/IScriptSystem1.hpp"
 #include "GameCore/Lua/IBarbarianTribes.hpp"
 #include "GameCore/Lua/IGameDiplomacy.hpp"
 #include "GameCore/Lua/IGameFalloutManager.hpp"
@@ -24,6 +25,8 @@
 #include "GameCore/Lua/StaticVirtualInstance.inl"
 #include "GameCore/Lua/Utility/Functions.hpp"
 #include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
 #include "Lua/Details/Functions.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
@@ -358,6 +361,105 @@ int32 IGame::lGetWinningTeam(lua_State* L) {
     lua_pushinteger(L, int(team));
     lua_pushinteger(L, int(type));
     return 2;
+}
+
+// Linux XP2 RVA 0x2cb3120
+int32 IGame::lGetVictoryProgressForTeam(lua_State* L) {
+    VictoryTypes eVictoryType;
+    if (lua_isnumber(L, 1)) {
+        eVictoryType = VictoryTypes(lua_tointeger(L, 1));
+    } else if (lua_isstring(L, 1)) {
+        eVictoryType = VictoryTypes(Utilities::MakeHash(lua_tostring(L, 1)));
+    } else {
+        luaL_error(L, "Invalid argument type.  Expected number or string.");
+        eVictoryType = VictoryTypes(-1);
+    }
+
+    const TeamTypes iTeamType = TeamTypes(luaL_checkinteger(L, 2));
+    int current = 0;
+    int total = 0;
+    const bool bResult = GetInstance(L, 1)->GetVictoryManager().GetVictoryProgress(
+        iTeamType, eVictoryType, current, total);
+    if (!bResult) return 0;
+
+    lua_pushnumber(L, total ? static_cast<float>(current) / static_cast<float>(total) : 0.0f);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cb3270
+int32 IGame::lGetPlayers(lua_State* L) {
+    bool bIncludeMajor;
+    bool bIncludeMinor;
+    bool bIncludeHuman;
+    bool bIncludeNonHuman;
+    bool bIncludeAlive;
+    bool bIncludeDead;
+    if (lua_istable(L, 1)) {
+        int iIncludeMajor;
+        int iIncludeMinor;
+        int iIncludeHuman;
+        int iIncludeNonHuman;
+        int iIncludeAlive;
+        int iIncludeDead;
+        lua_getfield(L, 1, "Major");
+        iIncludeMajor = lua_isboolean(L, -1) ? lua_toboolean(L, -1) : -1;
+
+        lua_getfield(L, 1, "Minor");
+        iIncludeMinor = lua_isboolean(L, -1) ? lua_toboolean(L, -1) : -1;
+
+        lua_getfield(L, 1, "Human");
+        iIncludeHuman = lua_isboolean(L, -1) ? lua_toboolean(L, -1) : -1;
+
+        lua_getfield(L, 1, "Nonhuman");
+        iIncludeNonHuman = lua_isboolean(L, -1) ? lua_toboolean(L, -1) : -1;
+
+        lua_getfield(L, 1, "Alive");
+        iIncludeAlive = lua_isboolean(L, -1) ? lua_toboolean(L, -1) : -1;
+
+        lua_getfield(L, 1, "Dead");
+        iIncludeDead = lua_isboolean(L, -1) ? lua_toboolean(L, -1) : -1;
+
+        bIncludeMajor = (iIncludeMajor & iIncludeMinor) == -1 || iIncludeMajor == 1;
+        bIncludeMinor = (iIncludeMajor & iIncludeMinor) == -1 || iIncludeMinor == 1;
+        bIncludeHuman = (iIncludeHuman & iIncludeNonHuman) == -1 || iIncludeHuman == 1;
+        bIncludeNonHuman = (iIncludeHuman & iIncludeNonHuman) == -1 || iIncludeNonHuman == 1;
+        bIncludeAlive = (iIncludeAlive & iIncludeDead) == -1 || iIncludeAlive == 1;
+        bIncludeDead = (iIncludeAlive & iIncludeDead) == -1 || iIncludeDead == 1;
+    } else {
+        bIncludeMajor = true;
+        bIncludeMinor = true;
+        bIncludeHuman = true;
+        bIncludeNonHuman = true;
+        bIncludeAlive = true;
+        bIncludeDead = true;
+    }
+
+    Game::Instance* pGame = GetInstance(L, 1);
+    lua_getglobal(L, "Players");
+    const int PlayersTableIndex = lua_gettop(L);
+    lua_createtable(L, 0, 0);
+    const int ResultsTableIndex = lua_gettop(L);
+    int i = 1;
+    const auto& players = Player::Manager::GetInstance().GetWasEverAlive();
+    for (Player::Instance* pkPlayer : players) {
+        bool bInclude = pkPlayer->IsMajor() ? bIncludeMajor : bIncludeMinor;
+        if (bInclude) bInclude = pkPlayer->IsHuman() ? bIncludeHuman : bIncludeNonHuman;
+        if (bInclude) bInclude = pkPlayer->IsAlive() ? bIncludeAlive : bIncludeDead;
+        if (bInclude) {
+            lua_rawgeti(L, PlayersTableIndex, int(pkPlayer->GetID()));
+            lua_rawseti(L, ResultsTableIndex, i);
+            ++i;
+        }
+    }
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cb3b60
+int32 IGame::lGetProperties(lua_State* L) {
+    Game::Instance* pkInstance = GetInstance(L, 1);
+    auto& properties = pkInstance->EditDynamicProperties();
+    Context::Globals::GetScriptSystem()->PushDataVariantMap(L, properties, true);
+    return 1;
 }
 
 } // namespace GameCore::Lua
