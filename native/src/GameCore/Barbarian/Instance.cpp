@@ -573,7 +573,7 @@ void Instance::Initialize(Player::Instance * player, int index, BarbarianNameTyp
     m_living = true;
     const int invalidIndex = -1;
     m_rampageTarget = PlayerTypes(invalidIndex);
-    m_boldness = -1;
+    m_boldness = 0;
     m_curNumScouts = 0;
     m_turnsSinceScoutDeath = 0;
     m_numStandardMilitaryUnits = 0;
@@ -585,7 +585,7 @@ void Instance::Initialize(Player::Instance * player, int index, BarbarianNameTyp
     m_requiredSupportSpawn = 0;
     m_neededUnitTags.clear();
     m_iTechStealTurnsCooldown = invalidIndex;
-    m_iConversionPoints = invalidIndex;
+    m_iConversionPoints = 0;
     m_aPlayerBribeTurnsRemaining.clear();
     m_aPlayerBribeTurnsRemaining.resize(64);
     m_aClanPlayerStats.clear();

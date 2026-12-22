@@ -578,7 +578,9 @@ void Manager::SetCorporationName(GameCore::PlayerTypes player,
                                  ::String::BasicU8 name) {
     for (PlayerCorporation & corporation : m_aPlayerCorporations.edit()) {
         if (corporation.m_ePlayer != player || corporation.m_eResource != resource) continue;
-        corporation.m_sName = std::move(name);
+        corporation.m_sName = name;
+        Reporting::Event::Send(Reporting::Event::Type(0xd924d25eu), corporation.m_kLocation,
+                               static_cast<int>(player), static_cast<int>(resource));
         return;
     }
 }
