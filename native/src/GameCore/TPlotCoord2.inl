@@ -65,7 +65,9 @@ TPlotCoord2<T>& TPlotCoord2<T>::operator+=(const TPlotCoord2& rhs) {
 template<class T>
 TPlotCoord2<T> TPlotCoord2<T>::operator-(TPlotCoord2 rhs) const {
     using U = std::make_unsigned_t<T>;
-    return {T(U(x) - U(rhs.x)), T(U(y) - U(rhs.y))};
+    rhs.x = T(U(x) - U(rhs.x));
+    rhs.y = T(U(y) - U(rhs.y));
+    return rhs;
 }
 
 } // namespace GameCore
