@@ -1,4 +1,6 @@
 #include "FAutoVariableAccess.inl"
+#include "FAutoVariableConstructor.inl"
+#include "FAutoVariableDestructor.inl"
 #include "GameCore/Game/ParkData.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -12,6 +14,31 @@
 #include "GameCore/NationalParkID.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "Localization/String.hpp"
+#include "FAutoArchiveClassContainer.inl"
+#include "GameCore/Player/ComponentID.hpp"
+#include "AutoVariable/Functions.hpp"
+#include "GameCore/Player/ComponentID.inl"
+#include "GameCore/Map/Player/Visibility/Manager.hpp"
+#include "GameCore/Map/Functions.hpp"
+#include "GameCore/Map/Plot/CityAttributes.hpp"
+#include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/City/CManager.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Culture.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/Feature.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Reporting/Value.hpp"
+#include "Localization/Functions.hpp"
+#include "Platform/Memory.hpp"
+#include "FixedPointT.inl"
+#include <EASTL/sort.h>
+
 
 // Linux XP2 RVA 0x2a04e90
 void GameCore::Game::NationalParks::DoTurn() {
@@ -74,6 +101,534 @@ GameCore::Game::NationalParks & NationalParks::Edit() {
 void NationalParks::RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc) {
     ms_uiComponentIndex = Game::GetInstance().RegisterComponent(pszComponentID, kFunc);
     ms_uiComponentID = Utilities::MakeHash(pszComponentID);
+}
+
+} // namespace GameCore::Game
+
+
+namespace GameCore::Game {
+
+// Linux XP2 RVA 0x2a04c70
+NationalParks * NationalParks::CreateComponent() {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Game_NationalParks.cpp",
+        132, 51, 0) NationalParks();
+}
+
+// Linux XP2 RVA 0x2a04ce0
+NationalParks::NationalParks()
+    : m_syncArchive(*this, AutoVariableString("Game::NationalParks"), AutoVariable::GetSyncManager()),
+      m_kParks(AutoVariableString("m_kParks"), m_syncArchive) {
+    m_syncArchive.SetID(Player::ComponentID(PlayerTypes::NO_PLAYER, 0, Player::ComponentID::GAME_NATIONALPARKS).GetBits());
+}
+
+// Linux XP2 RVA 0x2a04de0
+NationalParks::~NationalParks() = default;
+
+// Linux XP2 RVA 0x2a04ea0
+void NationalParks::DesignatePark(PlayerTypes ePlayer, PlotCoord kBaseTile) {
+    Map::Instance * pkMap = Context::Globals::EditMap();
+    const Map::Plot::Instance * pkPlot = pkMap->GetPlot(kBaseTile);
+    if (pkPlot) {
+        const Map::Plot::Instance * nwPlot =
+            pkMap->GetAdjacentPlot(pkPlot->GetLocation(), static_cast<DirectionTypes>(5));
+        if (nwPlot) {
+            const Map::Plot::Instance * nePlot =
+                pkMap->GetAdjacentPlot(pkPlot->GetLocation(), static_cast<DirectionTypes>(0));
+            if (nePlot) {
+                const Map::Plot::Instance * topPlot =
+                    pkMap->GetAdjacentPlot(nwPlot->GetLocation(), static_cast<DirectionTypes>(0));
+                if (topPlot) {
+                    ParkData kPark;
+                    kPark.m_eFounder = ePlayer;
+                    kPark.m_iTurnFounded = Context::Globals::GetGame()->GetCurrentGameTurn();
+
+                    FeatureTypes eNaturalWonder = FeatureTypes::NO_FEATURE;
+                    if (pkPlot->IsNaturalWonder()) eNaturalWonder = pkPlot->GetFeatureType();
+                    if (nwPlot->IsNaturalWonder()) eNaturalWonder = nwPlot->GetFeatureType();
+                    if (nePlot->IsNaturalWonder()) eNaturalWonder = nePlot->GetFeatureType();
+                    if (topPlot->IsNaturalWonder()) eNaturalWonder = topPlot->GetFeatureType();
+
+                    String::Basic tempName;
+                    if (eNaturalWonder != FeatureTypes::NO_FEATURE) {
+                        const Definition::Feature & feature =
+                            *Definitions::GetFeatureDefinitions().At(static_cast<uint>(eNaturalWonder));
+                        tempName = feature.GetName();
+                    } else {
+                        const City::Instance * city = City::CManager::GetCity(
+                            pkPlot->GetCityAttributes().GetOwningCity());
+                        tempName = city->GetName();
+                    }
+
+                    Localization::String locString = Localization::Lookup("LOC_NATIONAL_PARK_NAME");
+                    locString << tempName.c_str();
+                    kPark.m_szName = locString.toUTF8();
+
+                    kPark.m_aPlotIndices.clear();
+                    kPark.m_aPlotIndices.push_back(pkPlot->GetIndex());
+                    kPark.m_aPlotIndices.push_back(nwPlot->GetIndex());
+                    kPark.m_aPlotIndices.push_back(nePlot->GetIndex());
+                    kPark.m_aPlotIndices.push_back(topPlot->GetIndex());
+                    m_kParks.edit().push_back(kPark);
+
+                    Context::Globals::GetGame()->GetSignals().OnNationalParkConstructed.Dispatch(ePlayer, kBaseTile);
+                    RestoreVisualState(&m_kParks.get().back());
+                }
+            }
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2a051f0
+bool NationalParks::RestoreVisualState(const ParkData * pkPark) {
+    if (!pkPark || pkPark->m_aPlotIndices.size() == 0) return true;
+    const PlotCoord kBaseTile = Map::GetInstance().GetPlotXY(pkPark->m_aPlotIndices[0]);
+    if (kBaseTile.IsValid()) {
+        const Map::Player::Visibility::Manager & kVisManager = Map::GetInstance().GetPlayerVisibility();
+        if (!kVisManager.AreVisibilityUpdateMessagesDisabled()) {
+            Reporting::Event::Send(Reporting::Event::Type(0xbe698d56),
+                Reporting::Value(0x8c468e3c, kBaseTile),
+                Reporting::Value(0xf06a2af2, static_cast<int>(pkPark->m_eFounder)),
+                Reporting::Value(0x1c6a0a9e, pkPark->GetID()));
+            RestoreVisibility(pkPark);
+        }
+    }
+    return true;
+}
+
+} // namespace GameCore::Game
+
+
+namespace GameCore::Game {
+
+// Linux XP2 RVA 0x2a05350
+void NationalParks::RemoveParks(City::Instance * pkCity) {
+    Map::Instance * pkMap = Context::Globals::EditMap();
+    for (ParkData & kPark : m_kParks.edit()) {
+        const int iFirstPlot = kPark.m_aPlotIndices[0];
+        const Map::Plot::Instance * pkPlot = pkMap->GetPlot(iFirstPlot);
+        if (pkPlot->GetCityAttributes().GetOwningCity() == pkCity->GetComponentID()) {
+            Reporting::Event::Send(Reporting::Event::Type(0x83aca6da),
+                Reporting::Value(0x8c468e3c, pkPlot->GetLocation()),
+                Reporting::Value(0xf06a2af2, static_cast<int>(pkCity->GetOwner())),
+                Reporting::Value(0x1c6a0a9e, kPark.GetID()));
+        }
+    }
+
+    eastl::vector<ParkData> kTempParks = m_kParks.edit();
+    eastl::vector<ParkData> kRemovedParks;
+    m_kParks.edit().clear();
+    for (ParkData & kPark : kTempParks) {
+        const int iFirstPlot = kPark.m_aPlotIndices[0];
+        const Map::Plot::Instance * pkPlot = pkMap->GetPlot(iFirstPlot);
+        if (pkPlot->GetCityAttributes().GetOwningCity() == pkCity->GetComponentID())
+            kRemovedParks.push_back(kPark);
+        else
+            m_kParks.edit().push_back(kPark);
+    }
+
+    for (ParkData & kPark : kRemovedParks) {
+        const int iFirstPlot = kPark.m_aPlotIndices[0];
+        const Map::Plot::Instance * pkPlot = pkMap->GetPlot(iFirstPlot);
+        const PlayerTypes eOwner = pkPlot->GetOwner();
+        const PlotCoord kLocation = pkPlot->GetLocation();
+        Reporting::Event::Send(Reporting::Event::Type(0x6359a82c),
+            Reporting::Value(0x8c468e3c, kLocation),
+            Reporting::Value(0xf06a2af2, static_cast<int>(eOwner)),
+            Reporting::Value(0x1c6a0a9e, kPark.GetID()));
+        Context::Globals::GetGame()->GetSignals().OnNationalParkDestroyed.Dispatch(eOwner, kLocation);
+    }
+}
+
+// Linux XP2 RVA 0x2a057e0
+void NationalParks::RemovePark(int iPlot) {
+    Map::Instance * pkMap = Context::Globals::EditMap();
+    bool bFound = false;
+    for (ParkData & kPark : m_kParks.edit()) {
+        for (int pkPlotIndex : kPark.m_aPlotIndices) {
+            if (pkPlotIndex == iPlot) {
+                const Map::Plot::Instance * pPlot = pkMap->GetPlot(pkPlotIndex);
+                Reporting::Event::Send(Reporting::Event::Type(0x83aca6da),
+                    Reporting::Value(0x8c468e3c, pPlot->GetLocation()),
+                    Reporting::Value(0xf06a2af2, static_cast<int>(pPlot->GetOwner())),
+                    Reporting::Value(0x1c6a0a9e, kPark.GetID()));
+                bFound = true;
+            }
+        }
+    }
+    if (!bFound) return;
+
+    eastl::vector<ParkData> kTempParks = m_kParks.edit();
+    eastl::vector<ParkData> kRemovedParks;
+    m_kParks.edit().clear();
+    for (ParkData & kPark : kTempParks) {
+        bool bInPlotList = false;
+        for (int iPlotIndex : kPark.m_aPlotIndices) {
+            if (iPlotIndex == iPlot) bInPlotList = true;
+        }
+        if (bInPlotList)
+            kRemovedParks.push_back(kPark);
+        else
+            m_kParks.edit().push_back(kPark);
+    }
+
+    for (ParkData & kPark : kRemovedParks) {
+        const int iFirstPlot = kPark.m_aPlotIndices[0];
+        const Map::Plot::Instance * pkPlot = pkMap->GetPlot(iFirstPlot);
+        const PlayerTypes eOwner = pkPlot->GetOwner();
+        const PlotCoord kLocation = pkPlot->GetLocation();
+        Reporting::Event::Send(Reporting::Event::Type(0x6359a82c),
+            Reporting::Value(0x8c468e3c, kLocation),
+            Reporting::Value(0xf06a2af2, static_cast<int>(eOwner)),
+            Reporting::Value(0x1c6a0a9e, kPark.GetID()));
+        Context::Globals::GetGame()->GetSignals().OnNationalParkDestroyed.Dispatch(eOwner, kLocation);
+    }
+}
+
+// Linux XP2 RVA 0x2a05c20
+NationalParks::PlotArray NationalParks::GetPossibleParks(PlayerTypes ePlayer) const {
+    struct PotentialPark {
+        int iPlotIndex;
+        int iAppeal;
+    };
+
+    Map::Instance * pkMap = Context::Globals::EditMap();
+    PlotArray aReturnValue;
+    eastl::vector<PotentialPark> aResults;
+    for (int iIndex = 0; iIndex < pkMap->GetPlotCount(); ++iIndex) {
+        const Map::Plot::Instance * pkPlot = Context::Globals::GetMap()->GetPlot(iIndex);
+        if (!IsValidParkTile(pkPlot, ePlayer)) continue;
+
+        const Map::Plot::Instance * nwPlot =
+            pkMap->GetAdjacentPlot(pkPlot->GetLocation(), static_cast<DirectionTypes>(5));
+        const Map::Plot::Instance * nePlot =
+            pkMap->GetAdjacentPlot(pkPlot->GetLocation(), static_cast<DirectionTypes>(0));
+        const Map::Plot::Instance * topPlot =
+            nwPlot ? pkMap->GetAdjacentPlot(nwPlot->GetLocation(), static_cast<DirectionTypes>(0)) : nullptr;
+        if (!IsValidParkTile(nwPlot, ePlayer) || !IsValidParkTile(nePlot, ePlayer) ||
+            !IsValidParkTile(topPlot, ePlayer)) continue;
+
+        const uint baseTileCity = pkPlot->GetCityAttributes().GetOwningCity().GetID();
+        const uint nwTileCity = nwPlot->GetCityAttributes().GetOwningCity().GetID();
+        const uint neTileCity = nePlot->GetCityAttributes().GetOwningCity().GetID();
+        const uint topTileCity = topPlot->GetCityAttributes().GetOwningCity().GetID();
+        if (baseTileCity != nwTileCity || baseTileCity != neTileCity || baseTileCity != topTileCity)
+            continue;
+        if (!HasPassableTile(pkPlot->GetIndex())) continue;
+
+        PotentialPark kPark;
+        kPark.iPlotIndex = pkPlot->GetIndex();
+        kPark.iAppeal = pkPlot->GetAppeal() + nwPlot->GetAppeal() +
+            nePlot->GetAppeal() + topPlot->GetAppeal();
+        aResults.push_back(kPark);
+    }
+
+    eastl::sort(aResults.begin(), aResults.end(),
+        [](const PotentialPark & kLeft, const PotentialPark & kRight) {
+            return kLeft.iAppeal > kRight.iAppeal;
+        });
+
+    for (PotentialPark & kPossiblePark : aResults) {
+        bool bOverlap = false;
+        for (int iFinalParkIndex : aReturnValue) {
+            const Map::Plot::Instance * pkPossiblePlot = pkMap->GetPlot(kPossiblePark.iPlotIndex);
+            const Map::Plot::Instance * pkFinalPlot = pkMap->GetPlot(iFinalParkIndex);
+            if (pkPossiblePlot->GetX() == pkFinalPlot->GetX()) {
+                const int iYdiff = pkPossiblePlot->GetY() - pkFinalPlot->GetY();
+                if (iYdiff == 2 || iYdiff == -2) bOverlap = true;
+            }
+            if (!bOverlap && pkMap->GetPlotDistance(kPossiblePark.iPlotIndex, iFinalParkIndex) < 2)
+                bOverlap = true;
+        }
+        if (!bOverlap) aReturnValue.push_back(kPossiblePark.iPlotIndex);
+    }
+    return aReturnValue;
+}
+
+// Linux XP2 RVA 0x2a06030
+bool NationalParks::IsValidParkTile(const Map::Plot::Instance * pkPlot, PlayerTypes ePlayer) const {
+    if (!pkPlot || pkPlot->GetOwner() != ePlayer ||
+        pkPlot->GetImprovementType() != ImprovementTypes::NO_IMPROVEMENT ||
+        pkPlot->GetCityAttributes().GetDistrictType() != DistrictTypes::NO_DISTRICT) return false;
+    if (!pkPlot->IsMountain() && !pkPlot->IsNaturalWonder() && pkPlot->GetAppeal() < 2) return false;
+    return !IsNationalPark(pkPlot->GetLocation());
+}
+
+// Linux XP2 RVA 0x2a060d0
+bool NationalParks::HasPassableTile(int iBasePlotIndex) const {
+    Map::Instance * pkMap = Context::Globals::EditMap();
+    const Map::Plot::Instance * pkPlot = pkMap->GetPlot(iBasePlotIndex);
+    if (!pkPlot) return false;
+    const Map::Plot::Instance * nwPlot =
+        pkMap->GetAdjacentPlot(pkPlot->GetLocation(), static_cast<DirectionTypes>(5));
+    if (!nwPlot) return false;
+    const Map::Plot::Instance * nePlot =
+        pkMap->GetAdjacentPlot(pkPlot->GetLocation(), static_cast<DirectionTypes>(0));
+    if (!nePlot) return false;
+    const Map::Plot::Instance * topPlot =
+        pkMap->GetAdjacentPlot(nwPlot->GetLocation(), static_cast<DirectionTypes>(0));
+    if (!topPlot) return false;
+    if (!pkPlot->IsImpassable()) return true;
+    if (!nwPlot->IsImpassable()) return true;
+    if (!nePlot->IsImpassable()) return true;
+    return !topPlot->IsImpassable();
+}
+
+// Linux XP2 RVA 0x2a06230
+NationalParks::PlotArray NationalParks::GetPossibleParkTiles(PlayerTypes ePlayer) const {
+    Map::Instance * pkMap = Context::Globals::EditMap();
+    PlotArray aReturnValue;
+    PlotArray aPossibleParks = GetPossibleParks(ePlayer);
+    for (const int & iParkIndex : aPossibleParks) {
+        const Map::Plot::Instance * pkPlot = pkMap->GetPlot(iParkIndex);
+        if (!pkPlot) continue;
+        const Map::Plot::Instance * nwPlot =
+            pkMap->GetAdjacentPlot(pkPlot->GetLocation(), static_cast<DirectionTypes>(5));
+        const Map::Plot::Instance * nePlot =
+            pkMap->GetAdjacentPlot(pkPlot->GetLocation(), static_cast<DirectionTypes>(0));
+        if (!nwPlot || !nePlot) continue;
+        const Map::Plot::Instance * topPlot =
+            pkMap->GetAdjacentPlot(nwPlot->GetLocation(), static_cast<DirectionTypes>(0));
+        if (!topPlot) continue;
+        aReturnValue.push_back(pkPlot->GetIndex());
+        aReturnValue.push_back(nwPlot->GetIndex());
+        aReturnValue.push_back(nePlot->GetIndex());
+        aReturnValue.push_back(topPlot->GetIndex());
+    }
+    return aReturnValue;
+}
+
+// Linux XP2 RVA 0x2a06440
+const Map::Plot::Instance * NationalParks::GetAssociatedBaseTile(
+    const Map::Plot::Instance * pkPlot, PlayerTypes ePlayer) const {
+    Map::Instance * pkMap = Context::Globals::EditMap();
+    PlotArray aPossibleTiles = GetPossibleParkTiles(ePlayer);
+    const int iPlotIndex = pkPlot->GetIndex();
+    if (eastl::find(aPossibleTiles.begin(), aPossibleTiles.end(), iPlotIndex) == aPossibleTiles.end())
+        return nullptr;
+
+    PlotArray aPossibleParks = GetPossibleParks(ePlayer);
+    for (int iBaseIndex : aPossibleParks) {
+        if (iBaseIndex == iPlotIndex) return pkPlot;
+        if (pkMap->GetPlotDistance(iPlotIndex, iBaseIndex) == 1) {
+            const Map::Plot::Instance * pkAdjacent =
+                pkMap->GetAdjacentPlot(pkPlot->GetLocation(), static_cast<DirectionTypes>(2));
+            if (pkAdjacent && pkAdjacent->GetIndex() == iBaseIndex) return pkMap->GetPlot(iBaseIndex);
+            pkAdjacent = pkMap->GetAdjacentPlot(pkPlot->GetLocation(), static_cast<DirectionTypes>(3));
+            if (pkAdjacent && pkAdjacent->GetIndex() == iBaseIndex) return pkMap->GetPlot(iBaseIndex);
+        }
+        const Map::Plot::Instance * pkBase = pkMap->GetPlot(iBaseIndex);
+        if (pkPlot->GetX() == pkBase->GetX() && pkBase->GetY() + 2 == pkPlot->GetY())
+            return pkMap->GetPlot(iBaseIndex);
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2a06730
+const ParkData * NationalParks::FindParkID(NationalParkID kID) const {
+    if (!kID.IsValid()) return nullptr;
+    for (const ParkData & kPark : m_kParks.get()) {
+        if (kPark.GetID() == kID) return &kPark;
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2a067b0
+uint NationalParks::GetCount() const {
+    return static_cast<uint>(m_kParks.get().size());
+}
+
+// Linux XP2 RVA 0x2a067c0
+const ParkData * NationalParks::GetAtIndex(uint uiIndex) const {
+    const auto & parks = m_kParks.get();
+    return uiIndex < parks.size() ? &parks[uiIndex] : nullptr;
+}
+
+// Linux XP2 RVA 0x2a06820
+Localization::String NationalParks::GetNationalParkName(PlotCoord kLocation) const {
+    const ParkData * pkPark = FindPark(kLocation);
+    if (pkPark) return Localization::String(pkPark->m_szName.c_str());
+    return Localization::String("");
+}
+
+// Linux XP2 RVA 0x2a06880
+int NationalParks::GetParkTourismForCity(const City::Instance * pkCity) const {
+    int iReturnValue = 0;
+    for (const ParkData & kPark : m_kParks.get()) {
+        const Map::Plot::Instance * pkPlot =
+            Context::Globals::GetMap()->GetPlot(kPark.m_aPlotIndices[0]);
+        if (pkPlot->GetCityAttributes().GetOwningCity().GetOwner() == pkCity->GetOwner() &&
+            pkPlot->GetCityAttributes().GetOwningCity().GetID() == pkCity->GetID())
+            iReturnValue += GetTourismFromPark(kPark);
+    }
+    return iReturnValue;
+}
+
+// Linux XP2 RVA 0x2a06990
+int NationalParks::GetTourismFromPark(const ParkData & kPark) const {
+    int iReturnValue = 0;
+    for (const int & iPlotIndex : kPark.m_aPlotIndices) {
+        const Map::Plot::Instance * pkPlot = Context::Globals::GetMap()->GetPlot(iPlotIndex);
+        if (pkPlot) iReturnValue += pkPlot->GetAppeal();
+    }
+    if (iReturnValue > 0 && kPark.m_eFounder != PlayerTypes::NO_PLAYER)
+        iReturnValue *= Context::Globals::GetPlayer(kPark.m_eFounder)
+            .GetCulture().GetTourismNationalParksModifier().AsInt();
+    return iReturnValue;
+}
+
+// Linux XP2 RVA 0x2a06a30
+void NationalParks::RecordTourismFromParks(PlayerTypes ePlayer) {
+    Player::Culture & kPlayerCulture = Context::Globals::EditPlayer(ePlayer).EditCulture();
+    for (const ParkData & kPark : m_kParks.get()) {
+        const Map::Plot::Instance * pkPlot =
+            Context::Globals::GetMap()->GetPlot(kPark.m_aPlotIndices[0]);
+        if (pkPlot && pkPlot->GetCityAttributes().GetOwningCity().GetOwner() == ePlayer)
+            kPlayerCulture.AddTourismAtPlot(kPark.m_aPlotIndices[0], GetTourismFromPark(kPark));
+    }
+}
+
+// Linux XP2 RVA 0x2a06b10
+void NationalParks::ComputeParkAmenitiesForPlayer(PlayerTypes ePlayer) {
+    Player::Cities & kPlayerCities = Context::Globals::GetPlayer(ePlayer).EditCities();
+    for (RecycledIDContainer<City::Instance, 8, 16>::iterator city = kPlayerCities.Begin(); city != kPlayerCities.End(); ++city) {
+        city.operator->()->EditGrowth().ChangeAmenitiesFromNationalParks(
+            -city.operator->()->GetGrowth().GetAmenitiesFromNationalParks());
+    }
+
+    for (const ParkData & kPark : m_kParks.get()) {
+        const int iPlot0Index = kPark.m_aPlotIndices[0];
+        const Map::Plot::Instance * pkPlot = Context::Globals::GetMap()->GetPlot(iPlot0Index);
+        if (!pkPlot || pkPlot->GetCityAttributes().GetPlayer() != ePlayer) continue;
+        City::Instance * pkCity = City::CManager::EditCity(pkPlot->GetCityAttributes().GetOwningCity());
+        if (!pkCity) continue;
+        pkCity->EditGrowth().ChangeAmenitiesFromNationalParks(
+            Context::Globals::GetParameters()->NATIONAL_PARK_AMENITIES_OWNING_CITY());
+        ApplyNationalParkAmenityToNearbyCities(ePlayer, pkPlot, pkCity);
+    }
+}
+
+// Linux XP2 RVA 0x2a06cc0
+void NationalParks::ApplyNationalParkAmenityToNearbyCities(
+    PlayerTypes ePlayer, const Map::Plot::Instance * parkPlot, const City::Instance * parkCity) {
+    const Map::Instance * pkMap = Context::Globals::GetMap();
+    Player::Instance & kPlayer = Context::Globals::GetPlayer(ePlayer);
+    const int iNumCities = Context::Globals::GetParameters()->NATIONAL_PARK_NUM_OTHER_AMENITY_CITIES();
+    eastl::vector<Player::ComponentID> aClosestCities;
+    for (RecycledIDContainer<City::Instance, 8, 16>::const_iterator city = kPlayer.GetCities().Begin(); city != kPlayer.GetCities().End(); ++city) {
+        const City::Instance * pkCity = city.operator->();
+        if (pkCity->GetID() != parkCity->GetID())
+            aClosestCities.push_back(pkCity->GetComponentID());
+    }
+    eastl::sort(aClosestCities.begin(), aClosestCities.end(),
+        [pkMap, parkPlot](const Player::ComponentID & kLeft, const Player::ComponentID & kRight) {
+            const PlotCoord kLeftParkLocation = parkPlot->GetLocation();
+            const City::Instance * pkLeftCity = City::CManager::GetCity(kLeft);
+            const int iLeftDistance = pkMap->GetPlotDistance(kLeftParkLocation, pkLeftCity->GetLocation());
+            const PlotCoord kRightParkLocation = parkPlot->GetLocation();
+            const City::Instance * pkRightCity = City::CManager::GetCity(kRight);
+            return iLeftDistance < pkMap->GetPlotDistance(kRightParkLocation, pkRightCity->GetLocation());
+        });
+
+    int iNumAwarded = 0;
+    for (Player::ComponentID & kCityID : aClosestCities) {
+        City::Instance * pkCity = City::CManager::EditCity(kCityID);
+        if (pkCity) {
+            pkCity->EditGrowth().ChangeAmenitiesFromNationalParks(1);
+            ++iNumAwarded;
+        }
+        if (iNumAwarded >= iNumCities) break;
+    }
+}
+
+// Linux XP2 RVA 0x2a06e60
+bool NationalParks::RestoreVisibility(const ParkData * pkPark) {
+    if (!pkPark) return true;
+    const Map::Player::Visibility::Manager & kVisManager = Map::GetInstance().GetPlayerVisibility();
+    if (kVisManager.AreVisibilityUpdateMessagesDisabled()) return true;
+
+    const NationalParkID kID = pkPark->GetID();
+    const PlayerTypes ePlayer = Context::Globals::GetLocalObserver();
+    const Map::Player::Visibility::Instance & kPlayerVis = kVisManager.GetVisibility(ePlayer);
+    for (int plotIndex : pkPark->m_aPlotIndices) {
+        const PlotCoord kLocation = Map::GetInstance().GetPlotXY(plotIndex);
+        Reporting::Event::Send(Reporting::Event::Type(0xd5243371),
+            Reporting::Value(0xf36f4928, static_cast<int>(kPlayerVis.GetRevealedState(kLocation))),
+            Reporting::Value(0x8c468e3c, kLocation),
+            Reporting::Value(0x1c6a0a9e, kID));
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2a07090
+int NationalParks::GetTourismFromParkAt(int plotIndex) const {
+    Map::Instance * pkMap = Context::Globals::EditMap();
+    const Map::Plot::Instance * pkPlot = pkMap->GetPlot(plotIndex);
+    int iReturnValue = pkPlot->GetAppeal();
+
+    const Map::Plot::Instance * nwPlot =
+        pkMap->GetAdjacentPlot(pkPlot->GetLocation(), static_cast<DirectionTypes>(5));
+    if (nwPlot) iReturnValue += nwPlot->GetAppeal();
+    const Map::Plot::Instance * nePlot =
+        pkMap->GetAdjacentPlot(pkPlot->GetLocation(), static_cast<DirectionTypes>(0));
+    if (nePlot) iReturnValue += nePlot->GetAppeal();
+    if (nwPlot) {
+        const Map::Plot::Instance * topPlot =
+            pkMap->GetAdjacentPlot(nwPlot->GetLocation(), static_cast<DirectionTypes>(0));
+        if (topPlot) iReturnValue += topPlot->GetAppeal();
+    }
+
+    if (pkPlot->GetOwner() != PlayerTypes::NO_PLAYER) {
+        Player::Instance & kPlayer = Context::Globals::GetPlayer(pkPlot->GetOwner());
+        const City::Instance * city = City::CManager::GetCity(pkPlot->GetCityAttributes().GetOwningCity());
+        if (city && city->GetCulture().GetNationalParkTourismModifier() > 0) {
+            const int iModifier = 100 + city->GetCulture().GetNationalParkTourismModifier();
+            iReturnValue = iReturnValue * iModifier / 100;
+        }
+        const Player::Culture & kPlayerCulture =
+            Context::Globals::GetPlayer(pkPlot->GetOwner()).GetCulture();
+        FixedPointT<8u> xReturn = FixedPointT<8u>(iReturnValue) *
+            kPlayerCulture.GetTourismNationalParksModifier();
+        iReturnValue = xReturn.AsInt();
+    }
+    return iReturnValue;
+}
+
+// Linux XP2 RVA 0x2a07260
+void NationalParks::GetCitiesToReceiveExtraAmeneties(
+    PlayerTypes ePlayer, const Map::Plot::Instance * parkPlot, const City::Instance * parkCity,
+    ::Types::Vector<City::Instance *, ::Types::LinearAlloc::Default<1, 0> > & cities) const {
+    const Map::Instance * pkMap = Context::Globals::GetMap();
+    Player::Instance & kPlayer = Context::Globals::GetPlayer(ePlayer);
+    const int iNumCities = Context::Globals::GetParameters()->NATIONAL_PARK_NUM_OTHER_AMENITY_CITIES();
+    cities.clear();
+    cities.reserve(iNumCities);
+
+    eastl::vector<Player::ComponentID> aClosestCities;
+    for (RecycledIDContainer<City::Instance, 8, 16>::const_iterator city = kPlayer.GetCities().Begin(); city != kPlayer.GetCities().End(); ++city) {
+        const City::Instance * pkCity = city.operator->();
+        if (pkCity->GetID() != parkCity->GetID())
+            aClosestCities.push_back(pkCity->GetComponentID());
+    }
+    eastl::sort(aClosestCities.begin(), aClosestCities.end(),
+        [pkMap, parkPlot](const Player::ComponentID & kLeft, const Player::ComponentID & kRight) {
+            const PlotCoord kLeftParkLocation = parkPlot->GetLocation();
+            const City::Instance * pkLeftCity = City::CManager::GetCity(kLeft);
+            const int iLeftDistance = pkMap->GetPlotDistance(kLeftParkLocation, pkLeftCity->GetLocation());
+            const PlotCoord kRightParkLocation = parkPlot->GetLocation();
+            const City::Instance * pkRightCity = City::CManager::GetCity(kRight);
+            return iLeftDistance < pkMap->GetPlotDistance(kRightParkLocation, pkRightCity->GetLocation());
+        });
+
+    int iNumAwarded = 0;
+    for (Player::ComponentID & kCityID : aClosestCities) {
+        City::Instance * pkCity = City::CManager::EditCity(kCityID);
+        if (pkCity) {
+            cities.push_back(pkCity);
+            ++iNumAwarded;
+        }
+        if (iNumAwarded >= iNumCities) break;
+    }
 }
 
 } // namespace GameCore::Game
