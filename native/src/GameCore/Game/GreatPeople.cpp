@@ -2,26 +2,90 @@
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/Utilities/Functions.hpp"
+#include "FAutoVariableAccess.inl"
+#include "FAutoVariableConstructor.inl"
+#include "FAutoVariableDestructor.inl"
+#include "FAutoArchiveClassContainer.inl"
 #include "GameCore/Game/GreatPeople.hpp"
 #include "AutoVariableString.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Citizens.hpp"
+#include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Era.hpp"
+#include "GameCore/Definition/Belief.hpp"
 #include "GameCore/Definition/Feature.hpp"
 #include "GameCore/Definition/GreatPersonClass.hpp"
 #include "GameCore/Definition/GreatPersonIndividual.hpp"
+#include "GameCore/Definition/Map_GreatPersonClass.hpp"
+#include "GameCore/Definition/Map.hpp"
+#include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Project.hpp"
+#include "GameCore/Definition/StartEra.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Context/Instance.hpp"
+#include "GameCore/Definition/GreatPersonClass.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
+#include "GameCore/Definition/ExcludedGreatPersonClass.hpp"
+#include "GameCore/Definition/Civilization.hpp"
+#include "GameCore/Definition/Leader.hpp"
+#include "GameCore/Definition/Trait.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/Utility.hpp"
+#include "GameCore/Optional.inl"
+#include "GameCore/Configuration/Player/Instance.hpp"
+#include "FixedPointT.inl"
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Game/IInstance.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Eras.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameEffects/DatabaseUtility.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameCore/Message/Functions.inl"
+#include "GameCore/Configuration/Game/Instance.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Reporting/Notification/Functions.hpp"
+#include "GameCore/Reporting/Notification/Type.hpp"
+#include "Localization/Functions.hpp"
+#include "Localization/String.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Map/Plot/CityAttributes.hpp"
 #include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/GreatPeoplePoints.hpp"
+#include "GameCore/Player/Treasury.hpp"
+#include "GameCore/Player/Religion.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Districts.hpp"
+#include "GameCore/Player/StartingValues.hpp"
+#include "GameCore/Types/Functions.hpp"
+#include "GameCore/Random.hpp"
+#include "GameCore/Rules/Era/Functions.hpp"
+#include "GameCore/Rules/Era/Instance.hpp"
+#include "GameCore/Rules/Era/Shared/Instance.hpp"
+#include "GameCore/Rules/Economic/Functions.hpp"
+#include "GameCore/Rules/Economic/Instance.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Manager.hpp"
+#include "GameCore/Unit/Placement.hpp"
+#include "GameCore/Unit/GreatPerson.inl"
 #include "GameCore/Utilities/WeightedVector.hpp"
-#include "FAutoVariableAccess.inl"
+#include "GameCore/Utilities/WeightedVector.inl"
+#include "fastdelegate/MakeDelegate.inl"
+#include "AutoVariable/Functions.hpp"
+#include "Platform/Memory.hpp"
+
+namespace GameCore { extern YieldTypes YIELD_FAITH, YIELD_GOLD; }
 
 namespace GameCore::Game {
 
@@ -75,6 +139,816 @@ void GreatPeople::RegisterComponent(const char * pszComponentID, GameCore::Game:
 
 namespace GameCore::Game {
 
+// Linux XP2 RVA 0x29cf8f0
+void GreatPeople::ClaimPerson(GameCore::PlayerTypes ePlayer,
+                              GameCore::GreatPersonIndividualTypes eIndividual) {
+    if (!CanClaimPerson(ePlayer, eIndividual)) return;
+    TimelineEntry *const pEntry = EditAvailablePerson(eIndividual);
+    if (!pEntry || !pEntry->IsValid()) return;
+    pEntry->m_eClaimant = ePlayer;
+    GameCore::Reporting::Notification::Send(ePlayer,
+        GameCore::Reporting::Notification::Type(0xeb9cfe56));
+    if (!GameCore::Context::Globals::GetPlayer(ePlayer).IsHuman())
+        RecruitPerson(ePlayer, eIndividual);
+    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x49ebbfc5));
+}
+
+// Linux XP2 RVA 0x29cfb30
+bool GreatPeople::GrantPerson(TimelineEntry & kPersonEntry, GameCore::PlayerTypes eRecipient,
+        const NewPersonInitializationParameters kParams) {
+    if (!kPersonEntry.IsValid()) return false;
+    GameCore::Game::Instance *const pGame = GameCore::Context::Globals::GetGame();
+    if (!pGame) return false;
+    kPersonEntry.m_eClaimant = eRecipient;
+    kPersonEntry.m_iTurnGranted = pGame->GetCurrentGameTurn();
+    const GameCore::Definition::GreatPersonIndividual *const pIndividualInfo =
+        GameCore::Definitions::GetGreatPersonIndividualDefinitions().At(
+            static_cast<uint>(kPersonEntry.m_eIndividual));
+    if (!pIndividualInfo) return false;
+    const GameCore::Definition::GreatPersonClass *const pClassInfo =
+        pIndividualInfo->GetGreatPersonClassReference();
+    if (!pClassInfo) return false;
+    const GameCore::Definition::Unit *const pUnitInfo = pClassInfo->GetUnitReference();
+    if (!pUnitInfo) return false;
+    const GameCore::PlotCoord kLocation = GetBestSpawnLocation(kPersonEntry.m_eClass, eRecipient);
+    if (!kLocation.IsValid()) return false;
+    GameCore::Player::Instance & kPlayer = GameCore::Context::Globals::GetPlayer(eRecipient);
+    GameCore::Unit::Instance *const pUnit = GameCore::Unit::Manager::Edit().InitUnit(
+        &kPlayer, static_cast<GameCore::UnitTypes>(pUnitInfo->GetCollectionIndex()), GameCore::PlotCoord());
+    if (!pUnit) return false;
+    pUnit->EditGreatPerson().Set(kPersonEntry.m_eIndividual, kPersonEntry.m_eClass,
+                                 pIndividualInfo->GetActionCharges());
+    GameCore::Unit::Placement::Set(pUnit, kLocation, 1, 0);
+    if (kParams.bDepleteMovement) pUnit->FinishMoves();
+    if (kParams.bBypassPresentTimeline) m_vPastTimeline.edit().push_back(kPersonEntry);
+    else RemoveAndReplacePerson(kPersonEntry);
+    pGame->GetSignals().OnGreatPersonCreated.Dispatch(
+        pUnit, kPersonEntry.m_eIndividual, kParams.ePatronageYield, kParams.iPatronagePercent);
+    LogPersonGrantedToPlayer(kPersonEntry);
+    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x49ebbfc5));
+    CheckGuarantees(GameCore::EraTypes::NO_ERA, GameCore::PlayerTypes::NO_PLAYER);
+    return true;
+}
+
+// Linux XP2 RVA 0x29cf9f0
+void GreatPeople::RecruitPerson(GameCore::PlayerTypes ePlayer,
+                                GameCore::GreatPersonIndividualTypes eIndividual) {
+    eIndividual = static_cast<GameCore::GreatPersonIndividualTypes>(
+        GameCore::Types::GetIndex(eIndividual));
+    if (eIndividual == GameCore::GreatPersonIndividualTypes::NO_GREAT_PERSON_INDIVIDUAL ||
+        !CanRecruitPerson(ePlayer, eIndividual)) return;
+    const GameCore::GreatPersonClassTypes eClass = GetClassOfIndividual(eIndividual);
+    TimelineEntry *const pEntry = EditAvailablePerson(eIndividual);
+    if (!pEntry || !pEntry->IsValid()) return;
+    const int iCost = GetRecruitCost(ePlayer, eIndividual);
+    NewPersonInitializationParameters kParams;
+    if (!GrantPerson(*pEntry, ePlayer, kParams)) return;
+    GameCore::Player::GreatPeoplePoints & kPoints =
+        GameCore::Context::Globals::GetPlayer(ePlayer).EditGreatPeoplePoints();
+    GameCore::FixedPoint xDelta(-iCost);
+    const int iRefundPercent = kPoints.GetPointsRefundPercent();
+    if (iRefundPercent > 0)
+        xDelta += GameCore::FixedPoint(static_cast<float>(iRefundPercent * iCost) / 100.0f);
+    kPoints.ChangePointsTotal(eClass, xDelta);
+}
+
+// Linux XP2 RVA 0x29d00f0
+bool GreatPeople::RemoveAndReplacePerson(TimelineEntry & kPersonEntry) {
+    if (!kPersonEntry.IsValid()) return false;
+    const TimelineEntry kOldEntry = kPersonEntry;
+    m_vPastTimeline.edit().push_back(kOldEntry);
+    TimelineEntry kEmptyEntry;
+    kEmptyEntry.m_eClass = kOldEntry.m_eClass;
+    m_vPresentTimeline.edit()[static_cast<uint>(kOldEntry.m_eClass)] = kEmptyEntry;
+    const GameCore::EraTypes eReplacementEra = GameCore::Rules::Era::Get().GetMaxEra(
+        CalculateNewPersonEra(), kOldEntry.m_eEra);
+    const TimelineEntry kReplacement = RollNewPerson(kOldEntry.m_eClass, eReplacementEra,
+        false, GameCore::PlayerTypes::NO_PLAYER);
+    if (kReplacement.IsValid())
+        m_vPresentTimeline.edit()[static_cast<uint>(kOldEntry.m_eClass)] = kReplacement;
+    auto & vRejections = m_vRejectionList.edit();
+    auto out = vRejections.begin();
+    for (auto it = vRejections.begin(); it != vRejections.end(); ++it) {
+        if (it->m_eIndividual != kOldEntry.m_eIndividual) *out++ = *it;
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x29d04c0
+bool GreatPeople::AwardFreePersonByClass(GameCore::PlayerTypes ePlayer,
+                                          GameCore::GreatPersonClassTypes eClass) {
+    TimelineEntry *pEntry = EditAvailablePerson(eClass);
+    if (!pEntry || !pEntry->IsValid()) {
+        const GameCore::EraTypes eFirstEra = GameCore::Rules::Era::Get().GetFirstEra();
+        TimelineEntry kNewEntry = RollNewPerson(eClass, eFirstEra, true, ePlayer);
+        if (!kNewEntry.IsValid()) return false;
+        NewPersonInitializationParameters kParams;
+        kParams.bDepleteMovement = true;
+        kParams.bBypassPresentTimeline = true;
+        return GrantPerson(kNewEntry, ePlayer, kParams);
+    }
+    NewPersonInitializationParameters kParams;
+    kParams.bDepleteMovement = true;
+    return GrantPerson(*pEntry, ePlayer, kParams);
+}
+
+// Linux XP2 RVA 0x29d2e60
+void GreatPeople::OnGreatPersonPointsChanged(GameCore::Player::Instance *pPlayer,
+        GameCore::GreatPersonClassTypes eClass, GameCore::FixedPoint, GameCore::FixedPoint) {
+    if (!pPlayer || !pPlayer->GetGreatPeoplePoints().CanEarnPoints()) return;
+    TimelineEntry *const pEntry = EditAvailablePerson(eClass);
+    if (!pEntry || !pEntry->IsValid()) return;
+    GameCore::FixedPoint xBestPoints(-1);
+    GameCore::PlayerTypes eBestPlayer = GameCore::PlayerTypes::NO_PLAYER;
+    const GameCore::Player::List & kAlivePlayers = GameCore::Context::Globals::GetPlayerManager().GetAlive();
+    for (GameCore::Player::Instance *const pCandidate : kAlivePlayers) {
+        if (!pCandidate) continue;
+        const GameCore::PlayerTypes eCandidate = pCandidate->GetID();
+        if (!CanClaimPerson(eCandidate, pEntry->m_eIndividual)) continue;
+        const GameCore::FixedPoint xPoints =
+            pCandidate->GetGreatPeoplePoints().GetPointsTotal(eClass);
+        if (xBestPoints < xPoints) {
+            xBestPoints = xPoints;
+            eBestPlayer = eCandidate;
+        }
+    }
+    if (eBestPlayer == pPlayer->GetID()) ClaimPerson(eBestPlayer, pEntry->m_eIndividual);
+}
+
+// Linux XP2 RVA 0x29d2040
+bool GreatPeople::HasPassiveEffect(GameCore::GreatPersonIndividualTypes eIndividual) const {
+    if (eIndividual == GameCore::GreatPersonIndividualTypes::NO_GREAT_PERSON_INDIVIDUAL) return false;
+    GameCore::Game::Instance *const pGame = GameCore::Context::Globals::GetGame();
+    const GameCore::Definition::GreatPersonIndividual *const pIndividualInfo =
+        GameCore::Definitions::GetGreatPersonIndividualDefinitions().At(static_cast<uint>(eIndividual));
+    if (!pGame || !pIndividualInfo) return false;
+    GameEffects::Instance *const pEffects = pGame->GetGameEffects();
+    if (!pEffects) return false;
+    const char *const sQuery = GameEffects::DatabaseUtility::GetGreatPersonIndividualBirthModifiersSql();
+    const GameEffects::ModifierDefinitionReferenceList kModifiers =
+        pEffects->GetDatabaseUtility().GetModifierDefinitions(
+            sQuery, pIndividualInfo->GetGreatPersonIndividualType());
+    return !kModifiers.empty();
+}
+
+// Linux XP2 RVA 0x29d0570
+void GreatPeople::AddGuarantee(GameCore::PlayerTypes ePlayer,
+                               GameCore::GreatPersonClassTypes eClass,
+                               GameCore::EraTypes eEra) {
+    m_vGuaranteeList.edit().push_back(GuaranteeEntry(eClass, ePlayer, eEra));
+}
+
+} // namespace GameCore::Game
+
+namespace GameCore::Game {
+
+// Linux XP2 RVA 0x29ce8e0
+void GreatPeople::SubscribeToSignals() {
+    GameCore::Game::Instance *const pGame = GameCore::Context::Globals::GetGame();
+    if (!pGame) return;
+    GameCore::Game::Signals & kSignals = pGame->GetSignals();
+    m_onGreatPersonPointsChanged = kSignals.OnGreatPersonPointsChanged.Subscribe(
+        GameCore::Message::Slot(this, &GreatPeople::OnGreatPersonPointsChanged));
+    if (pGame->GetComponentByName("GameEras")) {
+        m_onGameEraChanged = kSignals.OnGameEraChanged.Subscribe(
+            GameCore::Message::Slot(this, &GreatPeople::OnGameEraChanged));
+    } else {
+        m_onPlayerChangeEra = kSignals.OnPlayerChangeEra.Subscribe(
+            GameCore::Message::Slot(this, &GreatPeople::OnPlayerEraChanged));
+    }
+}
+
+// Linux XP2 RVA 0x29d26f0
+int GreatPeople::GetMaximumPeopleAllowedInTimeline(GameCore::GreatPersonClassTypes eClass,
+                                                    bool bIgnoreClassMaximums) const {
+    int iMaximum = 0x7fffffff;
+    if (!bIgnoreClassMaximums) {
+        const GameCore::Map::Instance *const pMap = GameCore::Context::Globals::GetMap();
+        if (!pMap) return 0;
+        const GameCore::Definition::Map *const pMapSizeInfo =
+            GameCore::Definitions::GetMapDefinitions().At(static_cast<uint>(pMap->GetMapSize()));
+        if (!pMapSizeInfo) return 0;
+        for (const GameCore::Definition::Map_GreatPersonClass *const pMapClassInfo :
+                pMapSizeInfo->GetGreatPersonClassesReference()) {
+            if (!pMapClassInfo) continue;
+            const GameCore::Optional<int> & kMaximum = pMapClassInfo->GetMaxWorldInstances();
+            if (!kMaximum.IsValid()) continue;
+            const GameCore::Definition::GreatPersonClass *const pClassInfo =
+                pMapClassInfo->GetGreatPersonClassReference();
+            if (pClassInfo && pClassInfo->GetCollectionIndex() == static_cast<uint>(eClass))
+                iMaximum = std::min(iMaximum, kMaximum.Get());
+        }
+    }
+    if (!GameCore::Context::Globals::GetGame()) return 0;
+    const GameCore::Definition::GreatPersonClass *const pClassInfo =
+        GameCore::Definitions::GetGreatPersonClassDefinitions().At(static_cast<uint>(eClass));
+    if (!pClassInfo) return 0;
+    const GameCore::Definition::Unit *const pUnitInfo = pClassInfo->GetUnitReference();
+    if (!pUnitInfo) return 0;
+    if (!pUnitInfo->IsFoundReligion()) return iMaximum;
+    int iFollowerBeliefs = 0;
+    int iOtherBeliefs = 0;
+    for (const GameCore::Definition::Belief *const pBeliefInfo :
+            GameCore::Definitions::GetBeliefDefinitions()) {
+        if (!pBeliefInfo) continue;
+        const GameCore::BeliefClassTypes eBeliefClass =
+            GameCore::Definition::Utility::NameToBeliefClassType(pBeliefInfo->GetBeliefClassTypeHash());
+        if (eBeliefClass == GameCore::BeliefClassTypes::BELIEF_CLASS_FOLLOWER) ++iFollowerBeliefs;
+        else if (eBeliefClass != GameCore::BeliefClassTypes::NO_BELIEF_CLASS) ++iOtherBeliefs;
+    }
+    return std::min(iMaximum, std::min(iFollowerBeliefs, iOtherBeliefs));
+}
+
+// Linux XP2 RVA 0x29d28d0
+void GreatPeople::FindNewPeopleCandidates(GameCore::GreatPersonClassTypes eClass,
+        GameCore::EraTypes eEra, bool bIgnoreClassMaximums,
+        GameCore::PlayerTypes eIntendedRecipient, CandidateList & vCandidates) const {
+    vCandidates.clear();
+    if (eClass == GameCore::GreatPersonClassTypes::NO_GREAT_PERSON_CLASS ||
+        eEra == GameCore::EraTypes::NO_ERA) return;
+    if (CountPeopleAnywhereInTimeline(eClass) >=
+        GetMaximumPeopleAllowedInTimeline(eClass, bIgnoreClassMaximums)) return;
+    for (const GameCore::Definition::GreatPersonIndividual *const pIndividualInfo :
+            GameCore::Definitions::GetGreatPersonIndividualDefinitions()) {
+        if (!pIndividualInfo) continue;
+        const GameCore::Definition::GreatPersonClass *const pClassInfo =
+            pIndividualInfo->GetGreatPersonClassReference();
+        if (!pClassInfo || pClassInfo->GetCollectionIndex() != static_cast<uint>(eClass)) continue;
+        const GameCore::Definition::Era *const pEraInfo = pIndividualInfo->GetEraReference();
+        if (!pEraInfo || pEraInfo->GetCollectionIndex() != static_cast<uint>(eEra)) continue;
+        const GameCore::GreatPersonIndividualTypes eIndividual =
+            static_cast<GameCore::GreatPersonIndividualTypes>(pIndividualInfo->GetCollectionIndex());
+        if (pClassInfo->IsGenerateDuplicateIndividuals()) {
+            if (eIntendedRecipient == GameCore::PlayerTypes::NO_PLAYER ||
+                IsPersonClaimedAnywhereInTimeline(eIndividual, eIntendedRecipient)) continue;
+        } else if (IsPersonAnywhereInTimeline(eIndividual)) continue;
+        vCandidates.push_back(eIndividual, 1);
+    }
+}
+
+// Linux XP2 RVA 0x29d2d30
+GameCore::EraTypes GreatPeople::CalculateNewPersonEra() const {
+    if (!GameCore::Context::Globals::GetGame()) return GameCore::EraTypes::NO_ERA;
+    return GameCore::Game::Eras::Get().GetCurrentEra();
+}
+
+// Linux XP2 RVA 0x29d2450
+GameCore::GreatPersonClassTypes GreatPeople::GreatPersonClassTypeForUnitHash(uint32 unitHash) const {
+    const auto & kClasses = GameCore::Definitions::GetGreatPersonClassDefinitions();
+    auto it = kClasses.begin();
+    while (it != kClasses.end()) {
+        const GameCore::Definition::GreatPersonClass *const pClassInfo = *it;
+        if (pClassInfo && pClassInfo->GetUnitTypeHash() == unitHash)
+            return static_cast<GameCore::GreatPersonClassTypes>(pClassInfo->GetCollectionIndex());
+        ++it;
+    }
+    return GameCore::GreatPersonClassTypes::NO_GREAT_PERSON_CLASS;
+}
+
+// Linux XP2 RVA 0x29d2a30
+const GreatPeople::TimelineEntry GreatPeople::RollNewPerson(
+        GameCore::GreatPersonClassTypes eClass, GameCore::EraTypes eMinimumEra,
+        bool bIgnoreClassMaximums, GameCore::PlayerTypes eIntendedRecipient) {
+    CandidateList vCandidates;
+    GameCore::EraTypes ePreviousEra = GameCore::EraTypes::NO_ERA;
+    while (eMinimumEra != ePreviousEra && eMinimumEra != GameCore::EraTypes::NO_ERA &&
+           vCandidates.size() == 0) {
+        FindNewPeopleCandidates(eClass, eMinimumEra, bIgnoreClassMaximums,
+                                eIntendedRecipient, vCandidates);
+        ePreviousEra = eMinimumEra;
+        eMinimumEra = GameCore::Rules::Era::Get().GetNextEra(eMinimumEra);
+    }
+    if (vCandidates.size() == 0) return TimelineEntry();
+    GameCore::Game::Instance *const pGame = GameCore::Context::Globals::GetGame();
+    auto kRandomDelegate = fastdelegate::MakeDelegate(pGame, &GameCore::Game::Instance::GetRandNum);
+    const GameCore::GreatPersonIndividualTypes eIndividual =
+        vCandidates.ChooseAtRandom(&kRandomDelegate, "Generating a random new Great Person");
+    const GameCore::Definition::GreatPersonIndividual *const pIndividualInfo =
+        GameCore::Definitions::GetGreatPersonIndividualDefinitions().At(static_cast<uint>(eIndividual));
+    if (!pIndividualInfo) return TimelineEntry();
+    const GameCore::Definition::GreatPersonClass *const pClassInfo =
+        pIndividualInfo->GetGreatPersonClassReference();
+    if (!pClassInfo) return TimelineEntry();
+    const GameCore::GreatPersonClassTypes eActualClass =
+        static_cast<GameCore::GreatPersonClassTypes>(pClassInfo->GetCollectionIndex());
+    const GameCore::EraTypes eEra = static_cast<GameCore::EraTypes>(
+        pIndividualInfo->GetEraReference()->GetCollectionIndex());
+    return TimelineEntry(eIndividual, eActualClass, eEra, CalculatePersonCost(eActualClass, eEra));
+}
+
+// Linux XP2 RVA 0x29d2bb0
+int GreatPeople::CalculatePersonCost(GameCore::GreatPersonClassTypes, GameCore::EraTypes eEra) const {
+    const GameCore::Definition::Era *const pEraInfo =
+        GameCore::Definitions::GetEraDefinitions().At(static_cast<uint>(eEra));
+    int iCost = pEraInfo ? pEraInfo->GetGreatPersonBaseCost() : 0x7fffffff;
+    GameCore::Game::Instance *const pGame = GameCore::Context::Globals::GetGame();
+    if (pGame) {
+        const GameCore::Configuration::Game::Instance & kGameConfig =
+            GameCore::Context::Globals::GetContext()->GetConfiguration();
+        const GameCore::Definition::Era *const pStartEraInfo =
+            GameCore::Definitions::GetEraDefinitions().Find(static_cast<uint>(kGameConfig.GetStartEra()));
+        const GameCore::EraTypes eCurrentEra = GameCore::Game::Eras::Get().GetCurrentEra();
+        if (pStartEraInfo && eCurrentEra != eEra && eCurrentEra !=
+                static_cast<GameCore::EraTypes>(pStartEraInfo->GetCollectionIndex()) &&
+            eCurrentEra != GameCore::EraTypes::NO_ERA &&
+            GameCore::Rules::Era::Get().GetMaxEra(eEra, eCurrentEra) == eEra) {
+            uint32 iEraDifference = 0;
+            GameCore::EraTypes eWalkEra = eCurrentEra;
+            while (eWalkEra != GameCore::Rules::Era::Get().GetLastEra() &&
+                   iEraDifference <= GameCore::Definitions::GetEraDefinitions().GetCount()) {
+                ++iEraDifference;
+                eWalkEra = GameCore::Rules::Era::Get().GetNextEra(eWalkEra);
+                if (eWalkEra == eEra) break;
+            }
+            const uint32 iPercentIncrease = 30 * iEraDifference;
+            while (iEraDifference != 0) {
+                iCost += static_cast<int>((iPercentIncrease * static_cast<uint32>(iCost)) / 100);
+                --iEraDifference;
+            }
+        }
+    }
+    iCost = GameCore::Rules::Economic::Get().AdjustForGameSpeed(iCost);
+    const int iPurchaseDivisor = GameCore::Context::Globals::GetParameters()->PURCHASE_DIVISOR();
+    return iCost - iCost % iPurchaseDivisor;
+}
+
+} // namespace GameCore::Game
+
+namespace GameCore::Game {
+
+// Linux XP2 RVA 0x29cf480
+void GreatPeople::DoTurn() {
+    if (!m_bTimelineInitialized.get()) {
+        InitializeTimeline();
+        m_bTimelineInitialized = true;
+    }
+    CheckGuarantees(GameCore::EraTypes::NO_ERA, GameCore::PlayerTypes::NO_PLAYER);
+    CheckLapsedClaims();
+}
+
+// Linux XP2 RVA 0x29cf4e0
+void GreatPeople::InitializeTimeline() {
+    if (m_bTimelineInitialized.get()) return;
+    const GameCore::Configuration::Game::Instance & kGameConfig =
+        GameCore::Context::Globals::GetContext()->GetConfiguration();
+    const GameCore::Definition::Era *const pGameStartEraInfo =
+        GameCore::Definitions::GetEraDefinitions().Find(static_cast<uint>(kGameConfig.GetStartEra()));
+    if (!pGameStartEraInfo) return;
+    const GameCore::EraTypes eGameStartEra = static_cast<GameCore::EraTypes>(pGameStartEraInfo->GetCollectionIndex());
+    if (eGameStartEra == GameCore::EraTypes::NO_ERA) return;
+    for (GameCore::Definition::GreatPersonClass *const pClassInfo :
+            GameCore::Definitions::GetGreatPersonClassDefinitions()) {
+        if (!pClassInfo->IsAvailableInTimeline()) continue;
+        const GameCore::GreatPersonClassTypes eClass =
+            static_cast<GameCore::GreatPersonClassTypes>(pClassInfo->GetCollectionIndex());
+        const TimelineEntry kPerson = RollNewPerson(eClass, eGameStartEra, false,
+            GameCore::PlayerTypes::NO_PLAYER);
+        if (!kPerson.IsValid()) continue;
+        LogPersonAddedToPresentTimeline(kPerson);
+        m_vPresentTimeline.edit()[static_cast<uint>(eClass)] = kPerson;
+    }
+    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x49ebbfc5));
+}
+
+// Linux XP2 RVA 0x29d2fc0
+void GreatPeople::OnGameEraChanged(GameCore::EraTypes, GameCore::EraTypes eNewEra) {
+    if (eNewEra != GameCore::EraTypes::NO_ERA)
+        CheckGuarantees(eNewEra, GameCore::PlayerTypes::NO_PLAYER);
+}
+
+// Linux XP2 RVA 0x29d2fe0
+void GreatPeople::OnPlayerEraChanged(GameCore::PlayerTypes ePlayer, GameCore::EraTypes,
+                                     GameCore::EraTypes eNewEra) {
+    if (ePlayer != GameCore::PlayerTypes::NO_PLAYER && eNewEra != GameCore::EraTypes::NO_ERA)
+        CheckGuarantees(eNewEra, ePlayer);
+}
+
+// Linux XP2 RVA 0x29d3b60
+GreatPeople::NewPersonInitializationParameters::NewPersonInitializationParameters()
+    : bDepleteMovement(false), bBypassPresentTimeline(false),
+      ePatronageYield(GameCore::YieldTypes::NO_YIELD) {
+    const int iPatronagePercentDefault = -1;
+    iPatronagePercent = iPatronagePercentDefault;
+}
+
+} // namespace GameCore::Game
+
+namespace GameCore::Game {
+
+// Linux XP2 RVA 0x29ce200
+GreatPeople * GreatPeople::CreateComponent() {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Game_GreatPeople.cpp",
+        184, 51, 0) GreatPeople();
+}
+
+// Linux XP2 RVA 0x29ce270
+GreatPeople::TimelineEntry::TimelineEntry()
+    : m_eIndividual(GameCore::GreatPersonIndividualTypes::NO_GREAT_PERSON_INDIVIDUAL),
+      m_eClass(GameCore::GreatPersonClassTypes::NO_GREAT_PERSON_CLASS),
+      m_eEra(GameCore::EraTypes::NO_ERA), m_iCost(0),
+      m_eClaimant(GameCore::PlayerTypes::NO_PLAYER), m_iTurnGranted(-1) {}
+
+// Linux XP2 RVA 0x29ce290
+GreatPeople::TimelineEntry::TimelineEntry(GameCore::GreatPersonIndividualTypes eIndividual,
+                                          GameCore::GreatPersonClassTypes eClass,
+                                          GameCore::EraTypes eEra, int iCost)
+    : m_eIndividual(eIndividual), m_eClass(eClass), m_eEra(eEra), m_iCost(iCost),
+      m_eClaimant(GameCore::PlayerTypes::NO_PLAYER), m_iTurnGranted(-1) {}
+
+// Linux XP2 RVA 0x29ce2b0
+bool GreatPeople::TimelineEntry::IsValid() const {
+    if (m_eIndividual != GameCore::GreatPersonIndividualTypes::NO_GREAT_PERSON_INDIVIDUAL) {
+        if (m_eClass != GameCore::GreatPersonClassTypes::NO_GREAT_PERSON_CLASS)
+            return m_eEra != GameCore::EraTypes::NO_ERA;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x29ce430
+GreatPeople::RejectionEntry::RejectionEntry()
+    : m_eIndividual(GameCore::GreatPersonIndividualTypes::NO_GREAT_PERSON_INDIVIDUAL),
+      m_eRejectingPlayer(GameCore::PlayerTypes::NO_PLAYER) {}
+
+// Linux XP2 RVA 0x29ce440
+GreatPeople::RejectionEntry::RejectionEntry(GameCore::GreatPersonIndividualTypes eIndividual,
+                                            GameCore::PlayerTypes eRejectingPlayer)
+    : m_eIndividual(eIndividual), m_eRejectingPlayer(eRejectingPlayer) {}
+
+// Linux XP2 RVA 0x29ce4b0
+GreatPeople::GuaranteeEntry::GuaranteeEntry()
+    : m_eClass(GameCore::GreatPersonClassTypes::NO_GREAT_PERSON_CLASS),
+      m_ePlayer(GameCore::PlayerTypes::NO_PLAYER), m_eEra(GameCore::EraTypes::NO_ERA) {}
+
+// Linux XP2 RVA 0x29ce4c0
+GreatPeople::GuaranteeEntry::GuaranteeEntry(GameCore::GreatPersonClassTypes eClass,
+                                            GameCore::PlayerTypes ePlayer,
+                                            GameCore::EraTypes eEra)
+    : m_eClass(eClass), m_ePlayer(ePlayer), m_eEra(eEra) {}
+
+// Linux XP2 RVA 0x29ce530
+GreatPeople::GreatPeople()
+    : m_syncArchive(*this, AutoVariableString("Game::GreatPeople"), AutoVariable::GetSyncManager()),
+      m_bTimelineInitialized(AutoVariableString("m_bTimelineInitialized"), m_syncArchive, false, false),
+      m_vPastTimeline(AutoVariableString("m_vPastTimeline"), m_syncArchive),
+      m_vPresentTimeline(AutoVariableString("m_vPresentTimeline"), m_syncArchive),
+      m_vRejectionList(AutoVariableString("m_vRejectionList"), m_syncArchive),
+      m_vGuaranteeList(AutoVariableString("m_vGuaranteeList"), m_syncArchive) {
+    m_syncArchive.SetID(GameCore::Player::ComponentID(
+        GameCore::PlayerTypes::NO_PLAYER, 0,
+        GameCore::Player::ComponentID::GAME_GREATPEOPLE).GetBits());
+}
+
+// Linux XP2 RVA 0x29ce810
+// Linux XP2 RVA 0x29ce8a0
+GreatPeople::~GreatPeople() = default;
+
+// Linux XP2 RVA 0x29ceba0
+const GreatPeople::TimelineEntry * GreatPeople::GetAvailablePerson(GameCore::GreatPersonClassTypes eClass) const {
+    const int iIndex = static_cast<int>(eClass);
+    if (iIndex < 0) return nullptr;
+    if (static_cast<int>(m_vPresentTimeline.get().size()) <= iIndex) return nullptr;
+    return &m_vPresentTimeline.get().at(static_cast<uint>(iIndex));
+}
+
+// Linux XP2 RVA 0x29ced60
+const GreatPeople::TimelineEntry * GreatPeople::GetAvailablePerson(GameCore::GreatPersonIndividualTypes eIndividual) const {
+    for (const TimelineEntry & kTimelineEntry : m_vPresentTimeline.get()) {
+        if (kTimelineEntry.m_eIndividual == eIndividual) return &kTimelineEntry;
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x29cf9a0
+GreatPeople::TimelineEntry * GreatPeople::EditAvailablePerson(GameCore::GreatPersonIndividualTypes eIndividual) {
+    for (TimelineEntry & kTimelineEntry : m_vPresentTimeline.edit()) {
+        if (kTimelineEntry.m_eIndividual == eIndividual) return &kTimelineEntry;
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x29d0530
+GreatPeople::TimelineEntry * GreatPeople::EditAvailablePerson(GameCore::GreatPersonClassTypes eClass) {
+    const int iIndex = static_cast<int>(eClass);
+    if (iIndex < 0) return nullptr;
+    if (static_cast<int>(m_vPresentTimeline.get().size()) <= iIndex) return nullptr;
+    return &m_vPresentTimeline.edit().at(static_cast<uint>(iIndex));
+}
+
+// Linux XP2 RVA 0x29cebe0
+GameCore::GreatPersonIndividualTypes GreatPeople::GetAvailablePersonByClass(GameCore::GreatPersonClassTypes eClass) const {
+    const TimelineEntry * pEntry = GetAvailablePerson(eClass);
+    return pEntry && pEntry->IsValid() ? pEntry->m_eIndividual : GameCore::GreatPersonIndividualTypes::NO_GREAT_PERSON_INDIVIDUAL;
+}
+
+// Linux XP2 RVA 0x29cec10
+GameCore::EraTypes GreatPeople::GetAvailablePersonEraByClass(GameCore::GreatPersonClassTypes eClass) const {
+    const TimelineEntry * pEntry = GetAvailablePerson(eClass);
+    return pEntry && pEntry->IsValid() ? pEntry->m_eEra : GameCore::EraTypes::NO_ERA;
+}
+
+// Linux XP2 RVA 0x29cec40
+int GreatPeople::GetNumPeopleReceived(GameCore::PlayerTypes ePlayer) const {
+    return CountPeopleReceivedByPlayer(GameCore::GreatPersonClassTypes::NO_GREAT_PERSON_CLASS, ePlayer);
+}
+
+// Linux XP2 RVA 0x29cec50
+int GreatPeople::CountPeopleReceivedByPlayer(GameCore::GreatPersonClassTypes eClassFilter,
+                                             GameCore::PlayerTypes eRecipient) const {
+    int iCount = 0;
+    for (const TimelineEntry & kTimelineEntry : m_vPastTimeline.get()) {
+        if ((eClassFilter == GameCore::GreatPersonClassTypes::NO_GREAT_PERSON_CLASS ||
+             kTimelineEntry.m_eClass == eClassFilter) && kTimelineEntry.m_eClaimant == eRecipient)
+            ++iCount;
+    }
+    return iCount;
+}
+
+// Linux XP2 RVA 0x29d0db0
+int GreatPeople::CountPeopleReceivedByPlayer(GameCore::EraTypes eEraFilter,
+                                             GameCore::PlayerTypes eRecipient) const {
+    int iCount = 0;
+    for (const TimelineEntry & kTimelineEntry : m_vPastTimeline.get()) {
+        if ((eEraFilter == GameCore::EraTypes::NO_ERA || kTimelineEntry.m_eEra == eEraFilter) &&
+            kTimelineEntry.m_eClaimant == eRecipient)
+            ++iCount;
+    }
+    return iCount;
+}
+
+// Linux XP2 RVA 0x29cecb0
+int GreatPeople::GetNumActiveClaims(GameCore::PlayerTypes ePlayer) const {
+    int iClaims = 0;
+    for (const TimelineEntry & kEntry : m_vPresentTimeline.get()) {
+        if (kEntry.m_eClaimant == ePlayer) ++iClaims;
+    }
+    return iClaims;
+}
+
+// Linux XP2 RVA 0x29ced00
+bool GreatPeople::CanClaimPerson(GameCore::PlayerTypes ePlayer,
+                                 GameCore::GreatPersonIndividualTypes eIndividual) const {
+    const TimelineEntry * pEntry = GetAvailablePerson(eIndividual);
+    if (!pEntry || !pEntry->IsValid() || !CanRecruitPerson(ePlayer, eIndividual)) return false;
+    return pEntry->m_eClaimant == GameCore::PlayerTypes::NO_PLAYER;
+}
+
+// Linux XP2 RVA 0x29cf040
+GameCore::GreatPersonClassTypes GreatPeople::GetClassOfIndividual(GameCore::GreatPersonIndividualTypes eIndividual) const {
+    const auto * pIndividualInfo = GameCore::Definitions::GetGreatPersonIndividualDefinitions().At(static_cast<uint>(eIndividual));
+    if (!pIndividualInfo) return GameCore::GreatPersonClassTypes::NO_GREAT_PERSON_CLASS;
+    const auto * pClassInfo = pIndividualInfo->GetGreatPersonClassReference();
+    if (!pClassInfo) return GameCore::GreatPersonClassTypes::NO_GREAT_PERSON_CLASS;
+    return static_cast<GameCore::GreatPersonClassTypes>(pClassInfo->GetCollectionIndex());
+}
+
+// Linux XP2 RVA 0x29cee30
+int GreatPeople::GetRecruitCost(GameCore::PlayerTypes ePlayer,
+                                GameCore::GreatPersonIndividualTypes eIndividual) const {
+    if (!CanEverEarnIndividual(ePlayer, eIndividual, nullptr)) return 0x7fffffff;
+    const TimelineEntry * pEntry = GetAvailablePerson(eIndividual);
+    if (!pEntry || !pEntry->IsValid()) return 0x7fffffff;
+    return pEntry->m_iCost;
+}
+
+// Linux XP2 RVA 0x29cedb0
+bool GreatPeople::CanRecruitPerson(GameCore::PlayerTypes ePlayer,
+                                   GameCore::GreatPersonIndividualTypes eIndividual) const {
+    if (!CanEverEarnIndividual(ePlayer, eIndividual, nullptr)) return false;
+    const GameCore::Player::Instance & kPlayer = GameCore::Context::Globals::GetPlayer(ePlayer);
+    const GameCore::GreatPersonClassTypes eClass = GetClassOfIndividual(eIndividual);
+    const int iPoints = kPlayer.GetGreatPeoplePoints().GetPointsTotal(eClass).Floor();
+    return iPoints >= GetRecruitCost(ePlayer, eIndividual);
+}
+
+// Linux XP2 RVA 0x29cf080
+int GreatPeople::GetRejectCost(GameCore::PlayerTypes ePlayer,
+                               GameCore::GreatPersonIndividualTypes eIndividual) const {
+    if (!CanEverEarnIndividual(ePlayer, eIndividual, nullptr)) return 0x7fffffff;
+    const TimelineEntry * pEntry = GetAvailablePerson(eIndividual);
+    if (!pEntry || !pEntry->IsValid()) return 0x7fffffff;
+    return pEntry->m_iCost / 5;
+}
+
+// Linux XP2 RVA 0x29cf0e0
+bool GreatPeople::CanRejectPerson(GameCore::PlayerTypes ePlayer,
+                                  GameCore::GreatPersonIndividualTypes eIndividual) const {
+    const TimelineEntry * pEntry = GetAvailablePerson(eIndividual);
+    if (!pEntry || !pEntry->IsValid() || pEntry->m_eClaimant != ePlayer) return false;
+    const GameCore::Player::Instance & kPlayer = GameCore::Context::Globals::GetPlayer(ePlayer);
+    const GameCore::GreatPersonClassTypes eClass = GetClassOfIndividual(eIndividual);
+    const int iPoints = kPlayer.GetGreatPeoplePoints().GetPointsTotal(eClass).Floor();
+    if (iPoints < GetRejectCost(ePlayer, eIndividual)) return false;
+    return GetRecruitCost(ePlayer, eIndividual) > 0;
+}
+
+// Linux XP2 RVA 0x29cf190
+int GreatPeople::GetPatronizeCost(GameCore::PlayerTypes ePlayer,
+                                  GameCore::GreatPersonIndividualTypes eIndividual,
+                                  GameCore::YieldTypes eYield) const {
+    if (eYield != GameCore::YIELD_GOLD && eYield != GameCore::YIELD_FAITH) return 0x7fffffff;
+    if (!CanEverEarnIndividual(ePlayer, eIndividual, nullptr)) return 0x7fffffff;
+    const GameCore::Player::Instance & kPlayer = GameCore::Context::Globals::GetPlayer(ePlayer);
+    const GameCore::GreatPersonClassTypes eClass = GetClassOfIndividual(eIndividual);
+    const int iPatronageCostBase = eYield == GameCore::YIELD_GOLD ? 200 : 150;
+    const int iPatronageCostPerMissingPoint = eYield == GameCore::YIELD_GOLD ? 15 : 10;
+    int iPatronageCost = iPatronageCostBase;
+    const int iPoints = kPlayer.GetGreatPeoplePoints().GetPointsTotal(eClass).Floor();
+    const int iMissingPoints = GetRecruitCost(ePlayer, eIndividual) - iPoints;
+    if (iMissingPoints > 0)
+        iPatronageCost += iPatronageCostPerMissingPoint * iMissingPoints;
+    const GameCore::FixedPoint xCost(iPatronageCost);
+    if (kPlayer.GetGreatPeoplePoints().GetPatronageDiscountPercent(eYield) > 0) {
+        const GameCore::FixedPoint xDiscount(
+            kPlayer.GetGreatPeoplePoints().GetPatronageDiscountPercent(eYield));
+        iPatronageCost -= (xCost * (xDiscount / GameCore::FixedPoint(100))).Floor();
+    }
+    return iPatronageCost > 0 ? iPatronageCost : 1;
+}
+
+// Linux XP2 RVA 0x29cf310
+bool GreatPeople::CanPatronizePerson(GameCore::PlayerTypes ePlayer,
+                                     GameCore::GreatPersonIndividualTypes eIndividual,
+                                     GameCore::YieldTypes eYield) const {
+    bool bCanPatronize = false;
+    if (CanEverEarnIndividual(ePlayer, eIndividual, nullptr)) {
+        const TimelineEntry *const pEntry = GetAvailablePerson(eIndividual);
+        if (pEntry && pEntry->IsValid() && pEntry->m_eClaimant != ePlayer) {
+            const GameCore::Player::Instance & kPlayer = GameCore::Context::Globals::GetPlayer(ePlayer);
+            if (eYield == GameCore::YIELD_GOLD) {
+                const GameCore::FixedPoint xBalance = kPlayer.GetTreasury().GetGoldBalance();
+                const GameCore::FixedPoint xCost(GetPatronizeCost(ePlayer, eIndividual, eYield));
+                if (!(xBalance < xCost))
+                    bCanPatronize = !kPlayer.GetGreatPeoplePoints().IsNoPatronageWith(GameCore::YIELD_GOLD);
+            } else if (eYield == GameCore::YIELD_FAITH) {
+                const GameCore::FixedPoint xBalance = kPlayer.GetReligion().GetFaithBalance();
+                const GameCore::FixedPoint xCost(GetPatronizeCost(ePlayer, eIndividual, eYield));
+                if (!(xBalance < xCost))
+                    bCanPatronize = !kPlayer.GetGreatPeoplePoints().IsNoPatronageWith(GameCore::YIELD_FAITH);
+            }
+        }
+    }
+    return bCanPatronize;
+}
+
+// Linux XP2 RVA 0x29d2500
+bool GreatPeople::IsPersonAnywhereInTimeline(GameCore::GreatPersonIndividualTypes eIndividual) const {
+    for (const TimelineEntry & kEntry : m_vPastTimeline.get()) {
+        if (kEntry.m_eIndividual == eIndividual) return true;
+    }
+    for (const TimelineEntry & kEntry : m_vPresentTimeline.get()) {
+        if (kEntry.m_eIndividual == eIndividual) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x29d2580
+bool GreatPeople::IsPersonClaimedAnywhereInTimeline(GameCore::GreatPersonIndividualTypes eIndividual,
+                                                     GameCore::PlayerTypes ePlayer) const {
+    for (const TimelineEntry & kEntry : m_vPastTimeline.get()) {
+        if (kEntry.m_eIndividual == eIndividual && kEntry.m_eClaimant == ePlayer) return true;
+    }
+    for (const TimelineEntry & kEntry : m_vPresentTimeline.get()) {
+        if (kEntry.m_eIndividual == eIndividual && kEntry.m_eClaimant == ePlayer) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x29d24b0
+GameCore::PlayerTypes GreatPeople::GetPersonBeenRecruitedBy(GameCore::GreatPersonIndividualTypes eIndividual) const {
+    for (const TimelineEntry & kEntry : m_vPastTimeline.get()) {
+        if (kEntry.m_eIndividual == eIndividual) return kEntry.m_eClaimant;
+    }
+    return GameCore::PlayerTypes::NO_PLAYER;
+}
+
+// Linux XP2 RVA 0x29d2620
+int GreatPeople::CountPeopleAnywhereInTimeline(GameCore::GreatPersonClassTypes eClassFilter) const {
+    int iCount = 0;
+    for (const TimelineEntry & kEntry : m_vPastTimeline.get()) {
+        if (kEntry.IsValid() && (eClassFilter == GameCore::GreatPersonClassTypes::NO_GREAT_PERSON_CLASS ||
+                                 kEntry.m_eClass == eClassFilter)) ++iCount;
+    }
+    for (const TimelineEntry & kEntry : m_vPresentTimeline.get()) {
+        if (kEntry.IsValid() && (eClassFilter == GameCore::GreatPersonClassTypes::NO_GREAT_PERSON_CLASS ||
+                                 kEntry.m_eClass == eClassFilter)) ++iCount;
+    }
+    return iCount;
+}
+
+// Linux XP2 RVA 0x29cee80
+bool GreatPeople::CanEverEarnIndividual(GameCore::PlayerTypes ePlayer,
+                                        GameCore::GreatPersonIndividualTypes eIndividual,
+                                        ::String::Basic * pText) const {
+    const TimelineEntry * pEntry = GetAvailablePerson(eIndividual);
+    if (!pEntry || !pEntry->IsValid()) return false;
+    const GameCore::Definition::GreatPersonIndividual *const pIndividualInfo =
+        GameCore::Definitions::GetGreatPersonIndividualDefinitions().At(static_cast<uint>(eIndividual));
+    if (!pIndividualInfo) return false;
+    const GameCore::Definition::GreatPersonClass *const pClassInfo = pIndividualInfo->GetGreatPersonClassReference();
+    if (!pClassInfo) return false;
+    const GameCore::GreatPersonClassTypes eClass =
+        static_cast<GameCore::GreatPersonClassTypes>(pClassInfo->GetCollectionIndex());
+    bool bCanEverEarn = CanEverEarnClass(ePlayer, eClass, true, pText);
+    if (pEntry->m_eClaimant != GameCore::PlayerTypes::NO_PLAYER && pEntry->m_eClaimant != ePlayer) {
+        if (pText) {
+            if (!pText->IsEmpty()) *pText += "[NEWLINE]";
+            Localization::String sLoc = Localization::Lookup("LOC_GREAT_PEOPLE_CANNOT_EARN_PERSON_CLAIMED_BY_OTHER");
+            *pText += sLoc.toUTF8();
+        }
+        bCanEverEarn = false;
+    }
+    for (const RejectionEntry & kRejection : m_vRejectionList.get()) {
+        if (kRejection.m_eRejectingPlayer != ePlayer || kRejection.m_eIndividual != eIndividual) continue;
+        bCanEverEarn = false;
+        if (pText) {
+            if (!pText->IsEmpty()) *pText += "[NEWLINE]";
+            Localization::String sLoc = Localization::Lookup("LOC_GREAT_PEOPLE_CANNOT_EARN_PERSON_ALREADY_REJECTED");
+            *pText += sLoc.toUTF8();
+        }
+    }
+    return bCanEverEarn;
+}
+
+// Linux XP2 RVA 0x29d05c0
+bool GreatPeople::CanEverEarnClass(GameCore::PlayerTypes ePlayer,
+                                   GameCore::GreatPersonClassTypes eClass,
+                                   bool bCheckSpawnLocations, ::String::Basic * pText) const {
+    const TimelineEntry * pEntry = GetAvailablePerson(eClass);
+    if (!pEntry || !pEntry->IsValid()) return false;
+    const GameCore::Player::Instance & kPlayer = GameCore::Context::Globals::GetPlayer(ePlayer);
+    bool bCanEverEarn = kPlayer.GetGreatPeoplePoints().CanEarnPoints();
+    const GameCore::Definition::GreatPersonClass *const pClassInfo =
+        GameCore::Definitions::GetGreatPersonClassDefinitions().At(static_cast<uint>(eClass));
+    if (!pClassInfo) return false;
+    for (const GameCore::Definition::ExcludedGreatPersonClass *const & pExclusionTraitInfo :
+            pClassInfo->GetExclusionReference()) {
+        if (!pExclusionTraitInfo) continue;
+        const GameCore::Definition::Trait *const pTraitInfo = pExclusionTraitInfo->GetTraitReference();
+        if (!pTraitInfo) continue;
+        const GameCore::Definition::Leader *const pPlayerLeaderInfo =
+            GameCore::Definitions::GetLeaderDefinitions().Find(
+                static_cast<uint>(kPlayer.GetConfiguration().GetLeaderTypeID()));
+        const GameCore::Definition::Civilization *const pPlayerCivInfo =
+            GameCore::Definitions::GetCivilizationDefinitions().Find(
+                static_cast<uint>(kPlayer.GetConfiguration().GetCivilizationTypeID()));
+        if (!pPlayerLeaderInfo || !pPlayerCivInfo) continue;
+        const bool bRestrictedByCivTrait = pPlayerCivInfo->GetTraitCollection().Contains(pTraitInfo);
+        if (bRestrictedByCivTrait) {
+            bCanEverEarn = false;
+            if (pText) {
+                if (!pText->IsEmpty()) *pText += "[NEWLINE]";
+                Localization::String sLoc = Localization::Lookup("LOC_GREAT_PEOPLE_CANNOT_EARN_PERSON_DISALLOWED_BY_CIV_TRAIT");
+                sLoc << pTraitInfo->GetName();
+                *pText += sLoc.toUTF8();
+            }
+        }
+        const bool bRestrictedByLeaderTrait = pPlayerLeaderInfo->GetTraitCollection().Contains(pTraitInfo);
+        if (bRestrictedByLeaderTrait) {
+            bCanEverEarn = false;
+            if (pText) {
+                if (!pText->IsEmpty()) *pText += "[NEWLINE]";
+                Localization::String sLoc = Localization::Lookup("LOC_GREAT_PEOPLE_CANNOT_EARN_PERSON_DISALLOWED_BY_LEADER_TRAIT");
+                sLoc << pTraitInfo->GetName();
+                *pText += sLoc.toUTF8();
+            }
+        }
+    }
+    if (pClassInfo->GetMaxPlayerInstances().IsValid()) {
+        const int iMaxInstances = pClassInfo->GetMaxPlayerInstances().Get();
+        const int iCount = CountPeopleReceivedByPlayer(
+            static_cast<GameCore::GreatPersonClassTypes>(pClassInfo->GetCollectionIndex()), ePlayer);
+        if (iCount >= iMaxInstances) {
+            if (pText) {
+                if (!pText->IsEmpty()) *pText += "[NEWLINE]";
+                Localization::String sLoc = Localization::Lookup("LOC_GREAT_PEOPLE_CANNOT_EARN_PERSON_ALREADY_EARNED_MAXIMUM");
+                *pText += sLoc.toUTF8();
+            }
+            bCanEverEarn = false;
+        }
+    }
+    if (bCanEverEarn && bCheckSpawnLocations) {
+        const GameCore::PlotCoord kSpawnLocation = GetBestSpawnLocation(eClass, ePlayer);
+        if (!kSpawnLocation.IsValid()) {
+            const GameCore::Definition::Unit *const pUnitInfo = pClassInfo->GetUnitReference();
+            const GameCore::DomainTypes eDomain = pUnitInfo ?
+                GameCore::Definition::Utility::NameToDomainType(pUnitInfo->GetDomainHash()) :
+                GameCore::DomainTypes::NO_DOMAIN;
+            if (pUnitInfo && eDomain == GameCore::DomainTypes::DOMAIN_SEA && pText) {
+                if (!pText->IsEmpty()) *pText += "[NEWLINE]";
+                Localization::String sLoc = Localization::Lookup("LOC_GREAT_PEOPLE_CANNOT_EARN_PERSON_NO_VALID_SPAWN_SEA");
+                *pText += sLoc.toUTF8();
+            }
+            bCanEverEarn = false;
+        }
+    }
+    return bCanEverEarn;
+}
+
+} // namespace GameCore::Game
+
+namespace GameCore::Game {
+
 // Linux XP2 RVA 0x29ce8c0
 void GreatPeople::Initialize(Game::IInstance* parent) {
     m_pkParent = parent;
@@ -94,6 +968,212 @@ void GreatPeople::Reset() {
         m_vPresentTimeline.edit().at(i).m_eClass = static_cast<GreatPersonClassTypes>(i);
     m_vRejectionList.edit().clear();
     m_vGuaranteeList.edit().clear();
+}
+
+} // namespace GameCore::Game
+
+namespace GameCore::Game {
+
+// Linux XP2 RVA 0x29d0a00
+GameCore::PlotCoord GreatPeople::GetBestSpawnLocation(
+        GameCore::GreatPersonClassTypes eClass, GameCore::PlayerTypes eRecipient) const {
+    GameCore::PlotCoord kResult;
+    kResult.SetInvalid();
+    const GameCore::Definition::GreatPersonClass *const pClassInfo =
+        GameCore::Definitions::GetGreatPersonClassDefinitions().At(static_cast<uint>(eClass));
+    if (!pClassInfo) return kResult;
+    const GameCore::Definition::Unit *const pUnitInfo = pClassInfo->GetUnitReference();
+    const GameCore::Definition::District *const pDistrictInfo = pClassInfo->GetDistrictReference();
+    if (!pUnitInfo || !pDistrictInfo) return kResult;
+    const GameCore::DomainTypes eDomain =
+        GameCore::Definition::Utility::NameToDomainType(pUnitInfo->GetDomainHash());
+    const GameCore::DistrictTypes eRequiredDistrict =
+        static_cast<GameCore::DistrictTypes>(pDistrictInfo->GetCollectionIndex());
+    GameCore::Player::Instance & kPlayer = GameCore::Context::Globals::GetPlayer(eRecipient);
+    if (eDomain == GameCore::DomainTypes::DOMAIN_SEA) {
+        int iHighestPopulation = (-2147483647 - 1);
+        for (const GameCore::City::Instance &kCity : kPlayer.GetCities()) {
+            const GameCore::City::Instance *const pCity = &kCity;
+            if (!pCity || !pCity->GetDistricts().HasDistrict(eRequiredDistrict, true, false)) continue;
+            if (pCity->GetPopulation() <= iHighestPopulation) continue;
+            iHighestPopulation = pCity->GetPopulation();
+            kResult = pCity->GetLocation();
+        }
+        if (kResult.IsValid()) return kResult;
+        const GameCore::City::Instance *const pCapital = kPlayer.GetCities().GetCapitalCity();
+        return pCapital ? pCapital->GetLocation() : kPlayer.GetStartingValues().GetLocation();
+    }
+    if (eDomain != GameCore::DomainTypes::DOMAIN_LAND) return kResult;
+    int iHighestPopulation = (-2147483647 - 1);
+    GameCore::PlotCoord kMilitarySpawn;
+    kMilitarySpawn.SetInvalid();
+    for (const GameCore::District::Instance &kDistrict : kPlayer.GetDistricts()) {
+        const GameCore::District::Instance *const pDistrict = &kDistrict;
+        if (!pDistrict) continue;
+        const GameCore::Map::Plot::Instance *const pPlot = pDistrict->GetPlot();
+        const GameCore::Definition::District *const pDistrictDefinition =
+            GameCore::Definitions::GetDistrictDefinitions().At(static_cast<uint>(pDistrict->GetType()));
+        if (!pPlot || !pDistrictDefinition || pDistrictDefinition->IsInternalOnly()) continue;
+        if (!pPlot->GetCityAttributes().IsDomainValid(static_cast<GameCore::DomainMask>(1))) continue;
+        const GameCore::City::Instance *const pCity = pDistrict->GetCity();
+        if (!pCity) continue;
+        if (pDistrict->GetMilitaryDomain() != GameCore::DomainTypes::NO_DOMAIN) {
+            if (!kMilitarySpawn.IsValid()) kMilitarySpawn = pPlot->GetLocation();
+            continue;
+        }
+        if (pCity->GetPopulation() <= iHighestPopulation) continue;
+        iHighestPopulation = pCity->GetPopulation();
+        kResult = pPlot->GetLocation();
+    }
+    if (kResult.IsValid()) return kResult;
+    if (kMilitarySpawn.IsValid()) return kMilitarySpawn;
+    const GameCore::City::Instance *const pCapital = kPlayer.GetCities().GetCapitalCity();
+    return pCapital ? pCapital->GetLocation() : kPlayer.GetStartingValues().GetLocation();
+}
+
+} // namespace GameCore::Game
+
+namespace GameCore::Game {
+
+// Linux XP2 RVA 0x29cf630
+void GreatPeople::CheckGuarantees(GameCore::EraTypes eNewEra,
+                                  GameCore::PlayerTypes ePlayerFilter) {
+    GuaranteeList vGuarantees = m_vGuaranteeList.edit();
+    m_vGuaranteeList.edit().clear();
+    for (const GuaranteeEntry &kGuarantee : vGuarantees) {
+        if (kGuarantee.m_eEra != GameCore::EraTypes::NO_ERA &&
+            eNewEra != GameCore::EraTypes::NO_ERA && kGuarantee.m_eEra != eNewEra) {
+            m_vGuaranteeList.edit().push_back(kGuarantee);
+            continue;
+        }
+        if (ePlayerFilter != GameCore::PlayerTypes::NO_PLAYER &&
+            kGuarantee.m_ePlayer != ePlayerFilter) {
+            m_vGuaranteeList.edit().push_back(kGuarantee);
+            continue;
+        }
+        if (kGuarantee.m_eEra == GameCore::EraTypes::NO_ERA &&
+            CountPeopleReceivedByPlayer(kGuarantee.m_eClass, kGuarantee.m_ePlayer) > 0) continue;
+        if (IsClassAvailable(kGuarantee.m_eClass)) {
+            if (GetMaximumPeopleAllowedInTimeline(kGuarantee.m_eClass, false) ==
+                CountPeopleAnywhereInTimeline(kGuarantee.m_eClass)) {
+                AwardFreePersonByClass(kGuarantee.m_ePlayer, kGuarantee.m_eClass);
+            } else {
+                m_vGuaranteeList.edit().push_back(kGuarantee);
+            }
+            continue;
+        }
+        TimelineEntry kEntry = RollNewPerson(kGuarantee.m_eClass,
+            GameCore::Rules::Era::Get().GetFirstEra(), true, kGuarantee.m_ePlayer);
+        if (!kEntry.IsValid()) continue;
+        NewPersonInitializationParameters kParams;
+        kParams.bBypassPresentTimeline = true;
+        GrantPerson(kEntry, kGuarantee.m_ePlayer, kParams);
+    }
+}
+
+// Linux XP2 RVA 0x29cfe60
+void GreatPeople::RejectPerson(GameCore::PlayerTypes ePlayer,
+                               GameCore::GreatPersonIndividualTypes eIndividual) {
+    if (!CanRejectPerson(ePlayer, eIndividual)) return;
+    TimelineEntry *const pEntry = EditAvailablePerson(eIndividual);
+    if (!pEntry || !pEntry->IsValid()) return;
+    const GameCore::GreatPersonClassTypes eClass = GetClassOfIndividual(eIndividual);
+    const int iCost = GetRejectCost(ePlayer, eIndividual);
+    pEntry->m_eClaimant = GameCore::PlayerTypes::NO_PLAYER;
+    m_vRejectionList.edit().push_back(RejectionEntry(eIndividual, ePlayer));
+    GameCore::Player::Instance & kPlayer = GameCore::Context::Globals::GetPlayer(ePlayer);
+    kPlayer.EditGreatPeoplePoints().ChangePointsTotal(eClass, GameCore::FixedPoint(-iCost));
+    pEntry->m_iCost = std::max(0, pEntry->m_iCost - iCost);
+    GameCore::PlayerTypes eBestPlayer = GameCore::PlayerTypes::NO_PLAYER;
+    GameCore::FixedPoint xBestPoints(-1);
+    for (const GameCore::Player::Instance *const pCandidate :
+            GameCore::Context::Globals::GetPlayerManager().GetAlive()) {
+        if (!pCandidate || !CanClaimPerson(pCandidate->GetID(), eIndividual)) continue;
+        const GameCore::FixedPoint xPoints =
+            pCandidate->GetGreatPeoplePoints().GetPointsTotal(eClass);
+        if (xBestPoints < xPoints) {
+            xBestPoints = xPoints;
+            eBestPlayer = pCandidate->GetID();
+        }
+    }
+    if (eBestPlayer != GameCore::PlayerTypes::NO_PLAYER) {
+        ClaimPerson(eBestPlayer, eIndividual);
+    } else {
+        bool bAnyEligiblePlayer = false;
+        for (const GameCore::PlayerTypes eAlivePlayer :
+                GameCore::Context::Globals::GetPlayerManager().GetAliveIDs()) {
+            if (CanEverEarnIndividual(eAlivePlayer, eIndividual, nullptr)) {
+                bAnyEligiblePlayer = true;
+                break;
+            }
+        }
+        if (!bAnyEligiblePlayer) {
+            pEntry->m_eClaimant = GameCore::PlayerTypes::NO_PLAYER;
+            if (GameCore::Context::Globals::GetGame())
+                pEntry->m_iTurnGranted = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
+            RemoveAndReplacePerson(*pEntry);
+        }
+    }
+    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x49ebbfc5));
+}
+
+// Linux XP2 RVA 0x29d0240
+void GreatPeople::PatronizePerson(GameCore::PlayerTypes ePlayer,
+        GameCore::GreatPersonIndividualTypes eIndividual, GameCore::YieldTypes eYield) {
+    if ((eYield != GameCore::YIELD_GOLD && eYield != GameCore::YIELD_FAITH) ||
+        !CanPatronizePerson(ePlayer, eIndividual, eYield)) return;
+    const GameCore::GreatPersonClassTypes eClass = GetClassOfIndividual(eIndividual);
+    TimelineEntry *const pEntry = EditAvailablePerson(eIndividual);
+    if (!pEntry || !pEntry->IsValid()) return;
+    GameCore::Player::Instance & kPlayer = GameCore::Context::Globals::GetPlayer(ePlayer);
+    GameCore::Player::GreatPeoplePoints & kPoints = kPlayer.EditGreatPeoplePoints();
+    const int iBalance = kPoints.GetPointsTotal(eClass).Floor();
+    const int iPrice = GetPatronizeCost(ePlayer, eIndividual, eYield);
+    const int iRecruitCost = GetRecruitCost(ePlayer, eIndividual);
+    NewPersonInitializationParameters kParams;
+    kParams.bDepleteMovement = true;
+    kParams.ePatronageYield = eYield;
+    if (iRecruitCost != 0)
+        kParams.iPatronagePercent = (iRecruitCost - iBalance) * 100 / iRecruitCost;
+    if (!GrantPerson(*pEntry, ePlayer, kParams)) return;
+    GameCore::FixedPoint xDelta(kPoints.GetFreeGreatPersonPoints() - iBalance);
+    const int iRefundPercent = kPoints.GetPointsRefundPercent();
+    if (iRefundPercent > 0)
+        xDelta += GameCore::FixedPoint(static_cast<float>(iRefundPercent * iRecruitCost) / 100.0f);
+    kPoints.ChangePointsTotal(eClass, xDelta);
+    if (eYield == GameCore::YIELD_GOLD)
+        kPlayer.EditTreasury().ChangeGoldBalance(GameCore::FixedPoint(-iPrice));
+    else
+        kPlayer.EditReligion().ChangeFaithBalance(GameCore::FixedPoint(-iPrice));
+}
+
+// Linux XP2 RVA 0x29d3060
+bool GreatPeople::CreatePerson(GameCore::PlayerTypes eRecipient,
+        GameCore::GreatPersonIndividualTypes eIndividual, const GameCore::PlotCoord &kLocation) {
+    eIndividual = GameCore::Types::GetIndex(eIndividual);
+    if (eIndividual == GameCore::GreatPersonIndividualTypes::NO_GREAT_PERSON_INDIVIDUAL) return false;
+    GameCore::Player::Instance & kPlayer = GameCore::Context::Globals::GetPlayer(eRecipient);
+    const GameCore::Definition::GreatPersonIndividual *const pIndividualInfo =
+        GameCore::Definitions::GetGreatPersonIndividualDefinitions().At(static_cast<uint>(eIndividual));
+    if (!pIndividualInfo) return false;
+    const GameCore::Definition::GreatPersonClass *const pClassInfo =
+        pIndividualInfo->GetGreatPersonClassReference();
+    if (!pClassInfo) return false;
+    const GameCore::Definition::Unit *const pUnitInfo = pClassInfo->GetUnitReference();
+    if (!pUnitInfo) return false;
+    GameCore::Unit::Instance *const pUnit = GameCore::Unit::Manager::Edit().InitUnit(
+        &kPlayer, static_cast<GameCore::UnitTypes>(pUnitInfo->GetCollectionIndex()), GameCore::PlotCoord());
+    if (!pUnit) return false;
+    pUnit->EditGreatPerson().Set(eIndividual,
+        static_cast<GameCore::GreatPersonClassTypes>(pClassInfo->GetCollectionIndex()),
+        pIndividualInfo->GetActionCharges());
+    if (!GameCore::Unit::Placement::Set(pUnit, kLocation, 1, 0)) {
+        GameCore::Unit::Manager::Edit().DestroyUnit(pUnit, false);
+        return false;
+    }
+    GameCore::Context::Globals::GetGame()->GetSignals().OnGreatPersonCreated.Dispatch(
+        pUnit, eIndividual, GameCore::YieldTypes::NO_YIELD, -1);
+    return true;
 }
 
 } // namespace GameCore::Game
