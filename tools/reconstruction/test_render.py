@@ -27,6 +27,10 @@ class RenderTest(unittest.TestCase):
         self.assertIn("friend class GameCore::Cache::Game::Eras;",
                       self.draw(record("GameCore::Game::Eras")))
 
+    def test_make_trade_route_edits_graph(self):
+        self.assertIn("friend class GameCore::Unit::Operations::MakeTradeRoute;",
+                      self.draw(record("GameCore::Trade::Manager")))
+
     def test_area_builder_can_assign_plot_area(self):
         body = self.draw(record("GameCore::Map::Plot::Instance"))
         self.assertIn("friend class GameCore::Map::Area::Builder;", body)
