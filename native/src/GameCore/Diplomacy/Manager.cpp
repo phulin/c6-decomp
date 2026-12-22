@@ -283,18 +283,12 @@ bool Manager::HasPendingActions() {
 // Linux XP2 RVA 0x2913ef0
 bool Manager::HasPendingAction(PlayerTypes ePlayer, DiplomacyDirection eDirection) {
     for (const PendingAction & kAction : ms_kPendingActions) {
-        switch (eDirection) {
-        case INCOMING:
+        if (eDirection == INCOMING) {
             if (kAction.GetToPlayer() == ePlayer) return true;
-            break;
-        case OUTGOING:
+        } else if (eDirection == OUTGOING) {
             if (kAction.GetFromPlayer() == ePlayer) return true;
-            break;
-        case ANY_DIRECTION:
+        } else if (eDirection == ANY_DIRECTION) {
             if (kAction.GetFromPlayer() == ePlayer || kAction.GetToPlayer() == ePlayer) return true;
-            break;
-        default:
-            break;
         }
     }
     return false;
@@ -491,10 +485,10 @@ bool Manager::AbandonSession(SessionID id, PlayerTypes eFromPlayer) {
     auto it = ms_kOpenSessions.begin();
     const auto end = ms_kOpenSessions.end();
     while (it != end) {
-        Session::Instance * session = it->get();
-        if (session->GetID() == id && (eFromPlayer == PlayerTypes::NO_PLAYER ||
+        if ((*it)->GetID() == id && (eFromPlayer == PlayerTypes::NO_PLAYER ||
             eFromPlayer == Player::Manager::GetInstance().GetLocalPlayer() ||
             Player::Manager::GetInstance().IsAI(eFromPlayer))) {
+            Session::Instance * session = it->get();
             if (session == GetActiveSession()) ms_pkActiveSession = nullptr;
             ms_kOpenSessions.erase(it);
             return true;
@@ -519,9 +513,8 @@ bool Manager::HasQueuedSession(PlayerTypes ePlayer) {
     auto it = ms_kOpenSessions.begin();
     const auto end = ms_kOpenSessions.end();
     while (it != end) {
-        Session::Instance * session = it->get();
-        if (session->HasQueuedStatements() &&
-            (session->GetFromPlayer() == ePlayer || session->GetToPlayer() == ePlayer)) return true;
+        if ((*it)->HasQueuedStatements() &&
+            ((*it)->GetFromPlayer() == ePlayer || (*it)->GetToPlayer() == ePlayer)) return true;
         ++it;
     }
     return false;
@@ -555,8 +548,8 @@ Session::MemberTypes::Type Manager::GetSessionMemberType(SessionID id) {
     if (!players.IsValid(first) || !players.IsValid(second)) return Session::MemberTypes::Type::INVALID;
     const bool firstHuman = players.IsHuman(first);
     const bool secondHuman = players.IsHuman(second);
-    if (firstHuman) return Session::MemberTypes::Type(secondHuman ? 2 : 1);
-    return Session::MemberTypes::Type(secondHuman ? 1 : 0);
+    if (firstHuman) return Session::MemberTypes::Type(secondHuman + 1);
+    return Session::MemberTypes::Type(secondHuman);
 }
 
 } // namespace GameCore::Diplomacy
@@ -581,7 +574,9 @@ bool Manager::IsActionAllowed(Action::Types::Type eActionTypeID, DiplomacyAllowe
     if (actionType == 0x84e9dc8a) {
         auto * context = Context::Globals::GetContext();
         const bool capability = context->GetCapabilities()->HasCapability(0xd4ae9403);
-        return (((allowedType & 2u) >> 1) | static_cast<uint>(capability)) & ((allowedType & 4u) == 0u);
+        const bool asyncAllowed = (allowedType & 2u) >> 1;
+        const bool syncAllowed = (allowedType & 4u) == 0u;
+        return (asyncAllowed | capability) & syncAllowed;
     }
     return (allowedType & 4) == 0;
 }
@@ -638,9 +633,9 @@ bool Manager::HandleCloseSession(SessionID id, PlayerTypes eFromPlayer) {
     auto it = ms_kOpenSessions.begin();
     const auto end = ms_kOpenSessions.end();
     while (it != end) {
-        Session::Instance * session = it->get();
-        if (session->GetID() == id && (eFromPlayer == PlayerTypes::NO_PLAYER ||
+        if ((*it)->GetID() == id && (eFromPlayer == PlayerTypes::NO_PLAYER ||
             eFromPlayer == Player::Manager::GetInstance().GetLocalPlayer() || Player::Manager::GetInstance().IsAI(eFromPlayer))) {
+            Session::Instance * session = it->get();
             if (session == GetActiveSession()) ms_pkActiveSession = nullptr;
             Session::Instance * closed = session;
             it->release();
@@ -686,15 +681,14 @@ void Manager::Process() {
             auto it = ms_kOpenSessions.begin();
             const auto end = ms_kOpenSessions.end();
             while (it != end) {
-                Session::Instance * session = it->get();
-                const PlayerTypes from = session->GetFromPlayer();
-                const PlayerTypes to = session->GetToPlayer();
+                const PlayerTypes from = (*it)->GetFromPlayer();
+                const PlayerTypes to = (*it)->GetToPlayer();
                 if ((from == local && Player::Manager::GetInstance().GetPlayer(to).IsHuman()) ||
                     (to == local && Player::Manager::GetInstance().GetPlayer(from).IsHuman())) {
                     ++it;
                     continue;
                 }
-                SetActiveSession(session->GetID());
+                SetActiveSession((*it)->GetID());
                 break;
             }
         }
