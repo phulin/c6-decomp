@@ -786,6 +786,27 @@ bool Diplomacy::HasBeenDenouncedBy(PlayerTypes ePlayer) const {
     return Manager::GetInstance().GetPlayer(ePlayer).GetDiplomacy().HasDenounced(GetPlayer().GetID());
 }
 
+// Linux XP2 RVA 0x2aa6610
+void Diplomacy::MakePeaceWith(PlayerTypes recipient, bool overrideChecks) {
+    const TeamTypes eDeclaringTeam = m_pPlayer->GetTeam();
+    const TeamTypes eRecipientTeam = Context::Globals::GetPlayer(recipient).GetTeam();
+    if (eDeclaringTeam == TeamTypes(-1) || eRecipientTeam == TeamTypes(-1)) {
+        IndividualMakePeaceWith(recipient, overrideChecks);
+        return;
+    }
+
+    if (!overrideChecks && !CanMakePeaceWith(recipient, false, nullptr)) return;
+    for (auto* const pDeclarePlayer : Context::Globals::GetPlayerManager().GetAlive()) {
+        if (pDeclarePlayer->GetTeam() != eDeclaringTeam) continue;
+        for (auto* const pRecipientPlayer : Context::Globals::GetPlayerManager().GetAlive()) {
+            if (pDeclarePlayer->GetID() == pRecipientPlayer->GetID()) continue;
+            if (pRecipientPlayer->GetTeam() != eRecipientTeam) continue;
+            pDeclarePlayer->EditDiplomacy().IndividualMakePeaceWith(pRecipientPlayer->GetID(),
+                                                                   true);
+        }
+    }
+}
+
 // Linux XP2 RVA 0x2aaaba0
 bool Diplomacy::IsEnforcingBorders(PlayerTypes ePlayer) const {
     const auto& other = Context::Globals::GetPlayer(ePlayer);
