@@ -49,8 +49,10 @@ IStream& operator>>(IStream& stream, GameCore::Player::Cities& value) {
         value.m_uiPeakCities = value.m_kCities.Size() ? value.m_kCities.Size() : hasEverHadACity;
     }
 
-    bool tempBool;
-    if (iVersion <= 9) ReadVersioned(stream, tempBool, iVersion, 7, false);
+    if (iVersion <= 9) {
+        bool tempBool;
+        ReadVersioned(stream, tempBool, iVersion, 7, false);
+    }
     ReadVersioned(stream, value.m_iExtraStartingPopulationOffHomeContinent, iVersion, 8, 0);
     ReadVersioned(stream, value.m_iPopulationAfterConquest, iVersion, 13, 0);
     ReadVersioned(stream, value.m_bannedBuildings, iVersion, 11,
@@ -67,19 +69,19 @@ IStream& operator>>(IStream& stream, GameCore::Player::Cities& value) {
                         ::Types::LinearAlloc::Default<1, 0>> aBuildingFreePasses;
         stream >> aBuildingFreePasses;
         for (GameCore::BuildingTypes eBuilding : aBuildingFreePasses) {
-            const auto* pkBuilding = GameCore::Definitions::GetBuildingDefinitions().Find(
+            const auto* const pkBuilding = GameCore::Definitions::GetBuildingDefinitions().Find(
                 static_cast<unsigned int>(eBuilding));
-            if (!pkBuilding) continue;
-
-            for (const auto* pkBuildingToReplace : pkBuilding->GetReplacesCollection()) {
-                if (!pkBuildingToReplace) continue;
-                GameCore::BuildingTypes eBuildingToReplace =
-                    static_cast<GameCore::BuildingTypes>(pkBuildingToReplace->GetCollectionIndex());
-                eastl::pair<GameCore::BuildingTypes, GameCore::BuildingTypes> kPair =
-                    eastl::make_pair(static_cast<GameCore::BuildingTypes>(eBuildingToReplace),
-                                     static_cast<GameCore::BuildingTypes>(eBuilding));
-                value.m_buildingBuildOverrides.edit().push_back(kPair);
-                break;
+            if (pkBuilding) {
+                for (const auto* const pkBuildingToReplace : pkBuilding->GetReplacesCollection()) {
+                    if (pkBuildingToReplace) {
+                        GameCore::BuildingTypes eBuildingToReplace =
+                            static_cast<GameCore::BuildingTypes>(pkBuildingToReplace->GetCollectionIndex());
+                        eastl::pair<GameCore::BuildingTypes, GameCore::BuildingTypes> kPair =
+                            eastl::make_pair(eBuildingToReplace, eBuilding);
+                        value.m_buildingBuildOverrides.edit().push_back(kPair);
+                        break;
+                    }
+                }
             }
         }
     } else if (iVersion >= 15) {
