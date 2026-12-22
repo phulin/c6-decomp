@@ -1245,6 +1245,59 @@ void Culture::ObsoletePolicies() {
     }
 }
 
+// Linux XP2 RVA 0x2a73ed0
+void Culture::SetProgressingCivic(GameCore::CivicTypes eCivic, InsertMode eWhere) {
+    const auto eCivicIndex = GameCore::Types::GetIndex(eCivic);
+    const auto* civic = GameCore::Definitions::GetCivicDefinitions().At(
+        static_cast<unsigned int>(eCivicIndex));
+    if (!civic || !GameCore::Game::Culture::Get().HasCivic(eCivicIndex)) return;
+    const bool canRepeat = !HasCivic(eCivicIndex) || civic->IsRepeatable();
+    auto& queue = m_kCivicQueue.edit();
+    const GameCore::CivicTypes eOldFront = queue.IsEmpty()
+        ? GameCore::CivicTypes(-1) : *queue.Front();
+    if (eWhere == APPEND) {
+        if (!canRepeat || queue.Contains(eCivic)) return;
+        queue.PushBack(eCivic);
+    } else if (eWhere == PREPEND) {
+        const int iSize = queue.GetSize();
+        if (iSize == 0) {
+            queue.PushFront(eCivic);
+        } else if (eOldFront == eCivic) {
+            if (iSize == 1) return;
+            queue.Clear();
+            queue.PushBack(eCivic);
+        } else {
+            if (!canRepeat) return;
+            queue.RemoveByValue(eCivic);
+            queue.PushFront(eCivic);
+        }
+    } else if (eWhere == EXCLUSIVE) {
+        if (queue.IsEmpty()) {
+            if (!canRepeat) return;
+            queue.PushBack(eCivic);
+        } else if (eOldFront == eCivic) {
+            if (queue.GetSize() == 1) return;
+            queue.Clear();
+            queue.PushBack(eCivic);
+        } else {
+            if (!canRepeat) return;
+            queue.Clear();
+            queue.PushBack(eCivic);
+        }
+    } else {
+        return;
+    }
+    const GameCore::CivicTypes eNewFront = queue.IsEmpty()
+        ? GameCore::CivicTypes(-1) : *queue.Front();
+    if (eNewFront != eOldFront) {
+        GameCore::Reporting::Event::Send(
+            GameCore::Reporting::Event::Type(0xc5613042u),
+            static_cast<int>(GetPlayer().GetID()), static_cast<int>(eNewFront));
+    }
+    GameCore::Reporting::Event::Send(
+        GameCore::Reporting::Event::Type(0xac2769a3u), static_cast<int>(GetPlayer().GetID()));
+}
+
 // Linux XP2 RVA 0x2a7bee0
 bool Culture::HasGreatWork(GameCore::GreatWorkListIndex iIndex,
         GameCore::Player::CityID* pCityId, GameCore::BuildingTypes* pBuilding, int* pSlot) const {
