@@ -22691,6 +22691,8 @@ rva	output	evidence	linkage
 0x290d7f0	src/GameCore/Context/Instance.cpp	accessor	_ZN8GameCore7Context8Instance15SetLoadingStateEb
 0x290d800	src/Types/Functions.cpp	native	_ZN5TypesneENS_6guid_tES0_
 0x290d880	src/GameCore/Context/Instance.cpp	source	_ZN8GameCore7Context8Instance8GetTunerEv
+0x290d890	src/GameCore/Context/Instance.cpp	included	_ZN8GameCore12WorldBuilder7ManagerD2Ev
+0x290d8f0	src/GameCore/Context/Instance.cpp	included	_ZN11GameEffects14DatabaseWriterD2Ev
 0x290d950	src/GameCore/Game/Instance.cpp	source	_ZN8GameCore4Game8Instance14GetGameSummaryEv
 0x290deb0	src/GameCore/Game/Capabilities/Manager.cpp	native	_ZN8GameCore4Game12Capabilities7ManagerD2Ev
 0x290dfa0	src/GameCore/Tag/Repository.cpp	source	_ZN8GameCore3Tag10RepositoryD2Ev
