@@ -424,3 +424,8 @@ bool Instance::StartRetaliationBehaviorTree(GameCore::PlayerTypes target) {
 }
 
 } // namespace GameCore::FreeCities
+
+// Linux XP2 RVA 0x2167860
+const int GameCore::FreeCities::Instance::GetUrbanDefenses() const {
+    return m_iUrbanDefenses;
+}

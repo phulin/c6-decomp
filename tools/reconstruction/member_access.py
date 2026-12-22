@@ -69,7 +69,10 @@ def recover(method, code, members, enums):
             continue
         size, dest, source = registers
         obj = f"{size} PTR {loc}"
-        if not args and result == kind and code[0] == f"mov {dest},{obj}":
+        # Top-level const on a scalar return leaves the load unchanged.
+        # A leading const on a pointer type would qualify the pointee.
+        same_value = result == kind or (not kind.endswith(" *") and result == "const " + kind)
+        if not args and same_value and code[0] == f"mov {dest},{obj}":
             hits.append(f"return {field};")
         if result != "void" or tracked or method["const"]:
             continue

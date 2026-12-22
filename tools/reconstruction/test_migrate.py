@@ -89,6 +89,15 @@ class MigrationTest(unittest.TestCase):
         self.assertEqual(result["functions"], [
             f"{owner}::BlockAllocatorEventStreamNodePolicy(const {payload} &);"])
 
+    def test_const_value_getter_preserves_scalar_type(self):
+        getter = dict(type="const int", params=[], static=False, const=True)
+        code = ("mov eax,DWORD PTR [rdi+0x4]", "ret")
+        self.assertEqual(recover(getter, code, [(4, "id", "int", False)], {}), "return id;")
+        self.assertIsNone(recover(getter, code, [(4, "id", "uint", False)], {}))
+        pointer = dict(getter, type="const int *")
+        self.assertIsNone(recover(pointer, ("mov rax,QWORD PTR [rdi]", "ret"),
+                                  [(0, "ptr", "int *", False)], {}))
+
     def test_tracked_access_and_direct_store(self):
         field = dict(kind="field", offset=32, type="FAutoVariable<int, A>", name="m_count")
         value = dict(type="int", offset=16)
