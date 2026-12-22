@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "FAutoVariableAccess.inl"
 #include "Types/Vector.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
