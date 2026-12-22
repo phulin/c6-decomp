@@ -15,6 +15,8 @@ public:
     void SetManager(VariantManager*) override;
     // XP2 declaration 0x28e5df0
     unsigned int GetSize() const;
+    // Civ6 0x3963700 appends an unsigned variant and returns the last entry.
+    TypedVariant* AddVariant(unsigned int);
     TypedVariant* GetVariant(unsigned int);
     const TypedVariant* GetVariant(unsigned int) const;
 
