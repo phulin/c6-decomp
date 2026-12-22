@@ -1,3 +1,5 @@
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Game/Climate/Storm.hpp"
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Game/Climate/Footprint.inl"
 #include "FAutoVariableAccess.inl"
@@ -26,6 +28,7 @@
 #include "Types/Vector.inl"
 #include "GameCore/DroughtID.hpp"
 #include "GameCore/Game/Climate/ClimateData.hpp"
+#include "GameCore/Game/Climate/StormModel.hpp"
 #include "GameCore/Game/Climate/NotificationData.hpp"
 #include "GameCore/OneOffID.hpp"
 #include "GameCore/StormID.hpp"
@@ -265,6 +268,76 @@ int ClimateData::GetPreviousStormDistanceFromPlot(int iPlotIndex) const {
         }
     }
     return iReturnValue;
+}
+
+// Linux XP2 RVA 0x2969450
+uint ClimateData::GetStormPlots(const GameCore::Game::Climate::Storm & kStorm, GameCore::Game::Climate::PlotIndexVector & aReturnValue) const {
+    aReturnValue.clear();
+    const auto & kRandomEventDefinitions = GameCore::Definitions::GetRandomEventDefinitions();
+    const auto * pMap = GameCore::Context::Globals::GetMap();
+    if (kStorm.m_bActive) {
+        const int iCurrentPlot = kStorm.m_iCurrentPlot;
+        if (iCurrentPlot >= 0) {
+            const auto * pCurrentPlot = pMap->GetPlot(iCurrentPlot);
+            const GameCore::PlotCoord kLocation = pCurrentPlot->GetLocation();
+            aReturnValue.push_back(iCurrentPlot);
+
+            const auto * pRandomEvent = kRandomEventDefinitions.Find(static_cast<uint32>(kStorm.m_eStormType));
+            if (pRandomEvent) {
+                const int iHexes = pRandomEvent->GetHexes();
+                if (iHexes >= 2) {
+                    if (iHexes == 3) {
+                        const auto * pPlot = pMap->GetAdjacentPlot(kLocation, static_cast<GameCore::DirectionTypes>(0));
+                        if (pPlot) aReturnValue.push_back(pPlot->GetIndex());
+
+                        pPlot = pMap->GetAdjacentPlot(kLocation, static_cast<GameCore::DirectionTypes>(5));
+                        if (pPlot) aReturnValue.push_back(pPlot->GetIndex());
+                    } else if (iHexes == 7) {
+                        for (int iDirection = 0; iDirection < 6; ++iDirection) {
+                            const auto * pPlot = pMap->GetAdjacentPlot(kLocation, static_cast<GameCore::DirectionTypes>(iDirection));
+                            if (pPlot) aReturnValue.push_back(pPlot->GetIndex());
+                        }
+                    } else if (iHexes == 19) {
+                        for (int iDX = -2; iDX < 3; ++iDX) {
+                            for (int iDY = -2; iDY < 3; ++iDY) {
+                                const auto * pPlot = pMap->GetPlotFromDeltaWithRangeCheck(kLocation, iDX, iDY, 2);
+                                if (pPlot) aReturnValue.push_back(pPlot->GetIndex());
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return aReturnValue.size();
+}
+
+// Linux XP2 RVA 0x2969b20
+bool ClimateData::IsStormRevealed(const GameCore::Game::Climate::Storm & kStorm, GameCore::PlayerTypes ePlayer) const {
+    const auto & kPlayer = GameCore::Context::Globals::GetPlayer(ePlayer);
+    GameCore::Game::Climate::PlotIndexVector aPlots;
+    GetStormPlots(kStorm, aPlots);
+    bool bRevealed = false;
+    auto it = aPlots.begin();
+    const auto end = aPlots.end();
+    if (it != end) {
+        do {
+            const int iPlot = *it;
+            bRevealed = kPlayer.GetVisibility().IsRevealed(static_cast<uint>(iPlot));
+            ++it;
+        } while (it != end && !bRevealed);
+    }
+    return bRevealed;
+}
+
+// Linux XP2 RVA 0x29749f0
+uint StormModel::GetStormPlots(const GameCore::Game::Climate::Storm & kStorm, GameCore::Game::Climate::PlotIndexVector & kPlots) const {
+    return ClimateData::GetStormPlots(kStorm, kPlots);
+}
+
+// Linux XP2 RVA 0x2974b60
+bool StormModel::IsStormRevealed(const GameCore::Game::Climate::Storm & kStorm, GameCore::PlayerTypes ePlayer) const {
+    return ClimateData::IsStormRevealed(kStorm, ePlayer);
 }
 
 // Linux XP2 RVA 0x2969ad0
