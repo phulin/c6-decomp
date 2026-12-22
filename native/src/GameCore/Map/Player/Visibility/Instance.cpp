@@ -312,7 +312,7 @@ void Instance::Layer::Initialize(uint uiPlotCount, uint uiGridWidth) {
     if (m_uiCount && m_uiCount != uiPlotCount) Destroy();
     m_uiCount = uiPlotCount;
     m_uiGridWidth = uiGridWidth;
-    if (uiPlotCount && !m_pCount) {
+    if (!m_pCount && uiPlotCount) {
         m_pCount = new (Platform::GetMemBlockType(),
             "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Player_Visibility_Instance.cpp",
             193, 51, 0) EntryType[uiPlotCount];
@@ -322,7 +322,14 @@ void Instance::Layer::Initialize(uint uiPlotCount, uint uiGridWidth) {
 
 // Linux XP2 RVA 0x2bbab00
 void Instance::Layer::Clear(Instance::Layer::EntryType iValue) {
-    if (m_pCount) std::fill_n(m_pCount, m_uiCount, iValue);
+    if (m_pCount) {
+        auto* count = m_pCount;
+        uint remaining = m_uiCount;
+        while (remaining != 0) {
+            *count++ = iValue;
+            --remaining;
+        }
+    }
 }
 
 // Linux XP2 RVA 0x2bbab40
@@ -553,16 +560,22 @@ bool Instance::IsVisible(const Unit::Instance * pkUnit) const {
     if (!location.IsValid() || !IsVisible(location)) return false;
     if (pkUnit->GetOwner() != m_ePlayer && pkUnit->HasHiddenVisibility() &&
         !IsLayerVisible(location, m_pkParent->GetHiddenVisibilityLayerID(HiddenVisibilityTypes{0}))) return false;
-    return pkUnit->GetDefinition() &&
-           (!pkUnit->GetDefinition()->IsTeamVisibility() || pkUnit->GetOwner() == m_ePlayer);
+    if (!pkUnit->GetDefinition()) return false;
+    if (pkUnit->GetDefinition()->IsTeamVisibility()) {
+        if (pkUnit->GetOwner() != m_ePlayer) return false;
+    }
+    return true;
 }
 
 // Linux XP2 RVA 0x2bbbac0
 RevealedState Instance::GetRevealedState(const Unit::Instance * pkUnit) const {
-    if (!pkUnit) return RevealedState::HIDDEN;
-    const auto location = pkUnit->GetLocation();
-    if (!location.IsValid() || !IsRevealed(location)) return RevealedState::HIDDEN;
-    return IsVisible(pkUnit) ? RevealedState::VISIBLE : RevealedState::REVEALED;
+    RevealedState state = RevealedState::HIDDEN;
+    if (pkUnit) {
+        const auto location = pkUnit->GetLocation();
+        if (location.IsValid() && IsRevealed(location))
+            state = IsVisible(pkUnit) ? RevealedState::VISIBLE : RevealedState::REVEALED;
+    }
+    return state;
 }
 
 // Linux XP2 RVA 0x2bbbb30
