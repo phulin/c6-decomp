@@ -25,4 +25,22 @@ OStream& operator<<(OStream& stream, const GameCore::Player::MissionHistoryRecor
     return stream;
 }
 
+// Linux XP2 RVA 0x2af02a0
+IStream& operator>>(IStream& stream, GameCore::Player::MissionHistoryRecord& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_iNameIndex;
+    value.m_eOperation = static_cast<GameCore::UnitOperationTypes>(
+        ReadHashToIndexVersioned(stream, GameCore::Definitions::GetUnitOperationDefinitions(), version, 9, -1));
+    stream >> value.m_uiTargetCityID;
+    stream >> value.m_eTargetPlayer;
+    ReadVersioned(stream, value.m_iTargetPlotIndex, version, 15, -1);
+    stream >> value.m_iCompletionTurn;
+    EnumFromStream(stream, value.m_eInitialResult);
+    EnumFromStream(stream, value.m_eEscapeResult);
+    stream >> value.m_iLevelAfterMission;
+    ReadVersioned(stream, value.m_iLootInfo, version, 11, -1);
+    return stream;
+}
+
 } // namespace Serialization
