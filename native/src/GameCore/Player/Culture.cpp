@@ -3030,8 +3030,8 @@ int Culture::ComputeTurnsUntilDominant(GameCore::PlayerTypes ePlayer) {
     const int iStaycationers = pOtherPlayer->GetCulture().GetStaycationers();
     const int iLastTurnTouristsTo = GetLastTurnTouristsTo();
     const int iTouristsTo = GetTouristsTo();
-    int iTourismRate = iLastTurnStaycationers - iStaycationers;
-    iTourismRate += iTouristsTo - iLastTurnTouristsTo;
+    int iTourismRate = iTouristsTo - iLastTurnTouristsTo;
+    iTourismRate += iLastTurnStaycationers - iStaycationers;
     if (iLastTurnTouristsTo <= 0 || iTourismRate <= 0) return -1;
     return (iStaycationers + 1 - iTouristsTo) / iTourismRate + 1;
 }
