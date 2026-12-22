@@ -1,3 +1,5 @@
+#include "FAutoVariableDestructor.inl"
+#include "FAutoArchiveClassContainer.inl"
 #include "GameCore/AI/DistrictDefenses.hpp"
 #include "GameCore/IndexList.inl"
 #include "GameCore/AI/CityKnowledge.hpp"
@@ -13,6 +15,8 @@
 #include "GameCore/AI/Military.hpp"
 #include "GameCore/AI/Operation/OperationEvaluator.hpp"
 #include "GameCore/AI/Operation/OperationTeam.hpp"
+#include "GameCore/AI/Operation/TeamDefinition.hpp"
+#include "GameCore/AI/Operation/TeamRequirement.hpp"
 #include "GameCore/AI/Operation/OperationsListReader.hpp"
 #include "GameCore/AI/Targets.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
@@ -36,7 +40,7 @@ namespace GameCore::AI::Operation {
 
 // Linux XP2 RVA 0x214ee60
 void Operation::SetIsEmergency(bool emergency) {
-    m_isEmergency.edit() = emergency;
+    m_isEmergency = emergency;
 }
 
 // Linux XP2 RVA 0x214f3a0
@@ -46,7 +50,7 @@ void Operation::SetEnemyPlayer(GameCore::PlayerTypes player) {
 
 // Linux XP2 RVA 0x214f3c0
 void Operation::ForceReadiness() {
-    m_forceReady.edit() = true;
+    m_forceReady = true;
 }
 
 // Linux XP2 RVA 0x214f610
@@ -61,7 +65,7 @@ Operation::~Operation() {
 
 // Linux XP2 RVA 0x26e6170
 void Operation::ForceTargetSwitch() {
-    m_forceTargetSwitch.edit() = true;
+    m_forceTargetSwitch = true;
 }
 
 // Linux XP2 RVA 0x2702ea0
@@ -71,7 +75,7 @@ const GameCore::Player::Instance * Operation::GetOwner() const {
 
 // Linux XP2 RVA 0x2702eb0
 void Operation::SetWarReady(bool ready) {
-    m_warReady.edit() = ready;
+    m_warReady = ready;
 }
 
 } // namespace GameCore::AI::Operation
