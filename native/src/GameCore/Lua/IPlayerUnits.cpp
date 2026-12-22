@@ -6,6 +6,10 @@
 #include "GameCore/Lua/ScopedInstance.inl"
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
 #include "RecycledIDContainer.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Unit/InitializationParameters.hpp"
 
 namespace GameCore::Lua {
 
@@ -84,6 +88,30 @@ int32 IPlayerUnits::lGetCount(lua_State* L) {
 // Linux XP2 RVA 0x2cde310
 int32 IPlayerUnits::lFindID(lua_State* L) {
     IUnit::Push(L, GetInstance(L, 1, true)->Find(uint(lua_tointeger(L, 2))));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cde360
+int32 IPlayerUnits::lCreate(lua_State* L) {
+    auto* pkInstance = GetInstance(L, 1, true);
+    const UnitTypes eUnitType = static_cast<UnitTypes>(lua_tointeger(L, 2));
+    const int iPlotX = luaL_optinteger(L, 3, -1);
+    const int iPlotY = luaL_optinteger(L, 4, -1);
+    if (eUnitType == UnitTypes(-1) ||
+        static_cast<uint32>(eUnitType) >= Definitions::GetUnitDefinitions().GetCount()) {
+        IUnit::Push(L, nullptr);
+        return 1;
+    }
+
+    Unit::InitializationParameters kParameters;
+    kParameters.m_eUnitTypeHash =
+        Definitions::GetUnitDefinitions().At(static_cast<uint32>(eUnitType))->GetTypeHash();
+    Unit::Instance* pkUnit;
+    if (iPlotX >= 0 && iPlotY >= 0)
+        pkUnit = pkInstance->Create(kParameters, iPlotX, iPlotY, nullptr);
+    else
+        pkUnit = pkInstance->Create(kParameters);
+    IUnit::Push(L, pkUnit);
     return 1;
 }
 
