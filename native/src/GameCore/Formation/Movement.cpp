@@ -1271,57 +1271,22 @@ int Movement::BreadthFirstPlanningChildNodeAdd(
     return 1;
 }
 
-namespace {
-
 template<class Planning>
-void RunBreadthFirstSearch(Movement & movement, MovementPathFinder & finder,
-                           const Formation::Instance * formation, Planning & output,
-                           bool resetMovement, int turns, uint modifiers) {
-    finder.SetScratchPointer1(&output);
-    const auto oldDest = finder.SetIsPathDestDelegate(
+void Movement::BreadthFirstSearch(const Formation::Instance * formation, Planning & output,
+                                  bool resetMovement, int turns, uint modifiers) {
+    if (turns != 1 && turns != 2) return;
+    auto & movement = Movement::GetInstance();
+    auto * finder = movement.AcquirePathFinder();
+    finder->SetScratchPointer1(&output);
+    const auto oldDest = finder->SetIsPathDestDelegate(
         fastdelegate::MakeDelegate(&movement, &Movement::BreadthFirstPathDest));
-    const auto oldValid = finder.SetValidDelegate(
+    GameCore::Pathfinder::AHeuristicDelegate emptyHeuristic;
+    const auto oldValid = finder->SetValidDelegate(
         fastdelegate::MakeDelegate(&movement, &Movement::BreadthFirstPathValid));
-    const auto oldList = finder.SetNotifyListDelegate(fastdelegate::MakeDelegate(
+    const auto oldList = finder->SetNotifyListDelegate(fastdelegate::MakeDelegate(
         &movement, &Movement::BreadthFirstPlanningPathNodeAdd<Planning>));
-    const auto oldChild = finder.SetNotifyChildDelegate(fastdelegate::MakeDelegate(
+    const auto oldChild = finder->SetNotifyChildDelegate(fastdelegate::MakeDelegate(
         &movement, &Movement::BreadthFirstPlanningChildNodeAdd<Planning>));
-    const auto oldDestValid = finder.SetDestValidDelegate(GameCore::Pathfinder::APointDelegate());
-    auto oldInitialize = finder.GetInitializeDelegate();
-    if (resetMovement) {
-        oldInitialize = finder.SetInitializeDelegate(
-            fastdelegate::MakeDelegate(&movement, &Movement::CustomMovesRemainingPathInitialize));
-    }
-    finder.GeneratePathTo(formation, -9999, -9999, static_cast<int>(modifiers), false);
-    finder.SetIsPathDestDelegate(oldDest);
-    finder.SetHeuristicDelegate(GameCore::Pathfinder::AHeuristicDelegate());
-    finder.SetValidDelegate(oldValid);
-    finder.SetNotifyListDelegate(oldList);
-    finder.SetNotifyChildDelegate(oldChild);
-    finder.SetInitializeDelegate(oldInitialize);
-    finder.SetDestValidDelegate(oldDestValid);
-    finder.SetScratchPointer1(nullptr);
-}
-
-} // namespace
-
-template<>
-void Movement::BreadthFirstSearch<GameCore::AI::Planning::Instance>(
-    const Formation::Instance * formation, GameCore::AI::Planning::Instance & output,
-    bool resetMovement, int turns, uint modifiers) {
-    if (turns != 1 && turns != 2) return;
-    auto & movement = Movement::GetInstance();
-    auto * finder = movement.AcquirePathFinder();
-    finder->SetScratchPointer1(&output);
-    const auto oldDest = finder->SetIsPathDestDelegate(
-        fastdelegate::MakeDelegate(&movement, &Movement::BreadthFirstPathDest));
-    GameCore::Pathfinder::AHeuristicDelegate emptyHeuristic;
-    const auto oldValid = finder->SetValidDelegate(
-        fastdelegate::MakeDelegate(&movement, &Movement::BreadthFirstPathValid));
-    const auto oldList = finder->SetNotifyListDelegate(fastdelegate::MakeDelegate(
-        &movement, &Movement::BreadthFirstPlanningPathNodeAdd<GameCore::AI::Planning::Instance>));
-    const auto oldChild = finder->SetNotifyChildDelegate(fastdelegate::MakeDelegate(
-        &movement, &Movement::BreadthFirstPlanningChildNodeAdd<GameCore::AI::Planning::Instance>));
     const auto oldDestValid = finder->SetDestValidDelegate(GameCore::Pathfinder::APointDelegate());
     auto oldInitialize = finder->GetInitializeDelegate();
     if (resetMovement) {
@@ -1345,45 +1310,12 @@ void Movement::BreadthFirstSearch<GameCore::AI::Planning::Instance>(
     finder->ReleaseLock();
 }
 
-template<>
-void Movement::BreadthFirstSearch<GameCore::AI::Planning::PlotsOnly>(
-    const Formation::Instance * formation, GameCore::AI::Planning::PlotsOnly & output,
-    bool resetMovement, int turns, uint modifiers) {
-    if (turns != 1 && turns != 2) return;
-    auto & movement = Movement::GetInstance();
-    auto * finder = movement.AcquirePathFinder();
-    finder->SetScratchPointer1(&output);
-    const auto oldDest = finder->SetIsPathDestDelegate(
-        fastdelegate::MakeDelegate(&movement, &Movement::BreadthFirstPathDest));
-    GameCore::Pathfinder::AHeuristicDelegate emptyHeuristic;
-    const auto oldValid = finder->SetValidDelegate(
-        fastdelegate::MakeDelegate(&movement, &Movement::BreadthFirstPathValid));
-    const auto oldList = finder->SetNotifyListDelegate(fastdelegate::MakeDelegate(
-        &movement, &Movement::BreadthFirstPlanningPathNodeAdd<GameCore::AI::Planning::PlotsOnly>));
-    const auto oldChild = finder->SetNotifyChildDelegate(fastdelegate::MakeDelegate(
-        &movement, &Movement::BreadthFirstPlanningChildNodeAdd<GameCore::AI::Planning::PlotsOnly>));
-    const auto oldDestValid = finder->SetDestValidDelegate(GameCore::Pathfinder::APointDelegate());
-    auto oldInitialize = finder->GetInitializeDelegate();
-    if (resetMovement) {
-        oldInitialize = finder->SetInitializeDelegate(
-            fastdelegate::MakeDelegate(&movement, &Movement::CustomMovesRemainingPathInitialize));
-    }
-    finder->m_pkPathFormation = formation;
-    finder->m_searchTurns = turns;
-    finder->m_searchMovesRemaining = 0;
-    finder->m_uiModifiers = modifiers | 0x800;
-    if (!formation->m_bHasMoved.get()) finder->m_uiModifiers |= 0x100;
-    finder->GeneratePathTo(formation, -9999, -9999, static_cast<int>(finder->m_uiModifiers), false);
-    finder->SetIsPathDestDelegate(oldDest);
-    finder->SetHeuristicDelegate(emptyHeuristic);
-    finder->SetValidDelegate(oldValid);
-    finder->SetNotifyListDelegate(oldList);
-    finder->SetNotifyChildDelegate(oldChild);
-    finder->SetInitializeDelegate(oldInitialize);
-    finder->SetDestValidDelegate(oldDestValid);
-    finder->SetScratchPointer1(nullptr);
-    finder->ReleaseLock();
-}
+// Linux XP2 RVA 0x29498d0
+template void Movement::BreadthFirstSearch<GameCore::AI::Planning::Instance>(
+    const Formation::Instance *, GameCore::AI::Planning::Instance &, bool, int, uint);
+// Linux XP2 RVA 0x294a2a0
+template void Movement::BreadthFirstSearch<GameCore::AI::Planning::PlotsOnly>(
+    const Formation::Instance *, GameCore::AI::Planning::PlotsOnly &, bool, int, uint);
 
 template int Movement::BreadthFirstPlanningPathNodeAdd<GameCore::AI::Planning::Instance>(
     GameCore::Pathfinder::WorkingNode *, GameCore::Pathfinder::WorkingNode *, int,
