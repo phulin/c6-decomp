@@ -530,10 +530,7 @@ void GreatPeople::OnPlayerEraChanged(GameCore::PlayerTypes ePlayer, GameCore::Er
 // Linux XP2 RVA 0x29d3b60
 GreatPeople::NewPersonInitializationParameters::NewPersonInitializationParameters()
     : bDepleteMovement(false), bBypassPresentTimeline(false),
-      ePatronageYield(GameCore::YieldTypes::NO_YIELD) {
-    const int iPatronagePercentDefault = -1;
-    iPatronagePercent = iPatronagePercentDefault;
-}
+      ePatronageYield(GameCore::YieldTypes::NO_YIELD), iPatronagePercent(0) {}
 
 } // namespace GameCore::Game
 
