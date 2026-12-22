@@ -56,9 +56,4 @@ GameCore::AI::TargetList & TargetList::operator=(GameCore::AI::TargetList && rhs
     return *this;
 }
 
-// Linux XP2 RVA 0x26f4a90
-const GameCore::AI::AiTarget & TargetList::operator[](unsigned int i) const {
-    return m_targets[i];
-}
-
 } // namespace GameCore::AI
