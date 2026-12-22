@@ -5,6 +5,7 @@
 #include "GameCore/Definition/Utility.hpp"
 #include "GameCore/Map/Resource/Manager.hpp"
 #include "FAutoVariableAccess.inl"
+#include "FAutoVariableConstructor.inl"
 #include "FAutoVariableDestructor.inl"
 #include "GameCore/Player/Resources.hpp"
 

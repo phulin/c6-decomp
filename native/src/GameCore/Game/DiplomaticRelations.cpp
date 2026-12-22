@@ -1,4 +1,6 @@
 #include "FAutoVariableAccess.inl"
+#include "FAutoVariableConstructor.inl"
+#include "FAutoVariableDestructor.inl"
 #include "FAutoArchiveClassContainer.inl"
 #include "GameCore/Game/DiplomaticRelationship.inl"
 #include "GameCore/Game/Signals.hpp"
