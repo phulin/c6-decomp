@@ -1,17 +1,215 @@
+#include "FAutoVariableAccess.inl"
 #include "GameCore/Cache/Game/Eras.hpp"
 #include "GameCore/Cache/GameEras/EventStream/Entry.hpp"
 #include "GameCore/Game/Eras.hpp"
-#include "GameCore/Game/GreatPeople.hpp"
+#include "GameCore/Rules/Era/Functions.hpp"
+#include "GameCore/Rules/Era/Instance.hpp"
+#include "GameCore/Rules/Era/Shared/Instance.hpp"
+#include "Types/StaticArray.inl"
 
 // Linux XP2 RVA 0x274aad0
 void GameCore::Cache::Game::Eras::Uninitialize() {
 }
 
 namespace GameCore::Cache::Game {
+namespace Reflection = GameCore::GameEras::Reflection;
 
 // Linux XP2 RVA 0x274a220
 void Eras::Initialize(const GameCore::Game::Eras * pkEras, bool bInitializeChildObjects) {
     Fill(pkEras, m_kValues, false);
+}
+
+// Linux XP2 RVA 0x274a230
+void Eras::Fill(const GameCore::Game::Eras* pkEras, Values& kValues, bool bUpdateChildObjects) {
+    if (!pkEras) return;
+    auto& v = kValues.m_kVariants;
+    v.m_eCurrentEra = pkEras->m_eCurrentGameEra.get();
+    v.m_iCurrentEraStartTurn = pkEras->GetCurrentEraStartTurn();
+    v.m_iCurrentEraMinimumEndTurn = pkEras->GetCurrentEraMinimumEndTurn();
+    v.m_iCurrentEraMaximumEndTurn = pkEras->GetCurrentEraMaximumEndTurn();
+    v.m_iCurrentEraNumPlayersMoreAdvanced = pkEras->GetCurrentEraNumPlayersMoreAdvanced();
+    v.m_iCurrentEraNumPlayersAsOrLessAdvanced = pkEras->GetCurrentEraNumPlayersAsOrLessAdvanced();
+    v.m_iNextEraCountdown = pkEras->m_iNextEraCountdown.get();
+
+    std::size_t i;
+    const std::size_t numGoldenAges = v.m_abCurrentGoldenAges.size();
+    const auto& currentGoldenAges = pkEras->m_vCurrentGoldenAges.get();
+    const auto numSourceGoldenAges = currentGoldenAges.size();
+    for (i = 0; i < numGoldenAges; ++i) {
+        bool bGoldenAge = false;
+        if (numSourceGoldenAges > i) bGoldenAge = currentGoldenAges[i];
+        v.m_abCurrentGoldenAges[i] = bGoldenAge;
+    }
+
+    const auto numHeroicGoldenAges = v.m_abCurrentHeroicGoldenAges.size();
+    for (i = 0; i < numHeroicGoldenAges; ++i)
+        v.m_abCurrentHeroicGoldenAges[i] = pkEras->HasHeroicGoldenAge(static_cast<GameCore::PlayerTypes>(i));
+
+    const std::size_t numDarkAges = v.m_abCurrentDarkAges.size();
+    const auto& currentDarkAges = pkEras->m_vCurrentDarkAges.get();
+    const auto numSourceDarkAges = currentDarkAges.size();
+    for (i = 0; i < numDarkAges; ++i) {
+        bool bDarkAge = false;
+        if (numSourceDarkAges > i) bDarkAge = currentDarkAges[i];
+        v.m_abCurrentDarkAges[i] = bDarkAge;
+    }
+
+    const auto numCurrentScores = v.m_akCurrentPlayerScores.size();
+    const auto& currentScores = pkEras->m_vCurrentScores.get();
+    const auto numSourceCurrentScores = currentScores.size();
+    for (std::size_t i = 0; i < numCurrentScores; ++i) {
+        Reflection::PlayerScores1 row;
+        if (i < numSourceCurrentScores) {
+            const auto& source = currentScores[i];
+            row.vEraScores = source.vEraScores;
+            row.iEraScorePerTechBoost = source.iEraScorePerTechBoost;
+            row.iEraScorePerCivicBoost = source.iEraScorePerCivicBoost;
+            row.iEraScorePerCurrentTech = source.iEraScorePerCurrentTech;
+            row.iEraScorePerCurrentCivic = source.iEraScorePerCurrentCivic;
+            row.iEraScorePerCityReligionConversion = source.iEraScorePerCityReligionConversion;
+            row.iEraScorePerDistrictConstructed = source.iEraScorePerDistrictConstructed;
+            row.iEraScorePerCorpsKilled = source.iEraScorePerCorpsKilled;
+            row.iEraScorePerArmyKilled = source.iEraScorePerArmyKilled;
+            row.iEraScorePerTradeRouteCompleted = source.iEraScorePerTradeRouteCompleted;
+            row.iEraScorePerContinentDiscovered = source.iEraScorePerContinentDiscovered;
+            row.iEraScorePerNaturalWonderDiscovered = source.iEraScorePerNaturalWonderDiscovered;
+            row.iEraScorePerNonBarbarianUnitSeaKilled = source.iEraScorePerNonBarbarianUnitSeaKilled;
+            row.iEraScorePerScienceBuildingConstructed = source.iEraScorePerScienceBuildingConstructed;
+            row.iEraScorePerCultureBuildingConstructed = source.iEraScorePerCultureBuildingConstructed;
+            row.iEraScorePerAerodromeBuildingConstructed = source.iEraScorePerScienceBuildingConstructed;
+            row.iEraScorePerIndustrialBuildingConstructed = source.iEraScorePerIndustrialBuildingConstructed;
+            row.iEraScorePerSpySuccessfulMission = source.iEraScorePerSpySuccessfulMission;
+            row.iEraScorePerArtifactExtracted = source.iEraScorePerArtifactExtracted;
+            row.iEraScorePerGreatPersonEarned = source.iEraScorePerGreatPersonEarned;
+            row.iEraScorePerNonBarbarianUnitKilledByGDR = source.iEraScorePerNonBarbarianUnitKilledByGDR;
+            row.iEraScorePerUnitPromotionEarned = source.iEraScorePerUnitPromotionEarned;
+        }
+        v.m_akCurrentPlayerScores[i] = row;
+    }
+
+    const auto numPreviousScores = v.m_akPreviousPlayerScores.size();
+    const auto& previousScores = pkEras->m_vPreviousScores.get();
+    const auto numSourcePreviousScores = previousScores.size();
+    for (std::size_t i = 0; i < numPreviousScores; ++i) {
+        Reflection::PlayerScores1 row;
+        if (i < numSourcePreviousScores) {
+            const auto& source = previousScores[i];
+            row.vEraScores = source.vEraScores;
+            row.iEraScorePerTechBoost = source.iEraScorePerTechBoost;
+            row.iEraScorePerCivicBoost = source.iEraScorePerCivicBoost;
+            row.iEraScorePerCurrentTech = source.iEraScorePerCurrentTech;
+            row.iEraScorePerCurrentCivic = source.iEraScorePerCurrentCivic;
+            row.iEraScorePerCityReligionConversion = source.iEraScorePerCityReligionConversion;
+            row.iEraScorePerDistrictConstructed = source.iEraScorePerDistrictConstructed;
+            row.iEraScorePerCorpsKilled = source.iEraScorePerCorpsKilled;
+            row.iEraScorePerArmyKilled = source.iEraScorePerArmyKilled;
+            row.iEraScorePerTradeRouteCompleted = source.iEraScorePerTradeRouteCompleted;
+            row.iEraScorePerContinentDiscovered = source.iEraScorePerContinentDiscovered;
+            row.iEraScorePerNaturalWonderDiscovered = source.iEraScorePerNaturalWonderDiscovered;
+            row.iEraScorePerNonBarbarianUnitSeaKilled = source.iEraScorePerNonBarbarianUnitSeaKilled;
+            row.iEraScorePerScienceBuildingConstructed = source.iEraScorePerScienceBuildingConstructed;
+            row.iEraScorePerCultureBuildingConstructed = source.iEraScorePerCultureBuildingConstructed;
+            row.iEraScorePerAerodromeBuildingConstructed = source.iEraScorePerAerodromeBuildingConstructed;
+            row.iEraScorePerIndustrialBuildingConstructed = source.iEraScorePerIndustrialBuildingConstructed;
+            row.iEraScorePerSpySuccessfulMission = source.iEraScorePerSpySuccessfulMission;
+            row.iEraScorePerArtifactExtracted = source.iEraScorePerArtifactExtracted;
+            row.iEraScorePerGreatPersonEarned = source.iEraScorePerGreatPersonEarned;
+            row.iEraScorePerNonBarbarianUnitKilledByGDR = source.iEraScorePerNonBarbarianUnitKilledByGDR;
+            row.iEraScorePerUnitPromotionEarned = source.iEraScorePerUnitPromotionEarned;
+        }
+        v.m_akPreviousPlayerScores[i] = row;
+    }
+
+    const auto numPreviousPreviousScores = v.m_akPreviousPreviousPlayerScores.size();
+    const auto& previousPreviousScores = pkEras->m_vPreviousPreviousScores.get();
+    const auto numSourcePreviousPreviousScores = previousPreviousScores.size();
+    for (std::size_t i = 0; i < numPreviousPreviousScores; ++i) {
+        Reflection::PlayerScores1 row;
+        if (i < numSourcePreviousPreviousScores) {
+            const auto& source = previousPreviousScores[i];
+            row.vEraScores = source.vEraScores;
+            row.iEraScorePerTechBoost = source.iEraScorePerTechBoost;
+            row.iEraScorePerCivicBoost = source.iEraScorePerCivicBoost;
+            row.iEraScorePerCurrentTech = source.iEraScorePerCurrentTech;
+            row.iEraScorePerCurrentCivic = source.iEraScorePerCurrentCivic;
+            row.iEraScorePerCityReligionConversion = source.iEraScorePerCityReligionConversion;
+            row.iEraScorePerDistrictConstructed = source.iEraScorePerDistrictConstructed;
+            row.iEraScorePerCorpsKilled = source.iEraScorePerCorpsKilled;
+            row.iEraScorePerArmyKilled = source.iEraScorePerArmyKilled;
+            row.iEraScorePerTradeRouteCompleted = source.iEraScorePerTradeRouteCompleted;
+            row.iEraScorePerContinentDiscovered = source.iEraScorePerContinentDiscovered;
+            row.iEraScorePerNaturalWonderDiscovered = source.iEraScorePerNaturalWonderDiscovered;
+            row.iEraScorePerNonBarbarianUnitSeaKilled = source.iEraScorePerNonBarbarianUnitSeaKilled;
+            row.iEraScorePerScienceBuildingConstructed = source.iEraScorePerScienceBuildingConstructed;
+            row.iEraScorePerCultureBuildingConstructed = source.iEraScorePerCultureBuildingConstructed;
+            row.iEraScorePerAerodromeBuildingConstructed = source.iEraScorePerAerodromeBuildingConstructed;
+            row.iEraScorePerIndustrialBuildingConstructed = source.iEraScorePerIndustrialBuildingConstructed;
+            row.iEraScorePerSpySuccessfulMission = source.iEraScorePerSpySuccessfulMission;
+            row.iEraScorePerArtifactExtracted = source.iEraScorePerArtifactExtracted;
+            row.iEraScorePerGreatPersonEarned = source.iEraScorePerGreatPersonEarned;
+            row.iEraScorePerNonBarbarianUnitKilledByGDR = source.iEraScorePerNonBarbarianUnitKilledByGDR;
+            row.iEraScorePerUnitPromotionEarned = source.iEraScorePerUnitPromotionEarned;
+        }
+        v.m_akPreviousPreviousPlayerScores[i] = row;
+    }
+
+    const auto numChoices = v.m_akCurrentPlayerChoices.size();
+    const auto& currentChoices = pkEras->m_vCurrentChoices.get();
+    const auto numSourceChoices = currentChoices.size();
+    for (std::size_t i = 0; i < numChoices; ++i) {
+        Reflection::PlayerChoices1 row;
+        if (i < numSourceChoices) {
+            const auto& source = currentChoices[i];
+            row.vCommemorateOptions = source.vCommemorateOptions;
+            row.vComplimentOptions = source.vComplimentOptions;
+            row.vActiveCommemorations = source.vActiveCommemorations;
+            row.iNumAllowedCommemorations = source.iNumAllowedCommemorations;
+        }
+        v.m_akCurrentPlayerChoices[i] = row;
+    }
+
+    const auto numCurrentThresholds = v.m_akCurrentPlayerThresholds.size();
+    const auto& currentThresholds = pkEras->m_vCurrentThresholds.get();
+    const auto numSourceCurrentThresholds = currentThresholds.size();
+    for (std::size_t i = 0; i < numCurrentThresholds; ++i) {
+        Reflection::PlayerThresholds1 row;
+        if (i < numSourceCurrentThresholds) {
+            const auto& source = currentThresholds[i];
+            row.iGoldenAgeThreshold = source.GetGoldenAgeThreshold();
+            row.iDarkAgeThreshold = source.GetDarkAgeThreshold();
+            row.iGoldenAgeBaseThreshold = source.iGoldenAgeBaseThreshold;
+            row.iDarkAgeBaseThreshold = source.iDarkAgeBaseThreshold;
+            row.iBaseline = source.GetBaseline();
+            row.vThresholdShifts = source.vThresholdShifts;
+        }
+        v.m_akCurrentPlayerThresholds[i] = row;
+    }
+
+    const auto numPreviousThresholds = v.m_akPreviousPlayerThresholds.size();
+    const auto& previousThresholds = pkEras->m_vPreviousThresholds.get();
+    const auto numSourcePreviousThresholds = previousThresholds.size();
+    for (std::size_t i = 0; i < numPreviousThresholds; ++i) {
+        Reflection::PlayerThresholds1 row;
+        if (i < numSourcePreviousThresholds) {
+            const auto& source = previousThresholds[i];
+            row.iGoldenAgeThreshold = source.GetGoldenAgeThreshold();
+            row.iDarkAgeThreshold = source.GetDarkAgeThreshold();
+            row.iGoldenAgeBaseThreshold = source.iGoldenAgeBaseThreshold;
+            row.iDarkAgeBaseThreshold = source.iDarkAgeBaseThreshold;
+            row.iBaseline = source.GetBaseline();
+            row.vThresholdShifts = source.vThresholdShifts;
+        }
+        v.m_akPreviousPlayerThresholds[i] = row;
+    }
+
+    const std::size_t numAlwaysAllowed = v.m_abAlwaysAllowCommemorationQuest.size();
+    const auto& alwaysAllowed = pkEras->m_vAlwaysAllowCommemorationQuestCounts.get();
+    const auto numSourceAlwaysAllowed = alwaysAllowed.size();
+    for (std::size_t i = 0; i < numAlwaysAllowed; ++i) {
+        if (numSourceAlwaysAllowed > i)
+            v.m_abAlwaysAllowCommemorationQuest[i] = alwaysAllowed[i] > 0;
+    }
+    v.m_eFinalEra = GameCore::Rules::Era::Get().GetLastEra();
 }
 
 // Linux XP2 RVA 0x274aae0
