@@ -485,17 +485,24 @@ const Definition::BarbarianAttackForce * Instance::GetAttackForceForTribe(Handic
         }
     }
     const auto* fallback = Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName));
+    const Definition::BarbarianAttackForce * result = nullptr;
     for (const Definition::BarbarianAttackForce * const & force : fallback->GetTribeTypeReference()->GetAttackCollection()) {
         if (force && force->IsRaidingForce() == raidingForce) {
-            if (int(targetHandicap) == -1) return force;
+            if (int(targetHandicap) == -1) {
+                result = force;
+                break;
+            }
             if (!force->GetMinDifficultyReference() ||
                 int(force->GetMinDifficultyReference()->GetCollectionIndex()) <= int(targetHandicap)) {
                 if (!force->GetMaxDifficultyReference() ||
-                    int(force->GetMaxDifficultyReference()->GetCollectionIndex()) >= int(targetHandicap)) return force;
+                    int(force->GetMaxDifficultyReference()->GetCollectionIndex()) >= int(targetHandicap)) {
+                    result = force;
+                    break;
+                }
             }
         }
     }
-    return nullptr;
+    return result;
 }
 
 // Linux XP2 RVA 0x2827590
@@ -636,8 +643,8 @@ bool Instance::CreateDefender(const PlotCoord & location) {
     for (Unit::Instance *& unit : units) {
         unit->SetAIType(UnitAITypes::UNITAI_DEFENDER);
         if (log && log->IsEnabled()) {
-            const auto & name = Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName));
-            log->Message("%d, %s, %s, %d-%d", iGameTurn, name->GetTribeDisplayName(),
+            log->Message("%d, %s, %s, %d-%d", iGameTurn,
+                         Definitions::GetBarbarianTribeNameDefinitions().At(uint(m_tribeName))->GetTribeDisplayName(),
                          unit->GetDefinition()->GetUnitType(), unit->GetLocation().x, unit->GetLocation().y);
         }
     }
@@ -651,17 +658,18 @@ bool Instance::CreateDefender(const PlotCoord & location) {
     if (!tag) return createdUnits;
     UnitTypes bestUnit = static_cast<UnitTypes>(-1);
     if (bUnitTypeNotTag) {
-        const auto * unit = Definitions::GetUnitDefinitions().Find(tag);
-        if (!unit) return createdUnits;
-        bestUnit = static_cast<UnitTypes>(unit->GetCollectionIndex());
-        if (bestUnit == UnitTypes(-1)) return createdUnits;
+        const auto * pUnit = Definitions::GetUnitDefinitions().Find(tag);
+        if (!pUnit) return createdUnits;
+        const int collectionIndex = int(pUnit->GetCollectionIndex());
+        bestUnit = static_cast<UnitTypes>(collectionIndex);
+        if (collectionIndex == -1) return createdUnits;
     } else {
         bestUnit = FindBestAvailableUnit(tag);
         if (int(bestUnit) == -1) return createdUnits;
     }
     const int numToSpawn = numUnits;
-    const auto * unitInfo = Definitions::GetUnitDefinitions().At(uint(bestUnit));
-    const DomainTypes domain = Definition::Utility::NameToDomainType(unitInfo->GetDomainHash());
+    const auto * pkUnitInfo = Definitions::GetUnitDefinitions().At(uint(bestUnit));
+    const DomainTypes domain = Definition::Utility::NameToDomainType(pkUnitInfo->GetDomainHash());
     int numSpawned = 0;
     auto unitPlacer = [&numSpawned, &createdUnits, numToSpawn, domain, bestUnit, this](const Map::Plot::Instance * plot) {
         if (numSpawned >= numToSpawn || plot->IsImpassable() ||
@@ -893,15 +901,15 @@ void Instance::OnBehaviorTreeNotice(IDType treeId) {
     auto & behaviorManager = m_player->GetBehaviorTreeManager();
     auto * const & behaviorTree = behaviorManager.FindById(treeId);
     if (!behaviorTree) return;
+    int neededBoldness = -1;
     AI::GameModifierAnalysis trigger(behaviorTree->GetTrigger());
     trigger.UnitList.clear();
     if (!trigger.City) return;
     trigger.Plot = trigger.City->GetPlot();
     const Player::Instance & opponent = Player::Manager::GetInstance().GetPlayer(trigger.City->GetOwner());
     trigger.Handicap = opponent.GetHandicap();
-    ::Types::Vector<Player::ComponentID, ::Types::LinearAlloc::Default<1, 0> > * recordCityList = &m_scoutedCities;
     std::function<bool(const AI::GameModifierAnalysis &)> startTree;
-    int neededBoldness = -1;
+    ::Types::Vector<Player::ComponentID, ::Types::LinearAlloc::Default<1, 0> > * recordCityList = nullptr;
     bool readyForNextPhase = true;
     if (m_scoutingBehaviorTree != IDType(-1) && treeId == m_scoutingBehaviorTree) {
         if (tribeDef->GetRaidingBoldness().IsValid())
@@ -909,6 +917,7 @@ void Instance::OnBehaviorTreeNotice(IDType treeId) {
         else
             neededBoldness = tribeDef->GetTribeTypeReference()->GetRaidingBoldness();
         startTree = Message::Slot(this, &Instance::StartRaidingBehaviorTree);
+        recordCityList = &m_scoutedCities;
         readyForNextPhase = m_raidingBehaviorTree == IDType(-1);
         IdList scoutingUnits;
         m_player->GetAiControlManager().GetMyUnits(treeId, scoutingUnits);
@@ -922,8 +931,9 @@ void Instance::OnBehaviorTreeNotice(IDType treeId) {
         recordCityList = &m_raidedCities;
     }
     const bool notBribed = GetPlayerBribeTurnsRemaining(trigger.City->GetOwner()) <= 0;
-    if (m_boldness >= neededBoldness && readyForNextPhase && notBribed && recordCityList &&
-        !startTree(trigger)) return;
+    if (m_boldness >= neededBoldness && readyForNextPhase && notBribed) {
+        if (recordCityList && !startTree(trigger)) return;
+    }
     if (recordCityList) recordCityList->push_back(trigger.City->GetComponentID());
 }
 
@@ -1013,9 +1023,9 @@ void Instance::ExpelTribeUnitsFromPlayerTerritory(PlayerTypes ePlayer) {
         const Map::Plot::Instance * plot, const Unit::Instance *, const Definition::Unit *) {
         return plot->GetOwner() == ePlayer;
     };
-    Manager & kBarbManager = Manager::Edit();
+    Manager & kBarbarianManager = Manager::Edit();
     const ClansManager & kBarbClanManager = Manager::Get().GetClansManager();
-    Player::Instance & kBarbPlayer = Context::Globals::EditPlayer(kBarbManager.GetPlayer()->GetID());
+    Player::Instance & kBarbPlayer = Context::Globals::EditPlayer(kBarbarianManager.GetPlayer()->GetID());
     Player::Units & kBarbUnits = kBarbPlayer.EditUnits();
     for (Unit::Instance & kUnitID : kBarbUnits) {
         Unit::Instance * pkUnit = kBarbUnits.Find(kUnitID.GetID());
