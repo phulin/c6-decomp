@@ -1,3 +1,10 @@
+#include "FAutoVariableAccess.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/Feature.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Player/Districts.hpp"
+#include "Serialization/FieldStreams.inl"
 #include "GameCore/Player/DistrictAndBuildingsCreateUnitWithAbilityByClass.hpp"
 #include "GameCore/Player/DistrictCreateUnit.hpp"
 #include "GameCore/Player/DistrictCreateYield.hpp"
@@ -105,6 +112,32 @@ IStream& operator>>(IStream& stream, GameCore::Player::DistrictUnlockCivic& valu
     stream >> version;
     stream >> value.m_eDistrict;
     stream >> value.m_eCivic;
+    return stream;
+}
+
+static const int PlayerDistricts_CurrentVersion = 8;
+
+// Linux XP2 RVA 0x2adff90
+OStream& operator<<(OStream& stream, const GameCore::Player::Districts& value) {
+    stream << PlayerDistricts_CurrentVersion;
+    stream << value.m_kDistricts;
+    stream << value.m_iFreeBuildingWhenSpecialtyDistrictConstructed;
+    stream << value.m_iEnvoysNonSpecialty;
+    WriteIndexHashArray(stream, &value.m_aCurrentDistrictCost.get().front(),
+                        GameCore::Definitions::GetDistrictDefinitions());
+    WriteIndexHashArray(stream, &value.m_aFreeBuildingWhenSpecialtyDistrictConstructedExcept.get().front(),
+                        GameCore::Definitions::GetDistrictDefinitions());
+    WriteIndexHashArray(stream, &value.m_aSpecificDistrictGrantEnvoys.get().front(),
+                        GameCore::Definitions::GetDistrictDefinitions());
+    WriteIndexHashArray(stream, &value.m_aDistrictCannotBeBuiltAdjacentToCity.get().front(),
+                        GameCore::Definitions::GetDistrictDefinitions());
+    WriteIndexHashArray(stream, &value.m_aFeatureRequiredForSpecialtyDistricts.get().front(),
+                        GameCore::Definitions::GetFeatureDefinitions());
+    stream << value.m_aCreationYields;
+    stream << value.m_aCreationUnits;
+    stream << value.m_aDistrictAndBuildingsCreationUnits;
+    stream << value.m_aUnlockTechs;
+    stream << value.m_aUnlockCivics;
     return stream;
 }
 

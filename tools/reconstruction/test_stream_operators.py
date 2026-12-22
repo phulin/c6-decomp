@@ -4,6 +4,27 @@ import unittest
 
 
 class StreamOperators(unittest.TestCase):
+    def test_index_array_pointer_and_collection_must_agree(self):
+        vector = "eastl::vector<bool, eastl::allocator>"
+        collection = "GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::HeroClass>"
+        code = ("push r15", "push r14", "push rbx", "mov rbx,rsi", "mov r14,rdi", "lea rdi,[rbx+0xc8]",
+                f"call 1e21010 <{vector}::data() const@plt>", "mov r15,rax",
+                "call 1ec1aa0 <GameCore::Definitions::GetHeroClassDefinitions()@plt>",
+                "mov rdi,r14", "mov rsi,r15", "mov rdx,rax",
+                f"call 1fa1830 <bool Serialization::WriteIndexHashArray<bool, {collection} >"
+                f"(Serialization::OStream&, bool const*, {collection} const&)@plt>",
+                "mov rax,r14", "pop rbx", "pop r14", "pop r15", "ret")
+        fields = {0xc8: [dict(name="heroes.get()", type=vector)]}
+        calls = instructions(code, True, b"")
+        self.assertEqual(statements(calls, True, "Player", fields, {}),
+                         ["WriteIndexHashArray(stream, value.heroes.get().data(),",
+                          "                    GameCore::Definitions::GetHeroClassDefinitions());"])
+        wrong = {0xc8: [dict(name="heroes.get()", type="eastl::vector<int, eastl::allocator>")]}
+        self.assertIsNone(statements(calls, True, "Player", wrong, {}))
+        for old, new in (("mov rsi,r15", "mov rsi,rbx"), ("GetHeroClass", "GetUnit"),
+                         ("bool const*", "int const*"), ("mov r15,rax", "mov r14,rax")):
+            self.assertIsNone(instructions(tuple(i.replace(old, new) for i in code), True, b""))
+
     def test_versioned_fallback_and_stack_slots(self):
         code = ("push r14", "push rbx", "sub rsp,0x18", "mov rbx,rsi", "mov r14,rdi",
                 "lea rsi,[rsp+0x14]",
