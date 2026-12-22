@@ -1,9 +1,29 @@
+#include <algorithm>
+
+#include "FAutoArchiveClassContainer.inl"
+#include "AutoVariable/Functions.hpp"
+#include "Serialization/Functions.hpp"
+#include "Serialization/IStream.hpp"
+#include "Serialization/OStream.hpp"
+#include "GameCore/Definition/RandomEvent_Damage.hpp"
+#include "GameCore/Definition/RandomEvent_Frequency.hpp"
+#include "GameCore/Definition/RealismSetting.hpp"
+#include "GameCore/Configuration/Game/Instance.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Game/PlayerRandomDamageArray.hpp"
+#include "GameCore/Reporting/Value.hpp"
+#include "GameCore/Rules/Economic/Functions.hpp"
+#include "GameCore/Rules/Economic/Instance.hpp"
+#include "Platform/Functions.hpp"
+
 #include "GameCore/Map/Functions.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/Plot/CityAttributes.hpp"
 #include "GameCore/Map/Player/Visibility/Manager.hpp"
 #include "GameCore/City/CManager.hpp"
 #include "GameCore/Player/CityID.hpp"
+#include "GameCore/Player/PromiseData.hpp"
+#include "GameCore/Player/OldPromiseData_Do_Not_Use.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Reporting/Notification/Functions.hpp"
@@ -12,6 +32,7 @@
 #include "GameCore/Interfaces/ILogFile1.hpp"
 #include "Localization/Functions.hpp"
 #include "String/BasicT.inl"
+#include "FAutoVariable.inl"
 #include "FAutoVariableAccess.inl"
 #include "FAutoVariableDestructor.inl"
 #include "GameCore/Game/Functions.hpp"
@@ -19,6 +40,7 @@
 #include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/Fallout/Manager.hpp"
+#include "FixedPointT.inl"
 #include "AutoVariableString.hpp"
 #include "GameCore/City/Instance.inl"
 #include "GameCore/Context/Globals.hpp"
@@ -51,6 +73,23 @@ void Manager::Initialize(Game::IInstance* parent) {
         Message::Slot(this, &Manager::OnMapInitialized));
 }
 
+// Linux XP2 RVA 0x29a85d0
+void Manager::OnMapInitialized(Map::Instance* pkMap) {
+    m_Plots.edit().clear();
+    m_Plots.edit().resize(pkMap->GetPlotCount());
+}
+
+// Linux XP2 RVA 0x29a8620
+void Manager::Uninitialize() {
+    m_Plots.edit().clear();
+    m_kMapInitializedSignal.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x29a8660
+Manager& Manager::GetInstance() {
+    return Edit();
+}
+
 // Linux XP2 RVA 0x29a8650
 void Manager::Reset() {
     m_aNuclearReactors.clear();
@@ -71,6 +110,55 @@ void Manager::RemoveFallout(int plot) {
     const PlotCoord location = map->GetPlotXY(plot);
     Context::Globals::GetGame()->GetSignals().FalloutChanged.Dispatch(location, 0, preventWork);
     Reporting::Event::Send(Reporting::Event::Type(0x8e5e1e95u), location, 0, preventWork);
+}
+
+// Linux XP2 RVA 0x29a8ac0
+int Manager::GetFalloutTurnsRemaining(int iPlotID) const {
+    if (iPlotID < 0 || iPlotID >= static_cast<int>(m_Plots.get().size())) return -1;
+    return m_Plots.get()[iPlotID].iTurnsRemaining;
+}
+
+// Linux XP2 RVA 0x29a8c00
+bool Manager::GetFalloutPreventsWork(int iPlotID) const {
+    if (iPlotID < 0 || iPlotID >= static_cast<int>(m_Plots.get().size())) return false;
+    const GameCore::Game::Fallout::Instance kPlotFallout = m_Plots.get()[iPlotID];
+    return kPlotFallout.iTurnsRemaining > 0 && kPlotFallout.bPreventWork;
+}
+
+// Linux XP2 RVA 0x29a8d40
+bool Manager::HasFallout(int iPlotID) const {
+    if (iPlotID < 0 || iPlotID >= static_cast<int>(m_Plots.get().size())) return false;
+    bool hasFallout = true;
+    if (m_Plots.get()[iPlotID].iTurnsRemaining <= 0) hasFallout = false;
+    return hasFallout;
+}
+
+// Linux XP2 RVA 0x29a8d80
+bool Manager::HasFallout(const PlotCoord& location) const {
+    const auto* map = Context::Globals::GetMap();
+    const auto* plot = map->GetPlot(location);
+    return plot && HasFallout(plot->GetIndex());
+}
+
+// Linux XP2 RVA 0x29a8dd0
+int Manager::GetFalloutDamage() const {
+    if (m_damageOverride != -1) return m_damageOverride.get();
+    return Context::Globals::GetParameters()->PLOT_CONTAMINATION_DAMAGE_BASE();
+}
+
+// Linux XP2 RVA 0x29aaae0
+NuclearReactors::NuclearReactors()
+    : iPlotIndex(-1), eBuildingOwner(PlayerTypes::NO_PLAYER), iBuildingAge(0), iLastAccidentTurn(-1) {}
+
+// Linux XP2 RVA 0x29a8e10
+void Manager::AddNuclearReactor(int iPlotIndex, PlayerTypes eOwner) {
+    if (iPlotIndex < 0 || eOwner == PlayerTypes::NO_PLAYER) return;
+    NuclearReactors reactor;
+    reactor.iPlotIndex = iPlotIndex;
+    reactor.eBuildingOwner = eOwner;
+    reactor.iBuildingAge = 0;
+    reactor.iLastAccidentTurn = -1;
+    m_aNuclearReactors.push_back(reactor);
 }
 
 // Linux XP2 RVA 0x29a8e70
@@ -145,6 +233,19 @@ void Manager::DoTurn() {
     UpdateFallout();
     UpdateNuclearReactorStatus();
 }
+
+// Linux XP2 RVA 0x29a82d0
+Manager* Manager::CreateComponent() {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Game_FalloutManager.cpp",
+        135, 51, 0) Manager();
+}
+
+// Linux XP2 RVA 0x29a8340
+Manager::Manager()
+    : m_syncArchive(*this, "Game_FalloutManager", AutoVariable::GetSyncManager()),
+      m_Plots("m_Plots", m_syncArchive),
+      m_damageOverride("m_damageOverride", m_syncArchive, -1, false) {}
 
 // Linux XP2 RVA 0x29a8210
 const GameCore::Game::Fallout::Manager & Manager::Get() {
@@ -261,12 +362,186 @@ void Manager::ResetReactorAge(int plot) {
     }
 }
 
+// Linux XP2 RVA 0x29a91c0
+int Manager::PopulatePossibleNuclearAccidents(RealismSettingTypes eRealism, RandomEventTypes eEvent,
+                                               PossibleEventList* pkEventList,
+                                               Utilities::WeightedVector<int, 1>* pkWeightedList) {
+    int iWeightAllocated = 0;
+    const int iGameTurn = Game::GetInstance().GetCurrentGameTurn();
+    const auto& pRandomEvents = Definitions::GetRandomEventDefinitions();
+    const auto* pkEvent = pRandomEvents.Find(static_cast<unsigned>(eEvent));
+    if (!pkEvent || pkEvent->GetEffectOperatorTypeHash() != 0x3965526fu) return iWeightAllocated;
+
+    const auto& kFrequencies = pkEvent->GetFrequencyCollection();
+    const auto& pRealismSettings = Definitions::GetRealismSettingDefinitions();
+    float fFrequency = 1.0f;
+    for (const auto* const& frequency : kFrequencies) {
+        const auto* pSetting = pRealismSettings.Find(frequency->GetRealismSettingTypeHash());
+        if (pSetting && pSetting->GetCollectionIndex() == static_cast<int>(eRealism)) {
+            fFrequency = frequency->GetOccurrencesPerGame();
+            break;
+        }
+    }
+
+    const auto& buildings = Definitions::GetBuilding_XP2Definitions();
+    BuildingTypes eReactor = BuildingTypes::NO_BUILDING;
+    for (auto* buildingInfo : buildings) {
+        if (!buildingInfo->IsNuclearReactor()) continue;
+        const auto* pBuildingInfo = Definitions::GetBuildingDefinitions().Find(buildingInfo->GetBuildingTypeHash());
+        if (pBuildingInfo) {
+            eReactor = static_cast<BuildingTypes>(pBuildingInfo->GetCollectionIndex());
+            break;
+        }
+    }
+    if (eReactor == BuildingTypes::NO_BUILDING) return iWeightAllocated;
+    const int iSeverity = pkEvent->GetSeverity();
+    for (auto* it = m_aNuclearReactors.begin(); it != m_aNuclearReactors.end(); ++it) {
+        const auto* pkPlot = Context::Globals::GetMap()->GetPlot(it->iPlotIndex);
+        const City::Instance* city = nullptr;
+        if (pkPlot) {
+            const auto owningCityId = pkPlot->GetCityAttributes().GetOwningCity();
+            city = City::CManager::GetCity(owningCityId);
+        }
+        bool bIsPillaged = false;
+        if (city) bIsPillaged = city->GetBuildings().IsPillaged(eReactor);
+        const int iReactorAge = it->iBuildingAge;
+        const int iBaseTurnRisk = pkEvent->GetMinTurnAtRisk();
+        auto& economic = Rules::Economic::Get();
+        const int iMinTurnRisk = economic.AdjustForGameSpeed(iBaseTurnRisk);
+        if (bIsPillaged || iReactorAge < iMinTurnRisk) continue;
+
+        PossibleEvent kNewEvent;
+        kNewEvent.m_eRandomEvent = eEvent;
+        kNewEvent.m_eSeverity = static_cast<RandomEventSeverityTypes>(iSeverity);
+        kNewEvent.m_iLocationPlotIndex = it->iPlotIndex;
+        pkEventList->push_back(kNewEvent);
+        const float fWeight = iReactorAge * fFrequency - iMinTurnRisk;
+        PossibleEvent* pkMostRecentEvent = &pkEventList->back();
+        (void)pkMostRecentEvent;
+        pkWeightedList->push_back(static_cast<int>(pkEventList->size()) - 1, static_cast<int>(fWeight));
+        iWeightAllocated += static_cast<int>(fWeight);
+    }
+    (void)iGameTurn;
+    return iWeightAllocated;
+}
+
+// Linux XP2 RVA 0x29a94b0
+FixedPoint Manager::GetChanceOfNuclearAccident(const City::Instance* city, int minimumSeverity) const {
+    const int reactorAge = GetReactorAge(city);
+    FixedPoint baseChancePerTurn(0);
+    const int numGameTurns = Game::GetInstance().GetGameEndTurn();
+    const auto gameRealism = Context::Globals::GetConfiguration()->GetRealism();
+    const uint realismHash = Definitions::GetRealismSettingDefinitions()
+        .At(static_cast<unsigned>(gameRealism))->GetRealismSettingTypeHash();
+    if (reactorAge > 0) {
+        const auto& randomEvents = Definitions::GetRandomEventDefinitions();
+        for (auto* const& randomEvent : randomEvents) {
+            if (randomEvent->GetEffectOperatorTypeHash() != 0x3965526fu ||
+                randomEvent->GetSeverity() < minimumSeverity) continue;
+            if (reactorAge <= randomEvent->GetMinTurnAtRisk()) continue;
+            const auto& frequencies = randomEvent->GetFrequencyCollection();
+            for (const auto* const& frequency : frequencies) {
+                if (frequency->GetRealismSettingTypeHash() != realismHash) continue;
+                auto& economic = Rules::Economic::Get();
+                const FixedPoint frequencyPerTurn = economic.AdjustForGameSpeedInverted(FixedPoint(1));
+                const FixedPoint turnsAtRisk(reactorAge - randomEvent->GetMinTurnAtRisk());
+                const FixedPoint risk = frequencyPerTurn * turnsAtRisk;
+                const FixedPoint occurrences(frequency->GetOccurrencesPerGame());
+                const FixedPoint chance = risk * occurrences;
+                if (baseChancePerTurn < chance) baseChancePerTurn = chance;
+                break;
+            }
+        }
+    }
+    (void)numGameTurns;
+    return baseChancePerTurn;
+}
+
+// Linux XP2 RVA 0x29a9690
+void Manager::TriggerNuclearAccident(PossibleEvent& kEvent, HistoricalEvent& kThisTurnEvent) {
+    const int iLocationPlotIndex = kEvent.m_iLocationPlotIndex;
+    const auto* pkPlot = Context::Globals::GetMap()->GetPlot(iLocationPlotIndex);
+    if (!pkPlot) return;
+    const PlotCoord kLocation = pkPlot->GetLocation();
+    if (!kLocation.IsValid()) return;
+    const int gameTurn = Game::GetInstance().GetCurrentGameTurn();
+    SetReactorAccidentTurn(iLocationPlotIndex, gameTurn);
+
+    auto& kRandEvts = RandomEvents::Edit();
+    const auto& pRandomEvents = Definitions::GetRandomEventDefinitions();
+    const RandomEventTypes eEvent = kEvent.m_eRandomEvent;
+    const auto* pEvent = pRandomEvents.Find(static_cast<unsigned>(eEvent));
+    if (!pEvent) return;
+
+    PlayerRandomDamageArray allDamageDealt;
+    const auto& pEventDamages = pEvent->GetDamageCollection();
+    for (const auto* kDamage : pEventDamages) {
+        const auto* pkMap = Context::Globals::GetMap();
+        const int iPercentChance = kDamage->GetPercentage();
+        const auto& buildings = Definitions::GetBuilding_XP2Definitions();
+        for (auto* buildingInfo : buildings) {
+            if (!buildingInfo->IsNuclearReactor()) continue;
+            const auto* pBuildingInfo = Definitions::GetBuildingDefinitions().Find(buildingInfo->GetBuildingTypeHash());
+            if (!pBuildingInfo) continue;
+            const BuildingTypes eReactor = static_cast<BuildingTypes>(pBuildingInfo->GetCollectionIndex());
+            if (eReactor == BuildingTypes::NO_BUILDING) continue;
+            if (pkPlot->GetDistrictType() != DistrictTypes::NO_DISTRICT && !pkPlot->IsCity()) {
+                if (auto* city = City::CManager::EditCity(pkPlot->GetCityAttributes().GetOwningCity()))
+                    city->EditBuildings().SetPillaged(eReactor, true, false, PlayerTypes::NO_PLAYER);
+            }
+            break;
+        }
+
+        const int iDiceRoll = Game::GetInstance().GetRandNum(100, "Pillage Improvement Chance");
+        if (iPercentChance > iDiceRoll)
+            kRandEvts.DealEventDamage(kDamage->GetCollectionIndex(), iLocationPlotIndex, allDamageDealt);
+
+        const int iNumRings = pEvent->GetHexes();
+        for (int iNumRing = 0; iNumRing < iNumRings; ++iNumRing) {
+            pkMap->IterateRing(kLocation, static_cast<unsigned>(iNumRing + 1),
+                [iPercentChance, &kRandEvts, kDamage, &allDamageDealt](const Map::Plot::Instance* plot) {
+                    if (plot->IsImpassable()) return;
+                    const int plotIndex = plot->GetIndex();
+                    if (Game::GetInstance().GetRandNum(100, "Pillage Improvement Chance") >= iPercentChance) return;
+                    kRandEvts.DealEventDamage(kDamage->GetCollectionIndex(), plotIndex, allDamageDealt);
+                });
+        }
+    }
+
+    int iTilesDamaged = 0;
+    int iPopLost = 0;
+    int iUnitsLost = 0;
+    for (PlayerTypes iPlayerID : Player::Manager::GetInstance().GetAliveIDs()) {
+        iTilesDamaged += allDamageDealt.GetAffectedTilesCount(iPlayerID);
+        iPopLost += allDamageDealt.GetKilledPopCount(iPlayerID);
+        iUnitsLost += allDamageDealt.GetKilledUnitsCount(iPlayerID);
+    }
+
+    const auto* currentPlot = Context::Globals::GetMap()->GetPlot(kLocation);
+    const Player::CityID owningCityId = currentPlot->GetCityAttributes().GetOwningCity();
+    const City::Instance* pkCity = City::CManager::GetCity(owningCityId);
+    const int locationPlotIndex = Context::Globals::GetMap()->GetPlot(kLocation)->GetIndex();
+    kThisTurnEvent.m_iStartPlot = locationPlotIndex;
+    kThisTurnEvent.m_iCurrentPlot = locationPlotIndex;
+    kThisTurnEvent.m_eCurrentDirection = static_cast<DirectionTypes>(-1);
+    kThisTurnEvent.m_iTilesDamaged += iTilesDamaged;
+    kThisTurnEvent.m_iPopLost += iPopLost;
+    kThisTurnEvent.m_iUnitsLost += iUnitsLost;
+    kThisTurnEvent.m_szName = pkCity ? pkCity->GetName() : "";
+
+    allDamageDealt.SendSignal(eEvent);
+    Reporting::Event::Send(Reporting::Event::Type(0xe869c8ffu, static_cast<uint>(eEvent)),
+        Reporting::Value(0x8c468e3cu, kLocation),
+        Reporting::Value(0x5a38d38cu, pEvent->GetSeverity()));
+    SendNotification(pkCity, kLocation, kEvent.m_eRandomEvent, iTilesDamaged, iPopLost, iUnitsLost);
+}
+
 // Linux XP2 RVA 0x29a9cc0
 void Manager::SendNotification(const City::Instance* city, const PlotCoord& location, RandomEventTypes event,
                                int tiles, int population, int units) {
     RandomEvents::Get();
     const auto* definition = Definitions::GetRandomEventDefinitions().Find(static_cast<unsigned>(event));
-    const int turn = Game::GetInstance().GetCurrentGameTurn();
+    int turn = Game::GetInstance().GetCurrentGameTurn();
     if (!city || !definition) return;
     Localization::String message, summary;
     if (definition->GetSeverity() == 0) {
@@ -320,6 +595,24 @@ void Manager::SendNotification(const City::Instance* city, const PlotCoord& loca
                     turn, severity, city->GetName(), location.x, location.y, tiles, population, units);
         log->Message(text.c_str());
     }
+}
+
+// Linux XP2 RVA 0x29aa450
+void Manager::GetFalloutData(Instance* pkBuffer, uint uiBufferSize) const {
+    if (!pkBuffer) return;
+    const uint nPlotCount = static_cast<uint>(m_Plots.get().size());
+    if (uiBufferSize != 0 && nPlotCount != 0) {
+        uint i = 0;
+        do {
+            pkBuffer[i] = m_Plots.get()[i];
+            ++i;
+        } while (i < uiBufferSize && i < nPlotCount);
+    }
+}
+
+// Linux XP2 RVA 0x29aa4c0
+void Manager::GetReactorData(eastl::vector<NuclearReactors, eastl::allocator>& aData) const {
+    aData = m_aNuclearReactors;
 }
 
 } // namespace GameCore::Game::Fallout
