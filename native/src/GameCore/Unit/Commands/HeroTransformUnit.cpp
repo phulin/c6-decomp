@@ -1,21 +1,36 @@
 #include "GameCore/Unit/Commands/HeroTransformUnit.hpp"
 #include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/UnitPromotionClass.hpp"
 #include "GameCore/Definition/UnitCollection.hpp"
 #include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Context/Globals.hpp"
 #include "GameCore/Rules/Units/Shared/Instance.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/Unit/Commands/Types/TypeHash.hpp"
 #include "GameCore/Unit/Commands/Manager.hpp"
 #include "GameCore/Formation/Instance.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/Map/UnitContainer.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Units.hpp"
+#include "GameCore/Player/UnitID.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/SharedParameters/SingleLocation.hpp"
 #include "GameCore/Unit/Commands/Command.hpp"
 #include "GameCore/Unit/Commands/Request.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/InitializationParameters.hpp"
+#include "GameCore/Unit/Placement.hpp"
+#include "GameCore/Unit/CManager.hpp"
 #include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Unit/Operations/Fortify.hpp"
+#include "GameCore/Reporting/Functions.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.hpp"
 #include "Localization/String.hpp"
+#include "Types/Vector.inl"
 #include "Platform/Memory.hpp"
 
 namespace GameCore::Unit::Commands {
@@ -60,6 +75,148 @@ HeroTransformUnit::HeroTransformUnit() : m_iTargetUnitLifespan(10) {
         m_iTargetUnitLifespan = Rules::Units::Shared::Instance::GetUnitBaseLifespan(
             static_cast<UnitTypes>(unit->GetCollectionIndex()));
     Initialize();
+}
+
+
+// Linux XP2 RVA 0x2d89f30
+bool HeroTransformUnit::CanStart(const GameCore::Unit::Instance* pkUnit,
+                                 const GameCore::Unit::Commands::Command& kRequest,
+                                 bool bIsExclusionTest,
+                                 GameCore::Unit::Commands::ResultsType* pkResults) {
+    if (!HeroBaseHandler::CanStart(pkUnit, kRequest, bIsExclusionTest, pkResults)) return false;
+
+    if (!Definitions::GetUnitDefinitions().Find(m_uiTargetUnitTypeHash)) return false;
+
+    const GameCore::PlotCoord location(pkUnit->GetLocation());
+
+    const auto* map = Context::Globals::GetMap();
+    if (!map) return false;
+    map->GetUnits();
+
+    GameCore::PlotCoord target;
+    if (kRequest.pkParameters) {
+        target = GetParameters(kRequest.pkParameters)->AsLocation();
+    }
+
+    bool canStart = false;
+    if (target.IsValid()) {
+        const auto* plot = map->GetPlot(target);
+        if (plot) {
+            canStart = true;
+            if (!PlotHasValidTarget(pkUnit, *plot)) canStart = false;
+            canStart = map->GetPlotDistance(pkUnit->GetLocation(), target) < 2 && canStart;
+        }
+    } else {
+        eastl::vector<unsigned int> targetPlots;
+        targetPlots.reserve(32);
+        const auto visit = [this, pkUnit, &targetPlots](
+                               const GameCore::Map::Plot::Instance* plot) {
+            if (plot && PlotHasValidTarget(pkUnit, *plot)) {
+                targetPlots.push_back(plot->GetIndex());
+            }
+        };
+        map->IterateNeighbors(location, 1, visit);
+        if (targetPlots.size()) {
+            if (pkResults) {
+                pkResults->SetVariant(0x7341ab55u, &targetPlots.front(), targetPlots.size());
+            }
+            return true;
+        }
+    }
+
+    if (pkResults && !canStart) {
+        Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_NO_TARGETS");
+        Reporting::AddString(*pkResults, 0x87150719u, error);
+    }
+    return canStart || bIsExclusionTest;
+}
+
+// Linux XP2 RVA 0x2d8a220
+bool HeroTransformUnit::PlotHasValidTarget(
+    const GameCore::Unit::Instance* pkUnit,
+    const GameCore::Map::Plot::Instance& kPlot) {
+    if (!kPlot.GetUnitCount()) return false;
+
+    const auto& visibility = Context::Globals::GetPlayer(pkUnit->GetOwner()).GetVisibility();
+    {
+        const GameCore::PlotCoord location(kPlot.GetLocation());
+        if (!visibility.IsVisible(location)) return false;
+    }
+
+    const auto* map = Context::Globals::GetMap();
+    if (!map) return false;
+
+    const auto& unitContainer = map->GetUnits();
+    const auto layer = pkUnit->GetLocationLayer();
+    const auto& units = unitContainer.GetUnits(kPlot.GetLocation(), layer);
+    auto unit = units.begin();
+    const auto end = units.end();
+    for (; unit != end; ++unit) {
+        if (unit->GetOwner() != pkUnit->GetOwner()) continue;
+        if (unit->GetID() == pkUnit->GetID()) continue;
+
+        const auto* target = GameCore::Unit::CManager::GetUnit(*unit);
+        if (!target) continue;
+        if (target->GetDefinition()->GetTypeHash() == m_uiTargetUnitTypeHash) continue;
+        if (!target->IsCombat()) continue;
+        if (target->GetDomain() != GameCore::DomainTypes{2}) continue;
+        const auto* formation = target->GetFormation();
+        if (!formation) continue;
+        if (formation->GetUnitCount() > 1) continue;
+        if (target->IsHero()) return false;
+
+        const auto* definition = target->GetDefinition();
+        if (!definition) return true;
+        const auto* promotionClass = definition->GetPromotionClassReference();
+        if (!promotionClass) return true;
+        if (promotionClass->GetTypeHash() != 0x0d3ca786u) return true;
+        return false;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2d8a3e0
+void HeroTransformUnit::Start(GameCore::Unit::Instance* pkUnit,
+                              const GameCore::Unit::Commands::Command& kCommand) {
+    if (!pkUnit) return;
+
+    if (!Definitions::GetUnitDefinitions().Find(m_uiTargetUnitTypeHash)) return;
+
+    const GameCore::PlotCoord location = GetParameters(kCommand.pkParameters)->AsLocation();
+    if (!location.IsValid()) return;
+
+    const auto* map = Context::Globals::GetMap();
+    if (!map) return;
+
+    auto& player = Context::Globals::GetPlayer(pkUnit->GetOwner());
+    auto& playerUnits = player.EditUnits();
+    auto& unitManager = GameCore::Unit::Manager::Edit();
+    const auto& unitContainer = map->GetUnits();
+    const auto& units = unitContainer.GetUnits(location, pkUnit->GetLocationLayer());
+    auto unitID = units.begin();
+    const auto end = units.end();
+    for (; unitID != end; ++unitID) {
+        auto* target = GameCore::Unit::CManager::EditUnit(*unitID);
+        if (!target) continue;
+
+        const GameCore::PlotCoord targetLocation(target->GetLocation());
+        if (!targetLocation.IsValid()) continue;
+
+        const int damage = target->GetDamage();
+        unitManager.DestroyUnit(target, false);
+
+        GameCore::Unit::InitializationParameters parameters;
+        parameters.m_eUnitTypeHash = m_uiTargetUnitTypeHash;
+        auto* transformed = playerUnits.Create(parameters, targetLocation.x, targetLocation.y, nullptr);
+        transformed->SetDamage(damage);
+        unitManager.RestoreAttacksRemaining(transformed);
+        unitManager.RestoreMovement(transformed->EditFormation());
+        break;
+    }
+
+    Reporting::Event::Send(Reporting::Event::Type(0x81748a58u), pkUnit->GetComponentID(),
+                           pkUnit->GetLocation(), pkUnit->GetX(), pkUnit->GetY());
+    HeroBaseHandler::Start(pkUnit, kCommand);
 }
 
 } // namespace GameCore::Unit::Commands
