@@ -19,6 +19,9 @@
 #include "GameCore/Interfaces/ILoggingManager1.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Improvements.hpp"
+#include "GameCore/Player/Manager.hpp"
 #include "GameCore/Rules/Combat/Functions.hpp"
 #include "GameCore/Rules/Combat/Instance.hpp"
 #include "GameCore/Unit/Placement.hpp"
@@ -258,6 +261,73 @@ Unit::Instance* Manager::GetBestInterceptor(const PlotCoord& kLocation, const Un
             if ((uiOptions & MUST_BE_ABLE_TO_MOVE) && (!unit->CanMove() || unit->IsCargo())) continue;
             if (Rules::Combat::Get().IsBetterInterceptorThan(unit, best, pkAttacker) && unit != pkDefender)
                 best = unit;
+        }
+    }
+    return best;
+}
+
+// Linux XP2 RVA 0x28cf430
+PlotCoord Manager::FindRetreatWhenKilledPlot(const Unit::Instance* pkUnit, bool bExclusionTest) {
+    const auto* map = Context::Globals::GetMap();
+    if (!pkUnit || !map) return PlotCoord();
+    const auto* originPlot = pkUnit->GetPlot();
+    if (!originPlot) return PlotCoord();
+    const auto* player = Player::Manager::Get().GetValidPlayer(pkUnit->GetOwner());
+    if (!player) return PlotCoord();
+    const auto& retreatDefinitions = Definitions::GetUnitRetreat_XP1Definitions();
+    const auto& buildingDefinitions = Definitions::GetBuildingDefinitions();
+    const auto& improvementDefinitions = Definitions::GetImprovementDefinitions();
+    const auto& unitDefinitions = Definitions::GetUnitDefinitions();
+    const auto* unitDefinition = unitDefinitions.At(static_cast<uint>(pkUnit->GetType()));
+    if (!unitDefinition) return PlotCoord();
+
+    const PlotCoord origin = originPlot->GetLocation();
+    PlotCoord best;
+    int nearestDistance = INT_MAX;
+    for (auto rule = retreatDefinitions.begin(); rule != retreatDefinitions.end(); ++rule) {
+        const auto* retreat = *rule;
+        if (retreat->GetUnitTypeHash() != unitDefinition->GetTypeHash()) continue;
+        if (retreat->GetBuildingType()) {
+            const auto buildingIndex = buildingDefinitions.FindIndex(retreat->GetBuildingTypeHash());
+            if (buildingIndex != static_cast<uint>(-1)) {
+                const auto building = static_cast<BuildingTypes>(buildingIndex);
+                const auto& cities = player->GetCities();
+                for (auto city = cities.begin(); city != cities.end(); ++city) {
+                    const auto& buildings = city->GetBuildings();
+                    if (!buildings.HasBuilding(building)) continue;
+                    const auto* plot = map->GetPlot(buildings.GetBuildingLocation(building));
+                    if (!plot) continue;
+                    const PlotCoord location = plot->GetLocation();
+                    if (location == origin ||
+                        Unit::Placement::IsValidLocation(pkUnit, location, 8, nullptr, INT_MAX, {}) != 1)
+                        continue;
+                    if (bExclusionTest) return location;
+                    const int distance = map->GetPlotDistance(location, origin);
+                    if (distance < nearestDistance) {
+                        nearestDistance = distance;
+                        best = location;
+                    }
+                }
+            }
+        }
+        if (retreat->GetImprovementType()) {
+            const auto improvementIndex = improvementDefinitions.FindIndex(retreat->GetImprovementTypeHash());
+            if (improvementIndex == static_cast<uint>(-1)) continue;
+            const auto improvement = static_cast<ImprovementTypes>(improvementIndex);
+            const auto& plots = player->GetImprovements().GetImprovementPlots();
+            for (auto plotIndex = plots.begin(); plotIndex != plots.end(); ++plotIndex) {
+                const auto* plot = map->GetPlot(*plotIndex);
+                if (!plot || plot->GetLocation() == origin || plot->GetImprovementType() != improvement ||
+                    plot->IsImprovementPillaged()) continue;
+                const PlotCoord location = plot->GetLocation();
+                if (Unit::Placement::IsValidLocation(pkUnit, location, 8, nullptr, INT_MAX, {}) != 1) continue;
+                if (bExclusionTest) return location;
+                const int distance = map->GetPlotDistance(location, origin);
+                if (distance < nearestDistance) {
+                    nearestDistance = distance;
+                    best = location;
+                }
+            }
         }
     }
     return best;
