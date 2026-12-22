@@ -786,6 +786,61 @@ bool Diplomacy::HasBeenDenouncedBy(PlayerTypes ePlayer) const {
     return Manager::GetInstance().GetPlayer(ePlayer).GetDiplomacy().HasDenounced(GetPlayer().GetID());
 }
 
+// Linux XP2 RVA 0x2aa99f0
+bool Diplomacy::IsJointWarTypeAllowed(WarTypes warType, PlayerTypes partner,
+                                      PlayerTypes opponent) const {
+    const auto* enemyPlayer = Manager::GetInstance().GetValidPlayer(opponent);
+    const auto* otherPlayer = Manager::GetInstance().GetValidPlayer(partner);
+    if (!enemyPlayer || !otherPlayer) return false;
+    if (!otherPlayer->IsMajor()) return false;
+    if (!enemyPlayer->IsMajor()) return false;
+    if (!otherPlayer->IsAlive()) return false;
+    if (!enemyPlayer->IsAlive()) return false;
+
+    AI::DiplomaticActions action;
+    switch (warType) {
+        case WarTypes::PROTECTORATE_WAR:
+            action = AI::DiplomaticActions::DIPLOACTION_DECLARE_PROTECTORATE_WAR;
+            break;
+        case WarTypes::FORMAL_WAR:
+            action = AI::DiplomaticActions::DIPLOACTION_DECLARE_FORMAL_WAR;
+            break;
+        case WarTypes::GOLDEN_AGE_WAR:
+            action = AI::DiplomaticActions::DIPLOACTION_DECLARE_GOLDEN_AGE_WAR;
+            break;
+        case WarTypes::WAR_OF_RETRIBUTION:
+            action = AI::DiplomaticActions::DIPLOACTION_DECLARE_WAR_OF_RETRIBUTION;
+            break;
+        case WarTypes::LIBERATION_WAR:
+            action = AI::DiplomaticActions::DIPLOACTION_DECLARE_LIBERATION_WAR;
+            break;
+        case WarTypes::HOLY_WAR:
+            action = AI::DiplomaticActions::DIPLOACTION_DECLARE_HOLY_WAR;
+            break;
+        case WarTypes::TERRITORIAL_WAR:
+            action = AI::DiplomaticActions::DIPLOACTION_DECLARE_TERRITORIAL_WAR;
+            break;
+        case WarTypes::RECONQUEST_WAR:
+            action = AI::DiplomaticActions::DIPLOACTION_DECLARE_RECONQUEST_WAR;
+            break;
+        case WarTypes::IDEOLOGICAL_WAR:
+            action = AI::DiplomaticActions::DIPLOACTION_DECLARE_IDEOLOGICAL_WAR;
+            break;
+        case WarTypes::COLONIAL_WAR:
+            action = AI::DiplomaticActions::DIPLOACTION_DECLARE_COLONIAL_WAR;
+            break;
+        default:
+            return false;
+    }
+
+    if (IsDiplomaticActionValidIgnoringNotifications(action, opponent, false, false, false,
+                                                     nullptr)) {
+        return true;
+    }
+    return otherPlayer->GetDiplomacy().IsDiplomaticActionValidIgnoringNotifications(
+        action, opponent, false, false, false, nullptr);
+}
+
 // Linux XP2 RVA 0x2aa6fd0
 bool Diplomacy::AreTeamsFriendly(PlayerTypes otherPlayer) const {
     if (!Manager::Get().IsValid(otherPlayer)) return false;
@@ -1451,6 +1506,42 @@ bool Diplomacy::IsVisibilitySourceActive(PlayerTypes player,
             active = GetPlayer().GetTrade().HasTradingPostInOpponentCity(player, false);
     }
     return active;
+}
+
+// Linux XP2 RVA 0x2aa63e0
+void Diplomacy::RecheckVisibilityOn(PlayerTypes player) {
+    if (Context::Globals::GetPlayer(player).GetLevel() !=
+        CivilizationLevelTypes::CIVILIZATION_LEVEL_FULL_CIV) {
+        return;
+    }
+
+    const auto& sources = Definitions::GetDiplomaticVisibilitySourceDefinitions();
+    const auto& sourcesXP1 = Definitions::GetDiplomaticVisibilitySource_XP1Definitions();
+    int visibility = 0;
+    DiplomaticVisibilitySources visibilitySource =
+        DiplomaticVisibilitySources::NO_DIPLO_VISIBILITY_SOURCE;
+
+    const auto sourcesEnd = sources.end();
+    for (auto source = sources.begin(); source != sourcesEnd; ++source) {
+        const auto visibilityType = static_cast<DiplomaticVisibilitySources>(
+            (*source)->GetCollectionIndex());
+
+        if (IsVisibilitySourceActive(player, visibilityType)) {
+            const auto* definitionXP1 = sourcesXP1.Find((*source)->GetTypeHash());
+            if ((*source)->GetPrereqTechReference() || (*source)->GetTraitReference() ||
+                (*source)->GetGreatPersonIndividualReference() ||
+                (definitionXP1 && definitionXP1->GetTradePostTraitReference())) {
+                DynamicBonusList additions = GetDynamicVisibility(visibilityType);
+                if (additions.size() != 0) {
+                    visibility += additions[0].m_iAmount;
+                    visibilitySource = visibilityType;
+                }
+            }
+        }
+    }
+
+    SetVisibilityOn(player, static_cast<DiplomaticVisibilityTypes>(visibility));
+    SetVisibilitySource(player, static_cast<int>(visibilitySource));
 }
 
 // Linux XP2 RVA 0x2aad820
@@ -2236,6 +2327,53 @@ void Diplomacy::OnPlayerConnected(GameCore::PlayerTypes player) {
     if (m_pPlayer->GetID() != player) return;
     if (!m_pPlayer->IsHuman()) return;
     m_heldMessages.edit().clear();
+}
+
+// Linux XP2 RVA 0x2aa20c0
+void Diplomacy::OnCityOccupied(PlayerTypes oldOwner, const City::Instance* city) {
+    m_iTurnLastCityCaptured = Context::Globals::GetGame()->GetCurrentGameTurn();
+
+    if (!HasMet(city->GetOwner())) return;
+    if (!Context::Globals::GetPlayer(city->GetOwner()).IsMajor()) return;
+
+    const PlayerTypes declarer = city->GetOwner();
+    const int oldGrievances =
+        Game::DiplomaticRelations::Get().GetGrievanceScore(declarer, oldOwner);
+    int warmongerChange = Context::Globals::GetPlayer(declarer)
+                              .GetDiplomacy()
+                              .ComputeCityWarmongerPoints(city, oldOwner, WarTypes::NO_WAR,
+                                                          false);
+
+    if (GetPlayer().GetID() != oldOwner) {
+        if (oldGrievances > 0) {
+            warmongerChange = warmongerChange *
+                              Context::Globals::GetParameters()
+                                  ->SHARE_WAR_GRIEVANCES_DEFENSIVE_PERCENT() /
+                              100;
+        }
+
+        if (HasAllied(declarer)) {
+            warmongerChange = warmongerChange *
+                              Context::Globals::GetParameters()->SHARE_WAR_GRIEVANCES_ALLY() /
+                              100;
+        } else if (HasDeclaredFriendship(declarer)) {
+            warmongerChange =
+                warmongerChange * Context::Globals::GetParameters()
+                                      ->SHARE_WAR_GRIEVANCES_DECLARED_FRIENDS() /
+                100;
+        } else {
+            warmongerChange = 0;
+        }
+    }
+
+    auto& cities = Context::Globals::GetPlayer(declarer).GetCities();
+    City::Instance* cityOwnerCity = cities.Find(city->GetID());
+    if (!cityOwnerCity) return;
+    cityOwnerCity->SetLastWarmongerPenalty(GetPlayer().GetID(), warmongerChange);
+
+    if (warmongerChange == 0 || !GetPlayer().IsMajor()) return;
+    ApplyGrievancesFromPlayer(declarer, warmongerChange,
+                              "LOC_DIPLO_GRIEVANCE_LOG_CITY_OCCUPIED", city->GetName(), false);
 }
 
 // Linux XP2 RVA 0x2aa1c40
