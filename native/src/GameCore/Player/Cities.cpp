@@ -326,6 +326,7 @@ void Cities::AddGreatWork(GreatWorkListIndex iIndex) {
 #include "GameCore/Definition/BuildingCondition.hpp"
 #include "GameCore/Definition/BuildingReplace.hpp"
 #include "GameCore/Definition/Civilization.hpp"
+#include "GameCore/Definition/CivilizationLevel.hpp"
 #include "GameCore/Definition/Leader.hpp"
 #include "GameCore/Definition/DefinitionReferenceCollection.hpp"
 #include "GameCore/Definitions/Functions.hpp"
