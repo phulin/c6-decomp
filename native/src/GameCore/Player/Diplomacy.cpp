@@ -89,6 +89,8 @@ Instance & Diplomacy::EditPlayer() {
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/Player/Techs.hpp"
 #include "GameCore/Player/Eras.hpp"
+#include "GameCore/Emergency/Manager.hpp"
+#include "GameCore/Emergency/Instance.hpp"
 #include "GameCore/BoostSource.hpp"
 #include "GameCore/Boost/Manager.hpp"
 #include "GameCore/PlotCoord.hpp"
@@ -1549,6 +1551,112 @@ int Diplomacy::AdjustCityWarmongerBySize(int iWarmongerPoints, const City::Insta
     const int average = City::Manager::GetGameAverageCitySize();
     if (size < average) iWarmongerPoints -= int(unsigned(average - size) * unsigned(iWarmongerPoints)) / average;
     return iWarmongerPoints;
+}
+
+// Linux XP2 RVA 0x2aac7b0
+int Diplomacy::ComputeCityWarmongerPoints(const City::Instance* city,
+                                          PlayerTypes otherPlayer,
+                                          WarTypes warType, bool raze) const {
+    if (Context::Globals::GetPlayer(otherPlayer).IsFreeCities()) return 0;
+
+    if (warType == WarTypes::NO_WAR) {
+        warType = Game::DiplomaticRelations::Get().GetWarType(city->GetOwner(), otherPlayer);
+        if (warType == WarTypes::NO_WAR) {
+            if (!Context::Globals::GetPlayer(otherPlayer).IsMajor()) {
+                int points = Context::Globals::GetParameters()
+                    ->GRIEVANCES_ALL_PLAYERS_CITY_STATE_CONQUEST();
+                if (raze) {
+                    points = points * Context::Globals::GetParameters()
+                        ->WARMONGER_RAZE_PENALTY_PERCENT() / 100;
+                }
+                return points;
+            }
+            warType = WarTypes::SURPRISE_WAR;
+        }
+    }
+
+    const auto& actions = Definitions::GetDiplomaticActionDefinitions();
+    const uint formalWar = 0x1379da9eu;
+    uint action = static_cast<uint>(-1);
+    switch (warType) {
+    case WarTypes::JOINT_WAR:
+        action = 0x236dda8au;
+        break;
+    case WarTypes::SURPRISE_WAR:
+        action = 0x1b4d9d8fu;
+        break;
+    case WarTypes::FORMAL_WAR:
+        action = formalWar;
+        break;
+    case WarTypes::HOLY_WAR:
+        action = 0x254de4eau;
+        break;
+    case WarTypes::RECONQUEST_WAR:
+        action = city->GetOriginalOwner() == GetPlayer().GetID() ? 0xb79338fau : formalWar;
+        break;
+    case WarTypes::LIBERATION_WAR:
+        {
+            const PlayerTypes originalOwner = city->GetOriginalOwner();
+            if (originalOwner == city->GetOwner()) {
+            action = HasDeclaredFriendship(originalOwner) || HasAllied(originalOwner)
+                ? 0x3d16f838u : formalWar;
+            } else {
+                action = formalWar;
+            }
+        }
+        break;
+    case WarTypes::PROTECTORATE_WAR:
+        action = 0x49ec28f1u;
+        break;
+    case WarTypes::COLONIAL_WAR:
+        action = 0x79083542u;
+        break;
+    case WarTypes::TERRITORIAL_WAR:
+        action = 0x8ae1da02u;
+        break;
+    case WarTypes::GOLDEN_AGE_WAR:
+        action = 0x15b9a4dbu;
+        break;
+    case WarTypes::WAR_OF_RETRIBUTION:
+        action = 0x01d50f1cu;
+        break;
+    case WarTypes::IDEOLOGICAL_WAR:
+        action = 0x64219cd1u;
+        break;
+    case WarTypes::EMERGENCY_WAR: {
+        ::Types::Vector<const Emergency::Instance*, ::Types::LinearAlloc::Default<1, 0>> emergencies;
+        Emergency::Manager::Get().GetCurrentEmergencies(emergencies);
+        bool emergencyParticipant = false;
+        for (const Emergency::Instance* emergency : emergencies) {
+            if (emergency->GetTarget() == otherPlayer &&
+                emergency->ContainsPlayerID(GetPlayer().GetID())) {
+                emergencyParticipant = true;
+                break;
+            }
+        }
+        if (!emergencyParticipant || raze || city->GetOriginalOwner() != city->GetOwner()) {
+            action = formalWar;
+        }
+        break;
+    }
+    case WarTypes::SUZERAIN_WAR:
+    case WarTypes::DEFENSIVE_PACT:
+        if (raze || city->GetOriginalOwner() != city->GetOwner()) action = formalWar;
+        break;
+    default:
+        break;
+    }
+
+    int rate = 0;
+    if (action != static_cast<uint>(-1)) {
+        const auto* definition = actions.Find(action);
+        if (definition) {
+            rate = raze ? definition->GetRazeWarmongerPercent()
+                        : definition->GetCaptureWarmongerPercent();
+        }
+    }
+    const int percent = Context::Globals::GetParameters()->WARMONGER_CITY_PERCENT_OF_DOW();
+    return AdjustCityWarmongerBySize(rate * percent / 100, city);
 }
 
 // Linux XP2 RVA 0x2aad070
