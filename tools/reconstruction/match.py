@@ -205,6 +205,12 @@ def candidate_aliases(args, image, groups, objects, profile, linked):
     needed = {}
     for source, group in groups.items():
         obj = objects[source]
+        # The catalog also compares unregistered template instantiations.
+        # Include their callees in the same bottom-up ABI proof as the
+        # registered methods, even in units without a port row.
+        if getattr(args, "catalog", False):
+            needed.update(needed_variants(image, obj, obj.functions, linked))
+            continue
         # An unregistered --source function has no port row yet. Resolve the
         # same unique symbol as the comparison before following its calls.
         names = []

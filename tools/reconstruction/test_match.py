@@ -682,11 +682,19 @@ class MatcherTest(unittest.TestCase):
                 rows = [{"linkage": linkage, "rva": hex(self.rva)}]
                 return candidate_aliases(None, self.image, {"caller": rows}, objects, "O1", {})
             self.assertEqual(prove(), {first: (a, "candidate"), second: (b, "candidate")})
+
+            def unregistered(catalog):
+                return candidate_aliases(SimpleNamespace(catalog=catalog), self.image,
+                                         {"caller": []}, objects, "O1", {})
+
+            self.assertEqual(unregistered(False), {})
+            self.assertEqual(unregistered(True), prove())
             self.image.functions["caller"] = [self.sym._replace(name="caller", value=self.rva)]
             self.assertEqual(prove(""), prove())
             self.code = b"\x90" * 6
             self.assertEqual(prove(), {})
             self.assertEqual(prove(""), {})
+            self.assertEqual(unregistered(True), {})
             objects[root / "b.cpp"] = unit(b, first)
             self.original = call(a)
             self.assertEqual(prove(), {})
