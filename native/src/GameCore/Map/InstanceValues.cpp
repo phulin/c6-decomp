@@ -1,3 +1,5 @@
+#include "GameCore/Map/Landmass/Instance.hpp"
+#include "RecycledIDContainer.inl"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/InstanceValues.hpp"
 
