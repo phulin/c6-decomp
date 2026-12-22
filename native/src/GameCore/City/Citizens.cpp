@@ -1,6 +1,18 @@
 #include "GameCore/ParentPtr.inl"
 #include "Types/Vector.inl"
 #include "FAutoVariableAccess.inl"
+#include "GameCore/City/Citizens.hpp"
+
+namespace GameCore::City {
+
+// XP2 forwards directly to ParentPtr while City::Instance is still incomplete.
+// Linux XP2 RVA 0x2870f60
+const GameCore::City::Instance & Citizens::GetCity() const {
+    return *m_pCity;
+}
+
+} // namespace GameCore::City
+
 #include "GameCore/City/Instance.inl"
 #include "GameCore/City/Buildings.hpp"
 #include "GameCore/City/Districts.hpp"
@@ -34,7 +46,6 @@
 #include "GameCore/Rules/Players/Instance.hpp"
 #include "Types/LinearAlloc/DefaultInline.hpp"
 #include "GameCore/PlotCoord.hpp"
-#include "GameCore/City/Citizens.hpp"
 
 #include <algorithm>
 
@@ -309,11 +320,6 @@ bool Citizens::IsYieldFavored(GameCore::YieldTypes yield) const {
 // Linux XP2 RVA 0x286fb10
 bool Citizens::IsYieldDisfavored(GameCore::YieldTypes yield) const {
     return m_disfavoredYields[static_cast<unsigned long>(yield)];
-}
-
-// Linux XP2 RVA 0x2870f60
-const GameCore::City::Instance & Citizens::GetCity() const {
-    return *m_pCity;
 }
 
 // Linux XP2 RVA 0x286ed70
