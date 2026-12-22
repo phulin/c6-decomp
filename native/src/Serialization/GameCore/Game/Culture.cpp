@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Game/CivicNode.hpp"
 #include "GameCore/Game/GreatWork.hpp"
