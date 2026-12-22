@@ -4,6 +4,7 @@
 #include "FAutoVariableConstructor.inl"
 #include "FAutoVariableDestructor.inl"
 #include "Types/Vector.inl"
+#include "GameCore/InvalidID.hpp"
 #include "GameCore/Formation/Instance.hpp"
 #include "FAutoArchive.hpp"
 #include "AutoVariable/Functions.hpp"
@@ -34,10 +35,6 @@
 #include "GameCore/Unit/Religion.hpp"
 #include "GameEffects/Validation.hpp"
 #include "RecycledIDContainer.hpp"
-
-namespace GameCore {
-constexpr unsigned int INVALID_ID = ~0u;
-}
 
 namespace GameCore::Formation {
 
