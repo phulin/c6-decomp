@@ -1,10 +1,15 @@
 #include "FixedPointT.inl"
 #include "GameCore/City/CManager.hpp"
+#include "GameCore/City/Buildings.hpp"
+#include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/City/Citizens.hpp"
+#include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Manager.hpp"
 #include "GameCore/Configuration/Game/Instance.hpp"
 #include "GameCore/Map/CityContainer.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
+#include "GameCore/Map/Route/Builder.hpp"
 #include "GameCore/Map/Plot/CityAttributes.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Map/Player/Visibility/Manager.hpp"
@@ -16,8 +21,14 @@
 #include "GameCore/Definition/DistrictCollection.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/Building_XP2.hpp"
+#include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/Improvement.hpp"
 #include "GameCore/Definition/ImprovementCollection.hpp"
+#include "GameCore/Definition/Project.hpp"
+#include "GameCore/Definition/ProjectCollection.hpp"
+#include "GameCore/Definition/WMD.hpp"
+#include "GameCore/Definition/GreatPersonClass.hpp"
+#include "GameCore/Definition/GreatPersonClassCollection.hpp"
 #include "GameCore/Definition/Utility.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Interfaces/ILoggingManager1.hpp"
@@ -25,6 +36,9 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/CulturalIdentity.hpp"
+#include "GameCore/Player/Eras.hpp"
+#include "GameCore/Player/GreatPeoplePoints.hpp"
+#include "GameCore/Player/Espionage.hpp"
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/Improvements.hpp"
 #include "GameCore/Player/Manager.hpp"
@@ -42,11 +56,19 @@
 #include "GameCore/Reporting/Notification/Functions.hpp"
 #include "GameCore/Reporting/Notification/Type.hpp"
 #include "GameCore/Reporting/Status/Functions.hpp"
+#include "GameCore/Game/Fallout/Manager.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
+#include "GameCore/Rules/Economic/Instance.hpp"
+#include "GameCore/Rules/Economic/Functions.hpp"
+#include "GameCore/Rules/Espionage/Instance.hpp"
+#include "GameCore/Rules/Espionage/Functions.hpp"
 #include "Localization/Functions.hpp"
 #include "GameCore/Rules/Combat/Functions.hpp"
 #include "GameCore/Rules/Combat/Instance.hpp"
 #include "GameCore/Unit/Placement.hpp"
 #include "GameCore/Unit/Religion.hpp"
+#include "GameCore/Unit/CombatModifiers.hpp"
+#include "GameCore/City/CulturalIdentity.hpp"
 #include <climits>
 #include <cstring>
 #include "GameCore/Combat/CHECK_OPTIONS.hpp"
@@ -99,6 +121,10 @@
 
 namespace GameCore::AI {
 extern AiEvent AI_EVENT_UNIT_CAPTURED;
+}
+
+namespace GameCore {
+extern YieldTypes YIELD_CULTURE, YIELD_FAITH, YIELD_GOLD, YIELD_SCIENCE;
 }
 
 // Linux XP2 RVA 0x28c9780
@@ -213,6 +239,7 @@ static void ResolveNonFatalAttackerInterception(Unit::Instance* pkAttacker,
     }
 }
 
+// Linux XP2 RVA 0x28dc2f0
 static void ResolveAttackerKilledByAntiAir(Unit::Instance* pkAttacker,
         Unit::Instance* pkAntiAir, const Results& kResults, uint uiParentEventID) {
     RelicSource eRelicSource = pkAttacker->GetReligion().IsRelicUponDeath();
@@ -569,6 +596,221 @@ CaptureResultTypes Manager::TryCaptureUnit(Unit::Instance* pkUnit,
     Reporting::Notification::Send(pkCapturingUnit->GetOwner(),
         Reporting::Notification::Type(0x3c00afddu), kTargetLocation, szMessage, szSummary);
     return CaptureResultTypes::CAPTURE_RESULT_CAPTURED;
+}
+
+// Linux XP2 RVA 0x28ca910
+void Manager::AwardPostCombatEffects(const Results& kResults) {
+    const CombatTypes eCombatType = kResults.GetType();
+    const bool bSupportedCombatType = eCombatType == CombatTypes::COMBAT_MELEE ||
+        eCombatType == CombatTypes::COMBAT_RANGED || eCombatType == CombatTypes::COMBAT_BOMBARD ||
+        eCombatType == CombatTypes::COMBAT_AIR || eCombatType == CombatTypes::COMBAT_RELIGIOUS;
+
+    if (bSupportedCombatType &&
+        kResults.GetVersusType() == CombatVersusTypes::COMBAT_UNIT_VS_UNIT) {
+        Unit::Instance* pkAttacker = kResults.GetUnit(MEMBER_ATTACKER);
+        Unit::Instance* pkDefender = kResults.GetUnit(MEMBER_DEFENDER);
+        if (pkAttacker && pkDefender) {
+            Unit::Instance* pkVictor = pkAttacker;
+            Unit::Instance* pkDefeated = pkDefender;
+            const bool bAttackerDead = pkAttacker->IsDead();
+            const bool bDefenderDead = pkDefender->IsDead();
+            bool bHasVictor = false;
+            if (bAttackerDead) {
+                pkVictor = pkDefender;
+                pkDefeated = pkAttacker;
+                bHasVictor = true;
+            } else if (bDefenderDead) {
+                bHasVictor = true;
+            }
+
+            PlotCoord kVictorLocation;
+            int iDefeatedStrength = -100;
+            int iDefeatedReligiousStrength = -100;
+            Player::Instance* pkVictorPlayer = nullptr;
+            Player::Instance* pkDefeatedPlayer = nullptr;
+            if (bHasVictor) {
+                kVictorLocation = pkVictor->GetLocation();
+                iDefeatedStrength = pkDefeated->GetCombat(false);
+                iDefeatedReligiousStrength =
+                    pkDefeated->GetReligion().GetReligiousStrength();
+                pkVictorPlayer = &Context::Globals::GetPlayer(pkVictor->GetOwner());
+                pkDefeatedPlayer = &Context::Globals::GetPlayer(pkDefeated->GetOwner());
+
+                const auto& kGreatPersonClassDefinitions =
+                    Definitions::GetGreatPersonClassDefinitions();
+                for (auto it = kGreatPersonClassDefinitions.begin();
+                        it != kGreatPersonClassDefinitions.end(); ++it) {
+                    const auto* pkGreatPersonClass = *it;
+                    const GreatPersonClassTypes eGreatPerson =
+                        static_cast<GreatPersonClassTypes>(pkGreatPersonClass->GetCollectionIndex());
+                    if (!pkVictorPlayer->GetGreatPeoplePoints().IsGreatPersonClassNoPoints(eGreatPerson)) {
+                        const int iAmount = pkVictor->GetBonusPointsPerKill(eGreatPerson);
+                        if (iAmount != 0) {
+                            pkVictorPlayer->EditGreatPeoplePoints().ChangePointsTotal(
+                                eGreatPerson, FixedPoint(iAmount));
+                            if (Context::Globals::GetLocalPlayerVisibility().IsVisible(kVictorLocation)) {
+                                Localization::String szString =
+                                    Localization::Lookup("LOC_KILL_GREATPERSON_BONUS");
+                                szString << iAmount << pkGreatPersonClass->GetName();
+                                Reporting::Event::Send(Reporting::Event::Type(0x45b517d6u),
+                                    pkVictor->GetComponentID(), kVictorLocation, szString);
+                            }
+                        }
+                    }
+
+                    int iPoints = pkVictor->GetBonusPointsPerKillStrength(eGreatPerson) *
+                        iDefeatedStrength / 100;
+                    iPoints = Rules::Economic::Get().AdjustForGameSpeed(iPoints);
+                    const bool bCanDefeatedPlayerEarnGreatPeople =
+                        pkDefeatedPlayer->IsMajor() || pkDefeatedPlayer->IsMinor();
+                    if (iPoints <= 0 || !bCanDefeatedPlayerEarnGreatPeople ||
+                        !Game::GreatPeople::Get().CanEverEarnClass(pkVictor->GetOwner(),
+                            eGreatPerson, true, nullptr))
+                        continue;
+
+                    pkVictorPlayer->EditGreatPeoplePoints().ChangePointsTotal(
+                        eGreatPerson, FixedPoint(iPoints));
+                    if (Context::Globals::GetLocalPlayerVisibility().IsVisible(kVictorLocation)) {
+                        Localization::String szString =
+                            Localization::Lookup("LOC_KILL_GREATPERSON_BONUS");
+                        szString << iPoints << pkGreatPersonClass->GetName();
+                        Reporting::Event::Send(Reporting::Event::Type(0x45b517d6u),
+                            pkVictor->GetComponentID(), kVictorLocation, szString);
+                    }
+                }
+
+                const int iPostCombatHealAmount =
+                    pkVictor->GetCombatModifiers().GetPostCombatHeal();
+                if (iPostCombatHealAmount > 0)
+                    pkVictor->ChangeDamage(-iPostCombatHealAmount);
+
+                const Map::Plot::Instance* pkCombatPlot = pkVictor->GetPlot();
+                if (pkCombatPlot) {
+                    auto* pkCity = City::CManager::EditCity(
+                        pkCombatPlot->GetCityAttributes().GetOwningCity());
+                    if (pkCity) {
+                        int iLoyaltyChange = 0;
+                        if (pkCity->GetOwner() == pkVictor->GetOwner()) {
+                            iLoyaltyChange = pkVictorPlayer->GetCulturalIdentity()
+                                .GetPostCombatLocalLoyalty();
+                        } else {
+                            iLoyaltyChange = pkVictorPlayer->GetCulturalIdentity()
+                                .GetPostCombatForeignLoyalty();
+                            if (iLoyaltyChange != 0 && pkDefeatedPlayer->GetEras().HasGoldenAge())
+                                iLoyaltyChange += pkVictorPlayer->GetCulturalIdentity()
+                                    .GetAdditionalGoldenAgePostCombatLoyalty();
+                        }
+                        if (iLoyaltyChange != 0) {
+                            pkCity->EditCulturalIdentity().ChangeLoyalty(
+                                FixedPoint(iLoyaltyChange));
+                            if (Context::Globals::GetLocalPlayerVisibility().IsVisible(kVictorLocation)) {
+                                Localization::String szString;
+                                if (iLoyaltyChange > 0) {
+                                    const Localization::String szLookup =
+                                        Localization::Lookup("LOC_POST_COMBAT_LOYALTY_PLUS");
+                                    szString = szLookup;
+                                } else {
+                                    const Localization::String szLookup =
+                                        Localization::Lookup("LOC_POST_COMBAT_LOYALTY_MINUS");
+                                    szString = szLookup;
+                                }
+                                szString << iLoyaltyChange;
+                                Reporting::Event::Send(Reporting::Event::Type(0x45b517d6u),
+                                    pkVictor->GetComponentID(), pkCity->GetLocation(), szString);
+                            }
+                        }
+                    }
+                }
+            }
+
+            if ((bAttackerDead || bDefenderDead) &&
+                (eCombatType == CombatTypes::COMBAT_RELIGIOUS ||
+                 pkDefender->GetReligion().GetReligiousStrength() > 0 ||
+                 pkVictor->GetReligion().IsLandVictorySpread())) {
+                if (!pkVictorPlayer)
+                    pkVictorPlayer = &Context::Globals::GetPlayer(pkVictor->GetOwner());
+                if (!pkDefeatedPlayer)
+                    pkDefeatedPlayer = &Context::Globals::GetPlayer(pkDefeated->GetOwner());
+                if (pkDefeatedPlayer->IsMajor() || pkDefeatedPlayer->IsMinor()) {
+                    ReligionTypes eVictorReligion = pkVictor->GetReligion().GetReligionType();
+                    if (eVictorReligion == ReligionTypes::NO_RELIGION)
+                        eVictorReligion = pkVictorPlayer->GetReligion().GetReligionTypeCreated();
+                    if (eVictorReligion == ReligionTypes::NO_RELIGION)
+                        eVictorReligion = pkVictorPlayer->GetReligion().GetReligionInMajorityOfCities();
+                    const ReligionTypes eDefeatedReligion =
+                        pkDefeated->GetReligion().GetReligionType();
+                    pkVictorPlayer->EditReligion().ApplyReligiousCombatImpact(eVictorReligion,
+                        eDefeatedReligion, kVictorLocation, pkVictor->GetOwner(), false);
+                }
+            }
+
+            const Map::Plot::Instance* pkPlot =
+                Context::Globals::GetMap()->GetPlot(kResults.GetLocation());
+            auto& combatProposals = Context::Globals::GetGame()->GetGameEffects()
+                ->GetCombatProposals();
+            GameEffects::ProposedCombat combat(pkAttacker, pkDefender, pkPlot, eCombatType);
+            const uint uiHandle = combatProposals.ProposeCombat(combat);
+            const GameEffects::ProposedCombat* pkCombat = combatProposals.GetCombatInfo(uiHandle);
+            if (pkCombat) {
+                const auto& kEraDefinitions = Definitions::GetEraDefinitions();
+                const auto* pkVictorEra = kEraDefinitions.At(
+                    static_cast<uint>(pkVictor->GetEra()));
+                const auto* pkDefeatedEra = kEraDefinitions.At(
+                    static_cast<uint>(pkDefeated->GetEra()));
+                const int iVictorChronologyIndex = pkVictorEra->GetChronologyIndex();
+                const int iDefeatedChronologyIndex = pkDefeatedEra->GetChronologyIndex();
+                const auto& aPostCombatYields =
+                    pkCombat->GetPostCombatYields(pkVictor->GetOwner());
+                for (const auto& postCombatYield : aPostCombatYields) {
+                    int iStrength = iDefeatedStrength;
+                    if (postCombatYield.m_bReligiousCombat)
+                        iStrength = iDefeatedReligiousStrength > 0
+                            ? iDefeatedReligiousStrength : -100;
+                    if (postCombatYield.m_bOnlyWhenDefeatedEarlierEraUnit &&
+                        iVictorChronologyIndex <= iDefeatedChronologyIndex)
+                        continue;
+                    const int iAmount = Rules::Economic::Get().AdjustForGameSpeed(
+                        postCombatYield.m_iPercentDefeatedStrength * iStrength / 100);
+                    if (iAmount <= 0) continue;
+
+                    Localization::String szString;
+                    if (postCombatYield.m_eYield == YIELD_CULTURE) {
+                        pkVictorPlayer->EditCulture().ChangeCurrentCulturalProgress(FixedPoint(iAmount));
+                        szString = Localization::Lookup("LOC_KILL_CULTURE");
+                    } else if (postCombatYield.m_eYield == YIELD_FAITH) {
+                        pkVictorPlayer->EditReligion().ChangeFaithBalance(FixedPoint(iAmount));
+                        szString = Localization::Lookup("LOC_KILL_FAITH");
+                    } else if (postCombatYield.m_eYield == YIELD_GOLD) {
+                        pkVictorPlayer->EditTreasury().ChangeGoldBalance(FixedPoint(iAmount));
+                        szString = Localization::Lookup("LOC_KILL_GOLD");
+                    } else if (postCombatYield.m_eYield == YIELD_SCIENCE) {
+                        pkVictorPlayer->EditTechs().ChangeCurrentResearchProgress(FixedPoint(iAmount));
+                        szString = Localization::Lookup("LOC_KILL_SCIENCE");
+                    }
+                    if (szString.IsEmpty()) continue;
+                    szString << iAmount;
+                    if (Context::Globals::GetLocalPlayerVisibility().IsVisible(kVictorLocation))
+                        Reporting::Event::Send(Reporting::Event::Type(0x45b517d6u,
+                                static_cast<uint>(postCombatYield.m_eYield)),
+                            pkVictor->GetComponentID(), kVictorLocation, szString);
+                }
+            }
+            combatProposals.ForgetCombat(uiHandle);
+        }
+    }
+
+    const CombatMemberTypes combatTypes[] = {
+        MEMBER_ATTACKER, MEMBER_DEFENDER, MEMBER_INTERCEPTOR, MEMBER_ANTI_AIR
+    };
+    for (const CombatMemberTypes eCombatType : combatTypes) {
+        const Combat::Member* pMember = kResults.GetCombatMember(eCombatType);
+        if (!pMember || !pMember->IsUnit() || !pMember->GetFlag(Member::FLAG_WOULD_HAVE_DIED))
+            continue;
+        Unit::Instance* pUnit = Unit::CManager::EditUnit(pMember->GetUnitID());
+        if (!pUnit) continue;
+        const PlotCoord iRetreatPlot = FindRetreatWhenKilledPlot(pUnit, false);
+        if (iRetreatPlot.IsValid()) Unit::Placement::Set(pUnit, iRetreatPlot, 0, 0);
+    }
 }
 
 // Linux XP2 RVA 0x28cbbe0
@@ -2457,6 +2699,255 @@ void Manager::ResolveDistrictICBMCombat(const Results& kResults, uint uiParentEv
     } else if (status == WMD_OK) {
         DetonateWMD(district->GetOwner(), kResults.GetWMDType(), kResults.GetLocation());
     }
+}
+
+// Linux XP2 RVA 0x28dc990
+bool Manager::DetonateWMD(PlayerTypes eAttackingPlayer, WMDTypes eWMD,
+        const PlotCoord& kLocation) {
+    if (!kLocation.IsValid()) return false;
+
+    Player::Instance& pkPlayer = Context::Globals::GetPlayer(eAttackingPlayer);
+    Player::WMDs& pkWMDs = pkPlayer.EditWMDs();
+    if (eWMD == WMDTypes::NO_WMD || pkWMDs.GetWeaponCount(eWMD) <= 0)
+        return false;
+
+    const auto* weaponDefinition = Definitions::GetWMDDefinitions().At(
+        static_cast<uint>(eWMD));
+    if (!weaponDefinition) return false;
+
+    pkWMDs.ChangeWeaponCount(eWMD, -1);
+    const int iDestructiveRange = weaponDefinition->GetBlastRadius();
+    const Map::Instance* pkMap = Context::Globals::GetMap();
+
+    using AffectedPlotArray = ::Types::Vector<int,
+        ::Types::LinearAlloc::DefaultInline<int, 8u, 51u, 0u>>;
+    using AffectedUnitArray = ::Types::Vector<Player::ComponentID,
+        ::Types::LinearAlloc::DefaultInline<Player::ComponentID, 24u, 51u, 0u>>;
+    using AffectedCivsMap = eastl::map<PlayerTypes, bool>;
+
+    struct cityPopulation {
+        Player::ComponentID kCityID;
+        int iWorkers;
+
+        // Linux XP2 RVA 0x28df8a0
+        cityPopulation() = default;
+        // Linux XP2 RVA 0x28e02b0
+        cityPopulation(const cityPopulation&) = default;
+        // Linux XP2 RVA 0x28e0370
+        cityPopulation(cityPopulation&&) = default;
+    };
+    using PopulationArray = ::Types::Vector<cityPopulation,
+        ::Types::LinearAlloc::DefaultInline<cityPopulation, 24u, 51u, 0u>>;
+
+    AffectedPlotArray aAffectedPlotIDs;
+    AffectedCivsMap aAffectedCivIDs;
+    // Linux XP2 RVA 0x28e00b0
+    auto processAffectedPlotsFcn = [&aAffectedPlotIDs](const Map::Plot::Instance* pkPlot) {
+        aAffectedPlotIDs.push_back(pkPlot->GetIndex());
+    };
+    pkMap->IterateNeighbors(kLocation, static_cast<uint>(iDestructiveRange),
+        processAffectedPlotsFcn);
+
+    PopulationArray aAffectedPopulations;
+    AffectedUnitArray aAffectedUnits;
+    AffectedUnitArray aSavedUnits;
+    const TeamTypes eAttackerTeam = pkPlayer.GetTeam();
+    for (uint i = 0; i < aAffectedPlotIDs.size(); ++i) {
+        Map::Plot::Instance* pkPlot = Context::Globals::EditMap()->EditPlot(
+            aAffectedPlotIDs[i]);
+        const PlayerTypes cityOwner = pkPlot->GetOwner();
+        if (cityOwner != PlayerTypes::NO_PLAYER) {
+            aAffectedCivIDs[cityOwner] = true;
+            if (pkPlot->IsCity() && cityOwner != eAttackingPlayer) {
+                const TeamTypes ownerTeam = Context::Globals::GetPlayer(cityOwner).GetTeam();
+                if (eAttackerTeam == TeamTypes::NO_TEAM || ownerTeam == TeamTypes::NO_TEAM ||
+                    ownerTeam != eAttackerTeam)
+                    pkPlayer.EditStats().ChangeWMDCityHits(1);
+            }
+        }
+
+        if (pkMap->GetPlotDistance(kLocation, pkPlot->GetLocation()) <= iDestructiveRange) {
+            const Player::ComponentID& workingCityID =
+                City::CManager::GetAttributes(pkPlot).GetWorkingCity();
+            City::Instance* pkCity = City::CManager::EditCity(workingCityID);
+
+            if (pkCity && weaponDefinition->IsAffectPopulation() &&
+                pkPlot->IsBeingWorked() &&
+                pkCity->GetCitizens().GetPlotWorkerCapacity(pkPlot) > 0) {
+                const int numWorkers = pkCity->GetCitizens().GetPlotWorkers(pkPlot);
+                bool bCityFound = false;
+                for (auto itr = aAffectedPopulations.begin();
+                        itr != aAffectedPopulations.end(); ++itr) {
+                    if (itr->kCityID == pkCity->GetComponentID()) {
+                        itr->iWorkers += numWorkers;
+                        bCityFound = true;
+                        break;
+                    }
+                }
+                if (!bCityFound) {
+                    cityPopulation newCityPopulationStruct;
+                    newCityPopulationStruct.kCityID = pkCity->GetComponentID();
+                    newCityPopulationStruct.iWorkers = numWorkers;
+                    aAffectedPopulations.push_back(newCityPopulationStruct);
+                }
+            }
+
+            if (pkCity && weaponDefinition->IsAffectBuildings()) {
+                ::Types::Vector<BuildingTypes, ::Types::LinearAlloc::Default<1u, 0u>>
+                    kBuildingList;
+                pkCity->GetBuildings().GetBuildingsAtLocation(pkPlot->GetIndex(), kBuildingList);
+                for (BuildingTypes eBuilding : kBuildingList) {
+                    pkCity->EditBuildings().SetPillaged(eBuilding, true, false, eAttackingPlayer);
+                    pkCity->EditBuildQueue().RemoveBuilding(eBuilding);
+                }
+
+                District::Instance* pkDistrict = pkCity->EditDistricts().EditDistrictAt(
+                    pkPlot->GetLocation());
+                if (pkDistrict) {
+                    if (pkDistrict->IsComplete()) {
+                        const auto* pkDistrictDefinition = Definitions::GetDistrictDefinitions().At(
+                            static_cast<uint>(pkDistrict->GetType()));
+                        if (!pkDistrictDefinition->IsInternalOnly()) {
+                            pkCity->EditDistricts().SetPillaged(pkDistrict, true,
+                                eAttackingPlayer, CityTransferTypes::NO_TRANSFER_TYPE);
+                            const int iGarrisonMaxDamage = pkDistrict->GetMaxDamage(
+                                DefenseTypes::DISTRICT_DEFENSE_GARRISON);
+                            if (iGarrisonMaxDamage > 0 && pkDistrict->IsComplete()) {
+                                pkDistrict->SetDamage(DefenseTypes::DISTRICT_DEFENSE_GARRISON,
+                                    iGarrisonMaxDamage);
+                                pkDistrict->SetDamage(DefenseTypes::DISTRICT_DEFENSE_OUTER,
+                                    pkDistrict->GetMaxDamage(DefenseTypes::DISTRICT_DEFENSE_OUTER));
+                            }
+
+                            if (pkDistrict->IsPillaged()) {
+                                const auto& kProjectDefinitions = Definitions::GetProjectDefinitions();
+                                for (auto it = kProjectDefinitions.begin();
+                                        it != kProjectDefinitions.end(); ++it) {
+                                    const auto* pkProject = *it;
+                                    const auto* pkProjectDistrict =
+                                        pkProject->GetPrereqDistrictReference();
+                                    if (pkProjectDistrict) {
+                                        if (pkProjectDistrict->GetCollectionIndex() ==
+                                                static_cast<uint>(pkDistrict->GetType()))
+                                            pkCity->EditBuildQueue().RemoveProject(
+                                                static_cast<ProjectTypes>(pkProject->GetCollectionIndex()));
+                                    } else if (pkDistrict->IsCityCenter()) {
+                                        pkCity->EditBuildQueue().RemoveProject(
+                                            static_cast<ProjectTypes>(pkProject->GetCollectionIndex()));
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    if (pkDistrict->IsCityCenter())
+                        pkCity->EditBuildQueue().RemoveAll();
+                    pkCity->EditBuildQueue().RemoveDistrict(pkDistrict->GetType());
+                    pkCity->EditBuildQueue().CheckActiveProduction();
+                }
+            }
+
+            if (weaponDefinition->IsAffectImprovements() &&
+                pkPlot->GetImprovementType() != ImprovementTypes::NO_IMPROVEMENT) {
+                Context::Globals::EditMap()->GetImprovementBuilder().SetImprovementPillaged(
+                    pkPlot, true, eAttackingPlayer);
+            }
+            if (weaponDefinition->IsAffectRoutes() &&
+                pkPlot->GetRouteType() != RouteTypes::NO_ROUTE) {
+                Context::Globals::EditMap()->GetRouteBuilder().SetRoutePillaged(pkPlot, true);
+            }
+
+            if (weaponDefinition->IsAffectUnits()) {
+                const Map::UnitContainer& kUnitContainer = pkMap->GetUnits();
+                const auto& kPlotUnits = kUnitContainer.GetUnits(pkPlot->GetLocation(), 0u);
+                for (auto itr = kPlotUnits.begin(); itr != kPlotUnits.end(); ++itr)
+                    aAffectedUnits.push_back(*itr);
+
+                const auto& kTradeUnits = kUnitContainer.GetUnits(pkPlot->GetX(),
+                    pkPlot->GetY(), 1u);
+                for (auto itr = kTradeUnits.begin(); itr != kTradeUnits.end(); ++itr)
+                    aAffectedUnits.push_back(*itr);
+
+                const auto& kSpyUnits = kUnitContainer.GetUnits(pkPlot->GetX(),
+                    pkPlot->GetY(), 2u);
+                for (auto itr = kSpyUnits.begin(); itr != kSpyUnits.end(); ++itr) {
+                    const Unit::Instance* pkLoopUnit = Unit::CManager::GetUnit(*itr);
+                    if (pkLoopUnit && pkLoopUnit->GetOwner() != eAttackingPlayer &&
+                        !Game::DiplomaticRelations::Get().IsAllied(
+                            Context::Globals::GetPlayer(pkLoopUnit->GetOwner()).GetID(),
+                            eAttackingPlayer)) {
+                        aAffectedUnits.push_back(*itr);
+                    } else {
+                        aSavedUnits.push_back(*itr);
+                    }
+                }
+
+                const auto& kReligiousUnits = kUnitContainer.GetUnits(pkPlot->GetX(),
+                    pkPlot->GetY(), 3u);
+                for (auto itr = kReligiousUnits.begin(); itr != kReligiousUnits.end(); ++itr)
+                    aAffectedUnits.push_back(*itr);
+            }
+        }
+
+        Game::Fallout::Manager::GetInstance().AddFallout(pkPlot->GetIndex(),
+            weaponDefinition->GetFalloutDuration());
+    }
+
+    for (auto itr = aAffectedPopulations.begin(); itr != aAffectedPopulations.end(); ++itr) {
+        City::Instance* pkCity = City::CManager::EditCity(itr->kCityID);
+        if (pkCity) pkCity->ChangePopulation(-itr->iWorkers);
+    }
+
+    Unit::Manager& kUnitManager = Unit::Manager::Edit();
+    for (auto itr = aAffectedUnits.begin(); itr != aAffectedUnits.end(); ++itr) {
+        Unit::Instance* pkLoopUnit = Unit::CManager::EditUnit(*itr);
+        if (!pkLoopUnit) continue;
+
+        int iDamageToUnit = Context::Globals::GetParameters()->COMBAT_MAX_HIT_POINTS();
+        const int iBlastResistPercent = pkLoopUnit->GetCombatModifiers().GetWMDBlastResistance();
+        if (iBlastResistPercent > 0) {
+            const FixedPoint kBlastResistance(static_cast<float>(iBlastResistPercent) * 0.01f);
+            const FixedPoint kMaximumHitPoints(iDamageToUnit);
+            iDamageToUnit -= (kBlastResistance * kMaximumHitPoints).AsInt();
+        }
+        kUnitManager.ChangeDamage(pkLoopUnit, iDamageToUnit, eAttackingPlayer);
+        if (pkLoopUnit->IsDead()) {
+            Reporting::Event::Send(Reporting::Event::Type(0x754cbd1bu),
+                pkLoopUnit->GetComponentID());
+        }
+        if (pkLoopUnit->GetOwner() != PlayerTypes::NO_PLAYER && pkLoopUnit->IsCombat())
+            aAffectedCivIDs[pkLoopUnit->GetOwner()] = true;
+    }
+
+    for (auto itr = aSavedUnits.begin(); itr != aSavedUnits.end(); ++itr) {
+        Unit::Instance* pkLoopUnit = Unit::CManager::EditUnit(*itr);
+        if (!pkLoopUnit) continue;
+        Player::Instance& kSpyPlayer = Context::Globals::GetPlayer(pkLoopUnit->GetOwner());
+        if (pkLoopUnit->GetEspionage().GetOperation() != UnitOperationTypes::NO_OPERATION)
+            Rules::Espionage::Get().AbortMission(pkLoopUnit->GetEspionage().GetOperation(),
+                pkLoopUnit);
+        const int iReturnTurn = Context::Globals::GetGame()->GetCurrentGameTurn() + 1;
+        const PlotCoord kCapitalLocation = kSpyPlayer.GetCities().GetCapitalCity()->GetLocation();
+        kSpyPlayer.EditEspionage().MoveSpyOffMap(pkLoopUnit, iReturnTurn, kCapitalLocation);
+    }
+
+    Context::Globals::GetGame()->GetSignals().OnNuclearWeaponDetonated.Dispatch(
+        &pkPlayer, kLocation, eWMD);
+    Reporting::Event::Send(Reporting::Event::Type(0x9cc603a8u), kLocation,
+        static_cast<int>(eAttackingPlayer), static_cast<int>(eWMD));
+
+    for (auto itr = aAffectedCivIDs.begin(); itr != aAffectedCivIDs.end(); ++itr) {
+        if (!itr->second || itr->first == PlayerTypes::NO_PLAYER ||
+            itr->first == pkPlayer.GetID())
+            continue;
+        if (pkPlayer.GetDiplomacy().CanDeclareWarOn(itr->first, WarTypes::SURPRISE_WAR,
+                false, false, -1, nullptr)) {
+            pkPlayer.EditDiplomacy().DeclareWarOn(itr->first, WarTypes::SURPRISE_WAR,
+                false, false, false);
+        }
+    }
+
+    return true;
 }
 
 // Linux XP2 RVA 0x28dd7e0
