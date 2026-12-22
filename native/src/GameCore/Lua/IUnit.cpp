@@ -1,6 +1,7 @@
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Lua/IUnit.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Context/ScriptSystem.inl"
 #include "GameCore/Formation/Instance.hpp"
 #include "GameCore/Game/HeroesManager.hpp"
 #include "GameCore/Lua/IUnitAbility.hpp"
@@ -8,6 +9,7 @@
 #include "GameCore/Lua/IUnitGreatPerson.hpp"
 #include "GameCore/Lua/IUnitReligion.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Unit/Instance.inl"
 #include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Unit/Operations/Fortify.hpp"
@@ -27,6 +29,8 @@
 #include "GameCore/ObjectPairing/Manager.hpp"
 #include "GameCore/Types/Functions.hpp"
 #include "GameCore/Unit/Operations/Node.hpp"
+#include "GameCore/Unit/Operations/Manager.hpp"
+#include "GameCore/Interfaces/IScriptSystem1.hpp"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definitions/GetUnitDefinitions.hpp"
@@ -459,6 +463,40 @@ int32 IUnit::lGetFormationID(lua_State* L) {
     return 1;
 }
 
+// Linux XP2 RVA 0x2ce27f0
+int32 IUnit::lGetFormationUnits(lua_State* L) {
+    auto* formation = GetInstance(L, 1, true)->GetFormation();
+    if (!formation) return 0;
+
+    lua_createtable(L, formation->GetUnits().size(), 0);
+    const auto& units = formation->GetUnits();
+    int index = 1;
+    for (const auto unitID : units) {
+        const Player::UnitID id(formation->GetOwner(), unitID);
+        if (auto* unit = Unit::CManager::EditUnit(id)) {
+            Push(L, unit);
+            lua_rawseti(L, -2, index++);
+        }
+    }
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ce2910
+int32 IUnit::lGetFormationUnitIDs(lua_State* L) {
+    auto* formation = GetInstance(L, 1, true)->GetFormation();
+    if (!formation) return 0;
+
+    lua_createtable(L, formation->GetUnits().size(), 0);
+    const auto& units = formation->GetUnits();
+    int index = 1;
+    for (const auto unitID : units) {
+        const Player::UnitID id(formation->GetOwner(), unitID);
+        ::Lua::Details::Push(L, id);
+        lua_rawseti(L, -2, index++);
+    }
+    return 1;
+}
+
 // Linux XP2 RVA 0x2ce1e50
 int32 IUnit::lChangeDamage(lua_State* L) {
     GetInstance(L, 1, true)->ChangeDamage(lua_tointeger(L, 2));
@@ -544,6 +582,15 @@ int32 IUnit::lGetProperty(lua_State* L) {
     return Utility::GetProperty(L, 2, GetInstance(L, 1, true)->GetDynamicProperties());
 }
 
+// Linux XP2 RVA 0x2ce2ad0
+int32 IUnit::lGetProperties(lua_State* L) {
+    auto* unit = GetInstance(L, 1, true);
+    auto& properties = unit->EditDynamicProperties();
+    auto* scriptSystem = Context::Globals::GetScriptSystem();
+    scriptSystem->PushDataVariantMap(L, properties, true);
+    return 1;
+}
+
 // Linux XP2 RVA 0x2ce20b0
 int32 IUnit::lGetExperience(lua_State* L) {
     IUnitExperience::Push(L, &GetInstance(L, 1, true)->EditExperience());
@@ -557,12 +604,64 @@ int32 IUnit::lGetOperationType(lua_State* L) {
     return 1;
 }
 
+// Linux XP2 RVA 0x2ce2c00
+int32 IUnit::lGetOperationParameter(lua_State* L) {
+    auto* unit = GetInstance(L, 1, true);
+    if (lua_gettop(L) < 2) return 0;
+
+    const int key = Utility::GetNumberOrHash(L, 2);
+    const auto& queue = unit->GetOperationQueue();
+    if (!queue.GetSize()) return 0;
+
+    const auto& operations = Unit::Operations::Manager::Get();
+    const auto* handler = operations.GetHandler(queue.Front()->eOperation);
+    if (!handler) return 0;
+
+    switch (key) {
+    case 0x2e3e9c6c: {
+        const auto* plot = handler->GetTargetPlot(unit, *queue.Front());
+        if (!plot) return 0;
+        lua_pushinteger(L, plot->GetX());
+        lua_pushinteger(L, plot->GetY());
+        return 2;
+    }
+    case 0x513d5f37:
+    case 0x0b7da8da:
+        lua_pushinteger(L, Types::GetHash(queue.Front()->eOperation));
+        break;
+    case 0x7d835547:
+        lua_pushinteger(L, int(queue.Front()->eDirective));
+        break;
+    case int(0xa783eab4u):
+        lua_pushinteger(L, queue.Front()->iPushTurn);
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
+
 // Linux XP2 RVA 0x2ce2d70
 int32 IUnit::lGetParentID(lua_State* L) {
     auto* unit = GetInstance(L, 1, true);
     const auto parent = ObjectPairing::Manager::GetInstance().GetParent(unit->GetComponentID());
     if (!parent.IsValid()) return 0;
     ::Lua::Details::Push(L, parent);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ce2e00
+int32 IUnit::lGetChildIDs(lua_State* L) {
+    auto* unit = GetInstance(L, 1, true);
+    const auto& children = ObjectPairing::Manager::GetInstance().GetChildren(unit->GetComponentID());
+    if (children.empty()) return 0;
+
+    lua_createtable(L, children.size(), 0);
+    int index = 1;
+    for (auto child = children.begin(); child != children.end(); ++child) {
+        ::Lua::Details::Push(L, *child);
+        lua_rawseti(L, -2, index++);
+    }
     return 1;
 }
 
