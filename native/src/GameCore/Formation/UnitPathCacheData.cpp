@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/Formation/UnitPathCacheData.hpp"
 
 // Linux XP2 RVA 0x294acf0
@@ -47,3 +48,34 @@ int GameCore::Formation::UnitPathCacheData::GetLastMovementTurns() const { retur
 
 // Linux XP2 RVA 0x294aca0
 const GameCore::Map::Plot::Instance * GameCore::Formation::UnitPathCacheData::GetFinalDestination() { return m_pkFinalDestination; }
+
+// Linux XP2 RVA 0x294a990
+GameCore::FixedPoint GameCore::Formation::UnitPathCacheData::GetLastMovementRemaining() const {
+    return m_xLastMovementRemaining;
+}
+
+// Linux XP2 RVA 0x294a9b0
+GameCore::FixedPoint GameCore::Formation::UnitPathCacheData::GetLastMovementExitCost() const {
+    return m_xLastMovementExitCost;
+}
+
+// Linux XP2 RVA 0x294ac40
+const GameCore::Map::Player::Visibility::Instance &
+GameCore::Formation::UnitPathCacheData::GetPlayerVisibility() const {
+    return *m_pkPlayerVisibility;
+}
+
+// Linux XP2 RVA 0x294ac80
+GameCore::FixedPoint GameCore::Formation::UnitPathCacheData::GetStartingMovementRemaining() const {
+    return m_xStartingMovementRemaining;
+}
+
+// Linux XP2 RVA 0x294acb0
+int GameCore::Formation::UnitPathCacheData::GetBaseMoves(GameCore::DomainTypes eDomain) const {
+    return m_aBaseMoves[static_cast<int>(eDomain)];
+}
+
+// Linux XP2 RVA 0x294acd0
+GameCore::FixedPoint GameCore::Formation::UnitPathCacheData::GetLastMovementCost() const {
+    return m_xLastMovementCost;
+}
