@@ -18,6 +18,8 @@ def infer_access(records, problems):
     # callers of GetData pass the DataTypes enumerator CITY_ID (zero).
     for name, witness in (
             ("Hex::DynamicHexGrid::DATA_T", "Hex::InitializeHexGridData"),
+            ("GameCore::Messages::CivicsCommand::CivicsCommandType",
+             "GameCore::Cache::Player::Culture request methods 0x27ca9b5, 0x27caa2b, 0x27caaac, 0x27cad5a"),
             ("GameCore::Game::GreatPeople::TimelineEntry",
              "Serialization::operator<< 0x29cdd50, Serialization::operator>> 0x29cddc0"),
             ("GameCore::Emergency::Instance::DataTypes", "GameEffects::Objects::Emergency::GetCity 0x23eb3ee")):
@@ -335,7 +337,9 @@ def _render(record, records, problems, parents, anonymous):
         "GameCore::Map::Player::Visibility::Instance::Layer": [
             ("Instance", "0x2bbb780, 0x2bc54a0"),
             ("GameCore::Cache::Map::Player::Visibility::Instance", "0x27f4b68")],
+        "GameCore::Player::Culture": [("GameCore::Cache::Player::Culture", "0x27ca1f0")],
         "GameCore::Map::Plot::Instance": [
+            ("GameCore::Map::Area::Builder", "0x2cec02e, 0x2cec178, 0x2cec320"),
             ("GameCore::Map::Terrain::Builder", "0x2d16d50"),
             ("GameCore::Map::Landmass::Builder", "0x2cee7e8, 0x2cee925, 0x2ceea4f"),
             ("GameCore::Map::CityPlots", "0x2a41bb0, 0x2a41c30"),

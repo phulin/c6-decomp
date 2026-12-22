@@ -23,6 +23,19 @@ class RenderTest(unittest.TestCase):
     def draw(self, root, *children):
         return render(root, {r["name"]: r for r in (root, *children)}, self.problems)
 
+    def test_area_builder_can_assign_plot_area(self):
+        body = self.draw(record("GameCore::Map::Plot::Instance"))
+        self.assertIn("friend class GameCore::Map::Area::Builder;", body)
+        self.assertNotIn("Area::Builder", self.draw(record("Other::Plot::Instance")))
+
+    def test_culture_cache_access_and_civics_command_type(self):
+        self.assertIn("friend class GameCore::Cache::Player::Culture;",
+                      self.draw(record("GameCore::Player::Culture")))
+        command = record("GameCore::Messages::CivicsCommand",
+                         member("enum", "CivicsCommandType", "enum CivicsCommandType { ENACT_POLICY };", "private"))
+        infer_access([command], self.problems)
+        self.assertEqual(command["members"][0]["access"], "public")
+
     def test_manager_access_to_registration_slot(self):
         for owner in ("City::Commands", "City::Operations", "Unit::Commands"):
             body = self.draw(record(f"GameCore::{owner}::BaseHandler"))
