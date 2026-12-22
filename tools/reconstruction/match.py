@@ -258,6 +258,38 @@ def candidate_aliases(args, image, groups, objects, profile, linked):
     return verified
 
 
+def needs_unsplit(obj, result):
+    return (short_tail_jump(result) or obj.needs_common_text
+            or (result.status == "unresolved" and any(
+                label.startswith("reloc 2 .text.") for label in result.unresolved.values())))
+
+
+def plan_comparisons(args, groups, compiled, image, aliases, profile):
+    """Batch common-section builds while preserving per-file comparison order."""
+    ready = {}
+    sources = []
+    if not args.all or args.calibrate or args.object:
+        return ready, {}
+    for source, group in groups.items():
+        obj = compiled[source]
+        for row in group:
+            rva = int(row["rva"], 16)
+            try:
+                original, candidate = identify(image, obj, rva, row["linkage"])
+            except ValueError:
+                continue  # Report missing definitions in the normal output pass.
+            obj.needs_common_text = False
+            result = compare(image, original, obj, candidate, aliases)
+            if needs_unsplit(obj, result):
+                # The first such call can provide new evidence for later
+                # methods in this file, so leave the rest for the output pass.
+                sources.append(source)
+                break
+            ready[source, rva] = result
+    paths = build(args, sources, [profile], common_text=True) if sources else {}
+    return ready, paths
+
+
 def run(args):
     rows = select(args)
     groups = defaultdict(list)
@@ -296,6 +328,7 @@ def run(args):
         aliases = linked.copy()
         if not args.object:
             aliases.update(candidate_aliases(args, image, groups, compiled, profile, linked))
+        ready, common_paths = plan_comparisons(args, groups, compiled, image, aliases, profile)
         for source, group in groups.items():
             obj = compiled[source]
             common = None
@@ -314,15 +347,15 @@ def run(args):
                     matched = False
                     continue
                 obj.needs_common_text = False
-                c = compare(image, xp2, obj, sym, aliases)
+                c = ready.pop((source, rva), None)
+                if c is None:
+                    c = compare(image, xp2, obj, sym, aliases)
                 # The assembler can only shorten local jumps when both ends
                 # are in the same section. Recompile once per affected file.
                 unsplit = False
-                if (not args.object and not args.calibrate and
-                        (short_tail_jump(c) or obj.needs_common_text or (c.status == "unresolved" and any(
-                            label.startswith("reloc 2 .text.") for label in c.unresolved.values())))):
+                if not args.object and not args.calibrate and needs_unsplit(obj, c):
                     if common is None:
-                        paths = build(args, [source], [profile], common_text=True)
+                        paths = common_paths if args.all else build(args, [source], [profile], common_text=True)
                         obj.common_text = Object(paths[profile, source])
                         common = verified_text(image, obj.common_text, aliases)
                     if short_tail_jump(c):
