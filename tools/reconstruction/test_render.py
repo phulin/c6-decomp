@@ -27,6 +27,9 @@ class RenderTest(unittest.TestCase):
         self.assertIn("friend class GameCore::Cache::Game::Eras;",
                       self.draw(record("GameCore::Game::Eras")))
 
+    def test_deal_manager_assigns_players_and_id(self):
+        self.assertIn("friend class Manager;", self.draw(record("GameCore::Diplomacy::Deal::Instance")))
+
     def test_make_trade_route_edits_graph(self):
         self.assertIn("friend class GameCore::Unit::Operations::MakeTradeRoute;",
                       self.draw(record("GameCore::Trade::Manager")))
