@@ -40,6 +40,10 @@ class RenderTest(unittest.TestCase):
     def test_context_sets_global_configuration(self):
         self.assertIn("friend class Instance;", self.draw(record("GameCore::Context::Globals")))
 
+    def test_turn_manager_selects_city_destroy_directive(self):
+        self.assertIn("friend class GameCore::Player::TurnManager;",
+                      self.draw(record("GameCore::City::Commands::Destroy")))
+
     def test_city_placement_edits_tracked_location(self):
         self.assertIn("friend class Placement;", self.draw(record("GameCore::City::IInstance")))
 
