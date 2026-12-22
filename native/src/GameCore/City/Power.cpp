@@ -1,4 +1,4 @@
-#include "GameCore/City/Power.hpp"
+#include "GameCore/City/Power.inl"
 #include "GameCore/ParentPtr.inl"
 
 namespace GameCore::City {
@@ -70,8 +70,9 @@ void Power::DoTurnActivate() {
 
 // Linux XP2 RVA 0x28bec90
 GameCore::FixedPoint Power::GetFreePower() const {
+    const int iModifier = GetModifiedFreePower();
     const GameCore::FixedPoint & xFreePower = m_xFreePower;
-    if (GetModifiedFreePower() > 0) {
+    if (iModifier > 0) {
         GameCore::FixedPoint xPercentage(GetModifiedFreePower() + 100);
         return xFreePower.ScaleByPercentage(xPercentage, nullptr);
     }
@@ -91,11 +92,6 @@ GameCore::FixedPoint Power::GetMissingPower() const {
 // Linux XP2 RVA 0x271d3a0
 const GameCore::City::FreePowerSourceList & Power::GetFreePowerSources() const {
     return m_vFreePowerSources;
-}
-
-// Linux XP2 RVA 0x28c0140
-int Power::GetModifiedFreePower() const {
-    return m_iModifiedFreePower;
 }
 
 // Linux XP2 RVA 0x28bf090
