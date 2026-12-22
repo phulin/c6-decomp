@@ -328,7 +328,10 @@ def _render(record, records, problems, parents, anonymous):
     friends = {
         # The managers call the protected registration slot on a BaseHandler*.
         "GameCore::City::Commands::BaseHandler": [("Manager", "0x281b462")],
-        "GameCore::City::Commands::Destroy": [("GameCore::Player::TurnManager", "0x2ba12b2, 0x2ba12c3")],
+        "GameCore::City::Commands::Destroy": [
+            ("GameCore::Player::TurnManager", "0x2ba12b2, 0x2ba12c3"),
+            ("GameCore::Player::Cities", "0x2a5b3c6"),
+        ],
         "GameCore::Unit::Commands::BaseHandler": [("Manager", "0x2d8bcb2")],
         "GameCore::City::Operations::BaseHandler": [("Manager", "0x2823192")],
         "GameCore::Context::Globals": [("Instance", "0x290c410, 0x290c417")],
