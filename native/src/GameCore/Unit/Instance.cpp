@@ -622,10 +622,11 @@ void Instance::SetMilitaryFormation(GameCore::MilitaryFormationTypes eMilitaryFo
 // Linux XP2 RVA 0x2c273d0
 bool Instance::CanBeLevied(GameCore::PlayerTypes subjectPlayer) const {
     bool bCanBeLevied = false;
-    if (GetOriginalOwner() == subjectPlayer && !IsDelayedDeath()) {
-        bCanBeLevied = true;
-        if (!IsCombat()) {
-            bCanBeLevied = GetFormationClass() == static_cast<GameCore::FormationClassTypes>(1);
+    if (GetOriginalOwner() == subjectPlayer) {
+        if (!IsDelayedDeath()) {
+            bCanBeLevied = IsCombat();
+            if (!bCanBeLevied)
+                bCanBeLevied = GetFormationClass() == static_cast<GameCore::FormationClassTypes>(1);
         }
     }
     return bCanBeLevied;
@@ -719,7 +720,7 @@ bool Instance::ChangeMovesRemaining(GameCore::FixedPoint xDelta) {
         if (m_xMovesRemaining.get() == GameCore::FixedPoint(0)) {
             Reporting::Event::Send(Reporting::Event::Type(0xe992f3cdu), GetComponentID());
         }
-        if (EditFormation()) EditFormation()->SyncMovesRemaining();
+        if (auto* formation = EditFormation()) formation->SyncMovesRemaining();
         return true;
     }
     return false;
@@ -836,27 +837,28 @@ int Instance::GetMaxMoves() const {
 
 // Linux XP2 RVA 0x2c27990
 int Instance::GetBaseMoves(GameCore::DomainTypes eMovementDomain) const {
-    const GameCore::Definition::Unit*const pUnitInfo = GetDefinition();
+    const GameCore::Definition::Unit*const pkDefinition = GetDefinition();
     int iMovement = 0;
-    if (!pUnitInfo) return iMovement;
+    if (!pkDefinition) return iMovement;
     const GameCore::DomainTypes eUnitsBaseDomain = GetDomain();
+    const bool bNoMovementDomain = eMovementDomain == static_cast<GameCore::DomainTypes>(-1);
     if (eMovementDomain != static_cast<GameCore::DomainTypes>(0)) {
-        const bool bNoMovementDomain = eMovementDomain == static_cast<GameCore::DomainTypes>(-1);
         if (bNoMovementDomain && eUnitsBaseDomain != GameCore::DomainTypes::DOMAIN_AIR && IsEmbarked()) {
             goto embarked;
         }
-        if (eUnitsBaseDomain == eMovementDomain || bNoMovementDomain ||
-            eUnitsBaseDomain == GameCore::DomainTypes::DOMAIN_HOVER ||
-            eUnitsBaseDomain == GameCore::DomainTypes::DOMAIN_AIR) return pUnitInfo->GetBaseMoves();
+        if (eUnitsBaseDomain == eMovementDomain) return pkDefinition->GetBaseMoves();
+        if (bNoMovementDomain) return pkDefinition->GetBaseMoves();
+        if (eUnitsBaseDomain == GameCore::DomainTypes::DOMAIN_HOVER ||
+            eUnitsBaseDomain == GameCore::DomainTypes::DOMAIN_AIR) return pkDefinition->GetBaseMoves();
         return iMovement;
     } else {
         if (CanEmbark()) goto embarked;
         if (eUnitsBaseDomain != eMovementDomain) return iMovement;
     }
-    return pUnitInfo->GetBaseMoves();
+    return pkDefinition->GetBaseMoves();
 
 embarked:
-    if (GetCombatModifiers().CanFightWhileEmbarked()) return pUnitInfo->GetBaseMoves();
+    if (GetCombatModifiers().CanFightWhileEmbarked()) return pkDefinition->GetBaseMoves();
     const int iEmbarkedMovement = Context::Globals::GetParameters()->MOVEMENT_WHILE_EMBARKED_BASE();
     const auto& kPlayer = Context::Globals::GetPlayer(GetOwner());
     return iEmbarkedMovement + kPlayer.GetUnits().GetEmbarkedMovementModifier();
@@ -908,9 +910,11 @@ bool Instance::IsFormationMemberReadyToMove(const GameCore::Unit::Instance* comp
     if (!compUnit->CanMove()) return false;
     if (compUnit->HasPendingOperations()) return false;
     if (static_cast<int>(compUnit->GetActivityType()) != 0x6b25012e) return false;
-    if (static_cast<int>(compUnit->GetAutomateType()) != -1) return false;
-    if (compUnit->IsBusy()) return false;
-    return true;
+    if (static_cast<int>(compUnit->GetAutomateType()) == -1) {
+        if (compUnit->IsBusy()) return false;
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2c280f0
@@ -928,10 +932,9 @@ bool Instance::HasAdjacentMove() const {
         const GameCore::Map::Instance* map = Context::Globals::GetMap();
         const auto* pkAdjacentPlot = map->GetAdjacentPlot(GetLocation(), static_cast<GameCore::DirectionTypes>(i));
         if (!pkAdjacentPlot) continue;
-        const GameCore::PlotCoord location = pkAdjacentPlot->GetLocation();
-        if (!location.IsValid()) continue;
-        GameCore::PlotCoord output;
-        if (GameCore::Unit::Placement::IsValidLocation(this, location, 1, &output, INT_MAX, {}) != 1) continue;
+        if (!pkAdjacentPlot->GetLocation().IsValid()) continue;
+        if (GameCore::Unit::Placement::IsValidLocation(
+                this, pkAdjacentPlot->GetLocation(), 1, nullptr, INT_MAX, {}) != 1) continue;
         if (!HasMoved() || pkAdjacentPlot->GetMovementCost() <= xMovesRemaining.AsInt()) return true;
     }
     return false;
@@ -941,13 +944,13 @@ bool Instance::HasAdjacentMove() const {
 bool Instance::IsReadyToMove() const {
     if (!IsFormationMemberReadyToMove(this)) return false;
     if (GetFormationUnitCount() < 2) return true;
-    const GameCore::Formation::Instance*const pkFormation = GetFormation();
+    const GameCore::Formation::Instance* pkFormation = GetFormation();
     const GameCore::Player::Units& pkUnits = Context::Globals::GetPlayer(pkFormation->GetOwner()).GetUnits();
     const uint formationID = GetID();
     for (uint i = 0; i < pkFormation->GetUnitCount(); ++i) {
         const uint unitID = pkFormation->GetUnitID(i);
         if (unitID == formationID) continue;
-        const GameCore::Unit::Instance* formationUnit = pkUnits.Find(unitID);
+        GameCore::Unit::Instance* formationUnit = pkUnits.Find(unitID);
         if (formationUnit && !IsFormationMemberReadyToMove(formationUnit)) return false;
     }
     return true;
@@ -1187,7 +1190,8 @@ int Instance::GetEraStrengthModifier() const {
     const GameCore::EraTypes eEra = Context::Globals::GetPlayer(GetOwner()).GetEra();
     if (eEra == static_cast<GameCore::EraTypes>(-1)) return 0;
     const auto* pEraInfo = Definitions::GetEraDefinitions().At(static_cast<uint>(eEra));
-    return pEraInfo->GetChronologyIndex() * m_iEraStrengthModifier.get();
+    const int iEraModifier = m_iEraStrengthModifier.get();
+    return pEraInfo->GetChronologyIndex() * iEraModifier;
 }
 
 // Linux XP2 RVA 0x2c285d0
@@ -1196,13 +1200,14 @@ int Instance::GetCombat(bool bIgnoreEmbarked) const {
     const GameCore::Definition::Unit* pkDefinition = GetDefinition();
     int iCombatStrength = pkDefinition ? pkDefinition->GetCombat() : 0;
     if (pkDefinition && pkDefinition->IsUseMaxMeleeTrainedStrength()) {
-        const int iMaxMeleeStrength = kPlayer.GetStats().GetMaxMeleeStrengthTrained();
-        if (iMaxMeleeStrength > iCombatStrength) iCombatStrength = iMaxMeleeStrength;
+        if (Context::Globals::GetPlayer(GetOwner()).GetStats().GetMaxMeleeStrengthTrained() > iCombatStrength) {
+            iCombatStrength = Context::Globals::GetPlayer(GetOwner()).GetStats().GetMaxMeleeStrengthTrained();
+        }
     }
     if (!bIgnoreEmbarked && IsEmbarked() && !GetCombatModifiers().CanFightWhileEmbarked() &&
         GetFormationClass() != static_cast<GameCore::FormationClassTypes>(2) &&
         GetFormationClass() != static_cast<GameCore::FormationClassTypes>(1) && !GetHero().IsHero()) {
-        const GameCore::EraTypes ePlayerEra = kPlayer.GetEra();
+        const GameCore::EraTypes ePlayerEra = Context::Globals::GetPlayer(GetOwner()).GetEra();
         if (ePlayerEra != static_cast<GameCore::EraTypes>(-1)) {
             iCombatStrength = Definitions::GetEraDefinitions().At(static_cast<uint>(ePlayerEra))->GetEmbarkedUnitStrength();
         }
@@ -1211,19 +1216,19 @@ int Instance::GetCombat(bool bIgnoreEmbarked) const {
     if (iModifier < 0) iModifier = 0;
     iCombatStrength += iModifier;
     if (iCombatStrength > 0) {
-        const GameCore::MilitaryFormationTypes eMilitaryFormation = GetMilitaryFormation();
         bool bCorps = false;
         int iFormationModifier = 0;
-        if (eMilitaryFormation == static_cast<GameCore::MilitaryFormationTypes>(1)) {
+        if (GetMilitaryFormation() == static_cast<GameCore::MilitaryFormationTypes>(1)) {
             iFormationModifier = Context::Globals::GetParameters()->COMBAT_CORPS_STRENGTH_MODIFIER();
             bCorps = true;
-        } else if (eMilitaryFormation == static_cast<GameCore::MilitaryFormationTypes>(2)) {
+        } else if (GetMilitaryFormation() == static_cast<GameCore::MilitaryFormationTypes>(2)) {
             iFormationModifier = Context::Globals::GetParameters()->COMBAT_ARMY_STRENGTH_MODIFIER();
         } else {
             return iCombatStrength;
         }
-        const bool bLand = GetDomain() != static_cast<GameCore::DomainTypes>(0);
-        iCombatStrength += iFormationModifier + kPlayer.GetUnits().GetModifiedArmyCorpsStrength(bLand, bCorps);
+        iCombatStrength += iFormationModifier +
+                           kPlayer.GetUnits().GetModifiedArmyCorpsStrength(
+                               GetDomain() != static_cast<GameCore::DomainTypes>(0), bCorps);
         if (iCombatStrength > 0) iCombatStrength += GetEraStrengthModifier();
     }
     return iCombatStrength;
@@ -1238,19 +1243,19 @@ int Instance::GetRangedCombat() const {
     if (iModifier < 0) iModifier = 0;
     iRangedStrength += iModifier;
     if (iRangedStrength > 0) {
-        const GameCore::MilitaryFormationTypes eMilitaryFormation = GetMilitaryFormation();
         bool bCorps = false;
         int iFormationModifier = 0;
-        if (eMilitaryFormation == static_cast<GameCore::MilitaryFormationTypes>(1)) {
+        if (GetMilitaryFormation() == static_cast<GameCore::MilitaryFormationTypes>(1)) {
             iFormationModifier = Context::Globals::GetParameters()->COMBAT_CORPS_STRENGTH_MODIFIER();
             bCorps = true;
-        } else if (eMilitaryFormation == static_cast<GameCore::MilitaryFormationTypes>(2)) {
+        } else if (GetMilitaryFormation() == static_cast<GameCore::MilitaryFormationTypes>(2)) {
             iFormationModifier = Context::Globals::GetParameters()->COMBAT_ARMY_STRENGTH_MODIFIER();
         } else {
             return iRangedStrength;
         }
-        const bool bLand = GetDomain() != static_cast<GameCore::DomainTypes>(0);
-        iRangedStrength += iFormationModifier + kPlayer.GetUnits().GetModifiedArmyCorpsStrength(bLand, bCorps);
+        iRangedStrength += iFormationModifier +
+                           kPlayer.GetUnits().GetModifiedArmyCorpsStrength(
+                               GetDomain() != static_cast<GameCore::DomainTypes>(0), bCorps);
         if (iRangedStrength > 0) iRangedStrength += GetEraStrengthModifier();
     }
     return iRangedStrength;
@@ -1264,11 +1269,10 @@ int Instance::GetBombardCombat() const {
     if (iModifier < 0) iModifier = 0;
     iBombardStrength += iModifier;
     if (iBombardStrength > 0) {
-        const GameCore::MilitaryFormationTypes eMilitaryFormation = GetMilitaryFormation();
-        if (eMilitaryFormation == static_cast<GameCore::MilitaryFormationTypes>(1)) {
+        if (GetMilitaryFormation() == static_cast<GameCore::MilitaryFormationTypes>(1)) {
             iBombardStrength += Context::Globals::GetParameters()->COMBAT_CORPS_STRENGTH_MODIFIER();
             if (iBombardStrength > 0) iBombardStrength += GetEraStrengthModifier();
-        } else if (eMilitaryFormation == static_cast<GameCore::MilitaryFormationTypes>(2)) {
+        } else if (GetMilitaryFormation() == static_cast<GameCore::MilitaryFormationTypes>(2)) {
             iBombardStrength += Context::Globals::GetParameters()->COMBAT_ARMY_STRENGTH_MODIFIER();
             if (iBombardStrength > 0) iBombardStrength += GetEraStrengthModifier();
         }
@@ -1282,10 +1286,9 @@ int Instance::GetAntiAirCombat() const {
     int iAntiAirStrength = pkDefinition ? pkDefinition->GetAntiAirCombat() : 0;
     int iFormationModifier = 0;
     if (iAntiAirStrength > 0) {
-        const GameCore::MilitaryFormationTypes eMilitaryFormation = GetMilitaryFormation();
-        if (eMilitaryFormation == static_cast<GameCore::MilitaryFormationTypes>(1)) {
+        if (GetMilitaryFormation() == static_cast<GameCore::MilitaryFormationTypes>(1)) {
             iFormationModifier = Context::Globals::GetParameters()->COMBAT_CORPS_ANTIAIR_STRENGTH_MODIFIER();
-        } else if (eMilitaryFormation == static_cast<GameCore::MilitaryFormationTypes>(2)) {
+        } else if (GetMilitaryFormation() == static_cast<GameCore::MilitaryFormationTypes>(2)) {
             iFormationModifier = Context::Globals::GetParameters()->COMBAT_ARMY_ANTIAIR_STRENGTH_MODIFIER();
         }
     }
@@ -1522,27 +1525,35 @@ void Instance::AddInitialAbilities() {
 
 // Linux XP2 RVA 0x2c29410
 bool Instance::ChangeAbilityCount(UnitAbilityTypes eAbility, int iDelta) {
-    const int size = static_cast<int>(m_aiAbilitiesPossessed.get().size());
+    const int iSize = static_cast<int>(m_aiAbilitiesPossessed.get().size());
     const auto ability = Types::GetIndex(eAbility);
-    const int index = static_cast<int>(ability);
-    if (index >= size) return false;
+    const int iIndex = static_cast<int>(ability);
+    if (iIndex >= iSize) return false;
     if (!iDelta) return false;
-    if (index == -1) return false;
-    const int previous = m_aiAbilitiesPossessed.get()[index];
-    const bool earned = iDelta > 0 && previous == 0;
-    if (earned && !CanHaveAbility(ability)) return false;
-    const int count = std::max(0, previous + iDelta);
-    const bool revoked = previous > 0 && previous + iDelta <= 0;
-    m_aiAbilitiesPossessed.edit()[index] = count;
-    if (revoked) {
-        if (auto* game = Context::Globals::GetGame()) {
-            game->GetSignals().OnUnitAbilityRevoked.Dispatch(this, ability);
-            Reporting::Event::Send(Reporting::Event::Type(0x7274f04bu), GetComponentID(), index);
+    if (iIndex == -1) return false;
+    int iCount = m_aiAbilitiesPossessed.get()[iIndex];
+    bool bGainingAbility = false;
+    bool bLosingAbility = false;
+    if (iDelta > 0 && iCount == 0) {
+        bGainingAbility = true;
+        if (!CanHaveAbility(ability)) return false;
+    } else {
+        bLosingAbility = iCount > 0 && iCount + iDelta <= 0;
+    }
+    iCount += iDelta;
+    if (iCount < 0) iCount = 0;
+    m_aiAbilitiesPossessed.edit()[iIndex] = iCount;
+    if (bLosingAbility) {
+        if (auto* pGame = Context::Globals::GetGame()) {
+            auto& abilityRevokedEvent = pGame->GetSignals().OnUnitAbilityRevoked;
+            abilityRevokedEvent.Dispatch(this, ability);
+            Reporting::Event::Send(Reporting::Event::Type(0x7274f04bu), GetComponentID(), iIndex);
         }
-    } else if (earned) {
-        if (auto* game = Context::Globals::GetGame()) {
-            game->GetSignals().OnUnitAbilityEarned.Dispatch(this, ability);
-            Reporting::Event::Send(Reporting::Event::Type(0xa96df790u), GetComponentID(), index);
+    } else if (bGainingAbility) {
+        if (auto* pGame = Context::Globals::GetGame()) {
+            auto& abilityEarnedEvent = pGame->GetSignals().OnUnitAbilityEarned;
+            abilityEarnedEvent.Dispatch(this, ability);
+            Reporting::Event::Send(Reporting::Event::Type(0xa96df790u), GetComponentID(), iIndex);
         }
     }
     return true;
@@ -1675,9 +1686,9 @@ bool GameCore::Unit::Instance::RestoreVisibility() {
     if (m_iDamage.get() != 0) {
         GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xf8a5ab14u), GetComponentID(), m_iDamage.get(), 0, GetMaxDamage());
     }
-    const int iBuildCharges = GetBuildCharges();
-    const int iSpreadCharges = GetReligion().GetSpreadCharges();
-    const int iCharges = iBuildCharges > iSpreadCharges ? iBuildCharges : iSpreadCharges;
+    const int iCharges = GetBuildCharges() > GetReligion().GetSpreadCharges()
+                             ? GetBuildCharges()
+                             : GetReligion().GetSpreadCharges();
     if (iCharges) {
         GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xb2176dc4u), GetComponentID(), iCharges, 0);
     }
