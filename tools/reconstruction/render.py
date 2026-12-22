@@ -435,6 +435,7 @@ def _render(record, records, problems, parents, anonymous):
         "GameCore::Trade::Route": [("GameCore::Cache::City::Trade", "0x2720f04")],
         "GameCore::Trade::Vertex": [("Graph", "0x2bfabd0")],
         "GameCore::Trade::Edge": [("Graph", "0x2bfc690")],
+        "GameCore::Formation::MovementPathFinder": [("Movement", "0x29453ee, 0x2945477, 0x29454a1")],
         "GameCore::Trade::MovementPathFinder": [("Movement", "0x2c106c0")],
         "GameCore::Reporting::Notification::Instance": [
             ("PlayerNotifications", "0x2d30b90"), ("Manager", "0x2d2f700")],

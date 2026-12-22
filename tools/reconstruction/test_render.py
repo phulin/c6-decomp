@@ -64,6 +64,10 @@ class RenderTest(unittest.TestCase):
         self.assertIn("friend class GameCore::Map::Terrain::Builder;",
                       self.draw(record("GameCore::Map::Instance")))
 
+    def test_formation_movement_can_read_path_search_limits(self):
+        self.assertIn("friend class Movement;",
+                      self.draw(record("GameCore::Formation::MovementPathFinder")))
+
     def test_formation_movement_can_update_last_path(self):
         self.assertIn("friend class Movement;",
                       self.draw(record("GameCore::Formation::Instance")))
