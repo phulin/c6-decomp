@@ -193,6 +193,8 @@ void Culture::GetTurnsLeftForCivics(const GameCore::Player::Culture * pkCulture,
 #include "GameCore/Definitions/GetGovernmentDefinitions.hpp"
 #include "GameCore/Definitions/GetPolicyDefinitions.hpp"
 #include "GameCore/Messages/CivicsCommand.hpp"
+#include "GameCore/Messages/BaseMessage.inl"
+#include "Types/Vector.inl"
 #include "GameCore/Messages/Manager.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Types/Functions.inl"
