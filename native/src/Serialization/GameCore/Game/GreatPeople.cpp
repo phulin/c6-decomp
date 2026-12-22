@@ -1,3 +1,7 @@
+#include "FAutoVariableAccess.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/GreatPersonClass.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
 #include "Serialization/FieldStreams.inl"
 
@@ -27,6 +31,18 @@ IStream& operator>>(IStream& stream, GameCore::Game::GreatPeople::TimelineEntry&
     stream >> value.m_iCost;
     stream >> value.m_eClaimant;
     ReadVersioned(stream, value.m_iTurnGranted, version, 3, -1);
+    return stream;
+}
+
+// Linux XP2 RVA 0x29cdf90
+OStream& operator<<(OStream& stream, const GameCore::Game::GreatPeople& value) {
+    stream << CurrentVersion;
+    stream << value.m_bTimelineInitialized;
+    stream << value.m_vPastTimeline;
+    WriteIndexHashArray(stream, value.m_vPresentTimeline.get().begin(),
+                        GameCore::Definitions::GetGreatPersonClassDefinitions());
+    stream << value.m_vRejectionList;
+    stream << value.m_vGuaranteeList;
     return stream;
 }
 

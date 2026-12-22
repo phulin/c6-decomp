@@ -78,6 +78,34 @@ def writable_fields(fields, members):
     return result
 
 
+def index_array_transfer(code, reg):
+    """Recognize a vector pointer saved across a definitions getter for WriteIndexHashArray."""
+    if len(code) != 7 or reg.get("rdi", (None,))[0] != "object":
+        return
+    access, save, get, stream, pointer, definitions, write = code
+    vector = re.fullmatch(r"call \w+ <(eastl::vector<(.+), eastl::allocator>|"
+                          r"Types::Vector<(.+), Types::LinearAlloc::Default<.+> >)::(front|data|begin)\(\) const@plt>",
+                          access)
+    saved = re.fullmatch(r"mov (rbx|rbp|r1[2-5]),rax", save)
+    getter = re.fullmatch(r"call \w+ <GameCore::Definitions::Get(\w+)Definitions\(\)@plt>", get)
+    target = re.fullmatch(r"call \w+ <(.+)@plt>", write)
+    if not (vector and saved and getter and target):
+        return
+    receiver = re.fullmatch(r"mov rdi,(rbx|rbp|r1[2-5])", stream)
+    if (not receiver or receiver[1] == saved[1] or reg.get(receiver[1]) != ("stream", 0)
+            or pointer != "mov rsi," + saved[1]
+            or definitions != "mov rdx,rax"):
+        return
+    element = vector[2] or vector[3]
+    collection = ("GameCore::Definition::DefinitionCollectionWithTypeIndex<"
+                  f"GameCore::Definition::{getter[1]}>")
+    expected = (f"bool Serialization::WriteIndexHashArray<{element}, {collection}>"
+                f"(Serialization::OStream&, {element} const*, {collection} const&)")
+    if normalize(target[1], {}) != normalize(expected, {}):
+        return
+    return saved[1], (("stream", 0), ("array", reg["rdi"][1]), (vector[1], vector[4], getter[1]))
+
+
 def instructions(code, write, constants):
     """Follow pointers to the stream, object, version and return value."""
     reg = {"rdi": ("stream", 0), "rsi": ("object", 0)}
@@ -117,6 +145,15 @@ def instructions(code, write, constants):
             reg.pop("rax", None)
             cursor += length
             continue
+        if write and insn.startswith("call "):
+            array = index_array_transfer(code[cursor:cursor + 7], reg)
+            if array:
+                saved_reg, call = array
+                calls.append(call)
+                cursor += 7
+                for scratch in (saved_reg, "rax", "rdi", "rsi", "rdx"):
+                    reg.pop(scratch, None)
+                continue
         if insn.startswith(("mov ebp,DWORD PTR", "call ")):
             indexed = index_transfer(code[cursor:cursor + 6], write, reg)
             if indexed:
@@ -223,12 +260,20 @@ def statements(calls, write, owner, fields, aliases, enums=()):
             else:
                 output.append(f"{kind} version;")
             expression = "version"
-        elif base in ("object", "index", "enum") and len(fields.get(offset, ())) == 1:
+        elif base in ("object", "index", "enum", "array") and len(fields.get(offset, ())) == 1:
             field, = fields[offset]
             kind = field["type"]
             expression = "value." + field["name"]
         else:
             return
+        if base == "array":
+            vector, accessor, getter = target
+            if not write or normalize(kind, aliases) != normalize(vector, {}):
+                return
+            address = "&" if accessor == "front" else ""
+            output.append(f"WriteIndexHashArray(stream, {address}{expression}.{accessor}(),")
+            output.append(f"                    GameCore::Definitions::Get{getter}Definitions());")
+            continue
         if base == "enum":
             if not write or kind not in enums:
                 return
