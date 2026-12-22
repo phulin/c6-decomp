@@ -28,14 +28,16 @@ typename DefaultInlineStatic<T, N, A>::type* DefaultInlineStatic<T, N, A>::GetAl
 template<class T, unsigned N, class A>
 LinearBlock<T> DefaultInlineStatic<T, N, A>::AllocLinearBlock(
         const LINEAR_BLOCK& old, unsigned count, bool exact) {
-    LINEAR_BLOCK block;
     if (count <= N) {
+        LINEAR_BLOCK block;
         block.nElements = N;
         block.pBlock = GetAlignedBuffer();
         return block;
     }
-    if (count == old.nElements || (!exact && count < old.nElements)) return old;
-    block.nElements = exact ? count : std::max(count, 2 * old.nElements);
+    if (count == old.nElements) return old;
+    LINEAR_BLOCK block;
+    if (!exact && old.nElements >= count) return old;
+    block.nElements = exact ? count : std::max(2 * old.nElements, count);
     const unsigned bytes = block.nElements * static_cast<unsigned>(sizeof(T));
     block.pBlock = static_cast<T*>(A::StaticAlloc(bytes, DefaultAlignment));
     return block;
