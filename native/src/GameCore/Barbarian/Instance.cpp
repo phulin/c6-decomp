@@ -909,7 +909,7 @@ void Instance::OnBehaviorTreeNotice(IDType treeId) {
     const Player::Instance & opponent = Player::Manager::GetInstance().GetPlayer(trigger.City->GetOwner());
     trigger.Handicap = opponent.GetHandicap();
     std::function<bool(const AI::GameModifierAnalysis &)> startTree;
-    ::Types::Vector<Player::ComponentID, ::Types::LinearAlloc::Default<1, 0> > * recordCityList = nullptr;
+    ::Types::Vector<Player::ComponentID, ::Types::LinearAlloc::Default<1, 0> > * recordCityList = &m_scoutedCities;
     bool readyForNextPhase = true;
     if (m_scoutingBehaviorTree != IDType(-1) && treeId == m_scoutingBehaviorTree) {
         if (tribeDef->GetRaidingBoldness().IsValid())
@@ -917,7 +917,6 @@ void Instance::OnBehaviorTreeNotice(IDType treeId) {
         else
             neededBoldness = tribeDef->GetTribeTypeReference()->GetRaidingBoldness();
         startTree = Message::Slot(this, &Instance::StartRaidingBehaviorTree);
-        recordCityList = &m_scoutedCities;
         readyForNextPhase = m_raidingBehaviorTree == IDType(-1);
         IdList scoutingUnits;
         m_player->GetAiControlManager().GetMyUnits(treeId, scoutingUnits);
@@ -931,10 +930,9 @@ void Instance::OnBehaviorTreeNotice(IDType treeId) {
         recordCityList = &m_raidedCities;
     }
     const bool notBribed = GetPlayerBribeTurnsRemaining(trigger.City->GetOwner()) <= 0;
-    if (m_boldness >= neededBoldness && readyForNextPhase && notBribed) {
-        if (recordCityList && !startTree(trigger)) return;
-    }
-    if (recordCityList) recordCityList->push_back(trigger.City->GetComponentID());
+    if (m_boldness >= neededBoldness && readyForNextPhase && notBribed && startTree &&
+        !startTree(trigger)) return;
+    recordCityList->push_back(trigger.City->GetComponentID());
 }
 
 // Linux XP2 RVA 0x2827260
