@@ -2,6 +2,7 @@
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Processor.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Message/Signal.inl"
