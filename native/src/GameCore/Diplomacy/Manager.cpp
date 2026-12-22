@@ -161,18 +161,18 @@ Session::Instance * Manager::FindOpenSession(SessionID id) {
 
 // Linux XP2 RVA 0x2911670
 bool Manager::HasOpenSession(PlayerTypes ePlayer, PlayerTypes eOtherPlayer) {
-    if (eOtherPlayer == PlayerTypes::NO_PLAYER) {
-        const SessionList & sessions = ms_kOpenSessions;
-        auto itr = sessions.begin();
-        if (itr != sessions.end()) {
-            do {
+    if (eOtherPlayer != PlayerTypes::NO_PLAYER) {
+        return FindOpenSession(Session::MakeID(ePlayer, eOtherPlayer)) != nullptr;
+    }
+    const SessionList & sessions = ms_kOpenSessions;
+    auto itr = sessions.begin();
+    if (itr != sessions.end()) {
+        do {
             if ((*itr)->GetFromPlayer() == ePlayer || (*itr)->GetToPlayer() == ePlayer) return true;
             ++itr;
-            } while (itr != sessions.end());
-        }
-        return false;
+        } while (itr != sessions.end());
     }
-    return FindOpenSession(Session::MakeID(ePlayer, eOtherPlayer)) != nullptr;
+    return false;
 }
 
 // Linux XP2 RVA 0x2911740
