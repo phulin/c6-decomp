@@ -93,8 +93,8 @@ GameCore::FixedPoint Treasury::ApplySiphonLosses() {
         const GameCore::City::Instance& kCity = *cityIt;
         const int iSiphonedGold = kCity.GetGold().GetSiphonedGold();
         if (iSiphonedGold <= 0) continue;
-        const FixedPoint xYield = kCity.GetYield(YIELD_GOLD);
         int iSiphonReduction;
+        const FixedPoint xYield = kCity.GetYield(YIELD_GOLD);
         if (iSiphonedGold > xYield.AsInt()) {
             xLosses += FixedPoint(xYield.AsInt());
             iSiphonReduction = xYield.AsInt();
@@ -332,13 +332,13 @@ TrackedValue Treasury::CalculateBuildingMaintenance(bool bIncludeSteps) const {
             int iMaintPer = bldg->GetMaintenance();
             if (iMaintPer <= 0) continue;
             int count = stats.GetNumBuildingsOfType(static_cast<GameCore::BuildingTypes>(bldg->GetCollectionIndex()));
-            const FixedPoint amount = FixedPoint(iMaintPer) * FixedPoint(count);
+            const FixedPoint amount(iMaintPer * count);
             value.AddStep(amount, "LOC_PLAYER_YIELD_GOLD_MAINTENANCE_FROM_BUILDING",
                 bldg->GetName(), iMaintPer, count);
         } else {
             FixedPoint amount(0);
             int count = 0;
-            const auto& cities = GetPlayer().GetCities();
+            const auto& cities = m_pPlayer.operator->()->GetCities();
             for (const GameCore::City::Instance& city : cities) {
                 if (!city.GetBuildings().HasBuilding(static_cast<GameCore::BuildingTypes>(bldg->GetCollectionIndex())) ||
                     city.GetBuildings().IsPillaged(static_cast<GameCore::BuildingTypes>(bldg->GetCollectionIndex()))) continue;
@@ -649,7 +649,7 @@ void Treasury::MultiplyGoldBalance(GameCore::FixedPoint iDelta) {
 
 // Linux XP2 RVA 0x2b9b140
 void Treasury::ChangeGoldDiplomaticDeal(uint dealId, uint dealItemId, bool addDeal) {
-    const std::pair<uint, uint> dealIdPair{dealId, dealItemId};
+    const auto dealIdPair = std::make_pair(dealId, dealItemId);
     if (addDeal) {
         m_aiGoldDiplomaticDeals.edit().push_back(dealIdPair);
     } else {
