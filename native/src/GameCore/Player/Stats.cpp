@@ -240,12 +240,12 @@ void Stats::Reset() {
     m_iTotalNumberOfEmergencyAlliancesFormed = 0;
     m_iGoldSpentLevying = 0;
     m_iEmergenciesJoined = 0;
-    m_iDiplomaticVictoryPoints.edit() = TrackedValue(true, GameCore::FixedPoint(0));
     m_iTotalGovernorsAppointed = 0;
     m_iTotalGovernorAssignments = 0;
+    m_iDiplomaticVictoryPoints.edit() = TrackedValue(true, GameCore::FixedPoint(0));
+    m_iLastTurnFavor = 0;
     m_iLifetimeFavor = 0;
     m_iCurrentTurnFavor = 0;
-    m_iLastTurnFavor = 0;
     m_xScienceVictoryPoints = GameCore::FixedPoint(0);
     m_xScienceVictoryPointsPerTurn = GameCore::FixedPoint(0);
     m_aRemovedFeatureCounts.edit().assign(64, 0);
@@ -933,12 +933,16 @@ int Stats::GetNumDifferentTerrainTypesForCities() const {
     aTerrainClasses.resize(static_cast<uint>(iTerrainClassCount), false);
     for (auto city = GetPlayer().GetCities().Begin(); city != GetPlayer().GetCities().End(); ++city) {
         const auto* plot = city->GetPlot();
-        if (!plot) continue;
-        const TerrainTypes eTerrain = plot->GetTerrainType();
-        const auto* terrain = Definitions::GetTerrainDefinitions().Find(static_cast<uint>(eTerrain));
-        if (!terrain) continue;
-        for (const auto* terrainClass : terrain->GetTerrainClasses()) {
-            aTerrainClasses[static_cast<size_t>(terrainClass->GetCollectionIndex())] = true;
+        if (plot) {
+            const TerrainTypes eTerrain = city->GetPlot()->GetTerrainType();
+            const auto* terrain = Definitions::GetTerrainDefinitions().Find(static_cast<uint>(eTerrain));
+            if (terrain) {
+                const auto& terrainClasses = terrain->GetTerrainClasses();
+                for (const auto* const& terrainClass : terrainClasses) {
+                    const int iIndex = static_cast<int>(terrainClass->GetCollectionIndex());
+                    aTerrainClasses[static_cast<size_t>(iIndex)] = true;
+                }
+            }
         }
     }
     int iReturnValue = 0;
@@ -1011,31 +1015,30 @@ int Stats::GetNumImprovementsOfType(GameCore::ImprovementTypes eImprovement) con
 // Linux XP2 RVA 0x2b82100
 int Stats::GetNumDistrictsOfType(GameCore::DistrictTypes eDistrict, bool bIncludeUnderConstruction,
     bool bIncludeCivUnique, bool bIsIncludePillaged) const {
-    int count = 0;
+    int iReturnValue = 0;
     const auto& districts = GetPlayer().GetDistricts().GetList();
     for (auto it = districts.Begin(); it != districts.End(); it++) {
-        const auto* district = it.operator->();
-        bool sameType = district->GetType() == eDistrict;
-        if (!sameType && bIncludeCivUnique) {
-            sameType = GetPlayer().GetDistricts().GetBuildDistrict(district->GetType()) == eDistrict;
+        if (it->GetType() != eDistrict) {
+            if (!bIncludeCivUnique) continue;
+            if (GetPlayer().GetDistricts().GetBuildDistrict(eDistrict) != it->GetType()) continue;
         }
-        if (!sameType) continue;
-        if (!bIncludeUnderConstruction && !district->IsComplete()) continue;
-        if (!bIsIncludePillaged && district->IsPillaged()) continue;
-        ++count;
+        if (it->IsComplete() || bIncludeUnderConstruction) {
+            iReturnValue += !it->IsPillaged() || bIsIncludePillaged;
+        }
     }
-    return count;
+    return iReturnValue;
 }
 
 // Linux XP2 RVA 0x2b82250
 int Stats::GetNumDistrictsCompleted(bool bSpecialtyDistrictsOnly, bool bIncludeCivUnique) const {
-    int count = 0;
+    int iReturnValue = 0;
     for (const auto* district : Definitions::GetDistrictDefinitions()) {
         const DistrictTypes type = static_cast<DistrictTypes>(district->GetCollectionIndex());
         if (bSpecialtyDistrictsOnly && !Rules::Economic::Get().IsSpecialtyDistrict(type)) continue;
-        count += GetNumDistrictsOfType(type, false, bIncludeCivUnique, true);
+        const int iNumCreated = GetNumDistrictsOfType(type, false, bIncludeCivUnique, true);
+        iReturnValue += std::max(0, iNumCreated);
     }
-    return count;
+    return iReturnValue;
 }
 
 // Linux XP2 RVA 0x2b82300
@@ -1072,20 +1075,19 @@ int Stats::GetNumUniqueDistrictsAvailable(bool bSpecialtyDistrictsOnly) const {
 
 // Linux XP2 RVA 0x2b82780
 int Stats::GetNumCitiesFollowingReligion(bool bMustHaveFoundedReligion) const {
-    ReligionTypes religion = GetPlayer().GetReligion().GetReligionTypeCreated();
-    if (int(religion) == -1) {
-        if (bMustHaveFoundedReligion) return 0;
-        religion = GetPlayer().GetReligion().GetReligionInMajorityOfCities();
+    int iReturnValue = 0;
+    ReligionTypes eReligion = GetPlayer().GetReligion().GetReligionTypeCreated();
+    if (int(eReligion) == -1 && !bMustHaveFoundedReligion) {
+        eReligion = GetPlayer().GetReligion().GetReligionInMajorityOfCities();
     }
-    if (int(religion) == -1) return 0;
+    if (int(eReligion) == -1) return iReturnValue;
 
-    int count = 0;
     for (const auto* player : Manager::GetInstance().GetWasEverAlive()) {
         for (auto city = player->GetCities().Begin(); city != player->GetCities().End(); ++city) {
-            if (city->GetReligion().GetMajorityReligion() == religion) ++count;
+            if (city->GetReligion().GetMajorityReligion() == eReligion) ++iReturnValue;
         }
     }
-    return count;
+    return iReturnValue;
 }
 
 // Linux XP2 RVA 0x2b828b0
@@ -1101,61 +1103,59 @@ int Stats::GetNumMyCitiesFollowingSpecificReligion(GameCore::ReligionTypes eReli
 
 // Linux XP2 RVA 0x2b829a0
 int Stats::GetNumFollowers(bool bMustHaveFoundedReligion, bool bMustHaveMajorityReligion) const {
-    ReligionTypes religion = GetPlayer().GetReligion().GetReligionTypeCreated();
-    if (int(religion) == -1) {
-        if (bMustHaveFoundedReligion) return 0;
-        religion = GetPlayer().GetReligion().GetReligionInMajorityOfCities();
+    int iReturnValue = 0;
+    ReligionTypes eReligion = GetPlayer().GetReligion().GetReligionTypeCreated();
+    if (int(eReligion) == -1 && !bMustHaveFoundedReligion) {
+        eReligion = GetPlayer().GetReligion().GetReligionInMajorityOfCities();
     }
-    if (int(religion) == -1) return 0;
+    if (int(eReligion) == -1) return iReturnValue;
 
-    int count = 0;
     for (const auto* player : Manager::GetInstance().GetWasEverAlive()) {
         for (auto city = player->GetCities().Begin(); city != player->GetCities().End(); ++city) {
-            if (bMustHaveMajorityReligion && city->GetReligion().GetMajorityReligion() != religion) continue;
-            count += city->GetReligion().GetNumFollowers(religion);
+            if (city->GetReligion().GetMajorityReligion() == eReligion) {
+                iReturnValue += city->GetReligion().GetNumFollowers(eReligion);
+            } else if (bMustHaveMajorityReligion) {
+                iReturnValue += city->GetReligion().GetNumFollowers(eReligion);
+            }
         }
     }
-    return count;
+    return iReturnValue;
 }
 
 // Linux XP2 RVA 0x2b82b40
 int Stats::GetNumForeignCitiesFollowingReligion(bool bMustHaveFoundedReligion) const {
-    ReligionTypes religion = GetPlayer().GetReligion().GetReligionTypeCreated();
-    if (int(religion) == -1) {
-        if (bMustHaveFoundedReligion) return 0;
-        religion = GetPlayer().GetReligion().GetReligionInMajorityOfCities();
+    int iReturnValue = 0;
+    ReligionTypes eReligion = GetPlayer().GetReligion().GetReligionTypeCreated();
+    if (int(eReligion) == -1 && !bMustHaveFoundedReligion) {
+        eReligion = GetPlayer().GetReligion().GetReligionInMajorityOfCities();
     }
-    if (int(religion) == -1) return 0;
+    if (int(eReligion) == -1) return iReturnValue;
 
-    int count = 0;
     for (const auto* player : Manager::GetInstance().GetWasEverAlive()) {
         if (player->GetID() == GetPlayer().GetID()) continue;
         for (auto city = player->GetCities().Begin(); city != player->GetCities().End(); ++city) {
-            if (city->GetReligion().GetMajorityReligion() == religion) ++count;
+            if (city->GetReligion().GetMajorityReligion() == eReligion) ++iReturnValue;
         }
     }
-    return count;
+    return iReturnValue;
 }
 
 // Linux XP2 RVA 0x2b82cd0
 int Stats::GetNumForeignFollowers(bool bMustHaveFoundedReligion) const {
-    ReligionTypes religion = GetPlayer().GetReligion().GetReligionTypeCreated();
-    if (int(religion) == -1) {
-        if (bMustHaveFoundedReligion) return 0;
-        religion = GetPlayer().GetReligion().GetReligionInMajorityOfCities();
+    int iReturnValue = 0;
+    ReligionTypes eReligion = GetPlayer().GetReligion().GetReligionTypeCreated();
+    if (int(eReligion) == -1 && !bMustHaveFoundedReligion) {
+        eReligion = GetPlayer().GetReligion().GetReligionInMajorityOfCities();
     }
-    if (int(religion) == -1) return 0;
+    if (int(eReligion) == -1) return iReturnValue;
 
-    int count = 0;
     for (const auto* player : Manager::GetInstance().GetWasEverAlive()) {
         if (player->GetID() == GetPlayer().GetID()) continue;
         for (auto city = player->GetCities().Begin(); city != player->GetCities().End(); ++city) {
-            if (city->GetReligion().GetMajorityReligion() == religion) {
-                count += city->GetReligion().GetNumFollowers(religion);
-            }
+            iReturnValue += city->GetReligion().GetNumFollowers(eReligion);
         }
     }
-    return count;
+    return iReturnValue;
 }
 
 // Linux XP2 RVA 0x2b82e60
@@ -1166,69 +1166,66 @@ int Stats::GetNumBeliefsInReligion() const {
 
 // Linux XP2 RVA 0x2b82e90
 int Stats::GetNumDistrictsFollowingReligion(GameCore::DistrictTypes eDistrict, bool bMustHaveFoundedReligion) const {
-    ReligionTypes religion = GetPlayer().GetReligion().GetReligionTypeCreated();
-    if (int(religion) == -1) {
-        if (bMustHaveFoundedReligion) return 0;
-        religion = GetPlayer().GetReligion().GetReligionInMajorityOfCities();
+    int iReturnValue = 0;
+    ReligionTypes eReligion = GetPlayer().GetReligion().GetReligionTypeCreated();
+    if (int(eReligion) == -1 && !bMustHaveFoundedReligion) {
+        eReligion = GetPlayer().GetReligion().GetReligionInMajorityOfCities();
     }
-    if (int(religion) == -1) return 0;
+    if (int(eReligion) == -1) return iReturnValue;
 
-    int count = 0;
     for (const auto* player : Manager::GetInstance().GetWasEverAlive()) {
         for (auto city = player->GetCities().Begin(); city != player->GetCities().End(); ++city) {
-            if (city->GetReligion().GetMajorityReligion() != religion) continue;
-            count += city->GetDistricts().GetNumDistrictsOfType(eDistrict, false, false);
+            if (city->GetReligion().GetMajorityReligion() != eReligion) continue;
+            iReturnValue += city->GetDistricts().GetNumDistrictsOfType(eDistrict, true, true);
         }
     }
-    return count;
+    return iReturnValue;
 }
 
 // Linux XP2 RVA 0x2b82ff0
 int Stats::GetNumCitiesFollowingReligionWithWonder(bool bMustHaveFoundedReligion) const {
-    ReligionTypes religion = GetPlayer().GetReligion().GetReligionTypeCreated();
-    if (int(religion) == -1) {
-        if (bMustHaveFoundedReligion) return 0;
-        religion = GetPlayer().GetReligion().GetReligionInMajorityOfCities();
+    int iReturnValue = 0;
+    ReligionTypes eReligion = GetPlayer().GetReligion().GetReligionTypeCreated();
+    if (int(eReligion) == -1 && !bMustHaveFoundedReligion) {
+        eReligion = GetPlayer().GetReligion().GetReligionInMajorityOfCities();
     }
-    if (int(religion) == -1) return 0;
+    if (int(eReligion) == -1) return iReturnValue;
 
-    int count = 0;
     for (const auto* player : Manager::GetInstance().GetWasEverAlive()) {
         for (auto city = player->GetCities().Begin(); city != player->GetCities().End(); ++city) {
-            if (city->GetReligion().GetMajorityReligion() == religion && city->GetBuildings().HasAnyWonders()) ++count;
+            if (city->GetReligion().GetMajorityReligion() == eReligion && city->GetBuildings().HasAnyWonders()) ++iReturnValue;
         }
     }
-    return count;
+    return iReturnValue;
 }
 
 // Linux XP2 RVA 0x2b83140
 int Stats::GetNumHolySitesFollowingReligion(bool bMustHaveFoundedReligion) const {
-    ReligionTypes religion = GetPlayer().GetReligion().GetReligionTypeCreated();
-    if (int(religion) == -1) {
-        if (bMustHaveFoundedReligion) return 0;
-        religion = GetPlayer().GetReligion().GetReligionInMajorityOfCities();
+    int iReturnValue = 0;
+    ReligionTypes eReligion = GetPlayer().GetReligion().GetReligionTypeCreated();
+    if (int(eReligion) == -1 && !bMustHaveFoundedReligion) {
+        eReligion = GetPlayer().GetReligion().GetReligionInMajorityOfCities();
     }
-    if (int(religion) == -1) return 0;
+    if (int(eReligion) == -1) return iReturnValue;
 
-    int count = 0;
     for (const auto* player : Manager::GetInstance().GetWasEverAlive()) {
         const auto* city = player->GetReligion().GetHolyCity();
-        if (city && city->GetReligion().GetMajorityReligion() == religion) ++count;
+        if (city && city->GetReligion().GetMajorityReligion() == eReligion) ++iReturnValue;
     }
-    return count;
+    return iReturnValue;
 }
 
 // Linux XP2 RVA 0x2b83240
 int Stats::GetNumGreatWorks() const {
-    int count = 0;
-    const auto& cities = GetPlayer().GetCities();
-    const auto& culture = GetPlayer().GetCulture();
-    for (auto it = cities.Begin(); it != cities.End(); ++it) {
-        ::Types::Vector<GameCore::GreatWorkListIndex, ::Types::LinearAlloc::Default<1, 0>> works;
-        culture.GetGreatWorksInCity(it->GetID(), works);
-        count += static_cast<int>(works.size());
+    int iReturnValue = 0;
+    const auto& kPlayerCities = GetPlayer().GetCities();
+    for (auto cityIt = kPlayerCities.Begin(); cityIt != kPlayerCities.End(); ++cityIt) {
+        ::Types::Vector<GameCore::GreatWorkListIndex, ::Types::LinearAlloc::Default<1, 0>> kList;
+        const auto& culture = Context::Globals::GetPlayer(GetPlayer().GetID()).GetCulture();
+        culture.GetGreatWorksInCity(cityIt->GetID(), kList);
+        iReturnValue += static_cast<int>(kList.size());
     }
-    return count;
+    return iReturnValue;
 }
 
 // Linux XP2 RVA 0x2b84830
@@ -1282,7 +1279,7 @@ GameCore::FixedPoint Stats::GetAverageNumConstructableDistricts() const {
         if (!GetPlayer().GetDistricts().HaveTechAndCivicToZone(type, nullptr)
             || !GetPlayer().GetDistricts().CanEverZone(type)) continue;
         ++iBuildableDistricts;
-        iDistrictsConstructed += GetNumDistrictsOfType(type, false, false, false);
+        iDistrictsConstructed += GetNumDistrictsOfType(type, false, false, true);
     }
     if (iBuildableDistricts == 0) return GameCore::FixedPoint(0);
     return GameCore::FixedPoint(static_cast<float>(iDistrictsConstructed) / static_cast<float>(iBuildableDistricts));
@@ -1297,27 +1294,30 @@ GameCore::FixedPoint Stats::GetScienceVictoryPointsTotalNeeded() const {
 
 // Linux XP2 RVA 0x2b842f0
 int Stats::CalculateImprovedTilePercentage() const {
-    auto* map = Context::Globals::EditMap();
-    auto& cityPlots = map->GetCityPlots();
-    GameCore::FixedPoint eligible(0);
-    GameCore::FixedPoint improved(0);
+    GameCore::Map::Instance* kMap = Context::Globals::EditMap();
+    GameCore::Map::CityPlots& kMapCityPlots = kMap->GetCityPlots();
+    GameCore::FixedPoint numPlots(0);
+    GameCore::FixedPoint numImprovedPlots(0);
     for (auto city = GetPlayer().GetCities().Begin(); city != GetPlayer().GetCities().End(); ++city) {
-        GameCore::Map::CityPlotArray plots;
-        cityPlots.GetPurchasedPlots(city->GetComponentID(), plots);
-        eligible = eligible + GameCore::FixedPoint(static_cast<int>(plots.size()));
-        for (const int index : plots) {
-            const auto* district = city->GetDistricts().GetDistrictAt(index);
-            const auto* plot = map->GetPlot(index);
-            if (district || plot->IsNaturalWonder() || plot->IsMountain()) {
-                eligible = eligible - GameCore::FixedPoint(1);
-            } else if (plot->GetImprovementType() != ImprovementTypes::NO_IMPROVEMENT) {
-                improved = improved + GameCore::FixedPoint(1);
+        GameCore::Map::CityPlotArray kPlots;
+        kMapCityPlots.GetPurchasedPlots(city->GetComponentID(), kPlots);
+        numPlots = numPlots + GameCore::FixedPoint(static_cast<int>(kPlots.size()));
+        const auto& cityDistricts = city->GetDistricts();
+        for (const int kCityPlot : kPlots) {
+            const auto* district = cityDistricts.GetDistrictAt(kCityPlot);
+            const auto* pkPlot = kMap->GetPlot(kCityPlot);
+            if (district || pkPlot->IsNaturalWonder() || pkPlot->IsMountain()) {
+                numPlots = numPlots - GameCore::FixedPoint(1);
+            } else {
+                const ImprovementTypes improvtype = pkPlot->GetImprovementType();
+                if (improvtype != ImprovementTypes::NO_IMPROVEMENT) {
+                    numImprovedPlots = numImprovedPlots + GameCore::FixedPoint(1);
+                }
             }
         }
     }
-    const GameCore::FixedPoint zero(0);
-    if (eligible <= zero) return 0;
-    return (improved / eligible * GameCore::FixedPoint(100)).AsInt();
+    if (numPlots <= GameCore::FixedPoint(0)) return 0;
+    return (numImprovedPlots / numPlots * GameCore::FixedPoint(100)).AsInt();
 }
 
 // Linux XP2 RVA 0x2b80a40
@@ -1348,14 +1348,15 @@ int Stats::GetNumTechnologiesResearchedPerEra(GameCore::EraTypes eEra) const {
 
 // Linux XP2 RVA 0x2b80c40
 int Stats::GetNumWonders() const {
-    int count = 0;
+    int iReturnValue = 0;
     for (auto city = GetPlayer().GetCities().Begin(); city != GetPlayer().GetCities().End(); ++city) {
-        for (const auto* building : Definitions::GetBuildingDefinitions()) {
-            const BuildingTypes type = static_cast<BuildingTypes>(building->GetCollectionIndex());
-            if (city->GetBuildings().HasBuilding(type) && building->IsIsWonder()) ++count;
+        const auto& kBuildingTypes = Definitions::GetBuildingDefinitions();
+        for (const auto* const& pBuildingDef : kBuildingTypes) {
+            const BuildingTypes eBuilding = static_cast<BuildingTypes>(pBuildingDef->GetCollectionIndex());
+            if (city->GetBuildings().HasBuilding(eBuilding) && pBuildingDef->IsIsWonder()) ++iReturnValue;
         }
     }
-    return count;
+    return iReturnValue;
 }
 
 // Linux XP2 RVA 0x2b80d70
@@ -1410,17 +1411,15 @@ int Stats::CalculateMilitaryStrength(GameCore::DomainTypes eDomain) const {
     GameCore::FixedPoint powerTotal(0);
     for (auto unit = GetPlayer().GetUnits().Begin(); unit != GetPlayer().GetUnits().End(); ++unit) {
         if (int(eDomain) != -1 && unit->GetDomain() != eDomain) continue;
-        const int meleeStrength = unit->GetCombat(false);
-        const int rangedStrength = unit->GetRangedCombat();
-        const GameCore::FixedPoint strength(std::max(meleeStrength, rangedStrength));
+        const GameCore::FixedPoint strength(unit->GetCombat(false) > unit->GetRangedCombat()
+            ? unit->GetCombat(false) : unit->GetRangedCombat());
         const GameCore::FixedPoint remainingDamage(unit->GetMaxDamage() - unit->GetDamage());
         const GameCore::FixedPoint weightedStrength = strength * remainingDamage;
         const GameCore::FixedPoint maxDamage(unit->GetMaxDamage());
         powerTotal += weightedStrength / maxDamage;
     }
     if (int(eDomain) == -1) {
-        const GameCore::FixedPoint gold = GetPlayer().GetTreasury().GetGoldBalance();
-        powerTotal += gold / GameCore::FixedPoint(12);
+        powerTotal += GetPlayer().GetTreasury().GetGoldBalance() / GameCore::FixedPoint(12);
     }
     return powerTotal.AsInt();
 }
@@ -1431,58 +1430,68 @@ void Stats::DoTurnActivate() {
     m_iAirMilitaryStrength = CalculateMilitaryStrength(DomainTypes::DOMAIN_AIR);
     m_iLandMilitaryStrength = CalculateMilitaryStrength(DomainTypes::DOMAIN_LAND);
     m_iNavalMilitaryStrength = CalculateMilitaryStrength(DomainTypes::DOMAIN_SEA);
-    const GameCore::FixedPoint gold = GetPlayer().GetTreasury().GetGoldBalance();
-    m_iMilitaryStrengthFromGold.edit() = (gold / GameCore::FixedPoint(12)).AsInt();
-    for (const auto* yield : Definitions::GetYieldDefinitions()) {
-        m_axCachedYields.edit()[yield->GetCollectionIndex()] = GetYield(
-            static_cast<YieldTypes>(yield->GetCollectionIndex()), false);
+    m_iMilitaryStrengthFromGold.edit() = (GetPlayer().GetTreasury().GetGoldBalance()
+        / GameCore::FixedPoint(12)).AsInt();
+    const auto& yieldDefinitions = Definitions::GetYieldDefinitions();
+    auto it = yieldDefinitions.begin();
+    const auto end = yieldDefinitions.end();
+    for (; it != end; ++it) {
+        m_axCachedYields.edit()[(*it)->GetCollectionIndex()] = GetYield(
+            static_cast<YieldTypes>((*it)->GetCollectionIndex()), false);
     }
     m_iLastTurnFavor = m_iCurrentTurnFavor.get();
-    const auto& congress = Congress::Get(GetPlayer().GetID());
-    m_iCurrentTurnFavor = congress.GetDiplomaticFavor();
-    m_iLifetimeFavor = static_cast<int>(static_cast<uint>(m_iLifetimeFavor.get())
-        + static_cast<uint>(std::max(0, GetNewFavor())));
-    const GameCore::FixedPoint zero(0);
-    if (GetScienceVictoryPointsPerTurn() != zero) ChangeScienceVictoryPoints(GetScienceVictoryPointsPerTurn());
+    m_iCurrentTurnFavor = Congress::Get(GetPlayer().GetID()).GetDiplomaticFavor();
+    m_iLifetimeFavor.edit() += std::max(0, m_iCurrentTurnFavor.get() - m_iLastTurnFavor.get());
+    if (GetScienceVictoryPointsPerTurn() != GameCore::FixedPoint(0)) {
+        ChangeScienceVictoryPoints(GetScienceVictoryPointsPerTurn());
+    }
 }
 
 // Linux XP2 RVA 0x2b81d40
 GameCore::UnitTypes Stats::GetBestUnitOfPromotionClass(GameCore::UnitPromotionClassTypes eClass) const {
-    int iMaxStrength = 0;
     UnitTypes eReturnUnit = UnitTypes(-1);
-    for (const auto* unit : Definitions::GetUnitDefinitions()) {
-        const UnitTypes type = static_cast<UnitTypes>(unit->GetCollectionIndex());
-        if (!GetPlayer().GetUnits().CanEverTrain(type) || unit->IsMustPurchase()) continue;
-        const auto* promotionClass = unit->GetPromotionClassReference();
+    int iMaxStrength = 0;
+    const auto& unitDefinitions = Definitions::GetUnitDefinitions();
+    auto it = unitDefinitions.begin();
+    const auto end = unitDefinitions.end();
+    for (; it != end; ++it) {
+        if (!m_pPlayer->GetUnits().CanEverTrain(
+                static_cast<UnitTypes>((*it)->GetCollectionIndex())) || (*it)->IsMustPurchase()) continue;
+        const auto* promotionClass = (*it)->GetPromotionClassReference();
         if (!promotionClass || int(promotionClass->GetCollectionIndex()) != int(eClass)) continue;
-        const auto* tech = unit->GetPrereqTechReference();
-        if (tech && !GetPlayer().GetTechs().HasTech(TechTypes(tech->GetCollectionIndex()))) continue;
-        const auto* civic = unit->GetPrereqCivicReference();
-        if (civic && !GetPlayer().GetCulture().HasCivic(CivicTypes(civic->GetCollectionIndex()))) continue;
-        const int strength = std::max(unit->GetCombat(), unit->GetRangedCombat());
-        if (strength < iMaxStrength) continue;
-        iMaxStrength = strength;
-        eReturnUnit = type;
+        if ((*it)->GetPrereqTechReference()
+            && !m_pPlayer->GetTechs().HasTech(TechTypes((*it)->GetPrereqTechReference()->GetCollectionIndex()))) continue;
+        if ((*it)->GetPrereqCivicReference()
+            && !m_pPlayer->GetCulture().HasCivic(CivicTypes((*it)->GetPrereqCivicReference()->GetCollectionIndex()))) continue;
+        const int iStrength = std::max((*it)->GetCombat(), (*it)->GetRangedCombat());
+        if (iStrength >= iMaxStrength) {
+            iMaxStrength = iStrength;
+            eReturnUnit = static_cast<UnitTypes>((*it)->GetCollectionIndex());
+        }
     }
     return eReturnUnit;
 }
 
 // Linux XP2 RVA 0x2b81ed0
 GameCore::UnitTypes Stats::GetBestUnitOfDomain(GameCore::DomainTypes eDomain) const {
-    int iMaxStrength = 0;
     UnitTypes eReturnUnit = UnitTypes(-1);
-    for (const auto* unit : Definitions::GetUnitDefinitions()) {
-        const UnitTypes type = static_cast<UnitTypes>(unit->GetCollectionIndex());
-        if (!GetPlayer().GetUnits().CanEverTrain(type) || unit->IsMustPurchase()) continue;
-        if (Definition::Utility::NameToDomainType(unit->GetDomainHash()) != eDomain) continue;
-        const auto* tech = unit->GetPrereqTechReference();
-        if (tech && !GetPlayer().GetTechs().HasTech(TechTypes(tech->GetCollectionIndex()))) continue;
-        const auto* civic = unit->GetPrereqCivicReference();
-        if (civic && !GetPlayer().GetCulture().HasCivic(CivicTypes(civic->GetCollectionIndex()))) continue;
-        const int strength = std::max(unit->GetCombat(), unit->GetRangedCombat());
-        if (strength < iMaxStrength) continue;
-        iMaxStrength = strength;
-        eReturnUnit = type;
+    int iMaxStrength = 0;
+    const auto& unitDefinitions = Definitions::GetUnitDefinitions();
+    auto it = unitDefinitions.begin();
+    const auto end = unitDefinitions.end();
+    for (; it != end; ++it) {
+        if (!m_pPlayer->GetUnits().CanEverTrain(
+                static_cast<UnitTypes>((*it)->GetCollectionIndex())) || (*it)->IsMustPurchase()) continue;
+        if (Definition::Utility::NameToDomainType((*it)->GetDomainHash()) != eDomain) continue;
+        if ((*it)->GetPrereqTechReference()
+            && !m_pPlayer->GetTechs().HasTech(TechTypes((*it)->GetPrereqTechReference()->GetCollectionIndex()))) continue;
+        if ((*it)->GetPrereqCivicReference()
+            && !m_pPlayer->GetCulture().HasCivic(CivicTypes((*it)->GetPrereqCivicReference()->GetCollectionIndex()))) continue;
+        const int iStrength = std::max((*it)->GetCombat(), (*it)->GetRangedCombat());
+        if (iStrength >= iMaxStrength) {
+            iMaxStrength = iStrength;
+            eReturnUnit = static_cast<UnitTypes>((*it)->GetCollectionIndex());
+        }
     }
     return eReturnUnit;
 }
