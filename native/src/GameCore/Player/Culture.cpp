@@ -163,6 +163,14 @@ GameCore::Player::Instance & Culture::EditPlayer() {
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/City/Buildings.hpp"
+#include "GameCore/City/CManager.hpp"
+#include "GameCore/Definition/Feature.hpp"
+#include "GameCore/District/Instance.hpp"
+#include "GameCore/Game/ReligionData.hpp"
+#include "GameCore/Map/Plot/CityAttributes.hpp"
+#include "GameCore/Configuration/Player/Instance.hpp"
+#include "GameCore/Definition/Utility.hpp"
+#include "GameCore/Map/Instance.hpp"
 #include "GameCore/City/GreatWorkBuilding.hpp"
 #include "GameCore/City/GreatWorkSlot.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
@@ -1661,6 +1669,369 @@ bool Culture::CanFillAllPolicySlots() const {
     for (const auto& fillInfo : fillInfos)
         if (fillInfo.iNumSlots > 0) return false;
     return true;
+}
+
+// Linux XP2 RVA 0x2a79f20
+int Culture::GetTourismAt(int iPlotIndex, Localization::String * pkDetailsString) const {
+    Localization::String szTitleString("");
+    Localization::String szTourismInfoString("");
+    int iReturnValue = 0;
+    const GameCore::PlotCoord kLocation =
+        GameCore::Context::Globals::GetMap()->GetPlot(iPlotIndex)->GetLocation();
+    const GameCore::Map::Plot::Instance * pkPlot =
+        GameCore::Context::Globals::GetMap()->GetPlot(iPlotIndex);
+    if (pkPlot->GetOwner() == GameCore::PlayerTypes(-1)) return 0;
+
+    GameCore::Player::Instance & kPlayer =
+        GameCore::Context::Globals::GetPlayer(pkPlot->GetOwner());
+    const int iModifier = GetTourismModifier();
+    const GameCore::DistrictTypes eDistrict = pkPlot->GetCityAttributes().GetDistrictType();
+    const GameCore::ImprovementTypes eImprovement = pkPlot->GetImprovementType();
+    const GameCore::FeatureTypes eFeature = pkPlot->GetFeatureType();
+
+    if (eDistrict != GameCore::DistrictTypes(-1)) {
+        const GameCore::City::Instance * pkCityInstance = GameCore::City::CManager::GetCity(
+            pkPlot->GetCityAttributes().GetOwningCity());
+        if (pkCityInstance) {
+            const GameCore::District::Instance * pkDistrict =
+                pkCityInstance->GetDistricts().GetDistrictAt(kLocation);
+            if (pkDistrict) {
+                ::Types::Vector<GameCore::BuildingTypes, ::Types::LinearAlloc::Default<1, 0> > aBldgs;
+                pkCityInstance->GetBuildings().GetBuildingsAtLocation(iPlotIndex, aBldgs);
+                const auto * pkDistrictInfo = GameCore::Definitions::GetDistrictDefinitions().At(
+                    static_cast<unsigned int>(eDistrict));
+                const bool bInternalOnly = pkDistrictInfo->IsInternalOnly();
+                if (bInternalOnly && aBldgs.size() > 0) {
+                    const GameCore::BuildingTypes eBuilding = aBldgs[0];
+                    {
+                        const auto lookup = Localization::Lookup("LOC_TOURISM_LENS_TITLE");
+                        szTitleString = lookup;
+                    }
+                    szTitleString << GameCore::Definitions::GetBuildingDefinitions().At(
+                        static_cast<unsigned int>(eBuilding))->GetName();
+                    {
+                        const auto lookup = Localization::Lookup("LOC_TOURISM_LENS_WONDER_TOOLTIP");
+                        szTourismInfoString = lookup;
+                    }
+                } else {
+                    {
+                        const auto lookup = Localization::Lookup("LOC_TOURISM_LENS_TITLE");
+                        szTitleString = lookup;
+                    }
+                    szTitleString << pkDistrict->GetName();
+                    {
+                        const auto lookup = Localization::Lookup("LOC_TOURISM_LENS_DISTRICT_TOOLTIP");
+                        szTourismInfoString = lookup;
+                    }
+                }
+
+                const auto * pkDistrictDefinition = GameCore::Definitions::GetDistrictDefinitions().At(
+                    static_cast<unsigned int>(eDistrict));
+                if (pkDistrictDefinition->IsAllowsHolyCity()) {
+                    GameCore::City::Instance * pkHolyCity = kPlayer.GetReligion().GetHolyCity();
+                    if (pkHolyCity && pkHolyCity->GetID() == pkCityInstance->GetID()) {
+                        GameCore::Game::ReligionData * pkReligion =
+                            kPlayer.GetReligion().GetReligionCreated();
+                        if (pkReligion) {
+                            const int iHolyCityTourism =
+                                GameCore::Context::Globals::GetParameters()->TOURISM_FROM_HOLY_CITY();
+                            Localization::String szTemp(szTourismInfoString);
+                            {
+                                const auto lookup = Localization::Lookup(
+                                    "LOC_TOURISM_LENS_HOLY_CITY_LINE_TOOLTIP");
+                                szTourismInfoString = lookup;
+                            }
+                            szTourismInfoString << szTemp;
+                            szTourismInfoString << pkReligion->GetName().c_str();
+                            const int iTourism = iHolyCityTourism * (100 + iModifier) / 100;
+                            szTourismInfoString << iTourism;
+                            iReturnValue += iTourism;
+                        }
+                    }
+                }
+
+                int iDistrictTourism = pkDistrict->GetTourismChange();
+                if (iDistrictTourism > 0) {
+                    Localization::String szTemp(szTourismInfoString);
+                    {
+                        const auto lookup = Localization::Lookup(
+                            "LOC_TOURISM_LENS_GREAT_PEOPLE_LINE_TOOLTIP");
+                        szTourismInfoString = lookup;
+                    }
+                    szTourismInfoString << szTemp;
+                    iDistrictTourism = iDistrictTourism * (100 + iModifier) / 100;
+                    szTourismInfoString << iDistrictTourism;
+                    iReturnValue += iDistrictTourism;
+                }
+
+                int iDistrictYieldTourism =
+                    pkDistrict->GetAllCalculatedTourismAdjacencyYieldModifier();
+                if (iDistrictYieldTourism > 0) {
+                    Localization::String szTemp(szTourismInfoString);
+                    {
+                        const auto lookup = Localization::Lookup(
+                            "LOC_TOURISM_LENS_DISTRICT_YIELDS_TOOLTIP");
+                        szTourismInfoString = lookup;
+                    }
+                    szTourismInfoString << szTemp;
+                    iDistrictYieldTourism = iDistrictYieldTourism * (100 + iModifier) / 100;
+                    szTourismInfoString << iDistrictYieldTourism;
+                    iReturnValue += iDistrictYieldTourism;
+                }
+
+                if (bInternalOnly && aBldgs.size() > 0) {
+                    int iWonderTourism =
+                        pkCityInstance->GetBuildings().GetTourismFromOneWonder(aBldgs[0]);
+                    if (iWonderTourism > 0) {
+                        Localization::String szTemp(szTourismInfoString);
+                        {
+                            const auto lookup = Localization::Lookup("LOC_TOURISM_LENS_WONDER_LINE_TOOLTIP");
+                            szTourismInfoString = lookup;
+                        }
+                        szTourismInfoString << szTemp;
+                        iWonderTourism = iWonderTourism * (100 + iModifier) / 100;
+                        szTourismInfoString << iWonderTourism;
+                        iReturnValue += iWonderTourism;
+                    }
+                }
+
+                for (GameCore::BuildingTypes eBuilding : aBldgs) {
+                    int iTourism =
+                        pkCityInstance->GetBuildings().GetBuildingTourismFromGreatWorks(true, eBuilding)
+                        + pkCityInstance->GetBuildings().GetBuildingTourismFromGreatWorks(false, eBuilding);
+                    if (iTourism <= 0) continue;
+                    Localization::String szTemp(szTourismInfoString);
+                    {
+                        const auto lookup = Localization::Lookup("LOC_TOURISM_LENS_GREAT_WORK_LINE_TOOLTIP");
+                        szTourismInfoString = lookup;
+                    }
+                    szTourismInfoString << szTemp;
+                    szTourismInfoString << GameCore::Definitions::GetBuildingDefinitions().At(
+                        static_cast<unsigned int>(eBuilding))->GetName();
+                    iTourism = iTourism * (100 + iModifier) / 100;
+                    szTourismInfoString << iTourism;
+                    iReturnValue += iTourism;
+                }
+            }
+        }
+    } else if (eImprovement != GameCore::ImprovementTypes(-1)) {
+        const auto & kImprovementInfo = GameCore::Definitions::GetImprovementDefinitions();
+        const auto & kTourismInfo = GameCore::Definitions::GetImprovement_TourismDefinitions();
+        const auto * pkImprovementInfo = kImprovementInfo.At(
+            static_cast<unsigned int>(eImprovement));
+        const auto * pkImprovementTourism = kTourismInfo.Find(pkImprovementInfo->GetTypeHash());
+        if (pkImprovementTourism) {
+            bool bAllowed = true;
+            const auto * pkPrereqCivic = pkImprovementTourism->GetPrereqCivicReference();
+            if (pkPrereqCivic && !kPlayer.GetCulture().HasCivic(
+                    GameCore::CivicTypes(pkPrereqCivic->GetCollectionIndex()))) {
+                bAllowed = false;
+            }
+            const auto * pkPrereqTech = pkImprovementTourism->GetPrereqTechReference();
+            if (bAllowed && pkPrereqTech && !kPlayer.GetTechs().HasTech(
+                    GameCore::TechTypes(pkPrereqTech->GetCollectionIndex()))) {
+                bAllowed = false;
+            }
+            if (bAllowed) {
+                const GameCore::TourismSourceTypes eTourismType =
+                    GameCore::Definition::Utility::NameToTourismSourceType(
+                        pkImprovementTourism->GetTourismSourceHash());
+                const GameCore::City::Instance * pkCityInstance = GameCore::City::CManager::GetCity(
+                    pkPlot->GetCityAttributes().GetOwningCity());
+                if (pkCityInstance) {
+                    const int iCityModifier =
+                        pkCityInstance->GetCulture().GetImprovementTourismModifier(eImprovement);
+                    iReturnValue = GameCore::City::Culture::GetTourismFromImprovementOnPlot(
+                        eTourismType, pkPlot, iCityModifier);
+                    iReturnValue = iReturnValue * (100 + iModifier) / 100;
+                    if (pkDetailsString) {
+                        {
+                            const auto lookup = Localization::Lookup("LOC_TOURISM_LENS_TITLE");
+                            szTitleString = lookup;
+                        }
+                        szTitleString << pkImprovementInfo->GetName();
+                        if (eTourismType == GameCore::TourismSourceTypes::TOURISMSOURCE_CULTURE) {
+                            {
+                                const auto lookup = Localization::Lookup("LOC_TOURISM_LENS_IMPROVEMENT_CULTURE_TOOLTIP");
+                                szTourismInfoString = lookup;
+                            }
+                        } else if (eTourismType == GameCore::TourismSourceTypes::TOURISMSOURCE_APPEAL) {
+                            {
+                                const auto lookup = Localization::Lookup("LOC_TOURISM_LENS_IMPROVEMENT_APPEAL_TOOLTIP");
+                                szTourismInfoString = lookup;
+                            }
+                            szTourismInfoString << pkImprovementInfo->GetName();
+                        } else {
+                            {
+                                const auto lookup = Localization::Lookup("LOC_TOURISM_LENS_IMPROVEMENT_OTHER_TOOLTIP");
+                                szTourismInfoString = lookup;
+                            }
+                        }
+                        szTourismInfoString << iReturnValue;
+                    }
+                }
+            }
+        }
+    } else if (eFeature != GameCore::FeatureTypes(-1)) {
+        const auto & kFeatureInfo = GameCore::Definitions::GetFeatureDefinitions();
+        const GameCore::City::Instance * pkCityInstance = GameCore::City::CManager::GetCity(
+            pkPlot->GetCityAttributes().GetOwningCity());
+        if (pkCityInstance) {
+            iReturnValue = pkCityInstance->GetCulture().GetTourismPerFeature();
+            if (pkDetailsString) {
+                {
+                    const auto lookup = Localization::Lookup("LOC_TOURISM_LENS_TITLE");
+                    szTitleString = lookup;
+                }
+                szTitleString << kFeatureInfo.At(static_cast<unsigned int>(eFeature))->GetName();
+                {
+                    const auto lookup = Localization::Lookup("LOC_TOURISM_LENS_FEATURE_APPEAL_TOOLTIP");
+                    szTourismInfoString = lookup;
+                }
+                szTourismInfoString << iReturnValue;
+            }
+        }
+    }
+
+    const GameCore::Game::ParkData * pkPark =
+        GameCore::Game::NationalParks::Get().GetAtLocation(kLocation);
+    if (pkPark && pkPark->m_aPlotIndices.size() > 0
+        && pkPark->m_aPlotIndices[0] == iPlotIndex) {
+        int iTourism = GameCore::Game::NationalParks::Get().GetTourismFromParkAt(iPlotIndex);
+        iTourism = iTourism * (100 + iModifier) / 100;
+        iReturnValue += iTourism;
+        if (pkDetailsString) {
+            {
+                const auto lookup = Localization::Lookup("LOC_TOURISM_LENS_TITLE");
+                szTitleString = lookup;
+            }
+            szTitleString << pkPark->GetName().c_str();
+            Localization::String szTemp(szTourismInfoString);
+            {
+                const auto lookup = Localization::Lookup("LOC_TOURISM_LENS_PARK_TOOLTIP");
+                szTourismInfoString = lookup;
+            }
+            szTourismInfoString << szTemp;
+            szTourismInfoString << iTourism;
+        }
+    }
+
+    const GameCore::City::Instance * pkCityInstance = GameCore::City::CManager::GetCity(
+        pkPlot->GetCityAttributes().GetOwningCity());
+    if (pkCityInstance) {
+        const int iPower = pkCityInstance->GetPower().GetFreePowerAtPlot(kLocation).AsInt();
+        if (iPower > 0) {
+            const int iGreenTourismModifier =
+                pkCityInstance->GetCulture().GetTourismFromGreenEnergyModifier();
+            if (iGreenTourismModifier > 0) {
+                int iTourism = (iPower * 100 + iGreenTourismModifier) / 100;
+                iTourism = iTourism * (100 + iModifier) / 100;
+                iReturnValue += iTourism;
+                if (pkDetailsString) {
+                    Localization::String szTemp(szTourismInfoString);
+                    {
+                        const auto lookup = Localization::Lookup("LOC_TOURISM_LENS_GREEN_ENERGY_TOOLTIP");
+                        szTourismInfoString = lookup;
+                    }
+                    szTourismInfoString << szTemp;
+                    szTourismInfoString << iTourism;
+                }
+            }
+        }
+    }
+
+    if (pkDetailsString && iReturnValue > 0) {
+        const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(
+            pkPlot->GetCityAttributes().GetOwningCity());
+        if (pkCity) {
+            const GameCore::EraTypes eMinEra = pkCity->GetCulture().GetMinEraEnhancedTourism();
+            if (eMinEra != GameCore::EraTypes(-1)) {
+                const auto * pkMinEraInfo = GameCore::Definitions::GetEraDefinitions().At(
+                    static_cast<unsigned int>(eMinEra));
+                if (pkMinEraInfo) {
+                    Localization::String szTemp(szTourismInfoString);
+                    {
+                        const auto lookup = Localization::Lookup("LOC_TOURISM_LENS_ERA_TOOLTIP");
+                        szTourismInfoString = lookup;
+                    }
+                    szTourismInfoString << szTemp;
+                    szTourismInfoString << pkCity->GetCulture().GetEnhancedTourismModifier();
+                    szTourismInfoString << pkMinEraInfo->GetName();
+
+                    ::String::Basic szCivList;
+                    bool bFirst = true;
+                    const auto & aliveMajors = GameCore::Player::Manager::GetInstance().GetAliveMajors();
+                    for (GameCore::Player::Instance * const & majorCiv : aliveMajors) {
+                        if (majorCiv->GetID() == kPlayer.GetID()) continue;
+                        const auto * pkMajorCivEraInfo = GameCore::Definitions::GetEraDefinitions().At(
+                            static_cast<unsigned int>(majorCiv->GetEras().GetEra()));
+                        if (!pkMajorCivEraInfo
+                            || pkMajorCivEraInfo->GetChronologyIndex()
+                                < pkMinEraInfo->GetChronologyIndex()) {
+                            continue;
+                        }
+                        if (bFirst) {
+                            szCivList = "";
+                            bFirst = false;
+                        } else {
+                            szCivList += ", ";
+                        }
+                        const char * pszDescription =
+                            majorCiv->GetConfiguration().GetCivilizationShortDescription();
+                        Localization::String szDescription = Localization::Lookup(pszDescription);
+                        const char * szUtf8 = szDescription.toUTF8();
+                        szCivList += szUtf8;
+                    }
+                    if (bFirst) {
+                        Localization::String szNoCivs =
+                            Localization::Lookup("LOC_TOURISM_LENS_NO_CIVS_ELIGIBLE");
+                        const char * szUtf8 = szNoCivs.toUTF8();
+                        szCivList = szUtf8;
+                    }
+                    szTourismInfoString << szCivList.c_str();
+                }
+            }
+        }
+    }
+
+    if (pkDetailsString) {
+        const auto & locations = m_aTourismLocations.get();
+        const auto it = eastl::find_if(locations.begin(), locations.end(),
+            [iPlotIndex](GameCore::Player::TourismLocation location) {
+                return location.m_iPlotIndex == iPlotIndex;
+            });
+        if (it != locations.end()) {
+            if (it->m_iLifetimeTourism > 0) {
+                Localization::String szTemp(szTourismInfoString);
+                {
+                    const auto lookup = Localization::Lookup("LOC_TOURISM_LENS_INFO_TOOLTIP");
+                    szTourismInfoString = lookup;
+                }
+                szTourismInfoString << szTemp;
+                szTourismInfoString << it->m_iLifetimeTourism;
+            }
+            if (it->m_aTouristCounts.size() > 0) {
+                szTitleString << it->m_aTouristCounts[0].m_iTouristCount;
+            } else {
+                szTitleString << 0;
+            }
+        } else {
+            Localization::String szTemp(szTourismInfoString);
+            {
+                const auto lookup = Localization::Lookup("LOC_TOURISM_LENS_INFO_TOOLTIP");
+                szTourismInfoString = lookup;
+            }
+            szTourismInfoString << szTemp;
+            szTourismInfoString << 0;
+            szTitleString << 0;
+        }
+
+        Localization::String szFinal = Localization::Lookup("LOC_TOURISM_LENS_TOOLTIP");
+        szFinal << szTitleString;
+        szFinal << szTourismInfoString;
+        *pkDetailsString = szFinal;
+    }
+    return iReturnValue;
 }
 
 // Linux XP2 RVA 0x2a7bee0
