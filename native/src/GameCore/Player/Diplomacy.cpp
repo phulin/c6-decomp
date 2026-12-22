@@ -99,6 +99,8 @@ GameCore::Player::DiplomacyBlackboard & Diplomacy::GetBlackboard() {
 #include "GameCore/Reporting/Event/Type.hpp"
 #include "GameCore/Reporting/Notification/Functions.hpp"
 #include "GameCore/Reporting/Notification/Type.hpp"
+#include "GameCore/Interfaces/ILogFile1.hpp"
+#include "GameCore/Interfaces/ILoggingManager1.hpp"
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Player/Visibility/Manager.hpp"
@@ -1425,6 +1427,68 @@ void Diplomacy::SetHasDeclaredFriendship(PlayerTypes player, bool value) {
         Reporting::Event::Type event(0x04d49a86u);
         const int selfPlayer = static_cast<int>(GetPlayer().GetID());
         Reporting::Event::Send(event, selfPlayer, static_cast<int>(player), -1);
+    }
+}
+
+// Linux XP2 RVA 0x2aaabf0
+void Diplomacy::SetHasDenounced(PlayerTypes player, bool value) {
+    (void)value;
+    const int turn = Context::Globals::GetGame()->GetCurrentGameTurn();
+    m_iDenounced.edit()[static_cast<size_t>(player)] = turn;
+    Context::Globals::GetGame()->GetSignals().OnPlayerDenounced.Dispatch(
+        m_pPlayer.edit(), &Manager::GetInstance().GetPlayer(player));
+
+    auto& recipientDiplomacy = Context::Globals::EditPlayer(player).EditDiplomacy();
+    recipientDiplomacy.ApplyGrievancesFromPlayer(
+        GetPlayer().GetID(),
+        Context::Globals::GetParameters()->GRIEVANCES_FOR_DENOUNCEMENT(),
+        "LOC_DIPLO_GRIEVANCE_LOG_DENOUNCED", nullptr, false);
+}
+
+// Linux XP2 RVA 0x2aa6dd0
+void Diplomacy::ResetOccupiedCities(PlayerTypes opponent) {
+    auto& cities = EditPlayer().EditCities();
+    auto city = cities.begin();
+    const auto citiesEnd = cities.end();
+    for (; city != citiesEnd; ++city) {
+        auto& currentCity = *city;
+        if (currentCity.IsOccupied(true) && currentCity.GetOwnerBeforeOccupation() == opponent)
+            currentCity.SetOccupied(false);
+    }
+}
+
+// Linux XP2 RVA 0x2aa6e90
+void Diplomacy::ChangeWarWearinessFrom(PlayerTypes player, int delta, const char* reason) {
+    if (static_cast<unsigned>(player) > 63u) return;
+
+    m_iWarWeariness.edit()[static_cast<long>(player)] += delta;
+    if (m_iWarWeariness.edit()[static_cast<long>(player)] < 0)
+        m_iWarWeariness.edit()[static_cast<long>(player)] = 0;
+
+    auto* log = Context::Globals::GetLogging()->GetLogFile(0xa0cff10cu);
+    if (log && log->IsEnabled()) {
+        log->Message("%i, %i, %i, %i, %s", static_cast<int>(GetPlayer().GetID()),
+                     static_cast<int>(player), delta,
+                     m_iWarWeariness.get()[static_cast<long>(player)], reason);
+    }
+}
+
+// Linux XP2 RVA 0x2aaef30
+void Diplomacy::RecordLastPromiseData(PlayerTypes otherPlayer, PromiseTypes promiseType,
+                                      int turn) {
+    auto promisesItr = m_LastPromisesMadeMap.edit().find(otherPlayer);
+    if (promisesItr != m_LastPromisesMadeMap.edit().end()) {
+        auto* promise = promisesItr->second.find(promiseType);
+        if (promise && promise != promisesItr->second.end()) {
+            promise->second.m_TurnMade = turn;
+        } else {
+            promisesItr->second[promiseType].m_TurnMade = turn;
+        }
+    } else {
+        eastl::vector_map<PromiseTypes, PromiseData, eastl::less<PromiseTypes>,
+                         eastl::allocator> newPromises;
+        newPromises[promiseType].m_TurnMade = turn;
+        m_LastPromisesMadeMap.edit()[otherPlayer] = newPromises;
     }
 }
 
