@@ -23,6 +23,13 @@ class RenderTest(unittest.TestCase):
     def draw(self, root, *children):
         return render(root, {r["name"]: r for r in (root, *children)}, self.problems)
 
+    def test_hash_table_storage_starts_empty(self):
+        storage = self.draw(record("Types::HashTable_Base",
+                                   member("field", "m_nCapacity", "uint m_nCapacity;"),
+                                   member("field", "m_pHashes", "uint * m_pHashes;")))
+        self.assertIn("uint m_nCapacity{};", storage)
+        self.assertIn("uint * m_pHashes{};", storage)
+
     def test_cache_fill_reads_private_era_data(self):
         self.assertIn("friend class GameCore::Cache::Game::Eras;",
                       self.draw(record("GameCore::Game::Eras")))
