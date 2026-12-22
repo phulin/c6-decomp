@@ -1379,6 +1379,41 @@ bool BuildQueue::CheckIfProjectFinished(const GameCore::City::BuildQueueNode * p
     return kCompletetionStatus.bIsComplete;
 }
 
+// Linux XP2 RVA 0x2858e80
+bool BuildQueue::CheckIfBuildingFinished(const GameCore::City::BuildQueueNode * pFront,
+    GameCore::City::BuildQueue::BuildProgressStatus & kCompletetionStatus) {
+    kCompletetionStatus.bIsComplete = false;
+    if (pFront->eDirective == OrderTypes::ORDER_CONSTRUCT) {
+        const int iProgressRequired = GetCurrentBuildProgressRequired();
+        kCompletetionStatus.iRequiredProgress = iProgressRequired;
+        Context::Globals::GetPlayer(GetCity().GetOwner());
+        const auto eBuilding = pFront->GetBuildingType();
+        const auto* pBuildingInfo = Definitions::GetBuildingDefinitions().At(uint(eBuilding));
+        if (pBuildingInfo) {
+            kCompletetionStatus.xCurrentProgress = m_axBuildingProgress[int(eBuilding)];
+            if (kCompletetionStatus.xCurrentProgress >= FixedPoint(iProgressRequired)) {
+                JustPopFront();
+                m_uiPreviousProductionTypeHash = pBuildingInfo->GetTypeHash();
+                auto& kBuildings = EditCity().EditBuildings();
+                if (kBuildings.IsPillaged(eBuilding)) {
+                    kBuildings.SetPillaged(eBuilding, false, false, PlayerTypes(-1));
+                    SetConstructionPlot(eBuilding, -1);
+                    kBuildings.SetEraCreatedToGameEra(eBuilding);
+                } else {
+                    const int iConstructionPlotIndex = GetConstructionPlot(eBuilding);
+                    if (iConstructionPlotIndex != -1) {
+                        const auto kLocation = Map::GetInstance().GetPlotXY(iConstructionPlotIndex);
+                        PostCreateBuilding(*pBuildingInfo, kLocation);
+                    }
+                }
+                m_axBuildingProgress[int(eBuilding)] = 0;
+                kCompletetionStatus.bIsComplete = true;
+            }
+        }
+    }
+    return kCompletetionStatus.bIsComplete;
+}
+
 // Linux XP2 RVA 0x284dcd0
 bool BuildQueue::OnNewFrontEntry() {
     if (!GetSize()) return false;
