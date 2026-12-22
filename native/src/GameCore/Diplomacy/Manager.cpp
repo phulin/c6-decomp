@@ -347,8 +347,8 @@ bool Manager::IsValidActionType(Action::Types::Type eActionTypeID) {
 
 // Linux XP2 RVA 0x29135d0
 bool Manager::Register(Statement::Types::Type eStatementTypeID, StatementCreatorFunc * pFunc) {
-    const uint id = static_cast<uint>(eStatementTypeID);
     StatementCreatorFunc * const creator = pFunc;
+    const uint id = static_cast<uint>(eStatementTypeID);
     eastl::pair<uint const, StatementCreatorFunc *> entry(id, creator);
     ms_kStatementCreatorMap.insert(entry);
     return true;
@@ -759,8 +759,8 @@ bool Manager::IsStatementTypeInGroup(Statement::Types::Type eStatementTypeID, St
 
 // Linux XP2 RVA 0x2913950
 bool Manager::Register(Action::Types::Type eActionTypeID, ActionCreatorFunc * pFunc) {
-    const uint id = static_cast<uint>(eActionTypeID);
     ActionCreatorFunc * const creator = pFunc;
+    const uint id = static_cast<uint>(eActionTypeID);
     eastl::pair<uint const, ActionCreatorFunc *> entry(id, creator);
     ms_kActionCreatorMap.insert(entry);
     return true;

@@ -224,7 +224,8 @@ void GreatWork::SetPossibleTableItems(lua_State* state, GameCore::PlayerTypes pl
 void GreatWork::SetValueType(const Instance::ValueType& value) {
     const uint subtype = GetSubType();
     const uint valueType = static_cast<uint>(static_cast<int>(value));
-    m_kParameters.SetVariant(0x234988cfu, static_cast<int>(TranslateValueType(subtype, valueType)));
+    const auto translated = TranslateValueType(subtype, valueType);
+    m_kParameters.SetVariant(0x234988cfu, static_cast<int>(translated));
 }
 
 // Linux XP2 RVA 0x2c71730
