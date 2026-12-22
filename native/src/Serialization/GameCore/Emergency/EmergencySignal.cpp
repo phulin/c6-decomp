@@ -16,4 +16,20 @@ OStream& operator<<(OStream& stream, const GameCore::Emergency::EmergencySignal&
     return stream;
 }
 
+// Linux XP2 RVA 0x292a270
+IStream& operator>>(IStream& stream, GameCore::Emergency::EmergencySignal& value) {
+    int version;
+    stream >> version;
+    if (version > 0) {
+        stream >> value.ePlayer;
+        stream >> value.eEmergency;
+        stream >> value.eTarget;
+        stream >> value.iStartingTurn;
+        int event;
+        stream >> event;
+        value.eEvent = static_cast<GameCore::Events::EventTypes>(event);
+    }
+    return stream;
+}
+
 } // namespace Serialization

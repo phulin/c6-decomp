@@ -15,4 +15,18 @@ OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::AgendaData& v
     return stream;
 }
 
+// Linux XP2 RVA 0x29b5da0
+IStream& operator>>(IStream& stream, GameCore::Game::Gossip::AgendaData& value) {
+    int version;
+    stream >> version;
+    int leader;
+    stream >> leader;
+    value.eAgendaLeader = static_cast<GameCore::LeaderTypes>(leader);
+    stream >> leader;
+    value.eOtherLeader = static_cast<GameCore::LeaderTypes>(leader);
+    ReadVersioned(stream, value.eOtherPlayer, version, 5, GameCore::PlayerTypes::NO_PLAYER);
+    stream >> value.uiModifierHash;
+    return stream;
+}
+
 } // namespace Serialization

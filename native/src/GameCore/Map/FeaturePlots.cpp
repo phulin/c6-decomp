@@ -127,3 +127,19 @@ void FeaturePlots::Clear(int x, int y) {
 }
 
 } // namespace GameCore::Map
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x2a427a0
+OStream& operator<<(OStream& stream, const GameCore::Map::FeaturePlots& value) {
+    value.Write(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x2a427f0
+IStream& operator>>(IStream& stream, GameCore::Map::FeaturePlots& value) {
+    value.Read(stream);
+    return stream;
+}
+
+} // namespace Serialization

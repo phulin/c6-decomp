@@ -1,6 +1,7 @@
 #include "GameCore/Map/Feature/ExtraYield.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Map/PlotVector.hpp"
 #include "Serialization/Array.inl"
 
 namespace Serialization {
@@ -29,6 +30,33 @@ IStream& operator>>(IStream& stream, GameCore::Map::Feature::ExtraYield& value) 
     stream >> version;
     stream >> value.m_eYield;
     stream >> value.m_iAmount;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2bc8800
+IStream& operator>>(IStream& stream, GameCore::Map::Plot::Instance& value) {
+    value.Read(stream, 6);
+    return stream;
+}
+
+// Linux XP2 RVA 0x2a47240
+OStream& operator<<(OStream& stream, const GameCore::Map::PlotVector& plots) {
+    stream << GameCore::Map::Plot::Instance::GetSerializationVersion();
+    stream << plots.size();
+    for (auto it = plots.begin(); it != plots.end(); ++it)
+        it->Write(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x2a472c0
+IStream& operator>>(IStream& stream, GameCore::Map::PlotVector& plots) {
+    int version;
+    unsigned int count;
+    stream >> version;
+    stream >> count;
+    plots.resize(count);
+    for (unsigned int i = 0; i < count; ++i)
+        plots[i].Read(stream, version);
     return stream;
 }
 

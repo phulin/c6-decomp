@@ -16,4 +16,18 @@ OStream& operator<<(OStream& stream, const GameCore::Map::Feature::Ice& value) {
     return stream;
 }
 
+// Linux XP2 RVA 0x2dd1c00
+IStream& operator>>(IStream& stream, GameCore::Map::Feature::Ice& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_iPlotIndex;
+    if (version == 1) {
+        stream >> value.m_eIceLossEvent;
+    } else {
+        value.m_eIceLossEvent = static_cast<GameCore::RandomEventTypes>(
+            ReadHashToIndex(stream, GameCore::Definitions::GetRandomEventDefinitions()));
+    }
+    return stream;
+}
+
 } // namespace Serialization
