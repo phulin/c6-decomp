@@ -1200,14 +1200,22 @@ void Manager::ApplyOneOffEffects(const GameCore::Game::Climate::OneOff & kOneOff
                         if (pkExistingFeatureXP2 != nullptr && !pkExistingFeatureXP2->IsValidForReplacement()) {
                             continue;
                         }
+                        GameCore::Map::Terrain::Builder & kTerrainBuilder =
+                            GameCore::Context::Globals::EditMap()->GetTerrainBuilder();
+                        GameCore::Map::Instance * const pkMap = GameCore::Context::Globals::EditMap();
+                        GameCore::Map::Plot::Instance * const pkFeaturePlot =
+                            pkMap->EditPlot(pkPlot->GetLocation());
+                        kTerrainBuilder.SetFeatureType(pkFeaturePlot, eFeature,
+                            static_cast<GameCore::DirectionTypes>(-1));
+                    } else {
+                        GameCore::Map::Terrain::Builder & kTerrainBuilder =
+                            GameCore::Context::Globals::EditMap()->GetTerrainBuilder();
+                        GameCore::Map::Instance * const pkMap = GameCore::Context::Globals::EditMap();
+                        GameCore::Map::Plot::Instance * const pkFeaturePlot =
+                            pkMap->EditPlot(pkPlot->GetLocation());
+                        kTerrainBuilder.SetFeatureType(pkFeaturePlot, eFeature,
+                            static_cast<GameCore::DirectionTypes>(-1));
                     }
-                    GameCore::Map::Terrain::Builder & kTerrainBuilder =
-                        GameCore::Context::Globals::EditMap()->GetTerrainBuilder();
-                    GameCore::Map::Instance * const pkMap = GameCore::Context::Globals::EditMap();
-                    GameCore::Map::Plot::Instance * const pkFeaturePlot =
-                        pkMap->EditPlot(pkPlot->GetLocation());
-                    kTerrainBuilder.SetFeatureType(pkFeaturePlot, eFeature,
-                        static_cast<GameCore::DirectionTypes>(-1));
                     kFeatureManager.AddPlotYield(iPlotIndex,
                         static_cast<GameCore::YieldTypes>(pkYieldInfo->GetCollectionIndex()), pkYield->GetAmount());
                 } else {
