@@ -194,7 +194,7 @@ void Resolution::GetResolutionTargets(PlayerTypes player, PossibleResolutionVect
 
 template<class T>
 void Resolution::SubmitTargetAndOption(PlayerTypes player, const T& target, int option) {
-    if (static_cast<uint>(player) < 64) iSelectedOption[static_cast<uint>(player)] = option;
+    if (static_cast<uint>(player) < 64) iSelectedOption[static_cast<int>(player)] = option;
     if (m_target) m_target->SubmitTarget(player, target);
 }
 

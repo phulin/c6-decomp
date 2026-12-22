@@ -52,7 +52,7 @@ void Manager::GetPossibleResolutionTargets(PlayerTypes player, ResolutionTypes t
     const auto& entries = m_Resolutions.get();
     const auto it = std::find_if(entries.begin(), entries.end(),
         [id](const Resolution& entry) { return entry.GetResolutionType() == id; });
-    if (it != entries.end()) it->GetResolutionTargets(player, output);
+    if (it != entries.end() && it) it->GetResolutionTargets(player, output);
 }
 
 template<class T>
@@ -61,7 +61,7 @@ void Manager::GetPossibleResolutionTargetsForUI(PlayerTypes player, ResolutionTy
     const auto& entries = m_Resolutions.get();
     const auto it = std::find_if(entries.begin(), entries.end(),
         [id](const Resolution& entry) { return entry.GetResolutionType() == id; });
-    if (it != entries.end()) it->GetResolutionTargetsForUI(player, output);
+    if (it != entries.end() && it) it->GetResolutionTargetsForUI(player, output);
 }
 
 template<class T>
@@ -71,7 +71,7 @@ bool Manager::SubmitResolutionDecision(PlayerTypes player, ResolutionTypes type,
     const auto end = m_Resolutions.edit().end();
     const auto it = std::find_if(begin, end,
         [id](const Resolution& entry) { return entry.GetResolutionType() == id; });
-    if (it == m_Resolutions.edit().end() || choice < T{}) return false;
+    if (it == m_Resolutions.edit().end() || !it || choice < T{}) return false;
     const auto& target = choice;
     it->SubmitTargetAndOption(player, target, option);
     it->LogOptionsChosen(player, option, static_cast<int>(target));
@@ -85,14 +85,18 @@ bool Manager::SubmitResolutionDecisionFromUi(PlayerTypes player, ResolutionTypes
     const auto end = m_Resolutions.edit().end();
     const auto it = std::find_if(begin, end,
         [id](const Resolution& entry) { return entry.GetResolutionType() == id; });
-    if (it == m_Resolutions.edit().end() || choice < T{}) return false;
-    TargetVector<T> choices;
-    it->GetResolutionTargets(player, choices);
-    if (static_cast<uint>(choice) >= choices.size()) return false;
-    const auto target = choices[static_cast<uint>(choice)];
-    it->SubmitTargetAndOption(player, target, option);
-    it->LogOptionsChosen(player, option, static_cast<int>(target));
-    return true;
+    Resolution* actualResolution = it == m_Resolutions.edit().end() ? nullptr : it;
+    if (actualResolution && choice >= T{}) {
+        TargetVector<T> possibleTargets;
+        actualResolution->GetResolutionTargets(player, possibleTargets);
+        if (choice < static_cast<T>(possibleTargets.size())) {
+            const T actualTarget = possibleTargets[static_cast<std::underlying_type_t<T>>(choice)];
+            actualResolution->SubmitTargetAndOption(player, actualTarget, option);
+            actualResolution->LogOptionsChosen(player, option, static_cast<int>(actualTarget));
+            return true;
+        }
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x204b880
