@@ -1,4 +1,5 @@
 #include "Path/FixedBuffer.hpp"
+#include "String/BufferIOPath.inl"
 
 namespace Path {
 
