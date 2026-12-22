@@ -964,6 +964,39 @@ bool Diplomacy::AreTeamsFriendly(PlayerTypes otherPlayer) const {
     return false;
 }
 
+// Linux XP2 RVA 0x2aa4de0
+void Diplomacy::DeclareWarOn(PlayerTypes eRecipient, WarTypes warType,
+                             bool overrideChecks, bool assumeDenouncement,
+                             bool bIsJointWar) {
+    if (eRecipient == PlayerTypes::NO_PLAYER) return;
+
+    const TeamTypes eDeclaringTeam = m_pPlayer->GetTeam();
+    const TeamTypes eRecipientTeam = Context::Globals::GetPlayer(eRecipient).GetTeam();
+    if (!overrideChecks &&
+        !CanDeclareWarOn(eRecipient, warType, assumeDenouncement, false, -1, nullptr)) {
+        return;
+    }
+
+    if (eDeclaringTeam == TeamTypes(-1) || eRecipientTeam == TeamTypes(-1)) {
+        IndividualDeclareWarOn(eRecipient, warType, overrideChecks, bIsJointWar);
+        return;
+    }
+
+    Game::DiplomaticRelations::Edit().LogTeamWarDeclaration(
+        m_pPlayer.get(), eRecipientTeam, warType, true);
+    for (Instance* const pDeclarePlayer : Context::Globals::GetPlayerManager().GetAlive()) {
+        if (pDeclarePlayer->GetTeam() != eDeclaringTeam) continue;
+        for (Instance* const pRecipientPlayer : Context::Globals::GetPlayerManager().GetAlive()) {
+            if (pDeclarePlayer->GetID() == pRecipientPlayer->GetID()) continue;
+            if (pRecipientPlayer->GetTeam() != eRecipientTeam) continue;
+            pDeclarePlayer->EditDiplomacy().IndividualDeclareWarOn(
+                pRecipientPlayer->GetID(), warType, true, bIsJointWar);
+        }
+    }
+    Game::DiplomaticRelations::Edit().LogTeamWarDeclaration(
+        m_pPlayer.get(), eRecipientTeam, warType, false);
+}
+
 // Linux XP2 RVA 0x2aa6610
 void Diplomacy::MakePeaceWith(PlayerTypes recipient, bool overrideChecks) {
     const TeamTypes eDeclaringTeam = m_pPlayer->GetTeam();
