@@ -8,6 +8,15 @@ namespace GameEffects {
 UnitGoodyHutReference::UnitGoodyHutReference()
     : Unit(nullptr), eGoodyHut{-1} {}
 
+// Linux XP2 RVA 0x23de170
+UnitGoodyHutReference::UnitGoodyHutReference(UnitReference unit, GameCore::GoodyHutTypes goody)
+    : Unit(unit), eGoodyHut(goody) {}
+
+// Linux XP2 RVA 0x23de180
+bool UnitGoodyHutReference::operator==(const UnitGoodyHutReference& other) const {
+    return other.Unit == Unit && other.eGoodyHut == eGoodyHut;
+}
+
 // Linux XP2 RVA 0x242f330
 GameEffects::UnitGoodyHutReference UnitGoodyHutReference::Create(GameCore::Unit::Instance * unit, GameCore::GoodyHutTypes goody) {
     return {unit, goody};
