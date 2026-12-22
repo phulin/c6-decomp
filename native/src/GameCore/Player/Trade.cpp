@@ -1,19 +1,23 @@
+#include "FAutoArchiveClassContainer.inl"
 #include "FAutoVariableAccess.inl"
+#include "FAutoVariableConstructor.inl"
+#include "FAutoVariableDestructor.inl"
 #include "GameCore/ParentPtr.inl"
 #include "GameCore/Player/Trade.hpp"
-
-namespace GameCore::Player {
-
-// Linux XP2 RVA 0x2b97f60
-const GameCore::Player::Instance & Trade::GetPlayer() const {
-    return *m_pPlayer;
-}
-
-} // namespace GameCore::Player
-
 #include "FixedPointT.inl"
+#include "AutoVariable/Functions.hpp"
+#include "AutoVariableString.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Context/Instance.hpp"
+#include "GameCore/Definition/Era.hpp"
+#include "GameCore/Definition/Route.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definitions/GetImprovementDefinitions.hpp"
+#include "GameCore/Definitions/GetTerrainDefinitions.hpp"
+#include "GameCore/Game/Capabilities/Manager.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Route/Builder.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Religion.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
@@ -32,6 +36,180 @@ const GameCore::Player::Instance & Trade::GetPlayer() const {
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/BoostSource.hpp"
+#include "Localization/Functions.hpp"
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2b93ea0
+Trade::Trade()
+    : m_syncArchive(*this, "Player::Trade", AutoVariable::GetSyncManager()),
+      m_iOutgoingRouteCapacity("m_iOutgoingRouteCapacity", m_syncArchive),
+      m_iNotifiedOutgoingRouteCapacity("m_iNotifiedOutgoingRouteCapacity", m_syncArchive),
+      m_iExtraRouteRange("m_iExtraRouteRange", m_syncArchive),
+      m_iImprovedRouteLevel("m_iImprovedRouteLevel", m_syncArchive),
+      m_iImmediateTradingPostCount("m_iImmediateTradingPostCount", m_syncArchive),
+      m_iExtraLandRangeRefuel("m_iExtraLandRangeRefuel", m_syncArchive),
+      m_iExtraWaterRangeRefuel("m_iExtraWaterRangeRefuel", m_syncArchive),
+      m_iFreeTechBoostFirstTradingPostEachCiv("m_iFreeTechBoostFirstTradingPostEachCiv", m_syncArchive),
+      m_iFreeCivicBoostFirstTradingPostEachCiv("m_iFreeCivicBoostFirstTradingPostEachCiv", m_syncArchive),
+      m_iTradeRouteCapacityIncreaseOnMeeting("m_iTradeRouteCapacityIncreaseOnMeeting", m_syncArchive),
+      m_iForbidLandRouteDomestic("m_iForbidLandRouteDomestic", m_syncArchive),
+      m_iForbidLandRouteInternational("m_iForbidLandRouteInternational", m_syncArchive),
+      m_vbCivReceivedCivicBoostFirstTradingPost("m_vbCivReceivedCivicBoostFirstTradingPost", m_syncArchive),
+      m_vbCivReceivedTechBoostFirstTradingPost("m_vbCivReceivedTechBoostFirstTradingPost", m_syncArchive),
+      m_axFlatYieldBonus("m_axFlatYieldBonus", m_syncArchive),
+      m_axFlatYieldBonusForDomestic("m_axFlatYieldBonusForDomestic", m_syncArchive),
+      m_axFlatYieldBonusForCityState("m_axFlatYieldBonusForCityState", m_syncArchive),
+      m_axPerSpecialtyDistrictYieldBonusForDomestic("m_axPerSpecialtyDistrictYieldBonusForDomestic", m_syncArchive),
+      m_axPerSpecialtyDistrictYieldBonusForInternational("m_axPerSpecialtyDistrictYieldBonusForInternational", m_syncArchive),
+      m_axFlatYieldBonusForInternational("m_axFlatYieldBonusForInternational", m_syncArchive),
+      m_axFlatYieldBonusForIntercontinentalDomestic("m_axFlatYieldBonusForIntercontinentalDomestic", m_syncArchive),
+      m_axFlatYieldBonusForIntercontinentalInternational("m_axFlatYieldBonusForIntercontinentalInternational", m_syncArchive),
+      m_axFlatYieldBonusForCulturalDominance("m_axFlatYieldBonusForCulturalDominance", m_syncArchive),
+      m_axYieldBonusForDistrictsCityState("m_axYieldBonusForDistrictsCityState", m_syncArchive),
+      m_axOriginYieldForAllyRoute("m_axOriginYieldForAllyRoute", m_syncArchive),
+      m_axDestinationYieldForAllyRoute("m_axDestinationYieldForAllyRoute", m_syncArchive),
+      m_axOriginYieldForSuzerainRoute("m_axOriginYieldForSuzerainRoute", m_syncArchive),
+      m_axDestinationYieldForSuzerainRoute("m_axDestinationYieldForSuzerainRoute", m_syncArchive),
+      m_axFlatYieldBonusToOthers("m_axFlatYieldBonusToOthers", m_syncArchive),
+      m_iTechsCivicsPerYield("m_iTechsCivicsPerYield", m_syncArchive),
+      m_axYieldBonusPerTradingPostInForeignCity("m_axYieldBonusPerTradingPostInForeignCity", m_syncArchive),
+      m_axYieldBonusPerTradingPostInOwnCity("m_axYieldBonusPerTradingPostInOwnCity", m_syncArchive),
+      m_axYieldBonusPerPathTile("m_axYieldBonusPerPathTile", m_syncArchive),
+      m_axYieldBonusPerFollower("m_axYieldBonusPerFollower", m_syncArchive),
+      m_axInternationalYieldModifier("m_axInternationalYieldModifier", m_syncArchive),
+      m_axOriginYieldModifier("m_axOriginYieldModifier", m_syncArchive),
+      m_axDestinationYieldModifier("m_axDestinationYieldModifier", m_syncArchive),
+      m_axFlatYieldBonusPerPlayer("m_axFlatYieldBonusPerPlayer", m_syncArchive),
+      m_axFlatOriginYieldPerImprovementAtDestination("m_axFlatOriginYieldPerImprovementAtDestination", m_syncArchive),
+      m_axFlatDestinationYieldPerImprovementAtDestination("m_axFlatDestinationYieldPerImprovementAtDestination", m_syncArchive),
+      m_axFlatInternationalYieldPerImprovementAtOrigin("m_axFlatInternationalYieldPerImprovementAtOrigin", m_syncArchive),
+      m_axFlatOriginYieldPerTerrainForDomestic("m_axFlatOriginYieldPerTerrainForDomestic", m_syncArchive),
+      m_axFlatDestinationYieldPerTerrainForDomestic("m_axFlatDestinationYieldPerTerrainForDomestic", m_syncArchive),
+      m_axFlatOriginYieldPerTerrainForInternational("m_axFlatOriginYieldPerTerrainForInternational", m_syncArchive),
+      m_axFlatDestinationYieldPerTerrainForInternational("m_axFlatDestinationYieldPerTerrainForInternational", m_syncArchive),
+      m_iGainTilesEnRouteRadius("m_iGainTilesEnRouteRadius", m_syncArchive),
+      m_iAnyonePlunderFavor("m_iAnyonePlunderFavor", m_syncArchive),
+      m_iAnyoneTradeToFavor("m_iAnyoneTradeToFavor", m_syncArchive),
+      m_iInternationalMajorsTradeDisabledCount("m_iInternationalMajorsTradeDisabledCount", m_syncArchive),
+      m_iInternationalMinorsTradeDisabledCount("m_iInternationalMinorsTradeDisabledCount", m_syncArchive),
+      m_iDomesticTradeDisabledCount("m_iDomesticTradeDisabledCount", m_syncArchive),
+      m_pPlayer(nullptr) {
+    Reset();
+}
+
+// Linux XP2 RVA 0x2b97f60
+const GameCore::Player::Instance & Trade::GetPlayer() const {
+    return m_pPlayer.operator*();
+}
+
+// Linux XP2 RVA 0x2b95270
+void Trade::Reset() {
+    m_iOutgoingRouteCapacity = 0;
+    m_iNotifiedOutgoingRouteCapacity = 0;
+    m_iExtraRouteRange = 0;
+    m_iImprovedRouteLevel = 0;
+    m_iImmediateTradingPostCount = 0;
+    m_iGainTilesEnRouteRadius = 0;
+    m_iAnyonePlunderFavor = 0;
+    m_iAnyoneTradeToFavor = 0;
+    m_iExtraLandRangeRefuel = 0;
+    m_iExtraWaterRangeRefuel = 0;
+    m_iFreeTechBoostFirstTradingPostEachCiv = 0;
+    m_iFreeCivicBoostFirstTradingPostEachCiv = 0;
+    m_iTradeRouteCapacityIncreaseOnMeeting = 0;
+    m_iForbidLandRouteDomestic = 0;
+    m_iForbidLandRouteInternational = 0;
+
+    m_vbCivReceivedCivicBoostFirstTradingPost.edit().clear();
+    m_vbCivReceivedCivicBoostFirstTradingPost.edit().resize(64, false);
+    m_vbCivReceivedTechBoostFirstTradingPost.edit().clear();
+    m_vbCivReceivedTechBoostFirstTradingPost.edit().resize(64, false);
+
+    const uint uiNumYields = Definitions::GetYieldDefinitions().GetCount();
+    m_axFlatYieldBonus.edit().assign(uiNumYields, FixedPoint(0));
+    m_axFlatYieldBonusForDomestic.edit().assign(uiNumYields, FixedPoint(0));
+    m_axFlatYieldBonusForCityState.edit().assign(uiNumYields, FixedPoint(0));
+    m_axPerSpecialtyDistrictYieldBonusForDomestic.edit().assign(uiNumYields, FixedPoint(0));
+    m_axPerSpecialtyDistrictYieldBonusForInternational.edit().assign(uiNumYields, FixedPoint(0));
+    m_axFlatYieldBonusForInternational.edit().assign(uiNumYields, FixedPoint(0));
+    m_axFlatYieldBonusForIntercontinentalDomestic.edit().assign(uiNumYields, FixedPoint(0));
+    m_axFlatYieldBonusForIntercontinentalInternational.edit().assign(uiNumYields, FixedPoint(0));
+    m_axFlatYieldBonusForCulturalDominance.edit().assign(uiNumYields, FixedPoint(0));
+    m_axYieldBonusForDistrictsCityState.edit().assign(uiNumYields, FixedPoint(0));
+    m_axOriginYieldForAllyRoute.edit().assign(uiNumYields, FixedPoint(0));
+    m_axDestinationYieldForAllyRoute.edit().assign(uiNumYields, FixedPoint(0));
+    m_axOriginYieldForSuzerainRoute.edit().assign(uiNumYields, FixedPoint(0));
+    m_axDestinationYieldForSuzerainRoute.edit().assign(uiNumYields, FixedPoint(0));
+    m_axFlatYieldBonusToOthers.edit().assign(uiNumYields, FixedPoint(0));
+    m_iTechsCivicsPerYield = 0;
+    m_axYieldBonusPerTradingPostInForeignCity.edit().assign(uiNumYields, FixedPoint(0));
+    m_axYieldBonusPerTradingPostInOwnCity.edit().assign(uiNumYields, FixedPoint(0));
+    m_axYieldBonusPerPathTile.edit().assign(uiNumYields, FixedPoint(0));
+    m_axYieldBonusPerFollower.edit().assign(uiNumYields, FixedPoint(0));
+    m_axInternationalYieldModifier.edit().assign(uiNumYields, FixedPoint(1));
+    m_axOriginYieldModifier.edit().assign(uiNumYields, FixedPoint(1));
+    m_axDestinationYieldModifier.edit().assign(uiNumYields, FixedPoint(1));
+
+    m_axFlatYieldBonusPerPlayer.edit().resize(64);
+    for (auto& item : m_axFlatYieldBonusPerPlayer.edit()) item.Reset(FixedPoint(0));
+
+    const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Improvement>& xImprovementDefs =
+        Definitions::GetImprovementDefinitions();
+    m_axFlatOriginYieldPerImprovementAtDestination.edit().resize(xImprovementDefs.size());
+    for (auto& item : m_axFlatOriginYieldPerImprovementAtDestination.edit()) item.Reset(FixedPoint(0));
+    m_axFlatDestinationYieldPerImprovementAtDestination.edit().resize(xImprovementDefs.size());
+    for (auto& item : m_axFlatDestinationYieldPerImprovementAtDestination.edit()) item.Reset(FixedPoint(0));
+    m_axFlatInternationalYieldPerImprovementAtOrigin.edit().resize(xImprovementDefs.size());
+    for (auto& item : m_axFlatInternationalYieldPerImprovementAtOrigin.edit()) item.Reset(FixedPoint(0));
+
+    const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Terrain>& xTerrainDefs =
+        Definitions::GetTerrainDefinitions();
+    m_axFlatOriginYieldPerTerrainForDomestic.edit().resize(xTerrainDefs.size());
+    for (auto& item : m_axFlatOriginYieldPerTerrainForDomestic.edit()) item.Reset(FixedPoint(0));
+    m_axFlatDestinationYieldPerTerrainForDomestic.edit().resize(xTerrainDefs.size());
+    for (auto& item : m_axFlatDestinationYieldPerTerrainForDomestic.edit()) item.Reset(FixedPoint(0));
+    m_axFlatOriginYieldPerTerrainForInternational.edit().resize(xTerrainDefs.size());
+    for (auto& item : m_axFlatOriginYieldPerTerrainForInternational.edit()) item.Reset(FixedPoint(0));
+    m_axFlatDestinationYieldPerTerrainForInternational.edit().resize(xTerrainDefs.size());
+    for (auto& item : m_axFlatDestinationYieldPerTerrainForInternational.edit()) item.Reset(FixedPoint(0));
+
+    m_iInternationalMajorsTradeDisabledCount = 0;
+    m_iInternationalMinorsTradeDisabledCount = 0;
+    m_iDomesticTradeDisabledCount = 0;
+}
+
+// Linux XP2 RVA 0x2b97ae0
+void Trade::OnPlayerEraChanged(GameCore::Player::Instance * player, GameCore::EraTypes era) {
+    if (!player) return;
+    if (player->GetID() != GetPlayer().GetID()) return;
+
+    for (GameCore::Definition::Route * const pkRouteInfo : Definitions::GetRouteDefinitions()) {
+        if (!pkRouteInfo) continue;
+        const GameCore::Definition::Era * const pkPrereqEraInfo = pkRouteInfo->GetPrereqEraReference();
+        if (!pkPrereqEraInfo) continue;
+        if (pkPrereqEraInfo->GetCollectionIndex() != static_cast<uint32>(era)) continue;
+
+        GameCore::Map::Instance * pkMap = Context::Globals::EditMap();
+        if (!pkMap) continue;
+
+        pkMap->GetRouteBuilder().UpgradePlayerRoutes(GetPlayer().GetID());
+        const GameCore::Game::Capabilities::Manager * pCapabilities =
+            Context::Globals::GetContext()->GetCapabilities();
+        if (pCapabilities->HasCapability(0x1ea085e4u)) {
+            Localization::String szMessage = Localization::Lookup("LOC_NOTIFICATION_ROADS_UPGRADED_MESSAGE");
+            Localization::String szSummary = Localization::Lookup("LOC_NOTIFICATION_ROADS_UPGRADED_SUMMARY");
+            szSummary << pkRouteInfo->GetName() << pkRouteInfo->GetMovementCost();
+            const GameCore::PlayerTypes ePlayer = GetPlayer().GetID();
+            Reporting::Notification::Send(
+                ePlayer, Reporting::Notification::Type(0x5c608b27u),
+                ComponentID(player->GetID(), 0, ComponentID::PLAYER), szMessage, szSummary);
+        }
+        return;
+    }
+}
+
+} // namespace GameCore::Player
 
 namespace GameCore::Player {
 
