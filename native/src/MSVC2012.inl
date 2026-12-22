@@ -27,6 +27,18 @@ template<class Key, class Mapped, class H, class Eq, class Alloc>
 unordered_map<Key, Mapped, H, Eq, Alloc>::unordered_map()
     : _Mybase(Detail::_Uhash_compare<Key, H, Eq>(H(), Eq()), Alloc()) {}
 
+// XP2 0x29fc860, 0x29fc890. Multiple leaders can share an alias.
+template<class Key, class Mapped, class H, class Eq, class Alloc>
+unordered_multimap<Key, Mapped, H, Eq, Alloc>::unordered_multimap()
+    : _Mybase(Detail::_Uhash_compare<Key, H, Eq>(H(), Eq()), Alloc()) {}
+
+template<class Key, class Mapped, class H, class Eq, class Alloc>
+template<class... Args>
+auto unordered_multimap<Key, Mapped, H, Eq, Alloc>::emplace(Args&&... args)
+    -> typename _Mybase::iterator {
+    return _Mybase::emplace(std::forward<Args>(args)...).first;
+}
+
 // XP2 0x2439500, 0x2439570. A pair of inclusive endpoints per bucket.
 template<class M, class A>
 unordered_map<unsigned, M, hash<unsigned>, std::equal_to<unsigned>, A>::unordered_map() {
@@ -242,6 +254,25 @@ auto _Hash<Traits>::lower_bound(const key_type& key) const -> const_iterator {
     return end();
 }
 
+// XP2 0x29fd0d0. Equal entries are adjacent within their bucket.
+template<class Traits>
+auto _Hash<Traits>::equal_range(const key_type& key) const
+    -> std::pair<const_iterator, const_iterator> {
+    const auto bucket = _Hashval(key);
+    for (auto first = _Begin(bucket); first != _End(bucket); ++first) {
+        if (Traits::operator()(_Key(*first), key)) continue;
+        auto last = first;
+        while (last != _End(bucket) && !Traits::operator()(key, _Key(*last))) ++last;
+        if (first != last) return {first, last};
+        break;
+    }
+    return {end(), end()};
+}
+
+template<class Traits> constexpr bool is_multimap = false;
+template<class K, class V, class C, class A>
+constexpr bool is_multimap<_Umap_traits<K, V, C, A, true>> = true;
+
 // XP2 0x241dfc0 and 0x244e560 construct before checking for duplicates.
 template<class Traits>
 template<class... Args>
@@ -252,23 +283,27 @@ auto _Hash<Traits>::emplace(Args&&... args) -> std::pair<iterator, bool> {
     size_type bucket;
     try {
         bucket = _Hashval(key);
-        auto it = _Vec[2 * bucket];
-        if (it != end()) {
-            auto current = _Vec[2 * bucket + 1];
-            for (;;) {
-                if (!Traits::operator()(key, _Key(*current)) && !Traits::operator()(_Key(*current), key)) {
-                    _List.pop_front();
-                    return {current, false};
+        if constexpr (is_multimap<Traits>) {
+            _Insert_bucket(node, bucket);
+        } else {
+            auto it = _Vec[2 * bucket];
+            if (it != end()) {
+                auto current = _Vec[2 * bucket + 1];
+                for (;;) {
+                    if (!Traits::operator()(key, _Key(*current)) && !Traits::operator()(_Key(*current), key)) {
+                        _List.pop_front();
+                        return {current, false};
+                    }
+                    if (current == it) break;
+                    --current;
                 }
-                if (current == it) break;
-                --current;
             }
         }
     } catch (...) {
         _List.pop_front();
         throw;
     }
-    _Insert_bucket(node, bucket);
+    if constexpr (!is_multimap<Traits>) _Insert_bucket(node, bucket);
     _Check_size();
     return {node, true};
 }
@@ -291,6 +326,20 @@ template<class Traits>
 void _Hash<Traits>::_Insert_bucket(iterator node, size_type bucket) {
     auto& first = _Vec[2 * bucket];
     auto& last = _Vec[2 * bucket + 1];
+    if constexpr (is_multimap<Traits>) {
+        // XP2 0x29fcc80 searches backwards and appends to an equal range.
+        auto pos = first;
+        if (first != end()) {
+            pos = std::next(last);
+            while (pos != first && Traits::operator()(_Key(*node), _Key(*std::prev(pos))))
+                --pos;
+        }
+        const bool append = first == end() || pos == std::next(last);
+        _List.splice(pos, _List, node);
+        if (append) last = node;
+        if (pos == first) first = node;
+        return;
+    }
     if constexpr (!std::is_same<typename Traits::value_type, key_type>::value) {
         // XP2 0x244e810 inserts at the low end of an existing map bucket.
         _List.splice(first, _List, node);
