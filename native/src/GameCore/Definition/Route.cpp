@@ -3,7 +3,7 @@
 #include "GameCore/Optional.inl"
 #include "GameCore/Utilities/Functions.hpp"
 #include <utility>
-#include "GameCore/Definition/Route.hpp"
+#include "GameCore/Definition/Route.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -36,11 +36,6 @@ int32 Route::GetDatabaseRowId() const noexcept {
 // Linux XP2 RVA 0x226d1b0
 void Route::SetDatabaseRowId(int32 rowId) {
     m_DatabaseRowId = rowId;
-}
-
-// Linux XP2 RVA 0x261fb00
-uint32 Route::GetCollectionIndex() const {
-    return m_CollectionIndex;
 }
 
 // Linux XP2 RVA 0x2300a70

@@ -2,15 +2,10 @@
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Optional.inl"
 #include <utility>
-#include "GameCore/Definition/UnitPromotion.hpp"
+#include "GameCore/Definition/UnitPromotion.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/UnitPromotionClass.hpp"
 #include "GameCore/Utilities/Functions.hpp"
-
-// Linux XP2 RVA 0x20b44c0
-uint32 GameCore::Definition::UnitPromotion::GetCollectionIndex() const {
-    return m_CollectionIndex;
-}
 
 // Linux XP2 RVA 0x21d6360
 int32 GameCore::Definition::UnitPromotion::GetLevel() const {

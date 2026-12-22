@@ -3,7 +3,7 @@
 #include "GameCore/Optional.inl"
 #include "GameCore/Utilities/Functions.hpp"
 #include <utility>
-#include "GameCore/Definition/Resolution.hpp"
+#include "GameCore/Definition/Resolution.inl"
 
 namespace GameCore::Definition {
 
@@ -19,11 +19,6 @@ int32 Resolution::GetDatabaseRowId() const noexcept {
 // Linux XP2 RVA 0x226b1e0
 void Resolution::SetDatabaseRowId(int32 rowId) {
     m_DatabaseRowId = rowId;
-}
-
-// Linux XP2 RVA 0x203c6b0
-uint32 Resolution::GetCollectionIndex() const {
-    return m_CollectionIndex;
 }
 
 // Linux XP2 RVA 0x22fc1a0
