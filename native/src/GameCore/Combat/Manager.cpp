@@ -22,6 +22,7 @@
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/Improvements.hpp"
 #include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/UnitID.hpp"
 #include "GameCore/Player/WMDs.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.hpp"
@@ -42,6 +43,7 @@
 #include "GameCore/Map/UnitContainer.inl"
 #include "Types/Vector.inl"
 #include "GameCore/Unit/CManager.hpp"
+#include "GameCore/Unit/Experience.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Combat/Manager.hpp"
 #include "GameCore/Combat/Results.hpp"
@@ -546,6 +548,25 @@ void Manager::ResolveDistrictICBMCombat(const Results& kResults, uint uiParentEv
     } else if (status == WMD_OK) {
         DetonateWMD(district->GetOwner(), kResults.GetWMDType(), kResults.GetLocation());
     }
+}
+
+// Linux XP2 RVA 0x28dd7e0
+void Manager::ResolveUnitICBMCombat(const Results& kResults, uint uiParentEventID) {
+    (void)uiParentEventID;
+    auto* unit = kResults.GetUnit(MEMBER_ATTACKER);
+    const auto* plot = Context::Globals::GetMap()->GetPlot(kResults.GetLocation());
+    if (!unit || !plot) return;
+    if (kResults.GetWMDStatus() == WMD_OK) {
+        DetonateWMD(unit->GetOwner(), kResults.GetWMDType(), kResults.GetLocation());
+    } else if (kResults.GetWMDStatus() == WMD_FAIL_ATTACKER_LOW_HEALTH) {
+        Context::Globals::GetPlayer(unit->GetOwner()).EditWMDs().ChangeWeaponCount(kResults.GetWMDType(), -1);
+        auto message = Localization::Lookup("LOC_COMBAT_ICBM_DESTROYED");
+        Reporting::Event::Send(Reporting::Event::Type(0x45b517d6u), unit->GetComponentID(),
+                              plot->GetLocation(), message);
+    }
+    unit->EditExperience().ChangeExperience(kResults.GetExperience(MEMBER_ATTACKER));
+    Unit::Operations::Manager::Edit().Clear(unit);
+    unit->SetEligibleToHeal(unit->GetHealthModifiers().CanHealAfterAction());
 }
 
 // Linux XP2 RVA 0x28cdef0
