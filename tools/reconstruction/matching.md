@@ -64,6 +64,15 @@ the matcher again. A completed comparison replaces the report, leaving it
 empty when every method matches. A failed compile produces no new report.
 If you also use `--json`, each differing body includes a `diff` field.
 
+For a focused check against an earlier full catalog, add
+`--check-copies target/reconstruction/match/registered.json` to `--file`.
+This checks each global or weak function emitted by the selected files
+that matched in the baseline outside the registered set. For example,
+a new stream reader can instantiate a fixed-point copy constructor that
+already matched in another file. The new copy must match independently.
+See the `copies` split in the JSON report. The full catalog still checks
+for missing definitions, local functions and changes in other files.
+
 For integration, add `--diff-report target/cpp/registered.diff --limit 0`
 to `--all --catalog`. This saves all registered mismatches from the same
 build that measures catalog coverage. Search for a source path or RVA to

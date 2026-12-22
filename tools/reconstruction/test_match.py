@@ -8,6 +8,7 @@ import unittest
 from unittest.mock import patch
 
 from match import main, brief_differences, callback_diagnostics, candidate_aliases, identify, mismatch_report, plan_comparisons, select, summarize, verified_text, verify_short_tail
+from match import MODULE, copy_baseline, emitted_copies
 from match_catalog import coverage, factory_context, lua_context
 from match_build import ROOT, inline_overlay
 from match_diff import difference
@@ -16,6 +17,26 @@ from match_elf import (GOTPCREL, PC32, PLT32, Elf, Image, Object, Relocation, Sy
 
 
 class MatcherTest(unittest.TestCase):
+    def test_copy_check_selects_only_verified_unregistered_exports_per_object(self):
+        rows = [dict(rva=hex(rva), group=group, status=status)
+                for rva, group, status in [(1, "direct", "exact"), (2, "template", "relocated"),
+                                          (3, "registered", "exact"), (4, "template", "mixed"),
+                                          (5, "unmapped", "exact")]]
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "baseline.json"
+            path.write_text(json.dumps(dict(image_sha256=MODULE, profiles={
+                "O1": dict(catalog=dict(results=rows))})))
+            baseline = copy_baseline(path, "O1")
+            self.assertEqual(baseline, {"0x1", "0x2", "0x5"})
+            with self.assertRaisesRegex(ValueError, "catalog"):
+                copy_baseline(path, "other")
+        functions = {str(i): [Symbol(str(i), info, 1, i, 12)]
+                     for i, info in enumerate([18, 34, 34, 18, 2], start=1)}
+        image = SimpleNamespace(functions=functions)
+        self.assertEqual(list(emitted_copies(image, image, [dict(rva="0x1")], baseline)),
+                         [dict(rva="0x2", linkage="2", split="copies")])
+        self.assertEqual(len(list(emitted_copies(image, image, [], baseline))), 2)
+
     def test_catalog_can_save_registered_diffs_without_overwriting_json(self):
         with TemporaryDirectory() as tmp, patch("match.ROOT", Path(tmp)), patch("match.run") as run:
             default = Path(tmp) / "target/reconstruction/match/registered.json"
