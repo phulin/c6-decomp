@@ -303,6 +303,7 @@ def _render(record, records, problems, parents, anonymous):
         "GameCore::City::Commands::BaseHandler": [("Manager", "0x281b462")],
         "GameCore::Unit::Commands::BaseHandler": [("Manager", "0x2d8bcb2")],
         "GameCore::City::Operations::BaseHandler": [("Manager", "0x2823192")],
+        "GameCore::Context::Globals": [("Instance", "0x290c410, 0x290c417")],
         "GameCore::District::Instance": [("Combat", "0x291cb60")],
         "GameCore::Unit::Archaeology": [("GameCore::Cache::Unit::Archaeology", "0x27fccc0")],
         "GameCore::City::Citizens": [("GameCore::Cache::City::Citizens", "0x2710420")],
