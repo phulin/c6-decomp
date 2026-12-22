@@ -40,6 +40,7 @@
 #include "GameCore/Player/Influence.hpp"
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/CityID.hpp"
+#include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Instance.hpp"
@@ -152,15 +153,16 @@ void Instance::OnConstructionChanged(GameCore::BuildingTypes eBuilding,
         buildingDefinition->GetBuildingTypeHash());
     if (!buildingDefXp2 || !buildingDefXp2->IsBlocksCoastalFlooding()) return;
 
-    const GameCore::Player::CityID kCityID = pkCity->GetComponentID();
+    GameCore::Player::CityID kCityID = pkCity->GetComponentID();
     auto& kCoastalLowlands = GameCore::Map::Terrain::Manager::Edit().EditCoastalLowlands();
+    // Linux XP2 RVA 0x2bd7250
     const auto updateFloodMitigation = [&kCoastalLowlands, kCityID, eBuilding,
                                         kBuildingLocation, iProgress, bFirstAdd](GameCore::PlotCoord kLocation) {
         const auto& kMap = GameCore::Map::GetInstance();
         const int iPlotIndex = kMap.GetPlotIndex(kLocation);
         if (kCoastalLowlands.IsSubmerged(iPlotIndex)) return;
         const GameCore::Reporting::Event::Type kType(
-            bFirstAdd ? 0x61f2c9bf : 0x731d8604, 0x28a6f43a);
+            bFirstAdd ? 0x731d8604 : 0x61f2c9bf, 0x28a6f43a);
         const GameCore::Reporting::Value city(0x23739f42, kCityID);
         const GameCore::Reporting::Value building(0x1f17221, static_cast<int>(eBuilding));
         const GameCore::Reporting::Value construction(0x8c468e3c, kBuildingLocation);
@@ -202,8 +204,9 @@ void Instance::OnConstructionComplete(GameCore::BuildingTypes eBuilding,
         buildingDefinition->GetBuildingTypeHash());
     if (buildingDefXp2 && buildingDefXp2->IsBlocksCoastalFlooding()) {
         GameCore::Map::Terrain::Manager::Edit().ClearCoastalFlooding(pkCity);
-        const GameCore::Player::CityID kCityID = pkCity->GetComponentID();
+        GameCore::Player::CityID kCityID = pkCity->GetComponentID();
         auto& kCoastalLowlands = GameCore::Map::Terrain::Manager::Edit().EditCoastalLowlands();
+        // Linux XP2 RVA 0x2bd7510
         const auto addFloodMitigation = [&kCoastalLowlands, kCityID, eBuilding,
                                          kBuildingLocation](GameCore::PlotCoord kLocation) {
             const auto& kMap = GameCore::Map::GetInstance();
@@ -255,8 +258,9 @@ void Instance::OnBuildingRemoved(GameCore::BuildingTypes eBuilding,
         buildingDefinition->GetBuildingTypeHash());
     if (!buildingDefXp2 || !buildingDefXp2->IsBlocksCoastalFlooding()) return;
 
-    const GameCore::Player::CityID kCityID = pkCity->GetComponentID();
+    GameCore::Player::CityID kCityID = pkCity->GetComponentID();
     auto& kCoastalLowlands = GameCore::Map::Terrain::Manager::Edit().EditCoastalLowlands();
+    // Linux XP2 RVA 0x2bd77e0
     const auto removeFloodMitigation = [&kCoastalLowlands, kCityID, eBuilding,
                                         kBuildingLocation](GameCore::PlotCoord kLocation) {
         const auto& kMap = GameCore::Map::GetInstance();
