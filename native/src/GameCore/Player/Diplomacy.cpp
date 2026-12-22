@@ -2581,6 +2581,46 @@ void Diplomacy::OnCityOccupied(PlayerTypes oldOwner, const City::Instance* city)
                               "LOC_DIPLO_GRIEVANCE_LOG_CITY_OCCUPIED", city->GetName(), false);
 }
 
+// Linux XP2 RVA 0x2aa2500
+void Diplomacy::OnCityLiberated(PlayerTypes liberator, const City::Instance* city) {
+    if (m_pPlayer->GetID() == liberator) {
+        m_iTurnLastCityLiberated = Context::Globals::GetGame()->GetCurrentGameTurn();
+
+        if (city->GetOriginalOwner() != m_pPlayer->GetID()) {
+            const Instance& owner = Manager::GetInstance().GetPlayer(city->GetOwner());
+            const bool ownerIsMajor = owner.IsMajor();
+            auto& congress = Congress::Edit(liberator);
+            const auto* parameters = Context::Globals::GetParameters();
+            if (ownerIsMajor) {
+                congress.ChangeDiplomaticFavor(parameters->FAVOR_FOR_LIBERATE_PLAYER_CITY(),
+                                               FavorChangeReason::DIPLO_VICTORY);
+                if (owner.GetCities().GetCount() == 1 &&
+                    !m_pPlayer->GetStats().GetHasRevivedPlayer(owner.GetID())) {
+                    Congress::Edit(liberator).ChangeDiplomaticFavor(
+                        Context::Globals::GetParameters()->FAVOR_FOR_REVIVE_PLAYER(),
+                        FavorChangeReason::DIPLO_VICTORY);
+                    m_pPlayer->EditStats().ChangePlayerRevived(owner.GetID(), true);
+                }
+            } else {
+                congress.ChangeDiplomaticFavor(parameters->FAVOR_FOR_LIBERATE_CITY_STATE(),
+                                               FavorChangeReason::DIPLO_VICTORY);
+            }
+        }
+    }
+
+    const PlayerTypes owner = city->GetOwner();
+    if (owner == m_pPlayer->GetID()) {
+        const int currentTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+        AddIncursionData(liberator, PromiseTypes::INCURSION_LIBERATED_CITY, currentTurn);
+    }
+
+    if (HasMet(liberator) && Context::Globals::GetPlayer(liberator).IsMajor()) {
+        const int warmongerChange = Context::Globals::GetParameters()->WARMONGER_LIBERATE_POINTS();
+        ForgiveGrievancesFromPlayer(liberator, warmongerChange,
+                                    "LOC_DIPLO_GRIEVANCE_LOG_CITY_LIBERATED", city->GetName(), false);
+    }
+}
+
 // Linux XP2 RVA 0x2aa1c40
 void Diplomacy::CivicCulturevated(const Instance* player, CivicTypes civic) {
     if (GetPlayer().GetID() != player->GetID()) return;
