@@ -1208,10 +1208,13 @@ void Manager::ApplyOneOffEffects(const GameCore::Game::Climate::OneOff & kOneOff
                         pkMap->EditPlot(pkPlot->GetLocation());
                     kTerrainBuilder.SetFeatureType(pkFeaturePlot, eFeature,
                         static_cast<GameCore::DirectionTypes>(-1));
+                    kFeatureManager.AddPlotYield(iPlotIndex,
+                        static_cast<GameCore::YieldTypes>(pkYieldInfo->GetCollectionIndex()), pkYield->GetAmount());
+                } else {
+                    kFeatureManager.AddPlotYield(iPlotIndex,
+                        static_cast<GameCore::YieldTypes>(pkYieldInfo->GetCollectionIndex()), pkYield->GetAmount());
                 }
 
-                kFeatureManager.AddPlotYield(iPlotIndex,
-                    static_cast<GameCore::YieldTypes>(pkYieldInfo->GetCollectionIndex()), pkYield->GetAmount());
                 ++iFertilityAdded;
                 if (eastl::find(aEnhancedTiles.begin(), aEnhancedTiles.end(), iPlotIndex) == aEnhancedTiles.end()) {
                     aEnhancedTiles.push_back(iPlotIndex);
