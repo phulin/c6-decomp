@@ -373,18 +373,13 @@ bool Manager::HasResourceMonopoly(GameCore::PlayerTypes player) const {
     for (unsigned int i = 0; i < resources.size(); ++i) {
         if (i >= m_aMapResources.get().size()) continue;
         const FixedPointT<8> worldAmount(m_aMapResources.get()[i]);
-        FixedPointT<8> threshold(0);
-        if (!(worldAmount > threshold)) continue;
-        bool hasMonopoly = true;
-        threshold = 1;
-        if (worldAmount > threshold) {
-            const float requiredPercent = static_cast<float>(
-                Context::Globals::GetParameters()->MONOPOLY_REQUIRED_RESOURCE_CONTROL_PERCENTAGE()) * 0.01f;
-            const FixedPointT<8> requiredPercentFixed(requiredPercent);
-            threshold = worldAmount * requiredPercentFixed;
-            hasMonopoly = resources[i] >= threshold.AsInt();
-        }
-        if (hasMonopoly) return true;
+        if (!(worldAmount > FixedPointT<8>(0))) continue;
+        if (!(worldAmount > FixedPointT<8>(1))) return true;
+        const float requiredPercent = static_cast<float>(
+            Context::Globals::GetParameters()->MONOPOLY_REQUIRED_RESOURCE_CONTROL_PERCENTAGE()) * 0.01f;
+        const FixedPointT<8> requiredPercentFixed(requiredPercent);
+        const int requiredAmount = (worldAmount * requiredPercentFixed).AsInt();
+        if (resources[i] >= requiredAmount) return true;
     }
     return false;
 }
@@ -398,24 +393,24 @@ bool Manager::HasResourceMonopolyOf(GameCore::PlayerTypes player,
     if (m_iNumResources <= resourceIndex) return false;
     const GameCore::Definition::Resource * definition =
         Definitions::GetResourceDefinitions().At(static_cast<unsigned int>(resourceIndex));
-    if (Utilities::MakeHash(definition->GetResourceClassType()) !=
-        Utilities::MakeHash("RESOURCECLASS_LUXURY")) return false;
-    const unsigned int playerIndex = static_cast<unsigned int>(player);
-    if (playerIndex >= m_aPlayerControlledResources.get().size() ||
-        static_cast<unsigned int>(resourceIndex) >= m_aPlayerControlledResources.get()[playerIndex].size() ||
-        static_cast<unsigned int>(resourceIndex) >= m_aMapResources.get().size()) return false;
-    const FixedPointT<8> worldAmount(
-        m_aMapResources.get()[static_cast<unsigned int>(resourceIndex)]);
-    FixedPointT<8> threshold(0);
-    if (!(worldAmount > threshold)) return false;
-    threshold = 1;
-    if (!(worldAmount > threshold)) return true;
+    const unsigned int luxuryClassHash = Utilities::MakeHash("RESOURCECLASS_LUXURY");
+    if (!definition || definition->GetResourceClassTypeHash() != luxuryClassHash) return false;
+    const FixedPointT<8> worldAmount(m_aMapResources.get()[static_cast<unsigned int>(resourceIndex)]);
+    if (!(worldAmount > FixedPointT<8>(0))) return false;
+    if (!(worldAmount > FixedPointT<8>(1))) return true;
     const float requiredPercent = static_cast<float>(
         Context::Globals::GetParameters()->MONOPOLY_REQUIRED_RESOURCE_CONTROL_PERCENTAGE()) * 0.01f;
     const FixedPointT<8> requiredPercentFixed(requiredPercent);
-    threshold = worldAmount * requiredPercentFixed;
-    return m_aPlayerControlledResources.get()[playerIndex]
-        [static_cast<unsigned int>(resourceIndex)] >= threshold.Ceil();
+    const FixedPointT<8> requiredAmount = worldAmount * requiredPercentFixed;
+    const int minimumControlledAmount = requiredAmount.Ceil();
+    const eastl::vector<eastl::vector<int, eastl::allocator>, eastl::allocator> & controlled =
+        m_aPlayerControlledResources.get();
+    if (static_cast<unsigned int>(player) >= controlled.size()) return false;
+    const eastl::vector<int, eastl::allocator> & resources =
+        controlled[static_cast<unsigned int>(player)];
+    if (static_cast<unsigned int>(resourceIndex) >= resources.size()) return false;
+    if (resources[static_cast<unsigned int>(resourceIndex)] >= minimumControlledAmount) return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x264b860
@@ -466,12 +461,12 @@ void Manager::GetPlayerIndustries(PlayerIndustryArray & buffer) const {
     for (const PlayerIndustry & source : m_aPlayerIndustries.get()) {
         const GameCore::PlayerTypes player = source.m_ePlayer;
         const GameCore::ResourceTypes resource = source.m_eResource;
-        unsigned char disabled = static_cast<unsigned char>(source.m_bDisabled);
-        disabled &= 1;
+        const unsigned char disabled =
+            *reinterpret_cast<const unsigned char *>(&source.m_bDisabled) & 1;
         PlayerIndustry industry;
         industry.m_ePlayer = player;
         industry.m_eResource = resource;
-        industry.m_bDisabled = disabled;
+        *reinterpret_cast<unsigned char *>(&industry.m_bDisabled) = disabled;
         buffer.push_back(industry);
     }
 }
@@ -1043,7 +1038,6 @@ void Manager::OnCityTransferred(const GameCore::City::Instance * city,
                                 GameCore::PlayerTypes player,
                                 GameCore::CityTransferTypes) {
     if (!city || player == GameCore::PlayerTypes::NO_PLAYER) return;
-    GameCore::Map::Instance & map = *Context::Globals::EditMap();
     const int numPlots = static_cast<int>(GameCore::City::CityHexspace::GetNumPlots());
     for (int i = 0; i < numPlots; ++i) {
         const GameCore::Map::Plot::Instance * plot =
@@ -1058,7 +1052,7 @@ void Manager::OnCityTransferred(const GameCore::City::Instance * city,
         const GameCore::Definition::Improvement_MODE * mode =
             Definitions::GetImprovement_MODEDefinitions().Find(improvement->GetTypeHash());
         if (mode && mode->IsIndustry() && HasIndustryOf(player, plot->GetResourceType()))
-            map.GetImprovementBuilder().SetImprovementType(
+            Context::Globals::EditMap()->GetImprovementBuilder().SetImprovementType(
                 plot->GetLocation().x, plot->GetLocation().y,
                 GameCore::ImprovementTypes::NO_IMPROVEMENT, player,
                 GameCore::DirectionTypes::NO_DIRECTION, false);
@@ -1151,7 +1145,7 @@ void Manager::DeactivateCorporation(GameCore::PlayerTypes player, GameCore::Plot
     if (resource == GameCore::ResourceTypes::NO_RESOURCE ||
         improvement == GameCore::ImprovementTypes::NO_IMPROVEMENT) return;
     for (PlayerCorporation corporation : m_aPlayerCorporations.edit())
-        if (corporation.m_ePlayer == player && corporation.m_eResource == resource)
+        if (corporation.m_ePlayer == player && corporation.m_eResource != resource)
             corporation.m_bDisabled = true;
 }
 
@@ -1179,7 +1173,7 @@ void Manager::ReactivateCorporation(GameCore::PlayerTypes player, GameCore::Plot
     if (resource == GameCore::ResourceTypes::NO_RESOURCE ||
         improvement == GameCore::ImprovementTypes::NO_IMPROVEMENT) return;
     for (PlayerCorporation corporation : m_aPlayerCorporations.edit())
-        if (corporation.m_ePlayer == player && corporation.m_eResource == resource)
+        if (corporation.m_ePlayer == player && corporation.m_eResource != resource)
             corporation.m_bDisabled = false;
 }
 
@@ -1220,25 +1214,25 @@ bool Manager::CanCreateIndustryAt(
     GameCore::PlayerTypes player, GameCore::ImprovementTypes improvementType,
     const GameCore::Map::Plot::Instance * plot,
     GameCore::Unit::Operations::ResultsType * results) const {
-    if (!IsAllowedToUse(player) || player == GameCore::PlayerTypes::NO_PLAYER || !plot ||
-        plot->GetOwner() != player) return false;
+    if (!IsAllowedToUse(player)) return false;
+    if (player == GameCore::PlayerTypes::NO_PLAYER || !plot || plot->GetOwner() != player)
+        return false;
     const GameCore::ResourceTypes resource = plot->GetResourceType();
     if (!CanHaveIndustry(player, resource, results)) return false;
     const GameCore::Player::CityID owningCity = plot->GetCityAttributes().GetOwningCity();
     const GameCore::City::Instance * city = GameCore::City::CManager::GetCity(owningCity);
-    if (owningCity.GetPlayer() == GameCore::PlayerTypes::NO_PLAYER || !city) return false;
+    if (improvementType == GameCore::ImprovementTypes::NO_IMPROVEMENT || !city) return false;
     GameCore::Map::CityPlotArray plots;
     Map::GetInstance().GetCityPlots().GetPurchasedPlots(owningCity, plots);
     for (int plotIndex : plots) {
         const GameCore::Map::Plot::Instance * cityPlot = Map::GetInstance().GetPlot(plotIndex);
         if (!cityPlot) continue;
         const GameCore::Player::CityID cityID = cityPlot->GetCityAttributes().GetOwningCity();
-        if (cityID.GetPlayer() != owningCity.GetPlayer() || cityID.GetID() != owningCity.GetID()) continue;
+        if (cityID.GetPlayer() != player || cityID.GetID() != city->GetID()) continue;
         const GameCore::ImprovementTypes cityImprovement = cityPlot->GetImprovementType();
         if (cityImprovement == GameCore::ImprovementTypes::NO_IMPROVEMENT) continue;
         const GameCore::Definition::Improvement * cityDefinition =
             Definitions::GetImprovementDefinitions().At(static_cast<unsigned int>(cityImprovement));
-        if (!cityDefinition) continue;
         const GameCore::Definition::Improvement_MODE * cityMode =
             Definitions::GetImprovement_MODEDefinitions().Find(cityDefinition->GetTypeHash());
         if (!cityMode || (!cityMode->IsIndustry() && !cityMode->IsCorporation())) continue;
@@ -1251,7 +1245,6 @@ bool Manager::CanCreateIndustryAt(
     }
     const GameCore::Definition::Improvement * improvement =
         Definitions::GetImprovementDefinitions().At(static_cast<unsigned int>(improvementType));
-    if (!improvement) return false;
     const GameCore::Definition::Improvement_MODE * mode =
         Definitions::GetImprovement_MODEDefinitions().Find(improvement->GetTypeHash());
     if (!mode || !mode->IsIndustry()) return false;
