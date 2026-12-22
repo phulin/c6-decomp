@@ -47,18 +47,19 @@ TwoLayer::~TwoLayer() {
 
 // Linux XP2 RVA 0x2a53ee0
 void TwoLayer::Initialize(const InitializationParameters& kParams) {
+    int iI, iJ;
     Uninitialize();
     Instance::Initialize(kParams);
     m_ppaaPartialMoveNodes = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Pathfinder_TwoLayer.cpp",
         0x30, 0x33, 0) WorkingNode*[m_iColumns];
-    for (int x = 0; x < m_iColumns; ++x) {
-        m_ppaaPartialMoveNodes[x] = new (Platform::GetMemBlockType(),
+    for (iI = 0; iI < m_iColumns; ++iI) {
+        m_ppaaPartialMoveNodes[iI] = new (Platform::GetMemBlockType(),
             "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Pathfinder_TwoLayer.cpp",
             0x33, 0x33, 0) WorkingNode[m_iRows];
-        for (int y = 0; y < m_iRows; ++y) {
-            m_ppaaPartialMoveNodes[x][y].m_iX = static_cast<short>(x);
-            m_ppaaPartialMoveNodes[x][y].m_iY = static_cast<short>(y);
+        for (iJ = 0; iJ < m_iRows; ++iJ) {
+            m_ppaaPartialMoveNodes[iI][iJ].m_iX = static_cast<short>(iI);
+            m_ppaaPartialMoveNodes[iI][iJ].m_iY = static_cast<short>(iJ);
         }
     }
 }
@@ -150,6 +151,14 @@ bool TwoLayer::GeneratePath(const GameCore::Formation::Instance* pkFormation,
         LogPathGeneration(pkFormation, buffer.c_str());
     }
     return result;
+}
+
+// Linux XP2 RVA 0x294a150
+bool TwoLayer::GeneratePathTo(const GameCore::Formation::Instance* pkFormation,
+                              int iXdest, int iYdest, int iInfo, bool bReuse) {
+    const int iXstart = pkFormation->GetLocation().x;
+    const int iYstart = pkFormation->GetLocation().y;
+    return GeneratePath(pkFormation, iXstart, iYstart, iXdest, iYdest, iInfo, bReuse);
 }
 
 } // namespace GameCore::Pathfinder
