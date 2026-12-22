@@ -878,7 +878,7 @@ void Manager::DoTurn() {
     m_kValues.EditValues().m_iLastTurnAverageCO2Footprint =
         iThisTurnTotalCO2Footprint / (iAliveMajorCount > 0 ? iAliveMajorCount : 1);
 
-    if (GetTotalForestedTiles() == -1) {
+    if (m_kValues.GetValues().GetTotalForestedTiles() == -1) {
         int iCount = 0;
         const GameCore::Map::Instance * const pkMap = GameCore::Context::Globals::GetMap();
         const int iGridWidth = pkMap->GetGridWidth();
@@ -900,18 +900,20 @@ void Manager::DoTurn() {
     }
 
     const int iTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
-    if (GetTurnFirstResourceConsumed() == -1 && !GetValues().m_aResourcesExpended.get().empty()) {
+    if (GetClimateModel().GetTurnFirstResourceConsumed() == -1 &&
+        !GetValues().m_aResourcesExpended.get().empty()) {
         m_kValues.EditValues().m_iTurnFirstResourceConsumed = iTurn - 1;
     }
-    if (GetTurnFirstResourceConsumed() < 0) {
+    if (GetClimateModel().GetTurnFirstResourceConsumed() < 0) {
         return;
     }
 
     m_kValues.EditValues().m_iCumulativeDeforestationPoints =
-        GetCumulativeDeforestationPoints() + GetCurrentTurnDeforestationPoints();
-    if (iTurn > GetTurnFirstResourceConsumed()) {
-        const float fAveragePoints = static_cast<float>(GetCumulativeDeforestationPoints()) /
-            static_cast<float>(iTurn - GetTurnFirstResourceConsumed());
+        GetCurrentTurnDeforestationPoints() + m_kValues.GetValues().m_iCumulativeDeforestationPoints.get();
+    if (iTurn > m_kValues.GetValues().m_iTurnFirstResourceConsumed.get()) {
+        const float fAveragePoints =
+            static_cast<float>(m_kValues.GetValues().m_iCumulativeDeforestationPoints.get()) /
+            static_cast<float>(iTurn - m_kValues.GetValues().m_iTurnFirstResourceConsumed.get());
         const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DeforestationEffect> &
             kDeforestEffects = GameCore::Definitions::GetDeforestationEffectDefinitions();
         for (GameCore::Definition::DeforestationEffect * const & pDeforestEffect : kDeforestEffects) {
