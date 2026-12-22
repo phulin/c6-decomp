@@ -89,6 +89,7 @@ GameCore::Player::Instance & Culture::EditPlayer() {
 
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "EASTL/algorithm.h"
+#include "EASTL/sort.h"
 
 namespace GameCore::Player {
 
@@ -1539,9 +1540,9 @@ bool Culture::CanSlotPolicy(GameCore::PolicyTypes ePolicy, int iSlotIndex) const
 
 // Linux XP2 RVA 0x2a792e0
 int Culture::ComputeTurnsUntilDominant(GameCore::PlayerTypes ePlayer) {
-    auto& otherPlayer = GameCore::Context::Globals::GetPlayer(ePlayer);
-    const int iLastTurnStaycationers = otherPlayer.GetCulture().GetLastTurnStaycationers();
-    const int iStaycationers = otherPlayer.GetCulture().GetStaycationers();
+    auto* pOtherPlayer = &GameCore::Context::Globals::GetPlayer(ePlayer);
+    const int iLastTurnStaycationers = pOtherPlayer->GetCulture().GetLastTurnStaycationers();
+    const int iStaycationers = pOtherPlayer->GetCulture().GetStaycationers();
     const int iLastTurnTouristsTo = GetLastTurnTouristsTo();
     const int iTouristsTo = GetTouristsTo();
     int iTourismRate = iLastTurnStaycationers - iStaycationers;
@@ -1560,10 +1561,11 @@ int Culture::GetTurnsUntilVictory() const {
     int iTurns = -1;
     for (; player != playerEnd; ++player) {
         const auto eOtherPlayer = (*player)->GetID();
-        if ((*player)->GetTeam() == eTeam) continue;
-        const int iTurnsUntilDominant = GetTurnsUntilDominant(eOtherPlayer);
-        if (iTurnsUntilDominant == -1) return -1;
-        if (iTurnsUntilDominant >= iTurns) iTurns = iTurnsUntilDominant;
+        if (eTeam != (*player)->GetTeam()) {
+            const int iTurnsUntilDominant = GetTurnsUntilDominant(eOtherPlayer);
+            iTurns = iTurnsUntilDominant < iTurns ? iTurns : iTurnsUntilDominant;
+            if (iTurnsUntilDominant == -1) return -1;
+        }
     }
     return iTurns;
 }
@@ -1572,15 +1574,14 @@ int Culture::GetTurnsUntilVictory() const {
 void Culture::OnBuildingConstructed(GameCore::City::Instance * pCity,
         GameCore::BuildingTypes eBuilding, int, bool bOriginalConstruction) {
     const auto eOwner = pCity->GetOwner();
-    if (eOwner != m_pPlayer->GetID() || !bOriginalConstruction) return;
-    const int iFreeBoosts = GetFreeCivicBoostWonderEra();
-    if (iFreeBoosts <= 0) return;
+    if (eOwner != GetPlayer().GetID() || !bOriginalConstruction) return;
+    if (GetFreeCivicBoostWonderEra() <= 0) return;
     const auto* pBuilding = GameCore::Definitions::GetBuildingDefinitions().Find(
         static_cast<unsigned int>(eBuilding));
     if (!pBuilding || !pBuilding->IsIsWonder()) return;
     const auto eEra = GameCore::Rules::Era::Get().GetEraOfPrereqs(eBuilding);
     if (eEra == GameCore::EraTypes(-1)) return;
-    GrantRandomBoostsByEra(iFreeBoosts, eEra, eEra);
+    GrantRandomBoostsByEra(GetFreeCivicBoostWonderEra(), eEra, eEra);
 }
 
 // Linux XP2 RVA 0x2a796c0
@@ -1619,26 +1620,157 @@ void Culture::OnPlayerBuildingDestroyed(GameCore::City::Instance * pCity,
     auto government = governments.begin();
     const auto governmentEnd = governments.end();
     for (; government != governmentEnd; ++government) {
-        if (!*government) continue;
-        if (!(*government)->GetPolicyToUnlockReference()) continue;
+        const auto* governmentDefinition = *government;
+        if (!governmentDefinition) continue;
+        if (!governmentDefinition->GetPolicyToUnlockReference()) continue;
         const auto ePolicy = static_cast<GameCore::PolicyTypes>(
-            (*government)->GetPolicyToUnlockReference()->GetCollectionIndex());
+            governmentDefinition->GetPolicyToUnlockReference()->GetCollectionIndex());
         if (!HasPolicy(ePolicy)) continue;
         GameCore::Reporting::Event::Send(
             GameCore::Reporting::Event::Type(0x20abbc3bu),
             static_cast<int>(m_pPlayer->GetID()), static_cast<int>(ePolicy));
         LockPolicy(ePolicy);
         if (!IsPolicyActive(ePolicy)) continue;
-        auto activePolicy = m_aActivePolicies.get().begin();
-        const auto activePolicyEnd = m_aActivePolicies.get().end();
         int iSlot = 0;
-        for (; activePolicy != activePolicyEnd; ++activePolicy, ++iSlot) {
-            if (activePolicy->m_ePolicyType != ePolicy) continue;
+        for (; iSlot < static_cast<int>(m_aActivePolicies.get().size()); ++iSlot) {
+            if (m_aActivePolicies.get()[static_cast<size_t>(iSlot)].m_ePolicyType != ePolicy) continue;
             ClearPolicySlot(iSlot);
             SetPolicyChangeMade(false);
             break;
         }
     }
+}
+
+// Linux XP2 RVA 0x2a794e0
+void Culture::OnPlayerCivicCulturevated(GameCore::Player::Instance * pPlayer,
+        GameCore::CivicTypes eCivic) {
+    if (!pPlayer || !pPlayer->IsMajor() || HasCivic(eCivic)
+        || GetPlayer().IsMajor() || GetPlayer().IsBarbarian()) {
+        return;
+    }
+    const int iAliveMajors = GameCore::Player::Manager::GetInstance().GetAliveMajorsCount();
+    int iRequiredMajors = (iAliveMajors * 50 + 50) / 100;
+    if (iRequiredMajors < 1) iRequiredMajors = 1;
+    const auto& aliveMajors = GameCore::Player::Manager::GetInstance().GetAliveMajors();
+    int iKnownMajors = 0;
+    auto major = aliveMajors.begin();
+    const auto majorEnd = aliveMajors.end();
+    for (; major != majorEnd; ++major) {
+        iKnownMajors += (*major)->GetCulture().HasCivic(eCivic);
+    }
+    if (iKnownMajors >= iRequiredMajors) {
+        SetCulturalProgress(eCivic, GameCore::FixedPoint(GetCultureCost(eCivic) - 1));
+    }
+}
+
+// Linux XP2 RVA 0x2a727f0
+void Culture::DistributeTourists() {
+    int iTotalLifetimeTourism = 0;
+    for (auto& kLocation : m_aTourismLocations.edit()) {
+        kLocation.m_aTouristCounts.clear();
+        iTotalLifetimeTourism += kLocation.m_iLifetimeTourism;
+    }
+
+    eastl::vector<int, eastl::allocator> aTouristsFrom;
+    aTouristsFrom.clear();
+    aTouristsFrom.resize(64, 0);
+    int iTotalTourists = 0;
+    const auto& aliveMajors = GameCore::Player::Manager::GetInstance().GetAliveMajors();
+    for (auto * const & majorCiv : aliveMajors) {
+        if (majorCiv->GetID() != GetPlayer().GetID() && majorCiv->IsAlive()) {
+            const int iTourists = GetTouristsFrom(majorCiv->GetID());
+            aTouristsFrom[static_cast<unsigned int>(majorCiv->GetID())] = iTourists;
+            iTotalTourists += iTourists;
+        }
+    }
+    if (iTotalLifetimeTourism <= 0 || iTotalTourists <= 0) return;
+
+    // Linux XP2 RVA 0x2a7dae0
+    const auto compareLocations = [](const GameCore::Player::TourismLocation& first,
+            const GameCore::Player::TourismLocation& second) {
+        return first.m_iLifetimeTourism > second.m_iLifetimeTourism;
+    };
+    eastl::sort(m_aTourismLocations.edit().begin(), m_aTourismLocations.edit().end(),
+        compareLocations);
+    int iLeftToAssign = iTotalTourists;
+    for (auto& kLocation : m_aTourismLocations.edit()) {
+        const int iAmountForRounding = iTotalLifetimeTourism >> 1;
+        const int iTouristsHere =
+            (kLocation.m_iLifetimeTourism * iTotalTourists + iAmountForRounding)
+            / iTotalLifetimeTourism;
+        GameCore::Player::TouristCount kCount;
+        kCount.m_ePlayerTouristsFrom = GameCore::PlayerTypes(-1);
+        if (iTouristsHere <= 0) {
+            kCount.m_iTouristCount = 1;
+        } else if (iLeftToAssign <= iTouristsHere) {
+            kCount.m_iTouristCount = iLeftToAssign;
+        } else {
+            kCount.m_iTouristCount = iTouristsHere;
+        }
+        kLocation.m_aTouristCounts.push_back(kCount);
+        iLeftToAssign -= kCount.m_iTouristCount;
+        if (iLeftToAssign <= 0) return;
+    }
+    if (m_aTourismLocations.get().size() > 0) {
+        m_aTourismLocations.edit()[0].m_aTouristCounts[0].m_iTouristCount += iLeftToAssign;
+    }
+}
+
+// Linux XP2 RVA 0x2a79960
+int Culture::GetTheoreticalTouristsFrom(const GameCore::Player::Instance * pkPlayer) const {
+    int iTotalTourists = 0;
+    const int iWasEverAliveMajors =
+        GameCore::Player::Manager::GetInstance().GetWasEverAliveMajorsCount();
+    if (iWasEverAliveMajors <= 0) return 0;
+    const auto& aliveMajors = GameCore::Player::Manager::GetInstance().GetAliveMajors();
+    auto major = aliveMajors.begin();
+    const auto majorEnd = aliveMajors.end();
+    for (; major != majorEnd; ++major) {
+        const int iTourismToMoveCitizen =
+            GameCore::Context::Globals::GetParameters()->TOURISM_TOURISM_TO_MOVE_CITIZEN();
+        const auto eMajor = (*major)->GetID();
+        if (eMajor == pkPlayer->GetID()) continue;
+        const bool bHasMet = pkPlayer->GetDiplomacy().HasMet((*major)->GetID());
+        if (iTourismToMoveCitizen < 0 || !bHasMet) continue;
+        const auto xTourism = (*major)->GetCulture().GetTourismOn(pkPlayer->GetID());
+        const int iTourists = xTourism.AsInt() / iTourismToMoveCitizen / iWasEverAliveMajors;
+        iTotalTourists += iTourists;
+    }
+    return iTotalTourists;
+}
+
+// Linux XP2 RVA 0x2a791b0
+int Culture::ComputeTouristsFrom(const GameCore::Player::Instance * pkPlayer) const {
+    const int iCulturePerCitizen =
+        GameCore::Context::Globals::GetParameters()->TOURISM_CULTURE_PER_CITIZEN();
+    if (iCulturePerCitizen <= 0) return 0;
+    const int iTourismToMoveCitizen =
+        GameCore::Context::Globals::GetParameters()->TOURISM_TOURISM_TO_MOVE_CITIZEN();
+    if (iTourismToMoveCitizen <= 0) return 0;
+    const int iWasEverAliveMajors =
+        GameCore::Player::Manager::GetInstance().GetWasEverAliveMajorsCount();
+    if (iWasEverAliveMajors <= 0) return 0;
+    const int iCitizens = pkPlayer->GetCulture().GetLifetimeCulture().AsInt()
+        / GameCore::Context::Globals::GetParameters()->TOURISM_CULTURE_PER_CITIZEN();
+    const int iTheoreticalTourists = GetTheoreticalTouristsFrom(pkPlayer);
+    const int iWasEverAliveMajorsAgain =
+        GameCore::Player::Manager::GetInstance().GetWasEverAliveMajorsCount();
+    const int iTourists = GetPlayer().GetCulture().GetTourismOn(pkPlayer->GetID()).AsInt()
+        / GameCore::Context::Globals::GetParameters()->TOURISM_TOURISM_TO_MOVE_CITIZEN()
+        / iWasEverAliveMajorsAgain;
+    if (iCitizens < iTheoreticalTourists) {
+        return iTourists * iCitizens / std::max(1, iTheoreticalTourists);
+    }
+    return iTourists;
+}
+
+// Linux XP2 RVA 0x2a79140
+void Culture::RecomputeTourismOn(GameCore::PlayerTypes ePlayer) {
+    auto& otherPlayer = GameCore::Context::Globals::EditPlayer(ePlayer);
+    const int iNewTourists = ComputeTouristsFrom(&otherPlayer);
+    const int iPreviousTourists = GetTouristsFrom(ePlayer);
+    m_aTouristsFrom.edit()[static_cast<unsigned int>(ePlayer)] = iNewTourists;
+    otherPlayer.EditCulture().ChangeStaycationers(iPreviousTourists - iNewTourists);
 }
 
 // Linux XP2 RVA 0x2a72450
