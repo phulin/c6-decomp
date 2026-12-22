@@ -4,6 +4,8 @@
 #include "GameCore/ParentPtr.inl"
 #include "FAutoVariableAccess.inl"
 #include "FAutoVariableDestructor.inl"
+#include "GameCore/Player/DiplomaticModifierTracker.hpp"
+#include "Types/Vector.inl"
 #include "GameCore/Player/Diplomacy.hpp"
 
 namespace GameCore::Player {
@@ -78,6 +80,7 @@ GameCore::Player::DiplomacyBlackboard & Diplomacy::GetBlackboard() {
 #include "GameCore/Player/Espionage.hpp"
 #include "GameCore/Player/Functions.hpp"
 #include "GameCore/Player/IncursionData.hpp"
+#include "GameCore/Player/IncursionMadeList.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/MessageData.hpp"
 #include "GameCore/Player/NotificationID.hpp"
@@ -2112,6 +2115,35 @@ int Diplomacy::GetIncursionsSince(PlayerTypes otherPlayer, PromiseTypes promiseT
         }
     }
     return count;
+}
+
+// Linux XP2 RVA 0x2aabf20
+void Diplomacy::AddIncursionData(PlayerTypes otherPlayer, PromiseTypes promiseType,
+                                 int turnMade) {
+    auto incursionsItr = m_IncursionsMadeMap.edit().find(otherPlayer);
+    if (incursionsItr != m_IncursionsMadeMap.edit().end()) {
+        auto* incursionListItr = incursionsItr->second.find(promiseType);
+        if (incursionListItr && incursionListItr != incursionsItr->second.end()) {
+            IncursionsList& incursionList = incursionListItr->second;
+            IncursionData newIncursionData;
+            newIncursionData.m_TurnMade = turnMade;
+            incursionList.push_back(newIncursionData);
+        } else {
+            IncursionsList newIncursions;
+            IncursionData newIncursion;
+            newIncursion.m_TurnMade = turnMade;
+            newIncursions.push_back(newIncursion);
+            incursionsItr->second[promiseType] = newIncursions;
+        }
+    } else {
+        IncursionMadeList newIncursionsMade;
+        IncursionsList newIncursions;
+        IncursionData newIncursion;
+        newIncursion.m_TurnMade = turnMade;
+        newIncursions.push_back(newIncursion);
+        newIncursionsMade[promiseType] = newIncursions;
+        m_IncursionsMadeMap.edit()[otherPlayer] = newIncursionsMade;
+    }
 }
 
 // Linux XP2 RVA 0x2aad9d0
