@@ -1,6 +1,63 @@
 #include "GameCore/Unit/Operations/XP2/CoastalRaid.hpp"
+#include "FixedPointT.inl"
+#include "GameCore/Barbarian/ClansManager.hpp"
+#include "GameCore/Barbarian/Manager.hpp"
+#include "GameCore/Barbarian/Manager.inl"
+#include "GameCore/City/Buildings.hpp"
+#include "GameCore/City/CManager.hpp"
+#include "GameCore/City/Districts.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/City/Instance.inl"
+#include "GameCore/Combat/Manager.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/District/Instance.hpp"
+#include "GameCore/District/Instance.inl"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Instance.inl"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Map/Improvement/Builder.hpp"
+#include "GameCore/Map/Functions.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/IInstance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/Map/UnitContainer.hpp"
+#include "GameCore/Player/CityID.hpp"
+#include "GameCore/Player/ComponentID.inl"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Player/Stats.hpp"
+#include "GameCore/Player/Treasury.hpp"
+#include "GameCore/Player/UnitID.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Reporting/Functions.hpp"
+#include "GameCore/Rules/Combat/Functions.hpp"
+#include "GameCore/Rules/Combat/Instance.hpp"
+#include "GameCore/Rules/Economic/Functions.hpp"
+#include "GameCore/Rules/Economic/Instance.hpp"
+#include "GameCore/Rules/Improvements/Functions.hpp"
+#include "GameCore/Rules/Improvements/Instance.hpp"
+#include "GameCore/Unit/CInstance.hpp"
+#include "GameCore/Unit/CManager.hpp"
+#include "GameCore/Unit/CombatModifiers.hpp"
+#include "GameCore/Unit/IInstance.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Instance.inl"
+#include "GameCore/Unit/Manager.hpp"
+#include "GameCore/Unit/Placement.hpp"
+#include "GameCore/Unit/Operations/Node.hpp"
+#include "GameCore/Unit/Operations/Operation.hpp"
+#include "GameCore/Unit/Operations/StartData.hpp"
+#include "Localization/Functions.hpp"
+#include "Localization/String.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
+#include "GameCore/Message/Signal.inl"
 #include "Platform/Memory.hpp"
+#include "Types/Vector.inl"
+
+namespace GameCore { extern YieldTypes YIELD_GOLD; }
 
 namespace GameCore::Unit::Operations::XP2 {
 
@@ -24,6 +81,205 @@ UnitOperationTypes CoastalRaid::GetOperationType() {
 // Linux XP2 RVA 0x2dc5e90
 CoastalRaid::CoastalRaid() {
     m_uiOperationTypeHash = GetOperationHash();
+}
+
+// Linux XP2 RVA 0x2dc5ec0
+void CoastalRaid::Start(GameCore::Unit::Instance * pkUnit,
+                        const GameCore::Unit::Operations::Node & kNode,
+                        GameCore::Unit::Operations::StartData & kCallerData) {
+    const GameCore::PlotCoord kTargetLocation =
+        GetParameters(kNode.pkParameters.get())->AsLocation();
+    if (!kTargetLocation.IsValid()) return;
+
+    auto * map = GameCore::Context::Globals::EditMap();
+    auto * pTargetPlot = map->EditPlot(kTargetLocation);
+    const auto & kPlotUnits = map->GetUnits().GetUnits(
+        kTargetLocation, pkUnit->GetLocationLayer());
+    auto itr = kPlotUnits.begin();
+    for (; itr != kPlotUnits.end(); ++itr) {
+        auto * pCaptureUnit = GameCore::Unit::CManager::EditUnit(*itr);
+        if (pCaptureUnit->IsCombat()) continue;
+        if (pCaptureUnit->IsDelayedDeath()) continue;
+
+        auto & kPlayer = GameCore::Context::Globals::GetPlayer(pCaptureUnit->GetOwner());
+        if (!kPlayer.IsAtWarWith(pkUnit->GetOwner())) continue;
+
+        if (pCaptureUnit) {
+            const GameCore::PlotCoord targetLocation(pCaptureUnit->GetLocation());
+            if (GameCore::Combat::Manager::TryCaptureUnit(
+                    pCaptureUnit, pkUnit, targetLocation, GameCore::UnitTypes{-1}, false,
+                    GameCore::Player::CityID()) ==
+                GameCore::Combat::CaptureResultTypes::CAPTURE_RESULT_CAPTURED) {
+                if (static_cast<int>(GameCore::Unit::Placement::IsValidLocation(
+                        pCaptureUnit, pkUnit->GetLocation(), 0, nullptr, INT32_MAX, {})) == 1) {
+                    GameCore::Unit::Placement::Set(pCaptureUnit, pkUnit->GetLocation(), 2, 0);
+                    GameCore::Unit::Placement::CompleteMovement(pCaptureUnit);
+                }
+                GameCore::Context::Globals::GetGame()->GetSignals().OnCapturedUnitCoastalRaid.Dispatch(
+                    pkUnit, pCaptureUnit);
+            } else if (pCaptureUnit->GetFormationClass() == GameCore::FormationClassTypes{1}) {
+                const int iDamageToDefender = pCaptureUnit->GetMaxDamage();
+                GameCore::Unit::Manager::Edit().ChangeDamage(
+                    pCaptureUnit, iDamageToDefender, pkUnit->GetOwner());
+                GameCore::Reporting::Event::Send(
+                    GameCore::Reporting::Event::Type(0x754cbd1bu),
+                    pCaptureUnit->GetComponentID(), pkUnit->GetComponentID());
+            }
+            goto finish;
+        }
+        break;
+    }
+
+    {
+        const bool isGoodyHut = pTargetPlot->IsGoodyHut();
+        const GameCore::ImprovementTypes eImprovement = pTargetPlot->GetImprovementType();
+        GameCore::BuildingTypes eBuildingToPillage{-1};
+        GameCore::DistrictTypes eDistrictToPillage{-1};
+
+        if (eImprovement != GameCore::ImprovementTypes{-1}) {
+            if (pTargetPlot->IsImprovementPillaged()) goto finish;
+
+            if (GameCore::Barbarian::Manager::Get().GetClansManager().IsActive() &&
+                eImprovement == GameCore::Context::Globals::GetMap()
+                                   ->GetImprovementBuilder().GetBarbarianCampImprovement()) {
+                GameCore::Barbarian::Manager::Edit().EditClansManager().ClearCamp(
+                    kTargetLocation, pkUnit->GetOwner(), pkUnit);
+            } else if (GameCore::Rules::Improvements::Get().UnitActivateImprovement(
+                           pkUnit, pTargetPlot)) {
+                goto pillageComplete;
+            } else {
+                GameCore::Map::EditInstance().GetImprovementBuilder()
+                    .SetImprovementPillaged(pTargetPlot, true, pkUnit->GetOwner());
+            }
+        } else {
+            const auto * pkDistrict = GameCore::City::CManager::GetDistrictAt(kTargetLocation);
+            if (!pkDistrict || pkDistrict->IsDefensible()) goto finish;
+
+            auto * pkDistrictEdit = GameCore::City::CManager::EditDistrictAt(pTargetPlot->GetLocation());
+            if (!pkDistrictEdit) goto finish;
+            eBuildingToPillage = pkDistrictEdit->GetFirstPillagableBuilding();
+            if (eBuildingToPillage != GameCore::BuildingTypes{-1}) {
+                pkDistrictEdit->EditCity()->EditBuildings().SetPillaged(
+                    eBuildingToPillage, true, false, pkUnit->GetOwner());
+            } else {
+                if (!pkDistrictEdit->IsComplete() || pkDistrictEdit->IsPillaged() ||
+                    pkDistrictEdit->GetDefinition()->IsInternalOnly()) goto finish;
+                eDistrictToPillage = pkDistrictEdit->GetType();
+                pkDistrictEdit->EditCity()->EditDistricts().SetPillaged(
+                    eDistrictToPillage, pkDistrictEdit->GetLocation(), true, pkUnit->GetOwner(),
+                    GameCore::CityTransferTypes::NO_TRANSFER_TYPE);
+            }
+        }
+
+pillageComplete:
+        auto & kPlayer = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
+        if (!isGoodyHut) kPlayer.EditStats().ChangeNumPillagedTiles(1);
+
+        const int iRaidBonus = pkUnit->GetCombatModifiers().GetRaidBonus();
+        const int iPillageMoveCost = GameCore::Rules::Economic::Get().AdjustForGameSpeed(iRaidBonus);
+        if (iPillageMoveCost > 0) {
+            auto & kTreasury = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner()).EditTreasury();
+            kTreasury.ChangeGoldBalance(GameCore::FixedPoint(iPillageMoveCost));
+
+            auto szString = Localization::Lookup("LOC_KILL_GOLD");
+            szString << iPillageMoveCost;
+            GameCore::Reporting::Event::Send(
+                GameCore::Reporting::Event::Type(
+                    0x45b517d6u, static_cast<uint>(GameCore::YIELD_GOLD)),
+                pkUnit->GetComponentID(), pkUnit->GetLocation(), szString);
+        }
+
+        const int movementCost = GameCore::Rules::Combat::Get()
+                                     .GetMinimumCoastalRaidMovement(pkUnit);
+        pkUnit->ChangeMovesRemaining(GameCore::FixedPoint(-movementCost));
+        GameCore::Combat::Manager::AwardPlunder(pkUnit, kTargetLocation);
+        (void)GameCore::Context::Globals::GetLocalPlayerVisibility().IsVisible(kTargetLocation);
+        GameCore::Context::Globals::GetGame()->GetSignals().OnPillage.Dispatch(
+            pkUnit, eImprovement, eBuildingToPillage, eDistrictToPillage, pTargetPlot->GetIndex());
+    }
+
+finish:
+    if (!pkUnit->GetCombatModifiers().GetAdvancedCoastalRaid()) pkUnit->FinishMoves();
+    kCallerData.bDelete = true;
+    kCallerData.bAction = true;
+}
+
+// Linux XP2 RVA 0x2dc6550
+bool CoastalRaid::CanStart(const GameCore::Unit::Instance * pkUnit,
+                           const GameCore::Unit::Operations::Operation & kRequest,
+                           const GameCore::Map::Plot::Instance *, bool bIsExclusionTest,
+                           GameCore::Unit::Operations::ResultsType * pkResults) const {
+    bool bCanStart = false;
+    if (pkUnit->IsCombat() && pkUnit->GetPlot() &&
+        pkUnit->GetDomain() == GameCore::DomainTypes{0}) {
+        bCanStart = pkUnit->GetCombatModifiers().CanConductRaid();
+        if (bCanStart) {
+            if (!bIsExclusionTest) {
+                const int iPillageMoveCost = GameCore::Rules::Combat::Get()
+                                                 .GetMinimumCoastalRaidMovement(pkUnit);
+                if (pkUnit->GetMovesRemaining() < pkUnit->GetMaxMoves() &&
+                    pkUnit->GetMovesRemaining() < iPillageMoveCost) {
+                    if (pkResults) {
+                        auto szString = Localization::Lookup(
+                            "LOC_HUD_UNIT_ACTION_PILLAGE_REQUIRES_MOVEMENT");
+                        GameCore::Reporting::AddString(*pkResults, 0x87150719u, szString);
+                    }
+                    bCanStart = false;
+                    return bCanStart;
+                }
+            }
+
+            const auto * pkMap = GameCore::Context::Globals::GetMap();
+            const GameCore::PlotCoord kLocation(pkUnit->GetLocation());
+            GameCore::PlotCoord kTargetLocation;
+            if (kRequest.pkParameters) {
+                kTargetLocation = GetParameters(kRequest.pkParameters.get())->AsLocation();
+            }
+            const auto ePlayer = pkUnit->GetOwner();
+            auto & attackingPlayer = GameCore::Context::Globals::GetPlayer(ePlayer);
+            if (kTargetLocation.IsValid()) {
+                const auto * targetPlot = pkMap->GetPlot(kTargetLocation);
+                if (targetPlot->GetOwner() == ePlayer) {
+                    bCanStart = false;
+                    return bCanStart;
+                }
+                if (!targetPlot->IsAdjacent(pkUnit->GetPlot())) {
+                    bCanStart = false;
+                    return bCanStart;
+                }
+                bCanStart = CanRaidPlot(pkUnit, targetPlot);
+                return bCanStart;
+            }
+
+            bCanStart = false;
+            if (!pkResults) return bCanStart;
+            using PlotResultArray = ::Types::Vector<unsigned int,
+                ::Types::LinearAlloc::DefaultInline<unsigned int, 8u, 51u, 0u>>;
+            PlotResultArray aStrikePlots;
+            for (int dir = 0; dir < 6; ++dir) {
+                const auto * neighborPlot = pkMap->GetAdjacentPlot(
+                    kLocation, static_cast<GameCore::DirectionTypes>(dir));
+                if (!neighborPlot) continue;
+                if (neighborPlot->GetOwner() == GameCore::PlayerTypes{-1}) {
+                    if (CanRaidPlot(pkUnit, neighborPlot))
+                        aStrikePlots.push_back(neighborPlot->GetIndex());
+                    continue;
+                }
+                if (neighborPlot->GetOwner() == ePlayer) continue;
+                if (!attackingPlayer.IsAtWarWith(neighborPlot->GetOwner())) continue;
+                if (CanRaidPlot(pkUnit, neighborPlot))
+                    aStrikePlots.push_back(neighborPlot->GetIndex());
+            }
+            bCanStart = aStrikePlots.size() != 0;
+            if (bCanStart) {
+                pkResults->SetVariant(0x7341ab55u, &aStrikePlots.front(), aStrikePlots.size());
+                bCanStart = aStrikePlots.size() != 0;
+            }
+            return bCanStart;
+        }
+        return bCanStart;
+    }
+    return bCanStart;
 }
 
 } // namespace GameCore::Unit::Operations::XP2
