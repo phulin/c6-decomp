@@ -82,4 +82,27 @@ OStream& operator<<(OStream& stream, const GameCore::Game::GreatPeople& value) {
     return stream;
 }
 
+// Linux XP2 RVA 0x29ce020
+IStream& operator>>(IStream& stream, GameCore::Game::GreatPeople& value) {
+    int iVersion;
+    stream >> iVersion;
+    stream >> value.m_bTimelineInitialized;
+    stream >> value.m_vPastTimeline;
+    ReadIndexHashArray(stream, value.m_vPresentTimeline.edit().begin(),
+                       GameCore::Definitions::GetGreatPersonClassDefinitions());
+    if (iVersion <= 3) {
+        uint uiNumGreatPersonClasses =
+            GameCore::Definitions::GetGreatPersonClassDefinitions().GetCount();
+        GameCore::Game::GreatPeople::Timeline vUnused;
+        vUnused.resize(uiNumGreatPersonClasses, GameCore::Game::GreatPeople::TimelineEntry{});
+        ReadIndexHashArray(stream, vUnused.begin(),
+                           GameCore::Definitions::GetGreatPersonClassDefinitions());
+    }
+    stream >> value.m_vRejectionList;
+    if (iVersion >= 2) {
+        stream >> value.m_vGuaranteeList;
+    }
+    return stream;
+}
+
 } // namespace Serialization
