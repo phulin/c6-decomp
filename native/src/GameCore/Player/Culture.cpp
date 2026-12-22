@@ -22,6 +22,7 @@ GameCore::Player::Instance & Culture::EditPlayer() {
 #include "Types/Vector.inl"
 #include "GameCore/Player/TourismLocation.hpp"
 #include "FAutoVariableDestructor.inl"
+#include "AutoVariableString.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Types/Functions.hpp"
 #include "GameCore/Game/Culture.hpp"
@@ -114,6 +115,8 @@ GameCore::Player::Instance & Culture::EditPlayer() {
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "EASTL/algorithm.h"
 #include "EASTL/sort.h"
+
+AutoVariableString& operator<<(AutoVariableString& value, const GameCore::PlayerTypes& player);
 
 namespace GameCore::Player {
 
@@ -1517,6 +1520,43 @@ bool Culture::CanTriggerBoost(GameCore::CivicTypes eCivic) const {
         }
     }
     return false;
+}
+
+// Linux XP2 RVA 0x2a77740
+void Culture::GrantRandomBoostsByEra(int iNumFreeBoosts, GameCore::EraTypes eStartEra,
+        GameCore::EraTypes eEndEra) {
+    GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1> civics;
+    const auto& eraDefinitions = GameCore::Definitions::GetEraDefinitions();
+    const auto* startEra = eraDefinitions.Find(static_cast<unsigned int>(eStartEra));
+    const auto* endEra = eraDefinitions.Find(static_cast<unsigned int>(eEndEra));
+    const auto& gameCivics = GameCore::Game::Culture::Get();
+    if (startEra && endEra) {
+        const int firstChronology = startEra->GetChronologyIndex();
+        const int lastChronology = endEra->GetChronologyIndex();
+        for (const auto* era : eraDefinitions) {
+            const int chronology = era->GetChronologyIndex();
+            if (chronology < firstChronology || chronology > lastChronology) continue;
+            const auto& civicReferences = era->GetCivicCollectionReference();
+            for (auto civic = civicReferences.begin(); civic != civicReferences.end(); ++civic) {
+                if (!*civic || !GameCore::Boost::Manager::HasBoost(*civic)) continue;
+                const auto eCivic = static_cast<GameCore::CivicTypes>(
+                    (*civic)->GetCollectionIndex());
+                if (gameCivics.HasCivic(eCivic) && !HasCivic(eCivic)
+                    && !HasBoostBeenTriggered(eCivic)) {
+                    civics.push_back(eCivic, 1);
+                }
+            }
+        }
+    }
+
+    auto random = fastdelegate::MakeDelegate(GameCore::Context::Globals::GetGame(),
+        &GameCore::Game::Instance::GetRandNum);
+    AutoVariableString rollName("Choosing random civic boost to grant based on era, Player: ");
+    rollName << GetPlayer().GetID();
+    for (int i = 0; i < iNumFreeBoosts && civics.size() > 0; ++i) {
+        TriggerBoost(civics.RemoveAtRandom(&random, rollName.c_str()),
+            static_cast<GameCore::BoostSource>(2));
+    }
 }
 
 // Linux XP2 RVA 0x2a77cc0
