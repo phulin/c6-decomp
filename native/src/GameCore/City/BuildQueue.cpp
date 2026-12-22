@@ -2335,9 +2335,13 @@ bool BuildQueue::CanTrain(UnitTypes eUnit, bool bIsExclusionTest,
     for (const auto * pkUpgradeInfo : pUnitInfo->GetUpgradeUnitCollection()) {
         if (!pkUpgradeInfo || !pkUpgradeInfo->GetUpgradeUnitReference()) continue;
         auto eUpgradeUnit = UnitTypes(pkUpgradeInfo->GetUpgradeUnitReference()->GetCollectionIndex());
-        auto eReplacementUnit = Rules::Units::Get().HasAvailableReplacementForUnit(eUpgradeUnit, kPlayer);
-        if (eReplacementUnit == UnitTypes(-1)) eReplacementUnit = eUpgradeUnit;
-        const auto * pUpgradeUnitInfo = Definitions::GetUnitDefinitions().At(uint(eReplacementUnit));
+        const auto * pUpgradeUnitInfo = Definitions::GetUnitDefinitions().At(uint(eUpgradeUnit));
+        const auto eReplacementUnit = Rules::Units::Get().HasAvailableReplacementForUnit(eUpgradeUnit, kPlayer);
+        const bool bReplacementAvailable = eReplacementUnit != UnitTypes(-1);
+        if (bReplacementAvailable) {
+            eUpgradeUnit = eReplacementUnit;
+            pUpgradeUnitInfo = Definitions::GetUnitDefinitions().At(uint(eReplacementUnit));
+        }
         if (!pUpgradeUnitInfo) continue;
 
         const auto * prereqUpgradeTech = pUpgradeUnitInfo->GetPrereqTechReference();
@@ -2346,7 +2350,7 @@ bool BuildQueue::CanTrain(UnitTypes eUnit, bool bIsExclusionTest,
         const auto * prereqUpgradeCivic = pUpgradeUnitInfo->GetPrereqCivicReference();
         const bool bUpgradeCivicValid = !prereqUpgradeCivic ||
             kPlayer.GetCulture().HasCivic(CivicTypes(prereqUpgradeCivic->GetCollectionIndex()));
-        if (!bUpgradeTechValid || !bUpgradeCivicValid || !kPlayer.GetUnits().CanEverTrain(eReplacementUnit) ||
+        if (!bUpgradeTechValid || !bUpgradeCivicValid || !kPlayer.GetUnits().CanEverTrain(eUpgradeUnit) ||
             !kPlayer.IsMajor()) continue;
 
         const auto * strategicResource = pUpgradeUnitInfo->GetStrategicResourceReference();
@@ -2354,7 +2358,7 @@ bool BuildQueue::CanTrain(UnitTypes eUnit, bool bIsExclusionTest,
         const auto eResource = ResourceTypes(strategicResource->GetCollectionIndex());
         const int iAvailableAmount = kPlayer.GetResources().GetResourceAmount(eResource,
             ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
-        if (iAvailableAmount >= GetUnitResourceCost(eReplacementUnit, eMilitaryFormation)) return true;
+        if (iAvailableAmount >= GetUnitResourceCost(eUpgradeUnit, eMilitaryFormation)) return true;
     }
 
     bool bPrereqBuildingOK = pUnitInfo->GetPrereqBuildingCollection().GetCount() == 0 || ignorePrereqs;
