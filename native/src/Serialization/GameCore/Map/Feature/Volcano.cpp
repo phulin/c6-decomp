@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/Map/Feature/Volcano.hpp"
 #include "Serialization/FieldStreams.inl"
 
@@ -17,6 +18,23 @@ OStream& operator<<(OStream& stream, const GameCore::Map::Feature::Volcano& valu
     stream << value.m_affectedPlots;
     stream << value.m_eruptionChanceBySeverity;
     stream << value.m_eruptionPeriodsBySeverity;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2dd1dc0
+IStream& operator>>(IStream& stream, GameCore::Map::Feature::Volcano& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_eVolcano;
+    stream >> value.m_iPlotIndex;
+    stream >> value.m_uiDiscoveringCivHash;
+    stream >> value.m_iTurnActive;
+    stream >> value.m_szCustomName;
+    stream >> value.m_aEruptions;
+    ReadVersioned(stream, value.m_affectedPlots, version, 3, value.m_affectedPlots);
+    ReadVersioned(stream, value.m_eruptionChanceBySeverity, version, 3, value.m_eruptionChanceBySeverity);
+    ReadVersioned(stream, value.m_eruptionPeriodsBySeverity, version, 3, value.m_eruptionPeriodsBySeverity);
+    if (version < 3) value.StoreVolcanoData();
     return stream;
 }
 

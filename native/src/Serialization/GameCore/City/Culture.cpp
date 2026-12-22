@@ -4,6 +4,8 @@
 #include "GameCore/City/TourismModifier.hpp"
 #include "Serialization/Array.inl"
 
+namespace GameCore { extern YieldTypes YIELD_FOOD; }
+
 namespace Serialization {
 
 static const int CurrentVersion = 17;
@@ -27,6 +29,20 @@ OStream& operator<<(OStream& stream, const GameCore::City::GreatWorkYieldModifie
     stream << value.m_eYield;
     stream << value.m_iYieldChange;
     stream << value.m_iScalingFactor;
+    return stream;
+}
+
+// Linux XP2 RVA 0x287f950
+IStream& operator>>(IStream& stream, GameCore::City::GreatWorkYieldModifier& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_eGreatWorkObject;
+    if (version >= 8)
+        stream >> value.m_eYield;
+    else
+        value.m_eYield = GameCore::YIELD_FOOD;
+    ReadVersioned(stream, value.m_iYieldChange, version, 7, 0);
+    stream >> value.m_iScalingFactor;
     return stream;
 }
 
