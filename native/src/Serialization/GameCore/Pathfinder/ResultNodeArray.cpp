@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/Pathfinder/ResultNode.hpp"
 #include "GameCore/Pathfinder/ResultNodeArray.hpp"
 #include "Serialization/Sequence.inl"
