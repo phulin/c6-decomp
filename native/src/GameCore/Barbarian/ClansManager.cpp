@@ -819,10 +819,13 @@ void GameCore::Barbarian::ClansManager::OnTribeIncited(
     ::String::Basic sLogString("");
     {
         auto szTribeName = Localization::Lookup(strTribeName);
+        const char* strTribeNameUTF8 = szTribeName.toUTF8();
         auto szByPlayerName = Localization::Lookup(strByPlayer);
+        const char* strByPlayerNameUTF8 = szByPlayerName.toUTF8();
         auto szAgainstPlayerName = Localization::Lookup(strAgainstPlayer);
-        sLogString.Format("%s Incited by %s against %s", szTribeName.toUTF8(),
-            szByPlayerName.toUTF8(), szAgainstPlayerName.toUTF8());
+        const char* strAgainstPlayerNameUTF8 = szAgainstPlayerName.toUTF8();
+        sLogString.Format("%s Incited by %s against %s", strTribeNameUTF8,
+            strByPlayerNameUTF8, strAgainstPlayerNameUTF8);
     }
     const int iTribeIndex = pkTribe->GetTribeIndex();
     LogEvent(iTribeIndex, sLogString.c_str());
@@ -1047,10 +1050,7 @@ void GameCore::Barbarian::ClansManager::GrantBoostsFromStolenTechs(
 // Linux XP2 RVA 0x2639ab0
 void GameCore::Barbarian::ClansManager::OnForeignUnitMovedNearCamp(
     const GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkCampPlot) {
-    const bool bActive = IsActive();
-    if (!bActive) return;
-    if (!pkUnit) return;
-    if (!pkCampPlot) return;
+    if (!IsActive() || !pkUnit || !pkCampPlot) return;
     auto* pkTribe = m_pBarbarianManager.operator->()->GetTribeByCampLocation(pkCampPlot->GetLocation());
     if (!pkTribe) return;
     const GameCore::PlayerTypes eTargetPlayer = pkUnit->GetOwner();
@@ -1161,34 +1161,36 @@ bool GameCore::Barbarian::ClansManager::IsUnitAllowedByTribeData(
         if (pkUnitConditionInfo->GetUnitTypeHash() != pkUnitInfo->GetTypeHash()) continue;
         if (pkUnitConditionInfo->GetReplacesUnitType()) {
             const auto* pkReplacedUnitInfo = kUnitInfos.Find(pkUnitConditionInfo->GetReplacesUnitTypeHash());
-            if (pkReplacedUnitInfo && !m_pBarbarianManager->CanTribeTrainUnitNow(
-                    pkTribe->GetTribeIndex(),
-                    static_cast<GameCore::UnitTypes>(pkReplacedUnitInfo->GetCollectionIndex())))
-                return false;
+            if (pkReplacedUnitInfo) {
+                const auto eReplacedUnitType = static_cast<GameCore::UnitTypes>(
+                    pkReplacedUnitInfo->GetCollectionIndex());
+                if (!m_pBarbarianManager->CanTribeTrainUnitNow(
+                        pkTribe->GetTribeIndex(), eReplacedUnitType))
+                    return false;
+            }
         }
 
         const auto* pkUnitTraitInfo = pkUnitInfo->GetTraitReference();
         if (pkUnitTraitInfo) {
-            for (const auto* pkCivTraitInfo : GameCore::Definitions::GetCivilizationTraitDefinitions()) {
+            for (auto* pkCivTraitInfo : GameCore::Definitions::GetCivilizationTraitDefinitions()) {
                 if (pkCivTraitInfo->GetTraitTypeHash() != pkUnitTraitInfo->GetTraitTypeHash()) continue;
                 for (auto* pkMajorPlayer : kPlayerManager.GetWasEverAliveMajors()) {
                     const auto eMajorPlayerCiv = pkMajorPlayer->GetCivilizationType();
                     if (int(eMajorPlayerCiv) == -1) continue;
                     const auto* pkMajorCivInfo = kCivInfos.At(static_cast<uint>(eMajorPlayerCiv));
-                    if (pkMajorCivInfo && pkMajorCivInfo->GetCivilizationType() ==
-                            pkCivTraitInfo->GetCivilizationType())
+                    if (pkMajorCivInfo->GetCivilizationType() == pkCivTraitInfo->GetCivilizationType())
                         return false;
                 }
             }
         }
 
-        int iNumUnitsOfType = 0;
+        int iCurUnitsOfType = 0;
         for (const auto& kUnit : pkPlayer->GetUnits()) {
             if (kUnit.GetBarbarianTribeIndex() == pkTribe->GetTribeIndex() &&
                 kUnit.GetType() == eUnitType)
-                ++iNumUnitsOfType;
+                ++iCurUnitsOfType;
         }
-        return iNumUnitsOfType < pkUnitConditionInfo->GetMaxPerTribe();
+        return iCurUnitsOfType < pkUnitConditionInfo->GetMaxPerTribe();
     }
     return false;
 }
