@@ -23,8 +23,6 @@
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
 
-#include <cstring>
-
 // Linux XP2 RVA 0x2369400
 bool GameEffects::Effects::DiplomacyThirdPartyEffects::SupportsRemove() const {
     return false;
@@ -49,19 +47,6 @@ bool DiplomacyThirdPartyEffects::DiplomacySimpleEffect_Initialize(const GameEffe
     m_iEffectAmountPerIncident = args.GetNumericValue("AmountPerIncident", 5).AsInt();
     m_iTurnsForIncidentToFadeOut = args.GetNumericValue("TurnsForIncidentToFadeOut", 30).AsInt();
     return true;
-}
-
-// Linux XP2 RVA 0x2368160
-DiplomacyThirdPartyEffects::ThirdPartyEffectType DiplomacyThirdPartyEffects::ConvertTPETNameToEnum(const char * name) {
-    static const char * names[] = {
-        "DeclaredSurpriseWarOnFriend", "DenoucedFriend", "DeclaredFriendshipWithFriend", "AlliedWithFriend",
-        "DeclaredSurpriseWarOnEnemy", "DenouncedEnemy", "DeclaredFriendshipWithEnemy", "AlliedWithEnemy"
-    };
-    for (int i = 0; i < 8; ++i) {
-        if (std::strcmp(name, names[i]) == 0)
-            return static_cast<ThirdPartyEffectType>(i + 1);
-    }
-    return TPET_NONE;
 }
 
 // Linux XP2 RVA 0x2368400
