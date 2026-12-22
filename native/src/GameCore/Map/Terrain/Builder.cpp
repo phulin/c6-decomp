@@ -946,8 +946,8 @@ bool Builder::_SetFeatureType(Map::Plot::Instance* pkPlot, FeatureParam kFeature
 
 // Linux XP2 RVA 0x2d15f60
 void Builder::RemoveFeature(Map::Plot::Instance* pkPlot, uint uiMultiTileIndex) {
+    if (pkPlot->GetFeatureType() == FeatureTypes{-1}) return;
     const FeatureTypes eOldFeature = pkPlot->GetFeatureType();
-    if (eOldFeature == FeatureTypes{-1}) return;
     const auto* pkFeature = Definitions::GetFeatureDefinitions().At(static_cast<uint>(eOldFeature));
     if (!pkFeature) return;
     const auto* pkLayout = pkPlot->GetFeatureLayout();
@@ -967,11 +967,12 @@ void Builder::RemoveFeature(Map::Plot::Instance* pkPlot, uint uiMultiTileIndex) 
     pkPlot->SetFeatureLayoutIndex(0);
     pkPlot->EditFeature().SetDirection(DirectionTypes{-1});
     if (uiMultiTileIndex <= 1 && pkFeature->IsNaturalWonder()) {
+        Map::EditInstance().ChangeNaturalWonderCount(-1);
         if (auto* pkArea = pkPlot->GetArea()) pkArea->ChangeNaturalWonderCount(-1);
     }
-    const ImprovementTypes eImprovement = pkPlot->GetImprovementType();
-    if (eImprovement != ImprovementTypes{-1}) {
-        const auto* pkImprovement = Definitions::GetImprovementDefinitions().At(static_cast<uint>(eImprovement));
+    if (pkPlot->GetImprovementType() != ImprovementTypes{-1}) {
+        const auto* pkImprovement = Definitions::GetImprovementDefinitions().At(
+            static_cast<uint>(pkPlot->GetImprovementType()));
         if (pkImprovement->GetValidFeatures().Contains(pkFeature))
             Map::EditInstance().GetImprovementBuilder().SetImprovementType(
                 pkPlot, ImprovementTypes{-1}, PlayerTypes{-1}, DirectionTypes{-1}, false);
@@ -985,22 +986,37 @@ void Builder::RemoveFeature(Map::Plot::Instance* pkPlot, uint uiMultiTileIndex) 
 
 // Linux XP2 RVA 0x2d16610
 bool Builder::SetMultiTiledFeatureType(const PlotIndexArray& aPlots, FeatureParam kFeature) {
-    const auto* pkFeature = Definitions::GetFeatureDefinitions().At(static_cast<uint>(kFeature.eFeature));
-    const FeatureTypes eOldFeature = aPlots.empty() ? FeatureTypes{-1} :
-        Map::Get().GetPlot(aPlots.front())->GetFeatureType();
-    for (auto it = aPlots.begin(), end = aPlots.end(); it != end; ++it) {
-        auto* pkNewPlot = Map::EditInstance().EditPlot(*it);
-        RemoveFeature(pkNewPlot, 0);
-        if (pkFeature->IsLake()) SetTerrainType(pkNewPlot, TerrainTypes{15});
+    const auto* pkFeature = Definitions::GetFeatureDefinitions().Find(static_cast<uint>(kFeature.eFeature));
+    if (!pkFeature) return false;
+    const int iTiles = pkFeature->GetTiles();
+    const int iSize = static_cast<int>(aPlots.size());
+    static_cast<void>(iTiles);
+    static_cast<void>(iSize);
+    auto& kMap = Map::EditInstance();
+    FeatureTypes eOldFeature{-1};
+    if (aPlots.size()) {
+        if (auto* pkOldPlot = kMap.EditPlot(aPlots[0]))
+            eOldFeature = pkOldPlot->GetFeatureType();
     }
+    for (auto it = aPlots.begin(), end = aPlots.end(); it != end; ++it) {
+        const int iIndex = *it;
+        auto* pkNewPlot = kMap.EditPlot(iIndex);
+        RemoveFeature(pkNewPlot, 0);
+        if (kFeature.eFeature != FeatureTypes{-1} && pkFeature->IsLake())
+            SetTerrainType(pkNewPlot, TerrainTypes{15});
+    }
+    kMap.EditFeaturePlots();
     const uint uiFeatureLayoutIndex = FeaturePlots::AllocateLayout();
+    kMap.EditFeaturePlots();
     auto* pkLayout = FeaturePlots::EditLayout(uiFeatureLayoutIndex);
     bool bResult = true;
-    uint uiFeatureSectionIndex = 0;
+    uint uiFeatureSectionIndex = 1;
     for (auto it = aPlots.begin(), end = aPlots.end(); it != end; ++it) {
-        auto* pkNewPlot = Map::EditInstance().EditPlot(*it);
-        bResult &= _SetFeatureType(pkNewPlot, kFeature, ++uiFeatureSectionIndex);
-        pkLayout->Add(*it);
+        const int iIndex = *it;
+        auto* pkNewPlot = kMap.EditPlot(iIndex);
+        bResult &= _SetFeatureType(pkNewPlot, kFeature, uiFeatureSectionIndex);
+        ++uiFeatureSectionIndex;
+        pkLayout->Add(iIndex);
         pkNewPlot->SetFeatureLayoutIndex(uiFeatureLayoutIndex);
     }
     Feature::Manager::Edit().OnFeatureChanged(aPlots, kFeature.eFeature, eOldFeature);
@@ -1038,8 +1054,8 @@ bool Builder::NaturalWonderDistanceCheck(const Map::Plot::Instance* pkPlot, Feat
     if (iMinNW <= 0) return true;
     const auto* pkMap = Context::Globals::GetMap();
     const PlotCoord kLocation = pkPlot->GetLocation();
-    for (int dY = -iMinNW; dY <= iMinNW; ++dY) {
-        for (int dX = -iMinNW; dX <= iMinNW; ++dX) {
+    for (int dY = -iMinNW; iMinNW >= dY; ++dY) {
+        for (int dX = -iMinNW; iMinNW >= dX; ++dX) {
             const auto* pkNewPlot = pkMap->GetPlotFromDelta(kLocation, dX, dY);
             if (!pkNewPlot || !pkNewPlot->IsNaturalWonder()) continue;
             const PlotCoord kNewLocation = pkNewPlot->GetLocation();
@@ -1052,12 +1068,10 @@ bool Builder::NaturalWonderDistanceCheck(const Map::Plot::Instance* pkPlot, Feat
 // Linux XP2 RVA 0x2d17ee0
 bool Builder::IsNearFeature(const Map::Plot::Instance* pkPlot, FeatureTypes eNearToFeature) const {
     const auto* pkMap = Context::Globals::GetMap();
-    const float fAvoidFeatureMaxMultiplier = Context::Globals::GetParameters()->AVOID_FEATURE_MAX_MULTIPLIER();
-    const FixedPointT<8> xAvoidFeatureMaxMultiplier(fAvoidFeatureMaxMultiplier);
+    const FixedPointT<8> xAvoidance(Context::Globals::GetParameters()->AVOID_FEATURE_MAX_MULTIPLIER());
     const int iMaxThreshold = Context::Globals::GetParameters()->AVOID_FEATURE_MAX_THRESHOLD();
-    const FixedPointT<8> xPlotCount(pkMap->GetPlotCount());
-    const FixedPointT<8> xAvoidance = xPlotCount * xAvoidFeatureMaxMultiplier;
-    const int iMax = std::min(iMaxThreshold, xAvoidance.Floor());
+    const int iMax = std::min(iMaxThreshold,
+        (FixedPointT<8>(pkMap->GetPlotCount()) * xAvoidance).Floor());
     const PlotCoord kLocation = pkPlot->GetLocation();
     for (int dY = -iMax; dY <= iMax; ++dY) {
         for (int dX = -iMax; dX <= iMax; ++dX) {
