@@ -14,6 +14,7 @@
 #include "GameCore/Trade/Route.hpp"
 #include "GameCore/YieldMonitor/Instance.hpp"
 #include "FixedPointT.inl"
+#include "GameCore/IndexList.inl"
 #include "Types/Vector.inl"
 #include "fastdelegate/FastDelegate1.inl"
 #include "fastdelegate/FastDelegate3.inl"
@@ -140,26 +141,22 @@ void Instance::CheckForPlotYieldChanges() {
     const int plotCount = map.GetPlotCount();
     const auto observer = GameCore::Context::Globals::GetLocalObserver();
     bool anyPlotChanged = false;
-    std::size_t plotIndex = 0;
-    if (plotCount > 0) {
-        const std::size_t plotCountSize = static_cast<unsigned int>(plotCount);
-        for (; plotIndex != plotCountSize; ++plotIndex) {
-            auto& yields = m_PlotYields[plotIndex];
-            const auto& plot = *map.GetPlot(plotIndex);
-            bool plotChanged = false;
-            for (int yieldIndex = 0; yieldIndex < NUM_YIELD_TYPES; ++yieldIndex) {
-                const int yield = plot.GetYield(
-                    static_cast<GameCore::YieldTypes>(yieldIndex), observer, false);
-                if (yield != yields[yieldIndex]) {
-                    yields[yieldIndex] = yield;
-                    plotChanged = true;
-                }
+    for (int plotIndex = 0; plotIndex < plotCount; ++plotIndex) {
+        auto& yields = m_PlotYields[plotIndex];
+        const auto* plot = map.GetPlot(plotIndex);
+        bool plotChanged = false;
+        for (int yieldIndex = 0; yieldIndex < NUM_YIELD_TYPES; ++yieldIndex) {
+            const int yield = plot->GetYield(
+                static_cast<GameCore::YieldTypes>(yieldIndex), observer, false);
+            if (yield != yields[yieldIndex]) {
+                yields[yieldIndex] = yield;
+                plotChanged = true;
             }
-            if (plotChanged) {
-                GameCore::Reporting::Event::Send(
-                    GameCore::Reporting::Event::Type(0x1f943311), plot.GetLocation());
-                anyPlotChanged = true;
-            }
+        }
+        if (plotChanged) {
+            GameCore::Reporting::Event::Send(
+                GameCore::Reporting::Event::Type(0x1f943311), plot->GetLocation());
+            anyPlotChanged = true;
         }
     }
     if (anyPlotChanged) {
