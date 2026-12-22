@@ -11,6 +11,20 @@
 #include "GameCore/Unit/Commands/Command.hpp"
 #include "GameCore/Unit/Commands/Request.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/UnitContainer.hpp"
+#include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/Units.hpp"
+#include "GameCore/Player/UnitID.hpp"
+#include "GameCore/Unit/CManager.hpp"
+#include "GameCore/Reporting/Functions.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.hpp"
+#include "Localization/String.hpp"
+#include "Types/Vector.inl"
 #include "GameCore/Unit/Operations/Fortify.hpp"
 #include "Platform/Memory.hpp"
 
@@ -56,6 +70,139 @@ HeroKillWeakerUnit::HeroKillWeakerUnit() : m_iRange(1) {
         m_iRange = static_cast<int>(command->GetProperty(0x9b2c6706u));
     }
     Initialize();
+}
+
+// Linux XP2 RVA 0x2d875a0
+bool HeroKillWeakerUnit::CanStart(const GameCore::Unit::Instance* pkUnit,
+                                  const Command& kRequest, bool bIsExclusionTest,
+                                  ResultsType* pkResults) {
+    if (!HeroBaseHandler::CanStart(pkUnit, kRequest, bIsExclusionTest, pkResults)) return false;
+
+    const GameCore::PlotCoord location(pkUnit->GetLocation());
+    if (!location.IsValid()) return false;
+
+    const auto* map = GameCore::Context::Globals::GetMap();
+    if (!map) return false;
+    map->GetUnits();
+
+    GameCore::PlotCoord target;
+    if (kRequest.pkParameters) {
+        target = GetParameters(kRequest.pkParameters)->AsLocation();
+    }
+
+    bool canStart = false;
+    if (target.IsValid()) {
+        const auto* plot = map->GetPlot(target);
+        if (plot) {
+            canStart = true;
+            if (!PlotHasValidTarget(pkUnit, *plot)) canStart = false;
+        }
+        canStart = map->GetPlotDistance(pkUnit->GetLocation(), target) <= m_iRange && canStart;
+    } else {
+        eastl::vector<unsigned int> targetPlots;
+        targetPlots.reserve(32);
+        map->IterateNeighbors(location, m_iRange,
+                              [pkUnit, &targetPlots](const GameCore::Map::Plot::Instance* plot) {
+                                  if (plot && PlotHasValidTarget(pkUnit, *plot)) {
+                                      targetPlots.push_back(plot->GetIndex());
+                                  }
+                              });
+        if (targetPlots.size()) {
+            if (pkResults) {
+                pkResults->SetVariant(0x7341ab55u, &targetPlots.front(), targetPlots.size());
+            }
+            return true;
+        }
+    }
+
+    if (pkResults && !canStart) {
+        Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_NO_TARGETS");
+        GameCore::Reporting::AddString(*pkResults, 0x87150719u, error);
+    }
+    return canStart || bIsExclusionTest;
+}
+
+// Linux XP2 RVA 0x2d87850
+bool HeroKillWeakerUnit::PlotHasValidTarget(
+    const GameCore::Unit::Instance* pkUnit, const GameCore::Map::Plot::Instance& kPlot) {
+    if (!kPlot.GetUnitCount()) return false;
+
+    const auto& player = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
+    const auto& visibility = player.GetVisibility();
+    {
+        const GameCore::PlotCoord location(kPlot.GetLocation());
+        if (!visibility.IsVisible(location)) return false;
+    }
+
+    const auto combat = pkUnit->GetCombat(true);
+    const auto* map = GameCore::Context::Globals::GetMap();
+    if (!map) return false;
+
+    const auto& units = map->GetUnits();
+    const auto layer = pkUnit->GetLocationLayer();
+    const auto& occupants = units.GetUnits(kPlot.GetLocation(), layer);
+    auto unit = occupants.begin();
+    const auto end = occupants.end();
+    for (; unit != end; ++unit) {
+        const auto& diplomacy = player.GetDiplomacy();
+        if (!diplomacy.IsAtWarWith(unit->GetOwner())) continue;
+
+        const auto& targetPlayer = GameCore::Context::Globals::GetPlayer(unit->GetOwner());
+        const auto* target = targetPlayer.GetUnits().Find(unit->GetID());
+        if (!target) continue;
+        if (!target->IsCombat()) continue;
+        if (target->GetCombat(true) < combat) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2d879e0
+void HeroKillWeakerUnit::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
+    if (!pkUnit) return;
+
+    const auto owner = pkUnit->GetOwner();
+    const auto combat = pkUnit->GetCombat(true);
+    const auto location = GetParameters(kCommand.pkParameters)->AsLocation();
+    if (!location.IsValid()) return;
+
+    const auto* map = GameCore::Context::Globals::GetMap();
+    if (!map) return;
+
+    const auto& occupants = map->GetUnits().GetUnits(location);
+    GameCore::Player::ComponentID selected;
+    auto unit = occupants.begin();
+    const auto end = occupants.end();
+    for (; unit != end; ++unit) {
+        if (unit->GetOwner() == owner) continue;
+
+        const auto* target = GameCore::Unit::CManager::GetUnit(*unit);
+        if (!target) continue;
+        if (!target->IsCombat()) continue;
+        if (target->GetCombat(true) >= combat) continue;
+
+        if (selected.IsInvalid()) selected = *unit;
+        if (target->GetDomain() == pkUnit->GetDomain()) {
+            selected = *unit;
+            break;
+        }
+    }
+
+    if (!selected.IsValid()) return;
+
+    auto& player = GameCore::Context::Globals::GetPlayer(selected.GetOwner());
+    auto* target = player.EditUnits().Find(selected.GetID());
+    if (!target) return;
+
+    GameCore::Reporting::Event::Send(
+        GameCore::Reporting::Event::Type(0x58692e31u), target->GetLocation(),
+        pkUnit->GetX(), pkUnit->GetY());
+    player.EditUnits().DelayedDestroy(target);
+
+    GameCore::Reporting::Event::Send(
+        GameCore::Reporting::Event::Type(0x81748a58u), pkUnit->GetComponentID(),
+        pkUnit->GetLocation(), pkUnit->GetX(), pkUnit->GetY());
+
+    HeroBaseHandler::Start(pkUnit, kCommand);
 }
 
 } // namespace GameCore::Unit::Commands
