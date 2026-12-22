@@ -521,6 +521,38 @@ class MatcherTest(unittest.TestCase):
                                             code=lambda _: b"\xc3")
         self.assertEqual(score(), {"mixed": 1})
 
+    def test_same_named_static_helpers_need_bijective_unit_proofs_and_matching_bodies(self):
+        name = "_ZL6helperv"
+        first = self.sym._replace(name=name, info=2)
+        second = first._replace(value=0x4000)
+        self.image.functions = {name: [first, second]}
+        self.image.local_files = {first: "A.cpp", second: "B.cpp"}
+        self.obj.functions = {name: [self.candidate._replace(name=name, info=2)]}
+        sources = {Path("a.cpp"): self.obj, Path("b.cpp"): self.obj}
+        addresses = {"0x2000": "direct", "0x4000": "direct"}
+
+        def call(src, addr, unit):
+            proof = dict(symbol=name, kind="function", address=addr, unit=unit, references={})
+            return dict(source=src, rva="0x5000", status="relocated", evidence={1: proof})
+
+        a = call("a.cpp", "0x2000", "A.cpp")
+        b = call("b.cpp", "0x4000", "B.cpp")
+
+        def matches(rows):
+            return coverage(addresses, rows, self.image, sources, {})["matches"]
+
+        self.assertEqual(matches([a, b]), 2)
+        self.assertEqual(matches([a]), 0)
+        self.assertEqual(matches([a, dict(b, status="different")]), 0)
+        self.assertEqual(matches([a, call("b.cpp", "0x2000", "B.cpp")]), 0)
+        self.assertEqual(matches([a, b, call("b.cpp", "0x2000", "A.cpp")]), 0)
+        sources[Path("other.cpp")] = self.obj
+        self.assertEqual(matches([a, b]), 0)
+        del sources[Path("other.cpp")]
+        sources[Path("b.cpp")] = SimpleNamespace(functions=self.obj.functions, relocations={2: []},
+                                                 code=lambda _: b"\xc3")
+        self.assertEqual(matches([a, b]), 0)
+
     def test_catalog_rechecks_referenced_lambda_template_copies(self):
         name = "_Z15ExecuteGameCoreIZN4Game4InitEvE3$_0EvT_"
         peer = name.replace("3$_0", "4$_23")

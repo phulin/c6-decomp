@@ -109,10 +109,44 @@ def referenced_helpers(registered):
                 yield proof.get("peer", name), proof["address"]
 
 
+def unit_helpers(image, registered):
+    """Distinguish file-local names only by calls verified against the original unit."""
+    claims = defaultdict(lambda: defaultdict(set))
+    for row in registered:
+        if row["status"] != "relocated" or not row.get("source"):
+            continue
+        for proof in row.get("evidence", {}).values():
+            if (proof["kind"] != "function" or "references" not in proof
+                    or not proof.get("unit") or "peer" in proof):
+                continue
+            name = proof["symbol"]
+            if name.startswith("_Z") and "$_" not in name:
+                claims[name][row["source"]].add((proof["unit"], proof["address"]))
+    result = {}
+    for name, sources in claims.items():
+        targets = image.functions.get(name, ())
+        if len(targets) < 2 or any(t.info != 2 or not t.size for t in targets):
+            continue
+        if len({t.value for t in targets}) != len(targets):
+            continue
+        by_unit = {image.local_files.get(t): t for t in targets}
+        if not all(by_unit) or len(by_unit) != len(targets) or len(sources) != len(targets):
+            continue
+        if any(len(refs) != 1 for refs in sources.values()):
+            continue
+        mapping = {src: next(iter(refs)) for src, refs in sources.items()}
+        if set(mapping.values()) == {(unit, hex(t.value)) for unit, t in by_unit.items()}:
+            result[name] = {src: by_unit[unit] for src, (unit, _) in mapping.items()}
+    return result
+
+
 def scan(image, objects, aliases, wanted, registered):
     """Compare every emitted copy instead of choosing a favorable weak definition."""
     copies = defaultdict(list)
     helpers = set(referenced_helpers(registered))
+    scoped = unit_helpers(image, registered)
+    # Reject the entire group if any source has an extra or unattributed copy.
+    emitted = defaultdict(set)
     # Template helpers taking local lambdas can be renumbered too. Require
     # a verified call to the XP2 symbol, then compare all emitted siblings
     # and copies independently, just as for the lambda methods themselves.
@@ -123,6 +157,9 @@ def scan(image, objects, aliases, wanted, registered):
     for source, obj in objects.items():
         scan_callbacks(image, obj, source, originals_by_callback, aliases, wanted, copies)
         for name, symbols in obj.functions.items():
+            if name in scoped:
+                emitted[name].add(source)
+                continue
             originals = image.functions.get(name, ())
             if not any(sym.info in (18, 34) for sym in symbols):
                 # Require a unique XP2 local, a verified call reference, and
@@ -143,6 +180,27 @@ def scan(image, objects, aliases, wanted, registered):
                     entry.update(status=result.status, original_size=orig.size,
                                  candidate_size=candidate.size)
                 copies[address].append(entry)
+    for name, sources in emitted.items():
+        mapping = scoped[name]
+        if {str(src) for src in sources} != mapping.keys():
+            continue
+        verified = {}
+        for src in sources:
+            obj = objects[src]
+            local = obj.functions[name]
+            target = mapping[str(src)]
+            if len(local) != 1 or local[0].info != 2 or local[0].size != target.size:
+                break
+            result = compare(image, target, obj, local[0], aliases)
+            if result.status not in ("exact", "relocated"):
+                break
+            verified[hex(target.value)] = dict(source=str(src), linkage=name,
+                                               unit=image.local_files[target], status=result.status,
+                                               original_size=target.size, candidate_size=local[0].size)
+        else:
+            for addr, entry in verified.items():
+                if addr in wanted:
+                    copies[addr].append(entry)
     return copies
 
 
