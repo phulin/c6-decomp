@@ -7,6 +7,17 @@
 #include "Types/Vector.inl"
 #include "GameCore/Message/Functions.inl"
 #include "AutoVariable/Functions.hpp"
+#include "GameCore/FreeCities/Manager.hpp"
+
+namespace GameCore::FreeCities {
+
+// Linux XP2 RVA 0x2cead50
+const GameCore::Player::Instance& Manager::GetPlayer() const {
+    return *m_player;
+}
+
+} // namespace GameCore::FreeCities
+
 #include "GameCore/Combat/CombatMemberTypes.hpp"
 #include "GameCore/Combat/Member.hpp"
 #include "GameCore/Combat/Results.hpp"
@@ -33,7 +44,6 @@
 #include "GameCore/TPlotCoord2.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 #include "Platform/Functions.hpp"
-#include "GameCore/FreeCities/Manager.hpp"
 
 namespace GameCore::FreeCities {
 

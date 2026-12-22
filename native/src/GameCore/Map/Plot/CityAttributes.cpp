@@ -237,3 +237,28 @@ void Plot::CityAttributes::SetDomainValid(GameCore::DomainTypes eDomain, bool bV
 }
 
 } // namespace GameCore::Map
+
+namespace GameCore::Map::Plot {
+
+// Linux XP2 RVA 0x1fe2460
+GameCore::Player::CityID CityAttributes::GetOwningCity() const {
+    return GameCore::Player::CityID(static_cast<PlayerTypes>(m_kValues.m_ePlayer), m_kValues.m_idOwningCity);
+}
+
+// Linux XP2 RVA 0x2143460
+GameCore::Player::CityID CityAttributes::GetWorkingCity() const {
+    return GameCore::Player::CityID(static_cast<PlayerTypes>(m_kValues.m_ePlayer), m_kValues.m_idWorkingCity);
+}
+
+// Linux XP2 RVA 0x21674b0
+GameCore::Player::DistrictID CityAttributes::GetDistrict() const {
+    return GameCore::Player::DistrictID(static_cast<PlayerTypes>(m_kValues.m_ePlayer), m_kValues.m_idDistrict);
+}
+
+// Linux XP2 RVA 0x2bcac40
+void CityAttributes::SetOwningCity(const GameCore::Player::ComponentID& kID) {
+    SetPlayer(kID.GetPlayer());
+    m_kValues.m_idOwningCity = kID.GetID();
+}
+
+} // namespace GameCore::Map::Plot

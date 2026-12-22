@@ -615,4 +615,9 @@ void Manager::GetReactorData(eastl::vector<NuclearReactors, eastl::allocator>& a
     aData = m_aNuclearReactors;
 }
 
+// Linux XP2 RVA 0x2cb1c30
+void Manager::SetFalloutDamageOverride(int newOverride) {
+    m_damageOverride = newOverride;
+}
+
 } // namespace GameCore::Game::Fallout

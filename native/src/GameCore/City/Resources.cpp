@@ -275,3 +275,17 @@ const int GameCore::City::Resources::GetExtraAccumulationForStrategicDiversityMo
 const int GameCore::City::Resources::GetExtraAmenityModifier() const {
     return m_iExtraAmenityModifier;
 }
+
+namespace GameCore::City {
+
+// Linux XP2 RVA 0x21d5f70
+const int Resources::GetExtraAccumulationTerrainModifier(GameCore::TerrainTypes eTerrain) const {
+    return m_aiExtraAccumulationTerrainModifier[static_cast<int>(eTerrain)];
+}
+
+// Linux XP2 RVA 0x2b74d30
+const int Resources::GetExtraAccumulationSpecificResourceModifier(GameCore::ResourceTypes eResource) const {
+    return m_aiExtraAccumulationSpecificResourceModifier[static_cast<int>(eResource)];
+}
+
+} // namespace GameCore::City

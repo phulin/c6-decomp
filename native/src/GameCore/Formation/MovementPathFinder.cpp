@@ -17,6 +17,22 @@
 namespace GameCore::Formation {
 
 // Linux XP2 RVA 0x294b910
-MovementPathFinder::MovementPathFinder() = default;
+MovementPathFinder::MovementPathFinder()
+    : m_pkPathFormation(nullptr), m_uiModifiers(0), m_searchTurns(0),
+      m_searchMovesRemaining(0), m_searchOffset(0) {}
+
+// Linux XP2 RVA 0x294b940
+// Linux XP2 RVA 0x294b950
+MovementPathFinder::~MovementPathFinder() = default;
+
+// Linux XP2 RVA 0x294b970
+void MovementPathFinder::Initialize(const GameCore::Pathfinder::InitializationParameters& kParams) {
+    Pathfinder::TwoLayer::Initialize(kParams);
+}
+
+// Linux XP2 RVA 0x294b980
+void MovementPathFinder::Uninitialize() {
+    Pathfinder::TwoLayer::Uninitialize();
+}
 
 } // namespace GameCore::Formation

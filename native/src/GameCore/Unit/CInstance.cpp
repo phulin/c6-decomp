@@ -101,3 +101,12 @@ GameCore::UnitAutomateTypes GameCore::Unit::CInstance::GetAutomateType() const {
 
 // Linux XP2 RVA 0x2004610
 bool GameCore::Unit::CInstance::IsDelayedDeath() const { return m_bDelayedDeath.get(); }
+
+namespace GameCore::Unit {
+
+// Linux XP2 RVA 0x294aee0
+bool CInstance::IsAutomated() const {
+    return m_eAutomation != UnitAutomateTypes::NO_AUTOMATE;
+}
+
+} // namespace GameCore::Unit

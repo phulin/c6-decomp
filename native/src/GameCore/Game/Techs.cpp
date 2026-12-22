@@ -385,4 +385,14 @@ const TechList& Techs::GetActiveTechs() const {
     return m_vActiveTechs.get();
 }
 
+// Linux XP2 RVA 0x2189530
+TechList::const_iterator Techs::begin() const {
+    return m_vActiveTechs.get().begin();
+}
+
+// Linux XP2 RVA 0x2189540
+TechList::const_iterator Techs::end() const {
+    return m_vActiveTechs.get().end();
+}
+
 } // namespace GameCore::Game
