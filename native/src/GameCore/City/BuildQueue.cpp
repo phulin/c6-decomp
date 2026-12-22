@@ -281,12 +281,13 @@ GameCore::FixedPoint GameCore::City::BuildQueue::IsConstructionPlotValidAdjacent
     if (pMap) {
         const auto* pkPlot = GameCore::Context::Globals::GetMap()->GetPlot(m_aiConstructionPlot[int(eBuilding)]);
         if (pkPlot) {
+            // Linux XP2 RVA 0x285e5e0
             auto checkNeighborFcn = [&iReturn, factors = m_axWonderAdjacentNaturalWonderProductionModifier](
                 const GameCore::Map::Plot::Instance * pNeighbor) {
-                const auto feature = pNeighbor->GetFeatureType();
-                if (feature != GameCore::FeatureTypes::NO_FEATURE) {
-                    const auto multiplier = factors[int(feature)];
-                    if (multiplier > FixedPoint(1)) iReturn *= multiplier;
+                if (pNeighbor->GetFeatureType() != GameCore::FeatureTypes::NO_FEATURE) {
+                    const auto feature = pNeighbor->GetFeatureType();
+                    const auto& multiplier = factors[int(feature)];
+                    if (multiplier > FixedPoint(1)) iReturn *= factors[int(feature)];
                 }
             };
             pMap->IterateNeighbors(pkPlot, 1, decltype(checkNeighborFcn){checkNeighborFcn});
@@ -305,12 +306,13 @@ GameCore::FixedPoint GameCore::City::BuildQueue::IsZoningPlotValidAdjacentNatura
     if (pMap) {
         const auto* pkPlot = GameCore::Context::Globals::GetMap()->GetPlot(m_aiZoningPlot[int(eDistrict)]);
         if (pkPlot) {
+            // Linux XP2 RVA 0x285e7d0
             auto checkNeighborFcn = [&iReturn, factors = m_axDistrictAdjacentNaturalWonderProductionModifier](
                 const GameCore::Map::Plot::Instance * pNeighbor) {
-                const auto feature = pNeighbor->GetFeatureType();
-                if (feature != GameCore::FeatureTypes::NO_FEATURE) {
-                    const auto multiplier = factors[int(feature)];
-                    if (multiplier > FixedPoint(1)) iReturn *= multiplier;
+                if (pNeighbor->GetFeatureType() != GameCore::FeatureTypes::NO_FEATURE) {
+                    const auto feature = pNeighbor->GetFeatureType();
+                    const auto& multiplier = factors[int(feature)];
+                    if (multiplier > FixedPoint(1)) iReturn *= factors[int(feature)];
                 }
             };
             pMap->IterateNeighbors(pkPlot, 1, decltype(checkNeighborFcn){checkNeighborFcn});
