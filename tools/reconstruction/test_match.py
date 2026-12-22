@@ -399,9 +399,14 @@ class MatcherTest(unittest.TestCase):
         self.assertIsNone(resolve())
 
     def test_shared_section_callee_requires_exact_bytes_and_destinations(self):
-        helper = Symbol("_Z4workIZ4GamevE3$_0EvT_", 2, 3, 0, 11)
+        for local_type in ("3$_0", "4Pair"):
+            with self.subTest(local_type=local_type):
+                self.check_shared_section_callee(local_type)
+
+    def check_shared_section_callee(self, local_type):
+        helper = Symbol(f"_Z4workIZ4GamevE{local_type}EvT_", 2, 3, 0, 11)
         target = helper._replace(name=helper.name.replace("$_0", "$_4"), value=0x3100, size=8)
-        body = Symbol("_Z4nextIZ4GamevE3$_0EvT_", 2, 4, 0, 1)
+        body = Symbol(f"_Z4nextIZ4GamevE{local_type}EvT_", 2, 4, 0, 1)
         peer = body._replace(name=body.name.replace("$_0", "$_4"), value=0x3110)
         local = helper._replace(value=0x100, size=8)
         dest = body._replace(section=3, value=0x110)
@@ -417,6 +422,7 @@ class MatcherTest(unittest.TestCase):
         def resolve():
             return local_target(self.image, self.obj, rel, {}, 0, 0x2000)
 
+        self.obj.common_text = None
         self.assertIsNone(resolve())
         common = self.obj.common_text = SimpleNamespace(
             functions={local.name: [local], dest.name: [dest]}, relocations={3: []},
