@@ -25,11 +25,6 @@ uint MakeHash(const char16 * pszString) {
         reinterpret_cast<const unsigned short *>(pszString), UINT32_MAX);
 }
 
-// Linux XP2 RVA 0x2d577c0
-uint MakeHash(const char * pszString) {
-    return GetLazyHasher().CalcString(pszString, UINT32_MAX);
-}
-
 // Linux XP2 RVA 0x2d57800
 uint MakeHash(const wchar_t * pszString) {
     return GetLazyHasher().CalcString(reinterpret_cast<const uint32_t *>(pszString), UINT32_MAX);
