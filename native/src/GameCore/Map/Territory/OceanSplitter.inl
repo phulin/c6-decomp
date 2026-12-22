@@ -6,6 +6,7 @@
 #include "GameCore/Map/Landmass/Instance.hpp"
 #include "Hex/HexGridData.inl"
 #include "Types/DynamicArray.inl"
+#include "Platform/Functions.hpp"
 
 // Linux XP2 RVA 0x2d1d0a0
 // Linux XP2 RVA 0x2d1dab0
@@ -41,10 +42,11 @@ inline bool GameCore::Map::Territory::OceanSplitter::SubdivideLandmassIntoTerrit
     MarkGrid& grid = m_kTempGridA;
     CopyMarkGrid(grid, m_kTerrainGrid);
 
-    HEXVec_i hex;
     uint seeds = AppendFloodfillSeedLocationsFromMarkBoundary(0, water, outside, grid, fringe);
     ExecuteFloodfillWithRange(grid, seeds, 3, water);
-    while (FindMark(hex, grid, water)) {
+    for (;;) {
+        HEXVec_i hex;
+        if (!FindMark(hex, grid, water)) break;
         SetFloodfillSeedLocation(0, hex, grid, deep);
         if (ExecuteFloodfill(grid, 1, water) <= 4) {
             SetFloodfillSeedLocation(0, hex, grid, fringe);
@@ -55,7 +57,9 @@ inline bool GameCore::Map::Territory::OceanSplitter::SubdivideLandmassIntoTerrit
     ExecuteFloodfillWithRange(grid, seeds, 3, fringe);
     seeds = AppendFloodfillSeedLocationsFromMarkBoundary(0, margin, fringe, grid, water);
     ExecuteFloodfillWithRange(grid, seeds, 2, fringe);
-    while (FindMark(hex, grid, fringe)) {
+    for (;;) {
+        HEXVec_i hex;
+        if (!FindMark(hex, grid, fringe)) break;
         SetFloodfillSeedLocation(0, hex, grid, shallow);
         if (ExecuteFloodfill(grid, 1, fringe) <= 4) {
             SetFloodfillSeedLocation(0, hex, grid, water);
@@ -68,7 +72,9 @@ inline bool GameCore::Map::Territory::OceanSplitter::SubdivideLandmassIntoTerrit
     ExecuteFloodfill(grid, seeds, water);
     AppendFloodfillSeedLocationsFromMarkBoundary(0, shallow, outside, grid, fringe);
     uint seas = 0;
-    while (FindMark(hex, grid, shallow)) {
+    for (;;) {
+        HEXVec_i hex;
+        if (!FindMark(hex, grid, shallow)) break;
         SetFloodfillSeedLocation(0, hex, grid, static_cast<uint8>(seas));
         if (ExecuteFloodfill(grid, 1, shallow) <= 2) {
             SetFloodfillSeedLocation(0, hex, grid, fringe);
@@ -82,21 +88,28 @@ inline bool GameCore::Map::Territory::OceanSplitter::SubdivideLandmassIntoTerrit
         seeds = AppendFloodfillSeedLocationsFromMarkBoundary(seeds, mark, fringe, grid, mark);
     ExecuteFloodfill(grid, seeds, fringe);
     for (uint8 mark = 0; mark < seas; ++mark) {
+        HEXVec_i hex;
         if (!FindMark(hex, grid, mark)) continue;
         BuildTerritoryFromMark(grid, mark, true);
         SetFloodfillSeedLocation(0, hex, grid, outside);
-        ExecuteFloodfill(grid, 1, mark);
+        const uint tiles = ExecuteFloodfill(grid, 1, mark);
+        Platform::dprintf("Created sea %u with %u tiles\n", mark, tiles);
     }
-    while (FindMark(hex, grid, fringe)) {
+    for (;;) {
+        HEXVec_i hex;
+        if (!FindMark(hex, grid, fringe)) break;
         SetFloodfillSeedLocation(0, hex, grid, 0);
-        ExecuteFloodfill(grid, 1, fringe);
+        const uint tiles = ExecuteFloodfill(grid, 1, fringe);
         BuildTerritoryFromMark(grid, 0, true);
+        Platform::dprintf("Reclaimed sea with %u tiles\n", tiles);
         SetFloodfillSeedLocation(0, hex, grid, outside);
         ExecuteFloodfill(grid, 1, 0);
     }
 
     ReplaceMark(grid, deep, water);
     ReplaceMark(grid, margin, water);
+    CountMark(grid, outside);
+    CountMark(grid, water);
     CopyMarkGrid(m_kTerrainGrid, grid);
     MarkTiles(grid, 1, [this](int x, int y) {
         if (m_kTempGridA.GetValueFromIndex(x, y).mMark == 0xfe) return false;
@@ -107,48 +120,70 @@ inline bool GameCore::Map::Territory::OceanSplitter::SubdivideLandmassIntoTerrit
     const uint points = FindSingularPoints(grid, seeds, water);
     if (!points) {
         BuildTerritoryFromMark(grid, 0, true);
+        Platform::dprintf("Region is too small\n");
         return true;
     }
 
     CopyMarkGrid(grid, m_kTerrainGrid);
     for (uint i = 0; i < points; ++i) {
         const FloodFillNode& point = m_aSingularPoints[i];
-        if (point.iDistance >= 4) grid.GetValue(point.hiPos).mMark = 0;
+        if (point.iDistance >= 4) grid.SetValue(point.hiPos, MarkData(0));
     }
     uint8 limit = 1;
-    while (FindMark(hex, grid, 0)) {
-        SetFloodfillSeedLocation(0, hex, grid, limit++);
+    for (;;) {
+        HEXVec_i hex;
+        if (!FindMark(hex, grid, 0)) break;
+        SetFloodfillSeedLocation(0, hex, grid, limit);
         ExecuteFloodfill(grid, 1, 0);
+        ++limit;
     }
+    FGXInt2 position;
     const FGXInt2 dimensions = m_pMap->GetGridDimensions();
     seeds = 0;
-    for (int y = 0; y < dimensions.j; ++y) {
-        for (int x = 0; x < dimensions.i; ++x) {
-            const uint8 mark = grid.GetValueFromIndex(x, y).mMark;
-            if (mark < limit)
-                SetFloodfillSeedLocation(seeds++, grid.ToHexFromGrid(FGXInt2(x, y)), grid, mark);
+    for (position.j = 0; position.j < dimensions.j; ++position.j) {
+        for (position.i = 0; position.i < dimensions.i; ++position.i) {
+            if (grid.GetValue(position).mMark < limit) {
+                m_aStack[seeds].hiPos = grid.ToHexFromGrid(position);
+                m_aStack[seeds].iDistance = 0;
+                ++seeds;
+            }
         }
     }
+    Platform::dprintf("===========================================================\n");
+    Platform::dprintf("FloodFilling %u potential ocean regions\n", limit - 1);
     const uint ends = FindSingularPoints(grid, seeds, water);
+    for (uint mark = 1; mark < limit; ++mark) {
+        const uint tiles = CountMark(grid, mark);
+        if (tiles) Platform::dprintf("Ocean[%u]: %u tiles\n", mark, tiles);
+    }
+    Platform::dprintf("===========================================================\n");
+    Platform::dprintf("Merging close ocean regions\n");
     for (uint i = 0; i < ends; ++i) {
         const FloodFillNode& point = m_aSingularPoints[i];
         if (point.iDistance > 2) break;
-        const uint8 mark = grid.GetValue(point.hiPos).mMark;
+        const uint8& mark = grid.GetValue(point.hiPos).mMark;
         if (mark >= limit) continue;
         for (int direction = 0; direction < 6; ++direction) {
             const HEXVec_i& translation = HEXVec_i::TRANSLATIONS_CLOCKWISE[direction];
             HEXVec_i neighbor(point.hiPos.i + translation.i, point.hiPos.j + translation.j,
                               point.hiPos.k + translation.k);
-            const FGXInt2 neighborPosition = grid.ToGridFromHex(neighbor);
-            if (!grid.IsPositionValid(neighborPosition)) continue;
-            const uint8 neighborMark = grid.GetValue(neighborPosition).mMark;
-            if (neighborMark >= limit || neighborMark == mark) continue;
+            if (!grid.IsPositionValid(neighbor)) continue;
+            const uint8& neighborMark = grid.GetValue(neighbor).mMark;
+            if (neighborMark >= limit || mark == neighborMark) continue;
+            Platform::dprintf("Merging %u -> %u\n", neighborMark, mark);
             SetFloodfillSeedLocation(0, point.hiPos, grid, mark);
             ExecuteFloodfill(grid, 1, neighborMark);
         }
     }
-    for (uint8 mark = 1; mark < limit; ++mark) {
-        if (CountMark(grid, mark)) BuildTerritoryFromMark(grid, mark, false);
+    Platform::dprintf("===========================================================\n");
+    Platform::dprintf("Ocean generation complete\n");
+    uint oceans = 0;
+    for (uint mark = 1; mark < limit; ++mark) {
+        const uint tiles = CountMark(grid, mark);
+        if (tiles) {
+            BuildTerritoryFromMark(grid, static_cast<uint8>(mark), false);
+            Platform::dprintf("Ocean[%u]: %u tiles\n", ++oceans, tiles);
+        }
     }
     return true;
 }
