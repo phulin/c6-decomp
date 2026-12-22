@@ -6,20 +6,45 @@
 #include "GameCore/Unit/Commands/Types/TypeHash.hpp"
 #include "GameCore/Unit/Commands/Manager.hpp"
 #include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/Barbarian/ClansManager.hpp"
 #include "GameCore/City/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/HashID.hpp"
+#include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/Player/ComponentID.inl"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/UnitID.hpp"
 #include "GameCore/PlotCoord.hpp"
+#include "GameCore/Reporting/Functions.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.hpp"
 #include "GameCore/SharedParameters/SingleLocation.hpp"
 #include "GameCore/Unit/Commands/Command.hpp"
 #include "GameCore/Unit/Commands/Request.hpp"
+#include "GameCore/Unit/CManager.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Manager.hpp"
 #include "Platform/Memory.hpp"
 #include "GameCore/Unit/HealthModifiers.hpp"
-#include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Operations/Fortify.hpp"
+#include "GameCore/Types/Functions.hpp"
+#include "GameCore/Types/Functions.inl"
+#include "GameCore/Utilities/Functions.hpp"
+#include "GameCore/Rules/Improvements/Functions.hpp"
+#include "GameCore/Rules/Improvements/Instance.hpp"
+#include "FixedPointT.hpp"
+#include "FixedPointT.inl"
+#include "Localization/Functions.hpp"
 #include "Localization/String.hpp"
+#include "Types/Vector.inl"
+
+namespace GameCore { extern YieldTypes YIELD_GOLD; }
 
 namespace GameCore::Unit::Commands {
 
@@ -60,6 +85,146 @@ HeroNavalGoldRaid::HeroNavalGoldRaid() {
         m_iBaseRaidGold = static_cast<int>(command->GetProperty(0xef58e16au));
     }
     Initialize();
+}
+
+// Linux XP2 RVA 0x2d88070
+bool HeroNavalGoldRaid::CanStart(const GameCore::Unit::Instance* pkUnit, const Command& kRequest,
+                                 bool bIsExclusionTest, ResultsType* pkResults) {
+    if (!HeroBaseHandler::CanStart(pkUnit, kRequest, bIsExclusionTest, pkResults)) return false;
+
+    const GameCore::PlotCoord location(pkUnit->GetLocation());
+    const auto* map = GameCore::Context::Globals::GetMap();
+    if (!map) return false;
+    map->GetUnits();
+
+    GameCore::PlotCoord target;
+    if (kRequest.pkParameters) {
+        target = GetParameters(kRequest.pkParameters)->AsLocation();
+    }
+
+    bool canStart = false;
+    if (!target.IsValid()) {
+        eastl::vector<unsigned int> targetPlots;
+        targetPlots.reserve(32);
+        map->IterateNeighbors(location, 1,
+                              [pkUnit, &targetPlots](const GameCore::Map::Plot::Instance* plot) {
+                                  if (plot && PlotHasValidTarget(pkUnit, *plot)) {
+                                      targetPlots.push_back(plot->GetIndex());
+                                  }
+                              });
+        if (targetPlots.size()) {
+            if (pkResults) {
+                pkResults->SetVariant(0x7341ab55u, &targetPlots.front(), targetPlots.size());
+            }
+            return true;
+        }
+    } else {
+        const auto* plot = map->GetPlot(target);
+        if (plot) {
+            if (PlotHasValidTarget(pkUnit, *plot)) {
+                canStart = true;
+            } else {
+                canStart = false;
+            }
+        }
+        canStart = map->GetPlotDistance(pkUnit->GetLocation(), target) < 2 && canStart;
+    }
+
+    if (pkResults && !canStart) {
+        Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_NO_TARGETS");
+        GameCore::Reporting::AddString(*pkResults, 0x87150719u, error);
+    }
+    return canStart || bIsExclusionTest;
+}
+
+// Linux XP2 RVA 0x2d88310
+bool HeroNavalGoldRaid::PlotHasValidTarget(const GameCore::Unit::Instance* pkUnit,
+                                            const GameCore::Map::Plot::Instance& kPlot) {
+    const auto& player = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
+    const auto& visibility = player.GetVisibility();
+    const GameCore::PlotCoord location(kPlot.GetLocation());
+    if (!visibility.IsVisible(location)) return false;
+
+    const auto* map = GameCore::Context::Globals::GetMap();
+    if (!map) return false;
+    const auto& unitContainer = map->GetUnits();
+    const auto layer = pkUnit->GetLocationLayer();
+    const auto& occupants = unitContainer.GetUnits(kPlot.GetLocation(), layer);
+    auto unit = occupants.begin();
+    const auto end = occupants.end();
+    for (; unit != end; ++unit) {
+        const auto& diplomacy = player.GetDiplomacy();
+        if (!diplomacy.IsAtWarWith(unit->GetOwner())) continue;
+
+        const auto* target = GameCore::Unit::CManager::GetUnit(*unit);
+        if (!target) continue;
+        if (!target->IsCombat()) continue;
+        if (target->GetDomain() == static_cast<GameCore::DomainTypes>(0)) return true;
+    }
+
+    const auto improvement = kPlot.GetImprovementType();
+    if (improvement == static_cast<GameCore::ImprovementTypes>(-1)) return false;
+    const auto campHash = GameCore::Utilities::MakeHash("IMPROVEMENT_BARBARIAN_CAMP");
+    const GameCore::HashID campHashID(static_cast<int>(campHash));
+    const auto campType = GameCore::Types::GetIndexT<GameCore::ImprovementTypes>(
+        campHashID);
+    if (improvement == campType) return true;
+    return false;
+}
+
+// Linux XP2 RVA 0x2d88480
+void HeroNavalGoldRaid::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
+    if (!pkUnit) return;
+
+    const auto location = GetParameters(kCommand.pkParameters)->AsLocation();
+    if (!location.IsValid()) return;
+    const auto* map = GameCore::Context::Globals::GetMap();
+    if (!map) return;
+
+    auto& player = GameCore::Context::Globals::EditPlayer(pkUnit->GetOwner());
+    const auto& unitContainer = map->GetUnits();
+    const auto layer = pkUnit->GetLocationLayer();
+    const auto& occupants = unitContainer.GetUnits(location, layer);
+    bool hasLandUnit = false;
+    if (occupants.size()) {
+        auto unit = occupants.begin();
+        const auto end = occupants.end();
+        for (; unit != end; ++unit) {
+            const auto* target = GameCore::Unit::CManager::GetUnit(*unit);
+            if (!target) continue;
+            if (target->GetDomain() != static_cast<GameCore::DomainTypes>(0)) continue;
+
+            auto* editTarget = GameCore::Unit::CManager::EditUnit(*unit);
+            GameCore::Reporting::Event::Send(
+                GameCore::Reporting::Event::Type(0x202a89ddu), pkUnit->GetComponentID(),
+                editTarget->GetLocation(), editTarget->GetX(), editTarget->GetY());
+            GameCore::Unit::Manager::Edit().ChangeDamage(editTarget, 50, player.GetID());
+            hasLandUnit = true;
+            break;
+        }
+    }
+
+    if (!hasLandUnit) {
+        auto& clans = GameCore::Barbarian::Manager::Edit().EditClansManager();
+        if (clans.IsActive()) {
+            clans.ClearCamp(location, pkUnit->GetOwner(), pkUnit);
+        } else {
+            auto* plot = GameCore::Context::Globals::EditMap()->EditPlot(location);
+            GameCore::Rules::Improvements::Get().UnitActivateImprovement(pkUnit, plot);
+        }
+        GameCore::Reporting::Event::Send(
+            GameCore::Reporting::Event::Type(0x202a89ddu), pkUnit->GetComponentID(), location,
+            location.x, location.y);
+    }
+    const int gold = GetCurrentScaledValue(player.GetID(), m_iBaseRaidGold, true);
+    player.GrantYield(GameCore::YIELD_GOLD, FixedPointT<8>(gold));
+    Localization::String message = Localization::Lookup("LOC_WORLD_GOLD_INCREASE_FLOATER");
+    message << gold;
+    GameCore::Reporting::Event::Send(
+        GameCore::Reporting::Event::Type(0x45b517d6u, 0), pkUnit->GetComponentID(),
+        pkUnit->GetLocation(), message);
+
+    HeroBaseHandler::Start(pkUnit, kCommand);
 }
 
 } // namespace GameCore::Unit::Commands
