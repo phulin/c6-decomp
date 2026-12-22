@@ -178,6 +178,12 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
                 and "GameEffects/Instance.cpp" not in includes
                 and "GameEffects/Instance.cpp" not in context):
             context.extend(["-include", "GameEffects/Instance.cpp"])
+        # GameEventHandler's constructor also sees the header definition
+        # of GetSignals. At 0x23de346 the getter has no cleanup edge.
+        if (source.resolve() == ROOT / "native/src/GameEffects/GameEventHandler.cpp"
+                and "GameCore/Game/Signals.cpp" not in includes
+                and "GameCore/Game/Signals.cpp" not in context):
+            context.extend(["-include", "GameCore/Game/Signals.cpp"])
         # The same unity source puts GetObjectPool (0x23289e0) and
         # Validation::PreInit_Database_CheckDynamicModifiers (0x2328ad0)
         # beside Instance::Initialize (0x2328480). Its two GetSignals
