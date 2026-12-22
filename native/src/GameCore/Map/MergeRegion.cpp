@@ -155,8 +155,8 @@ bool MergeRegion::MakeTriangle(MergeRegion & left, MergeRegion & right,
     const int leftEnd = curEdge.verts[0];
     const int rightEnd = curEdge.verts[1];
     omitFromConsiderationScratch.clear();
-    const GameCore::PlotCoord ab = (*m_pVerts)[left.m_vertIndices[leftEnd]] -
-                                   (*m_pVerts)[right.m_vertIndices[rightEnd]];
+    const GameCore::PlotCoord ab = m_pVerts->at(left.m_vertIndices[leftEnd]) -
+                                   m_pVerts->at(right.m_vertIndices[rightEnd]);
 
     int rightSideCandidate = -1;
     for (;;) {
@@ -188,11 +188,11 @@ bool MergeRegion::MakeTriangle(MergeRegion & left, MergeRegion & right,
                                      reverseEdgeLookup[i * rvisize + rightEnd] != 0;
             if (!isConnected) continue;
 
-            const GameCore::PlotCoord bc = (*m_pVerts)[right.m_vertIndices[i]];
-            if (MapAnalysis::orientation((*m_pVerts)[left.m_vertIndices[leftEnd]],
-                                         (*m_pVerts)[right.m_vertIndices[rightEnd]], bc) != 2)
+            const GameCore::PlotCoord bc = m_pVerts->at(right.m_vertIndices[i]);
+            if (MapAnalysis::orientation(m_pVerts->at(left.m_vertIndices[leftEnd]),
+                                         m_pVerts->at(right.m_vertIndices[rightEnd]), bc) != 2)
                 continue;
-            const GameCore::PlotCoord bcDelta = bc - (*m_pVerts)[right.m_vertIndices[rightEnd]];
+            const GameCore::PlotCoord bcDelta = bc - m_pVerts->at(right.m_vertIndices[rightEnd]);
             const float bcLength = std::sqrt(HexMagnitudeSq(bcDelta));
             const float cosine = HexDotProduct(ab, bcDelta) / bcLength;
             if (bestCandidate == -1 || cosine > bestCos) {
@@ -211,10 +211,10 @@ bool MergeRegion::MakeTriangle(MergeRegion & left, MergeRegion & right,
         std::free(reverseEdgeLookup);
 
         if (bestCandidate != -1 && nextBestCandidate != -1 &&
-            IsInCircle((*m_pVerts)[left.m_vertIndices[leftEnd]],
-                       (*m_pVerts)[right.m_vertIndices[rightEnd]],
-                       (*m_pVerts)[right.m_vertIndices[bestCandidate]],
-                       (*m_pVerts)[right.m_vertIndices[nextBestCandidate]])) {
+            IsInCircle(m_pVerts->at(left.m_vertIndices[leftEnd]),
+                       m_pVerts->at(right.m_vertIndices[rightEnd]),
+                       m_pVerts->at(right.m_vertIndices[bestCandidate]),
+                       m_pVerts->at(right.m_vertIndices[nextBestCandidate]))) {
             omitFromConsiderationScratch.push_back(bestCandidate);
             uint edgeIndex = 0;
             while (edgeIndex < right.m_edges.size()) {
@@ -284,11 +284,11 @@ bool MergeRegion::MakeTriangle(MergeRegion & left, MergeRegion & right,
                                      reverseEdgeLookup[i * lvisize + leftEnd] != 0;
             if (!isConnected) continue;
 
-            const GameCore::PlotCoord bc = (*m_pVerts)[left.m_vertIndices[i]];
-            if (MapAnalysis::orientation((*m_pVerts)[left.m_vertIndices[leftEnd]],
-                                         (*m_pVerts)[right.m_vertIndices[rightEnd]], bc) != 2)
+            const GameCore::PlotCoord bc = m_pVerts->at(left.m_vertIndices[i]);
+            if (MapAnalysis::orientation(m_pVerts->at(left.m_vertIndices[leftEnd]),
+                                         m_pVerts->at(right.m_vertIndices[rightEnd]), bc) != 2)
                 continue;
-            const GameCore::PlotCoord bcDelta = (*m_pVerts)[left.m_vertIndices[leftEnd]] - bc;
+            const GameCore::PlotCoord bcDelta = m_pVerts->at(left.m_vertIndices[leftEnd]) - bc;
             const float bcLength = std::sqrt(HexMagnitudeSq(bcDelta));
             const float cosine = HexDotProduct(ab, bcDelta) / bcLength;
             if (bestCandidate == -1 || cosine > bestCos) {
@@ -307,10 +307,10 @@ bool MergeRegion::MakeTriangle(MergeRegion & left, MergeRegion & right,
         std::free(reverseEdgeLookup);
 
         if (bestCandidate != -1 && nextBestCandidate != -1 &&
-            IsInCircle((*m_pVerts)[left.m_vertIndices[leftEnd]],
-                       (*m_pVerts)[right.m_vertIndices[rightEnd]],
-                       (*m_pVerts)[left.m_vertIndices[bestCandidate]],
-                       (*m_pVerts)[left.m_vertIndices[nextBestCandidate]])) {
+            IsInCircle(m_pVerts->at(left.m_vertIndices[leftEnd]),
+                       m_pVerts->at(right.m_vertIndices[rightEnd]),
+                       m_pVerts->at(left.m_vertIndices[bestCandidate]),
+                       m_pVerts->at(left.m_vertIndices[nextBestCandidate]))) {
             omitFromConsiderationScratch.push_back(bestCandidate);
             uint edgeIndex = 0;
             while (edgeIndex < left.m_edges.size()) {
@@ -352,10 +352,10 @@ bool MergeRegion::MakeTriangle(MergeRegion & left, MergeRegion & right,
     if (leftSideCandidate == -1 && rightSideCandidate == -1) return false;
     const bool useLeft = rightSideCandidate == -1 ||
         (leftSideCandidate != -1 &&
-         IsInCircle((*m_pVerts)[left.m_vertIndices[leftEnd]],
-                    (*m_pVerts)[right.m_vertIndices[rightEnd]],
-                    (*m_pVerts)[right.m_vertIndices[rightSideCandidate]],
-                    (*m_pVerts)[left.m_vertIndices[leftSideCandidate]]));
+         IsInCircle(m_pVerts->at(left.m_vertIndices[leftEnd]),
+                    m_pVerts->at(right.m_vertIndices[rightEnd]),
+                    m_pVerts->at(right.m_vertIndices[rightSideCandidate]),
+                    m_pVerts->at(left.m_vertIndices[leftSideCandidate])));
     MergeRegion & part = useLeft ? left : right;
     const int end = useLeft ? leftEnd : rightEnd;
     const int chosen = useLeft ? leftSideCandidate : rightSideCandidate;
