@@ -1451,6 +1451,41 @@ void BuildQueue::OnDistrictRemoved(GameCore::District::Instance * pkDistrict) {
     RemoveDistrictProgress(pkDistrict);
 }
 
+// Linux XP2 RVA 0x285c5b0
+void BuildQueue::RemoveDistrictProgress(GameCore::District::Instance * pkDistrict) {
+    if (pkDistrict) {
+        const auto districtType = pkDistrict->GetType();
+        if (pkDistrict->GetPlot()) {
+            const int zoningPlot = m_aiZoningPlot[int(districtType)];
+            if (pkDistrict->GetPlot()->GetIndex() == zoningPlot) {
+                const auto eDistrict = pkDistrict->GetType();
+                if (pkDistrict->GetPlot()) {
+                    const int plotIndex = pkDistrict->GetPlot()->GetIndex();
+                    if (plotIndex == GetZoningPlot(eDistrict)) {
+                        // Linux XP2 RVA 0x285e930
+                        auto kMatchNextPillaged = [eDistrict, pkDistrict](
+                            const GameCore::District::Instance * pkCandidate) {
+                            if (pkCandidate == pkDistrict) return false;
+                            if (pkCandidate->GetType() != eDistrict) return false;
+                            return pkCandidate->IsPillaged();
+                        };
+                        auto* pkNextDistrict = EditCity().EditDistricts().EditNext(kMatchNextPillaged, 0);
+                        if (pkNextDistrict) {
+                            const int percent = 100 - Context::Globals::GetParameters()
+                                ->PILLAGE_BUILDING_REPAIR_PERCENT();
+                            SetDistrictPercentComplete(eDistrict, percent);
+                            SetZoningPlot(eDistrict, pkNextDistrict->GetPlot()->GetIndex());
+                        } else {
+                            m_axDistrictProgress[int(districtType)] = 0;
+                            m_aiZoningPlot[int(districtType)] = -1;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 // Linux XP2 RVA 0x285cd70
 int BuildQueue::OnDistrictPillagedStateChanged(GameCore::District::Instance * pkDistrict) {
     if (!pkDistrict) return 0;
