@@ -38,6 +38,10 @@ class RenderTest(unittest.TestCase):
         self.assertIn("mutable T m_Value;", body)
         self.assertIn("mutable bool m_bIsCached;", body)
 
+    def test_lua_grant_uses_private_initialization_parameters(self):
+        self.assertIn("friend class GameCore::Lua::IGameGreatPeople;",
+                      self.draw(record("GameCore::Game::GreatPeople")))
+
     def test_cache_fill_reads_private_era_data(self):
         self.assertIn("friend class GameCore::Cache::Game::Eras;",
                       self.draw(record("GameCore::Game::Eras")))
