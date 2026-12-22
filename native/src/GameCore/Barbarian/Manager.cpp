@@ -751,9 +751,9 @@ void Manager::AcquireTechsAndCivics() {
 BarbarianNameTypes Manager::FindTribeOfType(BarbarianTribeTypes tribeType,
                                              bool allowDuplicate) const {
     const auto& tribeDefs = Definitions::GetBarbarianTribeNameDefinitions();
-    Types::Vector<BarbarianNameTypes, Types::LinearAlloc::Default<1, 0> > deadTribes;
-    Types::Vector<BarbarianNameTypes, Types::LinearAlloc::Default<1, 0> > livingTribes;
-    Types::Vector<BarbarianNameTypes, Types::LinearAlloc::Default<1, 0> > choiceTribes;
+    ::Types::Vector<BarbarianNameTypes, ::Types::LinearAlloc::Default<1, 0> > deadTribes;
+    ::Types::Vector<BarbarianNameTypes, ::Types::LinearAlloc::Default<1, 0> > livingTribes;
+    ::Types::Vector<BarbarianNameTypes, ::Types::LinearAlloc::Default<1, 0> > choiceTribes;
 
     deadTribes.reserve(m_tribes.get().size());
     const auto* typeDefinition = Definitions::GetBarbarianTribeDefinitions().At(uint(tribeType));
