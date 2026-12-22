@@ -68,6 +68,10 @@ class RenderTest(unittest.TestCase):
         self.assertIn("friend class Movement;",
                       self.draw(record("GameCore::Formation::MovementPathFinder")))
 
+    def test_player_units_can_mark_delayed_death(self):
+        self.assertIn("friend class GameCore::Player::Units;",
+                      self.draw(record("GameCore::Unit::CInstance")))
+
     def test_formation_movement_can_update_last_path(self):
         self.assertIn("friend class Movement;",
                       self.draw(record("GameCore::Formation::Instance")))

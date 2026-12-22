@@ -422,7 +422,9 @@ def _render(record, records, problems, parents, anonymous):
         "GameCore::FreeCities::Instance": [("Manager", "0x294e273, 0x294e3e5, 0x294e8d7, 0x294e930")],
         "GameCore::Barbarian::Instance": [("Manager", "0x282eac0, 0x282eaa0, 0x282eb60"),
                                           ("ClansManager", "0x263c573")],
-        "GameCore::Unit::CInstance": [("GameCore::Unit::Operations::Manager", "0x2da180c, 0x2da1867")],
+        "GameCore::Unit::CInstance": [
+            ("GameCore::Unit::Operations::Manager", "0x2da180c, 0x2da1867"),
+            ("GameCore::Player::Units", "0x2ba54c8, 0x2ba54e6")],
         "GameCore::Unit::Instance": [
             ("GameCore::Unit::Sight::Manager", "0x2c45a58, 0x2c45c5f, 0x2c46b04"),
             ("Manager", "0x26afbea, 0x26afc86"),
