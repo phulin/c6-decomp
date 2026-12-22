@@ -1,5 +1,13 @@
 #include "GameCore/Configuration/Game/Functions.hpp"
+#include "GameCore/Configuration/Game/Instance.hpp"
+#include "GameCore/Configuration/Player/Functions.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "Serialization/IStream.hpp"
+#include "Serialization/IStream.inl"
+
+namespace Data {
+::Serialization::IStream& operator>>(::Serialization::IStream&, TypedVariantMap&);
+}
 
 namespace GameCore::Configuration::Game {
 
@@ -11,6 +19,29 @@ const Instance& GetInstance() {
 // Linux XP2 RVA 0x28e5640
 Instance& EditInstance() {
     return *Context::Globals::EditConfiguration();
+}
+
+// Linux XP2 RVA 0x28e5a10
+::Serialization::IStream& operator>>(
+    ::Serialization::IStream& loadFrom, Instance& writeTo) {
+    int iVersion;
+    loadFrom >> iVersion;
+    writeTo.AllocateMap();
+    Data::operator>>(loadFrom, *writeTo.m_pkRootVariants);
+    writeTo.Initialize();
+
+    uint uiCount;
+    loadFrom >> uiCount;
+    if (uiCount) {
+        for (auto& kPlayerConfig : writeTo.m_aPlayerConfigurations) {
+            loadFrom >> kPlayerConfig;
+            if (--uiCount == 0) break;
+        }
+    }
+
+    writeTo.UpdatePlayerLists();
+    writeTo.UpdateMissingTeams();
+    return loadFrom;
 }
 
 } // namespace GameCore::Configuration::Game
