@@ -22,6 +22,7 @@
 #include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/Stats.hpp"
 #include "lua_State.hpp"
+#include "Functions.hpp"
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
 #include "GameCore/Player/ComponentID.hpp"
@@ -29,12 +30,25 @@
 #include "Data/TypedVariantMap.hpp"
 #include "GameCore/Lua/Utility/Functions.hpp"
 #include "GameCore/Player/Manager.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Lua/IMapPlot.hpp"
+#include "GameCore/Lua/ScopedInstance.inl"
+#include "GameEffects/AttachModifierResult.hpp"
+#include "GameEffects/Functions.hpp"
+#include "GameEffects/IModifier.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/ModifierSystem.hpp"
+#include <string>
 #include "FixedPointT.inl"
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.hpp"
 #include "GameCore/Reporting/Value.hpp"
 
 namespace GameCore::Lua {
+
 
 // Linux XP2 RVA 0x2cd1cf0
 void IPlayer::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
@@ -47,6 +61,68 @@ void IPlayer::Register(lua_State* L) {
             79, 51, 0) IPlayer());
     }
     ::Lua::Details::CCallWithErrorHandling(L, pRegister, nullptr);
+}
+
+// Linux XP2 RVA 0x2cd1b20
+int IPlayer::pRegister(lua_State* L) {
+    lua_getglobal(L, "Players");
+    if (lua_isnil(L, -1)) {
+        lua_pop(L, 1);
+        lua_createtable(L, 0, 0);
+        lua_pushvalue(L, -1);
+        lua_setglobal(L, "Players");
+    }
+    for (int id = 0; id < 64; ++id) {
+        PushPlayer(L, static_cast<GameCore::PlayerTypes>(id));
+        lua_rawseti(L, -2, id);
+    }
+
+    lua_getglobal(L, "Teams");
+    const bool missingTeams = lua_isnil(L, -1);
+    lua_pop(L, 1);
+    if (!missingTeams) return 0;
+
+    lua_createtable(L, 0, 0);
+    lua_pushvalue(L, -1);
+    lua_setglobal(L, "Teams");
+    const auto& players = GameCore::Context::Globals::GetPlayerManager().GetWasEverAlive();
+    auto player = players.begin();
+    const auto end = players.end();
+    for (; player != end; ++player) {
+        const int team = static_cast<int>((*player)->GetTeam());
+        lua_rawgeti(L, -1, team);
+        if (lua_isnil(L, -1)) {
+            lua_pop(L, 1);
+            lua_createtable(L, 0, 0);
+            lua_pushvalue(L, -1);
+            lua_rawseti(L, -3, team);
+        }
+        lua_pushinteger(L, static_cast<int>((*player)->GetID()));
+        lua_rawseti(L, -2, static_cast<int>(lua_objlen(L, -2)) + 1);
+        lua_pop(L, 1);
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2cd2900
+int32 IPlayer::lGetStartingPlot(lua_State* L) {
+    auto* player = GetPlayerInstance(L);
+    if (!player) return 0;
+    const auto* map = GameCore::Context::Globals::GetMap();
+    const auto* plot = map->GetPlot(player->GetStartingValues().GetLocation());
+    ScopedInstance<IMapPlot, GameCore::Map::Plot::Instance>::Push(
+        L, const_cast<GameCore::Map::Plot::Instance*>(plot));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cd2960
+int32 IPlayer::lSetStartingPlot(lua_State* L) {
+    auto* player = GetPlayerInstance(L);
+    auto* plot = ScopedInstance<IMapPlot, GameCore::Map::Plot::Instance>::GetInstance(L, 2, true);
+    if (player) {
+        player->EditStartingValues().SetLocation(*player, plot->GetLocation());
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2cd1d00
@@ -145,6 +221,26 @@ void IPlayer::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "SetProperty");
     hks_pushnamedcclosure(L, lAttachModifierByID, 0, "lAttachModifierByID", 0);
     lua_setfield(L, t, "AttachModifierByID");
+}
+
+// Linux XP2 RVA 0x2cd2fd0
+int32 IPlayer::lAttachModifierByID(lua_State* L) {
+    auto* player = GetPlayerInstance(L);
+    if (player) {
+        std::string modifierId(lua_tostring(L, 2));
+        auto* gameEffects = GameCore::Context::Globals::GetGame()->GetGameEffects();
+        if (gameEffects) {
+            const auto object = GameEffects::MakeObject(player);
+            const GameEffects::AttachModifierResult result =
+                gameEffects->GetModifierSystem().AttachModifier(object, modifierId, true);
+            if (result.Code == GameEffects::AttachModifierResultCode::Success) {
+                lua_pushinteger(L, result.Modifier->GetInstanceId());
+                return 1;
+            }
+        }
+    }
+    lua_pushinteger(L, -1);
+    return 1;
 }
 
 // Linux XP2 RVA 0x2cd3110
