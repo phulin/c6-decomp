@@ -1,7 +1,7 @@
 """Count every original catalog RVA once, including shared template instantiations."""
 from collections import Counter, defaultdict
 
-from match_elf import closure_key, closure_pairs, compare
+from match_elf import closure_key, closure_pairs, compare, verify_short_tail
 
 
 def factory_context(root, text):
@@ -123,7 +123,7 @@ def referenced_helpers(registered):
                 continue
             pending.append(proof["references"])
             name = proof["symbol"]
-            if name.startswith("_Z") and ("peer" not in proof or closure_key(name)):
+            if name.startswith("_Z") and (proof.get("peer", name) == name or closure_key(name)):
                 yield proof.get("peer", name), proof["address"]
 
 
@@ -201,8 +201,15 @@ def scan(image, objects, aliases, wanted, registered):
                 else:
                     candidate, = symbols
                     result = compare(image, orig, obj, candidate, aliases)
+                    common = getattr(obj, "common_text", None)
+                    if common is not None and candidate.info == orig.info == 2:
+                        # Recheck each copy, including its relative destination.
+                        proven = verify_short_tail(image, common, orig, result, aliases)
+                        if proven:
+                            result = proven
+                            entry["common_text"] = True
                     entry.update(status=result.status, original_size=orig.size,
-                                 candidate_size=candidate.size)
+                                 candidate_size=len(result.candidate))
                 copies[address].append(entry)
     for name, sources in emitted.items():
         mapping = scoped[name]
