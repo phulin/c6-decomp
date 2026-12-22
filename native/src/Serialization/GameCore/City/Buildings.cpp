@@ -1,7 +1,20 @@
+#include "Types/Vector.inl"
 #include "GameCore/City/BuildingName.hpp"
+#include "GameCore/City/BuildingYieldModifier.hpp"
+#include "GameCore/City/Buildings.hpp"
+#include "GameCore/City/ExtraGreatWorkSlots.hpp"
+#include "GameCore/City/GreatWorkBuilding.hpp"
 #include "GameCore/City/GreatWorkSlot.hpp"
+#include "GameCore/City/WonderYieldModifier.hpp"
 #include "GameCore/City/YieldChangeFromFeatures.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Types/Functions.hpp"
 #include "Serialization/Array.inl"
+#include "Serialization/FieldStreams.inl"
+#include "uint.hpp"
 
 namespace Serialization {
 
@@ -63,6 +76,223 @@ IStream& operator>>(IStream& stream, GameCore::City::BuildingName& value) {
     stream >> version;
     stream >> value.m_eBuilding;
     stream >> value.m_sNameLocString;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2862860
+OStream& operator<<(OStream& stream, const GameCore::City::Buildings& value) {
+    const auto& buildingDefinitions = GameCore::Definitions::GetBuildingDefinitions();
+    GameCore::Definitions::GetYieldDefinitions();
+
+    stream << CurrentVersion;
+    WriteIndexHashArray(stream, &value.m_aiBuildingLoc.front(), buildingDefinitions);
+    WriteIndexHashArray(stream, &value.m_abPillaged.front(), buildingDefinitions);
+    WriteIndexHashArray(stream, &value.m_aeEraCreated.front(), buildingDefinitions);
+    WriteIndexHashArray(stream, &value.m_aiNumUnitsSupported.front(), buildingDefinitions);
+
+    {
+        uint count = value.m_aYieldModifiers.size();
+        stream << count;
+        for (uint i = 0; i < count; ++i) {
+            GameCore::BuildingTypes building = value.m_aYieldModifiers[i].m_eBuilding;
+            stream << building;
+            uint yieldHash = GameCore::Types::GetHash(value.m_aYieldModifiers[i].m_eYield);
+            stream << yieldHash;
+            stream << value.m_aYieldModifiers[i].m_iModifier;
+        }
+    }
+
+    {
+        uint count = value.m_aYieldChanges.size();
+        stream << count;
+        for (uint i = 0; i < count; ++i) {
+            GameCore::BuildingTypes building = value.m_aYieldChanges[i].m_eBuilding;
+            stream << building;
+            uint yieldHash = GameCore::Types::GetHash(value.m_aYieldChanges[i].m_eYield);
+            stream << yieldHash;
+            stream << value.m_aYieldChanges[i].m_iModifier;
+        }
+    }
+
+    {
+        uint count = value.m_aYieldChangesCityStates.size();
+        stream << count;
+        for (uint i = 0; i < count; ++i) {
+            GameCore::BuildingTypes building = value.m_aYieldChangesCityStates[i].m_eBuilding;
+            stream << building;
+            uint yieldHash = GameCore::Types::GetHash(value.m_aYieldChangesCityStates[i].m_eYield);
+            stream << yieldHash;
+            stream << value.m_aYieldChangesCityStates[i].m_iModifier;
+        }
+    }
+
+    {
+        uint count = value.m_aWonderYieldChanges.size();
+        stream << count;
+        for (uint i = 0; i < count; ++i) {
+            uint yieldHash = GameCore::Types::GetHash(value.m_aWonderYieldChanges[i].m_eYield);
+            stream << yieldHash;
+            stream << value.m_aWonderYieldChanges[i].m_iModifier;
+        }
+    }
+
+    {
+        uint count = value.m_aGreatWorkBuildings.size();
+        stream << count;
+        for (uint i = 0; i < count; ++i) {
+            GameCore::BuildingTypes building = value.m_aGreatWorkBuildings[i].m_eBuilding;
+            stream << building;
+            stream << value.m_aGreatWorkBuildings[i].m_kSlots;
+        }
+    }
+
+    {
+        uint count = value.m_aExtraGreatWorks.size();
+        stream << count;
+        for (uint i = 0; i < count; ++i) {
+            GameCore::BuildingTypes building = value.m_aExtraGreatWorks[i].m_eBuilding;
+            stream << building;
+            stream << value.m_aExtraGreatWorks[i].m_eSlot;
+            stream << value.m_aExtraGreatWorks[i].m_iAmount;
+        }
+    }
+
+    stream << value.m_aYieldChangeFromFeatures;
+    stream << value.m_aBuildingNameOverrides;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2862c70
+IStream& operator>>(IStream& stream, GameCore::City::Buildings& value) {
+    value.Reset();
+
+    const auto& buildingDefinitions = GameCore::Definitions::GetBuildingDefinitions();
+    const auto& yieldDefinitions = GameCore::Definitions::GetYieldDefinitions();
+
+    int version;
+    stream >> version;
+    ReadIndexHashArray(stream, &value.m_aiBuildingLoc.front(), buildingDefinitions);
+    ReadIndexHashArray(stream, &value.m_abPillaged.front(), buildingDefinitions);
+
+    if (version >= 7) {
+        ReadIndexHashArray(stream, &value.m_aeEraCreated.front(), buildingDefinitions);
+    } else {
+        value.m_aeEraCreated.clear();
+        const uint buildingCount = buildingDefinitions.GetCount();
+        const short noEra = -1;
+        value.m_aeEraCreated.resize(buildingCount, noEra);
+    }
+
+    if (version >= 3) {
+        ReadIndexHashArray(stream, &value.m_aiNumUnitsSupported.front(), buildingDefinitions);
+    } else {
+        value.m_aiNumUnitsSupported.clear();
+        const uint buildingCount = buildingDefinitions.GetCount();
+        const short noUnits = -1;
+        value.m_aiNumUnitsSupported.resize(buildingCount, noUnits);
+    }
+
+    uint count;
+    uint hash;
+    {
+        stream >> count;
+        value.m_aYieldModifiers.clear();
+        GameCore::City::BuildingYieldModifier modifier;
+        for (uint i = 0; i < count; ++i) {
+            stream >> hash;
+            modifier.m_eBuilding = static_cast<GameCore::BuildingTypes>(
+                HashToIndex(hash, buildingDefinitions));
+            stream >> hash;
+            modifier.m_eYield = static_cast<GameCore::YieldTypes>(HashToIndex(hash, yieldDefinitions));
+            stream >> modifier.m_iModifier;
+            if (modifier.m_eBuilding != static_cast<GameCore::BuildingTypes>(-1) &&
+                modifier.m_eYield != static_cast<GameCore::YieldTypes>(-1)) {
+                value.m_aYieldModifiers.push_back(modifier);
+            }
+        }
+
+        stream >> count;
+        value.m_aYieldChanges.clear();
+        for (uint i = 0; i < count; ++i) {
+            stream >> hash;
+            modifier.m_eBuilding = static_cast<GameCore::BuildingTypes>(
+                HashToIndex(hash, buildingDefinitions));
+            stream >> hash;
+            modifier.m_eYield = static_cast<GameCore::YieldTypes>(HashToIndex(hash, yieldDefinitions));
+            stream >> modifier.m_iModifier;
+            if (modifier.m_eBuilding != static_cast<GameCore::BuildingTypes>(-1) &&
+                modifier.m_eYield != static_cast<GameCore::YieldTypes>(-1)) {
+                value.m_aYieldChanges.push_back(modifier);
+            }
+        }
+
+        if (version > 7) {
+            stream >> count;
+            value.m_aYieldChangesCityStates.clear();
+            for (uint i = 0; i < count; ++i) {
+                stream >> hash;
+                modifier.m_eBuilding = static_cast<GameCore::BuildingTypes>(
+                    HashToIndex(hash, buildingDefinitions));
+                stream >> hash;
+                modifier.m_eYield = static_cast<GameCore::YieldTypes>(HashToIndex(hash, yieldDefinitions));
+                stream >> modifier.m_iModifier;
+                if (modifier.m_eBuilding != static_cast<GameCore::BuildingTypes>(-1) &&
+                    modifier.m_eYield != static_cast<GameCore::YieldTypes>(-1)) {
+                    value.m_aYieldChangesCityStates.push_back(modifier);
+                }
+            }
+        }
+    }
+
+    if (version >= 4) {
+        stream >> count;
+        value.m_aWonderYieldChanges.clear();
+        {
+            GameCore::City::WonderYieldModifier wonderChange;
+            for (uint i = 0; i < count; ++i) {
+                stream >> hash;
+                wonderChange.m_eYield = static_cast<GameCore::YieldTypes>(HashToIndex(hash, yieldDefinitions));
+                stream >> wonderChange.m_iModifier;
+                value.m_aWonderYieldChanges.push_back(wonderChange);
+            }
+        }
+    }
+
+    if (version >= 2) {
+        stream >> count;
+        value.m_aGreatWorkBuildings.clear();
+        for (uint i = 0; i < count; ++i) {
+            GameCore::City::GreatWorkBuilding building;
+            stream >> hash;
+            building.m_eBuilding = static_cast<GameCore::BuildingTypes>(
+                HashToIndex(hash, buildingDefinitions));
+            stream >> building.m_kSlots;
+            if (building.m_eBuilding != static_cast<GameCore::BuildingTypes>(-1)) {
+                value.m_aGreatWorkBuildings.push_back(building);
+            }
+        }
+    }
+
+    if (version >= 5) {
+        stream >> count;
+        value.m_aExtraGreatWorks.clear();
+        for (uint i = 0; i < count; ++i) {
+            GameCore::City::ExtraGreatWorkSlots extra;
+            stream >> hash;
+            extra.m_eBuilding = static_cast<GameCore::BuildingTypes>(
+                HashToIndex(hash, buildingDefinitions));
+            stream >> extra.m_eSlot;
+            stream >> extra.m_iAmount;
+            if (extra.m_eBuilding != static_cast<GameCore::BuildingTypes>(-1)) {
+                value.m_aExtraGreatWorks.push_back(extra);
+            }
+        }
+    }
+
+    ReadVersioned(stream, value.m_aYieldChangeFromFeatures, version, 9,
+                  value.m_aYieldChangeFromFeatures);
+    ReadVersioned(stream, value.m_aBuildingNameOverrides, version, 10,
+                  value.m_aBuildingNameOverrides);
     return stream;
 }
 
