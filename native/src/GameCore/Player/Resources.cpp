@@ -304,7 +304,7 @@ void Resources::GetResourcesExtractedByCity(uint cityID, GameCore::Player::Resou
             const auto pkResourceConsumption = GameCore::Definitions::GetResource_ConsumptionDefinitions().Find(pkResourceInfo->GetTypeHash());
             if (pkResourceConsumption != nullptr && pkResourceConsumption->IsAccumulate()) {
                 int iExtractionRate = pkResourceConsumption->GetBaseExtractionRate();
-                const ImprovementTypes eImprovement = pkPlot->GetImprovementType();
+                ImprovementTypes eImprovement = pkPlot->GetImprovementType();
                 if (eImprovement != ImprovementTypes(-1) && !pkPlot->IsImprovementPillaged())
                     iExtractionRate += pkResourceConsumption->GetImprovedExtractionRate();
                 kSource.m_iResourceAmount = iExtractionRate;
@@ -338,7 +338,7 @@ void Resources::GetResourcesExtractedByCity(uint cityID, GameCore::Player::Resou
                 pkResourceInfo->GetTypeHash());
             if (pkResourceConsumption != nullptr && pkResourceConsumption->IsAccumulate()) {
                 iResourceAmount = pkResourceConsumption->GetBaseExtractionRate();
-                const ImprovementTypes eImprovement = pkPlot->GetImprovementType();
+                ImprovementTypes eImprovement = pkPlot->GetImprovementType();
                 if (eImprovement == ImprovementTypes(-1)) {
                     const GameCore::District::Instance * pkDistrict =
                         GameCore::City::CManager::GetDistrictAt(static_cast<uint>(iPlot));
