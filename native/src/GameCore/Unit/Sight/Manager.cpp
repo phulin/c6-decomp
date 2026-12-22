@@ -9,7 +9,7 @@
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
 #include "GameCore/Map/IInstance.hpp"
-#include "GameCore/Map/Functions.hpp"
+#include "GameCore/Map/Functions.inl"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
@@ -382,7 +382,8 @@ void Manager::GetSightPlots(GameCore::PlayerTypes ePlayer, int iRange, int iCent
             bool bFirstHalfBlocked = false;
             bool bSecondHalfBlocked = false;
             if (kFirstInwardPlot.IsValid()) {
-                iRingOfFirstInwardPlot = pkMap->GetPlotDistance(kCenterPlot, kFirstInwardPlot);
+                iRingOfFirstInwardPlot = GameCore::Map::GetPlotDistance(
+                    kCenterPlot, kFirstInwardPlot, iMapWidth, iMapHeight, bWrapX, bWrapY);
                 if (iRingOfFirstInwardPlot == thisRing - 1) {
                     const int iFirstInwardIndex = iMapWidth * kFirstInwardPlot.y + kFirstInwardPlot.x;
                     const int iStoredLevel = scratchPad[iFirstInwardIndex];
@@ -391,7 +392,8 @@ void Manager::GetSightPlots(GameCore::PlayerTypes ePlayer, int iRange, int iCent
                 }
             }
             if (kSecondInwardPlot.IsValid()) {
-                iRingOfSecondInwardPlot = pkMap->GetPlotDistance(kCenterPlot, kSecondInwardPlot);
+                iRingOfSecondInwardPlot = GameCore::Map::GetPlotDistance(
+                    kCenterPlot, kSecondInwardPlot, iMapWidth, iMapHeight, bWrapX, bWrapY);
                 if (iRingOfSecondInwardPlot == thisRing - 1) {
                     const int iSecondInwardIndex = iMapWidth * kSecondInwardPlot.y + kSecondInwardPlot.x;
                     const int iStoredLevel = scratchPad[iSecondInwardIndex];
@@ -554,7 +556,8 @@ bool Manager::IsInSightPlots(GameCore::PlayerTypes ePlayer, int iRange, int iCen
             bool bFirstHalfBlocked = false;
             bool bSecondHalfBlocked = false;
             if (kFirstInwardPlot.IsValid()) {
-                iRingOfFirstInwardPlot = pkMap->GetPlotDistance(kCenterPlot, kFirstInwardPlot);
+                iRingOfFirstInwardPlot = GameCore::Map::GetPlotDistance(
+                    kCenterPlot, kFirstInwardPlot, iMapWidth, iMapHeight, bWrapX, bWrapY);
                 if (iRingOfFirstInwardPlot == thisRing - 1) {
                     const int iFirstInwardIndex = iMapWidth * kFirstInwardPlot.y + kFirstInwardPlot.x;
                     const int iStoredLevel = scratchPad[iFirstInwardIndex];
@@ -563,7 +566,8 @@ bool Manager::IsInSightPlots(GameCore::PlayerTypes ePlayer, int iRange, int iCen
                 }
             }
             if (kSecondInwardPlot.IsValid()) {
-                iRingOfSecondInwardPlot = pkMap->GetPlotDistance(kCenterPlot, kSecondInwardPlot);
+                iRingOfSecondInwardPlot = GameCore::Map::GetPlotDistance(
+                    kCenterPlot, kSecondInwardPlot, iMapWidth, iMapHeight, bWrapX, bWrapY);
                 if (iRingOfSecondInwardPlot == thisRing - 1) {
                     const int iSecondInwardIndex = iMapWidth * kSecondInwardPlot.y + kSecondInwardPlot.x;
                     const int iStoredLevel = scratchPad[iSecondInwardIndex];
