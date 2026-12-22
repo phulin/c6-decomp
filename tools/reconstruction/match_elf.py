@@ -550,13 +550,14 @@ def closure_pairs(symbols, sym, targets):
 
 
 def invoke_target(image, obj, thunk, target, aliases, depth):
-    """Verify Clang's captureless lambda conversion via its exact call operator.
+    """Verify a relocation to a local lambda thunk through its exact destination.
 
-    This identifies a relocation to __invoke. It does not equate the bytes
-    of the short jump in XP2 and the long jump in a split text section.
+    A split section forces a long jump. Only identify the callee here, never
+    count the thunk itself as matching when its jump encoding differs.
     """
+    conversion = thunk.name.startswith("_ZZ") and re.search(r"EN\d+\$_\d+8__invokeE", thunk.name)
     if (thunk.size != 5 or target.size != 2 or target.info != 2 or target.name != thunk.name
-            or not thunk.name.startswith("_ZZ") or not re.search(r"EN\d+\$_\d+8__invokeE", thunk.name)):
+            or not (conversion or closure_key(thunk.name))):
         return None
     code = image.code(target)
     rels = obj.relocations[thunk.section]
@@ -569,7 +570,17 @@ def invoke_target(image, obj, thunk, target, aliases, depth):
         if len(members) != 1 or members[0].value:
             return None
         op = members[0]
-    expected = re.sub(r"EN(\d+\$_\d+)8__invokeE", r"ENK\1clE", thunk.name)
+    if conversion:
+        expected = re.sub(r"EN(\d+\$_\d+)8__invokeE", r"ENK\1clE", thunk.name)
+    else:
+        # Template wrappers such as ASL::lower_bound at 0x2d53730
+        # tail-call a second local instantiation with the same lambda.
+        # Require exact names on both sides and a unique local body.
+        expected = op.name
+        if (not closure_key(expected) or expected == thunk.name
+                or obj.functions.get(expected, ()) != [op]
+                or image.functions.get(thunk.name, ()) != [target]):
+            return None
     peers = image.functions.get(expected, ())
     if (op.info != 2 or op.name != expected or len(peers) != 1 or peers[0].info != 2
             or target.value + 2 + int.from_bytes(code[1:], "little", signed=True) != peers[0].value):
