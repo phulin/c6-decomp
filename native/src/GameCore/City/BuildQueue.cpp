@@ -1426,10 +1426,120 @@ bool BuildQueue::RemoveProject(GameCore::ProjectTypes eProject) {
     return removed;
 }
 
+// Linux XP2 RVA 0x285c2a0
+bool BuildQueue::JustRemoveProject(GameCore::ProjectTypes eProject) {
+    using NodeQueue = GameCore::Utilities::Queue<GameCore::City::BuildQueueNode, 8>;
+    auto& nodeQueue = static_cast<NodeQueue&>(*this);
+    bool removed = false;
+    auto node = nodeQueue.Begin();
+    uint index = 0;
+    while (node != nodeQueue.End()) {
+        if (node->GetOrderType() == OrderTypes::ORDER_ADVANCE && node->GetProjectType() == eProject) {
+            if (index) nodeQueue.RemoveAt(index);
+            else JustPopFront();
+
+            if (!GetCity().IsDelayedDeath()) {
+                Reporting::Event::Send(Reporting::Event::Type(0x2842ce14), GetCity().GetComponentID(), 3, -1);
+                if (!GetQueue().GetSize()) {
+                    Reporting::Event::Send(Reporting::Event::Type(0x92492f56), GetCity().GetComponentID(),
+                        0x6f471c0c);
+                } else {
+                    Reporting::Event::Send(Reporting::Event::Type(0x92492f56), GetCity().GetComponentID(),
+                        0x2b00ae42, int(index));
+                }
+            }
+            node = nodeQueue.Begin();
+            index = 0;
+            removed = true;
+        } else {
+            ++index;
+            ++node;
+        }
+    }
+
+    if (uint(eProject) < m_axProjectProgress.size()) m_axProjectProgress[int(eProject)] = 0;
+    CheckProduction();
+    return removed;
+}
+
+// Linux XP2 RVA 0x285aad0
+void BuildQueue::Remove(GameCore::City::Operations::Request::InsertMode eMode, int iRemoveLocation) {
+    if (!GetSize()) return;
+    if (GetSize() == 1) {
+        RemoveAll();
+    } else {
+        using NodeQueue = GameCore::Utilities::Queue<GameCore::City::BuildQueueNode, 8>;
+        auto& nodeQueue = static_cast<NodeQueue&>(*this);
+        if (eMode != GameCore::City::Operations::Request::POP_FRONT) {
+            if (eMode == GameCore::City::Operations::Request::POP_BACK) {
+                iRemoveLocation = int(GetQueue().GetSize());
+                nodeQueue.PopBack();
+            } else if (eMode == GameCore::City::Operations::Request::REMOVE_AT) {
+                if (int(GetSize()) - 1 <= iRemoveLocation) iRemoveLocation = int(GetSize()) - 1;
+                if (iRemoveLocation >= 0) {
+                    if (!iRemoveLocation) JustPopFront();
+                    else nodeQueue.RemoveAt(uint(iRemoveLocation));
+                }
+            }
+        } else {
+            JustPopFront();
+            iRemoveLocation = 0;
+        }
+        Reporting::Event::Send(Reporting::Event::Type(0x92492f56), GetCity().GetComponentID(),
+            0x2b00ae42, iRemoveLocation);
+        DoNewFrontCheck();
+    }
+    CheckProduction();
+}
+
 // Linux XP2 RVA 0x285cc30
 bool BuildQueue::RemoveDistrict(GameCore::DistrictTypes eDistrict) {
     const bool removed = JustRemoveDistrict(eDistrict);
     if (removed) DoNewFrontCheck();
+    return removed;
+}
+
+// Linux XP2 RVA 0x285ca20
+bool BuildQueue::JustRemoveDistrict(GameCore::DistrictTypes eDistrict) {
+    const auto districtIndex = GameCore::Types::GetIndex(eDistrict);
+    if (districtIndex == GameCore::DistrictTypes(-1)) return false;
+
+    auto* district = EditCity().EditDistricts().EditDistrict(districtIndex);
+    if (district && !district->IsComplete()) {
+        RemoveDistrictProgress(district);
+        EditCity().EditDistricts().Destroy(district);
+    }
+
+    using NodeQueue = GameCore::Utilities::Queue<GameCore::City::BuildQueueNode, 8>;
+    auto& nodeQueue = static_cast<NodeQueue&>(*this);
+    bool removed = false;
+    auto node = nodeQueue.Begin();
+    uint index = 0;
+    while (node != nodeQueue.End()) {
+        if (node->GetOrderType() == OrderTypes::ORDER_ZONE && node->GetDistrictType() == districtIndex) {
+            if (index) nodeQueue.RemoveAt(index);
+            else JustPopFront();
+
+            if (!GetCity().IsDelayedDeath()) {
+                Reporting::Event::Send(Reporting::Event::Type(0x2842ce14), GetCity().GetComponentID(), 2, -1);
+                if (!GetQueue().GetSize()) {
+                    Reporting::Event::Send(Reporting::Event::Type(0x92492f56), GetCity().GetComponentID(),
+                        0x6f471c0c);
+                } else {
+                    Reporting::Event::Send(Reporting::Event::Type(0x92492f56), GetCity().GetComponentID(),
+                        0x2b00ae42, int(index));
+                }
+            }
+            node = nodeQueue.Begin();
+            index = 0;
+            removed = true;
+        } else {
+            ++index;
+            ++node;
+        }
+    }
+
+    CheckProduction();
     return removed;
 }
 
