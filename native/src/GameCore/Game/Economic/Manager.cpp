@@ -1081,7 +1081,8 @@ void Manager::OnPlotAnnexed(GameCore::PlayerTypes player, GameCore::City::Instan
         Definitions::GetImprovement_MODEDefinitions().Find(improvement->GetTypeHash());
     if (!mode || !mode->IsIndustry() || !HasIndustryOf(player, plot->GetResourceType())) return;
     return Context::Globals::EditMap()->GetImprovementBuilder().SetImprovementType(
-        plot, GameCore::ImprovementTypes::NO_IMPROVEMENT, player,
+        plot->GetLocation().x, plot->GetLocation().y,
+        GameCore::ImprovementTypes::NO_IMPROVEMENT, player,
         GameCore::DirectionTypes::NO_DIRECTION, false);
 }
 
@@ -1236,10 +1237,12 @@ bool Manager::CanCreateIndustryAt(
     const GameCore::Player::CityID owningCity = plot->GetCityAttributes().GetOwningCity();
     const GameCore::City::Instance * city = GameCore::City::CManager::GetCity(owningCity);
     if (improvementType == GameCore::ImprovementTypes::NO_IMPROVEMENT || !city) return false;
+    const GameCore::Map::Instance & map = Map::GetInstance();
+    const GameCore::Map::CityPlots & cityPlots = map.GetCityPlots();
     GameCore::Map::CityPlotArray plots;
-    Map::GetInstance().GetCityPlots().GetPurchasedPlots(owningCity, plots);
+    cityPlots.GetPurchasedPlots(owningCity, plots);
     for (int plotIndex : plots) {
-        const GameCore::Map::Plot::Instance * cityPlot = Map::GetInstance().GetPlot(plotIndex);
+        const GameCore::Map::Plot::Instance * cityPlot = map.GetPlot(plotIndex);
         if (!cityPlot) continue;
         const GameCore::Player::CityID cityID = cityPlot->GetCityAttributes().GetOwningCity();
         if (cityID.GetPlayer() != player || cityID.GetID() != city->GetID()) continue;
