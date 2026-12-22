@@ -48,10 +48,12 @@ const GameCore::City::Instance & BuildQueue::GetCity() const {
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/BuildQueueNode.hpp"
 #include "GameCore/City/Buildings.hpp"
+#include "GameCore/City/Citizens.hpp"
 #include "GameCore/City/Combat.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Instance.inl"
 #include "GameCore/City/Manager.hpp"
+#include "GameCore/City/Placement.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/City/Operations/Manager.hpp"
 #include "GameCore/City/Operations/Operation.hpp"
@@ -1380,6 +1382,109 @@ void BuildQueue::RemoveReservedResources(GameCore::City::BuildQueueNode * pFront
             kPlayerResources.ChangeReservedResourceAmount(eResourceType, -iAmount);
         }
     }
+}
+
+// Linux XP2 RVA 0x285b640
+bool BuildQueue::PreCreateDistrict(const GameCore::Definition::District & kDistrictDefinition,
+    const GameCore::PlotCoord & kLocation) {
+    auto* pkMap = Context::Globals::EditMap();
+    auto* pkDistrictPlot = pkMap->EditPlot(kLocation);
+    auto& kPlayer = Context::Globals::GetPlayer(GetCity().GetOwner());
+    const auto eNewDistrict = DistrictTypes(kDistrictDefinition.GetCollectionIndex());
+    const auto eOldDistrict = CManager::EditAttributes(pkDistrictPlot).GetDistrictType();
+    if (!pkDistrictPlot) return false;
+
+    auto& kImprovementBuilder = pkMap->GetImprovementBuilder();
+    auto& kTerrainBuilder = pkMap->GetTerrainBuilder();
+    SetZoningPlot(eNewDistrict, pkDistrictPlot->GetIndex());
+
+    const bool canAutomaticallyRemoveFeature =
+        kTerrainBuilder.CanCityRemoveFeature(pkDistrictPlot, GetCity(), false);
+    const bool canAutomaticallyHarvestResource =
+        Map::Resource::Manager::CanCityAutoHarvestResource(pkDistrictPlot, GetCity(), false);
+    const bool modifiedValidFeature =
+        GetValidFeatureForDistrict(eNewDistrict, pkDistrictPlot->GetFeatureType());
+
+    const bool canHaveDistrict = kImprovementBuilder.CanHaveDistrict(pkDistrictPlot, eNewDistrict,
+        kPlayer.GetID(), false, canAutomaticallyRemoveFeature, canAutomaticallyHarvestResource,
+        modifiedValidFeature, &GetCity());
+    const bool canHaveDistrictWithoutRemovingFeature = kImprovementBuilder.CanHaveDistrict(
+        pkDistrictPlot, eNewDistrict, kPlayer.GetID(), false, false, canAutomaticallyHarvestResource,
+        modifiedValidFeature, &GetCity());
+    const bool canHaveDistrictWithoutHarvestingResource = kImprovementBuilder.CanHaveDistrict(
+        pkDistrictPlot, eNewDistrict, kPlayer.GetID(), false, canAutomaticallyRemoveFeature, false,
+        modifiedValidFeature, &GetCity());
+
+    if (!kImprovementBuilder.SetDistrictType(pkDistrictPlot, eNewDistrict, GetCity().GetOwner())) {
+        SetZoningPlot(eNewDistrict, -1);
+        return false;
+    }
+
+    auto* pkDistrict = CManager::EditDistrictAt(pkDistrictPlot->GetLocation());
+    if (!pkDistrict) {
+        SetZoningPlot(eNewDistrict, -1);
+        return false;
+    }
+
+    ResourceTypes eResourceHarvested = ResourceTypes(-1);
+    FeatureTypes eFeatureRemoved = FeatureTypes(-1);
+    if (!kDistrictDefinition.IsInternalOnly()) {
+        if (canHaveDistrict && !canHaveDistrictWithoutRemovingFeature) {
+            eFeatureRemoved = pkDistrictPlot->GetFeatureType();
+            const Reporting::Event::Type kEventType(0x878cd252);
+            Reporting::Event::Send(kEventType, pkDistrictPlot->GetLocation(), 0);
+            auto& kBuilder = Context::Globals::EditMap()->GetTerrainBuilder();
+            auto* pkPlot = Context::Globals::EditMap()->EditPlot(pkDistrictPlot->GetLocation());
+            kBuilder.SetFeatureType(pkPlot, FeatureTypes(-1), DirectionTypes(-1));
+        }
+
+        if (canHaveDistrict && !canHaveDistrictWithoutHarvestingResource) {
+            eResourceHarvested = pkDistrictPlot->GetResourceType();
+            auto& kResourceBuilder = Context::Globals::EditMap()->GetResourceBuilder();
+            auto* pkPlot = Context::Globals::EditMap()->EditPlot(pkDistrictPlot->GetLocation());
+            kResourceBuilder.SetResourceType(pkPlot, ResourceTypes(-1), 0);
+
+            const auto eImprovement = pkDistrictPlot->GetImprovementType();
+            if (eImprovement != ImprovementTypes(-1)) {
+                auto& kBuilder = Context::Globals::EditMap()->GetImprovementBuilder();
+                if (!kBuilder.CanHaveImprovement(pkDistrictPlot, eImprovement,
+                        GetCity().GetOwner(), false)) {
+                    pkPlot = Context::Globals::EditMap()->EditPlot(pkDistrictPlot->GetLocation());
+                    kBuilder.SetImprovementType(pkPlot, ImprovementTypes(-1), PlayerTypes(-1),
+                        DirectionTypes(-1), false);
+                }
+            }
+        }
+    }
+
+    pkDistrict->SetCost(GetDistrictProductionCost(eNewDistrict, eFeatureRemoved, eResourceHarvested));
+    kPlayer.EditDistricts().RecomputeCost(eNewDistrict);
+    kPlayer.GetSignals().OnStartDistrictConstruction.Dispatch(eNewDistrict);
+
+    if (eOldDistrict == eNewDistrict) {
+        int iPercentComplete = 100;
+        if (!pkDistrict->IsComplete())
+            iPercentComplete = pkDistrict->GetCity()->GetBuildQueue().GetPercentComplete(eNewDistrict);
+        const Reporting::Event::Type kEventType(0x6d7163b0);
+        const auto kDistrictComponentID = pkDistrict->GetComponentID();
+        const auto& kDistrictLocation = pkDistrict->GetLocation();
+        Reporting::Event::Send(kEventType, kDistrictComponentID, kDistrictLocation, iPercentComplete, 0);
+
+        if (!Context::Globals::GetPlayerVisibility().AreVisibilityUpdateMessagesDisabled()) {
+            const auto eVisibilityState = Context::Globals::GetLocalPlayerVisibility().GetRevealedState(
+                pkDistrict->GetLocation());
+            if (eVisibilityState != RevealedState::NOT_REVEALED) {
+                const Reporting::Event::Type kVisibilityEventType(0x28d6ebbe);
+                const auto kVisibilityComponentID = pkDistrict->GetComponentID();
+                Reporting::Event::Send(kVisibilityEventType, kVisibilityComponentID, int(eVisibilityState));
+            }
+        }
+    } else {
+        City::Placement::Set(pkDistrict, pkDistrict->GetLocation());
+    }
+
+    m_pCity->EditCitizens().ReallocateCitizens();
+    return true;
 }
 
 // Linux XP2 RVA 0x2859b00
