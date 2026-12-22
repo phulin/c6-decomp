@@ -203,6 +203,10 @@ void _Hash<Traits>::rehash(size_type count) {
     _Reinsert();
 }
 
+// Linux XP2 RVA 0x241bb10
+template<class Traits>
+auto _Hash<Traits>::begin() const -> const_iterator { return _List.begin(); }
+
 // XP2 0x241e030, 0x244f580, 0x244f590
 template<class Traits>
 auto _Hash<Traits>::end() const -> const_iterator { return _List.end(); }
