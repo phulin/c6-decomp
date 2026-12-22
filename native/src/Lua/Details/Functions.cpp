@@ -7,6 +7,14 @@
 
 namespace Lua::Details {
 
+// Linux XP2 RVA 0x2ce74f0
+template<>
+GameCore::PlotCoord Get<GameCore::PlotCoord>(lua_State* L, int index) {
+    Table table(L, index);
+    if (table.Valid()) return GameCore::PlotCoord(table["x"], table["y"]);
+    return GameCore::PlotCoord(0, 0);
+}
+
 // Linux XP2 RVA 0x2ce75d0
 void Push(lua_State* L, const GameCore::PlotCoord& value) {
     lua_createtable(L, 0, 2);
@@ -34,6 +42,14 @@ static void Push(lua_State* L, const char* value) {
 // Linux XP2 RVA 0x2ce7730
 void Push(lua_State* L, const ::String::Basic& value) {
     Push(L, value.c_str());
+}
+
+// Linux XP2 RVA 0x2ce7760
+template<>
+GameCore::Player::ComponentID Get<GameCore::Player::ComponentID>(lua_State* L, int index) {
+    GameCore::Player::ComponentID value;
+    Get(L, &value, index);
+    return value;
 }
 
 // Linux XP2 RVA 0x2ce7790
