@@ -6,7 +6,7 @@
 #include "FAutoVariableConstructor.inl"
 #include "FAutoArchiveClassContainer.inl"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
-#include "GameCore/AI/AiTarget.hpp"
+#include "GameCore/AI/TargetList.inl"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/Control/UnitEvaluator.hpp"
 #include "GameCore/AI/Governors.hpp"
@@ -74,16 +74,6 @@
 
 namespace GameCore::AI {
 extern AiTargetType TARGET_HIGH_PRIORITY_UNIT;
-
-template<class MethodT0>
-TargetList TargetList::Filter(MethodT0 func) const {
-    TargetList result;
-    result.m_targets.reserve(size());
-    for (auto candidate : *this) {
-        if (func(candidate)) result.m_targets.push_back(std::move(candidate));
-    }
-    return result;
-}
 }
 
 // Linux XP2 RVA 0x294bbc0
