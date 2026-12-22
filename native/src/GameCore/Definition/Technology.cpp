@@ -3,7 +3,7 @@
 #include "GameCore/Optional.inl"
 #include "GameCore/Utilities/Functions.hpp"
 #include <utility>
-#include "GameCore/Definition/Technology.hpp"
+#include "GameCore/Definition/Technology.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/AI/ValueManager.hpp"
@@ -28,11 +28,6 @@
 #include "GameCore/Player/Processor.hpp"
 #include "GameCore/Player/Techs.hpp"
 #include "GameCore/Utilities/Queue.hpp"
-
-// Linux XP2 RVA 0x1fccd30
-uint32 GameCore::Definition::Technology::GetCollectionIndex() const {
-    return m_CollectionIndex;
-}
 
 // Linux XP2 RVA 0x20165d0
 uint32 GameCore::Definition::Technology::GetTypeHash() const {

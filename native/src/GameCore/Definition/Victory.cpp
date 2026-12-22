@@ -1,6 +1,6 @@
 #include "String/BasicT.inl"
 #include "GameCore/Optional.inl"
-#include "GameCore/Definition/Victory.hpp"
+#include "GameCore/Definition/Victory.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 
@@ -42,11 +42,6 @@ void GameCore::Definition::Victory::SetIsRequiresMultipleTeams(bool requiresMult
 // Linux XP2 RVA 0x2317080
 void GameCore::Definition::Victory::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
-}
-
-// Linux XP2 RVA 0x23175b0
-uint32 GameCore::Definition::Victory::GetTypeHash() const {
-    return m_VictoryTypeHash;
 }
 
 // Linux XP2 RVA 0x2321aa0
