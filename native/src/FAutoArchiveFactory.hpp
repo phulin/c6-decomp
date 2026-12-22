@@ -15,4 +15,5 @@ public:
 
     virtual void RegisterAutoArchiveType(AutoVariableString, Create, Destroy) = 0;
     virtual void UnRegisterAutoArchiveType(AutoVariableString) = 0;
+    virtual ~FAutoArchiveFactory();
 };
