@@ -6,6 +6,70 @@ namespace Serialization {
 
 static const int CurrentVersion = 30;
 
+// Linux XP2 RVA 0x2993570
+OStream& operator<<(OStream& stream, const GameCore::Game::Eras::PlayerScores& value) {
+    stream << CurrentVersion;
+    stream << value.vEraScores;
+    stream << value.iEraScorePerCityReligionConversion;
+    stream << value.iEraScorePerTechBoost;
+    stream << value.iEraScorePerCivicBoost;
+    stream << value.iEraScorePerCurrentTech;
+    stream << value.iEraScorePerCurrentCivic;
+    stream << value.iEraScorePerDistrictConstructed;
+    stream << value.iEraScorePerNonBarbarianUnitKilled;
+    stream << value.iEraScorePerCorpsKilled;
+    stream << value.iEraScorePerArmyKilled;
+    stream << value.iEraScorePerTradeRouteCompleted;
+    stream << value.iEraScorePerContinentDiscovered;
+    stream << value.iEraScorePerNaturalWonderDiscovered;
+    stream << value.iEraScorePerNonBarbarianUnitSeaKilled;
+    stream << value.iEraScorePerScienceBuildingConstructed;
+    stream << value.iEraScorePerCultureBuildingConstructed;
+    stream << value.iEraScorePerAerodromeBuildingConstructed;
+    stream << value.iEraScorePerIndustrialBuildingConstructed;
+    stream << value.iEraScorePerSpySuccessfulMission;
+    stream << value.iEraScorePerArtifactExtracted;
+    stream << value.iEraScorePerGreatPersonEarned;
+    stream << value.iEraScorePerNonBarbarianUnitKilledByGDR;
+    stream << value.iEraScorePerUnitPromotionEarned;
+    return stream;
+}
+
+// Linux XP2 RVA 0x29936b0
+IStream& operator>>(IStream& stream, GameCore::Game::Eras::PlayerScores& value) {
+    int version;
+    stream >> version;
+    stream >> value.vEraScores;
+    if (version <= 17) {
+        eastl::vector<int> unused;
+        stream >> unused;
+    }
+    ReadVersioned(stream, value.iEraScorePerCityReligionConversion, version, 9, 0);
+    ReadVersioned(stream, value.iEraScorePerTechBoost, version, 12, 0);
+    ReadVersioned(stream, value.iEraScorePerCivicBoost, version, 12, 0);
+    ReadVersioned(stream, value.iEraScorePerCurrentTech, version, 29, 0);
+    ReadVersioned(stream, value.iEraScorePerCurrentCivic, version, 29, 0);
+    ReadVersioned(stream, value.iEraScorePerDistrictConstructed, version, 13, 0);
+    ReadVersioned(stream, value.iEraScorePerNonBarbarianUnitKilled, version, 13, 0);
+    ReadVersioned(stream, value.iEraScorePerCorpsKilled, version, 23, 0);
+    ReadVersioned(stream, value.iEraScorePerArmyKilled, version, 23, 0);
+    ReadVersioned(stream, value.iEraScorePerTradeRouteCompleted, version, 13, 0);
+    ReadVersioned(stream, value.iEraScorePerContinentDiscovered, version, 14, 0);
+    ReadVersioned(stream, value.iEraScorePerNaturalWonderDiscovered, version, 14, 0);
+    ReadVersioned(stream, value.iEraScorePerNonBarbarianUnitSeaKilled, version, 20, 0);
+    ReadVersioned(stream, value.iEraScorePerScienceBuildingConstructed, version, 20, 0);
+    ReadVersioned(stream, value.iEraScorePerCultureBuildingConstructed, version, 20, 0);
+    ReadVersioned(stream, value.iEraScorePerAerodromeBuildingConstructed, version, 20, 0);
+    ReadVersioned(stream, value.iEraScorePerIndustrialBuildingConstructed, version, 20, 0);
+    ReadVersioned(stream, value.iEraScorePerSpySuccessfulMission, version, 21, 0);
+    ReadVersioned(stream, value.iEraScorePerArtifactExtracted, version, 21, 0);
+    ReadVersioned(stream, value.iEraScorePerGreatPersonEarned, version, 21, 0);
+    ReadVersioned(stream, value.iEraScorePerNonBarbarianUnitKilledByGDR, version, 28, 0);
+    ReadVersioned(stream, value.iEraScorePerUnitPromotionEarned, version, 30, 0);
+    value.vEraScores.resize(22, 0);
+    return stream;
+}
+
 // Linux XP2 RVA 0x2993ae0
 OStream& operator<<(OStream& stream, const GameCore::Game::Eras::PlayerChoices& value) {
     stream << CurrentVersion;
