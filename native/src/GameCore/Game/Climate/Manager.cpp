@@ -548,12 +548,17 @@ void Manager::SendNotification(const GameCore::Game::Climate::Storm & kStorm, in
     const int iDuration = pEvent->GetDuration();
     const int iCurrentTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
     const ::String::Basic szDirectionString = GetDirectionString(kStorm.m_eCurrentDirection);
+    int iElapsedTurns;
     if (iCurrentTurn == kStorm.m_iStartTurn) {
-        szMessage = Localization::Lookup("LOC_NOTIFICATION_STORM_ARRIVED_MESSAGE");
+        const Localization::String kMessage = Localization::Lookup("LOC_NOTIFICATION_STORM_ARRIVED_MESSAGE");
+        szMessage = kMessage;
         if (iFertilityAdded < 0) {
-            szSummary = Localization::Lookup("LOC_NOTIFICATION_STORM_ARRIVED_LOSSES_SUMMARY");
+            const Localization::String kSummary =
+                Localization::Lookup("LOC_NOTIFICATION_STORM_ARRIVED_LOSSES_SUMMARY");
+            szSummary = kSummary;
         } else {
-            szSummary = Localization::Lookup("LOC_NOTIFICATION_STORM_ARRIVED_SUMMARY");
+            const Localization::String kSummary = Localization::Lookup("LOC_NOTIFICATION_STORM_ARRIVED_SUMMARY");
+            szSummary = kSummary;
         }
         szSummary << pEvent->GetName();
         szSummary << kStorm.m_szName.c_str();
@@ -574,12 +579,16 @@ void Manager::SendNotification(const GameCore::Game::Climate::Storm & kStorm, in
                 GameCore::Reporting::Notification::Send(ePlayer, kType, kLocation, szMessage, szSummary);
             }
         }
-    } else if (iCurrentTurn + 1 - kStorm.m_iStartTurn < iDuration) {
-        szMessage = Localization::Lookup("LOC_NOTIFICATION_STORM_MOVED_MESSAGE");
+    } else if ((iElapsedTurns = iCurrentTurn + 1 - kStorm.m_iStartTurn) < iDuration) {
+        const Localization::String kMessage = Localization::Lookup("LOC_NOTIFICATION_STORM_MOVED_MESSAGE");
+        szMessage = kMessage;
         if (iFertilityAdded < 0) {
-            szSummary = Localization::Lookup("LOC_NOTIFICATION_STORM_MOVED_LOSSES_SUMMARY");
+            const Localization::String kSummary =
+                Localization::Lookup("LOC_NOTIFICATION_STORM_MOVED_LOSSES_SUMMARY");
+            szSummary = kSummary;
         } else {
-            szSummary = Localization::Lookup("LOC_NOTIFICATION_STORM_MOVED_SUMMARY");
+            const Localization::String kSummary = Localization::Lookup("LOC_NOTIFICATION_STORM_MOVED_SUMMARY");
+            szSummary = kSummary;
         }
         szSummary << pEvent->GetName();
         szSummary << kStorm.m_szName.c_str();
@@ -601,11 +610,15 @@ void Manager::SendNotification(const GameCore::Game::Climate::Storm & kStorm, in
             }
         }
     } else {
-        szMessage = Localization::Lookup("LOC_NOTIFICATION_STORM_DISSIPATED_MESSAGE");
+        const Localization::String kMessage = Localization::Lookup("LOC_NOTIFICATION_STORM_DISSIPATED_MESSAGE");
+        szMessage = kMessage;
         if (iFertilityAdded < 0) {
-            szSummary = Localization::Lookup("LOC_NOTIFICATION_STORM_DISSIPATED_LOSSES_SUMMARY");
+            const Localization::String kSummary =
+                Localization::Lookup("LOC_NOTIFICATION_STORM_DISSIPATED_LOSSES_SUMMARY");
+            szSummary = kSummary;
         } else {
-            szSummary = Localization::Lookup("LOC_NOTIFICATION_STORM_DISSIPATED_SUMMARY");
+            const Localization::String kSummary = Localization::Lookup("LOC_NOTIFICATION_STORM_DISSIPATED_SUMMARY");
+            szSummary = kSummary;
         }
         szSummary << pEvent->GetName();
         szSummary << kStorm.m_szName.c_str();
@@ -664,12 +677,16 @@ void Manager::SendNotification(const GameCore::Game::Climate::Drought & kDrought
     const GameCore::Game::Climate::DroughtModel & kDroughts = GetDroughtModel();
     Localization::String szMessage;
     Localization::String szSummary;
-    szMessage = Localization::Lookup("LOC_NOTIFICATION_DROUGHT_ARRIVED_MESSAGE");
+    const Localization::String kMessage = Localization::Lookup("LOC_NOTIFICATION_DROUGHT_ARRIVED_MESSAGE");
+    szMessage = kMessage;
     const int iTurnsRemaining = iDuration - gameTurn;
     if (iFertilityAdded < 0) {
-        szSummary = Localization::Lookup("LOC_NOTIFICATION_DROUGHT_ARRIVED_LOSSES_SUMMARY");
+        const Localization::String kSummary =
+            Localization::Lookup("LOC_NOTIFICATION_DROUGHT_ARRIVED_LOSSES_SUMMARY");
+        szSummary = kSummary;
     } else {
-        szSummary = Localization::Lookup("LOC_NOTIFICATION_DROUGHT_ARRIVED_SUMMARY");
+        const Localization::String kSummary = Localization::Lookup("LOC_NOTIFICATION_DROUGHT_ARRIVED_SUMMARY");
+        szSummary = kSummary;
     }
     szSummary << pEvent->GetName();
     szSummary << kDrought.m_szName.c_str();
@@ -721,11 +738,11 @@ void Manager::SendNotification(const GameCore::Game::Climate::OneOff & kOneOff, 
             continue;
         }
         const int iElapsedTurns = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn() - kOneOff.m_iStartTurn;
-        const GameCore::Optional<int> kMinTurn = pkNotification->GetMinTurn();
+        GameCore::Optional<int> kMinTurn = pkNotification->GetMinTurn();
         if (kMinTurn.IsValid() && iElapsedTurns < kMinTurn.Get()) {
             continue;
         }
-        const GameCore::Optional<int> kMaxTurn = pkNotification->GetMaxTurn();
+        GameCore::Optional<int> kMaxTurn = pkNotification->GetMaxTurn();
         if (kMaxTurn.IsValid() && iElapsedTurns > kMaxTurn.Get()) {
             continue;
         }
@@ -742,7 +759,7 @@ void Manager::SendNotification(const GameCore::Game::Climate::OneOff & kOneOff, 
                 continue;
             }
             const int iDistance = pkMap->GetPlotDistance(pkPlot->GetLocation(), pkExistingPlot->GetLocation());
-            const GameCore::Optional<int> kRadius = pkNotification->GetCompilationRadius();
+            GameCore::Optional<int> kRadius = pkNotification->GetCompilationRadius();
             const int iRadius = kRadius.IsValid() ? kRadius.Get() : 0;
             if (iDistance <= iRadius) {
                 pkPending = &kExisting;
@@ -790,10 +807,9 @@ void Manager::SendNotifications() {
 
         Localization::String szMessage = Localization::Lookup(pkNotificationDef->GetTitle());
         Localization::String szSummary = Localization::Lookup(pkNotificationDef->GetSummary());
-        const ::String::Basic szName = GetOneOffName(kNotification.iPlotLocation);
-        szMessage << szName.c_str();
+        szMessage << GetOneOffName(kNotification.iPlotLocation).c_str();
         szMessage.NameArgument(szMessage.GetArgumentCount(), "Name");
-        szSummary << szName.c_str();
+        szSummary << GetOneOffName(kNotification.iPlotLocation).c_str();
         szSummary.NameArgument(szSummary.GetArgumentCount(), "Name");
 
         szMessage << kNotification.iFertilityAdded;
