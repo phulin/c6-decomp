@@ -30,6 +30,17 @@
 
 namespace GameCore::Game::Climate {
 
+// Linux XP2 RVA 0x2974190
+ClimateDataHandler::ClimateDataHandler(FAutoArchive & kParentArchive)
+    : ClimateData(),
+      SeaLevelModel(),
+      AtmosphereModel(),
+      ResourceModel(),
+      StormModel(),
+      DroughtModel(),
+      OneOffModel(),
+      ClimateDataModel(kParentArchive) {}
+
 // Linux XP2 RVA 0x2974320
 GameCore::Game::Climate::ClimateData & ClimateDataHandler::EditValues() { return *this; }
 
