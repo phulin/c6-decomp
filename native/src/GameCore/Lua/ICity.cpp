@@ -13,6 +13,16 @@
 #include "GameCore/Player/CityID.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Context/ScriptSystem.inl"
+#include "GameCore/Interfaces/IScriptSystem1.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameEffects/AttachModifierResult.hpp"
+#include "GameEffects/Functions.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/IModifier.hpp"
+#include "GameEffects/ModifierSystem.hpp"
+#include <string>
 
 namespace GameCore::Lua {
 
@@ -196,6 +206,33 @@ int32 ICity::lSetProperty(lua_State* L) {
     if (result == Utility::PropertyResult::Updated || result == Utility::PropertyResult::Removed)
         Reporting::Event::Send(Reporting::Event::Type(0x30fbf8d2u), instance->GetComponentID(), int(key));
     return 0;
+}
+
+// Linux XP2 RVA 0x2ca1fa0
+int32 ICity::lGetProperties(lua_State* L) {
+    auto* city = GetInstance(L, 1, true);
+    auto& properties = city->EditDynamicProperties();
+    auto* scriptSystem = Context::Globals::GetScriptSystem();
+    scriptSystem->PushDataVariantMap(L, properties, true);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ca1ff0
+int32 ICity::lAttachModifierByID(lua_State* L) {
+    auto* city = GetInstance(L, 1, true);
+    std::string modifierId(lua_tostring(L, 2));
+    auto* gameEffects = Context::Globals::GetGame()->GetGameEffects();
+    if (gameEffects) {
+        const auto object = GameEffects::MakeObject(city);
+        const GameEffects::AttachModifierResult result =
+            gameEffects->GetModifierSystem().AttachModifier(object, modifierId, true);
+        if (result.Code == GameEffects::AttachModifierResultCode::Success) {
+            lua_pushinteger(L, result.Modifier->GetInstanceId());
+            return 1;
+        }
+    }
+    lua_pushinteger(L, -1);
+    return 1;
 }
 
 } // namespace GameCore::Lua
