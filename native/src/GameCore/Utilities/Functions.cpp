@@ -8,16 +8,13 @@
 #include "GameCore/AI/Operation/OperationsListReader.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Eras.hpp"
-#include "GameCore/Random.hpp"
+#include "GameCore/Utilities/ShuffleArray.inl"
 
 #include <EASTL/hash_map.h>
 
 namespace GameCore::Utilities {
 eastl::hash_map<uint, AliasArray> ms_KeyAliasMap;
 extern const AliasArray ms_kEmptyAliasArray{};
-
-template<class T>
-void ShuffleArray(T * piShuffle, int iNum, GameCore::Random & rand_wincompatible);
 
 // Linux XP2 RVA 0x2d577e0
 uint MakeHash(const char16 * pszString) {

@@ -16,3 +16,11 @@ void TFGXInt2<T>::set(T ii, T jj) {
     i = ii;
     j = jj;
 }
+
+// Linux XP2 RVA 0x2d08df0
+template<class T>
+TFGXInt2<T>& TFGXInt2<T>::operator+=(const TFGXInt2& rhs) {
+    i += rhs.i;
+    j += rhs.j;
+    return *this;
+}
