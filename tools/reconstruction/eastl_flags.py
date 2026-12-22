@@ -165,6 +165,21 @@ def xp2_make_pair(header):
     header.write_text(text[:start] + text[copy:copy_end] + text[end:])
 
 
+def xp2_converting_pair(header):
+    """Restore XP2's one-argument converting pair constructor."""
+    # At 0x2bab6f0 and 0x2bab920, for_each converts a const-key pair to
+    # the serializer's value type without passing an enable_if pointer.
+    text = header.read_text()
+    signature = "pair(const pair<U, V>& p"
+    constraint = (", typename eastl::enable_if<eastl::is_convertible<const U&, T1>::value && "
+                  "eastl::is_convertible<const V&, T2>::value>::type* = 0")
+    if text.count(signature + ")") == 1:
+        return
+    if text.count(signature + constraint + ")") != 1:
+        raise ValueError("Unexpected EASTL converting pair constructor")
+    header.write_text(text.replace(signature + constraint + ")", signature + ")"))
+
+
 def xp2_min(header):
     """XP2 passes both operands by reference, including scalar types."""
     # int at 0x2bea450, unsigned at 0x2c4f940. The newer SFINAE overload
@@ -368,6 +383,7 @@ if __name__ == "__main__":
     xp2_vector_insertion(INCLUDE / "EASTL/vector.h")
     xp2_pair(INCLUDE / "EASTL/utility.h")
     xp2_make_pair(INCLUDE / "EASTL/utility.h")
+    xp2_converting_pair(INCLUDE / "EASTL/utility.h")
     xp2_min(INCLUDE / "EASTL/algorithm.h")
     xp2_sort(INCLUDE / "EASTL/sort.h")
     xp2_list(INCLUDE / "EASTL/list.h")
