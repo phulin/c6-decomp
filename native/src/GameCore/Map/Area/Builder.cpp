@@ -5,22 +5,32 @@
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/TerrainClass.hpp"
 #include "GameCore/Map/Area/Instance.hpp"
+#include "GameCore/Map/Area/Boundaries.hpp"
+#include "GameCore/Map/Area/Container.hpp"
 #include "GameCore/Map/CityContainer.hpp"
+#include "GameCore/Map/FeatureLayout.hpp"
 #include "GameCore/Map/Functions.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Landmass/Builder.hpp"
+#include "GameCore/Map/Landmass/Container.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/Route/Builder.hpp"
 #include "GameCore/Pathfinder/Instance.hpp"
+#include "GameCore/Pathfinder/InitializationParameters.hpp"
 #include "GameCore/Pathfinder/WorkingNode.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameEffects/PlotYieldData.hpp"
+#include "fastdelegate/MakeDelegate.inl"
 
 namespace GameCore::Map::Area {
 
 // Linux XP2 RVA 0x2cebd50
-Builder::~Builder() = default;
+Builder::~Builder() {
+    delete m_pkAreaFinder;
+}
 
 } // namespace GameCore::Map::Area
 
@@ -32,6 +42,171 @@ Area::Builder::Builder(GameCore::Map::Instance * pkParent) : m_pkParent(pkParent
 // Linux XP2 RVA 0x2ceea90
 GameCore::Pathfinder::Instance * Area::Builder::GetPathfinder() {
     return m_pkAreaFinder;
+}
+
+// Linux XP2 RVA 0x2cebd60
+void Area::Builder::Initialize() {
+    if (m_pkAreaFinder != nullptr) {
+        if (m_pkAreaFinder->GetWidth() != m_pkParent->GetGridWidth() ||
+            m_pkAreaFinder->GetHeight() != m_pkParent->GetGridHeight()) {
+            if (m_pkAreaFinder != nullptr) {
+                delete m_pkAreaFinder;
+            }
+            m_pkAreaFinder = nullptr;
+        } else {
+            m_pkAreaFinder->SetWrap(m_pkParent->IsWrapX(), m_pkParent->IsWrapY());
+            m_pkAreaFinder->ForceReset();
+            if (m_pkAreaFinder != nullptr) {
+                return;
+            }
+        }
+    }
+
+    m_pkAreaFinder = new GameCore::Pathfinder::Instance();
+
+    GameCore::Pathfinder::InitializationParameters parameters;
+    parameters.iColumns = m_pkParent->GetGridWidth();
+    parameters.iRows = m_pkParent->GetGridHeight();
+    parameters.bWrapX = m_pkParent->IsWrapX();
+    parameters.bWrapY = m_pkParent->IsWrapY();
+    parameters.IsPathDestDelegate = fastdelegate::MakeDelegate(this, &Area::Builder::PathDest);
+    parameters.ValidDelegate = fastdelegate::MakeDelegate(this, &Area::Builder::AreaValid);
+    parameters.NotifyListDelegate = fastdelegate::MakeDelegate(this, &Area::Builder::JoinArea);
+    m_pkAreaFinder->Initialize(parameters);
+}
+
+// Linux XP2 RVA 0x2cebf00
+int Area::Builder::PathDest(int iToX, int iToY, const void *, GameCore::Pathfinder::Instance * pkFinder) {
+    if (pkFinder->GetDestX() == iToX) {
+        if (pkFinder->GetDestY() == iToY) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2cebf40
+int Area::Builder::AreaValid(GameCore::Pathfinder::WorkingNode * parent,
+                             GameCore::Pathfinder::WorkingNode * node,
+                             int,
+                             const void *,
+                             GameCore::Pathfinder::Instance *) {
+    if (parent == nullptr) {
+        return 1;
+    }
+
+    GameCore::Map::Instance * map = m_pkParent;
+    if (map->GetPlotUnchecked(parent->m_iX, parent->m_iY)->IsImpassable() !=
+        map->GetPlotUnchecked(node->m_iX, node->m_iY)->IsImpassable()) {
+        return 0;
+    }
+    return map->GetPlotUnchecked(parent->m_iX, parent->m_iY)->IsWater() ==
+           map->GetPlotUnchecked(node->m_iX, node->m_iY)->IsWater();
+}
+
+// Linux XP2 RVA 0x2cec000
+int Area::Builder::JoinArea(GameCore::Pathfinder::WorkingNode *,
+                            GameCore::Pathfinder::WorkingNode * node,
+                            int data,
+                            const void *,
+                            GameCore::Pathfinder::Instance *) {
+    if (data != 3) {
+        return 1;
+    }
+
+    GameCore::Map::Plot::Instance * plot =
+        m_pkParent->EditPlotUnchecked(node->m_iX, node->m_iY);
+    plot->m_pkArea = m_pkBuildArea;
+    m_pkBuildArea->ChangePlotCount(1);
+
+    if (plot->IsCoastalLand(-1)) {
+        m_pkBuildArea->ChangeCoastalPlotCount(1);
+        if (plot->IsHills() || plot->IsMountain()) {
+            m_pkBuildArea->ChangeCoastalHillMountainCount(1);
+        }
+    }
+
+    if (plot->IsNEOfRiver() || plot->IsWOfRiver() || plot->IsNWOfRiver()) {
+        m_pkBuildArea->ChangeRiverEdgeCount(1);
+    }
+
+    const GameCore::ResourceTypes resource = plot->GetResourceType();
+    if (resource != static_cast<GameCore::ResourceTypes>(-1)) {
+        m_pkBuildArea->ChangeResourceCount(resource, plot->GetResourceCount());
+    }
+    if (plot->GetImprovementType() != static_cast<GameCore::ImprovementTypes>(-1)) {
+        m_pkBuildArea->ChangeResourceCount(resource, plot->GetResourceCount());
+    }
+
+    if (plot->IsNaturalWonder()) {
+        const GameCore::Map::FeatureLayout * layout = plot->GetFeatureLayout();
+        if (layout == nullptr || plot->GetIndex() == layout->GetLowestPlotIndex()) {
+            m_pkBuildArea->ChangeNaturalWonderCount(1);
+        }
+    }
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cec150
+void Area::Builder::Recalculate() {
+    const int plotCount = m_pkParent->GetPlotCount();
+    for (int i = 0; i < plotCount; ++i) {
+        m_pkParent->EditPlotUnchecked(i)->m_pkArea = nullptr;
+    }
+    m_pkParent->EditAreas().Clear();
+    Calculate();
+    m_pkParent->GetLandmassBuilder().Recalculate();
+}
+
+// Linux XP2 RVA 0x2cec1c0
+void Area::Builder::Calculate() {
+    const int plotCount = m_pkParent->GetPlotCount();
+    m_pkAreaFinder->SetValidDelegate(fastdelegate::MakeDelegate(this, &Area::Builder::AreaValid));
+    m_pkAreaFinder->SetNotifyListDelegate(fastdelegate::MakeDelegate(this, &Area::Builder::JoinArea));
+
+    for (int i = 0; i < plotCount; ++i) {
+        GameCore::Map::Plot::Instance * plot = m_pkParent->EditPlotUnchecked(i);
+        if (plot == nullptr) {
+            continue;
+        }
+
+        if (plot->GetArea() != nullptr) {
+            GameCore::Map::Area::Instance * area = plot->GetArea();
+            GameCore::Map::Area::Boundaries boundaries = area->GetBoundaries();
+            const int x = plot->GetX();
+            const int y = plot->GetY();
+            if (x < boundaries.m_iWestEdge) {
+                boundaries.m_iWestEdge = x;
+            } else if (x > boundaries.m_iEastEdge) {
+                boundaries.m_iEastEdge = x;
+            } else if (y < boundaries.m_iSouthEdge) {
+                boundaries.m_iSouthEdge = y;
+            } else if (y > boundaries.m_iNorthEdge) {
+                boundaries.m_iNorthEdge = y;
+            }
+            area->SetBoundaries(boundaries);
+        } else {
+            GameCore::Map::Area::Instance * area = m_pkParent->EditAreas().Add();
+            const int areaID = area->GetID();
+            area->Initialize(areaID, plot->IsWater());
+            area->SetMountains(plot->IsMountain());
+            area->SetCanyons(plot->IsCanyon());
+            plot->m_pkArea = area;
+            m_pkBuildArea = area;
+
+            GameCore::Pathfinder::Instance * finder = m_pkAreaFinder;
+            const int x = plot->GetX();
+            const int y = plot->GetY();
+            finder->GeneratePath(x, y, -1, -1, 0, false);
+
+            GameCore::Map::Area::Boundaries boundaries;
+            boundaries.m_iEastEdge = plot->GetX();
+            boundaries.m_iWestEdge = plot->GetX();
+            boundaries.m_iNorthEdge = plot->GetY();
+            boundaries.m_iSouthEdge = plot->GetY();
+            area->SetBoundaries(boundaries);
+        }
+    }
 }
 
 } // namespace GameCore::Map
