@@ -72,3 +72,37 @@ OStream& operator<<(OStream& stream, const GameCore::Unit::Espionage& value) {
 }
 
 } // namespace Serialization
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x2c15cc0
+IStream& operator>>(IStream& stream, GameCore::Unit::Espionage& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_aEspionageBonuses;
+    ReadVersioned(stream, value.m_aEspionageTimeReductions, version, 2,
+                  value.m_aEspionageTimeReductions);
+    ReadVersioned(stream, value.m_eOperation, version, 6,
+                  static_cast<GameCore::UnitOperationTypes>(-1));
+    ReadVersioned(stream, value.m_iOperationEndTurn, version, 2, 0);
+    ReadVersioned(stream, value.m_kOperationEndDestination, version, 3,
+                  GameCore::PlotCoord(-9999, -9999));
+    ReadVersioned(stream, value.m_iEstablishInCityTimeReduction, version, 2, 0);
+    ReadVersioned(stream, value.m_iEscapeBoost, version, 2, 0);
+    ReadVersioned(stream, value.m_iBoostAllSpies, version, 2, 0);
+    ReadVersioned(stream, value.m_iNerfAllEnemySpies, version, 7, 0);
+    ReadVersioned(stream, value.m_iVisibilityReductionAllCities, version, 2, 0);
+    ReadVersioned(stream, value.m_bCounterSpyEntireCity, version, 2, false);
+    ReadVersioned(stream, value.m_iCounterSpyAdjacentLevelBoost, version, 7, 0);
+    ReadVersioned(stream, value.m_eEscapeRoute, version, 4,
+                  static_cast<GameCore::DistrictTypes>(-1));
+    ReadVersioned(stream, value.m_bEscaping, version, 5, false);
+    ReadVersioned(stream, value.m_eStolenBoost, version, 2,
+                  static_cast<GameCore::TechTypes>(-1));
+    ReadVersioned(stream, value.m_iSiphonedGold, version, 2, 0);
+    ReadVersioned(stream, value.m_iStolenGreatWorkIndex, version, 2,
+                  static_cast<GameCore::GreatWorkListIndex>(-1));
+    return stream;
+}
+
+} // namespace Serialization
