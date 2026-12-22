@@ -38,6 +38,8 @@ class RenderTest(unittest.TestCase):
                       self.draw(record("GameCore::Unit::CInstance")))
         self.assertIn("friend class GameCore::Unit::Operations::Manager;",
                       self.draw(record("GameCore::Unit::Instance")))
+        self.assertIn("friend class Manager;",
+                      self.draw(record("GameCore::Unit::Operations::BaseHandler")))
 
     def test_area_builder_can_assign_plot_area(self):
         body = self.draw(record("GameCore::Map::Plot::Instance"))

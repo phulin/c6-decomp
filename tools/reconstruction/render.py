@@ -351,6 +351,7 @@ def _render(record, records, problems, parents, anonymous):
         "GameCore::Barbarian::Instance": [("Manager", "0x282eac0, 0x282eaa0, 0x282eb60")],
         "GameCore::Unit::CInstance": [("GameCore::Unit::Operations::Manager", "0x2da180c, 0x2da1867")],
         "GameCore::Unit::Instance": [("GameCore::Unit::Operations::Manager", "0x2da2602, 0x2da2698, 0x2da2a31")],
+        "GameCore::Unit::Operations::BaseHandler": [("Manager", "0x2da1577")],
         "GameCore::Trade::Manager": [("GameCore::Unit::Operations::MakeTradeRoute", "0x2da0b8a, 0x2da0bba")],
         "GameCore::Trade::Graph": [("GameCore::Unit::Operations::MakeTradeRoute", "0x2da0bba")],
         "GameCore::Trade::Route": [("GameCore::Cache::City::Trade", "0x2720f04")],
