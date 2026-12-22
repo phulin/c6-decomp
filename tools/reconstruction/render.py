@@ -361,7 +361,9 @@ def _render(record, records, problems, parents, anonymous):
         "GameCore::Game::Eras": [("GameCore::Cache::Game::Eras", "0x274a250, 0x274a2b0")],
         "GameCore::City::CulturalIdentity": [("GameCore::Cache::City::CulturalIdentity", "0x271225b"),
                                              ("Manager", "0x28ba86b, 0x28ba87a")],
+        "GameCore::Map::Terrain::Builder": [("GameCore::Unit::Placement", "0x2c430e5, 0x2c430f9")],
         "GameCore::Map::Plot::Instance": [
+            ("GameCore::Unit::Placement", "0x2c42c60"),
             ("GameCore::Map::Area::Builder", "0x2cec02e, 0x2cec178, 0x2cec320"),
             ("GameCore::Map::Region::Builder", "0x2d04c8b"),
             ("GameCore::Map::Resource::Builder", "0x2d0bf57, 0x2d0c023"),
@@ -377,6 +379,7 @@ def _render(record, records, problems, parents, anonymous):
         "GameCore::Barbarian::Instance": [("Manager", "0x282eac0, 0x282eaa0, 0x282eb60")],
         "GameCore::Unit::CInstance": [("GameCore::Unit::Operations::Manager", "0x2da180c, 0x2da1867")],
         "GameCore::Unit::Instance": [
+            ("GameCore::Unit::Sight::Manager", "0x2c45a58, 0x2c45c5f, 0x2c46b04"),
             ("Manager", "0x26afbea, 0x26afc86"),
             ("GameCore::Unit::Operations::Manager", "0x2da2602, 0x2da2698, 0x2da2a31")],
         "GameCore::Unit::Operations::BaseHandler": [("Manager", "0x2da1577")],
