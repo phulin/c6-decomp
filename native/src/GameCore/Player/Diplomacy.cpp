@@ -70,6 +70,7 @@ GameCore::Player::DiplomacyBlackboard & Diplomacy::GetBlackboard() {
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/CityWarWeariness.hpp"
 #include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/Functions.hpp"
 #include "GameCore/Player/IncursionData.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/MessageData.hpp"
@@ -472,6 +473,29 @@ void Diplomacy::NeverMakePeaceWith(GameCore::PlayerTypes eRecipient) {
 // Linux XP2 RVA 0x2aa7950
 bool Diplomacy::IsDiplomaticActionValidIgnoringNotifications(GameCore::AI::DiplomaticActions action, GameCore::PlayerTypes eTargetPlayer, bool forcePathUpdate, bool assumeDenouncement, bool assumeCorrectState, ::Data::TypedVariantMap * pkResults) const {
     return IsDiplomaticActionValid(action, eTargetPlayer, false, assumeDenouncement, assumeCorrectState, pkResults, false);
+}
+
+// Linux XP2 RVA 0x2aa8d50
+bool Diplomacy::HasPendingNotificationForAction(GameCore::AI::DiplomaticActions action,
+                                                GameCore::PlayerTypes eTargetPlayer) const {
+    const unsigned int actionHash = Types::GetHash(action);
+    bool pending = HasPendingNotificationForAction(action, GetPlayer().GetID(), eTargetPlayer);
+    if (actionHash == static_cast<unsigned int>(AI::DiplomaticActions::DIPLOACTION_VIEW_DEMAND_TRIBUTE) ||
+        actionHash == static_cast<unsigned int>(AI::DiplomaticActions::DIPLOACTION_VIEW_TRADE)) {
+        if (pending) pending = HasPendingNotificationForAction(action, eTargetPlayer, GetPlayer().GetID());
+    } else if (!pending) {
+        pending = HasPendingNotificationForAction(action, eTargetPlayer, GetPlayer().GetID());
+    }
+    return pending;
+}
+
+// Linux XP2 RVA 0x2aa9280
+void Diplomacy::RemovePendingNotificationsForAction(GameCore::AI::DiplomaticActions action,
+                                                    GameCore::PlayerTypes eOtherPlayer) {
+    RemovePendingNotificationsForAction(action, GetPlayer().GetID(), eOtherPlayer,
+                                         GameCore::Player::NotificationID());
+    RemovePendingNotificationsForAction(action, eOtherPlayer, GetPlayer().GetID(),
+                                         GameCore::Player::NotificationID());
 }
 
 // Linux XP2 RVA 0x2aa9300
@@ -1499,6 +1523,24 @@ void Diplomacy::RecordLastPromiseData(PlayerTypes otherPlayer, PromiseTypes prom
                          eastl::allocator> newPromises;
         newPromises[promiseType].m_TurnMade = turn;
         m_LastPromisesMadeMap.edit()[otherPlayer] = newPromises;
+    }
+}
+
+// Linux XP2 RVA 0x2aa2b20
+void Diplomacy::OnPlayerConnected(GameCore::PlayerTypes player) {
+    if (m_pPlayer->GetID() != player) return;
+    if (!m_pPlayer->IsHuman()) return;
+    m_heldMessages.edit().clear();
+}
+
+// Linux XP2 RVA 0x2aac130
+void Diplomacy::UpdatePromise(GameCore::PlayerTypes otherPlayer, GameCore::PromiseTypes promiseType) {
+    int turnPromiseMade = -1;
+    if (!IsPromiseMade(otherPlayer, promiseType, &turnPromiseMade, nullptr, nullptr)) return;
+
+    const int turnsSinceMade = Context::Globals::GetGame()->GetCurrentGameTurn() - turnPromiseMade;
+    if (turnsSinceMade > GetPromiseComplianceAllowanceTurns(promiseType)) {
+        BreakPromise(otherPlayer, promiseType);
     }
 }
 
