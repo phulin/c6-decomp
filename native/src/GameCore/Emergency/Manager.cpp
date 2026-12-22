@@ -62,8 +62,14 @@
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Interfaces/ILoggingManager1.hpp"
 #include "GameCore/Interfaces/ILogFile1.hpp"
+#include "GameCore/Reporting/Notification/Functions.hpp"
+#include "GameCore/Reporting/Notification/Type.hpp"
+#include "GameCore/Reporting/Value.hpp"
+#include "Data/TypedVariantVectorMap.hpp"
 #include "GameCore/Reporting/Event/Type.hpp"
 #include "GameCore/Player/ComponentID.inl"
+#include "Localization/Functions.hpp"
+#include "Localization/String.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 #include "ASL/StdLib/Sort.inl"
 #include "Platform/Memory.hpp"
@@ -217,6 +223,473 @@ void Manager::GetPendingEmergencies(Manager::EmergencyItemConstReferences & arra
         if (entry.bComplete && (entry.iEndingTurn != GetParent()->GetCurrentGameTurn() - 1 ||
                                 entry.iEndingTurn == entry.iStartingTurn)) continue;
         if (entry.iEndingTurn == -1) arrayToFill.push_back(&entry);
+    }
+}
+
+// Linux XP2 RVA 0x292c470
+void Manager::DoTurn() {
+    if (!Context::Globals::GetContext()->GetCapabilities()->HasCapability(0x370521e0)) return;
+
+    int currentTurn = GetParent()->GetCurrentGameTurn();
+    const auto & kEmergencyDefinitions = Definitions::GetEmergencyAllianceDefinitions();
+    const auto & kEmergencyDefinitionsXP2 = Definitions::GetEmergencyAlliance_XP2Definitions();
+    auto * pLog = Context::Globals::GetLogging()->GetLogFile(0x1303a953);
+
+    EmergencyItemReferences aEmergencies;
+    aEmergencies.reserve(m_Emergencies.size());
+    for (auto & kEmergency : m_Emergencies) aEmergencies.push_back(&kEmergency);
+    m_EmergencySignals.clear();
+
+    for (auto itEmergency = aEmergencies.begin(); itEmergency != aEmergencies.end(); ++itEmergency) {
+        auto & kEmergency = **itEmergency;
+        if (kEmergency.bExpired) continue;
+
+        const auto * pEmergencyDef = kEmergencyDefinitions.At(static_cast<uint>(kEmergency.eEmergencyType));
+        if (!pEmergencyDef) continue;
+        const auto * pEmergencyDefXP2 = kEmergencyDefinitionsXP2.Find(pEmergencyDef->GetEmergencyTypeHash());
+
+        if (kEmergency.iEndingTurn == -1) {
+            if (!pEmergencyDefXP2 || !pEmergencyDefXP2->IsNoCongress()) continue;
+            kEmergency.iEndingTurn = kEmergency.iStartingTurn + 1 +
+                Rules::Economic::Get().AdjustForGameSpeed(
+                    pEmergencyDef->GetDuration(), static_cast<GameSpeed_ScalingTypes>(0xafc894aa));
+        }
+
+        if (kEmergency.iStartingTurn + 1 == currentTurn && !kEmergency.bComplete) {
+            if (kEmergency.GetNumMembers()) {
+                const FailureTypes eFailureReason = ConfirmEmergency(&kEmergency, false);
+                if (eFailureReason == NO_FAILURE) {
+                    ApplyEmergency(&kEmergency);
+                    if (pLog && pLog->IsEnabled())
+                        pLog->Message("%d, %s, STARTED, N/A, %d", GetParent()->GetCurrentGameTurn(),
+                            pEmergencyDef->GetEmergencyType(), kEmergency.eTarget);
+                    continue;
+                }
+
+                Data::TypedVariantVectorMap kDummyValues;
+                Localization::String kMessage;
+                {
+                    Localization::String kLookupResult = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_AVERTED_MESSAGE");
+                    kMessage = kLookupResult;
+                }
+                Localization::String kSummary;
+                switch (eFailureReason) {
+                case CITY_ORIGINAL_OWNER:
+                    {
+                        Localization::String kLookupResult = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_AVERTED_CITY_RETURNED_ORIGINAL");
+                        kSummary = kLookupResult;
+                    }
+                    break;
+                case CITY_PREVIOUS_OWNER:
+                    {
+                        Localization::String kLookupResult = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_AVERTED_CITY_RETURNED_PREVIOUS");
+                        kSummary = kLookupResult;
+                    }
+                    break;
+                case CITY_GIFTED:
+                    {
+                        Localization::String kLookupResult = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_AVERTED_CITY_GIFTED");
+                        kSummary = kLookupResult;
+                    }
+                    break;
+                case CITY_DESTROYED:
+                    {
+                        Localization::String kLookupResult = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_AVERTED_CITY_DESTROYED");
+                        kSummary = kLookupResult;
+                    }
+                    break;
+                case TARGET_DEFEATED:
+                    {
+                        Localization::String kLookupResult = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_AVERTED_TARGET_DEFEATED");
+                        kSummary = kLookupResult;
+                    }
+                    break;
+                default:
+                    break;
+                }
+                kSummary << pEmergencyDef->GetName();
+                kSummary << Context::Globals::GetPlayer(kEmergency.eTarget).GetName();
+                if (eFailureReason != TARGET_DEFEATED)
+                    kSummary << kEmergency.GetStringData(0).c_str();
+
+                for (const PlayerTypes playerId : kEmergency.m_Members) {
+                    const auto * pkPlayer = Player::Manager::GetInstance().GetValidPlayer(playerId);
+                    if (!pkPlayer || !pkPlayer->IsHuman()) continue;
+                    Reporting::Notification::Type kType(0x8c168dfc);
+                    Reporting::Value kTargetValue(0xf06a2af2, static_cast<int>(kEmergency.eTarget));
+                    Reporting::Value kEmergencyValue(0x876d1a64,
+                        static_cast<int>(kEmergency.eEmergencyType));
+                    Reporting::Notification::Send(playerId, kType, kMessage, kSummary,
+                        kTargetValue, kEmergencyValue);
+                }
+                kEmergency.bComplete = true;
+                kEmergency.iEndingTurn = kEmergency.iStartingTurn;
+                if (pLog && pLog->IsEnabled())
+                    pLog->Message("%d, %s, EMERGENCY AVERTED, N/A, %d", GetParent()->GetCurrentGameTurn(),
+                        pEmergencyDef->GetEmergencyType(), kEmergency.eTarget);
+            } else {
+                kEmergency.bComplete = true;
+                kEmergency.iEndingTurn = kEmergency.iStartingTurn;
+                if (pLog && pLog->IsEnabled())
+                    pLog->Message("%d, %s, NO ONE JOINED EMERGENCY, N/A, %d", GetParent()->GetCurrentGameTurn(),
+                        pEmergencyDef->GetEmergencyType(), kEmergency.eTarget);
+            }
+            continue;
+        }
+
+        if (currentTurn >= kEmergency.iEndingTurn + pEmergencyDef->GetLockoutTime()) {
+            kEmergency.bExpired = true;
+            continue;
+        }
+        if (kEmergency.bComplete) continue;
+
+        if (kEmergency.eTarget != static_cast<PlayerTypes>(-1) &&
+                !Context::Globals::GetPlayerManager().IsAlive(kEmergency.eTarget)) {
+            if (pLog && pLog->IsEnabled())
+                pLog->Message("%d, %s, FINISHED BY TARGET DEATH, N/A, %d", GetParent()->GetCurrentGameTurn(),
+                    pEmergencyDef->GetEmergencyType(), kEmergency.eTarget);
+            for (uint i = 0; i < kEmergency.m_Success.size(); ++i) kEmergency.m_Success[i] = true;
+            RemoveEmergency(&kEmergency, true);
+            continue;
+        }
+
+        if (!kEmergency.GetNumMembers()) {
+            if (pLog && pLog->IsEnabled())
+                pLog->Message("%d, %s, FINISHED BY ALL MEMBERS DEAD, N/A, %d", GetParent()->GetCurrentGameTurn(),
+                    pEmergencyDef->GetEmergencyType(), kEmergency.eTarget);
+            RemoveEmergency(&kEmergency, false);
+            continue;
+        }
+
+        if (kEmergency.bForceTargetWin) {
+            if (pLog && pLog->IsEnabled())
+                pLog->Message("%d, %s, FINISHED BY FORCED TARGET WIN, N/A, %d", GetParent()->GetCurrentGameTurn(),
+                    pEmergencyDef->GetEmergencyType(), kEmergency.eTarget);
+            RemoveEmergency(&kEmergency, false);
+            continue;
+        }
+
+        uint i = 0;
+        auto pCityPlot = kEmergency.GetData(Instance::CITY_ID);
+        for (; pCityPlot != kEmergency.GetDataEnd(); ++pCityPlot, ++i) {
+            const auto * pTargetCity = City::CManager::GetCityAt(*pCityPlot);
+            if (!pTargetCity || (pTargetCity->GetOwner() != kEmergency.eTarget &&
+                    pEmergencyDef->GetGoalTriggerHash() != 0x7088855a &&
+                    pEmergencyDef->GetGoalTriggerHash() != 0xda9861cd))
+                kEmergency.m_Success[i] = true;
+        }
+
+        if (kEmergency.IsGoalCompleted()) {
+            if (pLog && pLog->IsEnabled())
+                pLog->Message("%d, %s, FINISHED BY GOAL, N/A, %d", GetParent()->GetCurrentGameTurn(),
+                    pEmergencyDef->GetEmergencyType(), kEmergency.eTarget);
+            RemoveEmergency(&kEmergency, true);
+        } else if (currentTurn == kEmergency.iEndingTurn && !kEmergency.bComplete) {
+            if (pEmergencyDefXP2 && !pEmergencyDefXP2->IsHostile()) {
+                for (uint i = 0; i < kEmergency.m_Success.size(); ++i) kEmergency.m_Success[i] = true;
+                if (pLog && pLog->IsEnabled())
+                    pLog->Message("%d, %s, SCORED ENDED, N/A, %d", GetParent()->GetCurrentGameTurn(),
+                        pEmergencyDef->GetEmergencyType(), kEmergency.eTarget);
+                RemoveEmergency(&kEmergency, true);
+            } else {
+                if (pLog && pLog->IsEnabled())
+                    pLog->Message("%d, %s, TIMED OUT, N/A, %d", GetParent()->GetCurrentGameTurn(),
+                        pEmergencyDef->GetEmergencyType(), kEmergency.eTarget);
+                RemoveEmergency(&kEmergency, false);
+            }
+        }
+    }
+}
+
+// Linux XP2 RVA 0x292d280
+void Manager::ApplyEmergency(Instance * pEmergency) {
+    if (!pEmergency) return;
+    FillEmergency(pEmergency);
+    ApplyBuffs(pEmergency);
+    const auto * const & pDefinition = Definitions::GetEmergencyAllianceDefinitions().At(
+        static_cast<uint>(pEmergency->eEmergencyType));
+    if (!pDefinition) return;
+
+    if (pDefinition->IsRemovesWarState()) ApplyPeace(pEmergency);
+    if (pDefinition->IsWarOnTarget()) ApplyWar(pEmergency);
+    if (pDefinition->IsKillFriendship()) ApplyNotDeclaredFriends(pEmergency);
+    if (pDefinition->IsOpenBorders()) ApplyOpenBorders(pEmergency);
+    if (pDefinition->IsShareVis()) ApplySharedVis(pEmergency);
+    TargetNeedsToLookAtEmergency(pEmergency);
+
+    for (auto * pPlayer : Player::Manager::GetInstance().GetAliveMajors()) {
+        if (!pPlayer->IsHuman()) continue;
+        const PlayerTypes playerId = pPlayer->GetID();
+        if (playerId == pEmergency->GetTarget()) continue;
+        const auto * const & pXP2Definition = Definitions::GetEmergencyAlliance_XP2Definitions().Find(
+            pDefinition->GetEmergencyTypeHash());
+        if (!pXP2Definition || pXP2Definition->IsHostile()) {
+            if (pPlayer->GetDiplomacy().HasMet(pEmergency->GetTarget())) {
+                Localization::String kMessage;
+                {
+                    Localization::String kLookupResult = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_DECLARED_MESSAGE");
+                    kMessage = kLookupResult;
+                }
+                Localization::String kSummary;
+                {
+                    Localization::String kLookupResult = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_DECLARED_SUMMARY");
+                    kSummary = kLookupResult;
+                }
+                kSummary << Player::Manager::GetInstance().GetValidPlayer(pEmergency->GetTarget())->GetName();
+                Reporting::Notification::Type kType(0xb5dc4ce3);
+                Reporting::Value kTargetValue(0xf06a2af2, static_cast<int>(pEmergency->GetTarget()));
+                Reporting::Value kEmergencyValue(0x876d1a64,
+                    static_cast<int>(pEmergency->GetType()));
+                Reporting::Notification::Send(playerId, kType, kMessage, kSummary,
+                    kTargetValue, kEmergencyValue);
+            } else {
+                Data::TypedVariantVectorMap kDummyValues;
+                Localization::String kMessage;
+                {
+                    Localization::String kLookupResult = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_DECLARED_MESSAGE");
+                    kMessage = kLookupResult;
+                }
+                Localization::String kSummary;
+                {
+                    Localization::String kLookupResult = Localization::Lookup(
+                    "LOC_NOTIFICATION_EMERGENCY_DECLARED_UNKNOWN_TARGET_SUMMARY");
+                    kSummary = kLookupResult;
+                }
+                Reporting::Notification::Type kType(0xb5dc4ce3);
+                Reporting::Value kTargetValue(0xf06a2af2, static_cast<int>(pEmergency->GetTarget()));
+                Reporting::Value kEmergencyValue(0x876d1a64,
+                    static_cast<int>(pEmergency->GetType()));
+                Reporting::Notification::Send(playerId, kType, kMessage, kSummary,
+                    kTargetValue, kEmergencyValue);
+            }
+        } else if (pPlayer->GetDiplomacy().HasMet(pEmergency->GetTarget())) {
+            Localization::String kMessage;
+            {
+                Localization::String kLookupResult = Localization::Lookup("LOC_NOTIFICATION_SCORED_COMPETITION_BEGUN_MESSAGE");
+                kMessage = kLookupResult;
+            }
+            Localization::String kSummary;
+            {
+                Localization::String kLookupResult = Localization::Lookup("LOC_NOTIFICATION_REQUEST_FOR_AID_BEGUN_SUMMARY");
+                kSummary = kLookupResult;
+            }
+            kSummary << Player::Manager::GetInstance().GetValidPlayer(pEmergency->GetTarget())->GetName();
+            Reporting::Notification::Type kType(0xf230ce09);
+            Reporting::Value kTargetValue(0xf06a2af2, static_cast<int>(pEmergency->GetTarget()));
+            Reporting::Value kEmergencyValue(0x876d1a64,
+                static_cast<int>(pEmergency->GetType()));
+            Reporting::Notification::Send(playerId, kType, kMessage, kSummary,
+                kTargetValue, kEmergencyValue);
+        } else {
+            Localization::String kMessage;
+            {
+                Localization::String kLookupResult = Localization::Lookup("LOC_NOTIFICATION_SCORED_COMPETITION_BEGUN_MESSAGE");
+                kMessage = kLookupResult;
+            }
+            Localization::String kSummary;
+            {
+                Localization::String kLookupResult = Localization::Lookup("LOC_NOTIFICATION_SCORED_COMPETITION_BEGUN_SUMMARY");
+                kSummary = kLookupResult;
+            }
+            kSummary << pDefinition->GetName();
+            Reporting::Notification::Type kType(0x486ae980);
+            Reporting::Value kTargetValue(0xf06a2af2, static_cast<int>(pEmergency->GetTarget()));
+            Reporting::Value kEmergencyValue(0x876d1a64,
+                static_cast<int>(pEmergency->GetType()));
+            Reporting::Notification::Send(playerId, kType, kMessage, kSummary,
+                kTargetValue, kEmergencyValue);
+        }
+    }
+
+    EditParent()->GetSignals().OnEmergencyStarted.Dispatch(
+        pEmergency->eTarget, pEmergency->eEmergencyType, pEmergency->iStartingTurn);
+    for (const auto eMember : pEmergency->m_Members) {
+        auto * pMember = Player::Manager::GetInstance().EditValidPlayer(eMember);
+        if (!pMember) continue;
+        if (pMember->IsHuman()) {
+            EmergencySignal signal(eMember, pEmergency,
+                static_cast<Events::EventTypes>(0x5a1081ff));
+            m_EmergencySignals.push_front(signal);
+        }
+        pMember->EditStats().ChangeEmergenciesJoined(1);
+    }
+    const auto * pTarget = Player::Manager::GetInstance().GetValidPlayer(pEmergency->GetTarget());
+    if (pTarget && pTarget->IsHuman()) {
+        EmergencySignal signal(pEmergency->GetTarget(), pEmergency,
+            static_cast<Events::EventTypes>(0x5a1081ff));
+        m_EmergencySignals.push_front(signal);
+    }
+}
+
+// Linux XP2 RVA 0x292db40
+void Manager::RemoveEmergency(Instance * pEmergency, bool bSuccess) {
+    if (!pEmergency) return;
+    RemoveBuffs(pEmergency);
+    ApplyRewards(pEmergency, bSuccess);
+    const auto * const & pDefinition = Definitions::GetEmergencyAllianceDefinitions().At(
+        static_cast<uint>(pEmergency->eEmergencyType));
+    if (!pDefinition) return;
+
+    if (pDefinition->IsOpenBorders()) RemoveOpenBorders(pEmergency);
+    if (pDefinition->IsShareVis()) RemoveSharedVis(pEmergency);
+    MembersNeedToLookAtEmergency(pEmergency);
+    TargetNeedsToLookAtEmergency(pEmergency);
+
+    for (auto * pPlayer : Player::Manager::GetInstance().GetAliveMajors()) {
+        if (!pPlayer->IsHuman()) continue;
+        const auto * pEmergencyDefXP2 = Definitions::GetEmergencyAlliance_XP2Definitions().Find(
+            pDefinition->GetEmergencyTypeHash());
+        if (pEmergencyDefXP2 && !pEmergencyDefXP2->IsHostile()) {
+            Localization::String kMessage;
+            {
+                Localization::String kLookupResult = Localization::Lookup("LOC_NOTIFICATION_SCORED_COMPETITION_OVER_MESSAGE");
+                kMessage = kLookupResult;
+            }
+            Localization::String kSummary;
+            {
+                Localization::String kLookupResult = Localization::Lookup("LOC_NOTIFICATION_SCORED_COMPETITION_OVER_SUMMARY");
+                kSummary = kLookupResult;
+            }
+            kSummary << pDefinition->GetName();
+            Reporting::Notification::Type kType(0x61a7540c);
+            Reporting::Value kTargetValue(0xf06a2af2, static_cast<int>(pEmergency->GetTarget()));
+            Reporting::Value kEmergencyValue(0x876d1a64, static_cast<int>(pEmergency->GetType()));
+            Reporting::Notification::Send(pPlayer->GetID(), kType, kMessage, kSummary,
+                kTargetValue, kEmergencyValue);
+        } else {
+            const PlayerTypes playerId = pPlayer->GetID();
+            if (playerId == pEmergency->GetTarget()) {
+                if (bSuccess) {
+                    Data::TypedVariantVectorMap kDummyValues;
+                    Localization::String kMessage;
+                    {
+                        Localization::String kLookupResult = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_SUCCEEDED_MESSAGE");
+                        kMessage = kLookupResult;
+                    }
+                    Localization::String kSummary;
+                    {
+                        Localization::String kLookupResult = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_SUCCEEDED_TARGET_SUMMARY");
+                        kSummary = kLookupResult;
+                    }
+                    Reporting::Notification::Type kType(0x488e63f4);
+                    Reporting::Value kTargetValue(0xf06a2af2, static_cast<int>(pEmergency->GetTarget()));
+                    Reporting::Value kEmergencyValue(0x876d1a64, static_cast<int>(pEmergency->GetType()));
+                    Reporting::Notification::Send(playerId, kType, kMessage, kSummary,
+                        kTargetValue, kEmergencyValue);
+                } else {
+                    Data::TypedVariantVectorMap kDummyValues;
+                    Localization::String kMessage;
+                    {
+                        Localization::String kLookupResult = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_FAILED_MESSAGE");
+                        kMessage = kLookupResult;
+                    }
+                    Localization::String kSummary;
+                    {
+                        Localization::String kLookupResult = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_FAILED_TARGET_SUMMARY");
+                        kSummary = kLookupResult;
+                    }
+                    Reporting::Notification::Type kType(0x9568b110);
+                    Reporting::Value kTargetValue(0xf06a2af2, static_cast<int>(pEmergency->GetTarget()));
+                    Reporting::Value kEmergencyValue(0x876d1a64, static_cast<int>(pEmergency->GetType()));
+                    Reporting::Notification::Send(playerId, kType, kMessage, kSummary,
+                        kTargetValue, kEmergencyValue);
+                }
+            } else {
+                const bool bHasMetTarget = pPlayer->GetDiplomacy().HasMet(pEmergency->GetTarget());
+                if (bSuccess) {
+                    if (bHasMetTarget) {
+                        Data::TypedVariantVectorMap kDummyValues;
+                        Localization::String kMessage;
+                        {
+                            Localization::String kLookupResult = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_SUCCEEDED_MESSAGE");
+                            kMessage = kLookupResult;
+                        }
+                        Localization::String kSummary;
+                        {
+                            Localization::String kLookupResult = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_SUCCEEDED_SUMMARY");
+                            kSummary = kLookupResult;
+                        }
+                        kSummary << Player::Manager::GetInstance().GetValidPlayer(pEmergency->GetTarget())->GetName();
+                        Reporting::Notification::Type kType(0x2ddcd4d1);
+                        Reporting::Value kTargetValue(0xf06a2af2, static_cast<int>(pEmergency->GetTarget()));
+                        Reporting::Value kEmergencyValue(0x876d1a64, static_cast<int>(pEmergency->GetType()));
+                        Reporting::Notification::Send(playerId, kType, kMessage, kSummary,
+                            kTargetValue, kEmergencyValue);
+                    } else {
+                        Data::TypedVariantVectorMap kDummyValues;
+                        Localization::String kMessage;
+                        {
+                            Localization::String kLookupResult = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_SUCCEEDED_MESSAGE");
+                            kMessage = kLookupResult;
+                        }
+                        Localization::String kSummary;
+                        {
+                            Localization::String kLookupResult = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_SUCCEEDED_UNKNOWN_TARGET_SUMMARY");
+                            kSummary = kLookupResult;
+                        }
+                        Reporting::Notification::Type kType(0x2ddcd4d1);
+                        Reporting::Value kTargetValue(0xf06a2af2, static_cast<int>(pEmergency->GetTarget()));
+                        Reporting::Value kEmergencyValue(0x876d1a64, static_cast<int>(pEmergency->GetType()));
+                        Reporting::Notification::Send(playerId, kType, kMessage, kSummary,
+                            kTargetValue, kEmergencyValue);
+                    }
+                } else if (bHasMetTarget) {
+                    Data::TypedVariantVectorMap kDummyValues;
+                    Localization::String kMessage;
+                    {
+                        Localization::String kLookupResult = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_FAILED_MESSAGE");
+                        kMessage = kLookupResult;
+                    }
+                    Localization::String kSummary;
+                    {
+                        Localization::String kLookupResult = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_FAILED_SUMMARY");
+                        kSummary = kLookupResult;
+                    }
+                    kSummary << Player::Manager::GetInstance().GetValidPlayer(pEmergency->GetTarget())->GetName();
+                    Reporting::Notification::Type kType(0x72845674);
+                    Reporting::Value kTargetValue(0xf06a2af2, static_cast<int>(pEmergency->GetTarget()));
+                    Reporting::Value kEmergencyValue(0x876d1a64, static_cast<int>(pEmergency->GetType()));
+                    Reporting::Notification::Send(playerId, kType, kMessage, kSummary,
+                        kTargetValue, kEmergencyValue);
+                } else {
+                    Data::TypedVariantVectorMap kDummyValues;
+                    Localization::String kMessage;
+                    {
+                        Localization::String kLookupResult = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_FAILED_MESSAGE");
+                        kMessage = kLookupResult;
+                    }
+                    Localization::String kSummary;
+                    {
+                        Localization::String kLookupResult = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_FAILED_UNKNOWN_TARGET_SUMMARY");
+                        kSummary = kLookupResult;
+                    }
+                    Reporting::Notification::Type kType(0x72845674);
+                    Reporting::Value kTargetValue(0xf06a2af2, static_cast<int>(pEmergency->GetTarget()));
+                    Reporting::Value kEmergencyValue(0x876d1a64, static_cast<int>(pEmergency->GetType()));
+                    Reporting::Notification::Send(playerId, kType, kMessage, kSummary,
+                        kTargetValue, kEmergencyValue);
+                }
+            }
+        }
+    }
+
+    pEmergency->bComplete = true;
+    pEmergency->iEndingTurn = GetParent()->GetCurrentGameTurn() - 1;
+    EditParent()->GetSignals().OnEmergencyEnded.Dispatch(
+        pEmergency->eTarget, pEmergency->eEmergencyType, pEmergency->iStartingTurn);
+    for (const auto eMember : pEmergency->m_Members) {
+        const auto * pMember = Player::Manager::GetInstance().GetValidPlayer(eMember);
+        if (pMember && pMember->IsHuman()) {
+            EmergencySignal signal(eMember, pEmergency,
+                static_cast<Events::EventTypes>(0x697de853));
+            m_EmergencySignals.push_front(signal);
+        }
+    }
+    const auto * pTarget = Player::Manager::GetInstance().GetValidPlayer(pEmergency->GetTarget());
+    if (pTarget && pTarget->IsHuman()) {
+        EmergencySignal signal(pEmergency->GetTarget(), pEmergency,
+            static_cast<Events::EventTypes>(0xe0e14d36));
+        m_EmergencySignals.push_front(signal);
     }
 }
 
@@ -445,90 +918,90 @@ void Manager::Initialize(GameCore::Game::IInstance * pkParent) {
         switch (kEmergency->GetTriggerHash()) {
         case 0x61a4d669:
             m_handles[i] = EditParent()->GetSignals().OnCityOccupied.Subscribe(
-                [this, kEmergency](PlayerTypes previousOwner, const City::Instance * city) {
+                [kEmergency, this](PlayerTypes previousOwner, const City::Instance * city) {
                     CheckMilitaryAllianceStart(previousOwner, city->GetOwner(), city, kEmergency);
                 });
             break;
         case 0xa4fb4f0f:
             m_handles[i] = EditParent()->GetSignals().OnCityBuilt.Subscribe(
-                [this, kEmergency](City::Instance * city, bool copiedCity) {
+                [kEmergency, this](City::Instance * city, bool copiedCity) {
                     CheckSettlementAllianceStart(city, copiedCity, kEmergency);
                 });
             break;
         case 0x193aa34e:
             m_handles[i] = EditParent()->GetSignals().OnCityConquered.Subscribe(
-                [this, kEmergency](PlayerTypes previousOwner, const City::Instance * city) {
+                [kEmergency, this](PlayerTypes previousOwner, const City::Instance * city) {
                     CheckCityStateStart(previousOwner, city, kEmergency);
                 });
             break;
         case 0x7088855a:
             m_handles[i] = EditParent()->GetSignals().OnCityChangesReligion.Subscribe(
-                [this, kEmergency](City::Instance * city, ReligionTypes oldReligion, ReligionTypes newReligion) {
+                [kEmergency, this](City::Instance * city, ReligionTypes oldReligion, ReligionTypes newReligion) {
                     CheckReligiousStart(city, oldReligion, newReligion, kEmergency);
                 });
             break;
         case 0x48ed2676:
             m_handles[i] = EditParent()->GetSignals().OnSpyDetected.Subscribe(
-                [this, kEmergency](const Player::Instance * target, const Player::Instance * defender) {
+                [kEmergency, this](const Player::Instance * target, const Player::Instance * defender) {
                     CheckSpyingStart(target, defender, kEmergency);
                 });
             break;
         case 0xf4a7407b:
             m_handles[i] = EditParent()->GetSignals().OnNuclearWeaponDetonated.Subscribe(
-                [this, kEmergency](const Player::Instance * target, const PlotCoord & plot, WMDTypes) {
+                [kEmergency, this](const Player::Instance * target, const PlotCoord & plot, WMDTypes) {
                     CheckNuclearStart(target, plot, kEmergency);
                 });
             break;
         case 0x6134199e:
             m_handles[i] = EditParent()->GetSignals().OnWarDeclared.Subscribe(
-                [this, kEmergency](Player::Instance * attacker, Player::Instance * defender, WarTypes war, bool) {
+                [kEmergency, this](Player::Instance * attacker, Player::Instance * defender, WarTypes war, bool) {
                     CheckBackstabStart(attacker, defender, kEmergency, war);
                 });
             break;
         case 0x63e0b202:
             m_handles[i] = EditParent()->GetSignals().OnPlayerHitByRandomEvent.Subscribe(
-                [this, kEmergency](RandomEventTypes, PlayerTypes player, uint tiles, uint population, uint units) {
+                [kEmergency, this](RandomEventTypes, PlayerTypes player, uint tiles, uint population, uint units) {
                     CheckAidRequestStart(player, tiles, population, units, kEmergency);
                 });
             break;
         case 0xb8f3b387:
             m_handles[i] = EditParent()->GetSignals().OnWorldCongressNormalStageThisPhase.Subscribe(
-                [this, kEmergency](GameCore::Congress::Manager &) { CheckInjectionStart(kEmergency); });
+                [kEmergency, this](GameCore::Congress::Manager &) { CheckInjectionStart(kEmergency); });
             break;
         case 0x4822d7a8:
             m_handles[i] = EditParent()->GetSignals().OnWarDeclared.Subscribe(
-                [this, kEmergency](Player::Instance * attacker, Player::Instance * defender, WarTypes war, bool) {
+                [kEmergency, this](Player::Instance * attacker, Player::Instance * defender, WarTypes war, bool) {
                     CheckMilitaryAidStart(attacker, defender, kEmergency, war);
                 });
             break;
         case 0x9a428a94:
             m_handles[i] = EditParent()->GetSignals().OnGameTurnStarted.Subscribe(
-                [this, kEmergency](uint) { CheckInjectionStart(kEmergency); });
+                [kEmergency, this](uint) { CheckInjectionStart(kEmergency); });
             break;
         }
 
         switch (kEmergency->GetGoalTriggerHash()) {
         case 0x61a4d669:
             m_handles[i + 1] = EditParent()->GetSignals().OnCityOccupied.Subscribe(
-                [this, kEmergency](PlayerTypes previousOwner, const City::Instance * city) {
+                [kEmergency, this](PlayerTypes previousOwner, const City::Instance * city) {
                     CheckMilitaryAllianceGoal(previousOwner, city, kEmergency);
                 });
             break;
         case 0xbbceab76:
             m_handles[i + 1] = EditParent()->GetSignals().OnCityLiberated.Subscribe(
-                [this, kEmergency](PlayerTypes, const City::Instance * city) {
+                [kEmergency, this](PlayerTypes, const City::Instance * city) {
                     CheckCityStateGoal(city, kEmergency);
                 });
             break;
         case 0x7088855a:
             m_handles[i + 1] = EditParent()->GetSignals().OnCityChangesReligion.Subscribe(
-                [this, kEmergency](City::Instance * city, ReligionTypes oldReligion, ReligionTypes newReligion) {
+                [kEmergency, this](City::Instance * city, ReligionTypes oldReligion, ReligionTypes newReligion) {
                     CheckReligiousGoal(city, oldReligion, newReligion, kEmergency);
                 });
             break;
         case 0xda9861cd:
             m_handles[i + 1] = EditParent()->GetSignals().OnGameTurnStarted.Subscribe(
-                [this, kEmergency](uint turn) { CheckNewReligiousGoal(kEmergency, turn); });
+                [kEmergency, this](uint turn) { CheckNewReligiousGoal(kEmergency, turn); });
             break;
         }
     }
@@ -549,82 +1022,82 @@ void Manager::AttachScoreListeners() {
     for (auto pDef : kEmergencyScoreSourceDefinitions) {
         if (pDef->GetFromProject()) {
             m_scoreHandles.push_back(EditParent()->GetSignals().OnProjectAdvancedInCity.Subscribe(
-                [this, pDef](City::Instance * city, ProjectTypes project) {
+                [pDef, this](City::Instance * city, ProjectTypes project) {
                     ScoreOnProjectComplete(city, project, pDef);
                 }));
         }
         if (pDef->IsMilitaryInEnemyTerritory()) {
             m_scoreHandles.push_back(EditParent()->GetSignals().OnGameTurnStarted.Subscribe(
-                [this, pDef](uint) { ScoreOnMilitaryInEnemyTerritory(pDef); }));
+                [pDef, this](uint) { ScoreOnMilitaryInEnemyTerritory(pDef); }));
         }
         if (pDef->IsReligiousUnitsInEnemyTerritory()) {
             m_scoreHandles.push_back(EditParent()->GetSignals().OnGameTurnStarted.Subscribe(
-                [this, pDef](uint) { ScoreOnReligionInEnemyTerritory(pDef); }));
+                [pDef, this](uint) { ScoreOnReligionInEnemyTerritory(pDef); }));
         }
         if (pDef->IsFromGold()) {
             m_scoreHandles.push_back(EditParent()->GetSignals().OnDealEnacted.Subscribe(
-                [this, pDef](PlayerTypes sender, PlayerTypes target, const Diplomacy::Deal::Instance & deal) {
+                [pDef, this](PlayerTypes sender, PlayerTypes target, const Diplomacy::Deal::Instance & deal) {
                     ScoreOnGoldPerTurn(sender, target, deal, pDef);
                 }));
             m_scoreHandles.push_back(EditParent()->GetSignals().OnDealEnacted.Subscribe(
-                [this, pDef](PlayerTypes sender, PlayerTypes target, const Diplomacy::Deal::Instance & deal) {
+                [pDef, this](PlayerTypes sender, PlayerTypes target, const Diplomacy::Deal::Instance & deal) {
                     ScoreOnGoldFromDeal(sender, target, deal, pDef);
                 }));
             m_scoreHandles.push_back(EditParent()->GetSignals().OnDealItemReneged.Subscribe(
-                [this, pDef](PlayerTypes sender, PlayerTypes target, const Diplomacy::Deal::Item::Instance & item) {
+                [pDef, this](PlayerTypes sender, PlayerTypes target, const Diplomacy::Deal::Item::Instance & item) {
                     ScoreOnGoldPerTurnReneged(sender, target, item, pDef);
                 }));
         }
         if (pDef->IsKilledEnemyUnit()) {
             m_scoreHandles.push_back(EditParent()->GetSignals().OnCombatOccurred.Subscribe(
-                [this, pDef](const Combat::Results & result) { ScoreOnKilledEnemy(result, pDef); }));
+                [pDef, this](const Combat::Results & result) { ScoreOnKilledEnemy(result, pDef); }));
         }
         if (pDef->IsAttackedEnemyCity()) {
             m_scoreHandles.push_back(EditParent()->GetSignals().OnCombatOccurred.Subscribe(
-                [this, pDef](const Combat::Results & result) { ScoreOnAttackedEnemyCity(result, pDef); }));
+                [pDef, this](const Combat::Results & result) { ScoreOnAttackedEnemyCity(result, pDef); }));
         }
         if (pDef->IsReligionAttackedEnemy()) {
             m_scoreHandles.push_back(EditParent()->GetSignals().OnCombatOccurred.Subscribe(
-                [this, pDef](const Combat::Results & result) { ScoreOnReligionAttack(result, pDef); }));
+                [pDef, this](const Combat::Results & result) { ScoreOnReligionAttack(result, pDef); }));
         }
         if (pDef->IsFromFavor()) {
             m_scoreHandles.push_back(EditParent()->GetSignals().OnGameTurnStarted.Subscribe(
-                [this, pDef](uint) { ScoreOnFavorPerTurn(pDef); }));
+                [pDef, this](uint) { ScoreOnFavorPerTurn(pDef); }));
         }
         if (pDef->IsFromCO2Footprint()) {
             m_scoreHandles.push_back(EditParent()->GetSignals().OnGameTurnStarted.Subscribe(
-                [this, pDef](uint) { ScoreOnCO2PerTurn(pDef); }));
+                [pDef, this](uint) { ScoreOnCO2PerTurn(pDef); }));
         }
         if (pDef->GetFromGreatPerson()) {
             m_scoreHandles.push_back(EditParent()->GetSignals().OnGreatPersonPointsChanged.Subscribe(
-                [this, pDef](Player::Instance * player, GreatPersonClassTypes greatPerson,
+                [pDef, this](Player::Instance * player, GreatPersonClassTypes greatPerson,
                              FixedPointT<8>, FixedPointT<8> change) {
                     ScoreOnGreatPersonPoints(player, greatPerson, change.AsInt(), pDef);
                 }));
         }
         if (pDef->GetFromBuilding()) {
             m_scoreHandles.push_back(EditParent()->GetSignals().OnGameTurnStarted.Subscribe(
-                [this, pDef](uint) { ScoreFromBuilding(pDef); }));
+                [pDef, this](uint) { ScoreFromBuilding(pDef); }));
         }
         if (pDef->GetFromDistrict()) {
             m_scoreHandles.push_back(EditParent()->GetSignals().OnGameTurnStarted.Subscribe(
-                [this, pDef](uint) { ScoreFromDistrict(pDef); }));
+                [pDef, this](uint) { ScoreFromDistrict(pDef); }));
         }
         if (pDef->IsReligiousInEnemyTerritory()) {
             m_scoreHandles.push_back(EditParent()->GetSignals().OnGameTurnStarted.Subscribe(
-                [this, pDef](uint) { ScoreOnReligionInEnemyTerritory(pDef); }));
+                [pDef, this](uint) { ScoreOnReligionInEnemyTerritory(pDef); }));
         }
         if (pDef->IsFromAtWar()) {
             m_scoreHandles.push_back(EditParent()->GetSignals().OnGameTurnStarted.Subscribe(
-                [this, pDef](uint) { ScoreOnAtWarPerTurn(pDef); }));
+                [pDef, this](uint) { ScoreOnAtWarPerTurn(pDef); }));
         }
         if (pDef->IsFromBadCO2Footprint()) {
             m_scoreHandles.push_back(EditParent()->GetSignals().OnGameTurnStarted.Subscribe(
-                [this, pDef](uint) { ScoreOnBadCO2PerTurn(pDef); }));
+                [pDef, this](uint) { ScoreOnBadCO2PerTurn(pDef); }));
         }
         if (pDef->IsFromSacrificedUnitStrength()) {
             m_scoreHandles.push_back(EditParent()->GetSignals().OnUnitSacrificed.Subscribe(
-                [this, pDef](const Unit::Instance * unit, const Unit::Instance *) {
+                [pDef, this](const Unit::Instance * unit, const Unit::Instance *) {
                     ScoreOnSacrificedUnit(unit, pDef);
                 }));
         }
@@ -1351,8 +1824,10 @@ void Manager::ScoreOnGoldPerTurnReneged(PlayerTypes eSender, PlayerTypes eTarget
     }
     turnsRemaining = std::min(turnsRemaining, dealItem.GetDuration());
     const int amount = dealItem.GetAmount();
+    const int scoreAmount = kScoreSource->GetScoreAmount();
+    turnsRemaining = -turnsRemaining;
     ChangePlayerScore(eSender, eTarget, emergencyType,
-        -turnsRemaining * kScoreSource->GetScoreAmount() * amount);
+        turnsRemaining * scoreAmount * amount);
 }
 
 // Linux XP2 RVA 0x2932b20
@@ -1387,8 +1862,8 @@ void Manager::ScoreOnFavorPerTurn(const Definition::EmergencyScoreSourceReferenc
 // Linux XP2 RVA 0x2932ce0
 void Manager::ScoreOnCO2PerTurn(const Definition::EmergencyScoreSourceReference & kScoreSource) {
     for (auto * pkPlayer : Player::Manager::GetInstance().GetAliveMajors()) {
-        int iDelta = Game::Climate::Manager::Get().GetPlayerThisTurnCO2(pkPlayer->GetID()) -
-            Game::Climate::Manager::Get().GetPlayerLastTurnCO2(pkPlayer->GetID());
+        int iDelta = Game::Climate::Manager::Get().GetPlayerThisTurnCO2(pkPlayer->GetID());
+        iDelta -= Game::Climate::Manager::Get().GetPlayerLastTurnCO2(pkPlayer->GetID());
         int iWorstScoreLastTurn = Game::Climate::Manager::Get().GetLastTurnWorstCO2();
         iWorstScoreLastTurn -= iDelta;
         if (iWorstScoreLastTurn <= 0) continue;
