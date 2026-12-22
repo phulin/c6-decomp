@@ -1,14 +1,26 @@
 #include "GameCore/Diplomacy/Deal/Item/Captive.hpp"
 #include "Data/TypedVariant.hpp"
-#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
-#include "GameCore/Diplomacy/Deal/Item/Agreements.hpp"
-#include "GameCore/Messages/DiplomacyDeal.hpp"
+#include "GameCore/Lua/API.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/CapturedSpy.hpp"
+#include "GameCore/Player/Espionage.hpp"
 #include "GameCore/Player/Instance.hpp"
-#include "GameCore/Unit/Operations/MakeTradeRoute.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/NameManager.hpp"
+#include "GameCore/Player/OffMapSpy.hpp"
+#include "GameCore/Reporting/Functions.hpp"
+#include "Localization/Functions.hpp"
+#include "Platform/Memory.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 #include "lua_State.hpp"
+#include <memory>
+
+namespace GameCore::Diplomacy::Deal::Item {
+const int CurrentVersion = 2;
+}
 
 // Linux XP2 RVA 0x2c6e4e0
 bool GameCore::Diplomacy::Deal::Item::Captive::HasPossibleValues() const {
@@ -27,8 +39,140 @@ bool GameCore::Diplomacy::Deal::Item::Captive::HasPossibleAmounts() const {
 
 namespace GameCore::Diplomacy::Deal::Item {
 
+// Linux XP2 RVA 0x2c6dc50
+// Linux XP2 RVA 0x2c6dc60
+Captive::~Captive() = default;
+
+// Linux XP2 RVA 0x2c6dc90
+void Captive::Enact(uint dealId) {
+    Instance::Enact(dealId);
+    if (!Player::Manager::GetInstance().IsAlive(m_eFromPlayer) ||
+        !Player::Manager::GetInstance().IsAlive(m_eToPlayer) ||
+        GetCapturedSpyIndex() == -1) return;
+
+    auto& from = Player::Manager::GetInstance().GetPlayer(m_eFromPlayer);
+    auto& to = Player::Manager::GetInstance().GetPlayer(m_eToPlayer);
+    const auto* spy = from.GetEspionage().GetCapturedSpy(m_eToPlayer, GetCapturedSpyIndex());
+    auto* capital = to.GetCities().GetCapitalCity();
+    if (!spy || !capital) return;
+
+    Player::OffMapSpy returning;
+    returning.m_eUnitTypeHash = spy->m_eUnitTypeHash;
+    returning.m_ePromotions = spy->m_ePromotions;
+    returning.m_iLevel = spy->m_iLevel;
+    returning.m_iNameIndex = spy->m_iNameIndex;
+    returning.m_kReturnLocation = capital->GetLocation();
+    returning.m_aiController = static_cast<uint>(-1);
+    to.EditEspionage().AddReturningSpy(&returning);
+    to.EditEspionage().RemoveOffMapSpy(&returning);
+    from.EditEspionage().RemoveCapturedSpy(m_eToPlayer, spy->m_iNameIndex);
+    SetCapturedSpyIndex(-1);
+}
+
+// Linux XP2 RVA 0x2c6de20
+GameCore::Diplomacy::Deal::ValidationResult Captive::IsValid(
+    const GameCore::Diplomacy::Deal::Instance* deal,
+    GameCore::Diplomacy::Deal::ResultsType* results) const {
+    if (Instance::IsValid(deal, results) == ValidationResult::VALID) {
+        const auto& spies = Player::Manager::GetInstance()
+                                .GetPlayer(m_eFromPlayer)
+                                .GetEspionage()
+                                .GetCapturedSpies();
+        for (const auto spy : spies) {
+            if (spy.m_iNameIndex == GetCapturedSpyIndex() &&
+                spy.m_eOwningPlayer == m_eToPlayer) {
+                return ValidationResult::VALID;
+            }
+        }
+    }
+    const auto message = Localization::Lookup("LOC_DEAL_SPY_NOT_FOUND");
+    if (results) {
+        Reporting::AddString(*results, 0x87150719u, message);
+    }
+    return ValidationResult::INVALID;
+}
+
+// Linux XP2 RVA 0x2c6dfe0
+void Captive::Read(Serialization::IStream& stream) {
+    Instance::Read(stream);
+    int version;
+    stream >> version;
+    if (version == 1 && Player::Manager::GetInstance().IsValid(m_eFromPlayer)) {
+        const auto* spy = Player::Manager::GetInstance()
+                              .GetPlayer(m_eFromPlayer)
+                              .GetEspionage()
+                              .GetNthCapturedSpy(GetCapturedSpyIndex());
+        SetCapturedSpyIndex(spy ? spy->m_iNameIndex : -1);
+    }
+}
+
+// Linux XP2 RVA 0x2c6e070
+void Captive::Write(Serialization::OStream& stream) {
+    Instance::Write(stream);
+    stream << CurrentVersion;
+}
+
+// Linux XP2 RVA 0x2c6e090
+Captive* Captive::Create() {
+    return new (Platform::GetMemBlockType(),
+                "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/DiplomacyDeals/Deal_Item_Captive.cpp",
+                180, 51, 0)
+        Captive();
+}
+
+// Linux XP2 RVA 0x2c6e100
+void Captive::CreatePossible(
+    const GameCore::Diplomacy::Deal::Instance*, GameCore::PlayerTypes fromPlayer,
+    GameCore::PlayerTypes toPlayer, uint, GameCore::Diplomacy::Deal::ItemArray& items) {
+    if (!Player::Manager::GetInstance().IsAlive(fromPlayer) ||
+        !Player::Manager::GetInstance().IsAlive(toPlayer)) return;
+
+    const auto& player = Player::Manager::GetInstance().GetPlayer(fromPlayer);
+    const auto& spies = player.GetEspionage().GetCapturedSpies();
+    for (const auto spy : spies) {
+        if (spy.m_eOwningPlayer != toPlayer) continue;
+        Captive* item = Create();
+        item->SetPlayers(fromPlayer, toPlayer);
+        item->SetCapturedSpyIndex(spy.m_iNameIndex);
+        std::unique_ptr<Instance> owned(item);
+        items.push_back(std::move(owned));
+    }
+}
+
+// Linux XP2 RVA 0x2c6e250
+void Captive::SetPossibleTableItems(lua_State* L, GameCore::PlayerTypes player) {
+    Instance::SetPossibleTableItems(L, player);
+    lua_pushinteger(L, GetCapturedSpyIndex());
+    lua_setfield(L, -2, "ForType");
+
+    if (Player::Manager::GetInstance().IsValid(m_eFromPlayer)) {
+        auto& from = Player::Manager::GetInstance().GetPlayer(m_eFromPlayer);
+        const auto* spy = from.GetEspionage().GetCapturedSpy(m_eToPlayer, GetCapturedSpyIndex());
+        if (spy && spy->m_iNameIndex != -1) {
+            const int nameIndex = spy->m_iNameIndex;
+            const char* name = Player::Manager::GetInstance()
+                                   .GetPlayer(m_eToPlayer)
+                                   .GetNameManager()
+                                   .GetCitizenNameFromIndex(nameIndex);
+            lua_pushstring(L, name);
+        } else {
+            lua_pushnil(L);
+        }
+    } else {
+        lua_pushnil(L);
+    }
+    lua_setfield(L, -2, "ForTypeName");
+}
+
+// Linux XP2 RVA 0x2c6e350
+void Captive::SetValueType(const Instance::ValueType& value) {
+    const uint subtype = GetSubType();
+    const uint valueType = TranslateValueType(subtype, static_cast<int>(value));
+    m_kParameters.SetVariant(0x234988cfu, static_cast<int>(valueType));
+}
+
 // Linux XP2 RVA 0x2c6dfd0
-bool Captive::IsMutuallyExclusiveWith(const GameCore::Diplomacy::Deal::Item::Instance & other) const { return IsEquivalent(other); }
+bool Captive::IsMutuallyExclusiveWith(const GameCore::Diplomacy::Deal::Item::Instance& other) const { return IsEquivalent(other); }
 
 // Linux XP2 RVA 0x2c6dbf0
 void Captive::SetCapturedSpyIndex(int index) {
