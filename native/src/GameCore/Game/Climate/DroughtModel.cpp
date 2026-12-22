@@ -99,11 +99,6 @@ int DroughtModel::GetPreviousDroughtDistanceFromPlot(int iPlotIndex) const {
     return ClimateData::GetPreviousDroughtDistanceFromPlot(iPlotIndex);
 }
 
-// Linux XP2 RVA 0x2974c10
-bool DroughtModel::IsDroughtRevealed(const GameCore::Game::Climate::Drought & kDrought, GameCore::PlayerTypes ePlayer) const {
-    return ClimateData::IsDroughtRevealed(kDrought, ePlayer);
-}
-
 } // namespace GameCore::Game::Climate
 
 namespace GameCore::Game::Climate {
