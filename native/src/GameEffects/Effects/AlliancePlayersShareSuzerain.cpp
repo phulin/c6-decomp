@@ -7,6 +7,9 @@
 
 namespace GameEffects::Effects {
 
+// Linux XP2 RVA 0x259a430
+AlliancePlayersShareSuzerain::AlliancePlayersShareSuzerain() = default;
+
 // Linux XP2 RVA 0x23aabf0
 const char * AlliancePlayersShareSuzerain::GetTypeName() { return "EFFECT_ALLIANCE_SHARE_SUZERAIN"; }
 
