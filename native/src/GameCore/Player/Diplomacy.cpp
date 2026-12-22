@@ -2628,6 +2628,44 @@ void Diplomacy::RecordLastPromiseData(PlayerTypes otherPlayer, PromiseTypes prom
     }
 }
 
+// Linux XP2 RVA 0x2aa2c70
+void Diplomacy::DoTurn() {
+    m_blackboard.edit().Update();
+    DoWarWearinessDecay();
+    ApplyWarWeariness();
+
+    const int currentTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+    const int expiredDenounceTurn = currentTurn - Rules::Economic::Get().AdjustForGameSpeed(
+        Context::Globals::GetParameters()->DIPLOMACY_DENOUNCE_TIME_LIMIT(),
+        GameSpeed_ScalingTypes::SCALING_HALF);
+    if (expiredDenounceTurn > 0) {
+        for (Instance* const& player : Manager::GetInstance().GetAliveMajors()) {
+            int& turn = m_iDenounced.edit()[static_cast<size_t>(player->GetID())];
+            if (turn < 0 || turn >= expiredDenounceTurn) continue;
+            turn = -1;
+            Context::Globals::GetGame()->GetSignals().OnDenounceEnded.Dispatch(
+                m_pPlayer.edit(), player);
+        }
+    }
+
+    if (m_heldMessages.get().size() != 0) {
+        ::Types::Vector<MessageData, ::Types::LinearAlloc::Default<1, 0>> copiedList(
+            m_heldMessages.get());
+        m_heldMessages.edit().clear();
+        for (const MessageData& message : copiedList) {
+            if (message.m_isKudo) {
+                SendKudoTo(message.m_recipient, message.m_messageHash,
+                           message.m_isHiddenAgenda);
+            } else {
+                SendWarningTo(message.m_recipient, message.m_messageHash,
+                              message.m_isHiddenAgenda);
+            }
+        }
+    }
+
+    UpdateAvailableCasusBelli();
+}
+
 // Linux XP2 RVA 0x2aa2b20
 void Diplomacy::OnPlayerConnected(GameCore::PlayerTypes player) {
     if (m_pPlayer->GetID() != player) return;
