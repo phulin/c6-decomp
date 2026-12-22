@@ -853,6 +853,9 @@ void Manager::AwardPostCombatEffects(const Results& kResults) {
                 const auto& aPostCombatYields =
                     pkCombat->GetPostCombatYields(pkVictor->GetOwner());
                 for (const auto& postCombatYield : aPostCombatYields) {
+                    const YieldTypes eYield = postCombatYield.m_eYield;
+                    const int iPercentOfStrength =
+                        postCombatYield.m_iPercentDefeatedStrength;
                     int iStrength = iDefeatedStrength;
                     if (postCombatYield.m_bReligiousCombat)
                         iStrength = iDefeatedReligiousStrength > 0
@@ -861,30 +864,38 @@ void Manager::AwardPostCombatEffects(const Results& kResults) {
                         iVictorChronologyIndex <= iDefeatedChronologyIndex)
                         continue;
                     const int iAmount = Rules::Economic::Get().AdjustForGameSpeed(
-                        postCombatYield.m_iPercentDefeatedStrength * iStrength / 100);
+                        iPercentOfStrength * iStrength / 100);
                     if (iAmount <= 0) continue;
 
                     Player::Instance& kPlayer =
                         Context::Globals::GetPlayer(pkVictor->GetOwner());
                     Localization::String szString;
-                    if (postCombatYield.m_eYield == YIELD_CULTURE) {
+                    if (eYield == YIELD_CULTURE) {
                         kPlayer.EditCulture().ChangeCurrentCulturalProgress(FixedPoint(iAmount));
-                        szString = Localization::Lookup("LOC_KILL_CULTURE");
-                    } else if (postCombatYield.m_eYield == YIELD_FAITH) {
+                        const Localization::String szLookup =
+                            Localization::Lookup("LOC_KILL_CULTURE");
+                        szString = szLookup;
+                    } else if (eYield == YIELD_FAITH) {
                         kPlayer.EditReligion().ChangeFaithBalance(FixedPoint(iAmount));
-                        szString = Localization::Lookup("LOC_KILL_FAITH");
-                    } else if (postCombatYield.m_eYield == YIELD_GOLD) {
+                        const Localization::String szLookup =
+                            Localization::Lookup("LOC_KILL_FAITH");
+                        szString = szLookup;
+                    } else if (eYield == YIELD_GOLD) {
                         kPlayer.EditTreasury().ChangeGoldBalance(FixedPoint(iAmount));
-                        szString = Localization::Lookup("LOC_KILL_GOLD");
-                    } else if (postCombatYield.m_eYield == YIELD_SCIENCE) {
+                        const Localization::String szLookup =
+                            Localization::Lookup("LOC_KILL_GOLD");
+                        szString = szLookup;
+                    } else if (eYield == YIELD_SCIENCE) {
                         kPlayer.EditTechs().ChangeCurrentResearchProgress(FixedPoint(iAmount));
-                        szString = Localization::Lookup("LOC_KILL_SCIENCE");
+                        const Localization::String szLookup =
+                            Localization::Lookup("LOC_KILL_SCIENCE");
+                        szString = szLookup;
                     }
                     if (szString.IsEmpty()) continue;
                     szString << iAmount;
                     if (Context::Globals::GetLocalPlayerVisibility().IsVisible(kVictorLocation))
                         Reporting::Event::Send(Reporting::Event::Type(0x45b517d6u,
-                                static_cast<uint>(postCombatYield.m_eYield)),
+                                static_cast<uint>(eYield)),
                             pkVictor->GetComponentID(), kVictorLocation, szString);
                 }
             }
