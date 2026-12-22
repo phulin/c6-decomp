@@ -2443,7 +2443,7 @@ bool BuildQueue::CanTrain(UnitTypes eUnit, bool bIsExclusionTest,
     auto eDistrict = DistrictTypes(-1);
     if (prereqDistrict) {
         eDistrict = DistrictTypes(prereqDistrict->GetCollectionIndex());
-        bDistrictValid = kDistricts.HasDistrict(eDistrict, false, false);
+        bDistrictValid = kDistricts.HasDistrict(eDistrict, true, false);
         if (!bDistrictValid) {
             if (!pkResults) return false;
             Localization::String szString = Localization::Lookup("LOC_UNIT_TRAIN_REQUIRES_DISTRICT");
