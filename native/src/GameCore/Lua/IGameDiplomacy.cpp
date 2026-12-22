@@ -7,9 +7,6 @@
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2cb55b0
-const char * IGameDiplomacy::GetTypeName() { return "GameDiplomacy"; }
-
 // Linux XP2 RVA 0x2cb7940
 void IGameDiplomacy::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 

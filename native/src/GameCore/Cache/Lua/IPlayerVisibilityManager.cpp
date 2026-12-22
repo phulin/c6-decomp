@@ -13,9 +13,6 @@ void IPlayerVisibilityManager::RegisterMembers(lua_State * L) {
     RegisterMethod(L, lIsVisibleToNonOwner, "IsVisibleToNonOwner");
 }
 
-// Linux XP2 RVA 0x27aab70
-const char * IPlayerVisibilityManager::GetInstanceName() { return "PlayerVisibilityManager"; }
-
 // Linux XP2 RVA 0x27aa920
 void IPlayerVisibilityManager::Register(lua_State* L) {
     if (!ms_pkInitializer) {

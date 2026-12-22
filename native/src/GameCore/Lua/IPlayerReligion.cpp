@@ -10,9 +10,6 @@
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2cd6280
-const char * IPlayerReligion::GetTypeName() { return "PlayerReligion"; }
-
 // Linux XP2 RVA 0x2cdbf10
 void IPlayerReligion::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 

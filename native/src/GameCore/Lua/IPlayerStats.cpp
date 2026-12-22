@@ -7,9 +7,6 @@
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2cd6240
-const char * IPlayerStats::GetTypeName() { return "PlayerStats"; }
-
 // Linux XP2 RVA 0x2cdc610
 void IPlayerStats::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 

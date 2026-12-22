@@ -21,9 +21,6 @@ void IDealManager::RegisterMembers(lua_State * L) {
     RegisterMethod(L, lGetPlayerDeals, "GetPlayerDeals");
 }
 
-// Linux XP2 RVA 0x27803a0
-const char * IDealManager::GetInstanceName() { return "DealManager"; }
-
 // Linux XP2 RVA 0x2780050
 void IDealManager::Register(lua_State* L) {
     if (!ms_pkInitializer) {

@@ -34,9 +34,6 @@ namespace GameCore::Lua {
 // Linux XP2 RVA 0x2cc9090
 void IMapPlot::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
-// Linux XP2 RVA 0x2cc90a0
-const char * IMapPlot::GetTypeName() { return "Plot"; }
-
 // Linux XP2 RVA 0x2cc9600
 int32 IMapPlot::lIsRiver(lua_State * L) {
     return BasicLuaMethod(L, &GameCore::Map::Plot::Instance::IsRiver);

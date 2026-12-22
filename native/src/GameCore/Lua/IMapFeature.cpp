@@ -11,9 +11,6 @@ namespace GameCore::Lua {
 // Linux XP2 RVA 0x2cc5ec0
 void IMapFeature::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
-// Linux XP2 RVA 0x2cc5fc0
-const char * IMapFeature::GetTypeName() { return "MapFeature"; }
-
 // Linux XP2 RVA 0x2cc5c80
 void IMapFeature::PushMethods(lua_State* L, int t) {
     hks_pushnamedcclosure(L, lGetType, 0, "lGetType", 0);

@@ -13,9 +13,6 @@
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2cb55f0
-const char * IGameReligion::GetTypeName() { return "GameReligion"; }
-
 // Linux XP2 RVA 0x2cbecf0
 void IGameReligion::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 

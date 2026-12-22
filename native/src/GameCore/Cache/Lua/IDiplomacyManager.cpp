@@ -26,9 +26,6 @@ void IDiplomacyManager::RegisterMembers(lua_State * L) {
     RegisterMethod(L, lIsSessionIDOpen, "IsSessionIDOpen");
 }
 
-// Linux XP2 RVA 0x2781580
-const char * IDiplomacyManager::GetInstanceName() { return "DiplomacyManager"; }
-
 // Linux XP2 RVA 0x2780890
 void IDiplomacyManager::Register(lua_State* L) {
     if (!ms_pkInitializer) {

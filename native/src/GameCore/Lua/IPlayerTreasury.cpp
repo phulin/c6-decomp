@@ -7,9 +7,6 @@
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2cd6250
-const char * IPlayerTreasury::GetTypeName() { return "PlayerTreasury"; }
-
 // Linux XP2 RVA 0x2cddd90
 void IPlayerTreasury::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 

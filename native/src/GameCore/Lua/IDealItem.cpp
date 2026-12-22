@@ -10,9 +10,6 @@
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2ca9940
-const char * IDealItem::GetTypeName() { return "DiplomacyDealItem"; }
-
 // Linux XP2 RVA 0x2caac00
 void IDealItem::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 

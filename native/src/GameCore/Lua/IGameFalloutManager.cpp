@@ -11,9 +11,6 @@ namespace GameCore::Lua {
 // Linux XP2 RVA 0x2cb1640
 void IGameFalloutManager::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
-// Linux XP2 RVA 0x2cb1cc0
-const char * IGameFalloutManager::GetTypeName() { return "GameFalloutManager"; }
-
 // Linux XP2 RVA 0x2cb15d0
 void IGameFalloutManager::Register(lua_State* L) {
     if (!ms_pkInitializer) {

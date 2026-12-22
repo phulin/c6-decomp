@@ -19,9 +19,6 @@ int32 IUnitRockBand::lIsMaxPromotions(lua_State * L) {
     return BasicLuaMethod(L, &Unit::RockBand::IsMaxPromotions);
 }
 
-// Linux XP2 RVA 0x2ce67f0
-const char * IUnitRockBand::GetTypeName() { return "Unit::RockBand"; }
-
 // Linux XP2 RVA 0x2ce65a0
 void IUnitRockBand::PushMethods(lua_State* L, int t) {
     hks_pushnamedcclosure(L, lGetLevel, 0, "lGetLevel", 0);

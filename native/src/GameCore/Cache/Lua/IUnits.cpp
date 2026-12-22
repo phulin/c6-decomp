@@ -23,9 +23,6 @@ void IUnits::RegisterMembers(lua_State * L) {
     RegisterMethod(L, lGetLayerCount, "GetLayerCount");
 }
 
-// Linux XP2 RVA 0x27b5e10
-const char * IUnits::GetInstanceName() { return "Units"; }
-
 // Linux XP2 RVA 0x27b4b70
 void IUnits::Register(lua_State* L) {
     if (!ms_pkInitializer) {

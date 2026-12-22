@@ -7,9 +7,6 @@
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2cd6230
-const char * IPlayerTrade::GetTypeName() { return "PlayerTrade"; }
-
 // Linux XP2 RVA 0x2cdd960
 void IPlayerTrade::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 

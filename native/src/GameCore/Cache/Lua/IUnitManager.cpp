@@ -41,9 +41,6 @@ void IUnitManager::RegisterMembers(lua_State * L) {
     RegisterMethod(L, lGetUnitTypeBaseLifespan, "GetUnitTypeBaseLifespan");
 }
 
-// Linux XP2 RVA 0x27b41b0
-const char * IUnitManager::GetInstanceName() { return "UnitManager"; }
-
 // Linux XP2 RVA 0x27b1210
 void IUnitManager::Register(lua_State* L) {
     if (!ms_pkInitializer) {

@@ -35,9 +35,6 @@ int32 IFreeCities::lGetUrbanDefenses(lua_State * L) {
     return BasicLuaMethod(L, &GameCore::FreeCities::Instance::GetUrbanDefenses);
 }
 
-// Linux XP2 RVA 0x2cb2710
-const char * IFreeCities::GetTypeName() { return "FreeCities"; }
-
 // Linux XP2 RVA 0x2cb2330
 void IFreeCities::PushMethods(lua_State* L, int t) {
     hks_pushnamedcclosure(L, lGetIndex, 0, "lGetIndex", 0);

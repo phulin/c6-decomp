@@ -10,9 +10,6 @@
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2cb55c0
-const char * IGameGreatPeople::GetTypeName() { return "GameGreatPeople"; }
-
 // Linux XP2 RVA 0x2cbd880
 void IGameGreatPeople::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
