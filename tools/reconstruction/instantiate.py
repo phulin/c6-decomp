@@ -59,7 +59,8 @@ FAMILIES = {
     "GameCore::ParentPtr": ("GameCore/ParentPtr.inl",),
     "GameCore::Optional": ("FixedPointT.inl", "String/BasicT.inl", "GameCore/Optional.inl"),
     "GameCore::Utilities::Queue": ("Functions.hpp", "GameCore/Utilities/Queue.inl",),
-    "GameCore::Utilities::WeightedVector": ("FixedPointT.inl", "GameCore/Utilities/WeightedVector.inl"),
+    "GameCore::Utilities::WeightedVector": (
+        "FixedPointT.inl", "Serialization/Sequence.inl", "GameCore/Utilities/WeightedVector.inl"),
     "GameCore::Definition::DefinitionReferenceCollection": (
         "GameCore/Definition/DefinitionReferenceCollection.inl",),
     "GameCore::IndexList": (
@@ -74,10 +75,12 @@ FAMILIES = {
         "GameCore/Message/SignalBase/CollectorDefault.inl", "GameCore/Player/Signals.inl",
         "FixedPointT.inl"),
     "GameCore::Cache::BlockAllocatorEventStreamNodePolicy": (
+        "GameCore/Optional.inl",
         "GameCore/Player/GovernmentSlot.hpp", "GameCore/Player/CityResource.hpp",
         "Localization/String.hpp", "GameAttribute.hpp", "FixedPointT.inl",
         "GameCore/IndexList.inl", "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.inl"),
     "GameCore::Cache::KeyedBlockContainer": (
+        "GameCore/Optional.inl",
         "GameCore/Player/GovernmentSlot.hpp", "GameCore/Player/CityResource.hpp",
         "GameCore/AI/SettleScoreInformation.hpp",
         "Localization/String.hpp", "GameAttribute.hpp", "FixedPointT.inl",
@@ -191,6 +194,8 @@ def signal_slots(tree, homes, batch_size=32):
                 if (tree / "include" / path).is_file():
                     headers.add(path)
         lines = [f'#include "{path}"' for path in sorted(headers)]
+        if any("FixedPointT<" in decl for decl in batch):
+            lines.append('#include "FixedPointT.inl"')
         lines += ['#include "GameCore/Message/Functions.inl"', "", "namespace GameCore::Message {"]
         lines.extend("template " + decl for decl in batch)
         lines.append("} // namespace GameCore::Message")
