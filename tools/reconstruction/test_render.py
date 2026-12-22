@@ -60,6 +60,10 @@ class RenderTest(unittest.TestCase):
         self.assertIn("friend class ClansManager;",
                       self.draw(record("GameCore::Barbarian::Instance")))
 
+    def test_terrain_builder_can_update_land_count(self):
+        self.assertIn("friend class GameCore::Map::Terrain::Builder;",
+                      self.draw(record("GameCore::Map::Instance")))
+
     def test_initializer_can_start_player_systems(self):
         self.assertIn("friend class GameCore::Game::Initializer;",
                       self.draw(record("GameCore::Player::Instance")))
