@@ -17,6 +17,35 @@
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.hpp"
 #include "GameCore/Interfaces/IEngineUtility1.hpp"
+#include "GameCore/AI/Control/Functions.hpp"
+#include "GameCore/AI/Control/Manager.hpp"
+#include "GameCore/Formation/Instance.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Game/Functions.hpp"
+#include "GameCore/Map/UnitContainer.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/LayeredPlotCoord.hpp"
+#include "GameCore/Messages/GameTurnComplete.hpp"
+#include "GameCore/Messages/Manager.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/ComponentID.inl"
+#include "GameCore/Reporting/Notification/Functions.hpp"
+#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "GameCore/Reporting/Notification/Type.hpp"
+#include "GameCore/Stopwatch.hpp"
+#include "GameCore/Unit/Manager.hpp"
+#include "GameCore/Unit/Placement.hpp"
+#include "Localization/Functions.hpp"
+#include "Localization/String.hpp"
+#include "Platform/SimpleTimer.hpp"
+#include "Serialization/ContainerStreams.hpp"
+#include "Serialization/IStream.hpp"
+#include "Serialization/OStream.hpp"
+#include "Serialization/IStream.inl"
+#include "Serialization/OStream.inl"
+#include "String/Buffer.hpp"
+#include "String/Buffer.inl"
+#include "Types/Vector.inl"
 
 #include "Platform/Logging.hpp"
 #include "Platform/Memory.hpp"
@@ -36,6 +65,7 @@ static ::Types::StaticArray<uint, 64> ms_AIUpdatesThisTurn;
 static uint ms_uiActiveCount;
 static bool ms_humanFirstActivated;
 static PlayerTypes ms_ePlayerProcessingAutomation;
+static const int CurrentVersion = 2;
 
 // Linux XP2 RVA 0x27a9f20
 Processor::UnitCounts::UnitCounts() {
@@ -474,6 +504,372 @@ void Processor::PlayerTypeChanged(PlayerTypes ePlayer) {
     if (!Manager::GetInstance().IsValid(ePlayer)) return;
     const auto& player = Manager::GetInstance().GetPlayer(ePlayer);
     if (!player.IsHuman() && player.IsTurnActive()) Game::Processor::SetNeedsUpdate(true);
+}
+
+// Linux XP2 RVA 0x2b5a620
+void Processor::Read(::Serialization::IStream & stream) {
+    int version;
+    stream >> version;
+    Serialization::operator>><bool, 64>(stream, ms_abNeedsTurnActivateEvent);
+    Serialization::operator>><bool, 64>(stream, ms_abNeedsFirstTurnActivate);
+    Serialization::operator>><bool, 64>(stream, ms_abNeedsTurnActivate);
+    Serialization::operator>><bool, 64>(stream, ms_abProcessedTurnAutomation);
+    Serialization::operator>><bool, 64>(stream, ms_abIsTurnComplete);
+    if (version >= 2) Serialization::operator>><bool, 64>(stream, ms_abIsGameTurnComplete);
+    Serialization::operator>><uint, 64>(stream, ms_UpdatesThisPhase);
+    Serialization::operator>><uint, 64>(stream, ms_UpdatesThisTurn);
+    Serialization::operator>><uint, 64>(stream, ms_AIUpdatesThisTurn);
+    stream >> ms_uiActiveCount;
+    stream >> ms_humanFirstActivated;
+}
+
+// Linux XP2 RVA 0x2b5a6f0
+void Processor::Write(::Serialization::OStream & stream) {
+    stream << CurrentVersion;
+    Serialization::operator<<<bool, 64>(stream, ms_abNeedsTurnActivateEvent);
+    Serialization::operator<<<bool, 64>(stream, ms_abNeedsFirstTurnActivate);
+    Serialization::operator<<<bool, 64>(stream, ms_abNeedsTurnActivate);
+    Serialization::operator<<<bool, 64>(stream, ms_abProcessedTurnAutomation);
+    Serialization::operator<<<bool, 64>(stream, ms_abIsTurnComplete);
+    Serialization::operator<<<bool, 64>(stream, ms_abIsGameTurnComplete);
+    Serialization::operator<<<uint, 64>(stream, ms_UpdatesThisPhase);
+    Serialization::operator<<<uint, 64>(stream, ms_UpdatesThisTurn);
+    Serialization::operator<<<uint, 64>(stream, ms_AIUpdatesThisTurn);
+    stream << ms_uiActiveCount;
+    stream << ms_humanFirstActivated;
+}
+
+// Linux XP2 RVA 0x2b5a8c0
+void Processor::BeginTurn() {
+    Manager & players = Manager::GetInstance();
+    ms_humanFirstActivated = false;
+    ms_uiActiveCount = 0;
+    ms_ePlayerProcessingAutomation = PlayerTypes::NO_PLAYER;
+    for (int i = 0; i < 64; ++i) {
+        ms_abNeedsTurnActivateEvent[i] = true;
+        ms_abNeedsFirstTurnActivate[i] = true;
+        ms_abNeedsTurnActivate[i] = true;
+        ms_abProcessedTurnAutomation[i] = false;
+        ms_abIsTurnComplete[i] = false;
+        ms_abIsGameTurnComplete[i] = false;
+        ms_UpdatesThisTurn[i] = 0;
+        ms_AIUpdatesThisTurn[i] = 0;
+        const PlayerTypes id = static_cast<PlayerTypes>(i);
+        if (!players.IsValid(id)) continue;
+        Instance & player = players.GetPlayer(id);
+        player.m_eEndTurnBlockingType = GameCore::EndTurnBlockingTypes::NO_ENDTURN_BLOCKING;
+        if (player.IsAlive()) player.EditTurnManager().DoBeginTurn();
+    }
+}
+
+// Linux XP2 RVA 0x2b5aa00
+void Processor::EndTurn() {
+    Platform::SimpleTimer timer;
+    Manager & players = Manager::GetInstance();
+    for (int i = 0; i < 64; ++i) {
+        const PlayerTypes id = static_cast<PlayerTypes>(i);
+        if (!players.IsValid(id)) continue;
+        Instance & player = players.GetPlayer(id);
+        if (player.IsAlive()) player.EditTurnManager().DoEndTurn();
+    }
+    const uint64 elapsed = static_cast<uint64>(timer.Peek() * 1000.0);
+    const uint64 aiTime = GameCore::AI::Control::GetAccumulatedTurnTime();
+    GameCore::AI::Control::ResetAccumulatedTurnTime();
+    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x1be52206u),
+                                     static_cast<int>(elapsed), static_cast<int>(aiTime));
+    GameCore::Messages::GameTurnComplete message(GameCore::Context::Globals::GetLocalPlayer());
+    GameCore::Messages::Manager::BroadcastMessage(message);
+}
+
+// Linux XP2 RVA 0x2b5ab10
+void Processor::BeginPhase() {
+    for (const auto * player : Manager::GetInstance().GetAlive()) {
+        if (player->IsHuman()) {
+            ms_abNeedsTurnActivate[static_cast<long>(player->GetID())] = true;
+        }
+    }
+    for (int i = 0; i < 64; ++i) ms_UpdatesThisPhase[i] = 0;
+    GameCore::Reporting::Event::Send(
+        GameCore::Reporting::Event::Type(0xd3f37746u), GameCore::Phase::Processor::GetCurrentPhase());
+}
+
+// Linux XP2 RVA 0x2b5abe0
+void Processor::EndPhase() {
+    GameCore::Reporting::Event::Send(
+        GameCore::Reporting::Event::Type(0x93dd170fu), GameCore::Phase::Processor::GetCurrentPhase());
+}
+
+// Linux XP2 RVA 0x2b5ac00
+void Processor::DoTurnActivate(Instance & kPlayer) {
+    const long id = static_cast<long>(kPlayer.GetID());
+    if (!ms_abNeedsTurnActivateEvent[id]) return;
+    const bool first = ms_abNeedsFirstTurnActivate[id];
+    ms_abNeedsFirstTurnActivate[id] = false;
+    ms_abNeedsTurnActivateEvent[id] = false;
+    kPlayer.EditTurnManager().DoTurnActivate(first);
+    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x8953f126u),
+                                     static_cast<int>(kPlayer.GetID()), static_cast<int>(first));
+}
+
+// Linux XP2 RVA 0x2b5ad20
+void Processor::DoTurnDeactivate(Instance & kPlayer) {
+    SetTurnActive(kPlayer, false);
+    DoAutomation(kPlayer);
+    if (!kPlayer.IsTurnActive()) {
+        kPlayer.EditTurnManager().DoTurnDeactivate();
+        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x6c4dc5c4u),
+                                         static_cast<int>(kPlayer.GetID()));
+    } else {
+        ms_abNeedsTurnActivateEvent[static_cast<long>(kPlayer.GetID())] = false;
+        GameCore::Reporting::Event::Send(
+            GameCore::Reporting::Event::Type(0x8953f126u, 0x07085d90u),
+            static_cast<int>(kPlayer.GetID()), 0);
+    }
+}
+
+// Linux XP2 RVA 0x2b5b8d0
+bool Processor::RequestTurnUnready(PlayerTypes ePlayer, Events::TurnRequest::RequestSubTypes eRequestType) {
+    if (static_cast<unsigned int>(ePlayer) <= 64u) {
+        return RequestTurnUnready(GameCore::Context::Globals::GetPlayer(ePlayer), eRequestType);
+    }
+    unsigned long loggingEnabled = 1;
+    unsigned long loggingOptions = 1;
+    Platform::GetLoggingOptions(loggingEnabled, loggingOptions);
+    if (loggingEnabled) {
+        Platform::DateTime time;
+        Platform::LocalTimeFromEpoch(&time, Platform::GetSecondsSinceEpoch());
+        const int playerID = static_cast<int>(ePlayer);
+        const uint eventLength = Platform::vscprintf_dargs(
+            "RequestTurnUnready Error, Invalid ePlayer=%i", playerID);
+        char message[0x117];
+        const uint timeLength = Platform::snprintf(
+            message, 0x17, "[%04d-%02d-%02d %02d:%02d:%02d]\t", time.Year, time.Month,
+            time.Day, time.Hour, time.Minute, time.Second);
+        const uint combinedLength = eventLength + timeLength;
+        if (combinedLength >= 0x118) {
+            const uint allocationSize = combinedLength + 1;
+            const unsigned long bufferSize = allocationSize;
+            char * event = static_cast<char *>(Platform::Malloc(
+                bufferSize, "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Player_Processor.cpp",
+                0x186, 3, 0));
+            char * fullMessage = static_cast<char *>(Platform::Malloc(
+                bufferSize, "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Player_Processor.cpp",
+                0x186, 3, 0));
+            Platform::memset(event, 0, bufferSize);
+            Platform::memset(fullMessage, 0, bufferSize);
+            Platform::snprintf(event, combinedLength,
+                               "RequestTurnUnready Error, Invalid ePlayer=%i", playerID);
+            Platform::strncat(fullMessage, message, bufferSize);
+            Platform::strncat(fullMessage, event, bufferSize);
+            Platform::LogEvent(L"net_message_debug.log", fullMessage, combinedLength);
+            Platform::Free(event);
+            Platform::Free(fullMessage);
+        } else {
+            char event[0x100];
+            Platform::snprintf(event, sizeof(event),
+                               "RequestTurnUnready Error, Invalid ePlayer=%i", playerID);
+            Platform::strncat(message, event, 0x117 - timeLength);
+            Platform::LogEvent(L"net_message_debug.log", message, eventLength);
+        }
+    } else {
+        char message[0x117];
+        const int eventLength = Platform::snprintf(
+            message, sizeof(message), "RequestTurnUnready Error, Invalid ePlayer=%i",
+            static_cast<int>(ePlayer));
+        Platform::LogEvent(L"net_message_debug.log", message, static_cast<unsigned int>(eventLength));
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2b5bb00
+bool Processor::RequestTurnUnready(Instance & kPlayer, Events::TurnRequest::RequestSubTypes eRequestType) {
+    if (!GameCore::Phase::Processor::IsAllowTurnUnready(kPlayer.GetID())) return false;
+    return GameCore::Context::Globals::GetEngineUtility()->RequestTurnUnready(kPlayer.GetID(), eRequestType);
+}
+
+// Linux XP2 RVA 0x2b5bd70
+void Processor::UpdateEndTurnBlockingState(Instance & kPlayer) {
+    auto blocking = GameCore::Reporting::Notification::Manager::Get().GetEndTurnBlocking(kPlayer.GetID());
+    if (!ms_abIsTurnComplete[static_cast<long>(kPlayer.GetID())]) {
+        GameCore::Reporting::Notification::Manager::Edit().Update(kPlayer.GetID());
+        blocking = GameCore::Reporting::Notification::Manager::Get().GetEndTurnBlocking(kPlayer.GetID());
+    }
+    SetEndTurnBlockingState(kPlayer, blocking);
+}
+
+// Linux XP2 RVA 0x2b5be10
+void Processor::SetEndTurnBlockingState(Instance & kPlayer, EndTurnBlockingTypes eEndTurnBlockingType) {
+    const EndTurnBlockingTypes previous = kPlayer.m_eEndTurnBlockingType;
+    if (previous == eEndTurnBlockingType) return;
+    kPlayer.m_eEndTurnBlockingType = eEndTurnBlockingType;
+    if (kPlayer.GetID() == GameCore::Context::Globals::GetLocalPlayer()) {
+        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x55f15a7bu),
+                                         static_cast<int>(previous), static_cast<int>(eEndTurnBlockingType));
+    }
+}
+
+// Linux XP2 RVA 0x2b5be80
+void Processor::SetSimultaneousTurns(PlayerTypes ePlayer, bool bState) {
+    Instance & player = GameCore::Context::Globals::GetPlayer(ePlayer);
+    if (player.m_bDynamicTurnsSimultaneousMode.get() == bState) return;
+    CopyAssignment(player.m_bDynamicTurnsSimultaneousMode, bState);
+    if (!GameCore::Phase::Processor::HasDynamicTurnPhases()) return;
+    if (bState) {
+        Localization::String szMessage;
+        Localization::String szSummary;
+        szMessage = static_cast<const Localization::String &>(
+            Localization::Lookup("LOC_NOTIFICATION_SIMULTANEOUS_TURNS"));
+        szSummary = static_cast<const Localization::String &>(
+            Localization::Lookup("LOC_NOTIFICATION_SIMULTANEOUS_TURNS_TT"));
+        const GameCore::Reporting::Notification::Type type(0x2f25b411u);
+        const GameCore::Player::ComponentID componentID(
+            ePlayer, 0, GameCore::Player::ComponentID::PLAYER);
+        GameCore::Reporting::Notification::Send(ePlayer, type, componentID, szMessage, szSummary);
+    } else {
+        Localization::String szMessage;
+        Localization::String szSummary;
+        szMessage = static_cast<const Localization::String &>(
+            Localization::Lookup("LOC_NOTIFICATION_SEQUENTIAL_TURNS"));
+        szSummary = static_cast<const Localization::String &>(
+            Localization::Lookup("LOC_NOTIFICATION_SEQUENTIAL_TURNS_TT"));
+        const GameCore::Reporting::Notification::Type type(0x798f27ffu);
+        const GameCore::Player::ComponentID componentID(
+            ePlayer, 0, GameCore::Player::ComponentID::PLAYER);
+        GameCore::Reporting::Notification::Send(ePlayer, type, componentID, szMessage, szSummary);
+    }
+}
+
+// Linux XP2 RVA 0x2b5c0d0
+void Processor::GetUnitCounts(const Instance & kPlayer, Processor::UnitCounts & kCounts) {
+    const Units & units = kPlayer.GetUnits();
+    const bool human = kPlayer.IsHuman();
+    auto unit = units.Begin();
+    while (unit != units.End()) {
+        const GameCore::Unit::Instance & kUnit = *unit;
+        ++kCounts.m_uiTotalUnits;
+        if (human || !kUnit.HasProcessedTurn()) {
+            if (!kUnit.IsDelayedDeath()) {
+                if (kUnit.NeedsAttention()) ++kCounts.m_uiNeedsAttentionCount;
+                if (kUnit.CanMove() && !kUnit.CanCyclePast()) {
+                    ++kCounts.m_uiCanMoveCount;
+                    if (!kUnit.IsReadyToMove() ||
+                        (kUnit.IsAutomated() && kUnit.GetAIType() != GameCore::UnitAITypes::NO_UNIT_AI) ||
+                        (kUnit.GetFormation()->HasMoved() && !kUnit.NeedsAttention())) {
+                        ++kCounts.m_uiAutomatedMoveCount;
+                    }
+                }
+            }
+        }
+        ++unit;
+    }
+}
+
+// Linux XP2 RVA 0x2b5c3d0
+void Processor::DoOverstackedCheck(Instance & kPlayer) {
+    if (kPlayer.IsHuman()) return;
+    Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0>> kUnitIDs;
+    Units & kUnits = kPlayer.EditUnits();
+    kUnits.GetUnitIDs(kUnitIDs);
+    Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0>>::const_iterator itr = kUnitIDs.begin();
+    while (itr != kUnitIDs.end()) {
+        GameCore::Unit::Instance * pkUnit = kUnits.Find(*itr);
+        if (pkUnit) {
+            const int iNumTurnsFortified = pkUnit->GetFortifyTurns();
+            const GameCore::Map::Plot::Instance * pkPlot = pkUnit->GetPlot();
+            (void)pkPlot;
+            const GameCore::Map::UnitContainer & mapUnits = GameCore::Context::Globals::GetMap()->GetUnits();
+            const GameCore::LayeredPlotCoord location = pkUnit->GetLayeredLocation();
+            const GameCore::Map::ComponentIDFixedVector & kPlotUnits = mapUnits.GetUnits(location);
+            bool bMoveMe = false;
+            GameCore::Map::ComponentIDFixedVector::const_iterator itrUnit = kPlotUnits.begin();
+            while (itrUnit != kPlotUnits.end()) {
+                const PlayerTypes owner = itrUnit->GetOwner();
+                const Instance & otherPlayer = GameCore::Context::Globals::GetPlayer(owner);
+                const auto otherID = itrUnit->GetID();
+                GameCore::Unit::Instance * pkPlotUnit = otherPlayer.GetUnits().Find(otherID);
+                if (pkPlotUnit && pkPlotUnit != pkUnit && pkPlotUnit->GetOwner() == pkUnit->GetOwner() &&
+                    GameCore::Unit::Placement::CanShareLocation(pkUnit, pkPlotUnit) &&
+                    GameCore::Unit::Placement::GetFriendlyUnitsOfTypeCount(pkUnit, kPlotUnits, false) >
+                        GameCore::Context::Globals::GetParameters()->PLOT_UNIT_LIMIT() &&
+                    pkPlotUnit->GetFortifyTurns() >= iNumTurnsFortified) {
+                    bMoveMe = true;
+                }
+                ++itrUnit;
+            }
+            if (bMoveMe) {
+                GameCore::Unit::Placement::ValidateRange(pkUnit, 1, true);
+                break;
+            }
+            GameCore::Unit::Manager::Edit().DoDelayedDeath(pkUnit);
+        }
+        ++itr;
+    }
+}
+
+// Linux XP2 RVA 0x2b5c720
+void Processor::Update(Instance & kPlayer) {
+    String::Buffer<256, String::ASCII> message;
+    GameCore::Stopwatch stopwatch(nullptr, 0x762684d8u, nullptr, 0, false, true);
+    const bool turnActive = kPlayer.IsTurnActive();
+    if (turnActive) {
+        DoTurnActivate(kPlayer);
+        DoTurn(kPlayer);
+        if (ms_UpdatesThisPhase[static_cast<long>(kPlayer.GetID())] == 1) {
+            kPlayer.m_eEndTurnBlockingType = static_cast<GameCore::EndTurnBlockingTypes>(-1);
+        }
+        UpdateEndTurnBlockingState(kPlayer);
+    } else {
+        kPlayer.GetAiControlManager().DoTurn();
+    }
+    if (kPlayer.IsHuman()) {
+        stopwatch.SetDisabled(true);
+    } else if (GameCore::Stopwatch::GetGlobalEnabled()) {
+        const int playerID = static_cast<int>(kPlayer.GetID());
+        const int turn = static_cast<int>(GameCore::Game::GetInstance().GetCurrentGameTurn());
+        message.Format("Player::Processor::Update player=%d turnActive=%d turn=%d",
+                       playerID, static_cast<int>(turnActive), turn);
+        stopwatch.SetMessage(message.c_str());
+        stopwatch.SetData0(static_cast<int>(kPlayer.GetID()));
+    }
+}
+
+// Linux XP2 RVA 0x2b5c8f0
+uint32 Processor::GetPhaseTimeLimitForPlayer(PlayerTypes playerID, bool scaleOffTurn) {
+    (void)playerID;
+    if (Game::Processor::IsTurnProcessing() || GameCore::Phase::Processor::GetCurrentPhase() == -1) return 0;
+    const auto & alive = Manager::GetInstance().GetAlive();
+    auto player = alive.begin();
+    if (player == alive.end()) return 0;
+    Instance * firstPlayer = *player;
+    if (scaleOffTurn && !firstPlayer->IsTurnActive()) {
+        int turns = static_cast<int>(CountSeqHumanTurnsUntilPlayerTurn(firstPlayer->GetID(), false));
+        if (turns == 0) turns = 1;
+        return static_cast<uint32>(GameCore::Phase::Processor::GetPhaseTimeLimit() * turns);
+    }
+    return GameCore::Phase::Processor::GetPhaseTimeLimit();
+}
+
+// Linux XP2 RVA 0x2b5c990
+uint32 Processor::CountSeqHumanTurnsUntilPlayerTurn(PlayerTypes playerID, bool onlyCountFinishedPlayers) {
+    uint32 totalPlayersWaitingOn = 0;
+    uint32 finishedPlayersWaitingOn = 0;
+    for (uint turnOrderIdx = 0; turnOrderIdx < 64; ++turnOrderIdx) {
+        const int turnOrderPlayerID = Game::Processor::GetPlayerIDForTurnOrder(turnOrderIdx);
+        const PlayerTypes id = static_cast<PlayerTypes>(turnOrderPlayerID);
+        Manager & players = Manager::GetInstance();
+        if (!players.IsValid(id)) continue;
+        Instance & kTurnOrderPlayer = GameCore::Context::Globals::GetPlayer(id);
+        if (kTurnOrderPlayer.GetID() == playerID) {
+            if (ms_abNeedsTurnActivate[static_cast<long>(playerID)]) break;
+            continue;
+        }
+        if (!kTurnOrderPlayer.IsAlive() || !kTurnOrderPlayer.IsHuman() ||
+            kTurnOrderPlayer.IsSimultaneousTurns()) continue;
+        ++totalPlayersWaitingOn;
+        if (!ms_abNeedsTurnActivate[static_cast<long>(kTurnOrderPlayer.GetID())] &&
+            !kTurnOrderPlayer.IsTurnActive()) ++finishedPlayersWaitingOn;
+    }
+    return onlyCountFinishedPlayers ? finishedPlayersWaitingOn : totalPlayersWaitingOn;
 }
 
 } // namespace GameCore::Player
