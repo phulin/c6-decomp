@@ -92,7 +92,7 @@ void Citizens::AssignCitizenToWorkPlot(const GameCore::Map::Plot::Instance* pPlo
 
 // Linux XP2 RVA 0x286ecc0
 void Citizens::ReallocateCitizens() {
-    Types::Vector<int, Types::LinearAlloc::Default<1, 0>> previous(m_aiWorkingPlot);
+    ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>> previous(m_aiWorkingPlot);
     RemoveAllCitizenWorkers(false);
     TryAssignAllWorkers(false);
     for (std::size_t i = 0; i < previous.size(); ++i) {
@@ -150,7 +150,7 @@ void Citizens::RemoveAllCitizenWorkers(bool sendEvents) {
 bool Citizens::TryAssignAllWorkers(bool sendEvents) {
     int foodNeeded = -GetCity().GetGrowth().GetFoodSurplus().AsInt();
     if (foodNeeded < 0) foodNeeded = 0;
-    Types::Vector<SimpleScoring, Types::LinearAlloc::Default<1, 0>> availablePlots;
+    ::Types::Vector<SimpleScoring, ::Types::LinearAlloc::Default<1, 0>> availablePlots;
     GameCore::Player::CityID kCityID = GetCity().GetComponentID();
     const auto fnPlotEnum = [kCityID](const GameCore::Map::Plot::Instance* adjacent) {
         return adjacent->GetCityAttributes().GetOwningCity() != kCityID;
@@ -269,8 +269,8 @@ uint Citizens::GetPlotWorkerCapacity(const GameCore::Map::Plot::Instance* pPlot)
         if (districtRef && districtRef->GetCitizenSlots().IsValid()) {
             capacity = districtRef->GetCitizenSlots().Get();
         }
-        Types::Vector<GameCore::BuildingTypes,
-            Types::LinearAlloc::DefaultInline<GameCore::BuildingTypes, 3, 1, 0>> districtBuildings;
+        ::Types::Vector<GameCore::BuildingTypes,
+            ::Types::LinearAlloc::DefaultInline<GameCore::BuildingTypes, 3, 1, 0>> districtBuildings;
         GetCity().GetBuildings().GetBuildingsAtLocation(pPlot->GetIndex(), districtBuildings);
         for (const GameCore::BuildingTypes buildingType : districtBuildings) {
             if (GetCity().GetBuildings().IsPillaged(buildingType)) continue;
