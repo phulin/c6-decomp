@@ -23,6 +23,7 @@
 #include "GameCore/Player/Religion.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/Trade/Manager.hpp"
+#include "GameCore/Trade/PlotIndexFixedArray.hpp"
 #include "GameCore/Unit/Operations/MakeTradeRoute.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
@@ -44,8 +45,7 @@ void Edge::Read(Serialization::IStream& loadFrom) {
     loadFrom >> m_iRoutesCompleted;
     loadFrom >> m_vMostRecentPath;
     if (iVersion == 2) {
-        Types::Vector<unsigned int,
-            Types::LinearAlloc::DefaultInline<unsigned int, 128, 51, 0>> kCachingJobResult;
+        PlotIndexFixedArray kCachingJobResult;
         Serialization::ReadVersioned(loadFrom, kCachingJobResult, iVersion, 2, kCachingJobResult);
     }
     loadFrom >> m_iPathTraversalIndex;
