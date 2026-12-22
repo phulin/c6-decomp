@@ -1,0 +1,167 @@
+#include "GameCore/City/CityHexspace.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/City/IInstance.hpp"
+#include "GameCore/Map/Functions.hpp"
+#include "GameCore/Map/Hexspace/Functions.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/IInstance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/PlotCoord.hpp"
+
+namespace GameCore::City {
+
+// Linux XP2 RVA 0x1fe6e30
+uint CityHexspace::ComputePlotsFromRadius(int iRadius) {
+    if (iRadius == 0) return 1;
+    if (iRadius <= 0) return 0;
+    return 6 * iRadius + ComputePlotsFromRadius(iRadius - 1);
+}
+
+// Linux XP2 RVA 0x1fe3bf0
+uint CityHexspace::GetNumPlots() {
+    return ComputePlotsFromRadius(3);
+}
+
+// Linux XP2 RVA 0x28c9030
+int CityHexspace::GetCityIndexFromPlot(const GameCore::City::Instance * pCity, GameCore::PlotCoord kPlotLocation) {
+    const GameCore::Map::Instance & kMap = GameCore::Map::Get();
+    return GetCityIndexFromPlot(pCity->GetLocation(), kPlotLocation, kMap.GetGridWidth(),
+        kMap.GetGridHeight(), kMap.IsWrapX(), kMap.IsWrapY());
+}
+
+// Linux XP2 RVA 0x28c90d0
+int CityHexspace::GetCityIndexFromPlot(GameCore::PlotCoord kCityLocation, GameCore::PlotCoord kPlotLocation,
+    int iMapWidth, int iMapHeight, bool bWrapX, bool bWrapY) {
+    const int iDX = kPlotLocation.x - kCityLocation.x;
+    const int iWrappedDX = GameCore::Map::WrapCoordDifference(iDX, static_cast<uint>(iMapWidth), bWrapX);
+    const int iDY = kPlotLocation.y - kCityLocation.y;
+    int iWrappedDY = GameCore::Map::WrapCoordDifference(iDY, static_cast<uint>(iMapHeight), bWrapY);
+    const int iCityHexX = GameCore::Map::Hexspace::PlotXToX(kCityLocation);
+    const int iPlotHexX = GameCore::Map::Hexspace::PlotXToX(kCityLocation.x + iWrappedDX,
+        kCityLocation.y + iWrappedDY) - iCityHexX;
+    int iWrappedHexX = GameCore::Map::WrapCoordDifference(iPlotHexX, static_cast<uint>(iMapWidth), bWrapX);
+    const int iDistance = GameCore::Map::Hexspace::Distance(iWrappedHexX, iWrappedDY);
+    if (iDistance > 4) return -1;
+    const uint uiRow = static_cast<uint>(iWrappedHexX + 4);
+    const uint uiColumn = static_cast<uint>(iWrappedDY + 4);
+    return m_aaiXYCityPlot[uiRow][uiColumn];
+}
+
+// Linux XP2 RVA 0x28c9190
+int CityHexspace::GetCityIndexFromPlot(const GameCore::City::Instance * pCity,
+    const GameCore::Map::Plot::Instance * pPlot) {
+    const GameCore::Map::Instance & kMap = GameCore::Map::Get();
+    return GetCityIndexFromPlot(pCity->GetLocation(), pPlot->GetLocation(), kMap.GetGridWidth(),
+        kMap.GetGridHeight(), kMap.IsWrapX(), kMap.IsWrapY());
+}
+
+// Linux XP2 RVA 0x28c9230
+const GameCore::Map::Plot::Instance * CityHexspace::GetPlotFromCityIndex(const GameCore::City::Instance * pCity,
+    int iIndex) {
+    return GetPlotFromCenterLocation(pCity->GetLocation(), iIndex);
+}
+
+// Linux XP2 RVA 0x28c9260
+const GameCore::Map::Plot::Instance * CityHexspace::GetPlotFromCenterLocation(GameCore::PlotCoord kCityLocation,
+    int iIndex) {
+    if (!kCityLocation.IsValid()) return nullptr;
+    const GameCore::Map::Instance & kMap = GameCore::Map::Get();
+    if (static_cast<uint>(iIndex) >= GetNumPlots()) return nullptr;
+    const int iDeltaHexX = m_aiCityPlotX[iIndex];
+    const int iDeltaHexY = m_aiCityPlotY[iIndex];
+    const int iCityHexX = GameCore::Map::Hexspace::PlotXToX(kCityLocation);
+    const int iPlotHexX = iCityHexX + iDeltaHexX;
+    const int iPlotY = kCityLocation.y + iDeltaHexY;
+    const int iPlotX = GameCore::Map::Hexspace::XToPlotX(iPlotHexX, iPlotY);
+    int iGridWidth;
+    int iGridHeight;
+    bool bWrapX;
+    bool bWrapY;
+    int iWrappedPlotX;
+    int iWrappedPlotY;
+    return kMap.GetPlot((iGridWidth = kMap.GetGridWidth(),
+        iGridHeight = kMap.GetGridHeight(), bWrapX = kMap.IsWrapX(), bWrapY = kMap.IsWrapY(),
+        iWrappedPlotX = GameCore::Map::CoordRange(iPlotX, iGridWidth, bWrapX),
+        iWrappedPlotY = GameCore::Map::CoordRange(iPlotY, iGridHeight, bWrapY),
+        iWrappedPlotX < 0 || iWrappedPlotY >= iGridHeight || iWrappedPlotX >= iGridWidth || iWrappedPlotY < 0
+            ? GameCore::PlotCoord()
+            : GameCore::PlotCoord(iWrappedPlotX, iWrappedPlotY)));
+}
+
+// Linux XP2 RVA 0x28c9370
+GameCore::Map::Plot::Instance * CityHexspace::EditPlotFromCityIndex(const GameCore::City::Instance * pCity,
+    int iIndex) {
+    return EditPlotFromCenterLocation(pCity->GetLocation(), iIndex);
+}
+
+// Linux XP2 RVA 0x28c93a0
+GameCore::Map::Plot::Instance * CityHexspace::EditPlotFromCenterLocation(GameCore::PlotCoord kCityLocation,
+    int iIndex) {
+    if (!kCityLocation.IsValid()) return nullptr;
+    GameCore::Map::Instance & kMap = GameCore::Map::Edit();
+    if (static_cast<uint>(iIndex) >= GetNumPlots()) return nullptr;
+    const int iDeltaHexX = m_aiCityPlotX[iIndex];
+    const int iDeltaHexY = m_aiCityPlotY[iIndex];
+    const int iCityHexX = GameCore::Map::Hexspace::PlotXToX(kCityLocation);
+    const int iPlotHexX = iCityHexX + iDeltaHexX;
+    const int iPlotY = kCityLocation.y + iDeltaHexY;
+    const int iPlotX = GameCore::Map::Hexspace::XToPlotX(iPlotHexX, iPlotY);
+    int iGridWidth;
+    int iGridHeight;
+    bool bWrapX;
+    bool bWrapY;
+    int iWrappedPlotX;
+    int iWrappedPlotY;
+    return kMap.EditPlot((iGridWidth = kMap.GetGridWidth(),
+        iGridHeight = kMap.GetGridHeight(), bWrapX = kMap.IsWrapX(), bWrapY = kMap.IsWrapY(),
+        iWrappedPlotX = GameCore::Map::CoordRange(iPlotX, iGridWidth, bWrapX),
+        iWrappedPlotY = GameCore::Map::CoordRange(iPlotY, iGridHeight, bWrapY),
+        iWrappedPlotX < 0 || iWrappedPlotY >= iGridHeight || iWrappedPlotX >= iGridWidth || iWrappedPlotY < 0
+            ? GameCore::PlotCoord()
+            : GameCore::PlotCoord(iWrappedPlotX, iWrappedPlotY)));
+}
+
+// Linux XP2 RVA 0x28c94b0
+const GameCore::Map::Plot::Instance * CityHexspace::FindClosestCityPlot(const GameCore::City::Instance & kCity,
+    GameCore::PlotCoord kToLocation) {
+    if (!kToLocation.IsValid()) return nullptr;
+    const GameCore::Map::Instance & kMap = GameCore::Map::Get();
+    const GameCore::PlayerTypes ePlayer = kCity.GetOwner();
+    const int iNumPlotsAroundCity = GetNumPlots();
+    const GameCore::Map::Plot::Instance * pkClosestPlot = nullptr;
+    int iClosestDistance = 0x7fffffff;
+    for (int iI = 0; iI < iNumPlotsAroundCity; ++iI) {
+        const GameCore::Map::Plot::Instance * pPlot = GetPlotFromCityIndex(&kCity, iI);
+        if (pPlot && pPlot->GetOwner() == ePlayer) {
+            const int iDist = kMap.GetPlotDistance(kToLocation, pPlot->GetLocation());
+            if (iDist < iClosestDistance) {
+                iClosestDistance = iDist;
+                pkClosestPlot = pPlot;
+            }
+        }
+    }
+    return pkClosestPlot;
+}
+
+// Linux XP2 RVA 0x28c9590
+GameCore::Map::Plot::Instance * CityHexspace::EditClosestCityPlot(const GameCore::City::Instance & kCity,
+    GameCore::PlotCoord kToLocation) {
+    if (!kToLocation.IsValid()) return nullptr;
+    const GameCore::Map::Instance & kMap = GameCore::Map::Get();
+    const int iNumPlotsAroundCity = GetNumPlots();
+    GameCore::Map::Plot::Instance * pkClosestPlot = nullptr;
+    int iClosestDistance = 0x7fffffff;
+    for (int iI = 0; iI < iNumPlotsAroundCity; ++iI) {
+        GameCore::Map::Plot::Instance * pPlot = EditPlotFromCityIndex(&kCity, iI);
+        if (pPlot) {
+            const int iDist = kMap.GetPlotDistance(kToLocation, pPlot->GetLocation());
+            if (iDist < iClosestDistance) {
+                iClosestDistance = iDist;
+                pkClosestPlot = pPlot;
+            }
+        }
+    }
+    return pkClosestPlot;
+}
+
+} // namespace GameCore::City
