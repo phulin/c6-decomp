@@ -519,7 +519,32 @@ class MatcherTest(unittest.TestCase):
             return verify_short_tail(self.image, common, self.sym, self.check(), {})
 
         self.assertEqual(resolve().status, "relocated")
+        name = "_ZL5allocv"
+        del self.obj.functions["method"], self.image.functions["method"], common.functions["method"]
+        self.candidate = self.candidate._replace(name=name, info=2)
+        self.sym = self.sym._replace(name=name, info=2)
+        self.image.functions[name] = [self.sym]
+        self.obj.functions[name] = [self.candidate]
+        caller = caller._replace(name=name, info=2)
+        common.functions[name] = [caller]
+        jump = Relocation(1, PC32, self.candidate, -4)
+        self.assertIsNone(local_target(self.image, self.obj, jump, {}, 0, 0x3000))
+        self.assertTrue(self.obj.needs_common_text)
+        self.obj.common_text = common
+        addr, proof = local_target(self.image, self.obj, jump, {}, 0, 0x3000)
+        rows = [dict(rva="0x3000", status="different", evidence={1: proof})]
+        copies = {"a.cpp": self.obj}
+
+        def score():
+            return coverage({hex(addr): "direct"}, rows, self.image, copies, {})["counts"]
+
+        self.assertEqual(score(), {"relocated": 1})
+        other = SimpleNamespace(**vars(self.obj))
+        other.common_text = None
+        copies["b.cpp"] = other
+        self.assertEqual(score(), {"mixed": 1})
         common.relocations[2] = [call._replace(addend=-8)]
+        self.assertEqual(score(), {"different": 1})
         self.assertIsNone(resolve())
         common.relocations[2] = [call]
         self.obj.relocations[2][0] = call._replace(addend=-8)

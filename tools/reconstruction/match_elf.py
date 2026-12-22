@@ -593,6 +593,44 @@ def invoke_target(image, obj, thunk, target, aliases, depth):
                                             references=body.evidence))
 
 
+def short_tail_jump(result):
+    # Only the proven local branch may differ in width. Earlier calls
+    # (e.g. c_str at 0x2ce7737) must already match after relocation.
+    off = len(result.candidate) - 4
+    return (len(result.original) >= 2 and len(result.candidate) == len(result.original) + 3
+            and result.original[-2] == 0xeb and result.candidate[-5] == 0xe9
+            and result.original[:-2] == result.candidate[:-5] and not result.unresolved
+            and result.evidence.get(off, {}).get("kind") == "function")
+
+
+def verify_short_tail(image, common, xp2, result, aliases):
+    """Require actual unsplit XP2 bytes and the same independently verified local destination."""
+    if not short_tail_jump(result):
+        return None
+    members = common.functions.get(xp2.name, ())
+    if len(members) != 1:
+        return None
+    caller, = members
+    if (caller.info != xp2.info or caller.size != xp2.size
+            or common.sections[caller.section].name != ".text"):
+        return None
+    proof = result.evidence[len(result.candidate) - 4]
+    delta = caller.size + int.from_bytes(result.original[-1:], "little", signed=True)
+    siblings = common.functions.get(proof["symbol"], ())
+    if (len(siblings) != 1 or siblings[0].info != 2 or siblings[0].section != caller.section
+            or siblings[0].value != caller.value + delta or int(proof["address"], 16) != xp2.value + delta):
+        return None
+    peers = [s for s in image.functions.get(proof["symbol"], ()) if s.value == xp2.value + delta]
+    if (len(peers) != 1 or peers[0].info != 2 or peers[0].size != siblings[0].size
+            or compare(image, peers[0], common, siblings[0], aliases).status not in ("exact", "relocated")):
+        return None
+    body = compare(image, xp2, common, caller, aliases)
+    if body.status not in ("exact", "relocated") or body.relocations != result.relocations - 1:
+        return None
+    body.evidence[caller.size - 1] = dict(proof, common_text=True)
+    return body
+
+
 def shared_text_callee(image, obj, sym, peer, aliases, depth):
     """Verify a local callee whose tail jump shrinks in the unsplit build.
 
@@ -601,12 +639,18 @@ def shared_text_callee(image, obj, sym, peer, aliases, depth):
     split relocation, its original destination and the unsplit symbol there.
     """
     common = getattr(obj, "common_text", None)
-    if common is None or sym.size != peer.size + 3 or peer.info != 2:
+    if sym.size != peer.size + 3 or peer.info != 2:
         return None
     # A named local type keeps its mangled name across translation units.
     # Only lambda ordinals can differ between the two symbols.
     if sym.name != peer.name and not (closure_key(sym.name)
                                      and closure_key(sym.name) == closure_key(peer.name)):
+        return None
+    if common is None:
+        # The enclosing method can differ even though a nested call matches
+        # once the assembler can encode a short jump (0x2d1b5e0).
+        if peer.size >= 2 and obj.code(sym)[-5] == 0xe9 and image.code(peer)[-2] == 0xeb:
+            obj.needs_common_text = True
         return None
     entries = common.functions.get(sym.name, ())
     if len(entries) != 1:
