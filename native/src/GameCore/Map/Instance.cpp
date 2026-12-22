@@ -1,19 +1,34 @@
 #include "Data/TypedVariantManager.hpp"
+#include "AutoVariable/Functions.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/Functions.hpp"
 #include "FAutoVariableAccess.inl"
+#include "FAutoVariableConstructor.inl"
+#include "FAutoVariableDestructor.inl"
 #include "GameCore/Map/Instance.hpp"
+#include "FAutoArchiveClassContainer.inl"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Context/Instance.hpp"
+#include "GameCore/Definition/Resource.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/FeatureTypes.hpp"
+#include "GameCore/Formation/Movement.hpp"
+#include "GameCore/Game/Functions.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Cache/Map/Instance.hpp"
 #include "GameCore/Cache/Map/Plot/Instance.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/TerrainClass.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Instance.inl"
+#include "GameCore/Game/Signals.hpp"
 #include "GameCore/Map/Area/Builder.hpp"
 #include "GameCore/Map/Area/Container.hpp"
 #include "GameCore/Map/CityContainer.hpp"
 #include "GameCore/Map/CityPlots.hpp"
 #include "GameCore/Map/Continent/Instance.hpp"
+#include "GameCore/Map/Feature/Instance.hpp"
+#include "GameCore/Map/FeatureLayout.hpp"
 #include "GameCore/Map/FeaturePlots.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"
@@ -21,26 +36,302 @@
 #include "GameCore/Map/InstanceValues.hpp"
 #include "GameCore/Map/Landmass/Builder.hpp"
 #include "GameCore/Map/Landmass/Container.hpp"
+#include "GameCore/Map/IInstance.inl"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/Map/Player/Visibility/Instance.inl"
 #include "GameCore/Map/Player/Visibility/Manager.hpp"
 #include "GameCore/Map/Region/Builder.hpp"
 #include "GameCore/Map/Region/Container.hpp"
 #include "GameCore/Map/Resource/Builder.hpp"
+#include "GameCore/Map/Route/Manager.hpp"
 #include "GameCore/Map/Route/Builder.hpp"
 #include "GameCore/Map/StartPositioner.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
+#include "GameCore/Map/UnitContainer.inl"
+#include "GameCore/Message/Signal.inl"
 #include "GameCore/Pathfinder/Instance.hpp"
+#include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/PlotCoord.hpp"
+#include "GameCore/Trade/Movement.hpp"
+#include "GameCore/Types/Functions.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameEffects/PlotYieldData.hpp"
+#include "Platform/Memory.hpp"
+#include "Serialization/FieldStreams.inl"
 #include "Serialization/IStream.hpp"
+#include "Serialization/IStream.inl"
 #include "Serialization/OStream.hpp"
+#include "Serialization/OStream.inl"
 
 // Linux XP2 RVA 0x2a47f30
 void GameCore::Map::Instance::Setup() {
 }
+
+namespace GameCore::Map {
+const int CurrentVersion = 4;
+}
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2a47590
+Instance::Instance(GameCore::Game::Instance * pkParent)
+    : IInstance(pkParent),
+      m_syncArchive(*this, AutoVariableString("Map"), AutoVariable::GetSyncManager()),
+      m_iLandPlots(AutoVariableString("m_iLandPlots"), m_syncArchive, 0, false),
+      m_iOwnedPlots(AutoVariableString("m_iOwnedPlots"), m_syncArchive, 0, false),
+      m_iNaturalWonderCount(AutoVariableString("m_iNaturalWonderCount"), m_syncArchive, 0, false),
+      m_aiResourceCount(AutoVariableString("m_aiResourceCount"), m_syncArchive),
+      m_aiLandResourceCount(AutoVariableString("m_aiLandResourceCount"), m_syncArchive),
+      m_aPlots(AutoVariableString("m_aPlots"), m_syncArchive),
+      m_kUnits(AutoVariableString("m_kUnits"), m_syncArchive), m_pkValues(nullptr) {
+    {
+        GameCore::Player::ComponentID componentID(GameCore::PlayerTypes(-1), 0,
+            GameCore::Player::ComponentID::MAP_INSTANCE);
+        m_syncArchive.SetID(componentID.GetBits());
+    }
+    m_pkValues = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Map_Instance.cpp",
+        225, 51, 0) InstanceValues(this);
+}
+
+// Linux XP2 RVA 0x2a47950
+Instance::~Instance() {
+    Uninitialize();
+    delete m_pkValues;
+}
+
+// Linux XP2 RVA 0x2a46df0
+bool Instance::Write(Serialization::OStream & saveTo) const {
+    saveTo << CurrentVersion;
+    saveTo << GetGridWidth();
+    saveTo << GetGridHeight();
+    saveTo << GetTopLatitude();
+    saveTo << GetBottomLatitude();
+    saveTo << IsWrapX();
+    saveTo << IsWrapY();
+    saveTo << GetMapSize();
+    saveTo << m_iLandPlots;
+    saveTo << m_iOwnedPlots;
+    saveTo << m_iNaturalWonderCount;
+    Serialization::WriteIndexHashArray(saveTo, &m_aiResourceCount.get().front(),
+        Definitions::GetResourceDefinitions());
+    Serialization::WriteIndexHashArray(saveTo, &m_aiLandResourceCount.get().front(),
+        Definitions::GetResourceDefinitions());
+    saveTo << GetPlayerVisibility();
+    saveTo << GetAreas();
+    saveTo << GetLandmasses();
+    saveTo << GetRegions();
+    saveTo << GetContinents();
+    saveTo << GetFeaturePlots();
+    saveTo << m_aPlots.get();
+    saveTo << GetUnits();
+    return WriteComponents(saveTo);
+}
+
+// Linux XP2 RVA 0x2a47010
+bool Instance::Read(Serialization::IStream & loadFrom) {
+    int version;
+    loadFrom >> version;
+    InitializationParameters params(0, 0, 90, -90, true, false, MapSizeTypes::NO_MAPSIZE);
+    loadFrom >> params.m_iGridWidth;
+    loadFrom >> params.m_iGridHeight;
+    loadFrom >> params.m_iTopLatitude;
+    loadFrom >> params.m_iBottomLatitude;
+    loadFrom >> params.m_bWrapX;
+    loadFrom >> params.m_bWrapY;
+    Initialize(params);
+    if (version == 1) {
+        int ignored = 0;
+        loadFrom >> ignored;
+        loadFrom >> ignored;
+    }
+    loadFrom >> m_kConstants.m_eMapSizeType;
+    loadFrom >> m_iLandPlots;
+    loadFrom >> m_iOwnedPlots;
+    loadFrom >> m_iNaturalWonderCount;
+    Serialization::ReadIndexHashArray(loadFrom, &m_aiResourceCount.edit().front(),
+        Definitions::GetResourceDefinitions());
+    Serialization::ReadIndexHashArray(loadFrom, &m_aiLandResourceCount.edit().front(),
+        Definitions::GetResourceDefinitions());
+    loadFrom >> EditPlayerVisibility();
+    loadFrom >> EditAreas();
+    loadFrom >> EditLandmasses();
+    loadFrom >> EditRegions();
+    loadFrom >> EditContinents();
+    if (version >= 3) loadFrom >> EditFeaturePlots();
+    loadFrom >> m_aPlots.edit();
+    loadFrom >> EditUnits();
+    if (version >= 4) return ReadComponents(loadFrom);
+    return true;
+}
+
+// Linux XP2 RVA 0x2a47c00
+void Instance::Initialize(const InitializationParameters & kParams) {
+    InitializeUtilities();
+    Reset(kParams);
+    InitPlots();
+    const uint width = GetGridWidth();
+    const uint height = GetGridHeight();
+    EditUnits().Initialize(width, height);
+    EditUnits().AddLayer(0);
+    InitializeComponents();
+    GameCore::Game::GetInstance().GetSignals().OnMapInitialized.Dispatch(this);
+}
+
+// Linux XP2 RVA 0x2a47ca0
+void Instance::Reset(const InitializationParameters & kParams) {
+    if (m_aPlots.get().size()) {
+        GetCityPlots().Uninitialize();
+        EditFeaturePlots().Uninitialize();
+    }
+    m_kConstants.m_iGridWidth = kParams.m_iGridWidth;
+    m_kConstants.m_iGridHeight = kParams.m_iGridHeight;
+    if (m_kConstants.m_iGridHeight * m_kConstants.m_iGridWidth != m_kConstants.m_iGridSize ||
+        !m_aPlots.get().size()) {
+        int gridSize = m_kConstants.m_iGridHeight;
+        gridSize *= m_kConstants.m_iGridWidth;
+        m_kConstants.m_iGridSize = gridSize;
+        m_aPlots.edit().set_capacity(0);
+        EditPlayerVisibility().Destroy();
+    }
+    m_iLandPlots = 0;
+    m_iOwnedPlots = 0;
+    m_iNaturalWonderCount = 0;
+    m_kConstants.m_iTopLatitude = kParams.m_iTopLatitude;
+    m_kConstants.m_iBottomLatitude = kParams.m_iBottomLatitude;
+    const int topLatitude = m_kConstants.m_iTopLatitude;
+    const int bottomLatitude = m_kConstants.m_iBottomLatitude;
+    m_kConstants.m_iTopLatitude = std::max(-90, std::min(90, topLatitude));
+    m_kConstants.m_iBottomLatitude = std::max(-90, std::min(90, bottomLatitude));
+    m_kConstants.m_eMapSizeType = kParams.m_eMapSize;
+    m_kConstants.m_bWrapX = kParams.m_bWrapX;
+    m_kConstants.m_bWrapY = kParams.m_bWrapY;
+    const int resourceCount = Definitions::GetResourceDefinitions().GetCount();
+    if (resourceCount) {
+        m_aiResourceCount.edit().clear();
+        m_aiResourceCount.edit().resize(resourceCount, 0);
+        m_aiLandResourceCount.edit().clear();
+        m_aiLandResourceCount.edit().resize(resourceCount, 0);
+    }
+    EditAreas().Clear();
+    EditLandmasses().Clear();
+    EditRegions().Clear();
+    EditUnits().Clear();
+    EditContinents().clear();
+    GetAreaBuilder().Initialize();
+    GetLandmassBuilder().Initialize();
+    GetRegionBuilder().Uninitialize();
+    GetRegionBuilder().Initialize();
+    GetStartPositioner().Initialize();
+    GameCore::Formation::Movement::GetInstance().Initialize(this);
+    GameCore::Trade::Movement::GetInstance().Initialize(this);
+}
+
+// Linux XP2 RVA 0x2a480e0
+void Instance::DoTurn() {
+    for (uint index = 0; index < GetComponentCount(); ++index)
+        EditComponentByIndex(index)->DoTurn();
+}
+
+// Linux XP2 RVA 0x2a48130
+int Instance::GetResourceCount(GameCore::ResourceTypes eResource) const {
+    const auto * resource = Definitions::GetResourceDefinitions().Find(static_cast<uint>(eResource));
+    if (!resource) return 0;
+    return m_aiResourceCount.get()[resource->GetCollectionIndex()];
+}
+
+// Linux XP2 RVA 0x2a48180
+void Instance::ChangeResourceCount(GameCore::ResourceTypes eIndex, int iChange) {
+    const uint index = static_cast<uint>(eIndex);
+    const int count = m_aiResourceCount.get()[index] + iChange;
+    m_aiResourceCount.edit()[index] = count;
+}
+
+// Linux XP2 RVA 0x2a481c0
+int Instance::GetLandResourceCount(GameCore::ResourceTypes eResource) const {
+    const auto * resource = Definitions::GetResourceDefinitions().Find(static_cast<uint>(eResource));
+    if (!resource) return 0;
+    return m_aiLandResourceCount.get()[resource->GetCollectionIndex()];
+}
+
+// Linux XP2 RVA 0x2a48210
+void Instance::ChangeLandResourceCount(GameCore::ResourceTypes eIndex, int iChange) {
+    const uint index = static_cast<uint>(eIndex);
+    const int count = m_aiLandResourceCount.get()[index] + iChange;
+    m_aiLandResourceCount.edit()[index] = count;
+}
+
+// Linux XP2 RVA 0x2a482b0
+int Instance::GetFeatureCount(GameCore::FeatureTypes eFeature) const {
+    const auto featureType = Types::GetIndex(eFeature);
+    int count = 0;
+    if (featureType == GameCore::FeatureTypes(-1)) return count;
+    const int plotCount = GetPlotCount();
+    if (!plotCount) return count;
+    for (int plotIndex = 0; plotIndex != plotCount; ++plotIndex) {
+        const Feature::Instance feature = GetPlotUnchecked(plotIndex)->GetFeature();
+        if (feature.GetType() != featureType) continue;
+        if (!feature.GetLayout()) {
+            ++count;
+            continue;
+        }
+        count += plotIndex == feature.GetLayout()->GetLowestPlotIndex();
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x2a48520
+bool Instance::RestoreVisibility(Player::Visibility::VisibilityMask ePlotUpdateMask) {
+    auto & visibility = GetPlayerVisibility();
+    const auto observer = Context::Globals::GetLocalObserver();
+    const auto & observerVisibility = Context::Globals::GetPlayerVisibility(observer);
+    const int plotCount = GetPlotCount();
+    if (plotCount > 0) {
+        ePlotUpdateMask = static_cast<Player::Visibility::VisibilityMask>(
+            ePlotUpdateMask & ~Player::Visibility::VISIBILITY_MASK_RESOURCES);
+        for (int plotIndex = 0; plotIndex < plotCount; ++plotIndex) {
+            const auto revealedState = observerVisibility.GetRevealedState(plotIndex);
+            if (revealedState != GameCore::RevealedState(0))
+                visibility.RefreshVisibility(observer, plotIndex, revealedState, ePlotUpdateMask);
+        }
+    }
+    bool restored = GetResourceBuilder().RestoreVisibility();
+    restored &= GetImprovementBuilder().RestoreVisibility();
+    restored &= GetRouteBuilder().RestoreVisibility();
+    return restored;
+}
+
+// Linux XP2 RVA 0x2a48600
+bool Instance::SwapVisibility(GameCore::PlayerTypes ePrevPlayer) {
+    if (ePrevPlayer == GameCore::PlayerTypes(-1))
+        return RestoreVisibility(Player::Visibility::VISIBILITY_MASK_ALL);
+    auto & visibility = GetPlayerVisibility();
+    const auto observer = Context::Globals::GetLocalObserver();
+    if (observer == ePrevPlayer) return true;
+    const auto & observerVisibility = Context::Globals::GetPlayerVisibility(observer);
+    const auto & previousVisibility = Context::Globals::GetPlayerVisibility(ePrevPlayer);
+    const int plotCount = GetPlotCount();
+    for (int plotIndex = 0; plotIndex < plotCount; ++plotIndex) {
+        const auto revealedState = observerVisibility.GetRevealedState(plotIndex);
+        if (revealedState != previousVisibility.GetRevealedState(plotIndex))
+            visibility.RefreshVisibility(observer, plotIndex, revealedState,
+                Player::Visibility::VISIBILITY_MASK_ALL);
+    }
+    bool swapped = GetResourceBuilder().SwapVisibility(ePrevPlayer);
+    swapped &= GetImprovementBuilder().SwapVisibility(ePrevPlayer);
+    swapped &= GetRouteBuilder().SwapVisibility(ePrevPlayer);
+    return swapped;
+}
+
+// Linux XP2 RVA 0x2a488e0
+void Instance::RegisterComponents() {
+    Route::Manager::RegisterComponent("Route", Route::Manager::CreateComponent);
+    EditParent().EditParent().RegisterComponents(0x9946ba81);
+}
+
+} // namespace GameCore::Map
 
 namespace GameCore::Map {
 
