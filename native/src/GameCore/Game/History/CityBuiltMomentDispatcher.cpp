@@ -1,8 +1,24 @@
 #include "GameCore/Game/History/CityBuiltMomentDispatcher.hpp"
+#include "GameCore/City/CManager.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/History/Moment.hpp"
 #include "GameCore/Game/Signals.hpp"
+#include "GameCore/Map/Feature/Manager.hpp"
+#include "GameCore/Map/IInstance.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/CityAttributes.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/Map/River/Manager.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
 #include "GameCore/Message/Functions.inl"
+#include "String/BasicT.inl"
 
 namespace GameCore::Game::History {
 
@@ -13,6 +29,160 @@ bool CityBuiltMomentDispatcher::Initialize() {
                Message::Slot(this, &CityBuiltMomentDispatcher::OnSignal));
     }
     return true;
+}
+
+// Linux XP2 RVA 0x29e3f60
+void CityBuiltMomentDispatcher::OnSignal(const GameCore::City::Instance* city,
+                                         bool transfer) {
+    auto* game = Context::Globals::EditGame();
+    if (!city || !game || transfer) return;
+
+    const auto owner = city->GetOwner();
+    auto* ownerPlayer = &Context::Globals::GetPlayer(owner);
+    const int cityCount = ownerPlayer->GetCities().GetCount();
+    int largestCityCount = 0;
+    auto largestPlayer = GameCore::PlayerTypes::NO_PLAYER;
+    const auto& aliveMajors = Context::Globals::GetPlayerManager().GetAliveMajors();
+    for (const auto* player : aliveMajors) {
+        if (!player || player->GetID() == ownerPlayer->GetID())
+            continue;
+        const int otherCityCount = player->GetCities().GetCount();
+        if (otherCityCount > largestCityCount) {
+            largestPlayer = player->GetID();
+            largestCityCount = otherCityCount;
+        }
+    }
+
+    if (largestPlayer != GameCore::PlayerTypes::NO_PLAYER &&
+        cityCount - 3 >= largestCityCount &&
+        !HasMoment(GameCore::MomentTypes::MOMENT_CITY_BUILT_BECAME_LARGEST_CIV_BY_MARGIN,
+                   ownerPlayer->GetID())) {
+        Moment moment(GameCore::MomentTypes::MOMENT_CITY_BUILT_BECAME_LARGEST_CIV_BY_MARGIN,
+                      ownerPlayer->GetID(), city->GetLocation());
+        moment.SetExtraData(GameCore::MomentDataTypes::MOMENT_DATA_TARGET_PLAYER,
+                            static_cast<int>(largestPlayer));
+        HandleMoment(moment);
+    }
+
+    const auto* center = city->GetPlot();
+    const auto* map = Context::Globals::GetMap();
+    if (!center || !map) return;
+
+    int wonder = -1;
+    // Linux XP2 RVA 0x29e8d70
+    map->IterateNeighbors(center, 2, [&wonder](const GameCore::Map::Plot::Instance* plot) {
+        if (plot && plot->IsNaturalWonder())
+            wonder = static_cast<int>(plot->GetFeatureType());
+    });
+    if (wonder != -1 &&
+        !HasMomentWithData(GameCore::MomentTypes::MOMENT_CITY_BUILT_NEAR_NATURAL_WONDER,
+                           static_cast<GameCore::MomentDataTypes>(0x536178f1), wonder,
+                           ownerPlayer->GetID())) {
+        Moment moment(GameCore::MomentTypes::MOMENT_CITY_BUILT_NEAR_NATURAL_WONDER,
+                      ownerPlayer->GetID(), city->GetLocation());
+        moment.SetExtraData(static_cast<GameCore::MomentDataTypes>(0x536178f1), wonder);
+        HandleMoment(moment);
+    }
+
+    GameCore::Player::CityID nearby;
+    // Linux XP2 RVA 0x29e8e70
+    map->IterateNeighbors(center, 5, [&nearby, owner](const GameCore::Map::Plot::Instance* plot) {
+        if (!plot || !plot->IsCity()) return;
+        const auto plotOwnerType = plot->GetOwner();
+        if (plotOwnerType == owner) return;
+        if (!Context::Globals::GetPlayer(owner)
+                 .GetVisibility().IsRevealed(plot->GetLocation()))
+            return;
+        const auto& plotOwner = Context::Globals::GetPlayer(plot->GetOwner());
+        if (!plotOwner.IsMajor() || !plotOwner.GetDiplomacy().HasMet(owner)) return;
+        if (nearby.IsInvalid()) nearby = plot->GetCityAttributes().GetOwningCity();
+    });
+    if (nearby.IsValid()) {
+        Moment moment(GameCore::MomentTypes::MOMENT_CITY_BUILT_NEAR_OTHER_CIV_CITY,
+                      ownerPlayer->GetID(), city->GetLocation());
+        moment.SetExtraData(GameCore::MomentDataTypes::MOMENT_DATA_TARGET_PLAYER,
+                            static_cast<int>(nearby.GetOwner()));
+        moment.SetCityName(city->GetName());
+        if (const auto* other = GameCore::City::CManager::GetCity(nearby))
+            moment.SetOtherCityName(other->GetName());
+        HandleMoment(moment);
+    }
+
+    int river = -1;
+    auto& rivers = GameCore::Map::River::Manager::Get();
+    // Linux XP2 RVA 0x29e9020
+    map->IterateNeighbors(center, 2, [&river, &rivers](const GameCore::Map::Plot::Instance* plot) {
+        if (plot && rivers.CanBeFlooded(plot->GetIndex()))
+            river = static_cast<int>(rivers.GetRiverForFloodplain(plot->GetIndex()));
+    });
+    if (river != -1 &&
+        !HasMoment(GameCore::MomentTypes::MOMENT_CITY_BUILT_NEAR_FLOODABLE_RIVER,
+                   ownerPlayer->GetID())) {
+        Moment moment(GameCore::MomentTypes::MOMENT_CITY_BUILT_NEAR_FLOODABLE_RIVER,
+                      ownerPlayer->GetID(), city->GetLocation());
+        moment.SetExtraData(static_cast<GameCore::MomentDataTypes>(0x26009007), river);
+        moment.SetCityName(city->GetName());
+        HandleMoment(moment);
+    }
+
+    int volcano = -1;
+    auto& features = GameCore::Map::Feature::Manager::Get();
+    // Linux XP2 RVA 0x29e9140
+    map->IterateNeighbors(center, 2, [&volcano, &features](const GameCore::Map::Plot::Instance* plot) {
+        if (plot && features.IsVolcano(plot->GetIndex()))
+            volcano = static_cast<int>(features.GetVolcanoType(plot->GetIndex()));
+    });
+    if (volcano != -1 &&
+        !HasMoment(GameCore::MomentTypes::MOMENT_CITY_BUILT_NEAR_VOLCANO,
+                   ownerPlayer->GetID())) {
+        Moment moment(GameCore::MomentTypes::MOMENT_CITY_BUILT_NEAR_VOLCANO,
+                      ownerPlayer->GetID(), city->GetLocation());
+        moment.SetExtraData(static_cast<GameCore::MomentDataTypes>(0x49a17d1), volcano);
+        moment.SetCityName(city->GetName());
+        HandleMoment(moment);
+    }
+
+    const auto continent = center->GetContinentType();
+    if (continent != GameCore::ContinentTypes::NO_CONTINENT &&
+        ownerPlayer->GetCities().GetCount() >= 2) {
+        const auto& cities = ownerPlayer->GetCities().GetList();
+        bool bNewContinent = true;
+        for (const auto& other : cities) {
+            if (other.GetComponentID() != city->GetComponentID()) {
+                const auto* otherPlot = other.GetPlot();
+                if (otherPlot && otherPlot->GetContinentType() == continent) {
+                    bNewContinent = false;
+                    break;
+                }
+            }
+        }
+        if (bNewContinent) {
+            Moment moment(GameCore::MomentTypes::MOMENT_CITY_BUILT_NEW_CONTINENT,
+                          ownerPlayer->GetID(), center->GetLocation());
+            moment.SetExtraData(static_cast<GameCore::MomentDataTypes>(0xc345363f),
+                                static_cast<int>(continent));
+            HandleMoment(moment);
+        }
+    }
+
+    if (center->GetTerrainType() == static_cast<GameCore::TerrainTypes>(6) ||
+        center->GetTerrainType() == static_cast<GameCore::TerrainTypes>(7)) {
+        Moment moment(GameCore::MomentTypes::MOMENT_CITY_BUILT_ON_DESERT,
+                      ownerPlayer->GetID(), center->GetLocation());
+        HandleMoment(moment);
+    }
+    if (center->GetTerrainType() == static_cast<GameCore::TerrainTypes>(12) ||
+        center->GetTerrainType() == static_cast<GameCore::TerrainTypes>(13)) {
+        Moment moment(GameCore::MomentTypes::MOMENT_CITY_BUILT_ON_SNOW,
+                      ownerPlayer->GetID(), center->GetLocation());
+        HandleMoment(moment);
+    }
+    if (center->GetTerrainType() == static_cast<GameCore::TerrainTypes>(9) ||
+        center->GetTerrainType() == static_cast<GameCore::TerrainTypes>(10)) {
+        Moment moment(GameCore::MomentTypes::MOMENT_CITY_BUILT_ON_TUNDRA,
+                      ownerPlayer->GetID(), center->GetLocation());
+        HandleMoment(moment);
+    }
 }
 
 } // namespace GameCore::Game::History
