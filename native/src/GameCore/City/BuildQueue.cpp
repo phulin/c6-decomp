@@ -48,6 +48,7 @@ const GameCore::City::Instance & BuildQueue::GetCity() const {
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Instance.inl"
 #include "GameCore/City/Manager.hpp"
+#include "GameCore/Context/Globals.hpp"
 #include "GameCore/City/Operations/Manager.hpp"
 #include "GameCore/City/Operations/Operation.hpp"
 #include "GameCore/City/Operations/XP2/Build.hpp"
@@ -69,6 +70,7 @@ const GameCore::City::Instance & BuildQueue::GetCity() const {
 #include "GameCore/Game/Stats.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/HashID.hpp"
+#include "GameCore/Interfaces/ILoggingManager1.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/Map/Instance.hpp"
@@ -118,6 +120,15 @@ IStream & operator>>(IStream &, GameCore::ProjectTypes &);
 IStream & operator>>(IStream &, GameCore::PlotCoord &);
 }
 namespace GameCore { extern YieldTypes YIELD_PRODUCTION; }
+
+// Linux XP2 RVA 0x284d2a0
+GameCore::City::BuildQueue::BuildQueue() : m_pCity(nullptr) {
+    GameCore::Utilities::MakeHash("CITY_BUILD_QUEUE_LOG");
+    GameCore::Context::Globals::GetLogging()->SetLogFileName(
+        0, L"City_BuildQueue.csv", 0,
+        "Game Turn, City, Production Added, Current Item, Current Production, Production Needed, Overflow");
+    GameCore::Context::Globals::GetLogging()->SetTypeEnabled(0, true);
+}
 
 // Linux XP2 RVA 0x2854870
 int GameCore::City::BuildQueue::GetBuildingProductionCost(
