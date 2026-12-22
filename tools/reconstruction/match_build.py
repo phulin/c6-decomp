@@ -218,8 +218,13 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
         # through 0x233dde0) and MakeObject overloads (e.g. 0x233e320)
         # use the same translation-unit-local pool.
         # Clang folds GetObjectPool into the address of s_ObjectPool.
+        # The stream operators also address s_ObjectPool directly at
+        # 0x23f4b81, 0x23f5f3f, 0x23f716f and 0x23f7e01.
         if (source.resolve() in (ROOT / "native/src/GameEffects/Validation.cpp",
-                                 ROOT / "native/src/GameEffects/Functions.cpp")
+                                 ROOT / "native/src/GameEffects/Functions.cpp",
+                                 ROOT / "native/src/Serialization/GameEffects/Instance.cpp",
+                                 ROOT / "native/src/Serialization/GameEffects/ModifierSystem.cpp",
+                                 ROOT / "native/src/Serialization/GameEffects/RequirementSystem.cpp")
                 and "GameEffects/ObjectPool.cpp" not in includes):
             context.extend(["-include", "GameEffects/ObjectPool.cpp"])
         # Both definitions are in _GameEffects_XP2_All.cpp. The count query
