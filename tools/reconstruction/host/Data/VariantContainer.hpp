@@ -39,6 +39,8 @@ private:
     // writes the manager. Field names and access are inferred.
     VariantContainer* parent;
     std::shared_ptr<VariantChangedSignal> changed;
+    // XP2 0x27bde40 reads the manager directly from the keyed container.
+    friend class TypedVariantKeyedContainer;
     VariantManager* manager;
 };
 
