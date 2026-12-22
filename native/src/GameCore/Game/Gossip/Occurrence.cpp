@@ -35,4 +35,13 @@ void Occurrence::Write(Serialization::OStream& saveTo) const {
 // Linux XP2 RVA 0x29c3a80
 GameCore::GossipTypes Occurrence::GetType() const { return m_eType; }
 
+// Linux XP2 RVA 0x29b3850
+AutoVariableString Occurrence::toString() const {
+    AutoVariableString returnVal;
+    returnVal.reserve(0x100);
+    returnVal.sprintf("m_eType = %i, m_iGameTurn = %i, m_eViewedPlayer = %i",
+                      m_eType, m_iGameTurn, m_eViewedPlayer);
+    return returnVal;
+}
+
 } // namespace GameCore::Game::Gossip
