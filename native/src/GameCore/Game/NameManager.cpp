@@ -166,7 +166,7 @@ bool NameManager::GenerateCityName(const char * civilization, const char * leade
         return true;
     }
 
-    Types::Vector<GameCore::LocalizationString, Types::LinearAlloc::Default<1, 0>> possibleNames;
+    ::Types::Vector<GameCore::LocalizationString, ::Types::LinearAlloc::Default<1, 0>> possibleNames;
     GetPossibleCityNames(db, civilization, leader, continent, possibleNames);
     RemoveDuplicates(possibleNames);
     RemoveCityNamesInUse(possibleNames);
@@ -216,8 +216,8 @@ void NameManager::MarkCityNamedAsUsed(const GameCore::LocalizationString & cityN
 // Linux XP2 RVA 0x2a00190
 void NameManager::GetPossibleCityNames(Database::IDatabaseConnection1 * db, const char * civilization,
                                        const char * leader, const char * continent,
-                                       Types::Vector<GameCore::LocalizationString,
-                                                     Types::LinearAlloc::Default<1, 0>> & names) {
+                                       ::Types::Vector<GameCore::LocalizationString,
+                                                     ::Types::LinearAlloc::Default<1, 0>> & names) {
     const char * sqlFindByCivilization =
         "SELECT CityName from CityNames where CivilizationType = ? and (LeaderType IS NULL OR LeaderType = ?) ORDER BY SortIndex";
     const char * sqlFindByCivilizationAndContinent =
@@ -263,13 +263,13 @@ void NameManager::GetPossibleCityNames(Database::IDatabaseConnection1 * db, cons
 
 // Linux XP2 RVA 0x2a00460
 void NameManager::RemoveDuplicates(
-    Types::Vector<GameCore::LocalizationString, Types::LinearAlloc::Default<1, 0>> & names) const {
+    ::Types::Vector<GameCore::LocalizationString, ::Types::LinearAlloc::Default<1, 0>> & names) const {
     names.erase(Collection::UnsortedUnique(names.begin(), names.end()), names.end());
 }
 
 // Linux XP2 RVA 0x2a004b0
 void NameManager::RemoveCityNamesInUse(
-    Types::Vector<GameCore::LocalizationString, Types::LinearAlloc::Default<1, 0>> & names) const {
+    ::Types::Vector<GameCore::LocalizationString, ::Types::LinearAlloc::Default<1, 0>> & names) const {
     auto first = std::remove_if(names.begin(), names.end(), [this](const GameCore::LocalizationString & name) {
         return CityNameWasUsed(name);
     });
@@ -278,7 +278,7 @@ void NameManager::RemoveCityNamesInUse(
 
 // Linux XP2 RVA 0x2a00500
 bool NameManager::PickWeightedRandomName(
-    Types::Vector<GameCore::LocalizationString, Types::LinearAlloc::Default<1, 0>> & collection,
+    ::Types::Vector<GameCore::LocalizationString, ::Types::LinearAlloc::Default<1, 0>> & collection,
     int32_t maxRandomDepth, GameCore::LocalizationString & name) {
     if (maxRandomDepth <= 0) return false;
     const size_t depth = static_cast<size_t>(maxRandomDepth);
@@ -314,7 +314,7 @@ bool NameManager::GetFirstUnusedCivilizationCityName(Database::IDatabaseConnecti
         GameCore::Game::Instance * pGame = static_cast<GameCore::Game::Instance *>(m_pkParent);
         GameCore::Player::Manager & playerManager = pGame->GetPlayerManager();
         const auto & wasEverAliveCivilizations = playerManager.GetWasEverAliveMajors();
-        Types::Vector<GameCore::CivilizationTypes, Types::LinearAlloc::Default<1, 0>> everAliveCivHashes;
+        ::Types::Vector<GameCore::CivilizationTypes, ::Types::LinearAlloc::Default<1, 0>> everAliveCivHashes;
         for (GameCore::Player::Instance * const & civ : wasEverAliveCivilizations) {
             const GameCore::CivilizationTypes civHash = civ->GetConfiguration().GetCivilizationTypeID();
             everAliveCivHashes.push_back(civHash);
@@ -374,7 +374,7 @@ void NameManager::MarkCityNamedAsUnused(const GameCore::LocalizationString & cit
 
 // Linux XP2 RVA 0x2a00b40
 bool NameManager::PickWeightedRandomName(
-    const Types::Vector<GameCore::LocalizationString, Types::LinearAlloc::Default<1, 0>> & collection,
+    const ::Types::Vector<GameCore::LocalizationString, ::Types::LinearAlloc::Default<1, 0>> & collection,
     GameCore::LocalizationString & name) {
     const unsigned int size = collection.size();
     if (size == 0) return false;
