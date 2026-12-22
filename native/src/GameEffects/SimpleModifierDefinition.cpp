@@ -89,3 +89,7 @@ const GameEffects::RequirementSetId & GameEffects::SimpleModifierDefinition::Get
 
 // Linux XP2 RVA 0x233b5b0
 const GameEffects::RequirementSetId & GameEffects::SimpleModifierDefinition::GetSubjectRequirementSetId() const { return m_SubjectRequirementSetId; }
+
+// Linux XP2 RVA 0x2430c20
+// Linux XP2 RVA 0x2430c60
+GameEffects::SimpleModifierDefinition::~SimpleModifierDefinition() = default;
