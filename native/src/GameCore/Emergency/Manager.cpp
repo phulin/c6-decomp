@@ -15,6 +15,26 @@
 #include "GameCore/City/Religion.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Player/Religion.hpp"
+#include "GameCore/Player/Stats.hpp"
+#include "GameCore/Player/Units.hpp"
+#include "GameCore/Player/Districts.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/CInstance.hpp"
+#include "GameCore/Combat/Results.hpp"
+#include "GameCore/Combat/CombatMemberTypes.hpp"
+#include "GameCore/District/Instance.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/CityAttributes.hpp"
+#include "GameCore/Diplomacy/Deal/Instance.hpp"
+#include "GameCore/Diplomacy/Deal/Item/Instance.hpp"
+#include "GameCore/Diplomacy/Deal/Item/Types.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/BuildingReplace.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/DistrictReplace.hpp"
+#include "GameCore/Game/Climate/Manager.hpp"
+#include "GameCore/Definition/GreatPersonClass.hpp"
+#include "GameCore/Definition/Project.hpp"
 #include "GameCore/Definition/Religion.hpp"
 #include "GameCore/City/CManager.hpp"
 #include "GameCore/Player/Cities.hpp"
@@ -43,12 +63,15 @@
 #include "GameCore/Interfaces/ILoggingManager1.hpp"
 #include "GameCore/Interfaces/ILogFile1.hpp"
 #include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Utilities/Functions.hpp"
+#include "ASL/StdLib/Sort.inl"
 #include "Platform/Memory.hpp"
 #include "Types/Vector.inl"
 #include <algorithm>
 
 namespace GameCore::Reporting::Event {
+int Send(Type kEvent, int iData1, int iData2);
 int Send(Type kEvent, int iData1, int iData2, int iData3);
 }
 
@@ -1079,6 +1102,28 @@ void Manager::CheckReligiousGoal(const City::Instance * city, ReligionTypes rOld
     });
 }
 
+// Linux XP2 RVA 0x2931930
+void Manager::CheckNewReligiousGoal(const Definition::EmergencyAllianceReference & kEmergency, uint iTurn) {
+    ApplyFunctionToMatchingEmergencies(kEmergency, [this, iTurn](Instance * pEmergency) {
+        const auto rTargetReligion = GetParent()->GetPlayer(pEmergency->eTarget)
+            .GetReligion().GetReligionTypeCreated();
+        if (iTurn <= pEmergency->GetStartingTurn() + 1) return;
+        uint i = 0;
+        auto pCityPlotIndex = pEmergency->GetData(Instance::CITY_ID);
+        if (pCityPlotIndex == pEmergency->GetDataEnd()) return;
+        for (; pCityPlotIndex != pEmergency->GetDataEnd(); ++pCityPlotIndex, ++i) {
+            if (pEmergency->m_Success[i]) continue;
+            const auto * pTargetCity = City::CManager::GetCityAt(*pCityPlotIndex);
+            if (pTargetCity && pTargetCity->GetReligion().GetMajorityReligion() != rTargetReligion) {
+                pEmergency->m_Success[i] = true;
+            } else if (pEmergency->GetNumGoals() - i > pEmergency->GetTurnsRemaining()) {
+                pEmergency->bForceTargetWin = true;
+            }
+            break;
+        }
+    });
+}
+
 // Linux XP2 RVA 0x2931cb0
 void Manager::OnPlayerDestroyed(Player::Instance * pDestroyedPlayer) {
     const PlayerTypes player = pDestroyedPlayer->GetID();
@@ -1111,6 +1156,332 @@ void Manager::OnPlayerTurnStarted(Player::Instance * pPlayer) {
                 static_cast<int>(signal.eTarget), static_cast<int>(signal.eEmergency), signal.iStartingTurn);
         Reporting::Event::Send(Reporting::Event::Type(0x219c09b6),
             static_cast<int>(signal.eTarget), static_cast<int>(signal.eEmergency), signal.iStartingTurn);
+    }
+}
+
+// Linux XP2 RVA 0x29319a0
+void Manager::GetLowestLoyaltyCities(
+        ::Types::Vector<uint, ::Types::LinearAlloc::Default<1, 0>> & sortedCities,
+        uint numCities, PlayerTypes ePlayer) const {
+    const auto & rPlayer = GetParent()->GetPlayer(ePlayer);
+    ::Types::Vector<const City::Instance *, ::Types::LinearAlloc::Default<1, 0>> pCities;
+    pCities.reserve(rPlayer.GetCities().GetCount());
+    for (const auto & rCity : rPlayer.GetCities()) pCities.push_back(&rCity);
+    ASL::StdLib::Sort::sort(pCities.begin(), pCities.end(), [](const City::Instance * pCity1,
+            const City::Instance * pCity2) {
+        if (pCity1->GetCulturalIdentity().GetLoyalty() == pCity2->GetCulturalIdentity().GetLoyalty())
+            return pCity1->GetPopulation() < pCity2->GetPopulation();
+        return pCity1->GetCulturalIdentity().GetLoyalty() < pCity2->GetCulturalIdentity().GetLoyalty();
+    });
+    sortedCities.reserve(std::min(numCities, static_cast<uint>(pCities.size())));
+    for (uint i = 0; i < numCities && i < pCities.size(); ++i)
+        sortedCities.push_back(pCities[i]->GetPlot()->GetIndex());
+}
+
+// Linux XP2 RVA 0x2933150
+void Manager::ScoreOnGreatPersonPoints(Player::Instance * pPlayer, GreatPersonClassTypes eGreatPerson,
+        int iAmount, const Definition::EmergencyScoreSourceReference & kScoreSource) {
+    if (iAmount <= 0) return;
+    const auto * greatPersonClass = Definitions::GetGreatPersonClassDefinitions().Find(
+        static_cast<uint>(eGreatPerson));
+    if (!greatPersonClass || !kScoreSource->GetFromGreatPerson() ||
+            greatPersonClass->GetGreatPersonClassTypeHash() != kScoreSource->GetFromGreatPersonHash()) return;
+    ChangePlayerScore(pPlayer->GetID(), static_cast<EmergencyTypes>(kScoreSource->GetEmergencyTypeHash()),
+        iAmount * kScoreSource->GetScoreAmount());
+}
+
+// Linux XP2 RVA 0x29330f0
+void Manager::ScoreOnSacrificedUnit(const Unit::Instance * pUnit,
+        const Definition::EmergencyScoreSourceReference & kScoreSource) {
+    ChangePlayerScore(pUnit->GetOwner(), static_cast<EmergencyTypes>(kScoreSource->GetEmergencyTypeHash()),
+        pUnit->GetCombat(true) * kScoreSource->GetScoreAmount());
+}
+
+// Linux XP2 RVA 0x2931fe0
+void Manager::ScoreOnProjectComplete(City::Instance * pCity, ProjectTypes eProject,
+        const Definition::EmergencyScoreSourceReference & kScoreSource) {
+    const auto * project = Definitions::GetProjectDefinitions().Find(static_cast<uint>(eProject));
+    if (!project || !kScoreSource->GetFromProject() ||
+            project->GetProjectTypeHash() != kScoreSource->GetFromProjectHash()) return;
+    const auto player = pCity->GetOwner();
+    ChangePlayerScore(player, static_cast<EmergencyTypes>(kScoreSource->GetEmergencyTypeHash()),
+        kScoreSource->GetScoreAmount());
+    Reporting::Event::Send(Reporting::Event::Type(0x6a1f04b8), static_cast<int>(player),
+        static_cast<int>(Types::GetIndex(static_cast<EmergencyTypes>(kScoreSource->GetEmergencyTypeHash()))));
+}
+
+// Linux XP2 RVA 0x2932290
+void Manager::ScoreOnAttackedEnemyCity(const Combat::Results & kResults,
+        const Definition::EmergencyScoreSourceReference & kScoreSource) {
+    if (static_cast<uint>(kResults.GetVersusType()) != 0xc2f3d823) return;
+    auto * cityCenter = kResults.GetDistrict(Combat::MEMBER_DEFENDER);
+    if (!cityCenter->IsCityCenter()) return;
+    const auto attacker = kResults.GetUnit(Combat::MEMBER_ATTACKER)->GetOwner();
+    const auto target = cityCenter->GetOwner();
+    ChangePlayerScore(attacker, target, static_cast<EmergencyTypes>(kScoreSource->GetEmergencyTypeHash()),
+        kScoreSource->GetScoreAmount());
+}
+
+// Linux XP2 RVA 0x2932330
+void Manager::ScoreOnKilledEnemy(const Combat::Results & kResults,
+        const Definition::EmergencyScoreSourceReference & kScoreSource) {
+    auto * defender = kResults.GetUnit(Combat::MEMBER_DEFENDER);
+    PlayerTypes attacker;
+    if (auto * attackerUnit = kResults.GetUnit(Combat::MEMBER_ATTACKER))
+        attacker = attackerUnit->GetOwner();
+    else
+        attacker = kResults.GetDistrict(Combat::MEMBER_ATTACKER)->GetOwner();
+    if (!defender || !defender->IsDelayedDeath()) return;
+    ChangePlayerScore(attacker, defender->GetOwner(),
+        static_cast<EmergencyTypes>(kScoreSource->GetEmergencyTypeHash()), kScoreSource->GetScoreAmount());
+}
+
+// Linux XP2 RVA 0x29323f0
+void Manager::ScoreOnReligionAttack(const Combat::Results & kResults,
+        const Definition::EmergencyScoreSourceReference & kScoreSource) {
+    if (static_cast<uint>(kResults.GetVersusType()) != 0x58e7998b) return;
+    auto * attacker = kResults.GetUnit(Combat::MEMBER_ATTACKER);
+    auto * defender = kResults.GetUnit(Combat::MEMBER_DEFENDER);
+    if (!attacker || !defender) return;
+    ChangePlayerScore(attacker->GetOwner(), defender->GetOwner(),
+        static_cast<EmergencyTypes>(kScoreSource->GetEmergencyTypeHash()), kScoreSource->GetScoreAmount());
+}
+
+// Linux XP2 RVA 0x29320b0
+void Manager::ScoreOnMilitaryInEnemyTerritory(
+        const Definition::EmergencyScoreSourceReference & kScoreSource) {
+    for (auto * pPlayer1 : Player::Manager::GetInstance().GetAliveMajors()) {
+        for (auto * pPlayer2 : Player::Manager::GetInstance().GetAliveMajors()) {
+            if (pPlayer1 == pPlayer2) continue;
+            for (const auto & pUnit : pPlayer1->GetUnits()) {
+                if (!pUnit.IsCombat()) continue;
+                if (pUnit.IsDelayedDeath()) continue;
+                const auto * map = Context::Globals::GetMap();
+                const auto * pkPlot = map->GetPlot(pUnit.GetLocation());
+                if (!pkPlot) continue;
+                if (pkPlot->GetOwner() != pPlayer2->GetID()) continue;
+                ChangePlayerScore(pPlayer1->GetID(), pPlayer2->GetID(),
+                    static_cast<EmergencyTypes>(kScoreSource->GetEmergencyTypeHash()),
+                    kScoreSource->GetScoreAmount());
+                break;
+            }
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2932490
+void Manager::ScoreOnReligionInEnemyTerritory(
+        const Definition::EmergencyScoreSourceReference & kScoreSource) {
+    for (auto * pPlayer1 : Player::Manager::GetInstance().GetAliveMajors()) {
+        for (auto * pPlayer2 : Player::Manager::GetInstance().GetAliveMajors()) {
+            if (pPlayer1 == pPlayer2) continue;
+            for (const auto & pUnit : pPlayer1->GetUnits()) {
+                if (pUnit.GetReligion().GetReligionType() == static_cast<ReligionTypes>(-1)) continue;
+                if (pUnit.IsDelayedDeath()) continue;
+                const auto * map = Context::Globals::GetMap();
+                const auto * pkPlot = map->GetPlot(pUnit.GetLocation());
+                for (auto & kEmergency : m_Emergencies) {
+                    if (kEmergency.bComplete) continue;
+                    if (kEmergency.iEndingTurn == -1) continue;
+                    if (kEmergency.eEmergencyType != static_cast<EmergencyTypes>(Types::GetIndex(
+                            static_cast<EmergencyTypes>(kScoreSource->GetEmergencyTypeHash())))) continue;
+                    if (!kEmergency.ContainsPlayerID(pPlayer1->GetID())) continue;
+                    if (kEmergency.eTarget == pPlayer1->GetID()) continue;
+                    if (kEmergency.eTarget != pPlayer2->GetID()) continue;
+                    const auto emergencyCities = kEmergency.GetData(Instance::CITY_ID);
+                    if (emergencyCities == kEmergency.GetDataEnd()) continue;
+                    const auto * pTargetCity = City::CManager::GetCityAt(*emergencyCities);
+                    if (!pTargetCity) continue;
+                    if (!(pkPlot->GetCityAttributes().GetOwningCity() == pTargetCity->GetComponentID())) continue;
+                    kEmergency.m_PlayerScores[static_cast<size_t>(pPlayer1->GetID())] += kScoreSource->GetScoreAmount();
+                }
+            }
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2932790
+void Manager::ScoreOnGoldPerTurn(PlayerTypes eSender, PlayerTypes eTarget,
+        const Diplomacy::Deal::Instance & pDeal,
+        const Definition::EmergencyScoreSourceReference & kScoreSource) {
+    if (!pDeal.IsGift()) return;
+    for (const auto & dealItem : pDeal.GetItems()) {
+        if (dealItem->GetType() != static_cast<uint>(Diplomacy::Deal::Item::Types::GOLD)) continue;
+        if (dealItem->GetDuration() <= 0) continue;
+        int turnsRemaining = 0;
+        const auto emergencyType = static_cast<EmergencyTypes>(Types::GetIndex(
+            static_cast<EmergencyTypes>(kScoreSource->GetEmergencyTypeHash())));
+        for (auto & kEmergency : m_Emergencies) {
+            if (kEmergency.bComplete) continue;
+            if (kEmergency.iEndingTurn == -1) continue;
+            if (kEmergency.eEmergencyType != emergencyType) continue;
+            if (!kEmergency.ContainsPlayerID(eSender)) continue;
+            if (kEmergency.eTarget == eSender) continue;
+            if (kEmergency.eTarget != eTarget) continue;
+            turnsRemaining = kEmergency.GetTurnsRemaining();
+        }
+        turnsRemaining = std::min(turnsRemaining, dealItem->GetDuration());
+        const auto fromPlayer = dealItem->GetFromPlayer();
+        const auto toPlayer = dealItem->GetToPlayer();
+        const int amount = dealItem->GetAmount();
+        ChangePlayerScore(fromPlayer, toPlayer, emergencyType,
+            kScoreSource->GetScoreAmount() * turnsRemaining * amount);
+    }
+}
+
+// Linux XP2 RVA 0x29329a0
+void Manager::ScoreOnGoldPerTurnReneged(PlayerTypes eSender, PlayerTypes eTarget,
+        const Diplomacy::Deal::Item::Instance & dealItem,
+        const Definition::EmergencyScoreSourceReference & kScoreSource) {
+    if (dealItem.GetFromPlayer() != eSender) return;
+    if (dealItem.GetToPlayer() != eTarget) return;
+    if (dealItem.GetType() != static_cast<uint>(Diplomacy::Deal::Item::Types::GOLD)) return;
+    if (dealItem.GetDuration() <= 0) return;
+    int turnsRemaining = 0;
+    const auto emergencyType = static_cast<EmergencyTypes>(Types::GetIndex(
+        static_cast<EmergencyTypes>(kScoreSource->GetEmergencyTypeHash())));
+    for (auto & kEmergency : m_Emergencies) {
+        if (kEmergency.bComplete) continue;
+        if (kEmergency.iEndingTurn == -1) continue;
+        if (kEmergency.eEmergencyType != emergencyType) continue;
+        if (!kEmergency.ContainsPlayerID(eSender)) continue;
+        if (kEmergency.eTarget == eSender) continue;
+        if (kEmergency.eTarget != eTarget) continue;
+        turnsRemaining = kEmergency.GetTurnsRemaining();
+    }
+    turnsRemaining = std::min(turnsRemaining, dealItem.GetDuration());
+    const int amount = dealItem.GetAmount();
+    ChangePlayerScore(eSender, eTarget, emergencyType,
+        -turnsRemaining * kScoreSource->GetScoreAmount() * amount);
+}
+
+// Linux XP2 RVA 0x2932b20
+void Manager::ScoreOnGoldFromDeal(PlayerTypes, PlayerTypes,
+        const Diplomacy::Deal::Instance & pDeal,
+        const Definition::EmergencyScoreSourceReference & kScoreSource) {
+    if (!pDeal.IsGift()) return;
+    for (const auto & dealItem : pDeal.GetItems()) {
+        if (dealItem->GetType() != static_cast<uint>(Diplomacy::Deal::Item::Types::GOLD)) continue;
+        if (dealItem->GetDuration() != 0) continue;
+        const auto fromPlayer = dealItem->GetFromPlayer();
+        const auto toPlayer = dealItem->GetToPlayer();
+        const auto emergencyType = static_cast<EmergencyTypes>(kScoreSource->GetEmergencyTypeHash());
+        const int amount = dealItem->GetAmount();
+        ChangePlayerScore(fromPlayer, toPlayer, emergencyType,
+            amount * kScoreSource->GetScoreAmount());
+    }
+}
+
+// Linux XP2 RVA 0x2932c10
+void Manager::ScoreOnFavorPerTurn(const Definition::EmergencyScoreSourceReference & kScoreSource) {
+    for (auto * pkPlayer : Player::Manager::GetInstance().GetAliveMajors()) {
+        if (pkPlayer->GetStats().GetNewFavor() > 0) {
+            const auto playerID = pkPlayer->GetID();
+            const auto emergencyType = static_cast<EmergencyTypes>(kScoreSource->GetEmergencyTypeHash());
+            const int scoreAmount = kScoreSource->GetScoreAmount();
+            ChangePlayerScore(playerID, emergencyType, scoreAmount * pkPlayer->GetStats().GetNewFavor());
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2932ce0
+void Manager::ScoreOnCO2PerTurn(const Definition::EmergencyScoreSourceReference & kScoreSource) {
+    for (auto * pkPlayer : Player::Manager::GetInstance().GetAliveMajors()) {
+        int iDelta = Game::Climate::Manager::Get().GetPlayerThisTurnCO2(pkPlayer->GetID()) -
+            Game::Climate::Manager::Get().GetPlayerLastTurnCO2(pkPlayer->GetID());
+        int iWorstScoreLastTurn = Game::Climate::Manager::Get().GetLastTurnWorstCO2();
+        iWorstScoreLastTurn -= iDelta;
+        if (iWorstScoreLastTurn <= 0) continue;
+        ChangePlayerScore(pkPlayer->GetID(),
+            static_cast<EmergencyTypes>(kScoreSource->GetEmergencyTypeHash()),
+            iWorstScoreLastTurn * kScoreSource->GetScoreAmount());
+    }
+}
+
+// Linux XP2 RVA 0x2932dd0
+void Manager::ScoreOnBadCO2PerTurn(const Definition::EmergencyScoreSourceReference & kScoreSource) {
+    for (auto * pkPlayer : Player::Manager::GetInstance().GetAliveMajors()) {
+        int iDelta = Game::Climate::Manager::Get().GetPlayerThisTurnCO2(pkPlayer->GetID());
+        iDelta -= Game::Climate::Manager::Get().GetPlayerLastTurnCO2(pkPlayer->GetID());
+        iDelta -= Game::Climate::Manager::Get().GetLastTurnAverageCO2();
+        if (iDelta <= 0) continue;
+        const auto playerID = pkPlayer->GetID();
+        const auto emergencyType = static_cast<EmergencyTypes>(kScoreSource->GetEmergencyTypeHash());
+        const int scoreAmount = kScoreSource->GetScoreAmount();
+        const float value = (static_cast<float>(scoreAmount) * 0.001f) * static_cast<float>(iDelta);
+        ChangePlayerScore(playerID, emergencyType, static_cast<int>(value));
+    }
+}
+
+// Linux XP2 RVA 0x2932ee0
+void Manager::ScoreOnAtWarPerTurn(const Definition::EmergencyScoreSourceReference & kScoreSource) {
+    for (auto * pPlayer1 : Player::Manager::GetInstance().GetAliveMajors()) {
+        for (auto * pPlayer2 : Player::Manager::GetInstance().GetAliveMajors()) {
+            if (pPlayer1 == pPlayer2) continue;
+            if (!pPlayer1->GetDiplomacy().IsAtWarWith(pPlayer2->GetID())) continue;
+            for (auto & kEmergency : m_Emergencies) {
+                if (kEmergency.bComplete) continue;
+                if (kEmergency.iEndingTurn == -1) continue;
+                if (kEmergency.eEmergencyType != static_cast<EmergencyTypes>(Types::GetIndex(
+                        static_cast<EmergencyTypes>(kScoreSource->GetEmergencyTypeHash())))) continue;
+                if (!kEmergency.ContainsPlayerID(pPlayer1->GetID())) continue;
+                if (kEmergency.eTarget == pPlayer1->GetID()) continue;
+                if (kEmergency.eTarget != pPlayer2->GetID()) continue;
+                kEmergency.m_PlayerScores[static_cast<size_t>(pPlayer1->GetID())] += kScoreSource->GetScoreAmount();
+            }
+        }
+    }
+}
+
+// Linux XP2 RVA 0x29331f0
+void Manager::ScoreFromBuilding(const Definition::EmergencyScoreSourceReference & kScoreSource) {
+    for (auto * pPlayer : Player::Manager::GetInstance().GetAliveMajors()) {
+        const uint32 buildingHash = kScoreSource->GetFromBuildingHash();
+        const auto * pBuildingInfo = Definitions::GetBuildingDefinitions().Find(buildingHash);
+        if (!pBuildingInfo) continue;
+        int iNumBuildings = pPlayer->GetCities().GetNumBuildings(
+            static_cast<BuildingTypes>(pBuildingInfo->GetCollectionIndex()));
+        if (iNumBuildings == 0) {
+            const auto & buildingReplaceDefs = Definitions::GetBuildingReplaceDefinitions();
+            for (auto * const & itr : buildingReplaceDefs) {
+                if (itr->GetBaseBuildingReference()->GetTypeHash() != buildingHash) continue;
+                const uint32 uniqueBuildingHash = itr->GetCivUniqueBuildingTypeHash();
+                const auto * pUniqueBuildingInfo = Definitions::GetBuildingDefinitions().Find(uniqueBuildingHash);
+                if (!pUniqueBuildingInfo) continue;
+                iNumBuildings += pPlayer->GetCities().GetNumBuildings(
+                    static_cast<BuildingTypes>(pUniqueBuildingInfo->GetCollectionIndex()));
+            }
+        }
+        if (iNumBuildings <= 0) continue;
+        ChangePlayerScore(pPlayer->GetID(),
+            static_cast<EmergencyTypes>(kScoreSource->GetEmergencyTypeHash()),
+            iNumBuildings * kScoreSource->GetScoreAmount());
+    }
+}
+
+// Linux XP2 RVA 0x29333a0
+void Manager::ScoreFromDistrict(const Definition::EmergencyScoreSourceReference & kScoreSource) {
+    for (auto * pPlayer : Player::Manager::GetInstance().GetAliveMajors()) {
+        const uint32 districtHash = kScoreSource->GetFromDistrictHash();
+        const auto * pDistrictInfo = Definitions::GetDistrictDefinitions().Find(districtHash);
+        if (!pDistrictInfo) continue;
+        int iNumDistricts = pPlayer->GetDistricts().GetNumDistrictsOfType(
+            static_cast<DistrictTypes>(pDistrictInfo->GetCollectionIndex()), true, false);
+        if (iNumDistricts == 0) {
+            const auto & districtReplaceDefs = Definitions::GetDistrictReplaceDefinitions();
+            for (auto * const & itr : districtReplaceDefs) {
+                if (itr->GetBaseDistrictReference()->GetTypeHash() != districtHash) continue;
+                const uint32 uniqueDistrictHash = itr->GetCivUniqueDistrictTypeHash();
+                const auto * pUniqueDistrictInfo = Definitions::GetDistrictDefinitions().Find(uniqueDistrictHash);
+                if (!pUniqueDistrictInfo) continue;
+                iNumDistricts += pPlayer->GetDistricts().GetNumDistrictsOfType(
+                    static_cast<DistrictTypes>(pUniqueDistrictInfo->GetCollectionIndex()), true, false);
+            }
+        }
+        if (iNumDistricts <= 0) continue;
+        ChangePlayerScore(pPlayer->GetID(),
+            static_cast<EmergencyTypes>(kScoreSource->GetEmergencyTypeHash()),
+            iNumDistricts * kScoreSource->GetScoreAmount());
     }
 }
 
