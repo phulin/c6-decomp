@@ -1,4 +1,4 @@
-#include "GameCore/WorldBuilder/Manager.hpp"
+#include "GameCore/WorldBuilder/Manager.inl"
 #include "GameCore/Configuration/Game/Instance.hpp"
 #include "GameCore/WorldBuilder/ChangedObjectEntry.hpp"
 #include "GameCore/WorldBuilder/ValueChangedEntry.hpp"
