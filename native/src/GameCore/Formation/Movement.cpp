@@ -86,26 +86,25 @@ static uint MoveOptionsToPlacementValidateOptions(uint flags) {
 }
 
 // Linux XP2 RVA 0x2948e60
-void AddPathMetaData(GameCore::Pathfinder::ResultNodeArray & path,
-                     const GameCore::Formation::Instance * formation) {
+static void AddPathMetaData(GameCore::Pathfinder::ResultNodeArray & path,
+                            const GameCore::Formation::Instance * formation) {
+    if (!path.size()) return;
     const auto * map = Context::Globals::GetMap();
-    const auto hidden = [map, formation](const GameCore::Pathfinder::ResultNode & node) {
-        const auto location = node.GetLocation();
-        if (!map->IsPlot(location)) return false;
-        const auto * plot = map->GetPlot(location);
-        return !Context::Globals::GetPlayerVisibility(formation->GetOwner()).IsVisible(
-            static_cast<uint>(plot->GetIndex()));
-    };
-    for (size_t i = path.size(); i > 0; --i) {
-        if (hidden(path[i - 1])) {
-            path[i - 1].SetFlag(1);
-            if (i + 1 < path.size()) path[i].SetFlag(2);
-            if (hidden(path.front())) path.front().SetFlag(1);
-            break;
-        }
+    const auto & visibility = Context::Globals::GetPlayerVisibility(formation->GetOwner());
+    uint remaining = path.size();
+    if (!remaining) return;
+    uint nodeIndex = remaining - 1;
+    for (; remaining > 0; --remaining, --nodeIndex) {
+        auto & node = path[nodeIndex];
+        if (!map->IsPlot(node.m_iX, node.m_iY)) continue;
+        if (visibility.IsVisible(node.GetLocation())) continue;
+        node.SetFlag(1);
+        if (remaining + 1 < path.size()) path[remaining].SetFlag(2);
+        if (map->IsPlot(path[0].GetLocation()) &&
+            !visibility.IsVisible(path[0].GetLocation())) path[0].SetFlag(1);
+        break;
     }
 }
-
 // Linux XP2 RVA 0x2948b90
 bool Movement::GeneratePath(GameCore::Pathfinder::ResultNodeArray * output,
                             const Formation::Instance * formation,
@@ -499,16 +498,19 @@ int Movement::PathHeuristic(int fromX, int fromY, int toX, int toY, GameCore::Fi
 // Linux XP2 RVA 0x2946440
 int Movement::PathDestValid(int x, int y, const void * pointer, GameCore::Pathfinder::Instance * finder) {
     auto * pkCacheData = static_cast<UnitPathCacheData *>(finder->GetScratchBuffer());
+    auto * movementFinder = static_cast<MovementPathFinder *>(finder);
     const auto * pkFormation = static_cast<const Formation::Instance *>(pointer);
     if (!pkFormation) return 1;
-    if ((pkCacheData->m_uiModifiers & 0x4000) &&
+    if ((movementFinder->m_uiModifiers & 0x4000) &&
         !pkCacheData->GetPlayerVisibility().IsVisible(x, y)) return 1;
+    bool valid = false;
     PlotCoord kLocation(x, y);
-    PlotCoord kOutputLocation;
-    std::function<bool(const Map::Plot::Instance *, const Unit::Instance *, const Definition::Unit *)> kTerritoryCheck;
-    return Unit::Placement::IsValidLocation(
-        pkFormation, kLocation, MoveOptionsToPlacementValidateOptions(finder->GetInfo()),
-        &kOutputLocation, 0x7fffffff, kTerritoryCheck) == 1;
+    if (Unit::Placement::IsValidLocation(
+            pkFormation, kLocation, MoveOptionsToPlacementValidateOptions(finder->GetInfo()),
+            nullptr, 0x7fffffff, {}) == 1) {
+        valid = true;
+    }
+    return valid;
 }
 
 // Linux XP2 RVA 0x2947510
@@ -549,8 +551,7 @@ int Movement::PathNodeAdd(GameCore::Pathfinder::WorkingNode *,
                           GameCore::Pathfinder::WorkingNode * node, int data,
                           const void *, GameCore::Pathfinder::Instance * finder) {
     if (static_cast<uint>(data) > 1) return 1;
-    const GameCore::FixedPoint zero(0);
-    if (!(node->m_xData1 > zero)) return 1;
+    if (!(node->m_xData1 > GameCore::FixedPoint(0))) return 1;
     if (finder->IsPathDest(node->m_iX, node->m_iY)) return 1;
     if (!(finder->GetInfo() & 4)) return 1;
     if (!m_pkParent->GetPlotUnchecked(node->m_iX, node->m_iY)->IsMountain() &&
@@ -810,9 +811,8 @@ GameCore::FixedPoint Movement::MovementCostNoZOC(
     const Formation::Instance * formation, const Map::Plot::Instance * from,
     const Map::Plot::Instance * to, const Map::Plot::Instance *, int baseMoves,
     GameCore::FixedPoint maxMoves, GameCore::FixedPoint movesRemaining, uint) {
-    GameCore::FixedPoint exitMoves(0);
     GameCore::Formation::MovementCost::Values values(
-        formation, from, to, baseMoves, maxMoves, movesRemaining, exitMoves,
+        formation, from, to, baseMoves, maxMoves, movesRemaining, GameCore::FixedPoint(0),
         static_cast<decltype(GameCore::Formation::MovementCost::Values().eInZOC)>(1));
     ApplyMovementRules(values);
     return values.GetFinalCost();
@@ -824,11 +824,11 @@ GameCore::FixedPoint Movement::MovementCost(
     const Map::Plot::Instance * to, const Map::Plot::Instance * finalDestination,
     int baseMoves, GameCore::FixedPoint maxMoves, GameCore::FixedPoint movesRemaining,
     uint modifiers) {
-    GameCore::FixedPoint exitMoves(0);
     GameCore::Formation::MovementCost::Values values(
-        formation, from, to, baseMoves, maxMoves, movesRemaining, exitMoves,
+        formation, from, to, baseMoves, maxMoves, movesRemaining, GameCore::FixedPoint(0),
         static_cast<decltype(GameCore::Formation::MovementCost::Values().eInZOC)>(0));
-    return MovementCost(values, finalDestination, modifiers);
+    MovementCost(values, finalDestination, modifiers);
+    return values.GetFinalCost();
 }
 
 // Linux XP2 RVA 0x2949170
@@ -840,14 +840,15 @@ GameCore::FixedPoint Movement::MovementCost(
          (static_cast<int>(values.eInZOC) == 0 &&
           IsSlowedByZOC(values.pFormation, values.pkFromPlot,
                         values.pkToPlot, finalDestination)))) {
+        const auto & movesRemaining = values.xMovesRemaining;
         GameCore::FixedPoint zero(0);
-        if (values.xMovesRemaining > zero) {
+        if (movesRemaining > zero) {
             values.UpdateHardMinimumCost(values.xMovesRemaining);
         } else {
-            values.UpdateHardMinimumCost(values.xExitMoves);
+            values.UpdateHardMinimumCost(values.xMaxMoves);
         }
     } else {
-        values.UpdateHardMinimumCost(values.GetToPlotExitCost());
+        values.UpdateHardMinimumCost(values.xExitMoves);
     }
     ApplyMovementRules(values);
     return values.GetFinalCost();
@@ -867,8 +868,8 @@ bool Movement::IsSlowedByZOC(const Formation::Instance * formation,
     const LayeredPlotCoord layeredLocation(location, layer);
     auto * map = Context::Globals::GetMap();
     const auto & occupants = map->GetUnits().GetUnits(layeredLocation);
-    const auto unitLimit = Context::Globals::GetParameters()->PLOT_UNIT_LIMIT();
-    const bool full = Unit::Placement::GetFriendlyUnitsOfTypeCount(formation, occupants, false) >= unitLimit;
+    const bool full = Unit::Placement::GetFriendlyUnitsOfTypeCount(formation, occupants, false) >=
+                      Context::Globals::GetParameters()->PLOT_UNIT_LIMIT();
     return Rules::Movement::Get().IsInEnemyZOC(
         player, domain, religion, layeredLocation, finalDestination, full);
 }
@@ -912,9 +913,9 @@ void Movement::Uninitialize() {
 void Movement::PathUninitialize(const void *, GameCore::Pathfinder::Instance *) {}
 
 // Linux XP2 RVA 0x2947210
-void Movement::PathInitialize(const void * pointer, GameCore::Pathfinder::Instance * finder) {
-    auto * movementFinder = static_cast<MovementPathFinder *>(finder);
-    const auto * formation = movementFinder->m_pkPathFormation;
+void Movement::PathInitialize(const void *, GameCore::Pathfinder::Instance * baseFinder) {
+    auto * finder = static_cast<MovementPathFinder *>(baseFinder);
+    const auto * formation = finder->m_pkPathFormation;
     auto * cache = static_cast<UnitPathCacheData *>(finder->GetScratchBuffer());
     cache->m_ePlayerID = formation->GetOwner();
     cache->m_bIncludesLandUnit = formation->IncludesUnitOfDomain(static_cast<DomainTypes>(2));
@@ -934,7 +935,8 @@ void Movement::PathInitialize(const void * pointer, GameCore::Pathfinder::Instan
     cache->m_pkFinalDestination = m_pkParent->GetPlot(finder->GetDestX(), finder->GetDestY());
     auto & player = Context::Globals::GetPlayer(cache->m_ePlayerID);
     cache->m_bIsHuman = player.IsHuman();
-    cache->m_uiModifiers = movementFinder->m_uiModifiers;
+    const auto & playerUnits = player.GetUnits();
+    cache->m_uiModifiers = finder->m_uiModifiers;
     cache->m_pkLastCostSource = nullptr;
     cache->m_pkLastCostDest = nullptr;
     cache->m_xLastMovementCost = 0;
@@ -942,8 +944,9 @@ void Movement::PathInitialize(const void * pointer, GameCore::Pathfinder::Instan
     cache->m_xLastMovementExitCost = 0;
     cache->m_iLastMovementTurns = 0;
     for (int i = 0; i < 5; ++i) cache->m_aBaseMoves[i] = 0x7fffffff;
-    for (uint i = 0; i < formation->GetUnitCount(); ++i) {
-        const auto * unit = player.GetUnits().Find(formation->GetUnitID(i));
+    const uint unitCount = formation->GetUnitCount();
+    for (uint i = 0; i < unitCount; ++i) {
+        const auto * unit = playerUnits.Find(formation->GetUnitID(i));
         if (!unit) continue;
         cache->m_bIsEmbarked |= unit->IsEmbarked();
         cache->m_bIsAutomated |= unit->IsAutomated();
