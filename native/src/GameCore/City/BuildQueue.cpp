@@ -57,6 +57,7 @@ const GameCore::City::Instance & BuildQueue::GetCity() const {
 #include "GameCore/City/Operations/XP2/Build.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/Building_XP2.hpp"
+#include "GameCore/Definition/Building_ResourceCost.hpp"
 #include "GameCore/Definition/Feature.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/District_XP2.hpp"
@@ -932,6 +933,90 @@ void BuildQueue::UpdateUnitProgress(const GameCore::City::BuildQueueNode * pFron
     kParams.xCurrentProgress = m_axUnitProgress[int(eUpgradeUnit)];
     Reporting::Event::Send(Reporting::Event::Type(0x4d2a6519, 0x15d11e18),
         GetCity().GetComponentID(), int(eUpgradeUnit), int(eMilitaryFormation));
+}
+
+// Linux XP2 RVA 0x284ff30
+void BuildQueue::UpdateBuildingProgress(const GameCore::City::BuildQueueNode * pFront,
+    GameCore::City::BuildQueue::ProgressUpdateParameters & kParams) {
+    if (pFront->eDirective != OrderTypes::ORDER_CONSTRUCT) return;
+
+    const auto eBuildingType = pFront->GetBuildingType();
+    if (eBuildingType == BuildingTypes::NO_BUILDING) {
+        PopFront();
+        return;
+    }
+
+    auto& kPlayer = Player::Manager::GetInstance().GetPlayer(GetCity().GetOwner());
+    const bool bHasProgress = m_axBuildingProgress[int(eBuildingType)] > FixedPoint(0);
+    const auto* buildingDef = Definitions::GetBuildingDefinitions().At(uint(eBuildingType));
+    const auto iOverallBonus = Player::Bonuses::Get(kPlayer).GetTotalBonus(
+        GovernmentBonusTypes::GOVERNMENTBONUS_OVERALL_PRODUCTION);
+    FixedPoint xGovernmentBonus(1.0f + float(iOverallBonus) * 0.01f);
+
+    if (buildingDef->IsIsWonder()) {
+        kParams.xTotalBonuses *= m_xWonderProductionMultiplier;
+        if (IsConstructionPlotRiver(eBuildingType))
+            kParams.xTotalBonuses *= m_xRiverWonderProductionMultiplier;
+        const FixedPoint xBonusModifierValue = IsConstructionPlotValidAdjacentNaturalWonder(eBuildingType);
+        if (xBonusModifierValue > FixedPoint(1)) kParams.xTotalBonuses *= xBonusModifierValue;
+        const auto iWonderBonus = Player::Bonuses::Get(kPlayer).GetTotalBonus(
+            GovernmentBonusTypes::GOVERNMENTBONUS_WONDER_CONSTRUCTION);
+        xGovernmentBonus += FixedPoint(float(iWonderBonus) * 0.01f);
+    } else {
+        const FixedPoint xBonusModifierValue =
+            GetAdjacentCityRiverBuildingProductionMultiplierCalclulated(eBuildingType);
+        if (xBonusModifierValue > FixedPoint(1)) kParams.xTotalBonuses *= xBonusModifierValue;
+        kParams.xTotalBonuses *= GetBuildingNonWonderProductionModifier();
+    }
+
+    kParams.xTotalBonuses *= xGovernmentBonus * GetBuildingProductionMultiplier(eBuildingType);
+    if (buildingDef->GetPrereqDistrict()) {
+        const auto eBuildingPrereqDistrict =
+            DistrictTypes(buildingDef->GetPrereqDistrictReference()->GetCollectionIndex());
+        const FixedPoint xDistrictBuildingMod = GetTotalDistrictBuildingModifier(eBuildingPrereqDistrict);
+        kParams.xTotalBonuses *= xDistrictBuildingMod;
+    }
+
+    if (!bHasProgress && !CanIgnoreStrategicResourceRequirements()) {
+        const auto& kResourceCosts = Definitions::GetBuilding_ResourceCostDefinitions();
+        for (auto it = kResourceCosts.begin(); it != kResourceCosts.end(); ++it) {
+            const auto* pResourceCostInfo = *it;
+            if (!pResourceCostInfo || !pResourceCostInfo->GetBuildingReference() ||
+                !pResourceCostInfo->GetResourceReference()) continue;
+            if (pResourceCostInfo->GetBuildingReference()->GetCollectionIndex() != int(eBuildingType)) continue;
+
+            const auto eResource = ResourceTypes(pResourceCostInfo->GetResourceReference()->GetCollectionIndex());
+            auto& kPlayerResources = kPlayer.EditResources();
+            const int iRequiredResourceAmount = pResourceCostInfo->GetStartProductionCost();
+            kPlayerResources.ChangeReservedResourceAmount(eResource, -iRequiredResourceAmount);
+            kPlayerResources.ChangeResourceAmount(eResource,
+                ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, -iRequiredResourceAmount);
+            Game::Climate::Manager::Edit().ConsumeResource(kPlayer.GetID(), eResource,
+                iRequiredResourceAmount, ResourceUsageType::RESOURCE_USAGE_BUILDING);
+        }
+    }
+
+    kParams.xProgress *= kParams.xTotalBonuses;
+    m_axBuildingProgress[int(eBuildingType)] += kParams.xProgress;
+    if (m_aiConstructionPlot[int(eBuildingType)] < 0) {
+        const GameCore::PlotCoord invalidPlot;
+        PreCreateBuilding(*buildingDef, invalidPlot);
+    }
+
+    const int iProgressPercentage = GetPercentComplete(eBuildingType);
+    Reporting::Event::Send(Reporting::Event::Type(0x4d2a6519, 0xd8a30267),
+        GetCity().GetComponentID(), int(eBuildingType));
+    const int iBuildingPlotIndex = m_aiConstructionPlot[int(eBuildingType)];
+    if (iProgressPercentage < 100 && iBuildingPlotIndex >= 0) {
+        const auto kBuildingLocation = Map::GetInstance().GetPlotXY(iBuildingPlotIndex);
+        Rules::Cities::Get().OnConstructionChanged(eBuildingType, kBuildingLocation,
+            &EditCity(), iProgressPercentage, false);
+        Reporting::Event::Send(Reporting::Event::Type(0xe66012a7, 0xccb6d5be),
+            GetCity().GetComponentID(), kBuildingLocation, int(eBuildingType), iProgressPercentage);
+    }
+
+    kParams.itemBeingBuilt = buildingDef->GetBuildingType();
+    kParams.xCurrentProgress = m_axBuildingProgress[int(eBuildingType)];
 }
 
 // Linux XP2 RVA 0x2850fc0
