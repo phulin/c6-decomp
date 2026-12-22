@@ -1,14 +1,63 @@
 #include "GameCore/City/Commands/XP2/Purchase.hpp"
 #include "GameCore/City/Commands/Manager.hpp"
 #include "GameCore/City/Commands/Command.hpp"
+#include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/City/Buildings.hpp"
+#include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Gold.hpp"
 #include "GameCore/City/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Context/Instance.hpp"
+#include "GameCore/Definition/Building_ResourceCost.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/DefinitionCollection.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/Resource.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/Unit_XP2.hpp"
+#include "GameCore/Definition/Utility.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/District/Instance.hpp"
+#include "GameCore/Game/Capabilities/Manager.hpp"
+#include "GameCore/Game/Climate/Manager.hpp"
+#include "GameCore/Governor/Instance.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/ComponentID.inl"
+#include "GameCore/Player/Governors.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Religion.hpp"
+#include "GameCore/Player/Resources.hpp"
+#include "GameCore/Player/Treasury.hpp"
+#include "GameCore/Player/Units.hpp"
+#include "GameCore/ResourceOwnershipTypes.hpp"
+#include "GameCore/ResourceUsageType.hpp"
+#include "GameCore/Rules/Economic/Functions.hpp"
+#include "GameCore/Rules/Economic/Instance.hpp"
+#include "GameCore/YieldTypes.hpp"
+#include "Localization/Functions.hpp"
+#include "Platform/Memory.hpp"
+#include "GameCore/Reporting/Functions.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.hpp"
+#include "String/Basic.hpp"
+#include "String/Functions.hpp"
+#include "FixedPointT.inl"
+
+namespace GameCore {
+extern YieldTypes YIELD_GOLD;
+extern YieldTypes YIELD_FAITH;
+}
 
 namespace GameCore::City::Commands::XP2 {
 
 // Linux XP2 RVA 0x2704f60
-GameCore::City::Commands::XP2::Purchase * Purchase::Create() { return new Purchase(); }
+GameCore::City::Commands::XP2::Purchase * Purchase::Create() {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/XP2/CItyCommands/XP2_City_Commands_Purchase.cpp",
+        47, 51, 0) Purchase();
+}
 
 // Linux XP2 RVA 0x2704fd0
 Purchase::Purchase() = default;
@@ -16,6 +65,244 @@ Purchase::Purchase() = default;
 // Linux XP2 RVA 0x2704f30
 void Purchase::Register() {
     Manager::Edit().Register(Create());
+}
+
+// Linux XP2 RVA 0x2704ff0
+bool Purchase::CanStart(const GameCore::City::Instance* pkCity,
+                        const GameCore::District::Instance*,
+                        const GameCore::City::Commands::Command& kRequest,
+                        bool bIsExclusionTest,
+                        GameCore::City::Commands::ResultsType* pkResults) {
+    const auto* pkParameters = GetParameters(kRequest.pkParameters.get());
+    if (!pkParameters) return false;
+    if (!pkCity) return false;
+
+    const auto& kQueue = pkCity->GetBuildQueue();
+    const auto& player = Context::Globals::GetPlayer(pkCity->GetOwner());
+    const auto& treasury = player.GetTreasury();
+    const auto& religion = player.GetReligion();
+    const auto& units = player.GetUnits();
+    const auto cityID = pkCity->GetID();
+
+    switch (pkParameters->eDirective) {
+    case 0: {
+        const auto eUnit = pkParameters->eUnitType;
+        const auto eFormation = pkParameters->eMilitaryFormationType;
+        if (!kQueue.CanTrain(eUnit, bIsExclusionTest, pkResults, eFormation, false, true)) return false;
+        if (bIsExclusionTest) return true;
+
+        bool bCanPurchase = true;
+        if (!pkCity->GetGold().CanPlaceUnit(eUnit)) {
+            if (pkResults) {
+                Localization::String message("LOC_CITY_UNIT_STACK_ILLEGAL");
+                Reporting::AddString(*pkResults, 0x87150719u, message);
+            }
+            bCanPurchase = false;
+        }
+
+        const auto* pUnitInfo = Definitions::GetUnitDefinitions().At(static_cast<uint>(eUnit));
+        GameCore::YieldTypes ePurchaseYield;
+        if (pUnitInfo) {
+            if (player.IsMajor() && !pkCity->GetBuildQueue().CanIgnoreStrategicResourceRequirements()) {
+                if (const auto* pResourceInfo = pUnitInfo->GetStrategicResourceReference()) {
+                    const auto* unitXP2Info = Definitions::GetUnit_XP2Definitions().Find(pUnitInfo->GetTypeHash());
+                    if (unitXP2Info) {
+                        const auto& kPlayerResources = player.GetResources();
+                        const auto eResource = static_cast<ResourceTypes>(pResourceInfo->GetCollectionIndex());
+                        const auto iAvailableResourceAmount = player.GetResources().GetResourceAmount(
+                            eResource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
+                        const auto iUnitResourceCost = pkCity->GetBuildQueue().GetUnitResourceCost(eUnit, eFormation);
+                        if (iUnitResourceCost > iAvailableResourceAmount) {
+                            if (!pkResults) return false;
+                            Localization::String szString;
+                            if (iAvailableResourceAmount > 0) {
+                                {
+                                    const Localization::String szLocalizedString = Localization::Lookup(
+                                        "LOC_UNIT_TRAIN_REQUIRES_RESOURCE_AMOUNT_PARTIAL");
+                                    szString = szLocalizedString;
+                                }
+                                szString << (iUnitResourceCost - iAvailableResourceAmount);
+                            } else {
+                                {
+                                    const Localization::String szLocalizedString = Localization::Lookup(
+                                        "LOC_UNIT_TRAIN_REQUIRES_RESOURCE_AMOUNT");
+                                    szString = szLocalizedString;
+                                }
+                                szString << iUnitResourceCost;
+                            }
+                            szString << pResourceInfo->GetName();
+                            String::Basic resourceIcon("[ICON_");
+                            resourceIcon.Append(pResourceInfo->GetTypeName());
+                            resourceIcon.Append("]");
+                            szString << resourceIcon.c_str();
+                            Reporting::AddString(*pkResults, 0x87150719u, szString);
+                            return false;
+                        }
+                    }
+                }
+            }
+            ePurchaseYield = pkParameters->eYieldType;
+            if (Definition::Utility::NameToFormationClassType(pUnitInfo->GetFormationClassHash()) !=
+                FormationClassTypes::FORMATION_CLASS_CIVILIAN) {
+                if (ePurchaseYield == YIELD_GOLD) {
+                    if (units.GetBannedProductionYield() == YIELD_GOLD) {
+                        if (pkResults) {
+                            Localization::String szString("LOC_WORLD_CONGRESS_UNIT_ACCESS_BAN_GOLD");
+                            Reporting::AddString(*pkResults, 0x87150719u, szString);
+                        }
+                        bCanPurchase = false;
+                    }
+                } else if (ePurchaseYield == YIELD_FAITH) {
+                    if (units.GetBannedProductionYield() == YIELD_FAITH) {
+                        if (pkResults) {
+                            Localization::String szString("LOC_WORLD_CONGRESS_UNIT_ACCESS_BAN_FAITH");
+                            Reporting::AddString(*pkResults, 0x87150719u, szString);
+                        }
+                        bCanPurchase = false;
+                    }
+                }
+            }
+        } else {
+            ePurchaseYield = pkParameters->eYieldType;
+            bCanPurchase = false;
+        }
+
+        if (ePurchaseYield == YIELD_GOLD) {
+            if (!treasury.CanAffordUnit(cityID, eUnit, eFormation)) return false;
+        } else if (ePurchaseYield == YIELD_FAITH) {
+            if (!religion.CanAffordUnit(cityID, eUnit, eFormation)) return false;
+        }
+        return bCanPurchase;
+    }
+    case 2: {
+        const auto eYield = pkParameters->eYieldType;
+        if (eYield == YIELD_GOLD) {
+            if (!pkCity->GetGold().CanPurchaseDistricts()) return false;
+            const auto& kDistrictQueue = pkCity->GetBuildQueue();
+            const auto eDistrict = pkParameters->eDistrictType;
+            const auto location = pkParameters->AsLocation();
+            if (!kDistrictQueue.CanZone(eDistrict, bIsExclusionTest, location, pkResults))
+                return false;
+            const auto* pExistingDistrict = pkCity->GetDistricts().GetDistrict(eDistrict, false);
+            if (pExistingDistrict && pkCity->GetDistricts().IsPillaged(pExistingDistrict)) return false;
+            if (bIsExclusionTest) return true;
+            return treasury.CanAffordDistrict(pkCity->GetID(), eDistrict);
+        }
+        if (eYield != YIELD_FAITH) return false;
+        const auto& governorPlayer = Context::Globals::GetPlayer(pkCity->GetOwner());
+        const auto& governors = Player::Governors::Get(governorPlayer);
+        const auto* pGovernor = governors.GetAssignedGovernor(pkCity);
+        if (!pGovernor || !pGovernor->IsEstablished() || !pGovernor->GetCanFaithPurchaseDistricts()) return false;
+        const auto& kDistrictQueue = pkCity->GetBuildQueue();
+        const auto eDistrict = pkParameters->eDistrictType;
+        const auto location = pkParameters->AsLocation();
+        if (!kDistrictQueue.CanZone(eDistrict, bIsExclusionTest, location, pkResults)) return false;
+        if (bIsExclusionTest) return true;
+        return religion.CanAffordDistrict(pkCity->GetID(), eDistrict);
+    }
+    case 1: {
+        const auto eBuilding = pkParameters->eBuildingType;
+        const auto location = pkParameters->AsLocation();
+        if (!kQueue.CanConstruct(eBuilding, bIsExclusionTest, location, pkResults,
+                                 false, false, false, false, false)) return false;
+        if (pkCity->GetBuildings().IsPillaged(pkParameters->eBuildingType)) return false;
+        if (bIsExclusionTest) return true;
+        if (pkParameters->eYieldType == YIELD_GOLD)
+            return treasury.CanAffordBuilding(cityID, pkParameters->eBuildingType);
+        return religion.CanAffordBuilding(cityID, pkParameters->eBuildingType);
+    }
+    case 4:
+        if (!Context::Globals::GetContext()->GetCapabilities()->HasCapability(0x44f5fe2au)) return false;
+        return pkCity->GetGold().CanPurchasePlots(pkResults);
+    default:
+        return false;
+    }
+}
+
+// Linux XP2 RVA 0x27057e0
+void Purchase::Start(GameCore::City::Instance* pkCity,
+                     GameCore::District::Instance* pkDistrict,
+                     const GameCore::City::Commands::Command& kRequest) {
+    const auto* pkParameters = GetParameters(kRequest.pkParameters.get());
+    if (!pkCity || !pkParameters) return;
+
+    auto& player = Context::Globals::GetPlayer(pkCity->GetOwner());
+    auto& kQueue = pkCity->EditBuildQueue();
+    const auto* pkMap = Context::Globals::GetMap();
+
+    switch (pkParameters->eDirective) {
+    case 0: {
+        const auto eUnit = pkParameters->eUnitType;
+        const auto eFormation = pkParameters->eMilitaryFormationType;
+        const auto* pUnitInfo = Definitions::GetUnitDefinitions().At(static_cast<uint>(eUnit));
+        if (pUnitInfo) {
+            if (const auto* pResourceInfo = pUnitInfo->GetStrategicResourceReference()) {
+                auto& resources = player.EditResources();
+                const auto iRequiredResourceAmount = kQueue.GetUnitResourceCost(eUnit, eFormation);
+                const auto resource = static_cast<ResourceTypes>(pResourceInfo->GetCollectionIndex());
+                resources.ChangeResourceAmount(resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED,
+                    -iRequiredResourceAmount);
+                Game::Climate::Manager::Edit().ConsumeResource(player.GetID(),
+                    static_cast<ResourceTypes>(pResourceInfo->GetCollectionIndex()), iRequiredResourceAmount,
+                    ResourceUsageType::RESOURCE_USAGE_UNIT);
+            }
+        }
+        const auto populationDelta = pkCity->GetPopulationUnitCreated(eUnit);
+        if (pkCity->GetPopulation() + populationDelta >= 2)
+            pkCity->ChangePopulation(populationDelta);
+        break;
+    }
+    case 2: {
+        if (pkParameters->eYieldType != static_cast<YieldTypes>(5)) break;
+        const auto eDistrict = pkParameters->eDistrictType;
+        GameCore::PlotCoord location = pkParameters->AsLocation();
+        auto& religion = player.EditReligion();
+        if (!location.IsValid() && kQueue.HasBeenPlaced(eDistrict)) {
+            const auto plotIndex = kQueue.GetZoningPlot(eDistrict);
+            const auto* pPlot = pkMap->GetPlot(plotIndex);
+            if (pPlot) location = pPlot->GetLocation();
+        }
+        if (!location.IsValid()) break;
+        if (!Definitions::GetDistrictDefinitions().At(static_cast<uint>(eDistrict))) break;
+        Context::Globals::GetPlayer(pkCity->GetOwner());
+        auto* pDistrictPlot = Context::Globals::EditMap()->EditPlot(location);
+        if (!pDistrictPlot) break;
+        const auto ePurchaseYield = pkParameters->eYieldType;
+        const auto iGoldCost = pkCity->GetGold().GetDistrictPurchaseCost(ePurchaseYield, eDistrict);
+        religion.ChangeFaithBalance(FixedPointT<8u>(-iGoldCost));
+        kQueue.CreateDistrict(eDistrict, location, 100);
+        const Reporting::Event::Type event(0x418bc436u, 0x080d3734u);
+        const auto componentID = pkCity->GetComponentID();
+        Reporting::Event::Send(event, componentID, pkCity->GetLocation(), static_cast<int>(eDistrict), 0);
+        BaseHandler::Start(pkCity, pkDistrict, kRequest);
+        break;
+    }
+    case 1: {
+        const auto eBuilding = pkParameters->eBuildingType;
+        for (const auto* pResourceCost : Definitions::GetBuilding_ResourceCostDefinitions()) {
+            if (!pResourceCost) continue;
+            if (!pResourceCost->GetBuildingReference()) continue;
+            if (!pResourceCost->GetResourceReference()) continue;
+            if (pResourceCost->GetBuildingReference()->GetCollectionIndex() != static_cast<uint>(eBuilding))
+                continue;
+            const auto eResource = static_cast<ResourceTypes>(
+                pResourceCost->GetResourceReference()->GetCollectionIndex());
+            auto& kPlayerResources = player.EditResources();
+            const auto iStartProductionCost = pResourceCost->GetStartProductionCost();
+            const auto iRequiredResourceAmount = Rules::Economic::Get().AdjustForGameSpeed(iStartProductionCost);
+            kPlayerResources.ChangeResourceAmount(eResource,
+                ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, -iRequiredResourceAmount);
+            Game::Climate::Manager::Edit().ConsumeResource(player.GetID(), eResource, iRequiredResourceAmount,
+                ResourceUsageType::RESOURCE_USAGE_BUILDING);
+        }
+        break;
+    }
+    default:
+        break;
+    }
+
+    if (pkParameters->eDirective == 2 && pkParameters->eYieldType == static_cast<YieldTypes>(5)) return;
+    GameCore::City::Commands::XP1::Purchase::Start(pkCity, pkDistrict, kRequest);
 }
 
 } // namespace GameCore::City::Commands::XP2
