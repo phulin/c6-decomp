@@ -773,7 +773,7 @@ GameAttribute Instance::CalculateYield(GameCore::YieldTypes eYield,
         "LOC_CITY_YIELD_FROM_INCOMING_TRADE_ROUTES_TOOLTIP");
     attr.Base().AddStep(GetYieldFromMajorTradePartners(eYield),
         "LOC_CITY_YIELD_FROM_MAJOR_TRADE_PARTNERS_TOOLTIP");
-    attr.Base().AddStep(m_kTrade.get().GetYieldFromForeignRoutesPassingThrough(eYield),
+    attr.Base().AddStep(GetTrade().GetYieldFromForeignRoutesPassingThrough(eYield),
         "LOC_CITY_YIELD_FROM_PASSING_TRADE_ROUTES_TOOLTIP");
     attr.Base().AddStep(FixedPoint(GetBuildings().GetYieldFromGreatWorks(eYield)),
         "LOC_CITY_YIELD_FROM_GREATWORKS_TOOLTIP");
@@ -826,9 +826,9 @@ GameAttribute Instance::CalculateYield(GameCore::YieldTypes eYield,
         }
     }
 
-    const int iFollowerModifier = m_aFollowerYieldModifiers.get()[int(eYield)];
+    int iFollowerModifier = m_aFollowerYieldModifiers.get()[int(eYield)];
     if (iFollowerModifier != 0) {
-        const int iNumFollowers = GetReligion().GetNumFollowers(eMajorityReligion);
+        int iNumFollowers = GetReligion().GetNumFollowers(eMajorityReligion);
         FixedPoint value(iNumFollowers * iFollowerModifier);
         attr.Modifier().AddStep(value, "LOC_CITY_YIELD_FROM_RELIGIOUS_FOLLOWERS_TOOLTIP", iNumFollowers);
     }
@@ -840,7 +840,7 @@ GameAttribute Instance::CalculateYield(GameCore::YieldTypes eYield,
         const GameCore::Governor::Instance* const pkGovernor =
             kPlayerGovernors.GetAssignedGovernor(GetComponentID());
         if (pkGovernor && pkGovernor->IsEstablished()) {
-            const int iNumTitles = pkGovernor->GetNumTitles();
+            int iNumTitles = pkGovernor->GetNumTitles();
             FixedPoint value = xPerGovernorTitleModifier * FixedPoint(iNumTitles);
             attr.Modifier().AddStep(value,
                 "LOC_CITY_YIELD_MODIFIER_PER_GOVERNOR_TITLE_TOOLTIP", iNumTitles);
@@ -911,15 +911,13 @@ TrackedValue Instance::CalculateYieldFromBuildings(GameCore::YieldTypes eYield, 
         if (iRange <= 0) {
             xYield = CalculateYieldFromOwnedBuilding(eBuildingType, eYield);
         } else {
-            FixedPoint xTotalYieldFromRegional(0);
-            FixedPoint xBestYieldFromRegional(0);
-            const auto findBestRegionalYield = [this, eYield, &xBestYieldFromRegional](
-                const GameCore::BuildingTypes& eBuildingInCategory,
-                FixedPoint& xTotalYieldFromRegional) {
+            const auto findBestRegionalYield = [this, eYield](
+                GameCore::BuildingTypes eBuildingInCategory,
+                FixedPoint& xTotalYieldFromRegional) -> FixedPoint {
+                FixedPoint xBestYieldFromRegional(0);
                 xTotalYieldFromRegional = FixedPoint(0);
                 const auto& cities = Context::Globals::GetPlayer(GetOwner()).GetCities();
-                for (auto it = cities.begin(); it != cities.end(); ++it) {
-                    const GameCore::City::Instance& rCity = *it;
+                for (const GameCore::City::Instance& rCity : cities) {
                     const GameCore::City::Buildings& rCityBuildings = rCity.GetBuildings();
                     if (!rCityBuildings.HasBuilding(eBuildingInCategory) ||
                         rCityBuildings.IsPillaged(eBuildingInCategory)) continue;
@@ -938,12 +936,11 @@ TrackedValue Instance::CalculateYieldFromBuildings(GameCore::YieldTypes eYield, 
                         iBuildingInSameCategoryRange + iExtraRegionalRange) continue;
 
                     const bool bPowered = rCity.GetPower().IsFullyPowered();
-                    const FixedPoint xBaseYield = GameCore::City::CalculateYieldFromBuildingType(
+                    FixedPoint xYieldFromRegional = GameCore::City::CalculateYieldFromBuildingType(
                         pkRegionalBuilding, eYield, bPowered,
                         rCity.GetYieldChangesBonusWithPowerModifier(eYield));
-                    FixedPoint xYieldFromRegional = xBaseYield;
                     if (&rCity == this) {
-                        xYieldFromRegional = GameCore::City::ApplyYieldModifiers(xBaseYield,
+                        xYieldFromRegional = GameCore::City::ApplyYieldModifiers(xYieldFromRegional,
                             eYield, eBuildingInCategory, rCityBuildings);
                     }
                     if (pkPlotDistrict)
@@ -952,13 +949,15 @@ TrackedValue Instance::CalculateYieldFromBuildings(GameCore::YieldTypes eYield, 
                     if (xYieldFromRegional > xBestYieldFromRegional)
                         xBestYieldFromRegional = xYieldFromRegional;
                 }
+                return xBestYieldFromRegional;
             };
-            findBestRegionalYield(eBuildingType, xTotalYieldFromRegional);
+            FixedPoint xTotalYieldFromRegional(0);
+            FixedPoint xBestYieldInCategory =
+                findBestRegionalYield(eBuildingType, xTotalYieldFromRegional);
+            GameCore::BuildingTypes eBestBuildingInCategory = eBuildingType;
             if (IsAllowIncomingRegionalStacking(eYield)) {
                 xYield = xTotalYieldFromRegional;
             } else {
-                GameCore::BuildingTypes eBestBuildingInCategory = eBuildingType;
-                FixedPoint xBestYieldInCategory = xBestYieldFromRegional;
                 for (const auto* pkMutuallyExclusiveInfo : pkBuildingType->GetMutuallyExclusiveBuildingReference()) {
                     if (!pkMutuallyExclusiveInfo ||
                         !pkMutuallyExclusiveInfo->GetMutuallyExclusiveBuildingReference()) continue;
@@ -966,53 +965,20 @@ TrackedValue Instance::CalculateYieldFromBuildings(GameCore::YieldTypes eYield, 
                         pkMutuallyExclusiveInfo->GetMutuallyExclusiveBuildingReference()->GetCollectionIndex());
                     if (eBuildingInCategory == eBuildingType || eBuildingInCategory == GameCore::BuildingTypes(-1))
                         continue;
-                    FixedPoint xYieldInCategory(0);
-                    FixedPoint xBestYieldFromRegionalInCategory(0);
-                    const auto findYieldInCategory = [this, eYield, &xBestYieldFromRegionalInCategory](
-                        const GameCore::BuildingTypes& eBuilding, FixedPoint& xTotal) {
-                        xTotal = FixedPoint(0);
-                        const auto& cities = Context::Globals::GetPlayer(GetOwner()).GetCities();
-                        for (auto it = cities.begin(); it != cities.end(); ++it) {
-                            const GameCore::City::Instance& rCity = *it;
-                            const GameCore::City::Buildings& rCityBuildings = rCity.GetBuildings();
-                            if (!rCityBuildings.HasBuilding(eBuilding) || rCityBuildings.IsPillaged(eBuilding)) continue;
-                            const int iPlotIndex = rCityBuildings.GetBuildingLocation(eBuilding);
-                            const GameCore::Map::Plot::Instance* pkPlot =
-                                Context::Globals::GetMap()->GetPlot(iPlotIndex);
-                            if (!pkPlot) continue;
-                            const GameCore::District::Instance* pkPlotDistrict =
-                                GameCore::City::CManager::GetDistrict(pkPlot->GetCityAttributes().GetDistrict());
-                            const auto* pkBuilding = Definitions::GetBuildingDefinitions().Find(unsigned(eBuilding));
-                            if (!pkBuilding) continue;
-                            const int iRangeInCategory = pkBuilding->GetRegionalRange();
-                            const int iExtraRange = pkPlotDistrict ? pkPlotDistrict->GetExtraRegionalRange() : 0;
-                            if (Context::Globals::GetMap()->GetPlotDistance(GetLocation(), pkPlot->GetLocation()) >
-                                iRangeInCategory + iExtraRange) continue;
-                            const bool bPowered = rCity.GetPower().IsFullyPowered();
-                            const FixedPoint xBase = GameCore::City::CalculateYieldFromBuildingType(
-                                pkBuilding, eYield, bPowered, rCity.GetYieldChangesBonusWithPowerModifier(eYield));
-                            FixedPoint xYield = xBase;
-                            if (&rCity == this)
-                                xYield = GameCore::City::ApplyYieldModifiers(xBase, eYield, eBuilding, rCityBuildings);
-                            if (pkPlotDistrict) xYield += FixedPoint(pkPlotDistrict->GetExtraRegionalYield(eYield));
-                            xTotal += xYield;
-                            if (xYield > xBestYieldFromRegionalInCategory)
-                                xBestYieldFromRegionalInCategory = xYield;
-                        }
-                    };
-                    findYieldInCategory(eBuildingInCategory, xYieldInCategory);
+                    const FixedPoint xYieldInCategory =
+                        findBestRegionalYield(eBuildingInCategory, xTotalYieldFromRegional);
                     const auto* pkBuildingInCategoryInfo =
                         Definitions::GetBuildingDefinitions().Find(unsigned(eBuildingInCategory));
                     const auto* pkBestBuildingInCategoryInfo =
                         Definitions::GetBuildingDefinitions().Find(unsigned(eBestBuildingInCategory));
                     if (pkBuildingInCategoryInfo && pkBestBuildingInCategoryInfo &&
-                        (xBestYieldFromRegionalInCategory > xBestYieldInCategory ||
-                         (xBestYieldFromRegionalInCategory == xBestYieldInCategory &&
+                        (xYieldInCategory > xBestYieldInCategory ||
+                         (xYieldInCategory == xBestYieldInCategory &&
                           (pkBuildingInCategoryInfo->GetCost() > pkBestBuildingInCategoryInfo->GetCost() ||
                            (pkBuildingInCategoryInfo->GetCost() == pkBestBuildingInCategoryInfo->GetCost() &&
                             pkBuildingInCategoryInfo->GetCollectionIndex() >
                                 pkBestBuildingInCategoryInfo->GetCollectionIndex()))))) {
-                        xBestYieldInCategory = xBestYieldFromRegionalInCategory;
+                        xBestYieldInCategory = xYieldInCategory;
                         eBestBuildingInCategory = eBuildingInCategory;
                     }
                 }
@@ -1145,12 +1111,12 @@ GameCore::FixedPoint Instance::CalculateYieldFromOwnedBuilding(
     FixedPoint xBaseYield = GameCore::City::CalculateYieldFromBuildingType(
         pkBuildingType, eYield, bPowered, iPowerYield);
     const GameCore::City::Buildings& thisCityBuildings = GetBuildings();
-    const int iErasSinceConstruction = int(GameCore::Game::Eras::Get().GetCurrentEra()) -
+    int iErasSinceConstruction = int(GameCore::Game::Eras::Get().GetCurrentEra()) -
         int(thisCityBuildings.GetEraCreated(eBuildingType));
     if (iErasSinceConstruction > 0) {
         const auto& kBuildingDefs = Definitions::GetBuildingDefinitions();
         const auto& kEraDefs = Definitions::GetBuilding_YieldPerEraDefinitions();
-        for (const auto* kDef : kEraDefs) {
+        for (auto* kDef : kEraDefs) {
             if (!kBuildingDefs.Find(kDef->GetBuildingTypeHash()) ||
                 kBuildingDefs.Find(kDef->GetBuildingTypeHash())->GetCollectionIndex() != int(eBuildingType)) continue;
             const GameCore::YieldTypes eLoopYield =
@@ -1675,20 +1641,20 @@ void Instance::Initialize(const GameCore::City::IInitializationParameters& kPara
     m_aYieldModifiersPerGovernorTitle.edit().Reset(FixedPoint(0));
     m_aYieldChanges.edit().Reset(0);
     m_aYieldPerDistrict.edit().Reset(0);
+    m_aExtraYieldPerPopulation.edit().Reset(FixedPoint(0));
+    m_aAllowIncomingRegionalStackingCounts.edit().Reset(0);
     m_aYieldPerUnitComplete.edit().Reset(0);
     m_aYieldPerBuildingComplete.edit().Reset(0);
     m_aYieldPerWonderComplete.edit().Reset(0);
-    m_aYieldModifierFromFaithCity.edit().Reset(0);
     m_aYieldPerTerrainClassCities.edit().Reset(0);
-    m_aExtraYieldPerPopulation.edit().Reset(FixedPoint(0));
-    m_aAllowIncomingRegionalStackingCounts.edit().Reset(0);
     m_aProjectYield.edit().Reset(FixedPoint(0));
+    m_aYieldModifierFromFaithCity.edit().Reset(0);
 
     m_aCityHappinessModifierList.edit().clear();
     m_aCityTerrainModifierList.edit().clear();
     m_aCityImprovementValidTerrainList.edit().clear();
     m_aCityYieldPerTerrainClassCitiesImprovementList.edit().clear();
-    m_uiProjectYieldProjectHash = GameCore::INVALID_ID;
+    m_uiProjectYieldProjectHash = static_cast<unsigned int>(GameCore::INVALID_ID);
     m_iHousingPerDistrict = 0;
     m_aDynamicBonuses.edit().clear();
     m_aYieldPerTerrainType.edit().clear();
@@ -1700,7 +1666,7 @@ void Instance::Initialize(const GameCore::City::IInitializationParameters& kPara
     m_bSettlerConsumePop = true;
     m_aYieldPerFlood.edit().Reset(0);
     m_aAllowedImprovements.edit().clear();
-    const uint iUnitCount = Definitions::GetUnitDefinitions().GetCount();
+    int iUnitCount = Definitions::GetUnitDefinitions().GetCount();
     m_aPopulationChangeOnCreation.edit().clear();
     m_aPopulationChangeOnCreation.edit().resize(iUnitCount, 0);
     m_aYieldChangeBonusWithPowerModifier.edit().Reset(0);
@@ -1710,10 +1676,10 @@ void Instance::Initialize(const GameCore::City::IInitializationParameters& kPara
     m_iPreventMeleeAttackOuterDefenses = 0;
     SetLastTransferType(kParams.m_eTransferType);
 
-    ::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII> szName("");
-    m_szName = std::move(szName);
+    m_szName = ::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII>("");
 
-    CopyAssignment(m_eOwnerBeforeOccupation, m_eOwner.get());
+    const GameCore::PlayerTypes& eCurrentOwner = m_eOwner.get();
+    CopyAssignment(m_eOwnerBeforeOccupation, eCurrentOwner);
     m_eLiberator = GameCore::PlayerTypes(-1);
     m_eJustConqueredFrom = GameCore::PlayerTypes(-1);
     m_eJustRebelledFrom = GameCore::PlayerTypes(-1);
