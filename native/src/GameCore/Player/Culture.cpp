@@ -1914,12 +1914,10 @@ int Culture::GetTourismAt(int iPlotIndex, Localization::String * pkDetailsString
                 szTitleString = lookup;
             }
             szTitleString << pkPark->GetName().c_str();
-            Localization::String szTemp(szTourismInfoString);
             {
                 const auto lookup = Localization::Lookup("LOC_TOURISM_LENS_PARK_TOOLTIP");
                 szTourismInfoString = lookup;
             }
-            szTourismInfoString << szTemp;
             szTourismInfoString << iTourism;
         }
     }
@@ -1936,12 +1934,10 @@ int Culture::GetTourismAt(int iPlotIndex, Localization::String * pkDetailsString
                 iTourism = iTourism * (100 + iModifier) / 100;
                 iReturnValue += iTourism;
                 if (pkDetailsString) {
-                    Localization::String szTemp(szTourismInfoString);
                     {
                         const auto lookup = Localization::Lookup("LOC_TOURISM_LENS_GREEN_ENERGY_TOOLTIP");
                         szTourismInfoString = lookup;
                     }
-                    szTourismInfoString << szTemp;
                     szTourismInfoString << iTourism;
                 }
             }
