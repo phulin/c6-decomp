@@ -2042,6 +2042,56 @@ void Diplomacy::ChangeWarWearinessFrom(PlayerTypes player, int delta, const char
     }
 }
 
+// Linux XP2 RVA 0x2aae730
+void Diplomacy::BreakPromise(PlayerTypes otherPlayer, PromiseTypes promiseType) {
+    auto promisesItr = m_PromisesMadeMap.edit().find(otherPlayer);
+    if (promisesItr != m_PromisesMadeMap.edit().end()) {
+        auto* promise = promisesItr->second.find(promiseType);
+        if (promise && promise != promisesItr->second.end()) {
+            int GrievanceFromInfraction = 0;
+            int GrievancesFromBreaking = 0;
+            const auto& pDefs = Definitions::GetDiplomaticAction_XP2Definitions();
+            for (auto* const& singleDef : pDefs) {
+                if (singleDef->GetPromiseTypeHash() != static_cast<unsigned>(promiseType))
+                    continue;
+                GrievanceFromInfraction = singleDef->GetGrievancesPerIncursion();
+                GrievancesFromBreaking = singleDef->GetGrievancesForRefusal();
+                break;
+            }
+
+            if (promise->second.m_bPromiseSkipped) {
+                if (GrievanceFromInfraction != 0) {
+                    ApplyGrievancesFromPlayer(
+                        otherPlayer, GrievanceFromInfraction,
+                        "LOC_DIPLO_GRIEVANCE_LOG_PROMISE_BEHAVIOR_CONTINUED", nullptr, false);
+                    promise->second.m_bPromiseReportRepeatOffense = true;
+                }
+            } else {
+                int GrievancesToApply = 0;
+                if (!promise->second.m_bPromiseBroken) {
+                    GrievancesToApply =
+                        Context::Globals::GetParameters()
+                            ->GRIEVANCE_MULTIPLIER_FOR_BROKEN_PROMISE() * GrievancesFromBreaking /
+                        100;
+                }
+                GrievancesToApply +=
+                    Context::Globals::GetParameters()->GRIEVANCE_MULTIPLIER_FOR_BROKEN_PROMISE() *
+                    GrievanceFromInfraction / 100;
+                if (GrievancesToApply != 0) {
+                    ApplyGrievancesFromPlayer(otherPlayer, GrievancesToApply,
+                                              "LOC_DIPLO_GRIEVANCE_LOG_PROMISE_BROKEN", nullptr,
+                                              false);
+                }
+            }
+
+            if (!promise->second.m_bPromiseBroken) {
+                promise->second.m_TurnBroken = Context::Globals::GetGame()->GetCurrentGameTurn();
+            }
+            promise->second.m_bPromiseBroken = true;
+        }
+    }
+}
+
 // Linux XP2 RVA 0x2aaec60
 void Diplomacy::AddPromiseData(PlayerTypes otherPlayer, PromiseTypes promiseType,
                                int turnPromiseMade, bool promiseSkipped) {
