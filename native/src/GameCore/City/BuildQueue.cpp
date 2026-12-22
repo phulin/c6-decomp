@@ -82,6 +82,9 @@ const GameCore::City::Instance & BuildQueue::GetCity() const {
 #include "GameCore/Definition/Project_YieldConversion.hpp"
 #include "GameCore/Definition/Project_ResourceCost.hpp"
 #include "GameCore/Definition/Project_BuildingCost.hpp"
+#include "GameCore/Definition/Government.hpp"
+#include "GameCore/Definition/GovernmentTier.hpp"
+#include "GameCore/Definition/Terrain.hpp"
 #include "GameCore/Definition/Resource.hpp"
 #include "GameCore/Definition/Utility.hpp"
 #include "GameCore/Definition/UnitReference.hpp"
@@ -108,6 +111,7 @@ const GameCore::City::Instance & BuildQueue::GetCity() const {
 #include "GameCore/Map/Resource/Builder.hpp"
 #include "GameCore/Map/Resource/Manager.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
+#include "GameCore/Map/Terrain/CoastalLowlandDataModel.hpp"
 #include "GameCore/Player/CityID.hpp"
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/DistrictID.hpp"
@@ -1668,6 +1672,379 @@ bool BuildQueue::CanZone(GameCore::DistrictTypes eDistrict, bool bIsExclusionTes
         Reporting::AddString(*pkResults, 0x87150719u, szString);
     }
     return false;
+}
+
+// Linux XP2 RVA 0x284e410
+bool BuildQueue::CanConstruct(BuildingTypes eBuilding, Requirements::Results & kResults,
+    bool bIgnoreTechPrereq, bool bIgnoreCivicPrereq, bool bIgnoreBuildingPrereq,
+    bool bAllowUniqueOverride, bool bIgnoreResourceRequirements) const {
+    if (GetCity().IsDelayedDeath()) return false;
+
+    auto & kPlayer = Context::Globals::GetPlayer(GetCity().GetOwner());
+    if (bAllowUniqueOverride) eBuilding = kPlayer.GetCities().GetBuildBuilding(eBuilding);
+    const auto * pBuildingInfo = Definitions::GetBuildingDefinitions().At(uint(eBuilding));
+    if (!pBuildingInfo || pBuildingInfo->IsInternalOnly() || !kPlayer.GetCities().CanEverConstruct(eBuilding) ||
+        kPlayer.GetCities().IsCityProductionBanned(eBuilding) || pBuildingInfo->IsCapital()) {
+        kResults.FullFailure = true;
+        return false;
+    }
+    if (pBuildingInfo->GetPrereqDistrict() && kPlayer.GetCities().IsDistrictBuildingBanned(
+            DistrictTypes(pBuildingInfo->GetPrereqDistrictReference()->GetCollectionIndex()))) {
+        kResults.FullFailure = true;
+        return false;
+    }
+
+    kResults.MeetsRequirements = true;
+    if (!bIgnoreTechPrereq) {
+        const auto * prereqTech = pBuildingInfo->GetPrereqTechReference();
+        if (prereqTech) {
+            const auto eTech = TechTypes(prereqTech->GetCollectionIndex());
+            if (kResults.NeededTech == TechTypes(-1) && !kPlayer.GetTechs().HasTech(eTech)) {
+                kResults.NeededTech = eTech;
+                kResults.MeetsRequirements = false;
+            }
+        }
+    }
+    if (!bIgnoreCivicPrereq) {
+        const auto * prereqCivic = pBuildingInfo->GetPrereqCivicReference();
+        if (prereqCivic) {
+            const auto eCivic = CivicTypes(prereqCivic->GetCollectionIndex());
+            if (kResults.NeededCivic == CivicTypes(-1) && !kPlayer.GetCulture().HasCivic(eCivic)) {
+                kResults.NeededCivic = eCivic;
+                kResults.MeetsRequirements = false;
+            }
+        }
+    }
+
+    const auto & kCityBuildings = GetCity().GetBuildings();
+    const auto & kCityDistricts = GetCity().GetDistricts();
+    for (const auto * sharedIt : pBuildingInfo->GetPrereqBuildingCollection()) {
+        if (!sharedIt) continue;
+        const auto ePrereqBuilding = kPlayer.GetCities().GetBuildBuilding(
+            BuildingTypes(sharedIt->GetCollectionIndex()));
+        const auto * pPrereqBuildingInfo = Definitions::GetBuildingDefinitions().At(uint(ePrereqBuilding));
+        if (!pPrereqBuildingInfo || !pPrereqBuildingInfo->GetOuterDefenseHitPoints().IsValid() ||
+            pPrereqBuildingInfo->GetOuterDefenseHitPoints().Get() <= 0 || bIgnoreBuildingPrereq ||
+            !kCityBuildings.HasBuilding(ePrereqBuilding)) continue;
+        if (GetCity().GetCombat().GetHighestOuterDefenseDamage() > 0) {
+            kResults.NeededBuilding = ePrereqBuilding;
+            kResults.MeetsRequirements = false;
+            kResults.FullFailure = true;
+            return false;
+        }
+    }
+
+    const auto * prereqAdjacentDistrict = pBuildingInfo->GetAdjacentDistrictReference();
+    if (prereqAdjacentDistrict) {
+        auto eAdjacentDistrict = DistrictTypes(prereqAdjacentDistrict->GetCollectionIndex());
+        auto * pkAdjacentDistrict = kCityDistricts.GetDistrict(eAdjacentDistrict, false);
+        if (!pkAdjacentDistrict) {
+            eAdjacentDistrict = kPlayer.GetDistricts().GetBuildDistrict(eAdjacentDistrict);
+            pkAdjacentDistrict = kCityDistricts.GetDistrict(eAdjacentDistrict, false);
+        }
+        kResults.NeededAdjacentDistrict = eAdjacentDistrict;
+        if (pkAdjacentDistrict && eAdjacentDistrict != DistrictTypes(-1) && pkAdjacentDistrict->IsComplete() &&
+            kPlayer.GetDistricts().CanEverZone(eAdjacentDistrict)) {
+            kResults.NeededAdjacentDistrict = DistrictTypes(-1);
+            if (kCityDistricts.AreAllPillaged(eAdjacentDistrict)) {
+                kResults.DistrictIsPillaged = true;
+                kResults.MeetsRequirements = false;
+            }
+            if (kCityDistricts.IsContaminated(eAdjacentDistrict)) {
+                kResults.LocationIsContaminated = true;
+                kResults.MeetsRequirements = false;
+            }
+            if (kCityDistricts.IsOccupiedByEnemy(eAdjacentDistrict)) {
+                kResults.DistrictIsOccupied = true;
+                kResults.MeetsRequirements = false;
+            }
+        }
+    } else {
+        kResults.NeededAdjacentDistrict = DistrictTypes(-1);
+    }
+
+    if (kCityBuildings.HasBuilding(eBuilding)) {
+        const int iBuildingPlot = kCityBuildings.GetBuildingLocation(eBuilding);
+        const bool bFlooded = iBuildingPlot >= 0 && Map::Terrain::Manager::Get().IsFlooded(iBuildingPlot);
+        if (bFlooded || !kCityBuildings.IsPillaged(eBuilding)) {
+            kResults.FullFailure = true;
+            kResults.AlreadyExists = true;
+            return false;
+        }
+
+        const auto * prereqDistrict = pBuildingInfo->GetPrereqDistrictReference();
+        if (prereqDistrict) {
+            const auto ePrereqDistrict = DistrictTypes(prereqDistrict->GetCollectionIndex());
+            auto eUniqueDistrict = kPlayer.GetDistricts().GetBuildDistrict(ePrereqDistrict);
+            auto * pkDistrict = kCityDistricts.GetDistrictAt(iBuildingPlot);
+            if (pkDistrict && pkDistrict->GetType() != ePrereqDistrict &&
+                pkDistrict->GetType() != eUniqueDistrict) pkDistrict = nullptr;
+            if (!pkDistrict) {
+                pkDistrict = kCityDistricts.GetDistrict(ePrereqDistrict, false);
+                if (!pkDistrict) {
+                    eUniqueDistrict = kPlayer.GetDistricts().GetBuildDistrict(ePrereqDistrict);
+                    pkDistrict = kCityDistricts.GetDistrict(eUniqueDistrict, false);
+                }
+            }
+            if (pkDistrict) {
+                if (pkDistrict->GetType() == eUniqueDistrict) eUniqueDistrict = kPlayer.GetDistricts().GetBuildDistrict(ePrereqDistrict);
+                else eUniqueDistrict = ePrereqDistrict;
+            } else {
+                eUniqueDistrict = DistrictTypes(-1);
+            }
+            kResults.NeededDistrict = eUniqueDistrict;
+            if (pkDistrict && eUniqueDistrict != DistrictTypes(-1) && pkDistrict->IsComplete() &&
+                kPlayer.GetDistricts().CanEverZone(eUniqueDistrict)) {
+                kResults.NeededDistrict = DistrictTypes(-1);
+                if (kCityDistricts.IsPillaged(pkDistrict)) {
+                    kResults.DistrictIsPillaged = true;
+                    kResults.MeetsRequirements = false;
+                }
+                if (kCityDistricts.IsContaminated(pkDistrict)) {
+                    kResults.LocationIsContaminated = true;
+                    kResults.MeetsRequirements = false;
+                }
+                if (kCityDistricts.IsOccupiedByEnemy(pkDistrict)) {
+                    kResults.DistrictIsOccupied = true;
+                    kResults.MeetsRequirements = false;
+                }
+                const auto * pkDistrictPlot = pkDistrict->GetPlot();
+                if (pkDistrictPlot && pkDistrictPlot->GetIndex() >= 0 &&
+                    Map::Terrain::Manager::Get().IsFlooded(pkDistrictPlot->GetIndex())) {
+                    kResults.DistrictIsPillaged = true;
+                    kResults.MeetsRequirements = false;
+                }
+            } else if (kPlayer.GetDistricts().CanEverZone(eUniqueDistrict)) {
+                kResults.MeetsRequirements = false;
+            } else {
+                kResults.FullFailure = true;
+            }
+        } else {
+            kResults.NeededDistrict = DistrictTypes(-1);
+        }
+    } else {
+        int iNumInstances = kPlayer.GetCities().GetNumBuildings(eBuilding);
+        for (const auto & kCity : kPlayer.GetCities()) {
+            if (kCity.GetComponentID() != GetCity().GetComponentID() &&
+                kCity.GetBuildQueue().GetCurrentProductionBuilding() == eBuilding) ++iNumInstances;
+        }
+        if (iNumInstances >= pBuildingInfo->GetMaxPlayerInstances()) {
+            kResults.FullFailure = true;
+            return false;
+        }
+
+        int iWorldInstances = 0;
+        const int iMaxWorldInstances = pBuildingInfo->GetMaxWorldInstances();
+        if (iMaxWorldInstances >= 0) {
+            iWorldInstances = City::Manager::GetNumBuildings(eBuilding);
+            for (const auto & kCity : kPlayer.GetCities()) {
+                if (kCity.GetComponentID() == GetCity().GetComponentID()) continue;
+                if (kCity.GetBuildQueue().GetCurrentProductionBuilding() == eBuilding) ++iWorldInstances;
+                else if (kCity.GetBuildQueue().GetConstructionPlot(eBuilding) != -1) ++iWorldInstances;
+            }
+            if (iWorldInstances >= iMaxWorldInstances) {
+                kResults.FullFailure = true;
+                return false;
+            }
+        }
+
+        for (const auto * sharedIt : pBuildingInfo->GetMutuallyExclusiveBuildingReference()) {
+            if (!sharedIt) continue;
+            const auto * exclusiveBuilding = sharedIt->GetMutuallyExclusiveBuildingReference();
+            const auto eExclusiveBuilding = kPlayer.GetCities().GetBuildBuilding(
+                BuildingTypes(exclusiveBuilding->GetCollectionIndex()));
+            if (kCityBuildings.HasBuilding(eExclusiveBuilding)) {
+                kResults.FullFailure = true;
+                return false;
+            }
+        }
+
+        const int iConstructionPlot = GetConstructionPlot(eBuilding);
+        if (iConstructionPlot != -1 && HasProductionProgress(eBuilding)) {
+            for (const auto * sharedIt : pBuildingInfo->GetPrereqBuildingCollection()) {
+                if (!sharedIt) continue;
+                const auto ePrereqBuilding = kPlayer.GetCities().GetBuildBuilding(
+                    BuildingTypes(sharedIt->GetCollectionIndex()));
+                if (ePrereqBuilding != BuildingTypes(-1) && kCityBuildings.HasBuilding(ePrereqBuilding) &&
+                    kCityBuildings.IsPillaged(ePrereqBuilding)) {
+                    kResults.NeededBuilding = ePrereqBuilding;
+                    kResults.MeetsRequirements = false;
+                    return false;
+                }
+            }
+            const auto * pkDistrict = kCityDistricts.GetDistrictAt(iConstructionPlot);
+            if (Map::Terrain::Manager::Get().IsFlooded(iConstructionPlot) ||
+                (pkDistrict && pkDistrict->IsPillaged())) {
+                kResults.DistrictIsPillaged = true;
+                kResults.MeetsRequirements = false;
+            } else if (Game::Fallout::Manager::Get().GetFalloutTurnsRemaining(iConstructionPlot) > 0) {
+                kResults.LocationIsContaminated = true;
+                kResults.MeetsRequirements = false;
+            } else if (Rules::Movement::Get().IsOccupiedByEnemy(GetCity().GetOwner(), iConstructionPlot, true)) {
+                kResults.IsOccupied = true;
+                kResults.MeetsRequirements = false;
+            } else {
+                kResults.MeetsRequirements = true;
+                kResults.FullFailure = false;
+                kResults.bInProgress = true;
+                return true;
+            }
+        }
+    }
+
+    if (pBuildingInfo->IsRequiresAdjacentRiver() && !GetCity().GetPlot()->IsRiver()) {
+        kResults.FullFailure = true;
+        return false;
+    }
+    if (pBuildingInfo->GetCityAdjacentTerrain()) {
+        const auto eAdjacentTerrain = TerrainTypes(pBuildingInfo->GetCityAdjacentTerrainReference()->GetCollectionIndex());
+        bool bFound = false;
+        auto * pMap = Context::Globals::GetMap();
+        for (int iI = 0; iI < 6; ++iI) {
+            const auto * pAdjacentPlot = pMap->GetAdjacentPlot(GetCity().GetX(), GetCity().GetY(), DirectionTypes(iI));
+            if (pAdjacentPlot && pAdjacentPlot->GetTerrainType() == eAdjacentTerrain) bFound = true;
+        }
+        if (!bFound) {
+            kResults.FullFailure = true;
+            return false;
+        }
+    }
+
+    if (pBuildingInfo->IsEnabledByReligion()) {
+        for (const auto * building : Definitions::GetBuildingDefinitions()) {
+            if (building && kCityBuildings.HasBuilding(BuildingTypes(building->GetCollectionIndex())) &&
+                building->IsEnabledByReligion()) {
+                kResults.FullFailure = true;
+                return false;
+            }
+        }
+        const auto eReligion = GetCity().GetReligion().GetMajorityReligion();
+        if (eReligion == ReligionTypes(-1) || !Game::Religion::Get().IsEnabledByThisReligion(eReligion, eBuilding)) {
+            kResults.FullFailure = true;
+            return false;
+        }
+    }
+    if (pBuildingInfo->IsRequiresReligion() && !kPlayer.GetReligion().HasCreatedReligion()) {
+        kResults.FullFailure = true;
+        return false;
+    }
+    if (pBuildingInfo->GetOuterDefenseStrength() > 0 && kPlayer.GetCities().GetCityUrbanDefenses() > 0) {
+        kResults.FullFailure = true;
+        return false;
+    }
+
+    if (!bIgnoreBuildingPrereq) {
+        uint ij = 0;
+        for (const auto * sharedIt : pBuildingInfo->GetPrereqBuildingCollection()) {
+            if (!sharedIt) continue;
+            const auto ePrereqBuilding = kPlayer.GetCities().GetBuildBuilding(
+                BuildingTypes(sharedIt->GetCollectionIndex()));
+            if (ePrereqBuilding == BuildingTypes(-1)) continue;
+            if (ij == 0) kResults.NeededBuilding = ePrereqBuilding;
+            else if (ij == 1) kResults.NeededBuildingTheSecond = ePrereqBuilding;
+            else if (ij == 2) kResults.NeededBuildingTheThird = ePrereqBuilding;
+            if (kCityBuildings.HasBuilding(ePrereqBuilding)) {
+                if (kCityBuildings.IsPillaged(ePrereqBuilding)) {
+                    kResults.NeededBuilding = BuildingTypes(-1);
+                    kResults.NeededBuildingTheSecond = BuildingTypes(-1);
+                    kResults.NeededBuildingTheThird = BuildingTypes(-1);
+                } else {
+                    ++ij;
+                }
+            }
+        }
+        if (kResults.NeededCivic != CivicTypes(-1)) kResults.MeetsRequirements = false;
+    }
+
+    const auto * prereqDistrict = pBuildingInfo->GetPrereqDistrictReference();
+    if (prereqDistrict) {
+        const auto eDistrict = kPlayer.GetDistricts().GetBuildDistrict(
+            DistrictTypes(prereqDistrict->GetCollectionIndex()));
+        const auto * pkDistrict = kCityDistricts.GetDistrict(eDistrict, false);
+        if (pkDistrict && pkDistrict->IsComplete()) {
+            kResults.NeededDistrict = DistrictTypes(-1);
+            if (kCityDistricts.IsPillaged(pkDistrict)) {
+                kResults.DistrictIsPillaged = true;
+                kResults.MeetsRequirements = false;
+            }
+            if (kCityDistricts.IsContaminated(pkDistrict)) {
+                kResults.LocationIsContaminated = true;
+                kResults.MeetsRequirements = false;
+            }
+            if (kCityDistricts.IsOccupiedByEnemy(pkDistrict)) {
+                kResults.DistrictIsOccupied = true;
+                kResults.MeetsRequirements = false;
+            }
+            const auto * pkDistrictPlot = pkDistrict->GetPlot();
+            if (pkDistrictPlot && pkDistrictPlot->GetIndex() >= 0 &&
+                Map::Terrain::Manager::Get().IsFlooded(pkDistrictPlot->GetIndex())) {
+                kResults.DistrictIsPillaged = true;
+                kResults.MeetsRequirements = false;
+            }
+        } else if (kPlayer.GetDistricts().CanEverZone(eDistrict)) {
+            kResults.MeetsRequirements = false;
+            kResults.NeededDistrict = eDistrict;
+        } else {
+            kResults.FullFailure = true;
+        }
+    }
+
+    if (const char * pRequiredTier = pBuildingInfo->GetGovernmentTierRequirement()) {
+        const auto * pBuildingReqTier = Definitions::GetGovernmentTierDefinitions().Find(
+            Utilities::MakeHash(pRequiredTier));
+        const auto * pGovDef = Definitions::GetGovernmentDefinitions().Find(
+            uint(kPlayer.GetCulture().GetCurrentGovernment()));
+        if (!pGovDef || !pGovDef->GetTier()) {
+            kResults.FullFailure = true;
+            return false;
+        }
+        const auto * pGovTier = Definitions::GetGovernmentTierDefinitions().Find(
+            Utilities::MakeHash(pGovDef->GetTier()));
+        if (pGovTier->GetSorting() < pBuildingReqTier->GetSorting()) {
+            kResults.FullFailure = true;
+            return false;
+        }
+    }
+
+    const auto * buildingDefXp2 = Definitions::GetBuilding_XP2Definitions().Find(pBuildingInfo->GetBuildingTypeHash());
+    if (buildingDefXp2 && buildingDefXp2->IsBlocksCoastalFlooding()) {
+        const auto kCityID = GetCity().GetComponentID();
+        auto & kCoastalLowlands = Map::Terrain::Manager::Edit().EditCoastalLowlands();
+        bool bFoundLowland = false;
+        // Linux XP2 RVA 0x2855e00
+        auto checkAtLeastOneValidTile = [kCityID, &bFoundLowland](PlotCoord kLocation) {
+            const auto * pPlot = Context::Globals::GetMap()->GetPlot(kLocation);
+            if (!pPlot || !(pPlot->GetCityAttributes().GetOwningCity() == kCityID)) return;
+            const int iPlotIndex = pPlot->GetIndex();
+            const auto eLowland = Map::Terrain::Manager::Get().GetCoastalLowlandType(iPlotIndex);
+            if (eLowland != CoastalLowlandTypes::NO_COASTAL_LOWLAND &&
+                !Map::Terrain::Manager::Get().IsSubmerged(iPlotIndex))
+                bFoundLowland = true;
+        };
+        kCoastalLowlands.EnumerateCityCoastalLowlands(kCityID, checkAtLeastOneValidTile);
+        if (!bFoundLowland) {
+            kResults.FullFailure = true;
+            return false;
+        }
+    }
+
+    if (!bIgnoreResourceRequirements) {
+        for (const auto * pkResourceCostInfo : Definitions::GetBuilding_ResourceCostDefinitions()) {
+            if (!pkResourceCostInfo || !pkResourceCostInfo->GetBuildingReference() ||
+                !pkResourceCostInfo->GetResourceReference() ||
+                pkResourceCostInfo->GetBuildingReference()->GetCollectionIndex() != uint(eBuilding)) continue;
+            const auto eResource = ResourceTypes(pkResourceCostInfo->GetResourceReference()->GetCollectionIndex());
+            const auto & kPlayerResources = kPlayer.GetResources();
+            const int iNumResourcesNeeded = pkResourceCostInfo->GetStartProductionCost();
+            if (kPlayerResources.GetResourceAmount(eResource,
+                    ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true) < iNumResourcesNeeded) {
+                kResults.NeedsResources = true;
+                kResults.MeetsRequirements = false;
+            }
+        }
+    }
+
+    return kResults.MeetsRequirements && kResults.NeededDistrict == DistrictTypes(-1) && !kResults.FullFailure;
 }
 
 // Linux XP2 RVA 0x2853600
