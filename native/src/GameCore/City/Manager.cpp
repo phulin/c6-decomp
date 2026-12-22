@@ -347,7 +347,7 @@ GameCore::City::Instance * Manager::Transfer(GameCore::City::Instance * pkCity,
     const GameCore::Player::CityID kOldCityID = pkCity->GetComponentID();
     kMapCityPlots.GetPurchasedPlots(kOldCityID, kPlots);
 
-    Types::Vector<DistrictEntry, Types::LinearAlloc::Default<1, 0> > kDistrictList;
+    ::Types::Vector<DistrictEntry, ::Types::LinearAlloc::Default<1, 0> > kDistrictList;
     const GameCore::City::Districts & cityDistricts = pkCity->GetDistricts();
     kDistrictList.reserve(cityDistricts.GetList().size());
     for (const unsigned int & districtId : cityDistricts) {
