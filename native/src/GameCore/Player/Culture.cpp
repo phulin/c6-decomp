@@ -465,6 +465,66 @@ void Culture::EndAnarchy() {
 // Linux XP2 RVA 0x2a743e0
 GameCore::GovernmentTypes GameCore::Player::Culture::GetCurrentGovernment() const { return m_eCurrentGovernment.get(); }
 
+// Linux XP2 RVA 0x2a72100
+bool GameCore::Player::Culture::SetCurrentGovernment(GameCore::GovernmentTypes eGovernment) {
+    const auto& governments = GameCore::Definitions::GetGovernmentDefinitions();
+    const auto* government = governments.At(static_cast<unsigned int>(eGovernment));
+    if (!government) return false;
+
+    const auto previousGovernment = GetCurrentGovernment();
+    if (previousGovernment != GameCore::GovernmentTypes(-1)) {
+        GameCore::Context::Globals::GetGame()->GetSignals().OnGovernmentRetracted.Dispatch(
+            m_pPlayer.edit(), previousGovernment);
+    }
+    StorePreviousGovernmentPolicies();
+    ClearPolicies(GameCore::GovernmentSlotTypes(-1));
+    SetPolicyChangeMade(false);
+
+    if (government->GetTier()) {
+        const auto* tier = GameCore::Definitions::GetGovernmentTierDefinitions().Find(
+            GameCore::Utilities::MakeHash(government->GetTier()));
+        if (tier) {
+            m_aLastGovernmentUsed.edit()[tier->GetCollectionIndex()] = eGovernment;
+        }
+    }
+
+    int iAnarchyTurns = 0;
+    if (previousGovernment != eGovernment) {
+        if (previousGovernment != GameCore::GovernmentTypes(-1)) {
+            iAnarchyTurns = GetAnarchyTurns(eGovernment);
+        }
+        if (iAnarchyTurns > 0) {
+            m_eCurrentGovernment = GameCore::GovernmentTypes(-1);
+            m_ePostAnarchyGovernment = eGovernment;
+            PlaceInAnarchy(iAnarchyTurns);
+            GameCore::Context::Globals::GetGame()->GetSignals().OnAnarchyBegins.Dispatch(
+                m_pPlayer.get(), eGovernment, previousGovernment, iAnarchyTurns);
+            GameCore::Reporting::Event::Send(
+                GameCore::Reporting::Event::Type(0x862d3681u),
+                static_cast<int>(GetPlayer().GetID()));
+        } else {
+            m_eCurrentGovernment = eGovernment;
+            m_aiGovernmentUsageCount.edit()[static_cast<unsigned int>(eGovernment)] = 1;
+        }
+    }
+
+    m_iTurnAdopted = 0;
+    if (const auto* game = GameCore::Context::Globals::GetGame()) {
+        m_iTurnAdopted = game->GetCurrentGameTurn();
+    }
+
+    if (iAnarchyTurns == 0) {
+        BuildSlots(eGovernment);
+        GameCore::Context::Globals::GetGame()->GetSignals().OnGovernmentEnacted.Dispatch(
+            m_pPlayer.edit(), GetCurrentGovernment());
+        GameCore::Reporting::Event::Send(
+            GameCore::Reporting::Event::Type(0x90fb33e4u),
+            static_cast<int>(GetPlayer().GetID()), static_cast<int>(GetCurrentGovernment()));
+    }
+    CheckGovernmentNotifications();
+    return true;
+}
+
 // Linux XP2 RVA 0x27cb5a0
 int GameCore::Player::Culture::GetAnarchyEndTurn() const { return m_iAnarchyEndTurn.get(); }
 
