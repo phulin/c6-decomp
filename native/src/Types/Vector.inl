@@ -187,12 +187,15 @@ template<class T, class A>
 void Vector<T, A>::RequestAndAppendLinearBlock(unsigned count, const T& value, bool exact) {
     const auto old = m_kBlock;
     m_kBlock = this->AllocLinearBlock(old, count, exact);
-    if (old.pBlock == m_kBlock.pBlock) return;
-    for (unsigned i = 0; i < m_nCurrSize; ++i)
-        ::new (m_kBlock.pBlock + i) T(old.pBlock[i]);
-    ::new (m_kBlock.pBlock + m_nCurrSize) T(value);
-    Destroy(old.pBlock, m_nCurrSize);
-    this->FreeLinearBlock(old);
+    if (old.pBlock != m_kBlock.pBlock) {
+        for (unsigned i = 0; i < m_nCurrSize; ++i)
+            ::new (m_kBlock.pBlock + i) T(std::move(old.pBlock[i]));
+        ::new (m_kBlock.pBlock + m_nCurrSize) T(value);
+        Destroy(old.pBlock, m_nCurrSize);
+        this->FreeLinearBlock(old);
+    } else {
+        ::new (m_kBlock.pBlock + m_nCurrSize) T(value);
+    }
 }
 
 // Linux XP2 RVA 0x1fe5a80
