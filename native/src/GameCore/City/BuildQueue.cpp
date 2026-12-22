@@ -1529,6 +1529,95 @@ bool BuildQueue::PostCreateProject(const GameCore::Definition::Project & kProjec
     return true;
 }
 
+// Linux XP2 RVA 0x2859570
+bool BuildQueue::PostCreateBuilding(const GameCore::Definition::Building & kBuildingDefinition,
+    const GameCore::PlotCoord & kInputLocation) {
+    const auto eBuilding = BuildingTypes(kBuildingDefinition.GetCollectionIndex());
+    auto* pkMap = Context::Globals::EditMap();
+    GameCore::PlotCoord kLocation(kInputLocation);
+    auto& kPlayer = Context::Globals::GetPlayer(GetCity().GetOwner());
+
+    if (!kLocation.IsValid()) {
+        const int iBuildingPlotIndex = GetConstructionPlot(eBuilding);
+        if (iBuildingPlotIndex >= 0) kLocation = pkMap->GetPlotXY(iBuildingPlotIndex);
+    }
+    if (!kLocation.IsValid()) return false;
+
+    if (kBuildingDefinition.IsIsWonder()) {
+        const int iFreeTiles = Context::Globals::GetParameters()->WONDER_FREE_TILES_UPON_COMPLETION();
+        EditCity().EditCulture().AcquirePlots(iFreeTiles, false);
+        const auto& kYieldTypes = Definitions::GetYieldDefinitions();
+        auto it = kYieldTypes.begin();
+        const auto itEnd = kYieldTypes.end();
+        for (; it != itEnd; ++it) {
+            const auto* pYieldDef = *it;
+            const auto eYield = YieldTypes(pYieldDef->GetCollectionIndex());
+            const int iYieldPerWonderComplete = EditCity().GetYieldPerWonderComplete(eYield);
+            if (iYieldPerWonderComplete <= 0) continue;
+
+            const int iBuildingCost = Rules::Economic::Get().AdjustForGameSpeed(kBuildingDefinition.GetCost());
+            const FixedPoint xCost(iBuildingCost);
+            const FixedPoint xGrantAmount = xCost.ScaleByPercentage(
+                FixedPoint(EditCity().GetYieldPerWonderComplete(eYield)), nullptr);
+            kPlayer.GrantYield(eYield, xGrantAmount);
+        }
+    } else {
+        const auto& kYieldTypes = Definitions::GetYieldDefinitions();
+        auto it = kYieldTypes.begin();
+        const auto itEnd = kYieldTypes.end();
+        for (; it != itEnd; ++it) {
+            const auto* pYieldDef = *it;
+            const auto eYield = YieldTypes(pYieldDef->GetCollectionIndex());
+            const int iYieldPerBuildingComplete = EditCity().GetYieldPerBuildingComplete(eYield);
+            if (iYieldPerBuildingComplete <= 0) continue;
+
+            const int iBuildingCost = Rules::Economic::Get().AdjustForGameSpeed(kBuildingDefinition.GetCost());
+            const FixedPoint xCost(iBuildingCost);
+            const FixedPoint xGrantAmount = xCost.ScaleByPercentage(
+                FixedPoint(EditCity().GetYieldPerBuildingComplete(eYield)), nullptr);
+            kPlayer.GrantYield(eYield, xGrantAmount);
+        }
+    }
+
+    const bool bBuildingAddsAttacks = kBuildingDefinition.GetOuterDefenseStrength() <= 0;
+    auto* pkBuildingDistrict = CManager::EditDistrictAt(kLocation);
+    const bool bDistrictCanAttack = !pkBuildingDistrict || bBuildingAddsAttacks;
+    bool bDistrictPreviouslyCanAttack = false;
+    if (!bDistrictCanAttack)
+        bDistrictPreviouslyCanAttack = pkBuildingDistrict->CanAttack();
+
+    EditCity().EditBuildings().SetBuildingLocation(eBuilding, kLocation);
+    EditCity().EditBuildings().SetEraCreatedToGameEra(eBuilding);
+    SetConstructionPlot(eBuilding, -1);
+    Rules::Cities::Get().OnConstructionComplete(eBuilding, kLocation, m_pCity.edit(), false);
+
+    Reporting::Event::Send(Reporting::Event::Type(0xe66012a7, 0xccb6d5be),
+        GetCity().GetComponentID(), kLocation, int(eBuilding), 100);
+    Rules::Appeal::Get().Update(kLocation);
+
+    const bool bDistrictStillCanAttack = bDistrictCanAttack || bDistrictPreviouslyCanAttack;
+    if (!bDistrictStillCanAttack && pkBuildingDistrict->CanAttack())
+        pkBuildingDistrict->GetCombat().Restore();
+
+    const bool bVisibilityUpdatesDisabled =
+        Context::Globals::GetPlayerVisibility().AreVisibilityUpdateMessagesDisabled();
+    if (!bVisibilityUpdatesDisabled) {
+        const auto eVisState = Context::Globals::GetLocalPlayerVisibility().GetRevealedState(kLocation);
+        if (eVisState != RevealedState::NOT_REVEALED) {
+            Reporting::Event::Send(Reporting::Event::Type(0x037a1bee, uint(eBuilding)),
+                kLocation, int(eVisState));
+        }
+    }
+
+    Reporting::Event::Send(Reporting::Event::Type(0x3182bc8e),
+        GetCity().GetComponentID(), 1, int(eBuilding));
+    Context::Globals::GetGame()->GetSignals().OnBuildingConstructed.Dispatch(
+        m_pCity.edit(), eBuilding, GetCity().GetBuildings().GetBuildingLocation(eBuilding), true);
+    kPlayer.GetSignals().OnBuildingCreatedInCity.Dispatch(eBuilding, GetCity().GetID());
+    Rules::Cities::Get().OnPostConstructionComplete(eBuilding, kLocation, m_pCity.edit(), false);
+    return true;
+}
+
 // Linux XP2 RVA 0x2850fc0
 void BuildQueue::ClearOverflow() {
     m_xProductionOverflow = 0;
