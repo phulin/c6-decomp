@@ -9,8 +9,10 @@ bool PlayerScores1::operator!=(const GameCore::GameEras::Reflection::PlayerScore
 
 // Linux XP2 RVA 0x274c630
 bool PlayerScores1::operator==(const GameCore::GameEras::Reflection::PlayerScores1 & rhs) const {
-    return vEraScores == rhs.vEraScores &&
-           iEraScorePerTechBoost == rhs.iEraScorePerTechBoost &&
+    if (vEraScores.size() != rhs.vEraScores.size()) return false;
+    for (uint i = 0; i < vEraScores.size(); ++i)
+        if (vEraScores[i] != rhs.vEraScores[i]) return false;
+    return iEraScorePerTechBoost == rhs.iEraScorePerTechBoost &&
            iEraScorePerCivicBoost == rhs.iEraScorePerCivicBoost &&
            iEraScorePerCityReligionConversion == rhs.iEraScorePerCityReligionConversion &&
            iEraScorePerDistrictConstructed == rhs.iEraScorePerDistrictConstructed &&

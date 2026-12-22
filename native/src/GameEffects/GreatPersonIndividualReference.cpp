@@ -15,9 +15,24 @@ bool ComponentID_LessThan(const GameCore::Unit::Instance* a, const GameCore::Uni
     return first < b->GetComponentID();
 }
 
+// Linux XP2 RVA 0x23de240
+GreatPersonIndividualReference::GreatPersonIndividualReference()
+    : Unit(nullptr), eGreatPersonIndividual(GameCore::GreatPersonIndividualTypes::NO_GREAT_PERSON_INDIVIDUAL) {}
+
+// Linux XP2 RVA 0x23de250
+GreatPersonIndividualReference::GreatPersonIndividualReference(
+    UnitReference unit, GameCore::GreatPersonIndividualTypes individual)
+    : Unit(unit), eGreatPersonIndividual(individual) {}
+
+// Linux XP2 RVA 0x242f9b0
+GreatPersonIndividualReference GreatPersonIndividualReference::Create(
+    GameCore::Unit::Instance* unit, GameCore::GreatPersonIndividualTypes individual) {
+    return {unit, individual};
+}
+
 // Linux XP2 RVA 0x23de260
 bool GreatPersonIndividualReference::operator==(const GameEffects::GreatPersonIndividualReference & other) const {
-    return Unit == other.Unit && eGreatPersonIndividual == other.eGreatPersonIndividual;
+    return other.Unit == Unit && other.eGreatPersonIndividual == eGreatPersonIndividual;
 }
 
 // Linux XP2 RVA 0x23de280

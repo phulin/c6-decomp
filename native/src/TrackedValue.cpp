@@ -4,7 +4,9 @@
 #include "Localization/Functions.hpp"
 #include "Platform/Math.inl"
 
-#include <algorithm>
+#include "ASL/StdLib/Lower_bound.inl"
+
+#include <utility>
 
 // Linux XP2 RVA 0x1fe7290
 FixedPointT<8> TrackedValue::Value() const {
@@ -16,15 +18,22 @@ FixedPointT<8> TrackedValue::Value() const {
 
 // Linux XP2 RVA 0x2424640
 FixedPointT<8> TrackedValue::DeleteSteps(TrackedValueId id, bool recursive) {
-    FixedPointT<8> removed{};
-    const auto end = std::remove_if(m_Steps.begin(), m_Steps.end(), [&](const TrackedStep& step) {
-        if (std::get<2>(step) != id) return false;
-        removed += std::get<0>(step).Value();
-        return true;
-    });
-    m_Steps.erase(end, m_Steps.end());
+    FixedPointT<8> removed(0);
+    auto dest = m_Steps.begin();
+    for (auto it = m_Steps.begin(); it != m_Steps.end(); ++it) {
+        if (std::get<2>(*it) == id) {
+            removed += std::get<0>(*it).Value();
+        } else {
+            std::get<0>(*dest) = std::move(std::get<0>(*it));
+            std::get<1>(*dest).operator=(std::get<1>(*it));
+            std::get<2>(*dest) = std::get<2>(*it);
+            std::get<3>(*dest) = std::get<3>(*it);
+            ++dest;
+        }
+    }
+    m_Steps.erase(dest, m_Steps.end());
     if (recursive)
-        for (auto& step : m_Steps) removed += std::get<0>(step).DeleteSteps(id, true);
+        for (auto& step : m_Steps) removed += std::get<0>(step).DeleteSteps(id, recursive);
     m_Value -= removed;
     return removed;
 }
@@ -60,16 +69,19 @@ void TrackedValue::AddStep(TrackedValueId id, TrackedValuePriority priority, con
 // Linux XP2 RVA 0x2128b40
 void TrackedValue::AddStep(TrackedValue&& value, unsigned int id, int priority, Localization::String&& label) {
     m_Value += value.Value();
-    if (!m_IncludeSteps || value.Value() == FixedPointT<8>{0}) return;
-    const auto pos = std::lower_bound(m_Steps.begin(), m_Steps.end(), priority, TrackedStepComparer{});
-    m_Steps.emplace(pos, value, label, id, priority);
+    if (m_IncludeSteps && value.Value() != FixedPointT<8>(0)) {
+        const auto pos = ASL::StdLib::Lower_bound::lower_bound(
+            m_Steps.begin(), m_Steps.end(), priority, TrackedStepComparer{});
+        m_Steps.emplace(pos, value, label, id, priority);
+    }
 }
 
 // Linux XP2 RVA 0x2a81e30
 void TrackedValue::AddStep(unsigned int id, int priority, Localization::String&& label) {
     if (!m_IncludeSteps) return;
-    const auto pos = std::lower_bound(m_Steps.begin(), m_Steps.end(), priority, TrackedStepComparer{});
-    m_Steps.emplace(pos, TrackedValue(false, {}), label, id, priority);
+    const auto pos = ASL::StdLib::Lower_bound::lower_bound(
+        m_Steps.begin(), m_Steps.end(), priority, TrackedStepComparer{});
+    m_Steps.emplace(pos, TrackedValue(false, FixedPointT<8>(0)), label, id, priority);
 }
 
 // Linux XP2 RVA 0x2128a20

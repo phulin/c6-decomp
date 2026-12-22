@@ -11,6 +11,23 @@ PlotGoodyHutReference::PlotGoodyHutReference()
 PlotGoodyHutReference::PlotGoodyHutReference(const GameCore::Map::Plot::Instance * plot, GameCore::GoodyHutTypes goody)
     : Plot(const_cast<PlotReference>(plot)), eGoodyHut(goody) {}
 
+// Linux XP2 RVA 0x23de1f0
+bool PlotGoodyHutReference::operator==(const PlotGoodyHutReference& other) const {
+    return other.Plot == Plot && other.eGoodyHut == eGoodyHut;
+}
+
+// Linux XP2 RVA 0x242e740
+template<class T>
+bool Index_LessThan(const T* a, const T* b) {
+    if (!a || !b) return !a && b;
+    return a->GetIndex() < b->GetIndex();
+}
+
+// Linux XP2 RVA 0x23de210
+bool PlotGoodyHutReference::operator<(const PlotGoodyHutReference& other) const {
+    return Index_LessThan(Plot, other.Plot) && eGoodyHut < other.eGoodyHut;
+}
+
 // Linux XP2 RVA 0x242f410
 GameEffects::PlotGoodyHutReference PlotGoodyHutReference::Create(const GameCore::Map::Plot::Instance * plot, GameCore::GoodyHutTypes goody) {
     return {plot, goody};
