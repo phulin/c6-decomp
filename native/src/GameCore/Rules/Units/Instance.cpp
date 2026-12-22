@@ -1,3 +1,39 @@
+#include "FixedPointT.inl"
+#include "GameCore/Barbarian/ClansManager.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/City/Religion.hpp"
+#include "GameCore/Definition/Civic.hpp"
+#include "GameCore/Definition/Era.hpp"
+#include "GameCore/Definition/Improvement.hpp"
+#include "GameCore/Definition/Resource.hpp"
+#include "GameCore/Definition/DefinitionReferenceCollection.hpp"
+#include "GameCore/Definition/Technology.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/UnitReplace.hpp"
+#include "GameCore/Definition/UnitUpgrade.hpp"
+#include "GameCore/Definition/Unit_XP2.hpp"
+#include "GameCore/Governor/Instance.hpp"
+#include "GameCore/Game/Functions.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Map/CityPlots.hpp"
+#include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/Map/Resource/Manager.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/Districts.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Resources.hpp"
+#include "GameCore/Player/Techs.hpp"
+#include "GameCore/Player/Treasury.hpp"
+#include "GameCore/Player/Units.hpp"
+#include "GameCore/Unit/HealthModifiers.hpp"
+#include "GameCore/Unit/HealthReligionModifiers.hpp"
+#include "GameCore/Unit/Religion.hpp"
+
+#include <algorithm>
+#include <functional>
+
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Rules/Appeal/Functions.hpp"
 #include "GameCore/Rules/Buildings/Functions.hpp"
@@ -18,6 +54,7 @@
 #include "GameCore/Rules/Religions/Functions.hpp"
 #include "GameCore/Rules/Techs/Functions.hpp"
 #include "GameCore/Rules/Units/Functions.hpp"
+#include "GameCore/Rules/Movement/Instance.hpp"
 #include "GameCore/Rules/Yields/Functions.hpp"
 #include "GameCore/Types/Functions.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -146,6 +183,524 @@ void Instance::Initialize() { m_uiLastReadVersion = 0; }
 void Instance::Uninitialize() {
     delete ms_pkInstance;
     ms_pkInstance = nullptr;
+}
+
+} // namespace GameCore::Rules::Units
+
+
+namespace GameCore::Rules::Units {
+
+// Linux XP2 RVA 0x2bf4100
+static GameCore::UnitTypes GetNextUpgrade(
+    const GameCore::Definition::UnitReference& pkUnit,
+    const GameCore::Player::Instance* pkPlayer) {
+    const auto& kUpgrades = pkUnit->GetUpgradeUnitCollection();
+    auto kUpgrade = kUpgrades.begin();
+    const auto kEnd = kUpgrades.end();
+    GameCore::UnitTypes eUpgrade = static_cast<GameCore::UnitTypes>(-1);
+    for (; kUpgrade != kEnd; ++kUpgrade) {
+        const auto* pkUpgradeUnit = (*kUpgrade)->GetUpgradeUnitReference();
+        if (!pkUpgradeUnit) continue;
+        const GameCore::UnitTypes eUpgradeUnit =
+            static_cast<GameCore::UnitTypes>(pkUpgradeUnit->GetCollectionIndex());
+        eUpgrade = pkPlayer->GetUnits().GetBuildUnit(eUpgradeUnit);
+        if (eUpgrade == static_cast<GameCore::UnitTypes>(-1)) eUpgrade = eUpgradeUnit;
+        break;
+    }
+    return eUpgrade;
+}
+
+// Linux XP2 RVA 0x2bf52e0
+static GameCore::UnitTypes GetNextUpgrade(
+    GameCore::UnitTypes eUnit, const GameCore::Player::Instance* pkPlayer) {
+    if (eUnit == static_cast<GameCore::UnitTypes>(-1))
+        return static_cast<GameCore::UnitTypes>(-1);
+    const GameCore::Definition::Unit* pkUnit =
+        GameCore::Definitions::GetUnitDefinitions().At(static_cast<uint>(eUnit));
+    return GetNextUpgrade(pkUnit, pkPlayer);
+}
+
+// Linux XP2 RVA 0x2bf4200
+static bool CheckForUnitUpgradeCycle(
+    const GameCore::Definition::UnitReference& pkUnit,
+    const GameCore::Player::Instance* pkPlayer) {
+    GameCore::UnitTypes eSlow = GetNextUpgrade(pkUnit, pkPlayer);
+    GameCore::UnitTypes eFast = GetNextUpgrade(eSlow, pkPlayer);
+    while (eSlow != static_cast<GameCore::UnitTypes>(-1) &&
+           eFast != static_cast<GameCore::UnitTypes>(-1)) {
+        if (eSlow == eFast) return true;
+        eSlow = GetNextUpgrade(eSlow, pkPlayer);
+        eFast = GetNextUpgrade(GetNextUpgrade(eFast, pkPlayer), pkPlayer);
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2bf4080
+GameCore::UnitTypes Instance::GetAvailableUpgrade(
+    const GameCore::Definition::UnitReference& pkUnit,
+    const GameCore::Player::Instance* pkPlayer) {
+    GameCore::UnitTypes eUpgradeUnit = GetNextUpgrade(pkUnit, pkPlayer);
+    GameCore::UnitTypes eNextUpgrade = static_cast<GameCore::UnitTypes>(-1);
+    if (eUpgradeUnit != static_cast<GameCore::UnitTypes>(-1)) {
+        const GameCore::Definition::UnitReference& pUpgradeUnit =
+            GameCore::Definitions::GetUnitDefinitions().At(static_cast<uint>(eUpgradeUnit));
+        if (HasPrerequisites(pUpgradeUnit, pkPlayer)) {
+            if (!CheckForUnitUpgradeCycle(pUpgradeUnit, pkPlayer)) {
+                const GameCore::UnitTypes eHigherUpgrade =
+                    GetAvailableUpgrade(pUpgradeUnit, pkPlayer);
+                if (eHigherUpgrade != static_cast<GameCore::UnitTypes>(-1))
+                    eUpgradeUnit = eHigherUpgrade;
+            }
+            eNextUpgrade = eUpgradeUnit;
+        }
+    }
+    return eNextUpgrade;
+}
+
+// Linux XP2 RVA 0x2bf4190
+bool Instance::HasPrerequisites(const GameCore::Definition::UnitReference& pkUnit,
+                                const GameCore::Player::Instance* pkPlayer) {
+    const auto* pkTechnology = pkUnit->GetPrereqTechReference();
+    if (pkTechnology) {
+        const GameCore::TechTypes eTechnology =
+            static_cast<GameCore::TechTypes>(pkTechnology->GetCollectionIndex());
+        if (!pkPlayer->GetTechs().HasTech(eTechnology)) return false;
+    }
+
+    const auto* pkCivic = pkUnit->GetPrereqCivicReference();
+    if (pkCivic) {
+        const GameCore::CivicTypes eCivic =
+            static_cast<GameCore::CivicTypes>(pkCivic->GetCollectionIndex());
+        if (!pkPlayer->GetCulture().HasCivic(eCivic)) return false;
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2bf4260
+int Instance::GetUpgradeCost(GameCore::UnitTypes eCurrentUnit, GameCore::UnitTypes eUpgradeUnit,
+                             const GameCore::Player::Instance* pkPlayer, int iDiscount,
+                             GameCore::MilitaryFormationTypes eMilitaryFormation,
+                             const GameCore::Unit::Instance* pkReferenceUnit) {
+    if (pkPlayer->IsBarbarian() || eUpgradeUnit == static_cast<GameCore::UnitTypes>(-1)) return 0;
+
+    GameCore::FixedPoint xCost(
+        GameCore::Context::Globals::GetParameters()->UPGRADE_BASE_COST());
+    xCost = GameCore::Rules::Economic::Get().AdjustForGameSpeed(xCost);
+
+    const int iProductionCostCurrentUnit = pkPlayer->GetUnits().GetCost(eCurrentUnit);
+    const int iProductionCostUpgradeUnit = pkPlayer->GetUnits().GetCost(eUpgradeUnit);
+    const int iProductionDelta = iProductionCostUpgradeUnit - iProductionCostCurrentUnit;
+    const int iNetProductionProduct = iProductionDelta *
+        GameCore::Context::Globals::GetParameters()->UPGRADE_NET_PRODUCTION_PERCENT_COST();
+    int iNetProduction = 0;
+    if (iNetProductionProduct >= -99) iNetProduction = iNetProductionProduct / 100;
+    const int iGoldEquivalent = iNetProduction *
+        GameCore::Context::Globals::GetParameters()->GOLD_EQUIVALENT_OTHER_YIELDS();
+    xCost += GameCore::FixedPoint(iGoldEquivalent);
+    xCost -= GameCore::FixedPoint(iDiscount);
+
+    if (eMilitaryFormation == static_cast<GameCore::MilitaryFormationTypes>(1)) {
+        xCost *= GameCore::FixedPoint(2);
+    } else if (eMilitaryFormation == static_cast<GameCore::MilitaryFormationTypes>(2)) {
+        xCost *= GameCore::FixedPoint(3);
+    }
+
+    const int iUnitUpgradeDiscountPercent =
+        pkPlayer->GetTreasury().GetUnitUpgradeDiscountPercent();
+    const GameCore::FixedPoint xUpgradeDiscount(
+        static_cast<float>(iUnitUpgradeDiscountPercent) / 100.0f);
+    xCost -= xCost * xUpgradeDiscount;
+
+    const int iMin = GameCore::Context::Globals::GetParameters()->UPGRADE_MINIMUM_COST();
+    if (xCost < GameCore::FixedPoint(iMin))
+        xCost = GameCore::Rules::Economic::Get().AdjustForGameSpeed(iMin);
+
+    if (pkReferenceUnit && pkReferenceUnit->IsLevied()) {
+        const int iLeviedDiscount = pkPlayer->GetTreasury().GetLeviedUnitUpgradeDiscountPercent();
+        const GameCore::FixedPoint xLeviedDiscount(static_cast<float>(iLeviedDiscount) / 100.0f);
+        xCost -= xCost * xLeviedDiscount;
+
+        const int iMin =
+            GameCore::Context::Globals::GetParameters()->UPGRADE_MINIMUM_COST_LEVY();
+        if (xCost < GameCore::FixedPoint(iMin))
+            xCost = GameCore::Rules::Economic::Get().AdjustForGameSpeed(iMin);
+    }
+
+    const int iDivisor = GameCore::Context::Globals::GetParameters()->PURCHASE_DIVISOR();
+    const int iCostAsInt = xCost.AsInt();
+    return iCostAsInt - iCostAsInt % iDivisor;
+}
+
+// Linux XP2 RVA 0x2bf4560
+bool Instance::IsUnitObsolete(GameCore::UnitTypes eUnit,
+                              const GameCore::Player::Instance& kPlayer) {
+    const auto* pkUnit = GameCore::Definitions::GetUnitDefinitions().At(static_cast<uint>(eUnit));
+
+    const auto* pkMandatoryTechnology = pkUnit->GetMandatoryObsoleteTechReference();
+    if (pkMandatoryTechnology) {
+        const GameCore::TechTypes eTechnology =
+            static_cast<GameCore::TechTypes>(pkMandatoryTechnology->GetCollectionIndex());
+        if (kPlayer.GetTechs().HasTech(eTechnology)) return true;
+    }
+
+    const auto* pkMandatoryCivic = pkUnit->GetMandatoryObsoleteCivicReference();
+    if (pkMandatoryCivic) {
+        const GameCore::CivicTypes eCivic =
+            static_cast<GameCore::CivicTypes>(pkMandatoryCivic->GetCollectionIndex());
+        if (kPlayer.GetCulture().HasCivic(eCivic)) return true;
+    }
+
+    const auto* pkObsoleteTechnology = pkUnit->GetObsoleteTechReference();
+    if (pkObsoleteTechnology) {
+        const GameCore::TechTypes eTechnology =
+            static_cast<GameCore::TechTypes>(pkObsoleteTechnology->GetCollectionIndex());
+        if (kPlayer.GetTechs().HasTech(eTechnology)) return true;
+    }
+
+    const auto* pkObsoleteCivic = pkUnit->GetObsoleteCivicReference();
+    if (pkObsoleteCivic) {
+        const GameCore::CivicTypes eCivic =
+            static_cast<GameCore::CivicTypes>(pkObsoleteCivic->GetCollectionIndex());
+        if (kPlayer.GetCulture().HasCivic(eCivic)) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2bf4650
+GameCore::UnitTypes Instance::HasAvailableReplacementForUnit(
+    GameCore::UnitTypes eUnit, const GameCore::Player::Instance& kPlayer) {
+    const auto* pkUnit = GameCore::Definitions::GetUnitDefinitions().At(static_cast<uint>(eUnit));
+    const auto& kReplacements = pkUnit->GetReplacedByCollection();
+    if (kReplacements.GetCount() == 0) return static_cast<GameCore::UnitTypes>(-1);
+
+    auto kReplacement = kReplacements.begin();
+    const auto kEnd = kReplacements.end();
+    for (; kReplacement != kEnd; ++kReplacement) {
+        const auto* pkReplacement = *kReplacement;
+        if (!pkReplacement) continue;
+        const auto* pkReplacementUnit = pkReplacement->GetReplacementUnitReference();
+        const GameCore::UnitTypes eReplacement =
+            static_cast<GameCore::UnitTypes>(pkReplacementUnit->GetCollectionIndex());
+        const auto* pkReplacementDefinition =
+            GameCore::Definitions::GetUnitDefinitions().At(static_cast<uint>(eReplacement));
+        const bool bCanEverTrain = kPlayer.GetUnits().CanEverTrain(eReplacement);
+        if (!pkReplacementDefinition || !bCanEverTrain) continue;
+
+        const auto* pkTechnology = pkReplacementDefinition->GetPrereqTechReference();
+        if (pkTechnology) {
+            const GameCore::TechTypes eTechnology =
+                static_cast<GameCore::TechTypes>(pkTechnology->GetCollectionIndex());
+            if (!kPlayer.GetTechs().HasTech(eTechnology))
+                return static_cast<GameCore::UnitTypes>(-1);
+        }
+        const auto* pkCivic = pkReplacementDefinition->GetPrereqCivicReference();
+        if (pkCivic) {
+            const GameCore::CivicTypes eCivic =
+                static_cast<GameCore::CivicTypes>(pkCivic->GetCollectionIndex());
+            if (!kPlayer.GetCulture().HasCivic(eCivic))
+                return static_cast<GameCore::UnitTypes>(-1);
+        }
+        return static_cast<GameCore::UnitTypes>(
+            pkReplacementDefinition->GetCollectionIndex());
+    }
+    return static_cast<GameCore::UnitTypes>(-1);
+}
+
+// Linux XP2 RVA 0x2bf4770
+bool Instance::CanFormMilitaryFormation(
+    GameCore::PlayerTypes ePlayer, GameCore::DomainTypes eDomain,
+    GameCore::MilitaryFormationTypes eMilitaryFormation,
+    const GameCore::Unit::Instance* pkUnit) {
+    if (eDomain != static_cast<GameCore::DomainTypes>(0) &&
+        eDomain != static_cast<GameCore::DomainTypes>(2))
+        return false;
+
+    const GameCore::Player::Instance& kPlayer = GameCore::Context::Globals::GetPlayer(ePlayer);
+    bool bCheckUnlock = false;
+    bool bCorps = true;
+    if (eMilitaryFormation == static_cast<GameCore::MilitaryFormationTypes>(1)) {
+        bCheckUnlock = true;
+    } else if (eMilitaryFormation == static_cast<GameCore::MilitaryFormationTypes>(2)) {
+        bCheckUnlock = true;
+        bCorps = false;
+    }
+    if (bCheckUnlock) {
+        const bool bLand = eDomain == static_cast<GameCore::DomainTypes>(2);
+        const GameCore::CivicTypes eUnlockCivic =
+            kPlayer.GetUnits().GetCorpsArmyUnlockCivic(bLand, bCorps);
+        const GameCore::TechTypes eUnlockTech =
+            kPlayer.GetUnits().GetCorpsArmyUnlockTech(bLand, bCorps);
+        if (eUnlockCivic != static_cast<GameCore::CivicTypes>(-1) &&
+            !kPlayer.GetCulture().HasCivic(eUnlockCivic))
+            return false;
+        if (eUnlockTech != static_cast<GameCore::TechTypes>(-1) &&
+            !kPlayer.GetTechs().HasTech(eUnlockTech))
+            return false;
+    }
+
+    if (!pkUnit) return true;
+    if (!pkUnit->IsCombat() || pkUnit->GetAirSlots() > 0 ||
+        pkUnit->GetDomain() == static_cast<GameCore::DomainTypes>(1))
+        return false;
+
+    const auto* pkUnitDefinition =
+        GameCore::Definitions::GetUnitDefinitions().At(static_cast<uint>(pkUnit->GetType()));
+    if (pkUnitDefinition) {
+        const auto* pkXP2Definition = GameCore::Definitions::GetUnit_XP2Definitions().Find(
+            pkUnitDefinition->GetTypeHash());
+        if (pkXP2Definition && !pkXP2Definition->IsCanFormMilitaryFormation()) return false;
+    }
+
+    if (eMilitaryFormation == static_cast<GameCore::MilitaryFormationTypes>(1)) {
+        if (pkUnit->GetMilitaryFormation() == static_cast<GameCore::MilitaryFormationTypes>(1))
+            return false;
+    } else if (eMilitaryFormation == static_cast<GameCore::MilitaryFormationTypes>(2)) {
+        if (pkUnit->GetMilitaryFormation() == static_cast<GameCore::MilitaryFormationTypes>(2))
+            return false;
+    }
+
+    const auto* pkDefinition = GameCore::Definitions::GetUnitDefinitions().Find(
+        static_cast<uint>(pkUnit->GetType()));
+    if (pkDefinition && pkDefinition->IsUseMaxMeleeTrainedStrength()) return false;
+    if (!pkUnit->CanMove()) return false;
+    return !pkUnit->IsLevied();
+}
+
+// Linux XP2 RVA 0x2bf4940
+void Instance::ViewUnit(GameCore::PlayerTypes eViewer,
+                        const GameCore::Unit::Instance* pkUnit) {
+    GameCore::Player::Manager& kPlayers = GameCore::Player::Manager::GetInstance();
+    if (!kPlayers.IsValid(eViewer)) return;
+
+    GameCore::Player::Instance& kPlayer = kPlayers.GetPlayer(eViewer);
+    const GameCore::UnitTypes eUnit = pkUnit->GetType();
+    if (kPlayer.HasEncountered(eUnit)) return;
+    kPlayer.SetHasEncountered(eUnit, true);
+    GameCore::Game::GetInstance().GetSignals().OnEncounterUnit.Dispatch(eViewer, eUnit);
+}
+
+// Linux XP2 RVA 0x2bf49d0
+void Instance::ViewUnit(GameCore::PlayerTypes eViewer,
+                        const GameCore::Unit::Instance* pkUnit,
+                        int iRevealedFromPlotIndex, bool bFirstRevealOfPlotForViewer) {
+    ViewUnit(eViewer, pkUnit);
+
+    GameCore::Player::Instance& kViewer = GameCore::Context::Globals::GetPlayer(eViewer);
+    if (pkUnit->GetOwner() == eViewer || !kViewer.IsBarbarian()) return;
+
+    const GameCore::Barbarian::ClansManager& kClans =
+        GameCore::Barbarian::Manager::Get().GetClansManager();
+    if (!kClans.IsActive()) return;
+
+    const auto* pkPlot = GameCore::Context::Globals::GetMap()->GetPlot(iRevealedFromPlotIndex);
+    if (!pkPlot) return;
+    GameCore::Barbarian::Manager::Edit().EditClansManager().OnViewForeignUnit(pkUnit, pkPlot);
+}
+
+// Linux XP2 RVA 0x2bf4a70
+void Instance::UnitMoved(const GameCore::Unit::Instance* pkUnit,
+                         const GameCore::PlotCoord kPrevLocation) {
+    const GameCore::PlotCoord kLocation = pkUnit->GetLocation();
+    if (!kLocation.IsValid()) return;
+
+    const GameCore::PlayerTypes eOwner = pkUnit->GetOwner();
+    const auto& kAlive = GameCore::Player::Manager::GetInstance().GetAlive();
+    for (const auto* pkPlayer : kAlive) {
+        if (pkPlayer->GetID() == eOwner) continue;
+        if (GameCore::Context::Globals::GetPlayerVisibility(pkPlayer->GetID()).IsVisible(kLocation))
+            ViewUnit(pkPlayer->GetID(), pkUnit);
+
+        if (!pkPlayer->IsBarbarian()) continue;
+        const GameCore::Barbarian::Manager& kBarbarians = GameCore::Barbarian::Manager::Get();
+        if (!kBarbarians.GetClansManager().IsActive()) continue;
+
+        const GameCore::Map::Instance& kMap = *GameCore::Context::Globals::GetMap();
+        kMap.IterateNeighbors(pkUnit->GetLocation(), 1,
+            [&kBarbarians, &pkUnit](const GameCore::Map::Plot::Instance* pkPlot) {
+                if (kBarbarians.IsPlotBarbarianCamp(pkPlot))
+                    GameCore::Barbarian::Manager::Edit().EditClansManager().OnForeignUnitMovedNearCamp(
+                        pkUnit, pkPlot);
+            });
+    }
+}
+
+// Linux XP2 RVA 0x2bf4c10
+void Instance::HealUnit(GameCore::Unit::Instance* pkUnit) {
+    if (!pkUnit) return;
+
+    const GameCore::Player::Instance& kPlayer =
+        GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
+    GameCore::Rules::Movement::Instance& kMovement = GameCore::Rules::Movement::Get();
+    const GameCore::TerritoryTypes eTerritory = kMovement.GetDiplomaticTerritory(
+        pkUnit->GetOwner(), pkUnit->GetPlot());
+
+    if (!pkUnit->IsEligibleToHeal()) return;
+    if (pkUnit->IsDelayedDeath()) return;
+    if (!pkUnit->GetPlot()) return;
+
+    bool bCanHeal = true;
+    const GameCore::Definition::UnitReference pUnitInfo = pkUnit->GetDefinition();
+    static_cast<void>(pUnitInfo);
+    const auto* pkResource =
+        pkUnit->GetDefinition()->GetStrategicResourceReference();
+    if (pkResource) {
+        const GameCore::ResourceTypes eResource =
+            static_cast<GameCore::ResourceTypes>(pkResource->GetCollectionIndex());
+        const GameCore::Player::Resources& kPlayerResources = kPlayer.GetResources();
+        if (!GameCore::Map::Resource::Manager::CanAccessResourceForUnitHealing(kPlayer, eResource)) {
+            bCanHeal = kPlayerResources.GetResourceAmount(
+                eResource, static_cast<GameCore::ResourceOwnershipTypes>(0), true) > 0;
+        }
+    }
+
+    if (eTerritory == static_cast<GameCore::TerritoryTypes>(3) &&
+        kPlayer.GetUnits().IsNoForeignHeal())
+        return;
+    if (eTerritory == static_cast<GameCore::TerritoryTypes>(2) &&
+        kPlayer.GetUnits().IsNoNeutralHeal())
+        bCanHeal = false;
+    if (!bCanHeal) return;
+
+    int iHealRate = 0;
+    if (pkUnit->GetDomain() == static_cast<GameCore::DomainTypes>(0)) {
+        if (eTerritory == static_cast<GameCore::TerritoryTypes>(1)) {
+            iHealRate = GameCore::Context::Globals::GetParameters()->COMBAT_HEAL_NAVAL_FRIENDLY() +
+                pkUnit->GetHealthModifiers().GetExtraFriendlyHeal();
+        } else if (eTerritory == static_cast<GameCore::TerritoryTypes>(3)) {
+            iHealRate = GameCore::Context::Globals::GetParameters()->COMBAT_HEAL_NAVAL_ENEMY() +
+                pkUnit->GetHealthModifiers().GetExtraEnemyHeal();
+        } else if (eTerritory == static_cast<GameCore::TerritoryTypes>(2)) {
+            iHealRate = GameCore::Context::Globals::GetParameters()->COMBAT_HEAL_NAVAL_NEUTRAL() +
+                pkUnit->GetHealthModifiers().GetExtraNeutralHeal();
+        } else {
+            return;
+        }
+    } else {
+        const auto* pkPlot = pkUnit->GetPlot();
+        if (!pkPlot) return;
+
+        if (pkUnit->GetReligion().GetReligiousStrength() > 0) {
+            const int iDistrictRate = kPlayer.GetDistricts().GetReligionHealRate(pkPlot);
+            int iImprovementRate = 0;
+            if (pkPlot->GetOwner() == pkUnit->GetOwner() &&
+                pkPlot->GetImprovementType() != static_cast<GameCore::ImprovementTypes>(-1) &&
+                !pkPlot->IsImprovementPillaged()) {
+                const auto* pkImprovement = GameCore::Definitions::GetImprovementDefinitions().At(
+                    static_cast<uint>(pkPlot->GetImprovementType()));
+                if (pkImprovement && pkImprovement->GetReligiousUnitHealRate() > 0)
+                    iImprovementRate = pkImprovement->GetReligiousUnitHealRate();
+            }
+            iHealRate = iImprovementRate;
+            if (iDistrictRate >= iHealRate) iHealRate = iDistrictRate;
+
+            if (eTerritory == static_cast<GameCore::TerritoryTypes>(1)) {
+                iHealRate += pkUnit->GetHealthReligionModifiers().GetExtraFriendlyHealReligion();
+            } else if (eTerritory == static_cast<GameCore::TerritoryTypes>(3)) {
+                iHealRate += pkUnit->GetHealthReligionModifiers().GetExtraEnemyHealReligion();
+            } else if (eTerritory == static_cast<GameCore::TerritoryTypes>(2)) {
+                iHealRate += pkUnit->GetHealthReligionModifiers().GetExtraNeutralHealReligion();
+            } else {
+                return;
+            }
+
+            if (pkPlot->GetOwner() == pkUnit->GetOwner()) {
+                const auto* pkCity = GameCore::Context::Globals::GetMap()->GetCityPlots()
+                                         .GetPurchasedByCity(pkPlot->GetLocation());
+                if (pkCity) iHealRate += pkCity->GetReligion().GetExtraReligiousHeal();
+            }
+        } else {
+            if (eTerritory == static_cast<GameCore::TerritoryTypes>(1)) {
+                const int iBaseHeal = pkUnit->GetPlot()->IsCity()
+                    ? GameCore::Context::Globals::GetParameters()->COMBAT_HEAL_CITY_GARRISON()
+                    : GameCore::Context::Globals::GetParameters()->COMBAT_HEAL_LAND_FRIENDLY();
+                iHealRate = iBaseHeal + pkUnit->GetHealthModifiers().GetExtraFriendlyHeal();
+            } else if (eTerritory == static_cast<GameCore::TerritoryTypes>(3)) {
+                if (!pkUnit->IsEmbarked()) {
+                    iHealRate = GameCore::Context::Globals::GetParameters()->COMBAT_HEAL_LAND_ENEMY() +
+                        pkUnit->GetHealthModifiers().GetExtraEnemyHeal();
+                }
+            } else if (eTerritory == static_cast<GameCore::TerritoryTypes>(2)) {
+                if (!pkUnit->IsEmbarked()) {
+                    iHealRate = GameCore::Context::Globals::GetParameters()->COMBAT_HEAL_LAND_NEUTRAL() +
+                        pkUnit->GetHealthModifiers().GetExtraNeutralHeal();
+                }
+            }
+
+            if (pkPlot->GetOwner() == pkUnit->GetOwner()) {
+                const auto* pkCity = GameCore::Context::Globals::GetMap()->GetCityPlots()
+                                         .GetPurchasedByCity(pkPlot->GetLocation());
+                if (pkCity) {
+                    const auto& kGovernorManager = GameCore::Player::Governors::Get(
+                        GameCore::Context::Globals::GetPlayer(pkCity->GetOwner()));
+                    const auto* pkGovernor = kGovernorManager.GetAssignedGovernor(pkCity);
+                    if (pkGovernor && pkGovernor->IsEstablished())
+                        iHealRate += pkGovernor->GetExtraHeal();
+                }
+            }
+        }
+    }
+
+    if (iHealRate <= 0) return;
+    const int iPreviousDamage = pkUnit->GetDamage();
+    pkUnit->ChangeDamage(-iHealRate);
+    const int iDamageHealed = iPreviousDamage - pkUnit->GetDamage();
+    GameCore::Context::Globals::GetGame()->GetSignals().UnitHealed.Dispatch(
+        pkUnit, iHealRate, iDamageHealed);
+}
+
+// Linux XP2 RVA 0x2bf50f0
+GameCore::UnitTypes Instance::GetUpgradeUnitTypeForGoodyHut(
+    const GameCore::Unit::Instance* pkUnit) {
+    if (!pkUnit || pkUnit->GetCombat(false) <= 0 || pkUnit->IsBarbarian())
+        return static_cast<GameCore::UnitTypes>(-1);
+
+    const auto* pkDefinition = pkUnit->GetDefinition();
+    if (!pkDefinition) return static_cast<GameCore::UnitTypes>(-1);
+
+    const auto& kUpgrades = pkDefinition->GetUpgradeUnitCollection();
+    auto kUpgrade = kUpgrades.begin();
+    const auto kEnd = kUpgrades.end();
+    for (; kUpgrade != kEnd; ++kUpgrade) {
+        const GameCore::Definition::UnitReference& pkUpgradeUnit =
+            (*kUpgrade)->GetUpgradeUnitReference();
+        const GameCore::UnitTypes eUpgradeUnit =
+            static_cast<GameCore::UnitTypes>(pkUpgradeUnit->GetCollectionIndex());
+
+        const GameCore::Player::Instance* pkPlayer =
+            &GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
+        const auto* pkCurrentPlayerEra = GameCore::Definitions::GetEraDefinitions().At(
+            static_cast<uint>(pkPlayer->GetEra()));
+        const auto* pkUpgradeDefinition =
+            GameCore::Definitions::GetUnitDefinitions().At(static_cast<uint>(eUpgradeUnit));
+        const auto& kEraDefinitions = GameCore::Definitions::GetEraDefinitions();
+        int iPrerequisiteChronology = 0;
+
+        if (const auto* pkTechnology = pkUpgradeDefinition->GetPrereqTechReference()) {
+            const auto* pkTechnologyDefinition = GameCore::Definitions::GetTechnologyDefinitions().At(
+                static_cast<uint>(pkTechnology->GetCollectionIndex()));
+            const auto* pkEra = kEraDefinitions.Find(
+                GameCore::Utilities::MakeHash(pkTechnologyDefinition->GetEraType()));
+            iPrerequisiteChronology = pkEra->GetChronologyIndex();
+        }
+        if (const auto* pkCivic = pkUpgradeDefinition->GetPrereqCivicReference()) {
+            const auto* pkCivicDefinition = GameCore::Definitions::GetCivicDefinitions().At(
+                static_cast<uint>(pkCivic->GetCollectionIndex()));
+            const auto* pkEra = kEraDefinitions.Find(
+                GameCore::Utilities::MakeHash(pkCivicDefinition->GetEraType()));
+            iPrerequisiteChronology = pkEra->GetChronologyIndex();
+        }
+
+        if (eUpgradeUnit != static_cast<GameCore::UnitTypes>(-1)) {
+            iPrerequisiteChronology -= pkCurrentPlayerEra->GetChronologyIndex();
+            if (iPrerequisiteChronology < 2) return eUpgradeUnit;
+        }
+    }
+    return static_cast<GameCore::UnitTypes>(-1);
+}
+
+// Linux XP2 RVA 0x2bf52d0
+bool Instance::CanUpgradeUnitWithGoodyHut(const GameCore::Unit::Instance* pkUnit) {
+    return GetUpgradeUnitTypeForGoodyHut(pkUnit) != static_cast<GameCore::UnitTypes>(-1);
 }
 
 } // namespace GameCore::Rules::Units
