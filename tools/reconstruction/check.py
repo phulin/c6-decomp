@@ -197,9 +197,9 @@ build reconstruction/XP2.stamp: declarations {quote(src)} | {quote(wrapper)}
     # GNU ld extracts archive members for references even in sections it
     # later discards. Keep host-dependent global initialization in libxp2,
     # but leave it out of the standalone test link. A test that actually
-    # uses a host global must provide it or fail with an undefined symbol.
+    # calls into that unit requires host support and fails to link without it.
     if objects and tests:
-        startup = {"reconstruction/src/GameCore/Map/Properties.o"}
+        startup = {"reconstruction/src/GameCore/Map/Plot/Properties.o"}
         test_archive = "reconstruction/test-" + Path(archive).name
         members = [obj for obj in objects if obj not in startup]
         ninja += f"build {test_archive}: test_archive {' '.join(members)}\n"
