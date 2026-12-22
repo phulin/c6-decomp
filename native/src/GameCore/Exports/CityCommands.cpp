@@ -1,0 +1,75 @@
+#include "GameCore/Exports/CityCommands.hpp"
+#include "GameCore/Cache/Player/Instance.hpp"
+#include "GameCore/Cache/Player/Manager.hpp"
+#include "GameCore/City/Commands/Manager.hpp"
+#include "GameCore/City/Commands/Request.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/District/Instance.hpp"
+#include "GameCore/Messages/CityCommand.hpp"
+#include "GameCore/Messages/Manager.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/Districts.hpp"
+#include "GameCore/Player/Instance.hpp"
+
+namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c7b310
+bool CityCommands::CanStart(
+    const GameCore::Player::ComponentID& kCityOrDistrict,
+    GameCore::City::Commands::Types::TypeHash eCommand,
+    const ::Data::TypedVariantMap& kParameters,
+    bool bIsExclusionTest,
+    ::Data::TypedVariantMap* pkResults) {
+    if (static_cast<unsigned int>(kCityOrDistrict.GetOwner()) <= 63u) {
+        const GameCore::Player::Instance& player =
+            GameCore::Context::Globals::GetPlayer(kCityOrDistrict.GetOwner());
+        const GameCore::City::Instance* city;
+        const GameCore::District::Instance* district;
+        if (kCityOrDistrict.GetType() == GameCore::Player::ComponentID::DISTRICT) {
+            district = player.GetDistricts().Find(kCityOrDistrict.GetID());
+            if (!district) return false;
+            city = player.GetCities().Find(district->GetCityID());
+        } else {
+            city = player.GetCities().Find(kCityOrDistrict.GetID());
+            district = nullptr;
+        }
+        if (!city) return false;
+
+        GameCore::City::Commands::Request request;
+        bool result;
+        if (GameCore::City::Commands::Manager::Get().MakeRequest(
+                eCommand, kParameters, &request)) {
+            result = GameCore::City::Commands::Manager::Edit().CanStart(
+                city, district, request, bIsExclusionTest, pkResults);
+        } else {
+            result = false;
+        }
+        return result;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2c7b470
+void CityCommands::Request(
+    const GameCore::Player::ComponentID& kCityOrDistrict,
+    GameCore::City::Commands::Types::TypeHash eCommand,
+    const ::Data::TypedVariantMap& kParameters) {
+    if (static_cast<unsigned int>(kCityOrDistrict.GetOwner()) > 63u) return;
+
+    const GameCore::Cache::Player::Instance& player =
+        GameCore::Cache::Player::Manager::GetInstance().GetPlayer(
+            kCityOrDistrict.GetOwner());
+    if (!player.IsTurnActive()) return;
+
+    GameCore::City::Commands::Request request;
+    if (GameCore::City::Commands::Manager::Get().MakeRequest(
+            eCommand, kParameters, &request)) {
+        GameCore::Messages::CityCommand message;
+        message.Init(kCityOrDistrict, request);
+        GameCore::Messages::Manager::BroadcastMessage(message);
+    }
+}
+
+} // namespace GameCore::Exports
