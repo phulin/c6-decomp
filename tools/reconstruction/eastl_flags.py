@@ -25,6 +25,22 @@ def xp2_vector(header):
     header.write_text(text)
 
 
+def xp2_min(header):
+    """XP2 passes both operands by reference, including scalar types."""
+    # int at 0x2bea450, unsigned at 0x2c4f940. The newer SFINAE overload
+    # for scalars passes values, changing both the symbol and the caller.
+    original = header.read_text()
+    signature = "inline EA_CONSTEXPR const T&\n\t\tmin(const T& a, const T& b)"
+    if signature in original:
+        return
+    start = original.index("inline EA_CONSTEXPR typename eastl::enable_if<"
+                           "eastl::is_scalar<T>::value, T>::type\n\t\tmin(T a, T b)")
+    end = original.index("min(const T& a, const T& b)", start)
+    if original[start:end].count("return b < a ? b : a;") != 1:
+        raise ValueError("Unexpected EASTL min overloads")
+    header.write_text(original[:start] + "inline EA_CONSTEXPR const T&\n\t\t" + original[end:])
+
+
 def xp2_sort(header):
     """XP2 defines both quick_sort_impl overloads directly in eastl."""
     # The recursive helpers at 0x2d0f8c0 and 0x2d11450 belong to eastl.
@@ -198,6 +214,7 @@ if __name__ == "__main__":
         source.extractall(CACHE, filter="data")
     for header in ("vector.h", "vector_map.h"):
         xp2_vector(INCLUDE / "EASTL" / header)
+    xp2_min(INCLUDE / "EASTL/algorithm.h")
     xp2_sort(INCLUDE / "EASTL/sort.h")
     xp2_list(INCLUDE / "EASTL/list.h")
     xp2_string_view(INCLUDE / "EASTL/string_view.h")
