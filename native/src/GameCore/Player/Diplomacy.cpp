@@ -38,6 +38,7 @@ GameCore::Player::DiplomacyBlackboard & Diplomacy::GetBlackboard() {
 #include "GameCore/Player/DiploVisibilityAddition.hpp"
 #include "Data/TypedVariantMap.hpp"
 #include "GameCore/AI/Diplomatic.hpp"
+#include "GameCore/AI/DiplomaticActions.hpp"
 #include "GameCore/City/Culture.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Religion.hpp"
@@ -131,8 +132,23 @@ GameCore::Player::DiplomacyBlackboard & Diplomacy::GetBlackboard() {
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Rules/Economic/Functions.hpp"
 #include "GameCore/Rules/Economic/Instance.hpp"
+#include "GameCore/Rules/Espionage/Functions.hpp"
+#include "GameCore/Rules/Espionage/Instance.hpp"
 #include "GameCore/Player/Congress.hpp"
 #include <algorithm>
+
+namespace GameCore::AI {
+extern DiplomaticActions INDEX_DIPLOACTION_DECLARE_PROTECTORATE_WAR;
+extern DiplomaticActions INDEX_DIPLOACTION_DECLARE_FORMAL_WAR;
+extern DiplomaticActions INDEX_DIPLOACTION_DECLARE_GOLDEN_AGE_WAR;
+extern DiplomaticActions INDEX_DIPLOACTION_DECLARE_WAR_OF_RETRIBUTION;
+extern DiplomaticActions INDEX_DIPLOACTION_DECLARE_LIBERATION_WAR;
+extern DiplomaticActions INDEX_DIPLOACTION_DECLARE_HOLY_WAR;
+extern DiplomaticActions INDEX_DIPLOACTION_DECLARE_TERRITORIAL_WAR;
+extern DiplomaticActions INDEX_DIPLOACTION_DECLARE_RECONQUEST_WAR;
+extern DiplomaticActions INDEX_DIPLOACTION_DECLARE_IDEOLOGICAL_WAR;
+extern DiplomaticActions INDEX_DIPLOACTION_DECLARE_COLONIAL_WAR;
+} // namespace GameCore::AI
 
 namespace GameCore::Player {
 
@@ -842,6 +858,69 @@ bool Diplomacy::IsJointWarTypeAllowed(WarTypes warType, PlayerTypes partner,
         action, opponent, false, false, false, nullptr);
 }
 
+// Linux XP2 RVA 0x2aa9bb0
+bool Diplomacy::IsThirdPartyWarTypeAllowed(WarTypes warType, PlayerTypes partner,
+                                           PlayerTypes opponent) const {
+    const auto* enemyPlayer = Manager::GetInstance().GetValidPlayer(opponent);
+    const auto* otherPlayer = Manager::GetInstance().GetValidPlayer(partner);
+    if (!enemyPlayer || !otherPlayer) return false;
+    if (!otherPlayer->IsMajor()) return false;
+    if (!enemyPlayer->IsMajor()) return false;
+    if (!otherPlayer->IsAlive()) return false;
+    const bool enemyIsAlive = enemyPlayer->IsAlive();
+    if (warType == WarTypes::SURPRISE_WAR) return false;
+    if (!enemyIsAlive) return false;
+
+    if (Game::DiplomaticRelations::Get().GetWarType(partner, opponent) == warType) return true;
+
+    if (warType == WarTypes::RECONQUEST_WAR) {
+        return IsDiplomaticActionValid(
+            AI::INDEX_DIPLOACTION_DECLARE_RECONQUEST_WAR, opponent, false, false, false, nullptr,
+            false);
+    }
+    if (warType == WarTypes::FORMAL_WAR) {
+        return IsDiplomaticActionValid(AI::INDEX_DIPLOACTION_DECLARE_FORMAL_WAR, opponent, false,
+                                       true, true, nullptr, false);
+    }
+
+    switch (warType) {
+        case WarTypes::PROTECTORATE_WAR:
+            return IsDiplomaticActionValid(
+                AI::INDEX_DIPLOACTION_DECLARE_PROTECTORATE_WAR, opponent, false, false, false,
+                nullptr, false);
+        case WarTypes::GOLDEN_AGE_WAR:
+            return IsDiplomaticActionValid(
+                AI::INDEX_DIPLOACTION_DECLARE_GOLDEN_AGE_WAR, opponent, false, false, false,
+                nullptr, false);
+        case WarTypes::WAR_OF_RETRIBUTION:
+            return IsDiplomaticActionValid(
+                AI::INDEX_DIPLOACTION_DECLARE_WAR_OF_RETRIBUTION, opponent, false, false, false,
+                nullptr, false);
+        case WarTypes::LIBERATION_WAR:
+            return IsDiplomaticActionValid(
+                AI::INDEX_DIPLOACTION_DECLARE_LIBERATION_WAR, opponent, false, false, false,
+                nullptr, false);
+        case WarTypes::HOLY_WAR:
+            return IsDiplomaticActionValid(
+                AI::INDEX_DIPLOACTION_DECLARE_HOLY_WAR, opponent, false, false, false, nullptr,
+                false);
+        case WarTypes::TERRITORIAL_WAR:
+            return IsDiplomaticActionValid(
+                AI::INDEX_DIPLOACTION_DECLARE_TERRITORIAL_WAR, opponent, false, false, false,
+                nullptr, false);
+        case WarTypes::IDEOLOGICAL_WAR:
+            return IsDiplomaticActionValid(
+                AI::INDEX_DIPLOACTION_DECLARE_IDEOLOGICAL_WAR, opponent, false, false, false,
+                nullptr, false);
+        case WarTypes::COLONIAL_WAR:
+            return IsDiplomaticActionValid(
+                AI::INDEX_DIPLOACTION_DECLARE_COLONIAL_WAR, opponent, false, false, false,
+                nullptr, false);
+        default:
+            return false;
+    }
+}
+
 // Linux XP2 RVA 0x2aa6fd0
 bool Diplomacy::AreTeamsFriendly(PlayerTypes otherPlayer) const {
     if (!Manager::Get().IsValid(otherPlayer)) return false;
@@ -949,6 +1028,36 @@ void Diplomacy::SetHasAllied(PlayerTypes ePlayer, AllianceTypes eNewValue) {
     m_pPlayer->GetTeam();
     Context::Globals::GetPlayer(ePlayer).GetTeam();
     IndividualSetHasAllied(ePlayer, eNewValue);
+}
+
+// Linux XP2 RVA 0x2aaaec0
+void Diplomacy::IndividualSetHasAllied(PlayerTypes player, AllianceTypes newAlliance) {
+    Instance* otherPlayer = Manager::EditInstance().EditValidPlayer(player);
+    if (!otherPlayer) return;
+
+    const AllianceTypes oldAlliance = GetAllianceType(player);
+    if (oldAlliance == newAlliance) return;
+
+    Game::DiplomaticRelations::Edit().SetIsAllied(GetPlayer().GetID(), player, newAlliance);
+    if (!HasPermanentAlliance(player)) {
+        if (newAlliance != AllianceTypes::NO_ALLIANCE &&
+            oldAlliance == AllianceTypes::NO_ALLIANCE) {
+            SetHasOpenBordersFrom(player, true);
+            otherPlayer->EditDiplomacy().SetHasOpenBordersFrom(GetPlayer().GetID(), true);
+        } else if (newAlliance == AllianceTypes::NO_ALLIANCE &&
+                   oldAlliance != AllianceTypes::NO_ALLIANCE) {
+            SetHasOpenBordersFrom(player, false);
+            otherPlayer->EditDiplomacy().SetHasOpenBordersFrom(GetPlayer().GetID(), false);
+        }
+    }
+
+    for (auto& city : EditPlayer().EditCities()) {
+        Rules::Espionage::Get().DisplaceSpiesOnAlliance(&city, otherPlayer->GetID());
+    }
+    for (auto& city : otherPlayer->EditCities()) {
+        Rules::Espionage::Get().DisplaceSpiesOnAlliance(&city, EditPlayer().GetID());
+    }
+    RecheckVisibilityOn(player);
 }
 
 // Linux XP2 RVA 0x2aac1c0
