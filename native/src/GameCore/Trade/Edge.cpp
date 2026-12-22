@@ -1,10 +1,15 @@
 #include "Serialization/HeapMemoryOStream.inl"
 #include "Serialization/MemoryIStream.hpp"
 #include "Serialization/FieldStreams.inl"
+#include "FAutoArchiveClassContainer.inl"
+#include "FAutoVariableConstructor.inl"
 #include "FAutoVariableAccess.inl"
 #include "FAutoVariableDestructor.inl"
+#include "Types/Vector.inl"
+#include "fastdelegate/FastDelegate1.inl"
 #include "GameCore/Trade/Edge.hpp"
 #include "FAutoArchive.hpp"
+#include "AutoVariable/Functions.hpp"
 #include "GameCore/Boost/Manager.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Congress/Manager.hpp"
@@ -17,6 +22,7 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Religion.hpp"
 #include "GameCore/Player/Trade.hpp"
+#include "GameCore/Trade/Manager.hpp"
 #include "GameCore/Unit/Operations/MakeTradeRoute.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
@@ -26,6 +32,62 @@
 #include "GameCore/PlotCoord.hpp"
 
 namespace GameCore::Trade {
+
+// Linux XP2 RVA 0x2bf83c0
+void Edge::Read(Serialization::IStream& loadFrom) {
+    int iVersion;
+    loadFrom >> iVersion;
+    loadFrom >> m_iID;
+    loadFrom >> m_kMostRecentRoute;
+    loadFrom >> m_bHasActiveRoute;
+    loadFrom >> m_iRoutesStarted;
+    loadFrom >> m_iRoutesCompleted;
+    loadFrom >> m_vMostRecentPath;
+    if (iVersion == 2) {
+        Types::Vector<unsigned int,
+            Types::LinearAlloc::DefaultInline<unsigned int, 128, 51, 0>> kCachingJobResult;
+        Serialization::ReadVersioned(loadFrom, kCachingJobResult, iVersion, 2, kCachingJobResult);
+    }
+    loadFrom >> m_iPathTraversalIndex;
+    loadFrom >> m_bPathTraversalGoingForward;
+    loadFrom >> m_kFromVertex;
+    loadFrom >> m_kToVertex;
+}
+
+// Linux XP2 RVA 0x2bf8780
+Edge::Edge()
+    : m_syncArchive(*this, AutoVariableString("Trade::Edge"), AutoVariable::GetSyncManager()),
+      m_iID(AutoVariableString("m_iID"), m_syncArchive, -1, false),
+      m_kMostRecentRoute(AutoVariableString("m_kMostRecentRoute"), m_syncArchive),
+      m_bHasActiveRoute(AutoVariableString("m_bHasActiveRoute"), m_syncArchive, false, false),
+      m_iRoutesStarted(AutoVariableString("m_iRoutesStarted"), m_syncArchive, 0, false),
+      m_iRoutesCompleted(AutoVariableString("m_iRoutesCompleted"), m_syncArchive, 0, false),
+      m_vMostRecentPath(AutoVariableString("m_vMostRecentPath"), m_syncArchive),
+      m_iPathTraversalIndex(AutoVariableString("m_iPathTraversalIndex"), m_syncArchive, 0, false),
+      m_bPathTraversalGoingForward(AutoVariableString("m_bPathTraversalGoingForward"), m_syncArchive, false, false),
+      m_kFromVertex(AutoVariableString("m_kFromVertex"), m_syncArchive),
+      m_kToVertex(AutoVariableString("m_kToVertex"), m_syncArchive) {
+    m_kFromVertex.SetDeltaDesyncCallback(
+        fastdelegate::FastDelegate1<FAutoVariableBase*, void>(&Manager::EdgeVertexesChanged));
+    m_kToVertex.SetDeltaDesyncCallback(
+        fastdelegate::FastDelegate1<FAutoVariableBase*, void>(&Manager::EdgeVertexesChanged));
+}
+
+// Linux XP2 RVA 0x2bf8cc0
+Edge::Edge(const GameCore::Trade::Edge& rhs)
+    : m_syncArchive(*this, AutoVariableString("Trade::Edge"), AutoVariable::GetSyncManager()),
+      m_iID(AutoVariableString("m_iID"), m_syncArchive, -1, false),
+      m_kMostRecentRoute(AutoVariableString("m_kMostRecentRoute"), m_syncArchive),
+      m_bHasActiveRoute(AutoVariableString("m_bHasActiveRoute"), m_syncArchive, false, false),
+      m_iRoutesStarted(AutoVariableString("m_iRoutesStarted"), m_syncArchive, 0, false),
+      m_iRoutesCompleted(AutoVariableString("m_iRoutesCompleted"), m_syncArchive, 0, false),
+      m_vMostRecentPath(AutoVariableString("m_vMostRecentPath"), m_syncArchive),
+      m_iPathTraversalIndex(AutoVariableString("m_iPathTraversalIndex"), m_syncArchive, 0, false),
+      m_bPathTraversalGoingForward(AutoVariableString("m_bPathTraversalGoingForward"), m_syncArchive, false, false),
+      m_kFromVertex(AutoVariableString("m_kFromVertex"), m_syncArchive),
+      m_kToVertex(AutoVariableString("m_kToVertex"), m_syncArchive) {
+    *this = rhs;
+}
 
 // Linux XP2 RVA 0x2bf9570
 FAutoArchive & Edge::GetAutoArchive() { return m_syncArchive; }
