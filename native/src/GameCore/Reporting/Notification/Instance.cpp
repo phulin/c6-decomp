@@ -301,9 +301,8 @@ void Instance::Initialize(Notifications::Types eType, PlayerTypes ePlayer, bool 
     m_bDismissed = false;
     m_bCanUserDismiss = true;
     m_bBlocksTurnAdvancement = false;
-    const int initialTurn = -1;
-    m_iAddedOnTurn = initialTurn;
-    m_iExpireOnTurnDelta = initialTurn;
+    m_iAddedOnTurn = -1;
+    m_iExpireOnTurnDelta = 0;
     m_pkParent = nullptr;
     m_szMessage = Localization::String::Empty;
     m_szSummary = Localization::String::Empty;

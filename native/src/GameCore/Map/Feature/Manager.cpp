@@ -1,5 +1,5 @@
 #include "FAutoVariableDestructor.inl"
-#include "GameCore/IndexListDestructor.inl"
+#include "GameCore/IndexList.inl"
 #include "FAutoVariableAccess.inl"
 #include "FAutoArchiveClassContainer.inl"
 #include "Serialization/FieldStreams.inl"
@@ -118,8 +118,7 @@ void Manager::Reset() {
     const int iPlotCount = GameCore::Map::GetInstance().GetPlotCount();
     GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<
         GameCore::Definition::Yield>, &GameCore::Definitions::GetYieldDefinitions, void> zeroYields;
-    const int zero = 0;
-    zeroYields.Initialize(zero);
+    zeroYields.Initialize(0);
     m_aPlotExtraYields.edit().Initialize(iPlotCount, zeroYields);
 
     eastl::vector<int, eastl::allocator> emptyList;
@@ -128,7 +127,6 @@ void Manager::Reset() {
     m_aNaturalWonderVolcanoes.edit().clear();
     m_aIcePlots.edit().clear();
     m_mVolcanoes.clear();
-    m_VolcanoAdjacentTiles.clear();
 }
 
 // Linux XP2 RVA 0x2dd2fd0
