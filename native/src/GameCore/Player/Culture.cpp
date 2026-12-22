@@ -1673,7 +1673,7 @@ bool Culture::CanFillAllPolicySlots() const {
 
 // Linux XP2 RVA 0x2a79f20
 int Culture::GetTourismAt(int iPlotIndex, Localization::String * pkDetailsString) const {
-    const bool bOutputtingString = pkDetailsString != nullptr;
+    bool bOutputtingString = pkDetailsString != nullptr;
     Localization::String szTitleString("");
     Localization::String szTourismInfoString("");
     int iReturnValue;
