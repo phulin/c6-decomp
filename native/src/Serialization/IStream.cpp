@@ -85,4 +85,8 @@ void IStream::ReadObject(double& value) {
     Block();
 }
 
+template IStream& IStream::operator>>(char&);
+template IStream& IStream::operator>>(int64&);
+template IStream& IStream::operator>>(double&);
+
 } // namespace Serialization
