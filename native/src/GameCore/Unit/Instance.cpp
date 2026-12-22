@@ -616,15 +616,11 @@ void Instance::SetMilitaryFormation(GameCore::MilitaryFormationTypes eMilitaryFo
 
 // Linux XP2 RVA 0x2c273d0
 bool Instance::CanBeLevied(GameCore::PlayerTypes subjectPlayer) const {
-    bool bCanBeLevied = false;
-    if (GetOriginalOwner() == subjectPlayer) {
-        if (!IsDelayedDeath()) {
-            bCanBeLevied = IsCombat();
-            if (!bCanBeLevied)
-                bCanBeLevied = GetFormationClass() == static_cast<GameCore::FormationClassTypes>(1);
-        }
+    if (GetOriginalOwner() == subjectPlayer && !IsDelayedDeath()) {
+        if (IsCombat()) return true;
+        if (GetFormationClass() == FormationClassTypes::FORMATION_CLASS_SUPPORT) return true;
     }
-    return bCanBeLevied;
+    return false;
 }
 
 // Linux XP2 RVA 0x2c27520
@@ -705,22 +701,6 @@ bool Instance::CanMove() const {
     return GetMovesRemaining() > GameCore::FixedPoint(0);
 }
 
-// Linux XP2 RVA 0x2c277f0
-bool Instance::ChangeMovesRemaining(GameCore::FixedPoint xDelta) {
-    GameCore::FixedPoint xNewMovesRemaining = m_xMovesRemaining.get() + xDelta;
-    if (xNewMovesRemaining < GameCore::FixedPoint(0)) xNewMovesRemaining = 0;
-    if (m_xMovesRemaining != xNewMovesRemaining) {
-        m_xMovesRemaining = xNewMovesRemaining;
-        Reporting::Event::Send(Reporting::Event::Type(0xc50d66d6u), GetComponentID(), m_xMovesRemaining.get());
-        if (m_xMovesRemaining.get() == GameCore::FixedPoint(0)) {
-            Reporting::Event::Send(Reporting::Event::Type(0xe992f3cdu), GetComponentID());
-        }
-        if (auto* formation = EditFormation()) formation->SyncMovesRemaining();
-        return true;
-    }
-    return false;
-}
-
 // Linux XP2 RVA 0x2c27970
 bool Instance::HasAttacked() const {
     return m_iAttacksRemaining.get() < GetMaxNumAttacks();
@@ -799,16 +779,6 @@ void Instance::SetAttacksRemaining(int iNewAttacksRemaining) {
     Reporting::Event::Send(Reporting::Event::Type(0x35597c21u), GetComponentID(), m_iAttacksRemaining.get());
 }
 
-// Linux XP2 RVA 0x2c27f20
-bool Instance::GetCanAttackAfterMoving() const {
-    if (!m_bAttackAfterMoving.get()) {
-        const GameCore::Definition::Unit* pUnitDef = GetDefinition();
-        if (!pUnitDef) return false;
-        return GetMaxMoves() > pUnitDef->GetBaseMoves();
-    }
-    return m_bAttackAfterMoving.get();
-}
-
 // Linux XP2 RVA 0x2c27180
 int Instance::GetMaxMoves() const {
     int iMovement = GetBaseMoves(static_cast<GameCore::DomainTypes>(-1));
@@ -828,35 +798,6 @@ int Instance::GetMaxMoves() const {
         }
     }
     return iMovement;
-}
-
-// Linux XP2 RVA 0x2c27990
-int Instance::GetBaseMoves(GameCore::DomainTypes eMovementDomain) const {
-    const GameCore::Definition::Unit*const pkDefinition = GetDefinition();
-    int iMovement = 0;
-    if (!pkDefinition) return iMovement;
-    const GameCore::DomainTypes eUnitsBaseDomain = GetDomain();
-    const bool bNoMovementDomain = eMovementDomain == static_cast<GameCore::DomainTypes>(-1);
-    if (eMovementDomain != static_cast<GameCore::DomainTypes>(0)) {
-        if (bNoMovementDomain && eUnitsBaseDomain != GameCore::DomainTypes::DOMAIN_AIR && IsEmbarked()) {
-            goto embarked;
-        }
-        if (eUnitsBaseDomain == eMovementDomain) return pkDefinition->GetBaseMoves();
-        if (bNoMovementDomain) return pkDefinition->GetBaseMoves();
-        if (eUnitsBaseDomain == GameCore::DomainTypes::DOMAIN_HOVER ||
-            eUnitsBaseDomain == GameCore::DomainTypes::DOMAIN_AIR) return pkDefinition->GetBaseMoves();
-        return iMovement;
-    } else {
-        if (CanEmbark()) goto embarked;
-        if (eUnitsBaseDomain != eMovementDomain) return iMovement;
-    }
-    return pkDefinition->GetBaseMoves();
-
-embarked:
-    if (GetCombatModifiers().CanFightWhileEmbarked()) return pkDefinition->GetBaseMoves();
-    const int iEmbarkedMovement = Context::Globals::GetParameters()->MOVEMENT_WHILE_EMBARKED_BASE();
-    const auto& kPlayer = Context::Globals::GetPlayer(GetOwner());
-    return iEmbarkedMovement + kPlayer.GetUnits().GetEmbarkedMovementModifier();
 }
 
 // Linux XP2 RVA 0x2c27a90
@@ -898,57 +839,12 @@ void Instance::SetFormation(GameCore::Formation::Instance* newFormation) {
     }
 }
 
-// Linux XP2 RVA 0x2c28180
-bool Instance::IsFormationMemberReadyToMove(const GameCore::Unit::Instance* compUnit) const {
-    if (!compUnit) return true;
-    if (compUnit->IsDelayedDeath()) return false;
-    if (!compUnit->CanMove()) return false;
-    if (compUnit->HasPendingOperations()) return false;
-    if (static_cast<int>(compUnit->GetActivityType()) != 0x6b25012e) return false;
-    if (static_cast<int>(compUnit->GetAutomateType()) == -1) {
-        if (compUnit->IsBusy()) return false;
-        return true;
-    }
-    return false;
-}
-
 // Linux XP2 RVA 0x2c280f0
 bool Instance::CanCyclePast() const {
     if (!GetLocation().IsValid() || IsDelayedDeath() || !GetFormation()) return true;
     if (NeedsAttention() || HasAdjacentMove()) return false;
     if (GameCore::Unit::Commands::Manager::Edit().HoldCycling(this)) return false;
     return !GameCore::Unit::Operations::Manager::Edit().HoldCycling(this);
-}
-
-// Linux XP2 RVA 0x2c28200
-bool Instance::HasAdjacentMove() const {
-    const GameCore::FixedPoint xMovesRemaining = GetMovesRemaining();
-    for (int i = 0; i < 6; ++i) {
-        const GameCore::Map::Instance* map = Context::Globals::GetMap();
-        const auto* pkAdjacentPlot = map->GetAdjacentPlot(GetLocation(), static_cast<GameCore::DirectionTypes>(i));
-        if (!pkAdjacentPlot) continue;
-        if (!pkAdjacentPlot->GetLocation().IsValid()) continue;
-        if (GameCore::Unit::Placement::IsValidLocation(
-                this, pkAdjacentPlot->GetLocation(), 1, nullptr, INT_MAX, {}) != 1) continue;
-        if (!HasMoved() || pkAdjacentPlot->GetMovementCost() <= xMovesRemaining.AsInt()) return true;
-    }
-    return false;
-}
-
-// Linux XP2 RVA 0x2c28020
-bool Instance::IsReadyToMove() const {
-    if (!IsFormationMemberReadyToMove(this)) return false;
-    if (GetFormationUnitCount() < 2) return true;
-    const GameCore::Formation::Instance* pkFormation = GetFormation();
-    const GameCore::Player::Units& pkUnits = Context::Globals::GetPlayer(pkFormation->GetOwner()).GetUnits();
-    const uint formationID = GetID();
-    for (uint i = 0; i < pkFormation->GetUnitCount(); ++i) {
-        const uint unitID = pkFormation->GetUnitID(i);
-        if (unitID == formationID) continue;
-        GameCore::Unit::Instance* formationUnit = pkUnits.Find(unitID);
-        if (formationUnit && !IsFormationMemberReadyToMove(formationUnit)) return false;
-    }
-    return true;
 }
 
 // Linux XP2 RVA 0x2c27ff0
@@ -1257,14 +1153,6 @@ int Instance::GetAbilityCount(UnitAbilityTypes eAbility) const {
 void Instance::SetLevied(bool bLevied) {
     m_bIsLevied = bLevied;
     Context::Globals::GetGame()->GetSignals().OnUnitLevied.Dispatch(this);
-}
-
-// Linux XP2 RVA 0x2c28a70
-void Instance::SetEmbarked(bool bValue) {
-    const int iOldValue = m_bEmbarked.get();
-    if (iOldValue == bValue) return;
-    m_bEmbarked = bValue;
-    Reporting::Event::Send(Reporting::Event::Type(0x84c1fdd6u), GetComponentID(), m_bEmbarked.get());
 }
 
 // Linux XP2 RVA 0x2c28c00
