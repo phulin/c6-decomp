@@ -84,6 +84,9 @@ GameCore::Player::DiplomacyBlackboard & Diplomacy::GetBlackboard() {
 #include "GameCore/City/Manager.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/DiplomaticAction.hpp"
+#include "GameCore/Definition/DiplomaticAction_XP2.hpp"
+#include "GameCore/Definition/Civilization.hpp"
+#include "GameCore/Definition/Era.hpp"
 #include "GameCore/Player/Influence.hpp"
 #include "GameCore/Types/Functions.hpp"
 
@@ -93,6 +96,10 @@ GameCore::Player::DiplomacyBlackboard & Diplomacy::GetBlackboard() {
 #include "GameCore/Reporting/Notification/Functions.hpp"
 #include "GameCore/Reporting/Notification/Type.hpp"
 #include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Rules/Economic/Functions.hpp"
+#include "GameCore/Rules/Economic/Instance.hpp"
+#include "GameCore/Player/Congress.hpp"
 
 namespace GameCore::Player {
 
@@ -966,6 +973,208 @@ void Diplomacy::SetCanEnforceBorders(bool value) {
     }
     Reporting::Event::Type event(0x52e2805cu);
     Reporting::Event::Send(event, static_cast<int>(GetPlayer().GetID()), !value);
+}
+
+// Linux XP2 RVA 0x2aa7340
+bool Diplomacy::GetBannedDiploActionsSpecificCivilizations(
+    AI::DiplomaticActions action, CivilizationTypes civilization) const {
+    if (action == AI::DiplomaticActions(-1)) return false;
+    const auto* actionDefinition = Definitions::GetDiplomaticActionDefinitions().Find(
+        static_cast<unsigned>(action));
+    if (!actionDefinition) return false;
+    const auto* civilizationDefinition = Definitions::GetCivilizationDefinitions().Find(
+        static_cast<unsigned>(civilization));
+    if (!civilizationDefinition) return false;
+    for (const auto& ban : m_aBannedDiploActionsSpecificCivilizations.get()) {
+        if (static_cast<unsigned>(ban.m_eDiploAction) == actionDefinition->GetCollectionIndex() &&
+            static_cast<unsigned>(ban.m_eCivilization) == civilizationDefinition->GetCollectionIndex())
+            return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2aa87c0
+int Diplomacy::GetAllianceTurnsUntilEnd(PlayerTypes otherPlayer) const {
+    const int currentTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+    const int allianceLimit = Rules::Economic::Get().AdjustForGameSpeed(
+        Context::Globals::GetParameters()->DIPLOMACY_ALLIANCE_TIME_LIMIT(),
+        GameSpeed_ScalingTypes::SCALING_HALF);
+    const int declaredTurn = Game::DiplomaticRelations::Get().GetDeclaredAllianceTurn(
+        GetPlayer().GetID(), otherPlayer);
+    return allianceLimit - currentTurn + declaredTurn;
+}
+
+// Linux XP2 RVA 0x2aa88e0
+bool Diplomacy::IsPromiseMade(PlayerTypes otherPlayer, PromiseTypes promiseType,
+                              int* outTurnPromiseMade, bool* outIsPromiseBroken,
+                              bool* outIsPromiseSkipped) const {
+    auto promisesItr = m_PromisesMadeMap.get().find(otherPlayer);
+    if (promisesItr != m_PromisesMadeMap.get().end()) {
+        auto* promise = promisesItr->second.find(promiseType);
+        if (promise && promise != promisesItr->second.end()) {
+            if (outTurnPromiseMade) *outTurnPromiseMade = promise->second.m_TurnMade;
+            if (outIsPromiseBroken) *outIsPromiseBroken = promise->second.m_bPromiseBroken;
+            if (outIsPromiseSkipped) *outIsPromiseSkipped = promise->second.m_bPromiseSkipped;
+            return true;
+        }
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2aa8aa0
+bool Diplomacy::GetLastPromiseMade(PlayerTypes otherPlayer, PromiseTypes promiseType,
+                                   int* outTurnPromiseMade,
+                                   bool* outIsPromiseBroken) const {
+    auto promisesItr = m_LastPromisesMadeMap.get().find(otherPlayer);
+    if (promisesItr != m_LastPromisesMadeMap.get().end()) {
+        auto* promise = promisesItr->second.find(promiseType);
+        if (promise && promise != promisesItr->second.end()) {
+            if (!promise->second.m_bPromiseSkipped) return false;
+            if (outTurnPromiseMade) *outTurnPromiseMade = promise->second.m_TurnMade;
+            if (outIsPromiseBroken) *outIsPromiseBroken = promise->second.m_bPromiseBroken;
+            return true;
+        }
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2aad7a0
+DynamicBonusList Diplomacy::GetDynamicVisibility(DiplomaticVisibilitySources source) const {
+    DynamicBonusList result;
+    const auto& additions = m_aDynamicBonuses.get();
+    for (auto addition = additions.begin(); addition != additions.end(); ++addition) {
+        if (addition->m_eSource == source) result.push_back(*addition);
+    }
+    return result;
+}
+
+// Linux XP2 RVA 0x2aad820
+void Diplomacy::RecheckVisibilityOnAll() {
+    const auto& players = Context::Globals::GetPlayerManager().GetAliveIDs();
+    for (const auto player : players) RecheckVisibilityOn(player);
+}
+
+// Linux XP2 RVA 0x2aaebc0
+int Diplomacy::GetCityWarWeariness(const City::Instance* city) const {
+    int total = 0;
+    for (const auto& allocation : m_aWarWearinessAllocations.get()) {
+        if (allocation.m_cityID == city->GetID()) total += allocation.m_iAmenitiesLost;
+    }
+    return total;
+}
+
+// Linux XP2 RVA 0x2aaa550
+int Diplomacy::GetTurnsSinceOpenBordersEnded(PlayerTypes otherPlayer) const {
+    int turnsSince = 0;
+    if (m_iOpenBordersFromCount.get().at(static_cast<size_t>(otherPlayer)) == 0) {
+        if (m_iOpenBordersEndedTurn.get().at(static_cast<size_t>(otherPlayer)) >= 0) {
+            turnsSince = Context::Globals::GetGame()->GetCurrentGameTurn() -
+                         m_iOpenBordersEndedTurn.get().at(static_cast<size_t>(otherPlayer));
+        } else {
+            turnsSince = -1;
+        }
+    }
+    return turnsSince;
+}
+
+// Linux XP2 RVA 0x2aab250
+int Diplomacy::GetAllianceLevelWithPlayer(PlayerTypes otherPlayer) const {
+    const int points = GetAlliancePointsWithPlayer(otherPlayer);
+    const auto* parameters = Context::Globals::GetParameters();
+    int level = points >= 0;
+    const int levelTwo = Rules::Economic::Get().AdjustForGameSpeed(
+        parameters->ALLIANCE_LEVEL_TWO_XP());
+    level += points >= levelTwo;
+    const int levelThree = Rules::Economic::Get().AdjustForGameSpeed(
+        parameters->ALLIANCE_LEVEL_THREE_XP());
+    level += points >= levelThree;
+    return level;
+}
+
+// Linux XP2 RVA 0x2aad330
+void Diplomacy::SetVisibilityOn(PlayerTypes player, DiplomaticVisibilityTypes newVisibility) {
+    if (newVisibility >= DiplomaticVisibilityTypes(5)) newVisibility = DiplomaticVisibilityTypes(4);
+    if (m_diplomaticVisibility.get()[static_cast<size_t>(player)] == newVisibility) return;
+    m_diplomaticVisibility.edit()[static_cast<size_t>(player)] = newVisibility;
+    Reporting::Event::Type event(0x3b09d4beu);
+    Reporting::Event::Send(event, static_cast<int>(GetPlayer().GetID()), static_cast<int>(player));
+}
+
+// Linux XP2 RVA 0x2aa89a0
+int Diplomacy::GetIncursionsSince(PlayerTypes otherPlayer, PromiseTypes promiseType,
+                                  int turnNum, IncursionsList* outIncursions) const {
+    int count = 0;
+    const auto& incursions = m_IncursionsMadeMap.get();
+    const auto player = incursions.find(otherPlayer);
+    if (player != incursions.end()) {
+        const auto promise = player->second.find(promiseType);
+        if (promise != player->second.end()) {
+            for (const auto& incursion : promise->second) {
+                const IncursionData item = incursion;
+                const int turnMade = item.m_TurnMade;
+                if (turnMade > turnNum) {
+                    ++count;
+                    if (outIncursions) outIncursions->push_back(item);
+                }
+            }
+        }
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x2aad9d0
+void Diplomacy::ClearPromiseData(PlayerTypes otherPlayer) {
+    auto promise = m_PromisesMadeMap.edit().find(otherPlayer);
+    if (promise != m_PromisesMadeMap.edit().end()) promise->second.clear();
+}
+
+// Linux XP2 RVA 0x2aada50
+void Diplomacy::ClearLastPromiseData(PlayerTypes otherPlayer) {
+    auto promise = m_LastPromisesMadeMap.edit().find(otherPlayer);
+    if (promise != m_LastPromisesMadeMap.edit().end()) promise->second.clear();
+}
+
+// Linux XP2 RVA 0x2aadad0
+void Diplomacy::ClearIncursionData(PlayerTypes otherPlayer) {
+    auto incursion = m_IncursionsMadeMap.edit().find(otherPlayer);
+    if (incursion != m_IncursionsMadeMap.edit().end()) incursion->second.clear();
+}
+
+// Linux XP2 RVA 0x2aaf080
+void Diplomacy::ClearPromiseData(PlayerTypes otherPlayer, PromiseTypes promiseType) {
+    auto promisesItr = m_PromisesMadeMap.edit().find(otherPlayer);
+    if (promisesItr != m_PromisesMadeMap.edit().end()) {
+        auto* promise = promisesItr->second.find(promiseType);
+        if (promise && promise != promisesItr->second.end())
+            promisesItr->second.erase(promiseType);
+    }
+}
+
+// Linux XP2 RVA 0x2aaf140
+void Diplomacy::ClearIncursionData(PlayerTypes otherPlayer, PromiseTypes promiseType) {
+    auto incursionItr = m_IncursionsMadeMap.edit().find(otherPlayer);
+    if (incursionItr != m_IncursionsMadeMap.edit().end()) {
+        auto* incursion = incursionItr->second.find(promiseType);
+        if (incursion && incursion != incursionItr->second.end())
+            incursionItr->second.erase(promiseType);
+    }
+}
+
+// Linux XP2 RVA 0x2aaeab0
+bool Diplomacy::HasFavorFor(uint warningHash) const {
+    const auto statementType = GameCore::Diplomacy::Statement::Types::Type(warningHash);
+    if (GameCore::Diplomacy::Statement::Warning::GetPromiseType(statementType) == PromiseTypes(-1))
+        return false;
+    const PromiseTypes promiseType =
+        GameCore::Diplomacy::Statement::Warning::GetPromiseType(statementType);
+    int favorNeeded = 0;
+    const auto& actionDefs = Definitions::GetDiplomaticAction_XP2Definitions();
+    for (auto* const& singleActionDef : actionDefs) {
+        if (singleActionDef->GetPromiseTypeHash() == static_cast<uint>(promiseType))
+            favorNeeded += singleActionDef->GetFavorCost();
+    }
+    if (Congress::Get(m_pPlayer.get()).GetDiplomaticFavor() < favorNeeded) return false;
+    return true;
 }
 
 } // namespace GameCore::Player
