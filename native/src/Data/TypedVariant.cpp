@@ -47,6 +47,53 @@ void TypedVariant::Set(uint32 value) {
     m_value.Set(value);
 }
 
+// Linux XP2 RVA 0x2724950
+VariantValueType TypedVariant::GetType() const { return m_type.GetType(); }
+
+// Linux XP2 RVA 0x206f150
+const ArrayVariant& TypedVariant::GetValue() const { return m_value; }
+
+// Linux XP2 RVA 0x2702d30
+uint TypedVariant::GetElementCount() const { return m_value.GetElementCount(); }
+
+// Linux XP2 RVA 0x2b59620
+uint TypedVariant::GetElementSize() const { return m_value.GetElementSize(); }
+
+// Linux XP2 RVA 0x24295b0
+void TypedVariant::Clear() {
+    m_type.m_type = VariantValueType::dvt_None;
+    m_type.m_modifiers = VariantModifierType::dvt_NoModifiers;
+    m_value.Clear();
+}
+
+// Linux XP2 RVA 0x28ec5a0
+void TypedVariant::Set(float value) {
+    m_type.m_type = VariantValueType::dvt_Float;
+    m_type.m_modifiers = VariantModifierType::dvt_NoModifiers;
+    m_value.Set(value);
+}
+
+// Linux XP2 RVA 0x2d4cee0
+void TypedVariant::Set(int64 value) {
+    m_type.m_type = VariantValueType::dvt_Int64;
+    m_type.m_modifiers = VariantModifierType::dvt_NoModifiers;
+    m_value.Set(value);
+}
+
+// Linux XP2 RVA 0x2d4cef0
+void TypedVariant::Set(uint64 value) {
+    m_type.m_type = VariantValueType::dvt_UInt64;
+    m_type.m_modifiers = VariantModifierType::dvt_NoModifiers;
+    m_value.Set(value);
+}
+
+// Linux XP2 RVA 0x2d4cf00
+void TypedVariant::Set(const char* value) {
+    m_type.m_type = VariantValueType::dvt_char8;
+    m_type.m_modifiers = VariantModifierType::dvt_NoModifiers;
+    m_value.Set(value, 0);
+}
+
 // Linux XP2 RVA 0x28e5dd0
 TypedVariant::operator const TypedVariantVector*() const {
     return m_type.GetType() == VariantValueType::dvt_TypedVariantVector
