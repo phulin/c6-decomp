@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/City/CulturalIdentity.hpp"
 #include "Serialization/FieldStreams.inl"
 #include "GameCore/City/PlayerIdentityPresence.hpp"
@@ -14,6 +15,24 @@ OStream& operator<<(OStream& stream, const GameCore::City::PlayerIdentityPresenc
     stream << value.ePlayer;
     stream << value.xIdentityTotal;
     stream << value.bRejectedCity;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2872170
+IStream& operator>>(IStream& stream, GameCore::City::PlayerIdentityPresence& value) {
+    int version;
+    stream >> version;
+    stream >> value.ePlayer;
+    if (version < 6) {
+        int oldIdentity;
+        GameCore::FixedPoint oldPressure;
+        stream >> oldIdentity;
+        stream >> oldPressure;
+        value.xIdentityTotal = oldIdentity * 20;
+    } else {
+        stream >> value.xIdentityTotal;
+    }
+    ReadVersioned(stream, value.bRejectedCity, version, 14, false);
     return stream;
 }
 

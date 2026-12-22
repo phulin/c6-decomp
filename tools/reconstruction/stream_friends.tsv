@@ -135,6 +135,7 @@
 0x2c11de0	GameCore::Tutorial::Instance	m_bIsCombatWarned
 0x2c11df0	GameCore::Tutorial::Instance	m_bIsCombatWarned
 0x2c11e30	GameCore::Unit::Archaeology	m_kVariants
+0x2c11ea0	GameCore::Unit::Archaeology	m_kVariants
 0x2c15bc0	GameCore::Unit::Espionage	m_aEspionageBonuses,m_aEspionageTimeReductions,m_bCounterSpyEntireCity,m_bEscaping,m_eEscapeRoute,m_eOperation,m_eStolenBoost,m_iBoostAllSpies,m_iCounterSpyAdjacentLevelBoost,m_iEscapeBoost,m_iEstablishInCityTimeReduction,m_iNerfAllEnemySpies,m_iOperationEndTurn,m_iSiphonedGold,m_iStolenGreatWorkIndex,m_iVisibilityReductionAllCities,m_kOperationEndDestination
 0x2c17db0	GameCore::Unit::Experience	m_abPromotionsEarned,m_bCanPromote,m_bCanPromoteNotifyNeeded,m_bExperienceLocked,m_iExperience,m_iLevel,m_iPromoteNoFinishMoves,m_iStoredPromotions,m_sVeteranName,m_xAttackingExperienceModifierPercent,m_xGeneralExperienceModifier
 0x2c194b0	GameCore::Unit::GreatPerson	m_eClass,m_eIndividual,m_iActionCharges
@@ -172,3 +173,4 @@
 0x2dcbc80	GameCore::Game::SecretSocietyManager	m_vSecretSocieties
 0x2dcbcc0	GameCore::Game::SecretSocietyManager	m_vSecretSocieties
 0x2dd1d20	GameCore::Map::Feature::Volcano	m_affectedPlots,m_eruptionChanceBySeverity,m_eruptionPeriodsBySeverity
+0x2dd1dc0	GameCore::Map::Feature::Volcano	m_affectedPlots,m_eruptionChanceBySeverity,m_eruptionPeriodsBySeverity

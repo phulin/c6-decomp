@@ -15,6 +15,21 @@ OStream& operator<<(OStream& stream, const GameCore::City::GreatWorkSlot& value)
     return stream;
 }
 
+// Linux XP2 RVA 0x28626d0
+IStream& operator>>(IStream& stream, GameCore::City::GreatWorkSlot& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_eSlotType;
+    if (version < 5) {
+        GameCore::GreatWorkObjectTypes oldObjectType;
+        stream >> oldObjectType;
+    }
+    const bool resetIndex = version < 6;
+    stream >> value.m_eGreatWorkIndex;
+    if (resetIndex) value.m_eGreatWorkIndex = GameCore::GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM;
+    return stream;
+}
+
 // Linux XP2 RVA 0x2862740
 OStream& operator<<(OStream& stream, const GameCore::City::YieldChangeFromFeatures& value) {
     stream << CurrentVersion;
