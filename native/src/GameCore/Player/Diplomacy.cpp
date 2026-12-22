@@ -815,6 +815,34 @@ bool Diplomacy::IsBlockedEntry(UnitTypes eUnit) const {
     return m_abUnitsBlockedEntry.get()[static_cast<long>(eUnit)];
 }
 
+// Linux XP2 RVA 0x2ab1030
+void Diplomacy::SetBlockedEntry(UnitTypes eUnit, bool bNewValue) {
+    m_abUnitsBlockedEntry.edit()[static_cast<long>(eUnit)] = bNewValue;
+    if (!bNewValue) return;
+
+    for (auto* pkPlayer : Manager::GetInstance().GetAlive()) {
+        if (pkPlayer->GetID() == GetPlayer().GetID()) continue;
+        if (!pkPlayer->IsAlive()) continue;
+
+        PlotCoord kExpelPlot;
+        const bool bExpelledOne = pkPlayer->EditDiplomacy().ExpelFromTerritory(
+            GetPlayer().GetID(), ExpelReason::POLICY_CHANGE, &kExpelPlot);
+        if (bExpelledOne) {
+            Localization::String szMessage, szSummary;
+            szSummary = static_cast<const Localization::String&>(Localization::Lookup(
+                "LOC_NOTIFICATION_ROCK_BANDS_PROHIBITED_SUMMARY"));
+            szSummary << GetPlayer().GetName();
+            szMessage = static_cast<const Localization::String&>(Localization::Lookup(
+                "LOC_NOTIFICATION_ROCK_BANDS_PROHIBITED_MESSAGE"));
+            szMessage << GetPlayer().GetName();
+            const PlayerTypes recipient = pkPlayer->GetID();
+            Reporting::Notification::Send(
+                recipient, Reporting::Notification::Type(0x90fa1800u), kExpelPlot,
+                szMessage, szSummary);
+        }
+    }
+}
+
 // Linux XP2 RVA 0x242b0a0
 void Diplomacy::ChangeBannedDiploActions(AI::DiplomaticActions eAction, int iChange) {
     m_aiBannedDiploActions.edit()[unsigned(eAction)] += iChange;
