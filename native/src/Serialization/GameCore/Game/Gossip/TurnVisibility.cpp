@@ -1,0 +1,50 @@
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/DiplomaticVisibilitySource.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/Gossip/TurnVisibility.hpp"
+#include "Serialization/FieldStreams.inl"
+
+namespace Serialization {
+
+static const int CurrentVersion = 3;
+
+// Linux XP2 RVA 0x29b0fb0
+OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::TurnVisibility& value) {
+    stream << CurrentVersion;
+    stream << value.GetTurn();
+    stream << value.GetViewingPlayer();
+    stream << value.GetViewedPlayer();
+    stream << static_cast<int>(value.GetVisibility());
+    stream << value.GetSource();
+    stream << value.GetSourceNameIndex();
+    return stream;
+}
+
+// Linux XP2 RVA 0x29b1070
+IStream& operator>>(IStream& stream, GameCore::Game::Gossip::TurnVisibility& value) {
+    int version;
+    stream >> version;
+    const int sources = GameCore::Definitions::GetDiplomaticVisibilitySourceDefinitions().GetCount();
+    int field;
+    stream >> field;
+    value.SetTurn(field);
+    stream >> field;
+    value.SetViewingPlayer(static_cast<GameCore::PlayerTypes>(field));
+    stream >> field;
+    value.SetViewedPlayer(static_cast<GameCore::PlayerTypes>(field));
+    stream >> field;
+    value.SetVisibility(static_cast<GameCore::DiplomaticVisibilityTypes>(field));
+    if (version < 2) {
+        stream >> field;
+        if (field < sources) value.SetSource(static_cast<GameCore::DiplomaticVisibilitySources>(field));
+    } else {
+        GameCore::DiplomaticVisibilitySources source;
+        stream >> source;
+        value.SetSource(source);
+    }
+    stream >> field;
+    value.SetSourceNameIndex(field);
+    return stream;
+}
+
+} // namespace Serialization

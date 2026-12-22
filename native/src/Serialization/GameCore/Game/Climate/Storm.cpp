@@ -22,4 +22,22 @@ OStream& operator<<(OStream& stream, const GameCore::Game::Climate::Storm& value
     return stream;
 }
 
+// Linux XP2 RVA 0x2966ba0
+IStream& operator>>(IStream& stream, GameCore::Game::Climate::Storm& value) {
+    int version;
+    stream >> version;
+    if (version >= 16) stream >> value.m_eStormType;
+    else EnumFromStream(stream, value.m_eStormType);
+    EnumFromStream(stream, value.m_eSeverity);
+    stream >> value.m_bActive;
+    stream >> value.m_iStartTurn;
+    ReadVersioned(stream, value.m_iStartPlot, version, 26, -1);
+    ReadVersioned(stream, value.m_iCurrentPlot, version, 7, -1);
+    ReadVersioned(stream, value.m_eCurrentDirection, version, 14, GameCore::DirectionTypes{-1});
+    stream >> value.m_aTurnEndPlots;
+    ReadVersioned(stream, value.m_aPlotsAffected, version, 6, value.m_aPlotsAffected);
+    ReadVersioned(stream, value.m_szName, version, 10, "");
+    return stream;
+}
+
 } // namespace Serialization

@@ -64,6 +64,8 @@
 0x292a2e0	GameCore::Emergency::Manager	m_Emergencies,m_EmergencySignals
 0x292a320	GameCore::Emergency::Manager	m_Emergencies,m_EmergencySignals
 0x293b440	GameCore::Formation::Instance	m_bCanAttack,m_bCanCapture,m_bCanEmbark,m_bHasMoved,m_bHasMovedIntoZOC,m_bIgnoresZOC,m_bIsEmbarked,m_bIsRangedCombat,m_eDomain,m_eOwner,m_id,m_kLastPath,m_kLastPathCacheLocation,m_kLocation,m_kUnitIDList,m_xMovesRemaining
+0x294d890	GameCore::FreeCities::Manager	m_freeCities,m_player,m_priority
+0x294d930	GameCore::FreeCities::Manager	InitializeSignals,m_freeCities,m_player,m_priority
 0x295eae0	GameCore::Game::Archaeology	m_bLandSitesGenerated,m_bSeaSitesGenerated,m_vkArchaeologyList
 0x295eb40	GameCore::Game::Archaeology	m_bLandSitesGenerated,m_bSeaSitesGenerated,m_vkArchaeologyList
 0x2976e00	GameCore::Game::CivicNode	m_bActive,m_eType,m_vPrereqs,m_xCost
@@ -97,6 +99,8 @@
 0x2a42770	GameCore::Map::FeatureLayout	m_kPlots,m_uiLowestPlot
 0x2a427a0	GameCore::Map::FeaturePlots	Write
 0x2a427f0	GameCore::Map::FeaturePlots	Read
+0x2a4dab0	GameCore::Map::UnitContainer	m_aLayers,m_uiHeight,m_uiWidth
+0x2a4dc50	GameCore::Map::UnitContainer	m_uiHeight,m_uiWidth
 0x2a562e0	GameCore::Player::Bonuses	m_iFlatBonuses
 0x2a579d0	GameCore::Player::Cities	m_aeSettledContinents,m_bCitiesFreshWaterHousingBonus,m_bannedBuildings,m_bannedDistrictBuildings,m_bannedDistricts,m_bannedProjects,m_buildingBuildOverrides,m_eHomeContinent,m_iCityUrbanDefenses,m_iExtraStartingPopulationOffHomeContinent,m_iPopulationAfterConquest,m_kCities,m_uiPeakCities
 0x2a65480	GameCore::Player::Congress	m_aiInfluenceTokenFavorByType,m_aiSuzerainFavorByType,m_aiTradeRouteByTypeModifier,m_aiTradeRouteFavorByType,m_bWantsCongresstoMeet,m_iAllianceFavorMultiplier,m_iBidCostModifier,m_iDiploVPLastTurn,m_iEmergencyMemberFavorModifier,m_iEmergencyTargetFavorModifier,m_iExtraFavorPerTurn,m_iFavorFromGovernmentSlots,m_iGreatPersonFavorModifier,m_iLifetimeFavor,m_iPlayerFavor,m_iPlayerFavorEnteringCongress,m_iSuzerainFavorMultiplier,m_vResolutionEffectRefunds
@@ -148,6 +152,9 @@
 0x2c43bd0	GameCore::Unit::Religion	m_aInitiationYieldPopulation,m_bConvertsBarbarians,m_bLandVictorySpread,m_bNoForeignSpread,m_bRelicUponDeath,m_eInitiationYield,m_eRelicSource,m_eReligionType,m_iEvictPercent,m_iForeignSpreadModifier,m_iInitiationAmount,m_iLandVictorySpread,m_iNWDeferredCharges,m_iPlunderDistrictFaithYield,m_iPlunderImprovementFaithYield,m_iReligiousHealCharges,m_iReligiousStrength,m_iSpreadCharges
 0x2c48500	GameCore::Unit::Trade	m_kDestinationTradeCity,m_kOriginTradeCity,m_vDomainPlunderImmunities
 0x2c48550	GameCore::Unit::Trade	m_kOriginTradeCity,m_kDestinationTradeCity,m_vDomainPlunderImmunities
+0x2c496e0	GameCore::Congress::Manager	m_Discussions,m_LastResolutionsOfTypes,m_Resolutions,m_ResolutionsForInjection,m_iAccumulateStartVotes,m_iEstablishedTurns,m_iLastNormalSession,m_iLastSpecialSession
+0x2c49a10	GameCore::Congress::Discussion	eDiscussionPoint,eProposingPlayer,vPossibleDiscussions
+0x2c55a20	GameCore::Congress::Resolution	eResolution,eWinningPlayer,iPlayerVotes,iSelectedOption,m_target
 0x2c55ac0	GameCore::Congress::ResolutionTarget	Write
 0x2c564f0	GameCore::Congress::ResolutionTarget	Read
 0x2cec530	GameCore::Map::Area::Container	m_kAreas
