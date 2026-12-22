@@ -66,6 +66,34 @@ static const Map::Player::Visibility::Instance* GetVisibilityInstance(PlayerType
     return &Manager::GetInstance().GetVisibility(player);
 }
 
+// Linux XP2 RVA 0x2cde9c0
+int32 IPlayerVisibility::lIsRevealed(lua_State* L) {
+    const auto* pkInstance = GetVisibilityInstance(GetInstance(L, 1, true)->m_id);
+    int iPlotIndex, iNextParamIndex;
+    if (pkInstance && Utility::GetPlotIndex(L, &iPlotIndex, 2, 0, &iNextParamIndex)) {
+        bool bRevealed = false;
+        if (pkInstance->IsValid(iPlotIndex))
+            bRevealed = pkInstance->IsRevealed(iPlotIndex);
+        lua_pushboolean(L, bRevealed);
+        return 1;
+    }
+    return 0;
+}
+
+// Linux XP2 RVA 0x2cdea50
+int32 IPlayerVisibility::lIsVisible(lua_State* L) {
+    const auto* pkInstance = GetVisibilityInstance(GetInstance(L, 1, true)->m_id);
+    int iPlotIndex, iNextParamIndex;
+    if (pkInstance && Utility::GetPlotIndex(L, &iPlotIndex, 2, 0, &iNextParamIndex)) {
+        bool bVisible = false;
+        if (pkInstance->IsValid(iPlotIndex))
+            bVisible = pkInstance->IsVisible(iPlotIndex);
+        lua_pushboolean(L, bVisible);
+        return 1;
+    }
+    return 0;
+}
+
 // Linux XP2 RVA 0x2cdeae0
 int32 IPlayerVisibility::lGetState(lua_State* L) {
     const auto* view = GetVisibilityInstance(GetInstance(L, 1, true)->m_id);
