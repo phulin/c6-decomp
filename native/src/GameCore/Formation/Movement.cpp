@@ -995,7 +995,7 @@ void Movement::PathNodeInitializeCache(GameCore::Pathfinder::WorkingNode * paren
     if (plot->GetLocation() == startLocation) --friendly;
     nodeCache.SetNumFriendlyUnitsOfType(static_cast<uint>(friendly));
     nodeCache.bIsMountain = plot->IsMountain();
-    nodeCache.bIsCanyon = plot->IsImpassable() && !nodeCache.bIsMountain;
+    nodeCache.bIsCanyon = plot->IsImpassable() && !plot->IsMountain();
     nodeCache.bIsWater = plot->IsWater();
     nodeCache.bCanEnterTerrain = Unit::Placement::IsValidLocation(
         formation, location, 1, nullptr, 0x7fffffff, {}) == 1;
@@ -1017,18 +1017,21 @@ void Movement::PathNodeInitializeCache(GameCore::Pathfinder::WorkingNode * paren
             if (cityOwner != static_cast<PlayerTypes>(-1) && cityOwner != owner) {
                 const bool atWar = Context::Globals::GetPlayer(owner)
                     .GetDiplomacy().IsAtWarWith(cityOwner);
-                nodeCache.bContainsVisibleEnemyCity = atWar;
-                nodeCache.bContainsVisibleOtherFriendlyTeamCity = !atWar;
+                if (atWar) nodeCache.bContainsVisibleEnemyCity = true;
+                else nodeCache.bContainsVisibleOtherFriendlyTeamCity = true;
             }
         }
         const auto districtID = city.GetDistrict();
         if (districtID.IsValid()) {
             const auto * district = City::CManager::GetDistrict(districtID);
-            if (district && district->IsDefensible() && district->GetOwner() != owner) {
-                const bool atWar = Context::Globals::GetPlayer(owner)
-                    .GetDiplomacy().IsAtWarWith(district->GetOwner());
-                nodeCache.bContainsVisibleEnemyOutpost = atWar;
-                nodeCache.bContainsVisibleOtherFriendlyTeamOutpost = !atWar;
+            if (district && district->IsDefensible()) {
+                const auto districtOwner = district->GetOwner();
+                if (districtOwner != owner) {
+                    const bool atWar = Context::Globals::GetPlayer(owner)
+                        .GetDiplomacy().IsAtWarWith(districtOwner);
+                    if (atWar) nodeCache.bContainsVisibleEnemyOutpost = true;
+                    else nodeCache.bContainsVisibleOtherFriendlyTeamOutpost = true;
+                }
             }
         }
         bool defender = false;
@@ -1036,9 +1039,9 @@ void Movement::PathNodeInitializeCache(GameCore::Pathfinder::WorkingNode * paren
             formation, units, &defender);
         nodeCache.bContainsVisibleEnemyDefender = defender;
         const auto feature = plot->GetFeature();
-        if (feature.IsValid()) {
-            const auto * definition = Definitions::GetFeatureDefinitions().At(
-                static_cast<uint>(feature.GetType()));
+        const auto featureType = feature.GetType();
+        if (featureType != static_cast<decltype(featureType)>(-1)) {
+            const auto * definition = Definitions::GetFeatureDefinitions().At(static_cast<uint>(featureType));
             if (definition) {
                 const auto & movements = definition->GetUnitMovements();
                 if (movements.GetCount()) {
