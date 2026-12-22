@@ -717,7 +717,7 @@ namespace GameCore::City {
 // Linux XP2 RVA 0x2880530
 const Map::Plot::Instance* Culture::GetNextBuyablePlot() const {
     Game::Instance* pGame = Context::Globals::GetGame();
-    Types::Vector<int, Types::LinearAlloc::Default<1, 0>> aiPlotList;
+    ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>> aiPlotList;
     GetBuyablePlotList(aiPlotList);
     int iListLength = aiPlotList.size();
     const Map::Plot::Instance* pPickedPlot = nullptr;
@@ -824,7 +824,7 @@ void Culture::AnnexPlot(PlotCoord kLocation) {
 }
 
 // Linux XP2 RVA 0x2881e20
-void Culture::GetBuyablePlotList(Types::Vector<int, Types::LinearAlloc::Default<1, 0>>& aiPlotList) const {
+void Culture::GetBuyablePlotList(::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>& aiPlotList) const {
     const auto* pkMap = Context::Globals::GetMap();
     const auto* pThisPlot = pkMap->GetPlot(GetCity().GetLocation());
     const int iMaxRange = Context::Globals::GetParameters()->PLOT_INFLUENCE_MAX_ACQUIRE_DISTANCE();
