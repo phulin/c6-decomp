@@ -56,6 +56,14 @@ class RenderTest(unittest.TestCase):
         self.assertIn("using CInstance::Initialize;",
                       self.draw(record("GameCore::Unit::Instance")))
 
+    def test_clans_can_create_a_camp_defender(self):
+        self.assertIn("friend class ClansManager;",
+                      self.draw(record("GameCore::Barbarian::Instance")))
+
+    def test_random_events_record_per_player_damage(self):
+        self.assertIn("friend class RandomEvents;",
+                      self.draw(record("GameCore::Game::PlayerRandomDamageArray")))
+
     def test_city_rules_precreate_canal_connections(self):
         self.assertIn("friend class GameCore::Rules::Cities::Instance;",
                       self.draw(record("GameCore::City::BuildQueue")))
