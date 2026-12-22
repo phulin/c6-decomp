@@ -2625,6 +2625,61 @@ void Diplomacy::OnLastCityOccupied(PlayerTypes oldOwner, const City::Instance* c
     if (ownerCity) ownerCity->SetLastWarmongerPenalty(GetPlayer().GetID(), warmongerChange);
 }
 
+// Linux XP2 RVA 0x2aa27f0
+void Diplomacy::OnCityRazed(PlayerTypes oldOwner, City::Instance* city) {
+    const PlayerTypes declarer = city->GetOwner();
+    if (declarer == GetPlayer().GetID())
+        m_iTurnLastCityCaptured = Context::Globals::GetGame()->GetCurrentGameTurn();
+    if (!HasMet(city->GetOwner())) return;
+    if (!Context::Globals::GetPlayer(city->GetOwner()).IsMajor()) return;
+
+    if (!Context::Globals::GetPlayer(oldOwner).IsMajor() &&
+        !Context::Globals::GetPlayer(oldOwner).IsFreeCities()) {
+        const int grievances =
+            Context::Globals::GetParameters()->GRIEVANCES_ALL_PLAYERS_CITY_STATE_CONQUEST();
+        const int razePercent =
+            Context::Globals::GetParameters()->WARMONGER_RAZE_PENALTY_PERCENT();
+        const int warmongerChange = grievances * razePercent / 100;
+        if (warmongerChange != 0) {
+            ApplyGrievancesFromPlayer(city->GetOwner(), warmongerChange,
+                                      "LOC_DIPLO_GRIEVANCE_LOG_CITY_STATE_RAZED",
+                                      city->GetName(), false);
+        }
+        return;
+    }
+
+    const PlayerTypes cityOwner = city->GetOwner();
+    const int oldGrievances =
+        Game::DiplomaticRelations::Get().GetGrievanceScore(cityOwner, oldOwner);
+    int warmongerChange = Context::Globals::GetPlayer(cityOwner)
+                              .GetDiplomacy()
+                              .ComputeCityWarmongerPoints(city, oldOwner, WarTypes::NO_WAR, true);
+    if (GetPlayer().GetID() != oldOwner && Context::Globals::GetPlayer(oldOwner).IsAlive()) {
+        if (oldGrievances > 0) {
+            warmongerChange = warmongerChange *
+                              Context::Globals::GetParameters()
+                                  ->SHARE_WAR_GRIEVANCES_DEFENSIVE_PERCENT() /
+                              100;
+        }
+        if (HasAllied(oldOwner)) {
+            warmongerChange = warmongerChange *
+                              Context::Globals::GetParameters()->SHARE_WAR_GRIEVANCES_ALLY() / 100;
+        } else if (HasDeclaredFriendship(oldOwner)) {
+            warmongerChange = warmongerChange *
+                              Context::Globals::GetParameters()
+                                  ->SHARE_WAR_GRIEVANCES_DECLARED_FRIENDS() /
+                              100;
+        } else {
+            warmongerChange = 0;
+        }
+    }
+
+    if (warmongerChange != 0 && GetPlayer().IsMajor()) {
+        ApplyGrievancesFromPlayer(city->GetOwner(), warmongerChange,
+                                  "LOC_DIPLO_GRIEVANCE_LOG_CITY_RAZED", city->GetName(), false);
+    }
+}
+
 // Linux XP2 RVA 0x2aa2500
 void Diplomacy::OnCityLiberated(PlayerTypes liberator, const City::Instance* city) {
     if (m_pPlayer->GetID() == liberator) {
