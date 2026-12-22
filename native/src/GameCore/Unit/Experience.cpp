@@ -71,16 +71,16 @@ bool Experience::CanEarnPromotion(UnitPromotionTypes ePromotion, bool bIgnoreRan
 
     promotion = GameCore::Definitions::GetUnitPromotionDefinitions().At(static_cast<unsigned int>(ePromotion));
     const auto& prerequisites = promotion->GetPrereqUnitPromotionCollection();
-    auto it = prerequisites.begin();
-    const auto end = prerequisites.end();
-    if (it == end) return true;
-    ++it;
-    do {
-        const auto prerequisite = (*(it - 1))->GetPrereqUnitPromotionReference()->GetCollectionIndex();
-        if (HasPromotion(static_cast<UnitPromotionTypes>(prerequisite))) return true;
-        if (it == end) return false;
-        ++it;
-    } while (true);
+    bool hasPrereq = true;
+    for (const auto* it : prerequisites) {
+        const auto prerequisite = it->GetPrereqUnitPromotionReference()->GetCollectionIndex();
+        if (HasPromotion(static_cast<UnitPromotionTypes>(prerequisite))) {
+            hasPrereq = true;
+            break;
+        }
+        hasPrereq = false;
+    }
+    return hasPrereq;
 }
 
 // Linux XP2 RVA 0x2c184c0
@@ -268,7 +268,7 @@ bool Experience::HasPromotion(UnitPromotionTypes ePromotion) const {
     ::Types::Vector<UnitPromotionTypes, ::Types::LinearAlloc::Default<1, 0>> result;
     for (uint i = 0; i < m_abPromotionsEarned.size(); ++i) {
         const auto promotion = static_cast<UnitPromotionTypes>(i);
-        if (m_abPromotionsEarned[i]) result.push_back(promotion);
+        if (m_abPromotionsEarned[static_cast<int>(promotion)]) result.push_back(promotion);
     }
     return result;
 }
@@ -351,6 +351,17 @@ FixedPoint Experience::GetExperienceModifier(bool bIsUnitAttacking) const {
     FixedPoint attack(0);
     if (bIsUnitAttacking) attack += FixedPoint(m_xAttackingExperienceModifierPercent.AsFloat() * 0.01f);
     return m_xGeneralExperienceModifier + government + attack;
+}
+
+// Linux XP2 RVA 0x26b0c40
+void Experience::ResetCanPromote(bool bPromote) {
+    m_bCanPromote = bPromote;
+    m_bExperienceLocked = bPromote;
+}
+
+// Linux XP2 RVA 0x2d90160
+bool Experience::GetPromoteNoFinishMoves() const {
+    return m_iPromoteNoFinishMoves > 0;
 }
 
 } // namespace GameCore::Unit

@@ -275,4 +275,7 @@ GameCore::City::Placement::PLACEMENT_RESULT Placement::IsValidFoundLocation(Game
     return IsValidFoundLocation(ePlayer, kWhere.x, kWhere.y);
 }
 
+// Linux XP2 RVA 0x28bcf00
+Placement::Parameters::Parameters(const PlotCoord& kWhere) : m_kWhere(kWhere) {}
+
 } // namespace GameCore::City

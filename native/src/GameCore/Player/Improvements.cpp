@@ -152,4 +152,9 @@ GameCore::PlayerTypes Improvements::GetOccupyingPlayer(int iPlotID) const {
     return ePlayer;
 }
 
+// Linux XP2 RVA 0x20e0990
+const ImprovementPlotVec& Improvements::GetImprovementPlots() const {
+    return m_aiImprovements.get();
+}
+
 } // namespace GameCore::Player
