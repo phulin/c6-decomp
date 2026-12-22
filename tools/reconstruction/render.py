@@ -362,6 +362,7 @@ def _render(record, records, problems, parents, anonymous):
         "GameCore::Game::SecretSociety": [("SecretSocietyManager", "0x2dcc7f2, 0x2dcc8c0, 0x2dcd310")],
         "GameCore::Player::IInstance": [("Manager", "0x2b51b4e, 0x2b51b9e")],
         "GameCore::Player::Instance": [
+            ("GameCore::Game::Initializer", "0x29f7046, 0x29f707c, 0x29f7084"),
             ("Processor", "0x2b5ae01, 0x2b5ae0d"),
             ("Manager", "0x2b511ad, 0x2b51882, 0x2b51ee6")],
         "GameCore::Game::TechNode": [("Techs", "0x2a2c3a0")],

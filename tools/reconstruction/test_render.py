@@ -60,6 +60,10 @@ class RenderTest(unittest.TestCase):
         self.assertIn("friend class ClansManager;",
                       self.draw(record("GameCore::Barbarian::Instance")))
 
+    def test_initializer_can_start_player_systems(self):
+        self.assertIn("friend class GameCore::Game::Initializer;",
+                      self.draw(record("GameCore::Player::Instance")))
+
     def test_random_events_record_per_player_damage(self):
         self.assertIn("friend class RandomEvents;",
                       self.draw(record("GameCore::Game::PlayerRandomDamageArray")))
