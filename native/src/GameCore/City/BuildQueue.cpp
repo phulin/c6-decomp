@@ -271,6 +271,54 @@ int GameCore::City::BuildQueue::GetProjectProductionCost(GameCore::ProjectTypes 
     return GameCore::Rules::Economic::Get().AdjustForGameSpeed(cost);
 }
 
+// Linux XP2 RVA 0x2852660
+GameCore::FixedPoint GameCore::City::BuildQueue::IsConstructionPlotValidAdjacentNaturalWonder(
+    GameCore::BuildingTypes eBuilding) const {
+    if (static_cast<uint>(eBuilding) >= m_aiConstructionPlot.size()) return FixedPoint(0);
+
+    FixedPoint iReturn(1);
+    const auto* pMap = GameCore::Context::Globals::GetMap();
+    if (pMap) {
+        const auto* pkPlot = GameCore::Context::Globals::GetMap()->GetPlot(m_aiConstructionPlot[int(eBuilding)]);
+        if (pkPlot) {
+            auto checkNeighborFcn = [&iReturn, factors = m_axWonderAdjacentNaturalWonderProductionModifier](
+                const GameCore::Map::Plot::Instance * pNeighbor) {
+                const auto feature = pNeighbor->GetFeatureType();
+                if (feature != GameCore::FeatureTypes::NO_FEATURE) {
+                    const auto multiplier = factors[int(feature)];
+                    if (multiplier > FixedPoint(1)) iReturn *= multiplier;
+                }
+            };
+            pMap->IterateNeighbors(pkPlot, 1, decltype(checkNeighborFcn){checkNeighborFcn});
+        }
+    }
+    return iReturn;
+}
+
+// Linux XP2 RVA 0x2853330
+GameCore::FixedPoint GameCore::City::BuildQueue::IsZoningPlotValidAdjacentNaturalWonder(
+    GameCore::DistrictTypes eDistrict) const {
+    if (static_cast<uint>(eDistrict) >= m_aiZoningPlot.size()) return FixedPoint(0);
+
+    FixedPoint iReturn(1);
+    const auto* pMap = GameCore::Context::Globals::GetMap();
+    if (pMap) {
+        const auto* pkPlot = GameCore::Context::Globals::GetMap()->GetPlot(m_aiZoningPlot[int(eDistrict)]);
+        if (pkPlot) {
+            auto checkNeighborFcn = [&iReturn, factors = m_axDistrictAdjacentNaturalWonderProductionModifier](
+                const GameCore::Map::Plot::Instance * pNeighbor) {
+                const auto feature = pNeighbor->GetFeatureType();
+                if (feature != GameCore::FeatureTypes::NO_FEATURE) {
+                    const auto multiplier = factors[int(feature)];
+                    if (multiplier > FixedPoint(1)) iReturn *= multiplier;
+                }
+            };
+            pMap->IterateNeighbors(pkPlot, 1, decltype(checkNeighborFcn){checkNeighborFcn});
+        }
+    }
+    return iReturn;
+}
+
 // Linux XP2 RVA 0x28527b0
 GameCore::FixedPoint GameCore::City::BuildQueue::GetAdjacentCityRiverBuildingProductionMultiplierCalclulated(
     GameCore::BuildingTypes eBuilding) const {
