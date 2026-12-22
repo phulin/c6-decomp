@@ -9,7 +9,7 @@ namespace GameEffects {
 // Linux XP2 RVA 0x242ebc0
 template<class Object, class Result, class A, class Param, class Converted>
 std::function<Result(A)> Slot(Object* object, Result (Object::*method)(Param),
-                                 Converted (*convert)(A), const char* event) {
+                             Converted (*convert)(A), const char* event) {
     // Linux XP2 RVA 0x26263c0
     // Linux XP2 RVA 0x26268e0
     return [object, method, event, convert](A a) -> Result {
@@ -23,7 +23,7 @@ std::function<Result(A)> Slot(Object* object, Result (Object::*method)(Param),
 // Linux XP2 RVA 0x242f3c0
 template<class Object, class Result, class A, class B, class Param, class Converted>
 std::function<Result(A, B)> Slot(Object* object, Result (Object::*method)(Param),
-                                    Converted (*convert)(A, B), const char* event) {
+                                Converted (*convert)(A, B), const char* event) {
     // Linux XP2 RVA 0x2625fe0
     // Linux XP2 RVA 0x2628e70
     // Linux XP2 RVA 0x2629210
@@ -37,7 +37,7 @@ std::function<Result(A, B)> Slot(Object* object, Result (Object::*method)(Param)
 // Linux XP2 RVA 0x242f560
 template<class Object, class Result, class A, class B, class C, class Param, class Converted>
 std::function<Result(A, B, C)> Slot(Object* object, Result (Object::*method)(Param),
-                                       Converted (*convert)(A, B, C), const char* event) {
+                                   Converted (*convert)(A, B, C), const char* event) {
     // Linux XP2 RVA 0x2625490
     // Linux XP2 RVA 0x2629830
     return [object, method, event, convert](A a, B b, C c) -> Result {
