@@ -1,8 +1,14 @@
 #include "GameCore/WorldBuilder/Manager.inl"
+#include "GameCore/Context/Globals.hpp"
 #include "GameCore/Configuration/Game/Instance.hpp"
 #include "GameCore/WorldBuilder/ChangedObjectEntry.hpp"
 #include "GameCore/WorldBuilder/ValueChangedEntry.hpp"
 #include "Types/guid_t.hpp"
+
+namespace Platform {
+void ClearGUID(::Types::GUID &);
+void CreateGUID(::Types::GUID &);
+}
 
 // Linux XP2 RVA 0x2d5e200
 bool GameCore::WorldBuilder::Manager::IsMod() const {
@@ -35,6 +41,44 @@ bool GameCore::WorldBuilder::Manager::IsGenerating() const {
 }
 
 namespace GameCore::WorldBuilder {
+
+static Manager * ms_pkInstance = nullptr;
+
+// Linux XP2 RVA 0x2d5dfc0
+Manager::Manager()
+    : m_bIsUnserializing(false), m_bIsGenerating(false), m_bIsMod(true),
+      m_eVisibilityPreviewPlayer(static_cast<GameCore::PlayerTypes>(-1)) {
+    Platform::ClearGUID(m_ID);
+    ms_pkInstance = this;
+}
+
+// Linux XP2 RVA 0x2d5e0e0
+void Manager::Initialize() {
+    ::Types::GUID kGUID;
+    Platform::CreateGUID(kGUID);
+    SetID(kGUID);
+    m_bIsMod = true;
+    m_bIsAdvancedMode = false;
+    m_kMapManager.Initialize();
+    m_kPlayerManager.Initialize();
+    m_kCityManager.Initialize();
+    m_kUnitManager.Initialize();
+    m_kModManager.Initialize();
+    m_kCommandManager.Initialize();
+    m_kConfigurationManager.Initialize();
+}
+
+// Linux XP2 RVA 0x2d5e250
+bool Manager::IsActive() const {
+    const auto* config = GameCore::Context::Globals::GetConfiguration();
+    if (config) return config->IsWorldBuilderEditor();
+    return false;
+}
+
+// Linux XP2 RVA 0x2d5e4e0
+GameCore::WorldBuilder::Manager & Manager::GetInstance() {
+    return *ms_pkInstance;
+}
 
 // Linux XP2 RVA 0x2d41970
 GameCore::WorldBuilder::City::Manager & Manager::GetCityManager() {
@@ -73,7 +117,7 @@ void Manager::ShutdownGame() {
     m_bIsUnserializing = false;
     m_bIsGenerating = false;
     m_bIsMod = true;
-    m_ID = {};
+    Platform::ClearGUID(m_ID);
 }
 
 // Linux XP2 RVA 0x2d5e1f0
