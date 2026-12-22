@@ -106,15 +106,11 @@ static void LogPathGeneration(const GameCore::Formation::Instance* formation, co
     const auto* configuration = GameCore::Context::Globals::GetConfiguration();
     const auto& player = configuration->GetPlayerConfiguration(static_cast<uint>(formation->GetOwner()));
     const char* civilization = player.GetCivilizationShortDescription();
-    auto* logging = GameCore::Context::Globals::GetLogging();
-    auto* engineUtility = GameCore::Context::Globals::GetEngineUtility();
-    const wchar_t* fileName = L"AStar_GC.log";
-    if (!engineUtility->IsGameCoreThread()) {
-        fileName = GameCore::Messages::Manager::IsExecutingMessage()
-            ? L"AStar_GC.log" : L"AStar_APP.log";
-    }
-    auto* logFile = logging->GetLogFile(fileName, 0,
-        "Game Turn, Player, Unit, From X, From Y, To X, To Y, Info, Checksum");
+    auto* logFile = GameCore::Context::Globals::GetLogging()->GetLogFile(
+        GameCore::Context::Globals::GetEngineUtility()->IsGameCoreThread()
+            || GameCore::Messages::Manager::IsExecutingMessage()
+            ? L"AStar_GC.log" : L"AStar_APP.log",
+        0, "Game Turn, Player, Unit, From X, From Y, To X, To Y, Info, Checksum");
     if (!logFile || !logFile->IsEnabled()) return;
     if (formation->GetUnitCount() != 0
         && GameCore::Player::Manager::GetInstance().IsValid(formation->GetOwner())) {
