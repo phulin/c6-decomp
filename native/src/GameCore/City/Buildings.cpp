@@ -776,10 +776,11 @@ void Buildings::AddGreatWork(GameCore::GreatWorkListIndex iIndex) {
         for (auto& kSlot : kBuilding.m_kSlots) {
             if (kSlot.m_eGreatWorkIndex != GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM) continue;
             const auto eGreatWork = kCulture.GetGreatWorks()[static_cast<uint>(iIndex)].m_eType;
+            const auto eSlotType = kSlot.m_eSlotType;
             const auto* pGreatWork = greatWorks.At(static_cast<uint>(eGreatWork));
             const auto eObject = Definition::Utility::NameToGreatWorkObjectType(
                 static_cast<int>(pGreatWork->GetGreatWorkObjectTypeHash()));
-            if (!kCulture.IsValidObjectForSlot(kSlot.m_eSlotType, eObject)) continue;
+            if (!kCulture.IsValidObjectForSlot(eSlotType, eObject)) continue;
             kSlot.m_eGreatWorkIndex = iIndex;
             CheckForThemedBuilding(kBuilding.m_eBuilding);
             return;
