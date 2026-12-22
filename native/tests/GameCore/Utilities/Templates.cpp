@@ -1,4 +1,5 @@
 #include "RecycledIDContainer.inl"
+#include "Types/Vector.inl"
 #include "GameCore/Utilities/Queue.inl"
 #include "GameCore/Utilities/WeightedVector.inl"
 #include "GameCore/IndexList.inl"
@@ -9,6 +10,51 @@
 #include <utility>
 
 namespace {
+struct GrowthValue {
+    int value;
+    unsigned moves = 0;
+
+    explicit GrowthValue(int n) : value(n) {}
+    GrowthValue(const GrowthValue&) = default;
+    GrowthValue(GrowthValue&& other) : value(other.value), moves(other.moves + 1) {}
+};
+
+struct GrowthAllocator {
+    using Block = Types::LinearAlloc::LinearBlock<GrowthValue>;
+
+    // Expose a second slot in place, then force relocation on the third append.
+    Block AllocLinearBlock(const Block& old, unsigned requested, bool) {
+        Block block;
+        block.nElements = requested;
+        if (requested == 2)
+            block.pBlock = old.pBlock;
+        else
+            block.pBlock = std::allocator<GrowthValue>().allocate(requested == 1 ? 2 : requested);
+        return block;
+    }
+
+    void FreeLinearBlock(const Block& block) {
+        if (block.pBlock)
+            std::allocator<GrowthValue>().deallocate(block.pBlock, block.nElements == 1 ? 2 : block.nElements);
+    }
+};
+
+void linearBlockGrowth() {
+    Types::Vector<GrowthValue, GrowthAllocator> values;
+    const GrowthValue first(10), second(20), third(30);
+    values.push_back(first);
+    const auto* initial = values.begin();
+    values.push_back(second);
+    assert(values.begin() == initial && values.size() == 2);
+    assert(values[0].value == 10 && values[1].value == 20);
+    assert(values[0].moves == 0 && values[1].moves == 0);
+    values.push_back(third);
+    assert(values.size() == 3);
+    assert(values[0].value == 10 && values[0].moves == 1);
+    assert(values[1].value == 20 && values[1].moves == 1);
+    assert(values[2].value == 30 && values[2].moves == 0);
+}
+
 struct Catalog {
     unsigned count;
     unsigned GetCount() const { return count; }
@@ -212,6 +258,7 @@ void recycled() {
 }
 
 int main() {
+    linearBlockGrowth();
     lists();
     queues();
     weights();
