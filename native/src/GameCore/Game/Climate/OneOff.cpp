@@ -18,7 +18,7 @@ namespace GameCore::Game::Climate {
 
 // Linux XP2 RVA 0x27322c0
 OneOff::OneOff()
-    : m_eEventType(static_cast<GameCore::RandomEventTypes>(-1)), m_iStartTurn(-1), m_vPlots(),
+    : m_eEventType(static_cast<GameCore::RandomEventTypes>(-1)), m_iStartTurn(0), m_vPlots(),
       m_eSeverity(static_cast<GameCore::RandomEventSeverityTypes>(-1)), m_szName() {}
 
 // Linux XP2 RVA 0x273bf50
