@@ -786,6 +786,33 @@ bool Diplomacy::HasBeenDenouncedBy(PlayerTypes ePlayer) const {
     return Manager::GetInstance().GetPlayer(ePlayer).GetDiplomacy().HasDenounced(GetPlayer().GetID());
 }
 
+// Linux XP2 RVA 0x2aa6fd0
+bool Diplomacy::AreTeamsFriendly(PlayerTypes otherPlayer) const {
+    if (!Manager::Get().IsValid(otherPlayer)) return false;
+
+    const TeamTypes eDeclaringTeam = m_pPlayer->GetTeam();
+    const TeamTypes eRecipientTeam = Context::Globals::GetPlayer(otherPlayer).GetTeam();
+    if (eDeclaringTeam == TeamTypes(-1) || eRecipientTeam == TeamTypes(-1)) {
+        if (HasDeclaredFriendship(otherPlayer)) return true;
+        if (HasAllied(otherPlayer)) return true;
+        return HasPermanentAlliance(otherPlayer);
+    }
+
+    for (auto* const pDeclarePlayer : Context::Globals::GetPlayerManager().GetAlive()) {
+        if (pDeclarePlayer->GetTeam() != eDeclaringTeam) continue;
+        for (auto* const pRecipientPlayer : Context::Globals::GetPlayerManager().GetAlive()) {
+            if (pDeclarePlayer->GetID() == pRecipientPlayer->GetID()) continue;
+            if (pRecipientPlayer->GetTeam() != eRecipientTeam) continue;
+            if (pDeclarePlayer->GetDiplomacy().HasDeclaredFriendship(pRecipientPlayer->GetID()))
+                return true;
+            if (pDeclarePlayer->GetDiplomacy().HasAllied(pRecipientPlayer->GetID())) return true;
+            if (pDeclarePlayer->GetDiplomacy().HasPermanentAlliance(pRecipientPlayer->GetID()))
+                return true;
+        }
+    }
+    return false;
+}
+
 // Linux XP2 RVA 0x2aa6610
 void Diplomacy::MakePeaceWith(PlayerTypes recipient, bool overrideChecks) {
     const TeamTypes eDeclaringTeam = m_pPlayer->GetTeam();
