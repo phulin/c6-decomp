@@ -1568,6 +1568,20 @@ void Diplomacy::OnCityCeded(GameCore::PlayerTypes,
                               "LOC_DIPLO_GRIEVANCE_LOG_CITY_CEDED", city->GetName(), false);
 }
 
+// Linux XP2 RVA 0x2aa2a70
+void Diplomacy::OnCityReturned(GameCore::PlayerTypes conqueror,
+                               const GameCore::City::Instance* city) {
+    if (!HasMet(conqueror)) return;
+    if (!Context::Globals::GetPlayer(conqueror).IsMajor()) return;
+
+    const int warmongerChange = city->GetLastWarmongerPenalty(GetPlayer().GetID());
+    const int refundPercent = Context::Globals::GetParameters()->
+        WARMONGER_STOP_OCCUPYING_REFUND_PERCENT();
+    const int grievanceRefund = (warmongerChange * refundPercent) / -100;
+    ForgiveGrievancesFromPlayer(conqueror, grievanceRefund,
+                                "LOC_DIPLO_GRIEVANCE_LOG_CITY_RETURNED", city->GetName(), false);
+}
+
 // Linux XP2 RVA 0x2aac130
 void Diplomacy::UpdatePromise(GameCore::PlayerTypes otherPlayer, GameCore::PromiseTypes promiseType) {
     int turnPromiseMade = -1;
