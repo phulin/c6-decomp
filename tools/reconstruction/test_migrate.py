@@ -4,7 +4,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from member_access import fields, recover
-from instantiate import factories, instances, member_signatures, occurrence_factories, signal_slots, stream_helpers
+from instantiate import factories, instances, member_signatures, occurrence_factories, signal_slots, stream_helpers, type_conversions
 from migrate import linkage_at, publish, rejected, transplant, unique_by_address
 from progress import destructor_pairs, register, sites
 
@@ -128,6 +128,21 @@ class MigrationTest(unittest.TestCase):
             file.write_text(json.dumps(dict(pointer, decl="void Other();")))
             with self.assertRaises(ValueError):
                 list(signal_slots(root, {}))
+
+    def test_hash_id_conversions_require_observed_matching_signatures(self):
+        with TemporaryDirectory() as work:
+            root = Path(work)
+            file = root / "free-functions.jsonl"
+            row = dict(name="GameCore::Types::GetIndexT<GameCore::UnitTypes>", rvas=[1],
+                       decl="GameCore::UnitTypes GetIndexT<GameCore::UnitTypes>(GameCore::HashID hID);")
+            rows = [row, row, dict(row, rvas=[], decl="unobserved")]
+            file.write_text("".join(json.dumps(item) + "\n" for item in rows))
+            (name, source), = type_conversions(root)
+            self.assertEqual(name, "TypeConversion_0")
+            self.assertEqual(source.count("template GameCore::UnitTypes GetIndexT<GameCore::UnitTypes>"), 1)
+            file.write_text(json.dumps(dict(row, decl=row["decl"].replace("HashID", "PlayerTypes"))))
+            with self.assertRaises(ValueError):
+                list(type_conversions(root))
 
     def test_stream_helpers_retain_observed_types_and_declaration_homes(self):
         with TemporaryDirectory() as work:
