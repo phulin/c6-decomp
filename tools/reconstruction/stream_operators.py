@@ -78,6 +78,25 @@ def writable_fields(fields, members):
     return result
 
 
+def reflected_fields(fields, members, aliases):
+    """Expand the public members of embedded reflection records by DWARF offset."""
+    result = defaultdict(list)
+    for offset, entries in fields.items():
+        for field in entries:
+            name = field["type"]
+            owner = aliases.get(name, name)
+            record = members.get(owner, {})
+            if not record or "::Reflection::" not in owner:
+                result[offset].append(field)
+                continue
+            for inner, group in record.items():
+                for member in group:
+                    if member.get("access") == "public":
+                        result[offset + inner].append(dict(
+                            name=field["name"] + "." + member["name"], type=member["type"]))
+    return result
+
+
 def index_array_transfer(code, reg):
     """Recognize a vector pointer saved across a definitions getter for WriteIndexHashArray."""
     if len(code) != 7 or reg.get("rdi", (None,))[0] != "object":
@@ -200,6 +219,12 @@ def instructions(code, write, constants):
             if kind != "object":
                 return
             reg[m[1]] = (kind, offset + int(m[3], 16))
+        elif insn == "sub rsi,0xffffffffffffff80":
+            # Clang encodes +128 as subtraction of a signed 8-bit immediate.
+            kind, offset = reg.get("rsi", (None, 0))
+            if kind != "object":
+                return
+            reg["rsi"] = (kind, offset + 128)
         elif m := re.fullmatch(r"add (rbx|rsi|r1[2-5]),(0x\w+)", insn):
             kind, offset = reg.get(m[1], (None, 0))
             if kind != "object":
@@ -540,6 +565,9 @@ def candidates(base, native):
                 continue
             fields = writable_fields(members[owner], members) if write else members[owner]
             body = statements(calls, write, owner, fields, aliases, enums)
+            if not body:
+                expanded = reflected_fields(fields, members, aliases)
+                body = statements(calls, write, owner, expanded, aliases, enums)
         if not body:
             continue
         parent_name = homes[owner].removesuffix(".hpp").replace("/", "::")

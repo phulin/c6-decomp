@@ -1,9 +1,28 @@
-from stream_operators import index_transfer, writable_fields
+from stream_operators import index_transfer, reflected_fields, writable_fields
 from stream_operators import enum_body, instructions, statements, versioned_field, versioned_reader
 import unittest
 
 
 class StreamOperators(unittest.TestCase):
+    def test_reflected_member_uses_outer_and_inner_offsets(self):
+        owner = "GameCore::UnitArchaeology::Reflection::Variants1"
+        nested = {0: [dict(name="id", type="uint", access="public")],
+                  4: [dict(name="building", type="int", access="public")],
+                  8: [dict(name="hidden", type="bool", access="private")]}
+        fields = {8: [dict(name="variants", type="Alias")]}
+        expanded = reflected_fields(fields, {owner: nested}, {"Alias": owner})
+        self.assertEqual(expanded[8], [dict(name="variants.id", type="uint")])
+        self.assertEqual(expanded[12], [dict(name="variants.building", type="int")])
+        self.assertNotIn(16, expanded)
+
+    def test_signed_byte_displacement_applies_only_to_object_pointer(self):
+        code = ("push rbx", "mov rbx,rdi", "sub rsi,0xffffffffffffff80",
+                "call 1f5fbd0 <Serialization::OStream& Serialization::OStream::operator<< <int>(int const&)@plt>",
+                "mov rax,rbx", "pop rbx", "ret")
+        calls = instructions(code, True, b"")
+        self.assertEqual(calls[0][1], ("object", 128))
+        self.assertIsNone(instructions(code[:2] + ("mov rsi,rdi",) + code[2:], True, b""))
+
     def test_index_array_pointer_and_collection_must_agree(self):
         vector = "eastl::vector<bool, eastl::allocator>"
         collection = "GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::HeroClass>"
