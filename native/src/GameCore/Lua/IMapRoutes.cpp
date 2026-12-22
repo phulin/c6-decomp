@@ -1,5 +1,7 @@
 #include "GameCore/Lua/IMapRoutes.hpp"
 #include "GameCore/Map/Route/Manager.hpp"
+#include "GameCore/Map/Route/Portal/AreaInstance.hpp"
+#include "GameCore/Map/SparseAttributeTable.inl"
 #include "lua_State.hpp"
 
 namespace GameCore::Lua {
@@ -14,3 +16,8 @@ void IMapRoutes::RegisterMembers(lua_State * L) {
 const char * IMapRoutes::GetInstanceName() { return "MapRoutes"; }
 
 } // namespace GameCore::Lua
+
+// Linux XP2 RVA 0x2ccc7e0
+uint GameCore::Map::Route::Manager::GetPortalCount() const {
+    return m_kMapAreaPortals.GetInstanceCount();
+}
