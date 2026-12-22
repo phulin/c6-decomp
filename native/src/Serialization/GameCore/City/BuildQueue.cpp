@@ -138,17 +138,19 @@ IStream& operator>>(IStream& stream, GameCore::City::BuildQueue& value) {
         stream >> typeHash;
         GameCore::City::BuildQueueNode node;
         value.Read(stream, node);
-        value.GetQueue().PushBack(node);
+        value.PushBack(node);
     }
 
     stream >> value.m_eYield;
     ReadVersioned(stream, value.m_xWonderProductionMultiplier, version, 2, 0);
     stream >> value.m_xRiverDistrictProductionMultiplier;
     stream >> value.m_xRiverWonderProductionMultiplier;
-    if (version > 9) stream >> value.m_xBuildingProductionModifier;
-    ReadVersioned(stream, value.m_xBuildingNonWonderProductionModifier, version, 15, 1);
-    stream >> value.m_xCityUnitProductionModifier;
-    stream >> value.m_xDistrictProductionModifier;
+    if (version > 9) {
+        stream >> value.m_xBuildingProductionModifier;
+        ReadVersioned(stream, value.m_xBuildingNonWonderProductionModifier, version, 15, 1);
+        stream >> value.m_xCityUnitProductionModifier;
+        stream >> value.m_xDistrictProductionModifier;
+    }
     ReadVersioned(stream, value.m_xAdjacentCityRiverBuildingProductionMultiplier, version, 12, 1);
     ReadVersioned(stream, value.m_xAdjacentCityRiverDistrictProductionMultiplier, version, 12, 1);
 
@@ -176,7 +178,7 @@ IStream& operator>>(IStream& stream, GameCore::City::BuildQueue& value) {
                        GameCore::Definitions::GetUnitDefinitions());
     if (version >= 6) {
         ReadIndexHashArray(stream, &value.m_axDistrictProductionMultiplier.front(),
-                           districtDefinitions);
+                           GameCore::Definitions::GetDistrictDefinitions());
     } else {
         value.m_axDistrictProductionMultiplier.clear();
         const int count = districtDefinitions.GetCount();
@@ -232,3 +234,89 @@ IStream& operator>>(IStream& stream, GameCore::City::BuildQueue& value) {
 }
 
 } // namespace Serialization
+
+namespace GameCore::City {
+
+static const int CurrentVersion = 2;
+
+// Linux XP2 RVA 0x284c5d0
+bool BuildQueue::Write(::Serialization::OStream & saveTo,
+                       const GameCore::City::BuildQueueNode & kNode) const {
+    saveTo << CurrentVersion;
+    saveTo << static_cast<Operations::Types::TypeHash>(0x2c0f4a46u);
+    ::Serialization::operator<<(saveTo, kNode.eDirective);
+    saveTo << kNode.iFlags;
+    switch (kNode.eDirective) {
+    case GameCore::OrderTypes::ORDER_TRAIN: {
+        ::Serialization::operator<<(saveTo, kNode.GetUnitType());
+        ::Serialization::operator<<(saveTo, kNode.GetMilitaryFormationType());
+        break;
+    }
+    case GameCore::OrderTypes::ORDER_CONSTRUCT: {
+        ::Serialization::operator<<(saveTo, kNode.GetBuildingType());
+        break;
+    }
+    case GameCore::OrderTypes::ORDER_ZONE: {
+        ::Serialization::operator<<(saveTo, kNode.GetDistrictType());
+        break;
+    }
+    case GameCore::OrderTypes::ORDER_ADVANCE: {
+        ::Serialization::operator<<(saveTo, kNode.GetProjectType());
+        break;
+    }
+    default:
+        break;
+    }
+    saveTo << kNode.uiModifiers;
+    ::Serialization::operator<<(saveTo, kNode.kLocation);
+    return true;
+}
+
+// Linux XP2 RVA 0x284d070
+bool BuildQueue::Read(::Serialization::IStream & loadFrom,
+                      GameCore::City::BuildQueueNode & kNode) {
+    int version;
+    uint typeHash;
+    loadFrom >> version;
+    loadFrom >> typeHash;
+    ::Serialization::operator>>(loadFrom, kNode.eDirective);
+    loadFrom >> kNode.iFlags;
+    switch (kNode.eDirective) {
+    case GameCore::OrderTypes::ORDER_TRAIN: {
+        GameCore::UnitTypes unit;
+        ::Serialization::operator>>(loadFrom, unit);
+        kNode.SetUnitType(unit);
+        if (version >= 2) {
+            GameCore::MilitaryFormationTypes formation;
+            ::Serialization::operator>>(loadFrom, formation);
+            kNode.SetMilitaryFormationType(formation);
+        }
+        break;
+    }
+    case GameCore::OrderTypes::ORDER_ZONE: {
+        GameCore::DistrictTypes district;
+        ::Serialization::operator>>(loadFrom, district);
+        kNode.SetDistrictType(district);
+        break;
+    }
+    case GameCore::OrderTypes::ORDER_ADVANCE: {
+        GameCore::ProjectTypes project;
+        ::Serialization::operator>>(loadFrom, project);
+        kNode.SetProjectType(project);
+        break;
+    }
+    case GameCore::OrderTypes::ORDER_CONSTRUCT: {
+        GameCore::BuildingTypes building;
+        ::Serialization::operator>>(loadFrom, building);
+        kNode.SetBuildingType(building);
+        break;
+    }
+    default:
+        break;
+    }
+    loadFrom >> kNode.uiModifiers;
+    ::Serialization::operator>>(loadFrom, kNode.kLocation);
+    return true;
+}
+
+} // namespace GameCore::City
