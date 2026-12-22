@@ -4,6 +4,8 @@
 #include "GameCore/City/Culture.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Player/EventManager.hpp"
