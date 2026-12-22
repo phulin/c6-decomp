@@ -116,6 +116,15 @@ struct Engine : Interfaces::IEngineUtility1 {
     FAutoArchiveFactory* GetAutoArchiveFactory() const override { std::abort(); }
     void ActionProcessed(ActionTypes) const override { std::abort(); }
     bool IsRequestingPlayerReactivation(PlayerTypes) const override { std::abort(); }
+    void SetConfiguration(const Data::TypedVariantMap&) override { std::abort(); }
+    int SendConfigurationEvent(unsigned int, const Data::TypedVariantVectorMap&, Data::TypedVariantMap*) override { std::abort(); }
+    const char* GetGameplayDatabaseUri() const override { std::abort(); }
+    const char* GetConfigurationDatabaseUri() const override { std::abort(); }
+    bool IsModPath(const wchar_t*) const override { std::abort(); }
+    bool ResolveModPath(const wchar_t*, ::String::BufferIOPath<260>&) const override { std::abort(); }
+    const LocalOptions::MapType& GetLocalOptions() override { std::abort(); }
+    const LocalOptions::MapType& GetLocalOptions(unsigned int) override { std::abort(); }
+    AllowanceTypes GetCapabilityAllowance(PlayerTypes, unsigned int) const override { std::abort(); }
 };
 
 void execution() {
@@ -134,7 +143,7 @@ void execution() {
 void collectors() {
     using Signals = Player::Signals;
     using Status = AI::OffTurnProcessingStatus;
-    decltype(Signals::OnOffTurnProcessing) turn({});
+    decltype(Signals::OnOffTurnProcessing) turn;
     assert(!turn.Dispatch({}));
     auto skip = turn.Subscribe([](auto) { return Status::NOT_PROCESSED; });
     assert(!turn.Dispatch({}));
@@ -142,7 +151,7 @@ void collectors() {
     auto after = turn.Subscribe([](auto) { assert(false); return Status::PROCESSED_CONTINUE; });
     assert(turn.Dispatch({}));
 
-    decltype(Signals::RequestCampLocation) camp({});
+    decltype(Signals::RequestCampLocation) camp;
     assert(!camp.Dispatch({}, 0).IsValid());
     auto bad = camp.Subscribe([](auto, int) { return PlotCoord(-9999, 1); });
     auto good = camp.Subscribe([](auto, int) { return PlotCoord(3, 1); });
@@ -150,7 +159,7 @@ void collectors() {
     auto later = camp.Subscribe([&](auto, int) { ++calls; return PlotCoord(4, 2); });
     assert(camp.Dispatch({}, 0).x == 3 && calls == 1);
 
-    decltype(Signals::OnRequestUnits) units({});
+    decltype(Signals::OnRequestUnits) units;
     using Units = decltype(units.Dispatch({}, 0, false, 0));
     auto callback = [](auto, int, bool, unsigned id) {
         Units values;
