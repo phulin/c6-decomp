@@ -35,13 +35,21 @@ void CityTransferTypeMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
 
 // Linux XP2 RVA 0x2377a20
 bool CityTransferTypeMatches::OnInitialize(const RequirementParameters& parameters) {
+    const ArgumentProcessor args(parameters);
     const GameCore::CityTransferTypes type = static_cast<GameCore::CityTransferTypes>(GameCore::Utilities::MakeHash(
-        ArgumentProcessor(parameters).GetStringValue("TransferType", "").c_str()));
-    const GameEffects::ICityInterface* view = GetSubject()->QueryInterface<GameEffects::ICityInterface>();
-    if (!view) view = GetContext()->QueryInterface<GameEffects::ICityInterface>();
-    const GameCore::City::Instance* city = view ? view->GetCity() : nullptr;
-    SetState(city && city->GetOwner() != GameCore::PlayerTypes::NO_PLAYER && city->GetLastTransferType() == type
-        ? RequirementState::AlwaysMet : RequirementState::NeverMet);
+        args.GetStringValue("TransferType", "").c_str()));
+    RequirementState state = RequirementState::NeverMet;
+    ICityInterface* cityInterface = GetSubject()->QueryInterface<ICityInterface>();
+    if (!cityInterface) cityInterface = GetContext()->QueryInterface<ICityInterface>();
+    if (cityInterface) {
+        const GameCore::City::Instance* city = cityInterface->GetCity();
+        if (city) {
+            const GameCore::PlayerTypes owner = city->GetOwner();
+            if (owner != GameCore::PlayerTypes::NO_PLAYER && city->GetLastTransferType() == type)
+                state = RequirementState::AlwaysMet;
+        }
+    }
+    SetState(state);
     return true;
 }
 
