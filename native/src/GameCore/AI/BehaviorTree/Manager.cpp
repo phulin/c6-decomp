@@ -50,11 +50,6 @@ GameCore::Player::Instance * Manager::GetOwner() {
     return m_player;
 }
 
-// Linux XP2 RVA 0x26b82a0
-GameCore::AI::BehaviorTree::Blackboard & Manager::EditBlackboard() {
-    return m_blackboard.edit();
-}
-
 // Linux XP2 RVA 0x26e4910
 void Manager::InitializePostLoad() {
     for (auto& tree : m_behaviorTrees) tree.InitializePostLoad();

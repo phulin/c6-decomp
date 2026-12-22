@@ -1,0 +1,18 @@
+#pragma once
+
+#include "GameCore/AI/GlobalAi.hpp"
+#include "FAutoVariableAccess.inl"
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x201cd20
+inline GameCore::AI::Control::Factory & GlobalAi::GetControlFactory() {
+    return m_controlFactory.edit();
+}
+
+// Linux XP2 RVA 0x28e1440
+inline GameCore::AI::MayhemTracker & GlobalAi::GetMayhemTracker() {
+    return m_mayhemTracker.edit();
+}
+
+} // namespace GameCore::AI

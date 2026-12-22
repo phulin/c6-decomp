@@ -49,7 +49,7 @@
 #include "GameCore/AI/BehaviorTree/LockUnitsNode.hpp"
 #include "GameCore/AI/BehaviorTree/LuaScriptNode.hpp"
 #include "GameCore/AI/BehaviorTree/MakeFormationNode.hpp"
-#include "GameCore/AI/BehaviorTree/Manager.hpp"
+#include "GameCore/AI/BehaviorTree/Manager.inl"
 #include "GameCore/AI/BehaviorTree/MoveUnitNode.hpp"
 #include "GameCore/AI/BehaviorTree/NavalChooseTargetDecorator.hpp"
 #include "GameCore/AI/BehaviorTree/NavalPatrolNode.hpp"

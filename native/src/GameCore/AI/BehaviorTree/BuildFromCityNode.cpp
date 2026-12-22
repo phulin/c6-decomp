@@ -7,7 +7,7 @@
 #include "GameCore/AI/Control/Handle.inl"
 #include "GameCore/AI/Control/Manager.hpp"
 #include "GameCore/AI/Control/UnitRequestContract.hpp"
-#include "GameCore/AI/GlobalAi.hpp"
+#include "GameCore/AI/GlobalAi.inl"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Player/Instance.hpp"

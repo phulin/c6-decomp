@@ -3,7 +3,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/IndexSerializer/Functions.hpp"
 #include "GameCore/Types/Functions.hpp"
-#include "GameCore/AI/GrandStrategic.hpp"
+#include "GameCore/AI/GrandStrategic.inl"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/CitySettleSiteEvaluation.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
@@ -50,11 +50,6 @@ namespace GameCore::AI {
 bool GrandStrategic::IsProjectFavored(GameCore::ProjectTypes project) const {
     const auto index = static_cast<unsigned>(project);
     return index < m_favoredProjects.size() && m_favoredProjects[index] > 0;
-}
-
-// Linux XP2 RVA 0x1fe3fc0
-GameCore::AI::CityPlanner & GrandStrategic::GetCityPlanner() {
-    return m_cityPlanner.edit();
 }
 
 // Linux XP2 RVA 0x1fe4760
