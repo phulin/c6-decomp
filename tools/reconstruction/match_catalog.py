@@ -59,12 +59,14 @@ def catalog(root):
             for addr in sorted(addresses, key=lambda a: int(a, 16))}
 
 
-def callbacks(functions):
+def callbacks(functions, helpers):
     """Group local lambda methods by enclosing function and full signature."""
     groups = defaultdict(list)
     for name, symbols in functions.items():
-        if (name.startswith("_ZZ") and (key := closure_key(name))
-                and any(part in key for part in ("$_clE", "$_C2E", "$_D2E"))):
+        if "$_" not in name or not (key := closure_key(name)):
+            continue
+        method = name.startswith("_ZZ") and any(part in key for part in ("$_clE", "$_C2E", "$_D2E"))
+        if method or key in helpers:
             groups[key].extend(sym for sym in symbols if sym.info == 2 and sym.size)
     return groups
 
@@ -72,7 +74,7 @@ def callbacks(functions):
 def scan_callbacks(image, obj, source, originals, aliases, wanted, copies):
     # Split compilation renumbers lambdas. Never select a candidate from
     # an address marker or a favorable subset of same-signature siblings.
-    for key, local in callbacks(obj.functions).items():
+    for key, local in callbacks(obj.functions, originals).items():
         targets = originals.get(key, ())
         if not local or not any(hex(t.value) in wanted for t in targets):
             continue
@@ -103,15 +105,21 @@ def referenced_helpers(registered):
                 continue
             pending.append(proof["references"])
             name = proof["symbol"]
-            if name.startswith("_Z") and "$_" not in name and "peer" not in proof:
-                yield name, proof["address"]
+            if name.startswith("_Z") and ("peer" not in proof or closure_key(name)):
+                yield proof.get("peer", name), proof["address"]
 
 
 def scan(image, objects, aliases, wanted, registered):
     """Compare every emitted copy instead of choosing a favorable weak definition."""
     copies = defaultdict(list)
-    originals_by_callback = callbacks(image.functions)
     helpers = set(referenced_helpers(registered))
+    # Template helpers taking local lambdas can be renumbered too. Require
+    # a verified call to the XP2 symbol, then compare all emitted siblings
+    # and copies independently, just as for the lambda methods themselves.
+    helper_keys = {key for name, address in helpers if (key := closure_key(name))
+                   and any(hex(t.value) == address and t.info == 2
+                           for t in image.functions.get(name, ()))}
+    originals_by_callback = callbacks(image.functions, helper_keys)
     for source, obj in objects.items():
         scan_callbacks(image, obj, source, originals_by_callback, aliases, wanted, copies)
         for name, symbols in obj.functions.items():
@@ -119,7 +127,7 @@ def scan(image, objects, aliases, wanted, registered):
             if not any(sym.info in (18, 34) for sym in symbols):
                 # Require a unique XP2 local, a verified call reference, and
                 # recompare every emitted copy, even in other source files.
-                if (len(originals) != 1 or originals[0].info != 2
+                if ("$_" in name or len(originals) != 1 or originals[0].info != 2
                         or (name, hex(originals[0].value)) not in helpers):
                     continue
             for orig in originals:
