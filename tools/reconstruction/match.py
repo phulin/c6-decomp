@@ -185,6 +185,43 @@ def verified_text(image, obj, aliases):
     return verified
 
 
+def short_tail_jump(result):
+    # Only a single proven local branch may differ in width (e.g. 0x2bd0420).
+    off = len(result.candidate) - 4
+    return (len(result.original) >= 2 and len(result.candidate) == len(result.original) + 3
+            and result.original[-2] == 0xeb and result.candidate[-5] == 0xe9
+            and result.original[:-2] == result.candidate[:-5] and not result.unresolved
+            and result.relocations == 1 and result.evidence.get(off, {}).get("kind") == "function")
+
+
+def verify_short_tail(image, common, xp2, result, aliases):
+    """Require actual unsplit XP2 bytes and the same independently verified local destination."""
+    if not short_tail_jump(result):
+        return None
+    members = common.functions.get(xp2.name, ())
+    if len(members) != 1:
+        return None
+    caller, = members
+    if (caller.info != xp2.info or caller.size != xp2.size
+            or common.sections[caller.section].name != ".text"):
+        return None
+    proof = result.evidence[len(result.candidate) - 4]
+    delta = caller.size + int.from_bytes(result.original[-1:], "little", signed=True)
+    siblings = common.functions.get(proof["symbol"], ())
+    if (len(siblings) != 1 or siblings[0].info != 2 or siblings[0].section != caller.section
+            or siblings[0].value != caller.value + delta or int(proof["address"], 16) != xp2.value + delta):
+        return None
+    peers = [s for s in image.functions.get(proof["symbol"], ()) if s.value == xp2.value + delta]
+    if (len(peers) != 1 or peers[0].info != 2 or peers[0].size != siblings[0].size
+            or compare(image, peers[0], common, siblings[0], aliases).status not in MATCHES):
+        return None
+    body = compare(image, xp2, common, caller, aliases)
+    if body.status != "exact":
+        return None
+    body.evidence[caller.size - 1] = dict(proof, common_text=True)
+    return body
+
+
 def needed_variants(image, obj, names, linked):
     # Local helpers are verified recursively. Include their references
     # so that a file run has the same alias proofs as a full-tree run.
@@ -317,13 +354,19 @@ def run(args):
                 # The assembler can only shorten local jumps when both ends
                 # are in the same section. Recompile once per affected file.
                 unsplit = False
-                if (not args.object and not args.calibrate and c.status == "unresolved"
-                        and any(label.startswith("reloc 2 .text.") for label in c.unresolved.values())):
+                if (not args.object and not args.calibrate and
+                        (short_tail_jump(c) or (c.status == "unresolved" and any(
+                            label.startswith("reloc 2 .text.") for label in c.unresolved.values())))):
                     if common is None:
                         paths = build(args, [source], [profile], common_text=True)
                         obj.common_text = Object(paths[profile, source])
                         common = verified_text(image, obj.common_text, aliases)
-                    if xp2 in common:
+                    if short_tail_jump(c):
+                        proven = verify_short_tail(image, obj.common_text, xp2, c, aliases)
+                        if proven:
+                            c = proven
+                            unsplit = True
+                    elif xp2 in common:
                         c = common[xp2]
                         unsplit = True
                     else:
@@ -335,7 +378,7 @@ def run(args):
                               original_size=len(c.original), candidate_size=len(c.candidate),
                               status=c.status, relocations=c.relocations, unresolved=c.unresolved)
                 if unsplit:
-                    result["common_text_symbols"] = len(common)
+                    result["common_text_symbols"] = len(common) if xp2 in common else 2
                 if c.evidence:
                     result["evidence"] = c.evidence
                 if c.unverified_variants:
