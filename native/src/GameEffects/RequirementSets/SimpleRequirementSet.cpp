@@ -7,9 +7,134 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameEffects/Memory/Allocator.inl"
 #include "GameEffects/IRequirementDefinition.hpp"
+#include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IRequirement.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/RequirementSystem.hpp"
+#include "GameEffects/IRequirementSetDefinition.hpp"
 #include "GameCore/Message/Signal.inl"
 
 namespace GameEffects::RequirementSets {
+
+// Linux XP2 RVA 0x2336430
+SimpleRequirementSet::SimpleRequirementSet()
+    : m_Id(-1), m_State(RequirementState::NotMet), m_OnStateChanged({}) {}
+
+// Linux XP2 RVA 0x23f88b0
+SimpleRequirementSet::~SimpleRequirementSet() { RemoveAllRequirements(); }
+
+// Linux XP2 RVA 0x2336720
+bool SimpleRequirementSet::Initialize(const RequirementSetParameters& parameters) {
+    m_Definition = parameters.Definition;
+    m_Context = parameters.Context;
+    m_Subject = parameters.Subject;
+
+    const auto& names = m_Definition->GetRequirements();
+    m_Requirements.reserve(names.size());
+    m_RequirementHandles.reserve(names.size());
+
+    auto& requirementSystem = parameters.GameEffects.GetRequirementSystem();
+    for (const auto& name : names) {
+        auto requirement = requirementSystem.GetRequirement(m_Context, m_Subject, name);
+        if (requirement) {
+            m_Requirements.push_back(requirement);
+        } else {
+            requirement = requirementSystem.GetRequirement(m_Context, m_Subject, "NEVER_MET");
+            if (requirement) {
+                m_Requirements.push_back(requirement);
+            }
+        }
+    }
+
+    SimpleRequirementSet::Attach();
+    SetState(Test(), false);
+    return true;
+}
+
+// Linux XP2 RVA 0x2336eb0
+void SimpleRequirementSet::Attach() {
+    m_RequirementHandles.clear();
+    for (const auto& requirement : m_Requirements) {
+        auto handle = requirement->GetOnStateChanged().Subscribe(
+        // Linux XP2 RVA 0x23f9990
+            [this](const IRequirement*, RequirementState, RequirementState state) {
+                RequirementChangedState(state);
+            });
+        m_RequirementHandles.push_back(std::move(handle));
+    }
+}
+
+// Linux XP2 RVA 0x2337080
+void SimpleRequirementSet::Detach() {
+    if (m_RequirementHandles.end() == m_RequirementHandles.begin()) {
+        return;
+    }
+    for (std::size_t i = 0; i < m_Requirements.size(); ++i) {
+        m_Requirements[i]->GetOnStateChanged().Unsubscribe(m_RequirementHandles[i]);
+    }
+}
+
+// Linux XP2 RVA 0x2337160
+bool SimpleRequirementSet::IsMet() const {
+    return m_State == RequirementState::Met || m_State == RequirementState::AlwaysMet;
+}
+
+// Linux XP2 RVA 0x2337180
+bool SimpleRequirementSet::IsTriggered() const { return m_State == RequirementState::MetOnce; }
+
+// Linux XP2 RVA 0x2337190
+void SimpleRequirementSet::ResetTrigger() {
+    if (m_State == RequirementState::MetOnce) {
+        m_State = RequirementState::Met;
+    }
+}
+
+// Linux XP2 RVA 0x23371c0
+bool SimpleRequirementSet::Has(RequirementReference requirement) const {
+    const auto found = std::find_if(m_Requirements.begin(), m_Requirements.end(),
+        // Linux XP2 RVA 0x23f99a0
+        [&requirement](const RequirementReference& candidate) {
+            const auto* expected = requirement.get();
+            return candidate.get() == expected;
+        });
+    return found != m_Requirements.end();
+}
+
+// Linux XP2 RVA 0x2337210
+bool SimpleRequirementSet::References(const ModifierObjectReference& object) const {
+    if (!object) {
+        return false;
+    }
+    if (m_Context && m_Context->GetInstanceId() == object->GetInstanceId()) {
+        return true;
+    }
+    if (m_Subject && m_Subject->GetInstanceId() == object->GetInstanceId()) {
+        return true;
+    }
+    for (const auto& requirement : m_Requirements) {
+        if (requirement->References(object)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x23375b0
+void SimpleRequirementSet::RemoveRequirement(const RequirementReference& requirement) {
+    const auto found = std::find(m_Requirements.begin(), m_Requirements.end(), requirement);
+    if (found == m_Requirements.end()) {
+        return;
+    }
+
+    if (m_RequirementHandles.end() != m_RequirementHandles.begin()) {
+        const auto index = static_cast<std::size_t>(found - m_Requirements.begin());
+        requirement->GetOnStateChanged().Unsubscribe(m_RequirementHandles[index]);
+        m_RequirementHandles[index] = std::move(m_RequirementHandles.back());
+        m_RequirementHandles.pop_back();
+    }
+    *found = std::move(m_Requirements.back());
+    m_Requirements.pop_back();
+}
 
 // Linux XP2 RVA 0x2337170
 bool SimpleRequirementSet::GetProgress(int &, int &) const { return false; }
