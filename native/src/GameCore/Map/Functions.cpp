@@ -191,14 +191,14 @@ GameCore::PlotCoord GetAdjacentPlotCoord(int iX, int iY, GameCore::DirectionType
         const int iXNext = Hexspace::XToPlotX(iXNextHex, iYNext);
         const int iXWrapped = CoordRange(iXNext, iMapWidth, bWrapX);
         const int iYWrapped = CoordRange(iYNext, iMapHeight, bWrapY);
-        if (iXWrapped < 0 || iYWrapped >= iMapHeight || iXWrapped >= iMapWidth || iYWrapped < 0)
-            return {};
+        if (iXWrapped < 0 || iYWrapped >= iMapHeight ||
+            iXWrapped >= iMapWidth || iYWrapped < 0) return {};
         return {iXWrapped, iYWrapped};
     }
     const int iXWrapped = CoordRange(iX, iMapWidth, bWrapX);
     const int iYWrapped = CoordRange(iY, iMapHeight, bWrapY);
-    if (iXWrapped < 0 || iYWrapped < 0 || iXWrapped >= iMapWidth || iYWrapped >= iMapHeight)
-        return {};
+    if (iXWrapped < 0 || iYWrapped >= iMapHeight ||
+        iXWrapped >= iMapWidth || iYWrapped < 0) return {};
     return {iXWrapped, iYWrapped};
 }
 
@@ -238,8 +238,8 @@ int GetPlotDistance(int iX1, int iY1, int iX2, int iY2,
     if (bWrapX) {
         const int iWrappedDistanceL = Hexspace::Distance(iDX - iMapWidth, iDY);
         const int iWrappedDistanceR = Hexspace::Distance(iDX + iMapWidth, iDY);
-        const int iWrappedDistance = iWrappedDistanceL <= iWrappedDistanceR
-            ? iWrappedDistanceL : iWrappedDistanceR;
+        int iWrappedDistance = iWrappedDistanceR;
+        if (iWrappedDistanceL <= iWrappedDistanceR) iWrappedDistance = iWrappedDistanceL;
         iDistance = iDistance > iWrappedDistance ? iWrappedDistance : iDistance;
     }
     return iDistance;
@@ -259,23 +259,23 @@ bool VertOrderLeft(const GameCore::PlotCoord& a, const GameCore::PlotCoord& b) {
 
 // Linux XP2 RVA 0x2cf0850
 int orientation(const FloatCoord& a, const FloatCoord& b, const GameCore::PlotCoord& c) {
-    const GameCore::FixedPoint cross =
+    const GameCore::FixedPoint orient =
         (b.x * 2 + b.y - (a.x * 2 + a.y)) * (GameCore::FixedPoint(c.y) - b.y) -
         (GameCore::FixedPoint(2 * c.x + c.y) - (b.x * 2 + b.y)) * (b.y - a.y);
     const GameCore::FixedPoint zero(0.0f);
-    return cross == zero ? 0 : (cross < zero ? 1 : 2);
+    return orient == zero ? 0 : (orient < zero ? 1 : 2);
 }
 
 // Linux XP2 RVA 0x2cf0a30
 int orientation(const GameCore::PlotCoord& a, const GameCore::PlotCoord& b, const FloatCoord& c) {
-    const GameCore::FixedPoint cross =
+    const GameCore::FixedPoint orient =
         GameCore::FixedPoint(2 * b.x + b.y - 2 * a.x - a.y) *
             (c.y - GameCore::FixedPoint(b.y)) -
         (c.x * 2 + c.y -
          (GameCore::FixedPoint(2 * b.x) + GameCore::FixedPoint(b.y))) *
             GameCore::FixedPoint(b.y - a.y);
     const GameCore::FixedPoint zero(0.0f);
-    return cross == zero ? 0 : (cross < zero ? 1 : 2);
+    return orient == zero ? 0 : (orient < zero ? 1 : 2);
 }
 
 // Linux XP2 RVA 0x2cf0c00
@@ -314,23 +314,26 @@ GameCore::PlotCoord CoordToPlot(const FloatCoord& coord, FloatCoord& delta, bool
 
 // Linux XP2 RVA 0x2cf12b0
 bool onSegment(const FloatCoord& a, const GameCore::PlotCoord& x, const GameCore::PlotCoord& y) {
+    if (a.x.AsFloat() == static_cast<float>(x.x) && a.y.AsFloat() == static_cast<float>(x.y))
+        return false;
+    if (a.x.AsFloat() == static_cast<float>(y.y) && a.y.AsFloat() == static_cast<float>(y.y))
+        return false;
     const FloatCoord first{GameCore::FixedPoint(x.x), GameCore::FixedPoint(x.y)};
-    const FloatCoord second{GameCore::FixedPoint(y.x), GameCore::FixedPoint(y.y)};
-    if (a == first) return false;
-    if (a == second) return false;
     const GameCore::FixedPoint projectedA = a.x * GameCore::FixedPoint(2) + a.y;
     const GameCore::FixedPoint projectedFirst = first.x * GameCore::FixedPoint(2) + first.y;
-    const GameCore::FixedPoint projectedSecond = second.x * GameCore::FixedPoint(2) + second.y;
+    const GameCore::FixedPoint projectedSecond =
+        GameCore::FixedPoint(y.x) * GameCore::FixedPoint(2) + GameCore::FixedPoint(y.y);
     return projectedA <= std::max(projectedFirst, projectedSecond) &&
            projectedA >= std::min(projectedFirst, projectedSecond) &&
-           a.y <= std::max(first.y, second.y) && a.y >= std::min(first.y, second.y);
+           a.y <= std::max(first.y, GameCore::FixedPoint(y.y)) &&
+           a.y >= std::min(first.y, GameCore::FixedPoint(y.y));
 }
 
 // Linux XP2 RVA 0x2cf14b0
 bool onSegment(const GameCore::PlotCoord& a, const FloatCoord& x, const FloatCoord& y) {
     if (static_cast<float>(a.x) == x.x.AsFloat() && static_cast<float>(a.y) == x.y.AsFloat())
         return false;
-    if (static_cast<float>(a.x) == y.x.AsFloat() && static_cast<float>(a.y) == y.y.AsFloat())
+    if (static_cast<float>(a.x) == y.y.AsFloat() && static_cast<float>(a.y) == y.y.AsFloat())
         return false;
     const float projectedPoint = static_cast<float>(2 * a.x + a.y);
     const float pointY = static_cast<float>(a.y);
@@ -348,7 +351,8 @@ bool intersects(const FloatCoord& p1, const FloatCoord& p2,
     const int orient2 = orientation(p1, p2, q2);
     const int orient3 = orientation(q1, q2, p1);
     const int orient4 = orientation(q1, q2, p2);
-    if (orient1 != orient2 && orient3 != orient4 && orient1 && orient2 && orient3 && orient4)
+    if (orient3 != orient4 && orient1 != orient2 &&
+        (orient1 * orient2) * (orient3 * orient4))
         return true;
     return (!orient1 && onSegment(q1, p1, p2)) || (!orient2 && onSegment(q2, p1, p2)) ||
            (!orient3 && onSegment(p1, q1, q2)) || (!orient4 && onSegment(p2, q1, q2));
@@ -357,18 +361,20 @@ bool intersects(const FloatCoord& p1, const FloatCoord& p2,
 // Linux XP2 RVA 0x2cf3900
 bool IsInCircle(const GameCore::PlotCoord& aIn, const GameCore::PlotCoord& bIn,
                 const GameCore::PlotCoord& cIn, const GameCore::PlotCoord& d) {
-    const int x = 2 * aIn.x + aIn.y - 2 * d.x - d.y;
-    const int y = 2 * bIn.x + bIn.y - 2 * d.x - d.y;
-    const int z = 2 * cIn.x + cIn.y - 2 * d.x - d.y;
-    const int deltaAY = aIn.y - d.y;
-    const int deltaBY = bIn.y - d.y;
-    const int deltaCY = cIn.y - d.y;
-    const float base = HexMagnitudeSq(d);
-    const float u = HexMagnitudeSq(aIn) - base;
-    const float v = HexMagnitudeSq(bIn) - base;
-    const float w = HexMagnitudeSq(cIn) - base;
-    return (x * deltaBY) * w + (y * deltaCY) * u + (z * deltaAY) * v -
-           x * v * deltaCY - y * w * deltaAY - z * u * deltaBY > 0;
+    const int a11 = 2 * aIn.x + aIn.y - 2 * d.x - d.y;
+    const int a12 = 2 * bIn.x + bIn.y - 2 * d.x - d.y;
+    const int a13 = 2 * cIn.x + cIn.y - 2 * d.x - d.y;
+    const int a21 = aIn.y - d.y;
+    const int a22 = bIn.y - d.y;
+    const int a23 = cIn.y - d.y;
+    float a31 = HexMagnitudeSq(aIn);
+    a31 -= HexMagnitudeSq(d);
+    float a32 = HexMagnitudeSq(bIn);
+    a32 -= HexMagnitudeSq(d);
+    float a33 = HexMagnitudeSq(cIn);
+    a33 -= HexMagnitudeSq(d);
+    return a11 * a22 * a33 + a12 * a23 * a31 + a13 * a21 * a32 -
+           a13 * a22 * a31 - a12 * a21 * a33 - a11 * a23 * a32 > 0;
 }
 
 // Linux XP2 RVA 0x2cf4330
@@ -428,12 +434,10 @@ GameCore::FixedPoint GetHexDistToCellSq(const GameCore::PlotCoord& curCell,
 GameCore::FixedPoint DistToLineSq(const GameCore::PlotCoord& endA,
                                   const GameCore::PlotCoord& endB,
                                   const FloatCoord& point) {
-    const GameCore::FixedPoint half(2);
-    const GameCore::FixedPoint threeQuarters(0.75f);
     const GameCore::FixedPoint deltaX(
         static_cast<float>(endB.x - endA.x) + static_cast<float>(endB.y - endA.y) * 0.5f);
     const GameCore::FixedPoint rawDeltaY(static_cast<float>(endB.y - endA.y));
-    const GameCore::FixedPoint pointX = point.x + point.y / half;
+    const GameCore::FixedPoint pointX = point.x + point.y / GameCore::FixedPoint(2);
     const GameCore::FixedPoint rawPointY = point.y;
     const GameCore::FixedPoint rawNumerator =
         pointX * rawDeltaY - rawPointY * deltaX -
@@ -441,8 +445,8 @@ GameCore::FixedPoint DistToLineSq(const GameCore::PlotCoord& endA,
                               static_cast<float>(endA.y) * 0.5f) * static_cast<float>(endB.y)) +
         GameCore::FixedPoint((static_cast<float>(endB.x) +
                               static_cast<float>(endB.y) * 0.5f) * static_cast<float>(endA.y));
-    return rawNumerator * rawNumerator * threeQuarters /
-        (deltaX * deltaX + rawDeltaY * rawDeltaY * threeQuarters);
+    return rawNumerator * rawNumerator * GameCore::FixedPoint(0.75f) /
+        (deltaX * deltaX + rawDeltaY * rawDeltaY * GameCore::FixedPoint(0.75f));
 }
 
 } // namespace GameCore::Map
