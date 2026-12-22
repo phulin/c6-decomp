@@ -1,5 +1,5 @@
-#include "Serialization/IStream.hpp"
-#include "Serialization/OStream.hpp"
+#include "Serialization/IStream.inl"
+#include "Serialization/OStream.inl"
 #include "uint16.hpp"
 #include "uint32.hpp"
 
