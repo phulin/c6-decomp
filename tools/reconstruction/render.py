@@ -375,6 +375,7 @@ def _render(record, records, problems, parents, anonymous):
         "GameCore::Formation::Instance": [
             ("GameCore::Player::Formations", "0x2b04e66, 0x2b04e7b"),
             ("GameCore::Unit::Placement", "0x2c41735"),
+            ("Movement", "0x2947745, 0x2948ddb, 0x2948de7"),
         ],
         "GameCore::City::IInstance": [("Placement", "0x28bd1fe, 0x28bd208, 0x28bd83a, 0x28bd848")],
         "GameCore::City::Instance": [
@@ -385,6 +386,7 @@ def _render(record, records, problems, parents, anonymous):
             ("GameCore::Map::Terrain::Builder", "0x2d14821, 0x2d14b04"),
             ("GameCore::Cache::Map::Instance", "0x27c3480, 0x27c34a0"),
             ("GameCore::Map::Resource::Builder", "0x2d0bf87, 0x2d0bfa7")],
+        "GameCore::AI::Military": [("GameCore::Barbarian::Manager", "0x2830e28")],
         "GameCore::AI::CityBuild": [("GameCore::City::Instance", "0x2898780")],
         "GameCore::Cache::Map::Player::Visibility::Instance::Layer": [
             ("Instance", "0x27f4a10, 0x27f4ba0")],
@@ -406,6 +408,7 @@ def _render(record, records, problems, parents, anonymous):
         "GameCore::Map::Plot::Instance": [
             ("GameCore::Unit::Placement", "0x2c42c60"),
             ("GameCore::Map::Area::Builder", "0x2cec02e, 0x2cec178, 0x2cec320"),
+            ("GameCore::Map::Improvement::Builder", "0x2a3927a, 0x2a392ec, 0x2a395c4"),
             ("GameCore::Map::Region::Builder", "0x2d04c8b"),
             ("GameCore::Map::Resource::Builder", "0x2d0bf57, 0x2d0c023"),
             ("GameCore::Map::Terrain::Builder", "0x2d16d50"),

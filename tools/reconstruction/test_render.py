@@ -64,6 +64,18 @@ class RenderTest(unittest.TestCase):
         self.assertIn("friend class GameCore::Map::Terrain::Builder;",
                       self.draw(record("GameCore::Map::Instance")))
 
+    def test_formation_movement_can_update_last_path(self):
+        self.assertIn("friend class Movement;",
+                      self.draw(record("GameCore::Formation::Instance")))
+
+    def test_improvement_builder_can_edit_pillage_state(self):
+        self.assertIn("friend class GameCore::Map::Improvement::Builder;",
+                      self.draw(record("GameCore::Map::Plot::Instance")))
+
+    def test_barbarians_can_evaluate_new_operations(self):
+        self.assertIn("friend class GameCore::Barbarian::Manager;",
+                      self.draw(record("GameCore::AI::Military")))
+
     def test_clans_can_initialize_a_converted_city_state(self):
         self.assertIn("friend class GameCore::Barbarian::ClansManager;",
                       self.draw(record("GameCore::Player::Instance")))
