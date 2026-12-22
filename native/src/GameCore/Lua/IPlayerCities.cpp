@@ -1,8 +1,11 @@
 #include "GameCore/Lua/IPlayerCities.hpp"
 #include "GameCore/City/Instance.hpp"
+#include "GameCore/City/InitializationParameters.hpp"
 #include "GameCore/Lua/ICity.hpp"
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Rules/Players/Functions.hpp"
+#include "GameCore/Rules/Players/Instance.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
@@ -103,6 +106,24 @@ int32 IPlayerCities::lFindClosest(lua_State* L) {
     const auto* plot = Context::Globals::GetMap()->GetPlot(x, y);
     if (!plot) return 0;
     ICity::Push(L, cities->FindClosest(plot, owner != PlayerTypes::NO_PLAYER, owner));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cd6700
+int32 IPlayerCities::lCreate(lua_State* L) {
+    auto* cities = GetInstance(L, 1, true);
+    const int x = luaL_optinteger(L, 2, -1);
+    const int y = luaL_optinteger(L, 3, -1);
+    if (x >= 0 && y >= 0) {
+        City::InitializationParameters parameters;
+        parameters.m_bCapital = cities->GetCount() == 0;
+        parameters.m_bOriginalCapital = parameters.m_bCapital &&
+            Rules::Players::Get().CanSetOriginalCapital(&cities->GetPlayer(), nullptr);
+        auto* city = cities->Create(parameters, x, y, nullptr);
+        ICity::Push(L, city);
+    } else {
+        ICity::Push(L, nullptr);
+    }
     return 1;
 }
 
