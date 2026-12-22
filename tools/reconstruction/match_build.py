@@ -141,12 +141,14 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
             # here, e.g. at 0x238c9d0. GetSignals (0x1fe3900) is a header
             # getter visible in the original game effects compilation unit.
             body = source.read_text()
+            # Only the signal accessors belong here. Pulling in the game
+            # destructor also emits every signal destructor in subscribers.
             # Weak captures also require the nonthrowing getter during
             # subscription (0x2386840, 0x23b0970).
             if ("ArgumentProcessor " in body or "std::weak_ptr<" in body
                     or re.search(r"\bauto owner = GetOwner\(\);", body)):
-                if "GameCore/Game/Instance.cpp" not in includes:
-                    context.extend(["-include", "GameCore/Game/Instance.cpp"])
+                if "GameCore/Game/Signals.cpp" not in includes:
+                    context.extend(["-include", "GameCore/Game/Signals.cpp"])
         # GetGameEventHandler is in that same GameEffects unity source.
         # Its getter is visible when Clang schedules the virtual unit ID
         # lookup before the handler call at 0x238bf39 and 0x238bfb9.
@@ -161,7 +163,7 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
         # accessors also see the header-defined game getter (0x1fe3900).
         if source.resolve() == ROOT / "native/src/GameEffects/Instance.cpp":
             for path in ("GameEffects/Validation.cpp", "GameEffects/ObjectPool.cpp",
-                         "GameCore/Game/Instance.cpp"):
+                         "GameCore/Game/Signals.cpp"):
                 if path not in includes:
                     context.extend(["-include", path])
         # Both definitions are in _GameEffects_XP2_All.cpp. The count query
