@@ -15,8 +15,10 @@
 #include "GameCore/City/CManager.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/CityID.hpp"
 #include "GameCore/Configuration/Player/Instance.hpp"
 #include "GameCore/ImprovementInitializationParameters.hpp"
+#include "String/BasicT.inl"
 
 namespace GameCore::Game::History {
 
@@ -78,7 +80,7 @@ bool ImprovementConstructedMomentDispatcher::Initialize() {
                            const auto plot_index = plot->GetIndex();
                            if (features.GetPlotYield(plot_index, YieldTypes{static_cast<int>(yield_type)}) > 0) {
                                if (!HasMoment(MomentTypes{0xd2b63f0d}, owner)) {
-                                   const auto& owning_city = plot->GetCityAttributes().GetOwningCity();
+                                   const Player::CityID owning_city = plot->GetCityAttributes().GetOwningCity();
                                    if (const auto* city = City::CManager::GetCity(owning_city)) {
                                        Moment moment(MomentTypes{0xd2b63f0d}, owner, plot->GetLocation());
                                        moment.SetExtraData(MomentDataTypes{0x52ab403e}, type);
@@ -101,8 +103,9 @@ bool ImprovementConstructedMomentDispatcher::Initialize() {
                        }
                        Moment moment(moment_type, owner, plot->GetLocation());
                        moment.SetExtraData(MomentDataTypes{0x52ab403e}, type);
-                       const auto& owning_city = plot->GetCityAttributes().GetOwningCity();
-                       if (const auto* city = City::CManager::GetCity(owning_city))
+                       const Player::CityID owning_city = plot->GetCityAttributes().GetOwningCity();
+                       const auto* city = City::CManager::GetCity(owning_city);
+                       if (city)
                            moment.SetCityName(city->GetName());
                        HandleMoment(moment);
                        return;
@@ -127,8 +130,9 @@ bool ImprovementConstructedMomentDispatcher::Initialize() {
                        }
                        Moment moment(moment_type, owner, plot->GetLocation());
                        moment.SetExtraData(MomentDataTypes{0x52ab403e}, type);
-                       const auto& owning_city = plot->GetCityAttributes().GetOwningCity();
-                       if (const auto* city = City::CManager::GetCity(owning_city))
+                       const Player::CityID owning_city = plot->GetCityAttributes().GetOwningCity();
+                       const auto* city = City::CManager::GetCity(owning_city);
+                       if (city)
                            moment.SetCityName(city->GetName());
                        HandleMoment(moment);
                        return;
@@ -143,8 +147,9 @@ bool ImprovementConstructedMomentDispatcher::Initialize() {
                        const ResourceTypes resource_type = plot->GetResourceType();
                        if (resource_type != ResourceTypes{-1})
                            moment.SetExtraData(MomentDataTypes{0x3bda8bb9}, static_cast<int>(resource_type));
-                       const auto& owning_city = plot->GetCityAttributes().GetOwningCity();
-                       if (const auto* city = City::CManager::GetCity(owning_city))
+                       const Player::CityID owning_city = plot->GetCityAttributes().GetOwningCity();
+                       const auto* city = City::CManager::GetCity(owning_city);
+                       if (city)
                            moment.SetCityName(city->GetName());
                        HandleMoment(moment);
                        return;
@@ -159,7 +164,7 @@ bool ImprovementConstructedMomentDispatcher::Initialize() {
                        const ResourceTypes resource_type = plot->GetResourceType();
                        if (resource_type != ResourceTypes{-1})
                            moment.SetExtraData(MomentDataTypes{0x3bda8bb9}, static_cast<int>(resource_type));
-                       const auto& owning_city = plot->GetCityAttributes().GetOwningCity();
+                       const Player::CityID owning_city = plot->GetCityAttributes().GetOwningCity();
                        if (const auto* city = City::CManager::GetCity(owning_city))
                            moment.SetCityName(city->GetName());
                        HandleMoment(moment);
