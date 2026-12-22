@@ -67,6 +67,7 @@ const GameCore::City::Instance & BuildQueue::GetCity() const {
 #include "GameCore/Definition/ProjectPrereq.hpp"
 #include "GameCore/Definition/Project_YieldConversion.hpp"
 #include "GameCore/Definition/Project_ResourceCost.hpp"
+#include "GameCore/Definition/Project_BuildingCost.hpp"
 #include "GameCore/Definition/Resource.hpp"
 #include "GameCore/Definition/Utility.hpp"
 #include "GameCore/Definition/UnitReference.hpp"
@@ -111,6 +112,11 @@ const GameCore::City::Instance & BuildQueue::GetCity() const {
 #include "GameCore/Rules/Units/Instance.hpp"
 #include "GameCore/Rules/Movement/Functions.hpp"
 #include "GameCore/Rules/Movement/Instance.hpp"
+#include "GameCore/Configuration/Game/Instance.hpp"
+#include "GameCore/Rules/Appeal/Functions.hpp"
+#include "GameCore/Rules/Appeal/Instance.hpp"
+#include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/Map/Player/Visibility/Manager.hpp"
 #include "GameCore/Rules/Cities/Functions.hpp"
 #include "GameCore/Rules/Cities/Instance.hpp"
 #include "Data/TypedVariant.hpp"
@@ -1373,6 +1379,109 @@ void BuildQueue::RemoveReservedResources(GameCore::City::BuildQueueNode * pFront
             kPlayerResources.ChangeReservedResourceAmount(eResourceType, -iAmount);
         }
     }
+}
+
+// Linux XP2 RVA 0x2859b00
+bool BuildQueue::PostCreateDistrict(const GameCore::Definition::District & kDistrictDefinition,
+    const GameCore::PlotCoord & kLocation, bool bIsProduction) {
+    auto& kPlayer = Context::Globals::GetPlayer(GetCity().GetOwner());
+    auto* pkMap = Context::Globals::EditMap();
+    const auto eDistrict = DistrictTypes(kDistrictDefinition.GetCollectionIndex());
+    auto* pkDistrictPlot = pkMap->EditPlot(kLocation);
+    auto& kBuilder = pkMap->GetImprovementBuilder();
+    if (!pkDistrictPlot) return false;
+    if (!kBuilder.SetDistrictType(pkDistrictPlot, eDistrict, GetCity().GetOwner())) return true;
+
+    auto* pkDistrict = CManager::EditDistrictAt(pkDistrictPlot->GetLocation());
+    if (!pkDistrict) return true;
+    City::Manager::SetComplete(pkDistrict, true, true);
+    RemoveDistrictProgress(pkDistrict);
+
+    const auto* pkXP2DistrictInfo = Definitions::GetDistrict_XP2Definitions().Find(
+        kDistrictDefinition.GetDistrictTypeHash());
+    if (pkXP2DistrictInfo && pkXP2DistrictInfo->IsCanal() && pkDistrictPlot->HasCityAttributes()) {
+        pkDistrictPlot->EditCityAttributes().SetDomainValid(DomainMask::DOMAIN_MASK_SEA, true);
+        Rules::Cities::Get().MarkAdjacentCitiesNavigable(pkDistrictPlot);
+    }
+
+    bool bCaptureOwnedTiles = false;
+    if (kPlayer.GetCulture().IsCultureBombTrigger(eDistrict, &bCaptureOwnedTiles))
+        Rules::Economic::Get().DoCultureBombAt(kLocation, bCaptureOwnedTiles);
+    if (kPlayer.GetMoveCapitalDistict() == eDistrict)
+        City::Manager::MoveCapital(kPlayer.GetID(), &EditCity());
+
+    Reporting::Event::Send(Reporting::Event::Type(0x6d7163b0, 0xccb6d5be),
+        pkDistrict->GetComponentID(), pkDistrict->GetLocation(), int(eDistrict), 100);
+    Rules::Appeal::Get().Update(pkDistrict->GetLocation());
+    if (bIsProduction) {
+        Reporting::Event::Send(Reporting::Event::Type(0x3182bc8e), GetCity().GetComponentID(),
+            2, int(kDistrictDefinition.GetCollectionIndex()));
+    }
+
+    kPlayer.EditDistricts().RecomputeCost(eDistrict);
+    const auto eVisState = Context::Globals::GetLocalPlayerVisibility().GetRevealedState(kLocation);
+    Player::Initializer::StartingBuildings(*Context::Globals::GetConfiguration(), kPlayer,
+        kLocation, &EditCity(), eDistrict);
+    const bool bVisibilityUpdatesDisabled = Context::Globals::GetPlayerVisibility().AreVisibilityUpdateMessagesDisabled();
+    if (eVisState != RevealedState::NOT_REVEALED && !bVisibilityUpdatesDisabled) {
+        Reporting::Event::Send(Reporting::Event::Type(0x28d6ebbe), pkDistrict->GetComponentID(), int(eVisState));
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2859e60
+bool BuildQueue::PostCreateProject(const GameCore::Definition::Project & kProjectDefinition, bool bIsProduction) {
+    const auto eProject = ProjectTypes(kProjectDefinition.GetCollectionIndex());
+    auto& kPlayer = Context::Globals::GetPlayer(GetCity().GetOwner());
+    kPlayer.EditStats().ProjectAdvanced(eProject);
+
+    const uint uiCostGroup = Rules::Economic::Shared::Instance::GetProjectCostGroup(eProject);
+    if (uiCostGroup) {
+        const int iCurProp = static_cast<int>(kPlayer.GetDynamicProperties().GetVariant(uiCostGroup));
+        kPlayer.EditDynamicProperties().SetVariant(uiCostGroup, iCurProp + 1);
+    }
+
+    const auto* pVisualBuildingInfo = kProjectDefinition.GetVisualBuildingReference();
+    const auto eVisualBuilding = pVisualBuildingInfo
+        ? BuildingTypes(pVisualBuildingInfo->GetCollectionIndex()) : BuildingTypes::NO_BUILDING;
+    if (pVisualBuildingInfo) {
+        const int iConstructionPlotIndex = GetConstructionPlot(eVisualBuilding);
+        if (iConstructionPlotIndex != -1) {
+            const auto kBuildingPlot = Map::GetInstance().GetPlotXY(iConstructionPlotIndex);
+            PostCreateBuilding(*pVisualBuildingInfo, kBuildingPlot);
+        }
+    }
+
+    const auto& kProjectBuildingCosts = Definitions::GetProject_BuildingCostDefinitions();
+    for (auto it = kProjectBuildingCosts.begin(); it != kProjectBuildingCosts.end(); ++it) {
+        const auto* pProjectBuildingCostInfo = *it;
+        if (pProjectBuildingCostInfo->GetProjectTypeHash() != kProjectDefinition.GetProjectTypeHash()) continue;
+        const auto* pConsumedBuildingInfo = pProjectBuildingCostInfo->GetConsumedBuildingReference();
+        if (!pConsumedBuildingInfo) continue;
+        const auto eConsumeBuilding = BuildingTypes(pConsumedBuildingInfo->GetCollectionIndex());
+        if (eConsumeBuilding == BuildingTypes::NO_BUILDING) continue;
+        if (GetCity().GetBuildings().HasBuilding(eConsumeBuilding))
+            EditCity().EditBuildings().RemoveBuilding(eConsumeBuilding);
+    }
+
+    const auto* pProjectXP2Info = Definitions::GetProject_XP2Definitions().Find(kProjectDefinition.GetTypeHash());
+    if (pProjectXP2Info) {
+        const auto* pCreateBuildingInfo = pProjectXP2Info->GetCreateBuildingReference();
+        if (pCreateBuildingInfo) {
+            const auto eCreateBuilding = BuildingTypes(pCreateBuildingInfo->GetCollectionIndex());
+            const GameCore::PlotCoord kBuildingPlot;
+            CreateBuilding(eCreateBuilding, kBuildingPlot, 100, true, false);
+        }
+    }
+
+    kPlayer.GetSignals().OnProjectAdvancedInCity.Dispatch(eProject, GetCity().GetID());
+    Context::Globals::GetGame()->GetSignals().OnProjectAdvancedInCity.Dispatch(&EditCity(), eProject);
+    Reporting::Event::Send(Reporting::Event::Type(0x3182bc8e), GetCity().GetComponentID(),
+        int(bIsProduction ? 3 : 2), int(eProject), int(eVisualBuilding));
+
+    if (eVisualBuilding != BuildingTypes::NO_BUILDING)
+        EditCity().EditBuildings().RemoveBuilding(eVisualBuilding);
+    return true;
 }
 
 // Linux XP2 RVA 0x2850fc0
