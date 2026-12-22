@@ -60,6 +60,14 @@ Districts::~Districts() { DestroyAll(); }
 // Linux XP2 RVA 0x2884c70
 Districts::Districts() : m_pCity(nullptr) {}
 
+// Linux XP2 RVA 0x28b0180
+Districts& Districts::operator=(Districts&& other) {
+    m_pCity = other.m_pCity;
+    m_kDistricts.operator=(std::move(other.m_kDistricts));
+    m_iExtraDistricts = other.m_iExtraDistricts;
+    return *this;
+}
+
 // Linux XP2 RVA 0x2884d90
 void Districts::Initialize(GameCore::City::Instance * pCity) {
     m_pCity = pCity;
@@ -212,8 +220,7 @@ void Districts::Destroy(GameCore::District::Instance * pkDistrict) {
     if (!pkDistrict) return;
 
     pkDistrict->MarkForDelete();
-    const auto componentID = pkDistrict->GetComponentID();
-    Reporting::Event::Send(Reporting::Event::Type(0xfdf12323u), componentID,
+    Reporting::Event::Send(Reporting::Event::Type(0xfdf12323u), pkDistrict->GetComponentID(),
         pkDistrict->GetLocation(), 0, 0);
 
     auto& player = EditPlayer();
