@@ -10,7 +10,7 @@
 #include "GameCore/Map/Landmass/Instance.hpp"
 #include "GameCore/Map/Territory/Container.hpp"
 #include "GameCore/Map/Territory/Instance.hpp"
-#include "GameCore/Map/Territory/OceanSplitter.hpp"
+#include "GameCore/Map/Territory/OceanSplitter.inl"
 #include "GameCore/Types/Functions.hpp"
 #include "GameCore/Message/Signal.hpp"
 #include "GameCore/Message/Signal.inl"
