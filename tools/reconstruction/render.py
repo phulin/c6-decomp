@@ -354,6 +354,7 @@ def _render(record, records, problems, parents, anonymous):
             ("GameCore::Map::FeaturePlots", "0x2a429b0"),
             ("GameCore::Map::UnitContainer", "0x2a4eb4d, 0x2a4eb78"),
             ("GameCore::Cache::Map::Plot::Instance", "0x27f7e90, 0x27f81c0, 0x27f7f40, 0x27f8040")],
+        "GameCore::Map::Territory::Builder": [("OceanSplitter", "0x2d1d91d")],
         "GameCore::Barbarian::Instance": [("Manager", "0x282eac0, 0x282eaa0, 0x282eb60")],
         "GameCore::Unit::CInstance": [("GameCore::Unit::Operations::Manager", "0x2da180c, 0x2da1867")],
         "GameCore::Unit::Instance": [

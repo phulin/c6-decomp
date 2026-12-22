@@ -33,6 +33,9 @@ class RenderTest(unittest.TestCase):
     def test_context_sets_global_configuration(self):
         self.assertIn("friend class Instance;", self.draw(record("GameCore::Context::Globals")))
 
+    def test_ocean_splitter_assigns_plots_to_territories(self):
+        self.assertIn("friend class OceanSplitter;", self.draw(record("GameCore::Map::Territory::Builder")))
+
     def test_unit_manager_sets_hidden_visibility(self):
         self.assertIn("friend class Manager;", self.draw(record("GameCore::Unit::Instance")))
 
