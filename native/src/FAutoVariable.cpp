@@ -1,8 +1,15 @@
+#include "GameCore/ParentPtr.inl"
 #include "Data/TypedVariantMap.hpp"
 #include "Data/VariantMap.hpp"
 #include "GameCore/City/Citizens.hpp"
 #include "GameCore/City/Culture.hpp"
 #include "GameCore/City/Gold.hpp"
+#include "GameCore/City/Combat.hpp"
+#include "GameCore/City/Growth.hpp"
+#include "GameCore/City/Power.hpp"
+#include "GameCore/City/Religion.hpp"
+#include "GameCore/City/Resources.hpp"
+#include "GameCore/City/Trade.hpp"
 #include "GameCore/Random.hpp"
 #include "Localization/String.hpp"
 #include "GameCore/Player/PromiseData.hpp"
@@ -43,4 +50,16 @@ template void Citizens::dummyLoadDelta(Serialization::IStream&);
 template void Citizens::reset();
 template void FAutoVariable<GameCore::City::Gold, GameCore::City::Instance>::reset();
 template void FAutoVariable<GameCore::City::Culture, GameCore::City::Instance>::reset();
+// Linux XP2 RVA 0x28ad800
+template void FAutoVariable<GameCore::City::Growth, GameCore::City::Instance>::reset();
+// Linux XP2 RVA 0x28ae4e0
+template void FAutoVariable<GameCore::City::Combat, GameCore::City::Instance>::reset();
+// Linux XP2 RVA 0x28aefd0
+template void FAutoVariable<GameCore::City::Religion, GameCore::City::Instance>::reset();
+// Linux XP2 RVA 0x28b2a90
+template void FAutoVariable<GameCore::City::Resources, GameCore::City::Instance>::reset();
+// Linux XP2 RVA 0x28b35c0
+template void FAutoVariable<GameCore::City::Trade, GameCore::City::Instance>::reset();
+// Linux XP2 RVA 0x28b6660
+template void FAutoVariable<GameCore::City::Power, GameCore::City::Instance>::reset();
 template GameCore::Random& FAutoVariable<GameCore::Random, GameCore::Game::Instance>::edit();
