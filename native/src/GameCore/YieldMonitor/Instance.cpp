@@ -14,6 +14,7 @@
 #include "GameCore/Trade/Route.hpp"
 #include "GameCore/YieldMonitor/Instance.hpp"
 #include "FixedPointT.inl"
+#include "Types/Vector.inl"
 #include "fastdelegate/FastDelegate1.inl"
 #include "fastdelegate/FastDelegate3.inl"
 
