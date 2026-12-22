@@ -16,4 +16,17 @@ OStream& operator<<(OStream& stream, const GameCore::Map::Region::Chokepoint& va
     return stream;
 }
 
+// Linux XP2 RVA 0x2d02900
+IStream& operator>>(IStream& stream, GameCore::Map::Region::Chokepoint& value) {
+    value.Reset();
+    int version;
+    stream >> version;
+    stream >> value.m_id;
+    stream >> value.m_initialized;
+    stream >> value.m_endPoints;
+    stream >> value.m_chokepoints;
+    stream >> value.m_joinedAreas;
+    return stream;
+}
+
 } // namespace Serialization

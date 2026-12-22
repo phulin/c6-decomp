@@ -18,4 +18,16 @@ OStream& operator<<(OStream& stream, const GameCore::City::YieldPerTerrainType& 
     return stream;
 }
 
+// Linux XP2 RVA 0x2890c50
+IStream& operator>>(IStream& stream, GameCore::City::YieldPerTerrainType& value) {
+    int version;
+    stream >> version;
+    value.m_eTerrainType = static_cast<GameCore::TerrainTypes>(
+        ReadHashToIndexVersioned(stream, GameCore::Definitions::GetTerrainDefinitions(), version, 50, -1));
+    value.m_eYieldType = static_cast<GameCore::YieldTypes>(
+        ReadHashToIndexVersioned(stream, GameCore::Definitions::GetYieldDefinitions(), version, 50, -1));
+    ReadVersioned(stream, value.m_xAmount, version, 50, 0);
+    return stream;
+}
+
 } // namespace Serialization

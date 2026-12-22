@@ -52,4 +52,18 @@ OStream& operator<<(OStream& stream, const GameCore::Player::Heroes& value) {
     return stream;
 }
 
+// Linux XP2 RVA 0x269b3a0
+IStream& operator>>(IStream& stream, GameCore::Player::Heroes& value) {
+    int version;
+    stream >> version;
+    ReadIndexHashArray(stream, value.m_abHeroesDiscovered.edit().data(),
+                       GameCore::Definitions::GetHeroClassDefinitions());
+    stream >> value.m_iGoodyHutDiscoveryChance;
+    ReadVersioned(stream, value.m_aiPlayerInfluenceChances.edit(), version, 2, value.m_aiPlayerInfluenceChances.get());
+    ReadVersioned(stream, value.m_aiPlayerSuzerainCount.edit(), version, 4, value.m_aiPlayerSuzerainCount.get());
+    ReadVersioned(stream, value.m_aeHeroDiscoveryOrder.edit(), version, 3, value.m_aeHeroDiscoveryOrder.get());
+    ReadVersioned(stream, value.m_aeHeroClaims.edit(), version, 5, value.m_aeHeroClaims.get());
+    return stream;
+}
+
 } // namespace Serialization

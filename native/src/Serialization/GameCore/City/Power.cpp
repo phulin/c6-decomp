@@ -1,3 +1,4 @@
+#include "Serialization/FieldStreams.inl"
 #include "GameCore/City/FreePowerSource.hpp"
 #include "GameCore/City/GeneratedPowerSource.hpp"
 #include "GameCore/City/RequiredPowerSource.hpp"
@@ -54,6 +55,29 @@ OStream& operator<<(OStream& stream, const GameCore::City::GeneratedPowerSource&
     stream << value.m_xSourceConsumed;
     stream << value.m_kToCity;
     stream << value.m_kLocation;
+    return stream;
+}
+
+// Linux XP2 RVA 0x28bdfd0
+IStream& operator>>(IStream& stream, GameCore::City::FreePowerSource& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_xAmount;
+    stream >> value.m_eSource;
+    ReadVersioned(stream, value.m_iNumUniqueSources, version, 7, 0);
+    ReadVersioned(stream, value.m_kLocation, version, 9, GameCore::PlotCoord());
+    return stream;
+}
+
+// Linux XP2 RVA 0x28be220
+IStream& operator>>(IStream& stream, GameCore::City::GeneratedPowerSource& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_xAmount;
+    stream >> value.m_eSource;
+    ReadVersioned(stream, value.m_xSourceConsumed, version, 9, 0);
+    stream >> value.m_kToCity;
+    ReadVersioned(stream, value.m_kLocation, version, 9, GameCore::PlotCoord());
     return stream;
 }
 
