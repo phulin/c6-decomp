@@ -458,7 +458,8 @@ bool Manager::RequestSession(PlayerTypes eFromPlayer, PlayerTypes eToPlayer, Sta
     statement->SetResponseType(Statement::ResponseTypes::Type(0x7e9d1c4a));
     if (pkValues) statement->FromVariants(*pkValues);
     Log(statement, "Requesting Session (A)");
-    return session->Add(statement);
+    session->Add(statement);
+    return true;
 }
 
 // Linux XP2 RVA 0x2912a20
