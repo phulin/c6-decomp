@@ -241,19 +241,13 @@ bool GreatPeople::RemoveAndReplacePerson(TimelineEntry & kPersonEntry) {
 // Linux XP2 RVA 0x29d04c0
 bool GreatPeople::AwardFreePersonByClass(GameCore::PlayerTypes ePlayer,
                                           GameCore::GreatPersonClassTypes eClass) {
+    (void)GameCore::Context::Globals::GetPlayer(ePlayer);
     TimelineEntry *pEntry = EditAvailablePerson(eClass);
-    if (!pEntry || !pEntry->IsValid()) {
-        const GameCore::EraTypes eFirstEra = GameCore::Rules::Era::Get().GetFirstEra();
-        TimelineEntry kNewEntry = RollNewPerson(eClass, eFirstEra, true, ePlayer);
-        if (!kNewEntry.IsValid()) return false;
+    if (pEntry && pEntry->IsValid()) {
         NewPersonInitializationParameters kParams;
-        kParams.bDepleteMovement = true;
-        kParams.bBypassPresentTimeline = true;
-        return GrantPerson(kNewEntry, ePlayer, kParams);
+        return GrantPerson(*pEntry, ePlayer, kParams);
     }
-    NewPersonInitializationParameters kParams;
-    kParams.bDepleteMovement = true;
-    return GrantPerson(*pEntry, ePlayer, kParams);
+    return false;
 }
 
 // Linux XP2 RVA 0x29d2e60
@@ -288,18 +282,27 @@ bool GreatPeople::HasPassiveEffect(GameCore::GreatPersonIndividualTypes eIndivid
     if (!pGame || !pIndividualInfo) return false;
     GameEffects::Instance *const pEffects = pGame->GetGameEffects();
     if (!pEffects) return false;
-    const char *const sQuery = GameEffects::DatabaseUtility::GetGreatPersonIndividualBirthModifiersSql();
-    const GameEffects::ModifierDefinitionReferenceList kModifiers =
-        pEffects->GetDatabaseUtility().GetModifierDefinitions(
-            sQuery, pIndividualInfo->GetGreatPersonIndividualType());
-    return !kModifiers.empty();
+    GameEffects::ModifierDefinitionReferenceList::const_iterator itBegin;
+    GameEffects::ModifierDefinitionReferenceList::const_iterator itEnd;
+    {
+        const GameEffects::ModifierDefinitionReferenceList kModifiers =
+            pEffects->GetDatabaseUtility().GetModifierDefinitions(
+                GameEffects::DatabaseUtility::GetGreatPersonIndividualBirthModifiersSql(),
+                pIndividualInfo->GetGreatPersonIndividualType());
+        itBegin = kModifiers.begin();
+        itEnd = kModifiers.end();
+    }
+    return itBegin != itEnd;
 }
 
 // Linux XP2 RVA 0x29d0570
 void GreatPeople::AddGuarantee(GameCore::PlayerTypes ePlayer,
                                GameCore::GreatPersonClassTypes eClass,
                                GameCore::EraTypes eEra) {
-    m_vGuaranteeList.edit().push_back(GuaranteeEntry(eClass, ePlayer, eEra));
+    if (ePlayer == GameCore::PlayerTypes::NO_PLAYER ||
+        eClass == GameCore::GreatPersonClassTypes::NO_GREAT_PERSON_CLASS) return;
+    GuaranteeEntry kEntry(eClass, ePlayer, eEra);
+    m_vGuaranteeList.edit().push_back(kEntry);
 }
 
 } // namespace GameCore::Game
@@ -332,6 +335,7 @@ int GreatPeople::GetMaximumPeopleAllowedInTimeline(GameCore::GreatPersonClassTyp
         const GameCore::Definition::Map *const pMapSizeInfo =
             GameCore::Definitions::GetMapDefinitions().At(static_cast<uint>(pMap->GetMapSize()));
         if (!pMapSizeInfo) return 0;
+        int iMaximumByMap = 0x7fffffff;
         for (const GameCore::Definition::Map_GreatPersonClass *const pMapClassInfo :
                 pMapSizeInfo->GetGreatPersonClassesReference()) {
             if (!pMapClassInfo) continue;
@@ -339,9 +343,14 @@ int GreatPeople::GetMaximumPeopleAllowedInTimeline(GameCore::GreatPersonClassTyp
             if (!kMaximum.IsValid()) continue;
             const GameCore::Definition::GreatPersonClass *const pClassInfo =
                 pMapClassInfo->GetGreatPersonClassReference();
-            if (pClassInfo && pClassInfo->GetCollectionIndex() == static_cast<uint>(eClass))
-                iMaximum = std::min(iMaximum, kMaximum.Get());
+            if (pClassInfo) {
+                const GameCore::GreatPersonClassTypes eRestrictedClass =
+                    static_cast<GameCore::GreatPersonClassTypes>(pClassInfo->GetCollectionIndex());
+                if (eRestrictedClass == eClass)
+                    iMaximumByMap = std::min(iMaximumByMap, kMaximum.Get());
+            }
         }
+        iMaximum = iMaximumByMap;
     }
     if (!GameCore::Context::Globals::GetGame()) return 0;
     const GameCore::Definition::GreatPersonClass *const pClassInfo =
@@ -350,17 +359,17 @@ int GreatPeople::GetMaximumPeopleAllowedInTimeline(GameCore::GreatPersonClassTyp
     const GameCore::Definition::Unit *const pUnitInfo = pClassInfo->GetUnitReference();
     if (!pUnitInfo) return 0;
     if (!pUnitInfo->IsFoundReligion()) return iMaximum;
-    int iFollowerBeliefs = 0;
-    int iOtherBeliefs = 0;
+    int iTotalOtherBeliefs = 0;
+    int iTotalFollowerBeliefs = 0;
     for (const GameCore::Definition::Belief *const pBeliefInfo :
             GameCore::Definitions::GetBeliefDefinitions()) {
-        if (!pBeliefInfo) continue;
         const GameCore::BeliefClassTypes eBeliefClass =
             GameCore::Definition::Utility::NameToBeliefClassType(pBeliefInfo->GetBeliefClassTypeHash());
-        if (eBeliefClass == GameCore::BeliefClassTypes::BELIEF_CLASS_FOLLOWER) ++iFollowerBeliefs;
-        else if (eBeliefClass != GameCore::BeliefClassTypes::NO_BELIEF_CLASS) ++iOtherBeliefs;
+        if (eBeliefClass == GameCore::BeliefClassTypes::BELIEF_CLASS_FOLLOWER) ++iTotalFollowerBeliefs;
+        else if (eBeliefClass != GameCore::BeliefClassTypes::NO_BELIEF_CLASS) ++iTotalOtherBeliefs;
     }
-    return std::min(iMaximum, std::min(iFollowerBeliefs, iOtherBeliefs));
+    const int iMaximumByBeliefs = std::min(iTotalFollowerBeliefs, iTotalOtherBeliefs);
+    return std::min(iMaximum, iMaximumByBeliefs);
 }
 
 // Linux XP2 RVA 0x29d28d0
@@ -378,8 +387,8 @@ void GreatPeople::FindNewPeopleCandidates(GameCore::GreatPersonClassTypes eClass
         const GameCore::Definition::GreatPersonClass *const pClassInfo =
             pIndividualInfo->GetGreatPersonClassReference();
         if (!pClassInfo || pClassInfo->GetCollectionIndex() != static_cast<uint>(eClass)) continue;
-        const GameCore::Definition::Era *const pEraInfo = pIndividualInfo->GetEraReference();
-        if (!pEraInfo || pEraInfo->GetCollectionIndex() != static_cast<uint>(eEra)) continue;
+        if (!pIndividualInfo->GetEraReference() ||
+            pIndividualInfo->GetEraReference()->GetCollectionIndex() != static_cast<uint>(eEra)) continue;
         const GameCore::GreatPersonIndividualTypes eIndividual =
             static_cast<GameCore::GreatPersonIndividualTypes>(pIndividualInfo->GetCollectionIndex());
         if (pClassInfo->IsGenerateDuplicateIndividuals()) {
@@ -398,13 +407,12 @@ GameCore::EraTypes GreatPeople::CalculateNewPersonEra() const {
 
 // Linux XP2 RVA 0x29d2450
 GameCore::GreatPersonClassTypes GreatPeople::GreatPersonClassTypeForUnitHash(uint32 unitHash) const {
-    const auto & kClasses = GameCore::Definitions::GetGreatPersonClassDefinitions();
-    auto it = kClasses.begin();
-    while (it != kClasses.end()) {
-        const GameCore::Definition::GreatPersonClass *const pClassInfo = *it;
-        if (pClassInfo && pClassInfo->GetUnitTypeHash() == unitHash)
-            return static_cast<GameCore::GreatPersonClassTypes>(pClassInfo->GetCollectionIndex());
-        ++it;
+    const auto & greatClassDefs = GameCore::Definitions::GetGreatPersonClassDefinitions();
+    auto iter = greatClassDefs.begin();
+    while (iter != greatClassDefs.end()) {
+        if ((*iter)->GetUnitTypeHash() == unitHash)
+            return static_cast<GameCore::GreatPersonClassTypes>((*iter)->GetCollectionIndex());
+        ++iter;
     }
     return GameCore::GreatPersonClassTypes::NO_GREAT_PERSON_CLASS;
 }
@@ -446,23 +454,24 @@ int GreatPeople::CalculatePersonCost(GameCore::GreatPersonClassTypes, GameCore::
         GameCore::Definitions::GetEraDefinitions().At(static_cast<uint>(eEra));
     int iCost = pEraInfo ? pEraInfo->GetGreatPersonBaseCost() : 0x7fffffff;
     GameCore::Game::Instance *const pGame = GameCore::Context::Globals::GetGame();
-    if (pGame) {
-        const GameCore::Configuration::Game::Instance & kGameConfig =
-            GameCore::Context::Globals::GetContext()->GetConfiguration();
-        const GameCore::Definition::Era *const pStartEraInfo =
-            GameCore::Definitions::GetEraDefinitions().Find(static_cast<uint>(kGameConfig.GetStartEra()));
-        const GameCore::EraTypes eCurrentEra = GameCore::Game::Eras::Get().GetCurrentEra();
-        if (pStartEraInfo && eCurrentEra != eEra && eCurrentEra !=
-                static_cast<GameCore::EraTypes>(pStartEraInfo->GetCollectionIndex()) &&
-            eCurrentEra != GameCore::EraTypes::NO_ERA &&
-            GameCore::Rules::Era::Get().GetMaxEra(eEra, eCurrentEra) == eEra) {
+    const GameCore::Configuration::Game::Instance & kGameConfig =
+        GameCore::Context::Globals::GetContext()->GetConfiguration();
+    const GameCore::Definition::Era *const pGameStartEraInfo =
+        GameCore::Definitions::GetEraDefinitions().Find(static_cast<uint>(kGameConfig.GetStartEra()));
+    if (pGame && pGameStartEraInfo) {
+        const GameCore::EraTypes eGameCurrentEra = GameCore::Game::Eras::Get().GetCurrentEra();
+        const GameCore::EraTypes eGameStartEra =
+            static_cast<GameCore::EraTypes>(pGameStartEraInfo->GetCollectionIndex());
+        if (eGameCurrentEra != eEra && eGameCurrentEra != eGameStartEra &&
+            eGameCurrentEra != GameCore::EraTypes::NO_ERA &&
+            GameCore::Rules::Era::Get().GetMaxEra(eEra, eGameCurrentEra) == eEra) {
             uint32 iEraDifference = 0;
-            GameCore::EraTypes eWalkEra = eCurrentEra;
-            while (eWalkEra != GameCore::Rules::Era::Get().GetLastEra() &&
+            GameCore::EraTypes eEraCheck = eGameCurrentEra;
+            while (eEraCheck != GameCore::Rules::Era::Get().GetLastEra() &&
                    iEraDifference <= GameCore::Definitions::GetEraDefinitions().GetCount()) {
                 ++iEraDifference;
-                eWalkEra = GameCore::Rules::Era::Get().GetNextEra(eWalkEra);
-                if (eWalkEra == eEra) break;
+                eEraCheck = GameCore::Rules::Era::Get().GetNextEra(eEraCheck);
+                if (eEraCheck == eEra) break;
             }
             const uint32 iPercentIncrease = 30 * iEraDifference;
             while (iEraDifference != 0) {
@@ -756,8 +765,8 @@ int GreatPeople::GetPatronizeCost(GameCore::PlayerTypes ePlayer,
     const int iMissingPoints = GetRecruitCost(ePlayer, eIndividual) - iPoints;
     if (iMissingPoints > 0)
         iPatronageCost += iPatronageCostPerMissingPoint * iMissingPoints;
-    const GameCore::FixedPoint xCost(iPatronageCost);
     if (kPlayer.GetGreatPeoplePoints().GetPatronageDiscountPercent(eYield) > 0) {
+        const GameCore::FixedPoint xCost(iPatronageCost);
         const GameCore::FixedPoint xDiscount(
             kPlayer.GetGreatPeoplePoints().GetPatronageDiscountPercent(eYield));
         iPatronageCost -= (xCost * (xDiscount / GameCore::FixedPoint(100))).Floor();
@@ -1099,7 +1108,7 @@ void GreatPeople::RejectPerson(GameCore::PlayerTypes ePlayer,
         if (!pCandidate || !CanClaimPerson(pCandidate->GetID(), eIndividual)) continue;
         const GameCore::FixedPoint xPoints =
             pCandidate->GetGreatPeoplePoints().GetPointsTotal(eClass);
-        if (xBestPoints < xPoints) {
+        if (xPoints > xBestPoints) {
             xBestPoints = xPoints;
             eBestPlayer = pCandidate->GetID();
         }
@@ -1130,25 +1139,26 @@ void GreatPeople::PatronizePerson(GameCore::PlayerTypes ePlayer,
         GameCore::GreatPersonIndividualTypes eIndividual, GameCore::YieldTypes eYield) {
     if ((eYield != GameCore::YIELD_GOLD && eYield != GameCore::YIELD_FAITH) ||
         !CanPatronizePerson(ePlayer, eIndividual, eYield)) return;
+    GameCore::Player::Instance & kPlayer = GameCore::Context::Globals::GetPlayer(ePlayer);
     const GameCore::GreatPersonClassTypes eClass = GetClassOfIndividual(eIndividual);
     TimelineEntry *const pEntry = EditAvailablePerson(eIndividual);
     if (!pEntry || !pEntry->IsValid()) return;
-    GameCore::Player::Instance & kPlayer = GameCore::Context::Globals::GetPlayer(ePlayer);
-    GameCore::Player::GreatPeoplePoints & kPoints = kPlayer.EditGreatPeoplePoints();
-    const int iBalance = kPoints.GetPointsTotal(eClass).Floor();
+    const int iBalance = kPlayer.GetGreatPeoplePoints().GetPointsTotal(eClass).Floor();
     const int iPrice = GetPatronizeCost(ePlayer, eIndividual, eYield);
     const int iRecruitCost = GetRecruitCost(ePlayer, eIndividual);
     NewPersonInitializationParameters kParams;
     kParams.bDepleteMovement = true;
     kParams.ePatronageYield = eYield;
     if (iRecruitCost != 0)
-        kParams.iPatronagePercent = (iRecruitCost - iBalance) * 100 / iRecruitCost;
+        kParams.iPatronagePercent =
+            (GameCore::FixedPoint(iRecruitCost - iBalance) /
+             GameCore::FixedPoint(iRecruitCost) * GameCore::FixedPoint(100)).AsInt();
     if (!GrantPerson(*pEntry, ePlayer, kParams)) return;
-    GameCore::FixedPoint xDelta(kPoints.GetFreeGreatPersonPoints() - iBalance);
-    const int iRefundPercent = kPoints.GetPointsRefundPercent();
-    if (iRefundPercent > 0)
-        xDelta += GameCore::FixedPoint(static_cast<float>(iRefundPercent * iRecruitCost) / 100.0f);
-    kPoints.ChangePointsTotal(eClass, xDelta);
+    GameCore::FixedPoint xDelta(kPlayer.GetGreatPeoplePoints().GetFreeGreatPersonPoints() - iBalance);
+    if (kPlayer.GetGreatPeoplePoints().GetPointsRefundPercent() > 0)
+        xDelta += GameCore::FixedPoint(static_cast<float>(
+            kPlayer.GetGreatPeoplePoints().GetPointsRefundPercent() * iRecruitCost) / 100.0f);
+    kPlayer.EditGreatPeoplePoints().ChangePointsTotal(eClass, xDelta);
     if (eYield == GameCore::YIELD_GOLD)
         kPlayer.EditTreasury().ChangeGoldBalance(GameCore::FixedPoint(-iPrice));
     else
