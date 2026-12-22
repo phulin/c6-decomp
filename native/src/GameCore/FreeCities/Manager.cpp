@@ -159,48 +159,48 @@ void Manager::OnCityTransferred(const GameCore::City::Instance* oldCity,
 // Linux XP2 RVA 0x294e400
 void Manager::OnImprovementPillaged(GameCore::Map::Plot::Instance* plot,
                                     GameCore::ImprovementTypes improvement) {
-    if (plot->GetOwner() != m_player->GetID()) return;
+    if (plot->GetOwner() == m_player->GetID()) {
+        auto* map = GameCore::Context::Globals::GetMap();
+        GameCore::Map::ComponentIDFixedVector plotUnits =
+            map->GetUnits().GetUnits(plot->GetLocation(), static_cast<uint>(0));
+        GameCore::PlayerTypes pillager = GameCore::PlayerTypes(-1);
+        for (auto& unit : plotUnits) pillager = unit.GetOwner();
 
-    auto* map = GameCore::Context::Globals::GetMap();
-    GameCore::Map::ComponentIDFixedVector plotUnits =
-        map->GetUnits().GetUnits(plot->GetLocation(), static_cast<uint>(0));
-    GameCore::PlayerTypes pillager = GameCore::PlayerTypes(-1);
-    for (const auto& unit : plotUnits) pillager = unit.GetOwner();
-
-    const GameCore::City::Instance* const city =
-        GameCore::City::CManager::GetCity(plot->GetCityAttributes().GetOwningCity());
-    if (pillager == GameCore::PlayerTypes(-1)) return;
-    if (!city) return;
-    RetaliateForCityAt(city->GetLocation(), pillager);
+        const GameCore::City::Instance* const city =
+            GameCore::City::CManager::GetCity(plot->GetCityAttributes().GetOwningCity());
+        if (pillager != GameCore::PlayerTypes(-1) && city) {
+            RetaliateForCityAt(city->GetLocation(), pillager);
+        }
+    }
 }
 
 // Linux XP2 RVA 0x294e530
 void Manager::OnBuildingPillaged(const GameCore::City::Instance* city,
                                  GameCore::BuildingTypes building, bool pillaged) {
-    if (!city || !pillaged) return;
-    if (city->GetOwner() != m_player->GetID()) return;
-
-    auto* map = GameCore::Context::Globals::GetMap();
-    GameCore::Map::ComponentIDFixedVector plotUnits =
-        map->GetUnits().GetUnits(city->GetLocation(), static_cast<uint>(0));
-    GameCore::PlayerTypes pillager = GameCore::PlayerTypes(-1);
-    for (const auto& unit : plotUnits) pillager = unit.GetOwner();
-    if (pillager == GameCore::PlayerTypes(-1)) return;
-    RetaliateForCityAt(city->GetLocation(), pillager);
+    if (city && pillaged && city->GetOwner() == m_player->GetID()) {
+        auto* map = GameCore::Context::Globals::GetMap();
+        GameCore::Map::ComponentIDFixedVector plotUnits =
+            map->GetUnits().GetUnits(city->GetLocation(), static_cast<uint>(0));
+        GameCore::PlayerTypes pillager = GameCore::PlayerTypes(-1);
+        for (auto& unit : plotUnits) pillager = unit.GetOwner();
+        if (pillager != GameCore::PlayerTypes(-1)) {
+            RetaliateForCityAt(city->GetLocation(), pillager);
+        }
+    }
 }
 
 // Linux XP2 RVA 0x294e630
 void Manager::OnDistrictPillaged(GameCore::District::Instance* district) {
-    if (!district) return;
-    if (district->GetOwner() != m_player->GetID()) return;
-
-    auto* map = GameCore::Context::Globals::GetMap();
-    GameCore::Map::ComponentIDFixedVector plotUnits =
-        map->GetUnits().GetUnits(district->GetLocation(), static_cast<uint>(0));
-    GameCore::PlayerTypes pillager = GameCore::PlayerTypes(-1);
-    for (const auto& unit : plotUnits) pillager = unit.GetOwner();
-    if (pillager == GameCore::PlayerTypes(-1)) return;
-    RetaliateForCityAt(district->GetCity()->GetLocation(), pillager);
+    if (district && district->GetOwner() == m_player->GetID()) {
+        auto* map = GameCore::Context::Globals::GetMap();
+        GameCore::Map::ComponentIDFixedVector plotUnits =
+            map->GetUnits().GetUnits(district->GetLocation(), static_cast<uint>(0));
+        GameCore::PlayerTypes pillager = GameCore::PlayerTypes(-1);
+        for (auto& unit : plotUnits) pillager = unit.GetOwner();
+        if (pillager != GameCore::PlayerTypes(-1)) {
+            RetaliateForCityAt(district->GetCity()->GetLocation(), pillager);
+        }
+    }
 }
 
 // Linux XP2 RVA 0x294e740
