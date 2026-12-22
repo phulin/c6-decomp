@@ -169,12 +169,14 @@ void Buildings::Reset() {
     m_aYieldChangeFromFeatures.clear();
     m_aBuildingNameOverrides.clear();
 
-    for (const auto* kPrereq : kPrereqs) {
-        if (static_cast<unsigned short>(kPrereq->GetNumSupported()) == 0xffff) continue;
-        const auto* buildingReference = kPrereq->GetPrereqBuildingReference();
+    auto kPrereq = kPrereqs.begin();
+    const auto kPrereqsEnd = kPrereqs.end();
+    for (; kPrereq != kPrereqsEnd; ++kPrereq) {
+        if (static_cast<unsigned short>((*kPrereq)->GetNumSupported()) == 0xffff) continue;
+        const auto* buildingReference = (*kPrereq)->GetPrereqBuildingReference();
         if (!buildingReference) continue;
         m_aiNumUnitsSupported[buildingReference->GetCollectionIndex()] =
-            static_cast<short>(kPrereq->GetNumSupported());
+            static_cast<short>((*kPrereq)->GetNumSupported());
     }
 }
 
@@ -209,10 +211,9 @@ void Buildings::InitializePostLoad() {
 void Buildings::SetBuildingLocation(GameCore::BuildingTypes eBuilding, int iPlotIndex) {
     if (m_aiBuildingLoc.size() <= static_cast<uint>(eBuilding)) return;
     const auto index = static_cast<int>(eBuilding);
-    const short newPlotIndex = static_cast<short>(iPlotIndex);
     const short prevPlotIndex = m_aiBuildingLoc[index];
-    if (newPlotIndex == prevPlotIndex) return;
-    m_aiBuildingLoc[index] = newPlotIndex;
+    if (static_cast<short>(iPlotIndex) == prevPlotIndex) return;
+    m_aiBuildingLoc[index] = iPlotIndex;
 
     const auto* buildingInfo = Definitions::GetBuildingDefinitions().At(index);
     if (iPlotIndex != -1) {
@@ -366,35 +367,36 @@ void Buildings::SetPillaged(GameCore::BuildingTypes eBuilding, bool bNewValue,
 
 // Linux XP2 RVA 0x2865780
 int Buildings::GetYieldChange(GameCore::BuildingTypes eBuilding, GameCore::YieldTypes eYield) const {
-    int iReturnValue = 0;
-    const auto& buildings = Definitions::GetBuildingDefinitions();
-    const auto buildingInfo = buildings.At(static_cast<uint>(eBuilding));
-    const auto& copies = buildingInfo->GetYieldDistrictCopyReference();
-    int iOldYield = -1;
-    int iNewYield = -1;
-    for (const auto* pCopyInfo : copies) {
+    int iDistrictCopyBonus = 0;
+    const auto& kBuildings = Definitions::GetBuildingDefinitions();
+    const auto* buildingInfo = kBuildings.At(static_cast<uint>(eBuilding));
+    GameCore::YieldTypes eOldYield = YieldTypes::NO_YIELD;
+    GameCore::YieldTypes eNewYield = YieldTypes::NO_YIELD;
+    for (const auto* pCopyInfo : buildingInfo->GetYieldDistrictCopyReference()) {
         if (!pCopyInfo) continue;
-        iOldYield = pCopyInfo->GetOldYieldTypeReference()->GetCollectionIndex();
-        iNewYield = pCopyInfo->GetNewYieldTypeReference()->GetCollectionIndex();
+        eOldYield = static_cast<YieldTypes>(pCopyInfo->GetOldYieldTypeReference()->GetCollectionIndex());
+        eNewYield = static_cast<YieldTypes>(pCopyInfo->GetNewYieldTypeReference()->GetCollectionIndex());
     }
-    if (iNewYield == static_cast<int>(eYield) && iOldYield != -1) {
+    if (eNewYield == eYield && eOldYield != YieldTypes::NO_YIELD) {
         const auto* districtInfo = buildingInfo->GetPrereqDistrictReference();
         if (districtInfo) {
             const auto eDistrict = static_cast<DistrictTypes>(districtInfo->GetCollectionIndex());
             const auto& kPlayer = Context::Globals::GetPlayer(GetCity().GetOwner());
             const auto buildingDistrict = kPlayer.GetDistricts().GetBuildDistrict(eDistrict);
             const auto* pkDistrict = GetCity().GetDistricts().GetDistrict(buildingDistrict, false);
-            if (pkDistrict) iReturnValue = pkDistrict->GetYield(static_cast<YieldTypes>(iOldYield));
+            if (pkDistrict) iDistrictCopyBonus = pkDistrict->GetYield(eOldYield);
         }
     }
+    int iWonderBonus = 0;
     if (buildingInfo->IsIsWonder()) {
         for (const auto& it : m_aWonderYieldChanges) {
             if (it.m_eYield == eYield) {
-                iReturnValue = it.m_iModifier;
+                iWonderBonus = it.m_iModifier;
                 break;
             }
         }
     }
+    int iReturnValue = iDistrictCopyBonus + iWonderBonus;
     const auto change = FindYieldChange(eBuilding, eYield);
     if (change != m_aYieldChanges.end()) iReturnValue += change->m_iModifier;
     return iReturnValue;
@@ -410,9 +412,10 @@ bool Buildings::CanAddGreatWork(GameCore::GreatWorkListIndex iIndex,
             const auto& culture = Game::Culture::Get();
             const auto eGreatWork = culture.GetGreatWorks()[static_cast<uint>(iIndex)].m_eType;
             if (eGreatWork == GreatWorkTypes::NO_GREATWORK) continue;
+            const auto eSlotType = kSlot.m_eSlotType;
             const auto* pkGreatWorkInfo = greatWorks.At(static_cast<uint>(eGreatWork));
             const auto* object = pkGreatWorkInfo->GetGreatWorkObjectReference();
-            if (!culture.IsValidObjectForSlot(kSlot.m_eSlotType,
+            if (!culture.IsValidObjectForSlot(eSlotType,
                                                             static_cast<GreatWorkObjectTypes>(object->GetCollectionIndex())))
                 continue;
             if (pBuilding) *pBuilding = kBuilding.m_eBuilding;
@@ -432,9 +435,10 @@ bool Buildings::CanTradeGreatWorks(GameCore::GreatWorkListIndex iExistingWork,
             const auto& culture = Game::Culture::Get();
             const auto eGreatWork = culture.GetGreatWorks()[static_cast<uint>(iTradedWork)].m_eType;
             if (eGreatWork == GreatWorkTypes::NO_GREATWORK) continue;
+            const auto eSlotType = kSlot.m_eSlotType;
             const auto* pkGreatWorkInfo = greatWorks.At(static_cast<uint>(eGreatWork));
             const auto* object = pkGreatWorkInfo->GetGreatWorkObjectReference();
-            if (culture.IsValidObjectForSlot(kSlot.m_eSlotType,
+            if (culture.IsValidObjectForSlot(eSlotType,
                     static_cast<GreatWorkObjectTypes>(object->GetCollectionIndex()))) return true;
         }
     }
@@ -449,9 +453,9 @@ bool Buildings::CanAddGreatWorkToBuilding(GameCore::GreatPersonIndividualTypes e
         if (GetBuildingLocation(kBuilding.m_eBuilding) != iPlotIndex) continue;
         for (const auto& kSlot : kBuilding.m_kSlots) {
             if (kSlot.m_eGreatWorkIndex != GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM) continue;
-            if (static_cast<int>(Game::Culture::Get().GetFreeGreatWorkForSlot(
-                    eGreatPerson, kSlot.m_eSlotType,
-                    GreatWorkObjectTypes::NO_GREATWORKOBJECTTYPE)) != -1) return true;
+            const auto eGreatWork = Game::Culture::Get().GetFreeGreatWorkForSlot(
+                eGreatPerson, kSlot.m_eSlotType, GreatWorkObjectTypes::NO_GREATWORKOBJECTTYPE);
+            if (eGreatWork != GreatWorkTypes::NO_GREATWORK) return true;
         }
     }
     return false;
@@ -481,9 +485,9 @@ GameCore::GreatWorkTypes Buildings::AddGreatWorkToBuilding(
 // Linux XP2 RVA 0x2866300
 void Buildings::CheckForThemedBuilding(GameCore::BuildingTypes eBuilding) const {
     if (!IsBuildingThemedCorrectly(eBuilding)) return;
-    auto& signals = Context::Globals::GetGame()->GetSignals();
+    auto& signal = Context::Globals::GetGame()->GetSignals().OnBuildingThemed;
     const auto cityID = GetCity().GetComponentID();
-    signals.OnBuildingThemed.Dispatch(CManager::EditCity(cityID), eBuilding);
+    signal.Dispatch(CManager::EditCity(cityID), eBuilding);
 }
 
 // Linux XP2 RVA 0x2866360
@@ -515,9 +519,10 @@ void Buildings::GetGreatWorks(GameCore::City::GreatWorkListIndexArray& kList,
     const auto& kGreatWorksList = Game::Culture::Get().GetGreatWorks();
     for (const auto& kBuilding : m_aGreatWorkBuildings) {
         for (const auto& kSlot : kBuilding.m_kSlots) {
-            const int iIndex = static_cast<int>(kSlot.m_eGreatWorkIndex);
-            if (iIndex == -1 || iIndex >= static_cast<int>(kGreatWorksList.size())) continue;
-            const auto eGWType = kGreatWorksList[static_cast<uint>(iIndex)].m_eType;
+            const auto eIndex = kSlot.m_eGreatWorkIndex;
+            if (eIndex == GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM ||
+                static_cast<uint>(eIndex) >= kGreatWorksList.size()) continue;
+            const auto eGWType = kGreatWorksList[static_cast<uint>(eIndex)].m_eType;
             if (eGWType == GreatWorkTypes::NO_GREATWORK) continue;
             const auto* pkGreatWorkInfo = Definitions::GetGreatWorkDefinitions().At(static_cast<uint>(eGWType));
             if (!pkGreatWorkInfo || !pkGreatWorkInfo->GetGreatWorkObjectType()) continue;
@@ -525,7 +530,7 @@ void Buildings::GetGreatWorks(GameCore::City::GreatWorkListIndexArray& kList,
                 static_cast<int>(pkGreatWorkInfo->GetGreatWorkObjectTypeHash()));
             if (eGreatWorkObjectTypeFilter != GreatWorkObjectTypes::NO_GREATWORKOBJECTTYPE &&
                 eGreatWorkObjectType != eGreatWorkObjectTypeFilter) continue;
-            kList.push_back(kSlot.m_eGreatWorkIndex);
+            kList.push_back(eIndex);
         }
     }
 }
@@ -809,9 +814,9 @@ bool Buildings::HasGreatWorkInTile(GameCore::GreatPersonIndividualTypes eGreatPe
             const auto eGWType = kCulture.GetGreatWorks()[static_cast<uint>(kSlot.m_eGreatWorkIndex)].m_eType;
             const auto* pGWRef = greatWorks.At(static_cast<uint>(eGWType));
             if (!pGWRef) continue;
-            const auto* pIndividualType = pGWRef->GetGreatPersonIndividualType();
-            if (!pIndividualType) continue;
-            const auto* pIndividual = individuals.Find(Utilities::MakeHash(pIndividualType));
+            if (!pGWRef->GetGreatPersonIndividualType()) continue;
+            const auto* pIndividual = individuals.Find(
+                Utilities::MakeHash(pGWRef->GetGreatPersonIndividualType()));
             if (pIndividual && pIndividual->GetCollectionIndex() == static_cast<uint>(eGreatPerson)) return true;
         }
     }
@@ -833,25 +838,25 @@ int Buildings::GetBuildingMaintenance(GameCore::BuildingTypes eBuilding) const {
 
 // Linux XP2 RVA 0x2867710
 int Buildings::GetTourismFromOneWonder(GameCore::BuildingTypes eBuilding) const {
+    int iReturnValue = Context::Globals::GetParameters()->TOURISM_BASE_FROM_WONDER();
     const auto* buildingDef = Definitions::GetBuildingDefinitions().At(static_cast<uint>(eBuilding));
-    int result = Context::Globals::GetParameters()->TOURISM_BASE_FROM_WONDER();
-    if (Context::Globals::GetParameters()->TOURISM_ADVANCED_ERA_WONDER()) {
-        int chronologyIndex = 1;
+    const bool bAdvancedTourism = Context::Globals::GetParameters()->TOURISM_ADVANCED_ERA_WONDER();
+    if (bAdvancedTourism) {
+        int iChronologyIndex = 1;
         if (const auto* prereqCivic = buildingDef->GetPrereqCivicReference()) {
-            chronologyIndex = prereqCivic->GetEraReference()->GetChronologyIndex();
+            iChronologyIndex = prereqCivic->GetEraReference()->GetChronologyIndex();
         } else if (const auto* prereqTech = buildingDef->GetPrereqTechReference()) {
-            chronologyIndex = prereqTech->GetEraReference()->GetChronologyIndex();
+            iChronologyIndex = prereqTech->GetEraReference()->GetChronologyIndex();
         }
         const auto& kEras = Definitions::GetEraDefinitions();
         const auto& kPlayer = Context::Globals::GetPlayer(GetCity().GetOwner());
         const int iPlayerChronologyIndex = kEras.At(static_cast<uint>(kPlayer.GetEra()))->GetChronologyIndex();
-        const int bonus = iPlayerChronologyIndex > chronologyIndex
-            ? iPlayerChronologyIndex - chronologyIndex : 0;
-        result += bonus;
+        if (iPlayerChronologyIndex > iChronologyIndex)
+            iReturnValue += iPlayerChronologyIndex - iChronologyIndex;
     }
     if (GetCity().GetCulture().GetWonderTourismModifier() != 100)
-        result = GetCity().GetCulture().GetWonderTourismModifier() * result / 100;
-    return result;
+        iReturnValue = GetCity().GetCulture().GetWonderTourismModifier() * iReturnValue / 100;
+    return iReturnValue;
 }
 
 // Linux XP2 RVA 0x2867840
@@ -974,12 +979,15 @@ uint Buildings::GetNumWonders() const {
 
 // Linux XP2 RVA 0x28646f0
 uint Buildings::GetNumBuildingsAtLocation(int iPlotIndex) const {
-    int count = 0;
-    const auto& definitions = Definitions::GetBuildingDefinitions();
-    const int size = definitions.GetCount();
-    for (int i = 0; i < size; ++i)
-        if (HasBuilding(BuildingTypes(i)) && GetBuildingLocation(BuildingTypes(i)) == iPlotIndex) ++count;
-    return static_cast<uint>(count);
+    const auto& kBuildings = Definitions::GetBuildingDefinitions();
+    const uint uiCount = kBuildings.GetCount();
+    int iCount = 0;
+    for (int iI = 0; iI < static_cast<int>(uiCount); ++iI) {
+        const int pID = iI;
+        if (HasBuilding(static_cast<BuildingTypes>(pID)))
+            iCount += GetBuildingLocation(static_cast<BuildingTypes>(pID)) == iPlotIndex;
+    }
+    return iCount;
 }
 
 // Linux XP2 RVA 0x28647f0
@@ -1028,20 +1036,14 @@ void Buildings::CopyBuildings(GameCore::City::Buildings && rhs) {
 // Linux XP2 RVA 0x2865350
 void Buildings::ChangeYieldModifier(GameCore::BuildingTypes eBuilding, GameCore::YieldTypes eYield, int iChange) {
     const auto it = FindUpdateModifier(eBuilding, eYield);
-    if (it == m_aYieldModifiers.end()) {
-        if (eBuilding != BuildingTypes::NO_BUILDING && eYield != YieldTypes::NO_YIELD) {
-            const BuildingYieldModifier row{eBuilding, eYield, iChange};
-            m_aYieldModifiers.push_back(row);
-        }
-        return;
+    if (it != m_aYieldModifiers.end()) {
+        iChange = static_cast<int>(unsigned(iChange) + unsigned(it->m_iModifier));
+        if (iChange) it->m_iModifier = iChange;
+        else RemoveYieldModifier(eBuilding, eYield);
+    } else if (eBuilding != BuildingTypes::NO_BUILDING && eYield != YieldTypes::NO_YIELD) {
+        const BuildingYieldModifier kModifier{eBuilding, eYield, iChange};
+        m_aYieldModifiers.push_back(kModifier);
     }
-    unsigned value = unsigned(iChange);
-    value += unsigned(it->m_iModifier);
-    if (!value) {
-        RemoveYieldModifier(eBuilding, eYield);
-        return;
-    }
-    it->m_iModifier = static_cast<int>(value);
 }
 
 // Linux XP2 RVA 0x2865450
@@ -1088,20 +1090,14 @@ void Buildings::RemoveYieldModifier(GameCore::BuildingTypes eBuilding, GameCore:
 // Linux XP2 RVA 0x28655e0
 void Buildings::ChangeYieldChange(GameCore::BuildingTypes eBuilding, GameCore::YieldTypes eYield, int iChange) {
     const auto it = FindUpdateChange(eBuilding, eYield);
-    if (it == m_aYieldChanges.end()) {
-        if (eBuilding != BuildingTypes::NO_BUILDING && eYield != YieldTypes::NO_YIELD) {
-            const BuildingYieldModifier row{eBuilding, eYield, iChange};
-            m_aYieldChanges.push_back(row);
-        }
-        return;
+    if (it != m_aYieldChanges.end()) {
+        iChange = static_cast<int>(unsigned(iChange) + unsigned(it->m_iModifier));
+        if (iChange) it->m_iModifier = iChange;
+        else RemoveYieldChange(eBuilding, eYield);
+    } else if (eBuilding != BuildingTypes::NO_BUILDING && eYield != YieldTypes::NO_YIELD) {
+        const BuildingYieldModifier kModifier{eBuilding, eYield, iChange};
+        m_aYieldChanges.push_back(kModifier);
     }
-    unsigned value = unsigned(iChange);
-    value += unsigned(it->m_iModifier);
-    if (!value) {
-        RemoveYieldChange(eBuilding, eYield);
-        return;
-    }
-    it->m_iModifier = static_cast<int>(value);
 }
 
 // Linux XP2 RVA 0x2865710
@@ -1148,20 +1144,14 @@ void Buildings::RemoveYieldChange(GameCore::BuildingTypes eBuilding, GameCore::Y
 // Linux XP2 RVA 0x2865b70
 void Buildings::ChangeYieldChangeCityStates(GameCore::BuildingTypes eBuilding, GameCore::YieldTypes eYield, int iChange) {
     const auto it = FindUpdateChangeCityStates(eBuilding, eYield);
-    if (it == m_aYieldChangesCityStates.end()) {
-        if (eBuilding != BuildingTypes::NO_BUILDING && eYield != YieldTypes::NO_YIELD) {
-            const BuildingYieldModifier row{eBuilding, eYield, iChange};
-            m_aYieldChangesCityStates.push_back(row);
-        }
-        return;
+    if (it != m_aYieldChangesCityStates.end()) {
+        iChange = static_cast<int>(unsigned(iChange) + unsigned(it->m_iModifier));
+        if (iChange) it->m_iModifier = iChange;
+        else RemoveYieldChangeCityStates(eBuilding, eYield);
+    } else if (eBuilding != BuildingTypes::NO_BUILDING && eYield != YieldTypes::NO_YIELD) {
+        const BuildingYieldModifier kModifier{eBuilding, eYield, iChange};
+        m_aYieldChangesCityStates.push_back(kModifier);
     }
-    unsigned value = unsigned(iChange);
-    value += unsigned(it->m_iModifier);
-    if (!value) {
-        RemoveYieldChangeCityStates(eBuilding, eYield);
-        return;
-    }
-    it->m_iModifier = static_cast<int>(value);
 }
 
 // Linux XP2 RVA 0x2865ca0
@@ -1208,19 +1198,22 @@ void Buildings::ChangeWonderYieldChange(GameCore::YieldTypes eYield, int iChange
 void Buildings::ChangeYieldChangeFromFeature(GameCore::FeatureTypes eFeature, GameCore::YieldTypes eYield, int iChange) {
     if (iChange >= 0) {
         if (int(eFeature) != -1 && eYield != YieldTypes::NO_YIELD) {
-            const YieldChangeFromFeatures row{eFeature, eYield, iChange};
-            m_aYieldChangeFromFeatures.push_back(row);
+            const YieldChangeFromFeatures kModifier{eFeature, eYield, iChange};
+            m_aYieldChangeFromFeatures.push_back(kModifier);
         }
         return;
     }
     // XP2 discards this temporary without replacing the original list. It omits
     // the first matching row with the negated amount, then copies the rest.
-    YieldChangeFromFeaturesArray prefix;
-    bool removed = false;
-    for (const auto& row : m_aYieldChangeFromFeatures) {
-        if (!removed && row.m_eFeature == eFeature && row.m_eYield == eYield &&
-            row.m_iAmount == static_cast<int>(0u - unsigned(iChange))) removed = true;
-        else prefix.push_back(row);
+    bool bRemoved = false;
+    YieldChangeFromFeaturesArray kYields;
+    for (auto& kYieldChangeFromFeatures : m_aYieldChangeFromFeatures) {
+        if (!bRemoved && kYieldChangeFromFeatures.m_eFeature == eFeature &&
+            kYieldChangeFromFeatures.m_eYield == eYield &&
+            kYieldChangeFromFeatures.m_iAmount == static_cast<int>(0u - unsigned(iChange)))
+            bRemoved = true;
+        else
+            kYields.push_back(kYieldChangeFromFeatures);
     }
 }
 
