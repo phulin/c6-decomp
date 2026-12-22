@@ -1819,6 +1819,74 @@ bool BuildQueue::Add(const GameCore::City::Operations::Request & kRequest) {
                kRequest.iQueueSourceLocation);
 }
 
+// Linux XP2 RVA 0x285a7c0
+bool BuildQueue::Add(const GameCore::City::Operations::Operation & kNode,
+    GameCore::City::Operations::Request::InsertMode eMode,
+    int iDestinationLocation, int iSourceLocation) {
+    using InsertMode = GameCore::City::Operations::Request::InsertMode;
+
+    if (eMode >= InsertMode::POP_FRONT && eMode <= InsertMode::REMOVE_AT) {
+        Remove(eMode, iDestinationLocation);
+        return true;
+    }
+    if (eMode == InsertMode::EXCLUSIVE) Clear();
+
+    GameCore::City::BuildQueueNode kNewNode;
+    CopyFromOperationNode(kNewNode, kNode);
+    const bool bIsFirst = IsEmpty();
+    if (bIsFirst) m_uiPreviousProductionTypeHash = 0;
+
+    bool bResult = false;
+    if (eMode == InsertMode::REPLACE_AT) {
+        if (uint(iDestinationLocation) >= uint(GetSize())) return false;
+        if (iDestinationLocation == 0) OnRemoveFrontEntry();
+        GetQueue().RemoveAt(uint(iDestinationLocation));
+        GetQueue().InsertAt(uint(iDestinationLocation), kNewNode);
+    } else if (eMode == InsertMode::INSERT_AT) {
+        if (GetSize() <= iDestinationLocation) iDestinationLocation = GetSize();
+        if (iDestinationLocation < 0) iDestinationLocation = 0;
+        if (iDestinationLocation == 0) {
+            GetQueue().PushFront(kNewNode);
+            m_bRequiresFrontCheck = true;
+            bResult = DoNewFrontCheck();
+            return bResult;
+        }
+        if (iDestinationLocation == GetSize()) {
+            iDestinationLocation = int(GetQueue().GetSize());
+            GetQueue().PushBack(kNewNode);
+        } else {
+            GetQueue().InsertAt(uint(iDestinationLocation), kNewNode);
+        }
+    } else if (eMode == InsertMode::EXCLUSIVE || eMode == InsertMode::APPEND) {
+        iDestinationLocation = int(GetQueue().GetSize());
+        GetQueue().PushBack(kNewNode);
+    } else if (eMode == InsertMode::PREPEND) {
+        GetQueue().PushFront(kNewNode);
+        m_bRequiresFrontCheck = true;
+        bResult = DoNewFrontCheck();
+        return bResult;
+    } else if (eMode == InsertMode::SWAP || eMode == InsertMode::MOVE_TO) {
+        if (iDestinationLocation == iSourceLocation) return false;
+        if (uint(GetSize()) <= uint(iDestinationLocation)) return false;
+        if (uint(GetSize()) <= uint(iSourceLocation)) return false;
+        if (iDestinationLocation == 0 || iSourceLocation == 0) OnRemoveFrontEntry();
+        if (eMode == InsertMode::SWAP)
+            GetQueue().Swap(uint(iSourceLocation), uint(iDestinationLocation));
+        else
+            GetQueue().Move(uint(iSourceLocation), uint(iDestinationLocation));
+    }
+
+    if (!bIsFirst) {
+        Reporting::Event::Send(Reporting::Event::Type(0x92492f56), GetCity().GetComponentID(),
+            0xd3a03c77, iDestinationLocation);
+        return true;
+    }
+
+    m_bRequiresFrontCheck = true;
+    bResult = DoNewFrontCheck();
+    return bResult;
+}
+
 // Linux XP2 RVA 0x285a170
 void BuildQueue::CheckActiveProduction() {
     if (GetCity().IsDelayedDeath()) return;
