@@ -38,6 +38,7 @@ GameCore::Player::Instance & Culture::EditPlayer() {
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "Data/TypedVariant.hpp"
+#include "Data/TypedVariantVectorMap.hpp"
 #include "Data/TypedVariantMap.hpp"
 #include "GameCore/Definition/Boost.hpp"
 #include "GameCore/Definition/District.hpp"
@@ -96,6 +97,7 @@ GameCore::Player::Instance & Culture::EditPlayer() {
 #include "GameCore/Utilities/Queue.hpp"
 #include "GameCore/Utilities/Queue.inl"
 #include "Localization/String.hpp"
+#include "Localization/Functions.hpp"
 #include "GameCore/Definition/Civic.hpp"
 #include "GameCore/Definition/Civic_XP2.hpp"
 #include "GameCore/Definition/Government.hpp"
@@ -1672,6 +1674,56 @@ bool Culture::CanTriggerBoost(GameCore::CivicTypes eCivic) const {
         }
     }
     return false;
+}
+
+// Linux XP2 RVA 0x2a76770
+void Culture::TriggerBoost(GameCore::CivicTypes eCivic, GameCore::BoostSource eSource) {
+    const auto eCivicIndex = GameCore::Types::GetIndex(eCivic);
+    if (static_cast<unsigned int>(eCivicIndex) >= m_uiCivicArraySize.get()) return;
+    if (!GameCore::Game::Culture::Get().HasCivic(eCivicIndex)
+        || HasBoostBeenTriggered(eCivicIndex) || HasCivic(eCivicIndex)) {
+        return;
+    }
+
+    m_abBoostTriggered.edit()[static_cast<unsigned int>(eCivicIndex)] = true;
+    const auto xProgress = GetCulturalProgress(eCivicIndex);
+    const auto& civicDefinitions = GameCore::Definitions::GetCivicDefinitions();
+    const auto* civic = civicDefinitions.At(static_cast<unsigned int>(eCivicIndex));
+    for (const auto* boost : GameCore::Definitions::GetBoostDefinitions()) {
+        if (!boost->GetCivicReference()) continue;
+        if (std::strcmp(boost->GetCivicType(), civic->GetCivicType()) != 0) continue;
+
+        GameCore::Reporting::Event::Send(
+            GameCore::Reporting::Event::Type(0x3feaad02u, static_cast<unsigned int>(eCivicIndex)),
+            static_cast<int>(GetPlayer().GetID()), xProgress.AsInt(), static_cast<int>(eSource));
+
+        Data::TypedVariantVectorMap variables;
+        variables.SetVariant(0xe4d94f18u, static_cast<int>(eCivicIndex));
+        variables.SetVariant(0xa5e95793u, xProgress.AsInt());
+        variables.SetVariant(0xe9879216u, static_cast<int>(eSource));
+        auto notificationMessage = Localization::Lookup("LOC_NOTIFICATION_CIVIC_BOOST_MESSAGE");
+        auto notificationSummary = Localization::Lookup("LOC_NOTIFICATION_CIVIC_BOOST_SUMMARY");
+        notificationMessage << civic->GetName();
+        notificationSummary << civic->GetName() << boost->GetBoost();
+        GameCore::Reporting::Notification::Send(
+            GetPlayer().GetID(), GameCore::Reporting::Notification::Type(0xf94c970du),
+            notificationMessage, notificationSummary, variables);
+
+        if (auto* game = GameCore::Context::Globals::EditGame()) {
+            game->GetSignals().OnCivicBoostTriggered.Dispatch(m_pPlayer.edit(), eCivicIndex);
+        }
+
+        const GameCore::FixedPoint xCost(GetCultureCost(eCivicIndex));
+        const GameCore::FixedPoint xBoost(GameCore::Boost::Manager::GetBoostValue(boost));
+        const GameCore::FixedPoint xRatio = xBoost / xCost;
+        const GameCore::FixedPoint xPercent = xRatio * GameCore::FixedPoint(100)
+            + GameCore::FixedPoint(GetModifiedBoost());
+        const int iAward = xCost.ScaleByPercentage(xPercent, nullptr).AsInt();
+        const GameCore::FixedPoint xRemaining = xCost - xProgress;
+        const GameCore::FixedPoint xAward(iAward);
+        ChangeCulturalProgress(eCivicIndex, xRemaining <= xAward ? xRemaining : xAward);
+        return;
+    }
 }
 
 // Linux XP2 RVA 0x2a77740
