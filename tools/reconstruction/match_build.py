@@ -271,6 +271,6 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
             if cached not in selected:
                 lines += [f"build {quote(cached.relative_to(BUILD))}: phony", "  deps = gcc"]
         update(WORK / "codegen.ninja", "\n".join(lines) + "\n")
-        subprocess.run(["ninja", "-C", str(BUILD), "-f", "match/codegen.ninja", "-j", str(jobs),
+        subprocess.run(["ninja", "-C", str(BUILD), "-f", "match/codegen.ninja", "-j", str(jobs), "-k", "0",
                         "--quiet"], check=True)
     return objects
