@@ -38,6 +38,9 @@ const GameCore::City::Instance & BuildQueue::GetCity() const {
 #include "GameCore/Message/Signal.inl"
 #include "GameCore/Reporting/Event/Type.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Functions.hpp"
+#include "Localization/Functions.hpp"
+#include "Localization/String.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/Types/Functions.hpp"
 #include "GameCore/City/FeatureOverride.hpp"
@@ -51,9 +54,11 @@ const GameCore::City::Instance & BuildQueue::GetCity() const {
 #include "GameCore/City/Citizens.hpp"
 #include "GameCore/City/Combat.hpp"
 #include "GameCore/City/Districts.hpp"
+#include "GameCore/City/CityHexspace.hpp"
 #include "GameCore/City/Instance.inl"
 #include "GameCore/City/Manager.hpp"
 #include "GameCore/City/Placement.hpp"
+#include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/City/Operations/Manager.hpp"
 #include "GameCore/City/Operations/Operation.hpp"
@@ -62,8 +67,10 @@ const GameCore::City::Instance & BuildQueue::GetCity() const {
 #include "GameCore/Definition/Building_XP2.hpp"
 #include "GameCore/Definition/Building_ResourceCost.hpp"
 #include "GameCore/Definition/Feature.hpp"
+#include "GameCore/Definition/Improvement.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/District_XP2.hpp"
+#include "GameCore/Definition/MutuallyExclusiveDistrict.hpp"
 #include "GameCore/Definition/Project.hpp"
 #include "GameCore/Definition/Project_XP2.hpp"
 #include "GameCore/Definition/ProjectPrereq.hpp"
@@ -86,7 +93,9 @@ const GameCore::City::Instance & BuildQueue::GetCity() const {
 #include "GameCore/Interfaces/ILogFile1.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
+#include "GameCore/Map/Terrain/Manager.hpp"
 #include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/UnitContainer.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/Plot/CityAttributes.hpp"
 #include "GameCore/Map/River/Manager.hpp"
@@ -127,6 +136,8 @@ const GameCore::City::Instance & BuildQueue::GetCity() const {
 #include "Data/TypedVariant.hpp"
 #include "GameCore/Tag/Repository.hpp"
 #include "GameCore/Unit/Operations/HarvestResource.hpp"
+#include "GameCore/Unit/CManager.hpp"
+#include "GameCore/Unit/Instance.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 
@@ -1293,6 +1304,364 @@ void BuildQueue::RemoveReservedResources(GameCore::City::BuildQueueNode * pFront
             kPlayerResources.ChangeReservedResourceAmount(eResourceType, -iAmount);
         }
     }
+}
+
+// Linux XP2 RVA 0x2857170
+bool BuildQueue::CanZone(GameCore::DistrictTypes eDistrictType, const GameCore::PlotCoord & kLocation,
+    GameCore::Requirements::Results & kResults, bool bIgnoreTechPrereq, bool bIgnoreCivicPrereq,
+    bool bIgnoreLocValidation) const {
+    if (GetCity().IsDelayedDeath()) {
+        kResults.FullFailure = true;
+        return false;
+    }
+
+    const auto & kPlayer = Context::Globals::GetPlayer(GetCity().GetOwner());
+    const auto eDistrict = DistrictTypes(Types::GetIndex(eDistrictType));
+    const auto * pDistrictInfo = Definitions::GetDistrictDefinitions().At(uint(eDistrict));
+    if (!pDistrictInfo || pDistrictInfo->IsInternalOnly()) {
+        kResults.FullFailure = true;
+        return false;
+    }
+
+    if (pDistrictInfo->IsOnePerCity()) {
+        const auto & kCityDistricts = GetCity().GetDistricts();
+        if (kCityDistricts.HasDistrict(eDistrict, false, false)) {
+            const auto * pkDistrict = kCityDistricts.GetDistrict(eDistrict, false);
+            if (pkDistrict) {
+                const bool bDistrictComplete = kCityDistricts.IsComplete(pkDistrict);
+                if (!bDistrictComplete) {
+                    if (kLocation.IsValid()) {
+                        const int iLocationPlotIndex = Context::Globals::GetMap()->GetPlotIndex(kLocation);
+                        if (GetZoningPlot(eDistrict) != iLocationPlotIndex) {
+                            kResults.FullFailure = true;
+                            kResults.AlreadyExists = true;
+                            return false;
+                        }
+                    }
+                    kResults.MeetsRequirements = true;
+                    return true;
+                }
+
+                if (kLocation.IsValid() && !(pkDistrict->GetLocation() == kLocation)) {
+                    kResults.FullFailure = true;
+                    kResults.AlreadyExists = true;
+                    return false;
+                }
+
+                bool bFlooded = false;
+                const auto kDistrictLocation = pkDistrict->GetLocation();
+                if (kDistrictLocation.IsValid()) {
+                    const int iPlotIndex = Map::GetInstance().GetPlotIndex(kDistrictLocation);
+                    bFlooded = Map::Terrain::Manager::Get().IsFlooded(iPlotIndex);
+                }
+                if (bFlooded || !kCityDistricts.IsPillaged(pkDistrict)) return false;
+
+                const auto & plotUnits = Map::GetInstance().GetUnits().GetUnits(kDistrictLocation, uint(0));
+                for (const GameCore::Player::ComponentID unit : plotUnits) {
+                    const auto * plotUnit = Unit::CManager::GetUnit(unit);
+                    auto & kOwner = Context::Globals::GetPlayer(pkDistrict->GetOwner());
+                    if (kOwner.IsAtWarWith(plotUnit->GetOwner())) {
+                        kResults.IsOccupied = true;
+                        kResults.FullFailure = true;
+                        return false;
+                    }
+                }
+
+                if (kCityDistricts.IsContaminated(eDistrict)) kResults.LocationIsContaminated = true;
+                kResults.MeetsRequirements = true;
+                return true;
+            }
+        }
+        if (HasBeenPlaced(eDistrict)) return false;
+    }
+
+    const auto & kExclusiveDistricts = pDistrictInfo->GetMutuallyExclusiveDistrictReference();
+    for (const auto * sharedIt : kExclusiveDistricts) {
+        if (!sharedIt) continue;
+        const auto * pDistrictToCheck = sharedIt->GetMutuallyExclusiveDistrictReference();
+        const auto eExclusiveDistrict = DistrictTypes(pDistrictToCheck->GetCollectionIndex());
+        const auto eBuildDistrict = kPlayer.GetDistricts().GetBuildDistrict(eExclusiveDistrict);
+        if (GetCity().GetDistricts().HasDistrict(eBuildDistrict, false, false)) {
+            kResults.FullFailure = true;
+            return false;
+        }
+    }
+
+    bool bResult = true;
+    if (!bIgnoreTechPrereq) {
+        bResult = kPlayer.GetDistricts().HaveTechToZone(eDistrict, &kResults.NeededTech);
+    }
+    if (!bIgnoreCivicPrereq && !kPlayer.GetDistricts().HaveCivicToZone(eDistrict, &kResults.NeededCivic)) {
+        bResult = false;
+    }
+
+    if (pDistrictInfo->IsRequiresPopulation()) {
+        const int iCurNumDistricts = GetCity().GetDistricts().GetNumDistricts(true, false, true, false, false);
+        if (iCurNumDistricts >= GetCity().GetDistricts().GetNumAllowedDistricts()) {
+            if (!HasBeenPlaced(eDistrict)) {
+                kResults.FullFailure = true;
+                return false;
+            }
+        } else {
+            const int iNeededPopulation = (iCurNumDistricts + 1) *
+                Context::Globals::GetParameters()->DISTRICT_POPULATION_REQUIRED_PER();
+            if (GetCity().GetPopulation() < iNeededPopulation) {
+                kResults.NeededPopulation = iNeededPopulation;
+                bResult = false;
+            }
+        }
+    }
+
+    if (kLocation.IsValid()) {
+        if (!bIgnoreLocValidation) {
+            const auto * pkMap = Context::Globals::GetMap();
+            const auto & kImprovementBuilder = pkMap->GetImprovementBuilder();
+            const auto & kTerrainBuilder = pkMap->GetTerrainBuilder();
+            const auto * pkPlot = pkMap->GetPlot(kLocation);
+            if (!pkPlot) {
+                kResults.FullFailure = true;
+                return false;
+            }
+
+            const bool canAutomaticallyRemoveFeature =
+                kTerrainBuilder.CanCityRemoveFeature(pkPlot, GetCity(), false);
+            const bool canAutomaticallyHarvestResource =
+                Map::Resource::Manager::CanCityAutoHarvestResource(pkPlot, GetCity(), false);
+            const bool modifiedValidFeature =
+                GetValidFeatureForDistrict(eDistrict, pkPlot->GetFeatureType());
+            auto & kPlacementPlayer = Context::Globals::GetPlayer(GetCity().GetOwner());
+            const bool bCanHaveDistrict = kImprovementBuilder.CanHaveDistrict(pkPlot, eDistrict,
+                kPlacementPlayer.GetID(), false, canAutomaticallyRemoveFeature,
+                canAutomaticallyHarvestResource, modifiedValidFeature, m_pCity.get());
+            if (!bCanHaveDistrict) {
+                kResults.FullFailure = true;
+                return false;
+            }
+        }
+        return bResult;
+    }
+
+    if (GetCity().HasCityBuildAI()) {
+        const auto * pkBestLocation = GetCity().GetCityBuildAI().GetBestLocationFor(eDistrict, false);
+        if (!pkBestLocation) {
+            kResults.FullFailure = true;
+            return false;
+        }
+    }
+    return bResult;
+}
+
+// Linux XP2 RVA 0x28577e0
+bool BuildQueue::CanZone(GameCore::DistrictTypes eDistrict, bool bIsExclusionTest,
+    const GameCore::PlotCoord & kLocation, GameCore::City::Operations::ResultsType * pkResults) const {
+    if (GetCity().IsDelayedDeath()) return false;
+
+    GameCore::Player::Instance & kPlayer = Context::Globals::GetPlayer(GetCity().GetOwner());
+    eDistrict = GameCore::DistrictTypes(GameCore::Types::GetIndex(eDistrict));
+    const GameCore::Map::Instance * pkMap = Context::Globals::GetMap();
+    const auto pDistrictInfo = Definitions::GetDistrictDefinitions().At(uint(eDistrict));
+    if (!pDistrictInfo) return false;
+
+    if (!kPlayer.GetDistricts().HaveTechAndCivicToZone(eDistrict, pkResults)) return false;
+    if (!kPlayer.GetDistricts().CanEverZone(eDistrict)) return false;
+    if (kPlayer.GetCities().IsCityProductionBanned(eDistrict)) return false;
+    if (pDistrictInfo->IsInternalOnly()) return false;
+
+    const GameCore::City::Districts & kCityDistricts = GetCity().GetDistricts();
+    const GameCore::District::Instance * pkExistingDistrict =
+        kCityDistricts.GetNext(eDistrict, kCityDistricts.GetMatchPillaged(), uint(0));
+    const GameCore::District::Instance * pkDistrict = pkExistingDistrict;
+    if (!pkDistrict) pkDistrict = kCityDistricts.GetDistrict(eDistrict, false);
+
+    bool bCanalWonderExtensionBeingBuilt = false;
+    bool bContaminated = false;
+    bool bFlooded = false;
+    bool bHasDistrict = pkDistrict != nullptr;
+    const bool bIsPillaged = pkExistingDistrict != nullptr;
+    if (pkDistrict) {
+        bFlooded = Map::Terrain::Manager::Get().IsFlooded(
+            Map::GetInstance().GetPlotIndex(pkDistrict->GetLocation()));
+        bContaminated = kCityDistricts.IsContaminated(pkDistrict);
+        bCanalWonderExtensionBeingBuilt = Rules::Cities::Get().IsAdjacentToCanalWonder(
+            pkDistrict->GetLocation(), false);
+    }
+
+    if (pDistrictInfo->GetMaxPerPlayer() > -1.0f) {
+        const int iPlayerDistrictCount = kPlayer.GetDistricts().GetNumDistrictsOfType(eDistrict, true, true);
+        if (!(float(iPlayerDistrictCount) < pDistrictInfo->GetMaxPerPlayer()) && !bHasDistrict)
+            return false;
+    }
+
+    if (pDistrictInfo->IsOnePerCity() && !bIsPillaged) {
+        const GameCore::District::Instance * pkOnePerCityDistrict = kCityDistricts.GetDistrict(eDistrict, false);
+        if (pkOnePerCityDistrict && pkOnePerCityDistrict->IsComplete()) return false;
+    }
+
+    const auto & kExclusiveDistricts = pDistrictInfo->GetMutuallyExclusiveDistrictReference();
+    for (const auto * const & sharedIt : kExclusiveDistricts) {
+        if (!sharedIt) continue;
+        const auto * pDistrictToCheck = sharedIt->GetMutuallyExclusiveDistrictReference();
+        const GameCore::DistrictTypes eExclusiveDistrict =
+            GameCore::DistrictTypes(pDistrictToCheck->GetCollectionIndex());
+        const GameCore::DistrictTypes eBuildDistrict = kPlayer.GetDistricts().GetBuildDistrict(eExclusiveDistrict);
+        if (kCityDistricts.HasDistrict(eBuildDistrict, false, false)) return false;
+    }
+
+    if (bIsExclusionTest || bCanalWonderExtensionBeingBuilt) return !bCanalWonderExtensionBeingBuilt;
+
+    if (bFlooded) {
+        if (!pkResults) return false;
+        Localization::String szString = Localization::Lookup("LOC_DISTRICT_REPAIR_LOCATION_FLOODED");
+        Reporting::AddString(*pkResults, 0x87150719u, szString);
+        return false;
+    }
+    if (bContaminated) {
+        if (!pkResults) return false;
+        Localization::String szString = Localization::Lookup("LOC_DISTRICT_REPAIR_LOCATION_CONTAMINATED");
+        const GameCore::District::Instance * pkRepairDistrict = kCityDistricts.GetDistrict(eDistrict, false);
+        const int iFalloutTurns = Game::Fallout::Manager::Get().GetFalloutTurnsRemaining(
+            pkRepairDistrict->GetPlot()->GetIndex());
+        szString << iFalloutTurns;
+        Reporting::AddString(*pkResults, 0x87150719u, szString);
+        return false;
+    }
+    if (kCityDistricts.IsOccupiedByEnemy(eDistrict)) {
+        if (!pkResults) return false;
+        Localization::String szString = Localization::Lookup("LOC_BUILDING_CONSTRUCT_IS_OCCUPIED");
+        Reporting::AddString(*pkResults, 0x87150719u, szString);
+        return false;
+    }
+
+    if (!bIsPillaged && !bHasDistrict && pDistrictInfo->IsRequiresPopulation()) {
+        const int iDistrictCount = kCityDistricts.GetNumDistricts(true, false, true, false, false);
+        if (iDistrictCount >= kCityDistricts.GetNumAllowedDistricts()) {
+            if (!pkResults) return false;
+            Localization::String szString = Localization::Lookup("LOC_DISTRICT_ZONE_POPULATION_TOO_LOW_SHORT");
+            const int iNextPopThreshold =
+                (iDistrictCount - kCityDistricts.GetExtraDistricts()) *
+                    Context::Globals::GetParameters()->DISTRICT_POPULATION_REQUIRED_PER() + 1;
+            szString << iNextPopThreshold;
+            Reporting::AddString(*pkResults, 0x87150719u, szString);
+            return false;
+        }
+    }
+
+    if (kLocation.IsValid()) {
+        if (pkDistrict && !bIsPillaged && pkDistrict->GetLocation() == kLocation) return true;
+
+        const auto & kImprovementBuilder = pkMap->GetImprovementBuilder();
+        const auto & kTerrainBuilder = pkMap->GetTerrainBuilder();
+        const GameCore::Map::Plot::Instance * pkPlot = pkMap->GetPlot(kLocation);
+        if (!pkPlot) return false;
+
+        const bool canAutomaticallyRemoveFeature =
+            kTerrainBuilder.CanCityRemoveFeature(pkPlot, GetCity(), false);
+        const bool canAutomaticallyHarvestResource =
+            Map::Resource::Manager::CanCityAutoHarvestResource(pkPlot, GetCity(), false);
+        const bool modifiedValidFeature = GetValidFeatureForDistrict(eDistrict, pkPlot->GetFeatureType());
+        const bool bCanHaveDistrict = kImprovementBuilder.CanHaveDistrict(pkPlot, eDistrict,
+            GetCity().GetOwner(), false, canAutomaticallyRemoveFeature,
+            canAutomaticallyHarvestResource, modifiedValidFeature, m_pCity.get());
+        if (!bCanHaveDistrict) return false;
+        if (!pkResults) return true;
+
+        const GameCore::ImprovementTypes eImprovementToRemove = pkPlot->GetImprovementType();
+        const bool canHaveDistrictWithoutFeatureRemoval = kImprovementBuilder.CanHaveDistrict(pkPlot,
+            eDistrict, GetCity().GetOwner(), false, false, canAutomaticallyHarvestResource,
+            modifiedValidFeature, m_pCity.get());
+        const bool canHaveDistrictWithoutHarvestingResource = kImprovementBuilder.CanHaveDistrict(pkPlot,
+            eDistrict, GetCity().GetOwner(), false, canAutomaticallyRemoveFeature, false,
+            modifiedValidFeature, m_pCity.get());
+        const bool canHaveDistrictWithoutEither = kImprovementBuilder.CanHaveDistrict(pkPlot,
+            eDistrict, GetCity().GetOwner(), false, false, false, modifiedValidFeature, m_pCity.get());
+
+        GameCore::FeatureTypes eFeatureToRemove = GameCore::FeatureTypes(-1);
+        if (!canHaveDistrictWithoutFeatureRemoval) eFeatureToRemove = pkPlot->GetFeatureType();
+        GameCore::ResourceTypes eResourceToHarvest = GameCore::ResourceTypes(-1);
+        if (!canHaveDistrictWithoutHarvestingResource) eResourceToHarvest = pkPlot->GetResourceType();
+
+        if (eFeatureToRemove != GameCore::FeatureTypes(-1)) {
+            Localization::String szString = Localization::Lookup("LOC_DISTRICT_ZONE_WILL_REMOVE_FEATURE");
+            const auto * pFeatureInfo = Definitions::GetFeatureDefinitions().At(uint(eFeatureToRemove));
+            szString << pFeatureInfo->GetName();
+            Reporting::AddString(*pkResults, 0x65b91e04u, szString);
+        }
+        if (eResourceToHarvest != GameCore::ResourceTypes(-1)) {
+            Localization::String szString = Localization::Lookup("LOC_DISTRICT_ZONE_WILL_HARVEST_RESOURCE");
+            const auto * pResourceInfo = Definitions::GetResourceDefinitions().At(uint(eResourceToHarvest));
+            szString << pResourceInfo->GetName();
+            Reporting::AddString(*pkResults, 0x65b91e04u, szString);
+        }
+        if (eImprovementToRemove != GameCore::ImprovementTypes(-1)) {
+            Localization::String szString = Localization::Lookup("LOC_DISTRICT_ZONE_WILL_REMOVE_IMPROVEMENT");
+            const auto * pImprovementInfo = Definitions::GetImprovementDefinitions().At(uint(eImprovementToRemove));
+            szString << pImprovementInfo->GetName();
+            Reporting::AddString(*pkResults, 0x65b91e04u, szString);
+        }
+
+        const int iExtraProductionCost = GetDistrictProductionCost(eDistrict, eFeatureToRemove, eResourceToHarvest) -
+            GetDistrictProductionCost(eDistrict, GameCore::FeatureTypes(-1), GameCore::ResourceTypes(-1));
+        if (iExtraProductionCost > 0) {
+            const int iExtraTurns = GetTurnsLeft(eDistrict, eFeatureToRemove, eResourceToHarvest,
+                FixedPoint(0), nullptr) - GetTurnsLeft(eDistrict, GameCore::FeatureTypes(-1),
+                GameCore::ResourceTypes(-1), FixedPoint(0), nullptr);
+            Localization::String szString = Localization::Lookup("LOC_DISTRICT_ZONE_WILL_COST_EXTRA_PRODUCTION");
+            szString << iExtraTurns;
+            szString << iExtraProductionCost;
+            Reporting::AddString(*pkResults, 0x65b91e04u, szString);
+        }
+        (void)canHaveDistrictWithoutEither;
+        return true;
+    }
+
+    if (HasBeenPlaced(eDistrict)) return true;
+
+    const auto & kImprovementBuilder = pkMap->GetImprovementBuilder();
+    const auto & kTerrainBuilder = pkMap->GetTerrainBuilder();
+    ::Types::Vector<uint, ::Types::LinearAlloc::Default<1, 0>> aTargetPlots;
+    ::Types::Vector<uint, ::Types::LinearAlloc::Default<1, 0>> aMountainPlots;
+    ::Types::Vector<uint, ::Types::LinearAlloc::Default<1, 0>> aBlockedPlots;
+    const int iNumCityPlots = int(CityHexspace::GetNumPlots());
+    aTargetPlots.reserve(iNumCityPlots);
+    aMountainPlots.reserve(iNumCityPlots);
+    aBlockedPlots.reserve(iNumCityPlots);
+    for (int iPlotLoop = 0; iPlotLoop < iNumCityPlots; ++iPlotLoop) {
+        if (iPlotLoop == 0) continue;
+        const auto * pLoopPlot = CityHexspace::GetPlotFromCityIndex(&GetCity(), iPlotLoop);
+        if (!pLoopPlot) continue;
+
+        const bool canAutomaticallyRemoveFeature =
+            kTerrainBuilder.CanCityRemoveFeature(pLoopPlot, GetCity(), false);
+        const bool canAutomaticallyHarvestResource =
+            Map::Resource::Manager::CanCityAutoHarvestResource(pLoopPlot, GetCity(), false);
+        const bool modifiedValidFeature = GetValidFeatureForDistrict(eDistrict, pLoopPlot->GetFeatureType());
+        if (kImprovementBuilder.CanHaveDistrict(pLoopPlot, eDistrict, GetCity().GetOwner(), false,
+                canAutomaticallyRemoveFeature, canAutomaticallyHarvestResource,
+                modifiedValidFeature, m_pCity.get())) {
+            aTargetPlots.push_back(pLoopPlot->GetIndex());
+            continue;
+        }
+
+        if (pLoopPlot->GetOwner() != GetCity().GetOwner()) continue;
+        if (pLoopPlot->IsMountain()) aMountainPlots.push_back(pLoopPlot->GetIndex());
+        if (kImprovementBuilder.CanHaveDistrict(pLoopPlot, eDistrict, GetCity().GetOwner(), false,
+                true, true, modifiedValidFeature, m_pCity.get()))
+            aBlockedPlots.push_back(pLoopPlot->GetIndex());
+    }
+
+    if (aBlockedPlots.size() > 0 && pkResults)
+        pkResults->SetVariant(0x2c755c3au, &aBlockedPlots.front(), aBlockedPlots.size());
+    if (aMountainPlots.size() > 0 && pkResults)
+        pkResults->SetVariant(0xb66e0de5u, &aMountainPlots.front(), aMountainPlots.size());
+    if (aTargetPlots.size() > 0) {
+        if (pkResults) pkResults->SetVariant(0x7341ab55u, &aTargetPlots.front(), aTargetPlots.size());
+        return true;
+    }
+    if (pkResults) {
+        Localization::String szString("LOC_DISTRICT_ZONE_NO_SUITABLE_LOCATION");
+        Reporting::AddString(*pkResults, 0x87150719u, szString);
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2852980
