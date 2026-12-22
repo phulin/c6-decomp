@@ -29,6 +29,25 @@ void GameCore::Map::MapAnalysis::Initialize() {
 
 namespace GameCore::Map {
 
+// Linux XP2 RVA 0x2cf3900
+bool IsInCircle(const GameCore::PlotCoord& aIn, const GameCore::PlotCoord& bIn,
+                const GameCore::PlotCoord& cIn, const GameCore::PlotCoord& d) {
+    const int a11 = 2 * aIn.x + aIn.y - 2 * d.x - d.y;
+    const int a12 = 2 * bIn.x + bIn.y - 2 * d.x - d.y;
+    const int a13 = 2 * cIn.x + cIn.y - 2 * d.x - d.y;
+    const int a21 = aIn.y - d.y;
+    const int a22 = bIn.y - d.y;
+    const int a23 = cIn.y - d.y;
+    float a31 = HexMagnitudeSq(aIn);
+    a31 -= HexMagnitudeSq(d);
+    float a32 = HexMagnitudeSq(bIn);
+    a32 -= HexMagnitudeSq(d);
+    float a33 = HexMagnitudeSq(cIn);
+    a33 -= HexMagnitudeSq(d);
+    return a11 * a22 * a33 + a12 * a23 * a31 + a13 * a21 * a32 -
+           a11 * a32 * a23 - a12 * a33 * a21 - a13 * a31 * a22 > 0;
+}
+
 // Linux XP2 RVA 0x2cf54a0
 MapAnalysis::MapAnalysis() : m_isInitialized(false) {}
 

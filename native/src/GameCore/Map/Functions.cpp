@@ -220,31 +220,6 @@ GameCore::PlotCoord GetAdjacentPlotCoord(const GameCore::PlotCoord& kCoord,
     return {iX, iY};
 }
 
-// Linux XP2 RVA 0x2c48240
-int GetPlotDistance(const GameCore::PlotCoord& kSource, const GameCore::PlotCoord& kDest,
-                    int iMapWidth, int iMapHeight, bool bWrapX, bool bWrapY) {
-    return GetPlotDistance(kSource.x, kSource.y, kDest.x, kDest.y,
-                           iMapWidth, iMapHeight, bWrapX, bWrapY);
-}
-
-// Linux XP2 RVA 0x2c48300
-int GetPlotDistance(int iX1, int iY1, int iX2, int iY2,
-                    int iMapWidth, int, bool bWrapX, bool) {
-    const int iXHex1 = Hexspace::PlotXToX(iX1, iY1);
-    const int iXHex2 = Hexspace::PlotXToX(iX2, iY2);
-    const int iDX = iXHex2 - iXHex1;
-    const int iDY = iY2 - iY1;
-    int iDistance = Hexspace::Distance(iDX, iDY);
-    if (bWrapX) {
-        const int iWrappedDistanceL = Hexspace::Distance(iDX - iMapWidth, iDY);
-        const int iWrappedDistanceR = Hexspace::Distance(iDX + iMapWidth, iDY);
-        int iWrappedDistance = iWrappedDistanceR;
-        if (iWrappedDistanceL <= iWrappedDistanceR) iWrappedDistance = iWrappedDistanceL;
-        iDistance = iDistance > iWrappedDistance ? iWrappedDistance : iDistance;
-    }
-    return iDistance;
-}
-
 // Linux XP2 RVA 0x2cf07f0
 GameCore::PlotCoord operator-(const GameCore::PlotCoord& a, const GameCore::PlotCoord& b) {
     return {a.x - b.x, a.y - b.y};
@@ -356,25 +331,6 @@ bool intersects(const FloatCoord& p1, const FloatCoord& p2,
         return true;
     return (!orient1 && onSegment(q1, p1, p2)) || (!orient2 && onSegment(q2, p1, p2)) ||
            (!orient3 && onSegment(p1, q1, q2)) || (!orient4 && onSegment(p2, q1, q2));
-}
-
-// Linux XP2 RVA 0x2cf3900
-bool IsInCircle(const GameCore::PlotCoord& aIn, const GameCore::PlotCoord& bIn,
-                const GameCore::PlotCoord& cIn, const GameCore::PlotCoord& d) {
-    const int a11 = 2 * aIn.x + aIn.y - 2 * d.x - d.y;
-    const int a12 = 2 * bIn.x + bIn.y - 2 * d.x - d.y;
-    const int a13 = 2 * cIn.x + cIn.y - 2 * d.x - d.y;
-    const int a21 = aIn.y - d.y;
-    const int a22 = bIn.y - d.y;
-    const int a23 = cIn.y - d.y;
-    float a31 = HexMagnitudeSq(aIn);
-    a31 -= HexMagnitudeSq(d);
-    float a32 = HexMagnitudeSq(bIn);
-    a32 -= HexMagnitudeSq(d);
-    float a33 = HexMagnitudeSq(cIn);
-    a33 -= HexMagnitudeSq(d);
-    return a11 * a22 * a33 + a12 * a23 * a31 + a13 * a21 * a32 -
-           a13 * a22 * a31 - a12 * a21 * a33 - a11 * a23 * a32 > 0;
 }
 
 // Linux XP2 RVA 0x2cf4330
