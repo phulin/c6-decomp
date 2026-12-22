@@ -59,7 +59,7 @@ void BuildFromCityNode::Execute(NodeData & data, BehaviorTree & currentTree, Man
     myData.ContractOwner = player.GetID();
     player.GetAiControlManager().SubmitContract(contract);
     myData.UnitContract = contract->GetId();
-    if (static_cast<int>(contract->GetProgress()) != 3) return;
+    if (contract->GetProgress() != decltype(contract->GetProgress())::CP_ACCEPTED) return;
     currentTree.ManageContract(contract);
     if (myData.ContractId.Get()) *myData.ContractId.Get() = contract->GetId();
 }

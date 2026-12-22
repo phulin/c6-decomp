@@ -1,10 +1,15 @@
+#include "FixedPointT.inl"
 #include "Serialization/FieldStreams.inl"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/AI/Control/Contract.hpp"
 #include "FAutoArchive.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/AI/CityBuild.hpp"
-#include "GameCore/AI/Control/Handle.hpp"
+#include "GameCore/AI/Control/Handle.inl"
+#include "GameCore/AI/Control/Manager.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include <utility>
 #include "GameCore/AI/Control/UnitRequestContract.hpp"
 #include "GameCore/AI/CultureAi.hpp"
 #include "GameCore/AI/Diplomatic.hpp"
@@ -51,31 +56,209 @@
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 
+namespace GameCore::AI::Control {
+
+// Linux XP2 RVA 0x20182e0
+Handle::Handle() {
+    m_contract = nullptr;
+    m_player = PlayerTypes{-1};
+    m_id = UINT32_MAX;
+}
+
+// Linux XP2 RVA 0x20182f0
+Handle::~Handle() {
+    Release();
+    m_player = PlayerTypes::NO_PLAYER;
+    m_id = UINT32_MAX;
+}
+
+// Linux XP2 RVA 0x20183c0
+Handle::Handle(GameCore::AI::Control::Handle && other)
+    : m_contract(nullptr), m_player(PlayerTypes::NO_PLAYER), m_id(UINT32_MAX) {
+    *this = std::move(other);
+}
+
+// Linux XP2 RVA 0x20184a0
+void Handle::InitializePostLoad() {
+    if (!m_contract) Subscribe(m_player, m_id);
+}
+
+// Linux XP2 RVA 0x2018310
+void Handle::Release() {
+    bool alreadyDeleted = !Player::Manager::HasInstance();
+    if (m_player != PlayerTypes::NO_PLAYER &&
+        (alreadyDeleted || !Player::Manager::GetInstance().IsValid(m_player))) {
+        m_contract = nullptr;
+        m_player = PlayerTypes::NO_PLAYER;
+        m_id = UINT32_MAX;
+        return;
+    }
+    if (m_player != PlayerTypes::NO_PLAYER && !alreadyDeleted) {
+        const Manager& controlManager = Context::Globals::GetPlayer(m_player).GetAiControlManager();
+        if (!controlManager.IsInitialized()) {
+            alreadyDeleted = true;
+        } else if (!controlManager.CheckContract(m_id)) {
+            alreadyDeleted = true;
+            m_contract = nullptr;
+        }
+    }
+    if (!alreadyDeleted && m_contract && m_contract->RemoveHandle()) {
+        delete m_contract;
+        m_contract = nullptr;
+    }
+    m_contract = nullptr;
+    m_player = PlayerTypes::NO_PLAYER;
+    m_id = UINT32_MAX;
+}
+
+// Linux XP2 RVA 0x2018430
+void Handle::Subscribe(Contract* contract) {
+    Release();
+    if (contract) {
+        contract->AddHandle();
+        m_contract = contract;
+        m_player = contract->GetPlayer();
+        m_id = contract->GetId();
+    }
+}
+
+// Linux XP2 RVA 0x20184c0
+void Handle::Subscribe(PlayerTypes player, IDType id) {
+    Release();
+    if (player != PlayerTypes::NO_PLAYER) {
+        if (auto* contract = Context::Globals::GetPlayer(player).GetAiControlManager().FindContract(id)) {
+            Subscribe(contract);
+            return;
+        }
+    }
+    m_player = player;
+    m_id = id;
+}
+
+// Linux XP2 RVA 0x2018510
+Contract* Handle::get() {
+    if (!m_contract && m_player != PlayerTypes::NO_PLAYER) {
+        Subscribe(Context::Globals::GetPlayer(m_player).GetAiControlManager().FindContract(m_id));
+    }
+    return m_contract;
+}
+
+// Linux XP2 RVA 0x1fe3a80
+GameCore::AI::Control::Contract * Handle::operator->() {
+    return get();
+}
+
+// Linux XP2 RVA 0x1fe48b0
+bool Handle::operator==(const GameCore::AI::Control::Contract * rhs) const {
+    return m_contract == rhs;
+}
+
+// Linux XP2 RVA 0x1fe48d0
+bool Handle::operator!=(const GameCore::AI::Control::Contract * rhs) const {
+    return m_contract != rhs;
+}
+
+// Linux XP2 RVA 0x1fe4900
+const GameCore::AI::Control::Contract * Handle::operator->() const {
+    return get();
+}
+
+// Linux XP2 RVA 0x2018550
+const GameCore::AI::Control::Contract * Handle::get() const {
+    return m_contract;
+}
+
+// Linux XP2 RVA 0x2018410
+Handle::Handle(const GameCore::AI::Control::Handle & other)
+    : m_contract(nullptr), m_player(other.m_player), m_id(other.m_id) {
+    Subscribe(other.m_contract);
+}
+
+// Linux XP2 RVA 0x20183e0
+GameCore::AI::Control::Handle & Handle::operator=(GameCore::AI::Control::Handle && rhs) {
+    std::swap(m_contract, rhs.m_contract);
+    std::swap(m_player, rhs.m_player);
+    std::swap(m_id, rhs.m_id);
+    return *this;
+}
+
+// Linux XP2 RVA 0x2018470
+GameCore::AI::Control::Handle & Handle::operator=(const GameCore::AI::Control::Handle & rhs) {
+    if (this != &rhs) {
+        m_player = rhs.m_player;
+        m_id = rhs.m_id;
+        Subscribe(rhs.m_contract);
+    }
+    return *this;
+}
+
+} // namespace GameCore::AI::Control
+
 // Linux XP2 RVA 0x200dbd0
 void GameCore::AI::Control::Contract::InitializePostLoad() {
 }
 
 namespace GameCore::AI::Control {
 
+// Linux XP2 RVA 0x200dca0
+IDType Contract::GetId() const { return m_id.get(); }
+
+// Linux XP2 RVA 0x200dc60
+IDType Contract::GetOwner() const { return m_owner.get(); }
+
+// Linux XP2 RVA 0x1fe48c0
+Contract::ContractProgress Contract::GetProgress() const { return m_status.get(); }
+
+// Linux XP2 RVA 0x1fe48e0
+FixedPoint Contract::GetPresentValue() const { return m_extraPresentValue.get(); }
+
+// Linux XP2 RVA 0x200dc00
+void Contract::SetPresentValue(FixedPoint value) { m_extraPresentValue = value; }
+
+// Linux XP2 RVA 0x2019140
+void Contract::Claim(IDType owner) {
+    m_status = ContractProgress::CP_CLAIMED;
+    m_owner = owner;
+}
+
+// Linux XP2 RVA 0x2018b80
+void Contract::InitArchive() {
+    const int32 contractId = (static_cast<unsigned int>(m_contractType) << 16) |
+                             (m_id.get() & 0xffffu);
+    m_syncArchive.SetID(Player::ComponentID(m_player.get(), contractId, Player::ComponentID::AI_CONTRACT).GetBits());
+}
+
+// Linux XP2 RVA 0x2018ae0
+Handle Contract::InitializeBase(PlayerTypes player, IDType systemOwner, int priority) {
+    m_player = player;
+    Claim(systemOwner);
+    m_priority = priority;
+    m_timeLimit = -1;
+    InitArchive();
+    Handle handle;
+    handle.Subscribe(this);
+    return handle;
+}
+
 // Linux XP2 RVA 0x1fe3a90
-void Contract::FailContract() { m_status.edit() = ContractProgress::CP_FAILED; }
+void Contract::FailContract() { m_status = ContractProgress::CP_FAILED; }
 
 // Linux XP2 RVA 0x1fe4b80
-void Contract::CancelContract() { m_status.edit() = ContractProgress::CP_CANCELLED; }
+void Contract::CancelContract() { m_status = ContractProgress::CP_CANCELLED; }
 
 // Linux XP2 RVA 0x200dc40
 void Contract::SetStatus(GameCore::AI::Control::Contract::ContractProgress status) {
-    m_status.edit() = status;
+    m_status = status;
 }
 
 // Linux XP2 RVA 0x200dcc0
 void Contract::SetEstimate(int estimate) {
-    m_timeEstimate.edit() = estimate;
+    m_timeEstimate = estimate;
 }
 
 // Linux XP2 RVA 0x200df40
 void Contract::CompleteContract() {
-    m_status.edit() = ContractProgress::CP_COMPLETED;
+    m_status = ContractProgress::CP_COMPLETED;
 }
 
 // Linux XP2 RVA 0x200e5c0
@@ -195,17 +378,17 @@ FAutoArchive & Contract::GetAutoArchive() {
 
 // Linux XP2 RVA 0x2021200
 void Contract::SubmitContract() {
-    m_status.edit() = ContractProgress::CP_SUBMITTED;
+    m_status = ContractProgress::CP_SUBMITTED;
 }
 
 // Linux XP2 RVA 0x2021310
 void Contract::MarkContractAccepted() {
-    m_status.edit() = ContractProgress::CP_ACCEPTED;
+    m_status = ContractProgress::CP_ACCEPTED;
 }
 
 // Linux XP2 RVA 0x2702bf0
 void Contract::SetTimeLimit(int limit) {
-    m_timeLimit.edit() = limit;
+    m_timeLimit = limit;
 }
 
 } // namespace GameCore::AI::Control
@@ -227,17 +410,30 @@ namespace GameCore::AI::Control {
 // Linux XP2 RVA 0x2018be0
 void Contract::Read(Serialization::IStream& stream) {
     unsigned version;
-    stream >> version >> m_status >> m_player >> m_priority;
+    stream >> version;
+    stream >> m_status;
+    stream >> m_player;
+    stream >> m_priority;
     Serialization::ReadVersioned(stream, m_timeLimit, version, 3, -1);
     Serialization::ReadVersioned(stream, m_timeEstimate, version, 2, -1);
-    stream >> m_id >> m_owner >> m_extraPresentValue;
+    stream >> m_id;
+    stream >> m_owner;
+    stream >> m_extraPresentValue;
     InitArchive();
 }
 
 // Linux XP2 RVA 0x2018cc0
 void Contract::Write(Serialization::OStream& stream) const {
-    stream << 3u << m_status << m_player << m_priority << m_timeLimit << m_timeEstimate
-           << m_id << m_owner << m_extraPresentValue;
+    const uint version = 3;
+    stream << version;
+    stream << m_status;
+    stream << m_player;
+    stream << m_priority;
+    stream << m_timeLimit;
+    stream << m_timeEstimate;
+    stream << m_id;
+    stream << m_owner;
+    stream << m_extraPresentValue;
 }
 
 } // namespace GameCore::AI::Control
