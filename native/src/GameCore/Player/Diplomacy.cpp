@@ -48,6 +48,7 @@ GameCore::Player::DiplomacyBlackboard & Diplomacy::GetBlackboard() {
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
 #include "GameCore/Diplomacy/Deal/Item/Agreements.hpp"
 #include "GameCore/Diplomacy/Deal/Item/Instance.hpp"
+#include "GameCore/Diplomacy/AI/AiStateInformation.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"
 #include "GameCore/Diplomacy/Statement/DeclareFriend.hpp"
 #include "GameCore/Diplomacy/Statement/DeclareWar.hpp"
@@ -774,6 +775,79 @@ eastl::vector<PlayerTypes, eastl::allocator> Diplomacy::GetJointWarPlunderPartne
 void Diplomacy::AddDiplomaticYieldModifier(DiplomaticYieldSources eSource, int iTurnsActive, YieldTypes eYield, int iYieldModifier, bool bStackWithOtherDiploYieldModifiers) {
     const DiplomaticYieldModifier modifier{eSource, iTurnsActive, eYield, iYieldModifier, bStackWithOtherDiploYieldModifiers};
     m_aDiplomaticYieldModifiers.edit().push_back(modifier);
+}
+
+// Linux XP2 RVA 0x2aaf440
+void Diplomacy::RemoveDiplomaticYieldModifier(
+    GameCore::DiplomaticYieldSources source, int turnsActive, GameCore::YieldTypes yield,
+    int yieldModifier, bool stackWithOtherModifiers) {
+    eastl::vector<DiplomaticYieldModifier, eastl::allocator> tempList =
+        m_aDiplomaticYieldModifiers.edit();
+    m_aDiplomaticYieldModifiers.edit().clear();
+
+    for (auto& modifier : tempList) {
+        if (modifier.m_eSource != source || modifier.m_iTurnsActive != turnsActive ||
+            modifier.m_eYieldType != yield || modifier.m_iYieldModifier != yieldModifier ||
+            modifier.m_bStackWithOtherDiploYieldModifiers != stackWithOtherModifiers) {
+            m_aDiplomaticYieldModifiers.edit().push_back(modifier);
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2aaf2a0
+int Diplomacy::GetCurrentDiplomaticYieldModifier(GameCore::YieldTypes yield) const {
+    int maxModifier = 0;
+    int stackedModifier = 0;
+    for (const auto& modifier : m_aDiplomaticYieldModifiers.get()) {
+        if (modifier.m_eYieldType != yield) continue;
+
+        const int currentTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+        int lastTurn = 0;
+        switch (modifier.m_eSource) {
+        case DiplomaticYieldSources::LIBERATION:
+            lastTurn = m_iTurnLastCityLiberated.get();
+            if (lastTurn <= 0) continue;
+            break;
+        case DiplomaticYieldSources::WAR_DECLARATION_INITIATED:
+            lastTurn = m_iTurnLastWarInitiated.get();
+            if (lastTurn <= 0) continue;
+            break;
+        case DiplomaticYieldSources::WAR_DECLARATION_RECEIVED:
+            lastTurn = m_iTurnLastWarReceived.get();
+            if (lastTurn <= 0) continue;
+            break;
+        case DiplomaticYieldSources::SURPRISE_WAR_INITIATED:
+            lastTurn = m_iTurnLastSurpriseWarInitiated.get();
+            if (lastTurn <= 0) continue;
+            break;
+        case DiplomaticYieldSources::LIBERATION_WAR_INITIATED:
+            lastTurn = m_iTurnLastLiberationWarInitiated.get();
+            if (lastTurn <= 0) continue;
+            break;
+        case DiplomaticYieldSources::TERRITORIAL_EXPANSION_WAR_INITIATED:
+            lastTurn = m_iTurnLastTerritorialWarInitiated.get();
+            if (lastTurn <= 0) continue;
+            break;
+        case DiplomaticYieldSources::CITY_CAPTURED:
+            lastTurn = m_iTurnLastCityCaptured.get();
+            if (lastTurn <= 0) continue;
+            break;
+        case DiplomaticYieldSources::PROTECTORATE_WAR_INITIATED:
+            lastTurn = m_iTurnLastProtectorateWarInitiated.get();
+            if (lastTurn <= 0) continue;
+            break;
+        default:
+            continue;
+        }
+
+        if (lastTurn + modifier.m_iTurnsActive < currentTurn) continue;
+        if (modifier.m_bStackWithOtherDiploYieldModifiers) {
+            stackedModifier += modifier.m_iYieldModifier;
+        } else if (modifier.m_iYieldModifier > maxModifier) {
+            maxModifier = modifier.m_iYieldModifier;
+        }
+    }
+    return stackedModifier + maxModifier;
 }
 
 // Linux XP2 RVA 0x2aafb80
@@ -1540,6 +1614,65 @@ void Diplomacy::OnPlayerDestroyed(GameCore::Player::Instance* player) {
     ClearPromiseData(player->GetID());
     ClearLastPromiseData(player->GetID());
     ClearIncursionData(player->GetID());
+}
+
+// Linux XP2 RVA 0x2aa39f0
+void Diplomacy::SendKudoTo(GameCore::PlayerTypes player, uint kudoHash, bool hiddenAgenda) {
+    if (IsAtWarWith(player)) return;
+
+    GameCore::Diplomacy::AI::AiStateInformation stateInfo;
+    stateInfo.iStatementReasonHash =
+        GameCore::Diplomacy::AI::AiReasonTypes::Type::MODIFIER_KUDO;
+    stateInfo.iModifierHash = kudoHash;
+    const GameCore::PlayerTypes fromPlayer = m_pPlayer->GetID();
+    auto* statement = GameCore::Diplomacy::Statement::Warning::Create(
+        hiddenAgenda
+            ? GameCore::Diplomacy::Statement::Types::Type::DIPLOMATIC_HIDDEN_AGENDA_KUDO
+            : GameCore::Diplomacy::Statement::Types::Type::DIPLOMATIC_KUDO,
+        fromPlayer, player, &stateInfo);
+    if (GameCore::Diplomacy::Manager::RequestSession(statement)) {
+        const GameCore::Player::Instance* myPlayer = &GetPlayer();
+        const GameCore::Player::Instance* theirPlayer = &Context::Globals::GetPlayer(player);
+        Context::Globals::GetGame()->GetSignals().OnKudoSent.Dispatch(
+            myPlayer, theirPlayer, kudoHash);
+    } else {
+        GameCore::Player::MessageData& heldMessage = m_heldMessages.edit().emplace_back();
+        heldMessage.m_isKudo = true;
+        heldMessage.m_recipient = player;
+        heldMessage.m_messageHash = kudoHash;
+        heldMessage.m_isHiddenAgenda = hiddenAgenda;
+    }
+}
+
+// Linux XP2 RVA 0x2aa3ae0
+void Diplomacy::SendWarningTo(GameCore::PlayerTypes player, uint warningHash,
+                              bool hiddenAgenda) {
+    if (HasAllied(player) || IsAtWarWith(player)) return;
+
+    GameCore::Diplomacy::AI::AiStateInformation stateInfo;
+    stateInfo.iStatementReasonHash =
+        GameCore::Diplomacy::AI::AiReasonTypes::Type::MODIFIER_WARNING;
+    stateInfo.iModifierHash = warningHash;
+    if (!HasFavorFor(warningHash)) return;
+
+    const GameCore::PlayerTypes fromPlayer = m_pPlayer->GetID();
+    auto* statement = GameCore::Diplomacy::Statement::Warning::Create(
+        hiddenAgenda
+            ? GameCore::Diplomacy::Statement::Types::Type::DIPLOMATIC_HIDDEN_AGENDA_WARNING
+            : GameCore::Diplomacy::Statement::Types::Type::DIPLOMATIC_WARNING,
+        fromPlayer, player, &stateInfo);
+    if (GameCore::Diplomacy::Manager::RequestSession(statement)) {
+        const GameCore::Player::Instance* myPlayer = &GetPlayer();
+        const GameCore::Player::Instance* theirPlayer = &Context::Globals::GetPlayer(player);
+        Context::Globals::GetGame()->GetSignals().OnWarningSent.Dispatch(
+            myPlayer, theirPlayer, warningHash);
+    } else {
+        GameCore::Player::MessageData& heldMessage = m_heldMessages.edit().emplace_back();
+        heldMessage.m_isKudo = false;
+        heldMessage.m_recipient = player;
+        heldMessage.m_messageHash = warningHash;
+        heldMessage.m_isHiddenAgenda = hiddenAgenda;
+    }
 }
 
 // Linux XP2 RVA 0x2aa1980
