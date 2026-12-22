@@ -33,6 +33,12 @@ class RenderTest(unittest.TestCase):
         self.assertIn("friend class GameCore::Unit::Operations::MakeTradeRoute;",
                       self.draw(record("GameCore::Trade::Graph")))
 
+    def test_unit_operations_update_automation_and_activity(self):
+        self.assertIn("friend class GameCore::Unit::Operations::Manager;",
+                      self.draw(record("GameCore::Unit::CInstance")))
+        self.assertIn("friend class GameCore::Unit::Operations::Manager;",
+                      self.draw(record("GameCore::Unit::Instance")))
+
     def test_area_builder_can_assign_plot_area(self):
         body = self.draw(record("GameCore::Map::Plot::Instance"))
         self.assertIn("friend class GameCore::Map::Area::Builder;", body)
