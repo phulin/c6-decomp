@@ -534,7 +534,7 @@ def candidates(base, native):
             homes[name] = path
     constants = IMAGE.read_bytes()
     for row in rows(tree / "free-functions.jsonl"):
-        if row["header"] != "Serialization/Functions.hpp" or len(row["params"]) != 2:
+        if not row["header"] or row["namespace"] != "Serialization" or len(row["params"]) != 2:
             continue
         if row["short_name"] not in ("operator<<", "operator>>") or len(row["rvas"]) != 1:
             continue

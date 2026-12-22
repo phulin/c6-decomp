@@ -53,12 +53,22 @@ def add_functions(tree, rows, ident, header, qualify):
         reason = omission(row, tree, private, ident)
         if not reason and (not ident.fullmatch(owner) or owner in tree.lookup):
             reason = "invalid or occupied owner"
+        # A nested type is only usable after its enclosing class is
+        # defined. Declare its stream operators there, so unrelated
+        # serializers need not include that class (e.g. GreatPeople).
+        if (not reason and ns == "Serialization" and row["short_name"] in ("operator<<", "operator>>")
+                and len(row.get("params", ())) == 2):
+            value = row["params"][1]["type"].removeprefix("const ").removesuffix(" &")
+            outer, nested = tree.resolve(value, ns)
+            if nested and outer in tree.records and value in tree.lookup:
+                owner = outer
         row.update(reason=reason, header=None if reason else header(owner))
         if not reason:
             groups[owner].append(row)
     for owner, group in sorted(groups.items()):
         ns = group[0]["namespace"]
-        tree.nodes[owner] = dict(kind="functions", namespace=ns)
+        if owner not in tree.nodes:
+            tree.nodes[owner] = dict(kind="functions", namespace=ns)
         lines = []
         if any(map(lua_get_specialization, group)):
             lines.append("template<class T> T Get(lua_State * L, int idx);")
@@ -69,12 +79,16 @@ def add_functions(tree, rows, ident, header, qualify):
                 tree.use(owner, ref, nested)
             lines.extend("// XP2 declaration " + hex(a) for a in row["rvas"])
             lines.append("template<> " + decl if lua_get_specialization(row) else decl)
-        tree.bodies[owner] = qualify(ns, "\n".join(lines))
+        declarations = qualify(ns, "\n".join(lines))
+        if owner in tree.records:
+            tree.bodies[owner] += "\n\n" + declarations
+        else:
+            tree.bodies[owner] = declarations
 
 
 def stream_friends(tree, rows, evidence):
     """Only grant the exact operators observed accessing nonpublic members."""
-    functions = {hex(a): row for row in rows if row.get("header") in ("Serialization/Functions.hpp", "Functions.hpp")
+    functions = {hex(a): row for row in rows if row.get("header") and row["namespace"] in ("Serialization", "")
                  for a in row["rvas"]}
     friends = defaultdict(list)
     for line in evidence:
