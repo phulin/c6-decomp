@@ -123,7 +123,11 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
         # ObjectPairing's Manager and GetParent also see the constructors
         # in GameCore_PlayerComponentID.h:143-144. At 0x2696bb0 the
         # default constructor needs no exception path to abort the guard.
-        if (source.resolve() in (ROOT / "native/src/GameCore/Messages/CityCommand.cpp",
+        # Map::Instance also sees ComponentID's inline bodies. Its LSDA
+        # skips the constructor and GetBits at 0x2a477b4 and 0x2a477bc,
+        # then resumes cleanup coverage for FAutoArchive::SetID.
+        if (source.resolve() in (ROOT / "native/src/GameCore/Map/Instance.cpp",
+                                 ROOT / "native/src/GameCore/Messages/CityCommand.cpp",
                                  ROOT / "native/src/GameCore/ObjectPairing/Manager.cpp")
                 and "GameCore/Player/ComponentID.cpp" not in includes):
             context.extend(["-include", "GameCore/Player/ComponentID.cpp"])
