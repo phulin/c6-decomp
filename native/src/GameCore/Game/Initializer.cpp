@@ -93,7 +93,7 @@
 #include "GameCore/WorldBuilder/Manager.hpp"
 #include "GameCore/WorldBuilder/Player/Serializer.hpp"
 #include "Path/FixedBuffer.hpp"
-#include "String/BufferIOPath.hpp"
+#include "String/BufferIOPath.inl"
 #include "String/Functions.hpp"
 #include "Telemetry/TagData.hpp"
 #include "Types/Vector.hpp"
