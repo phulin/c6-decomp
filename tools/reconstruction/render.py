@@ -422,6 +422,7 @@ def _render(record, records, problems, parents, anonymous):
         "GameCore::FreeCities::Instance": [("Manager", "0x294e273, 0x294e3e5, 0x294e8d7, 0x294e930")],
         "GameCore::Barbarian::Instance": [("Manager", "0x282eac0, 0x282eaa0, 0x282eb60"),
                                           ("ClansManager", "0x263c573")],
+        "GameCore::Unit::IInstance": [("GameCore::Player::Units", "0x2ba5028, 0x2ba5051")],
         "GameCore::Unit::CInstance": [
             ("GameCore::Unit::Operations::Manager", "0x2da180c, 0x2da1867"),
             ("GameCore::Player::Units", "0x2ba54c8, 0x2ba54e6")],
@@ -725,6 +726,11 @@ def _render(record, records, problems, parents, anonymous):
             decl = decl.replace("bool includeSteps,", "bool includeSteps = true,")
             decl = decl.replace("baseValue,", "baseValue = 0,").replace("modifier);", "modifier = 0);")
         emit({"access": visibility}, markers + decl)
+    if owner == "Database::IDatabaseLogger":
+        # The logger constructor calls the separately emitted base constructor.
+        problems.append(dict(name=owner, reason="out-of-line default constructor",
+                             witness="0x2d328e0, 0x2d32a30"))
+        emit({"access": "public"}, "IDatabaseLogger();")
     # Clang 6 cannot explicitly instantiate an implicit special member.
     # Default the destructor in the .inl so that explicit class instantiation
     # emits it with the other observed event pool operations.

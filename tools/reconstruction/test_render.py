@@ -68,6 +68,13 @@ class RenderTest(unittest.TestCase):
         self.assertIn("friend class Movement;",
                       self.draw(record("GameCore::Formation::MovementPathFinder")))
 
+    def test_database_logger_base_has_out_of_line_constructor(self):
+        self.assertIn("IDatabaseLogger();", self.draw(record("Database::IDatabaseLogger")))
+
+    def test_player_units_can_assign_ownership_and_archive_id(self):
+        self.assertIn("friend class GameCore::Player::Units;",
+                      self.draw(record("GameCore::Unit::IInstance")))
+
     def test_player_units_can_mark_delayed_death(self):
         self.assertIn("friend class GameCore::Player::Units;",
                       self.draw(record("GameCore::Unit::CInstance")))
