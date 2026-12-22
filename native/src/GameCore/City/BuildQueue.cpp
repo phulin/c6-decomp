@@ -70,6 +70,8 @@ const GameCore::City::Instance & BuildQueue::GetCity() const {
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/River/Manager.hpp"
+#include "GameCore/Map/Resource/Builder.hpp"
+#include "GameCore/Map/Resource/Manager.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/Player/CityID.hpp"
 #include "GameCore/Player/Culture.hpp"
@@ -86,6 +88,8 @@ const GameCore::City::Instance & BuildQueue::GetCity() const {
 #include "GameCore/Rules/Economic/Shared/Instance.hpp"
 #include "GameCore/Rules/Economic/Functions.hpp"
 #include "GameCore/Rules/Economic/Instance.hpp"
+#include "GameCore/Rules/Cities/Functions.hpp"
+#include "GameCore/Rules/Cities/Instance.hpp"
 #include "Data/TypedVariant.hpp"
 #include "GameCore/Tag/Repository.hpp"
 #include "GameCore/Unit/Operations/HarvestResource.hpp"
@@ -325,38 +329,40 @@ GameCore::FixedPoint GameCore::City::BuildQueue::IsZoningPlotValidAdjacentNatura
 GameCore::FixedPoint GameCore::City::BuildQueue::GetAdjacentCityRiverBuildingProductionMultiplierCalclulated(
     GameCore::BuildingTypes eBuilding) const {
     const GameCore::FixedPoint multiplier = GetAdjacentCityRiverBuildingProductionMultiplier();
-    const GameCore::FixedPoint one(1);
-    if (multiplier <= one) return one;
+    if (multiplier <= GameCore::FixedPoint(1)) return GameCore::FixedPoint(1);
 
     const auto* constructionPlot = GameCore::Context::Globals::GetMap()->GetPlot(
         GetConstructionPlot(eBuilding));
     const auto* cityPlot = GetCity().GetPlot();
-    if (!constructionPlot || !cityPlot || !constructionPlot->IsAdjacent(cityPlot)) return one;
+    if (!constructionPlot || !cityPlot || !constructionPlot->IsAdjacent(cityPlot))
+        return GameCore::FixedPoint(1);
 
     const auto cityLocation = cityPlot->GetLocation();
     const auto constructionLocation = constructionPlot->GetLocation();
     const auto direction = GameCore::Context::Globals::GetMap()->GetDirectionToPlot(
         cityLocation, constructionLocation);
-    return cityPlot->IsRiverCrossing(direction) ? multiplier : one;
+    return cityPlot->IsRiverCrossing(direction) ? multiplier : GameCore::FixedPoint(1);
 }
 
 // Linux XP2 RVA 0x2853480
 GameCore::FixedPoint GameCore::City::BuildQueue::GetAdjacentCityRiverDistrictProductionMultiplierCalculated(
     GameCore::DistrictTypes eDistrict, const GameCore::Map::Plot::Instance * forcePlot) const {
     const GameCore::FixedPoint multiplier = GetAdjacentCityRiverDistrictProductionMultiplier();
-    const GameCore::FixedPoint one(1);
-    if (multiplier <= one) return one;
+    if (multiplier <= GameCore::FixedPoint(1)) return GameCore::FixedPoint(1);
 
-    const auto* zoningPlot = GameCore::Context::Globals::GetMap()->GetPlot(GetZoningPlot(eDistrict));
-    if (forcePlot) zoningPlot = forcePlot;
+    const auto* mapPlot = GameCore::Context::Globals::GetMap()->GetPlot(GetZoningPlot(eDistrict));
+    const auto* zoningPlot = mapPlot;
+    if (!zoningPlot) zoningPlot = forcePlot;
+    if (!forcePlot) zoningPlot = mapPlot;
     const auto* cityPlot = GetCity().GetPlot();
-    if (!cityPlot || !zoningPlot || !zoningPlot->IsAdjacent(cityPlot)) return one;
+    if (!cityPlot || !zoningPlot || !zoningPlot->IsAdjacent(cityPlot))
+        return GameCore::FixedPoint(1);
 
     const auto cityLocation = cityPlot->GetLocation();
     const auto districtLocation = zoningPlot->GetLocation();
     const auto direction = GameCore::Context::Globals::GetMap()->GetDirectionToPlot(
         cityLocation, districtLocation);
-    return cityPlot->IsRiverCrossing(direction) ? multiplier : one;
+    return cityPlot->IsRiverCrossing(direction) ? multiplier : GameCore::FixedPoint(1);
 }
 
 // Linux XP2 RVA 0x284de90
@@ -862,6 +868,23 @@ void BuildQueue::ChangeExtraUnitCopyTag(std::string sTag, int iChange) {
             m_aiExtraUnitCopy[collectionIndex] += iChange;
         }
     }
+}
+
+// Linux XP2 RVA 0x285c730
+bool BuildQueue::PreCreateCanalConnection(const GameCore::Definition::District & districtDefinition,
+    const GameCore::PlotCoord & kLocation, const GameCore::PlotCoord & kCanalLocation) {
+    auto* map = GameCore::Context::Globals::EditMap();
+    auto* pkPlot = map->EditPlot(kLocation);
+    auto* pkCanalPlot = map->EditPlot(kCanalLocation);
+    if (GameCore::Rules::Cities::Get().CanHaveCanal(pkPlot, pkCanalPlot, true) &&
+        GameCore::Map::Resource::Manager::CanCityAutoHarvestResource(pkPlot, GetCity(), false)) {
+        auto* resourceMap = GameCore::Context::Globals::EditMap();
+        auto& resourceBuilder = resourceMap->GetResourceBuilder();
+        auto* plot = GameCore::Context::Globals::EditMap()->EditPlot(kCanalLocation);
+        resourceBuilder.SetResourceType(plot,
+            GameCore::ResourceTypes::NO_RESOURCE, 0);
+    }
+    return PreCreateDistrict(districtDefinition, kLocation);
 }
 
 // Linux XP2 RVA 0x284db80
