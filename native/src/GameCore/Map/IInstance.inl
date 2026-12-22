@@ -9,4 +9,14 @@ inline int IInstance::GetGridWidth() const {
     return m_kConstants.m_iGridWidth;
 }
 
+// Linux XP2 RVA 0x2a460f0
+inline int IInstance::GetTopLatitude() const {
+    return m_kConstants.m_iTopLatitude;
+}
+
+// Linux XP2 RVA 0x2a46100
+inline int IInstance::GetBottomLatitude() const {
+    return m_kConstants.m_iBottomLatitude;
+}
+
 } // namespace GameCore::Map
