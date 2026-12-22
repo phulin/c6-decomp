@@ -31,8 +31,187 @@
 #include "GameCore/Utilities/WeightedVector.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/UnitPromotion.hpp"
+#include "GameCore/Definition/UnitPromotionPrereq.hpp"
+#include "GameCore/Definition/Unit_XP2.hpp"
+#include "GameCore/Definition/Unit_XP2Collection.hpp"
+#include "GameCore/Notifications/Types.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "GameCore/Reporting/Notification/PromoteUnit.hpp"
+#include "GameCore/Rules/Combat/Functions.hpp"
+#include "GameCore/Rules/Combat/Instance.hpp"
+#include "Localization/Functions.hpp"
 
 namespace GameCore::Unit {
+
+// Linux XP2 RVA 0x2c18140
+const GameCore::Player::Instance& Experience::GetPlayer() const {
+    return GameCore::Player::Manager::Get().GetPlayer(m_pUnit->GetOwner());
+}
+
+// Linux XP2 RVA 0x2c18180
+GameCore::Player::Instance& Experience::EditPlayer() {
+    return GameCore::Player::Manager::Edit().EditPlayer(m_pUnit->GetOwner());
+}
+
+// Linux XP2 RVA 0x2c181d0
+bool Experience::CanEarnPromotion(UnitPromotionTypes ePromotion, bool bIgnoreRandomPromotionCheck) const {
+    const auto* promotion = GameCore::Definitions::GetUnitPromotionDefinitions().At(
+        static_cast<unsigned int>(ePromotion));
+    if (!promotion || m_abPromotionsEarned[static_cast<int>(ePromotion)]) return false;
+
+    const auto* unit = GameCore::Definitions::GetUnitDefinitions().At(
+        static_cast<unsigned int>(m_pUnit->GetType()));
+    if (!bIgnoreRandomPromotionCheck && unit->GetNumRandomChoices() > 0 &&
+        !GetPlayer().GetUnits().IsProposedPromotion(m_pUnit->GetID(), ePromotion)) return false;
+
+    if (!GameCore::Rules::Combat::Get().IsPromotionOfValidClass(m_pUnit->GetType(), ePromotion)) return false;
+
+    promotion = GameCore::Definitions::GetUnitPromotionDefinitions().At(static_cast<unsigned int>(ePromotion));
+    const auto& prerequisites = promotion->GetPrereqUnitPromotionCollection();
+    auto it = prerequisites.begin();
+    const auto end = prerequisites.end();
+    if (it == end) return true;
+    ++it;
+    do {
+        const auto prerequisite = (*(it - 1))->GetPrereqUnitPromotionReference()->GetCollectionIndex();
+        if (HasPromotion(static_cast<UnitPromotionTypes>(prerequisite))) return true;
+        if (it == end) return false;
+        ++it;
+    } while (true);
+}
+
+// Linux XP2 RVA 0x2c184c0
+void Experience::Promote(UnitPromotionTypes ePromotion) {
+    if (!CanPromote()) return;
+
+    if (ePromotion != static_cast<UnitPromotionTypes>(-1) && CanEarnPromotion(ePromotion, false)) {
+        SetPromotion(ePromotion);
+        if (m_pUnit->IsCombat()) {
+            const int damage = GameCore::Context::Globals::GetParameters()->EXPERIENCE_PROMOTE_HEALED();
+            m_pUnit->ChangeDamage(-damage);
+        }
+
+        ++m_iLevel;
+        m_bCanPromote = false;
+
+        const auto* unit = GameCore::Definitions::GetUnitDefinitions().At(
+            static_cast<unsigned int>(m_pUnit->GetType()));
+        if (unit->GetNumRandomChoices() > 0) {
+            EditPlayer().EditUnits().SetPromotionSelected(m_pUnit->GetID(), ePromotion, true);
+        }
+
+        m_bCanPromoteNotifyNeeded = false;
+        if (GetPlayer().IsHuman()) {
+            auto& notificationManager = GameCore::Reporting::Notification::Manager::Edit();
+            const auto notificationType = static_cast<GameCore::Notifications::Types>(0x2ba6e111u);
+            auto* notification = notificationManager.FindType(notificationType, m_pUnit->GetOwner());
+            if (notification) {
+                static_cast<GameCore::Reporting::Notification::PromoteUnit*>(notification)->RemovePromotableUnit(
+                    m_pUnit->GetComponentID());
+            }
+        }
+
+        GameCore::Context::Globals::GetGame()->GetSignals().OnUnitPromoted.Dispatch(m_pUnit.get(), m_iLevel);
+        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xa038d885u),
+                                         m_pUnit->GetComponentID(), m_iLevel);
+
+        if (m_iStoredPromotions > 0) {
+            const int experience = GetExperienceForNextLevel() - GetExperiencePoints();
+            m_bExperienceLocked = false;
+            ChangeExperience(experience);
+            ChangeStoredPromotions(-1);
+        }
+    }
+
+    m_bExperienceLocked = false;
+    GameCore::Context::Globals::GetGame()->GetSignals().PostUnitPromotionEarned.Dispatch(m_pUnit.edit(), ePromotion);
+}
+
+// Linux XP2 RVA 0x2c18740
+void Experience::ChangeExperience(int iExperience) {
+    if (iExperience <= 0) return;
+    if (m_bExperienceLocked) return;
+    if (m_pUnit->IsDead()) return;
+    if (m_pUnit->IsBarbarian()) return;
+
+    m_iExperience += iExperience;
+    const int experienceForNextLevel = GetExperienceForNextLevel();
+    if (m_iExperience >= experienceForNextLevel) {
+        m_iExperience = experienceForNextLevel;
+        m_bExperienceLocked = true;
+        m_bCanPromote = true;
+        m_bCanPromoteNotifyNeeded = true;
+
+        const auto* unit = GameCore::Definitions::GetUnitDefinitions().At(
+            static_cast<unsigned int>(m_pUnit->GetType()));
+        if (unit->GetNumRandomChoices() != 0) {
+            const auto& units = GetPlayer().GetUnits();
+            if (!units.HasProposedPromotions(m_pUnit->GetID())) {
+                EditPlayer().EditUnits().GenerateRandomPromotions(m_pUnit->GetType(), m_pUnit->GetID());
+            }
+        }
+
+        if (GameCore::Context::Globals::ObserverCanSeePlayer(m_pUnit->GetOwner())) {
+            auto text = Localization::Lookup("LOC_WORLD_UNIT_EXPERIENCE_INCREASE_LEVEL_FLOATER");
+            text << iExperience;
+            GameCore::Reporting::Event::Send(
+                GameCore::Reporting::Event::Type(0x45b517d6u, static_cast<unsigned int>(iExperience)),
+                m_pUnit->GetComponentID(), m_pUnit->GetLocation(), text);
+        }
+    } else {
+        if (GameCore::Context::Globals::ObserverCanSeePlayer(m_pUnit->GetOwner())) {
+            auto text = Localization::Lookup("LOC_WORLD_UNIT_EXPERIENCE_INCREASE_FLOATER");
+            text << iExperience;
+            GameCore::Reporting::Event::Send(
+                GameCore::Reporting::Event::Type(0x45b517d6u, static_cast<unsigned int>(iExperience)),
+                m_pUnit->GetComponentID(), m_pUnit->GetLocation(), text);
+        }
+    }
+
+    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xa479f83fu), m_pUnit->GetComponentID());
+}
+
+// Linux XP2 RVA 0x2c189f0
+void Experience::SetLevel(int iLevel) {
+    m_iLevel = iLevel;
+    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xa038d885u),
+                                     m_pUnit->GetComponentID(), m_iLevel);
+}
+
+// Linux XP2 RVA 0x2c18a40
+void Experience::CheckPromoteNotification() {
+    if (!CanPromote() || !m_bCanPromoteNotifyNeeded) return;
+    m_bCanPromoteNotifyNeeded = false;
+    if (!GetPlayer().IsHuman()) return;
+
+    auto& notificationManager = GameCore::Reporting::Notification::Manager::Edit();
+    const auto notificationType = static_cast<GameCore::Notifications::Types>(0x2ba6e111u);
+    auto* notification = notificationManager.FindType(notificationType, m_pUnit->GetOwner());
+    bool created = false;
+    if (!notification) {
+        auto& createManager = GameCore::Reporting::Notification::Manager::Edit();
+        notification = createManager.Create(notificationType, m_pUnit->GetOwner(), false, nullptr);
+        if (!notification) return;
+        created = true;
+    }
+
+    static_cast<GameCore::Reporting::Notification::PromoteUnit*>(notification)->AddPromotableUnit(
+        m_pUnit->GetComponentID());
+    if (created) GameCore::Reporting::Notification::Manager::Edit().Send(m_pUnit->GetOwner(), notification);
+}
+
+// Linux XP2 RVA 0x2c18b60
+bool Experience::CanEarnExperience(const GameCore::Unit::Instance*) const {
+    const auto* unitXP2 = GameCore::Definitions::GetUnit_XP2Definitions().Find(
+        m_pUnit->GetDefinition()->GetTypeHash());
+    if (unitXP2 && !unitXP2->IsCanEarnExperience()) return false;
+
+    const auto* unit = m_pUnit->GetDefinition();
+    return unit->IsCanEarnExperience() && !m_bExperienceLocked;
+}
 
 // Linux XP2 RVA 0x2c180e0
 Experience::~Experience() = default;
@@ -138,7 +317,8 @@ int Experience::GetExperienceForLevel(int curLevel) {
 
 // Linux XP2 RVA 0x2c18060
 void Experience::Reset() {
-    m_bCanPromote = m_bCanPromoteNotifyNeeded = m_bExperienceLocked = false;
+    m_bCanPromote = m_bCanPromoteNotifyNeeded = false;
+    m_bExperienceLocked = false;
     m_iExperience = 0;
     m_iLevel = 1;
     m_iStoredPromotions = m_iPromoteNoFinishMoves = 0;
