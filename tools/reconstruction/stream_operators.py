@@ -86,9 +86,37 @@ def instructions(code, write, constants):
     calls = []
     if code[-1:] != ("ret",):
         return
+    frame = 0
     cursor = 0
     while cursor < len(code) - 1:
         insn = code[cursor]
+        # Enum fields passed to operator<<(int const&) use a stack temporary.
+        if write and (m := re.fullmatch(r"mov eax,DWORD PTR \[(rbx|r14)(?:\+(0x\w+))?\]", insn)):
+            kind, start = reg.get(m[1], (None, 0))
+            if kind != "object" or cursor + 4 >= len(code):
+                return
+            store, pointer, arg, call = code[cursor+1:cursor+5]
+            slot = re.fullmatch(r"mov DWORD PTR \[rsp\+(0x\w+)\],eax", store)
+            if not slot or int(slot[1], 16) + 4 > frame or int(slot[1], 16) % 4:
+                return
+            if pointer != f"lea rsi,[rsp+{slot[1]}]":
+                return
+            length = 5
+            if arg.startswith("call "):
+                call = arg
+                length = 4
+            elif arg in ("mov rdi,r14", "mov rdi,rbx"):
+                reg["rdi"] = reg.get(arg[-3:])
+            else:
+                return
+            if (reg.get("rdi") != ("stream", 0) or
+                    call != "call 1f5fbd0 <Serialization::OStream& Serialization::OStream::operator<< <int>(int const&)@plt>"):
+                return
+            calls.append((reg.pop("rdi"), ("enum", start + int(m[2] or "0", 16)), "int"))
+            reg.pop("rsi", None)
+            reg.pop("rax", None)
+            cursor += length
+            continue
         if insn.startswith(("mov ebp,DWORD PTR", "call ")):
             indexed = index_transfer(code[cursor:cursor + 6], write, reg)
             if indexed:
@@ -99,14 +127,19 @@ def instructions(code, write, constants):
                     reg.pop(scratch, None)
                 continue
         cursor += 1
-        if insn in ("add rsp,0x8", "sub rsp,0x8"):
-            if insn == "add rsp,0x8":
-                if not saved or saved.pop() not in ("rax", "local"):
-                    return
-            else:
-                saved.append("local")
+        if insn in ("sub rsp,0x8", "sub rsp,0x18"):
+            if frame:
+                return
+            frame = int(insn.split(",")[1], 16)
+            saved.append("local")
+        elif insn in ("add rsp,0x8", "add rsp,0x18"):
+            if not saved or saved.pop() not in ("rax", "local") or int(insn.split(",")[1], 16) != frame:
+                return
+            frame = 0
         elif m := re.fullmatch(r"push (rax|rbx|r1[2-5]|rbp)", insn):
             saved.append(m[1])
+            if m[1] == "rax":
+                frame = 8
         elif m := re.fullmatch(r"pop (\w+)", insn):
             if not saved or saved.pop() != m[1]:
                 return
@@ -190,12 +223,17 @@ def statements(calls, write, owner, fields, aliases, enums=()):
             else:
                 output.append(f"{kind} version;")
             expression = "version"
-        elif base in ("object", "index") and len(fields.get(offset, ())) == 1:
+        elif base in ("object", "index", "enum") and len(fields.get(offset, ())) == 1:
             field, = fields[offset]
             kind = field["type"]
             expression = "value." + field["name"]
         else:
             return
+        if base == "enum":
+            if not write or kind not in enums:
+                return
+            output.append(f"stream << static_cast<int>({expression});")
+            continue
         if base == "index":
             if kind not in enums and kind not in ("int", "unsigned int"):
                 return
@@ -336,8 +374,11 @@ def versioned_reader(code, owner, fields, aliases, enums):
         elif m := re.fullmatch(r"mov (BYTE|DWORD) PTR \[rsp(?:\+(0x\w+))?\],(0x\w+)", insn):
             width = 1 if m[1] == "BYTE" else 4
             pos = int(m[2] or "0", 16)
-            # These Clang stack frames use separate, aligned four-byte slots even for bool.
-            if pos % 4 or pos + width > size or pos == version or pos in stack:
+            # Clang sometimes packs a one-byte default directly below the version threshold.
+            if pos % width or pos + width > size:
+                return
+            occupied = [(version, 4)] + [(start, entry[0]) for start, entry in stack.items()]
+            if any(pos < start + length and start < pos + width for start, length in occupied):
                 return
             stack[pos] = (width, int(m[3], 16))
         elif m := re.fullmatch(r"lea (rcx|r8),\[rsp\+(0x\w+)\]", insn):
@@ -413,6 +454,7 @@ def candidates(base, native):
                     and re.fullmatch(r"\w+", field["name"])):
                 members[item["name"]][field["offset"]].append(field)
     for child, parent in bases.items():
+        parent = aliases.get(parent, parent)
         for offset, data in members[parent].items():
             if all(f["name"] not in private[parent] for f in data):
                 members[child][offset].extend(data)
@@ -455,7 +497,8 @@ def candidates(base, native):
             body = statements(calls, write, owner, fields, aliases, enums)
         if not body:
             continue
-        if owner.replace("::", "/") + ".hpp" != homes[owner]:
+        parent_name = homes[owner].removesuffix(".hpp").replace("/", "::")
+        if owner != parent_name and not owner.startswith(parent_name + "::"):
             continue
         friends = sorted(private[owner] & set(re.findall(r"value\.(\w+)", "\n".join(body))))
         # Preserve file-local version objects when XP2 passed their addresses.

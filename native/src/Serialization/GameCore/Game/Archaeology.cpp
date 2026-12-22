@@ -14,4 +14,14 @@ OStream& operator<<(OStream& stream, const GameCore::Game::Archaeology& value) {
     return stream;
 }
 
+// Linux XP2 RVA 0x295eb40
+IStream& operator>>(IStream& stream, GameCore::Game::Archaeology& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_vkArchaeologyList;
+    ReadVersioned(stream, value.m_bLandSitesGenerated, version, 2, false);
+    ReadVersioned(stream, value.m_bSeaSitesGenerated, version, 2, false);
+    return stream;
+}
+
 } // namespace Serialization

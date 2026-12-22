@@ -30,6 +30,37 @@ class StreamOperators(unittest.TestCase):
             with self.subTest(after=after):
                 self.assertIsNone(decode(tuple(i.replace(before, after) for i in code)))
 
+    def test_packed_bool_default(self):
+        code = ("push r14", "push rbx", "sub rsp,0x18", "mov rbx,rsi", "mov r14,rdi",
+                "lea rsi,[rsp+0x14]",
+                "call 1e757d0 <Serialization::IStream& Serialization::IStream::operator>><int>(int&)@plt>",
+                "add rbx,0x8", "mov edx,DWORD PTR [rsp+0x14]", "mov DWORD PTR [rsp+0x10],0x2",
+                "mov BYTE PTR [rsp+0xf],0x0", "lea rcx,[rsp+0x10]", "lea r8,[rsp+0xf]",
+                "mov rdi,r14", "mov rsi,rbx",
+                "call 1e5ab10 <Serialization::IStream& Serialization::ReadVersioned<bool, bool>"
+                "(Serialization::IStream&, bool&, int, int&&, bool&&)@plt>",
+                "mov rax,r14", "add rsp,0x18", "pop rbx", "pop r14", "ret")
+        fields = {8: [dict(name="disabled", type="bool")]}
+        self.assertEqual(versioned_reader(code, "Industry", fields, {}, set())[-1],
+                         "ReadVersioned(stream, value.disabled, version, 2, false);")
+        for position in ("0x11", "0x17", "0x18"):
+            overlap = tuple(i.replace("0xf", position) for i in code)
+            self.assertIsNone(versioned_reader(overlap, "Industry", fields, {}, set()))
+
+    def test_enum_field_as_signed_temporary(self):
+        code = ("push r14", "push rbx", "push rax", "mov rbx,rsi", "mov r14,rdi",
+                "mov eax,DWORD PTR [rbx+0x4]", "mov DWORD PTR [rsp+0x4],eax", "lea rsi,[rsp+0x4]",
+                "call 1f5fbd0 <Serialization::OStream& Serialization::OStream::operator<< <int>(int const&)@plt>",
+                "mov rax,r14", "add rsp,0x8", "pop rbx", "pop r14", "ret")
+        fields = {4: [dict(name="type", type="Kind")]}
+        calls = instructions(code, True, b"")
+        self.assertEqual(statements(calls, True, "Owner", fields, {}, {"Kind"}),
+                         ["stream << static_cast<int>(value.type);"])
+        self.assertIsNone(statements(calls, True, "Owner", fields, {}))
+        for old, new in (("rsp+0x4", "rsp+0x8"), ("rsi,[rsp+0x4]", "rsi,[rsp+0x8]"),
+                         ("<int>", "<unsigned int>"), ("[rbx+", "[r14+")):
+            self.assertIsNone(instructions(tuple(i.replace(old, new) for i in code), True, b""))
+
     def test_versioned_self_default_needs_lvalue_reference(self):
         field = dict(name="values", type="Keys")
         target = ("Serialization::IStream& Serialization::ReadVersioned<Keys, Keys&>"

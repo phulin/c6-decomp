@@ -58,6 +58,7 @@
 0x292a320	GameCore::Emergency::Manager	m_Emergencies,m_EmergencySignals
 0x293b440	GameCore::Formation::Instance	m_bCanAttack,m_bCanCapture,m_bCanEmbark,m_bHasMoved,m_bHasMovedIntoZOC,m_bIgnoresZOC,m_bIsEmbarked,m_bIsRangedCombat,m_eDomain,m_eOwner,m_id,m_kLastPath,m_kLastPathCacheLocation,m_kLocation,m_kUnitIDList,m_xMovesRemaining
 0x295eae0	GameCore::Game::Archaeology	m_bLandSitesGenerated,m_bSeaSitesGenerated,m_vkArchaeologyList
+0x295eb40	GameCore::Game::Archaeology	m_bLandSitesGenerated,m_bSeaSitesGenerated,m_vkArchaeologyList
 0x2976e00	GameCore::Game::CivicNode	m_bActive,m_eType,m_vPrereqs,m_xCost
 0x2976e60	GameCore::Game::CivicNode	m_bActive,m_eType,m_vPrereqs,m_xCost
 0x2977030	GameCore::Game::Culture	m_kGreatWorks,m_vActiveCivics,m_vCivicNodes
@@ -72,6 +73,7 @@
 0x29ff830	GameCore::Game::NameManager	m_UsedCityNames
 0x2a049b0	GameCore::Game::NationalParks	m_kParks
 0x2a049f0	GameCore::Game::NationalParks	m_kParks
+0x2a0dda0	GameCore::Game::RandomEvents	m_aHistoricalEvents,m_eRealismOverride,m_xDroughtClimateIncreasedChance,m_xDroughtPercentChance,m_xEruptionClimateIncreasedChance,m_xEruptionPercentChance,m_xFireClimateIncreasedChance,m_xFirePercentChance,m_xFloodClimateIncreasedChance,m_xFloodPercentChance,m_xOneOffClimateIncreasedChance,m_xOneOffPercentChance,m_xStormClimateIncreasedChance,m_xStormPercentChance
 0x2a157c0	GameCore::Game::Religion	m_iMinimumFaithForNextPantheon,m_kReligions,m_nextPantheonFounder
 0x2a15820	GameCore::Game::Religion	m_iMinimumFaithForNextPantheon,m_kReligions,m_nextPantheonFounder
 0x2a1f610	GameCore::GameSummary::Instance	m_OldRepository,m_Repository

@@ -1,0 +1,16 @@
+#include "GameCore/City/HappinessModifiers.hpp"
+#include "Serialization/FieldStreams.inl"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x2890d00
+OStream& operator<<(OStream& stream, const GameCore::City::HappinessModifiers& value) {
+    stream << static_cast<int>(value.m_eHappinessType);
+    stream << value.m_eGreatPersonClassType;
+    stream << value.m_eYieldType;
+    stream << value.iYieldAmount;
+    stream << value.iGreatPersonAmount;
+    return stream;
+}
+
+} // namespace Serialization
