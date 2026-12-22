@@ -1,5 +1,6 @@
 #include "GameCore/City/Gold.hpp"
 #include "GameCore/ParentPtr.inl"
+#include "FixedPointT.inl"
 
 namespace GameCore::City {
 
@@ -21,6 +22,7 @@ const GameCore::City::Instance & Gold::GetCity() const {
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/HeroesManager.hpp"
 #include "GameCore/Game/Religion.hpp"
+#include "GameCore/Game/ReligionData.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Messages/CityCommand.hpp"
@@ -31,8 +33,336 @@ const GameCore::City::Instance & Gold::GetCity() const {
 #include "GameCore/Unit/Operations/HarvestResource.hpp"
 #include "AutoVariableString.hpp"
 #include "GameCore/City/Instance.hpp"
+#include "GameCore/City/BuildQueue.inl"
+#include "GameCore/City/CityHexspace.hpp"
+#include "GameCore/City/Districts.hpp"
+#include "GameCore/City/Religion.hpp"
+#include "GameCore/Definition/CivilizationLevel.hpp"
+#include "GameCore/Definition/Utility.hpp"
+#include "GameCore/District/Instance.inl"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Game/Religion.hpp"
+#include "GameCore/Map/IInstance.inl"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Map/Plot/CityAttributes.hpp"
+#include "GameCore/Map/UnitContainer.inl"
+#include "GameCore/Player/Bonuses.hpp"
+#include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/Districts.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Techs.hpp"
+#include "GameCore/Player/Units.hpp"
+#include "GameCore/Rules/Economic/Functions.hpp"
+#include "GameCore/Rules/Economic/Instance.hpp"
+#include "GameCore/Rules/Placement/Functions.hpp"
+#include "GameCore/Rules/Placement/Instance.hpp"
+#include "GameCore/Unit/CManager.hpp"
+#include "GameCore/Unit/IInstance.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Manager.hpp"
+#include "GameCore/Player/ComponentID.inl"
+#include "GameCore/Player/ComponentID.hpp"
+#include "Data/TypedVariantMap.hpp"
 #include "GameCore/HashID.hpp"
 #include "GameCore/PlotCoord.hpp"
+
+namespace GameCore { extern YieldTypes YIELD_GOLD, YIELD_PRODUCTION; }
+
+namespace GameCore::City {
+
+// Linux XP2 RVA 0x2887930
+Gold::Gold() = default;
+
+// Linux XP2 RVA 0x2887a50
+void Gold::Initialize(Instance* pCity) {
+    {
+        ParentPtr<Instance> city(pCity);
+        m_pCity = city;
+    }
+    m_iGoldFromCitizens = 0;
+    m_bCanPurchaseDistricts = false;
+    m_iPlotCostModifier = m_iSiphonedGold = 0;
+
+    const uint unitCount = Definitions::GetUnitDefinitions().GetCount();
+    const uint buildingCount = Definitions::GetBuildingDefinitions().GetCount();
+    const uint terrainCount = Definitions::GetTerrainDefinitions().GetCount();
+    const uint districtCount = Definitions::GetDistrictDefinitions().GetCount();
+    m_aiUnitCostModifier.clear();
+    m_aiUnitCostModifier.resize(unitCount, 0);
+    m_aiBuildingCostModifier.clear();
+    m_aiBuildingCostModifier.resize(buildingCount, 0);
+    m_aiDistrictCostModifier.clear();
+    m_aiDistrictCostModifier.resize(districtCount, 0);
+    m_aiPlotCostTerrainModifier.clear();
+    m_aiPlotCostTerrainModifier.resize(terrainCount, 0);
+    m_aiBuildingFaithPurchaseEnabled.clear();
+    m_aiBuildingFaithPurchaseEnabled.resize(buildingCount, 0);
+    m_aiUnitFaithPurchaseEnabled.clear();
+    m_aiUnitFaithPurchaseEnabled.resize(unitCount, 0);
+}
+
+} // namespace GameCore::City
+
+namespace GameCore::City {
+
+// Linux XP2 RVA 0x28887b0
+int Gold::GetPurchaseCostByHash(GameCore::YieldTypes ePurchaseYield,
+    GameCore::HashID itemHash, GameCore::MilitaryFormationTypes eMilitaryFormation) const {
+    const auto& buildings = Definitions::GetBuildingDefinitions();
+    // Linux XP2 RVA 0x28891d0
+    const auto matchesBuilding = [&itemHash](const Definition::Building* building) {
+        return building->GetTypeHash() == itemHash;
+    };
+    const auto building = std::find_if(buildings.begin(), buildings.end(), matchesBuilding);
+    if (building != buildings.end())
+        return GetBuildingPurchaseCost(ePurchaseYield,
+            GameCore::BuildingTypes((*building)->GetCollectionIndex()));
+
+    const auto& units = Definitions::GetUnitDefinitions();
+    // Linux XP2 RVA 0x2889200
+    const auto matchesUnit = [&itemHash](const Definition::Unit* unit) {
+        return unit->GetTypeHash() == itemHash;
+    };
+    const auto unit = std::find_if(units.begin(), units.end(), matchesUnit);
+    if (unit != units.end())
+        return GetUnitPurchaseCost(ePurchaseYield, GameCore::UnitTypes((*unit)->GetCollectionIndex()),
+            eMilitaryFormation);
+
+    const auto& districts = Definitions::GetDistrictDefinitions();
+    // Linux XP2 RVA 0x2889230
+    const auto matchesDistrict = [&itemHash](const Definition::District* district) {
+        return district->GetTypeHash() == itemHash;
+    };
+    const auto district = std::find_if(districts.begin(), districts.end(), matchesDistrict);
+    if (district != districts.end())
+        return GetDistrictPurchaseCost(ePurchaseYield,
+            GameCore::DistrictTypes((*district)->GetCollectionIndex()));
+    return 0;
+}
+
+// Linux XP2 RVA 0x2888930
+Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0>> Gold::GetPurchasablePlots() const {
+    Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0>> plots;
+    for (int index = 0; index < CityHexspace::GetNumPlots(); ++index) {
+        if (index == 0) continue;
+        const auto* map = Context::Globals::GetMap();
+        const auto* plot = CityHexspace::GetPlotFromCityIndex(m_pCity.get(), index);
+        if (!map || !plot) continue;
+
+        bool found = false;
+        const auto cityID = GetCity().GetComponentID();
+        map->IterateRing(plot, 1, [&found, &cityID](const Map::Plot::Instance* neighbor) {
+            if (neighbor && neighbor->GetCityAttributes().GetOwningCity() == cityID) found = true;
+        });
+        if (!found) continue;
+
+        if (GetPlotPurchaseCost(plot->GetLocation(), false) <= 0) continue;
+        unsigned int plotIndex = plot->GetIndex();
+        plots.push_back(static_cast<unsigned int&&>(plotIndex));
+    }
+    return plots;
+}
+
+// Linux XP2 RVA 0x2888a90
+bool Gold::CanPurchasePlots(GameCore::City::Commands::ResultsType* pkResults) const {
+    if (!(m_pCity != nullptr)) return false;
+    const auto owner = GetCity().GetOwner();
+    const auto level = Context::Globals::GetPlayer(owner).GetLevel();
+    const auto* civilizationLevel = Definitions::GetCivilizationLevelDefinitions().Find(static_cast<uint>(level));
+    if (!civilizationLevel || !civilizationLevel->IsCanAnnexTilesWithGold()) return false;
+
+    auto plots = GetPurchasablePlots();
+    if (plots.size() == 0) return false;
+    if (pkResults) pkResults->SetVariant(0x7341ab55u, &plots.front(), plots.size());
+    return true;
+}
+
+// Linux XP2 RVA 0x2888fc0
+bool Gold::CanPlaceUnitByHash(GameCore::HashID hID) const {
+    const auto& units = Definitions::GetUnitDefinitions();
+    // Linux XP2 RVA 0x2889380
+    const auto matches = [&hID](const Definition::Unit* unit) {
+        return unit->GetTypeHash() == hID.ID;
+    };
+    const auto unit = std::find_if(units.begin(), units.end(), matches);
+    if (unit == units.end()) return false;
+    return CanPlaceUnit(GameCore::UnitTypes((*unit)->GetCollectionIndex()));
+}
+
+// Linux XP2 RVA 0x2888e90
+bool Gold::CanPlaceAtLocation(GameCore::UnitTypes eUnit,
+    const GameCore::PlotCoord& kLocation) const {
+    const auto* map = Context::Globals::GetMap();
+    const uint layer = Rules::Placement::GetInstance().GetDefaultMapLayer(eUnit);
+    const auto& residentIDs = map->GetUnits().GetUnits(kLocation, layer);
+    const auto* unit = Definitions::GetUnitDefinitions().At(static_cast<uint>(eUnit));
+    if (Definition::Utility::NameToDomainType(unit->GetDomainHash()) ==
+        static_cast<GameCore::DomainTypes>(0) &&
+        GetCity().GetPlot()->GetLocation() == kLocation &&
+        !GetCity().CanBuildUnitsOfDomain(static_cast<GameCore::DomainTypes>(0)))
+        return false;
+
+    const auto& manager = Unit::Manager::Get();
+    for (auto resident = residentIDs.begin(); resident != residentIDs.end(); ++resident) {
+        const auto* existing = Unit::CManager::GetUnit(*resident);
+        if (manager.AreTheSameType(eUnit, existing->GetType())) return false;
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2888bb0
+bool Gold::CanPlaceUnit(GameCore::UnitTypes eUnit) const {
+    if (!m_pCity.get()) return false;
+    Context::Globals::GetMap();
+    Rules::Placement::GetInstance().GetDefaultMapLayer(eUnit);
+    const auto* unit = Definitions::GetUnitDefinitions().At(static_cast<uint>(eUnit));
+    if (unit->IsStackable()) return true;
+
+    const bool tracksReligion = unit->IsTrackReligion();
+    if (tracksReligion || Game::HeroesManager::Get().IsHeroUnitSpawnAtHolySite(eUnit)) {
+        GameCore::PlotCoord location;
+        const auto& districtDefinitions = Definitions::GetDistrictDefinitions();
+        const auto& districts = GetCity().GetDistricts();
+        for (auto districtIndex = districts.Begin(); districtIndex != districts.End(); ++districtIndex) {
+            const auto* district = districts.Find(*districtIndex);
+            if (!district || !district->IsComplete() || district->IsPillaged()) continue;
+            const auto type = district->GetType();
+            if (districts.IsOccupiedByEnemy(type)) continue;
+            if (!districtDefinitions.At(static_cast<uint>(type))->IsAllowsHolyCity()) continue;
+            location = district->GetPlot()->GetLocation();
+        }
+        if (location.IsValid() && CanPlaceAtLocation(eUnit, location)) return true;
+    } else if (unit->GetCombat() > 0) {
+        GameCore::PlotCoord location;
+        const auto& districts = GetCity().GetDistricts();
+        for (auto districtIndex = districts.Begin(); districtIndex != districts.End(); ++districtIndex) {
+            const auto* district = districts.Find(*districtIndex);
+            if (!district || !district->IsComplete() || district->IsPillaged()) continue;
+            const auto type = district->GetType();
+            if (districts.IsOccupiedByEnemy(type)) continue;
+            if (district->GetMilitaryDomain() !=
+                Definition::Utility::NameToDomainType(unit->GetDomainHash())) continue;
+            location = district->GetPlot()->GetLocation();
+            if (location.IsValid() && CanPlaceAtLocation(eUnit, location)) return true;
+        }
+    }
+
+    const auto& cityLocation = GetCity().GetLocation();
+    return cityLocation.IsValid() && CanPlaceAtLocation(eUnit, cityLocation);
+}
+
+// Linux XP2 RVA 0x2887bc0
+int Gold::GetUnitPurchaseCost(GameCore::YieldTypes ePurchaseYield,
+    GameCore::UnitTypes eUnit, GameCore::MilitaryFormationTypes eFormation) const {
+    const auto& kUnitTypes = Definitions::GetUnitDefinitions();
+    const auto* pkUnitDefinition = kUnitTypes.At(static_cast<uint>(eUnit));
+    if (!pkUnitDefinition) return 0;
+
+    const auto& kBuildQueue = GetCity().GetBuildQueue();
+    const int iProductionCost = kBuildQueue.GetUnitProductionCost(eUnit, eFormation);
+    int iCost = Rules::Economic::Get().CalculatePurchaseCostFromProductionCost(
+        iProductionCost, ePurchaseYield);
+
+    int iDiscount = GetUnitCostModifier(eUnit);
+    const auto eGoldYield = YIELD_GOLD;
+    const auto& kBonuses = Player::Bonuses::Get(GetCity().GetOwner());
+    const GameCore::GovernmentBonusTypes eBonus = ePurchaseYield == eGoldYield
+        ? GameCore::GovernmentBonusTypes(0x7530bd65u)
+        : GameCore::GovernmentBonusTypes(0xc25143f9u);
+    iDiscount += kBonuses.GetTotalBonus(eBonus);
+    if (iDiscount != 0) {
+        iCost = ((100 - iDiscount) * iCost) / 100;
+        if (iCost < 1) iCost = 1;
+    }
+
+    const auto& kPlayerUnits = Context::Globals::GetPlayer(GetCity().GetOwner()).GetUnits();
+    if (Definition::Utility::NameToFormationClassType(pkUnitDefinition->GetFormationClassHash()) !=
+        static_cast<GameCore::FormationClassTypes>(2)) {
+        if (kPlayerUnits.GetFavoredProductionYield() == ePurchaseYield) {
+            iCost -= (kPlayerUnits.GetFavoredProductionYieldModifier() *
+                GameCore::FixedPoint(iCost)).AsInt();
+        } else if (kPlayerUnits.GetFavoredProductionYield() == YIELD_PRODUCTION) {
+            if (kPlayerUnits.GetFavoredProductionYieldModifier() >= GameCore::FixedPoint(1)) {
+                iCost = Rules::Economic::Get().CalculatePurchaseCostFromProductionCost(
+                    kPlayerUnits.GetCost(eUnit), ePurchaseYield);
+            } else {
+                iCost = (GameCore::FixedPoint(iCost) / (GameCore::FixedPoint(1) -
+                    kPlayerUnits.GetFavoredProductionYieldModifier())).AsInt();
+            }
+        }
+    }
+
+    const int iDivisor = Context::Globals::GetParameters()->PURCHASE_DIVISOR();
+    return iCost - iCost % iDivisor;
+}
+
+// Linux XP2 RVA 0x2887e30
+int Gold::GetBuildingPurchaseCost(GameCore::YieldTypes ePurchaseYield,
+    GameCore::BuildingTypes eBuilding) const {
+    const auto* building = Definitions::GetBuildingDefinitions().Find(static_cast<uint>(eBuilding));
+    if (!building) return 0;
+
+    int cost = Rules::Economic::Get().CalculatePurchaseCostFromProductionCost(
+        building->GetCost(), ePurchaseYield);
+    cost = Rules::Economic::Get().AdjustForGameSpeed(cost);
+
+    const int iDiscount = GetBuildingCostModifier(eBuilding);
+    const auto goldYield = YIELD_GOLD;
+    int iTotalDiscount;
+    const auto& bonuses = Player::Bonuses::Get(GetCity().GetOwner());
+    if (ePurchaseYield == goldYield)
+        iTotalDiscount = bonuses.GetTotalBonus(GameCore::GovernmentBonusTypes(0x7530bd65u));
+    else
+        iTotalDiscount = bonuses.GetTotalBonus(GameCore::GovernmentBonusTypes(0xc25143f9u));
+    iTotalDiscount += iDiscount;
+
+    const auto majorityReligion = GetCity().GetReligion().GetMajorityReligion();
+    if (static_cast<int>(majorityReligion) > 0) {
+        if (Game::Religion::Get().IsEnabledByThisReligion(majorityReligion, eBuilding)) {
+            const auto* religionInfo = Game::Religion::Get().GetReligion(majorityReligion);
+            if (religionInfo && religionInfo->m_eFounder != GameCore::PlayerTypes::NO_PLAYER) {
+                const auto& founder = Context::Globals::GetPlayer(religionInfo->m_eFounder);
+                iTotalDiscount += founder.GetReligion().GetReligionBuildingDiscount();
+            }
+        }
+    }
+
+    if (iTotalDiscount > 0) {
+        cost = ((100 - iTotalDiscount) * cost) / 100;
+        if (cost < 1) cost = 1;
+    }
+    const int divisor = Context::Globals::GetParameters()->PURCHASE_DIVISOR();
+    return cost - cost % divisor;
+}
+
+// Linux XP2 RVA 0x2887ff0
+int Gold::GetDistrictPurchaseCost(GameCore::YieldTypes ePurchaseYield,
+    GameCore::DistrictTypes eDistrict) const {
+    const auto* district = Definitions::GetDistrictDefinitions().Find(static_cast<uint>(eDistrict));
+    if (!district) return 0;
+
+    int cost = Context::Globals::GetPlayer(GetCity().GetOwner()).GetDistricts().GetCost(eDistrict);
+    cost = Rules::Economic::Get().CalculatePurchaseCostFromProductionCost(cost, ePurchaseYield);
+
+    const int iDiscount = GetDistrictCostModifier(eDistrict);
+    const auto goldYield = YIELD_GOLD;
+    const auto& bonuses = Player::Bonuses::Get(GetCity().GetOwner());
+    const auto bonusType = ePurchaseYield == goldYield
+        ? GameCore::GovernmentBonusTypes(0x7530bd65u)
+        : GameCore::GovernmentBonusTypes(0xc25143f9u);
+    int iTotalDiscount = bonuses.GetTotalBonus(bonusType);
+    iTotalDiscount += iDiscount;
+    if (iTotalDiscount > 0) {
+        cost = ((100 - iTotalDiscount) * cost) / 100;
+        if (cost < 1) cost = 1;
+    }
+
+    const int divisor = Context::Globals::GetParameters()->PURCHASE_DIVISOR();
+    return cost - cost % divisor;
+}
+
+} // namespace GameCore::City
 
 // Linux XP2 RVA 0x2887bb0
 void GameCore::City::Gold::DoFoundCity() {
@@ -124,6 +454,73 @@ bool Gold::IsBuildingFaithPurchaseEnabled(GameCore::BuildingTypes buildingType) 
     return m_aiBuildingFaithPurchaseEnabled[index] > 0;
 }
 
+// Linux XP2 RVA 0x28882b0
+bool Gold::IsBuildingFaithPurchaseEnabled(GameCore::HashID itemHash) const {
+    const auto& buildings = Definitions::GetBuildingDefinitions();
+    const auto& enabled = m_aiBuildingFaithPurchaseEnabled;
+    // Linux XP2 RVA 0x2889170
+    const auto matches = [&itemHash](const Definition::Building* building) {
+        return building->GetTypeHash() == itemHash;
+    };
+    const auto it = std::find_if(buildings.begin(), buildings.end(), matches);
+    if (it == buildings.end()) return false;
+    const auto index = (*it)->GetCollectionIndex();
+    return enabled[index] > 0;
+}
+
+// Linux XP2 RVA 0x2888360
+bool Gold::IsUnitFaithPurchaseEnabled(GameCore::HashID itemHash) const {
+    const auto& units = Definitions::GetUnitDefinitions();
+    const auto& enabled = m_aiUnitFaithPurchaseEnabled;
+    // Linux XP2 RVA 0x28891a0
+    const auto matches = [&itemHash](const Definition::Unit* unit) {
+        return unit->GetTypeHash() == itemHash;
+    };
+    const auto it = std::find_if(units.begin(), units.end(), matches);
+    if (it == units.end()) return false;
+    const auto index = (*it)->GetCollectionIndex();
+    return enabled[index] > 0;
+}
+
+// Linux XP2 RVA 0x2887fa0
+void Gold::SetUnitFaithPurchaseEnabled(GameCore::UnitTypes unitType, bool bNewValue) {
+    if (unitType == GameCore::UnitTypes::NO_UNIT) return;
+    const auto* unit = Definitions::GetUnitDefinitions().Find(static_cast<uint>(unitType));
+    const int index = static_cast<int>(unit->GetCollectionIndex());
+    int& count = m_aiUnitFaithPurchaseEnabled[index];
+    int value = count;
+    if (bNewValue) value += 1;
+    else value -= 1;
+    count = value;
+}
+
+// Linux XP2 RVA 0x28881d0
+void Gold::SetBuildingFaithPurchaseEnabled(GameCore::BuildingTypes buildingType, bool bNewValue) {
+    if (buildingType == GameCore::BuildingTypes::NO_BUILDING) return;
+    const auto* building = Definitions::GetBuildingDefinitions().Find(static_cast<uint>(buildingType));
+    const int index = static_cast<int>(building->GetCollectionIndex());
+    int& count = m_aiBuildingFaithPurchaseEnabled[index];
+    int value = count;
+    if (bNewValue) value += 1;
+    else value -= 1;
+    count = value;
+}
+
+// Linux XP2 RVA 0x2888100
+void Gold::SetUnitFaithPurchaseByTag(std::string& kTag, bool bNewValue) {
+    const auto& units = Definitions::GetUnitDefinitions();
+    for (const auto& unit : units) {
+        if (Game::HeroesManager::Get().IsActive()) {
+            const auto index = unit->GetCollectionIndex();
+            if (static_cast<int>(Game::HeroesManager::Get().GetUnitHeroClassType(GameCore::UnitTypes(index))) != -1)
+                continue;
+        }
+        if (!Context::Globals::GetTags()->HasTag(unit->GetTypeHash(), kTag)) continue;
+        if (bNewValue) ++m_aiUnitFaithPurchaseEnabled[unit->GetCollectionIndex()];
+        else --m_aiUnitFaithPurchaseEnabled[unit->GetCollectionIndex()];
+    }
+}
+
 } // namespace GameCore::City
 
 // Linux XP2 RVA 0x28897c0
@@ -131,14 +528,88 @@ int GameCore::City::Gold::GetPlotCostModifier() const { return m_iPlotCostModifi
 
 namespace GameCore::City {
 
+// Linux XP2 RVA 0x28897d0
+int Gold::GetPlotCostTerrainModifier(GameCore::TerrainTypes eTerrain) const {
+    return m_aiPlotCostTerrainModifier[static_cast<unsigned long>(eTerrain)];
+}
+
+// Linux XP2 RVA 0x2889060
+GameCore::FixedPoint Gold::GetGoldFromCitizens() const {
+    GameCore::FixedPoint result(0);
+    if (m_iGoldFromCitizens > 0) {
+        const int amount = m_pCity->GetPopulation() * m_iGoldFromCitizens;
+        result = GameCore::FixedPoint(amount);
+    }
+    return result;
+}
+
+// Linux XP2 RVA 0x28884b0
+int Gold::GetPlotPurchaseCost(GameCore::PlotCoord kCoord, bool ignoreAdjacency) const {
+    const auto* map = Context::Globals::GetMap();
+    const auto* plot = map->GetPlot(kCoord);
+    if (!plot->GetLocation().IsValid()) return -1;
+
+    const int maxRange = Context::Globals::GetParameters()->CITY_MAX_BUY_PLOT_RANGE();
+    if (map->GetPlotDistance(plot->GetLocation(), GetCity().GetLocation()) > maxRange) return -1;
+    if (plot->GetOwner() != GameCore::PlayerTypes::NO_PLAYER) return -1;
+
+    int direction = 0;
+    for (; direction < 6; ++direction) {
+        const auto* neighbor = map->GetAdjacentPlot(plot->GetLocation(),
+            static_cast<GameCore::DirectionTypes>(direction));
+        if (!neighbor) continue;
+        if (!neighbor->GetLocation().IsValid()) continue;
+        const auto neighborOwner = neighbor->GetOwner();
+        if (neighborOwner == GetCity().GetOwner()) {
+            break;
+        }
+    }
+    if (direction == 6 && !ignoreAdjacency) return -1;
+
+    const int distanceMultiplier =
+        Context::Globals::GetParameters()->PLOT_INFLUENCE_DISTANCE_MULTIPLIER();
+    const int distanceDivisor =
+        Context::Globals::GetParameters()->PLOT_INFLUENCE_DISTANCE_DIVISOR();
+    const int baseCost = Context::Globals::GetParameters()->PLOT_BUY_BASE_COST();
+    const int distance = map->GetPlotDistance(GetCity().GetLocation(), plot->GetLocation());
+    const int influenceDistance = distance * distanceMultiplier / distanceDivisor;
+    int cost = influenceDistance * baseCost / 100;
+
+    const auto owner = GetCity().GetOwner();
+    const auto& player = Context::Globals::GetPlayer(owner);
+    const int techPercent = player.GetTechs().GetPercentCompleteAllTechs();
+    const int civicPercent = player.GetCulture().GetPercentCompleteAllCivics();
+    int progress;
+    if (techPercent > civicPercent)
+        progress = player.GetTechs().GetPercentCompleteAllTechs();
+    else
+        progress = player.GetCulture().GetPercentCompleteAllCivics();
+
+    cost = Rules::Economic::Get().ComputeCostEscalation(
+        static_cast<GameCore::CostProgressionModels>(1), cost, 500, progress, &player);
+    cost = Rules::Economic::Get().AdjustForGameSpeed(cost);
+    const int purchaseDivisor = Context::Globals::GetParameters()->PURCHASE_DIVISOR();
+    cost -= cost % purchaseDivisor;
+
+    const int plotModifier = GetPlotCostModifier();
+    if (plotModifier != 0) cost = (cost * (100 + plotModifier)) / 100;
+
+    if (plot) {
+        if (plot->GetTerrainType() != static_cast<GameCore::TerrainTypes>(-1)) {
+            const int terrainModifier = GetPlotCostTerrainModifier(plot->GetTerrainType());
+            if (terrainModifier != 0) cost = (cost * (100 + terrainModifier)) / 100;
+        }
+    }
+    return cost;
+}
+
 // Linux XP2 RVA 0x2888220
 void Gold::SetBuildingFaithPurchaseByDistrict(GameCore::DistrictTypes eDistrict, bool bNewValue) {
     for (const auto* building : Definitions::GetBuildingDefinitions()) {
         const auto* district = building->GetPrereqDistrictReference();
         if (district && district->GetCollectionIndex() == uint(eDistrict)) {
-            int& count = m_aiBuildingFaithPurchaseEnabled[building->GetCollectionIndex()];
-            if (bNewValue) ++count;
-            else --count;
+            if (bNewValue) ++m_aiBuildingFaithPurchaseEnabled[building->GetCollectionIndex()];
+            else --m_aiBuildingFaithPurchaseEnabled[building->GetCollectionIndex()];
         }
     }
 }
