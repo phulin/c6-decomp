@@ -576,6 +576,12 @@ def _render(record, records, problems, parents, anonymous):
             problems.append(dict(name=owner, reason="inferred nonthrowing empty property resolver",
                                  witness=f"{min(addresses):#x}, 0x2260d20"))
             decl = decl.removesuffix(";") + " noexcept;"
+        # TurnVisibility reads a signed byte. The loop in AddTurnVisibility
+        # has no unwind cleanup for the live dynamic visibility list.
+        if owner == "GameCore::Game::Gossip::TurnVisibility" and 0x29b3130 in addresses:
+            problems.append(dict(name=owner, reason="inferred nonthrowing visibility source getter",
+                                 witness="0x29b3130, 0x29b1bb0"))
+            decl = decl.removesuffix(";") + " noexcept;"
         # The area boundary initializer stores four edge sentinels. The final
         # tail call in Area::Instance has no cleanup for either live vector.
         if owner == "GameCore::Map::Area::Boundaries" and 0x2cec430 in addresses:

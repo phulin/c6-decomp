@@ -58,7 +58,7 @@ void TurnVisibility::SetVisibility(GameCore::DiplomaticVisibilityTypes eNewValue
 }
 
 // Linux XP2 RVA 0x29b3130
-GameCore::DiplomaticVisibilitySources TurnVisibility::GetSource() const {
+GameCore::DiplomaticVisibilitySources TurnVisibility::GetSource() const noexcept {
     return static_cast<GameCore::DiplomaticVisibilitySources>(m_cSource);
 }
 
