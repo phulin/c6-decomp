@@ -130,29 +130,8 @@ namespace GameCore::Game {
 
 using LeaderInfoList = std::vector<std::tuple<std::string, std::string>>;
 
-struct PlayerInstanceAccess : GameCore::Player::Instance {
-    using GameCore::Player::Instance::InitializeAiSystems;
-    using GameCore::Player::Instance::InitializeCivilization;
-    using GameCore::Player::Instance::InitializeListeners;
-
-    __attribute__((always_inline)) static inline void InitializeListenersFor(
-        GameCore::Player::Instance& player) {
-        PlayerInstanceAccess& access = reinterpret_cast<PlayerInstanceAccess&>(player);
-        access.InitializeListeners();
-    }
-    __attribute__((always_inline)) static inline void InitializeAiSystemsFor(
-        GameCore::Player::Instance& player) {
-        PlayerInstanceAccess& access = reinterpret_cast<PlayerInstanceAccess&>(player);
-        access.InitializeAiSystems();
-    }
-    __attribute__((always_inline)) static inline void InitializeCivilizationFor(
-        GameCore::Player::Instance& player) {
-        PlayerInstanceAccess& access = reinterpret_cast<PlayerInstanceAccess&>(player);
-        access.InitializeCivilization();
-    }
-};
-
-void GetAllPossibleLeaders(GameCore::Configuration::Game::Instance& kConfig, LeaderInfoList& leaders) {
+// Linux XP2 RVA 0x29f8870
+static void GetAllPossibleLeaders(GameCore::Configuration::Game::Instance&, LeaderInfoList& leaders) {
     Database::IDatabaseConnection1* pkDatabase = GameCore::Context::Globals::GetContext()->GetGameplayDatabase();
     Database::QueryPtr query(pkDatabase->Query(
         "SELECT L.LeaderType, CL.CivilizationType from Leaders as L inner join CivilizationLeaders AS CL on CL.LeaderType = L.LeaderType inner join Civilizations as C on CL.CivilizationType = C.CivilizationType  where IsBarbarianLeader=0 and StartingCivilizationLevelType='CIVILIZATION_LEVEL_FULL_CIV' ORDER BY L.rowid",
@@ -163,10 +142,10 @@ void GetAllPossibleLeaders(GameCore::Configuration::Game::Instance& kConfig, Lea
         const char* civilization = query->GetText(1);
         if (leader && civilization) leaders.emplace_back(leader, civilization);
     }
-    (void)kConfig;
 }
 
-bool ResolveRandomLeaderForPlayer(unsigned int ePlayer,
+// Linux XP2 RVA 0x29f89d0
+static bool ResolveRandomLeaderForPlayer(unsigned int ePlayer,
                                   GameCore::Configuration::Game::Instance& kConfig,
                                   const LeaderInfoList& leaders) {
     GameCore::Configuration::Player::Instance& player = kConfig.EditPlayerConfiguration(ePlayer);
@@ -187,24 +166,25 @@ bool ResolveRandomLeaderForPlayer(unsigned int ePlayer,
     return true;
 }
 
-const char* GetSlotTypeName(GameCore::SlotStatus eStatus) {
+// Linux XP2 RVA 0x29f8e50
+static const char* GetSlotTypeName(GameCore::SlotStatus eStatus) {
     switch (eStatus) {
     case GameCore::SlotStatus::SS_OPEN: return "Open";
-    case GameCore::SlotStatus::SS_COMPUTER: return "Computer";
+    case GameCore::SlotStatus::SS_COMPUTER: return "AI";
     case GameCore::SlotStatus::SS_CLOSED: return "Closed";
-    case GameCore::SlotStatus::SS_TAKEN: return "Taken";
+    case GameCore::SlotStatus::SS_TAKEN: return "Human";
     case GameCore::SlotStatus::SS_OBSERVER: return "Observer";
-    case GameCore::SlotStatus::SS_CANDIDATE_COMPUTER: return "Candidate Computer";
     default: return "Unknown";
     }
 }
 
-__attribute__((noinline)) void LogParticipants(const GameCore::Configuration::Game::Instance& kConfig) {
+// Linux XP2 RVA 0x29f6e00
+static void LogParticipants(const GameCore::Configuration::Game::Instance& kConfig) {
     GameCore::Interfaces::ILogFile1* log = GameCore::Context::Globals::GetLogFile();
     if (!log) return;
-    for (GameCore::PlayerTypes player : kConfig.GetParticipantsIDs()) {
+    for (const auto& player : kConfig.GetParticipantsIDs()) {
         const auto& slot = kConfig.GetPlayerConfiguration(static_cast<uint>(player));
-        log->Message("Player %i: Civilization %s (%i), Leader %s (%i), Level %s, Slot %s",
+        log->Message("Player %i: Civilization - %s (%i)  Leader - %s (%i), - Level - %s, SlotStatus - %s",
                      player, slot.GetCivilizationTypeName(false), slot.GetCivilizationTypeID(),
                      slot.GetLeaderTypeName(false), slot.GetLeaderTypeID(),
                      slot.GetCivilizationLevelTypeName(), GetSlotTypeName(slot.GetSlotStatus()));
@@ -422,8 +402,7 @@ void Initializer::InitializePlayerRandomAgendas(const GameCore::Configuration::G
 // Linux XP2 RVA 0x29f6f20
 void Initializer::InitializePlayer(const GameCore::Configuration::Game::Instance& kConfig,
                                    const GameCore::Configuration::Player::Instance& kPlayerConfig) {
-    const uint levelHash = GameCore::Utilities::MakeHash("CIVILIZATION_FREE_CITIES");
-    (void)levelHash;
+    GameCore::Utilities::MakeHash("CIVILIZATION_FREE_CITIES");
     if (!kPlayerConfig.IsParticipant()) return;
     if (kPlayerConfig.GetCivilizationTypeID() == static_cast<GameCore::CivilizationTypes>(-1)) return;
     if (kPlayerConfig.GetCivilizationTypeID() == static_cast<GameCore::CivilizationTypes>(0)) return;
@@ -451,13 +430,13 @@ void Initializer::InitializePlayer(const GameCore::Configuration::Game::Instance
         GameCore::Player::Manager::GetInstance().GetPlayer(kPlayerConfig.GetID());
     if (!kPlayer.IsInitialized()) return;
 
-    PlayerInstanceAccess::InitializeListenersFor(kPlayer);
+    kPlayer.InitializeListeners();
     GameCore::EraTypes eEra = kPlayerConfig.GetStartingEraTypeID();
     if (eEra == static_cast<GameCore::EraTypes>(-1) ||
         eEra == static_cast<GameCore::EraTypes>(0)) eEra = kConfig.GetStartEra();
     kPlayer.EditEras().SetStartingEra(eEra);
-    PlayerInstanceAccess::InitializeAiSystemsFor(kPlayer);
-    PlayerInstanceAccess::InitializeCivilizationFor(kPlayer);
+    kPlayer.InitializeAiSystems();
+    kPlayer.InitializeCivilization();
     if (GameCore::WorldBuilder::Manager::GetInstance().IsActive()) return;
     if (kPlayer.IsBarbarian()) {
         GameCore::Barbarian::Manager::Edit().InitializePlayer(&kPlayer);
