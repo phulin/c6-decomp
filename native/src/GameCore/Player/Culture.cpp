@@ -2670,8 +2670,9 @@ GameCore::Player::GovernmentSlot Culture::GetAppropriatePreviousGovernmentPolicy
         const auto* policy = GameCore::Definitions::GetPolicyDefinitions().At(
             static_cast<unsigned int>(govSlot.m_ePolicyType));
         if (!policy) continue;
-        kSlot.m_ePolicyType = govSlot.m_ePolicyType;
-        m_abPolicyIsInPlace.edit()[static_cast<int>(govSlot.m_ePolicyType)] = true;
+        const auto ePolicy = govSlot.m_ePolicyType;
+        kSlot.m_ePolicyType = ePolicy;
+        m_abPolicyIsInPlace.edit()[static_cast<int>(ePolicy)] = true;
         govSlot.m_eSlotType = GameCore::GovernmentSlotTypes(-1);
         govSlot.m_ePolicyType = GameCore::PolicyTypes(-1);
         break;
