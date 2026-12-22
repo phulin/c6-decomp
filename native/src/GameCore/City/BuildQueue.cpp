@@ -2047,6 +2047,263 @@ bool BuildQueue::CanConstruct(BuildingTypes eBuilding, Requirements::Results & k
     return kResults.MeetsRequirements && kResults.NeededDistrict == DistrictTypes(-1) && !kResults.FullFailure;
 }
 
+// Linux XP2 RVA 0x2855e60
+bool BuildQueue::CanConstruct(BuildingTypes eBuilding, bool bIsExclusionTest,
+    const GameCore::PlotCoord & kLocation, GameCore::City::Operations::ResultsType * pkResults,
+    bool bIgnoreTechPrereq, bool bIgnoreCivicPrereq, bool bIgnoreBuildingPrereq,
+    bool bAllowUniqueOverride, bool bIgnoreResourceRequirements) const {
+    if (GetCity().IsDelayedDeath()) return false;
+
+    auto & kPlayer = Context::Globals::GetPlayer(GetCity().GetOwner());
+    if (bAllowUniqueOverride) eBuilding = kPlayer.GetCities().GetBuildBuilding(eBuilding);
+
+    Requirements::Results queueResults;
+    CanConstruct(eBuilding, queueResults, bIgnoreTechPrereq, bIgnoreCivicPrereq,
+        bIgnoreBuildingPrereq, bAllowUniqueOverride, bIgnoreResourceRequirements);
+    if (queueResults.bInProgress || bIsExclusionTest) {
+        if (queueResults.FullFailure) return false;
+        if (queueResults.NeededTech != TechTypes(-1) && !bIgnoreTechPrereq) return false;
+        if (queueResults.NeededCivic != CivicTypes(-1) && !bIgnoreCivicPrereq) return false;
+        return queueResults.NeededDistrict == DistrictTypes(-1);
+    }
+
+    if (queueResults.FullFailure) return false;
+    if (queueResults.NeededDistrict != DistrictTypes(-1)) {
+        if (!pkResults) return false;
+        Localization::String szString = Localization::Lookup("LOC_BUILDING_CONSTRUCT_REQUIRES_DISTRICT");
+        const auto * pDistrictInfo = Definitions::GetDistrictDefinitions().At(uint(queueResults.NeededDistrict));
+        szString << pDistrictInfo->GetName();
+        Reporting::AddString(*pkResults, 0x87150719u, szString);
+        return false;
+    }
+    if (queueResults.DistrictIsPillaged) {
+        if (!pkResults) return false;
+        Localization::String szString = Localization::Lookup("LOC_BUILDING_CONSTRUCT_DISTRICT_IS_PILLAGED");
+        Reporting::AddString(*pkResults, 0x87150719u, szString);
+        return false;
+    }
+    if (queueResults.LocationIsContaminated) {
+        if (!pkResults) return false;
+        Localization::String szString = Localization::Lookup("LOC_BUILDING_CONSTRUCT_DISTRICT_IS_CONTAMINATED");
+        Reporting::AddString(*pkResults, 0x87150719u, szString);
+        return false;
+    }
+    if (queueResults.DistrictIsOccupied) {
+        if (!pkResults) return false;
+        Localization::String szString = Localization::Lookup("LOC_BUILDING_CONSTRUCT_DISTRICT_IS_OCCUPIED_BY_ENEMY");
+        Reporting::AddString(*pkResults, 0x87150719u, szString);
+        return false;
+    }
+
+    if (queueResults.NeededAdjacentDistrict != DistrictTypes(-1) && pkResults) {
+        Localization::String szString = Localization::Lookup(
+            "LOC_TOOLTIP_BUILDING_REQUIRES_ADJACENT_DISTRICT");
+        const auto * pDistrictInfo = Definitions::GetDistrictDefinitions().At(
+            uint(queueResults.NeededAdjacentDistrict));
+        szString << pDistrictInfo->GetName();
+        Reporting::AddString(*pkResults, 0x87150719u, szString);
+    }
+
+    if (queueResults.NeededBuilding != BuildingTypes(-1) && !bIgnoreBuildingPrereq) {
+        if (!pkResults) return false;
+        const auto & buildings = Definitions::GetBuildingDefinitions();
+        if (queueResults.NeededBuildingTheThird != BuildingTypes(-1)) {
+            Localization::String szString = Localization::Lookup(
+                "LOC_BUILDING_CONSTRUCT_REQUIRES_THREE_BUILDINGS");
+            szString << buildings.At(uint(queueResults.NeededBuilding))->GetName();
+            szString << buildings.At(uint(queueResults.NeededBuildingTheSecond))->GetName();
+            szString << buildings.At(uint(queueResults.NeededBuildingTheThird))->GetName();
+            Reporting::AddString(*pkResults, 0x87150719u, szString);
+            return false;
+        }
+        if (queueResults.NeededBuildingTheSecond != BuildingTypes(-1)) {
+            Localization::String szString = Localization::Lookup(
+                "LOC_BUILDING_CONSTRUCT_REQUIRES_TWO_BUILDINGS");
+            szString << buildings.At(uint(queueResults.NeededBuilding))->GetName();
+            szString << buildings.At(uint(queueResults.NeededBuildingTheSecond))->GetName();
+            Reporting::AddString(*pkResults, 0x87150719u, szString);
+            return false;
+        }
+
+        const auto * pBuildingInfo = buildings.At(uint(queueResults.NeededBuilding));
+        const auto outerDefenseHitPoints = pBuildingInfo->GetOuterDefenseHitPoints();
+        if (outerDefenseHitPoints.IsValid() && outerDefenseHitPoints.Get() > 0) {
+            if (GetCity().GetCombat().GetHighestOuterDefenseDamage() > 0) {
+                Localization::String szString = Localization::Lookup(
+                    "LOC_BUILDING_CONSTRUCT_REQUIRE_WALL_REPAIR");
+                szString << pBuildingInfo->GetName();
+                Reporting::AddString(*pkResults, 0x87150719u, szString);
+
+                const int iLastDamageTurn = GetCity().GetCombat().GetLastTurnAnyDistrictDamaged();
+                const int iCurrentTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+                const int iCooldown = Context::Globals::GetParameters()->COMBAT_HEAL_OUTER_DEFENSES_COOLDOWN();
+                if (iCurrentTurn < iLastDamageTurn + iCooldown) {
+                    Localization::String repairString = Localization::Lookup(
+                        "LOC_BUILDING_CONSTRUCT_TURNS_UNTIL_CAN_BE_REPAIRED");
+                    repairString << pBuildingInfo->GetName();
+                    repairString << iLastDamageTurn + iCooldown - iCurrentTurn;
+                    Reporting::AddString(*pkResults, 0x87150719u, repairString);
+                }
+                return false;
+            }
+        }
+
+        Localization::String szString = Localization::Lookup("LOC_BUILDING_CONSTRUCT_REQUIRES_BUILDING");
+        szString << pBuildingInfo->GetName();
+        Reporting::AddString(*pkResults, 0x87150719u, szString);
+        return false;
+    }
+
+    if (queueResults.IsOccupied) {
+        if (!pkResults) return false;
+        Localization::String szString = Localization::Lookup(
+            "LOC_BUILDING_CONSTRUCT_DISTRICT_IS_OCCUPIED_BY_ENEMY");
+        Reporting::AddString(*pkResults, 0x87150719u, szString);
+        return false;
+    }
+
+    if (queueResults.NeedsResources && !bIgnoreResourceRequirements) {
+        if (!pkResults) return false;
+        for (const auto * pkResourceCostInfo : Definitions::GetBuilding_ResourceCostDefinitions()) {
+            if (!pkResourceCostInfo || !pkResourceCostInfo->GetBuildingReference() ||
+                !pkResourceCostInfo->GetResourceReference() ||
+                pkResourceCostInfo->GetBuildingReference()->GetCollectionIndex() != uint(eBuilding)) continue;
+
+            const auto * pResourceInfo = pkResourceCostInfo->GetResourceReference();
+            const auto eResource = ResourceTypes(pResourceInfo->GetCollectionIndex());
+            const int iRequiredAmount = pkResourceCostInfo->GetStartProductionCost();
+            const int iAvailableAmount = kPlayer.GetResources().GetResourceAmount(eResource,
+                ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
+            if (iAvailableAmount >= iRequiredAmount) continue;
+
+            Localization::String szString = Localization::Lookup(
+                iAvailableAmount > 0 ? "LOC_BUILDING_CONSTRUCT_REQUIRES_RESOURCE_AMOUNT_PARTIAL" :
+                    "LOC_BUILDING_CONSTRUCT_REQUIRES_RESOURCE_AMOUNT");
+            szString << (iAvailableAmount > 0 ? iRequiredAmount - iAvailableAmount : iRequiredAmount);
+            szString << pResourceInfo->GetName();
+            String::Basic resourceIcon("[ICON_");
+            resourceIcon.Append(pResourceInfo->GetTypeName());
+            resourceIcon.Append("]");
+            szString << resourceIcon.c_str();
+            Reporting::AddString(*pkResults, 0x87150719u, szString);
+        }
+        return false;
+    }
+
+    const auto * pBuildingInfo = Definitions::GetBuildingDefinitions().At(uint(eBuilding));
+    if (!pBuildingInfo) return false;
+    if (!pBuildingInfo->IsRequiresPlacement() || HasBeenPlaced(eBuilding)) return true;
+
+    const auto * pkMap = Context::Globals::GetMap();
+    if (kLocation.IsValid()) {
+        const auto & kImprovementBuilder = pkMap->GetImprovementBuilder();
+        const auto & kTerrainBuilder = pkMap->GetTerrainBuilder();
+        const auto * pkPlot = pkMap->GetPlot(kLocation);
+        if (!pkPlot) {
+            if (pkResults) pkResults->SetVariant(0x42fe8848u, true);
+            return false;
+        }
+
+        const auto eFeature = pkPlot->GetFeatureType();
+        const bool modifiedValidFeature = GetValidFeatureForWonder(eFeature);
+        const bool canAutomaticallyRemoveFeature =
+            kTerrainBuilder.CanCityRemoveFeature(pkPlot, GetCity(), false);
+        const bool canAutomaticallyHarvestResource =
+            Map::Resource::Manager::CanCityAutoHarvestResource(pkPlot, GetCity(), false);
+        const bool canHaveWonder = kImprovementBuilder.CanHaveWonder(pkPlot, eBuilding,
+            kPlayer.GetID(), false, canAutomaticallyRemoveFeature, canAutomaticallyHarvestResource,
+            false, modifiedValidFeature, &GetCity());
+        if (!canHaveWonder) {
+            if (pkResults) pkResults->SetVariant(0x42fe8848u, true);
+            return false;
+        }
+        if (!pkResults) return false;
+
+        const bool canHaveWithoutRemovingFeature = kImprovementBuilder.CanHaveWonder(pkPlot, eBuilding,
+            kPlayer.GetID(), false, false, false, false, modifiedValidFeature, &GetCity());
+        const bool canHaveWithoutHarvestingResource = kImprovementBuilder.CanHaveWonder(pkPlot, eBuilding,
+            kPlayer.GetID(), false, canAutomaticallyRemoveFeature, false, false,
+            modifiedValidFeature, &GetCity());
+        FeatureTypes eFeatureToRemove = FeatureTypes(-1);
+        ResourceTypes eResourceToHarvest = ResourceTypes(-1);
+        if (!canHaveWithoutRemovingFeature && eFeature != FeatureTypes(-1)) {
+            Localization::String szString = Localization::Lookup("LOC_DISTRICT_ZONE_WILL_REMOVE_FEATURE");
+            szString << Definitions::GetFeatureDefinitions().At(uint(eFeature))->GetName();
+            Reporting::AddString(*pkResults, 0x65b91e04u, szString);
+            eFeatureToRemove = eFeature;
+        }
+        const auto eResource = pkPlot->GetResourceType();
+        if (!canHaveWithoutHarvestingResource && eResource != ResourceTypes(-1)) {
+            Localization::String szString = Localization::Lookup("LOC_DISTRICT_ZONE_WILL_HARVEST_RESOURCE");
+            szString << Definitions::GetResourceDefinitions().At(uint(eResource))->GetName();
+            Reporting::AddString(*pkResults, 0x65b91e04u, szString);
+            eResourceToHarvest = eResource;
+        }
+        const auto eImprovement = pkPlot->GetImprovementType();
+        if (eImprovement != ImprovementTypes(-1)) {
+            Localization::String szString = Localization::Lookup("LOC_DISTRICT_ZONE_WILL_REMOVE_IMPROVEMENT");
+            szString << Definitions::GetImprovementDefinitions().At(uint(eImprovement))->GetName();
+            Reporting::AddString(*pkResults, 0x65b91e04u, szString);
+        }
+
+        const int iExtraProductionCost = GetBuildingProductionCost(eBuilding, eFeatureToRemove,
+            eResourceToHarvest) - GetBuildingProductionCost(eBuilding, FeatureTypes(-1), ResourceTypes(-1));
+        if (iExtraProductionCost > 0) {
+            const int iExtraTurns = GetTurnsLeft(eBuilding, FixedPoint(0), eFeatureToRemove, eResourceToHarvest) -
+                GetTurnsLeft(eBuilding, FixedPoint(0), FeatureTypes(-1), ResourceTypes(-1));
+            Localization::String szString = Localization::Lookup("LOC_DISTRICT_ZONE_WILL_COST_EXTRA_PRODUCTION");
+            szString << iExtraTurns << iExtraProductionCost;
+            Reporting::AddString(*pkResults, 0x65b91e04u, szString);
+        }
+        return true;
+    }
+
+    ::Types::Vector<uint, ::Types::LinearAlloc::Default<1, 0>> aTargetPlots;
+    ::Types::Vector<uint, ::Types::LinearAlloc::Default<1, 0>> aMountainPlots;
+    ::Types::Vector<uint, ::Types::LinearAlloc::Default<1, 0>> aBlockedPlots;
+    const uint iNumPlots = uint(CityHexspace::GetNumPlots());
+    aTargetPlots.reserve(iNumPlots);
+    aMountainPlots.reserve(iNumPlots);
+    aBlockedPlots.reserve(iNumPlots);
+    for (uint iPlotLoop = 1; iPlotLoop < iNumPlots; ++iPlotLoop) {
+        const auto * pLoopPlot = CityHexspace::GetPlotFromCityIndex(&GetCity(), int(iPlotLoop));
+        if (!pLoopPlot) continue;
+
+        const bool modifiedValidFeature = GetValidFeatureForWonder(pLoopPlot->GetFeatureType());
+        const bool canAutomaticallyRemoveFeature =
+            pkMap->GetTerrainBuilder().CanCityRemoveFeature(pLoopPlot, GetCity(), false);
+        const bool canAutomaticallyHarvestResource =
+            Map::Resource::Manager::CanCityAutoHarvestResource(pLoopPlot, GetCity(), false);
+        if (pkMap->GetImprovementBuilder().CanHaveWonder(pLoopPlot, eBuilding, kPlayer.GetID(), false,
+                canAutomaticallyRemoveFeature, canAutomaticallyHarvestResource, false,
+                modifiedValidFeature, &GetCity())) {
+            aTargetPlots.push_back(pLoopPlot->GetIndex());
+            continue;
+        }
+
+        if (pLoopPlot->GetOwner() != GetCity().GetOwner()) continue;
+        if (pLoopPlot->IsMountain()) aMountainPlots.push_back(pLoopPlot->GetIndex());
+        if (pkMap->GetImprovementBuilder().CanHaveWonder(pLoopPlot, eBuilding, kPlayer.GetID(),
+                false, true, true, false, modifiedValidFeature, &GetCity()))
+            aBlockedPlots.push_back(pLoopPlot->GetIndex());
+    }
+
+    if (pkResults) {
+        if (aBlockedPlots.size() > 0)
+            pkResults->SetVariant(0x2c755c3au, &aBlockedPlots.front(), aBlockedPlots.size());
+        if (aMountainPlots.size() > 0)
+            pkResults->SetVariant(0xb66e0de5u, &aMountainPlots.front(), aMountainPlots.size());
+        if (aTargetPlots.size() > 0) {
+            pkResults->SetVariant(0x7341ab55u, &aTargetPlots.front(), aTargetPlots.size());
+            return true;
+        }
+        Localization::String szString("LOC_BUILDING_CONSTRUCT_NO_SUITABLE_LOCATION");
+        Reporting::AddString(*pkResults, 0x87150719u, szString);
+        pkResults->SetVariant(0x42fe8848u, true);
+    }
+    return false;
+}
+
 // Linux XP2 RVA 0x2853600
 bool BuildQueue::CanAdvance(GameCore::ProjectTypes eProject, bool bIsExclusionTest,
     GameCore::City::Operations::ResultsType * pkResults, bool ignoreResourceRequirements) const {
