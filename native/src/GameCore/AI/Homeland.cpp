@@ -200,7 +200,7 @@ void Homeland::PlotPlunderTraderMoves() {
         (void)plot;
         for (unsigned int& unitId : m_CurrentTurnUnits) {
             GameCore::AI::HomelandUnit* const usedUnit = std::find_if(
-                m_currentMoves.begin(), m_currentMoves.end(), [&unitId](const HomelandUnit& planned) {
+                m_currentMoves.begin(), m_currentMoves.end(), [unitId](const HomelandUnit& planned) {
                     return planned.GetID() == unitId;
                 });
             if (usedUnit != m_currentMoves.end()) continue;
