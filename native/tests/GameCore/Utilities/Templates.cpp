@@ -139,11 +139,16 @@ void queues() {
 }
 
 namespace {
-struct Object {
+struct Lifetime {
     static inline unsigned live;
+    Lifetime() { ++live; }
+    ~Lifetime() { --live; }
+};
+
+// Keep the implicit default constructor so value initialization clears
+// the payload when a previously occupied slot is reused.
+struct Object : Lifetime {
     int value;
-    Object() { ++live; }
-    ~Object() { --live; }
 };
 
 void recycled() {
@@ -177,6 +182,15 @@ void recycled() {
     assert(!Object::live && slots.Capacity() == 16 && slots.Add(nullptr) == id);
     slots.Destroy();
     assert(!slots.Size() && !slots.Capacity() && !Object::live);
+
+    // Fill the final free slot, then unlink the tail, head and only entry.
+    for (unsigned i = 0; i < 8; ++i) slots.AddAt(i)->value = i;
+    assert(slots.BeginFreeEntryIndex() == ~0u && slots.Size() == 8);
+    assert(slots.Remove(7) == nullptr);
+    assert(slots.AddAt(7)->value == 0);
+    for (unsigned i = 0; i < 7; ++i) assert(slots.Remove(i) != nullptr);
+    assert(slots.Remove(7) == nullptr && slots.begin() == slots.end());
+    assert(!Object::live && slots.FreeSize() == 8);
 }
 }
 
