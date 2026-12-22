@@ -1,0 +1,16 @@
+#include "FAutoVariableAccess.inl"
+#include "GameCore/Game/SecretSocietyManager.hpp"
+#include "Serialization/FieldStreams.inl"
+
+namespace Serialization {
+
+static const int CurrentVersion = 1;
+
+// Linux XP2 RVA 0x2dcbc80
+OStream& operator<<(OStream& stream, const GameCore::Game::SecretSocietyManager& value) {
+    stream << CurrentVersion;
+    stream << value.m_vSecretSocieties.get();
+    return stream;
+}
+
+} // namespace Serialization

@@ -25,6 +25,8 @@ template<class T>
 IStream& operator>>(IStream&, eastl::vector<T>&);
 template<class T>
 IStream& operator>>(IStream&, eastl::list<T>&);
+template<class T>
+OStream& operator<<(OStream&, const eastl::list<T>&);
 template<class A, String::Encoding E>
 OStream& operator<<(OStream&, const String::BasicT<A, E>&);
 template<class A, String::Encoding E>

@@ -23,10 +23,59 @@ def normalize(name, aliases):
         visited.add(name)
         name = aliases[name]
     if "String::BasicT<" in name:
+        name = name.replace("String::BasicStringAlloc, ASCII", "Platform::StaticHeapAllocator<5, 0>, String::ASCII")
         for encoding in ("ASCII", "UTF8", "UTF16", "UTF32", "WIDE_CHAR"):
             token = "String::" + encoding
             name = name.replace(token + ">", aliases.get(token, token) + ">")
     return re.sub(r"([0-9]+)(?:ul|u)(?=[>,])", r"\1", name).replace(" ", "")
+
+
+def index_transfer(code, write, reg):
+    """Check the index load/store, definition getter and specialized transfer together."""
+    n = 6 if write else 5
+    if len(code) < n:
+        return
+    location = r"\[(rbx|r14)(?:\+(0x[0-9a-f]+))?\]"
+    if write:
+        field, lookup, stream, index, collection, transfer = code[:n]
+        if (index, collection) != ("mov esi,ebp", "mov rdx,rax"):
+            return
+        pos = re.fullmatch("mov ebp,DWORD PTR " + location, field)
+    else:
+        lookup, stream, collection, transfer, field = code[:n]
+        if collection != "mov rsi,rax":
+            return
+        pos = re.fullmatch("mov DWORD PTR " + location + ",eax", field)
+    getter = re.fullmatch(r"call \w+ <GameCore::Definitions::Get(\w+)Definitions\(\)@plt>", lookup)
+    arg = re.fullmatch(r"mov rdi,(rbx|r14)", stream)
+    if not pos or not getter or not arg or reg.get(arg[1]) != ("stream", 0):
+        return
+    key, offset = reg.get(pos[1], (None, None))
+    if key != "object":
+        return
+    row = getter[1]
+    catalog = f"GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::{row}>"
+    if write:
+        target = f"void Serialization::WriteIndexToHash<{catalog} >(Serialization::OStream&, unsigned int, {catalog} const&)"
+    else:
+        target = f"int Serialization::ReadHashToIndex<{catalog} >(Serialization::IStream&, {catalog} const&)"
+    if re.fullmatch(r"call \w+ <" + re.escape(target) + "@plt>", transfer):
+        return n, (("stream", 0), ("index", offset + int(pos[2] or "0", 16)), row)
+
+
+def writable_fields(fields, members):
+    """Expose a const archived value only at its own DWARF offset."""
+    result = defaultdict(list, {offset: list(group) for offset, group in fields.items()})
+    for offset, group in fields.items():
+        for field in group:
+            wrapped = field["type"]
+            if not wrapped.startswith("FAutoVariable<"):
+                continue
+            for inner, nested in members.get(wrapped, {}).items():
+                for member in nested:
+                    if member["name"] == "m_value":
+                        result[offset + inner].append(dict(name=field["name"] + ".get()", type=member["type"]))
+    return result
 
 
 def instructions(code, write, constants):
@@ -37,7 +86,19 @@ def instructions(code, write, constants):
     calls = []
     if code[-1:] != ("ret",):
         return
-    for insn in code[:-1]:
+    cursor = 0
+    while cursor < len(code) - 1:
+        insn = code[cursor]
+        if insn.startswith(("mov ebp,DWORD PTR", "call ")):
+            indexed = index_transfer(code[cursor:cursor + 6], write, reg)
+            if indexed:
+                length, call = indexed
+                calls.append(call)
+                cursor += length
+                for scratch in ("rax", "rdi", "rsi", "rdx", "rbp"):
+                    reg.pop(scratch, None)
+                continue
+        cursor += 1
         if insn in ("add rsp,0x8", "sub rsp,0x8"):
             if insn == "add rsp,0x8":
                 if not saved or saved.pop() not in ("rax", "local"):
@@ -97,7 +158,7 @@ def field_transfer(kind, target, write, expression):
     if not arguments.endswith(">"):
         return
     arguments = arguments[:-1]
-    if outer == "eastl::vector" and arguments.endswith(",eastl::allocator"):
+    if outer in ("eastl::vector", "eastl::list") and arguments.endswith(",eastl::allocator"):
         arguments = arguments.removesuffix(",eastl::allocator")
     elif outer not in ("FAutoVariable", "RecycledIDContainer", "Types::Vector", "Types::StaticArray",
                        "String::BasicT"):
@@ -108,7 +169,7 @@ def field_transfer(kind, target, write, expression):
         return f"stream {op} {expression};"
 
 
-def statements(calls, write, owner, fields, aliases):
+def statements(calls, write, owner, fields, aliases, enums=()):
     stream = "OStream" if write else "IStream"
     op = "<<" if write else ">>"
     method = "Write" if write else "Read"
@@ -129,12 +190,21 @@ def statements(calls, write, owner, fields, aliases):
             else:
                 output.append(f"{kind} version;")
             expression = "version"
-        elif base == "object" and len(fields.get(offset, ())) == 1:
+        elif base in ("object", "index") and len(fields.get(offset, ())) == 1:
             field, = fields[offset]
             kind = field["type"]
             expression = "value." + field["name"]
         else:
             return
+        if base == "index":
+            if kind not in enums and kind not in ("int", "unsigned int"):
+                return
+            definitions = f"GameCore::Definitions::Get{target}Definitions()"
+            if write:
+                output.append(f"WriteIndexToHash(stream, static_cast<unsigned int>({expression}), {definitions});")
+            else:
+                output.append(f"{expression} = static_cast<{kind}>(ReadHashToIndex(stream, {definitions}));")
+            continue
         kind = normalize(kind, aliases)
         if base == "object":
             transfer = field_transfer(kind, normalize(target, {}), write, expression)
@@ -381,7 +451,8 @@ def candidates(base, native):
             calls = instructions(code, write, constants)
             if not calls:
                 continue
-            body = statements(calls, write, owner, members[owner], aliases)
+            fields = writable_fields(members[owner], members) if write else members[owner]
+            body = statements(calls, write, owner, fields, aliases, enums)
         if not body:
             continue
         if owner.replace("::", "/") + ".hpp" != homes[owner]:
@@ -417,6 +488,8 @@ def emit(out, items):
                 includes.add("FAutoVariableAccess.inl")
         for row in group:
             includes.update(row.get("list_elements", []))
+            if any(".get()" in line for line in row["body"]):
+                includes.add("FAutoVariableAccess.inl")
             for getter in re.findall(r"GameCore::Definitions::Get(\w+)Definitions\(\)", " ".join(row["body"])):
                 includes.update(("GameCore/Definitions/Functions.hpp", f"GameCore/Definition/{getter}.hpp",
                                  "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"))

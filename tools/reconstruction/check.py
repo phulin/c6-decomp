@@ -171,7 +171,8 @@ build reconstruction/XP2.stamp: declarations {quote(src)} | {quote(wrapper)}
         # Distinct XP2 serialization units define their own CurrentVersion.
         # Keep their staged objects independent just like the installed ones.
         for path in staged:
-            if "static const int CurrentVersion =" in path.read_text():
+            if any(token in path.read_text() for token in ("static const int CurrentVersion =",
+                                                            "static const unsigned int CurrentVersion =")):
                 standalone.add(path)
                 obj = "reconstruction/candidate/" + str(path.relative_to(ports.resolve() / "src").with_suffix(".o"))
                 objects.append(quote(obj))

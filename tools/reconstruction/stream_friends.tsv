@@ -51,6 +51,7 @@
 0x287f9e0	GameCore::City::Culture	m_aGreatWorkYieldModifiers,m_aTourismModifiers,m_bNoCultureBorderExpansion,m_eMinEraEnhancedTourism,m_iBorderExpansionModifier,m_iEnhancedTourismModifier,m_iExpendedGreatPersonTiles,m_iImprovementTourismModifier,m_iLoyaltyFromGreatWorksCitizenModifier,m_iNationalParkTourismModifier,m_iNextBuyablePlot,m_iPlotsAcquired,m_iPlotsAcquiredFromCulture,m_iTourismFromGreenEnergyModifier,m_iTourismPerFeature,m_xCulture
 0x28c28e0	GameCore::City::Religion	m_ReligionStatus,m_bReligionIgnoreCombat,m_bReligionIgnorePressure,m_eMajorityReligion,m_eNextReligion,m_ePreviousRealReligion,m_iExtraReligiousHeal,m_iNumExtraPromotions,m_iPressureModifier,m_iReligiousCombatBonus,m_iTurnsToNextReligion
 0x28c29b0	GameCore::City::Religion	m_ReligionStatus,m_bReligionIgnoreCombat,m_bReligionIgnorePressure,m_eMajorityReligion,m_eNextReligion,m_ePreviousRealReligion,m_iExtraReligiousHeal,m_iNumExtraPromotions,m_iPressureModifier,m_iReligiousCombatBonus,m_iTurnsToNextReligion
+0x292a2e0	GameCore::Emergency::Manager	m_Emergencies,m_EmergencySignals
 0x292a320	GameCore::Emergency::Manager	m_Emergencies,m_EmergencySignals
 0x293b440	GameCore::Formation::Instance	m_bCanAttack,m_bCanCapture,m_bCanEmbark,m_bHasMoved,m_bHasMovedIntoZOC,m_bIgnoresZOC,m_bIsEmbarked,m_bIsRangedCombat,m_eDomain,m_eOwner,m_id,m_kLastPath,m_kLastPathCacheLocation,m_kLocation,m_kUnitIDList,m_xMovesRemaining
 0x295eae0	GameCore::Game::Archaeology	m_bLandSitesGenerated,m_bSeaSitesGenerated,m_vkArchaeologyList
@@ -64,6 +65,8 @@
 0x29d9e40	GameCore::Game::History::Manager	m_iTotalMomentsRecorded,m_vkMomentList
 0x29d9e90	GameCore::Game::History::Manager	m_iTotalMomentsRecorded,m_vkMomentList
 0x29df6f0	GameCore::Game::History::Moment	m_bHasEverBeenCommemorated,m_eActingPlayerID,m_eGameEra,m_eTypeHash,m_iEraScore,m_iID,m_iTurn,m_kActionPlot,m_kCityName,m_kOtherCityName,m_kUnitCitizenName,m_vExtraData
+0x29ff7f0	GameCore::Game::NameManager	m_UsedCityNames
+0x29ff830	GameCore::Game::NameManager	m_UsedCityNames
 0x2a049b0	GameCore::Game::NationalParks	m_kParks
 0x2a049f0	GameCore::Game::NationalParks	m_kParks
 0x2a157c0	GameCore::Game::Religion	m_iMinimumFaithForNextPantheon,m_kReligions,m_nextPantheonFounder
@@ -71,6 +74,7 @@
 0x2a1f610	GameCore::GameSummary::Instance	m_OldRepository,m_Repository
 0x2a2c0c0	GameCore::Game::TechNode	m_bActive,m_eType,m_vPrereqs,m_xCost
 0x2a2c120	GameCore::Game::TechNode	m_bActive,m_eType,m_vPrereqs,m_xCost
+0x2a2c1b0	GameCore::Game::Techs	m_vActiveTechs,m_vTechNodes
 0x2a42740	GameCore::Map::FeatureLayout	m_kPlots,m_uiLowestPlot
 0x2a42770	GameCore::Map::FeatureLayout	m_kPlots,m_uiLowestPlot
 0x2a579d0	GameCore::Player::Cities	m_aeSettledContinents,m_bCitiesFreshWaterHousingBonus,m_bannedBuildings,m_bannedDistrictBuildings,m_bannedDistricts,m_bannedProjects,m_buildingBuildOverrides,m_eHomeContinent,m_iCityUrbanDefenses,m_iExtraStartingPopulationOffHomeContinent,m_iPopulationAfterConquest,m_kCities,m_uiPeakCities
@@ -113,3 +117,4 @@
 0x2d09870	GameCore::Map::Region::Container	m_chokepoints,m_regions
 0x2dcbba0	GameCore::Game::SecretSociety	m_eType,m_iLevel,m_iTurnFounded,m_kLocationFounded,m_vAwarePlayers,m_vMemberPlayers
 0x2dcbc10	GameCore::Game::SecretSociety	m_eType,m_iLevel,m_iTurnFounded,m_kLocationFounded,m_vAwarePlayers,m_vMemberPlayers
+0x2dcbc80	GameCore::Game::SecretSocietyManager	m_vSecretSocieties

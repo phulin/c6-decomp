@@ -1,3 +1,4 @@
+from stream_operators import index_transfer, writable_fields
 from stream_operators import enum_body, instructions, statements, versioned_field, versioned_reader
 import unittest
 
@@ -37,6 +38,36 @@ class StreamOperators(unittest.TestCase):
                          "ReadVersioned(stream, value.values, version, 2, value.values);")
         self.assertIsNone(versioned_field(field, target.replace("Keys&>", "Keys>"), 2, None, {}, set()))
         self.assertIsNone(versioned_field(field, target, 2, (4, 0), {}, set()))
+
+    def test_index_fields_require_the_same_collection(self):
+        collection = "GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>"
+        getter = "call 1 <GameCore::Definitions::GetYieldDefinitions()@plt>"
+        read = (getter, "mov rdi,r14", "mov rsi,rax",
+                f"call 2 <int Serialization::ReadHashToIndex<{collection} >(Serialization::IStream&, {collection} const&)@plt>",
+                "mov DWORD PTR [rbx+0x4],eax")
+        write = ("mov ebp,DWORD PTR [rbx+0x4]", getter, "mov rdi,r14", "mov esi,ebp", "mov rdx,rax",
+                 f"call 3 <void Serialization::WriteIndexToHash<{collection} >(Serialization::OStream&, unsigned int, {collection} const&)@plt>")
+        regs = {"r14": ("stream", 0), "rbx": ("object", 8)}
+        fields = {12: [dict(name="yieldType", type="YieldTypes")]}
+        for seq, writing in ((read, False), (write, True)):
+            length, call = index_transfer(seq, writing, regs)
+            self.assertEqual(length, len(seq))
+            self.assertEqual(call, (("stream", 0), ("index", 12), "Yield"))
+            self.assertIsNone(statements([call], writing, "Owner", fields, {}))
+            statement, = statements([call], writing, "Owner", fields, {}, {"YieldTypes"})
+            self.assertIn("value.yieldType", statement)
+            self.assertIn("GetYieldDefinitions()", statement)
+            wrong = tuple(i.replace("GetYield", "GetTech") for i in seq)
+            self.assertIsNone(index_transfer(wrong, writing, regs))
+            self.assertIsNone(index_transfer(seq, writing, {"rbx": ("object", 8)}))
+
+    def test_archived_value_uses_nested_member_location(self):
+        fields = {24: [dict(name="turn", type="FAutoVariable<int, Owner>")]}
+        nested = {"FAutoVariable<int, Owner>": {16: [dict(name="m_value", type="int")]}}
+        layout = writable_fields(fields, nested)
+        self.assertEqual(layout[40], [dict(name="turn.get()", type="int")])
+        self.assertNotIn(40, fields)
+        self.assertNotIn(40, writable_fields(fields, {}))
 
     def test_unsigned_enum(self):
         read = ("push r14", "push rbx", "push rax", "mov r14,rsi", "mov rbx,rdi", "lea rsi,[rsp+0x4]",
