@@ -1,4 +1,4 @@
-#include "GameEffects/RequirementLibrary.hpp"
+#include "GameEffects/RequirementLibrary.inl"
 #include "GameEffects/IRequirementFactory.hpp"
 #include "GameEffects/IRequirementSetFactory.hpp"
 #include "GameEffects/Registry.hpp"

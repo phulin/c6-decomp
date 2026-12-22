@@ -1,5 +1,5 @@
 #include "String/BasicT.inl"
-#include "GameCore/Definition/GovernorPromotionModifier.hpp"
+#include "GameCore/Definition/GovernorPromotionModifier.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/GovernorPromotion.hpp"
 
@@ -43,9 +43,6 @@ void GovernorPromotionModifier::SetGovernorPromotionReference(const GameCore::De
 
 // Linux XP2 RVA 0x231c650
 void GovernorPromotionModifier::ResolveProperties(::Database::IDatabaseQuery1 *) noexcept {}
-
-// Linux XP2 RVA 0x242fa80
-const GameCore::Definition::GovernorPromotion * GovernorPromotionModifier::GetGovernorPromotionReference() const { return m_GovernorPromotionReference; }
 
 // Linux XP2 RVA 0x242fa90
 const char * GovernorPromotionModifier::GetModifierId() const { return m_ModifierId.c_str(); }

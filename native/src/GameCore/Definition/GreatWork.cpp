@@ -2,7 +2,7 @@
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Optional.inl"
 #include <utility>
-#include "GameCore/Definition/GreatWork.hpp"
+#include "GameCore/Definition/GreatWork.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/GreatPersonIndividual.hpp"
@@ -32,11 +32,6 @@ int32 GameCore::Definition::GreatWork::GetDatabaseRowId() const noexcept {
 // Linux XP2 RVA 0x22d8840
 void GameCore::Definition::GreatWork::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
-}
-
-// Linux XP2 RVA 0x22d8d70
-uint32 GameCore::Definition::GreatWork::GetTypeHash() const {
-    return m_GreatWorkTypeHash;
 }
 
 // Linux XP2 RVA 0x264cd00
