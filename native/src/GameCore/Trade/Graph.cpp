@@ -1,38 +1,102 @@
 #include "GameCore/Player/ComponentID.inl"
+#include "FAutoArchiveClassContainer.inl"
+#include "FAutoVariableConstructor.inl"
 #include "FAutoVariableAccess.inl"
 #include "FAutoVariableDestructor.inl"
 #include "FixedPointT.inl"
 #include "Types/BlockAllocator.inl"
 #include "Types/HashTable.inl"
+#include "Types/Vector.inl"
 #include "GameCore/Trade/Graph.hpp"
+#include "AutoVariable/Functions.hpp"
 #include "FAutoArchive.hpp"
 #include "FAutoArchiveHeader.hpp"
 #include "FAutoVariableBase.hpp"
 #include "GameCore/Boost/Manager.hpp"
+#include "GameCore/City/CManager.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
+#include "GameCore/Map/Functions.hpp"
+#include "GameCore/Map/IInstance.hpp"
+#include "GameCore/Map/IInstance.inl"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Route/Manager.hpp"
+#include "GameCore/Map/Route/Portal/Instance.hpp"
 #include "GameCore/Map/Route/Builder.hpp"
+#include "GameCore/Pathfinder/Instance.hpp"
+#include "GameCore/Pathfinder/ResultNode.hpp"
 #include "GameCore/Player/CityID.hpp"
+#include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Religion.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/Player/UnitID.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Trade/CityRouteInfo.hpp"
 #include "GameCore/Trade/Edge.hpp"
+#include "GameCore/Trade/Movement.hpp"
+#include "GameCore/Trade/MovementPathFinder.hpp"
+#include "GameCore/Trade/PathfinderCachingJob.hpp"
 #include "GameCore/Trade/Route.hpp"
 #include "GameCore/Unit/Operations/MakeTradeRoute.hpp"
 #include "Platform/Job.hpp"
+#include "Platform/JobID.hpp"
+#include "Platform/Logging.hpp"
+#include "Platform/Memory.hpp"
+#include "Platform/String.hpp"
 #include "Serialization/IStream.hpp"
 #include "VertexToIndex.hpp"
 
+#include <algorithm>
+
+namespace Platform {
+
+class JobManager {
+public:
+    static JobListHandle CreateJobList();
+    static void FreeJobList(JobListHandle);
+    static void PushJobOntoList(JobListHandle, Job *, JobSet *, JobID);
+    static void SpawnList(JobListHandle);
+};
+
+} // namespace Platform
+
 namespace GameCore::Trade {
+
+// Linux XP2 RVA 0x2bf9740
+Graph::Graph()
+    : m_syncArchive(*this, AutoVariableString("Trade::Graph"), AutoVariable::GetSyncManager()),
+      m_iTotalEdgesCreated(AutoVariableString("m_iTotalEdgesCreated"), m_syncArchive, 0, false),
+      m_kEdgeAlloc(Platform::StaticHeapAllocator<51, 0>()),
+      m_kEdgeMap(),
+      m_kOriginMap(51, eastl::hash<Vertex>(), eastl::equal_to<Vertex>(), eastl::allocator("EASTL hash_map")),
+      m_kDestinationMap(51, eastl::hash<Vertex>(), eastl::equal_to<Vertex>(), eastl::allocator("EASTL hash_map")),
+      m_kJobs(),
+      m_kJobList(0) {
+    Player::ComponentID componentID(PlayerTypes(-1), 0, Player::ComponentID::GAME_TRADEGRAPH);
+    m_syncArchive.SetID(componentID.GetBits());
+    m_syncArchive.SetDebugFullPayloadDeltaUnion(true);
+}
 
 // Linux XP2 RVA 0x2bf9940
 Graph::~Graph() = default;
+
+// Linux XP2 RVA 0x2bf99a0
+void Graph::Initialize() {
+    Clear();
+    m_kJobList = Platform::JobManager::CreateJobList();
+}
+
+// Linux XP2 RVA 0x2bf9aa0
+void Graph::Uninitialize() {
+    Clear();
+    Platform::JobManager::FreeJobList(m_kJobList);
+    m_kJobList = 0;
+}
 
 // Linux XP2 RVA 0x2bfa910
 void Graph::IterateOutgoingRoutes(Player::CityID fromCity, const std::function<void (const Route &)> & fnCallback) const {
@@ -83,6 +147,168 @@ void Graph::UpdatePathsFromCity(Player::CityID fromCity) {
     UpdatePaths(Vertex(fromCity), fromCity.GetOwner());
 }
 
+// Linux XP2 RVA 0x2bfa340
+uint64 Graph::GetPlotRouteConnectivity(PlotCoord kPlot) const {
+    uint64 nConnectivityMask = 0;
+    const Map::Instance * pkMap = Context::Globals::GetMap();
+    const int iMapWidth = pkMap->GetGridWidth();
+    const int iMapHeight = pkMap->GetGridHeight();
+    const bool bMapWrapX = pkMap->IsWrapX();
+    const bool bMapWrapY = pkMap->IsWrapY();
+    const int nPlotIndex = Context::Globals::GetMap()->GetPlotIndex(kPlot);
+
+    for (Edge * pEdge : m_kEdgeMap) {
+        const PlotIndexArray & path = pEdge->m_vMostRecentPath.get();
+        for (uint iPlot = 0; iPlot < path.size(); ++iPlot) {
+            if (path[iPlot] != nPlotIndex) continue;
+            const int nTraversalIndex = 0;
+            if (pEdge->m_iRoutesCompleted == nTraversalIndex &&
+                (!pEdge->m_bHasActiveRoute.get() ||
+                 (pEdge->m_bPathTraversalGoingForward.get() &&
+                  iPlot >= static_cast<uint>(pEdge->m_iPathTraversalIndex.get())))) continue;
+
+            if (iPlot == 0) {
+                if (path.size() != 1) {
+                    PlotCoord kNextCoord = pkMap->GetPlotXY(path[iPlot + 1]);
+                    const DirectionTypes eDirOut = pkMap->GetDirectionToPlot(kPlot, kNextCoord);
+                    const uint64 nFlag = static_cast<uint64>(
+                        ((static_cast<int>(eDirOut) + 1) & 7) |
+                        (pEdge->m_bHasActiveRoute.get() ? 8 : 0));
+                    nConnectivityMask |= nFlag << 60;
+                    continue;
+                }
+            }
+            if (iPlot == path.size() - 1) {
+                if (path.size() != 1) {
+                    PlotCoord kNextCoord = pkMap->GetPlotXY(path[iPlot - 1]);
+                    const DirectionTypes eDirOut = pkMap->GetDirectionToPlot(kPlot, kNextCoord);
+                    const uint64 nFlag = static_cast<uint64>(
+                        ((static_cast<int>(eDirOut) + 1) & 7) |
+                        (pEdge->m_bHasActiveRoute.get() ? 8 : 0));
+                    nConnectivityMask |= nFlag << 60;
+                    continue;
+                }
+            }
+
+            PlotCoord kPrevCoord = pkMap->GetPlotXY(path[iPlot - 1]);
+            PlotCoord kNextCoord = pkMap->GetPlotXY(path[iPlot + 1]);
+            DirectionTypes eDirIn = pkMap->GetDirectionToPlot(kPlot, kPrevCoord);
+            DirectionTypes eDirOut = pkMap->GetDirectionToPlot(kPlot, kNextCoord);
+            const bool bPrevAdjacent = Map::IsAdjacentPlotCoord(
+                kPlot, kPrevCoord, iMapWidth, iMapHeight, bMapWrapX, bMapWrapY);
+            const bool bNextAdjacent = Map::IsAdjacentPlotCoord(
+                kPlot, kNextCoord, iMapWidth, iMapHeight, bMapWrapX, bMapWrapY);
+            const Map::Route::Manager & kRouteManager = Map::Route::Manager::Get();
+
+            if (!bPrevAdjacent) {
+                const Map::Route::Portal::Instance * pkFromPortal = kRouteManager.GetPortalAtPlot(kPlot);
+                const Map::Route::Portal::Instance * pkToPortal = kRouteManager.GetPortalAtPlot(kPrevCoord);
+                if (pkFromPortal && pkToPortal) {
+                    const Map::Area::Instance * pkArea = kRouteManager.GetSharedArea(kPlot, kPrevCoord);
+                    if (pkArea) {
+                        const int srcplot = kRouteManager.GetSourcePlotInArea(pkArea, pkFromPortal->GetSourcePlots());
+                        const PlotCoord kTunnelCoord = pkMap->GetPlotXY(srcplot);
+                        eDirIn = pkMap->GetDirectionToPlot(kPlot, kTunnelCoord);
+                    }
+                }
+            }
+
+            if (!bNextAdjacent) {
+                const Map::Route::Portal::Instance * pkFromPortal = kRouteManager.GetPortalAtPlot(kPlot);
+                const Map::Route::Portal::Instance * pkToPortal = kRouteManager.GetPortalAtPlot(kNextCoord);
+                if (pkFromPortal && pkToPortal) {
+                    const Map::Area::Instance * pkArea = kRouteManager.GetSharedArea(kPlot, kNextCoord);
+                    if (pkArea) {
+                        const int srcplot = kRouteManager.GetSourcePlotInArea(pkArea, pkFromPortal->GetSourcePlots());
+                        const PlotCoord kTunnelCoord = pkMap->GetPlotXY(srcplot);
+                        eDirOut = pkMap->GetDirectionToPlot(kPlot, kTunnelCoord);
+                    }
+                }
+            }
+
+            if (eDirIn == eDirOut) continue;
+            const uint nDirInOffset = static_cast<uint>(eDirIn);
+            const uint nDirOutOffset = static_cast<uint>(eDirOut) - (eDirIn < eDirOut);
+            const uint nFlag = pEdge->m_bHasActiveRoute.get() ? 1u : 3u;
+            nConnectivityMask |= static_cast<uint64>(nFlag) << ((10 * nDirInOffset + 2 * nDirOutOffset) & 63);
+        }
+    }
+    return nConnectivityMask;
+}
+
+// Linux XP2 RVA 0x2bfb180
+void Graph::UpdatePaths(Vertex fromVertex, PlayerTypes fromPlayer) {
+    if (fromPlayer == PlayerTypes(-1) || fromVertex.m_eType != Vertex::VertexTypes::VERTEX_CITY) return;
+
+    Player::CityID kOriginCityID = fromVertex.AsCityID();
+    const City::Instance *const pkOriginCity = City::CManager::GetCity(kOriginCityID);
+    if (!pkOriginCity) return;
+
+    Movement & kTradeMovement = Movement::Edit();
+    uint uiPathFinderCount = kTradeMovement.GetMaxPathFinders();
+    using WorkEntryArray = Types::Vector<PathfinderCachingJob::WorkEntry, Types::LinearAlloc::Default<1, 0>>;
+    using WorkEntryInUseArray = Types::Vector<long, Types::LinearAlloc::Default<1, 0>>;
+    using PathfinderCachingJobVector = Types::Vector<PathfinderCachingJob, Types::LinearAlloc::Default<1, 0>>;
+    WorkEntryArray aWorkEntries;
+    WorkEntryInUseArray aAvailableEntries;
+    PathfinderCachingJob kThisThreadJob;
+    kThisThreadJob.Initialize(&aWorkEntries, &aAvailableEntries);
+
+    const Player::List & players = Context::Globals::GetPlayerManager().GetAlive();
+    for (Player::Instance *const pkDestinationPlayer : players) {
+        if (!pkDestinationPlayer) continue;
+        const auto & cityList = pkDestinationPlayer->GetCities().GetList();
+        for (const City::Instance & kDestinationCity : cityList) {
+            const Player::CityID kDestinationCityID = kDestinationCity.GetComponentID();
+            if (kDestinationCityID != kOriginCityID) {
+                Edge * pkEdge = EditEdge(kOriginCityID, kDestinationCityID);
+                if (!pkEdge) pkEdge = AddEdge(kOriginCityID, kDestinationCityID);
+                if (!pkEdge || pkEdge->m_bHasActiveRoute.get()) continue;
+                PathfinderCachingJob::WorkEntry kEntry;
+                kEntry.m_eOriginPlayer = fromPlayer;
+                kEntry.m_kOrigin = pkOriginCity->GetLocation();
+                kEntry.m_kDestination = kDestinationCity.GetLocation();
+                kEntry.m_pkEdge = pkEdge;
+                if (uiPathFinderCount == 1) {
+                    MovementPathFinder * pkPathfinder = kTradeMovement.AcquirePathFinder();
+                    if (pkPathfinder) {
+                        kThisThreadJob.Execute(pkPathfinder, kEntry);
+                        pkPathfinder->ReleaseLock();
+                    }
+                } else {
+                    aWorkEntries.push_back(kEntry);
+                }
+            }
+        }
+    }
+
+    const uint uiWorkSize = aWorkEntries.size();
+    if (!uiWorkSize) return;
+    if (uiWorkSize == 1) {
+        MovementPathFinder * pkPathfinder = kTradeMovement.AcquirePathFinder();
+        if (pkPathfinder) {
+            if (aAvailableEntries.size()) {
+                (void)aAvailableEntries[0];
+                kThisThreadJob.Execute(0);
+                pkPathfinder->ReleaseLock();
+            }
+        }
+        return;
+    }
+
+    aAvailableEntries.resize(uiWorkSize, 0L);
+    PathfinderCachingJobVector aJobs;
+    uint uiJobCount = uiWorkSize - 1;
+    const uint uiMaximumJobCount = uiPathFinderCount - 1;
+    if (uiJobCount >= uiMaximumJobCount) uiJobCount = uiMaximumJobCount;
+    aJobs.resize(uiJobCount);
+    for (auto & kJob : aJobs) kJob.Initialize(&aWorkEntries, &aAvailableEntries);
+    for (auto & kJob : aJobs) SubmitJob(kJob, "Trade Graph Update");
+    RunJobs();
+    kThisThreadJob.Execute(0);
+    WaitForJobs();
+}
+
 // Linux XP2 RVA 0x2bfb680
 void Graph::AddRouteToCity(Player::CityID fromCity, Player::CityID toCity, const Route & tradeRoute) {
     AddRoute(Vertex(fromCity), Vertex(toCity), tradeRoute);
@@ -128,6 +354,25 @@ const PlotIndexArray * Graph::GetPathToCity(Player::CityID fromCity, Player::Cit
     return GetPath(Vertex(fromCity), Vertex(toCity));
 }
 
+// Linux XP2 RVA 0x2bfbc80
+FAutoArchive * Graph::CreateEdge(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData) {
+    Edge edge;
+    edge.GetAutoArchive().load(archiveData);
+    const Vertex originVertex = edge.m_kFromVertex.get();
+    const Vertex destinationVertex = edge.m_kToVertex.get();
+    InnerMap & innerOriginMap = m_kOriginMap[originVertex];
+    InnerMap & innerDestMap = m_kDestinationMap[destinationVertex];
+    innerOriginMap.Find(destinationVertex);
+    innerDestMap.Find(originVertex);
+    Edge * pEdge = m_kEdgeAlloc.Alloc();
+    pEdge->Assign(edge);
+    innerOriginMap.Set(destinationVertex, pEdge);
+    innerDestMap.Set(originVertex, pEdge);
+    m_kEdgeMap.Set(pEdge->GetID(), pEdge);
+    (void)archiveHeader;
+    return &pEdge->GetAutoArchive();
+}
+
 // Linux XP2 RVA 0x2bfc1d0
 const Edge * Graph::GetEdge(Player::CityID fromCity, Player::CityID toCity) const {
     return GetEdge(Vertex(fromCity), Vertex(toCity));
@@ -155,6 +400,64 @@ void Graph::Clear() {
 // Linux XP2 RVA 0x2bfbdc0
 bool Graph::DestroyEdge(FAutoArchiveHeader & destroyArchive) {
     return RemoveEdgeByID(Player::ComponentID(destroyArchive.GetID()).GetID());
+}
+
+// Linux XP2 RVA 0x2bfbec0
+void Graph::EdgeVertexesChanged(FAutoVariableBase * desyncedVariableBase) {
+    FAutoVariable<Vertex, Edge> * autoVariable = static_cast<FAutoVariable<Vertex, Edge> *>(desyncedVariableBase);
+    Player::ComponentID edgeCompID(autoVariable->GetOwnerID());
+    m_kOriginMap.clear();
+    m_kDestinationMap.clear();
+    for (auto * pEdge : m_kEdgeMap) {
+        m_kOriginMap[pEdge->m_kFromVertex.get()].Set(pEdge->m_kToVertex.get(), pEdge);
+        m_kDestinationMap[pEdge->m_kToVertex.get()].Set(pEdge->m_kFromVertex.get(), pEdge);
+    }
+
+    unsigned long globalTimestampEnable = 1;
+    unsigned long globalDisplayAssertEnable = 1;
+    char szTmp[0x117];
+    const uint uiMaxBufferSize = 0x117;
+    Platform::DateTime time;
+    Platform::GetLoggingOptions(globalTimestampEnable, globalDisplayAssertEnable);
+    if (globalTimestampEnable) {
+        Platform::LocalTimeFromEpoch(&time, Platform::GetSecondsSinceEpoch());
+        const uint uiLen = Platform::vscprintf_dargs(
+            "EdgeVertexesChanged couldn't find edge (%llu)\r\n", edgeCompID.GetBits());
+        const uint uiTimestampLength = Platform::snprintf(
+            szTmp, 0x17, "[%04d-%02d-%02d %02d:%02d:%02d]\t", time.Year,
+            time.Month, time.Day, time.Hour, time.Minute, time.Second);
+        const uint uiFullLength = uiLen + uiTimestampLength;
+        if (uiFullLength >= 0x118) {
+            const uint uiTotalLength = uiFullLength + 1;
+            const unsigned long bufferSize = uiTotalLength;
+            char * szHeapTmp = static_cast<char *>(Platform::Malloc(
+                bufferSize, "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Trade_Graph.cpp",
+                0x3e3, 3, 0));
+            char * szHeapTmp2 = static_cast<char *>(Platform::Malloc(
+                bufferSize, "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Trade_Graph.cpp",
+                0x3e3, 3, 0));
+            Platform::memset(szHeapTmp, 0, bufferSize);
+            Platform::memset(szHeapTmp2, 0, bufferSize);
+            Platform::snprintf(szHeapTmp, uiFullLength,
+                               "EdgeVertexesChanged couldn't find edge (%llu)\r\n", edgeCompID.GetBits());
+            Platform::strncat(szHeapTmp2, szTmp, uiFullLength);
+            Platform::strncat(szHeapTmp2, szHeapTmp, uiFullLength);
+            Platform::LogEvent(L"net_message_debug.log", szHeapTmp2, uiFullLength);
+            Platform::Free(szHeapTmp);
+            Platform::Free(szHeapTmp2);
+        } else {
+            char szTmp2[0x100];
+            Platform::snprintf(szTmp2, sizeof(szTmp2),
+                               "EdgeVertexesChanged couldn't find edge (%llu)\r\n", edgeCompID.GetBits());
+            Platform::strncat(szTmp, szTmp2, uiMaxBufferSize - uiTimestampLength);
+            Platform::LogEvent(L"net_message_debug.log", szTmp, uiFullLength);
+        }
+    } else {
+        const int uiLen = Platform::snprintf(
+            szTmp, uiMaxBufferSize,
+            "EdgeVertexesChanged couldn't find edge (%llu)\r\n", edgeCompID.GetBits());
+        Platform::LogEvent(L"net_message_debug.log", szTmp, static_cast<uint>(uiLen));
+    }
 }
 
 // Linux XP2 RVA 0x2bfc5f0
@@ -311,6 +614,19 @@ FixedPoint Graph::CountIncomingRoutesYield(Vertex toVertex, YieldTypes yield) co
 // Linux XP2 RVA 0x2bfc670
 void Graph::WaitForJobs() {
     m_kJobs.Wait(nullptr, 0);
+}
+
+// Linux XP2 RVA 0x2bfc610
+void Graph::SubmitJob(Platform::Job & job, const char * pszJobName) {
+    const Platform::JobListHandle jobList = m_kJobList;
+    Platform::JobSet * pkJobSet = &m_kJobs;
+    Platform::JobID jobID(pszJobName, 31);
+    Platform::JobManager::PushJobOntoList(jobList, &job, pkJobSet, jobID);
+}
+
+// Linux XP2 RVA 0x2bfc660
+void Graph::RunJobs() {
+    Platform::JobManager::SpawnList(m_kJobList);
 }
 
 // Linux XP2 RVA 0x2bfc440
