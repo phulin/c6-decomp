@@ -381,6 +381,62 @@ void Culture::DoEndTurn() {
     m_bCivicCompletedThisTurn = false;
 }
 
+// Linux XP2 RVA 0x2a71e10
+void Culture::DoCulture() {
+    if (GetPlayer().IsMajor()) SetLastTurnStaycationers(GetStaycationers());
+    m_eCivicCompletedThisTurn = GameCore::CivicTypes(-1);
+    m_bCivicCompletedThisTurn = false;
+
+    if (IsInAnarchy()
+        && GameCore::Context::Globals::GetGame()->GetCurrentGameTurn() >= m_iAnarchyEndTurn.get()) {
+        EndAnarchy();
+        GameCore::Reporting::Event::Send(
+            GameCore::Reporting::Event::Type(0x77838837u),
+            static_cast<int>(GetPlayer().GetID()));
+        m_bCivicCompletedThisTurn = true;
+        SetCurrentGovernment(m_ePostAnarchyGovernment.get());
+    }
+
+    const GameCore::FixedPoint cultureThisTurn = GetCultureYield() + m_xCulturalOverflow.get();
+    m_xCulturalOverflow = GameCore::FixedPoint(0);
+    const auto progressingCivic = GetProgressingCivic();
+    if (progressingCivic == GameCore::CivicTypes(-1)) {
+        m_bCivicCompletedThisTurn = true;
+        m_xCulturalOverflow = cultureThisTurn;
+    } else {
+        ChangeCulturalProgress(progressingCivic, cultureThisTurn);
+    }
+
+    if (GetPlayer().IsMajor()) {
+        RecordTourism();
+        ApplyTourism();
+        DistributeTourists();
+        CheckForDominance();
+        SetLastTurnTouristsTo(GetTouristsTo());
+    }
+
+    if (!m_bCivicCompletedThisTurn.get()) {
+        const auto& eras = GetPlayer().GetEras();
+        const auto currentTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
+        if (eras.HasDarkAge()
+            && GameCore::Game::Eras::Get().GetCurrentEraStartTurn() == currentTurn) {
+            m_bCivicCompletedThisTurn = true;
+        }
+        if (!m_bCivicCompletedThisTurn.get() && eras.HasGoldenAge()
+            && GameCore::Game::Eras::Get().GetCurrentEraStartTurn() == currentTurn) {
+            m_bCivicCompletedThisTurn = true;
+        }
+    }
+
+    ObsoletePolicies();
+    CheckGovernmentNotifications();
+    GameCore::Reporting::Notification::Send(
+        GetPlayer().GetID(), GameCore::Reporting::Notification::Type(0xe1d3d3acu));
+    GameCore::Reporting::Event::Send(
+        GameCore::Reporting::Event::Type(0x80f1366du),
+        static_cast<int>(GetPlayer().GetID()));
+}
+
 // Linux XP2 RVA 0x2a73c40
 int Culture::GetTurnsLeftOnCurrentCivic() const {
     const auto civic = GetProgressingCivic();
