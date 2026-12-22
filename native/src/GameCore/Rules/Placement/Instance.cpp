@@ -10,7 +10,7 @@
 #include "GameCore/Player/Religion.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Rules/Manager.hpp"
-#include "GameCore/Rules/Placement/ExpelOptions.hpp"
+#include "GameCore/Rules/Placement/ExpelOptions.inl"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/City/CManager.hpp"
 #include "GameCore/Context/Globals.hpp"

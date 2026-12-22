@@ -12,13 +12,6 @@
 
 namespace GameCore::Rules::Placement {
 
-// Linux XP2 RVA 0x2882f20
-ExpelOptions::ExpelOptions() { Clear(); }
-
-} // namespace GameCore::Rules::Placement
-
-namespace GameCore::Rules::Placement {
-
 // Linux XP2 RVA 0x2bef010
 void ExpelOptions::Clear() {
     eOnFailureAction = KEEP_ON_FAILURE;

@@ -126,7 +126,10 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
         # Map::Instance also sees ComponentID's inline bodies. Its LSDA
         # skips the constructor and GetBits at 0x2a477b4 and 0x2a477bc,
         # then resumes cleanup coverage for FAutoArchive::SetID.
-        if (source.resolve() in (ROOT / "native/src/GameCore/Map/Instance.cpp",
+        # ExpelOptions is inline. At 0x2882f20 the XP2 LSDA starts
+        # cleanup at +0x29 (Clear), after both ComponentID constructors.
+        if (source.resolve() in (ROOT / "native/src/GameCore/City/Placement.cpp",
+                                 ROOT / "native/src/GameCore/Map/Instance.cpp",
                                  ROOT / "native/src/GameCore/Messages/CityCommand.cpp",
                                  ROOT / "native/src/GameCore/ObjectPairing/Manager.cpp")
                 and "GameCore/Player/ComponentID.cpp" not in includes):

@@ -40,7 +40,7 @@
 #include "GameCore/Rules/Cities/Instance.hpp"
 #include "GameCore/Rules/Improvements/Functions.hpp"
 #include "GameCore/Rules/Improvements/Instance.hpp"
-#include "GameCore/Rules/Placement/ExpelOptions.hpp"
+#include "GameCore/Rules/Placement/ExpelOptions.inl"
 #include "GameCore/Rules/Placement/Functions.hpp"
 #include "GameCore/Rules/Placement/Instance.hpp"
 #include "GameCore/Types/Functions.hpp"
