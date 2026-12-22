@@ -7,29 +7,63 @@
 
 namespace ASL::StdLib::Sort {
 
-// XP2's heap fallback selects the right child when both compare equal.
-template<class Iterator, class Compare>
-void adjustHeap(Iterator rows, std::size_t start, std::size_t end, Compare less) {
-    auto pos = start;
-    const auto saved = rows[pos];
-    while (pos < end / 2) {
-        auto child = 2 * pos + 1;
-        if (child + 1 < end && !less(rows[child + 1], rows[child])) ++child;
-        rows[pos] = rows[child];
-        pos = child;
+// Linux XP2 RVA 0x2053060
+template<class Iterator>
+typename std::iterator_traits<Iterator>::difference_type* _Dist_type(Iterator) {
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2053070
+template<class Iterator>
+typename std::iterator_traits<Iterator>::value_type* _Val_type(Iterator) {
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2cef570
+template<class Iterator, class Difference, class Value, class Compare>
+void _Push_heap(Iterator first, Difference hole, Difference top, Value value, Compare less) {
+    for (auto parent = (hole - 1) / 2; hole > top && less(first[parent], value);
+         parent = (hole - 1) / 2) {
+        first[hole] = first[parent];
+        hole = parent;
     }
-    while (pos > start && less(rows[(pos - 1) / 2], saved)) {
-        rows[pos] = rows[(pos - 1) / 2];
-        pos = (pos - 1) / 2;
+    first[hole] = value;
+}
+
+// Linux XP2 RVA 0x2cef4c0
+template<class Iterator, class Difference, class Value, class Compare>
+void _Adjust_heap(Iterator first, Difference hole, Difference count, Value value, Compare less) {
+    const auto top = hole;
+    auto child = 2 * hole + 2;
+    while (child < count) {
+        // XP2 promotes the right child when keys compare equal.
+        if (less(first[child], first[child - 1])) --child;
+        first[hole] = first[child];
+        hole = child;
+        child = 2 * hole + 2;
     }
-    rows[pos] = saved;
+    if (child == count) {
+        first[hole] = first[count - 1];
+        hole = count - 1;
+    }
+    _Push_heap(first, hole, top, value, less);
+}
+
+// Linux XP2 RVA 0x2cef460
+template<class Iterator, class Difference, class Value, class Compare>
+void _Make_heap(Iterator first, Iterator last, Compare less, Difference*, Value*) {
+    const Difference count = last - first;
+    for (Difference hole = count / 2; hole > 0;) {
+        --hole;
+        _Adjust_heap(first, hole, count, Value(first[hole]), less);
+    }
 }
 
 // Linux XP2 RVA 0x2cef230
 template<class Iterator, class Compare>
 void make_heap(Iterator first, Iterator last, Compare less) {
-    const auto n = static_cast<std::size_t>(last - first);
-    for (auto i = n / 2; i > 0; --i) adjustHeap(first, i - 1, n, less);
+    if (last - first > 1)
+        _Make_heap(first, last, less, _Dist_type(first), _Val_type(first));
 }
 
 // Linux XP2 RVA 0x245e310
@@ -38,13 +72,36 @@ void make_heap(Iterator first, Iterator last) {
     Sort::make_heap(first, last, std::less<>{});
 }
 
+// Linux XP2 RVA 0x2cef6a0
+template<class Iterator, class Difference, class Value, class Compare>
+void _Pop_heap(Iterator first, Iterator last, Iterator result, Value value, Compare less, Difference*) {
+    *result = *first;
+    _Adjust_heap(first, Difference(0), Difference(last - first), value, less);
+}
+
+// Linux XP2 RVA 0x2cef670
+template<class Iterator, class Value, class Compare>
+void _Pop_heap_0(Iterator first, Iterator last, Compare less, Value*) {
+    --last;
+    _Pop_heap(first, last, last, Value(*last), less, _Dist_type(first));
+}
+
+// Linux XP2 RVA 0x2cef630
+template<class Iterator, class Compare>
+void pop_heap(Iterator first, Iterator last, Compare less) {
+    if (last - first > 1) _Pop_heap_0(first, last, less, _Val_type(first));
+}
+
+// Linux XP2 RVA 0x2cef5e0
+template<class Iterator, class Compare>
+void _Sort_heap(Iterator first, Iterator last, Compare less) {
+    for (; last - first > 1; --last) Sort::pop_heap(first, last, less);
+}
+
 // Linux XP2 RVA 0x2cef270
 template<class Iterator, class Compare>
 void sort_heap(Iterator first, Iterator last, Compare less) {
-    while (last - first > 1) {
-        std::iter_swap(first, --last);
-        adjustHeap(first, 0, static_cast<std::size_t>(last - first), less);
-    }
+    _Sort_heap(first, last, less);
 }
 
 // Linux XP2 RVA 0x245e360
@@ -56,9 +113,21 @@ void sort_heap(Iterator first, Iterator last) {
 // Linux XP2 RVA 0x2cef280
 template<class Iterator, class Compare>
 void _Insertion_sort(Iterator first, Iterator last, Compare less) {
-    for (auto i = first + 1; i != last; ++i)
-        for (auto j = i; j != first && less(*j, *(j - 1)); --j)
-            std::iter_swap(j, j - 1);
+    if (first == last) return;
+    for (auto current = first; ++current != last;) {
+        if (less(*current, *first)) {
+            auto next = current;
+            std::rotate(first, current, ++next);
+        } else {
+            auto position = current;
+            for (auto previous = current; less(*current, *--previous);)
+                position = previous;
+            if (position != current) {
+                auto next = current;
+                std::rotate(position, current, ++next);
+            }
+        }
+    }
 }
 
 // Linux XP2 RVA 0x245e370
@@ -67,52 +136,63 @@ void _Insertion_sort(Iterator first, Iterator last) {
     Sort::_Insertion_sort(first, last, std::less<>{});
 }
 
+// Linux XP2 RVA 0x2cef3f0
+template<class Iterator, class Compare>
+void _Med3(Iterator first, Iterator mid, Iterator last, Compare less) {
+    if (less(*mid, *first)) std::iter_swap(mid, first);
+    if (less(*last, *mid)) std::iter_swap(last, mid);
+    if (less(*mid, *first)) std::iter_swap(mid, first);
+}
+
+// Linux XP2 RVA 0x2cef350
+template<class Iterator, class Compare>
+void _Median(Iterator first, Iterator mid, Iterator last, Compare less) {
+    if (last - first > 40) {
+        const auto step = (last - first + 1) / 8;
+        _Med3(first, first + step, first + 2 * step, less);
+        _Med3(mid - step, mid, mid + step, less);
+        _Med3(last - 2 * step, last - step, last, less);
+        _Med3(first + step, mid, last - step, less);
+    } else {
+        _Med3(first, mid, last, less);
+    }
+}
+
 // Linux XP2 RVA 0x2cef010
 template<class Iterator, class Compare>
-std::pair<Iterator, Iterator> _Unguarded_partition(Iterator rows, Iterator last, Compare less) {
-    const auto n = static_cast<std::size_t>(last - rows);
-    const auto median = [&](std::size_t a, std::size_t b, std::size_t c) {
-        if (less(rows[b], rows[a])) std::swap(rows[a], rows[b]);
-        if (less(rows[c], rows[b])) std::swap(rows[b], rows[c]);
-        if (less(rows[b], rows[a])) std::swap(rows[a], rows[b]);
-    };
-    const auto mid = n / 2;
-    if (n > 41) {
-        const auto step = n / 8;
-        median(0, step, 2 * step);
-        median(mid - step, mid, mid + step);
-        median(n - 1 - 2 * step, n - 1 - step, n - 1);
-        median(step, mid, n - 1 - step);
-    } else {
-        median(0, mid, n - 1);
-    }
+std::pair<Iterator, Iterator> _Unguarded_partition(Iterator first, Iterator last, Compare less) {
+    auto lo = first + (last - first) / 2;
+    auto hi = lo + 1;
+    _Median(first, lo, last - 1, less);
 
-    // Grow a block of pivot ties [lo, hi) while scanning outwards.
-    const auto pivot = rows[mid];
-    auto lo = mid, hi = mid + 1;
-    auto left = lo, right = hi;
+    // Keep the pivot and its ties in [lo, hi) as the scans move outward.
+    while (first < lo && !less(*(lo - 1), *lo) && !less(*lo, *(lo - 1))) --lo;
+    while (hi < last && !less(*hi, *lo) && !less(*lo, *hi)) ++hi;
+    auto left = lo;
+    auto right = hi;
     for (;;) {
-        while (right < n && !less(rows[right], pivot)) {
-            if (!less(pivot, rows[right])) std::swap(rows[hi++], rows[right]);
-            ++right;
+        for (; right < last; ++right) {
+            if (less(*lo, *right)) continue;
+            if (less(*right, *lo)) break;
+            std::iter_swap(hi++, right);
         }
-        while (left > 0 && !less(pivot, rows[left - 1])) {
-            --left;
-            if (!less(rows[left], pivot)) std::swap(rows[--lo], rows[left]);
+        for (; first < left; --left) {
+            if (less(*(left - 1), *lo)) continue;
+            if (less(*lo, *(left - 1))) break;
+            std::iter_swap(--lo, left - 1);
         }
-        if (left == 0 && right == n) break;
-        if (left == 0) {
-            if (right != hi) std::swap(rows[lo], rows[hi]);
+        if (first == left && right == last) return {lo, hi};
+        if (first == left) {
+            if (right != hi) std::iter_swap(lo, hi);
             ++hi;
-            std::swap(rows[lo++], rows[right++]);
-        } else if (right == n) {
-            std::swap(rows[--left], rows[--lo]);
-            std::swap(rows[lo], rows[--hi]);
+            std::iter_swap(lo++, right++);
+        } else if (right == last) {
+            if (--left != --lo) std::iter_swap(left, lo);
+            std::iter_swap(lo, --hi);
         } else {
-            std::swap(rows[--left], rows[right++]);
+            std::iter_swap(right++, --left);
         }
     }
-    return {rows + lo, rows + hi};
 }
 
 // Linux XP2 RVA 0x245e0b0
