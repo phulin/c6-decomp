@@ -92,7 +92,7 @@ struct Engine : Interfaces::IEngineUtility1 {
     bool IsGameCoreThread() override { std::abort(); }
     bool IsGameCoreExecuting() override { std::abort(); }
     bool IsAppThread() override { std::abort(); }
-    void RequestTurnUnready(PlayerTypes, Events::TurnRequest::RequestSubTypes) override { std::abort(); }
+    bool RequestTurnUnready(PlayerTypes, Events::TurnRequest::RequestSubTypes) override { std::abort(); }
     int SendMessage(unsigned int) override { std::abort(); }
     int SendMessage(Serialization::MemoryOStream&) override { std::abort(); }
     int SendMessageToLocal(unsigned int) override { std::abort(); }

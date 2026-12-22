@@ -45,7 +45,7 @@ public:
     virtual bool IsGameCoreThread() = 0;
     virtual bool IsGameCoreExecuting() = 0;
     virtual bool IsAppThread() = 0;
-    virtual void RequestTurnUnready(PlayerTypes, Events::TurnRequest::RequestSubTypes) = 0;
+    virtual bool RequestTurnUnready(PlayerTypes, Events::TurnRequest::RequestSubTypes) = 0;
     virtual int SendMessage(unsigned int) = 0;
     virtual int SendMessage(Serialization::MemoryOStream&) = 0;
     virtual int SendMessageToLocal(unsigned int) = 0;
