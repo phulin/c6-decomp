@@ -30766,6 +30766,8 @@ rva	output	evidence	linkage
 0x2cc9890	src/GameCore/Map/Plot/Instance.cpp	native	_ZNK8GameCore3Map4Plot8Instance14GetComponentIDEv
 0x2cc9c40	src/GameCore/Cache/Map/Plot/Instance.cpp	native	_ZNK8GameCore5Cache3Map4Plot8Instance12IsChokepointEv
 0x2cc9d30	src/GameCore/Map/Plot/Instance.cpp	native	_ZNK8GameCore3Map4Plot8Instance4IsAtEii
+0x2cc9e30	src/GameCore/Lua/IMapPlot.cpp	included	_ZNK8GameCore3Map4Plot8Instance12IsOpenGroundEv
+0x2cc9e70	src/GameCore/Lua/IMapPlot.cpp	included	_ZNK8GameCore3Map4Plot8Instance13IsRoughGroundEv
 0x2cc9eb0	src/GameCore/Map/Plot/Instance.cpp	native	_ZNK8GameCore3Map4Plot8Instance14IsStartingPlotEv
 0x2cca200	src/GameCore/Lua/IMapPlotUnitList.cpp	native	_ZN8GameCore3Lua16IMapPlotUnitList11PushMethodsEP9lua_Statei
 0x2cca480	src/GameCore/Lua/IMapPlotUnitList.cpp	source	_ZN8GameCore3Lua16IMapPlotUnitList21HandleMissingInstanceEP9lua_State

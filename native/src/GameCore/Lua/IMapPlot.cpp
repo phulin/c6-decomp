@@ -6,7 +6,7 @@
 #include "GameCore/Definition/Resource.hpp"
 #include "GameCore/Lua/IMapArea.hpp"
 #include "GameCore/Lua/IMapFeature.hpp"
-#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.inl"
 #include "GameCore/Map/Route/Builder.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Stats.hpp"

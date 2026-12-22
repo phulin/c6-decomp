@@ -742,16 +742,6 @@ void Plot::Instance::SetAppeal(int iAppeal) {
     m_kVariants.m_iPlotAppeal = iAppeal;
 }
 
-// Linux XP2 RVA 0x2cc9e30
-bool Plot::Instance::IsOpenGround() const {
-    return !IsHills() && !IsMountain() && !IsCanyon() && !m_kConstants.m_bRoughFeature;
-}
-
-// Linux XP2 RVA 0x2cc9e70
-bool Plot::Instance::IsRoughGround() const {
-    return IsHills() || IsMountain() || IsCanyon() || m_kConstants.m_bRoughFeature;
-}
-
 // Linux XP2 RVA 0x2bc9c00
 bool Plot::Instance::IsCanyon() const {
     return false;
