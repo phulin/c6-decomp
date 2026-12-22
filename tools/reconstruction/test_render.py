@@ -52,6 +52,10 @@ class RenderTest(unittest.TestCase):
         self.assertIn("friend class GameCore::Player::TurnManager;",
                       self.draw(record("GameCore::City::Commands::Destroy")))
 
+    def test_unit_initializer_keeps_virtual_base_overload(self):
+        self.assertIn("using CInstance::Initialize;",
+                      self.draw(record("GameCore::Unit::Instance")))
+
     def test_city_rules_precreate_canal_connections(self):
         self.assertIn("friend class GameCore::Rules::Cities::Instance;",
                       self.draw(record("GameCore::City::BuildQueue")))

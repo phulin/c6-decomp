@@ -1,3 +1,4 @@
+#include "GameCore/ParentPtr.inl"
 #include "fastdelegate/FastDelegate1.inl"
 #include "FixedPointT.inl"
 #include "Types/Vector.inl"
@@ -407,9 +408,7 @@ void Instance::Reset() {
     m_kTrade.edit().Reset();
     m_kHero.edit().Reset();
     m_kOperationsDisabled.edit().Reset(false);
-    const auto& operationDefinitions = Definitions::GetUnitOperation_XP2Definitions();
-    for (auto it = operationDefinitions.begin(); it != operationDefinitions.end(); ++it) {
-        const auto* kDef = *it;
+    for (const auto* kDef : Definitions::GetUnitOperation_XP2Definitions()) {
         const int eOperation = static_cast<int>(Definitions::GetUnitOperationDefinitions().FindIndex(kDef->GetOperationTypeHash()));
         if (eOperation < 0 || !m_kOperationsDisabled.get().IsValidIndex(eOperation)) continue;
         m_kOperationsDisabled.edit()[eOperation] = kDef->IsIsDisabled();
@@ -418,40 +417,41 @@ void Instance::Reset() {
 
 // Linux XP2 RVA 0x2c26ab0
 bool Instance::Initialize(const GameCore::Unit::InitializationParameters& kParams, bool bScratch) {
-    m_formationID = INVALID_ID;
-    m_eMilitaryFormation = static_cast<GameCore::MilitaryFormationTypes>(-1);
-    CInstance::Initialize(static_cast<GameCore::UnitTypes>(kParams.m_eUnitTypeHash));
-    const GameCore::Definition::Unit*const unitReference = GetDefinition();
-    m_eAIType = AI::UnitProduction::DefaultUnitAi(GetType());
-    if (unitReference && unitReference->GetCombat() > 0) {
-        m_eMilitaryFormation = static_cast<GameCore::MilitaryFormationTypes>(0);
+    m_aiController = ~0u;
+    m_eMilitaryFormation = MilitaryFormationTypes::NO_MILITARY_FORMATION;
+    Initialize(static_cast<UnitTypes>(kParams.m_eUnitTypeHash));
+    const auto* unitReference = GetDefinition();
+    if (unitReference) {
+        m_eAIType = AI::UnitProduction::DefaultUnitAi(m_eTypeIndex.get());
+        if (unitReference->GetCombat() > 0)
+            m_eMilitaryFormation = MilitaryFormationTypes::STANDARD_MILITARY_FORMATION;
     }
-    m_iOperationTimer = 0;
-    m_xMovesRemaining = GameCore::FixedPoint(0);
-    m_iAttacksRemaining = 0;
     m_iDamage = 0;
+    m_xMovesRemaining = FixedPoint(0);
+    m_iAttacksRemaining = 0;
+    m_iOperationTimer = 0;
     m_iFortifyTurns = 0;
-    m_iEraStrengthModifier = 0;
+    m_iUpgradeDiscount = 0;
     m_bAttackAfterMoving = false;
     m_iMoveAfterAttacking = 0;
-    m_bIgnoreTerrainCost = false;
-    m_bIgnoreZOC = false;
-    m_bExertZOC = false;
-    m_bCanSeeThroughFeatures = false;
-    m_bCanSeeThroughTerrain = false;
     m_bNeedsMovementCompletion = false;
     m_bEligibleToHeal = false;
     m_bHasHiddenVisibility = false;
     m_bHiddenVisibilityForfeited = false;
     m_bNeedsAttention = false;
     m_bIgnoreResourceMaintenance = false;
+    m_bIgnoreTerrainCost = false;
+    m_bIgnoreZOC = false;
+    m_bExertZOC = false;
+    m_bCanSeeThroughFeatures = false;
+    m_bCanSeeThroughTerrain = false;
     m_aiPlanner = nullptr;
-    m_iUpgradeDiscount = -1;
-    m_eBarbarianPlayerTarget = static_cast<GameCore::PlayerTypes>(-1);
-    m_iBarbarianTribeIndex = 0;
+    m_iBarbarianTribeIndex = -1;
+    m_eBarbarianPlayerTarget = PlayerTypes::NO_PLAYER;
+    m_iAirSlotModifier = 0;
     m_bDominantConquer = false;
     m_bIsLevied = kParams.m_StartsLevied;
-    m_iAirSlotModifier = 0;
+    m_iEraStrengthModifier = 0;
     m_kHealthModifiers.edit().Reset();
     m_kHealthReligionModifiers.edit().Reset();
     m_kCombatModifers.edit().Reset();
@@ -461,45 +461,41 @@ bool Instance::Initialize(const GameCore::Unit::InitializationParameters& kParam
     m_iAttacksRemaining = GetMaxNumAttacks();
     SetCanAttackAfterMoving(true);
     Reset();
-    if (unitReference) {
-        m_kSightModifiers.edit().SetSightRange(unitReference->GetBaseSightRange());
-        m_kAttackRangeModifiers.edit().m_iAttackRange = unitReference->GetRange();
-        m_xMovesRemaining = GameCore::FixedPoint(GetMaxMoves());
-        m_iBuildCharges = unitReference->GetBuildCharges();
-        m_iParkCharges = unitReference->GetParkCharges();
-        m_iDisasterCharges.edit() = unitReference->GetDisasterCharges();
-    } else {
-        m_kSightModifiers.edit().SetSightRange(3);
-        m_xMovesRemaining = GameCore::FixedPoint(2);
+    auto& sight = m_kSightModifiers.edit();
+    if (!unitReference) {
+        sight.SetSightRange(3);
+        m_xMovesRemaining = FixedPoint(2);
+        return true;
     }
+    sight.SetSightRange(unitReference->GetBaseSightRange());
+    m_kAttackRangeModifiers.edit().m_iAttackRange = unitReference->GetRange();
+    m_xMovesRemaining = FixedPoint(GetMaxMoves());
+    m_iBuildCharges = unitReference->GetBuildCharges();
+    m_iParkCharges = unitReference->GetParkCharges();
+    m_iDisasterCharges.edit() = unitReference->GetDisasterCharges();
     m_kReligion.edit().Initialize(this);
     m_kRockBand.edit().Initialize(this);
     m_kHero.edit().Initialize(this);
-    if (unitReference && unitReference->IsExtractsArtifacts()) m_kArchaeology.edit().Initialize(this);
-    if (unitReference && unitReference->IsSpy()) m_kEspionage.edit().Initialize(this);
-    if (unitReference) m_bExertZOC = unitReference->IsZoneOfControl();
-    if (unitReference) {
-        const auto* unitModeReference = Definitions::GetUnit_MODEDefinitions().Find(unitReference->GetTypeHash());
-        if (unitModeReference) m_iActionCharges = unitModeReference->GetActionCharges();
-    }
-    SetInvalidTerrain(static_cast<GameCore::TerrainTypes>(16));
+    if (unitReference->IsExtractsArtifacts()) m_kArchaeology.edit().Initialize(this);
+    if (unitReference->IsSpy()) m_kEspionage.edit().Initialize(this);
+    m_bExertZOC = unitReference->IsZoneOfControl();
+    const auto* mode = Definitions::GetUnit_MODEDefinitions().Find(unitReference->GetTypeHash());
+    if (mode) m_iActionCharges = mode->GetActionCharges();
+    SetInvalidTerrain(static_cast<TerrainTypes>(16));
     AddInitialAbilities();
-    Context::Globals::GetPlayer(m_eOwner.get()).EditUnits().AssignBasePromotions(this);
-    if (unitReference && unitReference->GetInitialLevel() >= 2 && !bScratch) {
+    Context::Globals::EditPlayer(m_eOwner.get()).EditUnits().AssignBasePromotions(this);
+    if (unitReference->GetInitialLevel() >= 2 && !bScratch) {
         const int iNeededExperience = GetExperience().GetExperienceForNextLevel();
         EditExperience().ChangeExperience(iNeededExperience);
     }
-    if (unitReference) {
-        const auto& heroClasses = Definitions::GetHeroClassDefinitions();
-        for (auto it = heroClasses.begin(); it != heroClasses.end(); ++it) {
-            const auto* pkHeroInfo = *it;
-            if (pkHeroInfo && pkHeroInfo->GetUnitTypeHash() == unitReference->GetTypeHash()) {
-                EditHero().Set(static_cast<GameCore::HeroClassTypes>(pkHeroInfo->GetCollectionIndex()));
-                break;
-            }
+    for (const auto* hero : Definitions::GetHeroClassDefinitions()) {
+        if (hero->GetUnitTypeHash() == unitReference->GetTypeHash()) {
+            const auto heroClass = static_cast<HeroClassTypes>(hero->GetCollectionIndex());
+            EditHero().Set(heroClass);
+            break;
         }
     }
-    const int iInitLifespan = ::GameCore::Rules::Units::Shared::Instance::GetUnitBaseLifespan(GetType());
+    const int iInitLifespan = ::GameCore::Rules::Units::Shared::Instance::GetUnitBaseLifespan(m_eTypeIndex.get());
     if (iInitLifespan > 0) EditDynamicProperties().SetVariant(0xb16c65f9u, iInitLifespan);
     return true;
 }
@@ -738,15 +734,15 @@ bool Instance::HasAttacked() const {
 
 // Linux XP2 RVA 0x2c27d40
 void Instance::FinishMoves() {
-    const GameCore::FixedPoint xZero(0);
-    if (m_xMovesRemaining == xZero) return;
-    auto* pkFormation = EditFormation();
-    if (!pkFormation) return;
-    m_xMovesRemaining = xZero;
-    m_bNeedsAttention = false;
-    Reporting::Event::Send(Reporting::Event::Type(0xc50d66d6u), GetComponentID(), m_xMovesRemaining.get());
-    Reporting::Event::Send(Reporting::Event::Type(0xe992f3cdu), GetComponentID());
-    pkFormation->SyncMovesRemaining();
+    if (m_xMovesRemaining.get() != FixedPoint(0)) {
+        if (auto* formation = EditFormation()) {
+            m_xMovesRemaining = FixedPoint(0);
+            m_bNeedsAttention = false;
+            Reporting::Event::Send(Reporting::Event::Type(0xc50d66d6u), GetComponentID(), m_xMovesRemaining.get());
+            Reporting::Event::Send(Reporting::Event::Type(0xe992f3cdu), GetComponentID());
+            formation->SyncMovesRemaining();
+        }
+    }
 }
 
 // Linux XP2 RVA 0x2c27ba0

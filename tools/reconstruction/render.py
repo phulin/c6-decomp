@@ -323,6 +323,12 @@ def _render(record, records, problems, parents, anonymous):
                              witness="0x2bf99c0, 0x2bfa860"))
         for method in ("begin", "end", "Clear"):
             lines.append(f"    using ::Types::HashTable_Base<VALUE_T>::{method};")
+    if owner == "GameCore::Unit::Instance":
+        # The two-argument initializer calls the one-argument overload
+        # virtually at +0x20. A qualified base call would skip dispatch.
+        problems.append(dict(name=owner, reason="inferred base Initialize overload",
+                             witness="0x2c26b09"))
+        lines.append("    using CInstance::Initialize;")
     # DWARF preserves access levels but omits the friendship that lets
     # these callers use their collaborators' nonpublic members.
     friends = {
