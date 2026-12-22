@@ -357,6 +357,7 @@ def _render(record, records, problems, parents, anonymous):
             ("Instance", "0x2bbb780, 0x2bc54a0"),
             ("GameCore::Cache::Map::Player::Visibility::Instance", "0x27f4b68")],
         "GameCore::Player::Culture": [("GameCore::Cache::Player::Culture", "0x27ca1f0")],
+        "GameCore::Game::Instance": [("Processor", "0x2a0c192, 0x2a0c3f7")],
         "GameCore::Game::Eras": [("GameCore::Cache::Game::Eras", "0x274a250, 0x274a2b0")],
         "GameCore::City::CulturalIdentity": [("GameCore::Cache::City::CulturalIdentity", "0x271225b"),
                                              ("Manager", "0x28ba86b, 0x28ba87a")],
