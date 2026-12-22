@@ -14,4 +14,15 @@ OStream& operator<<(OStream& stream, const GameCore::Game::Techs& value) {
     return stream;
 }
 
+// Linux XP2 RVA 0x2a2c200
+IStream& operator>>(IStream& stream, GameCore::Game::Techs& value) {
+    int version;
+    stream >> version;
+    value.ClearTechs();
+    stream >> value.m_vTechNodes.edit();
+    stream >> value.m_vActiveTechs.edit();
+    value.ValidateTechs();
+    return stream;
+}
+
 } // namespace Serialization

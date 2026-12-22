@@ -137,4 +137,16 @@ IStream& operator>>(IStream& stream, GameCore::Player::BuildingFavor& value) {
     return stream;
 }
 
+// Linux XP2 RVA 0x2a6e030
+IStream& operator>>(IStream& stream, GameCore::Player::CultureBombTrigger& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_eBuilding;
+    stream >> value.m_eDistrict;
+    stream >> value.m_eImprovement;
+    value.m_bCapturesOwnedTerritory = true;
+    if (version >= 44) stream >> value.m_bCapturesOwnedTerritory;
+    return stream;
+}
+
 } // namespace Serialization

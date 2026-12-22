@@ -14,4 +14,14 @@ OStream& operator<<(OStream& stream, const GameCore::Unit::Trade& value) {
     return stream;
 }
 
+// Linux XP2 RVA 0x2c48550
+IStream& operator>>(IStream& stream, GameCore::Unit::Trade& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_kOriginTradeCity;
+    stream >> value.m_kDestinationTradeCity;
+    if (version >= 2) stream >> value.m_vDomainPlunderImmunities;
+    return stream;
+}
+
 } // namespace Serialization

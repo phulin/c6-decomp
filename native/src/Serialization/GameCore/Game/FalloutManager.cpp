@@ -35,4 +35,13 @@ IStream& operator>>(IStream& stream, GameCore::Game::Fallout::NuclearReactors& v
     return stream;
 }
 
+// Linux XP2 RVA 0x29a8030
+IStream& operator>>(IStream& stream, GameCore::Game::Fallout::Instance& value) {
+    int version;
+    stream >> version;
+    stream >> value.iTurnsRemaining;
+    if (version >= 2) stream >> value.bPreventWork;
+    return stream;
+}
+
 } // namespace Serialization
