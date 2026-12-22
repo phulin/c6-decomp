@@ -20,8 +20,11 @@ Queue<T, N>::Queue() = default;
 // Linux XP2 template Queue.QueueRange
 template<class T, int N>
 Queue<T, N>::Queue(const T* array, uint count) {
-    if (!array) return;
-    for (uint i = 0; i < count; ++i) m_kNodes.push_back(array[i]);
+    if (array && count) {
+        do {
+            m_kNodes.push_back(*array++);
+        } while (--count);
+    }
 }
 
 // Linux XP2 template Queue.GetSize
@@ -30,7 +33,7 @@ uint Queue<T, N>::GetSize() const { return m_kNodes.size(); }
 
 // Linux XP2 template Queue.IsEmpty
 template<class T, int N>
-bool Queue<T, N>::IsEmpty() const { return m_kNodes.empty(); }
+bool Queue<T, N>::IsEmpty() const { return m_kNodes.size() == 0; }
 
 // Linux XP2 template Queue.GetAt
 template<class T, int N>
@@ -56,7 +59,10 @@ typename Queue<T, N>::NodeArrayIterator Queue<T, N>::End() const { return m_kNod
 // Linux XP2 template Queue.Find
 template<class T, int N>
 typename Queue<T, N>::NodeArrayIterator Queue<T, N>::Find(const T& cmp) const {
-    return std::find(m_kNodes.begin(), m_kNodes.end(), cmp);
+    auto it = m_kNodes.begin();
+    for (; it != m_kNodes.end(); ++it)
+        if (*it == cmp) break;
+    return it;
 }
 
 // Linux XP2 template Queue.Contains
@@ -66,7 +72,7 @@ bool Queue<T, N>::Contains(const T& cmp) const { return Find(cmp) != m_kNodes.en
 // Linux XP2 template Queue.operator!=
 template<class T, int N>
 bool Queue<T, N>::operator!=(const Queue<T, 4>& rhs) const {
-    if constexpr (N == 4) if (this == &rhs) return false;
+    if constexpr (N == 4) if (&rhs == this) return false;
     if (GetSize() != rhs.GetSize()) return true;
     for (uint i = 0; i < GetSize(); ++i)
         if (*GetAt(i) != *rhs.GetAt(i)) return true;
@@ -81,16 +87,19 @@ void Queue<T, N>::Clear() { m_kNodes.clear(); }
 template<class T, int N>
 void Queue<T, N>::PopFront() {
     const auto n = m_kNodes.size();
-    if (n < 2) return m_kNodes.clear();
-    for (uint i = 1; i < n; ++i) m_kNodes[i - 1] = std::move(m_kNodes[i]);
-    m_kNodes.pop_back();
+    if (n > 1) {
+        for (uint i = 0; i < n - 1; ++i) m_kNodes[i] = std::move(m_kNodes[i + 1]);
+        m_kNodes.pop_back();
+    } else {
+        m_kNodes.clear();
+    }
 }
 
 // Linux XP2 template Queue.PopBack
 template<class T, int N>
 void Queue<T, N>::PopBack() {
-    if (m_kNodes.size() < 2) m_kNodes.clear();
-    else m_kNodes.pop_back();
+    if (m_kNodes.size() > 1) m_kNodes.pop_back();
+    else m_kNodes.clear();
 }
 
 // Linux XP2 template Queue.PushBack
@@ -113,34 +122,44 @@ void Queue<T, N>::PushFront(const T& node) {
 // Linux XP2 template Queue.PushBackRange
 template<class T, int N>
 void Queue<T, N>::PushBack(const Queue<T, 4>& other) {
-    const auto count = other.GetSize();
+    const auto count = other.m_kNodes.size();
     if (!count) return;
-    const auto n = m_kNodes.size();
+    auto n = m_kNodes.size();
     m_kNodes.resize(n + count);
-    for (uint i = 0; i < count; ++i) m_kNodes[n + i] = other.Begin()[i];
+    for (auto it = other.m_kNodes.begin(); it != other.m_kNodes.end(); ++it)
+        m_kNodes[n++] = *it;
 }
 
 // Linux XP2 template Queue.PushFrontRange
 template<class T, int N>
 void Queue<T, N>::PushFront(const Queue<T, 4>& other) {
-    const auto count = other.GetSize();
+    const auto count = other.m_kNodes.size();
     if (!count) return;
     const auto n = m_kNodes.size();
-    m_kNodes.resize(n + count);
-    for (uint i = n; i; --i) m_kNodes[i + count - 1] = std::move(m_kNodes[i - 1]);
-    for (uint i = 0; i < count; ++i) m_kNodes[i] = other.Begin()[i];
+    if (n) {
+        m_kNodes.resize(count + n);
+        for (uint i = n; i-- > 0; )
+            m_kNodes[count + i] = std::move(m_kNodes[i]);
+    } else {
+        m_kNodes.resize(count);
+    }
+    uint index = 0;
+    for (auto it = other.m_kNodes.begin(); it != other.m_kNodes.end(); ++it)
+        m_kNodes[index++] = *it;
 }
 
 // Linux XP2 template Queue.InsertAt
 template<class T, int N>
 void Queue<T, N>::InsertAt(uint index, const T& node) {
     const auto n = m_kNodes.size();
-    if (index >= n) {
+    if (!n || index >= n) {
         m_kNodes.push_back(node);
         return;
     }
     m_kNodes.push_back();
-    for (uint i = n; i > index; --i) m_kNodes[i] = std::move(m_kNodes[i - 1]);
+    const uint count = n - index;
+    for (uint i = count; i; --i)
+        m_kNodes[index + i] = std::move(m_kNodes[index + i - 1]);
     m_kNodes[index] = node;
 }
 
@@ -150,15 +169,24 @@ void Queue<T, N>::RemoveAt(uint index) {
     const auto n = m_kNodes.size();
     if (!n) return;
     // Even an out-of-bounds index falls through to the final pop.
-    for (uint i = index; i < n - 1; ++i) m_kNodes[i] = std::move(m_kNodes[i + 1]);
+    if (index < n && n > 1) {
+        const uint count = n - index - 1;
+        for (uint i = count; i; --i)
+            m_kNodes[n - 1 - i] = std::move(m_kNodes[n - 1 - i + 1]);
+    }
     m_kNodes.pop_back();
 }
 
 // Linux XP2 RVA 0x2da3170
 template<class T, int N>
 void Queue<T, N>::Remove(const T* node) {
-    for (uint i = 0; i < m_kNodes.size(); ++i)
-        if (&m_kNodes[i] == node) return RemoveAt(i);
+    const auto count = m_kNodes.size();
+    for (uint i = 0; i < count; ++i) {
+        if (&m_kNodes[i] != node) continue;
+        for (; i < count - 1; ++i) m_kNodes[i] = std::move(m_kNodes[i + 1]);
+        m_kNodes.pop_back();
+        break;
+    }
 }
 
 // Linux XP2 RVA 0x2a80560
@@ -177,7 +205,7 @@ void Queue<T, N>::RemoveByValue(const T& value) {
 // Linux XP2 RVA 0x2b8e530
 template<class T, int N>
 void Queue<T, N>::Remove(const Queue<T, 4>& other) {
-    for (auto src = other.Begin(); src != other.End(); ++src)
+    for (auto src = other.m_kNodes.begin(); src != other.m_kNodes.end(); ++src)
         for (auto it = m_kNodes.begin(); it != m_kNodes.end(); )
             it = *it == *src ? m_kNodes.erase(it) : it + 1;
 }
@@ -185,7 +213,8 @@ void Queue<T, N>::Remove(const Queue<T, 4>& other) {
 // Linux XP2 template Queue.Swap
 template<class T, int N>
 bool Queue<T, N>::Swap(uint from, uint to) {
-    if (from == to || from >= GetSize() || to >= GetSize()) return false;
+    const uint size = m_kNodes.size();
+    if (from >= size || from == to || to >= size) return false;
     T tmp;
     tmp = std::move(m_kNodes[from]);
     m_kNodes[from] = std::move(m_kNodes[to]);
@@ -196,11 +225,15 @@ bool Queue<T, N>::Swap(uint from, uint to) {
 // Linux XP2 template Queue.Move
 template<class T, int N>
 bool Queue<T, N>::Move(uint from, uint to) {
-    if (from == to || from >= GetSize() || to >= GetSize()) return false;
+    const uint size = m_kNodes.size();
+    if (from >= size || from == to || to >= size) return false;
     T tmp;
     tmp = std::move(m_kNodes[from]);
-    for (uint i = from; i < to; ++i) m_kNodes[i] = std::move(m_kNodes[i + 1]);
-    for (uint i = from; i > to; --i) m_kNodes[i] = std::move(m_kNodes[i - 1]);
+    if (to < from) {
+        for (uint i = from; i > to; --i) m_kNodes[i] = std::move(m_kNodes[i - 1]);
+    } else {
+        for (uint i = from; i < to; ++i) m_kNodes[i] = std::move(m_kNodes[i + 1]);
+    }
     m_kNodes[to] = std::move(tmp);
     return true;
 }
