@@ -23,6 +23,12 @@ class RenderTest(unittest.TestCase):
     def draw(self, root, *children):
         return render(root, {r["name"]: r for r in (root, *children)}, self.problems)
 
+    def test_manager_access_to_registration_slot(self):
+        for owner in ("City::Commands", "City::Operations", "Unit::Commands"):
+            body = self.draw(record(f"GameCore::{owner}::BaseHandler"))
+            self.assertEqual(body.count("friend class Manager;"), 1)
+        self.assertNotIn("friend class Manager;", self.draw(record("Other::BaseHandler")))
+
     def test_pointer_conversion_retains_template_parameter(self):
         body = self.draw(record("Data::TypedVariant",
             member("method", "operator const char *", "operator const char *() const;",

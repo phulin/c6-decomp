@@ -55,6 +55,9 @@ def _base(instances):
     # Platform::strcmp, returning 1 for a null argument.
     members.append(dict(kind="method", name="Compare", type="int", access="public",
                         decl="int Compare(const CharType * text) const;"))
+    # XP2 0x28ea934 calls the wide host overload at Civ6 VA 0x3c7799e.
+    members.append(dict(kind="method", name="CompareNoCase", type="int", access="public",
+                        decl="int CompareNoCase(const CharType * text) const;"))
     return dict(name="String::Base", short_name="Base", namespace="String", kind="class",
                 template_decl=_ENCODING, instances=instances, members=members, bases=[], size=8)
 
