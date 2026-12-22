@@ -887,6 +887,29 @@ class MatcherTest(unittest.TestCase):
         self.image.functions[name][0] = self.sym._replace(name=name)
         self.assertEqual(linked_aliases(self.image)[name], (peer, "XP2"))
 
+    def test_recursive_helper_is_checked_once_per_depth_and_cannot_prove_itself(self):
+        helper = Symbol("sort", 2, 3, 0, 11)
+        peer = helper._replace(value=0x3000)
+        self.obj.functions["sort"] = [helper]
+        self.image.functions["sort"] = [peer]
+        self.obj.literal = lambda s: None
+        self.obj.relocations[3] = [Relocation(i, PC32, helper, -4) for i in (1, 6)]
+        calls = b"\xe8" + bytes(4) + b"\xe8" + bytes(4) + b"\xc3"
+        recursive = b"\xe8" + struct.pack("<i", -5) + b"\xe8" + struct.pack("<i", -10) + b"\xc3"
+        self.obj.code = lambda s: self.code if s == self.candidate else calls
+        self.image.code = lambda s: self.original if s == self.sym else recursive
+        self.external = helper
+        with patch("match_elf.local_target", wraps=local_target) as resolve:
+            self.assertEqual(self.resolve(PC32, peer.value).status, "unresolved")
+            self.assertLessEqual(resolve.call_count, 13)
+
+        # A fresh comparison must see changed bodies and check both sites.
+        self.obj.relocations[3] = []
+        self.image.code = lambda s: self.original if s == self.sym else calls
+        self.assertEqual(self.check().status, "relocated")
+        self.image.code = lambda s: self.original if s == self.sym else recursive
+        self.assertEqual(self.check().status, "unresolved")
+
     def test_local_section_requires_unique_matching_helper_and_body(self):
         self.external = Symbol("", 3, 3, 0, 0)
         helper = Symbol("lambda", 2, 3, 0, 1)
