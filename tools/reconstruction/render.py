@@ -18,6 +18,10 @@ def infer_access(records, problems):
     # callers of GetData pass the DataTypes enumerator CITY_ID (zero).
     for name, witness in (
             ("Hex::DynamicHexGrid::DATA_T", "Hex::InitializeHexGridData"),
+            ("GameCore::Player::Techs::InsertMode",
+             "GameCore::Player::Operations::Manager::Process 0x2b581a6, 0x2b58c5f"),
+            ("GameCore::Player::Culture::InsertMode",
+             "GameCore::Player::Operations::Manager::Process 0x2b5847c, 0x2b58c39"),
             ("GameCore::Messages::CivicsCommand::CivicsCommandType",
              "GameCore::Cache::Player::Culture request methods 0x27ca9b5, 0x27caa2b, 0x27caaac, 0x27cad5a"),
             ("GameCore::Map::Improvement::Yields::YieldContributionsList",

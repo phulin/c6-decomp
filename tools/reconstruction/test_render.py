@@ -151,6 +151,12 @@ class RenderTest(unittest.TestCase):
         self.assertIn("friend class GameCore::Map::Route::Builder;", body)
         self.assertNotIn("Area::Builder", self.draw(record("Other::Plot::Instance")))
 
+    def test_player_operations_can_name_native_queue_insert_modes(self):
+        for owner in ("Techs", "Culture"):
+            mode = member("enum", "InsertMode", "enum InsertMode { EXCLUSIVE };", "private")
+            infer_access([record("GameCore::Player::" + owner, mode)], self.problems)
+            self.assertEqual(mode["access"], "public")
+
     def test_culture_cache_access_and_civics_command_type(self):
         self.assertIn("friend class GameCore::Cache::City::CulturalIdentity;",
                       self.draw(record("GameCore::City::CulturalIdentity")))
