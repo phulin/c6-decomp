@@ -131,9 +131,9 @@ void Stats::UnitConstructed(const Unit::Instance* unit) {
 
 // Linux XP2 RVA 0x2a1be80
 void Stats::OnBuildingConstructed(City::Instance*, BuildingTypes building, int plotIndex, bool original) {
-    if (plotIndex >= 0 && building != BuildingTypes::NO_BUILDING && original) {
-        ++m_wondersBuilt.edit()[static_cast<int>(building)];
-    }
+    if (plotIndex < 0) return;
+    if (building == BuildingTypes::NO_BUILDING) return;
+    if (original) ++m_wondersBuilt.edit()[static_cast<int>(building)];
 }
 
 // Linux XP2 RVA 0x2a1beb0
@@ -156,6 +156,16 @@ void Stats::OnCombatOccuredBeforeSignal(const Combat::Results& result) {
         int& killed = m_NumUnitsKilled.edit();
         killed = static_cast<int>(killed + 1u);
     }
+}
+
+// Linux XP2 RVA 0x28bcd80
+int Stats::GetNumBuildingsBuilt(GameCore::BuildingTypes building) const {
+    return m_wondersBuilt.get()[static_cast<int>(building)];
+}
+
+// Linux XP2 RVA 0x29c7510
+int Stats::GetNumUnitsConstructed(GameCore::UnitTypes eUnit) const {
+    return m_aiNumUnitsConstructed.get()[static_cast<uint>(eUnit)];
 }
 
 } // namespace GameCore::Game

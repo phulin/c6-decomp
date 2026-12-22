@@ -120,4 +120,14 @@ void Chokepoint::Uninitialize() {
     m_chokepoints.clear();
 }
 
+// Linux XP2 RVA 0x2127eb0
+GameCore::IDType Chokepoint::GetFront() const {
+    return m_joinedAreas[0];
+}
+
+// Linux XP2 RVA 0x2127ec0
+GameCore::IDType Chokepoint::GetBack() const {
+    return m_joinedAreas[1];
+}
+
 } // namespace GameCore::Map::Region

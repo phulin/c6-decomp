@@ -141,4 +141,16 @@ void RegionCell::MakeChokePoint(int regionA, int regionB) {
     m_chokePointCells.push_back(regionB);
 }
 
+// Linux XP2 RVA 0x2cfc6f0
+void RegionCell::ChangeRadius(GameCore::FixedPoint newRadius) {
+    m_radius = m_radius < newRadius ? m_radius : newRadius;
+}
+
+// Linux XP2 RVA 0x2cfbda0
+void RegionCell::Set(const GameCore::Map::FloatCoord& center, GameCore::FixedPoint radius, uint face) {
+    m_hexCoord = center;
+    m_radius = radius;
+    m_regionFaces.push_back(static_cast<int>(face));
+}
+
 } // namespace GameCore::Map

@@ -226,4 +226,19 @@ void Instance::CheckForTradeYieldChanges() {
     GameCore::Trade::Manager::Get().IterateRoutes(visitRoute);
 }
 
+// Linux XP2 RVA 0x2c671b0
+Instance::TradeYieldsKey::TradeYieldsKey() = default;
+
+// Linux XP2 RVA 0x2c67090
+const bool Instance::TradeYieldsKey::operator!=(const GameCore::YieldMonitor::Instance::TradeYieldsKey& rhs) const {
+    return m_Origin != rhs.m_Origin || m_Destination != rhs.m_Destination;
+}
+
+// Linux XP2 RVA 0x2c67660
+const bool Instance::TradeYieldsKey::operator<(const GameCore::YieldMonitor::Instance::TradeYieldsKey& rhs) const {
+    if (m_Origin.GetBits() == rhs.m_Origin.GetBits())
+        return m_Destination.GetBits() < rhs.m_Destination.GetBits();
+    return m_Origin.GetBits() < rhs.m_Origin.GetBits();
+}
+
 } // namespace GameCore::YieldMonitor
