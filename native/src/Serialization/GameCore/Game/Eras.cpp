@@ -1,3 +1,4 @@
+#include "FAutoVariableAccess.inl"
 #include "GameCore/Game/Eras.hpp"
 #include "Serialization/FieldStreams.inl"
 
@@ -77,6 +78,48 @@ OStream& operator<<(OStream& stream, const GameCore::Game::Eras& value) {
     stream << value.m_vExtraEraScorePerPrideMoment;
     stream << value.m_vMinScoreForExtraEraScore;
     stream << value.m_vPreviousThresholds;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2993ea0
+IStream& operator>>(IStream& stream, GameCore::Game::Eras& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_eCurrentGameEra;
+    ReadVersioned(stream, value.m_iCurrentEraStartTurn.edit(), version, 19, -1);
+    stream >> value.m_iNextEraCountdown;
+    stream >> value.m_bPlayerErasChanged;
+    ReadVersioned(stream, value.m_bStartingThresholdsCalculated.edit(), version, 27, true);
+    stream >> value.m_vCurrentGoldenAges;
+    stream >> value.m_vCurrentDarkAges;
+    if (version == 2 || version == 3) {
+        eastl::vector<int> unused;
+        stream >> unused;
+    }
+    ReadVersioned(stream, value.m_vCurrentChoices.edit(), version, 3,
+                  value.m_vCurrentChoices.get());
+    ReadVersioned(stream, value.m_vCurrentScores.edit(), version, 4,
+                  value.m_vCurrentScores.get());
+    ReadVersioned(stream, value.m_vPreviousScores.edit(), version, 5,
+                  value.m_vPreviousScores.get());
+    ReadVersioned(stream, value.m_vPreviousPreviousScores.edit(), version, 26,
+                  value.m_vPreviousPreviousScores.get());
+    if (version >= 7 && version <= 9) {
+        eastl::vector<int> unused;
+        stream >> unused;
+    }
+    ReadVersioned(stream, value.m_vCurrentThresholds.edit(), version, 8,
+                  value.m_vCurrentThresholds.get());
+    ReadVersioned(stream, value.m_vSuperGoldenAgeCredits.edit(), version, 11,
+                  value.m_vSuperGoldenAgeCredits.get());
+    ReadVersioned(stream, value.m_vAlwaysAllowCommemorationQuestCounts.edit(), version, 15,
+                  value.m_vAlwaysAllowCommemorationQuestCounts.get());
+    ReadVersioned(stream, value.m_vExtraEraScorePerPrideMoment.edit(), version, 16,
+                  value.m_vExtraEraScorePerPrideMoment.get());
+    ReadVersioned(stream, value.m_vMinScoreForExtraEraScore.edit(), version, 24,
+                  value.m_vMinScoreForExtraEraScore.get());
+    ReadVersioned(stream, value.m_vPreviousThresholds.edit(), version, 22,
+                  value.m_vPreviousThresholds.get());
     return stream;
 }
 
