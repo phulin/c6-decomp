@@ -964,19 +964,22 @@ TrackedValue Instance::CalculateYieldFromBuildings(GameCore::YieldTypes eYield, 
                         continue;
                     const FixedPoint xYieldInCategory =
                         findBestRegionalYield(eBuildingInCategory, xTotalYieldFromRegional);
-                    const auto* pkBuildingInCategoryInfo =
-                        Definitions::GetBuildingDefinitions().Find(unsigned(eBuildingInCategory));
-                    const auto* pkBestBuildingInCategoryInfo =
-                        Definitions::GetBuildingDefinitions().Find(unsigned(eBestBuildingInCategory));
-                    if (pkBuildingInCategoryInfo && pkBestBuildingInCategoryInfo &&
-                        (xYieldInCategory > xBestYieldInCategory ||
-                         (xYieldInCategory == xBestYieldInCategory &&
-                          (pkBuildingInCategoryInfo->GetCost() > pkBestBuildingInCategoryInfo->GetCost() ||
-                           (pkBuildingInCategoryInfo->GetCost() == pkBestBuildingInCategoryInfo->GetCost() &&
-                            pkBuildingInCategoryInfo->GetCollectionIndex() >
-                                pkBestBuildingInCategoryInfo->GetCollectionIndex()))))) {
+                    if (xYieldInCategory > xBestYieldInCategory) {
                         xBestYieldInCategory = xYieldInCategory;
                         eBestBuildingInCategory = eBuildingInCategory;
+                    } else if (xYieldInCategory == xBestYieldInCategory) {
+                        const auto* pkBuildingInCategoryInfo =
+                            Definitions::GetBuildingDefinitions().Find(unsigned(eBuildingInCategory));
+                        const auto* pkBestBuildingInCategoryInfo =
+                            Definitions::GetBuildingDefinitions().Find(unsigned(eBestBuildingInCategory));
+                        if (pkBuildingInCategoryInfo && pkBestBuildingInCategoryInfo &&
+                            (pkBuildingInCategoryInfo->GetCost() > pkBestBuildingInCategoryInfo->GetCost() ||
+                             (pkBuildingInCategoryInfo->GetCost() == pkBestBuildingInCategoryInfo->GetCost() &&
+                              pkBuildingInCategoryInfo->GetCollectionIndex() >
+                                  pkBestBuildingInCategoryInfo->GetCollectionIndex()))) {
+                            xBestYieldInCategory = xYieldInCategory;
+                            eBestBuildingInCategory = eBuildingInCategory;
+                        }
                     }
                 }
                 if (eBestBuildingInCategory != eBuildingType) continue;
@@ -1119,7 +1122,7 @@ GameCore::FixedPoint Instance::CalculateYieldFromOwnedBuilding(
                 GameCore::Definition::Utility::NameToYieldType(kDef->GetYieldTypeHash());
             if (eLoopYield != eYield) continue;
             const int iYieldPerEra = kDef->GetYieldChange() * iErasSinceConstruction;
-            xBaseYield += FixedPoint(iYieldPerEra);
+            xBaseYield = xBaseYield + FixedPoint(iYieldPerEra);
         }
     }
     FixedPoint xBuildingYield = GameCore::City::ApplyYieldModifiers(
