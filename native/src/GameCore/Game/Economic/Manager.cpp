@@ -41,8 +41,11 @@
 #include "GameCore/Definition/Resource.hpp"
 #include "GameCore/Definition/Technology.hpp"
 #include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/HashID.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Game/Signals.hpp"
+#include "GameCore/Types/Functions.hpp"
+#include "GameCore/Types/Functions.inl"
 #include "GameCore/Interfaces/ILoggingManager1.hpp"
 #include "GameCore/Reporting/Notification/Functions.hpp"
 #include "GameCore/Reporting/Notification/Type.hpp"
@@ -1107,19 +1110,22 @@ bool Manager::CityHasResourceCorporation(
     GameCore::City::Operations::ResultsType * results) const {
     if (!city) return false;
     const GameCore::Player::CityID cityID(city->GetOwner(), city->GetID());
+    const GameCore::Map::Instance & map = Map::GetInstance();
+    const GameCore::Map::CityPlots & cityPlots = map.GetCityPlots();
     GameCore::Map::CityPlotArray plots;
-    Map::GetInstance().GetCityPlots().GetPurchasedPlots(cityID, plots);
-    const unsigned int corporationHash = Utilities::MakeHash("IMPROVEMENT_CORPORATION");
-    const GameCore::Definition::Improvement * corporationDefinition =
-        Definitions::GetImprovementDefinitions().Find(corporationHash);
-    if (!corporationDefinition) return false;
+    cityPlots.GetPurchasedPlots(cityID, plots);
+    const GameCore::HashID corporationHash(
+        static_cast<int>(Utilities::MakeHash("IMPROVEMENT_CORPORATION")));
     const GameCore::ImprovementTypes corporationImprovement =
-        static_cast<GameCore::ImprovementTypes>(corporationDefinition->GetCollectionIndex());
+        GameCore::Types::GetIndexT<GameCore::ImprovementTypes>(corporationHash);
     for (int plotIndex : plots) {
-        const GameCore::Map::Plot::Instance * plot = Map::GetInstance().GetPlot(plotIndex);
-        if (!plot || plot->GetImprovementType() != corporationImprovement ||
-            resource == GameCore::ResourceTypes::NO_RESOURCE || plot->GetResourceType() != resource) continue;
-        if (!finalCheck || !plot->IsImprovementPillaged()) return true;
+        const GameCore::Map::Plot::Instance * plot = map.GetPlot(plotIndex);
+        if (!plot) continue;
+        const GameCore::Map::Improvement::Instance improvement = plot->GetImprovement();
+        if (improvement.GetType() != corporationImprovement) continue;
+        const GameCore::ResourceTypes plotResource = plot->GetResourceType();
+        if (resource == GameCore::ResourceTypes::NO_RESOURCE || plotResource != resource) continue;
+        if (!finalCheck || !improvement.IsPillaged()) return true;
         if (results) {
             Localization::String message = Localization::Lookup(
                 "LOC_PROJECT_FAILED_PRODUCT_CORPORATION_PILLAGED");
