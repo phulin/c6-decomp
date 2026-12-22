@@ -3,8 +3,7 @@
 #include "GameCore/Utilities/WeightedVector.hpp"
 #include "Types/LinearAlloc/DefaultInline.inl"
 #include "Types/Vector.inl"
-#include "Serialization/IStream.hpp"
-#include "Serialization/OStream.hpp"
+#include "Serialization/ContainerStreams.hpp"
 #include "fastdelegate/FastDelegate2.inl"
 #include <algorithm>
 

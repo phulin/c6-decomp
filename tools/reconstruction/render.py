@@ -330,6 +330,23 @@ def _render(record, records, problems, parents, anonymous):
             "    friend ::Serialization::IStream& ::Serialization::operator>> <>(",
             "        ::Serialization::IStream&, RecycledIDContainer&);",
         ])
+    if owner == "GameCore::Utilities::WeightedVector::WeightedElement":
+        # These are non-template overloads for a private nested type.
+        # Each specialization defines its own pair, found by ADL.
+        problems.append(dict(name=owner, reason="inferred stream operator friendship",
+                             witness="0x282a330, 0x282b770"))
+        lines.extend([
+            "    // Linux XP2 RVA 0x282a330",
+            "    friend ::Serialization::OStream& operator<<(::Serialization::OStream& out, const WeightedElement& item) {",
+            "        item.Write(out);",
+            "        return out;",
+            "    }",
+            "    // Linux XP2 RVA 0x282b770",
+            "    friend ::Serialization::IStream& operator>>(::Serialization::IStream& in, WeightedElement& item) {",
+            "        item.Read(in);",
+            "        return in;",
+            "    }",
+        ])
     if owner == "Types::HashTable":
         problems.append(dict(name=owner, reason="inferred public base operations",
                              witness="0x2bf99c0, 0x2bfa860"))
