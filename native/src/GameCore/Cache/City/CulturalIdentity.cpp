@@ -18,7 +18,7 @@ namespace GameCore::Cache::City {
 void CulturalIdentity::Fill(const GameCore::City::CulturalIdentity * pkCulturalIdentity,
     GameCore::Cache::City::CulturalIdentity::Values & kValues) {
     kValues.m_xLoyalty = pkCulturalIdentity->GetLoyalty();
-    kValues.m_xMaxLoyalty = Context::Globals::GetParameters()->LOYALTY_MAXIMUM();
+    kValues.m_xMaxLoyalty = GameCore::Context::Globals::GetParameters()->LOYALTY_MAXIMUM();
     kValues.m_xLoyaltyPerTurn = pkCulturalIdentity->IsAlwaysFullyLoyal()
         ? GameCore::FixedPoint(0) : pkCulturalIdentity->CalculateLoyaltyPerTurn();
 
