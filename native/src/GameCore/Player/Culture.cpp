@@ -36,6 +36,7 @@ GameCore::Player::Instance & Culture::EditPlayer() {
 #include "GameCore/City/Instance.inl"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/Boost.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/IProperties.hpp"
@@ -61,6 +62,7 @@ GameCore::Player::Instance & Culture::EditPlayer() {
 #include "GameCore/Player/GovernmentTypeSlotModifier.hpp"
 #include "GameCore/Player/Influence.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Signals.hpp"
 #include "GameCore/Player/Processor.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
@@ -92,6 +94,7 @@ GameCore::Player::Instance & Culture::EditPlayer() {
 #include "GameCore/Player/Districts.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 #include <algorithm>
+#include <cstring>
 
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "EASTL/algorithm.h"
@@ -1167,6 +1170,51 @@ bool Culture::HasCivicsFor(DistrictTypes type) const {
         allowed = found == civics.end() || HasCivic(CivicTypes((*found)->GetCollectionIndex()));
     }
     return allowed;
+}
+
+// Linux XP2 RVA 0x2a76c10
+void Culture::SetAllCivicsByPreviousEra(GameCore::EraTypes eEraType) {
+    const auto* era = GameCore::Definitions::GetEraDefinitions().At(
+        static_cast<unsigned int>(eEraType));
+    const int eraChronology = era->GetChronologyIndex();
+    if (eraChronology < 2) return;
+    const auto& gameCulture = GameCore::Game::Culture::Get();
+    auto civic = gameCulture.begin();
+    const auto civicEnd = gameCulture.end();
+    if (civic == civicEnd) return;
+    int eLastCivic = -1;
+    for (; civic != civicEnd; ++civic) {
+        const auto eCivic = *civic;
+        const auto* civicDefinition = GameCore::Definitions::GetCivicDefinitions().Find(
+            static_cast<unsigned int>(eCivic));
+        if (!civicDefinition || !civicDefinition->GetEraReference()) continue;
+        if (eraChronology <= civicDefinition->GetEraReference()->GetChronologyIndex()) continue;
+        m_abHasCivic.edit()[static_cast<size_t>(eCivic)] = true;
+        GameCore::Context::Globals::GetGame()->GetSignals().OnCivicCulturevated.Dispatch(
+            m_pPlayer.edit(), eCivic);
+        eLastCivic = static_cast<int>(eCivic);
+    }
+    if (eLastCivic != -1) {
+        EditPlayer().GetSignals().OnCivicCompleted.Dispatch(
+            static_cast<GameCore::CivicTypes>(eLastCivic));
+    }
+}
+
+// Linux XP2 RVA 0x2a77600
+bool Culture::CanTriggerBoost(GameCore::CivicTypes eCivic) const {
+    const auto civicIndex = GameCore::Types::GetIndex(eCivic);
+    if (!GameCore::Game::Culture::Get().HasCivic(civicIndex)) return false;
+    const auto& civicDefinitions = GameCore::Definitions::GetCivicDefinitions();
+    const auto& boostDefinitions = GameCore::Definitions::GetBoostDefinitions();
+    for (const auto& boost : boostDefinitions) {
+        if (!boost->GetCivicReference()) continue;
+        const auto* boostCivicType = boost->GetCivicType();
+        const auto* civic = civicDefinitions.At(static_cast<unsigned int>(civicIndex));
+        if (std::strcmp(boostCivicType, civic->GetCivicType()) == 0) {
+            return GameCore::Boost::Manager::CanTriggerThisBoost(boost, m_pPlayer.get());
+        }
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2a77f50
