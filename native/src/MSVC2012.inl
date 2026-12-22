@@ -9,6 +9,9 @@
 namespace std::MSVC2012 {
 
 template<>
+struct hash<unsigned long> : Detail::_Bitwise_hash<unsigned long> {};
+
+template<>
 struct hash<std::string> {
     // Linux XP2 RVA 0x20ead40
     size_t operator()(const std::string& key) const {

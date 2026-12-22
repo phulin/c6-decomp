@@ -2,6 +2,7 @@
 #include "GameCore/WorldBuilder/Configuration/Manager.hpp"
 #include "Data/TypedVariant.hpp"
 #include "GameCore/WorldBuilder/ChangedObjectEntry.hpp"
+#include "MSVC2012.inl"
 #include "GameCore/WorldBuilder/ValueChangeHandler.hpp"
 #include "GameCore/WorldBuilder/ValueChangedEntry.hpp"
 #include "GameCore/WorldBuilder/ValueEntry.hpp"
