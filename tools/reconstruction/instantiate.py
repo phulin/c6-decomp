@@ -360,11 +360,36 @@ def occurrence_factories(families):
     return "\n".join(factories + queries) + "\n"
 
 
+def reflection_vectors(homes):
+    """Emit the resize callers of the implicit reflection record operations."""
+    # Linux XP2 resize(unsigned) instantiations, in image order. Clang
+    # generates the special members through the vector's original operations.
+    callers = (
+        (0x27466b0, "GameCore::GameCulture::Reflection::CivicNode1"),
+        (0x27474f0, "GameCore::DiplomaticRelations::Reflection::Constants1"),
+        (0x2758310, "GameCore::GameGreatPeople::Reflection::TimelineEntry1"),
+        (0x275e3a0, "GameCore::GameHistoryManager::Reflection::Moment1"),
+        (0x2764730, "GameCore::GameNationalParks::Reflection::ParkData1"),
+        (0x27670e0, "GameCore::GameReligion::Reflection::ReligionEntry1"),
+        (0x276a1b0, "GameCore::GameTechs::Reflection::TechNode1"),
+    )
+    headers = ['#include "FixedPointT.inl"', '#include "String/BasicT.inl"']
+    definitions = []
+    for address, record in callers:
+        if record in homes:
+            headers.append(f'#include "{homes[record]}"')
+            definitions.append(f"// Linux XP2 RVA {address:#x}")
+            definitions.append(f"template void eastl::vector<{record}>::resize(unsigned int);")
+    if definitions:
+        yield "ReflectionVectors", "\n".join(headers + [""] + definitions) + "\n"
+
+
 def instances(tree, batch_size=32):
     """Use recovered declaration homes, including nested classes in their owners."""
     yield from factories(tree, batch_size)
     with (tree / "coverage.jsonl").open() as stream:
         homes = {r["name"]: r["header"] for r in map(json.loads, stream) if r["header"]}
+    yield from reflection_vectors(homes)
     yield from signal_slots(tree, homes, batch_size)
     yield from type_conversions(tree, batch_size)
     yield from stream_helpers(tree, homes, batch_size)
