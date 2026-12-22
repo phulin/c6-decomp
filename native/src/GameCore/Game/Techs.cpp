@@ -380,4 +380,9 @@ void Techs::ValidateTechs() {
     }
 }
 
+// Linux XP2 RVA 0x276a2e0
+const TechList& Techs::GetActiveTechs() const {
+    return m_vActiveTechs.get();
+}
+
 } // namespace GameCore::Game

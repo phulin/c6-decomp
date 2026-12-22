@@ -155,4 +155,15 @@ bool Archaeology::GetExtractArtifact(const Map::Plot::Instance* pkPlot) const {
     return isAntiquitySite;
 }
 
+// Linux XP2 RVA 0x28bcd60
+void Archaeology::SetHomeCityID(IDType iValue) {
+    m_kVariants.m_kHomeCityID = iValue;
+}
+
+// Linux XP2 RVA 0x28bcd70
+void Archaeology::SetHomeBuilding(BuildingTypes eNewValue) {
+    m_kVariants.m_eHomeBuilding = eNewValue;
+    SetHomeCityCallback();
+}
+
 } // namespace GameCore::Unit

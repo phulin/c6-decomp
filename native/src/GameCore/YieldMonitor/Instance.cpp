@@ -32,6 +32,12 @@ Iterator lower_bound(Iterator first, Iterator last, const Value& value);
 
 namespace GameCore::YieldMonitor {
 
+// Linux XP2 RVA 0x2c66bc0
+Instance::Instance() = default;
+
+// Linux XP2 RVA 0x2c66bd0
+Instance::~Instance() = default;
+
 // Linux XP2 RVA 0x2c67050
 Instance::TradeYieldsKey::TradeYieldsKey(
     GameCore::Player::CityID kOrigin, GameCore::Player::CityID kDestination)
