@@ -118,6 +118,10 @@
 0x2d028a0	GameCore::Map::Region::Chokepoint	m_chokepoints,m_endPoints,m_id,m_initialized,m_joinedAreas
 0x2d09830	GameCore::Map::Region::Container	m_chokepoints,m_regions
 0x2d09870	GameCore::Map::Region::Container	m_chokepoints,m_regions
+0x2d4e340	GameAttribute	save
+0x2d4e360	GameAttribute	load
+0x2d4e380	TrackedValue	save
+0x2d4e3a0	TrackedValue	load
 0x2dcbba0	GameCore::Game::SecretSociety	m_eType,m_iLevel,m_iTurnFounded,m_kLocationFounded,m_vAwarePlayers,m_vMemberPlayers
 0x2dcbc10	GameCore::Game::SecretSociety	m_eType,m_iLevel,m_iTurnFounded,m_kLocationFounded,m_vAwarePlayers,m_vMemberPlayers
 0x2dcbc80	GameCore::Game::SecretSocietyManager	m_vSecretSocieties
