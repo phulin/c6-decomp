@@ -603,6 +603,13 @@ def _render(record, records, problems, parents, anonymous):
                                      witness="0x2808180"))
                 decl = decl.removesuffix(";") + " = " + value + ";"
             emit(member, decl)
+        elif (kind == "field" and owner == "GameCore::InitializeOnUse"
+              and member["name"] in ("m_Value", "m_bInitialized")):
+            # Get() const sets the flag at +0x34 before invoking the initializer
+            # and then stores its result at +0x30.
+            problems.append(dict(name=owner, reason="inferred mutable " + member["name"],
+                                 witness="0x2c0d740"))
+            emit(member, "mutable " + member["decl"])
         elif (kind == "field" and owner == "GameCore::CachedValue"
               and member["name"] in ("m_Value", "m_bIsCached")):
             # Set is const but assigns the value and stores true at +4.

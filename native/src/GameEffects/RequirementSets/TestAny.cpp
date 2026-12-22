@@ -9,6 +9,9 @@
 
 namespace GameEffects::RequirementSets {
 
+// Linux XP2 RVA 0x244dab0
+TestAny::TestAny() = default;
+
 // Linux XP2 RVA 0x23379f0
 const char * TestAny::GetTypeName() { return "REQUIREMENTSET_TEST_ANY"; }
 

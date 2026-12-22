@@ -52,6 +52,9 @@ bool GameEffects::Effects::AdjustExtraUnitCopy::SupportsRemove() const {
 
 namespace GameEffects::Effects {
 
+// Linux XP2 RVA 0x2488490
+AdjustExtraUnitCopy::AdjustExtraUnitCopy() = default;
+
 // Linux XP2 RVA 0x234b890
 const char * AdjustExtraUnitCopy::GetTypeName() { return "EFFECT_ADJUST_EXTRA_UNIT_COPY"; }
 
