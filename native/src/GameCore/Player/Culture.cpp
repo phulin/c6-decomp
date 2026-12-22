@@ -42,6 +42,8 @@ GameCore::Player::Instance & Culture::EditPlayer() {
 #include "GameCore/Definition/Improvement_Tourism.hpp"
 #include "GameCore/Definition/ObsoletePolicy.hpp"
 #include "GameCore/Definition/GreatPersonClass.hpp"
+#include "GameCore/Definition/Policy_XP1.hpp"
+#include "GameCore/Definition/Technology.hpp"
 #include "GameCore/Definition/GreatWorkObjectType.hpp"
 #include "GameCore/Definition/GovernmentTier.hpp"
 #include "GameCore/Definition/Policy.hpp"
@@ -63,6 +65,7 @@ GameCore::Player::Instance & Culture::EditPlayer() {
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Player/Religion.hpp"
+#include "GameCore/Player/Techs.hpp"
 #include "GameCore/Rules/Era/Functions.hpp"
 #include "GameCore/Rules/Era/Instance.hpp"
 #include "GameCore/Player/ComponentID.inl"
@@ -80,6 +83,8 @@ GameCore::Player::Instance & Culture::EditPlayer() {
 #include "GameCore/Definition/Government.hpp"
 #include "GameCore/Definition/GovernmentSlot.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Game/Eras.hpp"
+#include "GameCore/Configuration/Game/Instance.hpp"
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/City/Buildings.hpp"
 #include "GameCore/Game/Instance.hpp"
@@ -1536,6 +1541,105 @@ bool Culture::CanSlotPolicy(GameCore::PolicyTypes ePolicy, int iSlotIndex) const
         canSlot = governmentSlot->IsAllowsAnyPolicy();
     }
     return canSlot;
+}
+
+// Linux XP2 RVA 0x2a75cb0
+int Culture::GetPolicyToUnlock(GameCore::BuildingTypes eBuilding) const {
+    const auto* building = GameCore::Definitions::GetBuildingDefinitions().At(
+        static_cast<unsigned int>(eBuilding));
+    int iPolicy = -1;
+    if (building && building->IsUnlocksGovernmentPolicy().IsValid()
+        && building->IsUnlocksGovernmentPolicy().Get()) {
+        int iGovernment = -1;
+        if (building->GetGovernmentTierRequirement()) {
+            const auto* governmentTier = GameCore::Definitions::GetGovernmentTierDefinitions().Find(
+                GameCore::Utilities::MakeHash(building->GetGovernmentTierRequirement()));
+            if (governmentTier) {
+                iGovernment = static_cast<int>(
+                    m_aLastGovernmentUsed.get()[governmentTier->GetCollectionIndex()]);
+            }
+        }
+        if (iGovernment == -1) iGovernment = static_cast<int>(GetCurrentGovernment());
+        const auto* government = GameCore::Definitions::GetGovernmentDefinitions().At(
+            static_cast<unsigned int>(iGovernment));
+        if (government && government->GetPolicyToUnlockReference()) {
+            iPolicy = static_cast<int>(
+                government->GetPolicyToUnlockReference()->GetCollectionIndex());
+            if (HasPolicy(static_cast<GameCore::PolicyTypes>(iPolicy))) iPolicy = -1;
+        }
+    }
+    return iPolicy;
+}
+
+// Linux XP2 RVA 0x2a759d0
+bool Culture::IsPolicyUnlocked(GameCore::PolicyTypes ePolicy) const {
+    if (HasPolicy(ePolicy)) return true;
+    const auto* policy = GameCore::Definitions::GetPolicyDefinitions().Find(
+        static_cast<unsigned int>(ePolicy));
+    if (policy->IsExplicitUnlock()) return false;
+    if (policy->IsRequiresGovernmentUnlock().IsValid()
+        && policy->IsRequiresGovernmentUnlock().Get()) {
+        return false;
+    }
+    const auto* prerequisiteCivic = policy->GetPrereqCivicReference();
+    if (prerequisiteCivic
+        && !HasCivic(static_cast<GameCore::CivicTypes>(prerequisiteCivic->GetCollectionIndex()))) {
+        return false;
+    }
+    const auto* prerequisiteTech = policy->GetPrereqTechReference();
+    if (prerequisiteTech
+        && !GetPlayer().GetTechs().HasTech(static_cast<GameCore::TechTypes>(
+            prerequisiteTech->GetCollectionIndex()))) {
+        return false;
+    }
+    const auto* policyXP1 = GameCore::Definitions::GetPolicy_XP1Definitions().Find(
+        policy->GetPolicyTypeHash());
+    if (!policyXP1) return true;
+    if (policyXP1->IsRequiresDarkAge() || policyXP1->IsRequiresGoldenAge()) {
+        const auto currentEra = GameCore::Game::Eras::Get().GetCurrentEra();
+        const auto startEra = GameCore::Types::GetIndex(
+            GameCore::Context::Globals::GetConfiguration()->GetStartEra());
+        if (currentEra == startEra) return false;
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x2a760c0
+bool Culture::SlotPolicy(GameCore::PolicyTypes ePolicy, int iSlotIndex) {
+    const auto ePolicyIndex = GameCore::Types::GetIndex(ePolicy);
+    if (!CanSlotPolicy(ePolicyIndex, iSlotIndex)) return false;
+    SetPolicyEnacted(ePolicyIndex);
+    SetPolicyActive(ePolicyIndex, true);
+    const auto eOldPolicy = m_aActivePolicies.get()[static_cast<size_t>(iSlotIndex)].m_ePolicyType;
+    if (eOldPolicy != GameCore::PolicyTypes(-1)) {
+        GameCore::Context::Globals::GetGame()->GetSignals().OnPolicyRetracted.Dispatch(
+            m_pPlayer.edit(), eOldPolicy);
+        SetPolicyActive(eOldPolicy, false);
+    }
+    m_aActivePolicies.edit()[static_cast<size_t>(iSlotIndex)].m_ePolicyType =
+        ePolicyIndex;
+    GameCore::Context::Globals::GetGame()->GetSignals().OnPolicyEnacted.Dispatch(
+        m_pPlayer.edit(), ePolicyIndex);
+    GameCore::Reporting::Event::Send(
+        GameCore::Reporting::Event::Type(0x44855c91u), static_cast<int>(GetPlayer().GetID()),
+        static_cast<int>(ePolicyIndex));
+    return true;
+}
+
+// Linux XP2 RVA 0x2a76230
+bool Culture::ClearPolicySlot(int iSlotIndex) {
+    if (m_aActivePolicies.get().size() <= iSlotIndex) return false;
+    const auto ePolicy = m_aActivePolicies.get()[static_cast<size_t>(iSlotIndex)].m_ePolicyType;
+    if (ePolicy == GameCore::PolicyTypes(-1)) return false;
+    SetPolicyActive(ePolicy, false);
+    m_aActivePolicies.edit()[static_cast<size_t>(iSlotIndex)].m_ePolicyType =
+        GameCore::PolicyTypes(-1);
+    GameCore::Context::Globals::GetGame()->GetSignals().OnPolicyRetracted.Dispatch(
+        m_pPlayer.edit(), ePolicy);
+    GameCore::Reporting::Event::Send(
+        GameCore::Reporting::Event::Type(0x44855c91u), static_cast<int>(GetPlayer().GetID()),
+        static_cast<int>(ePolicy));
+    return true;
 }
 
 // Linux XP2 RVA 0x2a792e0
