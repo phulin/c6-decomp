@@ -18,8 +18,12 @@
 #include "GameCore/Congress/ResolutionUnitPromotionTarget.hpp"
 #include "GameCore/Congress/ResolutionYieldTarget.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Context/ScriptSystem.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/IProperties.hpp"
 #include "GameCore/Definition/ResolutionEffect.hpp"
+#include "GameCore/Game/Functions.hpp"
+#include "GameCore/Game/Instance.inl"
 #include "GameCore/Emergency/Manager.hpp"
 #include "GameCore/Game/Climate/Manager.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
@@ -29,6 +33,20 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Player/Trade.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Congress.hpp"
+#include "GameCore/Rules/Economic/Functions.hpp"
+#include "GameCore/Rules/Economic/Instance.hpp"
+#include "GameCore/Interfaces/ILogFile1.hpp"
+#include "GameCore/Interfaces/ILoggingManager1.hpp"
+#include "GameCore/Interfaces/IScriptSystem1.hpp"
+#include "GameCore/Lua/Args/Handle.hpp"
+#include "GameCore/Lua/Utility/Functions.hpp"
+#include "Data/TypedVariant.hpp"
+#include "Data/TypedVariant.inl"
+#include "Data/TypedVariantMap.hpp"
+#include "Data/TypedVariantManager.hpp"
+#include "Data/TypedVariantVector.hpp"
 #include "GameCore/Utilities/WeightedVector.hpp"
 #include "GameCore/Definition/Resolution.hpp"
 #include "GameCore/Definitions/Functions.hpp"
@@ -296,5 +314,265 @@ template void Resolution::SubmitTargetAndOption<UnitOperationTypes>(PlayerTypes,
 
 // Linux XP2 RVA 0x2c58420
 template void Resolution::GetResolutionTargets<String::Basic>(PlayerTypes, TargetVector<String::Basic>&) const;
+
+// Linux XP2 RVA 0x2c56970
+void Resolution::FindResolutionOptions() {
+    if (m_target) m_target->FindResolutionOptions();
+
+    const GameCore::Definition::Resolution* const& resDef =
+        Definitions::GetResolutionDefinitions().At(static_cast<uint>(eResolution));
+    if (!resDef->GetValidationLua()) return;
+
+    for (const PlayerTypes& aliveId : Player::Manager::GetInstance().GetAliveMajorIDs()) {
+        Data::TypedVariantMap map;
+        const uint key = map.GetManager()->RegisterKey("ResolutionOptions");
+        Data::TypedVariant kVariant;
+        Data::TypedVariantVector* values = map.GetManager()->CreateVariantVector(kVariant);
+        map.SetVariant(key, std::move(kVariant));
+        values->BeginChanges();
+
+        TargetVector<uint> targetHashes;
+        m_target->GetPossibleResolutionTargetHashesFor(aliveId, targetHashes);
+        for (const unsigned int& hash : targetHashes) values->AddVariant(hash);
+        values->EndChanges();
+
+        GameCore::Interfaces::IScriptSystem1* scriptSystem = Context::Globals::GetScriptSystem();
+        GameCore::Lua::Args::Handle args;
+        const char* szResolutionType = resDef->GetResolutionType();
+        args->Push(szResolutionType, std::strlen(szResolutionType));
+        args->Push(static_cast<int>(aliveId));
+        const char* szLua = resDef->GetValidationLua();
+        if (GameCore::Lua::Utility::CallProcessor(scriptSystem, szLua, args.get(), map)) {
+            targetHashes.clear();
+            const Data::TypedVariant* pValuesVariant = map.FindVariant(key);
+            if (pValuesVariant) {
+                const Data::TypedVariantMap* pValuesVector = *pValuesVariant;
+                if (pValuesVector) {
+                    for (const auto& value : *pValuesVector) {
+                        uint32_t hash = value.second;
+                        targetHashes.push_back(hash);
+                    }
+                }
+            }
+            m_target->SetPossibleResolutionTargetsByHashFor(aliveId, targetHashes);
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2c56d90
+PlayerTypes Resolution::CalculateWinningPlayer() {
+    eWinningPlayer = PlayerTypes::NO_PLAYER;
+
+    for (PlayerTypes ePlayer : Player::Manager::GetInstance().GetAliveMajorIDs()) {
+        if (iPlayerVotes[static_cast<size_t>(ePlayer)] != 0) continue;
+        iPlayerVotes[static_cast<size_t>(ePlayer)] = 1;
+        iSelectedOption[static_cast<size_t>(ePlayer)] = 1;
+        m_target->SetPlayerChoiceToDefault(ePlayer);
+    }
+
+    TargetVector<PlayerTypes> option1Players;
+    TargetVector<PlayerTypes> option2Players;
+    int twoOptions[2] = {0, 0};
+    int fi = 0;
+    for (int iChoice : iSelectedOption) {
+        if (iChoice == 1 || iChoice == 2) {
+            twoOptions[iChoice - 1] += iPlayerVotes[static_cast<size_t>(fi)];
+            if (iChoice == 1) option1Players.push_back(static_cast<PlayerTypes>(fi));
+            else option2Players.push_back(static_cast<PlayerTypes>(fi));
+        }
+        ++fi;
+    }
+
+    ::Types::StaticArray<uint, 64> targetIndices;
+    int iCollectionSize;
+    iCollectionSize = m_target->GetChosenTargetIndices(targetIndices);
+    TargetVector<int> vCollectionVotesOption1;
+    vCollectionVotesOption1.resize(iCollectionSize, 0);
+    TargetVector<int> vCollectionVotesOption2;
+    vCollectionVotesOption2.resize(iCollectionSize, 0);
+    for (PlayerTypes ePlayer : option1Players) {
+        vCollectionVotesOption1[targetIndices[static_cast<size_t>(ePlayer)]] +=
+            iPlayerVotes[static_cast<size_t>(ePlayer)];
+    }
+    for (PlayerTypes ePlayer : option2Players) {
+        vCollectionVotesOption2[targetIndices[static_cast<size_t>(ePlayer)]] +=
+            iPlayerVotes[static_cast<size_t>(ePlayer)];
+    }
+
+    int maxVotesOption1 = *std::max_element(vCollectionVotesOption1.begin(), vCollectionVotesOption1.end());
+    int maxVotesOption2 = *std::max_element(vCollectionVotesOption2.begin(), vCollectionVotesOption2.end());
+    TargetVector<uint> winningTargetsOption1;
+    TargetVector<uint> winningTargetsOption2;
+    for (uint iTarget = 0; iTarget < vCollectionVotesOption1.size(); ++iTarget) {
+        if (vCollectionVotesOption1[iTarget] == maxVotesOption1) winningTargetsOption1.push_back(iTarget);
+    }
+    for (uint iTarget = 0; iTarget < vCollectionVotesOption2.size(); ++iTarget) {
+        if (vCollectionVotesOption2[iTarget] == maxVotesOption2) winningTargetsOption2.push_back(iTarget);
+    }
+
+    int trueWinnerOption1 = -1;
+    int trueWinnerOption2 = -1;
+    if (maxVotesOption1 != 0 && winningTargetsOption1.size() == 1)
+        trueWinnerOption1 = static_cast<int>(winningTargetsOption1[0]);
+    if (maxVotesOption2 != 0 && winningTargetsOption2.size() == 1)
+        trueWinnerOption2 = static_cast<int>(winningTargetsOption2[0]);
+
+    if (maxVotesOption1 != 0 && trueWinnerOption1 == -1) {
+        TargetVector<uint> vWinnerTemp;
+        TargetVector<TargetVector<PlayerTypes>> votingPlayers;
+        votingPlayers.resize(static_cast<size_t>(iCollectionSize));
+        for (PlayerTypes ePlayer : option1Players) {
+            votingPlayers[targetIndices[static_cast<size_t>(ePlayer)]].push_back(ePlayer);
+        }
+        TargetVector<int> vPlayerSpentFavor;
+        vPlayerSpentFavor.resize(iCollectionSize, 0);
+        TargetVector<int> vPlayerTotalFavor;
+        vPlayerTotalFavor.resize(iCollectionSize, 0);
+        for (uint winningTarget : winningTargetsOption1) {
+            for (PlayerTypes ePlayer : votingPlayers[winningTarget]) {
+                int iThisPlayerVote = iPlayerVotes[static_cast<size_t>(ePlayer)];
+                vPlayerSpentFavor[winningTarget] +=
+                    Rules::Economic::Get().GetFavorCostOfVotes(iThisPlayerVote);
+                vPlayerTotalFavor[winningTarget] += vPlayerSpentFavor[winningTarget] +
+                    Player::Congress::Get(ePlayer).GetDiplomaticFavor();
+            }
+        }
+        TargetVector<float> vPlayerFavorPercentages;
+        vPlayerFavorPercentages.resize(iCollectionSize, 0.0f);
+        float winningPercent;
+        for (uint winningTarget : winningTargetsOption1) {
+            if (vPlayerTotalFavor[winningTarget] != 0) {
+                winningPercent = static_cast<float>(vPlayerSpentFavor[winningTarget]) /
+                    static_cast<float>(vPlayerTotalFavor[winningTarget]);
+            } else {
+                winningPercent = 0.0f;
+            }
+            vPlayerFavorPercentages[winningTarget] = winningPercent;
+        }
+        vWinnerTemp.clear();
+        winningPercent = *std::max_element(vPlayerFavorPercentages.begin(), vPlayerFavorPercentages.end());
+        for (uint winningTarget : winningTargetsOption1) {
+            if (vPlayerFavorPercentages[winningTarget] == winningPercent)
+                vWinnerTemp.push_back(winningTarget);
+            else
+                vPlayerSpentFavor[winningTarget] = 0;
+        }
+        winningTargetsOption1 = vWinnerTemp;
+        if (winningTargetsOption1.size() >= 2) {
+            vWinnerTemp.clear();
+            int highestFavor = *std::max_element(vPlayerSpentFavor.begin(), vPlayerSpentFavor.end());
+            for (uint winningTarget : winningTargetsOption1) {
+                if (vPlayerSpentFavor[winningTarget] == highestFavor) vWinnerTemp.push_back(winningTarget);
+            }
+            winningTargetsOption1 = vWinnerTemp;
+        }
+        if (winningTargetsOption1.size() >= 2) {
+            TargetVector<int> vSpecialTotalFavor;
+            for (uint winningTarget : winningTargetsOption1)
+                vSpecialTotalFavor.push_back(vPlayerTotalFavor[winningTarget]);
+            int lowestFavor = *std::min_element(vSpecialTotalFavor.begin(), vSpecialTotalFavor.end());
+            vWinnerTemp.clear();
+            for (uint winningTarget : winningTargetsOption1) {
+                if (vPlayerTotalFavor[winningTarget] == lowestFavor) vWinnerTemp.push_back(winningTarget);
+            }
+            winningTargetsOption1 = vWinnerTemp;
+        }
+        trueWinnerOption1 = static_cast<int>(winningTargetsOption1[0]);
+    }
+
+    if (maxVotesOption2 != 0 && trueWinnerOption2 == -1) {
+        TargetVector<uint> vWinnerTemp;
+        TargetVector<TargetVector<PlayerTypes>> votingPlayers;
+        votingPlayers.resize(static_cast<size_t>(iCollectionSize));
+        for (PlayerTypes ePlayer : option1Players) {
+            votingPlayers[targetIndices[static_cast<size_t>(ePlayer)]].push_back(ePlayer);
+        }
+        TargetVector<int> vPlayerSpentFavor;
+        vPlayerSpentFavor.resize(iCollectionSize, 0);
+        TargetVector<int> vPlayerTotalFavor;
+        vPlayerTotalFavor.resize(iCollectionSize, 0);
+        for (uint winningTarget : winningTargetsOption2) {
+            for (PlayerTypes ePlayer : votingPlayers[winningTarget]) {
+                int iThisPlayerVote = iPlayerVotes[static_cast<size_t>(ePlayer)];
+                vPlayerSpentFavor[winningTarget] +=
+                    Rules::Economic::Get().GetFavorCostOfVotes(iThisPlayerVote);
+                vPlayerTotalFavor[winningTarget] += vPlayerSpentFavor[winningTarget] +
+                    Player::Congress::Get(ePlayer).GetDiplomaticFavor();
+            }
+        }
+        TargetVector<float> vPlayerFavorPercentages;
+        vPlayerFavorPercentages.resize(iCollectionSize, 0.0f);
+        float winningPercent;
+        for (uint winningTarget : winningTargetsOption2) {
+            if (vPlayerTotalFavor[winningTarget] != 0) {
+                winningPercent = static_cast<float>(vPlayerSpentFavor[winningTarget]) /
+                    static_cast<float>(vPlayerTotalFavor[winningTarget]);
+            } else {
+                winningPercent = 0.0f;
+            }
+            vPlayerFavorPercentages[winningTarget] = winningPercent;
+        }
+        vWinnerTemp.clear();
+        winningPercent = *std::max_element(vPlayerFavorPercentages.begin(), vPlayerFavorPercentages.end());
+        for (uint winningTarget : winningTargetsOption2) {
+            if (vPlayerFavorPercentages[winningTarget] == winningPercent)
+                vWinnerTemp.push_back(winningTarget);
+            else
+                vPlayerSpentFavor[winningTarget] = 0;
+        }
+        winningTargetsOption2 = vWinnerTemp;
+        if (winningTargetsOption2.size() >= 2) {
+            vWinnerTemp.clear();
+            int highestFavor = *std::max_element(vPlayerSpentFavor.begin(), vPlayerSpentFavor.end());
+            for (uint winningTarget : winningTargetsOption2) {
+                if (vPlayerSpentFavor[winningTarget] == highestFavor) vWinnerTemp.push_back(winningTarget);
+            }
+            winningTargetsOption2 = vWinnerTemp;
+        }
+        if (winningTargetsOption2.size() >= 2) {
+            TargetVector<int> vSpecialTotalFavor;
+            for (uint winningTarget : winningTargetsOption2)
+                vSpecialTotalFavor.push_back(vPlayerTotalFavor[winningTarget]);
+            int lowestFavor = *std::min_element(vSpecialTotalFavor.begin(), vSpecialTotalFavor.end());
+            vWinnerTemp.clear();
+            for (uint winningTarget : winningTargetsOption2) {
+                if (vPlayerTotalFavor[winningTarget] == lowestFavor) vWinnerTemp.push_back(winningTarget);
+            }
+            winningTargetsOption2 = vWinnerTemp;
+        }
+        trueWinnerOption2 = static_cast<int>(winningTargetsOption2[0]);
+    }
+
+    if (twoOptions[0] == twoOptions[1]) {
+        if (maxVotesOption1 > maxVotesOption2) {
+            eWinningPlayer = option1Players[0];
+            m_target->SetFinalTarget(static_cast<uint>(trueWinnerOption1));
+        } else if (maxVotesOption2 > maxVotesOption1) {
+            eWinningPlayer = option2Players[0];
+            m_target->SetFinalTarget(static_cast<uint>(trueWinnerOption2));
+        } else if (option1Players[0] < option2Players[0]) {
+            eWinningPlayer = option1Players[0];
+            m_target->SetFinalTarget(static_cast<uint>(trueWinnerOption1));
+        } else {
+            eWinningPlayer = option2Players[0];
+            m_target->SetFinalTarget(static_cast<uint>(trueWinnerOption2));
+        }
+    } else if (twoOptions[0] > twoOptions[1]) {
+        eWinningPlayer = option1Players[0];
+        m_target->SetFinalTarget(static_cast<uint>(trueWinnerOption1));
+    } else {
+        eWinningPlayer = option2Players[0];
+        m_target->SetFinalTarget(static_cast<uint>(trueWinnerOption2));
+    }
+
+    GameCore::Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(0xab763662);
+    if (log && log->IsEnabled()) {
+        log->Message("%d, RESOLUTION DECIDED, %s, , %d, %d",
+            Game::GetInstance().GetCurrentGameTurn(),
+            Definitions::GetResolutionDefinitions().At(static_cast<uint>(eResolution))->GetResolutionType(),
+            GetSelectedOption(), m_target->GetFinalTargetIndex());
+    }
+    return eWinningPlayer;
+}
 
 } // namespace GameCore::Congress
