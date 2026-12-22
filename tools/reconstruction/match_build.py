@@ -120,7 +120,11 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
         # CityCommand::Init assigns a ComponentID (0x1fcd6d0). The XP2
         # constructor at 0x2d21070 sees the nonthrowing assignment and
         # tail-calls Init after constructing its request member.
-        if (source.resolve() == ROOT / "native/src/GameCore/Messages/CityCommand.cpp"
+        # ObjectPairing's Manager and GetParent also see the constructors
+        # in GameCore_PlayerComponentID.h:143-144. At 0x2696bb0 the
+        # default constructor needs no exception path to abort the guard.
+        if (source.resolve() in (ROOT / "native/src/GameCore/Messages/CityCommand.cpp",
+                                 ROOT / "native/src/GameCore/ObjectPairing/Manager.cpp")
                 and "GameCore/Player/ComponentID.cpp" not in includes):
             context.extend(["-include", "GameCore/Player/ComponentID.cpp"])
         # PlotCoord's inline definitions occur in multiple XP2 units. Both
