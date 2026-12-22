@@ -10,6 +10,7 @@
 #include "GameEffects/FactoryRepository.inl"
 #include "GameEffects/Memory/Allocator.inl"
 #include "Types/guid_t.hpp"
+#include "MSVC2012.inl"
 
 #include <cassert>
 #include <cstdlib>
@@ -26,6 +27,33 @@ struct Row {
     const char* GetName() const { return "display"; }
     const char* GetDescription() const { return "description"; }
 };
+
+void definitionMap() {
+    using Entry = std::pair<const std::string, std::shared_ptr<int>>;
+    std::MSVC2012::unordered_map<std::string, std::shared_ptr<int>, std::MSVC2012::hash<std::string>,
+                                 std::equal_to<std::string>, std::allocator<Entry>> definitions;
+    const auto& view = definitions;
+    assert(view.find("absent") == view.end());
+    auto first = definitions.emplace("first", std::make_shared<int>(7));
+    assert(first.second);
+    const auto* original = &*first.first;
+    for (int i = 0; i < 140; ++i) {
+        auto inserted = definitions.emplace(std::to_string(i), std::make_shared<int>(i));
+        assert(inserted.second);
+    }
+    definitions.reserve(500);
+    auto duplicate = definitions.emplace("first", std::make_shared<int>(9));
+    assert(!duplicate.second && &*duplicate.first == original && *original->second == 7);
+    assert(view.size() == 141);
+    for (int i = 0; i < 140; ++i) {
+        auto it = view.find(std::to_string(i));
+        assert(it != view.end() && *it->second == i);
+    }
+    definitions.clear();
+    assert(view.size() == 0 && view.find("first") == view.end());
+    definitions.emplace("first", std::make_shared<int>(11));
+    assert(*definitions.find("first")->second == 11);
+}
 
 void definitions() {
     Definition::DefinitionCollectionWithTypeIndex<Row> rows;
@@ -175,6 +203,7 @@ void collectors() {
 } // namespace
 
 int main() {
+    definitionMap();
     definitions();
     registration();
     execution();

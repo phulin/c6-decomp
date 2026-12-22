@@ -4,7 +4,9 @@
 
 #include "Types/BitwiseHash.inl"
 
+#include <stdexcept>
 #include <string>
+#include <type_traits>
 
 namespace std::MSVC2012 {
 
@@ -162,6 +164,107 @@ auto _Hash<Traits>::_Hashval(const key_type& key) const -> size_type {
     return slot;
 }
 
+template<class Traits>
+auto _Hash<Traits>::_Key(const typename Traits::value_type& entry) -> const key_type& {
+    if constexpr (std::is_same<typename Traits::value_type, key_type>::value) return entry;
+    else return entry.first;
+}
+
+// XP2 requirement map 0x241e000
+template<class Traits>
+void _Hash<Traits>::clear() noexcept {
+    _List.clear();
+    _Init(8);
+}
+
+// XP2 0x244e4e0, 0x244e4f0
+template<class Traits>
+float _Hash<Traits>::max_load_factor() const { return _Max_bucket_size; }
+
+template<class Traits>
+auto _Hash<Traits>::size() const -> size_type { return _List.size(); }
+
+// XP2 0x241ddc0
+template<class Traits>
+void _Hash<Traits>::reserve(size_type count) {
+    rehash(static_cast<size_type>(static_cast<float>(count) / max_load_factor() + 0.5f));
+}
+
+// XP2 0x244e390
+template<class Traits>
+void _Hash<Traits>::rehash(size_type count) {
+    const auto limit = _Vec.max_size() / 4;
+    size_type buckets = 8;
+    while (buckets < count && buckets < limit) buckets *= 2;
+    if (buckets < count) throw std::length_error("invalid hash bucket count");
+    const float elements = static_cast<float>(size());
+    while (buckets < limit && elements / buckets > max_load_factor()) buckets *= 2;
+    _Init(buckets);
+    _Reinsert();
+}
+
+// XP2 0x241e030, 0x244f580, 0x244f590
+template<class Traits>
+auto _Hash<Traits>::end() const -> const_iterator { return _List.end(); }
+
+template<class Traits>
+auto _Hash<Traits>::_Begin(size_type bucket) const -> const_iterator {
+    return _Vec[2 * bucket];
+}
+
+template<class Traits>
+auto _Hash<Traits>::_End(size_type bucket) const -> const_iterator {
+    const_iterator last = _Vec[2 * bucket + 1];
+    return last == end() ? last : std::next(last);
+}
+
+// XP2 0x241e020, 0x244f4d0
+template<class Traits>
+auto _Hash<Traits>::find(const key_type& key) const -> const_iterator { return lower_bound(key); }
+
+template<class Traits>
+auto _Hash<Traits>::lower_bound(const key_type& key) const -> const_iterator {
+    const auto bucket = _Hashval(key);
+    for (auto it = _Begin(bucket); it != _End(bucket); ++it) {
+        if (!Traits::operator()(_Key(*it), key)) {
+            if (!Traits::operator()(key, _Key(*it))) return it;
+            break;
+        }
+    }
+    return end();
+}
+
+// XP2 0x241dfc0 and 0x244e560 construct before checking for duplicates.
+template<class Traits>
+template<class... Args>
+auto _Hash<Traits>::emplace(Args&&... args) -> std::pair<iterator, bool> {
+    _List.emplace_front(std::forward<Args>(args)...);
+    auto node = _List.begin();
+    const auto& key = _Key(*node);
+    size_type bucket;
+    try {
+        bucket = _Hashval(key);
+        auto it = _Vec[2 * bucket];
+        if (it != end()) {
+            auto current = _Vec[2 * bucket + 1];
+            for (;;) {
+                if (!Traits::operator()(key, _Key(*current)) && !Traits::operator()(_Key(*current), key)) {
+                    _List.pop_front();
+                    return {current, false};
+                }
+                if (current == it) break;
+                --current;
+            }
+        }
+    } catch (...) {
+        _List.pop_front();
+        throw;
+    }
+    _Insert_bucket(node, bucket);
+    _Check_size();
+    return {node, true};
+}
+
 // Linux XP2 RVA 0x2520910
 template<class Traits>
 auto _Hash<Traits>::lower_bound(const key_type& key) -> iterator {
@@ -169,7 +272,7 @@ auto _Hash<Traits>::lower_bound(const key_type& key) -> iterator {
     auto it = _Vec[slot];
     if (it == end()) return end();
     for (;;) {
-        if (!Traits::operator()(*it, key)) return it;
+        if (!Traits::operator()(_Key(*it), key)) return it;
         if (it == _Vec[slot + 1]) return end();
         ++it;
     }
@@ -180,6 +283,13 @@ template<class Traits>
 void _Hash<Traits>::_Insert_bucket(iterator node, size_type bucket) {
     auto& first = _Vec[2 * bucket];
     auto& last = _Vec[2 * bucket + 1];
+    if constexpr (!std::is_same<typename Traits::value_type, key_type>::value) {
+        // XP2 0x244e810 inserts at the low end of an existing map bucket.
+        _List.splice(first, _List, node);
+        if (first == end()) last = node;
+        first = node;
+        return;
+    }
     if (first == end()) first = node;
     else _List.splice(std::next(last), _List, node);
     last = node;
@@ -188,9 +298,17 @@ void _Hash<Traits>::_Insert_bucket(iterator node, size_type bucket) {
 // Linux XP2 RVA 0x25206e0
 template<class Traits>
 void _Hash<Traits>::_Reinsert() {
+    if constexpr (!std::is_same<typename Traits::value_type, key_type>::value) {
+        // XP2 0x244e500 moves each original node out of the unindexed prefix.
+        for (auto remaining = _List.size(); remaining; --remaining) {
+            auto node = _List.begin();
+            _Insert_bucket(node, _Hashval(_Key(*node)));
+        }
+        return;
+    }
     for (auto it = _List.begin(); it != _List.end();) {
         const auto node = it++;
-        _Insert_bucket(node, _Hashval(*node));
+        _Insert_bucket(node, _Hashval(_Key(*node)));
     }
 }
 
