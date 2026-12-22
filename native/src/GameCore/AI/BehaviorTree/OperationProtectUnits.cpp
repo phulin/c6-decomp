@@ -64,7 +64,7 @@ ACTION_STATE OperationProtectUnits::Update(NodeData & data, const GameCore::Play
     if (protectPercent) {
         damageFraction = static_cast<float>(*myData.ProtectPercent.Get()) * 0.01f;
     } else {
-        damageFraction = 0.33f;
+        damageFraction = 33 * 0.01f;
     }
     myData.EndangeredUnits = false;
     const GameCore::AI::InfluenceMap & influenceMap = owner.GetInfluenceMap();
