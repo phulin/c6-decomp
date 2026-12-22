@@ -79,9 +79,10 @@ T& SparsePlotData<T>::operator[](int index) {
 // Linux XP2 RVA 0x2de9c60
 template<class T>
 const T& SparsePlotData<T>::operator[](int index) const {
-    if (index < 0 || index >= int(m_mapPlotToIndex.size())) return m_emptyData;
-    const int row = m_mapPlotToIndex[index];
-    return row == -1 ? m_emptyData : m_plotData[row];
+    if (m_mapPlotToIndex.size() == 0 || index < 0 || index >= int(m_mapPlotToIndex.size()))
+        return m_emptyData;
+    if (m_mapPlotToIndex[index] == -1) return m_emptyData;
+    return m_plotData[m_mapPlotToIndex[index]];
 }
 
 // Linux XP2 template SparsePlotData.Serialize
@@ -89,7 +90,10 @@ const T& SparsePlotData<T>::operator[](int index) const {
 // Linux XP2 RVA 0x2ddfc00
 template<class T>
 void SparsePlotData<T>::Serialize(Serialization::OStream& out, const SparsePlotData& data) {
-    out << 4 << data.m_emptyData << data.m_mapPlotToIndex << data.m_plotData;
+    out << 4;
+    out << data.m_emptyData;
+    out << data.m_mapPlotToIndex;
+    out << data.m_plotData;
 }
 
 // Linux XP2 template SparsePlotData.Deserialize
@@ -98,7 +102,10 @@ void SparsePlotData<T>::Serialize(Serialization::OStream& out, const SparsePlotD
 template<class T>
 void SparsePlotData<T>::Deserialize(Serialization::IStream& in, SparsePlotData& data) {
     int version;
-    in >> version >> data.m_emptyData >> data.m_mapPlotToIndex >> data.m_plotData;
+    in >> version;
+    in >> data.m_emptyData;
+    in >> data.m_mapPlotToIndex;
+    in >> data.m_plotData;
 }
 
 } // namespace GameCore::Map
