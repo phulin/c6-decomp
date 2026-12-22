@@ -50,6 +50,7 @@ GameCore::Player::Instance & Treasury::EditPlayer() {
 #include "GameCore/Message/Signal.inl"
 #include "GameCore/ObjectPairing/Manager.hpp"
 #include "GameCore/Player/Cities.hpp"
+#include "RecycledIDContainer.inl"
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
@@ -175,9 +176,8 @@ GameAttribute Treasury::CalculateGoldYield(bool bIncludeSteps) const {
         const auto* dealItem = GameCore::Diplomacy::Deal::Manager::GetDealItemByID(dealId.first, dealId.second);
         if (!dealItem || dealItem->GetToPlayer() != pkPlayer->GetID()) continue;
         GameCore::Player::Instance& otherPlayer = GameCore::Player::Manager::GetInstance().GetPlayer(dealItem->GetFromPlayer());
-        const FixedPoint xAmount(dealItem->GetAmount());
-        const int iTurnsLeft = dealItem->GetDuration() - Context::Globals::GetGame()->GetCurrentGameTurn() + dealItem->GetEnactedTurn();
-        fromDeals.AddStep(xAmount, "LOC_PLAYER_YIELD_GOLD_FROM_DEAL_ITEM", otherPlayer.GetName(), iTurnsLeft);
+        fromDeals.AddStep(FixedPoint(dealItem->GetAmount()), "LOC_PLAYER_YIELD_GOLD_FROM_DEAL_ITEM", otherPlayer.GetName(),
+            dealItem->GetDuration() - Context::Globals::GetGame()->GetCurrentGameTurn() + dealItem->GetEnactedTurn());
     }
     value.Base().AddStep(std::move(fromDeals), "LOC_PLAYER_YIELD_GOLD_FROM_DEALS");
 
@@ -220,11 +220,10 @@ GameAttribute Treasury::CalculateTotalMaintenance(bool bIncludeSteps) const {
     TrackedValue fromTrade(bIncludeSteps, FixedPoint(0));
     for (const auto& dealId : m_aiGoldDiplomaticDeals.get()) {
         const auto* dealItem = GameCore::Diplomacy::Deal::Manager::GetDealItemByID(dealId.first, dealId.second);
-        if (!dealItem || dealItem->GetFromPlayer() != GetPlayer().GetID()) continue;
+        if (!dealItem || dealItem->GetFromPlayer() != m_pPlayer.operator->()->GetID()) continue;
         GameCore::Player::Instance& otherPlayer = GameCore::Player::Manager::GetInstance().GetPlayer(dealItem->GetToPlayer());
-        const FixedPoint xAmount(dealItem->GetAmount());
-        const int iTurnsLeft = dealItem->GetDuration() - Context::Globals::GetGame()->GetCurrentGameTurn() + dealItem->GetEnactedTurn();
-        fromTrade.AddStep(xAmount, "LOC_PLAYER_GOLD_COST_FROM_DEAL_ITEM", otherPlayer.GetName(), iTurnsLeft);
+        fromTrade.AddStep(FixedPoint(dealItem->GetAmount()), "LOC_PLAYER_GOLD_COST_FROM_DEAL_ITEM", otherPlayer.GetName(),
+            dealItem->GetDuration() - Context::Globals::GetGame()->GetCurrentGameTurn() + dealItem->GetEnactedTurn());
     }
     value.Base().AddStep(std::move(fromTrade), "LOC_PLAYER_GOLD_COST_FROM_DEALS");
     return value;
@@ -249,8 +248,10 @@ TrackedValue Treasury::CalculateMaintenanceFromCities(bool bIncludeSteps) const 
             }
             const GameCore::City::Districts& districts = kCity.GetDistricts();
             for (auto* const& districtInfo : districtInfos) {
-                const GameCore::DistrictTypes eDistrict = static_cast<GameCore::DistrictTypes>(districtInfo->GetCollectionIndex());
-                if (districts.HasDistrict(eDistrict, true, false) && !districts.AreAllPillaged(eDistrict)) {
+                if (districts.HasDistrict(
+                        static_cast<GameCore::DistrictTypes>(districtInfo->GetCollectionIndex()), true, false) &&
+                    !districts.AreAllPillaged(
+                        static_cast<GameCore::DistrictTypes>(districtInfo->GetCollectionIndex()))) {
                     amount += FixedPoint(districtInfo->GetMaintenance());
                 }
             }
@@ -269,9 +270,8 @@ TrackedValue Treasury::CalculateUnitMaintenance(bool bIncludeSteps) const {
     for (auto* const& unit : units) {
         int iMaintPer = unit->GetMaintenance();
         if (iMaintPer <= 0) continue;
-        const int iType = unit->GetCollectionIndex();
         if (iMaintPer > iDiscount) {
-            int count = stats.GetNumUnitsOfType(static_cast<GameCore::UnitTypes>(iType),
+            int count = stats.GetNumUnitsOfType(static_cast<GameCore::UnitTypes>(unit->GetCollectionIndex()),
                 GameCore::MilitaryFormationTypes::STANDARD_MILITARY_FORMATION, false, false);
             FixedPoint amount((iMaintPer - iDiscount) * count);
             value.AddStep(amount, "LOC_PLAYER_YIELD_GOLD_MAINTENANCE_FROM_UNIT", unit->GetName(), iMaintPer, iDiscount, count);
@@ -279,7 +279,7 @@ TrackedValue Treasury::CalculateUnitMaintenance(bool bIncludeSteps) const {
         int iCorpsMaintenanceCost = (FixedPoint(iMaintPer) * FixedPoint(
             Context::Globals::GetParameters()->UNIT_CORPS_COST_MODIFIER())).Round();
         if (iCorpsMaintenanceCost > iDiscount) {
-            int count = stats.GetNumUnitsOfType(static_cast<GameCore::UnitTypes>(iType),
+            int count = stats.GetNumUnitsOfType(static_cast<GameCore::UnitTypes>(unit->GetCollectionIndex()),
                 GameCore::MilitaryFormationTypes::CORPS_MILITARY_FORMATION, false, false);
             FixedPoint amount((iCorpsMaintenanceCost - iDiscount) * count);
             value.AddStep(amount, "LOC_PLAYER_YIELD_GOLD_MAINTENANCE_FROM_UNIT", unit->GetName(),
@@ -288,7 +288,7 @@ TrackedValue Treasury::CalculateUnitMaintenance(bool bIncludeSteps) const {
         int iArmyMaintenanceCost = (FixedPoint(iMaintPer) * FixedPoint(
             Context::Globals::GetParameters()->UNIT_ARMY_COST_MODIFIER())).Round();
         if (iArmyMaintenanceCost > iDiscount) {
-            int count = stats.GetNumUnitsOfType(static_cast<GameCore::UnitTypes>(iType),
+            int count = stats.GetNumUnitsOfType(static_cast<GameCore::UnitTypes>(unit->GetCollectionIndex()),
                 GameCore::MilitaryFormationTypes::ARMY_MILITARY_FORMATION, false, false);
             FixedPoint amount((iArmyMaintenanceCost - iDiscount) * count);
             value.AddStep(amount, "LOC_PLAYER_YIELD_GOLD_MAINTENANCE_FROM_UNIT", unit->GetName(),
@@ -368,8 +368,8 @@ TrackedValue Treasury::CalculateDistrictMaintenance(bool bIncludeSteps) const {
     for (auto* const& dist : districts) {
         int iMaintPer = dist->GetMaintenance();
         if (iMaintPer <= 0) continue;
-        const int iType = dist->GetCollectionIndex();
-        int count = stats.GetNumDistrictsOfType(static_cast<GameCore::DistrictTypes>(iType), false, false, false);
+        int count = stats.GetNumDistrictsOfType(
+            static_cast<GameCore::DistrictTypes>(dist->GetCollectionIndex()), false, false, false);
         const FixedPoint amount(iMaintPer * count);
         value.AddStep(amount, "LOC_PLAYER_YIELD_GOLD_MAINTENANCE_FROM_DISTRICT", dist->GetName(), iMaintPer, count);
     }
@@ -421,10 +421,16 @@ void Treasury::DisbandUnit() {
     const GameCore::PlotCoord kCoord = pkUnit->GetLocation();
     GameCore::Unit::Manager::Edit().Kill(pkUnit, true, static_cast<GameCore::PlayerTypes>(-1));
     Localization::String szSummary;
-    szSummary = Localization::Lookup("LOC_NOTIFICATION_UNIT_DISBANDED_SUMMARY");
+    {
+        const Localization::String summary = Localization::Lookup("LOC_NOTIFICATION_UNIT_DISBANDED_SUMMARY");
+        szSummary = summary;
+    }
     szSummary << GameCore::Unit::CManager::GetTypeName(pkUnit);
     Localization::String szMessage;
-    szMessage = Localization::Lookup("LOC_NOTIFICATION_UNIT_DISBANDED_MESSAGE");
+    {
+        const Localization::String message = Localization::Lookup("LOC_NOTIFICATION_UNIT_DISBANDED_MESSAGE");
+        szMessage = message;
+    }
     Reporting::Notification::Send(pkUnit->GetOwner(), Reporting::Notification::Type(0x4d7a243b),
         kCoord, szMessage, szSummary);
 }
@@ -589,11 +595,11 @@ GameCore::FixedPoint Treasury::CalculateGoldYieldExcludingTrade() {
         const auto* dealItem = GameCore::Diplomacy::Deal::Manager::GetDealItemByID(dealId.first, dealId.second);
         if (!dealItem) continue;
         if (dealItem->GetToPlayer() == m_pPlayer.operator->()->GetID()) {
-            const FixedPointT<8> xAmount(dealItem->GetAmount());
-            m_xCachedNetIncomeExcludingTrade = m_xCachedNetIncomeExcludingTrade.get() - xAmount;
+            m_xCachedNetIncomeExcludingTrade = m_xCachedNetIncomeExcludingTrade.get() -
+                FixedPointT<8>(dealItem->GetAmount());
         } else if (dealItem->GetFromPlayer() == m_pPlayer.operator->()->GetID()) {
-            const FixedPointT<8> xAmount(dealItem->GetAmount());
-            m_xCachedNetIncomeExcludingTrade = m_xCachedNetIncomeExcludingTrade.get() + xAmount;
+            m_xCachedNetIncomeExcludingTrade = m_xCachedNetIncomeExcludingTrade.get() +
+                FixedPointT<8>(dealItem->GetAmount());
         }
     }
     return m_xCachedNetIncomeExcludingTrade.get();
