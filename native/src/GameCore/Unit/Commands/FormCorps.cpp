@@ -4,6 +4,35 @@
 #include "GameCore/Unit/Commands/Types/TypeHash.hpp"
 #include "GameCore/Unit/Commands/Manager.hpp"
 #include "Platform/Memory.hpp"
+#include "Data/TypedVariantMap.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.hpp"
+#include "GameCore/Definition/UnitAbility.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Map/IInstance.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Map/UnitContainer.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/UnitID.hpp"
+#include "GameCore/Player/Units.hpp"
+#include "GameCore/PlotCoord.hpp"
+#include "GameCore/Rules/Combat/Functions.hpp"
+#include "GameCore/Rules/Combat/Instance.hpp"
+#include "GameCore/Rules/Units/Functions.hpp"
+#include "GameCore/Rules/Units/Instance.hpp"
+#include "GameCore/Unit/CInstance.hpp"
+#include "GameCore/Unit/Experience.hpp"
+#include "GameCore/Unit/IInstance.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/CManager.hpp"
+#include "GameCore/Player/ComponentID.inl"
+#include "String/BasicT.inl"
+#include "Types/Vector.inl"
+
+#include <EASTL/fixed_vector.h>
+#include <algorithm>
 
 namespace GameCore::Unit::Commands {
 
@@ -60,6 +89,155 @@ FormCorps::ClassParameters* FormCorps::EditParameters(SharedParameters::Instance
 // Linux XP2 RVA 0x2d82870
 const FormCorps::ClassParameters* FormCorps::GetParameters(const SharedParameters::InstanceRef pkParameters) {
     return static_cast<const ClassParameters*>(pkParameters.get());
+}
+
+// Linux XP2 RVA 0x2d81e90
+bool FormCorps::CanStart(const GameCore::Unit::Instance* pkUnit,
+                         const Command& kRequest,
+                         bool,
+                         ResultsType* pkResults) {
+    GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
+    if (!GameCore::Definitions::GetUnitCommandDefinitions().Find(GetHash()))
+        return false;
+
+    if (!GameCore::Rules::Units::Get().CanFormMilitaryFormation(
+            pkUnit->GetOwner(), pkUnit->GetDomain(),
+            static_cast<GameCore::MilitaryFormationTypes>(1), pkUnit))
+        return false;
+
+    const GameCore::Player::UnitID unitID =
+        GetParameters(kRequest.pkParameters)
+            ? GetParameters(kRequest.pkParameters)->AsUnitID()
+            : GameCore::Player::UnitID();
+    if (unitID.IsValid()) {
+        const auto& player = GameCore::Context::Globals::GetPlayer(unitID.GetPlayer());
+        const GameCore::Unit::Instance* pOther =
+            player.GetUnits().Find(unitID.GetID());
+        if (!pOther) return false;
+
+        const GameCore::Map::Plot::Instance* pOtherPlot = pOther->GetPlot();
+        if (!pOther->IsCombat() || !pOtherPlot) return false;
+        if (!pOtherPlot->IsAdjacent(pkUnit->GetPlot())) return false;
+        if (pOther->GetOwner() != pkUnit->GetOwner()) return false;
+        if (pkUnit->GetType() != pOther->GetType()) return false;
+        if (pOther->IsLevied()) return false;
+        if (pOther->GetMilitaryFormation() !=
+            static_cast<GameCore::MilitaryFormationTypes>(0))
+            return false;
+        return true;
+    }
+
+    using ComponentVector = eastl::vector<
+        GameCore::Player::ComponentID,
+        eastl::fixed_vector_allocator<8, 32, 8, 0, true, eastl::allocator>>;
+    eastl::fixed_vector<GameCore::Player::ComponentID, 32, true, eastl::allocator>
+        candidates;
+    const GameCore::Map::Instance* pMap = GameCore::Context::Globals::GetMap();
+    const auto& location = pkUnit->GetLocation();
+    const uint layer = pkUnit->GetLocationLayer();
+    for (int direction = 0; direction < 6; ++direction) {
+        const GameCore::Map::Plot::Instance* pPlot = pMap->GetAdjacentPlot(
+            location, static_cast<GameCore::DirectionTypes>(direction));
+        if (!pPlot) continue;
+
+        const auto& units = GameCore::Context::Globals::GetMap()->GetUnits().GetUnits(
+            pPlot->GetLocation(), layer);
+        auto it = units.begin();
+        while (it != units.end()) {
+            const GameCore::Player::ComponentID& componentID = *it;
+            if (componentID.IsValid()) {
+                const auto& owner =
+                    GameCore::Context::Globals::GetPlayer(componentID.GetOwner());
+                const GameCore::Unit::Instance* pCandidate =
+                    owner.GetUnits().Find(componentID.GetID());
+                if (pCandidate && pCandidate->IsCombat() &&
+                    pCandidate->GetOwner() == pkUnit->GetOwner() &&
+                    pkUnit->GetType() == pCandidate->GetType() &&
+                    !pCandidate->IsLevied() &&
+                    pCandidate->GetMilitaryFormation() ==
+                        static_cast<GameCore::MilitaryFormationTypes>(0))
+                    static_cast<ComponentVector&>(candidates).push_back(
+                        pCandidate->GetComponentID());
+            }
+            ++it;
+        }
+    }
+
+    if (pkResults) {
+        pkResults->SetVariant<GameCore::Player::ComponentID>(
+            0x1525901cu, &candidates.front(), candidates.size(),
+            static_cast<Data::VariantValueType>(0x401), 0x1000000u);
+    }
+    return candidates.size() != 0;
+}
+
+// Linux XP2 RVA 0x2d822b0
+void FormCorps::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
+    const GameCore::Player::UnitID unitID =
+        GetParameters(kCommand.pkParameters)->AsUnitID();
+    if (unitID.IsValid()) {
+        GameCore::Unit::Instance* pOther =
+            GameCore::Unit::CManager::EditUnit(unitID);
+        GameCore::Player::Instance& player =
+            GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
+        pkUnit->SetMilitaryFormation(static_cast<GameCore::MilitaryFormationTypes>(1));
+
+        const int damage = (pkUnit->GetDamage() + pOther->GetDamage()) / 2;
+        pkUnit->SetDamage(damage);
+
+        const int buildCharges = pkUnit->GetBuildCharges();
+        const int otherBuildCharges = pOther->GetBuildCharges();
+        const int parkCharges = pkUnit->GetParkCharges();
+        const int otherParkCharges = pOther->GetParkCharges();
+        const int maxBuildCharges =
+            buildCharges < otherBuildCharges ? otherBuildCharges : buildCharges;
+        const int maxParkCharges =
+            parkCharges < otherParkCharges ? otherParkCharges : parkCharges;
+        pkUnit->SetBuildCharges(maxBuildCharges);
+        pkUnit->SetParkCharges(maxParkCharges);
+
+        const int experience = std::max(
+            pkUnit->GetExperience().GetExperiencePoints(),
+            pOther->GetExperience().GetExperiencePoints());
+        const int level = std::max(pkUnit->GetExperience().GetLevel(),
+                                   pOther->GetExperience().GetLevel());
+        pkUnit->EditExperience().SetLevelAndExperience(level, experience);
+
+        const ::Types::Vector<GameCore::UnitPromotionTypes,
+                              ::Types::LinearAlloc::Default<1, 0>> promotions =
+            pOther->GetExperience().GetPromotions();
+        for (std::size_t i = 0; i < promotions.size(); ++i) {
+            if (!pkUnit->GetExperience().HasPromotion(promotions[i]))
+                pkUnit->EditExperience().GrantPromotion(promotions[i], true);
+        }
+
+        const char* veteranName =
+            pkUnit->GetExperience().GetVeteranName().c_str();
+        if (!*veteranName) {
+            const char* otherVeteranName =
+                pOther->GetExperience().GetVeteranName().c_str();
+            if (*otherVeteranName)
+                pkUnit->EditExperience().SetVeteranName(
+                    GameCore::Unit::Experience::NameString(otherVeteranName));
+        }
+
+        const ::Types::Vector<GameCore::UnitAbilityTypes,
+                              ::Types::LinearAlloc::Default<1, 0>> abilities =
+            pOther->GetAbilities();
+        const auto& abilityDefinitions =
+            GameCore::Definitions::GetUnitAbilityDefinitions();
+        for (std::size_t i = 0; i < abilities.size(); ++i) {
+            if (!pkUnit->HasAbility(abilities[i]) &&
+                abilityDefinitions.At(static_cast<unsigned int>(abilities[i]))->IsPermanent())
+                pkUnit->AddAbilityCount(abilities[i]);
+        }
+
+        const GameCore::PlotCoord location = pOther->GetLocation();
+        GameCore::Rules::Combat::Get().CheckForSiegeNear(location, pkUnit->GetOwner());
+        player.EditUnits().DelayedDestroy(pOther);
+        pkUnit->FinishMoves();
+    }
+    BaseHandler::Start(pkUnit, kCommand);
 }
 
 } // namespace GameCore::Unit::Commands
