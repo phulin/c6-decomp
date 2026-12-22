@@ -443,6 +443,24 @@ class MatcherTest(unittest.TestCase):
         self.image.code = lambda sym: original if sym == target else b"\x90"
         self.assertIsNone(resolve())
 
+        # _Pop_heap_0 calls through a PLT entry, then jumps to _Pop_heap.
+        self.image.code = lambda sym: original if sym == target else b"\xc3"
+        self.image.plt = {"target": 0x3110}
+        common.code = lambda sym: b"\xe8\0\0\0\0" + original[5:]
+        call = Relocation(0x101, PLT32, self.external, -4)
+        common.relocations[3] = [call]
+        self.assertIsNone(resolve())  # Split build calls a local function.
+        self.obj.relocations[3][0] = call._replace(offset=1)
+        self.assertEqual(resolve()[1]["references"][1]["symbol"], "target")
+        self.image.plt["target"] += 1
+        self.assertIsNone(resolve())
+        self.image.plt["target"] -= 1
+        common.relocations[3] = [call._replace(addend=-3)]
+        self.assertIsNone(resolve())
+        common.relocations[3] = [call]
+        self.obj.relocations[3].pop(0)
+        self.assertIsNone(resolve())
+
     def test_short_jump_requires_matching_unsplit_caller_and_proven_local_callee(self):
         target = Symbol("helper", 2, 1, self.rva + 16, 1)
         split = target._replace(section=3, value=0)
