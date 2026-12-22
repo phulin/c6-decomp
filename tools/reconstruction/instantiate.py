@@ -193,6 +193,31 @@ def signal_slots(tree, homes, batch_size=32):
         yield f"MessageSlot_{start // batch_size}", "\n".join(lines) + "\n"
 
 
+def type_conversions(tree, batch_size=32):
+    """Instantiate the HashID conversion helpers observed in GameCoreTypes_Conversion.h."""
+    declarations = set()
+    with (tree / "free-functions.jsonl").open() as stream:
+        for row in map(json.loads, stream):
+            if not row.get("rvas"):
+                continue
+            match = re.fullmatch(r"GameCore::Types::(GetHashT|GetIndexT|GetNameT)<(GameCore::\w+)>",
+                                 row["name"])
+            if not match:
+                continue
+            method, value = match.groups()
+            result = {"GetHashT": "uint", "GetIndexT": value, "GetNameT": "const char *"}[method]
+            signature = f"{result} {method}<{value}>(GameCore::HashID"
+            if not re.fullmatch(re.escape(signature) + r"(?: \w+)?\);", row["decl"]):
+                raise ValueError(f"unexpected type conversion declaration {row['decl']}")
+            declarations.add(signature + ");")
+    ordered = sorted(declarations)
+    for start in range(0, len(ordered), batch_size):
+        lines = ['#include "GameCore/Types/Functions.inl"', "", "namespace GameCore::Types {"]
+        lines.extend("template " + decl for decl in ordered[start:start + batch_size])
+        lines.append("} // namespace GameCore::Types")
+        yield f"TypeConversion_{start // batch_size}", "\n".join(lines) + "\n"
+
+
 STREAM_HELPERS = {
     "HashToIndex", "IndexToHash", "ValidateHash", "ReadHashToIndex", "WriteIndexToHash",
     "ReadHashToIndexVersioned", "ReadIndexHashArray", "WriteIndexHashArray",
@@ -268,6 +293,7 @@ def instances(tree, batch_size=32):
     with (tree / "coverage.jsonl").open() as stream:
         homes = {r["name"]: r["header"] for r in map(json.loads, stream) if r["header"]}
     yield from signal_slots(tree, homes, batch_size)
+    yield from type_conversions(tree, batch_size)
     yield from stream_helpers(tree, homes, batch_size)
     with (tree / "member-instances.jsonl").open() as stream:
         methods = {row["name"]: row["functions"] for row in map(json.loads, stream)}
