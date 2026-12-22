@@ -1,3 +1,4 @@
+#include "fastdelegate/FastDelegate1.inl"
 #include "FAutoVariableAccess.inl"
 #include "FAutoVariableDestructor.inl"
 #include "FAutoVariableConstructor.inl"
