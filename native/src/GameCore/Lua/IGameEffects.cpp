@@ -1,3 +1,4 @@
+#include "ExecuteGameCore.inl"
 #include "GameCore/Lua/IGameEffects.hpp"
 #include <algorithm>
 #include <iterator>
@@ -26,7 +27,6 @@ namespace GameEffects {
 GameEffects::ModifierObjectReference GetModifierObject(int instanceId);
 }
 
-const char* luaL_checklstring(lua_State*, int, std::size_t*);
 #include "Platform/Memory.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Instance.hpp"

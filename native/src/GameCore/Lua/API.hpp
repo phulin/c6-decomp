@@ -4,8 +4,9 @@
 #include "lua_Integer.hpp"
 #include "lua_Number.hpp"
 
-// XP2's C++ Lua entry points. The generated tree supplies the HKS types
-// but omits namespace and global functions.
+struct HksObject;
+
+// XP2's C++ Lua entry points, including calls supplied by the host.
 int lua_gc(lua_State*, int, int);
 int lua_gettop(lua_State*);
 void lua_settop(lua_State*, int);
@@ -39,6 +40,7 @@ void lua_rawget(lua_State*, int);
 void lua_rawset(lua_State*, int);
 void lua_rawseti(lua_State*, int, int);
 int lua_isnumber(lua_State*, int);
+const char* luaL_checklstring(lua_State*, int, std::size_t*);
 lua_Integer luaL_checkinteger(lua_State*, int);
 lua_Integer luaL_optinteger(lua_State*, int, lua_Integer);
 void luaL_checktype(lua_State*, int, int);
@@ -47,6 +49,7 @@ void lua_rawgeti(lua_State*, int, int);
 int lua_istable(lua_State*, int);
 int lua_setmetatable(lua_State*, int);
 int luaL_error(lua_State*, const char*, ...);
+HksObject hks_obj_newlstringhashed(lua_State*, const char*, std::size_t, unsigned int);
 void hks_pushnamedcclosure(lua_State*, lua_CFunction, int, const char*, int);
 
 namespace Lua::Details {
