@@ -40,6 +40,7 @@ GameCore::Player::DiplomacyBlackboard & Diplomacy::GetBlackboard() {
 #include "GameCore/Combat/Manager.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Configuration/Game/Instance.hpp"
 #include "GameCore/Definition/Discussion.hpp"
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
@@ -64,6 +65,7 @@ GameCore::Player::DiplomacyBlackboard & Diplomacy::GetBlackboard() {
 #include "GameCore/Diplomacy/Statement/Warning.hpp"
 #include "GameCore/Messages/DiplomacyDeal.hpp"
 #include "GameCore/Player/CityID.hpp"
+#include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/CityWarWeariness.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/IncursionData.hpp"
@@ -74,6 +76,8 @@ GameCore::Player::DiplomacyBlackboard & Diplomacy::GetBlackboard() {
 #include "GameCore/Player/PromiseData.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Player/Techs.hpp"
+#include "GameCore/Player/Eras.hpp"
+#include "GameCore/BoostSource.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Reporting/Notification/PlayerNotifications.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
@@ -97,6 +101,8 @@ GameCore::Player::DiplomacyBlackboard & Diplomacy::GetBlackboard() {
 #include "GameCore/Reporting/Notification/Type.hpp"
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Eras.hpp"
+#include "GameCore/Game/Signals.hpp"
 #include "GameCore/Rules/Economic/Functions.hpp"
 #include "GameCore/Rules/Economic/Instance.hpp"
 #include "GameCore/Player/Congress.hpp"
@@ -1098,6 +1104,178 @@ void Diplomacy::SetVisibilityOn(PlayerTypes player, DiplomaticVisibilityTypes ne
     m_diplomaticVisibility.edit()[static_cast<size_t>(player)] = newVisibility;
     Reporting::Event::Type event(0x3b09d4beu);
     Reporting::Event::Send(event, static_cast<int>(GetPlayer().GetID()), static_cast<int>(player));
+}
+
+// Linux XP2 RVA 0x2aa61d0
+void Diplomacy::SetHasDelegationAt(PlayerTypes player, bool value) {
+    m_bHasDelegation.edit()[static_cast<size_t>(player)] = value;
+    auto& signals = Context::Globals::GetGame()->GetSignals();
+    auto* signal = &signals.OnDelegationEnded;
+    if (value) signal = &signals.OnDelegationEstablished;
+    const auto* owner = &Manager::GetInstance().GetPlayer(GetPlayer().GetID());
+    const auto* other = &Manager::GetInstance().GetPlayer(player);
+    signal->Dispatch(owner, other);
+}
+
+// Linux XP2 RVA 0x2aa7440
+bool Diplomacy::IsOccupyingOriginalFriendCity(PlayerTypes player) const {
+    const auto* recipient = &Context::Globals::GetPlayer(player);
+    const auto& others = Context::Globals::GetGame()->GetPlayerManager().GetAliveMajors();
+    auto other = others.begin();
+    const auto othersEnd = others.end();
+    for (; other != othersEnd; ++other) {
+        if (recipient->GetDiplomacy().HasDeclaredFriendship((*other)->GetID()) ||
+            recipient->GetDiplomacy().HasAllied((*other)->GetID())) {
+            if (IsOccupyingOriginalCity((*other)->GetID())) return true;
+        }
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2aa7510
+bool Diplomacy::IsWarOnAlliedCityState(PlayerTypes player) const {
+    const auto& recipient = Context::Globals::GetPlayer(player);
+    const auto& minors = Context::Globals::GetGame()->GetPlayerManager().GetAliveMinors();
+    auto minor = minors.begin();
+    const auto minorsEnd = minors.end();
+    for (; minor != minorsEnd; ++minor) {
+        if ((*minor)->GetInfluence().GetSuzerain() == m_pPlayer->GetID() &&
+            recipient.IsAtWarWith((*minor)->GetID())) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2aa75c0
+int Diplomacy::GetEraLeadOver(PlayerTypes player) const {
+    const auto& currentEras = Definitions::GetEraDefinitions();
+    const auto* currentDefinition = currentEras.At(
+        static_cast<unsigned>(GetPlayer().GetEras().GetEra()));
+    const int currentChronology = currentDefinition->GetChronologyIndex();
+    const auto& otherEras = Definitions::GetEraDefinitions();
+    const auto* otherDefinition = otherEras.At(static_cast<unsigned>(
+        Context::Globals::GetPlayer(player).GetEras().GetEra()));
+    return currentChronology - otherDefinition->GetChronologyIndex();
+}
+
+// Linux XP2 RVA 0x2aa77e0
+bool Diplomacy::HasGoldenAgeWithCommemorationType(CommemorationTypes commemoration) const {
+    if (!Context::Globals::GetGame()) return false;
+    if (!Game::Eras::Get().HasGoldenAge(m_pPlayer->GetID())) return false;
+    const bool active = Game::Eras::Get().HasActiveCommemoration(
+        m_pPlayer->GetID(), commemoration);
+    if (active) return true;
+    return false;
+}
+
+// Linux XP2 RVA 0x2aacc20
+bool Diplomacy::HasConqueredMinor() const {
+    const auto& cities = GetPlayer().GetCities();
+    auto city = cities.begin();
+    const auto citiesEnd = cities.end();
+    for (; city != citiesEnd; ++city) {
+        const auto& currentCity = *city;
+        if (currentCity.GetOwner() == currentCity.GetOriginalOwner()) continue;
+        if (Context::Globals::GetPlayer(currentCity.GetOriginalOwner()).IsMajor()) continue;
+        if (Context::Globals::GetPlayer(currentCity.GetOriginalOwner()).IsBarbarian()) continue;
+        return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2aacd00
+bool Diplomacy::HasActiveDOWOnMinor() const {
+    const auto& players = Manager::GetInstance().GetAlive();
+    auto player = players.begin();
+    const auto playersEnd = players.end();
+    for (; player != playersEnd; ++player) {
+        const auto* other = *player;
+        if (other->GetID() == GetPlayer().GetID()) continue;
+        if (!IsAtWarWith(other->GetID())) continue;
+        if (other->IsBarbarian()) continue;
+        if (other->IsMajor()) continue;
+        if (other->IsFreeCities()) continue;
+        return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2aaba30
+PlayerTypes Diplomacy::IsFightingJointWarAgainst(PlayerTypes target) const {
+    const auto& players = Manager::GetInstance().GetAlive();
+    auto player = players.begin();
+    const auto playersEnd = players.end();
+    for (; player != playersEnd; ++player) {
+        const auto* other = *player;
+        if (other->GetID() == GetPlayer().GetID()) continue;
+        if (other->GetID() == target) continue;
+        if (!other->IsAlive()) continue;
+        const PlayerTypes jointWarTarget =
+            Game::DiplomaticRelations::Get().GetJointWarTarget(
+                GetPlayer().GetID(), other->GetID());
+        if (jointWarTarget == target) return other->GetID();
+    }
+    return PlayerTypes(-1);
+}
+
+// Linux XP2 RVA 0x2aabdc0
+void Diplomacy::CheckForEarlyResearchAgreementTrigger(TechTypes technology) {
+    const auto& players = Context::Globals::GetPlayerManager().GetAliveMajors();
+    auto player = players.begin();
+    const auto playersEnd = players.end();
+    for (; player != playersEnd; ++player) {
+        auto* other = *player;
+        if (GetResearchAgreementTech(other->GetID()) != technology) continue;
+        if (other->GetTechs().HasBoostBeenTriggered(technology)) continue;
+        other->EditTechs().TriggerBoost(technology, BOOST_SOURCE_RESEARCH_AGREEMENT);
+    }
+}
+
+// Linux XP2 RVA 0x2aae920
+int Diplomacy::AdjustAnyWarmongerByFriendship(int warmongerPoints, PlayerTypes opponent) const {
+    const int denouncedReduction =
+        Context::Globals::GetParameters()->WARMONGER_REDUCTION_IF_DENOUNCED();
+    const int warReduction =
+        Context::Globals::GetParameters()->WARMONGER_REDUCTION_IF_AT_WAR();
+    if (IsAtWarWith(opponent)) {
+        warmongerPoints -= warmongerPoints * warReduction / 100;
+    } else if (HasDenounced(opponent) || HasBeenDenouncedBy(opponent)) {
+        warmongerPoints -= warmongerPoints * denouncedReduction / 100;
+    }
+    return warmongerPoints;
+}
+
+// Linux XP2 RVA 0x2aac370
+bool Diplomacy::IsOccupyingOriginalCapital(PlayerTypes player) const {
+    auto city = GetPlayer().GetCities().Begin();
+    for (; city != GetPlayer().GetCities().End(); ++city) {
+        if (city->IsOriginalCapital() && city->GetOriginalOwner() == player) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2aac450
+bool Diplomacy::CanLiberateCityTo(PlayerTypes player) const {
+    if (m_pPlayer->GetID() == player || IsAtWarWith(player)) return false;
+
+    auto& recipient = Manager::GetInstance().GetPlayer(player);
+    if (!recipient.IsMajor() && !recipient.IsMinor()) return false;
+    if (Context::Globals::GetConfiguration()->IsPlayByCloud() && recipient.IsHuman() &&
+        !recipient.IsAlive()) return false;
+    return true;
+}
+
+// Linux XP2 RVA 0x2aaf220
+void Diplomacy::AddEspionageIncursion(PlayerTypes otherPlayer) {
+    if (GetPlayer().IsAtWarWith(otherPlayer)) return;
+
+    const PromiseTypes promiseType = PromiseTypes::PROMISE_DONT_SPY_ON_ME;
+    const int turn = Context::Globals::GetGame()->GetCurrentGameTurn();
+    AddIncursionData(otherPlayer, promiseType, turn);
+
+    auto& onSpyDetected = Context::Globals::GetGame()->GetSignals().OnSpyDetected;
+    const auto* player = &GetPlayer();
+    const auto* other = &Manager::GetInstance().GetPlayer(otherPlayer);
+    onSpyDetected.Dispatch(player, other);
 }
 
 // Linux XP2 RVA 0x2aa89a0
