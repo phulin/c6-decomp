@@ -2,6 +2,7 @@
 #include "FixedPointT.inl"
 #include "GameCore/Optional.inl"
 #include "Localization/Functions.hpp"
+#include "Serialization/FieldStreams.inl"
 #include "TrackedValue.inl"
 #include "Platform/Math.inl"
 
@@ -112,6 +113,85 @@ void TrackedValue::ShrinkToFit() { m_Steps.shrink_to_fit(); }
 // Linux XP2 RVA 0x2128eb0
 bool TrackedValue::TrackedStepComparer::operator()(const TrackedStep& step, const int& priority) const {
     return std::get<3>(step) < priority;
+}
+
+// Linux XP2 RVA 0x2d50a60
+void TrackedValue::save(Serialization::OStream& saveTo) const {
+    saveTo << TrackedValueSerializationVersion;
+    saveTo << m_Value;
+    saveTo << m_IncludeSteps;
+
+    {
+        bool isValid = m_MinimumValue.IsValid();
+        saveTo << isValid;
+    }
+    if (m_MinimumValue.IsValid()) saveTo << m_MinimumValue.Get();
+
+    {
+        bool isValid = m_MaximumValue.IsValid();
+        saveTo << isValid;
+    }
+    if (m_MaximumValue.IsValid()) saveTo << m_MaximumValue.Get();
+
+    saveTo << static_cast<int>(m_Steps.size());
+    for (const TrackedStep& rStep : m_Steps) {
+        {
+            TrackedValuePriority priority = std::get<3>(rStep);
+            saveTo << priority;
+        }
+        {
+            TrackedValueId id = std::get<2>(rStep);
+            saveTo << id;
+        }
+        {
+            Localization::String savedString(std::get<1>(rStep));
+            saveTo << savedString;
+        }
+        {
+            TrackedValue savedValue(std::get<0>(rStep));
+            saveTo << savedValue;
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2d50c00
+void TrackedValue::load(Serialization::IStream& loadFrom) {
+    int iVersion;
+    loadFrom >> iVersion;
+    Serialization::ReadVersioned(loadFrom, m_Value, iVersion, 1, 0);
+    Serialization::ReadVersioned(loadFrom, m_IncludeSteps, iVersion, 1, true);
+
+    bool bValid;
+    Serialization::ReadVersioned(loadFrom, bValid, iVersion, 1, false);
+    if (bValid) {
+        FixedPointT<8> fValue;
+        Serialization::ReadVersioned(loadFrom, fValue, iVersion, 1, FixedPointT<8>(0.0f));
+        m_MinimumValue.Assign(fValue);
+    }
+
+    Serialization::ReadVersioned(loadFrom, bValid, iVersion, 1, false);
+    if (bValid) {
+        FixedPointT<8> fValue;
+        Serialization::ReadVersioned(loadFrom, fValue, iVersion, 1, FixedPointT<8>(0.0f));
+        m_MaximumValue.Assign(fValue);
+    }
+
+    int iSteps;
+    Serialization::ReadVersioned(loadFrom, iSteps, iVersion, 1, 0);
+    m_Steps.reserve(iSteps);
+    for (int i = 0; i < iSteps; ++i) {
+        Localization::String savedString;
+        TrackedValue savedValue(true, FixedPointT<8>(0));
+        TrackedValuePriority savedPriority;
+        TrackedValueId savedID;
+        Serialization::ReadVersioned(loadFrom, savedPriority, iVersion, 1, 0);
+        Serialization::ReadVersioned(loadFrom, savedID, iVersion, 1, 0);
+        Serialization::ReadVersioned(loadFrom, savedString, iVersion, 1, Localization::String());
+        Serialization::ReadVersioned(loadFrom, savedValue, iVersion, 1,
+                                     TrackedValue(true, FixedPointT<8>(0)));
+        TrackedStep savedStep(savedValue, savedString, savedID, savedPriority);
+        m_Steps.push_back(std::move(savedStep));
+    }
 }
 
 // Argument packs used by XP2's localized value breakdowns.
