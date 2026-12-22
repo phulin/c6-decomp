@@ -2,6 +2,7 @@
 from collections import defaultdict
 from dataclasses import dataclass
 import hashlib
+import json
 import mmap
 import re
 import subprocess
@@ -817,6 +818,12 @@ def compare(image, original, obj, candidate, aliases=None, depth=0):
             if not label and rel.symbol.section < len(obj.sections):
                 label = obj.sections[rel.symbol.section].name
             unknown[off] = f"reloc {rel.kind} {label} {rel.addend:+d}"
+            # A moved LEA cannot prove its target at the original offset. Show
+            # the candidate string without accepting the relocation.
+            if (rel.kind == PC32 and rel.addend == -4 and name.startswith(".L.str")
+                    and (literal := obj.literal(rel.symbol)) and len(literal) <= 512
+                    and re.fullmatch(rb"[\x20-\x7e\t\r\n]*\0", literal)):
+                unknown[off] += " " + json.dumps(literal[:-1].decode("ascii"))
         else:
             DISP.pack_into(actual, off, target + rel.addend - place)
     status = "different"

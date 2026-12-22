@@ -266,6 +266,19 @@ class MatcherTest(unittest.TestCase):
             diff = difference(self.check(), self.rva, {}, rodata_text=image.rodata_text)
             self.assertIn(expected, diff)
 
+    def test_moved_string_is_identified_without_resolving_it(self):
+        self.external = Symbol(".L.str.1", 1, 1, 0, 5)
+        self.obj.literal = lambda sym: b'A"B\n\0'
+        self.image.literal_matches = lambda addr, data: False
+        result = self.resolve(PC32, 0x5000, b"\x48\x8d\x05")
+        self.assertEqual(result.status, "unresolved")
+        self.assertIn(r'"A\"B\n"', result.unresolved[3])
+        self.assertIn(r'"A\"B\n"', difference(result, self.rva, {}))
+        self.obj.literal = lambda sym: b"\x01\0"
+        self.assertNotIn('"', self.check().unresolved[3])
+        self.obj.literal = lambda sym: b"x" * 512 + b"\0"
+        self.assertNotIn('"', self.check().unresolved[3])
+
     def test_pool_reference_requires_literal_bytes(self):
         self.obj.literal = lambda s: b"x\0"
         self.image.literal_matches = lambda a, data: a == 0x5000 and data == b"x\0"
