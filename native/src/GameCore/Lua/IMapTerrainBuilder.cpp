@@ -171,15 +171,16 @@ int32 IMapTerrainBuilder::lSetMultiPlotFeatureType(lua_State* L) {
         lua_pushboolean(L, false);
     } else {
         ::Lua::Table table(L, 1);
-        for (auto it = table.begin(); it != table.end(); ++it) {
-            const int plot = it->second;
+        auto it = table.begin();
+        while (it != table.end()) {
+            int plot = it->second;
             plots.push_back(plot);
+            ++it;
         }
 
         const auto feature = FeatureTypes(luaL_checkinteger(L, 2));
-        const bool result = Context::Globals::EditMap()->GetTerrainBuilder().SetMultiTiledFeatureType(
-            plots, Map::Terrain::Builder::FeatureParam(feature));
-        lua_pushboolean(L, result);
+        lua_pushboolean(L, Context::Globals::EditMap()->GetTerrainBuilder().SetMultiTiledFeatureType(
+            plots, Map::Terrain::Builder::FeatureParam(feature)));
     }
     return 1;
 }
