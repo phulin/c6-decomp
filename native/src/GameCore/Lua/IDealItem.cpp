@@ -1,3 +1,9 @@
+#include "Data/TypedVariant.inl"
+#include "Data/TypedVariantMap.hpp"
+#include "Data/TypedVariantManager.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Context/ScriptSystem.inl"
+#include "GameCore/Interfaces/IScriptSystem1.hpp"
 #include "GameCore/Lua/Utility/Functions.hpp"
 #include "GameCore/Lua/IDealItem.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
@@ -9,6 +15,81 @@
 #include "GameCore/Diplomacy/Deal/Manager.hpp"
 
 namespace GameCore::Lua {
+
+// Linux XP2 RVA 0x2caa420
+int32 IDealItem::lGetValueType(lua_State* L) {
+    const auto* item = GetInstance(L, 1, true);
+    Context::Globals::GetScriptSystem()->PushDataVariantValue(L, item->GetValueType());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2caa480
+int32 IDealItem::lSetValueType(lua_State* L) {
+    auto* item = GetInstance(L, 1, true);
+    Data::TypedVariant value;
+    Context::Globals::GetScriptSystem()->ToVariantValue(L, &value, item->EditParameters().GetManager(), 2);
+    item->SetValueType(value);
+    item->EditParameters().GetManager()->DestroyVariant(value);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2caa720
+int32 IDealItem::lIsValid(lua_State* L) {
+    auto* item = GetInstance(L, 1, true);
+    const bool hasDeal = lua_gettop(L) >= 2 && CheckScopedInstanceType(L, 2, IDeal::GetTypeName());
+    auto* deal = hasDeal ? IDeal::GetInstance(L, 2, true) : nullptr;
+    const int index = hasDeal ? 3 : 2;
+    const bool details = lua_gettop(L) >= index && lua_toboolean(L, index);
+    if (details) {
+        Data::TypedVariantMap results;
+        const int result = static_cast<int>(item->IsValid(deal, &results));
+        lua_pushboolean(L, result == 1);
+        lua_pushinteger(L, result);
+        Context::Globals::GetScriptSystem()->PushDataVariantMapOrNil(L, results, false);
+        return 3;
+    }
+    const int result = static_cast<int>(item->IsValid(deal, nullptr));
+    lua_pushboolean(L, result == 1);
+    lua_pushinteger(L, result);
+    return 2;
+}
+
+// Linux XP2 RVA 0x2caaab0
+int32 IDealItem::lGetParameterValue(lua_State* L) {
+    int32 result = 0;
+    const auto* item = GetInstance(L, 1, true);
+    if (item) {
+        const auto& parameters = item->GetParameters();
+        if (lua_gettop(L) >= 2) {
+            const unsigned key = Utility::GetNumberOrHash(L, 2);
+            const auto* value = parameters.FindVariant(key);
+            if (value) {
+                Context::Globals::GetScriptSystem()->PushDataVariantValue(L, *value);
+                result = 1;
+            }
+        }
+    }
+    return result;
+}
+
+// Linux XP2 RVA 0x2caab30
+int32 IDealItem::lSetParameterValue(lua_State* L) {
+    auto* item = GetInstance(L, 1, true);
+    if (!item) return 0;
+    auto& parameters = item->EditParameters();
+    if (lua_gettop(L) < 3) return 0;
+    const unsigned key = Utility::GetNumberOrHash(L, 2);
+    if (!key) return 0;
+    if (lua_isnil(L, 3)) {
+        parameters.RemoveVariant(key);
+    } else {
+        auto* value = parameters.CreateVariant(key, Data::VariantValueType::dvt_None,
+                                               Data::VariantModifierType::dvt_NoModifiers);
+        Context::Globals::GetScriptSystem()->ToVariantValue(
+            L, value, parameters.GetManager(), 3);
+    }
+    return 0;
+}
 
 // Linux XP2 RVA 0x2caac00
 void IDealItem::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
