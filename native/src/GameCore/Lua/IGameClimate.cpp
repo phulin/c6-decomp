@@ -20,7 +20,7 @@
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/OneOffID.hpp"
 #include "GameCore/StormID.hpp"
-#include "Lua/Table.hpp"
+#include "Lua/Table.inl"
 
 namespace GameCore::Lua {
 
