@@ -172,6 +172,12 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
                          "GameCore/Game/Signals.cpp"):
                 if path not in includes:
                     context.extend(["-include", path])
+        # The four Validation::Check_No*References methods (0x233d790
+        # through 0x233dde0) use the same translation-unit-local pool.
+        # Clang folds GetObjectPool into the address of s_ObjectPool.
+        if (source.resolve() == ROOT / "native/src/GameEffects/Validation.cpp"
+                and "GameEffects/ObjectPool.cpp" not in includes):
+            context.extend(["-include", "GameEffects/ObjectPool.cpp"])
         # Both definitions are in _GameEffects_XP2_All.cpp. The count query
         # at 0x2331500 only reads its two explicit arguments. At 0x23a1dbe
         # the call remains but the unused receiver lookup is eliminated.
