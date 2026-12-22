@@ -2333,8 +2333,9 @@ bool BuildQueue::CanTrain(UnitTypes eUnit, bool bIsExclusionTest,
     if (Rules::Units::Get().IsUnitObsolete(eUnit, kPlayer) && !ignorePrereqs) return false;
 
     for (const auto * pkUpgradeInfo : pUnitInfo->GetUpgradeUnitCollection()) {
-        if (!pkUpgradeInfo || !pkUpgradeInfo->GetUpgradeUnitReference()) continue;
-        auto eUpgradeUnit = UnitTypes(pkUpgradeInfo->GetUpgradeUnitReference()->GetCollectionIndex());
+        if (!pkUpgradeInfo) continue;
+        const auto * pUpgradeUnitReference = pkUpgradeInfo->GetUpgradeUnitReference();
+        auto eUpgradeUnit = UnitTypes(pUpgradeUnitReference->GetCollectionIndex());
         const auto * pUpgradeUnitInfo = Definitions::GetUnitDefinitions().At(uint(eUpgradeUnit));
         const auto eReplacementUnit = Rules::Units::Get().HasAvailableReplacementForUnit(eUpgradeUnit, kPlayer);
         const bool bReplacementAvailable = eReplacementUnit != UnitTypes(-1);
@@ -2342,7 +2343,6 @@ bool BuildQueue::CanTrain(UnitTypes eUnit, bool bIsExclusionTest,
             eUpgradeUnit = eReplacementUnit;
             pUpgradeUnitInfo = Definitions::GetUnitDefinitions().At(uint(eReplacementUnit));
         }
-        if (!pUpgradeUnitInfo) continue;
 
         const auto * prereqUpgradeTech = pUpgradeUnitInfo->GetPrereqTechReference();
         const bool bUpgradeTechValid = !prereqUpgradeTech ||
@@ -2358,7 +2358,7 @@ bool BuildQueue::CanTrain(UnitTypes eUnit, bool bIsExclusionTest,
         const auto eResource = ResourceTypes(strategicResource->GetCollectionIndex());
         const int iAvailableAmount = kPlayer.GetResources().GetResourceAmount(eResource,
             ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
-        if (iAvailableAmount >= GetUnitResourceCost(eUpgradeUnit, eMilitaryFormation)) return true;
+        if (iAvailableAmount >= GetUnitResourceCost(eUpgradeUnit, eMilitaryFormation)) return false;
     }
 
     bool bPrereqBuildingOK = pUnitInfo->GetPrereqBuildingCollection().GetCount() == 0 || ignorePrereqs;
