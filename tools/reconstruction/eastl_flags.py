@@ -10,6 +10,60 @@ INCLUDE = CACHE / f"EASTL-{VERSION}/include"
 SHA256 = "ef837d508c84322db6a329d9bbd9c41481c6e38cf35ea058a8e5a17a82d59dd7"
 
 
+def xp2_vector_capacity(header):
+    """Allow set_capacity to shrink vectors of non-default-constructible elements."""
+    # XP2 0x2cfc550 destroys the discarded range directly. Calling resize
+    # here would also instantiate its grow path for Map::MergeRegion.
+    text = header.read_text()
+    condition = "\t\t\telse if(n < (size_type)(mpEnd - mpBegin))\n"
+    before = condition + "\t\t\t\tresize(n);\n"
+    after = (condition + "\t\t\t{\n"
+             "\t\t\t\teastl::destruct(mpBegin + n, mpEnd);\n"
+             "\t\t\t\tmpEnd = mpBegin + n;\n"
+             "\t\t\t}\n")
+    if text.count(after) == 1 and before not in text:
+        return
+    if text.count(before) != 1:
+        raise ValueError("Unexpected EASTL vector::set_capacity shrink path")
+    header.write_text(text.replace(before, after))
+
+
+def xp2_vector_growth(header):
+    """Recover XP2's insert and erase paths for vector resize and full push_back."""
+    # All 31 vector<T>::resize(unsigned) instances in XP2 take these two
+    # paths. In particular 0x2a48e70 and 0x2829330 construct a single
+    # temporary, then insert copies of it into the expanded tail.
+    text = header.read_text()
+    start = text.index("inline void vector<T, Allocator>::resize(size_type n)\n")
+    end = text.index("\n\t}", start)
+    definition = text[start:end]
+    body = ("inline void vector<T, Allocator>::resize(size_type n)\n"
+            "\t{\n"
+            "\t\tif(n > (size_type)(mpEnd - mpBegin))\n"
+            "\t\t\tinsert(mpEnd, n - (size_type)(mpEnd - mpBegin), value_type());\n"
+            "\t\telse\n"
+            "\t\t\terase(mpBegin + n, mpEnd);")
+    if definition != body and "DoInsertValuesEnd(n - ((size_type)(mpEnd - mpBegin)));" not in definition:
+        raise ValueError("Unexpected EASTL vector::resize implementation")
+    updated = text[:start] + body + text[end:]
+    old = "insert(const_iterator position, size_type n, const value_type& value)"
+    new = old.replace("const_iterator", "iterator")
+    if updated.count(old) == 2 and new not in updated:
+        updated = updated.replace(old, new)
+    elif updated.count(new) != 2 or old in updated:
+        raise ValueError("Unexpected EASTL vector::insert signature")
+    # 0x2cfc4c0 branches to DoInsertValue at the previous end, which
+    # also instantiates the move operations for the existing elements.
+    old = "\t\t\tDoInsertValueEnd(value);"
+    new = "\t\t\tDoInsertValue(mpEnd, value);"
+    if updated.count(old) == 1 and new not in updated:
+        updated = updated.replace(old, new)
+    elif updated.count(new) != 1 or old in updated:
+        raise ValueError("Unexpected EASTL vector::push_back implementation")
+    if updated != text:
+        header.write_text(updated)
+
+
 def xp2_mutable_erase(header):
     """XP2 exports mutable iterator overloads of vector, vector_map and rbtree erase."""
     text = header.read_text()
@@ -245,6 +299,8 @@ if __name__ == "__main__":
         source.extractall(CACHE, filter="data")
     for header in ("vector.h", "vector_map.h", "internal/red_black_tree.h"):
         xp2_mutable_erase(INCLUDE / "EASTL" / header)
+    xp2_vector_capacity(INCLUDE / "EASTL/vector.h")
+    xp2_vector_growth(INCLUDE / "EASTL/vector.h")
     xp2_pair(INCLUDE / "EASTL/utility.h")
     xp2_min(INCLUDE / "EASTL/algorithm.h")
     xp2_sort(INCLUDE / "EASTL/sort.h")
