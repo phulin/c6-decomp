@@ -11,6 +11,7 @@
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Player/UnitID.hpp"
 #include "GameCore/Reporting/Functions.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"

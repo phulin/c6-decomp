@@ -1,5 +1,5 @@
 #include "GameCore/Definitions/Functions.hpp"
-#include "GameCore/Analysis/Manager.hpp"
+#include "GameCore/Analysis/Manager.inl"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Configuration/Game/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -89,11 +89,6 @@ const GameCore::Analysis::Technology & Manager::GetTechnology() const { return m
 
 // Linux XP2 RVA 0x21e3a40
 const GameCore::Analysis::Civic & Manager::GetCivic() const { return m_Civic; }
-
-// Linux XP2 RVA 0x21e3a70
-const GameCore::Analysis::Economy & Manager::GetEconomy() const {
-    return m_Economy;
-}
 
 // Linux XP2 RVA 0x21e2e10
 void Manager::RunPlayerEconomyAnalysis(const GameCore::Player::Instance * player) {
