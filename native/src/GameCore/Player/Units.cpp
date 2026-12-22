@@ -1,7 +1,9 @@
 #include "FixedPointT.inl"
+#include "AutoVariable/Functions.hpp"
 #include "FAutoVariableArithmetic.inl"
 #include "FAutoVariableDestructor.inl"
 #include "FAutoVariableConstructor.inl"
+#include "FAutoArchiveClassContainer.inl"
 #include "GameCore/ParentPtr.inl"
 #include "GameCore/Player/Units.hpp"
 #include "AutoVariableString.hpp"
@@ -54,8 +56,25 @@
 #include "GameCore/Formation/Instance.hpp"
 #include "GameCore/Reporting/Notification/Manager.hpp"
 #include "GameCore/Reporting/Notification/PromoteUnit.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.hpp"
 #include "GameCore/Tag/Repository.hpp"
+#include "GameCore/Player/Resources.hpp"
+#include "GameCore/Game/Climate/Manager.hpp"
+#include "GameCore/Game/Fallout/Manager.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Definition/Resource.hpp"
+#include "GameCore/Unit/Manager.hpp"
+#include "GameCore/Unit/CManager.hpp"
+#include "GameCore/Unit/Operations/Manager.hpp"
+#include "GameCore/Rules/Improvements/Functions.hpp"
+#include "GameCore/Rules/Improvements/Instance.hpp"
+#include "GameCore/Reporting/Notification/Functions.hpp"
+#include "GameCore/Reporting/Notification/Type.hpp"
+#include "Data/TypedVariantVectorMap.hpp"
 #include "GameCore/Utilities/Functions.hpp"
+#include "Localization/Functions.hpp"
 #include "Data/TypedVariant.hpp"
 #include <EASTL/algorithm.h>
 #include <EASTL/sort.h>
@@ -75,6 +94,56 @@ GameCore::Unit::Instance * Units::Find(GameCore::IDType id) const { return m_kUn
 } // namespace GameCore::Player
 
 namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2ba2f90
+Units::Units()
+    : m_syncArchive(*this, AutoVariableString("Player::Units"), AutoVariable::GetSyncManager()),
+      m_pkParent(),
+      m_kUnits(),
+      m_uiPeakUnits(0),
+      m_kUnlimitedPromotionChoiceUnitTypes(AutoVariableString("m_kUnlimitedPromotionChoiceUnitTypes"), m_syncArchive),
+      m_unitBuildMap(AutoVariableString("m_unitBuildMap"), m_syncArchive),
+      m_bNoSettlingCities(AutoVariableString("m_bNoSettlingCities"), m_syncArchive),
+      m_bNoForeignHeal(AutoVariableString("m_bNoForeignHeal"), m_syncArchive),
+      m_bNoNeutralHeal(AutoVariableString("m_bNoNeutralHeal"), m_syncArchive),
+      m_bUnitBuildDisabled(AutoVariableString("m_bUnitBuildDisabled"), m_syncArchive),
+      m_aCurrentUnitCost(AutoVariableString("m_aCurrentUnitCost"), m_syncArchive),
+      m_aiCurrentUnitResourceCost(AutoVariableString("m_aiCurrentUnitResourceCost"), m_syncArchive),
+      m_axUnitProductionMultiplier(AutoVariableString("m_axUnitProductionMultiplier"), m_syncArchive),
+      m_aiExtraUnitCopy(AutoVariableString("m_aiExtraUnitCopy"), m_syncArchive),
+      m_aiEnableWallAttackWholeGamePromotionClass(
+          AutoVariableString("m_aiEnableWallAttackWholeGamePromotionClass"), m_syncArchive),
+      m_aUnitFreePass(AutoVariableString("m_aUnitFreePass"), m_syncArchive),
+      m_aUnitEmbarkationPass(AutoVariableString("m_aUnitEmbarkationPass"), m_syncArchive),
+      m_aiAddOnDistrictFounding(AutoVariableString("m_aiAddOnDistrictFounding"), m_syncArchive),
+      m_iExtraBuildCharges(AutoVariableString("m_iExtraBuildCharges"), m_syncArchive, 0, false),
+      m_aiExtraBuildCharges(AutoVariableString("m_aiExtraBuildCharges"), m_syncArchive),
+      m_iExtraSpreadCharges(AutoVariableString("m_iExtraSpreadCharges"), m_syncArchive, 0, false),
+      m_iEmbarkedMovementModifier(AutoVariableString("m_iEmbarkedMovementModifier"), m_syncArchive, 0, false),
+      m_iUpgradeMilitaryFormationOnCityConquestCount(
+          AutoVariableString("m_iUpgradeMilitaryFormationOnCityConquestCount"), m_syncArchive, 0, false),
+      m_PromotionSelections(AutoVariableString("m_PromotionSelections"), m_syncArchive),
+      m_ProposedPromotions(AutoVariableString("m_ProposedPromotions"), m_syncArchive),
+      m_BasePromotions(AutoVariableString("m_BasePromotions"), m_syncArchive),
+      m_eLandCorpsUnlockCivic(AutoVariableString("m_eLandCorpsUnlockCivic"), m_syncArchive, CivicTypes(-1), false),
+      m_eLandArmyUnlockCivic(AutoVariableString("m_eLandArmyUnlockCivic"), m_syncArchive, CivicTypes(-1), false),
+      m_eNavalCorpsUnlockCivic(AutoVariableString("m_eNavalCorpsUnlockCivic"), m_syncArchive, CivicTypes(-1), false),
+      m_eNavalArmyUnlockCivic(AutoVariableString("m_eNavalArmyUnlockCivic"), m_syncArchive, CivicTypes(-1), false),
+      m_eLandCorpsUnlockTech(AutoVariableString("m_eLandCorpsUnlockTech"), m_syncArchive, TechTypes(-1), false),
+      m_eLandArmyUnlockTech(AutoVariableString("m_eLandArmyUnlockTech"), m_syncArchive, TechTypes(-1), false),
+      m_eNavalCorpsUnlockTech(AutoVariableString("m_eNavalCorpsUnlockTech"), m_syncArchive, TechTypes(-1), false),
+      m_eNavalArmyUnlockTech(AutoVariableString("m_eNavalArmyUnlockTech"), m_syncArchive, TechTypes(-1), false),
+      m_iLandCorpsModifiedStrength(AutoVariableString("m_iLandCorpsModifiedStrength"), m_syncArchive, 0, false),
+      m_iLandArmyModifiedStrength(AutoVariableString("m_iLandArmyModifiedStrength"), m_syncArchive, 0, false),
+      m_iNavalCorpsModifiedStrength(AutoVariableString("m_iNavalCorpsModifiedStrength"), m_syncArchive, 0, false),
+      m_iNavalArmyModifiedStrength(AutoVariableString("m_iNavalArmyModifiedStrength"), m_syncArchive, 0, false),
+      m_iEnableWallAttackWholeGame(AutoVariableString("m_iEnableWallAttackWholeGame"), m_syncArchive, 0, false),
+      m_iRockBandAlbumSalesModifier(AutoVariableString("m_iRockBandAlbumSalesModifier"), m_syncArchive, 0, false),
+      m_eBannedProductionYield(AutoVariableString("m_eBannedProductionYield"), m_syncArchive, YieldTypes(-1), false),
+      m_eFavoredProductionYield(AutoVariableString("m_eFavoredProductionYield"), m_syncArchive, YieldTypes(-1), false),
+      m_xFavoredProductionModifier(AutoVariableString("m_xFavoredProductionModifier"), m_syncArchive, FixedPoint(0), false),
+      m_xUpgradeCostModifier(AutoVariableString("m_xUpgradeCostModifier"), m_syncArchive, FixedPoint(0), false),
+      m_aiUnitFuelDemands(AutoVariableString("m_aiUnitFuelDemands"), m_syncArchive) {}
 
 // Linux XP2 RVA 0x1fe4da0
 RecycledIDContainer<GameCore::Unit::Instance, 8, 16>::iterator Units::begin() {
@@ -1224,6 +1293,230 @@ eastl::vector<UnitPromotionTypes, eastl::allocator> Units::GetUnitBasePromotions
         }
     }
     return result;
+}
+
+// Linux XP2 RVA 0x2ba7360
+void Units::DoTurnActivate() {
+    const auto& units = Definitions::GetUnitDefinitions();
+    const auto& resources = Definitions::GetResourceDefinitions();
+    m_aiUnitFuelDemands.edit().clear();
+    m_aiUnitFuelDemands.edit().resize(resources.GetCount(), 0);
+
+    for (auto& unit : m_kUnits) {
+        unit.SetEligibleToHeal(false);
+        if (unit.GetIgnoreResourceMaintenance()) continue;
+
+        const auto eUnit = unit.GetType();
+        const auto pUnitInfo = units.At(static_cast<uint>(eUnit));
+        if (!pUnitInfo) continue;
+        const auto pUnitXP2Info = Definitions::GetUnit_XP2Definitions().Find(pUnitInfo->GetTypeHash());
+        if (!pUnitXP2Info) continue;
+        const auto fuel = pUnitXP2Info->GetResourceMaintenanceType();
+        if (!fuel) continue;
+
+        const auto* strategic = resources.Find(pUnitXP2Info->GetResourceMaintenanceTypeHash());
+        if (strategic) {
+            m_aiUnitFuelDemands.edit()[static_cast<int>(strategic->GetCollectionIndex())] +=
+                pUnitXP2Info->GetResourceMaintenanceAmount();
+        }
+    }
+
+    Reporting::Event::BeginBlock(0x1153df52);
+    auto& kPlayerResources = m_pkParent->EditResources();
+    for (uint i = 0; i < m_aiUnitFuelDemands.get().size(); ++i) {
+        const int iFuelDemand = m_aiUnitFuelDemands.get()[i];
+        if (iFuelDemand <= 0) continue;
+
+        const ResourceTypes eFuelType = static_cast<ResourceTypes>(i);
+        const int availableFuel = kPlayerResources.GetResourceAmount(
+            eFuelType, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
+        const int iDeficit = iFuelDemand - availableFuel;
+        if (iDeficit > 0) {
+            kPlayerResources.ChangeResourceAmount(
+                eFuelType, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, -availableFuel);
+            Game::Climate::Manager::Edit().ConsumeResource(
+                m_pkParent->GetID(), eFuelType, availableFuel, ResourceUsageType::RESOURCE_USAGE_UNIT);
+
+            const int iPercentDeficit = iDeficit * 100 / iFuelDemand;
+            const FixedPoint xMaxReduction(
+                Context::Globals::GetParameters()->UNIT_MAX_STR_REDUCTION_INSUFFICIENT_RESOURCES());
+            const FixedPoint xPercentDeficit(static_cast<float>(iPercentDeficit) * 0.01f);
+            const FixedPoint xReduction = xPercentDeficit * xMaxReduction;
+
+            for (auto& unit : m_kUnits) {
+                const auto eUnit = unit.GetType();
+                const auto pUnitInfo = units.At(static_cast<uint>(eUnit));
+                if (!pUnitInfo) continue;
+                const auto pUnitXP2Info = Definitions::GetUnit_XP2Definitions().Find(pUnitInfo->GetTypeHash());
+                if (!pUnitXP2Info) continue;
+                const auto fuel = pUnitXP2Info->GetResourceMaintenanceType();
+                if (!fuel) continue;
+                const auto* strategic = resources.Find(pUnitXP2Info->GetResourceMaintenanceTypeHash());
+                if (!strategic || strategic->GetCollectionIndex() != i) continue;
+
+                unit.EditCombatModifiers().SetFuelStrengthReductionModifier(xReduction.AsInt());
+                if (Context::Globals::ObserverCanSeePlayer(unit.GetOwner())) {
+                    const auto* resource = pUnitXP2Info->GetResourceReference();
+                    if (resource) {
+                        Localization::String szMessage = Localization::Lookup(
+                            "LOC_WORLD_UNIT_LOW_FUEL_WARNING_FLOATER");
+                        szMessage << Localization::Lookup(resource->GetName());
+                        Reporting::Event::Send(Reporting::Event::Type(0x45b517d6),
+                                               unit.GetComponentID(), unit.GetLocation(), szMessage);
+                    }
+                }
+            }
+        } else {
+            kPlayerResources.ChangeResourceAmount(
+                eFuelType, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, -iFuelDemand);
+            Game::Climate::Manager::Edit().ConsumeResource(
+                m_pkParent->GetID(), eFuelType, iFuelDemand, ResourceUsageType::RESOURCE_USAGE_UNIT);
+
+            for (auto& unit : m_kUnits) {
+                const auto eUnit = unit.GetType();
+                const auto pUnitInfo = units.At(static_cast<uint>(eUnit));
+                if (!pUnitInfo) continue;
+                const auto pUnitXP2Info = Definitions::GetUnit_XP2Definitions().Find(pUnitInfo->GetTypeHash());
+                if (!pUnitXP2Info) continue;
+                const auto fuel = pUnitXP2Info->GetResourceMaintenanceType();
+                if (!fuel) continue;
+                const auto* strategic = resources.Find(pUnitXP2Info->GetResourceMaintenanceTypeHash());
+                if (!strategic || strategic->GetCollectionIndex() != i) continue;
+
+                unit.EditCombatModifiers().SetFuelStrengthReductionModifier(0);
+            }
+        }
+    }
+    Reporting::Event::EndBlock(0x1153df52);
+}
+
+// Linux XP2 RVA 0x2ba79e0
+void Units::DoEndTurn() {
+    if (!m_kUnits.Size()) return;
+
+    const int waterDamageBase = Context::Globals::GetParameters()->PLOT_WATER_DAMAGE_BASE();
+    ::Types::Vector<Unit::Instance*, ::Types::LinearAlloc::Default<1, 0>> destroyUnits;
+    for (auto itr = m_kUnits.Begin(); itr != m_kUnits.End(); ++itr) {
+        if ((*itr).IsDelayedDeath()) {
+            destroyUnits.push_back(&*itr);
+            continue;
+        }
+        if (m_pkParent->IsBarbarian()) continue;
+
+        Unit::Instance* pUnit = Find(itr->GetID());
+        const PlayerTypes eOwner = pUnit->GetOwner();
+        const PlotCoord& kLocation = pUnit->GetLocation();
+        const Map::Plot::Instance* pkPlot = Context::Globals::GetMap()->GetPlot(kLocation);
+        if (pkPlot) {
+            if (Game::Fallout::Manager::GetInstance().GetFalloutTurnsRemaining(pkPlot->GetIndex()) > 0) {
+                const auto* delayedDamageVariant = pkPlot->GetDynamicProperties().FindVariant(0x170a779fu);
+                if (!delayedDamageVariant || static_cast<int>(*delayedDamageVariant) <
+                        Context::Globals::GetGame()->GetCurrentGameTurn()) {
+                    int iContaminationDamage = Game::Fallout::Manager::GetInstance().GetFalloutDamage();
+                    const int iFalloutResistPercent = pUnit->GetCombatModifiers().GetWMDFalloutResistance();
+                    if (iFalloutResistPercent > 0) {
+                        const FixedPoint xResistance(static_cast<float>(iFalloutResistPercent) * 0.01f);
+                        const FixedPoint xDamage(iContaminationDamage);
+                        iContaminationDamage -= (xResistance * xDamage).AsInt();
+                    }
+
+                    Unit::Manager::Edit().ChangeDamage(pUnit, iContaminationDamage, PlayerTypes(-1));
+                    if (pUnit->IsDead()) {
+                        Reporting::Event::Send(Reporting::Event::Type(0x705fc8ec),
+                                               pUnit->GetComponentID(), static_cast<int>(pUnit->GetType()));
+                        Reporting::Event::Send(Reporting::Event::Type(0x754cbd1b), pUnit->GetComponentID());
+                        Localization::String szMessage = Localization::Lookup("LOC_NOTIFICATION_UNIT_DIED");
+                        Localization::String szSummary =
+                            Localization::Lookup("LOC_NOTIFICATION_UNIT_LOST_TO_RADIATION_POISONING");
+                        szSummary << Unit::CManager::GetTypeName(pUnit);
+                        Reporting::Notification::Send(eOwner, Reporting::Notification::Type(0x3f11d594),
+                                                      kLocation, szMessage, szSummary);
+                    }
+                    pUnit->SetEligibleToHeal(false);
+                }
+            }
+
+            if (waterDamageBase > 0 && pkPlot->IsWater()) {
+                int curWaterDamage = waterDamageBase;
+                const int waterDamageResistPercent = pUnit->GetCombatModifiers().GetWaterDamageResistance();
+                if (waterDamageResistPercent > 0) {
+                    const FixedPoint xResistance(static_cast<float>(waterDamageResistPercent) * 0.01f);
+                    const FixedPoint xDamage(waterDamageBase);
+                    curWaterDamage -= (xResistance * xDamage).AsInt();
+                }
+
+                Unit::Manager::Edit().ChangeDamage(pUnit, curWaterDamage, PlayerTypes(-1));
+                if (pUnit->IsDead()) {
+                    Reporting::Event::Send(Reporting::Event::Type(0x754cbd1b), pUnit->GetComponentID());
+                    Localization::String szMessage = Localization::Lookup("LOC_NOTIFICATION_UNIT_DIED");
+                    Localization::String szSummary =
+                        Localization::Lookup("LOC_NOTIFICATION_UNIT_LOST_TO_WATER_DAMAGE");
+                    szSummary << Unit::CManager::GetTypeName(pUnit);
+                    Reporting::Notification::Send(eOwner, Reporting::Notification::Type(0x3f11d594),
+                                                  kLocation, szMessage, szSummary);
+                }
+                pUnit->SetEligibleToHeal(false);
+            }
+        }
+
+        const auto* pkLifespanProp = pUnit->GetDynamicProperties().FindVariant(0xb16c65f9u);
+        if (pkLifespanProp) {
+            const int iLifespanRemaining = static_cast<int>(*pkLifespanProp);
+            if (iLifespanRemaining > 0) {
+                pUnit->EditDynamicProperties().SetVariant(0xb16c65f9u, iLifespanRemaining - 1);
+                Context::Globals::GetGame()->GetSignals().OnUnitPropertyChanged.Dispatch(pUnit, 0xb16c65f9u);
+            }
+
+            if (iLifespanRemaining <= 1) {
+                Reporting::Event::Send(Reporting::Event::Type(0x35c46e9e), pUnit->GetComponentID());
+                Localization::String szMessage("LOC_NOTIFICATION_UNIT_LOST_LIFESPAN_EXPIRED_MESSAGE");
+                Localization::String szSummary("LOC_NOTIFICATION_UNIT_LOST_LIFESPAN_EXPIRED_SUMMARY");
+                szSummary << Unit::CManager::GetTypeName(pUnit);
+                if (pUnit->IsHero()) {
+                    szMessage = Localization::Lookup("LOC_NOTIFICATION_HERO_LOST_LIFESPAN_EXPIRED_MESSAGE");
+                    szSummary = Localization::Lookup("LOC_NOTIFICATION_HERO_LOST_LIFESPAN_EXPIRED_SUMMARY");
+                    szSummary << Unit::CManager::GetTypeName(pUnit);
+
+                    Data::TypedVariantVectorMap kVarMap;
+                    kVarMap.SetVariant(0x53777b05u, kLocation.x);
+                    kVarMap.SetVariant(0x4a6c4a44u, kLocation.y);
+                    kVarMap.SetVariant(0x79677747u, static_cast<int>(pUnit->GetHero().GetClass()));
+                    Reporting::Notification::Send(eOwner, Reporting::Notification::Type(0xd1b78a2b),
+                                                  szMessage, szSummary, kVarMap);
+                } else {
+                    Reporting::Notification::Send(eOwner, Reporting::Notification::Type(0x3f11d594),
+                                                  kLocation, szMessage, szSummary);
+                }
+                pUnit->SetEligibleToHeal(false);
+                Unit::Manager::Edit().Kill(pUnit, true, PlayerTypes(-1));
+            }
+        }
+
+        const auto* pLastTile = pUnit->GetDynamicProperties().FindVariant(0xa281ca07u);
+        const Map::Plot::Instance* pUnitPlot = pUnit->GetPlot();
+        if (pUnitPlot && (!pLastTile || static_cast<int>(*pLastTile) != pUnitPlot->GetIndex())) {
+            Rules::Improvements::Get().UnitTakeMovementDamage(pUnit, pUnitPlot->GetLocation());
+        }
+        pLastTile = pUnit->GetDynamicProperties().FindVariant(0xa281ca07u);
+        if (pLastTile && pUnitPlot && static_cast<int>(*pLastTile) == pUnitPlot->GetIndex()) {
+            pUnit->SetEligibleToHeal(false);
+        }
+        pUnit->EditDynamicProperties().SetVariant(0xa281ca07u, -1);
+
+        if (pUnit->IsHero()) pUnit->EditHero().DoEndTurn();
+        Unit::Manager::Edit().FinishMoves(pUnit);
+
+        const UnitActivityTypes eActivityType = pUnit->GetActivityType();
+        if (eActivityType == UnitActivityTypes::ACTIVITY_HOLD) {
+            if (!pUnit->IsHuman() && pUnit->GetFortifyTurns()) continue;
+            Unit::Operations::Manager::Edit().SetActivityType(pUnit, UnitActivityTypes::ACTIVITY_AWAKE);
+        } else if (eActivityType == UnitActivityTypes::ACTIVITY_HEAL) {
+            if (pUnit->IsHuman() && !pUnit->IsAutomated() && pUnit->GetDamage()) continue;
+            Unit::Operations::Manager::Edit().SetActivityType(pUnit, UnitActivityTypes::ACTIVITY_AWAKE);
+        }
+    }
+
+    for (auto unit : destroyUnits) Destroy(unit);
 }
 
 // Linux XP2 RVA 0x2ba8410
