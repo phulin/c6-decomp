@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import shlex
 import subprocess
+import sys
 
 from check import ROOT, quote, update
 from eastl_flags import INCLUDE, eastl_flags
@@ -297,6 +298,17 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
             if cached not in selected:
                 lines += [f"build {quote(cached.relative_to(BUILD))}: phony", "  deps = gcc"]
         update(WORK / "codegen.ninja", "\n".join(lines) + "\n")
+        # A focused comparison can invoke Ninja again for an ABI alias.
+        # Identify exactly which object a cache hit or rebuild belongs to.
+        focused = len(objects) == 1
+        if focused:
+            (profile, source), obj = next(iter(objects.items()))
+            before = obj.stat().st_mtime_ns if obj.exists() else None
         subprocess.run(["ninja", "-C", str(BUILD), "-f", "match/codegen.ninja", "-j", str(jobs), "-k", "0",
                         "--quiet"], check=True)
+        if focused:
+            after = obj.stat().st_mtime_ns
+            action = "cached" if before == after else "rebuilt"
+            print(f"{profile} {action} {source} (source {source.stat().st_mtime_ns}, object {after})",
+                  file=sys.stderr)
     return objects
