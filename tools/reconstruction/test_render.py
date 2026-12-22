@@ -52,9 +52,10 @@ class RenderTest(unittest.TestCase):
     def test_context_sets_global_configuration(self):
         self.assertIn("friend class Instance;", self.draw(record("GameCore::Context::Globals")))
 
-    def test_turn_manager_selects_city_destroy_directive(self):
-        self.assertIn("friend class GameCore::Player::TurnManager;",
-                      self.draw(record("GameCore::City::Commands::Destroy")))
+    def test_city_destroy_directive_access(self):
+        body = self.draw(record("GameCore::City::Commands::Destroy"))
+        self.assertIn("friend class GameCore::Player::TurnManager;", body)
+        self.assertIn("friend class GameCore::Combat::Manager;", body)
 
     def test_unit_initializer_keeps_virtual_base_overload(self):
         self.assertIn("using CInstance::Initialize;",
