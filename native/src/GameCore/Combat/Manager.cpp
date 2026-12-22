@@ -23,6 +23,7 @@
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/Improvements.hpp"
 #include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Units.hpp"
 #include "GameCore/Player/UnitID.hpp"
 #include "GameCore/Player/WMDs.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
@@ -1818,6 +1819,44 @@ bool Manager::GenerateAirUnitVsLocationCombatResults(Results* pkCombatResults,
         pkCombatResults->SetLocationIsPillaged(true);
     }
     return true;
+}
+
+// Linux XP2 RVA 0x28d8050
+void Manager::AwardJointWarExperience(PlayerTypes eCombatant, PlayerTypes eOpponent,
+        PlotCoord kLocation, int iExperience) {
+    const auto* map = Context::Globals::GetMap();
+    auto& combatant = Context::Globals::GetPlayer(eCombatant);
+    int iJointExperienceRange = 0;
+    const auto aPlunderPartners = combatant.GetDiplomacy().GetJointWarExperiencePartners(
+        eOpponent, iJointExperienceRange);
+    for (const PlayerTypes ePartner : aPlunderPartners) {
+        if (ePartner == eCombatant) continue;
+        auto& kPartner = Context::Globals::EditPlayer(ePartner);
+        Unit::Instance* pkClosestUnit = nullptr;
+        int iClosestUnitDistance = iJointExperienceRange + 1;
+        auto& units = kPartner.EditUnits();
+        for (auto iterator = units.Begin(); iterator != units.End(); ++iterator) {
+            if (!iterator->IsCombat()) continue;
+            if (iterator->GetExperience().CanPromote()) continue;
+            const int iDistance = map->GetPlotDistance(iterator->GetLocation(), kLocation);
+            if (iDistance >= iClosestUnitDistance) continue;
+            iClosestUnitDistance = iDistance;
+            pkClosestUnit = &*iterator;
+        }
+        if (!pkClosestUnit) continue;
+        pkClosestUnit->EditExperience().ChangeExperience(iExperience);
+        if (!Context::Globals::ObserverCanSeePlayer(eCombatant)) continue;
+        Localization::String szMessage;
+        if (pkClosestUnit->GetExperience().CanPromote()) {
+            szMessage = Localization::Lookup("LOC_WORLD_UNIT_EXPERIENCE_INCREASE_LEVEL_FLOATER");
+        } else {
+            szMessage = Localization::Lookup("LOC_WORLD_UNIT_EXPERIENCE_INCREASE_FLOATER");
+        }
+        szMessage << iExperience;
+        Reporting::Event::Send(Reporting::Event::Type(0x45b517d6u,
+            static_cast<uint>(iExperience)), pkClosestUnit->GetComponentID(),
+            pkClosestUnit->GetLocation(), szMessage);
+    }
 }
 
 // Linux XP2 RVA 0x28cd150
