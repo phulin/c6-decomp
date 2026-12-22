@@ -474,6 +474,14 @@ bool Diplomacy::IsDiplomaticActionValidIgnoringNotifications(GameCore::AI::Diplo
     return IsDiplomaticActionValid(action, eTargetPlayer, false, assumeDenouncement, assumeCorrectState, pkResults, false);
 }
 
+// Linux XP2 RVA 0x2aa9300
+void Diplomacy::RemoveOlderPendingNotificationsForAction(
+    GameCore::AI::DiplomaticActions action, GameCore::PlayerTypes eOtherPlayer,
+    GameCore::Player::NotificationID kNotificationID) {
+    RemovePendingNotificationsForAction(action, GetPlayer().GetID(), eOtherPlayer, kNotificationID);
+    RemovePendingNotificationsForAction(action, eOtherPlayer, GetPlayer().GetID(), kNotificationID);
+}
+
 // Linux XP2 RVA 0x2aaae30
 void Diplomacy::ResetDenouncement(GameCore::PlayerTypes ePlayer) {
     if (ePlayer != PlayerTypes::NO_PLAYER) m_iDenounced.edit()[static_cast<size_t>(ePlayer)] = -1;
