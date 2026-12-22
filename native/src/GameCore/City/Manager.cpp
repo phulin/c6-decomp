@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Configuration/Game/Functions.hpp"
 #include "GameCore/Configuration/Game/Instance.hpp"
