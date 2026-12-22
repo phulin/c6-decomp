@@ -136,9 +136,9 @@ void Stats::UnitConstructed(const Unit::Instance* unit) {
 
 // Linux XP2 RVA 0x2a1be80
 void Stats::OnBuildingConstructed(City::Instance*, BuildingTypes building, int plotIndex, bool original) {
-    if (building == BuildingTypes::NO_BUILDING) return;
-    if (plotIndex < 0) return;
-    if (original) ++m_wondersBuilt.edit()[static_cast<int>(building)];
+    if (original && building != BuildingTypes::NO_BUILDING && plotIndex >= 0) {
+        ++m_wondersBuilt.edit()[static_cast<int>(building)];
+    }
 }
 
 // Linux XP2 RVA 0x2a1beb0
