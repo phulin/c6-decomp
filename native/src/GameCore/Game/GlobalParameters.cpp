@@ -1,5 +1,10 @@
 #include "GameCore/Game/GlobalParameters.hpp"
 
+// Linux XP2 RVA 0x29ad530
+GameCore::Game::GlobalParameters::GlobalParameters(::Database::IDatabaseConnection1* pDB) {
+    Initialize(pDB);
+}
+
 // Linux XP2 RVA 0x1fe4cc0
 int GameCore::Game::GlobalParameters::AI_CURRENT_TASK_BIAS() const {
     return m_AI_CURRENT_TASK_BIAS;

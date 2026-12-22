@@ -4,11 +4,14 @@
 
 namespace GameCore::Game {
 
+// Linux XP2 RVA 0x2660660
+bool IsInstanced() {
+    return Context::Globals::GetGame() != nullptr;
+}
+
 // Linux XP2 RVA 0x2660650
 GameCore::Game::Instance & GetInstance() {
-    auto* game = Context::Globals::GetGame();
-    if (!game) throw std::logic_error("no active game");
-    return *game;
+    return *Context::Globals::GetGame();
 }
 
 } // namespace GameCore::Game

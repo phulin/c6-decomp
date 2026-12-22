@@ -2,6 +2,9 @@
 
 namespace GameCore {
 
+// Linux XP2 RVA 0x270bbb0
+bool HashID::IsIndex() const { return ID <= MAX_INDEX; }
+
 // Linux XP2 RVA 0x264cca0
 HashID::HashID(uint id) : ID(id) {}
 
