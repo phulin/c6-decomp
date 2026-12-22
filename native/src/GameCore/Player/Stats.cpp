@@ -1413,12 +1413,10 @@ int Stats::CalculateMilitaryStrength(GameCore::DomainTypes eDomain) const {
     GameCore::FixedPoint powerTotal(0);
     for (auto unit = GetPlayer().GetUnits().Begin(); unit != GetPlayer().GetUnits().End(); ++unit) {
         if (int(eDomain) != -1 && unit->GetDomain() != eDomain) continue;
-        const GameCore::FixedPoint strength(unit->GetCombat(false) > unit->GetRangedCombat()
+        const GameCore::FixedPoint power(unit->GetCombat(false) > unit->GetRangedCombat()
             ? unit->GetCombat(false) : unit->GetRangedCombat());
-        const GameCore::FixedPoint remainingDamage(unit->GetMaxDamage() - unit->GetDamage());
-        const GameCore::FixedPoint weightedStrength = strength * remainingDamage;
-        const GameCore::FixedPoint maxDamage(unit->GetMaxDamage());
-        powerTotal += weightedStrength / maxDamage;
+        powerTotal += power * GameCore::FixedPoint(unit->GetMaxDamage() - unit->GetDamage())
+            / GameCore::FixedPoint(unit->GetMaxDamage());
     }
     if (int(eDomain) == -1) {
         powerTotal += GetPlayer().GetTreasury().GetGoldBalance() / GameCore::FixedPoint(12);
