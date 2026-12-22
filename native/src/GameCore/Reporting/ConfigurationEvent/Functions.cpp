@@ -1,5 +1,6 @@
 #include "GameCore/Reporting/ConfigurationEvent/Functions.hpp"
-#include "Data/TypedVariant.hpp"
+#include "Data/TypedVariantVectorMap.hpp"
+#include "GameCore/Interfaces/IEngineUtility1.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Reporting/ConfigurationEvent/Type.hpp"
 
@@ -19,5 +20,22 @@ bool IsEnabled() {
 
 // Linux XP2 RVA 0x2d48f90
 bool IsSuspended() { return false; }
+
+// Linux XP2 RVA 0x2d49030
+int Send(Type kEvent, ConfigurationValues& kConfig) {
+    if (!IsEnabled()) return -1;
+    Data::TypedVariantVectorMap kParameters;
+    kParameters.SetVariant(0xa1e5a149u, kEvent.m_hSubType);
+    return Context::Globals::GetEngineUtility()->SendConfigurationEvent(kEvent.m_hType, kParameters, &kConfig);
+}
+
+// Linux XP2 RVA 0x2d490c0
+int Send(Type kEvent, PlayerTypes ePlayer, ConfigurationValues& kConfig) {
+    if (!IsEnabled()) return -1;
+    Data::TypedVariantVectorMap kParameters;
+    kParameters.SetVariant(0xa1e5a149u, kEvent.m_hSubType);
+    kParameters.SetVariant(0xf06a2af2u, static_cast<int>(ePlayer));
+    return Context::Globals::GetEngineUtility()->SendConfigurationEvent(kEvent.m_hType, kParameters, &kConfig);
+}
 
 } // namespace GameCore::Reporting::ConfigurationEvent
