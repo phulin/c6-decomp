@@ -8,6 +8,7 @@
 #include "Types/Vector.inl"
 #include "Types/StaticArray.inl"
 #include "GameCore/IndexList.inl"
+#include "GameCore/ParentPtr.inl"
 #include "String/BasicT.inl"
 #include <algorithm>
 #include "GameCore/Rules/Districts/Functions.hpp"
