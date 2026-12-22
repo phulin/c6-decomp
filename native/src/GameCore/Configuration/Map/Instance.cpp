@@ -3,7 +3,12 @@
 #include "GameCore/Configuration/Game/Instance.hpp"
 #include "GameCore/Configuration/Utility.hpp"
 #include "Data/VariantKey.hpp"
+#include "Path/FixedBuffer.hpp"
 #include "Platform/Memory.hpp"
+#include "String/Buffer.hpp"
+#include "String/Buffer.inl"
+
+#include <cstddef>
 
 namespace GameCore::Configuration::Map {
 
@@ -24,6 +29,24 @@ extern Data::VariantKey Key_IsWrapOn;
 extern Data::VariantKey Key_Map;
 extern Data::VariantKey Key_MapScript;
 extern Data::VariantKey Key_MapSize;
+extern Data::VariantKey Key_MapImportFilename;
+extern Data::VariantKey Key_RandomSeed;
+
+} // namespace GameCore::Configuration::Map
+
+namespace Platform {
+int strcpy_s(char*, std::size_t, const char*);
+int wcscpy_s(wchar_t*, std::size_t, const wchar_t*);
+namespace Details {
+template<typename T> int impl_strcpy_s(T*, std::size_t, const T*);
+}
+}
+
+namespace Path {
+void GetFileExtension(const wchar_t*, wchar_t*, std::size_t);
+}
+
+namespace GameCore::Configuration::Map {
 
 // Linux XP2 RVA 0x28ea300
 void Instance::Initialize(Data::TypedVariantMap& kParent) {
@@ -85,6 +108,113 @@ const Data::TypedVariantMap& Instance::GetValues() const {
 // Linux XP2 RVA 0x28ea3c0
 void Instance::BindEntries() {
     Utility::SetDefaultValue(m_pkVariants, Key_MapSize, 0, false);
+}
+
+} // namespace GameCore::Configuration::Map
+
+namespace GameCore::Configuration::Map {
+
+// Linux XP2 RVA 0x28ea460
+bool Instance::GetScript(char16_t* pszBuffer, unsigned int uiBufferLength) const {
+    const auto& script = m_pkVariants->GetVariant(Key_MapScript);
+    if (const auto* wide = static_cast<const char16_t*>(script)) {
+        Platform::Details::impl_strcpy_s(pszBuffer, uiBufferLength, wide);
+        return true;
+    }
+    const auto* narrow = static_cast<const char*>(script);
+    if (!narrow) return false;
+    String::Buffer<260, String::UTF16> converted;
+    converted.TranslateFrom<String::UTF8>(narrow);
+    Platform::Details::impl_strcpy_s(pszBuffer, uiBufferLength, converted.c_str());
+    return true;
+}
+
+// Linux XP2 RVA 0x28ea510
+bool Instance::GetScript(wchar_t* pszBuffer, unsigned int uiBufferLength) const {
+    const auto& script = m_pkVariants->GetVariant(Key_MapScript);
+    if (const auto* narrow = static_cast<const char*>(script)) {
+        String::Buffer<260, String::WIDE_CHAR> converted;
+        converted.TranslateFrom<String::UTF8>(narrow);
+        Platform::wcscpy_s(pszBuffer, uiBufferLength, converted.c_str());
+        return true;
+    }
+    const auto* wide = static_cast<const char16_t*>(script);
+    if (!wide) return false;
+    String::Buffer<260, String::WIDE_CHAR> converted;
+    converted.TranslateFrom<String::UTF16>(wide);
+    Platform::wcscpy_s(pszBuffer, uiBufferLength, converted.c_str());
+    return true;
+}
+
+// Linux XP2 RVA 0x28ea600
+bool Instance::GetScript(char* pszBuffer, unsigned int uiBufferLength) const {
+    const auto& script = m_pkVariants->GetVariant(Key_MapScript);
+    if (const auto* narrow = static_cast<const char*>(script)) {
+        Platform::strcpy_s(pszBuffer, uiBufferLength, narrow);
+        return true;
+    }
+    const auto* wide = static_cast<const char16_t*>(script);
+    if (!wide) return false;
+    String::Buffer<260, String::UTF8> converted;
+    converted.TranslateFrom<String::UTF16>(wide);
+    Platform::strcpy_s(pszBuffer, uiBufferLength, converted.c_str());
+    return true;
+}
+
+// Linux XP2 RVA 0x28ea6c0
+void Instance::SetScript(const char16_t* pszBuffer) {
+    m_pkVariants->SetVariant(Key_MapScript, pszBuffer);
+}
+
+// Linux XP2 RVA 0x28ea700
+bool Instance::GetMapImportFilename(char* pszBuffer, unsigned int uiBufferLength) const {
+    const auto& filename = m_pkVariants->GetVariant(Key_MapImportFilename);
+    if (const auto* narrow = static_cast<const char*>(filename)) {
+        Platform::strcpy_s(pszBuffer, uiBufferLength, narrow);
+        return true;
+    }
+    const auto* wide = static_cast<const char16_t*>(filename);
+    if (!wide) return false;
+    String::Buffer<260, String::UTF8> converted;
+    converted.TranslateFrom<String::UTF16>(wide);
+    Platform::strcpy_s(pszBuffer, uiBufferLength, converted.c_str());
+    return true;
+}
+
+// Linux XP2 RVA 0x28ea7c0
+void Instance::SetMapImportFilename(const char16_t* pszBuffer) {
+    m_pkVariants->SetVariant(Key_MapImportFilename, pszBuffer);
+}
+
+// Linux XP2 RVA 0x28ea800
+void Instance::SetMapWorldWrap(bool bNewValue) {
+    m_pkVariants->SetVariant(Key_IsWrapOn, bNewValue);
+}
+
+// Linux XP2 RVA 0x28ea840
+bool Instance::IsWorldBuilder() const {
+    if (m_pkVariants->GetVariant(Key_IsWorldBuilder)) return true;
+    if (!HasScript()) return false;
+    ::Path::FixedBuffer scriptPath;
+    GetScript(scriptPath.GetBufferWriter(), scriptPath.GetBufferSize());
+    ::Path::FixedBuffer extension;
+    ::Path::GetFileExtension(scriptPath.c_str(), extension.GetBufferWriter(), extension.GetBufferSize());
+    return extension.CompareNoCase(L".Civ6Map") == 0;
+}
+
+// Linux XP2 RVA 0x28ea9d0
+GameCore::MapSizeTypes Instance::GetMapSize() const {
+    return static_cast<GameCore::MapSizeTypes>(static_cast<int>(m_pkVariants->GetVariant(Key_MapSize)));
+}
+
+// Linux XP2 RVA 0x28ea9f0
+void Instance::SetMapSize(GameCore::MapSizeTypes eMapSize) {
+    m_pkVariants->SetVariant(Key_MapSize, static_cast<int>(eMapSize));
+}
+
+// Linux XP2 RVA 0x28eaa10
+unsigned int Instance::GetRandomSeed() const {
+    return m_pkVariants->GetVariant(Key_RandomSeed);
 }
 
 } // namespace GameCore::Configuration::Map
