@@ -122,6 +122,8 @@ const GameCore::City::Instance & BuildQueue::GetCity() const {
 #include "GameCore/Map/Player/Visibility/Manager.hpp"
 #include "GameCore/Rules/Cities/Functions.hpp"
 #include "GameCore/Rules/Cities/Instance.hpp"
+#include "GameCore/Rules/Cities/Shared/Instance.hpp"
+#include "GameCore/Definition/MutuallyExclusiveBuilding.hpp"
 #include "Data/TypedVariant.hpp"
 #include "GameCore/Tag/Repository.hpp"
 #include "GameCore/Unit/Operations/HarvestResource.hpp"
@@ -1291,6 +1293,164 @@ void BuildQueue::RemoveReservedResources(GameCore::City::BuildQueueNode * pFront
             kPlayerResources.ChangeReservedResourceAmount(eResourceType, -iAmount);
         }
     }
+}
+
+// Linux XP2 RVA 0x2852980
+bool BuildQueue::PreCreateBuilding(const GameCore::Definition::Building & kBuildingDefinition,
+    const GameCore::PlotCoord & kLocation) {
+    const auto eBuilding = BuildingTypes(kBuildingDefinition.GetCollectionIndex());
+    if (kBuildingDefinition.IsRequiresPlacement()) {
+        auto* pkMap = Context::Globals::EditMap();
+        const Map::Plot::Instance* pkWonderPlot = nullptr;
+        if (kLocation.IsValid()) {
+            pkWonderPlot = pkMap->GetPlot(kLocation);
+        } else {
+            pkWonderPlot = Rules::Cities::Get().GetBestWonderLocation(m_pCity.get(), eBuilding);
+        }
+        if (!pkWonderPlot) return false;
+
+        if (!HasProductionProgress(eBuilding) && GetConstructionPlot(eBuilding) == -1) {
+            auto& kTerrainBuilder = pkMap->GetTerrainBuilder();
+            auto& kBuilder = pkMap->GetImprovementBuilder();
+            auto& kPlayer = Context::Globals::GetPlayer(GetCity().GetOwner());
+            const bool canAutomaticallyRemoveFeature =
+                kTerrainBuilder.CanCityRemoveFeature(pkWonderPlot, GetCity(), false);
+            const bool canAutomaticallyHarvestResource =
+                Map::Resource::Manager::CanCityAutoHarvestResource(pkWonderPlot, GetCity(), false);
+            const bool modifiedValidFeature = GetValidFeatureForWonder(pkWonderPlot->GetFeatureType());
+            const bool canHaveWonder = kBuilder.CanHaveWonder(pkWonderPlot, eBuilding, kPlayer.GetID(),
+                false, canAutomaticallyRemoveFeature, canAutomaticallyHarvestResource, false,
+                modifiedValidFeature, &GetCity());
+            const bool canHaveWonderWithoutRemovingFeature = kBuilder.CanHaveWonder(pkWonderPlot,
+                eBuilding, kPlayer.GetID(), false, false, canAutomaticallyHarvestResource, false,
+                modifiedValidFeature, &GetCity());
+            const bool canHaveWonderWithoutHarvestingResource = kBuilder.CanHaveWonder(pkWonderPlot,
+                eBuilding, kPlayer.GetID(), false, canAutomaticallyRemoveFeature, false, false,
+                modifiedValidFeature, &GetCity());
+
+            Rules::Cities::Get().OnPreCreateWonder(eBuilding, pkWonderPlot, EditCity());
+            if (!kBuilder.SetWonderType(const_cast<Map::Plot::Instance*>(pkWonderPlot), eBuilding,
+                    GetCity().GetOwner())) {
+                return false;
+            }
+
+            SetConstructionPlot(eBuilding, pkWonderPlot->GetIndex());
+            Reporting::Event::Send(Reporting::Event::Type(0x7c83dae), pkWonderPlot->GetLocation(),
+                int(eBuilding), 0);
+
+            if (!Context::Globals::GetPlayerVisibility().AreVisibilityUpdateMessagesDisabled()) {
+                const auto eVisibilityState =
+                    Context::Globals::GetLocalPlayerVisibility().GetRevealedState(pkWonderPlot->GetLocation());
+                if (eVisibilityState != RevealedState::NOT_REVEALED) {
+                    Reporting::Event::Send(Reporting::Event::Type(0x37a1bee, uint(eBuilding)),
+                        pkWonderPlot->GetLocation(), int(eVisibilityState));
+                }
+            }
+
+            if (canHaveWonder && !canHaveWonderWithoutRemovingFeature) {
+                FeatureTypes eFeatureRemoved = pkWonderPlot->GetFeatureType();
+                (void)eFeatureRemoved;
+                Reporting::Event::Send(Reporting::Event::Type(0x878cd252), pkWonderPlot->GetLocation(), 0);
+                auto& kTerrainBuilder = Context::Globals::EditMap()->GetTerrainBuilder();
+                auto* pkPlot = Context::Globals::EditMap()->EditPlot(pkWonderPlot->GetLocation());
+                kTerrainBuilder.SetFeatureType(pkPlot, FeatureTypes(-1), DirectionTypes(-1));
+            }
+
+            if (canHaveWonder && !canHaveWonderWithoutHarvestingResource) {
+                ResourceTypes eResourceHarvested = pkWonderPlot->GetResourceType();
+                (void)eResourceHarvested;
+                auto& kResourceBuilder = Context::Globals::EditMap()->GetResourceBuilder();
+                auto* pkPlot = Context::Globals::EditMap()->EditPlot(pkWonderPlot->GetLocation());
+                kResourceBuilder.SetResourceType(pkPlot, ResourceTypes(-1), 0);
+
+                const auto eImprovement = pkWonderPlot->GetImprovementType();
+                if (eImprovement != ImprovementTypes(-1)) {
+                    auto& kBuilder = Context::Globals::EditMap()->GetImprovementBuilder();
+                    if (!kBuilder.CanHaveImprovement(pkWonderPlot, eImprovement,
+                            GetCity().GetOwner(), false)) {
+                        pkPlot = Context::Globals::EditMap()->EditPlot(pkWonderPlot->GetLocation());
+                        kBuilder.SetImprovementType(pkPlot, ImprovementTypes(-1), PlayerTypes(-1),
+                            DirectionTypes(-1), false);
+                    }
+                }
+            }
+
+            Context::Globals::GetGame()->GetSignals().OnWonderStarted.Dispatch(m_pCity.edit(), eBuilding);
+        }
+        m_pCity->EditCitizens().ReallocateCitizens();
+        return true;
+    }
+
+    const auto* pBuildingInfo = Definitions::GetBuildingDefinitions().At(uint(eBuilding));
+    const auto* prereqDistrict = pBuildingInfo->GetPrereqDistrictReference();
+    const auto* pkMap = Context::Globals::GetMap();
+    int iPlotIndex;
+    if (prereqDistrict) {
+        const auto eDistrict = DistrictTypes(prereqDistrict->GetCollectionIndex());
+        const auto& cityDistricts = GetCity().GetDistricts();
+        if (!cityDistricts.HasPrereqDistrict(eDistrict)) return false;
+        if (kLocation.IsValid()) {
+            if (!cityDistricts.HasPrereqDistrictAt(eDistrict, kLocation)) return false;
+            iPlotIndex = pkMap->GetPlotIndex(kLocation);
+        } else {
+            iPlotIndex = cityDistricts.GetPrereqDistrictPlotID(eDistrict);
+        }
+    } else {
+        iPlotIndex = GetCity().GetPlot()->GetIndex();
+    }
+    if (iPlotIndex < 0) return false;
+
+    const GameCore::PlotCoord plotXY = pkMap->GetPlotXY(iPlotIndex);
+    BuildingTypes eExclusiveBuildingToRemove = BuildingTypes(-1);
+    const auto& kMutuallyExclusiveBuildings = pBuildingInfo->GetMutuallyExclusiveBuildingReference();
+    for (const auto* sharedIt : kMutuallyExclusiveBuildings) {
+        if (!sharedIt) continue;
+        const auto* pBuildingToCheck = sharedIt->GetMutuallyExclusiveBuildingReference();
+        const auto eExclusiveBuilding = BuildingTypes(pBuildingToCheck->GetCollectionIndex());
+        if (GetConstructionPlot(eExclusiveBuilding) == iPlotIndex) {
+            eExclusiveBuildingToRemove = eExclusiveBuilding;
+            break;
+        }
+    }
+
+    if (pBuildingInfo->IsEnabledByReligion()) {
+        const auto& kBuildingDefinitions = Definitions::GetBuildingDefinitions();
+        for (const auto* pBuildingToCheck : kBuildingDefinitions) {
+            if (!pBuildingToCheck || !pBuildingToCheck->IsEnabledByReligion()) continue;
+            const auto eExclusiveBuilding = BuildingTypes(pBuildingToCheck->GetCollectionIndex());
+            if (eExclusiveBuilding == eBuilding) continue;
+            if (GetConstructionPlot(eExclusiveBuilding) == iPlotIndex) {
+                eExclusiveBuildingToRemove = eExclusiveBuilding;
+                break;
+            }
+        }
+    }
+
+    if (eExclusiveBuildingToRemove != BuildingTypes(-1)) {
+        JustRemoveBuilding(eExclusiveBuildingToRemove);
+        SetConstructionPlot(eBuilding, iPlotIndex);
+        Rules::Cities::Get().OnConstructionChanged(eBuilding, plotXY, m_pCity.edit(), 0, true);
+        Reporting::Event::Send(Reporting::Event::Type(0x7c83dae), plotXY, int(eBuilding), 0);
+    } else if (GetConstructionPlot(eBuilding) == -1) {
+        const bool bBuildingAlreadyExists = GetCity().GetBuildings().HasBuilding(eBuilding);
+        SetConstructionPlot(eBuilding, iPlotIndex);
+        Rules::Cities::Get().OnConstructionChanged(eBuilding, plotXY, m_pCity.edit(), 0,
+            !bBuildingAlreadyExists);
+        if (!bBuildingAlreadyExists) {
+            Reporting::Event::Send(Reporting::Event::Type(0xe66012a7, 0xccb6d5be),
+                GetCity().GetComponentID(), plotXY, int(eBuilding), 0);
+        }
+    }
+
+    if (!Context::Globals::GetPlayerVisibility().AreVisibilityUpdateMessagesDisabled()) {
+        const auto eVisibilityState =
+            Context::Globals::GetLocalPlayerVisibility().GetRevealedState(plotXY);
+        if (eVisibilityState != RevealedState::NOT_REVEALED) {
+            Reporting::Event::Send(Reporting::Event::Type(0x37a1bee, uint(eBuilding)),
+                plotXY, int(eVisibilityState));
+        }
+    }
+    return true;
 }
 
 // Linux XP2 RVA 0x285b640
