@@ -48,10 +48,8 @@ const GameCore::AI::CivKnowledge::CityKnowledgeList & CivKnowledge::GetKnownCiti
 }
 
 // Linux XP2 RVA 0x2004570
-CivKnowledge::ArmyUnitInfo::ArmyUnitInfo(GameCore::UnitTypes unit, uint num) {
-    UnitType = unit;
-    Num = num;
-}
+CivKnowledge::ArmyUnitInfo::ArmyUnitInfo(GameCore::UnitTypes unit, uint num)
+    : UnitType(unit), Num(num) {}
 
 // Linux XP2 RVA 0x206dfa0
 const GameCore::AI::WarKnowledge & CivKnowledge::GetWarKnowledge(GameCore::PlayerTypes opponent) const {
