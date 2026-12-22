@@ -36,6 +36,8 @@ GameCore::Player::Instance & Culture::EditPlayer() {
 #include "GameCore/City/Instance.inl"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Building.hpp"
+#include "Data/TypedVariant.hpp"
+#include "Data/TypedVariantMap.hpp"
 #include "GameCore/Definition/Boost.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Era.hpp"
@@ -69,6 +71,7 @@ GameCore::Player::Instance & Culture::EditPlayer() {
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Player/Religion.hpp"
 #include "GameCore/Player/Techs.hpp"
+#include "GameCore/Player/Eras.hpp"
 #include "GameCore/Rules/Era/Functions.hpp"
 #include "GameCore/Rules/Era/Instance.hpp"
 #include "GameCore/Player/ComponentID.inl"
@@ -1170,6 +1173,69 @@ bool Culture::HasCivicsFor(DistrictTypes type) const {
         allowed = found == civics.end() || HasCivic(CivicTypes((*found)->GetCollectionIndex()));
     }
     return allowed;
+}
+
+// Linux XP2 RVA 0x2a73140
+void Culture::ObsoletePolicies() {
+    const bool hasDarkAge = GetPlayer().GetEras().HasDarkAge();
+    const bool hasGoldenAge = GetPlayer().GetEras().HasGoldenAge();
+    const auto& policyDefinitions = GameCore::Definitions::GetPolicyDefinitions();
+    const auto& policyXP1Definitions = GameCore::Definitions::GetPolicy_XP1Definitions();
+    const auto& eraDefinitions = GameCore::Definitions::GetEraDefinitions();
+    for (int slotIndex = 0; slotIndex < static_cast<int>(m_aActivePolicies.get().size()); ++slotIndex) {
+        const auto ePolicy = m_aActivePolicies.get()[static_cast<size_t>(slotIndex)].m_ePolicyType;
+        if (ePolicy == GameCore::PolicyTypes(-1)) continue;
+        if (!IsPolicyActive(ePolicy)) continue;
+        if (IsPolicyObsolete(ePolicy)) {
+            SetPolicyActive(ePolicy, false);
+            m_aActivePolicies.edit()[static_cast<size_t>(slotIndex)].m_ePolicyType =
+                GameCore::PolicyTypes(-1);
+            GameCore::Context::Globals::GetGame()->GetSignals().OnPolicyRetracted.Dispatch(
+                m_pPlayer.edit(), ePolicy);
+            GameCore::Reporting::Event::Send(
+                GameCore::Reporting::Event::Type(0xd127ff37u),
+                static_cast<int>(GetPlayer().GetID()), static_cast<int>(ePolicy));
+        }
+        const auto* policy = policyDefinitions.At(static_cast<unsigned int>(ePolicy));
+        const auto* policyXP1 = policyXP1Definitions.Find(policy->GetPolicyTypeHash());
+        if (!policyXP1) continue;
+        if (policyXP1->IsRequiresDarkAge() && !hasDarkAge
+            && !static_cast<bool>(GetPlayer().GetDynamicProperties().GetVariant(0x45c5bd3eu))) {
+            SetPolicyActive(ePolicy, false);
+            m_aActivePolicies.edit()[static_cast<size_t>(slotIndex)].m_ePolicyType =
+                GameCore::PolicyTypes(-1);
+            GameCore::Context::Globals::GetGame()->GetSignals().OnPolicyRetracted.Dispatch(
+                m_pPlayer.edit(), ePolicy);
+            GameCore::Reporting::Event::Send(
+                GameCore::Reporting::Event::Type(0xd127ff37u),
+                static_cast<int>(GetPlayer().GetID()), static_cast<int>(ePolicy));
+        }
+        if (policyXP1->IsRequiresGoldenAge() && !hasGoldenAge) {
+            SetPolicyActive(ePolicy, false);
+            m_aActivePolicies.edit()[static_cast<size_t>(slotIndex)].m_ePolicyType =
+                GameCore::PolicyTypes(-1);
+            GameCore::Context::Globals::GetGame()->GetSignals().OnPolicyRetracted.Dispatch(
+                m_pPlayer.edit(), ePolicy);
+            GameCore::Reporting::Event::Send(
+                GameCore::Reporting::Event::Type(0xd127ff37u),
+                static_cast<int>(GetPlayer().GetID()), static_cast<int>(ePolicy));
+        }
+        const auto* maximumEra = policyXP1->GetMaximumGameEraReference();
+        if (maximumEra) {
+            const auto* currentEra = eraDefinitions.Find(
+                static_cast<unsigned int>(GameCore::Game::Eras::Get().GetCurrentEra()));
+            if (currentEra && maximumEra->GetChronologyIndex() < currentEra->GetChronologyIndex()) {
+                SetPolicyActive(ePolicy, false);
+                m_aActivePolicies.edit()[static_cast<size_t>(slotIndex)].m_ePolicyType =
+                    GameCore::PolicyTypes(-1);
+                GameCore::Context::Globals::GetGame()->GetSignals().OnPolicyRetracted.Dispatch(
+                    m_pPlayer.edit(), ePolicy);
+                GameCore::Reporting::Event::Send(
+                    GameCore::Reporting::Event::Type(0xd127ff37u),
+                    static_cast<int>(GetPlayer().GetID()), static_cast<int>(ePolicy));
+            }
+        }
+    }
 }
 
 // Linux XP2 RVA 0x2a76c10
