@@ -3094,6 +3094,45 @@ void Diplomacy::OnCityReturned(GameCore::PlayerTypes conqueror,
                                 "LOC_DIPLO_GRIEVANCE_LOG_CITY_RETURNED", city->GetName(), false);
 }
 
+// Linux XP2 RVA 0x2aadb50
+void Diplomacy::ProcessPromises() {
+    for (auto promisesItr = m_PromisesMadeMap.edit().begin();
+         promisesItr != m_PromisesMadeMap.edit().end(); promisesItr++) {
+        eastl::vector<PromiseTypes, eastl::allocator> promisesToCleanup;
+        eastl::vector_map<PromiseTypes, PromiseData, eastl::less<PromiseTypes>,
+                          eastl::allocator>& PromiseList = promisesItr->second;
+        for (auto* promiseItr = PromiseList.begin(); promiseItr != PromiseList.end();
+             ++promiseItr) {
+            PromiseData& promise = promiseItr->second;
+            if (promise.m_bPromiseBroken) {
+                if (!promise.m_bPromiseSkipped &&
+                    !promise.m_bPromiseBrokenNotificationSent) {
+                    promise.m_bPromiseBrokenNotificationSent = true;
+                    OnPromiseBroken(promisesItr->first, promiseItr->first);
+                } else if (promise.m_bPromiseReportRepeatOffense) {
+                    OnPromiseBehaviorRepeated(promisesItr->first, promiseItr->first);
+                    promise.m_bPromiseReportRepeatOffense = false;
+                }
+            } else if (!promise.m_bPromiseSkipped) {
+                const int currentTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+                if (currentTurn - promise.m_TurnMade >=
+                    GameCore::Player::GetPromiseCompletionTurns(promiseItr->first)) {
+                    OnPromiseKept(promisesItr->first, promiseItr->first);
+                }
+            }
+
+            const int currentTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+            if (currentTurn - promise.m_TurnMade >=
+                GameCore::Player::GetPromiseCompletionTurns(promiseItr->first)) {
+                promisesToCleanup.push_back(promiseItr->first);
+            }
+        }
+        for (PromiseTypes promiseType : promisesToCleanup) {
+            ClearPromiseData(promisesItr->first, promiseType);
+        }
+    }
+}
+
 // Linux XP2 RVA 0x2aac130
 void Diplomacy::UpdatePromise(GameCore::PlayerTypes otherPlayer, GameCore::PromiseTypes promiseType) {
     int turnPromiseMade = -1;
