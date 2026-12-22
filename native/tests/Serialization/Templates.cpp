@@ -5,6 +5,7 @@
 #include "GameCore/AI/BehaviorTree/DataTypes.hpp"
 #include "GameCore/City/Operations/Types/TypeHash.hpp"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Game/Climate/CarbonSequestered.hpp"
 #include "GameCore/IndexList.inl"
 #include "GameCore/Types/Functions.inl"
 #include "GameCore/PlayerTypes.hpp"
@@ -162,6 +163,21 @@ void indexLists() {
     assert(values[0].GetRaw() == 0 && values[1].GetRaw() == 123);
 }
 
+void climateRecords() {
+    GameCore::Game::Climate::CarbonSequestered record;
+    record.m_ePlayer = GameCore::PlayerTypes::BARBARIAN_PLAYER;
+    record.m_iAmount = -17;
+    Output out;
+    assert(&(out << record) == &out);
+    assert((out.words == std::vector<uint>{28, 63, uint(-17)}));
+
+    Input in{28, UINT32_MAX, 3200, 42};
+    assert(&(in >> record) == &in);
+    assert(record.m_ePlayer == GameCore::PlayerTypes::NO_PLAYER);
+    assert(record.m_iAmount == 3200);
+    assert(in.cursor == 3 && !in.pending);
+}
+
 void arrays() {
     int values[]{-4, 5, 6};
     Output out;
@@ -196,6 +212,7 @@ int main() {
     playerIds();
     scalar();
     records();
+    climateRecords();
     arrays();
     indexLists();
 
