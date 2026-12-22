@@ -64,6 +64,12 @@ the matcher again. A completed comparison replaces the report, leaving it
 empty when every method matches. A failed compile produces no new report.
 If you also use `--json`, each differing body includes a `diff` field.
 
+For integration, add `--diff-report target/cpp/registered.diff --limit 0`
+to `--all --catalog`. This saves all registered mismatches from the same
+build that measures catalog coverage. Search for a source path or RVA to
+review a group before the next compile. The separate catalog results
+for unregistered symbols remain in JSON.
+
 These modes count missing symbols as failures and keep comparing other bodies.
 They measure registered symbols in `native/ports.tsv`. For recovered inline
 methods the row still names the owning .cpp. The definition and its RVA live
