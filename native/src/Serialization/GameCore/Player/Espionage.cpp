@@ -1,3 +1,5 @@
+#include "GameCore/Player/Espionage.hpp"
+#include "Serialization/FieldStreams.inl"
 #include "GameCore/Player/CityWithSources.hpp"
 #include "GameCore/Player/CounterSpyYieldAward.hpp"
 #include "GameCore/Player/TargetCitySpyYieldPercent.hpp"
@@ -59,6 +61,26 @@ IStream& operator>>(IStream& stream, GameCore::Player::TargetCitySpyYieldPercent
     stream >> version;
     stream >> value.m_eYieldType;
     stream >> value.m_iPercent;
+    return stream;
+}
+
+} // namespace Serialization
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x2af04c0
+OStream& operator<<(OStream& stream, const GameCore::Player::Espionage& value) {
+    stream << CurrentVersion;
+    stream << value.m_iSpyCapacity;
+    stream << value.m_CapturedSpies;
+    stream << value.m_OffMapSpies;
+    stream << value.m_CitiesWithSources;
+    stream << value.m_iGlobalOffenseBonus;
+    stream << value.m_iGlobalDefenseBonus;
+    stream << value.m_iExtraStealTechBoosts;
+    stream << value.m_MissionHistories;
+    stream << value.m_aCounterSpyYieldAward;
+    stream << value.m_aTargetCitySpyYieldPercent;
     return stream;
 }
 

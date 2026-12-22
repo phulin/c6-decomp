@@ -1,0 +1,19 @@
+#include "GameCore/Map/Region/Chokepoint.hpp"
+#include "Serialization/FieldStreams.inl"
+
+namespace Serialization {
+
+static const int CurrentVersion = 1;
+
+// Linux XP2 RVA 0x2d028a0
+OStream& operator<<(OStream& stream, const GameCore::Map::Region::Chokepoint& value) {
+    stream << CurrentVersion;
+    stream << value.m_id;
+    stream << value.m_initialized;
+    stream << value.m_endPoints;
+    stream << value.m_chokepoints;
+    stream << value.m_joinedAreas;
+    return stream;
+}
+
+} // namespace Serialization

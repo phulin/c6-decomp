@@ -1,3 +1,5 @@
+#include "GameCore/City/Culture.hpp"
+#include "Serialization/FieldStreams.inl"
 #include "GameCore/City/GreatWorkYieldModifier.hpp"
 #include "GameCore/City/TourismModifier.hpp"
 #include "Serialization/Array.inl"
@@ -25,6 +27,32 @@ OStream& operator<<(OStream& stream, const GameCore::City::GreatWorkYieldModifie
     stream << value.m_eYield;
     stream << value.m_iYieldChange;
     stream << value.m_iScalingFactor;
+    return stream;
+}
+
+} // namespace Serialization
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x287f9e0
+OStream& operator<<(OStream& stream, const GameCore::City::Culture& value) {
+    stream << CurrentVersion;
+    stream << value.m_xCulture;
+    stream << value.m_iPlotsAcquired;
+    stream << value.m_iBorderExpansionModifier;
+    stream << value.m_eMinEraEnhancedTourism;
+    stream << value.m_iEnhancedTourismModifier;
+    stream << value.m_iImprovementTourismModifier;
+    stream << value.m_iNationalParkTourismModifier;
+    stream << value.m_iTourismFromGreenEnergyModifier;
+    stream << value.m_aTourismModifiers;
+    stream << value.m_aGreatWorkYieldModifiers;
+    stream << value.m_iExpendedGreatPersonTiles;
+    stream << value.m_iPlotsAcquiredFromCulture;
+    stream << value.m_iNextBuyablePlot;
+    stream << value.m_iTourismPerFeature;
+    stream << value.m_iLoyaltyFromGreatWorksCitizenModifier;
+    stream << value.m_bNoCultureBorderExpansion;
     return stream;
 }
 

@@ -1,0 +1,34 @@
+#include "GameCore/Game/ArchaeologicalRecord.hpp"
+#include "Serialization/Enum.inl"
+#include "Serialization/FieldStreams.inl"
+
+namespace Serialization {
+
+static const int CurrentVersion = 2;
+
+// Linux XP2 RVA 0x295ea00
+OStream& operator<<(OStream& stream, const GameCore::Game::ArchaeologicalRecord& value) {
+    stream << CurrentVersion;
+    EnumToStream(stream, value.m_eType);
+    stream << value.m_kActionPlot;
+    stream << value.m_eActingPlayerID;
+    stream << value.m_eActingPlayerEra;
+    stream << value.m_eTargetPlayerID;
+    stream << value.m_eTargetPlayerEra;
+    return stream;
+}
+
+// Linux XP2 RVA 0x295ea70
+IStream& operator>>(IStream& stream, GameCore::Game::ArchaeologicalRecord& value) {
+    int version;
+    stream >> version;
+    EnumFromStream(stream, value.m_eType);
+    stream >> value.m_kActionPlot;
+    stream >> value.m_eActingPlayerID;
+    stream >> value.m_eActingPlayerEra;
+    stream >> value.m_eTargetPlayerID;
+    stream >> value.m_eTargetPlayerEra;
+    return stream;
+}
+
+} // namespace Serialization
