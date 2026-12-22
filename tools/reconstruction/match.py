@@ -186,12 +186,13 @@ def verified_text(image, obj, aliases):
 
 
 def short_tail_jump(result):
-    # Only a single proven local branch may differ in width (e.g. 0x2bd0420).
+    # Only the proven local branch may differ in width. Earlier calls
+    # (e.g. c_str at 0x2ce7737) must already match after relocation.
     off = len(result.candidate) - 4
     return (len(result.original) >= 2 and len(result.candidate) == len(result.original) + 3
             and result.original[-2] == 0xeb and result.candidate[-5] == 0xe9
             and result.original[:-2] == result.candidate[:-5] and not result.unresolved
-            and result.relocations == 1 and result.evidence.get(off, {}).get("kind") == "function")
+            and result.evidence.get(off, {}).get("kind") == "function")
 
 
 def verify_short_tail(image, common, xp2, result, aliases):
@@ -216,7 +217,7 @@ def verify_short_tail(image, common, xp2, result, aliases):
             or compare(image, peers[0], common, siblings[0], aliases).status not in MATCHES):
         return None
     body = compare(image, xp2, common, caller, aliases)
-    if body.status != "exact":
+    if body.status not in MATCHES or body.relocations != result.relocations - 1:
         return None
     body.evidence[caller.size - 1] = dict(proof, common_text=True)
     return body

@@ -478,6 +478,35 @@ class MatcherTest(unittest.TestCase):
         self.obj.code = lambda s: self.code if s == self.candidate else b"\x90"
         self.assertIsNone(resolve())
 
+    def test_short_jump_after_plt_call_verifies_both_relocations(self):
+        helper = Symbol("helper", 2, 1, self.rva + 16, 1)
+        split = helper._replace(section=3, value=0)
+        self.image.functions["helper"] = [helper]
+        call = Relocation(0x11, PLT32, self.external, -4)
+        self.obj.relocations = {2: [call, Relocation(0x16, PC32, split, -4)], 3: []}
+        self.obj.functions["helper"] = [split]
+        self.sym = self.sym._replace(size=7)
+        self.candidate = self.candidate._replace(size=10)
+        self.original = b"\xe8" + struct.pack("<i", 0x1000 - self.rva - 5) + b"\xeb\x09"
+        self.code = b"\xe8" + bytes(4) + b"\xe9" + bytes(4)
+        self.image.code = lambda s: self.original if s == self.sym else b"\xc3"
+        self.obj.code = lambda s: self.code if s == self.candidate else b"\xc3"
+        caller = self.candidate._replace(size=7)
+        local = split._replace(section=2, value=caller.value + 16)
+        common = SimpleNamespace(functions={"method": [caller], "helper": [local]},
+                                 sections={2: SimpleNamespace(name=".text")}, relocations={2: [call]},
+                                 code=lambda s: self.code[:5] + b"\xeb\x09" if s == caller else b"\xc3")
+
+        def resolve():
+            return verify_short_tail(self.image, common, self.sym, self.check(), {})
+
+        self.assertEqual(resolve().status, "relocated")
+        common.relocations[2] = [call._replace(addend=-8)]
+        self.assertIsNone(resolve())
+        common.relocations[2] = [call]
+        self.obj.relocations[2][0] = call._replace(addend=-8)
+        self.assertIsNone(resolve())
+
     def test_common_text_requires_every_local_body_at_its_original_relative_offset(self):
         original = Symbol("local", 2, 1, self.rva + 16, 1)
         local = Symbol("local", 2, 2, self.candidate.value + 16, 1)
