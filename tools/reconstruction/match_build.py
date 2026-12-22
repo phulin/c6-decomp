@@ -227,6 +227,11 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
                                  ROOT / "native/src/Serialization/GameEffects/RequirementSystem.cpp")
                 and "GameEffects/ObjectPool.cpp" not in includes):
             context.extend(["-include", "GameEffects/ObjectPool.cpp"])
+        # The Congress writer only serializes its version. In XP2 the
+        # dispatch at 0x23f5379 can see that it ignores its second argument.
+        if (source.resolve() == ROOT / "native/src/Serialization/GameEffects/ModifierObjectReference.cpp"
+                and "Serialization/GameEffects/Objects.cpp" not in includes):
+            context.extend(["-include", "Serialization/GameEffects/Objects.cpp"])
         # Both definitions are in _GameEffects_XP2_All.cpp. The count query
         # at 0x2331500 only reads its two explicit arguments. At 0x23a1dbe
         # the call remains but the unused receiver lookup is eliminated.
