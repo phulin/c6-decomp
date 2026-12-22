@@ -10,6 +10,7 @@
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/PlotCoord.hpp"
+#include "GameCore/PlotCoord.inl"
 #include "GameCore/Game/History/IHistoricMomentDispatcher.inl"
 #include <array>
 
@@ -40,9 +41,11 @@ bool ProjectCompletedMomentDispatcher::Initialize() {
                            return;
 
                        const PlayerTypes owner = city->GetOwner();
-                       bool firstForOwner = false;
                        bool firstInWorld = true;
-                       for (const auto& player : Player::Manager::GetInstance().GetWasEverAlive()) {
+                       bool firstForOwner = false;
+                       Player::Manager& playerManager = Player::Manager::GetInstance();
+                       const auto& players = playerManager.GetWasEverAlive();
+                       for (const auto& player : players) {
                            const int count = player->GetStats().GetNumProjectsAdvanced(project);
                            if (player->GetID() == owner)
                                firstForOwner = count == 1;
