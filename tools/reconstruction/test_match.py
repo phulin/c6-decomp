@@ -12,7 +12,7 @@ from match_catalog import coverage, factory_context
 from match_build import ROOT, inline_overlay
 from match_diff import difference
 from match_elf import (GOTPCREL, PC32, PLT32, Elf, Image, Object, Relocation, Symbol, abi_peer,
-                       closure_callback, closure_key, closure_table, compare, invoke_target, linked_aliases, verified_peer)
+                       closure_callback, closure_key, closure_table, compare, invoke_target, linked_aliases, local_target, verified_peer)
 
 
 class MatcherTest(unittest.TestCase):
@@ -774,6 +774,44 @@ class MatcherTest(unittest.TestCase):
         self.image.code = lambda s: b"\x90\xeb\x0d" if s == entry else b"\xc3"
         self.obj.relocations[3] = [Relocation(56, 1, call, 0)]
         self.assertIsNone(resolve())
+
+    def test_matching_ordinal_does_not_override_a_verified_sibling(self):
+        local = Symbol("_ZZN4Game4InitEvENK3$_3clEv", 2, 3, 0, 1)
+        same = local._replace(value=0x3000)
+        later = local._replace(name=local.name.replace("$_3", "$_6"), value=0x3100)
+        self.obj.functions = {local.name: [local]}
+        self.obj.relocations[3] = []
+        self.obj.code = lambda s: b"\xc3"
+        self.image.functions = {s.name: [s] for s in (same, later)}
+        self.image.vtables = {}
+        self.image.code = lambda s: b"\x90" if s == same else b"\xc3"
+        rel = Relocation(1, PC32, local, -4)
+        result = local_target(self.image, self.obj, rel, {}, 0, 0x2000)
+        self.assertEqual(result[0], later.value)
+        self.assertEqual(result[1]["peer"], later.name)
+        # The caller address cannot decide between two identical bodies.
+        self.image.code = lambda s: b"\xc3"
+        self.assertIsNone(local_target(self.image, self.obj, rel, {}, 0, 0x2000))
+
+    def test_same_ordinal_can_belong_to_a_different_callback_table(self):
+        # The last callback of CityBuiltMomentDispatcher is $_3 in the
+        # isolated file. XP2 already uses that ordinal for its first one.
+        table = Symbol("_ZTVNSt3__110__function6__funcI3$_3EE", 1, 3, 0, 88)
+        other = table._replace(value=0x3000)
+        peer = table._replace(name=table.name.replace("$_3", "$_6"), value=0x3100)
+        self.image.vtables = {s.name: [s] for s in (other, peer)}
+        self.obj.vtables = {table.name: [table]}
+        rel = Relocation(1, PC32, table, 12)
+        def resolve():
+            return local_target(self.image, self.obj, rel, {}, 0, 0x2000)
+        with patch("match_elf.closure_table_matches") as check:
+            check.return_value = [(peer, {"peer": peer.name})]
+            self.assertEqual(resolve()[0], peer.value)
+            self.assertCountEqual(check.call_args.args[3], [other, peer])
+            check.return_value = []
+            self.assertIsNone(resolve())
+            check.return_value = [(other, {}), (peer, {})]
+            self.assertIsNone(resolve())
 
     def test_named_constant_requires_all_bytes_and_no_fixups(self):
         self.external = Symbol("", 3, 3, 0, 0)

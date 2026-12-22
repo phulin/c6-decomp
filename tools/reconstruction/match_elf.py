@@ -615,10 +615,14 @@ def local_target(image, obj, rel, aliases, depth, caller):
         targets = [t for t in targets if image.local_files.get(t) == owner]
     if len(candidates) != 1 or candidates[0] != sym or not sym.size:
         return None
-    if not targets and kind in ("function", "vtable") and closure_key(sym.name):
-        targets = closure_candidates(image, sym.name)
-        if kind == "vtable":
-            return closure_table(image, obj, sym, targets, aliases, depth)
+    if kind in ("function", "vtable") and closure_key(sym.name):
+        # Splitting a translation unit can give a later lambda the exact
+        # ordinal of an earlier XP2 sibling. Identify the peer from its
+        # body or call slot, independently of the caller displacement.
+        peers = closure_candidates(image, sym.name)
+        if kind == "vtable" and (not targets or len(peers) > 1):
+            return closure_table(image, obj, sym, peers, aliases, depth)
+        targets = peers
     if kind == "function":
         if len(targets) == 1 and targets[0].size != sym.size:
             return invoke_target(image, obj, sym, targets[0], aliases, depth)
