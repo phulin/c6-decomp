@@ -22,6 +22,10 @@ def normalize(name, aliases):
     while name in aliases and name not in visited:
         visited.add(name)
         name = aliases[name]
+    if "String::BasicT<" in name:
+        for encoding in ("ASCII", "UTF8", "UTF16", "UTF32", "WIDE_CHAR"):
+            token = "String::" + encoding
+            name = name.replace(token + ">", aliases.get(token, token) + ">")
     return re.sub(r"([0-9]+)(?:ul|u)(?=[>,])", r"\1", name).replace(" ", "")
 
 
@@ -81,6 +85,29 @@ def instructions(code, write, constants):
         return calls
 
 
+def field_transfer(kind, target, write, expression):
+    """Match the complete demangled XP2 callee, including template arguments."""
+    stream = "Serialization::" + ("OStream" if write else "IStream")
+    op = "<<" if write else ">>"
+    param = kind + ("const&" if write else "&")
+    enum = "EnumToStream" if write else "EnumFromStream"
+    if target == f"voidSerialization::{enum}<{kind}>({stream}&,{param})":
+        return f"{enum}(stream, {expression});"
+    outer, _, arguments = kind.partition("<")
+    if not arguments.endswith(">"):
+        return
+    arguments = arguments[:-1]
+    if outer == "eastl::vector" and arguments.endswith(",eastl::allocator"):
+        arguments = arguments.removesuffix(",eastl::allocator")
+    elif outer not in ("FAutoVariable", "RecycledIDContainer", "Types::Vector", "Types::StaticArray",
+                       "String::BasicT"):
+        return
+    namespace = "" if outer == "FAutoVariable" else "Serialization::"
+    expected = f"{stream}&{namespace}operator{op}<{arguments}>({stream}&,{param})"
+    if target == expected:
+        return f"stream {op} {expression};"
+
+
 def statements(calls, write, owner, fields, aliases):
     stream = "OStream" if write else "IStream"
     op = "<<" if write else ">>"
@@ -109,6 +136,11 @@ def statements(calls, write, owner, fields, aliases):
         else:
             return
         kind = normalize(kind, aliases)
+        if base == "object":
+            transfer = field_transfer(kind, normalize(target, {}), write, expression)
+            if transfer:
+                output.append(transfer)
+                continue
         member = f"{key}& {key}::operator{op}<{kind}>({kind}{qualify}&)"
         free = f"Serialization::operator{op}({key}&, {kind}{qualify}&)"
         if normalize(target, {}) not in (normalize(member, {}), normalize(free, {})):
@@ -178,6 +210,11 @@ def enum_body(code, owner, write):
 
 def candidates(base, native):
     aliases = {a["name"]: a["type"] for a in rows(base / "aliases.jsonl")}
+    # The demangler renders enum arguments numerically.
+    for item in rows(base / "enums.jsonl"):
+        if item["name"] == "String::Encoding":
+            for name, value in re.findall(r"(\w+) = (\d+)", item["decl"]):
+                aliases[f"String::{name}"] = f"(String::Encoding){value}"
     tree = base / "generated"
     homes = {r["name"]: r["header"] for r in rows(tree / "coverage.jsonl") if r["header"]}
     direct, shared, _ = sites(ROOT)
@@ -197,6 +234,8 @@ def candidates(base, native):
             if parent.get("offset") == 0 and parent.get("access") == "public":
                 bases[item["name"]] = parent["name"]
         for field in item["members"]:
+            if field["kind"] == "typedef" and field.get("type"):
+                aliases.setdefault(item["name"] + "::" + field["name"], field["type"])
             if field.get("access") != "public" and field["kind"] in ("method", "field"):
                 private[item["name"]].add(field["name"])
             if (field["kind"] == "field" and "offset" in field and "bit_size" not in field
@@ -229,6 +268,8 @@ def candidates(base, native):
         second = row["params"][1]["type"]
         owner = second.removeprefix("const ").removesuffix(" &")
         arg = ("const " if write else "") + owner + " &"
+        if owner.startswith("GameCore::AI::"):
+            continue
         if not re.fullmatch(QUALIFIED, owner) or owner not in homes or second != arg:
             continue
         code = native.body(addr)
@@ -244,11 +285,19 @@ def candidates(base, native):
         if owner.replace("::", "/") + ".hpp" != homes[owner]:
             continue
         friends = sorted(private[owner] & set(re.findall(r"value\.(\w+)", "\n".join(body))))
-        group = owner.split("::")[:2] if owner.startswith("GameCore::") else owner.split("::")[:1]
-        output = "src/Serialization/" + "/".join(group) + ".cpp"
+        # Preserve file-local version objects when XP2 passed their addresses.
+        # A stack temporary is a different object, even if its value agrees.
+        version = None
+        if write and (match := re.search(r"<Serialization::(\w*CurrentVersion)>", " ".join(code))):
+            if not body[0].startswith("const ") or body[1] != "stream << version;":
+                continue
+            version = "static " + body[0].replace(" version =", " " + match[1] + " =")
+            body[:2] = [f"stream << {match[1]};"]
+        output = "src/Serialization/" + str(Path(homes[owner]).with_suffix(".cpp"))
         signature = f'{stream}& {row["short_name"]}({stream}& stream, {arg[:-2]}& value)'
         yield dict(rva=addr, owner=owner, friends=friends, output=output, header=homes[owner], linkage=row["linkage"],
-                   status="staged", evidence="stream", signature=signature, body=body)
+                   status="staged", evidence="stream", signature=signature, body=body, version=version,
+                   archived_enum=any("EnumToStream<FAutoVariable<" in inst for inst in code))
 
 
 def emit(out, items):
@@ -256,13 +305,19 @@ def emit(out, items):
     for row in items:
         groups[row["output"]].append(row)
     for name, group in groups.items():
-        includes = {"Serialization/Array.inl", *(r["header"] for r in group)}
+        includes = {"Serialization/FieldStreams.inl", *(r["header"] for r in group)}
+        if any("EnumToStream(" in line or "EnumFromStream(" in line for row in group for line in row["body"]):
+            includes.add("Serialization/Enum.inl")
+            if any(row["archived_enum"] for row in group):
+                includes.add("FAutoVariableAccess.inl")
         for row in group:
             for getter in re.findall(r"GameCore::Definitions::Get(\w+)Definitions\(\)", " ".join(row["body"])):
                 includes.update(("GameCore/Definitions/Functions.hpp", f"GameCore/Definition/{getter}.hpp",
                                  "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"))
         lines = [f'#include "{header}"' for header in sorted(includes)]
         lines.extend(["", "namespace Serialization {"])
+        for version in sorted({r["version"] for r in group if r["version"]}):
+            lines.extend(["", version])
         for row in sorted(group, key=lambda r: int(r["rva"], 16)):
             lines.extend(["", "// Linux XP2 RVA " + row["rva"], row["signature"] + " {"])
             lines.extend("    " + s for s in row["body"])
@@ -272,6 +327,23 @@ def emit(out, items):
         path.parent.mkdir(parents=True, exist_ok=True)
         update(path, "\n".join(lines))
     update(out / "ports.jsonl", "".join(json.dumps(item) + "\n" for item in items))
+
+
+def install(out, dest, items):
+    # The standalone comparison needs the version object. When appending
+    # to an existing source, share its verified declaration.
+    for row in items:
+        version = row.get("version")
+        target = dest / row["output"]
+        if version and target.exists():
+            prefix = version.partition(" = ")[0] + " = "
+            for line in target.read_text().splitlines():
+                if line.startswith(prefix):
+                    if line != version:
+                        raise ValueError(f"conflicting version in {target}")
+                    staged = out / row["output"]
+                    update(staged, staged.read_text().replace(version + "\n\n", ""))
+    publish(out, dest)
 
 
 def main():
@@ -296,7 +368,7 @@ def main():
     subprocess.run([sys.executable, "-B", Path(__file__).with_name("check.py"),
                     "--ports", out, "-j", str(args.j)], cwd=ROOT, check=True)
     if args.install:
-        publish(out, ROOT / "native")
+        install(out, ROOT / "native", items)
 
 
 if __name__ == "__main__":

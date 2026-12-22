@@ -60,6 +60,31 @@ class StreamOperators(unittest.TestCase):
         self.assertIsNone(instructions(code[:-1], True, b""))
         self.assertIsNone(instructions(("jne 0",) + code, True, b""))
 
+    def test_archived_field_requires_the_exact_owner_and_global_overload(self):
+        fields = {16: [dict(name="turn", type="FAutoVariable<int, GameCore::Game::Instance>")]}
+        target = ("Serialization::OStream& operator<< <int, GameCore::Game::Instance>"
+                  "(Serialization::OStream&, FAutoVariable<int, GameCore::Game::Instance> const&)")
+        def transfer(symbol):
+            calls = [(("stream", 0), ("object", 16), symbol)]
+            return statements(calls, True, "GameCore::Game::Instance", fields, {})
+        self.assertEqual(transfer(target), ["stream << value.turn;"])
+        self.assertIsNone(transfer(target.replace("Instance", "Other", 1)))
+        self.assertIsNone(transfer(target.replace("operator", "Serialization::operator")))
+        self.assertIsNone(transfer(target.replace(" const&", "&")))
+
+    def test_vector_alias_and_enum_fields(self):
+        fields = {4: [dict(name="units", type="UnitList")], 12: [dict(name="type", type="Key")]}
+        aliases = {"UnitList": "eastl::vector<Unit, eastl::allocator>"}
+        target = ("Serialization::IStream& Serialization::operator>><Unit>"
+                  "(Serialization::IStream&, eastl::vector<Unit, eastl::allocator>&)")
+        calls = [(("stream", 0), ("object", 4), target),
+                 (("stream", 0), ("object", 12), "void Serialization::EnumFromStream<Key>(Serialization::IStream&, Key&)")]
+        self.assertEqual(statements(calls, False, "A", fields, aliases),
+                         ["stream >> value.units;", "EnumFromStream(stream, value.type);"])
+        self.assertIsNone(statements(calls, False, "A", fields, {"UnitList": "eastl::vector<Unit, Other>"}))
+        fields[12][0]["type"] = "Other"
+        self.assertIsNone(statements(calls, False, "A", fields, aliases))
+
     def test_forwarding_requires_owner_and_order(self):
         calls = [(("object", 0), ("stream", 0), "A::Read(Serialization::IStream&)")]
         self.assertEqual(statements(calls, False, "A", {}, {}), ["value.Read(stream);"])
