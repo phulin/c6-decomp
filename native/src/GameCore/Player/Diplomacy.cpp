@@ -45,6 +45,7 @@ GameCore::Player::DiplomacyBlackboard & Diplomacy::GetBlackboard() {
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Configuration/Game/Instance.hpp"
+#include "GameCore/Definition/Civic.hpp"
 #include "GameCore/Definition/Discussion.hpp"
 #include "GameCore/Definition/DiplomaticVisibilitySource.hpp"
 #include "GameCore/Definition/DiplomaticVisibilitySource_XP1.hpp"
@@ -109,6 +110,7 @@ GameCore::Player::DiplomacyBlackboard & Diplomacy::GetBlackboard() {
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Player/Influence.hpp"
 #include "GameCore/Types/Functions.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
@@ -2160,6 +2162,28 @@ void Diplomacy::OnPlayerConnected(GameCore::PlayerTypes player) {
     if (m_pPlayer->GetID() != player) return;
     if (!m_pPlayer->IsHuman()) return;
     m_heldMessages.edit().clear();
+}
+
+// Linux XP2 RVA 0x2aa1c40
+void Diplomacy::CivicCulturevated(const Instance* player, CivicTypes civic) {
+    if (GetPlayer().GetID() != player->GetID()) return;
+
+    const auto& kActions = Definitions::GetDiplomaticActionDefinitions();
+    const auto& kCivics = Definitions::GetCivicDefinitions();
+    for (auto* const& kAction : kActions) {
+        if (!kAction->GetInitiatorObsoleteCivic()) continue;
+        if (Utilities::MakeHash(kAction->GetInitiatorObsoleteCivic()) !=
+            kCivics.At(static_cast<unsigned>(civic))->GetTypeHash()) {
+            continue;
+        }
+        if (!kAction->IsNoCurrentDelegation()) continue;
+
+        for (auto* pkPlayer : Manager::GetInstance().GetAliveMajors()) {
+            if (pkPlayer->GetID() == GetPlayer().GetID()) continue;
+            SetHasDelegationAt(pkPlayer->GetID(), false);
+            RecheckVisibilityOn(pkPlayer->GetID());
+        }
+    }
 }
 
 // Linux XP2 RVA 0x2aa1a50
