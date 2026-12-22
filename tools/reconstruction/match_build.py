@@ -116,6 +116,12 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
         # visible Clang can eliminate the unused receiver, even at -O1.
         # These are isolated comparison objects and are never linked.
         context = []
+        # CreateDualGraph (0x2cf3e70) shares MapAnalysis's file-local
+        # CircumCircleFunc. Its address is PC-relative in the original.
+        analysis = "GameCore/Map/MapAnalysis.cpp"
+        if (source.resolve() == ROOT / "native/src/GameCore/Map/MergeRegion.cpp"
+                and analysis not in includes):
+            context.extend(["-include", analysis])
         standalone_plot_resource_requirement = (
             source.resolve() == ROOT / "native/src/GameEffects/Requirements/PlotImprovedResourceClassTypeMatches.cpp")
         # CityCommand::Init assigns a ComponentID (0x1fcd6d0). The XP2

@@ -146,8 +146,12 @@ build reconstruction/XP2.stamp: declarations {quote(src)} | {quote(wrapper)}
                 if row["linkage"] in expected:
                     raise ValueError(f"duplicate linkage {row['linkage']}")
                 expected[row["linkage"]] = row["rva"]
+    # MergeRegion::CreateDualGraph uses the file-local CircumCircleFunc
+    # selected by MapAnalysis. Keep the two together without shifting batches.
+    map_analysis = native / "src/GameCore/Map/MapAnalysis.cpp"
+    merge_region = native / "src/GameCore/Map/MergeRegion.cpp"
     for path in ([] if headers_only else sorted((native / "src").rglob("*.cpp"))):
-        if path in paths and path not in standalone:
+        if path == merge_region or (path in paths and path not in standalone):
             continue
         obj = "reconstruction/src/" + str(path.relative_to(native / "src").with_suffix(".o"))
         objects.append(quote(obj))
@@ -185,7 +189,9 @@ build reconstruction/XP2.stamp: declarations {quote(src)} | {quote(wrapper)}
     for prefix, batch in (("batch", sorted(paths)), ("candidate", staged)):
         for i in range(0, len(batch), 60):
             name = f"{prefix}_{i // 60}"
-            sources = (p for p in batch[i:i + 60] if p not in standalone)
+            sources = [p for p in batch[i:i + 60] if p not in standalone and p != merge_region]
+            if map_analysis in sources:
+                sources.insert(sources.index(map_analysis) + 1, merge_region)
             update(work / (name + ".cpp"), "".join(f'#include "{p}"\n' for p in sources))
             obj = f"reconstruction/{name}.o"
             objects.append(obj)
