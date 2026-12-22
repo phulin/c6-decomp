@@ -1320,6 +1320,61 @@ bool BuildQueue::OnNewFrontBuilding() {
     return bResult;
 }
 
+// Linux XP2 RVA 0x285a1a0
+void BuildQueue::RemoveReservedResources(GameCore::City::BuildQueueNode * pFront) {
+    if (!pFront) return;
+    auto& kPlayer = Context::Globals::GetPlayer(GetCity().GetOwner());
+    if (!kPlayer.IsMajor()) return;
+
+    const auto eUnitType = pFront->GetUnitType();
+    if (eUnitType != UnitTypes::NO_UNIT && !HasProductionProgress(eUnitType)) {
+        const auto pUnitInfo = Definitions::GetUnitDefinitions().At(uint(eUnitType));
+        if (pUnitInfo) {
+            const auto* pResourceInfo = pUnitInfo->GetStrategicResourceReference();
+            if (pResourceInfo) {
+                const auto eFormation = pFront->GetMilitaryFormationType();
+                const auto eResource = ResourceTypes(pResourceInfo->GetCollectionIndex());
+                const int iResourceCost = GetUnitResourceCost(eUnitType, eFormation);
+                auto& kPlayerResources = kPlayer.EditResources();
+                kPlayerResources.ChangeReservedResourceAmount(eResource, -iResourceCost);
+            }
+        }
+    }
+
+    const auto eBuildingType = pFront->GetBuildingType();
+    if (eBuildingType != BuildingTypes::NO_BUILDING && !HasProductionProgress(eBuildingType)) {
+        const auto& kResourceCosts = Definitions::GetBuilding_ResourceCostDefinitions();
+        for (auto it = kResourceCosts.begin(); it != kResourceCosts.end(); ++it) {
+            const auto* pResourceCostInfo = *it;
+            if (!pResourceCostInfo || !pResourceCostInfo->GetBuildingReference() ||
+                !pResourceCostInfo->GetResourceReference()) continue;
+            if (pResourceCostInfo->GetBuildingReference()->GetCollectionIndex() != uint(eBuildingType)) continue;
+
+            const auto eResourceType = ResourceTypes(pResourceCostInfo->GetResourceReference()->GetCollectionIndex());
+            auto& kPlayerResources = Context::Globals::GetPlayer(GetCity().GetOwner()).EditResources();
+            kPlayerResources.ChangeReservedResourceAmount(eResourceType,
+                -pResourceCostInfo->GetStartProductionCost());
+        }
+    }
+
+    const auto eProjectType = pFront->GetProjectType();
+    if (eProjectType != ProjectTypes::NO_PROJECT && !HasProductionProgress(eProjectType)) {
+        const auto& kResourceCosts = Definitions::GetProject_ResourceCostDefinitions();
+        for (auto it = kResourceCosts.begin(); it != kResourceCosts.end(); ++it) {
+            const auto* pResourceCostInfo = *it;
+            if (!pResourceCostInfo || !pResourceCostInfo->GetProjectReference() ||
+                !pResourceCostInfo->GetResourceReference()) continue;
+            if (pResourceCostInfo->GetProjectReference()->GetCollectionIndex() != uint(eProjectType)) continue;
+
+            const auto eResourceType = ResourceTypes(pResourceCostInfo->GetResourceReference()->GetCollectionIndex());
+            auto& kPlayerResources = Context::Globals::GetPlayer(GetCity().GetOwner()).EditResources();
+            const int iAmount = Rules::Economic::Get().AdjustForGameSpeed(
+                pResourceCostInfo->GetStartProductionCost());
+            kPlayerResources.ChangeReservedResourceAmount(eResourceType, -iAmount);
+        }
+    }
+}
+
 // Linux XP2 RVA 0x2850fc0
 void BuildQueue::ClearOverflow() {
     m_xProductionOverflow = 0;
