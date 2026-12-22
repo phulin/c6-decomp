@@ -13,4 +13,14 @@ OStream& operator<<(OStream& stream, const GameCore::GameSummary::Instance& valu
     return stream;
 }
 
+// Linux XP2 RVA 0x2a1f660
+IStream& operator>>(IStream& stream, GameCore::GameSummary::Instance& value) {
+    unsigned version;
+    stream >> version;
+    stream >> value.m_OldRepository;
+    if (version >= 4) stream >> value.m_Repository;
+    value.InternalUpdateDataSetReferences(false);
+    return stream;
+}
+
 } // namespace Serialization
