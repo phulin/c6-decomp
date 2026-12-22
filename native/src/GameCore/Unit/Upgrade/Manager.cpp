@@ -1,17 +1,53 @@
 #include "GameCore/Unit/Upgrade/Manager.hpp"
+#include "Data/TypedVariantMap.hpp"
+#include "FixedPointT.inl"
+#include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/City/CManager.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/CivilizationLevel.hpp"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.hpp"
+#include "GameCore/Definition/Resource.hpp"
 #include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/Unit_XP2.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definitions/GetUnitDefinitions.hpp"
 #include "GameCore/Game/Functions.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Utilities/Functions.hpp"
+#include "GameCore/Map/Functions.hpp"
+#include "GameCore/Map/Improvement/Builder.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/CityAttributes.hpp"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/ComponentID.inl"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Rules/Units/Functions.hpp"
 #include "GameCore/Rules/Units/Instance.hpp"
-#include "GameCore/Definition/Resource.hpp"
+#include "GameCore/Rules/Movement/Functions.hpp"
+#include "GameCore/Rules/Movement/Instance.hpp"
+#include "GameCore/Rules/Economic/Functions.hpp"
+#include "GameCore/Rules/Economic/Instance.hpp"
+#include "GameCore/Player/Resources.hpp"
+#include "GameCore/Player/Treasury.hpp"
+#include "GameCore/Player/Units.hpp"
+#include "GameCore/Reporting/Functions.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Game/IInstance.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/PlotCoord.hpp"
+#include "GameCore/Unit/CInstance.hpp"
+#include "GameCore/Unit/Experience.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Manager.hpp"
+#include "Localization/Functions.hpp"
+#include "Localization/String.hpp"
 #include "Platform/Memory.hpp"
+#include "Platform/StaticHeapAllocator.hpp"
+#include "String/BasicT.hpp"
+#include "String/Functions.hpp"
+
+#include <vector>
 
 // Linux XP2 RVA 0x2c48b90
 void GameCore::Unit::Upgrade::Manager::Uninitialize() {
@@ -32,10 +68,10 @@ void Manager::Initialize(Game::IInstance* pkParent) {
 // Linux XP2 RVA 0x2c48bd0
 UnitTypes Manager::GetUpgradeUnitType(const Instance* pkUnit) const {
     if (!pkUnit) return UnitTypes::NO_UNIT;
-    const auto* definition = pkUnit->GetDefinition();
-    if (!definition) return UnitTypes::NO_UNIT;
-    const auto* player = Player::Manager::Get().GetValidPlayer(pkUnit->GetOwner());
-    return player ? Rules::Units::Get().GetAvailableUpgrade(definition, player) : UnitTypes::NO_UNIT;
+    const auto* pkDefinition = pkUnit->GetDefinition();
+    if (!pkDefinition) return UnitTypes::NO_UNIT;
+    const auto* pkPlayer = GameCore::Player::Manager::Get().GetValidPlayer(pkUnit->GetOwner());
+    return pkPlayer ? GameCore::Rules::Units::Get().GetAvailableUpgrade(pkDefinition, pkPlayer) : UnitTypes::NO_UNIT;
 }
 
 // Linux XP2 RVA 0x2c48c40
@@ -48,6 +84,199 @@ int Manager::GetUpgradeCost(const Instance* pkUnit) const {
     const auto type = pkUnit->GetType();
     const auto discount = pkUnit->GetUpgradeDiscount();
     return rules.GetUpgradeCost(type, upgrade, player, discount, pkUnit->GetMilitaryFormation(), pkUnit);
+}
+
+// Linux XP2 RVA 0x2c48ce0
+bool Manager::CanUpgrade(const Instance* pkUnit, bool exclusionTest, Commands::ResultsType* pkResults) const {
+    if (!pkUnit || pkUnit->IsBarbarian()) return false;
+
+    const UnitTypes eUpgradeType = GetUpgradeUnitType(pkUnit);
+    if (eUpgradeType == UnitTypes::NO_UNIT) return false;
+
+    if (pkResults)
+        pkResults->SetVariant(0x3c0dec5bu, static_cast<unsigned int>(eUpgradeType));
+
+    bool bCanUpgrade = true;
+    if (exclusionTest) return bCanUpgrade;
+
+    const GameCore::PlayerTypes eOwner = pkUnit->GetOwner();
+    const GameCore::Player::Instance* pkPlayer = GameCore::Player::Manager::Get().GetValidPlayer(eOwner);
+    if (!pkPlayer) return false;
+
+    const GameCore::FixedPoint xUpgradeCost(GetUpgradeCost(pkUnit));
+    const GameCore::FixedPoint xGoldBalance = pkPlayer->GetTreasury().GetGoldBalance();
+    bCanUpgrade = !(xUpgradeCost > xGoldBalance);
+    const bool bNoResults = pkResults == nullptr;
+    if (!bNoResults && !bCanUpgrade) {
+        Localization::String kMessage("LOC_UNITOPERATION_UPGRADE_INSUFFICIENT_FUNDS");
+        GameCore::Reporting::AddString(*pkResults, 0x87150719u, kMessage);
+        bCanUpgrade = false;
+    }
+
+    if (!pkUnit->GetPlot()) return false;
+
+    const bool bInTerritory = GameCore::Rules::Movement::Get().GetDiplomaticTerritory(eOwner, pkUnit->GetPlot()) ==
+        static_cast<GameCore::TerritoryTypes>(1);
+    if (bInTerritory || bNoResults) {
+        bCanUpgrade = bCanUpgrade && bInTerritory;
+    } else {
+        Localization::String kMessage("LOC_UNITOPERATION_UPGRADE_MUST_BE_IN_TERRITORY");
+        GameCore::Reporting::AddString(*pkResults, 0x87150719u, kMessage);
+        bCanUpgrade = false;
+    }
+
+    const GameCore::Definition::Unit* pkUpgradeDefinition =
+        GameCore::Definitions::GetUnitDefinitions().At(static_cast<uint>(eUpgradeType));
+    const GameCore::Definition::Resource* pkResource = pkUpgradeDefinition->GetStrategicResourceReference();
+    if (!pkResource) return bCanUpgrade;
+
+    const GameCore::Map::Plot::Instance* pkPlot = pkUnit->GetPlot();
+    if (!pkPlot) return false;
+
+    const GameCore::CivilizationLevelTypes ePlayerLevel = pkPlayer->GetLevel();
+    const GameCore::Definition::CivilizationLevel* pkCivilizationLevel =
+        GameCore::Definitions::GetCivilizationLevelDefinitions().Find(static_cast<uint>(ePlayerLevel));
+    if (pkCivilizationLevel && pkCivilizationLevel->IsIgnoresUnitStrategicResourceRequirements())
+        return bCanUpgrade;
+
+    const GameCore::Player::CityID kCityID = pkPlot->GetCityAttributes().GetOwningCity();
+    if (!kCityID.IsValid()) return bCanUpgrade;
+    const GameCore::City::Instance* pkCity = GameCore::City::CManager::GetCity(kCityID);
+    if (!pkCity) return bCanUpgrade;
+
+    const GameCore::Definition::Unit_XP2* pkUpgradeXP2Definition =
+        GameCore::Definitions::GetUnit_XP2Definitions().Find(pkUpgradeDefinition->GetTypeHash());
+    if (!pkUpgradeXP2Definition) return bCanUpgrade;
+
+    if (pkCity->GetBuildQueue().CanIgnoreStrategicResourceRequirements()) return bCanUpgrade;
+    if (pkPlayer->GetIgnoreStrategicResourceLevied() && pkUnit->IsLevied()) return bCanUpgrade;
+
+    const GameCore::Player::Resources& kResources = pkPlayer->GetResources();
+    const int iAvailableResource = kResources.GetResourceAmount(
+        static_cast<GameCore::ResourceTypes>(pkResource->GetCollectionIndex()),
+        static_cast<GameCore::ResourceOwnershipTypes>(0), true);
+    const int iResourceCost = GetUpgradeResourceCost(pkUnit);
+    const int iMissingResource = iResourceCost - iAvailableResource;
+    if (iMissingResource <= 0 || bNoResults) return bCanUpgrade;
+
+    Localization::String kMessage;
+    if (iAvailableResource > 0) {
+        {
+            Localization::String kLocalized = Localization::Lookup(
+                "LOC_UNIT_UPGRADE_REQUIRES_RESOURCE_AMOUNT_PARTIAL");
+            kMessage = kLocalized;
+        }
+        kMessage << iMissingResource;
+    } else {
+        {
+            Localization::String kLocalized = Localization::Lookup(
+                "LOC_UNIT_UPGRADE_REQUIRES_RESOURCE_AMOUNT");
+            kMessage = kLocalized;
+        }
+        kMessage << iResourceCost;
+    }
+
+    String::BasicT<Platform::StaticHeapAllocator<5, 0>, String::Encoding::ASCII> sResourceIcon("[ICON_");
+    sResourceIcon.Append(pkResource->GetTypeName());
+    sResourceIcon.Append("]");
+    kMessage << sResourceIcon.c_str();
+    kMessage << pkResource->GetName();
+    GameCore::Reporting::AddString(*pkResults, 0x87150719u, kMessage);
+    return false;
+}
+
+// Linux XP2 RVA 0x2c49160
+int Manager::GetUpgradeResourceCost(const Instance* pkUnit) const {
+    const GameCore::Definition::Unit* pkSourceDefinition = pkUnit->GetDefinition();
+    int iCost = 0;
+    if (!pkSourceDefinition) return iCost;
+
+    const UnitTypes eUpgradeType = GetUpgradeUnitType(pkUnit);
+    const GameCore::Definition::Unit* pkUpgradeDefinition =
+        GameCore::Definitions::GetUnitDefinitions().At(static_cast<uint>(eUpgradeType));
+    if (!pkUpgradeDefinition) return iCost;
+
+    const GameCore::Definition::Resource* pkUpgradeResource =
+        pkUpgradeDefinition->GetStrategicResourceReference();
+    if (!pkUpgradeResource) return iCost;
+
+    const uint iUpgradeResourceIndex = pkUpgradeResource->GetCollectionIndex();
+    GameCore::Player::Instance& kPlayer = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
+    const GameCore::Player::Units* pkUnits = &kPlayer.GetUnits();
+
+    if (pkSourceDefinition->GetStrategicResourceReference() &&
+        iUpgradeResourceIndex == pkSourceDefinition->GetStrategicResourceReference()->GetCollectionIndex()) {
+        iCost = 0;
+    } else {
+        iCost = pkUnits->GetResourceCost(eUpgradeType, pkUnit->GetMilitaryFormation());
+    }
+
+    if (pkUnit->IsLevied()) {
+        GameCore::FixedPoint xCost(iCost);
+        const int iDiscount = kPlayer.GetTreasury().GetLeviedUnitUpgradeDiscountPercent();
+        const GameCore::FixedPoint xDiscount(static_cast<float>(iDiscount) / 100.0f);
+        xCost -= xCost * xDiscount;
+
+        const int iMinimumCost = GameCore::Context::Globals::GetParameters()->UPGRADE_MINIMUM_COST_LEVY();
+        if (xCost < GameCore::FixedPoint(iMinimumCost)) {
+            const int iAdjustedMinimum = GameCore::Rules::Economic::Get().AdjustForGameSpeed(iMinimumCost);
+            xCost = iAdjustedMinimum;
+        }
+        iCost = xCost.AsInt();
+    }
+
+    if (iCost <= 0) return 0;
+
+    const GameCore::FixedPoint xUpgradeCostModifier = pkUnits->GetUpgradeCostModifier();
+    const GameCore::FixedPoint xCost(iCost);
+    const int iModifier = (xUpgradeCostModifier * xCost).AsInt();
+    const int iFinalCost = iCost - iModifier;
+    return iFinalCost > 1 ? iFinalCost : 1;
+}
+
+// Linux XP2 RVA 0x2c49380
+Instance* Manager::GoodyHutUpgradeUnit(Instance* pkUnit) {
+    if (!GameCore::Rules::Units::Get().CanUpgradeUnitWithGoodyHut(pkUnit)) return pkUnit;
+
+    GameCore::Player::Instance& kPlayer = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
+    const UnitTypes eUpgradeType = GameCore::Rules::Units::Get().GetUpgradeUnitTypeForGoodyHut(pkUnit);
+    const int iDamage = pkUnit->GetDamage();
+    const int iExperience = pkUnit->GetExperience().GetExperiencePoints();
+    const int iLevel = pkUnit->GetExperience().GetLevel();
+    const bool bCanPromote = pkUnit->GetExperience().CanPromote();
+    const int iBuildCharges = pkUnit->GetBuildCharges();
+
+    GameCore::Map::Plot::Instance* pkPlot = GameCore::Map::Edit().EditPlot(pkUnit->GetLocation());
+    if (pkPlot) {
+        GameCore::Map::Edit().GetImprovementBuilder().SetImprovementType(
+            pkPlot,
+            static_cast<GameCore::ImprovementTypes>(-1), static_cast<GameCore::PlayerTypes>(-1),
+            static_cast<GameCore::DirectionTypes>(-1), false);
+    }
+
+    GameCore::Unit::Manager& kUnitManager = GameCore::Unit::Manager::Edit();
+    Instance* pkUpgradedUnit = kUnitManager.InitUnit(&kPlayer, eUpgradeType, pkUnit->GetLocation());
+    if (!pkUpgradedUnit) return pkUnit;
+
+    GameCore::Unit::Manager::Edit().Kill(pkUnit, true, static_cast<GameCore::PlayerTypes>(-1));
+    pkUpgradedUnit->SetEmbarked(pkUnit->IsEmbarked());
+    if (iDamage > 0) pkUpgradedUnit->SetDamage(iDamage);
+    if (iLevel > 0) pkUpgradedUnit->EditExperience().SetLevel(iLevel);
+    if (iExperience > 0) pkUpgradedUnit->EditExperience().ChangeExperience(iExperience);
+    if (iBuildCharges > 0) pkUpgradedUnit->ChangeBuildCharges(iBuildCharges);
+    pkUpgradedUnit->EditExperience().ResetCanPromote(bCanPromote);
+
+    const int iPromotionCount = static_cast<int>(GameCore::Definitions::GetUnitPromotionDefinitions().GetCount());
+    std::vector<GameCore::UnitPromotionTypes> promotions;
+    for (int i = 0; i < iPromotionCount; ++i) {
+        if (pkUnit->GetExperience().HasPromotion(static_cast<GameCore::UnitPromotionTypes>(i)))
+            promotions.push_back(static_cast<GameCore::UnitPromotionTypes>(i));
+    }
+    for (GameCore::UnitPromotionTypes ePromotion : promotions)
+        pkUpgradedUnit->EditExperience().SetPromotion(ePromotion);
+
+    pkUpgradedUnit->SetProcessedTurn(true);
+    return pkUpgradedUnit;
 }
 
 // Linux XP2 RVA 0x2c49340
