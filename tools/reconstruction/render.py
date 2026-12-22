@@ -376,6 +376,8 @@ def _render(record, records, problems, parents, anonymous):
     # DWARF preserves access levels but omits the friendship that lets
     # these callers use their collaborators' nonpublic members.
     friends = {
+        "GameCore::AI::BehaviorTree::BehaviorTree": [
+            ("Manager", "0x26e4e70, 0x26e4f0e, 0x26e53fe, 0x26e546e")],
         "GameCore::Shared::GameSummaryRepository": [
             ("GameCore::GameSummary::Instance", "0x2a21588, 0x2a21685")],
         "GameCore::Game::GreatPeople": [("GameCore::Lua::IGameGreatPeople", "0x2cbd854, 0x2cbd86a")],
