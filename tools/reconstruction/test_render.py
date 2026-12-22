@@ -51,6 +51,12 @@ class RenderTest(unittest.TestCase):
         self.assertIn("mutable T m_Value;", body)
         self.assertIn("mutable bool m_bIsCached;", body)
 
+    def test_control_progress_is_named_by_stream_operators(self):
+        progress = member("enum", "ContractProgress", "enum class ContractProgress { CP_INVALID };", "private")
+        infer_access([record("GameCore::AI::Control::Contract", progress)], self.problems)
+        self.assertEqual(progress["access"], "public")
+        self.assertIn("0x2018d60", self.problems[0]["witness"])
+
     def test_lua_grant_uses_private_initialization_parameters(self):
         self.assertIn("friend class GameCore::Lua::IGameGreatPeople;",
                       self.draw(record("GameCore::Game::GreatPeople")))

@@ -30,6 +30,8 @@ def infer_access(records, problems):
              "Serialization::operator<< 0x29cde50, Serialization::operator>> 0x29cde90"),
             ("GameCore::Game::GreatPeople::GuaranteeEntry",
              "Serialization::operator<< 0x29cded0, Serialization::operator>> 0x29cdf20"),
+            ("GameCore::AI::Control::Contract::ContractProgress",
+             "GameCore::AI::Control stream operators 0x2018d60, 0x2018d90"),
             ("GameCore::Barbarian::Instance::ClanPlayerStats",
              "Serialization::operator<< 0x2825230, Serialization::operator>> 0x28252e0"),
             ("GameCore::Game::Eras::PlayerScores",

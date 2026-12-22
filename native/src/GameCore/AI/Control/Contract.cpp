@@ -1,6 +1,11 @@
 #include "FixedPointT.inl"
 #include "Serialization/FieldStreams.inl"
 #include "FAutoVariableAccess.inl"
+#include "FAutoArchiveClassContainer.inl"
+#include "FAutoVariableConstructor.inl"
+#include "FAutoVariableDestructor.inl"
+#include "GameCore/InvalidID.hpp"
+#include "AutoVariable/Functions.hpp"
 #include "GameCore/AI/Control/Contract.hpp"
 #include "FAutoArchive.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
@@ -57,6 +62,26 @@
 #include "Serialization/OStream.hpp"
 
 namespace GameCore::AI::Control {
+
+// Linux XP2 RVA 0x20185c0
+Contract::Contract()
+    : m_syncArchive(*this, "Control::Contract", AutoVariable::GetSyncManager()),
+      m_status("m_status", m_syncArchive, ContractProgress::CP_INVALID, false),
+      m_priority("m_priority", m_syncArchive, 0, false),
+      m_timeLimit("m_timeLimit", m_syncArchive, -1, false),
+      m_timeEstimate("m_timeEstimate", m_syncArchive, -1, false),
+      m_id("m_id", m_syncArchive, INVALID_ID, false),
+      m_owner("m_owner", m_syncArchive, INVALID_ID, false),
+      m_player("m_player", m_syncArchive, PlayerTypes::NO_PLAYER, false),
+      m_extraPresentValue("m_extraPresentValue", m_syncArchive, FixedPoint(0), false),
+      m_numHandles(0) {}
+
+// Linux XP2 RVA 0x2018960
+// Linux XP2 RVA 0x2018ac0
+Contract::~Contract() {
+    if (m_player != PlayerTypes::NO_PLAYER && Player::Manager::GetInstance().IsValid(m_player.get()))
+        Context::Globals::GetPlayer(m_player.get()).GetAiControlManager().RemoveContract(m_id.get());
+}
 
 // Linux XP2 RVA 0x20182e0
 Handle::Handle() {
@@ -437,3 +462,37 @@ void Contract::Write(Serialization::OStream& stream) const {
 }
 
 } // namespace GameCore::AI::Control
+
+namespace GameCore::AI::Control {
+
+// Linux XP2 RVA 0x2018d60
+Serialization::OStream& operator<<(Serialization::OStream& out, const Contract::ContractProgress& status) {
+    out << static_cast<int>(status);
+    return out;
+}
+
+// Linux XP2 RVA 0x2018d90
+Serialization::IStream& operator>>(Serialization::IStream& in, Contract::ContractProgress& status) {
+    int value;
+    in >> value;
+    status = static_cast<Contract::ContractProgress>(value);
+    return in;
+}
+
+} // namespace GameCore::AI::Control
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x2018210
+OStream& operator<<(OStream& out, const GameCore::AI::Control::Contract& contract) {
+    contract.Write(out);
+    return out;
+}
+
+// Linux XP2 RVA 0x2018230
+IStream& operator>>(IStream& in, GameCore::AI::Control::Contract& contract) {
+    contract.Read(in);
+    return in;
+}
+
+} // namespace Serialization
