@@ -1,10 +1,15 @@
 #include "GameCore/Lua/IGameConfiguration.hpp"
+#include "Data/TypedVariantMap.hpp"
+#include "Data/VariantKey.hpp"
 #include "GameCore/Configuration/Game/Instance.hpp"
 #include "lua_State.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Context/Instance.hpp"
+#include "GameCore/Context/ScriptSystem.inl"
+#include "GameCore/Interfaces/IScriptSystem1.hpp"
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/StaticInstance.inl"
+#include "GameCore/Utilities/Functions.hpp"
 
 namespace GameCore::Lua {
 
@@ -19,6 +24,32 @@ void IGameConfiguration::RegisterMembers(lua_State * L) {
     RegisterMethod(L, lGetStartEra, "GetStartEra");
     RegisterMethod(L, lIsAnyMultiplayer, "IsAnyMultiplayer");
     RegisterMethod(L, lIsNetworkMultiplayer, "IsNetworkMultiplayer");
+}
+
+// Linux XP2 RVA 0x2cb7610
+int32 IGameConfiguration::lGetValue(lua_State* L) {
+    const Configuration::Game::Instance& kConfig =
+        Context::Globals::GetContext()->GetConfiguration();
+    Data::VariantKey hKey;
+    if (lua_isnumber(L, 1)) {
+        hKey = lua_tointeger(L, 1);
+    } else {
+        hKey = 0;
+        if (!lua_isstring(L, 1)) {
+            return hKey;
+        }
+        const char* pszString = lua_tostring(L, 1);
+        if (!*pszString) {
+            return hKey;
+        }
+        hKey = Utilities::MakeHash(pszString);
+    }
+    const Data::TypedVariant* pkVariant = kConfig.GetGameValues().FindVariant(hKey);
+    if (pkVariant) {
+        Context::Globals::GetScriptSystem()->PushDataVariantValue(L, *pkVariant);
+        return 1;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2ce96e0
