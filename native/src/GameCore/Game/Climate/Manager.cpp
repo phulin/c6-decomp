@@ -860,25 +860,22 @@ void Manager::SendNotifications() {
 void Manager::DoTurn() {
     const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Feature> & kFeatures =
         GameCore::Definitions::GetFeatureDefinitions();
-    GameCore::Game::Climate::ClimateData & kValues = m_kValues.EditValues();
-    kValues.m_iLastTurnWorstCO2Footprint = 0;
+    m_kValues.EditValues().m_iLastTurnWorstCO2Footprint = 0;
     int iThisTurnTotalCO2Footprint = 0;
-    const eastl::fixed_vector<GameCore::PlayerTypes, 65, true, eastl::allocator> & kAliveMajorIDs =
-        GameCore::Player::Manager::GetInstance().GetAliveMajorIDs();
-    for (const GameCore::PlayerTypes & kPlayerID : kAliveMajorIDs) {
-        const uint uiPlayer = static_cast<uint>(kPlayerID);
-        const int iLastCO2 = kValues.m_aThisTurnCO2Footprint.get()[uiPlayer];
-        kValues.m_aLastTurnCO2Footprint.edit()[uiPlayer] = iLastCO2;
+    for (const GameCore::PlayerTypes & kPlayerID :
+         GameCore::Player::Manager::GetInstance().GetAliveMajorIDs()) {
+        const int iLastCO2 = m_kValues.GetValues().m_aThisTurnCO2Footprint.get()[static_cast<uint>(kPlayerID)];
+        m_kValues.EditValues().m_aLastTurnCO2Footprint.edit()[static_cast<uint>(kPlayerID)] = iLastCO2;
         const int iThisCO2 = GetPlayerCO2Footprint(kPlayerID, false);
-        kValues.m_aThisTurnCO2Footprint.edit()[uiPlayer] = iThisCO2;
+        m_kValues.EditValues().m_aThisTurnCO2Footprint.edit()[static_cast<uint>(kPlayerID)] = iThisCO2;
         const int iDelta = iThisCO2 - iLastCO2;
-        if (iDelta > kValues.m_iLastTurnWorstCO2Footprint.get()) {
-            kValues.m_iLastTurnWorstCO2Footprint = iDelta;
+        if (iDelta > m_kValues.GetValues().m_iLastTurnWorstCO2Footprint.get()) {
+            m_kValues.EditValues().m_iLastTurnWorstCO2Footprint = iDelta;
         }
         iThisTurnTotalCO2Footprint += iDelta;
     }
     const int iAliveMajorCount = GameCore::Player::Manager::GetInstance().GetAliveMajorsCount();
-    kValues.m_iLastTurnAverageCO2Footprint =
+    m_kValues.EditValues().m_iLastTurnAverageCO2Footprint =
         iThisTurnTotalCO2Footprint / (iAliveMajorCount > 0 ? iAliveMajorCount : 1);
 
     if (GetTotalForestedTiles() == -1) {
@@ -899,18 +896,18 @@ void Manager::DoTurn() {
                 }
             }
         }
-        kValues.m_iTotalForestedTiles = iCount;
+        m_kValues.EditValues().m_iTotalForestedTiles = iCount;
     }
 
     const int iTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
     if (GetTurnFirstResourceConsumed() == -1 && !GetValues().m_aResourcesExpended.get().empty()) {
-        kValues.m_iTurnFirstResourceConsumed = iTurn - 1;
+        m_kValues.EditValues().m_iTurnFirstResourceConsumed = iTurn - 1;
     }
     if (GetTurnFirstResourceConsumed() < 0) {
         return;
     }
 
-    kValues.m_iCumulativeDeforestationPoints =
+    m_kValues.EditValues().m_iCumulativeDeforestationPoints =
         GetCumulativeDeforestationPoints() + GetCurrentTurnDeforestationPoints();
     if (iTurn > GetTurnFirstResourceConsumed()) {
         const float fAveragePoints = static_cast<float>(GetCumulativeDeforestationPoints()) /
@@ -919,7 +916,7 @@ void Manager::DoTurn() {
             kDeforestEffects = GameCore::Definitions::GetDeforestationEffectDefinitions();
         for (GameCore::Definition::DeforestationEffect * const & pDeforestEffect : kDeforestEffects) {
             if (fAveragePoints < pDeforestEffect->GetMaxAverageDeforestation()) {
-                kValues.m_iCO2FootprintModifier = pDeforestEffect->GetCO2PercentModifier();
+                m_kValues.EditValues().m_iCO2FootprintModifier = pDeforestEffect->GetCO2PercentModifier();
                 break;
             }
         }
@@ -983,13 +980,13 @@ void Manager::DoTurn() {
         const int iClimateChange = iClimatePointsNextIceLoss - GetClimateChangeFromRealism();
         const float fNeededTempChange = static_cast<float>(iClimateChange) * 0.5f - GetTemperatureChange();
         const int iCO2Needed = static_cast<int>(static_cast<float>(iCO2ForTempRise) * fNeededTempChange);
-        kValues.m_iNextIceLossTurns = iCO2Needed / iAverageCO2 + 1;
+        m_kValues.EditValues().m_iNextIceLossTurns = iCO2Needed / iAverageCO2 + 1;
     }
     if (iClimatePointsNextSeaLevelRise != -1) {
         const int iClimateChange = iClimatePointsNextSeaLevelRise - GetClimateChangeFromRealism();
         const float fNeededTempChange = static_cast<float>(iClimateChange) * 0.5f - GetTemperatureChange();
         const int iCO2Needed = static_cast<int>(static_cast<float>(iCO2ForTempRise) * fNeededTempChange);
-        kValues.m_iNextSeaLevelRiseTurns = iCO2Needed / iAverageCO2 + 1;
+        m_kValues.EditValues().m_iNextSeaLevelRiseTurns = iCO2Needed / iAverageCO2 + 1;
     }
 }
 
@@ -1662,8 +1659,7 @@ int Manager::ScoreStormPlot(GameCore::Game::PossibleEvent & kEvent,
         }, vThrowaway) ? iSpacing + 1 : 0;
     if (iScore > 0) {
         int iDistance = GetStormModel().GetPreviousStormDistanceFromPlot(pkCandidatePlot->GetIndex());
-        int iDistanceAdjustment = iDistance - iSpacing;
-        iScore += iDistanceAdjustment < 0 ? iDistanceAdjustment : 0;
+        iScore += iDistance >= iSpacing ? 0 : iDistance - iSpacing;
     }
     return iScore;
 }
@@ -1679,8 +1675,7 @@ int Manager::ScoreDroughtPlot(GameCore::Game::PossibleEvent & kEvent,
         }, vThrowaway) ? iSpacing + 1 : 0;
     if (iScore > 0) {
         int iDistance = GetDroughtModel().GetPreviousDroughtDistanceFromPlot(pkCandidatePlot->GetIndex());
-        int iDistanceAdjustment = iDistance - iSpacing;
-        iScore += iDistanceAdjustment < 0 ? iDistanceAdjustment : 0;
+        iScore += iDistance >= iSpacing ? 0 : iDistance - iSpacing;
     }
     return iScore;
 }
