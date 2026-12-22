@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameCore/Player/ComponentID.inl"
 #include "GameCore/AI/AiTarget.hpp"
 #include "GameCore/AI/TargetList.hpp"
 #include <utility>
