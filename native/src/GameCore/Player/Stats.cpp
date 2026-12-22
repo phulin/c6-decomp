@@ -1351,9 +1351,11 @@ int Stats::GetNumWonders() const {
     int iReturnValue = 0;
     for (auto city = GetPlayer().GetCities().Begin(); city != GetPlayer().GetCities().End(); ++city) {
         const auto& kBuildingTypes = Definitions::GetBuildingDefinitions();
-        for (const auto* const& pBuildingDef : kBuildingTypes) {
-            const BuildingTypes eBuilding = static_cast<BuildingTypes>(pBuildingDef->GetCollectionIndex());
-            if (city->GetBuildings().HasBuilding(eBuilding) && pBuildingDef->IsIsWonder()) ++iReturnValue;
+        auto building = kBuildingTypes.begin();
+        const auto buildingEnd = kBuildingTypes.end();
+        for (; building != buildingEnd; ++building) {
+            const BuildingTypes eBuilding = static_cast<BuildingTypes>((*building)->GetCollectionIndex());
+            if (city->GetBuildings().HasBuilding(eBuilding) && (*building)->IsIsWonder()) ++iReturnValue;
         }
     }
     return iReturnValue;
