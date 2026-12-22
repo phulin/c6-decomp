@@ -187,6 +187,14 @@ public:
 };""")
         self.assertFalse(self.problems)
 
+    def test_build_improvement_uses_yield_contributions(self):
+        yields = record("GameCore::Map::Improvement::Yields",
+                        member("typedef", "YieldContributionsList", "using YieldContributionsList = List;", "private"),
+                        member("typedef", "PlotIndexArray", "using PlotIndexArray = Array;", "private"))
+        infer_access([yields], self.problems)
+        self.assertIn("public:\n    using YieldContributionsList = List;\nprivate:", self.draw(yields))
+        self.assertIn("0x2d972f0", self.problems[0]["witness"])
+
     def test_grid_data_alias(self):
         grid = record("Hex::DynamicHexGrid",
                       member("typedef", "DATA_T", "using DATA_T = typename G::DATA_T;", "private"),

@@ -20,6 +20,8 @@ def infer_access(records, problems):
             ("Hex::DynamicHexGrid::DATA_T", "Hex::InitializeHexGridData"),
             ("GameCore::Messages::CivicsCommand::CivicsCommandType",
              "GameCore::Cache::Player::Culture request methods 0x27ca9b5, 0x27caa2b, 0x27caaac, 0x27cad5a"),
+            ("GameCore::Map::Improvement::Yields::YieldContributionsList",
+             "GameCore::Unit::Operations::BuildImprovement::CanStart 0x2d972f0, contributions at line 175"),
             ("GameCore::Game::GreatPeople::TimelineEntry",
              "Serialization::operator<< 0x29cdd50, Serialization::operator>> 0x29cddc0"),
             ("GameCore::Emergency::Instance::DataTypes", "GameEffects::Objects::Emergency::GetCity 0x23eb3ee")):
