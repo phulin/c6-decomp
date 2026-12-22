@@ -392,7 +392,6 @@ bool Resources::IsResourceVisible(ResourceTypes resource) const {
     const uint index = pkResourceInfo->GetCollectionIndex();
     if (m_aFreeResourceVisibility.get()[index]) return true;
 
-    const GameCore::Player::Instance & kPlayer = GetPlayer();
     if (GetPlayer().GetInfluence().HasSuzerain()) {
         const GameCore::Player::Instance & kSuzerain =
             GameCore::Context::Globals::GetPlayer(GetPlayer().GetInfluence().GetSuzerain());
@@ -411,8 +410,8 @@ bool Resources::IsResourceVisible(ResourceTypes resource) const {
 
     const GameCore::Definition::Technology * const pkTechInfo = pkResourceInfo->GetPrereqTechReference();
     const GameCore::Definition::Civic * const pkCivicInfo = pkResourceInfo->GetPrereqCivicReference();
-    if (pkTechInfo != nullptr && !kPlayer.GetTechs().HasTech(static_cast<TechTypes>(pkTechInfo->GetCollectionIndex()))) return false;
-    if (pkCivicInfo != nullptr && !kPlayer.GetCulture().HasCivic(static_cast<CivicTypes>(pkCivicInfo->GetCollectionIndex()))) return false;
+    if (pkTechInfo != nullptr && !GetPlayer().GetTechs().HasTech(static_cast<TechTypes>(pkTechInfo->GetCollectionIndex()))) return false;
+    if (pkCivicInfo != nullptr && !GetPlayer().GetCulture().HasCivic(static_cast<CivicTypes>(pkCivicInfo->GetCollectionIndex()))) return false;
     return bVisible;
 }
 
@@ -471,7 +470,8 @@ void Resources::ChangeResourceAmount(ResourceTypes resource, ResourceOwnershipTy
     const int kind = static_cast<int>(ownership);
     if (index < 0) return;
     if (static_cast<uint>(index) >= m_aResourceOwnership.get().size() || static_cast<uint>(kind) > 2) return;
-    (void)m_pPlayer->GetID();
+    const GameCore::PlayerTypes ePlayer = m_pPlayer->GetID();
+    (void)ePlayer;
     const auto * const pkResourceInfo = GameCore::Definitions::GetResourceDefinitions().At(static_cast<uint>(index));
     if (pkResourceInfo == nullptr) return;
     const auto * const pkConsumption = GameCore::Definitions::GetResource_ConsumptionDefinitions().Find(pkResourceInfo->GetResourceTypeHash());
@@ -486,7 +486,7 @@ void Resources::ChangeResourceAmount(ResourceTypes resource, ResourceOwnershipTy
         GameCore::Game::Signals & kGameSignals = pkGame->GetSignals();
         kGameSignals.OnPlayerResourcesChanged.Dispatch(m_pPlayer.edit(), resource, ownership, amount);
     }
-    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x1153df52), static_cast<int>(m_pPlayer->GetID()), index);
+    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x1153df52), static_cast<int>(GetPlayer().GetID()), index);
 }
 
 // Linux XP2 RVA 0x2b70200
