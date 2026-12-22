@@ -130,6 +130,15 @@ GameCore::City::BuildQueue::BuildQueue() : m_pCity(nullptr) {
     GameCore::Context::Globals::GetLogging()->SetTypeEnabled(0, true);
 }
 
+// Linux XP2 RVA 0x284d620
+GameCore::City::BuildQueue::~BuildQueue() {
+    if (m_pCity.get()) {
+        RemoveAllIncompleteBuildings();
+        RemoveAll();
+        Reset();
+    }
+}
+
 // Linux XP2 RVA 0x2854870
 int GameCore::City::BuildQueue::GetBuildingProductionCost(
     GameCore::BuildingTypes eBuilding, GameCore::FeatureTypes eFeature, GameCore::ResourceTypes) const {
