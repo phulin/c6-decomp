@@ -64,6 +64,51 @@ def xp2_vector_growth(header):
         header.write_text(updated)
 
 
+def xp2_vector_insertion(header):
+    """Keep the XP2 typed insert overloads alongside EASTL's variadic emplace path."""
+    text = header.read_text()
+    # The full-vector branch goes through DoInsertValue for const references,
+    # rvalues (0x27304b0), and default insertion (0x20453f0).
+    start = text.index("inline void vector<T, Allocator>::push_back(value_type&& value)")
+    end = text.index("return *(mpEnd - 1)", start)
+    growth = text[start:end]
+    for argument in ("eastl::move(value)", "value_type()"):
+        before = f"DoInsertValueEnd({argument});"
+        after = f"DoInsertValue(mpEnd, {argument});"
+        if growth.count(before) == 1 and after not in growth:
+            growth = growth.replace(before, after)
+        elif growth.count(after) != 1 or before in growth:
+            raise ValueError("Unexpected EASTL vector::push_back growth")
+    updated = text[:start] + growth + text[end:]
+    # ParkData 0x2a0ab10 and 0x2a0a4b0 take mutable iterators. When capacity
+    # remains both move the last element, shift the tail, then assign through
+    # the adjusted source pointer. Only the latter moves the argument.
+    if "DoInsertValue(iterator position, const value_type& value)" not in updated:
+        decl = updated.index("void DoInsertValue(const_iterator position, Args&&... args);")
+        start = updated.index("\n\t\t#else", decl)
+        end = updated.index("\n\t\t#endif", start)
+        typed_decls = updated[start + len("\n\t\t#else"):end]
+        updated = (updated[:start] + "\n\t\t#endif" + typed_decls
+                   + updated[end + len("\n\t\t#endif"):])
+        impl = updated.index("void vector<T, Allocator>::DoInsertValue(const_iterator position, Args&&... args)")
+        start = updated.index("\n\t#else", impl)
+        end = updated.index("\n\t#endif", start)
+        typed = updated[start + len("\n\t#else"):end]
+        typed = typed.replace("const T* pValue = &value;", "T* pValue = &value;", 1)
+        move = typed.index("eastl::destruct(destPosition);")
+        stop = typed.index("++mpEnd;", move)
+        typed = typed[:move] + "*destPosition = eastl::move(*pValue);\n\t\t\t\t\t" + typed[stop:]
+        typed = typed.replace("value_type(*(mpEnd - 1));", "value_type(eastl::move(*(mpEnd - 1)));")
+        updated = updated[:start] + "\n\t#endif" + typed + updated[end + len("\n\t#endif"):]
+        for arg in ("const value_type& value", "value_type&& value"):
+            signature = f"DoInsertValue(const_iterator position, {arg})"
+            if updated.count(signature) != 2:
+                raise ValueError("Unexpected EASTL typed vector insertion overloads")
+            updated = updated.replace(signature, signature.replace("const_iterator", "iterator"))
+    if updated != text:
+        header.write_text(updated)
+
+
 def xp2_mutable_erase(header):
     """XP2 exports mutable iterator overloads of vector, vector_map and rbtree erase."""
     text = header.read_text()
@@ -301,6 +346,7 @@ if __name__ == "__main__":
         xp2_mutable_erase(INCLUDE / "EASTL" / header)
     xp2_vector_capacity(INCLUDE / "EASTL/vector.h")
     xp2_vector_growth(INCLUDE / "EASTL/vector.h")
+    xp2_vector_insertion(INCLUDE / "EASTL/vector.h")
     xp2_pair(INCLUDE / "EASTL/utility.h")
     xp2_min(INCLUDE / "EASTL/algorithm.h")
     xp2_sort(INCLUDE / "EASTL/sort.h")
