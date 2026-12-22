@@ -15,7 +15,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Interfaces/ILogFile1.hpp"
-#include "GameCore/Random.hpp"
+#include "GameCore/Utilities/ShuffleArray.inl"
 #include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/WorldBuilder/Manager.hpp"
 #include "Path/FixedBuffer.hpp"
@@ -41,11 +41,6 @@ static void GetShuffledAvailableCityStates(GameCore::Configuration::Game::Instan
 static void GetPossibleCityStates(GameCore::Configuration::Game::Instance&, CityStateTypeArray&);
 
 } // namespace GameCore::Configuration::Game::Resolver
-
-namespace GameCore::Utilities {
-template<class T>
-void ShuffleArray(T*, int, GameCore::Random&);
-} // namespace GameCore::Utilities
 
 namespace GameCore::Configuration::Game::Resolver {
 

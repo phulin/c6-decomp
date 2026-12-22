@@ -1,4 +1,5 @@
 #include "GameEffects/Objects/ModifierObject.hpp"
+#include "GameEffects/MakeHash.inl"
 #include "GameCore/Utilities/Functions.hpp"
 #include "GameEffects/IRequirement.hpp"
 #include "GameEffects/IRequirementDefinition.hpp"
@@ -12,11 +13,6 @@
 #include <cstdint>
 #include <functional>
 #include <tuple>
-
-namespace GameEffects {
-template<class T, class... Args>
-void MakeHash(std::uint64_t& seed, const T& value, Args... args);
-}
 
 // Linux XP2 RVA 0x2335940
 int GameEffects::Objects::ModifierObject::GetInstanceId() const { return m_InstanceId; }

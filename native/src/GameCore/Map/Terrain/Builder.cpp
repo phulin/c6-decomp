@@ -1,3 +1,4 @@
+#include "Types/ArrayWrapper.inl"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/Game/Signals.hpp"
@@ -86,7 +87,7 @@
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/PlotCoord.hpp"
-#include "GameCore/Random.hpp"
+#include "GameCore/Utilities/ShuffleArray.inl"
 #include "GameCore/Unit/Instance.hpp"
 #include "RecycledIDContainer.hpp"
 
@@ -1193,32 +1194,32 @@ bool Builder::CanHaveFeature(const Map::Plot::Instance* pkPlot, FeatureParam kFe
 void Builder::StampContinents() {
     auto* pkMap = Context::Globals::EditMap();
     const int iTotalLandPlots = pkMap->GetLandPlotCount();
-    const auto* pkMapDefinition = Definitions::GetMapDefinitions().At(static_cast<uint>(Types::GetIndex(pkMap->GetMapSize())));
+    const auto* pkMapDefinition = Definitions::GetMapDefinitions().At(static_cast<uint>(pkMap->GetMapSize()));
     int iDesiredNumContinents = pkMapDefinition->GetContinents();
     if (iDesiredNumContinents < 1) iDesiredNumContinents = 1;
     eastl::fixed_vector<ContinentTypes, 100, true, eastl::allocator> aPossibleContinents;
     const auto& kContinents = Definitions::GetContinentDefinitions();
-    aPossibleContinents.reserve(kContinents.size());
-    for (auto it = kContinents.begin(), end = kContinents.end(); it != end; ++it)
-        aPossibleContinents.push_back(ContinentTypes(static_cast<int>((*it)->GetCollectionIndex())));
-    int aiShuffle[100];
-    Utilities::MakeShuffledArray(aiShuffle, static_cast<int>(aPossibleContinents.size()), Generator::GetRandom());
-    auto aUnshuffledContinents = aPossibleContinents;
-    for (uint i = 0; i < aPossibleContinents.size(); ++i)
-        aPossibleContinents[i] = aUnshuffledContinents[static_cast<uint>(aiShuffle[i])];
+    decltype(aPossibleContinents)::base_type& continents = aPossibleContinents;
+    continents.reserve(kContinents.size());
+    for (const auto& continent : kContinents)
+        continents.push_back(ContinentTypes(static_cast<int>(continent->GetCollectionIndex())));
+    Utilities::ShuffleArray(aPossibleContinents.data(), static_cast<int>(aPossibleContinents.size()),
+                            Generator::GetRandom());
     int iMinContinentSize = iTotalLandPlots / iDesiredNumContinents / 3;
     auto& kAreas = pkMap->EditAreas();
-    if (!kAreas.GetCountOfSize(iMinContinentSize, true)) {
-        iMinContinentSize = kAreas.GetSizeNthSmallest(iDesiredNumContinents, true);
-        if (iMinContinentSize == -1 || kAreas.GetCountOfSize(iMinContinentSize, true) < iDesiredNumContinents) {
-            Context::Globals::GetConfiguration()->GetMapConfiguration().IsWorldBuilder();
-        } else {
-            const ContinentTypesArray aSelectedContinentTypes(aPossibleContinents.data(), aPossibleContinents.size());
-            StampContinentsByArea(iDesiredNumContinents, iMinContinentSize, aSelectedContinentTypes);
-        }
+    const int iAreasDecentSize = kAreas.GetCountOfSize(iMinContinentSize, true);
+    if (iAreasDecentSize) {
+        StampContinentsByArea(iDesiredNumContinents, iMinContinentSize,
+                              ContinentTypesArray(aPossibleContinents.data(), aPossibleContinents.size()));
     } else {
-        const ContinentTypesArray aSelectedContinentTypes(aPossibleContinents.data(), aPossibleContinents.size());
-        StampContinentsByArea(iDesiredNumContinents, iMinContinentSize, aSelectedContinentTypes);
+        iMinContinentSize = kAreas.GetSizeNthSmallest(iDesiredNumContinents, true);
+        if (iMinContinentSize != -1) {
+            if (kAreas.GetCountOfSize(iMinContinentSize, true) >= iDesiredNumContinents)
+                StampContinentsByArea(iDesiredNumContinents, iMinContinentSize,
+                                      ContinentTypesArray(aPossibleContinents.data(), aPossibleContinents.size()));
+        } else {
+            Context::Globals::GetConfiguration()->GetMapConfiguration().IsWorldBuilder();
+        }
     }
 }
 
