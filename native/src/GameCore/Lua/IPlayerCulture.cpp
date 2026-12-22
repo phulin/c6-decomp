@@ -1,9 +1,11 @@
 #include "GameCore/Lua/IPlayerCulture.hpp"
 #include "Platform/Memory.hpp"
 #include "GameCore/Map/Route/Builder.hpp"
+#include "GameCore/Utilities/Queue.inl"
 #include "GameCore/Player/Culture.hpp"
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
+#include "GameCore/Lua/Utility/Functions.hpp"
 #include "GameCore/Lua/ScopedVirtualInstance.inl"
 
 namespace GameCore::Lua {
@@ -183,6 +185,32 @@ int32 IPlayerCulture::lUnlockPolicy(lua_State* L) {
 // Linux XP2 RVA 0x2cd7db0
 int32 IPlayerCulture::lGetProgressingCivic(lua_State* L) {
     return BasicLuaMethod(L, &Player::Culture::GetProgressingCivic);
+}
+
+// Linux XP2 RVA 0x2cd7b30
+int32 IPlayerCulture::lSetProgressingCivic(lua_State* L) {
+    auto* pkInstance = GetInstance(L, 1, true);
+    if (lua_istable(L, 2)) {
+        Utility::NumberOrHashArray kArray;
+        Utility::GetNumberOrHashArray(L, 2, kArray);
+        if (kArray.size()) {
+            using CivicQueue = GameCore::Utilities::Queue<GameCore::CivicTypes, 4>;
+            CivicQueue kQueue(reinterpret_cast<const GameCore::CivicTypes*>(kArray.data()),
+                static_cast<uint>(kArray.size()));
+            Player::Culture::InsertMode eInsertMode = Player::Culture::EXCLUSIVE;
+            if (lua_gettop(L) >= 3)
+                eInsertMode = static_cast<Player::Culture::InsertMode>(lua_tointeger(L, 3));
+            pkInstance->SetProgressingCivic(kQueue, eInsertMode);
+        }
+    } else {
+        const auto eCivic = static_cast<GameCore::CivicTypes>(Utility::GetNumberOrHash(L, 2));
+        Player::Culture::InsertMode eInsertMode = Player::Culture::EXCLUSIVE;
+        if (lua_gettop(L) >= 3)
+            eInsertMode = static_cast<Player::Culture::InsertMode>(lua_tointeger(L, 3));
+        pkInstance->SetProgressingCivic(eCivic, eInsertMode);
+    }
+    lua_tointeger(L, 2);
+    return 1;
 }
 
 // Linux XP2 RVA 0x2cd7dc0
