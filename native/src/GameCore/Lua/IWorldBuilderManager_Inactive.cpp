@@ -4,6 +4,11 @@
 
 namespace GameCore::Lua {
 
+// Linux XP2 RVA 0x2d411b0
+WorldBuilder::Manager* IWorldBuilderManager_Inactive::GetInstance(lua_State*, int) {
+    return &WorldBuilder::Manager::GetInstance();
+}
+
 // Linux XP2 RVA 0x2ce9f50
 const char * IWorldBuilderManager_Inactive::GetInstanceName() { return "WorldBuilder"; }
 
