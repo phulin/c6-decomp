@@ -4,12 +4,16 @@
 #include "GameCore/Lua/Utility/Events.hpp"
 #include "Data/TypedVariantMap.hpp"
 #include "Data/TypedVariantVectorMap.hpp"
+#include "Data/TypedVariantKeyedContainer.hpp"
+#include "Data/VariantManager.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/Cache/City/Instance.hpp"
 #include "GameCore/Cache/Lua/ICity.hpp"
+#include "GameCore/City/CManager.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/District/Instance.hpp"
+#include "GameCore/Context/ScriptSystem.inl"
 #include "GameCore/Lua/IAutoplayManager.hpp"
 #include "GameCore/Lua/ICities.hpp"
 #include "GameCore/Lua/ICity.hpp"
@@ -66,14 +70,18 @@
 #include "GameCore/Lua/XP2/IPlayerStats.hpp"
 #include "GameCore/Lua/XP2/IPlayerTrade.hpp"
 #include "GameCore/Lua/PlayerReference.hpp"
+#include "GameCore/Map/Functions.hpp"
 #include "GameCore/Map/Generator.hpp"
+#include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Player/CityID.hpp"
+#include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Player/DistrictID.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/UnitID.hpp"
 #include "GameCore/PlotCoord.hpp"
+#include "GameCore/Unit/CManager.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Operations/MakeTradeRoute.hpp"
 #include "lua_State.hpp"
@@ -83,6 +91,48 @@
 #include "GameCore/Utilities/Functions.hpp"
 
 namespace GameCore::Lua::Utility {
+
+// Linux XP2 RVA 0x2c9b170
+int GetProperty(lua_State* L, int index, const PropertyMap& properties) {
+    unsigned int key = 0;
+    if (lua_isnumber(L, index)) {
+        key = static_cast<unsigned int>(lua_tointeger(L, index));
+    } else if (lua_isstring(L, index)) {
+        const char* name = lua_tostring(L, index);
+        if (!*name) return 0;
+        key = properties.GetManager()->CreateKey(name);
+    }
+
+    const Data::TypedVariant* value = properties.FindVariant(key);
+    if (!value) return 0;
+    Context::Globals::GetScriptSystem()->PushDataVariantValue(L, *value);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2c9b200
+PropertyResult SetProperty(lua_State* L, int index, PropertyMap& properties, unsigned int* outKey) {
+    unsigned int key;
+    if (lua_isnumber(L, index)) {
+        key = static_cast<unsigned int>(lua_tointeger(L, index));
+    } else if (lua_isstring(L, index)) {
+        const char* name = lua_tostring(L, index);
+        if (!*name) return PropertyResult::MissingKey;
+        key = properties.EditManager()->RegisterKey(name);
+    } else {
+        return PropertyResult::InvalidKey;
+    }
+
+    if (key + 1 < 2) return PropertyResult::InvalidKey;
+    if (outKey) *outKey = key;
+    if (lua_type(L, index + 1) <= 0)
+        return properties.RemoveVariant(key) ? PropertyResult::Removed : PropertyResult::Success;
+
+    Data::TypedVariant* value = properties.CreateVariant(
+        key, Data::VariantValueType::dvt_None, Data::VariantModifierType::dvt_NoModifiers);
+    auto* scriptSystem = Context::Globals::GetScriptSystem();
+    scriptSystem->ToVariantValue(L, value, properties.EditManager(), index + 1);
+    return PropertyResult::Updated;
+}
 
 // Linux XP2 RVA 0x2ce78b0
 bool CallHook(GameCore::Interfaces::IScriptSystem1* pkScriptSystem,
@@ -187,6 +237,13 @@ bool GetPlotIndex(lua_State * L, int * piPlotIndex, int iParamIndex, int iExtraP
     return IMapPlot::GetPlotIndex(L, piPlotIndex, iParamIndex, iExtraParameters, piNextParamIndex);
 }
 
+// Linux XP2 RVA 0x2ce7c30
+bool GetPlotLocation(lua_State* L, GameCore::PlotCoord* pPlotLocation, int iParamIndex,
+                     int iExtraParameters, int* piNextParamIndex) {
+    return IMapPlot::GetPlotLocation(L, pPlotLocation, iParamIndex,
+                                     iExtraParameters, piNextParamIndex);
+}
+
 // Linux XP2 RVA 0x2ce8290
 GameCore::PlayerTypes GetPlayerID(lua_State * L, int iParamIndex) {
     if (CheckScopedInstanceType(L, iParamIndex, IPlayer::GetTypeName()))
@@ -273,6 +330,21 @@ Player::CityID GetCityID(lua_State* L, int first, int trailing, int* next) {
     return {};
 }
 
+// Linux XP2 RVA 0x2ce8020
+GameCore::City::Instance* GetCityInstance(lua_State* L, int iParamIndex) {
+    if (CheckScopedInstanceType(L, iParamIndex, ICity::GetTypeName()))
+        return ICity::GetInstance(L, iParamIndex, true);
+
+    GameCore::Player::ComponentID id;
+    if (!::Lua::Details::Get(L, &id, iParamIndex)) return nullptr;
+    if (!id.IsValid()) return nullptr;
+    if (id.GetType() != 2) return nullptr;
+
+    GameCore::Player::Instance& player = Context::Globals::GetPlayer(id.GetPlayer());
+    const GameCore::Player::Cities& cities = player.GetCities();
+    return cities.Find(id.GetID());
+}
+
 // Linux XP2 RVA 0x2ce82f0
 int GetNumberOrHash(lua_State* L, int index) {
     if (lua_gettop(L) < index) return -1;
@@ -302,6 +374,42 @@ bool GetNumberOrHashArray(lua_State* L, int index, NumberOrHashArray& out) {
     }
     lua_pop(L, 1);
     return true;
+}
+
+// Linux XP2 RVA 0x2ce8520
+bool PushObject(lua_State* L, const GameCore::Player::ComponentID& id) {
+    switch (id.GetType()) {
+    case GameCore::Player::ComponentID::UNIT: {
+        GameCore::Unit::Instance* unit = GameCore::Unit::CManager::EditUnit(id);
+        if (!unit) return false;
+        IUnit::Push(L, unit);
+        return true;
+    }
+    case GameCore::Player::ComponentID::CITY: {
+        GameCore::City::Instance* city = GameCore::City::CManager::EditCity(id);
+        if (!city) return false;
+        ICity::Push(L, city);
+        return true;
+    }
+    case GameCore::Player::ComponentID::DISTRICT: {
+        GameCore::District::Instance* district = GameCore::City::CManager::EditDistrict(id);
+        if (!district) return false;
+        IDistrict::Push(L, district);
+        return true;
+    }
+    case GameCore::Player::ComponentID::PLAYER:
+        IPlayer::PushPlayer(L, id.GetPlayer());
+        return true;
+    case GameCore::Player::ComponentID::MAP_PLOT: {
+        GameCore::Map::Instance& map = GameCore::Map::EditInstance();
+        GameCore::Map::Plot::Instance* plot = map.EditPlot(id.GetID());
+        if (!plot) return false;
+        IMapPlot::Push(L, plot);
+        return true;
+    }
+    default:
+        return false;
+    }
 }
 
 } // namespace GameCore::Lua::Utility
