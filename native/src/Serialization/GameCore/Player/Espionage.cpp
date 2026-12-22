@@ -85,3 +85,24 @@ OStream& operator<<(OStream& stream, const GameCore::Player::Espionage& value) {
 }
 
 } // namespace Serialization
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x2af0580
+IStream& operator>>(IStream& stream, GameCore::Player::Espionage& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_iSpyCapacity;
+    stream >> value.m_CapturedSpies;
+    ReadVersioned(stream, value.m_OffMapSpies, version, 3, value.m_OffMapSpies);
+    ReadVersioned(stream, value.m_CitiesWithSources, version, 4, value.m_CitiesWithSources);
+    ReadVersioned(stream, value.m_iGlobalOffenseBonus, version, 2, 0);
+    ReadVersioned(stream, value.m_iGlobalDefenseBonus, version, 2, 0);
+    ReadVersioned(stream, value.m_iExtraStealTechBoosts, version, 6, 0);
+    ReadVersioned(stream, value.m_MissionHistories, version, 10, value.m_MissionHistories);
+    ReadVersioned(stream, value.m_aCounterSpyYieldAward, version, 16, value.m_aCounterSpyYieldAward);
+    ReadVersioned(stream, value.m_aTargetCitySpyYieldPercent, version, 17, value.m_aTargetCitySpyYieldPercent);
+    return stream;
+}
+
+} // namespace Serialization

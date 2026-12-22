@@ -15,3 +15,16 @@ OStream& operator<<(OStream& stream, const GameCore::Map::Player::Visibility::Pl
 }
 
 } // namespace Serialization
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x2bba650
+IStream& operator>>(IStream& stream, GameCore::Map::Player::Visibility::PlayerTypeCount& value) {
+    int version;
+    stream >> version;
+    EnumFromStream(stream, value.ePlayer);
+    ReadVersioned(stream, value.uCount, version, 5, 0);
+    return stream;
+}
+
+} // namespace Serialization

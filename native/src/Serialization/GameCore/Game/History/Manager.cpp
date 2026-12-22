@@ -14,3 +14,16 @@ OStream& operator<<(OStream& stream, const GameCore::Game::History::Manager& val
 }
 
 } // namespace Serialization
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x29d9e90
+IStream& operator>>(IStream& stream, GameCore::Game::History::Manager& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_vkMomentList;
+    ReadVersioned(stream, value.m_iTotalMomentsRecorded, version, 2, 0);
+    return stream;
+}
+
+} // namespace Serialization

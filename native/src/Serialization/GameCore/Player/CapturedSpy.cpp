@@ -18,3 +18,20 @@ OStream& operator<<(OStream& stream, const GameCore::Player::CapturedSpy& value)
 }
 
 } // namespace Serialization
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x2aefe90
+IStream& operator>>(IStream& stream, GameCore::Player::CapturedSpy& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_eOwningPlayer;
+    ReadVersioned(stream, value.m_eUnitTypeHash, version, 7, 0);
+    stream >> value.m_iNameIndex;
+    ReadVersioned(stream, value.m_iLevel, version, 7, 1);
+    ReadVersioned(stream, value.m_ePromotion, version, 7, static_cast<GameCore::UnitPromotionTypes>(-1));
+    ReadVersioned(stream, value.m_ePromotions, version, 8, value.m_ePromotions);
+    return stream;
+}
+
+} // namespace Serialization

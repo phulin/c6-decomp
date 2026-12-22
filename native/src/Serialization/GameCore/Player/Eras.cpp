@@ -14,3 +14,16 @@ OStream& operator<<(OStream& stream, const GameCore::Player::Eras& value) {
 }
 
 } // namespace Serialization
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x2aee450
+IStream& operator>>(IStream& stream, GameCore::Player::Eras& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_eEra;
+    ReadVersioned(stream, value.m_eGameEra, version, 2, static_cast<GameCore::EraTypes>(-1));
+    return stream;
+}
+
+} // namespace Serialization

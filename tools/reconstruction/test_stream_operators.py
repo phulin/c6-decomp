@@ -1,8 +1,43 @@
-from stream_operators import enum_body, instructions, statements
+from stream_operators import enum_body, instructions, statements, versioned_field, versioned_reader
 import unittest
 
 
 class StreamOperators(unittest.TestCase):
+    def test_versioned_fallback_and_stack_slots(self):
+        code = ("push r14", "push rbx", "sub rsp,0x18", "mov rbx,rsi", "mov r14,rdi",
+                "lea rsi,[rsp+0x14]",
+                "call 1e757d0 <Serialization::IStream& Serialization::IStream::operator>><int>(int&)@plt>",
+                "add rbx,0x4", "mov edx,DWORD PTR [rsp+0x14]", "mov DWORD PTR [rsp+0x10],0x5",
+                "mov DWORD PTR [rsp+0xc],0xffffffff", "lea rcx,[rsp+0x10]", "lea r8,[rsp+0xc]",
+                "mov rdi,r14", "mov rsi,rbx",
+                "call 1 <Serialization::IStream& Serialization::ReadVersioned<unsigned int, int>"
+                "(Serialization::IStream&, unsigned int&, int, int&&, int&&)@plt>",
+                "mov rax,r14", "add rsp,0x18", "pop rbx", "pop r14", "ret")
+        fields = {4: [dict(name="count", type="unsigned int")]}
+
+        def decode(seq):
+            return versioned_reader(seq, "Counts", fields, {}, set())
+
+        self.assertEqual(decode(code), ["int version;", "stream >> version;",
+                                        "ReadVersioned(stream, value.count, version, 5, -1);"])
+        minimum = tuple(i.replace("0xffffffff", "0x80000000") for i in code)
+        self.assertEqual(decode(minimum)[-1], "ReadVersioned(stream, value.count, version, 5, INT_MIN);")
+        for before, after in (("edx,DWORD PTR [rsp+0x14]", "edx,DWORD PTR [rsp+0x10]"),
+                              ("rsp+0xc", "rsp+0x14"), ("rsp+0xc", "rsp+0x10"),
+                              ("rsp+0xc", "rsp+0x18"), ("r8,[rsp+0xc]", "r8,[rsp+0x8]"),
+                              ("int&&, int&&", "int&&, bool&&"), ("add rbx,0x4", "add rbx,0x8")):
+            with self.subTest(after=after):
+                self.assertIsNone(decode(tuple(i.replace(before, after) for i in code)))
+
+    def test_versioned_self_default_needs_lvalue_reference(self):
+        field = dict(name="values", type="Keys")
+        target = ("Serialization::IStream& Serialization::ReadVersioned<Keys, Keys&>"
+                  "(Serialization::IStream&, Keys&, int, int&&, Keys&)")
+        self.assertEqual(versioned_field(field, target, 2, None, {}, set()),
+                         "ReadVersioned(stream, value.values, version, 2, value.values);")
+        self.assertIsNone(versioned_field(field, target.replace("Keys&>", "Keys>"), 2, None, {}, set()))
+        self.assertIsNone(versioned_field(field, target, 2, (4, 0), {}, set()))
+
     def test_unsigned_enum(self):
         read = ("push r14", "push rbx", "push rax", "mov r14,rsi", "mov rbx,rdi", "lea rsi,[rsp+0x4]",
                 "call 1e57840 <Serialization::IStream& Serialization::IStream::operator>><unsigned int>(unsigned int&)@plt>",

@@ -16,3 +16,18 @@ OStream& operator<<(OStream& stream, const GameCore::Game::TechNode& value) {
 }
 
 } // namespace Serialization
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x2a2c120
+IStream& operator>>(IStream& stream, GameCore::Game::TechNode& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_eType;
+    ReadVersioned(stream, value.m_bActive, version, 2, true);
+    ReadVersioned(stream, value.m_xCost, version, 3, -1);
+    stream >> value.m_vPrereqs;
+    return stream;
+}
+
+} // namespace Serialization
