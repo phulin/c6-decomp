@@ -1,7 +1,7 @@
 #pragma once
 
 #include "GameCore/IndexList.hpp"
-#include "Types/Vector.inl"
+#include "Types/VectorLifetime.inl"
 
 namespace GameCore {
 

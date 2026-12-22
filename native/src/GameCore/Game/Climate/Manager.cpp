@@ -1,4 +1,5 @@
 #include "FAutoVariableAccess.inl"
+#include "FAutoVariableDestructor.inl"
 #include "FixedPointT.inl"
 #include "FAutoArchiveClassContainer.inl"
 #include "GameCore/Definition/Feature.hpp"
