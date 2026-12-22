@@ -286,27 +286,31 @@ void Resources::GetCityStateResourcesPerTurn(::Types::Vector<int, ::Types::Linea
 // Linux XP2 RVA 0x2b6de60
 void Resources::GetResourcesExtractedByCity(uint cityID, GameCore::Player::ResourceSourceArray & kList) const {
     const GameCore::Map::Instance & kMap = GameCore::Map::GetInstance();
-    const GameCore::Player::CityID kCityID(GetPlayer().GetID(), cityID);
+    GameCore::Player::CityID kCityID(GetPlayer().GetID(), cityID);
     const GameCore::Map::CityPlots & kMapCityPlots = kMap.GetCityPlots();
-    GameCore::Map::CityPlotArray plots;
-    kMapCityPlots.GetPurchasedPlots(kCityID, plots);
-    for (const int plotIndex : plots) {
-        const GameCore::Map::Plot::Instance * const pkPlot = kMap.GetPlot(plotIndex);
+    GameCore::Map::CityPlotArray kPlots;
+    kMapCityPlots.GetPurchasedPlots(kCityID, kPlots);
+    for (int iPlot : kPlots) {
+        const GameCore::Map::Plot::Instance * pkPlot = kMap.GetPlot(iPlot);
         if (pkPlot == nullptr) continue;
-        const ResourceTypes resource = GetResourceExtractableAt(pkPlot);
-        if (resource == ResourceTypes(-1)) continue;
+        ResourceTypes eResource = GetResourceExtractableAt(pkPlot);
+        if (eResource == ResourceTypes(-1)) continue;
         GameCore::Player::ResourceSource kSource;
-        kSource.m_eResource = resource;
-        kSource.m_uiPlotIndex = static_cast<uint>(plotIndex);
+        kSource.m_eResource = eResource;
+        kSource.m_uiPlotIndex = static_cast<uint>(iPlot);
         kSource.m_bPillaged = pkPlot->IsImprovementPillaged();
-        const auto * const pkResourceInfo = GameCore::Definitions::GetResourceDefinitions().At(static_cast<uint>(resource));
-        const auto * const pkConsumption = pkResourceInfo == nullptr ? nullptr :
-            GameCore::Definitions::GetResource_ConsumptionDefinitions().Find(pkResourceInfo->GetTypeHash());
-        if (pkConsumption != nullptr && pkConsumption->IsAccumulate()) {
-            int extraction = pkConsumption->GetBaseExtractionRate();
-            if (pkPlot->GetImprovementType() != ImprovementTypes(-1) && !pkPlot->IsImprovementPillaged())
-                extraction += pkConsumption->GetImprovedExtractionRate();
-            kSource.m_iResourceAmount = extraction;
+        const auto pkResourceInfo = GameCore::Definitions::GetResourceDefinitions().At(static_cast<uint>(eResource));
+        if (pkResourceInfo != nullptr) {
+            const auto pkResourceConsumption = GameCore::Definitions::GetResource_ConsumptionDefinitions().Find(pkResourceInfo->GetTypeHash());
+            if (pkResourceConsumption != nullptr && pkResourceConsumption->IsAccumulate()) {
+                int iExtractionRate = pkResourceConsumption->GetBaseExtractionRate();
+                const ImprovementTypes eImprovement = pkPlot->GetImprovementType();
+                if (eImprovement != ImprovementTypes(-1) && !pkPlot->IsImprovementPillaged())
+                    iExtractionRate += pkResourceConsumption->GetImprovedExtractionRate();
+                kSource.m_iResourceAmount = iExtractionRate;
+            } else {
+                kSource.m_iResourceAmount = pkPlot->GetResourceCount();
+            }
         } else {
             kSource.m_iResourceAmount = pkPlot->GetResourceCount();
         }
@@ -317,48 +321,48 @@ void Resources::GetResourcesExtractedByCity(uint cityID, GameCore::Player::Resou
 // Linux XP2 RVA 0x2b6e020
 void Resources::GetResourcesExtractedByCity(uint cityID, GameCore::Player::ResourceSourceSummaryArray & kList) const {
     const GameCore::Map::Instance & kMap = GameCore::Map::GetInstance();
-    const GameCore::Player::CityID kCityID(GetPlayer().GetID(), cityID);
+    GameCore::Player::CityID kCityID(GetPlayer().GetID(), cityID);
     const GameCore::Map::CityPlots & kMapCityPlots = kMap.GetCityPlots();
-    GameCore::Map::CityPlotArray plots;
-    kMapCityPlots.GetPurchasedPlots(kCityID, plots);
-    for (const int plotIndex : plots) {
-        const GameCore::Map::Plot::Instance * const pkPlot = kMap.GetPlot(plotIndex);
+    GameCore::Map::CityPlotArray kPlots;
+    kMapCityPlots.GetPurchasedPlots(kCityID, kPlots);
+    for (int iPlot : kPlots) {
+        const GameCore::Map::Plot::Instance * pkPlot = kMap.GetPlot(iPlot);
         if (pkPlot == nullptr) continue;
-        const ResourceTypes resource = GetResourceExtractableAt(pkPlot);
-        if (resource == ResourceTypes(-1)) continue;
-        const auto matches = [&resource](const GameCore::Player::ResourceSourceSummary & entry) {
-            return entry.m_eResource == resource;
-        };
-        auto row = eastl::find_if(kList.begin(), kList.end(), matches);
-        const auto * const pkResourceInfo = GameCore::Definitions::GetResourceDefinitions().At(static_cast<uint>(resource));
-        const auto * const pkConsumption = pkResourceInfo == nullptr ? nullptr :
-            GameCore::Definitions::GetResource_ConsumptionDefinitions().Find(pkResourceInfo->GetTypeHash());
-        int amount = 0;
-        if (pkConsumption != nullptr && pkConsumption->IsAccumulate()) {
-            amount = pkConsumption->GetBaseExtractionRate();
-            bool improved = false;
-            if (pkPlot->GetImprovementType() == ImprovementTypes(-1)) {
-                const auto & attributes = pkPlot->GetCityAttributes();
-                if (attributes.GetDistrictType() != DistrictTypes(-1) && attributes.IsDistrictComplete()) {
-                    const GameCore::District::Instance * const pkDistrict = GameCore::City::CManager::GetDistrictAt(pkPlot->GetLocation());
-                    improved = pkDistrict != nullptr && !pkDistrict->IsPillaged();
+        ResourceTypes eResource = GetResourceExtractableAt(pkPlot);
+        if (eResource == ResourceTypes(-1)) continue;
+        auto itr = std::find_if(kList.begin(), kList.end(), [&eResource](const GameCore::Player::ResourceSourceSummary & entry) {
+            return entry.m_eResource == eResource;
+        });
+        int iResourceAmount = 0;
+        const auto pkResourceInfo = GameCore::Definitions::GetResourceDefinitions().At(static_cast<uint>(eResource));
+        if (pkResourceInfo != nullptr) {
+            const auto pkResourceConsumption = GameCore::Definitions::GetResource_ConsumptionDefinitions().Find(
+                pkResourceInfo->GetTypeHash());
+            if (pkResourceConsumption != nullptr && pkResourceConsumption->IsAccumulate()) {
+                iResourceAmount = pkResourceConsumption->GetBaseExtractionRate();
+                const ImprovementTypes eImprovement = pkPlot->GetImprovementType();
+                if (eImprovement == ImprovementTypes(-1)) {
+                    const GameCore::District::Instance * pkDistrict =
+                        GameCore::City::CManager::GetDistrictAt(static_cast<uint>(iPlot));
+                    if (pkDistrict != nullptr && pkDistrict->IsComplete() && !pkDistrict->IsPillaged())
+                        iResourceAmount += pkResourceConsumption->GetImprovedExtractionRate();
+                } else {
+                    if (!pkPlot->IsImprovementPillaged())
+                        iResourceAmount += pkResourceConsumption->GetImprovedExtractionRate();
                 }
             } else {
-                improved = !pkPlot->IsImprovementPillaged();
+                iResourceAmount = pkPlot->GetResourceCount();
             }
-            if (improved) amount += pkConsumption->GetImprovedExtractionRate();
-        } else {
-            amount = pkPlot->GetResourceCount();
         }
-        if (row == kList.end()) {
+        if (itr == kList.end()) {
             GameCore::Player::ResourceSourceSummary kSource;
-            kSource.m_eResource = resource;
-            kSource.m_iResourceAmount = amount;
+            kSource.m_eResource = eResource;
+            kSource.m_iResourceAmount = iResourceAmount;
             kSource.m_bAnyPillaged = pkPlot->IsImprovementPillaged();
             kList.push_back(kSource);
         } else {
-            row->m_iResourceAmount += amount;
-            row->m_bAnyPillaged = row->m_bAnyPillaged || pkPlot->IsImprovementPillaged();
+            itr->m_iResourceAmount += iResourceAmount;
+            itr->m_bAnyPillaged |= pkPlot->IsImprovementPillaged();
         }
     }
 }
@@ -494,8 +498,8 @@ bool Resources::IsObsolete(ResourceTypes resource) const {
             if (pkConsumption != nullptr) {
                 const GameCore::Definition::Technology * const pkTechInfo = pkConsumption->GetTechnologyReference();
                 if (pkTechInfo != nullptr) {
-                    const GameCore::Player::Techs & techs = m_pPlayer->GetTechs();
-                    (void)techs.HasTech(static_cast<TechTypes>(pkTechInfo->GetCollectionIndex()));
+                    const TechTypes eTech = static_cast<TechTypes>(pkTechInfo->GetCollectionIndex());
+                    (void)m_pPlayer->GetTechs().HasTech(eTech);
                 }
             }
         }
@@ -917,27 +921,30 @@ Resources::ConvertResourceResults Resources::ConvertAvailableResourceToPowerCity
 }
 // Linux XP2 RVA 0x2b6eee0
 void Resources::PayResourceMaintenanceCosts() {
-    const GameCore::Player::Cities & cities = GetPlayer().GetCities();
-    for (const auto & city : cities) {
+    const GameCore::Player::Cities & kPlayerCities = GetPlayer().GetCities();
+    for (const auto & kCity : kPlayerCities) {
         const auto & costs = GameCore::Definitions::GetBuilding_ResourceCostDefinitions();
-        for (const auto * const cost : costs) {
-            if (cost == nullptr) continue;
-            const auto * const building = cost->GetBuildingReference();
-            if (building == nullptr) continue;
-            const BuildingTypes buildingType = static_cast<BuildingTypes>(building->GetCollectionIndex());
-            if (buildingType == BuildingTypes(-1) || !city.GetBuildings().HasBuilding(buildingType) ||
-                city.GetBuildings().IsPillaged(buildingType)) continue;
-            const auto * const resourceInfo = cost->GetResourceReference();
-            const int maintenance = cost->GetPerTurnMaintenanceCost();
-            if (resourceInfo == nullptr || maintenance <= 0) continue;
-            const ResourceTypes resource = static_cast<ResourceTypes>(resourceInfo->GetCollectionIndex());
-            if (!HasResource(resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED)) continue;
-            const int owned = GetResourceAmount(resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
-            const int amount = owned < maintenance ? owned : maintenance;
-            ChangeResourceAmount(resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, -amount);
-            m_aPowerResourceDemandPerTurn.edit()[static_cast<int>(resource)] -= FixedPoint(amount);
+        for (const auto * const pkBuildingResourceCostInfo : costs) {
+            if (pkBuildingResourceCostInfo == nullptr) continue;
+            if (pkBuildingResourceCostInfo->GetBuildingReference() == nullptr) continue;
+            const BuildingTypes eBuilding = static_cast<BuildingTypes>(
+                pkBuildingResourceCostInfo->GetBuildingReference()->GetCollectionIndex());
+            if (eBuilding == BuildingTypes(-1) || !kCity.GetBuildings().HasBuilding(eBuilding) ||
+                kCity.GetBuildings().IsPillaged(eBuilding)) continue;
+            if (pkBuildingResourceCostInfo->GetResourceReference() == nullptr) continue;
+            if (pkBuildingResourceCostInfo->GetPerTurnMaintenanceCost() <= 0) continue;
+            const ResourceTypes eResource = static_cast<ResourceTypes>(
+                pkBuildingResourceCostInfo->GetResourceReference()->GetCollectionIndex());
+            if (!HasResource(eResource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED)) continue;
+            const int iAmountToUse =
+                GetResourceAmount(eResource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true) <
+                    pkBuildingResourceCostInfo->GetPerTurnMaintenanceCost()
+                    ? GetResourceAmount(eResource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true)
+                    : pkBuildingResourceCostInfo->GetPerTurnMaintenanceCost();
+            ChangeResourceAmount(eResource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, -iAmountToUse);
+            m_aPowerResourceDemandPerTurn.edit()[static_cast<int>(eResource)] -= FixedPoint(iAmountToUse);
             GameCore::Game::Climate::Manager::Edit().ConsumeResource(
-                GetPlayer().GetID(), resource, amount, static_cast<GameCore::ResourceUsageType>(0));
+                GetPlayer().GetID(), eResource, iAmountToUse, static_cast<GameCore::ResourceUsageType>(0));
         }
     }
 }
@@ -1078,7 +1085,10 @@ void Resources::OnPlayerTechResearched(GameCore::Player::Instance * pkPlayer, Te
         const auto * const pkTechInfo = pkResourceInfo->GetPrereqTechReference();
         if (pkTechInfo == nullptr || static_cast<TechTypes>(pkTechInfo->GetCollectionIndex()) != tech) continue;
         const auto * const pkCivicInfo = pkResourceInfo->GetPrereqCivicReference();
-        if (pkCivicInfo != nullptr && !pkPlayer->GetCulture().HasCivic(static_cast<CivicTypes>(pkCivicInfo->GetCollectionIndex()))) continue;
+        if (pkCivicInfo != nullptr) {
+            const CivicTypes eCivic = static_cast<CivicTypes>(pkCivicInfo->GetCollectionIndex());
+            if (!pkPlayer->GetCulture().HasCivic(eCivic)) continue;
+        }
         const ResourceTypes resource = static_cast<ResourceTypes>(pkResourceInfo->GetCollectionIndex());
         GameCore::Game::Instance * const pkGame = GameCore::Context::Globals::GetGame();
         if (pkGame != nullptr) pkGame->GetSignals().OnPlayerResourceVisibilityChanged.Dispatch(m_pPlayer.edit(), resource);
@@ -1094,7 +1104,10 @@ void Resources::OnPlayerCivicCulturevated(GameCore::Player::Instance * pkPlayer,
         const auto * const pkCivicInfo = pkResourceInfo->GetPrereqCivicReference();
         if (pkCivicInfo == nullptr || static_cast<CivicTypes>(pkCivicInfo->GetCollectionIndex()) != civic) continue;
         const auto * const pkTechInfo = pkResourceInfo->GetPrereqTechReference();
-        if (pkTechInfo != nullptr && !pkPlayer->GetTechs().HasTech(static_cast<TechTypes>(pkTechInfo->GetCollectionIndex()))) continue;
+        if (pkTechInfo != nullptr) {
+            const TechTypes eTech = static_cast<TechTypes>(pkTechInfo->GetCollectionIndex());
+            if (!pkPlayer->GetTechs().HasTech(eTech)) continue;
+        }
         const ResourceTypes resource = static_cast<ResourceTypes>(pkResourceInfo->GetCollectionIndex());
         GameCore::Game::Instance * const pkGame = GameCore::Context::Globals::GetGame();
         if (pkGame != nullptr) pkGame->GetSignals().OnPlayerResourceVisibilityChanged.Dispatch(m_pPlayer.edit(), resource);
