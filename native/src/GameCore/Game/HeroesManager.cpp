@@ -3,6 +3,7 @@
 #include "FAutoArchiveClassContainer.inl"
 #include "FAutoVariableConstructor.inl"
 #include "FAutoVariableDestructor.inl"
+#include "GameCore/ParentPtr.inl"
 #include "GameCore/Player/ComponentID.inl"
 #include "AutoVariable/Functions.hpp"
 #include "AutoVariableString.hpp"
