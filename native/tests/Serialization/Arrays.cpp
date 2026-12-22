@@ -1,22 +1,27 @@
 #include "Serialization/Bitfield.inl"
 #include "Serialization/Sequence.inl"
+#include "Serialization/StringStreams.inl"
+#include "String/BasicT.inl"
+#include "Types/VectorSize.inl"
 #include "Serialization/IStream.inl"
 #include "Serialization/OStream.inl"
 
 #include <cassert>
 #include <cstdlib>
 #include <cstring>
+#include <string>
 #include <vector>
 
 namespace {
 
 struct Output final : Serialization::OStream {
     std::vector<uchar> bytes;
+    std::vector<size_t> writes;
     bool IsOpen() const override { return true; }
     size_t GetOffset() const override { return bytes.size(); }
     void SetOffset(size_t) override { std::abort(); }
     int Write(const void* data, size_t size) override {
-        assert(size);
+        writes.push_back(size);
         const auto* first = static_cast<const uchar*>(data);
         bytes.insert(bytes.end(), first, first + size);
         return 1;
@@ -62,6 +67,7 @@ void Check(T first, T second, T third) {
     assert(out.bytes.size() == sizeof(uint32) + sizeof(values));
     assert(std::memcmp(out.bytes.data() + sizeof(uint32), values, sizeof(values)) == 0);
     assert(Serialization::WriteArray(out, values, 0));
+    assert((out.writes == std::vector<size_t>{sizeof(uint32), sizeof(values), sizeof(uint32)}));
 
     for (size_t capacity : {0u, 2u, 3u, 4u}) {
         Input in(out);
@@ -76,6 +82,28 @@ void Check(T first, T second, T third) {
         assert(in.reads == expected && in.blocks == expected.size() + 1);
         assert(Serialization::ReadArray(in, result, capacity) == 0);
         assert(in.GetOffset() == in.GetSize() && !in.pending);
+    }
+}
+
+template<String::Encoding E>
+void CheckStrings() {
+    using Text = String::BasicT<Platform::StaticHeapAllocator<5, 0>, E>;
+    for (unsigned size : {0u, 1u, 2048u, 2049u}) {
+        const std::string bytes(size, 'x');
+        Text original(bytes.c_str());
+        Output out;
+        out << original;
+        assert((out.writes == std::vector<size_t>{sizeof(unsigned), size}));
+        assert(out.bytes.size() == sizeof(unsigned) + size);
+        assert(std::memcmp(out.bytes.data(), &size, sizeof(size)) == 0);
+        assert(std::memcmp(out.bytes.data() + sizeof(size), bytes.data(), size) == 0);
+
+        Text result("previous");
+        Input in(out);
+        in >> result;
+        assert(in.GetOffset() == in.GetSize() && !in.pending);
+        // XP2 skips the assignment when the encoded length is zero.
+        assert(std::strcmp(result.c_str(), size ? bytes.c_str() : "previous") == 0);
     }
 }
 
@@ -127,6 +155,8 @@ void CheckBitfield() {
 } // namespace
 
 int main() {
+    CheckStrings<String::ASCII>();
+    CheckStrings<String::UTF8>();
     CheckSequences();
     CheckBitfield();
     Check<uint32>(0xfedcba98u, 1, 0);
