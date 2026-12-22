@@ -65,4 +65,9 @@ inline Hero& Instance::EditHero() {
     return m_kHero.edit();
 }
 
+// Linux XP2 RVA 0x20e0900
+inline const Religion& Instance::GetReligion() const {
+    return m_kReligion.get();
+}
+
 } // namespace GameCore::Unit
