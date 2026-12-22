@@ -44,8 +44,10 @@ const GameCore::City::Instance & BuildQueue::GetCity() const {
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/BuildQueueNode.hpp"
 #include "GameCore/City/Buildings.hpp"
+#include "GameCore/City/Combat.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Instance.inl"
+#include "GameCore/City/Manager.hpp"
 #include "GameCore/City/Operations/Manager.hpp"
 #include "GameCore/City/Operations/Operation.hpp"
 #include "GameCore/City/Operations/XP2/Build.hpp"
@@ -1283,6 +1285,40 @@ bool BuildQueue::CheckIfBuildFinished(GameCore::City::BuildQueue::BuildProgressS
     default: break;
     }
     return false;
+}
+
+// Linux XP2 RVA 0x2859360
+bool BuildQueue::CheckIfProjectFinished(const GameCore::City::BuildQueueNode * pFront,
+    GameCore::City::BuildQueue::BuildProgressStatus & kCompletetionStatus) {
+    kCompletetionStatus.bIsComplete = false;
+    if (pFront->eDirective == OrderTypes::ORDER_ADVANCE) {
+        const int iProgressRequired = GetCurrentBuildProgressRequired();
+        kCompletetionStatus.iRequiredProgress = iProgressRequired;
+        const auto& kPlayer = Context::Globals::GetPlayer(GetCity().GetOwner());
+        const auto eProject = pFront->GetProjectType();
+        const auto* pProjectInfo = Definitions::GetProjectDefinitions().At(uint(eProject));
+        if (pProjectInfo) {
+            kCompletetionStatus.xCurrentProgress = m_axProjectProgress[int(eProject)];
+            kCompletetionStatus.bIsComplete = m_axProjectProgress[int(eProject)] >= FixedPoint(iProgressRequired);
+            if (pProjectInfo->IsOuterDefenseRepair()) {
+                kCompletetionStatus.bIsComplete = false;
+                const FixedPoint xRepairAmount = m_axProjectProgress[int(eProject)] * FixedPoint(
+                    Context::Globals::GetParameters()->COMBAT_HEAL_CITY_OUTER_DEFENSES());
+                m_axProjectProgress[int(eProject)] = 0;
+                kCompletetionStatus.bIsComplete = EditCity().EditCombat().ApplyOuterDefenseHealing(xRepairAmount);
+            }
+
+            if (kCompletetionStatus.bIsComplete) {
+                if (kPlayer.GetMoveCapitalProject() == eProject)
+                    Manager::MoveCapital(kPlayer.GetID(), &EditCity());
+                m_axProjectProgress[int(eProject)] = 0;
+                JustPopFront();
+                m_uiPreviousProductionTypeHash = pProjectInfo->GetTypeHash();
+                PostCreateProject(*pProjectInfo, false);
+            }
+        }
+    }
+    return kCompletetionStatus.bIsComplete;
 }
 
 // Linux XP2 RVA 0x284dcd0
