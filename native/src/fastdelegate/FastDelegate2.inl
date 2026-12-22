@@ -5,6 +5,30 @@
 
 namespace fastdelegate {
 
+// Linux XP2 RVA 0x2a51fc0
+template<class A, class B, class R>
+FastDelegate2<A, B, R>::FastDelegate2() {
+    clear();
+}
+
+// Linux XP2 RVA 0x2a53500
+template<class A, class B, class R>
+void FastDelegate2<A, B, R>::clear() {
+    m_Closure.clear();
+}
+
+// Linux XP2 RVA 0x294a270
+template<class A, class B, class R>
+FastDelegate2<A, B, R>::FastDelegate2(const FastDelegate2& other) {
+    m_Closure.CopyFrom(this, other.m_Closure);
+}
+
+// Linux XP2 RVA 0x2a51f10
+template<class A, class B, class R>
+FastDelegate2<A, B, R>::FastDelegate2(DesiredRetType (*function)(A, B)) {
+    bind(function);
+}
+
 // Linux XP2 RVA 0x2053670
 template<class A, class B, class R>
 template<class C, class D>

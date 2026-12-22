@@ -1,6 +1,6 @@
 #include "GameCore/AutoRegister.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
-#include "GameCore/ExecuteGameCore.inl"
+#include "ExecuteGameCore.inl"
 #include "GameCore/Exports/Functions.inl"
 #include "GameCore/Game/DiplomaticRelationship.inl"
 #include "GameCore/Message/Signal.inl"
