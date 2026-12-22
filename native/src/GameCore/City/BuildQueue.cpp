@@ -39,6 +39,7 @@ const GameCore::City::Instance & BuildQueue::GetCity() const {
 #include "GameCore/Types/Functions.hpp"
 #include "GameCore/City/FeatureOverride.hpp"
 #include "GameCore/City/DistrictBuildingProductionModifier.hpp"
+#include "GameCore/City/CManager.hpp"
 #include "AutoVariableString.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/BuildQueueNode.hpp"
@@ -67,8 +68,10 @@ const GameCore::City::Instance & BuildQueue::GetCity() const {
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/HashID.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Map/Plot/CityAttributes.hpp"
 #include "GameCore/Map/River/Manager.hpp"
 #include "GameCore/Map/Resource/Builder.hpp"
 #include "GameCore/Map/Resource/Manager.hpp"
@@ -849,6 +852,56 @@ bool BuildQueue::GetValidFeatureForWonder(GameCore::FeatureTypes eFeature) const
 bool BuildQueue::RemoveBuilding(GameCore::BuildingTypes eBuilding) {
     const bool removed = JustRemoveBuilding(eBuilding);
     if (removed) DoNewFrontCheck();
+    return removed;
+}
+
+// Linux XP2 RVA 0x285bbe0
+bool BuildQueue::JustRemoveBuilding(GameCore::BuildingTypes eBuilding) {
+    if (HasBeenPlaced(eBuilding)) {
+        const int plotIndex = m_aiConstructionPlot[int(eBuilding)];
+        auto* plot = Context::Globals::EditMap()->EditPlotUnchecked(plotIndex);
+        const auto location = plot->GetLocation();
+        Rules::Cities::Get().OnBuildingRemoved(eBuilding, location, &EditCity(), false);
+        if (!Context::Globals::IsShuttingDown())
+            Reporting::Event::Send(Reporting::Event::Type(0xe074eef4), location, int(eBuilding));
+        if (City::CManager::GetAttributes(plot).GetWonderType() == eBuilding) {
+            Context::Globals::EditMap()->GetImprovementBuilder().SetWonderType(
+                plot, BuildingTypes::NO_BUILDING, GetCity().GetOwner());
+        }
+    }
+
+    SetConstructionPlot(eBuilding, -1);
+    using NodeQueue = GameCore::Utilities::Queue<GameCore::City::BuildQueueNode, 8>;
+    auto& nodeQueue = static_cast<NodeQueue&>(*this);
+    bool removed = false;
+    auto node = nodeQueue.Begin();
+    uint index = 0;
+    while (node != nodeQueue.End()) {
+        if (node->GetOrderType() == OrderTypes::ORDER_CONSTRUCT && node->GetBuildingType() == eBuilding) {
+            if (index) nodeQueue.RemoveAt(index);
+            else JustPopFront();
+
+            if (!GetCity().IsDelayedDeath()) {
+                Reporting::Event::Send(Reporting::Event::Type(0x2842ce14), GetCity().GetComponentID(), 1, -1);
+                if (!GetQueue().GetSize()) {
+                    Reporting::Event::Send(Reporting::Event::Type(0x92492f56), GetCity().GetComponentID(),
+                        0x6f471c0c);
+                } else {
+                    Reporting::Event::Send(Reporting::Event::Type(0x92492f56), GetCity().GetComponentID(),
+                        0x2b00ae42, int(index));
+                }
+            }
+            node = nodeQueue.Begin();
+            index = 0;
+            removed = true;
+        } else {
+            ++index;
+            ++node;
+        }
+    }
+
+    if (uint(eBuilding) < m_axBuildingProgress.size()) m_axBuildingProgress[int(eBuilding)] = 0;
+    CheckProduction();
     return removed;
 }
 
