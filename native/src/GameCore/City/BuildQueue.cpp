@@ -1502,44 +1502,44 @@ bool BuildQueue::RemoveDistrict(GameCore::DistrictTypes eDistrict) {
 // Linux XP2 RVA 0x285ca20
 bool BuildQueue::JustRemoveDistrict(GameCore::DistrictTypes eDistrict) {
     const auto districtIndex = GameCore::Types::GetIndex(eDistrict);
-    if (districtIndex == GameCore::DistrictTypes(-1)) return false;
-
-    auto* district = EditCity().EditDistricts().EditDistrict(districtIndex);
-    if (district && !district->IsComplete()) {
-        RemoveDistrictProgress(district);
-        EditCity().EditDistricts().Destroy(district);
-    }
-
-    using NodeQueue = GameCore::Utilities::Queue<GameCore::City::BuildQueueNode, 8>;
-    auto& nodeQueue = static_cast<NodeQueue&>(*this);
     bool removed = false;
-    auto node = nodeQueue.Begin();
-    uint index = 0;
-    while (node != nodeQueue.End()) {
-        if (node->GetOrderType() == OrderTypes::ORDER_ZONE && node->GetDistrictType() == districtIndex) {
-            if (index) nodeQueue.RemoveAt(index);
-            else JustPopFront();
-
-            if (!GetCity().IsDelayedDeath()) {
-                Reporting::Event::Send(Reporting::Event::Type(0x2842ce14), GetCity().GetComponentID(), 2, -1);
-                if (!GetQueue().GetSize()) {
-                    Reporting::Event::Send(Reporting::Event::Type(0x92492f56), GetCity().GetComponentID(),
-                        0x6f471c0c);
-                } else {
-                    Reporting::Event::Send(Reporting::Event::Type(0x92492f56), GetCity().GetComponentID(),
-                        0x2b00ae42, int(index));
-                }
-            }
-            node = nodeQueue.Begin();
-            index = 0;
-            removed = true;
-        } else {
-            ++index;
-            ++node;
+    if (districtIndex != GameCore::DistrictTypes(-1)) {
+        auto* district = EditCity().EditDistricts().EditDistrict(districtIndex);
+        if (district && !district->IsComplete()) {
+            RemoveDistrictProgress(district);
+            EditCity().EditDistricts().Destroy(district);
         }
-    }
 
-    CheckProduction();
+        using NodeQueue = GameCore::Utilities::Queue<GameCore::City::BuildQueueNode, 8>;
+        auto& nodeQueue = static_cast<NodeQueue&>(*this);
+        auto node = nodeQueue.Begin();
+        uint index = 0;
+        while (node != nodeQueue.End()) {
+            if (node->GetOrderType() == OrderTypes::ORDER_ZONE && node->GetDistrictType() == districtIndex) {
+                if (index) nodeQueue.RemoveAt(index);
+                else JustPopFront();
+
+                if (!GetCity().IsDelayedDeath()) {
+                    Reporting::Event::Send(Reporting::Event::Type(0x2842ce14), GetCity().GetComponentID(), 2, -1);
+                    if (!GetQueue().GetSize()) {
+                        Reporting::Event::Send(Reporting::Event::Type(0x92492f56), GetCity().GetComponentID(),
+                            0x6f471c0c);
+                    } else {
+                        Reporting::Event::Send(Reporting::Event::Type(0x92492f56), GetCity().GetComponentID(),
+                            0x2b00ae42, int(index));
+                    }
+                }
+                node = nodeQueue.Begin();
+                index = 0;
+                removed = true;
+            } else {
+                ++index;
+                ++node;
+            }
+        }
+
+        CheckProduction();
+    }
     return removed;
 }
 
