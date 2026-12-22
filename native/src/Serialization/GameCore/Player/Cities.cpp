@@ -1,5 +1,10 @@
+#include "FAutoVariableAccess.inl"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/BuildingReplace.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Player/Cities.hpp"
 #include "Serialization/FieldStreams.inl"
+#include "Types/Vector.inl"
 
 namespace Serialization {
 
@@ -21,6 +26,67 @@ OStream& operator<<(OStream& stream, const GameCore::Player::Cities& value) {
     stream << value.m_bannedDistrictBuildings;
     stream << value.m_bannedProjects;
     stream << value.m_buildingBuildOverrides;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2a57ac0
+IStream& operator>>(IStream& stream, GameCore::Player::Cities& value) {
+    int iVersion;
+    stream >> iVersion;
+    stream >> value.m_kCities;
+    ReadVersioned(stream, value.m_bCitiesFreshWaterHousingBonus, iVersion, 3, 0);
+    ReadVersioned(stream, value.m_iCityUrbanDefenses, iVersion, 6, 0);
+    ReadVersioned(stream, value.m_eHomeContinent, iVersion, 4,
+                  static_cast<GameCore::ContinentTypes>(-1));
+    ReadVersioned(stream, value.m_aeSettledContinents, iVersion, 4,
+                  value.m_aeSettledContinents);
+
+    if (iVersion >= 9) {
+        stream >> value.m_uiPeakCities;
+    } else {
+        bool hasEverHadACity = false;
+        if (iVersion >= 5) stream >> hasEverHadACity;
+        value.m_uiPeakCities = value.m_kCities.Size() ? value.m_kCities.Size() : hasEverHadACity;
+    }
+
+    bool tempBool;
+    if (iVersion <= 9) ReadVersioned(stream, tempBool, iVersion, 7, false);
+    ReadVersioned(stream, value.m_iExtraStartingPopulationOffHomeContinent, iVersion, 8, 0);
+    ReadVersioned(stream, value.m_iPopulationAfterConquest, iVersion, 13, 0);
+    ReadVersioned(stream, value.m_bannedBuildings, iVersion, 11,
+                  value.m_bannedBuildings.edit());
+    ReadVersioned(stream, value.m_bannedDistricts, iVersion, 11,
+                  value.m_bannedDistricts.edit());
+    ReadVersioned(stream, value.m_bannedDistrictBuildings, iVersion, 12,
+                  value.m_bannedDistrictBuildings.edit());
+    ReadVersioned(stream, value.m_bannedProjects, iVersion, 11,
+                  value.m_bannedProjects.edit());
+
+    if (iVersion == 14) {
+        ::Types::Vector<GameCore::BuildingTypes,
+                        ::Types::LinearAlloc::Default<1, 0>> aBuildingFreePasses;
+        stream >> aBuildingFreePasses;
+        for (GameCore::BuildingTypes eBuilding : aBuildingFreePasses) {
+            const auto* pkBuilding = GameCore::Definitions::GetBuildingDefinitions().Find(
+                static_cast<unsigned int>(eBuilding));
+            if (!pkBuilding) continue;
+
+            for (const auto* pkBuildingToReplace : pkBuilding->GetReplacesCollection()) {
+                if (!pkBuildingToReplace) continue;
+                GameCore::BuildingTypes eBuildingToReplace =
+                    static_cast<GameCore::BuildingTypes>(pkBuildingToReplace->GetCollectionIndex());
+                eastl::pair<GameCore::BuildingTypes, GameCore::BuildingTypes> kPair =
+                    eastl::make_pair(static_cast<GameCore::BuildingTypes>(eBuildingToReplace),
+                                     static_cast<GameCore::BuildingTypes>(eBuilding));
+                value.m_buildingBuildOverrides.edit().push_back(kPair);
+                break;
+            }
+        }
+    } else if (iVersion >= 15) {
+        stream >> value.m_buildingBuildOverrides;
+    }
+
+    value.SetCanEverConstruct();
     return stream;
 }
 
