@@ -142,8 +142,8 @@ int Gold::GetPurchaseCostByHash(GameCore::YieldTypes ePurchaseYield,
 }
 
 // Linux XP2 RVA 0x2888930
-Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0>> Gold::GetPurchasablePlots() const {
-    Types::Vector<unsigned int, Types::LinearAlloc::Default<1, 0>> plots;
+::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0>> Gold::GetPurchasablePlots() const {
+    ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0>> plots;
     for (int index = 0; index < CityHexspace::GetNumPlots(); ++index) {
         if (index == 0) continue;
         const auto* map = Context::Globals::GetMap();
