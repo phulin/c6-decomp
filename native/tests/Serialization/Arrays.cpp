@@ -1,3 +1,4 @@
+#include "Serialization/Bitfield.inl"
 #include "Serialization/Functions.hpp"
 #include "Serialization/IStream.inl"
 #include "Serialization/OStream.inl"
@@ -78,9 +79,37 @@ void Check(T first, T second, T third) {
     }
 }
 
+void CheckBitfield() {
+    Serialization::Bitfield<24> flags;
+    for (unsigned i = 0; i < 17; ++i) flags.Add(i == 0 || i == 7 || i == 16);
+    Output saved;
+    flags.Write(saved);
+    assert((saved.bytes == std::vector<uchar>{0x81, 0, 1}));
+
+    Input input(saved);
+    flags.Read(input, 17);
+    for (unsigned i = 0; i < 17; ++i)
+        assert(flags.GetNext() == (i == 0 || i == 7 || i == 16));
+
+    Input older(saved);
+    flags.Read(older, 8);
+    assert(older.GetOffset() == 1);
+    for (unsigned i = 0; i < 24; ++i)
+        assert(flags.GetNext() == (i == 0 || i == 7));
+
+    Serialization::Bitfield<9> shortFlags;
+    Input newer(saved);
+    shortFlags.Read(newer, 17);
+    assert(newer.GetOffset() == 3);
+    Output truncated;
+    shortFlags.Write(truncated);
+    assert((truncated.bytes == std::vector<uchar>{0x81, 0}));
+}
+
 } // namespace
 
 int main() {
+    CheckBitfield();
     Check<uint32>(0xfedcba98u, 1, 0);
     Check<int32>(-9, 7, -11);
     Check<uint16>(65535, 21, 33000);

@@ -53,7 +53,7 @@
 #include "GameCore/Rules/Yields/Instance.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "Platform/Memory.hpp"
-#include "Serialization/Bitfield.hpp"
+#include "Serialization/Bitfield.inl"
 #include "Serialization/Functions.hpp"
 #include "Serialization/FieldStreams.inl"
 #include "Serialization/IStream.hpp"
