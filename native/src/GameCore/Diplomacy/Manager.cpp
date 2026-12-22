@@ -698,13 +698,12 @@ void Manager::Process() {
             while (it != end) {
                 const PlayerTypes from = (*it)->GetFromPlayer();
                 const PlayerTypes to = (*it)->GetToPlayer();
-                if ((from == local && Player::Manager::GetInstance().GetPlayer(to).IsHuman()) ||
-                    (to == local && Player::Manager::GetInstance().GetPlayer(from).IsHuman())) {
-                    ++it;
-                    continue;
+                if ((from == local && !Player::Manager::GetInstance().GetPlayer(to).IsHuman()) ||
+                    (to == local && !Player::Manager::GetInstance().GetPlayer(from).IsHuman())) {
+                    SetActiveSession((*it)->GetID());
+                    break;
                 }
-                SetActiveSession((*it)->GetID());
-                break;
+                ++it;
             }
         }
     }
