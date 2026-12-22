@@ -290,6 +290,32 @@ def plan_comparisons(args, groups, compiled, image, aliases, profile):
     return ready, paths
 
 
+def copy_baseline(path, profile):
+    """Previously verified, unregistered RVAs for a focused object check."""
+    with path.open() as stream:
+        report = json.load(stream)
+    if report.get("image_sha256") != MODULE:
+        raise ValueError("copy baseline must use the pinned XP2 image")
+    try:
+        rows = report["profiles"][profile]["catalog"]["results"]
+    except KeyError as error:
+        raise ValueError(f"copy baseline needs a full {profile} catalog") from error
+    return {row["rva"] for row in rows
+            if row["group"] != "registered" and row["status"] in MATCHES}
+
+
+def emitted_copies(image, obj, group, baseline):
+    """Recheck shared symbols in this object even if another file also emits them."""
+    selected = {row["rva"] for row in group}
+    for name, symbols in obj.functions.items():
+        if not any(sym.info in (18, 34) for sym in symbols):
+            continue
+        for original in image.functions.get(name, ()):
+            addr = hex(original.value)
+            if addr in baseline and addr not in selected:
+                yield dict(rva=addr, linkage=name, split="copies")
+
+
 def run(args):
     rows = select(args)
     groups = defaultdict(list)
@@ -322,9 +348,14 @@ def run(args):
               f"{'exact':>7} {'reloc':>7} {'unresolved':>11} {'different':>10}")
     frames = {}
     matched = True
+    original_groups = groups
     for profile in profiles:
         results = []
         compiled = {source: Object(objects[profile, source]) for source in groups}
+        if args.check_copies:
+            baseline = copy_baseline(args.check_copies, profile)
+            groups = {src: rows + list(emitted_copies(image, compiled[src], rows, baseline))
+                      for src, rows in original_groups.items()}
         aliases = linked.copy()
         if not args.object:
             aliases.update(candidate_aliases(args, image, groups, compiled, profile, linked))
@@ -455,6 +486,8 @@ def main():
     scope.add_argument("--calibrate", action="store_true", help="benchmark registered methods on fixed source sets")
     parser.add_argument("--catalog", action="store_true",
                         help="with --all, also compare unregistered catalog addresses across native objects")
+    parser.add_argument("--check-copies", type=Path, metavar="REPORT",
+                        help="with --file, check emitted copies matched in an earlier --catalog JSON report")
     parser.add_argument("--loops", action="store_true", help="use the separate loop-heavy calibration set")
     parser.add_argument("--profile", action="append", choices=PROFILES, help="repeat to compare profiles (default O1-noalias)")
     candidates = parser.add_mutually_exclusive_group()
@@ -484,6 +517,11 @@ def main():
         args.json = ROOT / "target/reconstruction/match/registered.json"
     if args.diff_report and (args.calibrate or (args.json and args.diff_report.resolve() == args.json.resolve())):
         parser.error("--diff-report requires a separate output path and cannot be used with --calibrate")
+    if args.check_copies:
+        if not args.file:
+            parser.error("--check-copies requires --file")
+        if any(dest and dest.resolve() == args.check_copies.resolve() for dest in (args.json, args.diff_report)):
+            parser.error("write results separately from the copy baseline")
     if args.catalog and not args.all:
         parser.error("--catalog requires --all")
     if args.callbacks and not (args.file or args.source):
