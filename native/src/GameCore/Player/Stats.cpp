@@ -929,7 +929,7 @@ int Stats::GetNumImprovedTiles() const {
 // Linux XP2 RVA 0x2b80470
 int Stats::GetNumDifferentTerrainTypesForCities() const {
     const int iTerrainClassCount = Definitions::GetTerrainClassDefinitions().GetCount();
-    Types::Vector<bool, Types::LinearAlloc::Default<1, 0>> aTerrainClasses;
+    ::Types::Vector<bool, ::Types::LinearAlloc::Default<1, 0>> aTerrainClasses;
     aTerrainClasses.resize(static_cast<uint>(iTerrainClassCount), false);
     for (auto city = GetPlayer().GetCities().Begin(); city != GetPlayer().GetCities().End(); ++city) {
         const auto* plot = city->GetPlot();
@@ -1225,7 +1225,7 @@ int Stats::GetNumGreatWorks() const {
     const auto& cities = GetPlayer().GetCities();
     const auto& culture = GetPlayer().GetCulture();
     for (auto it = cities.Begin(); it != cities.End(); ++it) {
-        Types::Vector<GameCore::GreatWorkListIndex, Types::LinearAlloc::Default<1, 0>> works;
+        ::Types::Vector<GameCore::GreatWorkListIndex, ::Types::LinearAlloc::Default<1, 0>> works;
         culture.GetGreatWorksInCity(it->GetID(), works);
         count += static_cast<int>(works.size());
     }
