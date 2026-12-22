@@ -19,7 +19,6 @@
 #include "String/Buffer.hpp"
 
 #include <algorithm>
-#include <array>
 #include <cmath>
 #include <tuple>
 
@@ -38,113 +37,151 @@ MapAnalysis::MapAnalysis() : m_isInitialized(false) {}
 namespace GameCore::Map {
 static CircumCircleFuncPtr CircumCircleFunc;
 
-namespace {
-using CircumInt = int;
-constexpr CircumInt circumUnit = 256;
-
-CircumInt circumFixed(float value) {
-    return static_cast<CircumInt>(std::floor(value * circumUnit));
-}
-
-float circumReal(CircumInt value) {
-    return static_cast<float>(value) / circumUnit;
-}
-
-CircumInt circumMul(CircumInt a, CircumInt b) {
-    return static_cast<CircumInt>((static_cast<std::int64_t>(a) * b) >> 8);
-}
-
-CircumInt circumDivide(CircumInt a, CircumInt b) {
-    return static_cast<CircumInt>(static_cast<std::int64_t>(a) * circumUnit / b);
-}
-
-CircumInt circumSquare(CircumInt value) {
-    return circumMul(value, value);
-}
-
-CircumInt circumProjected(const GameCore::PlotCoord& point) {
-    return point.x * 2 + point.y;
-}
-
-CircumInt circumDeterminant(const std::array<CircumInt, 3>& a,
-                            const std::array<CircumInt, 3>& b) {
-    return CircumInt(static_cast<std::uint32_t>(circumMul(a[0], b[1])) -
-                     static_cast<std::uint32_t>(circumMul(a[0], b[2])) +
-                     static_cast<std::uint32_t>(circumMul(a[1], b[2])) -
-                     static_cast<std::uint32_t>(circumMul(a[1], b[0])) +
-                     static_cast<std::uint32_t>(circumMul(a[2], b[0])) -
-                     static_cast<std::uint32_t>(circumMul(a[2], b[1])));
-}
-} // namespace
 
 static bool CircumCircleStd(const GameCore::PlotCoord& a,
                             const GameCore::PlotCoord& b,
                             const GameCore::PlotCoord& c,
                             GameCore::Map::FloatCoord& out,
                             GameCore::FixedPoint& radius) {
-    std::array<CircumInt, 3> m{}, x{}, y{};
-    const GameCore::PlotCoord points[3] = {a, b, c};
-    for (int i = 0; i < 3; ++i) {
-        m[i] = circumFixed(GameCore::Map::HexMagnitudeSq(points[i]));
-        x[i] = circumProjected(points[i]) * 128;
-        y[i] = points[i].y * 384;
-    }
-    CircumInt u = circumMul(circumDeterminant(m, y), 128);
-    CircumInt w = circumMul(circumDeterminant(x, m), 128);
-    const CircumInt d = circumDeterminant(x, y);
-    if (!d) return false;
-    u = circumDivide(u, d);
-    w = circumDivide(w, d);
-    float z = 0.0f;
-    for (int i = 0; i < 3; ++i) {
-        const int j = (i + 1) % 3;
-        const int k = (i + 2) % 3;
-        z += circumReal(x[i]) * circumReal(CircumInt(
-            static_cast<std::uint32_t>(circumMul(y[j], m[k])) -
-            static_cast<std::uint32_t>(circumMul(y[k], m[j]))));
-    }
-    const CircumInt r2 = CircumInt(
-        static_cast<std::uint32_t>(circumDivide(circumFixed(z), d)) +
-        static_cast<std::uint32_t>(circumSquare(u) / 3) +
-        static_cast<std::uint32_t>(circumSquare(w)));
-    CircumInt rawRadius;
-    if (r2 >= 0) {
-        rawRadius = circumFixed(std::sqrt(circumReal(r2)));
+    const float SQRT_3 = 1.5f;
+    GameCore::FixedPoint a11(GameCore::Map::HexMagnitudeSq(a));
+    GameCore::FixedPoint a12(GameCore::Map::HexMagnitudeSq(b));
+    GameCore::FixedPoint a13(GameCore::Map::HexMagnitudeSq(c));
+    GameCore::FixedPoint a21(a.y * SQRT_3);
+    GameCore::FixedPoint a22(b.y * SQRT_3);
+    GameCore::FixedPoint a23(c.y * SQRT_3);
+    GameCore::FixedPoint PosX =
+        (a11 * a22 - a11 * a23 + a12 * a23 - a12 * a21 + a13 * a21 - a13 * a22) * 0.5f;
+
+    GameCore::FixedPoint b11(a.x + a.y * 0.5f);
+    GameCore::FixedPoint b12(b.x + b.y * 0.5f);
+    GameCore::FixedPoint b13(c.x + c.y * 0.5f);
+    GameCore::FixedPoint b21(a11);
+    GameCore::FixedPoint b22(a12);
+    GameCore::FixedPoint b23(a13);
+    GameCore::FixedPoint PosY =
+        (b11 * b22 - b11 * b23 + b12 * b23 - b12 * b21 + b13 * b21 - b13 * b22) * 0.5f;
+
+    GameCore::FixedPoint c11(b11);
+    GameCore::FixedPoint c12(b12);
+    GameCore::FixedPoint c13(b13);
+    GameCore::FixedPoint c21(a21);
+    GameCore::FixedPoint c22(a22);
+    GameCore::FixedPoint c23(a23);
+    GameCore::FixedPoint A =
+        c11 * c22 - c11 * c23 + c12 * c23 - c12 * c21 + c13 * c21 - c13 * c22;
+    if (A == GameCore::FixedPoint(0.0f)) return false;
+    PosX /= A;
+    PosY /= A;
+
+    GameCore::FixedPoint c31(a11);
+    GameCore::FixedPoint c32(a12);
+    GameCore::FixedPoint c33(a13);
+    GameCore::FixedPoint B(
+        c11.AsFloat() * (c22 * c33 - c23 * c32).AsFloat() +
+        c12.AsFloat() * (c23 * c31 - c21 * c33).AsFloat() +
+        c13.AsFloat() * (c21 * c32 - c22 * c31).AsFloat());
+    GameCore::FixedPoint magnitude =
+        B / A + (PosX * PosX / 3.0f + PosY * PosY);
+    if (magnitude < GameCore::FixedPoint(0.0f)) {
+        const GameCore::PlotCoord sideA{b - a};
+        const GameCore::PlotCoord sideB{c - b};
+        const GameCore::PlotCoord sideC{a - c};
+        GameCore::FixedPoint magA(std::sqrt(GameCore::Map::HexMagnitudeSq(sideA)));
+        GameCore::FixedPoint magB(std::sqrt(GameCore::Map::HexMagnitudeSq(sideB)));
+        GameCore::FixedPoint magC(std::sqrt(GameCore::Map::HexMagnitudeSq(sideC)));
+        GameCore::FixedPoint bCrossC(
+            ((sideB.x + sideB.y * 0.5f) * sideC.y -
+             (sideC.x + sideC.y * 0.5f) * sideB.y) * 2.5980761f);
+        GameCore::FixedPoint sinA = bCrossC / (magB * magC);
+        if (sinA != GameCore::FixedPoint(0.0f))
+            radius = magA / (sinA * GameCore::FixedPoint(2));
+        else
+            return false;
     } else {
-        const GameCore::PlotCoord p{b - a};
-        const GameCore::PlotCoord q{c - b};
-        const GameCore::PlotCoord r{a - c};
-        const auto length = [](const GameCore::PlotCoord& v) {
-            return circumFixed(std::sqrt(GameCore::Map::HexMagnitudeSq(v)));
-        };
-        const CircumInt cross = circumFixed(
-            (circumProjected(q) * r.y - circumProjected(r) * q.y) * 0.5f * 2.5980761f);
-        const CircumInt sine = circumDivide(cross, circumMul(length(q), length(r)));
-        if (!sine) return false;
-        rawRadius = circumDivide(length(p), 2 * sine);
+        radius = std::sqrt(magnitude.AsFloat());
     }
-    out.x.SetRaw((u - w) / 3);
-    out.y.SetRaw(w * 2 / 3);
-    radius.SetRaw(rawRadius);
+    out.y = PosY * 2 / 3;
+    out.x = (PosX - PosY) / 3;
     return true;
 }
 
-static bool CircumCircleRanged(const GameCore::PlotCoord& a,
-                               const GameCore::PlotCoord& b,
-                               const GameCore::PlotCoord& c,
+static bool CircumCircleRanged(const GameCore::PlotCoord& inputA,
+                               const GameCore::PlotCoord& inputB,
+                               const GameCore::PlotCoord& inputC,
                                GameCore::Map::FloatCoord& out,
                                GameCore::FixedPoint& radius) {
-    const GameCore::PlotCoord offset(std::min(a.x, std::min(b.x, c.x)),
-                                     std::min(a.y, std::min(b.y, c.y)));
-    const GameCore::PlotCoord adjustedA{a - offset};
-    const GameCore::PlotCoord adjustedB{b - offset};
-    const GameCore::PlotCoord adjustedC{c - offset};
-    if (!CircumCircleStd(adjustedA, adjustedB, adjustedC, out, radius)) return false;
-    out.x += GameCore::FixedPoint(offset.x);
-    out.y += GameCore::FixedPoint(offset.y);
+    int minX = inputA.x <= inputB.x ? inputA.x : inputB.x;
+    if (minX > inputC.x) minX = inputC.x;
+    int minY = inputA.y <= inputB.y ? inputA.y : inputB.y;
+    if (minY > inputC.y) minY = inputC.y;
+    const GameCore::PlotCoord a(inputA.x - minX, inputA.y - minY);
+    const GameCore::PlotCoord b(inputB.x - minX, inputB.y - minY);
+    const GameCore::PlotCoord c(inputC.x - minX, inputC.y - minY);
+    const float SQRT_3 = 1.5f;
+    GameCore::FixedPoint a11(GameCore::Map::HexMagnitudeSq(a));
+    GameCore::FixedPoint a12(GameCore::Map::HexMagnitudeSq(b));
+    GameCore::FixedPoint a13(GameCore::Map::HexMagnitudeSq(c));
+    GameCore::FixedPoint a21(a.y * SQRT_3);
+    GameCore::FixedPoint a22(b.y * SQRT_3);
+    GameCore::FixedPoint a23(c.y * SQRT_3);
+    GameCore::FixedPoint PosX =
+        (a11 * a22 - a11 * a23 + a12 * a23 - a12 * a21 + a13 * a21 - a13 * a22) * 0.5f;
+
+    GameCore::FixedPoint b11(a.x + a.y * 0.5f);
+    GameCore::FixedPoint b12(b.x + b.y * 0.5f);
+    GameCore::FixedPoint b13(c.x + c.y * 0.5f);
+    GameCore::FixedPoint b21(a11);
+    GameCore::FixedPoint b22(a12);
+    GameCore::FixedPoint b23(a13);
+    GameCore::FixedPoint PosY =
+        (b11 * b22 - b11 * b23 + b12 * b23 - b12 * b21 + b13 * b21 - b13 * b22) * 0.5f;
+
+    GameCore::FixedPoint c11(b11);
+    GameCore::FixedPoint c12(b12);
+    GameCore::FixedPoint c13(b13);
+    GameCore::FixedPoint c21(a21);
+    GameCore::FixedPoint c22(a22);
+    GameCore::FixedPoint c23(a23);
+    GameCore::FixedPoint A =
+        c11 * c22 - c11 * c23 + c12 * c23 - c12 * c21 + c13 * c21 - c13 * c22;
+    if (A == GameCore::FixedPoint(0.0f)) return false;
+    PosX /= A;
+    PosY /= A;
+
+    GameCore::FixedPoint c31(a11);
+    GameCore::FixedPoint c32(a12);
+    GameCore::FixedPoint c33(a13);
+    GameCore::FixedPoint B(
+        c11.AsFloat() * (c22 * c33 - c23 * c32).AsFloat() +
+        c12.AsFloat() * (c23 * c31 - c21 * c33).AsFloat() +
+        c13.AsFloat() * (c21 * c32 - c22 * c31).AsFloat());
+    GameCore::FixedPoint magnitude =
+        B / A + (PosX * PosX / 3.0f + PosY * PosY);
+    if (magnitude < GameCore::FixedPoint(0.0f)) {
+        const GameCore::PlotCoord sideA{b - a};
+        const GameCore::PlotCoord sideB{c - b};
+        const GameCore::PlotCoord sideC{a - c};
+        GameCore::FixedPoint magA(std::sqrt(GameCore::Map::HexMagnitudeSq(sideA)));
+        GameCore::FixedPoint magB(std::sqrt(GameCore::Map::HexMagnitudeSq(sideB)));
+        GameCore::FixedPoint magC(std::sqrt(GameCore::Map::HexMagnitudeSq(sideC)));
+        GameCore::FixedPoint bCrossC(
+            ((sideB.x + sideB.y * 0.5f) * sideC.y -
+             (sideC.x + sideC.y * 0.5f) * sideB.y) * 2.5980761f);
+        GameCore::FixedPoint sinA = bCrossC / (magB * magC);
+        if (sinA != GameCore::FixedPoint(0.0f))
+            radius = magA / (sinA * GameCore::FixedPoint(2));
+        else
+            return false;
+    } else {
+        radius = std::sqrt(magnitude.AsFloat());
+    }
+    out.y = PosY * 2 / 3;
+    out.x = (PosX - PosY) / 3;
+    out.x += GameCore::FixedPoint(minX);
+    out.y += GameCore::FixedPoint(minY);
     return true;
 }
-
 // Linux XP2 RVA 0x2cf0810
 int MapAnalysis::orientation(const GameCore::PlotCoord& a,
                              const GameCore::PlotCoord& b,
