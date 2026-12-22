@@ -31,6 +31,12 @@
 #include "TFGXInt2.inl"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include "CoreComponentContainerReader.hpp"
+#include "CoreComponentContainerWriter.hpp"
+#include "GameCore/Map/Area/Instance.hpp"
+#include "GameCore/Map/EdgeNeighborDir.hpp"
+#include "GameCore/Utilities/Functions.hpp"
+#include "String/Functions.hpp"
 
 // Linux XP2 RVA 0x2a44510
 void GameCore::Map::IInstance::RegisterComponents() {
@@ -56,6 +62,428 @@ int IInstance::GetMaxPlotDistance() const {
 // Linux XP2 RVA 0x2a459a0
 ::Data::TypedVariantManager * IInstance::GetPropertyValueManager() const {
     return Data::TypedVariantManager::GetDefault();
+}
+
+} // namespace GameCore::Map
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2a44360
+IInstance::IInstance(GameCore::Game::IInstance * pkParent) {
+    m_pkParent = pkParent;
+    m_kConstants = {0, 0, 0, 90, -90, static_cast<GameCore::MapSizeTypes>(-1), false, false};
+}
+
+// Linux XP2 RVA 0x2a443c0
+IInstance::~IInstance() {
+}
+
+// Linux XP2 RVA 0x2a44400
+uint IInstance::RegisterComponent(const char * pszComponentName, GameCore::Map::CreateComponentFunc kFunc) {
+    if (!pszComponentName) return static_cast<uint>(-1);
+
+    const uint uiComponentID = GameCore::Utilities::MakeHash(pszComponentName);
+    uint uiIndex = 0;
+    auto itr = m_kComponentRegistry.begin();
+    for (; itr != m_kComponentRegistry.end(); ++itr, ++uiIndex) {
+        if (itr->m_uiID == uiComponentID) break;
+    }
+
+    if (itr != m_kComponentRegistry.end()) {
+        itr->m_uiID = uiComponentID;
+        itr->m_szID = pszComponentName;
+        itr->m_kCreator = kFunc;
+        return uiIndex;
+    }
+
+    ComponentEntry kEntry;
+    kEntry.m_uiID = uiComponentID;
+    kEntry.m_szID = pszComponentName;
+    kEntry.m_kCreator = kFunc;
+    uiIndex = static_cast<uint>(m_kComponentRegistry.size());
+    m_kComponentRegistry.push_back(std::move(kEntry));
+    return uiIndex;
+}
+
+// Linux XP2 RVA 0x2a44520
+void IInstance::CreateComponents() {
+    for (const auto & entry : m_kComponentRegistry) {
+        AddComponent(entry.m_kCreator(this), entry.m_szID.c_str());
+    }
+}
+
+// Linux XP2 RVA 0x2a44590
+void IInstance::InitializeComponents() {
+    uint index = 0;
+    while (index < GetComponentCount()) {
+        auto * component = EditComponentByIndex(index);
+        component->Initialize(this);
+        ++index;
+    }
+}
+
+// Linux XP2 RVA 0x2a445e0
+void IInstance::UninitializeComponents() {
+    uint count = GetComponentCount();
+    while (count != 0) {
+        --count;
+        auto * component = EditComponentByIndex(count);
+        component->Uninitialize();
+    }
+}
+
+// Linux XP2 RVA 0x2a44630
+bool IInstance::ReadComponents(::Serialization::IStream & loadFrom) {
+    CoreComponentContainerReader<GameCore::Map::IInstance, 1u, 256u> reader(this);
+    return reader.ReadComponents(loadFrom);
+}
+
+// Linux XP2 RVA 0x2a44660
+bool IInstance::WriteComponents(::Serialization::OStream & saveTo) const {
+    CoreComponentContainerWriter<GameCore::Map::IInstance, 1u, 256u> writer(this);
+    return writer.WriteComponents(saveTo);
+}
+
+} // namespace GameCore::Map
+
+namespace Hex {
+
+template<class Visitor>
+void EnumerateNeighborhood(const HEXVec_i & center, unsigned radius, Visitor & visit) {
+    static const int aIndex[6] = {1, 2, 0, 4, 5, 3};
+    visit(center);
+    for (unsigned ring = 1; ring <= radius; ++ring) {
+        for (unsigned side = 0; side < 6; ++side) {
+            const auto & translation = HEXVec_i::TRANSLATIONS[side];
+            const HEXVec_i cornerOffset(translation.i * static_cast<int>(ring),
+                                        translation.j * static_cast<int>(ring));
+            const HEXVec_i corner(center.i + cornerOffset.i, center.j + cornerOffset.j,
+                                  center.k + cornerOffset.k);
+            visit(corner);
+            for (unsigned step = 1; step < ring; ++step) {
+                const auto & along = HEXVec_i::TRANSLATIONS[aIndex[side]];
+                const HEXVec_i offset(along.i * static_cast<int>(step), along.j * static_cast<int>(step));
+                const HEXVec_i point(corner.i + offset.i, corner.j + offset.j, corner.k + offset.k);
+                visit(point);
+            }
+        }
+    }
+}
+
+} // namespace Hex
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2a44760
+int IInstance::GetPlotLatitude(int iX, int iY) const {
+    int latitudePercent;
+    if (!IsWrapX() && IsWrapY()) {
+        latitudePercent = iX * 100 / GetGridWidth();
+    } else {
+        latitudePercent = iY * 100 / GetGridHeight();
+    }
+    return (GetTopLatitude() - GetBottomLatitude()) * latitudePercent / 100 + GetBottomLatitude();
+}
+
+// Linux XP2 RVA 0x2a447f0
+void IInstance::IterateNeighbors(int iX, int iY, uint iRange,
+                                 std::function<void (const GameCore::Map::Plot::Instance *)> FUNC) const {
+    const HEXVec_i center(GameCore::Map::Hexspace::PlotXToX(iX, iY), iY);
+    auto visit = [this, &FUNC](const HEXVec_i & hex) {
+        const GameCore::PlotCoord location(GameCore::Map::Hexspace::XToPlotX(hex.i, hex.j), hex.j);
+        const auto * plot = GetPlot(location);
+        if (plot) FUNC(plot);
+    };
+    ::Hex::EnumerateNeighborhood(center, iRange, visit);
+}
+
+// Linux XP2 RVA 0x2a449e0
+void IInstance::IterateNeighbors(const GameCore::PlotCoord & kLocation, uint iRange,
+                                 std::function<void (const GameCore::Map::Plot::Instance *)> FUNC) const {
+    IterateNeighbors(kLocation.x, kLocation.y, iRange, FUNC);
+}
+
+// Linux XP2 RVA 0x2a44a50
+void IInstance::IterateNeighbors(const GameCore::Map::Plot::Instance * pPlot, uint iRange,
+                                 std::function<void (const GameCore::Map::Plot::Instance *)> FUNC) const {
+    IterateNeighbors(pPlot->GetX(), pPlot->GetY(), iRange, FUNC);
+}
+
+} // namespace GameCore::Map
+
+namespace Hex {
+
+template<class Visitor>
+void EnumerateRing(const HEXVec_i & center, unsigned radius, Visitor & visit) {
+    static const int aIndex[6] = {1, 2, 0, 4, 5, 3};
+    if (!radius) {
+        visit(center);
+        return;
+    }
+    for (unsigned side = 0; side < 6; ++side) {
+        const auto & translation = HEXVec_i::TRANSLATIONS[side];
+        const HEXVec_i cornerOffset(translation.i * static_cast<int>(radius),
+                                    translation.j * static_cast<int>(radius));
+        const HEXVec_i corner(center.i + cornerOffset.i, center.j + cornerOffset.j,
+                              center.k + cornerOffset.k);
+        visit(corner);
+        for (unsigned step = 1; step < radius; ++step) {
+            const auto & along = HEXVec_i::TRANSLATIONS[aIndex[side]];
+            const HEXVec_i offset(along.i * static_cast<int>(step), along.j * static_cast<int>(step));
+            const HEXVec_i point(corner.i + offset.i, corner.j + offset.j, corner.k + offset.k);
+            visit(point);
+        }
+    }
+}
+
+template<class Visitor>
+void EnumerateRingClockwise(const HEXVec_i & center, unsigned radius, Visitor & visit) {
+    static const int aIndex[6] = {3, 5, 4, 0, 2, 1};
+    if (!radius) {
+        visit(center);
+        return;
+    }
+    for (unsigned side = 0; side < 6; ++side) {
+        const auto & translation = HEXVec_i::TRANSLATIONS_CLOCKWISE[side];
+        const HEXVec_i cornerOffset(translation.i * static_cast<int>(radius),
+                                    translation.j * static_cast<int>(radius));
+        const HEXVec_i corner(center.i + cornerOffset.i, center.j + cornerOffset.j,
+                              center.k + cornerOffset.k);
+        visit(corner);
+        for (unsigned step = 1; step < radius; ++step) {
+            const auto & along = HEXVec_i::TRANSLATIONS_CLOCKWISE[aIndex[side]];
+            const HEXVec_i offset(along.i * static_cast<int>(step), along.j * static_cast<int>(step));
+            const HEXVec_i point(corner.i + offset.i, corner.j + offset.j, corner.k + offset.k);
+            visit(point);
+        }
+    }
+}
+
+} // namespace Hex
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2a44ad0
+void IInstance::IterateRing(int iX, int iY, uint iRange,
+                            std::function<void (const GameCore::Map::Plot::Instance *)> FUNC) const {
+    const HEXVec_i center(GameCore::Map::Hexspace::PlotXToX(iX, iY), iY);
+    auto visit = [this, &FUNC](const HEXVec_i & hex) {
+        const GameCore::PlotCoord location(GameCore::Map::Hexspace::XToPlotX(hex.i, hex.j), hex.j);
+        const auto * plot = GetPlot(location);
+        if (plot) FUNC(plot);
+    };
+    ::Hex::EnumerateRing(center, iRange, visit);
+}
+
+// Linux XP2 RVA 0x2a44c90
+void IInstance::IterateRing(const GameCore::PlotCoord & kLocation, uint iRange,
+                            std::function<void (const GameCore::Map::Plot::Instance *)> FUNC) const {
+    IterateRing(kLocation.x, kLocation.y, iRange, FUNC);
+}
+
+// Linux XP2 RVA 0x2a44d00
+void IInstance::IterateRing(const GameCore::Map::Plot::Instance * pPlot, uint iRange,
+                            std::function<void (const GameCore::Map::Plot::Instance *)> FUNC) const {
+    IterateRing(pPlot->GetX(), pPlot->GetY(), iRange, FUNC);
+}
+
+// Linux XP2 RVA 0x2a44d80
+void IInstance::IterateRingClockwise(int iX, int iY, uint iRange,
+                                     std::function<void (const GameCore::Map::Plot::Instance *)> FUNC) const {
+    const HEXVec_i center(GameCore::Map::Hexspace::PlotXToX(iX, iY), iY);
+    auto visit = [this, &FUNC](const HEXVec_i & hex) {
+        const GameCore::PlotCoord location(GameCore::Map::Hexspace::XToPlotX(hex.i, hex.j), hex.j);
+        const auto * plot = GetPlot(location);
+        if (plot) FUNC(plot);
+    };
+    ::Hex::EnumerateRingClockwise(center, iRange, visit);
+}
+
+// Linux XP2 RVA 0x2a44f40
+void IInstance::IterateRingClockwise(const GameCore::PlotCoord & kLocation, uint iRange,
+                                     std::function<void (const GameCore::Map::Plot::Instance *)> FUNC) const {
+    IterateRingClockwise(kLocation.x, kLocation.y, iRange, FUNC);
+}
+
+// Linux XP2 RVA 0x2a44fb0
+void IInstance::IterateRingClockwise(const GameCore::Map::Plot::Instance * pPlot, uint iRange,
+                                     std::function<void (const GameCore::Map::Plot::Instance *)> FUNC) const {
+    IterateRingClockwise(pPlot->GetX(), pPlot->GetY(), iRange, FUNC);
+}
+
+// Linux XP2 RVA 0x2a45030
+void IInstance::IterateEdgeNeighbors(const GameCore::PlotCoord & kLocation, GameCore::DirectionTypes eEdge,
+                                     std::function<void (const GameCore::Map::Plot::Instance *, GameCore::DirectionTypes,
+                                                         GameCore::Map::EdgeNeighborDir)> FUNC) const {
+    const auto * plot = GetPlot(kLocation);
+    if (plot) IterateEdgeNeighbors(plot, eEdge, FUNC);
+}
+
+// Linux XP2 RVA 0x2a450a0
+void IInstance::IterateEdgeNeighbors(const GameCore::Map::Plot::Instance * pPlot, GameCore::DirectionTypes eEdge,
+                                     std::function<void (const GameCore::Map::Plot::Instance *, GameCore::DirectionTypes,
+                                                         GameCore::Map::EdgeNeighborDir)> FUNC) const {
+    const auto location = pPlot->GetLocation();
+    switch (eEdge) {
+    case GameCore::DirectionTypes::DIRECTION_WEST: {
+        const auto * other = GetAdjacentPlot(location, GameCore::DirectionTypes::DIRECTION_WEST);
+        if (other) IterateEdgeNeighbors(other, GameCore::DirectionTypes::DIRECTION_EAST, FUNC);
+        return;
+    }
+    case GameCore::DirectionTypes::DIRECTION_NORTHWEST: {
+        const auto * other = GetAdjacentPlot(location, GameCore::DirectionTypes::DIRECTION_NORTHWEST);
+        if (other) IterateEdgeNeighbors(other, GameCore::DirectionTypes::DIRECTION_SOUTHEAST, FUNC);
+        return;
+    }
+    case GameCore::DirectionTypes::DIRECTION_NORTHEAST: {
+        const auto * other = GetAdjacentPlot(location, GameCore::DirectionTypes::DIRECTION_NORTHEAST);
+        if (other) IterateEdgeNeighbors(other, GameCore::DirectionTypes::DIRECTION_SOUTHWEST, FUNC);
+        return;
+    }
+    case GameCore::DirectionTypes::DIRECTION_EAST: {
+        const auto * east = GetAdjacentPlot(location, GameCore::DirectionTypes::DIRECTION_EAST);
+        const auto * northeast = GetAdjacentPlot(location, GameCore::DirectionTypes::DIRECTION_NORTHEAST);
+        if (northeast) FUNC(northeast, GameCore::DirectionTypes::DIRECTION_SOUTHEAST, GameCore::Map::EdgeNeighborDir::NORTHEAST);
+        if (east) FUNC(east, GameCore::DirectionTypes::DIRECTION_SOUTHWEST, GameCore::Map::EdgeNeighborDir::SOUTHEAST);
+        FUNC(pPlot, GameCore::DirectionTypes::DIRECTION_SOUTHEAST, GameCore::Map::EdgeNeighborDir::SOUTHWEST);
+        if (northeast) FUNC(northeast, GameCore::DirectionTypes::DIRECTION_SOUTHWEST, GameCore::Map::EdgeNeighborDir::NORTHWEST);
+        break;
+    }
+    case GameCore::DirectionTypes::DIRECTION_SOUTHEAST: {
+        const auto * east = GetAdjacentPlot(location, GameCore::DirectionTypes::DIRECTION_EAST);
+        const auto * southwest = GetAdjacentPlot(location, GameCore::DirectionTypes::DIRECTION_SOUTHWEST);
+        FUNC(pPlot, GameCore::DirectionTypes::DIRECTION_EAST, GameCore::Map::EdgeNeighborDir::NORTH);
+        if (east) FUNC(east, GameCore::DirectionTypes::DIRECTION_SOUTHWEST, GameCore::Map::EdgeNeighborDir::EAST);
+        if (southwest) FUNC(southwest, GameCore::DirectionTypes::DIRECTION_EAST, GameCore::Map::EdgeNeighborDir::SOUTH);
+        FUNC(pPlot, GameCore::DirectionTypes::DIRECTION_SOUTHWEST, GameCore::Map::EdgeNeighborDir::WEST);
+        break;
+    }
+    case GameCore::DirectionTypes::DIRECTION_SOUTHWEST: {
+        const auto * west = GetAdjacentPlot(location, GameCore::DirectionTypes::DIRECTION_WEST);
+        const auto * southwest = GetAdjacentPlot(location, GameCore::DirectionTypes::DIRECTION_SOUTHWEST);
+        if (west) FUNC(west, GameCore::DirectionTypes::DIRECTION_EAST, GameCore::Map::EdgeNeighborDir::NORTH);
+        FUNC(pPlot, GameCore::DirectionTypes::DIRECTION_SOUTHEAST, GameCore::Map::EdgeNeighborDir::EAST);
+        if (southwest) FUNC(southwest, GameCore::DirectionTypes::DIRECTION_EAST, GameCore::Map::EdgeNeighborDir::SOUTH);
+        if (west) FUNC(west, GameCore::DirectionTypes::DIRECTION_SOUTHEAST, GameCore::Map::EdgeNeighborDir::WEST);
+        break;
+    }
+    default:
+        return;
+    }
+}
+
+// Linux XP2 RVA 0x2a453a0
+void IInstance::IterateEdgeEndpoints(const GameCore::PlotCoord & kLocation, GameCore::DirectionTypes eEdge,
+                                     std::function<void (const GameCore::Map::Plot::Instance *,
+                                                         GameCore::Map::EdgeNeighborDir)> FUNC) const {
+    switch (eEdge) {
+    case GameCore::DirectionTypes::DIRECTION_WEST: {
+        const auto * other = GetAdjacentPlot(kLocation, GameCore::DirectionTypes::DIRECTION_WEST);
+        if (other) IterateEdgeEndpoints(other->GetLocation(), GameCore::DirectionTypes::DIRECTION_EAST, FUNC);
+        return;
+    }
+    case GameCore::DirectionTypes::DIRECTION_NORTHWEST: {
+        const auto * other = GetAdjacentPlot(kLocation, GameCore::DirectionTypes::DIRECTION_NORTHWEST);
+        if (other) IterateEdgeEndpoints(other->GetLocation(), GameCore::DirectionTypes::DIRECTION_SOUTHEAST, FUNC);
+        return;
+    }
+    case GameCore::DirectionTypes::DIRECTION_NORTHEAST: {
+        const auto * other = GetAdjacentPlot(kLocation, GameCore::DirectionTypes::DIRECTION_NORTHEAST);
+        if (other) IterateEdgeEndpoints(other->GetLocation(), GameCore::DirectionTypes::DIRECTION_SOUTHWEST, FUNC);
+        return;
+    }
+    case GameCore::DirectionTypes::DIRECTION_EAST: {
+        const auto * firstPlot = GetAdjacentPlot(kLocation, GameCore::DirectionTypes::DIRECTION_NORTHEAST);
+        if (firstPlot) FUNC(firstPlot, GameCore::Map::EdgeNeighborDir::NORTH);
+        const auto * secondPlot = GetAdjacentPlot(kLocation, GameCore::DirectionTypes::DIRECTION_SOUTHEAST);
+        if (secondPlot) FUNC(secondPlot, GameCore::Map::EdgeNeighborDir::SOUTH);
+        break;
+    }
+    case GameCore::DirectionTypes::DIRECTION_SOUTHEAST: {
+        const auto * firstPlot = GetAdjacentPlot(kLocation, GameCore::DirectionTypes::DIRECTION_EAST);
+        if (firstPlot) FUNC(firstPlot, GameCore::Map::EdgeNeighborDir::NORTHEAST);
+        const auto * secondPlot = GetAdjacentPlot(kLocation, GameCore::DirectionTypes::DIRECTION_SOUTHWEST);
+        if (secondPlot) FUNC(secondPlot, GameCore::Map::EdgeNeighborDir::SOUTHWEST);
+        break;
+    }
+    case GameCore::DirectionTypes::DIRECTION_SOUTHWEST: {
+        const auto * firstPlot = GetAdjacentPlot(kLocation, GameCore::DirectionTypes::DIRECTION_SOUTHEAST);
+        if (firstPlot) FUNC(firstPlot, GameCore::Map::EdgeNeighborDir::SOUTHEAST);
+        const auto * secondPlot = GetAdjacentPlot(kLocation, GameCore::DirectionTypes::DIRECTION_WEST);
+        if (secondPlot) FUNC(secondPlot, GameCore::Map::EdgeNeighborDir::NORTHWEST);
+        break;
+    }
+    default:
+        return;
+    }
+}
+
+// Linux XP2 RVA 0x2a455f0
+void IInstance::IterateEdgeEndpoints(const GameCore::Map::Plot::Instance * pPlot, GameCore::DirectionTypes eEdge,
+                                     std::function<void (const GameCore::Map::Plot::Instance *,
+                                                         GameCore::Map::EdgeNeighborDir)> FUNC) const {
+    if (pPlot) IterateEdgeEndpoints(pPlot->GetLocation(), eEdge, FUNC);
+}
+
+// Linux XP2 RVA 0x2a45670
+bool IInstance::FindWater(GameCore::Map::Plot::Instance * pPlot, int iRange, bool bFreshWater) const {
+    const int first = -iRange;
+    if (bFreshWater) {
+        if (first > iRange) return false;
+        for (int dx = first; dx <= iRange; ++dx) {
+            for (int dy = first; dy <= iRange; ++dy) {
+                const auto * plot = GetPlotFromDeltaWithRangeCheck(pPlot->GetLocation(), dx, dy, iRange);
+                if (plot && plot->IsFreshWater() && !plot->IsNaturalWonder()) return true;
+            }
+        }
+    } else {
+        if (first > iRange) return false;
+        for (int dx = first; dx <= iRange; ++dx) {
+            for (int dy = first; dy <= iRange; ++dy) {
+                const auto * plot = GetPlotFromDeltaWithRangeCheck(pPlot->GetLocation(), dx, dy, iRange);
+                if (plot && plot->IsWater()) return true;
+            }
+        }
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2a457a0
+bool IInstance::FindSecondContinent(GameCore::Map::Plot::Instance * pPlot, int iRange) const {
+    const auto continent = pPlot->GetContinentType();
+    if (pPlot->IsWater() || continent == GameCore::ContinentTypes::NO_CONTINENT) return false;
+    const int first = -iRange;
+    if (first > iRange) return false;
+    for (int dx = first; dx <= iRange; ++dx) {
+        for (int dy = first; dy <= iRange; ++dy) {
+            const auto * plot = GetPlotFromDeltaWithRangeCheck(pPlot->GetLocation(), dx, dy, iRange);
+            if (plot && !plot->IsWater() && plot->GetContinentType() != continent) return true;
+        }
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2a45890
+bool IInstance::AreSameArea(const GameCore::PlotCoord & coord1, const GameCore::PlotCoord & coord2) const {
+    const auto * first = GetPlot(coord1);
+    const auto * second = GetPlot(coord2);
+    const auto * firstArea = first->GetArea();
+    const auto * secondArea = second->GetArea();
+    return firstArea->GetID() == secondArea->GetID();
+}
+
+// Linux XP2 RVA 0x2a458f0
+bool IInstance::IsNearContinent(const GameCore::Map::Plot::Instance * pkPlot,
+                                GameCore::ContinentTypes eContinent, int iRange) const {
+    const int first = -iRange;
+    if (first > iRange) return false;
+    for (int dx = first; dx <= iRange; ++dx) {
+        for (int dy = first; dy <= iRange; ++dy) {
+            const auto * plot = GetPlotFromDeltaWithRangeCheck(pkPlot->GetLocation(), dx, dy, iRange);
+            if (plot && plot->GetContinentType() == eContinent) return true;
+        }
+    }
+    return false;
 }
 
 } // namespace GameCore::Map
