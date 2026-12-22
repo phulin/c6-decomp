@@ -1,6 +1,8 @@
 #include "FixedPointT.inl"
 #include "GameCore/City/CManager.hpp"
 #include "GameCore/City/Instance.hpp"
+#include "GameCore/City/Manager.hpp"
+#include "GameCore/Configuration/Game/Instance.hpp"
 #include "GameCore/Map/CityContainer.hpp"
 #include "GameCore/Map/Plot/CityAttributes.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
@@ -801,6 +803,160 @@ bool Manager::GenerateAirCombatResults(Results* pkCombatResults, bool bUseAverag
         return true;
     default: return false;
     }
+}
+
+// Linux XP2 RVA 0x28d9280
+void Manager::ResolveRangedUnitVsDistrictCombat(const Results& kResults, uint uiParentEventID) {
+    Unit::Instance* pkAttacker = kResults.GetUnit(CombatMemberTypes::MEMBER_ATTACKER);
+    District::Instance* pkDefender = kResults.GetDistrict(CombatMemberTypes::MEMBER_DEFENDER);
+    const Map::Plot::Instance* pkTargetPlot = Context::Globals::GetMap()->GetPlot(kResults.GetLocation());
+    if (pkDefender && !pkTargetPlot)
+        pkTargetPlot = Context::Globals::GetMap()->GetPlot(pkDefender->GetLocation());
+    if (!pkAttacker || !pkDefender || !pkTargetPlot) return;
+
+    const uint uiEventID = uiParentEventID;
+    const int iDamageToDistrict = kResults.GetDamageTo(CombatMemberTypes::MEMBER_DEFENDER);
+    const int iDamageToDistrictDefenses = kResults.GetDefenseDamageTo(CombatMemberTypes::MEMBER_DEFENDER);
+    const int iDamageToAttacker = kResults.GetDamageTo(CombatMemberTypes::MEMBER_ATTACKER);
+    const DefenseTypes eDefenseType = kResults.GetDefenseType();
+    (void)iDamageToAttacker;
+    (void)eDefenseType;
+
+    Localization::String szString;
+    if (iDamageToDistrictDefenses > 0 &&
+        pkDefender->GetCity()->GetCombat().GetOuterDefenseHitPoints() > 0) {
+        City::Manager::ChangeDamage(pkDefender, iDamageToDistrictDefenses,
+            DefenseTypes::DISTRICT_DEFENSE_OUTER, pkAttacker->GetOwner());
+        City::Manager::ChangeDamage(pkDefender, iDamageToDistrict,
+            DefenseTypes::DISTRICT_DEFENSE_GARRISON, pkAttacker->GetOwner());
+
+        {
+            const Localization::String szLookup = Localization::Lookup("LOC_COMBAT_YOUR_UNIT_ATTACKED_ENEMY_DISTRICT_DEFENSES");
+            szString = szLookup;
+        }
+        szString << Unit::CManager::GetTypeName(pkAttacker)
+            << City::CManager::GetTypeName(pkDefender)
+            << iDamageToDistrict << iDamageToDistrictDefenses;
+        Reporting::Status::Send(uiEventID, pkAttacker->GetOwner(), szString);
+
+        {
+            const Localization::String szLookup = Localization::Lookup("LOC_COMBAT_YOUR_DISTRICT_DEFENSE_WAS_ATTACKED_BY_ENEMY");
+            szString = szLookup;
+        }
+        szString << City::CManager::GetTypeName(pkDefender)
+            << Unit::CManager::GetTypeName(pkAttacker)
+            << iDamageToDistrict << iDamageToDistrictDefenses;
+        Reporting::Status::Send(uiEventID, pkDefender->GetOwner(), szString);
+    } else {
+        City::Manager::ChangeDamage(pkDefender, iDamageToDistrict,
+            DefenseTypes::DISTRICT_DEFENSE_GARRISON, pkAttacker->GetOwner());
+
+        {
+            const Localization::String szLookup = Localization::Lookup("LOC_COMBAT_YOUR_UNIT_ATTACKED_ENEMY_DISTRICT");
+            szString = szLookup;
+        }
+        szString << Unit::CManager::GetTypeName(pkAttacker)
+            << City::CManager::GetTypeName(pkDefender) << iDamageToDistrict;
+        Reporting::Status::Send(uiEventID, pkAttacker->GetOwner(), szString);
+
+        {
+            const Localization::String szLookup = Localization::Lookup("LOC_COMBAT_YOUR_DISTRICT_WAS_ATTACKED_BY_ENEMY");
+            szString = szLookup;
+        }
+        szString << City::CManager::GetTypeName(pkDefender)
+            << Unit::CManager::GetTypeName(pkAttacker) << iDamageToDistrict;
+        Reporting::Status::Send(uiEventID, pkDefender->GetOwner(), szString);
+    }
+
+    pkAttacker->EditExperience().ChangeExperience(
+        kResults.GetExperience(CombatMemberTypes::MEMBER_ATTACKER));
+    AwardJointWarExperience(pkAttacker->GetOwner(), pkDefender->GetOwner(),
+        kResults.GetLocation(), kResults.GetExperience(CombatMemberTypes::MEMBER_ATTACKER));
+    Unit::Operations::Manager::Edit().Clear(pkAttacker);
+    pkAttacker->SetEligibleToHeal(pkAttacker->GetHealthModifiers().CanHealAfterAction());
+}
+
+// Linux XP2 RVA 0x28d96d0
+void Manager::ResolveRangedDistrictVsUnitCombat(const Results& kResults, uint uiParentEventID) {
+    District::Instance* pkAttacker = kResults.GetDistrict(CombatMemberTypes::MEMBER_ATTACKER);
+    Unit::Instance* pkDefender = kResults.GetUnit(CombatMemberTypes::MEMBER_DEFENDER);
+    const Map::Plot::Instance* pkTargetPlot = Context::Globals::GetMap()->GetPlot(kResults.GetLocation());
+    if (pkDefender && !pkTargetPlot)
+        pkTargetPlot = Context::Globals::GetMap()->GetPlot(pkDefender->GetLocation());
+    if (!pkAttacker || !pkDefender || !pkTargetPlot) return;
+
+    pkAttacker->ChangeRemainingAttackCount(-1);
+    const int iDamageToDefender = kResults.GetDamageTo(CombatMemberTypes::MEMBER_DEFENDER);
+    const int iDamageToAttacker = kResults.GetDamageTo(CombatMemberTypes::MEMBER_ATTACKER);
+    Unit::Manager::Edit().ChangeDamage(pkDefender, iDamageToDefender, pkAttacker->GetOwner());
+    pkDefender->EditExperience().ChangeExperience(kResults.GetExperience(CombatMemberTypes::MEMBER_DEFENDER));
+    const PlayerTypes eDefenderOwner = pkDefender->GetOwner();
+    const PlayerTypes eAttackerOwner = pkAttacker->GetOwner();
+    AwardJointWarExperience(eDefenderOwner, eAttackerOwner, kResults.GetLocation(),
+        kResults.GetExperience(CombatMemberTypes::MEMBER_DEFENDER));
+
+    if (pkDefender->IsDead()) {
+        const RelicSource eRelicSource = pkDefender->GetReligion().IsRelicUponDeath();
+        if (eRelicSource == RelicSource::RELIC_SOURCE_GOVERNOR)
+            Context::Globals::EditPlayer(eDefenderOwner).EditReligion().CreateRelic(
+                pkDefender->GetLocation(), eRelicSource);
+        const uint uiEventID = Reporting::Event::Send(Reporting::Event::Type(0x754cbd1bu),
+            pkDefender->GetComponentID(), pkAttacker->GetComponentID());
+        Localization::String szString;
+        {
+            const Localization::String szLookup = Localization::Lookup("LOC_COMBAT_YOUR_DISTRICT_DESTROYED_ENEMY");
+            szString = szLookup;
+        }
+        szString << City::CManager::GetName(pkAttacker->GetCity());
+        szString << Unit::CManager::GetTypeName(pkDefender);
+        szString << iDamageToAttacker;
+        Reporting::Status::Send(uiEventID, eAttackerOwner, szString);
+
+        {
+            const Localization::String szLookup = Localization::Lookup("LOC_COMBAT_YOUR_UNIT_DIED_DEFENDING");
+            szString = szLookup;
+        }
+        szString << Unit::CManager::GetOwnerCivilizationAdjective(pkDefender);
+        szString << Unit::CManager::GetTypeName(pkDefender);
+        szString << City::CManager::GetOwnerCivilizationAdjective(pkAttacker);
+        szString << City::CManager::GetTypeName(pkAttacker);
+        szString << iDamageToAttacker;
+        Reporting::Status::Send(uiEventID, eDefenderOwner, szString);
+        SendUnitDeathNotification(pkDefender, nullptr, kResults.GetLocation(), szString);
+    } else {
+        Localization::String szString;
+        {
+            const Localization::String szLookup = Localization::Lookup("LOC_COMBAT_YOUR_DISTRICT_BOMBARDED_ENEMY");
+            szString = szLookup;
+        }
+        szString << City::CManager::GetName(pkAttacker->GetCity());
+        szString << Unit::CManager::GetTypeName(pkDefender);
+        szString << iDamageToDefender;
+        Reporting::Status::Send(uiParentEventID, eAttackerOwner, szString);
+
+        {
+            const Localization::String szLookup = Localization::Lookup("LOC_COMBAT_YOUR_UNIT_WAS_BOMBARDED_BY_ENEMY_DISTRICT");
+            szString = szLookup;
+        }
+        szString << Unit::CManager::GetTypeName(pkDefender);
+        szString << City::CManager::GetTypeName(pkAttacker);
+        szString << iDamageToDefender;
+        Reporting::Status::Send(uiParentEventID, eDefenderOwner, szString);
+
+        if (Context::Globals::GetConfiguration()->IsAnyMultiplayer()) {
+            Localization::String szMessage = Localization::Lookup("LOC_NOTIFICATION_UNIT_ATTACKED_MESSAGE");
+            Localization::String szSummary = Localization::Lookup("LOC_NOTIFICATION_UNIT_ATTACKED_SUMMARY");
+            szSummary << Unit::CManager::GetTypeName(pkDefender);
+            szSummary << Context::Globals::GetPlayer(eAttackerOwner).GetCivilizationDescription();
+            Reporting::Notification::Send(eDefenderOwner,
+                Reporting::Notification::Type(0x1ed7d191u), pkDefender->GetLocation(),
+                szMessage, szSummary);
+        }
+    }
+
+    Unit::Operations::Manager::Edit().Clear(pkDefender);
+    Reporting::Event::Send(Reporting::Event::Type(0x47261a7du, 0x599feed4u),
+        pkAttacker->GetComponentID());
 }
 
 // Linux XP2 RVA 0x28d55f0
