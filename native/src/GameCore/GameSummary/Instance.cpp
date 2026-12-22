@@ -1,4 +1,6 @@
 #include "GameCore/GameSummary/Instance.hpp"
+#include "GameCore/GameSummary/Repository.inl"
+#include "GameCore/Shared/GameSummaryRepository.inl"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Combat/Results.hpp"
 #include "GameCore/District/Instance.hpp"
@@ -9,17 +11,6 @@
 #include "GameCore/Message/Handle.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Unit/Instance.hpp"
-
-namespace {
-
-template<class Repository, class CollectionType>
-CollectionType CollectionTypeOf(
-    bool (Repository::*)(uint, std::string, std::string, bool, CollectionType));
-
-using SummaryCollectionType = decltype(CollectionTypeOf(
-    &GameCore::Shared::GameSummaryRepository::UpdateDataSetDisplayInfo));
-
-} // namespace
 
 namespace GameCore::GameSummary {
 
@@ -52,133 +43,134 @@ namespace GameCore::GameSummary {
 
 // Linux XP2 RVA 0x2a1f6b0
 void Instance::InternalUpdateDataSetReferences(bool bFullCreate) {
+    using CollectionType = Shared::GameSummaryRepository::CollectionType;
     using DataSetMapType = std::map<unsigned long,
         std::tuple<DataSetType *, std::string, std::string, std::string, bool,
-                   SummaryCollectionType>>;
+                   CollectionType>>;
     std::MSVC2012::hash<std::string> hasher;
 
-    m_CultureDataSet = 0xffffffffu;
-    m_TotalGoldDataSet = 0xffffffffu;
-    m_TotalCitiesBuiltDataSet = 0xffffffffu;
-    m_TotalDistrictsBuiltDataSet = 0xffffffffu;
-    m_TotalWondersBuiltDataSet = 0xffffffffu;
-    m_TotalBuildingsBuiltDataSet = 0xffffffffu;
-    m_TotalCitiesCapturedDataSet = 0xffffffffu;
-    m_TotalCitiesLostDataSet = 0xffffffffu;
-    m_TotalCitiesDestroyedDataSet = 0xffffffffu;
-    m_TotalWarsDeclaredDataSet = 0xffffffffu;
-    m_TotalWarsAgainstPlayerDataSet = 0xffffffffu;
-    m_TotalWarsWonDataSet = 0xffffffffu;
-    m_TotalCombatsDataSet = 0xffffffffu;
-    m_TotalUnitsDestroyedDataSet = 0xffffffffu;
-    m_TotalPlayerUnitsDestroyedDataSet = 0xffffffffu;
-    m_TotalReligionsFoundedDataSet = 0xffffffffu;
-    m_TotalPantheonsFoundedDataSet = 0xffffffffu;
-    m_GreatPeopleEarnedDataSet = 0xffffffffu;
-    m_ScorePerTurnDataSet = 0xffffffffu;
-    m_SciencePerTurnDataSet = 0xffffffffu;
-    m_FaithPerTurnDataSet = 0xffffffffu;
-    m_EraScorePerTurnDataSet = 0xffffffffu;
-    m_TotalGovernorsDataSet = 0xffffffffu;
-    m_TotalGovernorTitlesDataSet = 0xffffffffu;
+    m_CultureDataSet = Shared::GameSummaryRepository::InvalidDataSet;
+    m_TotalGoldDataSet = Shared::GameSummaryRepository::InvalidDataSet;
+    m_TotalCitiesBuiltDataSet = Shared::GameSummaryRepository::InvalidDataSet;
+    m_TotalDistrictsBuiltDataSet = Shared::GameSummaryRepository::InvalidDataSet;
+    m_TotalWondersBuiltDataSet = Shared::GameSummaryRepository::InvalidDataSet;
+    m_TotalBuildingsBuiltDataSet = Shared::GameSummaryRepository::InvalidDataSet;
+    m_TotalCitiesCapturedDataSet = Shared::GameSummaryRepository::InvalidDataSet;
+    m_TotalCitiesLostDataSet = Shared::GameSummaryRepository::InvalidDataSet;
+    m_TotalCitiesDestroyedDataSet = Shared::GameSummaryRepository::InvalidDataSet;
+    m_TotalWarsDeclaredDataSet = Shared::GameSummaryRepository::InvalidDataSet;
+    m_TotalWarsAgainstPlayerDataSet = Shared::GameSummaryRepository::InvalidDataSet;
+    m_TotalWarsWonDataSet = Shared::GameSummaryRepository::InvalidDataSet;
+    m_TotalCombatsDataSet = Shared::GameSummaryRepository::InvalidDataSet;
+    m_TotalUnitsDestroyedDataSet = Shared::GameSummaryRepository::InvalidDataSet;
+    m_TotalPlayerUnitsDestroyedDataSet = Shared::GameSummaryRepository::InvalidDataSet;
+    m_TotalReligionsFoundedDataSet = Shared::GameSummaryRepository::InvalidDataSet;
+    m_TotalPantheonsFoundedDataSet = Shared::GameSummaryRepository::InvalidDataSet;
+    m_GreatPeopleEarnedDataSet = Shared::GameSummaryRepository::InvalidDataSet;
+    m_ScorePerTurnDataSet = Shared::GameSummaryRepository::InvalidDataSet;
+    m_SciencePerTurnDataSet = Shared::GameSummaryRepository::InvalidDataSet;
+    m_FaithPerTurnDataSet = Shared::GameSummaryRepository::InvalidDataSet;
+    m_EraScorePerTurnDataSet = Shared::GameSummaryRepository::InvalidDataSet;
+    m_TotalGovernorsDataSet = Shared::GameSummaryRepository::InvalidDataSet;
+    m_TotalGovernorTitlesDataSet = Shared::GameSummaryRepository::InvalidDataSet;
 
     DataSetMapType memberMap = {
         {std::piecewise_construct, std::forward_as_tuple(hasher("REPLAYDATASET_CULTURE")),
          std::forward_as_tuple(&m_CultureDataSet, "REPLAYDATASET_CULTURE",
              "LOC_HOF_GRAPH_PLAYER_CULTURE", "", true,
-             static_cast<SummaryCollectionType>(1))},
+             CollectionType::DATA_TOTAL)},
         {std::piecewise_construct, std::forward_as_tuple(hasher("REPLAYDATASET_TOTALGOLD")),
          std::forward_as_tuple(&m_TotalGoldDataSet, "REPLAYDATASET_TOTALGOLD",
              "LOC_HOF_GRAPH_PLAYER_GOLD", "", true,
-             static_cast<SummaryCollectionType>(1))},
+             CollectionType::DATA_TOTAL)},
         {std::piecewise_construct, std::forward_as_tuple(hasher("REPLAYDATASET_TOTALCITIESBUILT")),
          std::forward_as_tuple(&m_TotalCitiesBuiltDataSet, "REPLAYDATASET_TOTALCITIESBUILT",
              "LOC_HOF_GRAPH_PLAYER_CITIES_FOUNDED", "", true,
-             static_cast<SummaryCollectionType>(2))},
+             CollectionType::DATA_DELTA)},
         {std::piecewise_construct, std::forward_as_tuple(hasher("REPLAYDATASET_TOTALDISTRICTSBUILT")),
          std::forward_as_tuple(&m_TotalDistrictsBuiltDataSet, "REPLAYDATASET_TOTALDISTRICTSBUILT",
              "LOC_HOF_GRAPH_PLAYER_DISTRICTS", "", true,
-             static_cast<SummaryCollectionType>(2))},
+             CollectionType::DATA_DELTA)},
         {std::piecewise_construct, std::forward_as_tuple(hasher("REPLAYDATASET_TOTALWONDERSBUILT")),
          std::forward_as_tuple(&m_TotalWondersBuiltDataSet, "REPLAYDATASET_TOTALWONDERSBUILT",
              "LOC_HOF_GRAPH_PLAYER_WONDERS", "", true,
-             static_cast<SummaryCollectionType>(2))},
+             CollectionType::DATA_DELTA)},
         {std::piecewise_construct, std::forward_as_tuple(hasher("REPLAYDATASET_TOTALBUILDINGSBUILT")),
          std::forward_as_tuple(&m_TotalBuildingsBuiltDataSet, "REPLAYDATASET_TOTALBUILDINGSBUILT",
              "LOC_HOF_GRAPH_PLAYER_BUILDINGS", "", true,
-             static_cast<SummaryCollectionType>(2))},
+             CollectionType::DATA_DELTA)},
         {std::piecewise_construct, std::forward_as_tuple(hasher("REPLAYDATASET_TOTALCITIESCAPTURED")),
          std::forward_as_tuple(&m_TotalCitiesCapturedDataSet, "REPLAYDATASET_TOTALCITIESCAPTURED",
              "LOC_HOF_GRAPH_PLAYER_CITIES_CAPTURED", "", true,
-             static_cast<SummaryCollectionType>(2))},
+             CollectionType::DATA_DELTA)},
         {std::piecewise_construct, std::forward_as_tuple(hasher("REPLAYDATASET_TOTALCITIESLOST")),
          std::forward_as_tuple(&m_TotalCitiesLostDataSet, "REPLAYDATASET_TOTALCITIESLOST",
              "LOC_HOF_GRAPH_PLAYER_CITIES_LOST", "", true,
-             static_cast<SummaryCollectionType>(2))},
+             CollectionType::DATA_DELTA)},
         {std::piecewise_construct, std::forward_as_tuple(hasher("REPLAYDATASET_TOTALCITIESDESTROYED")),
          std::forward_as_tuple(&m_TotalCitiesDestroyedDataSet, "REPLAYDATASET_TOTALCITIESDESTROYED",
              "LOC_REPLAYDATASET_TOTALCITIESDESTROYED_NAME", "", true,
-             static_cast<SummaryCollectionType>(2))},
+             CollectionType::DATA_DELTA)},
         {std::piecewise_construct, std::forward_as_tuple(hasher("REPLAYDATASET_TOTALWARSDECLARED")),
          std::forward_as_tuple(&m_TotalWarsDeclaredDataSet, "REPLAYDATASET_TOTALWARSDECLARED",
              "LOC_HOF_GRAPH_PLAYER_WARS_DECLARED", "", true,
-             static_cast<SummaryCollectionType>(2))},
+             CollectionType::DATA_DELTA)},
         {std::piecewise_construct, std::forward_as_tuple(hasher("REPLAYDATASET_TOTALWARSAGAINSTPLAYER")),
          std::forward_as_tuple(&m_TotalWarsAgainstPlayerDataSet, "REPLAYDATASET_TOTALWARSAGAINSTPLAYER",
              "LOC_HOF_GRAPH_PLAYER_WARS_RECEIVED", "", true,
-             static_cast<SummaryCollectionType>(2))},
+             CollectionType::DATA_DELTA)},
         {std::piecewise_construct, std::forward_as_tuple(hasher("REPLAYDATASET_TOTALWARSWON")),
          std::forward_as_tuple(&m_TotalWarsWonDataSet, "REPLAYDATASET_TOTALWARSWON",
              "LOC_REPLAYDATASET_TOTALWARSWON_NAME", "", false,
-             static_cast<SummaryCollectionType>(2))},
+             CollectionType::DATA_DELTA)},
         {std::piecewise_construct, std::forward_as_tuple(hasher("REPLAYDATASET_TOTALCOMBATS")),
          std::forward_as_tuple(&m_TotalCombatsDataSet, "REPLAYDATASET_TOTALCOMBATS",
              "LOC_HOF_GRAPH_PLAYER_COMBATS", "", true,
-             static_cast<SummaryCollectionType>(2))},
+             CollectionType::DATA_DELTA)},
         {std::piecewise_construct, std::forward_as_tuple(hasher("REPLAYDATASET_TOTALUNITSDESTROYED")),
          std::forward_as_tuple(&m_TotalUnitsDestroyedDataSet, "REPLAYDATASET_TOTALUNITSDESTROYED",
              "LOC_HOF_GRAPH_PLAYER_UNITS_KILLED", "", true,
-             static_cast<SummaryCollectionType>(2))},
+             CollectionType::DATA_DELTA)},
         {std::piecewise_construct, std::forward_as_tuple(hasher("REPLAYDATASET_TOTALPLAYERUNITSDESTROYED")),
          std::forward_as_tuple(&m_TotalPlayerUnitsDestroyedDataSet, "REPLAYDATASET_TOTALPLAYERUNITSDESTROYED",
              "LOC_HOF_GRAPH_PLAYER_UNITS_LOST", "", true,
-             static_cast<SummaryCollectionType>(2))},
+             CollectionType::DATA_DELTA)},
         {std::piecewise_construct, std::forward_as_tuple(hasher("REPLAYDATASET_TOTALRELIGIONSFOUNDED")),
          std::forward_as_tuple(&m_TotalReligionsFoundedDataSet, "REPLAYDATASET_TOTALRELIGIONSFOUNDED",
              "LOC_REPLAYDATASET_TOTALRELIGIONSFOUNDED_NAME", "", true,
-             static_cast<SummaryCollectionType>(2))},
+             CollectionType::DATA_DELTA)},
         {std::piecewise_construct, std::forward_as_tuple(hasher("REPLAYDATASET_TOTALPANTHEONSFOUNDED")),
          std::forward_as_tuple(&m_TotalPantheonsFoundedDataSet, "REPLAYDATASET_TOTALPANTHEONSFOUNDED",
              "LOC_REPLAYDATASET_TOTALPANTHEONSFOUNDED_NAME", "", false,
-             static_cast<SummaryCollectionType>(2))},
+             CollectionType::DATA_DELTA)},
         {std::piecewise_construct, std::forward_as_tuple(hasher("REPLAYDATASET_GREATPEOPLEEARNED")),
          std::forward_as_tuple(&m_GreatPeopleEarnedDataSet, "REPLAYDATASET_GREATPEOPLEEARNED",
              "LOC_HOF_GRAPH_PLAYER_GREAT_PEOPLE", "", true,
-             static_cast<SummaryCollectionType>(2))},
+             CollectionType::DATA_DELTA)},
         {std::piecewise_construct, std::forward_as_tuple(hasher("REPLAYDATASET_SCOREPERTURN")),
          std::forward_as_tuple(&m_ScorePerTurnDataSet, "REPLAYDATASET_SCOREPERTURN",
              "LOC_HOF_GRAPH_PLAYER_SCORE", "", true,
-             static_cast<SummaryCollectionType>(1))},
+             CollectionType::DATA_TOTAL)},
         {std::piecewise_construct, std::forward_as_tuple(hasher("REPLAYDATASET_SCIENCEPERTURN")),
          std::forward_as_tuple(&m_SciencePerTurnDataSet, "REPLAYDATASET_SCIENCEPERTURN",
              "LOC_HOF_GRAPH_PLAYER_SCIENCE", "", true,
-             static_cast<SummaryCollectionType>(1))},
+             CollectionType::DATA_TOTAL)},
         {std::piecewise_construct, std::forward_as_tuple(hasher("REPLAYDATASET_FAITHPERTURN")),
          std::forward_as_tuple(&m_FaithPerTurnDataSet, "REPLAYDATASET_FAITHPERTURN",
              "LOC_HOF_GRAPH_PLAYER_FAITH", "", true,
-             static_cast<SummaryCollectionType>(1))},
+             CollectionType::DATA_TOTAL)},
         {std::piecewise_construct, std::forward_as_tuple(hasher("REPLAYDATASET_ERASCORE")),
          std::forward_as_tuple(&m_EraScorePerTurnDataSet, "REPLAYDATASET_ERASCORE",
              "LOC_HOF_GRAPH_PLAYER_ERASCORE", "", true,
-             static_cast<SummaryCollectionType>(1))},
+             CollectionType::DATA_TOTAL)},
         {std::piecewise_construct, std::forward_as_tuple(hasher("REPLAYDATASET_GOVERNORS")),
          std::forward_as_tuple(&m_TotalGovernorsDataSet, "REPLAYDATASET_GOVERNORS",
              "LOC_REPLAYDATASET_GOVERNORS_NAME", "", true,
-             static_cast<SummaryCollectionType>(2))},
+             CollectionType::DATA_DELTA)},
         {std::piecewise_construct, std::forward_as_tuple(hasher("REPLAYDATASET_GOVERNORTITLES")),
          std::forward_as_tuple(&m_TotalGovernorTitlesDataSet, "REPLAYDATASET_GOVERNORTITLES",
              "LOC_REPLAYDATASET_GOVERNORTITLES_NAME", "", true,
-             static_cast<SummaryCollectionType>(2))}
+             CollectionType::DATA_DELTA)}
     };
 
     if (!bFullCreate) {
@@ -198,7 +190,7 @@ void Instance::InternalUpdateDataSetReferences(bool bFullCreate) {
 
     for (auto createSet : memberMap) {
         DataSetType& setDetails = *std::get<0>(createSet.second);
-        if (setDetails == 0xffffffffu)
+        if (setDetails == Shared::GameSummaryRepository::InvalidDataSet)
             setDetails = m_OldRepository.AddDataSet(
                 std::get<1>(createSet.second), std::get<2>(createSet.second),
                 std::get<3>(createSet.second), std::get<4>(createSet.second),
