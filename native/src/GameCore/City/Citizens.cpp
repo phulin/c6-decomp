@@ -388,4 +388,9 @@ int Citizens::GetPlotIndexWorkers(int iCityPlotIndex) const {
     return m_aiWorkingPlot[iCityPlotIndex] + m_aiForcedWorkingPlot[iCityPlotIndex];
 }
 
+// Linux XP2 RVA 0x1fe4bd0
+const GameCore::City::Citizens & Instance::GetCitizens() const {
+    return m_kCitizens.get();
+}
+
 } // namespace GameCore::City

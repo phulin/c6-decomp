@@ -540,11 +540,6 @@ const GameCore::City::Districts & Instance::GetDistricts() const {
     return m_kDistricts.get();
 }
 
-// Linux XP2 RVA 0x1fe4bd0
-const GameCore::City::Citizens & Instance::GetCitizens() const {
-    return m_kCitizens.get();
-}
-
 // Linux XP2 RVA 0x20de150
 const GameCore::City::Culture & Instance::GetCulture() const {
     return m_kCulture.get();
@@ -1824,14 +1819,10 @@ bool Instance::GetManagedPlots(GameCore::City::Commands::ResultsType* pkResults)
     for (int iI = 0; iI < iNumPlotsAroundCity; ++iI) {
         const GameCore::Map::Plot::Instance* pPlot = CityHexspace::GetPlotFromCityIndex(this, iI);
         if (GetCitizens().CanWork(pPlot) || pPlot == GetPlot()) {
-            int iTargetValue = pPlot->GetIndex();
-            aTargetPlots.push_back(std::move(iTargetValue));
-            iTargetValue = GetCitizens().GetPlotWorkers(pPlot);
-            aTargetCitizens.push_back(std::move(iTargetValue));
-            iTargetValue = GetCitizens().GetPlotWorkerCapacity(pPlot);
-            aTargetMaxCitizens.push_back(std::move(iTargetValue));
-            iTargetValue = GetCitizens().GetPlotForcedWorkers(pPlot);
-            aTargetLockedCitizens.push_back(std::move(iTargetValue));
+            aTargetPlots.push_back(pPlot->GetIndex());
+            aTargetCitizens.push_back(GetCitizens().GetPlotWorkers(pPlot));
+            aTargetMaxCitizens.push_back(GetCitizens().GetPlotWorkerCapacity(pPlot));
+            aTargetLockedCitizens.push_back(GetCitizens().GetPlotForcedWorkers(pPlot));
         }
     }
     bool bHasManagedPlots = false;
