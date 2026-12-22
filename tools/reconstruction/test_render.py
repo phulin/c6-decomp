@@ -29,6 +29,8 @@ class RenderTest(unittest.TestCase):
         self.assertNotIn("Area::Builder", self.draw(record("Other::Plot::Instance")))
 
     def test_culture_cache_access_and_civics_command_type(self):
+        self.assertIn("friend class GameCore::Cache::City::CulturalIdentity;",
+                      self.draw(record("GameCore::City::CulturalIdentity")))
         self.assertIn("friend class GameCore::Cache::Player::Culture;",
                       self.draw(record("GameCore::Player::Culture")))
         command = record("GameCore::Messages::CivicsCommand",
