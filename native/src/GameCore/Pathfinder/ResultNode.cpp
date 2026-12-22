@@ -21,6 +21,16 @@ int GameCore::Pathfinder::ResultNode::GetTurns() const {
 
 namespace GameCore::Pathfinder {
 
+// Linux XP2 RVA 0x294ac10
+bool ResultNode::GetFlag(int eFlag) const {
+    return (m_iFlags & eFlag) != 0;
+}
+
+// Linux XP2 RVA 0x294af90
+void ResultNode::SetFlag(int eFlag) {
+    m_iFlags |= eFlag;
+}
+
 // Linux XP2 RVA 0x26b17d0
 ResultNode::ResultNode() { Clear(); }
 
@@ -29,6 +39,16 @@ void ResultNode::Clear() {
     m_iX = m_iY = -1;
     m_xData1 = 0;
     m_iData2 = m_iFlags = 0;
+}
+
+// Linux XP2 RVA 0x2a52740
+ResultNode &ResultNode::operator=(const WorkingNode &rhs) {
+    m_iX = rhs.m_iX;
+    m_iY = rhs.m_iY;
+    m_xData1 = rhs.m_xData1;
+    m_iData2 = rhs.m_iData2;
+    m_iFlags = 0;
+    return *this;
 }
 
 } // namespace GameCore::Pathfinder
