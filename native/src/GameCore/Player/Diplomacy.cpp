@@ -4,6 +4,7 @@
 #include "GameCore/ParentPtr.inl"
 #include "FAutoVariableAccess.inl"
 #include "FAutoVariableDestructor.inl"
+#include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Player/DiplomaticModifierTracker.hpp"
 #include "Types/Vector.inl"
 #include "GameCore/Player/Diplomacy.hpp"
@@ -121,6 +122,7 @@ GameCore::Player::DiplomacyBlackboard & Diplomacy::GetBlackboard() {
 #include "GameCore/Reporting/Functions.hpp"
 #include "GameCore/Reporting/Notification/Functions.hpp"
 #include "GameCore/Reporting/Notification/Type.hpp"
+#include "GameCore/Reporting/Value.hpp"
 #include "GameCore/Interfaces/ILogFile1.hpp"
 #include "GameCore/Interfaces/ILoggingManager1.hpp"
 #include "GameCore/Player/ComponentID.hpp"
@@ -983,6 +985,60 @@ void Diplomacy::MakePeaceWith(PlayerTypes recipient, bool overrideChecks) {
     }
 }
 
+// Linux XP2 RVA 0x2aa67b0
+void Diplomacy::IndividualMakePeaceWith(PlayerTypes eRecipient, bool isTeamPeace) {
+    const bool bIgnoreTurnLimit = GetPlayer().GetInfluence().HasSuzerain() | isTeamPeace;
+    if (!CanMakePeaceWith(eRecipient, bIgnoreTurnLimit, nullptr)) return;
+
+    Instance& recipient = Context::Globals::GetPlayer(eRecipient);
+    Game::DiplomaticRelations::Edit().SetAtWar(
+        GetPlayer().GetID(), eRecipient, static_cast<WarTypes>(-1));
+
+    if (recipient.GetInfluence().CanReceiveInfluence()) {
+        recipient.EditInfluence().UnblockInfluenceFrom(GetPlayer().GetID());
+    }
+
+    ResetOccupiedCities(eRecipient);
+    recipient.EditDiplomacy().ResetOccupiedCities(m_pPlayer->GetID());
+
+    const int iWarWearinessDrop =
+        -Context::Globals::GetParameters()->WAR_WEARINESS_DECAY_PEACE_DECLARED();
+    ChangeWarWearinessFrom(eRecipient, iWarWearinessDrop, "We Made Peace");
+    recipient.EditDiplomacy().ChangeWarWearinessFrom(
+        GetPlayer().GetID(), iWarWearinessDrop, "They Made Peace");
+
+    Context::Globals::GetGame()->GetSignals().OnPeaceDeclared.Dispatch(
+        m_pPlayer.edit(), &recipient);
+
+    Localization::String szMessage =
+        Localization::Lookup("LOC_NOTIFICATION_MAKE_PEACE_MESSAGE");
+    Localization::String szSummary =
+        Localization::Lookup("LOC_NOTIFICATION_MAKE_PEACE_SUMMARY");
+    szSummary << GetPlayer().GetName();
+    szSummary << recipient.GetName();
+
+    for (Instance* curPlayer : Context::Globals::GetPlayerManager().GetAlive()) {
+        const PlayerTypes curPlayerID = curPlayer->GetID();
+        if (curPlayerID != eRecipient && curPlayerID != GetPlayer().GetID() &&
+            (!curPlayer->GetDiplomacy().HasMet(GetPlayer().GetID()) ||
+             !curPlayer->GetDiplomacy().HasMet(eRecipient))) {
+            continue;
+        }
+
+        Reporting::Notification::Type eType(0x492b0432u);
+        if (!recipient.IsMajor() || !m_pPlayer->IsMajor()) {
+            eType = Reporting::Notification::Type(0xab7dbb2eu);
+        }
+        Reporting::Value selfValue(0xf06a2af2u, static_cast<int>(GetPlayer().GetID()));
+        Reporting::Value recipientValue(0x876d1a64u, static_cast<int>(eRecipient));
+        Reporting::Notification::Send(curPlayerID, eType, szMessage, szSummary,
+                                      selfValue, recipientValue);
+    }
+
+    Reporting::Event::Send(Reporting::Event::Type(0x41d2c9c0u),
+                          static_cast<int>(GetPlayer().GetID()), static_cast<int>(eRecipient));
+}
+
 // Linux XP2 RVA 0x2aa6ba0
 bool Diplomacy::CanMakePeaceWith(PlayerTypes recipient, bool ignoreTurnLimit,
                                  Data::TypedVariantMap* results) const {
@@ -1557,16 +1613,20 @@ bool Diplomacy::ExpelFromTerritory(PlayerTypes territoryOwner, ExpelReason eReas
     bool bExpelledOneUnit = false;
     std::function<bool(const Map::Plot::Instance *, const Unit::Instance *,
                        const Definition::Unit *)> pFunc =
+        // Linux XP2 RVA 0x2ab17a0
         [territoryOwner, eReason](const Map::Plot::Instance * plot,
                                   const Unit::Instance * unit,
                                   const Definition::Unit * definition) {
-            if (plot->GetOwner() != territoryOwner) return false;
-            if (!definition) return true;
-            if (definition->IsSpy()) return false;
-            if (definition->IsMakeTradeRoute()) return false;
-            if (unit->GetMovementModifiers().IsEnterForeignLands()) return false;
-            if (eReason == ExpelReason::POLICY_CHANGE) return false;
-            return true;
+            bool bCanEnterTerritory = false;
+            if (plot->GetOwner() == territoryOwner) {
+                bCanEnterTerritory = true;
+                if (definition &&
+                    (definition->IsSpy() || definition->IsMakeTradeRoute() ||
+                     unit->GetMovementModifiers().IsEnterForeignLands() ||
+                     eReason == ExpelReason::POLICY_CHANGE))
+                    bCanEnterTerritory = false;
+            }
+            return bCanEnterTerritory;
         };
 
     for (auto & unit : EditPlayer().EditUnits()) {
