@@ -534,6 +534,12 @@ def _render(record, records, problems, parents, anonymous):
                                      witness="0x2808180"))
                 decl = decl.removesuffix(";") + " = " + value + ";"
             emit(member, decl)
+        elif (kind == "field" and owner == "GameCore::CachedValue"
+              and member["name"] in ("m_Value", "m_bIsCached")):
+            # Set is const but assigns the value and stores true at +4.
+            problems.append(dict(name=owner, reason="inferred mutable " + member["name"],
+                                 witness="0x289c400"))
+            emit(member, "mutable " + member["decl"])
         elif (kind == "field" and member["name"] == "m_String"
               and owner in ("GameEffects::Requirements::SimpleRequirement",
                             "GameEffects::Requirements::ConstRequirement")):
