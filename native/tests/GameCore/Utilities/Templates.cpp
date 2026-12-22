@@ -151,6 +151,23 @@ struct Object : Lifetime {
     int value;
 };
 
+void vectorGrowth() {
+    eastl::vector<eastl::vector<int>> rows;
+    rows.reserve(1);
+    rows.push_back(eastl::vector<int>{17, 29});
+    // Reallocation must preserve an argument drawn from the old storage.
+    rows.push_back(rows.front());
+    assert(rows.size() == 2 && rows[0][1] == 29 && rows[1] == rows[0]);
+    rows[0][1] = 31;
+    assert(rows[1][1] == 29);
+    rows.set_capacity(rows.size());
+    rows.push_back(eastl::vector<int>{53});
+    assert(rows.size() == 3 && rows[0][1] == 31 && rows[2][0] == 53);
+    rows.set_capacity(rows.size());
+    rows.push_back().push_back(71);
+    assert(rows.size() == 4 && rows[3][0] == 71 && rows[2][0] == 53);
+}
+
 void recycled() {
     RecycledIDContainer<Object, 8, 16> slots;
     static_assert(sizeof(slots) == 72);
@@ -198,5 +215,6 @@ int main() {
     lists();
     queues();
     weights();
+    vectorGrowth();
     recycled();
 }
