@@ -111,6 +111,7 @@ build reconstruction/XP2.stamp: declarations {quote(src)} | {quote(wrapper)}
     # linkage and leave subsequent batch indices unchanged.
     standalone = {
         native / "src/GameCore/Map/Territory/Instance.cpp",
+        native / "src/GameCore/Reporting/Notification/Instance.cpp",
     }
     # Command, operation and deal serializers use the same name for their file-local
     # version. Keep these translation units independent as more are recovered.
