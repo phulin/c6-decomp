@@ -30,6 +30,16 @@ class RenderTest(unittest.TestCase):
         self.assertIn("uint m_nCapacity{};", storage)
         self.assertIn("uint * m_pHashes{};", storage)
 
+    def test_initialize_on_use_const_get_only_modifies_cached_fields(self):
+        body = self.draw(record("GameCore::InitializeOnUse",
+                                member("field", "m_Func", "IntitializerFunction m_Func;"),
+                                member("field", "m_Value", "T m_Value;"),
+                                member("field", "m_bInitialized", "bool m_bInitialized;"),
+                                template_decl="template<class T>"))
+        self.assertIn("mutable T m_Value;", body)
+        self.assertIn("mutable bool m_bInitialized;", body)
+        self.assertNotIn("mutable IntitializerFunction", body)
+
     def test_const_cache_setter_can_update_value_and_flag(self):
         body = self.draw(record("GameCore::CachedValue",
                                 member("field", "m_Value", "T m_Value;"),

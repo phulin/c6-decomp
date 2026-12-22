@@ -66,6 +66,9 @@ static GameCore::PlotCoord GetAdjacentPlotAtDistance(
 
 namespace GameEffects::Effects {
 
+// Linux XP2 RVA 0x24f4bb0
+MapRemoveCliffsInDirection::MapRemoveCliffsInDirection() = default;
+
 // Linux XP2 RVA 0x236f940
 const char * MapRemoveCliffsInDirection::GetTypeName() { return "EFFECT_MAP_REMOVE_CLIFFS_IN_DIRECTION"; }
 

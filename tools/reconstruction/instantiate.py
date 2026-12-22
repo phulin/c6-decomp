@@ -43,6 +43,8 @@ def factories(tree, batch_size=32):
 LUA_INSTANCES = ("ScopedInstance", "ScopedVirtualInstance", "StaticInstance", "StaticVirtualInstance")
 
 FAMILIES = {
+    "CoreComponent": ("CoreComponent.inl",),
+    "GameCore::InitializeOnUse": ("GameCore/InitializeOnUse.inl",),
     "CoreComponentContainer": ("CoreComponentContainer.inl",),
     **{"GameCore::Lua::" + family: (f"GameCore/Lua/{family}.inl",) for family in LUA_INSTANCES},
     "GameCore::Lua::MethodWrapper": (
