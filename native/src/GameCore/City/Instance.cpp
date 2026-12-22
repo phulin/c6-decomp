@@ -906,11 +906,13 @@ TrackedValue Instance::CalculateYieldFromBuildings(GameCore::YieldTypes eYield, 
         if (iRange <= 0) {
             xYield = CalculateYieldFromOwnedBuilding(eBuildingType, eYield);
         } else {
+            // Linux XP2 RVA 0x2896d00
             const auto findBestRegionalYield = [this, eYield](
                 GameCore::BuildingTypes eBuildingInCategory,
                 FixedPoint& xTotalYieldFromRegional) -> FixedPoint {
                 FixedPoint xBestYieldFromRegional(0);
-                xTotalYieldFromRegional = FixedPoint(0);
+                xTotalYieldFromRegional = 0;
+                const GameCore::PlotCoord& cityLocation = m_kLocation.get();
                 const auto& cities = Context::Globals::GetPlayer(GetOwner()).GetCities();
                 for (const GameCore::City::Instance& rCity : cities) {
                     const GameCore::City::Buildings& rCityBuildings = rCity.GetBuildings();
@@ -919,24 +921,24 @@ TrackedValue Instance::CalculateYieldFromBuildings(GameCore::YieldTypes eYield, 
                     const int iPlotIndex = rCityBuildings.GetBuildingLocation(eBuildingInCategory);
                     const GameCore::Map::Plot::Instance* pkPlot =
                         Context::Globals::GetMap()->GetPlot(iPlotIndex);
-                    if (!pkPlot) continue;
                     const GameCore::District::Instance* pkPlotDistrict =
                         GameCore::City::CManager::GetDistrict(pkPlot->GetCityAttributes().GetDistrict());
-                    const auto* pkRegionalBuilding =
+                    const GameCore::Definition::Building* const pkBuildingInSameCategoryInfo =
                         Definitions::GetBuildingDefinitions().Find(unsigned(eBuildingInCategory));
-                    if (!pkRegionalBuilding) continue;
-                    const int iBuildingInSameCategoryRange = pkRegionalBuilding->GetRegionalRange();
+                    if (!pkBuildingInSameCategoryInfo) continue;
+                    const int iBuildingInSameCategoryRange = pkBuildingInSameCategoryInfo->GetRegionalRange();
                     const int iExtraRegionalRange = pkPlotDistrict ? pkPlotDistrict->GetExtraRegionalRange() : 0;
-                    if (Context::Globals::GetMap()->GetPlotDistance(GetLocation(), pkPlot->GetLocation()) >
+                    if (Context::Globals::GetMap()->GetPlotDistance(cityLocation, pkPlot->GetLocation()) >
                         iBuildingInSameCategoryRange + iExtraRegionalRange) continue;
 
+                    const GameCore::YieldTypes eYieldFromCapture = eYield;
                     const bool bPowered = rCity.GetPower().IsFullyPowered();
                     FixedPoint xYieldFromRegional = GameCore::City::CalculateYieldFromBuildingType(
-                        pkRegionalBuilding, eYield, bPowered,
-                        rCity.GetYieldChangesBonusWithPowerModifier(eYield));
+                        pkBuildingInSameCategoryInfo, eYieldFromCapture, bPowered,
+                        GetYieldChangesBonusWithPowerModifier(eYield));
                     if (&rCity == this) {
                         xYieldFromRegional = GameCore::City::ApplyYieldModifiers(xYieldFromRegional,
-                            eYield, eBuildingInCategory, rCityBuildings);
+                            eYield, eBuildingInCategory, m_kBuildings.get());
                     }
                     if (pkPlotDistrict)
                         xYieldFromRegional += FixedPoint(pkPlotDistrict->GetExtraRegionalYield(eYield));
