@@ -2,6 +2,7 @@
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Lua/IMapPlot.hpp"
+#include "GameCore/Lua/Utility/Functions.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "lua_State.hpp"
 #include "GameCore/Lua/ScopedInstance.inl"
@@ -68,6 +69,105 @@ int32 IMap::lFindSecondContinent(lua_State* L) {
     auto* plot = IMapPlot::GetInstance(L, 1, true);
     const int range = luaL_checkinteger(L, 2);
     lua_pushboolean(L, Context::Globals::GetMap()->FindSecondContinent(plot, range));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc35f0
+int32 IMap::lGetGridSize(lua_State* L) {
+    const auto* map = Context::Globals::GetMap();
+    const int width = map->GetGridWidth();
+    const int height = map->GetGridHeight();
+    lua_pushinteger(L, width);
+    lua_pushinteger(L, height);
+    return 2;
+}
+
+// Linux XP2 RVA 0x2cc3640
+int32 IMap::lGetPlotCount(lua_State* L) {
+    lua_pushinteger(L, Context::Globals::GetMap()->GetPlotCount());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc3670
+int32 IMap::lGetResourceCount(lua_State* L) {
+    const ResourceTypes resource = ResourceTypes(Utility::GetNumberOrHash(L, 1));
+    lua_pushinteger(L, Context::Globals::GetMap()->GetResourceCount(resource));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc36b0
+int32 IMap::lGetLandResourceCount(lua_State* L) {
+    const ResourceTypes resource = ResourceTypes(Utility::GetNumberOrHash(L, 1));
+    lua_pushinteger(L, Context::Globals::GetMap()->GetLandResourceCount(resource));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc36f0
+int32 IMap::lGetFeatureCount(lua_State* L) {
+    const FeatureTypes feature = FeatureTypes(Utility::GetNumberOrHash(L, 1));
+    lua_pushinteger(L, Context::Globals::GetMap()->GetFeatureCount(feature));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc3730
+int32 IMap::lGetPlot(lua_State* L) {
+    int32 result = 1;
+    const int x = lua_tointeger(L, 1);
+    const int y = lua_tointeger(L, 2);
+    const auto* plot = Context::Globals::GetMap()->GetPlot(x, y);
+    if (plot != nullptr) {
+        IMapPlot::Push(L, const_cast<Map::Plot::Instance*>(plot));
+    } else {
+        result = 0;
+    }
+    return result;
+}
+
+// Linux XP2 RVA 0x2cc37a0
+int32 IMap::lGetPlotByIndex(lua_State* L) {
+    int32 result = 1;
+    const int index = lua_tointeger(L, 1);
+    const auto* plot = Context::Globals::GetMap()->GetPlot(index);
+    if (plot != nullptr) {
+        IMapPlot::Push(L, const_cast<Map::Plot::Instance*>(plot));
+    } else {
+        result = 0;
+    }
+    return result;
+}
+
+// Linux XP2 RVA 0x2cc37f0
+int32 IMap::lGetPlotXY(lua_State* L) {
+    const int count = lua_gettop(L);
+    int x = lua_tointeger(L, 1), y = lua_tointeger(L, 2), dx, dy;
+    if (count != 2) {
+        dx = lua_tointeger(L, 3);
+        dy = lua_tointeger(L, 4);
+    } else {
+        dx = x;
+        dy = y;
+        x = 0;
+        y = 0;
+    }
+    PlotCoord kLoc(x, y);
+    const auto* pkPlot = Context::Globals::GetMap()->GetPlotFromDelta(kLoc, dx, dy);
+    IMapPlot::Push(L, const_cast<Map::Plot::Instance*>(pkPlot));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc3960
+int32 IMap::lGetLandPlotCount(lua_State* L) {
+    lua_pushinteger(L, Context::Globals::GetMap()->GetLandPlotCount());
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cc3c40
+int32 IMap::lGetAdjacentPlot(lua_State* L) {
+    const int x = lua_tointeger(L, 1);
+    const int y = lua_tointeger(L, 2);
+    const DirectionTypes direction = DirectionTypes(lua_tointeger(L, 3));
+    const auto* plot = Context::Globals::GetMap()->GetAdjacentPlot(x, y, direction);
+    IMapPlot::Push(L, const_cast<Map::Plot::Instance*>(plot));
     return 1;
 }
 
