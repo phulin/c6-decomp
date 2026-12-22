@@ -1,5 +1,11 @@
 #include "GameCore/Lua/IWorldBuilderPlayerManager.hpp"
 #include "GameCore/WorldBuilder/Player/Manager.hpp"
+#include "GameCore/Lua/IMapPlot.hpp"
+#include "GameCore/Map/Functions.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/StartPosInfo.hpp"
+#include "GameCore/Map/StartPositioner.hpp"
+#include "GameCore/PlotCoord.hpp"
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/ScopedInstance.inl"
@@ -64,6 +70,72 @@ void IWorldBuilderPlayerManager::PushMethods(lua_State* L, int t) {
     lua_setfield(L, t, "GetStartPositionInfo");
     hks_pushnamedcclosure(L, lGetStartPositionPlayer, 0, "lGetStartPositionPlayer", 0);
     lua_setfield(L, t, "GetStartPositionPlayer");
+}
+
+// Linux XP2 RVA 0x2d478a0
+int32 IWorldBuilderPlayerManager::lGetStartPositionInfo(lua_State * L) {
+    const auto & map = GameCore::Map::GetInstance();
+    GameCore::PlotCoord plot;
+    int nextParameterIndex;
+    if (lua_gettop(L) >= 2 &&
+        IMapPlot::GetPlotLocation(L, &plot, 2, 0, &nextParameterIndex) &&
+        map.IsPlot(plot)) {
+        const auto info = map.GetStartPositioner().GetStartPosInfo(map.GetPlotIndex(plot));
+        if (info.m_eType != GameCore::Map::StartPosType::NONE) {
+            lua_createtable(L, 0, 2);
+            switch (info.m_eType) {
+            case GameCore::Map::StartPosType::PLAYER:
+                lua_pushstring(L, "Player");
+                lua_setfield(L, -2, "Type");
+                lua_pushinteger(L, static_cast<int>(info.m_ePlayer));
+                lua_setfield(L, -2, "Player");
+                break;
+            case GameCore::Map::StartPosType::LEADER:
+                lua_pushstring(L, "Leader");
+                lua_setfield(L, -2, "Type");
+                lua_pushinteger(L, static_cast<int>(info.m_eLeader));
+                lua_setfield(L, -2, "Leader");
+                break;
+            case GameCore::Map::StartPosType::CIV:
+                lua_pushstring(L, "Civilization");
+                lua_setfield(L, -2, "Type");
+                lua_pushinteger(L, static_cast<int>(info.m_eCiv));
+                lua_setfield(L, -2, "Civilization");
+                break;
+            case GameCore::Map::StartPosType::RANDOM_MAJOR:
+                lua_pushstring(L, "RandomMajor");
+                lua_setfield(L, -2, "Type");
+                break;
+            case GameCore::Map::StartPosType::RANDOM_MINOR:
+                lua_pushstring(L, "RandomMinor");
+                lua_setfield(L, -2, "Type");
+                break;
+            default:
+                return 1;
+            }
+            return 1;
+        }
+    }
+    lua_pushnil(L);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2d479f0
+int32 IWorldBuilderPlayerManager::lGetStartPositionPlayer(lua_State * L) {
+    const auto & map = GameCore::Map::GetInstance();
+    GameCore::PlotCoord plot;
+    int nextParameterIndex;
+    int player = -1;
+    if (lua_gettop(L) >= 2 &&
+        IMapPlot::GetPlotLocation(L, &plot, 2, 0, &nextParameterIndex) &&
+        map.IsPlot(plot)) {
+        const auto info = map.GetStartPositioner().GetStartPosInfo(map.GetPlotIndex(plot));
+        player = info.m_eType == GameCore::Map::StartPosType::PLAYER
+            ? static_cast<int>(info.m_ePlayer)
+            : -1;
+    }
+    lua_pushinteger(L, player);
+    return 1;
 }
 
 } // namespace GameCore::Lua
