@@ -612,11 +612,22 @@ def shared_text_callee(image, obj, sym, peer, aliases, depth):
     if len(entries) != 1:
         return None
     local, = entries
-    if (local.info != 2 or local.size != peer.size or common.sections[local.section].name != ".text"
-            or any(local.value <= r.offset < local.value + local.size
-                   for r in common.relocations[local.section])):
+    if local.info != 2 or local.size != peer.size or common.sections[local.section].name != ".text":
         return None
-    code = common.code(local)
+    # A local helper may also call an exported function before its tail
+    # jump (e.g. ASL _Pop_heap_0 calls _Dist_type at 0x240a970). Require
+    # the same named PLT calls in both builds, at the same offsets.
+    code = bytearray(common.code(local))
+    imports = {}
+    for r in common.relocations[local.section]:
+        off = r.offset - local.value
+        if not 0 <= off < local.size:
+            continue
+        if (r.kind != PLT32 or r.addend != -4 or not 0 < off <= local.size - 4
+                or code[off - 1] != 0xe8 or off in imports or r.symbol.name not in image.plt):
+            return None
+        imports[off] = r.symbol.name
+        DISP.pack_into(code, off, image.plt[r.symbol.name] - (peer.value + off + 4))
     if code != image.code(peer):
         return None
     split = obj.code(sym)
@@ -624,6 +635,13 @@ def shared_text_callee(image, obj, sym, peer, aliases, depth):
     shortened = False
     for rel in sorted(obj.relocations[sym.section], key=lambda r: r.offset):
         off = rel.offset - sym.value
+        if off in imports:
+            if (shortened or rel.kind != PLT32 or rel.addend != -4 or split[off - 1] != 0xe8
+                    or imports.pop(off) != rel.symbol.name):
+                return None
+            references[off] = dict(kind="plt", symbol=rel.symbol.name,
+                                   address=hex(image.plt[rel.symbol.name]))
+            continue
         if (shortened or rel.kind != PC32 or rel.addend != -4
                 or not 0 < off < len(code) or off + 4 > len(split)):
             return None
@@ -644,7 +662,7 @@ def shared_text_callee(image, obj, sym, peer, aliases, depth):
                 or siblings[0].value != local.value + delta or target != peer.value + delta):
             return None
         references[off] = proof
-    if not shortened:
+    if not shortened or imports:
         return None
     return peer.value, dict(kind="function", symbol=sym.name, peer=peer.name,
                             address=hex(peer.value), common_text=True, references=references)
