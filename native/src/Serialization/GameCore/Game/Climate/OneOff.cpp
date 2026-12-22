@@ -19,3 +19,20 @@ OStream& operator<<(OStream& stream, const GameCore::Game::Climate::OneOff& valu
 }
 
 } // namespace Serialization
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x2966d70
+IStream& operator>>(IStream& stream, GameCore::Game::Climate::OneOff& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_eEventType;
+    EnumFromStream(stream, value.m_eSeverity);
+    stream >> value.m_iStartTurn;
+    ReadVersioned(stream, value.m_iStartPlot, version, 26, -1);
+    stream >> value.m_szName;
+    stream >> value.m_vPlots;
+    return stream;
+}
+
+} // namespace Serialization

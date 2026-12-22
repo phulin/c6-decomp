@@ -4,6 +4,7 @@
 #include "RecycledIDContainer.hpp"
 #include "Serialization/Array.inl"
 #include "String/BasicT.hpp"
+#include <EASTL/list.h>
 #include <utility>
 
 // These free XP2 operators take precedence over the scalar stream members.
@@ -22,6 +23,8 @@ template<class T>
 OStream& operator<<(OStream&, const eastl::vector<T>&);
 template<class T>
 IStream& operator>>(IStream&, eastl::vector<T>&);
+template<class T>
+IStream& operator>>(IStream&, eastl::list<T>&);
 template<class A, String::Encoding E>
 OStream& operator<<(OStream&, const String::BasicT<A, E>&);
 template<class A, String::Encoding E>

@@ -39,3 +39,25 @@ OStream& operator<<(OStream& stream, const GameCore::City::Religion& value) {
 }
 
 } // namespace Serialization
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x28c29b0
+IStream& operator>>(IStream& stream, GameCore::City::Religion& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_eMajorityReligion;
+    stream >> value.m_ReligionStatus;
+    ReadVersioned(stream, value.m_eNextReligion, version, 2, static_cast<GameCore::ReligionTypes>(-1));
+    ReadVersioned(stream, value.m_iTurnsToNextReligion, version, 2, 0);
+    ReadVersioned(stream, value.m_iPressureModifier, version, 3, 0);
+    ReadVersioned(stream, value.m_iReligiousCombatBonus, version, 3, 0);
+    ReadVersioned(stream, value.m_iExtraReligiousHeal, version, 3, 0);
+    ReadVersioned(stream, value.m_bReligionIgnorePressure, version, 3, false);
+    ReadVersioned(stream, value.m_bReligionIgnoreCombat, version, 3, false);
+    ReadVersioned(stream, value.m_iNumExtraPromotions, version, 3, 0);
+    ReadVersioned(stream, value.m_ePreviousRealReligion, version, 5, static_cast<GameCore::ReligionTypes>(-1));
+    return stream;
+}
+
+} // namespace Serialization

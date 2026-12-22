@@ -14,3 +14,16 @@ OStream& operator<<(OStream& stream, const GameCore::Barbarian::ClansManager& va
 }
 
 } // namespace Serialization
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x2636d00
+IStream& operator>>(IStream& stream, GameCore::Barbarian::ClansManager& value) {
+    int version;
+    stream >> version;
+    ReadVersioned(stream, value.m_aUniqueUnitClaims, version, 2, value.m_aUniqueUnitClaims);
+    ReadVersioned(stream, value.m_iUniqueUnitClaimCounter, version, 3, 0);
+    return stream;
+}
+
+} // namespace Serialization

@@ -208,6 +208,106 @@ def enum_body(code, owner, write):
     return indexed_enum(code, owner, write)
 
 
+def versioned_field(field, target, required, fallback, aliases, enums):
+    """Validate both template arguments, including reference collapsing for self-defaults."""
+    kind = normalize(field["type"], aliases)
+    expression = "value." + field["name"]
+    stream = "Serialization::IStream&"
+    if fallback is None:
+        defaults = [(kind + "&", kind + "&", expression)]
+    else:
+        width, raw = fallback
+        defaults = []
+        if width == 1 and raw in (0, 1):
+            defaults.append(("bool", "bool&&", "true" if raw else "false"))
+        elif width == 4 and 0 <= raw <= 0xffffffff:
+            value = raw if raw < 0x80000000 else raw - 0x100000000
+            # The token 2147483648 has type long even after unary minus.
+            literal = "INT_MIN" if raw == 0x80000000 else str(value)
+            defaults.append(("int", "int&&", literal))
+            defaults.append(("unsignedint", "unsignedint&&", f"{raw}u"))
+            enum = kind.removeprefix("FAutoVariable<").partition(",")[0]
+            if enum in enums:
+                defaults.append((enum, enum + "&&", f"static_cast<{enum}>({literal})"))
+    for template, arg, literal in defaults:
+        symbol = f"{stream}Serialization::ReadVersioned<{kind},{template}>({stream},{kind}&,int,int&&,{arg})"
+        if normalize(target, {}) == symbol:
+            return f"ReadVersioned(stream, {expression}, version, {required}, {literal});"
+
+
+def versioned_reader(code, owner, fields, aliases, enums):
+    """Decode straight-line readers with one persistent version and per-call temporaries."""
+    if code[:2] != ("push r14", "push rbx") or code[3:5] != ("mov rbx,rsi", "mov r14,rdi"):
+        return
+    size = {"push rax": 8, "sub rsp,0x18": 24}.get(code[2])
+    if not size or code[-5:] != ("mov rax,r14", f"add rsp,{size:#x}", "pop rbx", "pop r14", "ret"):
+        return
+    slot = re.fullmatch(r"lea rsi,\[rsp\+(0x\w+)\]", code[5])
+    if not slot or code[6] != "call 1e757d0 <Serialization::IStream& Serialization::IStream::operator>><int>(int&)@plt>":
+        return
+    version = int(slot[1], 16)
+    if version + 4 > size or version % 4:
+        return
+    output = ["int version;", "stream >> version;"]
+    base = 0
+    args = {}
+    stack = {}
+    for insn in code[7:-5]:
+        if insn == "mov rdi,r14":
+            args["rdi"] = "stream"
+        elif insn == "mov rsi,rbx":
+            args["rsi"] = base
+        elif m := re.fullmatch(r"lea rsi,\[rbx\+(0x\w+)\]", insn):
+            args["rsi"] = base + int(m[1], 16)
+        elif m := re.fullmatch(r"add rbx,(0x\w+)", insn):
+            base += int(m[1], 16)
+        elif insn == f"mov edx,DWORD PTR [rsp+{version:#x}]":
+            args["edx"] = "version"
+        elif m := re.fullmatch(r"mov (BYTE|DWORD) PTR \[rsp(?:\+(0x\w+))?\],(0x\w+)", insn):
+            width = 1 if m[1] == "BYTE" else 4
+            pos = int(m[2] or "0", 16)
+            # These Clang stack frames use separate, aligned four-byte slots even for bool.
+            if pos % 4 or pos + width > size or pos == version or pos in stack:
+                return
+            stack[pos] = (width, int(m[3], 16))
+        elif m := re.fullmatch(r"lea (rcx|r8),\[rsp\+(0x\w+)\]", insn):
+            args[m[1]] = int(m[2], 16)
+        elif m := re.fullmatch(r"mov (rcx|r8),rsp", insn):
+            args[m[1]] = 0
+        elif insn in ("mov r8,rbx", "mov r8,rsi"):
+            args["self"] = base if insn.endswith("rbx") else args.get("rsi")
+        elif m := re.fullmatch(r"call \w+ <(.*)@plt>", insn):
+            offset = args.get("rsi")
+            if "rdi" not in args or len(fields.get(offset, ())) != 1:
+                return
+            if set(args) == {"rdi", "rsi"}:
+                call = (("stream", 0), ("object", offset), m[1])
+                lines = statements([call], False, owner, fields, aliases)
+                if not lines:
+                    return
+                output.extend(lines)
+            elif set(args) in ({"rdi", "rsi", "edx", "rcx", "self"}, {"rdi", "rsi", "edx", "rcx", "r8"}):
+                required = stack.pop(args["rcx"], None)
+                if not required or required[0] != 4 or required[1] > 0x7fffffff:
+                    return
+                fallback = stack.pop(args.get("r8"), None)
+                if fallback is None and args.get("self") != offset:
+                    return
+                line = versioned_field(fields[offset][0], m[1], required[1], fallback, aliases, enums)
+                if not line:
+                    return
+                output.append(line)
+            else:
+                return
+            if stack:
+                return
+            args.clear()
+        else:
+            return
+    if not args and not stack and len(output) > 2:
+        return output
+
+
 def candidates(base, native):
     aliases = {a["name"]: a["type"] for a in rows(base / "aliases.jsonl")}
     # The demangler renders enum arguments numerically.
@@ -273,7 +373,9 @@ def candidates(base, native):
         if not re.fullmatch(QUALIFIED, owner) or owner not in homes or second != arg:
             continue
         code = native.body(addr)
-        if owner in enums:
+        if not write and any("Serialization::ReadVersioned<" in line for line in code):
+            body = versioned_reader(code, owner, members[owner], aliases, enums)
+        elif owner in enums:
             body = enum_body(code, owner, write)
         else:
             calls = instructions(code, write, constants)
@@ -297,6 +399,9 @@ def candidates(base, native):
         signature = f'{stream}& {row["short_name"]}({stream}& stream, {arg[:-2]}& value)'
         yield dict(rva=addr, owner=owner, friends=friends, output=output, header=homes[owner], linkage=row["linkage"],
                    status="staged", evidence="stream", signature=signature, body=body, version=version,
+                   list_elements=sorted({homes[element] for op in code
+                                         for element in re.findall(r"eastl::list<([\w:]+), eastl::allocator>", op)
+                                         if element in homes}),
                    archived_enum=any("EnumToStream<FAutoVariable<" in inst for inst in code))
 
 
@@ -311,10 +416,13 @@ def emit(out, items):
             if any(row["archived_enum"] for row in group):
                 includes.add("FAutoVariableAccess.inl")
         for row in group:
+            includes.update(row.get("list_elements", []))
             for getter in re.findall(r"GameCore::Definitions::Get(\w+)Definitions\(\)", " ".join(row["body"])):
                 includes.update(("GameCore/Definitions/Functions.hpp", f"GameCore/Definition/{getter}.hpp",
                                  "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"))
         lines = [f'#include "{header}"' for header in sorted(includes)]
+        if any("INT_MIN" in line for row in group for line in row["body"]):
+            lines.append("#include <climits>")
         lines.extend(["", "namespace Serialization {"])
         for version in sorted({r["version"] for r in group if r["version"]}):
             lines.extend(["", version])

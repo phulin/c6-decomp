@@ -7,6 +7,7 @@
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Game/Climate/CarbonSequestered.hpp"
 #include "GameCore/IndexList.inl"
+#include "GameCore/Map/Player/Visibility/PlayerTypeCount.hpp"
 #include "GameCore/Types/Functions.inl"
 #include "GameCore/PlayerTypes.hpp"
 #include "Serialization/Array.inl"
@@ -163,6 +164,19 @@ void indexLists() {
     assert(values[0].GetRaw() == 0 && values[1].GetRaw() == 123);
 }
 
+void visibilityCounts() {
+    GameCore::Map::Player::Visibility::PlayerTypeCount count{};
+    count.uCount = 12;
+    Input older{4, 63, 42};
+    assert(&(older >> count) == &older);
+    assert(count.ePlayer == GameCore::PlayerTypes::BARBARIAN_PLAYER);
+    assert(count.uCount == 0 && older.cursor == 2 && !older.pending);
+    Input current{5, UINT32_MAX, 21, 42};
+    assert(&(current >> count) == &current);
+    assert(count.ePlayer == GameCore::PlayerTypes::NO_PLAYER);
+    assert(count.uCount == 21 && current.cursor == 3 && !current.pending);
+}
+
 void climateRecords() {
     GameCore::Game::Climate::CarbonSequestered record;
     record.m_ePlayer = GameCore::PlayerTypes::BARBARIAN_PLAYER;
@@ -213,6 +227,7 @@ int main() {
     scalar();
     records();
     climateRecords();
+    visibilityCounts();
     arrays();
     indexLists();
 

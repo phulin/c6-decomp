@@ -16,3 +16,17 @@ OStream& operator<<(OStream& stream, const GameCore::Map::Feature::Eruption& val
 }
 
 } // namespace Serialization
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x2dd1cb0
+IStream& operator>>(IStream& stream, GameCore::Map::Feature::Eruption& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_iTurn;
+    ReadVersioned(stream, value.m_iDuration, version, 7, 0);
+    EnumFromStream(stream, value.m_eSeverity);
+    return stream;
+}
+
+} // namespace Serialization

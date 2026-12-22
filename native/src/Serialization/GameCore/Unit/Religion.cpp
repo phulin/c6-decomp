@@ -55,3 +55,32 @@ OStream& operator<<(OStream& stream, const GameCore::Unit::Religion& value) {
 }
 
 } // namespace Serialization
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x2c43bd0
+IStream& operator>>(IStream& stream, GameCore::Unit::Religion& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_iReligiousStrength;
+    stream >> value.m_eReligionType;
+    stream >> value.m_iSpreadCharges;
+    ReadVersioned(stream, value.m_iReligiousHealCharges, version, 3, false);
+    stream >> value.m_iNWDeferredCharges;
+    stream >> value.m_eInitiationYield;
+    stream >> value.m_iInitiationAmount;
+    stream >> value.m_iEvictPercent;
+    stream >> value.m_iForeignSpreadModifier;
+    stream >> value.m_bConvertsBarbarians;
+    stream >> value.m_bNoForeignSpread;
+    ReadVersioned(stream, value.m_bRelicUponDeath, version, 2, false);
+    ReadVersioned(stream, value.m_bLandVictorySpread, version, 4, false);
+    ReadVersioned(stream, value.m_iLandVictorySpread, version, 7, 0);
+    ReadVersioned(stream, value.m_iPlunderImprovementFaithYield, version, 5, 0);
+    ReadVersioned(stream, value.m_iPlunderDistrictFaithYield, version, 5, 0);
+    ReadVersioned(stream, value.m_aInitiationYieldPopulation, version, 6, value.m_aInitiationYieldPopulation);
+    ReadVersioned(stream, value.m_eRelicSource, version, 8, static_cast<GameCore::RelicSource>(-1));
+    return stream;
+}
+
+} // namespace Serialization
