@@ -1,8 +1,14 @@
 #include "FAutoVariableAccess.inl"
 #include "FAutoVariableDestructor.inl"
+#include "FAutoVariableConstructor.inl"
+#include "FAutoArchiveClassContainer.inl"
 #include "GameCore/Map/Player/Visibility/Instance.inl"
+#include "AutoVariable/Functions.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Map/Functions.hpp"
+#include "GameCore/Player/ComponentID.inl"
+#include "GameCore/Types/Functions.hpp"
+#include "Types/Vector.inl"
 #include <algorithm>
 #include "Serialization/Functions.hpp"
 #include "Platform/Memory.hpp"
@@ -246,6 +252,41 @@ void Instance::InitializeVisibilityLayer() {
     m_aPlotVisibilityLayers[COMBINED] = &EditLayer(COMBINED, 0x11351026);
 }
 
+// Linux XP2 RVA 0x2bba4c0
+void Instance::Validate() {
+    auto* resourceLayer = FindLayer(EXPLICIT, 0xd180288f);
+    if (resourceLayer) {
+        uint plotIndex = resourceLayer->GetSize();
+        if (plotIndex != 0) {
+            --plotIndex;
+            do {
+                const auto resource = resourceLayer->GetCount(plotIndex);
+                if (resource != -1 &&
+                    GameCore::Types::GetIndex(static_cast<GameCore::ResourceTypes>(resource)) ==
+                        static_cast<GameCore::ResourceTypes>(-1)) {
+                    resourceLayer->SetCount(plotIndex, -1);
+                }
+            } while (plotIndex-- != 0);
+        }
+    }
+
+    auto* improvementLayer = FindLayer(EXPLICIT, 0xf7a356cf);
+    if (improvementLayer) {
+        uint plotIndex = improvementLayer->GetSize();
+        if (plotIndex != 0) {
+            --plotIndex;
+            do {
+                const auto improvement = improvementLayer->GetCount(plotIndex);
+                if (improvement != -1 &&
+                    GameCore::Types::GetIndex(static_cast<GameCore::ImprovementTypes>(improvement)) ==
+                        static_cast<GameCore::ImprovementTypes>(-1)) {
+                    improvementLayer->SetCount(plotIndex, -1);
+                }
+            } while (plotIndex-- != 0);
+        }
+    }
+}
+
 // Linux XP2 RVA 0x2bba5f0
 bool Instance::Layer::ReadCountData(::Serialization::IStream & loadFrom) {
     Serialization::ReadArray(loadFrom, m_pCount, m_uiCount);
@@ -317,6 +358,68 @@ void Instance::Uninitialize() {
     m_ePlayer = PlayerTypes::NO_PLAYER;
     m_uiCachedNumRevealedHexes = 0u;
     m_bCachedNumRevealedHexesOld = false;
+}
+
+// Linux XP2 RVA 0x2bbab70
+Instance::Instance()
+    : m_syncArchive(*this, AutoVariableString("Visibility::Instance"), AutoVariable::GetSyncManager()),
+      m_pkParent(nullptr),
+      m_ePlayer(PlayerTypes::NO_PLAYER),
+      m_uiPlotCount(AutoVariableString("m_uiPlotCount"), m_syncArchive, uint(0), false),
+      m_uiGridWidth(AutoVariableString("m_uiGridWidth"), m_syncArchive, uint(0), false),
+      m_uiGridHeight(AutoVariableString("m_uiGridHeight"), m_syncArchive, uint(0), false),
+      m_uiCachedNumRevealedHexes(AutoVariableString("m_uiCachedNumRevealedHexes"), m_syncArchive, uint(0), false),
+      m_bWrapX(AutoVariableString("m_bWrapX"), m_syncArchive, false, false),
+      m_bWrapY(AutoVariableString("m_bWrapY"), m_syncArchive, false, false),
+      m_bCachedNumRevealedHexesOld(AutoVariableString("m_bCachedNumRevealedHexesOld"), m_syncArchive, false, false),
+      m_pbPlayerRevealed(AutoVariableString("m_pbPlayerRevealed"), m_syncArchive),
+      m_aExplicitLayers(AutoVariableString("m_aExplicitLayers"), m_syncArchive),
+      m_aCombinedLayers(AutoVariableString("m_aCombinedLayers"), m_syncArchive),
+      m_aOutgoingVisibilityBlockers(AutoVariableString("m_aOutgoingVisibilityBlockers"), m_syncArchive),
+      m_aOutgoingVisibility(AutoVariableString("m_aOutgoingVisibility"), m_syncArchive),
+      m_bIsInitialized(false) {
+    m_aPlotVisibilityLayers[0] = nullptr;
+    m_aPlotVisibilityLayers[1] = nullptr;
+    m_aExplicitLayers.SetDeltaDesyncCallback(
+        fastdelegate::FastDelegate1<FAutoVariableBase*, void>(this, &Instance::OnLayerDesync));
+    m_aCombinedLayers.SetDeltaDesyncCallback(
+        fastdelegate::FastDelegate1<FAutoVariableBase*, void>(this, &Instance::OnLayerDesync));
+}
+
+// Linux XP2 RVA 0x2bbb2f0
+bool Instance::Initialize(GameCore::Map::Player::Visibility::Manager * pkParent,
+                          GameCore::PlayerTypes ePlayer, uint uiGridWidth, uint uiGridHeight,
+                          bool bWrapX, bool bWrapY) {
+    const uint uiPlotCount = uiGridWidth * uiGridHeight;
+    if (m_bIsInitialized && m_pkParent == pkParent && m_ePlayer == ePlayer &&
+        !(m_uiPlotCount != uiPlotCount) && !(m_bWrapX != bWrapX) && !(m_bWrapY != bWrapY)) {
+        return false;
+    }
+
+    if (m_uiPlotCount != uiPlotCount) Destroy();
+    m_syncArchive.SetID(ePlayer != PlayerTypes::NO_PLAYER
+                            ? GameCore::Player::ComponentID(ePlayer, static_cast<uint>(ePlayer),
+                                                            GameCore::Player::ComponentID::PLAYER_VISIBILITY).GetBits()
+                            : ~0u);
+    m_pkParent = pkParent;
+    m_ePlayer = ePlayer;
+    m_uiCachedNumRevealedHexes = 0;
+    m_bCachedNumRevealedHexesOld = false;
+    CopyAssignment(m_uiPlotCount, uiPlotCount);
+    CopyAssignment(m_uiGridWidth, uiGridWidth);
+    CopyAssignment(m_uiGridHeight, uiGridHeight);
+    CopyAssignment(m_bWrapX, bWrapX);
+    CopyAssignment(m_bWrapY, bWrapY);
+
+    m_aOutgoingVisibility.edit().clear();
+    const PlayerTypeCount playerCount{ePlayer, 1};
+    m_aOutgoingVisibility.edit().push_back(playerCount);
+    m_aOutgoingVisibilityBlockers.edit().clear();
+    InitializeVisibilityLayer();
+    m_pbPlayerRevealed.edit().clear();
+    m_pbPlayerRevealed.edit().resize(uiPlotCount, false);
+    m_bIsInitialized = true;
+    return true;
 }
 
 // Linux XP2 RVA 0x2bbb740
