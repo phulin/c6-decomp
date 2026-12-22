@@ -1,4 +1,23 @@
 #include "GameCore/City/Districts.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/Espionage.hpp"
+#include "GameCore/Player/NameManager.hpp"
+#include "GameCore/Player/Techs.hpp"
+#include "GameCore/Player/Treasury.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Rules/Economic/Functions.hpp"
+#include "GameCore/Rules/Economic/Instance.hpp"
+#include "GameCore/Unit/Operations/SpyCounterspy.hpp"
+#include "GameCore/Utilities/Queue.inl"
+#include "GameCore/Utilities/WeightedVector.hpp"
+#include "GameCore/Utilities/WeightedVector.inl"
+#include "GameCore/Player/ComponentID.inl"
+#include "fastdelegate/MakeDelegate.inl"
 #include "GameCore/City/Manager.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
@@ -354,6 +373,465 @@ int Instance::ComputeNeededDieRoll(UnitOperationTypes operation, const Unit::Ins
         }
     }
     return result;
+}
+
+
+// Linux XP2 RVA 0x2be7fc0
+static void AddCityName(Localization::String& summary, const City::Instance* city) {
+    if (city) {
+        summary << city->GetName();
+    } else {
+        Localization::String unknownCity;
+        unknownCity = static_cast<const Localization::String&>(Localization::Lookup("LOC_UI_RELIGION_UNKNOWN_CITY"));
+        summary << unknownCity.toUTF8();
+    }
+}
+
+// Linux XP2 RVA 0x2be6350
+GameCore::Rules::EspionageResultTypes Instance::GetEspionageResult(
+    UnitOperationTypes operation, Unit::Instance* spy, Unit::Instance* counter) {
+    Random::RandomNumberDelegate rndFcn = fastdelegate::MakeDelegate(
+        Context::Globals::GetGame(), &Game::Instance::GetRandNum);
+    Utilities::WeightedVector<int, 1> weightedResults;
+    ResultsArray results = GetResultsArray(operation, spy, counter, PlotCoord(spy->GetLocation()));
+    for (int i = 0; i <= 5; ++i) weightedResults.push_back(i, results[static_cast<uint>(i)]);
+    return static_cast<Rules::EspionageResultTypes>(
+        weightedResults.ChooseByWeight(&rndFcn, "Rolling Espionage Result"));
+}
+
+// Linux XP2 RVA 0x2be6760
+int Instance::GetTimeToComplete(UnitOperationTypes operation, const Unit::Instance* spy) {
+    const Definition::UnitOperation* definition =
+        Definitions::GetUnitOperationDefinitions().Find(static_cast<uint>(operation));
+    if (!definition) return 0;
+    int turns = definition->GetTurns();
+    int timeReduction = spy->GetEspionage().GetEspionageTimeReduction(operation);
+    const Player::Instance& player = Context::Globals::GetPlayer(spy->GetOwner());
+    const PlayerTypes targetPlayer = spy->GetPlot()->GetCityAttributes().GetPlayer();
+    if (player.GetCulture().IsDominantOver(targetPlayer))
+        timeReduction += Context::Globals::GetParameters()->ESPIONAGE_MISSION_LENGTH_REDUCTION_CULTURAL_DOMINANCE();
+    if (timeReduction > 0) turns = ((100 - timeReduction) * turns) / 100;
+    return Rules::Economic::Get().AdjustForGameSpeed(turns);
+}
+
+// Linux XP2 RVA 0x2be6850
+Unit::Instance* Instance::GetCounterSpy(PlotCoord location) {
+    const Map::Plot::Instance* targetPlot = Context::Globals::GetMap()->GetPlot(location);
+    if (!targetPlot) return nullptr;
+    const PlayerTypes plotOwner = targetPlot->GetOwner();
+    if (plotOwner == PlayerTypes::NO_PLAYER) return nullptr;
+    const auto& unitDefinitions = Definitions::GetUnitDefinitions();
+    Player::Instance& player = Context::Globals::EditPlayer(plotOwner);
+    Player::Units& units = player.EditUnits();
+    for (auto iterator = units.Begin(); iterator != units.End(); ++iterator) {
+        if (iterator->IsDelayedDeath()) continue;
+        if (!unitDefinitions.At(static_cast<uint>(iterator->GetType()))->IsSpy()) continue;
+        if (!iterator->GetPlot()) continue;
+        if (!iterator->HasPendingOperations()) continue;
+        if (iterator->GetOperationQueue().Front()->eOperation != Unit::Operations::SpyCounterspy::GetOperationType())
+            continue;
+        if (Context::Globals::GetMap()->GetPlotDistance(location, iterator->GetLocation()) < 2)
+            return &*iterator;
+        if (!iterator->GetEspionage().IsCounterspyEntireCity()) continue;
+        if (iterator->GetPlot()->GetCityAttributes().GetOwningCity() == targetPlot->GetCityAttributes().GetOwningCity())
+            return &*iterator;
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2be73c0
+Rules::EspionageResultTypes Instance::GetEscapeResult(
+    Unit::Instance* spy, Unit::Instance* counter, bool police) {
+    Random::RandomNumberDelegate rndFcn = fastdelegate::MakeDelegate(
+        Context::Globals::GetGame(), &Game::Instance::GetRandNum);
+    Utilities::WeightedVector<int, 1> weightedResults;
+    ResultsArray results = GetEscapeResultsArray(spy, counter, police);
+    for (int i = 0; i <= 5; ++i) weightedResults.push_back(i, results[static_cast<uint>(i)]);
+    return static_cast<Rules::EspionageResultTypes>(
+        weightedResults.ChooseByWeight(&rndFcn, "Rolling Espionage Result"));
+}
+
+// Linux XP2 RVA 0x2be75c0
+void Instance::JumpToCityCenter(Unit::Instance* spy, UnitOperationTypes operation) {
+    if (!spy->GetPlot()) return;
+    if (const City::Instance* city = City::CManager::GetCity(
+            spy->GetPlot()->GetCityAttributes().GetOwningCity())) {
+        const PlotCoord targetLocation = city->GetLocation();
+        Unit::Placement::Set(spy, targetLocation, 0, 0);
+    } else {
+        KillSpy(operation, spy, nullptr);
+    }
+}
+
+// Linux XP2 RVA 0x2be7650
+void Instance::KillSpy(UnitOperationTypes operation, Unit::Instance* spy, Unit::Instance* counter) {
+    const auto& operationDefinitions = Definitions::GetUnitOperationDefinitions();
+    if (!spy->GetPlot()) return;
+    City::Instance* city = City::CManager::EditCity(spy->GetPlot()->GetCityAttributes().GetOwningCity());
+    const PlayerTypes cityOwner = city ? city->GetOwner() : spy->GetOwner();
+
+    Reporting::Event::Type killEvent(0xc1300ee7u);
+    Reporting::Event::Send(killEvent, spy->GetComponentID(), 0);
+    const PlotCoord spyLocation = spy->GetLocation();
+    Context::Globals::EditPlayer(spy->GetOwner()).EditUnits().DelayedDestroy(spy);
+    Reporting::Event::Type deathEvent(0x8282be20u, 0x2abc3323u);
+    Reporting::Event::Send(deathEvent, static_cast<int>(spy->GetOwner()),
+                            static_cast<int>(counter ? counter->GetOwner() : PlayerTypes::NO_PLAYER));
+
+    Localization::String summary;
+    summary = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_SPY_KILLED_SUMMARY"));
+    summary << spy->GetName();
+    const Definition::UnitOperation* operationDefinition =
+        operationDefinitions.Find(static_cast<uint>(operation));
+    if (operationDefinition) summary << operationDefinition->GetDescription();
+    else summary << "";
+    Rules::Espionage::AddCityName(summary, city);
+
+    Localization::String message;
+    message = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_SPY_KILLED_MESSAGE"));
+    Reporting::Notification::Send(spy->GetOwner(), Reporting::Notification::Type(0x97fde83au),
+                                  spyLocation, message, summary);
+
+    summary = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_KILLED_SUMMARY"));
+    summary << Context::Globals::GetPlayer(spy->GetOwner()).GetCivilizationDescription();
+    if (operationDefinition) summary << operationDefinition->GetDescription();
+    else summary << "";
+    Rules::Espionage::AddCityName(summary, city);
+    Localization::String counterSpyAddendum("");
+    if (counter) {
+        Localization::String counterSpyAddendum = Localization::Lookup("LOC_NOTIFICATION_SPY_COUNTERSPY_ASSIST");
+        counterSpyAddendum << counter->GetName();
+    }
+    summary << counterSpyAddendum;
+    message = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_KILLED_MESSAGE"));
+    Reporting::Notification::Send(cityOwner, Reporting::Notification::Type(0x303db0e1u),
+                                  spyLocation, message, summary);
+
+    if (city && Player::Manager::Get().IsValid(city->GetOwner()))
+        Context::Globals::EditPlayer(city->GetOwner()).EditDiplomacy().AddEspionageIncursion(spy->GetOwner());
+}
+
+// Linux XP2 RVA 0x2be7b20
+void Instance::JumpToDistrict(Unit::Instance* spy, DistrictTypes districtType) {
+    if (!spy->GetPlot()) return;
+    const City::Instance* city = City::CManager::GetCity(
+        spy->GetPlot()->GetCityAttributes().GetOwningCity());
+    const District::Instance* district = city ? city->GetDistricts().GetDistrict(districtType, true) : nullptr;
+    if (district) {
+        const PlotCoord targetLocation = district->GetLocation();
+        Unit::Placement::Set(spy, targetLocation, 0, 0);
+    } else {
+        KillSpy(static_cast<UnitOperationTypes>(-1), spy, nullptr);
+    }
+}
+
+// Linux XP2 RVA 0x2be7c90
+void Instance::AbortMission(UnitOperationTypes operation, Unit::Instance* spy) {
+    if (!spy->GetPlot()) return;
+    const auto& operationDefinitions = Definitions::GetUnitOperationDefinitions();
+    City::Instance* city = City::CManager::EditCity(spy->GetPlot()->GetCityAttributes().GetOwningCity());
+    JumpToCityCenter(spy, static_cast<UnitOperationTypes>(-1));
+    Unit::Operations::Manager::Edit().SetActivityType(spy, UnitActivityTypes::ACTIVITY_AWAKE);
+    ResetSpyData(spy);
+    Reporting::Event::Type event(0xfa75d2aau, 0u);
+    Reporting::Event::Send(event, spy->GetComponentID());
+    Reporting::Event::Type event2(0x3b38bbc1u, 0xeed2453fu);
+    Reporting::Event::Send(event2, spy->GetComponentID());
+
+    Localization::String summary;
+    summary = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_SPY_MISSION_ABORTED_SUMMARY"));
+    summary << spy->GetName();
+    const Definition::UnitOperation* definition =
+        operationDefinitions.Find(static_cast<uint>(operation));
+    if (definition) summary << definition->GetDescription();
+    else summary << "";
+    Rules::Espionage::AddCityName(summary, city);
+    Localization::String message;
+    message = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_SPY_MISSION_ABORTED_MESSAGE"));
+    Reporting::Notification::Send(spy->GetOwner(), Reporting::Notification::Type(0xc50ce99bu),
+                                  spy->GetComponentID(), message, summary);
+}
+
+// Linux XP2 RVA 0x2be8070
+void Instance::ResetFailedSpy(UnitOperationTypes operation, Unit::Instance* spy) {
+    if (!spy->GetPlot()) return;
+    const auto& operationDefinitions = Definitions::GetUnitOperationDefinitions();
+    City::Instance* city = City::CManager::EditCity(spy->GetPlot()->GetCityAttributes().GetOwningCity());
+    JumpToCityCenter(spy, static_cast<UnitOperationTypes>(-1));
+    Unit::Operations::Manager::Edit().SetActivityType(spy, UnitActivityTypes::ACTIVITY_AWAKE);
+    ResetSpyData(spy);
+    Reporting::Event::Type event(0xfa75d2aau, 0u);
+    Reporting::Event::Send(event, spy->GetComponentID());
+
+    Localization::String summary;
+    summary = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_SPY_MISSION_FAILED_SUMMARY"));
+    summary << spy->GetName();
+    const Definition::UnitOperation* definition =
+        operationDefinitions.Find(static_cast<uint>(operation));
+    if (definition) summary << definition->GetDescription();
+    else summary << "";
+    Rules::Espionage::AddCityName(summary, city);
+    Localization::String message;
+    message = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_SPY_MISSION_FAILED_MESSAGE"));
+    Reporting::Notification::Send(spy->GetOwner(), Reporting::Notification::Type(0xfb7aadb4u),
+                                  spy->GetComponentID(), message, summary);
+}
+
+// Linux XP2 RVA 0x2be82d0
+void Instance::CaptureSpy(UnitOperationTypes operation, Unit::Instance* spy, Unit::Instance* counter) {
+    const auto& operationDefinitions = Definitions::GetUnitOperationDefinitions();
+    if (!spy->GetPlot()) return;
+    City::Instance* city = City::CManager::EditCity(spy->GetPlot()->GetCityAttributes().GetOwningCity());
+    if (!city) return;
+    Player::Instance& capturingPlayer = Context::Globals::GetPlayer(city->GetOwner());
+    Player::Instance& spyingPlayer = Context::Globals::GetPlayer(spy->GetOwner());
+    const PlotCoord spyLocation = spy->GetLocation();
+    capturingPlayer.EditEspionage().AddCapturedSpy(spy);
+    spyingPlayer.EditEspionage().MoveSpyOffMap(spy, -1, PlotCoord(-9999, -9999));
+    Reporting::Event::Type event(0x8282be20u, 0x71fac12eu);
+    Reporting::Event::Send(event, static_cast<int>(spyingPlayer.GetID()),
+                           static_cast<int>(capturingPlayer.GetID()),
+                           spyingPlayer.GetEspionage().GetNumSpiesOffMap() - 1);
+
+    Localization::String summary;
+    summary = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_SPY_CAPTURED_SUMMARY"));
+    summary << spy->GetName();
+    const Definition::UnitOperation* definition = operationDefinitions.Find(static_cast<uint>(operation));
+    if (definition) summary << definition->GetDescription();
+    else summary << "";
+    summary << city->GetName();
+    Localization::String message;
+    message = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_SPY_CAPTURED_MESSAGE"));
+    Reporting::Notification::Send(spy->GetOwner(), Reporting::Notification::Type(0xfbfbde2bu),
+                                  spyLocation, message, summary);
+
+    summary = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_CAPTURED_SUMMARY"));
+    summary << spyingPlayer.GetCivilizationDescription();
+    if (definition) summary << definition->GetDescription();
+    else summary << "";
+    summary << city->GetName();
+    Localization::String counterSpyAddendum("");
+    if (counter) {
+        Localization::String counterSpyAddendum = Localization::Lookup("LOC_NOTIFICATION_SPY_COUNTERSPY_ASSIST");
+        counterSpyAddendum << counter->GetName();
+    }
+    summary << counterSpyAddendum;
+    message = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_CAPTURED_MESSAGE"));
+    Reporting::Notification::Send(city->GetOwner(), Reporting::Notification::Type(0xfc87bcf9u),
+                                  spyLocation, message, summary);
+    Context::Globals::GetGame()->GetSignals().OnSpyCaptured.Dispatch(spy->GetOwner(), city, true);
+    Context::Globals::EditPlayer(city->GetOwner()).EditDiplomacy().AddEspionageIncursion(spy->GetOwner());
+}
+
+// Linux XP2 RVA 0x2be8800
+void Instance::RewardCounterSpy(UnitOperationTypes operation, Rules::EspionageResultTypes,
+                                Unit::Instance* counter) {
+    if (!counter->GetPlot()) return;
+    const int plotIndex = counter->GetPlot()->GetIndex();
+    const auto& operationDefinitions = Definitions::GetUnitOperationDefinitions();
+    City::Instance* city = City::CManager::EditCity(counter->GetPlot()->GetCityAttributes().GetOwningCity());
+    JumpToCityCenter(counter, static_cast<UnitOperationTypes>(-1));
+    LevelUpSpy(counter);
+    Unit::Operations::Manager::Edit().GetQueue(counter).PopFront();
+    ResetSpyData(counter);
+    Unit::Operations::Manager::Edit().SetActivityType(counter, UnitActivityTypes::ACTIVITY_AWAKE);
+
+    Player::Instance& player = Context::Globals::GetPlayer(counter->GetOwner());
+    const int nameIndex = player.GetNameManager().GetIndexFromCitizenName(counter->GetName());
+    const int level = counter->GetExperience().GetLevel();
+    Player::Instance& editingPlayer = Context::Globals::EditPlayer(counter->GetOwner());
+    editingPlayer.EditEspionage().AddSpyMission(nameIndex, Unit::Operations::SpyCounterspy::GetOperationType(),
+        city->GetOwner(), plotIndex, city->GetID(), static_cast<Rules::EspionageResultTypes>(5), level, -1);
+    Reporting::Event::Type event(0xfa75d2aau, 0u);
+    Reporting::Event::Send(event, counter->GetComponentID());
+
+    Localization::String summary;
+    Localization::String message;
+    summary = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_SPY_COUNTERSPY_PROMOTED_SUMMARY"));
+    const Definition::UnitOperation* definition = operationDefinitions.Find(static_cast<uint>(operation));
+    if (definition) summary << definition->GetDescription();
+    else summary << "";
+    Rules::Espionage::AddCityName(summary, city);
+    summary << counter->GetName();
+    message = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_SPY_COUNTERSPY_PROMOTED_MESSAGE"));
+    Reporting::Notification::Send(counter->GetOwner(), Reporting::Notification::Type(0xdd8850e6u),
+                                  counter->GetLocation(), message, summary);
+}
+
+// Linux XP2 RVA 0x2be8b40
+void Instance::LevelUpSpy(Unit::Instance* spy) {
+    if (spy->GetExperience().GetLevel() < Context::Globals::GetParameters()->ESPIONAGE_MAX_LEVEL()) {
+        const int experience = spy->GetExperience().GetExperienceForNextLevel();
+        spy->EditExperience().ChangeExperience(experience);
+    }
+}
+
+// Linux XP2 RVA 0x2be9ff0
+bool Instance::DoesPlayerHaveMissionUnderwayAt(PlayerTypes playerType, UnitOperationTypes operation,
+                                               PlotCoord location) {
+    Player::Instance& player = Context::Globals::GetPlayer(playerType);
+    const auto& unitDefinitions = Definitions::GetUnitDefinitions();
+    Player::Units& units = player.EditUnits();
+    for (auto iterator = units.Begin(); iterator != units.End(); ++iterator) {
+        if (iterator->IsDelayedDeath()) continue;
+        if (!unitDefinitions.At(static_cast<uint>(iterator->GetType()))->IsSpy()) continue;
+        if (!iterator->GetPlot()) continue;
+        if (iterator->GetPlot()->GetLocation() == location) {
+            if (iterator->GetEspionage().GetOperation() == operation) return true;
+        }
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2be99f0
+int Instance::GetTravelTime(const Unit::Instance*, const City::Instance* city) {
+    int returnValue = 100;
+    const auto& districtDefinitions = Definitions::GetDistrictDefinitions();
+    if (city) {
+        for (auto* district : districtDefinitions) {
+            if (city->GetDistricts().HasDistrict(static_cast<DistrictTypes>(district->GetCollectionIndex()), true, true)) {
+                const int travelTime = district->GetTravelTime();
+                int candidate = returnValue;
+                if (travelTime <= returnValue) candidate = travelTime;
+                if (travelTime >= 0) returnValue = candidate;
+            }
+        }
+    }
+    return Rules::Economic::Get().AdjustForGameSpeed(returnValue);
+}
+
+// Linux XP2 RVA 0x2be9ab0
+int Instance::GetEstablishInCityTime(const Unit::Instance* spy, const City::Instance* city) {
+    int returnValue = 0;
+    if (spy && city && spy->GetOwner() != city->GetOwner()) {
+        const UnitOperationTypes operation = static_cast<UnitOperationTypes>(0xb2cca377u);
+        const Definition::UnitOperation* definition =
+            Definitions::GetUnitOperationDefinitions().Find(static_cast<uint>(operation));
+        if (definition) {
+            int turns = definition->GetTurns();
+            int reduction = spy->GetEspionage().GetEstablishInCityTimeReduction();
+            const int maximumReduction = 100;
+            reduction = eastl::min(maximumReduction, reduction);
+            if (reduction > 0) turns = ((100 - reduction) * turns) / 100;
+            returnValue = Rules::Economic::Get().AdjustForGameSpeed(turns);
+        }
+    }
+    return returnValue;
+}
+
+// Linux XP2 RVA 0x2be90e0
+bool Instance::ArePoliceInPosition(Unit::Instance* spy) {
+    if (!spy->GetPlot()) return false;
+    City::Instance* city = City::CManager::EditCity(spy->GetPlot()->GetCityAttributes().GetOwningCity());
+    if (!city) return false;
+    const DistrictTypes spyChoice = spy->GetEspionage().GetEscapeRoute();
+    const auto& districtDefinitions = Definitions::GetDistrictDefinitions();
+    int maxTravelTime = 0;
+    for (auto* district : districtDefinitions) {
+        if (district->GetTravelTime() > maxTravelTime) maxTravelTime = district->GetTravelTime();
+    }
+    if (maxTravelTime == 0) return false;
+    ++maxTravelTime;
+    Utilities::WeightedVector<DistrictTypes, 1> escapeRouteCovered;
+    for (auto* district : districtDefinitions) {
+        if (city->GetDistricts().HasDistrict(static_cast<DistrictTypes>(district->GetCollectionIndex()), true, true) &&
+            district->GetTravelTime() > 0) {
+            const DistrictTypes type = static_cast<DistrictTypes>(district->GetCollectionIndex());
+            escapeRouteCovered.push_back(type, maxTravelTime - district->GetTravelTime());
+        }
+    }
+    Random::RandomNumberDelegate rndFcn = fastdelegate::MakeDelegate(
+        Context::Globals::GetGame(), &Game::Instance::GetRandNum);
+    return spyChoice == escapeRouteCovered.ChooseByWeight(&rndFcn, "Police Exit Covered");
+}
+
+// Linux XP2 RVA 0x2be8ba0
+void Instance::ResolveEscape(Unit::Instance* spy) {
+    if (!spy->GetPlot()) return;
+    const auto& districtDefinitions = Definitions::GetDistrictDefinitions();
+    Player::Instance& spyPlayer = Context::Globals::GetPlayer(spy->GetOwner());
+    City::Instance* city = City::CManager::EditCity(spy->GetPlot()->GetCityAttributes().GetOwningCity());
+    spy->EditEspionage().SetIsEscaping(false);
+    const bool police = ArePoliceInPosition(spy);
+    Rules::EspionageResultTypes result = GetEscapeResult(spy, nullptr, police);
+    if (spy->GetPlot()->IsCity() && Context::Globals::GetPlayer(spy->GetPlot()->GetOwner()).IsMinor() &&
+        result == Rules::EspionageResultTypes::ESPIONAGE_CAPTURED)
+        result = static_cast<Rules::EspionageResultTypes>(0);
+
+    if (result == Rules::EspionageResultTypes::ESPIONAGE_FAIL_MUST_ESCAPE) {
+        AwardLoot(spy);
+        const int travelTime = districtDefinitions.At(static_cast<uint>(spy->GetEspionage().GetEscapeRoute()))->GetTravelTime();
+        Localization::String summary;
+        Localization::String message;
+        summary = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_SPY_ESCAPED_CAPTURE_SUMMARY"));
+        summary << spy->GetName();
+        summary << travelTime;
+        message = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_SPY_ESCAPED_CAPTURE_MESSAGE"));
+        Reporting::Notification::Send(spy->GetOwner(), Reporting::Notification::Type(0x18051474u),
+                                      spy->GetLocation(), message, summary);
+        summary = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_ESCAPED_CAPTURE_SUMMARY"));
+        summary << city->GetName();
+        message = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_ESCAPED_CAPTURE_MESSAGE"));
+        Reporting::Notification::Send(city->GetOwner(), Reporting::Notification::Type(0x18051474u),
+                                      city->GetLocation(), message, summary);
+        const int returnTurn = Context::Globals::GetGame()->GetCurrentGameTurn() + travelTime;
+        if (City::Instance* capitalCity = spyPlayer.GetCities().GetCapitalCity()) {
+            const PlotCoord returnLocation = capitalCity->GetLocation();
+            spyPlayer.EditEspionage().MoveSpyOffMap(spy, returnTurn, returnLocation);
+        } else {
+            Unit::Manager::Edit().Kill(spy, true, PlayerTypes::NO_PLAYER);
+        }
+    } else if (result == Rules::EspionageResultTypes::ESPIONAGE_KILLED) {
+        Shared::Instance::AwardCounterYield(spy, city->GetOwner());
+        KillSpy(spy->GetEspionage().GetOperation(), spy, spy);
+    } else if (result == Rules::EspionageResultTypes::ESPIONAGE_CAPTURED) {
+        Shared::Instance::AwardCounterYield(spy, city->GetOwner());
+        CaptureSpy(spy->GetEspionage().GetOperation(), spy, spy);
+    } else {
+        JumpToCityCenter(spy, static_cast<UnitOperationTypes>(-1));
+    }
+    Unit::Operations::Manager::Edit().SetActivityType(spy, UnitActivityTypes::ACTIVITY_AWAKE);
+    if (city) {
+        const int nameIndex = spyPlayer.GetNameManager().GetIndexFromCitizenName(spy->GetName());
+        const int newLevel = spy->GetExperience().GetLevel() + spy->GetExperience().CanPromote();
+        Context::Globals::EditPlayer(spy->GetOwner()).EditEspionage().UpdateWithEscapeResult(
+            nameIndex, spy->GetEspionage().GetOperation(), city->GetOwner(), city->GetID(), result, newLevel);
+    }
+    spy->EditEspionage().SetOperation(static_cast<UnitOperationTypes>(-1));
+}
+
+
+// Linux XP2 RVA 0x2be92d0
+void Instance::AwardLoot(Unit::Instance* spy) {
+    if (!spy->GetPlot()) return;
+    const Unit::Espionage& espionage = spy->GetEspionage();
+    if (espionage.GetSiphonedGold() > 0) {
+        City::Instance* city = City::CManager::EditCity(spy->GetPlot()->GetCityAttributes().GetOwningCity());
+        if (!city) return;
+        Context::Globals::EditPlayer(spy->GetOwner()).EditTreasury().ChangeGoldBalance(
+            FixedPoint(espionage.GetSiphonedGold()));
+        city->EditGold().ChangeSiphonedGold(espionage.GetSiphonedGold());
+        Context::Globals::GetGame()->GetSignals().OnSpySiphonFunds.Dispatch(spy->GetOwner(), city, true);
+        LevelUpSpy(spy);
+        return;
+    }
+    if (espionage.GetStolenBoost() != -1) {
+        City::Instance* city = City::CManager::EditCity(spy->GetPlot()->GetCityAttributes().GetOwningCity());
+        if (!city) return;
+        Context::Globals::EditPlayer(spy->GetOwner()).EditTechs().TriggerBoost(static_cast<TechTypes>(espionage.GetStolenBoost()),
+                                                                                static_cast<BoostSource>(4));
+        Context::Globals::GetGame()->GetSignals().OnSpyStealTechBoost.Dispatch(spy->GetOwner(), city, true);
+        LevelUpSpy(spy);
+        return;
+    }
+    if (espionage.GetStolenGreatWork() != static_cast<GreatWorkListIndex>(-1)) {
+        City::Instance* city = City::CManager::EditCity(spy->GetPlot()->GetCityAttributes().GetOwningCity());
+        if (!city) return;
+        city->EditBuildings().RemoveGreatWork(espionage.GetStolenGreatWork());
+        Context::Globals::EditPlayer(spy->GetOwner()).EditCities().AddGreatWork(espionage.GetStolenGreatWork());
+        Context::Globals::GetGame()->GetSignals().OnSpyGreatWorkHeist.Dispatch(spy->GetOwner(), city, true);
+        LevelUpSpy(spy);
+    }
 }
 
 } // namespace GameCore::Rules::Espionage
