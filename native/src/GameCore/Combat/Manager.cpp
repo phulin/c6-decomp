@@ -80,6 +80,7 @@
 #include "GameCore/Map/Functions.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/UnitContainer.inl"
+#include "Types/LinearAlloc/DefaultInline.inl"
 #include "Types/Vector.inl"
 #include "GameCore/Unit/CManager.hpp"
 #include "GameCore/Unit/Manager.hpp"
