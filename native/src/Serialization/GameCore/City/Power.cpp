@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/City/Power.hpp"
 #include "Serialization/FieldStreams.inl"
 #include "GameCore/City/FreePowerSource.hpp"
