@@ -12,7 +12,7 @@
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Map/River/Manager.hpp"
 #include "GameCore/Map/Terrain/PlotIndexArray.hpp"
-#include "Lua/Table.hpp"
+#include "Lua/Table.inl"
 #include "lua_State.hpp"
 #include "GameCore/Lua/ScopedInstance.inl"
 #include "GameCore/Map/Feature/Manager.hpp"
@@ -167,8 +167,9 @@ int32 IMapTerrainBuilder::lSetFeatureType(lua_State* L) {
 // Linux XP2 RVA 0x2ccd9c0
 int32 IMapTerrainBuilder::lSetMultiPlotFeatureType(lua_State* L) {
     GameCore::Map::Terrain::PlotIndexArray plots;
-    const bool isTable = lua_istable(L, 1);
-    if (isTable) {
+    if (!lua_istable(L, 1)) {
+        lua_pushboolean(L, false);
+    } else {
         ::Lua::Table table(L, 1);
         for (auto it = table.begin(); it != table.end(); ++it) {
             const int plot = it->second;
@@ -179,8 +180,6 @@ int32 IMapTerrainBuilder::lSetMultiPlotFeatureType(lua_State* L) {
         const bool result = Context::Globals::EditMap()->GetTerrainBuilder().SetMultiTiledFeatureType(
             plots, Map::Terrain::Builder::FeatureParam(feature));
         lua_pushboolean(L, result);
-    } else {
-        lua_pushboolean(L, false);
     }
     return 1;
 }
