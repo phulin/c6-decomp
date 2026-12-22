@@ -53,9 +53,6 @@ void IGameEffects::RegisterMembers(lua_State * L) {
     RegisterMethod(L, lGetRequirementSetInnerRequirements, "GetRequirementSetInnerRequirements");
 }
 
-// Linux XP2 RVA 0x2cbcfb0
-const char * IGameEffects::GetInstanceName() { return "GameEffects"; }
-
 // Linux XP2 RVA 0x2cb7b30
 void IGameEffects::Register(lua_State* L) {
     if (!ms_pkInitializer) {

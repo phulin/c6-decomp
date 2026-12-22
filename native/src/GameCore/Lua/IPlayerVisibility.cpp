@@ -16,9 +16,6 @@ namespace GameCore::Lua {
 // Linux XP2 RVA 0x2cdeed0
 void IPlayerVisibility::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
-// Linux XP2 RVA 0x2cdf260
-const char * IPlayerVisibility::GetTypeName() { return "PlayerVisibility"; }
-
 // Linux XP2 RVA 0x2cde770
 void IPlayerVisibility::Register(lua_State* L) {
     ::Lua::Details::CCallWithErrorHandling(L, pRegister, nullptr);

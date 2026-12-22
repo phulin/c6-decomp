@@ -30,9 +30,6 @@ void ICityManager::RegisterMembers(lua_State * L) {
     RegisterMethod(L, lDestroyDistrict, "DestroyDistrict");
 }
 
-// Linux XP2 RVA 0x2ca5f50
-const char * ICityManager::GetInstanceName() { return "CityManager"; }
-
 // Linux XP2 RVA 0x2ca57e0
 void ICityManager::Register(lua_State* L) {
     if (!ms_pkInitializer) {

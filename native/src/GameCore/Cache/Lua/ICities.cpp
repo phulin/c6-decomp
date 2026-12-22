@@ -14,9 +14,6 @@ void ICities::RegisterMembers(lua_State * L) {
     RegisterMethod(L, lGetPlotWorkingCity, "GetPlotWorkingCity");
 }
 
-// Linux XP2 RVA 0x2770fb0
-const char * ICities::GetInstanceName() { return "Cities"; }
-
 // Linux XP2 RVA 0x2770920
 void ICities::Register(lua_State* L) {
     if (!ms_pkInitializer) {

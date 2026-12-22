@@ -35,9 +35,6 @@
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2cb5600
-const char * IUnit::GetTypeName() { return "Unit"; }
-
 // Linux XP2 RVA 0x2ce2ee0
 void IUnit::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 

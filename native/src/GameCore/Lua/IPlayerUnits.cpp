@@ -9,9 +9,6 @@
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2cd6210
-const char * IPlayerUnits::GetTypeName() { return "PlayerUnits"; }
-
 // Linux XP2 RVA 0x2cde490
 void IPlayerUnits::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 

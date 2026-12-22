@@ -81,9 +81,6 @@ void IGame::RegisterMembers(lua_State * L) {
     RegisterMethod(L, lUnlockAchievement, "UnlockAchievement");
 }
 
-// Linux XP2 RVA 0x2cb5590
-const char * IGame::GetInstanceName() { return "Game"; }
-
 // Linux XP2 RVA 0x2cb2720
 void IGame::Register(lua_State* L) {
     if (!ms_pkInitializer) {

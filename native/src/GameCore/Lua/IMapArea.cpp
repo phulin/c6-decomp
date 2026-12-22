@@ -12,9 +12,6 @@ namespace GameCore::Lua {
 // Linux XP2 RVA 0x2cc5360
 void IMapArea::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
-// Linux XP2 RVA 0x2cc5530
-const char * IMapArea::GetTypeName() { return "Area"; }
-
 // Linux XP2 RVA 0x2cc4d60
 void IMapArea::PushMethods(lua_State* L, int t) {
     hks_pushnamedcclosure(L, lIsNone, 0, "lIsNone", 0);

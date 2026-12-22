@@ -11,9 +11,6 @@ namespace GameCore::Lua {
 // Linux XP2 RVA 0x2ca08b0
 void IBarbarianTribes::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 
-// Linux XP2 RVA 0x2ca0a90
-const char * IBarbarianTribes::GetTypeName() { return "IBarbarianTribes"; }
-
 // Linux XP2 RVA 0x2ca07f0
 void IBarbarianTribes::PushMethods(lua_State* L, int t) {
     hks_pushnamedcclosure(L, lCreateTribeOfType, 0, "lCreateTribeOfType", 0);

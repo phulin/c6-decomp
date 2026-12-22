@@ -12,9 +12,6 @@
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2cd6270
-const char * IPlayerDiplomacy::GetTypeName() { return "PlayerDiplomacy"; }
-
 // Linux XP2 RVA 0x2cd88e0
 void IPlayerDiplomacy::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 

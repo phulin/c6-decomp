@@ -9,9 +9,6 @@
 
 namespace GameCore::Cache::Lua {
 
-// Linux XP2 RVA 0x278b1d0
-const char * IGame::GetInstanceName() { return "Game"; }
-
 // Linux XP2 RVA 0x2786af0
 void IGame::Register(lua_State* L) {
     if (!ms_pkInitializer) {

@@ -43,9 +43,6 @@ void IPlayerManager::RegisterMembers(lua_State * L) {
     RegisterMethod(L, lSetDefaultProperty, "SetDefaultProperty");
 }
 
-// Linux XP2 RVA 0x2cdbc90
-const char * IPlayerManager::GetInstanceName() { return "PlayerManager"; }
-
 // Linux XP2 RVA 0x2cdaaf0
 void IPlayerManager::Register(lua_State* L) {
     if (!ms_pkInitializer) {

@@ -32,9 +32,6 @@ void IPlayerManager::RegisterMembers(lua_State * L) {
     RegisterMethod(L, lGetAliveBarbarianIDs, "GetAliveBarbarianIDs");
 }
 
-// Linux XP2 RVA 0x27a66b0
-const char * IPlayerManager::GetInstanceName() { return "PlayerManager"; }
-
 // Linux XP2 RVA 0x27a5940
 void IPlayerManager::Register(lua_State* L) {
     if (!ms_pkInitializer) {

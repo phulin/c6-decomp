@@ -16,9 +16,6 @@
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2ca12e0
-const char * ICity::GetTypeName() { return "City"; }
-
 // Linux XP2 RVA 0x2ca1460
 void ICity::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 

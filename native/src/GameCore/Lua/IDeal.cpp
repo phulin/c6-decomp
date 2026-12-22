@@ -26,9 +26,6 @@ int32 IDeal::lIsGift(lua_State * L) {
     return BasicLuaMethod(L, &Diplomacy::Deal::Instance::IsGift);
 }
 
-// Linux XP2 RVA 0x2ca9bc0
-const char * IDeal::GetTypeName() { return "DiplomacyDeal"; }
-
 // Linux XP2 RVA 0x2ca81b0
 void IDeal::PushMethods(lua_State* L, int t) {
     hks_pushnamedcclosure(L, lGetPlayer1ID, 0, "lGetPlayer1ID", 0);

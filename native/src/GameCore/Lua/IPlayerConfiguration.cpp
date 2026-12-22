@@ -31,9 +31,6 @@ int32 IPlayerConfiguration::lGetColor(lua_State * L) {
     return BasicLuaMethod(L, &GameCore::Configuration::Player::Instance::GetColor);
 }
 
-// Linux XP2 RVA 0x2cd75c0
-const char * IPlayerConfiguration::GetTypeName() { return "PlayerConfiguration"; }
-
 // Linux XP2 RVA 0x2cd69d0
 void IPlayerConfiguration::Register(lua_State* L) {
     ::Lua::Details::CCallWithErrorHandling(L, pRegister, nullptr);

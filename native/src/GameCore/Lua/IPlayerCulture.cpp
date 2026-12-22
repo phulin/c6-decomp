@@ -8,9 +8,6 @@
 
 namespace GameCore::Lua {
 
-// Linux XP2 RVA 0x2cd6260
-const char * IPlayerCulture::GetTypeName() { return "PlayerCulture"; }
-
 // Linux XP2 RVA 0x2cd7640
 void IPlayerCulture::HandleMissingInstance(lua_State * L) { DefaultHandleMissingInstance(L); }
 

@@ -22,9 +22,6 @@ void ICityManager::RegisterMembers(lua_State * L) {
     RegisterMethod(L, lIsDistrict, "IsDistrict");
 }
 
-// Linux XP2 RVA 0x277c990
-const char * ICityManager::GetInstanceName() { return "CityManager"; }
-
 // Linux XP2 RVA 0x277bc10
 void ICityManager::Register(lua_State* L) {
     if (!ms_pkInitializer) {

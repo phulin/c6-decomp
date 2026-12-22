@@ -15,9 +15,6 @@ int32 IGameEras::lGetCurrentEra(lua_State * L) {
     return BasicLuaMethod(L, &Game::Eras::GetCurrentEra);
 }
 
-// Linux XP2 RVA 0x2cbd340
-const char * IGameEras::GetTypeName() { return "GameEras"; }
-
 // Linux XP2 RVA 0x2cbd080
 void IGameEras::Register(lua_State* L) {
     if (!ms_pkInitializer) {
