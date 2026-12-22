@@ -611,8 +611,8 @@ bool Instance::IsBetterReligiousDefenderThan(const Unit::Instance* pNewUnit,
                                              const Unit::Instance* pExistingUnit,
                                              const Unit::Instance* pkAttacker) {
     if (pNewUnit && pkAttacker &&
-        pNewUnit->GetReligion().GetReligionType() ==
-            pkAttacker->GetReligion().GetReligionType()) {
+        pkAttacker->GetReligion().GetReligionType() ==
+            pNewUnit->GetReligion().GetReligionType()) {
         return false;
     }
     if (!pExistingUnit) return true;
