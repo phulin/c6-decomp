@@ -11,7 +11,7 @@ DUMP = layout.ROOT / "target/cpp/xp2-layout/dump.txt"
 class ContainerTest(unittest.TestCase):
     def test_distinct_namespaces(self):
         spell = generate.Spellings([])
-        for name in ("unordered_map", "unordered_set", "hash"):
+        for name in ("unordered_map", "unordered_multimap", "unordered_set", "hash"):
             self.assertEqual(spell("std::MSVC2012::" + name), "std::MSVC2012::" + name)
             self.assertEqual(spell("std::__1::" + name), "std::" + name)
 

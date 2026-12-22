@@ -70,6 +70,7 @@ public:
     _Hash(const typename Traits::key_compare& compare, const typename Traits::allocator_type& alloc);
     iterator find(const key_type& key);
     const_iterator find(const key_type& key) const;
+    std::pair<const_iterator, const_iterator> equal_range(const key_type& key) const;
     iterator begin();
     const_iterator begin() const;
     const_iterator end() const;
@@ -114,6 +115,18 @@ public:
         Key, Mapped, Detail::_Uhash_compare<Key, H, Eq>, Alloc, false>>;
     unordered_map();
     Mapped& operator[](Key&& key);
+};
+
+// XP2 0x29fc860 and 0x29fc890. Random leader pools allow multiple aliases.
+template<class Key, class Mapped, class H, class Eq, class Alloc>
+class unordered_multimap : public Detail::_Hash<Detail::_Umap_traits<
+    Key, Mapped, Detail::_Uhash_compare<Key, H, Eq>, Alloc, true>> {
+public:
+    using _Mybase = Detail::_Hash<Detail::_Umap_traits<
+        Key, Mapped, Detail::_Uhash_compare<Key, H, Eq>, Alloc, true>>;
+    unordered_multimap();
+    template<class... Args>
+    typename _Mybase::iterator emplace(Args&&... args);
 };
 
 template<class M, class A>
