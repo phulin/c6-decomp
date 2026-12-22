@@ -2615,7 +2615,7 @@ bool BuildQueue::CanTrain(UnitTypes eUnit, bool bIsExclusionTest,
         const auto * pFormCorpsCommandInfo =
             Definitions::GetUnitCommandDefinitions().Find(0x1d13421du);
         bCanTrainCorps = pFormCorpsCommandInfo &&
-            Rules::Units::Get().CanFormMilitaryFormation(kPlayer.GetID(), eDomain,
+            Rules::Units::Get().CanFormMilitaryFormation(GetCity().GetOwner(), eDomain,
                 MilitaryFormationTypes::CORPS_MILITARY_FORMATION, nullptr) &&
             GetCorpsArmiesProductionDiscount(eUnit) > FixedPoint(0);
         if (bCanTrainCorps && pkResults) pkResults->SetVariant(0x3652555au, true);
@@ -2626,7 +2626,7 @@ bool BuildQueue::CanTrain(UnitTypes eUnit, bool bIsExclusionTest,
         const auto * pFormArmyCommandInfo =
             Definitions::GetUnitCommandDefinitions().Find(0xae2337d1u);
         bCanTrainArmy = pFormArmyCommandInfo &&
-            Rules::Units::Get().CanFormMilitaryFormation(kPlayer.GetID(), eDomain,
+            Rules::Units::Get().CanFormMilitaryFormation(GetCity().GetOwner(), eDomain,
                 MilitaryFormationTypes::ARMY_MILITARY_FORMATION, nullptr) &&
             GetCorpsArmiesProductionDiscount(eUnit) > FixedPoint(0);
         if (bCanTrainArmy && pkResults) pkResults->SetVariant(0x5b6ee26bu, true);
