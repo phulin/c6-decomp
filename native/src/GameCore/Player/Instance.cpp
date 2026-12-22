@@ -20,6 +20,12 @@ GameCore::Map::Player::Visibility::Instance & Instance::EditVisibility() {
 
 } // namespace GameCore::Player
 
+#include "FAutoVariableConstructor.inl"
+#include "FAutoVariableDestructor.inl"
+#include "FAutoArchiveClassContainer.inl"
+#include "AutoVariable/Functions.hpp"
+#include "GameEffects/Validation.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/Player/Congress.hpp"
 #include "GameCore/Configuration/Game/Instance.hpp"
 #include "GameCore/Types/Functions.hpp"
@@ -125,6 +131,160 @@ void GameCore::Player::Instance::InitializeCivilization() {
 #include "GameCore/IndexList.inl"
 #include "RecycledIDContainer.inl"
 #include "FixedPointT.inl"
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2b2c900
+Instance::Instance(GameCore::PlayerTypes eID)
+    : m_syncArchive(*this, AutoVariableString("Player"), AutoVariable::GetSyncManager()),
+      m_id(AutoVariableString("m_id"), m_syncArchive, eID, false),
+      m_iModifiedTiles(AutoVariableString("m_iModifiedTiles"), m_syncArchive),
+      m_iScore(AutoVariableString("m_iScore"), m_syncArchive),
+      m_iModifiedPillageDistrict(AutoVariableString("m_iModifiedPillageDistrict"), m_syncArchive, 0, false),
+      m_iModifiedPillageImprovement(AutoVariableString("m_iModifiedPillageImprovement"), m_syncArchive, 0, false),
+      m_iUnitModifiedDistrictPercent(AutoVariableString("m_iUnitModifiedDistrictPercent"), m_syncArchive, 0, false),
+      m_iUnitModifiedProjectPercent(AutoVariableString("m_iUnitModifiedProjectPercent"), m_syncArchive, 0, false),
+      m_iUnitModifiedWonderPercent(AutoVariableString("m_iUnitModifiedWonderPercent"), m_syncArchive, 0, false),
+      m_iModifiedScoringScenario1(AutoVariableString("m_iModifiedScoringScenario1"), m_syncArchive, 0, false),
+      m_iModifiedScoringScenario2(AutoVariableString("m_iModifiedScoringScenario2"), m_syncArchive, 0, false),
+      m_iModifiedScoringScenario3(AutoVariableString("m_iModifiedScoringScenario3"), m_syncArchive, 0, false),
+      m_iModifiedLevyTokens(AutoVariableString("m_iModifiedLevyTokens"), m_syncArchive, 0, false),
+      m_iGoldenAgeAddTradeRoute(AutoVariableString("m_iGoldenAgeAddTradeRoute"), m_syncArchive, 0, false),
+      m_iFoundForeignContinentCityAddTradeRoute(
+          AutoVariableString("m_iFoundForeignContinentCityAddTradeRoute"), m_syncArchive, 0, false),
+      m_iIgnoreStrategicResourceLevied(AutoVariableString("m_iIgnoreStrategicResourceLevied"), m_syncArchive, 0, false),
+      m_iHealingFromDispersal(AutoVariableString("m_iHealingFromDispersal"), m_syncArchive, 0, false),
+      m_bIsAlive(AutoVariableString("m_bIsAlive"), m_syncArchive),
+      m_bWasEverAlive(AutoVariableString("m_bWasEverAlive"), m_syncArchive),
+      m_bIsTurnActive(AutoVariableString("m_bIsTurnActive"), m_syncArchive),
+      m_bDynamicTurnsSimultaneousMode(AutoVariableString("m_bDynamicTurnsSimultaneousMode"), m_syncArchive, true, false),
+      m_bCircumnavigatedWorld(AutoVariableString("m_bCircumnavigatedWorld"), m_syncArchive, false, false),
+      m_eHandicap(AutoVariableString("m_eHandicap"), m_syncArchive, GameCore::HandicapTypes(-1), false),
+      m_eMoveCapitalDistrict(AutoVariableString("m_eMoveCapitalDistrict"), m_syncArchive, GameCore::DistrictTypes(-1), false),
+      m_eMoveCapitalProject(AutoVariableString("m_eMoveCapitalProject"), m_syncArchive, GameCore::ProjectTypes(-1), false),
+      m_abUnitsEncountered(AutoVariableString("m_abUnitsEncountered"), m_syncArchive),
+      m_abRevealedFeatures(AutoVariableString("m_abRevealedFeatures"), m_syncArchive),
+      m_abRevealedContinents(AutoVariableString("m_abRevealedContinents"), m_syncArchive),
+      m_aAllowedImprovements(AutoVariableString("m_aAllowedImprovements"), m_syncArchive),
+      m_goodyHutReplacements(AutoVariableString("m_goodyHutReplacements"), m_syncArchive),
+      m_aRandomEventsAvoided(AutoVariableString("m_aRandomEventsAvoided"), m_syncArchive),
+      m_aTerrainWorkImpassable(AutoVariableString("m_aTerrainWorkImpassable"), m_syncArchive),
+      m_aRandomEventNoUnitDamage(AutoVariableString("m_aRandomEventNoUnitDamage"), m_syncArchive),
+      m_aRandomEventModifiedDamageOpposingPlayer(
+          AutoVariableString("m_aRandomEventModifiedDamageOpposingPlayer"), m_syncArchive),
+      m_aPlayerAgendas(AutoVariableString("m_aPlayerAgendas"), m_syncArchive),
+      m_aAgendaVisibilities(AutoVariableString("m_aAgendaVisibilities"), m_syncArchive),
+      m_aFoundForeignContinentCityAddUnitClass(
+          AutoVariableString("m_aFoundForeignContinentCityAddUnitClass"), m_syncArchive),
+      m_aDistrictAddNavalUnit(AutoVariableString("m_aDistrictAddNavalUnit"), m_syncArchive),
+      m_kProperties(AutoVariableString("m_kProperties"), m_syncArchive),
+      m_viSpecialAllowedProjects(AutoVariableString("m_viSpecialAllowedProjects"), m_syncArchive),
+      m_aChopBehaviors(AutoVariableString("m_aChopBehaviors"), m_syncArchive),
+      m_aPillageAdditionals(AutoVariableString("m_aPillageAdditionals"), m_syncArchive),
+      m_aCO2GenerationReductions(AutoVariableString("m_aCO2GenerationReductions"), m_syncArchive),
+      m_bMilitaryCombatAdjacency(AutoVariableString("m_bMilitaryCombatAdjacency"), m_syncArchive, false, false),
+      m_pkPlayerSignals(), m_eEndTurnBlockingType(), m_bIsScratch(false), m_bIsObserver(false),
+      m_Initialized(false), m_bInUse(false), m_ModifierObject() {
+    m_pkTrade = new (Platform::GetMemBlockType(), "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Player_Instance.cpp", 202, 51, 0) GameCore::Player::Trade();
+    m_pkUnits = new (Platform::GetMemBlockType(), "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Player_Instance.cpp", 203, 51, 0) GameCore::Player::Units();
+    m_pkCities = new (Platform::GetMemBlockType(), "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Player_Instance.cpp", 204, 51, 0) GameCore::Player::Cities(this);
+    m_pkNameManager = new (Platform::GetMemBlockType(), "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Player_Instance.cpp", 205, 51, 0) GameCore::Player::NameManager(this);
+    m_pkDiplomacy = new (Platform::GetMemBlockType(), "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Player_Instance.cpp", 206, 51, 0) GameCore::Player::Diplomacy();
+    m_pkDistricts = new (Platform::GetMemBlockType(), "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Player_Instance.cpp", 207, 51, 0) GameCore::Player::Districts(this);
+    m_pkCulture = new (Platform::GetMemBlockType(), "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Player_Instance.cpp", 208, 51, 0) GameCore::Player::Culture(this);
+    m_pkEspionage = new (Platform::GetMemBlockType(), "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Player_Instance.cpp", 209, 51, 0) GameCore::Player::Espionage();
+    m_pkResources = new (Platform::GetMemBlockType(), "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Player_Instance.cpp", 210, 51, 0) GameCore::Player::Resources(this);
+    m_pkScoring = new (Platform::GetMemBlockType(), "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Player_Instance.cpp", 211, 51, 0) GameCore::Player::Scoring(this);
+    m_pkStats = new (Platform::GetMemBlockType(), "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Player_Instance.cpp", 212, 51, 0) GameCore::Player::Stats(this);
+    m_pkTechs = new (Platform::GetMemBlockType(), "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Player_Instance.cpp", 213, 51, 0) GameCore::Player::Techs(this);
+    m_pkReligion = new (Platform::GetMemBlockType(), "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Player_Instance.cpp", 214, 51, 0) GameCore::Player::Religion(this);
+    m_pkFormations = new (Platform::GetMemBlockType(), "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Player_Instance.cpp", 215, 51, 0) GameCore::Player::Formations(this);
+    m_pkGoodyHut = new (Platform::GetMemBlockType(), "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Player_Instance.cpp", 216, 51, 0) GameCore::Player::Goody_Hut(this);
+    m_pkEras = new (Platform::GetMemBlockType(), "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Player_Instance.cpp", 217, 51, 0) GameCore::Player::Eras(this);
+    m_pkGreatPeoplePoints = new (Platform::GetMemBlockType(), "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Player_Instance.cpp", 218, 51, 0) GameCore::Player::GreatPeoplePoints();
+    m_pkInfluence = new (Platform::GetMemBlockType(), "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Player_Instance.cpp", 219, 51, 0) GameCore::Player::Influence();
+    m_pkQuests = new (Platform::GetMemBlockType(), "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Player_Instance.cpp", 220, 51, 0) GameCore::Player::Quests();
+    m_pkWMDs = new (Platform::GetMemBlockType(), "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Player_Instance.cpp", 221, 51, 0) GameCore::Player::WMDs(this);
+    m_pkImprovements = new (Platform::GetMemBlockType(), "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Player_Instance.cpp", 222, 51, 0) GameCore::Player::Improvements(this);
+    m_pkHeroes = new (Platform::GetMemBlockType(), "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Player_Instance.cpp", 223, 51, 0) GameCore::Player::Heroes(this);
+    m_pkCulturalIdentity = new (Platform::GetMemBlockType(), "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Player_Instance.cpp", 224, 51, 0) GameCore::Player::CulturalIdentity();
+    m_pkTreasury = new (Platform::GetMemBlockType(), "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Player_Instance.cpp", 225, 51, 0) GameCore::Player::Treasury(this);
+    m_pkTurnManager = new (Platform::GetMemBlockType(), "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Player_Instance.cpp", 226, 51, 0) GameCore::Player::TurnManager(this);
+    m_pkEventManager = new (Platform::GetMemBlockType(), "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Player_Instance.cpp", 227, 51, 0) GameCore::Player::EventManager(this);
+    m_pkCityAIManager = new (Platform::GetMemBlockType(), "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Player_Instance.cpp", 229, 51, 0) GameCore::AI::CityManager(this);
+    m_pkCultureAi = new (Platform::GetMemBlockType(), "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Player_Instance.cpp", 230, 51, 0) GameCore::AI::CultureAi();
+    m_pkDiplomaticAi = new (Platform::GetMemBlockType(), "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Player_Instance.cpp", 231, 51, 0) GameCore::AI::Diplomatic();
+    m_pkEconomicAI = new (Platform::GetMemBlockType(), "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Player_Instance.cpp", 232, 51, 0) GameCore::AI::Economic();
+    m_pkGrandStrategicAI = new (Platform::GetMemBlockType(), "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Player_Instance.cpp", 233, 51, 0) GameCore::AI::GrandStrategic();
+    m_pkHomelandAI = new (Platform::GetMemBlockType(), "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Player_Instance.cpp", 234, 51, 0) GameCore::AI::Homeland();
+    m_pkMilitaryAI = new (Platform::GetMemBlockType(), "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Player_Instance.cpp", 235, 51, 0) GameCore::AI::Military();
+    m_pkResearchAI = new (Platform::GetMemBlockType(), "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Player_Instance.cpp", 236, 51, 0) GameCore::AI::Research();
+    m_pkTacticalAI = new (Platform::GetMemBlockType(), "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Player_Instance.cpp", 237, 51, 0) GameCore::AI::Tactical();
+    m_pkTargetingAI = new (Platform::GetMemBlockType(), "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Player_Instance.cpp", 238, 51, 0) GameCore::AI::Targets();
+    m_pkUnitPlanningManager = new (Platform::GetMemBlockType(), "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Player_Instance.cpp", 239, 51, 0) GameCore::AI::Planning::Manager();
+    m_pkBehaviorMonitor = new (Platform::GetMemBlockType(), "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Player_Instance.cpp", 240, 51, 0) GameCore::AI::BehaviorTree::Manager();
+    m_pkAiControlManager = new (Platform::GetMemBlockType(), "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Player_Instance.cpp", 241, 51, 0) GameCore::AI::Control::Manager();
+    m_pkInfluenceMap = new (Platform::GetMemBlockType(), "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Player_Instance.cpp", 242, 51, 0) GameCore::AI::InfluenceMap();
+}
+
+// Linux XP2 RVA 0x2b2f450
+void Instance::SetModifierObject(GameEffects::ModifierObjectReference object) const {
+    const_cast<Instance*>(this)->m_ModifierObject = std::move(object);
+}
+
+// Linux XP2 RVA 0x2b2f4a0
+// Linux XP2 RVA 0x2b2e9f0
+Instance::~Instance() {
+    SetModifierObject(nullptr);
+    GameEffects::Instance* gameEffects = GameCore::Context::Globals::GetGame()->GetGameEffects();
+    if (gameEffects) {
+        GameEffects::Validation validation(*gameEffects);
+        validation.Check_NoPlayerReferences(this);
+    }
+
+    delete m_pkTrade;
+    delete m_pkUnits;
+    delete m_pkCities;
+    delete m_pkNameManager;
+    delete m_pkDiplomacy;
+    delete m_pkDistricts;
+    delete m_pkCulture;
+    delete m_pkEspionage;
+    delete m_pkResources;
+    delete m_pkScoring;
+    delete m_pkStats;
+    delete m_pkTechs;
+    delete m_pkReligion;
+    delete m_pkFormations;
+    delete m_pkGoodyHut;
+    delete m_pkEras;
+    delete m_pkGreatPeoplePoints;
+    delete m_pkInfluence;
+    delete m_pkQuests;
+    delete m_pkWMDs;
+    delete m_pkImprovements;
+    delete m_pkHeroes;
+    delete m_pkCulturalIdentity;
+    delete m_pkTreasury;
+    delete m_pkTurnManager;
+    delete m_pkEventManager;
+    delete m_pkCityAIManager;
+    delete m_pkCultureAi;
+    delete m_pkDiplomaticAi;
+    delete m_pkEconomicAI;
+    delete m_pkGrandStrategicAI;
+    delete m_pkHomelandAI;
+    delete m_pkMilitaryAI;
+    delete m_pkResearchAI;
+    delete m_pkTacticalAI;
+    delete m_pkTargetingAI;
+    delete m_pkUnitPlanningManager;
+    delete m_pkBehaviorMonitor;
+    delete m_pkAiControlManager;
+    delete m_pkInfluenceMap;
+}
+
+} // namespace GameCore::Player
 
 namespace GameCore { extern YieldTypes YIELD_CULTURE, YIELD_GOLD, YIELD_SCIENCE, YIELD_FAITH; }
 
