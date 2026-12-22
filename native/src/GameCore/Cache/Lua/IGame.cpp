@@ -1,19 +1,14 @@
 #include "GameCore/Cache/Lua/IGame.hpp"
 #include "Platform/Memory.hpp"
-#include "Platform/Functions.hpp"
+#include "Platform/Time.hpp"
 #include "GameCore/Cache/Context/Functions.hpp"
 #include "GameCore/Cache/City/Instance.hpp"
 #include "GameCore/Cache/Game/Instance.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "Math/RandomPCG32.hpp"
-#include "uint64.hpp"
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/StaticVirtualInstance.inl"
-
-namespace Platform {
-uint64 GetTime(bool, bool);
-}
 
 namespace GameCore::Cache::Lua {
 
