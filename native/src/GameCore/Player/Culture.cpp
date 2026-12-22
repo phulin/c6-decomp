@@ -2654,6 +2654,80 @@ bool Culture::ChangeCulturalProgress(GameCore::CivicTypes eCivic, GameCore::Fixe
     return false;
 }
 
+// Linux XP2 RVA 0x2a76d90
+bool Culture::SetCulturalProgress(GameCore::CivicTypes eCivic, GameCore::FixedPoint xNewValue) {
+    const auto eCivicIndex = GameCore::Types::GetIndex(eCivic);
+    const auto& kGameCulture = GameCore::Game::Culture::Get();
+    bool bCompleted;
+    if (kGameCulture.HasCivic(eCivicIndex)) {
+        const GameCore::FixedPoint xCapped = xNewValue
+            < GameCore::FixedPoint(GetCultureCost(eCivicIndex))
+            ? xNewValue : GameCore::FixedPoint(GetCultureCost(eCivicIndex));
+        xNewValue = xCapped;
+        const GameCore::FixedPoint xDelta = xNewValue
+            - m_axCulturalProgress.edit()[static_cast<size_t>(eCivicIndex)];
+        m_axCulturalProgress.edit()[static_cast<size_t>(eCivicIndex)] = xNewValue;
+        if (xDelta > GameCore::FixedPoint(0)) {
+            m_xLifetimeCulture = m_xLifetimeCulture.get() + xDelta;
+            const int iTourismGlobal =
+                GameCore::Context::Globals::GetParameters()->TOURISM_CULTURE_PER_CITIZEN();
+            int iExpectedStaycationers;
+            if (iTourismGlobal > 0) {
+                iExpectedStaycationers = m_xLifetimeCulture.get().AsInt() / iTourismGlobal
+                    - GetTotalTouristsFromMyCiv();
+            } else {
+                iExpectedStaycationers = 0;
+            }
+            m_iStaycationers = std::move(iExpectedStaycationers);
+        }
+
+        if (m_axCulturalProgress.get()[static_cast<size_t>(eCivicIndex)]
+            >= GameCore::FixedPoint(GetCultureCost(eCivicIndex))) {
+            SetCivic(eCivicIndex, true);
+            m_axCulturalProgress.edit()[static_cast<size_t>(eCivicIndex)] = 0;
+            GameCore::Reporting::Event::Send(
+                GameCore::Reporting::Event::Type(0x87667464u),
+                static_cast<int>(GetPlayer().GetID()), static_cast<int>(eCivicIndex));
+
+            {
+                Data::TypedVariantVectorMap kVarMap;
+                kVarMap.SetVariant(0xe4d94f18u, static_cast<int>(eCivicIndex));
+                const auto& kCivicDefinitions = GameCore::Definitions::GetCivicDefinitions();
+                Localization::String szSummary;
+                Localization::String szMessage;
+                szMessage = static_cast<const Localization::String&>(
+                    Localization::Lookup("LOC_NOTIFICATION_CIVIC_DISCOVERED_MESSAGE"));
+                szSummary = static_cast<const Localization::String&>(
+                    Localization::Lookup("LOC_NOTIFICATION_CIVIC_DISCOVERED_SUMMARY"));
+                szMessage << kCivicDefinitions.At(static_cast<unsigned int>(eCivicIndex))->GetName();
+                szSummary << kCivicDefinitions.At(static_cast<unsigned int>(eCivicIndex))->GetName();
+                GameCore::Reporting::Notification::Send(
+                    GetPlayer().GetID(), GameCore::Reporting::Notification::Type(0xb73826b0u),
+                    szMessage, szSummary, kVarMap);
+            }
+
+            m_bCivicCompletedThisTurn = true;
+            m_eCivicCompletedThisTurn = eCivicIndex;
+            bCompleted = true;
+            if (GetProgressingCivic() == eCivicIndex) {
+                auto& civicQueue = m_kCivicQueue.edit();
+                do {
+                    civicQueue.PopFront();
+                } while (civicQueue.GetSize() && HasCivic(*civicQueue.Front()));
+            }
+        } else {
+            GameCore::Reporting::Event::Send(
+                GameCore::Reporting::Event::Type(0xc5613042u),
+                static_cast<int>(GetPlayer().GetID()), static_cast<int>(eCivicIndex));
+            bCompleted = false;
+        }
+    } else {
+        bCompleted = false;
+    }
+    CheckGovernmentNotifications();
+    return bCompleted;
+}
+
 // Linux XP2 RVA 0x2a725c0
 void Culture::RecordTourism() {
     auto& cities = EditPlayer().EditCities();
