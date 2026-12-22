@@ -73,6 +73,11 @@ GameCore::Player::ComponentID CityContainer::GetCity(int x, int y) const {
     return GetCity(PlotCoord(x, y));
 }
 
+// Linux XP2 RVA 0x2c8a8b0
+GameCore::Player::ComponentID CityContainer::GetDistrict(int x, int y) const {
+    return GetDistrict(PlotCoord(x, y));
+}
+
 // Linux XP2 RVA 0x2a41710
 GameCore::Player::ComponentID CityContainer::GetDistrict(uint index) const {
     const auto* plot = m_pkParent->GetPlot(static_cast<int>(index));
