@@ -664,6 +664,35 @@ FixedPoint Instance::GetMiscellaneousAttackBonus(
     return xReturnValue;
 }
 
+// Linux XP2 RVA 0x2bda540
+FixedPoint Instance::GetBonusesVsOpponent(
+    const Unit::Instance* pkUnit,
+    PlayerTypes eOpponent,
+    ::GameCore::Combat::Results* pkResults) {
+    FixedPoint xBonus(0);
+    if (Player::Manager::GetInstance().IsBarbarian(eOpponent)) {
+        const int iBonus = pkUnit->GetCombatModifiers().GetVersusBarbarian();
+        if (iBonus != 0) {
+            if (pkResults) {
+                Localization::String szString = Localization::Lookup(
+                    "LOC_COMBAT_PREVIEW_BONUS_VS_BARBARIANS");
+                szString << iBonus;
+                if (pkResults->GetUnit(::GameCore::Combat::MEMBER_ATTACKER) != pkUnit) {
+                    pkResults->AddPreviewText(::GameCore::Combat::MEMBER_DEFENDER,
+                                              ::GameCore::Combat::Member::MODIFIER,
+                                              szString);
+                } else {
+                    pkResults->AddPreviewText(::GameCore::Combat::MEMBER_ATTACKER,
+                                              ::GameCore::Combat::Member::MODIFIER,
+                                              szString);
+                }
+            }
+            xBonus = FixedPoint(iBonus);
+        }
+    }
+    return xBonus;
+}
+
 // Linux XP2 RVA 0x2bdb580
 FixedPoint Instance::GetFortificationBonus(
     const Unit::Instance* pkDefender, CombatTypes, ::GameCore::Combat::Results* pkResults) {
