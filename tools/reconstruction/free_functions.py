@@ -71,9 +71,10 @@ def stream_friends(tree, rows, evidence):
         if op not in ("operator<<", "operator>>") or len(row["params"]) != 2:
             raise ValueError(f"expected stream operator at {address}")
         stream = "Serialization::" + ("OStream" if op == "operator<<" else "IStream")
-        value = ("const " if op == "operator<<" else "") + owner + " &"
-        args = [p["type"] for p in row["params"]]
-        if args != [stream + " &", value] or row["type"] != args[0]:
+        prefix = "const " if op == "operator<<" else ""
+        args = [p["type"].replace("std::__1::", "std::") for p in row["params"]]
+        values = {prefix + owner + " &", prefix + "std::shared_ptr<" + owner + "> &"}
+        if args[0] != stream + " &" or args[1] not in values or row["type"] != args[0]:
             raise ValueError(f"wrong stream signature at {address}")
         observed = {m["name"] for m in tree.records[owner]["members"] if "name" in m}
         if set(members.split(",")) - observed:

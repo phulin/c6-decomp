@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 import generate
 
@@ -26,7 +27,10 @@ class FreeFunctionsTest(unittest.TestCase):
                     function("B::save", "_ZN1B4saveEb", 32, "bool"),
                     function("A::read", "_ZN1A4readEi", 48),
                     dict(function("load", "_Z4loadIiEvT_", 64), template=True)]
-            tree.emit(root, rows)
+            (root / "native").mkdir()
+            (root / "native/ports.tsv").write_text("evidence\toutput\tlinkage\trva\n")
+            with patch.object(generate, "ROOT", root):
+                tree.emit(root, rows)
             text = (root / "include/B/Functions.hpp").read_text()
             self.assertIn("namespace B {", text)
             self.assertIn("// XP2 declaration 0x10\nvoid save(int);", text)
@@ -57,3 +61,12 @@ class FreeFunctionsTest(unittest.TestCase):
                     operators.add(row["short_name"])
         self.assertIn("GameCore::Definitions::GetUnitDefinitions", getters)
         self.assertTrue({"operator<<", "operator>>"} <= operators)
+
+    @unittest.skipUnless((OUT / "free-functions.jsonl").exists(), "requires XP2 DWARF index")
+    def test_shared_pointer_stream_friends(self):
+        objects = OUT / "include/GameEffects/Objects"
+        for name, operators in (("ArtifactExtraction", {"<<"}), ("UnitDeath", {"<<", ">>"})):
+            header = (objects / (name + ".hpp")).read_text()
+            friends = [line for line in header.splitlines() if "friend " in line
+                       and f"std::shared_ptr<GameEffects::Objects::{name}>" in line]
+            self.assertEqual({line.split("::operator")[1][:2] for line in friends}, operators)
