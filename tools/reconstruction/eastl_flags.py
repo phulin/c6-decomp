@@ -146,6 +146,25 @@ def xp2_pair(header):
     header.write_text(original.replace(restricted, guard + move))
 
 
+def xp2_make_pair(header):
+    """Use the by-value make_pair from EASTL, preserving moves elsewhere."""
+    # At 0x2a5be30 and 0x2b74be0 both arguments arrive in registers and
+    # the pair constructor takes const references. The vector overload at
+    # 0x297ae30 also passes both parameters by value and copies them.
+    text = header.read_text()
+    forwarding = "make_pair(T1&& a, T2&& b)"
+    by_value = "inline pair<T1, T2> make_pair(T1 a, T2 b)"
+    if text.count(by_value) == 2 and forwarding not in text:
+        return
+    if text.count(forwarding) != 1 or text.count(by_value) != 1:
+        raise ValueError("Unexpected EASTL make_pair overloads")
+    start = text.rindex("EA_CPP14_CONSTEXPR", 0, text.index(forwarding))
+    end = text.index("\n\t\t}", text.index(forwarding)) + 4
+    copy = text.index(by_value)
+    copy_end = text.index("\n\t\t}", copy) + 4
+    header.write_text(text[:start] + text[copy:copy_end] + text[end:])
+
+
 def xp2_min(header):
     """XP2 passes both operands by reference, including scalar types."""
     # int at 0x2bea450, unsigned at 0x2c4f940. The newer SFINAE overload
@@ -348,6 +367,7 @@ if __name__ == "__main__":
     xp2_vector_growth(INCLUDE / "EASTL/vector.h")
     xp2_vector_insertion(INCLUDE / "EASTL/vector.h")
     xp2_pair(INCLUDE / "EASTL/utility.h")
+    xp2_make_pair(INCLUDE / "EASTL/utility.h")
     xp2_min(INCLUDE / "EASTL/algorithm.h")
     xp2_sort(INCLUDE / "EASTL/sort.h")
     xp2_list(INCLUDE / "EASTL/list.h")
