@@ -326,6 +326,7 @@ def _render(record, records, problems, parents, anonymous):
         "GameCore::Congress::Discussion": [("Manager", "0x2c4dbf0")],
         "GameCore::Congress::Policy": [("Manager", "0x2c4dbf8")],
         "GameCore::Game::CivicNode": [("Culture", "0x2977270")],
+        "GameCore::Game::SecretSociety": [("SecretSocietyManager", "0x2dcc7f2, 0x2dcc8c0, 0x2dcd310")],
         "GameCore::Player::IInstance": [("Manager", "0x2b51b4e, 0x2b51b9e")],
         "GameCore::Player::Instance": [
             ("Processor", "0x2b5ae01, 0x2b5ae0d"),
