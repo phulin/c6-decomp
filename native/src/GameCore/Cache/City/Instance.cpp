@@ -1,3 +1,5 @@
+#include "FixedPointT.inl"
+#include "GameCore/Optional.inl"
 #include "GameCore/City/Reflection/Constants1.hpp"
 #include "GameCore/IndexList.inl"
 #include "FAutoVariableAccess.inl"

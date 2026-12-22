@@ -1,3 +1,5 @@
+#include "GameCore/Optional.inl"
+#include "Types/VectorLifetime.inl"
 #include "GameCore/Cache/Player/Techs.hpp"
 #include "GameCore/Cache/Player/Instance.hpp"
 #include "GameCore/Cache/PlayerTechs/EventStream/Entry.hpp"

@@ -1,3 +1,4 @@
+#include "Types/VectorLifetime.inl"
 #include "FixedPointT.inl"
 #include "GameCore/Cache/Unit/Instance.hpp"
 #include "GameCore/Cache/Game/EventStream/GamePauseEntry.hpp"

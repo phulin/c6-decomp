@@ -1,3 +1,4 @@
+#include "GameCore/ParentPtr.inl"
 #include "GameEffects/Requirements/PlayerHasGreatPerson.hpp"
 #include "GameCore/Definition/GreatPersonClass.inl"
 #include "GameCore/Definition/GreatPersonIndividual.hpp"

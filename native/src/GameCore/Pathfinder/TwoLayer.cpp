@@ -1,3 +1,4 @@
+#include "GameCore/Pathfinder/NodeVector.inl"
 #include "GameCore/Pathfinder/TwoLayer.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/AI/Planning/Instance.hpp"

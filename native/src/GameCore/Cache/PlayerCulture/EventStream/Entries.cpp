@@ -1,3 +1,6 @@
+#include "GameCore/Player/GovernmentSlot.hpp"
+#include "FixedPointT.inl"
+#include "Types/VectorLifetime.inl"
 #include "GameAttribute.hpp"
 #include "Localization/String.hpp"
 #include "GameCore/Cache/BlockAllocatorEventStreamNodePolicy.inl"

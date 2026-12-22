@@ -1,3 +1,4 @@
+#include "GameCore/IndexListDestructor.inl"
 #include "GameCore/InvalidID.hpp"
 #include "GameCore/ParentPtr.inl"
 #include "fastdelegate/FastDelegate1.inl"

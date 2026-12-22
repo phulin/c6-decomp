@@ -1,3 +1,6 @@
+#include "GameCore/Game/Climate/NotificationData.hpp"
+#include "FAutoVariableDestructor.inl"
+#include "Types/VectorLifetime.inl"
 #include "GameCore/DroughtID.hpp"
 #include "GameCore/OneOffID.hpp"
 #include "GameCore/StormID.hpp"

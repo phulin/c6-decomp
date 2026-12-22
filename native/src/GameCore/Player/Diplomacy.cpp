@@ -1,3 +1,5 @@
+#include "GameCore/Player/DiplomaticModifierTracker.hpp"
+#include "Types/VectorLifetime.inl"
 #include "FixedPointT.inl"
 #include "GameCore/ParentPtr.inl"
 #include "FAutoVariableAccess.inl"

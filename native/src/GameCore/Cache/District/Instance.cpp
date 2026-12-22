@@ -1,3 +1,4 @@
+#include "Types/VectorLifetime.inl"
 #include "GameCore/Cache/District/Instance.hpp"
 #include "GameCore/Cache/District/EventStream/Entry.hpp"
 #include "GameCore/District/Instance.hpp"

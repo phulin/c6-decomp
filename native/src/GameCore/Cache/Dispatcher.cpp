@@ -1,3 +1,5 @@
+#include "fastdelegate/FastDelegate1.inl"
+#include "fastdelegate/FastDelegate3.inl"
 #include <EASTL/hash_map.h>
 #include <EASTL/map.h>
 #include <EASTL/vector.h>

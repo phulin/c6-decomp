@@ -1,3 +1,4 @@
+#include "Types/VectorLifetime.inl"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Cache/Player/Instance.hpp"
 #include "GameCore/Cache/AI/Diplomatic.hpp"

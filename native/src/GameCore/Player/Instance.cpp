@@ -1,3 +1,5 @@
+#include "GameCore/Message/Signal.inl"
+#include "GameCore/ParentPtr.inl"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/AI/EspionageManager.hpp"

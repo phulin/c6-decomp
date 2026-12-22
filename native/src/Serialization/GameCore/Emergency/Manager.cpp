@@ -1,3 +1,4 @@
+#include "Types/Vector.inl"
 #include "GameCore/Emergency/EmergencySignal.hpp"
 #include "GameCore/Emergency/Instance.hpp"
 #include "GameCore/Emergency/Manager.hpp"

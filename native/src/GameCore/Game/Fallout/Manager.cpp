@@ -1,3 +1,4 @@
+#include "Types/VectorLifetime.inl"
 #include <algorithm>
 
 #include "FAutoArchiveClassContainer.inl"

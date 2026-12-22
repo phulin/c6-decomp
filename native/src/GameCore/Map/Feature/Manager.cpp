@@ -1,3 +1,5 @@
+#include "FAutoVariableDestructor.inl"
+#include "Types/VectorLifetime.inl"
 #include "FAutoVariableAccess.inl"
 #include "FAutoArchiveClassContainer.inl"
 #include "Serialization/FieldStreams.inl"
