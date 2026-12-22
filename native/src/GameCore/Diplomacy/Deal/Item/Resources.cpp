@@ -279,7 +279,7 @@ void Resources::Revoke() {
 // Linux XP2 RVA 0x2c738e0
 int Resources::GetMaxAmount() const {
     int available = GetRemainingResourceAmount(m_eFromPlayer, GetResource(), GetDeal());
-    if (GetDeal()) available = static_cast<int>(static_cast<uint>(available) + GetAmount());
+    if (GetDeal()) available += static_cast<uint>(GetAmount());
 
     const auto resource = GetResource();
     if (resource == ResourceTypes::NO_RESOURCE) return available;
