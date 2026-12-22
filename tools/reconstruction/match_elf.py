@@ -601,8 +601,12 @@ def shared_text_callee(image, obj, sym, peer, aliases, depth):
     split relocation, its original destination and the unsplit symbol there.
     """
     common = getattr(obj, "common_text", None)
-    if (common is None or sym.size != peer.size + 3 or peer.info != 2
-            or not closure_key(sym.name) or closure_key(sym.name) != closure_key(peer.name)):
+    if common is None or sym.size != peer.size + 3 or peer.info != 2:
+        return None
+    # A named local type keeps its mangled name across translation units.
+    # Only lambda ordinals can differ between the two symbols.
+    if sym.name != peer.name and not (closure_key(sym.name)
+                                     and closure_key(sym.name) == closure_key(peer.name)):
         return None
     entries = common.functions.get(sym.name, ())
     if len(entries) != 1:
