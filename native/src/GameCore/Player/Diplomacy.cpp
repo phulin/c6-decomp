@@ -125,7 +125,16 @@ GameCore::Player::DiplomacyBlackboard & Diplomacy::GetBlackboard() {
 #include "GameCore/Interfaces/ILoggingManager1.hpp"
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Functions.hpp"
+#include "GameCore/Map/UnitContainer.hpp"
+#include "GameCore/Map/ComponentIDFixedVector.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Player/Units.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Operations/Manager.hpp"
+#include "GameCore/Unit/Placement.hpp"
+#include "GameCore/UnitActivityTypes.hpp"
 #include "GameCore/Map/Region/Instance.hpp"
 #include "GameCore/Map/Player/Visibility/Manager.hpp"
 #include "GameCore/Game/Instance.hpp"
@@ -140,6 +149,7 @@ GameCore::Player::DiplomacyBlackboard & Diplomacy::GetBlackboard() {
 #include "GameCore/Rules/Espionage/Instance.hpp"
 #include "GameCore/Player/Congress.hpp"
 #include <algorithm>
+#include <functional>
 
 namespace GameCore::AI {
 extern DiplomaticActions INDEX_DIPLOACTION_DECLARE_PROTECTORATE_WAR;
@@ -1535,6 +1545,50 @@ void Diplomacy::SetCanEnforceBorders(bool value) {
     Reporting::Event::Send(event, static_cast<int>(GetPlayer().GetID()), !value);
 }
 
+// Linux XP2 RVA 0x2aaa300
+bool Diplomacy::ExpelFromTerritory(PlayerTypes territoryOwner, ExpelReason eReason,
+                                   PlotCoord * pkExpelPlot) {
+    if (eReason != ExpelReason::WAR_DECLARED &&
+        eReason != ExpelReason::PEACE_DECLARED &&
+        eReason != ExpelReason::POLICY_CHANGE &&
+        (HasOpenBordersFrom(territoryOwner) || IsAtWarWith(territoryOwner)))
+        return false;
+
+    bool bExpelledOneUnit = false;
+    std::function<bool(const Map::Plot::Instance *, const Unit::Instance *,
+                       const Definition::Unit *)> pFunc =
+        [territoryOwner, eReason](const Map::Plot::Instance * plot,
+                                  const Unit::Instance * unit,
+                                  const Definition::Unit * definition) {
+            if (plot->GetOwner() != territoryOwner) return false;
+            if (!definition) return true;
+            if (definition->IsSpy()) return false;
+            if (definition->IsMakeTradeRoute()) return false;
+            if (unit->GetMovementModifiers().IsEnterForeignLands()) return false;
+            if (eReason == ExpelReason::POLICY_CHANGE) return false;
+            return true;
+        };
+
+    for (auto & unit : EditPlayer().EditUnits()) {
+        if (!unit.GetPlot()) continue;
+        if (unit.GetPlot()->GetOwner() != territoryOwner) continue;
+
+        PlotCoord alternateLocation;
+        const auto result = Unit::Placement::IsValidLocation(
+            unit.GetFormation(), unit.GetLocation(), 0x10, &alternateLocation,
+            0x7fffffff, pFunc);
+        if (result != 2) continue;
+
+        Unit::Placement::Set(unit.EditFormation(), alternateLocation, 1, 0);
+        if (pkExpelPlot) *pkExpelPlot = alternateLocation;
+        Unit::Operations::Manager::Edit().Clear(&unit);
+        bExpelledOneUnit = true;
+        Unit::Operations::Manager::Edit().SetActivityType(
+            &unit, UnitActivityTypes::ACTIVITY_AWAKE);
+    }
+    return bExpelledOneUnit;
+}
+
 // Linux XP2 RVA 0x2aaa5e0
 bool Diplomacy::ExpelForeignUnitsFromTerritory(ExpelReason reason) {
     bool bExpelledOne = false;
@@ -1549,6 +1603,36 @@ bool Diplomacy::ExpelForeignUnitsFromTerritory(ExpelReason reason) {
         }
     }
     return bExpelledOne;
+}
+
+// Linux XP2 RVA 0x2aaa710
+bool Diplomacy::ExpelFromTile(ExpelReason eReason, const PlotCoord kFromPlot,
+                              PlotCoord * pkFirstExpelPlot) {
+    bool bExpelledOneUnit = false;
+    const Map::Instance & kMap = Map::GetInstance();
+    Map::ComponentIDFixedVector aPlotUnits = kMap.GetUnits().GetUnits(kFromPlot);
+    const PlayerTypes ePlayer = GetPlayer().GetID();
+    Units & kPlayerUnits = EditPlayer().EditUnits();
+
+    for (ComponentID kUnitID : aPlotUnits) {
+        if (kUnitID.GetPlayer() != ePlayer) continue;
+        Unit::Instance * pkUnit = kPlayerUnits.Find(kUnitID.GetID());
+        if (!pkUnit) continue;
+
+        PlotCoord alternateLocation;
+        if (Unit::Placement::IsValidLocation(
+                pkUnit->GetFormation(), pkUnit->GetLocation(), 0x10, &alternateLocation,
+                0x7fffffff, std::function<bool(const Map::Plot::Instance *,
+                                               const Unit::Instance *,
+                                               const Definition::Unit *)>()) != 2)
+            continue;
+
+        Unit::Placement::Set(pkUnit->EditFormation(), alternateLocation, 1, 0);
+        if (pkFirstExpelPlot && !bExpelledOneUnit)
+            *pkFirstExpelPlot = alternateLocation;
+        bExpelledOneUnit = true;
+    }
+    return bExpelledOneUnit;
 }
 
 // Linux XP2 RVA 0x2aa7340
