@@ -9,7 +9,7 @@
 #include "AutoVariable/Functions.hpp"
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/Utilities/Functions.hpp"
-#include "GameCore/Game/Climate/Manager.hpp"
+#include "GameCore/Game/Climate/Manager.inl"
 #include "GameCore/Game/Climate/NotificationData.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -2076,14 +2076,6 @@ GameCore::PlayerTypes Manager::GetStormNearestPlayer(int iPlotIndex) {
 
 // Linux XP2 RVA 0x2730900
 const GameCore::Game::Climate::ClimateDataModel & Manager::GetClimateModel() const { return m_kValues; }
-
-// Linux XP2 RVA 0x2730cc0
-const GameCore::Game::Climate::ClimateData & Manager::GetValues() const { return m_kValues.GetValues(); }
-
-// Linux XP2 RVA 0x29735b0
-GameCore::Game::Climate::ClimateData & Manager::EditValues() {
-    return m_kValues.EditValues();
-}
 
 // Linux XP2 RVA 0x29746f0
 float Manager::GetTemperatureChange() const {

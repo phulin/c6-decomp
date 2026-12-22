@@ -296,9 +296,4 @@ void UnitContainer::Clear() {
 
 namespace GameCore::Map {
 
-// Linux XP2 RVA 0x21a3c30
-const GameCore::Map::ComponentIDFixedVector & UnitContainer::GetUnits(const GameCore::LayeredPlotCoord & kLayeredLocation) const {
-    return GetUnits(kLayeredLocation.x, kLayeredLocation.y, kLayeredLocation.hLayerID);
-}
-
 } // namespace GameCore::Map

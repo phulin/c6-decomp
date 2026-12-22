@@ -103,20 +103,6 @@ uint Region::Chokepoint::NumRegions() const {
 
 } // namespace GameCore::Map
 
-namespace GameCore::Map {
-
-// Linux XP2 RVA 0x2d071d0
-const GameCore::PlotCoord & Region::Chokepoint::GetStart() const {
-    return m_endPoints[0];
-}
-
-// Linux XP2 RVA 0x2d071e0
-const GameCore::PlotCoord & Region::Chokepoint::GetEnd() const {
-    return m_endPoints[1];
-}
-
-} // namespace GameCore::Map
-
 namespace GameCore::Map::Region {
 
 // Linux XP2 RVA 0x2d02e90

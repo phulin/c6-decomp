@@ -13,6 +13,12 @@
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Map/Player/Visibility/Manager.hpp"
 #include "GameCore/Player/Instance.hpp"
+
+// Linux XP2 RVA 0x290b920
+GameCore::Player::Manager & GameCore::Context::Globals::GetPlayerManager() {
+    return ms_pkCurrentGame->GetPlayerManager();
+}
+
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Tag/Repository.hpp"
 #include "GameCore/WorldBuilder/Manager.hpp"
@@ -130,11 +136,6 @@ namespace GameCore::Context {
 // Linux XP2 RVA 0x290b8b0
 GameCore::Map::Instance * Globals::EditMap() {
     return &EditGame()->EditMap();
-}
-
-// Linux XP2 RVA 0x290b920
-GameCore::Player::Manager & Globals::GetPlayerManager() {
-    return ms_pkCurrentGame->GetPlayerManager();
 }
 
 // Linux XP2 RVA 0x290ba20

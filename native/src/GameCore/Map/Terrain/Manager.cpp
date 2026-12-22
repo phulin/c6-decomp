@@ -1,3 +1,4 @@
+#include "GameCore/Map/Terrain/CoastalLowlandDataHandler.inl"
 #include "GameCore/Player/ComponentID.inl"
 #include "FAutoVariableAccess.inl"
 #include "FAutoVariableConstructor.inl"

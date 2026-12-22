@@ -10,4 +10,9 @@ inline DiplomacyBlackboard& Diplomacy::EditBlackboard() {
     return m_blackboard.edit();
 }
 
+// Linux XP2 RVA 0x2910560
+inline GameCore::Player::DiplomacyBlackboard & Diplomacy::GetBlackboard() {
+    return m_blackboard.edit();
+}
+
 } // namespace GameCore::Player

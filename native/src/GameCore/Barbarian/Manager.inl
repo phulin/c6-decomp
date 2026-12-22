@@ -10,4 +10,9 @@ inline ClansManager& Manager::EditClansManager() {
     return m_kClansManager.edit();
 }
 
+// Linux XP2 RVA 0x263cdd0
+inline TribeInstanceVector & Manager::EditTribes() {
+    return m_tribes.edit();
+}
+
 } // namespace GameCore::Barbarian

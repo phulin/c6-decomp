@@ -1,15 +1,6 @@
 #include "FixedPointT.inl"
-#include "GameCore/Barbarian/Manager.hpp"
+#include "GameCore/Barbarian/Manager.inl"
 #include "FAutoVariableAccess.inl"
-
-namespace GameCore::Barbarian {
-
-// Linux XP2 RVA 0x263cdd0
-TribeInstanceVector & Manager::EditTribes() {
-    return m_tribes.edit();
-}
-
-} // namespace GameCore::Barbarian
 
 #include "Data/TypedVariant.hpp"
 #include "GameCore/Definition/Unit.hpp"

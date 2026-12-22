@@ -27,7 +27,7 @@
 #include "GameCore/Analysis/Manager.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/Boost/Manager.hpp"
-#include "GameCore/Configuration/Game/Instance.hpp"
+#include "GameCore/Configuration/Game/Instance.inl"
 #include "GameCore/Configuration/Game/Resolver/Functions.hpp"
 #include "GameCore/Configuration/Map/Instance.hpp"
 #include "GameCore/Configuration/Player/Instance.hpp"

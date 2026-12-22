@@ -7,7 +7,7 @@
 #include "GameCore/Map/MapAnalysis.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/Region/AreaContinentPair.hpp"
-#include "GameCore/Map/Region/Chokepoint.hpp"
+#include "GameCore/Map/Region/Chokepoint.inl"
 #include "GameCore/Map/Region/Container.hpp"
 #include "GameCore/Map/Region/ContinentMarking.hpp"
 #include "GameCore/Map/Region/Instance.hpp"

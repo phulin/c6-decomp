@@ -13,7 +13,7 @@
 #include "GameCore/Definition/Civilization.hpp"
 #include "GameCore/Definition/Leader.hpp"
 #include "GameCore/Definitions/Functions.hpp"
-#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Instance.inl"
 #include "GameCore/Interfaces/ILogFile1.hpp"
 #include "GameCore/Utilities/ShuffleArray.inl"
 #include "GameCore/Utilities/Functions.hpp"

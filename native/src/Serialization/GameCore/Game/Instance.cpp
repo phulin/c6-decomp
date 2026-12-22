@@ -31,7 +31,7 @@
 #include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Game/HeroesManager.hpp"
 #include "GameCore/Game/History/Manager.hpp"
-#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Instance.inl"
 #include "GameCore/Game/Initializer.hpp"
 #include "GameCore/Map/CityPlots.hpp"
 #include "GameCore/Quests/Manager.hpp"
