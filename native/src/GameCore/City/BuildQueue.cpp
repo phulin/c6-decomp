@@ -42,6 +42,7 @@ const GameCore::City::Instance & BuildQueue::GetCity() const {
 #include "GameCore/City/DistrictBuildingProductionModifier.hpp"
 #include "GameCore/City/CManager.hpp"
 #include "AutoVariableString.hpp"
+#include "GameAttribute.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/BuildQueueNode.hpp"
 #include "GameCore/City/Buildings.hpp"
@@ -741,6 +742,22 @@ void BuildQueue::Initialize(GameCore::City::Instance * pCity, GameCore::YieldTyp
     m_pCity = pCity;
     m_eYield = eYield;
     Reset();
+}
+
+// Linux XP2 RVA 0x284dea0
+void BuildQueue::DoBuilds() {
+    GameCore::City::Instance& kCity = EditCity();
+    const ProductionKind eProductionKind = GetCurrentProductionKind();
+    GameAttribute kProgress = kCity.CalculateYield(m_eYield, eProductionKind, false);
+    GameAttribute kUnmodifiedProgress =
+        kCity.CalculateYield(m_eYield, GameCore::DefinitionTypes::TypeHash(0), false);
+
+    EditCity().m_aProjectYield.edit().Reset(FixedPoint(0));
+    EditCity().m_uiProjectYieldProjectHash.edit() = uint(-1);
+
+    const FixedPoint xModifiedProgress = kProgress.Value();
+    const FixedPoint xUnmodifiedProgress = kUnmodifiedProgress.Value();
+    AddProgress(xModifiedProgress, xUnmodifiedProgress, true);
 }
 
 // Linux XP2 RVA 0x285e1b0
