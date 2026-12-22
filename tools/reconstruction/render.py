@@ -426,6 +426,7 @@ def _render(record, records, problems, parents, anonymous):
         "GameCore::Reporting::Notification::Instance": [
             ("PlayerNotifications", "0x2d30b90"), ("Manager", "0x2d2f700")],
         "GameCore::Reporting::Notification::PlayerNotifications": [("Manager", "0x2d2f640")],
+        "GameCore::City::BuildQueue": [("GameCore::Rules::Cities::Instance", "0x2bd683f, 0x2bd68bc")],
     }
     for friend, witness in friends.get(owner, ()):
         problems.append(dict(name=owner, reason=f"inferred {friend} friendship", witness=witness))
