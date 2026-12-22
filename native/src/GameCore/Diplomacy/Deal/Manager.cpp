@@ -63,6 +63,40 @@ PendingDealList ms_kPendingDeals;
 static uint ms_uiItemCreatorCount = 0;
 static uint ms_uiNextEnactedDealID = 1000;
 
+namespace _INTERNAL {
+
+// Linux XP2 RVA 0x2c73a50
+void RemoveDealFromPlayers(Instance* deal) {
+    for (auto playerDeals = ms_aPlayerDeals.begin(); playerDeals != ms_aPlayerDeals.end(); ++playerDeals) {
+        auto dealIterator = playerDeals->m_aDeals.begin();
+        while (dealIterator != playerDeals->m_aDeals.end()) {
+            if (*dealIterator == deal) {
+                playerDeals->m_aDeals.erase(dealIterator);
+                break;
+            }
+            ++dealIterator;
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2c73af0
+MasterDealArray::iterator RemoveDeal(MasterDealArray::iterator itr) {
+    RemoveDealFromPlayers(itr->get());
+    return ms_aDeals.erase(itr);
+}
+
+// Linux XP2 RVA 0x2c73b10
+MasterDealArray::iterator RemoveDeal(Instance* deal) {
+    auto itr = ms_aDeals.begin();
+    while (itr != ms_aDeals.end()) {
+        if (itr->get() == deal) return ms_aDeals.erase(itr);
+        ++itr;
+    }
+    return ms_aDeals.end();
+}
+
+} // namespace _INTERNAL
+
 template<typename ItemType>
 Item::Instance* CreateDealItemInstance() {
     return ItemType::Create();
