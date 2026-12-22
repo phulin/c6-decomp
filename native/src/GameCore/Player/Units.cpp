@@ -1,19 +1,71 @@
 #include "FixedPointT.inl"
 #include "FAutoVariableArithmetic.inl"
+#include "FAutoVariableDestructor.inl"
+#include "FAutoVariableConstructor.inl"
+#include "GameCore/ParentPtr.inl"
 #include "GameCore/Player/Units.hpp"
 #include "AutoVariableString.hpp"
 #include "GameCore/City/Instance.hpp"
+#include "GameCore/City/CManager.hpp"
+#include "GameCore/City/BuildQueue.inl"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Stats.hpp"
+#include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/Techs.hpp"
+#include "GameCore/Player/Formations.hpp"
+#include "GameCore/Player/Initializer.hpp"
 #include "GameCore/Unit/InitializationParameters.hpp"
+#include "GameCore/Player/ComponentID.inl"
+#include "GameCore/Player/UnitID.hpp"
+#include "GameCore/Player/NameManager.hpp"
+#include "GameCore/Player/Signals.hpp"
+#include "GameCore/Rules/Economic/Instance.hpp"
+#include "GameCore/Rules/Economic/Functions.hpp"
+#include "GameCore/Rules/Combat/Instance.hpp"
+#include "GameCore/Rules/Combat/Functions.hpp"
+#include "GameCore/Utilities/WeightedVector.hpp"
+#include "RecycledIDContainer.inl"
 #include "GameCore/Unit/Instance.inl"
 #include "GameCore/Unit/Archaeology.hpp"
 #include "GameCore/Unit/Experience.hpp"
 #include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/Technology.hpp"
+#include "GameCore/Definition/Civic.hpp"
 #include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/UnitPromotion.hpp"
+#include "GameCore/Definition/UnitCommand.hpp"
+#include "GameCore/Definition/Unit_XP2.hpp"
+#include "GameCore/Definition/Utility.hpp"
+#include "GameCore/Types/Functions.hpp"
+#include "GameCore/Definition/Civilization.hpp"
+#include "GameCore/Definition/CivilizationLevel.hpp"
+#include "GameCore/Definition/DistrictReplace.hpp"
+#include "GameCore/Definition/Leader.hpp"
+#include "GameCore/Definition/Trait.hpp"
+#include "GameCore/Definition/UnitReplace.hpp"
+#include "GameCore/Configuration/Game/Instance.hpp"
+#include "GameCore/Configuration/Player/Instance.hpp"
+#include "GameCore/Context/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Formation/Instance.hpp"
+#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "GameCore/Reporting/Notification/PromoteUnit.hpp"
+#include "GameCore/Tag/Repository.hpp"
+#include "GameCore/Utilities/Functions.hpp"
+#include "Data/TypedVariant.hpp"
 #include <EASTL/algorithm.h>
+#include <EASTL/sort.h>
 #include <algorithm>
+#include <cstring>
+#include "fastdelegate/MakeDelegate.inl"
 
 #include "GameCore/Unit/Placement.hpp"
+
+namespace Platform { int strcmp(const char*, const char*); }
 
 namespace GameCore::Player {
 
@@ -27,6 +79,11 @@ namespace GameCore::Player {
 // Linux XP2 RVA 0x1fe4da0
 RecycledIDContainer<GameCore::Unit::Instance, 8, 16>::iterator Units::begin() {
     return m_kUnits.begin();
+}
+
+// Linux XP2 RVA 0x2ba40d0
+Units::~Units() {
+    Uninitialize();
 }
 
 // Linux XP2 RVA 0x1fe4db0
@@ -482,6 +539,703 @@ Unit::Instance* Units::Create(const Unit::InitializationParameters& parameters,
     if (Unit::Placement::Set(unit, placement.m_kWhere, 1, 0)) return unit;
     Destroy(unit);
     return nullptr;
+}
+
+// Linux XP2 RVA 0x2ba5450
+Unit::Instance* Units::Create(const Unit::InitializationParameters& parameters,
+                              int iX, int iY, const Unit::Placement::Parameters*) {
+    auto* unit = Create(parameters);
+    if (unit && !Unit::Placement::Set(unit, iX, iY, 1, 0)) {
+        Destroy(unit);
+        unit = nullptr;
+    }
+    return unit;
+}
+
+// Linux XP2 RVA 0x2ba4f30
+Unit::Instance* Units::Create(const Unit::InitializationParameters& parameters) {
+    if (!Definitions::GetUnitDefinitions().Find(parameters.m_eUnitTypeHash)) return nullptr;
+
+    Unit::Instance* unit = nullptr;
+    IDType unitID = parameters.m_uiID;
+    if (unitID != IDType(-1)) {
+        unit = m_kUnits.Find(unitID);
+        if (!unit) unit = m_kUnits.AddAt(unitID);
+    } else {
+        unitID = m_kUnits.Add(&unit);
+    }
+
+    if (unit) {
+        const PlayerTypes owner = m_pkParent->GetID();
+        unit->m_id = static_cast<uint>(unitID);
+        unit->m_eOwner = owner;
+        unit->m_eOriginalOwner = owner;
+        unit->m_syncArchive.SetID(unit->GetComponentID().GetBits());
+
+        if (!unit->Initialize(parameters, m_pkParent->IsScratch())) {
+            m_kUnits.Remove(unitID);
+            unit = nullptr;
+        } else {
+            const uint count = m_kUnits.Size();
+            if (count > m_uiPeakUnits) m_uiPeakUnits = count;
+
+            if (parameters.m_uiFormationID != static_cast<uint>(-1)) {
+                auto* formation = m_pkParent->GetFormations().Find(parameters.m_uiFormationID);
+                if (formation) formation->AddUnit(unit->GetID());
+            }
+            if (!unit->GetFormation()) m_pkParent->EditFormations().Create(unit->GetID());
+            if (auto* formation = unit->EditFormation()) formation->RestoreMovement();
+
+            if (!parameters.m_bDoNotName) {
+                const auto* definition = Definitions::GetUnitDefinitions().At(
+                    static_cast<uint>(unit->GetType()));
+                if ((definition->IsSpy() || definition->IsExtractsArtifacts()) &&
+                    !m_pkParent->IsScratch()) {
+                    auto random = fastdelegate::MakeDelegate(
+                        Context::Globals::GetGame(), &Game::Instance::GetRandNum);
+                    const char* name = m_pkParent->EditNameManager().GetNextCitizenName(
+                        &random, static_cast<DiplomaticSourceTypes>(0));
+                    unit->EditExperience().SetVeteranName(Unit::Experience::NameString(name));
+                }
+            }
+        }
+    }
+
+    const auto* city = City::CManager::GetCity(parameters.m_CityID);
+    Context::Globals::GetGame()->GetSignals().OnUnitCreated.Dispatch(unit, city);
+    m_pkParent->GetSignals().OnUnitCreated.Dispatch(unit);
+    return unit;
+}
+
+// Linux XP2 RVA 0x2ba5310
+void Units::Destroy(Unit::Instance* unit) {
+    if (!unit) return;
+
+    if (!unit->IsDelayedDeath()) {
+        unit->m_bDelayedDeath = true;
+        Context::Globals::GetGame()->GetSignals().OnUnitDestroyed.Dispatch(unit);
+    }
+
+    const IDType unitID = unit->GetID();
+    Unit::Placement::Remove(unit);
+    auto* formation = unit->EditFormation();
+    if (formation) {
+        formation->RemoveUnit(unitID);
+        if (formation->GetUnitCount() == 0) {
+            m_pkParent->EditFormations().Destroy(formation);
+        }
+    }
+
+    if (m_pkParent->IsHuman()) {
+        auto* notification = static_cast<Reporting::Notification::PromoteUnit*>(
+            Reporting::Notification::Manager::Edit().FindType(
+                Notifications::Types::NOTIFICATION_UNIT_PROMOTION_AVAILABLE, unit->GetOwner()));
+        if (notification) {
+            UnitID componentID = unit->GetComponentID();
+            notification->RemovePromotableUnit(componentID);
+        }
+    }
+    m_kUnits.Remove(unitID);
+}
+
+// Linux XP2 RVA 0x2ba54b0
+void Units::DelayedDestroy(Unit::Instance* unit) {
+    if (!unit || unit->m_bDelayedDeath.get()) return;
+
+    unit->m_bDelayedDeath = true;
+    Context::Globals::GetGame()->GetSignals().OnUnitDestroyed.Dispatch(unit);
+
+    auto* formation = unit->EditFormation();
+    if (formation && formation->GetUnitCount() >= 2) {
+        formation->RemoveUnit(unit->GetID());
+        m_pkParent->EditFormations().Create(unit->GetID());
+    }
+    Unit::Placement::Remove(unit);
+}
+
+// Linux XP2 RVA 0x2421ea0
+void Units::ChangeFreePass(UnitTypes eBuildUnit) {
+    m_aUnitFreePass.edit().push_back(eBuildUnit);
+    SetCanEverTrain();
+}
+
+// Linux XP2 RVA 0x2ba4510
+void Units::Uninitialize() {
+    m_syncArchive.SetID(static_cast<uint>(-1));
+    m_kUnits.Clear();
+    m_aCurrentUnitCost.edit().clear();
+    m_axUnitProductionMultiplier.edit().clear();
+    m_aiExtraUnitCopy.edit().clear();
+    m_aiExtraBuildCharges.edit().clear();
+    m_aiEnableWallAttackWholeGamePromotionClass.edit().clear();
+    m_aUnitFreePass.edit().clear();
+    m_aUnitEmbarkationPass.edit().clear();
+    m_aiCurrentUnitResourceCost.edit().clear();
+    m_PromotionSelections.edit().clear();
+    m_ProposedPromotions.edit().clear();
+    m_aiUnitFuelDemands.edit().clear();
+    m_BasePromotions.edit().clear();
+}
+
+// Linux XP2 RVA 0x2ba4620
+void Units::Reset() {
+    m_kUnits.Clear();
+    SetCanEverTrain();
+
+    const auto& units = Definitions::GetUnitDefinitions();
+    const auto& unitPromotions = Definitions::GetUnitPromotionDefinitions();
+    const auto& unitCommands = Definitions::GetUnitCommandDefinitions();
+    const auto& promotionClasses = Definitions::GetUnitPromotionClassDefinitions();
+    const auto& resources = Definitions::GetResourceDefinitions();
+    const uint unitCount = units.GetCount();
+
+    m_bUnitBuildDisabled.edit().clear();
+    m_bUnitBuildDisabled.edit().resize(unitCount, false);
+    m_bNoSettlingCities = false;
+    m_bNoForeignHeal = false;
+    m_bNoNeutralHeal = false;
+    m_kUnlimitedPromotionChoiceUnitTypes.edit().clear();
+
+    m_aCurrentUnitCost.edit().clear();
+    m_aCurrentUnitCost.edit().resize(unitCount, 0);
+    m_aiCurrentUnitResourceCost.edit().clear();
+    m_aiCurrentUnitResourceCost.edit().resize(unitCount, 0);
+    m_aiUnitFuelDemands.edit().clear();
+    m_aiUnitFuelDemands.edit().resize(resources.GetCount(), 0);
+    m_axUnitProductionMultiplier.edit().resize(unitCount, FixedPoint(1));
+    m_aiExtraUnitCopy.edit().clear();
+    m_aiExtraUnitCopy.edit().resize(unitCount, 0);
+    m_aiExtraBuildCharges.edit().clear();
+    m_aiExtraBuildCharges.edit().resize(unitCount, 0);
+    m_aiEnableWallAttackWholeGamePromotionClass.edit().clear();
+    m_aiEnableWallAttackWholeGamePromotionClass.edit().resize(promotionClasses.GetCount(), 0);
+
+    m_aUnitFreePass.edit().clear();
+    m_aUnitEmbarkationPass.edit().clear();
+    m_aiAddOnDistrictFounding.edit().clear();
+    m_PromotionSelections.edit().clear();
+    m_ProposedPromotions.edit().clear();
+    m_BasePromotions.edit().clear();
+
+    m_iExtraBuildCharges = 0;
+    m_iExtraSpreadCharges = 0;
+    m_iEmbarkedMovementModifier = 0;
+    m_iUpgradeMilitaryFormationOnCityConquestCount = 0;
+    m_uiPeakUnits = 0;
+
+    const auto* corpsCommand = unitCommands.Find(Utilities::MakeHash("UNITCOMMAND_FORM_CORPS"));
+    if (corpsCommand) {
+        if (const auto* civic = corpsCommand->GetPrereqCivicReference()) {
+            m_eLandCorpsUnlockCivic = CivicTypes(civic->GetCollectionIndex());
+            m_eNavalCorpsUnlockCivic = CivicTypes(civic->GetCollectionIndex());
+        }
+        if (const auto* tech = corpsCommand->GetPrereqTechReference()) {
+            m_eLandCorpsUnlockTech = TechTypes(tech->GetCollectionIndex());
+            m_eNavalCorpsUnlockTech = TechTypes(tech->GetCollectionIndex());
+        }
+    }
+    const auto* armyCommand = unitCommands.Find(Utilities::MakeHash("UNITCOMMAND_FORM_ARMY"));
+    if (armyCommand) {
+        if (const auto* civic = armyCommand->GetPrereqCivicReference()) {
+            m_eLandArmyUnlockCivic = CivicTypes(civic->GetCollectionIndex());
+            m_eNavalArmyUnlockCivic = CivicTypes(civic->GetCollectionIndex());
+        }
+        if (const auto* tech = armyCommand->GetPrereqTechReference()) {
+            m_eLandArmyUnlockTech = TechTypes(tech->GetCollectionIndex());
+            m_eNavalArmyUnlockTech = TechTypes(tech->GetCollectionIndex());
+        }
+    }
+
+    m_iLandCorpsModifiedStrength = 0;
+    m_iLandArmyModifiedStrength = 0;
+    m_iNavalCorpsModifiedStrength = 0;
+    m_iNavalArmyModifiedStrength = 0;
+    m_iEnableWallAttackWholeGame = 0;
+    m_iRockBandAlbumSalesModifier = 0;
+    m_eBannedProductionYield = YieldTypes(-1);
+    m_eFavoredProductionYield = YieldTypes(-1);
+    m_xFavoredProductionModifier = FixedPoint(0);
+    m_xUpgradeCostModifier = FixedPoint(0);
+
+    const auto* configuration = Context::Globals::GetConfiguration();
+    for (auto it = units.begin(); it != units.end(); ++it) {
+        const auto* unit = *it;
+        const uint index = unit->GetCollectionIndex();
+
+        FixedPoint startingCostMultiplier(1);
+        if (Types::GetIndex(configuration->GetStartEra()) != EraTypes::NO_ERA) {
+            const FixedPoint productionRate(
+                GameCore::Player::Initializer::GetProductionRate(*configuration));
+            startingCostMultiplier = (FixedPoint(64) - productionRate) / FixedPoint(64);
+        }
+        const int cost = Rules::Economic::Get().AdjustForGameSpeed(unit->GetCost());
+        m_aCurrentUnitCost.edit()[index] = (FixedPoint(cost) * startingCostMultiplier).AsInt();
+
+        if (unit->GetNumRandomChoices() > 0) {
+            for (auto promotion = unitPromotions.begin(); promotion != unitPromotions.end(); ++promotion) {
+                if (std::strcmp((*promotion)->GetPromotionClass(), unit->GetPromotionClass()) == 0) {
+                    RandomPromotionSelection selection;
+                    selection.m_ePromotion = UnitPromotionTypes((*promotion)->GetCollectionIndex());
+                    selection.m_iTimesSelected = 0;
+                    m_PromotionSelections.edit().push_back(selection);
+                }
+            }
+        }
+    }
+    InitializeResourceCosts();
+}
+
+// Linux XP2 RVA 0x2ba4e90
+void Units::Initialize(GameCore::Player::Instance* pkParent) {
+    m_pkParent = pkParent;
+    if (m_pkParent->IsParticipant()) {
+        ComponentID componentID(m_pkParent->GetID(), 0, ComponentID::PLAYER_UNITS);
+        m_syncArchive.SetID(componentID.GetBits());
+    } else {
+        m_syncArchive.SetID(static_cast<uint>(-1));
+    }
+    Reset();
+}
+
+// Linux XP2 RVA 0x2ba4dd0
+void Units::InitializeResourceCosts() {
+    const auto& units = Definitions::GetUnitDefinitions();
+    auto it = units.begin();
+    auto end = units.end();
+    for (; it != end; ++it) {
+        const int index = static_cast<int>((*it)->GetCollectionIndex());
+        const auto* xp2 = Definitions::GetUnit_XP2Definitions().Find((*it)->GetTypeHash());
+        int resourceCost = 0;
+        if (xp2) {
+            resourceCost = xp2->GetResourceCost();
+            resourceCost = Rules::Economic::Get().AdjustForGameSpeed(resourceCost);
+        }
+        m_aiCurrentUnitResourceCost.edit()[index] = resourceCost;
+    }
+}
+
+// Linux XP2 RVA 0x2ba5b60
+int Units::RecomputeResourceCost(UnitTypes eUnit) {
+    const int index = static_cast<int>(eUnit);
+    const auto* unit = Definitions::GetUnitDefinitions().At(static_cast<uint>(index));
+    int resourceCost = 0;
+    if (unit->GetStrategicResource()) {
+        const auto* xp2 = Definitions::GetUnit_XP2Definitions().Find(unit->GetTypeHash());
+        if (xp2) {
+            const int baseCost = xp2->GetResourceCost();
+            const int adjustedCost = Rules::Economic::Get().AdjustForGameSpeed(baseCost);
+            if (baseCost <= 0) resourceCost = adjustedCost;
+            else resourceCost = adjustedCost > 0 ? adjustedCost : 1;
+        }
+    }
+    m_aiCurrentUnitResourceCost.edit()[static_cast<unsigned long>(index)] = resourceCost;
+    return resourceCost;
+}
+
+// Linux XP2 RVA 0x2ba5980
+int Units::RecomputeCost(UnitTypes eUnit) {
+    const int index = static_cast<int>(eUnit);
+    const auto& units = Definitions::GetUnitDefinitions();
+    const auto* unit = units.At(static_cast<uint>(index));
+    const CostProgressionModels model = Definition::Utility::NameToCostProgressionModel(
+        unit->GetCostProgressionModelHash());
+    const int parameter = unit->GetCostProgressionParam1();
+    const int baseCost = units.At(static_cast<uint>(index))->GetCost();
+
+    int progression = 0;
+    switch (model) {
+    case CostProgressionModels::COST_PROGRESSION_PREVIOUS_COPIES:
+        progression = m_pkParent->GetStats().GetNumUnitsConstructed(eUnit);
+        break;
+    case CostProgressionModels::COST_PROGRESSION_GAME_PROGRESS: {
+        const int techProgress = m_pkParent->GetTechs().GetPercentCompleteAllTechs();
+        const int civicProgress = m_pkParent->GetCulture().GetPercentCompleteAllCivics();
+        progression = techProgress < civicProgress ? civicProgress : techProgress;
+        break;
+    }
+    case CostProgressionModels::COST_PROGRESSION_EXP_COPIES_PLUS_TECH:
+    case CostProgressionModels::COST_PROGRESSION_NUM_CITIES_PLUS_TECH:
+    case CostProgressionModels::COST_PROGRESSION_NUM_OVER_AVG_PLUS_TECH:
+    case CostProgressionModels::COST_PROGRESSION_NUM_UNDER_AVG_PLUS_TECH:
+    case CostProgressionModels::COST_PROGRESSION_CURRENT_COPIES:
+        progression = m_pkParent->GetStats().GetNumUnitsOfType(
+            eUnit, MilitaryFormationTypes::NO_MILITARY_FORMATION, false, false);
+        break;
+    default:
+        break;
+    }
+
+    int cost = Rules::Economic::Get().ComputeCostEscalation(
+        model, baseCost, parameter, progression, m_pkParent.edit());
+    cost = Rules::Economic::Get().AdjustForGameSpeed(cost);
+    m_aCurrentUnitCost.edit()[static_cast<unsigned long>(index)] = cost;
+    return cost;
+}
+
+// Linux XP2 RVA 0x2ba2a30
+void Units::SetCanEverTrain() {
+    const auto& units = Definitions::GetUnitDefinitions();
+    auto& buildMap = m_unitBuildMap.edit();
+    buildMap.clear();
+    const UnitTypes noUnit = static_cast<UnitTypes>(-1);
+    buildMap.resize(units.GetCount(), noUnit);
+
+    const auto& configuration = Context::Globals::GetContext()->GetConfiguration();
+    const auto& playerConfiguration = configuration.GetPlayerConfiguration(
+        static_cast<uint>(m_pkParent->GetID()));
+    const auto* civilization = Definitions::GetCivilizationDefinitions().Find(
+        static_cast<uint>(playerConfiguration.GetCivilizationTypeID()));
+    const auto* civilizationLevel = Definitions::GetCivilizationLevelDefinitions().Find(
+        static_cast<uint>(m_pkParent->GetLevel()));
+    const auto* leader = Definitions::GetLeaderDefinitions().Find(
+        static_cast<uint>(playerConfiguration.GetLeaderTypeID()));
+
+    for (auto it = units.begin(); it != units.end(); ++it) {
+        const auto* unit = *it;
+        const UnitTypes unitType = static_cast<UnitTypes>(unit->GetCollectionIndex());
+        const uint unitIndex = unit->GetCollectionIndex();
+        if (FindFreePass(unitType)) {
+            m_unitBuildMap.edit()[unitIndex] = unitType;
+            continue;
+        }
+        if (m_unitBuildMap.get()[unitIndex] != noUnit) continue;
+
+        m_unitBuildMap.edit()[unitIndex] = unitType;
+        const uint levelHash = static_cast<uint>(m_pkParent->GetLevel());
+        uint restrictionProperty = 0;
+        if (levelHash == 0xc2577075u) restrictionProperty = 0xcfccbbbeu;
+        else if (levelHash == 0xd959ec24u) restrictionProperty = 0x36816838u;
+        else if (levelHash == 0x4e6b0a0u) restrictionProperty = 0xa536e7ceu;
+        else if (levelHash == 0x253718b0u) restrictionProperty = 0x29fc499u;
+        if (restrictionProperty) {
+            const Data::TypedVariant* property = unit->FindProperty(restrictionProperty);
+            if (property && !static_cast<bool>(*property)) {
+                m_unitBuildMap.edit()[unitIndex] = noUnit;
+            }
+        }
+        if (!unit->IsCanTrain()) {
+            m_unitBuildMap.edit()[unitIndex] = noUnit;
+            continue;
+        }
+        if (unit->IsFoundCity() && civilizationLevel &&
+            !civilizationLevel->IsCanFoundCities()) {
+            m_unitBuildMap.edit()[unitIndex] = noUnit;
+            continue;
+        }
+
+        const auto* requiredTrait = unit->GetTraitReference();
+        if (!requiredTrait) continue;
+        m_unitBuildMap.edit()[unitIndex] = noUnit;
+        bool canBuild = m_pkParent->IsBarbarian() && unit->IsAllowBarbarians();
+        if (civilization && !canBuild) {
+            for (const auto* trait : civilization->GetTraitCollection()) {
+                if (trait == requiredTrait) {
+                    canBuild = true;
+                    break;
+                }
+            }
+        }
+        for (const auto* currentLeader = leader; currentLeader && !canBuild;
+             currentLeader = currentLeader->GetInheritLeaderReference()) {
+            for (const auto* trait : currentLeader->GetTraitCollection()) {
+                if (trait == requiredTrait) {
+                    canBuild = true;
+                    break;
+                }
+            }
+        }
+        if (!canBuild) continue;
+        m_unitBuildMap.edit()[unitIndex] = unitType;
+
+        const auto& replaces = unit->GetReplacesCollection();
+        for (auto replace = replaces.begin(); replace != replaces.end(); ++replace) {
+            const auto* replacement = *replace;
+            if (!replacement) continue;
+            const auto* baseUnit = replacement->GetBaseUnitReference();
+            if (baseUnit) {
+                m_unitBuildMap.edit()[baseUnit->GetCollectionIndex()] = unitType;
+            }
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2ba5590
+Unit::Instance* Units::Find(UnitTypes type) const {
+    auto matchesType = [&type](const Unit::Instance& unit) {
+        return unit.GetType() == type;
+    };
+    auto found = m_kUnits.Begin();
+    auto end = m_kUnits.End();
+    for (; found != end && !matchesType(*found); ++found) {}
+    return found != m_kUnits.End() ? const_cast<Unit::Instance*>(&*found) : nullptr;
+}
+
+// Linux XP2 RVA 0x2ba5c70
+bool Units::CanEmbark(UnitTypes eUnit) const {
+    if (m_pkParent->IsBarbarian()) return false;
+    if (Context::Globals::GetParameters()->UNLOCK_EMBARKATION() || HasEmbarkUnitPass(eUnit)) {
+        return true;
+    }
+
+    const auto* unit = Definitions::GetUnitDefinitions().At(static_cast<uint>(eUnit));
+    if (!unit) return false;
+
+    const auto& technologies = Definitions::GetTechnologyDefinitions();
+    for (auto it = technologies.begin(); it != technologies.end(); ++it) {
+        if (!m_pkParent->GetTechs().HasTech(TechTypes((*it)->GetCollectionIndex()))) continue;
+        if ((*it)->IsEmbarkAll()) return true;
+        if ((*it)->GetEmbarkUnitType() &&
+            std::strcmp((*it)->GetEmbarkUnitType(), unit->GetUnitType()) == 0) return true;
+    }
+
+    const auto& civics = Definitions::GetCivicDefinitions();
+    for (auto it = civics.begin(); it != civics.end(); ++it) {
+        if (!m_pkParent->GetCulture().HasCivic(CivicTypes((*it)->GetCollectionIndex()))) continue;
+        if ((*it)->IsEmbarkAll()) return true;
+        if ((*it)->GetEmbarkUnitType() &&
+            std::strcmp((*it)->GetEmbarkUnitType(), unit->GetUnitType()) == 0) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2ba5720
+int Units::GetNumUnitsOfPromotionClass(const char* promotionClass) const {
+    int count = 0;
+    for (auto it = m_kUnits.Begin(); it != m_kUnits.End(); ++it) {
+        const char* unitPromotionClass = it->GetDefinition()->GetPromotionClass();
+        if (unitPromotionClass && !it->IsDelayedDeath() &&
+            Platform::strcmp(unitPromotionClass, promotionClass) == 0) {
+            const auto formation = it->GetMilitaryFormation();
+            count += formation == MilitaryFormationTypes::CORPS_MILITARY_FORMATION
+                ? 2 : formation == MilitaryFormationTypes::ARMY_MILITARY_FORMATION ? 3 : 1;
+        }
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x2ba5890
+void Units::RemoveFreePass(UnitTypes eUnit) {
+    ::Types::Vector<UnitTypes, ::Types::LinearAlloc::Default<1, 0> > remaining;
+    const auto& current = m_aUnitFreePass.get();
+    auto it = current.begin();
+    for (; it != current.end(); ++it) {
+        const UnitTypes currentUnit = *it;
+        if (currentUnit != eUnit) remaining.push_back(currentUnit);
+    }
+    m_aUnitFreePass.edit() = remaining;
+    SetCanEverTrain();
+}
+
+// Linux XP2 RVA 0x2ba5fa0
+void Units::SetBannedProductionYield(YieldTypes eNewYield) {
+    m_eBannedProductionYield = eNewYield;
+    if (m_eBannedProductionYield == YieldTypes::OLD_YIELD_PRODUCTION) {
+        auto& cities = m_pkParent->EditCities();
+        auto it = cities.begin();
+        auto end = cities.end();
+        for (; it != end; ++it) {
+            auto& city = *it;
+            const UnitTypes unit = city.GetBuildQueue().GetCurrentProductionUnit();
+            if (unit != UnitTypes(-1)) {
+                const auto* definition = Definitions::GetUnitDefinitions().At(
+                    static_cast<uint>(unit));
+                if (Definition::Utility::NameToFormationClassType(
+                        definition->GetFormationClassHash()) != FormationClassTypes(2)) {
+                    city.EditBuildQueue().PopFront();
+                }
+            }
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2ba6af0
+const UnitHashCountHashMap* Units::GetAddOnDistrictFounding(
+    uint32 districtHash, uint32* foundDistrictHash) const {
+    const auto& addOnDistrictFounding = m_aiAddOnDistrictFounding.get();
+    auto found = addOnDistrictFounding.find(districtHash);
+    if (found != addOnDistrictFounding.end()) {
+        if (foundDistrictHash) *foundDistrictHash = districtHash;
+        return &found->second;
+    }
+    const auto* districtReplace = Definitions::GetDistrictReplaceDefinitions().Find(districtHash);
+    if (districtReplace) {
+        const uint baseDistrictHash = Utilities::MakeHash(districtReplace->GetReplacesDistrictType());
+        found = addOnDistrictFounding.find(baseDistrictHash);
+        if (found != addOnDistrictFounding.end()) {
+            if (foundDistrictHash) *foundDistrictHash = baseDistrictHash;
+            return &found->second;
+        }
+    }
+    if (foundDistrictHash) *foundDistrictHash = static_cast<uint32>(-1);
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2ba60b0
+void Units::ChangeExtraUnitCopyTag(std::string sTag, int iChange) {
+    const auto& units = Definitions::GetUnitDefinitions();
+    for (auto it = units.begin(); it != units.end(); ++it) {
+        const uint unitHash = (*it)->GetTypeHash();
+        const int unitIndex = static_cast<int>((*it)->GetCollectionIndex());
+        auto* tags = Context::Globals::GetTags();
+        if (tags->HasTag(unitHash, sTag)) {
+            m_aiExtraUnitCopy.edit()[unitIndex] += iChange;
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2ba6c30
+uint Units::GetNextExtractingArchaeologistID() const {
+    RecycledIDContainer<Unit::Instance, 8, 16>::const_iterator it;
+    it = Begin();
+    const Unit::Instance* unit = nullptr;
+    for (; it != End(); it++) {
+        const Unit::Instance& currentUnit = *it;
+        if (currentUnit.GetArchaeology().IsChoosingArtifact()) {
+            unit = &currentUnit;
+            break;
+        }
+    }
+    return unit ? unit->GetID() : static_cast<uint>(-1);
+}
+
+// Linux XP2 RVA 0x2ba6d00
+bool Units::ChangeBasePromotionCount(UnitTypes eUnit, UnitPromotionTypes ePromotion, int iDelta) {
+    if (eUnit == UnitTypes(-1) || ePromotion == UnitPromotionTypes(-1)) return false;
+
+    bool found = false;
+    for (uint i = 0; i < m_BasePromotions.get().size(); ++i) {
+        BasePromotion entry = m_BasePromotions.edit()[i];
+        if (entry.m_eUnit == eUnit && entry.m_ePromotion == ePromotion) {
+            entry.m_iCount += iDelta;
+            found = true;
+            if (entry.m_iCount <= 0) {
+                m_BasePromotions.edit().erase(&entry);
+                break;
+            }
+        }
+    }
+
+    if (iDelta > 0 && !found) {
+        BasePromotion entry;
+        entry.m_eUnit = eUnit;
+        entry.m_ePromotion = ePromotion;
+        entry.m_iCount = iDelta;
+        m_BasePromotions.edit().push_back(entry);
+        found = true;
+    }
+    return found;
+}
+
+// Linux XP2 RVA 0x2ba6e10
+bool Units::AddRandomBasePromotion(UnitTypes eUnit) {
+    if (eUnit == UnitTypes(-1)) return false;
+    const Definition::Unit* unitDefinition = Definitions::GetUnitDefinitions().At(
+        static_cast<uint>(eUnit));
+    const uint promotionClass = unitDefinition->GetPromotionClassHash();
+    eastl::vector<UnitPromotionTypes, eastl::allocator> candidates;
+    for (const auto* promotion : Definitions::GetUnitPromotionDefinitions()) {
+        if (promotion->GetPromotionClassHash() == promotionClass) {
+            if (!HasBasePromotion(eUnit, static_cast<UnitPromotionTypes>(
+                    promotion->GetCollectionIndex()))) {
+                candidates.push_back(static_cast<UnitPromotionTypes>(promotion->GetCollectionIndex()));
+            }
+        }
+    }
+    UnitPromotionTypes promotion = UnitPromotionTypes(-1);
+    if (candidates.size() > 0) {
+        promotion = candidates[GameCore::Context::Globals::GetGame()->GetRandNum(
+            static_cast<unsigned short>(candidates.size()), "Random Base Promotion")];
+    }
+    const bool added = ChangeBasePromotionCount(eUnit, promotion, 1);
+    if (added) AssignBasePromotionsToUnits();
+    return added;
+}
+
+// Linux XP2 RVA 0x2ba6370
+void Units::GenerateRandomPromotions(UnitTypes eUnit, IDType iUnitID) {
+    const auto* unit = Definitions::GetUnitDefinitions().At(static_cast<uint>(eUnit));
+    const int numChoices = unit->GetNumRandomChoices();
+    eastl::vector<UnitPromotionTypes, eastl::allocator> promotions;
+
+    if (UnitTypeReceievesUnlimitedPromotionChoices(eUnit)) {
+        for (const auto& selection : m_PromotionSelections.get()) {
+            if (Rules::Combat::Get().IsPromotionOfValidClass(eUnit, selection.m_ePromotion)) {
+                promotions.push_back(selection.m_ePromotion);
+            }
+        }
+    } else {
+        Utilities::WeightedVector<RandomPromotionSelection, 20> weighted;
+        for (const auto& selection : m_PromotionSelections.get()) {
+            if (Rules::Combat::Get().IsPromotionOfValidClass(eUnit, selection.m_ePromotion)) {
+                weighted.push_back(selection, 1);
+            }
+        }
+
+        eastl::vector<RandomPromotionSelection, eastl::allocator> selected;
+        auto random = fastdelegate::MakeDelegate(Context::Globals::GetGame(),
+                                                 &Game::Instance::GetRandNum);
+        while (weighted.size() > 0) {
+            selected.push_back(weighted.RemoveAtRandom(&random, "Random Promotion"));
+        }
+        eastl::sort(selected.begin(), selected.end(),
+                    [](RandomPromotionSelection a, RandomPromotionSelection b) {
+                        return a.m_iTimesSelected < b.m_iTimesSelected;
+                    });
+
+        for (uint i = 0; i < selected.size() && promotions.size() < static_cast<uint>(numChoices); ++i) {
+            promotions.push_back(selected[i].m_ePromotion);
+        }
+    }
+
+    for (const auto promotion : promotions) {
+        ProposedPromotion proposed;
+        proposed.m_ePromotion = promotion;
+        proposed.m_iUnitID = iUnitID;
+        m_ProposedPromotions.edit().push_back(proposed);
+    }
+}
+
+// Linux XP2 RVA 0x2ba6730
+void Units::SetPromotionSelected(IDType iUnitID, UnitPromotionTypes ePromotion,
+                                 bool bClearProposals) {
+    auto found = eastl::find_if(m_PromotionSelections.edit().begin(),
+                                m_PromotionSelections.edit().end(),
+                                [ePromotion](const RandomPromotionSelection& selection) {
+                                    return selection.m_ePromotion == ePromotion;
+                                });
+    if (found != m_PromotionSelections.edit().end()) ++found->m_iTimesSelected;
+
+    if (bClearProposals) {
+        eastl::vector<ProposedPromotion, eastl::allocator> proposals = m_ProposedPromotions.get();
+        m_ProposedPromotions.edit().clear();
+        for (auto it = proposals.begin(); it != proposals.end(); ++it) {
+            if (it->m_iUnitID != iUnitID) m_ProposedPromotions.edit().push_back(*it);
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2ba7120
+eastl::vector<UnitPromotionTypes, eastl::allocator> Units::GetUnitBasePromotions(UnitTypes eUnit) {
+    eastl::vector<UnitPromotionTypes, eastl::allocator> result;
+    if (eUnit != UnitTypes(-1) &&
+        Definitions::GetUnitDefinitions().GetCount() > static_cast<uint>(eUnit)) {
+        for (const auto promotion : m_BasePromotions.get()) {
+            if (promotion.m_eUnit == eUnit) result.push_back(promotion.m_ePromotion);
+        }
+    }
+    return result;
+}
+
+// Linux XP2 RVA 0x2ba8410
+void Units::DoTechUpdates() {
+    if (!m_kUnits.Size()) return;
+    for (auto it = m_kUnits.Begin(); it != m_kUnits.End(); ++it) {
+        if ((*it).IsDelayedDeath()) continue;
+        auto* unit = Find(it->GetID());
+        if (!unit) continue;
+        auto* formation = unit->EditFormation();
+        if (formation) formation->UpdateTechUnlocks();
+    }
 }
 
 } // namespace GameCore::Player
