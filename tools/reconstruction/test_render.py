@@ -52,6 +52,10 @@ class RenderTest(unittest.TestCase):
         self.assertIn("friend class GameCore::Player::TurnManager;",
                       self.draw(record("GameCore::City::Commands::Destroy")))
 
+    def test_city_rules_precreate_canal_connections(self):
+        self.assertIn("friend class GameCore::Rules::Cities::Instance;",
+                      self.draw(record("GameCore::City::BuildQueue")))
+
     def test_city_placement_edits_tracked_location(self):
         self.assertIn("friend class Placement;", self.draw(record("GameCore::City::IInstance")))
 
