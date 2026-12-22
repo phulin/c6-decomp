@@ -1,7 +1,6 @@
 #pragma once
 
-#include "GameCore/IndexList.hpp"
-#include "Types/Vector.inl"
+#include "GameCore/IndexListDestructor.inl"
 
 namespace GameCore {
 
@@ -18,10 +17,6 @@ IndexList<T, C, F, E>::IndexList(IndexList&&) = default;
 // Linux XP2 template IndexList.operator=
 template<class T, class C, const C& (*F)(), class E>
 IndexList<T, C, F, E>& IndexList<T, C, F, E>::operator=(IndexList&&) = default;
-
-// Linux XP2 template IndexList.~IndexList
-template<class T, class C, const C& (*F)(), class E>
-IndexList<T, C, F, E>::~IndexList() = default;
 
 // Linux XP2 template IndexList.Initialize
 template<class T, class C, const C& (*F)(), class E>
