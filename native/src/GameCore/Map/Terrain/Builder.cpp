@@ -91,6 +91,8 @@
 #include "GameCore/Unit/Instance.hpp"
 #include "RecycledIDContainer.hpp"
 
+namespace Platform { int strcmp(const char*, const char*); }
+
 namespace GameCore { extern YieldTypes YIELD_CULTURE, YIELD_FAITH, YIELD_FOOD, YIELD_GOLD, YIELD_PRODUCTION, YIELD_SCIENCE; }
 
 namespace GameCore::Map::Terrain {
@@ -582,7 +584,7 @@ const Map::Plot::Instance* Builder::GetInlandCorner(const Map::Plot::Instance* p
         const Map::Plot::Instance* pkCandidate = nullptr;
         switch (aiShuffle[i]) {
         case 0:
-            pkCandidate = pkMap->GetPlot(pkPlot->GetX(), pkPlot->GetY());
+            pkCandidate = pkMap->GetPlotCheckInvalid(pkPlot->GetX(), pkPlot->GetY());
             break;
         case 1:
             pkCandidate = pkMap->GetAdjacentPlot(pkPlot->GetX(), pkPlot->GetY(), DirectionTypes{0});
@@ -631,18 +633,23 @@ void Builder::SetCliffOnEdge(Map::Plot::Instance* pkPlot, DirectionTypes eDirect
 // Linux XP2 RVA 0x2d17090
 ContinentTypes Builder::GetClosestContinentType(PlotCoord kLocation) const {
     const auto* pkMap = Context::Globals::GetMap();
-    const uint uiGridWidth = pkMap->GetGridWidth();
-    const uint uiGridHeight = pkMap->GetGridHeight();
-    const uint uiRingCount = (uiGridWidth > uiGridHeight ? uiGridWidth : uiGridHeight) / 2 +
-        ((uiGridWidth > uiGridHeight ? uiGridWidth : uiGridHeight) & 1);
+    const uint uiLargestDimension = pkMap->GetGridWidth() > pkMap->GetGridHeight()
+        ? pkMap->GetGridWidth() : pkMap->GetGridHeight();
+    const uint uiRingCount = (uiLargestDimension & 1) + uiLargestDimension / 2;
     ContinentTypes eType{-1};
-    for (uint uiRing = 1; uiRing <= uiRingCount && eType == ContinentTypes{-1}; ++uiRing) {
-        pkMap->IterateRing(kLocation, uiRing, [&eType](const Map::Plot::Instance* pkPlot) {
-            if (eType == ContinentTypes{-1}) {
-                const ContinentTypes ePlotType = pkPlot->GetContinentType();
-                if (ePlotType != ContinentTypes{-1}) eType = ePlotType;
-            }
-        });
+    if (uiRingCount != 0) {
+        uint uiRing = 0;
+        while (true) {
+            ++uiRing;
+            pkMap->IterateRing(kLocation, uiRing, [&eType](const Map::Plot::Instance* pkPlot) {
+                if (eType == ContinentTypes{-1}) {
+                    const ContinentTypes ePlotType = pkPlot->GetContinentType();
+                    if (ePlotType != ContinentTypes{-1}) eType = ePlotType;
+                }
+            });
+            if (eType != ContinentTypes{-1}) break;
+            if (uiRing >= uiRingCount) break;
+        }
     }
     return eType;
 }
@@ -650,10 +657,9 @@ ContinentTypes Builder::GetClosestContinentType(PlotCoord kLocation) const {
 // Linux XP2 RVA 0x2d17170
 PlotCoord Builder::GetClosestWater(PlotCoord kLocation, WaterSearchOptions eOptions, int iRange) const {
     const auto* pkMap = Context::Globals::GetMap();
-    const uint uiGridWidth = pkMap->GetGridWidth();
-    const uint uiGridHeight = pkMap->GetGridHeight();
-    uint uiRingCount = (uiGridWidth > uiGridHeight ? uiGridWidth : uiGridHeight) / 2 +
-        ((uiGridWidth > uiGridHeight ? uiGridWidth : uiGridHeight) & 1);
+    const uint uiLargestDimension = pkMap->GetGridWidth() > pkMap->GetGridHeight()
+        ? pkMap->GetGridWidth() : pkMap->GetGridHeight();
+    uint uiRingCount = (uiLargestDimension & 1) + uiLargestDimension / 2;
     if (iRange > 0 && static_cast<uint>(iRange) < uiRingCount) uiRingCount = static_cast<uint>(iRange);
 
     const uint uiOptions = static_cast<uint>(eOptions);
@@ -708,20 +714,20 @@ PlotCoord Builder::GetClosestWater(PlotCoord kLocation, WaterSearchOptions eOpti
 ContinentTypes Builder::FindClosestPrimaryContinent(
     Map::Landmass::Instance* pkLandmass,
     eastl::vector<LandmassContinentPair, eastl::allocator>& aLargestLandmasses) {
-    ContinentTypes eClosestContinent{-1};
-    int iClosestDistance = 0x7fffffff;
     const auto* pkMap = Context::Globals::GetMap();
+    int iClosestDistance = 0x7fffffff;
+    ContinentTypes eClosestContinent{-1};
     const PlotCoord kCentroid = pkLandmass->GetCentroid();
-    for (auto it = aLargestLandmasses.begin(), end = aLargestLandmasses.end(); it != end; ++it) {
-        const int iLandmassID = it->m_iLandmassID;
-        const ContinentTypes eContinentType = it->m_eContinentType;
+    for (const auto kLandmass : aLargestLandmasses) {
+        const int iLandmassID = kLandmass.m_iLandmassID;
+        const ContinentTypes eContinentType = kLandmass.m_eContinentType;
         const auto* pkThisLandmass = pkMap->GetLandmasses().Get(iLandmassID);
         if (!pkThisLandmass) continue;
         const PlotCoord kThisCentroid = pkThisLandmass->GetCentroid();
         const int iDistance = pkMap->GetPlotDistance(kCentroid, kThisCentroid);
         if (iDistance < iClosestDistance) {
-            iClosestDistance = iDistance;
             eClosestContinent = eContinentType;
+            iClosestDistance = iDistance;
         }
     }
     return eClosestContinent;
@@ -731,7 +737,7 @@ ContinentTypes Builder::FindClosestPrimaryContinent(
 bool Builder::GetMultiTileFeaturePlotList_Shape_TwoAdjacent(
     PlotCoord kAnchorLocation, const Definition::FeatureReference pkFeature,
     FeatureParam kFeature, FeatureCheckOptions kOptions, PlotIndexArray& aOutputPlots) const {
-    const auto* pkMap = &Map::GetInstance();
+    const auto* pkMap = &Map::Get();
     const bool bIsLake = pkFeature->IsLake();
     const auto check = [kAnchorLocation, kOptions, bIsLake, pkMap, &aOutputPlots, this](
         FeatureTypes eFeature, DirectionTypes eDirection) {
@@ -752,7 +758,7 @@ bool Builder::GetMultiTileFeaturePlotList_Shape_TwoAdjacent(
 bool Builder::GetMultiTileFeaturePlotList_Shape_ThreeAdjacent(
     PlotCoord kAnchorLocation, const Definition::FeatureReference,
     FeatureParam kFeature, FeatureCheckOptions kOptions, PlotIndexArray& aOutputPlots) const {
-    const auto* pkMap = &Map::GetInstance();
+    const auto* pkMap = &Map::Get();
     const auto check = [kAnchorLocation, kOptions, pkMap, &aOutputPlots, this](
         FeatureTypes eFeature, DirectionTypes eDirection) {
         const auto* pkFirstPlot = pkMap->GetAdjacentPlot(kAnchorLocation.x, kAnchorLocation.y, eDirection);
@@ -775,7 +781,7 @@ bool Builder::GetMultiTileFeaturePlotList_Shape_ThreeAdjacent(
 bool Builder::GetMultiTileFeaturePlotList_Shape_ThreeTriangle(
     PlotCoord kAnchorLocation, const Definition::FeatureReference pkFeature,
     FeatureParam kFeature, FeatureCheckOptions kOptions, PlotIndexArray& aOutputPlots) const {
-    const auto* pkMap = &Map::GetInstance();
+    const auto* pkMap = &Map::Get();
     const bool bIsLake = pkFeature->IsLake();
     const auto check = [kAnchorLocation, kOptions, bIsLake, pkMap, &aOutputPlots, this](
         FeatureTypes eFeature, DirectionTypes eDirection) {
@@ -801,7 +807,7 @@ bool Builder::GetMultiTileFeaturePlotList_Shape_ThreeTriangle(
 bool Builder::GetMultiTileFeaturePlotList_Shape_FourL(
     PlotCoord kAnchorLocation, const Definition::FeatureReference,
     FeatureParam kFeature, FeatureCheckOptions kOptions, PlotIndexArray& aOutputPlots) const {
-    const auto* pkMap = &Map::GetInstance();
+    const auto* pkMap = &Map::Get();
     const auto check = [kAnchorLocation, kOptions, pkMap, &aOutputPlots, this](
         FeatureTypes eFeature, DirectionTypes eDirection) {
         const auto* pkFirstPlot = pkMap->GetAdjacentPlot(kAnchorLocation.x, kAnchorLocation.y, eDirection);
@@ -829,7 +835,7 @@ bool Builder::GetMultiTileFeaturePlotList_Shape_FourL(
 bool Builder::GetMultiTileFeaturePlotList_Shape_FourParallelogram(
     PlotCoord kAnchorLocation, const Definition::FeatureReference pkFeature,
     FeatureParam kFeature, FeatureCheckOptions kOptions, PlotIndexArray& aOutputPlots) const {
-    const auto* pkMap = &Map::GetInstance();
+    const auto* pkMap = &Map::Get();
     const bool bIsLake = pkFeature->IsLake();
     const auto check = [kAnchorLocation, kOptions, bIsLake, pkMap, &aOutputPlots, this](
         FeatureTypes eFeature, DirectionTypes eDirection) {
@@ -878,17 +884,18 @@ bool Builder::GetMultiTileFeaturePlotList(const Map::Plot::Instance* pkPlot, Fea
         if (eResult != WorldBuilder::Terrain::PlacementResult::NO_CUSTOM_PLACEMENT_RULE)
             return eResult == WorldBuilder::Terrain::PlacementResult::CUSTOM_PLACEMENT_RULE_SUCCEEDED;
     }
+    const PlotCoord kThisPlotLocation = pkPlot->GetLocation();
     if (iTiles == 2)
-        return GetMultiTileFeaturePlotList_Shape_TwoAdjacent(pkPlot->GetLocation(), pkFeature, kFeature, kOptions, aOutputPlots);
+        return GetMultiTileFeaturePlotList_Shape_TwoAdjacent(kThisPlotLocation, pkFeature, kFeature, kOptions, aOutputPlots);
     if (iTiles == 3) {
-        if (szCustomPlacement && ::strcmp(szCustomPlacement, "PLACEMENT_ZHANGYE_DANXIA") == 0)
-            return GetMultiTileFeaturePlotList_Shape_ThreeAdjacent(pkPlot->GetLocation(), pkFeature, kFeature, kOptions, aOutputPlots);
-        return GetMultiTileFeaturePlotList_Shape_ThreeTriangle(pkPlot->GetLocation(), pkFeature, kFeature, kOptions, aOutputPlots);
+        if (szCustomPlacement && Platform::strcmp(szCustomPlacement, "PLACEMENT_ZHANGYE_DANXIA") == 0)
+            return GetMultiTileFeaturePlotList_Shape_ThreeAdjacent(kThisPlotLocation, pkFeature, kFeature, kOptions, aOutputPlots);
+        return GetMultiTileFeaturePlotList_Shape_ThreeTriangle(kThisPlotLocation, pkFeature, kFeature, kOptions, aOutputPlots);
     }
     if (iTiles == 4) {
-        if (szCustomPlacement && ::strcmp(szCustomPlacement, "PLACEMENT_RORAIMA") == 0)
-            return GetMultiTileFeaturePlotList_Shape_FourL(pkPlot->GetLocation(), pkFeature, kFeature, kOptions, aOutputPlots);
-        return GetMultiTileFeaturePlotList_Shape_FourParallelogram(pkPlot->GetLocation(), pkFeature, kFeature, kOptions, aOutputPlots);
+        if (szCustomPlacement && Platform::strcmp(szCustomPlacement, "PLACEMENT_RORAIMA") == 0)
+            return GetMultiTileFeaturePlotList_Shape_FourL(kThisPlotLocation, pkFeature, kFeature, kOptions, aOutputPlots);
+        return GetMultiTileFeaturePlotList_Shape_FourParallelogram(kThisPlotLocation, pkFeature, kFeature, kOptions, aOutputPlots);
     }
     return false;
 }
