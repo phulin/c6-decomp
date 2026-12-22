@@ -1,0 +1,421 @@
+#include "Types/Vector.inl"
+#include <EASTL/sort.h>
+#include "GameCore/IndexList.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "Serialization/Array.inl"
+#include "GameCore/Types/Functions.inl"
+
+#include "GameCore/Configuration/Game/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/TurnPhase.hpp"
+#include "GameCore/Definition/TurnSegment.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/Processor.hpp"
+#include "GameCore/Phase/Processor.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Processor.hpp"
+#include "GameCore/Player/Units.hpp"
+#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "Platform/Functions.hpp"
+#include "Platform/Logging.hpp"
+#include "Platform/Memory.hpp"
+#include "Platform/String.hpp"
+#include "Serialization/IStream.hpp"
+#include "Serialization/OStream.hpp"
+#include "Types/Vector.hpp"
+
+#include <cstdint>
+#include <utility>
+
+namespace GameCore::Phase {
+
+static const int CurrentVersion = 3;
+static int ms_currentPhase = -1;
+static GameCore::TurnSegmentTypes ms_lastValidPhase = static_cast<GameCore::TurnSegmentTypes>(-1);
+static GameCore::IndexList<bool,
+                           GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::TurnSegment>,
+                           &GameCore::Definitions::GetTurnSegmentDefinitions,
+                           void> ms_TurnSegmentsDisabled;
+static TurnPhaseReferenceVec ms_phaseDefinitions;
+static uint32 ms_phaseTimeLimit = 0;
+
+// Linux XP2 RVA 0x2a54690
+void Processor::Read(::Serialization::IStream& stream) {
+    int version;
+    stream >> version;
+    stream >> ms_currentPhase;
+    stream >> ms_phaseTimeLimit;
+    if (version >= 2) stream >> ms_TurnSegmentsDisabled;
+    if (version >= 3) stream >> ms_lastValidPhase;
+    InitializeTurnPhaseData();
+}
+
+// Linux XP2 RVA 0x2a54700
+void Processor::InitializeTurnPhaseData() {
+    const auto& kConfiguration = *GameCore::Context::Globals::GetConfiguration();
+    ms_phaseDefinitions.clear();
+    const auto& turnPhases = GameCore::Definitions::GetTurnPhaseDefinitions();
+    for (const auto& turnPhase : turnPhases) {
+        if (static_cast<GameCore::TurnPhaseTypes>(turnPhase->GetTurnPhaseTypeHash()) ==
+            kConfiguration.GetTurnPhaseType()) {
+            auto phase = turnPhase;
+            ms_phaseDefinitions.push_back(std::move(phase));
+        }
+    }
+    eastl::sort(ms_phaseDefinitions.begin(), ms_phaseDefinitions.end(),
+        // Linux XP2 RVA 0x2a55800
+        [](const GameCore::Definition::TurnPhase* const& left,
+           const GameCore::Definition::TurnPhase* const& right) {
+            return left->GetPhaseOrder() < right->GetPhaseOrder();
+        });
+}
+
+// Linux XP2 RVA 0x2a547c0
+void Processor::Write(::Serialization::OStream& stream) {
+    stream << CurrentVersion;
+    stream << ms_currentPhase;
+    stream << ms_phaseTimeLimit;
+    stream << ms_TurnSegmentsDisabled;
+    stream << ms_lastValidPhase;
+}
+
+// Linux XP2 RVA 0x2a54810
+void Processor::Initialize(GameCore::Game::Instance*) {
+    ms_currentPhase = -1;
+    ms_phaseTimeLimit = 0;
+    const bool disabled = false;
+    ms_TurnSegmentsDisabled.Reset(disabled);
+    ms_lastValidPhase = static_cast<GameCore::TurnSegmentTypes>(-1);
+    InitializeTurnPhaseData();
+}
+
+// Linux XP2 RVA 0x2a54860
+void Processor::BeginTurn() {
+    ms_currentPhase = -1;
+}
+
+// Linux XP2 RVA 0x2a54870
+void Processor::EndTurn() {
+    ms_currentPhase = -1;
+}
+
+// Linux XP2 RVA 0x2a54880
+bool Processor::ActivateNextTurnPhase(bool& phaseChanged) {
+    const TurnPhaseReferenceVec& turnPhases = GetTurnPhases();
+    TurnPhaseReferenceVec::const_iterator nextPhaseItr = turnPhases.begin();
+    if (ms_currentPhase != -1) {
+        if (IsAllowTacticalCommands(GameCore::PlayerTypes::NO_PLAYER)) {
+            uint64 globalTimestampEnable = 1;
+            uint64 globalDisplayAssertEnable = 1;
+            char szTmp[0x117];
+            const uint uiMaxBufferSize = 0x117;
+            Platform::DateTime time;
+            Platform::GetLoggingOptions(globalTimestampEnable, globalDisplayAssertEnable);
+            if (globalTimestampEnable) {
+                Platform::LocalTimeFromEpoch(&time, Platform::GetSecondsSinceEpoch());
+                const uint uiLen = Platform::vscprintf_dargs(
+                    "Performing End-of-Tactical Phase Unit Automation.\r\n");
+                const uint uiTimestampLength = Platform::snprintf(
+                    szTmp + 8, 0x17, "[%04d-%02d-%02d %02d:%02d:%02d]\t",
+                    time.Year, time.Month, time.Day, time.Hour, time.Minute, time.Second);
+                const uint uiTotalLength = uiLen + uiTimestampLength;
+                if (uiTotalLength >= 0x118) {
+                    const uint uiFullLength = uiTotalLength + 1;
+                    const char* const allocationPath =
+                        "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Phase_Processor.cpp";
+                    char* szHeapTmp = static_cast<char*>(Platform::Malloc(
+                        uiFullLength, allocationPath, 0x81, 3, 0));
+                    char* szHeapTmp2 = static_cast<char*>(Platform::Malloc(
+                        uiFullLength, allocationPath, 0x81, 3, 0));
+                    Platform::memset(szHeapTmp, 0, uiFullLength);
+                    Platform::memset(szHeapTmp2, 0, uiFullLength);
+                    Platform::snprintf(szHeapTmp, uiLen,
+                        "Performing End-of-Tactical Phase Unit Automation.\r\n");
+                    Platform::strncat(szHeapTmp2, szTmp, uiLen);
+                    Platform::strncat(szHeapTmp2, szHeapTmp, uiLen);
+                    Platform::LogEvent(L"net_message_debug.log", szHeapTmp2, uiLen);
+                    Platform::Free(szHeapTmp);
+                    Platform::Free(szHeapTmp2);
+                } else {
+                    char szTmp2[0x100];
+                    Platform::snprintf(szTmp2, 0x100,
+                        "Performing End-of-Tactical Phase Unit Automation.\r\n");
+                    Platform::strncat(szTmp, szTmp2, uiMaxBufferSize - uiTimestampLength);
+                    Platform::LogEvent(L"net_message_debug.log", szTmp, uiLen);
+                }
+            } else {
+                const uint uiLen = Platform::snprintf(szTmp, uiMaxBufferSize,
+                    "Performing End-of-Tactical Phase Unit Automation.\r\n");
+                Platform::LogEvent(L"net_message_debug.log", szTmp, uiLen);
+            }
+
+            GameCore::Game::Processor::DoAutomation();
+            if (GameCore::Player::Processor::GetActivePlayerCount() != 0) {
+                phaseChanged = false;
+                return true;
+            }
+        }
+
+        if (ms_currentPhase != -1) {
+            ms_lastValidPhase = GetCurrentTurnSegment();
+            GameCore::Game::Processor::EndPhase();
+        }
+    }
+
+    phaseChanged = true;
+    int desiredPhaseIdx = ms_currentPhase + 1;
+    int phaseIdx = 0;
+    for (; nextPhaseItr != turnPhases.end(); ++nextPhaseItr, ++phaseIdx) {
+        if (phaseIdx == desiredPhaseIdx) {
+            const GameCore::TurnSegmentTypes nextPhase =
+                static_cast<GameCore::TurnSegmentTypes>((*nextPhaseItr)->GetActiveSegmentTypeHash());
+            if (IsTurnSegmentDisabled(nextPhase)) ++desiredPhaseIdx;
+            else break;
+        }
+    }
+
+    if (nextPhaseItr != turnPhases.end()) {
+        ms_currentPhase = desiredPhaseIdx;
+        uint64 globalTimestampEnable = 1;
+        uint64 globalDisplayAssertEnable = 1;
+        char szTmp[0x117];
+        const uint uiMaxBufferSize = 0x117;
+        Platform::DateTime time;
+        Platform::GetLoggingOptions(globalTimestampEnable, globalDisplayAssertEnable);
+        if (globalTimestampEnable) {
+            Platform::LocalTimeFromEpoch(&time, Platform::GetSecondsSinceEpoch());
+            const uint uiLen = Platform::vscprintf_dargs(
+                "Turn Phase: %s\r\n", GetPhaseName());
+            const uint uiTimestampLength = Platform::snprintf(
+                szTmp + 8, 0x17, "[%04d-%02d-%02d %02d:%02d:%02d]\t",
+                time.Year, time.Month, time.Day, time.Hour, time.Minute, time.Second);
+            const uint uiTotalLength = uiLen + uiTimestampLength;
+            if (uiTotalLength >= 0x118) {
+                const uint uiFullLength = uiTotalLength + 1;
+                const char* const allocationPath =
+                    "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Phase_Processor.cpp";
+                char* szHeapTmp = static_cast<char*>(Platform::Malloc(
+                    uiFullLength, allocationPath, 0xb4, 3, 0));
+                char* szHeapTmp2 = static_cast<char*>(Platform::Malloc(
+                    uiFullLength, allocationPath, 0xb4, 3, 0));
+                Platform::memset(szHeapTmp, 0, uiFullLength);
+                Platform::memset(szHeapTmp2, 0, uiFullLength);
+                Platform::snprintf(szHeapTmp, uiLen,
+                    "Turn Phase: %s\r\n", GetPhaseName());
+                Platform::strncat(szHeapTmp2, szTmp, uiLen);
+                Platform::strncat(szHeapTmp2, szHeapTmp, uiLen);
+                Platform::LogEvent(L"net_message_debug.log", szHeapTmp2, uiLen);
+                Platform::Free(szHeapTmp);
+                Platform::Free(szHeapTmp2);
+            } else {
+                char szTmp2[0x100];
+                Platform::snprintf(szTmp2, 0x100,
+                    "Turn Phase: %s\r\n", GetPhaseName());
+                Platform::strncat(szTmp, szTmp2, uiMaxBufferSize - uiTimestampLength);
+                Platform::LogEvent(L"net_message_debug.log", szTmp, uiLen);
+            }
+        } else {
+            const uint uiLen = Platform::snprintf(szTmp, uiMaxBufferSize,
+                "Turn Phase: %s\r\n", GetPhaseName());
+            Platform::LogEvent(L"net_message_debug.log", szTmp, uiLen);
+        }
+
+        ms_phaseTimeLimit = CalcPhaseTimeLimit();
+        GameCore::Game::Processor::BeginPhase(static_cast<int>(ms_lastValidPhase));
+        return true;
+    }
+
+    uint64 globalTimestampEnable = 1;
+    uint64 globalDisplayAssertEnable = 1;
+    char szTmp[0x117];
+    const uint uiMaxBufferSize = 0x117;
+    Platform::DateTime time;
+    Platform::GetLoggingOptions(globalTimestampEnable, globalDisplayAssertEnable);
+    if (globalTimestampEnable) {
+        Platform::LocalTimeFromEpoch(&time, Platform::GetSecondsSinceEpoch());
+        const uint uiLen = Platform::vscprintf_dargs("Turn Phase: End of Game Turn\r\n");
+        const uint uiTimestampLength = Platform::snprintf(
+            szTmp + 8, 0x17, "[%04d-%02d-%02d %02d:%02d:%02d]\t",
+            time.Year, time.Month, time.Day, time.Hour, time.Minute, time.Second);
+        const uint uiTotalLength = uiLen + uiTimestampLength;
+        if (uiTotalLength >= 0x118) {
+            const uint uiFullLength = uiTotalLength + 1;
+            const char* const allocationPath =
+                "../../Public/Mac/../../../Civ6/Src/GameCore/Core/Common/Phase_Processor.cpp";
+            char* szHeapTmp = static_cast<char*>(Platform::Malloc(
+                uiFullLength, allocationPath, 0xad, 3, 0));
+            char* szHeapTmp2 = static_cast<char*>(Platform::Malloc(
+                uiFullLength, allocationPath, 0xad, 3, 0));
+            Platform::memset(szHeapTmp, 0, uiFullLength);
+            Platform::memset(szHeapTmp2, 0, uiFullLength);
+            Platform::snprintf(szHeapTmp, uiLen, "Turn Phase: End of Game Turn\r\n");
+            Platform::strncat(szHeapTmp2, szTmp, uiLen);
+            Platform::strncat(szHeapTmp2, szHeapTmp, uiLen);
+            Platform::LogEvent(L"net_message_debug.log", szHeapTmp2, uiLen);
+            Platform::Free(szHeapTmp);
+            Platform::Free(szHeapTmp2);
+        } else {
+            char szTmp2[0x100];
+            Platform::snprintf(szTmp2, 0x100, "Turn Phase: End of Game Turn\r\n");
+            Platform::strncat(szTmp, szTmp2, uiMaxBufferSize - uiTimestampLength);
+            Platform::LogEvent(L"net_message_debug.log", szTmp, uiLen);
+        }
+    } else {
+        const uint uiLen = Platform::snprintf(szTmp, uiMaxBufferSize,
+            "Turn Phase: End of Game Turn\r\n");
+        Platform::LogEvent(L"net_message_debug.log", szTmp, uiLen);
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2a54f20
+const TurnPhaseReferenceVec& Processor::GetTurnPhases() {
+    return ms_phaseDefinitions;
+}
+
+// Linux XP2 RVA 0x2a54f30
+bool Processor::IsAllowTacticalCommands(GameCore::PlayerTypes) {
+    const auto* phase = GetCurrentPhaseDefinition();
+    const auto* segment = phase ? phase->GetActiveSegment() : nullptr;
+    return !segment || segment->IsAllowTacticalCommands();
+}
+
+// Linux XP2 RVA 0x2a54f60
+GameCore::TurnSegmentTypes Processor::GetCurrentTurnSegment() {
+    const auto* phase = GetCurrentPhaseDefinition();
+    const auto* segment = phase ? phase->GetActiveSegment() : nullptr;
+    return segment ? static_cast<GameCore::TurnSegmentTypes>(segment->GetTurnSegmentTypeHash())
+                   : static_cast<GameCore::TurnSegmentTypes>(-1);
+}
+
+// Linux XP2 RVA 0x2a54f90
+bool Processor::IsTurnSegmentDisabled(GameCore::TurnSegmentTypes segment) {
+    const int index = static_cast<int>(GameCore::Types::GetIndex(segment));
+    bool disabled = true;
+    if (index >= 0 && static_cast<uint32>(index) < ms_TurnSegmentsDisabled.get().size())
+        disabled = ms_TurnSegmentsDisabled[index];
+    return disabled;
+}
+
+// Linux XP2 RVA 0x2a54fe0
+const char* Processor::GetPhaseName() {
+    const auto* phase = GetCurrentPhaseDefinition();
+    const auto* segment = phase ? phase->GetActiveSegment() : nullptr;
+    return segment ? segment->GetName() : nullptr;
+}
+
+// Linux XP2 RVA 0x2a55010
+uint32 Processor::CalcPhaseTimeLimit() {
+    const auto& currentPhase = GetCurrentPhaseDefinition();
+    const auto& segmentData = currentPhase ? currentPhase->GetActiveSegment() : nullptr;
+    uint32 phaseTurnTime = 0;
+    if (segmentData) {
+        uint32 maxCities = 0;
+        uint32 maxUnits = 0;
+        bool civicsChange = false;
+        for (GameCore::Player::Instance* pkLoopPlayer :
+             GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
+            if (!pkLoopPlayer->IsHuman()) continue;
+            if (pkLoopPlayer->GetCities().GetCount() > maxCities)
+                maxCities = pkLoopPlayer->GetCities().GetCount();
+            if (pkLoopPlayer->GetUnits().GetCount() > maxUnits)
+                maxUnits = pkLoopPlayer->GetUnits().GetCount();
+            if (IsAllowStrategicCommands(pkLoopPlayer->GetID()) &&
+                (GameCore::Reporting::Notification::Manager::Get().HasEndTurnBlocking(
+                     static_cast<GameCore::EndTurnBlockingTypes>(0xa0064eea), pkLoopPlayer->GetID()) ||
+                 GameCore::Reporting::Notification::Manager::Get().HasEndTurnBlocking(
+                     GameCore::EndTurnBlockingTypes::ENDTURN_BLOCKING_CONSIDER_GOVERNMENT_CHANGE,
+                     pkLoopPlayer->GetID()) ||
+                 GameCore::Reporting::Notification::Manager::Get().HasEndTurnBlocking(
+                     GameCore::EndTurnBlockingTypes::ENDTURN_BLOCKING_CIVIC,
+                     pkLoopPlayer->GetID()))) {
+                civicsChange = true;
+            }
+        }
+        const uint32 baseTime = static_cast<uint32>(segmentData->GetTimeLimit_Base());
+        const uint32 cityTime = static_cast<uint32>(segmentData->GetTimeLimit_PerCity()) * maxCities;
+        const uint32 unitTime = static_cast<uint32>(segmentData->GetTimeLimit_PerUnit()) * maxUnits;
+        phaseTurnTime = civicsChange ? 30u : 0u;
+        phaseTurnTime += baseTime;
+        phaseTurnTime += cityTime;
+        phaseTurnTime += unitTime;
+    }
+    return phaseTurnTime;
+}
+
+// Linux XP2 RVA 0x2a55220
+int Processor::GetCurrentPhase() {
+    return ms_currentPhase;
+}
+
+// Linux XP2 RVA 0x2a55230
+const GameCore::Definition::TurnPhaseReference Processor::GetCurrentPhaseDefinition() {
+    return ms_currentPhase == -1 ? nullptr : ms_phaseDefinitions[ms_currentPhase];
+}
+
+// Linux XP2 RVA 0x2a55260
+bool Processor::IsAllowStrategicCommands(GameCore::PlayerTypes) {
+    const auto* phase = GetCurrentPhaseDefinition();
+    const auto* segment = phase ? phase->GetActiveSegment() : nullptr;
+    return !segment || segment->IsAllowStrategicCommands();
+}
+
+// Linux XP2 RVA 0x2a55290
+bool Processor::IsAllowTurnUnready(GameCore::PlayerTypes) {
+    const auto* phase = GetCurrentPhaseDefinition();
+    const auto* segment = phase ? phase->GetActiveSegment() : nullptr;
+    return !segment || segment->IsAllowTurnUnready();
+}
+
+// Linux XP2 RVA 0x2a552c0
+bool Processor::HasDynamicTurnPhases() {
+    const auto& phaseDefinitions = ms_phaseDefinitions;
+    auto phase = phaseDefinitions.begin();
+    const auto end = phaseDefinitions.end();
+    for (; phase != end; ++phase) {
+        if (*phase && (*phase)->GetTurnModeHash() == 0xbe9088c4) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2a55320
+GameCore::TurnModeTypes Processor::GetPhaseTurnMode() {
+    const auto* phase = GetCurrentPhaseDefinition();
+    return phase ? static_cast<GameCore::TurnModeTypes>(phase->GetTurnModeHash())
+                 : GameCore::TurnModeTypes::TURNMODE_SEQUENTIAL;
+}
+
+// Linux XP2 RVA 0x2a55340
+const char* Processor::GetPhaseSound() {
+    const auto* phase = GetCurrentPhaseDefinition();
+    const auto* segment = phase ? phase->GetActiveSegment() : nullptr;
+    return segment ? segment->GetSound() : nullptr;
+}
+
+// Linux XP2 RVA 0x2a55370
+uint32 Processor::GetPhaseTimeLimit() {
+    return ms_phaseTimeLimit;
+}
+
+// Linux XP2 RVA 0x2a55380
+void Processor::SetTurnSegmentDisabled(GameCore::TurnSegmentTypes segment, bool disabled) {
+    const int index = static_cast<int>(GameCore::Types::GetIndex(segment));
+    if (index > 0 && static_cast<uint32>(index) < ms_TurnSegmentsDisabled.get().size())
+        ms_TurnSegmentsDisabled[index] = disabled;
+}
+
+// Linux XP2 RVA 0x2a553c0
+bool Processor::IsCurrentTurnSegment(GameCore::TurnSegmentTypes segment) {
+    return GetCurrentTurnSegment() == segment;
+}
+
+// Linux XP2 RVA 0x2a553d0
+const char* Processor::GetCurrentTurnSegmentName() {
+    const auto* phase = GetCurrentPhaseDefinition();
+    const auto* segment = phase ? phase->GetActiveSegment() : nullptr;
+    return segment ? segment->GetName() : nullptr;
+}
+
+} // namespace GameCore::Phase
