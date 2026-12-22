@@ -84,11 +84,6 @@ const ::Types::Vector<::Types::Vector<GameCore::AI::ModifierAnalyzer, ::Types::L
     return m_projectModifiers;
 }
 
-// Linux XP2 RVA 0x201cd20
-GameCore::AI::Control::Factory & GlobalAi::GetControlFactory() {
-    return m_controlFactory.edit();
-}
-
 // Linux XP2 RVA 0x2037ae0
 const GameCore::AI::CongressSupport & GlobalAi::GetCongressSupport() const {
     return m_congressSupport;
@@ -355,11 +350,6 @@ GameCore::AI::Lists::Handler<int> & GlobalAi::GetVictoryStrategyHandler() {
 // Linux XP2 RVA 0x21ddad0
 GameCore::AI::Lists::Handler<GameCore::AI::TriggeredTreeInfo> & GlobalAi::GetTriggeredTreesHandler() {
     return m_triggeredBehaviorTreesQuery;
-}
-
-// Linux XP2 RVA 0x28e1440
-GameCore::AI::MayhemTracker & GlobalAi::GetMayhemTracker() {
-    return m_mayhemTracker.edit();
 }
 
 // Linux XP2 RVA 0x20f6760

@@ -91,7 +91,7 @@
 #include "GameCore/Unit/InitializationParameters.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
-#include "GameCore/AI/GlobalAi.hpp"
+#include "GameCore/AI/GlobalAi.inl"
 #include "GameCore/AI/MayhemTracker.hpp"
 #include "GameCore/Definition/UnitCapture.hpp"
 #include "GameCore/RelicSource.hpp"
