@@ -28,6 +28,14 @@
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
 
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x2488a10
+AdjustExtraUnitCopyTag::AdjustExtraUnitCopyTag()
+    : m_Tag() {}
+
+} // namespace GameEffects::Effects
+
 // Linux XP2 RVA 0x234bc80
 void GameEffects::Effects::AdjustExtraUnitCopyTag::AttachModifier(int modifierId) {
 }
