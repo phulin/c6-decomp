@@ -1,11 +1,17 @@
 #include "GameCore/Cache/Lua/IMap.hpp"
 #include "Platform/Memory.hpp"
+#include "GameCore/Cache/Context/Functions.hpp"
 #include "GameCore/Cache/Map/Instance.hpp"
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/StaticVirtualInstance.inl"
 
 namespace GameCore::Cache::Lua {
+
+// Linux XP2 RVA 0x27979a0
+Map::Instance* IMap::GetInstance(lua_State*, int) {
+    return const_cast<Map::Instance*>(&Context::GetMap());
+}
 
 // Linux XP2 RVA 0x27979b0
 void IMap::RegisterMembers(lua_State * L) {

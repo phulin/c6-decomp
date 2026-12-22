@@ -32,6 +32,22 @@ def definition_context(root, text):
     return "\n".join(includes + [text])
 
 
+def lua_context(root, text):
+    # The singleton bindings and their wrappers share a translation unit.
+    # Clang omits unused GetInstance arguments (0x278ace0 and 0x2cb5220).
+    import re
+    owners = set(re.findall(r"MethodWrapper<(GameCore::(?:Cache::)?Lua::\w+),", text))
+    includes = []
+    for owner in sorted(owners):
+        path = owner.replace("::", "/") + ".cpp"
+        source = root / "native/src" / path
+        cls = owner.split("::")[-1]
+        getter = rf"\b{cls}::GetInstance\s*\(\s*lua_State\s*\*\s*,\s*int\s*\)\s*\{{"
+        if source.is_file() and re.search(getter, source.read_text()):
+            includes.append(f'#include "{path}"')
+    return "\n".join(includes + [text])
+
+
 def sources(root, tree):
     from instantiate import instances
     from match_build import update
@@ -45,6 +61,8 @@ def sources(root, tree):
             text = factory_context(root, text)
         elif name.startswith("ArgumentProcessor_"):
             text = definition_context(root, text)
+        elif name.startswith("MethodWrapper_"):
+            text = lua_context(root, text)
         update(path, text)
         yield path
 

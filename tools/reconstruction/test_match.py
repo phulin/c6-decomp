@@ -8,7 +8,7 @@ import unittest
 from unittest.mock import patch
 
 from match import main, brief_differences, callback_diagnostics, candidate_aliases, identify, mismatch_report, select, summarize, verified_text
-from match_catalog import coverage, factory_context
+from match_catalog import coverage, factory_context, lua_context
 from match_build import ROOT, inline_overlay
 from match_diff import difference
 from match_elf import (GOTPCREL, PC32, PLT32, Elf, Image, Object, Relocation, Symbol, abi_peer,
@@ -455,6 +455,18 @@ class MatcherTest(unittest.TestCase):
     def test_wrong_file_type(self):
         with self.assertRaises(ValueError):
             Elf(b"not an object", 1)
+
+    def test_lua_wrapper_context_uses_the_owning_singleton_once(self):
+        with TemporaryDirectory() as root:
+            cache = Path(root) / "native/src/GameCore/Cache/Lua"
+            cache.mkdir(parents=True)
+            (cache / "IGame.cpp").write_text("Instance* IGame::GetInstance(lua_State *, int) { return game; }")
+            (cache / "IUnit.cpp").write_text("Unit* IUnit::GetInstance(lua_State* L, int i) { return unit(L, i); }")
+            text = ("MethodWrapper<GameCore::Cache::Lua::IGame, Game>::BasicLuaMethod<int>\n"
+                    "MethodWrapper<GameCore::Cache::Lua::IGame, Game>::BasicLuaMethod<bool>\n"
+                    "MethodWrapper<GameCore::Cache::Lua::IUnit, Unit>::BasicLuaMethod<int>\n"
+                    "MethodWrapper<GameCore::Lua::IGame, Game>::BasicLuaMethod<int>\n")
+            self.assertEqual(lua_context(Path(root), text), '#include "GameCore/Cache/Lua/IGame.cpp"\n' + text)
 
     def test_factory_context_only_includes_existing_product_sources(self):
         with TemporaryDirectory() as root:

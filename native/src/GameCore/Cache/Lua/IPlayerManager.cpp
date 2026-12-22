@@ -7,6 +7,11 @@
 
 namespace GameCore::Cache::Lua {
 
+// Linux XP2 RVA 0x27a59b0
+Player::Manager* IPlayerManager::GetInstance(lua_State*, int) {
+    return &Player::Manager::GetInstance();
+}
+
 // Linux XP2 RVA 0x27a59c0
 void IPlayerManager::RegisterMembers(lua_State * L) {
     RegisterMethod(L, lGetWasEverAliveCount, "GetWasEverAliveCount");
