@@ -40,6 +40,7 @@ GameCore::Player::Instance & Culture::EditPlayer() {
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/IProperties.hpp"
 #include "GameCore/Definition/Improvement_Tourism.hpp"
+#include "GameCore/Definition/Improvement.hpp"
 #include "GameCore/Definition/ObsoletePolicy.hpp"
 #include "GameCore/Definition/GreatPersonClass.hpp"
 #include "GameCore/Definition/Policy_XP1.hpp"
@@ -1168,6 +1169,42 @@ bool Culture::HasCivicsFor(DistrictTypes type) const {
     return allowed;
 }
 
+// Linux XP2 RVA 0x2a77f50
+bool Culture::HasCivicsFor(GameCore::UnitTypes type) const {
+    const auto& civics = GameCore::Definitions::GetCivicDefinitions();
+    const auto* row = GameCore::Definitions::GetUnitDefinitions().At(
+        static_cast<unsigned int>(type));
+    bool allowed = row != nullptr;
+    if (allowed && row->GetPrereqCivic()) {
+        const auto hash = GameCore::Utilities::MakeHash(row->GetPrereqCivic());
+        const auto found = std::find_if(civics.begin(), civics.end(),
+            [&hash](const GameCore::Definition::Civic* const& civic) {
+                return civic->GetTypeHash() == hash;
+            });
+        allowed = found == civics.end()
+            || HasCivic(static_cast<GameCore::CivicTypes>((*found)->GetCollectionIndex()));
+    }
+    return allowed;
+}
+
+// Linux XP2 RVA 0x2a78150
+bool Culture::HasCivicsFor(GameCore::ImprovementTypes type) const {
+    const auto& civics = GameCore::Definitions::GetCivicDefinitions();
+    const auto* row = GameCore::Definitions::GetImprovementDefinitions().At(
+        static_cast<unsigned int>(type));
+    bool allowed = row != nullptr;
+    if (allowed && row->GetPrereqCivic()) {
+        const auto hash = GameCore::Utilities::MakeHash(row->GetPrereqCivic());
+        const auto found = std::find_if(civics.begin(), civics.end(),
+            [&hash](const GameCore::Definition::Civic* const& civic) {
+                return civic->GetTypeHash() == hash;
+            });
+        allowed = found == civics.end()
+            || HasCivic(static_cast<GameCore::CivicTypes>((*found)->GetCollectionIndex()));
+    }
+    return allowed;
+}
+
 // Linux XP2 RVA 0x2a75230
 void Culture::SetCivicCompletedThisTurn(bool bNewValue) {
     m_bCivicCompletedThisTurn = bNewValue;
@@ -1547,27 +1584,26 @@ bool Culture::CanSlotPolicy(GameCore::PolicyTypes ePolicy, int iSlotIndex) const
 int Culture::GetPolicyToUnlock(GameCore::BuildingTypes eBuilding) const {
     const auto* building = GameCore::Definitions::GetBuildingDefinitions().At(
         static_cast<unsigned int>(eBuilding));
-    int iPolicy = -1;
-    if (building && building->IsUnlocksGovernmentPolicy().IsValid()
-        && building->IsUnlocksGovernmentPolicy().Get()) {
-        int iGovernment = -1;
-        if (building->GetGovernmentTierRequirement()) {
-            const auto* governmentTier = GameCore::Definitions::GetGovernmentTierDefinitions().Find(
-                GameCore::Utilities::MakeHash(building->GetGovernmentTierRequirement()));
-            if (governmentTier) {
-                iGovernment = static_cast<int>(
-                    m_aLastGovernmentUsed.get()[governmentTier->GetCollectionIndex()]);
-            }
-        }
-        if (iGovernment == -1) iGovernment = static_cast<int>(GetCurrentGovernment());
-        const auto* government = GameCore::Definitions::GetGovernmentDefinitions().At(
-            static_cast<unsigned int>(iGovernment));
-        if (government && government->GetPolicyToUnlockReference()) {
-            iPolicy = static_cast<int>(
-                government->GetPolicyToUnlockReference()->GetCollectionIndex());
-            if (HasPolicy(static_cast<GameCore::PolicyTypes>(iPolicy))) iPolicy = -1;
+    if (!building) return -1;
+    if (!building->IsUnlocksGovernmentPolicy().IsValid()) return -1;
+    if (!building->IsUnlocksGovernmentPolicy().Get()) return -1;
+    int iGovernment = -1;
+    if (building->GetGovernmentTierRequirement()) {
+        const auto* governmentTier = GameCore::Definitions::GetGovernmentTierDefinitions().Find(
+            GameCore::Utilities::MakeHash(building->GetGovernmentTierRequirement()));
+        if (governmentTier) {
+            iGovernment = static_cast<int>(
+                m_aLastGovernmentUsed.get()[governmentTier->GetCollectionIndex()]);
         }
     }
+    if (iGovernment == -1) iGovernment = static_cast<int>(GetCurrentGovernment());
+    const auto* government = GameCore::Definitions::GetGovernmentDefinitions().At(
+        static_cast<unsigned int>(iGovernment));
+    if (!government) return -1;
+    const auto* policyReference = government->GetPolicyToUnlockReference();
+    if (!policyReference) return -1;
+    const int iPolicy = static_cast<int>(policyReference->GetCollectionIndex());
+    if (HasPolicy(static_cast<GameCore::PolicyTypes>(iPolicy))) return -1;
     return iPolicy;
 }
 
@@ -1587,10 +1623,11 @@ bool Culture::IsPolicyUnlocked(GameCore::PolicyTypes ePolicy) const {
         return false;
     }
     const auto* prerequisiteTech = policy->GetPrereqTechReference();
-    if (prerequisiteTech
-        && !GetPlayer().GetTechs().HasTech(static_cast<GameCore::TechTypes>(
-            prerequisiteTech->GetCollectionIndex()))) {
-        return false;
+    if (prerequisiteTech) {
+        const auto techIndex = prerequisiteTech->GetCollectionIndex();
+        if (!GetPlayer().GetTechs().HasTech(static_cast<GameCore::TechTypes>(techIndex))) {
+            return false;
+        }
     }
     const auto* policyXP1 = GameCore::Definitions::GetPolicy_XP1Definitions().Find(
         policy->GetPolicyTypeHash());
