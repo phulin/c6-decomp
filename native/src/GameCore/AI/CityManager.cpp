@@ -60,6 +60,19 @@ GameCore::AI::CityBuild * CityManager::Find(GameCore::IDType id) {
     return m_cityAis.Find(id);
 }
 
+// Linux XP2 RVA 0x1fcf9f0
+void CityManager::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation) {
+    if (firstActivation) {
+        for (auto& cityAi : m_cityAis) cityAi.DoTurnActivate(priority, firstActivation);
+    }
+}
+
+// Linux XP2 RVA 0x1fcfa90
+bool CityManager::DoTurn(GameCore::AI::Control::ControlPriority priority) {
+    for (auto& cityAi : m_cityAis) cityAi.DoTurn(priority);
+    return true;
+}
+
 // Linux XP2 RVA 0x1fd0700
 bool CityManager::IsInitialized() const {
     return m_eState == InitializationState::INITIALIZED;
