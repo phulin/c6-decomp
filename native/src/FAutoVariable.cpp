@@ -1,5 +1,7 @@
+#include "GameCore/City/FeatureAppealModifier.hpp"
+#include "GameCore/Pathfinder/ResultNode.hpp"
+#include "GameCore/Player/DiplomaticModifierTracker.hpp"
 #include "FixedPointT.inl"
-#include "GameCore/IndexListDestructor.inl"
 #include "Types/VectorLifetime.inl"
 #include "GameCore/ParentPtr.inl"
 #include "Data/TypedVariantMap.hpp"
