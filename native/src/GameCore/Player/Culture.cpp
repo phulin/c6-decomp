@@ -1950,7 +1950,7 @@ int Culture::GetTourismAt(int iPlotIndex, Localization::String * pkDetailsString
             pkPlot->GetCityAttributes().GetOwningCity());
         if (pkCity) {
             if (pkCity->GetCulture().GetMinEraEnhancedTourism() != GameCore::EraTypes(-1)) {
-                const auto * pkMinEraInfo = GameCore::Definitions::GetEraDefinitions().At(
+                const auto * const pkMinEraInfo = GameCore::Definitions::GetEraDefinitions().At(
                     static_cast<unsigned int>(pkCity->GetCulture().GetMinEraEnhancedTourism()));
                 if (pkMinEraInfo) {
                     Localization::String szTemp(szTourismInfoString);
@@ -1968,7 +1968,7 @@ int Culture::GetTourismAt(int iPlotIndex, Localization::String * pkDetailsString
                     const auto & aliveMajors = GameCore::Player::Manager::GetInstance().GetAliveMajors();
                     for (GameCore::Player::Instance * const & majorCiv : aliveMajors) {
                         if (majorCiv->GetID() == kPlayer.GetID()) continue;
-                        const auto * pkMajorCivEraInfo = GameCore::Definitions::GetEraDefinitions().At(
+                        const auto * const pkMajorCivEraInfo = GameCore::Definitions::GetEraDefinitions().At(
                             static_cast<unsigned int>(majorCiv->GetEras().GetEra()));
                         if (!pkMajorCivEraInfo
                             || pkMajorCivEraInfo->GetChronologyIndex()
