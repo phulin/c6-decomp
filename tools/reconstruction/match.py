@@ -315,10 +315,15 @@ def run(args):
                         and any(label.startswith("reloc 2 .text.") for label in c.unresolved.values())):
                     if common is None:
                         paths = build(args, [source], [profile], common_text=True)
-                        common = verified_text(image, Object(paths[profile, source]), aliases)
+                        obj.common_text = Object(paths[profile, source])
+                        common = verified_text(image, obj.common_text, aliases)
                     if xp2 in common:
                         c = common[xp2]
                         unsplit = True
+                    else:
+                        # A local callee can have a verified shared-section body
+                        # even when unrelated functions in this file still differ.
+                        c = compare(image, xp2, obj, sym, aliases)
                 result = dict(rva=row["rva"], linkage=xp2.name, split=row["split"],
                               source=str(source.relative_to(ROOT) if source.is_relative_to(ROOT) else source),
                               original_size=len(c.original), candidate_size=len(c.candidate),
