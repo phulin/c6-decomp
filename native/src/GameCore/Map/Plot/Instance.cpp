@@ -939,10 +939,6 @@ bool Instance::IsFreshWater() const {
 
 } // namespace GameCore::Map::Plot
 
-namespace GameCore::Map {
-extern Data::TypedVariantMap ms_kEmptyMap;
-}
-
 namespace GameCore::Map::Plot {
 
 // Linux XP2 RVA 0x20e3580
@@ -1310,21 +1306,6 @@ int Instance::GetWorkerCount() const {
     const GameCore::Player::Instance& kPlayer = Context::Globals::GetPlayer(kEntry.GetOwner());
     const GameCore::City::Instance* pWorkingCity = kPlayer.GetCities().Find(kEntry.GetID());
     return pWorkingCity ? pWorkingCity->GetCitizens().GetPlotWorkers(this) : 0;
-}
-
-// Linux XP2 RVA 0x2bca7f0
-const Instance::PropertyMap& Instance::GetDynamicProperties() const {
-    return m_pkProperties ? *m_pkProperties : GameCore::Map::ms_kEmptyMap;
-}
-
-// Linux XP2 RVA 0x2bca810
-const Instance::PropertyMap& Instance::GetDynamicProperties(GameCore::Map::Properties::Types eType) const {
-    const auto& properties = GetDynamicProperties();
-    if (eType == GameCore::Map::Properties::Dynamic) return properties;
-    const Data::TypedVariant& kValue = properties.GetVariant(static_cast<uint>(eType));
-    const auto* pkProperties = static_cast<const Data::TypedVariantKeyedContainer*>(kValue);
-    if (!pkProperties) pkProperties = &GameCore::Map::ms_kEmptyMap;
-    return *pkProperties;
 }
 
 // Linux XP2 RVA 0x2bca850
