@@ -1429,6 +1429,51 @@ bool BuildQueue::PostCreateDistrict(const GameCore::Definition::District & kDist
     return true;
 }
 
+// Linux XP2 RVA 0x285c800
+bool BuildQueue::CreateDistrict(GameCore::DistrictTypes eDistrictType,
+    const GameCore::PlotCoord & kLocation, int iProgressPercentage) {
+    const auto eDistrictIndex = Types::GetIndex(eDistrictType);
+    const auto* pDistrictInfo = Definitions::GetDistrictDefinitions().At(uint(eDistrictIndex));
+    if (pDistrictInfo && PreCreateDistrict(*pDistrictInfo, kLocation)) {
+        bool bResult = false;
+        if (iProgressPercentage >= 100) {
+            if (PostCreateDistrict(*pDistrictInfo, kLocation, false)) {
+                m_axDistrictProgress[int(eDistrictIndex)] = 0;
+                bResult = true;
+                const auto eCurrentProductionDistrict = GetCurrentProductionDistrict();
+                if (eCurrentProductionDistrict != DistrictTypes(-1)) {
+                    Requirements::Results kResults;
+                    if (!CanZone(eCurrentProductionDistrict, kLocation, kResults, false, false, false)) {
+                        PopFront();
+                        CheckProduction();
+                        const Reporting::Event::Type kEventType(0x2842ce14);
+                        const auto kCityComponentID = GetCity().GetComponentID();
+                        Reporting::Event::Send(kEventType, kCityComponentID, 2, -1);
+                    }
+                }
+            }
+        } else {
+            const auto* pkDistrict = GetCity().GetDistricts().GetDistrict(eDistrictIndex, false);
+            if (pkDistrict) {
+                int iProgress = 0;
+                const int iProgressRequired = GetDistrictProductionCost(
+                    eDistrictIndex, FeatureTypes(-1), ResourceTypes(-1));
+                if (iProgressPercentage > 0) {
+                    iProgress = iProgressRequired * 100 / iProgressPercentage;
+                } else {
+                    iProgressPercentage = 0;
+                }
+                const FixedPoint xProgress(iProgress);
+                m_axDistrictProgress[int(eDistrictIndex)] = xProgress;
+                Reporting::Event::Send(Reporting::Event::Type(0x6d7163b0, 0xccb6d5be),
+                    pkDistrict->GetComponentID(), kLocation, int(eDistrictIndex), iProgressPercentage);
+            }
+        }
+        return bResult;
+    }
+    return false;
+}
+
 // Linux XP2 RVA 0x2859e60
 bool BuildQueue::PostCreateProject(const GameCore::Definition::Project & kProjectDefinition, bool bIsProduction) {
     const auto eProject = ProjectTypes(kProjectDefinition.GetCollectionIndex());
