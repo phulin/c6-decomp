@@ -1,4 +1,4 @@
-#include "GameCore/Diplomacy/Statement/MakeDeal.hpp"
+#include "GameCore/Diplomacy/Statement/MakeDeal.inl"
 #include "GameCore/Diplomacy/Statement/Instance.inl"
 #include "Data/TypedVariant.hpp"
 #include "Data/TypedVariantManager.hpp"
@@ -25,7 +25,8 @@ void MakeDeal::Process(Session::Instance* pkSession) {
             Manager::AddStatement(sessionID, response);
             return;
         }
-        if (GetToPlayer() == Context::Globals::GetLocalPlayer()) {
+        if (GetToPlayer() == Context::Globals::GetLocalPlayer() ||
+            GetFromPlayer() == Context::Globals::GetLocalPlayer()) {
             if (m_kDeal.GetSize() != 0) {
                 const auto fromPlayer = GetFromPlayer();
                 const auto toPlayer = GetToPlayer();
@@ -35,8 +36,8 @@ void MakeDeal::Process(Session::Instance* pkSession) {
             ParameterMap parameters;
             ToVariants(parameters, pkSession);
             Reporting::Event::Send(0xfc731e25u, parameters);
-            return;
         }
+        return;
     } else if (GetToPlayer() == Context::Globals::GetLocalPlayer()) {
         if (m_kDeal.GetSize() != 0) {
             const auto fromPlayer = GetFromPlayer();
@@ -44,19 +45,20 @@ void MakeDeal::Process(Session::Instance* pkSession) {
             Deal::Manager::PrepareDealFromStatement(fromPlayer, toPlayer, m_kDeal);
         }
 
-        if (GetDealAction() != Deal::ProposalAction::ADJUSTED &&
-            GetDealAction() != Deal::ProposalAction::PROPOSED &&
-            GetDealAction() != Deal::ProposalAction::DEMANDED &&
-            GetDealAction() != Deal::ProposalAction::EQUALIZE &&
-            GetDealAction() != Deal::ProposalAction::INSPECT &&
-            Player::Manager::GetInstance().IsHuman(GetFromPlayer())) {
-            const auto sessionID = GetSessionID();
-            Manager::CloseSession(sessionID);
+        if (GetDealAction() == Deal::ProposalAction::ADJUSTED ||
+            GetDealAction() == Deal::ProposalAction::PROPOSED ||
+            GetDealAction() == Deal::ProposalAction::DEMANDED ||
+            GetDealAction() == Deal::ProposalAction::EQUALIZE ||
+            GetDealAction() == Deal::ProposalAction::INSPECT) {
+            if (!m_kDeal.GetSize()) {
+                Manager::CloseSession(GetSessionID());
+                return;
+            }
+        } else if (Player::Manager::GetInstance().IsHuman(GetFromPlayer())) {
+            Manager::CloseSession(GetSessionID());
             return;
         }
-
-        if (m_kDeal.GetSize() != 0) Instance::Process(pkSession);
-        else Manager::CloseSession(GetSessionID());
+        Instance::Process(pkSession);
         return;
     }
 
@@ -89,8 +91,7 @@ void MakeDeal::Process(Session::Instance* pkSession) {
         return;
     }
 
-    if (m_kDeal.GetSize() != 0) Instance::Process(pkSession);
-    else Manager::CloseSession(GetSessionID());
+    Instance::Process(pkSession);
 }
 
 // Linux XP2 RVA 0x291ac50
@@ -171,11 +172,11 @@ void MakeDeal::SetResponse(Deal::ProposalAction eAction,
 
 // Linux XP2 RVA 0x291af20
 bool MakeDeal::ActionRequiresResponse() const {
-    if (GetDealAction() == Deal::ProposalAction::ADJUSTED) return true;
-    if (GetDealAction() == Deal::ProposalAction::DEMANDED) return true;
-    if (GetDealAction() == Deal::ProposalAction::PROPOSED) return true;
-    if (GetDealAction() == Deal::ProposalAction::EQUALIZE) return true;
-    return GetDealAction() == Deal::ProposalAction::INSPECT;
+    return GetDealAction() == Deal::ProposalAction::ADJUSTED ||
+           GetDealAction() == Deal::ProposalAction::DEMANDED ||
+           GetDealAction() == Deal::ProposalAction::PROPOSED ||
+           GetDealAction() == Deal::ProposalAction::EQUALIZE ||
+           GetDealAction() == Deal::ProposalAction::INSPECT;
 }
 
 // Linux XP2 RVA 0x291b120
@@ -212,9 +213,6 @@ void MakeDeal::SetDealAction(Deal::ProposalAction eAction) { m_eAction = eAction
 
 // Linux XP2 RVA 0x291af00
 void MakeDeal::SetRespondingToDealAction(Deal::ProposalAction eAction) { m_eRespondingToAction = eAction; }
-
-// Linux XP2 RVA 0x2722df0
-Deal::ProposalAction MakeDeal::GetDealAction() const { return m_eAction; }
 
 // Linux XP2 RVA 0x291b100
 bool MakeDeal::HasDealItems() const { return m_kDeal.GetSize() != 0; }

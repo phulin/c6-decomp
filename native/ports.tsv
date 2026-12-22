@@ -2424,7 +2424,7 @@ rva	output	evidence	linkage
 0x21e3a40	src/GameCore/Analysis/Manager.cpp	source	_ZNK8GameCore8Analysis7Manager8GetCivicEv
 0x21e3a50	src/GameCore/Definition/Civic.cpp	native	_ZNK8GameCore10Definition5Civic7GetNameEv
 0x21e3a60	src/GameCore/Definition/Civic.cpp	native	_ZNK8GameCore10Definition5Civic10GetEraTypeEv
-0x21e3a70	src/GameCore/Analysis/Manager.cpp	source	_ZNK8GameCore8Analysis7Manager10GetEconomyEv
+0x21e3a70	src/GameCore/Analysis/Manager.cpp	included	_ZNK8GameCore8Analysis7Manager10GetEconomyEv
 0x21e3a80	src/GameCore/Definition/Building.cpp	instructions	_ZNK8GameCore10Definition8Building19IsEnabledByReligionEv
 0x21e3a90	src/GameCore/Definition/Building.cpp	source	_ZNK8GameCore10Definition8Building7GetNameEv
 0x21e3aa0	src/GameCore/Definition/Unit.cpp	source	_ZNK8GameCore10Definition4Unit7GetNameEv
@@ -19519,7 +19519,7 @@ rva	output	evidence	linkage
 0x2722dc0	src/GameCore/Reporting/Notification/Instance.cpp	accessor	_ZNK8GameCore9Reporting12Notification8Instance7GetTypeEv
 0x2722dd0	src/GameCore/Reporting/Notification/Instance.cpp	accessor	_ZNK8GameCore9Reporting12Notification8Instance11IsDismissedEv
 0x2722de0	src/GameCore/Diplomacy/Statement/MakeDeal.cpp	native	_ZNK8GameCore9Diplomacy9Statement8MakeDeal11GetDealDataEv
-0x2722df0	src/GameCore/Diplomacy/Statement/MakeDeal.cpp	native	_ZNK8GameCore9Diplomacy9Statement8MakeDeal13GetDealActionEv
+0x2722df0	src/GameCore/Diplomacy/Statement/MakeDeal.cpp	included	_ZNK8GameCore9Diplomacy9Statement8MakeDeal13GetDealActionEv
 0x2722e10	src/GameCore/Reporting/Notification/Instance.cpp	native	_ZNK8GameCore9Reporting12Notification8Instance5GetIDEv
 0x2722f70	src/GameCore/Diplomacy/Session/Instance.cpp	native	_ZNK8GameCore9Diplomacy7Session8Instance5GetIDEv
 0x27231f0	src/GameCore/Cache/Dispatcher.cpp	native	_ZN8GameCore5Cache10Dispatcher17RegisterEntryTypeEjPKc
@@ -25016,6 +25016,7 @@ rva	output	evidence	linkage
 0x2af47c0	src/GameCore/Player/Espionage.cpp	native	_ZNK8GameCore6Player9Espionage9GetPlayerEv
 0x2af4a30	src/GameCore/Unit/Espionage.cpp	native	_ZNK8GameCore4Unit9Espionage16GetBoostAllSpiesEv
 0x2af4a40	src/GameCore/Unit/Espionage.cpp	native	_ZNK8GameCore4Unit9Espionage20GetNerfAllEnemySpiesEv
+0x2af4a50	src/GameCore/Diplomacy/Deal/Item/Captive.cpp	included	_ZN8GameCore6Player9OffMapSpyC2Ev
 0x2af4be0	src/GameCore/Player/Espionage.cpp	native	_ZN8GameCore6Player9Espionage10EditPlayerEv
 0x2af4c80	src/GameCore/Player/CapturedSpy.cpp	source	_ZN8GameCore6Player11CapturedSpyC2Ev
 0x2af4de0	src/GameCore/Player/CityWithSources.cpp	source	_ZN8GameCore6Player15CityWithSourcesC2Ev

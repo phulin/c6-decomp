@@ -9,7 +9,7 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/NameManager.hpp"
-#include "GameCore/Player/OffMapSpy.hpp"
+#include "GameCore/Player/OffMapSpy.inl"
 #include "GameCore/Reporting/Functions.hpp"
 #include "Localization/Functions.hpp"
 #include "Platform/Memory.hpp"
