@@ -35,6 +35,7 @@ const GameCore::City::Instance & BuildQueue::GetCity() const {
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
 #include "GameCore/Reporting/Event/Type.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -65,6 +66,7 @@ const GameCore::City::Instance & BuildQueue::GetCity() const {
 #include "GameCore/Definition/Project_XP2.hpp"
 #include "GameCore/Definition/ProjectPrereq.hpp"
 #include "GameCore/Definition/Project_YieldConversion.hpp"
+#include "GameCore/Definition/Project_ResourceCost.hpp"
 #include "GameCore/Definition/Resource.hpp"
 #include "GameCore/Definition/Utility.hpp"
 #include "GameCore/Definition/UnitReference.hpp"
@@ -89,6 +91,7 @@ const GameCore::City::Instance & BuildQueue::GetCity() const {
 #include "GameCore/Map/Resource/Manager.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/Player/CityID.hpp"
+#include "GameCore/Player/DistrictID.hpp"
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Player/Espionage.hpp"
 #include "GameCore/Player/EventManager.hpp"
@@ -106,6 +109,8 @@ const GameCore::City::Instance & BuildQueue::GetCity() const {
 #include "GameCore/Rules/Economic/Instance.hpp"
 #include "GameCore/Rules/Units/Functions.hpp"
 #include "GameCore/Rules/Units/Instance.hpp"
+#include "GameCore/Rules/Movement/Functions.hpp"
+#include "GameCore/Rules/Movement/Instance.hpp"
 #include "GameCore/Rules/Cities/Functions.hpp"
 #include "GameCore/Rules/Cities/Instance.hpp"
 #include "Data/TypedVariant.hpp"
@@ -1019,9 +1024,156 @@ void BuildQueue::UpdateBuildingProgress(const GameCore::City::BuildQueueNode * p
     kParams.xCurrentProgress = m_axBuildingProgress[int(eBuildingType)];
 }
 
+// Linux XP2 RVA 0x28507e0
+void BuildQueue::UpdateProjectProgress(const GameCore::City::BuildQueueNode * pFront,
+    GameCore::City::BuildQueue::ProgressUpdateParameters & kParams) {
+    if (pFront->eDirective != OrderTypes::ORDER_ADVANCE) return;
+
+    const auto eProjectType = pFront->GetProjectType();
+    if (eProjectType == ProjectTypes::NO_PROJECT ||
+        !CanAdvance(eProjectType, false, nullptr, true)) {
+        PopFront();
+        return;
+    }
+
+    auto& kPlayer = Player::Manager::GetInstance().GetPlayer(GetCity().GetOwner());
+    const bool bHasProgress = m_axProjectProgress[int(eProjectType)] > FixedPoint(0);
+    const auto iOverallBonus = Player::Bonuses::Get(kPlayer).GetTotalBonus(
+        GovernmentBonusTypes::GOVERNMENTBONUS_OVERALL_PRODUCTION);
+    const FixedPoint xGovernmentBonus(1.0f + float(iOverallBonus) * 0.01f);
+    kParams.xTotalBonuses *= xGovernmentBonus * GetProjectProductionMultiplier(eProjectType);
+
+    if (!bHasProgress && !CanIgnoreStrategicResourceRequirements()) {
+        const auto& kResourceCosts = Definitions::GetProject_ResourceCostDefinitions();
+        for (auto it = kResourceCosts.begin(); it != kResourceCosts.end(); ++it) {
+            const auto* pResourceCostInfo = *it;
+            if (!pResourceCostInfo || !pResourceCostInfo->GetProjectReference() ||
+                !pResourceCostInfo->GetResourceReference()) continue;
+            if (pResourceCostInfo->GetProjectReference()->GetCollectionIndex() != int(eProjectType)) continue;
+
+            const auto eResource = ResourceTypes(pResourceCostInfo->GetResourceReference()->GetCollectionIndex());
+            auto& kPlayerResources = kPlayer.EditResources();
+            const int iStartProductionCost = pResourceCostInfo->GetStartProductionCost();
+            const int iRequiredResourceAmount = Rules::Economic::Get().AdjustForGameSpeed(iStartProductionCost);
+            kPlayerResources.ChangeReservedResourceAmount(eResource, -iRequiredResourceAmount);
+            kPlayerResources.ChangeResourceAmount(eResource,
+                ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, -iRequiredResourceAmount);
+            Game::Climate::Manager::Edit().ConsumeResource(kPlayer.GetID(), eResource,
+                iRequiredResourceAmount, ResourceUsageType::RESOURCE_USAGE_PROJECT);
+        }
+    }
+
+    const FixedPoint xRequiredProgress(GetCurrentBuildProgressRequired());
+    const FixedPoint xUsableProgress = xRequiredProgress < kParams.xProgress
+        ? xRequiredProgress : kParams.xProgress;
+    if (!bHasProgress) {
+        Context::Globals::GetGame()->GetSignals().OnProjectStartedInCity.Dispatch(&GetCity(), eProjectType);
+    }
+
+    kParams.xProgress = xUsableProgress * kParams.xTotalBonuses;
+    m_axProjectProgress[int(eProjectType)] += kParams.xProgress;
+    const auto* pkProjectInfo = Definitions::GetProjectDefinitions().Find(uint(eProjectType));
+    if (pkProjectInfo) {
+        const auto& kYieldConversions = pkProjectInfo->GetYieldConversionsCollectionReference();
+        bool bHasYields = false;
+        for (auto it = kYieldConversions.begin(); it != kYieldConversions.end(); ++it) {
+            const auto* pkYieldConversionInfo = *it;
+            if (!pkYieldConversionInfo) continue;
+            const auto* pkYieldInfo = pkYieldConversionInfo->GetYieldReference();
+            if (!pkYieldInfo) continue;
+
+            const auto eYield = YieldTypes(pkYieldInfo->GetCollectionIndex());
+            if (eYield == m_eYield) continue;
+            const FixedPoint xPercentOfProductionRate =
+                FixedPoint(pkYieldConversionInfo->GetPercentOfProductionRate()) / FixedPoint(100);
+            FixedPoint xAmount = xUsableProgress * xPercentOfProductionRate;
+            const auto iProjectYieldBonus = Player::Bonuses::Get(kPlayer).GetTotalBonus(
+                GovernmentBonusTypes::GOVERNMENTBONUS_DISTRICT_PROJECTS);
+            const FixedPoint xYieldGovernmentBonus = FixedPoint(iProjectYieldBonus) / FixedPoint(100);
+            xAmount += xAmount * xYieldGovernmentBonus;
+            if (xAmount < FixedPoint(0)) xAmount = 0;
+            EditCity().m_aProjectYield.edit()[int(eYield)] += xAmount;
+            bHasYields = true;
+        }
+        if (bHasYields) EditCity().m_uiProjectYieldProjectHash.edit() = pkProjectInfo->GetTypeHash();
+    }
+
+    const auto* pVisualBuildingInfo = pkProjectInfo ? pkProjectInfo->GetVisualBuildingReference() : nullptr;
+    const auto eVisualBuilding = pVisualBuildingInfo
+        ? BuildingTypes(pVisualBuildingInfo->GetCollectionIndex()) : BuildingTypes::NO_BUILDING;
+    Reporting::Event::Send(Reporting::Event::Type(0x4d2a6519, 0xef09d10b),
+        GetCity().GetComponentID(), int(eProjectType));
+
+    if (eVisualBuilding != BuildingTypes::NO_BUILDING) {
+        const int iProgressPercentage = GetPercentComplete(eProjectType);
+        if (iProgressPercentage < 100 && m_aiConstructionPlot[int(eVisualBuilding)] >= 0) {
+            const int iBuildingPlotIndex = m_aiConstructionPlot[int(eVisualBuilding)];
+            const auto kBuildingLocation = Map::GetInstance().GetPlotXY(iBuildingPlotIndex);
+            Rules::Cities::Get().OnConstructionChanged(eVisualBuilding, kBuildingLocation,
+                &EditCity(), iProgressPercentage, false);
+            Reporting::Event::Send(Reporting::Event::Type(0xe66012a7, 0xccb6d5be),
+                GetCity().GetComponentID(), kBuildingLocation, int(eProjectType), iProgressPercentage);
+        }
+    }
+
+    if (pkProjectInfo) kParams.itemBeingBuilt = pkProjectInfo->GetProjectType();
+    kParams.xCurrentProgress = m_axProjectProgress[int(eProjectType)];
+}
+
 // Linux XP2 RVA 0x2850fc0
 void BuildQueue::ClearOverflow() {
     m_xProductionOverflow = 0;
+}
+
+// Linux XP2 RVA 0x28504d0
+void BuildQueue::UpdateDistrictProgress(const GameCore::City::BuildQueueNode * pFront,
+    GameCore::City::BuildQueue::ProgressUpdateParameters & kParams) {
+    if (pFront->eDirective != OrderTypes::ORDER_ZONE) return;
+
+    const auto eDistrictType = pFront->GetDistrictType();
+    if (eDistrictType == DistrictTypes::NO_DISTRICT) {
+        PopFront();
+        return;
+    }
+
+    auto& kPlayer = Player::Manager::GetInstance().GetPlayer(GetCity().GetOwner());
+    const auto& kLocation = pFront->GetLocation();
+    const auto* pkMap = Context::Globals::GetMap();
+    const int plotID = pkMap->GetPlotIndex(kLocation);
+    if (Rules::Movement::Get().IsOccupiedByEnemy(kPlayer.GetID(), plotID, true)) PopFront();
+
+    kParams.xTotalBonuses *= GetDistrictProductionMultiplier(eDistrictType);
+    const auto iOverallBonus = Player::Bonuses::Get(kPlayer).GetTotalBonus(
+        GovernmentBonusTypes::GOVERNMENTBONUS_OVERALL_PRODUCTION);
+    const auto iDistrictBonus = Player::Bonuses::Get(kPlayer).GetTotalBonus(
+        GovernmentBonusTypes::GOVERNMENTBONUS_DISTRICT_PRODUCTION);
+    const FixedPoint xGovernmentBonus(1.0f + float(iOverallBonus + iDistrictBonus) * 0.01f);
+    kParams.xTotalBonuses *= xGovernmentBonus;
+
+    if (IsZoningPlotRiver(eDistrictType)) kParams.xTotalBonuses *= m_xRiverDistrictProductionMultiplier;
+    const FixedPoint xBonusModifierValue = IsZoningPlotValidAdjacentNaturalWonder(eDistrictType);
+    if (xBonusModifierValue > FixedPoint(1)) kParams.xTotalBonuses *= xBonusModifierValue;
+    const FixedPoint xAdjacentCityRiverModifier =
+        GetAdjacentCityRiverDistrictProductionMultiplierCalculated(eDistrictType, nullptr);
+    if (xAdjacentCityRiverModifier > FixedPoint(1)) kParams.xTotalBonuses *= xAdjacentCityRiverModifier;
+
+    kParams.xProgress *= kParams.xTotalBonuses;
+    m_axDistrictProgress[int(eDistrictType)] += kParams.xProgress;
+    Reporting::Event::Send(Reporting::Event::Type(0x4d2a6519, 0x080d3734),
+        GetCity().GetComponentID(), int(eDistrictType));
+
+    const int iPercentComplete = GetPercentComplete(eDistrictType);
+    if (iPercentComplete < 100) {
+        const auto* pkDistrict = CManager::GetDistrictAt(kLocation);
+        if (pkDistrict) {
+            Reporting::Event::Send(Reporting::Event::Type(0x6d7163b0, 0xccb6d5be),
+                pkDistrict->GetComponentID(), kLocation, int(eDistrictType), iPercentComplete);
+        }
+    }
+
+    const auto* pkDistrictInfo = Definitions::GetDistrictDefinitions().At(uint(eDistrictType));
+    kParams.itemBeingBuilt = pkDistrictInfo->GetDistrictType();
+    kParams.xCurrentProgress = m_axDistrictProgress[int(eDistrictType)];
 }
 
 // Linux XP2 RVA 0x284e3e0
