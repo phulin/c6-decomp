@@ -80,3 +80,947 @@ bool Manager::SendAction(PlayerTypes eFromPlayer, PlayerTypes eToPlayer, Action:
 }
 
 } // namespace GameCore::Diplomacy
+
+#include "GameCore/Diplomacy/HashToStringMap.hpp"
+#include "GameCore/Diplomacy/SessionPtr.hpp"
+#include "GameCore/Diplomacy/SessionIDList.hpp"
+#include "GameCore/Diplomacy/PendingAction.hpp"
+#include "Data/TypedVariantVectorMap.hpp"
+#include "GameCore/Diplomacy/SessionList.hpp"
+#include "GameCore/Diplomacy/PendingActionList.hpp"
+#include "GameCore/Diplomacy/StatementCreatorMap.hpp"
+#include "GameCore/Diplomacy/ActionCreatorMap.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Context/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Configuration/Game/Instance.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Functions.hpp"
+#include "GameCore/Game/Capabilities/Manager.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Interfaces/ILogFile1.hpp"
+#include "GameCore/Interfaces/ILoggingManager1.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "Database/IDatabaseConnection1.hpp"
+#include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Diplomacy/Statement/Instance.hpp"
+#include "GameCore/Diplomacy/Action/Instance.hpp"
+#include "GameCore/Diplomacy/AI/AiStateInformation.hpp"
+#include "GameCore/Diplomacy/Session/Functions.hpp"
+#include "GameCore/Diplomacy/Session/MemberTypes/Type.hpp"
+#include "GameCore/Diplomacy/Statement/Groups/Group.hpp"
+#include "GameCore/Utilities/Functions.hpp"
+#include "GameCore/Message/Handle.hpp"
+#include "Platform/Functions.hpp"
+#include "String/Functions.hpp"
+#include "String/BasicT.inl"
+
+#include <algorithm>
+#include <iterator>
+
+namespace GameCore::Diplomacy {
+
+static HashToStringMap ms_mHashToName;
+SessionList ms_kOpenSessions;
+SessionList ms_kClosedSessions;
+PendingActionList ms_kPendingActions;
+StatementCreatorMap ms_kStatementCreatorMap;
+ActionCreatorMap ms_kActionCreatorMap;
+Session::Instance * ms_pkActiveSession = nullptr;
+Message::Handle ms_OnGameTurnEndedHandle;
+
+// Linux XP2 RVA 0x2911110
+void Manager::RegisterName(const char * szName) {
+    if (!szName) return;
+    const uint hash = Utilities::MakeHash(szName);
+    auto it = ms_mHashToName.find(hash);
+    const auto end = ms_mHashToName.end();
+    if (it != end) return;
+    ms_mHashToName[hash] = szName;
+}
+
+// Linux XP2 RVA 0x29111a0
+const char * Manager::GetKeyName(uint hID) {
+    HashToStringMap::const_iterator it = ms_mHashToName.find(hID);
+    const auto end = ms_mHashToName.end();
+    if (it != end) return (*it).second.c_str();
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x29116f0
+Session::Instance * Manager::FindOpenSession(SessionID id) {
+    auto it = ms_kOpenSessions.begin();
+    const auto end = ms_kOpenSessions.end();
+    while (it != end) {
+        if ((*it)->GetID() == id) return it->get();
+        ++it;
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2911670
+bool Manager::HasOpenSession(PlayerTypes ePlayer, PlayerTypes eOtherPlayer) {
+    if (eOtherPlayer != PlayerTypes::NO_PLAYER) {
+        return FindOpenSession(Session::MakeID(ePlayer, eOtherPlayer)) != nullptr;
+    }
+    auto it = ms_kOpenSessions.begin();
+    const auto end = ms_kOpenSessions.end();
+    while (it != end) {
+        if ((*it)->GetFromPlayer() == ePlayer || (*it)->GetToPlayer() == ePlayer) return true;
+        ++it;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2911740
+bool Manager::HasOpenSession(PlayerControlTypes ePlayerControl) {
+    auto & players = Player::Manager::GetInstance();
+    auto it = ms_kOpenSessions.begin();
+    const auto end = ms_kOpenSessions.end();
+    while (it != end) {
+        const PlayerTypes from = (*it)->GetFromPlayer();
+        if (players.IsValid(from) && players.GetPlayer(from).GetControlType() == ePlayerControl) return true;
+        const PlayerTypes to = (*it)->GetToPlayer();
+        if (players.IsValid(to) && players.GetPlayer(to).GetControlType() == ePlayerControl) return true;
+        ++it;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2911810
+uint Manager::GetOpenSessionCount(PlayerTypes ePlayer) {
+    uint count = 0;
+    auto it = ms_kOpenSessions.begin();
+    const auto end = ms_kOpenSessions.end();
+    while (it != end) {
+        if ((*it)->GetFromPlayer() == ePlayer || (*it)->GetToPlayer() == ePlayer) ++count;
+        ++it;
+    }
+    return count;
+}
+
+// Linux XP2 RVA 0x2911870
+Session::Instance * Manager::GetOpenSession(uint uiIndex) {
+    if (uiIndex >= ms_kOpenSessions.size()) return nullptr;
+    auto it = ms_kOpenSessions.begin();
+    std::advance(it, uiIndex);
+    return it->get();
+}
+
+// Linux XP2 RVA 0x29118b0
+Session::Instance * Manager::FindClosedSession(SessionID id) {
+    auto it = ms_kClosedSessions.begin();
+    const auto end = ms_kClosedSessions.end();
+    while (it != end) {
+        if ((*it)->GetID() == id) return it->get();
+        ++it;
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2911d60
+bool Manager::HasPendingSessionStatements(PlayerTypes ePlayer, DiplomacyDirection eDirection) {
+    auto it = ms_kOpenSessions.begin();
+    const auto end = ms_kOpenSessions.end();
+    while (it != end) {
+        if (((*it)->GetFromPlayer() == ePlayer || (*it)->GetToPlayer() == ePlayer) &&
+            (*it)->HasPendingStatement(ePlayer, eDirection)) return true;
+        ++it;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2911dd0
+bool Manager::HasPendingSessionStatements(PlayerTypes ePlayer, PlayerTypes eOtherPlayer, DiplomacyDirection eDirection) {
+    auto it = ms_kOpenSessions.begin();
+    const auto end = ms_kOpenSessions.end();
+    while (it != end) {
+        if (((*it)->GetFromPlayer() == ePlayer || (*it)->GetToPlayer() == ePlayer) &&
+            ((*it)->GetFromPlayer() == eOtherPlayer || (*it)->GetToPlayer() == eOtherPlayer) &&
+            (*it)->HasPendingStatement(ePlayer, eDirection)) return true;
+        ++it;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2911e60
+bool Manager::HasPendingSessionStatements(PlayerControlTypes ePlayerControl, DiplomacyDirection eDirection) {
+    auto & players = Player::Manager::GetInstance();
+    auto it = ms_kOpenSessions.begin();
+    const auto end = ms_kOpenSessions.end();
+    if (ePlayerControl == PlayerControlTypes::ANY_PLAYER_CONTROL) {
+        while (it != end) {
+            if ((*it)->HasPendingStatement((*it)->GetFromPlayer(), eDirection) ||
+                (*it)->HasPendingStatement((*it)->GetToPlayer(), eDirection)) return true;
+            ++it;
+        }
+        return false;
+    }
+    while (it != end) {
+        const PlayerTypes from = (*it)->GetFromPlayer();
+        if (players.IsValid(from) && players.GetPlayer(from).GetControlType() == ePlayerControl &&
+            (*it)->HasPendingStatement(from, eDirection)) return true;
+        const PlayerTypes to = (*it)->GetToPlayer();
+        if (players.IsValid(to) && players.GetPlayer(to).GetControlType() == ePlayerControl &&
+            (*it)->HasPendingStatement(to, eDirection)) return true;
+        ++it;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2913f90
+bool Manager::HasPendingSessionStatements() {
+    return !ms_kOpenSessions.empty();
+}
+
+// Linux XP2 RVA 0x2913fa0
+bool Manager::HasPendingActions() {
+    return ms_kPendingActions.size() != 0;
+}
+
+// Linux XP2 RVA 0x2913ef0
+bool Manager::HasPendingAction(PlayerTypes ePlayer, DiplomacyDirection eDirection) {
+    auto it = ms_kPendingActions.begin();
+    const auto end = ms_kPendingActions.end();
+    while (it != end) {
+        if ((eDirection == DiplomacyDirection::INCOMING || eDirection == DiplomacyDirection::ANY_DIRECTION) && it->GetToPlayer() == ePlayer) return true;
+        if ((eDirection == DiplomacyDirection::OUTGOING || eDirection == DiplomacyDirection::ANY_DIRECTION) && it->GetFromPlayer() == ePlayer) return true;
+        ++it;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2912c20
+Session::Instance * Manager::GetActiveSession() { return ms_pkActiveSession; }
+
+// Linux XP2 RVA 0x2912d00
+void Manager::SetActiveSession(SessionID id) { ms_pkActiveSession = FindOpenSession(id); }
+
+// Linux XP2 RVA 0x29128e0
+bool Manager::IsValidStatementType(Statement::Types::Type eStatementTypeID) {
+    StatementCreatorMap::const_iterator it = ms_kStatementCreatorMap.find(static_cast<uint>(eStatementTypeID));
+    const auto end = ms_kStatementCreatorMap.end();
+    return it != end;
+}
+
+// Linux XP2 RVA 0x2912ba0
+Statement::Instance * Manager::Create(Statement::Types::Type eStatementTypeID) {
+    StatementCreatorMap::const_iterator it = ms_kStatementCreatorMap.find(static_cast<uint>(eStatementTypeID));
+    const auto end = ms_kStatementCreatorMap.end();
+    if (it != end) {
+        auto creator = (*it).second;
+        if (creator) return creator(eStatementTypeID);
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2912940
+Statement::Instance * Manager::Create(Statement::Types::Type eStatementTypeID, PlayerTypes eFromPlayer, PlayerTypes eToPlayer,
+                                      const AI::AiStateInformation * xAiInfo) {
+    auto * statement = Create(eStatementTypeID);
+    if (statement) {
+        statement->SetFromPlayer(eFromPlayer);
+        statement->SetToPlayer(eToPlayer);
+        if (xAiInfo) statement->SetAiInformation(*xAiInfo);
+    }
+    return statement;
+}
+
+// Linux XP2 RVA 0x2912fa0
+Action::Instance * Manager::Create(Action::Types::Type eActionTypeID, PlayerTypes eFromPlayer, PlayerTypes eToPlayer,
+                                   const AI::AiStateInformation * xAiInfo) {
+    auto * action = Create(eActionTypeID);
+    if (action) {
+        action->SetFromPlayer(eFromPlayer);
+        action->SetToPlayer(eToPlayer);
+    }
+    return action;
+}
+
+// Linux XP2 RVA 0x2913aa0
+bool Manager::IsValidActionType(Action::Types::Type eActionTypeID) {
+    ActionCreatorMap::const_iterator it = ms_kActionCreatorMap.find(static_cast<uint>(eActionTypeID));
+    const auto end = ms_kActionCreatorMap.end();
+    return it != end;
+}
+
+// Linux XP2 RVA 0x29135d0
+bool Manager::Register(Statement::Types::Type eStatementTypeID, StatementCreatorFunc * pFunc) {
+    const uint id = static_cast<uint>(eStatementTypeID);
+    StatementCreatorFunc * const creator = pFunc;
+    eastl::pair<uint const, StatementCreatorFunc *> entry(id, creator);
+    ms_kStatementCreatorMap.insert(entry);
+    return true;
+}
+
+// Linux XP2 RVA 0x2912200
+bool Manager::IsDiplomacyAllowed(DiplomacyAllowedTypes eType) {
+    auto * context = Context::Globals::GetContext();
+    const bool enabled = context->GetCapabilities()->HasCapability(0x6b488f66);
+    if (!enabled) return false;
+    auto * config = Context::Globals::GetConfiguration();
+    if (eType == CURRENT_GAME) {
+        if (config->IsHotseat()) eType = HOTSEAT;
+        else if (config->IsNetworkMultiplayer()) eType = ASYNC_MP;
+    }
+    return (eType & SYNC_MP) == 0;
+}
+
+// Linux XP2 RVA 0x2911fa0
+bool Manager::RequestSession(Statement::Instance * pkInitialStatement) {
+    const bool allowed = IsDiplomacyAllowed(CURRENT_GAME);
+    if (!allowed || !Context::Globals::GetPlayer(pkInitialStatement->GetFromPlayer()).IsMajor() || !pkInitialStatement) {
+        delete pkInitialStatement;
+        return false;
+    }
+    const PlayerTypes from = pkInitialStatement->GetFromPlayer();
+    const PlayerTypes to = pkInitialStatement->GetToPlayer();
+    auto & players = Player::Manager::GetInstance();
+    if (!players.GetPlayer(from).IsHuman() && !players.GetPlayer(to).IsHuman()) {
+        if (pkInitialStatement->GetResponseType() == Statement::ResponseTypes::Type(0)) pkInitialStatement->SetResponseType(Statement::ResponseTypes::Type(0x7e9d1c4a));
+        pkInitialStatement->Process(nullptr);
+        delete pkInitialStatement;
+        return true;
+    }
+    const SessionID id = Session::MakeID(from, to);
+    if (FindOpenSession(id)) {
+        delete pkInitialStatement;
+        return false;
+    }
+    auto * session = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.cpp", 0x21a, 0x33, 0)
+        Session::Instance();
+    session->SetID(id);
+    session->SetFromPlayer(from);
+    session->SetToPlayer(to);
+    ms_kOpenSessions.push_back(SessionPtr(session));
+    if (pkInitialStatement->GetResponseType() == Statement::ResponseTypes::Type(0)) pkInitialStatement->SetResponseType(Statement::ResponseTypes::Type(0x7e9d1c4a));
+    return session->Add(pkInitialStatement);
+}
+
+// Linux XP2 RVA 0x29124f0
+bool Manager::RestoreSession(Statement::Instance * pkStatement) {
+    if (!IsDiplomacyAllowed(CURRENT_GAME) ||
+        !Context::Globals::GetPlayer(pkStatement->GetFromPlayer()).IsMajor() || !pkStatement) {
+        delete pkStatement;
+        return false;
+    }
+    const PlayerTypes from = pkStatement->GetFromPlayer();
+    const PlayerTypes to = pkStatement->GetToPlayer();
+    auto & players = Player::Manager::GetInstance();
+    if (!players.GetPlayer(from).IsHuman() && !players.GetPlayer(to).IsHuman()) {
+        delete pkStatement;
+        return false;
+    }
+    const SessionID id = Session::MakeID(from, to);
+    Session::Instance * session = FindOpenSession(id);
+    if (!session) {
+        session = new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.cpp", 0x254, 0x33, 0)
+            Session::Instance();
+        session->SetID(id);
+        session->SetFromPlayer(from);
+        session->SetToPlayer(to);
+        ms_kOpenSessions.push_back(SessionPtr(session));
+    }
+    session->Process(pkStatement);
+    return true;
+}
+
+// Linux XP2 RVA 0x29126f0
+bool Manager::RequestSession(PlayerTypes eFromPlayer, PlayerTypes eToPlayer, Statement::Types::Type eType,
+                             const Statement::ParameterMap * pkValues) {
+    auto & players = Player::Manager::GetInstance();
+    if (!players.IsAlive(eToPlayer) || !IsDiplomacyAllowed(CURRENT_GAME) ||
+        !Context::Globals::GetPlayer(eFromPlayer).IsMajor() || !Context::Globals::GetPlayer(eToPlayer).IsMajor() ||
+        !IsValidStatementType(eType)) return false;
+    const SessionID id = Session::MakeID(eFromPlayer, eToPlayer);
+    if (HasOpenSession(id)) {
+        Log(eFromPlayer, eToPlayer, "Requested Session but already had one open");
+        return false;
+    }
+    auto * session = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.cpp", 0x280, 0x33, 0)
+        Session::Instance();
+    session->SetID(id);
+    session->SetFromPlayer(eFromPlayer);
+    session->SetToPlayer(eToPlayer);
+    ms_kOpenSessions.push_back(SessionPtr(session));
+    auto * statement = Create(eType, eFromPlayer, eToPlayer, nullptr);
+    statement->SetResponseType(Statement::ResponseTypes::Type(0x7e9d1c4a));
+    if (pkValues) statement->FromVariants(*pkValues);
+    Log(statement, "Requesting Session (A)");
+    return session->Add(statement);
+}
+
+// Linux XP2 RVA 0x2912a20
+bool Manager::AddStatement(SessionID id, Statement::Instance * pkStatement) {
+    const PlayerTypes from = pkStatement->GetFromPlayer();
+    if (from != Context::Globals::GetLocalPlayer() && Player::Manager::GetInstance().GetPlayer(from).IsHuman()) {
+        delete pkStatement;
+        return true;
+    }
+    Session::Instance * session = FindOpenSession(id);
+    if (!session) {
+        delete pkStatement;
+        return false;
+    }
+    return session->Add(pkStatement);
+}
+
+// Linux XP2 RVA 0x2912b40
+bool Manager::ProcessStatement(PlayerTypes ePlayer, PlayerTypes eOtherPlayer,
+                               const Statement::ParameterMap & kValues) {
+    if (!IsDiplomacyAllowed(CURRENT_GAME)) return false;
+    const auto type = static_cast<Statement::Types::Type>(static_cast<uint>(kValues.GetVariant(0xbaef29be)));
+    Statement::Instance * statement = Create(type);
+    if (!statement) return false;
+    statement->FromVariants(kValues);
+    return ProcessStatement(statement);
+}
+
+// Linux XP2 RVA 0x2912c30
+bool Manager::AbandonSession(SessionID id, PlayerTypes eFromPlayer) {
+    auto it = ms_kOpenSessions.begin();
+    const auto end = ms_kOpenSessions.end();
+    while (it != end) {
+        Session::Instance * session = it->get();
+        if (session->GetID() == id && (eFromPlayer == PlayerTypes::NO_PLAYER ||
+            eFromPlayer == Player::Manager::GetInstance().GetLocalPlayer() ||
+            Player::Manager::GetInstance().IsAI(eFromPlayer))) {
+            if (session == GetActiveSession()) ms_pkActiveSession = nullptr;
+            ms_kOpenSessions.erase(it);
+            return true;
+        }
+        ++it;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2912d20
+bool Manager::ProcessSession(SessionID id, Session::CommandTypes::Type eCommand, PlayerTypes eFromPlayer,
+                             const Statement::ParameterMap & kValues) {
+    if (eCommand == Session::CommandTypes::Type(0x1baabc8b)) return HandleCloseSession(id, eFromPlayer);
+    Session::Instance * session = FindOpenSession(id);
+    if (!session) return false;
+    session->Process(eCommand, eFromPlayer, kValues);
+    return true;
+}
+
+// Linux XP2 RVA 0x2912eb0
+bool Manager::HasQueuedSession(PlayerTypes ePlayer) {
+    auto it = ms_kOpenSessions.begin();
+    const auto end = ms_kOpenSessions.end();
+    while (it != end) {
+        Session::Instance * session = it->get();
+        if (session->HasQueuedStatements() &&
+            (session->GetFromPlayer() == ePlayer || session->GetToPlayer() == ePlayer)) return true;
+        ++it;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2911900
+bool Manager::ProcessPendingSessionStatement(PlayerTypes ePlayer, PlayerTypes eOtherPlayer, DiplomacyDirection eDirection) {
+    auto it = ms_kOpenSessions.begin();
+    const auto end = ms_kOpenSessions.end();
+    if (it != end) {
+        if (eDirection == OUTGOING) {
+            do {
+                if (((*it)->GetFromPlayer() == ePlayer || (*it)->GetToPlayer() == ePlayer) &&
+                    (eOtherPlayer == PlayerTypes::NO_PLAYER || (*it)->GetToPlayer() == eOtherPlayer ||
+                     (*it)->GetFromPlayer() == eOtherPlayer)) {
+                    if (auto * statement = (*it)->RemoveNextPendingStatement(ePlayer, eOtherPlayer, eDirection)) {
+                        ProcessStatement(statement);
+                        return true;
+                    }
+                }
+                ++it;
+            } while (it != end);
+        }
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2913fc0
+Session::MemberTypes::Type Manager::GetSessionMemberType(SessionID id) {
+    const PlayerTypes first = Session::GetPlayer1FromID(id);
+    const PlayerTypes second = Session::GetPlayer2FromID(id);
+    auto & players = Player::Manager::GetInstance();
+    if (!players.IsValid(first) || !players.IsValid(second)) return Session::MemberTypes::Type::INVALID;
+    const bool firstHuman = players.IsHuman(first);
+    const bool secondHuman = players.IsHuman(second);
+    if (firstHuman) return Session::MemberTypes::Type(secondHuman ? 2 : 1);
+    return Session::MemberTypes::Type(secondHuman ? 1 : 0);
+}
+
+} // namespace GameCore::Diplomacy
+
+#include "GameCore/Messages/DiplomacyAction.hpp"
+#include "GameCore/Messages/Manager.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.hpp"
+
+namespace GameCore::Diplomacy {
+
+// Linux XP2 RVA 0x2913d30
+bool Manager::IsActionAllowed(Action::Types::Type eActionTypeID, DiplomacyAllowedTypes eType) {
+    uint allowedType = static_cast<uint>(eType);
+    const uint actionType = static_cast<uint>(eActionTypeID);
+    auto * config = Context::Globals::GetConfiguration();
+    if (allowedType == 0) {
+        if (config->IsHotseat()) allowedType = static_cast<uint>(HOTSEAT);
+        else if (config->IsNetworkMultiplayer()) allowedType = static_cast<uint>(ASYNC_MP);
+    }
+    if (actionType == 0x44001a67) return true;
+    if (actionType == 0x84e9dc8a) {
+        auto * context = Context::Globals::GetContext();
+        const bool capability = context->GetCapabilities()->HasCapability(0xd4ae9403);
+        return ((allowedType & 2) || capability) && !(allowedType & 4);
+    }
+    return (allowedType & 4) == 0;
+}
+
+// Linux XP2 RVA 0x2913a20
+Action::Instance * Manager::CreateAction(const ::Data::TypedVariantMap & kValues) {
+    const auto type = static_cast<Action::Types::Type>(static_cast<uint>(kValues.GetVariant(0xecdf8382)));
+    const PlayerTypes from = static_cast<PlayerTypes>(static_cast<uint>(kValues.GetVariant(0x9c594aff)));
+    const PlayerTypes to = static_cast<PlayerTypes>(static_cast<uint>(kValues.GetVariant(0x18383f56)));
+    auto * action = Create(type, from, to, nullptr);
+    if (action) action->FromVariants(kValues);
+    return action;
+}
+
+// Linux XP2 RVA 0x2912f20
+bool Manager::ProcessAction(PlayerTypes ePlayer, PlayerTypes eOtherPlayer, const ::Data::TypedVariantMap & kValues) {
+    const auto type = static_cast<Action::Types::Type>(static_cast<uint>(kValues.GetVariant(0xecdf8382)));
+    auto * action = Create(type, ePlayer, eOtherPlayer, nullptr);
+    if (!action) return false;
+    Log(action, "Processing Action");
+    action->FromVariants(kValues);
+    RemovePendingAction(action);
+    action->Process();
+    delete action;
+    return true;
+}
+
+// Linux XP2 RVA 0x29131c0
+void Manager::RemovePendingAction(const Action::Instance * pkAction) {
+    PendingAction key(static_cast<uint>(pkAction->GetType()), pkAction->GetFromPlayer(), pkAction->GetToPlayer());
+    auto it = ms_kPendingActions.begin();
+    const auto end = ms_kPendingActions.end();
+    while (it != end) {
+        if (it->GetType() == key.GetType() && it->GetFromPlayer() == key.GetFromPlayer() &&
+            it->GetToPlayer() == key.GetToPlayer()) {
+            ms_kPendingActions.erase(it);
+            return;
+        }
+        ++it;
+    }
+}
+
+// Linux XP2 RVA 0x29132a0
+bool Manager::CloseSession(SessionID id) {
+    Session::Instance * session = FindOpenSession(id);
+    if (!session) return false;
+    Log(session->GetFromPlayer(), session->GetToPlayer(), "Closing Session");
+    session->Close(Player::Manager::GetInstance().GetLocalPlayer());
+    return true;
+}
+
+// Linux XP2 RVA 0x2912d70
+bool Manager::HandleCloseSession(SessionID id, PlayerTypes eFromPlayer) {
+    auto it = ms_kOpenSessions.begin();
+    const auto end = ms_kOpenSessions.end();
+    while (it != end) {
+        Session::Instance * session = it->get();
+        if (session->GetID() == id && (eFromPlayer == PlayerTypes::NO_PLAYER ||
+            eFromPlayer == Player::Manager::GetInstance().GetLocalPlayer() || Player::Manager::GetInstance().IsAI(eFromPlayer))) {
+            if (session == GetActiveSession()) ms_pkActiveSession = nullptr;
+            Session::Instance * closed = session;
+            it->release();
+            ms_kClosedSessions.push_back(SessionPtr(closed));
+            ms_kOpenSessions.erase(it);
+            Reporting::Event::Send(Reporting::Event::Type(0x14410052), static_cast<int>(id));
+            Process();
+            return true;
+        }
+        ++it;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2913300
+void Manager::CloseAllOpenSessions() {
+    SessionIDList ids;
+    auto it = ms_kOpenSessions.begin();
+    const auto end = ms_kOpenSessions.end();
+    while (it != end) {
+        ids.push_back((*it)->GetID());
+        ++it;
+    }
+    auto id = ids.begin();
+    const auto idsEnd = ids.end();
+    while (id != idsEnd) {
+        HandleCloseSession(*id, PlayerTypes::NO_PLAYER);
+        ++id;
+    }
+}
+
+// Linux XP2 RVA 0x2913420
+void Manager::Process() {
+    if (!GetActiveSession()) {
+        const PlayerTypes local = Game::GetInstance().GetLocalPlayer();
+        if (local != PlayerTypes::NO_PLAYER) {
+            auto it = ms_kOpenSessions.begin();
+            const auto end = ms_kOpenSessions.end();
+            while (it != end) {
+                Session::Instance * session = it->get();
+                const PlayerTypes from = session->GetFromPlayer();
+                const PlayerTypes to = session->GetToPlayer();
+                auto & players = Player::Manager::GetInstance();
+                if ((from == local && players.GetPlayer(to).IsHuman()) ||
+                    (to == local && players.GetPlayer(from).IsHuman())) {
+                    ++it;
+                    continue;
+                }
+                SetActiveSession(session->GetID());
+                break;
+            }
+        }
+    }
+    Session::Instance * active = GetActiveSession();
+    if (active && active->HasQueuedStatements()) active->ProcessQueue();
+}
+
+// Linux XP2 RVA 0x2913510
+void Manager::ProcessPending() {
+    Player::List players = Player::Manager::GetInstance().GetWasEverAlive();
+    auto it = players.begin();
+    const auto end = players.end();
+    while (it != end) {
+        Player::Instance * player = *it;
+        const PlayerTypes id = player->GetID();
+        if (player->IsAI()) {
+            while (ProcessPendingSessionStatement(id, PlayerTypes::NO_PLAYER, OUTGOING)) {}
+        }
+        ++it;
+    }
+}
+
+// Linux XP2 RVA 0x2913620
+bool Manager::IsStatementTypeInGroup(Statement::Types::Type eStatementTypeID, Statement::Groups::Group eStatementGroupID) {
+    switch (static_cast<int>(eStatementGroupID)) {
+    case static_cast<int>(Statement::Groups::Group::WAR):
+        switch (static_cast<int>(eStatementTypeID)) {
+        case static_cast<int>(Statement::Types::Type(0x5a47df8)): case static_cast<int>(Statement::Types::Type(0x701fca9)): case static_cast<int>(Statement::Types::Type(0x7ad627c)):
+        case static_cast<int>(Statement::Types::Type(0xe23efec9)): case static_cast<int>(Statement::Types::Type(0xe9c1ba7a)): case static_cast<int>(Statement::Types::Type(0xeabd49ad)):
+        case static_cast<int>(Statement::Types::Type(0x84e9dc8a)): case static_cast<int>(Statement::Types::Type(0xc0b4a8bf)): case static_cast<int>(Statement::Types::Type(0x134ca13e)):
+        case static_cast<int>(Statement::Types::Type(0x91baad6d)): case static_cast<int>(Statement::Types::Type(0xc7cc3e5a)): case static_cast<int>(Statement::Types::Type(0xd2ac55d6)):
+        case static_cast<int>(Statement::Types::Type(0x88f8e160)): case static_cast<int>(Statement::Types::Type(0x919f99e7)): case static_cast<int>(Statement::Types::Type(0x9ba93cc1)):
+        case static_cast<int>(Statement::Types::Type(0x9ba93cc2)): case static_cast<int>(Statement::Types::Type(0xbdc2fdab)): case static_cast<int>(Statement::Types::Type(0xfd477c47)):
+        case static_cast<int>(Statement::Types::Type(0x379ac48b)): case static_cast<int>(Statement::Types::Type(0x7e1dc89c)): case static_cast<int>(Statement::Types::Type(0x1751f19f)):
+        case static_cast<int>(Statement::Types::Type(0x1a57f59d)): case static_cast<int>(Statement::Types::Type(0x1b1a5925)): case static_cast<int>(Statement::Types::Type(0xf497b34e)):
+        case static_cast<int>(Statement::Types::Type(0xf74ee9fe)): case static_cast<int>(Statement::Types::Type(0xfa030935)): case static_cast<int>(Statement::Types::Type(0x33b505c6)):
+        case static_cast<int>(Statement::Types::Type(0x36f85323)): case static_cast<int>(Statement::Types::Type(0x42922e43)): case static_cast<int>(Statement::Types::Type(0x64022fc2)):
+        case static_cast<int>(Statement::Types::Type(0x7086c9f7)): case static_cast<int>(Statement::Types::Type(0x750c7f21)):
+            return true;
+        default: return false;
+        }
+    case static_cast<int>(Statement::Groups::Group::PEACE):
+        return eStatementTypeID == Statement::Types::Type(0x7ad627c) ||
+               eStatementTypeID == Statement::Types::Type(0x19a71b70);
+    case static_cast<int>(Statement::Groups::Group::WARNING):
+        switch (static_cast<int>(eStatementTypeID)) {
+        case static_cast<int>(Statement::Types::Type(0x8e012493)): case static_cast<int>(Statement::Types::Type(0x95fde458)): case static_cast<int>(Statement::Types::Type(0x9ba93cc2)): case static_cast<int>(Statement::Types::Type(0xbdc2fdab)):
+        case static_cast<int>(Statement::Types::Type(0xfd477c47)): case static_cast<int>(Statement::Types::Type(0x20592d83)): case static_cast<int>(Statement::Types::Type(0x379ac48b)): case static_cast<int>(Statement::Types::Type(0x7e1dc89c)):
+            return true;
+        default: return false;
+        }
+    case static_cast<int>(Statement::Groups::Group::KUDO):
+        switch (static_cast<int>(eStatementTypeID)) {
+        case static_cast<int>(Statement::Types::Type(0x20592d83)): case static_cast<int>(Statement::Types::Type(0x3bde59e3)): case static_cast<int>(Statement::Types::Type(0x7e1dc89c)):
+        case static_cast<int>(Statement::Types::Type(0x9ba93cc2)): case static_cast<int>(Statement::Types::Type(0xfd477c47)):
+            return true;
+        default: return false;
+        }
+    case static_cast<int>(Statement::Groups::Group::DEAL):
+        switch (static_cast<int>(eStatementTypeID)) {
+        case static_cast<int>(Statement::Types::Type(0x84e9dc8a)): case static_cast<int>(Statement::Types::Type(0xc0b4a8bf)): case static_cast<int>(Statement::Types::Type(0x134ca13e)):
+        case static_cast<int>(Statement::Types::Type(0x2b27c6b5)): case static_cast<int>(Statement::Types::Type(0x3ab7164c)): case static_cast<int>(Statement::Types::Type(0x4e5674c5)):
+            return true;
+        default: return false;
+        }
+    default:
+        return false;
+    }
+}
+
+// Linux XP2 RVA 0x2913950
+bool Manager::Register(Action::Types::Type eActionTypeID, ActionCreatorFunc * pFunc) {
+    const uint id = static_cast<uint>(eActionTypeID);
+    ActionCreatorFunc * const creator = pFunc;
+    eastl::pair<uint const, ActionCreatorFunc *> entry(id, creator);
+    ms_kActionCreatorMap.insert(entry);
+    return true;
+}
+
+// Linux XP2 RVA 0x29139a0
+Action::Instance * Manager::Create(Action::Types::Type eActionTypeID) {
+    ActionCreatorMap::const_iterator it = ms_kActionCreatorMap.find(static_cast<uint>(eActionTypeID));
+    const auto end = ms_kActionCreatorMap.end();
+    if (it != end) {
+        auto creator = (*it).second;
+        if (creator) return creator(eActionTypeID);
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x2913b70
+bool Manager::SendAction(Action::Instance * pkAction) {
+    if (!pkAction || !IsActionAllowed(pkAction->GetType(), CURRENT_GAME)) {
+        delete pkAction;
+        return false;
+    }
+    Messages::DiplomacyAction message;
+    message.Init(*pkAction);
+    const uint flags = pkAction->GetFlags();
+    const PlayerTypes from = flags & 2 ? pkAction->GetToPlayer() : pkAction->GetFromPlayer();
+    const PlayerTypes to = flags & 2 ? pkAction->GetFromPlayer() : pkAction->GetToPlayer();
+    auto & players = Player::Manager::GetInstance();
+    if (players.IsHuman(from)) {
+        if (players.IsHuman(to)) {
+            const PlayerTypes local = players.GetLocalPlayer();
+            if (local == from || local == to || Context::Globals::GetConfiguration()->IsSynchronousMultiplayer()) {
+                Log(pkAction, "Sending Action");
+                Messages::Manager::BroadcastMessage(message);
+            }
+        } else if (players.GetLocalPlayer() == from || Context::Globals::GetConfiguration()->IsSynchronousMultiplayer()) {
+            Log(pkAction, "Sending Action");
+            Messages::Manager::BroadcastMessage(message);
+        }
+    } else {
+        Log(pkAction, players.IsHuman(to) ? "Processing Action From AI to Human" : "Processing Action From AI to AI");
+        pkAction->Process();
+    }
+    delete pkAction;
+    return true;
+}
+
+// Linux XP2 RVA 0x2914aa0
+void Manager::ValidatePending(PlayerTypes ePlayer) {
+    auto & players = Player::Manager::GetInstance();
+    if (!players.GetValidPlayer(ePlayer)) return;
+    SessionIDList ids;
+    auto it = ms_kOpenSessions.begin();
+    const auto end = ms_kOpenSessions.end();
+    while (it != end) {
+        Session::Instance * session = it->get();
+        if (session != GetActiveSession() && session->GetFromPlayer() == ePlayer) {
+            session->Validate();
+            if (!session->HasQueuedStatements() && !session->HasPendingStatement(ePlayer, ANY_DIRECTION)) ids.push_back(session->GetID());
+        }
+        ++it;
+    }
+    auto id = ids.begin();
+    const auto idsEnd = ids.end();
+    while (id != idsEnd) {
+        AbandonSession(*id, PlayerTypes::NO_PLAYER);
+        ++id;
+    }
+}
+
+// Linux XP2 RVA 0x2914bd0
+void Manager::OnGameTurnEnded(uint currentTurn) {
+    if (ms_kOpenSessions.size() != 0) {
+        if (auto * log = Context::Globals::GetLogging()->GetLogFile(0x29df0af7u)) {
+            if (log->IsEnabled()) {
+                log->Message("%d,,,,,,, Game Turn Ended: Close %i Open Sessions.\r\n",
+                             Game::GetInstance().GetCurrentGameTurn(), ms_kOpenSessions.size());
+            }
+        }
+        CloseAllOpenSessions();
+    }
+}
+
+} // namespace GameCore::Diplomacy
+
+#include "GameCore/Diplomacy/Statement/Instance.hpp"
+#include "GameCore/Diplomacy/Statement/FirstMeeting.hpp"
+#include "GameCore/Diplomacy/Statement/Greeting.hpp"
+#include "GameCore/Diplomacy/Statement/Response.hpp"
+#include "GameCore/Diplomacy/Statement/DeclareWar.hpp"
+#include "GameCore/Diplomacy/Statement/MakePeace.hpp"
+#include "GameCore/Diplomacy/Statement/Warning.hpp"
+#include "GameCore/Diplomacy/Statement/Delegation.hpp"
+#include "GameCore/Diplomacy/Statement/Embassy.hpp"
+#include "GameCore/Diplomacy/Statement/OpenBorders.hpp"
+#include "GameCore/Diplomacy/Statement/DeclareFriend.hpp"
+#include "GameCore/Diplomacy/Statement/Denounce.hpp"
+#include "GameCore/Diplomacy/Statement/MakeAlliance.hpp"
+#include "GameCore/Diplomacy/Statement/MakeDeal.hpp"
+#include "GameCore/Diplomacy/Statement/MakeDemand.hpp"
+#include "GameCore/Diplomacy/Statement/Defeat.hpp"
+#include "GameCore/Diplomacy/Statement/RenewAlliance.hpp"
+#include "GameCore/Diplomacy/Action/Instance.hpp"
+#include "GameCore/Diplomacy/Action/SetWarState.hpp"
+#include "GameCore/Diplomacy/Action/SetDelegation.hpp"
+#include "GameCore/Diplomacy/Action/SetEmbassy.hpp"
+#include "GameCore/Diplomacy/Action/SetOpenBorders.hpp"
+#include "GameCore/Diplomacy/Action/SetFriend.hpp"
+#include "GameCore/Diplomacy/Action/SetDenounced.hpp"
+#include "GameCore/Diplomacy/Action/SetAllied.hpp"
+#include "GameCore/Diplomacy/Action/StatementResult.hpp"
+#include "GameCore/Diplomacy/Action/SetPromise.hpp"
+#include "GameCore/Diplomacy/Action/RenewAlliance.hpp"
+
+namespace GameCore::Diplomacy {
+
+// Linux XP2 RVA 0x29112c0
+void Manager::Initialize(Game::Instance * pkGame) {
+    Context::Globals::GetLogging()->SetLogFileName(
+        0x29df0af7u, L"DiplomacyManager.csv", 0, "Game Turn, From, To, Initiator, Type, SubType, Message");
+    Context::Globals::GetLogging()->SetTypeEnabled(0x29df0af7u, true);
+    auto * database = Context::Globals::GetContext()->GetGameplayDatabase();
+    {
+        Database::QueryPtr query(database->Query("SELECT Type FROM DiplomacyMoodTypes ORDER BY rowid", -1));
+        while (query->Step()) RegisterName(query->GetText(0));
+    }
+    {
+        Database::QueryPtr query(database->Query("SELECT Type FROM DiplomacyStatementTypes ORDER BY rowid", -1));
+        while (query->Step()) RegisterName(query->GetText(0));
+    }
+    {
+        Database::QueryPtr query(database->Query("SELECT Type FROM DiplomacyStatementSubTypes ORDER BY rowid", -1));
+        while (query->Step()) RegisterName(query->GetText(0));
+    }
+    {
+        Database::QueryPtr query(database->Query("SELECT mods.ModifierId FROM Modifiers mods INNER JOIN TypeTags tags ON mods.ModifierType = tags.Type WHERE tags.Tag = 'DIPLOMACY_MODIFIER'", -1));
+        while (query->Step()) RegisterName(query->GetText(0));
+    }
+    RegisterName("AI");
+    RegisterName("HUMAN");
+    RegisterName("CLOSE");
+    RegisterName("RESTORE");
+    RegisterName("INITIAL");
+    RegisterName("ACKNOWLEDGE");
+    RegisterName("POSITIVE");
+    RegisterName("NEGATIVE");
+    RegisterName("RESPONSE_IGNORE");
+    Statement::Instance::Register();
+    Statement::FirstMeeting::Register();
+    Statement::Greeting::Register();
+    Statement::Response::Register();
+    Statement::DeclareWar::Register();
+    Statement::MakePeace::Register();
+    Statement::Warning::Register();
+    Statement::Delegation::Register();
+    Statement::Embassy::Register();
+    Statement::OpenBorders::Register();
+    Statement::DeclareFriend::Register();
+    Statement::Denounce::Register();
+    Statement::MakeAlliance::Register();
+    Statement::MakeDeal::Register();
+    Statement::MakeDemand::Register();
+    Statement::Defeat::Register();
+    Statement::RenewAlliance::Register();
+    Action::Instance::Register();
+    Action::SetWarState::Register();
+    Action::SetDelegation::Register();
+    Action::SetEmbassy::Register();
+    Action::SetOpenBorders::Register();
+    Action::SetFriend::Register();
+    Action::SetDenounced::Register();
+    Action::SetAllied::Register();
+    Action::StatementResult::Register();
+    Action::SetPromise::Register();
+    Action::RenewAlliance::Register();
+    auto * game = Context::Globals::GetContext()->GetGame();
+    if (game) {
+        ms_OnGameTurnEndedHandle = game->GetSignals().OnGameTurnEnded.Subscribe(
+            [](uint turn) { Manager::OnGameTurnEnded(turn); });
+    }
+}
+
+// Linux XP2 RVA 0x29115f0
+void Manager::Uninitialize() {
+    ms_mHashToName.clear();
+    ms_kStatementCreatorMap.clear();
+    ms_kActionCreatorMap.clear();
+    ms_kOpenSessions.clear();
+    ms_kClosedSessions.clear();
+    ms_kPendingActions.clear();
+    ms_pkActiveSession = nullptr;
+    ms_OnGameTurnEndedHandle.Unsubscribe();
+    Context::Globals::GetLogging()->SetTypeEnabled(0x29df0af7u, false);
+}
+
+// Linux XP2 RVA 0x29119b0
+bool Manager::ProcessStatement(Statement::Instance * pkStatement) {
+    if (!pkStatement) return false;
+    auto & playerManager = Player::Manager::GetInstance();
+    const PlayerTypes local = playerManager.GetLocalPlayer();
+    auto * configuration = Context::Globals::GetConfiguration();
+    Log(pkStatement, "Processing Statement");
+    const PlayerTypes from = pkStatement->GetFromPlayer();
+    const PlayerTypes to = pkStatement->GetToPlayer();
+    if (from != local && to != local) {
+        if (configuration->IsAnyMultiplayer()) {
+            Log(pkStatement, "Not for local adding to notification");
+            pkStatement->SendNotification(nullptr, false);
+            Log(pkStatement, "Notification sent; closing session");
+            AbandonSession(pkStatement->GetSessionID(), PlayerTypes::NO_PLAYER);
+        }
+        delete pkStatement;
+        return false;
+    }
+    if (configuration->IsAnyMultiplayer()) {
+        auto & toPlayer = playerManager.GetPlayer(to);
+        auto & fromPlayer = playerManager.GetPlayer(from);
+        const bool toHuman = toPlayer.IsHuman();
+        const bool fromHuman = fromPlayer.IsHuman();
+        if (toHuman != fromHuman) {
+            if (toPlayer.GetID() == local && toPlayer.IsTurnActive()) {
+                pkStatement->SendNotification(nullptr, true);
+            } else if (fromPlayer.GetID() == local && fromPlayer.IsTurnActive()) {
+                pkStatement->SendNotification(nullptr, true);
+            } else {
+                pkStatement->SendNotification(nullptr, false);
+                AbandonSession(pkStatement->GetSessionID(), fromPlayer.GetID());
+                delete pkStatement;
+                return true;
+            }
+        } else {
+            const bool active = GetActiveSession() && GetActiveSession()->GetID() == pkStatement->GetSessionID();
+            pkStatement->SendNotification(nullptr, active && fromPlayer.GetID() == local);
+            if (!active) {
+                Log(pkStatement, "Notification sent; closing local session");
+                AbandonSession(pkStatement->GetSessionID(), fromPlayer.GetID());
+                delete pkStatement;
+                return true;
+            }
+        }
+    }
+    Session::Instance * session = FindOpenSession(pkStatement->GetSessionID());
+    if (!session) {
+        session = new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Manager.cpp", 0x339, 0x33, 0)
+            Session::Instance();
+        session->SetID(pkStatement->GetSessionID());
+        session->SetFromPlayer(from);
+        session->SetToPlayer(to);
+        ms_kOpenSessions.push_back(SessionPtr(session));
+    }
+    if (!GetActiveSession()) SetActiveSession(session->GetID());
+    if (GetActiveSession() == session) {
+        Log(pkStatement, "Processing Immediately");
+        session->Process(pkStatement);
+    } else {
+        Log(pkStatement, "Adding To Queue");
+        session->AddToQueue(pkStatement);
+    }
+    return true;
+}
+
+} // namespace GameCore::Diplomacy
