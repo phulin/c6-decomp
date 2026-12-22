@@ -110,6 +110,7 @@ build reconstruction/XP2.stamp: declarations {quote(src)} | {quote(wrapper)}
     # conflicts with another source in its batch. Preserve the original
     # linkage and leave subsequent batch indices unchanged.
     standalone = {
+        native / "src/GameCore/Map/Instance.cpp",
         native / "src/GameCore/Map/Territory/Instance.cpp",
         native / "src/GameCore/Reporting/Notification/Instance.cpp",
     }
