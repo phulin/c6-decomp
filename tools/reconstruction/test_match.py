@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from match import main, brief_differences, callback_diagnostics, candidate_aliases, identify, mismatch_report, select, summarize, verified_text, verify_short_tail
+from match import main, brief_differences, callback_diagnostics, candidate_aliases, identify, mismatch_report, plan_comparisons, select, summarize, verified_text, verify_short_tail
 from match_catalog import coverage, factory_context, lua_context
 from match_build import ROOT, inline_overlay
 from match_diff import difference
@@ -591,6 +591,27 @@ class MatcherTest(unittest.TestCase):
                     '#include "GameEffects/Factories/EffectFactory.inl"\n')
             self.assertEqual(factory_context(Path(root), text),
                              '#include "GameEffects/Effects/Example.cpp"\n' + text)
+
+    def test_all_builds_common_sections_together_at_first_local_dependency(self):
+        args = SimpleNamespace(all=True, object=None, calibrate=False)
+        rows = [dict(rva=hex(a), linkage="method") for a in (1, 2, 3)]
+        groups = {"a": rows, "b": rows, "c": rows}
+        compiled = {src: SimpleNamespace() for src in groups}
+        seen = []
+
+        def check(image, original, obj, candidate, aliases):
+            seen.append((obj, candidate))
+            obj.needs_common_text = candidate == 2 and obj is not compiled["c"]
+            return SimpleNamespace(candidate=b"x", original=b"x", status="exact")
+
+        with patch("match.build", return_value={"batch": True}) as build, \
+             patch("match.identify", side_effect=lambda image, obj, rva, linkage: (rva, rva)), \
+             patch("match.compare", side_effect=check):
+            ready, paths = plan_comparisons(args, groups, compiled, self.image, {}, "O1")
+        build.assert_called_once_with(args, ["a", "b"], ["O1"], common_text=True)
+        self.assertEqual(paths, {"batch": True})
+        self.assertEqual(set(ready), {("a", 1), ("b", 1), ("c", 1), ("c", 2), ("c", 3)})
+        self.assertEqual([addr for _, addr in seen], [1, 2, 1, 2, 1, 2, 3])
 
     def test_catalog_counts_unique_addresses_and_preserves_registered_failures(self):
         registered = [dict(rva="0x2000", status="different"), dict(rva="0x3000", status="exact")]
