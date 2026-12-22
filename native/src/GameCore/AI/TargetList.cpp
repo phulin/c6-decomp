@@ -1,3 +1,4 @@
+#include "GameCore/Player/ComponentID.inl"
 #include "Types/Vector.inl"
 #include "GameCore/AI/TargetList.hpp"
 #include "AutoVariableString.hpp"
