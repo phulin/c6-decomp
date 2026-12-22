@@ -70,6 +70,7 @@ public:
     _Hash(const typename Traits::key_compare& compare, const typename Traits::allocator_type& alloc);
     iterator find(const key_type& key);
     const_iterator find(const key_type& key) const;
+    const_iterator begin() const;
     const_iterator end() const;
     void clear() noexcept;
     size_type size() const;
