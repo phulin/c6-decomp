@@ -553,26 +553,25 @@ void Builder::SetNWOfCliff(Map::Plot::Instance * pkPlot, bool bNewValue) {
 }
 
 
-namespace {
-
-bool ContainsIndex(int iIndex, const PlotIndexArray& aPlots) {
+// Linux XP2 RVA 0x2d19650
+static bool ContainsIndex(int iIndex, const PlotIndexArray& aPlots) {
     for (auto it = aPlots.begin(), end = aPlots.end(); it != end; ++it)
         if (*it == iIndex) return true;
     return false;
 }
 
-void HasAdjacentLake(const Map::Instance* pkMap, const PlotIndexArray& aPlots) {
+// Linux XP2 RVA 0x2d195a0
+static bool HasAdjacentLake(const Map::Instance* pkMap, const PlotIndexArray& aPlots) {
     for (auto it = aPlots.begin(), end = aPlots.end(); it != end; ++it) {
         const PlotCoord location = pkMap->GetPlotXY(*it);
         for (int iDirection = 0; iDirection < 6; ++iDirection) {
             const auto* pkAdjacentPlot = pkMap->GetAdjacentPlot(location, DirectionTypes{iDirection});
             if (pkAdjacentPlot && !ContainsIndex(pkAdjacentPlot->GetIndex(), aPlots) && pkAdjacentPlot->IsLake())
-                return;
+                return true;
         }
     }
+    return false;
 }
-
-} // namespace
 
 // Linux XP2 RVA 0x2d16800
 const Map::Plot::Instance* Builder::GetInlandCorner(const Map::Plot::Instance* pkPlot) {
