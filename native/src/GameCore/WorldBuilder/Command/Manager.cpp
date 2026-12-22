@@ -1,4 +1,13 @@
-#include "GameCore/WorldBuilder/Command/Manager.hpp"
+#include "GameCore/WorldBuilder/Command/Manager.inl"
+#include "GameCore/WorldBuilder/Map/CommandEditCliff.hpp"
+#include "GameCore/WorldBuilder/Map/CommandEditRiver.hpp"
+#include "GameCore/WorldBuilder/Map/CommandSetFeature.hpp"
+#include "GameCore/WorldBuilder/Map/CommandSetImprovement.hpp"
+#include "GameCore/WorldBuilder/Map/CommandSetResource.hpp"
+#include "GameCore/WorldBuilder/Map/CommandSetRevealed.hpp"
+#include "GameCore/WorldBuilder/Map/CommandSetRoute.hpp"
+#include "GameCore/WorldBuilder/Map/CommandSetTerrain.hpp"
+#include "GameCore/WorldBuilder/Player/CommandSetStartPos.hpp"
 #include "GameCore/WorldBuilder/ChangedObjectEntry.hpp"
 #include "GameCore/WorldBuilder/Command/BlockCommand.hpp"
 #include "GameCore/WorldBuilder/Command/Instance.hpp"
@@ -41,12 +50,10 @@ void Manager::ClearUndo() {
 // Linux XP2 RVA 0x2d5d090
 void Manager::Add(GameCore::WorldBuilder::Command::InstancePtr pkInstance) {
     ClearRedo();
-    if (!m_kUndoList.empty() && m_kUndoList.front()->GetType() == 0x16244647u) {
-        auto* block = static_cast<BlockCommand*>(m_kUndoList.front().get());
-        if (!block->IsClosed()) {
-            block->Add(pkInstance);
-            return;
-        }
+    if (m_kUndoList.size() && m_kUndoList.front()->GetType() == 0x16244647u &&
+        !static_cast<BlockCommand*>(m_kUndoList.front().get())->IsClosed()) {
+        static_cast<BlockCommand*>(m_kUndoList.front().get())->Add(pkInstance);
+        return;
     }
     m_kUndoList.push_front(pkInstance);
 }
@@ -60,5 +67,28 @@ bool Manager::CanUndo() {
 bool Manager::CanRedo() {
     return m_kRedoList.size() != 0;
 }
+
+template bool Manager::Do<Map::CommandSetTerrain>(
+    TerrainTypes&, ContinentTypes&, GameCore::Map::Plot::Instance*&);
+template bool Manager::Do<Map::CommandSetTerrain>(
+    TerrainTypes&&, ContinentTypes&, GameCore::Map::Plot::Instance*&);
+template bool Manager::Do<Map::CommandSetFeature>(
+    FeatureTypes&, DirectionTypes&, GameCore::Map::Plot::Instance*&);
+template bool Manager::Do<Map::CommandSetImprovement>(
+    ImprovementTypes&, PlayerTypes&, GameCore::Map::Plot::Instance*&);
+template bool Manager::Do<Map::CommandSetResource>(
+    ResourceTypes&, int&, GameCore::Map::Plot::Instance*&);
+template bool Manager::Do<Map::CommandSetRoute>(
+    RouteTypes&, bool&, GameCore::Map::Plot::Instance*&);
+template bool Manager::Do<Map::CommandEditRiver>(
+    bool&, DirectionTypes&, GameCore::Map::Plot::Instance*&);
+template bool Manager::Do<Map::CommandEditCliff>(
+    bool&, DirectionTypes&, GameCore::Map::Plot::Instance*&);
+template bool Manager::Do<Map::CommandSetRevealed>(
+    bool&, PlayerTypes&, const PlotCoord&);
+template bool Manager::Do<Map::CommandSetRevealed>(
+    bool&, PlayerTypes&, PlotCoord&&);
+template bool Manager::Do<Player::CommandSetStartPos>(
+    const PlotCoord&, GameCore::Map::StartPosInfo&&);
 
 } // namespace GameCore::WorldBuilder::Command
