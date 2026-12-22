@@ -1961,7 +1961,8 @@ int Culture::GetTourismAt(int iPlotIndex, Localization::String * pkDetailsString
                     szTourismInfoString << pkCity->GetCulture().GetEnhancedTourismModifier();
                     szTourismInfoString << pkMinEraInfo->GetName();
 
-                    ::String::Basic szCivList;
+                    ::String::Basic szCivList(
+                        Localization::Lookup("LOC_TOURISM_LENS_NO_CIVS_ELIGIBLE").toUTF8());
                     bool bFirst = true;
                     const auto & aliveMajors = GameCore::Player::Manager::GetInstance().GetAliveMajors();
                     for (GameCore::Player::Instance * const & majorCiv : aliveMajors) {
@@ -1984,12 +1985,6 @@ int Culture::GetTourismAt(int iPlotIndex, Localization::String * pkDetailsString
                         Localization::String szDescription = Localization::Lookup(pszDescription);
                         const char * szUtf8 = szDescription.toUTF8();
                         szCivList += szUtf8;
-                    }
-                    if (bFirst) {
-                        Localization::String szNoCivs =
-                            Localization::Lookup("LOC_TOURISM_LENS_NO_CIVS_ELIGIBLE");
-                        const char * szUtf8 = szNoCivs.toUTF8();
-                        szCivList = szUtf8;
                     }
                     szTourismInfoString << szCivList.c_str();
                 }
