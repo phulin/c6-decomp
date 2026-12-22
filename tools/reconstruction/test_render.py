@@ -67,6 +67,12 @@ class RenderTest(unittest.TestCase):
         infer_access([command], self.problems)
         self.assertEqual(command["members"][0]["access"], "public")
 
+    def test_player_manager_initializes_players_and_adds_components(self):
+        for owner in ("IInstance", "Instance"):
+            body = self.draw(record(f"GameCore::Player::{owner}"))
+            self.assertIn("friend class Manager;", body)
+            self.assertNotIn("friend class Manager;", self.draw(record(f"Other::{owner}")))
+
     def test_manager_access_to_registration_slot(self):
         for owner in ("City::Commands", "City::Operations", "Unit::Commands"):
             body = self.draw(record(f"GameCore::{owner}::BaseHandler"))
