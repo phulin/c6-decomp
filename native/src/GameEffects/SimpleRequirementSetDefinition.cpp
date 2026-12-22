@@ -19,3 +19,7 @@ const GameEffects::RequirementSetId & GameEffects::SimpleRequirementSetDefinitio
 
 // Linux XP2 RVA 0x233b930
 const std::vector<std::basic_string<char>, GameEffects::Memory::Allocator<std::basic_string<char> > > & GameEffects::SimpleRequirementSetDefinition::GetRequirements() const { return m_Requirements; }
+
+// Linux XP2 RVA 0x2430cd0
+// Linux XP2 RVA 0x2430d00
+GameEffects::SimpleRequirementSetDefinition::~SimpleRequirementSetDefinition() = default;

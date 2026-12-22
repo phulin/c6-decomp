@@ -23,4 +23,8 @@ bool IInstance::Read(::Serialization::IStream &, uint) { return true; }
 // Linux XP2 RVA 0x2a426f0
 bool IInstance::Write(::Serialization::OStream &) const { return true; }
 
+// Linux XP2 RVA 0x2a42680
+// Linux XP2 RVA 0x2a42690
+IInstance::~IInstance() = default;
+
 } // namespace GameCore::Map::Component

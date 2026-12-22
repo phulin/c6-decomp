@@ -197,4 +197,8 @@ bool PlotYields::operator==(const IModifierObject& rhs) const {
     return ModifierObject::GetInstanceId() == rhs.GetInstanceId();
 }
 
+// Linux XP2 RVA 0x2438c80
+// Linux XP2 RVA 0x2438d00
+PlotYields::~PlotYields() = default;
+
 } // namespace GameEffects::Objects

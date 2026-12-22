@@ -71,3 +71,7 @@ bool GameEffects::SimpleRequirementDefinition::IsReverse() const { return m_Reve
 
 // Linux XP2 RVA 0x233b710
 bool GameEffects::SimpleRequirementDefinition::IsTriggered() const { return m_Triggered; }
+
+// Linux XP2 RVA 0x2430c80
+// Linux XP2 RVA 0x2430cb0
+GameEffects::SimpleRequirementDefinition::~SimpleRequirementDefinition() = default;

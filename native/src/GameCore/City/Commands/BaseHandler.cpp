@@ -60,4 +60,8 @@ void BaseHandler::Start(GameCore::City::Instance* city, District::Instance* dist
     Reporting::Event::Send(event, cityID, districtID, static_cast<int>(GetHash()), 0);
 }
 
+// Linux XP2 RVA 0x2705d00
+// Linux XP2 RVA 0x2819470
+BaseHandler::~BaseHandler() = default;
+
 } // namespace GameCore::City::Commands

@@ -73,4 +73,8 @@ void BaseHandler::Start(GameCore::Unit::Instance* unit, const Command&) {
     Reporting::Event::Send(event, unit->GetComponentID(), 0, 0);
 }
 
+// Linux XP2 RVA 0x2d7d1c0
+// Linux XP2 RVA 0x2d7e940
+BaseHandler::~BaseHandler() = default;
+
 } // namespace GameCore::Unit::Commands
