@@ -34,6 +34,8 @@ def infer_access(records, problems):
              "Serialization::operator<< 0x2825230, Serialization::operator>> 0x28252e0"),
             ("GameCore::Game::Eras::PlayerScores",
              "Serialization::operator<< 0x2993570, Serialization::operator>> 0x29936b0"),
+            ("GameCore::Map::Player::Visibility::Instance::Layer",
+             "Visibility::operator<< 0x2bba950, Visibility::operator>> 0x2bba9c0"),
             ("GameCore::Game::Eras::PlayerChoices",
              "Serialization::operator<< 0x2993ae0, Serialization::operator>> 0x2993b40"),
             ("GameCore::Game::Eras::PlayerThresholds",
