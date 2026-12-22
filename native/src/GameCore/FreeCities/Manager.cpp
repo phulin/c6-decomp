@@ -1,4 +1,5 @@
 #include "GameCore/ParentPtr.inl"
+#include "Platform/Memory.hpp"
 #include "FAutoVariableAccess.inl"
 #include "FAutoVariableConstructor.inl"
 #include "FAutoVariableDestructor.inl"
