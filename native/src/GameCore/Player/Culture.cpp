@@ -1,5 +1,6 @@
 #include "FAutoVariableAccess.inl"
 #include "FAutoVariableArithmetic.inl"
+#include "ASL/StdLib/Sort.inl"
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/ParentPtr.inl"
 
@@ -24,6 +25,9 @@ GameCore::Player::Instance & Culture::EditPlayer() {
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Types/Functions.hpp"
 #include "GameCore/Game/Culture.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameCore/Game/NationalParks.hpp"
 #include "GameAttribute.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/AI/ValueManager.hpp"
@@ -36,6 +40,10 @@ GameCore::Player::Instance & Culture::EditPlayer() {
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/IProperties.hpp"
 #include "GameCore/Definition/Improvement_Tourism.hpp"
+#include "GameCore/Definition/ObsoletePolicy.hpp"
+#include "GameCore/Definition/GreatPersonClass.hpp"
+#include "GameCore/Definition/GreatWorkObjectType.hpp"
+#include "GameCore/Definition/GovernmentTier.hpp"
 #include "GameCore/Definition/Policy.hpp"
 #include "GameCore/Definition/StartingCivic.hpp"
 #include "GameCore/Definition/Unit.hpp"
@@ -46,14 +54,29 @@ GameCore::Player::Instance & Culture::EditPlayer() {
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/GovernmentSlot.hpp"
 #include "GameCore/Player/GovernmentSlotReplacement.hpp"
+#include "GameCore/Player/PreviousGovernmentPolicySort.hpp"
 #include "GameCore/Player/GovernmentTypeSlotModifier.hpp"
 #include "GameCore/Player/Influence.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Processor.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/Stats.hpp"
+#include "GameCore/Player/Religion.hpp"
+#include "GameCore/Rules/Era/Functions.hpp"
+#include "GameCore/Rules/Era/Instance.hpp"
+#include "GameCore/Player/ComponentID.inl"
+#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/City/Buildings.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Reporting/Notification/Functions.hpp"
+#include "GameCore/Reporting/Notification/Type.hpp"
 #include "GameCore/Unit/RockBand.hpp"
 #include "GameCore/Utilities/Queue.hpp"
 #include "Localization/String.hpp"
 #include "GameCore/Definition/Civic.hpp"
+#include "GameCore/Definition/Civic_XP2.hpp"
 #include "GameCore/Definition/Government.hpp"
 #include "GameCore/Definition/GovernmentSlot.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
@@ -1137,6 +1160,638 @@ bool Culture::HasCivicsFor(DistrictTypes type) const {
         allowed = found == civics.end() || HasCivic(CivicTypes((*found)->GetCollectionIndex()));
     }
     return allowed;
+}
+
+// Linux XP2 RVA 0x2a75230
+void Culture::SetCivicCompletedThisTurn(bool bNewValue) {
+    m_bCivicCompletedThisTurn = bNewValue;
+    GameCore::Reporting::Event::Send(
+        GameCore::Reporting::Event::Type(0xa981150u), static_cast<int>(m_pPlayer->GetID()));
+}
+
+// Linux XP2 RVA 0x2a73ba0
+void Culture::SetCultureRateChange(GameCore::FixedPoint xNewValue) {
+    if (m_xCultureRateChange.get() != xNewValue) {
+        m_xCultureRateChange = xNewValue;
+        GameCore::Reporting::Event::Send(
+            GameCore::Reporting::Event::Type(0x8aba2360u), static_cast<int>(GetPlayer().GetID()));
+    }
+}
+
+// Linux XP2 RVA 0x2a76360
+void Culture::SetPolicyBanned(GameCore::PolicyTypes ePolicy, bool bBanned) {
+    if (m_abPolicyBanned.get().size() <= static_cast<unsigned int>(ePolicy)) return;
+    m_abPolicyBanned.edit()[static_cast<size_t>(ePolicy)] = bBanned;
+    if (!bBanned || !IsPolicyActive(ePolicy)) return;
+    for (int i = 0; i < static_cast<int>(m_aActivePolicies.get().size()); ++i) {
+        if (m_aActivePolicies.get()[static_cast<size_t>(i)].m_ePolicyType == ePolicy) {
+            ClearPolicySlot(i);
+            SetPolicyChangeMade(false);
+            return;
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2a77e50
+void Culture::SetNumFreeCivicBoostOnNewEra(int numBoosts, bool applyImmediately) {
+    m_iNumRandomCivicBoostsOnNewEra = m_iNumRandomCivicBoostsOnNewEra.get() + numBoosts;
+    if (applyImmediately) {
+        if (m_pPlayer->GetEra() != GameCore::EraTypes(-1)) {
+            if (numBoosts > 0) {
+                GrantRandomBoostsByEra(numBoosts, m_pPlayer->GetEra(), m_pPlayer->GetEra());
+            }
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2a73080
+int Culture::GetTouristsTo() const {
+    int total = 0;
+    for (const auto& player : GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
+        if (player->GetID() != GetPlayer().GetID()
+            && GetPlayer().GetDiplomacy().HasMet(player->GetID())) {
+            total += GetTouristsFrom(player->GetID());
+        }
+    }
+    return total;
+}
+
+// Linux XP2 RVA 0x2a77240
+int Culture::GetTotalTouristsFromMyCiv() const {
+    int total = 0;
+    for (const auto& player : GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
+        if (player->GetID() != GetPlayer().GetID()
+            && GetPlayer().GetDiplomacy().HasMet(player->GetID())) {
+            total += player->GetCulture().ComputeTouristsFrom(&GetPlayer());
+        }
+    }
+    return total;
+}
+
+// Linux XP2 RVA 0x2a79b40
+bool Culture::IsEverAutoThemable(GameCore::BuildingTypes eBuilding) const {
+    if (eBuilding == GameCore::BuildingTypes(-1)) return false;
+    const auto* building = GameCore::Definitions::GetBuildingDefinitions().Find(
+        static_cast<unsigned int>(eBuilding));
+    const int requiredSlots = building->IsIsWonder()
+        ? GetAutoThemedWondersWithXSlots() : GetAutoThemedBuildingsWithXSlots();
+    auto it = GetPlayer().GetCities().Begin();
+    while (it != GetPlayer().GetCities().End()) {
+        if (it->GetBuildings().GetNumGreatWorkSlots(
+                static_cast<GameCore::BuildingTypes>(building->GetCollectionIndex())) >= requiredSlots) {
+            return true;
+        }
+        ++it;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2a7c7b0
+int Culture::GetTourismIntoFavorCalculated() const {
+    const auto& tourismIntoFavor = m_aTourismIntoFavor.get();
+    if (tourismIntoFavor.size() == 0) return 0;
+    GameCore::FixedPoint tourism = GetPlayer().GetStats().GetTourism();
+    for (const auto& conversion : tourismIntoFavor) {
+        tourism = tourism * GameCore::FixedPoint(conversion.m_iFavor)
+            / GameCore::FixedPoint(conversion.m_iTourism);
+    }
+    return tourism.Floor();
+}
+
+// Linux XP2 RVA 0x2a7cb20
+int Culture::CalcFavorPerTurnFromCurrentBuildings() const {
+    int favor = 0;
+    for (const auto* building : GameCore::Definitions::GetBuildingDefinitions()) {
+        const auto buildingType = static_cast<GameCore::BuildingTypes>(building->GetCollectionIndex());
+        const int buildingFavor = GetFavorPerTurnFromBuilding(buildingType);
+        if (buildingFavor <= 0) continue;
+        const auto& cities = GetPlayer().GetCities().GetList();
+        auto city = cities.begin();
+        const auto cityEnd = cities.end();
+        while (city != cityEnd) {
+            const auto& cityInstance = *city;
+            if (cityInstance.GetBuildings().HasBuilding(buildingType)
+                && !cityInstance.GetBuildings().IsPillaged(buildingType)) {
+                favor += buildingFavor;
+            }
+            ++city;
+        }
+    }
+    return favor;
+}
+
+// Linux XP2 RVA 0x2a77ee0
+bool Culture::MoreCivics() const {
+    const auto& gameCulture = GameCore::Game::Culture::Get();
+    const auto hasMoreCivics = [this](GameCore::CivicTypes eCivic) {
+        const auto& civics = GameCore::Definitions::GetCivicDefinitions();
+        const auto* civic = civics.Find(static_cast<unsigned int>(eCivic));
+        return civic && (civic->IsRepeatable() || !HasCivic(eCivic));
+    };
+    return std::any_of(gameCulture.begin(), gameCulture.end(), hasMoreCivics);
+}
+
+// Linux XP2 RVA 0x2a773d0
+bool Culture::IsCivicRevealed(GameCore::CivicTypes eCivic) const {
+    const auto& civics = GameCore::Definitions::GetCivicDefinitions();
+    const auto* civic = civics.Find(static_cast<unsigned int>(eCivic));
+    if (!civic) return false;
+    const auto& civicsXP2 = GameCore::Definitions::GetCivic_XP2Definitions();
+    const auto* civicXP2 = civicsXP2.Find(civic->GetCivicTypeHash());
+    if (!civicXP2 || !civicXP2->IsHiddenUntilPrereqComplete()
+        || HasCivic(eCivic) || HasBoostBeenTriggered(eCivic)) {
+        return true;
+    }
+    const auto& gameCulture = GameCore::Game::Culture::Get();
+    if (!gameCulture.HasCivic(eCivic)) return false;
+    const auto& prerequisites = gameCulture.GetCivicPrerequisites(eCivic);
+    if (prerequisites.empty()) return true;
+    for (const auto prerequisite : prerequisites) {
+        if (HasCivic(prerequisite)) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2a77300
+bool Culture::CanProgress(GameCore::CivicTypes eCivic) const {
+    if (eCivic == GameCore::CivicTypes(-1)) return false;
+    const auto* civic = GameCore::Definitions::GetCivicDefinitions().At(
+        static_cast<unsigned int>(eCivic));
+    if (!civic) return false;
+    const auto& gameCulture = GameCore::Game::Culture::Get();
+    if (!gameCulture.HasCivic(eCivic) || !IsCivicRevealed(eCivic)) return false;
+    if (HasCivic(eCivic) && !civic->IsRepeatable()) return false;
+    const auto& prerequisites = gameCulture.GetCivicPrerequisites(eCivic);
+    auto prerequisite = prerequisites.begin();
+    const auto end = prerequisites.end();
+    bool canProgress = true;
+    for (; prerequisite != end; ++prerequisite) {
+        if (!HasCivic(*prerequisite)) {
+            canProgress = false;
+            break;
+        }
+    }
+    return canProgress;
+}
+
+// Linux XP2 RVA 0x2a734c0
+void Culture::CheckGovernmentNotifications() {
+    GameCore::Reporting::Notification::Send(
+        GetPlayer().GetID(), GameCore::Reporting::Notification::Type(0xb6bfb191u));
+    GameCore::Reporting::Notification::Send(
+        GetPlayer().GetID(), GameCore::Reporting::Notification::Type(0x6331a2b6u));
+}
+
+// Linux XP2 RVA 0x2a73570
+bool Culture::IsPolicyObsolete(GameCore::PolicyTypes ePolicy) const {
+    const auto& obsoletePolicies = GameCore::Definitions::GetObsoletePolicyDefinitions();
+    (void)GameCore::Definitions::GetPolicyDefinitions().At(static_cast<unsigned int>(ePolicy));
+    auto obsoletePolicy = obsoletePolicies.begin();
+    const auto obsoletePolicyEnd = obsoletePolicies.end();
+    for (; obsoletePolicy != obsoletePolicyEnd; ++obsoletePolicy) {
+        if ((*obsoletePolicy)->GetPolicyReference()->GetCollectionIndex()
+            != static_cast<unsigned int>(ePolicy)) {
+            continue;
+        }
+        if ((*obsoletePolicy)->GetObsoletePolicy()) {
+            const auto* obsoletePolicyReference = (*obsoletePolicy)->GetObsoletePolicyReference();
+            if (*obsoletePolicy != nullptr
+                && IsPolicyUnlocked(static_cast<GameCore::PolicyTypes>(
+                    obsoletePolicyReference->GetCollectionIndex()))) {
+                return true;
+            }
+        }
+        if ((*obsoletePolicy)->GetRequiresAvailableGreatPersonClass()) {
+            const auto classIndex = (*obsoletePolicy)->GetRequiresAvailableGreatPersonClassReference()->GetCollectionIndex();
+            GameCore::Context::Globals::EditGame();
+            if (GameCore::Game::GreatPeople::Get().CanEverEarnClass(
+                    GetPlayer().GetID(), static_cast<GameCore::GreatPersonClassTypes>(classIndex), false, nullptr) == false) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2a71d60
+void Culture::Initialize(GameCore::Player::Instance * pPlayer) {
+    m_pPlayer = pPlayer;
+    if (pPlayer->IsParticipant()) {
+        GameCore::Player::ComponentID id(GetPlayer().GetID(), 0,
+            GameCore::Player::ComponentID::PLAYER_CULTURE);
+        m_syncArchive.SetID(id.GetBits());
+    } else {
+        m_syncArchive.SetID(0xffffffffu);
+    }
+    Reset();
+}
+
+// Linux XP2 RVA 0x2a73d90
+int Culture::EstimateTurnsTo(GameCore::CivicTypes eCivic) const {
+    const auto& kCivicDefs = GameCore::Definitions::GetCivicDefinitions();
+    const auto& kGameCulture = GameCore::Game::Culture::Get();
+    int totalTurns = 0;
+    if (eCivic != GameCore::CivicTypes(-1) && !HasCivic(eCivic)
+        && kCivicDefs.At(static_cast<unsigned int>(eCivic)) && kGameCulture.HasCivic(eCivic)) {
+        for (const auto ePrereqCivic : kGameCulture.GetCivicPrerequisites(eCivic)) {
+            totalTurns += EstimateTurnsTo(ePrereqCivic);
+        }
+        int turnsLeft = GetTurnsLeft(eCivic);
+        if (turnsLeft < 0) turnsLeft = GetCultureCost(eCivic) * 10;
+        totalTurns += turnsLeft;
+    }
+    return totalTurns;
+}
+
+// Linux XP2 RVA 0x2a74500
+GameCore::Player::GovernmentSlot Culture::GetAppropriatePreviousGovernmentPolicy(
+        GameCore::GovernmentSlotTypes eDesiredGovSlotType) {
+    GameCore::Player::GovernmentSlot kSlot;
+    kSlot.m_eSlotType = eDesiredGovSlotType;
+    kSlot.m_ePolicyType = GameCore::PolicyTypes(-1);
+    for (int iSlot = 0; iSlot < static_cast<int>(m_aPreviousGovernmentPolicies.get().size()); ++iSlot) {
+        GameCore::Player::GovernmentSlot& govSlot = m_aPreviousGovernmentPolicies.edit()[iSlot];
+        if (govSlot.m_eSlotType != eDesiredGovSlotType || govSlot.m_ePolicyType == GameCore::PolicyTypes(-1)) continue;
+        const auto* policy = GameCore::Definitions::GetPolicyDefinitions().At(
+            static_cast<unsigned int>(govSlot.m_ePolicyType));
+        if (!policy) continue;
+        kSlot.m_ePolicyType = govSlot.m_ePolicyType;
+        m_abPolicyIsInPlace.edit()[static_cast<int>(govSlot.m_ePolicyType)] = true;
+        govSlot.m_eSlotType = GameCore::GovernmentSlotTypes(-1);
+        govSlot.m_ePolicyType = GameCore::PolicyTypes(-1);
+        break;
+    }
+    return kSlot;
+}
+
+// Linux XP2 RVA 0x2a745e0
+void Culture::StorePreviousGovernmentPolicies() {
+    if (m_aActivePolicies.edit().size() != 0) {
+        m_aPreviousGovernmentPolicies.edit().clear();
+    }
+    const auto& activePolicies = m_aActivePolicies.get();
+    auto activePolicy = activePolicies.begin();
+    const auto activePolicyEnd = activePolicies.end();
+    for (; activePolicy != activePolicyEnd; ++activePolicy) {
+        m_aPreviousGovernmentPolicies.edit().push_back(*activePolicy);
+    }
+    ASL::StdLib::Sort::sort(m_aPreviousGovernmentPolicies.edit().begin(),
+        m_aPreviousGovernmentPolicies.edit().end(),
+        GameCore::Player::PreviousGovernmentPolicySort());
+}
+
+// Linux XP2 RVA 0x2a746a0
+void Culture::ClearPolicies(GameCore::GovernmentSlotTypes eSlotType) {
+    auto* pGame = GameCore::Context::Globals::GetGame();
+    const auto& activePolicies = m_aActivePolicies.get();
+    if (eSlotType != GameCore::GovernmentSlotTypes(-1)) {
+        for (int iSlot = 0; iSlot < static_cast<int>(activePolicies.size()); ++iSlot) {
+            if (activePolicies[static_cast<size_t>(iSlot)].m_eSlotType != eSlotType) continue;
+            const auto ePolicy = activePolicies[static_cast<size_t>(iSlot)].m_ePolicyType;
+            SetPolicyActive(ePolicy, false);
+            pGame->GetSignals().OnPolicyRetracted.Dispatch(m_pPlayer.edit(), ePolicy);
+            GameCore::Reporting::Event::Send(
+                GameCore::Reporting::Event::Type(0x44855c91u), static_cast<int>(GetPlayer().GetID()),
+                static_cast<int>(ePolicy));
+            m_aActivePolicies.edit()[static_cast<size_t>(iSlot)].m_ePolicyType = GameCore::PolicyTypes(-1);
+        }
+    } else {
+        for (const auto& slot : activePolicies) {
+            const auto ePolicy = slot.m_ePolicyType;
+            if (ePolicy == GameCore::PolicyTypes(-1)) continue;
+            SetPolicyActive(ePolicy, false);
+            pGame->GetSignals().OnPolicyRetracted.Dispatch(m_pPlayer.edit(), ePolicy);
+            GameCore::Reporting::Event::Send(
+                GameCore::Reporting::Event::Type(0x44855c91u), static_cast<int>(GetPlayer().GetID()),
+                static_cast<int>(ePolicy));
+        }
+        m_aActivePolicies.edit().clear();
+    }
+}
+
+// Linux XP2 RVA 0x2a757f0
+void Culture::SetGovernmentTypeSlotModifier(GameCore::GovernmentTypes eGovernmentType,
+        GameCore::GovernmentSlotTypes eSlotType, bool bAddSlot) {
+    bool bNewEntry = true;
+    auto modifier = m_aGovernmentTypeModifiedSlots.edit().begin();
+    for (; modifier != m_aGovernmentTypeModifiedSlots.edit().end(); ++modifier) {
+        if (modifier->m_eGovernmentType != eGovernmentType || modifier->m_eSlotType != eSlotType) continue;
+        modifier->m_iDelta += static_cast<int>(bAddSlot) * 2 - 1;
+        bNewEntry = false;
+        break;
+    }
+    if (bNewEntry) {
+        GovernmentTypeSlotModifier kEntry;
+        kEntry.m_eGovernmentType = eGovernmentType;
+        kEntry.m_eSlotType = eSlotType;
+        kEntry.m_iDelta = static_cast<int>(bAddSlot) * 2 - 1;
+        m_aGovernmentTypeModifiedSlots.edit().push_back(kEntry);
+    }
+    if (GetCurrentGovernment() == eGovernmentType) {
+        StorePreviousGovernmentPolicies();
+        ClearPolicies(GameCore::GovernmentSlotTypes(-1));
+        BuildSlots(m_eCurrentGovernment.get());
+        SetPolicyChangeMade(false);
+        SetCivicCompletedThisTurn(true);
+    }
+}
+
+// Linux XP2 RVA 0x2a758f0
+void Culture::RemoveGovernmentTypeSlotModifier(GameCore::GovernmentTypes eGovernmentType,
+        GameCore::GovernmentSlotTypes eSlotType, bool bAddSlot) {
+    auto modifier = m_aGovernmentTypeModifiedSlots.edit().begin();
+    for (; modifier != m_aGovernmentTypeModifiedSlots.edit().end(); ++modifier) {
+        if (modifier->m_eGovernmentType != eGovernmentType || modifier->m_eSlotType != eSlotType) continue;
+        modifier->m_iDelta += static_cast<int>(!bAddSlot) * 2 - 1;
+        break;
+    }
+    if (GetCurrentGovernment() == eGovernmentType) {
+        StorePreviousGovernmentPolicies();
+        ClearPolicies(GameCore::GovernmentSlotTypes(-1));
+        BuildSlots(m_eCurrentGovernment.get());
+        SetPolicyChangeMade(false);
+        SetCivicCompletedThisTurn(true);
+    }
+}
+
+// Linux XP2 RVA 0x2a75fa0
+bool Culture::CanSlotPolicy(GameCore::PolicyTypes ePolicy, int iSlotIndex) const {
+    const auto policyIndex = GameCore::Types::GetIndex(ePolicy);
+    const auto* policy = GameCore::Definitions::GetPolicyDefinitions().At(
+        static_cast<unsigned int>(policyIndex));
+    const auto ePolicyIndex = static_cast<GameCore::PolicyTypes>(policyIndex);
+    if (!policy || IsPolicyBanned(ePolicyIndex) || IsPolicyActive(ePolicyIndex)
+        || !CanPolicyBeSlotted(ePolicyIndex, GetCurrentGovernment())) {
+        return false;
+    }
+    const auto& governmentSlotDefinitions = GameCore::Definitions::GetGovernmentSlotDefinitions();
+    const auto* governmentSlot = governmentSlotDefinitions.At(static_cast<unsigned int>(
+        m_aActivePolicies.get()[static_cast<size_t>(iSlotIndex)].m_eSlotType));
+    if (!governmentSlot) return false;
+    const auto slotType = m_aActivePolicies.get()[static_cast<size_t>(iSlotIndex)].m_eSlotType;
+    bool canSlot = true;
+    if (static_cast<unsigned int>(slotType)
+        != policy->GetSlotReference()->GetCollectionIndex()) {
+        canSlot = governmentSlot->IsAllowsAnyPolicy();
+    }
+    return canSlot;
+}
+
+// Linux XP2 RVA 0x2a792e0
+int Culture::ComputeTurnsUntilDominant(GameCore::PlayerTypes ePlayer) {
+    auto& otherPlayer = GameCore::Context::Globals::GetPlayer(ePlayer);
+    const int iLastTurnStaycationers = otherPlayer.GetCulture().GetLastTurnStaycationers();
+    const int iStaycationers = otherPlayer.GetCulture().GetStaycationers();
+    const int iLastTurnTouristsTo = GetLastTurnTouristsTo();
+    const int iTouristsTo = GetTouristsTo();
+    int iTourismRate = iLastTurnStaycationers - iStaycationers;
+    iTourismRate += iTouristsTo - iLastTurnTouristsTo;
+    if (iLastTurnTouristsTo <= 0 || iTourismRate <= 0) return -1;
+    return (iStaycationers + 1 - iTouristsTo) / iTourismRate + 1;
+}
+
+// Linux XP2 RVA 0x2a79360
+int Culture::GetTurnsUntilVictory() const {
+    const auto ePlayer = GetPlayer().GetID();
+    const auto eTeam = GetPlayer().GetTeam();
+    const auto& aliveMajors = GameCore::Player::Manager::GetInstance().GetAliveMajors();
+    auto player = aliveMajors.begin();
+    const auto playerEnd = aliveMajors.end();
+    int iTurns = -1;
+    for (; player != playerEnd; ++player) {
+        const auto eOtherPlayer = (*player)->GetID();
+        if ((*player)->GetTeam() == eTeam) continue;
+        const int iTurnsUntilDominant = GetTurnsUntilDominant(eOtherPlayer);
+        if (iTurnsUntilDominant == -1) return -1;
+        if (iTurnsUntilDominant >= iTurns) iTurns = iTurnsUntilDominant;
+    }
+    return iTurns;
+}
+
+// Linux XP2 RVA 0x2a79610
+void Culture::OnBuildingConstructed(GameCore::City::Instance * pCity,
+        GameCore::BuildingTypes eBuilding, int, bool bOriginalConstruction) {
+    const auto eOwner = pCity->GetOwner();
+    if (eOwner != m_pPlayer->GetID() || !bOriginalConstruction) return;
+    const int iFreeBoosts = GetFreeCivicBoostWonderEra();
+    if (iFreeBoosts <= 0) return;
+    const auto* pBuilding = GameCore::Definitions::GetBuildingDefinitions().Find(
+        static_cast<unsigned int>(eBuilding));
+    if (!pBuilding || !pBuilding->IsIsWonder()) return;
+    const auto eEra = GameCore::Rules::Era::Get().GetEraOfPrereqs(eBuilding);
+    if (eEra == GameCore::EraTypes(-1)) return;
+    GrantRandomBoostsByEra(iFreeBoosts, eEra, eEra);
+}
+
+// Linux XP2 RVA 0x2a796c0
+void Culture::OnPlayerCreatesBuilding(GameCore::City::Instance * pCity,
+        GameCore::BuildingTypes eBuilding, int, bool) {
+    const auto eOwner = pCity->GetOwner();
+    if (eOwner != m_pPlayer->GetID()) return;
+    const int iPolicy = GetPolicyToUnlock(eBuilding);
+    if (iPolicy == -1) return;
+    const auto ePolicy = static_cast<GameCore::PolicyTypes>(iPolicy);
+    GameCore::Reporting::Event::Send(
+        GameCore::Reporting::Event::Type(0x607bbe26u), static_cast<int>(m_pPlayer->GetID()),
+        static_cast<int>(ePolicy));
+    UnlockPolicy(ePolicy);
+    SetPolicyChangeMade(false);
+    SetCivicCompletedThisTurn(true);
+}
+
+// Linux XP2 RVA 0x2a79760
+void Culture::OnPlayerBuildingDestroyed(GameCore::City::Instance * pCity,
+        GameCore::BuildingTypes eBuilding, int, bool) {
+    const auto eOwner = pCity->GetOwner();
+    if (eOwner != m_pPlayer->GetID()) return;
+    const auto* pBuilding = GameCore::Definitions::GetBuildingDefinitions().At(
+        static_cast<unsigned int>(eBuilding));
+    if (!pBuilding || !pBuilding->IsUnlocksGovernmentPolicy().IsValid()
+        || !pBuilding->IsUnlocksGovernmentPolicy().Get()) {
+        return;
+    }
+    const char* tierRequirement = pBuilding->GetGovernmentTierRequirement();
+    if (!tierRequirement) return;
+    const auto& governmentTiers = GameCore::Definitions::GetGovernmentTierDefinitions();
+    const auto* governmentTier = governmentTiers.Find(GameCore::Utilities::MakeHash(
+        pBuilding->GetGovernmentTierRequirement()));
+    const auto& governments = governmentTier->GetGovernmentsOfTier();
+    auto government = governments.begin();
+    const auto governmentEnd = governments.end();
+    for (; government != governmentEnd; ++government) {
+        if (!*government) continue;
+        if (!(*government)->GetPolicyToUnlockReference()) continue;
+        const auto ePolicy = static_cast<GameCore::PolicyTypes>(
+            (*government)->GetPolicyToUnlockReference()->GetCollectionIndex());
+        if (!HasPolicy(ePolicy)) continue;
+        GameCore::Reporting::Event::Send(
+            GameCore::Reporting::Event::Type(0x20abbc3bu),
+            static_cast<int>(m_pPlayer->GetID()), static_cast<int>(ePolicy));
+        LockPolicy(ePolicy);
+        if (!IsPolicyActive(ePolicy)) continue;
+        auto activePolicy = m_aActivePolicies.get().begin();
+        const auto activePolicyEnd = m_aActivePolicies.get().end();
+        int iSlot = 0;
+        for (; activePolicy != activePolicyEnd; ++activePolicy, ++iSlot) {
+            if (activePolicy->m_ePolicyType != ePolicy) continue;
+            ClearPolicySlot(iSlot);
+            SetPolicyChangeMade(false);
+            break;
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2a72450
+bool Culture::ChangeCulturalProgress(GameCore::CivicTypes eCivic, GameCore::FixedPoint xChange) {
+    bool bCompleted = false;
+    bool bConvertToOverflow = false;
+    const auto civicIndex = GameCore::Types::GetIndex(eCivic);
+    const auto* civic = GameCore::Definitions::GetCivicDefinitions().At(
+        static_cast<unsigned int>(civicIndex));
+    const auto& gameCulture = GameCore::Game::Culture::Get();
+    if (civicIndex != GameCore::CivicTypes(-1) && civic && gameCulture.HasCivic(civicIndex)
+        && (!HasCivic(civicIndex) || civic->IsRepeatable())) {
+        const GameCore::FixedPoint xProgress =
+            m_axCulturalProgress.get()[static_cast<size_t>(civicIndex)] + xChange;
+        const GameCore::FixedPoint xCultureCost(GetCultureCost(civicIndex));
+        bConvertToOverflow = xProgress > xCultureCost;
+        if (bConvertToOverflow) m_xCulturalOverflow = xProgress - xCultureCost;
+        bCompleted = SetCulturalProgress(civicIndex, xProgress);
+        return bCompleted;
+    }
+    m_xCulturalOverflow += xChange;
+    GameCore::Reporting::Event::Send(
+        GameCore::Reporting::Event::Type(0x8aba2360u), static_cast<int>(GetPlayer().GetID()));
+    return false;
+}
+
+// Linux XP2 RVA 0x2a725c0
+void Culture::RecordTourism() {
+    auto& cities = EditPlayer().EditCities();
+    auto city = cities.Begin();
+    while (city != cities.End()) {
+        city->EditCulture().RecordTourism();
+        ++city;
+    }
+    GameCore::Game::NationalParks::Edit().RecordTourismFromParks(m_pPlayer->GetID());
+}
+
+// Linux XP2 RVA 0x2a726a0
+void Culture::ApplyTourism() {
+    GetPlayer().GetReligion().GetReligionTypeCreated();
+    const auto& aliveMajors = GameCore::Player::Manager::GetInstance().GetAliveMajors();
+    auto major = aliveMajors.begin();
+    const auto majorEnd = aliveMajors.end();
+    for (; major != majorEnd; ++major) {
+        if (!GetPlayer().GetDiplomacy().HasMet((*major)->GetID())) continue;
+        const GameCore::FixedPoint xAllianceTourism = GetPlayer().GetDiplomacy().GetTourismFromAlliances();
+        m_axCachedAllianceTourismBonus.edit() = xAllianceTourism;
+        const GameCore::FixedPoint xTourismThisTurn = ComputeTourismOn((*major)->GetID());
+        ChangeTourismOn((*major)->GetID(), xTourismThisTurn);
+        RecomputeTourismOn((*major)->GetID());
+    }
+}
+
+// Linux XP2 RVA 0x2a6f5e0
+void Culture::Reset() {
+    m_eCurrentGovernment = GameCore::GovernmentTypes(-1);
+    m_ePostAnarchyGovernment = GameCore::GovernmentTypes(-1);
+    m_iTurnAdopted = 0;
+    m_iAnarchyEndTurn = -1;
+    m_bGovernmentChangeConsidered = false;
+
+    const auto governmentCount = GameCore::Definitions::GetGovernmentDefinitions().GetCount();
+    m_abGovernmentUnlocked.edit().clear();
+    m_abGovernmentUnlocked.edit().resize(governmentCount, false);
+    m_aiGovernmentUsageCount.edit().clear();
+    m_aiGovernmentUsageCount.edit().resize(governmentCount, 0);
+    m_aLastGovernmentUsed.edit().clear();
+    m_aLastGovernmentUsed.edit().resize(
+        GameCore::Definitions::GetGovernmentTierDefinitions().GetCount(), GameCore::GovernmentTypes(-1));
+
+    const auto policyCount = GameCore::Definitions::GetPolicyDefinitions().GetCount();
+
+    m_aActivePolicies.edit().clear();
+    m_aPreviousGovernmentPolicies.edit().clear();
+    m_aModifiedSlots.edit().clear();
+    m_aModifiedRemovedSlots.edit().clear();
+    m_aReplacedSlots.edit().clear();
+    m_aGovernmentTypeModifiedSlots.edit().clear();
+
+    m_abPolicyUnlocked.edit().clear();
+    m_abPolicyUnlocked.edit().resize(policyCount, false);
+    m_abPolicyPurchased.edit().clear();
+    m_abPolicyPurchased.edit().resize(policyCount, false);
+    m_abPolicyHasBeenEnacted.edit().clear();
+    m_abPolicyIsInPlace.edit().clear();
+    m_abPolicyHasBeenEnacted.edit().resize(policyCount, false);
+    m_abPolicyIsInPlace.edit().resize(policyCount, false);
+    m_abPolicyBanned.edit().resize(policyCount, false);
+
+    m_uiCivicArraySize = GameCore::Game::Culture::Get().GetNumCivics();
+    m_abHasCivic.edit().clear();
+    m_abHasCivic.edit().resize(m_uiCivicArraySize.get(), false);
+    m_abBoostTriggered.edit().clear();
+    m_abBoostTriggered.edit().resize(m_uiCivicArraySize.get(), false);
+    m_axCulturalProgress.edit().clear();
+    m_axCulturalProgress.edit().resize(m_uiCivicArraySize.get(), GameCore::FixedPoint(0));
+    m_kCivicQueue.edit().Clear();
+
+    m_xCulturalOverflow = GameCore::FixedPoint(0);
+    m_xCultureRateChange = GameCore::FixedPoint(0);
+    m_bCivicCompletedThisTurn = false;
+    m_eCivicCompletedThisTurn = GameCore::CivicTypes(-1);
+    m_iTurnLastPolicyChange = -1;
+    m_iModifiedBoost = 0;
+    m_iNumRandomCivicBoostsOnNewEra = 0;
+    m_iFreeCivicBoostWonderEra = 0;
+
+    m_axTourismOn.edit().clear();
+    m_axTourismOn.edit().resize(64, GameCore::FixedPoint(0));
+    m_abDominantOver.edit().clear();
+    m_abDominantOver.edit().resize(64, false);
+    m_aiTurnsUntilDominant.edit().clear();
+    m_aiTurnsUntilDominant.edit().resize(64, -1);
+    m_iTourismModifier = 0;
+    m_axCachedAllianceTourismBonus = GameCore::FixedPoint(0);
+    m_axCachedAllianceCultureBonus = GameCore::FixedPoint(0);
+    m_iReligiousTourismReduction = 0;
+    m_iOverallTourismReduction = 0;
+    m_bAlwaysFullReligiousTourism = 0;
+    m_xLifetimeCulture = GameCore::FixedPoint(0);
+    m_iStaycationers = 0;
+    m_iLastTurnStaycationers = 0;
+    m_iLastTurnTouristsTo = 0;
+    m_aTouristsFrom.edit().clear();
+    m_aTouristsFrom.edit().resize(64, 0);
+    m_iExtraTradeRouteTourismModifier = 0;
+    m_eAutoThemedBuilding = GameCore::BuildingTypes(-1);
+    m_aTourismLocations.edit().clear();
+    m_aCultureBombTriggers.edit().clear();
+    m_aTourismIntoFavor.edit().clear();
+    m_bCultureBombConvertsCity = false;
+    m_aUnlockFeatures.edit().clear();
+    m_xTourismNationalParksModifier = GameCore::FixedPoint(0);
+
+    const auto& greatWorkObjectTypes = GameCore::Definitions::GetGreatWorkObjectTypeDefinitions();
+    m_aGreatWorkObjectTourismModifiers.edit().clear();
+    auto greatWorkObjectType = greatWorkObjectTypes.begin();
+    const auto greatWorkObjectTypeEnd = greatWorkObjectTypes.end();
+    for (; greatWorkObjectType != greatWorkObjectTypeEnd; ++greatWorkObjectType) {
+        GreatWorkObjectTourismModifier modifier;
+        modifier.m_eGreatWorkObjectType = static_cast<GameCore::GreatWorkObjectTypes>(
+            (*greatWorkObjectType)->GetCollectionIndex());
+        m_aGreatWorkObjectTourismModifiers.edit().push_back(modifier);
+    }
+    m_aPolicyFavorList.edit().clear();
+    m_aBuildingFavorList.edit().clear();
+    m_iOtherGovernmentIntoleranceMultiplier = GameCore::FixedPoint(1);
+    m_iOtherGovernmentIntoleranceModifier = 0;
+    m_iNumCivicsRepeated = 0;
+    m_iAutoThemedBuildingsWithXSlots = 0x7fffffff;
+    m_iAutoThemedWondersWithXSlots = 0x7fffffff;
+    m_iAllGreatWorksTourismModifier = 0;
+    m_iAllGreatWorksYieldModifier = 0;
 }
 
 } // namespace GameCore::Player
