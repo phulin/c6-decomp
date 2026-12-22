@@ -1,3 +1,4 @@
+#include "GameCore/InvalidID.hpp"
 #include "GameCore/AI/CityManager.hpp"
 #include "GameCore/Map/Plot/CityAttributes.hpp"
 #include "GameCore/Types/Functions.hpp"
@@ -95,7 +96,6 @@ namespace GameCore { extern GameCore::YieldTypes YIELD_SCIENCE; }
 namespace GameCore { extern GameCore::YieldTypes YIELD_CULTURE; }
 namespace GameCore { extern GameCore::YieldTypes YIELD_GOLD; }
 namespace GameCore { extern GameCore::YieldTypes YIELD_FOOD; }
-namespace GameCore { constexpr unsigned int INVALID_ID = ~0u; }
 
 namespace GameCore::City {
 
