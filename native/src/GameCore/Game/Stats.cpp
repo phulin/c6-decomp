@@ -5,7 +5,12 @@
 #include "GameCore/Message/Functions.inl"
 #include "GameCore/IndexList.inl"
 #include "GameCore/Player/ComponentID.hpp"
+#include "AutoVariable/Functions.hpp"
 #include "FAutoVariableAccess.inl"
+#include "FAutoVariableConstructor.inl"
+#include "FAutoVariableDestructor.inl"
+#include "FAutoArchiveClassContainer.inl"
+#include "AutoVariableString.hpp"
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/Game/Stats.hpp"
@@ -15,6 +20,7 @@
 #include "GameCore/Game/IInstance.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "Platform/Memory.hpp"
 
 // Linux XP2 RVA 0x2a1c010
 void GameCore::Game::Stats::DoTurn() {
@@ -24,6 +30,32 @@ namespace GameCore::Game {
 
 uint Stats::ms_uiComponentIndex = ~0u;
 uint Stats::ms_uiComponentID = 0;
+
+// Linux XP2 RVA 0x2a1b7f0
+Stats * Stats::CreateComponent() {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Game_Stats.cpp",
+        69, 51, 0) Stats();
+}
+
+// Linux XP2 RVA 0x2a1b860
+Stats::Stats()
+    : m_syncArchive(*this, AutoVariableString("GameStats"), AutoVariable::GetSyncManager()),
+      m_aiNumUnitsConstructed(AutoVariableString("m_aiNumUnitsConstructed"), m_syncArchive),
+      m_wondersBuilt(AutoVariableString("m_wondersBuilt"), m_syncArchive),
+      m_TotalAlliancesFormed(AutoVariableString("m_TotalAlliancesFormed"), m_syncArchive),
+      m_TotalEmergencyAlliancesFormed(AutoVariableString("m_TotalEmergencyAlliancesFormed"), m_syncArchive),
+      m_TotalFreeCities(AutoVariableString("m_TotalFreeCities"), m_syncArchive),
+      m_SmallestEmergencyAllianceSize(AutoVariableString("m_SmallestEmergencyAllianceSize"), m_syncArchive),
+      m_LargestEmergencyAllianceSize(AutoVariableString("m_LargestEmergencyAllianceSize"), m_syncArchive),
+      m_AverageEmergencyAllianceSize(AutoVariableString("m_AverageEmergencyAllianceSize"), m_syncArchive),
+      m_NumUnitsKilled(AutoVariableString("m_NumUnitsKilled"), m_syncArchive) {}
+
+// Linux XP2 RVA 0x2a1bc40
+// Linux XP2 RVA 0x2a1bd80
+Stats::~Stats() {
+    Uninitialize();
+}
 
 // Linux XP2 RVA 0x2a1b730
 const GameCore::Game::Stats & Stats::Get() {
@@ -95,6 +127,26 @@ void Stats::Reset() {
 // Linux XP2 RVA 0x2a1c020
 void Stats::UnitConstructed(const Unit::Instance* unit) {
     if (unit) IncrementNumUnitsConstructed(unit->GetType());
+}
+
+// Linux XP2 RVA 0x2a1be80
+void Stats::OnBuildingConstructed(City::Instance*, BuildingTypes building, int plotIndex, bool original) {
+    if (plotIndex >= 0 && building != BuildingTypes::NO_BUILDING && original) {
+        ++m_wondersBuilt.edit()[static_cast<int>(building)];
+    }
+}
+
+// Linux XP2 RVA 0x2a1beb0
+void Stats::Uninitialize() {
+    m_syncArchive.SetID(0xffffffffu);
+    m_buildingConstructedHandle.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x2a1c040
+void Stats::IncrementNumUnitsConstructed(UnitTypes unit) {
+    const auto count = Definitions::GetUnitDefinitions().GetCount();
+    const auto index = static_cast<uint>(unit);
+    if (count > index) ++m_aiNumUnitsConstructed.edit()[index];
 }
 
 // Linux XP2 RVA 0x2a1c080
