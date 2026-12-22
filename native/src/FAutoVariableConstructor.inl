@@ -4,6 +4,11 @@
 #include "FAutoArchive.hpp"
 #include <utility>
 
+// Linux XP2 RVA 0x2df1e20
+template<class T, class Owner>
+FAutoVariable<T, Owner>::FAutoVariable()
+    : FAutoVariableBase(), m_owner(nullptr), m_value() {}
+
 // Linux XP2 RVA 0x2b32fc0
 template<class T, class Owner>
 FAutoVariable<T, Owner>::FAutoVariable(const AutoVariableString& name, FAutoArchive& owner)
