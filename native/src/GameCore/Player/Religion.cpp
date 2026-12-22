@@ -84,6 +84,7 @@ GameCore::Player::Instance & Religion::EditPlayer() {
 #include "GameCore/Utilities/Functions.hpp"
 #include "AutoVariable/Functions.hpp"
 #include "Localization/Functions.hpp"
+#include "Localization/String.hpp"
 #include "String/BasicT.inl"
 #include <utility>
 #include "GameCore/Unit/Instance.hpp"
@@ -608,26 +609,46 @@ void Religion::SpreadReligiousPressure(GameCore::ReligionTypes eWinningReligion,
                                         int iPressure,
                                         GameCore::FixedPoint xPressureRemoved,
                                         int iRange) {
-    const auto& kPlayers = GameCore::Player::Manager::GetInstance().GetWasEverAlive();
-    for (auto player = kPlayers.begin(); player != kPlayers.end(); ++player) {
-        const GameCore::ReligionTypes ePlayerReligion = (*player)->GetReligion().GetReligionTypeCreated();
-        auto& kCities = (*player)->EditCities();
-        auto city = kCities.Begin();
-        while (city != kCities.End()) {
-            if (GameCore::Context::Globals::GetMap()->GetPlotDistance(city->GetLocation(), kLocation) <= iRange) {
-                const bool bIgnoreCombat = city->GetReligion().IsReligionIgnoreCombat();
-                if (xPressureRemoved > GameCore::FixedPoint(0) &&
-                    !(bIgnoreCombat && ePlayerReligion == eLosingReligion))
+    for (auto* pkLoopPlayer : GameCore::Player::Manager::GetInstance().GetWasEverAlive()) {
+        const auto ePlayersReligion = pkLoopPlayer->GetReligion().GetReligionTypeCreated();
+        auto& kPlayerCities = pkLoopPlayer->EditCities();
+        for (auto city = kPlayerCities.Begin(); city != kPlayerCities.End(); ++city) {
+            if (Context::Globals::GetMap()->GetPlotDistance(city->GetLocation(), kLocation) <= iRange) {
+                FixedPoint xPressureAdded(iPressure);
+                if (xPressureRemoved > FixedPoint(0) &&
+                    !(city->GetReligion().IsReligionIgnoreCombat() &&
+                      ePlayersReligion != ReligionTypes::NO_RELIGION && ePlayersReligion == eLosingReligion)) {
                     city->EditReligion().RemovePressureOneReligion(
                         eLosingReligion, xPressureRemoved, eResponsiblePlayer);
-                if (eWinningReligion != GameCore::ReligionTypes(-1) &&
-                    !(bIgnoreCombat && ePlayerReligion == eWinningReligion)) {
+                    if (Context::Globals::GetLocalPlayerVisibility().IsVisible(city->GetLocation())) {
+                        if (const auto* pkReligion = Game::Religion::Get().GetReligion(eLosingReligion)) {
+                            Localization::String szString = Localization::Lookup("LOC_KILL_FAITH_MINUS");
+                            szString << iPressure;
+                            szString << pkReligion->GetName().c_str();
+                            Reporting::Event::Send(
+                                Reporting::Event::Type(0x45b517d6, static_cast<uint>(YIELD_FAITH)),
+                                city->GetComponentID(), city->GetLocation(), szString);
+                        }
+                    }
+                }
+                if (eWinningReligion != ReligionTypes::NO_RELIGION &&
+                    (!city->GetReligion().IsReligionIgnoreCombat() ||
+                     ePlayersReligion == ReligionTypes::NO_RELIGION || ePlayersReligion == eWinningReligion)) {
                     city->EditReligion().AddReligiousPressure(
-                        GameCore::City::ReligiousFollowerChangeReason(6), eWinningReligion,
-                        GameCore::FixedPoint(iPressure), GameCore::PlayerTypes(-1));
+                        City::FOLLOWER_CHANGE_RELIGIOUS_COMBAT, eWinningReligion,
+                        xPressureAdded, PlayerTypes::NO_PLAYER);
+                    if (Context::Globals::GetLocalPlayerVisibility().IsVisible(city->GetLocation())) {
+                        if (const auto* pkReligion = Game::Religion::Get().GetReligion(eWinningReligion)) {
+                            Localization::String szString = Localization::Lookup("LOC_KILL_FAITH_PLUS");
+                            szString << iPressure;
+                            szString << pkReligion->GetName().c_str();
+                            Reporting::Event::Send(
+                                Reporting::Event::Type(0x45b517d6, static_cast<uint>(YIELD_FAITH)),
+                                city->GetComponentID(), city->GetLocation(), szString);
+                        }
+                    }
                 }
             }
-            ++city;
         }
     }
 }
