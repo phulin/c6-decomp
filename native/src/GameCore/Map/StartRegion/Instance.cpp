@@ -130,7 +130,8 @@ Instance::Instance()
 
 // Linux XP2 RVA 0x2d03df0
 void Instance::Initialize(int iID, bool bWater) {
-    m_iID = m_iLandmassID = iID;
+    m_iID = iID;
+    m_iLandmassID = iID;
     m_iNumPlots = 0;
     m_eContinentType = ContinentTypes{-1};
     m_uiFertility = m_iNumDivisions = 0;

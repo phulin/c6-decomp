@@ -192,8 +192,8 @@ TourismSourceTypes Utility::NameToTourismSourceType(int tourismSourceType) {
 MilitaryFormationTypes Utility::NameToMilitaryFormationType(int militaryFormationType) {
     switch (static_cast<unsigned>(militaryFormationType)) {
     case 0xa30096d7u: return MilitaryFormationTypes::CORPS_MILITARY_FORMATION;
-    case 0x36f9d4a2u: return MilitaryFormationTypes::STANDARD_MILITARY_FORMATION;
     case 0x55f026f3u: return MilitaryFormationTypes::ARMY_MILITARY_FORMATION;
+    case 0x36f9d4a2u: return MilitaryFormationTypes::STANDARD_MILITARY_FORMATION;
     default: return MilitaryFormationTypes::NO_MILITARY_FORMATION;
     }
 }

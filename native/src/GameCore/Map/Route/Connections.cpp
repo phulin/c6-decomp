@@ -12,8 +12,9 @@ Route::Connections::Connections(GameCore::Map::Route::Connections::Bits kSource)
 void Route::Connections::SetConnection(GameCore::DirectionTypes eFromEdge, GameCore::DirectionTypes eToEdge) {
     const auto from = static_cast<int>(eFromEdge);
     const auto to = static_cast<int>(eToEdge);
+    const auto base = 10 * from;
     const auto slot = to - (from < to);
-    m_kBits |= Bits{3} << (10 * from + 2 * slot);
+    m_kBits |= Bits{3} << (base + 2 * slot);
 }
 
 // Linux XP2 RVA 0x2bceb20

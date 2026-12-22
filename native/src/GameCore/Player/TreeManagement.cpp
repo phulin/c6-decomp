@@ -10,7 +10,7 @@ TreeManagement::TreeManagement()
 
 // Linux XP2 RVA 0x2ba0ad0
 void TreeManagement::CompleteItem(int item) {
-    m_currentDepth = std::max(m_currentDepth, m_treeDepth[item]);
+    m_currentDepth = std::max(m_treeDepth[item], m_currentDepth);
 }
 
 // Linux XP2 RVA 0x2ba0af0
