@@ -16,6 +16,12 @@ struct hash<std::string> {
     }
 };
 
+// Linux XP2 RVA 0x241cd80
+// Linux XP2 RVA 0x241cdb0
+template<class Key, class Mapped, class H, class Eq, class Alloc>
+unordered_map<Key, Mapped, H, Eq, Alloc>::unordered_map()
+    : _Mybase(Detail::_Uhash_compare<Key, H, Eq>(H(), Eq()), Alloc()) {}
+
 // XP2 0x2439500, 0x2439570. A pair of inclusive endpoints per bucket.
 template<class M, class A>
 unordered_map<unsigned, M, hash<unsigned>, std::equal_to<unsigned>, A>::unordered_map() {
@@ -105,6 +111,12 @@ template<class Key, class H, class Eq>
 bool _Uhash_compare<Key, H, Eq>::operator()(const Key& lhs, const Key& rhs) const {
     return !Eq{}(lhs, rhs);
 }
+
+// Linux XP2 RVA 0x2449a70
+// Linux XP2 RVA 0x2449d30
+template<class Key, class Mapped, class Compare, class Alloc, bool Multi>
+_Umap_traits<Key, Mapped, Compare, Alloc, Multi>::_Umap_traits(const Compare& compare)
+    : Compare(compare) {}
 
 // Linux XP2 RVA 0x251fe60
 template<class Key, class Compare, class Alloc, bool Multi>

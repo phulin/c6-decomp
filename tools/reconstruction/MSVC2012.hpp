@@ -36,6 +36,8 @@ class _Umap_traits : public Compare {
 public:
     using key_type = Key;
     using key_compare = Compare;
+    _Umap_traits() = default;
+    explicit _Umap_traits(const Compare& compare);
     using value_type = std::pair<const Key, Mapped>;
     using allocator_type = Alloc;
     using iterator = typename std::list<value_type, Alloc>::iterator;
@@ -62,10 +64,13 @@ class _Hash : public Traits {
 public:
     using size_type = typename _Mylist::size_type;
     using iterator = typename Traits::iterator;
+    using const_iterator = typename _Mylist::const_iterator;
     using key_type = typename Traits::key_type;
     _Hash() = default;
     _Hash(const typename Traits::key_compare& compare, const typename Traits::allocator_type& alloc);
     iterator find(const key_type& key);
+    const_iterator find(const key_type& key) const;
+    const_iterator end() const;
     iterator lower_bound(const key_type& key);
     std::pair<iterator, bool> insert(const key_type& key);
     iterator end();
@@ -90,7 +95,13 @@ template<class Key> struct hash;
 
 template<class Key, class Mapped, class H, class Eq, class Alloc>
 class unordered_map : public Detail::_Hash<Detail::_Umap_traits<
-    Key, Mapped, Detail::_Uhash_compare<Key, H, Eq>, Alloc, false>> {};
+    Key, Mapped, Detail::_Uhash_compare<Key, H, Eq>, Alloc, false>> {
+public:
+    using _Mybase = Detail::_Hash<Detail::_Umap_traits<
+        Key, Mapped, Detail::_Uhash_compare<Key, H, Eq>, Alloc, false>>;
+    unordered_map();
+    Mapped& operator[](Key&& key);
+};
 
 template<class M, class A>
 class unordered_map<unsigned, M, hash<unsigned>, std::equal_to<unsigned>, A>
