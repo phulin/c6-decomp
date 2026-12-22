@@ -2414,6 +2414,28 @@ void Diplomacy::AddIncursionData(PlayerTypes otherPlayer, PromiseTypes promiseTy
     }
 }
 
+// Linux XP2 RVA 0x2aadd90
+void Diplomacy::UpdateIncursionData() {
+    const int currentTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+    for (auto incursionPlayerItr = m_IncursionsMadeMap.edit().begin();
+         incursionPlayerItr != m_IncursionsMadeMap.edit().end(); ++incursionPlayerItr) {
+        auto& incursionSet = incursionPlayerItr->second;
+        for (auto incursionListItr = incursionSet.begin();
+             incursionListItr != incursionSet.end(); ++incursionListItr) {
+            auto& incursionList = incursionListItr->second;
+            for (int i = incursionList.size() - 1; i >= 0; --i) {
+                auto& incursion = incursionList.at(i);
+                const int rememberedTurns = GetNumberOfTurnsIncurionIsRemembered(
+                    incursionListItr->first);
+                if (rememberedTurns >= 0 &&
+                    currentTurn - incursion.m_TurnMade > rememberedTurns) {
+                    incursionList.erase(&incursion);
+                }
+            }
+        }
+    }
+}
+
 // Linux XP2 RVA 0x2aad9d0
 void Diplomacy::ClearPromiseData(PlayerTypes otherPlayer) {
     auto promise = m_PromisesMadeMap.edit().find(otherPlayer);
