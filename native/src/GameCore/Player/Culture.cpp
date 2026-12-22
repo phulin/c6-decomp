@@ -48,6 +48,7 @@ GameCore::Player::Instance & Culture::EditPlayer() {
 #include "GameCore/Definition/Improvement.hpp"
 #include "GameCore/Definition/ObsoletePolicy.hpp"
 #include "GameCore/Definition/GreatPersonClass.hpp"
+#include "GameCore/Definition/GreatWork.hpp"
 #include "GameCore/Definition/Policy_XP1.hpp"
 #include "GameCore/Definition/Policy_GovernmentExclusive_XP2.hpp"
 #include "GameCore/Definition/Technology.hpp"
@@ -1555,6 +1556,54 @@ bool Culture::HasGreatWork(GameCore::GreatWorkListIndex iIndex,
         return true;
     }
     return false;
+}
+
+// Linux XP2 RVA 0x2a7c160
+bool Culture::HasSlotsForGreatWorks(const GreatWorkList& itemsToAdd,
+        const GreatWorkList& itemsToRemove, GameCore::GreatWorkListIndex additionalItem) const {
+    GameCore::City::GreatWorkSlotArray greatWorkSlots;
+    const auto& cities = GetPlayer().GetCities();
+    for (const auto& city : cities) {
+        for (const auto& building : city.GetBuildings().GetGreatWorkBuildings()) {
+            for (const auto& slot : building.m_kSlots) {
+                if (slot.m_eGreatWorkIndex == GameCore::GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM
+                    || std::find(itemsToRemove.begin(), itemsToRemove.end(), slot.m_eGreatWorkIndex)
+                        != itemsToRemove.end()) {
+                    greatWorkSlots.push_back(slot);
+                }
+            }
+        }
+    }
+
+    auto& gameCulture = GameCore::Game::Culture::Edit();
+    const auto& greatWorkDefinitions = GameCore::Definitions::GetGreatWorkDefinitions();
+    for (const auto item : itemsToAdd) {
+        const auto& greatWork = gameCulture.GetGreatWorks()[static_cast<unsigned int>(item)];
+        if (greatWork.m_eType == GameCore::GreatWorkTypes(-1)) continue;
+        const auto objectType = static_cast<GameCore::GreatWorkObjectTypes>(greatWorkDefinitions.At(
+            static_cast<unsigned int>(greatWork.m_eType))->GetGreatWorkObjectReference()->GetCollectionIndex());
+        const auto availableSlot = std::find_if(greatWorkSlots.begin(), greatWorkSlots.end(),
+            [&gameCulture, objectType](const GameCore::City::GreatWorkSlot& slot) {
+                return gameCulture.IsValidObjectForSlot(slot.m_eSlotType, objectType);
+            });
+        if (availableSlot == greatWorkSlots.end()) return false;
+        greatWorkSlots.erase(availableSlot);
+    }
+
+    bool bHasAdditionalSlot = true;
+    if (additionalItem != GameCore::GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM) {
+        const auto& greatWork = gameCulture.GetGreatWorks()[static_cast<unsigned int>(additionalItem)];
+        if (greatWork.m_eType != GameCore::GreatWorkTypes(-1)) {
+            const auto objectType = static_cast<GameCore::GreatWorkObjectTypes>(greatWorkDefinitions.At(
+                static_cast<unsigned int>(greatWork.m_eType))->GetGreatWorkObjectReference()->GetCollectionIndex());
+            const auto availableSlot = std::find_if(greatWorkSlots.begin(), greatWorkSlots.end(),
+                [&gameCulture, objectType](const GameCore::City::GreatWorkSlot& slot) {
+                    return gameCulture.IsValidObjectForSlot(slot.m_eSlotType, objectType);
+                });
+            bHasAdditionalSlot = availableSlot != greatWorkSlots.end();
+        }
+    }
+    return bHasAdditionalSlot;
 }
 
 // Linux XP2 RVA 0x2a78520
