@@ -33,6 +33,7 @@ const GameCore::City::Instance & BuildQueue::GetCity() const {
 #include "GameCore/Player/Districts.hpp"
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Signals.hpp"
 #include "GameCore/Reporting/Event/Type.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -62,6 +63,7 @@ const GameCore::City::Instance & BuildQueue::GetCity() const {
 #include "GameCore/Definition/ProjectPrereq.hpp"
 #include "GameCore/Definition/Project_YieldConversion.hpp"
 #include "GameCore/Definition/Utility.hpp"
+#include "GameCore/Definition/UnitReference.hpp"
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Game/Climate/Manager.hpp"
@@ -72,6 +74,7 @@ const GameCore::City::Instance & BuildQueue::GetCity() const {
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/HashID.hpp"
 #include "GameCore/Interfaces/ILoggingManager1.hpp"
+#include "GameCore/Interfaces/ILogFile1.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/Map/Instance.hpp"
@@ -87,6 +90,7 @@ const GameCore::City::Instance & BuildQueue::GetCity() const {
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Processor.hpp"
 #include "GameCore/Player/Religion.hpp"
+#include "GameCore/Player/Signals.hpp"
 #include "GameCore/Player/Resources.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Player/Techs.hpp"
@@ -744,6 +748,62 @@ void BuildQueue::DoTurnActivate() {
     m_xProductionOverflow += m_xProductionSalvage;
     m_xProductionSalvage = 0;
     DoBuilds();
+}
+
+// Linux XP2 RVA 0x284e030
+void BuildQueue::AddProgress(GameCore::FixedPoint xProgress, GameCore::FixedPoint xMaxOverflowProgress,
+    bool bKeepOverflow) {
+    const auto eCurrentProductionBuilding = GetCurrentProductionBuilding();
+    if (eCurrentProductionBuilding != BuildingTypes::NO_BUILDING) {
+        GameCore::Requirements::Results kResults;
+        if (!CanConstruct(eCurrentProductionBuilding, kResults, false, false, false, false, true)) {
+            PopFront();
+            CheckProduction();
+        }
+    }
+
+    const auto* pFront = Front();
+    if (!pFront) {
+        if (bKeepOverflow) m_xProductionOverflow += xMaxOverflowProgress;
+        CheckProduction();
+        return;
+    }
+
+    ProgressUpdateParameters kParams;
+    kParams.xProgress = xProgress + m_xProductionOverflow;
+    const FixedPoint xCurrentProgress = GetCurrentBuildProgress();
+    const int iRequiredProgress = GetCurrentBuildProgressRequired();
+    const FixedPoint xRequiredProgress(iRequiredProgress);
+    FixedPoint xRemainingProgress = xRequiredProgress - xCurrentProgress;
+    if (!xRemainingProgress.IsPositive()) xRemainingProgress = 0;
+
+    switch (pFront->eDirective) {
+    case OrderTypes::ORDER_TRAIN: UpdateUnitProgress(pFront, kParams); break;
+    case OrderTypes::ORDER_CONSTRUCT: UpdateBuildingProgress(pFront, kParams); break;
+    case OrderTypes::ORDER_ZONE: UpdateDistrictProgress(pFront, kParams); break;
+    case OrderTypes::ORDER_ADVANCE: UpdateProjectProgress(pFront, kParams); break;
+    default: break;
+    }
+
+    m_xProductionOverflow = 0;
+    BuildProgressStatus kBuildStatus;
+    const bool bCompleted = CheckIfBuildFinished(kBuildStatus);
+    if (bCompleted && bKeepOverflow) {
+        if (xMaxOverflowProgress >= xRemainingProgress && xMaxOverflowProgress < xProgress)
+            m_xProductionOverflow = xMaxOverflowProgress - xRemainingProgress;
+        else
+            m_xProductionOverflow = xProgress - xRemainingProgress;
+        if (!m_xProductionOverflow.IsPositive()) m_xProductionOverflow = 0;
+    }
+
+    if (auto* log = Context::Globals::GetLogging()->GetLogFile(0)) {
+        log->Message("%d, %s, %3.1f, %s, %3.1f, %d, %3.1f",
+            Context::Globals::GetGame()->GetCurrentGameTurn(), m_pCity->GetName(), kParams.xProgress.AsFloat(),
+            kParams.itemBeingBuilt.c_str(), kParams.xCurrentProgress.AsFloat(), iRequiredProgress,
+            m_xProductionOverflow.AsFloat());
+    }
+    if (bCompleted) DoNewFrontCheck();
+    CheckProduction();
 }
 
 // Linux XP2 RVA 0x284e390
@@ -1408,6 +1468,71 @@ bool BuildQueue::CheckIfBuildingFinished(const GameCore::City::BuildQueueNode * 
                     }
                 }
                 m_axBuildingProgress[int(eBuilding)] = 0;
+                kCompletetionStatus.bIsComplete = true;
+            }
+        }
+    }
+    return kCompletetionStatus.bIsComplete;
+}
+
+// Linux XP2 RVA 0x2858a00
+bool BuildQueue::CheckIfUnitFinished(const GameCore::City::BuildQueueNode * pFront,
+    GameCore::City::BuildQueue::BuildProgressStatus & kCompletetionStatus) {
+    kCompletetionStatus.bIsComplete = false;
+    if (pFront->eDirective == OrderTypes::ORDER_TRAIN) {
+        const int iProgressRequired = GetCurrentBuildProgressRequired();
+        kCompletetionStatus.iRequiredProgress = iProgressRequired;
+        auto& kPlayer = Context::Globals::GetPlayer(GetCity().GetOwner());
+        const auto eUnitType = pFront->GetUnitType();
+        const GameCore::Definition::UnitReference pUnitInfo =
+            Definitions::GetUnitDefinitions().At(uint(eUnitType));
+        if (pUnitInfo) {
+            kCompletetionStatus.xCurrentProgress = m_axUnitProgress[int(eUnitType)];
+            if (kCompletetionStatus.xCurrentProgress >= FixedPoint(iProgressRequired)) {
+                auto eMilitaryFormation = pFront->GetMilitaryFormationType();
+                if (eMilitaryFormation == MilitaryFormationTypes(-1))
+                    eMilitaryFormation = MilitaryFormationTypes(0);
+
+                for (int iI = 0; iI <= GetExtraUnitCopy(eUnitType); ++iI) {
+                    if (pUnitInfo->GetFormationClass() &&
+                        Definition::Utility::NameToFormationClassType(pUnitInfo->GetFormationClassHash()) !=
+                            FormationClassTypes::FORMATION_CLASS_CIVILIAN) {
+                        const auto& kYieldTypes = Definitions::GetYieldDefinitions();
+                        for (const auto* pYieldDef : kYieldTypes) {
+                            const auto eYield = YieldTypes(pYieldDef->GetCollectionIndex());
+                            if (EditCity().GetYieldPerUnitComplete(eYield) > 0) {
+                                const FixedPoint xCost(
+                                    Rules::Economic::Get().AdjustForGameSpeed(pUnitInfo->GetCost()));
+                                const FixedPoint xAmount = xCost.ScaleByPercentage(
+                                    FixedPoint(EditCity().GetYieldPerUnitComplete(eYield)), nullptr);
+                                kPlayer.GrantYield(eYield, xAmount);
+                            }
+                        }
+                    }
+
+                    auto* pUnit = Manager::CreateUnit(m_pCity.edit(), eUnitType, GetCity().GetLocation(),
+                        eMilitaryFormation, false);
+                    if (m_pCity.get() && pUnit) {
+                        Context::Globals::GetGame()->GetSignals().OnUnitCreatedInCity.Dispatch(pUnit, m_pCity.get());
+                        kPlayer.GetSignals().OnUnitCreatedInCity.Dispatch(pUnit, GetCity().GetID());
+                    }
+                }
+
+                if (pUnitInfo->GetPopulationCost().IsValid() && GetCity().GetSettlerConsumePop()) {
+                    const int iPopulationToRemove = pUnitInfo->GetPopulationCost().Get() < GetCity().GetPopulation() - 1
+                        ? pUnitInfo->GetPopulationCost().Get()
+                        : GetCity().GetPopulation() - 1;
+                    EditCity().ChangePopulation(-iPopulationToRemove);
+                }
+
+                const int iChange = GetCity().GetPopulationUnitCreated(eUnitType);
+                if (GetCity().GetPopulation() + iChange >= 2) EditCity().ChangePopulation(iChange);
+
+                JustPopFront();
+                m_axUnitProgress[int(eUnitType)] = 0;
+                m_uiPreviousProductionTypeHash = pUnitInfo->GetTypeHash();
+                Reporting::Event::Send(Reporting::Event::Type(0x3182bc8e), GetCity().GetComponentID(), 0,
+                    int(eUnitType), int(eMilitaryFormation));
                 kCompletetionStatus.bIsComplete = true;
             }
         }
