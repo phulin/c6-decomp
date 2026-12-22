@@ -85,6 +85,7 @@ struct Statement : Database::IDatabaseQuery1 {
 };
 
 struct Connection final : Database::IDatabaseConnection1 {
+    int releases = 0;
     std::vector<Statement*> queries;
     std::vector<std::string> sql;
 
@@ -94,7 +95,7 @@ struct Connection final : Database::IDatabaseConnection1 {
         return queries.at(sql.size() - 1);
     }
     void* QueryInterface(Database::GUID) override { std::abort(); }
-    void Destroy() override { std::abort(); }
+    void Destroy() override { ++releases; }
     void Close() override { std::abort(); }
 };
 
@@ -129,6 +130,16 @@ struct Many : CollectionPropertyBuilder<Many, DefinitionReferenceCollection<Row>
         row->links = std::move(targets);
     }
 };
+
+void checkConnectionRelease() {
+    Connection first, second;
+    {
+        std::unique_ptr<Database::IDatabaseConnection1> connection(&first);
+        connection.reset(&second);
+        assert(first.releases == 1 && second.releases == 0);
+    }
+    assert(first.releases == 1 && second.releases == 1);
+}
 
 void checkNullableColumns() {
     struct TribeQuery final : Statement {
@@ -256,6 +267,7 @@ void checkRelationships() {
 } // namespace
 
 int main() {
+    checkConnectionRelease();
     checkNullableColumns();
     checkLoading();
     checkMissingCount();

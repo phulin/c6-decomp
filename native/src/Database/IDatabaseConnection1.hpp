@@ -2,6 +2,8 @@
 
 #include "Database/IDatabaseUnknown.hpp"
 
+#include <memory>
+
 namespace Database {
 
 class IDatabaseQuery1;
@@ -14,3 +16,11 @@ public:
 };
 
 } // namespace Database
+
+// XP2 0x290c3b1 releases the live connection through the host deallocator.
+// Like IDatabaseQuery1, this interface has Destroy but no virtual destructor.
+template<>
+inline void std::default_delete<Database::IDatabaseConnection1>::operator()(
+    Database::IDatabaseConnection1* connection) const noexcept {
+    Database::IDatabaseUnknown::operator delete(connection);
+}
