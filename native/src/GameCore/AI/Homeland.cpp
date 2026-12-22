@@ -142,16 +142,19 @@ void Homeland::DoTurnEnd(GameCore::AI::Control::ControlPriority) {
 // Linux XP2 RVA 0x2135230
 void Homeland::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation) {
     if (!(m_priority == priority) || !firstActivation) return;
-    GameCore::AI::Control::ControlPriority additional{-1};
     if (!m_pPlayer->IsBarbarian()) {
         const auto& moves = m_prioritizedMoves.get();
         const auto firstSettler = std::find_if(moves.begin(), moves.end(), [](const Move& move) {
             return move.GetType() == MOVE_FIRST_TURN_SETTLER;
         });
-        if (firstSettler != moves.end() && m_pPlayer->GetCities().GetList().Size() == 0)
-            additional = GameCore::AI::Control::ControlPriority{3};
+        if (firstSettler != moves.end() && m_pPlayer->GetCities().GetList().Size() == 0) {
+            m_additionalPriority = GameCore::AI::Control::ControlPriority{3};
+        } else {
+            m_additionalPriority = GameCore::AI::Control::ControlPriority{-1};
+        }
+    } else {
+        m_additionalPriority = GameCore::AI::Control::ControlPriority{-1};
     }
-    m_additionalPriority = std::move(additional);
     EstablishPriorities();
 }
 
@@ -196,23 +199,23 @@ void Homeland::PlotPlunderTraderMoves() {
         const GameCore::Map::Plot::Instance* plot = map->GetPlot(location);
         (void)plot;
         for (unsigned int& unitId : m_CurrentTurnUnits) {
-            const auto reserved = [unitId](const HomelandUnit& planned) {
-                return planned.GetID() == unitId;
-            };
-            const auto usedUnit = std::find_if(m_currentMoves.begin(), m_currentMoves.end(), reserved);
+            GameCore::AI::HomelandUnit* const usedUnit = std::find_if(
+                m_currentMoves.begin(), m_currentMoves.end(), [&unitId](const HomelandUnit& planned) {
+                    return planned.GetID() == unitId;
+                });
             if (usedUnit != m_currentMoves.end()) continue;
             const GameCore::Unit::Instance* unit = m_pPlayer->GetUnits().Find(unitId);
             if (!unit || unit->IsDelayedDeath()) continue;
             if (!unit->GetAiPlanner() ||
                 !unit->GetAiPlanner()->CanReach(location, TURNS_TO_PILLAGE, false, 0, nullptr)) continue;
             if (log && log->IsEnabled()) {
-                const int turn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
-                const GameCore::PlayerTypes player = m_pPlayer->GetID();
-                const char* targetName = GameCore::AI::Targets::TargetName(TARGET_TRADER);
-                const char* unitType = GameCore::Definitions::GetUnitDefinitions().At(
-                    static_cast<unsigned>(unit->GetType()))->GetUnitType();
                 log->Message("%d, %d, %s, %s, %s, %s (%d), Available Units: %d",
-                    turn, player, "Plunder Trader", targetName, unitType, "?", unit->GetID(), 1);
+                    GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(),
+                    m_pPlayer->GetID(), "Plunder Trader",
+                    GameCore::AI::Targets::TargetName(TARGET_TRADER),
+                    GameCore::Definitions::GetUnitDefinitions().At(
+                        static_cast<unsigned>(unit->GetType()))->GetUnitType(),
+                    "?", unit->GetID(), 1);
             }
             GameCore::Unit::Operations::Request moveRequest;
             GameCore::Unit::Operations::MoveTo::MakeRequest(location, &moveRequest);
@@ -231,11 +234,10 @@ void Homeland::PlotPlunderTraderMoves() {
 // Linux XP2 RVA 0x2136150
 void Homeland::PlotFirstTurnSettlerMoves() {
     HomelandUnit order;
-    const auto& definitions = GameCore::Definitions::GetUnitDefinitions();
-    GameCore::IdList& units = m_CurrentTurnUnits;
+    const auto& units = GameCore::Definitions::GetUnitDefinitions();
     if (m_pPlayer->GetCities().GetList().Size() > 0) {
-        const GameCore::Map::Instance* map = GameCore::Context::Globals::GetMap();
-        for (auto it = units.begin(); it != units.end(); ++it) {
+        const GameCore::Map::Instance* const map = GameCore::Context::Globals::GetMap();
+        for (auto it = m_CurrentTurnUnits.begin(); it != m_CurrentTurnUnits.end(); ++it) {
             GameCore::Unit::Instance* unit = m_pPlayer->GetUnits().Find(*it);
             if (!unit || unit->IsHuman() || unit->GetAIType() != GameCore::UnitAITypes{0}) continue;
             GameCore::PlotCoord nearestLocation;
@@ -267,11 +269,10 @@ void Homeland::PlotFirstTurnSettlerMoves() {
     } else {
         GameCore::Interfaces::ILogFile1* log =
             GameCore::Context::Globals::GetLogging()->GetLogFile(AI_TACTICAL_LOGGING);
-        for (auto it = units.begin(); it != units.end(); ++it) {
+        for (auto it = m_CurrentTurnUnits.begin(); it != m_CurrentTurnUnits.end(); ++it) {
             GameCore::Unit::Instance* unit = m_pPlayer->GetUnits().Find(*it);
             if (!unit || unit->IsHuman()) continue;
-            const auto* definition = definitions.At(static_cast<unsigned>(unit->GetType()));
-            if (!definition->IsFoundCity()) continue;
+            if (!units.At(static_cast<unsigned>(unit->GetType()))->IsFoundCity()) continue;
             const GameCore::AI::GrandStrategic& strategicAi = m_pPlayer->GetGrandStrategicAI();
             const GameCore::AI::Planning::Instance* const& unitPlanning = unit->GetAiPlanner();
             GameCore::PlotCoord bestSpot;
@@ -296,12 +297,12 @@ void Homeland::PlotFirstTurnSettlerMoves() {
                 order.SetUnitOrder(moveRequest);
                 m_currentMoves.push_back(order);
                 if (log && log->IsEnabled()) {
-                    const int turn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
-                    const GameCore::PlayerTypes player = m_pPlayer->GetID();
-                    const char* unitType = GameCore::Definitions::GetUnitDefinitions().At(
-                        static_cast<unsigned>(unit->GetType()))->GetUnitType();
                     log->Message("%d, %d, %s, , , %s (%d), Move To: %d %d",
-                        turn, player, "HL: First turn settler", unitType, unit->GetID(), bestSpot.x, bestSpot.y);
+                        GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(),
+                        m_pPlayer->GetID(), "HL: First turn settler",
+                        GameCore::Definitions::GetUnitDefinitions().At(
+                            static_cast<unsigned>(unit->GetType()))->GetUnitType(),
+                        unit->GetID(), bestSpot.x, bestSpot.y);
                 }
             }
             bool bGoingToSettle = bestSpot.IsValid();
@@ -316,22 +317,21 @@ void Homeland::PlotFirstTurnSettlerMoves() {
                 order.SetUnitOrder(request);
                 m_currentMoves.push_back(order);
                 if (log && log->IsEnabled()) {
-                    const int turn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
-                    const GameCore::PlayerTypes player = m_pPlayer->GetID();
-                    const char* unitType = GameCore::Definitions::GetUnitDefinitions().At(
-                        static_cast<unsigned>(unit->GetType()))->GetUnitType();
                     log->Message("%d, %d, %s, , , %s (%d)",
-                        turn, player, "HL: First turn settler", unitType, unit->GetID());
+                        GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(),
+                        m_pPlayer->GetID(), "HL: First turn settler",
+                        GameCore::Definitions::GetUnitDefinitions().At(
+                            static_cast<unsigned>(unit->GetType()))->GetUnitType(), unit->GetID());
                 }
                 continue;
             }
             GameCore::Utilities::WeightedVector<GameCore::PlotCoord, 1> randomMoves;
             randomMoves.reserve(36);
-            const GameCore::Map::Instance* map = GameCore::Context::Globals::GetMap();
+            const GameCore::Map::Instance* const map = GameCore::Context::Globals::GetMap();
             bool knowsValidLocation = false;
             for (const auto& location : *unitPlanning) {
                 if (location.NumTurns <= 1) {
-                    const GameCore::Map::Plot::Instance* plot = map->GetPlot(location.ReachablePosition);
+                    const GameCore::Map::Plot::Instance* const plot = map->GetPlot(location.ReachablePosition);
                     const int distance = map->GetPlotDistance(location.ReachablePosition, unit->GetLocation());
                     const int weight = plot->GetOwner() == GameCore::PlayerTypes{-1} ? 5 * distance : distance;
                     randomMoves.push_back(location.ReachablePosition, weight);
@@ -352,12 +352,12 @@ void Homeland::PlotFirstTurnSettlerMoves() {
                 order.SetUnitOrder(moveRequest);
                 m_currentMoves.push_back(order);
                 if (log && log->IsEnabled()) {
-                    const int turn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
-                    const GameCore::PlayerTypes player = m_pPlayer->GetID();
-                    const char* unitType = GameCore::Definitions::GetUnitDefinitions().At(
-                        static_cast<unsigned>(unit->GetType()))->GetUnitType();
                     log->Message("%d, %d, %s, , , %s (%d), Move To: %d %d",
-                        turn, player, "HL: First turn settler", unitType, unit->GetID(), target.x, target.y);
+                        GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(),
+                        m_pPlayer->GetID(), "HL: First turn settler",
+                        GameCore::Definitions::GetUnitDefinitions().At(
+                            static_cast<unsigned>(unit->GetType()))->GetUnitType(),
+                        unit->GetID(), target.x, target.y);
                 }
             }
         }
