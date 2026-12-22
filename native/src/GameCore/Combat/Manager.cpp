@@ -142,6 +142,127 @@ Unit::Instance* Manager::GetBestReligiousDefender(const PlotCoord& kLocation, Pl
     return GetBestReligiousDefender(units, eDefendingPlayer, eAttackingPlayer, pkAttacker, uiOptions);
 }
 
+// Linux XP2 RVA 0x28c9e70
+Unit::Instance* Manager::GetBestDefender(const PlotCoord& kLocation, PlayerTypes eDefendingPlayer,
+        PlayerTypes eAttackingPlayer, const Unit::Instance* pkAttackingUnit, uint uiOptions) {
+    const auto* map = Context::Globals::GetMap();
+    bool cannotBypassCombatUnits = true;
+    if (pkAttackingUnit)
+        cannotBypassCombatUnits = !pkAttackingUnit->GetCombatModifiers().CanBypassCombatUnits();
+    const uint layer = pkAttackingUnit ? pkAttackingUnit->GetLocationLayer() : 0;
+    const auto& units = map->GetUnits().GetUnits(kLocation, layer);
+    const auto* visibility = eAttackingPlayer == PlayerTypes::NO_PLAYER
+        ? nullptr : &Context::Globals::GetPlayerVisibility(eAttackingPlayer);
+    Unit::Instance* best = nullptr;
+    const bool allowNonCombat = (uiOptions & CAN_BE_NON_COMBAT) ||
+        ((uiOptions & BYPASS_COMBAT_UNIT) && !cannotBypassCombatUnits);
+    const bool shouldCheckSpecialCombatUnits = (uiOptions & BYPASS_COMBAT_UNIT) && !cannotBypassCombatUnits;
+    for (auto it = units.begin(); it != units.end(); ++it) {
+        auto* unit = Unit::CManager::EditUnit(*it);
+        if (!unit || unit->IsDelayedDeath()) continue;
+        if (eDefendingPlayer != PlayerTypes::NO_PLAYER && unit->GetOwner() != eDefendingPlayer) continue;
+        if (unit->GetOwner() == eAttackingPlayer) continue;
+        if (eAttackingPlayer != PlayerTypes::NO_PLAYER && (uiOptions & MUST_BE_AT_WAR) &&
+            !IsEnemy(unit->GetOwner(), eAttackingPlayer)) continue;
+        if (allowNonCombat) {
+            if (unit == pkAttackingUnit) continue;
+        } else {
+            const bool combat = unit->IsCombat();
+            if (unit == pkAttackingUnit || !combat) continue;
+        }
+        if (visibility && !IsUnitVisible(eAttackingPlayer, unit, uiOptions)) continue;
+        if ((uiOptions & MUST_BE_ABLE_TO_MOVE) && (!unit->CanMove() || unit->IsCargo())) continue;
+        if ((uiOptions & MUST_NOT_BE_AIR_UNIT) && unit->GetDomain() == DomainTypes::DOMAIN_AIR) continue;
+        if (pkAttackingUnit && pkAttackingUnit->GetReligion().GetReligiousStrength() > 0 &&
+            unit->GetReligion().GetReligiousStrength() > 0) return unit;
+        if (shouldCheckSpecialCombatUnits &&
+            (unit->GetFormationClass() == FormationClassTypes::FORMATION_CLASS_SUPPORT ||
+             (unit->IsEmbarked() && !unit->GetCombatModifiers().CanFightWhileEmbarked()))) return unit;
+        if (Rules::Combat::Get().IsBetterDefenderThan(unit, best, pkAttackingUnit)) best = unit;
+    }
+    return best;
+}
+
+// Linux XP2 RVA 0x28cc7e0
+Unit::Instance* Manager::GetBestDefender(const PlotCoord& kLocation, PlayerTypes eDefendingPlayer,
+        const District::Instance* pkAttackingDistrict, uint uiOptions) {
+    const auto* map = Context::Globals::GetMap();
+    const auto& units = map->GetUnits().GetUnits(kLocation, uint{0});
+    PlayerTypes attackingPlayer = PlayerTypes::NO_PLAYER;
+    const Map::Player::Visibility::Instance* visibility = nullptr;
+    if (pkAttackingDistrict) {
+        attackingPlayer = pkAttackingDistrict->GetOwner();
+        if (attackingPlayer != PlayerTypes::NO_PLAYER)
+            visibility = &Context::Globals::GetPlayerVisibility(attackingPlayer);
+    }
+    Unit::Instance* best = nullptr;
+    for (auto it = units.begin(); it != units.end(); ++it) {
+        auto* unit = Unit::CManager::EditUnit(*it);
+        if (!unit || unit->IsDelayedDeath()) continue;
+        if (unit->GetOwner() == attackingPlayer) continue;
+        if (eDefendingPlayer != PlayerTypes::NO_PLAYER && unit->GetOwner() != eDefendingPlayer) continue;
+        if (attackingPlayer != PlayerTypes::NO_PLAYER && (uiOptions & MUST_BE_AT_WAR) &&
+            !IsEnemy(unit->GetOwner(), attackingPlayer)) continue;
+        if (visibility && !IsUnitVisible(attackingPlayer, unit, uiOptions)) continue;
+        if ((uiOptions & MUST_BE_ABLE_TO_MOVE) && (!unit->CanMove() || unit->IsCargo())) continue;
+        if ((uiOptions & MUST_NOT_BE_AIR_UNIT) && unit->GetDomain() == DomainTypes::DOMAIN_AIR) continue;
+        if (!(uiOptions & CAN_BE_NON_COMBAT) && !unit->IsCombat()) continue;
+        if (Rules::Combat::Get().IsBetterDefenderThan(unit, best, pkAttackingDistrict)) best = unit;
+    }
+    return best;
+}
+
+// Linux XP2 RVA 0x28cd470
+Unit::Instance* Manager::GetBestInterceptor(const PlotCoord& kLocation, const Unit::Instance* pkDefender,
+        PlayerTypes eDefendingPlayer, PlayerTypes eAttackingPlayer, const Unit::Instance* pkAttacker,
+        uint uiOptions) {
+    const auto* map = Context::Globals::GetMap();
+    const uint layer = pkAttacker ? pkAttacker->GetLocationLayer() : 0;
+    const auto& unitContainer = map->GetUnits();
+    const auto& units = unitContainer.GetUnits(kLocation, layer);
+    const auto* visibility = eAttackingPlayer != PlayerTypes::NO_PLAYER && (uiOptions & USE_ATTACKER_VISIBLITY)
+        ? &Context::Globals::GetPlayerVisibility(eAttackingPlayer) : nullptr;
+    Unit::Instance* best = nullptr;
+    for (auto it = units.begin(); it != units.end(); ++it) {
+        auto* unit = Unit::CManager::EditUnit(*it);
+        if (!unit || unit->IsDelayedDeath()) continue;
+        if (unit->GetOwner() == eAttackingPlayer) continue;
+        if (unit->GetDomain() != DomainTypes::DOMAIN_AIR) continue;
+        if (unit->GetActivityType() != UnitActivityTypes::ACTIVITY_INTERCEPT) continue;
+        if (eDefendingPlayer != PlayerTypes::NO_PLAYER && unit->GetOwner() != eDefendingPlayer) continue;
+        if (eAttackingPlayer != PlayerTypes::NO_PLAYER && (uiOptions & MUST_BE_AT_WAR) &&
+            !IsEnemy(unit->GetOwner(), eAttackingPlayer)) continue;
+        if (unit == pkAttacker) continue;
+        if (!(uiOptions & CAN_BE_NON_COMBAT) && !unit->IsCombat()) continue;
+        if (visibility && !visibility->IsVisible(unit)) continue;
+        if ((uiOptions & MUST_BE_ABLE_TO_MOVE) && (!unit->CanMove() || unit->IsCargo())) continue;
+        if (Rules::Combat::Get().IsBetterInterceptorThan(unit, best, pkAttacker) && unit != pkDefender)
+            best = unit;
+    }
+    if (best) return best;
+    for (int direction = 0; direction < 6; ++direction) {
+        const auto adjacent = map->GetAdjacentPlotLocation(kLocation, static_cast<DirectionTypes>(direction));
+        const auto& adjacentUnits = unitContainer.GetUnits(adjacent, layer);
+        for (auto it = adjacentUnits.begin(); it != adjacentUnits.end(); ++it) {
+            auto* unit = Unit::CManager::EditUnit(*it);
+            if (!unit || unit->IsDelayedDeath()) continue;
+            if (unit->GetOwner() == eAttackingPlayer) continue;
+            if (unit->GetDomain() != DomainTypes::DOMAIN_AIR) continue;
+            if (unit->GetActivityType() != UnitActivityTypes::ACTIVITY_INTERCEPT) continue;
+            if (eDefendingPlayer != PlayerTypes::NO_PLAYER && unit->GetOwner() != eDefendingPlayer) continue;
+            if (eAttackingPlayer != PlayerTypes::NO_PLAYER && (uiOptions & MUST_BE_AT_WAR) &&
+                !IsEnemy(unit->GetOwner(), eAttackingPlayer)) continue;
+            if (unit == pkAttacker) continue;
+            if (!(uiOptions & CAN_BE_NON_COMBAT) && !unit->IsCombat()) continue;
+            if (visibility && !visibility->IsVisible(unit)) continue;
+            if ((uiOptions & MUST_BE_ABLE_TO_MOVE) && (!unit->CanMove() || unit->IsCargo())) continue;
+            if (Rules::Combat::Get().IsBetterInterceptorThan(unit, best, pkAttacker) && unit != pkDefender)
+                best = unit;
+        }
+    }
+    return best;
+}
+
 // Linux XP2 RVA 0x28cd390
 CombatTypes Manager::GetCombatTypeFromMembers(Results& kCombatResults) {
     if (auto* attacker = kCombatResults.GetUnit(MEMBER_ATTACKER)) {
