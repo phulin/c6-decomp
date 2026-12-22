@@ -117,6 +117,41 @@ void Manager::Initialize(GameCore::Game::IInstance* pkParent) {
     SubscribeToSignals();
 }
 
+template<class MethodT0>
+void Manager::AllocateAndRegisterQuest(GameCore::QuestTypes q) {
+    if (static_cast<int>(q) < 0) return;
+    if (static_cast<int>(m_vpQuestLogic.get().size()) < static_cast<int>(q)) return;
+
+    m_vpQuestLogic[static_cast<int>(q)].reset(new (Platform::GetMemBlockType(),
+        "../../../Civ6/Src/GameCore/Shared/Base/Quests_Manager.h",
+        119, 51, 0) MethodT0);
+    m_vpQuestLogic[static_cast<int>(q)]->SubscribeToSignals();
+}
+
+// Linux XP2 RVA 0x26a8510
+template void Manager::AllocateAndRegisterQuest<Logic::ConvertCapitalToReligion>(GameCore::QuestTypes);
+
+// Linux XP2 RVA 0x26a85e0
+template void Manager::AllocateAndRegisterQuest<Logic::SendTradeRoute>(GameCore::QuestTypes);
+
+// Linux XP2 RVA 0x26a86b0
+template void Manager::AllocateAndRegisterQuest<Logic::ClearBarbarianCamp>(GameCore::QuestTypes);
+
+// Linux XP2 RVA 0x26a8780
+template void Manager::AllocateAndRegisterQuest<Logic::TrainUnitType>(GameCore::QuestTypes);
+
+// Linux XP2 RVA 0x26a8850
+template void Manager::AllocateAndRegisterQuest<Logic::ZoneDistrictType>(GameCore::QuestTypes);
+
+// Linux XP2 RVA 0x26a8920
+template void Manager::AllocateAndRegisterQuest<Logic::TriggerTechBoost>(GameCore::QuestTypes);
+
+// Linux XP2 RVA 0x26a89f0
+template void Manager::AllocateAndRegisterQuest<Logic::TriggerCivicBoost>(GameCore::QuestTypes);
+
+// Linux XP2 RVA 0x26a8ac0
+template void Manager::AllocateAndRegisterQuest<Logic::RecruitGreatPersonClass>(GameCore::QuestTypes);
+
 // Linux XP2 RVA 0x26a7460
 void Manager::SubscribeToSignals() {
     if (Context::Globals::GetContext()->GetWorldBuilder().IsActive()) return;
