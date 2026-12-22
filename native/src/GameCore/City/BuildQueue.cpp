@@ -92,6 +92,7 @@ const GameCore::City::Instance & BuildQueue::GetCity() const {
 #include "GameCore/Map/Resource/Manager.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/Player/CityID.hpp"
+#include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/DistrictID.hpp"
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Player/Espionage.hpp"
@@ -1616,6 +1617,68 @@ bool BuildQueue::PostCreateBuilding(const GameCore::Definition::Building & kBuil
     kPlayer.GetSignals().OnBuildingCreatedInCity.Dispatch(eBuilding, GetCity().GetID());
     Rules::Cities::Get().OnPostConstructionComplete(eBuilding, kLocation, m_pCity.edit(), false);
     return true;
+}
+
+// Linux XP2 RVA 0x285bea0
+bool BuildQueue::CreateBuilding(GameCore::BuildingTypes eBuildingType,
+    const GameCore::PlotCoord & kLocation, int iProgressPercentage,
+    bool bAllowUniqueOverride, bool bRefundExistingProduction) {
+    auto& kPlayer = Context::Globals::GetPlayer(GetCity().GetOwner());
+    if (bAllowUniqueOverride)
+        eBuildingType = kPlayer.GetCities().GetBuildBuilding(eBuildingType);
+
+    FixedPoint iProgressRefund(0);
+    bool bResult = false;
+    const auto* pBuildingInfo = Definitions::GetBuildingDefinitions().At(uint(eBuildingType));
+    if (pBuildingInfo) {
+        bool bQueueChanged = false;
+        if (iProgressPercentage >= 100 && IsBuildingQueued(eBuildingType)) {
+            if (bRefundExistingProduction)
+                iProgressRefund = m_axBuildingProgress[int(eBuildingType)];
+            bQueueChanged = JustRemoveBuilding(eBuildingType);
+        }
+
+        if (PreCreateBuilding(*pBuildingInfo, kLocation)) {
+            if (iProgressPercentage >= 100) {
+                if (bRefundExistingProduction) m_xProductionOverflow += iProgressRefund;
+                if (PostCreateBuilding(*pBuildingInfo, kLocation)) {
+                    const auto eCurrentProductionBuilding = GetCurrentProductionBuilding();
+                    bResult = true;
+                    if (eCurrentProductionBuilding != BuildingTypes(-1)) {
+                        Requirements::Results kResults;
+                        if (!CanConstruct(eCurrentProductionBuilding, kResults,
+                            false, false, false, false, false)) {
+                            PopFront();
+                            bQueueChanged = true;
+                        }
+                    }
+                }
+            } else {
+                int iProgress = 0;
+                const int iProgressRequired = GetBuildingProductionCost(
+                    eBuildingType, FeatureTypes(-1), ResourceTypes(-1));
+                if (iProgressPercentage > 0) {
+                    iProgress = iProgressRequired * iProgressPercentage / 100;
+                } else {
+                    iProgressPercentage = 0;
+                }
+                const FixedPoint xProgress(iProgress);
+                m_axBuildingProgress[int(eBuildingType)] = xProgress;
+
+                const int iBuildingPlotIndex = GetConstructionPlot(eBuildingType);
+                if (iBuildingPlotIndex >= 0) {
+                    const auto kBuildingLocation = Context::Globals::GetMap()->GetPlotXY(iBuildingPlotIndex);
+                    Rules::Cities::Get().OnConstructionChanged(eBuildingType, kBuildingLocation,
+                        m_pCity.edit(), iProgressPercentage, false);
+                    Reporting::Event::Send(Reporting::Event::Type(0xe66012a7, 0xccb6d5be),
+                        GetCity().GetComponentID(), kBuildingLocation, int(eBuildingType), iProgressPercentage);
+                }
+            }
+        }
+        if (bQueueChanged) CheckActiveProduction();
+    }
+
+    return bResult;
 }
 
 // Linux XP2 RVA 0x2850fc0
