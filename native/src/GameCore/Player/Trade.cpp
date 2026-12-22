@@ -1,9 +1,19 @@
-#include "FAutoArchiveClassContainer.inl"
 #include "FAutoVariableAccess.inl"
-#include "FAutoVariableConstructor.inl"
-#include "FAutoVariableDestructor.inl"
 #include "GameCore/ParentPtr.inl"
 #include "GameCore/Player/Trade.hpp"
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2b97f60
+const GameCore::Player::Instance & Trade::GetPlayer() const {
+    return *m_pPlayer;
+}
+
+} // namespace GameCore::Player
+
+#include "FAutoArchiveClassContainer.inl"
+#include "FAutoVariableConstructor.inl"
+#include "FAutoVariableDestructor.inl"
 #include "FixedPointT.inl"
 #include "AutoVariable/Functions.hpp"
 #include "AutoVariableString.hpp"
@@ -96,11 +106,6 @@ Trade::Trade()
       m_iDomesticTradeDisabledCount("m_iDomesticTradeDisabledCount", m_syncArchive),
       m_pPlayer(nullptr) {
     Reset();
-}
-
-// Linux XP2 RVA 0x2b97f60
-const GameCore::Player::Instance & Trade::GetPlayer() const {
-    return m_pPlayer.operator*();
 }
 
 // Linux XP2 RVA 0x2b95270
