@@ -1,3 +1,6 @@
+#include "fastdelegate/FastDelegate2.inl"
+#include "fastdelegate/FastDelegate4.inl"
+#include "fastdelegate/FastDelegate5.inl"
 #include "GameCore/Pathfinder/Instance.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/Context/Globals.hpp"
@@ -19,18 +22,12 @@
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Map/Route/Manager.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
-#include "GameCore/Pathfinder/InitializationParameters.hpp"
-#include "GameCore/Pathfinder/ResultNodeArray.hpp"
 #include "GameCore/Pathfinder/WorkingNode.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Rules/Movement/Instance.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "GameCore/Unit/Operations/Fortify.hpp"
 #include "RecycledIDContainer.hpp"
-
-namespace GameCore::Pathfinder {
-void PushChild(GameCore::Pathfinder::WorkingNode *, GameCore::Pathfinder::WorkingNode *);
-}
 
 namespace GameCore::Pathfinder {
 
@@ -402,6 +399,16 @@ void GameCore::Pathfinder::Instance::CreateChildren(WorkingNode * node) {
     }
 }
 
+namespace GameCore::Pathfinder {
+
+// Linux XP2 RVA 0x2a51490
+static void PushChild(WorkingNode* parent, WorkingNode* child) {
+    parent->m_apChildren.push_back(PackedCoord(
+        static_cast<unsigned int>(child->m_iX), static_cast<unsigned int>(child->m_iY)));
+}
+
+} // namespace GameCore::Pathfinder
+
 // Linux XP2 RVA 0x2a51150
 void GameCore::Pathfinder::Instance::LinkChild(WorkingNode * parent, WorkingNode * child) {
     GameCore::FixedPoint known;
@@ -437,21 +444,13 @@ void GameCore::Pathfinder::Instance::LinkChild(WorkingNode * parent, WorkingNode
     if (udHeuristic == 0) {
         child->m_iHeuristicCost = 0;
     } else {
-            const GameCore::FixedPoint hexCost = known - parent->m_xKnownCost;
-        child->m_iHeuristicCost = udHeuristic(child->m_iX, child->m_iY, m_iXdest, m_iYdest,
-                                                  hexCost);
+        const GameCore::FixedPoint hexCost = known - parent->m_xKnownCost;
+        child->m_iHeuristicCost = udHeuristic(child->m_iX, child->m_iY, m_iXdest, m_iYdest, hexCost);
     }
     child->m_xTotalCost = known.AddClamped(GameCore::FixedPoint(child->m_iHeuristicCost), nullptr);
     udFunc(udNotifyChild, parent, child, 4, m_pData);
     AddToOpen(child);
     PushChild(parent, child);
-}
-
-// Linux XP2 RVA 0x2a51490
-void GameCore::Pathfinder::PushChild(GameCore::Pathfinder::WorkingNode * parent,
-                                     GameCore::Pathfinder::WorkingNode * child) {
-    parent->m_apChildren.push_back(GameCore::Pathfinder::PackedCoord(
-            static_cast<unsigned int>(child->m_iX), static_cast<unsigned int>(child->m_iY)));
 }
 
 // Linux XP2 RVA 0x2a514d0
