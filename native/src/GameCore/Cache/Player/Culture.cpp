@@ -9,6 +9,7 @@
 #include "GameCore/HashID.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Player/GovernmentSlot.hpp"
+#include "GameCore/PlayerCulture/Reflection/SlotValuePair.hpp"
 #include "Localization/String.hpp"
 #include "FixedPointT.inl"
 
