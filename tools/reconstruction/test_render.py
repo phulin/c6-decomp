@@ -23,6 +23,10 @@ class RenderTest(unittest.TestCase):
     def draw(self, root, *children):
         return render(root, {r["name"]: r for r in (root, *children)}, self.problems)
 
+    def test_cache_fill_reads_private_era_data(self):
+        self.assertIn("friend class GameCore::Cache::Game::Eras;",
+                      self.draw(record("GameCore::Game::Eras")))
+
     def test_area_builder_can_assign_plot_area(self):
         body = self.draw(record("GameCore::Map::Plot::Instance"))
         self.assertIn("friend class GameCore::Map::Area::Builder;", body)
