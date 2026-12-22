@@ -19,3 +19,9 @@ template<class T, class Owner>
 FAutoVariable<T, Owner>::FAutoVariable(
     const AutoVariableString& name, FAutoArchive& owner, T&& value, bool track)
     : FAutoVariableBase(name, owner, track), m_owner(&owner), m_value(std::move(value)) {}
+
+// Linux XP2 RVA 0x2b32f80
+template<class T, class Owner>
+FAutoVariable<T, Owner>::FAutoVariable(
+    const AutoVariableString& name, FAutoArchive& owner, const T& value, bool track)
+    : FAutoVariableBase(name, owner, track), m_owner(&owner), m_value(value) {}
