@@ -84,6 +84,10 @@ class RenderTest(unittest.TestCase):
         self.assertIn("friend class GameCore::Player::Units;",
                       self.draw(record("GameCore::Unit::CInstance")))
 
+    def test_combat_updates_formation_movement_directly(self):
+        self.assertIn("friend class GameCore::Combat::Manager;",
+                      self.draw(record("GameCore::Formation::Instance")))
+
     def test_formation_movement_can_update_last_path(self):
         self.assertIn("friend class Movement;",
                       self.draw(record("GameCore::Formation::Instance")))
