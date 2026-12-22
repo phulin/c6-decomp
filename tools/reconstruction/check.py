@@ -98,6 +98,9 @@ rule object
 rule link
   command = cc -Wl,--gc-sections -o $out $in -pthread -lm -ldl -lgcc_s
   description = Linking $out
+rule test_archive
+  command = ar rcsT $out.$$$$.tmp $in && mv $out.$$$$.tmp $out
+  description = Indexing standalone test objects in $out
 rule archive
   command = ar rcs $out.$$$$.tmp $in && mv $out.$$$$.tmp $out
   description = Archiving $out
@@ -191,6 +194,15 @@ build reconstruction/XP2.stamp: declarations {quote(src)} | {quote(wrapper)}
         archive = "reconstruction/candidates.a" if ports else "reconstruction/libxp2.a"
         targets.append(archive)
         ninja += f"build {targets[-1]}: archive {' '.join(objects)}\n"
+    # GNU ld extracts archive members for references even in sections it
+    # later discards. Keep host-dependent global initialization in libxp2,
+    # but leave it out of the standalone test link. A test that actually
+    # uses a host global must provide it or fail with an undefined symbol.
+    if objects and tests:
+        startup = {"reconstruction/src/GameCore/Map/Properties.o"}
+        test_archive = "reconstruction/test-" + Path(archive).name
+        members = [obj for obj in objects if obj not in startup]
+        ninja += f"build {test_archive}: test_archive {' '.join(members)}\n"
     # Host imports needed by native tests stay outside the XP2 archive.
     support = []
     for path in sorted((native / "test_support").rglob("*.cpp")):
@@ -207,7 +219,7 @@ build reconstruction/XP2.stamp: declarations {quote(src)} | {quote(wrapper)}
         stem = "reconstruction/tests/bin/" + str(file.relative_to(native / "tests").with_suffix(""))
         binary = stem + ".test"
         obj = quote(stem + ".o")
-        inputs = [obj] + support + ([archive] if objects else []) + [quote(lib) for lib in libs]
+        inputs = [obj] + support + ([test_archive] if objects else []) + [quote(lib) for lib in libs]
         ninja += f"build {obj}: object {quote(file)} | {quote(wrapper)}\n"
         ninja += f"build {quote(binary)}: link {' '.join(inputs)}\n"
         targets.append(binary)
