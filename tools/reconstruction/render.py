@@ -349,6 +349,7 @@ def _render(record, records, problems, parents, anonymous):
             ("GameCore::Map::UnitContainer", "0x2a4eb4d, 0x2a4eb78"),
             ("GameCore::Cache::Map::Plot::Instance", "0x27f7e90, 0x27f81c0, 0x27f7f40, 0x27f8040")],
         "GameCore::Barbarian::Instance": [("Manager", "0x282eac0, 0x282eaa0, 0x282eb60")],
+        "GameCore::Trade::Manager": [("GameCore::Unit::Operations::MakeTradeRoute", "0x2da0b8a, 0x2da0bba")],
         "GameCore::Trade::Route": [("GameCore::Cache::City::Trade", "0x2720f04")],
         "GameCore::Trade::Vertex": [("Graph", "0x2bfabd0")],
         "GameCore::Trade::Edge": [("Graph", "0x2bfc690")],
