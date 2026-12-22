@@ -61,6 +61,14 @@ bool Chokepoint::JoinRegion(GameCore::IDType region) {
     return true;
 }
 
+// Linux XP2 RVA 0x2d03030
+bool Chokepoint::Contains(const GameCore::PlotCoord & test) const {
+    for (const GameCore::PlotCoord & it : m_chokepoints) {
+        if (it == test) return true;
+    }
+    return false;
+}
+
 // Linux XP2 RVA 0x2d02970
 void Chokepoint::Reset() { Uninitialize(); }
 
