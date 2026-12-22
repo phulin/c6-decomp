@@ -1491,9 +1491,14 @@ void Manager::CheckBackstabStart(Player::Instance * pTarget, Player::Instance * 
         const Definition::EmergencyAllianceReference & kEmergency, WarTypes eWar) {
     if (!pTarget) return;
     if (!pDefender) return;
-    if (eWar == static_cast<WarTypes>(0xfb189687)) return;
-    if (eWar == static_cast<WarTypes>(0x1f4de45)) return;
-    if (eWar == static_cast<WarTypes>(0x114b1c94)) return;
+    switch (eWar) {
+    case static_cast<WarTypes>(0xfb189687):
+    case static_cast<WarTypes>(0x1f4de45):
+    case static_cast<WarTypes>(0x114b1c94):
+        return;
+    default:
+        break;
+    }
     const PlayerTypes target = pTarget->GetID();
     StartEmergency(target, kEmergency, [pDefender](Instance * emergency) {
         emergency->m_Data.clear();
@@ -1609,14 +1614,21 @@ void Manager::OnPlayerDestroyed(Player::Instance * pDestroyedPlayer) {
     ::Types::Vector<Instance *, ::Types::LinearAlloc::Default<1, 0>> affected;
     const PlayerTypes player = pDestroyedPlayer->GetID();
     EditPlayersEmergencies(affected, player);
-    for (auto * emergency : affected) {
-        if (emergency->GetTarget() == player) continue;
-        for (auto member = emergency->m_Members.get_iterator(0);
-                member != emergency->m_Members.end(); ++member) {
-            if (*member != player) continue;
-            member = emergency->m_Members.erase(member);
-            EditParent()->GetSignals().OnEmergencyMemberKilled.Dispatch(
-                emergency->GetTarget(), emergency->eEmergencyType, emergency->iStartingTurn);
+    auto emergency = affected.begin();
+    const auto emergencyEnd = affected.end();
+    for (; emergency != emergencyEnd; ++emergency) {
+        auto * const pEmergency = *emergency;
+        if (pEmergency->GetTarget() == player) continue;
+        auto member = pEmergency->m_Members.get_iterator(0);
+        for (;;) {
+            if (*member == player) {
+                member = pEmergency->m_Members.erase(member);
+                EditParent()->GetSignals().OnEmergencyMemberKilled.Dispatch(
+                    pEmergency->eTarget, pEmergency->eEmergencyType, pEmergency->iStartingTurn);
+            } else {
+                ++member;
+            }
+            if (member == pEmergency->m_Members.end()) break;
         }
     }
 }
@@ -1626,11 +1638,15 @@ void Manager::OnPlayerTurnStarted(Player::Instance * pPlayer) {
     if (!pPlayer || !pPlayer->IsHuman()) return;
     for (const auto & signal : m_EmergencySignals) {
         if (signal.ePlayer != pPlayer->GetID()) continue;
-        if (signal.eEvent == static_cast<Events::EventTypes>(0x5a1081ff))
+        if (signal.eEvent == static_cast<Events::EventTypes>(0x5a1081ff)) {
             Reporting::Event::Send(Reporting::Event::Type(0x5a1081ff),
                 static_cast<int>(signal.eTarget), static_cast<int>(signal.eEmergency), signal.iStartingTurn);
-        Reporting::Event::Send(Reporting::Event::Type(0x219c09b6),
-            static_cast<int>(signal.eTarget), static_cast<int>(signal.eEmergency), signal.iStartingTurn);
+            Reporting::Event::Send(Reporting::Event::Type(0x219c09b6),
+                static_cast<int>(signal.eTarget), static_cast<int>(signal.eEmergency), signal.iStartingTurn);
+        } else {
+            Reporting::Event::Send(Reporting::Event::Type(0x219c09b6),
+                static_cast<int>(signal.eTarget), static_cast<int>(signal.eEmergency), signal.iStartingTurn);
+        }
     }
 }
 
