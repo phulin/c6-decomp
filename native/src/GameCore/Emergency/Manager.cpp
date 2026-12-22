@@ -4,11 +4,53 @@
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Map/Player/Visibility/Manager.hpp"
+#include "GameCore/Emergency/EmergencySignal.hpp"
+#include "GameCore/Definition/EmergencyAlliance.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/Capabilities/Manager.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Context/Instance.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/City/Religion.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Player/Religion.hpp"
+#include "GameCore/Definition/Religion.hpp"
+#include "GameCore/City/CManager.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Rules/Economic/Functions.hpp"
+#include "GameCore/Rules/Economic/Instance.hpp"
+#include "GameCore/Definition/EmergencyScoreSource.hpp"
+#include "GameCore/Definition/EmergencyBuff.hpp"
+#include "GameCore/Definition/EmergencyReward.hpp"
+#include "GameCore/Definition/EmergencyAlliance_XP2.hpp"
+#include "GameCore/PlotCoord.hpp"
+#include "GameCore/Types/Functions.hpp"
+#include "GameEffects/Functions.hpp"
+#include "GameEffects/AttachModifierResult.hpp"
+#include "GameEffects/IModifier.hpp"
+#include "GameEffects/IModifierDefinition.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/ModifierSystem.hpp"
+#include "GameEffects/RequirementSystem.hpp"
+#include "GameEffects/IRequirementSet.hpp"
+#include "GameEffects/GameSubType.hpp"
 #include "GameCore/Emergency/Manager.hpp"
+#include "GameCore/Message/Signal.inl"
 #include "GameCore/Emergency/Instance.hpp"
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/Interfaces/ILoggingManager1.hpp"
+#include "GameCore/Interfaces/ILogFile1.hpp"
+#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Utilities/Functions.hpp"
+#include "Platform/Memory.hpp"
 #include "Types/Vector.inl"
+#include <algorithm>
+
+namespace GameCore::Reporting::Event {
+int Send(Type kEvent, int iData1, int iData2, int iData3);
+}
 
 namespace GameCore::Emergency {
 
@@ -242,6 +284,834 @@ void Manager::MembersNeedToLookAtEmergency(GameCore::Emergency::Instance * pEmer
     if (pEmergency->m_InviteesLooked.size() != pEmergency->m_Members.size() + 1)
         pEmergency->m_InviteesLooked.resize(pEmergency->m_Members.size() + 1);
     for (auto member : pEmergency->m_Members) pEmergency->SetPlayerExamined(member, false);
+}
+
+} // namespace GameCore::Emergency
+
+namespace GameCore::Emergency {
+
+// Linux XP2 RVA 0x292a3d0
+void Manager::RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc) {
+    ms_uiComponentIndex = Game::GetInstance().RegisterComponent(pszComponentID, kFunc);
+    ms_uiComponentID = Utilities::MakeHash(pszComponentID);
+}
+
+// Linux XP2 RVA 0x292a450
+Manager * Manager::CreateComponent() {
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Emergency_Manager.cpp",
+        220, 51, 0) Manager();
+}
+
+// Linux XP2 RVA 0x292a4c0
+Manager::Manager() {
+    const char * header = "Game Turn, Emergency Type, Action, Player, Target";
+    Context::Globals::GetLogging()->SetLogFileName(
+        GAME_EMERGENCY_LOGGING, L"Game_Emergencies.csv", 0, header);
+    Context::Globals::GetLogging()->SetTypeEnabled(GAME_EMERGENCY_LOGGING, true);
+}
+
+// Linux XP2 RVA 0x292a620
+Manager::~Manager() = default;
+
+// Linux XP2 RVA 0x292f160
+bool Manager::GetNextEmergencyThatNeedsPlayerAttention(
+        PlayerTypes currentPlayer, PlayerTypes & eTarget, EmergencyTypes & eEmergencyType) const {
+    for (auto it = m_Emergencies.begin(); it != m_Emergencies.end(); ++it) {
+        if (it->bComplete || it->HasPlayerExamined(currentPlayer)) continue;
+        eTarget = it->eTarget;
+        eEmergencyType = it->eEmergencyType;
+        return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x29309e0
+void Manager::PlayerGlancedAtEmergency(PlayerTypes playerID, Instance * pEmergency) {
+    if (pEmergency) pEmergency->SetPlayerExamined(playerID, true);
+}
+
+// Linux XP2 RVA 0x2930e40
+void Manager::ApplyFunctionToMatchingEmergencies(
+        const GameCore::Definition::EmergencyAllianceReference & kEmergencyDef,
+        std::function<void (Instance *)> FUNC) {
+    GetParent()->GetCurrentGameTurn();
+    for (auto & emergency : m_Emergencies) {
+        if (emergency.m_Success.size() == 0 || static_cast<uint>(emergency.eEmergencyType) != kEmergencyDef->GetCollectionIndex() ||
+            emergency.bComplete || emergency.iEndingTurn == -1) continue;
+        FUNC(&emergency);
+    }
+}
+
+// Linux XP2 RVA 0x2931de0
+void Manager::ChangePlayerScore(PlayerTypes ePlayer, PlayerTypes eTarget, EmergencyTypes eEmergency, int amount) {
+    const size_t playerIndex = static_cast<size_t>(ePlayer);
+    for (auto & emergency : m_Emergencies) {
+        if (emergency.bComplete || emergency.iEndingTurn == -1 ||
+            emergency.eEmergencyType != static_cast<EmergencyTypes>(Types::GetIndex(eEmergency)) ||
+            !emergency.ContainsPlayerID(ePlayer) || emergency.eTarget == ePlayer || emergency.eTarget != eTarget) continue;
+        emergency.m_PlayerScores[playerIndex] += amount;
+    }
+}
+
+// Linux XP2 RVA 0x2931ee0
+void Manager::ChangePlayerScore(PlayerTypes ePlayer, EmergencyTypes eEmergency, int amount) {
+    const size_t playerIndex = static_cast<size_t>(ePlayer);
+    for (auto & emergency : m_Emergencies) {
+        if (emergency.bComplete || emergency.iEndingTurn == -1 ||
+            emergency.eEmergencyType != static_cast<EmergencyTypes>(Types::GetIndex(eEmergency)) ||
+            !emergency.ContainsPlayerID(ePlayer) || emergency.eTarget == ePlayer) continue;
+        emergency.m_PlayerScores[playerIndex] += amount;
+    }
+}
+
+// Linux XP2 RVA 0x2930920
+void Manager::RejectEmergency(PlayerTypes eRejectee, PlayerTypes eTarget, EmergencyTypes eEmergencyType) {
+    auto * pEmergency = EditEmergency(eTarget, eEmergencyType);
+    if (!pEmergency || !pEmergency->ContainsPlayerID(eRejectee)) return;
+    auto it = pEmergency->m_Members.begin();
+    const auto end = pEmergency->m_Members.end();
+    for (; it != end && *it != eRejectee; ++it) {}
+    if (it == end) return;
+    PlayerGlancedAtEmergency(eRejectee, pEmergency);
+    pEmergency->m_Members.erase(it);
+    EditParent()->GetSignals().OnEmergencyRejected.Dispatch(
+        pEmergency->eTarget, pEmergency->eEmergencyType, pEmergency->iStartingTurn);
+}
+
+// Linux XP2 RVA 0x292c000
+void Manager::Uninitialize() {
+    if (!m_pkParent) {
+        m_handles.clear();
+        return;
+    }
+    if (Context::Globals::GetContext()->GetCapabilities()->HasCapability(0x370521e0)) {
+        const auto & kEmergencyDefinitions = Definitions::GetEmergencyAllianceDefinitions();
+        for (uint i = 0; i < m_handles.size(); i += 2) {
+            const auto * kEmergency = kEmergencyDefinitions.At(i >> 1);
+            switch (kEmergency->GetTriggerHash()) {
+            case 0x4822d7a8: case 0x48ed2676: case 0x6134199e: case 0x61a4d669:
+            case 0x7088855a: case 0x63e0b202: case 0xb8f3b387: case 0xf4a7407b:
+            case 0x193aa34e: case 0x9a428a94: case 0xa4fb4f0f:
+                m_handles[i].Unsubscribe();
+                break;
+            }
+            switch (kEmergency->GetGoalTriggerHash()) {
+            case 0x61a4d669: case 0xbbceab76: case 0xda9861cd: case 0x7088855a:
+                m_handles[i + 1].Unsubscribe();
+                break;
+            }
+        }
+    }
+    m_handles.clear();
+    DetachScoreListeners();
+    m_OnPlayerDestroyed.Unsubscribe();
+    m_OnPlayerTurnStart.Unsubscribe();
+}
+
+// Linux XP2 RVA 0x292a6a0
+void Manager::Initialize(GameCore::Game::IInstance * pkParent) {
+    m_pkParent = pkParent;
+    if (!m_pkParent) return;
+    if (!Context::Globals::GetContext()->GetCapabilities()->HasCapability(0x370521e0)) return;
+
+    const auto & kEmergencyDefinitions = Definitions::GetEmergencyAllianceDefinitions();
+    m_handles.resize(kEmergencyDefinitions.GetCount() * 2);
+    for (uint i = 0; i < m_handles.size(); i += 2) {
+        const auto * kEmergency = kEmergencyDefinitions.At(i >> 1);
+        switch (kEmergency->GetTriggerHash()) {
+        case 0x61a4d669:
+            m_handles[i] = EditParent()->GetSignals().OnCityOccupied.Subscribe(
+                [this, kEmergency](PlayerTypes previousOwner, const City::Instance * city) {
+                    CheckMilitaryAllianceStart(previousOwner, city->GetOwner(), city, kEmergency);
+                });
+            break;
+        case 0xa4fb4f0f:
+            m_handles[i] = EditParent()->GetSignals().OnCityBuilt.Subscribe(
+                [this, kEmergency](City::Instance * city, bool copiedCity) {
+                    CheckSettlementAllianceStart(city, copiedCity, kEmergency);
+                });
+            break;
+        case 0x193aa34e:
+            m_handles[i] = EditParent()->GetSignals().OnCityConquered.Subscribe(
+                [this, kEmergency](PlayerTypes previousOwner, const City::Instance * city) {
+                    CheckCityStateStart(previousOwner, city, kEmergency);
+                });
+            break;
+        case 0x7088855a:
+            m_handles[i] = EditParent()->GetSignals().OnCityChangesReligion.Subscribe(
+                [this, kEmergency](City::Instance * city, ReligionTypes oldReligion, ReligionTypes newReligion) {
+                    CheckReligiousStart(city, oldReligion, newReligion, kEmergency);
+                });
+            break;
+        case 0x48ed2676:
+            m_handles[i] = EditParent()->GetSignals().OnSpyDetected.Subscribe(
+                [this, kEmergency](const Player::Instance * target, const Player::Instance * defender) {
+                    CheckSpyingStart(target, defender, kEmergency);
+                });
+            break;
+        case 0xf4a7407b:
+            m_handles[i] = EditParent()->GetSignals().OnNuclearWeaponDetonated.Subscribe(
+                [this, kEmergency](const Player::Instance * target, const PlotCoord & plot, WMDTypes) {
+                    CheckNuclearStart(target, plot, kEmergency);
+                });
+            break;
+        case 0x6134199e:
+            m_handles[i] = EditParent()->GetSignals().OnWarDeclared.Subscribe(
+                [this, kEmergency](Player::Instance * attacker, Player::Instance * defender, WarTypes war, bool) {
+                    CheckBackstabStart(attacker, defender, kEmergency, war);
+                });
+            break;
+        case 0x63e0b202:
+            m_handles[i] = EditParent()->GetSignals().OnPlayerHitByRandomEvent.Subscribe(
+                [this, kEmergency](RandomEventTypes, PlayerTypes player, uint tiles, uint population, uint units) {
+                    CheckAidRequestStart(player, tiles, population, units, kEmergency);
+                });
+            break;
+        case 0xb8f3b387:
+            m_handles[i] = EditParent()->GetSignals().OnWorldCongressNormalStageThisPhase.Subscribe(
+                [this, kEmergency](GameCore::Congress::Manager &) { CheckInjectionStart(kEmergency); });
+            break;
+        case 0x4822d7a8:
+            m_handles[i] = EditParent()->GetSignals().OnWarDeclared.Subscribe(
+                [this, kEmergency](Player::Instance * attacker, Player::Instance * defender, WarTypes war, bool) {
+                    CheckMilitaryAidStart(attacker, defender, kEmergency, war);
+                });
+            break;
+        case 0x9a428a94:
+            m_handles[i] = EditParent()->GetSignals().OnGameTurnStarted.Subscribe(
+                [this, kEmergency](uint) { CheckInjectionStart(kEmergency); });
+            break;
+        }
+
+        switch (kEmergency->GetGoalTriggerHash()) {
+        case 0x61a4d669:
+            m_handles[i + 1] = EditParent()->GetSignals().OnCityOccupied.Subscribe(
+                [this, kEmergency](PlayerTypes previousOwner, const City::Instance * city) {
+                    CheckMilitaryAllianceGoal(previousOwner, city, kEmergency);
+                });
+            break;
+        case 0xbbceab76:
+            m_handles[i + 1] = EditParent()->GetSignals().OnCityLiberated.Subscribe(
+                [this, kEmergency](PlayerTypes, const City::Instance * city) {
+                    CheckCityStateGoal(city, kEmergency);
+                });
+            break;
+        case 0x7088855a:
+            m_handles[i + 1] = EditParent()->GetSignals().OnCityChangesReligion.Subscribe(
+                [this, kEmergency](City::Instance * city, ReligionTypes oldReligion, ReligionTypes newReligion) {
+                    CheckReligiousGoal(city, oldReligion, newReligion, kEmergency);
+                });
+            break;
+        case 0xda9861cd:
+            m_handles[i + 1] = EditParent()->GetSignals().OnGameTurnStarted.Subscribe(
+                [this, kEmergency](uint turn) { CheckNewReligiousGoal(kEmergency, turn); });
+            break;
+        }
+    }
+
+    AttachScoreListeners();
+    m_OnPlayerDestroyed = EditParent()->GetSignals().OnPlayerDestroyed.Subscribe(
+        [this](Player::Instance * player) { OnPlayerDestroyed(player); });
+    m_OnPlayerTurnStart = EditParent()->GetSignals().OnPlayerTurnStarted.Subscribe(
+        [this](Player::Instance * player) { OnPlayerTurnStarted(player); });
+    m_Emergencies.clear();
+    m_tempEmergencies.clear();
+    m_EmergencySignals.clear();
+}
+
+// Linux XP2 RVA 0x292b4b0
+void Manager::AttachScoreListeners() {
+    const auto & kEmergencyScoreSourceDefinitions = Definitions::GetEmergencyScoreSourceDefinitions();
+    for (auto pDef : kEmergencyScoreSourceDefinitions) {
+        if (pDef->GetFromProject()) {
+            m_scoreHandles.push_back(EditParent()->GetSignals().OnProjectAdvancedInCity.Subscribe(
+                [this, pDef](City::Instance * city, ProjectTypes project) {
+                    ScoreOnProjectComplete(city, project, pDef);
+                }));
+        }
+        if (pDef->IsMilitaryInEnemyTerritory()) {
+            m_scoreHandles.push_back(EditParent()->GetSignals().OnGameTurnStarted.Subscribe(
+                [this, pDef](uint) { ScoreOnMilitaryInEnemyTerritory(pDef); }));
+        }
+        if (pDef->IsReligiousUnitsInEnemyTerritory()) {
+            m_scoreHandles.push_back(EditParent()->GetSignals().OnGameTurnStarted.Subscribe(
+                [this, pDef](uint) { ScoreOnReligionInEnemyTerritory(pDef); }));
+        }
+        if (pDef->IsFromGold()) {
+            m_scoreHandles.push_back(EditParent()->GetSignals().OnDealEnacted.Subscribe(
+                [this, pDef](PlayerTypes sender, PlayerTypes target, const Diplomacy::Deal::Instance & deal) {
+                    ScoreOnGoldPerTurn(sender, target, deal, pDef);
+                }));
+            m_scoreHandles.push_back(EditParent()->GetSignals().OnDealEnacted.Subscribe(
+                [this, pDef](PlayerTypes sender, PlayerTypes target, const Diplomacy::Deal::Instance & deal) {
+                    ScoreOnGoldFromDeal(sender, target, deal, pDef);
+                }));
+            m_scoreHandles.push_back(EditParent()->GetSignals().OnDealItemReneged.Subscribe(
+                [this, pDef](PlayerTypes sender, PlayerTypes target, const Diplomacy::Deal::Item::Instance & item) {
+                    ScoreOnGoldPerTurnReneged(sender, target, item, pDef);
+                }));
+        }
+        if (pDef->IsKilledEnemyUnit()) {
+            m_scoreHandles.push_back(EditParent()->GetSignals().OnCombatOccurred.Subscribe(
+                [this, pDef](const Combat::Results & result) { ScoreOnKilledEnemy(result, pDef); }));
+        }
+        if (pDef->IsAttackedEnemyCity()) {
+            m_scoreHandles.push_back(EditParent()->GetSignals().OnCombatOccurred.Subscribe(
+                [this, pDef](const Combat::Results & result) { ScoreOnAttackedEnemyCity(result, pDef); }));
+        }
+        if (pDef->IsReligionAttackedEnemy()) {
+            m_scoreHandles.push_back(EditParent()->GetSignals().OnCombatOccurred.Subscribe(
+                [this, pDef](const Combat::Results & result) { ScoreOnReligionAttack(result, pDef); }));
+        }
+        if (pDef->IsFromFavor()) {
+            m_scoreHandles.push_back(EditParent()->GetSignals().OnGameTurnStarted.Subscribe(
+                [this, pDef](uint) { ScoreOnFavorPerTurn(pDef); }));
+        }
+        if (pDef->IsFromCO2Footprint()) {
+            m_scoreHandles.push_back(EditParent()->GetSignals().OnGameTurnStarted.Subscribe(
+                [this, pDef](uint) { ScoreOnCO2PerTurn(pDef); }));
+        }
+        if (pDef->GetFromGreatPerson()) {
+            m_scoreHandles.push_back(EditParent()->GetSignals().OnGreatPersonPointsChanged.Subscribe(
+                [this, pDef](Player::Instance * player, GreatPersonClassTypes greatPerson,
+                             FixedPointT<8>, FixedPointT<8> change) {
+                    ScoreOnGreatPersonPoints(player, greatPerson, change.AsInt(), pDef);
+                }));
+        }
+        if (pDef->GetFromBuilding()) {
+            m_scoreHandles.push_back(EditParent()->GetSignals().OnGameTurnStarted.Subscribe(
+                [this, pDef](uint) { ScoreFromBuilding(pDef); }));
+        }
+        if (pDef->GetFromDistrict()) {
+            m_scoreHandles.push_back(EditParent()->GetSignals().OnGameTurnStarted.Subscribe(
+                [this, pDef](uint) { ScoreFromDistrict(pDef); }));
+        }
+        if (pDef->IsReligiousInEnemyTerritory()) {
+            m_scoreHandles.push_back(EditParent()->GetSignals().OnGameTurnStarted.Subscribe(
+                [this, pDef](uint) { ScoreOnReligionInEnemyTerritory(pDef); }));
+        }
+        if (pDef->IsFromAtWar()) {
+            m_scoreHandles.push_back(EditParent()->GetSignals().OnGameTurnStarted.Subscribe(
+                [this, pDef](uint) { ScoreOnAtWarPerTurn(pDef); }));
+        }
+        if (pDef->IsFromBadCO2Footprint()) {
+            m_scoreHandles.push_back(EditParent()->GetSignals().OnGameTurnStarted.Subscribe(
+                [this, pDef](uint) { ScoreOnBadCO2PerTurn(pDef); }));
+        }
+        if (pDef->IsFromSacrificedUnitStrength()) {
+            m_scoreHandles.push_back(EditParent()->GetSignals().OnUnitSacrificed.Subscribe(
+                [this, pDef](const Unit::Instance * unit, const Unit::Instance *) {
+                    ScoreOnSacrificedUnit(unit, pDef);
+                }));
+        }
+    }
+}
+
+// Linux XP2 RVA 0x292fcb0
+void Manager::ApplyBuffs(Instance * pEmergency) {
+    if (!pEmergency || pEmergency->eEmergencyType == static_cast<EmergencyTypes>(-1)) return;
+    const auto * pEmergencyDefinition = Definitions::GetEmergencyAllianceDefinitions().At(
+        static_cast<uint>(pEmergency->eEmergencyType));
+    if (!pEmergencyDefinition || pEmergencyDefinition->GetEffects().GetCount() == 0) return;
+
+    auto & modifierSystem = EditParent()->GetGameEffects()->GetModifierSystem();
+    const auto emergencyReference = GameEffects::MakeEmergencyReference(
+        pEmergency->eTarget, static_cast<EmergencyTypes>(pEmergencyDefinition->GetCollectionIndex()),
+        pEmergency->iStartingTurn);
+    const auto emergencyObject = GameEffects::MakeObject(emergencyReference);
+    for (const auto * pBuff : pEmergencyDefinition->GetEffects())
+        modifierSystem.AttachModifier(emergencyObject, pBuff->GetModifierID(), true);
+}
+
+// Linux XP2 RVA 0x2930290
+void Manager::RemoveBuffs(Instance * pEmergency) {
+    if (!pEmergency || pEmergency->eEmergencyType == static_cast<EmergencyTypes>(-1)) return;
+    const auto * pEmergencyDefinition = Definitions::GetEmergencyAllianceDefinitions().At(
+        static_cast<uint>(pEmergency->eEmergencyType));
+    if (!pEmergencyDefinition || pEmergencyDefinition->GetEffects().GetCount() == 0) return;
+
+    auto & modifierSystem = EditParent()->GetGameEffects()->GetModifierSystem();
+    const auto emergencyReference = GameEffects::MakeEmergencyReference(
+        pEmergency->eTarget, static_cast<EmergencyTypes>(pEmergencyDefinition->GetCollectionIndex()),
+        pEmergency->iStartingTurn);
+    const auto emergencyObject = GameEffects::MakeObject(emergencyReference);
+    const auto modifiers = modifierSystem.GetModifiersOwnedBy(emergencyObject);
+    for (auto modifier : modifiers) {
+        const uint modifierHash = Utilities::MakeHash(modifier->GetDefinition()->GetId().c_str());
+        for (const auto * pBuff : pEmergencyDefinition->GetEffects()) {
+            if (pBuff->GetModifierIDHash() == modifierHash) {
+                modifierSystem.ClearModifier(modifier);
+                break;
+            }
+        }
+    }
+}
+
+// Linux XP2 RVA 0x292fed0
+void Manager::ApplyWar(Instance * pInstance) {
+    if (!pInstance) return;
+    const auto & relations = Game::DiplomaticRelations::Get();
+    const auto target = pInstance->eTarget;
+    for (auto memberIt = pInstance->GetMemberPlayers(); memberIt != pInstance->GetMemberPlayersEnd(); ++memberIt) {
+        const auto memberID = *memberIt;
+        auto & member = Player::Manager::GetInstance().GetPlayer(memberID);
+        auto & targetPlayer = Player::Manager::GetInstance().GetPlayer(target);
+        if (relations.HasDeclaredFriendship(memberID, target)) {
+            member.EditDiplomacy().SetHasDeclaredFriendship(target, false);
+            targetPlayer.EditDiplomacy().SetHasDeclaredFriendship(memberID, false);
+        }
+        if (relations.IsAllied(memberID, target)) {
+            member.EditDiplomacy().SetHasAllied(target, static_cast<AllianceTypes>(-1));
+            targetPlayer.EditDiplomacy().SetHasAllied(memberID, static_cast<AllianceTypes>(-1));
+        }
+        if (!relations.IsAtWar(memberID, target))
+            member.EditDiplomacy().DeclareWarOn(target, static_cast<WarTypes>(0x1f4de45), true, false, false);
+    }
+}
+
+// Linux XP2 RVA 0x2930480
+void Manager::ApplyRewards(Instance * pEmergency, bool bSuccess) {
+    const GameCore::Definition::EmergencyAlliance * pEmergencyDefinition = nullptr;
+    GameEffects::ModifierSystem * modifierSystem = nullptr;
+    if (pEmergency && pEmergency->eEmergencyType != static_cast<EmergencyTypes>(-1)) {
+        pEmergencyDefinition = Definitions::GetEmergencyAllianceDefinitions().At(
+            static_cast<uint>(pEmergency->eEmergencyType));
+    }
+    if (pEmergencyDefinition && pEmergencyDefinition->GetRewards().GetCount() != 0) {
+        modifierSystem = &EditParent()->GetGameEffects()->GetModifierSystem();
+        const auto emergencyReference = GameEffects::MakeEmergencyReference(
+            pEmergency->eTarget, static_cast<EmergencyTypes>(pEmergencyDefinition->GetCollectionIndex()),
+            pEmergency->iStartingTurn);
+        const auto emergencyObject = GameEffects::MakeObject(emergencyReference);
+        for (const auto * pReward : pEmergencyDefinition->GetRewards()) {
+            if ((pReward->IsOnSuccess() && bSuccess) || (!pReward->IsOnSuccess() && !bSuccess))
+                modifierSystem->AttachModifier(emergencyObject, pReward->GetModifierID(), true);
+        }
+    }
+
+    auto * log = Context::Globals::GetLogging()->GetLogFile(GAME_EMERGENCY_LOGGING);
+    if (!log || !log->IsEnabled() || !bSuccess) return;
+    const int currentTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+    const char * emergencyType = pEmergencyDefinition ? pEmergencyDefinition->GetEmergencyType() : "";
+    for (auto member = pEmergency->GetMemberPlayers(); member != pEmergency->GetMemberPlayersEnd(); ++member) {
+        const char * tier = "NO SCORE";
+        if (pEmergency->IsPlayerInFirstPlace(*member)) tier = "FIRST PLACE";
+        else if (pEmergency->IsPlayerInTopScoreBracket(*member)) tier = "TOP RANK";
+        else if (pEmergency->IsPlayerInBottomScoreBracket(*member)) tier = "BOTTOM RANK";
+        log->Message("%d, %s, SCORING, %d, %s, %d", currentTurn, emergencyType,
+            static_cast<int>(*member), tier, pEmergency->GetPlayerScore(*member));
+    }
+}
+
+// Linux XP2 RVA 0x292d0d0
+FailureTypes Manager::ConfirmEmergency(Instance * pEmergency, bool bOngoing) const {
+    if (!pEmergency) return NO_FAILURE;
+    const auto * definition = Definitions::GetEmergencyAllianceDefinitions().At(
+        static_cast<uint>(pEmergency->eEmergencyType));
+    const auto data = pEmergency->GetData(static_cast<Instance::DataTypes>(0));
+    if (data == pEmergency->GetDataEnd()) return NO_FAILURE;
+    const auto * firstCity = City::CManager::GetCityAt(*data);
+    if (bOngoing) {
+        const uint goalTrigger = definition->GetGoalTriggerHash();
+        if (goalTrigger != 0x7088855a && goalTrigger != 0xda9861cd) return NO_FAILURE;
+        return firstCity ? NO_FAILURE : CITY_DESTROYED;
+    }
+    const uint trigger = definition->GetTriggerHash();
+    if (trigger != 0x7088855a && trigger != 0x61a4d669 && trigger != 0x193aa34e)
+        return NO_FAILURE;
+    if (!firstCity) return CITY_DESTROYED;
+    if (trigger == 0x193aa34e && firstCity->GetOwner() != pEmergency->eTarget)
+        return CITY_GIFTED;
+    if (trigger != 0x7088855a) {
+        if (firstCity->GetOwner() == firstCity->GetOriginalOwner()) return CITY_ORIGINAL_OWNER;
+        if (firstCity->GetOwner() == firstCity->GetOwnerBeforeOccupation()) return CITY_PREVIOUS_OWNER;
+    }
+    return NO_FAILURE;
+}
+
+// Linux XP2 RVA 0x292f2c0
+void Manager::FillEmergency(Instance * pEmergency) {
+    if (!pEmergency) return;
+    const auto * definition = Definitions::GetEmergencyAllianceDefinitions().At(
+        static_cast<uint>(pEmergency->eEmergencyType));
+    const auto data = pEmergency->GetData(static_cast<Instance::DataTypes>(0));
+    const auto dataEnd = pEmergency->GetDataEnd();
+    switch (definition->GetTriggerHash()) {
+    case 0x9a428a94: case 0xb8f3b387: case 0x48ed2676: case 0x5fe7d949:
+    case 0x4822d7a8: case 0x63e0b202:
+        pEmergency->m_Success.clear();
+        pEmergency->m_Success.push_back(false);
+        break;
+    case 0xa4fb4f0f: case 0x61a4d669:
+        if (data != dataEnd) {
+            const auto * city = City::CManager::GetCityAt(*data);
+            if (city && city->GetOwner() == pEmergency->eTarget) {
+                pEmergency->m_Data.resize(1);
+                pEmergency->m_Success.clear();
+                pEmergency->m_Success.push_back(false);
+                break;
+            }
+        }
+        [[fallthrough]];
+    case 0x6134199e: case 0xf4a7407b: {
+        const auto * player = Context::Globals::GetPlayerManager().GetValidPlayer(pEmergency->eTarget);
+        const auto * capital = player ? player->GetCities().GetCapitalCity() : nullptr;
+        pEmergency->m_Data.clear();
+        pEmergency->m_Success.clear();
+        if (capital && capital->GetPlot()) {
+            pEmergency->m_Data.push_back(capital->GetPlot()->GetIndex());
+            pEmergency->m_Success.push_back(false);
+        }
+        pEmergency->m_DataType = static_cast<Instance::DataTypes>(0);
+        break;
+    }
+    case 0x193aa34e:
+        if (data != dataEnd) {
+            pEmergency->m_Data.resize(1);
+            pEmergency->m_Success.clear();
+            pEmergency->m_Success.push_back(false);
+            pEmergency->m_DataType = static_cast<Instance::DataTypes>(0);
+        }
+        break;
+    case 0x7088855a:
+        if (data != dataEnd) {
+            const uint plot = *data;
+            int count = Rules::Economic::Get().AdjustForGameSpeed(
+                definition->GetDuration(), static_cast<GameSpeed_ScalingTypes>(0xafc894aa)) / 2 + 1;
+            pEmergency->m_Data.clear();
+            pEmergency->m_Success.clear();
+            while (count-- > 0) {
+                pEmergency->m_Data.push_back(plot);
+                pEmergency->m_Success.push_back(false);
+            }
+        }
+        break;
+    }
+}
+
+// Linux XP2 RVA 0x292f5c0
+void Manager::StartEmergency(PlayerTypes eTarget,
+        const Definition::EmergencyAllianceReference & kEmergency,
+        std::function<void (Instance *)> FUNC) {
+    if (!Context::Globals::GetContext()->GetCapabilities()->HasCapability(0x370521e0) ||
+            GetEmergency(eTarget, static_cast<EmergencyTypes>(kEmergency->GetCollectionIndex()))) return;
+    const char * targetRequirements = kEmergency->GetTargetRequirementSet();
+    if (!targetRequirements || !targetRequirements[0]) return;
+
+    Instance temporary;
+    temporary.eTarget = eTarget;
+    temporary.eEmergencyType = static_cast<EmergencyTypes>(kEmergency->GetCollectionIndex());
+    FUNC(&temporary);
+    m_tempEmergencies.push_back(temporary);
+
+    auto & requirementSystem = EditParent()->GetGameEffects()->GetRequirementSystem();
+    const auto emergencyReference = GameEffects::MakeEmergencyReference(
+        eTarget, temporary.eEmergencyType, -1);
+    const auto emergencyObject = GameEffects::MakeObject(emergencyReference);
+    auto & playerManager = Context::Globals::GetPlayerManager();
+    auto * targetPlayer = playerManager.GetValidPlayer(eTarget);
+    const auto * xp2Definition = Definitions::GetEmergencyAlliance_XP2Definitions().Find(
+        kEmergency->GetEmergencyTypeHash());
+    bool targetAllowed = false;
+    if (eTarget == static_cast<PlayerTypes>(-1)) {
+        const auto gameObject = GameEffects::MakeGameObject(static_cast<GameEffects::GameSubType>(0), 0);
+        const auto requirementSet = requirementSystem.GetRequirementSet(
+            emergencyObject, gameObject, targetRequirements);
+        targetAllowed = requirementSet && requirementSet->IsMet();
+    } else if (targetPlayer && targetPlayer->IsMajor() && xp2Definition) {
+        const auto targetObject = GameEffects::MakeObject(targetPlayer);
+        targetAllowed = requirementSystem.GetRequirementSet(
+            emergencyObject, targetObject, targetRequirements)->IsMet();
+    }
+    if (targetAllowed) {
+        ::Types::Vector<PlayerTypes, ::Types::LinearAlloc::Default<1, 0>> members;
+        for (auto * player : playerManager.GetAliveMajors()) {
+            bool allowed = true;
+            const char * memberRequirements = kEmergency->GetMemberRequirementSet();
+            if (eTarget != static_cast<PlayerTypes>(-1) && memberRequirements && memberRequirements[0]) {
+                const auto playerObject = GameEffects::MakeObject(player);
+                const auto requirementSet = requirementSystem.GetRequirementSet(
+                    emergencyObject, playerObject, memberRequirements);
+                allowed = requirementSet && requirementSet->IsMet();
+            }
+            if (!allowed || (eTarget != static_cast<PlayerTypes>(-1) &&
+                    !player->GetDiplomacy().HasMet(eTarget))) continue;
+            if (eTarget != static_cast<PlayerTypes>(-1) && xp2Definition && xp2Definition->IsHostile() &&
+                    targetPlayer && player->GetTeam() == targetPlayer->GetTeam()) continue;
+            members.push_back(player->GetID());
+        }
+        if (members.size() > 1) {
+            Instance emergency;
+            emergency.eTarget = eTarget;
+            emergency.eEmergencyType = temporary.eEmergencyType;
+            emergency.iStartingTurn = GetParent()->GetCurrentGameTurn();
+            emergency.iEndingTurn = -1;
+            emergency.bComplete = false;
+            emergency.bExpired = false;
+            emergency.bForceTargetWin = false;
+            emergency.m_Members = members;
+            emergency.m_PlayerScores.resize(0x40, 0);
+            FUNC(&emergency);
+            m_Emergencies.push_back(emergency);
+        }
+    }
+    m_tempEmergencies.clear();
+}
+
+// Linux XP2 RVA 0x2933580
+void Manager::ExpandEmergencyInvitees(Instance * pEmergency) {
+    if (!pEmergency || pEmergency->eEmergencyType == static_cast<EmergencyTypes>(-1)) return;
+    const auto * definition = Definitions::GetEmergencyAlliance_XP2Definitions().Find(
+        Definitions::GetEmergencyAllianceDefinitions().At(
+            static_cast<uint>(pEmergency->eEmergencyType))->GetEmergencyTypeHash());
+    if (!definition || !definition->IsHostile()) return;
+    const auto * emergencyDefinition = Definitions::GetEmergencyAllianceDefinitions().At(
+        static_cast<uint>(pEmergency->eEmergencyType));
+    auto & playerManager = Context::Globals::GetPlayerManager();
+    auto & requirementSystem = EditParent()->GetGameEffects()->GetRequirementSystem();
+    const auto emergencyReference = GameEffects::MakeEmergencyReference(
+        pEmergency->eTarget, pEmergency->eEmergencyType, pEmergency->iStartingTurn);
+    const auto emergencyObject = GameEffects::MakeObject(emergencyReference);
+    const char * memberRequirements = emergencyDefinition->GetMemberRequirementSet();
+    pEmergency->m_Members.clear();
+    for (auto * player : playerManager.GetAliveMajors()) {
+        if (!player->GetDiplomacy().HasMet(pEmergency->eTarget)) continue;
+        if (memberRequirements && memberRequirements[0]) {
+            const auto playerObject = GameEffects::MakeObject(player);
+            const auto requirementSet = requirementSystem.GetRequirementSet(
+                emergencyObject, playerObject, memberRequirements);
+            if (!requirementSet || !requirementSet->IsMet()) continue;
+        }
+        if (player->GetTeam() == playerManager.GetPlayer(pEmergency->eTarget).GetTeam()) continue;
+        pEmergency->m_Members.push_back(player->GetID());
+    }
+}
+
+// Linux XP2 RVA 0x2930f20
+void Manager::CheckMilitaryAllianceStart(PlayerTypes ePreviousOwner, PlayerTypes eTarget,
+        const City::Instance * city, const Definition::EmergencyAllianceReference & kEmergency) {
+    if (!city || !city->GetPlot()) return;
+    auto & playerManager = Context::Globals::GetPlayerManager();
+    if (!playerManager.IsMajor(ePreviousOwner)) return;
+    EmergencyItemConstReferences current;
+    GetPlayersEmergencies(current, eTarget);
+    for (const auto * emergency : current)
+        if (emergency->GetTarget() == ePreviousOwner && ePreviousOwner != eTarget) return;
+    StartEmergency(eTarget, kEmergency, [city](Instance * emergency) {
+        emergency->m_Data.clear();
+        emergency->m_Data.push_back(city->GetPlot()->GetIndex());
+        emergency->m_DataType = static_cast<Instance::DataTypes>(0);
+        emergency->m_sStringData.clear();
+        emergency->m_sStringData.emplace_back(city->GetName());
+    });
+}
+
+// Linux XP2 RVA 0x2931060
+void Manager::CheckSettlementAllianceStart(const City::Instance * city, bool,
+        const Definition::EmergencyAllianceReference & kEmergency) {
+    if (!city || !city->GetPlot()) return;
+    StartEmergency(static_cast<PlayerTypes>(-1), kEmergency, [city](Instance * emergency) {
+        emergency->m_Data.clear();
+        emergency->m_Data.push_back(city->GetPlot()->GetIndex());
+        emergency->m_DataType = static_cast<Instance::DataTypes>(0);
+    });
+}
+
+// Linux XP2 RVA 0x29310f0
+void Manager::CheckCityStateStart(PlayerTypes ePreviousOwner, const City::Instance * city,
+        const Definition::EmergencyAllianceReference & kEmergency) {
+    if (!city || !city->GetPlot() || !city->IsOriginalCapital() ||
+            city->GetOriginalOwner() != ePreviousOwner ||
+            !Context::Globals::GetPlayer(ePreviousOwner).IsMinor()) return;
+    const PlayerTypes target = city->GetOwner();
+    StartEmergency(target, kEmergency, [city](Instance * emergency) {
+        emergency->m_Data.clear();
+        emergency->m_Data.push_back(city->GetPlot()->GetIndex());
+        emergency->m_DataType = static_cast<Instance::DataTypes>(0);
+        emergency->m_sStringData.clear();
+        emergency->m_sStringData.emplace_back(city->GetName());
+    });
+}
+
+// Linux XP2 RVA 0x29311c0
+void Manager::CheckReligiousStart(City::Instance * city, ReligionTypes, ReligionTypes rNew,
+        const Definition::EmergencyAllianceReference & kEmergency) {
+    if (!city || !city->GetPlot() || rNew == static_cast<ReligionTypes>(-1)) return;
+    const PlayerTypes owner = city->GetOwner();
+    const auto & ownerPlayer = Context::Globals::GetPlayer(owner);
+    const ReligionTypes oldReligion = city->GetReligion().GetLastRealReligion();
+    if (oldReligion == static_cast<ReligionTypes>(-1) || ownerPlayer.GetReligion().GetHolyCity() != city)
+        return;
+    const ReligionTypes ownerReligion = ownerPlayer.GetReligion().GetReligionTypeCreated();
+    if (oldReligion != ownerReligion || oldReligion == rNew || ownerReligion == rNew) return;
+    for (auto * player : Context::Globals::GetPlayerManager().GetAliveMajors()) {
+        if (player->GetReligion().GetReligionTypeCreated() != rNew) continue;
+        const PlayerTypes target = player->GetID();
+        if (target != owner && target != static_cast<PlayerTypes>(-1)) {
+            StartEmergency(target, kEmergency, [city, owner](Instance * emergency) {
+                emergency->m_Data.clear();
+                emergency->m_Data.push_back(city->GetPlot()->GetIndex());
+                emergency->m_DataType = static_cast<Instance::DataTypes>(0);
+                emergency->m_sStringData.clear();
+                emergency->m_sStringData.emplace_back(city->GetName());
+                const auto religion = Context::Globals::GetPlayer(owner).GetReligion().GetReligionTypeCreated();
+                const auto * religionDefinition = Definitions::GetReligionDefinitions().At(static_cast<uint>(religion));
+                emergency->m_sStringData.emplace_back(religionDefinition ? religionDefinition->GetName() : "");
+            });
+        }
+        break;
+    }
+}
+
+// Linux XP2 RVA 0x2931380
+void Manager::CheckSpyingStart(const Player::Instance * pTarget, const Player::Instance * pDefender,
+        const Definition::EmergencyAllianceReference & kEmergency) {
+    if (!pTarget || !pDefender) return;
+    const PlayerTypes target = pTarget->GetID();
+    StartEmergency(target, kEmergency, [](Instance * emergency) {
+        emergency->m_Data.clear();
+        emergency->m_DataType = static_cast<Instance::DataTypes>(-1);
+    });
+}
+
+// Linux XP2 RVA 0x2931400
+void Manager::CheckNuclearStart(const Player::Instance * pTarget, const PlotCoord &,
+        const Definition::EmergencyAllianceReference & kEmergency) {
+    if (!pTarget) return;
+    const PlayerTypes target = pTarget->GetID();
+    StartEmergency(target, kEmergency, [](Instance * emergency) {
+        emergency->m_Data.clear();
+        emergency->m_DataType = static_cast<Instance::DataTypes>(-1);
+    });
+}
+
+// Linux XP2 RVA 0x2931470
+void Manager::CheckBackstabStart(Player::Instance * pTarget, Player::Instance * pDefender,
+        const Definition::EmergencyAllianceReference & kEmergency, WarTypes eWar) {
+    if (!pTarget || !pDefender || eWar == static_cast<WarTypes>(0xfb189687) ||
+            eWar == static_cast<WarTypes>(0x1f4de45) || eWar == static_cast<WarTypes>(0x114b1c94)) return;
+    const PlayerTypes target = pTarget->GetID();
+    const PlayerTypes victim = pDefender->GetID();
+    StartEmergency(target, kEmergency, [victim](Instance * emergency) {
+        emergency->m_Data.clear();
+        emergency->m_Data.push_back(static_cast<uint>(victim));
+        emergency->m_DataType = static_cast<Instance::DataTypes>(1);
+        emergency->m_sStringData.clear();
+        emergency->m_sStringData.emplace_back("");
+        emergency->m_sStringData.emplace_back("");
+        emergency->m_sStringData.emplace_back(Context::Globals::GetPlayer(victim).GetName());
+    });
+}
+
+// Linux XP2 RVA 0x2931520
+void Manager::CheckAidRequestStart(PlayerTypes eDamagedPlayer, uint numTiles, uint numPop, uint numUnits,
+        const Definition::EmergencyAllianceReference & kEmergency) {
+    auto & playerManager = Context::Globals::GetPlayerManager();
+    if (!playerManager.IsMajor(eDamagedPlayer) || !playerManager.IsAlive(eDamagedPlayer)) return;
+    const double damage = static_cast<double>(numTiles) * 0.5 + numPop + numUnits;
+    if (Context::Globals::GetParameters()->WORLD_CONGRESS_REQUEST_FOR_AID_DAMAGE_MIN() > damage) return;
+    StartEmergency(eDamagedPlayer, kEmergency, [eDamagedPlayer](Instance * emergency) {
+        emergency->m_Data.clear();
+        emergency->m_Data.push_back(static_cast<uint>(eDamagedPlayer));
+        emergency->m_DataType = static_cast<Instance::DataTypes>(1);
+    });
+}
+
+// Linux XP2 RVA 0x2931630
+void Manager::CheckMilitaryAidStart(Player::Instance * pTarget, Player::Instance * pDefender,
+        const Definition::EmergencyAllianceReference & kEmergency, WarTypes) {
+    if (!pTarget->IsMajor() || !pDefender->IsMajor()) return;
+    const int grievances = pDefender->GetDiplomacy().GetGrievancesFromPlayer(pTarget->GetID());
+    if (grievances < Context::Globals::GetParameters()->WORLD_CONGRESS_REQUEST_FOR_MILITARY_AID_GRIEVANCES_MIN()) return;
+    const PlayerTypes target = pDefender->GetID();
+    StartEmergency(target, kEmergency, [target](Instance * emergency) {
+        emergency->m_Data.clear();
+        emergency->m_Data.push_back(static_cast<uint>(target));
+        emergency->m_DataType = static_cast<Instance::DataTypes>(1);
+    });
+}
+
+// Linux XP2 RVA 0x2931710
+void Manager::CheckInjectionStart(const Definition::EmergencyAllianceReference & kEmergency) {
+    StartEmergency(static_cast<PlayerTypes>(-1), kEmergency, [](Instance * emergency) {
+        emergency->m_Data.clear();
+        emergency->m_DataType = static_cast<Instance::DataTypes>(-1);
+    });
+}
+
+// Linux XP2 RVA 0x2931780
+void Manager::CheckMilitaryAllianceGoal(PlayerTypes eTarget, const City::Instance * city,
+        const Definition::EmergencyAllianceReference & kEmergency) {
+    if (!city) return;
+    ApplyFunctionToMatchingEmergencies(kEmergency, [eTarget, city](Instance * emergency) {
+        if (emergency->GetTarget() != eTarget) return;
+        size_t i = 0;
+        for (auto data = emergency->GetData(static_cast<Instance::DataTypes>(0));
+                data != emergency->GetDataEnd(); ++data, ++i)
+            if (*data == city->GetPlot()->GetIndex()) emergency->m_Success[i] = true;
+    });
+}
+
+// Linux XP2 RVA 0x2931800
+void Manager::CheckCityStateGoal(const City::Instance * city,
+        const Definition::EmergencyAllianceReference & kEmergency) {
+    if (!city) return;
+    ApplyFunctionToMatchingEmergencies(kEmergency, [city](Instance * emergency) {
+        size_t i = 0;
+        for (auto data = emergency->GetData(static_cast<Instance::DataTypes>(0));
+                data != emergency->GetDataEnd(); ++data, ++i)
+            if (*data == city->GetPlot()->GetIndex()) emergency->m_Success[i] = true;
+    });
+}
+
+// Linux XP2 RVA 0x2931880
+void Manager::CheckReligiousGoal(const City::Instance * city, ReligionTypes rOld, ReligionTypes rNew,
+        const Definition::EmergencyAllianceReference & kEmergency) {
+    if (!city) return;
+    ApplyFunctionToMatchingEmergencies(kEmergency, [city, rOld, rNew](Instance * emergency) {
+        const auto religion = Context::Globals::GetPlayer(emergency->GetTarget()).GetReligion().GetReligionTypeCreated();
+        if (rOld != religion || rNew == religion) return;
+        size_t i = 0;
+        for (auto data = emergency->GetData(static_cast<Instance::DataTypes>(0));
+                data != emergency->GetDataEnd(); ++data, ++i)
+            if (*data == city->GetPlot()->GetIndex()) emergency->m_Success[i] = true;
+    });
+}
+
+// Linux XP2 RVA 0x2931cb0
+void Manager::OnPlayerDestroyed(Player::Instance * pDestroyedPlayer) {
+    const PlayerTypes player = pDestroyedPlayer->GetID();
+    ::Types::Vector<Instance *, ::Types::LinearAlloc::Default<1, 0>> affected;
+    EditPlayersEmergencies(affected, player);
+    for (auto * emergency : affected) {
+        if (emergency->GetTarget() == player) continue;
+        auto member = emergency->m_Members.begin();
+        const auto end = emergency->m_Members.end();
+        while (member != end) {
+            if (*member != player) {
+                ++member;
+                continue;
+            }
+            member = emergency->m_Members.erase(member);
+            EditParent()->GetSignals().OnEmergencyMemberKilled.Dispatch(
+                emergency->GetTarget(), emergency->GetType(), emergency->GetStartingTurn());
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2931b70
+void Manager::OnPlayerTurnStarted(Player::Instance * pPlayer) {
+    if (!pPlayer || !pPlayer->IsHuman()) return;
+    const PlayerTypes player = pPlayer->GetID();
+    for (const auto & signal : m_EmergencySignals) {
+        if (signal.ePlayer != player) continue;
+        if (signal.eEvent == static_cast<Events::EventTypes>(0x5a1081ff))
+            Reporting::Event::Send(Reporting::Event::Type(0x5a1081ff),
+                static_cast<int>(signal.eTarget), static_cast<int>(signal.eEmergency), signal.iStartingTurn);
+        Reporting::Event::Send(Reporting::Event::Type(0x219c09b6),
+            static_cast<int>(signal.eTarget), static_cast<int>(signal.eEmergency), signal.iStartingTurn);
+    }
 }
 
 } // namespace GameCore::Emergency
