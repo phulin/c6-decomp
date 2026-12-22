@@ -120,12 +120,15 @@ GameCore::Player::DiplomacyBlackboard & Diplomacy::GetBlackboard() {
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Player/Visibility/Manager.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Gossip/Manager.hpp"
 #include "GameCore/Game/ReligionData.hpp"
 #include "GameCore/Game/Eras.hpp"
+#include "GameCore/Game/GrievanceLogItem.hpp"
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Rules/Economic/Functions.hpp"
 #include "GameCore/Rules/Economic/Instance.hpp"
 #include "GameCore/Player/Congress.hpp"
+#include <algorithm>
 
 namespace GameCore::Player {
 
@@ -621,6 +624,68 @@ AllianceTypes Diplomacy::GetAllianceType(PlayerTypes ePlayer) const {
 // Linux XP2 RVA 0x2aac4e0
 int Diplomacy::GetGrievancesFromPlayer(PlayerTypes ePlayer) const {
     return Game::DiplomaticRelations::Get().GetGrievanceScore(GetPlayer().GetID(), ePlayer);
+}
+
+// Linux XP2 RVA 0x2aaacc0
+void Diplomacy::ApplyGrievancesFromPlayer(PlayerTypes ePlayer, int iDelta,
+                                           const char* szDescriptionKey,
+                                           const char* descriptArgKey, bool bAppend) {
+    if (iDelta == 0) return;
+
+    const int generationModifier = GetGrievanceGenerationModifier();
+    const int otherGenerationModifier =
+        Manager::GetInstance().GetPlayer(ePlayer).GetDiplomacy().GetGrievanceGenerationModifier();
+    const unsigned int percent = unsigned(generationModifier) +
+                                 unsigned(otherGenerationModifier) + 100u;
+    const int adjustedDelta = static_cast<int>(
+        static_cast<double>(static_cast<int>(percent * unsigned(iDelta))) * 0.01);
+
+    Game::DiplomaticRelations::Edit().ChangeGrievanceAndTension(
+        GetPlayer().GetID(), ePlayer, adjustedDelta);
+    Reporting::Event::Send(Reporting::Event::Type(0x7989583fu),
+                           static_cast<int>(GetPlayer().GetID()),
+                           static_cast<int>(ePlayer));
+
+    Game::GrievanceLogItem kLogItem;
+    kLogItem.m_eTarget = GetPlayer().GetID();
+    kLogItem.m_eInitiator = ePlayer;
+    kLogItem.m_iGameTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+    kLogItem.m_iAmount = adjustedDelta;
+    kLogItem.m_szDescriptionKey = szDescriptionKey;
+    kLogItem.m_szDescArgKey = descriptArgKey ? descriptArgKey : "";
+    Game::DiplomaticRelations::Edit().AddGrievanceLogEntry(kLogItem, bAppend);
+}
+
+// Linux XP2 RVA 0x2aac520
+void Diplomacy::ForgiveGrievancesFromPlayer(PlayerTypes ePlayer, int iGrievanceDrop,
+                                             const char* szDescriptionKey,
+                                             const char* descriptArgKey, bool bAppend) {
+    const int generationModifier = GetGrievanceGenerationModifier();
+    const int otherGenerationModifier =
+        Manager::GetInstance().GetPlayer(ePlayer).GetDiplomacy().GetGrievanceGenerationModifier();
+    const int iMultiplier = int(unsigned(generationModifier) +
+                                unsigned(otherGenerationModifier) + 100u);
+    int adjustedDrop = static_cast<int>(static_cast<double>(
+        static_cast<int>(unsigned(iMultiplier) * unsigned(iGrievanceDrop))) * 0.01);
+
+    adjustedDrop = (std::min)(
+        adjustedDrop,
+        Game::DiplomaticRelations::Get().GetGrievanceScore(GetPlayer().GetID(), ePlayer));
+    if (adjustedDrop <= 0) return;
+
+    auto& relations = Game::DiplomaticRelations::Edit();
+    const PlayerTypes currentPlayer = GetPlayer().GetID();
+    adjustedDrop = -adjustedDrop;
+    relations.ChangeGrievanceScore(currentPlayer, ePlayer, adjustedDrop);
+
+    Game::GrievanceLogItem kLogItem;
+    kLogItem.m_eTarget = GetPlayer().GetID();
+    kLogItem.m_eInitiator = ePlayer;
+    kLogItem.m_iGameTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+    kLogItem.m_iAmount = adjustedDrop;
+    kLogItem.m_szDescriptionKey = szDescriptionKey;
+    kLogItem.m_szDescArgKey = descriptArgKey ? descriptArgKey : "";
+    Game::DiplomaticRelations::Edit().AddGrievanceLogEntry(kLogItem, bAppend);
 }
 
 // Linux XP2 RVA 0x2aace40
@@ -1256,6 +1321,24 @@ void Diplomacy::RecheckVisibilityOnAll() {
     for (const auto player : players) RecheckVisibilityOn(player);
 }
 
+// Linux XP2 RVA 0x2aad880
+void Diplomacy::RecordVisibilityLevels() {
+    for (auto* pkPlayer : Manager::GetInstance().GetAliveMajors()) {
+        PlayerTypes ePlayer = pkPlayer->GetID();
+        if (ePlayer == GetPlayer().GetID()) continue;
+        ePlayer = pkPlayer->GetID();
+        if (!HasMet(ePlayer)) continue;
+
+        Game::Gossip::TurnVisibility kTurnVis;
+        kTurnVis.SetViewingPlayer(GetPlayer().GetID());
+        kTurnVis.SetViewedPlayer(pkPlayer->GetID());
+        kTurnVis.SetTurn(Context::Globals::GetGame()->GetCurrentGameTurn());
+        kTurnVis.SetVisibility(GetVisibilityOn(ePlayer));
+        kTurnVis.SetSource(GetVisibilitySource(ePlayer));
+        Game::Gossip::Manager::Edit().AddTurnVisibility(kTurnVis);
+    }
+}
+
 // Linux XP2 RVA 0x2aaebc0
 int Diplomacy::GetCityWarWeariness(const City::Instance* city) const {
     int total = 0;
@@ -1491,6 +1574,35 @@ int Diplomacy::GetEraLeadOver(PlayerTypes player) const {
     const auto* otherDefinition = otherEras.At(static_cast<unsigned>(
         Context::Globals::GetPlayer(player).GetEras().GetEra()));
     return currentChronology - otherDefinition->GetChronologyIndex();
+}
+
+// Linux XP2 RVA 0x2aa7640
+bool Diplomacy::AreAdjacentEmpires(PlayerTypes ePlayer) const {
+    const int adjacentRange =
+        Context::Globals::GetParameters()->DIPLOMACY_ADJACENT_EMPIRE_RANGE();
+    const int requiredCities =
+        Context::Globals::GetParameters()->DIPLOMACY_ADJACENT_EMPIRE_CITIES_REQUIRED();
+    const Instance& otherPlayer = Context::Globals::GetPlayer(ePlayer);
+    const auto& cities = GetPlayer().GetCities();
+    int adjacentCityCount = 0;
+
+    auto city = cities.begin();
+    const auto citiesEnd = cities.end();
+    for (; city != citiesEnd; ++city) {
+        const auto& currentCity = *city;
+        const auto& otherCities = otherPlayer.GetCities();
+        int nearbyCityCount = 0;
+        auto otherCity = otherCities.begin();
+        const auto otherCitiesEnd = otherCities.end();
+        for (; otherCity != otherCitiesEnd; ++otherCity) {
+            const auto& currentOtherCity = *otherCity;
+            const int distance = Context::Globals::GetMap()->GetPlotDistance(
+                currentCity.GetLocation(), currentOtherCity.GetLocation());
+            if (distance <= adjacentRange) ++nearbyCityCount;
+        }
+        if (nearbyCityCount >= 1) ++adjacentCityCount;
+    }
+    return adjacentCityCount >= requiredCities;
 }
 
 // Linux XP2 RVA 0x2aa77e0
