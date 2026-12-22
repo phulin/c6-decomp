@@ -39,6 +39,8 @@ GameCore::Player::DiplomacyBlackboard & Diplomacy::GetBlackboard() {
 #include "Data/TypedVariantMap.hpp"
 #include "GameCore/AI/Diplomatic.hpp"
 #include "GameCore/AI/DiplomaticActions.hpp"
+#include "GameCore/AI/GrandStrategic.hpp"
+#include "GameCore/AI/Targets.hpp"
 #include "GameCore/City/Culture.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Religion.hpp"
@@ -123,6 +125,8 @@ GameCore::Player::DiplomacyBlackboard & Diplomacy::GetBlackboard() {
 #include "GameCore/Interfaces/ILoggingManager1.hpp"
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Map/Region/Instance.hpp"
 #include "GameCore/Map/Player/Visibility/Manager.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/Gossip/Manager.hpp"
@@ -2485,6 +2489,49 @@ void Diplomacy::OnPlayerConnected(GameCore::PlayerTypes player) {
     if (m_pPlayer->GetID() != player) return;
     if (!m_pPlayer->IsHuman()) return;
     m_heldMessages.edit().clear();
+}
+
+// Linux XP2 RVA 0x2aa1df0
+void Diplomacy::OnCityBuilt(const City::Instance* city, bool) {
+    const IdList& regions = GetPlayer().GetGrandStrategicAI().GetPrimaryRegions();
+    const AI::CivKnowledge& knowledge = GetPlayer().GetTargets().GetKnowledgeBase();
+    (void)knowledge;
+    const Map::Instance* map = Context::Globals::GetMap();
+
+    const PlayerTypes owningPlayer = city->GetOwner();
+    if (owningPlayer == GetPlayer().GetID()) return;
+    if (city->IsOriginalCapital()) return;
+    if (GetPlayer().IsAtWarWith(city->GetOwner())) return;
+    if (HasAllied(city->GetOwner())) return;
+    if (city->IsOccupied(true)) return;
+    if (city->GetTurnCityFounded() != Context::Globals::GetGame()->GetCurrentGameTurn()) return;
+
+    for (const unsigned int& region : regions) {
+        if (region == static_cast<unsigned int>(-1)) continue;
+        const Map::Plot::Instance* plot = city->GetPlot();
+        if (!plot) continue;
+        const Map::Region::Instance* cityRegion = plot->GetRegion();
+        if (!cityRegion) continue;
+        const unsigned int cityRegionID = cityRegion->GetID();
+        if (cityRegionID != region) continue;
+
+        for (const City::Instance& myCity : GetPlayer().GetCities()) {
+            if (map->GetPlotDistance(city->GetLocation(), myCity.GetLocation()) >
+                Context::Globals::GetParameters()->CITY_MIN_DISTANCE_FOR_INCURSION()) {
+                continue;
+            }
+            const PlayerTypes otherPlayer = GetPlayer().GetID();
+            const PlayerTypes owningCityPlayer = city->GetOwner();
+            const int currentTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+            EditPlayer().EditDiplomacy().AddIncursionData(
+                city->GetOwner(), PromiseTypes::PROMISE_DONT_SETTLE_NEAR_ME, currentTurn);
+            EditPlayer().EditDiplomacy().UpdatePromise(
+                city->GetOwner(), PromiseTypes::PROMISE_DONT_SETTLE_NEAR_ME);
+            (void)otherPlayer;
+            (void)owningCityPlayer;
+            return;
+        }
+    }
 }
 
 // Linux XP2 RVA 0x2aa20c0
