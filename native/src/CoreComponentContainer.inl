@@ -1,6 +1,6 @@
 #pragma once
 
-#include "CoreComponentContainer.hpp"
+#include "CoreComponentIndex.inl"
 #include "GameCore/Utilities/Functions.hpp"
 #include "String/Buffer.inl"
 
@@ -15,27 +15,6 @@ void CoreComponentContainer<Component>::AddComponent(Component* component, const
     entry.m_szName = name ? name : "Unknown";
     entry.m_uiID = name ? GameCore::Utilities::MakeHash(name) : 0;
     m_kComponents.push_back(std::move(entry));
-}
-
-// Linux XP2 RVA 0x2667810
-// Linux XP2 RVA 0x27c4170
-template<class Component>
-uint CoreComponentContainer<Component>::GetComponentCount() const {
-    return static_cast<uint>(m_kComponents.size());
-}
-
-// Linux XP2 RVA 0x264c060
-// Linux XP2 RVA 0x2815000
-template<class Component>
-const Component* CoreComponentContainer<Component>::GetComponentByIndex(uint index) const {
-    return index < static_cast<uint>(m_kComponents.size()) ? m_kComponents[index].m_pkPtr.get() : nullptr;
-}
-
-// Linux XP2 RVA 0x264c090
-// Linux XP2 RVA 0x27c4190
-template<class Component>
-Component* CoreComponentContainer<Component>::EditComponentByIndex(uint index) {
-    return index < static_cast<uint>(m_kComponents.size()) ? m_kComponents[index].m_pkPtr.get() : nullptr;
 }
 
 // Linux XP2 RVA 0x2a46c70
