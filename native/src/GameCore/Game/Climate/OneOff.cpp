@@ -1,4 +1,5 @@
 #include "GameCore/Game/Climate/OneOff.hpp"
+#include "String/BasicT.inl"
 #include "AutoVariableString.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -15,10 +16,37 @@
 
 namespace GameCore::Game::Climate {
 
+// Linux XP2 RVA 0x27322c0
+OneOff::OneOff()
+    : m_eEventType(static_cast<GameCore::RandomEventTypes>(-1)), m_iStartTurn(-1), m_vPlots(),
+      m_eSeverity(static_cast<GameCore::RandomEventSeverityTypes>(-1)), m_szName() {}
+
+// Linux XP2 RVA 0x273bf50
+OneOff::OneOff(const OneOff&) = default;
+
+// Linux XP2 RVA 0x2732250
+OneOff::OneOff(OneOff&&) = default;
+
+// Linux XP2 RVA 0x2730a40
+OneOff& OneOff::operator=(const OneOff& rhs) {
+    m_eEventType = rhs.m_eEventType;
+    m_iStartTurn = rhs.m_iStartTurn;
+    m_iStartPlot = rhs.m_iStartPlot;
+    m_vPlots = rhs.m_vPlots;
+    m_eSeverity = rhs.m_eSeverity;
+    m_szName = rhs.m_szName;
+    return *this;
+}
+
 // Linux XP2 RVA 0x2732430
 GameCore::Game::Climate::OneOff & OneOff::operator=(GameCore::Game::Climate::OneOff && rhs) {
-    // Both member calls take const references even for the rvalue overload.
-    return *this = rhs;
+    m_eEventType = rhs.m_eEventType;
+    m_iStartTurn = rhs.m_iStartTurn;
+    m_iStartPlot = rhs.m_iStartPlot;
+    m_vPlots = rhs.m_vPlots;
+    m_eSeverity = rhs.m_eSeverity;
+    m_szName = rhs.m_szName;
+    return *this;
 }
 
 // Linux XP2 RVA 0x2974dc0
