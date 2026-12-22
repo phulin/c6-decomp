@@ -80,6 +80,8 @@ GameCore::Player::Instance & Culture::EditPlayer() {
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/City/Buildings.hpp"
+#include "GameCore/City/GreatWorkBuilding.hpp"
+#include "GameCore/City/GreatWorkSlot.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.hpp"
 #include "GameCore/Reporting/Notification/Functions.hpp"
@@ -96,6 +98,8 @@ GameCore::Player::Instance & Culture::EditPlayer() {
 #include "GameCore/Configuration/Game/Instance.hpp"
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/City/Buildings.hpp"
+#include "GameCore/City/GreatWorkBuilding.hpp"
+#include "GameCore/City/GreatWorkSlot.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Player/Districts.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -1239,6 +1243,34 @@ void Culture::ObsoletePolicies() {
             }
         }
     }
+}
+
+// Linux XP2 RVA 0x2a7bee0
+bool Culture::HasGreatWork(GameCore::GreatWorkListIndex iIndex,
+        GameCore::Player::CityID* pCityId, GameCore::BuildingTypes* pBuilding, int* pSlot) const {
+    const auto& cities = GetPlayer().GetCities();
+    auto city = cities.Begin();
+    const auto cityEnd = cities.End();
+    for (; city != cityEnd; ++city) {
+        if (!city->GetBuildings().IsInCity(iIndex)) continue;
+        if (pCityId) *pCityId = city->GetComponentID();
+        if (pBuilding) {
+            const auto& greatWorkBuildings = city->GetBuildings().GetGreatWorkBuildings();
+            auto building = greatWorkBuildings.begin();
+            const auto buildingEnd = greatWorkBuildings.end();
+            for (; building != buildingEnd; ++building) {
+                const auto& slots = building->m_kSlots;
+                for (size_t slotIndex = 0; slotIndex < slots.size(); ++slotIndex) {
+                    if (slots[slotIndex].m_eGreatWorkIndex != iIndex) continue;
+                    *pBuilding = building->m_eBuilding;
+                    if (pSlot) *pSlot = static_cast<int>(slotIndex);
+                    return true;
+                }
+            }
+        }
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2a78520
