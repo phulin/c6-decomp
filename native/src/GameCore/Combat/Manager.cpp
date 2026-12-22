@@ -1,4 +1,5 @@
 #include "GameCore/City/CManager.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/Map/CityContainer.hpp"
 #include "GameCore/Map/Plot/CityAttributes.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
@@ -9,10 +10,13 @@
 #include "GameCore/Rules/Movement/Instance.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/DistrictCollection.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/Building_XP2.hpp"
 #include "GameCore/Definition/Improvement.hpp"
 #include "GameCore/Definition/ImprovementCollection.hpp"
 #include "GameCore/Definition/Utility.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Interfaces/ILoggingManager1.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Rules/Combat/Functions.hpp"
@@ -29,6 +33,7 @@
 #include "GameCore/Map/Functions.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/UnitContainer.inl"
+#include "Types/Vector.inl"
 #include "GameCore/Unit/CManager.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Combat/Manager.hpp"
@@ -46,6 +51,14 @@ void GameCore::Combat::Manager::Uninitialize() {
 }
 
 namespace GameCore::Combat {
+
+// Linux XP2 RVA 0x28c9750
+void Manager::Initialize(Game::Instance* pkGame) {
+    (void)pkGame;
+    Context::Globals::GetLogging()->SetLogFileName(
+        COMBAT_LOGGING, L"CombatLog.csv", 0,
+        "Game Turn, Attacking Civ, DefendingCiv, AttackerObjType, DefenderObjType, Attacker Type, Defender Type, AttackerID, DefenderID, AttackerStr, DefenderStr, AttackerStrMod, DefenderStrMod, AttackerDmg, DefenderDmg");
+}
 
 // Linux XP2 RVA 0x28cc2b0
 bool Manager::AttackInto(Unit::Instance* pkUnit, int iX, int iY, bool* bAttackerTeleported) {
@@ -680,6 +693,104 @@ PlunderTypes Manager::GetPlunderType(const Unit::Instance* pkUnit, const PlotCoo
     return PlunderTypes::NO_PLUNDER;
 }
 
+// Linux XP2 RVA 0x28df980
+void Manager::RemoveDefensiveBuildings(District::Instance* pkDistrict) {
+    const auto* district = Definitions::GetDistrictDefinitions().At(static_cast<uint>(pkDistrict->GetType()));
+    if (!district->IsCaptureRemovesCityDefenses()) return;
+    auto* city = pkDistrict->EditCity();
+    const auto& buildings = Definitions::GetBuildingDefinitions();
+    for (auto it = buildings.begin(); it != buildings.end(); ++it) {
+        const auto building = static_cast<BuildingTypes>((*it)->GetCollectionIndex());
+        if (!city->GetBuildings().HasBuilding(building)) continue;
+        const auto outerDefense = (*it)->GetOuterDefenseHitPoints();
+        if (!outerDefense.IsValid()) continue;
+        auto outerDefenseValue = (*it)->GetOuterDefenseHitPoints();
+        if (outerDefenseValue.Get() <= 0) continue;
+        city->EditBuildings().RemoveBuilding(building);
+    }
+}
+
+// Linux XP2 RVA 0x28dfaa0
+void Manager::DestroyBuildingsOnCapture(District::Instance* pkDistrict) {
+    const auto* district = Definitions::GetDistrictDefinitions().At(static_cast<uint>(pkDistrict->GetType()));
+    const auto& buildingDefinitions = Definitions::GetBuildingDefinitions();
+    if (!district->IsCaptureRemovesBuildings()) return;
+    auto* city = pkDistrict->EditCity();
+    ::Types::Vector<BuildingTypes, ::Types::LinearAlloc::Default<1, 0>> buildingsAtLocation;
+    city->GetBuildings().GetBuildingsAtLocation(pkDistrict->GetPlot()->GetIndex(), buildingsAtLocation);
+    for (auto it = buildingsAtLocation.begin(); it != buildingsAtLocation.end(); ++it) {
+        const auto building = *it;
+        const auto* definition = buildingDefinitions.At(static_cast<uint>(building));
+        if (definition->IsCapital()) {
+            city->EditBuildings().RemoveBuilding(building);
+            continue;
+        }
+        if (definition->IsIsWonder()) continue;
+        const auto* buildingXP2 = Definitions::GetBuilding_XP2Definitions().Find(definition->GetBuildingTypeHash());
+        if (buildingXP2 && !buildingXP2->IsPillage()) continue;
+        city->EditBuildings().SetPillaged(building, true, false, PlayerTypes::NO_PLAYER);
+    }
+}
+
+// Linux XP2 RVA 0x28df210
+int Manager::GetPlunderAmount(const Unit::Instance* pkUnit, const PlotCoord& kLocation,
+        bool bAdjustForGameSpeedAndTechProgression) {
+    const auto* plot = Context::Globals::GetMap()->GetPlot(kLocation);
+    const auto district = plot->GetCityAttributes().GetDistrictType();
+    const auto improvement = plot->GetImprovementType();
+    int amount;
+    if (district != DistrictTypes::NO_DISTRICT) {
+        if (bAdjustForGameSpeedAndTechProgression)
+            amount = Rules::Combat::Get().CalculatePlunder(pkUnit, district);
+        else
+            amount = Definitions::GetDistrictDefinitions().Find(static_cast<uint>(district))->GetPlunderAmount();
+        bAdjustForGameSpeedAndTechProgression = true;
+    } else if (improvement == ImprovementTypes::NO_IMPROVEMENT) {
+        bAdjustForGameSpeedAndTechProgression = false;
+        amount = 0;
+    } else {
+        if (bAdjustForGameSpeedAndTechProgression)
+            amount = Rules::Combat::Get().CalculatePlunder(pkUnit, improvement);
+        else
+            amount = Definitions::GetImprovementDefinitions().Find(static_cast<uint>(improvement))->GetPlunderAmount();
+        bAdjustForGameSpeedAndTechProgression = false;
+    }
+    auto& player = Context::Globals::GetPlayer(pkUnit->GetOwner());
+    if (bAdjustForGameSpeedAndTechProgression) {
+        if (player.GetPillageDistrictModifiers() > 0)
+            amount = (100 + player.GetPillageDistrictModifiers()) * amount / 100;
+    } else if (player.GetPillageImprovementModifiers() > 0) {
+        amount = (100 + player.GetPillageImprovementModifiers()) * amount / 100;
+    }
+    return amount;
+}
+
+// Linux XP2 RVA 0x28df340
+int Manager::GetAdditionalPlunderAmounts(const Unit::Instance* pkUnit, const PlotCoord& kLocation,
+        bool bAdjustForGameSpeedAndTechProgression, PlunderTypes ePlunderType) {
+    const auto* plot = Context::Globals::GetMap()->GetPlot(kLocation);
+    const auto district = plot->GetCityAttributes().GetDistrictType();
+    const auto improvement = plot->GetImprovementType();
+    ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>> amounts;
+    int total = 0;
+    if (pkUnit && plot && pkUnit->GetOwner() != PlayerTypes::NO_PLAYER) {
+        auto& player = Context::Globals::GetPlayer(pkUnit->GetOwner());
+        if (district != DistrictTypes::NO_DISTRICT)
+            amounts = player.GetAdditionalPillagingAmountDistrict(district, ePlunderType);
+        else
+            amounts = player.GetAdditionalPillagingAmountImprovement(improvement, ePlunderType);
+        for (std::size_t i = 0; i < amounts.size(); ++i) {
+            if (bAdjustForGameSpeedAndTechProgression)
+                total += Rules::Combat::Get().CalculateAdditionalPlunder(pkUnit, improvement, amounts[i]);
+            else
+                total += amounts[i];
+        }
+        if (player.GetPillageImprovementModifiers() > 0)
+            total = (100 + player.GetPillageImprovementModifiers()) * total / 100;
+    }
+    return total;
+}
+
 // Linux XP2 RVA 0x28ceb00
 bool Manager::IsEnemyOrZOC(PlayerTypes ePlayer, const PlotCoord& kLocation) {
     if (GetBestDefender(kLocation, PlayerTypes::NO_PLAYER, ePlayer, nullptr, MUST_BE_AT_WAR)) return true;
@@ -868,6 +979,90 @@ bool Manager::IsUnitVisible(PlayerTypes eAttackingPlayer, const Unit::Instance* 
     }
     return pkUnit->GetDefinition() && (!pkUnit->GetDefinition()->IsTeamVisibility() ||
                                       pkUnit->GetOwner() == eAttackingPlayer);
+}
+
+// Linux XP2 RVA 0x28cd8b0
+Unit::Instance* Manager::GetBestAntiAir(const PlotCoord& kLocation, const Unit::Instance* pkDefender,
+        PlayerTypes eDefendingPlayer, PlayerTypes eAttackingPlayer, const Unit::Instance* pkAttacker,
+        uint uiOptions) {
+    const auto* map = Context::Globals::GetMap();
+    const uint layer = pkAttacker ? pkAttacker->GetLocationLayer() : 0;
+    const auto& unitContainer = map->GetUnits();
+    const auto& units = unitContainer.GetUnits(kLocation, layer);
+    const auto* visibility = eAttackingPlayer != PlayerTypes::NO_PLAYER && (uiOptions & USE_ATTACKER_VISIBLITY)
+        ? &Context::Globals::GetPlayerVisibility(eAttackingPlayer) : nullptr;
+    Unit::Instance* best = nullptr;
+    for (auto it = units.begin(); it != units.end(); ++it) {
+        auto* unit = Unit::CManager::EditUnit(*it);
+        if (!unit || unit->IsDelayedDeath() || unit->GetOwner() == eAttackingPlayer) continue;
+        if (unit->GetDefinition()->GetAntiAirCombat() <= 0) continue;
+        if (unit->IsEmbarked() && !unit->GetCombatModifiers().CanFightWhileEmbarked()) continue;
+        if (eDefendingPlayer != PlayerTypes::NO_PLAYER && unit->GetOwner() != eDefendingPlayer) continue;
+        if (eAttackingPlayer != PlayerTypes::NO_PLAYER && (uiOptions & MUST_BE_AT_WAR) &&
+            !IsEnemy(unit->GetOwner(), eAttackingPlayer)) continue;
+        if (visibility && !visibility->IsVisible(unit)) continue;
+        if ((uiOptions & MUST_BE_ABLE_TO_MOVE) && (!unit->CanMove() || unit->IsCargo())) continue;
+        if (Rules::Combat::Get().IsBetterAntiAirThan(unit, best, pkAttacker) && unit != pkDefender)
+            best = unit;
+    }
+    if (best) return best;
+    for (int direction = 0; direction < 6; ++direction) {
+        const auto adjacent = map->GetAdjacentPlotLocation(kLocation, static_cast<DirectionTypes>(direction));
+        const auto& adjacentUnits = unitContainer.GetUnits(adjacent, layer);
+        for (auto it = adjacentUnits.begin(); it != adjacentUnits.end(); ++it) {
+            auto* unit = Unit::CManager::EditUnit(*it);
+            if (!unit || unit->IsDelayedDeath() || unit->GetOwner() == eAttackingPlayer) continue;
+            if (unit->GetDefinition()->GetAntiAirCombat() <= 0) continue;
+            if (unit->IsEmbarked() && !unit->GetCombatModifiers().CanFightWhileEmbarked()) continue;
+            if (eDefendingPlayer != PlayerTypes::NO_PLAYER && unit->GetOwner() != eDefendingPlayer) continue;
+            if (eAttackingPlayer != PlayerTypes::NO_PLAYER && (uiOptions & MUST_BE_AT_WAR) &&
+                !IsEnemy(unit->GetOwner(), eAttackingPlayer)) continue;
+            if (visibility && !visibility->IsVisible(unit)) continue;
+            if ((uiOptions & MUST_BE_ABLE_TO_MOVE) && (!unit->CanMove() || unit->IsCargo())) continue;
+            if (Rules::Combat::Get().IsBetterAntiAirThan(unit, best, pkAttacker)) best = unit;
+        }
+    }
+    return best;
+}
+
+// Linux XP2 RVA 0x28ce5f0
+Unit::Instance* Manager::GetBestAntiAir(const PlotCoord& kLocation, const Unit::Instance* pkDefender,
+        PlayerTypes eDefendingPlayer, PlayerTypes eAttackingPlayer, const District::Instance* pkAttacker,
+        uint uiOptions) {
+    const auto* map = Context::Globals::GetMap();
+    const auto& unitContainer = map->GetUnits();
+    const auto& units = unitContainer.GetUnits(kLocation, uint{0});
+    const auto* visibility = eAttackingPlayer != PlayerTypes::NO_PLAYER && (uiOptions & USE_ATTACKER_VISIBLITY)
+        ? &Context::Globals::GetPlayerVisibility(eAttackingPlayer) : nullptr;
+    Unit::Instance* best = nullptr;
+    for (auto it = units.begin(); it != units.end(); ++it) {
+        auto* unit = Unit::CManager::EditUnit(*it);
+        if (!unit || unit->IsDelayedDeath() || unit->GetOwner() == eAttackingPlayer) continue;
+        if (unit->GetDefinition()->GetAntiAirCombat() <= 0) continue;
+        if (eDefendingPlayer != PlayerTypes::NO_PLAYER && unit->GetOwner() != eDefendingPlayer) continue;
+        if (eAttackingPlayer != PlayerTypes::NO_PLAYER && (uiOptions & MUST_BE_AT_WAR) &&
+            !IsEnemy(unit->GetOwner(), eAttackingPlayer)) continue;
+        if (visibility && !visibility->IsVisible(unit)) continue;
+        if ((uiOptions & MUST_BE_ABLE_TO_MOVE) && (!unit->CanMove() || unit->IsCargo())) continue;
+        if (Rules::Combat::Get().IsBetterAntiAirThan(unit, best, pkAttacker)) best = unit;
+    }
+    if (best) return best;
+    for (int direction = 0; direction < 6; ++direction) {
+        const auto adjacent = map->GetAdjacentPlotLocation(kLocation, static_cast<DirectionTypes>(direction));
+        const auto& adjacentUnits = unitContainer.GetUnits(adjacent, uint{0});
+        for (auto it = adjacentUnits.begin(); it != adjacentUnits.end(); ++it) {
+            auto* unit = Unit::CManager::EditUnit(*it);
+            if (!unit || unit->IsDelayedDeath() || unit->GetOwner() == eAttackingPlayer) continue;
+            if (unit->GetDefinition()->GetAntiAirCombat() <= 0) continue;
+            if (eDefendingPlayer != PlayerTypes::NO_PLAYER && unit->GetOwner() != eDefendingPlayer) continue;
+            if (eAttackingPlayer != PlayerTypes::NO_PLAYER && (uiOptions & MUST_BE_AT_WAR) &&
+                !IsEnemy(unit->GetOwner(), eAttackingPlayer)) continue;
+            if (visibility && !visibility->IsVisible(unit)) continue;
+            if ((uiOptions & MUST_BE_ABLE_TO_MOVE) && (!unit->CanMove() || unit->IsCargo())) continue;
+            if (Rules::Combat::Get().IsBetterAntiAirThan(unit, best, pkAttacker)) best = unit;
+        }
+    }
+    return best;
 }
 
 } // namespace GameCore::Combat
