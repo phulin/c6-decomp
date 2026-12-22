@@ -1,4 +1,6 @@
 #include "Serialization/Bitfield.inl"
+#include "RecycledIDContainer.inl"
+#include "Serialization/RecycledIDStreams.inl"
 #include "Serialization/Sequence.inl"
 #include "Serialization/StringStreams.inl"
 #include "String/BasicT.inl"
@@ -125,6 +127,46 @@ void CheckSequences() {
     assert(result.empty() && in.GetOffset() == in.GetSize());
 }
 
+void CheckRecycledIDs() {
+    RecycledIDContainer<unsigned, 8, 16> slots;
+    slots.Reserve(8);
+    slots.AddAt(4);
+    unsigned* object;
+    assert(slots.Add(&object) == 0x10000);
+    *object = 37;
+    slots.Remove(4);
+    Output out;
+    out << slots;
+    const unsigned expected[]{
+        0x10001, 16, 8, 1, 0, 37, 0x10000, 7, 4, 7, 4, 1, 2, 3, 5, 6, 7
+    };
+    assert(out.bytes.size() == sizeof(expected));
+    assert(std::memcmp(out.bytes.data(), expected, sizeof(expected)) == 0);
+
+    RecycledIDContainer<unsigned, 8, 16> loaded;
+    loaded.Reserve(16);
+    Input in(out);
+    in >> loaded;
+    assert(in.GetOffset() == in.GetSize() && loaded.Capacity() == 8);
+    assert(loaded.Size() == 1 && *loaded.Find(0) == 37);
+    assert(loaded.Add(nullptr) == 0x20004 && loaded.Add(nullptr) == 0x30001);
+
+    Output unversioned;
+    unversioned << 1u << 2 << 41u;
+    Input original(unversioned);
+    RecycledIDContainer<unsigned, 8, 16> older;
+    original >> older;
+    assert(original.GetOffset() == original.GetSize() && *older.Find(2) == 41);
+
+    Output versioned;
+    versioned << 0x10000u << 16u << 0u << 0x30000u;
+    Input intermediate(versioned);
+    RecycledIDContainer<unsigned, 8, 16> empty;
+    intermediate >> empty;
+    assert(intermediate.GetOffset() == intermediate.GetSize());
+    assert(empty.Add(nullptr) == 0x40000);
+}
+
 void CheckBitfield() {
     Serialization::Bitfield<24> flags;
     for (unsigned i = 0; i < 17; ++i) flags.Add(i == 0 || i == 7 || i == 16);
@@ -158,6 +200,7 @@ int main() {
     CheckStrings<String::ASCII>();
     CheckStrings<String::UTF8>();
     CheckSequences();
+    CheckRecycledIDs();
     CheckBitfield();
     Check<uint32>(0xfedcba98u, 1, 0);
     Check<int32>(-9, 7, -11);

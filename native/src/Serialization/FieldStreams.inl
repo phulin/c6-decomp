@@ -15,10 +15,6 @@ Serialization::IStream& operator>>(Serialization::IStream&, FAutoVariable<T, Own
 
 namespace Serialization {
 
-template<class T, unsigned N, unsigned Bits>
-OStream& operator<<(OStream&, const RecycledIDContainer<T, N, Bits>&);
-template<class T, unsigned N, unsigned Bits>
-IStream& operator>>(IStream&, RecycledIDContainer<T, N, Bits>&);
 template<class T>
 OStream& operator<<(OStream&, const eastl::vector<T>&);
 template<class T>
