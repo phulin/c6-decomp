@@ -1,5 +1,19 @@
 #include "Data/ArrayVariant.hpp"
 
+#include "Platform/Memory.hpp"
+#include <cstring>
+
+namespace Platform { void* memcpy(void*, const void*, std::size_t); }
+
+namespace String {
+
+// Linux XP2 RVA 0x2d4ced0
+static std::size_t SafeLength(const char* value) {
+    return value ? std::strlen(value) : 0;
+}
+
+} // namespace String
+
 namespace Data {
 
 // Linux XP2 RVA 0x206fd50
@@ -30,6 +44,78 @@ void ArrayVariant::Set(uint32 value) {
     m_uiElementSize = 0;
     m_uiElementCount = 0;
     m_uiValue = value;
+}
+
+// Linux XP2 RVA 0x2b59b70
+uint ArrayVariant::GetElementSize() const { return m_uiElementSize; }
+
+// Linux XP2 RVA 0x2702f20
+uint ArrayVariant::GetElementCount() const {
+    return m_uiElementCount & static_cast<uint>(ElementFlags::ElementMask);
+}
+
+// Linux XP2 RVA 0x2d4d020
+void ArrayVariant::SetFlags(ElementFlags flags) {
+    m_uiElementCount |= static_cast<uint>(flags) & static_cast<uint>(ElementFlags::FlagsMask);
+}
+
+// Linux XP2 RVA 0x2d4d000
+void ArrayVariant::Set(uint size, uint count, void* buffer, uint flags) {
+    m_uiElementSize = size;
+    m_uiElementCount = count;
+    m_pBuffer = buffer;
+    SetFlags(static_cast<ElementFlags>(flags | static_cast<uint>(ElementFlags::ValueIsArray)));
+}
+
+// Linux XP2 RVA 0x28ec5c0
+void ArrayVariant::Set(float value) {
+    m_uiElementSize = 0;
+    m_uiElementCount = 0;
+    m_fValue = value;
+}
+
+// Linux XP2 RVA 0x2d4cf20
+void ArrayVariant::Set(int64 value) {
+    m_uiElementSize = 0;
+    m_uiElementCount = static_cast<uint>(ElementFlags::ValueIsLong);
+    m_ilValue = value;
+}
+
+// Linux XP2 RVA 0x2d4cf40
+void ArrayVariant::Set(uint64 value) {
+    m_uiElementSize = 0;
+    m_uiElementCount = static_cast<uint>(ElementFlags::ValueIsLong);
+    m_uilValue = value;
+}
+
+// Linux XP2 RVA 0x2d4cf60
+void ArrayVariant::Set(const char* value, uint flags) {
+    if (HasFlag(ElementFlags::OwnsMemory) || !value || !*value) return;
+    const uint count = static_cast<uint>(String::SafeLength(value)) + 1;
+    void* buffer = Platform::Malloc(count, "../../../CivTech/Libs/DataVariant/Data_Variant.h",
+                                    392, 1, 0);
+    if (!buffer) return;
+    Set(sizeof(char), count, buffer, flags | static_cast<uint>(ElementFlags::OwnsMemory));
+    Platform::memcpy(m_pBuffer, value, count);
+}
+
+// Linux XP2 RVA 0x29fc1b0
+ArrayVariant::operator bool() const { return m_bValue; }
+
+// Linux XP2 RVA 0x2724920
+ArrayVariant::operator int() const { return m_iValue; }
+
+// Linux XP2 RVA 0x206f160
+ArrayVariant::operator unsigned int() const { return m_uiValue; }
+
+// Linux XP2 RVA 0x27249d0
+ArrayVariant::operator const char*() const { return m_pchBuffer; }
+
+// Linux XP2 RVA 0x243c600
+void ArrayVariant::Clear() {
+    m_pBuffer = nullptr;
+    m_uiElementSize = 0;
+    m_uiElementCount = 0;
 }
 
 } // namespace Data
