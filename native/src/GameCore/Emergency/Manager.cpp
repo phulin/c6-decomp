@@ -865,14 +865,15 @@ void Manager::ChangePlayerScore(PlayerTypes ePlayer, EmergencyTypes eEmergency, 
 void Manager::RejectEmergency(PlayerTypes eRejectee, PlayerTypes eTarget, EmergencyTypes eEmergencyType) {
     auto * pEmergency = EditEmergency(eTarget, eEmergencyType);
     if (!pEmergency || !pEmergency->ContainsPlayerID(eRejectee)) return;
-    auto it = pEmergency->m_Members.begin();
-    const auto end = pEmergency->m_Members.end();
-    for (; it != end && *it != eRejectee; ++it) {}
-    if (it == end) return;
-    PlayerGlancedAtEmergency(eRejectee, pEmergency);
-    pEmergency->m_Members.erase(it);
-    EditParent()->GetSignals().OnEmergencyRejected.Dispatch(
-        pEmergency->eTarget, pEmergency->eEmergencyType, pEmergency->iStartingTurn);
+    for (auto it = pEmergency->m_Members.get_iterator(0); it != pEmergency->m_Members.end(); ++it) {
+        const PlayerTypes member = *it;
+        if (member != eRejectee) continue;
+        PlayerGlancedAtEmergency(member, pEmergency);
+        pEmergency->m_Members.erase(it);
+        EditParent()->GetSignals().OnEmergencyRejected.Dispatch(
+            pEmergency->eTarget, pEmergency->eEmergencyType, pEmergency->iStartingTurn);
+        return;
+    }
 }
 
 // Linux XP2 RVA 0x292c000
@@ -917,7 +918,7 @@ void Manager::Initialize(GameCore::Game::IInstance * pkParent) {
         const auto * kEmergency = kEmergencyDefinitions.At(i >> 1);
         switch (kEmergency->GetTriggerHash()) {
         case 0x61a4d669:
-            m_handles[i] = EditParent()->GetSignals().OnCityOccupied.Subscribe(
+            m_handles[i] = EditParent()->GetSignals().OnCityConquered.Subscribe(
                 [kEmergency, this](PlayerTypes previousOwner, const City::Instance * city) {
                     CheckMilitaryAllianceStart(previousOwner, city->GetOwner(), city, kEmergency);
                 });
@@ -929,7 +930,7 @@ void Manager::Initialize(GameCore::Game::IInstance * pkParent) {
                 });
             break;
         case 0x193aa34e:
-            m_handles[i] = EditParent()->GetSignals().OnCityConquered.Subscribe(
+            m_handles[i] = EditParent()->GetSignals().OnLastCityOccupied.Subscribe(
                 [kEmergency, this](PlayerTypes previousOwner, const City::Instance * city) {
                     CheckCityStateStart(previousOwner, city, kEmergency);
                 });
@@ -982,7 +983,7 @@ void Manager::Initialize(GameCore::Game::IInstance * pkParent) {
 
         switch (kEmergency->GetGoalTriggerHash()) {
         case 0x61a4d669:
-            m_handles[i + 1] = EditParent()->GetSignals().OnCityOccupied.Subscribe(
+            m_handles[i + 1] = EditParent()->GetSignals().OnCityConquered.Subscribe(
                 [kEmergency, this](PlayerTypes previousOwner, const City::Instance * city) {
                     CheckMilitaryAllianceGoal(previousOwner, city, kEmergency);
                 });
@@ -1388,12 +1389,15 @@ void Manager::ExpandEmergencyInvitees(Instance * pEmergency) {
 void Manager::CheckMilitaryAllianceStart(PlayerTypes ePreviousOwner, PlayerTypes eTarget,
         const City::Instance * city, const Definition::EmergencyAllianceReference & kEmergency) {
     if (!city || !city->GetPlot()) return;
-    auto & playerManager = Context::Globals::GetPlayerManager();
+    auto & playerManager = GetParent()->GetPlayerManager();
     if (!playerManager.IsMajor(ePreviousOwner)) return;
     EmergencyItemConstReferences current;
     GetPlayersEmergencies(current, eTarget);
-    for (const auto * emergency : current)
-        if (emergency->GetTarget() == ePreviousOwner && ePreviousOwner != eTarget) return;
+    for (const auto * emergency : current) {
+        if (emergency->eTarget != ePreviousOwner) continue;
+        if (ePreviousOwner == eTarget) continue;
+        return;
+    }
     StartEmergency(eTarget, kEmergency, [city](Instance * emergency) {
         emergency->m_Data.clear();
         emergency->m_Data.push_back(city->GetPlot()->GetIndex());
@@ -1417,9 +1421,9 @@ void Manager::CheckSettlementAllianceStart(const City::Instance * city, bool,
 // Linux XP2 RVA 0x29310f0
 void Manager::CheckCityStateStart(PlayerTypes ePreviousOwner, const City::Instance * city,
         const Definition::EmergencyAllianceReference & kEmergency) {
-    if (!city || !city->GetPlot() || !city->IsOriginalCapital() ||
-            city->GetOriginalOwner() != ePreviousOwner ||
-            !Context::Globals::GetPlayer(ePreviousOwner).IsMinor()) return;
+    if (!city || !city->GetPlot() || !city->IsOriginalCapital()) return;
+    if (city->GetOriginalOwner() != ePreviousOwner) return;
+    if (!Context::Globals::GetPlayer(city->GetOriginalOwner()).IsMinor()) return;
     const PlayerTypes target = city->GetOwner();
     StartEmergency(target, kEmergency, [city](Instance * emergency) {
         emergency->m_Data.clear();
@@ -1485,25 +1489,28 @@ void Manager::CheckNuclearStart(const Player::Instance * pTarget, const PlotCoor
 // Linux XP2 RVA 0x2931470
 void Manager::CheckBackstabStart(Player::Instance * pTarget, Player::Instance * pDefender,
         const Definition::EmergencyAllianceReference & kEmergency, WarTypes eWar) {
-    if (!pTarget || !pDefender || eWar == static_cast<WarTypes>(0xfb189687) ||
-            eWar == static_cast<WarTypes>(0x1f4de45) || eWar == static_cast<WarTypes>(0x114b1c94)) return;
+    if (!pTarget) return;
+    if (!pDefender) return;
+    if (eWar == static_cast<WarTypes>(0xfb189687)) return;
+    if (eWar == static_cast<WarTypes>(0x1f4de45)) return;
+    if (eWar == static_cast<WarTypes>(0x114b1c94)) return;
     const PlayerTypes target = pTarget->GetID();
-    const PlayerTypes victim = pDefender->GetID();
-    StartEmergency(target, kEmergency, [victim](Instance * emergency) {
+    StartEmergency(target, kEmergency, [pDefender](Instance * emergency) {
         emergency->m_Data.clear();
-        emergency->m_Data.push_back(static_cast<uint>(victim));
+        emergency->m_Data.push_back(static_cast<uint>(pDefender->GetID()));
         emergency->m_DataType = static_cast<Instance::DataTypes>(1);
         emergency->m_sStringData.clear();
         emergency->m_sStringData.emplace_back("");
         emergency->m_sStringData.emplace_back("");
-        emergency->m_sStringData.emplace_back(Context::Globals::GetPlayer(victim).GetName());
+        emergency->m_sStringData.emplace_back(Context::Globals::GetPlayer(pDefender->GetID()).GetName());
     });
 }
 
 // Linux XP2 RVA 0x2931520
 void Manager::CheckAidRequestStart(PlayerTypes eDamagedPlayer, uint numTiles, uint numPop, uint numUnits,
         const Definition::EmergencyAllianceReference & kEmergency) {
-    auto & playerManager = Context::Globals::GetPlayerManager();
+    if (!Player::Manager::HasInstance()) return;
+    auto & playerManager = Player::Manager::GetInstance();
     if (!playerManager.IsMajor(eDamagedPlayer) || !playerManager.IsAlive(eDamagedPlayer)) return;
     const double damage = static_cast<double>(numTiles) * 0.5 + numPop + numUnits;
     if (Context::Globals::GetParameters()->WORLD_CONGRESS_REQUEST_FOR_AID_DAMAGE_MIN() > damage) return;
@@ -1521,9 +1528,9 @@ void Manager::CheckMilitaryAidStart(Player::Instance * pTarget, Player::Instance
     const int grievances = pDefender->GetDiplomacy().GetGrievancesFromPlayer(pTarget->GetID());
     if (grievances < Context::Globals::GetParameters()->WORLD_CONGRESS_REQUEST_FOR_MILITARY_AID_GRIEVANCES_MIN()) return;
     const PlayerTypes target = pDefender->GetID();
-    StartEmergency(target, kEmergency, [target](Instance * emergency) {
+    StartEmergency(target, kEmergency, [pDefender](Instance * emergency) {
         emergency->m_Data.clear();
-        emergency->m_Data.push_back(static_cast<uint>(target));
+        emergency->m_Data.push_back(static_cast<uint>(pDefender->GetID()));
         emergency->m_DataType = static_cast<Instance::DataTypes>(1);
     });
 }
@@ -1565,8 +1572,8 @@ void Manager::CheckCityStateGoal(const City::Instance * city,
 void Manager::CheckReligiousGoal(const City::Instance * city, ReligionTypes rOld, ReligionTypes rNew,
         const Definition::EmergencyAllianceReference & kEmergency) {
     if (!city) return;
-    ApplyFunctionToMatchingEmergencies(kEmergency, [city, rOld, rNew](Instance * emergency) {
-        const auto religion = Context::Globals::GetPlayer(emergency->GetTarget()).GetReligion().GetReligionTypeCreated();
+    ApplyFunctionToMatchingEmergencies(kEmergency, [city, rOld, rNew, this](Instance * emergency) {
+        const auto religion = GetParent()->GetPlayer(emergency->GetTarget()).GetReligion().GetReligionTypeCreated();
         if (rOld != religion || rNew == religion) return;
         size_t i = 0;
         for (auto data = emergency->GetData(static_cast<Instance::DataTypes>(0));
@@ -1599,21 +1606,17 @@ void Manager::CheckNewReligiousGoal(const Definition::EmergencyAllianceReference
 
 // Linux XP2 RVA 0x2931cb0
 void Manager::OnPlayerDestroyed(Player::Instance * pDestroyedPlayer) {
-    const PlayerTypes player = pDestroyedPlayer->GetID();
     ::Types::Vector<Instance *, ::Types::LinearAlloc::Default<1, 0>> affected;
+    const PlayerTypes player = pDestroyedPlayer->GetID();
     EditPlayersEmergencies(affected, player);
     for (auto * emergency : affected) {
         if (emergency->GetTarget() == player) continue;
-        auto member = emergency->m_Members.begin();
-        const auto end = emergency->m_Members.end();
-        while (member != end) {
-            if (*member != player) {
-                ++member;
-                continue;
-            }
+        for (auto member = emergency->m_Members.get_iterator(0);
+                member != emergency->m_Members.end(); ++member) {
+            if (*member != player) continue;
             member = emergency->m_Members.erase(member);
             EditParent()->GetSignals().OnEmergencyMemberKilled.Dispatch(
-                emergency->GetTarget(), emergency->GetType(), emergency->GetStartingTurn());
+                emergency->GetTarget(), emergency->eEmergencyType, emergency->iStartingTurn);
         }
     }
 }
@@ -1621,9 +1624,8 @@ void Manager::OnPlayerDestroyed(Player::Instance * pDestroyedPlayer) {
 // Linux XP2 RVA 0x2931b70
 void Manager::OnPlayerTurnStarted(Player::Instance * pPlayer) {
     if (!pPlayer || !pPlayer->IsHuman()) return;
-    const PlayerTypes player = pPlayer->GetID();
     for (const auto & signal : m_EmergencySignals) {
-        if (signal.ePlayer != player) continue;
+        if (signal.ePlayer != pPlayer->GetID()) continue;
         if (signal.eEvent == static_cast<Events::EventTypes>(0x5a1081ff))
             Reporting::Event::Send(Reporting::Event::Type(0x5a1081ff),
                 static_cast<int>(signal.eTarget), static_cast<int>(signal.eEmergency), signal.iStartingTurn);
