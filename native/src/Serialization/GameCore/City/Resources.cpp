@@ -6,22 +6,11 @@
 #include "GameCore/Definition/Terrain.hpp"
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/IndexSerializer/Functions.inl"
 #include "GameCore/Player/CityID.hpp"
 #include "GameCore/Player/ComponentID.hpp"
 #include "Serialization/FieldStreams.inl"
 #include "Types/Vector.inl"
-
-namespace GameCore::IndexSerializer {
-template<class T>
-void YieldTypes_ReadArray(
-    ::Serialization::IStream& readFrom,
-    ::GameCore::IndexList<
-        T,
-        ::GameCore::Definition::DefinitionCollectionWithTypeIndex<::GameCore::Definition::Yield>,
-        &::GameCore::Definitions::GetYieldDefinitions,
-        void>& writeTo,
-    bool needsize);
-} // namespace GameCore::IndexSerializer
 
 namespace Serialization {
 

@@ -4,20 +4,8 @@
 #include "GameCore/Definition/Improvement.hpp"
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/IndexSerializer/Functions.inl"
 #include "Serialization/FieldStreams.inl"
-
-namespace GameCore::IndexSerializer {
-template<class T>
-void YieldTypes_ReadArray(
-    ::Serialization::IStream&,
-    ::GameCore::IndexList<
-        T,
-        ::GameCore::Definition::DefinitionCollectionWithTypeIndex<
-            ::GameCore::Definition::Yield>,
-        &::GameCore::Definitions::GetYieldDefinitions,
-        void>&,
-    bool);
-} // namespace GameCore::IndexSerializer
 
 namespace Serialization {
 
