@@ -38,7 +38,7 @@ Storm::Storm(Storm&&) = default;
 // Linux XP2 RVA 0x2734f20
 Storm::Storm()
     : m_eStormType(GameCore::RandomEventTypes::NO_RANDOM_EVENT),
-      m_iStartTurn(-1),
+      m_iStartTurn(0),
       m_bActive(true),
       m_eSeverity(static_cast<GameCore::RandomEventSeverityTypes>(-1)) {}
 

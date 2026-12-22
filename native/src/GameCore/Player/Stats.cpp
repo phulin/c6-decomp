@@ -1054,7 +1054,7 @@ int Stats::GetNumUniqueDistrictsCompleted(bool bSpecialtyDistrictsOnly) const {
     for (const auto* district : Definitions::GetDistrictDefinitions()) {
         const DistrictTypes type = static_cast<DistrictTypes>(district->GetCollectionIndex());
         if (bSpecialtyDistrictsOnly && !Rules::Economic::Get().IsSpecialtyDistrict(type)) continue;
-        if (GetNumDistrictsOfType(type, false, false, false) > 0) ++count;
+        if (GetNumDistrictsOfType(type, false, false, true) > 0) ++count;
     }
     return count;
 }
@@ -1162,7 +1162,7 @@ int Stats::GetNumForeignFollowers(bool bMustHaveFoundedReligion) const {
 // Linux XP2 RVA 0x2b82e60
 int Stats::GetNumBeliefsInReligion() const {
     const auto* religion = GetPlayer().GetReligion().GetReligionCreated();
-    return religion ? religion->GetNumBeliefs() : 0;
+    return religion ? static_cast<int>(religion->m_Beliefs.size()) : 0;
 }
 
 // Linux XP2 RVA 0x2b82e90

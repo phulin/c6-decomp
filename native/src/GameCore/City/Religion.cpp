@@ -692,7 +692,7 @@ void Religion::RecomputeNextReligion() {
     if (m_eNextReligion != GameCore::ReligionTypes(-1) || m_iTurnsToNextReligion != -1)
         return;
     m_eNextReligion = GameCore::ReligionTypes(-1);
-    m_iTurnsToNextReligion = -1;
+    m_iTurnsToNextReligion = 0;
 
     eastl::vector<FixedPoint, eastl::allocator> aLifetimePressureByReligion;
     FixedPoint xHighestPressure(0);
