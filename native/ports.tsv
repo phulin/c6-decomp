@@ -32405,6 +32405,7 @@ rva	output	evidence	linkage
 0x2c88e00	src/GameCore/Game/Stats.cpp	accessor	_ZNK8GameCore4Game5Stats18GetTotalFreeCitiesEv
 0x2c88e10	src/GameCore/Game/Stats.cpp	accessor	_ZNK8GameCore4Game5Stats32GetSmallestEmergencyAllianceSizeEv
 0x2c88e20	src/GameCore/Game/Stats.cpp	accessor	_ZNK8GameCore4Game5Stats31GetLargestEmergencyAllianceSizeEv
+0x2c88e30	src/GameCore/Game/Stats.cpp	native	_ZNK8GameCore4Game5Stats31GetAverageEmergencyAllianceSizeEv
 0x2c88e40	src/GameCore/Exports/GameSummary.cpp	source	_ZN8GameCore7Exports11GameSummarydlEPv
 0x2c88e50	src/GameCore/Exports/GameSummary.cpp	source	_ZN8GameCore7Exports11GameSummarynwEm
 0x2c88e60	src/GameCore/Exports/GameSummary.cpp	source	_ZN8GameCore7Exports11GameSummaryC2EPNS_11GameSummary8InstanceE
