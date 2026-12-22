@@ -206,10 +206,10 @@ bool Builder::CanHaveImprovement(const GameCore::Map::Plot::Instance* pkPlot,
 
     if (!improvementDefinition->IsSameAdjacentValid()) {
         bool hasSameAdjacentImprovement = false;
+        // Linux XP2 RVA 0x2a3d530
         const auto sameAdjacentImprovement = [&hasSameAdjacentImprovement, eImprovement](
                 const GameCore::Map::Plot::Instance* adjacent) {
-            if (adjacent && adjacent->GetImprovementType() == eImprovement)
-                hasSameAdjacentImprovement = true;
+            if (adjacent) hasSameAdjacentImprovement |= adjacent->GetImprovementType() == eImprovement;
         };
         Context::Globals::GetMap()->IterateNeighbors(pkPlot, 1, sameAdjacentImprovement);
         if (hasSameAdjacentImprovement) return false;
@@ -273,11 +273,13 @@ bool Builder::CanHaveImprovement(const GameCore::Map::Plot::Instance* pkPlot,
             pkPlot->GetOwner() != GameCore::PlayerTypes{-1}) {
             bool hasAdjacentSpecialtyDistrict = false;
             const auto owner = pkPlot->GetOwner();
+            // Linux XP2 RVA 0x2a3d620
             const auto adjacentSpecialtyDistrict = [&hasAdjacentSpecialtyDistrict, owner](
                     const GameCore::Map::Plot::Instance* adjacent) {
                 if (adjacent && adjacent->GetOwner() == owner &&
-                    adjacent->GetDistrictType() != GameCore::DistrictTypes{-1} &&
-                    GameCore::Rules::Economic::Get().IsSpecialtyDistrict(adjacent->GetDistrictType()))
+                    adjacent->GetCityAttributes().IsDistrictComplete() &&
+                    GameCore::Rules::Economic::Get().IsSpecialtyDistrict(
+                        adjacent->GetCityAttributes().GetDistrictType()))
                     hasAdjacentSpecialtyDistrict = true;
             };
             Context::Globals::GetMap()->IterateNeighbors(pkPlot, 1, adjacentSpecialtyDistrict);
@@ -625,25 +627,28 @@ bool Builder::ValidAdjacentResource(const GameCore::Map::Plot::Instance* pkPlot,
     if (validAdjacentResources.GetCount() != 0) {
         for (const auto* row : validAdjacentResources) {
             if (!found && row) {
-                const auto resource = row->GetCollectionIndex();
-                map->IterateNeighbors(pkPlot, 1, [&](const GameCore::Map::Plot::Instance* adjacent) {
-                    if (adjacent && !found && adjacent->GetResourceType() ==
-                        GameCore::ResourceTypes{static_cast<int>(resource)}) found = true;
+                const auto resource = static_cast<GameCore::ResourceTypes>(row->GetCollectionIndex());
+                // Linux XP2 RVA 0x2a3d940
+                map->IterateNeighbors(pkPlot, 1, [&found, resource](const GameCore::Map::Plot::Instance* adjacent) {
+                    if (adjacent && !found) found |= adjacent->GetResourceType() == resource;
                 });
             }
         }
     } else if (improvement->IsAdjacentSeaResource()) {
-        map->IterateNeighbors(pkPlot, 1, [&](const GameCore::Map::Plot::Instance* adjacent) {
-            if (!adjacent || !adjacent->IsWater()) return;
-            const auto resource = Context::Globals::GetPlayerVisibility().GetRevealedResourceType(
+        // Linux XP2 RVA 0x2a3da40
+        map->IterateNeighbors(pkPlot, 1, [&found, map, ePlayer](const GameCore::Map::Plot::Instance* adjacent) {
+            if (!adjacent->IsWater()) return;
+            const auto resource = map->GetPlayerVisibility().GetRevealedResourceType(
                 ePlayer, adjacent->GetIndex());
             if (resource != GameCore::ResourceTypes{-1} &&
-                Definitions::GetResourceDefinitions().At(static_cast<unsigned int>(resource))->GetResourceClassTypeHash() != 0x438194d8)
+                Definitions::GetResourceDefinitions().At(static_cast<unsigned int>(resource))->GetResourceClassTypeHash() !=
+                    GameCore::Utilities::MakeHash("RESOURCECLASS_ARTIFACT"))
                 found = true;
         });
     } else if (improvement->IsRequiresAdjacentBonusOrLuxury()) {
-        map->IterateNeighbors(pkPlot, 1, [&](const GameCore::Map::Plot::Instance* adjacent) {
-            const auto resource = Context::Globals::GetPlayerVisibility().GetRevealedResourceType(
+        // Linux XP2 RVA 0x2a3db90
+        map->IterateNeighbors(pkPlot, 1, [&found, map, ePlayer](const GameCore::Map::Plot::Instance* adjacent) {
+            const auto resource = map->GetPlayerVisibility().GetRevealedResourceType(
                 ePlayer, adjacent->GetIndex());
             if (resource == GameCore::ResourceTypes{-1}) return;
             const auto classType = Definitions::GetResourceDefinitions().At(
@@ -651,11 +656,12 @@ bool Builder::ValidAdjacentResource(const GameCore::Map::Plot::Instance* pkPlot,
             if (classType == 0xa9f06a65 || classType == 0xa3fcd07b) found = true;
         });
     } else if (improvement->IsRequiresAdjacentLuxury()) {
-        map->IterateNeighbors(pkPlot, 1, [&](const GameCore::Map::Plot::Instance* adjacent) {
-            const auto resource = Context::Globals::GetPlayerVisibility().GetRevealedResourceType(
+        // Linux XP2 RVA 0x2a3dcd0
+        map->IterateNeighbors(pkPlot, 1, [&found, map, ePlayer](const GameCore::Map::Plot::Instance* adjacent) {
+            const auto resource = map->GetPlayerVisibility().GetRevealedResourceType(
                 ePlayer, adjacent->GetIndex());
             if (resource != GameCore::ResourceTypes{-1} &&
-                Definitions::GetResourceDefinitions().At(static_cast<unsigned int>(resource))->GetResourceClassTypeHash() == 0xa9f06a65)
+                Definitions::GetResourceDefinitions().Find(static_cast<unsigned int>(resource))->GetResourceClassTypeHash() == 0xa9f06a65)
                 found = true;
         });
     }

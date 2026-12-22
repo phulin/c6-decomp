@@ -37,11 +37,11 @@ GameEffects::RequirementState AdjacentPlotRequirement::TestPlot(
                 if (map->GetPlotDistance(center->GetIndex(), adjacentPlot->GetIndex()) < m_MinRange) return;
                 switch (TestAdjacentPlot(center, adjacentPlot)) {
                 case GameEffects::RequirementState::Met:
-                    allNever = allAlways = false;
+                    allAlways = allNever = false;
                     any = true;
                     break;
                 case GameEffects::RequirementState::NotMet:
-                    allNever = allAlways = false;
+                    allAlways = allNever = false;
                     break;
                 case GameEffects::RequirementState::AlwaysMet:
                     allNever = false;
