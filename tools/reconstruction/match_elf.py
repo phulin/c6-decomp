@@ -593,6 +593,59 @@ def invoke_target(image, obj, thunk, target, aliases, depth):
                                             references=body.evidence))
 
 
+def shared_text_callee(image, obj, sym, peer, aliases, depth):
+    """Verify a local callee whose tail jump shrinks in the unsplit build.
+
+    For example, adjust_heap at 0x2a558a0 jumps to promote_heap with rel8.
+    Require the complete unsplit body to equal XP2. Independently prove every
+    split relocation, its original destination and the unsplit symbol there.
+    """
+    common = getattr(obj, "common_text", None)
+    if (common is None or sym.size != peer.size + 3 or peer.info != 2
+            or not closure_key(sym.name) or closure_key(sym.name) != closure_key(peer.name)):
+        return None
+    entries = common.functions.get(sym.name, ())
+    if len(entries) != 1:
+        return None
+    local, = entries
+    if (local.info != 2 or local.size != peer.size or common.sections[local.section].name != ".text"
+            or any(local.value <= r.offset < local.value + local.size
+                   for r in common.relocations[local.section])):
+        return None
+    code = common.code(local)
+    if code != image.code(peer):
+        return None
+    split = obj.code(sym)
+    references = {}
+    shortened = False
+    for rel in sorted(obj.relocations[sym.section], key=lambda r: r.offset):
+        off = rel.offset - sym.value
+        if (shortened or rel.kind != PC32 or rel.addend != -4
+                or not 0 < off < len(code) or off + 4 > len(split)):
+            return None
+        if split[off - 1] == 0xe9 and code[off - 1] == 0xeb:
+            size = 1
+            shortened = True
+        elif split[off - 1] == code[off - 1] == 0xe8 and off + 4 <= len(code):
+            size = 4
+        else:
+            return None
+        resolved = local_target(image, obj, rel, aliases, depth + 1, peer.value)
+        if not resolved or resolved[1]["kind"] != "function":
+            return None
+        target, proof = resolved
+        siblings = common.functions.get(proof["symbol"], ())
+        delta = off + size + int.from_bytes(code[off:off + size], "little", signed=True)
+        if (len(siblings) != 1 or siblings[0].section != local.section or siblings[0].info != 2
+                or siblings[0].value != local.value + delta or target != peer.value + delta):
+            return None
+        references[off] = proof
+    if not shortened:
+        return None
+    return peer.value, dict(kind="function", symbol=sym.name, peer=peer.name,
+                            address=hex(peer.value), common_text=True, references=references)
+
+
 def local_target(image, obj, rel, aliases, depth, caller):
     """Resolve one local function, constant or vtable using symbol evidence."""
     sym = rel.symbol
@@ -601,7 +654,7 @@ def local_target(image, obj, rel, aliases, depth, caller):
         if len(members) != 1 or members[0].value != 0:
             return None
         sym = members[0]
-    if sym.info == 2 and rel.addend == -4 and depth < 8:
+    if sym.info == 2 and rel.addend == -4 and depth < 12:
         kind = "function"
         ours, theirs = obj.functions, image.functions
     elif sym.info == 1 and sym.name.startswith("_ZTV") and 0 <= rel.addend + 4 < sym.size:
@@ -636,7 +689,8 @@ def local_target(image, obj, rel, aliases, depth, caller):
         targets = peers
     if kind == "function":
         if len(targets) == 1 and targets[0].size != sym.size:
-            return invoke_target(image, obj, sym, targets[0], aliases, depth)
+            return (invoke_target(image, obj, sym, targets[0], aliases, depth)
+                    or shared_text_callee(image, obj, sym, targets[0], aliases, depth))
         # Require one matching body even after filtering by compilation unit.
         # Never use the caller displacement to disambiguate.
         matches = []

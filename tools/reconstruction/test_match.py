@@ -398,6 +398,45 @@ class MatcherTest(unittest.TestCase):
         self.image.functions[thunk.name].append(target._replace(value=0x3300))
         self.assertIsNone(resolve())
 
+    def test_shared_section_callee_requires_exact_bytes_and_destinations(self):
+        helper = Symbol("_Z4workIZ4GamevE3$_0EvT_", 2, 3, 0, 11)
+        target = helper._replace(name=helper.name.replace("$_0", "$_4"), value=0x3100, size=8)
+        body = Symbol("_Z4nextIZ4GamevE3$_0EvT_", 2, 4, 0, 1)
+        peer = body._replace(name=body.name.replace("$_0", "$_4"), value=0x3110)
+        local = helper._replace(value=0x100, size=8)
+        dest = body._replace(section=3, value=0x110)
+        original = b"\xe8\x0b\0\0\0\xeb\x09\xc3"
+        self.obj.functions = {body.name: [body], helper.name: [helper]}
+        self.obj.relocations = {3: [Relocation(i, PC32, body, -4) for i in (1, 6)], 4: []}
+        self.obj.code = lambda sym: b"\xe8\0\0\0\0\xe9\0\0\0\0\xc3" if sym == helper else b"\xc3"
+        self.image.functions = {peer.name: [peer], target.name: [target]}
+        self.image.vtables = {}
+        self.image.code = lambda sym: original if sym == target else b"\xc3"
+        rel = Relocation(1, PC32, helper, -4)
+
+        def resolve():
+            return local_target(self.image, self.obj, rel, {}, 0, 0x2000)
+
+        self.assertIsNone(resolve())
+        common = self.obj.common_text = SimpleNamespace(
+            functions={local.name: [local], dest.name: [dest]}, relocations={3: []},
+            sections={3: SimpleNamespace(name=".text")}, code=lambda sym: original)
+        address, proof = resolve()
+        self.assertEqual(address, 0x3100)
+        self.assertTrue(proof["common_text"])
+        self.assertEqual(set(proof["references"]), {1, 6})
+        common.code = lambda sym: original[:-1] + b"\x90"
+        self.assertIsNone(resolve())
+        common.code = lambda sym: original
+        common.functions[dest.name] = [dest._replace(value=0x111)]
+        self.assertIsNone(resolve())
+        common.functions[dest.name] = [dest]
+        common.relocations[3] = [Relocation(0x101, PC32, body, -4)]
+        self.assertIsNone(resolve())
+        common.relocations[3] = []
+        self.image.code = lambda sym: original if sym == target else b"\x90"
+        self.assertIsNone(resolve())
+
     def test_common_text_requires_every_local_body_at_its_original_relative_offset(self):
         original = Symbol("local", 2, 1, self.rva + 16, 1)
         local = Symbol("local", 2, 2, self.candidate.value + 16, 1)
