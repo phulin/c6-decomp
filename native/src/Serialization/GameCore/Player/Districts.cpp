@@ -1,4 +1,5 @@
 #include "FAutoVariableAccess.inl"
+#include "Types/Vector.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Feature.hpp"
@@ -138,6 +139,55 @@ OStream& operator<<(OStream& stream, const GameCore::Player::Districts& value) {
     stream << value.m_aDistrictAndBuildingsCreationUnits;
     stream << value.m_aUnlockTechs;
     stream << value.m_aUnlockCivics;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2ae00e0
+IStream& operator>>(IStream& stream, GameCore::Player::Districts& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_kDistricts;
+    ReadVersioned(stream, value.m_iFreeBuildingWhenSpecialtyDistrictConstructed,
+                  version, 6, 0);
+    ReadVersioned(stream, value.m_iEnvoysNonSpecialty, version, 6, 0);
+
+    if (version <= 1) {
+        stream >> value.m_aCurrentDistrictCost;
+        const auto& districtDefinitions = GameCore::Definitions::GetDistrictDefinitions();
+        if (value.m_aCurrentDistrictCost.get().size() < districtDefinitions.GetCount()) {
+            const auto previousCount = value.m_aCurrentDistrictCost.get().size();
+            value.m_aCurrentDistrictCost.edit().resize(
+                GameCore::Definitions::GetDistrictDefinitions().GetCount());
+            for (unsigned i = previousCount; i < districtDefinitions.GetCount(); ++i) {
+                value.m_aCurrentDistrictCost.edit()[i] = districtDefinitions.At(i)->GetCost();
+            }
+        }
+    } else {
+        ReadIndexHashArray(stream, &value.m_aCurrentDistrictCost.edit().front(),
+                           GameCore::Definitions::GetDistrictDefinitions());
+    }
+
+    if (version >= 6) {
+        ReadIndexHashArray(stream,
+                           &value.m_aFreeBuildingWhenSpecialtyDistrictConstructedExcept.edit().front(),
+                           GameCore::Definitions::GetDistrictDefinitions());
+        ReadIndexHashArray(stream, &value.m_aSpecificDistrictGrantEnvoys.edit().front(),
+                           GameCore::Definitions::GetDistrictDefinitions());
+    }
+    if (version >= 7) {
+        ReadIndexHashArray(stream, &value.m_aDistrictCannotBeBuiltAdjacentToCity.edit().front(),
+                           GameCore::Definitions::GetDistrictDefinitions());
+    }
+    if (version >= 8) {
+        ReadIndexHashArray(stream, &value.m_aFeatureRequiredForSpecialtyDistricts.edit().front(),
+                           GameCore::Definitions::GetFeatureDefinitions());
+    }
+
+    stream >> value.m_aCreationYields;
+    if (version >= 3) stream >> value.m_aCreationUnits;
+    if (version >= 5) stream >> value.m_aDistrictAndBuildingsCreationUnits;
+    ReadVersioned(stream, value.m_aUnlockTechs.edit(), version, 4, value.m_aUnlockTechs.edit());
+    ReadVersioned(stream, value.m_aUnlockCivics.edit(), version, 4, value.m_aUnlockCivics.edit());
     return stream;
 }
 
