@@ -2350,8 +2350,10 @@ bool BuildQueue::CanTrain(UnitTypes eUnit, bool bIsExclusionTest,
         const auto * prereqUpgradeCivic = pUpgradeUnitInfo->GetPrereqCivicReference();
         const bool bUpgradeCivicValid = !prereqUpgradeCivic ||
             kPlayer.GetCulture().HasCivic(CivicTypes(prereqUpgradeCivic->GetCollectionIndex()));
-        if (!bUpgradeTechValid || !bUpgradeCivicValid || !kPlayer.GetUnits().CanEverTrain(eUpgradeUnit) ||
-            !kPlayer.IsMajor()) continue;
+        const bool bUpgradeUnitCanEverTrain = kPlayer.GetUnits().CanEverTrain(eUpgradeUnit);
+        if (!bUpgradeCivicValid) continue;
+        if (!bUpgradeTechValid || !bUpgradeUnitCanEverTrain) continue;
+        if (!kPlayer.IsMajor()) continue;
 
         const auto * strategicResource = pUpgradeUnitInfo->GetStrategicResourceReference();
         if (!strategicResource || CanIgnoreStrategicResourceRequirements()) return false;
@@ -2365,16 +2367,16 @@ bool BuildQueue::CanTrain(UnitTypes eUnit, bool bIsExclusionTest,
     for (const auto * pBuildingInfo : pUnitInfo->GetPrereqBuildingCollection()) {
         if (!pBuildingInfo || ignorePrereqs) continue;
         const auto ePrereqBuilding = BuildingTypes(pBuildingInfo->GetCollectionIndex());
-        const auto & kBuildings = GetCity().GetBuildings();
-        if (!kBuildings.HasBuilding(ePrereqBuilding) || kBuildings.IsPillaged(ePrereqBuilding)) continue;
-        const int iNumSupported = kBuildings.GetNumUnitsSupported(ePrereqBuilding);
+        if (!GetCity().GetBuildings().HasBuilding(ePrereqBuilding) ||
+            GetCity().GetBuildings().IsPillaged(ePrereqBuilding)) continue;
+        const int iNumSupported = GetCity().GetBuildings().GetNumUnitsSupported(ePrereqBuilding);
         if (iNumSupported == -1) {
             bPrereqBuildingOK = true;
             continue;
         }
         if (iNumSupported <= kPlayer.GetUnits().GetNumUnitsFromCity(eUnit, GetCity().GetID())) continue;
-        if (kBuildings.GetNumGreatWorkSlots(ePrereqBuilding) > 0 &&
-            kBuildings.GetFreeSlot(ePrereqBuilding) == -1) continue;
+        if (GetCity().GetBuildings().GetNumGreatWorkSlots(ePrereqBuilding) > 0 &&
+            GetCity().GetBuildings().GetFreeSlot(ePrereqBuilding) == -1) continue;
         bPrereqBuildingOK = true;
     }
     if (!bPrereqBuildingOK) return false;
@@ -2389,10 +2391,9 @@ bool BuildQueue::CanTrain(UnitTypes eUnit, bool bIsExclusionTest,
             bool bReligionFound = false;
             const auto & kCollection = Definitions::GetReligionDefinitions();
             for (const auto * pkReligionInfo : kCollection) {
-                if (!pkReligionInfo) continue;
                 const auto eReligion = ReligionTypes(pkReligionInfo->GetCollectionIndex());
                 if (!Game::Religion::Get().IsEnabledByThisReligion(eReligion, eUnit)) continue;
-                if (GetCity().GetReligion().GetNumFollowers(eReligion) <= 0) return false;
+                if (m_pCity->GetReligion().GetNumFollowers(eReligion) <= 0) return false;
                 bReligionFound = true;
             }
             if (!bReligionFound) return false;
