@@ -246,9 +246,9 @@ void Graph::UpdatePaths(Vertex fromVertex, PlayerTypes fromPlayer) {
 
     Movement & kTradeMovement = Movement::Edit();
     uint uiPathFinderCount = kTradeMovement.GetMaxPathFinders();
-    using WorkEntryArray = Types::Vector<PathfinderCachingJob::WorkEntry, Types::LinearAlloc::Default<1, 0>>;
-    using WorkEntryInUseArray = Types::Vector<long, Types::LinearAlloc::Default<1, 0>>;
-    using PathfinderCachingJobVector = Types::Vector<PathfinderCachingJob, Types::LinearAlloc::Default<1, 0>>;
+    using WorkEntryArray = ::Types::Vector<PathfinderCachingJob::WorkEntry, ::Types::LinearAlloc::Default<1, 0>>;
+    using WorkEntryInUseArray = ::Types::Vector<long, ::Types::LinearAlloc::Default<1, 0>>;
+    using PathfinderCachingJobVector = ::Types::Vector<PathfinderCachingJob, ::Types::LinearAlloc::Default<1, 0>>;
     WorkEntryArray aWorkEntries;
     WorkEntryInUseArray aAvailableEntries;
     PathfinderCachingJob kThisThreadJob;
