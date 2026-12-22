@@ -1494,6 +1494,26 @@ void Diplomacy::RecordLastPromiseData(PlayerTypes otherPlayer, PromiseTypes prom
     }
 }
 
+// Linux XP2 RVA 0x2aad450
+void Diplomacy::IncrementGossipReports(PlayerTypes player, GossipTypes gossipType) {
+    auto playerReports = m_GossipReportMap.edit().find(player);
+    if (playerReports == m_GossipReportMap.get().end()) {
+        if (GetPlayer().GetID() == player) return;
+        const auto* otherPlayer = Manager::GetInstance().GetValidPlayer(player);
+        if (otherPlayer) otherPlayer->IsMajor();
+        return;
+    }
+
+    auto* report = playerReports->second.find(gossipType);
+    if (report != playerReports->second.end()) {
+        ++report->second;
+    } else {
+        playerReports->second.insert(eastl::pair<GossipTypes, unsigned int>(
+            static_cast<const GossipTypes&>(gossipType),
+            static_cast<const unsigned int&>(1u)));
+    }
+}
+
 // Linux XP2 RVA 0x2aa8680
 bool Diplomacy::GetDiploActionPrereqOverride(AI::DiplomaticActions action,
                                              CivicTypes& civic, TechTypes& technology) const {
