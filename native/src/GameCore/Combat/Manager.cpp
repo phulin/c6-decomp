@@ -175,8 +175,8 @@ static void ResolveNonFatalAttackerInterception(Unit::Instance* pkAttacker,
         Unit::Instance* pkInterceptor, const Results& kResults, uint uiParentEventID) {
     const int iAttackerDamage = kResults.GetDamageFrom(MEMBER_INTERCEPTOR);
     const int iInterceptorDamage = kResults.GetDamageTo(MEMBER_INTERCEPTOR);
-    Localization::String szStringInterceptor;
     Localization::String szStringAttacker;
+    Localization::String szStringInterceptor;
 
     {
         const Localization::String szLookup =
@@ -218,8 +218,8 @@ static void ResolveAttackerKilledByAntiAir(Unit::Instance* pkAttacker,
 
     Reporting::Event::Send(Reporting::Event::Type(0x754cbd1bu),
         pkAttacker->GetComponentID(), pkAntiAir->GetComponentID());
-    Localization::String szStringAntiAir;
     Localization::String szStringAttacker;
+    Localization::String szStringAntiAir;
     {
         const Localization::String szLookup =
             Localization::Lookup("LOC_COMBAT_YOUR_UNIT_DIED_ATTACKING_ANTI_AIR");
@@ -265,8 +265,8 @@ static void ResolveNonFatalAttackerAntiAir(Unit::Instance* pkAttacker,
         << kResults.GetDamageFrom(MEMBER_ANTI_AIR);
     szStringAttacker << Unit::CManager::GetOwnerCivilizationAdjective(pkAntiAir)
         << Unit::CManager::GetTypeName(pkAntiAir);
-    szStringAttacker << Unit::CManager::GetTypeName(pkAttacker);
-    szStringAttacker << Unit::CManager::GetTypeName(pkAntiAir)
+    szStringAttacker << Unit::CManager::GetTypeName(pkAttacker)
+        << Unit::CManager::GetTypeName(pkAntiAir)
         << kResults.GetDamageFrom(MEMBER_ANTI_AIR);
     Reporting::Status::Send(uiParentEventID, pkAttacker->GetOwner(), szStringAttacker);
 
