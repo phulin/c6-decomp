@@ -75,6 +75,9 @@ class RenderTest(unittest.TestCase):
         self.assertIn("friend class Manager;",
                       self.draw(record("GameCore::AI::BehaviorTree::BehaviorTree")))
 
+    def test_city_manager_can_run_private_city_build_turn_methods(self):
+        self.assertIn("friend class CityManager;", self.draw(record("GameCore::AI::CityBuild")))
+
     def test_clans_can_create_a_camp_defender(self):
         self.assertIn("friend class ClansManager;",
                       self.draw(record("GameCore::Barbarian::Instance")))
