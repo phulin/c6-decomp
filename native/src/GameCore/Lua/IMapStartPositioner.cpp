@@ -2,9 +2,11 @@
 #include "GameCore/Map/StartPositioner.hpp"
 #include "lua_State.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Map/Landmass/Instance.hpp"
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/StaticInstance.inl"
 #include "GameCore/Map/Instance.hpp"
+#include "Functions.hpp"
 
 namespace GameCore::Lua {
 
@@ -64,6 +66,152 @@ int32 IMapStartPositioner::lGetNumMinorCivStarts(lua_State* L) {
     return 1;
 }
 
+// Linux XP2 RVA 0x2ccccd0
+int32 IMapStartPositioner::lGetMajorCivStartInfo(lua_State* L) {
+    int iStartIndex = lua_tointeger(L, 1);
+    auto& kStartRegions = Context::Globals::EditMap()->GetStartPositioner().GetMajorStartRegions();
+    if (iStartIndex >= int(kStartRegions.size())) return 0;
+
+    const auto& kStartRegion = kStartRegions[iStartIndex];
+    const auto boundaries = kStartRegion.GetBoundaries();
+    const auto eContinent = kStartRegion.GetContinentType();
+    const auto iLandmassID = kStartRegion.GetLandmassID();
+    const auto uiFertility = kStartRegion.GetFertility();
+    const int iTotalPlots = (boundaries.m_iNorthEdge + 1 - boundaries.m_iSouthEdge)
+        * (boundaries.m_iEastEdge + 1 - boundaries.m_iWestEdge);
+
+    lua_createtable(L, 0, 3);
+    lua_pushstring(L, "ContinentType");
+    lua_pushinteger(L, int(eContinent));
+    lua_rawset(L, -3);
+    lua_pushstring(L, "LandmassID");
+    lua_pushinteger(L, iLandmassID);
+    lua_rawset(L, -3);
+    lua_pushstring(L, "Fertility");
+    lua_pushinteger(L, uiFertility);
+    lua_rawset(L, -3);
+    lua_pushstring(L, "TotalPlots");
+    lua_pushinteger(L, iTotalPlots);
+    lua_rawset(L, -3);
+    lua_pushstring(L, "WestEdge");
+    lua_pushinteger(L, boundaries.m_iWestEdge);
+    lua_rawset(L, -3);
+    lua_pushstring(L, "EastEdge");
+    lua_pushinteger(L, boundaries.m_iEastEdge);
+    lua_rawset(L, -3);
+    lua_pushstring(L, "NorthEdge");
+    lua_pushinteger(L, boundaries.m_iNorthEdge);
+    lua_rawset(L, -3);
+    lua_pushstring(L, "SouthEdge");
+    lua_pushinteger(L, boundaries.m_iSouthEdge);
+    lua_rawset(L, -3);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cccee0
+int32 IMapStartPositioner::lGetMinorCivStartInfo(lua_State* L) {
+    int iStartIndex = lua_tointeger(L, 1);
+    auto& kStartRegions = Context::Globals::EditMap()->GetStartPositioner().GetMinorStartRegions();
+    if (iStartIndex >= int(kStartRegions.size())) return 0;
+
+    const auto& kStartRegion = kStartRegions[iStartIndex];
+    const auto boundaries = kStartRegion.GetBoundaries();
+    const auto eContinent = kStartRegion.GetContinentType();
+    const auto iLandmassID = kStartRegion.GetLandmassID();
+    const auto uiFertility = kStartRegion.GetFertility();
+    const int iTotalPlots = (boundaries.m_iNorthEdge + 1 - boundaries.m_iSouthEdge)
+        * (boundaries.m_iEastEdge + 1 - boundaries.m_iWestEdge);
+
+    lua_createtable(L, 0, 3);
+    lua_pushstring(L, "ContinentType");
+    lua_pushinteger(L, int(eContinent));
+    lua_rawset(L, -3);
+    lua_pushstring(L, "LandmassID");
+    lua_pushinteger(L, iLandmassID);
+    lua_rawset(L, -3);
+    lua_pushstring(L, "Fertility");
+    lua_pushinteger(L, uiFertility);
+    lua_rawset(L, -3);
+    lua_pushstring(L, "TotalPlots");
+    lua_pushinteger(L, iTotalPlots);
+    lua_rawset(L, -3);
+    lua_pushstring(L, "WestEdge");
+    lua_pushinteger(L, boundaries.m_iWestEdge);
+    lua_rawset(L, -3);
+    lua_pushstring(L, "EastEdge");
+    lua_pushinteger(L, boundaries.m_iEastEdge);
+    lua_rawset(L, -3);
+    lua_pushstring(L, "NorthEdge");
+    lua_pushinteger(L, boundaries.m_iNorthEdge);
+    lua_rawset(L, -3);
+    lua_pushstring(L, "SouthEdge");
+    lua_pushinteger(L, boundaries.m_iSouthEdge);
+    lua_rawset(L, -3);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ccd0f0
+int32 IMapStartPositioner::lGetMajorCivStartPlots(lua_State* L) {
+    int iStartIndex = lua_tointeger(L, 1);
+    auto& kStartRegions = Context::Globals::EditMap()->GetStartPositioner().GetMajorStartRegions();
+    if (iStartIndex >= int(kStartRegions.size())) return 0;
+
+    const auto& kStartRegion = kStartRegions[iStartIndex];
+    const auto boundaries = kStartRegion.GetBoundaries();
+    const auto eContinent = kStartRegion.GetContinentType();
+    const auto iLandmassID = kStartRegion.GetLandmassID();
+    const int iTotalPlots = (boundaries.m_iNorthEdge + 1 - boundaries.m_iSouthEdge)
+        * (boundaries.m_iEastEdge + 1 - boundaries.m_iWestEdge);
+    lua_createtable(L, iTotalPlots, 0);
+
+    const auto* pkMap = Context::Globals::GetMap();
+    int i = 1;
+    for (int iY = boundaries.m_iSouthEdge; iY <= boundaries.m_iNorthEdge; ++iY) {
+        for (int iX = boundaries.m_iWestEdge; iX <= boundaries.m_iEastEdge; ++iX) {
+            const auto* pkPlot = pkMap->GetPlot(iX, iY);
+            if (pkPlot->GetContinentType() == eContinent) {
+                const auto* pkLandmass = pkPlot->GetLandmass();
+                if (pkLandmass->GetID() == iLandmassID) {
+                    lua_pushinteger(L, pkPlot->GetIndex());
+                    lua_rawseti(L, -2, i++);
+                }
+            }
+        }
+    }
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ccd280
+int32 IMapStartPositioner::lGetMinorCivStartPlots(lua_State* L) {
+    int iStartIndex = lua_tointeger(L, 1);
+    auto& kStartRegions = Context::Globals::EditMap()->GetStartPositioner().GetMinorStartRegions();
+    if (iStartIndex >= int(kStartRegions.size())) return 0;
+
+    const auto& kStartRegion = kStartRegions[iStartIndex];
+    const auto boundaries = kStartRegion.GetBoundaries();
+    const auto eContinent = kStartRegion.GetContinentType();
+    const auto iLandmassID = kStartRegion.GetLandmassID();
+    const int iTotalPlots = (boundaries.m_iNorthEdge + 1 - boundaries.m_iSouthEdge)
+        * (boundaries.m_iEastEdge + 1 - boundaries.m_iWestEdge);
+    lua_createtable(L, iTotalPlots, 0);
+
+    const auto* pkMap = Context::Globals::GetMap();
+    int i = 1;
+    for (int iY = boundaries.m_iSouthEdge; iY <= boundaries.m_iNorthEdge; ++iY) {
+        for (int iX = boundaries.m_iWestEdge; iX <= boundaries.m_iEastEdge; ++iX) {
+            const auto* pkPlot = pkMap->GetPlot(iX, iY);
+            if (pkPlot->GetContinentType() == eContinent) {
+                const auto* pkLandmass = pkPlot->GetLandmass();
+                if (pkLandmass->GetID() == iLandmassID) {
+                    lua_pushinteger(L, pkPlot->GetIndex());
+                    lua_rawseti(L, -2, i++);
+                }
+            }
+        }
+    }
+    return 1;
+}
+
 // Linux XP2 RVA 0x2ccca40
 Map::StartPositioner* IMapStartPositioner::GetInstance(lua_State*, int) {
     return &Context::Globals::EditMap()->GetStartPositioner();
@@ -91,6 +239,30 @@ int32 IMapStartPositioner::lGetPlotFertility(lua_State* L) {
     const bool checkOthers = lua_toboolean(L, 3);
     const auto& starts = Context::Globals::GetMap()->GetStartPositioner();
     lua_pushinteger(L, starts.GetPlotFertility(plot, major, checkOthers));
+    return 1;
+}
+
+// Linux XP2 RVA 0x2ccd4e0
+int32 IMapStartPositioner::lPlaceOceanStartCivs(lua_State* L) {
+    eastl::vector<int, eastl::allocator> aPlotIndices;
+    const bool bWaterMap = lua_toboolean(L, 1);
+    const int iNumOceanCivs = luaL_checkinteger(L, 2);
+    if (iNumOceanCivs <= 0) return 0;
+
+    if (lua_istable(L, 3)) {
+        size_t count = lua_objlen(L, 3);
+        if (count) {
+            for (uint i = 1; i <= count; ++i) {
+                lua_rawgeti(L, 3, i);
+                int idx = lua_tointeger(L, -1);
+                aPlotIndices.push_back(idx);
+                lua_pop(L, 1);
+            }
+        }
+    }
+    const int iNumPlaced = Context::Globals::EditMap()->GetStartPositioner().PlaceOceanStartCivs(
+        bWaterMap, iNumOceanCivs, aPlotIndices);
+    lua_pushinteger(L, iNumPlaced);
     return 1;
 }
 
