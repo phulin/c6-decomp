@@ -5,7 +5,23 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Unit/Commands/Types/TypeHash.hpp"
 #include "GameCore/Unit/Commands/Manager.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Map/Player/Visibility/Instance.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/UnitID.hpp"
+#include "GameCore/Reporting/Functions.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Unit/CManager.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Manager.hpp"
+#include "GameCore/PlotCoord.hpp"
+#include "Localization/String.hpp"
 #include "Platform/Memory.hpp"
+#include "Types/Vector.inl"
 
 namespace GameCore::Unit::Commands {
 
@@ -29,6 +45,127 @@ HeroAreaDamageHeal::HeroAreaDamageHeal() {
         m_iStrength = static_cast<int>(command->GetProperty(0xef75826bu));
     }
     Initialize();
+}
+
+// Linux XP2 RVA 0x2d83ab0
+bool HeroAreaDamageHeal::CanStart(const GameCore::Unit::Instance* pkUnit,
+                                  const Command& kRequest, bool bIsExclusionTest,
+                                  ResultsType* pkResults) {
+    if (!HeroBaseHandler::CanStart(pkUnit, kRequest, bIsExclusionTest, pkResults)) return false;
+
+    const GameCore::PlotCoord location(pkUnit->GetLocation());
+    if (!location.IsValid()) return false;
+
+    int direction = 0;
+    const auto* map = GameCore::Context::Globals::GetMap();
+    if (!map) return false;
+
+    bool hasValidTarget = false;
+    while (direction < 6) {
+        const auto* plot = map->GetAdjacentPlot(
+            location, static_cast<GameCore::DirectionTypes>(direction));
+        if (plot && PlotHasValidTarget(pkUnit, *plot)) {
+            hasValidTarget = true;
+            break;
+        }
+        ++direction;
+    }
+
+    if (pkResults) {
+        if (!hasValidTarget) {
+            Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_NO_TARGETS");
+            GameCore::Reporting::AddString(*pkResults, 0x87150719u, error);
+        }
+    }
+    return hasValidTarget || bIsExclusionTest;
+}
+
+// Linux XP2 RVA 0x2d83bb0
+bool HeroAreaDamageHeal::PlotHasValidTarget(const GameCore::Unit::Instance* pkUnit,
+                                             const GameCore::Map::Plot::Instance& plot) {
+    if (!plot.GetUnitCount()) return false;
+
+    const auto& player = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
+    const auto& visibility = player.GetVisibility();
+    {
+        const GameCore::PlotCoord location(plot.GetLocation());
+        if (!visibility.IsVisible(location)) return false;
+    }
+
+    const auto* map = GameCore::Context::Globals::GetMap();
+    if (!map) return false;
+
+    const auto& units = map->GetUnits();
+    const auto layer = pkUnit->GetLocationLayer();
+    const auto& occupants = units.GetUnits(plot.GetLocation(), layer);
+    auto unit = occupants.begin();
+    const auto end = occupants.end();
+    for (; unit != end; ++unit) {
+        if (*unit == pkUnit->GetComponentID()) continue;
+
+        const auto* target = GameCore::Unit::CManager::GetUnit(*unit);
+        if (target->GetOwner() == pkUnit->GetOwner() && !target->IsDead() &&
+            target->GetDamage() > 0) return true;
+
+        const auto& diplomacy = player.GetDiplomacy();
+        if (diplomacy.IsAtWarWith(target->GetOwner()) && !target->IsDead()) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2d83d40
+void HeroAreaDamageHeal::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
+    if (!pkUnit) return;
+
+    const GameCore::PlotCoord location(pkUnit->GetLocation());
+    if (!location.IsValid()) return;
+
+    const auto& diplomacy = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner()).GetDiplomacy();
+    pkUnit->GetLocationLayer();
+    const auto* map = GameCore::Context::Globals::GetMap();
+    if (!map) return;
+
+    const auto& units = map->GetUnits();
+    for (int direction = 0; direction < 6; ++direction) {
+        const GameCore::PlotCoord adjacent = map->GetAdjacentPlotLocation(
+            location, static_cast<GameCore::DirectionTypes>(direction));
+        if (!adjacent.IsValid()) continue;
+
+        int layer = 0;
+        if (units.GetLayerCount() > 0) do {
+            const auto& occupants = units.GetUnitsByIndex(adjacent, layer);
+            for (auto unit = occupants.begin(), end = occupants.end(); unit != end; ++unit) {
+                const GameCore::Player::ComponentID id(*unit);
+                if (id == pkUnit->GetComponentID()) continue;
+
+                if (id.GetOwner() == pkUnit->GetOwner()) {
+                    auto* target = GameCore::Unit::CManager::EditUnit(id);
+                    if (!target) continue;
+
+                    GameCore::Unit::Manager::Edit().ChangeDamage(
+                        target, -m_iStrength, static_cast<GameCore::PlayerTypes>(-1));
+                    GameCore::Reporting::Event::Send(
+                        GameCore::Reporting::Event::Type(0xef523425u), target->GetComponentID(),
+                        target->GetLocation(), target->GetX(), target->GetY());
+                } else if (diplomacy.IsAtWarWith(id.GetOwner())) {
+                    auto* target = GameCore::Unit::CManager::EditUnit(id);
+                    if (!target) continue;
+
+                    GameCore::Unit::Manager::Edit().ChangeDamage(
+                        target, m_iStrength, static_cast<GameCore::PlayerTypes>(-1));
+                    GameCore::Reporting::Event::Send(
+                        GameCore::Reporting::Event::Type(0xb085ed8du), target->GetComponentID(),
+                        target->GetLocation(), target->GetX(), target->GetY());
+                }
+            }
+            ++layer;
+        } while (layer < units.GetLayerCount());
+    }
+
+    GameCore::Reporting::Event::Send(
+        GameCore::Reporting::Event::Type(0x81748a58u), pkUnit->GetComponentID(),
+        pkUnit->GetLocation(), pkUnit->GetX(), pkUnit->GetY());
+    HeroBaseHandler::Start(pkUnit, kCommand);
 }
 
 } // namespace GameCore::Unit::Commands
