@@ -1,4 +1,9 @@
 #include "GameCore/Unit/Operations/SpySabotageProduction.hpp"
+#include "Data/TypedVariantMap.hpp"
+#include "GameCore/CivilizationLevelTypes.hpp"
+#include "GameCore/City/CManager.hpp"
+#include "GameCore/City/Districts.hpp"
+#include "GameCore/City/Instance.inl"
 #include "GameCore/Rules/Espionage/Functions.hpp"
 #include "GameCore/Rules/Espionage/Instance.hpp"
 #include "GameCore/Unit/Espionage.hpp"
@@ -7,17 +12,35 @@
 #include "GameCore/Unit/Operations/ProcessingData.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definition/UnitOperation.hpp"
+#include "GameCore/Definitions/GetUnitDefinitions.hpp"
 #include "GameCore/Definitions/GetUnitOperationDefinitions.hpp"
+#include "GameCore/District/Instance.inl"
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Map/Plot/CityAttributes.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/Diplomacy.inl"
+#include "GameCore/Player/Espionage.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Player/NameManager.hpp"
 #include "GameCore/Player/UnitID.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Reporting/Notification/Functions.hpp"
+#include "GameCore/Reporting/Notification/Type.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "Localization/Functions.hpp"
+#include "Localization/String.hpp"
 #include "GameCore/Unit/Operations/StartData.hpp"
 #include "Platform/Memory.hpp"
+#include "Types/LinearAlloc/DefaultInline.hpp"
+#include "Types/Vector.hpp"
+#include "Types/Vector.inl"
 
 namespace GameCore::Unit::Operations {
 
@@ -41,6 +64,48 @@ UnitOperationTypes SpySabotageProduction::GetOperationType() {
 // Linux XP2 RVA 0x2db2580
 SpySabotageProduction::SpySabotageProduction() {
     m_uiOperationTypeHash = GetOperationHash();
+}
+
+// Linux XP2 RVA 0x2db25b0
+bool SpySabotageProduction::CanStart(const Unit::Instance *pkUnit, const Operation &,
+        const Map::Plot::Instance *pkPlot, bool, ResultsType *pkResults) const {
+    if (!pkUnit) return false;
+
+    const auto *unitDefinition = Definitions::GetUnitDefinitions().At(
+        static_cast<uint>(pkUnit->GetType()));
+    if (unitDefinition && !unitDefinition->IsSpy()) return false;
+    if (!pkUnit->GetLocation().IsValid()) return false;
+    if (!pkPlot->GetLocation().IsValid()) return false;
+    if (pkPlot->GetOwner() == pkUnit->GetOwner()) return false;
+    if (!pkPlot->IsCity()) return false;
+    if (Context::Globals::GetPlayer(pkPlot->GetOwner()).GetDiplomacy().HasAllied(
+            pkUnit->GetOwner())) return false;
+
+    const auto *pkCity = City::CManager::GetCity(pkPlot->GetCityAttributes().GetOwningCity());
+    if (!HasBuildingToPillage(pkUnit, pkCity)) return false;
+
+    using DestinationFixedArray = ::Types::Vector<unsigned int,
+        ::Types::LinearAlloc::DefaultInline<unsigned int, 128, 51, 0>>;
+    DestinationFixedArray kDestinations;
+    const auto &kOperations = Definitions::GetUnitOperationDefinitions();
+    const auto *rOperationDef = kOperations.Find(GetHash());
+    if (!rOperationDef) return false;
+
+    const auto pDistrict = rOperationDef->GetTargetDistrictReference();
+    const auto *pkDistrict = pkCity->GetDistricts().GetDistrict(
+        static_cast<DistrictTypes>(pDistrict->GetCollectionIndex()), true);
+    if (!pkDistrict) return false;
+
+    bool canStart = false;
+    if (!Rules::Espionage::Get().IsRequiredDistrictContaminated(pkCity,
+            static_cast<DistrictTypes>(pDistrict->GetCollectionIndex()))) {
+        canStart = true;
+        if (pkResults) {
+            kDestinations.push_back(static_cast<unsigned int>(pkDistrict->GetPlot()->GetIndex()));
+            pkResults->SetVariant(0x7341ab55u, kDestinations.begin(), kDestinations.size());
+        }
+    }
+    return canStart;
 }
 
 // Linux XP2 RVA 0x2db2800
@@ -83,6 +148,25 @@ int SpySabotageProduction::GetTimeToComplete(Unit::Instance * pkUnit) const {
     return Rules::Espionage::Get().GetTimeToComplete(type, pkUnit);
 }
 
+// Linux XP2 RVA 0x2db2990
+bool SpySabotageProduction::TurnStartCheck(Unit::Instance *pkUnit) {
+    const auto *pkCity = City::CManager::GetCity(
+        pkUnit->GetPlot()->GetCityAttributes().GetOwningCity());
+    if (!pkUnit || !pkCity) return false;
+
+    if (Context::Globals::GetPlayer(pkUnit->GetOwner()).GetDiplomacy().HasAllied(pkCity->GetOwner()) ||
+            !HasBuildingToPillage(pkUnit, pkCity)) {
+        const auto operation = static_cast<UnitOperationTypes>(GetHash());
+        Rules::Espionage::Get().AbortMission(operation, pkUnit);
+        return true;
+    }
+
+    if (pkUnit->GetEspionage().GetOperationEndTurn() >
+            Context::Globals::GetGame()->GetCurrentGameTurn()) return false;
+    ResolveOperation(pkUnit);
+    return true;
+}
+
 // Linux XP2 RVA 0x2db3520
 bool SpySabotageProduction::Deactivate(Unit::Instance * pkUnit, const Node & kNode) {
     if (!pkUnit->GetEspionage().IsEscapingSpy()) {
@@ -91,6 +175,167 @@ bool SpySabotageProduction::Deactivate(Unit::Instance * pkUnit, const Node & kNo
         Rules::Espionage::Get().ResetSpyData(pkUnit);
     }
     return BaseHandler::Deactivate(pkUnit, kNode);
+}
+
+// Linux XP2 RVA 0x2db2ba0
+void SpySabotageProduction::ResolveOperation(Unit::Instance *pkUnit) {
+    const auto operation = static_cast<UnitOperationTypes>(GetHash());
+    auto *counterSpy = Rules::Espionage::Get().GetCounterSpy(pkUnit->GetLocation());
+    auto *city = City::CManager::EditCity(pkUnit->GetPlot()->GetCityAttributes().GetOwningCity());
+    const int plotIndex = pkUnit->GetPlot()->GetIndex();
+
+    if (!city) {
+        Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_AWAKE);
+        pkUnit->EditEspionage().SetOperation(UnitOperationTypes::NO_OPERATION);
+        pkUnit->EditEspionage().SetOperationEndTurn(0);
+        return;
+    }
+
+    const auto result = Rules::Espionage::Get().GetEspionageResult(operation, pkUnit, counterSpy);
+    switch (result) {
+    case Rules::EspionageResultTypes::ESPIONAGE_KILLED:
+        Rules::Espionage::Get().AwardCounterYield(pkUnit, city->GetOwner());
+        Rules::Espionage::Get().KillSpy(operation, pkUnit, counterSpy);
+        if (counterSpy) Rules::Espionage::Get().RewardCounterSpy(operation, result, counterSpy);
+        break;
+    case Rules::EspionageResultTypes::ESPIONAGE_CAPTURED:
+        Rules::Espionage::Get().AwardCounterYield(pkUnit, city->GetOwner());
+        Rules::Espionage::Get().CaptureSpy(operation, pkUnit, counterSpy);
+        if (counterSpy) Rules::Espionage::Get().RewardCounterSpy(operation, result, counterSpy);
+        break;
+    case Rules::EspionageResultTypes::ESPIONAGE_FAIL_MUST_ESCAPE:
+        pkUnit->EditEspionage().SetIsEscaping(true);
+        Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_SLEEP);
+        Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage().CheckNotifications();
+        break;
+    case Rules::EspionageResultTypes::ESPIONAGE_FAIL_UNDETECTED:
+        Rules::Espionage::Get().ResetFailedSpy(operation, pkUnit);
+        break;
+    case Rules::EspionageResultTypes::ESPIONAGE_SUCCESS_UNDETECTED: {
+        PillageAllBuildingsInTile(pkUnit);
+        Context::Globals::GetGame()->GetSignals().OnSpySabotageProduction.Dispatch(
+            pkUnit->GetOwner(), city, false);
+        Rules::Espionage::Get().JumpToCityCenter(pkUnit, UnitOperationTypes::NO_OPERATION);
+        Rules::Espionage::Get().LevelUpSpy(pkUnit);
+        Rules::Espionage::Get().ResetSpyData(pkUnit);
+        Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_AWAKE);
+
+        Localization::String summary;
+        {
+            const Localization::String text = Localization::Lookup(
+                "LOC_NOTIFICATION_SPY_SABOTAGED_PRODUCTION_SUMMARY");
+            summary = text;
+        }
+        summary << pkUnit->GetName();
+        summary << city->GetName();
+        Localization::String message;
+        {
+            const Localization::String text = Localization::Lookup(
+                "LOC_NOTIFICATION_SPY_SABOTAGED_PRODUCTION_MESSAGE");
+            message = text;
+        }
+        Reporting::Notification::Send(pkUnit->GetOwner(),
+            Reporting::Notification::Type(0x85bb9ff0u), pkUnit->GetComponentID(), message, summary);
+
+        {
+            const Localization::String text = Localization::Lookup(
+                "LOC_NOTIFICATION_SPY_ENEMY_SABOTAGED_PRODUCTION_SUMMARY");
+            summary = text;
+        }
+        summary << city->GetName();
+        {
+            const Localization::String text = Localization::Lookup(
+                "LOC_NOTIFICATION_SPY_ENEMY_SABOTAGED_PRODUCTION_MESSAGE");
+            message = text;
+        }
+        Reporting::Notification::Send(city->GetOwner(),
+            Reporting::Notification::Type(0xb59013a5u), pkUnit->GetLocation(), message, summary);
+        break;
+    }
+    case Rules::EspionageResultTypes::ESPIONAGE_SUCCESS_MUST_ESCAPE: {
+        PillageAllBuildingsInTile(pkUnit);
+        Context::Globals::GetGame()->GetSignals().OnSpySabotageProduction.Dispatch(
+            pkUnit->GetOwner(), city, true);
+        Rules::Espionage::Get().LevelUpSpy(pkUnit);
+
+        Localization::String summary;
+        {
+            const Localization::String text = Localization::Lookup(
+                "LOC_NOTIFICATION_SPY_SABOTAGED_PRODUCTION_SUMMARY");
+            summary = text;
+        }
+        summary << pkUnit->GetName();
+        summary << city->GetName();
+        Localization::String message;
+        {
+            const Localization::String text = Localization::Lookup(
+                "LOC_NOTIFICATION_SPY_SABOTAGED_PRODUCTION_MESSAGE");
+            message = text;
+        }
+        Reporting::Notification::Send(pkUnit->GetOwner(),
+            Reporting::Notification::Type(0x85bb9ff0u), pkUnit->GetComponentID(), message, summary);
+
+        {
+            const Localization::String text = Localization::Lookup(
+                "LOC_NOTIFICATION_SPY_ENEMY_SABOTAGED_PRODUCTION_SUMMARY");
+            summary = text;
+        }
+        summary << city->GetName();
+        {
+            const Localization::String text = Localization::Lookup(
+                "LOC_NOTIFICATION_SPY_ENEMY_SABOTAGED_PRODUCTION_MESSAGE");
+            message = text;
+        }
+        Reporting::Notification::Send(city->GetOwner(),
+            Reporting::Notification::Type(0xb59013a5u), pkUnit->GetLocation(), message, summary);
+
+        pkUnit->EditEspionage().SetIsEscaping(true);
+        Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_SLEEP);
+        Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage().CheckNotifications();
+        break;
+    }
+    default:
+        break;
+    }
+
+    if (!pkUnit->GetEspionage().IsEscapingSpy()) {
+        pkUnit->EditEspionage().SetOperation(UnitOperationTypes::NO_OPERATION);
+    }
+    pkUnit->EditEspionage().SetOperationEndTurn(0);
+
+    const auto owner = pkUnit->GetOwner();
+    auto &nameManager = Context::Globals::GetPlayer(owner).GetNameManager();
+    const auto nameIndex = nameManager.GetIndexFromCitizenName(pkUnit->GetName());
+    const auto level = pkUnit->GetExperience().GetLevel() + pkUnit->GetExperience().CanPromote();
+    auto &playerEspionage = Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage();
+    playerEspionage.AddSpyMission(nameIndex, operation, city->GetOwner(), plotIndex, city->GetID(),
+        result, level, -1);
+}
+
+// Linux XP2 RVA 0x2db3420
+bool SpySabotageProduction::HasBuildingToPillage(const Unit::Instance *, const City::Instance *city) const {
+    if (!city) return false;
+
+    const auto *operationDefinition = Definitions::GetUnitOperationDefinitions().Find(GetHash());
+    const auto *targetDistrict = operationDefinition->GetTargetDistrictReference();
+    if (!targetDistrict) return false;
+    const auto districtType = static_cast<DistrictTypes>(targetDistrict->GetCollectionIndex());
+    if (!city->GetDistricts().HasDistrict(districtType, true, true)) return false;
+    const auto *district = city->GetDistricts().GetDistrict(districtType, true);
+    return district->GetFirstPillagableBuilding() != static_cast<BuildingTypes>(-1);
+}
+
+// Linux XP2 RVA 0x2db34b0
+void SpySabotageProduction::PillageAllBuildingsInTile(Unit::Instance *pkUnit) {
+    auto *district = City::CManager::EditDistrictAt(pkUnit->GetPlot()->GetLocation());
+    if (!district) return;
+
+    auto building = district->GetFirstPillagableBuilding();
+    while (building != static_cast<BuildingTypes>(-1)) {
+        district->EditCity()->EditBuildings().SetPillaged(
+            building, true, false, static_cast<PlayerTypes>(-1));
+        building = district->GetFirstPillagableBuilding();
+    }
 }
 
 } // namespace GameCore::Unit::Operations
