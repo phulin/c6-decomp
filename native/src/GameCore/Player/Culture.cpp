@@ -1199,18 +1199,18 @@ void Culture::RemoveCultureBombTrigger(BuildingTypes eBuilding, bool bCapturesOw
 
 // Linux XP2 RVA 0x2a78a20
 bool Culture::IsCultureBombTrigger(BuildingTypes eBuilding, bool * bCapturesOwnedTiles) const {
-    bool found = false;
+    bool bOutput = false;
     for (const auto& row : m_aCultureBombTriggers.get()) {
         if (row.m_eBuilding != eBuilding) continue;
         if (!bCapturesOwnedTiles) return true;
+        bOutput = true;
         if (row.m_bCapturesOwnedTerritory) {
             *bCapturesOwnedTiles = true;
             return true;
         }
-        found = true;
     }
-    if (found) *bCapturesOwnedTiles = false;
-    return found;
+    if (bOutput) *bCapturesOwnedTiles = false;
+    return bOutput;
 }
 
 // Linux XP2 RVA 0x2a787a0
@@ -1233,18 +1233,18 @@ void Culture::RemoveCultureBombTrigger(DistrictTypes eDistrict, bool bCapturesOw
 
 // Linux XP2 RVA 0x2a78aa0
 bool Culture::IsCultureBombTrigger(DistrictTypes eDistrict, bool * bCapturesOwnedTiles) const {
-    bool found = false;
+    bool bOutput = false;
     for (const auto& row : m_aCultureBombTriggers.get()) {
         if (m_pPlayer->GetDistricts().GetBuildDistrict(row.m_eDistrict) != eDistrict) continue;
         if (!bCapturesOwnedTiles) return true;
+        bOutput = true;
         if (row.m_bCapturesOwnedTerritory) {
             *bCapturesOwnedTiles = true;
             return true;
         }
-        found = true;
     }
-    if (found) *bCapturesOwnedTiles = false;
-    return found;
+    if (bOutput) *bCapturesOwnedTiles = false;
+    return bOutput;
 }
 
 // Linux XP2 RVA 0x2a787f0
@@ -1267,18 +1267,18 @@ void Culture::RemoveCultureBombTrigger(ImprovementTypes eImprovement, bool bCapt
 
 // Linux XP2 RVA 0x2a78b50
 bool Culture::IsCultureBombTrigger(ImprovementTypes eImprovement, bool * bCapturesOwnedTiles) const {
-    bool found = false;
+    bool bOutput = false;
     for (const auto& row : m_aCultureBombTriggers.get()) {
         if (row.m_eImprovement != eImprovement) continue;
         if (!bCapturesOwnedTiles) return true;
+        bOutput = true;
         if (row.m_bCapturesOwnedTerritory) {
             *bCapturesOwnedTiles = true;
             return true;
         }
-        found = true;
     }
-    if (found) *bCapturesOwnedTiles = false;
-    return found;
+    if (bOutput) *bCapturesOwnedTiles = false;
+    return bOutput;
 }
 
 // Linux XP2 RVA 0x2a7ca10
@@ -2701,15 +2701,15 @@ void Culture::ClearPolicies(GameCore::GovernmentSlotTypes eSlotType) {
     auto* pGame = GameCore::Context::Globals::GetGame();
     const auto& activePolicies = m_aActivePolicies.get();
     if (eSlotType != GameCore::GovernmentSlotTypes(-1)) {
-        for (int iSlot = 0; iSlot < static_cast<int>(activePolicies.size()); ++iSlot) {
-            if (activePolicies[static_cast<size_t>(iSlot)].m_eSlotType != eSlotType) continue;
-            const auto ePolicy = activePolicies[static_cast<size_t>(iSlot)].m_ePolicyType;
+        for (uint iSlot = 0; iSlot < activePolicies.size(); ++iSlot) {
+            if (activePolicies[iSlot].m_eSlotType != eSlotType) continue;
+            const auto ePolicy = activePolicies[iSlot].m_ePolicyType;
             SetPolicyActive(ePolicy, false);
             pGame->GetSignals().OnPolicyRetracted.Dispatch(m_pPlayer.edit(), ePolicy);
             GameCore::Reporting::Event::Send(
                 GameCore::Reporting::Event::Type(0x44855c91u), static_cast<int>(GetPlayer().GetID()),
                 static_cast<int>(ePolicy));
-            m_aActivePolicies.edit()[static_cast<size_t>(iSlot)].m_ePolicyType = GameCore::PolicyTypes(-1);
+            m_aActivePolicies.edit()[iSlot].m_ePolicyType = GameCore::PolicyTypes(-1);
         }
     } else {
         for (const auto& slot : activePolicies) {
@@ -3465,11 +3465,11 @@ void Culture::RecomputeTourismOn(GameCore::PlayerTypes ePlayer) {
 // Linux XP2 RVA 0x2a72450
 bool Culture::ChangeCulturalProgress(GameCore::CivicTypes eCivic, GameCore::FixedPoint xChange) {
     bool bCompleted = false;
-    bool bConvertToOverflow = false;
     const auto civicIndex = GameCore::Types::GetIndex(eCivic);
     const auto* civic = GameCore::Definitions::GetCivicDefinitions().At(
         static_cast<unsigned int>(civicIndex));
     const auto& gameCulture = GameCore::Game::Culture::Get();
+    bool bConvertToOverflow = false;
     if (civicIndex != GameCore::CivicTypes(-1) && civic && gameCulture.HasCivic(civicIndex)
         && (!HasCivic(civicIndex) || civic->IsRepeatable())) {
         const GameCore::FixedPoint xProgress =
