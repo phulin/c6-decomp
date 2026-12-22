@@ -1,13 +1,189 @@
 #include "GameCore/Diplomacy/Statement/MakeDeal.hpp"
 #include "GameCore/Diplomacy/Statement/Instance.inl"
+#include "Data/TypedVariant.hpp"
 #include "Data/TypedVariantManager.hpp"
+#include "Data/TypedVariantVectorMap.hpp"
 #include "Data/VariantModifierType.hpp"
 #include "Data/VariantValueType.hpp"
+#include "GameCore/Context/Globals.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
 #include "GameCore/Diplomacy/Deal/Manager.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::Diplomacy::Statement {
+
+// Linux XP2 RVA 0x291a980
+void MakeDeal::Process(Session::Instance* pkSession) {
+    if (GetResponseType() == static_cast<ResponseTypes::Type>(0x7e9d1c4au)) {
+        if (Player::Manager::GetInstance().GetPlayer(GetToPlayer()).IsAI()) {
+            const auto sessionID = GetSessionID();
+            auto* response = Instance::MakeResponse(static_cast<ResponseTypes::Type>(0xcaff10c3u));
+            Manager::AddStatement(sessionID, response);
+            return;
+        }
+        if (GetToPlayer() == Context::Globals::GetLocalPlayer()) {
+            if (m_kDeal.GetSize() != 0) {
+                const auto fromPlayer = GetFromPlayer();
+                const auto toPlayer = GetToPlayer();
+                Deal::Manager::PrepareDealFromStatement(fromPlayer, toPlayer, m_kDeal);
+            }
+
+            ParameterMap parameters;
+            ToVariants(parameters, pkSession);
+            Reporting::Event::Send(0xfc731e25u, parameters);
+            return;
+        }
+    } else if (GetToPlayer() == Context::Globals::GetLocalPlayer()) {
+        if (m_kDeal.GetSize() != 0) {
+            const auto fromPlayer = GetFromPlayer();
+            const auto toPlayer = GetToPlayer();
+            Deal::Manager::PrepareDealFromStatement(fromPlayer, toPlayer, m_kDeal);
+        }
+
+        if (GetDealAction() != Deal::ProposalAction::ADJUSTED &&
+            GetDealAction() != Deal::ProposalAction::PROPOSED &&
+            GetDealAction() != Deal::ProposalAction::DEMANDED &&
+            GetDealAction() != Deal::ProposalAction::EQUALIZE &&
+            GetDealAction() != Deal::ProposalAction::INSPECT &&
+            Player::Manager::GetInstance().IsHuman(GetFromPlayer())) {
+            const auto sessionID = GetSessionID();
+            Manager::CloseSession(sessionID);
+            return;
+        }
+
+        if (m_kDeal.GetSize() != 0) Instance::Process(pkSession);
+        else Manager::CloseSession(GetSessionID());
+        return;
+    }
+
+    if (GetFromPlayer() != Context::Globals::GetLocalPlayer()) return;
+
+    if (GetResponseType() == static_cast<ResponseTypes::Type>(0x7332f7d6u)) {
+        const bool toIsAI = Player::Manager::GetInstance().GetPlayer(GetToPlayer()).IsAI();
+        const auto sessionID = GetSessionID();
+        if (toIsAI) {
+            auto* response = Instance::MakeResponse(static_cast<ResponseTypes::Type>(0x7332f7d6u),
+                                                    static_cast<SubTypes::Type>(0xc20ef7ffu));
+            Manager::AddStatement(sessionID, response);
+        } else {
+            Manager::CloseSession(sessionID);
+        }
+        return;
+    }
+
+    if (GetResponseType() == static_cast<ResponseTypes::Type>(0x164480cdu) ||
+        GetResponseType() == static_cast<ResponseTypes::Type>(0x8fb405fdu)) {
+        const auto initiatorType = GetInitiatorType();
+        const auto sessionID = GetSessionID();
+        if (initiatorType == static_cast<InitiatorTypes::Type>(0x58446a70u)) {
+            const auto responseType = GetResponseType();
+            auto* response = Instance::MakeResponse(responseType, static_cast<SubTypes::Type>(0x374a9ab5u));
+            Manager::AddStatement(sessionID, response);
+        } else {
+            Manager::CloseSession(sessionID);
+        }
+        return;
+    }
+
+    if (m_kDeal.GetSize() != 0) Instance::Process(pkSession);
+    else Manager::CloseSession(GetSessionID());
+}
+
+// Linux XP2 RVA 0x291ac50
+void MakeDeal::ToVariants(ParameterMap& kMap, const Session::Instance* pkSession) const {
+    Instance::ToVariants(kMap, pkSession);
+
+    Data::TypedVariant dealParameters;
+    auto* parameters = static_cast<Data::TypedVariantVectorMap*>(
+        kMap.GetManager()->CreateVariantVectorMap(dealParameters));
+    if (parameters) *parameters = m_kDeal;
+    kMap.SetVariant(0x26f0905fu, static_cast<Data::TypedVariant&&>(dealParameters));
+    kMap.SetVariant(0x3c255a0bu, static_cast<uint>(m_eAction));
+    kMap.SetVariant(0xfe1e2e5du, static_cast<uint>(m_eRespondingToAction));
+}
+
+// Linux XP2 RVA 0x291ad10
+void MakeDeal::FromVariants(const ParameterMap& kMap) {
+    Instance::FromVariants(kMap);
+
+    if (const auto* dealParameters = kMap.FindVariant(0x26f0905fu)) {
+        if (const auto* parameters = static_cast<const Data::TypedVariantVectorMap*>(*dealParameters))
+            m_kDeal = *parameters;
+    }
+    if (const auto* action = kMap.FindVariant(0x3c255a0bu))
+        m_eAction = static_cast<Deal::ProposalAction>(static_cast<uint>(*action));
+    if (const auto* respondingTo = kMap.FindVariant(0xfe1e2e5du))
+        m_eRespondingToAction = static_cast<Deal::ProposalAction>(static_cast<uint>(*respondingTo));
+}
+
+// Linux XP2 RVA 0x291ada0
+Instance* MakeDeal::MakeResponse(Deal::ProposalAction eAction,
+                                Deal::ProposalAction eRespondingToAction,
+                                const Deal::Instance& kDeal) const {
+    auto* response = static_cast<MakeDeal*>(Instance::MakeResponse(
+        ResponseTypes::Type::NONE, static_cast<SubTypes::Type>(0xb6fa1284u)));
+    response->SetResponse(eAction, eRespondingToAction, kDeal);
+    return response;
+}
+
+// Linux XP2 RVA 0x291ade0
+void MakeDeal::SetResponse(Deal::ProposalAction eAction,
+                           Deal::ProposalAction eRespondingToAction,
+                           const Deal::Instance& kDeal) {
+    auto subType = static_cast<SubTypes::Type>(0xb6fa1284u);
+    auto responseType = static_cast<ResponseTypes::Type>(0);
+
+    switch (eAction) {
+    case Deal::ProposalAction::ACCEPTED: {
+        const bool isHuman = Player::Manager::GetInstance().IsHuman(GetFromPlayer());
+        responseType = static_cast<ResponseTypes::Type>(0x7332f7d6u);
+        subType = isHuman ? static_cast<SubTypes::Type>(0xc20ef7ffu)
+                          : static_cast<SubTypes::Type>(0x988a4fb4u);
+        break;
+    }
+    case Deal::ProposalAction::REJECTED:
+    case Deal::ProposalAction::REJECTED_PERMANENT: {
+        const bool isHuman = Player::Manager::GetInstance().IsHuman(GetFromPlayer());
+        responseType = static_cast<ResponseTypes::Type>(0x164480cdu);
+        subType = isHuman ? static_cast<SubTypes::Type>(0x374a9ab5u)
+                          : static_cast<SubTypes::Type>(0x6dce22feu);
+        break;
+    }
+    case Deal::ProposalAction::ADJUSTED:
+        Player::Manager::GetInstance().IsHuman(GetFromPlayer());
+        responseType = static_cast<ResponseTypes::Type>(0x7332f7d6u);
+        subType = static_cast<SubTypes::Type>(0x7332f7d6u);
+        break;
+    default:
+        break;
+    }
+
+    SetResponseType(responseType);
+    SetSubType(subType);
+    SetDeal(kDeal);
+    SetDealAction(eAction);
+    SetRespondingToDealAction(eRespondingToAction);
+}
+
+// Linux XP2 RVA 0x291af20
+bool MakeDeal::ActionRequiresResponse() const {
+    if (GetDealAction() == Deal::ProposalAction::ADJUSTED) return true;
+    if (GetDealAction() == Deal::ProposalAction::DEMANDED) return true;
+    if (GetDealAction() == Deal::ProposalAction::PROPOSED) return true;
+    if (GetDealAction() == Deal::ProposalAction::EQUALIZE) return true;
+    return GetDealAction() == Deal::ProposalAction::INSPECT;
+}
+
+// Linux XP2 RVA 0x291b120
+Instance* MakeDeal::Create(Types::Type eStatementTypeID) {
+    return new (Platform::GetMemBlockType(),
+                "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Diplomacy_Statement_MakeDeal.cpp",
+                316, 51, 0) MakeDeal(eStatementTypeID);
+}
 
 // Linux XP2 RVA 0x291af10
 Action::Types::Type MakeDeal::GetActionType() const { return Action::Types::Type::MAKE_DEAL; }
