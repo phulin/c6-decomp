@@ -1728,7 +1728,7 @@ void Manager::ResolveReligiousUnitVsUnitCombat(const Results& kResults, uint uiP
         const FixedPoint xMovementCost = Formation::Movement::MovementCost(pkAttackerFormation,
             pkFromPlot, pkTargetPlot, pkTargetPlot,
             pkAttackerFormation->GetBaseMoves(eMovementDomain), xMaxMoves, xMovesRemaining, 0);
-        pkAttacker->ChangeMovesRemaining(-xMovementCost);
+        pkAttackerFormation->ChangeMovesRemaining(-xMovementCost);
 
         const PlotCoord kTargetLocation = pkTargetPlot->GetLocation();
         const Map::ComponentIDFixedVector& kPlotUnits = Context::Globals::GetMap()->GetUnits().GetUnits(

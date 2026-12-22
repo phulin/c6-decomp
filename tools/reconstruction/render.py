@@ -419,6 +419,7 @@ def _render(record, records, problems, parents, anonymous):
             ("GameCore::Congress::Manager", "0x2c4cc81, 0x2c4cc87")],
         "GameCore::City::Buildings": [("GameCore::Cache::City::Buildings", "0x270dd70")],
         "GameCore::Formation::Instance": [
+            ("GameCore::Combat::Manager", "0x28d70a4, 0x28d7ec0, 0x28de377"),
             ("GameCore::Player::Formations", "0x2b04e66, 0x2b04e7b"),
             ("GameCore::Unit::Placement", "0x2c41735"),
             ("Movement", "0x2947745, 0x2948ddb, 0x2948de7"),
