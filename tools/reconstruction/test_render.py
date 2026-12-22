@@ -75,6 +75,9 @@ class RenderTest(unittest.TestCase):
         self.assertIn("friend class Manager;",
                       self.draw(record("GameCore::AI::BehaviorTree::BehaviorTree")))
 
+    def test_control_handle_can_manage_contract_references(self):
+        self.assertIn("friend class Handle;", self.draw(record("GameCore::AI::Control::Contract")))
+
     def test_city_manager_can_run_private_city_build_turn_methods(self):
         self.assertIn("friend class CityManager;", self.draw(record("GameCore::AI::CityBuild")))
 
