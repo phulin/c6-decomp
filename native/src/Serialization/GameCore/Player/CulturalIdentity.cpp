@@ -1,3 +1,5 @@
+#include "FAutoVariableAccess.inl"
+#include "FixedPointT.inl"
 #include "GameCore/Player/CulturalIdentity.hpp"
 #include "Serialization/FieldStreams.inl"
 
@@ -22,6 +24,27 @@ OStream& operator<<(OStream& stream, const GameCore::Player::CulturalIdentity& v
     stream << value.m_xForeignIdentityPerTurnFromNearbyWonders;
     stream << value.m_xDomesticIdentityPerTurnFromNearbyWonders;
     stream << value.m_iAlwaysLoyalCoastalHomeContinentCount;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2a6b5b0
+IStream& operator>>(IStream& stream, GameCore::Player::CulturalIdentity& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_iExtraCapitalPressureRadius;
+    ReadVersioned(stream, value.m_xIdentityPerTurnForDomesticTradeRouteOrigin.edit(), version, 2, 0);
+    ReadVersioned(stream, value.m_iMartialLawModifier, version, 3, 0);
+    ReadVersioned(stream, value.m_iPostCombatForeignLoyalty, version, 4, 0);
+    ReadVersioned(stream, value.m_iPostCombatLocalLoyalty, version, 4, 0);
+    ReadVersioned(stream, value.m_iAdditionalGoldenAgePostCombatLoyalty, version, 10, 0);
+    ReadVersioned(stream, value.m_iPostPillageForeignLoyalty, version, 5, 0);
+    ReadVersioned(stream, value.m_iPostPillageLocalLoyalty, version, 5, 0);
+    ReadVersioned(stream, value.m_iGetSkipFreeCityStep, version, 6, 0);
+    ReadVersioned(stream, value.m_xForeignIdentityPerTurnFromNearbyGreatWorks, version, 7, 0);
+    ReadVersioned(stream, value.m_xDomesticIdentityPerTurnFromNearbyGreatWorks, version, 7, 0);
+    ReadVersioned(stream, value.m_xForeignIdentityPerTurnFromNearbyWonders, version, 9, 0);
+    ReadVersioned(stream, value.m_xDomesticIdentityPerTurnFromNearbyWonders, version, 9, 0);
+    ReadVersioned(stream, value.m_iAlwaysLoyalCoastalHomeContinentCount, version, 8, 0);
     return stream;
 }
 
