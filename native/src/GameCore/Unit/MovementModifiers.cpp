@@ -3,6 +3,21 @@
 
 namespace GameCore::Unit {
 
+// Linux XP2 RVA 0x2c2c050
+void MovementModifiers::Reset() {
+    m_iExtraMoves = 0;
+    m_iClearTerrainStartMovement = 0;
+    m_iFriendlyTerritoryStartMovement = 0;
+    m_iEnemyTerritoryStartMovement = 0;
+    m_iJumpRange = 0;
+    m_bEnterForeignLands = false;
+    m_bIgnoreRivers = false;
+    m_bIgnoreCliffs = false;
+    m_bIgnoreShores = false;
+    m_bEscortMobility = false;
+    m_bCanParadrop = false;
+}
+
 // Linux XP2 RVA 0x2422640
 void MovementModifiers::ChangeClearTerrainStartMovement(int iChange) {
     m_iClearTerrainStartMovement = std::max(0, m_iClearTerrainStartMovement + iChange);
