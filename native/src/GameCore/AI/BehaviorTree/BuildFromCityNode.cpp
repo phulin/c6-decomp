@@ -4,7 +4,7 @@
 #include "GameCore/AI/BehaviorTree/BuildFromCityData.hpp"
 #include "GameCore/AI/BehaviorTree/NodeData.hpp"
 #include "GameCore/AI/Control/Factory.hpp"
-#include "GameCore/AI/Control/Handle.hpp"
+#include "GameCore/AI/Control/Handle.inl"
 #include "GameCore/AI/Control/Manager.hpp"
 #include "GameCore/AI/Control/UnitRequestContract.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
