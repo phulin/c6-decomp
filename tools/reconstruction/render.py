@@ -361,6 +361,7 @@ def _render(record, records, problems, parents, anonymous):
     # DWARF preserves access levels but omits the friendship that lets
     # these callers use their collaborators' nonpublic members.
     friends = {
+        "GameCore::Game::GreatPeople": [("GameCore::Lua::IGameGreatPeople", "0x2cbd854, 0x2cbd86a")],
         # The managers call the protected registration slot on a BaseHandler*.
         "GameCore::City::Commands::BaseHandler": [("Manager", "0x281b462")],
         "GameCore::City::Commands::Destroy": [
