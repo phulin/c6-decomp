@@ -934,7 +934,7 @@ int Stats::GetNumDifferentTerrainTypesForCities() const {
     for (auto city = GetPlayer().GetCities().Begin(); city != GetPlayer().GetCities().End(); ++city) {
         const auto* plot = city->GetPlot();
         if (!plot) continue;
-        const TerrainTypes eTerrain = city->GetPlot()->GetTerrainType();
+        const TerrainTypes eTerrain = plot->GetTerrainType();
         const auto* terrain = Definitions::GetTerrainDefinitions().Find(static_cast<uint>(eTerrain));
         if (!terrain) continue;
         for (const auto* terrainClass : terrain->GetTerrainClasses()) {
@@ -948,15 +948,14 @@ int Stats::GetNumDifferentTerrainTypesForCities() const {
 
 // Linux XP2 RVA 0x2b80770
 int Stats::GetNumOwnedTiles() const {
-    const auto* map = Context::Globals::GetMap();
-    const int plotCount = map->GetPlotCount();
-    int count = 0;
-    if (plotCount > 0) {
-        for (int i = 0; i < plotCount; ++i) {
-            if (map->GetPlotUnchecked(i)->GetOwner() == GetPlayer().GetID()) ++count;
-        }
+    int iReturnValue = 0;
+    const auto* pMap = Context::Globals::GetMap();
+    const int plotCount = pMap->GetPlotCount();
+    for (int i = 0; i < plotCount; ++i) {
+        const auto* pPlot = pMap->GetPlotUnchecked(i);
+        if (pPlot->GetOwner() == GetPlayer().GetID()) ++iReturnValue;
     }
-    return count;
+    return iReturnValue;
 }
 
 // Linux XP2 RVA 0x2b80640
@@ -1034,7 +1033,7 @@ int Stats::GetNumDistrictsCompleted(bool bSpecialtyDistrictsOnly, bool bIncludeC
     for (const auto* district : Definitions::GetDistrictDefinitions()) {
         const DistrictTypes type = static_cast<DistrictTypes>(district->GetCollectionIndex());
         if (bSpecialtyDistrictsOnly && !Rules::Economic::Get().IsSpecialtyDistrict(type)) continue;
-        count += GetNumDistrictsOfType(type, false, bIncludeCivUnique, false);
+        count += GetNumDistrictsOfType(type, false, bIncludeCivUnique, true);
     }
     return count;
 }
@@ -1061,14 +1060,14 @@ int Stats::GetNumUniqueDistrictsCompleted(bool bSpecialtyDistrictsOnly) const {
 
 // Linux XP2 RVA 0x2b82470
 int Stats::GetNumUniqueDistrictsAvailable(bool bSpecialtyDistrictsOnly) const {
-    int count = 0;
-    const auto& districts = GetPlayer().GetDistricts();
+    int iReturnValue = 0;
     for (const auto* district : Definitions::GetDistrictDefinitions()) {
         const DistrictTypes type = static_cast<DistrictTypes>(district->GetCollectionIndex());
         if (bSpecialtyDistrictsOnly && !Rules::Economic::Get().IsSpecialtyDistrict(type)) continue;
-        if (districts.HaveTechAndCivicToZone(type, nullptr) && districts.CanEverZone(type)) ++count;
+        if (GetPlayer().GetDistricts().HaveTechAndCivicToZone(type, nullptr)
+            && GetPlayer().GetDistricts().CanEverZone(type)) ++iReturnValue;
     }
-    return count;
+    return iReturnValue;
 }
 
 // Linux XP2 RVA 0x2b82780
@@ -1277,11 +1276,11 @@ void Stats::OnPlayerClearedBanditCamp(GameCore::ImprovementTypes impType, const 
 GameCore::FixedPoint Stats::GetAverageNumConstructableDistricts() const {
     int iBuildableDistricts = 0;
     int iDistrictsConstructed = 0;
-    const auto& districts = GetPlayer().GetDistricts();
     for (const auto* district : Definitions::GetDistrictDefinitions()) {
         const DistrictTypes type = static_cast<DistrictTypes>(district->GetCollectionIndex());
         if (!Rules::Economic::Get().IsSpecialtyDistrict(type)) continue;
-        if (!districts.HaveTechAndCivicToZone(type, nullptr) || !districts.CanEverZone(type)) continue;
+        if (!GetPlayer().GetDistricts().HaveTechAndCivicToZone(type, nullptr)
+            || !GetPlayer().GetDistricts().CanEverZone(type)) continue;
         ++iBuildableDistricts;
         iDistrictsConstructed += GetNumDistrictsOfType(type, false, false, false);
     }
@@ -1291,8 +1290,9 @@ GameCore::FixedPoint Stats::GetAverageNumConstructableDistricts() const {
 
 // Linux XP2 RVA 0x2b83850
 GameCore::FixedPoint Stats::GetScienceVictoryPointsTotalNeeded() const {
-    GameCore::FixedPoint required(Context::Globals::GetParameters()->SCIENCE_VICTORY_POINTS_REQUIRED());
-    return Rules::Economic::Get().AdjustForGameSpeed(required);
+    GameCore::FixedPoint xNeeded(Context::Globals::GetParameters()->SCIENCE_VICTORY_POINTS_REQUIRED());
+    xNeeded = Rules::Economic::Get().AdjustForGameSpeed(xNeeded);
+    return xNeeded;
 }
 
 // Linux XP2 RVA 0x2b842f0
