@@ -414,7 +414,8 @@ def _render(record, records, problems, parents, anonymous):
             ("GameCore::Cache::Map::Plot::Instance", "0x27f7e90, 0x27f81c0, 0x27f7f40, 0x27f8040")],
         "GameCore::Map::Territory::Builder": [("OceanSplitter", "0x2d1d91d")],
         "GameCore::FreeCities::Instance": [("Manager", "0x294e273, 0x294e3e5, 0x294e8d7, 0x294e930")],
-        "GameCore::Barbarian::Instance": [("Manager", "0x282eac0, 0x282eaa0, 0x282eb60")],
+        "GameCore::Barbarian::Instance": [("Manager", "0x282eac0, 0x282eaa0, 0x282eb60"),
+                                          ("ClansManager", "0x263c573")],
         "GameCore::Unit::CInstance": [("GameCore::Unit::Operations::Manager", "0x2da180c, 0x2da1867")],
         "GameCore::Unit::Instance": [
             ("GameCore::Unit::Sight::Manager", "0x2c45a58, 0x2c45c5f, 0x2c46b04"),
@@ -433,6 +434,7 @@ def _render(record, records, problems, parents, anonymous):
             ("PlayerNotifications", "0x2d30b90"), ("Manager", "0x2d2f700")],
         "GameCore::Reporting::Notification::PlayerNotifications": [("Manager", "0x2d2f640")],
         "GameCore::City::BuildQueue": [("GameCore::Rules::Cities::Instance", "0x2bd683f, 0x2bd68bc")],
+        "GameCore::Game::PlayerRandomDamageArray": [("RandomEvents", "0x2a0fd1c, 0x2a0ff95")],
     }
     for friend, witness in friends.get(owner, ()):
         problems.append(dict(name=owner, reason=f"inferred {friend} friendship", witness=witness))
