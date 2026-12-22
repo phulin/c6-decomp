@@ -72,8 +72,13 @@ const GameCore::City::Instance & BuildQueue::GetCity() const {
 #include "GameCore/Definition/District_XP2.hpp"
 #include "GameCore/Definition/MutuallyExclusiveDistrict.hpp"
 #include "GameCore/Definition/Project.hpp"
+#include "GameCore/Definition/Project_XP1.hpp"
+#include "GameCore/Definition/Project_MODE.hpp"
 #include "GameCore/Definition/Project_XP2.hpp"
 #include "GameCore/Definition/ProjectPrereq.hpp"
+#include "GameCore/Definition/Technology.hpp"
+#include "GameCore/Definition/Civic.hpp"
+#include "GameCore/Definition/DistrictReplace.hpp"
 #include "GameCore/Definition/Project_YieldConversion.hpp"
 #include "GameCore/Definition/Project_ResourceCost.hpp"
 #include "GameCore/Definition/Project_BuildingCost.hpp"
@@ -85,6 +90,7 @@ const GameCore::City::Instance & BuildQueue::GetCity() const {
 #include "GameCore/Game/Climate/Manager.hpp"
 #include "GameCore/Game/Fallout/Manager.hpp"
 #include "GameCore/Game/HeroesManager.hpp"
+#include "GameCore/Game/Economic/Manager.hpp"
 #include "GameCore/Game/Religion.hpp"
 #include "GameCore/Game/Stats.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
@@ -1662,6 +1668,248 @@ bool BuildQueue::CanZone(GameCore::DistrictTypes eDistrict, bool bIsExclusionTes
         Reporting::AddString(*pkResults, 0x87150719u, szString);
     }
     return false;
+}
+
+// Linux XP2 RVA 0x2853600
+bool BuildQueue::CanAdvance(GameCore::ProjectTypes eProject, bool bIsExclusionTest,
+    GameCore::City::Operations::ResultsType * pkResults, bool ignoreResourceRequirements) const {
+    if (GetCity().IsDelayedDeath()) return false;
+
+    auto & kPlayer = Context::Globals::GetPlayer(GetCity().GetOwner());
+    const auto * pProjectInfo = Definitions::GetProjectDefinitions().At(uint(eProject));
+    if (!pProjectInfo || kPlayer.GetCities().IsCityProductionBanned(eProject)) return false;
+    if (pProjectInfo->IsUnlocksFromEffect() && !kPlayer.GetSpecialAllowedProject(eProject)) return false;
+
+    const auto * pProjectXP1Info = Definitions::GetProject_XP1Definitions().Find(pProjectInfo->GetTypeHash());
+    if (pProjectXP1Info && pProjectXP1Info->IsUnlocksFromEffect() &&
+        !kPlayer.GetSpecialAllowedProject(eProject)) return false;
+    const auto * pProjectXP2Info = Definitions::GetProject_XP2Definitions().Find(pProjectInfo->GetTypeHash());
+    if (pProjectXP2Info && pProjectXP2Info->IsUnlocksFromEffect() &&
+        !kPlayer.GetSpecialAllowedProject(eProject)) return false;
+
+    if (pProjectXP2Info) {
+        if (pProjectXP2Info->GetMaxSimultaneousInstances().IsValid()) {
+            int iNumInstances = 0;
+            const auto & kCities = kPlayer.GetCities();
+            for (const auto & kCity : kCities) {
+                if (kCity.GetComponentID() != GetCity().GetComponentID() &&
+                    kCity.GetBuildQueue().GetCurrentProductionProject() == eProject) ++iNumInstances;
+            }
+            if (iNumInstances >= pProjectXP2Info->GetMaxSimultaneousInstances().Get()) return false;
+        }
+    }
+
+    if (pProjectInfo->GetMaxPlayerInstances().IsValid()) {
+        int iNumInstances = kPlayer.GetStats().GetNumProjectsAdvanced(eProject);
+        const auto & kCities = kPlayer.GetCities();
+        for (const auto & kCity : kCities) {
+            if (kCity.GetComponentID() != GetCity().GetComponentID() &&
+                kCity.GetBuildQueue().GetCurrentProductionProject() == eProject) ++iNumInstances;
+        }
+        if (iNumInstances >= pProjectInfo->GetMaxPlayerInstances().Get()) return false;
+    }
+
+    const auto & kHeroesManager = Game::HeroesManager::Get();
+    if (kHeroesManager.IsHeroProject(eProject) &&
+        !kHeroesManager.CanAdvanceProject(GetCity(), eProject, bIsExclusionTest, pkResults)) return false;
+
+    bool bPrereqProjectsValid = true;
+    for (const auto * pPrereqsInfo : pProjectInfo->GetPrereqProjectCollectionReference()) {
+        if (!pPrereqsInfo) continue;
+        const auto * pPrereqProjectInfo = pPrereqsInfo->GetPrereqProjectReference();
+        if (pPrereqProjectInfo &&
+            kPlayer.GetStats().GetNumProjectsAdvanced(ProjectTypes(pPrereqProjectInfo->GetCollectionIndex())) <
+                pPrereqsInfo->GetMinimumPlayerInstances()) bPrereqProjectsValid = false;
+    }
+    if (!bPrereqProjectsValid) return false;
+
+    const auto * prereqTech = pProjectInfo->GetPrereqTechReference();
+    if (prereqTech && !kPlayer.GetTechs().HasTech(TechTypes(prereqTech->GetCollectionIndex()))) return false;
+    const auto * prereqCivic = pProjectInfo->GetPrereqCivicReference();
+    if (prereqCivic && !kPlayer.GetCulture().HasCivic(CivicTypes(prereqCivic->GetCollectionIndex()))) return false;
+
+    bool bDistrictValid = true;
+    const auto * prereqDistrict = pProjectInfo->GetPrereqDistrictReference();
+    if (prereqDistrict) {
+        auto ePrereqDistrict = DistrictTypes(prereqDistrict->GetCollectionIndex());
+        if (!GetCity().GetDistricts().HasDistrict(ePrereqDistrict, false, false)) {
+            bDistrictValid = false;
+            const auto & replacementDistricts = prereqDistrict->GetReplacedByCollection();
+            for (const auto * replacementDistrictRef : replacementDistricts) {
+                if (!replacementDistrictRef) continue;
+                const auto * replacementDistrict = replacementDistrictRef->GetReplacementDistrictReference();
+                if (!replacementDistrict) continue;
+                const auto eReplacementDistrict = DistrictTypes(replacementDistrict->GetCollectionIndex());
+                if (kPlayer.GetDistricts().CanEverZone(eReplacementDistrict) &&
+                    GetCity().GetDistricts().HasDistrict(eReplacementDistrict, false, false)) {
+                    ePrereqDistrict = eReplacementDistrict;
+                    bDistrictValid = true;
+                    break;
+                }
+            }
+        }
+        if (!bDistrictValid) return false;
+    }
+
+    const auto & kCityBuildings = GetCity().GetBuildings();
+    for (const auto * pProjectBuildingCostInfo : Definitions::GetProject_BuildingCostDefinitions()) {
+        if (!pProjectBuildingCostInfo || pProjectBuildingCostInfo->GetProjectTypeHash() !=
+                pProjectInfo->GetProjectTypeHash()) continue;
+        if (!pProjectBuildingCostInfo->GetConsumedBuildingReference()) continue;
+        const auto eConsumeBuilding = BuildingTypes(
+            pProjectBuildingCostInfo->GetConsumedBuildingReference()->GetCollectionIndex());
+        if (eConsumeBuilding != BuildingTypes(-1) && !kCityBuildings.HasBuilding(eConsumeBuilding)) return false;
+    }
+
+    if (pProjectXP2Info) {
+        const auto * pRequiredBuildingInfo = pProjectXP2Info->GetRequiredBuildingReference();
+        if (pRequiredBuildingInfo) {
+            const auto eRequiredBuilding = kPlayer.GetCities().GetBuildBuilding(
+                BuildingTypes(pRequiredBuildingInfo->GetCollectionIndex()));
+            if (eRequiredBuilding != BuildingTypes(-1) && !kCityBuildings.HasBuilding(eRequiredBuilding))
+                return false;
+        }
+    }
+
+    if (pProjectXP2Info && pProjectXP2Info->GetCreateBuildingReference()) {
+        const auto eCreateBuilding = BuildingTypes(
+            pProjectXP2Info->GetCreateBuildingReference()->GetCollectionIndex());
+        if (Context::Globals::GetPlayer(GetCity().GetOwner()).GetCities().IsCityProductionBanned(eCreateBuilding))
+            return false;
+    }
+
+    if (kPlayer.GetMoveCapitalProject() == eProject) {
+        bool bStillOwnsOriginalCapital = false;
+        for (const auto & city : kPlayer.GetCities()) {
+            if (city.IsOriginalCapital() && city.GetOriginalOwner() == kPlayer.GetID()) {
+                bStillOwnsOriginalCapital = true;
+                break;
+            }
+        }
+        if (GetCity().IsCapital() || GetCity().GetOriginalOwner() != kPlayer.GetID() ||
+            !bStillOwnsOriginalCapital) return false;
+    }
+
+    if (pProjectInfo->IsOuterDefenseRepair()) {
+        const auto & kCombat = GetCity().GetCombat();
+        const int iLastDamageTurn = kCombat.GetLastTurnAnyDistrictDamaged();
+        const int iCurrentTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+        const int iCooldown = Context::Globals::GetParameters()->COMBAT_HEAL_OUTER_DEFENSES_COOLDOWN();
+        if (kCombat.GetOuterDefenseHitPoints() <= 0 || kCombat.GetHighestOuterDefenseDamage() <= 0 ||
+            iCurrentTurn < iLastDamageTurn + iCooldown) return false;
+    }
+
+    const auto * projectMODEdef = Definitions::GetProject_MODEDefinitions().Find(pProjectInfo->GetTypeHash());
+    const GameCore::Definition::Resource * requiredResourceDef = nullptr;
+    if (projectMODEdef) {
+        const auto & kEconomicManager = GameCore::Game::Economic::Manager::Get();
+        if (!kEconomicManager.IsAllowedToUse(GetCity().GetOwner())) return false;
+        requiredResourceDef = Definitions::GetResourceDefinitions().Find(projectMODEdef->GetResourceTypeHash());
+        if (!requiredResourceDef && ignoreResourceRequirements) return true;
+        if (requiredResourceDef) {
+            const auto eResource = ResourceTypes(requiredResourceDef->GetCollectionIndex());
+            if (!kEconomicManager.CityHasResourceCorporation(&GetCity(), eResource, false, nullptr)) return false;
+            if (bIsExclusionTest) return true;
+        }
+    } else if (ignoreResourceRequirements) {
+        return true;
+    }
+
+    const auto & kCityDistricts = GetCity().GetDistricts();
+    auto eDistrict = prereqDistrict ? DistrictTypes(prereqDistrict->GetCollectionIndex()) : DistrictTypes(-1);
+    if (eDistrict == DistrictTypes(-1) && GetCity().HasDistrict())
+        eDistrict = GetCity().GetDistrict().GetType();
+    if (kCityDistricts.AreAllPillaged(eDistrict)) {
+        if (!pkResults) return false;
+        Localization::String szString = Localization::Lookup("LOC_PROJECT_ADVANCE_LOCATION_PILLAGED");
+        Reporting::AddString(*pkResults, 0x87150719u, szString);
+        return false;
+    }
+    if (kCityDistricts.IsContaminated(eDistrict)) {
+        if (!pkResults) return false;
+        Localization::String szString = Localization::Lookup("LOC_PROJECT_ADVANCE_LOCATION_CONTAMINATED");
+        Reporting::AddString(*pkResults, 0x87150719u, szString);
+        return false;
+    }
+
+    if (!ignoreResourceRequirements) {
+        if (!projectMODEdef || !requiredResourceDef) return true;
+        const auto eResource = ResourceTypes(requiredResourceDef->GetCollectionIndex());
+        const auto & kEconomicManager = GameCore::Game::Economic::Manager::Get();
+        if (!kEconomicManager.CanCreateNewProduct(GetCity().GetOwner(), eResource)) {
+            if (!pkResults) return false;
+            Localization::String szString = Localization::Lookup("LOC_PROJECT_FAILURE_MAX_PRODUCTS_REACHED");
+            Reporting::AddString(*pkResults, 0x87150719u, szString);
+            return false;
+        }
+        if (!kEconomicManager.HasAvailableBuildingForProduct(GetCity().GetOwner())) {
+            if (!pkResults) return false;
+            Localization::String szString = Localization::Lookup("LOC_PROJECT_FAILURE_NO_BUILDING_FOR_PRODUCT");
+            Reporting::AddString(*pkResults, 0x87150719u, szString);
+            return false;
+        }
+        if (!kEconomicManager.CityHasResourceCorporation(&GetCity(), eResource, true, pkResults)) return false;
+    }
+
+    const auto * prereqResource = pProjectInfo->GetPrereqResourceReference();
+    if (prereqResource && !Map::Resource::Manager::CanAccessResourceForProjectProduction(
+            GetCity(), ResourceTypes(prereqResource->GetCollectionIndex()))) {
+        if (!pkResults) return false;
+        Localization::String szString = Localization::Lookup("LOC_PROJECT_FAILED_RESOURCE_REQUIREMENT");
+        const auto eResource = ResourceTypes(prereqResource->GetCollectionIndex());
+        szString << Definitions::GetResourceDefinitions().At(uint(eResource))->GetName();
+        Reporting::AddString(*pkResults, 0x87150719u, szString);
+        return false;
+    }
+
+    const auto & kResourceCosts = Definitions::GetProject_ResourceCostDefinitions();
+    for (const auto * pkResourceCostInfo : kResourceCosts) {
+        if (!pkResourceCostInfo || !pkResourceCostInfo->GetProjectReference() ||
+            !pkResourceCostInfo->GetResourceReference() ||
+            pkResourceCostInfo->GetProjectReference()->GetCollectionIndex() != uint(eProject)) continue;
+        const auto eResource = ResourceTypes(pkResourceCostInfo->GetResourceReference()->GetCollectionIndex());
+        const int iNumResourcesNeeded = Rules::Economic::Get().AdjustForGameSpeed(
+            pkResourceCostInfo->GetStartProductionCost());
+        const int iAvailableResourceAmount = kPlayer.GetResources().GetResourceAmount(
+            eResource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
+        if (iAvailableResourceAmount < iNumResourcesNeeded) {
+            if (!pkResults) return false;
+            Localization::String szString = Localization::Lookup(
+                iAvailableResourceAmount > 0 ? "LOC_PROJECT_ADVANCE_REQUIRES_RESOURCE_AMOUNT_PARTIAL" :
+                    "LOC_PROJECT_ADVANCE_REQUIRES_RESOURCE_AMOUNT");
+            szString << (iAvailableResourceAmount > 0 ? iNumResourcesNeeded - iAvailableResourceAmount :
+                iNumResourcesNeeded);
+            const auto * pResourceInfo = pkResourceCostInfo->GetResourceReference();
+            szString << pResourceInfo->GetName() << "[ICON_" << pResourceInfo->GetTypeName() << "]";
+            Reporting::AddString(*pkResults, 0x87150719u, szString);
+            return false;
+        }
+    }
+
+    const auto * pRequiredBuildingInfo = pProjectInfo->GetRequiredBuildingReference();
+    if (pRequiredBuildingInfo) {
+        const auto eRequiredBuilding = kPlayer.GetCities().GetBuildBuilding(
+            BuildingTypes(pRequiredBuildingInfo->GetCollectionIndex()));
+        if (eRequiredBuilding != BuildingTypes(-1)) {
+            const auto * pRequiredBuilding = Definitions::GetBuildingDefinitions().At(uint(eRequiredBuilding));
+            if (!kCityBuildings.HasBuilding(eRequiredBuilding)) {
+                if (!pkResults) return false;
+                Localization::String szString = Localization::Lookup("LOC_PROJECT_FAILED_RESOURCE_REQUIREMENT");
+                szString << pRequiredBuilding->GetName();
+                Reporting::AddString(*pkResults, 0x87150719u, szString);
+                return false;
+            }
+            if (kCityBuildings.IsPillaged(eRequiredBuilding)) {
+                if (!pkResults) return false;
+                Localization::String szString = Localization::Lookup("LOC_PROJECT_FAILED_PREREQ_PILLAGED");
+                szString << pRequiredBuilding->GetName();
+                Reporting::AddString(*pkResults, 0x87150719u, szString);
+                return false;
+            }
+        }
+    }
+
+    return true;
 }
 
 // Linux XP2 RVA 0x2852980
