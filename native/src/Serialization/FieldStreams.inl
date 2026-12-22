@@ -5,6 +5,7 @@
 #include "Serialization/Array.inl"
 #include "String/BasicT.hpp"
 #include <EASTL/list.h>
+#include <type_traits>
 #include <utility>
 
 // These free XP2 operators take precedence over the scalar stream members.
@@ -33,8 +34,15 @@ IStream& operator>>(IStream&, String::BasicT<A, E>&);
 // Linux XP2 RVA 0x2dd87f0
 template<class T, class Default>
 IStream& ReadVersioned(IStream& stream, T& field, int version, int&& required, Default&& fallback) {
-    if (version >= required) stream >> field;
-    else field = std::forward<Default>(fallback);
+    if (version >= required) {
+        stream >> field;
+    } else if constexpr (std::is_enum<std::decay_t<Default>>::value &&
+                         !std::is_assignable<T&, Default&&>::value) {
+        // XP2 0x29aa7d0 converts the scoped default to the archived integer.
+        field = static_cast<std::underlying_type_t<std::decay_t<Default>>>(fallback);
+    } else {
+        field = std::forward<Default>(fallback);
+    }
     return stream;
 }
 
