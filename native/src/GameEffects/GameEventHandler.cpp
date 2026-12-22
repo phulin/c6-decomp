@@ -1,42 +1,85 @@
 #include "GameEffects/GameEventHandler.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
+#include "GameCore/City/Buildings.hpp"
+#include "GameCore/City/CManager.hpp"
+#include "GameCore/City/Districts.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Configuration/Game/Instance.hpp"
+#include "GameCore/Configuration/Player/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Context/Instance.hpp"
+#include "GameCore/Definition/Agenda.hpp"
+#include "GameCore/Definition/Alliance.hpp"
 #include "GameCore/Definition/Belief.hpp"
+#include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/Civic.hpp"
+#include "GameCore/Definition/Civilization.hpp"
 #include "GameCore/Definition/CommemorationType.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/GoodyHutSubType.hpp"
 #include "GameCore/Definition/Government.hpp"
+#include "GameCore/Definition/Governor.hpp"
+#include "GameCore/Definition/GovernorCannotAssign.hpp"
+#include "GameCore/Definition/GovernorPromotion.hpp"
+#include "GameCore/Definition/GovernorPromotionModifier.hpp"
+#include "GameCore/Definition/GreatPersonIndividual.hpp"
+#include "GameCore/Definition/GreatWork.hpp"
 #include "GameCore/Definition/Improvement.hpp"
+#include "GameCore/Definition/Leader.hpp"
 #include "GameCore/Definition/Moment.hpp"
 #include "GameCore/Definition/Policy.hpp"
 #include "GameCore/Definition/Project.hpp"
 #include "GameCore/Definition/Technology.hpp"
 #include "GameCore/Definition/UnitAbility.hpp"
 #include "GameCore/Definition/UnitPromotion.hpp"
+#include "GameCore/Definition/Utility.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/District/Instance.hpp"
+#include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/Signals.hpp"
+#include "GameCore/Governor/Instance.hpp"
+#include "GameCore/LayeredPlotCoord.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/CityAttributes.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Map/UnitContainer.hpp"
 #include "GameCore/Message/Functions.inl"
 #include "GameCore/Message/Signal.inl"
+#include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/ComponentID.inl"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/DistrictID.hpp"
+#include "GameCore/Player/Districts.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/UnitID.hpp"
 #include "GameCore/PlotCoord.hpp"
+#include "GameCore/Unit/CManager.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/WorldBuilder/Manager.hpp"
+#include "GameEffects/ArgumentDefinition.hpp"
 #include "GameEffects/AttachModifierResult.hpp"
+#include "GameEffects/CitySubType.hpp"
 #include "GameEffects/DatabaseUtility.hpp"
 #include "GameEffects/Functions.hpp"
 #include "GameEffects/GameSubType.hpp"
+#include "GameEffects/GovernorSubType.hpp"
+#include "GameEffects/GreatPersonIndividualReference.hpp"
+#include "GameEffects/ICityInterface.hpp"
+#include "GameEffects/IModifierDefinition.hpp"
 #include "GameEffects/IModifierObject.hpp"
+#include "GameEffects/IUnitInterface.hpp"
 #include "GameEffects/ImprovementReference.hpp"
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/Logging/Functions.hpp"
+#include "GameEffects/Memory/Allocator.inl"
 #include "GameEffects/ModifierSystem.hpp"
+#include "GameEffects/ObjectPool.hpp"
 #include "GameEffects/PlotGoodyHutReference.hpp"
 #include "GameEffects/Slot.inl"
 #include "GameEffects/UnitGoodyHutReference.hpp"
+#include "String/Basic.hpp"
+#include "String/BasicT.inl"
 
 #include <sstream>
 #include <utility>
@@ -676,6 +719,541 @@ void GameEventHandler::OnPrideMomentComplimented_AttachGameEffects(int momentID,
         if (Logging::GetLogPriority() >= Logging::LogPriority::Normal) {
             std::stringstream message;
             message << "Pride Moment Complimented - Attaching modifiers to <" << object->ToString() << ">.";
+            Logging::LogMessage(message.str());
+        }
+        for (auto& modifier : modifiers) system.AttachModifier(object, modifier, true);
+    }
+}
+
+// Linux XP2 RVA 0x23e03f0
+void GameEventHandler::OnBuildingConstructed_AttachGameEffects(const GameCore::City::Instance* city, GameCore::BuildingTypes building, int, bool originalConstruction) {
+    if (!city || building == GameCore::BuildingTypes(-1)) return;
+    const auto& buildings = city->GetBuildings();
+    const auto& districts = city->GetDistricts();
+    const auto* district = districts.GetDistrictAt(buildings.GetBuildingLocation(building));
+    const auto* definition = GameCore::Definitions::GetBuildingDefinitions().At(static_cast<unsigned>(building));
+    if (!definition) return;
+
+    auto& database = m_GameEffects.GetDatabaseUtility();
+    const char* query = "SELECT ModifierId from BuildingModifiers where BuildingType = ? ORDER BY ModifierId;";
+    auto& system = m_GameEffects.GetModifierSystem();
+    auto modifiers = database.GetModifierDefinitions(query, definition->GetBuildingType());
+    if (modifiers.size() > 0) {
+        auto object = MakeObject(district, building);
+        if (Logging::GetLogPriority() >= Logging::LogPriority::Normal && modifiers.size() > 0) {
+            std::stringstream message;
+            message << "Building Constructed - Attaching modifiers to <" << object->ToString() << ">.";
+            Logging::LogMessage(message.str());
+        }
+        for (auto& modifier : modifiers) {
+            if (originalConstruction || !modifier->IsRunOnce()) system.AttachModifier(object, modifier, true);
+        }
+    }
+}
+
+// Linux XP2 RVA 0x23e0710
+void GameEventHandler::OnBuildingDestroyed_DetachGameEffects(const GameCore::City::Instance* city, GameCore::BuildingTypes building, int, bool) {
+    if (!city || building == GameCore::BuildingTypes(-1)) return;
+    const auto& buildings = city->GetBuildings();
+    const auto& districts = city->GetDistricts();
+    const auto* district = districts.GetDistrictAt(buildings.GetBuildingLocation(building));
+
+    auto object = MakeObject(district, building);
+    auto& system = m_GameEffects.GetModifierSystem();
+    if (Logging::GetLogPriority() >= Logging::LogPriority::Normal) {
+        std::stringstream message;
+        message << "Building Destroyed - Detaching modifiers from <" << object->ToString() << ">.";
+        Logging::LogMessage(message.str());
+    }
+    system.ObjectDestroyed(object);
+}
+
+// Linux XP2 RVA 0x23e4dd0
+void GameEventHandler::OnPlotGoodyHutTriggered_AttachGameEffects(const GameEffects::PlotGoodyHutReference& goodyHut) {
+    if (!goodyHut.Plot || goodyHut.eGoodyHut == GameCore::GoodyHutTypes(-1)) return;
+    const auto* definition = GameCore::Definitions::GetGoodyHutSubTypeDefinitions().At(static_cast<unsigned>(goodyHut.eGoodyHut));
+    if (!definition) return;
+
+    if (goodyHut.Plot->GetOwner() == GameCore::PlayerTypes::NO_PLAYER) return;
+    GameCore::Context::Globals::GetPlayer(goodyHut.Plot->GetOwner());
+    auto* city = GameCore::City::CManager::EditCity(goodyHut.Plot->GetCityAttributes().GetOwningCity());
+
+    auto& database = m_GameEffects.GetDatabaseUtility();
+    const char* query = "SELECT ModifierId from GoodyHutSubTypes where SubTypeGoodyHut = ? ORDER BY ModifierId;";
+    auto& system = m_GameEffects.GetModifierSystem();
+    auto modifiers = database.GetModifierDefinitions(query, definition->GetSubTypeGoodyHut());
+    if (city && modifiers.size() > 0) {
+        auto object = MakeObject(city);
+        if (Logging::GetLogPriority() >= Logging::LogPriority::Normal) {
+            std::stringstream message;
+            message << "Goody Hut Triggered - Attaching modifiers to <" << object->ToString() << ">.";
+            Logging::LogMessage(message.str());
+        }
+        for (auto& modifier : modifiers) system.AttachModifier(object, modifier, true);
+    }
+}
+
+// Linux XP2 RVA 0x23e50c0
+void GameEventHandler::OnGreatPersonCreated_AttachGameEffects(GameCore::Unit::Instance* unit, GameCore::GreatPersonIndividualTypes greatPerson, GameCore::YieldTypes, int) {
+    const auto person = GreatPersonIndividualReference::Create(unit, greatPerson);
+    if (!person.Unit || person.eGreatPersonIndividual == GameCore::GreatPersonIndividualTypes(-1)) return;
+    const auto* definition = GameCore::Definitions::GetGreatPersonIndividualDefinitions().At(static_cast<unsigned>(person.eGreatPersonIndividual));
+    if (!definition) return;
+
+    auto& database = m_GameEffects.GetDatabaseUtility();
+    const char* query = "SELECT ModifierId from GreatPersonIndividualBirthModifiers where GreatPersonIndividualType = ? ORDER BY ModifierId;";
+    auto& system = m_GameEffects.GetModifierSystem();
+    auto modifiers = database.GetModifierDefinitions(query, definition->GetGreatPersonIndividualType());
+    if (modifiers.size() > 0) {
+        auto object = MakeObject(person.Unit);
+        if (Logging::GetLogPriority() >= Logging::LogPriority::Normal) {
+            std::stringstream message;
+            message << "Great Person Created - Attaching modifiers to <" << object->ToString() << ">.";
+            Logging::LogMessage(message.str());
+        }
+        for (auto& modifier : modifiers) system.AttachModifier(object, modifier, true);
+    }
+}
+
+// Linux XP2 RVA 0x23e6580
+void GameEventHandler::OnAllianceStarted_AttachGameEffects(const GameEffects::AllianceReference& alliance) {
+    const auto second = std::get<1>(alliance);
+    const auto first = std::get<0>(alliance);
+    const auto type = std::get<2>(alliance);
+    if (second == GameCore::PlayerTypes::NO_PLAYER || first == GameCore::PlayerTypes::NO_PLAYER
+        || type == GameCore::AllianceTypes(-1)) return;
+    auto& database = m_GameEffects.GetDatabaseUtility();
+    const char* query = "SELECT ModifierId from AllianceEffects where AllianceType = ? AND LevelRequirement <= ? ORDER BY ModifierId;";
+    auto& system = m_GameEffects.GetModifierSystem();
+    const auto& player = GameCore::Context::Globals::GetPlayer(first);
+    ::String::Basic level;
+    level.Format("%d", player.GetDiplomacy().GetAllianceLevelWithPlayer(second));
+    auto modifiers = database.GetModifierDefinitions(query,
+        GameCore::Definitions::GetAllianceDefinitions().Find(static_cast<unsigned>(type))->GetAllianceType(),
+        level.c_str());
+    if (modifiers.size() > 0) {
+        auto object = MakeObject(alliance);
+        if (Logging::GetLogPriority() >= Logging::LogPriority::Normal && modifiers.size() > 0) {
+            std::stringstream message;
+            message << "Alliance begun - Attaching modifiers to <" << object->ToString() << ">.";
+            Logging::LogMessage(message.str());
+        }
+        for (auto& modifier : modifiers) system.AttachModifier(object, modifier, true);
+    }
+}
+
+// Linux XP2 RVA 0x23e77a0
+void GameEventHandler::OnGreatWorkAdded_AttachGameEffects(GameCore::City::Instance* pkCity, GameCore::GreatWorkTypes eGreatWork) {
+    if (!pkCity || eGreatWork == GameCore::GreatWorkTypes(-1)) return;
+    const auto* definition = GameCore::Definitions::GetGreatWorkDefinitions().At(static_cast<unsigned>(eGreatWork));
+    if (!definition) return;
+
+    auto& database = m_GameEffects.GetDatabaseUtility();
+    const char* query = "SELECT ModifierId from GreatWorkModifiers where GreatWorkType = ? ORDER BY ModifierId;";
+    auto& system = m_GameEffects.GetModifierSystem();
+    auto modifiers = database.GetModifierDefinitions(query, definition->GetGreatWorkType());
+    if (modifiers.size() > 0) {
+        auto object = MakeObject(pkCity, CitySubType::GreatWork, definition->GetTypeHash());
+        if (Logging::GetLogPriority() >= Logging::LogPriority::Normal && modifiers.size() > 0) {
+            std::stringstream message;
+            message << "Great Work Added - Attaching modifiers to <" << object->ToString() << ">.";
+            Logging::LogMessage(message.str());
+        }
+        for (auto& modifier : modifiers) system.AttachModifier(object, modifier, true);
+    }
+}
+
+// Linux XP2 RVA 0x23e7a70
+void GameEventHandler::OnGreatWorkRemoved_DetachGameEffects(GameCore::City::Instance* pkCity, GameCore::GreatWorkTypes eGreatWork) {
+    if (!pkCity || eGreatWork == GameCore::GreatWorkTypes(-1)) return;
+    const auto* definition = GameCore::Definitions::GetGreatWorkDefinitions().At(static_cast<unsigned>(eGreatWork));
+    if (!definition) return;
+
+    auto& database = m_GameEffects.GetDatabaseUtility();
+    const char* query = "SELECT ModifierId from GreatWorkModifiers where GreatWorkType = ? ORDER BY ModifierId;";
+    auto& system = m_GameEffects.GetModifierSystem();
+    auto modifiers = database.GetModifierDefinitions(query, definition->GetGreatWorkType());
+
+    auto object = MakeObject(pkCity, CitySubType::GreatWork, definition->GetTypeHash());
+    if (Logging::GetLogPriority() >= Logging::LogPriority::Normal) {
+        std::stringstream message;
+        message << "Great Work Removed - Detaching modifiers from <" << object->ToString() << ">.";
+        Logging::LogMessage(message.str());
+    }
+    system.ObjectDestroyed(object);
+}
+
+// Linux XP2 RVA 0x23e6aa0
+void GameEventHandler::OnAllianceLeveled_ReapplyGameEffects(GameCore::Player::Instance& playera,
+                                                          GameCore::Player::Instance& playerb, int) {
+    const auto type = GameCore::Game::DiplomaticRelations::Get().GetAllianceType(playera.GetID(), playerb.GetID());
+    if (type == GameCore::AllianceTypes::NO_ALLIANCE) return;
+    const auto alliance = MakeAllianceReference(&playera, &playerb, type);
+    OnAllianceEnded_DetachGameEffects(alliance);
+    OnAllianceStarted_AttachGameEffects(alliance);
+}
+
+// Linux XP2 RVA 0x23e1d90
+void GameEventHandler::OnCityDestroyed_DetachGameEffects(const CityReference& city) {
+    if (!city) return;
+    auto& system = m_GameEffects.GetModifierSystem();
+    if (Logging::GetLogPriority() >= Logging::LogPriority::Normal) {
+        auto object = MakeObject(city);
+        std::stringstream message;
+        message << "City Destroyed - Detaching modifiers from <" << object->ToString() << ">.";
+        Logging::LogMessage(message.str());
+    }
+
+    auto objects = GetObjectPool()->GetObjects();
+    for (const auto& entry : objects) {
+        auto candidate = std::get<1>(entry).lock();
+        if (!candidate) continue;
+        auto* owner = candidate->TryQueryInterface<ICityInterface>();
+        if (owner && owner->GetCityComponentId() == city->GetComponentID()) system.ObjectDestroyed(candidate);
+    }
+    GetObjectPool()->Trim();
+}
+
+// Linux XP2 RVA 0x23e2330
+void GameEventHandler::OnDistrictDestroyed_DetachGameEffects(const DistrictReference& district) {
+    if (!district) return;
+    auto object = MakeObject(district);
+    auto& system = m_GameEffects.GetModifierSystem();
+    if (Logging::GetLogPriority() >= Logging::LogPriority::Normal) {
+        std::stringstream message;
+        message << "District Destroyed - Detaching modifiers from <" << object->ToString() << ">.";
+        Logging::LogMessage(message.str());
+    }
+
+    auto objects = GetObjectPool()->GetObjects();
+    for (const auto& entry : objects) {
+        auto candidate = std::get<1>(entry).lock();
+        if (candidate && candidate->GetPrimaryObject() == object) system.ObjectDestroyed(candidate);
+    }
+    GetObjectPool()->Trim();
+}
+
+// Linux XP2 RVA 0x23e3ea0
+void GameEventHandler::OnUnitDestroyed_DetachGameEffects(const UnitReference& unit) {
+    if (!unit) return;
+    auto& system = m_GameEffects.GetModifierSystem();
+    auto object = MakeObject(unit);
+    if (Logging::GetLogPriority() >= Logging::LogPriority::Normal) {
+        std::stringstream message;
+        message << "Unit Destroyed - Detaching modifiers from <" << object->ToString() << ">.";
+        Logging::LogMessage(message.str());
+    }
+
+    auto objects = GetObjectPool()->GetObjects();
+    for (const auto& entry : objects) {
+        auto candidate = std::get<1>(entry).lock();
+        if (!candidate) continue;
+        auto* owner = candidate->TryQueryInterface<IUnitInterface>();
+        if (owner && owner->GetUnitComponentId() == unit->GetComponentID()) system.ObjectDestroyed(candidate);
+    }
+    GetObjectPool()->Trim();
+}
+
+// Linux XP2 RVA 0x23e0940
+void GameEventHandler::OnBuildingPillageChanged_UpdateGameEffects(const GameCore::City::Instance* city,
+                                                               GameCore::BuildingTypes building, bool pillageState) {
+    if (!city || building == GameCore::BuildingTypes(-1)) return;
+    const auto& buildings = city->GetBuildings();
+    const auto& districts = city->GetDistricts();
+    const auto* district = districts.GetDistrictAt(buildings.GetBuildingLocation(building));
+    if (!district) return;
+
+    auto& system = m_GameEffects.GetModifierSystem();
+    if (pillageState) {
+        auto object = MakeObject(district, building);
+        if (Logging::GetLogPriority() >= Logging::LogPriority::Normal) {
+            std::stringstream message;
+            message << "Building Pillaged - Detaching modifiers from <" << object->ToString() << ">.";
+            Logging::LogMessage(message.str());
+        }
+        system.ClearModifiers(object);
+        return;
+    }
+
+    const auto* definition = GameCore::Definitions::GetBuildingDefinitions().At(static_cast<unsigned>(building));
+    if (!definition) return;
+
+    auto& database = m_GameEffects.GetDatabaseUtility();
+    const char* query = "SELECT ModifierId from BuildingModifiers where BuildingType = ? ORDER BY ModifierId;";
+    auto modifiers = database.GetModifierDefinitions(query, definition->GetBuildingType());
+    if (modifiers.size() > 0) {
+        auto object = MakeObject(district, building);
+        if (Logging::GetLogPriority() >= Logging::LogPriority::Normal) {
+            std::stringstream message;
+            message << "Building Repaired from Pillage state - Attaching modifiers to <" << object->ToString() << ">.";
+            Logging::LogMessage(message.str());
+        }
+        for (auto& modifier : modifiers) {
+            if (!modifier->IsRunOnce()) system.AttachModifier(object, modifier, true);
+        }
+    }
+}
+
+// Linux XP2 RVA 0x23e5ee0
+void GameEventHandler::OnGovernorRemovedFromCity_DetachGameEffects(const GameCore::Governor::Instance* governor,
+                                                                const GameCore::City::Instance* city) {
+    if (!governor || !city) return;
+    auto object = MakeObject(governor, GovernorSubType::Base, 0);
+    auto& system = m_GameEffects.GetModifierSystem();
+    if (Logging::GetLogPriority() >= Logging::LogPriority::Normal) {
+        std::stringstream message;
+        message << "Governor Removed From City - Detaching modifiers from <" << object->ToString() << ">.";
+        Logging::LogMessage(message.str());
+    }
+    system.ObjectDestroyed(object);
+}
+
+// Linux XP2 RVA 0x23e72c0
+void GameEventHandler::OnPlotAnnexed_ReapplyGameEffects(GameCore::PlayerTypes, GameCore::City::Instance*,
+                                                      GameCore::Map::Plot::Instance* plot, GameCore::Player::CityID oldCityId) {
+    const auto type = plot->GetImprovementType();
+    if (type == GameCore::ImprovementTypes(-1)) return;
+    {
+        const ImprovementReference previous(oldCityId, plot, type);
+        auto object = MakeObject(previous);
+        auto& system = m_GameEffects.GetModifierSystem();
+        if (Logging::GetLogPriority() >= Logging::LogPriority::Normal) {
+            std::stringstream message;
+            message << "Improved Plot Changing Owners - Detaching modifiers from <" << object->ToString() << ">.";
+            Logging::LogMessage(message.str());
+        }
+        system.ObjectDestroyed(object);
+    }
+
+    const auto* definition = GameCore::Definitions::GetImprovementDefinitions().At(static_cast<unsigned>(type));
+    if (!definition) return;
+
+    auto& database = m_GameEffects.GetDatabaseUtility();
+    const char* query = "SELECT ModifierId from ImprovementModifiers where ImprovementType = ? ORDER BY ModifierId;";
+    auto& system = m_GameEffects.GetModifierSystem();
+    auto modifiers = database.GetModifierDefinitions(query, definition->GetImprovementType());
+    if (modifiers.size() > 0) {
+        const ImprovementReference improvement(plot, type);
+        auto object = MakeObject(improvement);
+        if (Logging::GetLogPriority() >= Logging::LogPriority::Normal && modifiers.size() > 0) {
+            std::stringstream message;
+            message << "Improvement Constructed - Attaching modifiers to <" << object->ToString() << ">.";
+            Logging::LogMessage(message.str());
+        }
+        for (auto& modifier : modifiers) system.AttachModifier(object, modifier, true);
+    }
+}
+
+// Linux XP2 RVA 0x23e2a80
+void GameEventHandler::OnPlayerInitialized_AttachGameEffects(const PlayerReference& player) {
+    if (!player || !player->WasEverAlive()) return;
+    const auto& config = GameCore::Context::Globals::GetConfiguration()->GetPlayerConfiguration(
+        static_cast<unsigned>(player->GetID()));
+    const auto civilizationType = config.GetCivilizationTypeID();
+    const auto leaderType = GameCore::AI::GlobalAi::GetLeaderType(player);
+    const auto* leader = leaderType == GameCore::LeaderTypes(-1) ? nullptr
+        : GameCore::Definitions::GetLeaderDefinitions().At(static_cast<unsigned>(leaderType));
+    const auto* civilization = GameCore::Definitions::GetCivilizationDefinitions().Find(
+        static_cast<unsigned>(civilizationType));
+    const char* leaderName = leader ? leader->GetLeaderType() : "";
+    const char* civilizationName = civilization ? civilization->GetCivilizationType() : "";
+
+    auto& database = m_GameEffects.GetDatabaseUtility();
+    auto& system = m_GameEffects.GetModifierSystem();
+    const char* query =
+        "WITH RECURSIVE Leader_Tree(leaderName) AS ( \tVALUES(?) UNION \tSELECT InheritFrom FROM "
+        "Leaders, Leader_Tree WHERE Leaders.LeaderType = Leader_Tree.leaderName \t) SELECT "
+        "TraitModifiers.ModifierId FROM TraitModifiers LEFT JOIN LeaderTraits ON "
+        "LeaderTraits.TraitType = TraitModifiers.TraitType LEFT JOIN CivilizationTraits ON "
+        "CivilizationTraits.TraitType = TraitModifiers.TraitType WHERE LeaderTraits.LeaderType IN "
+        "Leader_Tree OR CivilizationTraits.CivilizationType = ? ORDER BY TraitModifiers.ModifierId";
+    auto modifiers = database.GetModifierDefinitions(query, leaderName, civilizationName);
+    auto object = MakeObject(player);
+    if (modifiers.size() > 0) {
+        if (Logging::GetLogPriority() >= Logging::LogPriority::Normal) {
+            std::stringstream message;
+            message << "Player Initialized - Attaching modifiers to <" << object->ToString() << ">.";
+            Logging::LogMessage(message.str());
+        }
+        for (auto& modifier : modifiers) system.AttachModifier(object, modifier, true);
+    }
+}
+
+// Linux XP2 RVA 0x23e5ae0
+void GameEventHandler::OnGovernorEstablished_AttachGameEffects(const GameCore::Governor::Instance* governor,
+                                                              const GameCore::City::Instance* city) {
+    if (!governor || !city) return;
+    const auto type = governor->GetType();
+    if (type == GameCore::GovernorTypes(-1)) return;
+    const auto* definition = GameCore::Definitions::GetGovernorDefinitions().At(static_cast<unsigned>(type));
+    if (!definition) return;
+
+    ModifierDefinitionReferenceList modifiers;
+    auto& system = m_GameEffects.GetModifierSystem();
+    const auto& definitions = GameCore::Definitions::GetGovernorPromotionModifierDefinitions();
+    modifiers.reserve(definitions.size());
+    for (const auto& entry : definitions) {
+        const auto* promotion = entry->GetGovernorPromotionReference();
+        if (!promotion) continue;
+        const auto promotionType = static_cast<GameCore::GovernorPromotionTypes>(promotion->GetCollectionIndex());
+        if (!governor->HasPromotion(promotionType)) continue;
+        auto modifier = system.GetModifierDefinition(entry->GetModifierId());
+        if (modifier) modifiers.push_back(modifier);
+    }
+    if (modifiers.size() > 0) {
+        auto object = MakeObject(governor, GovernorSubType::Base, 0);
+        if (Logging::GetLogPriority() >= Logging::LogPriority::Normal && modifiers.size() > 0) {
+            std::stringstream message;
+            message << "Governor Established - Attaching modifiers to <" << object->ToString() << ">.";
+            Logging::LogMessage(message.str());
+        }
+        for (auto& modifier : modifiers) system.AttachModifier(object, modifier, true);
+    }
+}
+
+// Linux XP2 RVA 0x23e60e0
+void GameEventHandler::OnGovernorPromoted_AttachGameEffects(const GameCore::Governor::Instance* governor,
+                                                           GameCore::GovernorPromotionTypes ePromotion) {
+    if (!governor || ePromotion == GameCore::GovernorPromotionTypes(-1)) return;
+    const auto type = governor->GetType();
+    if (type == GameCore::GovernorTypes(-1)) return;
+    const auto* definition = GameCore::Definitions::GetGovernorDefinitions().At(static_cast<unsigned>(type));
+    if (!definition) return;
+
+    bool established = governor->IsEstablished();
+    for (const auto* entry : GameCore::Definitions::GetGovernorCannotAssignDefinitions()) {
+        if (entry && definition->GetGovernorTypeHash() == entry->GetGovernorTypeHash() && entry->IsCannotAssign()) {
+            established = true;
+            break;
+        }
+    }
+    if (!established) return;
+
+    ModifierDefinitionReferenceList modifiers;
+    auto& system = m_GameEffects.GetModifierSystem();
+    const auto& definitions = GameCore::Definitions::GetGovernorPromotionModifierDefinitions();
+    modifiers.reserve(definitions.size());
+    for (const auto& entry : definitions) {
+        const auto* promotion = entry->GetGovernorPromotionReference();
+        if (!promotion) continue;
+        const auto promotionType = static_cast<GameCore::GovernorPromotionTypes>(promotion->GetCollectionIndex());
+        if (!governor->HasPromotion(promotionType) || promotionType != ePromotion) continue;
+        auto modifier = system.GetModifierDefinition(entry->GetModifierId());
+        if (modifier) modifiers.push_back(modifier);
+    }
+    if (modifiers.size() > 0) {
+        auto object = MakeObject(governor, GovernorSubType::Base, 0);
+        if (Logging::GetLogPriority() >= Logging::LogPriority::Normal && modifiers.size() > 0) {
+            std::stringstream message;
+            message << "Governor Established - Attaching modifiers to <" << object->ToString() << ">.";
+            Logging::LogMessage(message.str());
+        }
+        for (auto& modifier : modifiers) system.AttachModifier(object, modifier, true);
+    }
+}
+
+// Linux XP2 RVA 0x23e2db0
+void GameEventHandler::OnPlayerAgendaAdded_AttachGameEffects(const PlayerReference& player,
+                                                            GameCore::AgendaTypes agenda,
+                                                            GameCore::DiplomaticVisibilityTypes visibility) {
+    if (!player || !player->WasEverAlive()) return;
+    auto object = MakeObject(player);
+    auto& database = m_GameEffects.GetDatabaseUtility();
+    auto& system = m_GameEffects.GetModifierSystem();
+    const auto* definition = GameCore::Definitions::GetAgendaDefinitions().At(static_cast<unsigned>(agenda));
+    const char* name = definition ? definition->GetAgendaType() : "";
+    ArgumentList arguments;
+    auto reasonVisibility = std::to_string(static_cast<int>(visibility));
+    arguments.emplace_back("ReasonVisibility", reasonVisibility);
+
+    const char* query =
+        "SELECT TraitModifiers.ModifierId FROM TraitModifiers LEFT JOIN AgendaTraits ON "
+        "AgendaTraits.TraitType = TraitModifiers.TraitType WHERE AgendaTraits.AgendaType = ? ORDER "
+        "BY TraitModifiers.ModifierId";
+    auto modifiers = database.GetModifierDefinitions(query, name);
+    for (auto& modifier : modifiers) system.AttachModifier(object, modifier, arguments, true);
+}
+
+// Linux XP2 RVA 0x23e5370
+void GameEventHandler::OnGreatPersonActivated_AttachGameEffects(GameCore::Unit::Instance* unit,
+                                                              GameCore::GreatPersonIndividualTypes greatPerson) {
+    using Target = GameCore::GreatPersonActionAttachmentTargetTypes;
+    using GameCore::Context::Globals;
+    const auto person = GreatPersonIndividualReference::Create(unit, greatPerson);
+    if (!person.Unit || person.eGreatPersonIndividual == GameCore::GreatPersonIndividualTypes(-1)) return;
+    const auto* definition = GameCore::Definitions::GetGreatPersonIndividualDefinitions().At(
+        static_cast<unsigned>(person.eGreatPersonIndividual));
+    if (!definition) return;
+    auto& database = m_GameEffects.GetDatabaseUtility();
+    auto& system = m_GameEffects.GetModifierSystem();
+    const char* query = "SELECT ModifierId, AttachmentTargetType from GreatPersonIndividualActionModifiers "
+                        "where GreatPersonIndividualType = ? AND AttachmentTargetType = ? ORDER BY ModifierId;";
+    for (int i = 0; i < static_cast<int>(Target::GREAT_PERSON_ACTION_ATTACHMENT_TARGET_MAX); ++i) {
+        const auto target = static_cast<Target>(i);
+        auto modifiers = database.GetModifierDefinitions(query, definition->GetGreatPersonIndividualType(),
+            GameCore::Definition::Utility::GreatPersonActionAttachmentTargetTypeToName(target));
+        if (modifiers.empty()) continue;
+
+        ModifierObjectReference object;
+        switch (target) {
+        case Target::GREAT_PERSON_ACTION_ATTACHMENT_TARGET_DISTRICT_IN_TILE: {
+            const auto* required = definition->GetActionRequiresCompletedDistrictReference();
+            const auto* plot = person.Unit->GetPlot();
+            if (!required || !plot) break;
+            const auto& districts = Globals::GetPlayer(person.Unit->GetOwner()).GetDistricts();
+            const auto type = districts.GetBuildDistrict(static_cast<GameCore::DistrictTypes>(required->GetCollectionIndex()));
+            if (type != plot->GetCityAttributes().GetDistrictType()) break;
+            auto* district = GameCore::City::CManager::EditDistrict(plot->GetCityAttributes().GetDistrict());
+            if (district) object = MakeObject(district);
+            break;
+        }
+        case Target::GREAT_PERSON_ACTION_ATTACHMENT_TARGET_DISTRICT_WONDER_IN_TILE: {
+            const auto* plot = person.Unit->GetPlot();
+            if (!plot || plot->GetCityAttributes().IsWonderComplete()) break;
+            auto* district = GameCore::City::CManager::EditDistrict(plot->GetCityAttributes().GetDistrict());
+            if (!district) break;
+            const auto index = district->GetDefinition()->GetCollectionIndex();
+            const auto* wonder = GameCore::Definitions::GetDistrictDefinitions().Find(
+                static_cast<unsigned>(GameCore::DistrictTypes::DISTRICT_WONDER));
+            if (index == wonder->GetCollectionIndex()) object = MakeObject(district);
+            break;
+        }
+        case Target::GREAT_PERSON_ACTION_ATTACHMENT_TARGET_UNIT_GREATPERSON:
+            object = MakeObject(person.Unit);
+            break;
+        case Target::GREAT_PERSON_ACTION_ATTACHMENT_TARGET_UNIT_DOMAIN_MILITARY_IN_TILE: {
+            const auto domain = definition->GetActionRequiresMilitaryUnitDomain()
+                ? GameCore::Definition::Utility::NameToDomainType(definition->GetActionRequiresMilitaryUnitDomainHash())
+                : GameCore::DomainTypes::DOMAIN_LAND;
+            const auto* map = Globals::GetMap();
+            if (!map) break;
+            for (const auto id : map->GetUnits().GetUnits(person.Unit->GetLayeredLocation())) {
+                const auto* candidate = GameCore::Unit::CManager::GetUnit(id);
+                if (candidate && candidate->IsCombat() && candidate->GetDomain() == domain) {
+                    object = MakeObject(candidate);
+                    break;
+                }
+            }
+            break;
+        }
+        case Target::GREAT_PERSON_ACTION_ATTACHMENT_TARGET_CITY: {
+            const auto* plot = person.Unit->GetPlot();
+            if (!plot) break;
+            const auto city = plot->GetCityAttributes().GetOwningCity();
+            if (city.IsValid()) {
+                object = MakeObject(Globals::GetPlayer(city.GetOwner()).GetCities().Find(city.GetID()));
+            }
+            break;
+        }
+        default:
+            object = MakeObject(&Globals::EditPlayer(person.Unit->GetOwner()));
+            break;
+        }
+
+        if (!object) continue;
+        if (Logging::GetLogPriority() >= Logging::LogPriority::Normal) {
+            std::stringstream message;
+            message << "Great Person Activated - Attaching modifiers to <" << object->ToString() << ">.";
             Logging::LogMessage(message.str());
         }
         for (auto& modifier : modifiers) system.AttachModifier(object, modifier, true);
