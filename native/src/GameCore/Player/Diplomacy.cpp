@@ -491,6 +491,18 @@ void Diplomacy::AddDynamicVisibility(int iValue, GameCore::DiplomaticVisibilityS
     m_aDynamicBonuses.edit().push_back(entry);
 }
 
+// Linux XP2 RVA 0x2aae9e0
+void Diplomacy::RemoveDynamicVisibility(DiplomaticVisibilitySources source) {
+    eastl::vector<DiploVisibilityAddition, eastl::allocator> dynamicBonuses;
+    dynamicBonuses = m_aDynamicBonuses.get();
+    m_aDynamicBonuses.edit().clear();
+    auto bonus = dynamicBonuses.begin();
+    while (bonus != dynamicBonuses.end()) {
+        if (bonus->m_eSource != source) m_aDynamicBonuses.edit().push_back(*bonus);
+        ++bonus;
+    }
+}
+
 // Linux XP2 RVA 0x2aaf630
 void Diplomacy::AddDiplomaticMovementModifier(GameCore::DiplomaticYieldSources eSource, int iTurnsActive, int iExtraMoves) {
     const DiplomaticMovementModifier entry{eSource, iTurnsActive, iExtraMoves};
@@ -1276,6 +1288,131 @@ void Diplomacy::AddEspionageIncursion(PlayerTypes otherPlayer) {
     const auto* player = &GetPlayer();
     const auto* other = &Manager::GetInstance().GetPlayer(otherPlayer);
     onSpyDetected.Dispatch(player, other);
+}
+
+// Linux XP2 RVA 0x2aaf540
+int Diplomacy::GetCurrentDiplomaticMovementModifier() const {
+    int modifierTotal = 0;
+    for (const auto& modifier : m_aDiplomaticMovementModifiers.get()) {
+        const int currentTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+        int lastTurn = 0;
+        switch (modifier.m_eSource) {
+        case DiplomaticYieldSources::LIBERATION:
+            lastTurn = m_iTurnLastCityLiberated.get();
+            if (lastTurn <= 0) continue;
+            break;
+        case DiplomaticYieldSources::WAR_DECLARATION_INITIATED:
+            lastTurn = m_iTurnLastWarInitiated.get();
+            if (lastTurn <= 0) continue;
+            break;
+        case DiplomaticYieldSources::WAR_DECLARATION_RECEIVED:
+            lastTurn = m_iTurnLastWarReceived.get();
+            if (lastTurn <= 0) continue;
+            break;
+        case DiplomaticYieldSources::SURPRISE_WAR_INITIATED:
+            lastTurn = m_iTurnLastSurpriseWarInitiated.get();
+            if (lastTurn <= 0) continue;
+            break;
+        case DiplomaticYieldSources::LIBERATION_WAR_INITIATED:
+            lastTurn = m_iTurnLastLiberationWarInitiated.get();
+            if (lastTurn <= 0) continue;
+            break;
+        case DiplomaticYieldSources::TERRITORIAL_EXPANSION_WAR_INITIATED:
+            lastTurn = m_iTurnLastTerritorialWarInitiated.get();
+            if (lastTurn <= 0) continue;
+            break;
+        case DiplomaticYieldSources::PROTECTORATE_WAR_INITIATED:
+            lastTurn = m_iTurnLastProtectorateWarInitiated.get();
+            if (lastTurn <= 0) continue;
+            break;
+        default:
+            continue;
+        }
+        if (lastTurn + modifier.m_iTurnsActive >= currentTurn)
+            modifierTotal += modifier.m_iExtraMoves;
+    }
+    return modifierTotal;
+}
+
+// Linux XP2 RVA 0x2aaf660
+int Diplomacy::GetCurrentDiplomaticCombatModifier(bool religiousCombat) const {
+    int modifierTotal = 0;
+    for (const auto& modifier : m_aDiplomaticCombatModifiers.get()) {
+        if (religiousCombat != modifier.m_bReligiousOnly) continue;
+        const int currentTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+        int lastTurn = 0;
+        switch (modifier.m_eSource) {
+        case DiplomaticYieldSources::LIBERATION:
+            lastTurn = m_iTurnLastCityLiberated.get();
+            if (lastTurn <= 0) continue;
+            break;
+        case DiplomaticYieldSources::WAR_DECLARATION_INITIATED:
+            lastTurn = m_iTurnLastWarInitiated.get();
+            if (lastTurn <= 0) continue;
+            break;
+        case DiplomaticYieldSources::WAR_DECLARATION_RECEIVED:
+            lastTurn = m_iTurnLastWarReceived.get();
+            if (lastTurn <= 0) continue;
+            break;
+        case DiplomaticYieldSources::SURPRISE_WAR_INITIATED:
+            lastTurn = m_iTurnLastSurpriseWarInitiated.get();
+            if (lastTurn <= 0) continue;
+            break;
+        case DiplomaticYieldSources::LIBERATION_WAR_INITIATED:
+            lastTurn = m_iTurnLastLiberationWarInitiated.get();
+            if (lastTurn <= 0) continue;
+            break;
+        case DiplomaticYieldSources::TERRITORIAL_EXPANSION_WAR_INITIATED:
+            lastTurn = m_iTurnLastTerritorialWarInitiated.get();
+            if (lastTurn <= 0) continue;
+            break;
+        case DiplomaticYieldSources::PROTECTORATE_WAR_INITIATED:
+            lastTurn = m_iTurnLastProtectorateWarInitiated.get();
+            if (lastTurn <= 0) continue;
+            break;
+        default:
+            continue;
+        }
+        if (lastTurn + modifier.m_iTurnsActive >= currentTurn)
+            modifierTotal += modifier.m_iCombatBonus;
+    }
+    return modifierTotal;
+}
+
+// Linux XP2 RVA 0x2aaf820
+void Diplomacy::RemoveBannedDiploActionsSpecificCivilizations(
+    AI::DiplomaticActions action, CivilizationTypes civilization) {
+    auto bannedActions = m_aBannedDiploActionsSpecificCivilizations.get();
+    m_aBannedDiploActionsSpecificCivilizations.edit().clear();
+    auto bannedAction = bannedActions.begin();
+    const auto bannedActionsEnd = bannedActions.end();
+    for (; bannedAction != bannedActionsEnd; ++bannedAction) {
+        if (bannedAction->m_eDiploAction != action ||
+            bannedAction->m_eCivilization != civilization) {
+            m_aBannedDiploActionsSpecificCivilizations.edit().push_back(*bannedAction);
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2aaf8e0
+int Diplomacy::CalcFavorPerTurnFromAlliances() const {
+    int allianceLevelTotal = 0;
+    const auto& players = Manager::GetInstance().GetAliveMajorIDs();
+    auto player = players.begin();
+    const auto playersEnd = players.end();
+    for (; player != playersEnd; ++player) {
+        const PlayerTypes playerID = *player;
+        if (!HasAllied(playerID)) continue;
+        allianceLevelTotal += GetAllianceLevelWithPlayer(playerID);
+    }
+
+    const int allianceMultiplier =
+        Congress::Get(GetPlayer().GetID()).GetAllianceFavorMultiplier() + 100;
+    unsigned favor = static_cast<unsigned>(
+        Context::Globals::GetParameters()->WORLD_CONGRESS_ALLIANCE_FAVOR_PER_TURN());
+    favor *= static_cast<unsigned>(allianceLevelTotal);
+    favor *= static_cast<unsigned>(allianceMultiplier);
+    return static_cast<int>(favor / 100u);
 }
 
 // Linux XP2 RVA 0x2aa89a0
