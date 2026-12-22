@@ -8,26 +8,7 @@ namespace Localization {
 
 class Language;
 class SingleFormString;
-class String;
-
-// GetArgument (Civ6 0x3be1920) returns a pointer into 0x38-byte records.
-// The numeric constructors at 0x3bebd40 through 0x3bebdd0 share the first
-// word. XP2 0x2d4e515 reads the tag and 0x2d4e59f inspects the name.
-class ParameterArgument {
-public:
-    union {
-        int integer;
-        long longInteger;
-        float single;
-        double real;
-    };
-    std::shared_ptr<String> text;
-    std::string name;
-    unsigned int field30;
-    unsigned int kind;
-};
-
-static_assert(sizeof(ParameterArgument) == 0x38);
+class ParameterArgument;
 
 // Civ6 VAs 0x3bdfe00, 0x3bdfef0 and 0x3be0080. The array deleter is
 // stored with the shared owner. Field names follow docs/localization.md.
