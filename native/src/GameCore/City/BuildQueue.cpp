@@ -56,6 +56,7 @@ const GameCore::City::Instance & BuildQueue::GetCity() const {
 #include "GameCore/Definition/Building_XP2.hpp"
 #include "GameCore/Definition/Feature.hpp"
 #include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/District_XP2.hpp"
 #include "GameCore/Definition/Project.hpp"
 #include "GameCore/Definition/Project_XP2.hpp"
 #include "GameCore/Definition/ProjectPrereq.hpp"
@@ -1407,6 +1408,63 @@ bool BuildQueue::CheckIfBuildingFinished(const GameCore::City::BuildQueueNode * 
                     }
                 }
                 m_axBuildingProgress[int(eBuilding)] = 0;
+                kCompletetionStatus.bIsComplete = true;
+            }
+        }
+    }
+    return kCompletetionStatus.bIsComplete;
+}
+
+// Linux XP2 RVA 0x2859020
+bool BuildQueue::CheckIfDistrictFinished(const GameCore::City::BuildQueueNode * pFront,
+    GameCore::City::BuildQueue::BuildProgressStatus & kCompletetionStatus) {
+    kCompletetionStatus.bIsComplete = false;
+    if (pFront->eDirective == OrderTypes::ORDER_ZONE) {
+        const int iProgressRequired = GetCurrentBuildProgressRequired();
+        kCompletetionStatus.iRequiredProgress = iProgressRequired;
+        const auto& kPlayer = Context::Globals::GetPlayer(GetCity().GetOwner());
+        const auto eDistrict = pFront->GetDistrictType();
+        const auto* pDistrictInfo = Definitions::GetDistrictDefinitions().At(uint(eDistrict));
+        if (pDistrictInfo) {
+            kCompletetionStatus.xCurrentProgress = m_axDistrictProgress[int(eDistrict)];
+            if (kCompletetionStatus.xCurrentProgress >= FixedPoint(iProgressRequired)) {
+                auto& kDistricts = EditCity().EditDistricts();
+                auto* pkExistingDistrict = kDistricts.EditNext(eDistrict, kDistricts.GetMatchPillaged(), 0);
+                if (pkExistingDistrict) {
+                    kDistricts.SetPillaged(pkExistingDistrict, false, PlayerTypes(-1), CityTransferTypes(-1));
+                    JustPopFront();
+                    m_uiPreviousProductionTypeHash = pDistrictInfo->GetTypeHash();
+                    Reporting::Event::Send(Reporting::Event::Type(0x3182bc8e), GetCity().GetComponentID(),
+                        2, int(eDistrict));
+                } else {
+                    const auto* pkMap = Context::Globals::GetMap();
+                    const int iZoningPlot = GetZoningPlot(eDistrict);
+                    const auto kLocation = pkMap->GetPlotXY(iZoningPlot);
+                    PostCreateDistrict(*pDistrictInfo, kLocation, true);
+                    JustPopFront();
+                    m_uiPreviousProductionTypeHash = pDistrictInfo->GetTypeHash();
+                    Reporting::Event::Send(Reporting::Event::Type(0x3182bc8e), GetCity().GetComponentID(),
+                        2, int(eDistrict));
+
+                    const auto eUnit = kPlayer.GetDistricts().GetDistrictCreationUnit(eDistrict);
+                    if (eUnit != UnitTypes::NO_UNIT) {
+                        const auto* pUnitInfo = Definitions::GetUnitDefinitions().At(uint(eUnit));
+                        if (!pUnitInfo->GetReligiousStrength() ||
+                            GetCity().GetReligion().GetMajorityReligion() != ReligionTypes::NO_RELIGION) {
+                            Manager::CreateUnit(&EditCity(), eUnit, GetCity().GetLocation(),
+                                MilitaryFormationTypes::STANDARD_MILITARY_FORMATION, true);
+                        }
+                    }
+
+                    const auto* pDistrictXP2Info = Definitions::GetDistrict_XP2Definitions().Find(
+                        pDistrictInfo->GetDistrictTypeHash());
+                    if (pDistrictXP2Info && pDistrictXP2Info->IsOnePerRiver()) {
+                        const auto eRiver = Map::River::Manager::Edit().GetRiverForFloodplain(iZoningPlot);
+                        Manager::RemoveOnePerRiverDistrictFromCities(
+                            eDistrict, eRiver, GetCity().GetComponentID());
+                    }
+                    if (!pDistrictInfo->IsOnePerCity()) SetZoningPlot(eDistrict, -1);
+                }
                 kCompletetionStatus.bIsComplete = true;
             }
         }
