@@ -459,6 +459,30 @@ class MatcherTest(unittest.TestCase):
                                             code=lambda _: b"\xc3")
         self.assertEqual(score(), {"mixed": 1})
 
+    def test_catalog_rechecks_referenced_lambda_template_copies(self):
+        name = "_Z15ExecuteGameCoreIZN4Game4InitEvE3$_0EvT_"
+        peer = name.replace("3$_0", "4$_23")
+        self.obj.functions = {name: [self.candidate._replace(name=name, info=2)]}
+        self.image.functions = {peer: [self.sym._replace(name=peer, info=2)]}
+        objects = {"a.cpp": self.obj}
+        proof = dict(symbol=name, peer=peer, kind="function", address="0x2000", references={})
+        rows = [dict(rva="0x3000", status="relocated", evidence={3: proof})]
+
+        def score(registered):
+            return coverage({"0x2000": "template"}, registered, self.image, objects, {})["counts"]
+
+        self.assertEqual(score([]), {"missing": 1})
+        self.assertEqual(score(rows), {"exact": 1})
+        proof["address"] = "0x4000"
+        self.assertEqual(score(rows), {"missing": 1})
+        proof["address"] = "0x2000"
+        objects["b.cpp"] = SimpleNamespace(functions=self.obj.functions, relocations={2: []},
+                                            code=lambda _: b"\xc3")
+        self.assertEqual(score(rows), {"mixed": 1})
+        sibling = peer.replace("4$_23", "4$_24")
+        self.image.functions[sibling] = [self.sym._replace(name=sibling, info=2, value=0x4000)]
+        self.assertEqual(score(rows), {"ambiguous": 1})
+
     def test_catalog_checks_lambda_copy_and_destructor_bodies(self):
         for suffix in ("C2ERKS4_", "D2Ev"):
             name = "_ZZN4Game4InitEvEN3$_1" + suffix
