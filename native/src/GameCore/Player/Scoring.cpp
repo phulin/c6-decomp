@@ -1,15 +1,136 @@
 #include "GameCore/Player/Scoring.hpp"
-#include "GameCore/City/Buildings.hpp"
-#include "GameCore/City/Growth.hpp"
+#include "String/BasicT.inl"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/ScoringCategory.hpp"
+#include "GameCore/Definition/ScoringLineItem.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/Eras.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Interfaces/ILoggingManager1.hpp"
+#include "GameCore/Interfaces/ILogFile1.hpp"
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Stats.hpp"
+#include "GameCore/Player/Techs.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/Player/Treasury.hpp"
+#include "FixedPointT.inl"
 
 namespace GameCore::Player {
 
+// Linux XP2 RVA 0x2b7bdd0
+Scoring::Scoring(const GameCore::Player::Instance* player)
+    : m_pPlayer(player), m_iLastTurnCalculated(-1), m_iCachedScore(0) {
+    ::String::Basic header("Game Turn, Player, Score");
+    const auto& categories = GameCore::Definitions::GetScoringCategoryDefinitions();
+    auto category = categories.begin();
+    const auto categoryEnd = categories.end();
+    for (; category != categoryEnd; ++category) {
+        ::String::Basic categoryHeader;
+        categoryHeader.Format(", %s", (*category)->GetCategoryType());
+        header += categoryHeader;
+    }
+    GameCore::Context::Globals::GetLogging()->SetLogFileName(
+        GAME_PLAYER_SCORE, L"Game_PlayerScores.csv", 0, header.c_str());
+    GameCore::Context::Globals::GetLogging()->SetTypeEnabled(GAME_PLAYER_SCORE, true);
+}
+
 // Linux XP2 RVA 0x2b7bf00
 Scoring::~Scoring() = default;
+
+// Linux XP2 RVA 0x2b7bf10
+int Scoring::CalculateScore(bool forceUpdates) {
+    const int turn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
+    if (turn == m_iLastTurnCalculated && !forceUpdates) return m_iCachedScore;
+
+    auto* logFile = GameCore::Context::Globals::GetLogging()->GetLogFile(GAME_PLAYER_SCORE);
+    ::String::Basic line;
+    line.Reserve(0x80);
+    line.Format("%d, %d, XX", turn, m_pPlayer->GetID());
+    m_iCachedScore = 0;
+    m_iLastTurnCalculated = turn;
+
+    const auto& categories = GameCore::Definitions::GetScoringCategoryDefinitions();
+    const auto& lineItems = GameCore::Definitions::GetScoringLineItemDefinitions();
+    (void)lineItems;
+    ::String::Basic categoryScoreText;
+    for (auto category = categories.begin(); category != categories.end(); ++category) {
+        const int categoryScore = GetCategoryScore(*category);
+        categoryScoreText.Format(", %d", categoryScore);
+        line += categoryScoreText;
+        m_iCachedScore += categoryScore;
+    }
+
+    if (logFile) {
+        categoryScoreText.Format("%d", m_iCachedScore);
+        line.Replace("XX", categoryScoreText.c_str());
+        logFile->Message(line.c_str());
+    }
+    return m_iCachedScore;
+}
+
+// Linux XP2 RVA 0x2b7c0f0
+int Scoring::GetCategoryScore(
+    const GameCore::Definition::ScoringCategoryReference& categoryReference) const {
+    const auto& categories = GameCore::Definitions::GetScoringCategoryDefinitions();
+    GameCore::Definitions::GetScoringLineItemDefinitions();
+    const auto* category = categories.At(categoryReference->GetCollectionIndex());
+    int score = 0;
+    const float categoryMultiplier = category->GetMultiplier();
+    if (categoryMultiplier > 0.0f) {
+        const auto& items = category->GetScoringLineItemCollection();
+        auto item = items.begin();
+        const auto itemEnd = items.end();
+        for (; item != itemEnd; ++item) {
+            const float itemMultiplier = (*item)->GetMultiplier();
+            if (itemMultiplier > 0.0f)
+                score += static_cast<int>(itemMultiplier * GetRawScore(*item));
+        }
+    }
+    return static_cast<int>(categoryMultiplier * score);
+}
+
+// Linux XP2 RVA 0x2b7c1d0
+int Scoring::GetScore() const {
+    const int turn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
+    if (turn == m_iLastTurnCalculated) return m_iCachedScore;
+
+    int score = 0;
+    const auto& categories = GameCore::Definitions::GetScoringCategoryDefinitions();
+    for (auto category = categories.begin(); category != categories.end(); ++category)
+        score += GetCategoryScore(*category);
+    return score;
+}
+
+// Linux XP2 RVA 0x2b7c260
+int Scoring::GetRawScore(
+    const GameCore::Definition::ScoringLineItemReference& lineItemReference) const {
+    GameCore::Context::Globals::GetGame();
+    const auto& eras = GameCore::Game::Eras::Get();
+    if (lineItemReference->IsCities()) return m_pPlayer->GetStats().GetNumCities();
+    if (lineItemReference->IsCivics()) return m_pPlayer->GetCulture().GetNumCivicsCompleted(true);
+    if (lineItemReference->IsDistricts()) return m_pPlayer->GetStats().GetNumDistrictsCompleted(true, true);
+    if (lineItemReference->IsGreatPeople()) return m_pPlayer->GetStats().GetNumGreatPeopleEarned();
+    if (lineItemReference->IsPopulation()) return m_pPlayer->GetStats().GetPopulation();
+    if (lineItemReference->IsReligion()) return m_pPlayer->GetStats().GetNumBeliefsInReligion();
+    if (lineItemReference->IsTechs()) return m_pPlayer->GetTechs().GetNumTechsResearched(true);
+    if (lineItemReference->IsWonders()) return m_pPlayer->GetStats().GetNumWonders();
+    if (lineItemReference->IsTrade()) return m_pPlayer->GetTrade().GetOutgoingRouteCapacity();
+    if (lineItemReference->IsPillage()) return m_pPlayer->GetStats().GetNumtTilesPillaged();
+    if (lineItemReference->IsGoldPerTurn()) {
+        const int goldYield = m_pPlayer->GetTreasury().GetGoldYield().AsInt();
+        const int maintenance = m_pPlayer->GetTreasury().GetTotalMaintenance().AsInt();
+        return goldYield - maintenance;
+    }
+    if (lineItemReference->IsScoringScenario1()) return m_pPlayer->GetScoringScenario1();
+    if (lineItemReference->IsScoringScenario2()) return m_pPlayer->GetScoringScenario2();
+    if (lineItemReference->IsScoringScenario3()) return m_pPlayer->GetScoringScenario3();
+    if (lineItemReference->IsEraScore() && m_pPlayer->IsMajor())
+        return eras.GetPlayerCurrentScore(m_pPlayer->GetID());
+    if (lineItemReference->IsBuildings()) return m_pPlayer->GetStats().GetNumBuildingsCompleted();
+    if (lineItemReference->IsConverted()) return m_pPlayer->GetStats().GetNumForeignCitiesFollowingReligion(true);
+    return 0;
+}
 
 } // namespace GameCore::Player
