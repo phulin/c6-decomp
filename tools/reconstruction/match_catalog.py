@@ -109,8 +109,9 @@ def referenced_helpers(registered):
                 yield proof.get("peer", name), proof["address"]
 
 
-def unit_helpers(image, registered):
+def unit_helpers(image, registered, wanted):
     """Distinguish file-local names only by calls verified against the original unit."""
+    catalogued = wanted | {row["rva"] for row in registered}
     claims = defaultdict(lambda: defaultdict(set))
     for row in registered:
         if row["status"] != "relocated" or not row.get("source"):
@@ -130,7 +131,12 @@ def unit_helpers(image, registered):
         if len({t.value for t in targets}) != len(targets):
             continue
         by_unit = {image.local_files.get(t): t for t in targets}
-        if not all(by_unit) or len(by_unit) != len(targets) or len(sources) != len(targets):
+        if not all(by_unit) or len(by_unit) != len(targets):
+            continue
+        # An unrelated translation unit may have the same name outside
+        # the catalog. Still check every emitted copy, including extras.
+        by_unit = {unit: t for unit, t in by_unit.items() if hex(t.value) in catalogued}
+        if len(sources) != len(by_unit):
             continue
         if any(len(refs) != 1 for refs in sources.values()):
             continue
@@ -144,7 +150,7 @@ def scan(image, objects, aliases, wanted, registered):
     """Compare every emitted copy instead of choosing a favorable weak definition."""
     copies = defaultdict(list)
     helpers = set(referenced_helpers(registered))
-    scoped = unit_helpers(image, registered)
+    scoped = unit_helpers(image, registered, wanted)
     # Reject the entire group if any source has an extra or unattributed copy.
     emitted = defaultdict(set)
     # Template helpers taking local lambdas can be renumbered too. Require

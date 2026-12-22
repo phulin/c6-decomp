@@ -542,6 +542,13 @@ class MatcherTest(unittest.TestCase):
             return coverage(addresses, rows, self.image, sources, {})["matches"]
 
         self.assertEqual(matches([a, b]), 2)
+        third = first._replace(value=0x6000)
+        self.image.functions[name].append(third)
+        self.image.local_files[third] = "Outside.cpp"
+        self.assertEqual(matches([a, b]), 2)
+        addresses["0x6000"] = "direct"
+        self.assertEqual(matches([a, b]), 0)
+        del addresses["0x6000"]
         self.assertEqual(matches([a]), 0)
         self.assertEqual(matches([a, dict(b, status="different")]), 0)
         self.assertEqual(matches([a, call("b.cpp", "0x2000", "B.cpp")]), 0)
