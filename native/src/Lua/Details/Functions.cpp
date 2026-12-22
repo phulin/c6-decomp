@@ -34,11 +34,6 @@ void Push(lua_State* L, const GameCore::Player::ComponentID& value) {
     lua_setfield(L, -2, "id");
 }
 
-// Linux XP2 RVA 0x2ce7750
-static void Push(lua_State* L, const char* value) {
-    lua_pushstring(L, value);
-}
-
 // Linux XP2 RVA 0x2ce7730
 void Push(lua_State* L, const ::String::Basic& value) {
     Push(L, value.c_str());

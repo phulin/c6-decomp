@@ -23,6 +23,9 @@ class RenderTest(unittest.TestCase):
     def draw(self, root, *children):
         return render(root, {r["name"]: r for r in (root, *children)}, self.problems)
 
+    def test_lua_table_can_construct_its_private_field(self):
+        self.assertIn("friend class Table;", self.draw(record("Lua::Table::Field")))
+
     def test_hash_table_storage_starts_empty(self):
         storage = self.draw(record("Types::HashTable_Base",
                                    member("field", "m_nCapacity", "uint m_nCapacity;"),

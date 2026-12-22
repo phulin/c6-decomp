@@ -6,7 +6,7 @@
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Plot/CityAttributes.hpp"
 #include "GameCore/Player/CityID.hpp"
-#include "Lua/Table.hpp"
+#include "Lua/Table.inl"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
