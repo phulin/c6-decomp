@@ -161,16 +161,16 @@ Session::Instance * Manager::FindOpenSession(SessionID id) {
 
 // Linux XP2 RVA 0x2911670
 bool Manager::HasOpenSession(PlayerTypes ePlayer, PlayerTypes eOtherPlayer) {
-    if (eOtherPlayer != PlayerTypes::NO_PLAYER) {
-        return FindOpenSession(Session::MakeID(ePlayer, eOtherPlayer)) != nullptr;
+    if (eOtherPlayer == PlayerTypes::NO_PLAYER) {
+        auto it = ms_kOpenSessions.begin();
+        const auto end = ms_kOpenSessions.end();
+        while (it != end) {
+            if ((*it)->GetFromPlayer() == ePlayer || (*it)->GetToPlayer() == ePlayer) return true;
+            ++it;
+        }
+        return false;
     }
-    auto it = ms_kOpenSessions.begin();
-    const auto end = ms_kOpenSessions.end();
-    while (it != end) {
-        if ((*it)->GetFromPlayer() == ePlayer || (*it)->GetToPlayer() == ePlayer) return true;
-        ++it;
-    }
-    return false;
+    return FindOpenSession(Session::MakeID(ePlayer, eOtherPlayer)) != nullptr;
 }
 
 // Linux XP2 RVA 0x2911740
@@ -203,9 +203,10 @@ uint Manager::GetOpenSessionCount(PlayerTypes ePlayer) {
 // Linux XP2 RVA 0x2911870
 Session::Instance * Manager::GetOpenSession(uint uiIndex) {
     if (uiIndex >= ms_kOpenSessions.size()) return nullptr;
-    auto it = ms_kOpenSessions.begin();
-    std::advance(it, uiIndex);
-    return it->get();
+    for (auto it = ms_kOpenSessions.begin(); it != ms_kOpenSessions.end(); ++it) {
+        if (uiIndex-- == 0) return it->get();
+    }
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x29118b0
@@ -281,12 +282,20 @@ bool Manager::HasPendingActions() {
 
 // Linux XP2 RVA 0x2913ef0
 bool Manager::HasPendingAction(PlayerTypes ePlayer, DiplomacyDirection eDirection) {
-    auto it = ms_kPendingActions.begin();
-    const auto end = ms_kPendingActions.end();
-    while (it != end) {
-        if ((eDirection == DiplomacyDirection::INCOMING || eDirection == DiplomacyDirection::ANY_DIRECTION) && it->GetToPlayer() == ePlayer) return true;
-        if ((eDirection == DiplomacyDirection::OUTGOING || eDirection == DiplomacyDirection::ANY_DIRECTION) && it->GetFromPlayer() == ePlayer) return true;
-        ++it;
+    for (const PendingAction & kAction : ms_kPendingActions) {
+        switch (eDirection) {
+        case INCOMING:
+            if (kAction.GetToPlayer() == ePlayer) return true;
+            break;
+        case OUTGOING:
+            if (kAction.GetFromPlayer() == ePlayer) return true;
+            break;
+        case ANY_DIRECTION:
+            if (kAction.GetFromPlayer() == ePlayer || kAction.GetToPlayer() == ePlayer) return true;
+            break;
+        default:
+            break;
+        }
     }
     return false;
 }
@@ -306,12 +315,8 @@ bool Manager::IsValidStatementType(Statement::Types::Type eStatementTypeID) {
 
 // Linux XP2 RVA 0x2912ba0
 Statement::Instance * Manager::Create(Statement::Types::Type eStatementTypeID) {
-    StatementCreatorMap::const_iterator it = ms_kStatementCreatorMap.find(static_cast<uint>(eStatementTypeID));
-    const auto end = ms_kStatementCreatorMap.end();
-    if (it != end) {
-        auto creator = (*it).second;
-        if (creator) return creator(eStatementTypeID);
-    }
+    StatementCreatorMap::iterator itr = ms_kStatementCreatorMap.find(static_cast<uint>(eStatementTypeID));
+    if (itr != ms_kStatementCreatorMap.end() && (*itr).second) return (*itr).second(eStatementTypeID);
     return nullptr;
 }
 
@@ -456,8 +461,8 @@ bool Manager::RequestSession(PlayerTypes eFromPlayer, PlayerTypes eToPlayer, Sta
 
 // Linux XP2 RVA 0x2912a20
 bool Manager::AddStatement(SessionID id, Statement::Instance * pkStatement) {
-    const PlayerTypes from = pkStatement->GetFromPlayer();
-    if (from != Context::Globals::GetLocalPlayer() && Player::Manager::GetInstance().GetPlayer(from).IsHuman()) {
+    if (pkStatement->GetFromPlayer() != Context::Globals::GetLocalPlayer() &&
+        Player::Manager::GetInstance().GetPlayer(pkStatement->GetFromPlayer()).IsHuman()) {
         delete pkStatement;
         return true;
     }
@@ -466,7 +471,8 @@ bool Manager::AddStatement(SessionID id, Statement::Instance * pkStatement) {
         delete pkStatement;
         return false;
     }
-    return session->Add(pkStatement);
+    session->Add(pkStatement);
+    return true;
 }
 
 // Linux XP2 RVA 0x2912b40
@@ -525,20 +531,18 @@ bool Manager::HasQueuedSession(PlayerTypes ePlayer) {
 bool Manager::ProcessPendingSessionStatement(PlayerTypes ePlayer, PlayerTypes eOtherPlayer, DiplomacyDirection eDirection) {
     auto it = ms_kOpenSessions.begin();
     const auto end = ms_kOpenSessions.end();
-    if (it != end) {
-        if (eDirection == OUTGOING) {
-            do {
-                if (((*it)->GetFromPlayer() == ePlayer || (*it)->GetToPlayer() == ePlayer) &&
-                    (eOtherPlayer == PlayerTypes::NO_PLAYER || (*it)->GetToPlayer() == eOtherPlayer ||
-                     (*it)->GetFromPlayer() == eOtherPlayer)) {
-                    if (auto * statement = (*it)->RemoveNextPendingStatement(ePlayer, eOtherPlayer, eDirection)) {
-                        ProcessStatement(statement);
-                        return true;
-                    }
+    if (it != end && eDirection == OUTGOING) {
+        do {
+            if (((*it)->GetFromPlayer() == ePlayer || (*it)->GetToPlayer() == ePlayer) &&
+                (eOtherPlayer == PlayerTypes::NO_PLAYER || (*it)->GetToPlayer() == eOtherPlayer ||
+                 (*it)->GetFromPlayer() == eOtherPlayer)) {
+                if (auto * statement = (*it)->RemoveNextPendingStatement(ePlayer, eOtherPlayer, eDirection)) {
+                    ProcessStatement(statement);
+                    return true;
                 }
-                ++it;
-            } while (it != end);
-        }
+            }
+            ++it;
+        } while (it != end);
     }
     return false;
 }
@@ -577,7 +581,7 @@ bool Manager::IsActionAllowed(Action::Types::Type eActionTypeID, DiplomacyAllowe
     if (actionType == 0x84e9dc8a) {
         auto * context = Context::Globals::GetContext();
         const bool capability = context->GetCapabilities()->HasCapability(0xd4ae9403);
-        return ((allowedType & 2) || capability) && !(allowedType & 4);
+        return (((allowedType & 2u) >> 1) | static_cast<uint>(capability)) & ((allowedType & 4u) == 0u);
     }
     return (allowedType & 4) == 0;
 }
@@ -660,9 +664,15 @@ void Manager::CloseAllOpenSessions() {
         ids.push_back((*it)->GetID());
         ++it;
     }
+    if (ids.empty()) return;
+    Interfaces::ILogFile1 * pkLogFile = Context::Globals::GetLogging()->GetLogFile(0x29df0af7u);
     auto id = ids.begin();
     const auto idsEnd = ids.end();
     while (id != idsEnd) {
+        if (pkLogFile && pkLogFile->IsEnabled()) {
+            pkLogFile->Message("%d,,,,,,, Close All Open Sessions: Closing Open Session %u\r\n",
+                               Game::GetInstance().GetCurrentGameTurn(), *id);
+        }
         HandleCloseSession(*id, PlayerTypes::NO_PLAYER);
         ++id;
     }
@@ -679,9 +689,8 @@ void Manager::Process() {
                 Session::Instance * session = it->get();
                 const PlayerTypes from = session->GetFromPlayer();
                 const PlayerTypes to = session->GetToPlayer();
-                auto & players = Player::Manager::GetInstance();
-                if ((from == local && players.GetPlayer(to).IsHuman()) ||
-                    (to == local && players.GetPlayer(from).IsHuman())) {
+                if ((from == local && Player::Manager::GetInstance().GetPlayer(to).IsHuman()) ||
+                    (to == local && Player::Manager::GetInstance().GetPlayer(from).IsHuman())) {
                     ++it;
                     continue;
                 }
@@ -690,8 +699,7 @@ void Manager::Process() {
             }
         }
     }
-    Session::Instance * active = GetActiveSession();
-    if (active && active->HasQueuedStatements()) active->ProcessQueue();
+    if (GetActiveSession() && GetActiveSession()->HasQueuedStatements()) GetActiveSession()->ProcessQueue();
 }
 
 // Linux XP2 RVA 0x2913510
@@ -768,12 +776,8 @@ bool Manager::Register(Action::Types::Type eActionTypeID, ActionCreatorFunc * pF
 
 // Linux XP2 RVA 0x29139a0
 Action::Instance * Manager::Create(Action::Types::Type eActionTypeID) {
-    ActionCreatorMap::const_iterator it = ms_kActionCreatorMap.find(static_cast<uint>(eActionTypeID));
-    const auto end = ms_kActionCreatorMap.end();
-    if (it != end) {
-        auto creator = (*it).second;
-        if (creator) return creator(eActionTypeID);
-    }
+    ActionCreatorMap::iterator itr = ms_kActionCreatorMap.find(static_cast<uint>(eActionTypeID));
+    if (itr != ms_kActionCreatorMap.end() && (*itr).second) return (*itr).second(eActionTypeID);
     return nullptr;
 }
 
@@ -817,7 +821,7 @@ void Manager::ValidatePending(PlayerTypes ePlayer) {
     const auto end = ms_kOpenSessions.end();
     while (it != end) {
         Session::Instance * session = it->get();
-        if (session != GetActiveSession() && session->GetFromPlayer() == ePlayer) {
+        if (GetActiveSession() != session && session->GetFromPlayer() == ePlayer) {
             session->Validate();
             if (!session->HasQueuedStatements() && !session->HasPendingStatement(ePlayer, ANY_DIRECTION)) ids.push_back(session->GetID());
         }
