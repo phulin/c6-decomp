@@ -107,6 +107,9 @@ class RenderTest(unittest.TestCase):
         self.assertIn("friend class RandomEvents;",
                       self.draw(record("GameCore::Game::PlayerRandomDamageArray")))
 
+    def test_city_build_queue_resets_project_yields(self):
+        self.assertIn("friend class BuildQueue;", self.draw(record("GameCore::City::Instance")))
+
     def test_city_rules_precreate_canal_connections(self):
         self.assertIn("friend class GameCore::Rules::Cities::Instance;",
                       self.draw(record("GameCore::City::BuildQueue")))
