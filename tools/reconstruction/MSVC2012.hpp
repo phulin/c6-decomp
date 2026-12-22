@@ -71,13 +71,24 @@ public:
     iterator find(const key_type& key);
     const_iterator find(const key_type& key) const;
     const_iterator end() const;
+    void clear() noexcept;
+    size_type size() const;
+    float max_load_factor() const;
+    void rehash(size_type count);
+    void reserve(size_type count);
+    template<class... Args>
+    std::pair<iterator, bool> emplace(Args&&... args);
     iterator lower_bound(const key_type& key);
+    const_iterator lower_bound(const key_type& key) const;
     std::pair<iterator, bool> insert(const key_type& key);
     iterator end();
 
 protected:
     void _Init(size_type count);
     size_type _Hashval(const key_type& key) const;
+    const_iterator _Begin(size_type bucket) const;
+    const_iterator _End(size_type bucket) const;
+    static const key_type& _Key(const typename Traits::value_type& entry);
     iterator _Unchecked_end();
     void _Reinsert();
     void _Check_size();
