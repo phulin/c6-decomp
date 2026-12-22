@@ -33,7 +33,7 @@ IStream& operator>>(IStream& stream, GameCore::City::Districts& value) {
 
     if (version == 3) {
         Types::Vector<bool, Types::LinearAlloc::Default<1, 0>> pillaged;
-        const auto districtCount =
+        const int districtCount =
             GameCore::Definitions::GetDistrictDefinitions().GetCount();
         pillaged.clear();
         pillaged.resize(districtCount, false);
@@ -41,16 +41,11 @@ IStream& operator>>(IStream& stream, GameCore::City::Districts& value) {
                                     version, 3, false);
 
         auto& districts = value.EditPlayer().EditDistricts();
-        auto districtID = value.m_kDistricts.begin();
-        if (districtID != value.m_kDistricts.end()) {
-            do {
-                auto* district = districts.Find(*districtID);
-                if (district) {
-                    const auto type = static_cast<std::size_t>(district->GetType());
-                    district->SetPillaged(pillaged[type]);
-                }
-                ++districtID;
-            } while (districtID != value.m_kDistricts.end());
+        for (GameCore::City::Districts::DistrictIDList::const_iterator it = value.m_kDistricts.begin();
+             it != value.m_kDistricts.end(); ++it) {
+            auto* district = districts.Find(*it);
+            if (district)
+                district->SetPillaged(pillaged[static_cast<std::size_t>(district->GetType())]);
         }
     }
     return stream;

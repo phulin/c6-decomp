@@ -116,6 +116,12 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
         # visible Clang can eliminate the unused receiver, even at -O1.
         # These are isolated comparison objects and are never linked.
         context = []
+        # The district reader (0x2884a90) immediately precedes InitializeLists
+        # (0x2884c20). Its call at 0x2884aac omits the unused receiver.
+        districts = "GameCore/City/Districts.cpp"
+        if (source.resolve() == ROOT / "native/src/Serialization/GameCore/City/Districts.cpp"
+                and districts not in includes):
+            context.extend(["-include", districts])
         # CreateDualGraph (0x2cf3e70) shares MapAnalysis's file-local
         # CircumCircleFunc. Its address is PC-relative in the original.
         analysis = "GameCore/Map/MapAnalysis.cpp"
