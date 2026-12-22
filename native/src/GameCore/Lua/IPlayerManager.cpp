@@ -8,6 +8,12 @@
 #include "GameCore/Player/Instance.hpp"
 #include "Data/TypedVariantMap.hpp"
 #include "GameCore/Lua/Utility/Functions.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Context/ScriptSystem.inl"
+#include "GameCore/Interfaces/IScriptSystem1.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Reporting/Value.hpp"
 
 namespace GameCore::Lua {
 
@@ -284,6 +290,67 @@ int32 IPlayerManager::lGetAliveBarbarianIDs(lua_State* L) {
         lua_rawseti(L, -2, index++);
     }
     return 1;
+}
+
+// Linux XP2 RVA 0x2cdb830
+int32 IPlayerManager::lGetProperty(lua_State* L) {
+    auto& manager = Player::Manager::GetInstance();
+    const int top = lua_gettop(L);
+    if (top < 2) return 0;
+
+    const auto player = IPlayer::GetPlayerID(L, 1);
+    const auto key = Utility::GetNumberOrHash(L, 2);
+    const Player::PropertyValue* value;
+    if (top == 2) {
+        value = manager.FindProperty(player, key);
+    } else {
+        const auto key2 = Utility::GetNumberOrHash(L, 3);
+        value = manager.FindProperty(player, key, key2);
+    }
+    if (!value) return 0;
+
+    Context::Globals::GetScriptSystem()->PushDataVariantValue(L, *value);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cdb8f0
+int32 IPlayerManager::lGetDefaultProperty(lua_State* L) {
+    auto& manager = Player::Manager::GetInstance();
+    const int top = lua_gettop(L);
+    if (top <= 0) return 0;
+
+    const auto key = Utility::GetNumberOrHash(L, 1);
+    const Player::PropertyValue* value;
+    if (top >= 3) {
+        const auto key2 = Utility::GetNumberOrHash(L, 2);
+        value = manager.FindDefaultProperty(key, key2);
+    } else {
+        value = manager.FindDefaultProperty(key);
+    }
+    if (!value) return 0;
+
+    Context::Globals::GetScriptSystem()->PushDataVariantValue(L, *value);
+    return 1;
+}
+
+// Linux XP2 RVA 0x2cdb990
+int32 IPlayerManager::lSetProperty(lua_State* L) {
+    auto& manager = Player::Manager::GetInstance();
+    const int top = lua_gettop(L);
+    if (top < 2) return 0;
+
+    const auto playerID = IPlayer::GetPlayerID(L, 1);
+    auto* player = manager.EditValidPlayer(playerID);
+    if (top > 3) return 0;
+
+    uint key;
+    const auto result = Utility::SetProperty(L, 2, player->EditDynamicProperties(), &key);
+    if (result == Utility::PropertyResult::Updated || result == Utility::PropertyResult::Removed) {
+        Reporting::Event::Send(Reporting::Event::Type(0x153e72c2u),
+            Reporting::Value(0xf06a2af2u, int(player->GetID())),
+            Reporting::Value(0xd6fcf3e4u, key));
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2cdba90
