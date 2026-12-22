@@ -95,6 +95,15 @@ def xp2_list(header):
         raise ValueError("Unexpected EASTL list splice signatures")
     for i in declarations:
         lines[i] = lines[i].replace("const_iterator", "iterator")
+    # SetPlayback (0x2d24ab3) passes three mutable list iterators.
+    # Only the range overload was observed with this position type.
+    signature = "insert(const_iterator position, InputIterator first, InputIterator last)"
+    mutable = signature.replace("const_iterator", "iterator")
+    ranges = [i for i, line in enumerate(lines) if signature in line or mutable in line]
+    if len(ranges) != 2:
+        raise ValueError("Unexpected EASTL list range insert signatures")
+    for i in ranges:
+        lines[i] = lines[i].replace(signature, mutable)
     # The six cleanup ranges in the exception table for 0x2916d70 cover
     # the three mutable begin/end pairs, excluding the virtual deletes.
     for method in ("begin", "end"):

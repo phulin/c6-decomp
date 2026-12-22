@@ -345,6 +345,7 @@ def _render(record, records, problems, parents, anonymous):
         "GameCore::AI::CityBuild": [("GameCore::City::Instance", "0x2898780")],
         "GameCore::Cache::Map::Player::Visibility::Instance::Layer": [
             ("Instance", "0x27f4a10, 0x27f4ba0")],
+        "GameCore::Map::RegionCell": [("MapAnalysis", "0x2cf7458, 0x2cf88e8, 0x2cf891b")],
         "GameCore::Map::River::Instance": [("Manager", "0x2de6c50, 0x2de6fa0")],
         "GameCore::Map::Player::Visibility::Instance": [
             ("GameCore::Cache::Map::Player::Visibility::Instance", "0x27f4aa0"),
