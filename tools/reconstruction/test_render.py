@@ -33,6 +33,9 @@ class RenderTest(unittest.TestCase):
     def test_context_sets_global_configuration(self):
         self.assertIn("friend class Instance;", self.draw(record("GameCore::Context::Globals")))
 
+    def test_unit_manager_sets_hidden_visibility(self):
+        self.assertIn("friend class Manager;", self.draw(record("GameCore::Unit::Instance")))
+
     def test_route_builder_updates_trade_paths(self):
         self.assertIn("friend class GameCore::Map::Route::Builder;",
                       self.draw(record("GameCore::Trade::Manager")))
