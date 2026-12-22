@@ -28,6 +28,8 @@
 #include "Types/Vector.inl"
 #include "GameCore/DroughtID.hpp"
 #include "GameCore/Game/Climate/ClimateData.hpp"
+#include "GameCore/Game/Climate/ClimateDataModel.hpp"
+#include "GameCore/Game/Climate/DroughtModel.hpp"
 #include "GameCore/Game/Climate/StormModel.hpp"
 #include "GameCore/Game/Climate/NotificationData.hpp"
 #include "GameCore/OneOffID.hpp"
@@ -449,6 +451,11 @@ bool ClimateData::IsDroughtRevealed(const GameCore::Game::Climate::Drought & kDr
     return false;
 }
 
+// Linux XP2 RVA 0x2974c10
+bool DroughtModel::IsDroughtRevealed(const GameCore::Game::Climate::Drought & kDrought, GameCore::PlayerTypes ePlayer) const {
+    return ClimateData::IsDroughtRevealed(kDrought, ePlayer);
+}
+
 // Linux XP2 RVA 0x296a5f0
 bool ClimateData::IsDroughtRevealed(const GameCore::DroughtID kID, GameCore::PlayerTypes ePlayer) const {
     if (!IsDroughtActive(kID)) return false;
@@ -500,6 +507,11 @@ int ClimateData::GetClimateChangeFromRealism() const {
     const auto realism = RandomEvents::Get().GetRealism();
     const auto* row = Definitions::GetRealismSettingDefinitions().At(static_cast<unsigned>(realism));
     return row ? row->GetClimateChangePoints() : 0;
+}
+
+// Linux XP2 RVA 0x2975300
+int ClimateDataModel::GetClimateChangeFromRealism() const {
+    return ClimateData::GetClimateChangeFromRealism();
 }
 
 // Linux XP2 RVA 0x2968b60

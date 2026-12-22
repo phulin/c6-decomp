@@ -39,11 +39,6 @@ int ClimateDataModel::GetClimateChangeLevel() const {
     return ClimateData::GetClimateChangeLevel();
 }
 
-// Linux XP2 RVA 0x2975300
-int ClimateDataModel::GetClimateChangeFromRealism() const {
-    return ClimateData::GetClimateChangeFromRealism();
-}
-
 // Linux XP2 RVA 0x2c87e20
 int ClimateDataModel::GetClimateChangeFromTemperature() const {
     return ClimateData::GetClimateChangeFromTemperature();
