@@ -20,4 +20,22 @@ OStream& operator<<(OStream& stream, const GameCore::Game::Gossip::UnitImproveme
     return stream;
 }
 
+// Linux XP2 RVA 0x29b6af0
+IStream& operator>>(IStream& stream, GameCore::Game::Gossip::UnitImprovementBuildingData& value) {
+    int version;
+    stream >> version;
+    stream >> value.eUnit;
+    value.eImprovement = static_cast<GameCore::ImprovementTypes>(ReadHashToIndexVersioned(
+        stream, GameCore::Definitions::GetImprovementDefinitions(), version, 6, -1));
+    value.eBuilding = static_cast<GameCore::BuildingTypes>(ReadHashToIndexVersioned(
+        stream, GameCore::Definitions::GetBuildingDefinitions(), version, 6, -1));
+    value.eDistrict = static_cast<GameCore::DistrictTypes>(ReadHashToIndexVersioned(
+        stream, GameCore::Definitions::GetDistrictDefinitions(), version, 6, -1));
+    if (version < 6) {
+        stream >> value.eImprovement;
+        stream >> value.eBuilding;
+    }
+    return stream;
+}
+
 } // namespace Serialization

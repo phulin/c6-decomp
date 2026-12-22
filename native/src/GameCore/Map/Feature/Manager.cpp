@@ -1,5 +1,5 @@
 #include "FAutoVariableDestructor.inl"
-#include "Types/VectorLifetime.inl"
+#include "GameCore/IndexListDestructor.inl"
 #include "FAutoVariableAccess.inl"
 #include "FAutoArchiveClassContainer.inl"
 #include "Serialization/FieldStreams.inl"
