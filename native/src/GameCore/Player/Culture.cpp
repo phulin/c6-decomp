@@ -49,6 +49,7 @@ GameCore::Player::Instance & Culture::EditPlayer() {
 #include "GameCore/Definition/Policy_XP1.hpp"
 #include "GameCore/Definition/Technology.hpp"
 #include "GameCore/Definition/GreatWorkObjectType.hpp"
+#include "GameCore/Definition/GameSpeed.hpp"
 #include "GameCore/Definition/GovernmentTier.hpp"
 #include "GameCore/Definition/Policy.hpp"
 #include "GameCore/Definition/StartingCivic.hpp"
@@ -72,6 +73,8 @@ GameCore::Player::Instance & Culture::EditPlayer() {
 #include "GameCore/Player/Religion.hpp"
 #include "GameCore/Player/Techs.hpp"
 #include "GameCore/Player/Eras.hpp"
+#include "GameCore/Rules/Economic/Functions.hpp"
+#include "GameCore/Rules/Economic/Instance.hpp"
 #include "GameCore/Rules/Era/Functions.hpp"
 #include "GameCore/Rules/Era/Instance.hpp"
 #include "GameCore/Player/ComponentID.inl"
@@ -1236,6 +1239,46 @@ void Culture::ObsoletePolicies() {
             }
         }
     }
+}
+
+// Linux XP2 RVA 0x2a78520
+int Culture::GetCostToUnlockPolicies() const {
+    if (CivicCompletedThisTurn() || GetNumPolicySlotsOpen() > 0) return 0;
+    int iCost = 100;
+    const auto eGameSpeed = GameCore::Context::Globals::GetConfiguration()->GetGameSpeedType();
+    const auto* gameSpeed = GameCore::Definitions::GetGameSpeedDefinitions().Find(
+        static_cast<unsigned int>(eGameSpeed));
+    if (gameSpeed) {
+        const int iTechPercent = GetPlayer().GetTechs().GetPercentCompleteAllTechs();
+        const int iCivicPercent = GetPlayer().GetCulture().GetPercentCompleteAllCivics();
+        const int iProgressPercent = iTechPercent > iCivicPercent ? iTechPercent : iCivicPercent;
+        const int iEscalation = GameCore::Context::Globals::GetParameters()->GAME_COST_ESCALATION();
+        iCost = GameCore::Rules::Economic::Get().ComputeCostEscalation(
+            GameCore::CostProgressionModels::COST_PROGRESSION_GAME_PROGRESS,
+            gameSpeed->GetCivicUnlockMaxCost(), iEscalation, iProgressPercent, m_pPlayer.get());
+        const int iMinimumCost = GameCore::Rules::Economic::Get().ComputeCostEscalation(
+            GameCore::CostProgressionModels::COST_PROGRESSION_GAME_PROGRESS,
+            gameSpeed->GetCivicUnlockMinCost(),
+            GameCore::Context::Globals::GetParameters()->GAME_COST_ESCALATION(),
+            iProgressPercent, m_pPlayer.get());
+        const int iPerTurnDrop = GameCore::Rules::Economic::Get().ComputeCostEscalation(
+            GameCore::CostProgressionModels::COST_PROGRESSION_GAME_PROGRESS,
+            gameSpeed->GetCivicUnlockPerTurnDrop(),
+            GameCore::Context::Globals::GetParameters()->GAME_COST_ESCALATION(),
+            iProgressPercent, m_pPlayer.get());
+        const int iTurnsSinceAdoption = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn()
+            - 1 - m_iTurnAdopted.get();
+        iCost -= iTurnsSinceAdoption * iPerTurnDrop;
+        if (iMinimumCost > iCost) iCost = iMinimumCost;
+    }
+    const auto* parameters = GameCore::Context::Globals::GetParameters();
+    if (parameters->GOVERNMENT_UNLOCK_WITH_FAITH()) {
+        const int iGoldEquivalent = parameters->GOLD_EQUIVALENT_OTHER_YIELDS();
+        if (iGoldEquivalent > 0) iCost /= iGoldEquivalent;
+    }
+    const int iPurchaseDivisor = parameters->PURCHASE_DIVISOR();
+    iCost -= iCost % iPurchaseDivisor;
+    return iCost;
 }
 
 // Linux XP2 RVA 0x2a76c10
