@@ -1021,7 +1021,8 @@ int Stats::GetNumDistrictsOfType(GameCore::DistrictTypes eDistrict, bool bInclud
     for (auto it = districts.Begin(); it != districts.End(); it++) {
         if (it->GetType() != eDistrict) {
             if (!bIncludeCivUnique) continue;
-            if (GetPlayer().GetDistricts().GetBuildDistrict(eDistrict) != it->GetType()) continue;
+            const DistrictTypes districtType = it->GetType();
+            if (districtType != GetPlayer().GetDistricts().GetBuildDistrict(eDistrict)) continue;
         }
         if (it->IsComplete() || bIncludeUnderConstruction) {
             iReturnValue += !it->IsPillaged() || bIsIncludePillaged;
