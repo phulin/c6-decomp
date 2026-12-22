@@ -193,10 +193,9 @@ pillageComplete:
 
         const bool advancedPillaging = pkUnit->GetCombatModifiers().GetAdvancedPillaging();
         const auto * parameters = GameCore::Context::Globals::GetParameters();
-        int iMovementCost = advancedPillaging ? parameters->PILLAGE_ADVANCED_MOVEMENT_COST()
+        const int iMovementCost = advancedPillaging ? parameters->PILLAGE_ADVANCED_MOVEMENT_COST()
                                               : parameters->PILLAGE_MOVEMENT_COST();
-        iMovementCost = -iMovementCost;
-        pkUnit->ChangeMovesRemaining(GameCore::FixedPoint(iMovementCost));
+        pkUnit->ChangeMovesRemaining(GameCore::FixedPoint(-iMovementCost));
         GameCore::Combat::Manager::AwardPlunder(pkUnit, kTargetLocation);
         (void)GameCore::Context::Globals::GetLocalPlayerVisibility().IsVisible(kTargetLocation);
         GameCore::Context::Globals::GetGame()->GetSignals().OnPillage.Dispatch(
@@ -217,35 +216,33 @@ bool CoastalRaid::CanStart(
     GameCore::Unit::Operations::ResultsType * pkResults) const {
     bool bCanStart = false;
     if (pkUnit->IsCombat() && pkUnit->GetPlot() &&
-        pkUnit->GetDomain() == GameCore::DomainTypes{0}) {
+        pkUnit->GetDomain() == GameCore::DomainTypes::DOMAIN_SEA) {
         bCanStart = pkUnit->GetCombatModifiers().CanConductRaid();
-        if (!bCanStart) return bCanStart;
-        if (!bIsExclusionTest) {
-            const bool advancedPillaging = pkUnit->GetCombatModifiers().GetAdvancedPillaging();
-            const auto * parameters = GameCore::Context::Globals::GetParameters();
-            int iPillageMoveCost = advancedPillaging
-                ? parameters->PILLAGE_ADVANCED_MOVEMENT_COST()
-                : parameters->PILLAGE_MOVEMENT_COST();
-            if (pkUnit->GetMovesRemaining() < pkUnit->GetMaxMoves() &&
-                pkUnit->GetMovesRemaining() < iPillageMoveCost) {
-                if (pkResults) {
-                    auto szString = Localization::Lookup(
-                        "LOC_HUD_UNIT_ACTION_PILLAGE_REQUIRES_MOVEMENT");
-                    GameCore::Reporting::AddString(*pkResults, 0x87150719u, szString);
-                }
-                bCanStart = false;
-                return bCanStart;
+        if (!bCanStart || bIsExclusionTest) return bCanStart;
+        const bool advancedPillaging = pkUnit->GetCombatModifiers().GetAdvancedPillaging();
+        const auto * parameters = GameCore::Context::Globals::GetParameters();
+        int iPillageMoveCost = advancedPillaging
+            ? parameters->PILLAGE_ADVANCED_MOVEMENT_COST()
+            : parameters->PILLAGE_MOVEMENT_COST();
+        if (pkUnit->GetMovesRemaining() < pkUnit->GetMaxMoves() &&
+            pkUnit->GetMovesRemaining() < iPillageMoveCost) {
+            if (pkResults) {
+                auto szString = Localization::Lookup(
+                    "LOC_HUD_UNIT_ACTION_PILLAGE_REQUIRES_MOVEMENT");
+                GameCore::Reporting::AddString(*pkResults, 0x87150719u, szString);
             }
+            bCanStart = false;
+            return bCanStart;
         }
 
         const auto * pkMap = GameCore::Context::Globals::GetMap();
         const GameCore::PlotCoord kLocation(pkUnit->GetLocation());
+        const auto ePlayer = pkUnit->GetOwner();
         GameCore::PlotCoord kTargetLocation;
         if (kRequest.pkParameters) {
             kTargetLocation = GetParameters(kRequest.pkParameters.get())->AsLocation();
         }
-        const auto ePlayer = pkUnit->GetOwner();
-        auto & attackingPlayer = GameCore::Context::Globals::GetPlayer(ePlayer);
+        auto & attackingPlayer = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
         if (kTargetLocation.IsValid()) {
             const auto * targetPlot = pkMap->GetPlot(kTargetLocation);
             if (targetPlot->GetOwner() == ePlayer) {
@@ -269,7 +266,7 @@ bool CoastalRaid::CanStart(
             const auto * neighborPlot = pkMap->GetAdjacentPlot(
                 kLocation, static_cast<GameCore::DirectionTypes>(dir));
             if (!neighborPlot) continue;
-            if (neighborPlot->GetOwner() == GameCore::PlayerTypes{-1}) {
+            if (neighborPlot->GetOwner() == GameCore::PlayerTypes::NO_PLAYER) {
                 if (CanRaidPlot(pkUnit, neighborPlot))
                     aStrikePlots.push_back(neighborPlot->GetIndex());
                 continue;
