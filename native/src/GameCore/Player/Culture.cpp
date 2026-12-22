@@ -1675,7 +1675,7 @@ bool Culture::CanFillAllPolicySlots() const {
 int Culture::GetTourismAt(int iPlotIndex, Localization::String * pkDetailsString) const {
     Localization::String szTitleString("");
     Localization::String szTourismInfoString("");
-    int iReturnValue = 0;
+    int iReturnValue;
     const GameCore::PlotCoord kLocation =
         GameCore::Context::Globals::GetMap()->GetPlot(iPlotIndex)->GetLocation();
     const GameCore::Map::Plot::Instance * pkPlot =
@@ -1690,6 +1690,7 @@ int Culture::GetTourismAt(int iPlotIndex, Localization::String * pkDetailsString
     const GameCore::FeatureTypes eFeature = pkPlot->GetFeatureType();
 
     if (eDistrict != GameCore::DistrictTypes(-1)) {
+        iReturnValue = 0;
         const GameCore::City::Instance * pkCityInstance = GameCore::City::CManager::GetCity(
             pkPlot->GetCityAttributes().GetOwningCity());
         if (pkCityInstance) {
@@ -1815,6 +1816,7 @@ int Culture::GetTourismAt(int iPlotIndex, Localization::String * pkDetailsString
             }
         }
     } else if (eImprovement != GameCore::ImprovementTypes(-1)) {
+        iReturnValue = 0;
         const auto & kImprovementInfo = GameCore::Definitions::GetImprovementDefinitions();
         const auto & kTourismInfo = GameCore::Definitions::GetImprovement_TourismDefinitions();
         const auto * pkImprovementInfo = kImprovementInfo.At(
@@ -1873,6 +1875,7 @@ int Culture::GetTourismAt(int iPlotIndex, Localization::String * pkDetailsString
             }
         }
     } else if (eFeature != GameCore::FeatureTypes(-1)) {
+        iReturnValue = 0;
         const auto & kFeatureInfo = GameCore::Definitions::GetFeatureDefinitions();
         const GameCore::City::Instance * pkCityInstance = GameCore::City::CManager::GetCity(
             pkPlot->GetCityAttributes().GetOwningCity());
@@ -1891,6 +1894,8 @@ int Culture::GetTourismAt(int iPlotIndex, Localization::String * pkDetailsString
                 szTourismInfoString << iReturnValue;
             }
         }
+    } else {
+        iReturnValue = 0;
     }
 
     const GameCore::Game::ParkData * pkPark =
@@ -1997,7 +2002,7 @@ int Culture::GetTourismAt(int iPlotIndex, Localization::String * pkDetailsString
     if (pkDetailsString) {
         const auto & locations = m_aTourismLocations.get();
         const auto it = eastl::find_if(locations.begin(), locations.end(),
-            [iPlotIndex](GameCore::Player::TourismLocation location) {
+            [&iPlotIndex](GameCore::Player::TourismLocation location) {
                 return location.m_iPlotIndex == iPlotIndex;
             });
         if (it != locations.end()) {
