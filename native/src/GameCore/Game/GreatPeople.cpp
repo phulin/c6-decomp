@@ -1,3 +1,7 @@
+#include <climits>
+#include "GameCore/Interfaces/ILoggingManager1.hpp"
+#include "String/BasicT.inl"
+#include "String/Basic.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Game/Functions.hpp"
@@ -546,7 +550,7 @@ GreatPeople * GreatPeople::CreateComponent() {
 GreatPeople::TimelineEntry::TimelineEntry()
     : m_eIndividual(GameCore::GreatPersonIndividualTypes::NO_GREAT_PERSON_INDIVIDUAL),
       m_eClass(GameCore::GreatPersonClassTypes::NO_GREAT_PERSON_CLASS),
-      m_eEra(GameCore::EraTypes::NO_ERA), m_iCost(0),
+      m_eEra(GameCore::EraTypes::NO_ERA), m_iCost(INT_MAX),
       m_eClaimant(GameCore::PlayerTypes::NO_PLAYER), m_iTurnGranted(-1) {}
 
 // Linux XP2 RVA 0x29ce290
@@ -558,11 +562,9 @@ GreatPeople::TimelineEntry::TimelineEntry(GameCore::GreatPersonIndividualTypes e
 
 // Linux XP2 RVA 0x29ce2b0
 bool GreatPeople::TimelineEntry::IsValid() const {
-    if (m_eIndividual != GameCore::GreatPersonIndividualTypes::NO_GREAT_PERSON_INDIVIDUAL) {
-        if (m_eClass != GameCore::GreatPersonClassTypes::NO_GREAT_PERSON_CLASS)
-            return m_eEra != GameCore::EraTypes::NO_ERA;
-    }
-    return false;
+    if (m_eIndividual == GreatPersonIndividualTypes::NO_GREAT_PERSON_INDIVIDUAL) return false;
+    if (m_eClass == GreatPersonClassTypes::NO_GREAT_PERSON_CLASS) return false;
+    return m_eEra != EraTypes::NO_ERA;
 }
 
 // Linux XP2 RVA 0x29ce430
@@ -948,6 +950,15 @@ bool GreatPeople::CanEverEarnClass(GameCore::PlayerTypes ePlayer,
 } // namespace GameCore::Game
 
 namespace GameCore::Game {
+
+// Linux XP2 RVA 0x29ceaa0
+void GreatPeople::InitializeLogging() const {
+    constexpr unsigned int logType = 0xcfaa18f0u;
+    ::String::Basic sLogHeader(
+        "Turn, Event, GP Individual, GP Class, GP Era, GP Cost, Recipient Player, Timeline Index");
+    Context::Globals::GetLogging()->SetLogFileName(logType, L"Game_GreatPeople.csv", 0, sLogHeader.c_str());
+    Context::Globals::GetLogging()->SetTypeEnabled(logType, true);
+}
 
 // Linux XP2 RVA 0x29ce8c0
 void GreatPeople::Initialize(Game::IInstance* parent) {
