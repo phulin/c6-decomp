@@ -189,4 +189,10 @@ void Instance::Update(const GameCore::Map::Player::Visibility::Instance * pkVisi
         FillLayerCache(pkVisibility, group, i, m_aLayers[i].m_pCount, m_uiPlotCount);
 }
 
+// Linux XP2 RVA 0x27aa890
+const Instance::Layer::EntryType* Instance::GetLayerEntry(uint uiPlotIndex, uint uiLayerID) const {
+    const auto* layer = FindLayer(uiLayerID);
+    return layer ? layer->GetEntry(uiPlotIndex) : nullptr;
+}
+
 } // namespace GameCore::Cache::Map::Player::Visibility
