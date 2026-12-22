@@ -350,7 +350,7 @@ void Tactical::PlotWanderNearCampMoves() {
     const InfluenceMap& influenceMap = m_pPlayer->GetInfluenceMap();
     const Map::Player::Visibility::Instance& visibility =
         Context::Globals::GetPlayerVisibility(m_pPlayer->GetID());
-    GameCore::Random::RandomNumberDelegate random =
+    GameCore::Random::RandomNumberDelegate fcn =
         fastdelegate::MakeDelegate(Context::Globals::GetGame(), &Game::Instance::GetRandNum);
     GameCore::Interfaces::ILogFile1* log =
         Context::Globals::GetLogging()->GetLogFile(AI_TACTICAL_LOGGING);
@@ -364,8 +364,8 @@ void Tactical::PlotWanderNearCampMoves() {
         const PlotCoord campLocation = m_pPlayer->GetSignals().RequestCampLocation.Dispatch(
             PlayerTypes(m_pPlayer->GetID()), unit->GetBarbarianTribeIndex());
         if (!campLocation.IsValid()) continue;
-        const auto* campPlot = map->GetPlot(campLocation);
-        const IDType cityId = campPlot->GetCityAttributes().GetOwningCity().GetID();
+        const IDType cityId =
+            map->GetPlot(campLocation)->GetCityAttributes().GetOwningCity().GetID();
         Utilities::WeightedVector<PlotCoord, 1> kTargetList;
         const Planning::Instance* planning = unit->GetAiPlanner();
         const uint uiLayerID = unit->GetLocationLayer();
@@ -386,8 +386,8 @@ void Tactical::PlotWanderNearCampMoves() {
             kTargetList.push_back(goal.ReachablePosition, weight);
         }
 
-        if (kTargetList.size()) {
-            const PlotCoord target = kTargetList.ChooseAtRandom(&random, "Random Direction");
+        if (kTargetList.size() > 0) {
+            const PlotCoord target = kTargetList.ChooseAtRandom(&fcn, "Random Direction");
             Unit::Operations::Manager::Edit().Add(
                 unit, Unit::Operations::MoveTo::MakeRequest(target.x, target.y, 0),
                 Unit::Operations::USE_REQUEST);
