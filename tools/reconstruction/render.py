@@ -313,6 +313,7 @@ def _render(record, records, problems, parents, anonymous):
         "GameCore::Map::Plot::CityAttributes": [
             ("GameCore::Cache::Map::Plot::Instance", "0x27f8670"),
             ("GameCore::Map::CityPlots", "0x2a41900")],
+        "GameCore::Diplomacy::Deal::Instance": [("Manager", "0x2c74399, 0x2c7439d, 0x2c74793")],
         "GameCore::Congress::Discussion": [("Manager", "0x2c4dbf0")],
         "GameCore::Congress::Policy": [("Manager", "0x2c4dbf8")],
         "GameCore::Game::CivicNode": [("Culture", "0x2977270")],
