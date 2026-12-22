@@ -22,6 +22,10 @@
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/Improvements.hpp"
 #include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/WMDs.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.hpp"
+#include "Localization/Functions.hpp"
 #include "GameCore/Rules/Combat/Functions.hpp"
 #include "GameCore/Rules/Combat/Instance.hpp"
 #include "GameCore/Unit/Placement.hpp"
@@ -525,6 +529,23 @@ void Manager::ResolveICBMCombat(const Results& kResults, uint uiParentEventID) {
     (void)uiParentEventID;
     if (kResults.GetUnit(MEMBER_ATTACKER)) ResolveUnitICBMCombat(kResults, 0);
     else if (kResults.GetDistrict(MEMBER_ATTACKER)) ResolveDistrictICBMCombat(kResults, 0);
+}
+
+// Linux XP2 RVA 0x28dd980
+void Manager::ResolveDistrictICBMCombat(const Results& kResults, uint uiParentEventID) {
+    (void)uiParentEventID;
+    const auto* district = kResults.GetDistrict(MEMBER_ATTACKER);
+    const auto* plot = Context::Globals::GetMap()->GetPlot(kResults.GetLocation());
+    if (!district || !plot) return;
+    const auto status = kResults.GetWMDStatus();
+    if (status == WMD_FAIL_ATTACKER_LOW_HEALTH) {
+        Context::Globals::GetPlayer(district->GetOwner()).EditWMDs().ChangeWeaponCount(kResults.GetWMDType(), -1);
+        auto message = Localization::Lookup("LOC_COMBAT_ICBM_DESTROYED");
+        Reporting::Event::Send(Reporting::Event::Type(0x45b517d6u), district->GetComponentID(),
+                              plot->GetLocation(), message);
+    } else if (status == WMD_OK) {
+        DetonateWMD(district->GetOwner(), kResults.GetWMDType(), kResults.GetLocation());
+    }
 }
 
 // Linux XP2 RVA 0x28cdef0
