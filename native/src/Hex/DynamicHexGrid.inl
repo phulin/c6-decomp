@@ -22,13 +22,13 @@ DynamicHexGrid<G, A>::DynamicHexGrid() {
 template<class G, class A>
 void DynamicHexGrid<G, A>::Resize(const FGXInt2& dims) {
     auto* data = this->m_pData;
-    if (data && m_nAllocated >= dims.i * dims.j) {
-        ReleaseHexGridData(this);
-        InitializeHexGridData(this, dims, DATA_T{}, data);
-    } else {
+    if (!data || m_nAllocated < dims.i * dims.j) {
         ReleaseHexGridData(this, m_kMemHook);
         InitializeHexGridData(this, dims, DATA_T{}, m_kMemHook);
         m_nAllocated = dims.i * dims.j;
+    } else {
+        ReleaseHexGridData(this);
+        InitializeHexGridData(this, dims, DATA_T{}, data);
     }
 }
 

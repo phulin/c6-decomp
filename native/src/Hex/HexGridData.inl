@@ -20,8 +20,8 @@ HexGridData<T, P>::HexGridData() : m_pData(nullptr) {
 // Linux XP2 RVA 0x2d1d060
 template<class T, class P>
 void HexGridData<T, P>::SetAll(const T& value) {
-    const int count = this->m_i2Dims.i * this->m_i2Dims.j;
-    for (int i = 0; i < count; ++i) m_pData[i] = value;
+    T* const end = m_pData + this->m_i2Dims.i * this->m_i2Dims.j;
+    for (T* it = m_pData; it != end; ++it) *it = value;
 }
 
 // Linux XP2 template HexGridData.setGrid
