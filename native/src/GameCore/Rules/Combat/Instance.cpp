@@ -2104,12 +2104,17 @@ FixedPoint Instance::GetAttackStrengthModifier(
         xPenalty = FixedPoint(0) - GetStrengthReductionForDamage(
             iPercentDamaged, iStrengthReductionForDamageMod, -1, nullptr);
     }
-    if (xPenalty.Round() < 0 && pkResults && bShowDamage) {
-        Localization::String szString = Localization::Lookup(
-            "LOC_COMBAT_PREVIEW_DAMAGED_UNIT_DESC");
-        szString << xPenalty.Round();
-        pkResults->AddPreviewText(::GameCore::Combat::MEMBER_ATTACKER,
-                                  ::GameCore::Combat::Member::HEALTH, szString);
+    const int iRoundedPenalty = xPenalty.Round();
+    if (pkResults) {
+        if (iRoundedPenalty < 0) {
+            if (bShowDamage) {
+                Localization::String szString = Localization::Lookup(
+                    "LOC_COMBAT_PREVIEW_DAMAGED_UNIT_DESC");
+                szString << iRoundedPenalty;
+                pkResults->AddPreviewText(::GameCore::Combat::MEMBER_ATTACKER,
+                    ::GameCore::Combat::Member::HEALTH, szString);
+            }
+        }
     }
 
     const Player::Instance& kPlayer = Context::Globals::GetPlayer(pkAttacker->GetOwner());
@@ -2355,12 +2360,17 @@ FixedPoint Instance::GetAttackStrengthModifier(
         xPenalty = FixedPoint(0) - GetStrengthReductionForDamage(
             iPercentDamaged, iStrengthReductionForDamageMod, -1, nullptr);
     }
-    if (xPenalty.Round() < 0 && pkResults && bShowDamage) {
-        Localization::String szString = Localization::Lookup(
-            "LOC_COMBAT_PREVIEW_DAMAGED_UNIT_DESC");
-        szString << xPenalty.Round();
-        pkResults->AddPreviewText(::GameCore::Combat::MEMBER_ATTACKER,
-                                  ::GameCore::Combat::Member::HEALTH, szString);
+    const int iRoundedPenalty = xPenalty.Round();
+    if (pkResults) {
+        if (iRoundedPenalty < 0) {
+            if (bShowDamage) {
+                Localization::String szString = Localization::Lookup(
+                    "LOC_COMBAT_PREVIEW_DAMAGED_UNIT_DESC");
+                szString << iRoundedPenalty;
+                pkResults->AddPreviewText(::GameCore::Combat::MEMBER_ATTACKER,
+                    ::GameCore::Combat::Member::HEALTH, szString);
+            }
+        }
     }
 
     const Player::Instance& kPlayer = Context::Globals::GetPlayer(pkAttacker->GetOwner());
