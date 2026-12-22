@@ -1,3 +1,4 @@
+#include "Types/VectorLifetime.inl"
 #include "GameCore/City/Growth.hpp"
 #include "GameCore/ParentPtr.inl"
 
