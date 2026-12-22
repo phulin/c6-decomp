@@ -8,16 +8,6 @@
 
 namespace GameCore::Game {
 
-namespace {
-inline int symmetricDealIndex(int count, PlayerTypes playerA, PlayerTypes playerB) {
-    const int a = static_cast<int>(playerA);
-    const int b = static_cast<int>(playerB);
-    const int high = a < b ? b : a;
-    const int low = a < b ? a : b;
-    return ((count * (count - 1)) >> 1) - ((high * (high + 1)) >> 1) + low;
-}
-} // namespace
-
 // Linux XP2 RVA 0x2988140
 // Linux XP2 RVA 0x2988430
 // Linux XP2 RVA 0x2988530
@@ -29,7 +19,10 @@ const T DiplomaticRelations::GetSymmetricDealValue(
     PlayerTypes playerA, PlayerTypes playerB,
     const ::Types::Vector<DiplomaticRelationship<T>, ::Types::LinearAlloc::Default<1, 0> > & vector) const {
     const int count = m_maxNumPlayers.get();
-    return vector[symmetricDealIndex(count, playerA, playerB)].Value;
+    const int symmetricDealCount = (count * (count - 1)) >> 1;
+    const int a = playerA < playerB ? int(playerB) : int(playerA);
+    const int b = playerA < playerB ? int(playerA) : int(playerB);
+    return vector[symmetricDealCount - ((a * (a + 1)) >> 1) + b].Value;
 }
 
 // Linux XP2 RVA 0x2988180
@@ -41,9 +34,17 @@ int DiplomaticRelations::GetSymmetricDealGameTurn(
     PlayerTypes playerA, PlayerTypes playerB,
     const ::Types::Vector<DiplomaticRelationship<T>, ::Types::LinearAlloc::Default<1, 0> > & vector) const {
     const int count = m_maxNumPlayers.get();
-    if (!Player::Manager::GetInstance().IsValid(playerA) ||
-        !Player::Manager::GetInstance().IsValid(playerB)) return -1;
-    return vector[symmetricDealIndex(count, playerA, playerB)].GameTurn;
+    const int symmetricDealCount = (count * (count - 1)) >> 1;
+    if (Player::Manager::GetInstance().IsValid(playerA) &&
+        Player::Manager::GetInstance().IsValid(playerB)) {
+        const int a = int(playerA);
+        const int b = int(playerB);
+        if (a < b)
+            return vector[symmetricDealCount - ((b * (b + 1)) >> 1) + a].GameTurn;
+        else
+            return vector[symmetricDealCount - ((a * (a + 1)) >> 1) + b].GameTurn;
+    }
+    return -1;
 }
 
 // Linux XP2 RVA 0x29886e0
@@ -52,9 +53,14 @@ int & DiplomaticRelations::EditSymmetricDealGameTurn(
     PlayerTypes playerA, PlayerTypes playerB,
     ::Types::Vector<DiplomaticRelationship<T>, ::Types::LinearAlloc::Default<1, 0> > & vector) {
     const int count = m_maxNumPlayers.get();
+    const int symmetricDealCount = (count * (count - 1)) >> 1;
     if (!Player::Manager::GetInstance().IsValid(playerA) ||
         !Player::Manager::GetInstance().IsValid(playerB)) return vector[0].GameTurn;
-    return vector[symmetricDealIndex(count, playerA, playerB)].GameTurn;
+    const int a = int(playerA);
+    const int b = int(playerB);
+    if (a < b)
+        return vector[symmetricDealCount - ((b * (b + 1)) >> 1) + a].GameTurn;
+    return vector[symmetricDealCount - ((a * (a + 1)) >> 1) + b].GameTurn;
 }
 
 // Linux XP2 RVA 0x2988110
@@ -68,7 +74,10 @@ DiplomaticRelationship<T> & DiplomaticRelations::GetSymmetricDeal(
     PlayerTypes playerA, PlayerTypes playerB,
     ::Types::Vector<DiplomaticRelationship<T>, ::Types::LinearAlloc::Default<1, 0> > & vector) {
     const int count = m_maxNumPlayers.get();
-    return vector[symmetricDealIndex(count, playerA, playerB)];
+    const int symmetricDealCount = (count * (count - 1)) >> 1;
+    const int a = playerA < playerB ? int(playerB) : int(playerA);
+    const int b = playerA < playerB ? int(playerA) : int(playerB);
+    return vector[symmetricDealCount - ((a * (a + 1)) >> 1) + b];
 }
 
 } // namespace GameCore::Game
