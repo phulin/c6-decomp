@@ -1,3 +1,4 @@
+#include "GameCore/InvalidID.hpp"
 #include "GameCore/Player/OffMapSpy.hpp"
 #include "Serialization/FieldStreams.inl"
 
@@ -18,6 +19,27 @@ OStream& operator<<(OStream& stream, const GameCore::Player::OffMapSpy& value) {
     stream << value.m_aiController;
     stream << value.m_ePromotions;
     stream << value.m_iOldUnitID;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2af0010
+IStream& operator>>(IStream& stream, GameCore::Player::OffMapSpy& value) {
+    int version;
+    stream >> version;
+    stream >> value.m_eUnitTypeHash;
+    stream >> value.m_iNameIndex;
+    stream >> value.m_iLevel;
+    ReadVersioned(stream, value.m_iExperiencePoints, version, 12, 0);
+    if (version <= 12) {
+        GameCore::UnitPromotionTypes discarded;
+        stream >> discarded;
+    }
+    stream >> value.m_iReturnTurn;
+    stream >> value.m_kReturnLocation;
+    ReadVersioned(stream, value.m_eReturnCityOwner, version, 13, GameCore::PlayerTypes{-1});
+    ReadVersioned(stream, value.m_aiController, version, 5, GameCore::INVALID_ID);
+    ReadVersioned(stream, value.m_ePromotions, version, 8, value.m_ePromotions);
+    ReadVersioned(stream, value.m_iOldUnitID, version, 14, GameCore::INVALID_ID);
     return stream;
 }
 
