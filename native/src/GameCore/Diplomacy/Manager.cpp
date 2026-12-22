@@ -623,10 +623,10 @@ bool Manager::ProcessAction(PlayerTypes ePlayer, PlayerTypes eOtherPlayer, const
 void Manager::RemovePendingAction(const Action::Instance * pkAction) {
     PendingAction key(static_cast<uint>(pkAction->GetType()), pkAction->GetFromPlayer(), pkAction->GetToPlayer());
     auto it = ms_kPendingActions.begin();
-    const auto end = ms_kPendingActions.end();
-    while (it != end) {
-        if (it->GetType() == key.GetType() && it->GetFromPlayer() == key.GetFromPlayer() &&
-            it->GetToPlayer() == key.GetToPlayer()) {
+    while (it != ms_kPendingActions.end()) {
+        if (it->GetType() == static_cast<uint>(pkAction->GetType()) &&
+            it->GetFromPlayer() == pkAction->GetFromPlayer() &&
+            it->GetToPlayer() == pkAction->GetToPlayer()) {
             ms_kPendingActions.erase(it);
             return;
         }
