@@ -80,7 +80,7 @@ bool SimpleRequirement::OnInitialize(const GameEffects::RequirementParameters &)
 
 // Linux XP2 RVA 0x233aae0
 SimpleRequirement::SimpleRequirement()
-    : m_Id(-1), m_IsActive(false), m_OnStateChanged({}), m_State(RequirementState::NotMet) {}
+    : m_Id(-1), m_IsActive(false), m_OnStateChanged(), m_State(RequirementState::NotMet) {}
 
 // Linux XP2 RVA 0x233abb0
 // Linux XP2 RVA 0x23f8ad0
