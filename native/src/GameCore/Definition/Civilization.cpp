@@ -36,11 +36,6 @@ uint32 GameCore::Definition::Civilization::GetCollectionIndex() const {
     return m_CollectionIndex;
 }
 
-// Linux XP2 RVA 0x263d690
-uint32 GameCore::Definition::Civilization::GetCivilizationTypeHash() const {
-    return m_CivilizationTypeHash;
-}
-
 // Linux XP2 RVA 0x2a02110
 int32 GameCore::Definition::Civilization::GetRandomCityNameDepth() const {
     return m_RandomCityNameDepth;

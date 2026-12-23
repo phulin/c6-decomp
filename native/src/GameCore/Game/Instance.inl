@@ -25,4 +25,9 @@ inline GameCore::AI::GlobalAi & Instance::GetGlobalAi() {
     return *m_pkGlobalAi;
 }
 
+// Linux XP2 RVA 0x20e0670
+inline GameCore::Player::Manager & Instance::GetPlayerManager() {
+    return *m_pkPlayers;
+}
+
 } // namespace GameCore::Game

@@ -47,9 +47,6 @@ void NamedMountainCivilization::ResolveProperties(::Database::IDatabaseQuery1 *)
 // Linux XP2 RVA 0x2df2ba0
 const char * NamedMountainCivilization::GetCivilizationType() const { return m_CivilizationType.c_str(); }
 
-// Linux XP2 RVA 0x2df2bb0
-const GameCore::Definition::NamedMountain * NamedMountainCivilization::GetNamedMountainReference() const { return m_NamedMountainReference; }
-
 // Linux XP2 RVA 0x227e3e0
 // Linux XP2 RVA 0x227e410
 NamedMountainCivilization::~NamedMountainCivilization() = default;

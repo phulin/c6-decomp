@@ -47,9 +47,6 @@ void NamedDesertCivilization::ResolveProperties(::Database::IDatabaseQuery1 *) n
 // Linux XP2 RVA 0x2df2a70
 const char * NamedDesertCivilization::GetCivilizationType() const { return m_CivilizationType.c_str(); }
 
-// Linux XP2 RVA 0x2df2a80
-const GameCore::Definition::NamedDesert * NamedDesertCivilization::GetNamedDesertReference() const { return m_NamedDesertReference; }
-
 // Linux XP2 RVA 0x227e280
 // Linux XP2 RVA 0x227e2b0
 NamedDesertCivilization::~NamedDesertCivilization() = default;

@@ -25,11 +25,6 @@ uint32 GameCore::Definition::NamedDesert::GetTypeHash() const {
     return m_NamedDesertTypeHash;
 }
 
-// Linux XP2 RVA 0x295d8f0
-uint32 GameCore::Definition::NamedDesert::GetCollectionIndex() const {
-    return m_CollectionIndex;
-}
-
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2203740
@@ -68,11 +63,6 @@ const char * NamedDesert::GetName() const { return m_Name.c_str(); }
 // Linux XP2 RVA 0x227e220
 // Linux XP2 RVA 0x227e260
 NamedDesert::~NamedDesert() = default;
-
-// Linux XP2 RVA 0x2df2b00
-const CivilizationReferenceCollection & NamedDesert::GetDesertCivilizations() const {
-    return m_DesertCivilizations;
-}
 
 // Linux XP2 RVA 0x2299f40
 void NamedDesert::SetDesertCivilizations(CivilizationReferenceCollection && desertCivilizations) {

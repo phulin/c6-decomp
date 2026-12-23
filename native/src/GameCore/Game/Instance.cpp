@@ -213,11 +213,6 @@ GameCore::Player::Manager & Instance::EditPlayerManager() {
     return *m_pkPlayers;
 }
 
-// Linux XP2 RVA 0x20e0670
-GameCore::Player::Manager & Instance::GetPlayerManager() {
-    return *m_pkPlayers;
-}
-
 // Linux XP2 RVA 0x24251c0
 const GameCore::Player::Manager & Instance::GetPlayerManager() const {
     return *m_pkPlayers;
