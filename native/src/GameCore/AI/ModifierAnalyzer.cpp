@@ -11,6 +11,7 @@ namespace GameCore::AI {
 // Linux XP2 RVA 0x20e7c90
 ModifierAnalyzer::~ModifierAnalyzer() {
     delete EffectAnalyzerData;
+    EffectAnalyzerData = nullptr;
 }
 
 } // namespace GameCore::AI
@@ -18,6 +19,8 @@ ModifierAnalyzer::~ModifierAnalyzer() {
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20e7c70
-ModifierAnalyzer::ModifierAnalyzer() = default;
+ModifierAnalyzer::ModifierAnalyzer()
+    : EffectAnalyzer(nullptr), CollectionAnalyzer(nullptr), SubjectRequirementHash(0),
+      ModifierId(), EffectAnalyzerData(nullptr) {}
 
 } // namespace GameCore::AI
