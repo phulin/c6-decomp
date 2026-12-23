@@ -121,7 +121,11 @@ bool TriggerTechBoost::IsBoostValid(PlayerTypes eActor, TechTypes eTech) const {
     const auto* info = Definitions::GetTechnologyDefinitions().At(uint(eTech));
     if (!info || !Boost::Manager::HasBoost(info)) return false;
     const auto* era = info->GetEraReference();
-    return era && EraTypes(era->GetCollectionIndex()) == player.GetEra();
+    if (era) {
+        const auto eraType = EraTypes(era->GetCollectionIndex());
+        if (eraType == player.GetEra()) return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2c999f0
