@@ -19,7 +19,7 @@
 #include "FAutoArchive.hpp"
 #include "FAutoVariableBase.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
-#include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"
+#include "GameCore/AI/BehaviorTree/BehaviorTree.inl"
 #include "GameCore/AI/Control/Manager.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/AI/Military.hpp"
