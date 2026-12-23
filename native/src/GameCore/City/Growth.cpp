@@ -695,9 +695,9 @@ int Growth::GetAmenitiesFromLuxuries() const {
         const GameCore::Map::Plot::Instance * pCityPlot = m_pCity.get()->GetPlot();
         const auto checkNeighbor = [&iLuxuryCount, &kResources](const GameCore::Map::Plot::Instance * pPlot) {
             if (!pPlot) return;
-            const GameCore::ResourceTypes eResource = pPlot->GetResourceType();
-            if (eResource == GameCore::ResourceTypes(-1)) return;
-            const auto * pkResource = kResources.Find(static_cast<uint32_t>(eResource));
+            if (pPlot->GetResourceType() == GameCore::ResourceTypes(-1)) return;
+            const auto * pkResource =
+                kResources.Find(static_cast<uint32_t>(pPlot->GetResourceType()));
             if (pkResource->GetResourceClassTypeHash() == 0xa9f06a65u) ++iLuxuryCount;
         };
         pMap->IterateRing(pCityPlot, 1, checkNeighbor);
