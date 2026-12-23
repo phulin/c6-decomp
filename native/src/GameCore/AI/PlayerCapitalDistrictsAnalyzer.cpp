@@ -4,9 +4,9 @@
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Instance.hpp"
-#include "GameCore/District/Instance.hpp"
+#include "GameCore/District/Instance.inl"
 #include "GameCore/Player/Cities.hpp"
-#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
 
 namespace GameCore::AI {
 

@@ -10,6 +10,11 @@ inline GameCore::Player::Signals & Instance::GetSignals() {
     return *m_pkPlayerSignals;
 }
 
+// Linux XP2 RVA 0x1fccde0
+inline GameCore::AI::BehaviorTree::Manager & Instance::GetBehaviorTreeManager() {
+    return *m_pkBehaviorMonitor;
+}
+
 // Linux XP2 RVA 0x1fcc8d0
 inline GameCore::AI::GrandStrategic & Instance::GetGrandStrategicAI() {
     return *m_pkGrandStrategicAI;

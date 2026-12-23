@@ -4,6 +4,14 @@
 
 namespace GameCore::Definition {
 
+// Linux XP2 RVA 0x1fe5870
+inline uint32 Unit::GetDomainHash() const {
+    return m_DomainHash;
+}
+
+// Linux XP2 RVA 0x1fe2730
+inline bool Unit::IsMustPurchase() const { return m_MustPurchase; }
+
 // Linux XP2 RVA 0x21c11a0
 inline const GameCore::Definition::Resource * Unit::GetStrategicResourceReference() const { return m_StrategicResourceReference; }
 

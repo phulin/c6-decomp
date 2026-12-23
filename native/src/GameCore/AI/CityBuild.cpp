@@ -7,7 +7,7 @@
 #include "ASL/StdLib/Sort.inl"
 #include "GameCore/Message/Functions.inl"
 #include "GameCore/Message/Signal.inl"
-#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Signals.hpp"
 #include "GameCore/Player/Units.hpp"
@@ -73,7 +73,7 @@
 #include "GameCore/Definition/Project.hpp"
 #include "GameCore/Definition/PseudoYield.hpp"
 #include "GameCore/Definition/Resource.hpp"
-#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/Unit.inl"
 #include "GameCore/Definition/Utility.hpp"
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Definition/Technology.hpp"
@@ -1600,17 +1600,16 @@ GameCore::UnitTypes CityBuild::GetBestUnitToBuild(GameCore::DomainTypes domain) 
     GameCore::FixedPoint bestOverallEfficiency(0);
     GameCore::FixedPoint bestEnemyEfficiency(0);
     for (const GameCore::AI::UnitEfficiencyInfo& unitInfo : m_cityUnitEfficiencies) {
-        if (!unitInfo.CanBuild) continue;
-        if (!m_pCity->GetBuildQueue().CanTrain(
-                unitInfo.UnitType, false, nullptr, GameCore::MilitaryFormationTypes(0), false, false))
+        if (!unitInfo.CanBuild || !m_pCity->GetBuildQueue().CanTrain(
+                unitInfo.UnitType, false, nullptr, GameCore::MilitaryFormationTypes(0), false, false) ||
+            Definitions::GetUnitDefinitions().At(static_cast<unsigned>(unitInfo.UnitType))->IsMustPurchase())
             continue;
-        const GameCore::Definition::Unit* const unitDef =
-            Definitions::GetUnitDefinitions().At(static_cast<unsigned>(unitInfo.UnitType));
-        if (unitDef->IsMustPurchase()) continue;
-        if (domain != GameCore::DomainTypes(-1) &&
-            GameCore::Definition::Utility::NameToDomainType(
-                Definitions::GetUnitDefinitions().At(static_cast<unsigned>(unitInfo.UnitType))->GetDomainHash()) != domain)
-            continue;
+        if (domain != GameCore::DomainTypes(-1)) {
+            const auto& unitDef =
+                Definitions::GetUnitDefinitions().At(static_cast<unsigned>(unitInfo.UnitType));
+            if (GameCore::Definition::Utility::NameToDomainType(unitDef->GetDomainHash()) != domain)
+                continue;
+        }
         if (!(unitInfo.EfficiencyAgainstEveryone >= bestOverallEfficiency) ||
             !(unitInfo.EfficiencyAgainstAllEnemies >= bestEnemyEfficiency))
             break;

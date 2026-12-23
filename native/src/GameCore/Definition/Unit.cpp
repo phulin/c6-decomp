@@ -19,11 +19,6 @@ bool GameCore::Definition::Unit::IsFoundCity() const {
     return m_FoundCity;
 }
 
-// Linux XP2 RVA 0x1fe5870
-uint32 GameCore::Definition::Unit::GetDomainHash() const {
-    return m_DomainHash;
-}
-
 // Linux XP2 RVA 0x1fe5a70
 uint32 GameCore::Definition::Unit::GetUnitTypeHash() const {
     return m_UnitTypeHash;
@@ -431,9 +426,6 @@ const char * Unit::GetDomain() const { return m_Domain.c_str(); }
 
 // Linux XP2 RVA 0x1fe2690
 const GameCore::Definition::Civic * Unit::GetPrereqCivicReference() const { return m_PrereqCivicReference; }
-
-// Linux XP2 RVA 0x1fe2730
-bool Unit::IsMustPurchase() const { return m_MustPurchase; }
 
 // Linux XP2 RVA 0x1fe4b00
 const char * Unit::GetUnitType() const { return m_UnitType.c_str(); }
