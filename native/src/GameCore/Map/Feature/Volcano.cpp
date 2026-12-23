@@ -113,16 +113,16 @@ void Volcano::SetErupting(const Eruption& kEruption) {
         Reporting::Event::Send(event, locationValue, activeValue, revealedStateValue);
     }
 
-    for (const int plotIndex : m_affectedPlots) {
+    for (int iPlotIndex : m_affectedPlots) {
         const Reporting::Event::Type affectedEvent(0xfc5eac6eu, 0x280f6a6fu);
-        const PlotCoord affectedLocation = map.GetPlotXY(plotIndex);
+        const PlotCoord affectedLocation = map.GetPlotXY(iPlotIndex);
         const Reporting::Value affectedLocationValue(0x8c468e3cu, affectedLocation);
         const Reporting::Value affectedActiveValue(0x15808e44u, true);
         const auto& affectedVisibility = Context::Globals::GetMap()->GetPlayerVisibility();
         const auto& affectedObserverVisibility = affectedVisibility.GetVisibility(Context::Globals::GetLocalObserver());
         const Reporting::Value affectedRevealedStateValue(
             0xf36f4928u,
-            static_cast<int>(affectedObserverVisibility.GetRevealedState(plotIndex)));
+            static_cast<int>(affectedObserverVisibility.GetRevealedState(iPlotIndex)));
         Reporting::Event::Send(affectedEvent, affectedLocationValue, affectedActiveValue, affectedRevealedStateValue);
     }
 }
@@ -147,16 +147,16 @@ void Volcano::DoTurn(int iCurrentTurn) {
         Reporting::Event::Send(event, locationValue, activeValue, revealedStateValue);
     }
 
-    for (const int plotIndex : m_affectedPlots) {
+    for (int iPlotIndex : m_affectedPlots) {
         const Reporting::Event::Type affectedEvent(0xfc5eac6eu, 0x280f6a6fu);
-        const PlotCoord affectedLocation = map.GetPlotXY(plotIndex);
+        const PlotCoord affectedLocation = map.GetPlotXY(iPlotIndex);
         const Reporting::Value affectedLocationValue(0x8c468e3cu, affectedLocation);
         const Reporting::Value affectedActiveValue(0x15808e44u, false);
         const auto& affectedVisibility = Context::Globals::GetMap()->GetPlayerVisibility();
         const auto& affectedObserverVisibility = affectedVisibility.GetVisibility(Context::Globals::GetLocalObserver());
         const Reporting::Value affectedRevealedStateValue(
             0xf36f4928u,
-            static_cast<int>(affectedObserverVisibility.GetRevealedState(plotIndex)));
+            static_cast<int>(affectedObserverVisibility.GetRevealedState(iPlotIndex)));
         Reporting::Event::Send(affectedEvent, affectedLocationValue, affectedActiveValue, affectedRevealedStateValue);
     }
 }
