@@ -622,6 +622,13 @@ def _render(record, records, problems, parents, anonymous):
             problems.append(dict(name=owner, reason="inferred initializer for " + member["name"],
                                  witness="0x2c03980, 0x2c039b0"))
             emit(member, member["decl"].removesuffix(";") + "{};")
+        elif (kind == "field" and owner == "GameCore::Player::Resources::ConvertResourceResults"
+              and member["name"] in ("iNumResourcesConverted", "xTotalPowerGenerated", "xPowerRemainder")):
+            # The implicit constructor stores zero at +0 and invokes
+            # FixedPointT(int) with zero for both power fields at +4 and +8.
+            problems.append(dict(name=owner, reason="inferred initializer for " + member["name"],
+                                 witness="0x2b74f10"))
+            emit(member, member["decl"].removesuffix(";") + "{0};")
         elif kind == "field" and owner == "GameCore::Trade::PathTransportationFeatures":
             # The implicit constructor clears all six counters with a 16-byte
             # store and an 8-byte store before either path traversal.
