@@ -1,11 +1,17 @@
 #include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustPlayerReligiousTourismEffect.hpp"
+#include "FixedPointT.inl"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Player/Cities.hpp"
 #include "GameCore/City/Culture.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
+
+namespace GameCore {
+extern PseudoYieldTypes PSEUDOYIELD_TOURISM;
+}
 
 namespace GameCore::AI {
 
@@ -20,6 +26,26 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustPlayerReligiousTourismEff
         3854, 0x33, 0) TourismData;
     data->m_enable = value;
     return data;
+}
+
+// Linux XP2 RVA 0x20c9fa0
+bool AdjustPlayerReligiousTourismEffect::Analyze(
+    GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
+    if (!baseData) return false;
+    if (!analysis.Player) return true;
+
+    int religiousTourism = 0;
+    for (const GameCore::City::Instance& city : analysis.Player->GetCities()) {
+        religiousTourism += city.GetCulture().GetReligiousTourism();
+    }
+
+    const FixedPoint income = ValueManager::NormalizePseudoYields(
+        FixedPoint{float(religiousTourism) * 0.5f}, GameCore::PSEUDOYIELD_TOURISM,
+        analysis.Player, PlayerTypes{-1});
+    const FixedPoint discounted = ValueManager::DiscountTimedIncomeStream(
+        income, FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
+    analysis.ExpectedBonusValue += discounted.AsInt();
+    return true;
 }
 
 } // namespace GameCore::AI
