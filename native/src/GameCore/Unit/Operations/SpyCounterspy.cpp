@@ -33,7 +33,7 @@
 #include "GameCore/Unit/Operations/StartData.hpp"
 #include "GameCore/Unit/Placement.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
-#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
 #include "Platform/Memory.hpp"
 #include "Types/LinearAlloc/DefaultInline.hpp"
 #include "Types/LinearAlloc/DefaultInline.inl"

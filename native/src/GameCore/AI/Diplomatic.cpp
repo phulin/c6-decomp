@@ -92,7 +92,7 @@
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Player/Signals.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
-#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
 #include "GameCore/Reporting/Value.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "GameCore/Tag/Repository.hpp"

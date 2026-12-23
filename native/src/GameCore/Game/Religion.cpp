@@ -42,7 +42,7 @@
 #include "GameCore/Player/Religion.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
-#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
 #include "GameCore/Types/Functions.hpp"
 #include "GameEffects/ProposedCombat.hpp"
 #include "GameEffects/Requirements/SimpleRequirement.hpp"

@@ -22,7 +22,7 @@
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
-#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
 #include "GameCore/Rules/Era/Functions.hpp"
 #include "GameCore/Rules/Era/Instance.hpp"
 #include "GameCore/Rules/Era/Shared/Instance.hpp"

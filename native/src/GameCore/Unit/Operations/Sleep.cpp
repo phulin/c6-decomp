@@ -6,7 +6,7 @@
 #include "GameCore/Map/UnitContainer.hpp"
 #include "GameCore/Player/UnitID.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
-#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
 #include "GameCore/Game/Archaeology.hpp"
 #include "GameCore/IndexList.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"

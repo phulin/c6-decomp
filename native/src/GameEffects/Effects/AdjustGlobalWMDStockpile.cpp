@@ -7,7 +7,7 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/WMDs.hpp"
 #include "GameCore/Reporting/Notification/Functions.hpp"
-#include "GameCore/Reporting/Notification/Type.hpp"
+#include "GameCore/Reporting/Notification/Type.inl"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"

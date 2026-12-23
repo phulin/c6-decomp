@@ -13,7 +13,7 @@
 #include "GameCore/Map/Player/Visibility/Manager.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
-#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
 #include "GameCore/Reporting/Value.hpp"
 
 namespace GameCore::Map {

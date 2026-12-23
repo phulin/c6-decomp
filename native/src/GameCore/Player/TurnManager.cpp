@@ -69,7 +69,7 @@
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Reporting/Notification/Manager.hpp"
 #include "GameCore/Reporting/Notification/Functions.hpp"
-#include "GameCore/Reporting/Notification/Type.hpp"
+#include "GameCore/Reporting/Notification/Type.inl"
 #include "GameCore/Rules/Improvements/Functions.hpp"
 #include "GameCore/Rules/Improvements/Instance.hpp"
 #include "GameCore/Rules/Placement/Functions.hpp"

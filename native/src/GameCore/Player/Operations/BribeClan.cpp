@@ -27,7 +27,7 @@
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Player/Treasury.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
-#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
 #include "GameCore/Reporting/Functions.hpp"
 #include "GameCore/Unit/Experience.hpp"
 #include "GameCore/Unit/Operations/Fortify.hpp"

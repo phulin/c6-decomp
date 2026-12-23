@@ -11,7 +11,7 @@
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Player/Processor.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
-#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
 #include "GameCore/Trade/Manager.hpp"
 #include "GameCore/Trade/Route.hpp"
 #include "GameCore/YieldMonitor/Instance.hpp"

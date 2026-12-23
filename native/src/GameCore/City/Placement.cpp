@@ -33,7 +33,7 @@
 #include "GameCore/Player/Initializer.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
-#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
 #include "GameCore/Rules/Appeal/Functions.hpp"
 #include "GameCore/Rules/Appeal/Instance.hpp"
 #include "GameCore/Rules/Cities/Functions.hpp"

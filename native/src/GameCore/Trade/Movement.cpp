@@ -43,7 +43,7 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
-#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
 #include "GameCore/Trade/Manager.hpp"
 #include "GameCore/Unit/Placement.hpp"
 #include "Platform/Functions.hpp"

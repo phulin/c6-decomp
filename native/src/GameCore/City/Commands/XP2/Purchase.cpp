@@ -40,7 +40,7 @@
 #include "Platform/Memory.hpp"
 #include "GameCore/Reporting/Functions.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
-#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
 #include "String/Basic.hpp"
 #include "String/Functions.hpp"
 #include "FixedPointT.inl"

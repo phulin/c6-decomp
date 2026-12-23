@@ -17,7 +17,7 @@
 #include "GameCore/Player/UnitID.hpp"
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
-#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
 #include "GameCore/Rules/Districts/Functions.hpp"
 #include "GameCore/Rules/Districts/Instance.hpp"
 #include "GameCore/Unit/Instance.hpp"

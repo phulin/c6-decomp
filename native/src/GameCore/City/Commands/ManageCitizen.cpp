@@ -2,7 +2,7 @@
 #include "GameCore/SharedParameters/SingleLocation.hpp"
 #include "Data/TypedVariant.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
-#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Player/CityID.hpp"

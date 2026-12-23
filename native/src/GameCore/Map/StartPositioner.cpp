@@ -18,7 +18,7 @@
 #include "GameCore/Map/Landmass/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
-#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
 #include "RecycledIDContainer.inl"
 #include "GameCore/Map/StartPositioner.hpp"
 #include "GameCore/Types/Functions.hpp"

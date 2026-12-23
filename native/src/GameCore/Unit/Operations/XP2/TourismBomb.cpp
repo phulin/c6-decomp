@@ -17,7 +17,7 @@
 #include "GameCore/Player/UnitID.hpp"
 #include "GameCore/Reporting/Functions.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
-#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
 #include "GameCore/Requirements/Results.hpp"
 #include "GameCore/Rules/Tourism.hpp"
 #include "GameCore/Unit/IInstance.hpp"

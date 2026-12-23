@@ -55,7 +55,7 @@
 #include "GameCore/Rules/Espionage/Instance.hpp"
 #include "GameCore/Rules/Espionage/Functions.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
-#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
 #include "GameCore/Message/Signal.inl"
 #include "GameCore/Types/Functions.hpp"
 #include "GameCore/Utilities/Functions.hpp"

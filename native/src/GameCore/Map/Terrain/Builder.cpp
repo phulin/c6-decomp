@@ -65,7 +65,7 @@
 #include "GameCore/Rules/Appeal/Instance.hpp"
 #include "GameCore/Rules/Appeal/Functions.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
-#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
 #include "GameCore/Map/Player/Visibility/Manager.hpp"
 #include "GameCore/Map/Plot/CityAttributes.hpp"
 #include "GameCore/Map/FeatureLayout.hpp"
