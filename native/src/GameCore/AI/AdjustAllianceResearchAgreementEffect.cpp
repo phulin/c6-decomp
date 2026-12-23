@@ -6,6 +6,8 @@
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Techs.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
 
 namespace GameCore::AI {
@@ -20,6 +22,24 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustAllianceResearchAgreement
         8811, 0x33, 0) AllianceResearchData;
     data->m_Amount = amount;
     return data;
+}
+
+// Linux XP2 RVA 0x20dc0d0
+bool AdjustAllianceResearchAgreementEffect::Analyze(
+    GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
+    const auto* data = static_cast<const AllianceResearchData*>(baseData);
+    if (!data) return false;
+    if (!analysis.Player || analysis.Opponent == static_cast<PlayerTypes>(-1)) return true;
+    const TechTypes stolenTech =
+        analysis.Player->GetTechs().FindBestTechtoStealFromPlayer(analysis.Opponent);
+    if (stolenTech == static_cast<TechTypes>(-1)) return true;
+    const FixedPoint fullTechValue = ValueManager::Value(
+        stolenTech, FixedPoint{analysis.DiscountRate},
+        analysis.StartTurn + data->m_Amount, analysis.TimeHorizon,
+        *analysis.Player, nullptr);
+    analysis.ExpectedBonusValue +=
+        (fullTechValue * FixedPoint{0.5f}).AsInt();
+    return true;
 }
 
 } // namespace GameCore::AI
