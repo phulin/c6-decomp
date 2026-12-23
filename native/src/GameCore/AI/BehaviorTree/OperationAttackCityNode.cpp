@@ -22,7 +22,8 @@
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/Plot/CityAttributes.hpp"
-#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Player/ComponentIDAccess.inl"
 #include "GameCore/Player/UnitID.hpp"
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/Unit/Instance.hpp"
@@ -89,21 +90,21 @@ void OperationAttackCityNode::Execute(NodeData & data, BehaviorTree & currentTre
 
         const int gameTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
         for (const GameCore::AI::CombatOrders & order : orders) {
-            if (!log) continue;
-            if (order.MoveIndex < 0) continue;
-            GameCore::Unit::Instance * const unit = player.GetUnits().Find(order.SourceUnit.GetID());
-            log->Message("%d, %d, %s, Operation City Attack, %s, %d:%d, Move %d:%d, Attack %d:%d",
-                gameTurn, player.GetID(), op->GetOpDef().OpName.c_str(), unit->GetDefinition()->GetUnitType(),
-                unit->GetLocation().x, unit->GetLocation().y,
-                order.MovePosition.x, order.MovePosition.y,
-                order.AttackPosition.x, order.AttackPosition.y);
+            if (order.MoveIndex >= 0 && log) {
+                GameCore::Unit::Instance * const unit = player.GetUnits().Find(order.SourceUnit.GetID());
+                log->Message("%d, %d, %s, Operation City Attack, %s, %d:%d, Move %d:%d, Attack %d:%d",
+                    gameTurn, player.GetID(), op->GetOpDef().OpName.c_str(), unit->GetDefinition()->GetUnitType(),
+                    unit->GetLocation().x, unit->GetLocation().y,
+                    order.MovePosition.x, order.MovePosition.y,
+                    order.AttackPosition.x, order.AttackPosition.y);
+            }
         }
 
         player.GetTacticalAI().ExecuteAttack(orders);
         if (op->begin() == op->end()) {
             log->Message("%d, %d, %s, Exiting OperationAttackCityNode::Execute() early because operation was completed",
                 gameTurn, player.GetID(), op->GetOpDef().OpName.c_str());
-            continue;
+            break;
         }
     }
 }

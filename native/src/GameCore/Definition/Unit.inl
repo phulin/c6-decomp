@@ -17,6 +17,11 @@ inline int32 Unit::GetCombat() const {
     return m_Combat;
 }
 
+// Linux XP2 RVA 0x1fe4c30
+inline int32 Unit::GetBombard() const {
+    return m_Bombard;
+}
+
 // Linux XP2 RVA 0x1fe52c0
 inline uint32 Unit::GetTypeHash() const {
     return m_UnitTypeHash;

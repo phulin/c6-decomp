@@ -5,7 +5,7 @@
 #include "GameCore/AI/BehaviorTree/NodeData.hpp"
 #include "GameCore/AI/Control/Manager.hpp"
 #include "GameCore/AI/Operation/Operation.hpp"
-#include "GameCore/AI/Operation/OperationTeam.hpp"
+#include "GameCore/AI/Operation/OperationTeam.inl"
 #include "GameCore/AI/Planning/Instance.hpp"
 #include "GameCore/AI/UnitProduction.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -13,10 +13,10 @@
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/UnitContainer.hpp"
 #include "GameCore/Player/ComponentID.hpp"
-#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/Unit/CManager.hpp"
-#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Instance.inl"
 #include "GameCore/Unit/Placement.hpp"
 #include "GameCore/Unit/Operations/Fortify.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
@@ -24,6 +24,7 @@
 #include "GameCore/Unit/Operations/Request.hpp"
 #include "GameCore/Unit/Operations/SwapUnits.hpp"
 #include "GameCore/UnitAITypes.hpp"
+#include <algorithm>
 
 namespace GameCore::AI::BehaviorTree {
 
@@ -59,9 +60,7 @@ void OperationGarrisonCityNode::Execute(NodeData &, BehaviorTree & currentTree, 
         if (unit->GetLocation() == target) {
             garrisonedUnit = unit;
             combatStrengthAtCity = unit->GetCombat(false);
-            const int rangedStrength = unit->GetRangedCombat();
-            const int bombardStrength = unit->GetBombardCombat() - 5;
-            rangedStrengthAtCity = rangedStrength >= bombardStrength ? rangedStrength : bombardStrength;
+            rangedStrengthAtCity = std::max(unit->GetRangedCombat(), unit->GetBombardCombat() - 5);
             continue;
         }
 
@@ -92,67 +91,58 @@ void OperationGarrisonCityNode::Execute(NodeData &, BehaviorTree & currentTree, 
     }
 
     if (!garrisonedUnit) {
-        const GameCore::Map::Instance * map = GameCore::Context::Globals::GetMap();
-        const GameCore::Map::ComponentIDFixedVector & plotUnits = map->GetUnits().GetUnits(target, 0u);
+        const GameCore::Map::ComponentIDFixedVector & plotUnits = GameCore::Context::Globals::GetMap()->GetUnits().GetUnits(target, 0u);
         for (const GameCore::Player::ComponentID & unitId : plotUnits) {
             GameCore::Unit::Instance * unit = GameCore::Unit::CManager::EditUnit(unitId);
-            if (!unit) continue;
-            if (unit->GetFormationClass() == GameCore::FormationClassTypes{0} ||
-                unit->GetFormationClass() == GameCore::FormationClassTypes{3}) {
+            if (unit && (unit->GetFormationClass() == GameCore::FormationClassTypes{0} ||
+                unit->GetFormationClass() == GameCore::FormationClassTypes{3})) {
                 garrisonedUnit = unit;
                 break;
             }
         }
     }
 
-    if (!garrisonedUnit) {
-        if (!unitToMove) return;
+    if (garrisonedUnit) {
+        garrisonedUnit->SetProcessedTurn(true);
+        if (rangedStrengthAtCity >= bestRangedStrengthThatCanGetToCity &&
+            (rangedStrengthAtCity > 0 || combatStrengthAtCity >= bestStrengthThatCanGetToCity)) {
+            unitToMove = nullptr;
+        }
+        if (!unitToMove) {
+            if (!garrisonedUnit->GetRange() && fortifyCity) {
+                GameCore::Unit::Operations::Manager::Edit().Add(
+                    garrisonedUnit, GameCore::Unit::Operations::Fortify::MakeRequest(),
+                    GameCore::Unit::Operations::USE_REQUEST);
+                garrisonedUnit->FinishMoves();
+            }
+            garrisonedUnit->SetAIType(GameCore::UnitAITypes{4});
+        } else {
+            unitToMove->SetProcessedTurn(true);
+            GameCore::PlotCoord approach;
+            unitToMove->GetAiPlanner()->CanReach(target, 1, true, 1, &approach);
+            if (approach.IsValid() && approach != unitToMove->GetLocation()) {
+                GameCore::Unit::Operations::Manager::Edit().Add(
+                    unitToMove, GameCore::Unit::Operations::MoveTo::MakeRequest(approach.x, approach.y, 0),
+                    GameCore::Unit::Operations::USE_REQUEST);
+            }
+            GameCore::Unit::Operations::Manager::Edit().Add(
+                unitToMove, GameCore::Unit::Operations::SwapUnits::MakeRequest(target.x, target.y, 0),
+                GameCore::Unit::Operations::USE_REQUEST);
+            if (unitToMove->GetLocation() == target) unitToMove->FinishMoves();
+            unitToMove->SetAIType(GameCore::UnitAITypes{4});
+            garrisonedUnit->SetAIType(GameCore::AI::UnitProduction::DefaultUnitAi(garrisonedUnit->GetType()));
+        }
+    } else if (unitToMove) {
         unitToMove->SetProcessedTurn(true);
-        const GameCore::Map::Instance * map = GameCore::Context::Globals::GetMap();
         const GameCore::Map::ComponentIDFixedVector & plotUnits =
-            map->GetUnits().GetUnits(target, unitToMove->GetLocationLayer());
+            GameCore::Context::Globals::GetMap()->GetUnits().GetUnits(target, unitToMove->GetLocationLayer());
         if (GameCore::Unit::Placement::GetFriendlyUnitsOfTypeCount(unitToMove, plotUnits, false)) return;
 
         GameCore::Unit::Operations::Manager::Edit().Add(
             unitToMove, GameCore::Unit::Operations::MoveTo::MakeRequest(target.x, target.y, 0),
             GameCore::Unit::Operations::USE_REQUEST);
         if (unitToMove->GetLocation() == target && !unitToMove->GetRangedCombat()) unitToMove->FinishMoves();
-        return;
     }
-
-    garrisonedUnit->SetProcessedTurn(true);
-    bool replaceGarrison = false;
-    if (rangedStrengthAtCity < bestRangedStrengthThatCanGetToCity) {
-        replaceGarrison = unitToMove != nullptr;
-    } else if (unitToMove && rangedStrengthAtCity <= 0 &&
-               combatStrengthAtCity < bestStrengthThatCanGetToCity) {
-        replaceGarrison = true;
-    }
-    if (replaceGarrison) {
-        unitToMove->SetProcessedTurn(true);
-        GameCore::PlotCoord approach;
-        unitToMove->GetAiPlanner()->CanReach(target, 1, true, 1, &approach);
-        if (approach.IsValid() && approach != unitToMove->GetLocation()) {
-            GameCore::Unit::Operations::Manager::Edit().Add(
-                unitToMove, GameCore::Unit::Operations::MoveTo::MakeRequest(approach.x, approach.y, 0),
-                GameCore::Unit::Operations::USE_REQUEST);
-        }
-        GameCore::Unit::Operations::Manager::Edit().Add(
-            unitToMove, GameCore::Unit::Operations::SwapUnits::MakeRequest(target.x, target.y, 0),
-            GameCore::Unit::Operations::USE_REQUEST);
-        if (unitToMove->GetLocation() == target) unitToMove->FinishMoves();
-        unitToMove->SetAIType(GameCore::UnitAITypes{4});
-        garrisonedUnit->SetAIType(GameCore::AI::UnitProduction::DefaultUnitAi(garrisonedUnit->GetType()));
-        return;
-    }
-
-    if (!garrisonedUnit->GetRange() && fortifyCity) {
-        GameCore::Unit::Operations::Manager::Edit().Add(
-            garrisonedUnit, GameCore::Unit::Operations::Fortify::MakeRequest(),
-            GameCore::Unit::Operations::USE_REQUEST);
-        garrisonedUnit->FinishMoves();
-    }
-    garrisonedUnit->SetAIType(GameCore::UnitAITypes{4});
 }
 
 } // namespace GameCore::AI::BehaviorTree
