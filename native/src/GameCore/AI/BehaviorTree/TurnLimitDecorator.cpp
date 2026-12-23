@@ -25,9 +25,10 @@ unsigned int TurnLimitDecorator::ParentUpdate(ACTION_STATE & currentState,
                                                NodeData & data,
                                                DecisionState & decision) {
     const int currentTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+    const bool isMinimumTurns = data.TurnLimit.TurnLimitIsMinimum.Get() &&
+                                *data.TurnLimit.TurnLimitIsMinimum.Get();
 
-    if (data.TurnLimit.TurnLimitIsMinimum.Get() &&
-        *data.TurnLimit.TurnLimitIsMinimum.Get()) {
+    if (isMinimumTurns) {
         const int startTurn = data.TurnLimit.NumTurns;
         const int * turnLimit = data.TurnLimit.TurnLimit.Get();
         if (childState != ACTION_STATE::BT_FAILURE &&
@@ -40,8 +41,8 @@ unsigned int TurnLimitDecorator::ParentUpdate(ACTION_STATE & currentState,
     }
 
     if (childState == ACTION_STATE::BT_RUNNING) {
-        const int elapsed = currentTurn - data.TurnLimit.NumTurns;
-        if (elapsed >= GameCore::Rules::Economic::Get().AdjustForGameSpeed(
+        const int numTurnsRunning = currentTurn - data.TurnLimit.NumTurns;
+        if (numTurnsRunning >= GameCore::Rules::Economic::Get().AdjustForGameSpeed(
                 *data.TurnLimit.TurnLimit.Get())) {
             if (data.TurnLimit.FailAtLimit.Get()) {
                 currentState = *data.TurnLimit.FailAtLimit.Get()
