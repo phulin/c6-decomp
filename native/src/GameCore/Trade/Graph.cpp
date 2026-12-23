@@ -1,3 +1,4 @@
+#include "Platform/JobSet.inl"
 #include "GameCore/Player/ComponentID.inl"
 #include "FAutoArchiveClassContainer.inl"
 #include "FAutoVariableConstructor.inl"
@@ -78,8 +79,7 @@ Graph::Graph()
       m_kDestinationMap(51, eastl::hash<Vertex>(), eastl::equal_to<Vertex>(), eastl::allocator("EASTL hash_map")),
       m_kJobs(),
       m_kJobList(0) {
-    Player::ComponentID componentID(PlayerTypes(-1), 0, Player::ComponentID::GAME_TRADEGRAPH);
-    m_syncArchive.SetID(componentID.GetBits());
+    m_syncArchive.SetID(Player::ComponentID(PlayerTypes(-1), 0, Player::ComponentID::GAME_TRADEGRAPH).GetBits());
     m_syncArchive.SetDebugFullPayloadDeltaUnion(true);
 }
 
@@ -706,17 +706,20 @@ void Graph::RemoveRoutesByPlayerPair(PlayerTypes fromPlayer, PlayerTypes toPlaye
 // Linux XP2 RVA 0x2bf9f00
 void Graph::RemoveRoutesByCity(Player::CityID city, CityRouteInfoArray & removedRoutes) {
     for (auto* edge : m_kEdgeMap) {
-        const auto& from = edge->m_kFromVertex.get();
-        const auto& to = edge->m_kToVertex.get();
-        if (!edge->m_bHasActiveRoute.get() || from.m_eType != Vertex::VertexTypes::VERTEX_CITY ||
-            to.m_eType != Vertex::VertexTypes::VERTEX_CITY) continue;
-        if (!(from.AsCityID() == city || to.AsCityID() == city)) continue;
-        CityRouteInfo removed;
-        removed.m_kRoute = edge->m_kMostRecentRoute.get();
-        removed.m_kOriginCity = from.AsCityID();
-        removed.m_kDestinationCity = to.AsCityID();
-        removedRoutes.push_back(removed);
-        edge->RemoveCurrentRoute();
+        if (edge->m_bHasActiveRoute.get()) {
+            const auto& from = edge->m_kFromVertex.get();
+            const auto& to = edge->m_kToVertex.get();
+            if (from.m_eType == Vertex::VertexTypes::VERTEX_CITY &&
+                to.m_eType == Vertex::VertexTypes::VERTEX_CITY &&
+                (from.AsCityID() == city || to.AsCityID() == city)) {
+                CityRouteInfo removed;
+                removed.m_kRoute = edge->m_kMostRecentRoute.get();
+                removed.m_kOriginCity = from.AsCityID();
+                removed.m_kDestinationCity = to.AsCityID();
+                removedRoutes.push_back(removed);
+                edge->RemoveCurrentRoute();
+            }
+        }
     }
 }
 
