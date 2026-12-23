@@ -5,6 +5,8 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Map/Instance.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/EffectParameters.hpp"
@@ -34,6 +36,43 @@ bool DiplomacyAgendaAngevinEmpire::DiplomacySimpleEffect_Initialize(const GameEf
     m_LowPopulationThreshold = args.GetNumericValue("LowPopulationThreshold", 70).AsInt() * 0.01f;
     m_TopRankingDiploMod = args.GetNumericValue("TopRankingDiploMod", 8).AsInt();
     m_BottomRankingDiploMod = args.GetNumericValue("BottomRankingDiploMod", -8).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23d9fc0
+bool DiplomacyAgendaAngevinEmpire::Apply(const GameEffects::PlayerReference & object, int modifierId) {
+    int diploAdjustment = 0;
+    if (object->IsMajor() && GetOwner()->GetCities().GetCount()) {
+        const int iRange = GameCore::Context::Globals::GetParameters()->DIPLOMACY_ADJACENT_EMPIRE_RANGE();
+        const int iNumCitiesNearUs =
+            GameCore::Context::Globals::GetParameters()->DIPLOMACY_ADJACENT_EMPIRE_CITIES_REQUIRED();
+        const int iOurAveragePop =
+            GetOwner()->GetStats().GetPopulation() / GetOwner()->GetCities().GetCount();
+
+        int iNumCitiesNearOpponent = 0;
+        int iTotalNearbyPopulation = 0;
+        for (const GameCore::City::Instance & kEnemyCity : object->GetCities()) {
+            int iNumNearbyCitiesFound = 0;
+            for (const GameCore::City::Instance & kCity : GetOwner()->GetCities()) {
+                const int iDistance = GameCore::Context::Globals::GetMap()->GetPlotDistance(
+                    kCity.GetLocation(), kEnemyCity.GetLocation());
+                if (iDistance <= iRange) ++iNumNearbyCitiesFound;
+            }
+            if (iNumNearbyCitiesFound >= iNumCitiesNearUs) {
+                ++iNumCitiesNearOpponent;
+                iTotalNearbyPopulation += kEnemyCity.GetPopulation();
+            }
+        }
+
+        if (iNumCitiesNearOpponent > 0) {
+            const int iTheirNearbyAveragePop = iTotalNearbyPopulation / iNumCitiesNearOpponent;
+            const float fRatio = float(iTheirNearbyAveragePop) / float(iOurAveragePop);
+            if (fRatio > m_HighPopulationThreshold) diploAdjustment = m_TopRankingDiploMod;
+            else if (fRatio < m_LowPopulationThreshold) diploAdjustment = m_BottomRankingDiploMod;
+        }
+    }
+    SetModifierValue(diploAdjustment);
+    DiplomacySimpleEffect::Apply(object, modifierId);
     return true;
 }
 
