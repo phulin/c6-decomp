@@ -26,9 +26,6 @@
 
 namespace GameCore::Game::Climate {
 
-// Linux XP2 RVA 0x2730d20
-OneOffModel::OneOffModel() = default;
-
 // Linux XP2 RVA 0x2cb74f0
 const GameCore::Game::Climate::OneOff * OneOffModel::GetOneOffByID(const GameCore::OneOffID kID) const {
     return ClimateData::GetOneOffByID(kID);

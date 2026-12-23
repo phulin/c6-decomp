@@ -100,10 +100,3 @@ int DroughtModel::GetPreviousDroughtDistanceFromPlot(int iPlotIndex) const {
 }
 
 } // namespace GameCore::Game::Climate
-
-namespace GameCore::Game::Climate {
-
-// Linux XP2 RVA 0x2730d10
-DroughtModel::DroughtModel() = default;
-
-} // namespace GameCore::Game::Climate

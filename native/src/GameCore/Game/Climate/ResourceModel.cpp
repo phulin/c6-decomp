@@ -25,9 +25,6 @@
 
 namespace GameCore::Game::Climate {
 
-// Linux XP2 RVA 0x2730cf0
-ResourceModel::ResourceModel() = default;
-
 // Linux XP2 RVA 0x2c87c30
 int ResourceModel::GetPlayerResourceConsumption(GameCore::PlayerTypes ePlayer, GameCore::ResourceTypes eResource, bool bLastTurn) const {
     return ClimateData::GetPlayerResourceConsumption(ePlayer, eResource, bLastTurn);
