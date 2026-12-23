@@ -84,6 +84,11 @@ class RenderTest(unittest.TestCase):
         self.assertIn("friend class Manager;",
                       self.draw(record("GameCore::AI::BehaviorTree::BehaviorTree")))
 
+    def test_exploration_map_default_entry_has_zero_cells(self):
+        ctor = member("method", "ExplorationInfo", "ExplorationInfo(uint cells);", rva=0x21ac7e0)
+        self.assertIn("ExplorationInfo(uint cells = 0);",
+                      self.draw(record("GameCore::AI::ExplorationInfo", ctor, kind="struct")))
+
     def test_control_handle_can_manage_contract_references(self):
         self.assertIn("friend class Handle;", self.draw(record("GameCore::AI::Control::Contract")))
         self.assertIn("friend class MoveList;", self.draw(record("GameCore::AI::Move")))
