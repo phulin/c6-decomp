@@ -224,14 +224,11 @@ bool MapAnalysis::onSegment(const GameCore::PlotCoord& a,
     const int projected = a.y + a.x * 2;
     const int projectedX = x.x * 2 + x.y;
     const int projectedY = y.x * 2 + y.y;
-    const int maxProjected = std::max(projectedX, projectedY);
-    if (projected > maxProjected) return false;
-    const int minProjected = std::min(projectedX, projectedY);
-    if (projected < minProjected) return false;
-    const int maxY = std::max(x.y, y.y);
-    if (a.y > maxY) return false;
-    const int minY = std::min(x.y, y.y);
-    return a.y >= minY;
+    if (projected <= (projectedX > projectedY ? projectedX : projectedY) &&
+        projected >= (projectedX < projectedY ? projectedX : projectedY) &&
+        a.y <= (x.y > y.y ? x.y : y.y) &&
+        a.y >= (x.y < y.y ? x.y : y.y)) return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2cf1890
