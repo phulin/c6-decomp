@@ -1,4 +1,5 @@
 #include <climits>
+#include <EASTL/algorithm.h>
 #include "GameCore/Interfaces/ILoggingManager1.hpp"
 #include "String/BasicT.inl"
 #include "String/Basic.hpp"
@@ -230,11 +231,12 @@ bool GreatPeople::RemoveAndReplacePerson(TimelineEntry & kPersonEntry) {
         false, GameCore::PlayerTypes::NO_PLAYER);
     if (kReplacement.IsValid())
         m_vPresentTimeline.edit()[static_cast<uint>(kOldEntry.m_eClass)] = kReplacement;
-    auto & vRejections = m_vRejectionList.edit();
-    auto out = vRejections.begin();
-    for (auto it = vRejections.begin(); it != vRejections.end(); ++it) {
-        if (it->m_eIndividual != kOldEntry.m_eIndividual) *out++ = *it;
-    }
+    // XP2 compacts the rejections without erasing the tail.
+    eastl::remove_if(m_vRejectionList.edit().begin(), m_vRejectionList.edit().end(),
+        // Linux XP2 RVA 0x29d3580
+        [individual = kOldEntry.m_eIndividual](RejectionEntry& entry) {
+            return individual == entry.m_eIndividual;
+        });
     return true;
 }
 

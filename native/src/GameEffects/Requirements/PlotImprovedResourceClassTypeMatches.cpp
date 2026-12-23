@@ -99,7 +99,8 @@ bool PlotImprovedResourceClassTypeMatches::PlotRequirement_OnInitialize(
     m_ImprovementDestroyedEventHandle = signals.OnImprovementDestroyed.Subscribe(onImprovementDestroyed);
 
     auto onImprovementChanged =
-        [this](const GameCore::Map::Plot::Instance* plot, GameCore::ImprovementTypes improvement) {
+        // Linux XP2 RVA 0x2642360
+        [this](GameCore::Map::Plot::Instance* plot, GameCore::ImprovementTypes improvement) {
             OnImprovementConstructedOrDestroyed(plot, improvement);
         };
     m_ImprovementPillagedEventHandle = signals.OnImprovementPillaged.Subscribe(onImprovementChanged);
