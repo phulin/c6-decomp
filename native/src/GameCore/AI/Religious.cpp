@@ -7,6 +7,7 @@
 #include "FAutoArchiveClassContainer.inl"
 #include "FixedPointT.inl"
 #include "Types/Vector.inl"
+#include "Types/VectorSize.inl"
 #include "GameCore/AI/Control/Handle.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/GENERALIZEDASSIGNMENT_ALGORITHM/Functions.hpp"
@@ -75,6 +76,7 @@
 #include "GameCore/Unit/Upgrade/Manager.hpp"
 #include "GameEffects/ProposedCombat.hpp"
 #include "GameEffects/Requirements/SimpleRequirement.hpp"
+#include <cmath>
 
 namespace GameCore {
 extern YieldTypes YIELD_FAITH;
@@ -355,18 +357,25 @@ void Religious::CalculateMissionaryMoves() {
     // Linux XP2 RVA 0x2176440
     auto profit = [&religiousUnits, &conversionInfo, player, map](
         unsigned unitIdx, unsigned cityIdx, int oldCity) -> unsigned {
-        const Unit::Instance* unit = religiousUnits[unitIdx];
+        const Unit::Instance* const& unit = religiousUnits[unitIdx];
         const auto& city = conversionInfo[cityIdx];
-        if (!city.ReachableLocation.IsValid()) return 0;
-        if (unit->GetReligion().IsNoForeignSpread() && city.CityId.GetPlayer() != player) return 0;
-        if (unit->GetActionCharges() > 0) {
+        if (city.ReachableLocation.IsValid() &&
+            !(unit->GetReligion().IsNoForeignSpread() && city.CityId.GetPlayer() != player)) {
+            if (unit->GetActionCharges() > 0) {
+                if (city.CityId.GetOwner() == player) return 0;
+                return static_cast<unsigned>(city.ConversionScore.AsInt() -
+                    map->GetPlotDistance(unit->GetLocation(), city.ReachableLocation));
+            }
+        } else {
+            if (unit->GetActionCharges() <= 0) return 0;
             if (city.CityId.GetOwner() == player) return 0;
-            const int distance = map->GetPlotDistance(unit->GetLocation(), city.ReachableLocation);
-            return static_cast<unsigned>(city.ConversionScore.AsInt() - distance);
+            return static_cast<unsigned>(city.ConversionScore.AsInt() -
+                map->GetPlotDistance(unit->GetLocation(), city.ReachableLocation));
         }
         GameCore::FixedPoint score = city.ConversionScore;
+        const GameCore::FixedPoint& committedScore = city.CommittedConversionScore;
         const int strength = unit->GetReligion().GetReligiousStrength();
-        if (city.CommittedConversionScore + GameCore::FixedPoint{strength} >=
+        if (committedScore + GameCore::FixedPoint{strength} >=
             city.StrengthNeededForMajority) {
             score *= GameCore::FixedPoint{3};
         }
@@ -376,7 +385,7 @@ void Religious::CalculateMissionaryMoves() {
         }
         const int distance = map->GetPlotDistance(unit->GetLocation(), city.ReachableLocation);
         score -= GameCore::FixedPoint{distance};
-        score -= GameCore::FixedPoint{(distance / 15) * 5};
+        score -= GameCore::FixedPoint{static_cast<int>(std::floor(distance / 15)) * 5};
         return static_cast<unsigned>(score.AsInt());
     };
 
@@ -387,18 +396,26 @@ void Religious::CalculateMissionaryMoves() {
 
     // Linux XP2 RVA 0x2176850
     auto cityCapacity = [&conversionInfo](unsigned cityIdx) -> unsigned {
+        int capacity = 100;
         const int needed = conversionInfo[cityIdx].StrengthNeededForMajority.AsInt();
-        const int capacity = needed <= 50 ? 100 : needed * 2;
+        if (needed > 50) capacity = needed * 2;
         return static_cast<unsigned>(capacity < 501 ? capacity : 500);
     };
 
     // Linux XP2 RVA 0x2176970
     auto assign = [&religiousUnits, &conversionInfo](unsigned unitIdx, int newCity,
                                                     int oldCity, int) -> int {
-        const GameCore::FixedPoint strength{
-            religiousUnits[unitIdx]->GetReligion().GetReligiousStrength()};
-        if (oldCity >= 0) conversionInfo[static_cast<unsigned>(oldCity)].CommittedConversionScore -= strength;
-        conversionInfo[static_cast<unsigned>(newCity)].CommittedConversionScore += strength;
+        const Unit::Instance* const& unit = religiousUnits[unitIdx];
+        if (oldCity >= 0) {
+            CityReligionAnalysis& cityInfo =
+                conversionInfo[static_cast<unsigned>(oldCity)];
+            const GameCore::FixedPoint strength{
+                unit->GetReligion().GetReligiousStrength()};
+            cityInfo.CommittedConversionScore -= strength;
+        }
+        CityReligionAnalysis& cityInfo = conversionInfo[static_cast<unsigned>(newCity)];
+        const GameCore::FixedPoint strength{unit->GetReligion().GetReligiousStrength()};
+        cityInfo.CommittedConversionScore += strength;
         return -1;
     };
 
@@ -419,8 +436,8 @@ void Religious::CalculateMissionaryMoves() {
                 return runningProfit > rhs.runningProfit;
             }
         };
-        ::Types::Vector<MissionaryAssignment, ::Types::LinearAlloc::Default<1, 0>> items;
-        items.resize(religiousUnits.size());
+        ::Types::Vector<MissionaryAssignment, ::Types::LinearAlloc::Default<1, 0>> items(
+            religiousUnits.size());
         for (std::size_t i = 0; i < religiousUnits.size(); ++i) {
             items[i].unitId = religiousUnits[i]->GetID();
             items[i].runningWeight = weights[static_cast<unsigned>(i)];
@@ -432,14 +449,16 @@ void Religious::CalculateMissionaryMoves() {
         };
         auto chosenEnd = BOUNDEDKNAPSACK_ALGORITHM::bounded_knapsack(
             items.begin(), items.end(), capacity, cmpGreater, getWeight);
-        IntVector result(weights.size(), 0);
+        IntVector result;
+        result.assign(static_cast<unsigned>(weights.size()), 0);
         int rank = 1;
         for (auto it = items.begin(); it != chosenEnd; ++it) {
             auto found = std::find_if(religiousUnits.begin(), religiousUnits.end(),
-                [id = it->unitId](const Unit::Instance* unit) { return unit->GetID() == id; });
-            if (found != religiousUnits.end()) {
-                result[static_cast<unsigned>(found - religiousUnits.begin())] = rank++;
-            }
+                [&id = it->unitId](const Unit::Instance* unit) { return unit->GetID() == id; });
+            int index = static_cast<int>(found - religiousUnits.begin());
+            const int nextRank = rank + 1;
+            result[static_cast<unsigned>(index)] = rank;
+            rank = nextRank;
         }
         return result;
     };
