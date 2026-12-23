@@ -277,6 +277,29 @@ the city before computing the cost, then returns true if the cost is
 within the balance. Check the other callers in the same matcher run.
 Retain the original call order and the lifetimes of temporary objects.
 
+### Comparing short guard sequences
+
+Check the arguments of each call before adjusting branch order. In
+`RevealAllPlots` at `0x2bc5170`, both versions were 152 bytes. XP2 pushed
+the component ID address, 1, -1 and 0. Reading those arguments in reverse
+order gives `bAlwaysSeeHidden = false`, `iSourceCenter = -1` and
+`iSightRange = 1`. The previous version forced hidden visibility and
+passed a range of zero.
+
+If the arguments and jump targets agree, use DWARF source lines to group
+related guards. In `OnForeignUnitMovedNearCamp` at `0x2639ab0`, giving
+`IsActive()` its own early return ahead of the pointer checks restored
+XP2's test order. In `IsValidToStartQuest` at `0x2c95230`, the quest type,
+invalid players and equal players each have their own early return.
+
+For a short sequence of independent checks, compile several plausible
+groupings in one scratch translation unit. Keep all calls and potentially
+unsafe accesses in their original order. Give each candidate a separate
+name in a local copy of the generated declaration. Leave the shared
+headers unchanged. Compare the instruction sequences to select the
+simplest candidate, then verify it under the original method name in the
+real file. Only the regular matcher can confirm its relocations.
+
 ### Diagnosing register swaps
 
 If the calls, comparisons and loop instructions agree but registers differ,
