@@ -9,6 +9,7 @@
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/CityPlots.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Player/UnitID.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
