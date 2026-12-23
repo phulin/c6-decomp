@@ -1,11 +1,21 @@
 #include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustDiplomaticBuildingFavorPerTurnEffect.hpp"
 #include "FixedPointT.inl"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Buildings.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Building.inl"
 #include "GameCore/Definition/DefinitionCollection.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
+
+namespace GameCore {
+extern PseudoYieldTypes PSEUDOYIELD_DIPLOMATIC_FAVOR;
+}
 
 namespace GameCore::AI {
 
@@ -22,6 +32,25 @@ GameEffectAnalysis::AnalysisData* AdjustDiplomaticBuildingFavorPerTurnEffect::In
     data->m_amount = amount;
     data->m_building = BuildingTypes{int(building)};
     return data;
+}
+
+// Linux XP2 RVA 0x20c72e0
+bool AdjustDiplomaticBuildingFavorPerTurnEffect::Analyze(
+    GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
+    const auto* data = static_cast<const BuildingFavorPerTurnData*>(baseData);
+    if (!data) return false;
+    if (!analysis.Player) return true;
+    for (const auto& city : analysis.Player->GetCities()) {
+        if (data->m_building == BuildingTypes{-1} || !city.GetBuildings().HasBuilding(data->m_building)) continue;
+        const auto income = ValueManager::NormalizePseudoYields(
+            FixedPoint{data->m_amount}, GameCore::PSEUDOYIELD_DIPLOMATIC_FAVOR, analysis.Player, PlayerTypes{-1});
+        const auto value = ValueManager::DiscountIncomeStream(
+                               income, FixedPoint{analysis.DiscountRate}, analysis.TimeHorizon) -
+                           ValueManager::DiscountIncomeStream(
+                               income, FixedPoint{analysis.DiscountRate}, analysis.StartTurn);
+        analysis.ExpectedBonusValue += value.AsInt();
+    }
+    return true;
 }
 
 } // namespace GameCore::AI
