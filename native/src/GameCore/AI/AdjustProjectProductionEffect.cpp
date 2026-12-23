@@ -40,22 +40,20 @@ GameEffectAnalysis::AnalysisData* AdjustProjectProductionEffect::InitializeData(
 bool AdjustProjectProductionEffect::Analyze(
     GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
     if (!baseData || !analysis.Player) return false;
-    const auto& data = *static_cast<const ProjectProductionData*>(baseData);
-    auto project = data.m_project;
-    if (project == ProjectTypes{-1}) project = analysis.Project;
+    const auto* data = static_cast<const ProjectProductionData*>(baseData);
+    auto project = data->m_project != ProjectTypes{-1} ? data->m_project : analysis.Project;
     if (project == ProjectTypes{-1}) return true;
 
-    if (data.m_amount > FixedPoint{0}) {
+    if (data->m_amount > FixedPoint{0}) {
         FixedPoint bestCityProduction{0};
         if (analysis.City && analysis.City->GetBuildQueue().CanAdvance(project, true, nullptr, false)) {
             if (analysis.City->GetYield(YIELD_PRODUCTION) > bestCityProduction)
                 bestCityProduction = analysis.City->GetYield(YIELD_PRODUCTION);
         }
-        const auto value = ValueManager::DiscountTimedIncomeStream(
+        analysis.ExpectedBonusValue += ValueManager::DiscountTimedIncomeStream(
             ValueManager::NormalizeYields(
-                bestCityProduction * data.m_amount, YIELD_PRODUCTION, analysis.Player),
-            FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
-        analysis.ExpectedBonusValue += value.AsInt();
+                bestCityProduction * data->m_amount, YIELD_PRODUCTION, analysis.Player),
+            FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon).AsInt();
     } else {
         FixedPoint bestCityProduction{0};
         int numCities = analysis.Player->GetCities().GetCount();
@@ -67,14 +65,11 @@ bool AdjustProjectProductionEffect::Analyze(
                     bestCityProduction = city.GetYield(YIELD_PRODUCTION);
             }
         }
-        if (!numCities) numCities = 1;
-        bestCityProduction /= FixedPoint{numCities};
-        const auto negativeBestCityProduction = -bestCityProduction;
-        const auto value = ValueManager::DiscountTimedIncomeStream(
+        bestCityProduction /= FixedPoint{numCities == 0 ? 1 : numCities};
+        analysis.ExpectedBonusValue += ValueManager::DiscountTimedIncomeStream(
             ValueManager::NormalizeYields(
-                negativeBestCityProduction * data.m_amount, YIELD_PRODUCTION, analysis.Player),
-            FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
-        analysis.ExpectedBonusValue += value.AsInt();
+                -bestCityProduction * data->m_amount, YIELD_PRODUCTION, analysis.Player),
+            FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon).AsInt();
     }
     return true;
 }

@@ -52,11 +52,11 @@ bool AdjustBlockUnitEntryEffect::Analyze(
 
     if (!analysis.Player->IsMajor()) return true;
 
+    int iScore = 0;
+    int iDominant = 0;
     const int iStaycationers = analysis.Player->GetCulture().GetStaycationers();
     const PlayerTypes ePlayerId = analysis.Player->GetID();
     const TeamTypes ePlayerTeam = analysis.Player->GetTeam();
-    int iScore = 0;
-    int iDominant = 0;
     for (const auto& majorCiv : Player::Manager::GetInstance().GetAliveMajors()) {
         const PlayerTypes eLoopPlayerId = majorCiv->GetID();
         const TeamTypes eLoopPlayerTeam = majorCiv->GetTeam();
@@ -65,7 +65,7 @@ bool AdjustBlockUnitEntryEffect::Analyze(
             int iTourists = majorCiv->GetCulture().GetTouristsTo();
             int iRockBands = majorCiv->GetStats().GetNumUnitsOfType(
                 data->m_unit, MilitaryFormationTypes(0), false, false);
-            if (iTourists + 1000 > iStaycationers && iTourists <= iStaycationers && iRockBands > 0) {
+            if (iTourists <= iStaycationers && iRockBands > 0 && iTourists + 1000 > iStaycationers) {
                 FixedPoint xRatio =
                     (FixedPoint{1000} + FixedPoint{iTourists} - FixedPoint{iStaycationers}) /
                     FixedPoint{100};
@@ -80,20 +80,19 @@ bool AdjustBlockUnitEntryEffect::Analyze(
                 }
             }
         }
-        iDominant = std::max(iDominant, iDominantLoop);
+        if (iDominantLoop > iDominant) iDominant = iDominantLoop;
     }
 
     if (iScore > 0) {
-        FixedPoint xAliveMajors{Player::Manager::GetInstance().GetAliveMajorsCount()};
-        FixedPoint baseValue = xAliveMajors - FixedPoint{1};
-        if (baseValue > FixedPoint{0}) {
-            const int percent =
-                (FixedPoint{iDominant} * FixedPoint{100} / baseValue).Floor();
-            const FixedPoint weight = ValueManager::NormalizePseudoYields(
+        FixedPoint xAliveMajors = FixedPoint{Player::Manager::GetInstance().GetAliveMajorsCount()} - FixedPoint{1};
+        if (xAliveMajors > FixedPoint{0}) {
+            iScore *=
+                (FixedPoint{iDominant} * FixedPoint{100} / xAliveMajors).Floor();
+            auto baseValue = ValueManager::NormalizePseudoYields(
                 FixedPoint{1}, GameCore::PSEUDOYIELD_TOURISM, analysis.Player,
                 static_cast<PlayerTypes>(-1));
             analysis.ExpectedBonusValue +=
-                (weight * FixedPoint{iScore * percent}).AsInt();
+                (baseValue * FixedPoint{iScore}).AsInt();
         }
     }
     return true;
