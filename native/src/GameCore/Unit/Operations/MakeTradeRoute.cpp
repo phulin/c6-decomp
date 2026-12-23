@@ -88,11 +88,6 @@ SharedParameters::InstanceRef MakeTradeRoute::MakeParameters() const {
         308, 51, 0) ClassParameters());
 }
 
-// Linux XP2 RVA 0x2da1090
-inline ResourceTypes MakeTradeRoute::ClassParameters::GetResource() const {
-    return eResource;
-}
-
 // Linux XP2 RVA 0x2da10c0
 void MakeTradeRoute::ClassParameters::SetResource(ResourceTypes eRes) {
     eResource = eRes;
