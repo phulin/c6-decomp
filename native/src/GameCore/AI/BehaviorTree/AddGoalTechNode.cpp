@@ -1,3 +1,4 @@
+#include "GameCore/Player/Instance.inl"
 #include "GameCore/AI/BehaviorTree/SharedData.inl"
 #include "Types/Vector.inl"
 #include "ASL/StdLib/Sort.inl"
