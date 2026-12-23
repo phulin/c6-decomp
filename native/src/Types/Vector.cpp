@@ -1,0 +1,58 @@
+#include "FixedPointT.inl"
+#include "Types/Vector.inl"
+#include "GameCore/AI/CityReligionAnalysis.hpp"
+#include "GameCore/AI/CitySettleSiteEvaluation.hpp"
+#include "GameCore/AI/EspionageCityAnalysis.hpp"
+#include "GameCore/AI/RockBandAnalysis.hpp"
+#include "GameCore/AI/SettleScoreInformation.hpp"
+#include "GameCore/AI/Trade/CityTradeConnection.hpp"
+#include "GameCore/Cache/AI/CityBuild.hpp"
+#include "GameCore/Cache/Unit/MovementNode.hpp"
+#include "GameCore/Map/Region/ContinentMarking.hpp"
+#include "GameCore/Player/Operations/Request.hpp"
+#include "GameCore/Unit/MovementNode.hpp"
+
+namespace Types {
+
+// Linux XP2 RVA 0x1ff1ef0
+template void Vector<GameCore::AI::Trade::CityTradeConnection, LinearAlloc::Default<1, 0>>::push_back(
+    const GameCore::AI::Trade::CityTradeConnection*, unsigned);
+
+// Linux XP2 RVA 0x203dab0
+template void Vector<GameCore::AI::RockBandAnalysis, LinearAlloc::Default<1, 0>>::push_back(
+    const GameCore::AI::RockBandAnalysis*, unsigned);
+
+// Linux XP2 RVA 0x203df10
+template void Vector<GameCore::Player::Operations::Request, LinearAlloc::Default<1, 0>>::push_back(
+    const GameCore::Player::Operations::Request*, unsigned);
+
+// Linux XP2 RVA 0x20b6470
+template Vector<GameCore::AI::EspionageCityAnalysis, LinearAlloc::Default<1, 0>>&
+Vector<GameCore::AI::EspionageCityAnalysis, LinearAlloc::Default<1, 0>>::operator=(Vector&&);
+
+// Linux XP2 RVA 0x2706840
+template void Vector<GameCore::AI::SettleScoreInformation, LinearAlloc::Default<1, 0>>::push_back(
+    const GameCore::AI::SettleScoreInformation*, unsigned);
+
+// Linux XP2 RVA 0x21344a0
+template void Vector<GameCore::AI::CitySettleSiteEvaluation, LinearAlloc::Default<1, 0>>::push_back(
+    const GameCore::AI::CitySettleSiteEvaluation*, unsigned);
+
+// Linux XP2 RVA 0x217ad00
+template void Vector<GameCore::AI::CityReligionAnalysis, LinearAlloc::Default<1, 0>>::push_back(
+    const GameCore::AI::CityReligionAnalysis*, unsigned);
+
+// Linux XP2 RVA 0x26b0e00
+template void Vector<GameCore::Unit::MovementNode, LinearAlloc::Default<1, 0>>::resize(size_t);
+
+// Linux XP2 RVA 0x2807a50
+template void Vector<GameCore::Cache::Unit::MovementNode, LinearAlloc::Default<1, 0>>::resize(size_t);
+
+// Linux XP2 RVA 0x2d08e30
+template unsigned Vector<GameCore::Map::Region::ContinentMarking, LinearAlloc::Default<1, 0>>::push_back();
+
+// Linux XP2 RVA 0x27c8370
+template void Vector<GameCore::Cache::AI::CityBuild::Values, LinearAlloc::Default<1, 0>>::push_back(
+    const GameCore::Cache::AI::CityBuild::Values*, unsigned);
+
+} // namespace Types
