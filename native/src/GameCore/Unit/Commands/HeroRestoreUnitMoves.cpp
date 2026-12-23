@@ -145,7 +145,6 @@ void HeroRestoreUnitMoves::Start(GameCore::Unit::Instance* pkUnit, const Command
     if (!pkUnit) return;
 
     const auto owner = pkUnit->GetOwner();
-    if (!kCommand.pkParameters) return;
     const auto location = GetParameters(kCommand.pkParameters)->AsLocation();
     if (!location.IsValid()) return;
 
@@ -153,12 +152,10 @@ void HeroRestoreUnitMoves::Start(GameCore::Unit::Instance* pkUnit, const Command
     if (!map) return;
 
     const auto& units = map->GetUnits().GetUnits(location);
-    auto unitID = units.begin();
-    const auto end = units.end();
-    for (; unitID != end; ++unitID) {
-        if (unitID->GetOwner() != owner) continue;
+    for (const auto& unitID : units) {
+        if (unitID.GetOwner() != owner) continue;
 
-        auto* unit = GameCore::Unit::CManager::EditUnit(*unitID);
+        auto* unit = GameCore::Unit::CManager::EditUnit(unitID);
         if (!unit) continue;
 
         GameCore::Unit::Manager::Edit().RestoreAttacksRemaining(unit);

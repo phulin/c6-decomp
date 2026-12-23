@@ -55,44 +55,45 @@ bool HeroGrantRandomTechBoost::CanStart(const GameCore::Unit::Instance* pkUnit, 
 
     eastl::vector<Localization::String> errors;
     const auto* map = GameCore::Context::Globals::GetMap();
-    if (!map) return false;
     bool canStart = false;
-    for (int direction = 0; direction < 6; ++direction) {
-        const auto* plot = map->GetAdjacentPlot(location, static_cast<GameCore::DirectionTypes>(direction));
-        if (!plot) continue;
+    if (map) {
+        for (int direction = 0; direction < 6; ++direction) {
+            const auto* plot = map->GetAdjacentPlot(location, static_cast<GameCore::DirectionTypes>(direction));
+            if (!plot) continue;
 
-        const auto result = AnalyzePlotTarget(pkUnit, *plot);
-        if (result == HeroBaseHandler::VALID_CITY || result == HeroBaseHandler::VALID_IMPROVEMENT) {
-            canStart = true;
-            break;
-        }
-        if (result == HeroBaseHandler::INVALID_CITY_COMMAND_USED) {
-            const auto owningCity = plot->GetCityAttributes().GetOwningCity();
-            const auto* city = City::CManager::GetCity(owningCity);
-            Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_USED_CITY");
-            error << city->GetName();
-            errors.push_back(error);
-        } else if (result == HeroBaseHandler::INVALID_IMPROVEMENT_COMMAND_USED) {
-            const auto* improvement = Definitions::GetImprovementDefinitions().At(
-                static_cast<unsigned int>(plot->GetImprovementType()));
-            if (!improvement) continue;
-            Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_USED_FEATURE");
-            error << improvement->GetName();
-            errors.push_back(error);
-        }
-    }
-
-    if (!canStart && pkResults) {
-        if (errors.size()) {
-            auto error = errors.begin();
-            const auto end = errors.end();
-            for (; error != end; ++error) {
-                Localization::String text(*error);
-                Reporting::AddString(*pkResults, 0x87150719u, text);
+            const auto result = AnalyzePlotTarget(pkUnit, *plot);
+            if (result == HeroBaseHandler::VALID_CITY || result == HeroBaseHandler::VALID_IMPROVEMENT) {
+                canStart = true;
+                break;
             }
-        } else {
-            Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_NO_TARGETS");
-            Reporting::AddString(*pkResults, 0x87150719u, error);
+            if (result == HeroBaseHandler::INVALID_CITY_COMMAND_USED) {
+                const auto owningCity = plot->GetCityAttributes().GetOwningCity();
+                const auto* city = City::CManager::GetCity(owningCity);
+                Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_USED_CITY");
+                error << city->GetName();
+                errors.push_back(error);
+            } else if (result == HeroBaseHandler::INVALID_IMPROVEMENT_COMMAND_USED) {
+                const auto* improvement = Definitions::GetImprovementDefinitions().At(
+                    static_cast<unsigned int>(plot->GetImprovementType()));
+                if (!improvement) continue;
+                Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_USED_FEATURE");
+                error << improvement->GetName();
+                errors.push_back(error);
+            }
+        }
+
+        if (!canStart && pkResults) {
+            if (errors.size()) {
+                auto error = errors.begin();
+                const auto end = errors.end();
+                for (; error != end; ++error) {
+                    Localization::String text(*error);
+                    Reporting::AddString(*pkResults, 0x87150719u, text);
+                }
+            } else {
+                Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_NO_TARGETS");
+                Reporting::AddString(*pkResults, 0x87150719u, error);
+            }
         }
     }
     return canStart || bIsExclusionTest;
@@ -125,20 +126,18 @@ HeroBaseHandler::TargetResult HeroGrantRandomTechBoost::AnalyzePlotTarget(
 // Linux XP2 RVA 0x2d871e0
 void HeroGrantRandomTechBoost::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
     if (!pkUnit) return;
-    GameCore::Unit::Instance& unit = *pkUnit;
-
-    const GameCore::PlotCoord location(unit.GetLocation());
+    const GameCore::PlotCoord location(pkUnit->GetLocation());
     if (!location.IsValid()) return;
 
     const auto* map = GameCore::Context::Globals::GetMap();
     if (!map) return;
 
-    int count = 0;
+    unsigned int count = 0;
     for (int direction = 0; direction < 6; ++direction) {
         const auto* plot = map->GetAdjacentPlot(location, static_cast<GameCore::DirectionTypes>(direction));
         if (!plot) continue;
 
-        const auto result = AnalyzePlotTarget(&unit, *plot);
+        const auto result = AnalyzePlotTarget(pkUnit, *plot);
         if (result == HeroBaseHandler::VALID_CITY) {
             auto* city = City::CManager::EditCity(plot->GetCityAttributes().GetOwningCity());
             city->EditDynamicProperties().SetVariant(UNITCOMMAND_USED_FLAG_HERO_GRANT_RANDOM_TECH, true);
@@ -151,11 +150,11 @@ void HeroGrantRandomTechBoost::Start(GameCore::Unit::Instance* pkUnit, const Com
         }
     }
 
-    auto& player = GameCore::Context::Globals::EditPlayer(unit.GetOwner());
+    auto& player = GameCore::Context::Globals::EditPlayer(pkUnit->GetOwner());
     const auto era = player.GetEra();
     const auto nextEra = GameCore::Rules::Era::Get().GetNextEra(era);
     player.EditTechs().GrantRandomBoostsByEra(count, era, nextEra);
-    HeroBaseHandler::Start(&unit, kCommand);
+    HeroBaseHandler::Start(pkUnit, kCommand);
 }
 
 // Linux XP2 RVA 0x2d873b0
