@@ -460,6 +460,8 @@ def _render(record, records, problems, parents, anonymous):
             ("Manager", "0x201d048")],
         "GameCore::AI::DiplomaticState": [
             ("Diplomatic", "Trigger calls at 0x2061eb4, 0x2061f3e, 0x20621be")],
+        "GameCore::AI::Trade::Player": [
+            ("GameCore::AI::Economic", "ManageTradeRoutes call at 0x20a63a4")],
         "GameCore::AI::CityBuild": [
             ("GameCore::City::Instance", "0x2898780"),
             ("CityManager", "0x1fcfaed, 0x1fcfa60"),
