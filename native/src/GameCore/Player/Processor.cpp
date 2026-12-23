@@ -716,9 +716,9 @@ void Processor::SetSimultaneousTurns(PlayerTypes ePlayer, bool bState) {
     if (!GameCore::Phase::Processor::HasDynamicTurnPhases()) return;
     if (bState) {
         Localization::String szMessage;
-        Localization::String szSummary;
         szMessage = static_cast<const Localization::String &>(
             Localization::Lookup("LOC_NOTIFICATION_SIMULTANEOUS_TURNS"));
+        Localization::String szSummary;
         szSummary = static_cast<const Localization::String &>(
             Localization::Lookup("LOC_NOTIFICATION_SIMULTANEOUS_TURNS_TT"));
         const GameCore::Reporting::Notification::Type type(0x2f25b411u);
@@ -727,9 +727,9 @@ void Processor::SetSimultaneousTurns(PlayerTypes ePlayer, bool bState) {
         GameCore::Reporting::Notification::Send(ePlayer, type, componentID, szMessage, szSummary);
     } else {
         Localization::String szMessage;
-        Localization::String szSummary;
         szMessage = static_cast<const Localization::String &>(
             Localization::Lookup("LOC_NOTIFICATION_SEQUENTIAL_TURNS"));
+        Localization::String szSummary;
         szSummary = static_cast<const Localization::String &>(
             Localization::Lookup("LOC_NOTIFICATION_SEQUENTIAL_TURNS_TT"));
         const GameCore::Reporting::Notification::Type type(0x798f27ffu);
@@ -774,19 +774,18 @@ void Processor::DoOverstackedCheck(Instance & kPlayer) {
     while (itr != kUnitIDs.end()) {
         GameCore::Unit::Instance * pkUnit = kUnits.Find(*itr);
         if (pkUnit) {
-            const int iNumTurnsFortified = pkUnit->GetFortifyTurns();
+            int iNumTurnsFortified = pkUnit->GetFortifyTurns();
             const GameCore::Map::Plot::Instance * pkPlot = pkUnit->GetPlot();
             (void)pkPlot;
             const GameCore::Map::UnitContainer & mapUnits = GameCore::Context::Globals::GetMap()->GetUnits();
-            const GameCore::LayeredPlotCoord location = pkUnit->GetLayeredLocation();
-            const GameCore::Map::ComponentIDFixedVector & kPlotUnits = mapUnits.GetUnits(location);
+            const GameCore::Map::ComponentIDFixedVector & kPlotUnits =
+                mapUnits.GetUnits(pkUnit->GetLayeredLocation());
             bool bMoveMe = false;
             GameCore::Map::ComponentIDFixedVector::const_iterator itrUnit = kPlotUnits.begin();
             while (itrUnit != kPlotUnits.end()) {
-                const PlayerTypes owner = itrUnit->GetOwner();
-                const Instance & otherPlayer = GameCore::Context::Globals::GetPlayer(owner);
-                const auto otherID = itrUnit->GetID();
-                GameCore::Unit::Instance * pkPlotUnit = otherPlayer.GetUnits().Find(otherID);
+                GameCore::Unit::Instance * pkPlotUnit =
+                    GameCore::Context::Globals::GetPlayer(itrUnit->GetOwner())
+                        .GetUnits().Find(itrUnit->GetID());
                 if (pkPlotUnit && pkPlotUnit != pkUnit && pkPlotUnit->GetOwner() == pkUnit->GetOwner() &&
                     GameCore::Unit::Placement::CanShareLocation(pkUnit, pkPlotUnit) &&
                     GameCore::Unit::Placement::GetFriendlyUnitsOfTypeCount(pkUnit, kPlotUnits, false) >
@@ -855,10 +854,10 @@ uint32 Processor::CountSeqHumanTurnsUntilPlayerTurn(PlayerTypes playerID, bool o
     uint32 finishedPlayersWaitingOn = 0;
     for (uint turnOrderIdx = 0; turnOrderIdx < 64; ++turnOrderIdx) {
         const int turnOrderPlayerID = Game::Processor::GetPlayerIDForTurnOrder(turnOrderIdx);
-        const PlayerTypes id = static_cast<PlayerTypes>(turnOrderPlayerID);
         Manager & players = Manager::GetInstance();
-        if (!players.IsValid(id)) continue;
-        Instance & kTurnOrderPlayer = GameCore::Context::Globals::GetPlayer(id);
+        if (!players.IsValid(static_cast<PlayerTypes>(turnOrderPlayerID))) continue;
+        Instance & kTurnOrderPlayer =
+            GameCore::Context::Globals::GetPlayer(static_cast<PlayerTypes>(turnOrderPlayerID));
         if (kTurnOrderPlayer.GetID() == playerID) {
             if (ms_abNeedsTurnActivate[static_cast<long>(playerID)]) break;
             continue;
