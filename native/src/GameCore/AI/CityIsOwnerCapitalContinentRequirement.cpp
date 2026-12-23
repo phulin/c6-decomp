@@ -18,13 +18,17 @@ GameRequirementAnalysis::DataPtr CityIsOwnerCapitalContinentRequirement::Initial
 // Linux XP2 RVA 0x20ef080
 bool CityIsOwnerCapitalContinentRequirement::MeetsRequirement(
     GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
-    if (!analysis.City) return false;
-    const GameCore::PlayerTypes ePlayer = analysis.City->GetOwner();
-    if (ePlayer == GameCore::PlayerTypes::NO_PLAYER) return false;
-    const GameCore::Player::Instance& OwningPlayer =
-        GameCore::Player::Manager::GetInstance().GetPlayer(ePlayer);
-    if (!OwningPlayer.GetCities().GetCapitalCity()) return true;
-    return OwningPlayer.GetCapitalContinent() == analysis.City->GetPlot()->GetContinentType();
+    if (analysis.City) {
+        const GameCore::PlayerTypes ePlayer = analysis.City->GetOwner();
+        if (ePlayer != GameCore::PlayerTypes::NO_PLAYER) {
+            const GameCore::Player::Instance& OwningPlayer =
+                GameCore::Player::Manager::GetInstance().GetPlayer(ePlayer);
+            if (!OwningPlayer.GetCities().GetCapitalCity()) return true;
+            if (OwningPlayer.GetCapitalContinent() == analysis.City->GetPlot()->GetContinentType())
+                return true;
+        }
+    }
+    return false;
 }
 
 } // namespace GameCore::AI

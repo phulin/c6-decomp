@@ -13,8 +13,11 @@ GameRequirementAnalysis::DataPtr CityHasReligionRequirement::InitializeData(
 
 // Linux XP2 RVA 0x20ef030
 bool CityHasReligionRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
-    return analysis.City && (analysis.Religion == static_cast<ReligionTypes>(-1) ||
-        analysis.City->GetReligion().GetMajorityReligion() == analysis.Religion);
+    if (analysis.City) {
+        if (analysis.Religion == static_cast<ReligionTypes>(-1)) return true;
+        if (analysis.City->GetReligion().GetMajorityReligion() == analysis.Religion) return true;
+    }
+    return false;
 }
 
 } // namespace GameCore::AI
