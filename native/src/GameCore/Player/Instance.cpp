@@ -771,11 +771,6 @@ const GameCore::Player::Resources & Instance::GetResources() const {
     return *m_pkResources;
 }
 
-// Linux XP2 RVA 0x1fceb10
-GameCore::AI::CultureAi & Instance::GetCultureAI() {
-    return *m_pkCultureAi;
-}
-
 // Linux XP2 RVA 0x1fcebf0
 GameCore::AI::Research & Instance::GetResearchAI() {
     return *m_pkResearchAI;

@@ -17,4 +17,9 @@ inline int Instance::GetPlotCount() const {
     return m_iPlotCount;
 }
 
+// Linux XP2 RVA 0x2003570
+inline int Instance::GetID() const {
+    return m_iID;
+}
+
 } // namespace GameCore::Map::Area

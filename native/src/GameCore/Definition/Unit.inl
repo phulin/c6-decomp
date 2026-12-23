@@ -70,4 +70,9 @@ inline bool Unit::IsMakeTradeRoute() const {
     return m_MakeTradeRoute;
 }
 
+// Linux XP2 RVA 0x203b6f0
+inline int32 Unit::GetParkCharges() const {
+    return m_ParkCharges;
+}
+
 } // namespace GameCore::Definition

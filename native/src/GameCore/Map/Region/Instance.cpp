@@ -20,11 +20,6 @@ void GameCore::Map::Region::Instance::Reset() {
 void GameCore::Map::Region::Instance::Uninitialize() {
 }
 
-// Linux XP2 RVA 0x2002a60
-GameCore::IDType GameCore::Map::Region::Instance::GetID() const {
-    return m_id;
-}
-
 namespace GameCore::Map::Region {
 
 // Linux XP2 RVA 0x2d029e0

@@ -135,4 +135,9 @@ inline GameCore::Player::Districts & Instance::EditDistricts() {
     return *m_pkDistricts;
 }
 
+// Linux XP2 RVA 0x1fceb10
+inline GameCore::AI::CultureAi & Instance::GetCultureAI() {
+    return *m_pkCultureAi;
+}
+
 } // namespace GameCore::Player

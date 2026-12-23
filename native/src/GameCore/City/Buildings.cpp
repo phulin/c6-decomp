@@ -903,9 +903,6 @@ void Buildings::RecordTourismFromWonders() {
 
 } // namespace GameCore::City
 
-// Linux XP2 RVA 0x2002b20
-const GameCore::City::GreatWorkBuildingArray & GameCore::City::Buildings::GetGreatWorkBuildings() const { return m_aGreatWorkBuildings; }
-
 namespace GameCore::City {
 
 // Linux XP2 RVA 0x2863580

@@ -1,3 +1,7 @@
+#include "GameCore/Map/Area/Instance.inl"
+#include "GameCore/Map/Region/Instance.inl"
+#include "GameCore/Definition/Unit.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Player/Instance.inl"
 #include "FixedPointT.inl"
 #include "GameCore/AI/CivKnowledge.hpp"
@@ -34,7 +38,6 @@ const GameCore::AI::CityKnowledge & CivKnowledge::GetKnownCity(uint i) const {
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Configuration/Game/Instance.hpp"
 #include "GameCore/Definitions/Functions.hpp"
-#include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
@@ -44,16 +47,13 @@ const GameCore::AI::CityKnowledge & CivKnowledge::GetKnownCity(uint i) const {
 #include "GameCore/Interfaces/ILoggingManager1.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/Map/IInstance.hpp"
-#include "GameCore/Map/Area/Instance.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Plot/CityAttributes.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
-#include "GameCore/Map/Region/Instance.hpp"
 #include "GameCore/Player/CityID.hpp"
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Player/Diplomacy.hpp"
-#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/Unit/Instance.hpp"
@@ -436,22 +436,19 @@ int CivKnowledge::GetArmyStrength(GameCore::PlayerTypes player, const GameCore::
                                   const GameCore::Map::Region::Instance * region, uint turnsSinceSeen) const {
     uint numUnitTypes = GameCore::Definitions::GetUnitDefinitions().GetCount();
     int strength = 0;
-    GameCore::IDType areaId = -1;
-    GameCore::IDType regionId = -1;
-    if (area) areaId = area->GetID();
-    if (region) regionId = region->GetID();
+    GameCore::IDType areaId = area ? area->GetID() : -1;
+    GameCore::IDType regionId = region ? region->GetID() : -1;
     ::Types::Vector<GameCore::AI::UnitInfo, ::Types::LinearAlloc::Default<1, 0> > unitInfo;
     for (uint i = 0; i < numUnitTypes; ++i) {
         int num = m_playerArmies[int(player)].UnitsIn(i, areaId, regionId, unitInfo);
-        if (num <= 0) continue;
-        int unitStrength;
-        if (GameCore::Definitions::GetUnitDefinitions().At(i)->GetCombat() >
-            GameCore::Definitions::GetUnitDefinitions().At(i)->GetRangedCombat())
-            unitStrength = GameCore::Definitions::GetUnitDefinitions().At(i)->GetCombat();
-        else
-            unitStrength = GameCore::Definitions::GetUnitDefinitions().At(i)->GetRangedCombat();
-        for (GameCore::AI::UnitInfo unit : unitInfo) {
-            if (unit.TurnsSinceObservation <= turnsSinceSeen) strength += unitStrength;
+        if (num > 0) {
+            int unitStrength = GameCore::Definitions::GetUnitDefinitions().At(i)->GetCombat() >
+                               GameCore::Definitions::GetUnitDefinitions().At(i)->GetRangedCombat()
+                ? GameCore::Definitions::GetUnitDefinitions().At(i)->GetCombat()
+                : GameCore::Definitions::GetUnitDefinitions().At(i)->GetRangedCombat();
+            for (GameCore::AI::UnitInfo unit : unitInfo) {
+                if (unit.TurnsSinceObservation <= turnsSinceSeen) strength += unitStrength;
+            }
         }
     }
     return strength;
