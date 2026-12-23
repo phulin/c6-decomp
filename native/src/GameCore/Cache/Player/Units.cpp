@@ -1,3 +1,4 @@
+#include "Types/Vector.inl"
 #include "GameCore/Cache/Player/Units.hpp"
 #include "ReflectedIDContainer.inl"
 #include "GameCore/Cache/Game/EventStream/GamePauseEntry.hpp"

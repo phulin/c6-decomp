@@ -1,3 +1,7 @@
+#include "GameCore/IndexList.inl"
+#include "GameCore/Utilities/Queue.inl"
+#include "Types/Vector.inl"
+#include "GameAttribute.hpp"
 #include "GameCore/Cache/Context/Functions.hpp"
 #include "ReflectedIDContainer.inl"
 #include "GameCore/Cache/Player/Cities.hpp"
