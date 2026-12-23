@@ -139,22 +139,21 @@ bool Deploy::CanStart(const Unit::Instance * pkUnit, const Operation & kRequest,
 
     {
         ::Types::Vector<unsigned int,
-            ::Types::LinearAlloc::DefaultInline<unsigned int, 64, 51, 0>> aPlotIndices;
+            ::Types::LinearAlloc::DefaultInline<unsigned int, 64, 51, 0>> aDeploymentPlots;
         // Linux XP2 RVA 0x2d9c380
-        pkMap->IterateNeighbors(kOrigin, iRange,
-            [pkUnit, &aPlotIndices, pkMap, iRange, this, &kOrigin, &kVisibility]
+        auto canDeployFcn = [pkUnit, &aDeploymentPlots, pkMap, iRange, this, &kOrigin, &kVisibility]
             (const Map::Plot::Instance * pkPlot) {
                 if (!kVisibility.IsVisible(pkPlot->GetLocation())) return;
                 if (pkMap->GetPlotDistance(kOrigin, pkPlot->GetLocation()) > iRange) return;
                 if (!CanDeployInPlot(pkUnit, pkPlot)) return;
-                aPlotIndices.push_back(static_cast<unsigned int>(pkPlot->GetIndex()));
-            });
-
-        if (aPlotIndices.size() == 0) {
+                aDeploymentPlots.push_back(static_cast<unsigned int>(pkPlot->GetIndex()));
+            };
+        pkMap->IterateNeighbors(kOrigin, iRange, canDeployFcn);
+        if (aDeploymentPlots.size() == 0) {
             bCanStart = false;
         } else {
             bCanStart = true;
-            pkResults->SetVariant(0x7341ab55u, &aPlotIndices.front(), aPlotIndices.size());
+            pkResults->SetVariant(0x7341ab55u, &aDeploymentPlots.front(), aDeploymentPlots.size());
         }
     }
 
