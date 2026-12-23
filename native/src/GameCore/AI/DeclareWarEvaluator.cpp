@@ -39,14 +39,26 @@ GameCore::FixedPoint DeclareWarEvaluator::Desirability(
     GameCore::AI::DiplomaticActions warAction =
         GameCore::AI::DiplomaticActions::NO_DIPLOMATIC_ACTION;
     switch (warType) {
-    case GameCore::WarTypes::LIBERATION_WAR:
-        warAction = INDEX_DIPLOACTION_DECLARE_LIBERATION_WAR;
+    case GameCore::WarTypes::FORMAL_WAR:
+        warAction = INDEX_DIPLOACTION_DECLARE_FORMAL_WAR;
         break;
     case GameCore::WarTypes::HOLY_WAR:
         warAction = INDEX_DIPLOACTION_DECLARE_HOLY_WAR;
         break;
+    case GameCore::WarTypes::RECONQUEST_WAR:
+        warAction = INDEX_DIPLOACTION_DECLARE_RECONQUEST_WAR;
+        break;
+    case GameCore::WarTypes::LIBERATION_WAR:
+        warAction = INDEX_DIPLOACTION_DECLARE_LIBERATION_WAR;
+        break;
     case GameCore::WarTypes::PROTECTORATE_WAR:
         warAction = INDEX_DIPLOACTION_DECLARE_PROTECTORATE_WAR;
+        break;
+    case GameCore::WarTypes::COLONIAL_WAR:
+        warAction = INDEX_DIPLOACTION_DECLARE_COLONIAL_WAR;
+        break;
+    case GameCore::WarTypes::TERRITORIAL_WAR:
+        warAction = INDEX_DIPLOACTION_DECLARE_TERRITORIAL_WAR;
         break;
     case GameCore::WarTypes::GOLDEN_AGE_WAR:
         warAction = INDEX_DIPLOACTION_DECLARE_GOLDEN_AGE_WAR;
@@ -54,20 +66,8 @@ GameCore::FixedPoint DeclareWarEvaluator::Desirability(
     case GameCore::WarTypes::WAR_OF_RETRIBUTION:
         warAction = INDEX_DIPLOACTION_DECLARE_WAR_OF_RETRIBUTION;
         break;
-    case GameCore::WarTypes::COLONIAL_WAR:
-        warAction = INDEX_DIPLOACTION_DECLARE_COLONIAL_WAR;
-        break;
-    case GameCore::WarTypes::RECONQUEST_WAR:
-        warAction = INDEX_DIPLOACTION_DECLARE_RECONQUEST_WAR;
-        break;
-    case GameCore::WarTypes::FORMAL_WAR:
-        warAction = INDEX_DIPLOACTION_DECLARE_FORMAL_WAR;
-        break;
     case GameCore::WarTypes::IDEOLOGICAL_WAR:
         warAction = INDEX_DIPLOACTION_DECLARE_IDEOLOGICAL_WAR;
-        break;
-    case GameCore::WarTypes::TERRITORIAL_WAR:
-        warAction = INDEX_DIPLOACTION_DECLARE_TERRITORIAL_WAR;
         break;
     default:
         break;

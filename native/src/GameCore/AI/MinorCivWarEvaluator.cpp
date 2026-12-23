@@ -64,20 +64,18 @@ GameCore::FixedPoint MinorCivWarEvaluator::Desirability(
             actionFavorability == GameCore::AI::DiplomaticPreference::FAVORED ? 0 : 2;
         if (minorCivInfluence.GetMostTokensReceived() > tokensIveGiven + excessTokensNeeded) {
             if (actionFavorability == GameCore::AI::DiplomaticPreference::FAVORED) {
-                return GameCore::AI::ValueManager::INVALID_PV;
+                return baseWarValue;
             }
 
             const GameCore::AI::Diplomatic & myDiploAi = owner.GetDiplomaticAI();
             for (GameCore::Player::Instance * const & majorCiv :
                  GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
-                if (minorCivInfluence.GetSuzerain() != majorCiv->GetID()) continue;
-                if (myDiploAi.GetDiplomaticScore(majorCiv->GetID()) >= -5 &&
-                    !owner.GetDiplomacy().IsAtWarWith(majorCiv->GetID())) {
-                    continue;
+                if (minorCivInfluence.GetSuzerain() == majorCiv->GetID() &&
+                    (myDiploAi.GetDiplomaticScore(majorCiv->GetID()) < -5 ||
+                     owner.GetDiplomacy().IsAtWarWith(majorCiv->GetID()))) {
+                    return baseWarValue;
                 }
-                return GameCore::AI::ValueManager::INVALID_PV;
             }
-            return 0;
         }
         return 0;
     }
