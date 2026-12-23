@@ -1,7 +1,15 @@
 #include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustCityGrowthEffect.hpp"
 #include "FixedPointT.inl"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Growth.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
+
+namespace GameCore {
+extern YieldTypes YIELD_FOOD;
+}
 
 namespace GameCore::AI {
 
@@ -15,6 +23,31 @@ GameEffectAnalysis::AnalysisData* AdjustCityGrowthEffect::InitializeData(const G
         1399, 0x33, 0) CityGrowthData;
     data->m_multiplier = float(amount) * 0.01f;
     return data;
+}
+
+// Linux XP2 RVA 0x20c11e0
+bool AdjustCityGrowthEffect::Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
+    const auto* data = static_cast<const CityGrowthData*>(baseData);
+    if (!data) return false;
+
+    const int STANDARD_SURPLUS_FOOD = 2;
+    if (analysis.City) {
+        analysis.Yield = static_cast<YieldTypes>(-1);
+        analysis.ExpectedBonusValue += ValueManager::DiscountTimedIncomeStream(
+            ValueManager::NormalizeYields(
+                analysis.City->GetGrowth().GetFoodSurplus() * data->m_multiplier,
+                GameCore::YIELD_FOOD, nullptr),
+            FixedPoint{analysis.DiscountRate}, analysis.StartTurn,
+            analysis.TimeHorizon).AsInt();
+    } else {
+        analysis.ExpectedBonusValue += ValueManager::DiscountTimedIncomeStream(
+            ValueManager::NormalizeYields(
+                data->m_multiplier * FixedPoint{STANDARD_SURPLUS_FOOD},
+                GameCore::YIELD_FOOD, nullptr),
+            FixedPoint{analysis.DiscountRate}, analysis.StartTurn,
+            analysis.TimeHorizon).AsInt();
+    }
+    return true;
 }
 
 } // namespace GameCore::AI
