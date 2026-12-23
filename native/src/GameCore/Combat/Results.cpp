@@ -3,7 +3,7 @@
 #include "GameCore/Unit/CManager.hpp"
 #include "GameCore/Player/UnitID.hpp"
 #include "GameCore/Player/DistrictID.hpp"
-#include "GameCore/Combat/Results.hpp"
+#include "GameCore/Combat/Results.inl"
 #include "Data/TypedVariant.hpp"
 #include "Data/TypedVariantMap.hpp"
 #include "GameCore/City/Districts.hpp"
@@ -147,11 +147,6 @@ Results& Results::operator=(const Results& rhs) {
 void Results::SetDamageMemberCount(int iDamageMemberCount) {
     m_iDamageMemberCount = iDamageMemberCount > MAX_DAMAGE_MEMBER_COUNT
         ? MAX_DAMAGE_MEMBER_COUNT : iDamageMemberCount;
-}
-
-// Linux XP2 RVA 0x21009e0
-const Member* Results::GetCombatMember(CombatMemberTypes memberType) const {
-    return static_cast<unsigned>(memberType) < MEMBER_COUNT ? &m_kCombatMembers[memberType] : nullptr;
 }
 
 // Linux XP2 RVA 0x28e0520

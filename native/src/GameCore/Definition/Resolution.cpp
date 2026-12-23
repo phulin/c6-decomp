@@ -176,11 +176,6 @@ void Resolution::SetAiChangeCollectionReference(CongressAiChangeReferenceCollect
     m_AiChangeCollectionReference = std::move(aiChangeCollectionReference);
 }
 
-// Linux XP2 RVA 0x242c460
-const ResolutionEffectReferenceCollection & Resolution::GetEffects() const {
-    return m_Effects;
-}
-
 // Linux XP2 RVA 0x231f7d0
 void Resolution::SetEffects(ResolutionEffectReferenceCollection && effects) {
     m_Effects = std::move(effects);

@@ -1,4 +1,5 @@
 #include "GameCore/Player/ComponentID.inl"
+#include "GameCore/Player/ComponentIDAccess.inl"
 #include "AutoVariableString.hpp"
 
 #include <cstring>
@@ -30,9 +31,6 @@ uint64 ComponentID::GetBits() const {
     return (std::uint64_t{m_nID} << 32) | (std::uint32_t{static_cast<std::uint16_t>(m_eType)} << 16)
         | static_cast<std::uint16_t>(m_eOwner);
 }
-
-// Linux XP2 RVA 0x1fe6b70
-GameCore::PlayerTypes ComponentID::GetOwner() const { return PlayerTypes{m_eOwner}; }
 
 // Linux XP2 RVA 0x21a37d0
 bool ComponentID::IsInvalid() const {
@@ -105,11 +103,6 @@ bool ComponentID::operator<(const GameCore::Player::ComponentID & rhs) const {
 } // namespace GameCore::Player
 
 namespace GameCore::Player {
-
-// Linux XP2 RVA 0x208e9e0
-bool ComponentID::IsValid() const {
-    return m_eOwner != -1 && m_nID != INVALID_ID;
-}
 
 // Linux XP2 RVA 0x2166b20
 GameCore::Player::ComponentID::Type ComponentID::GetType() const {

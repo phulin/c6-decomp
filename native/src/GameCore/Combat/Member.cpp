@@ -1,6 +1,6 @@
 #include "GameCore/Reporting/Functions.hpp"
 #include "Data/VariantValueType.hpp"
-#include "GameCore/Combat/Member.hpp"
+#include "GameCore/Combat/Member.inl"
 #include "Data/TypedVariantMap.hpp"
 #include "GameCore/Combat/Manager.hpp"
 #include "GameCore/Player/ComponentID.inl"
@@ -55,9 +55,6 @@ void Member::Clear() {
     m_kLocation.SetInvalid();
     m_iExperienceChange = 0;
 }
-
-// Linux XP2 RVA 0x2100a00
-PlayerTypes Member::GetPlayer() const { return m_ID.GetOwner(); }
 
 // Linux XP2 RVA 0x243c650
 bool Member::IsValid() const { return m_ID.IsValid(); }
