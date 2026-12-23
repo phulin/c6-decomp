@@ -1,3 +1,4 @@
+#include "GameAttribute.inl"
 #include "Types/VectorLifetime.inl"
 #include "Types/Vector.inl"
 #include "FixedPointT.inl"
