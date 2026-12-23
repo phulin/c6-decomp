@@ -1,6 +1,4 @@
-#include "Database/IDatabaseQuery1.hpp"
-#include "GameCore/AI/Lists/Handler.hpp"
-#include "GameCore/AI/Lists/Factory.hpp"
+#include "GameCore/AI/Lists/Handler.inl"
 #include "GameCore/AI/Lists/QueryValue.hpp"
 #include "GameCore/Definition/AgendaCollection.hpp"
 #include "GameCore/Definition/AiBuildSpecialization.hpp"
@@ -44,9 +42,6 @@
 #include <type_traits>
 
 namespace GameCore::AI::Lists {
-
-template<class T>
-Handler<T>::Handler() {}
 
 template<class T>
 void Handler<T>::Uninitialize() {
