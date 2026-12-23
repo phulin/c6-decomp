@@ -1,4 +1,6 @@
 #include "FixedPointT.inl"
+#include "GameCore/Definition/DefinitionCollection.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
 #include "GameEffects/Effects/GrantYieldBasedOnCurrentYieldRate.hpp"
