@@ -2,7 +2,12 @@
 #include "GameCore/AI/AdjustInfluencePointsPerTurnEffect.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
+
+namespace GameCore {
+extern PseudoYieldTypes PSEUDOYIELD_INFLUENCE;
+}
 
 namespace GameCore::AI {
 
@@ -16,6 +21,25 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustInfluencePointsPerTurnEff
         3788, 0x33, 0) InfluenceData;
     data->m_amount = amount;
     return data;
+}
+
+// Linux XP2 RVA 0x20c9be0
+bool AdjustInfluencePointsPerTurnEffect::Analyze(
+    GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
+    const auto* data = static_cast<const InfluenceData*>(baseData);
+    if (!data) return false;
+    if (!analysis.Player) return true;
+
+    const auto income = ValueManager::NormalizePseudoYields(
+        GameCore::FixedPoint{data->m_amount}, GameCore::PSEUDOYIELD_INFLUENCE,
+        analysis.Player, GameCore::PlayerTypes{-1});
+    const auto value =
+        ValueManager::DiscountIncomeStream(
+            income, GameCore::FixedPoint{analysis.DiscountRate}, analysis.TimeHorizon) -
+        ValueManager::DiscountIncomeStream(
+            income, GameCore::FixedPoint{analysis.DiscountRate}, analysis.StartTurn);
+    analysis.ExpectedBonusValue += value.AsInt();
+    return true;
 }
 
 } // namespace GameCore::AI
