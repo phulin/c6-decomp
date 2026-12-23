@@ -135,12 +135,6 @@ namespace {
 using RecruitVector = ::Types::Vector<GameCore::Unit::Instance *, ::Types::LinearAlloc::Default<1, 0> >;
 using RecruitChoices = ::Types::Vector<const GameCore::Unit::Instance *, ::Types::LinearAlloc::Default<1, 0> >;
 
-int operationUnitStrength(const GameCore::Unit::Instance & unit) {
-    const int combat = unit.GetCombat(false);
-    const int ranged = unit.GetRangedCombat();
-    return combat > ranged ? combat : ranged;
-}
-
 } // namespace
 
 // Linux XP2 RVA 0x215d910
@@ -643,7 +637,9 @@ int OperationTeam::FindBattleLinesAgainst(GameCore::PlayerTypes enemyPlayer, con
                     const auto * planner = unit->GetAiPlanner();
                     if (planner && planner->CanReach(target.Location, 1, unit->GetRange() > 0,
                                                       unsigned(unit->GetRange()), nullptr)) {
-                        m_localTeamStrength += operationUnitStrength(*unit);
+                        const int combat = unit->GetCombat(false);
+                        const int ranged = unit->GetRangedCombat();
+                        m_localTeamStrength += combat > ranged ? combat : ranged;
                         countedForTeamStrength = true;
                     }
                 }
@@ -667,7 +663,9 @@ int OperationTeam::FindBattleLinesAgainst(GameCore::PlayerTypes enemyPlayer, con
                             (influence.GetInfluence(location) > 0 || targetType == GameCore::AI::TARGET_HIGH_PRIORITY_UNIT) &&
                             (distance <= targetUnit->GetMaxMoves() || distance <= targetUnit->GetRange())) {
                             const GameCore::FixedPoint defender(unit->GetCombat(false));
-                            const GameCore::FixedPoint attacker(operationUnitStrength(*targetUnit));
+                            const int combat = targetUnit->GetCombat(false);
+                            const int ranged = targetUnit->GetRangedCombat();
+                            const GameCore::FixedPoint attacker(combat > ranged ? combat : ranged);
                             incomingDamage += GameCore::Rules::Combat::Get().CalculateUnitVsUnitDamage(
                                 defender, GameCore::FixedPoint(0), attacker, GameCore::FixedPoint(0), true);
                         }
@@ -690,7 +688,13 @@ int OperationTeam::FindBattleLinesAgainst(GameCore::PlayerTypes enemyPlayer, con
                 if (existing == m_teamTargets.end()) {
                     m_teamTargets.push_back(target);
                     enemyPositions.push_back(target.Location);
-                    m_localEnemyStrength += targetUnit ? operationUnitStrength(*targetUnit) : districtStrength;
+                    if (targetUnit) {
+                        const int combat = targetUnit->GetCombat(false);
+                        const int ranged = targetUnit->GetRangedCombat();
+                        m_localEnemyStrength += combat > ranged ? combat : ranged;
+                    } else {
+                        m_localEnemyStrength += districtStrength;
+                    }
                 }
             }
             if (std::find(m_endangeredMembers.begin(), m_endangeredMembers.end(), unit->GetID()) !=
@@ -742,7 +746,7 @@ int OperationTeam::FindBattleLinesAgainst(GameCore::PlayerTypes enemyPlayer, con
     } else {
         m_opPositions[5] = m_opPositions[1];
     }
-    if (enemyPositions.empty()) return 0;
+    if (enemyPositions.size() == 0) return 0;
     m_hasEnemiesNear = true;
     unsigned int enemySumX = 0;
     unsigned int enemySumY = 0;
@@ -754,10 +758,14 @@ int OperationTeam::FindBattleLinesAgainst(GameCore::PlayerTypes enemyPlayer, con
     const int midX = int(enemySumX / enemyCount + unsigned(averageX)) / 2;
     const int midY = int(enemySumY / enemyCount + unsigned(averageY)) / 2;
     m_opPositions[4] = GameCore::PlotCoord(GameCore::Map::Hexspace::XToPlotX(midX, midY), midY);
-    (void)log;
+    if (log) {
+        log->Message("%d, %s, %d, , Battle line, %d:%d, %d endangered",
+                     GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(), operationName,
+                     enemyPlayer, m_opPositions[4].x, m_opPositions[4].y,
+                     static_cast<int>(m_endangeredMembers.size()));
+    }
     (void)enemyUnits;
     (void)visibility;
-    (void)operationName;
     return m_localEnemyStrength;
 }
 
