@@ -1,7 +1,13 @@
 #include "FixedPointT.inl"
 #include "GameEffects/Effects/DiplomacyAgendaBlackQueen.hpp"
 #include "FixedPointT.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/Units.hpp"
+#include "GameCore/Types/Functions.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
@@ -34,6 +40,50 @@ bool DiplomacyAgendaBlackQueen::DiplomacySimpleEffect_Initialize(const GameEffec
     m_TopEspionagePercentage = args.GetNumericValue("TopEspionagePercentage", 25).AsInt() * 0.01f;
     m_TopEspionageBonus = args.GetNumericValue("TopEspionageBonus", 8).AsInt();
     m_SpyStrengthMultiplier = args.GetNumericValue("SpyStrengthMultiplier", 10).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x2360ed0
+int DiplomacyAgendaBlackQueen::GetEspionageStrength(GameCore::PlayerTypes ePlayer) {
+    const GameCore::Player::Instance & player = GameCore::Context::Globals::GetPlayer(ePlayer);
+    const GameCore::UnitTypes spyType = GameCore::Types::GetIndex(
+        static_cast<GameCore::UnitTypes>(GameCore::Utilities::MakeHash("UNIT_SPY")));
+    const int spyCount = player.GetUnits().GetNumUnitsOfType(spyType);
+    int visibility = 0;
+    for (const GameCore::Player::Instance * major : GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
+        if (major->GetID() != ePlayer && major->IsMajor()) {
+            visibility += static_cast<int>(player.GetDiplomacy().GetVisibilityOn(major->GetID()));
+        }
+    }
+    return spyCount * m_SpyStrengthMultiplier + visibility;
+}
+
+// Linux XP2 RVA 0x2360d00
+bool DiplomacyAgendaBlackQueen::Apply(const GameEffects::PlayerReference & object, int modifierId) {
+    int modifier = 0;
+    if (object->IsMajor()) {
+        const int espionageStrength = GetEspionageStrength(object->GetID());
+        int numMajors = 1;
+        int playersWithGreaterStrength = 1;
+        int playersWithEqualStrength = 0;
+        for (const GameCore::Player::Instance * major : GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
+            if (major->GetID() != object->GetID() && major->IsMajor()) {
+                ++numMajors;
+                if (GetEspionageStrength(major->GetID()) > espionageStrength) {
+                    ++playersWithGreaterStrength;
+                } else {
+                    playersWithEqualStrength += GetEspionageStrength(major->GetID()) == espionageStrength;
+                }
+            }
+        }
+        if (playersWithGreaterStrength + playersWithEqualStrength <= m_TopEspionagePercentage * numMajors) {
+            modifier = m_TopEspionageBonus;
+        } else if (playersWithGreaterStrength >= (1.0f - m_TopEspionagePercentage) * numMajors) {
+            modifier = -m_TopEspionageBonus;
+        }
+    }
+    SetModifierValue(modifier);
+    DiplomacySimpleEffect::Apply(object, modifierId);
     return true;
 }
 
