@@ -7,6 +7,7 @@
 #include "GameCore/Player/Districts.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"
+#include "RecycledIDContainer.inl"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Unit/Espionage.hpp"
 #include "GameCore/Unit/Instance.hpp"
@@ -59,29 +60,22 @@ bool TeleportToCity::CanStart(const GameCore::Unit::Instance * pkUnit,
         ? GetParameters(kRequest.pkParameters.get())->AsLocation()
         : GameCore::PlotCoord();
     if (destination.IsValid()) {
-        if (!IsValidTeleportDestination(pkUnit, destination)) return false;
-        return true;
+        if (IsValidTeleportDestination(pkUnit, destination)) return true;
+        return false;
     }
 
     if (pkResults) {
         ::Types::Vector<unsigned int,
             ::Types::LinearAlloc::DefaultInline<unsigned int, 128, 51, 0>> validDestinations;
         const auto & players = GameCore::Player::Manager::GetInstance().GetAlive();
-        auto player = players.begin();
-        const auto playerEnd = players.end();
-        while (player != playerEnd) {
-            const auto & districts = (*player)->GetDistricts().GetList();
-            auto district = districts.begin();
-            const auto districtEnd = districts.end();
-            while (district != districtEnd) {
-                const auto * pkDistrictPlot = (*district).GetPlot();
+        for (auto * pkPlayer : players) {
+            for (const auto & kPlayerDistrict : pkPlayer->GetDistricts().GetList()) {
+                const auto * pkDistrictPlot = kPlayerDistrict.GetPlot();
                 if (pkDistrictPlot &&
                     IsValidTeleportDestination(pkUnit, pkDistrictPlot->GetLocation())) {
                     validDestinations.push_back(static_cast<unsigned int>(pkDistrictPlot->GetIndex()));
                 }
-                ++district;
             }
-            ++player;
         }
 
         if (!validDestinations.empty()) {

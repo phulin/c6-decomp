@@ -127,8 +127,8 @@ bool TeleportTo::CanStart(const Unit::Instance * pkUnit, const Operation & kRequ
     const PlotCoord destination = kRequest.pkParameters
         ? GetParameters(kRequest.pkParameters.get())->AsLocation() : PlotCoord();
     if (!destination.IsValid()) return false;
-    if (!IsValidTeleportDestination(pkUnit, pkMap->GetPlot(destination))) return false;
-    return true;
+    if (IsValidTeleportDestination(pkUnit, pkMap->GetPlot(destination))) return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2db8210
@@ -141,13 +141,10 @@ void TeleportTo::Start(Unit::Instance * pkUnit, const Node & kNode, StartData &)
     if (Placement::Set(pkUnit, destination, 0, 0) != 1) return;
 
     Unit::InstanceArray members;
-    auto * memberList = &members;
     const auto * formation = pkUnit->GetFormation();
-    formation->GetUnits(memberList);
-    auto member = memberList->begin();
-    const auto memberEnd = memberList->end();
-    for (; member != memberEnd; ++member) {
-        if (*member != pkUnit) Placement::Set(*member, destination, 8, 0);
+    formation->GetUnits(&members);
+    for (auto * member : members) {
+        if (member != pkUnit) Placement::Set(member, destination, 8, 0);
     }
 
     auto & player = Player::Manager::Edit().EditPlayer(pkUnit->GetOwner());

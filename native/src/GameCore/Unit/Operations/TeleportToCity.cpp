@@ -16,6 +16,7 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/UnitID.hpp"
+#include "RecycledIDContainer.inl"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.inl"
@@ -58,8 +59,12 @@ bool TeleportToCity::CanStart(const GameCore::Unit::Instance * pkUnit,
     const GameCore::Unit::Operations::Operation & kRequest,
     const GameCore::Map::Plot::Instance * pkPlot, bool bIsExclusionTest,
     GameCore::Unit::Operations::ResultsType * pkResults) const {
-    if (pkUnit->GetLocation().IsValid() && CanUnitEverTeleport(pkUnit) && !bIsExclusionTest &&
-        pkUnit->CanMove() && pkPlot->IsCity()) {
+    if (!pkUnit->GetLocation().IsValid()) return false;
+    if (!CanUnitEverTeleport(pkUnit)) return false;
+    if (bIsExclusionTest) return false;
+    if (!pkUnit->CanMove()) return false;
+    if (!pkPlot->IsCity()) return false;
+    {
         const auto * pkUnitDefinition = GameCore::Definitions::GetUnitDefinitions().At(
             static_cast<uint>(pkUnit->GetType()));
         if (pkUnitDefinition && !pkUnitDefinition->IsSpy() &&
@@ -69,29 +74,22 @@ bool TeleportToCity::CanStart(const GameCore::Unit::Instance * pkUnit,
             ? GetParameters(kRequest.pkParameters.get())->AsLocation()
             : GameCore::PlotCoord();
         if (destination.IsValid()) {
-            if (!IsValidTeleportDestination(pkUnit, destination)) return false;
-            return true;
+            if (IsValidTeleportDestination(pkUnit, destination)) return true;
+            return false;
         }
 
         if (pkResults) {
             ::Types::Vector<unsigned int,
                 ::Types::LinearAlloc::DefaultInline<unsigned int, 128, 51, 0>> validDestinations;
             const auto & players = GameCore::Player::Manager::GetInstance().GetAlive();
-            auto player = players.begin();
-            const auto playerEnd = players.end();
-            while (player != playerEnd) {
-                const auto & districts = (*player)->GetDistricts().GetList();
-                auto district = districts.begin();
-                const auto districtEnd = districts.end();
-                while (district != districtEnd) {
-                    const auto * pkDistrictPlot = (*district).GetPlot();
+            for (auto * pkPlayer : players) {
+                for (const auto & kPlayerDistrict : pkPlayer->GetDistricts().GetList()) {
+                    const auto * pkDistrictPlot = kPlayerDistrict.GetPlot();
                     if (pkDistrictPlot &&
                         IsValidTeleportDestination(pkUnit, pkDistrictPlot->GetLocation())) {
                         validDestinations.push_back(static_cast<unsigned int>(pkDistrictPlot->GetIndex()));
                     }
-                    ++district;
                 }
-                ++player;
             }
 
             if (!validDestinations.empty()) {
@@ -151,9 +149,8 @@ bool TeleportToCity::IsValidTeleportDestination(const GameCore::Unit::Instance *
     const auto * pkDistrict = GameCore::City::CManager::GetDistrictAt(kDestination);
     if (!pkCity || pkCity->GetOwner() != pkUnit->GetOwner()) {
         if (!pkDistrict) return false;
-        const auto districtOwner = pkDistrict->GetOwner();
-        const auto unitOwner = pkUnit->GetOwner();
-        if (domain != GameCore::DomainTypes::DOMAIN_SEA || districtOwner != unitOwner) return false;
+        if (pkDistrict->GetOwner() != pkUnit->GetOwner() ||
+            domain != GameCore::DomainTypes::DOMAIN_SEA) return false;
     }
 
     if (GameCore::Unit::Placement::IsValidLocation(pkUnit, kDestination, 1, nullptr,
