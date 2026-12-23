@@ -37,7 +37,7 @@
 #include "GameCore/Player/Operations/Types/TypeHash.hpp"
 #include "GameCore/YieldTypes.hpp"
 #include "GameCore/PseudoYieldTypes.hpp"
-#include "../../../../include/GameCore/BoundedKnapsack.hpp"
+#include "GameCore/BoundedKnapsack.inl"
 #include "AutoVariableString.hpp"
 #include "GameCore/Messages/Manager.hpp"
 #include "GameCore/Player/Operations/Request.hpp"
