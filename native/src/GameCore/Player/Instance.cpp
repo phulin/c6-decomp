@@ -1508,11 +1508,6 @@ int GameCore::Player::Instance::GetHealingFromDispersal() const { return m_iHeal
 
 namespace GameCore::Player {
 
-// Linux XP2 RVA 0x2427bd0
-const Scoring & Instance::GetScoring() const {
-    return *m_pkScoring;
-}
-
 // Linux XP2 RVA 0x2870f70
 bool Instance::GetTerrainWorkImpassable(TerrainTypes eTerrain) const {
     return m_aTerrainWorkImpassable.get()[static_cast<int>(eTerrain)] > 0;

@@ -42,9 +42,7 @@ bool CollectionRequirement::OnInitialize(const GameEffects::RequirementParameter
         [this](const std::unique_ptr<GameEffects::IModifierCollectionFactory>& candidate) {
             return candidate->GetTypeId() == m_CollectionId;
         });
-    if (collectionIt == collectionFactories.end()) return false;
-
-    {
+    if (collectionIt != collectionFactories.end()) {
         GameEffects::CollectionParameters params(parameters.GameEffects, GetSubject());
         m_Collection = (*collectionIt)->Create(params);
     }

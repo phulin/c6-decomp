@@ -196,15 +196,16 @@ GameEffects::AttachModifierResult GameEffects::ModifierSystem::AttachModifier(
     const GameEffects::ModifierObjectReference& owner,
     const GameEffects::ModifierDefinitionReference& definition,
     GameEffects::ArgumentList extraArguments, bool bActivate) {
-    if (!definition)
-        return GameEffects::AttachModifierResult(GameEffects::AttachModifierResultCode::UnknownError);
-    if (extraArguments.end() != extraArguments.begin()) {
-        GameEffects::Memory::Allocator<GameEffects::IModifierDefinition> alloc;
-        std::shared_ptr<GameEffects::SimpleModifierDefinition> extended =
-            std::allocate_shared<GameEffects::SimpleModifierDefinition>(alloc, *definition, extraArguments);
-        return AttachModifier(owner, extended, bActivate);
+    if (definition) {
+        if (extraArguments.size() > 0) {
+            GameEffects::Memory::Allocator<GameEffects::IModifierDefinition> alloc;
+            std::shared_ptr<GameEffects::SimpleModifierDefinition> extended =
+                std::allocate_shared<GameEffects::SimpleModifierDefinition>(alloc, *definition, extraArguments);
+            return AttachModifier(owner, extended, bActivate);
+        }
+        return AttachModifier(owner, definition, bActivate);
     }
-    return AttachModifier(owner, definition, bActivate);
+    return GameEffects::AttachModifierResult(GameEffects::AttachModifierResultCode::UnknownError);
 }
 
 // Linux XP2 RVA 0x232f920
