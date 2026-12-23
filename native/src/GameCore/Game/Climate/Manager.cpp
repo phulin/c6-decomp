@@ -1,3 +1,4 @@
+#include "GameCore/Map/Plot/Instance.inl"
 #include "GameCore/Map/Plot/ContinentAccess.inl"
 #include "GameCore/Map/IInstance.inl"
 #include "FAutoVariableAccess.inl"
@@ -63,7 +64,6 @@
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/Map/Functions.hpp"
 #include "GameCore/Map/Instance.hpp"
-#include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/Plot/CityAttributes.hpp"
 #include "GameCore/Map/Terrain/Manager.hpp"
 #include "GameCore/Map/Route/Builder.hpp"
@@ -125,8 +125,7 @@ Manager * Manager::CreateComponent() {
 Manager::Manager()
     : m_syncArchive(*this, AutoVariableString("Game::Climate"), AutoVariable::GetSyncManager()),
       m_kValues(m_syncArchive) {
-    Player::ComponentID kComponentID(PlayerTypes::NO_PLAYER, 0, Player::ComponentID::GAME_CLIMATE);
-    m_syncArchive.SetID(kComponentID.GetBits());
+    m_syncArchive.SetID(Player::ComponentID(PlayerTypes::NO_PLAYER, 0, Player::ComponentID::GAME_CLIMATE).GetBits());
 }
 
 // Linux XP2 RVA 0x296b090
@@ -1657,7 +1656,7 @@ GameCore::DirectionTypes Manager::GetStormDirection(int iCurrentLocation) {
     GameCore::Utilities::WeightedVector<GameCore::DirectionTypes, 1> kPotentialMoveDirections;
     int iStormLatitude = pkMap->GetPlotLatitude(pkPlot->GetX(), pkPlot->GetY());
     const auto & pWinds = GameCore::Definitions::GetPrevailingWindDefinitions();
-    for (const GameCore::Definition::PrevailingWind * const & kWind : pWinds) {
+    for (auto * const & kWind : pWinds) {
         GameCore::DirectionTypes eDirection = GameCore::Definition::Utility::NameToDirectionType(
             GameCore::Utilities::MakeHash(kWind->GetDirectionType()));
         if (kWind->GetMinimumLatitude() <= iStormLatitude && kWind->GetMaximumLatitude() >= iStormLatitude) {

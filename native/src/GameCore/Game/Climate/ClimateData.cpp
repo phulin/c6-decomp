@@ -1,3 +1,5 @@
+#include "GameCore/Game/Climate/Drought.inl"
+#include "GameCore/Player/ComponentIDAccess.inl"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Game/Climate/Storm.hpp"
 #include "GameCore/Player/ComponentID.inl"

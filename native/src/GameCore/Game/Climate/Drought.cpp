@@ -48,11 +48,6 @@ int Drought::GetTurnEndPlot() const {
     return m_aTurnEndPlots.size() ? m_aTurnEndPlots[m_aTurnEndPlots.size() - 1] : -1;
 }
 
-// Linux XP2 RVA 0x2974030
-bool Drought::IsActive() const {
-    return m_bActive;
-}
-
 // Linux XP2 RVA 0x2974c50
 int Drought::GetEndTurn() const {
     return m_iEndTurn;
