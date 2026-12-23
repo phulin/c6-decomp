@@ -1,3 +1,4 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/CityHasDistrictsRequirement.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/City/Districts.hpp"
@@ -7,7 +8,9 @@ namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20eeb30
 GameRequirementAnalysis::DataPtr CityHasDistrictsRequirement::clone(DataPtr data) const {
-    auto* copy = new NumDistrictsData;
+    auto* copy = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp",
+        573, 0x33, 0) NumDistrictsData;
     copy->m_numDistricts = static_cast<const NumDistrictsData*>(data)->m_numDistricts;
     return copy;
 }

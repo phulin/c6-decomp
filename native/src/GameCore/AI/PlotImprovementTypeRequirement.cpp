@@ -1,3 +1,4 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/PlotImprovementTypeRequirement.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
@@ -13,9 +14,11 @@ bool PlotImprovementTypeRequirement::MeetsRequirement(GameModifierAnalysis& anal
 
 // Linux XP2 RVA 0x20f0f30
 GameRequirementAnalysis::DataPtr PlotImprovementTypeRequirement::clone(DataPtr data) const {
-    auto copy = std::make_unique<ImprovementTypeData>();
+    auto* copy = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp",
+        1440, 0x33, 0) ImprovementTypeData;
     copy->m_improvement = static_cast<const ImprovementTypeData*>(data)->m_improvement;
-    return copy.release();
+    return copy;
 }
 
 } // namespace GameCore::AI

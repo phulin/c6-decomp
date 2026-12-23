@@ -17,7 +17,7 @@ class GameRequirementAnalysis {
 public:
     struct AnalysisData {
         // XP2 declaration 0x20f38b0
-        AnalysisData();
+        AnalysisData() = default;
         // XP2 declaration 0x20f38e0
         // XP2 declaration 0x20f39b0
         virtual ~AnalysisData();

@@ -1,3 +1,4 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/CityHasGoodDistrictRequirement.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/Definition/DefinitionCollection.inl"
@@ -17,7 +18,9 @@ GameRequirementAnalysis::DataPtr CityHasGoodDistrictRequirement::InitializeData(
     const auto yield = processor.GetDefinitionIndex("YieldType", Definitions::GetYieldDefinitions(), UINT32_MAX);
     const auto district = processor.GetDefinitionIndex("DistrictType", Definitions::GetDistrictDefinitions(), UINT32_MAX);
     if (yield == UINT32_MAX || district == UINT32_MAX) return nullptr;
-    auto* data = new DistrictData;
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp",
+        617, 0x33, 0) DistrictData;
     data->m_amount = amount;
     data->m_district = DistrictTypes(district);
     data->m_yield = YieldTypes(yield);
@@ -26,7 +29,9 @@ GameRequirementAnalysis::DataPtr CityHasGoodDistrictRequirement::InitializeData(
 
 // Linux XP2 RVA 0x20eedf0
 GameRequirementAnalysis::DataPtr CityHasGoodDistrictRequirement::clone(DataPtr data) const {
-    auto* copy = new DistrictData;
+    auto* copy = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp",
+        642, 0x33, 0) DistrictData;
     const auto* info = static_cast<const DistrictData*>(data);
     copy->m_amount = info->m_amount;
     copy->m_district = info->m_district;
