@@ -242,8 +242,9 @@ void Espionage::Uninitialize() {
 // Linux XP2 RVA 0x20af990
 void Espionage::InitializeSignals() {
     m_startTurnSignal = m_player->GetSignals().OnStartNewTurn.Subscribe(
-        [this](GameCore::AI::Control::ControlPriority) {
-            m_doneOffTurn.edit() = false;
+        // Linux XP2 RVA 0x20b3160
+        [this](const GameCore::AI::Control::ControlPriority&) {
+            m_doneOffTurn = false;
             return true;
         });
     m_turnActivatedSignal = m_player->GetSignals().OnTurnActivate.Subscribe(
