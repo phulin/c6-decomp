@@ -20,6 +20,7 @@
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Map/CityPlots.hpp"
+#include "GameCore/Map/LayerUnitIDVector.hpp"
 #include "GameCore/Map/ComponentIDFixedVector.hpp"
 #include "GameCore/Map/Functions.hpp"
 #include "GameCore/Map/IInstance.hpp"
@@ -79,10 +80,10 @@ void Instance::InitializePostLoad() {
     const uint uiPlotCount = kMap.GetPlotCount();
     for (uint uiPlotIndex = 0; uiPlotIndex < uiPlotCount; ++uiPlotIndex) {
         const GameCore::PlotCoord kLocation = kMap.GetPlotXY(uiPlotIndex);
-        const GameCore::Map::ComponentIDFixedVector& kUnits =
+        const GameCore::Map::LayerUnitIDVector& kUnits =
             kMapUnits.GetUnitsByIndex(kLocation, iFromLayerIndex);
         if (kUnits.size() == 0) continue;
-        GameCore::Map::ComponentIDFixedVector kTempUnits(kUnits);
+        GameCore::Map::LayerUnitIDVector kTempUnits(kUnits);
         for (GameCore::Player::ComponentID kUnitID : kTempUnits) {
             GameCore::Unit::Instance* pkUnit = GameCore::Unit::CManager::EditUnit(kUnitID);
             if (pkUnit) {
@@ -106,8 +107,8 @@ uint Instance::GetDefaultMapLayer(GameCore::UnitTypes eType) {
     if (hType == 0xe2be9ece) return 1;
     if (hType == 0x2373daa6) return 2;
     if (GameCore::Types::GetIndex(eType) == static_cast<GameCore::UnitTypes>(-1)) return 0;
-    if (GameCore::Context::Globals::GetTags()->HasTag(hType, "CLASS_RELIGIOUS_ALL")) return 3;
-    return 0;
+    if (!GameCore::Context::Globals::GetTags()->HasTag(hType, "CLASS_RELIGIOUS_ALL")) return 0;
+    return 3;
 }
 
 // Linux XP2 RVA 0x2bef410
@@ -128,14 +129,14 @@ void Instance::AwardPostMoveBonuses(GameCore::Unit::Instance* pkInstance, const 
 // Linux XP2 RVA 0x2bef4b0
 void Instance::NotifyBarbarianApproach(GameCore::Unit::Instance* pkInstance, const GameCore::PlotCoord& kWhere) {
     if (!pkInstance->IsBarbarian()) return;
-    const int iTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
+    int iTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
     const GameCore::Map::Instance& kMap = GameCore::Map::Get();
     const eastl::fixed_vector<GameCore::Player::Instance*, 64, true, eastl::allocator>& players =
         GameCore::Player::Manager::GetInstance().GetAlive();
     for (GameCore::Player::Instance* pkPlayer : players) {
         GameCore::Player::Cities& kPlayerCities = pkPlayer->EditCities();
-        for (RecycledIDContainer<GameCore::City::Instance, 8, 16>::iterator pCity = kPlayerCities.Begin();
-             pCity != kPlayerCities.End(); ++pCity) {
+        RecycledIDContainer<GameCore::City::Instance, 8, 16>::iterator pCity = kPlayerCities.Begin();
+        do {
             if (kMap.GetPlotDistance(kWhere, pCity->GetLocation()) <= 2) {
                 if (pCity->GetLastBarbarianInvasionTurn() != -1 &&
                     iTurn < pCity->GetLastBarbarianInvasionTurn() + 10) continue;
@@ -147,7 +148,7 @@ void Instance::NotifyBarbarianApproach(GameCore::Unit::Instance* pkInstance, con
                 const GameCore::Reporting::Notification::Type kType(0x2a43004b);
                 GameCore::Reporting::Notification::Send(eOwner, kType, kWhere, szMessage, szSummary);
             }
-        }
+        } while (++pCity != kPlayerCities.End());
     }
 }
 
@@ -390,7 +391,7 @@ void Instance::ExpelFromPlot(const GameCore::PlotCoord kLocation, ExpelOptions* 
                 }
                 GameCore::PlotCoord alternateLocation;
                 const auto kResult = GameCore::Unit::Placement::IsValidLocation(
-                    pkUnit->GetFormation(), pkUnit->GetLocation(), 0x10, &alternateLocation,
+                    pkUnit->GetFormation(), kLocation, 0x10, &alternateLocation,
                     0x7fffffff, pCheckFunc);
                 if (kResult == 2) {
                     GameCore::Unit::Placement::Set(pkUnit->EditFormation(), alternateLocation, 1, 0);
@@ -459,13 +460,13 @@ void Instance::ExpelFromCity(ExpelOptions* pkOptions) {
     const GameCore::City::Instance* pkCity = GameCore::City::CManager::GetCity(pkOptions->kExpeller);
     if (!pkCity) return;
     const GameCore::Map::Instance& kMap = GameCore::Map::GetInstance();
-    eastl::vector<int, eastl::allocator> kPlots;
+    GameCore::Map::CityPlotArray kPlots;
     const GameCore::Map::CityPlots& kCityPlots = kMap.GetCityPlots();
     const GameCore::Player::CityID kCityID = pkCity->GetComponentID();
     kCityPlots.GetPurchasedPlots(kCityID, kPlots);
     if (kPlots.size()) {
-        eastl::vector<int, eastl::allocator>::iterator it = kPlots.begin();
-        const eastl::vector<int, eastl::allocator>::iterator itEnd = kPlots.end();
+        GameCore::Map::CityPlotArray::iterator it = kPlots.begin();
+        const GameCore::Map::CityPlotArray::iterator itEnd = kPlots.end();
         for (; it != itEnd; ++it) {
             this->ExpelFromPlot(kMap.GetPlotXY(*it), pkOptions);
         }

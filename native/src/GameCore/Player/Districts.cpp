@@ -43,10 +43,12 @@ GameCore::Player::Instance & Districts::EditPlayer() {
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/Civic.hpp"
 #include "GameCore/Definition/Civilization.hpp"
+#include "GameCore/Definition/CivilizationReference.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/DistrictReplace.hpp"
 #include "GameCore/Definition/ExcludedDistrict.hpp"
 #include "GameCore/Definition/Leader.hpp"
+#include "GameCore/Definition/LeaderReference.hpp"
 #include "GameCore/Definition/Technology.hpp"
 #include "GameCore/Definition/Utility.hpp"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
@@ -400,7 +402,7 @@ void Districts::Initialize(GameCore::Player::Instance* pPlayer) {
 GameCore::District::Instance* Districts::Create(int iX, int iY,
     GameCore::DistrictTypes eDistrictType, GameCore::City::Instance* pkOwner) {
     GameCore::District::Instance* district = nullptr;
-    const GameCore::IDType id = m_kDistricts.Add(&district);
+    GameCore::IDType id = m_kDistricts.Add(&district);
     if (district) {
         district->m_id = id;
         district->SetLocation(iX, iY);
@@ -525,9 +527,10 @@ GameCore::TechTypes Districts::FindDistrictUnlockModifiedTech(GameCore::District
 // Linux XP2 RVA 0x2ae2460
 GameCore::IDType Districts::FindCityConstructing(GameCore::DistrictTypes eDistrict) {
     auto it = m_kDistricts.Begin();
-    const auto end = m_kDistricts.End();
-    while (it != end) {
-        if (it->GetType() == eDistrict && !it->IsComplete()) return it->GetCityID();
+    while (it != m_kDistricts.End()) {
+        if (it->GetType() == eDistrict) {
+            if (!it->IsComplete()) return it->GetCityID();
+        }
         it++;
     }
     return 0xffffffffu;
@@ -538,8 +541,7 @@ int Districts::GetNumDistrictsOfType(GameCore::DistrictTypes eDistrict,
     bool includePillaged, bool includeIncomplete) const {
     int count = 0;
     auto it = m_kDistricts.Begin();
-    const auto end = m_kDistricts.End();
-    while (it != end) {
+    while (it != m_kDistricts.End()) {
         if (it->GetType() == eDistrict) {
             if (includeIncomplete || it->IsComplete()) {
                 if (includePillaged || !it->IsPillaged()) ++count;
@@ -601,60 +603,77 @@ int Districts::RecomputeCost(GameCore::DistrictTypes eDistrict) {
     const auto* district = Definitions::GetDistrictDefinitions().At(static_cast<unsigned>(eDistrict));
     const auto model = GameCore::Definition::Utility::NameToCostProgressionModel(
         district->GetCostProgressionModelHash());
-    const int iBaseCost = district->GetCost();
-    const int iParam1 = district->GetCostProgressionParam1();
-    int iData1 = 0;
-    const auto& player = GetPlayer();
-    auto& rules = Rules::Economic::Get();
-
+    int iBaseCost = district->GetCost();
+    int iParam1 = district->GetCostProgressionParam1();
+    int iUpdatedCost;
     switch (model) {
     case GameCore::CostProgressionModels::COST_PROGRESSION_PREVIOUS_COPIES:
-        iData1 = player.GetStats().GetNumDistrictsOfType(eDistrict, true, true, true);
-        break;
-    case GameCore::CostProgressionModels::COST_PROGRESSION_GAME_PROGRESS: {
-        const int tech = player.GetTechs().GetPercentCompleteAllTechs();
-        const int civic = player.GetCulture().GetPercentCompleteAllCivics();
-        iData1 = tech > civic ? player.GetTechs().GetPercentCompleteAllTechs() :
-            player.GetCulture().GetPercentCompleteAllCivics();
+    case GameCore::CostProgressionModels::COST_PROGRESSION_EXP_COPIES_PLUS_TECH: {
+        int iData1 = GetPlayer().GetStats().GetNumDistrictsOfType(eDistrict, true, true, true);
+        iUpdatedCost = Rules::Economic::Get().ComputeCostEscalation(
+            model, iBaseCost, iParam1, iData1, m_pPlayer.edit());
         break;
     }
-    case GameCore::CostProgressionModels::COST_PROGRESSION_EXP_COPIES_PLUS_TECH:
-        iData1 = player.GetStats().GetNumDistrictsOfType(eDistrict, true, true, true);
+    case GameCore::CostProgressionModels::COST_PROGRESSION_GAME_PROGRESS: {
+        const int iTechProgress = GetPlayer().GetTechs().GetPercentCompleteAllTechs();
+        const int iCivicProgress = GetPlayer().GetCulture().GetPercentCompleteAllCivics();
+        int iData1 = iTechProgress > iCivicProgress
+            ? GetPlayer().GetTechs().GetPercentCompleteAllTechs()
+            : GetPlayer().GetCulture().GetPercentCompleteAllCivics();
+        iUpdatedCost = Rules::Economic::Get().ComputeCostEscalation(
+            model, iBaseCost, iParam1, iData1, m_pPlayer.edit());
         break;
-    case GameCore::CostProgressionModels::COST_PROGRESSION_NUM_CITIES_PLUS_TECH:
-        iData1 = player.GetCities().GetCount();
+    }
+    case GameCore::CostProgressionModels::COST_PROGRESSION_NUM_CITIES_PLUS_TECH: {
+        int iData1 = GetPlayer().GetCities().GetCount();
+        iUpdatedCost = Rules::Economic::Get().ComputeCostEscalation(
+            model, iBaseCost, iParam1, iData1, m_pPlayer.edit());
         break;
+    }
     case GameCore::CostProgressionModels::COST_PROGRESSION_NUM_OVER_AVG_PLUS_TECH: {
-        const auto& stats = player.GetStats();
+        const auto& stats = GetPlayer().GetStats();
         const int iCount = stats.GetNumDistrictsOfType(eDistrict, true, true, true);
         const auto xAverage = stats.GetAverageNumConstructableDistricts();
-        const float average = xAverage.AsFloat();
-        const float count = static_cast<float>(iCount);
-        if (average < count)
-            iData1 = static_cast<int>(static_cast<float>(iCount * 100) - average * 100.0f);
+        int iData1;
+        if (xAverage.AsFloat() < static_cast<float>(iCount)) {
+            iData1 = static_cast<int>(xAverage.AsFloat() * 100.0f +
+                                      static_cast<float>(iCount * 100));
+        } else {
+            iData1 = 0;
+        }
+        iUpdatedCost = Rules::Economic::Get().ComputeCostEscalation(
+            model, iBaseCost, iParam1, iData1, m_pPlayer.edit());
         break;
     }
     case GameCore::CostProgressionModels::COST_PROGRESSION_NUM_UNDER_AVG_PLUS_TECH: {
-        const auto& stats = player.GetStats();
+        const auto& stats = GetPlayer().GetStats();
         const int iCount = stats.GetNumDistrictsOfType(eDistrict, true, true, true);
         const auto xAverage = stats.GetAverageNumConstructableDistricts();
-        if (xAverage.AsInt() > 0 && xAverage.AsFloat() >= static_cast<float>(iCount))
-            iData1 = static_cast<int>(xAverage.AsFloat() * 100.0f - static_cast<float>(iCount * 100));
+        int iData1;
+        if (xAverage.AsInt() > 0 && xAverage.AsFloat() >= static_cast<float>(iCount)) {
+            iData1 = static_cast<int>(xAverage.AsFloat() * 100.0f -
+                                      static_cast<float>(iCount * 100));
+        } else {
+            iData1 = 0;
+        }
+        iUpdatedCost = Rules::Economic::Get().ComputeCostEscalation(
+            model, iBaseCost, iParam1, iData1, m_pPlayer.edit());
         break;
     }
     default:
+        iUpdatedCost = Rules::Economic::Get().ComputeCostEscalation(
+            model, iBaseCost, iParam1, iBaseCost, m_pPlayer.edit());
         break;
     }
 
-    int iUpdatedCost = rules.ComputeCostEscalation(model, iBaseCost, iParam1, iData1, &player);
     FixedPoint xDistrictProductionEraMultiplier(1);
-    if (player.GetEra() != GameCore::EraTypes::NO_ERA) {
+    if (GetPlayer().GetEra() != GameCore::EraTypes::NO_ERA) {
         const int rate = GameCore::Player::Initializer::GetDistrictProductionRate(
             *Context::Globals::GetConfiguration());
         xDistrictProductionEraMultiplier =
             (FixedPoint(100) - FixedPoint(rate)) / FixedPoint(100);
     }
-    iUpdatedCost = rules.AdjustForGameSpeed(iUpdatedCost);
+    iUpdatedCost = Rules::Economic::Get().AdjustForGameSpeed(iUpdatedCost);
     const int iCost = std::max(1, (FixedPoint(iUpdatedCost) * xDistrictProductionEraMultiplier).AsInt());
     m_aCurrentDistrictCost.edit()[static_cast<size_t>(eDistrict)] = iCost;
     return iCost;
@@ -675,20 +694,32 @@ void Districts::AwardDistrictCreateYield(GameCore::DistrictTypes eDistrict,
         if (Context::Globals::ObserverCanSeePlayer(GetPlayer().GetID())) {
             Localization::String text;
             if (it->m_eYield == GameCore::YIELD_GOLD) {
-                const Localization::String label = Localization::Lookup("LOC_GOODYHUT_LARGE_GOLD_DESCRIPTION");
-                text = label;
+                {
+                    const Localization::String label =
+                        Localization::Lookup("LOC_GOODYHUT_LARGE_GOLD_DESCRIPTION");
+                    text = label;
+                }
                 text << amount;
             } else if (it->m_eYield == GameCore::YIELD_FAITH) {
-                const Localization::String label = Localization::Lookup("LOC_GOOYDHUT_LARGE_FAITH_DESCRIPTION");
-                text = label;
+                {
+                    const Localization::String label =
+                        Localization::Lookup("LOC_GOOYDHUT_LARGE_FAITH_DESCRIPTION");
+                    text = label;
+                }
                 text << amount;
             } else if (it->m_eYield == GameCore::YIELD_SCIENCE) {
-                const Localization::String label = Localization::Lookup("LOC_GOODYHUT_LARGE_SCIENCE_DESCRIPTION");
-                text = label;
+                {
+                    const Localization::String label =
+                        Localization::Lookup("LOC_GOODYHUT_LARGE_SCIENCE_DESCRIPTION");
+                    text = label;
+                }
                 text << amount;
             } else if (it->m_eYield == GameCore::YIELD_CULTURE) {
-                const Localization::String label = Localization::Lookup("LOC_GOODYHUT_LARGE_CULTURE_DESCRIPTION");
-                text = label;
+                {
+                    const Localization::String label =
+                        Localization::Lookup("LOC_GOODYHUT_LARGE_CULTURE_DESCRIPTION");
+                    text = label;
+                }
                 text << amount;
             }
             const GameCore::Reporting::Event::Type event(0x45b517d6u,
@@ -720,10 +751,11 @@ void Districts::OnDistrictConstructed(GameCore::District::Instance* pkDistrict,
             int iCheapest = 0x7fffffff;
             GameCore::BuildingTypes eBuilding = static_cast<GameCore::BuildingTypes>(-1);
             for (; it != end; ++it) {
-                const auto* districtBuilding = *it;
+                const auto* const districtBuilding = *it;
                 if (districtBuilding->GetCost() >= iCheapest) continue;
                 iCheapest = districtBuilding->GetCost();
-                const auto eTempBuilding = GameCore::BuildingTypes(districtBuilding->GetCollectionIndex());
+                GameCore::BuildingTypes eTempBuilding =
+                    GameCore::BuildingTypes(districtBuilding->GetCollectionIndex());
                 if (GetPlayer().GetCities().CanEverConstruct(eTempBuilding)) eBuilding = eTempBuilding;
             }
             if (eBuilding != GameCore::BuildingTypes(-1)) {
@@ -752,53 +784,64 @@ void Districts::SetCanEverZone() {
     m_districtBuildMap.edit().clear();
     m_districtBuildMap.edit().resize(districts.GetCount(), GameCore::DistrictTypes(-1));
 
-    const auto& configuration = GetPlayer().GetConfiguration();
-    const auto* civilization = Definitions::GetCivilizationDefinitions().Find(
-        static_cast<unsigned>(configuration.GetCivilizationTypeID()));
-    const auto* leader = Definitions::GetLeaderDefinitions().Find(
-        static_cast<unsigned>(configuration.GetLeaderTypeID()));
-    if (!civilization && !leader) return;
+    const GameCore::CivilizationTypes eCivilization =
+        GetPlayer().GetConfiguration().GetCivilizationTypeID();
+    const auto& kCivs = Definitions::GetCivilizationDefinitions();
+    const GameCore::Definition::CivilizationReference civ =
+        kCivs.Find(static_cast<unsigned>(eCivilization));
+    const GameCore::LeaderTypes eLeader = GetPlayer().GetConfiguration().GetLeaderTypeID();
+    const auto& kLeaders = Definitions::GetLeaderDefinitions();
+    const GameCore::Definition::LeaderReference leader =
+        kLeaders.Find(static_cast<unsigned>(eLeader));
+    if (!civ && !leader) return;
 
-    for (auto districtIt = districts.begin(); districtIt != districts.end(); ++districtIt) {
-        const auto* district = *districtIt;
-        const auto index = district->GetCollectionIndex();
-        if (m_districtBuildMap.get()[static_cast<size_t>(index)] != GameCore::DistrictTypes(-1)) continue;
-        m_districtBuildMap.edit()[static_cast<size_t>(index)] = GameCore::DistrictTypes(index);
+    for (GameCore::Definition::District* const& district : districts) {
+        if (m_districtBuildMap.get()[static_cast<size_t>(district->GetCollectionIndex())] !=
+            GameCore::DistrictTypes(-1)) continue;
+        m_districtBuildMap.edit()[static_cast<size_t>(district->GetCollectionIndex())] =
+            GameCore::DistrictTypes(district->GetCollectionIndex());
 
         const auto* trait = district->GetTraitReference();
         bool bZone = true;
         if (trait) {
             bool hasTrait = false;
-            if (civilization && civilization->GetTraitCollection().Contains(trait)) {
+            if (civ && civ->GetTraitCollection().Contains(trait)) {
                 hasTrait = true;
                 const auto& replaces = district->GetReplacesCollection();
-                for (auto replaceIt = replaces.begin(); replaceIt != replaces.end(); ++replaceIt) {
-                    const auto replaced = (*replaceIt)->GetBaseDistrictReference()->GetCollectionIndex();
-                    m_districtBuildMap.edit()[static_cast<size_t>(replaced)] = GameCore::DistrictTypes(index);
+                for (const GameCore::Definition::DistrictReplace* const& replaceDef : replaces) {
+                    const uint replacedDistrict =
+                        replaceDef->GetBaseDistrictReference()->GetCollectionIndex();
+                    const uint districtIndex = district->GetCollectionIndex();
+                    m_districtBuildMap.edit()[static_cast<size_t>(replacedDistrict)] =
+                        GameCore::DistrictTypes(districtIndex);
                 }
             } else if (leader && leader->GetTraitCollection().Contains(trait)) {
                 hasTrait = true;
                 const auto& replaces = district->GetReplacesCollection();
-                for (auto replaceIt = replaces.begin(); replaceIt != replaces.end(); ++replaceIt) {
-                    const auto replaced = (*replaceIt)->GetBaseDistrictReference()->GetCollectionIndex();
-                    m_districtBuildMap.edit()[static_cast<size_t>(replaced)] = GameCore::DistrictTypes(index);
+                for (const GameCore::Definition::DistrictReplace* const& replaceDef : replaces) {
+                    const uint replacedDistrict =
+                        replaceDef->GetBaseDistrictReference()->GetCollectionIndex();
+                    const uint districtIndex = district->GetCollectionIndex();
+                    m_districtBuildMap.edit()[static_cast<size_t>(replacedDistrict)] =
+                        GameCore::DistrictTypes(districtIndex);
                 }
             }
             if (!hasTrait) bZone = false;
         }
 
         const auto& exclusions = district->GetExclusionReference();
-        for (auto exclusionIt = exclusions.begin(); exclusionIt != exclusions.end(); ++exclusionIt) {
-            const auto* exclusion = *exclusionIt;
-            if (!exclusion) continue;
-            const auto* excludedTrait = exclusion->GetTraitReference();
-            if (civilization && civilization->GetTraitCollection().Contains(excludedTrait)) {
+        for (const GameCore::Definition::ExcludedDistrict* const& exclusionTraitRefWeak : exclusions) {
+            if (!exclusionTraitRefWeak) continue;
+            const auto* exclusionTraitRef = exclusionTraitRefWeak->GetTraitReference();
+            if (civ && civ->GetTraitCollection().Contains(exclusionTraitRef)) {
                 bZone = false;
-            } else if (leader && leader->GetTraitCollection().Contains(excludedTrait)) {
+            } else if (leader && leader->GetTraitCollection().Contains(exclusionTraitRef)) {
                 bZone = false;
             }
         }
-        if (!bZone) m_districtBuildMap.edit()[static_cast<size_t>(index)] = GameCore::DistrictTypes(-1);
+        if (!bZone)
+            m_districtBuildMap.edit()[static_cast<size_t>(district->GetCollectionIndex())] =
+                GameCore::DistrictTypes(-1);
     }
 }
 
@@ -842,8 +885,7 @@ bool Districts::HaveTechAndCivicToZone(GameCore::DistrictTypes eDistrict,
 int Districts::GetReligionHealRate(const GameCore::Map::Plot::Instance* pkPlot) const {
     int iBestHealRate = 0;
     auto it = m_kDistricts.Begin();
-    const auto end = m_kDistricts.End();
-    while (it != end) {
+    while (it != m_kDistricts.End()) {
         const auto* definition = Definitions::GetDistrictDefinitions().At(
             static_cast<unsigned>(it->GetType()));
         if (definition->IsAllowsHolyCity() && it->IsComplete()) {
