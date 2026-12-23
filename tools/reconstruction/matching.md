@@ -260,6 +260,23 @@ A matching function body says nothing about the implementations of its
 callees, exception tables or the behavior of the entire program. A mismatch
 alone is insufficient evidence of a gameplay bug.
 
+### Matching boolean returns across files
+
+Group callers with the same final comparison and inspect the jump targets
+in XP2 first. At `0x2b2bc40`, the signed `jge` skips the instruction that
+clears the return value. The starting era must be at least the obsolete
+era. At `0x2aaeab0`, the missing-promise branch jumps directly to the
+true return. Both were behavior differences.
+
+When the conditions agree, look for `mov al, 1`, a conditional jump and
+`xor eax, eax` in XP2 where Clang emitted `setcc`. Try nesting the
+successful comparison inside the positive guard with a shared false
+return. The seven gold and faith purchase checks in `1819015fa` matched
+with this structure. For example, `Treasury::CanAffordBuilding` checks
+the city before computing the cost, then returns true if the cost is
+within the balance. Check the other callers in the same matcher run.
+Retain the original call order and the lifetimes of temporary objects.
+
 ### Diagnosing register swaps
 
 If the calls, comparisons and loop instructions agree but registers differ,
