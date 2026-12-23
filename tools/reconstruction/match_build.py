@@ -226,6 +226,14 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
             for path in ("GameEffects/Instance.cpp", "GameEffects/DatabaseUtility.cpp"):
                 if path not in includes and path not in context:
                     context.extend(["-include", path])
+        # WorldBuilder_Mod_Manager.cpp defines these constructors in the
+        # same unit. With both bodies visible, the final construction at
+        # 0x2d67ca0 needs no cleanup for WorldBuilderSettings.
+        if source.resolve() == ROOT / "native/src/GameCore/WorldBuilder/Mod/Manager.cpp":
+            for path in ("GameCore/WorldBuilder/Mod/CommonData.cpp",
+                         "GameCore/WorldBuilder/Mod/LocalizationStringTable.cpp"):
+                if path not in includes:
+                    context.extend(["-include", path])
         # The game effects unity build also sees the Instance accessors
         # and log priority getter. Their nonthrowing bodies affect cleanup
         # at 0x23de346 and in the modifier attachment loops (0x23e2fc0).
