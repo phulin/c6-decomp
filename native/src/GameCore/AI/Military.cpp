@@ -2,6 +2,7 @@
 #include "GameCore/IndexList.inl"
 #include "GameCore/Message/Functions.inl"
 #include "GameCore/Message/Signal.inl"
+#include "FAutoVariableConstructor.inl"
 #include "GameCore/AI/Operation/TeamDefinition.hpp"
 #include "GameCore/AI/Operation/TeamRequirement.hpp"
 #include "GameCore/AI/Operation/OperationTeam.hpp"
@@ -17,47 +18,92 @@
 #include "GameCore/AI/Military.hpp"
 #include "FAutoArchive.hpp"
 #include "FAutoArchiveHeader.hpp"
+#include "AutoVariable/Functions.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/CultureAi.hpp"
+#include "GameCore/AI/Economic.hpp"
+#include "GameCore/AI/Functions.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
+#include "GameCore/AI/CivKnowledge.hpp"
+#include "GameCore/AI/CityKnowledge.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/MilitaryDefense.hpp"
+#include "GameCore/AI/Operation/OperationEvaluator.hpp"
 #include "GameCore/AI/Operation/Operation.hpp"
 #include "GameCore/AI/Operation/OperationDef.hpp"
-#include "GameCore/AI/Operation/OperationEvaluator.hpp"
+#include "GameCore/AI/UnitProduction.hpp"
+#include "GameCore/AI/UnitEfficiencyInfo.hpp"
+#include "GameCore/AI/AiScoutUseType.hpp"
+#include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/Targets.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Instance.hpp"
+#include "GameCore/City/CManager.hpp"
+#include "GameCore/City/Manager.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Agenda.hpp"
+#include "GameCore/Definition/AiOperationType.hpp"
 #include "GameCore/Definition/AiScoutUse.hpp"
 #include "GameCore/Definition/EmergencyAlliance.hpp"
 #include "GameCore/Definition/Leader.hpp"
 #include "GameCore/Definition/PseudoYield.hpp"
 #include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/Technology.hpp"
 #include "GameCore/Emergency/Manager.hpp"
+#include "GameCore/Emergency/Instance.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
+#include "GameCore/Game/Eras.hpp"
 #include "GameCore/Interfaces/ILoggingManager1.hpp"
+#include "GameCore/Interfaces/ILogFile1.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Game/NameManager.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Region/Container.hpp"
+#include "GameCore/Map/Region/Instance.hpp"
+#include "GameCore/Map/Area/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Influence.hpp"
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/Player/Signals.hpp"
 #include "GameCore/Player/Stats.hpp"
+#include "GameCore/Player/Techs.hpp"
+#include "GameCore/Rules/Economic/Instance.hpp"
+#include "GameCore/Rules/Economic/Functions.hpp"
+#include "GameCore/Types/Functions.hpp"
 #include "GameCore/PlotCoord.hpp"
+#include "GameCore/Utilities/Functions.hpp"
+#include "fastdelegate/MakeDelegate.inl"
 #include "GameCore/Unit/Experience.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Operations/Fortify.hpp"
 #include "GameCore/Unit/Upgrade/Manager.hpp"
 #include "Serialization/IStream.hpp"
+
+namespace GameCore {
+extern PseudoYieldTypes PSEUDOYIELD_UNIT_EXPLORER;
+extern PseudoYieldTypes PSEUDOYIELD_UNIT_NAVAL_COMBAT;
+extern PseudoYieldTypes PSEUDOYIELD_UNIT_COMBAT;
+extern PseudoYieldTypes PSEUDOYIELD_STANDING_ARMY_VALUE;
+extern PseudoYieldTypes PSEUDOYIELD_NUCLEAR_WEAPON;
+}
+
+namespace GameCore::AI {
+extern AiScoutUseType DEFAULT_LAND_SCOUTS;
+extern AiScoutUseType LAND_SCOUTS_PER_PRIMARY_REGION;
+extern AiScoutUseType LAND_SCOUTS_PER_SECONDARY_REGION;
+extern AiScoutUseType DEFAULT_NAVAL_SCOUTS;
+extern AiScoutUseType NAVAL_SCOUTS_FOR_WORLD_EXPLORATION;
+}
 
 // Linux XP2 RVA 0x206da10
 bool GameCore::AI::Military::HasAnalyzedForces() const {
@@ -367,22 +413,24 @@ bool Military::HasOperationAgainst(GameCore::PlayerTypes player, bool mustBeRead
                                    int unitRange,
                                    GameCore::AI::Operation::OPERATION_POINTS position) const {
     const GameCore::Map::Instance* const map = Context::Globals::GetMap();
-    for (const auto& op : GetAllOperations()) {
+    bool found = false;
+    for (const auto& op : m_activeOperations) {
         if (!op.IsActive() || op.GetEnemyPlayer() != player) continue;
         if (mustBeReady && (!op.IsReady() || !op.IsWarReady())) continue;
-        if (position == -1) return true;
+        found = true;
+        if (position == -1) return found;
         for (const auto& team : op) {
             const GameCore::PlotCoord desiredLocation(team.GetOpPosition(position));
             for (const unsigned int& unitId : team) {
                 GameCore::Unit::Instance* const unit = m_player->GetUnits().Find(unitId);
                 if (!unit || unit->IsDelayedDeath()) continue;
                 if (map->GetPlotDistance(desiredLocation, unit->GetLocation()) <= unitRange)
-                    return true;
+                    return found;
             }
         }
-        return false;
+        return found;
     }
-    return false;
+    return found;
 }
 
 // Linux XP2 RVA 0x2147540
@@ -530,6 +578,680 @@ void Military::InitArchive() {
 void Military::OnCityConquered(GameCore::PlayerTypes previousOwner, const GameCore::City::Instance *) {
     if (previousOwner == m_player->GetID())
         m_turnsCitiesTaken.edit().push_back(Context::Globals::GetGame()->GetCurrentGameTurn());
+}
+
+} // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x2146900
+Military::Military()
+    : m_syncArchive(*this, AutoVariableString("AI::Military"),
+                    AutoVariable::GetSyncManager()),
+      m_player(nullptr),
+      m_priority(AutoVariableString("m_priority"), m_syncArchive,
+                 Control::ControlPriority{2}, false),
+      m_doneOffTurn(false),
+      m_allowedOperationTypes(AutoVariableString("m_allowedOperationTypes"), m_syncArchive),
+      m_perWarOperationTypes(AutoVariableString("m_perWarOperationTypes"), m_syncArchive),
+      m_currentOperationTypes(AutoVariableString("m_currentOperationTypes"), m_syncArchive),
+      m_regionalCombatStrength(AutoVariableString("m_regionalCombatStrength"), m_syncArchive,
+                               0, false),
+      m_regionalEnemyStrength(AutoVariableString("m_regionalEnemyStrength"), m_syncArchive,
+                              0, false),
+      m_regionalOtherStrength(AutoVariableString("m_regionalOtherStrength"), m_syncArchive,
+                              0, false),
+      m_onWarFooting(AutoVariableString("m_onWarFooting"), m_syncArchive, false, false),
+      m_turnsCitiesTaken(AutoVariableString("m_turnsCitiesTaken"), m_syncArchive),
+      m_regionalMilitaryStrength(AutoVariableString("m_regionalMilitaryStrength"), m_syncArchive),
+      m_defaultUnitPreferences(AutoVariableString("m_defaultUnitPreferences"), m_syncArchive),
+      m_modifiedUnitPreferences(AutoVariableString("m_modifiedUnitPreferences"), m_syncArchive),
+      m_pseudoYieldPreferences(AutoVariableString("m_pseudoYieldPreferences"), m_syncArchive),
+      m_scoutUsePreferences(AutoVariableString("m_scoutUsePreferences"), m_syncArchive),
+      m_genericUnitPreference(AutoVariableString("m_genericUnitPreference"), m_syncArchive,
+                              FixedPoint(0), false),
+      m_desiredNumExplorers(AutoVariableString("m_desiredNumExplorers"), m_syncArchive,
+                            0, false),
+      m_desiredNumNavalExplorers(AutoVariableString("m_desiredNumNavalExplorers"), m_syncArchive,
+                                 1, false),
+      m_currentExplorers(AutoVariableString("m_currentExplorers"), m_syncArchive, 0, false),
+      m_currentNavalExplorers(AutoVariableString("m_currentNavalExplorers"), m_syncArchive,
+                              0, false),
+      m_levyMilitaryCost(AutoVariableString("m_levyMilitaryCost"), m_syncArchive),
+      m_levyMilitaryValue(AutoVariableString("m_levyMilitaryValue"), m_syncArchive),
+      m_allowUnitConstruction(AutoVariableString("m_allowUnitConstruction"), m_syncArchive,
+                              true, false),
+      m_prepareForWarWith(AutoVariableString("m_prepareForWarWith"), m_syncArchive),
+      m_playerRivals(AutoVariableString("m_playerRivals"), m_syncArchive),
+      m_mostDesiredTech(AutoVariableString("m_mostDesiredTech"), m_syncArchive,
+                        GameCore::TechTypes{-1}, false) {}
+
+// Linux XP2 RVA 0x2147880
+void Military::Uninitialize() {
+    m_syncArchive.SetID(UINT32_MAX);
+    for (auto& operation : m_activeOperations) operation.Uninitialize();
+    m_activeOperations.Clear();
+    m_opEvaluators.clear();
+    m_allowedOperationTypes.edit().clear();
+    m_perWarOperationTypes.edit().clear();
+    m_currentOperationTypes.edit().clear();
+    if (!m_player) return;
+    m_player->GetSignals().OnTurnActivate.Unsubscribe(m_turnActivateSignal);
+    m_player->GetSignals().OnStartNewTurn.Unsubscribe(m_startNewTurnSignal);
+    m_player->GetSignals().OnOffTurnProcessing.Unsubscribe(m_offturnProcessingSignal);
+    Context::Globals::GetGame()->GetSignals().OnPlayerDestroyed.Unsubscribe(m_playerDiedSignal);
+    Context::Globals::GetGame()->GetSignals().OnCityConquered.Unsubscribe(m_cityConqueredSignal);
+    Context::Globals::GetGame()->GetSignals().OnPlayerConnected.Unsubscribe(m_connectionSignal);
+    Context::Globals::GetGame()->GetSignals().OnPlayerDisconnected.Unsubscribe(m_disconnectionSignal);
+}
+
+// Linux XP2 RVA 0x2149ac0
+void Military::UpgradeUnits() {
+    FixedPoint bestGain(0);
+    Unit::Instance* bestUpgrade = nullptr;
+    const Economic& economicAi = m_player->GetEconomicAI();
+    const UnitProduction& efficiencies = m_player->GetGrandStrategicAI().GetUnitProduction();
+    GameCore::Player::Units& units = m_player->EditUnits();
+    for (auto& unit : units) {
+        if (unit.IsDelayedDeath() || !unit.GetLocation().IsValid()) continue;
+        const GameCore::UnitTypes eUpgradeUnitType =
+            Unit::Upgrade::Manager::Get().GetUpgradeUnitType(&unit);
+        if (eUpgradeUnitType == GameCore::UnitTypes{-1}) continue;
+        const FixedPoint efficiencyGain = efficiencies.GetUnitEfficiency(eUpgradeUnitType) -
+            efficiencies.GetUnitEfficiency(unit.GetType());
+        if (!(efficiencyGain > bestGain)) continue;
+        if (!Unit::Upgrade::Manager::Get().CanUpgrade(&unit, false, nullptr)) continue;
+        if (!economicAi.CanAfford(
+                FixedPoint(Unit::Upgrade::Manager::Get().GetUpgradeCost(&unit)),
+                Economic::SAVINGS_TYPE::PURCHASE_SAVING,
+                                  FixedPoint(0.5f))) continue;
+        bestGain = efficiencyGain;
+        bestUpgrade = &unit;
+    }
+    if (bestUpgrade && !m_player->IsHuman())
+        m_player->GetEconomicAI().TryUpgradeUnit(bestUpgrade);
+}
+
+// Linux XP2 RVA 0x214a100
+GameCore::AI::OffTurnProcessingStatus Military::UpdateOffTurn(
+    GameCore::AI::ShouldContinueFunction shouldContinue) {
+    if (m_doneOffTurn || !m_player->GetGrandStrategicAI().IsDoneOffTurn())
+        return OffTurnProcessingStatus::NOT_PROCESSED;
+    if (!m_player->GetCultureAI().HasAnalyzedPolicyTree() && !m_player->IsBarbarian())
+        return OffTurnProcessingStatus::NOT_PROCESSED;
+    if (!m_player->IsBarbarian()) {
+        AnalyzeForces();
+        AnalyzeDefenses();
+    }
+    EvaluateNewOps();
+
+    m_levyMilitaryValue.edit().assign(64, FixedPoint(0));
+    const FixedPointT<8> discountRate = m_player->GetGrandStrategicAI().GetPlayerDiscount();
+    const int levyTurns = GameCore::Rules::Economic::Get().AdjustForGameSpeed(
+        Context::Globals::GetParameters()->LEVY_MILITARY_TURN_DURATION());
+    for (const GameCore::PlayerTypes& minorCivId :
+         GameCore::Player::Manager::GetInstance().GetAliveMinorIDs()) {
+        m_levyMilitaryCost.edit()[static_cast<unsigned long>(minorCivId)] =
+            ValueManager::NormalizeYields(
+                FixedPoint(m_player->GetInfluence().GetLevyMilitaryCost(minorCivId)),
+                GameCore::YieldTypes{2}, m_player);
+        m_levyMilitaryValue.edit()[static_cast<unsigned long>(minorCivId)] = ValueManager::LevyValue(
+            *m_player, minorCivId, discountRate, 0, levyTurns);
+    }
+    m_doneOffTurn = true;
+    return shouldContinue();
+}
+
+// Linux XP2 RVA 0x214b9a0
+void Military::AnalyzeDefenses() {
+    using Type = MilitaryDefense::DefenseType;
+    for (auto cityIt = m_player->GetCities().Begin();
+         cityIt != m_player->GetCities().End(); ++cityIt) {
+        int numDefenders = !cityIt->IsCapital() || cityIt->GetPopulation() > 4;
+        if (cityIt->GetDistricts().GetNumDistricts(false, false, false, false, false) > 3)
+            ++numDefenders;
+        if (!numDefenders) continue;
+        const GameCore::IDType cityId = cityIt->GetID();
+        // Linux XP2 RVA 0x214d430
+        const auto matchesCity = [cityId](const MilitaryDefense& row) {
+            return row.IsType(Type::CITY) && row.GetId() == cityId;
+        };
+        auto defIt = std::find_if(m_civDefense.begin(), m_civDefense.end(), matchesCity);
+        if (defIt == m_civDefense.end()) {
+            auto& cityDefense = m_civDefense.emplace_back();
+            cityDefense.Initialize(cityIt.operator->());
+            cityDefense.SetNeededDefenders(numDefenders);
+        } else {
+            defIt->SetNeededDefenders(numDefenders);
+        }
+    }
+
+    const GameCore::Map::Region::Container& regions = Context::Globals::GetMap()->GetRegions();
+    for (const unsigned int regionId : m_player->GetGrandStrategicAI().GetPrimaryRegions()) {
+        const GameCore::Map::Region::Instance* region = regions.Get(static_cast<int>(regionId));
+        if (!region) continue;
+        for (const unsigned int chokepointId : *region) {
+            // Linux XP2 RVA 0x214d470
+            const auto matchesLink = [chokepointId](const MilitaryDefense& row) {
+                return row.IsType(Type::CHOKE) && row.GetId() == chokepointId;
+            };
+            if (std::any_of(m_civDefense.begin(), m_civDefense.end(), matchesLink)) continue;
+            auto& chokeDef = m_civDefense.emplace_back();
+            chokeDef.Initialize(m_player, chokepointId);
+            chokeDef.SetNeededDefenders(0);
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2149d00
+void Military::DoTurnActivate(GameCore::AI::Control::ControlPriority priority,
+                              bool firstActivation) {
+    if (!(m_priority == priority) || !firstActivation) return;
+    UpdateOps();
+    UpgradeUnits();
+
+    const GameCore::Emergency::Manager& emergencyManager =
+        GameCore::Emergency::Manager::Get();
+    ::Types::Vector<const GameCore::Emergency::Instance*,
+                    ::Types::LinearAlloc::Default<1, 0>> myEmergencies;
+    emergencyManager.GetPlayersEmergencies(myEmergencies, m_player->GetID());
+    for (const GameCore::Emergency::Instance* emergency : myEmergencies) {
+        if (!emergency->IsActive()) continue;
+        if (emergency->GetTarget() == m_player->GetID()) continue;
+        const GameCore::Definition::EmergencyAlliance* emergencyDefinition =
+            Definitions::GetEmergencyAllianceDefinitions().At(
+                static_cast<unsigned int>(emergency->GetType()));
+        if (!emergencyDefinition->IsWarOnTarget()) continue;
+        const auto cityTarget = emergency->GetData(GameCore::Emergency::Instance::CITY_ID);
+        if (!cityTarget) continue;
+        const GameCore::City::Instance* city = GameCore::City::CManager::GetCityAt(*cityTarget);
+        if (!city || city->GetOwner() != emergency->GetTarget()) continue;
+        if (HasActiveOperationAgainst(emergency->GetTarget(), false,
+                                      city->GetLocation(), 0)) continue;
+
+        const GameCore::Definition::AiOperationType* operationType =
+            Definitions::GetAiOperationTypeDefinitions().Find(
+                Utilities::MakeHash("CITY_ASSAULT"));
+        if (!operationType) continue;
+        const unsigned int operationTypeHash = operationType->GetValue();
+        const String::Basic targetType("WAR");
+        StartEmergencyOperation(operationTypeHash, targetType, emergency->GetTarget(),
+                                city->GetLocation(), city->GetLocation());
+    }
+
+    if (m_player->IsHuman()) return;
+    GameCore::Player::Units& units = m_player->EditUnits();
+    for (auto& unit : units) {
+        if (!unit.IsCombat()) continue;
+        if (unit.GetExperience().GetLevel() < 3) continue;
+        if (!(unit.GetExperience().GetVeteranName() ==
+              String::Base<String::UTF8>::EmptyString)) continue;
+
+        GameCore::LocalizationString unitName;
+        GameCore::Random::RandomNumberDelegate randFcn = fastdelegate::MakeDelegate(
+            Context::Globals::GetGame(), &GameCore::Game::Instance::GetRandNum);
+        if (GameCore::Game::NameManager::Edit().GenerateUnitName(unit, unitName, randFcn)) {
+            unit.EditExperience().SetVeteranName(
+                GameCore::Unit::Experience::NameString(unitName.c_str()));
+        }
+    }
+}
+
+// Linux XP2 RVA 0x21489c0
+void Military::EvaluateNewOps() {
+    m_opEvaluators.clear();
+    if (m_currentOperationTypes.get().size() == 0) {
+        const unsigned int numOpTypes =
+            Definitions::GetAiOperationTypeDefinitions().GetCount();
+        m_currentOperationTypes.edit().assign(numOpTypes, 0);
+    }
+
+    for (auto& op : m_activeOperations) {
+        if (!op.IsActive()) continue;
+        op.ClearBackupTarget();
+        m_opEvaluators.push_back(
+            GameCore::AI::Operation::OperationEvaluator(m_player));
+        GameCore::AI::Operation::OperationEvaluator& evaluator = m_opEvaluators.back();
+        evaluator.Initialize(op.GetOpDef(), op.GetEnemyPlayer());
+        evaluator.SetBackupTargetSearch(op.GetTargetPoint(), op.GetCombatStrength(), &op);
+    }
+
+    const auto& alivePlayers = GameCore::Player::Manager::GetInstance().GetAliveIDs();
+    for (const GameCore::PlayerTypes& player : alivePlayers) {
+        if (player == m_player->GetID()) continue;
+        if (m_player->IsAtWarWith(player) ||
+            m_prepareForWarWith.get()[static_cast<unsigned long>(player)] ||
+            m_playerRivals.get()[static_cast<unsigned long>(player)]) {
+            const int startIndex = static_cast<int>(m_opEvaluators.size());
+            m_opEvaluators.push_back_copy(
+                GameCore::AI::Operation::OperationEvaluator(m_player),
+                m_allowedOperations.size());
+            for (unsigned int j = 0; j < m_allowedOperations.size(); ++j) {
+                const GameCore::AI::Operation::OperationDef& operation = m_allowedOperations[j];
+                if (operation.EnemyType == "WAR")
+                    m_opEvaluators[static_cast<unsigned int>(startIndex) + j].Initialize(operation, player);
+            }
+        } else if (m_player->GetDiplomacy().HasAllied(player) ||
+                   m_player->GetDiplomacy().IsFightingAnyJointWarWith(player)) {
+            const int startIndex = static_cast<int>(m_opEvaluators.size());
+            m_opEvaluators.push_back_copy(
+                GameCore::AI::Operation::OperationEvaluator(m_player),
+                m_allowedOperations.size());
+            for (unsigned int j = 0; j < m_allowedOperations.size(); ++j) {
+                const GameCore::AI::Operation::OperationDef& operation = m_allowedOperations[j];
+                if (operation.EnemyType == "ALLY")
+                    m_opEvaluators[static_cast<unsigned int>(startIndex) + j].Initialize(operation, player);
+            }
+        }
+    }
+
+    const int startIndex = static_cast<int>(m_opEvaluators.size());
+    m_opEvaluators.push_back_copy(
+        GameCore::AI::Operation::OperationEvaluator(m_player),
+        m_allowedOperations.size());
+    for (unsigned int j = 0; j < m_allowedOperations.size(); ++j) {
+        const GameCore::AI::Operation::OperationDef& operation = m_allowedOperations[j];
+        bool applicable = false;
+        if (operation.ActiveEmergency.GetLength() == 0) {
+            applicable = operation.EnemyType == "NONE";
+        } else {
+            const GameCore::Definition::EmergencyAlliance* emergencyDefinition =
+                Definitions::GetEmergencyAllianceDefinitions().Find(
+                    operation.ActiveEmergency.c_str());
+            if (emergencyDefinition) {
+                const GameCore::EmergencyTypes emergency =
+                    static_cast<GameCore::EmergencyTypes>(
+                        emergencyDefinition->GetCollectionIndex());
+                const ::Types::Vector<const GameCore::Emergency::Instance*,
+                                      ::Types::LinearAlloc::Default<1, 0>> emergencies =
+                    GameCore::Emergency::Manager::Get().GetPlayersEmergencies(
+                        m_player->GetID(), emergency);
+                applicable = emergencies.size() != 0;
+            }
+        }
+        if (applicable)
+            m_opEvaluators[static_cast<unsigned int>(startIndex) + j].Initialize(
+                operation, GameCore::PlayerTypes{-1});
+    }
+
+    GameCore::AI::GlobalAi& globalAi = Context::Globals::GetGame()->GetGlobalAi();
+    for (unsigned int i = 0; i < m_opEvaluators.size(); ++i)
+        Context::Globals::GetGame()->GetGlobalAi().SubmitJob(
+            m_opEvaluators[i], "Op Evaluation");
+    globalAi.RunJobs();
+}
+
+// Linux XP2 RVA 0x2149190
+void Military::UpdateOps() {
+    GameCore::Interfaces::ILogFile1* log =
+        Context::Globals::GetLogging()->GetLogFile(0x52137a3fu);
+    const int numCurrentWars = m_player->GetDiplomacy().NumMajorCivWars();
+    GameCore::Interfaces::ILogFile1* evalLog =
+        Context::Globals::GetLogging()->GetLogFile(0x54e4b54bu);
+    const int gameTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+    const GameCore::PlayerTypes playerId = m_player->GetID();
+    const GameCore::AI::Operation::OperationEvaluator* bestEval = nullptr;
+
+    for (const GameCore::AI::Operation::OperationEvaluator& evaluator : m_opEvaluators) {
+        if (!evaluator.IsValid()) continue;
+        const int opType = evaluator.GetOp()->OpType;
+        GameCore::AI::Operation::Operation* runningOperation =
+            m_activeOperations.Find(evaluator.GetRunningOperation());
+        if (runningOperation) {
+            runningOperation->SetBackupTarget(evaluator);
+        } else {
+            const GameCore::AI::Operation::OperationDef& operation = *evaluator.GetOp();
+            if (operation.SelfStart) {
+                bool bestCandidate = true;
+                if (bestEval) {
+                    const GameCore::AI::Operation::OperationDef& previous = *bestEval->GetOp();
+                    if (operation.Priority < previous.Priority ||
+                        (operation.Priority == previous.Priority &&
+                         !(evaluator.GetOdds() > bestEval->GetOdds()))) {
+                        bestCandidate = false;
+                    }
+                }
+                if (bestCandidate) {
+                    const GameCore::PlayerTypes enemy = evaluator.GetEnemy();
+                    if (numCurrentWars != 0 && enemy != GameCore::PlayerTypes{-1} &&
+                        !m_player->GetDiplomacy().IsAtWarWith(enemy) &&
+                        !m_playerRivals.get().at(static_cast<unsigned long>(enemy)) &&
+                        GameCore::Player::Manager::GetInstance().GetPlayer(enemy).IsMajor()) {
+                        bestCandidate = false;
+                    }
+                }
+                if (bestCandidate && opType >= 0) {
+                    const int allowed = m_allowedOperationTypes.get().at(
+                        static_cast<unsigned long>(opType));
+                    const int perWar = m_perWarOperationTypes.get().at(
+                        static_cast<unsigned long>(opType));
+                    const int current = m_currentOperationTypes.get().at(
+                        static_cast<unsigned long>(opType));
+                    if (current >= allowed + numCurrentWars * perWar) bestCandidate = false;
+                }
+                if (bestCandidate) bestEval = &evaluator;
+            }
+        }
+
+        if (evalLog && evalLog->IsEnabled()) {
+            evalLog->Message("%d, %d, %d, %s, %3.1f", gameTurn, playerId,
+                             evaluator.GetEnemy(), evaluator.GetOp()->OpName.c_str(),
+                             evaluator.Value().AsFloat());
+        }
+    }
+
+    if (evalLog && evalLog->IsEnabled()) {
+        const GameCore::AI::CivKnowledge::CityKnowledgeList& cityKnowledge =
+            m_player->GetTargets().GetKnowledgeBase().GetKnownCities();
+        const FixedPointT<8> discountRate = m_player->GetGrandStrategicAI().GetPlayerDiscount();
+        for (const GameCore::AI::CityKnowledge& knownCity : cityKnowledge) {
+            if (knownCity.GetOwner() == playerId) continue;
+            const GameCore::Player::CityID cityId = knownCity.GetId();
+            const GameCore::City::Instance* actualCity = GameCore::City::CManager::GetCity(cityId);
+            const FixedPoint captureValue = ValueManager::CityCaptureValue(
+                cityId, discountRate, *m_player, false, true);
+            const char* cityName = actualCity ? actualCity->GetName() : "UNKNOWN CITY";
+            evalLog->Message("%d, %d, -1, CITY VALUES, %3.1f, %s", gameTurn, playerId,
+                             captureValue.AsFloat(), cityName);
+        }
+        for (const GameCore::PlayerTypes& minorCiv :
+             GameCore::Player::Manager::GetInstance().GetAliveMinorIDs()) {
+            if (m_levyMilitaryValue.get().at(static_cast<unsigned long>(minorCiv)) <= FixedPoint(0))
+                continue;
+            evalLog->Message("%d, %d, %d, MINOR CIV LEVY, %3.1f, %3.1f", gameTurn,
+                             playerId, minorCiv,
+                             m_levyMilitaryCost.get().at(static_cast<unsigned long>(minorCiv)).AsFloat(),
+                             m_levyMilitaryValue.get().at(static_cast<unsigned long>(minorCiv)).AsFloat());
+        }
+    }
+
+    std::fill(m_currentOperationTypes.edit().begin(), m_currentOperationTypes.edit().end(), 0);
+    for (auto it = m_activeOperations.begin(); it != m_activeOperations.end();) {
+        GameCore::AI::Operation::Operation& operation = *it;
+        ++it;
+        if (!operation.IsActive()) m_activeOperations.Remove(operation.GetControlId());
+    }
+    for (GameCore::AI::Operation::Operation& operation : m_activeOperations) {
+        if (log) {
+            const GameCore::PlotCoord& target = operation.GetTargetPoint();
+            log->Message("%d, %d, %s running, TARGET %d:%d", gameTurn, playerId,
+                         operation.GetOpDef().OpName.c_str(), target.x, target.y);
+        }
+        const int opType = operation.GetOpDef().OpType;
+        if (opType >= 0)
+            ++m_currentOperationTypes.edit()[static_cast<unsigned long>(opType)];
+        operation.UpdateEnemyInfo();
+        operation.UpdateUnits(false, true);
+        operation.LogStatus();
+    }
+
+    if (!bestEval || m_player->IsHuman()) return;
+    GameCore::AI::Operation::Operation* operation = StartMilitaryOperation(
+        *bestEval->GetOp(), bestEval->GetEnemy(), bestEval->GetTarget(), bestEval->GetRally());
+    if (!operation) return;
+    GameCore::AI::BehaviorTree::BehaviorTree* tree =
+        m_player->GetBehaviorTreeManager().FindById(operation->GetTreeManagerId());
+    if (!tree) return;
+    GameModifierAnalysis trigger;
+    trigger.Count = bestEval->Value().AsInt();
+    tree->AssignTrigger(trigger);
+    tree->ChangeOwnerName("Military Op");
+}
+
+// Linux XP2 RVA 0x214a360
+void Military::AnalyzeForces() {
+    const GameCore::Map::Instance* map = Context::Globals::GetMap();
+    const ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0>>& primaryRegions =
+        m_player->GetGrandStrategicAI().GetPrimaryRegions();
+    const GameCore::AI::Targets& targets = m_player->GetTargets();
+
+    if (m_player->IsMajor()) {
+        m_desiredNumExplorers =
+            m_scoutUsePreferences.get()[static_cast<unsigned long>(DEFAULT_LAND_SCOUTS)].AsInt();
+        int underExploredPrimaryRegions = 0;
+        bool isAreaUnderexplored = false;
+        for (const unsigned int& regionId : primaryRegions) {
+            if (targets.GetRegionPercentRevealed(regionId) <= 0.5f)
+                ++underExploredPrimaryRegions;
+            if (!isAreaUnderexplored) {
+                if (map->GetRegions().Get(static_cast<int>(regionId)) &&
+                    targets.GetAreaPercentRevealed(
+                        map->GetRegions().Get(static_cast<int>(regionId))->GetArea()) <= 0.25f)
+                    isAreaUnderexplored = true;
+            }
+        }
+        m_desiredNumExplorers = m_desiredNumExplorers.get() +
+            (m_scoutUsePreferences.get()[static_cast<unsigned long>(LAND_SCOUTS_PER_PRIMARY_REGION)] *
+             FixedPoint(underExploredPrimaryRegions)).AsInt();
+        if (isAreaUnderexplored) ++m_desiredNumExplorers;
+
+        int underExploredSecondaryRegions = 0;
+        const ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0>>& secondaryRegions =
+            m_player->GetGrandStrategicAI().GetSecondaryRegions();
+        for (const unsigned int& regionId : secondaryRegions) {
+            if (targets.GetRegionPercentRevealed(regionId) <= 0.5f)
+                ++underExploredSecondaryRegions;
+        }
+        m_desiredNumExplorers = m_desiredNumExplorers.get() +
+            (m_scoutUsePreferences.get()[static_cast<unsigned long>(LAND_SCOUTS_PER_SECONDARY_REGION)] *
+             FixedPoint(underExploredSecondaryRegions)).AsInt();
+
+        m_desiredNumNavalExplorers =
+            m_scoutUsePreferences.get()[static_cast<unsigned long>(DEFAULT_NAVAL_SCOUTS)].AsInt();
+        if (m_player->GetCities().GetCapitalCity()) {
+            if (m_player->GetCities().GetCapitalCity()->GetPlot()->GetArea()->GetID() != UINT32_MAX &&
+                targets.GetAreaPercentRevealed(
+                    m_player->GetCities().GetCapitalCity()->GetPlot()->GetArea()->GetID()) > 0.5f) {
+                m_desiredNumNavalExplorers = m_desiredNumNavalExplorers.get() +
+                    m_scoutUsePreferences.get()[
+                        static_cast<unsigned long>(NAVAL_SCOUTS_FOR_WORLD_EXPLORATION)].AsInt();
+            }
+        }
+
+        const GameCore::Game::Eras& gameEras = GameCore::Game::Eras::Get();
+        m_desiredNumExplorers = m_desiredNumExplorers.get() +
+            gameEras.GetPlayerEraScorePerContinentDiscovered(m_player->GetID()) +
+            gameEras.GetPlayerEraScorePerNaturalWonderDiscovered(m_player->GetID());
+        m_desiredNumNavalExplorers = m_desiredNumNavalExplorers.get() +
+            (gameEras.GetPlayerEraScorePerContinentDiscovered(m_player->GetID()) +
+             gameEras.GetPlayerEraScorePerNaturalWonderDiscovered(m_player->GetID())) / 2;
+
+        AnalyzeExplorers();
+        int maxNumExplorers = std::min(
+            3, static_cast<int>(m_player->GetUnits().GetCount()) + 1 - m_currentExplorers.get());
+        if (m_player->GetCities().GetList().Size() == 0) {
+            m_desiredNumExplorers = m_desiredNumExplorers.get() + 2;
+            maxNumExplorers = m_desiredNumExplorers.get();
+        }
+        m_currentExplorers = std::min(maxNumExplorers, m_desiredNumExplorers.get());
+        m_currentNavalExplorers = std::min(maxNumExplorers, m_desiredNumNavalExplorers.get());
+    }
+
+    m_pseudoYieldPreferences.edit()[static_cast<unsigned long>(GameCore::PSEUDOYIELD_UNIT_EXPLORER)] =
+        m_desiredNumExplorers.get() - 1 - m_currentExplorers.get();
+    m_pseudoYieldPreferences.edit()[static_cast<unsigned long>(GameCore::PSEUDOYIELD_UNIT_NAVAL_COMBAT)] =
+        m_desiredNumNavalExplorers.get() - 1 - m_currentNavalExplorers.get();
+
+    const GameCore::AI::CivKnowledge& knowledge = targets.GetKnowledgeBase();
+    GameCore::AI::CivKnowledge::ArmyInfo playerArmy;
+    m_regionalCombatStrength = 0;
+    m_regionalEnemyStrength = 0;
+    m_regionalOtherStrength = 0;
+    const GameCore::AI::UnitProduction& efficiencies =
+        m_player->GetGrandStrategicAI().GetUnitProduction();
+    const int maxMeleeStrength = m_player->GetStats().GetMaxMeleeStrengthTrained();
+    const int maxRangedStrength = m_player->GetStats().GetMaxRangedStrengthTrained();
+    const int referenceMilitaryStrength = std::max(1, std::max(maxMeleeStrength, maxRangedStrength));
+    const int numUnitTypes = Definitions::GetUnitDefinitions().GetCount();
+    ::Types::Vector<float, ::Types::LinearAlloc::Default<1, 0>> unitEfficiencies;
+    const int numCities = m_player->GetCities().GetCount();
+    FixedPoint minMilitaryPreference(-0.5f);
+
+    for (GameCore::Player::Instance* const& livingPlayer :
+         GameCore::Player::Manager::GetInstance().GetAlive()) {
+        if (!livingPlayer->IsAlive()) continue;
+        const GameCore::PlayerTypes player = livingPlayer->GetID();
+        int& regionalStrength = m_regionalMilitaryStrength.edit()[
+            static_cast<unsigned long>(player)];
+        regionalStrength = 0;
+        playerArmy.clear();
+        unitEfficiencies.clear();
+        unitEfficiencies.assign(static_cast<unsigned int>(numUnitTypes), 0.0f);
+        for (const unsigned int& regionId : primaryRegions) {
+            knowledge.GetFullArmyIn(player, nullptr,
+                map->GetRegions().Get(static_cast<int>(regionId)), playerArmy, 2);
+            for (const GameCore::AI::CivKnowledge::ArmyUnitInfo& unitInfo : playerArmy) {
+                const unsigned int unitType = static_cast<unsigned int>(unitInfo.UnitType);
+                if (std::max(
+                        Definitions::GetUnitDefinitions().At(unitType)->GetCombat(),
+                        Definitions::GetUnitDefinitions().At(unitType)->GetRangedCombat()) + 20 >
+                    referenceMilitaryStrength) {
+                    regionalStrength += static_cast<int>(unitInfo.Num * std::max(
+                        Definitions::GetUnitDefinitions().At(unitType)->GetCombat(),
+                        Definitions::GetUnitDefinitions().At(unitType)->GetRangedCombat()));
+                }
+            }
+        }
+
+        if (player == m_player->GetID()) {
+            m_regionalCombatStrength = regionalStrength;
+            for (const GameCore::City::Instance& city : m_player->GetCities()) {
+                const GameCore::UnitTypes buildingUnit =
+                    city.GetBuildQueue().GetCurrentProductionUnit();
+                if (buildingUnit == GameCore::UnitTypes{-1}) continue;
+                const unsigned int unitType = static_cast<unsigned int>(buildingUnit);
+                if (std::max(
+                        Definitions::GetUnitDefinitions().At(unitType)->GetCombat(),
+                        Definitions::GetUnitDefinitions().At(unitType)->GetRangedCombat()) + 20 >
+                    referenceMilitaryStrength) {
+                    m_regionalCombatStrength = m_regionalCombatStrength.get() + std::max(
+                        Definitions::GetUnitDefinitions().At(unitType)->GetCombat(),
+                        Definitions::GetUnitDefinitions().At(unitType)->GetRangedCombat());
+                }
+            }
+        } else if (m_player->IsAtWarWith(player) ||
+                   m_playerRivals.get().at(static_cast<unsigned long>(player))) {
+            if (!livingPlayer->IsBarbarian()) minMilitaryPreference += FixedPoint(0.5f);
+            if (regionalStrength > m_regionalEnemyStrength.get())
+                m_regionalEnemyStrength = regionalStrength;
+        } else {
+            if (m_prepareForWarWith.get().at(static_cast<unsigned long>(player)))
+                minMilitaryPreference += FixedPoint(0.25f);
+            if (regionalStrength > m_regionalOtherStrength.get())
+                m_regionalOtherStrength = regionalStrength;
+        }
+    }
+
+    m_onWarFooting = false;
+    if (!m_turnsCitiesTaken.get().empty() && m_player->IsMajor()) {
+        const int currentGameTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+        const int currentScale = Rules::Economic::Get().AdjustForGameSpeed(15);
+        int scaledCityLoss = currentScale;
+        int numCitiesLost = 0;
+        const int* lastCityLost = m_turnsCitiesTaken.get().end();
+        while (lastCityLost != m_turnsCitiesTaken.get().begin()) {
+            --lastCityLost;
+            if (*lastCityLost + scaledCityLoss > currentGameTurn) {
+                ++numCitiesLost;
+                scaledCityLoss += currentScale;
+            }
+        }
+        if (numCitiesLost && m_player->GetDiplomacy().NumMajorCivWars() > 0) {
+            const int baseline = m_player->GetStats().GetMaxMeleeStrengthTrained();
+            const int regionalStrengthNeeded = m_regionalEnemyStrength.get() -
+                baseline * (numCitiesLost * numCitiesLost + 1);
+            for (GameCore::Player::Instance* const& majorCiv :
+                 GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
+                const GameCore::PlayerTypes opponent = majorCiv->GetID();
+                if (m_player->GetDiplomacy().IsAtWarWith(opponent) &&
+                    m_regionalMilitaryStrength.get()[static_cast<unsigned long>(opponent)] >=
+                        regionalStrengthNeeded) {
+                    m_onWarFooting = true;
+                    break;
+                }
+            }
+        }
+    }
+
+    bool hasCityUnderThreat = false;
+    for (const GameCore::City::Instance& city : m_player->GetCities())
+        hasCityUnderThreat |= city.GetCityBuildAI().IsUnderThreat();
+    m_genericUnitPreference = FixedPoint(0);
+    FixedPoint& combatPreference = m_pseudoYieldPreferences.edit()[
+        static_cast<unsigned long>(GameCore::PSEUDOYIELD_UNIT_COMBAT)];
+    combatPreference = 0;
+
+    const int ownStrength = m_regionalCombatStrength.get();
+    const int enemyStrength = m_regionalEnemyStrength.get();
+    const int otherStrength = m_regionalOtherStrength.get();
+    const int deficit = numCities * referenceMilitaryStrength - ownStrength;
+    if (enemyStrength > ownStrength) {
+        combatPreference = float(enemyStrength - ownStrength) * 0.05f;
+    } else if (deficit > 0) {
+        combatPreference = deficit / referenceMilitaryStrength;
+    } else if (ownStrength - 20 > enemyStrength) {
+        if (ownStrength + 60 < otherStrength) {
+            combatPreference = std::min(
+                float(otherStrength - ownStrength - 60) * 0.025f, 2.0f);
+        } else {
+            combatPreference = std::min(
+                float(enemyStrength - std::max(ownStrength, otherStrength - 60)) * 0.025f,
+                3.0f);
+        }
+    }
+    if (combatPreference < -minMilitaryPreference)
+        combatPreference = 0;
+    else if (combatPreference < minMilitaryPreference)
+        combatPreference = minMilitaryPreference;
+    if (!hasCityUnderThreat && !m_onWarFooting.get() && combatPreference > FixedPoint(2))
+        combatPreference = 2;
+
+    int cityDefendersNeeded = 0;
+    for (const GameCore::City::Instance& city : m_player->GetCities())
+        cityDefendersNeeded += city.GetCityBuildAI().DefendersNeeded();
+    const FixedPointT<8> standingArmyValue = ValueManager::NormalizePseudoYields(
+        FixedPoint(1), GameCore::PSEUDOYIELD_STANDING_ARMY_VALUE, m_player,
+        GameCore::PlayerTypes{-1});
+    combatPreference += standingArmyValue * FixedPoint(cityDefendersNeeded);
+    const int numCurrentWars = m_player->GetDiplomacy().NumMajorCivWars();
+    m_pseudoYieldPreferences.edit()[static_cast<unsigned long>(GameCore::PSEUDOYIELD_NUCLEAR_WEAPON)] =
+        float(numCurrentWars) * 0.5f;
+
+    m_mostDesiredTech = GameCore::TechTypes{-1};
+    FixedPoint bestEfficiency(0);
+    for (const GameCore::AI::UnitEfficiencyInfo& unitEfficiency : efficiencies) {
+        if (unitEfficiency.CanBuild || !(unitEfficiency.EfficiencyAgainstAllEnemies > bestEfficiency) ||
+            unitEfficiency.IsNaval) continue;
+        const unsigned int unitType = static_cast<unsigned int>(unitEfficiency.UnitType);
+        const GameCore::Definition::Technology* prereqTech =
+            Definitions::GetUnitDefinitions().At(unitType)->GetPrereqTechReference();
+        if (!prereqTech) continue;
+        if (!m_player->GetTechs().CanResearch(
+                GameCore::TechTypes(prereqTech->GetCollectionIndex()))) continue;
+        m_mostDesiredTech = GameCore::TechTypes(Definitions::GetUnitDefinitions().At(
+            unitType)->GetPrereqTechReference()->GetCollectionIndex());
+        bestEfficiency = unitEfficiency.EfficiencyAgainstAllEnemies;
+    }
+
+    GameCore::Interfaces::ILogFile1* log =
+        Context::Globals::GetLogging()->GetLogFile(0xad8594ccu);
+    if (log && log->IsEnabled()) {
+        const GameCore::TechTypes desiredTech = m_mostDesiredTech.get();
+        const char* desiredTechName = "NO_TECH";
+        if (desiredTech != GameCore::TechTypes{-1})
+            desiredTechName = Definitions::GetTechnologyDefinitions().At(
+                static_cast<unsigned int>(desiredTech))->GetTechnologyType();
+        log->Message("%d, %d, %d, %d, %d, %d:%d, %d:%d, %s, %3.1f",
+                     Context::Globals::GetGame()->GetCurrentGameTurn(), m_player->GetID(),
+                     m_regionalCombatStrength.get(), m_regionalEnemyStrength.get(),
+                     m_regionalOtherStrength.get(), m_currentExplorers.get(),
+                     m_desiredNumExplorers.get(), m_currentNavalExplorers.get(),
+                     m_desiredNumNavalExplorers.get(), desiredTechName,
+                     combatPreference.AsFloat());
+        if (m_onWarFooting.get())
+            log->Message("%d, %d, WAR FOOTING",
+                         Context::Globals::GetGame()->GetCurrentGameTurn(), m_player->GetID());
+    }
 }
 
 } // namespace GameCore::AI
