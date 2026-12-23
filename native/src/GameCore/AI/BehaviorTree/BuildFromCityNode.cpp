@@ -8,14 +8,104 @@
 #include "GameCore/AI/Control/Manager.hpp"
 #include "GameCore/AI/Control/UnitRequestContract.hpp"
 #include "GameCore/AI/GlobalAi.inl"
+#include "GameCore/City/Buildings.hpp"
+#include "GameCore/City/Districts.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Instance.hpp"
-#include "GameCore/Player/Instance.hpp"
-#include "GameCore/Player/Units.hpp"
 #include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Techs.hpp"
+#include "GameCore/Player/Units.hpp"
 #include "GameCore/PlotCoord.hpp"
 
 namespace GameCore::AI::BehaviorTree {
+
+// Linux XP2 RVA 0x26dccd0
+ACTION_STATE BuildFromCityNode::Update(NodeData& data, const Player::Instance& owner,
+                                      BehaviorTree& currentTree) {
+    auto& myData = data.BuildFromCity;
+    const auto* neededUnits = myData.DesiredUnits.Get();
+    const auto* neededBuildings = myData.DesiredBuildings.Get();
+    const auto* neededDistricts = myData.DesiredDistricts.Get();
+    myData.MakeContract = false;
+
+    if (!neededUnits && !neededBuildings && !neededDistricts)
+        return ACTION_STATE::BT_ERROR;
+
+    if (myData.ContractId.Get()) {
+        if (currentTree.GetContract(*myData.ContractId.Get()) != nullptr)
+            return ACTION_STATE::BT_RUNNING;
+        if (myData.UnitContract)
+            return ACTION_STATE::BT_FAILURE;
+    }
+
+    IdList cityList;
+    owner.GetAiControlManager().GetMyCities(currentTree.GetControlId(), cityList);
+    IDType buildCity = UINT32_MAX;
+    if (cityList.size()) {
+        if (cityList.size() >= 2)
+            buildCity = cityList.at(0);
+    } else if (myData.RequiredCity.Get()) {
+        buildCity = *myData.RequiredCity.Get();
+    }
+    myData.ChosenCity = buildCity;
+
+    const UnitTypes invalidUnit = static_cast<UnitTypes>(-1);
+    const BuildingTypes invalidBuilding = static_cast<BuildingTypes>(-1);
+    const DistrictTypes invalidDistrict = static_cast<DistrictTypes>(-1);
+    UnitTypes bestUnit = invalidUnit;
+    BuildingTypes bestBuilding = invalidBuilding;
+    DistrictTypes bestDistrict = invalidDistrict;
+    int buildTurns = 0;
+
+    if (neededUnits && neededUnits->size()) {
+        bestUnit = neededUnits->at(0).Item;
+        buildTurns = neededUnits->at(0).NumTurns;
+    }
+    if (neededBuildings && neededBuildings->size()) {
+        bestBuilding = neededBuildings->at(0).Item;
+        if (buildTurns <= neededBuildings->at(0).NumTurns)
+            buildTurns = neededBuildings->at(0).NumTurns;
+    }
+    if (neededDistricts && neededDistricts->size()) {
+        bestDistrict = neededDistricts->at(0).Item;
+        if (buildTurns <= neededDistricts->at(0).NumTurns)
+            buildTurns = neededDistricts->at(0).NumTurns;
+    }
+
+    if (bestUnit == invalidUnit && bestBuilding == invalidBuilding &&
+        bestDistrict == invalidDistrict)
+        return ACTION_STATE::BT_SUCCESS;
+
+    if (const auto* city = owner.GetCities().Find(buildCity)) {
+        if (bestBuilding != invalidBuilding && city->GetBuildings().HasBuilding(bestBuilding) &&
+            !city->GetBuildings().IsPillaged(bestBuilding))
+            return ACTION_STATE::BT_SUCCESS;
+        if (bestDistrict != invalidDistrict &&
+            city->GetDistricts().HasDistrict(bestDistrict, true, false) &&
+            !city->GetDistricts().AreAllPillaged(bestDistrict))
+            return ACTION_STATE::BT_SUCCESS;
+    }
+
+    if (bestUnit != invalidUnit && owner.GetTechs().HasTechFor(bestUnit) &&
+        owner.GetCulture().HasCivicsFor(bestUnit)) {
+        myData.MakeContract = true;
+        return ACTION_STATE::BT_RUNNING;
+    }
+    if (bestBuilding != invalidBuilding && owner.GetTechs().HasTechFor(bestBuilding) &&
+        owner.GetCulture().HasCivicsFor(bestBuilding)) {
+        myData.MakeContract = true;
+        return ACTION_STATE::BT_RUNNING;
+    }
+    if (bestDistrict != invalidDistrict && owner.GetTechs().HasTechFor(bestDistrict) &&
+        owner.GetCulture().HasCivicsFor(bestDistrict)) {
+        myData.MakeContract = true;
+        return ACTION_STATE::BT_RUNNING;
+    }
+    return ACTION_STATE::BT_FAILURE;
+}
 
 // Linux XP2 RVA 0x26dd2c0
 void BuildFromCityNode::Execute(NodeData & data, BehaviorTree & currentTree, Manager &, GameCore::Player::Instance & player) {
