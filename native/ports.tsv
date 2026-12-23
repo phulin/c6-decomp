@@ -909,7 +909,7 @@ rva	output	evidence	linkage
 0x2036940	src/GameCore/Player/Eras.cpp	native	_ZNK8GameCore6Player4Eras10GetGameEraEv
 0x2036970	src/GameCore/AI/CultureAi.cpp	native	_ZNK8GameCore2AI9CultureAi19IsResolutionFavoredENS_15ResolutionTypesE
 0x2036990	src/GameCore/AI/CultureAi.cpp	native	_ZNK8GameCore2AI9CultureAi22IsResolutionDisfavoredENS_15ResolutionTypesE
-0x2036a60	src/GameCore/Map/IInstance.cpp	inline	_ZNK8GameCore3Map9IInstance12GetPlotCountEv
+0x2036a60	src/GameCore/Map/IInstance.cpp	included	_ZNK8GameCore3Map9IInstance12GetPlotCountEv
 0x2036a70	src/GameCore/Map/Player/Visibility/Instance.cpp	native	_ZNK8GameCore3Map6Player10Visibility8Instance10IsRevealedEj
 0x2036bb0	src/GameCore/Player/Units.cpp	native	_ZNK8GameCore6Player5Units5beginEv
 0x2036bc0	src/GameCore/Player/Units.cpp	native	_ZNK8GameCore6Player5Units3endEv
