@@ -103,17 +103,21 @@ void PlotUnitCityHasAnyDistrict::OnDistrictUpdated(const GameCore::District::Ins
 
 // Linux XP2 RVA 0x23c85d0
 RequirementState PlotUnitCityHasAnyDistrict::Test() {
-    const auto* view = GetContext()->QueryInterface<IPlotInterface>();
-    if (!view) return RequirementState::NotMet;
-    const auto* district = GameCore::City::CManager::GetDistrictAt(view->GetPlotLocation());
-    if (!district) return RequirementState::NotMet;
-    if (!GameCore::Rules::Districts::Get().IsActive(district)) return RequirementState::NotMet;
-    if (m_bMustBeFunctioning && !GameCore::Rules::Districts::Get().IsFunctioning(district))
-        return RequirementState::NotMet;
-    const auto& definitions = GameCore::Definitions::GetDistrictDefinitions();
-    const auto* definition = definitions.Find(static_cast<unsigned>(district->GetType()));
-    if (definition) return static_cast<RequirementState>(definition->IsInternalOnly());
-    return RequirementState::NotMet;
+    auto state = RequirementState::NotMet;
+    auto* plotInterface = GetContext()->QueryInterface<IPlotInterface>();
+    if (plotInterface) {
+        const auto& pDistrict = GameCore::City::CManager::GetDistrictAt(plotInterface->GetPlotLocation());
+        if (pDistrict) {
+            if (GameCore::Rules::Districts::Get().IsActive(pDistrict) &&
+                (!m_bMustBeFunctioning || GameCore::Rules::Districts::Get().IsFunctioning(pDistrict))) {
+                const auto& districts = GameCore::Definitions::GetDistrictDefinitions();
+                const auto& district = districts.Find(static_cast<unsigned>(pDistrict->GetType()));
+                if (district && !district->IsInternalOnly())
+                    state = RequirementState::Met;
+            }
+        }
+    }
+    return state;
 }
 
 } // namespace GameEffects::Requirements

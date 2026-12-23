@@ -82,28 +82,36 @@ void UnitPlotHasNationalPark::OnUnitMoved(
 // Linux XP2 RVA 0x23f48c0
 RequirementState UnitPlotHasNationalPark::Test() {
     const auto& context = GetContext();
-    const auto* view = context->TryQueryInterface<IUnitInterface>();
-    bool found = false;
-    if (!view) return RequirementState::NotMet;
-    context->QueryInterface<IPlotInterface>()->GetPlotLocation();
-    const auto* unit = view->GetUnit();
-    const auto* map = GameCore::Context::Globals::GetMap();
-    const auto* center = map->GetPlot(unit->GetLocation());
-    if (!center || !GameCore::Context::Globals::GetGame()) return RequirementState::NotMet;
+    auto* ownerUnitInterface = context->TryQueryInterface<IUnitInterface>();
+    bool bHasNationalpark = false;
 
-    const int minimum = m_MinDistance;
-    const int maximum = m_MaxDistance;
-    const bool sameOwner = m_bSameOwner;
-    map->IterateNeighbors(center, static_cast<unsigned>(maximum),
-        // Linux XP2 RVA 0x241ae60
-        [&found, minimum, maximum, map, unit, center, sameOwner](const GameCore::Map::Plot::Instance* plot) {
-            if (!GameCore::Game::NationalParks::Get().IsNationalPark(plot->GetLocation())) return;
-            const int distance = map->GetPlotDistance(plot->GetLocation(), center->GetLocation());
-            if (distance < minimum || distance > maximum) return;
-            if (!sameOwner) found = true;
-            if (sameOwner && plot->GetOwner() == unit->GetOwner()) found = true;
-        });
-    return found ? RequirementState::Met : RequirementState::NotMet;
+    if (ownerUnitInterface != nullptr) {
+        auto* ownerPlotIFace = context->QueryInterface<IPlotInterface>();
+        // XP2 queries the owner's location but centers the search on the unit.
+        auto ownerLocation = ownerPlotIFace->GetPlotLocation();
+        (void)ownerLocation;
+        const auto* pkUnit = ownerUnitInterface->GetUnit();
+        const auto* map = GameCore::Context::Globals::GetMap();
+        const auto* pkPlot = map->GetPlot(pkUnit->GetLocation());
+        if (pkPlot != nullptr) {
+            if (GameCore::Context::Globals::GetGame() != nullptr) {
+                // Linux XP2 RVA 0x241ae60
+                auto checkNeighborFcn = [
+                    &bHasNationalpark, minimum = m_MinDistance, maximum = m_MaxDistance,
+                    map, pkUnit, pkPlot, sameOwner = m_bSameOwner
+                ](const GameCore::Map::Plot::Instance* plot) {
+                    if (!GameCore::Game::NationalParks::Get().IsNationalPark(plot->GetLocation())) return;
+                    const int distance = map->GetPlotDistance(plot->GetLocation(), pkPlot->GetLocation());
+                    if (distance < minimum || distance > maximum) return;
+                    if (!sameOwner) bHasNationalpark = true;
+                    if (sameOwner && plot->GetOwner() == pkUnit->GetOwner()) bHasNationalpark = true;
+                };
+                map->IterateNeighbors(pkPlot, static_cast<unsigned>(m_MaxDistance), checkNeighborFcn);
+                if (bHasNationalpark) return RequirementState::Met;
+            }
+        }
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

@@ -60,27 +60,31 @@ void PlotAdjacentToOwnerAtWar::OnUnitMoved(
 // Linux XP2 RVA 0x23c53a0
 RequirementState PlotAdjacentToOwnerAtWar::Test() {
     const auto& context = GetContext();
-    const auto* ownerPlayerIFace = context->QueryInterface<IPlayerInterface>();
+    auto* ownerPlayerIFace = context->QueryInterface<IPlayerInterface>();
     const auto& subject = GetSubject();
-    const auto* subjectPlayerIFace = subject->QueryInterface<IPlayerInterface>();
-    if (!ownerPlayerIFace || !subjectPlayerIFace ||
-        ownerPlayerIFace->GetPlayerId() == subjectPlayerIFace->GetPlayerId())
-        return RequirementState::NeverMet;
-    const auto* ownerPlotIFace = context->QueryInterface<IPlotInterface>();
-    const auto* subjectPlotIFace = subject->QueryInterface<IPlotInterface>();
-    if (!ownerPlotIFace || !subjectPlotIFace) return RequirementState::NeverMet;
-    const auto* map = GameCore::Context::Globals::GetMap();
-    const auto a = ownerPlotIFace->GetPlotLocation();
-    const auto b = subjectPlotIFace->GetPlotLocation();
-    const int distance = map->GetPlotDistance(a, b);
-    if (distance < m_MinDistance || distance > m_MaxDistance) {
-        if (ownerPlotIFace->IsFixedLocation()) {
-            if (subjectPlotIFace->IsFixedLocation()) return RequirementState::NeverMet;
+    auto* subjectPlayerIFace = subject->QueryInterface<IPlayerInterface>();
+
+    if (ownerPlayerIFace && subjectPlayerIFace) {
+        if (ownerPlayerIFace->GetPlayerId() == subjectPlayerIFace->GetPlayerId())
+            return RequirementState::NeverMet;
+
+        auto* ownerPlotIFace = context->QueryInterface<IPlotInterface>();
+        auto* subjectPlotIFace = subject->QueryInterface<IPlotInterface>();
+        if (ownerPlotIFace && subjectPlotIFace) {
+            const auto* map = GameCore::Context::Globals::GetMap();
+            int distance = map->GetPlotDistance(ownerPlotIFace->GetPlotLocation(),
+                                                subjectPlotIFace->GetPlotLocation());
+            if (distance >= m_MinDistance && distance <= m_MaxDistance) {
+                if (ownerPlayerIFace->GetPlayer()->IsAtWarWith(subjectPlayerIFace->GetPlayerId()))
+                    return RequirementState::Met;
+                return RequirementState::NotMet;
+            }
+            if (ownerPlotIFace->IsFixedLocation() && subjectPlotIFace->IsFixedLocation())
+                return RequirementState::NeverMet;
+            return RequirementState::NotMet;
         }
-        return RequirementState::NotMet;
     }
-    return ownerPlayerIFace->GetPlayer()->IsAtWarWith(subjectPlayerIFace->GetPlayerId())
-        ? RequirementState::Met : RequirementState::NotMet;
+    return RequirementState::NeverMet;
 }
 
 // Linux XP2 RVA 0x23c4fa0
