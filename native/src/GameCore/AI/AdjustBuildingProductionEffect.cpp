@@ -95,18 +95,16 @@ bool AdjustBuildingProductionEffect::Analyze(
             data->m_building, data->m_multiplier, FeatureTypes(-1), ResourceTypes(-1));
         const int endTurn = std::min(
             analysis.StartTurn + turnsToPrereq + turnsToBuildWith, analysis.TimeHorizon);
-        analysis.City->GetCityBuildAI().OddsOfBuilding(
+        const FixedPoint baseOdds = analysis.City->GetCityBuildAI().OddsOfBuilding(
             data->m_building, analysis.TimeHorizon);
         const FixedPoint cost = Definitions::GetBuildingDefinitions()
             .At(static_cast<unsigned int>(data->m_building))->GetCost();
-        const FixedPoint perTurnBonus{turnsToBuildWithout - turnsToBuildWith};
-        const FixedPoint streamIncome = cost * perTurnBonus /
+        const FixedPoint perTurnBonus = cost * FixedPoint{turnsToBuildWithout - turnsToBuildWith} /
             FixedPoint{std::max(1, int(unsigned(turnsToBuildWithout) * unsigned(turnsToBuildWith)))};
-        const FixedPoint endValue = ValueManager::DiscountIncomeStream(
-            streamIncome, FixedPoint{analysis.DiscountRate}, endTurn);
-        const FixedPoint startValue = ValueManager::DiscountIncomeStream(
-            streamIncome, FixedPoint{analysis.DiscountRate}, analysis.StartTurn + turnsToPrereq);
-        const FixedPoint normalBonus = endValue - startValue;
+        const FixedPoint normalBonus = ValueManager::DiscountIncomeStream(
+            perTurnBonus, FixedPoint{analysis.DiscountRate}, endTurn) -
+            ValueManager::DiscountIncomeStream(
+                perTurnBonus, FixedPoint{analysis.DiscountRate}, analysis.StartTurn + turnsToPrereq);
         const FixedPoint value = ValueManager::NormalizeYields(
             normalBonus, YIELD_PRODUCTION, nullptr);
         analysis.ExpectedBonusValue += value.AsInt();
@@ -130,14 +128,12 @@ bool AdjustBuildingProductionEffect::Analyze(
     const int endTurn = std::min(
         analysis.StartTurn + turnsToPrereq + turnsToBuildWith, analysis.TimeHorizon);
     const FixedPoint cost = analysis.Player->GetDistricts().GetCost(data->m_district);
-    const FixedPoint perTurnBonus{turnsToBuildWithout - turnsToBuildWith};
-    const FixedPoint streamIncome = cost * perTurnBonus /
+    const FixedPoint perTurnBonus = cost * FixedPoint{turnsToBuildWithout - turnsToBuildWith} /
         FixedPoint{int(std::max(1u, unsigned(turnsToBuildWithout) * unsigned(turnsToBuildWith)))};
-    const FixedPoint endValue = ValueManager::DiscountIncomeStream(
-        streamIncome, FixedPoint{analysis.DiscountRate}, endTurn);
-    const FixedPoint startValue = ValueManager::DiscountIncomeStream(
-        streamIncome, FixedPoint{analysis.DiscountRate}, analysis.StartTurn + turnsToPrereq);
-    const FixedPoint normalBonus = endValue - startValue;
+    const FixedPoint normalBonus = ValueManager::DiscountIncomeStream(
+        perTurnBonus, FixedPoint{analysis.DiscountRate}, endTurn) -
+        ValueManager::DiscountIncomeStream(
+            perTurnBonus, FixedPoint{analysis.DiscountRate}, analysis.StartTurn + turnsToPrereq);
     const FixedPoint value = ValueManager::NormalizeYields(
         normalBonus, YIELD_PRODUCTION, nullptr);
     analysis.ExpectedBonusValue += value.AsInt();
