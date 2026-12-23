@@ -442,6 +442,7 @@ def _render(record, records, problems, parents, anonymous):
             ("GameCore::Cache::Map::Instance", "0x27c3480, 0x27c34a0"),
             ("GameCore::Map::Resource::Builder", "0x2d0bf87, 0x2d0bfa7")],
         "GameCore::AI::Military": [("GameCore::Barbarian::Manager", "0x2830e28")],
+        "GameCore::AI::Move": [("MoveList", "0x215a7b8, 0x215a7c6")],
         "GameCore::AI::Control::Contract": [("Handle", "0x2018310, 0x2018430")],
         "GameCore::AI::CityBuild": [
             ("GameCore::City::Instance", "0x2898780"),
