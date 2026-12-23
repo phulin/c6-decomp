@@ -1,3 +1,4 @@
+#include "GameCore/Player/ComponentIDAssignment.inl"
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Player/UnitID.hpp"
 #include "GameEffects/Functions.hpp"
