@@ -77,11 +77,11 @@ namespace GameCore::Formation {
 
 // Linux XP2 RVA 0x29455b0
 static uint MoveOptionsToPlacementValidateOptions(uint flags) {
-    const uint placementInfo = flags & 4u;
-    const uint movementInfo = flags >> 4;
-    uint result = (movementInfo & 1u) + (placementInfo << 1);
-    result |= movementInfo & 2u;
-    result |= (flags >> 6) & 0x80u;
+    uint result = 0;
+    if (flags & 4u) result |= 8u;
+    if (flags & 16u) result |= 1u;
+    if (flags & 32u) result |= 2u;
+    if (flags & 0x2000u) result |= 128u;
     return result;
 }
 
