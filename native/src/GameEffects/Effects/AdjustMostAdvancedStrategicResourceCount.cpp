@@ -47,14 +47,10 @@ bool AdjustMostAdvancedStrategicResourceCount::Initialize(const GameEffects::Eff
 
 // Linux XP2 RVA 0x23d1f50
 bool AdjustMostAdvancedStrategicResourceCount::Apply(GameEffects::PlayerReference object) {
+    auto bestResource = GameCore::ResourceTypes::NO_RESOURCE;
+    auto bestEra = GameCore::EraTypes::NO_ERA;
     const auto & definitions = GameCore::Definitions::GetResourceDefinitions();
-    auto resource = definitions.begin();
-    const auto end = definitions.end();
-    int bestResource = -1;
-    GameCore::EraTypes bestEra = GameCore::EraTypes::NO_ERA;
-
-    while (resource != end) {
-        const auto * definition = *resource;
+    for (auto * definition : definitions) {
         if (definition->GetResourceClassTypeHash() ==
             GameCore::Utilities::MakeHash("RESOURCECLASS_STRATEGIC")) {
             const auto resourceType = static_cast<GameCore::ResourceTypes>(definition->GetCollectionIndex());
@@ -63,18 +59,20 @@ bool AdjustMostAdvancedStrategicResourceCount::Apply(GameEffects::PlayerReferenc
                 if (object->GetResources().GetResourceAmount(
                         resourceType, GameCore::ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true) <
                     stockpileCap) {
-                    int resourceIndex = static_cast<int>(resourceType);
-                    if (bestResource == -1) {
-                        bestEra = GameCore::EraTypes::NO_ERA;
+                    if (bestResource != GameCore::ResourceTypes::NO_RESOURCE) {
+                        GameCore::EraTypes resourceEra = GameCore::EraTypes::NO_ERA;
                         if (definition->GetPrereqTech()) {
                             const auto techIndex = definition->GetPrereqTechReference()->GetCollectionIndex();
                             const auto * technology = GameCore::Definitions::GetTechnologyDefinitions().Find(techIndex);
                             if (technology) {
                                 const auto * era = technology->GetEraReference();
-                                if (era) bestEra = static_cast<GameCore::EraTypes>(era->GetEraTypeHash());
+                                if (era) resourceEra = static_cast<GameCore::EraTypes>(era->GetEraTypeHash());
                             }
                         }
-                        bestResource = resourceIndex;
+                        if (GameCore::Rules::Era::Get().GetMaxEra(bestEra, resourceEra) == resourceEra) {
+                            bestResource = resourceType;
+                            bestEra = resourceEra;
+                        }
                     } else {
                         GameCore::EraTypes resourceEra = GameCore::EraTypes::NO_ERA;
                         if (definition->GetPrereqTech()) {
@@ -85,22 +83,17 @@ bool AdjustMostAdvancedStrategicResourceCount::Apply(GameEffects::PlayerReferenc
                                 if (era) resourceEra = static_cast<GameCore::EraTypes>(era->GetEraTypeHash());
                             }
                         }
-                        if (GameCore::Rules::Era::Get().GetMaxEra(bestEra, resourceEra) != resourceEra) {
-                            resourceIndex = bestResource;
-                            resourceEra = bestEra;
-                        }
+                        bestResource = resourceType;
                         bestEra = resourceEra;
-                        bestResource = resourceIndex;
                     }
                 }
             }
         }
-        ++resource;
     }
 
-    if (bestResource != -1) {
+    if (bestResource != GameCore::ResourceTypes::NO_RESOURCE) {
         object->EditResources().ChangeResourceAmount(
-            static_cast<GameCore::ResourceTypes>(bestResource),
+            bestResource,
             GameCore::ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED,
             m_Amount);
         return true;
