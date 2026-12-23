@@ -16,4 +16,14 @@ GameCore::FixedPoint DefaultDiplomaticActionEvaluator::Desirability(const GameCo
     return FixedPoint{0};
 }
 
+// Linux XP2 RVA 0x20923a0
+GameCore::FixedPoint DefaultDiplomaticActionEvaluator::EvaluateDeal(
+    const GameCore::Player::Instance &,
+    const GameCore::Player::Instance &,
+    int &,
+    unsigned int &,
+    GameCore::AI::DealDirection) {
+    return FixedPoint{0};
+}
+
 } // namespace GameCore::AI
