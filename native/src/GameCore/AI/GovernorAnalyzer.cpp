@@ -24,4 +24,18 @@ void GovernorAnalyzer::Execute(const uint32 nThreadID) {
     m_isUpdated = true;
 }
 
+// Linux XP2 RVA 0x2116b00
+void GovernorAnalyzer::Initialize(
+    GameCore::IndexList<GameCore::AI::GovernorAnalysis,
+        GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Governor>,
+        &GameCore::Definitions::GetGovernorDefinitions, void>& analyzers,
+    GameCore::IndexList<GameCore::AI::GovernorPromotionAnalysis,
+        GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GovernorPromotion>,
+        &GameCore::Definitions::GetGovernorPromotionDefinitions, void>& promotionAnalyzers,
+    bool canUseGovs) {
+    m_analyses = &analyzers;
+    m_promotionAnalyses = &promotionAnalyzers;
+    m_canUseGovernors = canUseGovs;
+}
+
 } // namespace GameCore::AI
