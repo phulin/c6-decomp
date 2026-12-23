@@ -1,4 +1,4 @@
-#include "Types/VectorLifetime.inl"
+#include "Types/Vector.inl"
 #include "GameCore/AI/Operation/TeamRequirement.hpp"
 #include "GameCore/AI/Operation/OperationDef.hpp"
 #include "AutoVariableString.hpp"
@@ -8,14 +8,14 @@ namespace GameCore::AI::Operation {
 
 // Linux XP2 RVA 0x215cec0
 OperationDef::OperationDef()
-    : NameHash(0), OpType(-1), TargetType{-1}, TargetParameter(0), UpdateTeamPoints(true),
-      Priority{3}, MaxDistInRegion(0), MaxDistInArea(0), MaxDistInWorld(0),
+    : OpName(nullptr), NameHash(0), OpType(-1), TargetType{-1}, TargetParameter(0), UpdateTeamPoints(true),
+      BehaviorTreeName(nullptr), Priority{3}, MaxDistInRegion(0), MaxDistInArea(0), MaxDistInWorld(0),
       MaxTargetStrength(0), MaxTargetDefense(0), MinOddsOfSuccess(0), SelfStart(false) {}
 
 // Linux XP2 RVA 0x215cf90
 OperationDef::OperationDef(const char * opName, int nameHash, GameCore::AI::AiTargetType targetType, const char * treeName)
-    : OpName(opName ? opName : ""), NameHash(nameHash), OpType(-1), TargetType(targetType),
-      TargetParameter(0), UpdateTeamPoints(true), BehaviorTreeName(treeName ? treeName : ""),
+    : OpName(opName), NameHash(nameHash), OpType(-1), TargetType(targetType),
+      TargetParameter(0), UpdateTeamPoints(true), BehaviorTreeName(treeName),
       Priority{3}, MaxDistInRegion(0), MaxDistInArea(0), MaxDistInWorld(0),
       MaxTargetStrength(0), MaxTargetDefense(0), MinOddsOfSuccess(0), SelfStart(false) {}
 
