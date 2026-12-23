@@ -74,7 +74,7 @@ namespace GameCore::Player {
 // Linux XP2 RVA 0x2b2b000
 void Initializer::InitializeStartingState(GameCore::Player::Instance * pkInstance,
     GameCore::Configuration::Game::Instance & kConfig) {
-    const GameCore::EraTypes eEraType = pkInstance->GetEra();
+    GameCore::EraTypes eEraType = pkInstance->GetEra();
     if (eEraType == static_cast<GameCore::EraTypes>(-1)) return;
 
     GameCore::Definition::EraReference eraRef =
@@ -90,7 +90,7 @@ void Initializer::InitializeStartingState(GameCore::Player::Instance * pkInstanc
     pkInstance->EditReligion().ChangeFaithBalance(FixedPointT<8u>(
         GameCore::Rules::Economic::Get().AdjustForGameSpeed(eraStartRef->GetFaith())));
 
-    const int iIndex = eraRef->GetChronologyIndex();
+    int iIndex = eraRef->GetChronologyIndex();
     BoostCivics(kConfig, pkInstance);
     BoostTechs(kConfig, pkInstance);
     if (iIndex >= 2) {
@@ -127,7 +127,7 @@ void Initializer::InitializeStartingState(GameCore::Player::Instance * pkInstanc
                 }
 
                 if (startUnit->IsOnDistrictCreated()) {
-                    const GameCore::DistrictTypes foundDistrict =
+                    GameCore::DistrictTypes foundDistrict =
                         static_cast<GameCore::DistrictTypes>(startUnit->GetDistrictHash());
                     pkInstance->EditUnits().ChangeAddOnDistrictFounding(
                         static_cast<uint>(foundDistrict), pStartUnitRef->GetUnitTypeHash(), iQuantity);
@@ -138,10 +138,11 @@ void Initializer::InitializeStartingState(GameCore::Player::Instance * pkInstanc
                 for (int iI = 0; iI < iQuantity; ++iI) {
                     const GameCore::Player::Instance & kPlayer =
                         GameCore::Context::Globals::GetPlayer(pkInstance->GetID());
+                    static_cast<void>(kPlayer);
                     GameCore::Unit::Instance * pUnit;
                     if (GameCore::Rules::Units::Get().GetAvailableUpgrade(pStartUnitRef, pkInstance) !=
                         static_cast<GameCore::UnitTypes>(-1)) {
-                        const GameCore::UnitTypes eNewUnit =
+                        GameCore::UnitTypes eNewUnit =
                             GameCore::Rules::Units::Get().GetAvailableUpgrade(pStartUnitRef, pkInstance);
                         pUnit = GameCore::Unit::Manager::Edit().InitUnit(
                             pkInstance, pkInstance->GetUnits().GetBuildUnit(eNewUnit), kStartPlot);
@@ -162,7 +163,7 @@ void Initializer::InitializeStartingState(GameCore::Player::Instance * pkInstanc
                             GameCore::Context::Globals::GetMap()->GetUnits().GetUnits(
                                 kStartPlot, pUnit->GetLocationLayer());
                         for (const GameCore::Player::ComponentID & plotUnitId : plotUnits) {
-                            if (plotUnitId.GetOwner() != kPlayer.GetID()) {
+                            if (plotUnitId.GetOwner() != pkInstance->GetID()) {
                                 bOverstacked = true;
                                 break;
                             }
@@ -176,7 +177,7 @@ void Initializer::InitializeStartingState(GameCore::Player::Instance * pkInstanc
                     }
                     if (bOverstacked) {
                         GameCore::PlotCoord kNewCoord;
-                        const auto eResult = GameCore::Unit::Placement::IsValidLocation(
+                        auto eResult = GameCore::Unit::Placement::IsValidLocation(
                             pUnit, kStartPlot, 0x20, &kNewCoord, 2, {});
                         if (eResult == 2) GameCore::Unit::Placement::Set(pUnit, kNewCoord, 0, 0);
                     }
@@ -222,7 +223,7 @@ void Initializer::InitializeStartingState(GameCore::Player::Instance * pkInstanc
                     }
 
                     if (bonusUnitRef->IsOnDistrictCreated()) {
-                        const GameCore::DistrictTypes foundDistrict =
+                        GameCore::DistrictTypes foundDistrict =
                             static_cast<GameCore::DistrictTypes>(bonusUnitRef->GetDistrictHash());
                         pkInstance->EditUnits().ChangeAddOnDistrictFounding(
                             static_cast<uint>(foundDistrict), unitRef->GetUnitTypeHash(), iQuantity);
@@ -234,7 +235,7 @@ void Initializer::InitializeStartingState(GameCore::Player::Instance * pkInstanc
                         GameCore::Unit::Instance * pUnit = GameCore::Unit::Manager::Edit().InitUnit(
                             pkInstance, pkInstance->GetUnits().GetBuildUnit(eUnit), kStartPlot);
                         GameCore::PlotCoord kNewCoord;
-                        const auto eResult = GameCore::Unit::Placement::IsValidLocation(
+                        auto eResult = GameCore::Unit::Placement::IsValidLocation(
                             pUnit, kStartPlot, 0x20, &kNewCoord, 1, {});
                         if (eResult == 2) GameCore::Unit::Placement::Set(pUnit, kNewCoord, 0, 0);
                         GameCore::Context::Globals::GetGame()->GetSignals().OnUnitInitialized.Dispatch(pUnit, nullptr);
