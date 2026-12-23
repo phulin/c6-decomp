@@ -1,3 +1,5 @@
+#include "GameCore/City/CManager.hpp"
+#include "Types/Vector.inl"
 #include "GameCore/AI/Trade/City.hpp"
 #include "GameCore/AI/Trade/CityTradeConnection.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -15,6 +17,25 @@ OStream& operator<<(OStream& stream, const GameCore::AI::Trade::City& value) {
     stream << value.m_curTradeUnits;
     stream << value.m_tradeConnectedCities;
     stream << value.m_knownFailedConnections;
+    return stream;
+}
+
+// Linux XP2 RVA 0x21b46a0
+IStream& operator>>(IStream& stream, GameCore::AI::Trade::City& value) {
+    int version;
+    stream >> version;
+    GameCore::Player::CityID city;
+    stream >> city;
+    value.m_city = GameCore::City::CManager::EditCity(city);
+    stream >> value.m_curTradeRoutes;
+    stream >> value.m_curTradeUnits;
+    if (version <= 2) {
+        decltype(value.m_knownFailedConnections) connectedCities;
+        stream >> connectedCities;
+    } else {
+        stream >> value.m_tradeConnectedCities;
+    }
+    ReadVersioned(stream, value.m_knownFailedConnections, version, 2, value.m_knownFailedConnections);
     return stream;
 }
 

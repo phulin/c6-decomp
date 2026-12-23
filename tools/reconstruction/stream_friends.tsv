@@ -1,9 +1,13 @@
+0x1fc9580	GameCore::AI::BoostManager	m_allowedActiveBoosts,m_managedBoosts,m_player
+0x1fc9630	GameCore::AI::BoostManager	m_allowedActiveBoosts,m_managedBoosts,m_player
 0x1fd2d20	GameCore::AI::CityPlotEvaluation	m_cityId,m_evaluateWonders,m_evaluation,m_index,m_plot
 0x1fd2e60	GameCore::AI::CityPlotEvaluation	m_cityId,m_evaluateWonders,m_evaluation,m_index,m_plot
 0x1fd2f90	GameCore::AI::CityBuild	Write
 0x1fd3340	GameCore::AI::CityBuild	Read
 0x1ffc7c0	GameCore::AI::CityKnowledge	Write
 0x1ffc970	GameCore::AI::CityKnowledge	Read
+0x1ffceb0	GameCore::AI::ArmyKnowledge	m_armySize
+0x1ffcf20	GameCore::AI::ArmyKnowledge	m_armySize
 0x1ffcfe0	GameCore::AI::BarbarianKnowledge	m_campLocation,m_turnsSinceObservation,m_guard
 0x1ffd040	GameCore::AI::BarbarianKnowledge	m_campLocation,m_turnsSinceObservation,m_guard
 0x1ffd090	GameCore::AI::PlayerKnowledge	m_playerId,m_victoryProgress
@@ -26,6 +30,8 @@
 0x201d0a0	GameCore::AI::Control::Manager	Read
 0x20280d0	GameCore::AI::CivicAnalysis	m_civic,m_fullValue,m_hasBoost,m_isFavored,m_isOwned,m_isRepeatable,m_nextCivicNeeded,m_player,m_soloValue,m_turnsToUnlock
 0x20281a0	GameCore::AI::CivicAnalysis	m_civic,m_fullValue,m_hasBoost,m_isFavored,m_isOwned,m_isRepeatable,m_nextCivicNeeded,m_player,m_soloValue,m_turnsToUnlock
+0x2028400	GameCore::AI::GreatWorkCollectionAnalysis	m_building,m_collectionComplete,m_collectionType,m_destinationSlot,m_greatWorksInBuilding,m_homeCity,m_isInvalid,m_moveFromCity,m_moveToBuilding,m_moveToCity,m_neededGreatWork,m_ownedGreatWorks
+0x20284f0	GameCore::AI::GreatWorkCollectionAnalysis	m_building,m_collectionComplete,m_collectionType,m_destinationSlot,m_greatWorksInBuilding,m_homeCity,m_isInvalid,m_moveFromCity,m_moveToBuilding,m_moveToCity,m_neededGreatWork,m_ownedGreatWorks
 0x2028680	GameCore::AI::PolicyAnalysis	m_darkAgePolicy,m_goldenAgePolicy,m_maxEraChronology,m_minEraChronology,m_player,m_policy,m_slotType,m_value
 0x2028730	GameCore::AI::PolicyAnalysis	m_darkAgePolicy,m_goldenAgePolicy,m_maxEraChronology,m_minEraChronology,m_player,m_policy,m_slotType,m_value
 0x2028950	GameCore::AI::ResolutionAnalysis	m_bestOption,m_optionOneValue,m_optionTwoValue,m_player,m_resolution,m_value
@@ -83,6 +89,7 @@
 0x21a7990	GameCore::AI::TargetList	m_targets
 0x21a79c0	GameCore::AI::Targets	m_desiredTargets,m_knowledgeBase,m_mapAreaVisibility,m_mapVisibility,m_newWarStarted,m_operationStartPoints,m_player,m_releaseTurn,m_targets
 0x21b4620	GameCore::AI::Trade::City	m_city,m_curTradeRoutes,m_curTradeUnits,m_knownFailedConnections,m_tradeConnectedCities
+0x21b46a0	GameCore::AI::Trade::City	m_city,m_curTradeRoutes,m_curTradeUnits,m_knownFailedConnections,m_tradeConnectedCities
 0x21b4770	GameCore::AI::Trade::Player	m_bestTechDrivenRoad,m_controlId,m_player,m_turnsSinceRailroadTree
 0x21b47e0	GameCore::AI::Trade::Player	m_Initialized,m_bestTechDrivenRoad,m_controlId,m_player,m_turnsSinceRailroadTree
 0x21b7420	GameCore::AI::Planning::Instance	m_combatRange,m_hasKill,m_turnsToSearch,m_unit
