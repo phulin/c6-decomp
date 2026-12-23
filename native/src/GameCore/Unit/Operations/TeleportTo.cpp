@@ -124,12 +124,15 @@ bool TeleportTo::CanStart(const Unit::Instance * pkUnit, const Operation & kRequ
     if (!CanUnitEverTeleport(pkUnit)) return false;
     if (bIsExclusionTest) return true;
 
-    const Map::Instance * pkMap = Context::Globals::GetMap();
-    if (!pkMap) return false;
-    const PlotCoord destination = kRequest.pkParameters
-        ? GetParameters(kRequest.pkParameters.get())->AsLocation() : PlotCoord();
-    if (!destination.IsValid()) return false;
-    if (IsValidTeleportDestination(pkUnit, pkMap->GetPlot(destination))) return true;
+    const Map::Instance * const pkMap = Context::Globals::GetMap();
+    if (pkMap) {
+        auto kTargetLocation = kRequest.pkParameters
+            ? GetParameters(kRequest.pkParameters.get())->AsLocation() : PlotCoord();
+        if (kTargetLocation.IsValid()) {
+            const auto * const pkTargetLocation = pkMap->GetPlot(kTargetLocation);
+            if (IsValidTeleportDestination(pkUnit, pkTargetLocation)) return true;
+        }
+    }
     return false;
 }
 

@@ -1,7 +1,7 @@
 #include "GameCore/ParentPtr.inl"
 #include "FAutoVariableAccess.inl"
 #include "FAutoVariableDestructor.inl"
-#include "GameCore/Player/Districts.hpp"
+#include "GameCore/Player/Districts.inl"
 
 namespace GameCore::Player {
 
@@ -134,11 +134,6 @@ RecycledIDContainer<GameCore::District::Instance, 8, 16>::const_iterator Distric
 // Linux XP2 RVA 0x20a11c0
 RecycledIDContainer<GameCore::District::Instance, 8, 16>::const_iterator Districts::end() const {
     return m_kDistricts.end();
-}
-
-// Linux XP2 RVA 0x20bd0a0
-const GameCore::Player::Districts::DistrictList & Districts::GetList() const {
-    return m_kDistricts;
 }
 
 // Linux XP2 RVA 0x21433b0

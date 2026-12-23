@@ -11,10 +11,10 @@
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
-#include "GameCore/Player/Districts.hpp"
+#include "GameCore/Player/Districts.inl"
 #include "GameCore/Player/Formations.hpp"
-#include "GameCore/Player/Instance.hpp"
-#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Player/Manager.inl"
 #include "GameCore/Player/UnitID.hpp"
 #include "RecycledIDContainer.inl"
 #include "GameCore/PlotCoord.hpp"
@@ -61,42 +61,45 @@ bool TeleportToCity::CanStart(const GameCore::Unit::Instance * pkUnit,
     GameCore::Unit::Operations::ResultsType * pkResults) const {
     if (!pkUnit->GetLocation().IsValid()) return false;
     if (!CanUnitEverTeleport(pkUnit)) return false;
-    if (bIsExclusionTest) return false;
-    if (!pkUnit->CanMove()) return false;
-    if (!pkPlot->IsCity()) return false;
-    {
-        const auto * pkUnitDefinition = GameCore::Definitions::GetUnitDefinitions().At(
-            static_cast<uint>(pkUnit->GetType()));
-        if (pkUnitDefinition && !pkUnitDefinition->IsSpy() &&
-            !pkUnitDefinition->IsMakeTradeRoute() && pkPlot->GetOwner() != pkUnit->GetOwner()) return false;
+    if (!bIsExclusionTest) {
+        if (!pkUnit->CanMove()) return false;
+        if (!pkPlot->IsCity()) return false;
 
-        const auto destination = kRequest.pkParameters
-            ? GetParameters(kRequest.pkParameters.get())->AsLocation()
-            : GameCore::PlotCoord();
-        if (destination.IsValid()) {
-            if (IsValidTeleportDestination(pkUnit, destination)) return true;
-            return false;
+        const auto * pkUnitInfo = Definitions::GetUnitDefinitions().At(
+            static_cast<uint>(pkUnit->GetType()));
+        if (pkUnitInfo) {
+            if (!pkUnitInfo->IsSpy() && !pkUnitInfo->IsMakeTradeRoute()) {
+                if (pkPlot->GetOwner() != pkUnit->GetOwner()) return false;
+            }
         }
 
-        if (pkResults) {
-            ::Types::Vector<unsigned int,
-                ::Types::LinearAlloc::DefaultInline<unsigned int, 128, 51, 0>> validDestinations;
-            const auto & players = GameCore::Player::Manager::GetInstance().GetAlive();
-            for (auto * pkPlayer : players) {
-                for (const auto & kPlayerDistrict : pkPlayer->GetDistricts().GetList()) {
-                    const auto * pkDistrictPlot = kPlayerDistrict.GetPlot();
-                    if (pkDistrictPlot &&
-                        IsValidTeleportDestination(pkUnit, pkDistrictPlot->GetLocation())) {
-                        validDestinations.push_back(static_cast<unsigned int>(pkDistrictPlot->GetIndex()));
+        auto kTargetLocation = kRequest.pkParameters
+            ? GetParameters(kRequest.pkParameters.get())->AsLocation() : PlotCoord();
+        if (!kTargetLocation.IsValid()) {
+            if (pkResults) {
+                using DestinationFixedArray = ::Types::Vector<unsigned int,
+                    ::Types::LinearAlloc::DefaultInline<unsigned int, 128, 51, 0>>;
+                DestinationFixedArray kDestinations;
+                for (auto * pkPlayer : Player::Manager::GetInstance().GetAlive()) {
+                    for (const auto & kPlayerDistrict : pkPlayer->GetDistricts().GetList()) {
+                        const auto * const pkPlayerDistrictPlot = kPlayerDistrict.GetPlot();
+                        if (pkPlayerDistrictPlot && IsValidTeleportDestination(pkUnit,
+                                pkPlayerDistrictPlot->GetLocation())) {
+                            kDestinations.push_back(static_cast<unsigned int>(pkPlayerDistrictPlot->GetIndex()));
+                        }
                     }
                 }
-            }
 
-            if (!validDestinations.empty()) {
-                pkResults->SetVariant(0x7341ab55u, validDestinations.begin(), validDestinations.size());
-                return true;
+                if (!kDestinations.empty()) {
+                    pkResults->SetVariant(0x7341ab55u, kDestinations.begin(), kDestinations.size());
+                    return true;
+                }
             }
+        } else if (IsValidTeleportDestination(pkUnit, kTargetLocation)) {
+            return true;
         }
+    } else {
+        return true;
     }
     return false;
 }
