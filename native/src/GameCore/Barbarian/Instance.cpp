@@ -46,7 +46,7 @@
 #include "GameCore/Rules/Cities/Instance.hpp"
 #include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Utilities/WeightedVector.hpp"
-#include "GameCore/Barbarian/Instance.hpp"
+#include "GameCore/Barbarian/Instance.inl"
 #include "AutoVariableString.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -95,9 +95,6 @@ Instance::Instance() = default;
 // Linux XP2 RVA 0x2708f30
 GameCore::BarbarianNameTypes GameCore::Barbarian::Instance::GetTribeNameType() const { return m_tribeName; }
 
-// Linux XP2 RVA 0x263ce50
-int GameCore::Barbarian::Instance::GetTribeIndex() const { return m_tribeIndex; }
-
 // Linux XP2 RVA 0x263d420
 bool GameCore::Barbarian::Instance::IsAlive() const { return m_living; }
 
@@ -109,9 +106,6 @@ int GameCore::Barbarian::Instance::GetLocalFoodYield() const { return m_iLocalFo
 
 // Linux XP2 RVA 0x263e010
 const ::Data::TypedVariantMap & GameCore::Barbarian::Instance::GetDynamicProperties() const { return m_kProperties; }
-
-// Linux XP2 RVA 0x263ce60
-int GameCore::Barbarian::Instance::GetConversionPoints() const { return m_iConversionPoints; }
 
 // Linux XP2 RVA 0x2832c90
 void GameCore::Barbarian::Instance::SetAlive(bool value) { this->m_living = value; }

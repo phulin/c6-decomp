@@ -15,4 +15,7 @@ inline bool Manager::IsValidRange(PlayerTypes ePlayer) const {
     return static_cast<uint>(ePlayer) < static_cast<uint>(PlayerTypes::MAX_PLAYER_ID);
 }
 
+// Linux XP2 RVA 0x206d900
+inline const GameCore::Player::List & Manager::GetAlive() const { return m_aAlivePlayers; }
+
 } // namespace GameCore::Player

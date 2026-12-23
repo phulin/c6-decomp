@@ -4,7 +4,7 @@
 #include "GameCore/Barbarian/Manager.inl"
 
 #include "Data/TypedVariant.hpp"
-#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/Unit.inl"
 #include "GameCore/Game/Capabilities/Manager.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/AI/CityBuild.hpp"
@@ -83,12 +83,12 @@
 #include "GameCore/FixedPoint.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "AutoVariableString.hpp"
-#include "GameCore/Barbarian/Instance.hpp"
+#include "GameCore/Barbarian/Instance.inl"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/BarbarianTribe_MapConditionSet.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Player/Instance.hpp"
-#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Manager.inl"
 #include "GameCore/Player/InitializationParameters.hpp"
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Player/ComponentID.inl"
@@ -118,7 +118,6 @@
 #include "GameCore/BoostSource.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/ParentPtr.inl"
-#include "String/BasicT.inl"
 #include "fastdelegate/MakeDelegate.inl"
 
 #include <algorithm>
@@ -666,8 +665,7 @@ void GameCore::Barbarian::ClansManager::OnTribeHired(
         auto szPlayerName = Localization::Lookup(strPlayer);
         sLogString.Format("Hired by %s", szPlayerName.toUTF8());
     }
-    const int iTribeIndex = pkTribe->GetTribeIndex();
-    LogEvent(iTribeIndex, sLogString.c_str());
+    LogEvent(pkTribe->GetTribeIndex(), sLogString.c_str());
 }
 
 // Linux XP2 RVA 0x263b8b0
@@ -696,8 +694,7 @@ void GameCore::Barbarian::ClansManager::OnTribeBribed(
         auto szPlayerName = Localization::Lookup(strPlayer);
         sLogString.Format("Bribed by %s", szPlayerName.toUTF8());
     }
-    const int iTribeIndex = pkTribe->GetTribeIndex();
-    LogEvent(iTribeIndex, sLogString.c_str());
+    LogEvent(pkTribe->GetTribeIndex(), sLogString.c_str());
 }
 
 // Linux XP2 RVA 0x263bb20
@@ -762,8 +759,7 @@ void GameCore::Barbarian::ClansManager::OnTribeRansomed(
         auto szUnitName = Localization::Lookup(strUnit);
         sLogString.Format("Ransom Paid by %s for unit %s", strPlayerName, szUnitName.toUTF8());
     }
-    const int iTribeIndex = pkTribe->GetTribeIndex();
-    LogEvent(iTribeIndex, sLogString.c_str());
+    LogEvent(pkTribe->GetTribeIndex(), sLogString.c_str());
 }
 
 // Linux XP2 RVA 0x263c040
@@ -828,8 +824,7 @@ void GameCore::Barbarian::ClansManager::OnTribeIncited(
         sLogString.Format("%s Incited by %s against %s", strTribeNameUTF8,
             strByPlayerNameUTF8, strAgainstPlayerNameUTF8);
     }
-    const int iTribeIndex = pkTribe->GetTribeIndex();
-    LogEvent(iTribeIndex, sLogString.c_str());
+    LogEvent(pkTribe->GetTribeIndex(), sLogString.c_str());
 }
 
 // Linux XP2 RVA 0x263c460
@@ -1440,8 +1435,7 @@ void GameCore::Barbarian::ClansManager::OnTribeStoleTech(
         Localization::String szTechName = Localization::Lookup(strTech);
         sLogString.Format("Stole Tech: %s", szTechName.toUTF8());
     }
-    const int iTribeIndex = pkTribe->GetTribeIndex();
-    LogEvent(iTribeIndex, sLogString.c_str());
+    LogEvent(pkTribe->GetTribeIndex(), sLogString.c_str());
 }
 
 // Linux XP2 RVA 0x263b250
@@ -1455,8 +1449,7 @@ void GameCore::Barbarian::ClansManager::OnTribeClaimedUniqueUnit(
         Localization::String szUnitName = Localization::Lookup(strUnit);
         sLogString.Format("Claimed Unique Unit: %s", szUnitName.toUTF8());
     }
-    const int iTribeIndex = pkTribe->GetTribeIndex();
-    LogEvent(iTribeIndex, sLogString.c_str());
+    LogEvent(pkTribe->GetTribeIndex(), sLogString.c_str());
 }
 
 // Linux XP2 RVA 0x263b360
@@ -1470,8 +1463,7 @@ void GameCore::Barbarian::ClansManager::OnTribeConvertedToCiv(
         Localization::String szPlayerName = Localization::Lookup(strPlayer);
         sLogString.Format("CONVERTED into Civilization: %s", szPlayerName.toUTF8());
     }
-    const int iTribeIndex = pkTribe->GetTribeIndex();
-    LogEvent(iTribeIndex, sLogString.c_str());
+    LogEvent(pkTribe->GetTribeIndex(), sLogString.c_str());
 }
 
 // Linux XP2 RVA 0x263b470
@@ -1485,6 +1477,5 @@ void GameCore::Barbarian::ClansManager::OnTribeRaided(
         Localization::String szPlayerName = Localization::Lookup(strPlayer);
         sLogString.Format("Raided by %s", szPlayerName.toUTF8());
     }
-    const int iTribeIndex = pkTribe->GetTribeIndex();
-    LogEvent(iTribeIndex, sLogString.c_str());
+    LogEvent(pkTribe->GetTribeIndex(), sLogString.c_str());
 }

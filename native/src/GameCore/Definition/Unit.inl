@@ -19,4 +19,14 @@ inline uint32 Unit::GetTypeHash() const {
     return m_UnitTypeHash;
 }
 
+// Linux XP2 RVA 0x1fe56b0
+inline int32 Unit::GetRangedCombat() const {
+    return m_RangedCombat;
+}
+
+// Linux XP2 RVA 0x20df1d0
+inline int32 Unit::GetBaseMoves() const {
+    return m_BaseMoves;
+}
+
 } // namespace GameCore::Definition
