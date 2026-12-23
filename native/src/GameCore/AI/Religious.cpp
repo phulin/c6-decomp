@@ -165,25 +165,26 @@ void Religious::DoTurnActivate(Control::ControlPriority priority, bool firstActi
     }
 
     auto& contracts = m_managedContracts.edit();
-    auto removed = std::remove_if(contracts.begin(), contracts.end(),
+    auto removed = std::remove_if(m_managedContracts.edit().begin(),
+        m_managedContracts.edit().end(),
         [this](const Control::Handle& handle) {
             return !handle.get() ||
                 handle->GetProgress() != Control::Contract::ContractProgress::CP_ACCEPTED ||
                 !handle->Validate(*this);
         });
-    contracts.erase(removed, contracts.end());
-    std::for_each(contracts.begin(), contracts.end(),
+    contracts.erase(removed, m_managedContracts.edit().end());
+    std::for_each(m_managedContracts.edit().begin(), m_managedContracts.edit().end(),
         [this](Control::Handle& handle) {
             if (handle.get()) handle->Update(*this);
         });
-    std::stable_sort(contracts.begin(), contracts.end(),
+    std::stable_sort(m_managedContracts.edit().begin(), m_managedContracts.edit().end(),
         [](const Control::Handle& first, const Control::Handle& second) {
             return first->GetPresentValue() > second->GetPresentValue();
         });
 
     const bool isHuman = m_player->IsHuman();
     if (!isHuman) {
-        for (auto& handle : contracts) {
+        for (auto& handle : m_managedContracts.edit()) {
             if (handle.get()) handle->Execute(*this);
         }
     }
@@ -215,7 +216,7 @@ void Religious::DoTurnActivate(Control::ControlPriority priority, bool firstActi
         }
     }
 
-    if (!m_player->IsBarbarian() && !isHuman) {
+    if (!m_player->IsBarbarian() && !m_player->IsHuman()) {
         auto& units = m_player->EditUnits();
         for (auto it = units.Begin(); it != units.End(); ++it) {
             Unit::Instance* unit = &*it;
@@ -502,8 +503,8 @@ bool Religious::ClaimedHeroes(GameCore::UnitTypes unit) {
     const GameCore::HeroClassTypes heroType =
         static_cast<GameCore::HeroClassTypes>(Game::HeroesManager::GetUnitHeroClassType(unit));
     if (heroType == GameCore::HeroClassTypes{-1}) return false;
-    if (heroes.GetHeroClaimPlayer(heroType) != m_player->GetID()) return false;
-    return true;
+    if (heroes.GetHeroClaimPlayer(heroType) == m_player->GetID()) return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x21733a0
