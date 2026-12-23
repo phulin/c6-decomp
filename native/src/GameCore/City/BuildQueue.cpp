@@ -4932,8 +4932,8 @@ int BuildQueue::GetTurnsLeft(GameCore::BuildingTypes eBuilding, GameCore::FixedP
     } else {
         const auto adjacent = GetAdjacentCityRiverBuildingProductionMultiplierCalclulated(eBuilding);
         if (adjacent > FixedPoint(1)) rate *= adjacent;
+        rate *= GetBuildingNonWonderProductionModifier();
     }
-    rate *= GetBuildingNonWonderProductionModifier();
     const int cost = GetBuildingProductionCost(eBuilding, eFeature, eResource);
     return Utilities::ComputeTurnsLeft(cost,
         m_axBuildingProgress[int(eBuilding)] + m_xProductionOverflow, rate);
