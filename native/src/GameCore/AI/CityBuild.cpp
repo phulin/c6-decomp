@@ -19,6 +19,7 @@
 #include "String/BasicT.inl"
 #include "GameCore/AI/UnitEfficiencyInfo.hpp"
 #include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/Game/Functions.hpp"
 #include "FAutoArchive.hpp"
 #include "AutoVariableString.hpp"
 #include "AutoVariable/Functions.hpp"
@@ -1181,7 +1182,7 @@ bool CityBuild::HasAnalyzedSurroundings() const {
 // Linux XP2 RVA 0x1fd82b0
 GameCore::Player::ComponentID CityBuild::GetComponentID() const {
     return GameCore::Player::ComponentID(
-        m_playerOwner.get(), m_cityId.get(), GameCore::Player::ComponentID::AI_CITYBUILD);
+        m_playerOwner.get(), m_cityAiID.get(), GameCore::Player::ComponentID::AI_CITYBUILD);
 }
 
 // Linux XP2 RVA 0x20ddce0
@@ -1268,30 +1269,35 @@ GameCore::FixedPoint CityBuild::PresentValueOf(GameCore::ProjectTypes project) c
 // Linux XP2 RVA 0x1fdead0
 GameCore::FixedPoint CityBuild::OddsOfBuilding(GameCore::BuildingTypes building, int) const {
     if (m_pCity->GetBuildQueue().HasProductionProgress(building)) return GameCore::FixedPoint(1.0f);
-    const GameCore::Player::Instance& owner = Context::Globals::GetPlayer(m_pCity->GetOwner());
+    GameCore::Player::Instance& owner = Context::Globals::GetPlayer(m_pCity->GetOwner());
     (void)owner.GetAiControlManager();
     for (const GameCore::AI::Control::Handle& contract : m_managedContracts.get()) {
-        const GameCore::AI::Control::UnitRequestContract* request = contract.As<GameCore::AI::Control::UnitRequestContract>();
-        if (request && request->GetBuilding() == building) return GameCore::FixedPoint(0.8f);
+        if (contract != nullptr) {
+            const GameCore::AI::Control::UnitRequestContract* request =
+                contract.As<GameCore::AI::Control::UnitRequestContract>();
+            if (request->GetBuilding() == building) return GameCore::FixedPoint(0.8f);
+        }
     }
     return GameCore::FixedPoint(0.5f);
 }
 
 // Linux XP2 RVA 0x1fda930
 void CityBuild::UpdateWorkingContract() {
-    if (m_managedWorkingContract.get() == nullptr) return;
-    if (!m_managedWorkingContract.get()->Validate(*this)) {
-        m_managedWorkingContract.edit()->CancelContract();
-    } else if (!m_managedWorkingContract.edit()->Update(*this)) {
-        if (m_managedWorkingContract.get()->GetProgress() !=
-            GameCore::AI::Control::Contract::ContractProgress::CP_COMPLETED)
-            m_managedWorkingContract.edit()->FailContract();
-    } else if (m_managedWorkingContract.get()->GetProgress() !=
-               GameCore::AI::Control::Contract::ContractProgress::CP_CANCELLED) {
-        return;
+    if (m_managedWorkingContract.get() != nullptr) {
+        if (!m_managedWorkingContract.get()->Validate(*this)) {
+            m_managedWorkingContract.edit()->CancelContract();
+        } else {
+            const bool updated = m_managedWorkingContract.edit()->Update(*this);
+            const auto progress = m_managedWorkingContract.get()->GetProgress();
+            if (updated) {
+                if (progress != GameCore::AI::Control::Contract::ContractProgress::CP_CANCELLED) return;
+            } else if (progress != GameCore::AI::Control::Contract::ContractProgress::CP_COMPLETED) {
+                m_managedWorkingContract.edit()->FailContract();
+            }
+        }
+        m_pCity->EditBuildQueue().PopFront();
+        m_managedWorkingContract.edit().Release();
     }
-    m_pCity->EditBuildQueue().PopFront();
-    m_managedWorkingContract.edit().Release();
 }
 
 // Linux XP2 RVA 0x1fdf520
@@ -1299,8 +1305,8 @@ bool CityBuild::IsReserved(const GameCore::PlotCoord& location) const {
     const GameCore::Map::Plot::Instance* plot = Context::Globals::GetMap()->GetPlot(location);
     if (plot && plot->GetCityAttributes().GetOwningCity().GetID() == m_pCity->GetID()) {
         for (const GameCore::AI::CityPlotEvaluation& evaluation : m_plotEvaluations) {
-            const GameCore::AI::CityPlotInfo& info = evaluation.GetEvaluation();
-            if (info.Location == location) return IsValidReservation(*info.Reservation);
+            if (evaluation.GetEvaluation().Location == location)
+                return IsValidReservation(*evaluation.GetEvaluation().Reservation);
         }
     }
     return true;
@@ -1310,11 +1316,12 @@ bool CityBuild::IsReserved(const GameCore::PlotCoord& location) const {
 bool CityBuild::ReceiveContract(GameCore::AI::Control::Handle& contract) {
     if (!contract->Validate(*this)) return false;
     m_managedContracts.edit().push_back(contract);
+    const GameCore::AI::Control::Contract* acceptedContract = contract.get();
     GameCore::Interfaces::ILogFile1* log =
         Context::Globals::GetLogging()->GetLogFile(AI_CITY_BUILD_LOGGING);
-    contract->LogContract(log, *this);
-    if (contract->GetPresentValue() > m_defaultBuildPresentValue.get() &&
-        m_pCity->GetTurnCityFounded() + 1 >= Context::Globals::GetGame()->GetCurrentGameTurn())
+    acceptedContract->LogContract(log, *this);
+    if (acceptedContract->GetPresentValue() > m_defaultBuildPresentValue.get() &&
+        m_pCity->GetTurnCityFounded() + 1 >= GameCore::Game::GetInstance().GetCurrentGameTurn())
         m_pCity->EditBuildQueue().Clear();
     return true;
 }
@@ -1354,14 +1361,15 @@ GameCore::ProjectTypes CityBuild::GetBestProject(GameCore::FixedPoint& presentVa
     if (!m_plotEvaluations.size()) return GameCore::ProjectTypes(-1);
     const GameCore::FixedPoint* projectValues = m_plotEvaluations[0].GetEvaluation().ProjectPresentValue;
     if (!projectValues) return GameCore::ProjectTypes(-1);
-    const uint numProjects = Definitions::GetProjectDefinitions().GetCount();
+    const int numProjects = static_cast<int>(Definitions::GetProjectDefinitions().GetCount());
     presentValue = ValueManager::INVALID_PV;
     if (!numProjects) return GameCore::ProjectTypes(-1);
     GameCore::ProjectTypes best{-1};
-    for (uint i = 0; i < numProjects; ++i) {
+    const GameCore::FixedPoint* projectValue = projectValues;
+    for (int i = 0; i < numProjects; ++i, ++projectValue) {
         if (m_pCity->GetBuildQueue().GetCurrentProductionProject() != GameCore::ProjectTypes(i) &&
-            projectValues[i] > presentValue) {
-            presentValue = projectValues[i];
+            *projectValue > presentValue) {
+            presentValue = *projectValue;
             best = GameCore::ProjectTypes(i);
         }
     }
