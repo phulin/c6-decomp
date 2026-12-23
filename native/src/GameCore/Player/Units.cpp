@@ -29,6 +29,7 @@
 #include "GameCore/Utilities/WeightedVector.hpp"
 #include "RecycledIDContainer.inl"
 #include "GameCore/Unit/Instance.inl"
+#include "Platform/Math.inl"
 #include "GameCore/Unit/Archaeology.hpp"
 #include "GameCore/Unit/Experience.hpp"
 #include "GameCore/Definition/Unit.hpp"
@@ -620,42 +621,47 @@ Unit::Instance* Units::Create(const Unit::InitializationParameters& parameters,
 
 // Linux XP2 RVA 0x2ba4f30
 Unit::Instance* Units::Create(const Unit::InitializationParameters& parameters) {
-    if (!Definitions::GetUnitDefinitions().Find(parameters.m_eUnitTypeHash)) return nullptr;
+    const auto* const unitReference =
+        Definitions::GetUnitDefinitions().Find(parameters.m_eUnitTypeHash);
+    if (!unitReference) return nullptr;
 
     Unit::Instance* unit = nullptr;
-    IDType unitID = parameters.m_uiID;
-    if (unitID != IDType(-1)) {
-        unit = m_kUnits.Find(unitID);
-        if (!unit) unit = m_kUnits.AddAt(unitID);
+    IDType id = IDType(-1);
+    if (parameters.m_uiID != IDType(-1)) {
+        unit = m_kUnits.Find(parameters.m_uiID);
+        if (!unit) {
+            unit = m_kUnits.AddAt(parameters.m_uiID);
+            id = parameters.m_uiID;
+        }
     } else {
-        unitID = m_kUnits.Add(&unit);
+        id = m_kUnits.Add(&unit);
     }
 
     if (unit) {
-        const PlayerTypes owner = m_pkParent->GetID();
-        unit->m_id = static_cast<uint>(unitID);
+        PlayerTypes owner = m_pkParent->GetID();
+        unit->m_id = id;
         unit->m_eOwner = owner;
         unit->m_eOriginalOwner = owner;
         unit->m_syncArchive.SetID(unit->GetComponentID().GetBits());
 
         if (!unit->Initialize(parameters, m_pkParent->IsScratch())) {
-            m_kUnits.Remove(unitID);
+            m_kUnits.Remove(id);
             unit = nullptr;
         } else {
-            const uint count = m_kUnits.Size();
-            if (count > m_uiPeakUnits) m_uiPeakUnits = count;
+            uint count = m_kUnits.Size();
+            m_uiPeakUnits = Platform::Max(m_uiPeakUnits, count);
 
             if (parameters.m_uiFormationID != static_cast<uint>(-1)) {
                 auto* formation = m_pkParent->GetFormations().Find(parameters.m_uiFormationID);
                 if (formation) formation->AddUnit(unit->GetID());
             }
-            if (!unit->GetFormation()) m_pkParent->EditFormations().Create(unit->GetID());
+            if (!unit->EditFormation()) m_pkParent->EditFormations().Create(unit->GetID());
             if (auto* formation = unit->EditFormation()) formation->RestoreMovement();
 
             if (!parameters.m_bDoNotName) {
-                const auto* definition = Definitions::GetUnitDefinitions().At(
-                    static_cast<uint>(unit->GetType()));
-                if ((definition->IsSpy() || definition->IsExtractsArtifacts()) &&
+                const auto& units = Definitions::GetUnitDefinitions();
+                if ((units.At(static_cast<uint>(unit->GetType()))->IsSpy() ||
+                     units.At(static_cast<uint>(unit->GetType()))->IsExtractsArtifacts()) &&
                     !m_pkParent->IsScratch()) {
                     auto random = fastdelegate::MakeDelegate(
                         Context::Globals::GetGame(), &Game::Instance::GetRandNum);
@@ -716,6 +722,7 @@ void Units::DelayedDestroy(Unit::Instance* unit) {
         formation->RemoveUnit(unit->GetID());
         m_pkParent->EditFormations().Create(unit->GetID());
     }
+    (void)unit->GetID();
     Unit::Placement::Remove(unit);
 }
 
@@ -753,31 +760,27 @@ void Units::Reset() {
     const auto& unitCommands = Definitions::GetUnitCommandDefinitions();
     const auto& promotionClasses = Definitions::GetUnitPromotionClassDefinitions();
     const auto& resources = Definitions::GetResourceDefinitions();
-    const uint unitCount = units.GetCount();
-
     m_bUnitBuildDisabled.edit().clear();
-    m_bUnitBuildDisabled.edit().resize(unitCount, false);
+    m_bUnitBuildDisabled.edit().resize(units.GetCount(), false);
     m_bNoSettlingCities = false;
     m_bNoForeignHeal = false;
     m_bNoNeutralHeal = false;
     m_kUnlimitedPromotionChoiceUnitTypes.edit().clear();
 
     m_aCurrentUnitCost.edit().clear();
-    m_aCurrentUnitCost.edit().resize(unitCount, 0);
+    m_aCurrentUnitCost.edit().resize(units.GetCount(), 0);
     m_aiCurrentUnitResourceCost.edit().clear();
-    m_aiCurrentUnitResourceCost.edit().resize(unitCount, 0);
+    m_aiCurrentUnitResourceCost.edit().resize(units.GetCount(), 0);
     m_aiUnitFuelDemands.edit().clear();
     m_aiUnitFuelDemands.edit().resize(resources.GetCount(), 0);
-    m_axUnitProductionMultiplier.edit().resize(unitCount, FixedPoint(1));
-    m_aiExtraUnitCopy.edit().clear();
-    m_aiExtraUnitCopy.edit().resize(unitCount, 0);
-    m_aiExtraBuildCharges.edit().clear();
-    m_aiExtraBuildCharges.edit().resize(unitCount, 0);
-    m_aiEnableWallAttackWholeGamePromotionClass.edit().clear();
-    m_aiEnableWallAttackWholeGamePromotionClass.edit().resize(promotionClasses.GetCount(), 0);
+    m_axUnitProductionMultiplier.edit().resize(units.GetCount(), FixedPoint(1));
+    m_aiExtraUnitCopy.edit().resize(units.GetCount(), 0);
+    m_aiExtraBuildCharges.edit().resize(units.GetCount(), 0);
 
     m_aUnitFreePass.edit().clear();
     m_aUnitEmbarkationPass.edit().clear();
+    m_aiEnableWallAttackWholeGamePromotionClass.edit().resize(promotionClasses.GetCount(), 0);
+    m_aUnitFreePass.edit().clear();
     m_aiAddOnDistrictFounding.edit().clear();
     m_PromotionSelections.edit().clear();
     m_ProposedPromotions.edit().clear();
@@ -813,35 +816,33 @@ void Units::Reset() {
     }
 
     m_iLandCorpsModifiedStrength = 0;
-    m_iLandArmyModifiedStrength = 0;
     m_iNavalCorpsModifiedStrength = 0;
+    m_iLandArmyModifiedStrength = 0;
     m_iNavalArmyModifiedStrength = 0;
     m_iEnableWallAttackWholeGame = 0;
-    m_iRockBandAlbumSalesModifier = 0;
     m_eBannedProductionYield = YieldTypes(-1);
     m_eFavoredProductionYield = YieldTypes(-1);
     m_xFavoredProductionModifier = FixedPoint(0);
     m_xUpgradeCostModifier = FixedPoint(0);
 
     const auto* configuration = Context::Globals::GetConfiguration();
-    for (auto it = units.begin(); it != units.end(); ++it) {
-        const auto* unit = *it;
-        const uint index = unit->GetCollectionIndex();
+    for (auto* const& unit : units) {
+        uint index = unit->GetCollectionIndex();
 
         FixedPoint startingCostMultiplier(1);
         if (Types::GetIndex(configuration->GetStartEra()) != EraTypes::NO_ERA) {
-            const FixedPoint productionRate(
+            FixedPoint productionRate(
                 GameCore::Player::Initializer::GetProductionRate(*configuration));
             startingCostMultiplier = (FixedPoint(64) - productionRate) / FixedPoint(64);
         }
-        const int cost = Rules::Economic::Get().AdjustForGameSpeed(unit->GetCost());
+        int cost = Rules::Economic::Get().AdjustForGameSpeed(unit->GetCost());
         m_aCurrentUnitCost.edit()[index] = (FixedPoint(cost) * startingCostMultiplier).AsInt();
 
         if (unit->GetNumRandomChoices() > 0) {
-            for (auto promotion = unitPromotions.begin(); promotion != unitPromotions.end(); ++promotion) {
-                if (std::strcmp((*promotion)->GetPromotionClass(), unit->GetPromotionClass()) == 0) {
+            for (auto* const& it : unitPromotions) {
+                if (std::strcmp(it->GetPromotionClass(), unit->GetPromotionClass()) == 0) {
                     RandomPromotionSelection selection;
-                    selection.m_ePromotion = UnitPromotionTypes((*promotion)->GetCollectionIndex());
+                    selection.m_ePromotion = UnitPromotionTypes(it->GetCollectionIndex());
                     selection.m_iTimesSelected = 0;
                     m_PromotionSelections.edit().push_back(selection);
                 }
@@ -854,7 +855,7 @@ void Units::Reset() {
 // Linux XP2 RVA 0x2ba4e90
 void Units::Initialize(GameCore::Player::Instance* pkParent) {
     m_pkParent = pkParent;
-    if (m_pkParent->IsParticipant()) {
+    if (pkParent->IsParticipant()) {
         ComponentID componentID(m_pkParent->GetID(), 0, ComponentID::PLAYER_UNITS);
         m_syncArchive.SetID(componentID.GetBits());
     } else {

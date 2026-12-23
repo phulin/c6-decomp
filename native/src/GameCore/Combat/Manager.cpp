@@ -2148,8 +2148,8 @@ void Manager::ResolveMeleeUnitVsUnitCombat(const Results& kResults, uint uiParen
 
     bool bCombatUnitCaptured = false;
     if (pkAttacker && pkDefender && pkTargetPlot && pkDefender->IsCombat()) {
-        const int iDamageToAttacker = kResults.GetDamageTo(MEMBER_ATTACKER);
-        const int iDamageToDefender = kResults.GetDamageTo(MEMBER_DEFENDER);
+        int iDamageToAttacker = kResults.GetDamageTo(MEMBER_ATTACKER);
+        int iDamageToDefender = kResults.GetDamageTo(MEMBER_DEFENDER);
         Unit::Manager::Edit().ChangeDamage(pkDefender, iDamageToDefender,
             pkAttacker->GetOwner());
         Unit::Manager::Edit().ChangeDamage(pkAttacker, iDamageToAttacker,
@@ -2162,7 +2162,7 @@ void Manager::ResolveMeleeUnitVsUnitCombat(const Results& kResults, uint uiParen
             kResults.GetLocation(), kResults.GetExperience(MEMBER_ATTACKER));
 
         if (pkAttacker->IsDead()) {
-            const RelicSource eRelicSource = pkAttacker->GetReligion().IsRelicUponDeath();
+            RelicSource eRelicSource = pkAttacker->GetReligion().IsRelicUponDeath();
             if (eRelicSource == RelicSource::RELIC_SOURCE_GOVERNOR)
                 Context::Globals::EditPlayer(pkAttacker->GetOwner()).EditReligion().CreateRelic(
                     pkAttacker->GetLocation(), eRelicSource);
@@ -2190,7 +2190,7 @@ void Manager::ResolveMeleeUnitVsUnitCombat(const Results& kResults, uint uiParen
                 << Unit::CManager::GetTypeName(pkAttacker) << iDamageToAttacker;
             Reporting::Status::Send(uiEventID, pkDefender->GetOwner(), szString);
         } else if (pkDefender->IsDead()) {
-            const RelicSource eRelicSource = pkDefender->GetReligion().IsRelicUponDeath();
+            RelicSource eRelicSource = pkDefender->GetReligion().IsRelicUponDeath();
             if (eRelicSource == RelicSource::RELIC_SOURCE_GOVERNOR)
                 Context::Globals::EditPlayer(pkDefender->GetOwner()).EditReligion().CreateRelic(
                     pkDefender->GetLocation(), eRelicSource);
@@ -2205,13 +2205,11 @@ void Manager::ResolveMeleeUnitVsUnitCombat(const Results& kResults, uint uiParen
             const uint uiCombatHandle = combatProposals.ProposeCombat(combat);
             const GameEffects::ProposedCombat* pkCombat =
                 combatProposals.GetCombatInfo(uiCombatHandle);
-            const bool bCanCaptureCombatUnits = pkCombat->CanCaptureCombatUnits();
+            bool bCanCaptureCombatUnits = pkCombat->CanCaptureCombatUnits();
             if (bCanCaptureCombatUnits && pkAttacker->GetDomain() == pkDefender->GetDomain()) {
-                const PlotCoord kLocation = pkTargetPlot->GetLocation();
                 const UnitTypes eCaptureUnitType = pkCombat->GetCaptureUnitType();
-                Player::CityID kOfflimitsCity;
-                if (TryCaptureUnit(pkDefender, pkAttacker, kLocation, eCaptureUnitType,
-                        bCanCaptureCombatUnits, kOfflimitsCity) ==
+                if (TryCaptureUnit(pkDefender, pkAttacker, pkTargetPlot->GetLocation(),
+                        eCaptureUnitType, bCanCaptureCombatUnits, Player::CityID()) ==
                         CaptureResultTypes::CAPTURE_RESULT_CAPTURED) {
                     bCombatUnitCaptured = true;
                     Localization::String szString;
@@ -2293,7 +2291,6 @@ void Manager::ResolveMeleeUnitVsUnitCombat(const Results& kResults, uint uiParen
     if (!pkAttacker || pkAttacker->IsDead()) return;
     if (pkAttacker->IsSuicide()) {
         Unit::Manager::Edit().Kill(pkAttacker, true, PlayerTypes::NO_PLAYER);
-        pkAttacker->SetEligibleToHeal(pkAttacker->GetHealthModifiers().CanHealAfterAction());
         return;
     }
     Formation::Instance* pkAttackerFormation = pkAttacker->EditFormation();
@@ -2302,67 +2299,81 @@ void Manager::ResolveMeleeUnitVsUnitCombat(const Results& kResults, uint uiParen
             Context::Globals::GetMap()->GetPlot(pkAttacker->GetLocation());
         const DomainTypes eMovementDomain = pkTargetPlot->IsWater()
             ? DomainTypes::DOMAIN_SEA : DomainTypes::NO_DOMAIN;
-        const FixedPoint xMaxMoves(pkAttackerFormation->GetMaxMoves());
-        const FixedPoint xMovesRemaining(0);
-        const FixedPoint xMovementCost = Formation::Movement::MovementCost(pkAttackerFormation,
+        FixedPoint xMovementCost = Formation::Movement::MovementCost(pkAttackerFormation,
             pkFromPlot, pkTargetPlot, pkTargetPlot,
-            pkAttackerFormation->GetBaseMoves(eMovementDomain), xMaxMoves, xMovesRemaining, 0);
-        const PlotCoord kTargetLocation = pkTargetPlot->GetLocation();
+            pkAttackerFormation->GetBaseMoves(eMovementDomain),
+            FixedPoint(pkAttackerFormation->GetMaxMoves()), FixedPoint(0), 0);
         const Map::ComponentIDFixedVector& kPlotUnits = Context::Globals::GetMap()->GetUnits().GetUnits(
-            kTargetLocation, pkAttackerFormation->GetLocationLayer());
+            pkTargetPlot->GetLocation(), pkAttackerFormation->GetLocationLayer());
         bool bEnemyCombatUnit = false;
         const bool bAnyEnemyUnitPresent = Unit::Placement::HasVisibleEnemyUnit(
             pkAttackerFormation, kPlotUnits, &bEnemyCombatUnit);
         if (!kResults.GetAttackerAdvances() ||
                 (bAnyEnemyUnitPresent && bEnemyCombatUnit) ||
-                IsEnemyDefensibleDistrict(kTargetLocation, pkAttacker->GetOwner())) {
+                IsEnemyDefensibleDistrict(pkTargetPlot->GetLocation(), pkAttacker->GetOwner())) {
             pkAttacker->ChangeMovesRemaining(-xMovementCost);
             pkAttackerFormation->SyncMovesRemaining();
         } else {
             pkAttackerFormation->ChangeMovesRemaining(-xMovementCost);
-            bool bStay = false;
-            for (std::size_t i = kPlotUnits.size(); i > 0; --i) {
-                const Player::ComponentID kComponentID = kPlotUnits[i - 1];
-                Unit::Instance* pkPlotUnit = Unit::CManager::EditUnit(kComponentID);
-                if (bCombatUnitCaptured && pkPlotUnit && pkPlotUnit->IsCombat()) bStay = true;
+            bool bCaptureCancelsAdvance = false;
+            for (int i = static_cast<int>(kPlotUnits.size()); i > 0; --i) {
+                Unit::Instance* pkPlotUnit = Unit::CManager::EditUnit(kPlotUnits[i - 1]);
+                if (bCombatUnitCaptured && pkPlotUnit && pkPlotUnit->IsCombat())
+                    bCaptureCancelsAdvance = true;
                 if (!pkPlotUnit || pkPlotUnit->IsDelayedDeath() || pkPlotUnit->IsCombat() ||
-                        !Context::Globals::GetPlayer(pkAttacker->GetOwner()).IsAtWarWith(
+                        !Context::Globals::GetPlayer(pkAttackerFormation->GetOwner()).IsAtWarWith(
                             pkPlotUnit->GetOwner()))
                     continue;
-                Player::CityID kOfflimitsCity;
                 if (TryCaptureUnit(pkPlotUnit, pkAttacker, pkPlotUnit->GetLocation(),
-                        UnitTypes::NO_UNIT, false, kOfflimitsCity) ==
+                        UnitTypes::NO_UNIT, false, Player::CityID()) ==
                         CaptureResultTypes::CAPTURE_RESULT_FAILED) {
-                    Unit::Manager::Edit().Kill(pkPlotUnit, true, pkAttacker->GetOwner());
+                    Unit::Manager::Edit().Kill(pkPlotUnit, true, pkAttackerFormation->GetOwner());
                     Localization::String szString;
-                    szString = Localization::Lookup("LOC_COMBAT_YOUR_UNIT_DESTROYED_ENEMY");
+                    {
+                        const Localization::String szLookup = Localization::Lookup(
+                            "LOC_COMBAT_YOUR_UNIT_DESTROYED_ENEMY");
+                        szString = szLookup;
+                    }
                     szString << Unit::CManager::GetTypeName(pkAttacker)
                         << Context::Globals::GetParameters()->COMBAT_MAX_HIT_POINTS()
                         << Unit::CManager::GetTypeName(pkPlotUnit);
                     Reporting::Status::Send(uiParentEventID, pkAttacker->GetOwner(), szString);
-                    Localization::String szMessage = Localization::Lookup("LOC_NOTIFICATION_UNIT_DIED");
-                    szString = Localization::Lookup("LOC_COMBAT_YOUR_UNIT_DIED_DEFENDING");
+                    const Localization::String szLookup = Localization::Lookup(
+                        "LOC_COMBAT_YOUR_UNIT_DIED_DEFENDING");
+                    szString = szLookup;
                     szString << Unit::CManager::GetOwnerCivilizationAdjective(pkPlotUnit)
                         << Unit::CManager::GetTypeName(pkPlotUnit)
                         << Unit::CManager::GetOwnerCivilizationAdjective(pkAttacker)
                         << Unit::CManager::GetTypeName(pkAttacker) << 0;
-                    Reporting::Notification::Send(pkPlotUnit->GetOwner(),
-                        Reporting::Notification::Type(0x3f11d594u), kTargetLocation,
-                        szMessage, szString);
+                    SendUnitDeathNotification(pkPlotUnit, pkAttacker,
+                        kResults.GetLocation(), szString);
                     if (pkPlotUnit->GetReligion().GetReligiousStrength() > 0)
-                        Context::Globals::EditPlayer(pkAttacker->GetOwner()).EditReligion()
+                        Context::Globals::GetPlayer(pkAttackerFormation->GetOwner()).EditReligion()
                             .ApplyReligiousCombatImpact(ReligionTypes::NO_RELIGION,
-                                pkPlotUnit->GetReligion().GetReligionType(), kTargetLocation,
-                                pkAttacker->GetOwner(), true);
+                                pkPlotUnit->GetReligion().GetReligionType(),
+                                pkTargetPlot->GetLocation(), pkAttackerFormation->GetOwner(), true);
                 }
             }
-            if (!bStay) {
-                if (kResults.GetAttackerAdvancedVisualization())
-                    Unit::Placement::Set(pkAttackerFormation, kTargetLocation, 1, 0);
-                else {
-                    Unit::Placement::Set(pkAttackerFormation, kTargetLocation, 3, 1);
-                    Unit::Placement::CompleteMovement(pkAttackerFormation);
+            if (bCaptureCancelsAdvance) {
+                Unit::Placement::Set(pkAttackerFormation, pkAttacker->GetLocation(), 3, 1);
+                Unit::Placement::CompleteMovement(pkAttackerFormation);
+            } else if (kResults.GetAttackerAdvancedVisualization()) {
+                auto& kPlayer = Context::Globals::GetPlayer(pkAttackerFormation->GetOwner());
+                uint uiCount = pkAttackerFormation->GetUnitCount();
+                for (uint uiIndex = 0; uiIndex < uiCount; ++uiIndex) {
+                    Unit::Instance* pkUnit = kPlayer.GetUnits().Find(
+                        pkAttackerFormation->GetUnitID(uiIndex));
+                    if (!pkUnit) continue;
+                    if (pkUnit == pkAttacker) {
+                        Unit::Placement::Set(pkUnit, pkTargetPlot->GetLocation(), 1, 0);
+                    } else {
+                        Unit::Placement::Set(pkUnit, pkTargetPlot->GetLocation(), 3, 1);
+                        Unit::Placement::CompleteMovement(pkAttackerFormation);
+                    }
                 }
+            } else {
+                Unit::Placement::Set(pkAttackerFormation, pkTargetPlot->GetLocation(), 3, 1);
+                Unit::Placement::CompleteMovement(pkAttackerFormation);
             }
         }
     }
@@ -2379,9 +2390,9 @@ void Manager::ResolveMeleeUnitVsDistrictCombat(const Results& kResults, uint uiP
         pkTargetPlot = Context::Globals::GetMap()->GetPlot(pkDefender->GetLocation());
 
     if (pkAttacker && pkDefender && pkTargetPlot) {
-        const int iDamageToAttacker = kResults.GetDamageTo(MEMBER_ATTACKER);
-        const int iDamageToDistrict = kResults.GetDamageTo(MEMBER_DEFENDER);
-        const int iDamageToDistrictDefenses = kResults.GetDefenseDamageTo(MEMBER_DEFENDER);
+        int iDamageToAttacker = kResults.GetDamageTo(MEMBER_ATTACKER);
+        int iDamageToDistrict = kResults.GetDamageTo(MEMBER_DEFENDER);
+        int iDamageToDistrictDefenses = kResults.GetDefenseDamageTo(MEMBER_DEFENDER);
         (void)kResults.GetDefenseType();
         Unit::Manager::Edit().ChangeDamage(pkAttacker, iDamageToAttacker, pkDefender->GetOwner());
 
@@ -2437,7 +2448,7 @@ void Manager::ResolveMeleeUnitVsDistrictCombat(const Results& kResults, uint uiP
 
         if (pkAttacker->IsDead()) {
             Localization::String szDeathString;
-            const RelicSource eRelicSource = pkAttacker->GetReligion().IsRelicUponDeath();
+            RelicSource eRelicSource = pkAttacker->GetReligion().IsRelicUponDeath();
             if (eRelicSource == RelicSource::RELIC_SOURCE_GOVERNOR)
                 Context::Globals::EditPlayer(pkAttacker->GetOwner()).EditReligion().CreateRelic(
                     pkAttacker->GetLocation(), eRelicSource);
@@ -2500,25 +2511,23 @@ void Manager::ResolveMeleeUnitVsDistrictCombat(const Results& kResults, uint uiP
     const Map::Plot::Instance* pkFromPlot = Map::GetInstance().GetPlot(pkAttacker->GetLocation());
     const DomainTypes eMovementDomain = pkTargetPlot->IsWater()
         ? DomainTypes::DOMAIN_SEA : DomainTypes::NO_DOMAIN;
-    const FixedPoint xMaxMoves(pkAttackerFormation->GetMaxMoves());
-    const FixedPoint xMovesRemaining(0);
-    const FixedPoint xMovementCost = Formation::Movement::MovementCost(pkAttackerFormation,
+    FixedPoint xMovementCost = Formation::Movement::MovementCost(pkAttackerFormation,
         pkFromPlot, pkTargetPlot, pkTargetPlot,
-        pkAttackerFormation->GetBaseMoves(eMovementDomain), xMaxMoves, xMovesRemaining, 0);
+        pkAttackerFormation->GetBaseMoves(eMovementDomain),
+        FixedPoint(pkAttackerFormation->GetMaxMoves()), FixedPoint(0), 0);
     pkAttackerFormation->ChangeMovesRemaining(-xMovementCost);
 
-    const PlotCoord kTargetLocation = pkTargetPlot->GetLocation();
     const Map::ComponentIDFixedVector& kPlotUnits = Map::GetInstance().GetUnits().GetUnits(
-        kTargetLocation, pkAttackerFormation->GetLocationLayer());
+        pkTargetPlot->GetLocation(), pkAttackerFormation->GetLocationLayer());
     if (!kResults.GetAttackerAdvances() || Unit::Placement::HasVisibleEnemyUnit(
             pkAttackerFormation, kPlotUnits) ||
-            IsEnemyDefensibleDistrict(kTargetLocation, pkAttacker->GetOwner()))
+            IsEnemyDefensibleDistrict(pkTargetPlot->GetLocation(), pkAttacker->GetOwner()))
         return;
 
     if (kResults.GetAttackerAdvancedVisualization())
-        Unit::Placement::Set(pkAttackerFormation, kTargetLocation, 1, 0);
+        Unit::Placement::Set(pkAttackerFormation, pkTargetPlot->GetLocation(), 1, 0);
     else {
-        Unit::Placement::Set(pkAttackerFormation, kTargetLocation, 3, 1);
+        Unit::Placement::Set(pkAttackerFormation, pkTargetPlot->GetLocation(), 3, 1);
         Unit::Placement::CompleteMovement(pkAttackerFormation);
     }
 }
@@ -4590,18 +4599,18 @@ void Manager::AwardJointWarExperience(PlayerTypes eCombatant, PlayerTypes eOppon
     const auto* map = Context::Globals::GetMap();
     auto& combatant = Context::Globals::GetPlayer(eCombatant);
     int iJointExperienceRange = 0;
-    const auto aPlunderPartners = combatant.GetDiplomacy().GetJointWarExperiencePartners(
+    auto aPlunderPartners = combatant.GetDiplomacy().GetJointWarExperiencePartners(
         eOpponent, iJointExperienceRange);
-    for (const PlayerTypes ePartner : aPlunderPartners) {
+    for (PlayerTypes ePartner : aPlunderPartners) {
         if (ePartner == eCombatant) continue;
         auto& kPartner = Context::Globals::EditPlayer(ePartner);
         Unit::Instance* pkClosestUnit = nullptr;
         int iClosestUnitDistance = iJointExperienceRange + 1;
-        auto& units = kPartner.EditUnits();
-        for (auto iterator = units.Begin(); iterator != units.End(); ++iterator) {
+        for (auto iterator = kPartner.EditUnits().Begin();
+             iterator != kPartner.EditUnits().End(); ++iterator) {
             if (!iterator->IsCombat()) continue;
             if (iterator->GetExperience().CanPromote()) continue;
-            const int iDistance = map->GetPlotDistance(iterator->GetLocation(), kLocation);
+            int iDistance = map->GetPlotDistance(iterator->GetLocation(), kLocation);
             if (iDistance >= iClosestUnitDistance) continue;
             iClosestUnitDistance = iDistance;
             pkClosestUnit = &*iterator;
@@ -4611,11 +4620,20 @@ void Manager::AwardJointWarExperience(PlayerTypes eCombatant, PlayerTypes eOppon
         if (!Context::Globals::ObserverCanSeePlayer(eCombatant)) continue;
         Localization::String szMessage;
         if (pkClosestUnit->GetExperience().CanPromote()) {
-            szMessage = Localization::Lookup("LOC_WORLD_UNIT_EXPERIENCE_INCREASE_LEVEL_FLOATER");
+            {
+                const Localization::String szLookup =
+                    Localization::Lookup("LOC_WORLD_UNIT_EXPERIENCE_INCREASE_LEVEL_FLOATER");
+                szMessage = szLookup;
+            }
+            szMessage << iExperience;
         } else {
-            szMessage = Localization::Lookup("LOC_WORLD_UNIT_EXPERIENCE_INCREASE_FLOATER");
+            {
+                const Localization::String szLookup =
+                    Localization::Lookup("LOC_WORLD_UNIT_EXPERIENCE_INCREASE_FLOATER");
+                szMessage = szLookup;
+            }
+            szMessage << iExperience;
         }
-        szMessage << iExperience;
         Reporting::Event::Send(Reporting::Event::Type(0x45b517d6u,
             static_cast<uint>(iExperience)), pkClosestUnit->GetComponentID(),
             pkClosestUnit->GetLocation(), szMessage);
