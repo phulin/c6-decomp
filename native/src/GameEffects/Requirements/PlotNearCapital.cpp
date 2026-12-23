@@ -66,15 +66,16 @@ bool PlotNearCapital::PlotRequirement_OnInitialize(const GameEffects::Requiremen
 // Linux XP2 RVA 0x238eb90
 GameEffects::RequirementState PlotNearCapital::TestPlot(const GameCore::Map::Plot::Instance* plot) {
     const auto* map = GameCore::Context::Globals::GetMap();
-    const auto* player = GetSubject()->QueryInterface<GameEffects::IPlayerInterface>();
-    if (!plot || !map || !player) return GameEffects::RequirementState::NotMet;
-
-    auto* capital = player->GetPlayer()->GetCities().GetCapitalCity();
-    if (!capital) return GameEffects::RequirementState::NotMet;
-    const auto* capitalPlot = capital->GetPlot();
-    const auto distance = map->GetPlotDistance(plot->GetIndex(), capitalPlot->GetIndex());
-    if (distance >= m_iMinDistance && distance <= m_iMaxDistance)
-        return GameEffects::RequirementState::Met;
+    auto* playerInterface = GetSubject()->QueryInterface<GameEffects::IPlayerInterface>();
+    if (plot && map && playerInterface) {
+        auto* capital = playerInterface->GetPlayer()->GetCities().GetCapitalCity();
+        if (capital) {
+            const auto* capitalPlot = capital->GetPlot();
+            const int distance = map->GetPlotDistance(plot->GetIndex(), capitalPlot->GetIndex());
+            if (distance >= m_iMinDistance && distance <= m_iMaxDistance)
+                return GameEffects::RequirementState::Met;
+        }
+    }
     return GameEffects::RequirementState::NotMet;
 }
 

@@ -80,21 +80,19 @@ bool AttackerPlotImprovementDefenseStrength::AttackerPlotRequirement_OnInitializ
 GameEffects::RequirementState AttackerPlotImprovementDefenseStrength::TestPlot(
     const GameCore::Map::Plot::Instance* plot) {
     if (plot) {
-        if (!plot->IsImprovementPillaged()) {
-            if (plot->GetImprovementType() != GameCore::ImprovementTypes::NO_IMPROVEMENT) {
-                const GameCore::Definition::ImprovementReference improvementDef =
-                    GameCore::Definitions::GetImprovementDefinitions().Find(
-                        static_cast<unsigned>(plot->GetImprovementType()));
-                const int amount = m_iAmount;
-                if (amount > improvementDef->GetDefenseModifier())
-                    return GameEffects::RequirementState::NotMet;
+        if (!plot->IsImprovementPillaged() &&
+            plot->GetImprovementType() != GameCore::ImprovementTypes::NO_IMPROVEMENT) {
+            const GameCore::Definition::ImprovementReference improvementDef =
+                GameCore::Definitions::GetImprovementDefinitions().Find(
+                    static_cast<unsigned>(plot->GetImprovementType()));
+            if (m_iAmount <= improvementDef->GetDefenseModifier())
                 return GameEffects::RequirementState::Met;
-            }
         }
         return GameEffects::RequirementState::NotMet;
-        }
+    }
     return GameEffects::RequirementState::NeverMet;
 }
+
 // Linux XP2 RVA 0x23745e0
 void AttackerPlotImprovementDefenseStrength::OnImprovementConstructedOrDestroyed(
     const GameCore::Map::Plot::Instance * plot,
