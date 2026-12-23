@@ -83,54 +83,52 @@ bool PriorityTarget::CanStart(const GameCore::Unit::Instance* pkUnit,
         target = GetParameters(kRequest.pkParameters)->AsLocation();
     }
 
-    bool canStart = false;
     if (target.IsValid()) {
         if (map->GetPlotDistance(origin, target) <= range &&
             visibility.GetRevealedState(target) == GameCore::RevealedState::VISIBLE &&
             (range > 2 || Unit::Sight::Manager::CanSeePlot(pkUnit, owner, range, origin, target))) {
-            canStart = Combat::Manager::TestPriorityTargetAttackInto(pkUnit, target);
+            if (Combat::Manager::TestPriorityTargetAttackInto(pkUnit, target)) return true;
         }
-    } else if (!pkResults) {
-        canStart = true;
-    } else {
-        ::Types::Vector<unsigned int,
-            ::Types::LinearAlloc::DefaultInline<unsigned int, 64, 51, 0>> plotIndices;
-        ::Types::Vector<unsigned int,
-            ::Types::LinearAlloc::DefaultInline<unsigned int, 64, 51, 0>> attackTypes;
-        bool any = false;
-        const bool rangeGreaterThanTwo = range > 2;
-        // Linux XP2 RVA 0x2d8f2a0
-        const auto visit = [pkUnit, &plotIndices, &attackTypes, map, range, rangeGreaterThanTwo,
-                            &origin, &visibility, &any](const Map::Plot::Instance* plot) {
-            if (!visibility.IsVisible(plot->GetLocation())) {
-                return;
-            }
-            if (!rangeGreaterThanTwo &&
-                !Unit::Sight::Manager::CanSeePlot(pkUnit, pkUnit->GetOwner(), range,
-                                                  origin, plot->GetLocation())) {
-                return;
-            }
-            if (map->GetPlotDistance(origin, plot->GetLocation()) > range) {
-                return;
-            }
-
-            plotIndices.push_back(static_cast<unsigned int>(plot->GetIndex()));
-            if (Combat::Manager::TestPriorityTargetAttackInto(pkUnit, plot->GetLocation())) {
-                attackTypes.push_back(0x34fec04du);
-                any |= attackTypes.back() != 0;
-            } else {
-                attackTypes.push_back(0u);
-            }
-        };
-        map->IterateNeighbors(origin, range, visit);
-
-        if (plotIndices.size() != 0) {
-            pkResults->SetVariant(0x7341ab55u, &plotIndices.front(), plotIndices.size());
-            pkResults->SetVariant(0x257d8b5fu, &attackTypes.front(), attackTypes.size());
-            canStart = any;
-        }
+        return false;
     }
-    return canStart;
+    if (!pkResults) return true;
+
+    ::Types::Vector<unsigned int,
+        ::Types::LinearAlloc::DefaultInline<unsigned int, 64, 51, 0>> plotIndices;
+    ::Types::Vector<unsigned int,
+        ::Types::LinearAlloc::DefaultInline<unsigned int, 64, 51, 0>> attackTypes;
+    bool any = false;
+    const bool rangeGreaterThanTwo = range > 2;
+    // Linux XP2 RVA 0x2d8f2a0
+    const auto visit = [pkUnit, &plotIndices, &attackTypes, map, range, rangeGreaterThanTwo,
+                        &origin, &visibility, &any](const Map::Plot::Instance* plot) {
+        if (!visibility.IsVisible(plot->GetLocation())) {
+            return;
+        }
+        if (!rangeGreaterThanTwo &&
+            !Unit::Sight::Manager::CanSeePlot(pkUnit, pkUnit->GetOwner(), range,
+                                              origin, plot->GetLocation())) {
+            return;
+        }
+        if (map->GetPlotDistance(origin, plot->GetLocation()) > range) {
+            return;
+        }
+
+        plotIndices.push_back(static_cast<unsigned int>(plot->GetIndex()));
+        if (Combat::Manager::TestPriorityTargetAttackInto(pkUnit, plot->GetLocation())) {
+            attackTypes.push_back(0x34fec04du);
+            any |= attackTypes.back() != 0;
+        } else {
+            attackTypes.push_back(0u);
+        }
+    };
+    map->IterateNeighbors(origin, range, visit);
+
+    if (plotIndices.size() != 0) {
+        pkResults->SetVariant(0x7341ab55u, &plotIndices.front(), plotIndices.size());
+        pkResults->SetVariant(0x257d8b5fu, &attackTypes.front(), attackTypes.size());
+    }
+    return any;
 }
 
 // Linux XP2 RVA 0x2d8efd0
