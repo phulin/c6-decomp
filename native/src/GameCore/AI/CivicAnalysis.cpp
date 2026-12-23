@@ -1,3 +1,4 @@
+#include "GameCore/AI/CivicAnalyzer.hpp"
 #include "FixedPointT.inl"
 #include "Types/VectorLifetime.inl"
 #include "GameCore/Definitions/Functions.hpp"
@@ -213,6 +214,13 @@ void CivicAnalysis::Increase(GameCore::FixedPoint value) {
 // Linux XP2 RVA 0x2053150
 GameCore::FixedPoint CivicAnalysis::SoloValue() const {
     return m_soloValue;
+}
+
+// Linux XP2 RVA 0x202b4d0
+void CivicAnalyzer::Execute(const uint32 nThreadID) {
+    if (m_analyzers)
+        for (GameCore::AI::CivicAnalysis & analyzer : *m_analyzers) analyzer.Execute(nThreadID);
+    m_isUpdated = true;
 }
 
 } // namespace GameCore::AI

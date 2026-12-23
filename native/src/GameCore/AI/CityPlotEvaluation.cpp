@@ -1,3 +1,4 @@
+#include "GameCore/AI/CityEvaluationJob.hpp"
 #include "GameCore/PlotCoord.inl"
 #include "FixedPointT.inl"
 #include "GameCore/AI/CityPlotEvaluation.hpp"
@@ -594,6 +595,16 @@ void CityPlotEvaluation::Execute(const uint32_t) {
         }
     }
     (void)numYields;
+}
+
+// Linux XP2 RVA 0x1fd3bf0
+void CityEvaluationJob::Execute(const uint32 threadId) {
+    if (m_evaluations) {
+        for (auto & evaluation : *m_evaluations) {
+            evaluation.Execute(threadId);
+        }
+        m_isUpdated = true;
+    }
 }
 
 } // namespace GameCore::AI

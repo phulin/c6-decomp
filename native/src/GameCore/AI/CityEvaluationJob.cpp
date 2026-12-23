@@ -71,14 +71,4 @@ void CityEvaluationJob::Initialize(
     m_evaluations = &evaluations;
 }
 
-// Linux XP2 RVA 0x1fd3bf0
-void CityEvaluationJob::Execute(const uint32 threadId) {
-    if (m_evaluations) {
-        for (auto & evaluation : *m_evaluations) {
-            evaluation.Execute(threadId);
-        }
-        m_isUpdated = true;
-    }
-}
-
 } // namespace GameCore::AI
