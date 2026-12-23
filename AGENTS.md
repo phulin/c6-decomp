@@ -77,6 +77,16 @@ changes tried, their effect on the comparison and any shared definition
 needed from the coordinator. Retain verified improvements and remove failed
 experiments.
 
+# Assigning the next batch
+
+Before starting a new agent, check which workers just finished and how much
+of their context the next batch can use. Prefer a prompt follow-up in the same
+slot when the work shares files, call paths or a compiler issue the worker
+just investigated. A recent prompt may still be cached. Use a fresh agent
+when the overlap is small or stale context would be misleading. Preserve the
+incremental build in either case and tell returning workers which branch and
+files have changed.
+
 # Worker handoff
 
 Each worker must briefly state what they knew at the start, what they wish
