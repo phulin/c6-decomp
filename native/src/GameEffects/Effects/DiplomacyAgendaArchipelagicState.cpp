@@ -2,6 +2,8 @@
 #include "GameEffects/Effects/DiplomacyAgendaArchipelagicState.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/City/Instance.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/EffectParameters.hpp"
@@ -42,6 +44,55 @@ bool DiplomacyAgendaArchipelagicState::DiplomacySimpleEffect_Initialize(const Ga
     m_iMaxNegativeModifier = args.GetNumericValue("MaxNegativeModifier", -8).AsInt();
     m_fAcceptableIslandPercentage = std::max(m_fAcceptableIslandPercentage, GameCore::FixedPoint(0.01f));
     return true;
+}
+
+// Linux XP2 RVA 0x23603a0
+bool DiplomacyAgendaArchipelagicState::Apply(const GameEffects::PlayerReference & object, int modifierId) {
+    int diploAdjustment = 0;
+    if (object->IsMajor()) {
+        if (object->GetStats().GetNumCities() > 0) {
+            GameCore::FixedPoint fScore = GetIslandPercentage(object);
+            if (fScore < m_fAcceptableIslandPercentage) {
+                diploAdjustment = (((m_fAcceptableIslandPercentage - fScore) /
+                    m_fAcceptableIslandPercentage) * GameCore::FixedPoint(m_iMaxPositiveModifier)).AsInt();
+            } else {
+                int numActivePlayers = 1;
+                int ranking = 1;
+                for (GameCore::Player::Instance * pkPlayer :
+                     GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
+                    if (pkPlayer->GetID() != object->GetID() && pkPlayer->IsMajor()) {
+                        ++numActivePlayers;
+                        ranking += GetIslandPercentage(pkPlayer) > fScore;
+                    }
+                }
+                if (fScore == GameCore::FixedPoint(0)) ranking = numActivePlayers;
+                if (ranking <= numActivePlayers / 2) {
+                    diploAdjustment = (numActivePlayers + 1 - ranking) * m_iMaxNegativeModifier / numActivePlayers;
+                }
+            }
+        }
+    }
+    SetModifierValue(diploAdjustment);
+    DiplomacySimpleEffect::Apply(object, modifierId);
+    return true;
+}
+
+// Linux XP2 RVA 0x23605b0
+GameCore::FixedPoint DiplomacyAgendaArchipelagicState::GetIslandPercentage(
+    const GameEffects::PlayerReference & object) {
+    const int iNumCities = object->GetStats().GetNumCities();
+    if (!iNumCities) return 0;
+
+    GameCore::FixedPoint iPoints(0);
+    iPoints += GameCore::FixedPoint(
+        3 * object->GetStats().GetNumCitiesOnLandmassOfSize(1, m_iMaxTilesSmallIsland));
+    iPoints += GameCore::FixedPoint(
+        2 * object->GetStats().GetNumCitiesOnLandmassOfSize(m_iMaxTilesSmallIsland + 1,
+                                                              m_iMaxTilesMediumIsland));
+    iPoints += GameCore::FixedPoint(
+        object->GetStats().GetNumCitiesOnLandmassOfSize(m_iMaxTilesMediumIsland + 1,
+                                                         m_iMaxTilesLargeIsland));
+    return iPoints / GameCore::FixedPoint(3 * iNumCities);
 }
 
 } // namespace GameEffects::Effects
