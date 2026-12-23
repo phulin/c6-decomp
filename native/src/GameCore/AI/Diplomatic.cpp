@@ -537,7 +537,8 @@ GameCore::AI::CityDisposition Diplomatic::DisposeOfCapturedCity(const GameCore::
         }
     }
 
-    const auto actionFavorability = GetActionDesirability(INDEX_DIPLOACTION_LIBERATE_CITY);
+    DiplomaticPreference actionFavorability =
+        GetActionDesirability(INDEX_DIPLOACTION_LIBERATE_CITY);
     if (actionFavorability == DiplomaticPreference::DISFAVORED) return defaultAction;
 
     if (capturedCity->GetOriginalOwner() != capturedCity->GetJustConqueredFrom()) {
@@ -774,12 +775,16 @@ GameCore::FixedPoint Diplomatic::EvaluateDealItemConst(
             if (agreement == INDEX_DIPLOACTION_ALLIANCE) {
                 const auto * alliance = Definitions::GetAllianceDefinitions().Find(static_cast<uint>(dealValueItem));
                 if (alliance && alliance->GetActionCollection().GetCount() == 1)
-                    agreement = DiplomaticActions{int((*alliance->GetActionCollection().begin())->GetCollectionIndex())};
+                    agreement = DiplomaticActions{
+                        int(alliance->GetActionCollection().At(0)->GetCollectionIndex())};
             }
-            const auto & handler = m_diploActionEvaluator.get()[static_cast<int>(otherPlayer)];
-            value = item.GetFromPlayer() == curPlayer
-                ? -handler.Cost(agreement, &dealValueItem, &dealSecondParam, DealDirection{0})
-                : handler.Desirability(agreement, &dealValueItem, &dealSecondParam, DealDirection{1});
+            if (item.GetFromPlayer() == curPlayer) {
+                value = -m_diploActionEvaluator.get()[static_cast<int>(otherPlayer)].Cost(
+                    agreement, &dealValueItem, &dealSecondParam, DealDirection{0});
+            } else {
+                value = m_diploActionEvaluator.get()[static_cast<int>(otherPlayer)].Desirability(
+                    agreement, &dealValueItem, &dealSecondParam, DealDirection{1});
+            }
             if (item.IsBidirectional()) value *= FixedPoint{0.5f};
         }
         break;
@@ -798,7 +803,7 @@ GameCore::FixedPoint Diplomatic::EvaluateDealItemConst(
     }
     case 0x5eb0df7u: {
         const bool outgoing = item.GetFromPlayer() == curPlayer;
-        const GreatWorkListIndex greatWorkIndex{static_cast<int>(item.GetValueType())};
+        GreatWorkListIndex greatWorkIndex{static_cast<int>(item.GetValueType())};
         if (outgoing && IsMajorThreat(otherPlayer) && !isEmergency) {
             value = ValueManager::INVALID_PV;
             break;
@@ -809,46 +814,50 @@ GameCore::FixedPoint Diplomatic::EvaluateDealItemConst(
         break;
     }
     case 0xd384eeb7u: {
-        const ResourceTypes resource{static_cast<int>(static_cast<uint>(item.GetValueType()))};
-        const auto & stock = m_pPlayer->GetResources();
-        const int turnsToNextCongress = Congress::Manager::Get().GetTurnsUntilNextNormalSession();
+        ResourceTypes resource{static_cast<int>(static_cast<uint>(item.GetValueType()))};
+        int turnsToNextCongress = Congress::Manager::Get().GetTurnsUntilNextNormalSession();
         int startTurn = turnsToNextCongress;
-        if (!stock.IsBannedResource(resource)) startTurn = 0;
-        const int duration = item.GetDuration();
+        if (!m_pPlayer->GetResources().IsBannedResource(resource)) startTurn = 0;
         const PlayerTypes resourcePlayer = item.GetSubType() == 1 ? item.GetToPlayer() : item.GetFromPlayer();
         if (resourcePlayer != curPlayer) {
-            if (duration && stock.GetAvailableResourceAmount(resource, true) && !stock.IsNoCapResource(resource) &&
+            if (item.GetDuration() &&
+                m_pPlayer->GetResources().GetAvailableResourceAmount(resource, true) &&
+                !m_pPlayer->GetResources().IsNoCapResource(resource) &&
                 !(m_pPlayer->GetGrandStrategicAI().PseudoYieldBonus(GameCore::PSEUDOYIELD_RESOURCE_LUXURY) > FixedPoint{0}))
                 break;
             value = ValueManager::GainResourceValue(*m_pPlayer, resource, item.GetAmount(),
-                                                    otherPlayerDiscount, startTurn, duration);
+                                                    otherPlayerDiscount, startTurn,
+                                                    item.GetDuration());
             break;
         }
-        FixedPoint resourceValue = ValueManager::GainResourceValue(
-            *m_pPlayer, resource, -item.GetAmount(), myDiscount, startTurn, duration);
-        const FixedPoint minValue{duration ? -25 : -5};
+        FixedPointT<8> resourceValue = ValueManager::GainResourceValue(
+            *m_pPlayer, resource, -item.GetAmount(), myDiscount, startTurn,
+            item.GetDuration());
+        FixedPoint minValue{item.GetDuration() ? -25 : -5};
         resourceValue = resourceValue < minValue ? resourceValue : minValue;
-        if (duration > 0 && !isEmergency &&
-            stock.GetResourceAmount(resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true) == item.GetAmount())
+        if (item.GetDuration() > 0 && !isEmergency &&
+            m_pPlayer->GetResources().GetResourceAmount(
+                resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true) ==
+                item.GetAmount())
             value = ValueManager::INVALID_PV;
         else
             value = resourceValue;
         break;
     }
     case 0x7b595c2du: {
-        const PlayerTypes cityOwner = item.GetSubType() == 1 ? item.GetToPlayer() : item.GetFromPlayer();
-        const auto & knowledge = m_pPlayer->GetTargets().GetKnowledgeBase();
-        const Player::CityID cityId(cityOwner, static_cast<uint>(item.GetValueType()));
-        const City::Instance * actualCity = nullptr;
-        const CityKnowledge * city = knowledge.GetKnownCity(cityId);
+        PlayerTypes cityOwner = item.GetSubType() == 1 ? item.GetToPlayer() : item.GetFromPlayer();
+        const CityKnowledge * city = m_pPlayer->GetTargets().GetKnowledgeBase().GetKnownCity(
+            Player::CityID(cityOwner, static_cast<uint>(item.GetValueType())));
         if (!city) {
-            actualCity = City::CManager::GetCity(cityId);
+            const City::Instance * const& actualCity = City::CManager::GetCity(
+                Player::CityID(cityOwner, static_cast<uint>(item.GetValueType())));
             if (actualCity) {
                 for (const auto district : actualCity->GetDistricts())
                     m_pPlayer->EditTargets().EditKnowledgeBase().UpdateCity(
                         Player::DistrictID{cityOwner, district});
             }
-            city = knowledge.GetKnownCity(cityId);
+            city = m_pPlayer->GetTargets().GetKnowledgeBase().GetKnownCity(
+                Player::CityID(cityOwner, static_cast<uint>(item.GetValueType())));
             if (!city) break;
         }
         const bool outgoing = item.GetFromPlayer() == curPlayer;
@@ -858,19 +867,21 @@ GameCore::FixedPoint Diplomatic::EvaluateDealItemConst(
             value = ValueManager::INVALID_PV;
             break;
         }
-        FixedPoint cityValue = ValueManager::CityValue(*city, m_pPlayer);
         if (!outgoing) {
-            value = cityValue;
+            value = ValueManager::CityValue(*city, m_pPlayer);
             break;
         }
         if (!occupied) {
-            value = -(cityValue * FixedPoint{10});
+            value = -(ValueManager::CityValue(*city, m_pPlayer) * FixedPoint{10});
             break;
         }
+        FixedPointT<8> cityValue = ValueManager::CityValue(*city, m_pPlayer);
         cityValue = std::max(cityValue, FixedPoint{});
-        int DEAL_CITY_VALUE_MULTIPLIER = 2;
+        const int DEAL_CITY_VALUE_MULTIPLIER = 2;
         value = -(cityValue * FixedPoint{DEAL_CITY_VALUE_MULTIPLIER});
-        if (knowledge.GetWarKnowledge(otherPlayer).CurrentWarScore() > FixedPoint{0}) value -= cityValue;
+        if (m_pPlayer->GetTargets().GetKnowledgeBase().GetWarKnowledge(otherPlayer)
+                .CurrentWarScore() > FixedPoint{0})
+            value -= cityValue;
         break;
     }
     default:
@@ -992,19 +1003,23 @@ bool Diplomatic::ReceiveContract(GameCore::AI::Control::Handle & contract) {
 // Linux XP2 RVA 0x2063120
 GameCore::FixedPoint Diplomatic::PseudoYieldBonus(GameCore::PseudoYieldTypes yield, GameCore::PlayerTypes opponent) const {
     const auto index = static_cast<int>(opponent);
-    if (index == -1 || yield != GameCore::PSEUDOYIELD_DIPLOMATIC_BONUS) return {};
-    const auto& state = m_diplomaticStates.get()[index];
-    return state.IsValid() ? state.GetDiplomaticBonus() : FixedPoint{};
+    if (index == -1 || yield != GameCore::PSEUDOYIELD_DIPLOMATIC_BONUS)
+        return FixedPoint(0);
+    if (m_diplomaticStates.get()[index].IsValid())
+        return m_diplomaticStates.get()[index].GetDiplomaticBonus();
+    return FixedPoint(0);
 }
 
 // Linux XP2 RVA 0x2063b50
 GameCore::AI::CityDisposition Diplomatic::DisposeOfRebelledCity(
     const GameCore::City::Instance * rebelledCity) const {
+    if (rebelledCity->GetJustRebelledFrom() == GameCore::PlayerTypes{-1})
+        return GameCore::AI::CityDisposition{0};
     const GameCore::PlayerTypes previous = rebelledCity->GetJustRebelledFrom();
-    if (previous == GameCore::PlayerTypes{-1}) return GameCore::AI::CityDisposition{0};
     if (!GetPlayer()->GetDiplomacy().HasAllied(previous)) return GameCore::AI::CityDisposition{0};
-    return GetPlayer()->GetDiplomacy().HasPermanentAlliance(previous)
-        ? GameCore::AI::CityDisposition{0} : GameCore::AI::CityDisposition{4};
+    if (GetPlayer()->GetDiplomacy().HasPermanentAlliance(previous))
+        return GameCore::AI::CityDisposition{0};
+    return GameCore::AI::CityDisposition{4};
 }
 
 // Linux XP2 RVA 0x2062070
@@ -1141,36 +1156,42 @@ void Diplomatic::GoToWarWith(GameCore::Player::Instance * first, GameCore::Playe
 // Linux XP2 RVA 0x20633f0
 int Diplomatic::GetThreatRanking(GameCore::PlayerTypes opponent) const {
     const auto& threats = m_playerThreats.get();
-    const auto value = threats[int(opponent)];
-    if (value < FixedPoint{0}) return -1;
-    // Linux XP2 RVA 0x20698f0
-    const auto stronger = [value](const FixedPoint& other) { return other > value; };
-    return 1 + std::count_if(threats.begin(), threats.end(), stronger);
+    const FixedPoint threat = threats[int(opponent)];
+    if (threat >= FixedPoint{0}) {
+        // Linux XP2 RVA 0x20698f0
+        const auto stronger = [threat](const FixedPoint& other) { return other > threat; };
+        return 1 + std::count_if(threats.begin(), threats.end(), stronger);
+    }
+    return -1;
 }
 
 // Linux XP2 RVA 0x20634c0
 GameCore::FixedPoint Diplomatic::GetTradeDiscountValue(GameCore::PlayerTypes opponent) const {
-    auto discount = m_pPlayer->GetGrandStrategicAI().GetPlayerDiscount();
-    auto trust = GetTrustValue(opponent);
-    trust *= FixedPoint{0.05f};
+    FixedPoint baseDiscount = m_pPlayer->GetGrandStrategicAI().GetPlayerDiscount();
     FixedPoint scale{3};
-    scale -= trust;
-    discount *= std::max(scale, FixedPoint{1});
-    return discount;
+    FixedPoint trust = GetTrustValue(opponent);
+    FixedPoint trustScale{0.05f};
+    FixedPoint discountedTrust = trust * trustScale;
+    FixedPoint discount = scale - discountedTrust;
+    const FixedPoint minimum{1};
+    return baseDiscount * std::max(discount, minimum);
 }
 
 // Linux XP2 RVA 0x20641a0
 GameCore::FixedPoint Diplomatic::EvaluateDealItem(GameCore::Diplomacy::Deal::Item::Instance & item, bool isEmergency) const {
-    int value = item.GetValueType();
-    unsigned second = ~0u;
-    if (const auto* parameter = item.GetParameters().FindVariant(0xc9f3bfe3u))
-        second = parameter->GetValue();
-    const auto score = EvaluateDealItemConst(item, value, second, isEmergency);
+    int dealValueItem = item.GetValueType();
+    unsigned secondParam = ~0u;
+    if (const Data::TypedVariant* typedVariant =
+            item.EditParameters().FindVariant(0xc9f3bfe3u))
+        secondParam = typedVariant->GetValue();
+    FixedPoint value =
+        EvaluateDealItemConst(item, dealValueItem, secondParam, isEmergency);
     if (item.GetType() == 0x8bbf84ccu) {
-        item.SetValueType(Data::TypedVariant{value});
-        if (second != ~0u) item.EditParameters().SetVariant(0xc9f3bfe3u, second);
+        item.SetValueType(Data::TypedVariant{dealValueItem});
+        if (secondParam != ~0u)
+            item.EditParameters().SetVariant(0xc9f3bfe3u, secondParam);
     }
-    return score;
+    return value;
 }
 
 // Linux XP2 RVA 0x20623f0
@@ -1189,16 +1210,17 @@ void Diplomatic::SetPartnerActionPreference(GameCore::PlayerTypes opponent, Game
     const int i = static_cast<int>(opponent);
     const int j = static_cast<int>(action);
     switch (preference) {
-    case DiplomaticPreference::FAVORED:
-    case DiplomaticPreference::DISFAVORED: {
-        auto& value = m_partnerActionPreference.edit()[i][j];
-        value = static_cast<int>(static_cast<unsigned>(value) + static_cast<int>(preference));
+    case DiplomaticPreference::DISFAVORED:
+        ++m_partnerActionPreference.edit()[i][j];
         break;
-    }
+    case DiplomaticPreference::FAVORED:
+        --m_partnerActionPreference.edit()[i][j];
+        break;
     case DiplomaticPreference::NEUTRAL: {
         const int previous = m_partnerActionPreference.get().at(i)[j];
-        auto& value = m_partnerActionPreference.edit()[i][j];
+        int value = m_partnerActionPreference.edit()[i][j];
         value = previous > 0 ? value - 1 : std::min(0, value + 1);
+        m_partnerActionPreference.edit()[i][j] = value;
         break;
     }
     }
@@ -1542,31 +1564,34 @@ Diplomatic::~Diplomatic() = default;
 
 // Linux XP2 RVA 0x2063f10
 GameCore::FixedPoint Diplomatic::EvaluateDeal(const GameCore::Diplomacy::Deal::Instance & deal, eastl::vector<int> * invalidDealItems) const {
-    const auto owner = m_pPlayer->GetID();
-    const auto opponent = deal.GetOtherPlayer(owner);
-    bool emergency = false;
-    if (m_pPlayer->GetDiplomacy().IsAtWarWith(opponent)) {
-        const auto score = m_pPlayer->GetTargets().GetKnowledgeBase().GetWarKnowledge(opponent).CurrentWarScore();
-        const auto& handler = m_diploActionEvaluator.get()[static_cast<int>(opponent)];
+    FixedPoint value{0};
+    const GameCore::Player::Instance& otherPlayer =
+        Player::Manager::GetInstance().GetPlayer(
+            deal.GetOtherPlayer(m_pPlayer->GetID()));
+    bool isEmergency = false;
+    if (m_pPlayer->GetDiplomacy().IsAtWarWith(otherPlayer.GetID())) {
+        const auto score = m_pPlayer->GetTargets().GetKnowledgeBase()
+                               .GetWarKnowledge(otherPlayer.GetID()).CurrentWarScore();
+        const auto& handler = m_diploActionEvaluator.get()[
+            static_cast<int>(otherPlayer.GetID())];
         if (handler.IsInitialized()) {
             const auto worth = handler.Desirability(INDEX_DIPLOACTION_MAKE_PEACE,
                                                     nullptr, nullptr, DealDirection{0});
-            emergency = score < 0 && worth > 0 && score.Abs() > worth / FixedPoint{2};
+            isEmergency = score < 0 && worth > 0 && score.Abs() > worth / FixedPoint{2};
         }
     }
-    FixedPoint total;
-    bool invalid = false;
-    const auto& items = deal.GetItems();
-    for (auto it = items.begin(); it != items.end(); ++it) {
-        if (!*it) continue;
-        const auto value = EvaluateDealItem(**it, emergency);
-        total += value;
-        if (invalidDealItems && value == ValueManager::INVALID_PV) {
-            invalidDealItems->push_back(int(it - items.begin()));
-            invalid = true;
+    bool hasInvalidItems = false;
+    for (const auto& item : deal.GetItems()) {
+        if (!item) continue;
+        FixedPoint itemValue = EvaluateDealItem(*item, isEmergency);
+        value += itemValue;
+        if (invalidDealItems && itemValue == ValueManager::INVALID_PV) {
+            invalidDealItems->push_back(
+                int(&item - deal.GetItems().begin()));
+            hasInvalidItems = true;
         }
     }
-    return invalid ? ValueManager::INVALID_PV : total;
+    return hasInvalidItems ? ValueManager::INVALID_PV : value;
 }
 
 // Linux XP2 RVA 0x2060b70
