@@ -1,3 +1,6 @@
+#include "FAutoVariableAccess.inl"
+#include "FAutoVariableConstructor.inl"
+#include "FAutoVariableDestructor.inl"
 #include "Serialization/FieldStreams.inl"
 #include "GameCore/AI/Control/PurchasePlotContract.hpp"
 #include "GameCore/AI/Control/Handle.hpp"
@@ -9,9 +12,13 @@
 
 namespace GameCore::AI::Control {
 
+// Linux XP2 RVA 0x200cd80
+PurchasePlotContract::PurchasePlotContract()
+    : m_purchasePlot("m_purchasePlot", m_syncArchive) {}
+
 // Linux XP2 RVA 0x200ce00
 GameCore::AI::Control::Handle PurchasePlotContract::Initialize(const GameCore::PlotCoord & location, GameCore::PlayerTypes player, GameCore::IDType owner, int priority) {
-    m_purchasePlot.edit() = location;
+    m_purchasePlot = location;
     return InitializeBase(player, owner, priority);
 }
 
