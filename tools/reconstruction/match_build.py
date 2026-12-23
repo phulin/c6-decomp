@@ -191,6 +191,7 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
         # at +0x1a or the subsequent IsValid call at +0xcf.
         # The XP1 spy CanStart paths (e.g. 0x2dbe290 and 0x2dc09d0)
         # see the PlotCoord copy constructor and its base initializer.
+        # SwapUnits::Start (0x2db7800) likewise sees both constructors.
         # Their plot copies introduce no extra cleanup edge.
         if (source.resolve() in (ROOT / "native/src/GameCore/Game/SecretSociety.cpp",
                                  ROOT / "native/src/GameCore/City/CulturalIdentity.cpp",
@@ -200,6 +201,7 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
                                  ROOT / "native/src/GameCore/AI/BehaviorTree/NearestCityJob.cpp",
                                  ROOT / "native/src/GameCore/Barbarian/Manager.cpp",
                                  ROOT / "native/src/GameCore/Unit/Espionage.cpp",
+                                 ROOT / "native/src/GameCore/Unit/Operations/SwapUnits.cpp",
                                  ROOT / "native/src/GameCore/Unit/Operations/XP1/SpyCounterspy.cpp",
                                  ROOT / "native/src/GameCore/Unit/Operations/XP1/SpyDisruptRocketry.cpp",
                                  ROOT / "native/src/GameCore/Unit/Operations/XP1/SpyGreatWorkHeist.cpp",
