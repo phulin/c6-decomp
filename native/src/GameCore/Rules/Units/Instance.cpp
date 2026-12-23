@@ -283,51 +283,54 @@ int Instance::GetUpgradeCost(GameCore::UnitTypes eCurrentUnit, GameCore::UnitTyp
                              const GameCore::Unit::Instance* pkReferenceUnit) {
     if (pkPlayer->IsBarbarian() || eUpgradeUnit == static_cast<GameCore::UnitTypes>(-1)) return 0;
 
-    GameCore::FixedPoint xCost(
+    GameCore::FixedPoint xUpgradeCost(
         GameCore::Context::Globals::GetParameters()->UPGRADE_BASE_COST());
-    xCost = GameCore::Rules::Economic::Get().AdjustForGameSpeed(xCost);
+    xUpgradeCost = GameCore::Rules::Economic::Get().AdjustForGameSpeed(xUpgradeCost);
 
-    const int iProductionCostCurrentUnit = pkPlayer->GetUnits().GetCost(eCurrentUnit);
-    const int iProductionCostUpgradeUnit = pkPlayer->GetUnits().GetCost(eUpgradeUnit);
-    const int iProductionDelta = iProductionCostUpgradeUnit - iProductionCostCurrentUnit;
-    const int iNetProductionProduct = iProductionDelta *
+    int iProductionCostCurrentUnit = pkPlayer->GetUnits().GetCost(eCurrentUnit);
+    int iProductionCostUpgradeUnit = pkPlayer->GetUnits().GetCost(eUpgradeUnit);
+    int iNetProduction = (iProductionCostUpgradeUnit - iProductionCostCurrentUnit) *
         GameCore::Context::Globals::GetParameters()->UPGRADE_NET_PRODUCTION_PERCENT_COST();
-    int iNetProduction = 0;
-    if (iNetProductionProduct >= -99) iNetProduction = iNetProductionProduct / 100;
+    if (iNetProduction >= -99)
+        iNetProduction /= 100;
+    else
+        iNetProduction = 0;
     const int iGoldEquivalent = iNetProduction *
         GameCore::Context::Globals::GetParameters()->GOLD_EQUIVALENT_OTHER_YIELDS();
-    xCost += GameCore::FixedPoint(iGoldEquivalent);
-    xCost -= GameCore::FixedPoint(iDiscount);
+    xUpgradeCost += GameCore::FixedPoint(iGoldEquivalent);
+    xUpgradeCost -= GameCore::FixedPoint(iDiscount);
 
     if (eMilitaryFormation == static_cast<GameCore::MilitaryFormationTypes>(1)) {
-        xCost *= GameCore::FixedPoint(2);
+        xUpgradeCost *= GameCore::FixedPoint(2);
     } else if (eMilitaryFormation == static_cast<GameCore::MilitaryFormationTypes>(2)) {
-        xCost *= GameCore::FixedPoint(3);
+        xUpgradeCost *= GameCore::FixedPoint(3);
     }
 
-    const int iUnitUpgradeDiscountPercent =
+    int iUnitUpgradeDiscountPercent =
         pkPlayer->GetTreasury().GetUnitUpgradeDiscountPercent();
-    const GameCore::FixedPoint xUpgradeDiscount(
+    GameCore::FixedPoint xUpgradeDiscount(
         static_cast<float>(iUnitUpgradeDiscountPercent) / 100.0f);
-    xCost -= xCost * xUpgradeDiscount;
+    xUpgradeCost -= xUpgradeCost * xUpgradeDiscount;
 
-    const int iMin = GameCore::Context::Globals::GetParameters()->UPGRADE_MINIMUM_COST();
-    if (xCost < GameCore::FixedPoint(iMin))
-        xCost = GameCore::Rules::Economic::Get().AdjustForGameSpeed(iMin);
+    int iMin = GameCore::Context::Globals::GetParameters()->UPGRADE_MINIMUM_COST();
+    if (xUpgradeCost < GameCore::FixedPoint(iMin))
+        xUpgradeCost = GameCore::Rules::Economic::Get().AdjustForGameSpeed(iMin);
 
     if (pkReferenceUnit && pkReferenceUnit->IsLevied()) {
-        const int iLeviedDiscount = pkPlayer->GetTreasury().GetLeviedUnitUpgradeDiscountPercent();
-        const GameCore::FixedPoint xLeviedDiscount(static_cast<float>(iLeviedDiscount) / 100.0f);
-        xCost -= xCost * xLeviedDiscount;
+        int iLeviedUnitUpgradeDiscountPercent =
+            pkPlayer->GetTreasury().GetLeviedUnitUpgradeDiscountPercent();
+        GameCore::FixedPoint xLeviedDiscount(
+            static_cast<float>(iLeviedUnitUpgradeDiscountPercent) / 100.0f);
+        xUpgradeCost -= xUpgradeCost * xLeviedDiscount;
 
-        const int iMin =
+        int iMin =
             GameCore::Context::Globals::GetParameters()->UPGRADE_MINIMUM_COST_LEVY();
-        if (xCost < GameCore::FixedPoint(iMin))
-            xCost = GameCore::Rules::Economic::Get().AdjustForGameSpeed(iMin);
+        if (xUpgradeCost < GameCore::FixedPoint(iMin))
+            xUpgradeCost = GameCore::Rules::Economic::Get().AdjustForGameSpeed(iMin);
     }
 
-    const int iDivisor = GameCore::Context::Globals::GetParameters()->PURCHASE_DIVISOR();
-    const int iCostAsInt = xCost.AsInt();
+    int iDivisor = GameCore::Context::Globals::GetParameters()->PURCHASE_DIVISOR();
+    int iCostAsInt = xUpgradeCost.AsInt();
     return iCostAsInt - iCostAsInt % iDivisor;
 }
 
@@ -528,10 +531,10 @@ void Instance::UnitMoved(const GameCore::Unit::Instance* pkUnit,
 void Instance::HealUnit(GameCore::Unit::Instance* pkUnit) {
     if (!pkUnit) return;
 
-    const GameCore::Player::Instance& kPlayer =
+    const GameCore::Player::Instance& kUnitOwner =
         GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
     GameCore::Rules::Movement::Instance& kMovement = GameCore::Rules::Movement::Get();
-    const GameCore::TerritoryTypes eTerritory = kMovement.GetDiplomaticTerritory(
+    GameCore::TerritoryTypes eTerritory = kMovement.GetDiplomaticTerritory(
         pkUnit->GetOwner(), pkUnit->GetPlot());
 
     if (!pkUnit->IsEligibleToHeal()) return;
@@ -539,25 +542,25 @@ void Instance::HealUnit(GameCore::Unit::Instance* pkUnit) {
     if (!pkUnit->GetPlot()) return;
 
     bool bCanHeal = true;
-    const GameCore::Definition::UnitReference pUnitInfo = pkUnit->GetDefinition();
+    GameCore::Definition::UnitReference pUnitInfo = pkUnit->GetDefinition();
     static_cast<void>(pUnitInfo);
     const auto* pkResource =
         pkUnit->GetDefinition()->GetStrategicResourceReference();
     if (pkResource) {
-        const GameCore::ResourceTypes eResource =
+        GameCore::ResourceTypes strategicType =
             static_cast<GameCore::ResourceTypes>(pkResource->GetCollectionIndex());
-        const GameCore::Player::Resources& kPlayerResources = kPlayer.GetResources();
-        if (!GameCore::Map::Resource::Manager::CanAccessResourceForUnitHealing(kPlayer, eResource)) {
+        const GameCore::Player::Resources& kPlayerResources = kUnitOwner.GetResources();
+        if (!GameCore::Map::Resource::Manager::CanAccessResourceForUnitHealing(kUnitOwner, strategicType)) {
             bCanHeal = kPlayerResources.GetResourceAmount(
-                eResource, static_cast<GameCore::ResourceOwnershipTypes>(0), true) > 0;
+                strategicType, static_cast<GameCore::ResourceOwnershipTypes>(0), true) > 0;
         }
     }
 
     if (eTerritory == static_cast<GameCore::TerritoryTypes>(3) &&
-        kPlayer.GetUnits().IsNoForeignHeal())
+        kUnitOwner.GetUnits().IsNoForeignHeal())
         return;
     if (eTerritory == static_cast<GameCore::TerritoryTypes>(2) &&
-        kPlayer.GetUnits().IsNoNeutralHeal())
+        kUnitOwner.GetUnits().IsNoNeutralHeal())
         bCanHeal = false;
     if (!bCanHeal) return;
 
@@ -576,22 +579,22 @@ void Instance::HealUnit(GameCore::Unit::Instance* pkUnit) {
             return;
         }
     } else {
-        const auto* pkPlot = pkUnit->GetPlot();
-        if (!pkPlot) return;
+        const auto* pPlot = pkUnit->GetPlot();
+        if (!pPlot) return;
 
         if (pkUnit->GetReligion().GetReligiousStrength() > 0) {
-            const int iDistrictRate = kPlayer.GetDistricts().GetReligionHealRate(pkPlot);
-            int iImprovementRate = 0;
-            if (pkPlot->GetOwner() == pkUnit->GetOwner() &&
-                pkPlot->GetImprovementType() != static_cast<GameCore::ImprovementTypes>(-1) &&
-                !pkPlot->IsImprovementPillaged()) {
-                const auto* pkImprovement = GameCore::Definitions::GetImprovementDefinitions().At(
-                    static_cast<uint>(pkPlot->GetImprovementType()));
-                if (pkImprovement && pkImprovement->GetReligiousUnitHealRate() > 0)
-                    iImprovementRate = pkImprovement->GetReligiousUnitHealRate();
+            int iDistrictHealRate = kUnitOwner.GetDistricts().GetReligionHealRate(pPlot);
+            int iImprovementHealRate = 0;
+            if (pPlot->GetOwner() == pkUnit->GetOwner() &&
+                pPlot->GetImprovementType() != static_cast<GameCore::ImprovementTypes>(-1) &&
+                !pPlot->IsImprovementPillaged()) {
+                const auto* const pImprovementInfo = GameCore::Definitions::GetImprovementDefinitions().At(
+                    static_cast<uint>(pPlot->GetImprovementType()));
+                if (pImprovementInfo && pImprovementInfo->GetReligiousUnitHealRate() > 0)
+                    iImprovementHealRate = pImprovementInfo->GetReligiousUnitHealRate();
             }
-            iHealRate = iImprovementRate;
-            if (iDistrictRate >= iHealRate) iHealRate = iDistrictRate;
+            iHealRate = iImprovementHealRate;
+            if (iDistrictHealRate >= iHealRate) iHealRate = iDistrictHealRate;
 
             if (eTerritory == static_cast<GameCore::TerritoryTypes>(1)) {
                 iHealRate += pkUnit->GetHealthReligionModifiers().GetExtraFriendlyHealReligion();
@@ -603,17 +606,18 @@ void Instance::HealUnit(GameCore::Unit::Instance* pkUnit) {
                 return;
             }
 
-            if (pkPlot->GetOwner() == pkUnit->GetOwner()) {
+            if (pPlot->GetOwner() == pkUnit->GetOwner()) {
                 const auto* pkCity = GameCore::Context::Globals::GetMap()->GetCityPlots()
-                                         .GetPurchasedByCity(pkPlot->GetLocation());
+                                         .GetPurchasedByCity(pPlot->GetLocation());
                 if (pkCity) iHealRate += pkCity->GetReligion().GetExtraReligiousHeal();
             }
         } else {
             if (eTerritory == static_cast<GameCore::TerritoryTypes>(1)) {
-                const int iBaseHeal = pkUnit->GetPlot()->IsCity()
+                const auto* plot = pkUnit->GetPlot();
+                iHealRate = plot->IsCity()
                     ? GameCore::Context::Globals::GetParameters()->COMBAT_HEAL_CITY_GARRISON()
                     : GameCore::Context::Globals::GetParameters()->COMBAT_HEAL_LAND_FRIENDLY();
-                iHealRate = iBaseHeal + pkUnit->GetHealthModifiers().GetExtraFriendlyHeal();
+                iHealRate += pkUnit->GetHealthModifiers().GetExtraFriendlyHeal();
             } else if (eTerritory == static_cast<GameCore::TerritoryTypes>(3)) {
                 if (!pkUnit->IsEmbarked()) {
                     iHealRate = GameCore::Context::Globals::GetParameters()->COMBAT_HEAL_LAND_ENEMY() +
@@ -626,9 +630,9 @@ void Instance::HealUnit(GameCore::Unit::Instance* pkUnit) {
                 }
             }
 
-            if (pkPlot->GetOwner() == pkUnit->GetOwner()) {
+            if (pPlot->GetOwner() == pkUnit->GetOwner()) {
                 const auto* pkCity = GameCore::Context::Globals::GetMap()->GetCityPlots()
-                                         .GetPurchasedByCity(pkPlot->GetLocation());
+                                         .GetPurchasedByCity(pPlot->GetLocation());
                 if (pkCity) {
                     const auto& kGovernorManager = GameCore::Player::Governors::Get(
                         GameCore::Context::Globals::GetPlayer(pkCity->GetOwner()));
@@ -641,11 +645,12 @@ void Instance::HealUnit(GameCore::Unit::Instance* pkUnit) {
     }
 
     if (iHealRate <= 0) return;
-    const int iPreviousDamage = pkUnit->GetDamage();
+    int preHealDamage = pkUnit->GetDamage();
     pkUnit->ChangeDamage(-iHealRate);
-    const int iDamageHealed = iPreviousDamage - pkUnit->GetDamage();
+    int postHealDamage = pkUnit->GetDamage();
+    int damageHealed = preHealDamage - postHealDamage;
     GameCore::Context::Globals::GetGame()->GetSignals().UnitHealed.Dispatch(
-        pkUnit, iHealRate, iDamageHealed);
+        pkUnit, iHealRate, damageHealed);
 }
 
 // Linux XP2 RVA 0x2bf50f0
@@ -654,16 +659,14 @@ GameCore::UnitTypes Instance::GetUpgradeUnitTypeForGoodyHut(
     if (!pkUnit || pkUnit->GetCombat(false) <= 0 || pkUnit->IsBarbarian())
         return static_cast<GameCore::UnitTypes>(-1);
 
-    const auto* pkDefinition = pkUnit->GetDefinition();
-    if (!pkDefinition) return static_cast<GameCore::UnitTypes>(-1);
+    const auto* pkUnitDefinition = pkUnit->GetDefinition();
+    if (!pkUnitDefinition) return static_cast<GameCore::UnitTypes>(-1);
 
-    const auto& kUpgrades = pkDefinition->GetUpgradeUnitCollection();
-    auto kUpgrade = kUpgrades.begin();
-    const auto kEnd = kUpgrades.end();
-    for (; kUpgrade != kEnd; ++kUpgrade) {
+    for (const GameCore::Definition::UnitUpgrade* it :
+         pkUnitDefinition->GetUpgradeUnitCollection()) {
         const GameCore::Definition::UnitReference& pkUpgradeUnit =
-            (*kUpgrade)->GetUpgradeUnitReference();
-        const GameCore::UnitTypes eUpgradeUnit =
+            it->GetUpgradeUnitReference();
+        GameCore::UnitTypes eUpgradeUnit =
             static_cast<GameCore::UnitTypes>(pkUpgradeUnit->GetCollectionIndex());
 
         const GameCore::Player::Instance* pkPlayer =
@@ -672,27 +675,37 @@ GameCore::UnitTypes Instance::GetUpgradeUnitTypeForGoodyHut(
             static_cast<uint>(pkPlayer->GetEra()));
         const auto* pkUpgradeDefinition =
             GameCore::Definitions::GetUnitDefinitions().At(static_cast<uint>(eUpgradeUnit));
-        const auto& kEraDefinitions = GameCore::Definitions::GetEraDefinitions();
-        int iPrerequisiteChronology = 0;
+        const auto& kEras = GameCore::Definitions::GetEraDefinitions();
+        int iUpgradeUnitEra = 0;
 
-        if (const auto* pkTechnology = pkUpgradeDefinition->GetPrereqTechReference()) {
-            const auto* pkTechnologyDefinition = GameCore::Definitions::GetTechnologyDefinitions().At(
-                static_cast<uint>(pkTechnology->GetCollectionIndex()));
-            const auto* pkEra = kEraDefinitions.Find(
-                GameCore::Utilities::MakeHash(pkTechnologyDefinition->GetEraType()));
-            iPrerequisiteChronology = pkEra->GetChronologyIndex();
+        if (const auto* pkTechnologyReference =
+                pkUpgradeDefinition->GetPrereqTechReference()) {
+            const auto& pkRequiredTech = *pkTechnologyReference;
+            const GameCore::TechTypes eTech =
+                static_cast<GameCore::TechTypes>(pkRequiredTech.GetCollectionIndex());
+            const auto* prereqTech = GameCore::Definitions::GetTechnologyDefinitions().At(
+                static_cast<uint>(eTech));
+            const uint eraHash = GameCore::Utilities::MakeHash(prereqTech->GetEraType());
+            const auto* pkEra = kEras.Find(eraHash);
+            const int iChronologyIndex = pkEra->GetChronologyIndex();
+            iUpgradeUnitEra = iChronologyIndex;
         }
-        if (const auto* pkCivic = pkUpgradeDefinition->GetPrereqCivicReference()) {
-            const auto* pkCivicDefinition = GameCore::Definitions::GetCivicDefinitions().At(
-                static_cast<uint>(pkCivic->GetCollectionIndex()));
-            const auto* pkEra = kEraDefinitions.Find(
-                GameCore::Utilities::MakeHash(pkCivicDefinition->GetEraType()));
-            iPrerequisiteChronology = pkEra->GetChronologyIndex();
+        if (const auto* pkCivicReference =
+                pkUpgradeDefinition->GetPrereqCivicReference()) {
+            const auto& pkRequiredCivic = *pkCivicReference;
+            const GameCore::CivicTypes eCivic =
+                static_cast<GameCore::CivicTypes>(pkRequiredCivic.GetCollectionIndex());
+            const auto* prereqCivic = GameCore::Definitions::GetCivicDefinitions().At(
+                static_cast<uint>(eCivic));
+            const uint eraHash = GameCore::Utilities::MakeHash(prereqCivic->GetEraType());
+            const auto* pkEra = kEras.Find(eraHash);
+            const int iChronologyIndex = pkEra->GetChronologyIndex();
+            iUpgradeUnitEra = iChronologyIndex;
         }
 
         if (eUpgradeUnit != static_cast<GameCore::UnitTypes>(-1)) {
-            iPrerequisiteChronology -= pkCurrentPlayerEra->GetChronologyIndex();
-            if (iPrerequisiteChronology < 2) return eUpgradeUnit;
+            iUpgradeUnitEra -= pkCurrentPlayerEra->GetChronologyIndex();
+            if (iUpgradeUnitEra < 2) return eUpgradeUnit;
         }
     }
     return static_cast<GameCore::UnitTypes>(-1);

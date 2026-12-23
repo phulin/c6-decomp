@@ -85,7 +85,7 @@ int Manager::GetSightThroughDistanceModifer(int iPlotX, int iPlotY, bool bInclud
 void Manager::UpdateMap(GameCore::Unit::Instance* pkInstance, const GameCore::PlotCoord& kLoc, bool bAddToMap) {
     PlotArray kTempSightPlotsArray;
     if (bAddToMap) {
-        const int iSightRange = pkInstance->m_kSightModifiers.get().GetSightRange();
+        int iSightRange = pkInstance->m_kSightModifiers.get().GetSightRange();
         if (iSightRange > 0) {
             kTempSightPlotsArray.reserve(GetSightPlotBufferSize(iSightRange));
             GetSightPlots(pkInstance->GetOwner(), iSightRange, kLoc.x, kLoc.y,
@@ -123,30 +123,30 @@ void Manager::UpdateMap(GameCore::Unit::Instance* pkInstance, const GameCore::Pl
 // Linux XP2 RVA 0x2c45c40
 void Manager::DoUpdateMap(GameCore::Unit::Instance* pkInstance, const GameCore::PlotCoord& kLoc,
                           const PlotArray& kSightPlotsArray, bool bAddToMap) {
-    const int iSightRange = pkInstance->m_kSightModifiers.get().GetSightRange();
+    int iSightRange = pkInstance->m_kSightModifiers.get().GetSightRange();
     const GameCore::Map::Instance* pkMap = Context::Globals::GetMap();
     GameCore::Map::Player::Visibility::Manager& kPlayerVisibilityManager =
         Context::Globals::EditPlayerVisibility();
-    const GameCore::HiddenVisibilityTypes eHiddenType = pkInstance->GetSightModifiers().GetSeeHiddenType();
-    const GameCore::PlayerTypes eOwner = pkInstance->GetOwner();
-    const int iSourceCenter = pkMap->GetPlotIndex(kLoc);
+    GameCore::HiddenVisibilityTypes eHiddenType = pkInstance->GetSightModifiers().GetSeeHiddenType();
+    GameCore::PlayerTypes eOwner = pkInstance->GetOwner();
+    int iSourceCenter = pkMap->GetPlotIndex(kLoc);
     const GameCore::Map::Player::Visibility::Instance& kPlayerVisibility =
         kPlayerVisibilityManager.GetVisibility(eOwner);
     const GameCore::Player::Instance& kPlayer = Context::Globals::GetPlayer(eOwner);
-    const GameCore::DomainTypes eDomain = pkInstance->GetDomain();
-    const GameCore::Player::UnitID kUnitID = pkInstance->GetComponentID();
+    GameCore::DomainTypes eDomain = pkInstance->GetDomain();
+    GameCore::Player::UnitID kUnitID = pkInstance->GetComponentID();
 
-    const int iChange = 2 * bAddToMap - 1;
+    int iChange = 2 * bAddToMap - 1;
     for (PlotArray::const_iterator itr = kSightPlotsArray.begin(); itr != kSightPlotsArray.end(); ++itr) {
         const GameCore::Unit::Sight::PlotEntry& kEntry = *itr;
         const GameCore::Map::Plot::Instance* pkPlot = pkMap->GetPlotUnchecked(static_cast<int>(kEntry.m_uiIndex));
-        const GameCore::HiddenVisibilityTypes eHiddenVisibilityForPlot = pkPlot->IsWater()
+        GameCore::HiddenVisibilityTypes eHiddenVisibilityForPlot = pkPlot->IsWater()
             ? (eDomain == GameCore::DomainTypes::DOMAIN_SEA ? eHiddenType : static_cast<GameCore::HiddenVisibilityTypes>(-1))
             : (eDomain == GameCore::DomainTypes::DOMAIN_LAND ? eHiddenType : static_cast<GameCore::HiddenVisibilityTypes>(-1));
-        const int iPlotIndex = pkPlot->GetIndex();
-        const bool bNaturalWonderRevealedBefore = kPlayer.GetRevealedFeature(pkPlot->GetFeatureType());
-        const bool bFirstReveal = kPlayerVisibility.IsRevealed(kEntry.m_uiIndex);
-        const GameCore::Map::Player::Visibility::VisibilityChangeResult eResult =
+        int iPlotIndex = pkPlot->GetIndex();
+        bool bNaturalWonderRevealedBefore = kPlayer.GetRevealedFeature(pkPlot->GetFeatureType());
+        bool bFirstReveal = kPlayerVisibility.IsRevealed(kEntry.m_uiIndex);
+        GameCore::Map::Player::Visibility::VisibilityChangeResult eResult =
             kPlayerVisibilityManager.ChangeVisibilityCount(eOwner, iPlotIndex, iChange,
                 eHiddenVisibilityForPlot, true, kEntry.m_iRing < 2, iSourceCenter, iSightRange, kUnitID);
         if (eResult != GameCore::Map::Player::Visibility::VISIBILITY_CHANGE_TO_VISIBLE) continue;
@@ -155,9 +155,9 @@ void Manager::DoUpdateMap(GameCore::Unit::Instance* pkInstance, const GameCore::
             kPlayer.GetRevealedFeature(pkPlot->GetFeatureType())) {
             const char* promotionClass = pkInstance->GetDefinition()->GetPromotionClass();
             if (promotionClass && std::strcmp(promotionClass, "PROMOTION_CLASS_RECON") == 0) {
-                const int iExperienceFromNatWonder =
+                int iExperienceFromNatWonder =
                     Context::Globals::GetParameters()->EXPERIENCE_REVEAL_NATURAL_WONDER();
-                const GameCore::FixedPoint xModifiedXP =
+                GameCore::FixedPoint xModifiedXP =
                     pkInstance->GetExperience().GetExperienceModifier(false) * GameCore::FixedPoint(iExperienceFromNatWonder);
                 pkInstance->EditExperience().ChangeExperience(xModifiedXP.AsInt());
             }
@@ -172,12 +172,12 @@ void Manager::DoUpdateMap(GameCore::Unit::Instance* pkInstance, const GameCore::
 
 // Linux XP2 RVA 0x2c46af0
 void Manager::PolulateSight(GameCore::Unit::Instance* pkInstance, const GameCore::PlotCoord& kLoc) {
-    const int iSightRange = pkInstance->m_kSightModifiers.get().GetSightRange();
+    int iSightRange = pkInstance->m_kSightModifiers.get().GetSightRange();
     if (iSightRange <= 0) return;
     if (pkInstance->m_kSightPlots.get().size() != 0) return;
 
     pkInstance->m_kSightPlots.edit().reserve(GetSightPlotBufferSize(iSightRange));
-    const GameCore::PlayerTypes eOwner = pkInstance->GetOwner();
+    GameCore::PlayerTypes eOwner = pkInstance->GetOwner();
     const int iCenterX = kLoc.x;
     const int iCenterY = kLoc.y;
     const bool bSeeThroughFeatures = pkInstance->CanSeeThroughFeatures();
@@ -228,20 +228,21 @@ bool Manager::CanSeeDisplacedPlot(GameCore::PlayerTypes, const GameCore::Map::Pl
     const GameCore::Map::Instance* pkMap = Context::Globals::GetMap();
     const auto& terrains = Definitions::GetTerrainDefinitions();
     if (!destination) return true;
-    const int iHexDistanceBetweenPlots = pkMap->GetPlotDistance(origin->GetLocation(), destination->GetLocation());
-    const GameCore::FixedPoint fHexDistanceBetweenPlots(iHexDistanceBetweenPlots);
+    int iHexDistanceBetweenPlots = pkMap->GetPlotDistance(origin->GetLocation(), destination->GetLocation());
+    GameCore::FixedPoint fHexDistanceBetweenPlots(iHexDistanceBetweenPlots);
     if (iHexDistanceBetweenPlots <= 1) return true;
 
-    const int fromLevel = terrains.At(static_cast<uint>(origin->GetTerrainType()))->GetSightModifier();
-    const GameCore::FixedPoint fDeltaXPerStep = GameCore::FixedPoint(dX) / fHexDistanceBetweenPlots;
-    const GameCore::FixedPoint fDeltaYPerStep = GameCore::FixedPoint(dY) / fHexDistanceBetweenPlots;
-    const GameCore::FixedPoint absDeltaXPerStep = fDeltaXPerStep.Abs();
-    const GameCore::FixedPoint absDeltaYPerStep = fDeltaYPerStep.Abs();
+    int fromLevel = terrains.At(static_cast<uint>(origin->GetTerrainType()))->GetSightModifier();
+    GameCore::FixedPoint fDeltaXPerStep = GameCore::FixedPoint(dX) / fHexDistanceBetweenPlots;
+    GameCore::FixedPoint fDeltaYPerStep = GameCore::FixedPoint(dY) / fHexDistanceBetweenPlots;
+    GameCore::FixedPoint absDeltaXPerStep = fDeltaXPerStep.Abs();
+    GameCore::FixedPoint absDeltaYPerStep = fDeltaYPerStep.Abs();
     GameCore::FixedPoint epsilon;
     epsilon.SetRaw(1);
-    const GameCore::FixedPoint half(0.5f);
-    const bool bSpecialCaseX = absDeltaXPerStep > -(epsilon - half) && absDeltaXPerStep < epsilon + half;
-    const bool bSpecialCaseY = absDeltaYPerStep > -(epsilon - half) && absDeltaYPerStep < epsilon + half;
+    bool bSpecialCaseX = absDeltaXPerStep > -(epsilon - GameCore::FixedPoint(0.5f)) &&
+        absDeltaXPerStep < epsilon + GameCore::FixedPoint(0.5f);
+    bool bSpecialCaseY = absDeltaYPerStep > -(epsilon - GameCore::FixedPoint(0.5f)) &&
+        absDeltaYPerStep < epsilon + GameCore::FixedPoint(0.5f);
 
     GameCore::FixedPoint fThisStepX(0);
     GameCore::FixedPoint fThisStepY(0);
