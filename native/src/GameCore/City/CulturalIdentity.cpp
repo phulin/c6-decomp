@@ -307,15 +307,18 @@ GameCore::FixedPoint CulturalIdentity::GetIdentityPerTurnFromOwnership(
     GameCore::PlayerTypes eCityPlayer, GameCore::PlotCoord kCityLocation) {
     FixedPoint xIdentityPerTurn(0);
     const GameCore::City::Instance* pkCity = GameCore::City::CManager::GetCityAt(kCityLocation);
-    if (pkCity && pkCity->GetOwner() == eCityPlayer && pkCity->IsCapital()) {
-        const FixedPoint xIdentityPressure(Context::Globals::GetParameters()
-            ->OWNERSHIP_IDENTITY_PRESSURE_FROM_CAPITAL_TO_DOMESTIC_CITY());
-        xIdentityPerTurn += xIdentityPressure;
-        return xIdentityPerTurn;
+    if (pkCity && pkCity->GetOwner() == eCityPlayer) {
+        if (pkCity->IsCapital()) {
+            xIdentityPerTurn += FixedPoint(Context::Globals::GetParameters()
+                ->OWNERSHIP_IDENTITY_PRESSURE_FROM_CAPITAL_TO_DOMESTIC_CITY());
+        } else {
+            xIdentityPerTurn += FixedPoint(Context::Globals::GetParameters()
+                ->OWNERSHIP_IDENTITY_PRESSURE_FROM_CITY_TO_DOMESTIC_CITY());
+        }
+    } else {
+        xIdentityPerTurn += FixedPoint(Context::Globals::GetParameters()
+            ->OWNERSHIP_IDENTITY_PRESSURE_FROM_CITY_TO_DOMESTIC_CITY());
     }
-    const FixedPoint xIdentityPressure(Context::Globals::GetParameters()
-        ->OWNERSHIP_IDENTITY_PRESSURE_FROM_CITY_TO_DOMESTIC_CITY());
-    xIdentityPerTurn += xIdentityPressure;
     return xIdentityPerTurn;
 }
 
@@ -340,12 +343,11 @@ GameCore::FixedPoint CulturalIdentity::GetIdentityPerTurnFromMartialLaw() const 
 // Linux XP2 RVA 0x2875980
 GameCore::FixedPoint CulturalIdentity::GetIdentityPerTurnFromOccupation() const {
     FixedPoint xIdentityPerTurn(0);
-    const GameCore::PlayerTypes eCityOwner = m_pCity->GetOwner();
-    const GameCore::PlayerTypes eOriginalOwner = m_pCity->GetOriginalOwner();
-    if (eCityOwner != eOriginalOwner && GameCore::Player::Manager::GetInstance().IsAlive(eOriginalOwner)) {
+    if (m_pCity->GetOwner() != m_pCity->GetOriginalOwner()
+        && GameCore::Player::Manager::GetInstance().IsAlive(m_pCity->GetOriginalOwner())) {
         const GameCore::Player::Diplomacy& diplomacy =
-            Context::Globals::GetPlayer(eOriginalOwner).GetDiplomacy();
-        xIdentityPerTurn = FixedPoint(diplomacy.GetGrievancesFromPlayer(eCityOwner));
+            Context::Globals::GetPlayer(m_pCity->GetOriginalOwner()).GetDiplomacy();
+        xIdentityPerTurn = diplomacy.GetGrievancesFromPlayer(m_pCity->GetOwner());
         const FixedPoint xMultiplier(
             static_cast<float>(Context::Globals::GetParameters()->IDENTITY_PER_TURN_FROM_OCCUPATION_MULTIPLIER()) /
             1000.0f);
@@ -387,16 +389,20 @@ GameCore::FixedPoint CulturalIdentity::GetIdentityPerTurnFromHappiness() const {
 // Linux XP2 RVA 0x2875d60
 GameCore::FixedPoint CulturalIdentity::GetIdentityPerTurnFromReligion() const {
     FixedPoint xIdentityPerTurn(0);
-    const GameCore::Player::Instance& kCityOwner = Context::Globals::GetPlayer(m_pCity->GetOwner());
-    const GameCore::ReligionTypes eCityOwnerFoundedReligion = kCityOwner.GetReligion().GetReligionTypeCreated();
-    const GameCore::ReligionTypes eCityReligion = m_pCity->GetReligion().GetMajorityReligion();
-    if (static_cast<int>(eCityOwnerFoundedReligion) >= 1 && static_cast<int>(eCityReligion) >= 1) {
-        if (eCityOwnerFoundedReligion == eCityReligion)
-            xIdentityPerTurn += FixedPoint(
-                Context::Globals::GetParameters()->IDENTITY_PER_TURN_FROM_RELIGION_MATCHING_FOUNDED());
-        else
-            xIdentityPerTurn += FixedPoint(
-                Context::Globals::GetParameters()->IDENTITY_PER_TURN_FROM_RELIGION_MISMATCHING_FOUNDED());
+    const GameCore::Player::Instance& kCityOwner =
+        Context::Globals::GetPlayer(GetCity().GetOwner());
+    GameCore::ReligionTypes eCityOwnerFoundedReligion =
+        kCityOwner.GetReligion().GetReligionTypeCreated();
+    if (static_cast<unsigned int>(eCityOwnerFoundedReligion) + 1u >= 2u) {
+        GameCore::ReligionTypes eCityReligion = GetCity().GetReligion().GetMajorityReligion();
+        if (static_cast<unsigned int>(eCityReligion) + 1u >= 2u) {
+            if (eCityOwnerFoundedReligion == eCityReligion)
+                xIdentityPerTurn += FixedPoint(
+                    Context::Globals::GetParameters()->IDENTITY_PER_TURN_FROM_RELIGION_MATCHING_FOUNDED());
+            else
+                xIdentityPerTurn += FixedPoint(
+                    Context::Globals::GetParameters()->IDENTITY_PER_TURN_FROM_RELIGION_MISMATCHING_FOUNDED());
+        }
     }
     return xIdentityPerTurn;
 }
@@ -404,11 +410,12 @@ GameCore::FixedPoint CulturalIdentity::GetIdentityPerTurnFromReligion() const {
 // Linux XP2 RVA 0x2875e20
 GameCore::FixedPoint CulturalIdentity::GetIdentityPerTurnFromInfluenceTokens() const {
     FixedPoint xIdentityPerTurn(0);
-    if (!m_pCity->IsCityState()) return xIdentityPerTurn;
+    if (!GetCity().IsCityState()) return xIdentityPerTurn;
     const int iIdentityPerToken =
         Context::Globals::GetParameters()->IDENTITY_PER_TURN_FROM_HIGHEST_INFLUENCE_TOKENS_PER_TOKEN();
     if (iIdentityPerToken) {
-        const GameCore::Player::Instance& kCityOwner = Context::Globals::GetPlayer(m_pCity->GetOwner());
+        const GameCore::Player::Instance& kCityOwner =
+            Context::Globals::GetPlayer(GetCity().GetOwner());
         xIdentityPerTurn += FixedPoint(iIdentityPerToken * kCityOwner.GetInfluence().GetMostTokensReceived());
     }
     return xIdentityPerTurn;
@@ -420,18 +427,18 @@ GameCore::FixedPoint CulturalIdentity::GetIdentityPerTurnFromCapitalRadius(
     GameCore::PlayerTypes eIdentityPlayer) {
     const GameCore::Player::Instance& kIdentityPlayer = Context::Globals::GetPlayer(eIdentityPlayer);
     const GameCore::City::Instance* pkCapital = kIdentityPlayer.GetCities().GetCapitalCity();
-    const GameCore::Map::IInstance* pkMap = Context::Globals::GetMap();
+    const GameCore::Map::Instance* pkMap = Context::Globals::GetMap();
     FixedPoint xIdentityPerTurn(0);
-    if (pkMap && pkCapital && kCityLocation.IsValid()) {
+    if (pkCapital && pkMap && kCityLocation.IsValid()) {
         int iDistanceFromCapital = pkMap->GetPlotDistance(kCityLocation, pkCapital->GetLocation());
-        const int iMaxDistance = kIdentityPlayer.GetCulturalIdentity().GetCapitalPressureRadius();
+        int iMaxDistance = kIdentityPlayer.GetCulturalIdentity().GetCapitalPressureRadius();
         if (iDistanceFromCapital <=
             Context::Globals::GetParameters()->CAPITAL_IDENTITY_PRESSURE_TILE_RADIUS_MINIMUM()) {
             xIdentityPerTurn += FixedPoint(
                 Context::Globals::GetParameters()->CAPITAL_IDENTITY_PRESSURE_MAXIMUM());
         } else if (iDistanceFromCapital <= iMaxDistance && iMaxDistance > 0) {
-            const FixedPoint xRatioOfMaxDistance(iDistanceFromCapital);
-            const FixedPoint xRatioOfCapitalProximity(1);
+            FixedPoint xRatioOfMaxDistance(iDistanceFromCapital);
+            FixedPoint xRatioOfCapitalProximity(1);
             const FixedPoint xRatio = xRatioOfMaxDistance / FixedPoint(iMaxDistance);
             const FixedPoint xLinearInterpolateFactor = xRatioOfCapitalProximity - xRatio;
             FixedPoint xPressure = xLinearInterpolateFactor *
@@ -562,13 +569,15 @@ bool CulturalIdentity::CanIgnoreIdentityPressureFromPlayer(GameCore::PlayerTypes
 GameCore::FixedPoint CulturalIdentity::GetIdentityPerTurnPerCitizen() const {
     const GameCore::Player::Instance& rPlayer = Context::Globals::GetPlayer(GetCity().GetOwner());
     FixedPoint xIdentity = rPlayer.GetCulturalIdentity().GetCivWideLoyaltyPerCivilian();
-    if (const GameCore::City::Instance* pkCapital = rPlayer.GetCities().GetCapitalCity()) {
-        xIdentity -= pkCapital->GetCulturalIdentity().GetExtraIdentityPerTurnPerCitizen();
+    if (rPlayer.GetCities().GetCapitalCity()) {
+        xIdentity -= rPlayer.GetCities().GetCapitalCity()
+            ->GetCulturalIdentity().GetExtraIdentityPerTurnPerCitizen();
     }
     xIdentity += m_xExtraIdentityPerTurnPerCitizen.get();
     if (GetCity().IsCapital())
         xIdentity += FixedPoint(Context::Globals::GetParameters()->CITIZEN_IDENTITY_PRESSURE_CAPITAL());
-    const GameCore::ProjectTypes eProductionProject = GetCity().GetBuildQueue().GetCurrentProductionProject();
+    GameCore::ProjectTypes eProductionProject =
+        GetCity().GetBuildQueue().GetCurrentProductionProject();
     if (eProductionProject != GameCore::ProjectTypes::NO_PROJECT) {
         const GameCore::Definition::Project*const pkProjectInfo =
             GameCore::Definitions::GetProjectDefinitions().At(static_cast<uint32_t>(eProductionProject));
@@ -622,9 +631,9 @@ GameCore::FixedPoint CulturalIdentity::CalculateIdentityPerTurn(GameCore::Player
         !Context::Globals::GetPlayer(eIdentityPlayer).IsAlive()) return FixedPoint(0);
 
     FixedPoint xIdentityPerTurn(0);
-    const GameCore::PlayerTypes eCityOwner = GetCity().GetOwner();
-    if (eCityOwner == eIdentityPlayer) {
-        xIdentityPerTurn += GetIdentityPerTurnFromOwnership(eCityOwner, GetCity().GetLocation());
+    if (GetCity().GetOwner() == eIdentityPlayer) {
+        xIdentityPerTurn += GetIdentityPerTurnFromOwnership(
+            GetCity().GetOwner(), GetCity().GetLocation());
         xIdentityPerTurn += GetIdentityPerTurnFromMartialLaw();
         xIdentityPerTurn += GetIdentityPerTurnFromOccupation();
         xIdentityPerTurn += GetIdentityPerTurnFromStarvation();
@@ -634,20 +643,26 @@ GameCore::FixedPoint CulturalIdentity::CalculateIdentityPerTurn(GameCore::Player
         xIdentityPerTurn += GetIdentityPerTurnFromReligion();
         xIdentityPerTurn += GetIdentityPerTurnFromInfluenceTokens();
         xIdentityPerTurn += GetIdentityPerTurnFromModifiers();
-        xIdentityPerTurn += GetIdentityPerTurnFromFreeCities(eCityOwner, GetCity().GetLocation());
-        xIdentityPerTurn += GetIdentityPerTurnFromCityStates(eCityOwner, GetCity().GetLocation());
+        xIdentityPerTurn += GetIdentityPerTurnFromFreeCities(
+            GetCity().GetOwner(), GetCity().GetLocation());
+        xIdentityPerTurn += GetIdentityPerTurnFromCityStates(
+            GetCity().GetOwner(), GetCity().GetLocation());
     }
     if (GetCity().GetOriginalOwner() == eIdentityPlayer)
         xIdentityPerTurn += GetIdentityPerTurnFromOriginalOwnership();
     if (GetCity().GetOwnerBeforeOccupation() == eIdentityPlayer)
         xIdentityPerTurn += GetIdentityPerTurnFromOwnershipBeforeOccupation();
-    xIdentityPerTurn += GetIdentityPerTurnFromCapitalRadius(eCityOwner, GetCity().GetLocation(), eIdentityPlayer);
+    xIdentityPerTurn += GetIdentityPerTurnFromCapitalRadius(
+        GetCity().GetOwner(), GetCity().GetLocation(), eIdentityPlayer);
     xIdentityPerTurn += GetIdentityPerTurnFromNearbyGovernors(
-        eCityOwner, GetCity().GetLocation(), eIdentityPlayer, GetCity().GetLiberator(), nullptr);
+        GetCity().GetOwner(), GetCity().GetLocation(), eIdentityPlayer,
+        GetCity().GetLiberator(), nullptr);
     xIdentityPerTurn += GetIdentityPerTurnFromNearbyGreatWorks(
-        eCityOwner, GetCity().GetLocation(), eIdentityPlayer, GetCity().GetLiberator(), nullptr);
+        GetCity().GetOwner(), GetCity().GetLocation(), eIdentityPlayer,
+        GetCity().GetLiberator(), nullptr);
     xIdentityPerTurn += GetIdentityPerTurnFromNearbyWonders(
-        eCityOwner, GetCity().GetLocation(), eIdentityPlayer, GetCity().GetLiberator(), nullptr);
+        GetCity().GetOwner(), GetCity().GetLocation(), eIdentityPlayer,
+        GetCity().GetLiberator(), nullptr);
     return xIdentityPerTurn;
 }
 
@@ -1219,15 +1234,17 @@ GameCore::FixedPoint CulturalIdentity::GetIdentityPerTurnFromNearbyWonders(
 
 // Linux XP2 RVA 0x2875b90
 GameCore::FixedPoint CulturalIdentity::GetIdentityPerTurnFromTradeRoutes() const {
-    const GameCore::PlayerTypes eCityOwner = GetCity().GetOwner();
-    const FixedPoint xIdentityPerTurn = Context::Globals::GetPlayer(eCityOwner)
-        .GetCulturalIdentity().GetIdentityPerTurnForDomesticTradeRouteOrigin();
+    GameCore::PlayerTypes ePlayer = GetCity().GetOwner();
     FixedPoint xIdentityPerTurnFromTradeRoutes(0);
-    if (xIdentityPerTurn != FixedPoint(0)) {
+    const GameCore::Player::Instance& kPlayer = Context::Globals::GetPlayer(ePlayer);
+    FixedPoint xIdentityPerDomesticRoute = kPlayer.GetCulturalIdentity()
+        .GetIdentityPerTurnForDomesticTradeRouteOrigin();
+    if (xIdentityPerDomesticRoute != FixedPoint(0)) {
         GetCity().GetTrade().IterateOutgoingRoutes(
-            [eCityOwner, xIdentityPerTurn, &xIdentityPerTurnFromTradeRoutes](const GameCore::Trade::Route& kRoute) {
-                if (kRoute.GetDestinationCity().GetOwner() == eCityOwner)
-                    xIdentityPerTurnFromTradeRoutes += xIdentityPerTurn;
+            [ePlayer, xIdentityPerDomesticRoute, &xIdentityPerTurnFromTradeRoutes](
+                    const GameCore::Trade::Route& kRoute) {
+                if (kRoute.GetDestinationCity().GetOwner() == ePlayer)
+                    xIdentityPerTurnFromTradeRoutes += xIdentityPerDomesticRoute;
             });
     }
     return xIdentityPerTurnFromTradeRoutes;
