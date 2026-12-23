@@ -72,26 +72,24 @@ bool SpyDisruptRocketry::CanStart(const GameCore::Unit::Instance * pkUnit,
             GameCore::CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE) goto cannot_start;
 
         const auto * pkCity = GameCore::City::CManager::GetCity(pkPlot->GetCityAttributes().GetOwningCity());
-        const auto * pkOperationDefinition = GameCore::Definitions::GetUnitOperationDefinitions().Find(GetHash());
-        const auto * pkDistrictDefinition = pkOperationDefinition->GetTargetDistrictReference();
-        if (!pkDistrictDefinition) goto cannot_start;
-        const auto eDistrict = static_cast<GameCore::DistrictTypes>(pkDistrictDefinition->GetCollectionIndex());
+        const auto & kOperations = GameCore::Definitions::GetUnitOperationDefinitions();
+        const auto pDistrict = kOperations.Find(GetHash())->GetTargetDistrictReference();
+        if (!pDistrict) goto cannot_start;
+        const auto eDistrict = static_cast<GameCore::DistrictTypes>(pDistrict->GetCollectionIndex());
         if (!pkCity->GetDistricts().HasDistrict(eDistrict, true, true)) goto cannot_start;
         if (GameCore::Rules::Espionage::Get().IsRequiredDistrictContaminated(pkCity, eDistrict)) goto cannot_start;
         if (pkCity->GetDistricts().AreAllPillaged(eDistrict)) goto cannot_start;
 
-        if (!pkResults) return bCanStart;
-
-        {
+        if (pkResults) {
             using DestinationFixedArray = ::Types::Vector<unsigned int,
                 ::Types::LinearAlloc::DefaultInline<unsigned int, 128, 51, 0>>;
-            DestinationFixedArray destinations;
+            DestinationFixedArray kDestinations;
             const auto * pkDistrict = pkCity->GetDistricts().GetDistrict(eDistrict, true);
             auto & espionage = GameCore::Rules::Espionage::Get();
             if (espionage.DoesPlayerHaveMissionUnderwayAt(
                     pkUnit->GetOwner(), GetOperationType(), pkDistrict->GetLocation())) goto cannot_start;
-            destinations.push_back(pkDistrict->GetPlot()->GetIndex());
-            pkResults->SetVariant(0x7341ab55u, destinations.begin(), destinations.size());
+            kDestinations.push_back(pkDistrict->GetPlot()->GetIndex());
+            pkResults->SetVariant(0x7341ab55u, kDestinations.begin(), kDestinations.size());
         }
 
         return bCanStart;
