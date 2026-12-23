@@ -9,6 +9,7 @@
 #include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/Game/NationalParks.hpp"
 #include "GameCore/City/Instance.hpp"
+#include "GameCore/City/Growth.inl"
 #include "GameCore/Game/IInstance.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.inl"
@@ -24,7 +25,8 @@
 #include "GameCore/Map/Plot/CityAttributes.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/City/CManager.hpp"
-#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
+#include "RecycledIDContainer.inl"
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Definitions/Functions.hpp"
@@ -521,8 +523,9 @@ void NationalParks::ApplyNationalParkAmenityToNearbyCities(
     int iNumCities = Context::Globals::GetParameters()->NATIONAL_PARK_NUM_OTHER_AMENITY_CITIES();
     eastl::vector<Player::ComponentID> aClosestCities;
     for (RecycledIDContainer<City::Instance, 8, 16>::const_iterator city = kPlayer.GetCities().Begin(); city != kPlayer.GetCities().End(); ++city) {
-        if (city.operator->()->GetID() != parkCity->GetID())
-            aClosestCities.push_back(city.operator->()->GetComponentID());
+        if (city->GetID() != parkCity->GetID()) {
+            aClosestCities.push_back(city->GetComponentID());
+        }
     }
     eastl::sort(aClosestCities.begin(), aClosestCities.end(),
         [pkMap, parkPlot](const Player::ComponentID & kLeft, const Player::ComponentID & kRight) {
@@ -549,8 +552,8 @@ void NationalParks::ApplyNationalParkAmenityToNearbyCities(
         if (pkCity) {
             pkCity->EditGrowth().ChangeAmenitiesFromNationalParks(1);
             ++iNumAwarded;
+            if (iNumAwarded >= iNumCities) break;
         }
-        if (iNumAwarded >= iNumCities) break;
     }
 }
 
@@ -619,8 +622,9 @@ void NationalParks::GetCitiesToReceiveExtraAmeneties(
 
     eastl::vector<Player::ComponentID> aClosestCities;
     for (RecycledIDContainer<City::Instance, 8, 16>::const_iterator city = kPlayer.GetCities().Begin(); city != kPlayer.GetCities().End(); ++city) {
-        if (city.operator->()->GetID() != parkCity->GetID())
-            aClosestCities.push_back(city.operator->()->GetComponentID());
+        if (city->GetID() != parkCity->GetID()) {
+            aClosestCities.push_back(city->GetComponentID());
+        }
     }
     eastl::sort(aClosestCities.begin(), aClosestCities.end(),
         [pkMap, parkPlot](const Player::ComponentID & kLeft, const Player::ComponentID & kRight) {
@@ -647,8 +651,8 @@ void NationalParks::GetCitiesToReceiveExtraAmeneties(
         if (pkCity) {
             cities.push_back(pkCity);
             ++iNumAwarded;
+            if (iNumAwarded >= iNumCities) break;
         }
-        if (iNumAwarded >= iNumCities) break;
     }
 }
 

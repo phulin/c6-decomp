@@ -51,13 +51,13 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/RandomEventEffectOperatorTypes/TypeHash.hpp"
 #include "GameCore/Game/Capabilities/Manager.hpp"
-#include "GameCore/Game/Climate/Manager.hpp"
+#include "GameCore/Game/Climate/Manager.inl"
 #include "GameCore/Game/Fallout/Manager.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Map/Feature/Manager.hpp"
 #include "GameCore/Map/Feature/IVolcano.hpp"
-#include "GameCore/Map/Feature/Volcano.hpp"
+#include "GameCore/Map/Feature/Volcano.inl"
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/IInstance.hpp"
@@ -74,7 +74,6 @@
 #include "GameCore/Player/Governors.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"
-#include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Player/ComponentIDAccess.inl"
 #include "GameCore/Rules/Economic/Functions.hpp"
 #include "GameCore/Rules/Economic/Instance.hpp"
@@ -1425,43 +1424,32 @@ eastl::vector<GameCore::Player::CityID, eastl::allocator> RandomEvents::GetCurre
             GameCore::RandomEventEffectOperatorTypes::TypeHash eEffectOperator =
                 static_cast<GameCore::RandomEventEffectOperatorTypes::TypeHash>(
                 pkRandomEvent->GetEffectOperatorTypeHash());
-            switch (eEffectOperator) {
-            case GameCore::RandomEventEffectOperatorTypes::TypeHash::STORM: {
+            if (eEffectOperator == GameCore::RandomEventEffectOperatorTypes::TypeHash::STORM) {
                 auto& kClimateManager = GameCore::Game::Climate::Manager::Edit();
                 GameCore::StormID kStormID = kClimateManager.GetStormModel().GetFirstActiveStorm();
                 kClimateManager.GetStormModel().GetStormPlots(kStormID, aAffectedPlots);
-                break;
-            }
-            case GameCore::RandomEventEffectOperatorTypes::TypeHash::FLOODPLAIN: {
+            } else if (eEffectOperator == GameCore::RandomEventEffectOperatorTypes::TypeHash::FLOODPLAIN) {
                 auto& kRiverManager = GameCore::Map::River::Manager::Edit();
                 const auto* pRiver = kRiverManager.GetRiverInstanceForFloodplain(pkEvent->m_iCurrentPlot);
                 if (pRiver)
                     aAffectedPlots = pRiver->GetFloodplains();
-                break;
-            }
-            case GameCore::RandomEventEffectOperatorTypes::TypeHash::FEATURE: {
-                if (pkRandomEvent->GetNaturalWonderReference()) {
-                    const auto eNaturalWonder = pkEvent->m_eNaturalWonderVolcano;
-                    auto& kFeatureManager = GameCore::Map::Feature::Manager::Edit();
-                    aAffectedPlots = kFeatureManager.GetAffectedNaturalWonderPlots(eNaturalWonder);
-                }
-                break;
-            }
-            case GameCore::RandomEventEffectOperatorTypes::TypeHash::VOLCANO: {
+            } else if (eEffectOperator == GameCore::RandomEventEffectOperatorTypes::TypeHash::VOLCANO) {
                 auto& kFeatureManager = GameCore::Map::Feature::Manager::Edit();
                 const auto* pVolcano = kFeatureManager.GetVolcanoAt(pkEvent->m_iCurrentPlot);
                 if (pVolcano) {
                     if (pVolcano->IsNaturalWonder()) {
-                        aAffectedPlots = GameCore::Map::Feature::Manager::Edit().GetAffectedNaturalWonderPlots(
-                            pkEvent->m_eNaturalWonderVolcano);
+                        auto& kFeatureManager = GameCore::Map::Feature::Manager::Edit();
+                        const auto eNaturalWonder = pkEvent->m_eNaturalWonderVolcano;
+                        aAffectedPlots = kFeatureManager.GetAffectedNaturalWonderPlots(eNaturalWonder);
                     } else {
                         aAffectedPlots = static_cast<const GameCore::Map::Feature::Volcano*>(pVolcano)->GetAffectedPlots();
                     }
                 }
-                break;
-            }
-            default:
-                break;
+            } else if (eEffectOperator == GameCore::RandomEventEffectOperatorTypes::TypeHash::FEATURE &&
+                       pkRandomEvent->GetNaturalWonderReference()) {
+                auto& kFeatureManager = GameCore::Map::Feature::Manager::Edit();
+                const auto eNaturalWonder = pkEvent->m_eNaturalWonderVolcano;
+                aAffectedPlots = kFeatureManager.GetAffectedNaturalWonderPlots(eNaturalWonder);
             }
 
             for (int& plotIndex : aAffectedPlots) {

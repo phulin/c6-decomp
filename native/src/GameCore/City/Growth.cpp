@@ -874,9 +874,6 @@ void GameCore::City::Growth::ChangeAmenitiesFromCityStates(int value) { this->m_
 // Linux XP2 RVA 0x2420000
 void GameCore::City::Growth::ChangeAmenitiesFromReligion(int value) { this->m_iAmenitiesFromReligionModifier += value; }
 
-// Linux XP2 RVA 0x2a092b0
-void GameCore::City::Growth::ChangeAmenitiesFromNationalParks(int value) { this->m_iAmenitiesFromNationalParksModifier += value; }
-
 // Linux XP2 RVA 0x2428990
 void GameCore::City::Growth::ChangeAmenitiesFromImprovements(int value) { this->m_iAmenitiesFromImprovementsModifier += value; }
 

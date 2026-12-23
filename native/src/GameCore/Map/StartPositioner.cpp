@@ -1,6 +1,8 @@
 #include "GameCore/Map/Plot/Instance.inl"
+#include "GameCore/Map/Plot/TerrainAccess.inl"
 #include "GameCore/Map/StartRegion/Instance.inl"
 #include "EASTL/sort.h"
+#include <algorithm>
 #include <utility>
 #include "EASTL/algorithm.h"
 #include "GameCore/Context/Globals.hpp"
@@ -16,7 +18,7 @@
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Map/Continent/Instance.hpp"
 #include "GameCore/Map/Functions.hpp"
-#include "GameCore/Map/IInstance.hpp"
+#include "GameCore/Map/IInstance.inl"
 #include "GameCore/Map/Landmass/Container.hpp"
 #include "GameCore/Map/Landmass/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
@@ -312,29 +314,25 @@ unsigned int StartPositioner::GetTotalMapFertility() const {
 
 // Linux XP2 RVA 0x2d0e020
 int StartPositioner::GetTotalOceanStartCandidates(bool bWaterMap) const {
-    GameCore::Map::Instance& map = GameCore::Map::EditInstance();
-    int radius = ms_iAllOceanRadius;
-    if (bWaterMap) {
-        --radius;
-        if (radius <= 0) radius = 1;
-    }
+    int iReturnValue = 0;
+    Instance& kMap = EditInstance();
+    int iRange = ms_iAllOceanRadius;
+    if (bWaterMap)
+        iRange = std::max(1, iRange - 1);
 
-    eastl::vector<int> candidates;
-    int count = 0;
-    int run = 0;
-    if (map.GetPlotCount() > 0) {
-        int i = 0;
-        do {
-            const GameCore::Map::Plot::Instance* plot = map.EditPlotUnchecked(i);
-            int nextRun = 0;
-            if (plot->GetTerrainType() == TerrainTypes{16} && plot->GetFeatureType() == FeatureTypes{-1}) {
-                nextRun = run + 1;
-                if (run >= radius * 2) ++count;
-            }
-            run = nextRun;
-        } while (++i < map.GetPlotCount());
+    int iConsecutiveCandidates = 0;
+    eastl::vector<int> aCandidateIndices;
+    for (int iI = 0; iI < kMap.GetPlotCount(); ++iI) {
+        Plot::Instance* pkPlot = kMap.EditPlotUnchecked(iI);
+        if (pkPlot->GetTerrainType() == TerrainTypes{16} && pkPlot->GetFeatureType() == FeatureTypes{-1}) {
+            ++iConsecutiveCandidates;
+            if (iConsecutiveCandidates > 2 * iRange)
+                ++iReturnValue;
+        } else {
+            iConsecutiveCandidates = 0;
+        }
     }
-    return count;
+    return iReturnValue;
 }
 
 // Linux XP2 RVA 0x2d0def0
