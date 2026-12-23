@@ -386,15 +386,18 @@ void Diplomacy::Reset(const PlayerDiploInitParameters& kParams) {
         m_aCasusBelliAvailable.edit()[i].m_bProtectorateWar = false;
         m_aCasusBelliAvailable.edit()[i].m_bReconquestWar = false;
         m_aCasusBelliAvailable.edit()[i].m_bTerritorialWar = false;
+        m_aCasusBelliAvailable.edit()[i].m_bGoldenAgeWar = false;
+        m_aCasusBelliAvailable.edit()[i].m_bRetributionWar = false;
+        m_aCasusBelliAvailable.edit()[i].m_bIdeologicalWar = false;
         m_bAvailableCongressDiscussions.edit()[i].Reset(false);
     }
 
     m_iOpenBordersEndedTurn.edit().fill(-1);
     m_aYieldPerDelegation.edit().Reset(0);
     m_aYieldPerEmbassy.edit().Reset(0);
-    m_iOfferedDeal.edit().fill(0);
-    m_iWarWeariness.edit().fill(0);
-    m_iWarmongerModifier.edit().fill(0);
+    std::fill(m_iOfferedDeal.edit().begin(), m_iOfferedDeal.edit().end(), 0);
+    std::fill(m_iWarWeariness.edit().begin(), m_iWarWeariness.edit().end(), 0);
+    std::fill(m_iWarmongerModifier.edit().begin(), m_iWarmongerModifier.edit().end(), 0);
     m_iEnemyWarWearinessMultiplier = 0;
     m_iDomesticWarWearinessMultiplier = 0;
     m_iOverallWarWearinessMultiplier = 0;
@@ -3325,6 +3328,7 @@ void Diplomacy::OnCityBuilt(const City::Instance* city, bool) {
             (void)owningCityPlayer;
             return;
         }
+        return;
     }
 }
 
@@ -3365,12 +3369,11 @@ void Diplomacy::OnCityOccupied(PlayerTypes oldOwner, const City::Instance* city)
         }
     }
 
-    auto& cities = Context::Globals::GetPlayer(declarer).GetCities();
-    City::Instance* cityOwnerCity = cities.Find(city->GetID());
-    if (!cityOwnerCity) return;
-    cityOwnerCity->SetLastWarmongerPenalty(GetPlayer().GetID(), warmongerChange);
+    City::Instance* pkCity = Context::Globals::GetPlayer(declarer).GetCities().Find(city->GetID());
+    if (!pkCity) return;
+    pkCity->SetLastWarmongerPenalty(GetPlayer().GetID(), warmongerChange);
 
-    if (warmongerChange == 0 || !GetPlayer().IsMajor()) return;
+    if (!GetPlayer().IsMajor() || warmongerChange == 0) return;
     ApplyGrievancesFromPlayer(declarer, warmongerChange,
                               "LOC_DIPLO_GRIEVANCE_LOG_CITY_OCCUPIED", city->GetName(), false);
 }
@@ -3431,9 +3434,8 @@ void Diplomacy::OnCityRazed(PlayerTypes oldOwner, City::Instance* city) {
         !Context::Globals::GetPlayer(oldOwner).IsFreeCities()) {
         const int grievances =
             Context::Globals::GetParameters()->GRIEVANCES_ALL_PLAYERS_CITY_STATE_CONQUEST();
-        const int razePercent =
-            Context::Globals::GetParameters()->WARMONGER_RAZE_PENALTY_PERCENT();
-        const int warmongerChange = grievances * razePercent / 100;
+        const int warmongerChange =
+            grievances * Context::Globals::GetParameters()->WARMONGER_RAZE_PENALTY_PERCENT() / 100;
         if (warmongerChange != 0) {
             ApplyGrievancesFromPlayer(city->GetOwner(), warmongerChange,
                                       "LOC_DIPLO_GRIEVANCE_LOG_CITY_STATE_RAZED",
@@ -3468,8 +3470,8 @@ void Diplomacy::OnCityRazed(PlayerTypes oldOwner, City::Instance* city) {
         }
     }
 
-    if (warmongerChange != 0 && GetPlayer().IsMajor()) {
-        ApplyGrievancesFromPlayer(city->GetOwner(), warmongerChange,
+    if (GetPlayer().IsMajor() && warmongerChange != 0) {
+        ApplyGrievancesFromPlayer(cityOwner, warmongerChange,
                                   "LOC_DIPLO_GRIEVANCE_LOG_CITY_RAZED", city->GetName(), false);
     }
 }

@@ -265,22 +265,16 @@ void Diplomatic::InitializeLists(const GameCore::Player::Instance * player) {
         Message::Slot(this, &Diplomatic::OnDeclaredFriend));
     m_declaredFriendEndedHandle = Context::Globals::GetGame()->GetSignals().OnFriendshipEnded.Subscribe(
         Message::Slot(this, &Diplomatic::OnDeclaredFriendEnded));
-    {
-        auto allianceSlot = Message::Slot(this, &Diplomatic::OnAlliance);
-        m_allianceHandle = Context::Globals::GetGame()->GetSignals().OnAllianceDeclared.Subscribe(
-            [allianceSlot](const GameCore::Player::Instance* first, const GameCore::Player::Instance* second,
-                           GameCore::AllianceTypes alliance) {
-                allianceSlot(first, second, static_cast<uint>(alliance));
-            });
-    }
-    {
-        auto allianceEndedSlot = Message::Slot(this, &Diplomatic::OnAllianceEnded);
-        m_allianceEndedHandle = Context::Globals::GetGame()->GetSignals().OnAllianceEnded.Subscribe(
-            [allianceEndedSlot](const GameCore::Player::Instance* first, const GameCore::Player::Instance* second,
-                                GameCore::AllianceTypes alliance) {
-                allianceEndedSlot(first, second, static_cast<uint>(alliance));
-            });
-    }
+    m_allianceHandle = Context::Globals::GetGame()->GetSignals().OnAllianceDeclared.Subscribe(
+        [this](const GameCore::Player::Instance* first, const GameCore::Player::Instance* second,
+               GameCore::AllianceTypes alliance) {
+            OnAlliance(first, second, static_cast<uint>(alliance));
+        });
+    m_allianceEndedHandle = Context::Globals::GetGame()->GetSignals().OnAllianceEnded.Subscribe(
+        [this](const GameCore::Player::Instance* first, const GameCore::Player::Instance* second,
+               GameCore::AllianceTypes alliance) {
+            OnAllianceEnded(first, second, static_cast<uint>(alliance));
+        });
     m_playerRevivedSignal = Context::Globals::GetGame()->GetSignals().OnPlayerRevived.Subscribe(
         Message::Slot(this, &Diplomatic::ReinitializeStates));
     m_playerIntroducedSignal = Context::Globals::GetGame()->GetSignals().OnPlayerIntroduced.Subscribe(
