@@ -210,6 +210,12 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
                 and "GameEffects/Instance.cpp" not in includes
                 and "GameEffects/Instance.cpp" not in context):
             context.extend(["-include", "GameEffects/Instance.cpp"])
+        # The shared argument function registry lives in _GameEffects_XP2_All.cpp.
+        # GetArgumentDependencies (0x23262a0) and ProcessNumeric (0x2326530)
+        # use the address of the static vector after calling GetFunctions.
+        if (source.resolve() == ROOT / "native/src/GameEffects/ArgumentProcessor.cpp"
+                and "GameEffects/ArgumentFunction.cpp" not in includes):
+            context.extend(["-include", "GameEffects/ArgumentFunction.cpp"])
         # _GameEffects_XP2_All.cpp has the getter (0x2329280) and
         # GetDynamicModifiers (0x232eed0) in the same unit as Initialize
         # (0x232eca0). The database query does not use its receiver.
