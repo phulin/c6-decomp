@@ -35,15 +35,15 @@ void CombatVersusTypeMatches::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x23b4c90
 bool CombatVersusTypeMatches::OnInitialize(const GameEffects::RequirementParameters& parameters) {
     ArgumentProcessor args(parameters);
-    const auto eCombatVsType = static_cast<GameCore::CombatVersusTypes>(
+    auto eCombatVsType = static_cast<GameCore::CombatVersusTypes>(
         GameCore::Utilities::MakeHash(args.GetStringValue("CombatVersusType", "").c_str()));
     RequirementState state = RequirementState::NeverMet;
     auto* combatInterface = GetSubject()->QueryInterface<IProposedCombatInterface>();
     if (combatInterface) {
         const auto* combat = combatInterface->GetCombat();
-        state = combat->GetVersusType() == eCombatVsType
-            ? RequirementState::AlwaysMet
-            : RequirementState::NeverMet;
+        if (combat->GetVersusType() == eCombatVsType) {
+            state = RequirementState::AlwaysMet;
+        }
     }
     SetState(state);
     return true;

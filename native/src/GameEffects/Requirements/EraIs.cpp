@@ -34,20 +34,22 @@ const char* EraIs::GetTypeName() {
 
 // Linux XP2 RVA 0x2379710
 bool EraIs::OnInitialize(const GameEffects::RequirementParameters& parameters) {
-    const GameEffects::ArgumentProcessor args(parameters);
+    GameEffects::ArgumentProcessor args(parameters);
     m_EraChronologyIndex = args.GetDefinitionIndex(
         "EraType", GameCore::Definitions::GetEraDefinitions(), UINT32_MAX);
-    if (m_EraChronologyIndex != UINT32_MAX) {
-        const auto* era = GameCore::Definitions::GetEraDefinitions().At(
+    if (m_EraChronologyIndex != -1) {
+        const auto* const pEraInfo = GameCore::Definitions::GetEraDefinitions().At(
             static_cast<unsigned>(m_EraChronologyIndex));
-        if (era) m_EraChronologyIndex = era->GetChronologyIndex();
+        if (pEraInfo) m_EraChronologyIndex = pEraInfo->GetChronologyIndex();
     }
 
-    m_OnGameEraChangedEventHandle = parameters.GameEffects.GetSignals().OnGameEraChanged.Subscribe(
+    auto& kEvents = parameters.GameEffects.GetSignals();
+    auto gameEraChangedListener =
         // Linux XP2 RVA 0x23ff750
         [this](GameCore::EraTypes oldEra, GameCore::EraTypes era) {
             OnGameEraChanged(oldEra, era);
-        });
+        };
+    m_OnGameEraChangedEventHandle = kEvents.OnGameEraChanged.Subscribe(gameEraChangedListener);
     return true;
 }
 

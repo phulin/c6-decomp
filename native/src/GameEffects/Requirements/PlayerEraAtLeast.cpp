@@ -8,25 +8,24 @@
 #include "GameCore/Definition/DefinitionCollection.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definitions/Functions.hpp"
-#include "GameCore/Definition/Era.hpp"
+#include "GameCore/Definition/Era.inl"
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Instance.hpp"
-#include <utility>
 
 namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x237dfb0
 bool PlayerEraAtLeast::OnInitialize(const RequirementParameters& parameters) {
-    ArgumentProcessor arguments(parameters);
-    m_EraChronologyIndex = arguments.GetDefinitionIndex(
+    ArgumentProcessor args(parameters);
+    m_EraChronologyIndex = args.GetDefinitionIndex(
         "EraType", GameCore::Definitions::GetEraDefinitions(), UINT32_MAX);
     if (m_EraChronologyIndex != -1) {
-        const auto* definition = GameCore::Definitions::GetEraDefinitions().At(
+        const auto* const pEraInfo = GameCore::Definitions::GetEraDefinitions().At(
             static_cast<unsigned>(m_EraChronologyIndex));
-        if (definition) m_EraChronologyIndex = definition->GetChronologyIndex();
+        if (pEraInfo) m_EraChronologyIndex = pEraInfo->GetChronologyIndex();
     }
 
     auto listener = [this](GameCore::PlayerTypes playerID, GameCore::EraTypes oldEra,
@@ -34,8 +33,8 @@ bool PlayerEraAtLeast::OnInitialize(const RequirementParameters& parameters) {
         // Linux XP2 RVA 0x2400890
         OnPlayerChangeEra(playerID, oldEra, eraType);
     };
-    m_OnPlayerChangedEraHandle = parameters.GameEffects.GetSignals().OnPlayerChangeEra.Subscribe(
-        std::move(listener));
+    auto& e = parameters.GameEffects.GetSignals().OnPlayerChangeEra;
+    m_OnPlayerChangedEraHandle = e.Subscribe(listener);
     return true;
 }
 

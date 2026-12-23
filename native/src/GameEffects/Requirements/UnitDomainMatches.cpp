@@ -33,10 +33,10 @@ void UnitDomainMatches::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x23968e0
 bool UnitDomainMatches::OnInitialize(const GameEffects::RequirementParameters & parameters) {
-    const GameEffects::ArgumentProcessor arguments(parameters);
-    auto strUnitDomain = arguments.GetStringValue("UnitDomain", "");
+    GameEffects::ArgumentProcessor args(parameters);
+    auto strUnitDomain = args.GetStringValue("UnitDomain", "");
     auto state = GameEffects::RequirementState::NeverMet;
-    const auto * unitInterface =
+    auto * unitInterface =
         GetSubject()->QueryInterface<GameEffects::IUnitInterface>();
     if (unitInterface) {
         const auto * unit = unitInterface->GetUnit();
@@ -44,9 +44,11 @@ bool UnitDomainMatches::OnInitialize(const GameEffects::RequirementParameters & 
             const auto & unitDefinitions = GameCore::Definitions::GetUnitDefinitions();
             const auto * definition = unitDefinitions.At(static_cast<uint32_t>(unit->GetType()));
             if (definition) {
-                const auto * actualDomain = definition->GetDomain();
-                if (actualDomain && strUnitDomain == actualDomain) {
-                    state = GameEffects::RequirementState::AlwaysMet;
+                const auto * szDomain = definition->GetDomain();
+                if (szDomain) {
+                    state = strUnitDomain == szDomain
+                        ? GameEffects::RequirementState::AlwaysMet
+                        : GameEffects::RequirementState::NeverMet;
                 }
             }
         }

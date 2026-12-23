@@ -20,19 +20,21 @@ void UnitFormationClassMatches::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x2396b40
 bool UnitFormationClassMatches::OnInitialize(const GameEffects::RequirementParameters & parameters) {
-    GameEffects::ArgumentProcessor arguments(parameters);
-    auto strFormationClass = arguments.GetStringValue("UnitFormationClass", "");
+    GameEffects::ArgumentProcessor args(parameters);
+    auto strFormationClass = args.GetStringValue("UnitFormationClass", "");
     auto state = GameEffects::RequirementState::NeverMet;
-    const auto * unitInterface = GetSubject()->QueryInterface<GameEffects::IUnitInterface>();
+    auto * unitInterface = GetSubject()->QueryInterface<GameEffects::IUnitInterface>();
     if (unitInterface) {
         const auto * unit = unitInterface->GetUnit();
         if (unit) {
             const auto & unitDefinitions = GameCore::Definitions::GetUnitDefinitions();
             const auto * definition = unitDefinitions.At(static_cast<uint32_t>(unit->GetType()));
             if (definition) {
-                const auto * actual = definition->GetFormationClass();
-                if (actual && strFormationClass == actual) {
-                    state = GameEffects::RequirementState::AlwaysMet;
+                const auto * szFormationClass = definition->GetFormationClass();
+                if (szFormationClass) {
+                    state = strFormationClass == szFormationClass
+                        ? GameEffects::RequirementState::AlwaysMet
+                        : GameEffects::RequirementState::NeverMet;
                 }
             }
         }
