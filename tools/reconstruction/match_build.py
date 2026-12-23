@@ -168,6 +168,7 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
                                  # Culture, economic, quest, history and park
                                  # initialization also construct the archive ID
                                  # before entering their first cleanup range.
+                                 ROOT / "native/src/GameCore/Congress/Manager.cpp",
                                  ROOT / "native/src/GameCore/Game/Culture.cpp",
                                  ROOT / "native/src/GameCore/Game/Economic/Manager.cpp",
                                  ROOT / "native/src/GameCore/Quests/Manager.cpp",
@@ -185,6 +186,12 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
                                  ROOT / "native/src/GameCore/ObjectPairing/Manager.cpp")
                 and "GameCore/Player/ComponentID.cpp" not in includes):
             context.extend(["-include", "GameCore/Player/ComponentID.cpp"])
+        # PlayerAllowances::Set (0x29652d0) belongs to the capabilities
+        # unit. Its call at 0x29655fb has no cleanup edge.
+        allowances = "GameCore/Game/Capabilities/PlayerAllowances.cpp"
+        if (source.resolve() == ROOT / "native/src/GameCore/Game/Capabilities/Manager.cpp"
+                and allowances not in includes):
+            context.extend(["-include", allowances])
         # The default DroughtID at 0x296a120 also sees its default
         # base constructor. Neither needs an unwind edge.
         drought = "GameCore/DroughtID.cpp"
