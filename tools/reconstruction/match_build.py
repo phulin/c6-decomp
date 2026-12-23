@@ -180,6 +180,7 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
                                  ROOT / "native/src/GameCore/Game/SecretSocietyManager.cpp",
                                  ROOT / "native/src/GameCore/Game/Techs.cpp",
                                  ROOT / "native/src/GameCore/Trade/Manager.cpp",
+                                 ROOT / "native/src/GameCore/Trade/Graph.cpp",
                                  ROOT / "native/src/GameCore/Messages/CityOperation.cpp",
                                  ROOT / "native/src/GameCore/Map/Instance.cpp",
                                  ROOT / "native/src/GameCore/Messages/CityCommand.cpp",
@@ -294,6 +295,14 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
                                  ROOT / "native/src/GameEffects/Effects/AddMountainPortal.cpp")
                 and "GameCore/PlotCoord.cpp" not in includes):
             context.extend(["-include", "GameCore/PlotCoord.cpp"])
+        # Trade clears coordinates at city destruction (0x2c0c2d0),
+        # but its other route updates do not see the fixed-point
+        # operations used in the coordinate template instantiations.
+        invalid = "GameCore/PlotCoordInvalid.cpp"
+        if (("GameCore/PlotCoord.cpp" in context or "GameCore/PlotCoord.cpp" in includes
+             or source.resolve() == ROOT / "native/src/GameCore/Trade/Manager.cpp")
+                and invalid not in includes and source.name != "PlotCoordInvalid.cpp"):
+            context.extend(["-include", invalid])
         # XP2 compiles this requirement as its own DWARF unit at 0x2641540.
         # Keep its callees opaque: visible GetSignals drops `this`, while the
         # ArgumentProcessor unit shifts its callback closure ordinals.
