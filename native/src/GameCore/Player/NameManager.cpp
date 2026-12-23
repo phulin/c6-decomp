@@ -144,7 +144,7 @@ int NameManager::GetIndexFromCitizenName(const char * szName) const {
     const auto type = config->GetPlayerConfiguration(uint(m_pPlayer->GetID())).GetCivilizationTypeID();
     const auto& names = definitions.Find(uint(type))->GetCitizenNameCollection();
     for (int i = 0; i < int(names.GetCount()); ++i)
-        if (std::strcmp(names.At(i)->GetCitizenName(), szName) == 0) return i;
+        if (std::strcmp(szName, names.At(i)->GetCitizenName()) == 0) return i;
     return -1;
 }
 
