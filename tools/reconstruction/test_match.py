@@ -1165,6 +1165,34 @@ class MatcherTest(unittest.TestCase):
         del self.image.closures
         self.assertIsNone(resolve())
 
+    def test_closure_wrapper_checks_cleanup_after_return(self):
+        name = "_ZNSt3__128__invoke_void_return_wrapperIvE6__callIJRZ4InitE3$_1EE"
+        wrapper = Symbol(name, 2, 3, 0, 16)
+        body = Symbol("_ZZ4InitvENK3$_1clEv", 2, 4, 0, 1)
+        peer = wrapper._replace(name=name.replace("3$_1", "4$_42"), value=0x3000)
+        op = body._replace(name=body.name.replace("3$_1", "4$_42"), value=0x3100)
+        self.image.functions = {op.name: [op]}
+        self.image.vtables = {}
+        self.obj.functions = {body.name: [body]}
+        self.obj.literal = lambda s: None
+        unwind = self.external._replace(name="_Unwind_Resume")
+        self.image.plt[unwind.name] = 0x1200
+        self.obj.relocations = {3: [Relocation(1, PC32, body, -4),
+                                    Relocation(7, PLT32, self.external, -4),
+                                    Relocation(12, PLT32, unwind, -4)], 4: []}
+        call = b"\xe8" + bytes(4)
+        self.obj.code = {wrapper: call + b"\xc3" + call * 2, body: b"\xc3"}.__getitem__
+
+        def resolve(destroy=0x1000, resume=0x1200):
+            code = struct.pack("<BiBBiBi", 0xe8, 0x3100 - 0x3005, 0xc3, 0xe8,
+                               destroy - 0x300b, 0xe8, resume - 0x3010)
+            self.image.code = {peer: code, op: b"\xc3"}.__getitem__
+            return closure_callback(self.image, self.obj, peer, wrapper, {}, 0)
+
+        self.assertEqual(resolve()["address"], "0x3100")
+        self.assertIsNone(resolve(destroy=0x1001))
+        self.assertIsNone(resolve(resume=0x1201))
+
     def test_closure_vtable_follows_the_slot_to_the_real_callback(self):
         table = Symbol("_ZTVNSt3__110__function6__funcI3$_0EE", 1, 3, 0, 88)
         call = Symbol("_ZNSt3__110__function6__funcI3$_0EclEv", 2, 4, 0, 6)

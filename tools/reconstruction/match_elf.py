@@ -453,7 +453,12 @@ def closure_callback(image, obj, peer, func, aliases, depth):
             continue
         # Reference returns can prevent tail calls in both libc++ wrappers.
         # Verify the whole chain, including moves of by-value arguments.
-        if depth < 7 and len(actual) == len(expected) and actual.endswith(b"\xc3"):
+        # The by-value std::function at 0x2189390 has a cleanup landing
+        # pad after the return. Verify the destructor and unwind calls too.
+        cleanup = (actual.endswith(b"\xe8\0\0\0\0") and any(
+            r.offset == func.value + len(actual) - 4 and r.kind == PLT32
+            and r.addend == -4 and r.symbol.name == "_Unwind_Resume" for r in rels))
+        if depth < 7 and len(actual) == len(expected) and (actual.endswith(b"\xc3") or cleanup):
             result = compare(image, peer, obj, func, aliases, depth + 1)
             if result.status != "relocated":
                 return None
