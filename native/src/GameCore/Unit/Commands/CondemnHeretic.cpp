@@ -69,12 +69,12 @@ bool CondemnHeretic::CanStart(const GameCore::Unit::Instance* pkUnit,
         if (unitID.GetOwner() != pkUnit->GetOwner()) hasForeignUnit = true;
     }
     if (!hasForeignUnit) return false;
-    if (bIsExclusionTest) return false;
+    if (bIsExclusionTest) return true;
 
     plot->IsWater();
     int foreignReligionAtWar = 0;
-    bool sameReligionAtWar = false;
     bool requiresWar = false;
+    bool sameReligionAtWar = false;
     for (const auto& unitID : units) {
         const auto& otherPlayer = GameCore::Context::Globals::GetPlayer(unitID.GetOwner());
         auto* const otherUnit = otherPlayer.GetUnits().Find(unitID.GetID());

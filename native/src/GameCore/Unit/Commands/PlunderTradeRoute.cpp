@@ -66,13 +66,13 @@ bool PlunderTradeRoute::CanStart(const GameCore::Unit::Instance* pkUnit,
         }
         if (!hasForeignUnit) return false;
     }
-    if (bIsExclusionTest) return false;
+    if (bIsExclusionTest) return true;
 
     const auto domain = plot->IsWater() ? GameCore::DomainTypes::DOMAIN_SEA
                                        : GameCore::DomainTypes::DOMAIN_LAND;
     int notImmuneAtWar = 0;
-    bool blockedByImmunity = false;
     bool requiresWar = false;
+    bool blockedByImmunity = false;
     for (const auto& unitID : units) {
         const auto& otherPlayer = GameCore::Context::Globals::GetPlayer(unitID.GetOwner());
         auto* const otherUnit = otherPlayer.GetUnits().Find(unitID.GetID());
@@ -90,8 +90,8 @@ bool PlunderTradeRoute::CanStart(const GameCore::Unit::Instance* pkUnit,
         if (otherUnit->GetTrade().IsImmuneToPlunder(domain)) blockedByImmunity = true;
     }
 
-    if (notImmuneAtWar > 0) return false;
-    if (!pkResults) return true;
+    if (notImmuneAtWar > 0) return true;
+    if (!pkResults) return false;
     if (requiresWar) {
         const auto text = Localization::Lookup(
             "LOC_UNITCOMMAND_PLUNDER_TRADE_ROUTE_REQUIRES_WAR_DECLARATION");
@@ -102,7 +102,7 @@ bool PlunderTradeRoute::CanStart(const GameCore::Unit::Instance* pkUnit,
             "LOC_UNITCOMMAND_PLUNDER_TRADE_ROUTE_BLOCKED_BY_IMMUNITY");
         GameCore::Reporting::AddString(*pkResults, 0x87150719u, text);
     }
-    return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2d8e780

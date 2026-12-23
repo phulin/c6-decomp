@@ -2,7 +2,7 @@
 #include "Serialization/FieldStreams.inl"
 #include "GameCore/Unit/Commands/ExecuteScript.hpp"
 #include "GameCore/Unit/Commands/Command.hpp"
-#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/FormationAccess.inl"
 #include "GameCore/Unit/Commands/Types/TypeHash.hpp"
 #include "GameCore/Unit/Commands/Manager.hpp"
 #include "Platform/Memory.hpp"
@@ -39,7 +39,8 @@ ExecuteScript::ExecuteScript() {
 
 // Linux XP2 RVA 0x2d80830
 bool ExecuteScript::CanStart(const GameCore::Unit::Instance* pkUnit, const Command& kRequest, bool bIsExclusionTest, ResultsType* pkResults) {
-    return pkUnit ? pkUnit->GetFormation() != nullptr : false;
+    if (pkUnit == nullptr || pkUnit->GetFormation() == nullptr) return false;
+    return true;
 }
 
 // Linux XP2 RVA 0x2d80850
@@ -48,25 +49,28 @@ void ExecuteScript::Start(GameCore::Unit::Instance* pkUnit, const Command& kComm
 
     String::BasicU8 functionName(
         static_cast<const ClassParameters*>(kCommand.pkParameters.get())->sFunctionName);
-    if (functionName.IsEmpty()) return;
+    if (!functionName.IsEmpty()) {
+        auto* scriptSystem = GameCore::Context::Globals::GetScriptSystem();
+        auto* args = scriptSystem->CreateArgs();
+        args->Push(static_cast<int>(pkUnit->GetOwner()));
+        args->Push(static_cast<int>(pkUnit->GetID()));
+        args->Push(static_cast<const ClassParameters*>(kCommand.pkParameters.get())->kParameters);
 
-    auto* scriptSystem = GameCore::Context::Globals::GetScriptSystem();
-    auto* args = scriptSystem->CreateArgs();
-    args->Push(static_cast<int>(pkUnit->GetOwner()));
-    args->Push(static_cast<int>(pkUnit->GetID()));
-    args->Push(static_cast<const ClassParameters*>(kCommand.pkParameters.get())->kParameters);
-
-    bool result = false;
-    if (GameCore::Lua::Utility::CallHook(scriptSystem, functionName.c_str(), args, result)) {
-        int data = 0;
-        const auto& parameters = static_cast<const ClassParameters*>(kCommand.pkParameters.get())->kParameters;
-        if (const auto* variant = parameters.FindVariant(0x4e0f1ae7u))
-            data = GameCore::Utilities::GetNumberOrHash(variant);
-        GameCore::Reporting::Event::Send(
-            GameCore::Reporting::Event::Type(0xfc7db95eu, GetHash()),
-            pkUnit->GetComponentID(), result, data);
+        bool result = false;
+        if (GameCore::Lua::Utility::CallHook(scriptSystem, functionName.c_str(), args, result)) {
+            uint commandSubType = 0;
+            const uint keyNameCommandSubType = 0x4e0f1ae7u;
+            const auto& parameters = static_cast<const ClassParameters*>(kCommand.pkParameters.get())->kParameters;
+            const auto* variant = parameters.FindVariant(keyNameCommandSubType);
+            if (variant) {
+                commandSubType = GameCore::Utilities::GetNumberOrHash(variant);
+            }
+            GameCore::Reporting::Event::Send(
+                GameCore::Reporting::Event::Type(0xfc7db95eu, GetHash()),
+                pkUnit->GetComponentID(), result, commandSubType);
+        }
+        scriptSystem->DestroyArgs(args);
     }
-    scriptSystem->DestroyArgs(args);
 }
 
 // Linux XP2 RVA 0x2d80a40
