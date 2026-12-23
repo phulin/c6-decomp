@@ -1,11 +1,15 @@
 #include "FixedPointT.inl"
 #include "GameEffects/Effects/DiplomacyAgendaPatronArts.hpp"
 #include "FixedPointT.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+
+#include <algorithm>
 
 namespace GameEffects::Effects {
 
@@ -14,6 +18,36 @@ const char * DiplomacyAgendaPatronArts::GetTypeName() { return "EFFECT_DIPLOMACY
 
 // Linux XP2 RVA 0x23db900
 void DiplomacyAgendaPatronArts::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23dbaa0
+bool DiplomacyAgendaPatronArts::Apply(const GameEffects::PlayerReference & object, int modifierId) {
+    int diploAdjustment = 0;
+    if (object->IsMajor()) {
+        const int mainPlayerGreatWorks = GetOwner()->GetStats().GetNumGreatWorks();
+        const int otherPlayerGreatWorks = object->GetStats().GetNumGreatWorks();
+        int numActivePlayers = 1;
+        int ranking = 1;
+        for (const GameCore::Player::Instance * pkPlayer :
+             GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
+            if (pkPlayer->GetID() != object->GetID() && pkPlayer->IsMajor()) {
+                ++numActivePlayers;
+                ranking += pkPlayer->GetStats().GetNumGreatWorks() > otherPlayerGreatWorks;
+            }
+        }
+        if (numActivePlayers > 1) {
+            if (otherPlayerGreatWorks > 0 &&
+                ranking <= std::max(1, static_cast<int>((1.0f - m_TopPercentage) * numActivePlayers))) {
+                diploAdjustment = m_TopRankingDiploMod;
+            } else if (mainPlayerGreatWorks > 0 &&
+                       ranking >= (1.0f - m_BottomPercentage) * numActivePlayers) {
+                diploAdjustment = m_BottomRankingDiploMod;
+            }
+        }
+    }
+    SetModifierValue(diploAdjustment);
+    DiplomacySimpleEffect::Apply(object, modifierId);
+    return true;
+}
 
 // Linux XP2 RVA 0x23dbc60
 bool DiplomacyAgendaPatronArts::Remove(const GameEffects::PlayerReference &, int) { return true; }
