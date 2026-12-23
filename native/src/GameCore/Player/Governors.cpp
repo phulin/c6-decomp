@@ -1,4 +1,5 @@
 #include "Types/Vector.inl"
+#include "String/BasicT.inl"
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.inl"
 #include "GameCore/Definitions/Functions.hpp"
@@ -268,6 +269,8 @@ void Governors::ChangeNeutralizedIndefinitely(int delta) {
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/Governor.hpp"
+#include "GameCore/Definition/GovernorPromotionReference.hpp"
+#include "GameCore/Definition/GovernorReference.hpp"
 #include "GameCore/Definition/GovernorCannotAssign.hpp"
 #include "GameCore/Definition/GovernorPromotionCondition.hpp"
 #include "GameCore/Definition/GovernorReplace.hpp"
@@ -383,19 +386,22 @@ GameCore::Governor::Instance * Governors::EditGovernor(int id) {
 
 // Linux XP2 RVA 0x2b0a180
 const bool Governors::CanAppoint() const {
-    if (GetGovernorPointsSpent() >= m_iGovernorPoints.get()) return false;
-
-    const int iMaxGovernorAppointments = Context::Globals::GetParameters()->MAX_GOVERNOR_APPOINTMENTS();
-    const GameCore::Definition::GovernorCollection & kGovernors = Definitions::GetGovernorDefinitions();
-    int iNumAppointedGovernors = 0;
-    bool bUnappointedGovernor = false;
-    for (auto it = kGovernors.begin(); it != kGovernors.end(); ++it) {
-        const GameCore::GovernorTypes eGovernor = static_cast<GameCore::GovernorTypes>((*it)->GetCollectionIndex());
-        const bool bHasGovernor = HasGovernor(eGovernor);
-        if (!bHasGovernor) bUnappointedGovernor = true;
-        iNumAppointedGovernors += bHasGovernor;
+    if (GetGovernorPointsSpent() < m_iGovernorPoints.get()) {
+        int iMaxGovernorAppointments = Context::Globals::GetParameters()->MAX_GOVERNOR_APPOINTMENTS();
+        const GameCore::Definition::GovernorCollection & kGovernors = Definitions::GetGovernorDefinitions();
+        bool bUnappointedGovernor = false;
+        int iNumAppointedGovernors = 0;
+        for (auto it = kGovernors.begin(); it != kGovernors.end(); ++it) {
+            GameCore::GovernorTypes eGovernor = static_cast<GameCore::GovernorTypes>((*it)->GetCollectionIndex());
+            const bool bHasGovernor = HasGovernor(eGovernor);
+            iNumAppointedGovernors += bHasGovernor;
+            if (!bHasGovernor) bUnappointedGovernor = true;
+        }
+        if (bUnappointedGovernor) {
+            if (iNumAppointedGovernors <= iMaxGovernorAppointments) return true;
+        }
     }
-    return bUnappointedGovernor && iNumAppointedGovernors <= iMaxGovernorAppointments;
+    return false;
 }
 
 // Linux XP2 RVA 0x2b0a240
@@ -505,12 +511,12 @@ GameCore::SecretSocietyTypes Governors::GetSecretSociety() const {
 // Linux XP2 RVA 0x2b0a840
 bool Governors::AppointGovernor(GameCore::GovernorTypes eGovernor) {
     if (!CanAppointGovernor(eGovernor)) return false;
-    const GameCore::Definition::Governor * const pDefinition =
+    const GameCore::Definition::GovernorReference pDefinition =
         Definitions::GetGovernorDefinitions().Find(static_cast<uint>(eGovernor));
     if (!pDefinition) return false;
 
     GameCore::Governor::Instance * pkGovernor = nullptr;
-    const int id = m_aPlayerGovernors.Add(&pkGovernor);
+    GameCore::IDType id = m_aPlayerGovernors.Add(&pkGovernor);
     pkGovernor->SetID(id);
     pkGovernor->SetOwner(m_pPlayer->GetID());
     pkGovernor->SetType(eGovernor);
@@ -608,19 +614,19 @@ const bool Governors::CanEarnPromotion(const GameCore::Governor::Instance * pkGo
     if (!pkGovernor || ePromotion == GameCore::GovernorPromotionTypes(-1)) return false;
     if (GetGovernorPointsSpent() >= m_iGovernorPoints.get()) return false;
 
-    const GameCore::Definition::GovernorPromotion * const pPromotionInfo =
+    const GameCore::Definition::GovernorPromotionReference pPromotionInfo =
         Definitions::GetGovernorPromotionDefinitions().At(static_cast<uint>(ePromotion));
     if (!pPromotionInfo || pkGovernor->HasPromotion(ePromotion)) return false;
-    const GameCore::Definition::Governor * const governorDefinition =
+    const GameCore::Definition::GovernorReference governorDefinition =
         Definitions::GetGovernorDefinitions().At(static_cast<uint>(pkGovernor->GetType()));
-    const GameCore::Definition::GovernorPromotion * const promotionDefinition =
+    const GameCore::Definition::GovernorPromotionReference promotionDefinition =
         Definitions::GetGovernorPromotionDefinitions().At(static_cast<uint>(ePromotion));
     if (!promotionDefinition) return false;
-    const auto & governorCollection = promotionDefinition->GetGovernorCollection();
-    auto governorIt = governorCollection.begin();
-    for (; governorIt != governorCollection.end(); ++governorIt)
+    auto governorIt = promotionDefinition->GetGovernorCollection().begin();
+    const auto governorEnd = promotionDefinition->GetGovernorCollection().end();
+    for (; governorIt != governorEnd; ++governorIt)
         if (*governorIt == governorDefinition) break;
-    if (governorIt == governorCollection.end()) return false;
+    if (governorIt == promotionDefinition->GetGovernorCollection().end()) return false;
 
     const GameCore::Definition::GovernorPromotionReferenceCollection & prereqPromotionCollection =
         promotionDefinition->GetPrereqGovernorPromotions();
@@ -748,7 +754,7 @@ void Governors::AssignGovernor(GameCore::Governor::Instance * pkGovernor, GameCo
         UnassignGovernor(pkGovernor, true, false);
     }
 
-    const GameCore::Player::CityID pCityID = pkCity->GetComponentID();
+    GameCore::Player::CityID pCityID = pkCity->GetComponentID();
     pkGovernor->SetAssignedCityID(pCityID);
     pkGovernor->SetEstablished(false);
     if (pkGovernor->GetTurnsOnSite(pCityID) >=
@@ -851,7 +857,7 @@ void Governors::RemoveGovernorFromCity(const GameCore::City::Instance * pkCity) 
 // Linux XP2 RVA 0x2b0c8b0
 const GameCore::City::Instance * Governors::GetAssignedCity(const GameCore::Governor::Instance * pkGovernor) const {
     if (!pkGovernor) return nullptr;
-    const GameCore::Player::CityID cityID = pkGovernor->GetAssignedCityID();
+    GameCore::Player::CityID cityID = pkGovernor->GetAssignedCityID();
     const GameCore::City::Instance * pkCity = GameCore::City::CManager::GetCity(cityID);
     if (pkCity) return pkCity;
     return nullptr;
@@ -860,7 +866,7 @@ const GameCore::City::Instance * Governors::GetAssignedCity(const GameCore::Gove
 // Linux XP2 RVA 0x2b0c8e0
 GameCore::City::Instance * Governors::EditAssignedCity(GameCore::Governor::Instance * pkGovernor) {
     if (!pkGovernor) return nullptr;
-    const GameCore::Player::CityID cityID = pkGovernor->GetAssignedCityID();
+    GameCore::Player::CityID cityID = pkGovernor->GetAssignedCityID();
     GameCore::City::Instance * pkCity = GameCore::City::CManager::EditCity(cityID);
     if (pkCity) return pkCity;
     return nullptr;
