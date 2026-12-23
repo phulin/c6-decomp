@@ -68,8 +68,9 @@ void OperationAttackCityNode::Execute(NodeData & data, BehaviorTree & currentTre
     if (player.IsHuman()) return;
 
     GameCore::Interfaces::ILogFile1 * log = Context::Globals::GetLogging()->GetLogFile(0x52137a3fu);
+    using UnitList = ::Types::Vector<const GameCore::Unit::Instance *, ::Types::LinearAlloc::Default<1, 0>>;
     for (const auto & team : *op) {
-        ::Types::Vector<const GameCore::Unit::Instance *, ::Types::LinearAlloc::Default<1, 0>> teamUnits;
+        UnitList teamUnits;
         teamUnits.reserve(team.size());
         for (const unsigned int & unitId : team) {
             GameCore::Unit::Instance * const & unit = player.GetUnits().Find(unitId);
@@ -77,9 +78,8 @@ void OperationAttackCityNode::Execute(NodeData & data, BehaviorTree & currentTre
         }
 
         const GameCore::PlotCoord & targetLocation = op->GetTargetPoint();
-        const auto & allTargets = player.GetTargets().GetTargetList();
         const int CITY_RANGE = 3;
-        GameCore::AI::TargetList targetList = allTargets.Filter([map, targetLocation, CITY_RANGE](const GameCore::AI::AiTarget & target) {
+        GameCore::AI::TargetList targetList = player.GetTargets().GetTargetList().Filter([map, targetLocation, CITY_RANGE](const GameCore::AI::AiTarget & target) {
             return target.TargetType == GameCore::AI::TARGET_ENEMY_COMBAT_DISTRICT
                 && map->GetPlotDistance(target.Location, targetLocation) <= CITY_RANGE;
         });
@@ -90,8 +90,7 @@ void OperationAttackCityNode::Execute(NodeData & data, BehaviorTree & currentTre
         const int gameTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
         for (const GameCore::AI::CombatOrders & order : orders) {
             if (!log) continue;
-            const int moveIndex = order.MoveIndex;
-            if (moveIndex < 0) continue;
+            if (order.MoveIndex < 0) continue;
             GameCore::Unit::Instance * const unit = player.GetUnits().Find(order.SourceUnit.GetID());
             log->Message("%d, %d, %s, Operation City Attack, %s, %d:%d, Move %d:%d, Attack %d:%d",
                 gameTurn, player.GetID(), op->GetOpDef().OpName.c_str(), unit->GetDefinition()->GetUnitType(),

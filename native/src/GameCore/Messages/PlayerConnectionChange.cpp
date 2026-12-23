@@ -14,6 +14,7 @@
 #include "GameCore/Reporting/ConfigurationEvent/Type.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.inl"
+#include "GameCore/Reporting/Notification/Functions.hpp"
 #include "GameCore/Reporting/Notification/Type.inl"
 #include "GameCore/SlotStatus.hpp"
 #include "Localization/Functions.hpp"
@@ -41,13 +42,6 @@
 
 namespace GameCore::Configuration::Player {
 extern Data::VariantKey Key_SlotStatus;
-}
-
-namespace GameCore::Reporting::Notification {
-GameCore::Player::ComponentID Send(
-    GameCore::PlayerTypes player, Type type,
-    const GameCore::Player::ComponentID& target, Localization::String& message,
-    Localization::String& summary);
 }
 
 // Linux XP2 RVA 0x2d26c00
@@ -80,10 +74,9 @@ void PlayerConnectionChange::Execute() const {
         return;
     }
 
-    GameCore::Context::Instance* context =
-        GameCore::Context::Globals::GetContext();
     GameCore::Configuration::Player::Instance& playerConfiguration =
-        context->EditConfiguration().EditPlayerConfiguration(
+        GameCore::Context::Globals::GetContext()
+            ->EditConfiguration().EditPlayerConfiguration(
             static_cast<unsigned int>(m_ePlayer));
 
     if (m_bConnecting) {
