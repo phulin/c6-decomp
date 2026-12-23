@@ -453,9 +453,11 @@ def _render(record, records, problems, parents, anonymous):
         "GameCore::AI::CityKnowledge": [("CivKnowledge", "0x20014c0, 0x20014d4, 0x2000c46")],
         "GameCore::AI::BarbarianKnowledge": [("CivKnowledge", "0x2000920")],
         "GameCore::AI::Control::UnitRequestContract": [("Factory", "0x201ca67")],
+        "GameCore::AI::Control::Factory": [("Manager", "0x201d1de")],
         "GameCore::AI::Control::Contract": [
             ("Handle", "0x2018310, 0x2018430"),
-            ("Factory", "0x201cb53, 0x201cb75")],
+            ("Factory", "0x201cb53, 0x201cb75"),
+            ("Manager", "0x201d048")],
         "GameCore::AI::CityBuild": [
             ("GameCore::City::Instance", "0x2898780"),
             ("CityManager", "0x1fcfaed, 0x1fcfa60"),
