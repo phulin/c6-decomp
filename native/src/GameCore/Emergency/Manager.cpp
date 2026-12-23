@@ -257,7 +257,7 @@ void Manager::DoTurn() {
         }
 
         if (kEmergency.iStartingTurn + 1 == currentTurn && !kEmergency.bComplete) {
-            if (kEmergency.GetNumMembers()) {
+            if (kEmergency.m_Members.size()) {
                 const FailureTypes eFailureReason = ConfirmEmergency(&kEmergency, false);
                 if (eFailureReason == NO_FAILURE) {
                     ApplyEmergency(&kEmergency);
@@ -268,11 +268,8 @@ void Manager::DoTurn() {
                 }
 
                 Data::TypedVariantVectorMap kDummyValues;
-                Localization::String kMessage;
-                {
-                    Localization::String kLookupResult = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_AVERTED_MESSAGE");
-                    kMessage = kLookupResult;
-                }
+                Localization::String kMessage =
+                    Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_AVERTED_MESSAGE");
                 Localization::String kSummary;
                 switch (eFailureReason) {
                 case CITY_ORIGINAL_OWNER:
@@ -280,38 +277,48 @@ void Manager::DoTurn() {
                         Localization::String kLookupResult = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_AVERTED_CITY_RETURNED_ORIGINAL");
                         kSummary = kLookupResult;
                     }
+                    kSummary << pEmergencyDef->GetName();
+                    kSummary << Context::Globals::GetPlayer(kEmergency.eTarget).GetName();
+                    kSummary << kEmergency.GetStringData(0).c_str();
                     break;
                 case CITY_PREVIOUS_OWNER:
                     {
                         Localization::String kLookupResult = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_AVERTED_CITY_RETURNED_PREVIOUS");
                         kSummary = kLookupResult;
                     }
+                    kSummary << pEmergencyDef->GetName();
+                    kSummary << Context::Globals::GetPlayer(kEmergency.eTarget).GetName();
+                    kSummary << kEmergency.GetStringData(0).c_str();
                     break;
                 case CITY_GIFTED:
                     {
                         Localization::String kLookupResult = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_AVERTED_CITY_GIFTED");
                         kSummary = kLookupResult;
                     }
+                    kSummary << pEmergencyDef->GetName();
+                    kSummary << Context::Globals::GetPlayer(kEmergency.eTarget).GetName();
+                    kSummary << kEmergency.GetStringData(0).c_str();
                     break;
                 case CITY_DESTROYED:
                     {
                         Localization::String kLookupResult = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_AVERTED_CITY_DESTROYED");
                         kSummary = kLookupResult;
                     }
+                    kSummary << pEmergencyDef->GetName();
+                    kSummary << Context::Globals::GetPlayer(kEmergency.eTarget).GetName();
+                    kSummary << kEmergency.GetStringData(0).c_str();
                     break;
                 case TARGET_DEFEATED:
                     {
                         Localization::String kLookupResult = Localization::Lookup("LOC_NOTIFICATION_EMERGENCY_AVERTED_TARGET_DEFEATED");
                         kSummary = kLookupResult;
                     }
+                    kSummary << pEmergencyDef->GetName();
+                    kSummary << Context::Globals::GetPlayer(kEmergency.eTarget).GetName();
                     break;
                 default:
                     break;
                 }
-                kSummary << pEmergencyDef->GetName();
-                kSummary << Context::Globals::GetPlayer(kEmergency.eTarget).GetName();
-                if (eFailureReason != TARGET_DEFEATED)
-                    kSummary << kEmergency.GetStringData(0).c_str();
 
                 for (const PlayerTypes playerId : kEmergency.m_Members) {
                     const auto * pkPlayer = Player::Manager::GetInstance().GetValidPlayer(playerId);
@@ -372,12 +379,16 @@ void Manager::DoTurn() {
 
         uint i = 0;
         auto pCityPlot = kEmergency.GetData(Instance::CITY_ID);
-        for (; pCityPlot != kEmergency.GetDataEnd(); ++pCityPlot, ++i) {
-            const auto * pTargetCity = City::CManager::GetCityAt(*pCityPlot);
-            if (!pTargetCity || (pTargetCity->GetOwner() != kEmergency.eTarget &&
-                    pEmergencyDef->GetGoalTriggerHash() != 0x7088855a &&
-                    pEmergencyDef->GetGoalTriggerHash() != 0xda9861cd))
-                kEmergency.m_Success[i] = true;
+        if (pCityPlot != kEmergency.GetDataEnd()) {
+            do {
+                const auto * pTargetCity = City::CManager::GetCityAt(*pCityPlot);
+                if (!pTargetCity || (pTargetCity->GetOwner() != kEmergency.GetTarget() &&
+                        pEmergencyDef->GetGoalTriggerHash() != 0x7088855a &&
+                        pEmergencyDef->GetGoalTriggerHash() != 0xda9861cd))
+                    kEmergency.m_Success[i] = true;
+                ++pCityPlot;
+                ++i;
+            } while (pCityPlot != kEmergency.GetDataEnd());
         }
 
         if (kEmergency.IsGoalCompleted()) {

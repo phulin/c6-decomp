@@ -858,13 +858,22 @@ void Manager::OnPlayerTurnStarted(PlayerTypes pP) {
             TargetVector<DiscussionTypes> outputVec;
             TargetVector<PlayerTypes> targetsVec;
             TargetVector<ProposalRestrictionReasons> alreadySuggested;
-            if (GetDiscussionsToDecideOn(outputVec, targetsVec, alreadySuggested, pP)) {
+            bool bAnythingToPropose = GetDiscussionsToDecideOn(outputVec, targetsVec, alreadySuggested, pP);
+            if (bAnythingToPropose) {
+                Reporting::Event::Send(Reporting::Event::Type(0x54e4377b), static_cast<int>(pP));
+                Reporting::Notification::Send(pP, Reporting::Notification::Type(0xe3fdab07));
+            }
+        } else {
+            TargetVector<DiscussionTypes> outputVec;
+            TargetVector<PlayerTypes> targetsVec;
+            TargetVector<ProposalRestrictionReasons> alreadySuggested;
+            bool bAnythingToPropose = GetDiscussionsToDecideOn(outputVec, targetsVec, alreadySuggested, pP);
+            if (bAnythingToPropose) {
                 for (uint i = 0; i < alreadySuggested.size(); ++i) {
                     if (static_cast<int>(alreadySuggested[i]) != -1) continue;
                     const auto* pEmergency = DiscussionToEmergency(outputVec[i], targetsVec[i]);
-                    const int startingTurn = pEmergency->GetStartingTurn();
-                    const int now = Game::GetInstance().GetCurrentGameTurn();
-                    if (startingTurn + 1 == now || startingTurn == now) {
+                    if (pEmergency->GetStartingTurn() + 1 == Game::GetInstance().GetCurrentGameTurn() ||
+                        pEmergency->GetStartingTurn() == Game::GetInstance().GetCurrentGameTurn()) {
                         Reporting::Event::Send(Reporting::Event::Type(0x54e4377b), static_cast<int>(pP));
                         Reporting::Notification::Send(pP, Reporting::Notification::Type(0x363b8805));
                     }
@@ -875,7 +884,8 @@ void Manager::OnPlayerTurnStarted(PlayerTypes pP) {
         TargetVector<DiscussionTypes> outputVec;
         TargetVector<PlayerTypes> targetsVec;
         TargetVector<ProposalRestrictionReasons> alreadySuggested;
-        if (GetDiscussionsToDecideOn(outputVec, targetsVec, alreadySuggested, pP)) {
+        bool bAnythingToPropose = GetDiscussionsToDecideOn(outputVec, targetsVec, alreadySuggested, pP);
+        if (bAnythingToPropose) {
             Reporting::Event::Send(Reporting::Event::Type(0xfdc05d8b), static_cast<int>(pP));
             Reporting::Notification::Send(pP, Reporting::Notification::Type(0x35600c64));
         } else {
@@ -1186,7 +1196,7 @@ void Manager::OnNewPhaseStarted(int iPreviousPhase) {
             bool duplicated = false;
             for (auto item : m_Discussions.get()) {
                 if (item.GetTarget() == nDiscussion.GetTarget() &&
-                    item.GetDiscussionType() == nDiscussion.GetDiscussionType()) {
+                    item.eDiscussionPoint == nDiscussion.eDiscussionPoint) {
                     duplicated = true;
                     break;
                 }
