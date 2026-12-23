@@ -119,63 +119,80 @@ bool ReBase::CanStart(const GameCore::Unit::Instance * pkUnit, const Operation &
     auto & pairing = GameCore::ObjectPairing::Manager::GetInstance();
 
     if (!destination.IsValid()) {
-        if (!pkResults) return false;
-        eastl::vector<unsigned int, eastl::allocator> targetPlots;
-        targetPlots.reserve(64);
-        GameCore::Rules::Movement::Get().GetReBaseLocations(pkUnit, pkCurrentPlot, targetPlots);
-        if (targetPlots.size() == 0) return false;
-        pkResults->SetVariant(0x7341ab55u, &targetPlots.front(), targetPlots.size());
-        return true;
-    }
-
-    const int maxDistance = pkUnit->GetMaxMoves() * 2;
-    if (pkMap->GetPlotDistance(currentLocation, destination) > maxDistance) {
-        return false;
-    }
-
-    const auto * pkPlot = pkMap->GetPlot(destination);
-    const auto * pkDistrict = GameCore::City::CManager::GetDistrictAt(destination);
-    if (pkDistrict && pkDistrict->GetOwner() == pkUnit->GetOwner() && !pkDistrict->IsPillaged() &&
-        !GameCore::Rules::Movement::Get().IsOccupiedByEnemy(
-            pkDistrict->GetOwner(), pkPlot->GetIndex(), true)) {
-        if (pkDistrict->GetComponentID() != pairing.GetParent(pkUnit->GetComponentID()) &&
-            pkDistrict->GetAirSlots() > pairing.GetNumChildren(pkDistrict->GetComponentID())) {
-            if (!(destination == pkUnit->GetLocation())) return true;
-            if (pkUnit->GetActivityType() == GameCore::UnitActivityTypes::ACTIVITY_INTERCEPT) return true;
-        } else if (pkUnit->GetActivityType() == GameCore::UnitActivityTypes::ACTIVITY_INTERCEPT) {
-            return true;
-        }
-    }
-
-    const auto & units = player.GetUnits().GetList();
-    auto unit = units.Begin();
-    for (; unit != units.End(); unit++) {
-        if (unit->GetLocation() == destination && unit->GetAirSlots() > 0) {
-            if (unit->GetComponentID() != pairing.GetParent(pkUnit->GetComponentID()) &&
-                unit->GetAirSlots() > pairing.GetNumChildren(unit->GetComponentID())) {
-                if (!(destination == pkUnit->GetLocation())) return true;
-                if (pkUnit->GetActivityType() == GameCore::UnitActivityTypes::ACTIVITY_INTERCEPT) return true;
-            } else if (pkUnit->GetActivityType() == GameCore::UnitActivityTypes::ACTIVITY_INTERCEPT) {
+        if (pkResults) {
+            eastl::vector<unsigned int, eastl::allocator> targetPlots;
+            targetPlots.reserve(64);
+            GameCore::Rules::Movement::Get().GetReBaseLocations(pkUnit, pkCurrentPlot, targetPlots);
+            if (targetPlots.size() > 0) {
+                pkResults->SetVariant(0x7341ab55u, &targetPlots.front(), targetPlots.size());
                 return true;
             }
+            return false;
         }
-    }
+    } else {
+        const int maxDistance = pkUnit->GetMaxMoves() * 2;
+        if (pkMap->GetPlotDistance(currentLocation, destination) > maxDistance) {
+            return false;
+        }
 
-    if (!pkPlot) return false;
-    if (pkPlot->GetImprovementType() == static_cast<GameCore::ImprovementTypes>(-1)) return false;
-    if (pkPlot->GetImprovementOwner() != pkUnit->GetOwner()) return false;
-    if (player.GetImprovements().IsOccupiedByEnemy(
-            static_cast<int>(pkPlot->GetImprovementType()))) return false;
+        const auto * pkPlot = pkMap->GetPlot(destination);
+        const auto * pkDistrict = GameCore::City::CManager::GetDistrictAt(destination);
+        if (pkDistrict) {
+            if (pkDistrict->GetOwner() == pkUnit->GetOwner() && !pkDistrict->IsPillaged() &&
+                !GameCore::Rules::Movement::Get().IsOccupiedByEnemy(
+                    pkDistrict->GetOwner(), pkPlot->GetIndex(), true)) {
+                if (pkDistrict->GetComponentID() != pairing.GetParent(pkUnit->GetComponentID()) &&
+                    pkDistrict->GetAirSlots() > pairing.GetNumChildren(pkDistrict->GetComponentID())) {
+                    if (destination == pkUnit->GetLocation()) {
+                        if (pkUnit->GetActivityType() == GameCore::UnitActivityTypes::ACTIVITY_INTERCEPT) return true;
+                    } else {
+                        return true;
+                    }
+                } else if (pkUnit->GetActivityType() == GameCore::UnitActivityTypes::ACTIVITY_INTERCEPT) {
+                    return true;
+                }
+            }
+        }
 
-    const auto * pkImprovement = GameCore::Definitions::GetImprovementDefinitions().At(
-        static_cast<unsigned int>(pkPlot->GetImprovementType()));
-    const int airSlots = pkImprovement->GetAirSlots();
-    if (pkPlot->GetImprovementID() != pairing.GetParent(pkUnit->GetComponentID()) &&
-        airSlots > pairing.GetNumChildren(pkPlot->GetImprovementID())) {
-        if (!(destination == pkUnit->GetLocation())) return true;
-        if (pkUnit->GetActivityType() == GameCore::UnitActivityTypes::ACTIVITY_INTERCEPT) return true;
-    } else if (pkUnit->GetActivityType() == GameCore::UnitActivityTypes::ACTIVITY_INTERCEPT) {
-        return true;
+        const auto & units = player.GetUnits().GetList();
+        for (auto unit = units.Begin(); unit != units.End(); unit++) {
+            if (unit->GetLocation() == destination) {
+                if (unit->GetAirSlots() > 0) {
+                    if (unit->GetComponentID() != pairing.GetParent(pkUnit->GetComponentID()) &&
+                        unit->GetAirSlots() > pairing.GetNumChildren(unit->GetComponentID())) {
+                        if (destination == pkUnit->GetLocation()) {
+                            if (pkUnit->GetActivityType() == GameCore::UnitActivityTypes::ACTIVITY_INTERCEPT) return true;
+                        } else {
+                            return true;
+                        }
+                    } else if (pkUnit->GetActivityType() == GameCore::UnitActivityTypes::ACTIVITY_INTERCEPT) {
+                        return true;
+                    }
+                }
+            }
+        }
+
+        if (pkPlot) {
+            if (pkPlot->GetImprovementType() != static_cast<GameCore::ImprovementTypes>(-1) &&
+                pkPlot->GetImprovementOwner() == pkUnit->GetOwner()) {
+                if (!player.GetImprovements().IsOccupiedByEnemy(
+                        static_cast<int>(pkPlot->GetImprovementType()))) {
+                    const auto * pkImprovement = GameCore::Definitions::GetImprovementDefinitions().At(
+                        static_cast<unsigned int>(pkPlot->GetImprovementType()));
+                    const int airSlots = pkImprovement->GetAirSlots();
+                    if (pkPlot->GetImprovementID() != pairing.GetParent(pkUnit->GetComponentID()) &&
+                        airSlots > pairing.GetNumChildren(pkPlot->GetImprovementID())) {
+                        if (destination == pkUnit->GetLocation()) {
+                            if (pkUnit->GetActivityType() == GameCore::UnitActivityTypes::ACTIVITY_INTERCEPT) return true;
+                        } else {
+                            return true;
+                        }
+                    } else if (pkUnit->GetActivityType() == GameCore::UnitActivityTypes::ACTIVITY_INTERCEPT) {
+                        return true;
+                    }
+                }
+            }
+        }
     }
     return false;
 }

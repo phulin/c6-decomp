@@ -83,96 +83,92 @@ bool RangeAttack::CanStart(const Unit::Instance * pkUnit, const Operation & kReq
     if (!Rules::Combat::Get().CanFightWhileEmbarked(pkUnit, CombatTypes::COMBAT_RANGED)) return false;
     if (pkUnit->GetDomain() == static_cast<DomainTypes>(1)) return false;
 
-    if (pkUnit->GetRangedCombat() > 0) {
-        if (bIsExclusionTest) return true;
-    } else {
-        if (pkUnit->GetBombardCombat() <= 0) return false;
-        if (bIsExclusionTest) return true;
-    }
+    if (pkUnit->GetRangedCombat() <= 0 && pkUnit->GetBombardCombat() <= 0) return false;
+    if (!bIsExclusionTest) {
+        const auto & units = Context::Globals::GetMap()->GetUnits().GetUnits(pkUnit->GetLayeredLocation());
+        if (Unit::Placement::GetFriendlyUnitsOfTypeCount(pkUnit->GetFormation(), units, false) >
+            Context::Globals::GetParameters()->PLOT_UNIT_LIMIT()) return false;
 
-    const auto & units = Context::Globals::GetMap()->GetUnits().GetUnits(pkUnit->GetLayeredLocation());
-    if (Unit::Placement::GetFriendlyUnitsOfTypeCount(pkUnit->GetFormation(), units, false) >
-        Context::Globals::GetParameters()->PLOT_UNIT_LIMIT()) return false;
+        const auto * map = Context::Globals::GetMap();
+        const PlotCoord origin = pkUnit->GetLocation();
+        const auto owner = pkUnit->GetOwner();
+        const int range = pkUnit->GetRange();
+        const auto & visibility = Context::Globals::GetPlayerVisibility(owner);
+        const bool indirectFire = range > 2;
+        const PlotCoord target = kRequest.pkParameters
+            ? GetParameters(kRequest.pkParameters.get())->AsLocation() : PlotCoord();
 
-    const auto * map = Context::Globals::GetMap();
-    const PlotCoord origin(pkUnit->GetLocation());
-    int range;
-    const auto owner = pkUnit->GetOwner();
-    range = pkUnit->GetRange();
-    const auto & visibility = Context::Globals::GetPlayerVisibility(owner);
-    const PlotCoord target = kRequest.pkParameters
-        ? GetParameters(kRequest.pkParameters.get())->AsLocation() : PlotCoord();
-
-    if (target.IsValid()) {
-        const auto * parameters = kRequest.pkParameters.get();
-        if (!parameters) return false;
-        const auto modifiers = parameters->GetModifiers();
-        if (map->GetPlotDistance(origin, target) > range) return false;
-        if (!HasNecessaryVisionOfPlot(pkUnit, visibility, owner, origin, target, range, range > 2)) return false;
-        if (!Combat::Manager::TestRangedAttackInto(pkUnit, target)) return false;
-        bool canStart = true;
-        if (modifiers == 16) {
-            canStart = false;
-            const auto & targetUnits = map->GetUnits().GetUnits(target, pkUnit->GetLocationLayer());
-            auto unit = targetUnits.begin();
-            const auto end = targetUnits.end();
-            for (; unit != end; ++unit) {
-                const auto * other = Unit::CManager::GetUnit(*unit);
-                if (other && other->IsCombat()) {
-                    canStart = true;
-                    break;
+        if (!target.IsValid()) {
+            if (pkResults) {
+                ::Types::Vector<unsigned int,
+                    ::Types::LinearAlloc::DefaultInline<unsigned int, 64, 51, 0>> plotIndices;
+                ::Types::Vector<unsigned int,
+                    ::Types::LinearAlloc::DefaultInline<unsigned int, 64, 51, 0>> attackTypes;
+                bool any = false;
+                if (indirectFire) {
+                    const auto & ringMap = Map::GetInstance();
+                    for (int ring = 1; ring <= range; ++ring) {
+                        // Linux XP2 RVA 0x2da76b0
+                        ringMap.IterateRing(origin, static_cast<unsigned int>(ring),
+                            [&plotIndices, &attackTypes, &any, &pkUnit, &visibility](
+                                const Map::Plot::Instance * plot) {
+                                if (!plot) return;
+                                if (visibility.GetRevealedState(plot->GetLocation()) != RevealedState::VISIBLE) return;
+                                plotIndices.push_back(static_cast<unsigned int>(plot->GetIndex()));
+                                attackTypes.push_back(
+                                    Combat::Manager::TestRangedAttackInto(pkUnit, plot->GetLocation())
+                                        ? 0x34fec04du : 0u);
+                                any |= attackTypes.back() != 0;
+                            });
+                    }
+                } else {
+                    Unit::Sight::PlotArray plots;
+                    plots.reserve(64);
+                    Unit::Sight::Manager::GetSightPlots(owner, range, origin.x, origin.y,
+                            pkUnit->CanSeeThroughFeatures(), pkUnit->CanSeeThroughTerrain(), plots);
+                    if (plots.size() != 0) {
+                        plotIndices.reserve(plots.size());
+                        attackTypes.reserve(plots.size());
+                        for (Unit::Sight::PlotArray::const_iterator entry = plots.begin();
+                                entry != plots.end(); ++entry) {
+                            if (entry->m_iRing <= range) {
+                                const auto * plot = map->GetPlot(entry->m_uiIndex);
+                                plotIndices.push_back(entry->m_uiIndex);
+                                attackTypes.push_back(Combat::Manager::TestRangedAttackInto(pkUnit, plot->GetLocation())
+                                    ? 0x34fec04du : 0u);
+                                any |= attackTypes.back() != 0;
+                            }
+                        }
+                    }
                 }
+                if (plotIndices.size() != 0) {
+                    pkResults->SetVariant(0x7341ab55u, &plotIndices.front(), plotIndices.size());
+                    pkResults->SetVariant(0x257d8b5fu, &attackTypes.front(), attackTypes.size());
+                }
+                return any;
             }
+            return true;
         }
-        return canStart;
-    }
 
-    if (!pkResults) return true;
+        if (!kRequest.pkParameters) return false;
+        const auto modifiers = kRequest.pkParameters->GetModifiers();
+        if (map->GetPlotDistance(origin, target) > range) return false;
+        if (!HasNecessaryVisionOfPlot(pkUnit, visibility, owner, origin, target, range, indirectFire)) return false;
+        if (!Combat::Manager::TestRangedAttackInto(pkUnit, target)) return false;
 
-    ::Types::Vector<unsigned int,
-        ::Types::LinearAlloc::DefaultInline<unsigned int, 64, 51, 0>> plotIndices;
-    ::Types::Vector<unsigned int,
-        ::Types::LinearAlloc::DefaultInline<unsigned int, 64, 51, 0>> attackTypes;
-    bool any = false;
-    if (range > 2) {
-        for (int ring = 1; ring <= range; ++ring) {
-            // Linux XP2 RVA 0x2da76b0
-            const auto visit = [&plotIndices, &attackTypes, &any, &pkUnit, &visibility](
-                    const Map::Plot::Instance * plot) {
-                if (!plot) return;
-                if (visibility.GetRevealedState(plot->GetLocation()) != RevealedState::VISIBLE) return;
-                plotIndices.push_back(static_cast<unsigned int>(plot->GetIndex()));
-                attackTypes.push_back(
-                    Combat::Manager::TestRangedAttackInto(pkUnit, plot->GetLocation())
-                        ? 0x34fec04du : 0u);
-                any |= attackTypes.back() != 0;
-            };
-            Map::GetInstance().IterateRing(origin, static_cast<unsigned int>(ring), visit);
+        if (modifiers == 16) {
+            const auto & targetUnits = map->GetUnits().GetUnits(target, pkUnit->GetLocationLayer());
+            for (const auto & unitId : targetUnits) {
+                const auto * unit = Unit::CManager::GetUnit(unitId);
+                if (unit && unit->IsCombat()) return true;
+            }
+        } else {
+            return true;
         }
     } else {
-        Unit::Sight::PlotArray plots;
-        plots.reserve(64);
-        Unit::Sight::Manager::GetSightPlots(owner, range, origin.x, origin.y,
-                pkUnit->CanSeeThroughFeatures(), pkUnit->CanSeeThroughTerrain(), plots);
-        if (plots.size() != 0) {
-            plotIndices.reserve(plots.size());
-            attackTypes.reserve(plots.size());
-            for (auto entry = plots.begin(); entry != plots.end(); ++entry) {
-                if (entry->m_iRing > range) continue;
-                const auto * plot = map->GetPlot(entry->m_uiIndex);
-                plotIndices.push_back(entry->m_uiIndex);
-                const PlotCoord location = plot->GetLocation();
-                const bool canAttack = Combat::Manager::TestRangedAttackInto(pkUnit, location);
-                attackTypes.push_back(canAttack ? 0x34fec04du : 0u);
-                any |= attackTypes.back() != 0;
-            }
-        }
+        return true;
     }
-    if (plotIndices.size() != 0) {
-        pkResults->SetVariant(0x7341ab55u, &plotIndices.front(), plotIndices.size());
-        pkResults->SetVariant(0x257d8b5fu, &attackTypes.front(), attackTypes.size());
-    }
-    return any;
+    return false;
 }
 
 // Linux XP2 RVA 0x2da7470
