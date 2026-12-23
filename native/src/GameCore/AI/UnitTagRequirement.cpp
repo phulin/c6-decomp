@@ -1,5 +1,11 @@
 #include "Platform/Memory.hpp"
 #include "GameCore/AI/UnitTagRequirement.hpp"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Tag/Repository.hpp"
+#include "GameCore/Unit/Instance.hpp"
 
 namespace GameCore::AI {
 
@@ -10,6 +16,31 @@ GameRequirementAnalysis::DataPtr UnitTagRequirement::clone(DataPtr data) const {
         1791, 0x33, 0) UnitTagData;
     copy->m_tag = static_cast<const UnitTagData*>(data)->m_tag;
     return copy;
+}
+
+// Linux XP2 RVA 0x20f2140
+bool UnitTagRequirement::MeetsRequirement(
+    GameModifierAnalysis& analysis, DataPtr data, AiMapChanges&) const {
+    if (!data || !analysis.Unit) return false;
+    const auto* unitDef = Definitions::GetUnitDefinitions().At(
+        unsigned(analysis.Unit->GetType()));
+    if (!unitDef) return false;
+    const auto& neededTag = static_cast<const UnitTagData*>(data)->m_tag;
+    const auto typeHash = unitDef->GetTypeHash();
+    const auto* tags = Context::Globals::GetTags();
+    return tags->HasTag(typeHash, neededTag.c_str());
+}
+
+// Linux XP2 RVA 0x20f2030
+GameRequirementAnalysis::DataPtr UnitTagRequirement::InitializeData(
+    const GameEffects::Arguments& arguments, const GameEffects::ArgumentList&) const {
+    const auto tagIt = arguments.find("Tag");
+    if (tagIt == arguments.end()) return nullptr;
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp",
+        1767, 0x33, 0) UnitTagData;
+    data->m_tag = tagIt->second.c_str();
+    return data;
 }
 
 } // namespace GameCore::AI
