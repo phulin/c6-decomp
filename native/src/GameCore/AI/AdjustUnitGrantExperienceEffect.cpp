@@ -37,18 +37,12 @@ bool AdjustUnitGrantExperienceEffect::Analyze(
     if (!data) return false;
 
     const GameCore::UnitTypes unitType = analysis.Unit ? analysis.Unit->GetType() : analysis.Unit1;
-    if (!analysis.Player) return true;
 
     if (unitType != GameCore::UnitTypes{-1} && analysis.Player) {
-        int xpNeededForLevel;
-        int currentLevel;
-        if (analysis.Unit) {
-            xpNeededForLevel = analysis.Unit->GetExperience().GetExperienceForNextLevel();
-            currentLevel = analysis.Unit->GetExperience().GetLevel();
-        } else {
-            xpNeededForLevel = GameCore::Unit::Experience::GetExperienceForLevel(1);
-            currentLevel = 1;
-        }
+        int xpNeededForLevel = analysis.Unit
+            ? analysis.Unit->GetExperience().GetExperienceForNextLevel()
+            : GameCore::Unit::Experience::GetExperienceForLevel(1);
+        int currentLevel = analysis.Unit ? analysis.Unit->GetExperience().GetLevel() : 1;
         const FixedPoint xpValue = data->m_amount >= FixedPoint{0}
             ? std::min(data->m_amount / FixedPoint{xpNeededForLevel}, FixedPoint{1})
             : FixedPoint{1};
