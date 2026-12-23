@@ -383,7 +383,7 @@ bool OperationEvaluator::GetNextPotentialTarget(int & i, GameCore::PlotCoord & l
                 if (const Data::TypedVariant * x = targetInfo.FindVariant(0x1d5666bbu)) {
                     location.x = static_cast<int>(*x);
                     location.y = static_cast<int>(targetInfo.GetVariant(0x6a51562du));
-                    static_cast<int>(targetInfo.GetVariant(0x7301dd9eu));
+                    (void)static_cast<int>(targetInfo.GetVariant(0x7301dd9eu));
                 }
             }
         }
