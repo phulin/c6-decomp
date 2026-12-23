@@ -23,7 +23,7 @@
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Reporting/Functions.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
-#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
 #include "GameCore/SharedParameters/SingleLocation.hpp"
 #include "GameCore/Unit/Commands/Command.hpp"
 #include "GameCore/Unit/Commands/Request.hpp"

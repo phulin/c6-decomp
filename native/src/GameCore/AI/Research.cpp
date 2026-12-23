@@ -11,7 +11,7 @@
 #include "GameCore/AI/Control/Contract.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
-#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
 #include "GameCore/AI/Research.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/Control/Handle.inl"

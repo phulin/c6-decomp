@@ -21,7 +21,7 @@
 #include "GameCore/Rules/Players/Functions.hpp"
 #include "GameCore/Rules/Players/Instance.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
-#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
 #include "GameCore/Utilities/Functions.hpp"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/District/Instance.hpp"

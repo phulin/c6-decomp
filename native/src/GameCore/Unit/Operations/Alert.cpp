@@ -23,7 +23,7 @@
 #include "GameCore/Unit/Sight/PlotEntry.hpp"
 #include "GameCore/UnitActivityTypes.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
-#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
 #include "Platform/Memory.hpp"
 #include "Types/Vector.inl"
 

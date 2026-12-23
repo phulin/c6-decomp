@@ -23,7 +23,7 @@
 #include "GameCore/OperationResultsTypes.hpp"
 #include "GameCore/Player/UnitID.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
-#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
 #include "GameCore/SharedParameters/SingleLocation.hpp"
 #include "GameCore/Trade/Edge.hpp"
 #include "GameCore/Trade/Graph.hpp"

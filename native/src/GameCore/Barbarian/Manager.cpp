@@ -77,7 +77,7 @@
 #include "GameCore/Utilities/WeightedVector.hpp"
 #include "GameCore/Utilities/WeightedVector.inl"
 #include "GameCore/Reporting/Notification/Functions.hpp"
-#include "GameCore/Reporting/Notification/Type.hpp"
+#include "GameCore/Reporting/Notification/Type.inl"
 #include "Localization/Functions.hpp"
 #include "Platform/Functions.hpp"
 #include "Platform/Memory.hpp"

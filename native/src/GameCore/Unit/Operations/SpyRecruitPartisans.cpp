@@ -25,7 +25,7 @@
 #include "GameCore/Player/UnitID.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
-#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
 #include "GameCore/Unit/Operations/StartData.hpp"
 #include "Platform/Memory.hpp"
 #include "Types/LinearAlloc/DefaultInline.hpp"

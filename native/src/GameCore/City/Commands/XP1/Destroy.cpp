@@ -16,7 +16,7 @@
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
-#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
 #include "Platform/Memory.hpp"
 
 namespace GameCore::City::Commands::XP1 {

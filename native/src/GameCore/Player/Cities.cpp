@@ -347,7 +347,7 @@ void Cities::AddGreatWork(GreatWorkListIndex iIndex) {
 #include "GameCore/Player/Governors.hpp"
 #include "GameCore/Player/Initializer.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
-#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
 #include "GameCore/Rules/Cities/Functions.hpp"
 #include "GameCore/Rules/Cities/Instance.hpp"
 #include "GameCore/Rules/Espionage/Functions.hpp"

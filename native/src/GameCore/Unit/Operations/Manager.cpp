@@ -38,7 +38,7 @@
 #include "GameCore/Player/UnitID.hpp"
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Reporting/Event/Functions.hpp"
-#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
 #include "GameCore/Interfaces/ILogFile1.hpp"
 #include "GameCore/Interfaces/ILoggingManager1.hpp"
 #include "GameCore/Interfaces/IScriptSystem1.hpp"

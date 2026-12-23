@@ -2,7 +2,7 @@
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/Signals.hpp"
 #include "Types/Vector.inl"
-#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
 #include "AutoVariable/Functions.hpp"
 #include "AutoVariableString.hpp"
 #include "FAutoArchiveClassContainer.inl"

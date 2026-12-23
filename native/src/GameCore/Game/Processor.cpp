@@ -24,7 +24,7 @@
 #include "GameCore/Reporting/ConfigurationEvent/Functions.hpp"
 #include "GameCore/Reporting/ConfigurationEvent/Type.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
-#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
 #include "GameCore/Stopwatch.hpp"
 #include "Platform/Functions.hpp"
 #include "Platform/Logging.hpp"

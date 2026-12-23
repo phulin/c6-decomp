@@ -19,7 +19,7 @@
 #include "GameCore/Player/UnitID.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
-#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
 #include "GameCore/Reporting/Functions.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "FixedPointT.hpp"

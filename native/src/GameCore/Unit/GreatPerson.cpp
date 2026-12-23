@@ -2,7 +2,7 @@
 #include "GameCore/Unit/GreatPerson.inl"
 #include "GameCore/Player/UnitID.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
-#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
 #include "AutoVariableString.hpp"
 #include "GameCore/Game/Religion.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"

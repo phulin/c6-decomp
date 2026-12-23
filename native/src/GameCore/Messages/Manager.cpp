@@ -35,7 +35,7 @@
 #include "GameCore/Player/Processor.hpp"
 #include "GameCore/Events/TurnRequest/RequestSubTypes.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
-#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
 #include "fastdelegate/FastDelegate1.inl"
 #include "Data/TypedVariantVectorMap.hpp"
 #include "Platform/HeapAllocator.hpp"

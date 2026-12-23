@@ -22,7 +22,7 @@
 #include "GameCore/Unit/CManager.hpp"
 #include "GameCore/Reporting/Functions.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
-#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
 #include "Localization/String.hpp"
 #include "Types/Vector.inl"
 #include "GameCore/Unit/Operations/Fortify.hpp"

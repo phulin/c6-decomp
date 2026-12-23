@@ -48,7 +48,7 @@
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
-#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
 #include "GameCore/Rules/Manager.hpp"
 #include "GameCore/Rules/Yields/Instance.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"

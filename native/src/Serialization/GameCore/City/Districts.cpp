@@ -1,3 +1,5 @@
+#include "GameCore/Reporting/Notification/Type.inl"
+#include "GameCore/Reporting/Event/Type.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/Definition/District.hpp"

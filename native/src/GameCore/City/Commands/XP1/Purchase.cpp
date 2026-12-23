@@ -28,7 +28,7 @@
 #include "GameCore/Player/Treasury.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
-#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
 #include "GameCore/SharedParameters/Instance.hpp"
 #include "GameCore/SharedParameters/SingleLocation.hpp"
 #include "GameCore/Unit/Instance.hpp"

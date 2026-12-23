@@ -5,7 +5,7 @@
 #include "GameCore/Definitions/GetUnitDefinitions.hpp"
 #include "GameCore/Player/UnitID.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
-#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
 #include "GameCore/Types/Functions.hpp"
 #include "GameCore/Game/Religion.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"

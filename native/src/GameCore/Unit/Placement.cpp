@@ -38,7 +38,7 @@
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
-#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Reporting/Event/Type.inl"
 #include "GameCore/Reporting/Event/UnitMoved.hpp"
 #include "GameCore/Reporting/Value.hpp"
 #include "GameCore/Rules/Combat/Functions.hpp"
