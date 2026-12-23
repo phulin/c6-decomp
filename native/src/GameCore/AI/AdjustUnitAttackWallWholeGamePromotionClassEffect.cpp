@@ -1,5 +1,6 @@
 #include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustUnitAttackWallWholeGamePromotionClassEffect.hpp"
+#include "FixedPointT.inl"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/ValueManager.hpp"
@@ -11,6 +12,10 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
+
+namespace GameCore {
+extern PseudoYieldTypes PSEUDOYIELD_UNIT_COMBAT;
+}
 
 namespace GameCore::AI {
 
@@ -25,6 +30,26 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustUnitAttackWallWholeGamePr
     data->m_ClassTag = UnitPromotionClassTypes(processor.GetDefinitionIndex(
         "PromotionClass", Definitions::GetUnitPromotionClassDefinitions(), UINT32_MAX));
     return data;
+}
+
+// Linux XP2 RVA 0x20cdc70
+bool AdjustUnitAttackWallWholeGamePromotionClassEffect::Analyze(
+    GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
+    if (!baseData) return false;
+    if (!analysis.Player) return true;
+
+    const auto* data = static_cast<const AttackPromotionClassData*>(baseData);
+    if (!data->m_enable) return true;
+    if (data->m_ClassTag == static_cast<UnitPromotionClassTypes>(-1)) return true;
+
+    const int numUnits = analysis.Player->GetStats().GetNumUnitsOfPromotionClass(data->m_ClassTag);
+    FixedPointT<8> modifierBonus = ValueManager::NormalizePseudoYields(
+        FixedPoint{numUnits}, GameCore::PSEUDOYIELD_UNIT_COMBAT,
+        analysis.Player, static_cast<PlayerTypes>(-1));
+    analysis.ExpectedBonusValue += ValueManager::DiscountTimedIncomeStream(
+        modifierBonus, FixedPoint{analysis.DiscountRate},
+        analysis.StartTurn, analysis.TimeHorizon).AsInt();
+    return true;
 }
 
 } // namespace GameCore::AI
