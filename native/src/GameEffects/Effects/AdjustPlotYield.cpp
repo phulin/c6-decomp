@@ -59,30 +59,28 @@ bool AdjustPlotYield::Initialize(const GameEffects::EffectParameters & parameter
         // Linux XP2 RVA 0x23fcab0
         [](const unsigned int & index) { return GameCore::YieldTypes(index); });
 
-    if (m_Yields.size() == 0) return false;
-    if (m_Amounts.size() != 1) {
-        if (m_Amounts.size() != m_Yields.size()) return false;
+    if (m_Yields.size() > 0 && (m_Amounts.size() == 1 || m_Amounts.size() == m_Yields.size())) {
+        return true;
     }
-    return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2353110
 bool AdjustPlotYield::Apply(const GameEffects::ModifierObjectReference & object, int) {
     GameEffects::IPlotYieldsInterface * plotYieldInterface =
         object->QueryInterface<GameEffects::IPlotYieldsInterface>();
-    if (!plotYieldInterface || m_Amounts.size() == 0 || m_Yields.size() == 0) return false;
-
-    GameEffects::PlotYieldData & plotYields = plotYieldInterface->EditPlotYields();
-    for (auto it = m_Yields.begin(); it != m_Yields.end(); ++it) {
-        uint32_t distance = it - m_Yields.begin();
-        const GameCore::YieldTypes yieldType = *it;
-        uint32_t index;
-        if (m_Amounts.size() > distance) index = distance;
-        else index = 0;
-        const int amount = m_Amounts[index];
-        plotYields.ChangePlotYield(yieldType, amount);
+    if (plotYieldInterface && m_Amounts.size() > 0 && m_Yields.size() > 0) {
+        GameEffects::PlotYieldData & plotYields = plotYieldInterface->EditPlotYields();
+        for (auto it = m_Yields.begin(); it != m_Yields.end(); ++it) {
+            uint32_t distance = static_cast<uint32_t>(std::distance(m_Yields.begin(), it));
+            uint32_t index = static_cast<uint32_t>(m_Amounts.size()) > distance ? distance : 0;
+            const GameCore::YieldTypes yieldType = *it;
+            const int amount = m_Amounts[index];
+            plotYields.ChangePlotYield(yieldType, amount);
+        }
+        return true;
     }
-    return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2353270
