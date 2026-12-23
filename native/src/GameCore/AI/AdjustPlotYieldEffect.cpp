@@ -1,10 +1,13 @@
 #include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustPlotYieldEffect.hpp"
 #include "FixedPointT.inl"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Definition/DefinitionCollection.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/Yield.inl"
 #include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
 
 namespace GameCore::AI {
@@ -22,6 +25,29 @@ GameEffectAnalysis::AnalysisData* AdjustPlotYieldEffect::InitializeData(const Ga
     data->m_amount = amount;
     data->m_yield = YieldTypes(yield);
     return data;
+}
+
+// Linux XP2 RVA 0x20cb330
+bool AdjustPlotYieldEffect::Analyze(
+    GameModifierAnalysis& analysis,
+    const AnalysisData* baseData,
+    AiMapChanges&) const {
+    const auto* data = static_cast<const AdjustYieldData*>(baseData);
+    if (!data || !analysis.Plot) return false;
+    if (analysis.Plot->IsImpassable()) return true;
+
+    const auto normalBonus = ValueManager::DiscountIncomeStream(
+                                 FixedPoint{data->m_amount},
+                                 FixedPoint{analysis.DiscountRate},
+                                 analysis.TimeHorizon) -
+                             ValueManager::DiscountIncomeStream(
+                                 FixedPoint{data->m_amount},
+                                 FixedPoint{analysis.DiscountRate},
+                                 analysis.StartTurn);
+    const auto value = ValueManager::NormalizeYields(
+        normalBonus * FixedPoint{0.5f}, data->m_yield, nullptr);
+    analysis.ExpectedBonusValue += value.AsInt();
+    return true;
 }
 
 } // namespace GameCore::AI
