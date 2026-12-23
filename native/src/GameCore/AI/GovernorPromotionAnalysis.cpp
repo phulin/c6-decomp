@@ -2,10 +2,33 @@
 #include "GameCore/AI/GovernorPromotionAnalysis.hpp"
 #include "AutoVariableString.hpp"
 #include "GameCore/AI/Governors.hpp"
+#include "GameCore/Definition/DefinitionCollection.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/Governor.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Player/Governors.hpp"
 #include "GameCore/Player/Instance.hpp"
 
 namespace GameCore::AI {
+
+// Linux XP2 RVA 0x2116940
+void GovernorPromotionAnalysis::Initialize(
+    GameCore::GovernorPromotionTypes promotion,
+    const GameCore::Player::Instance* player) {
+    m_player = player;
+    m_promotion = promotion;
+    m_forGovernors.clear();
+
+    const auto& governorDefinitions = GameCore::Definitions::GetGovernorDefinitions();
+    const auto& kPlayerGovernors = GameCore::Player::Governors::Get(player);
+    for (auto* governor : governorDefinitions) {
+        if (kPlayerGovernors.CanEverEarnPromotion(
+                static_cast<GameCore::GovernorTypes>(governor->GetCollectionIndex()), promotion)) {
+            m_forGovernors.push_back(
+                static_cast<GameCore::GovernorTypes>(governor->GetCollectionIndex()));
+        }
+    }
+}
 
 // Linux XP2 RVA 0x2118030
 bool GovernorPromotionAnalysis::HasGovernor(GameCore::GovernorTypes eGovernor) const {
