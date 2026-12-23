@@ -56,35 +56,30 @@ bool SwapUnits::CanStart(const Unit::Instance * pkUnit, const Operation & kReque
 // Linux XP2 RVA 0x2db7800
 void SwapUnits::Start(Unit::Instance * pkUnit, const Node & kNode, StartData & kCallerData) {
     kCallerData.bDelete = true;
-    const PlotCoord destination = kNode.pkParameters
+    const PlotCoord kTargetLocation = kNode.pkParameters
         ? GetParameters(kNode.pkParameters.get())->AsLocation() : PlotCoord();
-    Unit::Instance * pkOtherUnit = GetSwapUnit(pkUnit, destination);
+    Unit::Instance * pkOtherUnit = GetSwapUnit(pkUnit, kTargetLocation);
     if (!pkUnit || !pkOtherUnit) return;
 
-    Unit::InstanceArray units;
-    auto * pkUnits = &units;
-    pkUnit->GetFormation()->GetUnits(pkUnits);
-    auto unit = pkUnits->begin();
-    const auto unitEnd = pkUnits->end();
-    for (; unit != unitEnd; ++unit) {
-        if (*unit == pkUnit) continue;
-        Unit::Operations::Manager::Edit().Clear(*unit);
-        Unit::Operations::Manager::Edit().SetActivityType(*unit, UnitActivityTypes::ACTIVITY_AWAKE);
+    Unit::InstanceArray aFormationUnits;
+    pkUnit->GetFormation()->GetUnits(&aFormationUnits);
+    for (Unit::Instance *& pkOtherUnit : aFormationUnits) {
+        if (pkOtherUnit == pkUnit) continue;
+        Unit::Operations::Manager::Edit().Clear(pkOtherUnit);
+        Unit::Operations::Manager::Edit().SetActivityType(pkOtherUnit, UnitActivityTypes::ACTIVITY_AWAKE);
     }
 
-    const PlotCoord origin = pkUnit->GetLocation();
-    Formation::Movement::MoveTo(pkUnit->EditFormation(), destination,
+    const PlotCoord kStartLocation = pkUnit->GetLocation();
+    Formation::Movement::MoveTo(pkUnit->EditFormation(), kTargetLocation,
         kNode.pkParameters->GetModifiers() | 4);
 
-    pkOtherUnit->GetFormation()->GetUnits(pkUnits);
-    unit = pkUnits->begin();
-    const auto otherUnitEnd = pkUnits->end();
-    for (; unit != otherUnitEnd; ++unit) {
-        Unit::Operations::Manager::Edit().Clear(*unit);
-        Unit::Operations::Manager::Edit().SetActivityType(*unit, UnitActivityTypes::ACTIVITY_AWAKE);
+    pkOtherUnit->GetFormation()->GetUnits(&aFormationUnits);
+    for (Unit::Instance *& pkOtherUnit : aFormationUnits) {
+        Unit::Operations::Manager::Edit().Clear(pkOtherUnit);
+        Unit::Operations::Manager::Edit().SetActivityType(pkOtherUnit, UnitActivityTypes::ACTIVITY_AWAKE);
     }
 
-    Formation::Movement::MoveTo(pkOtherUnit->EditFormation(), origin,
+    Formation::Movement::MoveTo(pkOtherUnit->EditFormation(), kStartLocation,
         kNode.pkParameters->GetModifiers());
 }
 
@@ -107,9 +102,10 @@ Unit::Instance * SwapUnits::GetSwapUnit(const Unit::Instance * pkUnit,
     const PlotCoord & kTargetLocation) const {
     if (!pkUnit || !pkUnit->CanMove() || pkUnit->HasMovedIntoZOC()) return nullptr;
 
-    const PlotCoord location = pkUnit->GetLocation();
-    if (!Context::Globals::GetMap()->GetPlot(kTargetLocation)) return nullptr;
-    if (Context::Globals::GetMap()->GetPlotDistance(location, kTargetLocation) != 1) {
+    const PlotCoord kStartLocation = pkUnit->GetLocation();
+    const Map::Plot::Instance * pTargetPlot = Context::Globals::GetMap()->GetPlot(kTargetLocation);
+    if (!pTargetPlot) return nullptr;
+    if (Context::Globals::GetMap()->GetPlotDistance(kStartLocation, kTargetLocation) != 1) {
         return nullptr;
     }
     if (pkUnit->HasMoved() && !Formation::Movement::TestMoveTo(
@@ -117,24 +113,24 @@ Unit::Instance * SwapUnits::GetSwapUnit(const Unit::Instance * pkUnit,
         return nullptr;
     }
 
-    const Map::Plot::Instance * pkOriginPlot = Context::Globals::GetMap()->GetPlot(location);
-    const auto & units = Context::Globals::GetMap()->GetUnits().GetUnits(
+    const Map::Plot::Instance * pStartPlot = Context::Globals::GetMap()->GetPlot(kStartLocation);
+    const auto & kPlotUnits = Context::Globals::GetMap()->GetUnits().GetUnits(
         kTargetLocation, pkUnit->GetLocationLayer());
-    if (!pkOriginPlot || units.size() == 0) return nullptr;
-
-    auto unit = units.begin();
-    const auto unitEnd = units.end();
-    for (; unit != unitEnd; ++unit) {
-        Unit::Instance * pkOtherUnit = Unit::CManager::EditUnit(*unit);
-        if (pkOtherUnit && pkOtherUnit->GetOwner() == pkUnit->GetOwner() &&
-            Unit::Manager::Get().AreSameFormationClass(pkOtherUnit->GetType(), pkUnit->GetType()) &&
-            pkOtherUnit->CanMove() && !pkOtherUnit->HasMovedIntoZOC() &&
-            (pkOtherUnit->GetMovesRemaining() >= FixedPoint(pkOriginPlot->GetMovementCost()) ||
-                !pkOtherUnit->HasMoved())) {
-            if (Formation::Movement::TestMoveTo(
-                    const_cast<Unit::Instance *>(pkUnit)->EditFormation(), kTargetLocation, 4) &&
-                Formation::Movement::TestMoveTo(pkOtherUnit->EditFormation(), location, 4)) {
-                return pkOtherUnit;
+    if (pStartPlot && kPlotUnits.size() != 0) {
+        auto itr = kPlotUnits.begin();
+        for (; itr != kPlotUnits.end(); ++itr) {
+            Unit::Instance * pkLoopUnit = Unit::CManager::EditUnit(*itr);
+            if (pkLoopUnit && pkLoopUnit->GetOwner() == pkUnit->GetOwner() &&
+                Unit::Manager::Get().AreSameFormationClass(pkLoopUnit->GetType(), pkUnit->GetType()) &&
+                pkLoopUnit->CanMove() && !pkLoopUnit->HasMovedIntoZOC() &&
+                (pkLoopUnit->GetMovesRemaining() >= FixedPoint(pStartPlot->GetMovementCost()) ||
+                    !pkLoopUnit->HasMoved())) {
+                Unit::Instance * thisUnit = const_cast<Unit::Instance *>(pkUnit);
+                if (Formation::Movement::TestMoveTo(
+                        thisUnit->EditFormation(), kTargetLocation, 4) &&
+                    Formation::Movement::TestMoveTo(pkLoopUnit->EditFormation(), kStartLocation, 4)) {
+                    return pkLoopUnit;
+                }
             }
         }
     }
