@@ -214,18 +214,19 @@ Instance* Manager::AllocateInstance(PlayerTypes eID) {
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Player_Manager.cpp",
         174, 51, 0) Instance(eID);
 
-    std::size_t index = 0;
-    for (; index < m_aAllocatedPlayers.size(); ++index) {
-        if (!m_aAllocatedPlayers[index]) break;
+    int iIndex = 0;
+    for (; iIndex < static_cast<int>(m_aAllocatedPlayers.size()); ++iIndex) {
+        if (!m_aAllocatedPlayers[static_cast<std::size_t>(iIndex)]) {
+            m_aAllocatedPlayers[static_cast<std::size_t>(iIndex)].reset(allocated);
+            break;
+        }
     }
-    if (index == m_aAllocatedPlayers.size())
+    if (iIndex >= static_cast<int>(m_aAllocatedPlayers.size()))
         m_aAllocatedPlayers.push_back(PlayerPtr(allocated));
-    else
-        m_aAllocatedPlayers[index].reset(allocated);
 
-    m_aIndexToPlayer[index] = allocated;
+    m_aIndexToPlayer[static_cast<std::size_t>(iIndex)] = allocated;
     m_aIDToPlayer[id] = allocated;
-    m_aIDToIndex[id] = static_cast<int>(index);
+    m_aIDToIndex[id] = iIndex;
     m_aIDToID[id] = eID;
     if (id <= 63) ++m_uiPlayerCount;
 
@@ -269,8 +270,11 @@ void Manager::InitializeLists() {
             if (player->IsMajor()) {
                 static_cast<GameCore::Player::List::base_type&>(m_aWasEverAliveMajorCivs).push_back(player);
                 static_cast<GameCore::Player::IDList::base_type&>(m_aWasEverAliveMajorCivIDs).push_back(player->GetID());
-                const TeamTypes team = player->GetTeam();
-                if (team != TeamTypes::NO_TEAM) EditTeamPlayers(team).push_back(player);
+                TeamTypes team = player->GetTeam();
+                if (team != TeamTypes::NO_TEAM) {
+                    GameCore::Player::List::base_type & teamMembers = EditTeamPlayers(team);
+                    teamMembers.push_back(player);
+                }
             } else if (!player->IsBarbarian() && !player->IsFreeCities()) {
                 static_cast<GameCore::Player::List::base_type&>(m_aWasEverAliveMinorCivs).push_back(player);
             }
@@ -371,9 +375,10 @@ bool Manager::SetLocalObserverTo(PlayerTypes ePlayer) {
 bool Manager::SetLocalPlayerAndObserver(PlayerTypes eLocalPlayer, PlayerTypes eLocalObserver,
                                          bool updateSlotStatus) {
     bool changed = false;
-    if (m_eLocalPlayer != eLocalPlayer) {
+    PlayerTypes eOldPlayer = m_eLocalPlayer;
+    if (eOldPlayer != eLocalPlayer) {
         if (updateSlotStatus) {
-            if (m_eLocalPlayer != PlayerTypes::NO_PLAYER) SetAsAI(m_eLocalPlayer);
+            if (eOldPlayer != PlayerTypes::NO_PLAYER) SetAsAI(eOldPlayer);
             if (eLocalPlayer != PlayerTypes::NO_PLAYER) SetAsHuman(eLocalPlayer);
         }
         m_eLocalPlayer = eLocalPlayer;
@@ -420,11 +425,12 @@ void Manager::Meet(PlayerTypes ePlayer1, PlayerTypes ePlayer2,
         player1.IsHuman() == player2.IsHuman()) {
         if (pkPlot) {
             Localization::String message;
+            message = static_cast<const Localization::String &>(Localization::Lookup(
+                player2.IsMajor() ? "LOC_NOTIFICATION_PLAYER_MET_MESSAGE_CIV"
+                                  : "LOC_NOTIFICATION_PLAYER_MET_MESSAGE_CITY_STATE"));
             Localization::String summary;
-            message = Localization::Lookup(player2.IsMajor()
-                ? "LOC_NOTIFICATION_PLAYER_MET_MESSAGE_CIV"
-                : "LOC_NOTIFICATION_PLAYER_MET_MESSAGE_CITY_STATE");
-            summary = Localization::Lookup("LOC_NOTIFICATION_PLAYER_MET_SUMMARY");
+            summary = static_cast<const Localization::String &>(
+                Localization::Lookup("LOC_NOTIFICATION_PLAYER_MET_SUMMARY"));
             String::BasicA name(player2.IsMajor()
                 ? player2.GetName()
                 : Localization::Lookup("LOC_REPRESENTATIVE").toUTF8());
@@ -433,10 +439,11 @@ void Manager::Meet(PlayerTypes ePlayer1, PlayerTypes ePlayer2,
             Reporting::Notification::Send(ePlayer1, Reporting::Notification::Type(0x8953b839),
                                           pkPlot->GetLocation(), message, summary);
 
-            message = Localization::Lookup(player1.IsMajor()
-                ? "LOC_NOTIFICATION_PLAYER_MET_MESSAGE_CIV"
-                : "LOC_NOTIFICATION_PLAYER_MET_MESSAGE_CITY_STATE");
-            summary = Localization::Lookup("LOC_NOTIFICATION_PLAYER_MET_SUMMARY");
+            message = static_cast<const Localization::String &>(Localization::Lookup(
+                player1.IsMajor() ? "LOC_NOTIFICATION_PLAYER_MET_MESSAGE_CIV"
+                                  : "LOC_NOTIFICATION_PLAYER_MET_MESSAGE_CITY_STATE"));
+            summary = static_cast<const Localization::String &>(
+                Localization::Lookup("LOC_NOTIFICATION_PLAYER_MET_SUMMARY"));
             name = player1.IsMajor()
                 ? player1.GetName()
                 : Localization::Lookup("LOC_REPRESENTATIVE").toUTF8();
@@ -461,14 +468,14 @@ void Manager::Meet(PlayerTypes ePlayer1, PlayerTypes ePlayer2,
         if (!Context::Globals::IsGenerating() && player1.IsHuman() != player2.IsHuman()) {
             const Instance& first = player1;
             const Instance& second = player2;
-            const auto* firstCity = first.GetCities().FindClosest(pkPlot, false, PlayerTypes::NO_PLAYER);
             int firstDistance = 0x7fffffff;
+            const auto* firstCity = first.GetCities().FindClosest(pkPlot, false, PlayerTypes::NO_PLAYER);
             if (firstCity) {
                 const auto* map = Context::Globals::GetMap();
                 firstDistance = map->GetPlotDistance(firstCity->GetLocation(), pkPlot->GetLocation());
             }
-            const auto* secondCity = second.GetCities().FindClosest(pkPlot, false, PlayerTypes::NO_PLAYER);
             int secondDistance = 0x7fffffff;
+            const auto* secondCity = second.GetCities().FindClosest(pkPlot, false, PlayerTypes::NO_PLAYER);
             if (secondCity) {
                 const auto* map = Context::Globals::GetMap();
                 secondDistance = map->GetPlotDistance(secondCity->GetLocation(), pkPlot->GetLocation());
@@ -557,51 +564,47 @@ const PropertyValue& Manager::GetDefaultProperty(PropertyKey kSection, PropertyK
 // Linux XP2 RVA 0x2b52ff0
 uint Manager::RegisterComponent(const char* pszComponentName, CreateComponentFunc kFunc) {
     if (!pszComponentName) return static_cast<uint>(-1);
-    const uint id = Utilities::MakeHash(pszComponentName);
-    auto found = m_kPlayerComponentRegistry.begin();
-    uint index = 0;
-    while (found != m_kPlayerComponentRegistry.end()) {
-        if (found->m_uiID == id) {
-            found->m_uiID = id;
-            found->m_szID = pszComponentName;
-            found->m_kCreator = kFunc;
-            return index;
+    uint uiComponentID = Utilities::MakeHash(pszComponentName);
+    auto itr = m_kPlayerComponentRegistry.begin();
+    uint uiIndex = 0;
+    for (; itr != m_kPlayerComponentRegistry.end(); ++itr, ++uiIndex) {
+        if (itr->m_uiID == uiComponentID) {
+            itr->m_uiID = uiComponentID;
+            itr->m_szID = pszComponentName;
+            itr->m_kCreator = kFunc;
+            return uiIndex;
         }
-        ++found;
-        ++index;
     }
     PlayerComponentEntry entry;
-    entry.m_uiID = id;
+    entry.m_uiID = uiComponentID;
     entry.m_szID = pszComponentName;
     entry.m_kCreator = kFunc;
-    index = static_cast<uint>(m_kPlayerComponentRegistry.size());
+    uiIndex = static_cast<uint>(m_kPlayerComponentRegistry.size());
     m_kPlayerComponentRegistry.push_back(std::move(entry));
-    return index;
+    return uiIndex;
 }
 
 // Linux XP2 RVA 0x2b53120
 uint Manager::RegisterAIComponent(const char* pszComponentName, CreateAIComponentFunc kFunc) {
     if (!pszComponentName) return static_cast<uint>(-1);
-    const uint id = Utilities::MakeHash(pszComponentName);
-    auto found = m_kAIPlayerComponentRegistry.begin();
-    uint index = 0;
-    while (found != m_kAIPlayerComponentRegistry.end()) {
-        if (found->m_uiID == id) {
-            found->m_uiID = id;
-            found->m_szID = pszComponentName;
-            found->m_kCreator = kFunc;
-            return index;
+    uint uiComponentID = Utilities::MakeHash(pszComponentName);
+    auto itr = m_kAIPlayerComponentRegistry.begin();
+    uint uiIndex = 0;
+    for (; itr != m_kAIPlayerComponentRegistry.end(); ++itr, ++uiIndex) {
+        if (itr->m_uiID == uiComponentID) {
+            itr->m_uiID = uiComponentID;
+            itr->m_szID = pszComponentName;
+            itr->m_kCreator = kFunc;
+            return uiIndex;
         }
-        ++found;
-        ++index;
     }
     AIPlayerComponentEntry entry;
-    entry.m_uiID = id;
+    entry.m_uiID = uiComponentID;
     entry.m_szID = pszComponentName;
     entry.m_kCreator = kFunc;
-    index = static_cast<uint>(m_kAIPlayerComponentRegistry.size());
+    uiIndex = static_cast<uint>(m_kAIPlayerComponentRegistry.size());
     m_kAIPlayerComponentRegistry.push_back(std::move(entry));
-    return index;
+    return uiIndex;
 }
 
 static Manager* ms_pkInstance;
