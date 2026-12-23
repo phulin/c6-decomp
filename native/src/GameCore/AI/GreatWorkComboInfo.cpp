@@ -100,54 +100,55 @@ GreatWorkComboInfo GreatWorkComboInfo::operator+(const GreatWorkComboInfo& rhs) 
     if (!CanCombine(rhs)) {
         retVal.BaseTourismScore = 0;
         retVal.BaseYieldScore = 0;
-    } else {
-        retVal.Index = -1;
-        retVal.GreatWorkListIndices.push_back(rhs.GreatWorkListIndices.begin(), rhs.GreatWorkListIndices.size());
-        retVal.ObjectTypes.push_back(rhs.ObjectTypes.begin(), rhs.ObjectTypes.size());
-        retVal.Creators.push_back(rhs.Creators.begin(), rhs.Creators.size());
-        retVal.Eras.push_back(rhs.Eras.begin(), rhs.Eras.size());
-        retVal.Civilizations.push_back(rhs.Civilizations.begin(), rhs.Civilizations.size());
-
-        if (Building != rhs.Building) retVal.Building = -1;
-        retVal.OriginalSlot = -1;
-
-        retVal.ThemedByCreator = ThemedByCreator && rhs.ThemedByCreator;
-        if (retVal.ThemedByCreator &&
-            std::count(retVal.ObjectTypes.begin(), retVal.ObjectTypes.end(), retVal.ObjectTypes[0]) !=
-                retVal.ObjectTypes.size())
-            retVal.ThemedByCreator = false;
-
-        retVal.DuplicateCreators = 0;
-        if (std::count(retVal.Eras.begin(), retVal.Eras.end(), GameCore::EraTypes(-1)) ==
-            retVal.Eras.size()) {
-            for (const GameCore::GreatPersonIndividualTypes& creator : retVal.Creators) {
-                if (creator != GameCore::GreatPersonIndividualTypes(-1) &&
-                    std::count(retVal.Creators.begin(), retVal.Creators.end(), creator) != 1) {
-                    retVal.ThemedByCreator = false;
-                    ++retVal.DuplicateCreators;
-                }
-            }
-        }
-
-        retVal.ThemedByEra = ThemedByEra && rhs.ThemedByEra;
-        if (retVal.ThemedByEra &&
-            std::count(retVal.Eras.begin(), retVal.Eras.end(), retVal.Eras[0]) != retVal.Eras.size())
-            retVal.ThemedByEra = false;
-
-        retVal.DuplicateEras = 0;
-        if (std::count(retVal.Creators.begin(), retVal.Creators.end(),
-                       GameCore::GreatPersonIndividualTypes(-1)) == retVal.Creators.size()) {
-            for (const GameCore::PlayerTypes& civ : retVal.Civilizations) {
-                if (civ != GameCore::PlayerTypes(-1) &&
-                    std::count(retVal.Civilizations.begin(), retVal.Civilizations.end(), civ) != 1) {
-                    retVal.ThemedByEra = false;
-                    ++retVal.DuplicateEras;
-                }
-            }
-        }
-
-        retVal.WorkingScore += rhs.WorkingScore;
+        return retVal;
     }
+
+    retVal.Index = -1;
+    retVal.GreatWorkListIndices.push_back(rhs.GreatWorkListIndices.begin(), rhs.GreatWorkListIndices.size());
+    retVal.ObjectTypes.push_back(rhs.ObjectTypes.begin(), rhs.ObjectTypes.size());
+    retVal.Creators.push_back(rhs.Creators.begin(), rhs.Creators.size());
+    retVal.Eras.push_back(rhs.Eras.begin(), rhs.Eras.size());
+    retVal.Civilizations.push_back(rhs.Civilizations.begin(), rhs.Civilizations.size());
+
+    if (Building != rhs.Building) retVal.Building = -1;
+    retVal.OriginalSlot = -1;
+
+    retVal.ThemedByCreator = ThemedByCreator && rhs.ThemedByCreator;
+    if (retVal.ThemedByCreator &&
+        std::count(retVal.ObjectTypes.begin(), retVal.ObjectTypes.end(), retVal.ObjectTypes[0]) !=
+            retVal.ObjectTypes.size())
+        retVal.ThemedByCreator = false;
+
+    retVal.DuplicateCreators = 0;
+    if (std::count(retVal.Eras.begin(), retVal.Eras.end(), GameCore::EraTypes(-1)) ==
+        retVal.Eras.size()) {
+        for (const GameCore::GreatPersonIndividualTypes& creator : retVal.Creators) {
+            if (creator != GameCore::GreatPersonIndividualTypes(-1) &&
+                std::count(retVal.Creators.begin(), retVal.Creators.end(), creator) != 1) {
+                retVal.ThemedByCreator = false;
+                ++retVal.DuplicateCreators;
+            }
+        }
+    }
+
+    retVal.ThemedByEra = ThemedByEra && rhs.ThemedByEra;
+    if (retVal.ThemedByEra &&
+        std::count(retVal.Eras.begin(), retVal.Eras.end(), retVal.Eras[0]) != retVal.Eras.size())
+        retVal.ThemedByEra = false;
+
+    retVal.DuplicateEras = 0;
+    if (std::count(retVal.Creators.begin(), retVal.Creators.end(),
+                   GameCore::GreatPersonIndividualTypes(-1)) == retVal.Creators.size()) {
+        for (const GameCore::PlayerTypes& civ : retVal.Civilizations) {
+            if (civ != GameCore::PlayerTypes(-1) &&
+                std::count(retVal.Civilizations.begin(), retVal.Civilizations.end(), civ) != 1) {
+                retVal.ThemedByEra = false;
+                ++retVal.DuplicateEras;
+            }
+        }
+    }
+
+    retVal.WorkingScore += rhs.WorkingScore;
     return retVal;
 }
 
