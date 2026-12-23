@@ -137,15 +137,12 @@ int Resources::GetRemainingResourceAmount(GameCore::PlayerTypes eFromPlayer,
 
     if (pkForDeal) {
         const auto & items = pkForDeal->GetItems();
-        auto item = items.begin();
-        const auto itemEnd = items.end();
-        for (; item != itemEnd; ++item) {
-            const auto * instance = item->get();
-            if (instance->GetType() != 0xc03f9783u) continue;
-            if (instance->GetFromPlayer() != eFromPlayer) continue;
-            const auto & resourceItem = static_cast<const Resources &>(*instance);
+        for (const auto & item : items) {
+            if (item->GetType() != 0xc03f9783u) continue;
+            if (item->GetFromPlayer() != eFromPlayer) continue;
+            const auto & resourceItem = static_cast<const Resources &>(*item);
             if (resourceItem.GetResource() != eResource) continue;
-            amount -= instance->GetAmount();
+            amount -= item->GetAmount();
         }
     }
     return amount;
@@ -203,26 +200,23 @@ void Resources::CreatePossible(const GameCore::Diplomacy::Deal::Instance * pkFor
                                GameCore::PlayerTypes eToPlayer,
                                uint uiSubType,
                                GameCore::Diplomacy::Deal::ItemArray & kItems) {
-    const auto * dealItem = Definitions::GetDealItemDefinitions().Find(0xc03f9783u);
-    if (!dealItem || !dealItem->IsAllowDurationTrade()) return;
+    const auto & resourceDealDefinition = Definitions::GetDealItemDefinitions().Find(0xc03f9783u);
+    if (!resourceDealDefinition || !resourceDealDefinition->IsAllowDurationTrade()) return;
     if (!Player::Manager::GetInstance().IsAlive(eFromPlayer)) return;
     if (!Player::Manager::GetInstance().IsAlive(eToPlayer)) return;
 
-    auto & from = Player::Manager::GetInstance().GetPlayer(eFromPlayer);
-    const auto & consumptionDefinitions = Definitions::GetResource_ConsumptionDefinitions();
+    auto & kPlayer = Player::Manager::GetInstance().GetPlayer(eFromPlayer);
+    const auto & kResourceConsumptions = Definitions::GetResource_ConsumptionDefinitions();
     const auto & resourceDefinitions = Definitions::GetResourceDefinitions();
-    auto resource = resourceDefinitions.begin();
-    const auto resourceEnd = resourceDefinitions.end();
-    for (; resource != resourceEnd; ++resource) {
-        const auto * definition = *resource;
-        const auto eResource = static_cast<ResourceTypes>(definition->GetCollectionIndex());
+    for (auto * const & kResource : resourceDefinitions) {
+        const auto eResource = static_cast<ResourceTypes>(kResource->GetCollectionIndex());
         if (!CanTrade(eResource)) continue;
-        const int amount = GetRemainingResourceAmount(from.GetID(), eResource, nullptr);
+        const int amount = GetRemainingResourceAmount(kPlayer.GetID(), eResource, nullptr);
         if (amount <= 0) continue;
 
         Resources * item = Create();
         item->SetPlayers(eFromPlayer, eToPlayer);
-        const auto * consumption = consumptionDefinitions.Find(definition->GetTypeHash());
+        const auto * consumption = kResourceConsumptions.Find(kResource->GetTypeHash());
         item->m_iDuration = consumption && consumption->IsAccumulate() ? 0 : 30;
         item->SetResource(eResource);
         item->m_iAmount = amount;
