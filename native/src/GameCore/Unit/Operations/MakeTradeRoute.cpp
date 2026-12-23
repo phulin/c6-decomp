@@ -88,6 +88,11 @@ SharedParameters::InstanceRef MakeTradeRoute::MakeParameters() const {
         308, 51, 0) ClassParameters());
 }
 
+// Linux XP2 RVA 0x2da1090
+inline ResourceTypes MakeTradeRoute::ClassParameters::GetResource() const {
+    return eResource;
+}
+
 // Linux XP2 RVA 0x2da10c0
 void MakeTradeRoute::ClassParameters::SetResource(ResourceTypes eRes) {
     eResource = eRes;
@@ -144,50 +149,52 @@ bool MakeTradeRoute::CanStart(const Unit::Instance * pkUnit, const Operation & k
     const Map::Plot::Instance *, bool bIsExclusionTest, ResultsType * pkResults) const {
     const Definition::UnitReference pkUnitInfo = Definitions::GetUnitDefinitions().At(
         static_cast<uint32>(pkUnit->GetType()));
-    if (!pkUnitInfo || !pkUnitInfo->IsMakeTradeRoute()) return false;
+    if (pkUnitInfo && pkUnitInfo->IsMakeTradeRoute()) {
+        if (pkUnit->GetOperationQueue().GetSize() > 0 &&
+            pkUnit->GetOperationQueue().GetAt(0) != &kRequest &&
+            pkUnit->GetOperationQueue().GetAt(0)->eOperation == GetOperationType()) {
+            return false;
+        }
+        if (!pkUnit->CanMove()) return false;
+        if (bIsExclusionTest) return true;
 
-    if (pkUnit->GetOperationQueue().GetSize() != 0) {
-        if (pkUnit->GetOperationQueue().GetAt(0) != &kRequest &&
-            pkUnit->GetOperationQueue().GetAt(0)->eOperation == GetOperationType()) return false;
-    }
-
-    bool bCanStart = pkUnit->CanMove();
-    if (bCanStart && !bIsExclusionTest) {
         ::GameCore::Trade::Manager & kTradeManager = ::GameCore::Trade::Manager::Edit();
         PlotCoord kTargetLocation;
         if (kRequest.pkParameters)
             kTargetLocation = GetParameters(kRequest.pkParameters.get())->AsLocation();
-        if (kTargetLocation.IsValid()) {
+
+        if (!kTargetLocation.IsValid()) {
+            if (pkResults) {
+                OperationResultsTypes eResultsHint = static_cast<OperationResultsTypes>(
+                    static_cast<uint>(pkResults->GetVariant(0x3ba54863u)));
+                if (eResultsHint != OperationResultsTypes::OPERATION_RESULTS_NO_TARGETS) {
+                    ::GameCore::Trade::PlotIndexFixedArray aTradePlots;
+                    if (kTradeManager.FindPotentialRouteDestinations(*pkUnit, &aTradePlots)) {
+                        if (aTradePlots.size() > 0) {
+                            pkResults->SetVariant(0x7341ab55u, &aTradePlots.front(), aTradePlots.size());
+                        }
+                        return true;
+                    }
+                } else {
+                    return kTradeManager.FindPotentialRouteDestinations(*pkUnit, nullptr);
+                }
+            } else {
+                return kTradeManager.FindPotentialRouteDestinations(*pkUnit, nullptr);
+            }
+        } else {
             const City::Instance * pOriginCity = City::CManager::GetCityAt(pkUnit->GetLocation());
             const City::Instance * pDestinationCity = City::CManager::GetCityAt(kTargetLocation);
             ResourceTypes eResourceAttachment =
                 GetParameters(kRequest.pkParameters.get())->GetResource();
-            bCanStart = false;
             if (pOriginCity && pDestinationCity) {
-                bCanStart = true;
-                if (!kTradeManager.CanStartRouteWithResource(pOriginCity->GetComponentID(),
-                        pDestinationCity->GetComponentID(), eResourceAttachment))
-                    bCanStart = false;
-            }
-        } else {
-            OperationResultsTypes eResultsHint = pkResults
-                ? static_cast<OperationResultsTypes>(static_cast<uint>(pkResults->GetVariant(0x3ba54863u)))
-                : OperationResultsTypes::OPERATION_RESULTS_NO_TARGETS;
-            if (eResultsHint == OperationResultsTypes::OPERATION_RESULTS_NO_TARGETS) {
-                bCanStart = kTradeManager.FindPotentialRouteDestinations(*pkUnit, nullptr);
-            } else {
-                ::GameCore::Trade::PlotIndexFixedArray aTradePlots;
-                if (kTradeManager.FindPotentialRouteDestinations(*pkUnit, &aTradePlots)) {
-                    if (aTradePlots.size() != 0)
-                        pkResults->SetVariant(0x7341ab55u, &aTradePlots.front(), aTradePlots.size());
-                    bCanStart = true;
-                } else {
-                    bCanStart = false;
+                if (kTradeManager.CanStartRouteWithResource(pOriginCity->GetComponentID(),
+                        pDestinationCity->GetComponentID(), eResourceAttachment)) {
+                    return true;
                 }
             }
         }
     }
-    return bCanStart;
+    return false;
 }
 
 // Linux XP2 RVA 0x2da0930
@@ -280,11 +287,6 @@ bool MakeTradeRoute::Deactivate(Unit::Instance * pkUnit, const Node & kNode) {
     }
     if (pkUnit) pkUnit->FinishMoves();
     return BaseHandler::Deactivate(pkUnit, kNode);
-}
-
-// Linux XP2 RVA 0x2da1090
-ResourceTypes MakeTradeRoute::ClassParameters::GetResource() const {
-    return eResource;
 }
 
 } // namespace GameCore::Unit::Operations

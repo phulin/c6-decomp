@@ -111,58 +111,50 @@ void Deploy::Start(Unit::Instance * pkUnit, const Node & kNode, StartData & kCal
 bool Deploy::CanStart(const Unit::Instance * pkUnit, const Operation & kRequest,
     const Map::Plot::Instance *, bool bIsExclusionTest, ResultsType * pkResults) const {
     if (pkUnit->GetDomain() != DomainTypes::DOMAIN_AIR) return false;
-    bool bCanStart = std::strcmp(pkUnit->GetDefinition()->GetPromotionClass(),
-        "PROMOTION_CLASS_AIR_BOMBER") != 0;
-    if (!bCanStart) return bCanStart;
-    if (bIsExclusionTest) return bCanStart;
+    if (std::strcmp(pkUnit->GetDefinition()->GetPromotionClass(), "PROMOTION_CLASS_AIR_BOMBER") == 0)
+        return false;
+    if (bIsExclusionTest) return true;
 
     const Map::Instance * pkMap = Context::Globals::GetMap();
-    const PlotCoord kOrigin = pkUnit->GetLocation();
-    const auto eOwner = pkUnit->GetOwner();
-    const int iRange = pkUnit->GetMaxMoves();
-    const auto & kVisibility = Context::Globals::GetPlayerVisibility(eOwner);
-    PlotCoord kDestination;
+    PlotCoord kLocation = pkUnit->GetLocation();
+    PlayerTypes ePlayer = pkUnit->GetOwner();
+    int iRange = pkUnit->GetMaxMoves();
+    const auto & kPlayerVis = Context::Globals::GetPlayerVisibility(ePlayer);
+    PlotCoord kTargetLocation;
     if (kRequest.pkParameters) {
-        kDestination = GetParameters(kRequest.pkParameters.get())->AsLocation();
+        kTargetLocation = GetParameters(kRequest.pkParameters.get())->AsLocation();
     }
 
-    if (kDestination.IsValid()) {
-        const Map::Plot::Instance * pkDestination = pkMap->GetPlot(kDestination);
-        if (!kVisibility.IsVisible(pkDestination->GetLocation())) goto can_start_failed;
-        if (pkMap->GetPlotDistance(kOrigin, pkDestination->GetLocation()) > iRange)
-            goto can_start_failed;
-        bCanStart = true;
-        if (!CanDeployInPlot(pkUnit, pkDestination)) goto can_start_failed;
-        goto can_start_done;
-    }
-    if (!pkResults) goto can_start_failed;
+    if (!kTargetLocation.IsValid()) {
+        if (pkResults) {
+            ::Types::Vector<unsigned int,
+                ::Types::LinearAlloc::DefaultInline<unsigned int, 64, 51, 0>> aDeploymentPlots;
+            // Linux XP2 RVA 0x2d9c380
+            auto canDeployFcn = [pkUnit, &aDeploymentPlots, pkMap, iRange, this, &kLocation, &kPlayerVis]
+                (const Map::Plot::Instance * pkPlot) {
+                    if (!kPlayerVis.IsVisible(pkPlot->GetLocation())) return;
+                    if (pkMap->GetPlotDistance(kLocation, pkPlot->GetLocation()) > iRange) return;
+                    if (!CanDeployInPlot(pkUnit, pkPlot)) return;
+                    aDeploymentPlots.push_back(static_cast<unsigned int>(pkPlot->GetIndex()));
+                };
+            pkMap->IterateNeighbors(kLocation, iRange, canDeployFcn);
 
-    {
-        ::Types::Vector<unsigned int,
-            ::Types::LinearAlloc::DefaultInline<unsigned int, 64, 51, 0>> aDeploymentPlots;
-        // Linux XP2 RVA 0x2d9c380
-        auto canDeployFcn = [pkUnit, &aDeploymentPlots, pkMap, iRange, this, &kOrigin, &kVisibility]
-            (const Map::Plot::Instance * pkPlot) {
-                if (!kVisibility.IsVisible(pkPlot->GetLocation())) return;
-                if (pkMap->GetPlotDistance(kOrigin, pkPlot->GetLocation()) > iRange) return;
-                if (!CanDeployInPlot(pkUnit, pkPlot)) return;
-                aDeploymentPlots.push_back(static_cast<unsigned int>(pkPlot->GetIndex()));
-            };
-        pkMap->IterateNeighbors(kOrigin, iRange, canDeployFcn);
-        if (aDeploymentPlots.size() == 0) {
-            bCanStart = false;
-        } else {
-            bCanStart = true;
-            pkResults->SetVariant(0x7341ab55u, &aDeploymentPlots.front(), aDeploymentPlots.size());
+            if (aDeploymentPlots.size() > 0) {
+                pkResults->SetVariant(0x7341ab55u, &aDeploymentPlots.front(), aDeploymentPlots.size());
+                return true;
+            } else {
+                return false;
+            }
+        }
+    } else {
+        const Map::Plot::Instance * pkTargetPlot = pkMap->GetPlot(kTargetLocation);
+        if (kPlayerVis.IsVisible(pkTargetPlot->GetLocation())) {
+            if (pkMap->GetPlotDistance(kLocation, pkTargetPlot->GetLocation()) <= iRange) {
+                if (CanDeployInPlot(pkUnit, pkTargetPlot)) return true;
+            }
         }
     }
-
-    goto can_start_done;
-
-can_start_failed:
-    bCanStart = false;
-can_start_done:
-    return bCanStart;
+    return false;
 }
 
 // Linux XP2 RVA 0x2d9be00
