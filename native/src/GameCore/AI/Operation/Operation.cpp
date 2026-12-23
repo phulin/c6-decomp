@@ -116,6 +116,26 @@ Operation::~Operation() {
     Uninitialize();
 }
 
+// Linux XP2 RVA 0x2162240
+void Operation::Uninitialize() {
+    m_teams.edit().clear();
+    m_knownEnemies.clear();
+    m_knownEnemyDistricts.clear();
+
+    if (m_treeManagerId != GameCore::INVALID_ID) {
+        m_player->GetBehaviorTreeManager().RemoveTree(m_treeManagerId.get());
+        m_treeManagerId = GameCore::INVALID_ID;
+        m_treeControlId = GameCore::INVALID_ID;
+
+        auto * log = Context::Globals::GetLogging()->GetLogFile(AI_OPERATION_LOGGING);
+        if (!log || Context::Globals::GetGame()->IsUninitializing()) return;
+
+        log->Message("%d, %d, %s, %s",
+                     Context::Globals::GetGame()->GetCurrentGameTurn(), m_player->GetID(),
+                     m_opDefinition.get().OpName.c_str(), "Operation complete");
+    }
+}
+
 // Linux XP2 RVA 0x26e6170
 void Operation::ForceTargetSwitch() {
     m_forceTargetSwitch = true;
@@ -153,6 +173,11 @@ const GameCore::AI::AiTargetType Operation::GetTargetType() const {
 // Linux XP2 RVA 0x1fcceb0
 GameCore::IDType Operation::GetTreeManagerId() const {
     return m_treeManagerId.get();
+}
+
+// Linux XP2 RVA 0x1fccea0
+GameCore::IDType Operation::GetTreeControlId() const {
+    return m_treeControlId.get();
 }
 
 // Linux XP2 RVA 0x214f350
@@ -211,6 +236,16 @@ bool Operation::IsReady() const {
     bool isReady = true;
     for (const auto & team : m_teams.get())
         isReady &= team.IsReady(m_player, m_isEmergency.get());
+    return isReady;
+}
+
+// Linux XP2 RVA 0x2163060
+bool Operation::IsFullStrength() const {
+    const auto * behaviorTree = m_player->GetBehaviorTreeManager().FindById(m_treeManagerId.get());
+    bool isReady = true;
+    if (m_forceReady.get() || (behaviorTree && !behaviorTree->CanRecruit())) return isReady;
+    for (const auto & team : m_teams.get())
+        isReady &= team.IsFullStrengfth(m_player, false);
     return isReady;
 }
 
@@ -378,9 +413,8 @@ bool Operation::Initialize(GameCore::Player::Instance * player, GameCore::IDType
     UpdateEnemyInfo();
     UpdateUnits(true, true);
     if (log) {
-        const int gameTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
-        const GameCore::PlayerTypes playerId = m_player->GetID();
-        log->Message("%d, %d, %s, %s", gameTurn, playerId,
+        log->Message("%d, %d, %s, %s",
+                     Context::Globals::GetGame()->GetCurrentGameTurn(), m_player->GetID(),
                      definition.OpName.c_str(), "Started");
     }
     return true;
@@ -574,6 +608,15 @@ void Operation::InitArchive() {
 // Linux XP2 RVA 0x206dfc0
 const GameCore::PlotCoord & Operation::GetTargetPoint() const {
     return m_target.get().Location;
+}
+
+// Linux XP2 RVA 0x215d5b0
+GameCore::UnitTypes Operation::GetNeededUnit() const {
+    for (const auto & team : m_teams.get()) {
+        const GameCore::UnitTypes neededUnit = team.GetNeededUnit();
+        if (neededUnit != GameCore::UnitTypes{-1}) return neededUnit;
+    }
+    return GameCore::UnitTypes{-1};
 }
 
 // Linux XP2 RVA 0x2702c80
