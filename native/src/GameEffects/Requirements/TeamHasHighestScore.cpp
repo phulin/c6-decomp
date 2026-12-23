@@ -84,29 +84,32 @@ bool TeamHasHighestScore::ContainsTeam(std::vector<TeamScore>& scores, GameCore:
 // Linux XP2 RVA 0x2393540
 RequirementState TeamHasHighestScore::Test() {
     const auto& object = GetSubject();
-    const auto* context = object->QueryInterface<IGameInterface>();
-    const auto* subject = object->QueryInterface<ITeamInterface>();
-    if (context && subject) {
-        const auto team = subject->GetTeam();
-        const auto* game = context->GetGame();
+    const auto* gameInterface = object->QueryInterface<IGameInterface>();
+    const auto* teamInterface = object->QueryInterface<ITeamInterface>();
+    if (gameInterface && teamInterface) {
+        const auto team = teamInterface->GetTeam();
+        const auto* game = gameInterface->GetGame();
         if (game) {
             const auto& majors = game->GetPlayerManager().GetAliveMajors();
-            if (std::any_of(majors.begin(), majors.end(),
+            const bool hasOurTeam = std::any_of(majors.begin(), majors.end(),
                 // Linux XP2 RVA 0x2408410
                 [&team](const GameCore::Player::Instance* player) {
                     return player->GetTeam() == team;
-                })) {
+                });
+            if (hasOurTeam) {
 
-                std::map<GameCore::TeamTypes, FixedPointT<8>> totals;
-                for (const auto* player : majors) totals.emplace(player->GetTeam(), 0);
-                for (const auto* player : majors) {
-                    const FixedPointT<8> score(player->GetScore());
-                    totals[player->GetTeam()] += score;
+                std::map<GameCore::TeamTypes, FixedPointT<8>> indexed;
+                std::vector<TeamScore> scores;
+                for (GameCore::Player::Instance * const& p : majors) {
+                    indexed.emplace(p->GetTeam(), 0);
+                }
+                for (GameCore::Player::Instance * const& p : majors) {
+                    const FixedPointT<8> score(p->GetScore());
+                    indexed[p->GetTeam()] += score;
                 }
 
-                std::vector<TeamScore> scores;
                 scores.reserve(majors.size());
-                std::transform(totals.begin(), totals.end(), std::back_inserter(scores),
+                std::transform(indexed.begin(), indexed.end(), std::back_inserter(scores),
                     // Linux XP2 RVA 0x2408430
                     [](std::pair<GameCore::TeamTypes, FixedPointT<8>> entry) {
                         return TeamScore(entry.first, entry.second);
