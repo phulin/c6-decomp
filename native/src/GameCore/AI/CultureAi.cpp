@@ -665,9 +665,10 @@ GameCore::AI::OffTurnProcessingStatus CultureAi::DoOffTurn(
                 if (greatWork == nullptr) continue;
                 const auto * objectType = greatWork->GetGreatWorkObjectReference();
                 const auto * pseudoYield = objectType->GetPseudoYieldReference();
-                const auto index = static_cast<std::size_t>(pseudoYield->GetCollectionIndex());
-                if (m_pseudoYieldPreferences.get().at(index) == GameCore::FixedPoint{0})
-                    m_pseudoYieldPreferences.edit()[index] = 0.5f;
+                const int index = static_cast<int>(pseudoYield->GetCollectionIndex());
+                if (m_pseudoYieldPreferences.get().at(static_cast<std::size_t>(index)) ==
+                    GameCore::FixedPoint{0})
+                    m_pseudoYieldPreferences.edit()[static_cast<std::size_t>(index)] = 0.5f;
             }
         }
 
@@ -746,6 +747,7 @@ void CultureAi::PurchaseAndSlotPolicies(GameCore::CivicTypes completedCivic) {
     const int numGovernments = allGovts.GetCount();
     GameCore::GovernmentTypes bestGovernment{-1};
     GameCore::FixedPoint bestValue{0};
+    const GameCore::FixedPoint discountRate = m_player->GetGrandStrategicAI().GetPlayerDiscount();
     m_changingGovernment = true;
     for (int i = 0; i < numGovernments; ++i) {
         const auto * government = allGovts.At(static_cast<unsigned int>(i));
@@ -754,8 +756,6 @@ void CultureAi::PurchaseAndSlotPolicies(GameCore::CivicTypes completedCivic) {
         if (!GetCulture().CanChangeGovernment(govtType) &&
             GetCulture().GetCurrentGovernment() != govtType)
             continue;
-        const GameCore::FixedPoint discountRate =
-            m_player->GetGrandStrategicAI().GetPlayerDiscount();
         const int horizon = Context::Globals::GetGame()->GetGlobalAi().GetHorizon(
             ValueHorizon::SHORT);
         const GameCore::FixedPoint govtValue = ValueManager::Value(
