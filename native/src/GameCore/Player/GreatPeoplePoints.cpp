@@ -123,17 +123,18 @@ GameCore::FixedPoint GreatPeoplePoints::GetPointsTotal(GameCore::GreatPersonClas
 
 // Linux XP2 RVA 0x2b12460
 void GreatPeoplePoints::SetPointsTotal(GameCore::GreatPersonClassTypes eClass, GameCore::FixedPoint xValue) {
-    const int index = static_cast<int>(eClass);
-    if (index < 0 || index >= static_cast<int>(m_axPointsTotal.get().size())) return;
+    if (static_cast<int>(eClass) < 0 ||
+        static_cast<int>(eClass) >= static_cast<int>(m_axPointsTotal.get().size())) return;
     if (!(xValue >= GameCore::FixedPoint(0))) xValue = 0;
-    if (!CanEarnPoints() && xValue > m_axPointsTotal.get()[static_cast<uint>(index)]) return;
-    const FixedPoint xOldValue = m_axPointsTotal.get()[static_cast<uint>(index)];
+    if (!CanEarnPoints() && xValue > m_axPointsTotal.get()[static_cast<uint>(eClass)]) return;
+    FixedPoint xOldValue = m_axPointsTotal.get()[static_cast<uint>(eClass)];
     if (xValue != xOldValue) {
-        m_axPointsTotal.edit()[static_cast<uint>(index)] = xValue;
+        m_axPointsTotal.edit()[static_cast<uint>(eClass)] = xValue;
         Context::Globals::GetGame()->GetSignals().OnGreatPersonPointsChanged.Dispatch(
             m_pPlayer.edit(), eClass, xValue, xValue - xOldValue);
         Reporting::Event::Type event(0x884c48ceu);
-        Reporting::Event::Send(event, static_cast<int>(GetPlayer().GetID()));
+        const int playerId = static_cast<int>(GetPlayer().GetID());
+        Reporting::Event::Send(event, playerId);
     }
 }
 
@@ -360,7 +361,7 @@ GameCore::FixedPoint GreatPeoplePoints::CalculatePointsPerTurn(GameCore::GreatPe
             const GameCore::District::Instance * pkDistrict = city.GetDistricts().GetDistrictByID(districtID);
             if (!pkDistrict->IsComplete()) continue;
             if (pkDistrict->IsPillaged()) continue;
-            for (const auto * it : districtPoints) {
+            for (auto * const & it : districtPoints) {
                 const GameCore::Definition::District * const pDistrictReference = it->GetDistrictReference();
                 if (!pDistrictReference) continue;
                 if (static_cast<uint>(pkDistrict->GetType()) != pDistrictReference->GetCollectionIndex()) continue;
@@ -368,11 +369,11 @@ GameCore::FixedPoint GreatPeoplePoints::CalculatePointsPerTurn(GameCore::GreatPe
                 if (!pClassReference) continue;
                 if (pClassReference->GetCollectionIndex() != static_cast<uint>(eClass)) continue;
                 xCityPoints += GameCore::FixedPoint(pkDistrict->GetGreatPersonPointAdjuster());
-                const int iPoints = it->GetPointsPerTurn() * (pkDistrict->GetGreatPersonPointMultiplier() + 100) / 100;
-                xCityPoints += GameCore::FixedPoint(iPoints);
+                xCityPoints += GameCore::FixedPoint(
+                    it->GetPointsPerTurn() * (pkDistrict->GetGreatPersonPointMultiplier() + 100) / 100);
             }
             xCityPoints += pkDistrict->GetGreatPersonPointChange(eClass);
-            for (const auto * it : districtPointsPerCitizen) {
+            for (auto * const & it : districtPointsPerCitizen) {
                 const GameCore::Definition::District * const pDistrictReference = it->GetDistrictReference();
                 if (!pDistrictReference) continue;
                 if (static_cast<uint>(pkDistrict->GetType()) != pDistrictReference->GetCollectionIndex()) continue;
@@ -388,7 +389,7 @@ GameCore::FixedPoint GreatPeoplePoints::CalculatePointsPerTurn(GameCore::GreatPe
             }
         }
         const auto & buildingPoints = Definitions::GetBuilding_GreatPersonPointDefinitions();
-        for (const auto * it : buildingPoints) {
+        for (auto * const & it : buildingPoints) {
             const GameCore::Definition::GreatPersonClass * const pClassReference = it->GetGreatPersonClassReference();
             if (!pClassReference) continue;
             if (pClassReference->GetCollectionIndex() != static_cast<uint>(eClass)) continue;
@@ -471,11 +472,11 @@ void GreatPeoplePoints::OnProjectAdvanced(GameCore::ProjectTypes eProject, GameC
 void GreatPeoplePoints::OnGreatPersonCreated(GameCore::Unit::Instance * greatPerson,
                                               GameCore::GreatPersonIndividualTypes, GameCore::YieldTypes, int) {
     GreatPersonEarnedBoostList aList = GetGreatPersonEarnedBoosts(greatPerson->GetGreatPerson().GetClass());
-    for (const auto & kBoost : aList) {
+    for (auto & kBoost : aList) {
         if (kBoost.m_bOtherPlayers && greatPerson->GetOwner() == m_pPlayer->GetID()) continue;
         if (!kBoost.m_bOtherPlayers && greatPerson->GetOwner() != m_pPlayer->GetID()) continue;
-        const bool bTechBoost = kBoost.m_bTechBoost;
-        GameCore::Player::Instance * const pPlayer = m_pPlayer.operator->();
+        bool bTechBoost = kBoost.m_bTechBoost;
+        GameCore::Player::Instance * pPlayer = m_pPlayer.operator->();
         if (bTechBoost) pPlayer->EditTechs().GrantRandomBoostGoodyHut(1, GameCore::BOOST_SOURCE_WONDER);
         else pPlayer->EditCulture().GrantRandomBoostGoodyHut(1, GameCore::BOOST_SOURCE_WONDER);
     }
