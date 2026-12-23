@@ -113,6 +113,8 @@ build reconstruction/XP2.stamp: declarations {quote(src)} | {quote(wrapper)}
     # conflicts with another source in its batch. Preserve the original
     # linkage and leave subsequent batch indices unchanged.
     standalone = {
+        # The file-local variant manager requires host startup support.
+        native / "src/GameCore/AI/Operation/OperationEvaluator.cpp",
         native / "src/GameCore/Map/Instance.cpp",
         native / "src/GameCore/Map/Territory/Instance.cpp",
         native / "src/GameCore/Reporting/Notification/Instance.cpp",
@@ -205,7 +207,10 @@ build reconstruction/XP2.stamp: declarations {quote(src)} | {quote(wrapper)}
     # but leave it out of the standalone test link. A test that actually
     # calls into that unit requires host support and fails to link without it.
     if objects and tests:
-        startup = {"reconstruction/src/GameCore/Map/Plot/Properties.o"}
+        startup = {
+            "reconstruction/src/GameCore/Map/Plot/Properties.o",
+            "reconstruction/src/GameCore/AI/Operation/OperationEvaluator.o",
+        }
         test_archive = "reconstruction/test-" + Path(archive).name
         members = [obj for obj in objects if obj not in startup]
         ninja += f"build {test_archive}: test_archive {' '.join(members)}\n"

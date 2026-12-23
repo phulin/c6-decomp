@@ -62,7 +62,7 @@ void GameCore::AI::Operation::OperationEvaluator::StartupGame() {
 
 namespace GameCore::AI::Operation {
 
-Data::TypedVariantManager ms_kVariantManager;
+static Data::TypedVariantManager ms_kVariantManager;
 
 // Linux XP2 RVA 0x214eba0
 GameCore::IDType OperationEvaluator::GetRunningOperation() const {
