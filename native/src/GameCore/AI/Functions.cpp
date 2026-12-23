@@ -379,9 +379,8 @@ GameCore::FixedPoint PeaceDealValue(const GameCore::Player::Instance & owner,
                 owner.GetTargets().GetKnowledgeBase().GetKnownCity(enemyCityId);
             if (!cityKnowledge) continue;
 
-            const GameCore::FixedPoint cityValue =
+            peaceValue -=
                 GameCore::AI::ValueManager::CityValue(*cityKnowledge, &owner);
-            peaceValue -= cityValue;
         }
     }
 
