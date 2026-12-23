@@ -53,23 +53,25 @@ bool DiplomacyAgendaHorseLord::Apply(const GameEffects::PlayerReference & object
     if (!mainPlayerStrength) return false;
 
     int diploAdjustment = 0;
-    if (object->IsMajor()) {
-        int thisPlayerStrength = object->GetStats().GetNumUnitsOfPromotionClass(m_eFirstClass);
+    const bool major = object->IsMajor();
+    int thisPlayerStrength = 0;
+    if (major) {
+        thisPlayerStrength = object->GetStats().GetNumUnitsOfPromotionClass(m_eFirstClass);
         if (int(m_eSecondClass) != -1)
             thisPlayerStrength += object->GetStats().GetNumUnitsOfPromotionClass(m_eSecondClass);
-        if (!thisPlayerStrength) {
-            diploAdjustment = m_BottomRankingDiploMod;
-        } else {
-            for (GameCore::Player::Instance * pkPlayer :
-                 GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
-                if (pkPlayer->GetID() != object->GetID() && pkPlayer->IsMajor()) {
-                    int otherPlayerStrength = pkPlayer->GetStats().GetNumUnitsOfPromotionClass(m_eFirstClass);
-                    if (int(m_eSecondClass) != -1)
-                        otherPlayerStrength += pkPlayer->GetStats().GetNumUnitsOfPromotionClass(m_eSecondClass);
-                }
+    }
+    if (thisPlayerStrength) {
+        for (GameCore::Player::Instance * pkPlayer :
+             GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
+            if (pkPlayer->GetID() != object->GetID() && pkPlayer->IsMajor()) {
+                int otherPlayerStrength = pkPlayer->GetStats().GetNumUnitsOfPromotionClass(m_eFirstClass);
+                if (int(m_eSecondClass) != -1)
+                    otherPlayerStrength += pkPlayer->GetStats().GetNumUnitsOfPromotionClass(m_eSecondClass);
             }
-            diploAdjustment = m_TopRankingDiploMod;
         }
+        diploAdjustment = m_TopRankingDiploMod;
+    } else if (major) {
+        diploAdjustment = m_BottomRankingDiploMod;
     }
     SetModifierValue(diploAdjustment);
     DiplomacySimpleEffect::Apply(object, modifierId);
