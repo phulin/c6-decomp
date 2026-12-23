@@ -1,7 +1,11 @@
 #include "GameCore/Message/Functions.inl"
 #include "FixedPointT.inl"
 #include "FAutoVariableCopy.inl"
+#include "AutoVariable/Functions.hpp"
+#include "FAutoVariableConstructor.inl"
 #include "FAutoVariableDestructor.inl"
+#include "FAutoArchiveClassContainer.inl"
+#include "AutoVariableString.hpp"
 #include "Types/VectorLifetime.inl"
 
 #include "String/BasicT.inl"
@@ -56,6 +60,7 @@
 #include "GameCore/Definition/DiplomaticAction.hpp"
 #include "GameCore/Definition/Discussion.hpp"
 #include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/Governor.hpp"
 #include "GameCore/Definition/GovernorPromotion.hpp"
 #include "GameCore/Definition/Improvement.hpp"
 #include "GameCore/Definition/Leader.hpp"
@@ -80,6 +85,8 @@
 #include "GameCore/Player/Governors.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/DatabaseUtility.hpp"
+#include "GameEffects/Memory/Allocator.inl"
 #include "GameEffects/Instance.hpp"
 #include "Platform/Job.hpp"
 #include "Platform/JobID.hpp"
@@ -111,6 +118,24 @@ bool GameCore::AI::GlobalAi::AreJobsRunning() const {
 namespace GameCore::AI {
 
 int GlobalAi::s_barbarianLeader = -1;
+
+// Linux XP2 RVA 0x20f59a0
+GlobalAi::GlobalAi()
+    : m_syncArchive(*this, AutoVariableString("GlobalAI"), AutoVariable::GetSyncManager()),
+      m_yieldAdvantage(AutoVariableString("m_yieldAdvantage"), m_syncArchive),
+      m_yieldError(AutoVariableString("m_yieldError"), m_syncArchive),
+      m_numStartingCities(AutoVariableString("m_numStartingCities"), m_syncArchive, 0u, false),
+      m_processingAis(AutoVariableString("m_processingAis"), m_syncArchive, 0, false),
+      m_defaultAiDiscount(AutoVariableString("m_defaultAiDiscount"), m_syncArchive, FixedPoint{2}, false),
+      m_valueHorizons(AutoVariableString("m_valueHorizons"), m_syncArchive),
+      m_mayhemTracker(AutoVariableString("m_mayhemTracker"), m_syncArchive),
+      m_controlFactory(AutoVariableString("m_controlFactory"), m_syncArchive),
+      m_aiJobList(0) {
+    m_eState = InitializationState::UNINITIALIZED;
+    m_bJobsRunning = false;
+    m_bJobsReleasedGameCoreLock = false;
+    s_barbarianLeader = -1;
+}
 
 // Linux XP2 RVA 0x20f46e0
 void MayhemTracker::Reset(GameCore::AI::GlobalAi &) {
@@ -700,6 +725,193 @@ void GlobalAi::InitializeAiSystems() {
 // Linux XP2 RVA 0x20f9a30
 void GlobalAi::InitializeAnalyzers() {
     InitializeModifierAnalyzers();
+}
+
+// Linux XP2 RVA 0x20f9a40
+void GlobalAi::InitializeModifierAnalyzers() {
+    if (!Context::Globals::GetGame()) return;
+
+    const auto& databaseUtility = Context::Globals::GetGame()->GetGameEffects()->GetDatabaseUtility();
+    const auto& alliances = Definitions::GetAllianceDefinitions();
+    for (int i = 0; i < 4; ++i)
+        m_allianceModifiers[i].reserve(alliances.GetCount());
+    const char* modQuery = GameEffects::DatabaseUtility::GetAllianceModifiersSql();
+    for (const auto& allianceDef : alliances) {
+        ::String::Basic level;
+        for (int i = 0; i < 4; ++i) {
+            level.Format("%d", i + 1);
+            auto modifiers = databaseUtility.GetModifierDefinitions(
+                modQuery, allianceDef->GetAllianceType(), level.c_str());
+            auto& modifierList = m_allianceModifiers[i].emplace_back();
+            modifierList.reserve(modifiers.size());
+            for (const auto& mod : modifiers) {
+                auto& analyzer = modifierList.emplace_back();
+                m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
+            }
+        }
+    }
+
+    const auto& buildings = Definitions::GetBuildingDefinitions();
+    m_buildingModifiers.reserve(buildings.GetCount());
+    modQuery = GameEffects::DatabaseUtility::GetBuildingModifiersSql();
+    for (const auto& buildingDef : buildings) {
+        auto modifiers = databaseUtility.GetModifierDefinitions(modQuery, buildingDef->GetBuildingType());
+        auto& modifierList = m_buildingModifiers.emplace_back();
+        modifierList.reserve(modifiers.size());
+        for (const auto& mod : modifiers) {
+            auto& analyzer = modifierList.emplace_back();
+            m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
+        }
+    }
+
+    const auto& commemorations = Definitions::GetCommemorationTypeDefinitions();
+    m_commemorationModifiers.reserve(commemorations.GetCount());
+    modQuery = GameEffects::DatabaseUtility::GetCommemorationModifiersSql();
+    for (const auto& commemorationDef : commemorations) {
+        auto modifiers = databaseUtility.GetModifierDefinitions(modQuery, commemorationDef->GetCommemorationType());
+        auto& modifierList = m_commemorationModifiers.emplace_back();
+        modifierList.reserve(modifiers.size());
+        for (const auto& mod : modifiers) {
+            auto& analyzer = modifierList.emplace_back();
+            m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
+        }
+    }
+
+    const auto& congressResolutions = Definitions::GetResolutionDefinitions();
+    m_congressResolutionOptOneModifiers.reserve(congressResolutions.GetCount());
+    m_congressResolutionOptTwoModifiers.reserve(congressResolutions.GetCount());
+    modQuery = GameEffects::DatabaseUtility::GetCongressResolutionModifiersSql();
+    for (const auto& resolutionDef : congressResolutions) {
+        auto modifiers = databaseUtility.GetModifierDefinitions(
+            modQuery, resolutionDef->GetResolutionType(), "1");
+        auto& modifierOneList = m_congressResolutionOptOneModifiers.emplace_back();
+        modifierOneList.reserve(modifiers.size());
+        for (const auto& mod : modifiers) {
+            auto& analyzer = modifierOneList.emplace_back();
+            m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
+        }
+
+        modifiers = databaseUtility.GetModifierDefinitions(
+            modQuery, resolutionDef->GetResolutionType(), "2");
+        auto& modifierTwoList = m_congressResolutionOptTwoModifiers.emplace_back();
+        modifierTwoList.reserve(modifiers.size());
+        for (const auto& mod : modifiers) {
+            auto& analyzer = modifierTwoList.emplace_back();
+            m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
+        }
+    }
+
+    const auto& districts = Definitions::GetDistrictDefinitions();
+    m_districtModifiers.reserve(districts.GetCount());
+    modQuery = GameEffects::DatabaseUtility::GetDistrictModifiersSql();
+    for (const auto& districtDef : districts) {
+        auto modifiers = databaseUtility.GetModifierDefinitions(modQuery, districtDef->GetDistrictType());
+        auto& modifierList = m_districtModifiers.emplace_back();
+        modifierList.reserve(modifiers.size());
+        for (const auto& mod : modifiers) {
+            auto& analyzer = modifierList.emplace_back();
+            m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
+        }
+    }
+
+    const auto& governors = Definitions::GetGovernorDefinitions();
+    m_governorModifiers.reserve(governors.GetCount());
+    modQuery = GameEffects::DatabaseUtility::GetGovernorModifiersSql();
+    for (const auto& governorDef : governors) {
+        auto modifiers = databaseUtility.GetModifierDefinitions(modQuery, governorDef->GetGovernorType());
+        auto& modifierList = m_governorModifiers.emplace_back();
+        modifierList.reserve(modifiers.size());
+        for (const auto& mod : modifiers) {
+            auto& analyzer = modifierList.emplace_back();
+            m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
+        }
+    }
+
+    const auto& govPromotions = Definitions::GetGovernorPromotionDefinitions();
+    m_governorPromotionModifiers.reserve(govPromotions.GetCount());
+    modQuery = GameEffects::DatabaseUtility::GetGovernorPromotionsModifiersSql();
+    for (const auto& promotionDef : govPromotions) {
+        auto modifiers = databaseUtility.GetModifierDefinitions(modQuery, promotionDef->GetGovernorPromotionType());
+        auto& modifierList = m_governorPromotionModifiers.emplace_back();
+        modifierList.reserve(modifiers.size());
+        for (const auto& mod : modifiers) {
+            auto& analyzer = modifierList.emplace_back();
+            m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
+        }
+    }
+
+    const auto& improvements = Definitions::GetImprovementDefinitions();
+    m_improvementModifiers.reserve(improvements.GetCount());
+    modQuery = GameEffects::DatabaseUtility::GetImprovementModifiersSql();
+    for (const auto& improvementDef : improvements) {
+        auto modifiers = databaseUtility.GetModifierDefinitions(modQuery, improvementDef->GetImprovementType());
+        auto& modifierList = m_improvementModifiers.emplace_back();
+        modifierList.reserve(modifiers.size());
+        for (const auto& mod : modifiers) {
+            auto& analyzer = modifierList.emplace_back();
+            m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
+        }
+    }
+
+    const auto& leaders = Definitions::GetLeaderDefinitions();
+    m_playerModifiers.reserve(leaders.GetCount());
+    modQuery = GameEffects::DatabaseUtility::GetPlayerTraitModifiersSql();
+    for (const auto& leaderDef : leaders) {
+        auto& modifierList = m_playerModifiers.emplace_back();
+        const auto& civilizations = leaderDef->GetCivilizationCollection();
+        int numCivsForLeader = 0;
+        for (const auto& civilizationDef : civilizations) {
+            if (numCivsForLeader == 0) {
+                auto modifiers = databaseUtility.GetModifierDefinitions(
+                    modQuery, leaderDef->GetLeaderType(), civilizationDef->GetCivilizationType());
+                modifierList.reserve(modifiers.size());
+                for (const auto& mod : modifiers) {
+                    auto& analyzer = modifierList.emplace_back();
+                    m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
+                }
+            }
+            ++numCivsForLeader;
+        }
+    }
+
+    const auto& projects = Definitions::GetProjectDefinitions();
+    m_projectModifiers.reserve(projects.GetCount());
+    modQuery = GameEffects::DatabaseUtility::GetProjectModifiersSql();
+    for (const auto& projectDef : projects) {
+        auto modifiers = databaseUtility.GetModifierDefinitions(modQuery, projectDef->GetProjectType());
+        auto& modifierList = m_projectModifiers.emplace_back();
+        modifierList.reserve(modifiers.size());
+        for (const auto& mod : modifiers) {
+            auto& analyzer = modifierList.emplace_back();
+            m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
+        }
+    }
+
+    const auto& policies = Definitions::GetPolicyDefinitions();
+    m_policyModifiers.reserve(policies.GetCount());
+    modQuery = GameEffects::DatabaseUtility::GetPolicyModifiersSql();
+    for (const auto& policyDef : policies) {
+        auto modifiers = databaseUtility.GetModifierDefinitions(modQuery, policyDef->GetPolicyType());
+        auto& modifierList = m_policyModifiers.emplace_back();
+        modifierList.reserve(modifiers.size());
+        for (const auto& mod : modifiers) {
+            auto& analyzer = modifierList.emplace_back();
+            m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
+        }
+    }
+
+    const auto& units = Definitions::GetUnitDefinitions();
+    m_unitAbilityModifiers.reserve(units.GetCount());
+    modQuery = GameEffects::DatabaseUtility::GetUnitAbilityModifiersForUnitSql();
+    for (const auto& unitDef : units) {
+        auto modifiers = databaseUtility.GetModifierDefinitions(modQuery, unitDef->GetUnitType());
+        auto& modifierList = m_unitAbilityModifiers.emplace_back();
+        modifierList.reserve(modifiers.size());
+        for (const auto& mod : modifiers) {
+            auto& analyzer = modifierList.emplace_back();
+            m_gameEffectsAnalyzer.InitializeModifierAnalysis(mod, analyzer);
+        }
+    }
 }
 
 // Linux XP2 RVA 0x20fb200
