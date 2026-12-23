@@ -6,7 +6,7 @@
 #include "GameCore/Game/Economic/Manager.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Map/Instance.hpp"
-#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.inl"
 #include "GameCore/Map/Resource/Builder.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.inl"
@@ -45,6 +45,7 @@ bool HeroCreateRandomResource::CanStart(const GameCore::Unit::Instance* pkUnit, 
                                         bool bIsExclusionTest, ResultsType* pkResults) {
     if (!HeroBaseHandler::CanStart(pkUnit, kRequest, bIsExclusionTest, pkResults)) return false;
 
+    bool bCanStartNow = false;
     eastl::vector<Localization::String> errors;
     const GameCore::PlotCoord location(pkUnit->GetLocation());
     if (!location.IsValid()) return false;
@@ -55,38 +56,45 @@ bool HeroCreateRandomResource::CanStart(const GameCore::Unit::Instance* pkUnit, 
     const auto* plot = map->GetPlot(location);
     if (!plot) return false;
 
+    bool bValidLocation = true;
     if (plot->GetOwner() != static_cast<GameCore::PlayerTypes>(-1)) {
         Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_OWNED_PLOT");
         errors.push_back(error);
+        bValidLocation = false;
     } else if (plot->GetResourceType() != static_cast<GameCore::ResourceTypes>(-1)) {
         Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_ON_RESOURCE");
         errors.push_back(error);
+        bValidLocation = false;
     } else if (plot->GetImprovementType() != static_cast<GameCore::ImprovementTypes>(-1)) {
         Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_ON_IMPROVEMENT");
         errors.push_back(error);
+        bValidLocation = false;
     } else {
-        const auto& resources = Definitions::GetResourceDefinitions();
-        auto resource = resources.begin();
-        const auto end = resources.end();
         bool bFoundResource = false;
-        while (resource != end && !bFoundResource) {
-            bFoundResource = ResourceIsValidAtTarget(*resource, plot);
-            ++resource;
+        for (auto* const pkResourceInfo : Definitions::GetResourceDefinitions()) {
+            if (ResourceIsValidAtTarget(pkResourceInfo, plot)) {
+                bFoundResource = true;
+                break;
+            }
         }
-        if (bFoundResource) return true;
-        Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_NO_VALID_RESOURCES");
-        errors.push_back(error);
+
+        if (!bFoundResource) {
+            Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_NO_VALID_RESOURCES");
+            errors.push_back(error);
+            bValidLocation = false;
+        }
     }
 
-    if (pkResults && errors.size()) {
-        auto error = errors.begin();
-        const auto end = errors.end();
-        for (; error != end; ++error) {
-            Localization::String text(*error);
-            Reporting::AddString(*pkResults, 0x87150719u, text);
+    bCanStartNow = bValidLocation;
+    if (!bCanStartNow && pkResults) {
+        if (errors.size() > 0) {
+            for (Localization::String text : errors) {
+                Reporting::AddString(*pkResults, 0x87150719u, text);
+            }
         }
     }
-    return bIsExclusionTest;
+
+    return bCanStartNow || bIsExclusionTest;
 }
 
 // Linux XP2 RVA 0x2d84f80

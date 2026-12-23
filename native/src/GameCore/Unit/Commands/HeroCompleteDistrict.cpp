@@ -45,6 +45,7 @@ bool HeroCompleteDistrict::CanStart(const GameCore::Unit::Instance* pkUnit, cons
                                     bool bIsExclusionTest, ResultsType* pkResults) {
     if (!HeroBaseHandler::CanStart(pkUnit, kRequest, bIsExclusionTest, pkResults)) return false;
 
+    bool bValidTarget = false;
     eastl::vector<Localization::String> errors;
     const GameCore::PlotCoord location(pkUnit->GetLocation());
     if (!location.IsValid()) return false;
@@ -55,30 +56,29 @@ bool HeroCompleteDistrict::CanStart(const GameCore::Unit::Instance* pkUnit, cons
     const auto* plot = map->GetPlot(location);
     if (!plot) return false;
 
-    const auto& diplomacy = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner()).GetDiplomacy();
-    bool canStart = bIsExclusionTest;
-    if (diplomacy.IsAtWarWith(plot->GetOwner())) {
+    const auto& kPlayer = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
+    if (kPlayer.GetDiplomacy().IsAtWarWith(plot->GetOwner())) {
         Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_DISTRICT_AT_WAR");
         errors.push_back(error);
     } else {
         const auto* district = GameCore::City::CManager::GetDistrictAt(plot->GetLocation());
-        if (district && !district->IsComplete()) {
-            canStart = true;
-        } else {
+        if (district == nullptr || district->IsComplete()) {
             Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_NOT_ON_INCOMPLETE_DISTRICT");
             errors.push_back(error);
+        } else {
+            bValidTarget = true;
         }
     }
 
-    if (pkResults && errors.size()) {
-        auto error = errors.begin();
-        const auto end = errors.end();
-        for (; error != end; ++error) {
-            Localization::String text(*error);
-            GameCore::Reporting::AddString(*pkResults, 0x87150719u, text);
+    if (!bValidTarget && pkResults) {
+        if (errors.size() > 0) {
+            for (Localization::String text : errors) {
+                GameCore::Reporting::AddString(*pkResults, 0x87150719u, text);
+            }
         }
     }
-    return canStart;
+
+    return bValidTarget || bIsExclusionTest;
 }
 
 // Linux XP2 RVA 0x2d84980
