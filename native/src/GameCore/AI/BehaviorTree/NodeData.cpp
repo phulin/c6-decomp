@@ -2,7 +2,981 @@
 #include "GameCore/AI/BehaviorTree/NodeTypes.hpp"
 #include "GameCore/AI/BehaviorTree/SharedData.inl"
 
+#include "AutoVariableString.hpp"
+#include "FixedPointT.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/Difficulty.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/Improvement.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/UnitAiType.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "Serialization/Enum.inl"
+#include "Serialization/FieldStreams.inl"
+#include "Serialization/Hash.inl"
+
+namespace Serialization {
+
+OStream& operator<<(OStream&, const GameCore::DomainTypes&);
+IStream& operator>>(IStream&, GameCore::DomainTypes&);
+OStream& operator<<(OStream&, const GameCore::PlayerTypes&);
+IStream& operator>>(IStream&, GameCore::PlayerTypes&);
+OStream& operator<<(OStream&, const GameCore::UnitTypes&);
+IStream& operator>>(IStream&, GameCore::UnitTypes&);
+
+template<class T>
+OStream& operator<<(OStream& stream, const GameCore::AI::BehaviorTree::SharedData<T>& field) {
+    field.Write(stream);
+    return stream;
+}
+
+template<class T>
+IStream& operator>>(IStream& stream, GameCore::AI::BehaviorTree::SharedData<T>& field) {
+    field.Read(stream);
+    return stream;
+}
+
+} // namespace Serialization
+
 namespace GameCore::AI::BehaviorTree {
+
+// Linux XP2 RVA 0x26e9ff0
+void NodeData::WriteNodeData(Serialization::OStream& stream, NODE_TYPE node) const {
+    stream << 33;
+    if (node == NT_CONCURRENT) {
+        stream << ConcurrentNode.MaxFailures;
+        stream << ConcurrentNode.ExitOnSuccess;
+        stream << ConcurrentNode.CurrentFailures;
+        stream << ConcurrentNode.LastChildIndex;
+        return;
+    }
+    if (node == NT_PRIORITY) return;
+    if (node == NT_SEQUENCE) {
+        stream << SequenceNode.Looping;
+        return;
+    }
+    if (node == NT_ADDGOALTECH) {
+        stream << AddGoalTech.GoalUnits;
+        stream << AddGoalTech.GoalBuildings;
+        stream << AddGoalTech.GoalImprovements;
+        stream << AddGoalTech.GoalPlot;
+        stream << AddGoalTech.GoalTechs;
+        stream << AddGoalTech.PassAll;
+        stream << AddGoalTech.GoalCivics;
+        stream << AddGoalTech.ContractIds;
+        stream << AddGoalTech.PresentValue;
+        stream << AddGoalTech.PresentValueAlreadyIncluded;
+        stream << AddGoalTech.TechContract;
+        Serialization::EnumToStream(stream, AddGoalTech.TechToResearch);
+        stream << AddGoalTech.CivicContract;
+        Serialization::EnumToStream(stream, AddGoalTech.CivicToResearch);
+        Serialization::EnumToStream(stream, AddGoalTech.ContractOwner);
+        return;
+    }
+    if (node == NT_ARCHAEOLOGIST_DIG) {
+        stream << ArchaeologistDig.GoalPlot;
+        stream << ArchaeologistDig.ChosenUnit;
+        return;
+    }
+    if (node == NT_ARCHAEOLOGIST_DONATE) {
+        stream << ArchaeologistDonate.ChosenUnit;
+        return;
+    }
+    if (node == NT_BARBARIAN_RAID) {
+        stream << BarbarianRaiding.TribeNumber;
+        stream << BarbarianRaiding.NeededScore;
+        stream << BarbarianRaiding.SignalAtStart;
+        stream << BarbarianRaiding.HasSignaled;
+        return;
+    }
+    if (node == NT_BUILD_FROM_CITY) {
+        stream << BuildFromCity.DesiredUnits;
+        stream << BuildFromCity.DesiredBuildings;
+        stream << BuildFromCity.DesiredDistricts;
+        stream << BuildFromCity.DesiredLocation;
+        stream << BuildFromCity.PresentValue;
+        stream << BuildFromCity.RequiredCity;
+        stream << BuildFromCity.ReleaseUnitWhenBuilt;
+        stream << BuildFromCity.ContractId;
+        stream << BuildFromCity.ContractPriority;
+        stream << BuildFromCity.UnitContract;
+        stream << BuildFromCity.ChosenCity;
+        stream << BuildFromCity.MakeContract;
+        Serialization::EnumToStream(stream, BuildFromCity.ContractOwner);
+        return;
+    }
+    if (node == NT_CITY_THREATENED) return;
+    if (node == NT_CITY_CAN_ALPHA) return;
+    if (node == NT_CITY_BUILD_RAILROAD) {
+        stream << CityBuildRailroad.NextPlot;
+        stream << CityBuildRailroad.OriginCity;
+        stream << CityBuildRailroad.DestinationCity;
+        return;
+    }
+    if (node == NT_NAVAL_CHOOSE_TARGET) {
+        stream << NavalChooseTarget.DomainString;
+        stream << NavalChooseTarget.FailIfNoTarget;
+        stream << NavalChooseTarget.ActualDomain;
+        stream << NavalChooseTarget.FoundValidTarget;
+        return;
+    }
+    if (node == NT_NAVAL_PATROL) return;
+    if (node == NT_NAVAL_PILLAGE) return;
+    if (node == NT_OPERATION_ATTACK) {
+        stream << OperationAttackUnits.LineOfMarch;
+        stream << OperationAttackUnits.NearbyUnits;
+        stream << OperationAttackUnits.EnemiesNear;
+        return;
+    }
+    if (node == NT_OPERATION_CHANGE_TARGET) {
+        stream << OperationChangeTarget.StrengthWithBackup;
+        stream << OperationChangeTarget.StrengthForFailure;
+        stream << OperationChangeTarget.FailOnInvalid;
+        stream << OperationChangeTarget.RequiredAiTag;
+        stream << OperationChangeTarget.AlwaysSwap;
+        stream << OperationChangeTarget.Fighting;
+        stream << OperationChangeTarget.SwapTarget;
+        return;
+    }
+    if (node == NT_OPERATION_IS_READY) return;
+    if (node == NT_OPERATION_AIR_ATTACK) {
+        stream << OperationAirAssault.CombatDistrictPriority;
+        stream << OperationAirAssault.ImprovementPriority;
+        stream << OperationAirAssault.PassiveDistrictPriority;
+        stream << OperationAirAssault.AirBomberUnitType;
+        stream << OperationAirAssault.PresentValue;
+        stream << OperationAirAssault.ContractId;
+        return;
+    }
+    if (node == NT_OPERATION_CITY_ATTACK) return;
+    if (node == NT_OPERATION_GARRISON_CITY) return;
+    if (node == NT_OPERATION_PILLAGE) {
+        stream << OperationPillage.PillageDistricts;
+        stream << OperationPillage.PillageImprovements;
+        stream << OperationPillage.GoodyHuts;
+        return;
+    }
+    if (node == NT_OPERATION_PROTECT) {
+        stream << OperationProtectUnits.ProtectPercent;
+        stream << OperationProtectUnits.ProtectOutsideRange;
+        stream << OperationProtectUnits.EndangeredUnits;
+        return;
+    }
+    if (node == NT_OPERATION_SIEGE_CITY) return;
+    if (node == NT_OPERATION_MOVE) {
+        stream << OperationMove.MovePosition;
+        stream << OperationMove.NearestUnit;
+        stream << OperationMove.IgnoreNewRecruits;
+        stream << OperationMove.InterUnitDistance;
+        stream << OperationMove.LeaderUnitTag;
+        stream << OperationMove.AlwaysRunning;
+        stream << OperationMove.CanExplore;
+        stream << OperationMove.GoodPosition;
+        stream << OperationMove.RequestId;
+        stream << OperationMove.VerifyRequestId;
+        Serialization::WriteIndexToHash(stream, static_cast<uint>(OperationMove.LeaderAiType), Definitions::GetUnitAiTypeDefinitions());
+        return;
+    }
+    if (node == NT_OPERATION_NAVAL_ESCORT) {
+        stream << OperationNavalEscort.MovePosition;
+        stream << OperationNavalEscort.EscortsNeeded;
+        stream << OperationNavalEscort.EscortsRecruited;
+        return;
+    }
+    if (node == NT_CONTRACT_DECORATOR) {
+        stream << Contracts.Contract;
+        stream << Contracts.MultiContracts;
+        stream << Contracts.TurnsUntilRun;
+        stream << Contracts.BlockWhileRunning;
+        stream << Contracts.TurnsRemaining;
+        stream << Contracts.TurnsRunning;
+        return;
+    }
+    if (node == NT_DECODE_TRIGGER) {
+        stream << DecodeTrigger.OutputUnits;
+        stream << DecodeTrigger.OutputBuildings;
+        stream << DecodeTrigger.OutputImprovements;
+        stream << DecodeTrigger.OutputDistricts;
+        stream << DecodeTrigger.OutputCity;
+        stream << DecodeTrigger.OutputLocation;
+        stream << DecodeTrigger.OutputTech;
+        stream << DecodeTrigger.OutputCivic;
+        stream << DecodeTrigger.OutputPresentValue;
+        return;
+    }
+    if (node == NT_DIPLOMACY) {
+        stream << Diplomacy.DesiresDenouncement;
+        stream << Diplomacy.HasDenounced;
+        stream << Diplomacy.DesiresWarDeclaration;
+        stream << Diplomacy.IsAtWar;
+        stream << Diplomacy.PresentValue;
+        stream << Diplomacy.Contract;
+        return;
+    }
+    if (node == NT_FINDUNIT) {
+        stream << FindUnits.NeededUnits;
+        stream << FindUnits.UpgradeableUnits;
+        stream << FindUnits.GoalLocation;
+        stream << FindUnits.LocatedUnits;
+        stream << FindUnits.UnitTypeName;
+        return;
+    }
+    if (node == NT_NOTIFY_OWNER) {
+        stream << NotifyOwner.ExtraData;
+        return;
+    }
+    if (node == NT_BARBARIAN_SPAWN) {
+        stream << BarbarianSpawn.TribeNumber;
+        stream << BarbarianSpawn.NewRate;
+        stream << BarbarianSpawn.RaidingForce;
+        return;
+    }
+    if (node == NT_PLAYER_ABILITY_DECORATOR) {
+        stream << HasPlayerAbility.FailIfNone;
+        stream << HasPlayerAbility.BuildersMakeWonders;
+        stream << HasPlayerAbility.BuildersMakeDistricts;
+        stream << HasPlayerAbility.HasPassed;
+        return;
+    }
+    if (node == NT_RECRUIT_UNITS) {
+        stream << RecruitUnits.OperationInProgress;
+        stream << RecruitUnits.LastNumUnits;
+        stream << RecruitUnits.CurNumUnits;
+        stream << RecruitUnits.RecruitedToReady;
+        stream << RecruitUnits.UnitContract;
+        stream << RecruitUnits.AllowedRange;
+        stream << RecruitUnits.AllowCreation;
+        stream << RecruitUnits.RecruitValue;
+        stream << RecruitUnits.TimeLimit;
+        stream << RecruitUnits.AllowStealing;
+        stream << RecruitUnits.AllowLevying;
+        Serialization::WriteIndexToHash(stream, static_cast<uint>(RecruitUnits.UnitToMake), Definitions::GetUnitDefinitions());
+        return;
+    }
+    if (node == NT_RESERVE_PLOT) {
+        stream << ReservePlot.PlotToCheck;
+        stream << ReservePlot.ActualCity;
+        stream << ReservePlot.ReservationValue;
+        stream << ReservePlot.ReservationTag;
+        stream << ReservePlot.CityId;
+        stream << ReservePlot.ReservedLoc;
+        return;
+    }
+    if (node == NT_RUNTREE) {
+        stream << RunBehaviorTree.BehaviorTreeName;
+        stream << RunBehaviorTree.BehaviorTreeDataTag;
+        stream << RunBehaviorTree.Initialized;
+        stream << RunBehaviorTree.ChildTree;
+        return;
+    }
+    if (node == NT_CHOOSE_CITY) {
+        stream << ChooseCity.BuildingList;
+        stream << ChooseCity.ChosenCityId;
+        stream << ChooseCity.NeededDistrict;
+        stream << ChooseCity.DistrictLocation;
+        stream << ChooseCity.WonderLocation;
+        stream << ChooseCity.NoTech;
+        return;
+    }
+    if (node == NT_BUILDIMPROVEMENT) {
+        stream << BuildImprovement.WorkerList;
+        stream << BuildImprovement.ImprovementList;
+        stream << BuildImprovement.ImprovementLocation;
+        stream << BuildImprovement.Release;
+        stream << BuildImprovement.BuilderLocation;
+        stream << BuildImprovement.ChosenBuilder;
+        Serialization::EnumToStream(stream, BuildImprovement.ChosenImprovement);
+        stream << BuildImprovement.Repairing;
+        return;
+    }
+    if (node == NT_BUILDMILITARYIMPROVEMENT) {
+        stream << BuildMilitaryImprovement.DefensiveBuilding;
+        stream << BuildMilitaryImprovement.ImprovementName;
+        stream << BuildMilitaryImprovement.SpecificWorker;
+        Serialization::WriteIndexToHash(stream, static_cast<uint>(BuildMilitaryImprovement.SpecificImprovement), Definitions::GetImprovementDefinitions());
+        return;
+    }
+    if (node == NT_BUILDPRODUCTION) {
+        stream << BuildProduction.Location;
+        stream << BuildProduction.Release;
+        stream << BuildProduction.ChosenBuilder;
+        return;
+    }
+    if (node == NT_LOCK_UNITS) {
+        stream << LockUnits.Lock;
+        stream << LockUnits.SendReadySignal;
+        return;
+    }
+    if (node == NT_MAKE_FORMATION) {
+        stream << MakeFormation.DestroyFormation;
+        stream << MakeFormation.CombatUnitTag;
+        stream << MakeFormation.CivilianUnitTag;
+        stream << MakeFormation.SupportUnitTag;
+        stream << MakeFormation.NavalUnitTag;
+        return;
+    }
+    if (node == NT_MOVEUNIT) {
+        stream << MoveUnit.UnitList;
+        stream << MoveUnit.Location;
+        stream << MoveUnit.Release;
+        stream << MoveUnit.AllowDanger;
+        stream << MoveUnit.ChosenUnit;
+        stream << MoveUnit.Range;
+        return;
+    }
+    if (node == NT_PROTECT_UNIT) {
+        stream << ProtectUnit.UnitList;
+        stream << ProtectUnit.DamagePercentage;
+        stream << ProtectUnit.NumUnitsToProtect;
+        return;
+    }
+    if (node == NT_PURCHASE_PLOT) {
+        stream << PurchasePlot.ActualCity;
+        stream << PurchasePlot.Position;
+        stream << PurchasePlot.Contract;
+        stream << PurchasePlot.PlotContract;
+        stream << PurchasePlot.MakeContract;
+        stream << PurchasePlot.ContractOwner;
+        return;
+    }
+    if (node == NT_NOT) return;
+    if (node == NT_TURNLIMIT_DECORATOR) {
+        stream << TurnLimit.TurnLimit;
+        stream << TurnLimit.FailAtLimit;
+        stream << TurnLimit.TurnLimitIsMinimum;
+        stream << TurnLimit.NumTurns;
+        return;
+    }
+    if (node == NT_OPERATION_MOVE_ATTACK) {
+        stream << OperationAttackUnits.NearbyUnits;
+        stream << OperationAttackUnits.LineOfMarch;
+        stream << OperationAttackUnits.AllowUnequalAttacks;
+        stream << OperationAttackUnits.AlwaysRunning;
+        stream << OperationAttackUnits.NearTarget;
+        stream << OperationAttackUnits.EnemiesNear;
+        return;
+    }
+    if (node == NT_CHOOSE_IMPROVEMENT) {
+        stream << ChooseImprovement.ImprovementList;
+        stream << ChooseImprovement.BuilderList;
+        stream << ChooseImprovement.ImprovementLocation;
+        stream << ChooseImprovement.Improvement;
+        Serialization::EnumToStream(stream, ChooseImprovement.BuilderType);
+        return;
+    }
+    if (node == NT_CANCEL_CONTRACT) {
+        stream << CancelContract.ContractId;
+        return;
+    }
+    if (node == NT_DIFFICULTY_DECORATOR) {
+        stream << InDifficulty.LowEndDifficulty;
+        stream << InDifficulty.HighEndDifficulty;
+        stream << InDifficulty.ApplyToOpponent;
+        stream << InDifficulty.FailIfOutside;
+        Serialization::WriteIndexToHash(stream, static_cast<uint>(InDifficulty.LowDifficulty), Definitions::GetDifficultyDefinitions());
+        Serialization::WriteIndexToHash(stream, static_cast<uint>(InDifficulty.HighDifficulty), Definitions::GetDifficultyDefinitions());
+        return;
+    }
+    if (node == NT_HAS_GREAT_PERSON) {
+        stream << HasGreatPerson.GreatPerson;
+        Serialization::EnumToStream(stream, HasGreatPerson.GreatPersonClass);
+        return;
+    }
+    if (node == NT_USE_GREAT_PERSON) {
+        Serialization::EnumToStream(stream, UseGreatPerson.GreatPersonClass);
+        return;
+    }
+    if (node == NT_HAS_INQUISITION) {
+        stream << HasInquisition.Unused;
+        return;
+    }
+    if (node == NT_LAUNCH_INQUISITION) {
+        stream << LaunchInquisition.Units;
+        return;
+    }
+    if (node == NT_WILL_USE_NUKES) return;
+    if (node == NT_OPERATION_LAUNCH_NUKES) {
+        stream << LaunchNukes.TargetUnits;
+        return;
+    }
+    if (node == NT_SETTLE_ACTION) {
+        stream << SettleAction.SettlerUnit;
+        stream << SettleAction.ChosenSettler;
+        return;
+    }
+    if (node == NT_SPY_CHOOSE_MISSION) {
+        stream << SpyChooseMission.SpyOperation;
+        stream << SpyChooseMission.MinimumOdds;
+        return;
+    }
+    if (node == NT_SPY_DO_OPERATION) {
+        stream << SpyDoOperation.SpyOperation;
+        stream << SpyDoOperation.AllowGainSources;
+        stream << SpyDoOperation.MinimumOdds;
+        stream << SpyDoOperation.HasStartedOp;
+        stream << SpyDoOperation.GainingSources;
+        return;
+    }
+    if (node == NT_SPY_MOVE_TO_CITY) {
+        stream << SpyMoveToCity.CityLocation;
+        stream << SpyMoveToCity.GoHome;
+        stream << SpyMoveToCity.ReturnTurn;
+        return;
+    }
+    if (node == NT_CHECK_PLOT) {
+        stream << CheckPlot.PlotToCheck;
+        stream << CheckPlot.DistrictToCheck;
+        stream << CheckPlot.BuildingsToCheck;
+        stream << CheckPlot.ImprovementsToCheck;
+        stream << CheckPlot.HarvestResource;
+        stream << CheckPlot.BuilderList;
+        stream << CheckPlot.PlotToMove;
+        Serialization::EnumToStream(stream, CheckPlot.BuilderType);
+        Serialization::EnumToStream(stream, CheckPlot.BlockingFeature);
+        return;
+    }
+    if (node == NT_CLEAR_PLOT) {
+        stream << ClearPlot.BuilderUnit;
+        stream << ClearPlot.ReleaseWhenDone;
+        stream << ClearPlot.PlotToClear;
+        stream << ClearPlot.ResourceHarvesting;
+        stream << ClearPlot.ChosenBuilder;
+        return;
+    }
+    if (node == NT_BARBARIAN_RECRUIT) {
+        stream << BarbarianRecruit.TribeNumber;
+        stream << BarbarianRecruit.NumMelee;
+        stream << BarbarianRecruit.NumRanged;
+        stream << BarbarianRecruit.NumSiege;
+        stream << BarbarianRecruit.NumSupport;
+        stream << BarbarianRecruit.RaidingParty;
+        return;
+    }
+    if (node == NT_INTERVAL_DECORATOR) {
+        stream << Interval.IntervalDuration;
+        stream << Interval.LastGoodUpdate;
+        return;
+    }
+    if (node == NT_CITY_ATTACK_UNITS) {
+        stream << CityAttackUnits.PreferredTag;
+        stream << CityAttackUnits.TagHash;
+        stream << CityAttackUnits.AttackedUnit;
+        return;
+    }
+    if (node == NT_IS_AT_WAR) {
+        stream << IsAtWar.MinimumNeeded;
+        stream << IsAtWar.IncludeBarbarians;
+        stream << IsAtWar.WithOperationTarget;
+        stream << IsAtWar.SkipMinors;
+        stream << IsAtWar.CurrentWars;
+        return;
+    }
+    if (node == NT_IS_NEAR_FALLOUT) {
+        stream << IsNearFallout.Range;
+        return;
+    }
+    if (node == NT_LUA_SCRIPT) {
+        stream << LuaScript.FunctionName;
+        return;
+    }
+    if (node == NT_FIND_TARGETS) {
+        stream << FindTargets.NearestOwnedCity;
+        stream << FindTargets.District;
+        stream << FindTargets.Buildings;
+        stream << FindTargets.ContractValue;
+        stream << FindTargets.JobNumber;
+        return;
+    }
+    if (node == NT_HAS_VALID_TARGET) return;
+    if (node == NT_UPGRADE_UNITS) {
+        stream << UpgradeUnits.CanDelete;
+        return;
+    }
+}
+
+// Linux XP2 RVA 0x26eb070
+void NodeData::ReadNodeData(Serialization::IStream& stream, NODE_TYPE node) {
+    int version;
+    stream >> version;
+    if (node == NT_CONCURRENT) {
+        stream >> ConcurrentNode.MaxFailures;
+        Serialization::ReadVersioned(stream, ConcurrentNode.ExitOnSuccess, version, 13, decltype(ConcurrentNode.ExitOnSuccess)::Zero());
+        stream >> ConcurrentNode.CurrentFailures;
+        stream >> ConcurrentNode.LastChildIndex;
+        return;
+    }
+    if (node == NT_PRIORITY) return;
+    if (node == NT_SEQUENCE) {
+        stream >> SequenceNode.Looping;
+        return;
+    }
+    if (node == NT_ADDGOALTECH) {
+        stream >> AddGoalTech.GoalUnits;
+        stream >> AddGoalTech.GoalBuildings;
+        stream >> AddGoalTech.GoalImprovements;
+        stream >> AddGoalTech.GoalPlot;
+        stream >> AddGoalTech.GoalTechs;
+        stream >> AddGoalTech.PassAll;
+        stream >> AddGoalTech.GoalCivics;
+        stream >> AddGoalTech.ContractIds;
+        stream >> AddGoalTech.PresentValue;
+        Serialization::ReadVersioned(stream, AddGoalTech.PresentValueAlreadyIncluded, version, 2, false);
+        stream >> AddGoalTech.TechContract;
+        Serialization::EnumFromStream(stream, AddGoalTech.TechToResearch);
+        stream >> AddGoalTech.CivicContract;
+        Serialization::EnumFromStream(stream, AddGoalTech.CivicToResearch);
+        Serialization::EnumFromStream(stream, AddGoalTech.ContractOwner);
+        return;
+    }
+    if (node == NT_ARCHAEOLOGIST_DIG) {
+        stream >> ArchaeologistDig.GoalPlot;
+        stream >> ArchaeologistDig.ChosenUnit;
+        return;
+    }
+    if (node == NT_ARCHAEOLOGIST_DONATE) {
+        stream >> ArchaeologistDonate.ChosenUnit;
+        return;
+    }
+    if (node == NT_BARBARIAN_RAID) {
+        stream >> BarbarianRaiding.TribeNumber;
+        stream >> BarbarianRaiding.NeededScore;
+        Serialization::ReadVersioned(stream, BarbarianRaiding.SignalAtStart, version, 14, decltype(BarbarianRaiding.SignalAtStart)::Zero());
+        Serialization::ReadVersioned(stream, BarbarianRaiding.HasSignaled, version, 14, false);
+        return;
+    }
+    if (node == NT_BUILD_FROM_CITY) {
+        stream >> BuildFromCity.DesiredUnits;
+        stream >> BuildFromCity.DesiredBuildings;
+        stream >> BuildFromCity.DesiredDistricts;
+        stream >> BuildFromCity.DesiredLocation;
+        stream >> BuildFromCity.PresentValue;
+        stream >> BuildFromCity.RequiredCity;
+        stream >> BuildFromCity.ReleaseUnitWhenBuilt;
+        stream >> BuildFromCity.ContractId;
+        stream >> BuildFromCity.ContractPriority;
+        stream >> BuildFromCity.UnitContract;
+        stream >> BuildFromCity.ChosenCity;
+        stream >> BuildFromCity.MakeContract;
+        Serialization::EnumFromStream(stream, BuildFromCity.ContractOwner);
+        return;
+    }
+    if (node == NT_CITY_THREATENED) return;
+    if (node == NT_CITY_CAN_ALPHA) return;
+    if (node == NT_CITY_BUILD_RAILROAD) {
+        stream >> CityBuildRailroad.NextPlot;
+        stream >> CityBuildRailroad.OriginCity;
+        stream >> CityBuildRailroad.DestinationCity;
+        return;
+    }
+    if (node == NT_NAVAL_CHOOSE_TARGET) {
+        stream >> NavalChooseTarget.DomainString;
+        stream >> NavalChooseTarget.FailIfNoTarget;
+        stream >> NavalChooseTarget.ActualDomain;
+        stream >> NavalChooseTarget.FoundValidTarget;
+        return;
+    }
+    if (node == NT_NAVAL_PATROL) return;
+    if (node == NT_NAVAL_PILLAGE) return;
+    if (node == NT_OPERATION_ATTACK) {
+        stream >> OperationAttackUnits.LineOfMarch;
+        stream >> OperationAttackUnits.NearbyUnits;
+        stream >> OperationAttackUnits.EnemiesNear;
+        return;
+    }
+    if (node == NT_OPERATION_CHANGE_TARGET) {
+        stream >> OperationChangeTarget.StrengthWithBackup;
+        stream >> OperationChangeTarget.StrengthForFailure;
+        stream >> OperationChangeTarget.FailOnInvalid;
+        Serialization::ReadVersioned(stream, OperationChangeTarget.RequiredAiTag, version, 8, decltype(OperationChangeTarget.RequiredAiTag)::Zero());
+        Serialization::ReadVersioned(stream, OperationChangeTarget.AlwaysSwap, version, 31, decltype(OperationChangeTarget.AlwaysSwap)::Zero());
+        stream >> OperationChangeTarget.Fighting;
+        stream >> OperationChangeTarget.SwapTarget;
+        return;
+    }
+    if (node == NT_OPERATION_IS_READY) return;
+    if (node == NT_OPERATION_AIR_ATTACK) {
+        stream >> OperationAirAssault.CombatDistrictPriority;
+        stream >> OperationAirAssault.ImprovementPriority;
+        stream >> OperationAirAssault.PassiveDistrictPriority;
+        stream >> OperationAirAssault.AirBomberUnitType;
+        stream >> OperationAirAssault.PresentValue;
+        stream >> OperationAirAssault.ContractId;
+        return;
+    }
+    if (node == NT_OPERATION_CITY_ATTACK) return;
+    if (node == NT_OPERATION_GARRISON_CITY) return;
+    if (node == NT_OPERATION_PILLAGE) {
+        Serialization::ReadVersioned(stream, OperationPillage.PillageDistricts, version, 15, decltype(OperationPillage.PillageDistricts)::Zero());
+        Serialization::ReadVersioned(stream, OperationPillage.PillageImprovements, version, 15, decltype(OperationPillage.PillageImprovements)::Zero());
+        Serialization::ReadVersioned(stream, OperationPillage.GoodyHuts, version, 31, decltype(OperationPillage.GoodyHuts)::Zero());
+        return;
+    }
+    if (node == NT_OPERATION_PROTECT) {
+        Serialization::ReadVersioned(stream, OperationProtectUnits.ProtectPercent, version, 3, decltype(OperationProtectUnits.ProtectPercent)::Zero());
+        Serialization::ReadVersioned(stream, OperationProtectUnits.ProtectOutsideRange, version, 29, decltype(OperationProtectUnits.ProtectOutsideRange)::Zero());
+        Serialization::ReadVersioned(stream, OperationProtectUnits.EndangeredUnits, version, 3, false);
+        return;
+    }
+    if (node == NT_OPERATION_SIEGE_CITY) return;
+    if (node == NT_OPERATION_MOVE) {
+        stream >> OperationMove.MovePosition;
+        stream >> OperationMove.NearestUnit;
+        stream >> OperationMove.IgnoreNewRecruits;
+        stream >> OperationMove.InterUnitDistance;
+        stream >> OperationMove.LeaderUnitTag;
+        Serialization::ReadVersioned(stream, OperationMove.AlwaysRunning, version, 25, decltype(OperationMove.AlwaysRunning)::Zero());
+        Serialization::ReadVersioned(stream, OperationMove.CanExplore, version, 32, decltype(OperationMove.CanExplore)::Zero());
+        stream >> OperationMove.GoodPosition;
+        stream >> OperationMove.RequestId;
+        stream >> OperationMove.VerifyRequestId;
+        OperationMove.LeaderAiType = static_cast<decltype(OperationMove.LeaderAiType)>(Serialization::ReadHashToIndex(stream, Definitions::GetUnitAiTypeDefinitions()));
+        return;
+    }
+    if (node == NT_OPERATION_NAVAL_ESCORT) {
+        stream >> OperationNavalEscort.MovePosition;
+        stream >> OperationNavalEscort.EscortsNeeded;
+        stream >> OperationNavalEscort.EscortsRecruited;
+        return;
+    }
+    if (node == NT_CONTRACT_DECORATOR) {
+        stream >> Contracts.Contract;
+        stream >> Contracts.MultiContracts;
+        stream >> Contracts.TurnsUntilRun;
+        stream >> Contracts.BlockWhileRunning;
+        Serialization::ReadVersioned(stream, Contracts.TurnsRemaining, version, 6, decltype(Contracts.TurnsRemaining)::Zero());
+        stream >> Contracts.TurnsRunning;
+        return;
+    }
+    if (node == NT_DECODE_TRIGGER) {
+        stream >> DecodeTrigger.OutputUnits;
+        stream >> DecodeTrigger.OutputBuildings;
+        stream >> DecodeTrigger.OutputImprovements;
+        stream >> DecodeTrigger.OutputDistricts;
+        stream >> DecodeTrigger.OutputCity;
+        stream >> DecodeTrigger.OutputLocation;
+        stream >> DecodeTrigger.OutputTech;
+        stream >> DecodeTrigger.OutputCivic;
+        stream >> DecodeTrigger.OutputPresentValue;
+        return;
+    }
+    if (node == NT_DIPLOMACY) {
+        stream >> Diplomacy.DesiresDenouncement;
+        stream >> Diplomacy.HasDenounced;
+        stream >> Diplomacy.DesiresWarDeclaration;
+        stream >> Diplomacy.IsAtWar;
+        stream >> Diplomacy.PresentValue;
+        stream >> Diplomacy.Contract;
+        return;
+    }
+    if (node == NT_FINDUNIT) {
+        stream >> FindUnits.NeededUnits;
+        stream >> FindUnits.UpgradeableUnits;
+        stream >> FindUnits.GoalLocation;
+        stream >> FindUnits.LocatedUnits;
+        stream >> FindUnits.UnitTypeName;
+        return;
+    }
+    if (node == NT_NOTIFY_OWNER) {
+        stream >> NotifyOwner.ExtraData;
+        return;
+    }
+    if (node == NT_BARBARIAN_SPAWN) {
+        stream >> BarbarianSpawn.TribeNumber;
+        stream >> BarbarianSpawn.NewRate;
+        Serialization::ReadVersioned(stream, BarbarianSpawn.RaidingForce, version, 21, decltype(BarbarianSpawn.RaidingForce)::Zero());
+        return;
+    }
+    if (node == NT_PLAYER_ABILITY_DECORATOR) {
+        stream >> HasPlayerAbility.FailIfNone;
+        stream >> HasPlayerAbility.BuildersMakeWonders;
+        stream >> HasPlayerAbility.BuildersMakeDistricts;
+        stream >> HasPlayerAbility.HasPassed;
+        return;
+    }
+    if (node == NT_RECRUIT_UNITS) {
+        stream >> RecruitUnits.OperationInProgress;
+        stream >> RecruitUnits.LastNumUnits;
+        stream >> RecruitUnits.CurNumUnits;
+        stream >> RecruitUnits.RecruitedToReady;
+        stream >> RecruitUnits.UnitContract;
+        Serialization::ReadVersioned(stream, RecruitUnits.AllowedRange, version, 3, decltype(RecruitUnits.AllowedRange)::Zero());
+        Serialization::ReadVersioned(stream, RecruitUnits.AllowCreation, version, 6, decltype(RecruitUnits.AllowCreation)::Zero());
+        Serialization::ReadVersioned(stream, RecruitUnits.RecruitValue, version, 7, decltype(RecruitUnits.RecruitValue)::Zero());
+        Serialization::ReadVersioned(stream, RecruitUnits.TimeLimit, version, 20, decltype(RecruitUnits.TimeLimit)::Zero());
+        Serialization::ReadVersioned(stream, RecruitUnits.AllowStealing, version, 22, decltype(RecruitUnits.AllowStealing)::Zero());
+        Serialization::ReadVersioned(stream, RecruitUnits.AllowLevying, version, 28, decltype(RecruitUnits.AllowLevying)::Zero());
+        RecruitUnits.UnitToMake = static_cast<decltype(RecruitUnits.UnitToMake)>(Serialization::ReadHashToIndex(stream, Definitions::GetUnitDefinitions()));
+        return;
+    }
+    if (node == NT_RESERVE_PLOT) {
+        stream >> ReservePlot.PlotToCheck;
+        stream >> ReservePlot.ActualCity;
+        Serialization::ReadVersioned(stream, ReservePlot.ReservationValue, version, 26, decltype(ReservePlot.ReservationValue)::Zero());
+        Serialization::ReadVersioned(stream, ReservePlot.ReservationTag, version, 26, decltype(ReservePlot.ReservationTag)::Zero());
+        stream >> ReservePlot.CityId;
+        stream >> ReservePlot.ReservedLoc;
+        return;
+    }
+    if (node == NT_RUNTREE) {
+        stream >> RunBehaviorTree.BehaviorTreeName;
+        stream >> RunBehaviorTree.BehaviorTreeDataTag;
+        stream >> RunBehaviorTree.Initialized;
+        stream >> RunBehaviorTree.ChildTree;
+        return;
+    }
+    if (node == NT_CHOOSE_CITY) {
+        stream >> ChooseCity.BuildingList;
+        stream >> ChooseCity.ChosenCityId;
+        stream >> ChooseCity.NeededDistrict;
+        stream >> ChooseCity.DistrictLocation;
+        stream >> ChooseCity.WonderLocation;
+        stream >> ChooseCity.NoTech;
+        return;
+    }
+    if (node == NT_BUILDIMPROVEMENT) {
+        stream >> BuildImprovement.WorkerList;
+        stream >> BuildImprovement.ImprovementList;
+        stream >> BuildImprovement.ImprovementLocation;
+        stream >> BuildImprovement.Release;
+        Serialization::ReadVersioned(stream, BuildImprovement.BuilderLocation, version, 27, decltype(BuildImprovement.BuilderLocation)::Zero());
+        stream >> BuildImprovement.ChosenBuilder;
+        Serialization::EnumFromStream(stream, BuildImprovement.ChosenImprovement);
+        stream >> BuildImprovement.Repairing;
+        return;
+    }
+    if (node == NT_BUILDMILITARYIMPROVEMENT) {
+        stream >> BuildMilitaryImprovement.DefensiveBuilding;
+        stream >> BuildMilitaryImprovement.ImprovementName;
+        stream >> BuildMilitaryImprovement.SpecificWorker;
+        BuildMilitaryImprovement.SpecificImprovement = static_cast<decltype(BuildMilitaryImprovement.SpecificImprovement)>(Serialization::ReadHashToIndex(stream, Definitions::GetImprovementDefinitions()));
+        return;
+    }
+    if (node == NT_BUILDPRODUCTION) {
+        stream >> BuildProduction.Location;
+        stream >> BuildProduction.Release;
+        stream >> BuildProduction.ChosenBuilder;
+        return;
+    }
+    if (node == NT_LOCK_UNITS) {
+        stream >> LockUnits.Lock;
+        Serialization::ReadVersioned(stream, LockUnits.SendReadySignal, version, 11, decltype(LockUnits.SendReadySignal)::Zero());
+        return;
+    }
+    if (node == NT_MAKE_FORMATION) {
+        stream >> MakeFormation.DestroyFormation;
+        stream >> MakeFormation.CombatUnitTag;
+        stream >> MakeFormation.CivilianUnitTag;
+        stream >> MakeFormation.SupportUnitTag;
+        stream >> MakeFormation.NavalUnitTag;
+        return;
+    }
+    if (node == NT_MOVEUNIT) {
+        stream >> MoveUnit.UnitList;
+        stream >> MoveUnit.Location;
+        stream >> MoveUnit.Release;
+        stream >> MoveUnit.AllowDanger;
+        stream >> MoveUnit.ChosenUnit;
+        Serialization::ReadVersioned(stream, MoveUnit.Range, version, 5, decltype(MoveUnit.Range)::Zero());
+        return;
+    }
+    if (node == NT_PROTECT_UNIT) {
+        stream >> ProtectUnit.UnitList;
+        stream >> ProtectUnit.DamagePercentage;
+        stream >> ProtectUnit.NumUnitsToProtect;
+        return;
+    }
+    if (node == NT_PURCHASE_PLOT) {
+        stream >> PurchasePlot.ActualCity;
+        stream >> PurchasePlot.Position;
+        stream >> PurchasePlot.Contract;
+        stream >> PurchasePlot.PlotContract;
+        stream >> PurchasePlot.MakeContract;
+        stream >> PurchasePlot.ContractOwner;
+        return;
+    }
+    if (node == NT_NOT) return;
+    if (node == NT_TURNLIMIT_DECORATOR) {
+        stream >> TurnLimit.TurnLimit;
+        stream >> TurnLimit.FailAtLimit;
+        Serialization::ReadVersioned(stream, TurnLimit.TurnLimitIsMinimum, version, 19, decltype(TurnLimit.TurnLimitIsMinimum)::Zero());
+        stream >> TurnLimit.NumTurns;
+        return;
+    }
+    if (node == NT_OPERATION_MOVE_ATTACK) {
+        Serialization::ReadVersioned(stream, OperationAttackUnits.NearbyUnits, version, 4, decltype(OperationAttackUnits.NearbyUnits)::Zero());
+        Serialization::ReadVersioned(stream, OperationAttackUnits.LineOfMarch, version, 4, decltype(OperationAttackUnits.LineOfMarch)::Zero());
+        Serialization::ReadVersioned(stream, OperationAttackUnits.AllowUnequalAttacks, version, 10, decltype(OperationAttackUnits.AllowUnequalAttacks)::Zero());
+        Serialization::ReadVersioned(stream, OperationAttackUnits.AlwaysRunning, version, 18, decltype(OperationAttackUnits.AlwaysRunning)::Zero());
+        Serialization::ReadVersioned(stream, OperationAttackUnits.NearTarget, version, 23, decltype(OperationAttackUnits.NearTarget)::Zero());
+        Serialization::ReadVersioned(stream, OperationAttackUnits.EnemiesNear, version, 4, false);
+        return;
+    }
+    if (node == NT_CHOOSE_IMPROVEMENT) {
+        stream >> ChooseImprovement.ImprovementList;
+        stream >> ChooseImprovement.BuilderList;
+        stream >> ChooseImprovement.ImprovementLocation;
+        stream >> ChooseImprovement.Improvement;
+        Serialization::EnumFromStream(stream, ChooseImprovement.BuilderType);
+        return;
+    }
+    if (node == NT_CANCEL_CONTRACT) {
+        stream >> CancelContract.ContractId;
+        return;
+    }
+    if (node == NT_DIFFICULTY_DECORATOR) {
+        stream >> InDifficulty.LowEndDifficulty;
+        stream >> InDifficulty.HighEndDifficulty;
+        stream >> InDifficulty.ApplyToOpponent;
+        stream >> InDifficulty.FailIfOutside;
+        InDifficulty.LowDifficulty = static_cast<decltype(InDifficulty.LowDifficulty)>(Serialization::ReadHashToIndex(stream, Definitions::GetDifficultyDefinitions()));
+        InDifficulty.HighDifficulty = static_cast<decltype(InDifficulty.HighDifficulty)>(Serialization::ReadHashToIndex(stream, Definitions::GetDifficultyDefinitions()));
+        return;
+    }
+    if (node == NT_HAS_GREAT_PERSON) {
+        stream >> HasGreatPerson.GreatPerson;
+        Serialization::EnumFromStream(stream, HasGreatPerson.GreatPersonClass);
+        return;
+    }
+    if (node == NT_USE_GREAT_PERSON) {
+        Serialization::EnumFromStream(stream, UseGreatPerson.GreatPersonClass);
+        return;
+    }
+    if (node == NT_HAS_INQUISITION) {
+        stream >> HasInquisition.Unused;
+        return;
+    }
+    if (node == NT_LAUNCH_INQUISITION) {
+        stream >> LaunchInquisition.Units;
+        return;
+    }
+    if (node == NT_WILL_USE_NUKES) return;
+    if (node == NT_OPERATION_LAUNCH_NUKES) {
+        Serialization::ReadVersioned(stream, LaunchNukes.TargetUnits, version, 33, decltype(LaunchNukes.TargetUnits)::Zero());
+        return;
+    }
+    if (node == NT_SETTLE_ACTION) {
+        stream >> SettleAction.SettlerUnit;
+        stream >> SettleAction.ChosenSettler;
+        return;
+    }
+    if (node == NT_SPY_CHOOSE_MISSION) {
+        stream >> SpyChooseMission.SpyOperation;
+        stream >> SpyChooseMission.MinimumOdds;
+        return;
+    }
+    if (node == NT_SPY_DO_OPERATION) {
+        stream >> SpyDoOperation.SpyOperation;
+        stream >> SpyDoOperation.AllowGainSources;
+        stream >> SpyDoOperation.MinimumOdds;
+        stream >> SpyDoOperation.HasStartedOp;
+        stream >> SpyDoOperation.GainingSources;
+        return;
+    }
+    if (node == NT_SPY_MOVE_TO_CITY) {
+        stream >> SpyMoveToCity.CityLocation;
+        stream >> SpyMoveToCity.GoHome;
+        Serialization::ReadVersioned(stream, SpyMoveToCity.ReturnTurn, version, 12, 0);
+        return;
+    }
+    if (node == NT_CHECK_PLOT) {
+        stream >> CheckPlot.PlotToCheck;
+        stream >> CheckPlot.DistrictToCheck;
+        stream >> CheckPlot.BuildingsToCheck;
+        stream >> CheckPlot.ImprovementsToCheck;
+        stream >> CheckPlot.HarvestResource;
+        stream >> CheckPlot.BuilderList;
+        Serialization::ReadVersioned(stream, CheckPlot.PlotToMove, version, 27, decltype(CheckPlot.PlotToMove)::Zero());
+        Serialization::EnumFromStream(stream, CheckPlot.BuilderType);
+        Serialization::EnumFromStream(stream, CheckPlot.BlockingFeature);
+        return;
+    }
+    if (node == NT_CLEAR_PLOT) {
+        stream >> ClearPlot.BuilderUnit;
+        stream >> ClearPlot.ReleaseWhenDone;
+        stream >> ClearPlot.PlotToClear;
+        stream >> ClearPlot.ResourceHarvesting;
+        stream >> ClearPlot.ChosenBuilder;
+        return;
+    }
+    if (node == NT_BARBARIAN_RECRUIT) {
+        stream >> BarbarianRecruit.TribeNumber;
+        stream >> BarbarianRecruit.NumMelee;
+        stream >> BarbarianRecruit.NumRanged;
+        stream >> BarbarianRecruit.NumSiege;
+        stream >> BarbarianRecruit.NumSupport;
+        Serialization::ReadVersioned(stream, BarbarianRecruit.RaidingParty, version, 21, decltype(BarbarianRecruit.RaidingParty)::Zero());
+        return;
+    }
+    if (node == NT_INTERVAL_DECORATOR) {
+        stream >> Interval.IntervalDuration;
+        stream >> Interval.LastGoodUpdate;
+        return;
+    }
+    if (node == NT_CITY_ATTACK_UNITS) {
+        stream >> CityAttackUnits.PreferredTag;
+        stream >> CityAttackUnits.TagHash;
+        stream >> CityAttackUnits.AttackedUnit;
+        return;
+    }
+    if (node == NT_IS_AT_WAR) {
+        stream >> IsAtWar.MinimumNeeded;
+        stream >> IsAtWar.IncludeBarbarians;
+        Serialization::ReadVersioned(stream, IsAtWar.WithOperationTarget, version, 16, decltype(IsAtWar.WithOperationTarget)::Zero());
+        Serialization::ReadVersioned(stream, IsAtWar.SkipMinors, version, 24, decltype(IsAtWar.SkipMinors)::Zero());
+        stream >> IsAtWar.CurrentWars;
+        return;
+    }
+    if (node == NT_IS_NEAR_FALLOUT) {
+        stream >> IsNearFallout.Range;
+        return;
+    }
+    if (node == NT_LUA_SCRIPT) {
+        stream >> LuaScript.FunctionName;
+        return;
+    }
+    if (node == NT_FIND_TARGETS) {
+        stream >> FindTargets.NearestOwnedCity;
+        if (version < 9) {
+            SharedData<const String::Basic> legacyTag;
+            stream >> legacyTag;
+        }
+        Serialization::ReadVersioned(stream, FindTargets.District, version, 9, decltype(FindTargets.District)::Zero());
+        Serialization::ReadVersioned(stream, FindTargets.Buildings, version, 9, decltype(FindTargets.Buildings)::Zero());
+        Serialization::ReadVersioned(stream, FindTargets.ContractValue, version, 9, decltype(FindTargets.ContractValue)::Zero());
+        stream >> FindTargets.JobNumber;
+        if (version < 9) (void)Serialization::ReadHashToIndex(stream, Definitions::GetDistrictDefinitions());
+        return;
+    }
+    if (node == NT_HAS_VALID_TARGET) return;
+    if (node == NT_UPGRADE_UNITS) {
+        Serialization::ReadVersioned(stream, UpgradeUnits.CanDelete, version, 17, decltype(UpgradeUnits.CanDelete)::Zero());
+        return;
+    }
+}
+
+// Linux XP2 RVA 0x26ec780
+AutoVariableString NodeData::ToStringNodeData(NODE_TYPE node) const {
+    AutoVariableString result;
+    result.reserve(64);
+    if (node == NT_CONCURRENT) {
+        int maxFailures = ConcurrentNode.MaxFailures.Get() ? *ConcurrentNode.MaxFailures.Get() : -1;
+        bool exitOnSuccess = ConcurrentNode.ExitOnSuccess.Get() ? *ConcurrentNode.ExitOnSuccess.Get() : false;
+        result.append_sprintf("MaxFailures=%i, ExitOnSuccess=%i, CurrentFailures=%i, LastChildIndex=%i",
+                              maxFailures, exitOnSuccess, ConcurrentNode.CurrentFailures, ConcurrentNode.LastChildIndex);
+    } else if (node == NT_OPERATION_CITY_ATTACK) {
+        result = "No Data";
+    } else if (node == NT_CITY_ATTACK_UNITS) {
+        result.append_sprintf("PreferredTag=%s, TagHash=%u, AttackedUnit=%i",
+                              CityAttackUnits.PreferredTag.Get() ? CityAttackUnits.PreferredTag.Get()->c_str() : "nullptr",
+                              CityAttackUnits.TagHash, static_cast<int>(CityAttackUnits.AttackedUnit));
+    } else {
+        int nodeType = static_cast<int>(node);
+        result.append_sprintf("NodeType=%d,", nodeType);
+        for (const auto& item : GetData.Get)
+            result.append_sprintf("Share %d:%d,", item.DataType(), static_cast<int>(item.Index()));
+    }
+    return result;
+}
 
 // Linux XP2 RVA 0x26ec930
 void NodeData::SyncNodeData(NODE_TYPE node, Blackboard& blackboard) {
