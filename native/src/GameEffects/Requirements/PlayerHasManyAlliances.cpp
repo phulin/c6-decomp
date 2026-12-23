@@ -56,15 +56,17 @@ void PlayerHasManyAlliances::OnTurnStarted(const GameCore::Player::Instance * pl
 
 // Linux XP2 RVA 0x23be310
 RequirementState PlayerHasManyAlliances::Test() {
-    const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
-    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
-    const int count = context->GetDiplomacy().GetNumAlliances();
-    if (count < m_minimumOwnerAlliances) return RequirementState::NotMet;
-    const int subjectCount = subject->GetDiplomacy().GetNumAlliances();
-    if (subjectCount < count) {
-        if (m_checkForFewer) return RequirementState::Met;
-    } else if (!m_checkForFewer) {
-        return RequirementState::Met;
+    const auto* playerOwner = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* playerOpponent = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+
+    int numOwnerAlliances = playerOwner->GetDiplomacy().GetNumAlliances();
+    if (numOwnerAlliances >= m_minimumOwnerAlliances) {
+        int numOpponentAlliances = playerOpponent->GetDiplomacy().GetNumAlliances();
+        if (m_checkForFewer && numOpponentAlliances < numOwnerAlliances) {
+            return RequirementState::Met;
+        } else if (!m_checkForFewer && numOpponentAlliances >= numOwnerAlliances) {
+            return RequirementState::Met;
+        }
     }
     return RequirementState::NotMet;
 }

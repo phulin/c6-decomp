@@ -17,8 +17,12 @@
 #include "GameEffects/IPlayerInterface.hpp"
 #include "GameCore/Player/DiplomacyBlackboard.hpp"
 #include "GameCore/Player/Manager.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 namespace GameEffects::Requirements {
+
+const int PlayerAtWarAndHaveMet::HAS_MET_AND_BEEN_TO_WAR =
+    GameCore::Utilities::MakeHash("HAS_MET_AND_BEEN_TO_WAR");
 
 // Linux XP2 RVA 0x23b7390
 const char * PlayerAtWarAndHaveMet::GetTypeName() { return "REQUIREMENT_PLAYER_AT_WAR_AND_HAS_MET"; }
@@ -82,18 +86,19 @@ void PlayerAtWarAndHaveMet::OnPeaceDeclared(
 
 // Linux XP2 RVA 0x23b7660
 RequirementState PlayerAtWarAndHaveMet::Test() {
-    const auto* playerOpponent = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* const playerOpponent = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
     const GameCore::PlayerTypes opponentId = playerOpponent->GetID();
     auto* playerOwner = GetContext()->QueryInterface<IPlayerInterface>()->EditPlayer();
     auto& ownerBlackboard = playerOwner->EditDiplomacy().EditBlackboard();
     if (ownerBlackboard.Get<bool>(m_modifierId, HAS_MET_AND_BEEN_TO_WAR, static_cast<int>(opponentId)))
         return RequirementState::AlwaysMet;
     const auto& gameDiplomacy = GameCore::Game::DiplomaticRelations::Get();
-    if (!gameDiplomacy.HasMet(playerOwner->GetID(), opponentId)) return RequirementState::NotMet;
-    for (const auto& majorCivId : GameCore::Player::Manager::GetInstance().GetAliveMajorIDs()) {
-        if (gameDiplomacy.IsAtWar(opponentId, majorCivId)) {
-            ownerBlackboard.Get<bool>(m_modifierId, HAS_MET_AND_BEEN_TO_WAR, static_cast<int>(opponentId)) = true;
-            return RequirementState::AlwaysMet;
+    if (gameDiplomacy.HasMet(playerOwner->GetID(), opponentId)) {
+        for (const auto& majorCivId : GameCore::Player::Manager::GetInstance().GetAliveMajorIDs()) {
+            if (gameDiplomacy.IsAtWar(opponentId, majorCivId)) {
+                ownerBlackboard.Get<bool>(m_modifierId, HAS_MET_AND_BEEN_TO_WAR, static_cast<int>(opponentId)) = true;
+                return RequirementState::AlwaysMet;
+            }
         }
     }
     return RequirementState::NotMet;

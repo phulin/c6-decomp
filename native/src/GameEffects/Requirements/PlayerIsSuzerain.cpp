@@ -65,19 +65,22 @@ PlayerIsSuzerain::~PlayerIsSuzerain() {
 
 // Linux XP2 RVA 0x23c0960
 RequirementState PlayerIsSuzerain::Test() {
-    const auto* context = GetContext()->QueryInterface<IPlayerInterface>();
-    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
-    if (!context || !subject) return RequirementState::NeverMet;
-    const auto* minor = context->GetPlayer();
-    const auto* player = subject->GetPlayer();
-    if (!minor || !player || !player->IsMajor()) return RequirementState::NeverMet;
-    if (minor->GetInfluence().GetSuzerain() == GameCore::PlayerTypes::NO_PLAYER)
-        return RequirementState::NotMet;
-    const auto suzerain = minor->GetInfluence().GetSuzerain();
-    if (suzerain == player->GetID()) return RequirementState::Met;
-    const auto& relations = GameCore::Game::DiplomaticRelations::Get();
-    const auto shared = minor->GetInfluence().GetSuzerain();
-    return relations.SharesSuzerain(shared, player->GetID()) ? RequirementState::Met : RequirementState::NotMet;
+    auto* ownerPlayerInterface = GetContext()->QueryInterface<IPlayerInterface>();
+    auto* subjectPlayerInterface = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (ownerPlayerInterface != nullptr && subjectPlayerInterface != nullptr) {
+        const auto* ownerPlayer = ownerPlayerInterface->GetPlayer();
+        const auto* subjectPlayer = subjectPlayerInterface->GetPlayer();
+        if (ownerPlayer != nullptr && subjectPlayer != nullptr && subjectPlayer->IsMajor()) {
+            if (ownerPlayer->GetInfluence().GetSuzerain() != GameCore::PlayerTypes::NO_PLAYER &&
+                (ownerPlayer->GetInfluence().GetSuzerain() == subjectPlayer->GetID() ||
+                 GameCore::Game::DiplomaticRelations::Get().SharesSuzerain(
+                     ownerPlayer->GetInfluence().GetSuzerain(), subjectPlayer->GetID()))) {
+                return RequirementState::Met;
+            }
+            return RequirementState::NotMet;
+        }
+    }
+    return RequirementState::NeverMet;
 }
 
 // Linux XP2 RVA 0x23c0a50

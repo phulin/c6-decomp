@@ -98,18 +98,22 @@ bool PlayerDistrictThreshold::OnInitialize(const GameEffects::RequirementParamet
 
 // Linux XP2 RVA 0x23ba480
 RequirementState PlayerDistrictThreshold::Test() {
-    GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
-    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
-    const unsigned completed = subject->GetStats().GetNumDistrictsCompleted(true, true);
-    const int possible = std::max(1, subject->GetStats().GetNumDistrictsPossible());
-    if (possible < m_iMinNumberDistricts) return RequirementState::NotMet;
-    const int percent = static_cast<int>(completed * 100u) / possible;
-    if (m_bAboveThreshold) {
-        if (percent <= m_iDistrictPercentThreshold) return RequirementState::NotMet;
-    } else if (percent >= m_iDistrictPercentThreshold) {
-        return RequirementState::NotMet;
+    const auto* playerOwner = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const auto* playerOpponent = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+
+    int iOpponentDistricts = playerOpponent->GetStats().GetNumDistrictsCompleted(true, true);
+    int iTotalPossible = std::max(1, playerOpponent->GetStats().GetNumDistrictsPossible());
+
+    if (iTotalPossible >= m_iMinNumberDistricts) {
+        if (m_bAboveThreshold) {
+            if (static_cast<int>(iOpponentDistricts * 100u) / iTotalPossible > m_iDistrictPercentThreshold)
+                return RequirementState::Met;
+        } else {
+            if (static_cast<int>(iOpponentDistricts * 100u) / iTotalPossible < m_iDistrictPercentThreshold)
+                return RequirementState::Met;
+        }
     }
-    return RequirementState::Met;
+    return RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23ba630
