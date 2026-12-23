@@ -792,13 +792,12 @@ void HeroesManager::CreateHeroAntiquitySite(const PlayerTypes eActingPlayer,
     PlotCoord kAntiquitySiteLocation(kLocation);
     Utilities::WeightedVector<int, 1> aWeightedValidLocations;
     pMap->IterateNeighbors(kLocation, 10,
-        [pMap, &kLocation, &aWeightedValidLocations](const Map::Plot::Instance* pkPlot) {
+        [&pMap, &kLocation, &aWeightedValidLocations](const Map::Plot::Instance* pkPlot) {
             if (pkPlot->IsImpassable() || pkPlot->IsMountain() || pkPlot->IsWater() ||
                 pkPlot->IsCity() || pkPlot->GetResourceType() != ResourceTypes(-1))
                 return;
             const int iDistance = pMap->GetPlotDistance(kLocation, pkPlot->GetLocation());
-            const int iWeight = std::max(0, 10 - iDistance);
-            aWeightedValidLocations.push_back(pkPlot->GetIndex(), iWeight);
+            aWeightedValidLocations.push_back(pkPlot->GetIndex(), std::max(0, 10 - iDistance));
         });
 
     if (aWeightedValidLocations.size() > 0) {

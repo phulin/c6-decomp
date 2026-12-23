@@ -1446,14 +1446,15 @@ GameCore::FixedPoint ValueManager::CultureBombValue(
                  neighbor->GetCityAttributes().IsWonderComplete()) ||
                 (neighbor->GetCityAttributes().GetDistrictType() != static_cast<GameCore::DistrictTypes>(-1) &&
                  neighbor->GetCityAttributes().IsDistrictComplete())) return;
+            const GameCore::FixedPoint & oneGoldValueRef = oneGoldValue;
             const auto quote = city.GetGold().GetPlotPurchaseCost(neighbor->GetLocation(), true);
-            cultureBombValue += oneGoldValue * GameCore::FixedPoint{quote};
+            cultureBombValue += oneGoldValueRef * GameCore::FixedPoint{quote};
             if (neighbor->GetOwner() == static_cast<GameCore::PlayerTypes>(-1)) return;
             const auto foreignQuote = city.GetGold().GetPlotPurchaseCost(neighbor->GetLocation(), true);
-            cultureBombValue += oneGoldValue * GameCore::FixedPoint{foreignQuote};
+            cultureBombValue += oneGoldValueRef * GameCore::FixedPoint{foreignQuote};
             if (neighbor->GetImprovementType() == static_cast<GameCore::ImprovementTypes>(-1)) return;
             const auto improvementQuote = city.GetGold().GetPlotPurchaseCost(neighbor->GetLocation(), true);
-            cultureBombValue += oneGoldValue * GameCore::FixedPoint{improvementQuote};
+            cultureBombValue += oneGoldValueRef * GameCore::FixedPoint{improvementQuote};
         };
     map->IterateNeighbors(plot, 1, cultureBombPlotValue);
     return cultureBombValue;
@@ -1468,27 +1469,41 @@ GameCore::FixedPoint ValueManager::AdjacenciesWithChanges(
     const auto neighborCheckFcn =
         [&extraValue, &changes, discountRate, startTurn, endTurn, &player, &city](
             const GameCore::Map::Plot::Instance * neighbor) {
-            const auto matches = [neighbor](const GameCore::AI::AiMapChange & change) {
-                return change.PlotIndex == neighbor->GetIndex();
-            };
-            (void)std::find_if(changes.begin(), changes.end(), matches);
-            GameCore::AI::AiMapChanges baseline;
-            baseline.emplace_back();
-            GameCore::FixedPoint after;
-            GameCore::FixedPoint before;
-            const auto wonder = neighbor->GetCityAttributes().GetWonderType();
-            if (wonder != static_cast<GameCore::BuildingTypes>(-1)) {
-                after = Value(wonder, discountRate, startTurn, endTurn, player, city,
-                              neighbor->GetLocation(), changes);
-                before = Value(wonder, discountRate, startTurn, endTurn, player, city,
-                               neighbor->GetLocation(), baseline);
-            } else {
-                const auto improvement = neighbor->GetImprovementType();
-                if (improvement == static_cast<GameCore::ImprovementTypes>(-1)) return;
-                after = Value(improvement, discountRate, startTurn, endTurn, neighbor, city, changes);
-                before = Value(improvement, discountRate, startTurn, endTurn, neighbor, city, baseline);
+            auto changedPlot = changes.begin();
+            const auto changesEnd = changes.end();
+            {
+                const auto matches = [neighbor](const GameCore::AI::AiMapChange & change) {
+                    return change.PlotIndex == neighbor->GetIndex();
+                };
+                if (changedPlot != changesEnd) {
+                    const auto lastChangedPlot = changesEnd - 1;
+                    do {
+                        if (matches(*changedPlot)) break;
+                    } while (changedPlot++ != lastChangedPlot);
+                }
             }
-            extraValue += after - before;
+            GameCore::AI::AiMapChanges noRecursion;
+            noRecursion.push_back();
+            if (neighbor->GetCityAttributes().GetWonderType() !=
+                static_cast<GameCore::BuildingTypes>(-1)) {
+                const GameCore::FixedPoint after = Value(
+                    neighbor->GetCityAttributes().GetWonderType(), discountRate, startTurn,
+                    endTurn, player, city, neighbor->GetLocation(), changes);
+                const GameCore::FixedPoint before = Value(
+                    neighbor->GetCityAttributes().GetWonderType(), discountRate, startTurn,
+                    endTurn, player, city, neighbor->GetLocation(), noRecursion);
+                extraValue += after - before;
+            } else {
+                if (neighbor->GetImprovementType() ==
+                    static_cast<GameCore::ImprovementTypes>(-1)) return;
+                const GameCore::FixedPoint after = Value(
+                    neighbor->GetImprovementType(), discountRate, startTurn, endTurn,
+                    neighbor, city, changes);
+                const GameCore::FixedPoint before = Value(
+                    neighbor->GetImprovementType(), discountRate, startTurn, endTurn,
+                    neighbor, city, noRecursion);
+                extraValue += after - before;
+            }
         };
     const auto * map = GameCore::Context::Globals::GetMap();
     const auto * plot = map->GetPlot(location);
@@ -2243,10 +2258,10 @@ GameCore::FixedPoint ValueManager::Value(
         bool hasHousingNeighbor = false;
         const auto * const map = GameCore::Context::Globals::GetMap();
         map->IterateNeighbors(plot, 1, [&hasHousingNeighbor](const GameCore::Map::Plot::Instance * neighbor) {
-            const auto neighborDistrict = neighbor->GetCityAttributes().GetDistrictType();
-            if (neighborDistrict == GameCore::DistrictTypes{-1}) return;
+            if (neighbor->GetCityAttributes().GetDistrictType() == GameCore::DistrictTypes{-1})
+                return;
             const auto * const neighborDef = GameCore::Definitions::GetDistrictDefinitions().At(
-                static_cast<unsigned>(neighborDistrict));
+                static_cast<unsigned>(neighbor->GetCityAttributes().GetDistrictType()));
             hasHousingNeighbor |= neighborDef->GetHousing() > 0;
         });
         if (hasHousingNeighbor)
