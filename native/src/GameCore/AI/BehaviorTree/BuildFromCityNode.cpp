@@ -2,7 +2,10 @@
 #include "GameCore/AI/BehaviorTree/BuildFromCityNode.hpp"
 #include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"
 #include "GameCore/AI/BehaviorTree/BuildFromCityData.hpp"
+#include "GameCore/AI/BehaviorTree/BuildingPriorityList.hpp"
+#include "GameCore/AI/BehaviorTree/DistrictPriorityList.hpp"
 #include "GameCore/AI/BehaviorTree/NodeData.hpp"
+#include "GameCore/AI/BehaviorTree/UnitPriorityList.hpp"
 #include "GameCore/AI/Control/Factory.hpp"
 #include "GameCore/AI/Control/Handle.inl"
 #include "GameCore/AI/Control/Manager.hpp"
@@ -26,9 +29,9 @@ namespace GameCore::AI::BehaviorTree {
 ACTION_STATE BuildFromCityNode::Update(NodeData& data, const Player::Instance& owner,
                                       BehaviorTree& currentTree) {
     auto& myData = data.BuildFromCity;
-    const auto* neededUnits = myData.DesiredUnits.Get();
-    const auto* neededBuildings = myData.DesiredBuildings.Get();
-    const auto* neededDistricts = myData.DesiredDistricts.Get();
+    const UnitPriorityList* neededUnits = myData.DesiredUnits.Get();
+    const BuildingPriorityList* neededBuildings = myData.DesiredBuildings.Get();
+    const DistrictPriorityList* neededDistricts = myData.DesiredDistricts.Get();
     myData.MakeContract = false;
 
     if (!neededUnits && !neededBuildings && !neededDistricts)
@@ -79,7 +82,7 @@ ACTION_STATE BuildFromCityNode::Update(NodeData& data, const Player::Instance& o
         bestDistrict == invalidDistrict)
         return ACTION_STATE::BT_SUCCESS;
 
-    if (const auto* city = owner.GetCities().Find(buildCity)) {
+    if (auto* const city = owner.GetCities().Find(buildCity)) {
         if (bestBuilding != invalidBuilding && city->GetBuildings().HasBuilding(bestBuilding) &&
             !city->GetBuildings().IsPillaged(bestBuilding))
             return ACTION_STATE::BT_SUCCESS;
