@@ -1,3 +1,4 @@
+#include "GameCore/Player/ComponentID.inl"
 #include "FixedPointT.inl"
 #include "Types/Vector.inl"
 #include "GameCore/AI/Planning/Instance.hpp"
