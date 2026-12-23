@@ -1,5 +1,8 @@
 #include "FixedPointT.inl"
 #include "GameEffects/Effects/DiplomacyAgendaOpportunist.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
@@ -14,6 +17,32 @@ bool GameEffects::Effects::DiplomacyAgendaOpportunist::SupportsRemove() const {
 }
 
 namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x2363c10
+bool DiplomacyAgendaOpportunist::Apply(const GameEffects::PlayerReference & object, int modifierId) {
+    int diploAdjustment = 0;
+    if (object->IsMajor()) {
+        GameCore::Player::Diplomacy & kOtherDiplomacy = object->EditDiplomacy();
+        const int iNumSurpriseWarsDeclared = kOtherDiplomacy.GetNumSurpriseWarsDeclared();
+        const int iTurnsSinceSurpriseWarDeclared =
+            GameCore::Context::Globals::GetGame()->GetCurrentGameTurn() -
+            kOtherDiplomacy.GetTurnLastSurpriseWarInitiated();
+        if (iNumSurpriseWarsDeclared > 0) {
+            int iSurpriseWarBonus = 0;
+            if (m_iSurpriseWarDegradeTurns > 0) {
+                iSurpriseWarBonus = m_iRecentSurpriseWarBonus -
+                    iTurnsSinceSurpriseWarDeclared / m_iSurpriseWarDegradeTurns;
+                if (iSurpriseWarBonus < 0) iSurpriseWarBonus = 0;
+            }
+            diploAdjustment = iNumSurpriseWarsDeclared * m_iEachSurpriseWarBonus + iSurpriseWarBonus;
+        } else {
+            diploAdjustment = m_iNeverSurpriseWarPenalty;
+        }
+    }
+    SetModifierValue(diploAdjustment);
+    DiplomacySimpleEffect::Apply(object, modifierId);
+    return true;
+}
 
 // Linux XP2 RVA 0x23639a0
 const char * DiplomacyAgendaOpportunist::GetTypeName() { return "EFFECT_DIPLOMACY_AGENDA_OPPORTUNIST"; }
