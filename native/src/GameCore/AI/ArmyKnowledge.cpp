@@ -2,9 +2,14 @@
 #include "AutoVariableString.hpp"
 #include "GameCore/AI/UnitInfo.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Map/Area/Instance.hpp"
+#include "GameCore/Map/IInstance.hpp"
 #include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Map/Region/Instance.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Definitions/Functions.hpp"
+#include "Types/Vector.inl"
 
 namespace GameCore::AI {
 
@@ -15,17 +20,76 @@ void ArmyKnowledge::Initialize() {
 
 // Linux XP2 RVA 0x1ffec70
 void ArmyKnowledge::Uninitialize() {
-    m_armySize = ArmyInfoList{};
+    m_armySize.deallocate();
 }
 
 // Linux XP2 RVA 0x1ffec80
 void ArmyKnowledge::IncrementTurn() {
     for (auto& units : m_armySize) {
-        for (auto it = units.begin(); it != units.end();) {
-            if (it->TurnsSinceObservation++ >= 21) it = units.erase(it);
-            else ++it;
+        auto* info = units.begin();
+        while (info != units.end()) {
+            if (!info) {
+                ++info;
+            } else if (info->TurnsSinceObservation++ >= 21) {
+                info = units.erase(info);
+            } else {
+                ++info;
+            }
         }
     }
+}
+
+// Linux XP2 RVA 0x1ffed10
+void ArmyKnowledge::AddUnit(GameCore::UnitTypes unit, const GameCore::PlotCoord& location,
+                            uint damage, GameCore::MilitaryFormationTypes formation,
+                            uint unitId) {
+    const int unitType = static_cast<int>(unit);
+    if (unitType >= static_cast<int>(m_armySize.size())) return;
+
+    const auto* map = Context::Globals::GetMap();
+    const auto* plot = map->GetPlot(location);
+    const GameCore::IDType plotArea = plot->GetArea()->GetID();
+    GameCore::IDType plotRegion;
+    if (plot->GetRegion()) plotRegion = plot->GetRegion()->GetID();
+    else plotRegion = static_cast<GameCore::IDType>(-1);
+
+    bool foundUnit = false;
+    for (auto& it : m_armySize[unitType]) {
+        if (it.UnitId != unitId) continue;
+        foundUnit = true;
+        it.TurnsSinceObservation = 0;
+        it.Location = location;
+        it.AreaId = plotArea;
+        it.RegionId = plotRegion;
+        it.KnownDamage = static_cast<int>(damage);
+        it.MilitaryFormation = formation;
+        break;
+    }
+    if (foundUnit) return;
+
+    m_armySize[unitType].push_back();
+    m_armySize[unitType].back().UnitId = unitId;
+    m_armySize[unitType].back().Location = location;
+    m_armySize[unitType].back().AreaId = plotArea;
+    m_armySize[unitType].back().RegionId = plotRegion;
+    m_armySize[unitType].back().KnownDamage = static_cast<int>(damage);
+    m_armySize[unitType].back().MilitaryFormation = formation;
+    m_armySize[unitType].back().TurnsSinceObservation = 0;
+}
+
+// Linux XP2 RVA 0x1fff030
+int ArmyKnowledge::UnitsAt(uint index, const GameCore::PlotCoord& loc, uint range,
+                           GameCore::AI::ArmyKnowledge::UnitInfoList& info,
+                           uint numTurns) const {
+    if (index >= m_armySize.size()) return 0;
+    const auto* map = Context::Globals::GetMap();
+    info.clear();
+    for (const auto& unit : m_armySize[index]) {
+        if (static_cast<int>(numTurns) >= 0 && unit.TurnsSinceObservation > numTurns) continue;
+        if (static_cast<uint>(map->GetPlotDistance(loc, unit.Location)) <= range)
+            info.push_back(unit);
+    }
+    return static_cast<int>(info.size());
 }
 
 // Linux XP2 RVA 0x1fff1a0
