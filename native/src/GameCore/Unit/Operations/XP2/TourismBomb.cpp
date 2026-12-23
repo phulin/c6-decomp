@@ -197,9 +197,9 @@ void TourismBomb::Start(GameCore::Unit::Instance * pkUnit,
                         pkUnit->FinishMoves();
                     }
                 }
+                kCallerData.bAction = true;
             }
         }
-        kCallerData.bAction = true;
     }
     kCallerData.bDelete = true;
 }

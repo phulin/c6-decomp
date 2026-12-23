@@ -7,11 +7,12 @@
 #include "GameCore/Definition/UnitPromotionCollection.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
-#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Game/Signals.inl"
 #include "GameCore/Message/Signal.inl"
 #include "GameCore/ObjectPairing/Manager.hpp"
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/ComponentIDAccess.inl"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Player/Treasury.hpp"
@@ -58,8 +59,7 @@ bool Upgrade::CanStart(const Unit::Instance * pkUnit, const Operation & kRequest
 
 // Linux XP2 RVA 0x2db8e90
 void Upgrade::Start(Unit::Instance * pkUnit, const Node &, StartData & kCallerData) {
-    const PlayerTypes owner = pkUnit->GetOwner();
-    Player::Instance & player = Context::Globals::GetPlayer(owner);
+    Player::Instance * player = &Context::Globals::GetPlayer(pkUnit->GetOwner());
     const UnitTypes upgradeType = Unit::Upgrade::Manager::Get().GetUpgradeUnitType(pkUnit);
 
     Reporting::Event::Send(Reporting::Event::Type(0x3d4006f2u, GetHash()),
@@ -80,9 +80,9 @@ void Upgrade::Start(Unit::Instance * pkUnit, const Node &, StartData & kCallerDa
     const Player::ComponentID parent = objectPairing.GetParent(pkUnit->GetComponentID());
 
     Unit::Manager::Edit().Kill(pkUnit, true, PlayerTypes(-1));
-    Unit::Instance * upgraded = Unit::Manager::Edit().InitUnit(&player, upgradeType, location);
+    Unit::Instance * upgraded = Unit::Manager::Edit().InitUnit(player, upgradeType, location);
     if (upgraded) {
-        player.EditTreasury().ChangeGoldBalance(
+        player->EditTreasury().ChangeGoldBalance(
             FixedPoint(-Unit::Upgrade::Manager::Get().GetUpgradeCost(pkUnit)));
         upgraded->SetEmbarked(pkUnit->IsEmbarked());
 
@@ -119,7 +119,7 @@ void Upgrade::Start(Unit::Instance * pkUnit, const Node &, StartData & kCallerDa
         upgraded->FinishMoves();
         upgraded->SetProcessedTurn(true);
         Context::Globals::GetGame()->GetSignals().OnUnitInitialized.Dispatch(upgraded, nullptr);
-        player.EditStats().UnitUpgraded(upgraded);
+        player->EditStats().UnitUpgraded(upgraded);
         Reporting::Event::Send(Reporting::Event::Type(0x4b7440e9u),
                                upgraded->GetComponentID(), static_cast<int>(upgraded->GetType()));
     }
