@@ -1,4 +1,5 @@
 #include "GameCore/Diplomacy/Deal/Item/Agreements.inl"
+#include "GameCore/Diplomacy/Deal/Item/Instance.inl"
 #include "Data/TypedVariant.inl"
 #include "Data/TypedVariantMap.hpp"
 #include "GameCore/AI/DiplomaticActions.hpp"
@@ -719,13 +720,11 @@ void Agreements::MakeAssociated(GameCore::Diplomacy::Deal::ItemArray& kList) con
         if (!fromPlayerCity.IsOccupied(true) ||
             fromPlayerCity.GetOwnerBeforeOccupation() != GetToPlayer())
             continue;
-        GameCore::Diplomacy::Deal::ItemRef kItem(GameCore::Diplomacy::Deal::Item::Cities::Create());
-        GameCore::Diplomacy::Deal::Item::Cities* cedeCity =
-            static_cast<GameCore::Diplomacy::Deal::Item::Cities*>(kItem.get());
+        Cities* cedeCity = Cities::Create();
         cedeCity->SetPlayers(GetToPlayer(), GetFromPlayer());
         cedeCity->SetCityID(fromPlayerCity.GetID());
         cedeCity->SetSubType(1);
-        kList.push_back(std::move(kItem));
+        kList.push_back(GameCore::Diplomacy::Deal::ItemRef(cedeCity));
     }
 
     const GameCore::Player::Instance& toPlayer =
@@ -734,13 +733,11 @@ void Agreements::MakeAssociated(GameCore::Diplomacy::Deal::ItemArray& kList) con
         if (!toPlayerCity.IsOccupied(true) ||
             toPlayerCity.GetOwnerBeforeOccupation() != GetFromPlayer())
             continue;
-        GameCore::Diplomacy::Deal::ItemRef kItem(GameCore::Diplomacy::Deal::Item::Cities::Create());
-        GameCore::Diplomacy::Deal::Item::Cities* cedeCity =
-            static_cast<GameCore::Diplomacy::Deal::Item::Cities*>(kItem.get());
+        Cities* cedeCity = Cities::Create();
         cedeCity->SetPlayers(GetFromPlayer(), GetToPlayer());
         cedeCity->SetCityID(toPlayerCity.GetID());
         cedeCity->SetSubType(1);
-        kList.push_back(std::move(kItem));
+        kList.push_back(GameCore::Diplomacy::Deal::ItemRef(cedeCity));
     }
 }
 

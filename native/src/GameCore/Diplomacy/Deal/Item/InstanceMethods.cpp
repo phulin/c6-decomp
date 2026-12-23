@@ -30,29 +30,17 @@ const char* Instance::GetSubTypeNameID(char* pszBuffer, size_t uiBufferSize) con
     return pszBuffer;
 }
 
-// Linux XP2 RVA 0x2c6a0d0
-uint Instance::GetID() const { return m_id; }
-
 // Linux XP2 RVA 0x2c6a130
 void Instance::SetID(uint uiID) { m_id = uiID; }
 
 // Linux XP2 RVA 0x2c6a220
 uint Instance::GetParentID() const { return m_uiParentID; }
 
-// Linux XP2 RVA 0x2c6fe60
-void Instance::SetParentID(uint uiID) { m_uiParentID = uiID; }
-
 // Linux XP2 RVA 0x2c73a00
 const Deal::Instance* Instance::GetDeal() const { return m_pkParentDeal; }
 
 // Linux XP2 RVA 0x2c6a110
 void Instance::SetDeal(Deal::Instance* pkParentDeal) { m_pkParentDeal = pkParentDeal; }
-
-// Linux XP2 RVA 0x206f240
-PlayerTypes Instance::GetFromPlayer() const { return m_eFromPlayer; }
-
-// Linux XP2 RVA 0x206f250
-PlayerTypes Instance::GetToPlayer() const { return m_eToPlayer; }
 
 // Linux XP2 RVA 0x2b9c950
 int Instance::GetEnactedTurn() const { return m_iEnactTurn; }
@@ -140,12 +128,6 @@ bool Instance::IsChild() const { return m_uiParentID != 0; }
 
 // Linux XP2 RVA 0x2c71dc0
 PlayerTypes Instance::GetOtherPlayer(PlayerTypes ePlayer) const { return m_eFromPlayer == ePlayer ? m_eToPlayer : m_eFromPlayer; }
-
-// Linux XP2 RVA 0x2c6dab0
-void Instance::SetPlayers(PlayerTypes eFromPlayer, PlayerTypes eToPlayer) {
-    m_eFromPlayer = eFromPlayer;
-    m_eToPlayer = eToPlayer;
-}
 
 // Linux XP2 RVA 0x2c6a200
 bool Instance::IsEnacted() const { return m_iEnactTurn >= 0; }

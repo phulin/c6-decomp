@@ -1,4 +1,5 @@
 #include "GameCore/Diplomacy/Deal/Instance.inl"
+#include "GameCore/Diplomacy/Deal/Item/Instance.inl"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
