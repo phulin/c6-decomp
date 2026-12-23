@@ -447,17 +447,14 @@ GreatWorkTypes Culture::AddRelic(City::Instance * pkCity, BuildingTypes eBuildin
     Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
         Context::Globals::GetGame(), &Game::Instance::GetRandNum);
     Utilities::WeightedVector<int, 30> aRelics;
-    const Definition::DefinitionCollectionWithTypeIndex<Definition::GreatWork> & greatWorks =
-        Definitions::GetGreatWorkDefinitions();
-    const Definition::DefinitionCollectionWithTypeIndex<Definition::GreatWork_MODE> & greatWorksMODE =
-        Definitions::GetGreatWork_MODEDefinitions();
+    const Definition::GreatWorkCollection & greatWorks = Definitions::GetGreatWorkDefinitions();
+    const Definition::GreatWork_MODECollection & greatWorksMODE = Definitions::GetGreatWork_MODEDefinitions();
     const Player::Governors & kPlayerGovernors = Player::Governors::Get(pkCity->GetOwner());
 
     for (Definition::GreatWork * const & pWork : greatWorks) {
         if (Definition::Utility::NameToGreatWorkObjectType(
                 static_cast<int>(pWork->GetGreatWorkObjectTypeHash())) != GREATWORKOBJECT_RELIC) continue;
-        const GreatWorkTypes eGreatWork = static_cast<GreatWorkTypes>(pWork->GetCollectionIndex());
-        if (HasGreatWorkBeenCreated(eGreatWork)) continue;
+        if (HasGreatWorkBeenCreated(static_cast<GreatWorkTypes>(pWork->GetCollectionIndex()))) continue;
         const Definition::GreatWork_MODE * const greatWorksMODEdef =
             greatWorksMODE.Find(pWork->GetGreatWorkTypeHash());
         if (greatWorksMODEdef) {
@@ -466,12 +463,12 @@ GreatWorkTypes Culture::AddRelic(City::Instance * pkCity, BuildingTypes eBuildin
             if (kGovernor) {
                 if (eRelicSource != RelicSource::RELIC_SOURCE_GOVERNOR) continue;
                 if (!kPlayerGovernors.HasGovernor(static_cast<GovernorTypes>(kGovernor->GetCollectionIndex()))) continue;
-                aRelics.push_back(static_cast<int>(eGreatWork), 1);
+                aRelics.push_back(static_cast<int>(pWork->GetCollectionIndex()), 1);
                 continue;
             }
         }
         if (eRelicSource == RelicSource::RELIC_SOURCE_GOVERNOR) continue;
-        aRelics.push_back(static_cast<int>(eGreatWork), 1);
+        aRelics.push_back(static_cast<int>(pWork->GetCollectionIndex()), 1);
     }
 
     if (aRelics.size() <= 0) return static_cast<GreatWorkTypes>(-1);
@@ -513,12 +510,12 @@ GreatWorkTypes Culture::AddRelic(City::Instance * pkCity, BuildingTypes eBuildin
 
     GreatWork kWork(eGreatWork, pkCity->GetOwner(), sString);
     m_kGreatWorks.edit().push_back(kWork);
-    const GreatWorkListIndex iIndex = static_cast<GreatWorkListIndex>(m_kGreatWorks.edit().size() - 1);
+    GreatWorkListIndex iIndex = static_cast<GreatWorkListIndex>(m_kGreatWorks.edit().size() - 1);
     pkCity->EditBuildings().AddGreatWorkToSlot(iIndex, eBuilding, iSlot);
     Game::Signals & gameSignals = Context::Globals::GetGame()->GetSignals();
     gameSignals.OnRelicReceived.Dispatch(pkCity->GetOwner(), eGreatWork);
 
-    const auto & kWorks = Definitions::GetGreatWorkDefinitions();
+    const Definition::GreatWorkCollection & kWorks = Definitions::GetGreatWorkDefinitions();
     const auto & kBuildings = Definitions::GetBuildingDefinitions();
     Data::TypedVariantVectorMap kVarMap;
     kVarMap.SetVariant(0xa8154907, pkCity->GetLocation().x);
