@@ -177,13 +177,13 @@ GreatWorkObjectTypes Utility::NameToGreatWorkObjectType(int name) {
 // Linux XP2 RVA 0x21f1570
 TourismSourceTypes Utility::NameToTourismSourceType(int tourismSourceType) {
     switch (static_cast<unsigned>(tourismSourceType)) {
+    case 0xd73035a6u: return TourismSourceTypes::TOURISMSOURCE_APPEAL;
     case 0x0f2d98d8u: return TourismSourceTypes::TOURISMSOURCE_FOOD;
-    case 0xaf913cfeu: return TourismSourceTypes::TOURISMSOURCE_PRODUCTION;
     case 0x9cbcac7eu: return TourismSourceTypes::TOURISMSOURCE_GOLD;
     case 0xade3d024u: return TourismSourceTypes::TOURISMSOURCE_SCIENCE;
-    case 0x7c5d7d67u: return TourismSourceTypes::TOURISMSOURCE_CULTURE;
+    case 0xaf913cfeu: return TourismSourceTypes::TOURISMSOURCE_PRODUCTION;
     case 0x5e90a70cu: return TourismSourceTypes::TOURISMSOURCE_FAITH;
-    case 0xd73035a6u: return TourismSourceTypes::TOURISMSOURCE_APPEAL;
+    case 0x7c5d7d67u: return TourismSourceTypes::TOURISMSOURCE_CULTURE;
     default: return TourismSourceTypes::NO_TOURISMSOURCE;
     }
 }
