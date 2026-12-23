@@ -24,7 +24,6 @@
 #include "GameCore/AI/Operation/OperationTeam.hpp"
 #include "GameCore/AI/Operation/TeamDefinition.hpp"
 #include "GameCore/AI/Operation/TeamRequirement.hpp"
-#include "GameCore/AI/Operation/OperationsListReader.hpp"
 #include "GameCore/AI/Targets.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/City/Districts.hpp"
@@ -77,11 +76,6 @@ extern AiTargetType TARGET_SETTLE_LOCATION;
 extern AiTargetType TARGET_ALLY_SUPPORT;
 extern AiTargetType TARGET_SCRIPT_SUPPLIED;
 extern AiTargetType TARGET_DISASTER_CAPABLE;
-}
-
-namespace GameCore::Utilities {
-template<class T, class Reader>
-int ModifySortedList(T &, const char *);
 }
 
 namespace GameCore::AI::Operation {
@@ -168,13 +162,6 @@ Operation::iterator Operation::begin() {
 // Linux XP2 RVA 0x26d7640
 Operation::iterator Operation::end() {
     return m_teams.edit().end();
-}
-
-// Linux XP2 RVA 0x215d580
-int Operation::ModifyDefinitionList(const char * listName, OperationDefList & list) {
-    const int count = Utilities::ModifySortedList<OperationDefList, OperationsListReader>(list, listName);
-    FillInList(list);
-    return count;
 }
 
 // Linux XP2 RVA 0x2167480
