@@ -2717,11 +2717,6 @@ int GameCore::Game::GlobalParameters::RELIGION_INITIAL_BELIEFS() const {
     return m_RELIGION_INITIAL_BELIEFS;
 }
 
-// Linux XP2 RVA 0x2da8aa0
-int GameCore::Game::GlobalParameters::COMBAT_HEAL_RELIGIOUS_CHARGE() const {
-    return m_COMBAT_HEAL_RELIGIOUS_CHARGE;
-}
-
 // Linux XP2 RVA 0x2dadad0
 int GameCore::Game::GlobalParameters::RELIGION_SPREAD_STRENGTH_MULTIPLIER() const {
     return m_RELIGION_SPREAD_STRENGTH_MULTIPLIER;

@@ -5,7 +5,7 @@
 #include "String/BasicT.inl"
 #include "GameCore/City/CManager.hpp"
 #include "GameCore/City/Instance.hpp"
-#include "GameCore/City/Religion.hpp"
+#include "GameCore/City/Religion.inl"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Unit.hpp"
@@ -29,7 +29,7 @@
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Operations/Node.hpp"
 #include "GameCore/Unit/Operations/StartData.hpp"
-#include "GameCore/Unit/Religion.hpp"
+#include "GameCore/Unit/Religion.inl"
 #include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/YieldTypes.hpp"
 #include "Localization/Functions.hpp"
@@ -97,59 +97,60 @@ bool SpreadReligion::CanStart(const GameCore::Unit::Instance * pkUnit,
     if (bIsExclusionTest) return bCanStart;
 
     auto * pkTarget = GetEligibleTargetCity(pkUnit, pkPlot);
-    bCanStart = pkTarget != nullptr;
-    if (bCanStart) {
+    if (!pkTarget) {
         if (pkResults) {
-            int iNumFollowers = 0;
-            GameCore::ReligionTypes eMajorityResult = static_cast<GameCore::ReligionTypes>(-1);
-            GameCore::ReligionTypes eReligion = pkUnit->GetReligion().GetReligionType();
-            GameCore::FixedPoint xPressure = ComputePressure(
-                pkUnit, pkUnit->GetOwner() != pkTarget->GetOwner());
-            pkTarget->EditReligion().SimulateSpreadReligion(
-                eReligion, pkUnit->GetReligion().GetEvictPercent(), xPressure,
-                eMajorityResult, iNumFollowers);
-
-            Localization::String szStringMajority;
-            if (eMajorityResult == static_cast<GameCore::ReligionTypes>(-1)) {
-                {
-                    const auto noMajorityText = Localization::Lookup(
-                        "LOC_OPERATION_SIMULATE_SPREAD_RELIGION_NO_MAJORITY");
-                    szStringMajority = noMajorityText;
-                }
-            } else {
-                {
-                    const auto majorityLabel = Localization::Lookup(
-                        "LOC_OPERATION_SIMULATE_SPREAD_RELIGION_MAJORITY");
-                    szStringMajority = majorityLabel;
-                }
-                if (const auto * const pkMajorityReligion =
-                    GameCore::Game::Religion::Get().GetReligion(eMajorityResult);
-                    pkMajorityReligion) {
-                    szStringMajority << pkMajorityReligion->GetName().c_str();
-                }
+            const auto & kDistrictDefinitions = GameCore::Definitions::GetDistrictDefinitions();
+            const auto * pkDistrict = kDistrictDefinitions.Find(
+                GameCore::Utilities::MakeHash("DISTRICT_CITY_CENTER"));
+            if (pkDistrict) {
+                Localization::String text = Localization::Lookup(
+                    "LOC_TOOLTIP_BUILDING_REQUIRES_ADJACENT_DISTRICT");
+                text << pkDistrict->GetName();
+                GameCore::Reporting::AddString(*pkResults, 0x87150719u, text);
             }
-
-            Localization::String szString = Localization::Lookup(
-                "LOC_OPERATION_SIMULATE_SPREAD_RELIGION");
-            szString << iNumFollowers;
-            if (const auto * const pkReligion =
-                    GameCore::Game::Religion::Get().GetReligion(eReligion)) {
-                szString << pkReligion->GetName().c_str();
-            }
-            szString << szStringMajority;
-            GameCore::Reporting::AddString(*pkResults, 0xa3540d8du, szString);
         }
-    } else if (pkResults) {
-        const auto * pkDistrict = GameCore::Definitions::GetDistrictDefinitions().Find(
-            GameCore::Utilities::MakeHash("DISTRICT_CITY_CENTER"));
-        if (pkDistrict) {
-            Localization::String text = Localization::Lookup(
-                "LOC_TOOLTIP_BUILDING_REQUIRES_ADJACENT_DISTRICT");
-            text << pkDistrict->GetName();
-            GameCore::Reporting::AddString(*pkResults, 0x87150719u, text);
-        }
+        return false;
     }
-    return bCanStart;
+    if (pkResults) {
+        int iNumFollowers = 0;
+        GameCore::ReligionTypes eMajorityResult = static_cast<GameCore::ReligionTypes>(-1);
+
+        GameCore::ReligionTypes eReligion = pkUnit->GetReligion().GetReligionType();
+        GameCore::FixedPoint xPressure = ComputePressure(
+            pkUnit, pkUnit->GetOwner() != pkTarget->GetOwner());
+        pkTarget->EditReligion().SimulateSpreadReligion(
+            eReligion, pkUnit->GetReligion().GetEvictPercent(), xPressure,
+            eMajorityResult, iNumFollowers);
+        Localization::String szStringMajority;
+        if (eMajorityResult == static_cast<GameCore::ReligionTypes>(-1)) {
+            {
+                const auto noMajorityText = Localization::Lookup(
+                    "LOC_OPERATION_SIMULATE_SPREAD_RELIGION_NO_MAJORITY");
+                szStringMajority = noMajorityText;
+            }
+        } else {
+            {
+                const auto majorityLabel = Localization::Lookup(
+                    "LOC_OPERATION_SIMULATE_SPREAD_RELIGION_MAJORITY");
+                szStringMajority = majorityLabel;
+            }
+            if (const auto * const pkMajorityReligion =
+                GameCore::Game::Religion::Get().GetReligion(eMajorityResult);
+                pkMajorityReligion) {
+                szStringMajority << pkMajorityReligion->GetName().c_str();
+            }
+        }
+        Localization::String szString = Localization::Lookup(
+            "LOC_OPERATION_SIMULATE_SPREAD_RELIGION");
+        szString << iNumFollowers;
+        const auto * const pkReligion = GameCore::Game::Religion::Get().GetReligion(eReligion);
+        if (pkReligion) {
+            szString << pkReligion->GetName().c_str();
+        }
+        szString << szStringMajority;
+        GameCore::Reporting::AddString(*pkResults, 0xa3540d8du, szString);
+    }
+    return true;
 }
 
 // Linux XP2 RVA 0x2dad1f0
@@ -176,7 +177,6 @@ void SpreadReligion::Start(GameCore::Unit::Instance * pkUnit,
             GameCore::FixedPoint xPressure = ComputePressure(
                 pkUnit, pkUnit->GetOwner() != pkCity->GetOwner());
             bool bInitiated = pkCity->GetReligion().HasBeenInitiated(eReligion);
-
             const auto * unitDefinition = GameCore::Definitions::GetUnitDefinitions().At(
                 static_cast<uint>(pkUnit->GetType()));
             if (unitDefinition && pkUnit->GetReligion().GetEvictPercent() > 0) {
@@ -189,8 +189,8 @@ void SpreadReligion::Start(GameCore::Unit::Instance * pkUnit,
 
             auto text = Localization::Lookup("LOC_KILL_FAITH_PLUS");
             text << xPressure.AsInt();
-            if (const auto * const pkReligion =
-                    GameCore::Game::Religion::Get().GetReligion(eReligion)) {
+            const auto * const pkReligion = GameCore::Game::Religion::Get().GetReligion(eReligion);
+            if (pkReligion) {
                 text << pkReligion->GetName().c_str();
             }
             GameCore::Reporting::Event::Send(
@@ -202,32 +202,20 @@ void SpreadReligion::Start(GameCore::Unit::Instance * pkUnit,
                 const auto yield = pkUnit->GetReligion().GetInitiationYield();
                 if (yield != static_cast<GameCore::YieldTypes>(-1)) {
                     const int amount = pkUnit->GetReligion().GetInitiationAmount();
-                    player.GrantYield(yield, GameCore::FixedPoint(amount));
+                    player.GrantYield(yield, amount);
 
                     Localization::String yieldText;
                     if (yield == GameCore::YIELD_CULTURE) {
-                        {
-                            const auto label = Localization::Lookup("LOC_KILL_CULTURE");
-                            yieldText = label;
-                        }
+                        yieldText = Localization::Lookup("LOC_KILL_CULTURE");
                         yieldText << amount;
                     } else if (yield == GameCore::YIELD_FAITH) {
-                        {
-                            const auto label = Localization::Lookup("LOC_KILL_FAITH");
-                            yieldText = label;
-                        }
+                        yieldText = Localization::Lookup("LOC_KILL_FAITH");
                         yieldText << amount;
                     } else if (yield == GameCore::YIELD_GOLD) {
-                        {
-                            const auto label = Localization::Lookup("LOC_KILL_GOLD");
-                            yieldText = label;
-                        }
+                        yieldText = Localization::Lookup("LOC_KILL_GOLD");
                         yieldText << amount;
                     } else if (yield == GameCore::YIELD_SCIENCE) {
-                        {
-                            const auto label = Localization::Lookup("LOC_KILL_SCIENCE");
-                            yieldText = label;
-                        }
+                        yieldText = Localization::Lookup("LOC_KILL_SCIENCE");
                         yieldText << amount;
                     }
 
@@ -241,12 +229,12 @@ void SpreadReligion::Start(GameCore::Unit::Instance * pkUnit,
         }
 
         pkUnit->EditReligion().ChangeSpreadCharges(-1);
-        if (pkUnit->GetReligion().GetSpreadCharges() > 0) {
-            pkUnit->FinishMoves();
-        } else {
+        if (pkUnit->GetReligion().GetSpreadCharges() <= 0) {
             GameCore::Reporting::Event::Send(
                 GameCore::Reporting::Event::Type(0xc1300ee7u), pkUnit->GetComponentID(), 0);
             player.EditUnits().DelayedDestroy(pkUnit);
+        } else {
+            pkUnit->FinishMoves();
         }
         kCallerData.bAction = true;
     }

@@ -1,13 +1,13 @@
 #include "GameCore/Unit/Operations/ReligiousHeal.hpp"
-#include "GameCore/Context/Globals.hpp"
-#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Context/Parameters.inl"
+#include "GameCore/Game/GlobalParameters.inl"
 #include "GameCore/Game/Instance.hpp"
-#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Game/Signals.inl"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Map/UnitContainer.hpp"
-#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/UnitID.hpp"
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
@@ -78,32 +78,31 @@ void ReligiousHeal::Start(Unit::Instance * pkUnit, const Node &, StartData & kCa
     auto & player = Context::Globals::GetPlayer(pkUnit->GetOwner());
     auto healTargets = GetHealTargets(pkUnit);
     const int healAmount = Context::Globals::GetParameters()->COMBAT_HEAL_RELIGIOUS_CHARGE();
-    bool didHeal = false;
-    if (healTargets.size() != 0) {
-        const int damageDelta = -healAmount;
-        for (const auto & targetID : healTargets) {
-            const Player::UnitID copiedTargetID(targetID);
-            auto * target = Unit::CManager::EditUnit(copiedTargetID);
-            if (!target) continue;
-            target->ChangeDamage(damageDelta);
-            Reporting::Event::Send(Reporting::Event::Type(0x981a9186u, 0x8cda1c06u),
-                Reporting::Value(0xf0548bb7u, target->GetComponentID()),
-                Reporting::Value(0x6e3a8f43u,
-                    Context::Globals::GetLocalPlayerVisibility().IsVisible(target->GetLocation())));
+    if (healTargets.size() > 0) {
+        for (auto kUnitID : healTargets) {
+            auto * target = Unit::CManager::EditUnit(kUnitID);
+            if (target) {
+                target->ChangeDamage(-healAmount);
+                Reporting::Event::Send(Reporting::Event::Type(0x981a9186u, 0x8cda1c06u),
+                    Reporting::Value(0xf0548bb7u, target->GetComponentID()),
+                    Reporting::Value(0x6e3a8f43u,
+                        Context::Globals::GetLocalPlayerVisibility().IsVisible(target->GetLocation())));
+            }
         }
 
         pkUnit->EditReligion().ChangeReligiousHealCharges(-1);
         Context::Globals::GetGame()->GetSignals().OnUnitReligiousHeal.Dispatch(
             pkUnit, static_cast<int>(healTargets.size()));
-        if (pkUnit->GetReligion().GetReligiousHealCharges() > 0) {
-            pkUnit->FinishMoves();
-        } else {
+        if (pkUnit->GetReligion().GetReligiousHealCharges() <= 0) {
             Reporting::Event::Send(Reporting::Event::Type(0xc1300ee7u), pkUnit->GetComponentID(), 0);
             player.EditUnits().DelayedDestroy(pkUnit);
+        } else {
+            pkUnit->FinishMoves();
         }
-        didHeal = true;
+        kCallerData.bAction = true;
+    } else {
+        kCallerData.bAction = false;
     }
-    kCallerData.bAction = didHeal;
 }
 
 // Linux XP2 RVA 0x2da87b0

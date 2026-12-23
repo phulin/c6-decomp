@@ -158,11 +158,6 @@ void Religion::ChangeReligiousStrength(int iChange) {
     m_iReligiousStrength += iChange;
 }
 
-// Linux XP2 RVA 0x2ce6350
-YieldTypes Religion::GetInitiationYield() const {
-    return m_eInitiationYield;
-}
-
 // Linux XP2 RVA 0x2ce63d0
 int Religion::GetInitiationAmount() const {
     return m_iInitiationAmount;

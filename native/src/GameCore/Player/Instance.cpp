@@ -851,11 +851,6 @@ const GameCore::Player::Culture & Instance::GetCulture() const {
     return *m_pkCulture;
 }
 
-// Linux XP2 RVA 0x1fe4d90
-GameCore::Player::Units & Instance::EditUnits() {
-    return *m_pkUnits;
-}
-
 // Linux XP2 RVA 0x1fe50a0
 GameCore::AI::Economic & Instance::GetEconomicAI() {
     return *m_pkEconomicAI;
