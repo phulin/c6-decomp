@@ -43,6 +43,7 @@
 #include "GameCore/Definition/District_TradeRouteYield.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Yield.hpp"
+#include "GameCore/InitializeOnUse.inl"
 #include "GameCore/Pathfinder/ResultNode.hpp"
 #include "GameCore/Pathfinder/ResultNodeArray.hpp"
 #include "GameCore/Map/Plot/CityAttributes.hpp"
@@ -609,8 +610,8 @@ void Manager::CalculateOriginYieldsFromModifiers(Player::CityID originCity,
     const City::Instance * pOriginCity = City::CManager::GetCity(originCity);
     const City::Instance * pDestinationCity = City::CManager::GetCity(destinationCity);
     if (pOriginCity && pDestinationCity && pOriginCity->GetPlot() && pDestinationCity->GetPlot()) {
-        Player::Instance & originOwner = Context::Globals::GetPlayer(originPlayerID);
-        Player::Instance & destinationOwner = Context::Globals::GetPlayer(destinationPlayerID);
+        Player::Instance & originOwner = Context::Globals::GetPlayer(originCity.GetOwner());
+        Player::Instance & destinationOwner = Context::Globals::GetPlayer(destinationCity.GetOwner());
         const Player::Trade & originPlayerTrade = originOwner.GetTrade();
         const Player::Trade & destinationPlayerTrade = destinationOwner.GetTrade();
         const City::Trade & originCityTrade = pOriginCity->GetTrade();
@@ -653,10 +654,12 @@ void Manager::CalculateOriginYieldsFromModifiers(Player::CityID originCity,
         InitializeOnUse<int> varOriginCityNumLocalStrategicResources(
             initOriginCityNumLocalStrategicResources);
 
-        const bool bCityOwnersAllied = destinationOwner.GetDiplomacy().HasAllied(originPlayerID);
-        bool bCityOwnersSuzerain = originOwner.GetInfluence().GetSuzerain() == destinationPlayerID;
+        const bool bCityOwnersAllied = destinationOwner.GetDiplomacy().HasAllied(originCity.GetOwner());
+        bool bCityOwnersSuzerain =
+            originOwner.GetInfluence().GetSuzerain() == destinationCity.GetOwner();
         if (!bCityOwnersSuzerain)
-            bCityOwnersSuzerain = destinationOwner.GetInfluence().GetSuzerain() == originPlayerID;
+            bCityOwnersSuzerain =
+                destinationOwner.GetInfluence().GetSuzerain() == originCity.GetOwner();
         const bool bIntercontinental = pOriginCity->GetPlot()->GetContinentType() !=
                                        pDestinationCity->GetPlot()->GetContinentType();
 
@@ -693,20 +696,18 @@ void Manager::CalculateOriginYieldsFromModifiers(Player::CityID originCity,
                 if (destinationStrategicYield > FixedPoint(0))
                     value += destinationStrategicYield *
                              FixedPoint(varDestinationCityNumLocalStrategicResources.Get());
-                const FixedPoint followerYield = originPlayerTrade.GetYieldPerFollower(yield);
-                if (followerYield > FixedPoint(0) &&
+                if (originPlayerTrade.GetYieldPerFollower(yield) > FixedPoint(0) &&
                     originPlayerTrade.GetYieldPerFollowerReligion() != ReligionTypes::NO_RELIGION) {
-                    value += followerYield * FixedPoint(pOriginCity->GetReligion().GetNumFollowers(
-                        originPlayerTrade.GetYieldPerFollowerReligion()));
+                    value += originPlayerTrade.GetYieldPerFollower(yield) *
+                        FixedPoint(pOriginCity->GetReligion().GetNumFollowers(
+                            originPlayerTrade.GetYieldPerFollowerReligion()));
                 }
-                if (bCityOwnersAllied) value += originPlayerTrade.GetOriginYieldForAllyRoute(yield);
-                if (bCityOwnersSuzerain) value += originPlayerTrade.GetOriginYieldForSuzerainRoute(yield);
-
                 const uint iNumPlotsAroundCity = City::CityHexspace::GetNumPlots();
                 for (uint iPlotIndex = 0; iPlotIndex < iNumPlotsAroundCity; ++iPlotIndex) {
                     const Map::Plot::Instance * pDestinationPlot =
                         City::CityHexspace::GetPlotFromCityIndex(pDestinationCity, iPlotIndex);
-                    if (pDestinationPlot && pDestinationPlot->GetOwner() == destinationPlayerID &&
+                    if (pDestinationPlot &&
+                        pDestinationPlot->GetOwner() == pDestinationCity->GetOwner() &&
                         pDestinationPlot->GetCityAttributes().GetOwningCity().GetID() ==
                             pDestinationCity->GetID() &&
                         pDestinationPlot->GetImprovementType() != ImprovementTypes::NO_IMPROVEMENT) {
@@ -715,7 +716,7 @@ void Manager::CalculateOriginYieldsFromModifiers(Player::CityID originCity,
                     }
                     const Map::Plot::Instance * pOriginPlot =
                         City::CityHexspace::GetPlotFromCityIndex(pOriginCity, iPlotIndex);
-                    if (pOriginPlot && pOriginPlot->GetOwner() == originPlayerID &&
+                    if (pOriginPlot && pOriginPlot->GetOwner() == pOriginCity->GetOwner() &&
                         pOriginPlot->GetCityAttributes().GetOwningCity().GetID() == pOriginCity->GetID() &&
                         pOriginPlot->GetTerrainType() != TerrainTypes::NO_TERRAIN) {
                         value += originPlayerTrade.GetOriginYieldPerTerrainForDomestic(
@@ -726,12 +727,25 @@ void Manager::CalculateOriginYieldsFromModifiers(Player::CityID originCity,
                 value += originPlayerTrade.GetFlatYieldBonusForInternational(yield, false);
                 value += originPlayerTrade.GetPerSpecialtyDistrictYieldBonusForInternational(yield) *
                          FixedPoint(varDestinationCityNumDistricts.Get());
-                value += originPlayerTrade.GetYieldBonusForProgressDifference(yield, destinationPlayerID);
-                value += originPlayerTrade.GetFlatYieldBonusToOthers(yield);
+                value += originPlayerTrade.GetYieldBonusForProgressDifference(
+                    yield, destinationCity.GetOwner());
                 value += destinationPlayerTrade.GetFlatYieldBonusToOthers(yield);
+                const FixedPoint flatYieldBonusToOthers =
+                    destinationCityTrade.GetFlatYieldBonusToOthers(yield);
+                const FixedPoint modifier = destinationOwner.IsMinor() &&
+                    destinationOwner.GetMinorCivBonus() != MinorCivBonusTypes::NO_MINOR_CIV_BONUS
+                    ? FixedPoint(Player::Congress::Get(originOwner.GetID())
+                        .GetSendTradeRouteByBonusTypeModifier(destinationOwner.GetMinorCivBonus()))
+                    : FixedPoint(0);
+                if (modifier > FixedPoint(0) && flatYieldBonusToOthers > FixedPoint(0))
+                    value += flatYieldBonusToOthers *
+                        (FixedPoint(100) + modifier) /
+                        FixedPoint(100);
+                else
+                    value += flatYieldBonusToOthers;
                 if (bIntercontinental)
                     value += originPlayerTrade.GetFlatYieldBonusForInternational(yield, true);
-                if (originOwner.GetCulture().IsDominantOver(destinationPlayerID)) {
+                if (originOwner.GetCulture().IsDominantOver(destinationOwner.GetID())) {
                     if (yield == YIELD_GOLD)
                         value += FixedPoint(Context::Globals::GetParameters()->
                             TRADE_ROUTE_GOLD_CULTURAL_DOMINANCE());
@@ -761,15 +775,17 @@ void Manager::CalculateOriginYieldsFromModifiers(Player::CityID originCity,
                 if (localStrategicYield > FixedPoint(0))
                     value += localStrategicYield * FixedPoint(varOriginCityNumLocalStrategicResources.Get());
                 if (destinationOwner.GetLevel() == CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE) {
-                    value += originPlayerTrade.GetCityStateDistrictTradeRouteBonus(yield) *
-                             FixedPoint(varDestinationCityNumDistricts.Get());
+                    FixedPoint cityStateDistrictYield =
+                        originPlayerTrade.GetCityStateDistrictTradeRouteBonus(yield);
+                    cityStateDistrictYield *= FixedPoint(varDestinationCityNumDistricts.Get());
+                    value += cityStateDistrictYield;
                     value += originPlayerTrade.GetFlatYieldBonusForCityState(yield);
                 }
-                const FixedPoint followerYield = originPlayerTrade.GetYieldPerFollower(yield);
-                if (followerYield > FixedPoint(0) &&
+                if (originPlayerTrade.GetYieldPerFollower(yield) > FixedPoint(0) &&
                     originPlayerTrade.GetYieldPerFollowerReligion() != ReligionTypes::NO_RELIGION) {
-                    value += followerYield * FixedPoint(pOriginCity->GetReligion().GetNumFollowers(
-                        originPlayerTrade.GetYieldPerFollowerReligion()));
+                    value += originPlayerTrade.GetYieldPerFollower(yield) *
+                        FixedPoint(pOriginCity->GetReligion().GetNumFollowers(
+                            originPlayerTrade.GetYieldPerFollowerReligion()));
                 }
                 if (bCityOwnersAllied) value += originPlayerTrade.GetOriginYieldForAllyRoute(yield);
                 if (bCityOwnersSuzerain) value += originPlayerTrade.GetOriginYieldForSuzerainRoute(yield);
@@ -778,27 +794,41 @@ void Manager::CalculateOriginYieldsFromModifiers(Player::CityID originCity,
                 for (uint iPlotIndex = 0; iPlotIndex < iNumPlotsAroundCity; ++iPlotIndex) {
                     const Map::Plot::Instance * pDestinationPlot =
                         City::CityHexspace::GetPlotFromCityIndex(pDestinationCity, iPlotIndex);
-                    if (pDestinationPlot && pDestinationPlot->GetOwner() == destinationPlayerID &&
+                    if (pDestinationPlot &&
+                        pDestinationPlot->GetOwner() == pDestinationCity->GetOwner() &&
                         pDestinationPlot->GetCityAttributes().GetOwningCity().GetID() ==
                             pDestinationCity->GetID() &&
                         pDestinationPlot->GetImprovementType() != ImprovementTypes::NO_IMPROVEMENT) {
-                        value += originPlayerTrade.GetInternationalYieldPerImprovementAtOrigin(
+                        value += originPlayerTrade.GetOriginYieldPerImprovementAtDestination(
                             yield, pDestinationPlot->GetImprovementType());
                     }
                     const Map::Plot::Instance * pOriginPlot =
                         City::CityHexspace::GetPlotFromCityIndex(pOriginCity, iPlotIndex);
-                    if (pOriginPlot && pOriginPlot->GetOwner() == originPlayerID &&
+                    if (pOriginPlot && pOriginPlot->GetOwner() == pOriginCity->GetOwner() &&
                         pOriginPlot->GetCityAttributes().GetOwningCity().GetID() == pOriginCity->GetID() &&
                         pOriginPlot->GetTerrainType() != TerrainTypes::NO_TERRAIN) {
                         value += originPlayerTrade.GetOriginYieldPerTerrainForInternational(
                             yield, pOriginPlot->GetTerrainType());
                     }
                 }
+
+                const uint iNumOriginPlotsAroundCity = City::CityHexspace::GetNumPlots();
+                for (uint iPlotIndex = 0; iPlotIndex < iNumOriginPlotsAroundCity; ++iPlotIndex) {
+                    const Map::Plot::Instance * pOriginPlot =
+                        City::CityHexspace::GetPlotFromCityIndex(pOriginCity, iPlotIndex);
+                    if (pOriginPlot &&
+                        pOriginPlot->GetImprovementType() != ImprovementTypes::NO_IMPROVEMENT) {
+                        value += originPlayerTrade.GetInternationalYieldPerImprovementAtOrigin(
+                            yield, pOriginPlot->GetImprovementType());
+                    }
+                }
             }
+            if (rRoute) value += rRoute->GetOriginYieldBonus(yield);
             (*paYields)[uiYield] = value;
         }
     } else {
-        const Player::Instance * pOriginOwner = Player::Manager::GetInstance().GetValidPlayer(originPlayerID);
+        const Player::Instance * pOriginOwner =
+            Player::Manager::GetInstance().GetValidPlayer(originCity.GetOwner());
         if (pOriginOwner) {
             const Player::Trade & originPlayerTrade = pOriginOwner->GetTrade();
             for (uint uiYield = 0; uiYield < uiYieldCount; ++uiYield) {

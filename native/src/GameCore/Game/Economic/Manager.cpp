@@ -309,36 +309,50 @@ void Manager::CalculatePlayerControlledResources() {
 // Linux XP2 RVA 0x2647770
 void Manager::CalculateResourceMonopolies() {
     GameCore::Player::Manager & playerManager = Context::Globals::GetPlayerManager();
-    GameCore::Game::Instance & game = *Context::Globals::GetGame();
+    GameCore::Map::GetInstance();
     for (int i = 0; i < m_iNumResources; ++i) {
         for (GameCore::Player::Instance * player : playerManager.GetAliveMajors()) {
             if (!player) continue;
             const GameCore::PlayerTypes playerID = player->GetID();
-            const unsigned int playerIndex = static_cast<unsigned int>(playerID);
-            if (playerIndex >= m_aPlayerControlledResources.get().size() ||
-                static_cast<unsigned int>(i) >= m_aPlayerControlledResources.get()[playerIndex].size()) continue;
-            const int controlled = m_aPlayerControlledResources.get()[playerIndex][static_cast<unsigned int>(i)];
-            ::Types::Vector<ResourceMonopolySummary, ::Types::LinearAlloc::Default<1, 0> > & summaries =
-                m_aResourceMonopolies.edit();
-            if (static_cast<unsigned int>(i) >= summaries.size()) continue;
-            ResourceMonopolySummary & summary = summaries[static_cast<unsigned long>(i)];
+            const int controlled = m_aPlayerControlledResources.get()[static_cast<unsigned int>(playerID)]
+                [static_cast<unsigned int>(i)];
             if (HasResourceMonopolyOf(playerID, static_cast<GameCore::ResourceTypes>(i))) {
-                const GameCore::PlayerTypes previous = summary.m_ePlayer;
-                if (previous != GameCore::PlayerTypes::NO_PLAYER && previous != playerID)
-                    game.GetSignals().OnResourceMonopolyLost.Dispatch(previous,
-                        static_cast<GameCore::ResourceTypes>(i));
-                summary.m_ePlayer = playerID;
-                summary.m_iResourceAmount = controlled;
-                if (previous != playerID) {
-                    game.GetSignals().OnResourceMonopolyGained.Dispatch(playerID,
+                const ::Types::Vector<ResourceMonopolySummary,
+                    ::Types::LinearAlloc::Default<1, 0> > & summaries = m_aResourceMonopolies.get();
+                if (static_cast<unsigned int>(i) >= summaries.size()) continue;
+                if (static_cast<unsigned int>(playerID) >= m_aPlayerControlledResources.get().size()) continue;
+                if (summaries[static_cast<unsigned long>(i)].m_ePlayer ==
+                    GameCore::PlayerTypes::NO_PLAYER) {
+                    m_aResourceMonopolies.edit()[static_cast<unsigned long>(i)].m_ePlayer = playerID;
+                    m_aResourceMonopolies.edit()[static_cast<unsigned long>(i)].m_iResourceAmount = controlled;
+                    Context::Globals::GetGame()->GetSignals().OnResourceMonopolyGained.Dispatch(playerID,
                         static_cast<GameCore::ResourceTypes>(i));
                     HandleLogging(::String::Basic("Monopoly Gained"),
                         static_cast<GameCore::ResourceTypes>(i), controlled, playerID);
+                } else if (summaries[static_cast<unsigned long>(i)].m_ePlayer != playerID) {
+                    const GameCore::PlayerTypes previous =
+                        summaries[static_cast<unsigned long>(i)].m_ePlayer;
+                    GameCore::Game::Signals & gameSignals =
+                        Context::Globals::GetGame()->GetSignals();
+                    gameSignals.OnResourceMonopolyLost.Dispatch(previous,
+                        static_cast<GameCore::ResourceTypes>(i));
+                    HandleLogging(::String::Basic("Monopoly Lost"),
+                        static_cast<GameCore::ResourceTypes>(i), controlled, previous);
+                    m_aResourceMonopolies.edit()[static_cast<unsigned long>(i)].m_ePlayer = playerID;
+                    m_aResourceMonopolies.edit()[static_cast<unsigned long>(i)].m_iResourceAmount = controlled;
+                    gameSignals.OnResourceMonopolyGained.Dispatch(playerID,
+                        static_cast<GameCore::ResourceTypes>(i));
+                    HandleLogging(::String::Basic("Monopoly Gained"),
+                        static_cast<GameCore::ResourceTypes>(i), controlled, playerID);
+                } else {
+                    m_aResourceMonopolies.edit()[static_cast<unsigned long>(i)].m_ePlayer = playerID;
+                    m_aResourceMonopolies.edit()[static_cast<unsigned long>(i)].m_iResourceAmount = controlled;
                 }
-            } else if (summary.m_ePlayer == playerID) {
-                summary.m_ePlayer = GameCore::PlayerTypes::NO_PLAYER;
-                summary.m_iResourceAmount = 0;
-                game.GetSignals().OnResourceMonopolyGained.Dispatch(playerID,
+            } else if (m_aResourceMonopolies.get()[static_cast<unsigned long>(i)].m_ePlayer == playerID) {
+                m_aResourceMonopolies.edit()[static_cast<unsigned long>(i)].m_ePlayer =
+                    GameCore::PlayerTypes::NO_PLAYER;
+                m_aResourceMonopolies.edit()[static_cast<unsigned long>(i)].m_iResourceAmount = 0;
+                Context::Globals::GetGame()->GetSignals().OnResourceMonopolyLost.Dispatch(playerID,
                     static_cast<GameCore::ResourceTypes>(i));
                 HandleLogging(::String::Basic("Monopoly Lost"),
                     static_cast<GameCore::ResourceTypes>(i), controlled, playerID);
