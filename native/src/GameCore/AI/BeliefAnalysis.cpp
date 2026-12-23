@@ -80,14 +80,6 @@ GameCore::BeliefClassTypes BeliefAnalysis::GetBeliefClass() const {
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x217a9e0
-GameCore::AI::BeliefAnalysis & BeliefAnalysis::operator=(const GameCore::AI::BeliefAnalysis & rhs) {
-    m_isTaken = rhs.m_isTaken;
-    m_player = rhs.m_player;
-    m_belief = rhs.m_belief;
-    m_beliefClass = rhs.m_beliefClass;
-    m_expectedBonusValue = rhs.m_expectedBonusValue;
-    m_modAnalyzers = rhs.m_modAnalyzers;
-    return *this;
-}
+GameCore::AI::BeliefAnalysis & BeliefAnalysis::operator=(const GameCore::AI::BeliefAnalysis & rhs) = default;
 
 } // namespace GameCore::AI
