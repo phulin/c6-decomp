@@ -7,6 +7,7 @@
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/Targets.hpp"
 #include "GameCore/City/Instance.hpp"
+#include "GameCore/City/Religion.hpp"
 #include "GameCore/Definition/Agenda.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/Building_YieldChange.hpp"
@@ -28,12 +29,15 @@
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Religion.hpp"
 #include "GameCore/Player/Stats.hpp"
+#include "GameCore/PseudoYieldTypes.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 
+#include <algorithm>
 #include <utility>
 
 namespace GameCore {
 extern YieldTypes YIELD_FAITH, YIELD_CULTURE, YIELD_SCIENCE;
+extern PseudoYieldTypes PSEUDOYIELD_GPP_PROPHET;
 }
 
 namespace GameCore::AI {
@@ -261,15 +265,41 @@ bool VictorySupportFunctions::IsInEra(const GameCore::Player::Instance & player,
                                       .At(static_cast<uint32>(player.GetEra()))->GetChronologyIndex();
     if (currentChronology >= era->GetChronologyIndex()) return true;
     return false;
-}
-
-// Linux XP2 RVA 0x21dac90
+}// Linux XP2 RVA 0x21dac90
 bool VictorySupportFunctions::HasGreatWorks(const GameCore::Player::Instance & player, int threshold, const char *) {
     int numGreatWorks = 0;
     for (const auto & greatWork : GameCore::Game::Culture::Get().GetGreatWorks()) {
         if (greatWork.m_ePlayer == player.GetID()) ++numGreatWorks;
     }
     return numGreatWorks >= threshold;
+}
+
+// Linux XP2 RVA 0x21dad10
+bool VictorySupportFunctions::TouristsTaken(const GameCore::Player::Instance & player, int threshold,
+                                             const char *) {
+    int touristsNeeded = 0;
+    const auto & aliveMajors = GameCore::Player::Manager::GetInstance().GetAliveMajors();
+    auto aliveMajor = aliveMajors.begin();
+    const auto aliveMajorsEnd = aliveMajors.end();
+    for (; aliveMajor != aliveMajorsEnd; ++aliveMajor) {
+        if ((*aliveMajor)->GetID() != player.GetID()) {
+            touristsNeeded = std::max(touristsNeeded, (*aliveMajor)->GetCulture().GetStaycationers());
+        }
+    }
+    if (touristsNeeded <= 0) return false;
+    const int touristsTo = player.GetCulture().GetTouristsTo();
+    touristsNeeded = static_cast<int>(static_cast<float>(touristsNeeded * threshold) * 0.01f);
+    return touristsTo >= touristsNeeded;
+}
+
+// Linux XP2 RVA 0x21dadd0
+bool VictorySupportFunctions::HasTakenCapital(const GameCore::Player::Instance & player, int threshold,
+                                               const char *) {
+    int numCapitalsTaken = 0;
+    for (const auto & city : player.GetCities()) {
+        if (city.IsOriginalCapital() && city.GetOriginalOwner() != player.GetID()) ++numCapitalsTaken;
+    }
+    return numCapitalsTaken >= threshold;
 }
 
 // Linux XP2 RVA 0x21daad0
@@ -281,6 +311,32 @@ bool VictorySupportFunctions::UnconvertedCities(const GameCore::Player::Instance
         if (static_cast<int>(cityKnowledge.GetReligion()) <= 0) ++numNonreligiousCities;
     }
     return numNonreligiousCities >= threshold;
+}
+
+// Linux XP2 RVA 0x21db390
+bool VictorySupportFunctions::HasScientificWonder(const GameCore::Player::Instance & player, int threshold,
+                                                    const char *) {
+    int numValidWonders = 0;
+    for (const GameCore::Definition::Building * const & building :
+         GameCore::Definitions::GetBuildingDefinitions()) {
+        if (!building->IsIsWonder()) continue;
+        for (const GameCore::Definition::Building_YieldChange * const & buildingYield :
+             building->GetYieldChanges()) {
+            if (!buildingYield) continue;
+            if (buildingYield->GetYieldReference()->GetCollectionIndex() !=
+                static_cast<uint32>(GameCore::YIELD_SCIENCE))
+                continue;
+            for (const auto & city : player.GetCities()) {
+                if (city.GetBuildings().HasBuilding(
+                        static_cast<GameCore::BuildingTypes>(building->GetCollectionIndex()))) {
+                    ++numValidWonders;
+                    break;
+                }
+            }
+            break;
+        }
+    }
+    return numValidWonders >= threshold;
 }
 
 // Linux XP2 RVA 0x21db770
@@ -350,6 +406,22 @@ bool VictorySupportFunctions::FewCityUnderThreat(const GameCore::Player::Instanc
     return true;
 }
 
+// Linux XP2 RVA 0x21daf30
+bool VictorySupportFunctions::AheadInMilitary(const GameCore::Player::Instance & player, int threshold,
+                                               const char *) {
+    int numAliveMajors = GameCore::Player::Manager::GetInstance().GetAliveMajorsCount();
+    int ranking = numAliveMajors;
+    const int militaryScore = player.GetStats().GetMilitaryStrength(static_cast<GameCore::DomainTypes>(-1), true);
+    const int currentRanking = static_cast<int>(threshold * 0.01f * numAliveMajors + 0.5f);
+    for (const GameCore::Player::Instance * const & aliveMajor :
+         GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
+        if (aliveMajor->GetStats().GetMilitaryStrength(static_cast<GameCore::DomainTypes>(-1), true) > militaryScore &&
+            --ranking <= currentRanking)
+            return true;
+    }
+    return false;
+}
+
 // Linux XP2 RVA 0x21db000
 bool VictorySupportFunctions::AheadInScore(const GameCore::Player::Instance & player, int threshold, const char *) {
     int numAliveMajors = GameCore::Player::Manager::GetInstance().GetAliveMajorsCount();
@@ -360,6 +432,75 @@ bool VictorySupportFunctions::AheadInScore(const GameCore::Player::Instance & pl
         if (aliveMajor->GetScore() > score && --ranking <= currentRanking) return true;
     }
     return false;
+}
+
+// Linux XP2 RVA 0x21db520
+bool VictorySupportFunctions::HasTechLead(const GameCore::Player::Instance & player, int threshold,
+                                           const char *) {
+    const int numAliveMajors = GameCore::Player::Manager::GetInstance().GetAliveMajorsCount();
+    int ranking = 0;
+    const int numTechs = player.GetStats().GetNumTechsResearched();
+    const int currentRanking = static_cast<int>(threshold * 0.01f * numAliveMajors + 0.5f);
+    for (const GameCore::Player::Instance * const & aliveMajor :
+         GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
+        if (aliveMajor->GetStats().GetNumTechsResearched() > numTechs) {
+            if (ranking >= currentRanking) return false;
+            ++ranking;
+        }
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x21db680
+bool VictorySupportFunctions::BehindInMilitary(const GameCore::Player::Instance & player, int threshold,
+                                                const char *) {
+    const int numAliveMajors = GameCore::Player::Manager::GetInstance().GetAliveMajorsCount();
+    int ranking = 1;
+    const int militaryScore = player.GetStats().GetMilitaryStrength(static_cast<GameCore::DomainTypes>(-1), true);
+    const float rankingFraction = threshold * -0.01f + 1.0f;
+    const int currentRanking = static_cast<int>(rankingFraction * numAliveMajors + 0.5f);
+    for (const GameCore::Player::Instance * const & aliveMajor :
+         GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
+        if (aliveMajor->GetStats().GetMilitaryStrength(static_cast<GameCore::DomainTypes>(-1), true) > militaryScore &&
+            ++ranking >= currentRanking)
+            return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x21dba70
+bool VictorySupportFunctions::CannotFoundReligion(const GameCore::Player::Instance & player, int,
+                                                   const char *) {
+    if (player.GetReligion().HasCreatedReligion()) return false;
+    const auto & greatPersonClasses = GameCore::Definitions::GetGreatPersonClassDefinitions();
+    auto gpClass = greatPersonClasses.begin();
+    const auto gpClassEnd = greatPersonClasses.end();
+    for (; gpClass != gpClassEnd; ++gpClass) {
+        if ((*gpClass)->GetPseudoYieldReference() &&
+            (*gpClass)->GetPseudoYieldReference()->GetCollectionIndex() ==
+                static_cast<uint32>(GameCore::PSEUDOYIELD_GPP_PROPHET)) {
+            const auto & timeline = GameCore::Game::GreatPeople::Get();
+            const GameCore::GreatPersonClassTypes prophetClass =
+                static_cast<GameCore::GreatPersonClassTypes>((*gpClass)->GetCollectionIndex());
+            if (timeline.IsClassAvailable(prophetClass)) return false;
+            return timeline.CountPeopleReceivedByPlayer(prophetClass, player.GetID()) == 0;
+        }
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x21dbb70
+bool VictorySupportFunctions::ReligionDestroyed(const GameCore::Player::Instance & player, int,
+                                                  const char *) {
+    if (!player.GetReligion().HasCreatedReligion()) return false;
+    const GameCore::ReligionTypes foundedReligion = player.GetReligion().GetReligionTypeCreated();
+    if (foundedReligion == GameCore::ReligionTypes::NO_RELIGION) return false;
+    for (GameCore::Player::Instance * const & alivePlayer : GameCore::Player::Manager::GetInstance().GetAlive()) {
+        for (const auto & city : alivePlayer->GetCities()) {
+            if (city.GetReligion().GetMajorityReligion() == foundedReligion) return false;
+        }
+    }
+    return true;
 }
 
 // Linux XP2 RVA 0x21dbcb0
@@ -378,18 +519,19 @@ bool VictorySupportFunctions::GoodYieldEmpire(const GameCore::Player::Instance &
     const auto & playerDiplomacy = player.GetDiplomacy();
     int ranking = 0;
     int numMajorsMet = 0;
-    for (const GameCore::Player::Instance * const & major :
-         GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
-        if (major->GetID() == player.GetID()) {
+    const auto & aliveMajors = GameCore::Player::Manager::GetInstance().GetAliveMajors();
+    auto major = aliveMajors.begin();
+    const auto majorEnd = aliveMajors.end();
+    for (; major != majorEnd; ++major) {
+        if ((*major)->GetID() == player.GetID()) {
             ++ranking;
             ++numMajorsMet;
-        } else if (playerDiplomacy.HasMet(major->GetID())) {
+        } else if (playerDiplomacy.HasMet((*major)->GetID())) {
             ++numMajorsMet;
-            if (major->GetStats().GetYield(yield, true) <= playerYield) ++ranking;
+            if ((*major)->GetStats().GetYield(yield, true) <= playerYield) ++ranking;
         }
     }
     const int neededRanking = numMajorsMet * threshold / 100;
     return ranking >= neededRanking;
 }
-
 } // namespace GameCore::AI
