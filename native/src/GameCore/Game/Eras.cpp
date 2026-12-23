@@ -1212,12 +1212,14 @@ void Eras::DoTurn() {
          const GameCore::City::Instance* const pkFirstCity = GameCore::City::CManager::GetCity(kFirstID);
          const GameCore::City::Instance* const pkSecondCity = GameCore::City::CManager::GetCity(kSecondID);
          if (!pkFirstCity || !pkSecondCity) return false;
+         (void)pkFirstCity->GetCulturalIdentity();
          const GameCore::FixedPoint xFirstLoyalty =
              GameCore::City::CulturalIdentity::GetLoyaltyPerTurnFromIdentityPressureRatio(
-                 pkFirstCity->GetOwner(), pkFirstCity->GetLocation(), pkFirstCity->GetLiberator(), nullptr, true, false);
+                 pkFirstCity->GetOwner(), pkFirstCity->GetLocation(), pkFirstCity->GetLiberator(), nullptr, false, true);
+         (void)pkSecondCity->GetCulturalIdentity();
          const GameCore::FixedPoint xSecondLoyalty =
              GameCore::City::CulturalIdentity::GetLoyaltyPerTurnFromIdentityPressureRatio(
-                 pkSecondCity->GetOwner(), pkSecondCity->GetLocation(), pkSecondCity->GetLiberator(), nullptr, true, false);
+                 pkSecondCity->GetOwner(), pkSecondCity->GetLocation(), pkSecondCity->GetLiberator(), nullptr, false, true);
          return xFirstLoyalty < xSecondLoyalty;
      });
 
@@ -1340,8 +1342,8 @@ void Eras::DoTurn() {
              const GameCore::Game::ReligionData* const pkReligion = GameCore::Game::Religion::Get().GetReligion(eReligion);
              if (!pkReligion) return;
              const GameCore::PlayerTypes eFounder = pkReligion->m_eFounder;
-             if (eFounder == GameCore::PlayerTypes::NO_PLAYER) return;
              if (pkCity->GetReligion().HasBeenInitiated(eReligion)) return;
+             if (eFounder == GameCore::PlayerTypes::NO_PLAYER) return;
              const int iPlayer = static_cast<int>(eFounder);
              if (iPlayer >= static_cast<int>(m_vCurrentScores.get().size())) return;
              const int iAmount = m_vCurrentScores.get()[iPlayer].iEraScorePerCityReligionConversion;
@@ -1355,7 +1357,7 @@ void Eras::DoTurn() {
              const int iPlayer = static_cast<int>(ePlayer);
              if (iPlayer == -1 || iPlayer >= static_cast<int>(m_vCurrentScores.get().size())) return;
              const GameCore::Definition::District* const pkDefinition = pkDistrict->GetDefinition();
-             if (!pkDefinition || pkDistrict->IsCityCenter() || pkDefinition->IsInternalOnly() ||
+             if (pkDefinition->IsCityCenter() || pkDefinition->IsInternalOnly() ||
                  !pkDistrict->IsSpecialty()) return;
              const int iAmount = m_vCurrentScores.get()[iPlayer].iEraScorePerDistrictConstructed;
              if (iAmount) ChangeEraScore(ePlayer, iAmount, EraScoreTypes::DISTRICT_CONSTRUCTIONS);
@@ -1363,8 +1365,8 @@ void Eras::DoTurn() {
      m_kOnCombatOccurredHandle = kSignals.OnCombatOccurred.Subscribe(
          // Linux XP2 RVA 0x299c1d0
          [this](const GameCore::Combat::Results& kResults) {
-             GameCore::Unit::Instance* pkAttacker = kResults.GetUnit(GameCore::Combat::MEMBER_ATTACKER);
-             GameCore::Unit::Instance* pkDefender = kResults.GetUnit(GameCore::Combat::MEMBER_DEFENDER);
+             GameCore::Unit::Instance* const pkAttacker = kResults.GetUnit(GameCore::Combat::MEMBER_ATTACKER);
+             GameCore::Unit::Instance* const pkDefender = kResults.GetUnit(GameCore::Combat::MEMBER_DEFENDER);
              if (pkAttacker && pkAttacker->IsDead() && !pkAttacker->IsBarbarian()) {
                  GameCore::PlayerTypes ePlayer = GameCore::PlayerTypes::NO_PLAYER;
                  if (pkDefender) ePlayer = pkDefender->GetOwner();
@@ -1372,25 +1374,35 @@ void Eras::DoTurn() {
                      ePlayer = pkDistrict->GetOwner();
                  const int iPlayer = static_cast<int>(ePlayer);
                  if (iPlayer != -1 && iPlayer < static_cast<int>(m_vCurrentScores.get().size())) {
-                     const auto& kScores = m_vCurrentScores.get()[iPlayer];
-                     if (kScores.iEraScorePerCorpsKilled &&
+                     const int iScore1 = m_vCurrentScores.get()[iPlayer].iEraScorePerCorpsKilled;
+                     if (iScore1 &&
                          pkAttacker->GetMilitaryFormation() == GameCore::MilitaryFormationTypes::CORPS_MILITARY_FORMATION)
-                         ChangeEraScore(ePlayer, kScores.iEraScorePerCorpsKilled, EraScoreTypes::CORPS_KILLED);
-                     if (kScores.iEraScorePerArmyKilled &&
+                         ChangeEraScore(ePlayer, iScore1, EraScoreTypes::CORPS_KILLED);
+                     const int iScore2 = m_vCurrentScores.get()[iPlayer].iEraScorePerArmyKilled;
+                     if (iScore2 &&
                          pkAttacker->GetMilitaryFormation() == GameCore::MilitaryFormationTypes::ARMY_MILITARY_FORMATION)
-                         ChangeEraScore(ePlayer, kScores.iEraScorePerArmyKilled, EraScoreTypes::ARMY_KILLED);
-                     if (kScores.iEraScorePerNonBarbarianUnitSeaKilled &&
+                         ChangeEraScore(ePlayer, iScore2, EraScoreTypes::ARMY_KILLED);
+                     const int iScore3 = m_vCurrentScores.get()[iPlayer].iEraScorePerNonBarbarianUnitSeaKilled;
+                     if (iScore3 &&
                          pkAttacker->GetDomain() == GameCore::DomainTypes::DOMAIN_SEA)
-                         ChangeEraScore(ePlayer, kScores.iEraScorePerNonBarbarianUnitSeaKilled,
+                         ChangeEraScore(ePlayer, iScore3,
                              EraScoreTypes::NON_BARBARIAN_UNIT_SEA_KILLS);
-                     if (kScores.iEraScorePerNonBarbarianUnitKilledByGDR) {
-                         const GameCore::Definition::Unit* const pkGDR =
-                             Definitions::GetUnitDefinitions().Find(Utilities::MakeHash("UNIT_GIANT_DEATH_ROBOT"));
-                         const GameCore::Definition::Unit* const pkAttackerInfo =
-                             Definitions::GetUnitDefinitions().Find(static_cast<uint>(pkAttacker->GetType()));
-                         if (pkGDR && pkAttackerInfo && pkGDR->GetTypeHash() == pkAttackerInfo->GetTypeHash())
-                             ChangeEraScore(ePlayer, kScores.iEraScorePerNonBarbarianUnitKilledByGDR,
-                                 EraScoreTypes::NON_BARBARIAN_UNITS_KILLED_BY_GDR);
+                     const int iScore4 = m_vCurrentScores.get()[iPlayer].iEraScorePerNonBarbarianUnitKilledByGDR;
+                     if (iScore4) {
+                         const uint gdrHash = Utilities::MakeHash("UNIT_GIANT_DEATH_ROBOT");
+                         const GameCore::Definition::Unit* const pGDRInfo =
+                             Definitions::GetUnitDefinitions().Find(gdrHash);
+                         if (pGDRInfo) {
+                             const auto& unitDefinitions = Definitions::GetUnitDefinitions();
+                             const GameCore::Definition::Unit* const definition =
+                                 unitDefinitions.Find(static_cast<uint>(pkAttacker->GetType()));
+                             if (definition) {
+                                 const uint typeHash = definition->GetTypeHash();
+                                 if (typeHash == pGDRInfo->GetTypeHash())
+                                     ChangeEraScore(ePlayer, iScore4,
+                                         EraScoreTypes::NON_BARBARIAN_UNITS_KILLED_BY_GDR);
+                             }
+                         }
                      }
                  }
              }
@@ -1401,25 +1413,35 @@ void Eras::DoTurn() {
                      ePlayer = pkDistrict->GetOwner();
                  const int iPlayer = static_cast<int>(ePlayer);
                  if (iPlayer != -1 && iPlayer < static_cast<int>(m_vCurrentScores.get().size())) {
-                     const auto& kScores = m_vCurrentScores.get()[iPlayer];
-                     if (kScores.iEraScorePerCorpsKilled &&
+                     const int iScore1 = m_vCurrentScores.get()[iPlayer].iEraScorePerCorpsKilled;
+                     if (iScore1 &&
                          pkDefender->GetMilitaryFormation() == GameCore::MilitaryFormationTypes::CORPS_MILITARY_FORMATION)
-                         ChangeEraScore(ePlayer, kScores.iEraScorePerCorpsKilled, EraScoreTypes::CORPS_KILLED);
-                     if (kScores.iEraScorePerArmyKilled &&
+                         ChangeEraScore(ePlayer, iScore1, EraScoreTypes::CORPS_KILLED);
+                     const int iScore2 = m_vCurrentScores.get()[iPlayer].iEraScorePerArmyKilled;
+                     if (iScore2 &&
                          pkDefender->GetMilitaryFormation() == GameCore::MilitaryFormationTypes::ARMY_MILITARY_FORMATION)
-                         ChangeEraScore(ePlayer, kScores.iEraScorePerArmyKilled, EraScoreTypes::ARMY_KILLED);
-                     if (kScores.iEraScorePerNonBarbarianUnitSeaKilled &&
+                         ChangeEraScore(ePlayer, iScore2, EraScoreTypes::ARMY_KILLED);
+                     const int iScore3 = m_vCurrentScores.get()[iPlayer].iEraScorePerNonBarbarianUnitSeaKilled;
+                     if (iScore3 &&
                          pkDefender->GetDomain() == GameCore::DomainTypes::DOMAIN_SEA)
-                         ChangeEraScore(ePlayer, kScores.iEraScorePerNonBarbarianUnitSeaKilled,
+                         ChangeEraScore(ePlayer, iScore3,
                              EraScoreTypes::NON_BARBARIAN_UNIT_SEA_KILLS);
-                     if (kScores.iEraScorePerNonBarbarianUnitKilledByGDR) {
-                         const GameCore::Definition::Unit* const pkGDR =
-                             Definitions::GetUnitDefinitions().Find(Utilities::MakeHash("UNIT_GIANT_DEATH_ROBOT"));
-                         const GameCore::Definition::Unit* const pkDefenderInfo =
-                             Definitions::GetUnitDefinitions().Find(static_cast<uint>(pkDefender->GetType()));
-                         if (pkGDR && pkDefenderInfo && pkGDR->GetTypeHash() == pkDefenderInfo->GetTypeHash())
-                             ChangeEraScore(ePlayer, kScores.iEraScorePerNonBarbarianUnitKilledByGDR,
-                                 EraScoreTypes::NON_BARBARIAN_UNITS_KILLED_BY_GDR);
+                     const int iScore4 = m_vCurrentScores.get()[iPlayer].iEraScorePerNonBarbarianUnitKilledByGDR;
+                     if (iScore4) {
+                         const uint gdrHash = Utilities::MakeHash("UNIT_GIANT_DEATH_ROBOT");
+                         const GameCore::Definition::Unit* const pGDRInfo =
+                             Definitions::GetUnitDefinitions().Find(gdrHash);
+                         if (pGDRInfo) {
+                             const auto& unitDefinitions = Definitions::GetUnitDefinitions();
+                             const GameCore::Definition::Unit* const definition =
+                                 unitDefinitions.Find(static_cast<uint>(pkDefender->GetType()));
+                             if (definition) {
+                                 const uint typeHash = definition->GetTypeHash();
+                                 if (typeHash == pGDRInfo->GetTypeHash())
+                                     ChangeEraScore(ePlayer, iScore4,
+                                         EraScoreTypes::NON_BARBARIAN_UNITS_KILLED_BY_GDR);
+                             }
+                         }
                      }
                  }
              }
@@ -1457,43 +1479,54 @@ void Eras::DoTurn() {
          // Linux XP2 RVA 0x299ca00
          [this](GameCore::City::Instance* pkCity, GameCore::BuildingTypes eBuilding, int, bool) {
              const GameCore::PlayerTypes ePlayer = pkCity->GetOwner();
-             const int iPlayer = static_cast<int>(ePlayer);
-             if (!pkCity || iPlayer >= static_cast<int>(m_vCurrentScores.get().size())) return;
+             if (!pkCity || static_cast<int>(ePlayer) >= static_cast<int>(m_vCurrentScores.get().size())) return;
              const GameCore::Definition::Building* const pkBuildingInfo =
                  Definitions::GetBuildingDefinitions().Find(static_cast<uint>(eBuilding));
-             if (!pkBuildingInfo || pkBuildingInfo->IsIsWonder()) return;
+             if (pkBuildingInfo->IsIsWonder()) return;
              for (const auto* pkYieldChange : pkBuildingInfo->GetYieldChanges()) {
                  if (!pkYieldChange) continue;
                  const GameCore::Definition::Yield* const pkYieldInfo = pkYieldChange->GetYieldReference();
-                 if (!pkYieldInfo || pkYieldInfo->GetCollectionIndex() !=
+                 if (pkYieldInfo->GetCollectionIndex() !=
                      static_cast<uint>(GameCore::YIELD_SCIENCE)) continue;
-                 const int iAmount = m_vCurrentScores.get()[iPlayer].iEraScorePerScienceBuildingConstructed;
+                 const int iAmount = m_vCurrentScores.get()[static_cast<uint>(pkCity->GetOwner())]
+                     .iEraScorePerScienceBuildingConstructed;
                  if (iAmount) ChangeEraScore(ePlayer, iAmount, EraScoreTypes::SCIENCE_BUILDING_CONSTRUCTIONS);
              }
              if (pkBuildingInfo->GetGreatWorkCollection().GetCount() > 0) {
-                 const int iAmount = m_vCurrentScores.get()[iPlayer].iEraScorePerCultureBuildingConstructed;
+                 const int iAmount = m_vCurrentScores.get()[static_cast<uint>(pkCity->GetOwner())]
+                     .iEraScorePerCultureBuildingConstructed;
                  if (iAmount && !pkBuildingInfo->IsIsWonder())
                      ChangeEraScore(ePlayer, iAmount, EraScoreTypes::CULTURE_BUILDING_CONSTRUCTIONS);
              }
              const GameCore::Definition::District* const pkPrereqDistrict = pkBuildingInfo->GetPrereqDistrictReference();
              if (pkPrereqDistrict) {
-                 const GameCore::Definition::District* const pkDistrictInfo =
-                     Definitions::GetDistrictDefinitions().Find(pkPrereqDistrict->GetCollectionIndex());
-                 if (pkDistrictInfo && GameCore::Definition::Utility::NameToDomainType(
-                     static_cast<int>(pkDistrictInfo->GetMilitaryDomainHash())) == GameCore::DomainTypes::DOMAIN_AIR) {
-                     const int iAmount = m_vCurrentScores.get()[iPlayer].iEraScorePerAerodromeBuildingConstructed;
-                     if (iAmount) ChangeEraScore(ePlayer, iAmount, EraScoreTypes::AERODROME_BUILDING_CONSTRUCTIONS);
+                 const GameCore::DistrictTypes eDistrict =
+                     static_cast<GameCore::DistrictTypes>(pkPrereqDistrict->GetCollectionIndex());
+                 if (eDistrict != GameCore::DistrictTypes(-1)) {
+                     const GameCore::Definition::District* const pkDistrictInfo =
+                         Definitions::GetDistrictDefinitions().Find(static_cast<uint>(eDistrict));
+                     if (GameCore::Definition::Utility::NameToDomainType(
+                         static_cast<int>(pkDistrictInfo->GetMilitaryDomainHash())) == GameCore::DomainTypes::DOMAIN_AIR) {
+                         const int iAmount = m_vCurrentScores.get()[static_cast<uint>(pkCity->GetOwner())]
+                             .iEraScorePerAerodromeBuildingConstructed;
+                         if (iAmount) ChangeEraScore(ePlayer, iAmount, EraScoreTypes::AERODROME_BUILDING_CONSTRUCTIONS);
+                     }
                  }
              }
-             int iCivicEraChronology = 0;
-             if (const GameCore::Definition::Civic* pkCivicInfo = pkBuildingInfo->GetPrereqCivicReference())
-                 iCivicEraChronology = pkCivicInfo->GetEraReference()->GetChronologyIndex();
-             int iTechEraChronology = 0;
-             if (const GameCore::Definition::Technology* pkTechInfo = pkBuildingInfo->GetPrereqTechReference())
-                 iTechEraChronology = pkTechInfo->GetEraReference()->GetChronologyIndex();
-             if (iCivicEraChronology < iTechEraChronology) iCivicEraChronology = iTechEraChronology;
-             if (iCivicEraChronology >= 5) {
-                 const int iAmount = m_vCurrentScores.get()[iPlayer].iEraScorePerIndustrialBuildingConstructed;
+             int iEraMax = 0;
+             if (pkBuildingInfo->GetPrereqCivicReference()) {
+                 iEraMax = pkBuildingInfo->GetPrereqCivicReference()
+                     ->GetEraReference()->GetChronologyIndex();
+                 if (iEraMax < 0) iEraMax = 0;
+             }
+             if (pkBuildingInfo->GetPrereqTechReference()) {
+                 const int iTechEraChronology = pkBuildingInfo->GetPrereqTechReference()
+                     ->GetEraReference()->GetChronologyIndex();
+                 if (iEraMax < iTechEraChronology) iEraMax = iTechEraChronology;
+             }
+             if (iEraMax >= 5) {
+                 const int iAmount = m_vCurrentScores.get()[static_cast<uint>(pkCity->GetOwner())]
+                     .iEraScorePerIndustrialBuildingConstructed;
                  if (iAmount) ChangeEraScore(ePlayer, iAmount, EraScoreTypes::INDUSTRIAL_BUILDING_CONSTRUCTIONS);
              }
          });
