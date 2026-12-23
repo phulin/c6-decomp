@@ -658,10 +658,9 @@ bool Espionage::IsTrackingSpy() const {
             if (it->GetOwner() == GetPlayer().GetID()) continue;
             if (it->IsDelayedDeath()) continue;
             if (!units.At(static_cast<unsigned int>(it->GetType()))->IsSpy()) continue;
-            const GameCore::PlotCoord kLocation = it->GetLocation();
-            if (!kLocation.IsValid()) continue;
-            if (it->GetPlot()->GetOwner() != GetPlayer().GetID()) continue;
-            if (it->GetEspionage().IsEscapingSpy()) return true;
+            GameCore::PlotCoord kLocation = it->GetLocation();
+            if (kLocation.IsValid() && it->GetPlot()->GetOwner() == GetPlayer().GetID() &&
+                it->GetEspionage().IsEscapingSpy()) return true;
         }
     }
     return false;
@@ -689,10 +688,9 @@ const GameCore::Unit::Instance * Espionage::GetNextPursuedSpy() const {
             if (it->GetOwner() == GetPlayer().GetID()) continue;
             if (it->IsDelayedDeath()) continue;
             if (!units.At(static_cast<unsigned int>(it->GetType()))->IsSpy()) continue;
-            const GameCore::PlotCoord kLocation = it->GetLocation();
-            if (!kLocation.IsValid()) continue;
-            if (it->GetPlot()->GetOwner() != GetPlayer().GetID()) continue;
-            if (it->GetEspionage().IsEscapingSpy()) return &*it;
+            GameCore::PlotCoord kLocation = it->GetLocation();
+            if (kLocation.IsValid() && it->GetPlot()->GetOwner() == GetPlayer().GetID() &&
+                it->GetEspionage().IsEscapingSpy()) return &*it;
         }
     }
     return nullptr;
