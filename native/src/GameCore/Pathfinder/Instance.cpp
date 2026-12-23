@@ -307,7 +307,7 @@ bool GameCore::Pathfinder::Instance::GeneratePath(int startX, int startY, int de
         udFunc(udValid, nullptr, root, 0, m_pData);
         udFunc(udNotifyChild, nullptr, root, 0, m_pData);
     }
-    if (udDestValid && !udDestValid(destX, destY, m_pData, this)) {
+    if (udDestValid != 0 && !udDestValid(destX, destY, m_pData, this)) {
         if (udUninitializeDelegate) udUninitializeDelegate(m_pData, this);
         return false;
     }
@@ -350,8 +350,8 @@ GameCore::Pathfinder::WorkingNode * GameCore::Pathfinder::Instance::GetBest() {
 
 // Linux XP2 RVA 0x2a50eb0
 void GameCore::Pathfinder::Instance::CreateChildren(WorkingNode * node) {
-    static const int s_InstanceChildHexX[6] = {0, 1, 1, 0, -1, -1};
-    static const int s_InstanceChildHexY[6] = {1, 0, -1, -1, 0, 1};
+    static int s_InstanceChildHexX[6] = {0, 1, 1, 0, -1, -1};
+    static int s_InstanceChildHexY[6] = {1, 0, -1, -1, 0, 1};
     {
         int nodeY = node->m_iY;
         int nodeX = node->m_iX;
@@ -363,7 +363,8 @@ void GameCore::Pathfinder::Instance::CreateChildren(WorkingNode * node) {
             range = nodeY >> 1;
             nodeX -= range;
         }
-        for (int i = 1; i <= 6; ++i) {
+        int i = 1;
+        do {
             int x = nodeX + s_InstanceChildHexX[i - 1];
             int y = yRange(nodeY + s_InstanceChildHexY[i - 1]);
             if (y < 0) {
@@ -381,11 +382,11 @@ void GameCore::Pathfinder::Instance::CreateChildren(WorkingNode * node) {
                 }
             }
             if (m_bAbort) return;
-        }
+        } while (i++ < 6);
     }
     if (udNumExtraChildrenDelegate && udGetExtraChildDelegate) {
         if (m_bAbort) return;
-        const int iExtraChildren = udNumExtraChildrenDelegate(node, this);
+        int iExtraChildren = udNumExtraChildrenDelegate(node, this);
         for (int i = 0; i < iExtraChildren; ++i) {
             int childX;
             int childY;
@@ -414,7 +415,7 @@ static void PushChild(WorkingNode* parent, WorkingNode* child) {
 void GameCore::Pathfinder::Instance::LinkChild(WorkingNode * parent, WorkingNode * child) {
     GameCore::FixedPoint known;
     bool overflow = false;
-    const GameCore::FixedPoint cost = udFunc(udCost, parent, child, 0, m_pData);
+    GameCore::FixedPoint cost = udFunc(udCost, parent, child, 0, m_pData);
     known = parent->m_xKnownCost.AddClamped(cost, &overflow);
     udFunc(udNotifyChild, parent, child, 5, m_pData);
     const ListType status = child->m_eListType;
@@ -445,7 +446,7 @@ void GameCore::Pathfinder::Instance::LinkChild(WorkingNode * parent, WorkingNode
     if (udHeuristic == 0) {
         child->m_iHeuristicCost = 0;
     } else {
-        const GameCore::FixedPoint hexCost = known - parent->m_xKnownCost;
+        GameCore::FixedPoint hexCost = known - parent->m_xKnownCost;
         child->m_iHeuristicCost = udHeuristic(child->m_iX, child->m_iY, m_iXdest, m_iYdest, hexCost);
     }
     child->m_xTotalCost = known.AddClamped(GameCore::FixedPoint(child->m_iHeuristicCost), nullptr);
@@ -476,9 +477,9 @@ void GameCore::Pathfinder::Instance::UpdateParents(WorkingNode * node) {
     WorkingNode * parent = node;
     GameCore::FixedPoint xKnownCost;
     while (parent) {
-        const int iNumChildren = static_cast<int>(parent->m_apChildren.size());
+        int iNumChildren = static_cast<int>(parent->m_apChildren.size());
         for (int i = 0; i < iNumChildren; ++i) {
-            const GameCore::PlotCoord kidCoord = parent->m_apChildren[i].GetCoord();
+            GameCore::PlotCoord kidCoord = parent->m_apChildren[i].GetCoord();
             WorkingNode * kid = &m_ppaaNodes[kidCoord.x][kidCoord.y];
             xKnownCost = parent->m_xKnownCost.AddClamped(udFunc(udCost, parent, kid, 0, m_pData), nullptr);
             if (xKnownCost < kid->m_xKnownCost && parent->m_pParent != kid) {
@@ -619,7 +620,10 @@ int GameCore::Pathfinder::Instance::GetPathTurns(const GameCore::Pathfinder::Wor
 
 // Linux XP2 RVA 0x2a521f0
 bool GameCore::Pathfinder::Instance::isValid(int x, int y) {
-    return x >= 0 && y >= 0 && x < m_iColumns && y < m_iRows;
+    if (x < 0) return false;
+    if (y < 0) return false;
+    if (x >= m_iColumns) return false;
+    return y < m_iRows;
 }
 
 // Linux XP2 RVA 0x2a52340
