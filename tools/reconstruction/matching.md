@@ -520,6 +520,13 @@ The exception table for the session destructor at 0x2916d70 covers all
 six calls to those methods. The virtual deletes and iterator increments
 fall outside the cleanup ranges.
 
+The two const Emergency Manager queries at 0x292ecf0 and 0x292edf0
+have separate cleanup targets for list `begin()` and `end()`. Clang 6
+also needs the list iterator constructor taking a node pointer to allow
+exceptions. With only the accessors changed, both methods are still
+four bytes short. With all three declarations and definitions changed,
+both methods match and the session destructor also matches.
+
 Both vector erase calls at 0x2ba62e0 and 0x2b242b0 match with mutable
 iterator parameters. The 1.11.03 snapshot also emits extra exception
 cleanup in the PlayerChoices constructor at 0x2994540. The last row

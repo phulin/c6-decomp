@@ -237,18 +237,27 @@ def xp2_list(header):
         raise ValueError("Unexpected EASTL list range insert signatures")
     for i in ranges:
         lines[i] = lines[i].replace(signature, mutable)
-    # The six cleanup ranges in the exception table for 0x2916d70 cover
-    # the three mutable begin/end pairs, excluding the virtual deletes.
-    for method in ("begin", "end"):
-        accessors = []
-        for i, line in enumerate(lines):
-            declaration = " ".join(line.strip().removeprefix("inline ").split())
-            if ("() const" not in declaration and
-                    declaration.startswith((f"iterator {method}()", f"list<T, Allocator>::{method}()"))):
-                accessors.append(i)
-        if len(accessors) != 2:
-            raise ValueError(f"Unexpected EASTL list {method} signatures")
-        for i in accessors:
+    # 0x2916d70 covers the mutable accessors. In both const emergency
+    # queries (0x292ecf0 and 0x292edf0), begin and end have distinct
+    # cleanup entries. Their iterator constructor must also permit
+    # unwinding or Clang 6 infers that both accessors cannot throw.
+    for signatures in (
+        ("iterator begin()", "list<T, Allocator>::begin()"),
+        ("iterator end()", "list<T, Allocator>::end()"),
+        ("const_iterator begin() const", "list<T, Allocator>::begin() const"),
+        ("const_iterator end() const", "list<T, Allocator>::end() const"),
+        ("ListIterator(const ListNodeBase* pNode)",
+         "ListIterator<T, Pointer, Reference>::ListIterator(const ListNodeBase* pNode)"),
+    ):
+        for signature in signatures:
+            matches = []
+            for i, line in enumerate(lines):
+                decl = " ".join(line.strip().removeprefix("inline ").split())
+                if decl.removesuffix(";").removesuffix(" EA_NOEXCEPT") == signature:
+                    matches.append(i)
+            if len(matches) != 1:
+                raise ValueError(f"Unexpected EASTL list signature: {signature}")
+            i = matches[0]
             lines[i] = lines[i].replace(" EA_NOEXCEPT", "")
     text = "".join(lines)
     for old in ("erase(const_iterator position)", "erase(const_iterator first, const_iterator last)",
