@@ -11,6 +11,12 @@
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Governor/Instance.hpp"
 #include "GameCore/AI/Governors.hpp"
+#include "GameCore/GENERALIZEDASSIGNMENT_ALGORITHM/Functions.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Operations/Types/TypeHash.hpp"
+#include "GameCore/Player/Operations/Parameters/ParameterTypes.hpp"
 #include "GameCore/AI/Control/Handle.hpp"
 #include "GameCore/AI/CultureAi.hpp"
 #include "GameCore/AI/Diplomatic.hpp"
@@ -18,7 +24,9 @@
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/UnitProduction.hpp"
 #include "GameCore/Interfaces/ILoggingManager1.hpp"
+#include "GameCore/Interfaces/ILogFile1.hpp"
 #include "Platform/Memory.hpp"
+#include "String/Basic.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Governor.hpp"
 #include "GameCore/Definition/GovernorPromotion.hpp"
@@ -121,6 +129,33 @@ void Governors::InitArchive() {
         GameCore::Context::Globals::GetLogging()->IsEnabled(0x10b39140));
 }
 
+// Linux XP2 RVA 0x2117660
+void Governors::LogGovernorAnalysis() const {
+    GameCore::Interfaces::ILogFile1 * log =
+        GameCore::Context::Globals::GetLogging()->GetLogFile(0xc048889e);
+    if (!log || !log->IsEnabled()) return;
+    if (!m_player->IsMajor()) return;
+
+    const int turn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
+    const auto & governorDefs = GameCore::Definitions::GetGovernorDefinitions();
+    for (const auto & governorDef : governorDefs) {
+        String::Basic scores("");
+        String::Basic addition("");
+        scores.Format("%d, %d, %s, %d", turn, m_player->GetID(),
+                      governorDef->GetGovernorType(),
+                      m_governorAnalyzers.get()[governorDef->GetCollectionIndex()]
+                          .Value().AsInt());
+        for (const auto * const & promotion : governorDef->GetPromotionCollection()) {
+            if (!promotion) continue;
+            addition.Format(", %d:%s",
+                            m_governorPromotionAnalyzers.get()[promotion->GetCollectionIndex()]
+                                .Value().AsInt(),
+                            promotion->GetGovernorPromotionType());
+            scores += addition;
+        }
+        log->Message(scores.c_str());
+    }
+}
 // Linux XP2 RVA 0x2118080
 GameCore::AI::OffTurnProcessingStatus Governors::DoOffTurn(
     GameCore::AI::ShouldContinueFunction shouldContinue) {
@@ -280,4 +315,94 @@ void Governors::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, 
     DoKnapsackAssignments();
 }
 
+// Linux XP2 RVA 0x21178e0
+void Governors::DoKnapsackAssignments() {
+    ::Types::Vector<GameCore::Player::CityID, ::Types::LinearAlloc::Default<1, 0>> cityIds;
+    const auto & playerCities = m_player->GetCities();
+    const uint numPlayerCities = playerCities.GetCount();
+    const int numMinors = GameCore::Player::Manager::GetInstance().GetAliveMinorsCount();
+    const uint numTotal = numPlayerCities + static_cast<uint>(numMinors) + 1;
+    cityIds.assign(numTotal,
+                   GameCore::Player::CityID(GameCore::PlayerTypes{-1}, UINT32_MAX));
+
+    int cityCount = 1;
+    for (const auto & playerCity : playerCities) {
+        cityIds[cityCount++] = playerCity.GetComponentID();
+    }
+    const auto & aliveMinors = GameCore::Player::Manager::GetInstance().GetAliveMinors();
+    for (const auto * minorCiv : aliveMinors) {
+        const auto * capital = minorCiv->GetCities().GetCapitalCity();
+        if (capital) cityIds[cityCount] = capital->GetComponentID();
+        ++cityCount;
+    }
+
+    ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>> govsAssigned;
+    govsAssigned.assign(cityIds.size(), -1);
+    const auto & playerGovernors = GameCore::Player::Governors::Get(m_player->GetID());
+    const uint numGovernors = GameCore::Definitions::GetGovernorDefinitions().GetCount();
+    const uint numCities = cityIds.size();
+    const auto setup = [&playerGovernors, &cityIds, &govsAssigned](
+                           GameCore::GENERALIZEDASSIGNMENT_ALGORITHM::IntVector & assignments) {
+        for (const auto & governor : playerGovernors) {
+            if (!governor.GetAssignedCity()) continue;
+            const auto cityBegin = cityIds.begin();
+            const auto found = std::find(
+                cityIds.begin(), cityIds.end(), governor.GetAssignedCity()->GetComponentID());
+            const int cityIndex = static_cast<int>(found - cityBegin);
+            if (static_cast<int>(assignments.size()) > cityIndex) {
+                assignments[static_cast<uint>(governor.GetType())] = cityIndex;
+                govsAssigned[cityIndex] = static_cast<int>(governor.GetType());
+            }
+        }
+    };
+    const auto profit = [this, &playerGovernors, &cityIds](uint govIndex, uint cityIndex, uint) -> uint {
+        if (!playerGovernors.HasGovernor(static_cast<GameCore::GovernorTypes>(govIndex)))
+            return UINT32_MAX;
+        return static_cast<uint>(m_governorAnalyzers.get()[static_cast<int>(govIndex)]
+                                     .Value(cityIds[cityIndex]).AsInt());
+    };
+    const auto weight = [](uint, uint) -> uint { return 1; };
+    const auto capacity = [](uint) -> uint { return 1; };
+    const auto assign = [&govsAssigned](uint governorIndex, uint cityIndex, uint, int) -> int {
+        const int displaced = govsAssigned[static_cast<uint>(cityIndex)];
+        govsAssigned[static_cast<uint>(cityIndex)] = static_cast<int>(governorIndex);
+        return displaced;
+    };
+    const auto singleKnapsack = [](
+        GameCore::GENERALIZEDASSIGNMENT_ALGORITHM::IntVector weights,
+        GameCore::GENERALIZEDASSIGNMENT_ALGORITHM::IntVector profits,
+        uint cap) -> GameCore::GENERALIZEDASSIGNMENT_ALGORITHM::IntVector {
+        GameCore::GENERALIZEDASSIGNMENT_ALGORITHM::IntVector selected;
+        selected.assign(weights.size(), 0);
+        if (cap == 0) return selected;
+        const auto best = std::max_element(profits.begin(), profits.end());
+        if (best != profits.end() && *best > 0)
+            selected[static_cast<uint>(best - profits.begin())] = 1;
+        return selected;
+    };
+    auto assignments = GameCore::GENERALIZEDASSIGNMENT_ALGORITHM::generalized_assignment(
+        numGovernors, numCities, setup, profit, weight, capacity, assign, singleKnapsack, 1);
+
+    for (uint i = 0; i < assignments.size(); ++i) {
+        if (assignments[i] < 0) continue;
+        const GameCore::Player::CityID cityId = cityIds[assignments[i]];
+        GameCore::Player::Operations::Request request;
+        GameCore::Player::Operations::ParameterMap parameters;
+        parameters.SetVariant(
+            GameCore::Player::Operations::Parameters::PARAM_PLAYER_ONE,
+            static_cast<int>(cityId.GetOwner()));
+        parameters.SetVariant(
+            GameCore::Player::Operations::Parameters::PARAM_GOVERNOR_TYPE,
+            static_cast<int>(i));
+        parameters.SetVariant(
+            GameCore::Player::Operations::Parameters::PARAM_CITY_DEST, cityId.GetID());
+        GameCore::Player::Operations::Manager::MakeRequest(
+            m_player->GetID(), GameCore::Player::Operations::Types::ASSIGN_GOVERNOR,
+            parameters, &request);
+        if (GameCore::Player::Operations::Manager::CanStart(
+                m_player->GetID(), request, false, nullptr)) {
+            GameCore::Messages::PlayerOperation(m_player->GetID(), request).Execute();
+        }
+    }
+}
 } // namespace GameCore::AI
