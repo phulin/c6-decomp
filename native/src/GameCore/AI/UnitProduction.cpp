@@ -33,6 +33,8 @@
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/Utilities/WeightedVector.hpp"
+#include "GameCore/Utilities/WeightedVector.inl"
+#include "ASL/StdLib/Sort.inl"
 #include <algorithm>
 #include <functional>
 
@@ -247,6 +249,144 @@ bool UnitProduction::HasUnitAiType(GameCore::UnitTypes unit, GameCore::UnitAITyp
     if (unit == UnitTypes{-1} || aiType == UnitAITypes{-1}) return false;
     if (!GlobalAi::IsInstanced() || !GlobalAi::Get().IsInitialized()) return false;
     return Context::Globals::GetGame()->GetGlobalAi().GetUnitEfficiencyManager().HasAiType(unit, aiType);
+}
+
+// Linux XP2 RVA 0x21bfd00
+bool UnitProduction::HasUnitTagHashes(
+    GameCore::UnitTypes unit,
+    ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0> > desiredUnitTagHash,
+    ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0> > forbiddenUnitTagHash) {
+    ::Types::Vector<GameCore::UnitAITypes, ::Types::LinearAlloc::Default<1, 0> > desiredTypes;
+    ::Types::Vector<GameCore::UnitAITypes, ::Types::LinearAlloc::Default<1, 0> > forbiddenTypes;
+    const auto & aiTypes = Definitions::GetUnitAiTypeDefinitions();
+    for (const unsigned int & desiredHash : desiredUnitTagHash) {
+        // Linux XP2 RVA 0x21c0ee0
+        const auto aiTypeRef = std::find_if(aiTypes.begin(), aiTypes.end(), [desiredHash](
+            const GameCore::Definition::UnitAiType * const & aiType) {
+            return aiType->GetAiTypeHash() == desiredHash;
+        });
+        if (aiTypeRef != aiTypes.end())
+            desiredTypes.push_back(GameCore::UnitAITypes((*aiTypeRef)->GetCollectionIndex()));
+    }
+    for (const unsigned int & forbiddenHash : forbiddenUnitTagHash) {
+        // Linux XP2 RVA 0x21c0f00
+        const auto aiTypeRef = std::find_if(aiTypes.begin(), aiTypes.end(), [forbiddenHash](
+            const GameCore::Definition::UnitAiType * const & aiType) {
+            return aiType->GetAiTypeHash() == forbiddenHash;
+        });
+        if (aiTypeRef != aiTypes.end())
+            forbiddenTypes.push_back(GameCore::UnitAITypes((*aiTypeRef)->GetCollectionIndex()));
+    }
+
+    FixedPoint bestOverallEfficiency(-1);
+    FixedPoint bestEnemyEfficiency(-1);
+    for (const GameCore::AI::UnitEfficiencyInfo & unitInfo : m_offenseUnits) {
+        if (unitInfo.UnitType != unit || !unitInfo.CanBuild || unitInfo.IsObsolete) continue;
+        bool hasDesiredType = false;
+        bool hasForbiddenType = false;
+        for (const GameCore::UnitAITypes & desiredType : desiredTypes) {
+            if (HasUnitAiType(unitInfo.UnitType, desiredType)) {
+                hasDesiredType = true;
+                break;
+            }
+        }
+        for (const GameCore::UnitAITypes & forbiddenType : forbiddenTypes) {
+            if (HasUnitAiType(unitInfo.UnitType, forbiddenType)) {
+                hasForbiddenType = true;
+                break;
+            }
+        }
+        if (hasDesiredType && !hasForbiddenType) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x21beea0
+GameCore::UnitTypes UnitProduction::GetBestUnitWith(
+    ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0> > desiredUnitTagHash,
+    ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0> > forbiddenUnitTagHash,
+    GameCore::PlayerTypes enemy) const {
+    GameCore::UnitTypes bestType{-1};
+    GameCore::Utilities::WeightedVector<GameCore::UnitTypes, 1> bestTypes;
+    bestTypes.reserve(static_cast<unsigned int>(m_offenseUnits.size()));
+    ::Types::Vector<GameCore::UnitAITypes, ::Types::LinearAlloc::Default<1, 0> > desiredTypes;
+    ::Types::Vector<GameCore::UnitAITypes, ::Types::LinearAlloc::Default<1, 0> > forbiddenTypes;
+    const auto & aiTypes = Definitions::GetUnitAiTypeDefinitions();
+    for (const unsigned int & desiredHash : desiredUnitTagHash) {
+        // Linux XP2 RVA 0x21c01a0
+        const auto aiTypeRef = std::find_if(aiTypes.begin(), aiTypes.end(), [desiredHash](
+            const GameCore::Definition::UnitAiType * const & aiType) {
+            return aiType->GetAiTypeHash() == desiredHash;
+        });
+        if (aiTypeRef != aiTypes.end())
+            desiredTypes.push_back(GameCore::UnitAITypes((*aiTypeRef)->GetCollectionIndex()));
+    }
+    for (const unsigned int & forbiddenHash : forbiddenUnitTagHash) {
+        // Linux XP2 RVA 0x21c01c0
+        const auto aiTypeRef = std::find_if(aiTypes.begin(), aiTypes.end(), [forbiddenHash](
+            const GameCore::Definition::UnitAiType * const & aiType) {
+            return aiType->GetAiTypeHash() == forbiddenHash;
+        });
+        if (aiTypeRef != aiTypes.end())
+            forbiddenTypes.push_back(GameCore::UnitAITypes((*aiTypeRef)->GetCollectionIndex()));
+    }
+
+    EfficiencyInfoList curUnits = m_offenseUnits;
+    // Linux XP2 RVA 0x21c0920
+    ASL::StdLib::Sort::sort(curUnits.begin(), curUnits.end(), [enemy](
+        const GameCore::AI::UnitEfficiencyInfo & a,
+        const GameCore::AI::UnitEfficiencyInfo & b) {
+        return OffenseSortAgainst(a, b, enemy);
+    });
+    FixedPoint bestOverallEfficiency(-1);
+    FixedPoint bestEnemyEfficiency(-1);
+    bool bestUnitIsPreferred = false;
+    for (const GameCore::AI::UnitEfficiencyInfo & unitInfo : curUnits) {
+        if (!unitInfo.CanBuild || unitInfo.IsObsolete) continue;
+        bool hasDesiredType = false;
+        bool hasForbiddenType = false;
+        bool hasPreferredType = false;
+        for (const GameCore::UnitAITypes & desiredType : desiredTypes) {
+            if (!HasUnitAiType(unitInfo.UnitType, desiredType)) continue;
+            hasDesiredType = true;
+            if (Definitions::GetUnitAiTypeDefinitions()
+                    .At(static_cast<unsigned int>(desiredType))->IsPriority().IsValid()) {
+                hasPreferredType = Definitions::GetUnitAiTypeDefinitions()
+                    .At(static_cast<unsigned int>(desiredType))->IsPriority().Get();
+            }
+            break;
+        }
+        for (const GameCore::UnitAITypes & forbiddenType : forbiddenTypes) {
+            if (HasUnitAiType(unitInfo.UnitType, forbiddenType)) {
+                hasForbiddenType = true;
+                break;
+            }
+        }
+        if (!hasDesiredType || hasForbiddenType) continue;
+
+        if (bestUnitIsPreferred && !hasPreferredType) continue;
+        if (unitInfo.MaintenainceResource != GameCore::ResourceTypes{-1}) {
+            const auto & playerResources = m_player->GetResources();
+            const FixedPoint supply = playerResources.GetResourceAccumulationPerTurn(unitInfo.MaintenainceResource);
+            const FixedPoint unitDemand = playerResources.GetUnitResourceDemandPerTurn(unitInfo.MaintenainceResource);
+            const FixedPoint powerDemand = playerResources.GetPowerResourceDemandPerTurn(unitInfo.MaintenainceResource);
+            if (supply <= unitDemand + powerDemand) continue;
+        }
+        const FixedPoint efficiencyAgainstAll = unitInfo.EfficiencyAgainstEveryone;
+        const FixedPoint efficiencyAgainstEnemy = unitInfo.EfficiencyAgainstAllEnemies;
+        if (bestUnitIsPreferred || !hasPreferredType) {
+            if (!(efficiencyAgainstAll > bestOverallEfficiency &&
+                  efficiencyAgainstEnemy > bestEnemyEfficiency)) continue;
+        }
+        bestTypes.push_back(unitInfo.UnitType, 1);
+        bestType = unitInfo.UnitType;
+        bestOverallEfficiency = efficiencyAgainstAll;
+        bestEnemyEfficiency = efficiencyAgainstEnemy;
+        bestUnitIsPreferred = hasPreferredType;
+    }
+    if (bestTypes.size() == 1) return bestType;
+    if (bestTypes.size() <= 1) bestType = GameCore::UnitTypes{-1};
+    return bestType;
 }
 
 // Linux XP2 RVA 0x21bf7b0
