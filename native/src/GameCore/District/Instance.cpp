@@ -27,6 +27,7 @@
 #include "GameCore/District/Instance.hpp"
 #include "FAutoArchive.hpp"
 #include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/BuildingTypeArray.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Manager.hpp"
@@ -102,7 +103,9 @@ Instance::Instance()
       m_iAirSlotsModifier("m_iAirSlotsModifier", m_syncArchive),
       m_iWithinOneHexEspionageDefenseBonus("m_iWithinOneHexEspionageDefenseBonus", m_syncArchive),
       m_bUnderSiege("m_bUnderSiege", m_syncArchive),
-      m_bPillaged("m_bPillaged", m_syncArchive) {}
+      m_bPillaged("m_bPillaged", m_syncArchive) {
+    Initialize();
+}
 
 // Linux XP2 RVA 0x291e020
 void Instance::Initialize() {
@@ -466,8 +469,10 @@ bool Instance::IsBesieged() const {
                 const auto * pkAdjacentPlot = pkMap->GetAdjacentPlot(GetLocation(), DirectionTypes(i));
                 if (!pkAdjacentPlot) continue;
                 if (!pkAdjacentPlot->GetLocation().IsValid() || pkAdjacentPlot->IsImpassable()) continue;
-                const auto & kUnitList = kUnits.GetUnits(pkAdjacentPlot->GetLocation(), uint(0));
-                for (auto itr = kUnitList.begin(); itr != kUnitList.end(); ++itr) {
+                const GameCore::Map::ComponentIDFixedVector & kUnitList =
+                    kUnits.GetUnits(pkAdjacentPlot->GetLocation(), uint(0));
+                for (GameCore::Map::ComponentIDFixedVector::const_iterator itr = kUnitList.begin();
+                     itr != kUnitList.end(); ++itr) {
                     if (!itr->IsValid()) continue;
                     const GameCore::Player::Instance & kPlayer = Context::Globals::GetPlayer(itr->GetOwner());
                     GameCore::Unit::Instance * pkUnit = kPlayer.GetUnits().Find(itr->GetID());
@@ -484,22 +489,20 @@ bool Instance::IsBesieged() const {
 
 // Linux XP2 RVA 0x2920650
 GameCore::BuildingTypes Instance::GetFirstPillagableBuilding() const {
-    const auto & buildings = Definitions::GetBuildingDefinitions();
+    const GameCore::Definition::BuildingCollection & buildings = Definitions::GetBuildingDefinitions();
     if (GetMaxDamage(DefenseTypes::DISTRICT_DEFENSE_GARRISON) > 0) return static_cast<BuildingTypes>(-1);
     const auto * pkDefinition = Definitions::GetDistrictDefinitions().At(uint(GetType()));
     if (pkDefinition->IsInternalOnly()) return static_cast<BuildingTypes>(-1);
 
     const auto * pkCity = GetCity();
-    ::Types::Vector<BuildingTypes, ::Types::LinearAlloc::Default<1, 0> > kBuildingList;
+    GameCore::City::BuildingTypeArray kBuildingList;
     pkCity->GetBuildings().GetBuildingsAtLocation(GetPlot()->GetIndex(), kBuildingList);
     BuildingTypes eReturnValue = static_cast<BuildingTypes>(-1);
     int iMaxCost = -1;
-    auto it = kBuildingList.begin();
-    const auto end = kBuildingList.end();
-    for (; it != end; ++it) {
-        const BuildingTypes eBuilding = *it;
+    for (BuildingTypes it : kBuildingList) {
+        BuildingTypes eBuilding = it;
         if (pkCity->GetBuildings().IsPillaged(eBuilding)) continue;
-        const int iCost = buildings.At(uint(eBuilding))->GetCost();
+        int iCost = buildings.At(uint(eBuilding))->GetCost();
         const int iPreviousMaxCost = iMaxCost;
         if (iCost >= iMaxCost) iMaxCost = iCost;
         if (iCost > iPreviousMaxCost) eReturnValue = eBuilding;
@@ -592,30 +595,34 @@ void Instance::SetComplete(bool bState, bool bOriginalCompletion) {
     Context::Globals::GetGame()->GetSignals().OnDistrictConstructed.Dispatch(this, bOriginalCompletion);
 
     const auto * pkDefinition = Definitions::GetDistrictDefinitions().At(uint(GetType()));
-    const uint32 districtHash = pkDefinition->GetTypeHash();
+    uint32 districtHash = pkDefinition->GetTypeHash();
     uint32 foundDistrictHash;
-    const auto * startUnits = kPlayer.GetUnits().GetAddOnDistrictFounding(districtHash, &foundDistrictHash);
+    const GameCore::Player::UnitHashCountHashMap * startUnits =
+        kPlayer.GetUnits().GetAddOnDistrictFounding(districtHash, &foundDistrictHash);
     if (!startUnits) return;
-    for (auto startUnitIter = startUnits->begin(); startUnitIter != startUnits->end(); ++startUnitIter) {
+    for (GameCore::Player::UnitHashCountHashMap::const_iterator startUnitIter = startUnits->begin();
+         startUnitIter != startUnits->end(); ++startUnitIter) {
         if (startUnitIter->second == 0) continue;
-        const uint32 startUnitHash = startUnitIter->first;
+        uint32 startUnitHash = startUnitIter->first;
         GameCore::Game::GreatPeople & greatPeopleManager = GameCore::Game::GreatPeople::Edit();
-        const GameCore::GreatPersonClassTypes greatPersonClass =
+        GameCore::GreatPersonClassTypes greatPersonClass =
             greatPeopleManager.GreatPersonClassTypeForUnitHash(startUnitHash);
         if (greatPersonClass != GameCore::GreatPersonClassTypes(-1)) {
             greatPeopleManager.AwardFreePersonByClass(pkEditCity->GetOwner(), greatPersonClass);
         } else {
             const auto * unitDef = Definitions::GetUnitDefinitions().Find(startUnitHash);
             if (unitDef) {
-                const GameCore::UnitTypes eUnitType = static_cast<GameCore::UnitTypes>(unitDef->GetCollectionIndex());
+                GameCore::UnitTypes eUnitType = static_cast<GameCore::UnitTypes>(unitDef->GetCollectionIndex());
                 const GameCore::UnitTypes eBuildUnit = kPlayer.GetUnits().GetBuildUnit(eUnitType);
                 GameCore::PlotCoord initialSpawnLocation = GetLocation();
-                const uint uiTargetUnitMapLayer = Rules::Placement::GetInstance().GetDefaultMapLayer(eBuildUnit);
+                uint uiTargetUnitMapLayer = Rules::Placement::GetInstance().GetDefaultMapLayer(eBuildUnit);
                 const auto & kMap = *Context::Globals::GetMap();
                 const auto & kUnitManager = GameCore::Unit::Manager::Get();
-                const auto & kDistrictUnits = kMap.GetUnits().GetUnits(initialSpawnLocation, uiTargetUnitMapLayer);
+                const GameCore::Map::ComponentIDFixedVector & kDistrictUnits =
+                    kMap.GetUnits().GetUnits(initialSpawnLocation, uiTargetUnitMapLayer);
                 const GameCore::Unit::Instance * interferingUnit = nullptr;
-                for (auto itr = kDistrictUnits.begin(); itr != kDistrictUnits.end(); ++itr) {
+                for (GameCore::Map::ComponentIDFixedVector::const_iterator itr = kDistrictUnits.begin();
+                     itr != kDistrictUnits.end(); ++itr) {
                     const GameCore::Unit::Instance * pUnit = GameCore::Unit::CManager::GetUnit(*itr);
                     if (pUnit && kUnitManager.AreSameFormationClass(eBuildUnit, pUnit->GetType())) {
                         interferingUnit = pUnit;
@@ -852,7 +859,7 @@ void Instance::ChangeDamage(GameCore::DefenseTypes eDefenseType, int iChange, Ga
 // Linux XP2 RVA 0x291f950
 GameCore::FixedPoint Instance::GetBaseDefenseStrength() const {
     FixedPoint xStrength(0);
-    const auto * pkDefinition = GetDefinition();
+    const auto * const pkDefinition = GetDefinition();
     if (pkDefinition && pkDefinition->GetHitPoints().IsValid() && pkDefinition->GetHitPoints().Get() > 0) {
         const auto & kOwningPlayer = Context::Globals::GetPlayer(GetOwner());
         GameCore::PlayerTypes eStrengthPlayer = GetOwner();
@@ -868,7 +875,7 @@ GameCore::FixedPoint Instance::GetBaseDefenseStrengthModifiers(GameCore::Combat:
                                                                  bool bIgnoreDefensiveUnit) const {
     FixedPoint xStrength(0);
     FixedPoint xBaseStrength = GetBaseDefenseStrength();
-    const auto * pkDefinition = GetDefinition();
+    const auto * const pkDefinition = GetDefinition();
     if (!pkDefinition || !pkDefinition->GetHitPoints().IsValid() || pkDefinition->GetHitPoints().Get() <= 0)
         return xStrength;
 
@@ -887,8 +894,7 @@ GameCore::FixedPoint Instance::GetBaseDefenseStrengthModifiers(GameCore::Combat:
             if (pkResults && xStrength.Round() > 0) {
                 Localization::String szString = Localization::Lookup("LOC_COMBAT_PREVIEW_DISTRICT_GARRISONED_UNIT_BONUS");
                 szString << xStrength.Round();
-                Localization::String unitName = Localization::Lookup(pkUnit->GetName());
-                szString << unitName;
+                szString << Localization::Lookup(pkUnit->GetName());
                 pkResults->AddPreviewText(::GameCore::Combat::MEMBER_DEFENDER,
                     ::GameCore::Combat::Member::PreviewTextType(6), szString);
             }
@@ -904,7 +910,7 @@ GameCore::FixedPoint Instance::GetBaseDefenseStrengthModifiers(GameCore::Combat:
                 iStrMod += kBuildingDefinitions.At(uint(eBuilding))->GetOuterDefenseStrength();
         }
         if (iStrMod > 0) {
-            const int iOuterDefenseStrengthModifier = GetCity()->GetCombat().GetOuterDefenseStrengthModifier();
+            int iOuterDefenseStrengthModifier = GetCity()->GetCombat().GetOuterDefenseStrengthModifier();
             xStrength += FixedPoint(iStrMod + iOuterDefenseStrengthModifier);
             if (pkResults) {
                 Localization::String szString = Localization::Lookup("LOC_COMBAT_PREVIEW_DISTRICT_WALLS_BONUS");
@@ -922,20 +928,22 @@ GameCore::FixedPoint Instance::GetBaseDefenseStrengthModifiers(GameCore::Combat:
     }
 
     FixedPoint xBonusFromDistricts(0);
-    const auto & kDistricts = Definitions::GetDistrictDefinitions();
+    int iBonusFromDistricts = 0;
+    const GameCore::Definition::DistrictCollection & kDistricts = Definitions::GetDistrictDefinitions();
     const auto & kPlayerDistricts = Context::Globals::GetPlayer(GetOwner()).GetDistricts();
     const auto & kCityDistricts = GetCity()->GetDistricts();
     for (auto it = kCityDistricts.Begin(); it != kCityDistricts.End(); ++it) {
         auto * pkDistrict = kPlayerDistricts.Find(*it);
         if (!pkDistrict || !pkDistrict->IsComplete() || pkDistrict->IsPillaged()) continue;
         const auto * pkDistrictDefinition = kDistricts.Find(pkDistrict->GetTypeHash());
-        xBonusFromDistricts += FixedPoint(pkDistrictDefinition->GetCityStrengthModifier());
+        iBonusFromDistricts += pkDistrictDefinition->GetCityStrengthModifier();
     }
-    if (xBonusFromDistricts > FixedPoint(0)) {
-        xStrength += xBonusFromDistricts;
+    if (iBonusFromDistricts > 0) {
+        const FixedPoint xDistrictBonus(iBonusFromDistricts);
+        xStrength += xDistrictBonus;
         if (pkResults) {
             Localization::String szString = Localization::Lookup("LOC_COMBAT_PREVIEW_DISTRICT_STRENGTH_BONUS");
-            szString << xBonusFromDistricts.AsInt();
+            szString << iBonusFromDistricts;
             pkResults->AddPreviewText(::GameCore::Combat::MEMBER_DEFENDER,
                 ::GameCore::Combat::Member::PreviewTextType(6), szString);
         }
@@ -943,10 +951,10 @@ GameCore::FixedPoint Instance::GetBaseDefenseStrengthModifiers(GameCore::Combat:
 
     const auto & kPlayerInfluence = Context::Globals::GetPlayer(GetOwner()).GetInfluence();
     if (kPlayerInfluence.CanReceiveInfluence()) {
-        const int iHighestEnvoyCount = kPlayerInfluence.GetMostTokensReceived();
+        int iHighestEnvoyCount = kPlayerInfluence.GetMostTokensReceived();
         if (iHighestEnvoyCount > 0) {
             const auto * pkParameters = Context::Globals::GetParameters();
-            const FixedPoint xStrFromInfluence = FixedPoint(iHighestEnvoyCount) * FixedPoint(pkParameters->COMBAT_STRENGTH_FROM_ENVOYS());
+            FixedPoint xStrFromInfluence = FixedPoint(iHighestEnvoyCount) * FixedPoint(pkParameters->COMBAT_STRENGTH_FROM_ENVOYS());
             xStrength += xStrFromInfluence;
             if (pkResults && xStrFromInfluence > FixedPoint(0)) {
                 Localization::String szString = Localization::Lookup("LOC_COMBAT_PREVIEW_ENVOY_STRENGTH_BONUS");
