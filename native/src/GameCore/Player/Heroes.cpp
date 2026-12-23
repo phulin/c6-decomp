@@ -224,6 +224,36 @@ GameCore::EraTypes Heroes::GetCurrentEra() const {
     return era;
 }
 
+// Linux XP2 RVA 0x269cad0
+bool Heroes::AIAttemptDiscoverHero() {
+    if (!m_pkParent->IsMajor()) return false;
+
+    GameCore::Game::Instance* const pkGame = Context::Globals::GetGame();
+    if (!pkGame) return false;
+
+    FixedPoint xMinTurns(
+        Context::Globals::GetParameters()->HERO_AI_DISCOVERY_MIN_TURN_STANDARD() < 0
+            ? 0
+            : Context::Globals::GetParameters()->HERO_AI_DISCOVERY_MIN_TURN_STANDARD());
+    if (xMinTurns > FixedPoint(0)) {
+        xMinTurns = Rules::Economic::Get().AdjustForGameSpeed(xMinTurns);
+
+        const int iTurn = pkGame->GetCurrentGameTurn();
+        if (iTurn < xMinTurns.AsInt()) return false;
+    }
+
+    FixedPoint xOverallChance(
+        Context::Globals::GetParameters()->HERO_AI_DISCOVERY_OVERALL_CHANCE_STANDARD() < 0
+            ? 0
+            : Context::Globals::GetParameters()->HERO_AI_DISCOVERY_OVERALL_CHANCE_STANDARD());
+    if (xOverallChance > FixedPoint(0)) {
+        const int iRoll = pkGame->GetRandNum(
+            100, "Rolling for AI overall chance to discover Heroes");
+        if (xOverallChance.AsInt() < iRoll) return false;
+    }
+    return true;
+}
+
 // Linux XP2 RVA 0x269c6f0
 void Heroes::RebuildHeroDiscoveryOrder() {
     auto& order = m_aeHeroDiscoveryOrder.edit();
@@ -509,6 +539,28 @@ void Heroes::RegisterClaimData(GameCore::HeroClassTypes eHeroClassType) {
     data.m_eClaimEra = GetCurrentEra();
     data.m_eLastAppearanceEra = data.m_eClaimEra;
     m_aeHeroClaims.edit().push_back(data);
+}
+
+// Linux XP2 RVA 0x269d7f0
+bool Heroes::CanAIClaimHeroNow(GameCore::HeroClassTypes eHeroClassType) const {
+    if (!m_pkParent->IsAI()) return true;
+
+    const auto& claims = m_aeHeroClaims.get();
+    if (claims.size() == 0) return true;
+
+    const GameCore::Player::HeroClaimData& kLastClaimData = claims.back();
+    const GameCore::EraTypes eCurrentEra = GetCurrentEra();
+    if (kLastClaimData.m_eClaimEra != eCurrentEra) {
+        FixedPoint xMinTurns(
+            Context::Globals::GetParameters()->HERO_AI_CLAIM_MIN_TURN_INTERVAL_STANDARD() < 0
+                ? 0
+                : Context::Globals::GetParameters()->HERO_AI_CLAIM_MIN_TURN_INTERVAL_STANDARD());
+        xMinTurns = Rules::Economic::Get().AdjustForGameSpeed(xMinTurns);
+
+        const int iCurrentGameTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+        if (iCurrentGameTurn - kLastClaimData.m_iClaimTurn >= xMinTurns.AsInt()) return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x269d8e0
