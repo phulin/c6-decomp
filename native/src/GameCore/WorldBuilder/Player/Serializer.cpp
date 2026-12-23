@@ -108,14 +108,13 @@ bool Serializer::ReadConfiguration(
     Database::QueryPtr pQuery(pkDatabase->Query(
         "SELECT ID, CivilizationType, LeaderType, CivilizationLevelType, AgendaType, Status, "
         "Handicap, StartingPosition, Color, Initialized from Players order by ID", -1));
-    GameCore::PlayerTypes ePlayer;
     while (pQuery->Step()) {
         const char* civilization = pQuery->GetText(1);
         const char* leader = pQuery->GetText(2);
         const int civIndex = civilizations.FindIndex(civilization);
         const int leaderIndex = leaders.FindIndex(leader);
         const int i = pQuery->GetInt(0);
-        ePlayer = static_cast<GameCore::PlayerTypes>(i);
+        GameCore::PlayerTypes ePlayer = static_cast<GameCore::PlayerTypes>(i);
         if (!kManager.IsValidRange(ePlayer)) continue;
         auto& kPlayerConfig = kConfig.EditPlayerConfiguration(i);
 
@@ -156,10 +155,9 @@ bool Serializer::ReadRequiredConfiguration(
     {
         Database::QueryPtr pQuery(pkDatabase->Query(
             "SELECT ID, StartingPosition from Players order by ID", -1));
-        GameCore::PlayerTypes ePlayer;
         while (pQuery->Step()) {
             const int i = pQuery->GetInt(0);
-            ePlayer = static_cast<GameCore::PlayerTypes>(i);
+            GameCore::PlayerTypes ePlayer = static_cast<GameCore::PlayerTypes>(i);
             if (!kManager.IsValidRange(ePlayer)) continue;
             auto& kPlayerConfig = kConfig.EditPlayerConfiguration(i);
             kPlayerConfig.SetStartingPosition(GetPositionFromText(pQuery->GetText(1)));
