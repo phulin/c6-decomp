@@ -240,26 +240,26 @@ std::array<EvalFunc, 12> evalFunctions{{
     // Linux XP2 RVA 0x21244a0
     [](const CitySiteEvaluation & eval, const PlotEvaluation & plot, const GameCore::Player::Instance &) {
         if (eval.ThresholdValue > 0) {
-            if (plot.NearestEnemyCity < eval.ThresholdValue) return -9999;
-            return 0;
+            return plot.NearestEnemyCity < eval.ThresholdValue ? -9999 : 0;
+        } else {
+            return eval.Value * plot.NearestEnemyCity;
         }
-        return plot.NearestEnemyCity * eval.Value;
     },
     // Linux XP2 RVA 0x2124590
     [](const CitySiteEvaluation & eval, const PlotEvaluation & plot, const GameCore::Player::Instance &) {
         if (eval.ThresholdValue > 0) {
-            if (plot.MyNearestCity < eval.ThresholdValue) return -9999;
-            return 0;
+            return plot.MyNearestCity < eval.ThresholdValue ? -9999 : 0;
+        } else {
+            return eval.Value * plot.MyNearestCity;
         }
-        return plot.MyNearestCity * eval.Value;
     },
     // Linux XP2 RVA 0x2124680
     [](const CitySiteEvaluation & eval, const PlotEvaluation & plot, const GameCore::Player::Instance &) {
         if (eval.ThresholdValue > 0) {
-            if (plot.NewResourcesInInnerRing < eval.ThresholdValue) return -9999;
-            return 0;
+            return plot.NewResourcesInInnerRing < eval.ThresholdValue ? -9999 : 0;
+        } else {
+            return eval.Value * plot.NewResourcesInInnerRing;
         }
-        return plot.NewResourcesInInnerRing * eval.Value;
     },
     // Linux XP2 RVA 0x2124780
     [](const CitySiteEvaluation & eval, const PlotEvaluation & plot, const GameCore::Player::Instance &) {
@@ -346,10 +346,10 @@ std::array<EvalFunc, 12> evalFunctions{{
     // Linux XP2 RVA 0x21252e0
     [](const CitySiteEvaluation & eval, const PlotEvaluation & plot, const GameCore::Player::Instance &) {
         if (eval.ThresholdValue < 0) {
-            if (plot.CulturalPressure <= eval.ThresholdValue) return -9999;
-            return 0;
+            return plot.CulturalPressure <= eval.ThresholdValue ? -9999 : 0;
+        } else {
+            return eval.Value * plot.CulturalPressure;
         }
-        return plot.CulturalPressure * eval.Value;
     }
 }};
 }
