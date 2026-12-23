@@ -99,7 +99,7 @@ IStream& operator>>(IStream& stream, GameCore::Game::DiplomaticRelations& value)
     stream >> value.m_warInitiator;
 
     if (version == 5) {
-        const int symmetricDealCount =
+        int symmetricDealCount =
             (value.m_maxNumPlayers.get() - 1) * value.m_maxNumPlayers.get() >> 1;
         GameCore::Game::DiplomaticRelationship<GameCore::PlayerTypes> noPlayer;
         noPlayer.Value = GameCore::PlayerTypes::NO_PLAYER;
@@ -110,15 +110,15 @@ IStream& operator>>(IStream& stream, GameCore::Game::DiplomaticRelations& value)
         stream >> aJointWarPartnerArray;
 
         int COUNT = (value.m_maxNumPlayers.get() - 1) * value.m_maxNumPlayers.get() >> 1;
-        const auto MakeIndex = [COUNT](int i, int j) {
+        auto MakeIndex = [COUNT](int i, int j) {
             int larger = (i >= j) ? i : j;
             int smaller = (i > j) ? j : i;
             return smaller - (larger * (larger + 1) >> 1) + COUNT;
         };
         for (int i = 0; i < value.m_maxNumPlayers.get(); ++i) {
             for (int j = i + 1; j < value.m_maxNumPlayers.get(); ++j) {
-                const int oldIndex = MakeIndex(i, j);
-                const GameCore::Game::DiplomaticRelationship<GameCore::PlayerTypes> oldPartner =
+                int oldIndex = MakeIndex(i, j);
+                GameCore::Game::DiplomaticRelationship<GameCore::PlayerTypes> oldPartner =
                     aJointWarPartnerArray[oldIndex];
                 if (oldPartner.Value != GameCore::PlayerTypes::NO_PLAYER) {
                     if (value.GetWarType(static_cast<GameCore::PlayerTypes>(i), oldPartner.Value) ==
