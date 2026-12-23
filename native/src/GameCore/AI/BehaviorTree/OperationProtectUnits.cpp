@@ -141,39 +141,42 @@ void OperationProtectUnits::Execute(NodeData & data, BehaviorTree & currentTree,
             if (!unit->GetPlot()) continue;
             if (unit->GetPlot()->GetCityAttributes().IsCity()) continue;
 
-            const bool allowSwap = unit->GetDefinition()->IsFoundCity();
-            const GameCore::FixedPoint moves = unit->GetFormation()->GetMovesRemaining();
-            const GameCore::PlotCoord & target = op->GetTargetPoint();
+            bool allowSwap = unit->GetDefinition()->IsFoundCity();
             const GameCore::Map::Plot::Instance * bestPlot = influenceMap.GetSafestMovePlotFor(
-                unit, moves, nullptr, allowSwap, target, retainMoves);
+                unit, unit->GetFormation()->GetMovesRemaining(), nullptr, allowSwap,
+                op->GetTargetPoint(), retainMoves);
             unit->SetProcessedTurn(true);
             const uint uiLayerID = unit->GetLocationLayer();
             if (!bestPlot) continue;
 
-            const GameCore::PlotCoord bestLocation = bestPlot->GetLocation();
-            const GameCore::Map::ComponentIDFixedVector & plotUnits = map->GetUnits().GetUnits(bestLocation, uiLayerID);
+            const GameCore::Map::ComponentIDFixedVector & plotUnits =
+                map->GetUnits().GetUnits(bestPlot->GetLocation(), uiLayerID);
             if (GameCore::Unit::Placement::GetFriendlyUnitsOfTypeCount(
                     unit->GetFormation(), plotUnits, false)) {
                 GameCore::Unit::Operations::Manager::Edit().Add(
-                    unit, GameCore::Unit::Operations::SwapUnits::MakeRequest(bestLocation.x, bestLocation.y, 0),
+                    unit, GameCore::Unit::Operations::SwapUnits::MakeRequest(
+                        bestPlot->GetLocation().x, bestPlot->GetLocation().y, 0),
                     GameCore::Unit::Operations::USE_REQUEST);
             } else {
                 GameCore::Unit::Operations::Manager::Edit().Add(
-                    unit, GameCore::Unit::Operations::MoveTo::MakeRequest(bestLocation.x, bestLocation.y, 0),
+                    unit, GameCore::Unit::Operations::MoveTo::MakeRequest(
+                        bestPlot->GetLocation().x, bestPlot->GetLocation().y, 0),
                     GameCore::Unit::Operations::USE_REQUEST);
             }
 
-            if (unit->GetMovesRemaining() == GameCore::FixedPoint(0) || bestLocation == unit->GetLocation()) {
+            if (unit->GetMovesRemaining() == GameCore::FixedPoint(0) ||
+                bestPlot->GetLocation() == unit->GetLocation()) {
                 unit->FinishMoves();
             }
             if (log) {
                 log->Message("%d, %d, %s, Operation Protect Units, %s, Move %d %d",
                     GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(), player.GetID(),
-                    op->GetOpDef().OpName.c_str(), unit->GetDefinition()->GetUnitType(), bestLocation.x, bestLocation.y);
+                    op->GetOpDef().OpName.c_str(), unit->GetDefinition()->GetUnitType(),
+                    bestPlot->GetLocation().x, bestPlot->GetLocation().y);
             }
         }
 
-        const int promotionHorizon = GameCore::Context::Globals::GetGame()->GetGlobalAi().GetHorizon(
+        int promotionHorizon = GameCore::Context::Globals::GetGame()->GetGlobalAi().GetHorizon(
             GameCore::AI::ValueHorizon::SHORT);
         ::Types::Vector<GameCore::Unit::Instance *, ::Types::LinearAlloc::Default<1, 0> > unitsToRemove;
         for (unsigned int & unitId : team) {
@@ -203,10 +206,10 @@ void OperationProtectUnits::Execute(NodeData & data, BehaviorTree & currentTree,
                 const GameCore::Unit::Experience & experience = unit->GetExperience();
                 GameCore::UnitPromotionTypes bestPromotion = static_cast<GameCore::UnitPromotionTypes>(-1);
                 GameCore::FixedPoint bestValue(0);
-                const GameCore::FixedPoint discount = player.GetGrandStrategicAI().GetPlayerDiscount();
+                GameCore::FixedPoint discount = player.GetGrandStrategicAI().GetPlayerDiscount();
                 for (GameCore::Definition::UnitPromotion * const & promotion :
                         GameCore::Definitions::GetUnitPromotionDefinitions()) {
-                    const GameCore::UnitPromotionTypes promotionType =
+                    GameCore::UnitPromotionTypes promotionType =
                         static_cast<GameCore::UnitPromotionTypes>(promotion->GetCollectionIndex());
                     if (!experience.CanEarnPromotion(promotionType, false)) continue;
                     auto modifiers = databaseUtility.GetModifierDefinitions(modQuery, promotion->GetUnitPromotionType());
@@ -249,31 +252,32 @@ void OperationProtectUnits::Execute(NodeData & data, BehaviorTree & currentTree,
             }
 
             if (unit->GetDomain() == static_cast<GameCore::DomainTypes>(2) && unit->GetPlot()->IsWater()) {
-                const GameCore::FixedPoint moves = unit->GetFormation()->GetMovesRemaining();
                 const GameCore::Map::Plot::Instance * bestPlot = influenceMap.GetSafestMovePlotFor(
-                    unit, moves, nullptr, false, opTarget, 0);
+                    unit, unit->GetFormation()->GetMovesRemaining(), nullptr, false,
+                    op->GetTargetPoint(), 0);
                 unit->SetProcessedTurn(true);
                 const uint uiLayerID = unit->GetLocationLayer();
                 if (bestPlot && bestPlot->GetLocation() != unit->GetLocation()) {
-                    const GameCore::PlotCoord bestLocation = bestPlot->GetLocation();
                     const GameCore::Map::ComponentIDFixedVector & plotUnits =
-                        map->GetUnits().GetUnits(bestLocation, uiLayerID);
+                        map->GetUnits().GetUnits(bestPlot->GetLocation(), uiLayerID);
                     if (GameCore::Unit::Placement::GetFriendlyUnitsOfTypeCount(
                             unit->GetFormation(), plotUnits, false)) {
                         GameCore::Unit::Operations::Manager::Edit().Add(
                             unit, GameCore::Unit::Operations::SwapUnits::MakeRequest(
-                                bestLocation.x, bestLocation.y, 0), GameCore::Unit::Operations::USE_REQUEST);
+                                bestPlot->GetLocation().x, bestPlot->GetLocation().y, 0),
+                            GameCore::Unit::Operations::USE_REQUEST);
                     } else {
                         GameCore::Unit::Operations::Manager::Edit().Add(
                             unit, GameCore::Unit::Operations::MoveTo::MakeRequest(
-                                bestLocation.x, bestLocation.y, 0), GameCore::Unit::Operations::USE_REQUEST);
+                                bestPlot->GetLocation().x, bestPlot->GetLocation().y, 0),
+                            GameCore::Unit::Operations::USE_REQUEST);
                     }
                     unit->FinishMoves();
                     if (log) {
                         log->Message("%d, %d, %s, Operation Protect Units, %s, Move %d %d",
                             GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(), player.GetID(),
                             op->GetOpDef().OpName.c_str(), unit->GetDefinition()->GetUnitType(),
-                            bestLocation.x, bestLocation.y);
+                            bestPlot->GetLocation().x, bestPlot->GetLocation().y);
                     }
             currentAdvantage = unit->GetCombat(false) > unit->GetRangedCombat()
                 ? unit->GetCombat(false) : unit->GetRangedCombat();
@@ -284,9 +288,9 @@ void OperationProtectUnits::Execute(NodeData & data, BehaviorTree & currentTree,
             if (unit->CanMove()) {
                 GameCore::Unit::Operations::Request request = GameCore::Unit::Operations::Pillage::MakeRequest();
                 if (GameCore::Unit::Operations::Manager::Edit().CanStart(unit, request, nullptr, false, nullptr)) {
-                    const GameCore::Map::Plot::Instance * unitPlot = unit->GetPlot();
-                    const GameCore::DistrictTypes eDistrict = unitPlot->GetCityAttributes().GetDistrictType();
-                    const GameCore::ImprovementTypes eImprovement = unitPlot->GetImprovementType();
+                    const GameCore::Map::Plot::Instance * const unitPlot = unit->GetPlot();
+                    GameCore::DistrictTypes eDistrict = unitPlot->GetCityAttributes().GetDistrictType();
+                    GameCore::ImprovementTypes eImprovement = unitPlot->GetImprovementType();
                     int plunderAmt;
                     if (eDistrict != static_cast<GameCore::DistrictTypes>(-1)) {
                         plunderAmt = GameCore::Rules::Combat::Get().CalculatePlunder(unit, eDistrict);
@@ -300,11 +304,10 @@ void OperationProtectUnits::Execute(NodeData & data, BehaviorTree & currentTree,
                             unit, GameCore::Unit::Operations::Pillage::MakeRequest(),
                             GameCore::Unit::Operations::USE_REQUEST);
                         if (log) {
-                            const GameCore::PlotCoord location = unitPlot->GetLocation();
                             log->Message("%d, %d, %s, Operation Protect Units, %s, Plunder %d %d",
                                 GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(), player.GetID(),
                                 op->GetOpDef().OpName.c_str(), unit->GetDefinition()->GetUnitType(),
-                                location.x, location.y);
+                                unitPlot->GetLocation().x, unitPlot->GetLocation().y);
                         }
                     }
                 }
@@ -320,31 +323,32 @@ void OperationProtectUnits::Execute(NodeData & data, BehaviorTree & currentTree,
                 continue;
             }
 
-            const GameCore::FixedPoint moves = unit->GetFormation()->GetMovesRemaining();
             const GameCore::PlotCoord retreatGoal;
             const GameCore::Map::Plot::Instance * bestPlot = influenceMap.GetSafestMovePlotFor(
-                unit, moves, nullptr, false, retreatGoal, 0);
+                unit, unit->GetFormation()->GetMovesRemaining(), nullptr, false, retreatGoal, 0);
+            unit->SetProcessedTurn(true);
             if (bestPlot && bestPlot->GetLocation() != unit->GetLocation()) {
-                const GameCore::PlotCoord bestLocation = bestPlot->GetLocation();
                 const uint uiLayerID = unit->GetLocationLayer();
                 const GameCore::Map::ComponentIDFixedVector & plotUnits =
-                    map->GetUnits().GetUnits(bestLocation, uiLayerID);
+                    map->GetUnits().GetUnits(bestPlot->GetLocation(), uiLayerID);
                 if (GameCore::Unit::Placement::GetFriendlyUnitsOfTypeCount(
                         unit->GetFormation(), plotUnits, false)) {
                     GameCore::Unit::Operations::Manager::Edit().Add(
                         unit, GameCore::Unit::Operations::SwapUnits::MakeRequest(
-                            bestLocation.x, bestLocation.y, 0), GameCore::Unit::Operations::USE_REQUEST);
+                            bestPlot->GetLocation().x, bestPlot->GetLocation().y, 0),
+                        GameCore::Unit::Operations::USE_REQUEST);
                 } else {
                     GameCore::Unit::Operations::Manager::Edit().Add(
                         unit, GameCore::Unit::Operations::MoveTo::MakeRequest(
-                            bestLocation.x, bestLocation.y, 0), GameCore::Unit::Operations::USE_REQUEST);
+                            bestPlot->GetLocation().x, bestPlot->GetLocation().y, 0),
+                        GameCore::Unit::Operations::USE_REQUEST);
                 }
                 unit->FinishMoves();
                 if (log) {
                     log->Message("%d, %d, %s, Operation Protect Units, %s, Move %d %d",
                         GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(), player.GetID(),
                         op->GetOpDef().OpName.c_str(), unit->GetDefinition()->GetUnitType(),
-                        bestLocation.x, bestLocation.y);
+                        bestPlot->GetLocation().x, bestPlot->GetLocation().y);
                 }
                 if (unit->IsDelayedDeath()) continue;
             }
