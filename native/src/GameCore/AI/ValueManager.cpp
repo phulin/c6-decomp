@@ -90,6 +90,8 @@
 #include "GameCore/Definition/Utility.hpp"
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
+#include "GameCore/Diplomacy/Deal/Manager.hpp"
+#include "GameCore/Diplomacy/Deal/Item/Instance.hpp"
 #include "GameCore/Emergency/Manager.hpp"
 #include "GameCore/Game/Archaeology.hpp"
 #include "GameCore/Game/Climate/Manager.hpp"
@@ -135,6 +137,7 @@
 #include "GameCore/Map/Terrain/CoastalLowlandDataModel.hpp"
 #include "GameCore/Map/Terrain/Manager.hpp"
 #include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Units.hpp"
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Requirements/Results.hpp"
 #include "GameCore/Rules/Era/Functions.hpp"
@@ -145,6 +148,7 @@ namespace GameCore {
 extern YieldTypes YIELD_GOLD;
 extern YieldTypes YIELD_SCIENCE;
 extern PseudoYieldTypes PSEUDOYIELD_GOLDENAGE_POINT;
+extern PseudoYieldTypes PSEUDOYIELD_DIPLOMATIC_BONUS;
 extern PseudoYieldTypes PSEUDOYIELD_UNIT_ARCHAEOLOGIST;
 extern PseudoYieldTypes PSEUDOYIELD_WONDER;
 }
@@ -154,6 +158,38 @@ namespace GameCore::AI {
 // Linux XP2 RVA 0x21d3750
 GameCore::FixedPoint ValueManager::GetBestTradeRouteValue(const GameCore::Player::Instance * player) {
     return player->GetTargets().GetKnowledgeBase().GetTradeKnowledge().GetBestTradeCity().m_xTotalValue;
+}
+
+
+// Linux XP2 RVA 0x21d3220
+GameCore::FixedPoint ValueManager::WarCost(
+    GameCore::FixedPoint discountRate, int startTurn,
+    const GameCore::Player::Instance & player, GameCore::PlayerTypes opponent) {
+    GameCore::FixedPoint value{0};
+    const auto & opponentPlayer =
+        GameCore::Player::Manager::GetInstance().GetPlayer(opponent);
+    const int myMilitaryStrength =
+        player.GetStats().GetMilitaryStrength(static_cast<GameCore::DomainTypes>(-1), true);
+    const int hisMilitaryStrength =
+        opponentPlayer.GetStats().GetMilitaryStrength(static_cast<GameCore::DomainTypes>(-1), true);
+    const int hisRegionalStrength = player.GetMilitaryAI().GetRegionalStrengthOf(opponent);
+    if (static_cast<float>(hisRegionalStrength) < static_cast<float>(hisMilitaryStrength) * 0.25f) {
+        value -= GameCore::FixedPoint{hisRegionalStrength};
+    } else if (hisMilitaryStrength + 30 > myMilitaryStrength) {
+        value -= GameCore::FixedPoint{std::min(hisMilitaryStrength, myMilitaryStrength)};
+    }
+    const int difference = static_cast<int>(static_cast<unsigned>(myMilitaryStrength) -
+                                            static_cast<unsigned>(hisMilitaryStrength));
+    value += GameCore::FixedPoint{
+        difference * (myMilitaryStrength > hisMilitaryStrength ? 1 : 2)};
+    for (auto * const & deal : GameCore::Diplomacy::Deal::Manager::GetPlayerDeals(player.GetID())) {
+        if (!deal || deal->GetOtherPlayer(player.GetID()) != opponent) continue;
+        for (const auto & dealItem : deal->GetItems()) {
+            if (!dealItem || dealItem->IsExpired()) continue;
+            value -= player.GetDiplomaticAI().EvaluateDealItem(*dealItem, false);
+        }
+    }
+    return value;
 }
 
 } // namespace GameCore::AI
@@ -527,6 +563,315 @@ GameCore::FixedPoint ValueManager::Value(
         totalValue += AdjacenciesWithChanges(plot, changes, discountRate, startTurn, endTurn, player, city);
     }
     return totalValue;
+}
+
+} // namespace GameCore::AI
+
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x21cf190
+GameCore::FixedPoint ValueManager::Value(
+    GameCore::WarTypes war, GameCore::FixedPoint discountRate, int startTurn,
+    const GameCore::Player::Instance & player, GameCore::PlayerTypes opponent, bool ignoreCosts) {
+    auto value = WarValue(discountRate, startTurn, player, opponent);
+    if (value == INVALID_PV || ignoreCosts) return value;
+    value += WarCost(discountRate, startTurn, player, opponent);
+    if (war != static_cast<GameCore::WarTypes>(-1))
+        value += WarmongerCost(war, discountRate, startTurn, player, opponent);
+    return value;
+}
+
+// Linux XP2 RVA 0x21ca0b0
+GameCore::FixedPoint ValueManager::DiscountTimedIncomeStream(
+    GameCore::FixedPoint initial, GameCore::FixedPoint discount, int startTime, int endTime) {
+    if (startTime == endTime) return DiscountFixedAmount(initial, discount, startTime);
+    return DiscountIncomeStream(initial, discount, endTime) -
+           DiscountIncomeStream(initial, discount, startTime);
+}
+
+// Linux XP2 RVA 0x21cd260
+GameCore::FixedPoint ValueManager::DiscountFixedAmount(
+    GameCore::FixedPoint initial, GameCore::FixedPoint discount, int time) {
+    if (time == 0) return initial;
+    if (time < 0) return GameCore::FixedPoint{0};
+    GameCore::FixedPoint firstOrder =
+        discount * GameCore::FixedPoint{time} * GameCore::FixedPoint{0.01f} * discount;
+    GameCore::FixedPoint secondOrder =
+        firstOrder * GameCore::FixedPoint{time - 1} * GameCore::FixedPoint{0.01f} * discount;
+    GameCore::FixedPoint thirdOrder =
+        secondOrder * GameCore::FixedPoint{time - 2} * GameCore::FixedPoint{0.01f} * discount;
+    GameCore::FixedPoint base =
+        thirdOrder * GameCore::FixedPoint{-0.16667f} +
+        secondOrder * GameCore::FixedPoint{0.5f} - firstOrder + GameCore::FixedPoint{1};
+    base = std::max(base, GameCore::FixedPoint{0});
+    if (base <= GameCore::FixedPoint{1}) return initial * base;
+    return GameCore::FixedPoint{0};
+}
+
+// Linux XP2 RVA 0x21c4a50
+GameCore::FixedPoint ValueManager::NormalizePseudoYields(
+    GameCore::FixedPoint initial, GameCore::PseudoYieldTypes yield,
+    const GameCore::Player::Instance * player, GameCore::PlayerTypes opponent) {
+    if (yield == GameCore::PseudoYieldTypes{-1} ||
+        !GameCore::Definitions::GetPseudoYieldDefinitions().At(static_cast<unsigned>(yield)))
+        return GameCore::FixedPoint{0};
+    GameCore::FixedPoint weight{
+        GameCore::Definitions::GetPseudoYieldDefinitions().At(static_cast<unsigned>(yield))->GetDefaultValue()};
+    GameCore::FixedPoint factor{1};
+    if (player) {
+        factor += player->GetGrandStrategicAI().PseudoYieldBonus(yield);
+        const auto diplomatic = player->GetDiplomaticAI().PseudoYieldBonus(yield, opponent);
+        if (factor * diplomatic < GameCore::FixedPoint{0} && diplomatic.Abs() > factor.Abs())
+            factor = factor.IsPositive() ? 0.1f : -0.1f;
+        else
+            factor += diplomatic;
+    }
+    initial *= weight * factor;
+    return initial;
+}
+
+// Linux XP2 RVA 0x21c3030
+GameCore::FixedPoint ValueManager::ModifierValue(
+    GameCore::AI::GameModifierAnalysis & modInfo, const ModList & mods,
+    GameCore::AI::AiMapChanges & changes) {
+    GameCore::FixedPoint modValue{0};
+    const GameCore::AI::GameEffectAnalyzer & effectAnalyzer =
+        GameCore::Context::Globals::GetGame()->GetGlobalAi().GetEffectAnalyzer();
+    (void)effectAnalyzer;
+    for (const auto & analyzer : mods) {
+        GameCore::AI::GameModifierAnalysis tempAnalysis(modInfo);
+        if (!effectAnalyzer.AnalyzeModifier(tempAnalysis, analyzer, changes)) continue;
+        if (tempAnalysis.Yield != GameCore::YieldTypes{-1}) {
+            modValue += NormalizeYields(
+                GameCore::FixedPoint{tempAnalysis.ExpectedBonusValue}, tempAnalysis.Yield, nullptr);
+            tempAnalysis.Yield = GameCore::YieldTypes{-1};
+        } else {
+            int maxMag = tempAnalysis.ExpectedBonusValue;
+            if (maxMag < -0x7fffff) maxMag = -0x7fffff;
+            if (maxMag > 0x7fffff) maxMag = 0x7fffff;
+            modValue += GameCore::FixedPoint{maxMag};
+        }
+    }
+    return modValue;
+}
+
+// Linux XP2 RVA 0x21d0a00
+GameCore::UnitTypes ValueManager::GetCheapestBuilderForImprovement(
+    GameCore::ImprovementTypes improvement, const GameCore::Player::Instance & player) {
+    const auto * const & improvementDef =
+        GameCore::Definitions::GetImprovementDefinitions().At(static_cast<unsigned>(improvement));
+    if (improvementDef) {
+        const auto & validBuildUnits = improvementDef->GetValidBuildUnits();
+        auto builderIterator = validBuildUnits.begin();
+        const auto validBuildUnitsEnd = validBuildUnits.end();
+        if (builderIterator != validBuildUnitsEnd) {
+            GameCore::UnitTypes bestBuilder{-1};
+            int bestCost = 0;
+            do {
+            const auto * const & validBuilder = *builderIterator;
+            if (!validBuilder) {
+                ++builderIterator;
+                continue;
+            }
+            const auto builder = static_cast<GameCore::UnitTypes>(
+                validBuilder->GetUnitReference()->GetCollectionIndex());
+            if (!player.GetUnits().CanEverTrain(builder) && player.GetUnits().GetNumUnitsOfType(builder) <= 0) {
+                ++builderIterator;
+                continue;
+            }
+            int builderCost = 0;
+            if (validBuilder->IsConsumesCharge()) builderCost = player.GetUnits().GetCost(builder);
+            if (bestBuilder == GameCore::UnitTypes{-1} || builderCost < bestCost) {
+                bestBuilder = builder;
+                bestCost = builderCost;
+            }
+            ++builderIterator;
+            } while (builderIterator != validBuildUnitsEnd);
+            return bestBuilder;
+        }
+    }
+    return GameCore::UnitTypes{-1};
+}
+
+// Linux XP2 RVA 0x21d2470
+GameCore::FixedPoint ValueManager::TradeRouteValue(
+    const GameCore::Player::Instance * player, GameCore::FixedPoint discount,
+    int startTurn, int endTurn, int extraRoutes) {
+    if (!player) return GameCore::FixedPoint{0};
+    int numTraders = 0;
+    const auto & units = player->GetUnits();
+    for (const auto & unit : units)
+        numTraders += unit.GetDefinition()->IsMakeTradeRoute();
+    if (numTraders >= player->GetTrade().GetOutgoingRouteCapacity() + extraRoutes)
+        return GameCore::FixedPoint{0};
+
+    auto bestTradeValue = GetBestTradeRouteValue(player);
+    bestTradeValue = DiscountTimedIncomeStream(
+        bestTradeValue, discount, startTurn, std::min(startTurn + 30, endTurn));
+    bestTradeValue += NormalizePseudoYields(
+        GameCore::FixedPoint{
+            GameCore::Game::Eras::Get().GetPlayerEraScorePerTradeRouteCompleted(player->GetID())},
+        GameCore::PSEUDOYIELD_GOLDENAGE_POINT, player, GameCore::PlayerTypes{-1});
+    const int TRADE_ROUTE_VALUE_MULTIPLIER = 4;
+    return bestTradeValue * GameCore::FixedPoint{TRADE_ROUTE_VALUE_MULTIPLIER};
+}
+
+// Linux XP2 RVA 0x21d2640
+GameCore::FixedPoint ValueManager::AllianceValue(
+    GameCore::FixedPoint discountRate, int startTurn,
+    const GameCore::Player::Instance & player, GameCore::PlayerTypes opponent) {
+    GameCore::FixedPoint worth{0};
+    const auto & playerDiplomacy = player.GetDiplomaticAI();
+    GameCore::FixedPoint trustValue = playerDiplomacy.GetTrustValue(opponent);
+    const GameCore::FixedPoint baseTrust{20};
+    const GameCore::FixedPoint scaleValue{0.02f};
+    trustValue = trustValue * scaleValue * baseTrust;
+    trustValue = std::max(trustValue, -baseTrust);
+    trustValue = std::min(trustValue, baseTrust);
+    worth = trustValue;
+    if (!(worth > GameCore::FixedPoint{0})) return worth;
+
+    const int numCurrentAlliances = player.GetDiplomacy().GetNumAlliances();
+    const int currentAllianceLevel = player.GetDiplomacy().GetAllianceLevelWithPlayer(opponent);
+    const int myThreatLevel = playerDiplomacy.GetThreatRanking(GameCore::PlayerTypes{player.GetID()});
+    const int opponentThreatLevel = playerDiplomacy.GetThreatRanking(opponent);
+    if (myThreatLevel >= 2 && numCurrentAlliances < playerDiplomacy.GetNumMajorsMet() / 3)
+        worth *= GameCore::FixedPoint{2};
+    if (currentAllianceLevel >= 2 && myThreatLevel > opponentThreatLevel)
+        worth *= GameCore::FixedPoint{2};
+    else
+        worth *= GameCore::FixedPoint{
+            static_cast<float>(playerDiplomacy.GetNumMajorsMet()) /
+            static_cast<float>(std::abs(myThreatLevel - opponentThreatLevel) + 3)};
+    return worth;
+}
+
+// Linux XP2 RVA 0x21d2860
+GameCore::FixedPoint ValueManager::AllianceBenefits(
+    GameCore::AllianceTypes alliance, GameCore::FixedPoint discountRate, int startTurn,
+    const GameCore::Player::Instance & player, GameCore::PlayerTypes opponent, const ModList * mods) {
+    GameCore::FixedPoint value{0};
+    GameCore::AI::GameModifierAnalysis analysis;
+    analysis.StartTurn = startTurn;
+    analysis.TimeHorizon = 30;
+    analysis.Player = &player;
+    analysis.Opponent = opponent;
+    analysis.DiscountRate = discountRate.AsFloat();
+    if (mods) {
+        GameCore::AI::AiMapChanges changes;
+        value += ModifierValue(analysis, *mods, changes);
+    }
+    return value;
+}
+
+// Linux XP2 RVA 0x21d3430
+GameCore::FixedPoint ValueManager::WarmongerCost(
+    GameCore::WarTypes war, GameCore::FixedPoint discountRate, int startTurn,
+    const GameCore::Player::Instance & player, GameCore::PlayerTypes opponent) {
+    GameCore::FixedPoint value{0};
+    const auto & diplomacy = GameCore::Game::DiplomaticRelations::Get();
+    for (const auto playerId : GameCore::Player::Manager::GetInstance().GetAliveMajorIDs()) {
+        if (playerId == player.GetID() || playerId == opponent ||
+            !diplomacy.HasMet(player.GetID(), playerId)) continue;
+        value += NormalizePseudoYields(GameCore::FixedPoint{0},
+            GameCore::PSEUDOYIELD_DIPLOMATIC_BONUS, &player, opponent);
+    }
+    return value;
+}
+
+// Linux XP2 RVA 0x21d35e0
+GameCore::FixedPoint ValueManager::InfluenceValue(
+    int numTokens, GameCore::FixedPoint discountRate, int startTurn, int endTurn,
+    const GameCore::Player::Instance & player, const GameCore::Player::Instance & recipient,
+    const ModList * mods) {
+    if (player.IsAtWarWith(recipient.GetID())) return GameCore::FixedPoint{0};
+    GameCore::FixedPoint value{0};
+    GameCore::AI::GameModifierAnalysis analysis;
+    analysis.StartTurn = startTurn;
+    analysis.TimeHorizon = endTurn;
+    analysis.Player = &player;
+    analysis.Opponent = GameCore::PlayerTypes{recipient.GetID()};
+    analysis.Count = numTokens;
+    analysis.DiscountRate = discountRate.AsFloat();
+    if (mods) {
+        GameCore::AI::AiMapChanges changes;
+        value += ModifierValue(analysis, *mods, changes);
+    }
+    return value;
+}
+
+
+// Linux XP2 RVA 0x21c7040
+GameCore::FixedPoint ValueManager::CultureBombValue(
+    GameCore::FixedPoint discountRate, int startTurn, int,
+    const GameCore::Map::Plot::Instance * plot, const GameCore::City::Instance & city) {
+    auto & playerManager = GameCore::Player::Manager::GetInstance();
+    auto & cityOwner = playerManager.GetPlayer(city.GetOwner());
+    const GameCore::PlayerTypes ownerId = cityOwner.GetID();
+    const GameCore::PlotCoord cityLocation = city.GetLocation();
+    const auto * map = GameCore::Context::Globals::GetMap();
+    GameCore::FixedPoint cultureBombValue{0};
+    const GameCore::FixedPoint oneGoldValue = DiscountFixedAmount(
+        NormalizeYields(GameCore::FixedPoint{0.5f}, GameCore::YIELD_GOLD, &cityOwner),
+        discountRate, startTurn);
+    const auto cultureBombPlotValue =
+        [&cultureBombValue, &city, ownerId, cityLocation, map, oneGoldValue](
+            const GameCore::Map::Plot::Instance * neighbor) {
+            if (neighbor->GetOwner() == ownerId ||
+                map->GetPlotDistance(cityLocation, neighbor->GetLocation()) > 3 ||
+                (neighbor->GetCityAttributes().GetWonderType() != static_cast<GameCore::BuildingTypes>(-1) &&
+                 neighbor->GetCityAttributes().IsWonderComplete()) ||
+                (neighbor->GetCityAttributes().GetDistrictType() != static_cast<GameCore::DistrictTypes>(-1) &&
+                 neighbor->GetCityAttributes().IsDistrictComplete())) return;
+            const auto quote = city.GetGold().GetPlotPurchaseCost(neighbor->GetLocation(), true);
+            cultureBombValue += oneGoldValue * GameCore::FixedPoint{quote};
+            if (neighbor->GetOwner() == static_cast<GameCore::PlayerTypes>(-1)) return;
+            const auto foreignQuote = city.GetGold().GetPlotPurchaseCost(neighbor->GetLocation(), true);
+            cultureBombValue += oneGoldValue * GameCore::FixedPoint{foreignQuote};
+            if (neighbor->GetImprovementType() == static_cast<GameCore::ImprovementTypes>(-1)) return;
+            const auto improvementQuote = city.GetGold().GetPlotPurchaseCost(neighbor->GetLocation(), true);
+            cultureBombValue += oneGoldValue * GameCore::FixedPoint{improvementQuote};
+        };
+    map->IterateNeighbors(plot, 1, cultureBombPlotValue);
+    return cultureBombValue;
+}
+
+// Linux XP2 RVA 0x21c71b0
+GameCore::FixedPoint ValueManager::AdjacenciesWithChanges(
+    const GameCore::PlotCoord & location, GameCore::AI::AiMapChanges & changes,
+    GameCore::FixedPoint discountRate, int startTurn, int endTurn,
+    const GameCore::Player::Instance & player, const GameCore::City::Instance & city) {
+    GameCore::FixedPoint extraValue{0};
+    const auto neighborCheckFcn =
+        [&extraValue, &changes, discountRate, startTurn, endTurn, &player, &city](
+            const GameCore::Map::Plot::Instance * neighbor) {
+            const auto matches = [neighbor](const GameCore::AI::AiMapChange & change) {
+                return change.PlotIndex == neighbor->GetIndex();
+            };
+            (void)std::find_if(changes.begin(), changes.end(), matches);
+            GameCore::AI::AiMapChanges baseline;
+            baseline.emplace_back();
+            GameCore::FixedPoint after;
+            GameCore::FixedPoint before;
+            const auto wonder = neighbor->GetCityAttributes().GetWonderType();
+            if (wonder != static_cast<GameCore::BuildingTypes>(-1)) {
+                after = Value(wonder, discountRate, startTurn, endTurn, player, city,
+                              neighbor->GetLocation(), changes);
+                before = Value(wonder, discountRate, startTurn, endTurn, player, city,
+                               neighbor->GetLocation(), baseline);
+            } else {
+                const auto improvement = neighbor->GetImprovementType();
+                if (improvement == static_cast<GameCore::ImprovementTypes>(-1)) return;
+                after = Value(improvement, discountRate, startTurn, endTurn, neighbor, city, changes);
+                before = Value(improvement, discountRate, startTurn, endTurn, neighbor, city, baseline);
+            }
+            extraValue += after - before;
+        };
+    const auto * map = GameCore::Context::Globals::GetMap();
+    const auto * plot = map->GetPlot(location);
+    map->IterateRing(plot, 1, neighborCheckFcn);
+    return extraValue;
 }
 
 } // namespace GameCore::AI
