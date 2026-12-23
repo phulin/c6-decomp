@@ -47,6 +47,7 @@
 #include "GameCore/Reporting/Value.hpp"
 #include "Platform/Memory.hpp"
 #include "String/BasicT.inl"
+#include <cstdlib>
 
 // Linux XP2 RVA 0x2982690
 void GameCore::Game::DiplomaticRelations::Reset() {
@@ -516,9 +517,8 @@ void DiplomaticRelations::SetPermanentAlliance(GameCore::PlayerTypes a, GameCore
                                      GameCore::Reporting::Value(0xa1fbc372, static_cast<int>(b)),
                                      GameCore::Reporting::Value(0x15808e44, true));
     if (GameCore::Rules::Diplomacy::Get().AlliesShareVisibility()) {
-        auto & visibility = GameCore::Map::Player::Visibility::Manager::GetInstance();
-        visibility.AddOutgoingVisibility(a, b);
-        visibility.AddOutgoingVisibility(b, a);
+        GameCore::Map::Player::Visibility::Manager::GetInstance().AddOutgoingVisibility(a, b);
+        GameCore::Map::Player::Visibility::Manager::GetInstance().AddOutgoingVisibility(b, a);
     }
 }
 
@@ -543,7 +543,7 @@ void DiplomaticRelations::SetResearchAgreementTech(GameCore::PlayerTypes a, Game
 // Linux XP2 RVA 0x2984860
 void DiplomaticRelations::SetAtWar(GameCore::PlayerTypes a, GameCore::PlayerTypes b,
                                    GameCore::WarTypes war) {
-    if (war != static_cast<GameCore::WarTypes>(-1) && !HasMet(a, b))
+    if (!HasMet(a, b) && war != static_cast<GameCore::WarTypes>(-1))
         GameCore::Player::Manager::GetInstance().Meet(
             a, b, nullptr, GameCore::Player::ComponentID());
 
@@ -553,34 +553,34 @@ void DiplomaticRelations::SetAtWar(GameCore::PlayerTypes a, GameCore::PlayerType
     auto & initiator = GetSymmetricDeal(a, b, m_warInitiator.edit());
     initiator.GameTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
 
-    auto & players = GameCore::Player::Manager::GetInstance();
     if (war != static_cast<GameCore::WarTypes>(-1)) {
         initiator.Value = a;
-        LogDiplomaticEvent(a, b, "At War", GetWarTypeString(war));
-        players.EditPlayer(a).EditDiplomacy().ResetDenouncement(b);
-        players.EditPlayer(b).EditDiplomacy().ResetDenouncement(a);
-        if (players.GetPlayer(a).IsAlive() && players.GetPlayer(b).IsAlive()) {
-            players.EditPlayer(a).EditDiplomacy().ExpelFromTerritory(
+        ::String::Basic warString = GetWarTypeString(war);
+        LogDiplomaticEvent(a, b, "At War", warString);
+        GameCore::Player::Manager::Edit().EditPlayer(a).EditDiplomacy().ResetDenouncement(b);
+        GameCore::Player::Manager::Edit().EditPlayer(b).EditDiplomacy().ResetDenouncement(a);
+        if (GameCore::Player::Manager::GetInstance().GetPlayer(a).IsAlive() &&
+            GameCore::Player::Manager::GetInstance().GetPlayer(b).IsAlive()) {
+            GameCore::Player::Manager::Edit().EditPlayer(a).EditDiplomacy().ExpelFromTerritory(
                 b, GameCore::Player::Diplomacy::ExpelReason::WAR_DECLARED, nullptr);
-            players.EditPlayer(b).EditDiplomacy().ExpelFromTerritory(
+            GameCore::Player::Manager::Edit().EditPlayer(b).EditDiplomacy().ExpelFromTerritory(
                 a, GameCore::Player::Diplomacy::ExpelReason::WAR_DECLARED, nullptr);
-            auto & visibility = GameCore::Map::Player::Visibility::Manager::GetInstance();
-            visibility.AddOutgoingVisibilityBlocker(a, b);
-            visibility.AddOutgoingVisibilityBlocker(a, b);
-            visibility.AddOutgoingVisibilityBlocker(b, a);
+            GameCore::Map::Player::Visibility::Manager::GetInstance().AddOutgoingVisibilityBlocker(a, b);
+            GameCore::Map::Player::Visibility::Manager::GetInstance().AddOutgoingVisibilityBlocker(a, b);
+            GameCore::Map::Player::Visibility::Manager::GetInstance().AddOutgoingVisibilityBlocker(b, a);
         }
     } else {
         initiator.Value = static_cast<GameCore::PlayerTypes>(-1);
         LogDiplomaticEvent(a, b, "Peace", "");
-        if (players.GetPlayer(a).IsAlive() && players.GetPlayer(b).IsAlive()) {
-            players.EditPlayer(a).EditDiplomacy().ExpelFromTerritory(
+        if (GameCore::Player::Manager::GetInstance().GetPlayer(a).IsAlive() &&
+            GameCore::Player::Manager::GetInstance().GetPlayer(b).IsAlive()) {
+            GameCore::Player::Manager::Edit().EditPlayer(a).EditDiplomacy().ExpelFromTerritory(
                 b, GameCore::Player::Diplomacy::ExpelReason::PEACE_DECLARED, nullptr);
-            players.EditPlayer(b).EditDiplomacy().ExpelFromTerritory(
+            GameCore::Player::Manager::Edit().EditPlayer(b).EditDiplomacy().ExpelFromTerritory(
                 a, GameCore::Player::Diplomacy::ExpelReason::PEACE_DECLARED, nullptr);
-            auto & visibility = GameCore::Map::Player::Visibility::Manager::GetInstance();
-            visibility.RemoveOutgoingVisibilityBlocker(a, b);
-            visibility.RemoveOutgoingVisibilityBlocker(a, b);
-            visibility.RemoveOutgoingVisibilityBlocker(b, a);
+            GameCore::Map::Player::Visibility::Manager::GetInstance().RemoveOutgoingVisibilityBlocker(a, b);
+            GameCore::Map::Player::Visibility::Manager::GetInstance().RemoveOutgoingVisibilityBlocker(a, b);
+            GameCore::Map::Player::Visibility::Manager::GetInstance().RemoveOutgoingVisibilityBlocker(b, a);
         }
     }
 }
@@ -621,17 +621,12 @@ void DiplomaticRelations::ChangeGrievanceScore(GameCore::PlayerTypes a, GameCore
     if (holder.Value == a || holder.Value == static_cast<GameCore::PlayerTypes>(-1)) {
         if (holder.Value == static_cast<GameCore::PlayerTypes>(-1)) holder.Value = a;
         grievance.Value += amount;
-        if (grievance.Value < 0) {
-            holder.Value = b;
-            grievance.Value = -grievance.Value;
-        }
+        if (grievance.Value < 0) holder.Value = b;
     } else {
         grievance.Value -= amount;
-        if (grievance.Value < 0) {
-            holder.Value = a;
-            grievance.Value = -grievance.Value;
-        }
+        if (grievance.Value < 0) holder.Value = a;
     }
+    grievance.Value = std::abs(grievance.Value);
 }
 
 // Linux XP2 RVA 0x29851e0
@@ -668,8 +663,8 @@ int DiplomaticRelations::ComputeGrievanceChangePerTurn(GameCore::PlayerTypes eTa
     GameCore::Player::Instance & kTarget = GameCore::Context::Globals::GetPlayer(eTarget);
     if (IsAtWar(eTarget, eInitiator)) {
         if (szString) {
-            Localization::String szLocString;
-            szLocString = Localization::Lookup("LOC_DIPLO_GRIEVANCE_TOOLTIP_AT_WAR");
+            Localization::String szLocString =
+                Localization::Lookup("LOC_DIPLO_GRIEVANCE_TOOLTIP_AT_WAR");
             *szString = szLocString.toUTF8();
         }
         return 0;
@@ -681,8 +676,8 @@ int DiplomaticRelations::ComputeGrievanceChangePerTurn(GameCore::PlayerTypes eTa
         grievanceHolder.Value == eTarget ? &kInitiator : &kTarget;
     if (pkGrievanceCauser->GetDiplomacy().IsGrievanceDecayDisabled()) {
         if (szString) {
-            Localization::String szLocString;
-            szLocString = Localization::Lookup("LOC_DIPLO_GRIEVANCE_TOOLTIP_DISABLED");
+            Localization::String szLocString =
+                Localization::Lookup("LOC_DIPLO_GRIEVANCE_TOOLTIP_DISABLED");
             *szString = szLocString.toUTF8();
         }
         return 0;
@@ -699,8 +694,8 @@ int DiplomaticRelations::ComputeGrievanceChangePerTurn(GameCore::PlayerTypes eTa
             iDecayAmount = -pEraDef->GetGrievanceDecayRate();
             iReturnValue += iDecayAmount;
             if (szString) {
-                Localization::String szLocString;
-                szLocString = Localization::Lookup("LOC_DIPLO_GRIEVANCE_TOOLTIP_DECAY");
+                Localization::String szLocString =
+                    Localization::Lookup("LOC_DIPLO_GRIEVANCE_TOOLTIP_DECAY");
                 szLocString << iDecayAmount;
                 szLocString << GameCore::Definitions::GetEraDefinitions()
                                    .At(static_cast<uint>(currentEra))->GetName();
@@ -712,95 +707,101 @@ int DiplomaticRelations::ComputeGrievanceChangePerTurn(GameCore::PlayerTypes eTa
     if (grievanceHolder.Value == eTarget) {
         const GameCore::Player::Governors & kPlayerGovernorsA =
             GameCore::Player::Governors::Get(eInitiator);
-        for (const GameCore::Governor::Instance & gov : kPlayerGovernorsA) {
-            const GameCore::City::Instance * pkCity = gov.GetAssignedCity();
-            if (pkCity && pkCity->GetOwner() == eTarget && pkCity->IsCapital()) {
-                if (const GameCore::Governor::Instance * pkGovernor =
-                        kPlayerGovernorsA.GetAssignedGovernor(pkCity)) {
-                    if (pkGovernor->IsEstablished()) {
-                        const int iGovernorDelta =
-                            pkGovernor->GetModifiedGrievancePointsCalculated();
-                        iReturnValue -= iGovernorDelta;
-                        if (szString) {
-                            Localization::String szLocString;
-                            szLocString = Localization::Lookup(
-                                "LOC_DIPLO_GRIEVANCE_TOOLTIP_GOVERNOR");
-                            szLocString << -iGovernorDelta;
-                            szLineItems += szLocString.toUTF8();
+        auto govIt = kPlayerGovernorsA.begin();
+        auto govEnd = kPlayerGovernorsA.end();
+        if (govIt != govEnd) {
+            do {
+                const GameCore::Governor::Instance & gov = *govIt;
+                if (gov.GetAssignedCity() && gov.GetAssignedCity()->GetOwner() == eTarget &&
+                    gov.GetAssignedCity()->IsCapital()) {
+                    if (const GameCore::Governor::Instance * pkGovernor =
+                            kPlayerGovernorsA.GetAssignedGovernor(gov.GetAssignedCity())) {
+                        if (pkGovernor->IsEstablished()) {
+                            const int iGovernorDelta =
+                                pkGovernor->GetModifiedGrievancePointsCalculated();
+                            iReturnValue -= iGovernorDelta;
+                            if (szString) {
+                                Localization::String szLocString = Localization::Lookup(
+                                    "LOC_DIPLO_GRIEVANCE_TOOLTIP_GOVERNOR");
+                                szLocString << -iGovernorDelta;
+                                szLineItems += szLocString.toUTF8();
+                            }
                         }
                     }
                 }
-            }
+                ++govIt;
+            } while (govIt != govEnd);
         }
     }
     if (grievanceHolder.Value == eInitiator) {
         const GameCore::Player::Governors & kPlayerGovernorsB =
             GameCore::Player::Governors::Get(eTarget);
-        for (const GameCore::Governor::Instance & gov : kPlayerGovernorsB) {
-            const GameCore::City::Instance * pkCity = gov.GetAssignedCity();
-            if (pkCity && pkCity->GetOwner() == eInitiator && pkCity->IsCapital()) {
-                if (const GameCore::Governor::Instance * pkGovernor =
-                        kPlayerGovernorsB.GetAssignedGovernor(pkCity)) {
-                    if (pkGovernor->IsEstablished()) {
-                        const int iGovernorDelta =
-                            pkGovernor->GetModifiedGrievancePointsCalculated();
-                        iReturnValue -= iGovernorDelta;
-                        if (szString) {
-                            Localization::String szLocString;
-                            szLocString = Localization::Lookup(
-                                "LOC_DIPLO_GRIEVANCE_TOOLTIP_GOVERNOR");
-                            szLocString << -iGovernorDelta;
-                            szLineItems += szLocString.toUTF8();
+        auto govIt = kPlayerGovernorsB.begin();
+        auto govEnd = kPlayerGovernorsB.end();
+        if (govIt != govEnd) {
+            do {
+                const GameCore::Governor::Instance & gov = *govIt;
+                if (gov.GetAssignedCity() && gov.GetAssignedCity()->GetOwner() == eInitiator &&
+                    gov.GetAssignedCity()->IsCapital()) {
+                    if (const GameCore::Governor::Instance * pkGovernor =
+                            kPlayerGovernorsB.GetAssignedGovernor(gov.GetAssignedCity())) {
+                        if (pkGovernor->IsEstablished()) {
+                            const int iGovernorDelta =
+                                pkGovernor->GetModifiedGrievancePointsCalculated();
+                            iReturnValue -= iGovernorDelta;
+                            if (szString) {
+                                Localization::String szLocString = Localization::Lookup(
+                                    "LOC_DIPLO_GRIEVANCE_TOOLTIP_GOVERNOR");
+                                szLocString << -iGovernorDelta;
+                                szLineItems += szLocString.toUTF8();
+                            }
                         }
                     }
                 }
-            }
+                ++govIt;
+            } while (govIt != govEnd);
         }
     }
 
     int iMultiplier = grievanceHolder.Value == eInitiator ? 1 : -1;
-    const GameCore::Player::Diplomacy & targetDiplomacy = kTarget.GetDiplomacy();
-    if (targetDiplomacy.IsOccupyingOriginalCapital(eInitiator)) {
+    if (kTarget.GetDiplomacy().IsOccupyingOriginalCapital(eInitiator)) {
         const int iDelta = iMultiplier *
             GameCore::Context::Globals::GetParameters()->GRIEVANCES_POSSESS_CAPITAL_PER_TURN();
         iReturnValue += iDelta;
         if (szString) {
-            Localization::String szLocString;
-            szLocString = Localization::Lookup("LOC_DIPLO_GRIEVANCE_TOOLTIP_POSSESS_CAPITAL");
+            Localization::String szLocString =
+                Localization::Lookup("LOC_DIPLO_GRIEVANCE_TOOLTIP_POSSESS_CAPITAL");
             szLocString << iDelta;
             szLineItems += szLocString.toUTF8();
         }
-    } else if (targetDiplomacy.IsOccupyingOriginalCity(eInitiator)) {
+    } else if (kTarget.GetDiplomacy().IsOccupyingOriginalCity(eInitiator)) {
         const int iDelta = iMultiplier *
             GameCore::Context::Globals::GetParameters()->GRIEVANCES_POSSESS_NON_CAPITAL_PER_TURN();
         iReturnValue += iDelta;
         if (szString) {
-            Localization::String szLocString;
-            szLocString = Localization::Lookup(
-                "LOC_DIPLO_GRIEVANCE_TOOLTIP_POSSESS_NON_CAPITAL");
+            Localization::String szLocString =
+                Localization::Lookup("LOC_DIPLO_GRIEVANCE_TOOLTIP_POSSESS_NON_CAPITAL");
             szLocString << iDelta;
             szLineItems += szLocString.toUTF8();
         }
     }
-    const GameCore::Player::Diplomacy & initiatorDiplomacy = kInitiator.GetDiplomacy();
-    if (initiatorDiplomacy.IsOccupyingOriginalCapital(eTarget)) {
+    if (kInitiator.GetDiplomacy().IsOccupyingOriginalCapital(eTarget)) {
         const int iDelta = -iMultiplier *
             GameCore::Context::Globals::GetParameters()->GRIEVANCES_POSSESS_CAPITAL_PER_TURN();
         iReturnValue += iDelta;
         if (szString) {
-            Localization::String szLocString;
-            szLocString = Localization::Lookup("LOC_DIPLO_GRIEVANCE_TOOLTIP_POSSESS_CAPITAL");
+            Localization::String szLocString =
+                Localization::Lookup("LOC_DIPLO_GRIEVANCE_TOOLTIP_POSSESS_CAPITAL");
             szLocString << iDelta;
             szLineItems += szLocString.toUTF8();
         }
-    } else if (initiatorDiplomacy.IsOccupyingOriginalCity(eTarget)) {
+    } else if (kInitiator.GetDiplomacy().IsOccupyingOriginalCity(eTarget)) {
         const int iDelta = -iMultiplier *
             GameCore::Context::Globals::GetParameters()->GRIEVANCES_POSSESS_NON_CAPITAL_PER_TURN();
         iReturnValue += iDelta;
         if (szString) {
-            Localization::String szLocString;
-            szLocString = Localization::Lookup(
-                "LOC_DIPLO_GRIEVANCE_TOOLTIP_POSSESS_NON_CAPITAL");
+            Localization::String szLocString =
+                Localization::Lookup("LOC_DIPLO_GRIEVANCE_TOOLTIP_POSSESS_NON_CAPITAL");
             szLocString << iDelta;
             szLineItems += szLocString.toUTF8();
         }
@@ -813,8 +814,7 @@ int DiplomaticRelations::ComputeGrievanceChangePerTurn(GameCore::PlayerTypes eTa
             iReturnValue = static_cast<int>((static_cast<long long>(100 + iModifier) *
                                              iReturnValue) / 100);
             if (szString) {
-                Localization::String szLocString;
-                szLocString = Localization::Lookup(
+                Localization::String szLocString = Localization::Lookup(
                     "LOC_DIPLO_GRIEVANCE_TOOLTIP_DECAY_MODIFIER");
                 szLocString << iModifier;
                 szLineItems += szLocString.toUTF8();
@@ -824,14 +824,19 @@ int DiplomaticRelations::ComputeGrievanceChangePerTurn(GameCore::PlayerTypes eTa
 
     if (szString) {
         ::String::Basic szOutputString;
-        Localization::String szLocString;
-        if (iReturnValue < 0)
-            szLocString = Localization::Lookup("LOC_DIPLO_GRIEVANCE_TOOLTIP_LOSING");
-        else if (iReturnValue > 0)
-            szLocString = Localization::Lookup("LOC_DIPLO_GRIEVANCE_TOOLTIP_GAINING");
-        else
-            szLocString = Localization::Lookup("LOC_DIPLO_GRIEVANCE_TOOLTIP_UNCHANGED");
-        szOutputString = szLocString.toUTF8();
+        if (iReturnValue < 0) {
+            Localization::String szLocString =
+                Localization::Lookup("LOC_DIPLO_GRIEVANCE_TOOLTIP_LOSING");
+            szOutputString = szLocString.toUTF8();
+        } else if (iReturnValue > 0) {
+            Localization::String szLocString =
+                Localization::Lookup("LOC_DIPLO_GRIEVANCE_TOOLTIP_GAINING");
+            szOutputString = szLocString.toUTF8();
+        } else {
+            Localization::String szLocString =
+                Localization::Lookup("LOC_DIPLO_GRIEVANCE_TOOLTIP_UNCHANGED");
+            szOutputString = szLocString.toUTF8();
+        }
         szOutputString += szLineItems;
         *szString = szOutputString;
     }
@@ -851,9 +856,7 @@ int DiplomaticRelations::GetGrievanceChangePerTurn(GameCore::PlayerTypes target,
 
 // Linux XP2 RVA 0x2986760
 int DiplomaticRelations::GetLastTurnPlayerWasOfferedDeal(GameCore::PlayerTypes player) const {
-    const auto & players = GameCore::Player::Manager::Get().GetAliveMajors();
-    for (auto it = players.begin(); it != players.end(); ++it) {
-        auto * other = *it;
+    for (GameCore::Player::Instance *const other : GameCore::Player::Manager::Get().GetAliveMajors()) {
         if (other->GetID() != player)
             (void)other->GetDiplomacy().GetLastTurnOfferedDeal(player);
     }
