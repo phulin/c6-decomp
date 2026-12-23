@@ -30,11 +30,11 @@ bool CollectionAllMet::GetProgress(int& current, int& total) const {
         if (!set) continue;
         int value = 0, maximum = 0;
         if (set->GetProgress(value, maximum)) {
-            current = static_cast<int>(static_cast<unsigned>(current) + value);
-            total = static_cast<int>(static_cast<unsigned>(total) + maximum);
+            current += value;
+            total += maximum;
         } else {
-            total = static_cast<int>(static_cast<unsigned>(total) + 1);
-            if (set->IsMet()) current = static_cast<int>(static_cast<unsigned>(current) + 1);
+            ++total;
+            if (set->IsMet()) ++current;
         }
     }
     return true;
