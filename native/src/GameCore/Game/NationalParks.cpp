@@ -2,6 +2,7 @@
 #include "FAutoVariableConstructor.inl"
 #include "FAutoVariableDestructor.inl"
 #include "GameCore/Game/ParkData.hpp"
+#include "GameCore/Game/ParkList.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Functions.hpp"
@@ -28,6 +29,7 @@
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/Feature.hpp"
+#include "GameCore/Definition/FeatureReference.hpp"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
@@ -151,9 +153,9 @@ void NationalParks::DesignatePark(PlayerTypes ePlayer, PlotCoord kBaseTile) {
 
                     String::Basic tempName;
                     if (eNaturalWonder != FeatureTypes::NO_FEATURE) {
-                        const Definition::Feature & feature =
-                            *Definitions::GetFeatureDefinitions().At(static_cast<uint>(eNaturalWonder));
-                        tempName = feature.GetName();
+                        const Definition::FeatureReference feature =
+                            Definitions::GetFeatureDefinitions().At(static_cast<uint>(eNaturalWonder));
+                        tempName = feature->GetName();
                     } else {
                         const City::Instance * city = City::CManager::GetCity(
                             pkPlot->GetCityAttributes().GetOwningCity());
@@ -205,7 +207,7 @@ namespace GameCore::Game {
 void NationalParks::RemoveParks(City::Instance * pkCity) {
     Map::Instance * pkMap = Context::Globals::EditMap();
     for (ParkData & kPark : m_kParks.edit()) {
-        const int iFirstPlot = kPark.m_aPlotIndices[0];
+        int iFirstPlot = kPark.m_aPlotIndices[0];
         const Map::Plot::Instance * pkPlot = pkMap->GetPlot(iFirstPlot);
         if (pkPlot->GetCityAttributes().GetOwningCity() == pkCity->GetComponentID()) {
             Reporting::Event::Send(Reporting::Event::Type(0x83aca6da),
@@ -215,11 +217,11 @@ void NationalParks::RemoveParks(City::Instance * pkCity) {
         }
     }
 
-    eastl::vector<ParkData> kTempParks = m_kParks.edit();
-    eastl::vector<ParkData> kRemovedParks;
+    ParkList kTempParks = m_kParks.edit();
+    ParkList kRemovedParks;
     m_kParks.edit().clear();
     for (ParkData & kPark : kTempParks) {
-        const int iFirstPlot = kPark.m_aPlotIndices[0];
+        int iFirstPlot = kPark.m_aPlotIndices[0];
         const Map::Plot::Instance * pkPlot = pkMap->GetPlot(iFirstPlot);
         if (pkPlot->GetCityAttributes().GetOwningCity() == pkCity->GetComponentID())
             kRemovedParks.push_back(kPark);
@@ -228,10 +230,10 @@ void NationalParks::RemoveParks(City::Instance * pkCity) {
     }
 
     for (ParkData & kPark : kRemovedParks) {
-        const int iFirstPlot = kPark.m_aPlotIndices[0];
+        int iFirstPlot = kPark.m_aPlotIndices[0];
         const Map::Plot::Instance * pkPlot = pkMap->GetPlot(iFirstPlot);
-        const PlayerTypes eOwner = pkPlot->GetOwner();
-        const PlotCoord kLocation = pkPlot->GetLocation();
+        PlayerTypes eOwner = pkPlot->GetOwner();
+        PlotCoord kLocation = pkPlot->GetLocation();
         Reporting::Event::Send(Reporting::Event::Type(0x6359a82c),
             Reporting::Value(0x8c468e3c, kLocation),
             Reporting::Value(0xf06a2af2, static_cast<int>(eOwner)),
@@ -258,8 +260,8 @@ void NationalParks::RemovePark(int iPlot) {
     }
     if (!bFound) return;
 
-    eastl::vector<ParkData> kTempParks = m_kParks.edit();
-    eastl::vector<ParkData> kRemovedParks;
+    ParkList kTempParks = m_kParks.edit();
+    ParkList kRemovedParks;
     m_kParks.edit().clear();
     for (ParkData & kPark : kTempParks) {
         bool bInPlotList = false;
@@ -273,10 +275,10 @@ void NationalParks::RemovePark(int iPlot) {
     }
 
     for (ParkData & kPark : kRemovedParks) {
-        const int iFirstPlot = kPark.m_aPlotIndices[0];
+        int iFirstPlot = kPark.m_aPlotIndices[0];
         const Map::Plot::Instance * pkPlot = pkMap->GetPlot(iFirstPlot);
-        const PlayerTypes eOwner = pkPlot->GetOwner();
-        const PlotCoord kLocation = pkPlot->GetLocation();
+        PlayerTypes eOwner = pkPlot->GetOwner();
+        PlotCoord kLocation = pkPlot->GetLocation();
         Reporting::Event::Send(Reporting::Event::Type(0x6359a82c),
             Reporting::Value(0x8c468e3c, kLocation),
             Reporting::Value(0xf06a2af2, static_cast<int>(eOwner)),
@@ -293,9 +295,11 @@ NationalParks::PlotArray NationalParks::GetPossibleParks(PlayerTypes ePlayer) co
     };
 
     Map::Instance * pkMap = Context::Globals::EditMap();
-    PlotArray aReturnValue;
+    eastl::vector<int> aReturnValue;
     eastl::vector<PotentialPark> aResults;
-    for (int iIndex = 0; iIndex < pkMap->GetPlotCount(); ++iIndex) {
+    if (pkMap->GetPlotCount() > 0) {
+        int iIndex = 0;
+        do {
         const Map::Plot::Instance * pkPlot = Context::Globals::GetMap()->GetPlot(iIndex);
         if (!IsValidParkTile(pkPlot, ePlayer)) continue;
 
@@ -308,19 +312,20 @@ NationalParks::PlotArray NationalParks::GetPossibleParks(PlayerTypes ePlayer) co
         if (!IsValidParkTile(nwPlot, ePlayer) || !IsValidParkTile(nePlot, ePlayer) ||
             !IsValidParkTile(topPlot, ePlayer)) continue;
 
-        const uint baseTileCity = pkPlot->GetCityAttributes().GetOwningCity().GetID();
-        const uint nwTileCity = nwPlot->GetCityAttributes().GetOwningCity().GetID();
-        const uint neTileCity = nePlot->GetCityAttributes().GetOwningCity().GetID();
-        const uint topTileCity = topPlot->GetCityAttributes().GetOwningCity().GetID();
+        uint baseTileCity = pkPlot->GetCityAttributes().GetOwningCity().GetID();
+        uint nwTileCity = nwPlot->GetCityAttributes().GetOwningCity().GetID();
+        uint neTileCity = nePlot->GetCityAttributes().GetOwningCity().GetID();
+        uint topTileCity = topPlot->GetCityAttributes().GetOwningCity().GetID();
         if (baseTileCity != nwTileCity || baseTileCity != neTileCity || baseTileCity != topTileCity)
             continue;
         if (!HasPassableTile(pkPlot->GetIndex())) continue;
 
         PotentialPark kPark;
-        kPark.iPlotIndex = pkPlot->GetIndex();
+        kPark.iPlotIndex = iIndex;
         kPark.iAppeal = pkPlot->GetAppeal() + nwPlot->GetAppeal() +
             nePlot->GetAppeal() + topPlot->GetAppeal();
         aResults.push_back(kPark);
+        } while (++iIndex < pkMap->GetPlotCount());
     }
 
     eastl::sort(aResults.begin(), aResults.end(),
@@ -330,11 +335,11 @@ NationalParks::PlotArray NationalParks::GetPossibleParks(PlayerTypes ePlayer) co
 
     for (PotentialPark & kPossiblePark : aResults) {
         bool bOverlap = false;
-        for (int iFinalParkIndex : aReturnValue) {
+        for (int & iFinalParkIndex : aReturnValue) {
             const Map::Plot::Instance * pkPossiblePlot = pkMap->GetPlot(kPossiblePark.iPlotIndex);
             const Map::Plot::Instance * pkFinalPlot = pkMap->GetPlot(iFinalParkIndex);
             if (pkPossiblePlot->GetX() == pkFinalPlot->GetX()) {
-                const int iYdiff = pkPossiblePlot->GetY() - pkFinalPlot->GetY();
+                int iYdiff = pkPossiblePlot->GetY() - pkFinalPlot->GetY();
                 if (iYdiff == 2 || iYdiff == -2) bOverlap = true;
             }
             if (!bOverlap && pkMap->GetPlotDistance(kPossiblePark.iPlotIndex, iFinalParkIndex) < 2)
@@ -403,14 +408,14 @@ const Map::Plot::Instance * NationalParks::GetAssociatedBaseTile(
     const Map::Plot::Instance * pkPlot, PlayerTypes ePlayer) const {
     Map::Instance * pkMap = Context::Globals::EditMap();
     PlotArray aPossibleTiles = GetPossibleParkTiles(ePlayer);
-    const int iPlotIndex = pkPlot->GetIndex();
+    int iPlotIndex = pkPlot->GetIndex();
     if (eastl::find(aPossibleTiles.begin(), aPossibleTiles.end(), iPlotIndex) == aPossibleTiles.end())
         return nullptr;
 
     PlotArray aPossibleParks = GetPossibleParks(ePlayer);
     for (int iBaseIndex : aPossibleParks) {
-        if (iBaseIndex == iPlotIndex) return pkPlot;
-        if (pkMap->GetPlotDistance(iPlotIndex, iBaseIndex) == 1) {
+        if (iBaseIndex == pkPlot->GetIndex()) return pkPlot;
+        if (pkMap->GetPlotDistance(pkPlot->GetIndex(), iBaseIndex) == 1) {
             const Map::Plot::Instance * pkAdjacent =
                 pkMap->GetAdjacentPlot(pkPlot->GetLocation(), static_cast<DirectionTypes>(2));
             if (pkAdjacent && pkAdjacent->GetIndex() == iBaseIndex) return pkMap->GetPlot(iBaseIndex);
@@ -513,12 +518,11 @@ void NationalParks::ApplyNationalParkAmenityToNearbyCities(
     PlayerTypes ePlayer, const Map::Plot::Instance * parkPlot, const City::Instance * parkCity) {
     const Map::Instance * pkMap = Context::Globals::GetMap();
     Player::Instance & kPlayer = Context::Globals::GetPlayer(ePlayer);
-    const int iNumCities = Context::Globals::GetParameters()->NATIONAL_PARK_NUM_OTHER_AMENITY_CITIES();
+    int iNumCities = Context::Globals::GetParameters()->NATIONAL_PARK_NUM_OTHER_AMENITY_CITIES();
     eastl::vector<Player::ComponentID> aClosestCities;
     for (RecycledIDContainer<City::Instance, 8, 16>::const_iterator city = kPlayer.GetCities().Begin(); city != kPlayer.GetCities().End(); ++city) {
-        const City::Instance * pkCity = city.operator->();
-        if (pkCity->GetID() != parkCity->GetID())
-            aClosestCities.push_back(pkCity->GetComponentID());
+        if (city.operator->()->GetID() != parkCity->GetID())
+            aClosestCities.push_back(city.operator->()->GetComponentID());
     }
     eastl::sort(aClosestCities.begin(), aClosestCities.end(),
         [pkMap, parkPlot](const Player::ComponentID & kLeft, const Player::ComponentID & kRight) {
@@ -600,15 +604,14 @@ void NationalParks::GetCitiesToReceiveExtraAmeneties(
     ::Types::Vector<City::Instance *, ::Types::LinearAlloc::Default<1, 0> > & cities) const {
     const Map::Instance * pkMap = Context::Globals::GetMap();
     Player::Instance & kPlayer = Context::Globals::GetPlayer(ePlayer);
-    const int iNumCities = Context::Globals::GetParameters()->NATIONAL_PARK_NUM_OTHER_AMENITY_CITIES();
+    int iNumCities = Context::Globals::GetParameters()->NATIONAL_PARK_NUM_OTHER_AMENITY_CITIES();
     cities.clear();
     cities.reserve(iNumCities);
 
     eastl::vector<Player::ComponentID> aClosestCities;
     for (RecycledIDContainer<City::Instance, 8, 16>::const_iterator city = kPlayer.GetCities().Begin(); city != kPlayer.GetCities().End(); ++city) {
-        const City::Instance * pkCity = city.operator->();
-        if (pkCity->GetID() != parkCity->GetID())
-            aClosestCities.push_back(pkCity->GetComponentID());
+        if (city.operator->()->GetID() != parkCity->GetID())
+            aClosestCities.push_back(city.operator->()->GetComponentID());
     }
     eastl::sort(aClosestCities.begin(), aClosestCities.end(),
         [pkMap, parkPlot](const Player::ComponentID & kLeft, const Player::ComponentID & kRight) {
