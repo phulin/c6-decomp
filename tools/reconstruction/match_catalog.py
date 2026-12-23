@@ -60,6 +60,12 @@ def sources(root, tree):
         path = directory / (name + ".cpp")
         if "Factory_" in name:
             text = factory_context(root, text)
+        elif name.startswith("BlackboardVector_"):
+            # XP2 emits the priority-list subscripts in Factory.cpp, where
+            # CopyBehaviorTree reads const lists. Expose it to the explicit
+            # instantiations. In isolation Clang tail-calls Data() instead
+            # of returning after the call (0x26e2360 through 0x26e2d00).
+            text = '#include "GameCore/AI/BehaviorTree/Factory.cpp"\n' + text
         elif name.startswith("ArgumentProcessor_"):
             text = definition_context(root, text)
         elif name.startswith("MethodWrapper_"):
