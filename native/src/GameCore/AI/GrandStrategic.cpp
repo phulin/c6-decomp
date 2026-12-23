@@ -1,3 +1,9 @@
+#include "FAutoVariableAccess.inl"
+#include "FAutoVariableConstructor.inl"
+#include "FAutoVariableDestructor.inl"
+#include "FAutoArchiveClassContainer.inl"
+#include "Types/Vector.inl"
+#include "AutoVariable/Functions.hpp"
 #include "GameCore/Message/Functions.inl"
 #include "ASL/StdLib/Sort.inl"
 #include "Data/TypedVariantVectorMap.hpp"
@@ -10,6 +16,7 @@
 #include "GameCore/IndexSerializer/Functions.hpp"
 #include "GameCore/AI/Functions.hpp"
 #include "GameCore/Types/Functions.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/AI/GrandStrategic.inl"
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/AI/CityBuild.hpp"
@@ -40,9 +47,13 @@
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Game/Eras.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/Map/Area/Container.hpp"
+#include "GameCore/Map/Area/Instance.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
@@ -53,6 +64,7 @@
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/GreatPeoplePoints.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Religion.hpp"
 #include "GameCore/Player/Signals.hpp"
@@ -60,10 +72,15 @@
 #include "GameCore/Player/Operations/Request.hpp"
 #include "GameCore/Messages/PlayerOperation.hpp"
 #include "GameCore/Player/Stats.hpp"
+#include "GameCore/Player/Units.hpp"
 #include "GameCore/PlotCoord.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Interfaces/ILogFile1.hpp"
+#include "GameCore/Interfaces/ILoggingManager1.hpp"
 #include "GameEffects/Modifiers/DynamicModifier.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include "String/Basic.hpp"
 #include <algorithm>
 #include <functional>
 #include <utility>
@@ -72,10 +89,41 @@ namespace GameCore::AI {
 extern CitySettlementPreferences SETTLEMENT_MIN_VALUE_NEEDED;
 extern CitySettlementPreferences SETTLEMENT_ADDITIONAL_VALUE_PER_CITY;
 extern CitySettlementPreferences SETTLEMENT_DECAY_AMOUNT;
+extern CitySettlementPreferences SETTLEMENT_DECAY_TURNS;
+extern CitySettlementPreferences SETTLEMENT_CITY_MINIMUM_VALUE;
+extern CitySettlementPreferences SETTLEMENT_CITY_VALUE_MULTIPLIER;
 extern AiEvent AI_EVENT_RELIGIOUS_CITY_CONVERTED;
+extern AiEvent AI_EVENT_DESIRE_SETTLE;
+extern AiEvent AI_EVENT_MANAGE_GREAT_PERSON;
+}
+
+namespace GameCore {
+extern PseudoYieldTypes PSEUDOYIELD_GOLDENAGE_POINT;
+extern PseudoYieldTypes PSEUDOYIELD_UNIT_SETTLER;
 }
 
 namespace GameCore::AI {
+
+// Linux XP2 RVA 0x211fe30
+GrandStrategic::GrandStrategic()
+    : m_syncArchive(*this, AutoVariableString("AI::GrandStrategic"), AutoVariable::GetSyncManager()),
+      m_pPlayer(nullptr),
+      m_priority("m_priority", m_syncArchive, Control::ControlPriority{4}, false),
+      m_settleCities("m_settleCities", m_syncArchive),
+      m_cityPlanner("m_cityPlanner", m_syncArchive),
+      m_primaryRegions("m_primaryRegions", m_syncArchive),
+      m_expansionRegions("m_expansionRegions", m_syncArchive),
+      m_tertiaryRegions("m_tertiaryRegions", m_syncArchive),
+      m_doneIslandCheck("m_doneIslandCheck", m_syncArchive, false, false),
+      m_isOnIsland("m_isOnIsland", m_syncArchive, false, false),
+      m_commemorateEra("m_commemorateEra", m_syncArchive, false, false),
+      m_victoryManager("m_victoryManager", m_syncArchive),
+      m_yieldSensitivityBoost("m_yieldSensitivityBoost", m_syncArchive) {
+    auto* logging = Context::Globals::GetLogging();
+    logging->SetLogFileName(
+        GameCore::Utilities::MakeHash("PLAYER_SETTLEMENT_ANALYSIS_LOG_ID"), L"AI_SiteEval.csv", 0,
+        "Game Turn, Player, Region, Plot, Yield Inner, Yields Total, Terrains, My nearest, Enemy nearest, Coastal, River, Valid, New Resources, Num Resources Inner, Num Resources Total, Num Features");
+}
 
 // Linux XP2 RVA 0x21214c0
 void GrandStrategic::InitializePostLoad() {
@@ -243,6 +291,229 @@ bool GrandStrategic::BeginTurn(GameCore::AI::Control::ControlPriority priority) 
     m_victoryManager.edit().BeginTurn();
     for (auto& region : m_settleCities.edit()) region.Reset();
     return true;
+}
+
+// Linux XP2 RVA 0x21217a0
+void GrandStrategic::DoTurnActivate(GameCore::AI::Control::ControlPriority priority,
+                                    bool firstActivation) {
+    if (priority != m_priority.get() || !firstActivation) return;
+
+    if (m_settleCities.get().size() == 0) {
+        const auto* map = Context::Globals::GetMap();
+        const auto& regions = map->GetRegions();
+        m_settleCities.edit().reserve(regions.GetCount());
+        for (const auto& region : regions) {
+            if (!map->GetAreas().Get(region.GetArea()) || region.GetPlotCount() <= 0) continue;
+            m_settleCities.edit().push_back();
+            auto& settleRegion = m_settleCities.edit().back();
+            settleRegion.Initialize(
+                GameCore::PlayerTypes{m_pPlayer->GetID()}, region.GetID(),
+                [this](const GameCore::Map::Plot::Instance* plot,
+                       GameCore::AI::CitySettleSiteEvaluation& site,
+                       GameCore::AI::PlotEvaluation& scratch) {
+                    return m_cityPlanner.get().EvaluateSettleLocation(plot, site, scratch);
+                },
+                [](GameCore::AI::PlotEvaluation& scratch) { scratch.Initialize(); });
+        }
+
+        auto& globalAi = Context::Globals::GetGame()->GetGlobalAi();
+        for (auto& region : m_settleCities.edit()) globalAi.SubmitJob(region, "Settle City Evaluation");
+        globalAi.RunJobs();
+        globalAi.WaitForJobs();
+    }
+
+    m_cityPlanner.edit().SetBaseExpansionScore(
+        m_settlementValues[static_cast<long>(SETTLEMENT_MIN_VALUE_NEEDED)]);
+    m_cityPlanner.edit().DoTurnActivate(
+        m_settlementValues[static_cast<long>(SETTLEMENT_DECAY_TURNS)],
+        m_settlementValues[static_cast<long>(SETTLEMENT_DECAY_AMOUNT)]);
+    m_victoryManager.edit().DoTurnActivate();
+
+    GameCore::PlotCoord settleLocation;
+    const int settleScore = GetBestSettleLocation(settleLocation, GameCore::PlotCoord());
+    const GameCore::Definition::Era* const& playerEra = Definitions::GetEraDefinitions().At(
+        static_cast<unsigned>(m_pPlayer->GetEra()));
+    const FixedPoint eraMultiplier(
+        playerEra ? 1.0f + playerEra->GetChronologyIndex() * 0.5f : 1.0f);
+    FixedPoint baseScore(m_settlementValues[static_cast<long>(SETTLEMENT_CITY_MINIMUM_VALUE)]);
+    const int cityMultiplier = m_settlementValues[static_cast<long>(SETTLEMENT_CITY_VALUE_MULTIPLIER)];
+    FixedPoint basePriorityMod(0);
+
+    if (settleScore >= m_cityPlanner.get().GetExpansionScore() && !m_pPlayer->IsHuman()) {
+        GameModifierAnalysis treeTrigger;
+        GameCore::UnitTypes settler{-1};
+        for (const auto& unitDef : Definitions::GetUnitDefinitions()) {
+            if (!unitDef->IsFoundCity()) continue;
+            settler = GameCore::UnitTypes{static_cast<int>(unitDef->GetCollectionIndex())};
+            break;
+        }
+
+        const bool hasSettler = settler != GameCore::UnitTypes{-1};
+        if (hasSettler) {
+            const auto& cities = m_pPlayer->GetCities();
+            auto city = cities.begin();
+            const auto cityEnd = cities.end();
+            if (city != cityEnd) {
+                do {
+                    baseScore = std::max(baseScore, (*city).GetCityBuildAI().PresentValueOf(settler));
+                    ++city;
+                } while (city != cityEnd);
+            }
+        }
+
+        const FixedPoint eraScaledBaseScore = hasSettler
+            ? eraMultiplier * baseScore
+            : eraMultiplier * FixedPoint(std::max(baseScore.AsInt(), cityMultiplier * settleScore));
+        treeTrigger.Count = eraScaledBaseScore.AsInt();
+
+        const FixedPoint shiftPenalty = ValueManager::NormalizePseudoYields(
+            FixedPoint(Context::Globals::GetParameters()->THRESHOLD_SHIFT_PER_CITY()),
+            PSEUDOYIELD_GOLDENAGE_POINT, m_pPlayer, GameCore::PlayerTypes{-1});
+        treeTrigger.Count -= 50 * shiftPenalty.Abs().AsInt();
+        m_pPlayer->GetSignals().OnAiUnitEvent.Dispatch(AI_EVENT_DESIRE_SETTLE, &treeTrigger);
+
+        baseScore = eraMultiplier * std::max(baseScore, FixedPoint(1));
+        basePriorityMod = std::max(FixedPoint(1), FixedPoint(settleScore) / baseScore);
+    }
+
+    m_pseudoYieldAdjustments[static_cast<int>(PSEUDOYIELD_UNIT_SETTLER)] =
+        FixedPoint(cityMultiplier) * basePriorityMod;
+
+    if (!m_pPlayer->IsHuman()) {
+        for (const auto& unit : m_pPlayer->GetUnits()) {
+            if (!unit.GetGreatPerson().IsGreatPerson() || unit.GetAiController() != UINT32_MAX) continue;
+            GameModifierAnalysis treeTrigger;
+            treeTrigger.UnitList.push_back(unit.GetID());
+            if (unit.GetGreatPerson().HasPassiveEffect() &&
+                unit.GetGreatPerson().GetGreatPersonEra() != GameCore::EraTypes{-1} &&
+                unit.GetGreatPerson().GetGreatPersonEraChronologyIndex() + 1 >=
+                    static_cast<int>(m_pPlayer->GetEra()))
+                continue;
+            m_pPlayer->GetSignals().OnAiUnitEvent.Dispatch(AI_EVENT_MANAGE_GREAT_PERSON, &treeTrigger);
+        }
+    }
+
+    if (m_commemorateEra.get()) {
+        CommemorateEraChange();
+        m_commemorateEra = false;
+    }
+
+    m_yieldSensitivityBoost.edit().Reset(FixedPoint(0));
+    const auto& yields = Definitions::GetYieldDefinitions();
+    for (const auto& yield : yields) {
+        const auto yieldType = GameCore::YieldTypes{static_cast<int>(yield->GetCollectionIndex())};
+        const int yieldIndex = static_cast<int>(yieldType);
+        const FixedPoint& weight = m_yieldSensitivity[yieldIndex];
+        if (!(weight > FixedPoint(0))) continue;
+
+        int numKnownMajors = 0;
+        FixedPoint yieldTotal(0);
+        FixedPoint maxYield(0);
+        FixedPoint myYield = m_pPlayer->GetStats().GetYield(yieldType, true);
+        for (const auto* majorCiv : GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
+            if (majorCiv->GetID() != m_pPlayer->GetID() &&
+                !m_pPlayer->GetDiplomacy().HasMet(majorCiv->GetID()))
+                continue;
+            ++numKnownMajors;
+            const FixedPoint majorYield = majorCiv->GetStats().GetYield(yieldType, true);
+            yieldTotal += majorYield;
+            maxYield = std::max(maxYield, majorYield);
+        }
+
+        if (numKnownMajors <= 1) continue;
+        const FixedPoint yieldAverage = yieldTotal / FixedPoint(numKnownMajors);
+        FixedPoint stdDev(0);
+        for (const auto* majorCiv : GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
+            if (majorCiv->GetID() != m_pPlayer->GetID() &&
+                !m_pPlayer->GetDiplomacy().HasMet(majorCiv->GetID()))
+                continue;
+            const FixedPoint difference = majorCiv->GetStats().GetYield(yieldType, true) - yieldAverage;
+            stdDev += difference * difference;
+        }
+
+        stdDev = std::sqrt(stdDev.AsFloat() / (numKnownMajors - 1));
+        if (stdDev > FixedPoint(0) && myYield < maxYield) {
+            const FixedPoint gap = (maxYield - myYield) / stdDev;
+            m_yieldSensitivityBoost.edit()[yieldIndex] = m_yieldSensitivity[yieldIndex] * gap;
+        }
+    }
+
+    if (!m_doneIslandCheck.get() || m_isOnIsland.get()) {
+        for (const auto& city : m_pPlayer->GetCities().GetList()) {
+            const auto* area = city.GetPlot()->GetArea();
+            if (!(m_pPlayer->GetTargets().GetAreaPercentRevealed(area->GetID()) > 0.5f)) continue;
+            bool islandResult = true;
+            m_doneIslandCheck = std::move(islandResult);
+            const int numAreaPlots = area->GetPlotCount();
+            const int minimum = numAreaPlots *
+                Context::Globals::GetParameters()->AI_ISLAND_COAST_PERCENTAGE() / 100;
+            const int numAreaCoastPlots = area->GetCoastalPlotCount();
+            if (numAreaCoastPlots < minimum) {
+                islandResult = false;
+                m_isOnIsland = std::move(islandResult);
+                break;
+            }
+            islandResult = true;
+            m_isOnIsland = std::move(islandResult);
+        }
+    }
+
+    const auto& timeline = GameCore::Game::GreatPeople::Get();
+    const float MIN_GPP_BOOST = 0.1f;
+    for (const auto& gpClass : Definitions::GetGreatPersonClassDefinitions()) {
+        if (!gpClass->GetPseudoYieldReference()) continue;
+        const GameCore::PseudoYieldTypes pseudoYieldType{static_cast<int>(
+            gpClass->GetPseudoYieldReference()->GetCollectionIndex())};
+        const GameCore::GreatPersonClassTypes greatPersonClass{
+            static_cast<int>(gpClass->GetCollectionIndex())};
+        const int pseudoYieldIndex = static_cast<int>(pseudoYieldType);
+        m_pseudoYieldAdjustments[pseudoYieldIndex] = 0;
+
+        if (!timeline.IsClassAvailable(greatPersonClass) ||
+            (gpClass->GetMaxPlayerInstances().IsValid() &&
+             timeline.CountPeopleReceivedByPlayer(greatPersonClass,
+                                                  GameCore::PlayerTypes{m_pPlayer->GetID()}) >=
+                 gpClass->GetMaxPlayerInstances().Get())) {
+            m_pseudoYieldAdjustments[pseudoYieldIndex] =
+                FixedPoint(-1) - m_pseudoYieldPriorityBoost[pseudoYieldIndex];
+            continue;
+        }
+
+        if (!(m_pseudoYieldPriorityBoost[pseudoYieldIndex] > FixedPoint(0)) &&
+            !(m_victoryManager.get().PseudoYieldBonus(GameCore::PseudoYieldTypes{pseudoYieldIndex}) >
+              FixedPoint(0)))
+            continue;
+
+        const FixedPoint pointsEarnedThisTurn =
+            m_pPlayer->GetGreatPeoplePoints().GetPointsEarnedThisTurn(greatPersonClass);
+        int competitionNumber = GameCore::Player::Manager::GetInstance().GetAliveMajorsCount() / 3;
+        for (const auto& major : GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
+            const FixedPoint otherPoints = major->GetGreatPeoplePoints().GetPointsEarnedThisTurn(
+                greatPersonClass);
+            if (otherPoints > pointsEarnedThisTurn) --competitionNumber;
+        }
+        if (competitionNumber >= 0) {
+            const FixedPoint pseudoYieldPoints = m_pseudoYieldPriorityBoost[pseudoYieldIndex] +
+                m_victoryManager.get().PseudoYieldBonus(GameCore::PseudoYieldTypes{pseudoYieldIndex});
+            m_pseudoYieldAdjustments[pseudoYieldIndex] =
+                std::max(pseudoYieldPoints, FixedPoint(MIN_GPP_BOOST));
+        }
+    }
+
+    const auto logId = GameCore::Utilities::MakeHash("PLAYER_SETTLEMENT_ANALYSIS_LOG_ID");
+    if (!Context::Globals::GetLogging()->IsEnabled(logId)) return;
+    GameCore::Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(logId);
+    if (!log) return;
+
+    const int turn = Context::Globals::GetGame()->GetCurrentGameTurn();
+    String::Basic temp;
+    for (const auto& region : m_settleCities.get()) {
+        log->Message("%d, %d, REGION START %d", turn, m_pPlayer->GetID(), region.GetRegion());
+        for (const auto& site : region) {
+            log->Message(", , %d:%d, %3.2f", site.Location.x, site.Location.y,
+                         static_cast<double>(site.Score.AsFloat()));
+        }
+    }
 }
 
 // Linux XP2 RVA 0x29fbcc0
@@ -431,16 +702,19 @@ void GrandStrategic::OnCityConverted(GameCore::City::Instance* city, GameCore::R
     const auto* config = Context::Globals::GetConfiguration();
     if (config && config->IsWorldBuilderEditor()) return;
 
-    const auto& player = GameCore::Player::Manager::GetInstance().GetPlayer(city->GetOwner());
+    auto& playerManager = GameCore::Player::Manager::GetInstance();
+    const auto& player = playerManager.GetPlayer(city->GetOwner());
     if (!player.IsMajor()) return;
     const GameCore::ReligionTypes favoredReligion = m_pPlayer->GetReligiousAI().GetFavoredReligion();
     if (favoredReligion == GameCore::ReligionTypes{-1}) return;
-    if (from == to) return;
-    if (m_pPlayer->GetReligiousAI().GetFavoredReligion() != from) return;
+    const GameCore::ReligionTypes currentFavoredReligion =
+        m_pPlayer->GetReligiousAI().GetFavoredReligion();
+    if (from == to || currentFavoredReligion != from) return;
 
     GameModifierAnalysis treeTrigger;
     treeTrigger.CityId = city->GetComponentID();
-    m_pPlayer->GetSignals().OnAiUnitEvent.Dispatch(AI_EVENT_RELIGIOUS_CITY_CONVERTED, &treeTrigger);
+    auto* eventSignal = &m_pPlayer->GetSignals().OnAiUnitEvent;
+    eventSignal->Dispatch(AI_EVENT_RELIGIOUS_CITY_CONVERTED, &treeTrigger);
 }
 
 // Linux XP2 RVA 0x2123400
