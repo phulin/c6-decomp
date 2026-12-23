@@ -19,4 +19,9 @@ inline int GlobalParameters::FAVOR_COST_FOR_EMERGENCY() const {
     return m_FAVOR_COST_FOR_EMERGENCY;
 }
 
+// Linux XP2 RVA 0x263cf20
+inline int GlobalParameters::BARBARIAN_CLANS_UNIQUE_UNIT_CLAIM_INTERVAL_STANDARD() const {
+    return m_BARBARIAN_CLANS_UNIQUE_UNIT_CLAIM_INTERVAL_STANDARD;
+}
+
 } // namespace GameCore::Game

@@ -126,11 +126,6 @@ int32 Technology::GetCost() const {
     return m_Cost;
 }
 
-// Linux XP2 RVA 0x263d620
-bool Technology::IsCritical() const {
-    return m_Critical;
-}
-
 // Linux XP2 RVA 0x2270b50
 void Technology::SetIsCritical(bool critical) {
     m_Critical = critical;

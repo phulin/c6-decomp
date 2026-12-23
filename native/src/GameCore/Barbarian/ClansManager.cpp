@@ -1,3 +1,4 @@
+#include "GameCore/Context/Parameters.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "FixedPointT.inl"
 #include "FAutoVariableAccess.inl"
@@ -31,7 +32,7 @@
 #include "GameCore/Definition/CivilizationTrait.hpp"
 #include "GameCore/Definition/Difficulty.hpp"
 #include "GameCore/Definition/Trait.hpp"
-#include "GameCore/Definition/Technology.hpp"
+#include "GameCore/Definition/Technology.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Formation/Instance.hpp"
 #include "GameCore/Game/Instance.hpp"
@@ -65,7 +66,7 @@
 #include "GameCore/Configuration/Player/Instance.hpp"
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Game/Functions.hpp"
-#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Game/GlobalParameters.inl"
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/Treasury.hpp"
@@ -87,7 +88,7 @@
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/BarbarianTribe_MapConditionSet.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
-#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/Manager.inl"
 #include "GameCore/Player/InitializationParameters.hpp"
 #include "GameCore/Player/ComponentID.hpp"
@@ -308,9 +309,9 @@ void GameCore::Barbarian::ClansManager::DoTurnActivate(bool bFirstActivation) {
     if (!IsActive() || !bFirstActivation) return;
     GameCore::Utilities::WeightedVector<int, 1> aWeightedConversionCandidates;
     for (auto& kTribe : m_pBarbarianManager->EditTribes()) {
-        if (!CanTribeConvertToMinorCivNow(&kTribe)) continue;
-        if (kTribe.GetConversionPercent() < 100) continue;
-        aWeightedConversionCandidates.push_back(kTribe.GetTribeIndex(), kTribe.GetConversionPoints());
+        if (CanTribeConvertToMinorCivNow(&kTribe) && kTribe.GetConversionPercent() >= 100) {
+            aWeightedConversionCandidates.push_back(kTribe.GetTribeIndex(), kTribe.GetConversionPoints());
+        }
     }
     if (aWeightedConversionCandidates.size() > 0) {
         GameCore::Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
@@ -329,8 +330,12 @@ void GameCore::Barbarian::ClansManager::DoTurnActivate(bool bFirstActivation) {
     ++m_iUniqueUnitClaimCounter;
     if (m_iUniqueUnitClaimCounter >= iTurnInterval) {
         const int iTribeIndex = SelectNextTribeToClaimUniqueUnit();
-        if (iTribeIndex >= 0 && AttemptTribeClaimUniqueUnit(m_pBarbarianManager->GetTribe(iTribeIndex)))
-            m_iUniqueUnitClaimCounter = 0;
+        if (iTribeIndex >= 0) {
+            auto* pkTribe = m_pBarbarianManager->GetTribe(iTribeIndex);
+            if (AttemptTribeClaimUniqueUnit(pkTribe)) {
+                m_iUniqueUnitClaimCounter = 0;
+            }
+        }
     }
     LogStats();
 }
@@ -1372,13 +1377,16 @@ GameCore::UnitTypes GameCore::Barbarian::ClansManager::SelectBestTribeHireUnit(
 GameCore::TechTypes GameCore::Barbarian::ClansManager::GetBestTechStealForTribe(
     GameCore::Barbarian::Instance * pkTribe) const {
     GameCore::Utilities::WeightedVector<int, 1> aWeightedTechs;
-    const auto& kBarbarianTechs = m_pBarbarianManager->GetPlayer()->GetTechs();
+    const auto* const pkBarbarianPlayer = m_pBarbarianManager->GetPlayer();
+    const auto& kBarbarianTechs = pkBarbarianPlayer->GetTechs();
     const auto& kPlayerManager = GameCore::Player::Manager::Get();
     const auto& kGameTechs = GameCore::Game::Techs::Get();
     for (const auto eTech : kGameTechs) {
         const auto* pkTechInfo = GameCore::Definitions::GetTechnologyDefinitions().Find(
             static_cast<uint>(eTech));
-        if (!pkTechInfo || pkTechInfo->IsRepeatable() || kBarbarianTechs.HasTech(eTech)) continue;
+        if (!pkTechInfo) continue;
+        if (pkTechInfo->IsRepeatable()) continue;
+        if (kBarbarianTechs.HasTech(eTech)) continue;
         int iNumMajorsWithTechOrBoost = 0;
         for (auto* pkMajorPlayer : kPlayerManager.GetAliveMajors()) {
             if (pkMajorPlayer->GetTechs().HasTech(eTech) ||
