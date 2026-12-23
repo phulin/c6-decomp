@@ -473,7 +473,8 @@ bool Techs::HasTechFor(GameCore::UnitTypes unit) const {
     if (!pkUnit) return false;
     if (!pkUnit->GetPrereqTech()) return true;
     const uint uiPrereqHash = GameCore::Utilities::MakeHash(pkUnit->GetPrereqTech());
-    const auto it = std::find_if(techs.begin(), techs.end(), [&uiPrereqHash](const auto* pkTech) {
+    // Linux XP2 RVA 0x2b8dc70
+    const auto it = std::find_if(techs.begin(), techs.end(), [&uiPrereqHash](const Definition::Technology* const& pkTech) {
         return pkTech->GetTypeHash() == uiPrereqHash;
     });
     if (it == techs.end()) return false;
@@ -487,7 +488,8 @@ bool Techs::HasTechFor(GameCore::BuildingTypes building) const {
     if (!pkBuilding) return false;
     if (!pkBuilding->GetPrereqTech()) return true;
     const uint uiPrereqHash = GameCore::Utilities::MakeHash(pkBuilding->GetPrereqTech());
-    const auto it = std::find_if(techs.begin(), techs.end(), [&uiPrereqHash](const auto* pkTech) {
+    // Linux XP2 RVA 0x2b8dc90
+    const auto it = std::find_if(techs.begin(), techs.end(), [&uiPrereqHash](const Definition::Technology* const& pkTech) {
         return pkTech->GetTypeHash() == uiPrereqHash;
     });
     if (it == techs.end()) return false;
@@ -501,7 +503,8 @@ bool Techs::HasTechFor(GameCore::ImprovementTypes improvement) const {
     if (!pkImprovement) return false;
     if (!pkImprovement->GetPrereqTech()) return true;
     const uint uiPrereqHash = GameCore::Utilities::MakeHash(pkImprovement->GetPrereqTech());
-    const auto it = std::find_if(techs.begin(), techs.end(), [&uiPrereqHash](const auto* pkTech) {
+    // Linux XP2 RVA 0x2b8dcb0
+    const auto it = std::find_if(techs.begin(), techs.end(), [&uiPrereqHash](const Definition::Technology* const& pkTech) {
         return pkTech->GetTypeHash() == uiPrereqHash;
     });
     if (it == techs.end()) return false;
@@ -515,7 +518,8 @@ bool Techs::HasTechFor(GameCore::DistrictTypes district) const {
     if (!pkDistrict) return false;
     if (!pkDistrict->GetPrereqTech()) return true;
     const uint uiPrereqHash = GameCore::Utilities::MakeHash(pkDistrict->GetPrereqTech());
-    const auto it = std::find_if(techs.begin(), techs.end(), [&uiPrereqHash](const auto* pkTech) {
+    // Linux XP2 RVA 0x2b8dcd0
+    const auto it = std::find_if(techs.begin(), techs.end(), [&uiPrereqHash](const Definition::Technology* const& pkTech) {
         return pkTech->GetTypeHash() == uiPrereqHash;
     });
     if (it == techs.end()) return false;
