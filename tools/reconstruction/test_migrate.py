@@ -165,8 +165,7 @@ class MigrationTest(unittest.TestCase):
             helper = dict(name=f"Serialization::ReadIndexHashArray<{args}>", decl=decl, rvas=[1])
             file = root / "free-functions.jsonl"
             rows = [helper, helper, dict(helper, rvas=[], decl="unaddressed"),
-                    dict(helper, name="Serialization::ReadVersioned<int, int>"),
-                    dict(helper, name="Serialization::ReadIndexHashArray<GameCore::AI::UnitInfo, Rows>")]
+                    dict(helper, name="Serialization::ReadVersioned<int, int>")]
             file.write_text("".join(json.dumps(row) + "\n" for row in rows))
             (name, source), = stream_helpers(root, {value: "Owner.hpp"})
             self.assertEqual(name, "StreamHelpers_0")
@@ -177,6 +176,31 @@ class MigrationTest(unittest.TestCase):
             file.write_text(json.dumps(dict(helper, decl="bool ReadIndexHashArray<int>(); void Other();")))
             with self.assertRaises(ValueError):
                 list(stream_helpers(root, {}))
+
+    def test_npc_slots_and_index_hash_arrays_use_separate_batches(self):
+        with TemporaryDirectory() as work:
+            root = Path(work)
+            owner = "GameCore::AI::UnitInfo"
+            (root / "include").mkdir()
+            (root / "include/UnitInfo.hpp").touch()
+            homes = {owner: "UnitInfo.hpp"}
+            slot = f"Slot<{owner}, void>"
+            reader = f"ReadIndexHashArray<{owner}, Rows>"
+            rows = [
+                dict(name="GameCore::Message::" + slot, rvas=[1],
+                     decl=f"std::__1::function<void ()> {slot}({owner} *, void ({owner}::*)());"),
+                dict(name="Serialization::" + reader, rvas=[2],
+                     decl=f"bool {reader}(Serialization::IStream & stream, {owner} * values, const Rows & rows);"),
+                dict(name=f"Serialization::ReadVersioned<{owner}>", rvas=[3], decl="unrelated"),
+            ]
+            (root / "free-functions.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+            (name, source), = signal_slots(root, homes)
+            self.assertEqual(name, "AIMessageSlot_0")
+            self.assertIn(slot, source)
+            (name, source), = stream_helpers(root, homes)
+            self.assertEqual(name, "AIStreamHelpers_0")
+            self.assertIn('#include "UnitInfo.hpp"', source)
+            self.assertIn(reader, source)
 
     def test_stream_helpers_select_only_direct_index_list_operands(self):
         with TemporaryDirectory() as work:

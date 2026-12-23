@@ -180,16 +180,24 @@ def spelling(name):
 def signal_slots(tree, homes, batch_size=32):
     """Emit the original message adapters, including both receiver overloads."""
     declarations = set()
+    ai_declarations = set()
     with (tree / "free-functions.jsonl").open() as stream:
         for row in map(json.loads, stream):
             if not row["name"].startswith("GameCore::Message::Slot<") or not row.get("rvas"):
                 continue
-            if row["name"].startswith("GameCore::Message::Slot<GameCore::AI::"):
-                continue
             decl = spelling(row["decl"])
             if not re.fullmatch(r"std::function<[-\w:,()&*<> ]+> Slot<[-\w:,()&*<> ]+>\([-\w:,()&*<> ]+\);", decl):
                 raise ValueError(f"unexpected message slot declaration {decl}")
-            declarations.add(decl)
+            if row["name"].startswith("GameCore::Message::Slot<GameCore::AI::"):
+                ai_declarations.add(decl)
+            else:
+                declarations.add(decl)
+    # Keep existing batch membership stable when adding the NPC adapters.
+    yield from slot_batches(tree, homes, declarations, batch_size, "MessageSlot")
+    yield from slot_batches(tree, homes, ai_declarations, batch_size, "AIMessageSlot")
+
+
+def slot_batches(tree, homes, declarations, batch_size, prefix):
     ordered = sorted(declarations)
     for start in range(0, len(ordered), batch_size):
         batch = ordered[start:start + batch_size]
@@ -205,7 +213,7 @@ def signal_slots(tree, homes, batch_size=32):
         lines += ['#include "GameCore/Message/Functions.inl"', "", "namespace GameCore::Message {"]
         lines.extend("template " + decl for decl in batch)
         lines.append("} // namespace GameCore::Message")
-        yield f"MessageSlot_{start // batch_size}", "\n".join(lines) + "\n"
+        yield f"{prefix}_{start // batch_size}", "\n".join(lines) + "\n"
 
 
 def type_conversions(tree, batch_size=32):
@@ -243,6 +251,7 @@ STREAM_HELPERS = {
 def stream_helpers(tree, homes, batch_size=32):
     """Instantiate the collection and array helpers recorded in Serialization_Helpers.h."""
     declarations = set()
+    ai_arrays = set()
     # Recover the concrete vector streams from their original DWARF signatures.
     # Instantiate only recovered addresses. The pair operators and writer
     # functors are emitted by those vector streams.
@@ -264,7 +273,12 @@ def stream_helpers(tree, homes, batch_size=32):
             containers.add(f"void {name}::reset();")
     with (tree / "free-functions.jsonl").open() as stream:
         for row in map(json.loads, stream):
-            if not row.get("rvas") or "GameCore::AI::" in row["name"]:
+            if not row.get("rvas"):
+                continue
+            ai = "GameCore::AI::" in row["name"]
+            if ai and not row["name"].startswith(("Serialization::ReadIndexHashArray<",
+                                                  "Serialization::ReadIndexHashArrayVersioned<",
+                                                  "Serialization::WriteIndexHashArray<")):
                 continue
             # Clang 6 emits defaulted IndexList copies through their callers.
             # Instantiate the observed callers to preserve implicit deletion
@@ -310,7 +324,11 @@ def stream_helpers(tree, homes, batch_size=32):
                 continue
             if not re.fullmatch(prefix + r"<[\w:,<> &]+>\([\w:,<> &*]+\);", decl):
                 raise ValueError(f"unexpected serialization helper declaration {decl}")
-            declarations.add(decl)
+            if ai:
+                ai_arrays.add(decl)
+            else:
+                declarations.add(decl)
+    yield from stream_batches(tree, homes, ai_arrays, batch_size, "AIStreamHelpers", "Array")
     yield from stream_batches(tree, homes, declarations, batch_size, "StreamHelpers", "Array")
     yield from stream_batches(tree, homes, vectors, batch_size, "SequenceStreams", "Sequence")
     yield from stream_batches(tree, homes, versioned, batch_size, "IndexListStreams", "FieldStreams")
