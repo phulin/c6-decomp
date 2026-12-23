@@ -1066,8 +1066,8 @@ void Influence::OnWarDeclared(GameCore::Player::Instance * offender,
                               GameCore::Player::Instance * defender, GameCore::WarTypes) {
     if (offender->IsFreeCities()) return;
     if (defender->IsFreeCities()) return;
-    if (!defender) return;
     if (!offender) return;
+    if (!defender) return;
     if (offender->GetID() == GetPlayer().GetID()) return;
     if (defender->GetID() == GetPlayer().GetID()) return;
     const WarTypes followWar = static_cast<WarTypes>(0x5064ce64u);
@@ -1082,8 +1082,8 @@ void Influence::OnPeaceDeclared(GameCore::Player::Instance * offender,
                                 GameCore::Player::Instance * defender) {
     if (offender->IsFreeCities()) return;
     if (defender->IsFreeCities()) return;
-    if (!defender) return;
     if (!offender) return;
+    if (!defender) return;
     if (offender->GetID() == GetPlayer().GetID()) return;
     if (defender->GetID() == GetPlayer().GetID()) return;
     if (offender->GetID() == GetSuzerain()) EditPlayer().EditDiplomacy().MakePeaceWith(defender->GetID(), false);
@@ -1131,11 +1131,8 @@ void Influence::GrantPlayerSuzerainship(PlayerTypes fromPlayer) {
     sender->EditDiplomacy().MakePeaceWith(GetPlayer().GetID(), true);
     const int minimumTokensRequired = Context::Globals::GetParameters()->INFLUENCE_TOKENS_MINIMUM_FOR_SUZERAIN();
     const int mostTokensReceived = GetMostTokensReceived();
-    int tokensRequired;
-    if (mostTokensReceived >= minimumTokensRequired)
-        tokensRequired = mostTokensReceived + 1;
-    else
-        tokensRequired = minimumTokensRequired;
+    const int tokensRequired = minimumTokensRequired > mostTokensReceived
+        ? minimumTokensRequired : mostTokensReceived + 1;
     if (!CanReceiveInfluence() ||
         !Context::Globals::GetPlayer(fromPlayer).GetInfluence().CanGiveTokensToAnyPlayer()) return;
     SetTokensReceived(fromPlayer, tokensRequired);
