@@ -33,6 +33,11 @@ Instance& GreatWork::operator=(const Instance& rhs) {
 }
 
 // Linux XP2 RVA 0x2c716f0
-bool GreatWork::IsEquivalent(const Instance& kItem) const { return Instance::IsEquivalent(kItem) && GetGreatWorkIndex() == static_cast<const GreatWork&>(kItem).GetGreatWorkIndex(); }
+bool GreatWork::IsEquivalent(const Instance& kItem) const {
+    if (Instance::IsEquivalent(kItem)) {
+        if (GetGreatWorkIndex() == static_cast<const GreatWork&>(kItem).GetGreatWorkIndex()) return true;
+    }
+    return false;
+}
 
 } // namespace GameCore::Diplomacy::Deal::Item

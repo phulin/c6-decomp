@@ -34,8 +34,11 @@ bool Resources::IsEquivalent(const Instance& kItem) const {
 
 // Linux XP2 RVA 0x2c73860
 bool Resources::IsMutuallyExclusiveWith(const Instance& kItem) const {
-    return GetType() == kItem.GetType() && m_uiSubType == kItem.GetSubType() &&
-           m_eFromPlayer == kItem.GetFromPlayer() && m_eToPlayer == kItem.GetToPlayer();
+    if (GetType() == kItem.GetType() && m_uiSubType == kItem.GetSubType() &&
+        m_eFromPlayer == kItem.GetFromPlayer()) {
+        if (m_eToPlayer == kItem.GetToPlayer()) return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2c73220

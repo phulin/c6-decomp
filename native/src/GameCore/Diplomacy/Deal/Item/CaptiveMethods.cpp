@@ -22,7 +22,12 @@ Captive::Captive() { SetCapturedSpyIndex(-1); }
 int Captive::GetCapturedSpyIndex() const { return static_cast<int>(GetValueType()); }
 
 // Linux XP2 RVA 0x2c6df90
-bool Captive::IsEquivalent(const Instance& kItem) const { return Instance::IsEquivalent(kItem) && GetCapturedSpyIndex() == static_cast<const Captive&>(kItem).GetCapturedSpyIndex(); }
+bool Captive::IsEquivalent(const Instance& kItem) const {
+    if (Instance::IsEquivalent(kItem)) {
+        if (GetCapturedSpyIndex() == static_cast<const Captive&>(kItem).GetCapturedSpyIndex()) return true;
+    }
+    return false;
+}
 
 // Linux XP2 RVA 0x2c6df50
 Instance& Captive::operator=(const Instance& rhs) {
