@@ -79,60 +79,61 @@ bool RansomClan::CanStart(bool bIsExclusionTest, ResultsType * pkResults) const 
 
 // Linux XP2 RVA 0x26a6590
 void RansomClan::Start() {
-    const int iPlot = m_kParameters.GetVariant(0xd893a64u);
-    const auto & kPlot = *Context::Globals::GetMap()->GetPlot(iPlot);
-    const PlotCoord kLocation = kPlot.GetLocation();
-    auto & kManager = Barbarian::Manager::Edit();
-    auto * pkTribe = kManager.GetTribeByCampLocation(kLocation);
+    int iPlotIndex = m_kParameters.GetVariant(0xd893a64u);
+    const Map::Instance * pkMap = Context::Globals::GetMap();
+    const Map::Plot::Instance * const pkPlot = pkMap->GetPlot(iPlotIndex);
+    const PlotCoord kLocation = pkPlot->GetLocation();
+    auto & kBarbarianManager = Barbarian::Manager::Edit();
+    auto * pkTribe = kBarbarianManager.GetTribeByCampLocation(kLocation);
     if (!pkTribe) return;
 
     auto & kPlayer = Context::Globals::EditPlayer(m_ePlayer);
-    auto * pkCity = kPlayer.GetCities().FindClosest(&kPlot, true, m_ePlayer);
+    auto * pkCity = kPlayer.GetCities().FindClosest(pkPlot, true, m_ePlayer);
     if (!pkCity) return;
 
-    auto * pkTargetUnit = pkTribe->FindFirstRansomUnit(m_ePlayer);
-    if (!pkTargetUnit) return;
-    auto & kTargetUnit = *pkTargetUnit;
+    auto * pkRansomUnit = pkTribe->FindFirstRansomUnit(m_ePlayer);
+    if (!pkRansomUnit) return;
 
-    const UnitTypes eUnitType = kTargetUnit.GetType();
-    static_cast<void>(Player::ComponentID(kTargetUnit.GetComponentID()));
-    static_cast<void>(kTargetUnit.GetOwner());
+    const UnitTypes eRansomUnit = pkRansomUnit->GetType();
+    static_cast<void>(Player::ComponentID(pkRansomUnit->GetComponentID()));
+    static_cast<void>(pkRansomUnit->GetOwner());
 
-    const int iCost = kManager.GetClansManager().GetRansomClanGoldCost(
-        pkTribe->GetTribeIndex(), m_ePlayer, &kTargetUnit);
-    kPlayer.EditTreasury().ChangeGoldBalance(FixedPointT<8>(-iCost));
+    const int iGoldCost = kBarbarianManager.GetClansManager().GetRansomClanGoldCost(
+        pkTribe->GetTribeIndex(), m_ePlayer, pkRansomUnit);
+    kPlayer.EditTreasury().ChangeGoldBalance(FixedPointT<8>(-iGoldCost));
 
-    auto * pkUnit = Unit::Manager::Edit().InitUnit(&kPlayer, eUnitType, pkCity->GetLocation());
-    if (!pkUnit) return;
+    auto * pkRecoveredUnit = Unit::Manager::Edit().InitUnit(
+        &kPlayer, eRansomUnit, pkCity->GetLocation());
+    if (!pkRecoveredUnit) return;
 
-    pkUnit->SetOriginalOwner(kPlayer.GetID());
-    pkUnit->FinishMoves();
-    pkUnit->SetProcessedTurn(true);
+    pkRecoveredUnit->SetOriginalOwner(kPlayer.GetID());
+    pkRecoveredUnit->FinishMoves();
+    pkRecoveredUnit->SetProcessedTurn(true);
 
     {
-        AI::GameModifierAnalysis kAnalysis;
-        kAnalysis.UnitList.push_back(pkUnit->GetID());
-        if (pkUnit->GetAiController() == -1) kAnalysis.UnitList.push_back(pkUnit->GetID());
+        AI::GameModifierAnalysis treeTrigger;
+        treeTrigger.UnitList.push_back(pkRecoveredUnit->GetID());
+        if (pkRecoveredUnit->GetAiController() == -1)
+            treeTrigger.UnitList.push_back(pkRecoveredUnit->GetID());
 
-        Game::Signals & kSignals = Context::Globals::GetGame()->GetSignals();
-        kSignals.OnUnitInitialized.Dispatch(pkUnit, nullptr);
-        kPlayer.GetSignals().OnAiUnitEvent.Dispatch(AI::AI_EVENT_UNIT_CAPTURED, &kAnalysis);
+        Context::Globals::GetGame()->GetSignals().OnUnitInitialized.Dispatch(pkRecoveredUnit, nullptr);
+        kPlayer.GetSignals().OnAiUnitEvent.Dispatch(AI::AI_EVENT_UNIT_CAPTURED, &treeTrigger);
     }
 
-    Unit::Manager::Edit().Kill(&kTargetUnit, false, static_cast<PlayerTypes>(-1));
+    Unit::Manager::Edit().Kill(pkRansomUnit, false, static_cast<PlayerTypes>(-1));
 
-    const int iConversionPointChange = kManager.GetClansManager().GetOperationConversionPointChange(
+    const int iConversionPointsChange = kBarbarianManager.GetClansManager().GetOperationConversionPointChange(
         *pkTribe, m_eOperationType);
-    if (iConversionPointChange) pkTribe->ChangeConversionPoints(iConversionPointChange);
+    if (iConversionPointsChange) pkTribe->ChangeConversionPoints(iConversionPointsChange);
 
     ++pkTribe->EditStats(m_ePlayer).m_iRansomCount;
-    pkTribe->EditStats(m_ePlayer).m_iLastTurnRansomed =
-        Context::Globals::GetGame()->GetCurrentGameTurn();
+    int iCurrentTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+    pkTribe->EditStats(m_ePlayer).m_iLastTurnRansomed = iCurrentTurn;
 
     Context::Globals::GetGame()->GetSignals().OnBarbarianTribeUnitRansomed.Dispatch(
-        pkTribe, pkUnit, m_ePlayer);
+        pkTribe, pkRecoveredUnit, m_ePlayer);
     Reporting::Event::Send(Reporting::Event::Type(0xa172bfau), kLocation,
-        pkTribe->GetTribeIndex(), static_cast<int>(m_ePlayer), static_cast<int>(eUnitType));
+        pkTribe->GetTribeIndex(), static_cast<int>(m_ePlayer), static_cast<int>(eRansomUnit));
 }
 
 // Linux XP2 RVA 0x26a6900
