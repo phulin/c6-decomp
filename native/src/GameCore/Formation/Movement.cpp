@@ -1214,28 +1214,36 @@ template<class Planning>
 int Movement::BreadthFirstPlanningPathNodeAdd(
     GameCore::Pathfinder::WorkingNode * parent, GameCore::Pathfinder::WorkingNode * node,
     int event, const void * pointer, GameCore::Pathfinder::Instance * baseFinder) {
+    GameCore::Context::Globals::GetMap();
     auto * finder = static_cast<MovementPathFinder *>(baseFinder);
     auto * output = static_cast<Planning *>(finder->GetScratchPointer1());
-    if (output && (event == 5 || (!parent && event == 3))) {
-        const PlotCoord location(node->m_iX, node->m_iY);
-        const PlotCoord parentLocation = node->m_pParent
-            ? PlotCoord(node->m_pParent->m_iX, node->m_pParent->m_iY) : location;
+    const PlotCoord location(node->m_iX, node->m_iY);
+    const PlotCoord parentLocation = node->m_pParent
+        ? PlotCoord(node->m_pParent->m_iX, node->m_pParent->m_iY) : location;
+    if ((event == 5 || (!parent && event == 3)) && output) {
         const auto & cacheData = node->m_kCostCacheData;
         bool allowed = !cacheData.bPlotVisibleToTeam ||
             (cacheData.bCanEnterTerrain && !cacheData.bIsMountain && !cacheData.bIsCanyon);
         if (allowed && cacheData.bPlotVisibleToTeam && cacheData.GetNumFriendlyUnitsOfType()) {
-            const auto & occupants = m_pkParent->GetUnits().GetUnits(
-                location, static_cast<UnitPathCacheData *>(finder->GetScratchBuffer())->m_uiLayerID);
-            allowed = occupants.empty() || occupants.front().GetOwner() ==
-                static_cast<const Formation::Instance *>(pointer)->GetOwner();
+            auto * pathCache = static_cast<UnitPathCacheData *>(finder->GetScratchBuffer());
+            const auto & unitContainer = m_pkParent->GetUnits();
+            const auto & occupants = unitContainer.GetUnits(
+                PlotCoord(node->m_iX, node->m_iY),
+                pathCache->m_uiLayerID);
+            if (occupants.size()) {
+                const auto owner = static_cast<const Formation::Instance *>(pointer)->GetOwner();
+                allowed = occupants[0].GetOwner() == owner;
+            } else {
+                allowed = true;
+            }
         }
         if (allowed) {
-            PlotCoord outputLocation;
-            std::function<bool(const Map::Plot::Instance *, const Unit::Instance *, const Definition::Unit *)> territoryCheck;
             if (Unit::Placement::IsValidLocation(
                     static_cast<const Formation::Instance *>(pointer), location,
                     MoveOptionsToPlacementValidateOptions(static_cast<uint>(finder->GetInfo())),
-                    &outputLocation, 0x7fffffff, territoryCheck)) {
+                    nullptr, 0x7fffffff,
+                    std::function<bool(const Map::Plot::Instance *, const Unit::Instance *,
+                                       const Definition::Unit *)>{})) {
                 output->AddReachablePosition(location, parentLocation, node->m_iData2,
                                              node->m_xData1, false);
             }
@@ -1250,18 +1258,19 @@ int Movement::BreadthFirstPlanningChildNodeAdd(
     int event, const void * pointer, GameCore::Pathfinder::Instance * baseFinder) {
     auto * finder = static_cast<MovementPathFinder *>(baseFinder);
     auto * output = static_cast<Planning *>(finder->GetScratchPointer1());
-    if (!output || !output->GetsCombatInfo()) return PathAdd(parent, node, event, pointer, finder);
-    CalculateMovementPoints(parent, node, pointer, finder);
-    auto * cache = static_cast<UnitPathCacheData *>(finder->GetScratchBuffer());
     const PlotCoord location(node->m_iX, node->m_iY);
     const PlotCoord parentLocation = parent
         ? PlotCoord(parent->m_iX, parent->m_iY) : location;
+    if (!output || !output->GetsCombatInfo()) return PathAdd(parent, node, event, pointer, finder);
+    CalculateMovementPoints(parent, node, pointer, finder);
+    auto * cache = static_cast<UnitPathCacheData *>(finder->GetScratchBuffer());
     output->AddReachablePosition(location, parentLocation, cache->GetLastMovementTurns(),
                                  cache->GetLastMovementRemaining(), true);
     if (event != 5) {
-        node->m_xData1 = cache->GetLastMovementRemaining();
-        node->m_iData2 = cache->GetLastMovementTurns();
-        node->m_xExitCost = cache->GetLastMovementExitCost();
+        auto * updatedCache = static_cast<UnitPathCacheData *>(finder->GetScratchBuffer());
+        node->m_xData1 = updatedCache->GetLastMovementRemaining();
+        node->m_iData2 = updatedCache->GetLastMovementTurns();
+        node->m_xExitCost = updatedCache->GetLastMovementExitCost();
     }
     return 1;
 }

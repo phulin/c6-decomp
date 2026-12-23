@@ -448,17 +448,17 @@ bool Instance::GetReBaseLocations(const GameCore::Unit::Instance* unit,
     auto visit = [unit, &target_plots, map, range, &current_location, &player, &pairing, &visibility](
             const GameCore::Map::Plot::Instance* plot) {
         if (!visibility.IsVisible(plot->GetLocation())) return;
-        if (map->GetPlotDistance(plot->GetLocation(), current_location) > range) return;
-        const auto improvement_type = plot->GetImprovementType();
-        if (improvement_type == GameCore::ImprovementTypes(-1)) return;
+        if (map->GetPlotDistance(current_location, plot->GetLocation()) > range) return;
+        if (plot->GetImprovementType() == GameCore::ImprovementTypes(-1)) return;
         if (plot->GetImprovementOwner() != unit->GetOwner() || plot->IsImprovementPillaged()) return;
-        if (player.GetImprovements().IsOccupiedByEnemy(static_cast<int>(improvement_type))) return;
+        if (player.GetImprovements().IsOccupiedByEnemy(static_cast<int>(plot->GetImprovementType()))) return;
         const auto* definition = GameCore::Definitions::GetImprovementDefinitions().At(
-            static_cast<uint32_t>(improvement_type));
-        if (!definition || definition->GetAirSlots() <= 0) return;
+            static_cast<uint32_t>(plot->GetImprovementType()));
+        const auto air_slots = definition->GetAirSlots();
+        if (air_slots <= 0) return;
         const auto id = plot->GetImprovementID();
-        const auto unit_id = unit->GetComponentID();
-        if (!(pairing.GetParent(unit_id) == id) && definition->GetAirSlots() <= pairing.GetNumChildren(id)) return;
+        if (!(id == pairing.GetParent(unit->GetComponentID())) &&
+            air_slots <= pairing.GetNumChildren(id)) return;
         if (plot->GetLocation() == unit->GetLocation() &&
             unit->GetActivityType() != GameCore::UnitActivityTypes(0x5ff1bbdf)) return;
         target_plots.push_back(plot->GetIndex());
