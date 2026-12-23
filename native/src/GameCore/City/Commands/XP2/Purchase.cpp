@@ -236,8 +236,7 @@ void Purchase::Start(GameCore::City::Instance* pkCity,
     auto& kQueue = pkCity->EditBuildQueue();
     const auto* pkMap = Context::Globals::GetMap();
 
-    switch (pkParameters->eDirective) {
-    case 0: {
+    if (pkParameters->eDirective == 0) {
         GameCore::UnitTypes eUnit = pkParameters->eUnitType;
         GameCore::MilitaryFormationTypes eFormation = pkParameters->eMilitaryFormationType;
         const GameCore::Definition::UnitReference pUnitInfo =
@@ -254,47 +253,18 @@ void Purchase::Start(GameCore::City::Instance* pkCity,
                     static_cast<ResourceTypes>(strategicResource->GetCollectionIndex()), iChange,
                     ResourceUsageType::RESOURCE_USAGE_UNIT);
             }
+            const int iChange = pkCity->GetPopulationUnitCreated(eUnit);
+            if (pkCity->GetPopulation() + iChange >= 2)
+                pkCity->ChangePopulation(iChange);
         }
-        const auto populationDelta = pkCity->GetPopulationUnitCreated(eUnit);
-        if (pkCity->GetPopulation() + populationDelta >= 2)
-            pkCity->ChangePopulation(populationDelta);
-        break;
-    }
-    case 2: {
-        if (pkParameters->eYieldType != static_cast<YieldTypes>(5)) break;
-        GameCore::DistrictTypes eDistrict = pkParameters->eDistrictType;
-        GameCore::PlotCoord location = pkParameters->AsLocation();
-        auto& religion = player.EditReligion();
-        if (!location.IsValid() && kQueue.HasBeenPlaced(eDistrict)) {
-            int iConstructionPlotIndex = kQueue.GetZoningPlot(eDistrict);
-            const GameCore::Map::Plot::Instance* pkConstructionPlot = pkMap->GetPlot(iConstructionPlotIndex);
-            if (pkConstructionPlot) location = pkConstructionPlot->GetLocation();
-        }
-        if (!location.IsValid()) break;
-        const GameCore::Definition::DistrictReference pDistrictInfo =
-            Definitions::GetDistrictDefinitions().At(static_cast<uint>(eDistrict));
-        if (!pDistrictInfo) break;
-        GameCore::Player::Instance& kPlayer = Context::Globals::GetPlayer(pkCity->GetOwner());
-        GameCore::Map::Plot::Instance* pkDistrictPlot = Context::Globals::EditMap()->EditPlot(location);
-        if (!pkDistrictPlot) break;
-        GameCore::YieldTypes ePurchaseYield = pkParameters->eYieldType;
-        int iGoldCost = pkCity->GetGold().GetDistrictPurchaseCost(ePurchaseYield, eDistrict);
-        religion.ChangeFaithBalance(FixedPointT<8u>(-iGoldCost));
-        kQueue.CreateDistrict(eDistrict, location, 100);
-        const Reporting::Event::Type event(0x418bc436u, 0x080d3734u);
-        const auto componentID = pkCity->GetComponentID();
-        Reporting::Event::Send(event, componentID, pkCity->GetLocation(), static_cast<int>(eDistrict), 0);
-        BaseHandler::Start(pkCity, pkDistrict, kRequest);
-        break;
-    }
-    case 1: {
+    } else if (pkParameters->eDirective == 1) {
         GameCore::BuildingTypes eBuilding = pkParameters->eBuildingType;
         for (GameCore::Definition::Building_ResourceCost* const pResourceCostInfo :
              Definitions::GetBuilding_ResourceCostDefinitions()) {
             if (!pResourceCostInfo) continue;
             if (!pResourceCostInfo->GetBuildingReference()) continue;
             if (!pResourceCostInfo->GetResourceReference()) continue;
-            if (pResourceCostInfo->GetBuildingReference()->GetCollectionIndex() != static_cast<uint>(eBuilding))
+            if (static_cast<uint>(eBuilding) != pResourceCostInfo->GetBuildingReference()->GetCollectionIndex())
                 continue;
             ResourceTypes eResource = static_cast<ResourceTypes>(
                 pResourceCostInfo->GetResourceReference()->GetCollectionIndex());
@@ -306,10 +276,32 @@ void Purchase::Start(GameCore::City::Instance* pkCity,
             Game::Climate::Manager::Edit().ConsumeResource(player.GetID(), eResource, iRequiredResourceAmount,
                 ResourceUsageType::RESOURCE_USAGE_BUILDING);
         }
-        break;
-    }
-    default:
-        break;
+    } else if (pkParameters->eDirective == 2 && pkParameters->eYieldType == static_cast<YieldTypes>(5)) {
+        GameCore::DistrictTypes eDistrict = pkParameters->eDistrictType;
+        GameCore::PlotCoord location = pkParameters->AsLocation();
+        auto& religion = player.EditReligion();
+        if (!location.IsValid() && kQueue.HasBeenPlaced(eDistrict)) {
+            int iConstructionPlotIndex = kQueue.GetZoningPlot(eDistrict);
+            const GameCore::Map::Plot::Instance* pkConstructionPlot = pkMap->GetPlot(iConstructionPlotIndex);
+            if (pkConstructionPlot) location = pkConstructionPlot->GetLocation();
+        }
+        if (location.IsValid()) {
+            const GameCore::Definition::DistrictReference pDistrictInfo =
+                Definitions::GetDistrictDefinitions().At(static_cast<uint>(eDistrict));
+            if (pDistrictInfo) {
+                GameCore::Player::Instance& kPlayer = Context::Globals::GetPlayer(pkCity->GetOwner());
+                GameCore::Map::Plot::Instance* pkDistrictPlot = Context::Globals::EditMap()->EditPlot(location);
+                if (pkDistrictPlot) {
+                    GameCore::YieldTypes ePurchaseYield = pkParameters->eYieldType;
+                    int iGoldCost = pkCity->GetGold().GetDistrictPurchaseCost(ePurchaseYield, eDistrict);
+                    religion.ChangeFaithBalance(FixedPointT<8u>(-iGoldCost));
+                    kQueue.CreateDistrict(eDistrict, location, 100);
+                    Reporting::Event::Send(Reporting::Event::Type(0x418bc436u, 0x080d3734u),
+                        pkCity->GetComponentID(), pkCity->GetLocation(), static_cast<int>(eDistrict), 0);
+                    BaseHandler::Start(pkCity, pkDistrict, kRequest);
+                }
+            }
+        }
     }
 
     if (pkParameters->eDirective == 2 && pkParameters->eYieldType == static_cast<YieldTypes>(5)) return;

@@ -202,24 +202,25 @@ bool Purchase::CanStart(const GameCore::City::Instance* pkCity,
     const auto* pkParameters = GetParameters(kRequest.pkParameters.get());
     if (!pkCity || !pkParameters) return false;
     if (pkParameters->eDirective == 2) {
-        if (!pkCity->GetGold().CanPurchaseDistricts()) return false;
-        const auto& kQueue = pkCity->GetBuildQueue();
-        const auto eDistrict = pkParameters->eDistrictType;
-        const auto location = pkParameters->AsLocation();
-        if (!kQueue.CanZone(eDistrict, bIsExclusionTest, location, pkResults)) return false;
-        const auto* pkExistingDistrict = pkCity->GetDistricts().GetDistrict(eDistrict, false);
-        if (pkExistingDistrict && pkCity->GetDistricts().IsPillaged(pkExistingDistrict)) return false;
-        if (bIsExclusionTest) return true;
-        auto& playerManager = GameCore::Player::Manager::GetInstance();
-        const auto owner = pkCity->GetOwner();
-        const auto& player = playerManager.GetPlayer(owner);
-        const auto& treasury = player.GetTreasury();
-        const auto cityID = pkCity->GetID();
-        if (treasury.CanAffordDistrict(cityID, eDistrict)) return true;
-        return false;
+        if (pkCity->GetGold().CanPurchaseDistricts()) {
+            if (pkCity->GetBuildQueue().CanZone(pkParameters->eDistrictType,
+                    bIsExclusionTest, pkParameters->AsLocation(), pkResults)) {
+                const auto eDistrict = pkParameters->eDistrictType;
+                const auto* pkExistingDistrict = pkCity->GetDistricts().GetDistrict(eDistrict, false);
+                if (pkExistingDistrict && pkCity->GetDistricts().IsPillaged(pkExistingDistrict))
+                    return false;
+                if (bIsExclusionTest) return true;
+                const auto& player = GameCore::Player::Manager::GetInstance().GetPlayer(pkCity->GetOwner());
+                const auto& treasury = player.GetTreasury();
+                uint cityID = pkCity->GetID();
+                if (treasury.CanAffordDistrict(cityID, eDistrict)) return true;
+            }
+        }
+    } else {
+        return GameCore::City::Commands::Purchase::CanStart(
+            pkCity, pkDistrict, kRequest, bIsExclusionTest, pkResults);
     }
-    return GameCore::City::Commands::Purchase::CanStart(
-        pkCity, pkDistrict, kRequest, bIsExclusionTest, pkResults);
+    return false;
 }
 
 // Linux XP2 RVA 0x2820bd0
@@ -235,42 +236,7 @@ void Purchase::Start(GameCore::City::Instance* pkCity,
     auto& kQueue = pkCity->EditBuildQueue();
     const auto* pkMap = Context::Globals::GetMap();
 
-    switch (pkParameters->eDirective) {
-    case 0: {
-        UnitTypes eUnit = pkParameters->eUnitType;
-        const auto* const pUnitInfo = Definitions::GetUnitDefinitions().At(static_cast<uint>(eUnit));
-        const GameCore::PlotCoord& location = pkCity->GetLocation();
-        MilitaryFormationTypes eMilitaryFormation = pkParameters->eMilitaryFormationType;
-        YieldTypes ePurchaseYield = pkParameters->eYieldType;
-        int iGoldCost = pkCity->GetGold().GetUnitPurchaseCost(
-            ePurchaseYield, eUnit, eMilitaryFormation);
-        if (ePurchaseYield == GameCore::YIELD_GOLD) {
-            treasury.ChangeGoldBalance(FixedPointT<8u>(-iGoldCost));
-        } else {
-            religion.ChangeFaithBalance(FixedPointT<8u>(-iGoldCost));
-        }
-        if (pUnitInfo->GetPopulationCost().IsValid()) {
-            if (pkCity->GetSettlerConsumePop()) {
-                int iPopulationToRemove = pUnitInfo->GetPopulationCost().Get();
-                if (iPopulationToRemove >= pkCity->GetPopulation() - 1)
-                    iPopulationToRemove = pkCity->GetPopulation() - 1;
-                else
-                    iPopulationToRemove = pUnitInfo->GetPopulationCost().Get();
-                pkCity->ChangePopulation(-iPopulationToRemove);
-            }
-        }
-        auto* pkUnit = City::Manager::CreateUnit(pkCity, eUnit, location, eMilitaryFormation, false);
-        if (pkUnit) {
-            bool bCanMoveAfterPurchase = static_cast<bool>(pUnitInfo->GetProperty(0x73edafdcu));
-            if (!bCanMoveAfterPurchase) pkUnit->FinishMoves();
-            const Reporting::Event::Type event(0x418bc436u, 0x15d11e18u);
-            const auto componentID = pkCity->GetComponentID();
-            const auto& cityLocation = pkCity->GetLocation();
-            Reporting::Event::Send(event, componentID, cityLocation, static_cast<int>(eUnit), 0);
-        }
-        break;
-    }
-    case 1: {
+    if (pkParameters->eDirective == 1) {
         const BuildingTypes eBuilding = pkParameters->eBuildingType;
         const auto* pBuildingInfo = Definitions::GetBuildingDefinitions().At(static_cast<uint>(eBuilding));
         const auto* prereqDistrict = pBuildingInfo->GetPrereqDistrictReference();
@@ -285,13 +251,52 @@ void Purchase::Start(GameCore::City::Instance* pkCity,
             religion.ChangeFaithBalance(FixedPointT<8u>(-iGoldCost));
         }
         kQueue.CreateBuilding(eBuilding, location, 100, false, false);
-        const Reporting::Event::Type event(0x418bc436u, 0xd8a30267u);
-        const auto componentID = pkCity->GetComponentID();
-        const auto& cityLocation = pkCity->GetLocation();
-        Reporting::Event::Send(event, componentID, cityLocation, static_cast<int>(eBuilding), 0);
-        break;
-    }
-    case 2: {
+        Reporting::Event::Send(Reporting::Event::Type(0x418bc436u, 0xd8a30267u),
+            pkCity->GetComponentID(), pkCity->GetLocation(), static_cast<int>(eBuilding), 0);
+        BaseHandler::Start(pkCity, pkDistrict, kRequest);
+    } else if (pkParameters->eDirective == 0) {
+        UnitTypes eUnit = pkParameters->eUnitType;
+        const auto* const pUnitInfo = Definitions::GetUnitDefinitions().At(static_cast<uint>(eUnit));
+        const GameCore::PlotCoord& location = pkCity->GetLocation();
+        MilitaryFormationTypes eMilitaryFormation = pkParameters->eMilitaryFormationType;
+        YieldTypes ePurchaseYield = pkParameters->eYieldType;
+        int iGoldCost = pkCity->GetGold().GetUnitPurchaseCost(
+            ePurchaseYield, eUnit, eMilitaryFormation);
+        if (ePurchaseYield == GameCore::YIELD_GOLD) {
+            treasury.ChangeGoldBalance(FixedPointT<8u>(-iGoldCost));
+        } else {
+            religion.ChangeFaithBalance(FixedPointT<8u>(-iGoldCost));
+        }
+        if (pUnitInfo->GetPopulationCost().IsValid() && pkCity->GetSettlerConsumePop()) {
+            int iPopulationToRemove = pUnitInfo->GetPopulationCost().Get() < pkCity->GetPopulation() - 1
+                ? pUnitInfo->GetPopulationCost().Get() : pkCity->GetPopulation() - 1;
+            pkCity->ChangePopulation(-iPopulationToRemove);
+        }
+        auto* pkUnit = City::Manager::CreateUnit(pkCity, eUnit, location, eMilitaryFormation, false);
+        if (pkUnit) {
+            bool bCanMoveAfterPurchase = static_cast<bool>(pUnitInfo->GetProperty(0x73edafdcu));
+            if (!bCanMoveAfterPurchase) pkUnit->FinishMoves();
+            Reporting::Event::Send(Reporting::Event::Type(0x418bc436u, 0x15d11e18u),
+                pkCity->GetComponentID(), pkCity->GetLocation(), static_cast<int>(eUnit), 0);
+        }
+        BaseHandler::Start(pkCity, pkDistrict, kRequest);
+    } else if (pkParameters->eDirective == 4) {
+        GameCore::PlotCoord location = pkParameters->AsLocation();
+        if (location.IsValid()) {
+            const int iGoldCost = pkCity->GetGold().GetPlotPurchaseCost(location, false);
+            if (iGoldCost > 0 && treasury.CanAffordPlot(pkCity->GetID(), location)) {
+                treasury.ChangeGoldBalance(FixedPointT<8u>(-iGoldCost));
+                pkCity->EditCulture().AnnexPlot(location);
+                Reporting::Event::Send(Reporting::Event::Type(0x418bc436u, 0x77d19dc2u),
+                    pkCity->GetComponentID(), location);
+                auto* pkPlot = Context::Globals::EditMap()->EditPlot(location);
+                auto* game = Context::Globals::GetGame();
+                auto& gameSignals = game->GetSignals();
+                gameSignals.OnPlotPurchased.Dispatch(player, pkCity, pkPlot);
+            }
+        }
+        BaseHandler::Start(pkCity, pkDistrict, kRequest);
+    } else if (pkParameters->eDirective == 2) {
         DistrictTypes eDistrict = pkParameters->eDistrictType;
         GameCore::PlotCoord location = pkParameters->AsLocation();
         if (!location.IsValid()) {
@@ -311,33 +316,10 @@ void Purchase::Start(GameCore::City::Instance* pkCity,
         int iGoldCost = pkCity->GetGold().GetDistrictPurchaseCost(GameCore::YIELD_GOLD, eDistrict);
         treasury.ChangeGoldBalance(FixedPointT<8u>(-iGoldCost));
         kQueue.CreateDistrict(eDistrict, location, 100);
-        const Reporting::Event::Type event(0x418bc436u, 0x080d3734u);
-        const auto componentID = pkCity->GetComponentID();
-        const auto& cityLocation = pkCity->GetLocation();
-        Reporting::Event::Send(event, componentID, cityLocation, static_cast<int>(eDistrict), 0);
-        break;
+        Reporting::Event::Send(Reporting::Event::Type(0x418bc436u, 0x080d3734u),
+            pkCity->GetComponentID(), pkCity->GetLocation(), static_cast<int>(eDistrict), 0);
+        BaseHandler::Start(pkCity, pkDistrict, kRequest);
     }
-    case 4: {
-        GameCore::PlotCoord location = pkParameters->AsLocation();
-        if (!location.IsValid()) return;
-        const int iGoldCost = pkCity->GetGold().GetPlotPurchaseCost(location, false);
-        if (iGoldCost <= 0) return;
-        if (!treasury.CanAffordPlot(pkCity->GetID(), location)) return;
-        treasury.ChangeGoldBalance(FixedPointT<8u>(-iGoldCost));
-        pkCity->EditCulture().AnnexPlot(location);
-        const Reporting::Event::Type event(0x418bc436u, 0x77d19dc2u);
-        const auto componentID = pkCity->GetComponentID();
-        Reporting::Event::Send(event, componentID, location);
-        auto* pkPlot = Context::Globals::EditMap()->EditPlot(location);
-        auto* game = Context::Globals::GetGame();
-        auto& gameSignals = game->GetSignals();
-        gameSignals.OnPlotPurchased.Dispatch(player, pkCity, pkPlot);
-        break;
-    }
-    default:
-        return;
-    }
-    BaseHandler::Start(pkCity, pkDistrict, kRequest);
 }
 
 } // namespace GameCore::City::Commands::XP1
