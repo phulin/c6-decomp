@@ -6,6 +6,7 @@
 
 #include <stdexcept>
 #include <string>
+#include <tuple>
 #include <type_traits>
 
 namespace std::MSVC2012 {
@@ -42,13 +43,35 @@ auto unordered_multimap<Key, Mapped, H, Eq, Alloc>::emplace(Args&&... args)
     return _Mybase::emplace(std::forward<Args>(args)...).first;
 }
 
-// XP2 0x2439500, 0x2439570. A pair of inclusive endpoints per bucket.
+// XP2 0x20e8930, 0x20e8960, 0x20e8990 and 0x20e89c0.
 template<class M, class A>
-unordered_map<unsigned, M, hash<unsigned>, std::equal_to<unsigned>, A>::unordered_map() {
-    this->_Max_bucket_size = 1.0f;
-    _Init(8);
+unordered_map<unsigned, M, hash<unsigned>, std::equal_to<unsigned>, A>::unordered_map()
+    : _Mybase(Detail::_Uhash_compare<unsigned, hash<unsigned>, std::equal_to<unsigned>>(
+          hash<unsigned>(), std::equal_to<unsigned>()), A()) {}
+
+// Linux XP2 RVA 0x20e89f0
+// Linux XP2 RVA 0x20e8a50
+// Linux XP2 RVA 0x20e8ab0
+template<class M, class A>
+M& unordered_map<unsigned, M, hash<unsigned>, std::equal_to<unsigned>, A>::operator[](unsigned&& key) {
+    auto it = this->lower_bound(key);
+    if (it == _Mybase::end())
+        it = _Mybase::emplace(std::piecewise_construct, std::forward_as_tuple(std::move(key)),
+                              std::tuple<>()).first;
+    return it->second;
 }
 
+// Linux XP2 RVA 0x2d5a720
+template<class M, class A>
+M& unordered_map<unsigned, M, hash<unsigned>, std::equal_to<unsigned>, A>::operator[](const unsigned& key) {
+    auto it = this->lower_bound(key);
+    if (it == _Mybase::end())
+        it = _Mybase::emplace(std::piecewise_construct, std::forward_as_tuple(key),
+                              std::tuple<>()).first;
+    return it->second;
+}
+
+// XP2 0x2439500, 0x2439570. A pair of inclusive endpoints per bucket.
 template<class M, class A>
 void unordered_map<unsigned, M, hash<unsigned>, std::equal_to<unsigned>, A>::_Init(size_t count) {
     this->_Vec.assign(2 * count, this->_List.end());
