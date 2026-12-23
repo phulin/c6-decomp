@@ -2722,18 +2722,21 @@ void Culture::ClearPolicies(GameCore::GovernmentSlotTypes eSlotType) {
 
 // Linux XP2 RVA 0x2a74960
 void Culture::BuildSlots(GameCore::GovernmentTypes eGovernment) {
+    // Linux XP2 RVA 0x2a74d40
     const auto addActiveSlot = [this](GameCore::GovernmentSlotTypes eSlotType) {
+        if (eSlotType == GameCore::GovernmentSlotTypes::NO_SLOT) return;
         GameCore::Player::GovernmentSlot slot;
         slot.m_eSlotType = eSlotType;
         slot.m_ePolicyType = GameCore::PolicyTypes(-1);
         m_aActivePolicies.edit().push_back(slot);
     };
+    // Linux XP2 RVA 0x2a74d70
     const auto removeActiveSlot = [this](GameCore::GovernmentSlotTypes eSlotType) {
-        auto& activePolicies = m_aActivePolicies.edit();
-        auto slot = activePolicies.begin();
-        for (; slot != activePolicies.end(); ++slot) {
+        if (eSlotType == GameCore::GovernmentSlotTypes::NO_SLOT) return;
+        auto slot = m_aActivePolicies.edit().begin();
+        for (; slot != m_aActivePolicies.edit().end(); ++slot) {
             if (slot->m_eSlotType != eSlotType) continue;
-            activePolicies.erase(slot);
+            m_aActivePolicies.edit().erase(slot);
             break;
         }
     };

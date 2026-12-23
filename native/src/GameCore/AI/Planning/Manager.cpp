@@ -94,14 +94,14 @@ bool Instance::CanReach(const GameCore::PlotCoord & location, uint numTurns, boo
         const auto * map = GameCore::Context::Globals::GetMap();
         // Linux XP2 RVA 0x21b9590
         const auto atDistance = [&](const MoveInformation & move) {
-            if (static_cast<uint>(map->GetPlotDistance(move.ReachablePosition, location)) != distance ||
-                move.NumTurns > numTurns ||
-                (movesRemain && !(move.MovesRemaining > GameCore::FixedPoint(0)))) return false;
-            const auto * formation = m_unit->GetFormation();
-            const auto & units = map->GetUnits().GetUnits(move.ReachablePosition,
-                                                          m_unit->GetLocationLayer());
-            return Unit::Placement::GetFriendlyUnitsOfTypeCount(formation, units, false) == 0 ||
-                   move.ReachablePosition == m_unit->GetLocation();
+            return static_cast<uint>(map->GetPlotDistance(move.ReachablePosition, location)) == distance &&
+                   move.NumTurns <= numTurns &&
+                   (!movesRemain || move.MovesRemaining > GameCore::FixedPoint(0)) &&
+                   (Unit::Placement::GetFriendlyUnitsOfTypeCount(
+                        m_unit->GetFormation(),
+                        map->GetUnits().GetUnits(move.ReachablePosition, m_unit->GetLocationLayer()),
+                        false) == 0 ||
+                    move.ReachablePosition == m_unit->GetLocation());
         };
         const auto move = std::find_if(m_availablePlots.begin(), m_availablePlots.end(), atDistance);
         if (move != m_availablePlots.end()) {
