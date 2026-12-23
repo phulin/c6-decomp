@@ -3,6 +3,9 @@
 
 namespace GameCore::Exports {
 
+// Linux XP2 RVA 0x2c93e20
+UnitCommands::~UnitCommands() = default;
+
 // Linux XP2 RVA 0x2c93ea0
 bool UnitCommands::CanStart(
     const GameCore::Player::ComponentID& kUnit,

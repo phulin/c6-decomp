@@ -10,6 +10,10 @@
 
 namespace GameCore::Exports {
 
+// Linux XP2 RVA 0x2c86f40
+GameClimateManager::GameClimateManager(const GameCore::Cache::Game::Climate::Manager * cached)
+    : m_pkInstance(nullptr), m_pkCacheInstance(cached) {}
+
 // Linux XP2 RVA 0x2c86f00
 GameClimateManager::GameClimateManager(const GameCore::Game::Climate::Manager * live)
     : m_pkInstance(live), m_pkCacheInstance(nullptr) {}

@@ -1,3 +1,5 @@
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Interfaces/IEngineUtility1.hpp"
 #include "GameCore/Exports/Player.hpp"
 #include "GameCore/Cache/Player/Instance.hpp"
 #include "GameCore/Interfaces/IInfluenceMap1.hpp"
@@ -19,6 +21,19 @@
 #include "lua_State.hpp"
 
 namespace GameCore::Exports {
+
+// Linux XP2 RVA 0x2c8c2e0
+Player::Player(GameCore::Player::Instance * player)
+    : m_pkPlayer(player), m_pkCachePlayer(nullptr), m_uiRefCount(1) {
+    if (m_pkPlayer && GameCore::Context::Globals::GetEngineUtility())
+        GameCore::Context::Globals::GetEngineUtility()->GetGameCoreLock();
+}
+
+// Linux XP2 RVA 0x2c8c380
+Player::~Player() {
+    if (m_pkPlayer && GameCore::Context::Globals::GetEngineUtility())
+        GameCore::Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
+}
 
 // Linux XP2 RVA 0x2c8c340
 Player::Player(const GameCore::Cache::Player::Instance * player)
