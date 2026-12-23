@@ -20,6 +20,7 @@
 #include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/AI/GrandStrategic.inl"
 #include "GameCore/Player/ComponentID.inl"
+#include "GameCore/Player/ComponentIDAssignment.inl"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/CitySettleSiteEvaluation.hpp"
 #include "GameCore/AI/Economic.hpp"
