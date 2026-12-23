@@ -63,6 +63,22 @@ void GameCore::AI::CityEvaluationJob::MarkUpdated() {
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x1fd3bb0
-CityEvaluationJob::CityEvaluationJob() = default;
+CityEvaluationJob::CityEvaluationJob() : m_evaluations(nullptr), m_isUpdated(false) {}
+
+// Linux XP2 RVA 0x1fd3be0
+void CityEvaluationJob::Initialize(
+    ::Types::Vector<CityPlotEvaluation, ::Types::LinearAlloc::Default<1, 0>> & evaluations) {
+    m_evaluations = &evaluations;
+}
+
+// Linux XP2 RVA 0x1fd3bf0
+void CityEvaluationJob::Execute(const uint32 threadId) {
+    if (m_evaluations) {
+        for (auto & evaluation : *m_evaluations) {
+            evaluation.Execute(threadId);
+        }
+        m_isUpdated = true;
+    }
+}
 
 } // namespace GameCore::AI
