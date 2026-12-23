@@ -1387,24 +1387,6 @@ GameCore::FixedPoint CulturalIdentity::GetIdentityPerTurnFromNearbyWonders(
     return xIdentityPerTurn;
 }
 
-// Linux XP2 RVA 0x2875b90
-GameCore::FixedPoint CulturalIdentity::GetIdentityPerTurnFromTradeRoutes() const {
-    GameCore::PlayerTypes ePlayer = GetCity().GetOwner();
-    FixedPoint xIdentityPerTurnFromTradeRoutes(0);
-    const GameCore::Player::Instance& kPlayer = Context::Globals::GetPlayer(ePlayer);
-    FixedPoint xIdentityPerDomesticRoute = kPlayer.GetCulturalIdentity()
-        .GetIdentityPerTurnForDomesticTradeRouteOrigin();
-    if (xIdentityPerDomesticRoute != FixedPoint(0)) {
-        GetCity().GetTrade().IterateOutgoingRoutes(
-            [ePlayer, xIdentityPerDomesticRoute, &xIdentityPerTurnFromTradeRoutes](
-                    const GameCore::Trade::Route& kRoute) {
-                if (kRoute.GetDestinationCity().GetOwner() == ePlayer)
-                    xIdentityPerTurnFromTradeRoutes += xIdentityPerDomesticRoute;
-            });
-    }
-    return xIdentityPerTurnFromTradeRoutes;
-}
-
 // Linux XP2 RVA 0x2876c90
 GameCore::FixedPoint CulturalIdentity::CalculateLoyaltyPerTurnAtPlot(
     GameCore::PlayerTypes eCityPlayer, GameCore::PlotCoord kCityLocation, bool assumeCaptured) {
