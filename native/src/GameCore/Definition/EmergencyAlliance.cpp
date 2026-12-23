@@ -8,11 +8,6 @@
 #include "GameCore/Definition/EmergencyText.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 
-// Linux XP2 RVA 0x2038de0
-uint32 GameCore::Definition::EmergencyAlliance::GetCollectionIndex() const {
-    return m_CollectionIndex;
-}
-
 // Linux XP2 RVA 0x203bb60
 uint32 GameCore::Definition::EmergencyAlliance::GetEmergencyTypeHash() const {
     return m_EmergencyTypeHash;
