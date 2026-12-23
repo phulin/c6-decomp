@@ -95,9 +95,8 @@ void Validation::PostInit_CheckCachedModifierDefinitions() {
     const auto definitions = system.GetModifierDefinitions();
     for (const auto& definition : definitions) {
         auto factory = library.GetModifierFactoryByType(definition->GetTypeId());
-        const int result = factory ? static_cast<int>(factory->ValidateDefinition(definition))
-                                   : static_cast<int>(ValidateDefinitionResult::NotSupported);
-        if (result == 0) {
+        const auto result = factory ? factory->ValidateDefinition(definition) : ValidateDefinitionResult::NotSupported;
+        if (result == ValidateDefinitionResult::Valid) {
             std::stringstream text;
             text << "Modifier <" << definition->GetId() << "> is valid.";
             if (Logging::GetLogPriority() >= Logging::LogPriority::Detailed)
@@ -105,10 +104,10 @@ void Validation::PostInit_CheckCachedModifierDefinitions() {
             continue;
         }
         std::string reason;
-        if (result == 1) {
+        if (result == ValidateDefinitionResult::NotSupported) {
             reason.assign("Cannot find modifier type in DynamicModifiers.");
         } else {
-            if (result != 2)
+            if (result != ValidateDefinitionResult::InvalidArguments)
                 reason.assign("Unknown");
             else
                 reason.assign("Invalid Arguments");
