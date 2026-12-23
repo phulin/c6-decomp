@@ -5,6 +5,7 @@
 #include "FAutoVariableConstructor.inl"
 #include "FAutoArchiveClassContainer.inl"
 #include "GameCore/ParentPtr.inl"
+#include "Types/Vector.inl"
 #include "GameCore/Player/Units.hpp"
 #include "AutoVariableString.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -27,6 +28,7 @@
 #include "GameCore/Rules/Combat/Instance.hpp"
 #include "GameCore/Rules/Combat/Functions.hpp"
 #include "GameCore/Utilities/WeightedVector.hpp"
+#include "GameCore/Utilities/WeightedVector.inl"
 #include "RecycledIDContainer.inl"
 #include "GameCore/Unit/Instance.inl"
 #include "Platform/Math.inl"
@@ -81,6 +83,7 @@
 #include <EASTL/sort.h>
 #include <algorithm>
 #include <cstring>
+#include <utility>
 #include "fastdelegate/MakeDelegate.inl"
 
 #include "GameCore/Unit/Placement.hpp"
@@ -901,42 +904,53 @@ int Units::RecomputeResourceCost(UnitTypes eUnit) {
 
 // Linux XP2 RVA 0x2ba5980
 int Units::RecomputeCost(UnitTypes eUnit) {
-    const int index = static_cast<int>(eUnit);
-    const auto& units = Definitions::GetUnitDefinitions();
-    const auto* unit = units.At(static_cast<uint>(index));
-    const CostProgressionModels model = Definition::Utility::NameToCostProgressionModel(
-        unit->GetCostProgressionModelHash());
-    const int parameter = unit->GetCostProgressionParam1();
-    const int baseCost = units.At(static_cast<uint>(index))->GetCost();
+    const Definition::UnitCollection& units = Definitions::GetUnitDefinitions();
+    const Definition::UnitReference kUnitInfo = units.At(static_cast<uint>(eUnit));
+    CostProgressionModels eModel = Definition::Utility::NameToCostProgressionModel(
+        kUnitInfo->GetCostProgressionModelHash());
+    int iBaseCost = units.At(static_cast<uint>(eUnit))->GetCost();
+    int iParam1 = kUnitInfo->GetCostProgressionParam1();
 
-    int progression = 0;
-    switch (model) {
+    int iData1 = 0;
+    switch (eModel) {
     case CostProgressionModels::COST_PROGRESSION_PREVIOUS_COPIES:
-        progression = m_pkParent->GetStats().GetNumUnitsConstructed(eUnit);
+        iData1 = m_pkParent->GetStats().GetNumUnitsConstructed(eUnit);
         break;
     case CostProgressionModels::COST_PROGRESSION_GAME_PROGRESS: {
-        const int techProgress = m_pkParent->GetTechs().GetPercentCompleteAllTechs();
-        const int civicProgress = m_pkParent->GetCulture().GetPercentCompleteAllCivics();
-        progression = techProgress < civicProgress ? civicProgress : techProgress;
+        const int iTechProgress = m_pkParent->GetTechs().GetPercentCompleteAllTechs();
+        const int iCivicProgress = m_pkParent->GetCulture().GetPercentCompleteAllCivics();
+        iData1 = iTechProgress < iCivicProgress ? iCivicProgress : iTechProgress;
         break;
     }
     case CostProgressionModels::COST_PROGRESSION_EXP_COPIES_PLUS_TECH:
+        iData1 = m_pkParent->GetStats().GetNumUnitsOfType(
+            eUnit, MilitaryFormationTypes::NO_MILITARY_FORMATION, false, false);
+        break;
     case CostProgressionModels::COST_PROGRESSION_NUM_CITIES_PLUS_TECH:
+        iData1 = m_pkParent->GetStats().GetNumUnitsOfType(
+            eUnit, MilitaryFormationTypes::NO_MILITARY_FORMATION, false, false);
+        break;
     case CostProgressionModels::COST_PROGRESSION_NUM_OVER_AVG_PLUS_TECH:
+        iData1 = m_pkParent->GetStats().GetNumUnitsOfType(
+            eUnit, MilitaryFormationTypes::NO_MILITARY_FORMATION, false, false);
+        break;
     case CostProgressionModels::COST_PROGRESSION_NUM_UNDER_AVG_PLUS_TECH:
+        iData1 = m_pkParent->GetStats().GetNumUnitsOfType(
+            eUnit, MilitaryFormationTypes::NO_MILITARY_FORMATION, false, false);
+        break;
     case CostProgressionModels::COST_PROGRESSION_CURRENT_COPIES:
-        progression = m_pkParent->GetStats().GetNumUnitsOfType(
+        iData1 = m_pkParent->GetStats().GetNumUnitsOfType(
             eUnit, MilitaryFormationTypes::NO_MILITARY_FORMATION, false, false);
         break;
     default:
         break;
     }
 
-    int cost = Rules::Economic::Get().ComputeCostEscalation(
-        model, baseCost, parameter, progression, m_pkParent.edit());
-    cost = Rules::Economic::Get().AdjustForGameSpeed(cost);
-    m_aCurrentUnitCost.edit()[static_cast<unsigned long>(index)] = cost;
-    return cost;
+    int iUpdatedCost = Rules::Economic::Get().ComputeCostEscalation(
+        eModel, iBaseCost, iParam1, iData1, m_pkParent.edit());
+    iUpdatedCost = Rules::Economic::Get().AdjustForGameSpeed(iUpdatedCost);
+    m_aCurrentUnitCost.edit()[static_cast<unsigned long>(eUnit)] = iUpdatedCost;
+    return iUpdatedCost;
 }
 
 // Linux XP2 RVA 0x2ba2a30
@@ -1079,11 +1093,17 @@ int Units::GetNumUnitsOfPromotionClass(const char* promotionClass) const {
     int count = 0;
     for (auto it = m_kUnits.Begin(); it != m_kUnits.End(); ++it) {
         const char* unitPromotionClass = it->GetDefinition()->GetPromotionClass();
-        if (unitPromotionClass && !it->IsDelayedDeath() &&
+        if (!it->IsDelayedDeath() && unitPromotionClass &&
             Platform::strcmp(unitPromotionClass, promotionClass) == 0) {
-            const auto formation = it->GetMilitaryFormation();
-            count += formation == MilitaryFormationTypes::CORPS_MILITARY_FORMATION
-                ? 2 : formation == MilitaryFormationTypes::ARMY_MILITARY_FORMATION ? 3 : 1;
+            const MilitaryFormationTypes formationType = it->GetMilitaryFormation();
+            if (formationType != MilitaryFormationTypes::CORPS_MILITARY_FORMATION) {
+                if (formationType == MilitaryFormationTypes::ARMY_MILITARY_FORMATION)
+                    count += 3;
+                else
+                    count += 1;
+            } else {
+                count += 2;
+            }
         }
     }
     return count;
@@ -1229,7 +1249,10 @@ bool Units::AddRandomBasePromotion(UnitTypes eUnit) {
 
 // Linux XP2 RVA 0x2ba6370
 void Units::GenerateRandomPromotions(UnitTypes eUnit, IDType iUnitID) {
-    const auto* unit = Definitions::GetUnitDefinitions().At(static_cast<uint>(eUnit));
+    const Definition::UnitCollection& units = Definitions::GetUnitDefinitions();
+    auto random = fastdelegate::MakeDelegate(Context::Globals::GetGame(),
+                                             &Game::Instance::GetRandNum);
+    const auto* unit = units.At(static_cast<uint>(eUnit));
     const int numChoices = unit->GetNumRandomChoices();
     eastl::vector<UnitPromotionTypes, eastl::allocator> promotions;
 
@@ -1248,8 +1271,6 @@ void Units::GenerateRandomPromotions(UnitTypes eUnit, IDType iUnitID) {
         }
 
         eastl::vector<RandomPromotionSelection, eastl::allocator> selected;
-        auto random = fastdelegate::MakeDelegate(Context::Globals::GetGame(),
-                                                 &Game::Instance::GetRandNum);
         while (weighted.size() > 0) {
             selected.push_back(weighted.RemoveAtRandom(&random, "Random Promotion"));
         }
@@ -1258,8 +1279,9 @@ void Units::GenerateRandomPromotions(UnitTypes eUnit, IDType iUnitID) {
                         return a.m_iTimesSelected < b.m_iTimesSelected;
                     });
 
-        for (uint i = 0; i < selected.size() && promotions.size() < static_cast<uint>(numChoices); ++i) {
-            promotions.push_back(selected[i].m_ePromotion);
+        for (uint i = 0; promotions.size() < static_cast<uint>(numChoices) &&
+                        i < selected.size(); ++i) {
+            promotions.push_back(std::move(selected[i].m_ePromotion));
         }
     }
 
@@ -1276,7 +1298,7 @@ void Units::SetPromotionSelected(IDType iUnitID, UnitPromotionTypes ePromotion,
                                  bool bClearProposals) {
     auto found = eastl::find_if(m_PromotionSelections.edit().begin(),
                                 m_PromotionSelections.edit().end(),
-                                [ePromotion](const RandomPromotionSelection& selection) {
+                                [&ePromotion](const RandomPromotionSelection& selection) {
                                     return selection.m_ePromotion == ePromotion;
                                 });
     if (found != m_PromotionSelections.edit().end()) ++found->m_iTimesSelected;
@@ -1284,7 +1306,9 @@ void Units::SetPromotionSelected(IDType iUnitID, UnitPromotionTypes ePromotion,
     if (bClearProposals) {
         eastl::vector<ProposedPromotion, eastl::allocator> proposals = m_ProposedPromotions.get();
         m_ProposedPromotions.edit().clear();
-        for (auto it = proposals.begin(); it != proposals.end(); ++it) {
+        auto it = proposals.begin();
+        const auto end = proposals.end();
+        for (; it != end; ++it) {
             if (it->m_iUnitID != iUnitID) m_ProposedPromotions.edit().push_back(*it);
         }
     }
