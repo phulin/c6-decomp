@@ -10,6 +10,23 @@
 #include "GameCore/Definition/Technology.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
+#include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/AI/CultureAi.hpp"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/Research.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/City/Buildings.hpp"
+#include "GameCore/City/Districts.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Player/Districts.hpp"
+#include "GameCore/Player/Instance.hpp"
+
+#include <algorithm>
+
+namespace GameCore {
+extern YieldTypes YIELD_PRODUCTION;
+}
 
 namespace GameCore::AI {
 
@@ -49,6 +66,82 @@ GameEffectAnalysis::AnalysisData* AdjustBuildingProductionEffect::InitializeData
         data->m_requiresPlacement = true;
     }
     return data;
+}
+
+// Linux XP2 RVA 0x20bdf20
+bool AdjustBuildingProductionEffect::Analyze(
+    GameModifierAnalysis& analysis, const GameEffectAnalysis::AnalysisData* baseData,
+    AiMapChanges&) const {
+    const auto* data = static_cast<const BuildingProductionData*>(baseData);
+    if (!data || !analysis.Player) return false;
+    if (!analysis.City) return true;
+
+    if (data->m_building != BuildingTypes(-1) &&
+        !analysis.City->GetBuildings().HasBuilding(data->m_building)) {
+        if (data->m_alreadyBuilt) return true;
+        if (data->m_requiredDistrict != DistrictTypes(-1) &&
+            !analysis.City->GetDistricts().HasDistrict(data->m_requiredDistrict, false, false)) return true;
+        if (data->m_requiresPlacement &&
+            !analysis.City->GetCityBuildAI().GetBestLocationFor(data->m_building, nullptr, nullptr)) return true;
+
+        int turnsToPrereq = analysis.Player->GetResearchAI().EstimatedTurnsToResearch(data->m_requiredTech);
+        const int turnsToCivic = analysis.Player->GetCultureAI().EstimatedTimeToResearch(data->m_requiredCivic);
+        if (turnsToPrereq < turnsToCivic) turnsToPrereq = turnsToCivic;
+        if (analysis.StartTurn + turnsToPrereq >= analysis.TimeHorizon) return true;
+
+        const int turnsToBuildWithout = analysis.City->GetBuildQueue().GetTurnsLeft(
+            data->m_building, FixedPoint{0}, FeatureTypes(-1), ResourceTypes(-1));
+        const int turnsToBuildWith = analysis.City->GetBuildQueue().GetTurnsLeft(
+            data->m_building, data->m_multiplier, FeatureTypes(-1), ResourceTypes(-1));
+        const int endTurn = std::min(
+            analysis.StartTurn + turnsToPrereq + turnsToBuildWith, analysis.TimeHorizon);
+        analysis.City->GetCityBuildAI().OddsOfBuilding(
+            data->m_building, analysis.TimeHorizon);
+        const FixedPoint cost = Definitions::GetBuildingDefinitions()
+            .At(static_cast<unsigned int>(data->m_building))->GetCost();
+        const FixedPoint perTurnBonus{turnsToBuildWithout - turnsToBuildWith};
+        const FixedPoint streamIncome = cost * perTurnBonus /
+            FixedPoint{std::max(1, int(unsigned(turnsToBuildWithout) * unsigned(turnsToBuildWith)))};
+        const FixedPoint endValue = ValueManager::DiscountIncomeStream(
+            streamIncome, FixedPoint{analysis.DiscountRate}, endTurn);
+        const FixedPoint startValue = ValueManager::DiscountIncomeStream(
+            streamIncome, FixedPoint{analysis.DiscountRate}, analysis.StartTurn + turnsToPrereq);
+        const FixedPoint normalBonus = endValue - startValue;
+        const FixedPoint value = ValueManager::NormalizeYields(
+            normalBonus, YIELD_PRODUCTION, nullptr);
+        analysis.ExpectedBonusValue += value.AsInt();
+        return true;
+    }
+
+    if (data->m_district == DistrictTypes(-1) ||
+        analysis.City->GetDistricts().HasDistrict(data->m_district, false, true)) return true;
+
+    int turnsToPrereq = analysis.Player->GetResearchAI().EstimatedTurnsToResearch(data->m_requiredTech);
+    const int turnsToCivic = analysis.Player->GetCultureAI().EstimatedTimeToResearch(data->m_requiredCivic);
+    if (turnsToPrereq < turnsToCivic) turnsToPrereq = turnsToCivic;
+    if (analysis.StartTurn + turnsToPrereq >= analysis.TimeHorizon) return true;
+
+    int turnsToBuildWithout = analysis.City->GetBuildQueue().GetTurnsLeft(
+        data->m_district, FeatureTypes(-1), ResourceTypes(-1), FixedPoint{0}, nullptr);
+    if (turnsToBuildWithout <= 0) turnsToBuildWithout = 1;
+    int turnsToBuildWith = analysis.City->GetBuildQueue().GetTurnsLeft(
+        data->m_district, FeatureTypes(-1), ResourceTypes(-1), data->m_multiplier, nullptr);
+    if (turnsToBuildWith <= 0) turnsToBuildWith = 1;
+    const int endTurn = std::min(
+        analysis.StartTurn + turnsToPrereq + turnsToBuildWith, analysis.TimeHorizon);
+    const FixedPoint cost = analysis.Player->GetDistricts().GetCost(data->m_district);
+    const FixedPoint perTurnBonus{turnsToBuildWithout - turnsToBuildWith};
+    const FixedPoint streamIncome = cost * perTurnBonus /
+        FixedPoint{int(std::max(1u, unsigned(turnsToBuildWithout) * unsigned(turnsToBuildWith)))};
+    const FixedPoint endValue = ValueManager::DiscountIncomeStream(
+        streamIncome, FixedPoint{analysis.DiscountRate}, endTurn);
+    const FixedPoint startValue = ValueManager::DiscountIncomeStream(
+        streamIncome, FixedPoint{analysis.DiscountRate}, analysis.StartTurn + turnsToPrereq);
+    const FixedPoint normalBonus = endValue - startValue;
+    const FixedPoint value = ValueManager::NormalizeYields(
+        normalBonus, YIELD_PRODUCTION, nullptr);
+    analysis.ExpectedBonusValue += value.AsInt();
+    return true;
 }
 
 } // namespace GameCore::AI
