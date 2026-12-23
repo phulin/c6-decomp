@@ -863,14 +863,12 @@ void CityBuild::CalculateFoodCurve() {
                 m_foodLossPopulations.edit().emplace_back() = curPop;
             }
 
-            const GameCore::FixedPoint foodNeeded(
+            GameCore::FixedPoint foodNeeded(
                 Rules::Economic::Get().GetGrowthThreshold(curPop));
-            const GameCore::FixedPoint growthRate = curSurplusReduction * baseSurplus;
-            const GameCore::FixedPoint zero(0);
-            if (growthRate > zero) {
-                curTurn += (foodNeeded / growthRate).AsInt();
-                baseSurplus = baseSurplus - GameCore::FixedPoint(2);
-                baseSurplus = baseSurplus < zero ? zero : baseSurplus;
+            if (curSurplusReduction * baseSurplus > GameCore::FixedPoint(0)) {
+                curTurn += (foodNeeded / (curSurplusReduction * baseSurplus)).AsInt();
+                baseSurplus = std::max(baseSurplus - GameCore::FixedPoint(2),
+                    GameCore::FixedPoint(0));
             }
             --curHousing;
             ++curPop;
@@ -1033,19 +1031,19 @@ void CityBuild::CalculateDistrictValues() {
         GameCore::Definition::Building>& buildings = Definitions::GetBuildingDefinitions();
     const GameCore::Definition::DefinitionCollectionWithTypeIndex<
         GameCore::Definition::District>& districts = Definitions::GetDistrictDefinitions();
-    const unsigned int numDistricts = districts.GetCount();
-    const unsigned int numPlotEvaluations = m_plotEvaluations.size();
+    unsigned int numDistricts = districts.GetCount();
+    unsigned int numPlotEvaluations = m_plotEvaluations.size();
     ::Types::Vector<GameCore::FixedPoint, ::Types::LinearAlloc::Default<1, 0>> districtBonuses;
     districtBonuses.assign(numDistricts, GameCore::FixedPoint(0));
 
-    for (const GameCore::Definition::Building* const& building : buildings) {
-        const GameCore::BuildingTypes buildingType =
+    for (GameCore::Definition::Building* const& building : buildings) {
+        GameCore::BuildingTypes buildingType =
             GameCore::BuildingTypes(building->GetCollectionIndex());
         bool shouldConsider = true;
         for (const GameCore::Definition::MutuallyExclusiveBuilding* const& exclusive :
              building->GetMutuallyExclusiveBuildingReference()) {
             if (!exclusive) continue;
-            const GameCore::BuildingTypes eExclusiveBuilding = GameCore::BuildingTypes(
+            GameCore::BuildingTypes eExclusiveBuilding = GameCore::BuildingTypes(
                 exclusive->GetMutuallyExclusiveBuildingReference()->GetCollectionIndex());
             if (m_pCity->GetBuildings().HasBuilding(eExclusiveBuilding) ||
                 eExclusiveBuilding < buildingType) {
@@ -1058,13 +1056,15 @@ void CityBuild::CalculateDistrictValues() {
             cityCenter.BuildingAdjacencyBonuses[static_cast<int>(buildingType)];
         if (shouldConsider && value > GameCore::FixedPoint(0) &&
             building->GetPrereqDistrictReference() && !building->IsMustPurchase()) {
-            const GameCore::DistrictTypes district = GameCore::DistrictTypes(
+            GameCore::DistrictTypes district = GameCore::DistrictTypes(
                 building->GetPrereqDistrictReference()->GetCollectionIndex());
             const GameCore::Player::Instance& cityOwner =
                 Player::Manager::GetInstance().GetPlayer(m_pCity->GetOwner());
             const GameCore::DistrictTypes buildDistrict =
                 cityOwner.GetDistricts().GetBuildDistrict(district);
             if (buildDistrict != GameCore::DistrictTypes(-1) &&
+                cityCenter.BuildingAdjacencyBonuses[static_cast<int>(buildingType)] >
+                    GameCore::FixedPoint(0) &&
                 (m_pCity->GetDistricts().GetNumDistrictsOfType(buildDistrict, true, true) == 0 ||
                  m_pCity->GetDistricts().AreAllPillaged(buildDistrict))) {
                 districtBonuses[static_cast<int>(buildDistrict)] += value;
@@ -1077,15 +1077,16 @@ void CityBuild::CalculateDistrictValues() {
         for (const GameCore::Definition::Building* const& dependentBuilding :
              building->GetDependentBuildingCollection()) {
             if (!dependentBuilding) continue;
-            const GameCore::BuildingTypes dependentType =
+            GameCore::BuildingTypes dependentType =
                 GameCore::BuildingTypes(dependentBuilding->GetCollectionIndex());
             const GameCore::BuildingTypes dependentBuild =
                 owner.GetCities().GetBuildBuilding(dependentType);
             if (dependentBuild == GameCore::BuildingTypes(-1)) continue;
-            const GameCore::FixedPoint dependentValue =
+            GameCore::FixedPoint dependentValue =
                 m_buildingEvaluations.get()[static_cast<int>(dependentBuild)];
             if (dependentValue > GameCore::FixedPoint(0)) {
-                m_buildingEvaluations.edit()[static_cast<int>(buildingType)] += dependentValue;
+                m_buildingEvaluations.edit()[static_cast<int>(building->GetCollectionIndex())] +=
+                    dependentValue;
             }
         }
     }
@@ -1112,7 +1113,7 @@ GameCore::AI::Control::ControlPriority CityBuild::CalculateIsUnderThreat() {
         cityOwner->GetTargets().GetKnowledgeBase();
     const GameCore::District::Instance& district = m_pCity->GetDistrict();
     GameCore::FixedPoint cityStrength = district.GetDefenseStrength(true);
-    const bool cityWounded = district.GetDamage(
+    bool cityWounded = district.GetDamage(
         GameCore::DefenseTypes::DISTRICT_DEFENSE_GARRISON) > 0;
     m_underAttack = false;
 
@@ -1123,19 +1124,17 @@ GameCore::AI::Control::ControlPriority CityBuild::CalculateIsUnderThreat() {
 
         const GameCore::Player::Instance& opponent =
             Player::Manager::GetInstance().GetPlayer(player);
-        const bool atWar = cityOwner->IsAtWarWith(player) && !opponent.IsBarbarian();
-        const bool canWar = atWar || cityOwner->GetDiplomacy().HasBeenDenouncedBy(player) ||
+        bool atWar = cityOwner->IsAtWarWith(player) && !opponent.IsBarbarian();
+        bool canWar = atWar || cityOwner->GetDiplomacy().HasBeenDenouncedBy(player) ||
             cityOwner->GetDiplomacy().HasDenounced(player) || opponent.IsBarbarian();
-        GameCore::FixedPoint excessStrengthNeeded(5);
-        if (!canWar) {
-            excessStrengthNeeded = std::max(
-                GameCore::FixedPoint(20),
+        const GameCore::FixedPoint excessStrengthNeeded = canWar
+            ? GameCore::FixedPoint(5)
+            : std::max(GameCore::FixedPoint(20),
                 m_pCity->GetDistrict().GetBaseDefenseStrengthModifiers(nullptr, false));
-        }
         const bool major = Player::Manager::GetInstance().GetPlayer(player).IsMajor();
         if (!opponent.IsMajor() && !opponent.IsBarbarian() && !atWar) continue;
         const int CLOSE_RANGE = 5;
-        const int rangeNeeded = major ? CLOSE_RANGE : 3;
+        int rangeNeeded = major ? CLOSE_RANGE : 3;
 
         if (!cityWounded && cityOwner->GetMilitaryAI().HasActiveOperationAgainst(
                 player, false, m_pCity->GetLocation(), 5)) continue;
@@ -1146,25 +1145,24 @@ GameCore::AI::Control::ControlPriority CityBuild::CalculateIsUnderThreat() {
         for (const GameCore::AI::CivKnowledge::ArmyUnitInfo& unitInfo : armyInfo) {
             const GameCore::Definition::Unit* const& unitDefinition =
                 Definitions::GetUnitDefinitions().At(static_cast<unsigned>(unitInfo.UnitType));
-            const int combatStrength = std::max(
+            const GameCore::FixedPoint combatStrength(std::max(
                 unitDefinition->GetCombat(),
                 std::max(unitDefinition->GetRangedCombat(),
                          unitDefinition->GetBombard() > 0
-                             ? unitDefinition->GetBombard() + 20 : 0));
-            const bool isScout = unitDefinition->GetPseudoYieldReference() &&
+                             ? unitDefinition->GetBombard() + 20 : 0)));
+            bool isScout = unitDefinition->GetPseudoYieldReference() &&
                 unitDefinition->GetPseudoYieldReference()->GetCollectionIndex() ==
                     static_cast<uint>(GameCore::PSEUDOYIELD_UNIT_EXPLORER);
             if (isScout) continue;
 
-            const GameCore::FixedPoint contribution(combatStrength);
-            const bool isThreat = unitDefinition->GetBombard() > 0 ||
+            bool isThreat = unitDefinition->GetBombard() > 0 ||
                 (unitDefinition->GetRangedCombat() > 0 &&
-                 contribution > cityStrength - GameCore::FixedPoint(15)) ||
-                contribution > cityStrength - GameCore::FixedPoint(5);
+                 combatStrength > cityStrength - GameCore::FixedPoint(15)) ||
+                combatStrength > cityStrength - GameCore::FixedPoint(5);
             if (!isThreat) continue;
             if (Player::Manager::GetInstance().IsBarbarian(player) &&
                 Barbarian::Manager::Get().IsDefender(unitInfo.UnitType)) continue;
-            armyStrength += contribution *
+            armyStrength += combatStrength *
                 GameCore::FixedPoint(static_cast<int>(unitInfo.Num));
         }
 

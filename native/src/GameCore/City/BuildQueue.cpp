@@ -94,6 +94,7 @@ const GameCore::City::Instance & BuildQueue::GetCity() const {
 #include "GameCore/Definition/Resource.hpp"
 #include "GameCore/Definition/Utility.hpp"
 #include "GameCore/Definition/UnitReference.hpp"
+#include "GameCore/Definition/BuildingReference.hpp"
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Game/Climate/Manager.hpp"
@@ -1080,29 +1081,34 @@ void BuildQueue::UpdateProjectProgress(const GameCore::City::BuildQueueNode * pF
 // Linux XP2 RVA 0x285abd0
 bool BuildQueue::OnNewFrontUnit() {
     const auto* pFront = Front();
-    const auto eUnit = pFront->GetUnitType();
-    const auto eMilitaryFormation = pFront->GetMilitaryFormationType();
+    GameCore::UnitTypes eUnit = pFront->GetUnitType();
+    GameCore::MilitaryFormationTypes eMilitaryFormation = pFront->GetMilitaryFormationType();
     const auto eDirective = pFront->eDirective;
     bool bResult = false;
-    const auto pUnitInfo = Definitions::GetUnitDefinitions().At(uint(eUnit));
+    const GameCore::Definition::UnitReference pUnitInfo =
+        Definitions::GetUnitDefinitions().At(uint(eUnit));
     if (pUnitInfo) {
         bResult = CanTrain(eUnit, false, nullptr, eMilitaryFormation, false, true);
         if (!bResult) {
             JustPopFront();
         } else {
-            const auto* pResourceInfo = pUnitInfo->GetStrategicResourceReference();
-            if (pResourceInfo && !HasProductionProgress(eUnit)) {
-                const auto eResource = ResourceTypes(pResourceInfo->GetCollectionIndex());
-                auto& kPlayer = Player::Manager::GetInstance().GetPlayer(GetCity().GetOwner());
-                auto& kPlayerResources = kPlayer.EditResources();
-                const int iRequiredResourceAmount = GetUnitResourceCost(eUnit, eMilitaryFormation);
-                if (kPlayerResources.GetResourceAmount(eResource,
-                        ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true) < iRequiredResourceAmount) {
-                    GetQueue().PopFront();
-                    if (GetSize()) m_bRequiresFrontCheck = true;
-                    bResult = false;
-                } else {
-                    kPlayerResources.ChangeReservedResourceAmount(eResource, iRequiredResourceAmount);
+            if (pUnitInfo->GetStrategicResource() &&
+                !HasProductionProgress(UnitTypes(pUnitInfo->GetCollectionIndex()))) {
+                const auto* pResourceInfo = pUnitInfo->GetStrategicResourceReference();
+                if (pResourceInfo) {
+                    ResourceTypes eResource = ResourceTypes(pResourceInfo->GetCollectionIndex());
+                    auto& kPlayer = Player::Manager::GetInstance().GetPlayer(GetCity().GetOwner());
+                    auto& kPlayerResources = kPlayer.EditResources();
+                    int iRequiredResourceAmount =
+                        GetUnitResourceCost(eUnit, pFront->GetMilitaryFormationType());
+                    if (kPlayerResources.GetResourceAmount(eResource,
+                            ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true) < iRequiredResourceAmount) {
+                        GetQueue().PopFront();
+                        if (GetQueue().GetSize()) m_bRequiresFrontCheck = true;
+                        bResult = false;
+                    } else {
+                        kPlayerResources.ChangeReservedResourceAmount(eResource, iRequiredResourceAmount);
+                    }
                 }
             }
         }
@@ -1199,10 +1205,11 @@ bool BuildQueue::OnNewFrontDistrict() {
 // Linux XP2 RVA 0x285ada0
 bool BuildQueue::OnNewFrontBuilding() {
     const auto* pFront = Front();
-    const auto eBuilding = pFront->GetBuildingType();
+    GameCore::BuildingTypes eBuilding = pFront->GetBuildingType();
     const auto eDirective = pFront->eDirective;
     bool bResult = false;
-    const auto* pBuildingInfo = Definitions::GetBuildingDefinitions().At(uint(eBuilding));
+    const GameCore::Definition::BuildingReference pBuildingInfo =
+        Definitions::GetBuildingDefinitions().At(uint(eBuilding));
     if (pBuildingInfo) {
         Requirements::Results kResults;
         if (!CanConstruct(eBuilding, kResults, false, false, false, true, false)) {
@@ -1212,14 +1219,16 @@ bool BuildQueue::OnNewFrontBuilding() {
             auto& kPlayerResources = kPlayer.EditResources();
             const auto& kResourceCosts = Definitions::GetBuilding_ResourceCostDefinitions();
             bResult = true;
-            for (auto it = kResourceCosts.begin(); it != kResourceCosts.end(); ++it) {
-                const auto* pResourceCostInfo = *it;
+            const auto resourceCostsEnd = kResourceCosts.end();
+            for (auto it = kResourceCosts.begin(); it != resourceCostsEnd; ++it) {
+                GameCore::Definition::Building_ResourceCost* const pResourceCostInfo = *it;
                 if (!pResourceCostInfo || !pResourceCostInfo->GetBuildingReference() ||
                     !pResourceCostInfo->GetResourceReference()) continue;
                 if (pResourceCostInfo->GetBuildingReference()->GetCollectionIndex() != uint(eBuilding)) continue;
 
-                const auto eResource = ResourceTypes(pResourceCostInfo->GetResourceReference()->GetCollectionIndex());
-                const int iRequiredResourceAmount = pResourceCostInfo->GetStartProductionCost();
+                ResourceTypes eResource =
+                    ResourceTypes(pResourceCostInfo->GetResourceReference()->GetCollectionIndex());
+                int iRequiredResourceAmount = pResourceCostInfo->GetStartProductionCost();
                 if (kPlayerResources.GetResourceAmount(eResource,
                         ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true) < iRequiredResourceAmount) {
                     JustPopFront();
@@ -1231,25 +1240,25 @@ bool BuildQueue::OnNewFrontBuilding() {
 
             if (bResult) {
                 if (pBuildingInfo->IsRequiresPlacement()) {
-                    const auto& kInputLocation = pFront->GetLocation();
-                    if (kInputLocation.IsValid()) {
+                    if (pFront->GetLocation().IsValid()) {
                         const auto* pkMap = Context::Globals::GetMap();
-                        const auto* pkWonderPlot = pkMap->GetPlot(kInputLocation);
+                        const auto* pkWonderPlot = pkMap->GetPlot(pFront->GetLocation());
                         if (!pkWonderPlot) {
                             JustPopFront();
                             bResult = false;
                         } else {
                             const auto& kImprovementBuilder = pkMap->GetImprovementBuilder();
                             const auto& kTerrainBuilder = pkMap->GetTerrainBuilder();
-                            const bool modifiedValidFeature = GetValidFeatureForWonder(pkWonderPlot->GetFeatureType());
-                            const bool canAutomaticallyRemoveFeature =
+                            bool modifiedValidFeature = GetValidFeatureForWonder(pkWonderPlot->GetFeatureType());
+                            bool canAutomaticallyRemoveFeature =
                                 kTerrainBuilder.CanCityRemoveFeature(pkWonderPlot, GetCity(), false);
-                            const bool canAutomaticallyHarvestResource =
+                            bool canAutomaticallyHarvestResource =
                                 Map::Resource::Manager::CanCityAutoHarvestResource(pkWonderPlot, GetCity(), false);
-                            if (kImprovementBuilder.CanHaveWonder(pkWonderPlot, eBuilding, GetCity().GetOwner(),
-                                    false, canAutomaticallyRemoveFeature, canAutomaticallyHarvestResource, false,
-                                    modifiedValidFeature, &GetCity())) {
-                                bResult = PreCreateBuilding(*pBuildingInfo, kInputLocation);
+                            if (kImprovementBuilder.CanHaveWonder(pkWonderPlot, eBuilding,
+                                    GetCity().GetOwner(), false, canAutomaticallyRemoveFeature,
+                                    canAutomaticallyHarvestResource, false, modifiedValidFeature,
+                                    m_pCity.get())) {
+                                bResult = PreCreateBuilding(*pBuildingInfo, pFront->GetLocation());
                             } else {
                                 JustPopFront();
                                 bResult = false;
@@ -1257,7 +1266,7 @@ bool BuildQueue::OnNewFrontBuilding() {
                         }
                     } else {
                         const auto* pkWonderPlot =
-                            Rules::Cities::Get().GetBestWonderLocation(&GetCity(), eBuilding);
+                            Rules::Cities::Get().GetBestWonderLocation(m_pCity.get(), eBuilding);
                         if (pkWonderPlot) {
                             bResult = PreCreateBuilding(*pBuildingInfo, pkWonderPlot->GetLocation());
                         } else {
@@ -1280,28 +1289,30 @@ bool BuildQueue::OnNewFrontBuilding() {
 // Linux XP2 RVA 0x285a1a0
 void BuildQueue::RemoveReservedResources(GameCore::City::BuildQueueNode * pFront) {
     if (!pFront) return;
-    auto& kPlayer = Context::Globals::GetPlayer(GetCity().GetOwner());
-    if (!kPlayer.IsMajor()) return;
+    if (!Context::Globals::GetPlayer(GetCity().GetOwner()).IsMajor()) return;
 
-    const auto eUnitType = pFront->GetUnitType();
+    UnitTypes eUnitType = pFront->GetUnitType();
     if (eUnitType != UnitTypes::NO_UNIT && !HasProductionProgress(eUnitType)) {
-        const auto pUnitInfo = Definitions::GetUnitDefinitions().At(uint(eUnitType));
+        GameCore::Definition::UnitReference pUnitInfo =
+            Definitions::GetUnitDefinitions().At(uint(eUnitType));
         if (pUnitInfo) {
             const auto* pResourceInfo = pUnitInfo->GetStrategicResourceReference();
             if (pResourceInfo) {
                 const auto eFormation = pFront->GetMilitaryFormationType();
                 const auto eResource = ResourceTypes(pResourceInfo->GetCollectionIndex());
-                const int iResourceCost = GetUnitResourceCost(eUnitType, eFormation);
+                int iResourceCost = GetUnitResourceCost(eUnitType, eFormation);
+                auto& kPlayer = Context::Globals::GetPlayer(GetCity().GetOwner());
                 auto& kPlayerResources = kPlayer.EditResources();
                 kPlayerResources.ChangeReservedResourceAmount(eResource, -iResourceCost);
             }
         }
     }
 
-    const auto eBuildingType = pFront->GetBuildingType();
+    BuildingTypes eBuildingType = pFront->GetBuildingType();
     if (eBuildingType != BuildingTypes::NO_BUILDING && !HasProductionProgress(eBuildingType)) {
         const auto& kResourceCosts = Definitions::GetBuilding_ResourceCostDefinitions();
-        for (auto it = kResourceCosts.begin(); it != kResourceCosts.end(); ++it) {
+        const auto end = kResourceCosts.end();
+        for (auto it = kResourceCosts.begin(); it != end; ++it) {
             const auto* pResourceCostInfo = *it;
             if (!pResourceCostInfo || !pResourceCostInfo->GetBuildingReference() ||
                 !pResourceCostInfo->GetResourceReference()) continue;
@@ -1314,10 +1325,11 @@ void BuildQueue::RemoveReservedResources(GameCore::City::BuildQueueNode * pFront
         }
     }
 
-    const auto eProjectType = pFront->GetProjectType();
+    ProjectTypes eProjectType = pFront->GetProjectType();
     if (eProjectType != ProjectTypes::NO_PROJECT && !HasProductionProgress(eProjectType)) {
         const auto& kResourceCosts = Definitions::GetProject_ResourceCostDefinitions();
-        for (auto it = kResourceCosts.begin(); it != kResourceCosts.end(); ++it) {
+        const auto end = kResourceCosts.end();
+        for (auto it = kResourceCosts.begin(); it != end; ++it) {
             const auto* pResourceCostInfo = *it;
             if (!pResourceCostInfo || !pResourceCostInfo->GetProjectReference() ||
                 !pResourceCostInfo->GetResourceReference()) continue;
@@ -1325,7 +1337,7 @@ void BuildQueue::RemoveReservedResources(GameCore::City::BuildQueueNode * pFront
 
             const auto eResourceType = ResourceTypes(pResourceCostInfo->GetResourceReference()->GetCollectionIndex());
             auto& kPlayerResources = Context::Globals::GetPlayer(GetCity().GetOwner()).EditResources();
-            const int iAmount = Rules::Economic::Get().AdjustForGameSpeed(
+            int iAmount = Rules::Economic::Get().AdjustForGameSpeed(
                 pResourceCostInfo->GetStartProductionCost());
             kPlayerResources.ChangeReservedResourceAmount(eResourceType, -iAmount);
         }
@@ -3219,9 +3231,10 @@ bool BuildQueue::PostCreateDistrict(const GameCore::Definition::District & kDist
     }
 
     kPlayer.EditDistricts().RecomputeCost(eDistrict);
-    const auto eVisState = Context::Globals::GetLocalPlayerVisibility().GetRevealedState(kLocation);
+    GameCore::RevealedState eVisState = Context::Globals::GetLocalPlayerVisibility().GetRevealedState(
+        pkDistrictPlot->GetLocation());
     Player::Initializer::StartingBuildings(*Context::Globals::GetConfiguration(), kPlayer,
-        kLocation, &EditCity(), eDistrict);
+        pkDistrictPlot->GetLocation(), m_pCity.edit(), eDistrict);
     const bool bVisibilityUpdatesDisabled = Context::Globals::GetPlayerVisibility().AreVisibilityUpdateMessagesDisabled();
     if (eVisState != RevealedState::NOT_REVEALED && !bVisibilityUpdatesDisabled) {
         Reporting::Event::Send(Reporting::Event::Type(0x28d6ebbe), pkDistrict->GetComponentID(), int(eVisState));
@@ -3276,51 +3289,54 @@ bool BuildQueue::CreateDistrict(GameCore::DistrictTypes eDistrictType,
 
 // Linux XP2 RVA 0x2859e60
 bool BuildQueue::PostCreateProject(const GameCore::Definition::Project & kProjectDefinition, bool bIsProduction) {
-    const auto eProject = ProjectTypes(kProjectDefinition.GetCollectionIndex());
+    ProjectTypes eProject = ProjectTypes(kProjectDefinition.GetCollectionIndex());
     auto& kPlayer = Context::Globals::GetPlayer(GetCity().GetOwner());
     kPlayer.EditStats().ProjectAdvanced(eProject);
 
-    const uint uiCostGroup = Rules::Economic::Shared::Instance::GetProjectCostGroup(eProject);
+    uint uiCostGroup = Rules::Economic::Shared::Instance::GetProjectCostGroup(eProject);
     if (uiCostGroup) {
-        const int iCurProp = static_cast<int>(kPlayer.GetDynamicProperties().GetVariant(uiCostGroup));
+        int iCurProp = static_cast<int>(kPlayer.GetDynamicProperties().GetVariant(uiCostGroup));
         kPlayer.EditDynamicProperties().SetVariant(uiCostGroup, iCurProp + 1);
     }
 
-    const auto* pVisualBuildingInfo = kProjectDefinition.GetVisualBuildingReference();
-    const auto eVisualBuilding = pVisualBuildingInfo
-        ? BuildingTypes(pVisualBuildingInfo->GetCollectionIndex()) : BuildingTypes::NO_BUILDING;
-    if (pVisualBuildingInfo) {
-        const int iConstructionPlotIndex = GetConstructionPlot(eVisualBuilding);
+    BuildingTypes eVisualBuilding = BuildingTypes::NO_BUILDING;
+    if (kProjectDefinition.GetVisualBuildingReference()) {
+        const GameCore::Definition::BuildingReference pVisualBuildingInfo =
+            kProjectDefinition.GetVisualBuildingReference();
+        eVisualBuilding = BuildingTypes(pVisualBuildingInfo->GetCollectionIndex());
+        int iConstructionPlotIndex = GetConstructionPlot(eVisualBuilding);
         if (iConstructionPlotIndex != -1) {
-            const auto kBuildingPlot = Map::GetInstance().GetPlotXY(iConstructionPlotIndex);
+            const auto kBuildingPlot =
+                Map::GetInstance().GetPlotXY(GetConstructionPlot(eVisualBuilding));
             PostCreateBuilding(*pVisualBuildingInfo, kBuildingPlot);
         }
     }
 
     const auto& kProjectBuildingCosts = Definitions::GetProject_BuildingCostDefinitions();
     for (auto it = kProjectBuildingCosts.begin(); it != kProjectBuildingCosts.end(); ++it) {
-        const auto* pProjectBuildingCostInfo = *it;
+        GameCore::Definition::Project_BuildingCost* const pProjectBuildingCostInfo = *it;
         if (pProjectBuildingCostInfo->GetProjectTypeHash() != kProjectDefinition.GetProjectTypeHash()) continue;
-        const auto* pConsumedBuildingInfo = pProjectBuildingCostInfo->GetConsumedBuildingReference();
-        if (!pConsumedBuildingInfo) continue;
-        const auto eConsumeBuilding = BuildingTypes(pConsumedBuildingInfo->GetCollectionIndex());
+        if (!pProjectBuildingCostInfo->GetConsumedBuildingReference()) continue;
+        BuildingTypes eConsumeBuilding = BuildingTypes(
+            pProjectBuildingCostInfo->GetConsumedBuildingReference()->GetCollectionIndex());
         if (eConsumeBuilding == BuildingTypes::NO_BUILDING) continue;
         if (GetCity().GetBuildings().HasBuilding(eConsumeBuilding))
             EditCity().EditBuildings().RemoveBuilding(eConsumeBuilding);
     }
 
-    const auto* pProjectXP2Info = Definitions::GetProject_XP2Definitions().Find(kProjectDefinition.GetTypeHash());
+    const auto* const pProjectXP2Info =
+        Definitions::GetProject_XP2Definitions().Find(kProjectDefinition.GetProjectTypeHash());
     if (pProjectXP2Info) {
-        const auto* pCreateBuildingInfo = pProjectXP2Info->GetCreateBuildingReference();
-        if (pCreateBuildingInfo) {
-            const auto eCreateBuilding = BuildingTypes(pCreateBuildingInfo->GetCollectionIndex());
+        if (pProjectXP2Info->GetCreateBuildingReference()) {
+            BuildingTypes eCreateBuilding = BuildingTypes(
+                pProjectXP2Info->GetCreateBuildingReference()->GetCollectionIndex());
             const GameCore::PlotCoord kBuildingPlot;
             CreateBuilding(eCreateBuilding, kBuildingPlot, 100, true, false);
         }
     }
 
     kPlayer.GetSignals().OnProjectAdvancedInCity.Dispatch(eProject, GetCity().GetID());
-    Context::Globals::GetGame()->GetSignals().OnProjectAdvancedInCity.Dispatch(&EditCity(), eProject);
+    Context::Globals::GetGame()->GetSignals().OnProjectAdvancedInCity.Dispatch(m_pCity.edit(), eProject);
     Reporting::Event::Send(Reporting::Event::Type(0x3182bc8e), GetCity().GetComponentID(),
         int(bIsProduction ? 3 : 2), int(eProject), int(eVisualBuilding));
 
@@ -3632,19 +3648,14 @@ bool BuildQueue::Add(const GameCore::City::Operations::Operation & kNode,
 
     GameCore::City::BuildQueueNode kNewNode;
     CopyFromOperationNode(kNewNode, kNode);
-    const bool bIsFirst = IsEmpty();
+    bool bIsFirst = IsEmpty();
     if (bIsFirst) m_uiPreviousProductionTypeHash = 0;
 
     bool bResult = false;
-    if (eMode == InsertMode::REPLACE_AT) {
-        if (uint(iDestinationLocation) >= uint(GetSize())) return false;
-        if (iDestinationLocation == 0) OnRemoveFrontEntry();
-        GetQueue().RemoveAt(uint(iDestinationLocation));
-        GetQueue().InsertAt(uint(iDestinationLocation), kNewNode);
-    } else if (eMode == InsertMode::INSERT_AT) {
+    if (eMode == InsertMode::REPLACE_AT || eMode == InsertMode::INSERT_AT) {
         if (GetSize() <= iDestinationLocation) iDestinationLocation = GetSize();
         if (iDestinationLocation < 0) iDestinationLocation = 0;
-        if (iDestinationLocation == 0) {
+        if (eMode == InsertMode::INSERT_AT && iDestinationLocation == 0) {
             GetQueue().PushFront(kNewNode);
             m_bRequiresFrontCheck = true;
             bResult = DoNewFrontCheck();
@@ -3653,7 +3664,11 @@ bool BuildQueue::Add(const GameCore::City::Operations::Operation & kNode,
         if (iDestinationLocation == GetSize()) {
             iDestinationLocation = int(GetQueue().GetSize());
             GetQueue().PushBack(kNewNode);
+        } else if (eMode == InsertMode::INSERT_AT) {
+            GetQueue().InsertAt(uint(iDestinationLocation), kNewNode);
         } else {
+            if (iDestinationLocation == 0) OnRemoveFrontEntry();
+            GetQueue().RemoveAt(uint(iDestinationLocation));
             GetQueue().InsertAt(uint(iDestinationLocation), kNewNode);
         }
     } else if (eMode == InsertMode::EXCLUSIVE || eMode == InsertMode::APPEND) {
@@ -3899,11 +3914,14 @@ int BuildQueue::GetPercentComplete(GameCore::UnitTypes eUnit) const {
 // Linux XP2 RVA 0x285a4b0
 int BuildQueue::NumEntries(GameCore::UnitTypes eUnit) const {
     const auto index = Types::GetIndex(eUnit);
+    if (GetSize() == 0) return 0;
+    uint i = 0;
     int count = 0;
-    for (uint i = 0; i < GetSize(); ++i) {
+    do {
         const auto* node = GetAt(i);
         if (node->eDirective == OrderTypes::ORDER_TRAIN && node->GetUnitType() == index) ++count;
-    }
+        ++i;
+    } while (i < GetSize());
     return count;
 }
 
@@ -3973,11 +3991,14 @@ int BuildQueue::GetPercentComplete(GameCore::BuildingTypes eBuilding) const {
 // Linux XP2 RVA 0x285a530
 int BuildQueue::NumEntries(GameCore::BuildingTypes eBuilding) const {
     const auto index = Types::GetIndex(eBuilding);
+    if (GetSize() == 0) return 0;
+    uint i = 0;
     int count = 0;
-    for (uint i = 0; i < GetSize(); ++i) {
+    do {
         const auto* node = GetAt(i);
         if (node->eDirective == OrderTypes::ORDER_CONSTRUCT && node->GetBuildingType() == index) ++count;
-    }
+        ++i;
+    } while (i < GetSize());
     return count;
 }
 
@@ -4009,11 +4030,14 @@ int BuildQueue::GetPercentComplete(GameCore::DistrictTypes eDistrict) const {
 // Linux XP2 RVA 0x285a5b0
 int BuildQueue::NumEntries(GameCore::DistrictTypes eDistrict) const {
     const auto index = Types::GetIndex(eDistrict);
+    if (GetSize() == 0) return 0;
+    uint i = 0;
     int count = 0;
-    for (uint i = 0; i < GetSize(); ++i) {
+    do {
         const auto* node = GetAt(i);
         if (node->eDirective == OrderTypes::ORDER_ZONE && node->GetDistrictType() == index) ++count;
-    }
+        ++i;
+    } while (i < GetSize());
     return count;
 }
 
@@ -4045,11 +4069,14 @@ int BuildQueue::GetPercentComplete(GameCore::ProjectTypes eProject) const {
 // Linux XP2 RVA 0x285a630
 int BuildQueue::NumEntries(GameCore::ProjectTypes eProject) const {
     const auto index = Types::GetIndex(eProject);
+    if (GetSize() == 0) return 0;
+    uint i = 0;
     int count = 0;
-    for (uint i = 0; i < GetSize(); ++i) {
+    do {
         const auto* node = GetAt(i);
         if (node->eDirective == OrderTypes::ORDER_ADVANCE && node->GetProjectType() == index) ++count;
-    }
+        ++i;
+    } while (i < GetSize());
     return count;
 }
 
