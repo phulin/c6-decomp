@@ -18,6 +18,14 @@ void ReligiousManager::Destroy() {
     m_aPlayerReligious.clear();
 }
 
+// Linux XP2 RVA 0x2182ec0
+Religious& ReligiousManager::GetReligiousAi(PlayerTypes player) {
+    for (const auto& pkReligion : m_aPlayerReligious) {
+        if (pkReligion->GetOwner() == player) return *pkReligion;
+    }
+    return *m_aPlayerReligious[0];
+}
+
 // Linux XP2 RVA 0x2182fa0
 void ReligiousManager::OnPlayerIntroduced(GameCore::PlayerTypes ePlayer) {
     if (ePlayer != PlayerTypes{-1}) AddReligiousAi(ePlayer);
