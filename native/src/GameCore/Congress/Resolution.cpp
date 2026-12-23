@@ -53,7 +53,7 @@
 #include "GameCore/Phase/Processor.hpp"
 #include "Platform/Memory.hpp"
 #include "String/BasicT.inl"
-#include "Types/StaticArray.inl"
+#include "Types/StaticArrayIterators.inl"
 #include "Types/Vector.inl"
 
 #include <algorithm>
