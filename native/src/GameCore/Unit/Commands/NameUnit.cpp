@@ -8,7 +8,7 @@
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
-#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Game/Signals.inl"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/UnitID.hpp"
 #include "GameCore/Unit/Commands/Command.hpp"
@@ -92,11 +92,12 @@ bool NameUnit::CanStart(const GameCore::Unit::Instance* pkUnit,
 // Linux XP2 RVA 0x2d8cc60
 void NameUnit::Start(GameCore::Unit::Instance* pkUnit,
                      const GameCore::Unit::Commands::Command& kCommand) {
-    const auto* parameters = static_cast<const ClassParameters*>(kCommand.pkParameters.get());
-    String::BasicU8 name(parameters->sName);
+    String::BasicU8 name(static_cast<const ClassParameters*>(kCommand.pkParameters.get())->sName);
     if (pkUnit) {
         pkUnit->EditExperience().SetVeteranName(name);
-        GameCore::Context::Globals::GetGame()->GetSignals().OnUnitNamed.Dispatch(pkUnit);
+        auto* game = GameCore::Context::Globals::GetGame();
+        auto& gameSignals = game->GetSignals();
+        gameSignals.OnUnitNamed.Dispatch(pkUnit);
     }
     BaseHandler::Start(pkUnit, kCommand);
 }

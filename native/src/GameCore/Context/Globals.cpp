@@ -1,5 +1,5 @@
 #include "GameCore/Game/Initializer.hpp"
-#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Context/EditGame.inl"
 #include "Database/IDatabaseConnection1.hpp"
 #include "GameCore/Configuration/Game/Instance.hpp"
 #include "GameCore/Context/Instance.hpp"
@@ -36,11 +36,6 @@ GameCore::Interfaces::ILogFile1 * Globals::GetLogFile() {
 // Linux XP2 RVA 0x2103fb0
 GameCore::Interfaces::IEngineUtility1 * Globals::GetEngineUtility() {
     return ms_pkEngineUtility;
-}
-
-// Linux XP2 RVA 0x21e3ef0
-GameCore::Game::Instance * Globals::EditGame() {
-    return ms_pkCurrentGame;
 }
 
 // Linux XP2 RVA 0x263d820

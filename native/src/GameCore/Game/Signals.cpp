@@ -1,12 +1,7 @@
 #include "GameCore/Game/Instance.hpp"
-#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Game/Signals.inl"
 
 namespace GameCore::Game {
-
-// Linux XP2 RVA 0x1fe3900
-Signals& Instance::GetSignals() {
-    return *m_pkGameSignals;
-}
 
 // Linux XP2 RVA 0x2661e50
 uint Instance::IncrementGameStateLock() {

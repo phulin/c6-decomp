@@ -31,11 +31,11 @@
 #include "GameCore/Definition/UnitAbility.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
-#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Game/Signals.inl"
 #include "GameCore/Message/Signal.inl"
 #include "GameCore/ObjectPairing/Manager.hpp"
 #include "GameCore/Player/ComponentID.inl"
-#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/ComponentIDAccess.inl"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Player/Treasury.hpp"
@@ -74,8 +74,7 @@ bool Upgrade::CanStart(const GameCore::Unit::Instance* pkUnit, const Command& kR
 
 // Linux XP2 RVA 0x2d918f0
 void Upgrade::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) {
-    GameCore::PlayerTypes owner = pkUnit->GetOwner();
-    GameCore::Player::Instance* player = &Context::Globals::GetPlayer(owner);
+    GameCore::Player::Instance* player = &Context::Globals::GetPlayer(pkUnit->GetOwner());
     GameCore::UnitTypes upgradeType = GameCore::Unit::Upgrade::Manager::Get().GetUpgradeUnitType(pkUnit);
 
     Reporting::Event::Send(Reporting::Event::Type(0xfc7db95eu, GetHash()), pkUnit->GetComponentID(), 0);
