@@ -85,9 +85,6 @@ const char * BarbarianTribeName::GetTypeName() const {
 // Linux XP2 RVA 0x263da70
 const char * BarbarianTribeName::GetTribeDisplayName() const { return m_TribeDisplayName.c_str(); }
 
-// Linux XP2 RVA 0x26b3290
-const GameCore::Definition::BarbarianTribe * BarbarianTribeName::GetTribeTypeReference() const { return m_TribeTypeReference; }
-
 // Linux XP2 RVA 0x2829460
 const char * BarbarianTribeName::GetTribeNameType() const {
     return m_TribeNameType.c_str();

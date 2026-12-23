@@ -72,16 +72,6 @@ int32 GameCore::Definition::BarbarianTribe::GetPercentRangedUnits() const {
     return m_PercentRangedUnits;
 }
 
-// Linux XP2 RVA 0x2829580
-int32 GameCore::Definition::BarbarianTribe::GetCityAttackBoldness() const {
-    return m_CityAttackBoldness;
-}
-
-// Linux XP2 RVA 0x2829600
-int32 GameCore::Definition::BarbarianTribe::GetRaidingBoldness() const {
-    return m_RaidingBoldness;
-}
-
 // Linux XP2 RVA 0x28298c0
 uint32 GameCore::Definition::BarbarianTribe::GetTribeTypeHash() const {
     return m_TribeTypeHash;
