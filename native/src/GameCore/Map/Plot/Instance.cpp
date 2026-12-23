@@ -413,11 +413,6 @@ GameCore::TerrainClassTypes Plot::Instance::GetTerrainClassType() const {
     return Map::GetTerrainClassType(GetTerrainType());
 }
 
-// Linux XP2 RVA 0x1fe2430
-GameCore::ImprovementTypes Plot::Instance::GetImprovementType() const {
-    return static_cast<GameCore::ImprovementTypes>(m_kVariants.m_eImprovementType);
-}
-
 // Linux XP2 RVA 0x242e6d0
 GameCore::PlayerTypes Plot::Instance::GetImprovementOwner() const {
     return static_cast<GameCore::PlayerTypes>(m_kVariants.m_eImprovementOwner);
@@ -742,11 +737,6 @@ bool Plot::Instance::IsCanyon() const {
     return false;
 }
 
-// Linux XP2 RVA 0x1fe24c0
-bool Plot::Instance::IsImpassable() const {
-    return m_kConstants.m_bIsImpassable;
-}
-
 // Linux XP2 RVA 0x2bc9ad0
 bool Plot::Instance::IsAllowImpassableMovement() const {
     return false;
@@ -935,12 +925,6 @@ bool Instance::IsFreshWater() const {
 } // namespace GameCore::Map::Plot
 
 namespace GameCore::Map::Plot {
-
-// Linux XP2 RVA 0x20e3580
-bool Instance::IsMountain() const {
-    const uint16 index = static_cast<uint16>(m_kConstants.m_eTerrainType - 2);
-    return index <= 12u && ((0x1249u >> index) & 1u) != 0;
-}
 
 // Linux XP2 RVA 0x2bc9510
 int Instance::GetMovementCost() const {

@@ -8,7 +8,7 @@
 #include "GameCore/Definition/TerrainClass.hpp"
 #include "GameCore/Game/NationalParks.hpp"
 #include "GameCore/ImprovementInitializationParameters.hpp"
-#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.inl"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Stats.hpp"

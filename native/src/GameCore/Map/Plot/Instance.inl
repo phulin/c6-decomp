@@ -19,4 +19,20 @@ inline bool Instance::IsRoughGround() const {
     return IsHills() || IsMountain() || IsCanyon() || m_kConstants.m_bRoughFeature;
 }
 
+// Linux XP2 RVA 0x1fe2430
+inline GameCore::ImprovementTypes Instance::GetImprovementType() const {
+    return static_cast<GameCore::ImprovementTypes>(m_kVariants.m_eImprovementType);
+}
+
+// Linux XP2 RVA 0x1fe24c0
+inline bool Instance::IsImpassable() const {
+    return m_kConstants.m_bIsImpassable;
+}
+
+// Linux XP2 RVA 0x20e3580
+inline bool Instance::IsMountain() const {
+    const uint16 index = static_cast<uint16>(m_kConstants.m_eTerrainType - 2);
+    return index <= 12u && ((0x1249u >> index) & 1u) != 0;
+}
+
 } // namespace GameCore::Map::Plot
