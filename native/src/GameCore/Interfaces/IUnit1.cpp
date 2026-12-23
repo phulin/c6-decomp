@@ -10,6 +10,10 @@
 
 namespace GameCore::Interfaces {
 
+// Linux XP2 RVA 0x2c93da0
+// Linux XP2 RVA 0x2c93db0
+IUnit1::~IUnit1() = default;
+
 // Linux XP2 RVA 0x2c93d00
 ::Types::GUID IUnit1::GetInterfaceId() {
     return {0x2ae7465d, 0x80c6, 0x48f9,
