@@ -443,13 +443,13 @@ uint NameManager::GetUnitNameSuffix(const GameCore::Unit::Instance & unit) {
         const uint promotionHash = unitDefinition->GetPromotionClassHash();
         if (domainHash == 0xb6e1baac) {
             switch (promotionHash) {
+            case 0x30fa72c3: result = 0x597a3134; break;
             case 0xf3d8b4e2: result = 0x9558e8d2; break;
             case 0xf8a352ea: result = 0x7e225b79; break;
             case 0x0d3ca786: result = 0xb914a956; break;
             case 0x99e11a9f:
             case 0x1ccacbf9: result = 0xba51fd63; break;
             case 0x7c2e488b: result = 0x6945c414; break;
-            case 0x30fa72c3: result = 0x597a3134; break;
             case 0xf056b486:
             case 0x15780fde: result = 0x61ad12f2; break;
             }
