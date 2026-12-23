@@ -11,7 +11,7 @@
 #include "GameCore/Map/Region/Container.hpp"
 #include "GameCore/Map/Region/ContinentMarking.hpp"
 #include "GameCore/Map/Region/Instance.hpp"
-#include "GameCore/Map/Region/RegionSplitter.hpp"
+#include "GameCore/Map/Region/RegionSplitter.inl"
 #include "GameCore/Pathfinder/InitializationParameters.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/Pathfinder/Instance.hpp"

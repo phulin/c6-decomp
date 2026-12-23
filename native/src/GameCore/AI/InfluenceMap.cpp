@@ -9,7 +9,7 @@
 #include "GameCore/AI/InfluenceMap.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/AI/Planning/Instance.hpp"
-#include "GameCore/AI/UnitInfluenceJob.hpp"
+#include "GameCore/AI/UnitInfluenceJob.inl"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Commands/RangeAttack.hpp"
 #include "GameCore/City/Districts.hpp"
