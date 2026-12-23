@@ -42,18 +42,24 @@ void ICityManager::Register(lua_State* L) {
 
 // Linux XP2 RVA 0x2ca5950
 int32 ICityManager::lGetCity(lua_State* L) {
-    const int top = lua_gettop(L);
-    if (top <= 0) return 0;
-    Player::ComponentID id;
-    if (!::Lua::Details::Get(L, &id, 1) && top == 2) {
-        id.SetPlayer(PlayerTypes(lua_tointeger(L, 1)));
-        id.SetID(lua_tointeger(L, 2));
+    int iParamCount = lua_gettop(L);
+    if (iParamCount > 0) {
+        Player::ComponentID kID;
+        if (!::Lua::Details::Get(L, &kID, 1)) {
+            if (iParamCount == 2) {
+                kID.SetPlayer(PlayerTypes(lua_tointeger(L, 1)));
+                kID.SetID(lua_tointeger(L, 2));
+            }
+        }
+        if (kID.IsValid()) {
+            auto* pkCity = City::CManager::EditCity(kID);
+            if (pkCity) {
+                ICity::Push(L, pkCity);
+                return 1;
+            }
+        }
     }
-    if (!id.IsValid()) return 0;
-    auto* instance = City::CManager::EditCity(id);
-    if (!instance) return 0;
-    ICity::Push(L, instance);
-    return 1;
+    return 0;
 }
 
 // Linux XP2 RVA 0x2ca5a00
@@ -80,18 +86,24 @@ int32 ICityManager::lSetAsOriginalCapital(lua_State* L) {
 
 // Linux XP2 RVA 0x2ca5c60
 int32 ICityManager::lGetDistrict(lua_State* L) {
-    const int top = lua_gettop(L);
-    if (top <= 0) return 0;
-    Player::ComponentID id;
-    if (!::Lua::Details::Get(L, &id, 1) && top == 2) {
-        id.SetPlayer(PlayerTypes(lua_tointeger(L, 1)));
-        id.SetID(lua_tointeger(L, 2));
+    int iParamCount = lua_gettop(L);
+    if (iParamCount > 0) {
+        Player::ComponentID kID;
+        if (!::Lua::Details::Get(L, &kID, 1)) {
+            if (iParamCount == 2) {
+                kID.SetPlayer(PlayerTypes(lua_tointeger(L, 1)));
+                kID.SetID(lua_tointeger(L, 2));
+            }
+        }
+        if (kID.IsValid()) {
+            auto* pkDistrict = City::CManager::EditDistrict(kID);
+            if (pkDistrict) {
+                IDistrict::Push(L, pkDistrict);
+                return 1;
+            }
+        }
     }
-    if (!id.IsValid()) return 0;
-    auto* instance = City::CManager::EditDistrict(id);
-    if (!instance) return 0;
-    IDistrict::Push(L, instance);
-    return 1;
+    return 0;
 }
 
 // Linux XP2 RVA 0x2ca5d10
