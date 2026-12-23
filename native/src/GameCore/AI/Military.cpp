@@ -122,19 +122,9 @@ bool Military::CanConstructUnits() const {
     return m_allowUnitConstruction.get();
 }
 
-// Linux XP2 RVA 0x21143c0
-::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> >& Military::GetAllowedOperationTypes() {
-    return m_allowedOperationTypes.edit();
-}
-
 // Linux XP2 RVA 0x208e930
 bool Military::IsPreparingForWarWith(GameCore::PlayerTypes player) const {
     return m_prepareForWarWith.get()[static_cast<unsigned long>(player)];
-}
-
-// Linux XP2 RVA 0x210f9d0
-::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0> >& Military::GetScoutUses() {
-    return m_scoutUsePreferences.edit().edit();
 }
 
 // Linux XP2 RVA 0x2c9ff00
