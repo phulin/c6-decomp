@@ -31,8 +31,8 @@ GameEffectAnalysis::AnalysisData* AdjustDiplomaticBuildingFavorPerTurnEffect::In
         3207, 0x33, 0) BuildingFavorPerTurnData;
     // XP2 stores through null at 0x20c728a and 0x20c7291. Keep the allocated
     // object here for nonzero Amount. Stock data supplies Favor instead.
-    data->m_amount = amount;
     data->m_building = BuildingTypes{int(building)};
+    data->m_amount = amount;
     return data;
 }
 
