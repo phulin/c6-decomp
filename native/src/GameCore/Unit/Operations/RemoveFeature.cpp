@@ -141,15 +141,13 @@ void RemoveFeature::Start(GameCore::Unit::Instance * pkUnit, const Node &, Start
     }
 
     pkUnit->ChangeBuildCharges(-1);
-    if (pkUnit->GetBuildCharges() > 0 || pkUnit->IsCombat()) {
+    if (pkUnit->GetBuildCharges() <= 0 && !pkUnit->IsCombat()) {
+        GameCore::Reporting::Event::Send(
+            GameCore::Reporting::Event::Type(0xc1300ee7u), pkUnit->GetComponentID(), 0);
+        kPlayer.EditUnits().DelayedDestroy(pkUnit);
+    } else {
         pkUnit->FinishMoves();
-        kCallerData.bAction = true;
-        return;
     }
-    GameCore::Reporting::Event::Send(
-        GameCore::Reporting::Event::Type(0xc1300ee7u), pkUnit->GetComponentID(), 0);
-    kPlayer.EditUnits().DelayedDestroy(pkUnit);
-    pkUnit->FinishMoves();
     kCallerData.bAction = true;
 }
 
