@@ -1,3 +1,5 @@
+#include "GameCore/Message/Functions.inl"
+#include "GameCore/Message/Signal.inl"
 #include "GameCore/AI/Operation/TeamDefinition.hpp"
 #include "GameCore/AI/Operation/TeamRequirement.hpp"
 #include "FixedPointT.inl"
@@ -38,11 +40,13 @@
 #include "GameCore/Interfaces/ILoggingManager1.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Signals.hpp"
 #include "GameCore/Game/NameManager.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Signals.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Unit/Experience.hpp"
@@ -183,6 +187,102 @@ bool Military::HasActiveOperationAgainst(GameCore::PlayerTypes player, bool must
 
 // Linux XP2 RVA 0x2147540
 Military::~Military() = default;
+
+// Linux XP2 RVA 0x2147700
+void Military::Initialize(GameCore::Player::Instance* player) {
+    m_player = player;
+    InitArchive();
+    InitializeLists(m_player);
+    m_activeOperations.Clear();
+    m_opEvaluators.clear();
+    m_regionalMilitaryStrength.edit().assign(64, 0);
+    m_turnsCitiesTaken.edit().clear();
+    m_regionalCombatStrength = 0;
+    m_regionalEnemyStrength = 0;
+    m_regionalOtherStrength = 0;
+    m_onWarFooting = false;
+    m_genericUnitPreference = FixedPoint{0};
+    m_desiredNumExplorers = 0;
+    m_desiredNumNavalExplorers = m_player->IsMajor();
+    m_currentExplorers = 0;
+    m_currentNavalExplorers = 0;
+    m_allowUnitConstruction = true;
+    m_mostDesiredTech = GameCore::TechTypes{-1};
+}
+
+// Linux XP2 RVA 0x2145be0
+void Military::InitializeLists(const GameCore::Player::Instance* player) {
+    m_doneOffTurn = false;
+    if (GlobalAi::HasAiPersonality(player)) {
+        const GameCore::LeaderTypes type = GlobalAi::GetLeaderType(player);
+        auto& globalAi = Context::Globals::GetGame()->GetGlobalAi();
+        const char* operationsList = "Default_List";
+        if (type != GameCore::LeaderTypes{-1}) {
+            const GameCore::Definition::Leader* leader =
+                Definitions::GetLeaderDefinitions().At(static_cast<unsigned int>(type));
+            const char* leaderName = leader->GetLeaderType();
+            globalAi.GetOperationsHandler().ExecuteLeaderQuery(
+                m_allowedOperationTypes.edit(), leaderName,
+                player->GetCivilizationType(), player->GetHandicap());
+            globalAi.GetPerWarOperationsHandler().ExecuteLeaderQuery(
+                m_perWarOperationTypes.edit(), leaderName,
+                player->GetCivilizationType(), player->GetHandicap());
+            globalAi.GetUnitPreferenceHandler().ExecuteLeaderQuery(
+                m_defaultUnitPreferences.edit(), leaderName,
+                player->GetCivilizationType(), player->GetHandicap());
+            globalAi.GetScoutUseHandler().ExecuteLeaderQuery(
+                m_scoutUsePreferences.edit().edit(), leaderName,
+                player->GetCivilizationType(), player->GetHandicap());
+
+            while (leader && !leader->GetOperationList()) {
+                leader = leader->GetInheritLeaderReference();
+            }
+            if (leader) operationsList = leader->GetOperationList();
+        } else {
+            m_allowedOperationTypes.edit().assign(
+                Definitions::GetAiOperationTypeDefinitions().GetCount(), 0);
+            m_perWarOperationTypes.edit().assign(
+                Definitions::GetAiOperationTypeDefinitions().GetCount(), 0);
+            m_defaultUnitPreferences.edit().assign(
+                Definitions::GetUnitPromotionClassDefinitions().GetCount(), FixedPoint{0});
+            m_scoutUsePreferences.edit().Reset(FixedPoint{0});
+        }
+
+        Operation::Operation::InitializeDefinitionList(operationsList, m_allowedOperations);
+        m_currentOperationTypes.edit().assign(m_allowedOperationTypes.get().size(), 0);
+        m_modifiedUnitPreferences.edit().assign(
+            m_defaultUnitPreferences.get().size(), FixedPoint{0});
+        m_pseudoYieldPreferences.edit().assign(
+            Definitions::GetPseudoYieldDefinitions().GetCount(), FixedPoint{0});
+        m_playerRivals.edit().assign(64, false);
+        m_prepareForWarWith.edit().assign(64, false);
+        m_levyMilitaryCost.edit().assign(64, FixedPoint{0});
+        m_levyMilitaryValue.edit().assign(64, FixedPoint{0});
+    }
+
+    m_turnActivateSignal = m_player->GetSignals().OnTurnActivate.Subscribe(
+        Message::Slot(this, &Military::DoTurnActivate));
+    m_startNewTurnSignal = m_player->GetSignals().OnStartNewTurn.Subscribe(
+        // Linux XP2 RVA 0x214d580
+        [this](const GameCore::AI::Control::ControlPriority&) {
+            m_doneOffTurn = false;
+            return true;
+        });
+    m_offturnProcessingSignal = m_player->GetSignals().OnOffTurnProcessing.Subscribe(
+        Message::Slot(this, &Military::UpdateOffTurn));
+
+    m_playerDiedSignal = Context::Globals::GetGame()->GetSignals().OnPlayerDestroyed.Subscribe(
+        // Linux XP2 RVA 0x214d660
+        [this](const GameCore::Player::Instance* player) {
+            EndOperationsAgainst(player->GetID());
+        });
+    m_cityConqueredSignal = Context::Globals::GetGame()->GetSignals().OnCityConquered.Subscribe(
+        Message::Slot(this, &Military::OnCityConquered));
+    m_connectionSignal = Context::Globals::GetGame()->GetSignals().OnPlayerConnected.Subscribe(
+        Message::Slot(this, &Military::OnPlayerConnectionChanged));
+    m_disconnectionSignal = Context::Globals::GetGame()->GetSignals().OnPlayerDisconnected.Subscribe(
+        Message::Slot(this, &Military::OnPlayerConnectionChanged));
+}
 
 } // namespace GameCore::AI
 
