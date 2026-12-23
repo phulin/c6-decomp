@@ -1,3 +1,4 @@
+#include "FAutoVariableAccess.inl"
 #include "GameCore/AI/Control/Factory.hpp"
 #include "AutoVariableString.hpp"
 #include "FAutoArchive.hpp"
@@ -13,6 +14,7 @@
 #include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "Serialization/IStream.hpp"
 
@@ -33,6 +35,45 @@ GameCore::AI::Control::Handle Factory::CreateContract(GameCore::AI::Control::Con
     Handle result;
     result.Subscribe(CreateRawContract(contractType));
     return result;
+}
+
+// Linux XP2 RVA 0x201ca10
+Contract * Factory::CreateRawContract(ContractType contractType) {
+    Contract * contract;
+    switch (contractType) {
+    case ContractType::CreateUnit:
+        contract = new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/Control_Factory.cpp",
+            105, 51, 0) UnitRequestContract();
+        break;
+    case ContractType::ResearchCivic:
+        contract = new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/Control_Factory.cpp",
+            111, 51, 0) CivicResearchContract();
+        break;
+    case ContractType::PurchasePlot:
+        contract = new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/Control_Factory.cpp",
+            114, 51, 0) PurchasePlotContract();
+        break;
+    case ContractType::DiplomaticAction:
+        contract = new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/Control_Factory.cpp",
+            117, 51, 0) DiplomaticActionContract();
+        break;
+    case ContractType::ResearchTech:
+        contract = new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/Control_Factory.cpp",
+            108, 51, 0) TechResearchContract();
+        break;
+    default:
+        return nullptr;
+    }
+
+    if (!contract) return nullptr;
+    contract->m_contractType = contractType;
+    contract->m_id = m_currentContractId++;
+    return contract;
 }
 
 } // namespace GameCore::AI::Control
