@@ -1,4 +1,4 @@
-#include "GameCore/City/Operations/Build.hpp"
+#include "GameCore/City/Operations/Build.inl"
 #include "AutoVariableString.hpp"
 #include "Data/TypedVariant.hpp"
 #include "Data/TypedVariantMap.hpp"
@@ -33,12 +33,6 @@ GameCore::City::Operations::Build * Build::Create() {
     return new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/Shared/Base/CityOperations/City_Operations_Build.cpp",
         103, 51, 0) Build();
-}
-
-// Linux XP2 RVA 0x1fe4b40
-const GameCore::City::Operations::Build::ClassParameters * Build::GetParameters(
-    const GameCore::City::Operations::Operation & kOperation) {
-    return static_cast<const ClassParameters *>(kOperation.pkParameters.get());
 }
 
 // Linux XP2 RVA 0x1fe57b0

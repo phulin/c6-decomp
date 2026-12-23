@@ -1,3 +1,4 @@
+#include "String/BasicT.inl"
 #include "Types/LinearAlloc/DefaultInline.inl"
 #include "FixedPointT.inl"
 #include "GameCore/ParentPtr.inl"
@@ -349,12 +350,13 @@ void Religion::AddReligiousPressure(GameCore::City::ReligiousFollowerChangeReaso
                                     GameCore::ReligionTypes eReligion, GameCore::FixedPoint xPressure,
                                     GameCore::PlayerTypes eResponsiblePlayer) {
     if (eReason == FOLLOWER_CHANGE_SCRIPT && xPressure > FixedPoint(0)) {
-        bool bResponsibleHuman = false;
-        if (eResponsiblePlayer != GameCore::PlayerTypes(-1))
-            bResponsibleHuman = Context::Globals::GetPlayer(eResponsiblePlayer).IsHuman();
-        const bool bVisible = Context::Globals::GetLocalPlayerVisibility().IsVisible(GetCity().GetLocation());
-        if (bResponsibleHuman || bVisible) {
-            const GameCore::Game::ReligionData * pReligion = GameCore::Game::Religion::Get().GetReligion(eReligion);
+        bool bValid = false;
+        if (eResponsiblePlayer != GameCore::PlayerTypes(-1)) {
+            auto& kPlayer = Context::Globals::GetPlayer(eResponsiblePlayer);
+            bValid = kPlayer.IsHuman();
+        }
+        if (Context::Globals::GetLocalPlayerVisibility().IsVisible(GetCity().GetLocation()) || bValid) {
+            const auto* const pReligion = GameCore::Game::Religion::Get().GetReligion(eReligion);
             if (pReligion) {
                 Localization::String szString = Localization::Lookup("LOC_KILL_FAITH_PLUS");
                 szString << xPressure.AsInt();

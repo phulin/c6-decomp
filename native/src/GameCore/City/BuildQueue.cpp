@@ -1,3 +1,4 @@
+#include "GameCore/City/Operations/Build.inl"
 #include "GameCore/City/BuildQueue.inl"
 #include "GameCore/ParentPtr.inl"
 
@@ -5025,29 +5026,45 @@ bool BuildQueue::CanProduce(GameCore::HashID eProductionHash, bool bIsExclusionT
     if (GetCity().IsDelayedDeath()) return false;
 
     GameCore::City::Operations::Request request;
-    if (const auto* building = Definitions::GetBuildingDefinitions().Find(eProductionHash)) {
-        GameCore::City::Operations::Build::MakeRequest(
-            BuildingTypes(building->GetCollectionIndex()), kLocation, &request);
-        return GameCore::City::Operations::Manager::Edit().CanStart(
-            m_pCity.get(), request, bIsExclusionTest, pkResults);
+    {
+        const auto& definitions = Definitions::GetBuildingDefinitions();
+        const auto* pDefinition = definitions.Find(eProductionHash);
+        if (pDefinition) {
+            GameCore::City::Operations::Build::MakeRequest(
+                BuildingTypes(pDefinition->GetCollectionIndex()), kLocation, &request);
+            return GameCore::City::Operations::Manager::Edit().CanStart(
+                m_pCity.get(), request, bIsExclusionTest, pkResults);
+        }
     }
-    if (const auto* unit = Definitions::GetUnitDefinitions().Find(eProductionHash)) {
-        GameCore::City::Operations::Build::MakeRequest(
-            UnitTypes(unit->GetCollectionIndex()), &request);
-        return GameCore::City::Operations::Manager::Edit().CanStart(
-            m_pCity.get(), request, bIsExclusionTest, pkResults);
+    {
+        const auto& definitions = Definitions::GetUnitDefinitions();
+        const auto* pDefinition = definitions.Find(eProductionHash);
+        if (pDefinition) {
+            GameCore::City::Operations::Build::MakeRequest(
+                UnitTypes(pDefinition->GetCollectionIndex()), &request);
+            return GameCore::City::Operations::Manager::Edit().CanStart(
+                m_pCity.get(), request, bIsExclusionTest, pkResults);
+        }
     }
-    if (const auto* district = Definitions::GetDistrictDefinitions().Find(eProductionHash)) {
-        GameCore::City::Operations::Build::MakeRequest(
-            DistrictTypes(district->GetCollectionIndex()), kLocation, &request);
-        return GameCore::City::Operations::Manager::Edit().CanStart(
-            m_pCity.get(), request, bIsExclusionTest, pkResults);
+    {
+        const auto& definitions = Definitions::GetDistrictDefinitions();
+        const auto* pDefinition = definitions.Find(eProductionHash);
+        if (pDefinition) {
+            GameCore::City::Operations::Build::MakeRequest(
+                DistrictTypes(pDefinition->GetCollectionIndex()), kLocation, &request);
+            return GameCore::City::Operations::Manager::Edit().CanStart(
+                m_pCity.get(), request, bIsExclusionTest, pkResults);
+        }
     }
-    if (const auto* project = Definitions::GetProjectDefinitions().Find(eProductionHash)) {
-        GameCore::City::Operations::Build::MakeRequest(
-            ProjectTypes(project->GetCollectionIndex()), &request);
-        return GameCore::City::Operations::Manager::Edit().CanStart(
-            m_pCity.get(), request, bIsExclusionTest, pkResults);
+    {
+        const auto& definitions = Definitions::GetProjectDefinitions();
+        const auto* pDefinition = definitions.Find(eProductionHash);
+        if (pDefinition) {
+            GameCore::City::Operations::Build::MakeRequest(
+                ProjectTypes(pDefinition->GetCollectionIndex()), &request);
+            return GameCore::City::Operations::Manager::Edit().CanStart(
+                m_pCity.get(), request, bIsExclusionTest, pkResults);
+        }
     }
     return false;
 }
