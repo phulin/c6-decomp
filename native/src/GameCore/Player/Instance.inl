@@ -5,6 +5,11 @@
 
 namespace GameCore::Player {
 
+// Linux XP2 RVA 0x1fcd0f0
+inline const GameCore::Player::Trade & Instance::GetTrade() const {
+    return *m_pkTrade;
+}
+
 // Linux XP2 RVA 0x1fd02a0
 inline GameCore::Player::Signals & Instance::GetSignals() {
     return *m_pkPlayerSignals.get();

@@ -3,11 +3,6 @@
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 
-// Linux XP2 RVA 0x21d5bf0
-int32 GameCore::Definition::Government_XP2::GetFavor() const {
-    return m_Favor;
-}
-
 // Linux XP2 RVA 0x21d6fc0
 uint32 GameCore::Definition::Government_XP2::GetTypeHash() const {
     return m_GovernmentTypeHash;

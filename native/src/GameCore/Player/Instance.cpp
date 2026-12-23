@@ -766,11 +766,6 @@ GameCore::PlayerTypes Instance::GetID() const {
     return m_id.get();
 }
 
-// Linux XP2 RVA 0x1fcd0f0
-const GameCore::Player::Trade & Instance::GetTrade() const {
-    return *m_pkTrade;
-}
-
 // Linux XP2 RVA 0x1fcd190
 const GameCore::Player::Resources & Instance::GetResources() const {
     return *m_pkResources;

@@ -10,7 +10,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/Capabilities/Manager.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
-#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Game/Signals.inl"
 #include "GameCore/Context/Instance.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Religion.hpp"
@@ -42,7 +42,7 @@
 #include "GameCore/Rules/Economic/Functions.hpp"
 #include "GameCore/Rules/Economic/Instance.hpp"
 #include "GameCore/Definition/EmergencyScoreSource.hpp"
-#include "GameCore/Definition/EmergencyBuff.hpp"
+#include "GameCore/Definition/EmergencyBuff.inl"
 #include "GameCore/Definition/EmergencyReward.hpp"
 #include "GameCore/Definition/EmergencyAlliance_XP2.hpp"
 #include "GameCore/PlotCoord.hpp"
@@ -1623,22 +1623,18 @@ void Manager::OnPlayerDestroyed(Player::Instance * pDestroyedPlayer) {
     ::Types::Vector<Instance *, ::Types::LinearAlloc::Default<1, 0>> affected;
     const PlayerTypes player = pDestroyedPlayer->GetID();
     EditPlayersEmergencies(affected, player);
-    auto emergency = affected.begin();
-    const auto emergencyEnd = affected.end();
-    for (; emergency != emergencyEnd; ++emergency) {
-        auto * const pEmergency = *emergency;
-        if (pEmergency->GetTarget() == player) continue;
-        auto member = pEmergency->m_Members.get_iterator(0);
-        for (;;) {
-            if (*member == player) {
-                member = pEmergency->m_Members.erase(member);
-                auto & memberKilled = EditParent()->GetSignals().OnEmergencyMemberKilled;
-                memberKilled.Dispatch(
-                    pEmergency->eTarget, pEmergency->eEmergencyType, pEmergency->iStartingTurn);
-            } else {
-                ++member;
+    for (auto * pEmergency : affected) {
+        if (pEmergency->GetTarget() != player) {
+            for (auto member = pEmergency->m_Members.get_iterator(0);
+                 member != pEmergency->m_Members.end();) {
+                if (*member == player) {
+                    member = pEmergency->m_Members.erase(member);
+                    EditParent()->GetSignals().OnEmergencyMemberKilled.Dispatch(
+                        pEmergency->eTarget, pEmergency->eEmergencyType, pEmergency->iStartingTurn);
+                } else {
+                    ++member;
+                }
             }
-            if (member == pEmergency->m_Members.end()) break;
         }
     }
 }

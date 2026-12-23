@@ -851,8 +851,21 @@ void Manager::GetItemsFromLastSession(DiscussionVector& outputDiscussions, Resol
 
 // Linux XP2 RVA 0x2c4adb0
 void Manager::OnPlayerTurnStarted(PlayerTypes pP) {
-    const bool specialDisabled = Phase::Processor::IsTurnSegmentDisabled(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_2);
-    if (specialDisabled) {
+    if (!Phase::Processor::IsTurnSegmentDisabled(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_2)) {
+        TargetVector<DiscussionTypes> outputVec;
+        TargetVector<PlayerTypes> targetsVec;
+        TargetVector<ProposalRestrictionReasons> alreadySuggested;
+        bool bAnythingToPropose = GetDiscussionsToDecideOn(outputVec, targetsVec, alreadySuggested, pP);
+        bool didpropose = false;
+        if (bAnythingToPropose) {
+            Reporting::Event::Send(Reporting::Event::Type(0xfdc05d8b), static_cast<int>(pP));
+            Reporting::Notification::Send(pP, Reporting::Notification::Type(0x35600c64));
+            didpropose = true;
+        }
+        if (!didpropose) {
+            Reporting::Notification::Send(pP, Reporting::Notification::Type(0x7179594d));
+        }
+    } else {
         const int currentTurn = Game::GetInstance().GetCurrentGameTurn();
         const int elapsed = currentTurn - m_iLastSpecialSession.get();
         const int minimum = Context::Globals::GetParameters()->WORLD_CONGRESS_MIN_TIME_BETWEEN_SPECIAL_SESSIONS();
@@ -881,17 +894,6 @@ void Manager::OnPlayerTurnStarted(PlayerTypes pP) {
                     }
                 }
             }
-        }
-    } else {
-        TargetVector<DiscussionTypes> outputVec;
-        TargetVector<PlayerTypes> targetsVec;
-        TargetVector<ProposalRestrictionReasons> alreadySuggested;
-        bool bAnythingToPropose = GetDiscussionsToDecideOn(outputVec, targetsVec, alreadySuggested, pP);
-        if (bAnythingToPropose) {
-            Reporting::Event::Send(Reporting::Event::Type(0xfdc05d8b), static_cast<int>(pP));
-            Reporting::Notification::Send(pP, Reporting::Notification::Type(0x35600c64));
-        } else {
-            Reporting::Notification::Send(pP, Reporting::Notification::Type(0x7179594d));
         }
     }
 
@@ -949,9 +951,9 @@ void Manager::OnPhaseEnded() {
                     if (thisDiscussion->iPlayerVotes[static_cast<int>(*ePlayer)] == 0)
                         thisDiscussion->iPlayerVotes[static_cast<int>(*ePlayer)] = -1;
                 }
+                ApplyDiscussion(*thisDiscussion);
+                RefundVotes(*thisDiscussion);
             }
-            ApplyDiscussion(*thisDiscussion);
-            RefundVotes(*thisDiscussion);
         }
     } else if (Phase::Processor::IsCurrentTurnSegment(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_2)) {
         TargetVector<Discussion*> discussionsToApply;
