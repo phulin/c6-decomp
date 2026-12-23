@@ -77,8 +77,9 @@ Techs::Techs()
       m_vTechNodes(AutoVariableString("m_vTechNodes"), m_syncArchive),
       m_vActiveTechs(AutoVariableString("m_vActiveTechs"), m_syncArchive),
       m_vEmptyPrereqList() {
-    m_syncArchive.SetID(GameCore::Player::ComponentID(
-        GameCore::PlayerTypes(-1), 0, GameCore::Player::ComponentID::GAME_TECHS).GetBits());
+    const GameCore::Player::ComponentID componentID(
+        GameCore::PlayerTypes(-1), 0, GameCore::Player::ComponentID::GAME_TECHS);
+    m_syncArchive.SetID(componentID.GetBits());
 }
 
 // Linux XP2 RVA 0x2a2c840
@@ -99,16 +100,14 @@ void Techs::BuildTechs() {
     const uint uiMaxNodesPerCostColumn = 6;
     eastl::vector<eastl::pair<FixedPoint,
         eastl::vector<TechTypes, eastl::allocator>>, eastl::allocator> vCostColumns;
-    const auto & technologyDefinitions = Definitions::GetTechnologyDefinitions();
-    for (auto * const pkTechInfo : technologyDefinitions) {
+    for (auto * const pkTechInfo : Definitions::GetTechnologyDefinitions()) {
         if (!pkTechInfo) continue;
 
         TechTypes eType = static_cast<TechTypes>(pkTechInfo->GetCollectionIndex());
         bool bActive = true;
         FixedPoint xCost(pkTechInfo->GetCost());
         Utilities::WeightedVector<FixedPoint, 1> vRandomCosts;
-        const auto & randomCostDefinitions = Definitions::GetTechnologyRandomCostDefinitions();
-        for (auto * const pkTechRandomCostInfo : randomCostDefinitions) {
+        for (auto * const pkTechRandomCostInfo : Definitions::GetTechnologyRandomCostDefinitions()) {
             if (!pkTechRandomCostInfo) continue;
             if (!pkTechRandomCostInfo->GetTechnologyReference()) continue;
             if (pkTechInfo->GetTechnologyTypeHash() !=
@@ -187,8 +186,7 @@ void Techs::BuildTechs() {
                 FixedPoint xEqualShareNumPrereqs(
                     static_cast<float>(vPreviousColumnTechs.size()) /
                     vCostColumns[static_cast<uint>(iColumnIndex)].second.size());
-                FixedPoint xZero(0);
-                if (xEqualShareNumPrereqs > xZero) {
+                if (xEqualShareNumPrereqs > 0) {
                     int iNumPrereqs = pkGame->GetRandNum(xEqualShareNumPrereqs.Ceil(),
                         "Choosing how many prerequisites for a tech to have");
                     if (vPreviousColumnTechs.size() <= iNumPrereqs) {
@@ -211,8 +209,8 @@ void Techs::BuildTechs() {
                     }
                 }
             } else {
-                const auto & prereqDefinitions = pkTechInfo->GetPrereqTechCollection();
-                for (const Definition::TechnologyPrereq * const pkPrereqTechPair : prereqDefinitions) {
+                for (const Definition::TechnologyPrereq * const pkPrereqTechPair :
+                        pkTechInfo->GetPrereqTechCollection()) {
                     if (!pkPrereqTechPair) continue;
                     const Definition::Technology * pkPrereqTechInfo =
                         pkPrereqTechPair->GetPrereqTechReference();

@@ -1,4 +1,5 @@
 #include "Types/VectorLifetime.inl"
+#include "FixedPointT.inl"
 #include "GameCore/Boost/Manager.hpp"
 #include "GameCore/Boost/TriggerType.hpp"
 #include "GameCore/City/Buildings.hpp"
@@ -722,7 +723,7 @@ void Manager::TriggerBoost(const GameCore::Definition::BoostReference& kBoost,
                 systemBoosted = pkTechnology->GetTechnologyType();
                 if (logging) {
                     logging->Message("%d, %d, %s, %s", GetParent().GetCurrentGameTurn(),
-                                     pkPlayer->GetID(), systemBoosted,
+                                     pkPlayer->GetID(), pkTechnology->GetTechnologyType(),
                                      bHasFinished ? "Completed" :
                                          (bHasStarted ? "In Progress" : "Unstarted"));
                 }
@@ -744,7 +745,7 @@ void Manager::TriggerBoost(const GameCore::Definition::BoostReference& kBoost,
                 systemBoosted = pkCivic->GetCivicType();
                 if (logging) {
                     logging->Message("%d, %d, %s, %s", GetParent().GetCurrentGameTurn(),
-                                     pkPlayer->GetID(), systemBoosted,
+                                     pkPlayer->GetID(), pkCivic->GetCivicType(),
                                      bHasFinished ? "Completed" :
                                          (bHasStarted ? "In Progress" : "Unstarted"));
                 }
@@ -841,10 +842,10 @@ bool Manager::CanTriggerThisBoost(const GameCore::Definition::BoostReference& kB
 
     const auto* boostTech = kBoost->GetBoostingTechReference();
     if (boostTech) {
-        const auto eTechnology = static_cast<TechTypes>(boostTech->GetCollectionIndex());
-        if (pkPlayer->GetTechs().HasTech(eTechnology)) return false;
+        if (pkPlayer->GetTechs().HasTech(static_cast<TechTypes>(boostTech->GetCollectionIndex()))) return false;
         const auto& gameTechs = Game::Techs::Get();
-        const auto& prerequisites = gameTechs.GetTechPrerequisites(eTechnology);
+        const auto& prerequisites = gameTechs.GetTechPrerequisites(
+            static_cast<TechTypes>(boostTech->GetCollectionIndex()));
         bool canTrigger = true;
         for (const TechTypes prerequisite : prerequisites) {
             if (!pkPlayer->GetTechs().HasTech(prerequisite)) {
@@ -1070,9 +1071,10 @@ void Manager::CheckDistrictMinAppeal(const GameCore::District::Instance* distric
                                      const GameCore::Definition::BoostReference& kBoost) {
     if (!kBoost->GetDistrictReference()) return;
     auto& player = Context::Globals::GetPlayer(district->GetOwner());
+    auto& districtRules = Rules::Districts::Get();
     const auto needed = static_cast<DistrictTypes>(kBoost->GetDistrictReference()->GetCollectionIndex());
     const auto actual = district->GetType();
-    if (!Rules::Districts::Get().AreSameOrReplacement(needed, actual)) return;
+    if (!districtRules.AreSameOrReplacement(needed, actual)) return;
     if (district->GetPlot()->GetAppeal() >= kBoost->GetNumItems()) TriggerBoost(kBoost, &player);
 }
 
@@ -1080,7 +1082,8 @@ void Manager::CheckDistrictMinAppeal(const GameCore::District::Instance* distric
 void Manager::CheckNumCities(const GameCore::District::Instance* district,
                              const GameCore::Definition::BoostReference& kBoost) {
     auto& player = Context::Globals::GetPlayer(district->GetOwner());
-    if (player.GetCities().GetList().Size() >= kBoost->GetNumItems()) TriggerBoost(kBoost, &player);
+    if (static_cast<int>(player.GetCities().GetList().Size()) >= kBoost->GetNumItems())
+        TriggerBoost(kBoost, &player);
 }
 
 // Linux XP2 RVA 0x2843880
@@ -1187,13 +1190,14 @@ void Manager::CheckPercentCivsMetAndDistrict(GameCore::Player::Instance* first,
                                              const GameCore::Definition::BoostReference& kBoost) {
     const int iPercentRequired = kBoost->GetNumItems();
     const int iMajorsInGame = Player::Manager::GetInstance().GetAliveMajorsCount();
-    const auto* district = kBoost->GetDistrictReference();
-    if (!district || iMajorsInGame <= 0) return;
-    const auto needed = static_cast<DistrictTypes>(district->GetCollectionIndex());
-    if (first && first->GetDiplomacy().GetNumMajorsMet() * 100 / iMajorsInGame >= iPercentRequired &&
-        first->GetDistricts().GetNumDistrictsOfType(needed, false, true)) TriggerBoost(kBoost, first);
+    if (!kBoost->GetDistrictReference()) return;
+    GameCore::DistrictTypes eNeededDistrict = static_cast<DistrictTypes>(
+        kBoost->GetDistrictReference()->GetCollectionIndex());
+    if (iMajorsInGame <= 0) return;
+    if (first->GetDiplomacy().GetNumMajorsMet() * 100 / iMajorsInGame >= iPercentRequired &&
+        first->GetDistricts().GetNumDistrictsOfType(eNeededDistrict, true, false)) TriggerBoost(kBoost, first);
     if (second && second->GetDiplomacy().GetNumMajorsMet() * 100 / iMajorsInGame >= iPercentRequired &&
-        second->GetDistricts().GetNumDistrictsOfType(needed, false, true)) TriggerBoost(kBoost, second);
+        second->GetDistricts().GetNumDistrictsOfType(eNeededDistrict, true, false)) TriggerBoost(kBoost, second);
 }
 
 // Linux XP2 RVA 0x2843f20
@@ -1273,8 +1277,8 @@ void Manager::CheckUnitAndImprovement(PlayerTypes ePlayer,
                                       const GameCore::Definition::BoostReference& kBoost) {
     if (!kBoost->GetUnit1Reference() || !kBoost->GetImprovementReference() || ePlayer == PlayerTypes(-1)) return;
     auto& player = Context::Globals::GetPlayer(ePlayer);
-    const auto unit = static_cast<UnitTypes>(kBoost->GetUnit1Reference()->GetCollectionIndex());
-    const auto actualUnit = player.GetUnits().GetBuildUnit(unit);
+    const auto actualUnit = player.GetUnits().GetBuildUnit(static_cast<UnitTypes>(
+        kBoost->GetUnit1Reference()->GetCollectionIndex()));
     if (player.GetUnits().GetNumUnitsOfType(actualUnit) <= 0) return;
     if (Context::Globals::GetMap()->GetGridWidth() <= 0) return;
     int x = 0;
@@ -1283,7 +1287,8 @@ void Manager::CheckUnitAndImprovement(PlayerTypes ePlayer,
             const auto* plot = Context::Globals::GetMap()->GetPlot(x, y);
             if (plot->GetOwner() != ePlayer) continue;
             const auto improvement = plot->GetImprovementType();
-            if (improvement != static_cast<ImprovementTypes>(kBoost->GetImprovementReference()->GetCollectionIndex())) continue;
+            if (static_cast<ImprovementTypes>(kBoost->GetImprovementReference()->GetCollectionIndex()) != improvement)
+                continue;
             if (!kBoost->GetResourceReference() ||
                 kBoost->GetResourceReference()->GetCollectionIndex() == static_cast<uint32_t>(plot->GetResourceType()))
                 TriggerBoost(kBoost, &player);
@@ -1332,12 +1337,15 @@ void Manager::OnCivsMet(GameCore::Player::Instance* first, GameCore::Player::Ins
 // Linux XP2 RVA 0x2844690
 void Manager::OnDOW(const GameCore::Player::Instance* initiator, const GameCore::Player::Instance* target,
                     WarTypes war, const GameCore::Definition::BoostReference& kBoost) {
-    const auto value = kBoost->GetBoostReference()->GetBoostValue();
     const auto rawWar = static_cast<unsigned int>(war);
-    if (value == 53) {
-        if (rawWar == 0xfb189687u || rawWar == 0x01f4de45u || rawWar == 0x1d3fe969u ||
-            rawWar == 0x4396d725u || rawWar == 0x73b8c966u) return;
-    } else if (value == 27) {
+    if (kBoost->GetBoostReference()->GetBoostValue() == 53) {
+        const int signedWar = static_cast<int>(war);
+        if (signedWar <= 0x1d3fe968) {
+            if (rawWar == 0xfb189687u || rawWar == 0x01f4de45u) return;
+        } else if (rawWar == 0x1d3fe969u || rawWar == 0x4396d725u || rawWar == 0x73b8c966u) {
+            return;
+        }
+    } else if (kBoost->GetBoostReference()->GetBoostValue() == 27) {
         if (!initiator->IsMajor()) return;
         TriggerBoost(kBoost, &Context::Globals::GetPlayer(target->GetID()));
         return;
@@ -1404,9 +1412,10 @@ void Manager::PlayerResourceCheck(GameCore::Player::Instance* player, ResourceTy
                                   const GameCore::Definition::BoostReference& kBoost) {
     if (!kBoost->GetResourceReference() || !kBoost->GetImprovementReference() ||
         kBoost->GetBoostReference()->GetBoostValue() != 11 || plot->GetOwner() != player->GetID() ||
-        kBoost->GetResourceReference()->GetCollectionIndex() != static_cast<uint32_t>(resource)) return;
+        static_cast<uint32_t>(resource) != kBoost->GetResourceReference()->GetCollectionIndex()) return;
     for (const auto* valid : kBoost->GetResourceReference()->GetImprovementCollection()) {
-        if (valid->GetImprovementReference()->GetCollectionIndex() == static_cast<uint32_t>(plot->GetImprovementType()) &&
+        if (valid->GetImprovementReference()->GetCollectionIndex() ==
+                static_cast<uint32_t>(plot->GetImprovementType()) &&
             !plot->IsImprovementPillaged()) TriggerBoost(kBoost, player);
     }
 }
@@ -1428,10 +1437,11 @@ void Manager::OnCulturvatedCivic(PlayerTypes player, CivicTypes civic,
 // Linux XP2 RVA 0x2844c20
 void Manager::OnPolicyEnacted(GameCore::Player::Instance* player, PolicyTypes policy,
                               const GameCore::Definition::BoostReference& kBoost) {
-    if (!player || policy == PolicyTypes(-1) || !kBoost->GetGovernmentSlotType()) return;
+    if (!player || policy == PolicyTypes(-1)) return;
     const auto* definition = Definitions::GetPolicyDefinitions().At(static_cast<uint32_t>(policy));
-    const char* slotType = definition->GetGovernmentSlotType();
-    if (slotType && std::strcmp(slotType, kBoost->GetGovernmentSlotType()) == 0) TriggerBoost(kBoost, player);
+    const char* boostSlotType = kBoost->GetGovernmentSlotType();
+    if (!definition || !boostSlotType) return;
+    if (std::strcmp(boostSlotType, definition->GetGovernmentSlotType()) == 0) TriggerBoost(kBoost, player);
 }
 
 // Linux XP2 RVA 0x2844ca0
@@ -1490,15 +1500,17 @@ void Manager::OnContinentDiscovered(PlayerTypes player, ContinentTypes,
 void Manager::HaveAllianceLevelNum(PlayerTypes first, PlayerTypes second,
                                    const GameCore::Definition::BoostReference& kBoost) {
     if (first == PlayerTypes(-1) || second == PlayerTypes(-1)) return;
-    auto& player1 = Context::Globals::GetPlayer(first);
-    auto& player2 = Context::Globals::GetPlayer(second);
-    const auto& players = Player::Manager::GetInstance().GetAliveMajorIDs();
-    for (const auto other : players) {
-        if (player1.GetDiplomacy().GetAllianceLevelWithPlayer(other) >= kBoost->GetNumItems() &&
+    auto& player1 = Context::Globals::EditPlayer(first);
+    auto& player2 = Context::Globals::EditPlayer(second);
+    const int iLevel = kBoost->GetNumItems();
+    const auto& firstPlayerIDs = Player::Manager::GetInstance().GetAliveMajorIDs();
+    for (const auto other : firstPlayerIDs) {
+        if (player1.GetDiplomacy().GetAllianceLevelWithPlayer(other) >= iLevel &&
             player1.GetDiplomacy().HasAllied(other)) TriggerBoost(kBoost, &player1);
     }
-    for (const auto other : players) {
-        if (player2.GetDiplomacy().GetAllianceLevelWithPlayer(other) >= kBoost->GetNumItems() &&
+    const auto& secondPlayerIDs = Player::Manager::GetInstance().GetAliveMajorIDs();
+    for (const auto other : secondPlayerIDs) {
+        if (player2.GetDiplomacy().GetAllianceLevelWithPlayer(other) >= iLevel &&
             player2.GetDiplomacy().HasAllied(other)) TriggerBoost(kBoost, &player2);
     }
 }
@@ -1506,11 +1518,13 @@ void Manager::HaveAllianceLevelNum(PlayerTypes first, PlayerTypes second,
 // Linux XP2 RVA 0x2845060
 void Manager::CheckGovernmentTier(GameCore::Player::Instance* player, GovernmentTypes government,
                                   const GameCore::Definition::BoostReference& kBoost) {
-    if (!player || government == GovernmentTypes(-1) || !kBoost->GetGovernmentTierReference()) return;
+    if (!player) return;
+    const auto* boostTier = kBoost->GetGovernmentTierReference();
+    if (government == GovernmentTypes(-1) || !boostTier) return;
     const auto* governmentInfo = Definitions::GetGovernmentDefinitions().Find(static_cast<uint32_t>(government));
     if (!governmentInfo || !governmentInfo->GetTier()) return;
     const auto* tier = Definitions::GetGovernmentTierDefinitions().Find(governmentInfo->GetTier());
-    if (tier && tier->GetTierTypeHash() == kBoost->GetGovernmentTierReference()->GetTierTypeHash())
+    if (tier && tier->GetTierTypeHash() == boostTier->GetTierTypeHash())
         TriggerBoost(kBoost, player);
 }
 
