@@ -238,11 +238,6 @@ const GameCore::Player::Culture::CivicQueue & Culture::GetCivicQueue() const {
     return m_kCivicQueue.get();
 }
 
-// Linux XP2 RVA 0x203b960
-GameCore::Player::Culture::CivicQueue & Culture::EditCivicQueue() {
-    return m_kCivicQueue.edit();
-}
-
 // Linux XP2 RVA 0x203f060
 int Culture::GetStaycationers() const {
     return m_iStaycationers.get();
