@@ -617,6 +617,12 @@ def _render(record, records, problems, parents, anonymous):
             problems.append(dict(name=owner, reason="inferred initializer for " + member["name"],
                                  witness="0x2c03980, 0x2c039b0"))
             emit(member, member["decl"].removesuffix(";") + "{};")
+        elif kind == "field" and owner == "GameCore::Trade::PathTransportationFeatures":
+            # The implicit constructor clears all six counters with a 16-byte
+            # store and an 8-byte store before either path traversal.
+            problems.append(dict(name=owner, reason="inferred initializer for " + member["name"],
+                                 witness="0x2c0d710"))
+            emit(member, member["decl"].removesuffix(";") + "{};")
         elif kind == "field" and owner == "GameCore::UnitRockBand::Reflection::Variants1":
             # DWARF marks the default constructor artificial. Its two stores
             # initialize level and sales together, then the two flags.

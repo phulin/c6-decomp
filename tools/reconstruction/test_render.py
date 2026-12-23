@@ -33,6 +33,14 @@ class RenderTest(unittest.TestCase):
         self.assertIn("uint m_nCapacity{};", storage)
         self.assertIn("uint * m_pHashes{};", storage)
 
+    def test_trade_path_counters_start_at_zero(self):
+        counters = ("foreignTradingPosts", "ownTradingPosts", "multipleDomainFeatures",
+                    "portalUses", "bestRouteTiles", "waterTiles")
+        body = self.draw(record("GameCore::Trade::PathTransportationFeatures",
+                                *(member("field", name, f"int {name};") for name in counters)))
+        for name in counters:
+            self.assertIn("int " + name + "{};", body)
+
     def test_initialize_on_use_const_get_only_modifies_cached_fields(self):
         body = self.draw(record("GameCore::InitializeOnUse",
                                 member("field", "m_Func", "IntitializerFunction m_Func;"),
