@@ -38,6 +38,11 @@ void TradeKnowledge::IncrementTurn() {
     CalculateBestTradeRouteValue();
 }
 
+// Linux XP2 RVA 0x2000340
+void TradeKnowledge::DoTurnActivate() {
+    CalculateBestTradeRouteValue();
+}
+
 // Linux XP2 RVA 0x2000350
 void TradeKnowledge::Reset() {
     m_bestTradeCity.Clear();
