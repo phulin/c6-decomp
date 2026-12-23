@@ -47,14 +47,13 @@ bool AdjustAttackerStrengthModifier::Apply(const GameEffects::ModifierObjectRefe
     auto * proposedCombat = object->QueryInterface<GameEffects::IProposedCombatInterface>();
     if (proposedCombat) {
         auto * combat = proposedCombat->EditCombat();
-        GameCore::PlayerTypes owner;
-        if (combat->AttackingDistrict) {
-            owner = combat->AttackingDistrict->GetOwner();
-        } else {
-            if (combat->AttackingUnit == nullptr) return false;
-            owner = combat->AttackingUnit->GetOwner();
+        if (combat->AttackingDistrict == nullptr && combat->AttackingUnit == nullptr) {
+            return false;
         }
 
+        GameCore::PlayerTypes owner = combat->AttackingDistrict != nullptr
+            ? combat->AttackingDistrict->GetOwner()
+            : combat->AttackingUnit->GetOwner();
         int amount = m_Amount;
         if (m_StackPercent != 100) {
             const int count = m_pGameEffects->GetModifierSystem().GetModifierAffectedByCount(m_ModifierId, object);
@@ -73,14 +72,13 @@ bool AdjustAttackerStrengthModifier::Remove(const GameEffects::ModifierObjectRef
     auto * proposedCombat = object->QueryInterface<GameEffects::IProposedCombatInterface>();
     if (proposedCombat) {
         auto * combat = proposedCombat->EditCombat();
-        GameCore::PlayerTypes owner;
-        if (combat->AttackingDistrict) {
-            owner = combat->AttackingDistrict->GetOwner();
-        } else {
-            if (combat->AttackingUnit == nullptr) return false;
-            owner = combat->AttackingUnit->GetOwner();
+        if (combat->AttackingDistrict == nullptr && combat->AttackingUnit == nullptr) {
+            return false;
         }
 
+        GameCore::PlayerTypes owner = combat->AttackingDistrict != nullptr
+            ? combat->AttackingDistrict->GetOwner()
+            : combat->AttackingUnit->GetOwner();
         int amount = m_Amount;
         if (m_StackPercent != 100) {
             int count = m_pGameEffects->GetModifierSystem().GetModifierAffectedByCount(m_ModifierId, object);

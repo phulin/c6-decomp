@@ -47,15 +47,13 @@ bool AdjustDefenderStrengthModifier::Apply(const GameEffects::ModifierObjectRefe
     auto * proposedCombatInterface = object->QueryInterface<GameEffects::IProposedCombatInterface>();
     if (proposedCombatInterface) {
         auto * combat = proposedCombatInterface->EditCombat();
-        GameCore::PlayerTypes player;
-        if (combat->DefendingDistrict) {
-            player = combat->DefendingDistrict->GetOwner();
-        } else if (!combat->DefendingUnit) {
+        if (combat->DefendingDistrict == nullptr && combat->DefendingUnit == nullptr) {
             return false;
-        } else {
-            player = combat->DefendingUnit->GetOwner();
         }
 
+        GameCore::PlayerTypes player = combat->DefendingDistrict != nullptr
+            ? combat->DefendingDistrict->GetOwner()
+            : combat->DefendingUnit->GetOwner();
         int amount = m_Amount;
         if (m_StackPercent != 100) {
             const int count = m_pGameEffects->GetModifierSystem().GetModifierAffectedByCount(m_ModifierId, object);
@@ -75,15 +73,13 @@ bool AdjustDefenderStrengthModifier::Remove(const GameEffects::ModifierObjectRef
     auto * proposedCombatInterface = object->QueryInterface<GameEffects::IProposedCombatInterface>();
     if (proposedCombatInterface) {
         auto * combat = proposedCombatInterface->EditCombat();
-        GameCore::PlayerTypes player;
-        if (combat->DefendingDistrict) {
-            player = combat->DefendingDistrict->GetOwner();
-        } else if (!combat->DefendingUnit) {
+        if (combat->DefendingDistrict == nullptr && combat->DefendingUnit == nullptr) {
             return false;
-        } else {
-            player = combat->DefendingUnit->GetOwner();
         }
 
+        GameCore::PlayerTypes player = combat->DefendingDistrict != nullptr
+            ? combat->DefendingDistrict->GetOwner()
+            : combat->DefendingUnit->GetOwner();
         int amount = m_Amount;
         if (m_StackPercent != 100) {
             int count = m_pGameEffects->GetModifierSystem().GetModifierAffectedByCount(m_ModifierId, object);
