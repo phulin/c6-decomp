@@ -22,6 +22,23 @@ GameCore::AI::Control::Handle PurchasePlotContract::Initialize(const GameCore::P
     return InitializeBase(player, owner, priority);
 }
 
+// Linux XP2 RVA 0x200ce50
+bool PurchasePlotContract::Execute(GameCore::AI::Economic & controller) {
+    return controller.TryPurchasePlot(m_purchasePlot.get());
+}
+
+// Linux XP2 RVA 0x200ce70
+bool PurchasePlotContract::Update(const GameCore::AI::Economic & controller) {
+    const GameCore::Map::Plot::Instance *const & plot =
+        GameCore::Context::Globals::GetMap()->GetPlot(m_purchasePlot.get());
+    return plot->GetOwner() == GameCore::PlayerTypes::NO_PLAYER;
+}
+
+// Linux XP2 RVA 0x200cea0
+bool PurchasePlotContract::Validate(const GameCore::AI::Economic & controller) const {
+    return controller.CanPurchasePlot(m_purchasePlot.get());
+}
+
 // Linux XP2 RVA 0x200cec0
 void PurchasePlotContract::Read(Serialization::IStream& stream) {
     Contract::Read(stream);
