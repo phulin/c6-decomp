@@ -225,19 +225,18 @@ void GreatPeople::RecruitPerson(GameCore::PlayerTypes ePlayer,
         GameCore::Types::GetIndex(eIndividual));
     if (eIndividual == GameCore::GreatPersonIndividualTypes::NO_GREAT_PERSON_INDIVIDUAL ||
         !CanRecruitPerson(ePlayer, eIndividual)) return;
+    GameCore::Player::Instance & kPlayer = GameCore::Context::Globals::GetPlayer(ePlayer);
     const GameCore::GreatPersonClassTypes eClass = GetClassOfIndividual(eIndividual);
     TimelineEntry *const pEntry = EditAvailablePerson(eIndividual);
     if (!pEntry || !pEntry->IsValid()) return;
-    const int iCost = GetRecruitCost(ePlayer, eIndividual);
+    const int iRecruitCost = GetRecruitCost(ePlayer, eIndividual);
     NewPersonInitializationParameters kParams;
     if (!GrantPerson(*pEntry, ePlayer, kParams)) return;
-    GameCore::Player::GreatPeoplePoints & kPoints =
-        GameCore::Context::Globals::GetPlayer(ePlayer).EditGreatPeoplePoints();
-    GameCore::FixedPoint xDelta(-iCost);
-    const int iRefundPercent = kPoints.GetPointsRefundPercent();
-    if (iRefundPercent > 0)
-        xDelta += GameCore::FixedPoint(static_cast<float>(iRefundPercent * iCost) / 100.0f);
-    kPoints.ChangePointsTotal(eClass, xDelta);
+    GameCore::FixedPoint xPointsChange(-iRecruitCost);
+    if (kPlayer.GetGreatPeoplePoints().GetPointsRefundPercent() > 0)
+        xPointsChange += GameCore::FixedPoint(static_cast<float>(
+            kPlayer.GetGreatPeoplePoints().GetPointsRefundPercent() * iRecruitCost) / 100.0f);
+    kPlayer.EditGreatPeoplePoints().ChangePointsTotal(eClass, xPointsChange);
 }
 
 // Linux XP2 RVA 0x29d00f0
@@ -1082,36 +1081,62 @@ namespace GameCore::Game {
 // Linux XP2 RVA 0x29cf630
 void GreatPeople::CheckGuarantees(GameCore::EraTypes eNewEra,
                                   GameCore::PlayerTypes ePlayerFilter) {
-    GuaranteeList vGuarantees = m_vGuaranteeList.edit();
+    GuaranteeList aTempList = m_vGuaranteeList.edit();
     m_vGuaranteeList.edit().clear();
-    for (const GuaranteeEntry &kGuarantee : vGuarantees) {
-        if (kGuarantee.m_eEra != GameCore::EraTypes::NO_ERA &&
-            eNewEra != GameCore::EraTypes::NO_ERA && kGuarantee.m_eEra != eNewEra) {
-            m_vGuaranteeList.edit().push_back(kGuarantee);
-            continue;
-        }
-        if (ePlayerFilter != GameCore::PlayerTypes::NO_PLAYER &&
-            kGuarantee.m_ePlayer != ePlayerFilter) {
-            m_vGuaranteeList.edit().push_back(kGuarantee);
-            continue;
-        }
-        if (kGuarantee.m_eEra == GameCore::EraTypes::NO_ERA &&
-            CountPeopleReceivedByPlayer(kGuarantee.m_eClass, kGuarantee.m_ePlayer) > 0) continue;
-        if (IsClassAvailable(kGuarantee.m_eClass)) {
-            if (GetMaximumPeopleAllowedInTimeline(kGuarantee.m_eClass, false) ==
-                CountPeopleAnywhereInTimeline(kGuarantee.m_eClass)) {
-                AwardFreePersonByClass(kGuarantee.m_ePlayer, kGuarantee.m_eClass);
-            } else {
-                m_vGuaranteeList.edit().push_back(kGuarantee);
+    for (GuaranteeEntry kGuarantee : aTempList) {
+        bool bIsMatch = kGuarantee.m_eEra == eNewEra;
+        bool bKeepInList = true;
+        if (bIsMatch) {
+            if (ePlayerFilter == GameCore::PlayerTypes::NO_PLAYER ||
+                kGuarantee.m_ePlayer == ePlayerFilter) {
+                bKeepInList = false;
+                if (kGuarantee.m_eEra == GameCore::EraTypes::NO_ERA &&
+                    CountPeopleReceivedByPlayer(kGuarantee.m_eClass, kGuarantee.m_ePlayer) > 0) {
+                    bKeepInList = false;
+                } else if (IsClassAvailable(kGuarantee.m_eClass)) {
+                    const int iMaxAllowedInGame =
+                        GetMaximumPeopleAllowedInTimeline(kGuarantee.m_eClass, false);
+                    if (iMaxAllowedInGame == CountPeopleAnywhereInTimeline(kGuarantee.m_eClass)) {
+                        const bool bPersonAwarded =
+                            AwardFreePersonByClass(kGuarantee.m_ePlayer, kGuarantee.m_eClass);
+                        bKeepInList = !bPersonAwarded;
+                    } else {
+                        bKeepInList = true;
+                    }
+                } else {
+                    const GameCore::EraTypes eEra = GameCore::Types::GetIndex(
+                        GameCore::Context::Globals::GetConfiguration()->GetStartEra());
+                    const GameCore::Definition::StartEra *const pStartEra =
+                        GameCore::Definitions::GetStartEraDefinitions().At(static_cast<uint>(eEra));
+                    const GameCore::Definition::GreatPersonClass *const pClassInfo =
+                        GameCore::Definitions::GetGreatPersonClassDefinitions().At(
+                            static_cast<uint>(kGuarantee.m_eClass));
+                    bool bObsoleteReligion = false;
+                    if (pStartEra) {
+                        if (pStartEra->IsObsoleteReligion()) {
+                            if (pClassInfo)
+                                bObsoleteReligion = pClassInfo->GetUnitReference()->IsFoundReligion();
+                        }
+                    }
+                    if (!bObsoleteReligion) {
+                        TimelineEntry kNewPerson = RollNewPerson(kGuarantee.m_eClass,
+                            GameCore::Rules::Era::Get().GetFirstEra(), true, kGuarantee.m_ePlayer);
+                        if (!kNewPerson.IsValid()) {
+                            bKeepInList = true;
+                        } else {
+                            NewPersonInitializationParameters kParams;
+                            kParams.bBypassPresentTimeline = true;
+                            const bool bPersonAwarded =
+                                GrantPerson(kNewPerson, kGuarantee.m_ePlayer, kParams);
+                            bKeepInList = !bPersonAwarded;
+                        }
+                    }
+                }
             }
-            continue;
         }
-        TimelineEntry kEntry = RollNewPerson(kGuarantee.m_eClass,
-            GameCore::Rules::Era::Get().GetFirstEra(), true, kGuarantee.m_ePlayer);
-        if (!kEntry.IsValid()) continue;
-        NewPersonInitializationParameters kParams;
-        kParams.bBypassPresentTimeline = true;
-        GrantPerson(kEntry, kGuarantee.m_ePlayer, kParams);
+        if (bKeepInList) {
+            m_vGuaranteeList.edit().push_back(kGuarantee);
+        }
     }
 }
 
