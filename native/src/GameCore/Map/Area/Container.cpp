@@ -143,18 +143,18 @@ const GameCore::Map::Area::Instance * Container::FindBiggestArea(bool bWater) co
 int Container::GetSizeNthSmallest(int n, bool bMustBeLand) {
     if (static_cast<int>(m_kAreas.Size()) < n) return -1;
 
-    eastl::vector<int> sizes;
-    sizes.reserve(m_kAreas.Size());
-    for (auto& area : m_kAreas) {
-        if (bMustBeLand && area.IsWater()) continue;
-        sizes.push_back(area.GetPlotCount());
+    eastl::vector<int> aSizes;
+    aSizes.reserve(m_kAreas.Size());
+    for (auto& kArea : m_kAreas) {
+        if (bMustBeLand && kArea.IsWater()) continue;
+        aSizes.push_back(kArea.GetPlotCount());
     }
-    if (static_cast<int>(sizes.size()) < n) return -1;
+    if (static_cast<int>(aSizes.size()) < n) return -1;
 
-    ASL::StdLib::Sort::sort(sizes.begin(), sizes.end(),
+    ASL::StdLib::Sort::sort(aSizes.begin(), aSizes.end(),
         // Linux XP2 RVA 0x2cecfe0
         [](int a, int b) { return a > b; });
-    return sizes[n - 1];
+    return aSizes[n - 1];
 }
 
 } // namespace GameCore::Map::Area

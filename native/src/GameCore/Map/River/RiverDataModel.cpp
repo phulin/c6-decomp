@@ -81,26 +81,20 @@ Localization::String RiverDataModel::GetRiverNameString(int iPlotIndex) const {
         return szReturnValue;
     }
 
-    const RiverIDVector & riverIDs = m_aRiverPlots.get()[iPlotIndex];
-    auto riverId = riverIDs.begin();
-    const auto end = riverIDs.end();
-    if (riverId == end) return szReturnValue;
-
     bool bAddedOne = false;
-    do {
-        const RiverID & currentRiverId = *riverId;
-        const Instance * pkRiver = GetRiverByID(currentRiverId);
+    for (const RiverID & riverId : m_aRiverPlots.get()[iPlotIndex]) {
+        const Instance * pkRiver = GetRiverByID(riverId);
         if (pkRiver) {
             Localization::String szNextName;
             if (pkRiver->GetType() != NamedRiverTypes{-1}) {
-                if (pkRiver->GetCustomName().GetLength()) {
-                    szNextName = pkRiver->GetCustomName().c_str();
-                } else {
+                if (!pkRiver->GetCustomName().GetLength()) {
                     const auto * pkRiverDef = kRivers.Find(static_cast<uint32_t>(pkRiver->GetType()));
                     if (pkRiverDef) {
                         Localization::String szLocalizedName = Localization::Lookup(pkRiverDef->GetName());
                         szNextName = szLocalizedName;
                     }
+                } else {
+                    szNextName = pkRiver->GetCustomName().c_str();
                 }
 
                 if (!bAddedOne) {
@@ -115,8 +109,7 @@ Localization::String RiverDataModel::GetRiverNameString(int iPlotIndex) const {
                 }
             }
         }
-        ++riverId;
-    } while (riverId != end);
+    }
     return szReturnValue;
 }
 
@@ -170,8 +163,8 @@ bool RiverDataModel::HasDistrictOnFloodplain(DistrictTypes eDistrict, NamedRiver
             if (eRiverDistrict != eDistrict) continue;
             if (eFilterByPlayer != PlayerTypes{-1} && pkPlot->GetOwner() != eFilterByPlayer) continue;
 
-            const auto districtID = pkPlot->GetCityAttributes().GetDistrict();
-            const auto * pkDistrict = GameCore::City::CManager::GetDistrict(districtID);
+            const auto * pkDistrict = GameCore::City::CManager::GetDistrict(
+                    pkPlot->GetCityAttributes().GetDistrict());
             if (!pkDistrict) continue;
             if (bMustBeCompleted) {
                 if (!pkDistrict->IsComplete()) continue;
@@ -199,8 +192,8 @@ bool RiverDataModel::HasWonderOnFloodplain(BuildingTypes eBuilding, NamedRiverTy
             if (eFilterByPlayer != PlayerTypes{-1} && pkPlot->GetOwner() != eFilterByPlayer) continue;
 
             const auto & kCityAttributes = GameCore::City::CManager::GetAttributes(pkPlot);
-            const auto districtID = pkPlot->GetCityAttributes().GetDistrict();
-            const auto * pkDistrict = GameCore::City::CManager::GetDistrict(districtID);
+            const auto * pkDistrict = GameCore::City::CManager::GetDistrict(
+                    pkPlot->GetCityAttributes().GetDistrict());
             if (!pkDistrict) continue;
             if (pkDistrict->IsPillaged()) continue;
             if (kCityAttributes.IsWonderComplete()) {
