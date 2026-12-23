@@ -1,3 +1,4 @@
+#include "GameCore/Context/Logging.inl"
 #include "GameCore/Context/Parameters.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "FixedPointT.inl"
