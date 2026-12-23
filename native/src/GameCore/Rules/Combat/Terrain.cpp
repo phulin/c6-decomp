@@ -16,6 +16,7 @@
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/Plot/CityAttributes.hpp"
+#include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Map/UnitContainer.hpp"
 #include "GameCore/Player/CityID.hpp"
 #include "GameCore/Player/Cities.hpp"
@@ -28,6 +29,8 @@
 #include "Localization/Functions.hpp"
 #include "Types/Vector.inl"
 
+namespace GameCore { extern YieldTypes YIELD_FAITH; }
+
 namespace GameCore::Rules::Combat {
 
 // Linux XP2 RVA 0x2bdd6b0
@@ -39,9 +42,9 @@ int Instance::GetReligiousTerrainBonus(const Map::Plot::Instance* pkDefensePlot)
     for (int iLayerIndex = 0; iLayerIndex < kMapUnits.GetLayerCount(); ++iLayerIndex) {
         const auto& plotUnits = kMapUnits.GetUnitsByIndex(
             pkDefensePlot->GetLocation(), iLayerIndex);
-        for (auto unitIt = plotUnits.begin(); unitIt != plotUnits.end(); ++unitIt) {
-            const Unit::Instance* plotUnit = Unit::CManager::GetUnit(*unitIt);
-            if (plotUnit && plotUnit->GetReligion().GetReligiousStrength() > 0) {
+        for (const Player::ComponentID unit : plotUnits) {
+            const Unit::Instance* plotUnit = Unit::CManager::GetUnit(unit);
+            if (plotUnit->GetReligion().GetReligiousStrength() > 0) {
                 eReligion = plotUnit->GetReligion().GetReligionType();
                 break;
             }
@@ -51,11 +54,12 @@ int Instance::GetReligiousTerrainBonus(const Map::Plot::Instance* pkDefensePlot)
     if (eReligion == ReligionTypes::NO_RELIGION) return 0;
 
     int iReturnValue = 0;
-    const Player::CityID kOwningCity = pkDefensePlot->GetCityAttributes().GetOwningCity();
-    const PlayerTypes eCityOwner = kOwningCity.GetOwner();
+    const PlayerTypes eCityOwner =
+        pkDefensePlot->GetCityAttributes().GetOwningCity().GetOwner();
     if (eCityOwner != PlayerTypes::NO_PLAYER) {
-        const City::Instance* pkCity = Context::Globals::GetPlayer(eCityOwner)
-            .GetCities().Find(kOwningCity.GetID());
+        const uint uiCityID = pkDefensePlot->GetCityAttributes().GetOwningCity().GetID();
+        const City::Instance* pkCity =
+            Context::Globals::GetPlayer(eCityOwner).GetCities().Find(uiCityID);
         if (pkCity && pkCity->GetReligion().GetMajorityReligion() == eReligion) {
             iReturnValue = Context::Globals::GetParameters()
                 ->COMBAT_RELIGIOUS_FOLLOWING_CITY_TILE();
@@ -76,33 +80,32 @@ int Instance::GetReligiousTerrainBonus(const Map::Plot::Instance* pkDefensePlot)
         }
     }
 
+    if (eHolyDistrict == DistrictTypes::NO_DISTRICT) return iReturnValue;
+
     int iHolyCityYield = 0;
-    if (pkDefensePlot->GetDistrictType() == eHolyDistrict) {
+    if (pkDefensePlot->GetCityAttributes().GetDistrictType() == eHolyDistrict) {
         const Player::DistrictID kDistrictID = pkDefensePlot->GetCityAttributes().GetDistrict();
         if (kDistrictID.IsValid()) {
             const District::Instance* pkDistrict = City::CManager::GetDistrict(kDistrictID);
             if (pkDistrict->GetCity()->GetReligion().GetMajorityReligion() == eReligion) {
-                iHolyCityYield = pkDistrict->GetYieldIncludingBuildings(
-                    YieldTypes::OLD_YIELD_FAITH);
+                iHolyCityYield = pkDistrict->GetYieldIncludingBuildings(YIELD_FAITH);
             }
         }
     }
 
-    int iBestAdjacentHolyCityYield = iHolyCityYield;
     const Map::Instance* pkMap = Context::Globals::GetMap();
     for (int iDirection = 0; iDirection < 6; ++iDirection) {
         const Map::Plot::Instance* neighbor = pkMap->GetAdjacentPlot(
             pkDefensePlot->GetLocation(), static_cast<DirectionTypes>(iDirection));
-        if (!neighbor || neighbor->GetDistrictType() != eHolyDistrict) continue;
+        if (!neighbor || neighbor->GetCityAttributes().GetDistrictType() != eHolyDistrict) continue;
         const Player::DistrictID kDistrictID = neighbor->GetCityAttributes().GetDistrict();
         if (!kDistrictID.IsValid()) continue;
         const District::Instance* pkDistrict = City::CManager::GetDistrict(kDistrictID);
         if (pkDistrict->GetCity()->GetReligion().GetMajorityReligion() != eReligion) continue;
-        const int iYield = pkDistrict->GetYieldIncludingBuildings(
-            YieldTypes::OLD_YIELD_FAITH);
-        if (iYield > iBestAdjacentHolyCityYield) iBestAdjacentHolyCityYield = iYield;
+        const int iYield = pkDistrict->GetYieldIncludingBuildings(YIELD_FAITH);
+        if (iYield > iHolyCityYield) iHolyCityYield = iYield;
     }
-    return iReturnValue + iBestAdjacentHolyCityYield;
+    return iReturnValue + iHolyCityYield;
 }
 
 // Linux XP2 RVA 0x2bdb060
@@ -120,9 +123,11 @@ FixedPoint Instance::GetTerrainBonus(
     if (eCombatType == CombatTypes::COMBAT_RELIGIOUS) {
         iDefenseModifier = GetReligiousTerrainBonus(pkDefensePlot);
         if (pkResults && iDefenseModifier > 0) {
-            Localization::String szReligiousText = Localization::Lookup(
-                "LOC_COMBAT_PREVIEW_RELIGIOUS_TERRAIN_BONUS_DESC");
-            szString = szReligiousText;
+            {
+                Localization::String szReligiousText = Localization::Lookup(
+                    "LOC_COMBAT_PREVIEW_RELIGIOUS_TERRAIN_BONUS_DESC");
+                szString = szReligiousText;
+            }
             szString << iDefenseModifier;
             pkResults->AddPreviewText(::GameCore::Combat::MEMBER_DEFENDER,
                 ::GameCore::Combat::Member::TERRAIN, szString);
@@ -144,19 +149,20 @@ FixedPoint Instance::GetTerrainBonus(
                 ::GameCore::Combat::Member::TERRAIN, szString);
         }
 
-        const ImprovementTypes eImprovement = pkDefensePlot->GetImprovementType();
-        if (eImprovement != ImprovementTypes::NO_IMPROVEMENT) {
+        if (pkDefensePlot->GetImprovementType() != ImprovementTypes::NO_IMPROVEMENT) {
             const auto* improvementDef =
-                Definitions::GetImprovementDefinitions().At(static_cast<uint32>(eImprovement));
-            const int iImprovementDefenseModifier = improvementDef->GetDefenseModifier();
-            if (iImprovementDefenseModifier > 0 &&
+                Definitions::GetImprovementDefinitions().At(
+                    static_cast<uint32>(pkDefensePlot->GetImprovementType()));
+            if (improvementDef->GetDefenseModifier() > 0 &&
                 !pkDefensePlot->IsImprovementPillaged()) {
-                iDefenseModifier += iImprovementDefenseModifier;
+                iDefenseModifier += improvementDef->GetDefenseModifier();
                 if (pkResults) {
-                    Localization::String szImprovementText = Localization::Lookup(
-                        "LOC_COMBAT_PREVIEW_DEFENSIVE_IMPROVEMENT_BONUS_DESC");
-                    szString = szImprovementText;
-                    szString << iImprovementDefenseModifier;
+                    {
+                        Localization::String szImprovementText = Localization::Lookup(
+                            "LOC_COMBAT_PREVIEW_DEFENSIVE_IMPROVEMENT_BONUS_DESC");
+                        szString = szImprovementText;
+                    }
+                    szString << improvementDef->GetDefenseModifier();
                     pkResults->AddPreviewText(::GameCore::Combat::MEMBER_DEFENDER,
                         ::GameCore::Combat::Member::TERRAIN, szString);
                 }
@@ -169,18 +175,20 @@ FixedPoint Instance::GetTerrainBonus(
             if (pkCity) {
                 pkCity->GetBuildings().GetBuildingsAtLocation(
                     pkDefensePlot->GetIndex(), kBuildingList);
-                for (auto buildingIt = kBuildingList.begin();
-                     buildingIt != kBuildingList.end(); ++buildingIt) {
+                for (const BuildingTypes it : kBuildingList) {
+                    const BuildingTypes eBuilding = it;
                     const auto* buildingDef =
                         Definitions::GetBuildingDefinitions().At(
-                            static_cast<uint32>(*buildingIt));
-                    const int iBuildingDefenseModifier = buildingDef->GetDefenseModifier();
-                    if (iBuildingDefenseModifier > 0) {
+                            static_cast<uint32>(eBuilding));
+                    if (buildingDef->GetDefenseModifier() > 0) {
+                        const int iBuildingDefenseModifier = buildingDef->GetDefenseModifier();
                         iDefenseModifier += iBuildingDefenseModifier;
                         if (pkResults) {
-                            Localization::String szBuildingText = Localization::Lookup(
-                                "LOC_COMBAT_PREVIEW_DEFENSIVE_IMPROVEMENT_BONUS_DESC");
-                            szString = szBuildingText;
+                            {
+                                Localization::String szBuildingText = Localization::Lookup(
+                                    "LOC_COMBAT_PREVIEW_DEFENSIVE_IMPROVEMENT_BONUS_DESC");
+                                szString = szBuildingText;
+                            }
                             szString << iBuildingDefenseModifier;
                             pkResults->AddPreviewText(::GameCore::Combat::MEMBER_DEFENDER,
                                 ::GameCore::Combat::Member::TERRAIN, szString);
@@ -201,10 +209,9 @@ FixedPoint Instance::GetTerrainBonus(
                 if (pkResults && iRiverDefenseModifier > 0) {
                     Localization::String szRiverText = Localization::Lookup(
                         "LOC_COMBAT_PREVIEW_RIVER_DEFENSE_DESC");
-                    szString = szRiverText;
-                    szString << iRiverDefenseModifier;
+                    szRiverText << iRiverDefenseModifier;
                     pkResults->AddPreviewText(::GameCore::Combat::MEMBER_DEFENDER,
-                        ::GameCore::Combat::Member::TERRAIN, szString);
+                        ::GameCore::Combat::Member::TERRAIN, szRiverText);
                 }
             }
         }
