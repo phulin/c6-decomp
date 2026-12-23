@@ -64,14 +64,6 @@ void ComponentID::Set(GameCore::PlayerTypes player, uint value, GameCore::Player
 
 namespace GameCore::Player {
 
-// Linux XP2 RVA 0x1fcd6d0
-GameCore::Player::ComponentID & ComponentID::operator=(const GameCore::Player::ComponentID & rhs) {
-    m_eOwner = rhs.m_eOwner;
-    m_nID = rhs.m_nID;
-    m_eType = rhs.m_eType;
-    return *this;
-}
-
 // Linux XP2 RVA 0x1fe2480
 bool ComponentID::operator!=(const GameCore::Player::ComponentID & rhs) const {
     return m_eOwner != rhs.m_eOwner || m_nID != rhs.m_nID || m_eType != rhs.m_eType;

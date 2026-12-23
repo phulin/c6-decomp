@@ -5,7 +5,7 @@
 #include "FAutoVariableConstructor.inl"
 #include "FAutoArchiveClassContainer.inl"
 #include "GameCore/ParentPtr.inl"
-#include "GameCore/Player/Units.hpp"
+#include "GameCore/Player/Units.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/UnitPromotion.inl"
 #include "AutoVariableString.hpp"
@@ -171,11 +171,6 @@ RecycledIDContainer<GameCore::Unit::Instance, 8, 16>::const_iterator Units::begi
 // Linux XP2 RVA 0x2036bc0
 RecycledIDContainer<GameCore::Unit::Instance, 8, 16>::const_iterator Units::end() const {
     return m_kUnits.end();
-}
-
-// Linux XP2 RVA 0x20bd020
-const GameCore::Player::Units::UnitList & Units::GetList() const {
-    return m_kUnits;
 }
 
 // Linux XP2 RVA 0x24230f0

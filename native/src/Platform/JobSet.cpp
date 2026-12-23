@@ -1,4 +1,4 @@
-#include "Platform/JobSet.hpp"
+#include "Platform/JobSet.inl"
 #include "Platform/JobID.hpp"
 
 namespace Platform {
@@ -9,9 +9,6 @@ public:
     static void DestroyJobSet(JobSet*);
     static void Wait(JobSet*, JobID);
 };
-
-// Linux XP2 RVA 0x2100d30
-JobSet::JobSet() : m_pTaskArena(nullptr), m_pCurrentTasks(nullptr) {}
 
 // Linux XP2 RVA 0x2101890
 JobSet::~JobSet() {

@@ -175,6 +175,16 @@ bool GameCore::AI::Tactical::IsInitialized() const {
 
 namespace GameCore::AI {
 
+// Linux XP2 RVA 0x2195f90
+void Tactical::DoTurnEnd(Control::ControlPriority) {
+    IdList myUnits;
+    m_pPlayer->GetAiControlManager().GetMyUnits(m_controlId.get(), myUnits);
+    for (IdList::iterator it = myUnits.begin(); it != myUnits.end(); ++it) {
+        Unit::Instance* unit = m_pPlayer->GetUnits().Find(*it);
+        if (unit) unit->SetAiController(UINT32_MAX);
+    }
+}
+
 // Linux XP2 RVA 0x2196060
 void Tactical::OnTurnDeactivate(GameCore::AI::Control::ControlPriority) {
     if (m_pPlayer->IsHuman()) return;
@@ -257,18 +267,6 @@ void Tactical::RecruitUnits() {
 // Linux XP2 RVA 0x2196470
 void Tactical::EstablishPriorities() {
     m_prioritizedMoves.edit().Update();
-}
-
-// Linux XP2 RVA 0x2195f90
-void Tactical::DoTurnEnd(Control::ControlPriority) {
-    IdList myUnits;
-    m_pPlayer->GetAiControlManager().GetMyUnits(m_controlId.get(), myUnits);
-    IdList::iterator it = myUnits.begin();
-    for (; it != myUnits.end(); ++it) {
-        Unit::Instance* unit = m_pPlayer->GetUnits().Find(*it);
-        if (!unit) continue;
-        unit->SetAiController(UINT32_MAX);
-    }
 }
 
 // Linux XP2 RVA 0x2196510

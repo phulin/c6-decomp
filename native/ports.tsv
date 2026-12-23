@@ -90,7 +90,7 @@ rva	output	evidence	linkage
 0x1fcd1a0	src/GameCore/Unit/Commands/HeroResourceInspire.cpp	included	_ZNK8GameCore3Map4Plot8Instance15GetResourceTypeEv
 0x1fcd1b0	src/GameCore/Definition/Boost.cpp	native	_ZNK8GameCore10Definition5Boost20GetResourceReferenceEv
 0x1fcd1c0	src/GameCore/AI/AdjustPlayerResourceStockpileCapEffect.cpp	included	_ZNK8GameCore10Definition8Resource18GetCollectionIndexEv
-0x1fcd6d0	src/GameCore/Player/ComponentID.cpp	source	_ZN8GameCore6Player11ComponentIDaSERKS1_
+0x1fcd6d0	src/GameCore/AI/GrandStrategic.cpp	included	_ZN8GameCore6Player11ComponentIDaSERKS1_
 0x1fcdac0	src/Serialization/OStream.cpp	native	_ZN13Serialization7OStream11WriteObjectERKi
 0x1fcdad0	src/Serialization/IStream.cpp	native	_ZN13Serialization7IStream10ReadObjectERi
 0x1fcdb20	src/Serialization/IStream.cpp	native	_ZN13Serialization7IStream11ReadRequestC2Emm
@@ -1676,7 +1676,7 @@ rva	output	evidence	linkage
 0x20bcfa0	src/GameCore/AI/AllCapitalDistrictsAnalyzer.cpp	included	_ZNK8GameCore8District8Instance17IsMarkedForDeleteEv
 0x20bcfb0	src/GameCore/AI/ArmyKnowledge.cpp	source	_ZNK8GameCore2AI13ArmyKnowledge4sizeEv
 0x20bcfc0	src/GameCore/Player/UnitID.cpp	source	_ZN8GameCore6Player6UnitIDC2ENS_11PlayerTypesEj
-0x20bd020	src/GameCore/Player/Units.cpp	native	_ZNK8GameCore6Player5Units7GetListEv
+0x20bd020	src/GameCore/AI/Planning/Manager.cpp	included	_ZNK8GameCore6Player5Units7GetListEv
 0x20bd090	src/GameCore/City/CInstance.cpp	native	_ZNK8GameCore4City9CInstance14IsDelayedDeathEv
 0x20bd0a0	src/GameCore/Unit/Operations/TeleportToCity.cpp	included	_ZNK8GameCore6Player9Districts7GetListEv
 0x20bd100	src/GameCore/AI/CivKnowledge.cpp	source	_ZNK8GameCore2AI12CivKnowledge27GetTotalHostileArmiesOfTypeENS_9UnitTypesE
@@ -2467,7 +2467,7 @@ rva	output	evidence	linkage
 0x2100ae0	src/GameCore/Game/GlobalParameters.cpp	instructions	_ZNK8GameCore4Game16GlobalParameters27MAYHEM_IMPROVEMENT_PILLAGEDEv
 0x2100af0	src/GameCore/Game/GlobalParameters.cpp	instructions	_ZNK8GameCore4Game16GlobalParameters19MAYHEM_DENOUNCEMENTEv
 0x2100b00	src/GameCore/Game/GlobalParameters.cpp	instructions	_ZNK8GameCore4Game16GlobalParameters23MAYHEM_CAPTURE_CIVILIANEv
-0x2100d30	src/Platform/JobSet.cpp	native	_ZN8Platform6JobSetC2Ev
+0x2100d30	src/GameCore/AI/GlobalAi.cpp	included	_ZN8Platform6JobSetC2Ev
 0x2101890	src/Platform/JobSet.cpp	native	_ZN8Platform6JobSetD2Ev
 0x2101ba0	src/GameCore/Game/GlobalParameters.cpp	instructions	_ZNK8GameCore4Game16GlobalParameters16AI_DISCOUNT_RATEEv
 0x2103f00	src/GameCore/Player/Instance.cpp	native	_ZN8GameCore6Player8Instance17GetStartingValuesEv

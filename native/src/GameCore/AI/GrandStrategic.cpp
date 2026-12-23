@@ -64,7 +64,7 @@
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/EventManager.hpp"
-#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/GreatPeoplePoints.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Religion.hpp"
@@ -698,19 +698,14 @@ void GrandStrategic::OnCityConverted(GameCore::City::Instance* city, GameCore::R
     const auto* config = Context::Globals::GetConfiguration();
     if (config && config->IsWorldBuilderEditor()) return;
 
-    auto& playerManager = GameCore::Player::Manager::GetInstance();
-    const auto& player = playerManager.GetPlayer(city->GetOwner());
-    if (!player.IsMajor()) return;
-    const GameCore::ReligionTypes favoredReligion = m_pPlayer->GetReligiousAI().GetFavoredReligion();
-    if (favoredReligion == GameCore::ReligionTypes{-1}) return;
-    const GameCore::ReligionTypes currentFavoredReligion =
-        m_pPlayer->GetReligiousAI().GetFavoredReligion();
-    if (from == to || currentFavoredReligion != from) return;
-
-    GameModifierAnalysis treeTrigger;
-    treeTrigger.CityId = city->GetComponentID();
-    auto* eventSignal = &m_pPlayer->GetSignals().OnAiUnitEvent;
-    eventSignal->Dispatch(AI_EVENT_RELIGIOUS_CITY_CONVERTED, &treeTrigger);
+    if (GameCore::Player::Manager::GetInstance().GetPlayer(city->GetOwner()).IsMajor() &&
+        m_pPlayer->GetReligiousAI().GetFavoredReligion() != GameCore::ReligionTypes{-1}) {
+        if (from == m_pPlayer->GetReligiousAI().GetFavoredReligion() && from != to) {
+            GameModifierAnalysis treeTrigger;
+            treeTrigger.CityId = city->GetComponentID();
+            m_pPlayer->GetSignals().OnAiUnitEvent.Dispatch(AI_EVENT_RELIGIOUS_CITY_CONVERTED, &treeTrigger);
+        }
+    }
 }
 
 // Linux XP2 RVA 0x2123400
