@@ -156,6 +156,13 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
                                  ROOT / "native/src/GameCore/ObjectPairing/Manager.cpp")
                 and "GameCore/Player/ComponentID.cpp" not in includes):
             context.extend(["-include", "GameCore/Player/ComponentID.cpp"])
+        # DiplomaticActions.cpp defines GetThreatValue (0x20849e0) and
+        # ProposeDealEvaluator::Desirability (0x208a8b0). Clang omits the
+        # unused player argument when compiling the two together.
+        diplomatic = "GameCore/AI/DiplomaticActions.cpp"
+        if (source.resolve() == ROOT / "native/src/GameCore/AI/ProposeDealEvaluator.cpp"
+                and diplomatic not in includes):
+            context.extend(["-include", diplomatic])
         # GameEffectAnalyzers.cpp instantiates the unit lookup in Find
         # at 0x20c3e50 before the At call at 0x20cf4b8. The latter has
         # no exception cleanup in XP2.
@@ -193,13 +200,15 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
         # The XP1 spy CanStart paths (e.g. 0x2dbe290 and 0x2dc09d0)
         # see the PlotCoord copy constructor and its base initializer.
         # SwapUnits::Start (0x2db7800) likewise sees both constructors.
-        # Their plot copies introduce no extra cleanup edge.
+        # The garrison node (0x26f6360) constructs its local coordinate
+        # at +0x43b without cleanup. The attack node has different coverage.
         if (source.resolve() in (ROOT / "native/src/GameCore/Game/SecretSociety.cpp",
                                  ROOT / "native/src/GameCore/City/CulturalIdentity.cpp",
                                  ROOT / "native/src/GameEffects/Requirements/CityLocationMatches.cpp",
                                  ROOT / "native/src/GameCore/AI/InfluenceMap.cpp",
                                  ROOT / "native/src/GameCore/AI/Operation/Operation.cpp",
                                  ROOT / "native/src/GameCore/AI/BehaviorTree/NearestCityJob.cpp",
+                                 ROOT / "native/src/GameCore/AI/BehaviorTree/OperationGarrisonCityNode.cpp",
                                  ROOT / "native/src/GameCore/AI/BehaviorTree/ProtectUnitNode.cpp",
                                  ROOT / "native/src/GameCore/AI/BehaviorTree/MakeFormationNode.cpp",
                                  ROOT / "native/src/GameCore/Barbarian/Manager.cpp",
