@@ -33,9 +33,10 @@ bool AdjustDistrictYieldChangeEffect::Analyze(GameModifierAnalysis& analysis, co
     if (!data) return false;
     if (analysis.DistrictInstance) {
         const auto stream = ValueManager::NormalizeYields(FixedPoint{data->m_amount}, data->m_yield, nullptr);
-        const auto end = ValueManager::DiscountIncomeStream(stream, FixedPoint{analysis.DiscountRate}, analysis.TimeHorizon);
-        const auto start = ValueManager::DiscountIncomeStream(stream, FixedPoint{analysis.DiscountRate}, analysis.StartTurn);
-        analysis.ExpectedBonusValue = int(unsigned(analysis.ExpectedBonusValue) + unsigned((end - start).AsInt()));
+        const auto value =
+            ValueManager::DiscountIncomeStream(stream, FixedPoint{analysis.DiscountRate}, analysis.TimeHorizon) -
+            ValueManager::DiscountIncomeStream(stream, FixedPoint{analysis.DiscountRate}, analysis.StartTurn);
+        analysis.ExpectedBonusValue += unsigned(value.AsInt());
     }
     return true;
 }

@@ -14,8 +14,7 @@ namespace GameCore::AI {
 GameEffectAnalysis::AnalysisData* AdjustUnitProductionEffect::InitializeData(
     const GameEffects::ArgumentList& arguments) const {
     const GameEffects::ArgumentProcessor processor(arguments, {});
-    const auto& units = Definitions::GetUnitDefinitions();
-    const auto type = processor.GetDefinitionIndex("UnitType", units, UINT32_MAX);
+    const auto type = processor.GetDefinitionIndex("UnitType", Definitions::GetUnitDefinitions(), UINT32_MAX);
     const int amount = processor.GetNumericValue("Amount", 0).AsInt();
     if (type == UINT32_MAX || !amount) return nullptr;
     auto* data = new (Platform::GetMemBlockType(),
@@ -23,8 +22,9 @@ GameEffectAnalysis::AnalysisData* AdjustUnitProductionEffect::InitializeData(
         5278, 0x33, 0) UnitProductionData;
     data->m_multiplier = float(amount) * 0.01f;
     data->m_unit = UnitTypes(int(type));
-    const auto* tech = units.At(type)->GetPrereqTechReference();
-    data->m_requiredTech = TechTypes(tech ? int(tech->GetCollectionIndex()) : -1);
+    const auto* unit = Definitions::GetUnitDefinitions().At(type);
+    data->m_requiredTech = unit->GetPrereqTechReference()
+        ? TechTypes(unit->GetPrereqTechReference()->GetCollectionIndex()) : TechTypes(-1);
     return data;
 }
 

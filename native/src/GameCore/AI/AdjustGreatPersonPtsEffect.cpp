@@ -39,7 +39,7 @@ bool AdjustGreatPersonPtsEffect::Analyze(
     const auto yield = PseudoYieldTypes(int(row->GetPseudoYieldReference()->GetCollectionIndex()));
     const auto income = ValueManager::NormalizePseudoYields(FixedPoint{data.m_amount}, yield, analysis.Player, static_cast<PlayerTypes>(-1));
     const auto value = ValueManager::DiscountIncomeStream(income, FixedPoint{analysis.DiscountRate}, analysis.TimeHorizon);
-    analysis.ExpectedBonusValue = int(unsigned(analysis.ExpectedBonusValue) + unsigned(value.AsInt()));
+    analysis.ExpectedBonusValue += unsigned(value.AsInt());
     return true;
 }
 

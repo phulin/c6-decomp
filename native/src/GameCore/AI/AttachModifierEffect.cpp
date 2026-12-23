@@ -19,15 +19,17 @@ namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20bd430
 GameEffectAnalysis::AnalysisData* AttachModifierEffect::InitializeData(const GameEffects::ArgumentList& arguments) const {
+    ModifierData* data = nullptr;
     const GameEffects::ArgumentProcessor processor(arguments, {});
     const auto id = processor.GetStringValue("ModifierId", nullptr);
     if (id.empty()) return nullptr;
-    auto* data = new (Platform::GetMemBlockType(),
+    data = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
         355, 0x33, 0) ModifierData;
-    auto* game = Context::Globals::GetGame();
-    if (auto definition = game->GetGameEffects()->GetModifierSystem().GetModifierDefinition(id))
-        game->GetGlobalAi().GetEffectAnalyzer().InitializeModifierAnalysis(
+    const auto definition = Context::Globals::GetGame()->GetGameEffects()
+        ->GetModifierSystem().GetModifierDefinition(id);
+    if (definition)
+        Context::Globals::GetGame()->GetGlobalAi().GetEffectAnalyzer().InitializeModifierAnalysis(
             definition, data->m_subModifier);
     return data;
 }

@@ -3,11 +3,11 @@
 #include "FixedPointT.inl"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/ValueManager.hpp"
-#include "GameCore/Definition/DefinitionCollection.inl"
-#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
-#include "GameCore/Definition/Yield.hpp"
-#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
+
+namespace GameCore {
+extern YieldTypes YIELD_PRODUCTION;
+}
 
 namespace GameCore::AI {
 
@@ -28,11 +28,11 @@ bool AdjustCityProductionBuilding::Analyze(GameModifierAnalysis& analysis, const
     if (!baseData) return false;
     if (!analysis.City && !analysis.DistrictInstance) return true;
     const int amount = static_cast<const ProductionChange*>(baseData)->m_amount;
-    const auto production = YieldTypes(Definitions::GetYieldDefinitions().FindIndex("YIELD_PRODUCTION"));
-    const auto income = ValueManager::NormalizeYields(FixedPoint{float(amount) * 0.5f}, production, nullptr);
-    const auto value = ValueManager::DiscountTimedIncomeStream(income, FixedPoint{analysis.DiscountRate},
-                                                              analysis.StartTurn, analysis.TimeHorizon);
-    analysis.ExpectedBonusValue = int(unsigned(analysis.ExpectedBonusValue) + unsigned(value.AsInt()));
+    const FixedPoint production{float(amount) * 0.5f};
+    const auto value = ValueManager::DiscountTimedIncomeStream(
+        ValueManager::NormalizeYields(production, YIELD_PRODUCTION, nullptr),
+        FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
+    analysis.ExpectedBonusValue += unsigned(value.AsInt());
     return true;
 }
 

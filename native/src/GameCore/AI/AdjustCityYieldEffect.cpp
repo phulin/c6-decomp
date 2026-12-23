@@ -34,7 +34,7 @@ bool AdjustCityYieldEffect::Analyze(GameModifierAnalysis& analysis, const Analys
     const auto income = ValueManager::NormalizeYields(FixedPoint{data->m_multiplier}, data->m_yield, analysis.Player);
     const auto value = ValueManager::DiscountTimedIncomeStream(income, FixedPoint{analysis.DiscountRate},
                                                               analysis.StartTurn, analysis.TimeHorizon);
-    analysis.ExpectedBonusValue = int(unsigned(analysis.ExpectedBonusValue) + unsigned(value.AsInt()));
+    analysis.ExpectedBonusValue += unsigned(value.AsInt());
     return true;
 }
 

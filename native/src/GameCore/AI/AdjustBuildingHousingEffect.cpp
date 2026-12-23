@@ -28,7 +28,7 @@ bool AdjustBuildingHousingEffect::Analyze(GameModifierAnalysis& analysis, const 
     const auto& city = *analysis.City;
     const auto value = ValueManager::HousingModifierValue(city.GetCityBuildAI(), city.GetGrowth(),
         FixedPoint{analysis.DiscountRate}, city.GetPopulation(), amount, analysis.StartTurn, analysis.TimeHorizon);
-    analysis.ExpectedBonusValue = int(unsigned(analysis.ExpectedBonusValue) + unsigned(value.AsInt()));
+    analysis.ExpectedBonusValue += unsigned(value.AsInt());
     return true;
 }
 

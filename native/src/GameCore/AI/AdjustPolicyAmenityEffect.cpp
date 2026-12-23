@@ -26,7 +26,7 @@ bool AdjustPolicyAmenityEffect::Analyze(GameModifierAnalysis& analysis, const An
     if (!data || !analysis.City || !analysis.Player) return false;
     const auto value = ValueManager::AmenityValue(*analysis.Player, *analysis.City, data->m_amount,
         FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
-    analysis.ExpectedBonusValue = int(unsigned(analysis.ExpectedBonusValue) + unsigned(value.AsInt()));
+    analysis.ExpectedBonusValue += unsigned(value.AsInt());
     return true;
 }
 

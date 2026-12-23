@@ -28,7 +28,7 @@ bool AdjustCityFreePowerEffect::Analyze(GameModifierAnalysis& analysis, const An
     const auto value = ValueManager::PowerValue(*analysis.Player, *analysis.City,
         static_cast<const FreePowerData*>(baseData)->m_amount, FixedPoint{analysis.DiscountRate},
         analysis.StartTurn, analysis.TimeHorizon);
-    analysis.ExpectedBonusValue = int(unsigned(analysis.ExpectedBonusValue) + unsigned(value.AsInt()));
+    analysis.ExpectedBonusValue += unsigned(value.AsInt());
     return true;
 }
 

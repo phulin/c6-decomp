@@ -22,9 +22,9 @@ GameEffectAnalysis::AnalysisData* AdjustBuildingYieldModifier::InitializeData(
     auto* data = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
         736, 0x33, 0) BuildingYieldData;
+    data->m_amount = amount / 100;
     data->m_building = BuildingTypes(int(building));
     data->m_yield = YieldTypes(int(yield));
-    data->m_amount = amount / 100;
     return data;
 }
 

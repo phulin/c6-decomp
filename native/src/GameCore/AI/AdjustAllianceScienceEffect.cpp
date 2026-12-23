@@ -3,11 +3,11 @@
 #include "FixedPointT.inl"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/ValueManager.hpp"
-#include "GameCore/Definition/DefinitionCollection.inl"
-#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
-#include "GameCore/Definition/Yield.hpp"
-#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
+
+namespace GameCore {
+extern YieldTypes YIELD_SCIENCE;
+}
 
 namespace GameCore::AI {
 
@@ -29,11 +29,11 @@ bool AdjustAllianceScienceEffect::Analyze(
     const auto* data = static_cast<const AllianceScienceData*>(baseData);
     if (!data) return false;
     if (!analysis.Player || analysis.Opponent == static_cast<PlayerTypes>(-1)) return true;
-    const auto yield = YieldTypes(Definitions::GetYieldDefinitions().FindIndex("YIELD_SCIENCE"));
-    const auto income = ValueManager::NormalizeYields(FixedPoint{data->m_Amount}, yield, analysis.Player) * FixedPoint{0.5f};
-    const auto value = ValueManager::DiscountTimedIncomeStream(
-        income, FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
-    analysis.ExpectedBonusValue = int(unsigned(analysis.ExpectedBonusValue) + unsigned(value.AsInt()));
+    const auto income = ValueManager::NormalizeYields(
+        FixedPoint{data->m_Amount}, YIELD_SCIENCE, analysis.Player) * FixedPoint{0.5f};
+    const auto value = ValueManager::DiscountTimedIncomeStream(income,
+        FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
+    analysis.ExpectedBonusValue += unsigned(value.AsInt());
     return true;
 }
 

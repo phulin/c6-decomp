@@ -37,7 +37,7 @@ bool AdjustWonderFeaturesEffect::Analyze(
     if (build.HasFeature(data->m_feature, false, true)) {
         const auto value = ValueManager::DiscountFixedAmount(
             FixedPoint{25}, FixedPoint{analysis.DiscountRate}, analysis.StartTurn);
-        analysis.ExpectedBonusValue = int(unsigned(analysis.ExpectedBonusValue) + unsigned(value.AsInt()));
+        analysis.ExpectedBonusValue += unsigned(value.AsInt());
     }
     return true;
 }

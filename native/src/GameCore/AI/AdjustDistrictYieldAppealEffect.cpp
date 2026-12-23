@@ -21,8 +21,8 @@ GameEffectAnalysis::AnalysisData* AdjustDistrictYieldAppealEffect::InitializeDat
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
         2758, 0x33, 0) YieldModifierData;
     data->m_amount = amount;
-    data->m_yield = YieldTypes(int(yield));
     data->m_requiredAppeal = requiredAppeal;
+    data->m_yield = YieldTypes(int(yield));
     return data;
 }
 

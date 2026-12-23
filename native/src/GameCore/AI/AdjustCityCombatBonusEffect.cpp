@@ -34,7 +34,7 @@ bool AdjustCityCombatBonusEffect::Analyze(
     if (!known) return true;
     auto value = ValueManager::CityValue(*known, analysis.Player) * FixedPoint{0.01f};
     value *= FixedPoint{static_cast<const CityCombatData*>(baseData)->m_amount / 10};
-    analysis.ExpectedBonusValue = int(unsigned(analysis.ExpectedBonusValue) + unsigned(value.AsInt()));
+    analysis.ExpectedBonusValue += unsigned(value.AsInt());
     return true;
 }
 
