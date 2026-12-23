@@ -362,7 +362,7 @@ void Manager::Continue(GameCore::Unit::Instance* pkUnit, ProcessingData& kData) 
 
         const auto* node = queue.Front();
         if (!kData.bDone &&
-            (pkUnit->CanMove() || (pkFormation && pkFormation->CanMove())) &&
+            (pkUnit->CanMove() || pkFormation->CanMove()) &&
             !IsDoingPartialMove(pkUnit) &&
             GetHandler(node->eOperation)->Update(pkUnit, *node, kData)) {
             break;
