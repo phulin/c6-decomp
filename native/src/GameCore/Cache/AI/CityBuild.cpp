@@ -1,3 +1,4 @@
+#include "Types/VectorLifetime.inl"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Cache/AI/CityBuild.hpp"
 #include "GameCore/AI/CityBuild.hpp"

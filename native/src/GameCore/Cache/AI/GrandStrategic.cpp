@@ -1,3 +1,4 @@
+#include "Types/VectorLifetime.inl"
 #include "GameCore/Cache/AI/GrandStrategic.hpp"
 #include "GameCore/AI/CultureAi.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
