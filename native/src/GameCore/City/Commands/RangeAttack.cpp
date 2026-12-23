@@ -135,67 +135,67 @@ bool RangeAttack::CanStart(const GameCore::City::Instance* city,
                            const Command& request, bool,
                            ResultsType* results) {
     const auto* parameters = GetParameters(request.pkParameters.get());
-    if (!city || !parameters) return false;
+    if (city && parameters) {
+        if (!district) district = &city->GetDistrict();
+        const bool hasRemainingAttacks = district->HasRemainingAttacks();
+        if (district->GetAttackStrength(false) > GameCore::FixedPoint(0) &&
+            hasRemainingAttacks && !district->IsPillaged() && district->IsComplete()) {
+            const auto* map = Context::Globals::GetMap();
+            const GameCore::PlotCoord origin = district->GetLocation();
+            const auto owner = district->GetOwner();
+            const int range = district->GetAttackRange();
+            Context::Globals::GetPlayerVisibility(owner);
+            const GameCore::PlotCoord destination = parameters->AsLocation();
+            if (!destination.IsValid()) {
+                GameCore::Unit::Sight::PlotArray plots;
+                plots.reserve(64);
+                GameCore::Unit::Sight::Manager::GetSightPlots(owner, range, origin.x, origin.y,
+                                                              false, false, plots);
+                if (plots.size() > 0) {
+                    if (results) {
+                        bool any = false;
+                        ::Types::Vector<unsigned int,
+                            ::Types::LinearAlloc::DefaultInline<unsigned int, 64, 51, 0>> plotIndices;
+                        ::Types::Vector<unsigned int,
+                            ::Types::LinearAlloc::DefaultInline<unsigned int, 64, 51, 0>> attackTypes;
+                        plotIndices.reserve(plots.size());
+                        attackTypes.reserve(plots.size());
+                        for (GameCore::Unit::Sight::PlotArray::const_iterator entry = plots.begin(); entry != plots.end(); ++entry) {
+                            const auto* plot = map->GetPlot(entry->m_uiIndex);
+                            if (map->GetPlotDistance(origin, plot->GetLocation()) <= range) {
+                                plotIndices.push_back(static_cast<unsigned int>(plot->GetIndex()));
+                                unsigned modifier = 0;
+                                if (GameCore::Combat::Manager::TestRangedAttackInto(district, plot->GetLocation())) {
+                                    modifier = 0x34fec04du;
+                                    any = true;
+                                }
+                                attackTypes.push_back(static_cast<unsigned>(modifier));
+                            }
+                        }
 
-    if (!district) district = &city->GetDistrict();
-    const bool hasRemainingAttacks = district->HasRemainingAttacks();
-    if (!(district->GetAttackStrength(false) > GameCore::FixedPoint(0)) ||
-        !hasRemainingAttacks) return false;
-    if (district->IsPillaged() || !district->IsComplete()) return false;
-
-    const auto* map = Context::Globals::GetMap();
-    const GameCore::PlotCoord origin = district->GetLocation();
-    const auto owner = district->GetOwner();
-    const int range = district->GetAttackRange();
-    Context::Globals::GetPlayerVisibility(owner);
-    const GameCore::PlotCoord destination = parameters->AsLocation();
-    if (destination.IsValid()) {
-        if (map->GetPlotDistance(origin, destination) > range) return false;
-        if (!GameCore::Unit::Sight::Manager::CanSeePlot(nullptr, owner, range,
-                                                        origin, destination)) return false;
-        return GameCore::Combat::Manager::TestRangedAttackInto(district, destination);
-    }
-
-    GameCore::Unit::Sight::PlotArray plots;
-    plots.reserve(64);
-    GameCore::Unit::Sight::Manager::GetSightPlots(owner, range, origin.x, origin.y,
-                                                  false, false, plots);
-    if (plots.size() == 0) return false;
-
-    if (results) {
-        ::Types::Vector<unsigned int,
-            ::Types::LinearAlloc::DefaultInline<unsigned int, 64, 51, 0>> plotIndices;
-        ::Types::Vector<unsigned int,
-            ::Types::LinearAlloc::DefaultInline<unsigned int, 64, 51, 0>> attackTypes;
-        plotIndices.reserve(plots.size());
-        attackTypes.reserve(plots.size());
-        bool any = false;
-        const auto& plotArray = plots;
-        for (auto entry = plotArray.begin(); entry != plotArray.end(); ++entry) {
-            const auto* plot = map->GetPlot(entry->m_uiIndex);
-            GameCore::PlotCoord location = plot->GetLocation();
-            if (map->GetPlotDistance(origin, location) > range) continue;
-
-            plotIndices.push_back(static_cast<unsigned int>(plot->GetIndex()));
-            const bool canAttack = GameCore::Combat::Manager::TestRangedAttackInto(
-                district, plot->GetLocation());
-            attackTypes.push_back(canAttack ? 0x34fec04du : 0u);
-            any |= canAttack;
-        }
-
-        if (plotIndices.size() == 0) return false;
-        results->SetVariant(0x7341ab55u, &plotIndices.front(), plotIndices.size());
-        results->SetVariant(0x257d8b5fu, &attackTypes.front(), attackTypes.size());
-        return any;
-    }
-
-    const auto& plotArray = plots;
-    for (auto entry = plotArray.begin(); entry != plotArray.end(); ++entry) {
-        const auto* plot = map->GetPlot(entry->m_uiIndex);
-        GameCore::PlotCoord location = plot->GetLocation();
-        if (map->GetPlotDistance(origin, location) <= range &&
-            GameCore::Combat::Manager::TestRangedAttackInto(district, plot->GetLocation())) {
-            return true;
+                        if (plotIndices.size() > 0) {
+                            results->SetVariant(0x7341ab55u, &plotIndices.front(), plotIndices.size());
+                            results->SetVariant(0x257d8b5fu, &attackTypes.front(), attackTypes.size());
+                            return any;
+                        }
+                    } else {
+                        for (GameCore::Unit::Sight::PlotArray::const_iterator entry = plots.begin(); entry != plots.end(); ++entry) {
+                            const auto* plot = map->GetPlot(entry->m_uiIndex);
+                            if (map->GetPlotDistance(origin, plot->GetLocation()) <= range) {
+                                if (GameCore::Combat::Manager::TestRangedAttackInto(district, plot->GetLocation()))
+                                    return true;
+                            }
+                        }
+                    }
+                }
+            } else {
+                if (map->GetPlotDistance(origin, destination) <= range) {
+                    if (GameCore::Unit::Sight::Manager::CanSeePlot(nullptr, owner, range, origin, destination)) {
+                        if (GameCore::Combat::Manager::TestRangedAttackInto(district, destination))
+                            return true;
+                    }
+                }
+            }
         }
     }
     return false;

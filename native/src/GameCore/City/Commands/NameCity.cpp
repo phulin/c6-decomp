@@ -8,7 +8,8 @@
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Player/Cities.hpp"
-#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
+#include "RecycledIDContainer.inl"
 #include "GameCore/Player/Manager.hpp"
 #include "Serialization/FieldStreams.inl"
 #include "Serialization/IStream.hpp"
@@ -64,25 +65,22 @@ void NameCity::Start(GameCore::City::Instance* pkCity,
                      const GameCore::City::Commands::Command& kRequest) {
     const auto* parameters = GetParameters(kRequest.pkParameters.get());
     if (parameters) {
+        const auto& sName = parameters->sName;
         if (pkCity) {
-            const auto& sName = parameters->sName;
+            uint uiDuplicateCount = 0;
+            uint uiPrevDuplicateCount = 0;
             auto& player = GameCore::Player::Manager::GetInstance().GetPlayer(pkCity->GetOwner());
             String::BasicU8 attemptStr(sName);
-            uint uiPrevDuplicateCount = 0;
-            uint uiDuplicateCount = 0;
-            for (;;) {
-                uiDuplicateCount = uiPrevDuplicateCount;
+            do {
+                uiPrevDuplicateCount = uiDuplicateCount;
                 for (const auto& city : player.GetCities()) {
-                    String::BasicU8 sCityName(city.GetName());
+                    const String::BasicU8& sCityName = city.GetName();
                     if (attemptStr == sCityName) {
-                        ++uiDuplicateCount;
-                        attemptStr.Format("%s %d", sName.c_str(), uiDuplicateCount);
+                        attemptStr.Format("%s %d", sName.c_str(), ++uiDuplicateCount);
                         break;
                     }
                 }
-                if (uiPrevDuplicateCount == uiDuplicateCount) break;
-                uiPrevDuplicateCount = uiDuplicateCount;
-            }
+            } while (uiPrevDuplicateCount != uiDuplicateCount);
             pkCity->SetName(attemptStr.c_str());
         }
         BaseHandler::Start(pkCity, pkDistrict, kRequest);

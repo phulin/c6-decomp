@@ -93,10 +93,7 @@ bool SwapTileOwner::CanStart(const GameCore::City::Instance* pkCity,
             const int plotCount = static_cast<int>(CityHexspace::GetNumPlots());
             for (int i = 0; i < plotCount; ++i) {
                 const auto* plot = CityHexspace::GetPlotFromCityIndex(pkCity, i);
-                if (!plot) continue;
-
-                const auto& culture = pkCity->GetCulture();
-                if (culture.CanSwapPlotFromCity(plot->GetLocation())) {
+                if (plot && pkCity->GetCulture().CanSwapPlotFromCity(plot->GetLocation())) {
                     if (bIsExclusionTest) return true;
                     plotIndices.push_back(plot->GetIndex());
                 }
