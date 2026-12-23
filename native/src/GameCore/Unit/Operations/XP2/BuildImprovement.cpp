@@ -504,8 +504,8 @@ void BuildImprovement::Start(GameCore::Unit::Instance * pkUnit,
     const GameCore::Unit::Operations::Node & kNode,
     GameCore::Unit::Operations::StartData & kCallerData) {
     if (GameCore::Context::Globals::ObserverCanSeePlayer(pkUnit->GetOwner())) {
-        GameCore::Reporting::Event::Type event{0xb6b48d9cu};
-        GameCore::Reporting::Event::Send(event, pkUnit->GetX(), pkUnit->GetY());
+        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xb6b48d9cu),
+            pkUnit->GetX(), pkUnit->GetY());
     }
 
     GameCore::Player::Instance & kPlayer = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
