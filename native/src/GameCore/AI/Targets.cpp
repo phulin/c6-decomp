@@ -2,6 +2,7 @@
 #include "FAutoVariableAccess.inl"
 #include "FAutoArchiveClassContainer.inl"
 #include "FAutoVariableDestructor.inl"
+#include "GameCore/Message/Functions.inl"
 #include "GameCore/IndexList.inl"
 #include "MSVC2012.inl"
 #include "GameCore/Types/Functions.hpp"
@@ -30,6 +31,7 @@
 #include "GameCore/Definitions/GetUnitDefinitions.hpp"
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Signals.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Map/Functions.hpp"
 #include "GameCore/Map/Instance.hpp"
@@ -44,6 +46,7 @@
 #include "GameCore/Map/Plot/CityAttributes.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Signals.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/DistrictID.hpp"
 #include "GameCore/Player/Manager.hpp"
@@ -86,6 +89,26 @@ extern GameCore::AI::AiTargetType TARGET_ENEMY_IMPROVEMENT;
 extern GameCore::AI::AiTargetType TARGET_GOODY_HUT;
 extern GameCore::AI::AiTargetType TARGET_ALLY_SUPPORT;
 extern GameCore::AI::AiTargetType TARGET_AIR_UNIT;
+
+// Linux XP2 RVA 0x21a8e60
+bool Targets::Initialize(GameCore::Player::Instance * player) {
+    if (m_Initialized) return true;
+    m_player = player;
+    m_newWarStarted = false;
+    m_targets.edit().reserve(ESTIMATE_NUMBER_TARGETS);
+    InitArchive();
+    m_prioritizeUnits = player->IsBarbarian()
+        ? &Targets::PrioritizeUnitsNearCamps
+        : &Targets::PrioritizeUnitsNearMyCities;
+    m_desiredTargets.Reset(true);
+    m_releaseTurn = 0;
+    if (m_player->IsBarbarian() && GameCore::Context::Globals::GetGame())
+        m_releaseTurn = 1;
+    m_knowledgeBase.edit().Initialize(player);
+    InitializeSignals();
+    m_Initialized = true;
+    return true;
+}
 
 // Linux XP2 RVA 0x213ce60
 const char * Targets::TargetName(const GameCore::AI::AiTargetType & type) {
@@ -166,6 +189,47 @@ void Targets::InitArchive() {
     m_knowledgeBase.edit().InitLogging();
 }
 
+// Linux XP2 RVA 0x21a7f20
+void Targets::InitializeSignals() {
+    m_turnActivatedSignal = m_player->GetSignals().OnTurnActivate.Subscribe(
+        GameCore::Message::Slot(this, &Targets::DoTurnActivate));
+    m_turnDeactivatedSignal = m_player->GetSignals().OnDoTurnDeactivate.Subscribe(
+        GameCore::Message::Slot(this, &Targets::UpdateKnowledgeBase));
+    m_plotVisibilitySignal = GameCore::Context::Globals::GetGame()->GetSignals().OnPlotRevealed.Subscribe(
+        GameCore::Message::Slot(this, &Targets::RevealedPlot));
+    m_unitKilledSignal = GameCore::Context::Globals::GetGame()->GetSignals().OnCombatOccurred.Subscribe(
+        GameCore::Message::Slot(this, &Targets::UnitKilled));
+    m_warStartedSignal = GameCore::Context::Globals::GetGame()->GetSignals().OnWarDeclared.Subscribe(
+        GameCore::Message::Slot(this, &Targets::WarStarted));
+    m_playerIntroducedSignal = GameCore::Context::Globals::GetGame()->GetSignals().OnPlayerIntroduced.Subscribe(
+        GameCore::Message::Slot(this, &Targets::PlayerIntroduced));
+    m_cityDestroyedSignal = GameCore::Context::Globals::GetGame()->GetSignals().OnCityDestroyed.Subscribe(
+        GameCore::Message::Slot(this, &Targets::CityDestroyed));
+    m_playerDestroyedSignal = GameCore::Context::Globals::GetGame()->GetSignals().OnPlayerDestroyed.Subscribe(
+        // Linux XP2 RVA 0x21aba70
+        [this](GameCore::Player::Instance * player) {
+            m_knowledgeBase.edit().RemovePlayer(player->GetID());
+        });
+    m_playerMetSignal = GameCore::Context::Globals::GetGame()->GetSignals().OnPlayersMet.Subscribe(
+        // Linux XP2 RVA 0x21abb80
+        [this](GameCore::Player::Instance * player1, GameCore::Player::Instance * player2) {
+            if (m_player == player1)
+                m_knowledgeBase.edit().InitializePlayer(player2->GetID());
+            else if (m_player == player2)
+                m_knowledgeBase.edit().InitializePlayer(player1->GetID());
+        });
+    m_unitCapturedSignal = m_player->GetSignals().OnAiUnitEvent.Subscribe(
+        GameCore::Message::Slot(this, &Targets::UnitCaptured));
+    m_unitCreatedSignal = m_player->GetSignals().OnUnitCreatedInCity.Subscribe(
+        GameCore::Message::Slot(this, &Targets::UnitCreated));
+    m_unitDamagedBySignal = m_player->GetSignals().OnUnitDamagedBy.Subscribe(
+        // Linux XP2 RVA 0x21abcc0
+        [this](const GameCore::Unit::Instance * unit) {
+            m_knowledgeBase.edit().UpdateUnit(unit->GetOwner(), unit->GetType(), unit->GetLocation(),
+                unit->GetDamage(), unit->GetMilitaryFormation(), unit->GetID());
+        });
+}
+
 // Linux XP2 RVA 0x21ab6b0
 void Targets::PlayerIntroduced(const GameCore::Player::Instance * pkPlayer, GameCore::PlayerIntroductionTypes) {
     if (pkPlayer) m_knowledgeBase.edit().IntroducePlayer(pkPlayer->GetID());
@@ -190,8 +254,7 @@ void Targets::CollectTargets() {
     const GameCore::Map::Player::Visibility::Instance & visibility =
         GameCore::Context::Globals::GetPlayerVisibility(m_player->GetID());
     const int numPlots = map.GetPlotCount();
-    const int currentTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
-    const int releaseTurn = m_releaseTurn.get();
+    const bool released = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn() >= m_releaseTurn.get();
 
     if (!m_mapVisibility.size()) {
         for (const auto & region : map.GetRegions()) {
@@ -217,6 +280,7 @@ void Targets::CollectTargets() {
     }
 
     const GameCore::ImprovementTypes barbarianCamp = map.GetImprovementBuilder().GetBarbarianCampImprovement();
+    const GameCore::Map::Plot::Instance * plot;
     GameCore::AI::AiTarget newTarget;
     const GameCore::PlayerTypes playerId = m_player->GetID();
     const GameCore::Player::Diplomacy & playerDiplomacy = m_player->GetDiplomacy();
@@ -226,8 +290,12 @@ void Targets::CollectTargets() {
 
     for (int i = 0; i < numPlots; ++i) {
         const bool visible = visibility.IsVisible(i);
-        if (!visible && !visibility.IsRevealed(i)) continue;
-        const GameCore::Map::Plot::Instance * plot = map.GetPlot(i);
+        if (visible) {
+            plot = map.GetPlotUnchecked(i);
+        } else {
+            if (!visibility.IsRevealed(i)) continue;
+            plot = map.GetPlotUnchecked(i);
+        }
         if (const GameCore::Map::Region::Instance * region = plot->GetRegion()) {
             const GameCore::IDType regionId = region->GetID();
             if (visible) {
@@ -247,7 +315,7 @@ void Targets::CollectTargets() {
                 ++areaVisibility.CellsRevealed;
                 ++areaVisibility.CellsVisible;
             }
-            if (currentTurn < releaseTurn && plot->IsOwned() && plot->GetOwner() != playerId) continue;
+            if (!released && plot->IsOwned() && plot->GetOwner() != playerId) continue;
             newTarget.Location = plot->GetLocation();
             if (plot->GetCityAttributes().GetDistrictType() != GameCore::DistrictTypes::NO_DISTRICT) {
                 const GameCore::PlayerTypes districtOwner =
@@ -544,11 +612,11 @@ void Targets::UpdateKnowledgeBase(GameCore::AI::Control::ControlPriority) {
     const int numPlots = map.GetPlotCount();
     const GameCore::Map::UnitContainer & mapUnits = map.GetUnits();
     const GameCore::Map::SparseComponentIDGrid * const pMapPrimaryUnitLayer = mapUnits.FindLayer(0);
+    const GameCore::Map::Plot::Instance * plot;
     for (int i = 0; i < numPlots; ++i) {
         const bool visible = visibility.IsVisible(i);
-        if (!visible && !visibility.IsRevealed(i)) continue;
-        const GameCore::Map::Plot::Instance * plot = map.GetPlot(i);
         if (visible) {
+            plot = map.GetPlotUnchecked(i);
             const GameCore::Player::DistrictID district = plot->GetCityAttributes().GetDistrict();
             if (district.IsValid()) {
                 m_knowledgeBase.edit().UpdateCity(plot->GetCityAttributes().GetDistrict());
@@ -568,6 +636,8 @@ void Targets::UpdateKnowledgeBase(GameCore::AI::Control::ControlPriority) {
                 }
             }
         } else {
+            if (!visibility.IsRevealed(i)) continue;
+            plot = map.GetPlotUnchecked(i);
             if (plot->GetCityAttributes().GetDistrict().IsValid()) {
                 m_knowledgeBase.edit().UpdateCity(plot->GetCityAttributes().GetDistrict());
                 continue;
@@ -579,13 +649,14 @@ void Targets::UpdateKnowledgeBase(GameCore::AI::Control::ControlPriority) {
     }
 
     const bool barbarian = m_player->IsBarbarian();
-    m_operationStartPoints.edit().clear();
+    auto & operationStartPoints = m_operationStartPoints.edit();
+    operationStartPoints.clear();
     if (barbarian) {
-        m_operationStartPoints.edit().reserve(m_knowledgeBase.edit().GetKnownBarbCamps().size());
+        operationStartPoints.reserve(m_knowledgeBase.edit().GetKnownBarbCamps().size());
         for (const auto & camp : m_knowledgeBase.edit().GetKnownBarbCamps())
             m_operationStartPoints.edit().push_back(camp.GetLocation());
     } else {
-        m_operationStartPoints.edit().reserve(m_player->GetCities().GetCount());
+        operationStartPoints.reserve(m_player->GetCities().GetCount());
         for (const auto & city : m_player->GetCities().GetList())
             m_operationStartPoints.edit().push_back(city.GetLocation());
     }
