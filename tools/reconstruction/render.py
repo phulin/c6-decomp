@@ -701,6 +701,14 @@ def _render(record, records, problems, parents, anonymous):
             problems.append(dict(name=owner, reason="inferred Lua instance error flag default",
                                  witness="0x2ca2f60, 0x2ca2fb0"))
             decl = decl.replace("bool bErrorOnFail", "bool bErrorOnFail = true")
+        # The two AI interfaces have weak base and deleting destructors,
+        # both emitted with their derived classes. Clang supplies the
+        # deleting variant appropriate to each interface's abstractness.
+        if (owner in {"GameCore::AI::IDiplomatic", "GameCore::AI::IReligious"}
+                and decl == "virtual ~" + owner.split("::")[-1] + "();"):
+            problems.append(dict(name=owner, reason="inferred inline AI interface destructor",
+                                 witness=", ".join(f"{a:#x}" for a in sorted(addresses))))
+            decl = decl.removesuffix(";") + " = default;"
         # ModifierFlags holds four bits. The SimpleModifierDefinition
         # constructors clean up strings and arguments but never the flags.
         if owner == "GameEffects::ModifierFlags" and not addresses and decl == "~ModifierFlags();":

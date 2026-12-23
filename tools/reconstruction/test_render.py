@@ -318,6 +318,17 @@ class RenderTest(unittest.TestCase):
             self.assertIn(name + "() = default;", header)
             self.assertNotIn("= default;", self.draw(record("Other::" + name, ctor)))
 
+    def test_weak_ai_interface_destructors_are_defaulted_in_class(self):
+        for name, rvas in (("IDiplomatic", (0x206fa90, 0x206faa0)),
+                           ("IReligious", (0x217a5f0, 0x217a600))):
+            dtor = member("method", "~" + name, f"virtual ~{name}();", rvas=rvas)
+            text = self.draw(record("GameCore::AI::" + name, dtor))
+            self.assertIn(f"virtual ~{name}() = default;", text)
+            for address in rvas:
+                self.assertIn(f"// XP2 declaration {address:#x}", text)
+        dtor = member("method", "~PlayerComponent", "virtual ~PlayerComponent();", rva=0x2824750)
+        self.assertNotIn("= default;", self.draw(record("GameCore::AI::PlayerComponent", dtor)))
+
     def test_trivial_destructors_preserve_addressed_definitions(self):
         for name in ("TextProvider", "MetaDataProvider", "DatabaseUtility", "ModifierFlags"):
             owner = "GameEffects::" + name
