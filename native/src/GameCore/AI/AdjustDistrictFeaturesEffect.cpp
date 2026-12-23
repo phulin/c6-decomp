@@ -1,5 +1,6 @@
 #include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustDistrictFeaturesEffect.hpp"
+#include "FixedPointT.inl"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/ValueManager.hpp"
@@ -26,6 +27,22 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustDistrictFeaturesEffect::I
     data->m_district = DistrictTypes(int(district));
     data->m_feature = FeatureTypes(int(feature));
     return data;
+}
+
+// Linux XP2 RVA 0x20d07e0
+bool AdjustDistrictFeaturesEffect::Analyze(
+    GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
+    const auto* data = static_cast<const DistrictFeatureData*>(baseData);
+    if (!data) return false;
+    if (!analysis.City || !analysis.Player) return true;
+    const auto& cityAi = analysis.City->GetCityBuildAI();
+    if (analysis.City->GetDistricts().GetDistrict(data->m_district, false)) return true;
+    if (cityAi.GetBestLocationFor(data->m_district, false)) return true;
+    if (!cityAi.HasFeature(data->m_feature, false, true)) return true;
+    const int bonus = ValueManager::DiscountFixedAmount(
+        FixedPoint{25}, FixedPoint{analysis.DiscountRate}, analysis.StartTurn).AsInt();
+    analysis.ExpectedBonusValue += bonus;
+    return true;
 }
 
 } // namespace GameCore::AI
