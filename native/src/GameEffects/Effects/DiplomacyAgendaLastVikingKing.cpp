@@ -2,6 +2,8 @@
 #include "GameEffects/Effects/DiplomacyAgendaLastVikingKing.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/EffectParameters.hpp"
@@ -14,6 +16,45 @@ bool GameEffects::Effects::DiplomacyAgendaLastVikingKing::SupportsRemove() const
 }
 
 namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x2362f80
+bool DiplomacyAgendaLastVikingKing::Apply(const GameEffects::PlayerReference & object, int modifierId) {
+    bool result = false;
+    int diploAdjustment = 0;
+    if (object->IsMajor() && object->GetStats().GetNumOwnedCoastalLandTiles() > 0) {
+        const int mainPlayerStrength = GetOwner()->GetStats().GetMilitaryStrength(
+            GameCore::DomainTypes::DOMAIN_SEA, true);
+        if (mainPlayerStrength == 0) return result;
+
+        const int otherPlayerStrength = object->GetStats().GetMilitaryStrength(
+            GameCore::DomainTypes::DOMAIN_SEA, true);
+        if (otherPlayerStrength > (1.0f + m_EquivalentMilitaryPercentage) * mainPlayerStrength) {
+            diploAdjustment = m_BetterMilitaryBonus;
+        } else if (otherPlayerStrength < (1.0f - m_EquivalentMilitaryPercentage) * mainPlayerStrength) {
+            diploAdjustment = -m_BetterMilitaryBonus;
+        }
+
+        int numActivePlayers = 1;
+        int ranking = 1;
+        for (GameCore::Player::Instance * pkPlayer : GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
+            if (pkPlayer->GetID() != object->GetID() && pkPlayer->IsMajor()) {
+                ++numActivePlayers;
+                ranking += pkPlayer->GetStats().GetMilitaryStrength(
+                    GameCore::DomainTypes::DOMAIN_SEA, true) > otherPlayerStrength;
+            }
+        }
+        if (otherPlayerStrength == 0) ranking = numActivePlayers;
+        if (ranking <= m_TopMilitaryPercentage * numActivePlayers) {
+            diploAdjustment += m_TopMilitaryBonus;
+        } else if (ranking >= (1.0f - m_TopMilitaryPercentage) * numActivePlayers) {
+            diploAdjustment -= m_TopMilitaryBonus;
+        }
+    }
+    SetModifierValue(diploAdjustment);
+    DiplomacySimpleEffect::Apply(object, modifierId);
+    result = true;
+    return result;
+}
 
 // Linux XP2 RVA 0x2362dd0
 const char * DiplomacyAgendaLastVikingKing::GetTypeName() { return "EFFECT_DIPLOMACY_AGENDA_LAST_VIKING_KING"; }
