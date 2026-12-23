@@ -8,7 +8,7 @@
 #include "GameCore/Unit/Espionage.hpp"
 #include "GameCore/Definition/Technology.hpp"
 #include "GameCore/Definition/Unit.hpp"
-#include "GameCore/Definition/UnitOperation.hpp"
+#include "GameCore/Definition/UnitOperation.inl"
 #include "GameCore/Definitions/GetTechnologyDefinitions.hpp"
 #include "GameCore/Definitions/GetUnitDefinitions.hpp"
 #include "GameCore/Definitions/GetUnitOperationDefinitions.hpp"

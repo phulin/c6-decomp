@@ -13,7 +13,7 @@
 #include "GameCore/Unit/Operations/ProcessingData.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/District.hpp"
-#include "GameCore/Definition/UnitOperation.hpp"
+#include "GameCore/Definition/UnitOperation.inl"
 #include "GameCore/Definitions/GetUnitOperationDefinitions.hpp"
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Game/Instance.hpp"

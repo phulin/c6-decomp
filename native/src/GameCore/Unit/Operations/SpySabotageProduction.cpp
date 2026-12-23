@@ -14,7 +14,7 @@
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/Unit.hpp"
-#include "GameCore/Definition/UnitOperation.hpp"
+#include "GameCore/Definition/UnitOperation.inl"
 #include "GameCore/Definitions/GetUnitDefinitions.hpp"
 #include "GameCore/Definitions/GetUnitOperationDefinitions.hpp"
 #include "GameCore/District/Instance.inl"
@@ -82,30 +82,28 @@ bool SpySabotageProduction::CanStart(const Unit::Instance *pkUnit, const Operati
             pkUnit->GetOwner())) return false;
 
     const auto *pkCity = City::CManager::GetCity(pkPlot->GetCityAttributes().GetOwningCity());
-    if (!HasBuildingToPillage(pkUnit, pkCity)) return false;
-
-    using DestinationFixedArray = ::Types::Vector<unsigned int,
-        ::Types::LinearAlloc::DefaultInline<unsigned int, 128, 51, 0>>;
-    DestinationFixedArray kDestinations;
-    const auto &kOperations = Definitions::GetUnitOperationDefinitions();
-    const auto *rOperationDef = kOperations.Find(GetHash());
-    if (!rOperationDef) return false;
-
-    const auto pDistrict = rOperationDef->GetTargetDistrictReference();
-    const auto *pkDistrict = pkCity->GetDistricts().GetDistrict(
-        static_cast<DistrictTypes>(pDistrict->GetCollectionIndex()), true);
-    if (!pkDistrict) return false;
-
-    bool canStart = false;
-    if (!Rules::Espionage::Get().IsRequiredDistrictContaminated(pkCity,
-            static_cast<DistrictTypes>(pDistrict->GetCollectionIndex()))) {
-        canStart = true;
-        if (pkResults) {
-            kDestinations.push_back(static_cast<unsigned int>(pkDistrict->GetPlot()->GetIndex()));
-            pkResults->SetVariant(0x7341ab55u, kDestinations.begin(), kDestinations.size());
+    if (HasBuildingToPillage(pkUnit, pkCity)) {
+        using DestinationFixedArray = ::Types::Vector<unsigned int,
+            ::Types::LinearAlloc::DefaultInline<unsigned int, 128, 51, 0>>;
+        DestinationFixedArray kDestinations;
+        const auto &kOperations = Definitions::GetUnitOperationDefinitions();
+        const auto *rOperationDef = kOperations.Find(GetHash());
+        if (rOperationDef) {
+            const auto pDistrict = rOperationDef->GetTargetDistrictReference();
+            const auto *pkDistrict = pkCity->GetDistricts().GetDistrict(
+                static_cast<DistrictTypes>(pDistrict->GetCollectionIndex()), true);
+            if (pkDistrict) {
+                if (Rules::Espionage::Get().IsRequiredDistrictContaminated(pkCity,
+                        static_cast<DistrictTypes>(pDistrict->GetCollectionIndex()))) return false;
+                if (pkResults) {
+                    kDestinations.push_back(static_cast<unsigned int>(pkDistrict->GetPlot()->GetIndex()));
+                    pkResults->SetVariant(0x7341ab55u, kDestinations.begin(), kDestinations.size());
+                }
+                return true;
+            }
         }
     }
-    return canStart;
+    return false;
 }
 
 // Linux XP2 RVA 0x2db2800

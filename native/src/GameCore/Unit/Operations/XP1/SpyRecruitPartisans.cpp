@@ -10,7 +10,7 @@
 #include "GameCore/Definition/DistrictReference.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definition/UnitReference.hpp"
-#include "GameCore/Definition/UnitOperation.hpp"
+#include "GameCore/Definition/UnitOperation.inl"
 #include "GameCore/Definition/UnitOperationCollection.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/District/Instance.hpp"
