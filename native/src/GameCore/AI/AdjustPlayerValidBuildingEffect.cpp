@@ -3,6 +3,7 @@
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Instance.hpp"
+#include "GameCore/Player/Cities.hpp"
 #include "GameCore/Definition/Building.inl"
 #include "GameCore/Definition/DefinitionCollection.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
@@ -25,4 +26,31 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustPlayerValidBuildingEffect
     return data;
 }
 
+// Linux XP2 RVA 0x20d44f0
+bool AdjustPlayerValidBuildingEffect::Analyze(
+    GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const {
+    const auto* data = static_cast<const ValidBuildingData*>(baseData);
+    if (!data) return false;
+
+    FixedPointT<8> maxBuildingValue{0};
+    if (analysis.Player) {
+        const auto& cities = analysis.Player->GetCities();
+        auto city = cities.begin();
+        const auto end = cities.end();
+        while (city != end) {
+            const auto& currentCity = *city;
+            const FixedPointT<8> value = ValueManager::Value(
+                data->m_building, FixedPointT<8>{analysis.DiscountRate}, analysis.StartTurn,
+                analysis.TimeHorizon, *analysis.Player, currentCity, currentCity.GetLocation(), changes);
+            maxBuildingValue = maxBuildingValue < value ? value : maxBuildingValue;
+            ++city;
+        }
+    }
+
+    analysis.ExpectedBonusValue += int(float(maxBuildingValue.AsInt()) * 1.5f);
+    return true;
+}
+
 } // namespace GameCore::AI
+
+#include "FixedPointT.inl"
