@@ -36,30 +36,29 @@ void OpponentIsStronger::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x237b750
 bool OpponentIsStronger::OnInitialize(const RequirementParameters & parameters) {
     const ArgumentProcessor args(parameters);
+    RequirementState state = RequirementState::NeverMet;
     const auto * owner = GetContext()->QueryInterface<IPlayerInterface>();
     auto * subject = GetSubject()->QueryInterface<IProposedCombatInterface>();
-    auto state = static_cast<int>(RequirementState::NeverMet);
     if (owner && subject) {
         const auto * player = owner->GetPlayer();
         auto * combat = subject->EditCombat();
         const auto * attackingUnit = combat->AttackingUnit;
         const auto * defendingUnit = combat->DefendingUnit;
         if (attackingUnit && defendingUnit) {
-            const auto * attacker = GameCore::Definitions::GetUnitDefinitions().Find(
+            const auto & unitAttackingDefinitions = GameCore::Definitions::GetUnitDefinitions();
+            const auto * attacker = unitAttackingDefinitions.Find(
                 static_cast<uint32_t>(attackingUnit->GetType()));
-            const auto * defender = GameCore::Definitions::GetUnitDefinitions().Find(
+            const auto & unitDefendingDefinitions = GameCore::Definitions::GetUnitDefinitions();
+            const auto * defender = unitDefendingDefinitions.Find(
                 static_cast<uint32_t>(defendingUnit->GetType()));
-            const bool attacking = combat->PlayerIsAttacking(player->GetID());
-            const int attackerCombat = attacker->GetCombat();
-            const int defenderCombat = defender->GetCombat();
-            if (attacking) {
-                if (attackerCombat < defenderCombat) state = static_cast<int>(RequirementState::AlwaysMet);
-            } else if (attackerCombat > defenderCombat) {
-                state = static_cast<int>(RequirementState::AlwaysMet);
+            if (combat->PlayerIsAttacking(player->GetID())) {
+                if (attacker->GetCombat() < defender->GetCombat()) state = RequirementState::AlwaysMet;
+            } else if (attacker->GetCombat() > defender->GetCombat()) {
+                state = RequirementState::AlwaysMet;
             }
         }
     }
-    SetState(static_cast<RequirementState>(state));
+    SetState(state);
     return true;
 }
 
