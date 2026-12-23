@@ -1,3 +1,5 @@
+#include "FAutoVariableConstructor.inl"
+#include "FAutoVariableDestructor.inl"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Definition/DefinitionCollection.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
@@ -17,18 +19,64 @@
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 
+namespace GameCore::AI {
+extern DiplomaticActions INDEX_DIPLOACTION_DENOUNCE;
+extern DiplomaticActions INDEX_DIPLOACTION_DECLARE_SURPRISE_WAR;
+}
+
 namespace GameCore::AI::Control {
 
 // Linux XP2 RVA 0x200cf40
 DiplomaticActionContract::DiplomaticActionContract()
-    : m_enemy("m_enemy", m_syncArchive, PlayerTypes{-1}),
-      m_action("m_action", m_syncArchive, DiplomaticActions{-1}) {}
+    : m_enemy("m_enemy", m_syncArchive, PlayerTypes{-1}, false),
+      m_action("m_action", m_syncArchive, DiplomaticActions{-1}, false) {}
 
 // Linux XP2 RVA 0x200d030
 GameCore::AI::Control::Handle DiplomaticActionContract::Initialize(GameCore::PlayerTypes player, GameCore::PlayerTypes enemy, GameCore::AI::DiplomaticActions action, GameCore::IDType owner, int priority) {
-    m_enemy.edit() = enemy;
-    m_action.edit() = action;
+    m_enemy = enemy;
+    m_action = action;
     return InitializeBase(player, owner, priority);
+}
+
+// Linux XP2 RVA 0x200d0a0
+bool DiplomaticActionContract::Execute(GameCore::AI::Diplomatic& controller) {
+    controller.ChangeDealValue(m_action.get(), m_enemy.get(), GetPresentValue());
+    return true;
+}
+
+// Linux XP2 RVA 0x200d0f0
+bool DiplomaticActionContract::Update(const GameCore::AI::Diplomatic& controller) {
+    if (m_enemy == GameCore::PlayerTypes{-1}) return false;
+
+    const auto& player = GameCore::Context::Globals::GetPlayer(controller.GetPlayerId());
+    if (m_action == GameCore::AI::INDEX_DIPLOACTION_DENOUNCE) {
+        if (player.GetDiplomacy().HasDenounced(m_enemy.get()) ||
+            player.GetDiplomacy().IsAtWarWith(m_enemy.get())) {
+            CompleteContract();
+            return true;
+        }
+        if (controller.WantsToBefriend(m_enemy.get())) FailContract();
+        return true;
+    }
+
+    if (m_action == GameCore::AI::INDEX_DIPLOACTION_DECLARE_SURPRISE_WAR) {
+        if (player.GetDiplomacy().IsAtWarWith(m_enemy.get())) {
+            CompleteContract();
+            return true;
+        }
+        if (!player.GetDiplomacy().CanDeclareWarOn(
+                m_enemy.get(), GameCore::WarTypes::SURPRISE_WAR, false, false, -1, nullptr) ||
+            controller.WantsToBefriend(m_enemy.get())) {
+            FailContract();
+        }
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x200d250
+bool DiplomaticActionContract::Validate(const GameCore::AI::Diplomatic&) const {
+    if (m_enemy == GetPlayer()) return false;
+    return !(m_enemy == GameCore::PlayerTypes{-1});
 }
 
 // Linux XP2 RVA 0x200d2a0
