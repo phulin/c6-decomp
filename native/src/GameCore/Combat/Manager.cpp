@@ -268,10 +268,10 @@ static void ResolveAttackerKilledByAntiAir(Unit::Instance* pkAttacker,
         szStringAntiAir = szLookup;
     }
     szStringAntiAir << Unit::CManager::GetOwnerCivilizationAdjective(pkAntiAir)
-        << Unit::CManager::GetTypeName(pkAntiAir)
-        << Unit::CManager::GetOwnerCivilizationAdjective(pkAttacker)
-        << Unit::CManager::GetTypeName(pkAttacker)
-        << kResults.GetDamageTo(MEMBER_ANTI_AIR);
+        << Unit::CManager::GetTypeName(pkAntiAir);
+    szStringAntiAir << Unit::CManager::GetOwnerCivilizationAdjective(pkAttacker)
+        << Unit::CManager::GetTypeName(pkAttacker);
+    szStringAntiAir << kResults.GetDamageTo(MEMBER_ANTI_AIR);
     Reporting::Status::Send(uiParentEventID, pkAntiAir->GetOwner(), szStringAntiAir);
 
     if (Context::Globals::GetConfiguration()->IsAnyMultiplayer()) {
