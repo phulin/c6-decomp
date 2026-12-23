@@ -5,6 +5,11 @@
 
 namespace GameCore::Diplomacy::Statement {
 
+// Linux XP2 RVA 0x291be90
+bool RenewAlliance::GetNotificationText(Localization::String& kMessage, Localization::String& kSummary) const {
+    return GetDefaultNotificationText("RENEW_ALLIANCE", kMessage, kSummary);
+}
+
 // Linux XP2 RVA 0x291bf00
 Instance* RenewAlliance::Create(Types::Type eStatementTypeID) {
     return new (Platform::GetMemBlockType(),

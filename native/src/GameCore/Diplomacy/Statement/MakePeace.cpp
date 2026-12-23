@@ -5,6 +5,11 @@
 
 namespace GameCore::Diplomacy::Statement {
 
+// Linux XP2 RVA 0x291b510
+bool MakePeace::GetNotificationText(Localization::String& kMessage, Localization::String& kSummary) const {
+    return GetDefaultNotificationText("MAKE_PEACE", kMessage, kSummary);
+}
+
 // Linux XP2 RVA 0x291b530
 void MakePeace::FromVariants(const ParameterMap& kMap) {
     ProposeAction::FromVariants(kMap);

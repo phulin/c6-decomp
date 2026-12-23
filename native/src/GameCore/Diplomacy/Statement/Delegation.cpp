@@ -5,6 +5,11 @@
 
 namespace GameCore::Diplomacy::Statement {
 
+// Linux XP2 RVA 0x2919570
+bool Delegation::GetNotificationText(Localization::String& kMessage, Localization::String& kSummary) const {
+    return GetDefaultNotificationText("SEND_DELEGATION", kMessage, kSummary);
+}
+
 // Linux XP2 RVA 0x2919590
 void Delegation::FromVariants(const ParameterMap& kMap) {
     ProposeAction::FromVariants(kMap);
