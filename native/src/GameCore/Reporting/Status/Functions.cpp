@@ -1,7 +1,7 @@
 #include "GameCore/Reporting/Status/Functions.hpp"
-#include "Data/TypedVariant.hpp"
+#include "Data/TypedVariantMap.hpp"
 #include "GameCore/Context/Globals.hpp"
-#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Interfaces/IEngineUtility1.hpp"
 #include "Localization/String.hpp"
 
 namespace GameCore::Reporting::Status {
@@ -21,6 +21,17 @@ bool IsEnabled() {
 // Linux XP2 RVA 0x2d4c320
 bool IsSuspended() {
     return Context::Globals::IsUnserializing();
+}
+
+// Linux XP2 RVA 0x2d4c330
+void Send(uint parentEventId, PlayerTypes player, Localization::String& message) {
+    if (!IsEnabled() || IsSuspended()) return;
+
+    Data::TypedVariantMap status;
+    status.SetVariant(0xf06a2af2u, static_cast<unsigned int>(player));
+    status.SetVariant(0xc4d568d1u, message.toUTF8());
+    status.SetVariant(0x0b7da8dau, static_cast<unsigned int>(StatusTypes::DEFAULT));
+    Context::Globals::GetEngineUtility()->SendStatus(parentEventId, player, status);
 }
 
 } // namespace GameCore::Reporting::Status
