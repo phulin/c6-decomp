@@ -1,6 +1,9 @@
 #include "GameCore/ParentPtr.inl"
 #include "GameCore/Player/ComponentID.hpp"
 #include "FAutoVariableAccess.inl"
+#include "FAutoVariableDestructor.inl"
+#include "GameCore/Player/Operations/Request.hpp"
+#include "Types/Vector.inl"
 #include "GameCore/AI/CultureAi.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/CivicAnalysis.hpp"
@@ -33,6 +36,9 @@
 #include "GameCore/Emergency/Manager.hpp"
 #include "GameCore/Game/Archaeology.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/NationalParks.hpp"
+#include "GameCore/Interfaces/ILoggingManager1.hpp"
+#include "FixedPointT.inl"
 #include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
@@ -40,6 +46,7 @@
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Signals.hpp"
 #include "GameCore/Unit/RockBand.hpp"
 #include "GameCore/Utilities/Queue.hpp"
 #include "GameCore/Utilities/WeightedVector.hpp"
@@ -55,13 +62,13 @@ CultureAi::~CultureAi() {
 // Linux XP2 RVA 0x202cc00
 void CultureAi::Uninitialize() {
     m_syncArchive.SetID(UINT32_MAX);
-    if (!m_player.IsNULL()) {
-        m_turnActivatedSignal.Unsubscribe();
-        m_startTurnSignal.Unsubscribe();
-        m_offTurnSignal.Unsubscribe();
-        m_civicCompletedSignal.Unsubscribe();
-        m_policySlotsChangedSignal.Unsubscribe();
-        m_receivedContractSignal.Unsubscribe();
+    if (m_player != nullptr) {
+        m_player->GetSignals().OnTurnActivate.Unsubscribe(m_turnActivatedSignal);
+        m_player->GetSignals().OnStartNewTurn.Unsubscribe(m_startTurnSignal);
+        m_player->GetSignals().OnOffTurnProcessing.Unsubscribe(m_offTurnSignal);
+        m_player->GetSignals().OnCivicCompleted.Unsubscribe(m_civicCompletedSignal);
+        m_player->GetSignals().OnCivicCompleted.Unsubscribe(m_policySlotsChangedSignal);
+        m_player->GetSignals().OnReceivedNewContract.Unsubscribe(m_receivedContractSignal);
     }
     m_worldCongressResolutionVote.Unsubscribe();
     m_worldCongressResolutionBid.Unsubscribe();
@@ -86,11 +93,10 @@ void CultureAi::Uninitialize() {
 // Linux XP2 RVA 0x202ce70
 void CultureAi::Initialize(GameCore::Player::Instance * player) {
     m_player = player;
-    m_doneOffTurn.edit() = false;
     m_managedContracts.edit().clear();
     m_nationalParkSpots.edit().clear();
-    m_numNaturalists.edit() = 0;
-    m_mustChangePolicies.edit() = false;
+    m_numNaturalists = 0;
+    m_mustChangePolicies = false;
     m_changingGovernment = false;
     m_greatWorkManager.edit().Initialize(player);
     InitArchive();
@@ -120,6 +126,62 @@ const ::Types::Vector<::Types::Vector<GameCore::AI::ModifierAnalyzer, ::Types::L
 // Linux XP2 RVA 0x203b850
 bool CultureAi::HasAnalyzedCivicTree() const {
     return m_threadedCivicAnalyzer.IsUpdated();
+}
+
+// Linux XP2 RVA 0x1fe50e0
+bool CultureAi::HasAnalyzedPolicyTree() const {
+    return m_threadedPolicyAnalyzer.IsUpdated() && m_doneOffTurn.get();
+}
+
+// Linux XP2 RVA 0x21d65a0
+bool CultureAi::HasNaturalist() const {
+    return m_numNaturalists.get() > 0;
+}
+
+// Linux XP2 RVA 0x202cf80
+int CultureAi::EstimatedTimeToResearch(GameCore::CivicTypes civic) const {
+    int numTurns = 0;
+    if (civic != GameCore::CivicTypes{-1}) {
+        const auto& analyzers = m_civicAnalyzers.get();
+        const auto index = static_cast<std::size_t>(civic);
+        if (!analyzers[index].IsOwned()) {
+            if (analyzers[index].TurnsNeeded() > 0) {
+                numTurns = analyzers[index].TurnsNeeded();
+            } else {
+                numTurns = 500;
+            }
+
+            const GameCore::CivicTypes currentResearch{
+                m_player.get()->GetCulture().GetProgressingCivic()};
+            if (numTurns <= 499
+                && analyzers[index].NextCivicNeeded() != currentResearch
+                && analyzers[index].GoalCivic() != currentResearch) {
+                numTurns += m_player.get()->GetCulture().GetTurnsLeftOnCurrentCivic();
+            }
+        }
+    }
+    return numTurns;
+}
+
+// Linux XP2 RVA 0x202d150
+int CultureAi::GetBestParkSpot() const {
+    const auto& spots = m_nationalParkSpots.get();
+    if (spots.size() != 0) return spots.at(0);
+    return -1;
+}
+
+// Linux XP2 RVA 0x202d180
+int CultureAi::GetBestParkTourism() const {
+    const auto& spots = m_nationalParkSpots.get();
+    if (spots.size() == 0) return 0;
+    return Game::NationalParks::Get().GetTourismFromParkAt(spots.at(0));
+}
+
+// Linux XP2 RVA 0x202d1d0
+GameCore::FixedPoint CultureAi::GetGreatWorkValue(GameCore::GreatWorkListIndex gw, bool fromMe) const {
+    const GameCore::FixedPoint gwValue = m_greatWorkManager.get().GetGreatWorkValue(gw);
+    if (gwValue > GameCore::FixedPoint{5000} && !fromMe) return GameCore::FixedPoint{0};
+    return gwValue;
 }
 
 // Linux XP2 RVA 0x210e430
@@ -157,6 +219,16 @@ void CultureAi::InitArchive() {
     m_syncArchive.SetID(m_player->IsParticipant()
         ? Player::ComponentID{m_player->GetID(), 0, Player::ComponentID::AI_CULTURE}.GetBits()
         : UINT32_MAX);
+
+    Context::Globals::GetLogging()->SetLogFileName(
+        0xbbf4c665u,
+        L"AI_GovtPolicies.csv",
+        0,
+        "Game Turn, Player, Action, Policy, Score, Turns");
+    auto* logging = Context::Globals::GetLogging();
+    logging->SetTypeEnabled(
+        0xbbf4c665u,
+        Context::Globals::GetLogging()->IsEnabled(0x10b39140u));
 }
 
 } // namespace GameCore::AI
