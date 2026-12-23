@@ -72,33 +72,32 @@ bool DistrictProduction::CanStart(const GameCore::Unit::Instance* pkUnit,
 bool DistrictProduction::CanAddProduction(const GameCore::Unit::Instance* pkUnit,
                                           GameCore::DistrictTypes eDistrict,
                                           int& iPercentAdded) {
-    auto* player = &GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
-    if (player->GetUnitModifiedDistrictPercent() > 0) {
-        iPercentAdded = player->GetUnitModifiedDistrictPercent();
-    } else {
-        bool found = false;
-        const auto& productions = GameCore::Definitions::GetDistrict_BuildChargeProductionDefinitions();
-        auto production = productions.begin();
-        const auto end = productions.end();
-        for (; production != end; ++production) {
-            const auto* chargeProduction = *production;
-            const auto* district = GameCore::Definitions::GetDistrictDefinitions().Find(
-                chargeProduction->GetDistrictType());
-            if (district == nullptr || district->GetCollectionIndex() != static_cast<uint32>(eDistrict))
-                continue;
-
-            const auto* unit = GameCore::Definitions::GetUnitDefinitions().Find(
-                chargeProduction->GetUnitType());
-            if (unit == nullptr || unit->GetCollectionIndex() != static_cast<uint32>(pkUnit->GetType()))
-                continue;
-
-            iPercentAdded = chargeProduction->GetPercentProductionPerCharge();
-            found = true;
-            break;
-        }
-        if (!found) return false;
+    auto& player = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
+    if (player.GetUnitModifiedDistrictPercent() > 0) {
+        iPercentAdded = player.GetUnitModifiedDistrictPercent();
+        return true;
     }
-    return true;
+
+    const auto& productions = GameCore::Definitions::GetDistrict_BuildChargeProductionDefinitions();
+    for (auto* production : productions) {
+        const auto& districts = GameCore::Definitions::GetDistrictDefinitions();
+        const auto* district = districts.Find(production->GetDistrictType());
+        if (district) {
+            const auto districtType = static_cast<GameCore::DistrictTypes>(district->GetCollectionIndex());
+            if (districtType == eDistrict) {
+                const auto& units = GameCore::Definitions::GetUnitDefinitions();
+                const auto* unit = units.Find(production->GetUnitType());
+                if (unit) {
+                    const auto unitType = static_cast<GameCore::UnitTypes>(unit->GetCollectionIndex());
+                    if (unitType == pkUnit->GetType()) {
+                        iPercentAdded = production->GetPercentProductionPerCharge();
+                        return true;
+                    }
+                }
+            }
+        }
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2d934a0
