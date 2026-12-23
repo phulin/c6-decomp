@@ -300,10 +300,9 @@ void SpyFabricateScandal::ResolveOperation(Unit::Instance *pkUnit) {
     auto eResult = Rules::Espionage::Get().GetEspionageResult(eOperation, pkUnit, pkCounterSpy);
     if (pkUnit->GetPlot()->IsCity()) {
         const bool bMinor = Context::Globals::GetPlayer(pkUnit->GetPlot()->GetOwner()).IsMinor();
-        int iAdjustedResult = 0;
-        if (!bMinor) iAdjustedResult = static_cast<int>(eResult);
-        if (eResult != Rules::EspionageResultTypes::ESPIONAGE_CAPTURED) iAdjustedResult = static_cast<int>(eResult);
-        eResult = static_cast<Rules::EspionageResultTypes>(iAdjustedResult);
+        eResult = static_cast<Rules::EspionageResultTypes>(
+            bMinor && eResult == Rules::EspionageResultTypes::ESPIONAGE_CAPTURED
+                ? 0 : static_cast<int>(eResult));
     }
 
     switch (eResult) {
