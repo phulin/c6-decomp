@@ -15,9 +15,6 @@ ComponentID::ComponentID(uint64 newBits)
 // Linux XP2 RVA 0x1fd0e30
 GameCore::PlayerTypes ComponentID::GetPlayer() const { return PlayerTypes{m_eOwner}; }
 
-// Linux XP2 RVA 0x1fd1080
-uint ComponentID::GetID() const { return m_nID; }
-
 // Linux XP2 RVA 0x1fe21f0
 ComponentID::ComponentID()
     : m_eOwner(-1), m_eType(UNDEFINED), m_nID(INVALID_ID) {}
@@ -98,15 +95,6 @@ bool ComponentID::operator==(const GameCore::Player::ComponentID & rhs) const {
 bool ComponentID::operator<(const GameCore::Player::ComponentID & rhs) const {
     const auto bits = GetBits();
     return bits < rhs.GetBits();
-}
-
-} // namespace GameCore::Player
-
-namespace GameCore::Player {
-
-// Linux XP2 RVA 0x2166b20
-GameCore::Player::ComponentID::Type ComponentID::GetType() const {
-    return static_cast<Type>(m_eType);
 }
 
 } // namespace GameCore::Player

@@ -12,6 +12,7 @@
 #include "GameCore/Message/Signal.inl"
 #include "Types/Vector.inl"
 #include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Game/Gossip/TurnVisibility.inl"
 
 namespace GameCore::Player {
 

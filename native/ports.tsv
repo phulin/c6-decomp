@@ -133,7 +133,7 @@ rva	output	evidence	linkage
 0x1fd0e20	src/GameCore/Player/ComponentID.cpp	source	_ZN8GameCore6Player11ComponentIDC2Em
 0x1fd0e30	src/GameCore/Player/ComponentID.cpp	source	_ZNK8GameCore6Player11ComponentID9GetPlayerEv
 0x1fd0e40	src/GameCore/Player/Instance.cpp	native	_ZN8GameCore6Player8Instance14GetCityManagerEv
-0x1fd1080	src/GameCore/Player/ComponentID.cpp	source	_ZNK8GameCore6Player11ComponentID5GetIDEv
+0x1fd1080	src/GameCore/Unit/Operations/TeleportTo.cpp	included	_ZNK8GameCore6Player11ComponentID5GetIDEv
 0x1fd1090	src/GameCore/AI/CityBuild.cpp	source	_ZN8GameCore2AI9CityBuild14GetAutoArchiveEv
 0x1fd10a0	src/GameCore/AI/CityEvaluationJob.cpp	instructions	_ZNK8GameCore2AI17CityEvaluationJob9IsUpdatedEv
 0x1fd2c80	src/Serialization/GameCore/AI.cpp	stream	_ZN13SerializationlsERNS_7OStreamERKN8GameCore2AI23CityPlotReservationInfoE
@@ -812,7 +812,7 @@ rva	output	evidence	linkage
 0x20214b0	src/GameCore/City/Instance.cpp	native	_ZNK8GameCore4City8Instance15GetAiControllerEv
 0x20214c0	src/GameCore/Unit/IInstance.cpp	native	_ZNK8GameCore4Unit9IInstance16HasProcessedTurnEv
 0x20214d0	src/GameCore/Unit/Commands/Request.cpp	native	_ZN8GameCore4Unit8Commands7RequestC2Ev
-0x20214e0	src/GameCore/Unit/Instance.cpp	native	_ZNK8GameCore4Unit8Instance12GetFormationEv
+0x20214e0	src/GameCore/Unit/Operations/TeleportTo.cpp	included	_ZNK8GameCore4Unit8Instance12GetFormationEv
 0x20214f0	src/GameCore/Formation/Instance.cpp	native	_ZNK8GameCore9Formation8Instance12GetUnitCountEv
 0x2021500	src/GameCore/Formation/Instance.cpp	native	_ZNK8GameCore9Formation8Instance8GetUnitsEv
 0x20216e0	src/GameCore/City/Instance.cpp	native	_ZN8GameCore4City8Instance15SetAiControllerEj
@@ -3030,7 +3030,7 @@ rva	output	evidence	linkage
 0x21664a0	src/GameCore/AI/GlobalAi.cpp	source	_ZN8GameCore2AI8GlobalAi20GetOperationsSupportEv
 0x2166960	src/GameCore/Definition/Unit.cpp	native	_ZNK8GameCore10Definition4Unit19GetAiInfoCollectionEv
 0x2166b00	src/GameCore/Map/Hexspace/Functions.cpp	native	_ZN8GameCore3Map8Hexspace8PlotXToXERKNS_9PlotCoordE
-0x2166b20	src/GameCore/Player/ComponentID.cpp	native	_ZNK8GameCore6Player11ComponentID7GetTypeEv
+0x2166b20	src/GameCore/Unit/Operations/TeleportTo.cpp	included	_ZNK8GameCore6Player11ComponentID7GetTypeEv
 0x2166bb0	src/HEXVec.cpp	native	_ZN6HEXVecC2Eff
 0x2166be0	src/Hex/Functions.cpp	native	_ZN3Hex10RoundToIntERK6HEXVec
 0x2166c40	src/GameCore/Player/Diplomacy.cpp	accessor	_ZNK8GameCore6Player9Diplomacy17CanEnforceBordersEv
@@ -22037,7 +22037,7 @@ rva	output	evidence	linkage
 0x2752880	src/GameCore/Game/Fallout/Instance.cpp	native	_ZN8GameCore4Game7Fallout8InstanceC2Ev
 0x2752e20	src/GameCore/Cache/Game/Fallout/EventStream/Manager.cpp	native	_ZN8GameCore5Cache4Game7Fallout11EventStream7Manager10InitializeEv
 0x2753610	src/GameCore/Cache/Game/Instance.cpp	source	_ZN8GameCore5Cache4Game8Instance18EditFalloutManagerEv
-0x2756a20	src/GameCore/Game/Gossip/TurnVisibility.cpp	native	_ZN8GameCore4Game6Gossip14TurnVisibilityC2Ev
+0x2756a20	src/GameCore/Game/Gossip/Manager.cpp	included	_ZN8GameCore4Game6Gossip14TurnVisibilityC2Ev
 0x2756c90	src/GameCore/Game/Gossip/TurnVisibility.cpp	source	_ZN8GameCore4Game6Gossip14TurnVisibilityC2ERKS2_
 0x2756e20	src/GameCore/Game/Gossip/TurnVisibility.cpp	native	_ZNK8GameCore4Game6Gossip14TurnVisibility13GetVisibilityEv
 0x2756e30	src/GameCore/Definition/Gossip.cpp	instructions	_ZNK8GameCore10Definition6Gossip18GetVisibilityLevelEv

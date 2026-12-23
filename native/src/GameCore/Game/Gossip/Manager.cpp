@@ -91,6 +91,7 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Unit/Espionage.hpp"
 #include "Localization/String.hpp"
+#include "GameCore/Game/Gossip/TurnVisibility.inl"
 
 namespace GameCore::Game::Gossip {
 
