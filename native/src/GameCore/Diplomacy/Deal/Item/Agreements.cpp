@@ -267,74 +267,65 @@ void Agreements::Enact(uint dealId) {
 GameCore::Diplomacy::Deal::ValidationResult Agreements::IsValid(
     const GameCore::Diplomacy::Deal::Instance* pkDeal,
     GameCore::Diplomacy::Deal::ResultsType* pkResults) const {
-    GameCore::Diplomacy::Deal::ValidationResult eResult = Instance::IsValid(pkDeal, pkResults);
-    if (eResult == GameCore::Diplomacy::Deal::ValidationResult::VALID) {
+    auto eResult = Instance::IsValid(pkDeal, pkResults);
+    if (eResult == ValidationResult::VALID) {
         if (GetAgreementType() == AgreementTypes::RESEARCH_AGREEMENT) {
-            const GameCore::TechTypes eTech = static_cast<GameCore::TechTypes>(
-                GameCore::Types::GetIndex(static_cast<GameCore::TechTypes>(
-                    static_cast<int>(GetValueType()))));
-            if (eTech == GameCore::TechTypes::NO_TECH)
-                eResult = GameCore::Diplomacy::Deal::ValidationResult::MISSING_DEPENDENCY;
-        } else if (GameCore::Diplomacy::Deal::Item::IsActionTypeAlliance(GetAgreementType())) {
-            GameCore::AllianceTypes iIndex = static_cast<GameCore::AllianceTypes>(
-                GameCore::Types::GetIndex(static_cast<GameCore::AllianceTypes>(
-                    static_cast<int>(GetValueType()))));
-            if (iIndex == GameCore::AllianceTypes::NO_ALLIANCE) {
-                eResult = GameCore::Diplomacy::Deal::ValidationResult::MISSING_DEPENDENCY;
+            if (GameCore::Types::GetIndex(static_cast<TechTypes>(static_cast<int>(GetValueType()))) ==
+                TechTypes::NO_TECH) {
+                eResult = ValidationResult::MISSING_DEPENDENCY;
+            }
+        } else if (IsActionTypeAlliance(GetAgreementType())) {
+            AllianceTypes iIndex = GameCore::Types::GetIndex(
+                static_cast<AllianceTypes>(static_cast<int>(GetValueType())));
+            if (iIndex == AllianceTypes::NO_ALLIANCE) {
+                eResult = ValidationResult::MISSING_DEPENDENCY;
             } else {
-                GameCore::Player::Instance& kFromPlayer =
-                    Context::Globals::GetPlayer(GetFromPlayer());
-                GameCore::Player::Instance& kToPlayer =
-                    Context::Globals::GetPlayer(GetToPlayer());
-                if (kFromPlayer.GetDiplomacy().GetPlayerWithAllianceType(iIndex) !=
-                        GameCore::PlayerTypes::NO_PLAYER) {
-                    eResult = GameCore::Diplomacy::Deal::ValidationResult::INVALID;
-                } else if (kToPlayer.GetDiplomacy().GetPlayerWithAllianceType(iIndex) !=
-                           GameCore::PlayerTypes::NO_PLAYER) {
-                    eResult = GameCore::Diplomacy::Deal::ValidationResult::INVALID;
-                } else {
-                    eResult = kFromPlayer.GetDiplomacy().HasDeclaredFriendship(GetToPlayer())
-                        ? eResult : GameCore::Diplomacy::Deal::ValidationResult::INVALID;
+                Player::Instance& kFromPlayer = Context::Globals::GetPlayer(GetFromPlayer());
+                Player::Instance& kToPlayer = Context::Globals::GetPlayer(GetToPlayer());
+                if (kFromPlayer.GetDiplomacy().GetPlayerWithAllianceType(iIndex) != PlayerTypes::NO_PLAYER ||
+                    kToPlayer.GetDiplomacy().GetPlayerWithAllianceType(iIndex) != PlayerTypes::NO_PLAYER ||
+                    !kFromPlayer.GetDiplomacy().HasDeclaredFriendship(GetToPlayer())) {
+                    eResult = ValidationResult::INVALID;
                 }
             }
         } else if (GetAgreementType() == AgreementTypes::JOINT_WAR) {
-            const GameCore::PlayerTypes eWarWithPlayer =
-                static_cast<GameCore::PlayerTypes>(static_cast<int>(GetValueType()));
-            const GameCore::Game::DiplomaticRelations& gameDiplomacy =
-                GameCore::Game::DiplomaticRelations::Get();
-            if (!GameCore::Player::Manager::GetInstance().IsValid(eWarWithPlayer) ||
-                !GameCore::Player::Manager::GetInstance().IsAlive(eWarWithPlayer) ||
-                !GameCore::Player::Manager::GetInstance().IsMajor(eWarWithPlayer)) {
-                eResult = GameCore::Diplomacy::Deal::ValidationResult::MISSING_DEPENDENCY;
+            PlayerTypes eWarWithPlayer = static_cast<PlayerTypes>(static_cast<int>(GetValueType()));
+            const auto& gameDiplomacy = Game::DiplomaticRelations::Get();
+
+            if (!Player::Manager::GetInstance().IsValid(eWarWithPlayer) ||
+                !Player::Manager::GetInstance().IsAlive(eWarWithPlayer) ||
+                !Player::Manager::GetInstance().IsMajor(eWarWithPlayer)) {
+                eResult = ValidationResult::MISSING_DEPENDENCY;
             } else if (gameDiplomacy.IsAtWar(GetFromPlayer(), eWarWithPlayer) ||
                        gameDiplomacy.IsAtWar(GetToPlayer(), eWarWithPlayer)) {
-                eResult = GameCore::Diplomacy::Deal::ValidationResult::INVALID;
+                eResult = ValidationResult::INVALID;
             } else {
-                const GameCore::Player::Instance& kFromPlayer =
-                    GameCore::Player::Manager::GetInstance().GetPlayer(GetFromPlayer());
-                eResult = kFromPlayer.GetDiplomacy().IsDealItemValid(*this)
-                    ? eResult : GameCore::Diplomacy::Deal::ValidationResult::INVALID;
+                const Player::Instance& kFromPlayer =
+                    Player::Manager::GetInstance().GetPlayer(GetFromPlayer());
+                if (!kFromPlayer.GetDiplomacy().IsDealItemValid(*this)) {
+                    eResult = ValidationResult::INVALID;
+                }
             }
         } else if (GetAgreementType() == AgreementTypes::THIRD_PARTY_WAR) {
-            const GameCore::PlayerTypes eWarWithPlayer =
-                static_cast<GameCore::PlayerTypes>(static_cast<int>(GetValueType()));
-            const GameCore::Game::DiplomaticRelations& gameDiplomacy =
-                GameCore::Game::DiplomaticRelations::Get();
-            if (!GameCore::Player::Manager::GetInstance().IsValid(eWarWithPlayer) ||
-                !GameCore::Player::Manager::GetInstance().IsAlive(eWarWithPlayer) ||
-                !GameCore::Player::Manager::GetInstance().IsMajor(eWarWithPlayer)) {
-                eResult = GameCore::Diplomacy::Deal::ValidationResult::MISSING_DEPENDENCY;
+            PlayerTypes eWarWithPlayer = static_cast<PlayerTypes>(static_cast<int>(GetValueType()));
+            const auto& gameDiplomacy = Game::DiplomaticRelations::Get();
+
+            if (!Player::Manager::GetInstance().IsValid(eWarWithPlayer) ||
+                !Player::Manager::GetInstance().IsAlive(eWarWithPlayer) ||
+                !Player::Manager::GetInstance().IsMajor(eWarWithPlayer)) {
+                eResult = ValidationResult::MISSING_DEPENDENCY;
             } else if (gameDiplomacy.IsAtWar(GetFromPlayer(), eWarWithPlayer) ||
                        !gameDiplomacy.IsAtWar(GetToPlayer(), eWarWithPlayer)) {
-                eResult = GameCore::Diplomacy::Deal::ValidationResult::INVALID;
+                eResult = ValidationResult::INVALID;
             } else {
-                const GameCore::Player::Instance& kFromPlayer =
-                    GameCore::Player::Manager::GetInstance().GetPlayer(GetFromPlayer());
-                const GameCore::Player::Instance& kToPlayer =
-                    GameCore::Player::Manager::GetInstance().GetPlayer(GetToPlayer());
-                eResult = kFromPlayer.GetDiplomacy().IsDealItemValid(*this)
-                    ? eResult : GameCore::Diplomacy::Deal::ValidationResult::INVALID;
+                const Player::Instance& kFromPlayer =
+                    Player::Manager::GetInstance().GetPlayer(GetFromPlayer());
+                const Player::Instance& kToPlayer =
+                    Player::Manager::GetInstance().GetPlayer(GetToPlayer());
                 (void)kToPlayer;
+                if (!kFromPlayer.GetDiplomacy().IsDealItemValid(*this)) {
+                    eResult = ValidationResult::INVALID;
+                }
             }
         }
     }

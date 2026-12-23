@@ -9,7 +9,7 @@
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/GreatWork.hpp"
 #include "GameCore/Definitions/Functions.hpp"
-#include "GameCore/Diplomacy/Deal/Instance.hpp"
+#include "GameCore/Diplomacy/Deal/Instance.inl"
 #include "GameCore/Diplomacy/Deal/Item/Instance.hpp"
 #include "GameCore/Game/Culture.hpp"
 #include "GameCore/Lua/API.hpp"
@@ -101,13 +101,11 @@ GameCore::Diplomacy::Deal::ValidationResult GreatWork::IsValid(
     GameCore::Diplomacy::Deal::ResultsType* results) const {
     auto eResult = Instance::IsValid(deal, results);
     const auto& kToPlayer = Player::Manager::GetInstance().GetPlayer(m_eToPlayer);
-    GameCore::Diplomacy::Deal::ValidationResult result =
-        GameCore::Diplomacy::Deal::ValidationResult::VALID;
-    if (eResult == GameCore::Diplomacy::Deal::ValidationResult::VALID) {
+
+    if (eResult == ValidationResult::VALID) {
         bool ownerHasGreatWork = false;
         auto& kFromPlayer = Player::Manager::GetInstance().GetPlayer(m_eFromPlayer);
-        auto itr = kFromPlayer.GetCities().Begin();
-        for (; itr != kFromPlayer.GetCities().End(); ++itr) {
+        for (auto itr = kFromPlayer.GetCities().Begin(); itr != kFromPlayer.GetCities().End(); ++itr) {
             if (itr->GetBuildings().IsInCity(GetGreatWorkIndex())) {
                 ownerHasGreatWork = true;
                 break;
@@ -115,47 +113,44 @@ GameCore::Diplomacy::Deal::ValidationResult GreatWork::IsValid(
         }
 
         if (!ownerHasGreatWork) {
-            result = GameCore::Diplomacy::Deal::ValidationResult::INVALID;
             if (results) {
                 Localization::String szString =
                     Localization::Lookup("LOC_DEAL_GREAT_WORK_NOT_FOUND");
                 Reporting::AddString(*results, 0x87150719u, szString);
             }
-        } else if (GetParentType() == 0xd384eeb7u) {
-            result = GameCore::Diplomacy::Deal::ValidationResult::VALID;
-        } else {
+            return ValidationResult::INVALID;
+        }
+
+        if (GetParentType() != 0xd384eeb7u) {
             Player::Culture::GreatWorkList itemsToOpponent;
             Player::Culture::GreatWorkList itemsToMe;
             if (deal) {
                 for (const auto& item : deal->GetItems()) {
-                    if (item->GetType() != ms_uiTypeHash || item->IsEquivalent(*this)) continue;
-                    if (item->GetToPlayer() == m_eToPlayer) {
-                        auto value = static_cast<GameCore::GreatWorkListIndex>(
-                            static_cast<int>(item->GetValueType()));
-                        itemsToOpponent.push_back(std::move(value));
-                    } else {
-                        auto value = static_cast<GameCore::GreatWorkListIndex>(
-                            static_cast<int>(item->GetValueType()));
-                        itemsToMe.push_back(std::move(value));
+                    if (item->GetType() == ms_uiTypeHash && !item->IsEquivalent(*this)) {
+                        if (item->GetToPlayer() == m_eToPlayer) {
+                            itemsToOpponent.push_back(static_cast<GameCore::GreatWorkListIndex>(
+                                static_cast<int>(item->GetValueType())));
+                        } else {
+                            itemsToMe.push_back(static_cast<GameCore::GreatWorkListIndex>(
+                                static_cast<int>(item->GetValueType())));
+                        }
                     }
                 }
             }
 
-            if (kToPlayer.GetCulture().HasSlotsForGreatWorks(
+            if (!kToPlayer.GetCulture().HasSlotsForGreatWorks(
                     itemsToOpponent, itemsToMe,
-                    static_cast<GameCore::GreatWorkListIndex>(
-                        static_cast<int>(GetValueType())))) {
-                return GameCore::Diplomacy::Deal::ValidationResult::VALID;
+                    static_cast<GameCore::GreatWorkListIndex>(static_cast<int>(GetValueType())))) {
+                if (results) {
+                    Localization::String szString =
+                        Localization::Lookup("LOC_DEAL_NO_SLOT_TO_RECEIVE_WORK");
+                    Reporting::AddString(*results, 0x87150719u, szString);
+                }
+                return ValidationResult::MISSING_DEPENDENCY;
             }
-            if (results) {
-                Localization::String szString =
-                    Localization::Lookup("LOC_DEAL_NO_SLOT_TO_RECEIVE_WORK");
-                Reporting::AddString(*results, 0x87150719u, szString);
-            }
-            return GameCore::Diplomacy::Deal::ValidationResult::MISSING_DEPENDENCY;
         }
     }
-    return result;
+    return ValidationResult::VALID;
 }
 
 // Linux XP2 RVA 0x2c71740

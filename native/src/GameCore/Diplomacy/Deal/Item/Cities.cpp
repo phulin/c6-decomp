@@ -123,34 +123,39 @@ void Cities::Enact(uint dealId) {
 GameCore::Diplomacy::Deal::ValidationResult Cities::IsValid(
     const GameCore::Diplomacy::Deal::Instance* pkDeal,
     GameCore::Diplomacy::Deal::ResultsType* pkResults) const {
-    GameCore::Diplomacy::Deal::ValidationResult eResult = Instance::IsValid(pkDeal, pkResults);
-    if (eResult == GameCore::Diplomacy::Deal::ValidationResult::VALID) {
+    auto eResult = Instance::IsValid(pkDeal, pkResults);
+    if (eResult == ValidationResult::VALID) {
         const City::Instance* pkCity = GetCity();
         if (!pkCity) {
-            eResult = GameCore::Diplomacy::Deal::ValidationResult::INVALID;
             if (pkResults) {
                 Localization::String szString = Localization::Lookup("LOC_DEAL_CITY_NOT_FOUND");
                 Reporting::AddString(*pkResults, 0x87150719, szString);
             }
-        } else if (pkCity->IsOriginalCapital() && !pkCity->IsOccupied(true) &&
-                   Player::Manager::GetInstance().GetPlayer(pkCity->GetOriginalOwner()).IsMajor()) {
-            eResult = GameCore::Diplomacy::Deal::ValidationResult::INVALID;
-        } else if (GetSubType() == 1 && pkCity->GetOwnerBeforeOccupation() != GetFromPlayer()) {
-            eResult = GameCore::Diplomacy::Deal::ValidationResult::INVALID;
-        } else if (pkDeal) {
-            GameCore::Diplomacy::Deal::ItemArray::const_iterator itr =
-                pkDeal->GetItems().begin();
-            for (; itr != pkDeal->GetItems().end(); ++itr) {
-                const auto* pkItem = itr->get();
-                if (pkItem == this || pkItem->GetType() != GetType()) continue;
-                if (static_cast<const Cities*>(pkItem)->GetCity() != pkCity) continue;
+            return ValidationResult::INVALID;
+        }
 
-                eResult = GameCore::Diplomacy::Deal::ValidationResult::INVALID;
-                if (pkResults) {
-                    Localization::String szString = Localization::Lookup("LOC_DEAL_CITY_DUPLICATE");
-                    Reporting::AddString(*pkResults, 0x87150719, szString);
+        if (pkCity->IsOriginalCapital() && !pkCity->IsOccupied(true) &&
+            Player::Manager::GetInstance().GetPlayer(pkCity->GetOriginalOwner()).IsMajor()) {
+            return ValidationResult::INVALID;
+        }
+
+        if (GetSubType() == 1 && pkCity->GetOwnerBeforeOccupation() != GetFromPlayer()) {
+            return ValidationResult::INVALID;
+        }
+
+        if (pkDeal) {
+            for (ItemArray::const_iterator itr = pkDeal->GetItems().begin();
+                 itr != pkDeal->GetItems().end(); ++itr) {
+                if (itr->get() != this && (*itr)->GetType() == GetType()) {
+                    if (static_cast<const Cities*>(itr->get())->GetCity() == pkCity) {
+                        if (pkResults) {
+                            Localization::String szString =
+                                Localization::Lookup("LOC_DEAL_CITY_DUPLICATE");
+                            Reporting::AddString(*pkResults, 0x87150719, szString);
+                        }
+                        return ValidationResult::INVALID;
+                    }
                 }
-                break;
             }
         }
     }

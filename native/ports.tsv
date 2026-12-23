@@ -1168,7 +1168,7 @@ rva	output	evidence	linkage
 0x206e310	src/GameCore/AI/GlobalAi.cpp	source	_ZN8GameCore2AI8GlobalAi18GetAllianceHandlerEv
 0x206e320	src/GameCore/AI/GlobalAi.cpp	source	_ZN8GameCore2AI8GlobalAi21GetDiploActionHandlerEv
 0x206f030	src/GameCore/Definition/DiplomaticAction.cpp	source	_ZNK8GameCore10Definition16DiplomaticAction23GetDiplomaticActionTypeEv
-0x206f070	src/GameCore/Diplomacy/Deal/Instance.cpp	native	_ZNK8GameCore9Diplomacy4Deal8Instance8GetItemsEv
+0x206f070	src/GameCore/Diplomacy/Deal/Item/GreatWork.cpp	included	_ZNK8GameCore9Diplomacy4Deal8Instance8GetItemsEv
 0x206f0d0	src/Data/TypedVariant.cpp	native	_ZNK4Data12TypedVariantcviEv
 0x206f150	src/Data/TypedVariant.cpp	native	_ZNK4Data12TypedVariant8GetValueEv
 0x206f160	src/Data/ArrayVariant.cpp	native	_ZNK4Data12ArrayVariantcvjEv
