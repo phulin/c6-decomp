@@ -1,5 +1,9 @@
 #include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustExtraUnitEffect.hpp"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Units.hpp"
+#include "GameCore/Unit/Instance.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/Definition/DefinitionCollection.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
@@ -23,6 +27,23 @@ GameEffectAnalysis::AnalysisData* AdjustExtraUnitEffect::InitializeData(
     data->m_extraCopies = amount;
     data->m_unit = UnitTypes(type);
     return data;
+}
+
+// Linux XP2 RVA 0x20d47a0
+bool AdjustExtraUnitEffect::Analyze(GameModifierAnalysis& analysis,
+                                    const GameEffectAnalysis::AnalysisData* baseData,
+                                    AiMapChanges&) const {
+    const ExtraUnitData* data = static_cast<const ExtraUnitData*>(baseData);
+    if (!data) return false;
+
+    if (analysis.Unit && analysis.Unit->GetType() == data->m_unit) {
+        analysis.ExpectedBonusValue +=
+            data->m_extraCopies * analysis.Player->GetUnits().GetCost(data->m_unit);
+    } else if (analysis.City) {
+        analysis.ExpectedBonusValue +=
+            data->m_extraCopies * analysis.Player->GetUnits().GetCost(data->m_unit);
+    }
+    return true;
 }
 
 } // namespace GameCore::AI
