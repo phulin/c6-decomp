@@ -36,6 +36,8 @@
 #include "GameCore/Definition/Leader.hpp"
 #include "GameCore/Definition/Trait.hpp"
 #include "GameCore/Definition/Unit.hpp"
+#include "GameCore/AI/AiEvent.hpp"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/Definition/Utility.hpp"
 #include "GameCore/Optional.inl"
 #include "GameCore/Configuration/Player/Instance.hpp"
@@ -64,6 +66,8 @@
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Player/ComponentID.inl"
+#include "GameCore/Player/Signals.hpp"
+#include "GameCore/Player/UnitID.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/GreatPeoplePoints.hpp"
 #include "GameCore/Player/Treasury.hpp"
@@ -73,6 +77,7 @@
 #include "GameCore/Player/Districts.hpp"
 #include "GameCore/Player/StartingValues.hpp"
 #include "GameCore/Types/Functions.hpp"
+#include "Types/Vector.inl"
 #include "GameCore/Random.hpp"
 #include "GameCore/Rules/Era/Functions.hpp"
 #include "GameCore/Rules/Era/Instance.hpp"
@@ -91,6 +96,7 @@
 #include "Platform/Memory.hpp"
 
 namespace GameCore { extern YieldTypes YIELD_FAITH, YIELD_GOLD; }
+namespace GameCore::AI { extern AiEvent AI_EVENT_MANAGE_GREAT_PERSON; }
 
 namespace GameCore::Game {
 
@@ -166,6 +172,7 @@ bool GreatPeople::GrantPerson(TimelineEntry & kPersonEntry, GameCore::PlayerType
     if (!pGame) return false;
     kPersonEntry.m_eClaimant = eRecipient;
     kPersonEntry.m_iTurnGranted = pGame->GetCurrentGameTurn();
+    GameCore::Player::Instance & kPlayer = GameCore::Context::Globals::GetPlayer(eRecipient);
     const GameCore::Definition::GreatPersonIndividual *const pIndividualInfo =
         GameCore::Definitions::GetGreatPersonIndividualDefinitions().At(
             static_cast<uint>(kPersonEntry.m_eIndividual));
@@ -175,21 +182,37 @@ bool GreatPeople::GrantPerson(TimelineEntry & kPersonEntry, GameCore::PlayerType
     if (!pClassInfo) return false;
     const GameCore::Definition::Unit *const pUnitInfo = pClassInfo->GetUnitReference();
     if (!pUnitInfo) return false;
+    const GameCore::UnitTypes eUnitType =
+        static_cast<GameCore::UnitTypes>(pUnitInfo->GetCollectionIndex());
     const GameCore::PlotCoord kLocation = GetBestSpawnLocation(kPersonEntry.m_eClass, eRecipient);
     if (!kLocation.IsValid()) return false;
-    GameCore::Player::Instance & kPlayer = GameCore::Context::Globals::GetPlayer(eRecipient);
     GameCore::Unit::Instance *const pUnit = GameCore::Unit::Manager::Edit().InitUnit(
-        &kPlayer, static_cast<GameCore::UnitTypes>(pUnitInfo->GetCollectionIndex()), GameCore::PlotCoord());
+        &kPlayer, eUnitType, GameCore::PlotCoord());
     if (!pUnit) return false;
-    pUnit->EditGreatPerson().Set(kPersonEntry.m_eIndividual, kPersonEntry.m_eClass,
-                                 pIndividualInfo->GetActionCharges());
+    const GameCore::GreatPersonIndividualTypes eIndividual = kPersonEntry.m_eIndividual;
+    const GameCore::GreatPersonClassTypes eClass = kPersonEntry.m_eClass;
+    const int iActionCharges = pIndividualInfo->GetActionCharges();
+    pUnit->EditGreatPerson().Set(eIndividual, eClass, iActionCharges);
     GameCore::Unit::Placement::Set(pUnit, kLocation, 1, 0);
     if (kParams.bDepleteMovement) pUnit->FinishMoves();
+    GameCore::Context::Globals::GetGame()->GetSignals().OnUnitInitialized.Dispatch(pUnit, nullptr);
+    GameCore::AI::GameModifierAnalysis treeTrigger;
+    treeTrigger.UnitList.push_back(pUnit->GetID());
     if (kParams.bBypassPresentTimeline) m_vPastTimeline.edit().push_back(kPersonEntry);
     else RemoveAndReplacePerson(kPersonEntry);
-    pGame->GetSignals().OnGreatPersonCreated.Dispatch(
-        pUnit, kPersonEntry.m_eIndividual, kParams.ePatronageYield, kParams.iPatronagePercent);
     LogPersonGrantedToPlayer(kPersonEntry);
+    GameCore::Context::Globals::GetGame()->GetSignals().OnGreatPersonCreated.Dispatch(
+        pUnit, kPersonEntry.m_eIndividual, kParams.ePatronageYield, kParams.iPatronagePercent);
+    if (!(pUnit->GetGreatPerson().HasPassiveEffect() &&
+          pUnit->GetGreatPerson().GetGreatPersonEra() != GameCore::EraTypes::NO_ERA &&
+          pUnit->GetGreatPerson().GetGreatPersonEraChronologyIndex() + 1 >=
+              static_cast<int>(kPlayer.GetEra()))) {
+        kPlayer.GetSignals().OnAiUnitEvent.Dispatch(
+            GameCore::AI::AI_EVENT_MANAGE_GREAT_PERSON, &treeTrigger);
+    }
+    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x8dfa08b7u),
+        pUnit->GetComponentID(), static_cast<int>(kPersonEntry.m_eClass),
+        static_cast<int>(kPersonEntry.m_eIndividual));
     GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x49ebbfc5));
     CheckGuarantees(GameCore::EraTypes::NO_ERA, GameCore::PlayerTypes::NO_PLAYER);
     return true;
@@ -1174,6 +1197,7 @@ bool GreatPeople::CreatePerson(GameCore::PlayerTypes eRecipient,
         GameCore::GreatPersonIndividualTypes eIndividual, const GameCore::PlotCoord &kLocation) {
     eIndividual = GameCore::Types::GetIndex(eIndividual);
     if (eIndividual == GameCore::GreatPersonIndividualTypes::NO_GREAT_PERSON_INDIVIDUAL) return false;
+    GameCore::Context::Globals::GetGame();
     GameCore::Player::Instance & kPlayer = GameCore::Context::Globals::GetPlayer(eRecipient);
     const GameCore::Definition::GreatPersonIndividual *const pIndividualInfo =
         GameCore::Definitions::GetGreatPersonIndividualDefinitions().At(static_cast<uint>(eIndividual));
@@ -1183,18 +1207,34 @@ bool GreatPeople::CreatePerson(GameCore::PlayerTypes eRecipient,
     if (!pClassInfo) return false;
     const GameCore::Definition::Unit *const pUnitInfo = pClassInfo->GetUnitReference();
     if (!pUnitInfo) return false;
+    const GameCore::UnitTypes eUnitType =
+        static_cast<GameCore::UnitTypes>(pUnitInfo->GetCollectionIndex());
     GameCore::Unit::Instance *const pUnit = GameCore::Unit::Manager::Edit().InitUnit(
-        &kPlayer, static_cast<GameCore::UnitTypes>(pUnitInfo->GetCollectionIndex()), GameCore::PlotCoord());
+        &kPlayer, eUnitType, GameCore::PlotCoord());
     if (!pUnit) return false;
-    pUnit->EditGreatPerson().Set(eIndividual,
-        static_cast<GameCore::GreatPersonClassTypes>(pClassInfo->GetCollectionIndex()),
-        pIndividualInfo->GetActionCharges());
+    (void)kPlayer.GetEra();
+    const GameCore::GreatPersonClassTypes eClass =
+        static_cast<GameCore::GreatPersonClassTypes>(pClassInfo->GetCollectionIndex());
+    const int iActionCharges = pIndividualInfo->GetActionCharges();
+    pUnit->EditGreatPerson().Set(eIndividual, eClass, iActionCharges);
     if (!GameCore::Unit::Placement::Set(pUnit, kLocation, 1, 0)) {
         GameCore::Unit::Manager::Edit().DestroyUnit(pUnit, false);
         return false;
     }
-    GameCore::Context::Globals::GetGame()->GetSignals().OnGreatPersonCreated.Dispatch(
-        pUnit, eIndividual, GameCore::YieldTypes::NO_YIELD, -1);
+    GameCore::AI::GameModifierAnalysis treeTrigger;
+    treeTrigger.UnitList.push_back(pUnit->GetID());
+    GameCore::Game::Signals& kSignals = GameCore::Context::Globals::GetGame()->GetSignals();
+    kSignals.OnUnitInitialized.Dispatch(pUnit, nullptr);
+    kSignals.OnGreatPersonCreated.Dispatch(pUnit, eIndividual, GameCore::YieldTypes::NO_YIELD, 0);
+    if (!(pUnit->GetGreatPerson().HasPassiveEffect() &&
+          pUnit->GetGreatPerson().GetGreatPersonEra() != GameCore::EraTypes::NO_ERA &&
+          pUnit->GetGreatPerson().GetGreatPersonEraChronologyIndex() + 1 >=
+              static_cast<int>(kPlayer.GetEra()))) {
+        kPlayer.GetSignals().OnAiUnitEvent.Dispatch(
+            GameCore::AI::AI_EVENT_MANAGE_GREAT_PERSON, &treeTrigger);
+    }
+    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x8dfa08b7u),
+        pUnit->GetComponentID(), static_cast<int>(eClass), static_cast<int>(eIndividual));
     return true;
 }
 
