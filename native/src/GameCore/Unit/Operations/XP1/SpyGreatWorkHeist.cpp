@@ -57,67 +57,56 @@ SpyGreatWorkHeist::SpyGreatWorkHeist() {
 bool SpyGreatWorkHeist::CanStart(const GameCore::Unit::Instance * pkUnit,
     const GameCore::Unit::Operations::Operation &, const GameCore::Map::Plot::Instance * pkPlot,
     bool bIsExclusionTest, GameCore::Unit::Operations::ResultsType * pkResults) const {
-    bool bCanStart = true;
-    if (!pkUnit) goto cannot_start;
+    if (!pkUnit) return false;
 
-    {
-        const auto * pkUnitDefinition = GameCore::Definitions::GetUnitDefinitions().At(
-            static_cast<uint>(pkUnit->GetType()));
-        if (pkUnitDefinition && !pkUnitDefinition->IsSpy()) goto cannot_start;
-        if (!pkUnit->GetLocation().IsValid()) goto cannot_start;
-        if (!pkPlot->GetLocation().IsValid()) goto cannot_start;
-        if (pkPlot->GetOwner() == pkUnit->GetOwner()) goto cannot_start;
-        if (!pkPlot->IsCity()) goto cannot_start;
-        if (GameCore::Context::Globals::GetPlayer(pkPlot->GetOwner()).GetDiplomacy().HasAllied(
-                pkUnit->GetOwner())) goto cannot_start;
-        if (pkUnit->GetEspionage().GetOperation() != static_cast<GameCore::UnitOperationTypes>(-1))
-            goto cannot_start;
-    }
+    const auto * pkUnitDefinition = GameCore::Definitions::GetUnitDefinitions().At(
+        static_cast<uint>(pkUnit->GetType()));
+    if (pkUnitDefinition && !pkUnitDefinition->IsSpy()) return false;
+    if (!pkUnit->GetLocation().IsValid()) return false;
+    if (!pkPlot->GetLocation().IsValid()) return false;
+    if (pkPlot->GetOwner() == pkUnit->GetOwner()) return false;
+    if (!pkPlot->IsCity()) return false;
+    if (GameCore::Context::Globals::GetPlayer(pkPlot->GetOwner()).GetDiplomacy().HasAllied(
+            pkUnit->GetOwner())) return false;
+    if (pkUnit->GetEspionage().GetOperation() == static_cast<GameCore::UnitOperationTypes>(-1)) {
 
-    {
         using DestinationFixedArray = ::Types::Vector<unsigned int,
             ::Types::LinearAlloc::DefaultInline<unsigned int, 128, 51, 0>>;
-        DestinationFixedArray destinations;
+        DestinationFixedArray kDestinations;
 
-        const auto * pkOperationDefinition = GameCore::Definitions::GetUnitOperationDefinitions().Find(GetHash());
-        const auto * pkDistrictDefinition = pkOperationDefinition->GetTargetDistrictReference();
+        const auto & kOperations = GameCore::Definitions::GetUnitOperationDefinitions();
+        const auto pDistrict = kOperations.Find(GetHash())->GetTargetDistrictReference();
         const auto * pkCity = GameCore::City::CManager::GetCity(
             pkPlot->GetCityAttributes().GetOwningCity());
         const auto * pkDistrict = pkCity->GetDistricts().GetDistrict(
-            static_cast<GameCore::DistrictTypes>(pkDistrictDefinition->GetCollectionIndex()), true);
-        if (!pkDistrict) goto finish_destinations;
-        if (GameCore::Rules::Espionage::Get().IsRequiredDistrictContaminated(pkCity,
-                static_cast<GameCore::DistrictTypes>(pkDistrictDefinition->GetCollectionIndex())))
-            goto finish_destinations;
-        {
-            auto & espionage = GameCore::Rules::Espionage::Get();
-            if (espionage.DoesPlayerHaveMissionUnderwayAt(
-                    pkUnit->GetOwner(), GetOperationType(), pkDistrict->GetLocation())) goto finish_destinations;
-        }
-        bCanStart = GameCore::Context::Globals::GetPlayer(pkPlot->GetOwner()).GetLevel() !=
-            GameCore::CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE;
-        if (!bCanStart || bIsExclusionTest) goto finish_destinations;
+            static_cast<GameCore::DistrictTypes>(pDistrict->GetCollectionIndex()), true);
+        if (pkDistrict) {
+            if (GameCore::Rules::Espionage::Get().IsRequiredDistrictContaminated(pkCity,
+                    static_cast<GameCore::DistrictTypes>(pDistrict->GetCollectionIndex())))
+                return false;
+            if (GameCore::Rules::Espionage::Get().DoesPlayerHaveMissionUnderwayAt(
+                    pkUnit->GetOwner(), GetOperationType(), pkDistrict->GetLocation()))
+                return false;
 
-        if (pkResults) {
-            destinations.push_back(pkDistrict->GetPlot()->GetIndex());
-            pkResults->SetVariant(0x7341ab55u, destinations.begin(), destinations.size());
+            bool bCanStart = GameCore::Context::Globals::GetPlayer(pkPlot->GetOwner()).GetLevel() !=
+                GameCore::CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE;
+            if (!bCanStart || bIsExclusionTest) return false;
+
+            if (pkResults) {
+                kDestinations.push_back(pkDistrict->GetPlot()->GetIndex());
+                pkResults->SetVariant(0x7341ab55u, kDestinations.begin(), kDestinations.size());
+            }
+
+            bCanStart = HasGreatWorkToSteal(pkUnit, pkCity) != static_cast<GameCore::GreatWorkListIndex>(-1);
+            if (bCanStart) return false;
+            if (pkResults) {
+                auto text = Localization::Lookup("LOC_ESPIONAGE_NO_GREAT_WORK_TO_STEAL");
+                GameCore::Reporting::AddString(*pkResults, 0x87150719u, text);
+            }
         }
 
-        bCanStart = HasGreatWorkToSteal(pkUnit, pkCity) != static_cast<GameCore::GreatWorkListIndex>(-1);
-        if (bCanStart) goto finish_destinations;
-        if (pkResults) {
-            auto text = Localization::Lookup("LOC_ESPIONAGE_NO_GREAT_WORK_TO_STEAL");
-            GameCore::Reporting::AddString(*pkResults, 0x87150719u, text);
-        }
-
-finish_destinations:
-        bCanStart = false;
     }
 
-    return bCanStart;
-
-cannot_start:
-    bCanStart = false;
-    return bCanStart;
+    return false;
 }
 } // namespace GameCore::Unit::Operations::XP1
