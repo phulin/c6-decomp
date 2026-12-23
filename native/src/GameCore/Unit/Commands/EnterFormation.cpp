@@ -10,9 +10,11 @@
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Player/ComponentID.inl"
+#include "GameCore/Player/ComponentIDAccess.inl"
 #include "GameCore/Tag/Repository.hpp"
 #include "GameCore/LayeredPlotCoord.hpp"
 #include "GameCore/Unit/Commands/Command.hpp"
+#include "GameCore/Unit/FormationAccess.inl"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
@@ -65,22 +67,17 @@ bool EnterFormation::CanStart(const GameCore::Unit::Instance* pkUnit,
         eastl::fixed_vector<GameCore::Player::ComponentID, 32, true, eastl::allocator>
             candidates;
         GameCore::Context::Globals::GetMap();
-        const auto& location = pkUnit->GetLocation();
-        const auto& units = GameCore::Context::Globals::GetMap()->GetUnits().GetUnits(
-            location, pkUnit->GetLocationLayer());
-        const auto owner = pkUnit->GetOwner();
-        const auto* pFormation = pkUnit->GetFormation();
-        if (pFormation) {
-            auto it = units.begin();
-            if (it != units.end()) {
-                while (true) {
-                    const auto unitID = pkUnit->GetComponentID();
-                    if (unitID != *it && it->GetOwner() == owner &&
-                        pFormation->CanAddUnit(it->GetID()))
-                        static_cast<ComponentVector&>(candidates).push_back(*it);
-                    ++it;
-                    if (it == units.end()) break;
-                }
+        const auto& kLocation = pkUnit->GetLocation();
+        const auto& plotUnits = GameCore::Context::Globals::GetMap()->GetUnits().GetUnits(
+            kLocation, pkUnit->GetLocationLayer());
+        const GameCore::PlayerTypes ePlayer = pkUnit->GetOwner();
+        const auto* pkFormation = pkUnit->GetFormation();
+        if (pkFormation) {
+            for (auto itr = plotUnits.begin(); itr != plotUnits.end(); ++itr) {
+                const auto unitID = pkUnit->GetComponentID();
+                if (unitID != *itr && itr->GetOwner() == ePlayer &&
+                    pkFormation->CanAddUnit(itr->GetID()))
+                    static_cast<ComponentVector&>(candidates).push_back(*itr);
             }
         }
         pkResults->SetVariant<GameCore::Player::ComponentID>(
@@ -99,12 +96,9 @@ bool EnterFormation::CanStart(const GameCore::Unit::Instance* pkUnit,
         } else {
             using IDType = GameCore::IDType;
             IDType formationID = static_cast<IDType>(-1);
-            const auto& units = GameCore::Context::Globals::GetMap()->GetUnits().GetUnits(
+            const auto& plotUnits = GameCore::Context::Globals::GetMap()->GetUnits().GetUnits(
                 pkUnit->GetLayeredLocation());
-            auto it = units.begin();
-            const auto end = units.end();
-            while (it != end) {
-                const auto unitID = *it;
+            for (const auto unitID : plotUnits) {
                 if (unitID.GetOwner() == pkUnit->GetOwner() &&
                     unitID.GetID() != pkUnit->GetID()) {
                     const auto* pOther = GameCore::Unit::CManager::GetUnit(unitID);
@@ -117,7 +111,6 @@ bool EnterFormation::CanStart(const GameCore::Unit::Instance* pkUnit,
                     formationID = otherFormationID;
                     if (!canAdd) return false;
                 }
-                ++it;
             }
             canStart = true;
             if (formationID == static_cast<IDType>(-1)) canStart = false;
@@ -133,27 +126,22 @@ void EnterFormation::Start(GameCore::Unit::Instance* pkUnit,
     GameCore::Unit::Instance* pOther;
     if (unitID.IsValid()) {
         pOther = GameCore::Unit::CManager::EditUnit(unitID);
-        if (pOther->GetFormation()->GetUnitCount() >= 2) goto addToOther;
-        pkUnit->EditFormation()->AddUnit(pOther->GetID());
-        goto addComplete;
-addToOther:
-        pOther->EditFormation()->AddUnit(pkUnit->GetID());
-addComplete:
+        if (pOther->GetFormation()->GetUnitCount() < 2) {
+            pkUnit->EditFormation()->AddUnit(pOther->GetID());
+        } else {
+            pOther->EditFormation()->AddUnit(pkUnit->GetID());
+        }
         goto unitStart;
     } else {
-        const auto& units = GameCore::Context::Globals::GetMap()->GetUnits().GetUnits(
+        const auto& plotUnits = GameCore::Context::Globals::GetMap()->GetUnits().GetUnits(
             pkUnit->GetLayeredLocation());
-        auto it = units.begin();
-        const auto end = units.end();
-        while (it != end) {
-            const auto unitID = *it;
+        for (const auto unitID : plotUnits) {
             if (unitID.GetOwner() == pkUnit->GetOwner() &&
                 unitID.GetID() != pkUnit->GetID()) {
                 pOther = GameCore::Unit::CManager::EditUnit(unitID);
                 pOther->EditFormation()->AddUnit(pkUnit->GetID());
                 goto unitStart;
             }
-            ++it;
         }
         goto baseStart;
     }

@@ -20,6 +20,7 @@
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/UnitContainer.hpp"
 #include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/ComponentIDAccess.inl"
 #include "GameCore/Player/Formations.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/UnitID.hpp"
@@ -33,6 +34,7 @@
 #include "GameCore/Unit/Operations/Fortify.hpp"
 #include "GameCore/Unit/Operations/HarvestResource.hpp"
 #include "GameCore/Unit/Religion.hpp"
+#include "GameCore/Unit/FormationAccess.inl"
 #include "GameEffects/Validation.hpp"
 #include "RecycledIDContainer.hpp"
 
