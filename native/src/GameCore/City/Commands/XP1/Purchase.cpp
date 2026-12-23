@@ -125,19 +125,16 @@ bool Purchase::ClassParameters::Write(Serialization::OStream& saveTo) const {
     saveTo << CurrentVersion;
     saveTo << uiModifiers;
     saveTo << eDirective;
-    switch (eDirective) {
-    case 0:
+    if (eDirective == 0) {
         Serialization::EnumToStream(saveTo, eUnitType);
         Serialization::EnumToStream(saveTo, eMilitaryFormationType);
-        break;
-    case 2:
-        Serialization::EnumToStream(saveTo, eDistrictType);
-        break;
-    case 1:
-        Serialization::EnumToStream(saveTo, eBuildingType);
-        break;
-    default:
-        break;
+    } else {
+        if (eDirective == 2) {
+            Serialization::EnumToStream(saveTo, eDistrictType);
+        } else {
+            if (eDirective == 1)
+                Serialization::EnumToStream(saveTo, eBuildingType);
+        }
     }
     Serialization::EnumToStream(saveTo, eYieldType);
     Serialization::operator<<(saveTo, kLocation0);
@@ -150,19 +147,16 @@ bool Purchase::ClassParameters::Read(Serialization::IStream& loadFrom) {
     loadFrom >> version;
     loadFrom >> uiModifiers;
     loadFrom >> eDirective;
-    switch (eDirective) {
-    case 0:
+    if (eDirective == 0) {
         Serialization::EnumFromStream(loadFrom, eUnitType);
         Serialization::EnumFromStream(loadFrom, eMilitaryFormationType);
-        break;
-    case 2:
-        Serialization::EnumFromStream(loadFrom, eDistrictType);
-        break;
-    case 1:
-        Serialization::EnumFromStream(loadFrom, eBuildingType);
-        break;
-    default:
-        break;
+    } else {
+        if (eDirective == 2) {
+            Serialization::EnumFromStream(loadFrom, eDistrictType);
+        } else {
+            if (eDirective == 1)
+                Serialization::EnumFromStream(loadFrom, eBuildingType);
+        }
     }
     Serialization::EnumFromStream(loadFrom, eYieldType);
     Serialization::operator>>(loadFrom, kLocation0);
@@ -207,24 +201,25 @@ bool Purchase::CanStart(const GameCore::City::Instance* pkCity,
                         GameCore::City::Commands::ResultsType* pkResults) {
     const auto* pkParameters = GetParameters(kRequest.pkParameters.get());
     if (!pkCity || !pkParameters) return false;
-    if (pkParameters->eDirective != 2)
-        return GameCore::City::Commands::Purchase::CanStart(
-            pkCity, pkDistrict, kRequest, bIsExclusionTest, pkResults);
-
-    if (!pkCity->GetGold().CanPurchaseDistricts()) return false;
-    const auto& kQueue = pkCity->GetBuildQueue();
-    const auto eDistrict = pkParameters->eDistrictType;
-    const auto location = pkParameters->AsLocation();
-    if (!kQueue.CanZone(eDistrict, bIsExclusionTest, location, pkResults)) return false;
-    const auto* pkExistingDistrict = pkCity->GetDistricts().GetDistrict(eDistrict, false);
-    if (pkExistingDistrict && pkCity->GetDistricts().IsPillaged(pkExistingDistrict)) return false;
-    if (bIsExclusionTest) return true;
-    auto& playerManager = GameCore::Player::Manager::GetInstance();
-    const auto owner = pkCity->GetOwner();
-    const auto& player = playerManager.GetPlayer(owner);
-    const auto cityID = pkCity->GetID();
-    const auto& treasury = player.GetTreasury();
-    return treasury.CanAffordDistrict(cityID, eDistrict);
+    if (pkParameters->eDirective == 2) {
+        if (!pkCity->GetGold().CanPurchaseDistricts()) return false;
+        const auto& kQueue = pkCity->GetBuildQueue();
+        const auto eDistrict = pkParameters->eDistrictType;
+        const auto location = pkParameters->AsLocation();
+        if (!kQueue.CanZone(eDistrict, bIsExclusionTest, location, pkResults)) return false;
+        const auto* pkExistingDistrict = pkCity->GetDistricts().GetDistrict(eDistrict, false);
+        if (pkExistingDistrict && pkCity->GetDistricts().IsPillaged(pkExistingDistrict)) return false;
+        if (bIsExclusionTest) return true;
+        auto& playerManager = GameCore::Player::Manager::GetInstance();
+        const auto owner = pkCity->GetOwner();
+        const auto& player = playerManager.GetPlayer(owner);
+        const auto& treasury = player.GetTreasury();
+        const auto cityID = pkCity->GetID();
+        if (treasury.CanAffordDistrict(cityID, eDistrict)) return true;
+        return false;
+    }
+    return GameCore::City::Commands::Purchase::CanStart(
+        pkCity, pkDistrict, kRequest, bIsExclusionTest, pkResults);
 }
 
 // Linux XP2 RVA 0x2820bd0
@@ -242,12 +237,12 @@ void Purchase::Start(GameCore::City::Instance* pkCity,
 
     switch (pkParameters->eDirective) {
     case 0: {
-        const UnitTypes eUnit = pkParameters->eUnitType;
-        const auto* pUnitInfo = Definitions::GetUnitDefinitions().At(static_cast<uint>(eUnit));
+        UnitTypes eUnit = pkParameters->eUnitType;
+        const auto* const pUnitInfo = Definitions::GetUnitDefinitions().At(static_cast<uint>(eUnit));
         const GameCore::PlotCoord& location = pkCity->GetLocation();
-        const MilitaryFormationTypes eMilitaryFormation = pkParameters->eMilitaryFormationType;
-        const YieldTypes ePurchaseYield = pkParameters->eYieldType;
-        const int iGoldCost = pkCity->GetGold().GetUnitPurchaseCost(
+        MilitaryFormationTypes eMilitaryFormation = pkParameters->eMilitaryFormationType;
+        YieldTypes ePurchaseYield = pkParameters->eYieldType;
+        int iGoldCost = pkCity->GetGold().GetUnitPurchaseCost(
             ePurchaseYield, eUnit, eMilitaryFormation);
         if (ePurchaseYield == GameCore::YIELD_GOLD) {
             treasury.ChangeGoldBalance(FixedPointT<8u>(-iGoldCost));
@@ -266,7 +261,7 @@ void Purchase::Start(GameCore::City::Instance* pkCity,
         }
         auto* pkUnit = City::Manager::CreateUnit(pkCity, eUnit, location, eMilitaryFormation, false);
         if (pkUnit) {
-            const bool bCanMoveAfterPurchase = static_cast<bool>(pUnitInfo->GetProperty(0x73edafdcu));
+            bool bCanMoveAfterPurchase = static_cast<bool>(pUnitInfo->GetProperty(0x73edafdcu));
             if (!bCanMoveAfterPurchase) pkUnit->FinishMoves();
             const Reporting::Event::Type event(0x418bc436u, 0x15d11e18u);
             const auto componentID = pkCity->GetComponentID();
@@ -297,7 +292,7 @@ void Purchase::Start(GameCore::City::Instance* pkCity,
         break;
     }
     case 2: {
-        const DistrictTypes eDistrict = pkParameters->eDistrictType;
+        DistrictTypes eDistrict = pkParameters->eDistrictType;
         GameCore::PlotCoord location = pkParameters->AsLocation();
         if (!location.IsValid()) {
             if (kQueue.HasBeenPlaced(eDistrict)) {
@@ -307,13 +302,13 @@ void Purchase::Start(GameCore::City::Instance* pkCity,
             }
         }
         if (!location.IsValid()) return;
-        const auto* pDistrictInfo = Definitions::GetDistrictDefinitions().At(static_cast<uint>(eDistrict));
+        const auto* const pDistrictInfo = Definitions::GetDistrictDefinitions().At(static_cast<uint>(eDistrict));
         if (!pDistrictInfo) return;
         auto& kPlayer = Context::Globals::GetPlayer(pkCity->GetOwner());
         auto* pkMutableMap = Context::Globals::EditMap();
         auto* pkDistrictPlot = pkMutableMap->EditPlot(location);
         if (!pkDistrictPlot) return;
-        const int iGoldCost = pkCity->GetGold().GetDistrictPurchaseCost(GameCore::YIELD_GOLD, eDistrict);
+        int iGoldCost = pkCity->GetGold().GetDistrictPurchaseCost(GameCore::YIELD_GOLD, eDistrict);
         treasury.ChangeGoldBalance(FixedPointT<8u>(-iGoldCost));
         kQueue.CreateDistrict(eDistrict, location, 100);
         const Reporting::Event::Type event(0x418bc436u, 0x080d3734u);

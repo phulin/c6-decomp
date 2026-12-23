@@ -168,36 +168,40 @@ bool Purchase::CanStart(const GameCore::City::Instance* pkCity, const GameCore::
     const auto& player = Context::Globals::GetPlayer(pkCity->GetOwner());
     const auto& treasury = player.GetTreasury();
     const auto& religion = player.GetReligion();
-    const auto cityID = pkCity->GetID();
+    uint cityID = pkCity->GetID();
 
     if (pkParameters->eDirective == 1) {
+        const auto eBuilding = pkParameters->eBuildingType;
         const auto location = pkParameters->AsLocation();
-        if (!kQueue.CanConstruct(pkParameters->eBuildingType, bIsExclusionTest, location,
+        if (!kQueue.CanConstruct(eBuilding, bIsExclusionTest, location,
                 pkResults, false, false, false, false, false)) return false;
-        if (pkCity->GetBuildings().IsPillaged(pkParameters->eBuildingType)) return false;
+        if (pkCity->GetBuildings().IsPillaged(eBuilding)) return false;
         if (bIsExclusionTest) return true;
-        if (pkParameters->eYieldType == YIELD_GOLD)
-            return treasury.CanAffordBuilding(cityID, pkParameters->eBuildingType);
-        return religion.CanAffordBuilding(cityID, pkParameters->eBuildingType);
+        const auto ePurchaseYield = pkParameters->eYieldType;
+        if (ePurchaseYield == YIELD_GOLD)
+            return treasury.CanAffordBuilding(cityID, eBuilding);
+        return religion.CanAffordBuilding(cityID, eBuilding);
     }
 
     if (pkParameters->eDirective == 0) {
-        if (!kQueue.CanTrain(pkParameters->eUnitType, bIsExclusionTest, pkResults,
-                pkParameters->eMilitaryFormationType, false, true)) return false;
+        const auto eUnit = pkParameters->eUnitType;
+        const auto eFormation = pkParameters->eMilitaryFormationType;
+        if (!kQueue.CanTrain(eUnit, bIsExclusionTest, pkResults,
+                eFormation, false, true)) return false;
         if (bIsExclusionTest) return true;
 
         bool bCanPurchase = true;
-        if (!pkCity->GetGold().CanPlaceUnit(pkParameters->eUnitType)) {
+        if (!pkCity->GetGold().CanPlaceUnit(eUnit)) {
             if (pkResults) {
                 Localization::String szString("LOC_CITY_UNIT_STACK_ILLEGAL");
                 Reporting::AddString(*pkResults, 0x87150719u, szString);
             }
             bCanPurchase = false;
         }
-        const auto* pUnitInfo = Definitions::GetUnitDefinitions().At(static_cast<uint>(pkParameters->eUnitType));
+        const auto* const pUnitInfo = Definitions::GetUnitDefinitions().At(static_cast<uint>(eUnit));
         if (pUnitInfo) {
-            if (const auto* pResourceInfo = pUnitInfo->GetStrategicResourceReference()) {
-                const auto eDomain = Definition::Utility::NameToDomainType(pUnitInfo->GetDomainHash());
+            if (const auto* const pResourceInfo = pUnitInfo->GetStrategicResourceReference()) {
+                GameCore::DomainTypes eDomain = Definition::Utility::NameToDomainType(pUnitInfo->GetDomainHash());
                 const auto eRequiredResource = static_cast<ResourceTypes>(pResourceInfo->GetCollectionIndex());
                 if (!Map::Resource::Manager::CanAccessResourceForUnitPurchase(
                         *pkCity, eDomain, eRequiredResource, pkResults))
@@ -207,12 +211,11 @@ bool Purchase::CanStart(const GameCore::City::Instance* pkCity, const GameCore::
             bCanPurchase = false;
         }
 
-        if (pkParameters->eYieldType == YIELD_GOLD)
-            return treasury.CanAffordUnit(cityID, pkParameters->eUnitType,
-                pkParameters->eMilitaryFormationType) && bCanPurchase;
-        if (pkParameters->eYieldType == YIELD_FAITH)
-            return religion.CanAffordUnit(cityID, pkParameters->eUnitType,
-                pkParameters->eMilitaryFormationType) && bCanPurchase;
+        const auto ePurchaseYield = pkParameters->eYieldType;
+        if (ePurchaseYield == YIELD_GOLD)
+            return treasury.CanAffordUnit(cityID, eUnit, eFormation) && bCanPurchase;
+        if (ePurchaseYield == YIELD_FAITH)
+            return religion.CanAffordUnit(cityID, eUnit, eFormation) && bCanPurchase;
         return bCanPurchase;
     }
 
@@ -238,21 +241,21 @@ void Purchase::Start(GameCore::City::Instance* pkCity, GameCore::District::Insta
 
     switch (parameters->eDirective) {
     case 1: {
-        const auto eBuilding = parameters->eBuildingType;
-        const auto* pBuildingInfo = Definitions::GetBuildingDefinitions().At(static_cast<uint>(eBuilding));
-        const auto* prereqDistrict = pBuildingInfo->GetPrereqDistrictReference();
+        const BuildingTypes eBuilding = parameters->eBuildingType;
+        const auto* const pBuildingInfo = Definitions::GetBuildingDefinitions().At(static_cast<uint>(eBuilding));
+        const auto* const prereqDistrict = pBuildingInfo->GetPrereqDistrictReference();
         const auto eDistrict = static_cast<DistrictTypes>(prereqDistrict->GetCollectionIndex());
-        const auto plotID = pkCity->GetDistricts().GetPrereqDistrictPlotID(eDistrict);
-        const auto location = map->GetPlotXY(plotID);
-        const auto ePurchaseYield = parameters->eYieldType;
-        const auto iGoldCost = pkCity->GetGold().GetBuildingPurchaseCost(ePurchaseYield, eBuilding);
+        const GameCore::PlotCoord& location = map->GetPlotXY(
+            pkCity->GetDistricts().GetPrereqDistrictPlotID(eDistrict));
+        YieldTypes ePurchaseYield = parameters->eYieldType;
+        int iGoldCost = pkCity->GetGold().GetBuildingPurchaseCost(ePurchaseYield, eBuilding);
         if (ePurchaseYield == YIELD_GOLD)
             treasury.ChangeGoldBalance(FixedPoint(-iGoldCost));
         else
             religion.ChangeFaithBalance(FixedPoint(-iGoldCost));
 
         queue.CreateBuilding(eBuilding, location, 100, false, false);
-        const auto eCurrentProductionBuilding = queue.GetCurrentProductionBuilding();
+        auto eCurrentProductionBuilding = queue.GetCurrentProductionBuilding();
         if (eCurrentProductionBuilding != BuildingTypes{-1}) {
             Requirements::Results kResults;
             if (!queue.CanConstruct(eCurrentProductionBuilding, kResults, false, false, false, false, false)) {
@@ -265,12 +268,12 @@ void Purchase::Start(GameCore::City::Instance* pkCity, GameCore::District::Insta
         break;
     }
     case 0: {
-        const auto eUnit = parameters->eUnitType;
-        const auto* pUnitInfo = Definitions::GetUnitDefinitions().At(static_cast<uint>(eUnit));
+        UnitTypes eUnit = parameters->eUnitType;
+        const auto* const pUnitInfo = Definitions::GetUnitDefinitions().At(static_cast<uint>(eUnit));
         const auto& location = pkCity->GetLocation();
-        const auto eMilitaryFormation = parameters->eMilitaryFormationType;
-        const auto ePurchaseYield = parameters->eYieldType;
-        const auto iGoldCost = pkCity->GetGold().GetUnitPurchaseCost(
+        MilitaryFormationTypes eMilitaryFormation = parameters->eMilitaryFormationType;
+        YieldTypes ePurchaseYield = parameters->eYieldType;
+        int iGoldCost = pkCity->GetGold().GetUnitPurchaseCost(
             ePurchaseYield, eUnit, eMilitaryFormation);
         if (ePurchaseYield == YIELD_GOLD)
             treasury.ChangeGoldBalance(FixedPoint(-iGoldCost));
@@ -290,7 +293,7 @@ void Purchase::Start(GameCore::City::Instance* pkCity, GameCore::District::Insta
         auto* pkUnit = GameCore::City::Manager::CreateUnit(pkCity, eUnit, location,
             eMilitaryFormation, false);
         if (pkUnit) {
-            const bool bCanMoveAfterPurchase = pUnitInfo->GetProperty(0x73edafdcu);
+            bool bCanMoveAfterPurchase = pUnitInfo->GetProperty(0x73edafdcu);
             if (!bCanMoveAfterPurchase) pkUnit->FinishMoves();
             Reporting::Event::Send(Reporting::Event::Type(0x418bc436u, 0x15d11e18u),
                 pkCity->GetComponentID(), pkCity->GetLocation(), static_cast<int>(eUnit), 0);
@@ -298,9 +301,9 @@ void Purchase::Start(GameCore::City::Instance* pkCity, GameCore::District::Insta
         break;
     }
     case 4: {
-        auto location = parameters->AsLocation();
+        GameCore::PlotCoord location = parameters->AsLocation();
         if (location.IsValid()) {
-            const auto iGoldCost = pkCity->GetGold().GetPlotPurchaseCost(location, false);
+            int iGoldCost = pkCity->GetGold().GetPlotPurchaseCost(location, false);
             if (iGoldCost > 0 && treasury.CanAffordPlot(pkCity->GetID(), location)) {
                 treasury.ChangeGoldBalance(FixedPoint(-iGoldCost));
                 pkCity->EditCulture().AnnexPlot(location);
