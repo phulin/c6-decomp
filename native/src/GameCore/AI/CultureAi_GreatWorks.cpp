@@ -538,22 +538,38 @@ void CultureAi_GreatWorks::CalculateGreatWorkValues() {
         const int objectType = static_cast<int>(
             greatWorkDefinition->GetGreatWorkObjectReference()->GetCollectionIndex());
 
-        for (const auto* const& yieldChange : greatWorkDefinition->GetYieldChanges()) {
-            if (!yieldChange)
-                continue;
-            const GameCore::FixedPoint yieldChangeValue{yieldChange->GetYieldChange()};
-            const auto yield = GameCore::YieldTypes(
-                yieldChange->GetYieldReference()->GetCollectionIndex());
-            value += GameCore::AI::ValueManager::NormalizeYields(
-                yieldChangeValue, yield, m_player.get());
-        }
-        const GameCore::FixedPoint tourismValue{greatWorkDefinition->GetTourism()};
-        value += GameCore::AI::ValueManager::NormalizePseudoYields(
-            tourismValue, GameCore::PSEUDOYIELD_TOURISM, m_player.get(),
-            GameCore::PlayerTypes(-1));
-
-        if (objectType == static_cast<int>(GameCore::GREATWORKOBJECT_ARTIFACT) ||
-            objectType == static_cast<int>(GameCore::GREATWORKOBJECT_HERO)) {
+        if (objectType == static_cast<int>(GameCore::GREATWORKOBJECT_WRITING) ||
+            objectType == static_cast<int>(GameCore::GREATWORKOBJECT_MUSIC) ||
+            objectType == static_cast<int>(GameCore::GREATWORKOBJECT_RELIC) ||
+            objectType == static_cast<int>(GameCore::GREATWORKOBJECT_PRODUCT)) {
+            for (const auto* const& yieldChange : greatWorkDefinition->GetYieldChanges()) {
+                if (!yieldChange)
+                    continue;
+                const GameCore::FixedPoint yieldChangeValue{yieldChange->GetYieldChange()};
+                const auto yield = GameCore::YieldTypes(
+                    yieldChange->GetYieldReference()->GetCollectionIndex());
+                value += GameCore::AI::ValueManager::NormalizeYields(
+                    yieldChangeValue, yield, m_player.get());
+            }
+            const GameCore::FixedPoint tourismValue{greatWorkDefinition->GetTourism()};
+            value += GameCore::AI::ValueManager::NormalizePseudoYields(
+                tourismValue, GameCore::PSEUDOYIELD_TOURISM, m_player.get(),
+                GameCore::PlayerTypes(-1));
+        } else if (objectType == static_cast<int>(GameCore::GREATWORKOBJECT_ARTIFACT) ||
+                   objectType == static_cast<int>(GameCore::GREATWORKOBJECT_HERO)) {
+            for (const auto* const& yieldChange : greatWorkDefinition->GetYieldChanges()) {
+                if (!yieldChange)
+                    continue;
+                const GameCore::FixedPoint yieldChangeValue{yieldChange->GetYieldChange()};
+                const auto yield = GameCore::YieldTypes(
+                    yieldChange->GetYieldReference()->GetCollectionIndex());
+                value += GameCore::AI::ValueManager::NormalizeYields(
+                    yieldChangeValue, yield, m_player.get());
+            }
+            const GameCore::FixedPoint tourismValue{greatWorkDefinition->GetTourism()};
+            value += GameCore::AI::ValueManager::NormalizePseudoYields(
+                tourismValue, GameCore::PSEUDOYIELD_TOURISM, m_player.get(),
+                GameCore::PlayerTypes(-1));
             if (greatWorkDefinition->GetEraReference()) {
                 const int eraIndex = static_cast<int>(
                     greatWorkDefinition->GetEraReference()->GetCollectionIndex());
@@ -566,10 +582,20 @@ void CultureAi_GreatWorks::CalculateGreatWorkValues() {
                         value *= GameCore::FixedPoint{2};
                 }
             }
-        } else if (objectType != static_cast<int>(GameCore::GREATWORKOBJECT_WRITING) &&
-                   objectType != static_cast<int>(GameCore::GREATWORKOBJECT_MUSIC) &&
-                   objectType != static_cast<int>(GameCore::GREATWORKOBJECT_RELIC) &&
-                   objectType != static_cast<int>(GameCore::GREATWORKOBJECT_PRODUCT)) {
+        } else {
+            for (const auto* const& yieldChange : greatWorkDefinition->GetYieldChanges()) {
+                if (!yieldChange)
+                    continue;
+                const GameCore::FixedPoint yieldChangeValue{yieldChange->GetYieldChange()};
+                const auto yield = GameCore::YieldTypes(
+                    yieldChange->GetYieldReference()->GetCollectionIndex());
+                value += GameCore::AI::ValueManager::NormalizeYields(
+                    yieldChangeValue, yield, m_player.get());
+            }
+            const GameCore::FixedPoint tourismValue{greatWorkDefinition->GetTourism()};
+            value += GameCore::AI::ValueManager::NormalizePseudoYields(
+                tourismValue, GameCore::PSEUDOYIELD_TOURISM, m_player.get(),
+                GameCore::PlayerTypes(-1));
             if (greatWorkDefinition->GetGreatPersonReference()) {
                 const int creatorIndex = static_cast<int>(
                     greatWorkDefinition->GetGreatPersonReference()->GetCollectionIndex());

@@ -80,6 +80,7 @@ const GameCore::City::Instance & GameCore::City::Buildings::GetCity() const {
 #include "GameCore/PlotCoord.hpp"
 #include "Localization/String.hpp"
 
+#include <EASTL/algorithm.h>
 #include <algorithm>
 #include <cstring>
 
@@ -552,11 +553,8 @@ bool Buildings::IsBuildingThemedCorrectly(GameCore::BuildingTypes eBuilding) con
     }
 
     const auto& kBuildingGreatWorkInfo = buildingInfo->GetGreatWorkCollection();
-    const int iRequiredSlots = GetExtraGreatWorkSlotsAnyType(eBuilding) + [&]() {
-        int count = 0;
-        for (const auto* pWork : kBuildingGreatWorkInfo) count += pWork->GetNumSlots();
-        return count;
-    }();
+    int iRequiredSlots = GetExtraGreatWorkSlotsAnyType(eBuilding);
+    for (const auto* pWork : kBuildingGreatWorkInfo) iRequiredSlots += pWork->GetNumSlots();
     const int iBuildingSlots = buildingInfo->IsIsWonder()
         ? kPlayerCulture.GetAutoThemedWondersWithXSlots()
         : kPlayerCulture.GetAutoThemedBuildingsWithXSlots();
@@ -659,14 +657,17 @@ int Buildings::GetBuildingYieldFromGreatWorks(GameCore::YieldTypes eYield,
             eObject = Definition::Utility::NameToGreatWorkObjectType(
                 static_cast<int>(pGWRef->GetGreatWorkObjectTypeHash()));
             for (const auto* pYieldChangeInfo : pGWRef->GetYieldChanges()) {
-                if (!pYieldChangeInfo || !pYieldChangeInfo->GetYieldReference() ||
-                    pYieldChangeInfo->GetYieldReference()->GetCollectionIndex() != static_cast<uint>(eYield)) continue;
+                if (!pYieldChangeInfo) continue;
+                const auto* pYield = pYieldChangeInfo->GetYieldReference();
+                if (!pYield || pYield->GetCollectionIndex() != static_cast<uint>(eYield)) continue;
                 bool repeatedCreator = false;
                 const char* pszName = pGWRef->GetGreatPersonIndividualType();
                 uint uiCreatorHash = 0;
                 if (pszName) {
                     uiCreatorHash = Utilities::MakeHash(pszName);
-                    for (const auto hash : aCreatorNameHashes) repeatedCreator |= hash == uiCreatorHash;
+                    repeatedCreator = eastl::find(aCreatorNameHashes.begin(),
+                                                  aCreatorNameHashes.end(), uiCreatorHash) !=
+                                      aCreatorNameHashes.end();
                 }
                 if (repeatedCreator) {
                     const auto* buildingInfo = Definitions::GetBuildingDefinitions().At(static_cast<uint>(eBuilding));
@@ -704,8 +705,10 @@ int Buildings::GetBuildingYieldFromGreatWorks(GameCore::YieldTypes eYield,
         int iYield = iCultureYield + iBaseYield;
         if (iYieldModifier != 100) iYield = iYieldModifier * iYield / 100;
         iReturnValue += iYield;
-        if (iThemingModifier < playerCulture->GetAllGreatWorksYieldReplacement())
-            iThemingModifier = playerCulture->GetAllGreatWorksYieldReplacement();
+        const int iAllGreatWorksYieldReplacement =
+            playerCulture->GetAllGreatWorksYieldReplacement();
+        if (iThemingModifier < iAllGreatWorksYieldReplacement)
+            iThemingModifier = iAllGreatWorksYieldReplacement;
         if (iThemingModifier > 0) iReturnValue = (100 + iThemingModifier) * iReturnValue / 100;
     }
     return iReturnValue;
