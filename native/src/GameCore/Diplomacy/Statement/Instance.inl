@@ -19,4 +19,10 @@ inline void Instance::SetToPlayer(PlayerTypes ePlayer) { m_eToPlayer = ePlayer; 
 // Linux XP2 RVA 0x2917d10
 inline void Instance::SetInitiator(PlayerTypes ePlayer) { m_eInitiator = ePlayer; }
 
+// Linux XP2 RVA 0x29156d0
+inline Types::Type Instance::GetType() const { return m_eType; }
+
+// Linux XP2 RVA 0x29156e0
+inline SubTypes::Type Instance::GetSubType() const { return m_eSubType; }
+
 } // namespace GameCore::Diplomacy::Statement

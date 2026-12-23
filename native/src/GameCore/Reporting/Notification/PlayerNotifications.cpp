@@ -1,12 +1,9 @@
 #include "GameCore/Player/ComponentID.inl"
-#include "GameCore/Reporting/Notification/PlayerNotifications.hpp"
+#include "GameCore/Reporting/Notification/PlayerNotifications.inl"
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.inl"
 #include "GameCore/Reporting/Notification/Instance.hpp"
 #include "GameCore/Utilities/Functions.hpp"
-
-// Linux XP2 RVA 0x2722d50
-const GameCore::Reporting::Notification::PlayerNotifications::ListType & GameCore::Reporting::Notification::PlayerNotifications::GetList() const { return m_lstNotifications; }
 
 namespace GameCore::Reporting::Notification {
 

@@ -1,10 +1,11 @@
+#include "GameCore/Reporting/Notification/Instance.inl"
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Reporting/Notification/DiplomacySession.hpp"
 #include "GameCore/Diplomacy/Deal/Item/Instance.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
-#include "GameCore/Reporting/Notification/PlayerNotifications.hpp"
+#include "GameCore/Reporting/Notification/PlayerNotifications.inl"
 #include "GameCore/Messages/DiplomacySession.hpp"
 #include "GameCore/Messages/Manager.hpp"
 #include "GameCore/Game/Instance.hpp"
@@ -12,7 +13,7 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Diplomacy/Statement/MakeDeal.hpp"
-#include "GameCore/Diplomacy/Statement/Instance.hpp"
+#include "GameCore/Diplomacy/Statement/Instance.inl"
 #include "GameCore/Diplomacy/Manager.hpp"
 #include "GameCore/Diplomacy/Deal/Manager.hpp"
 #include "GameCore/Phase/Processor.hpp"
@@ -161,7 +162,8 @@ void DiplomacySession::ActivateStatement() const {
 void DiplomacySession::DismissMatching(PlayerTypes player, const Diplomacy::Statement::Instance* statement) {
     eastl::list<Player::NotificationID> matches;
     Player::Manager::GetInstance().IsValid(player);
-    for (auto* entry : Manager::Get().GetPlayerNotifications(player).GetList()) {
+    const auto& kNotifications = Manager::Get().GetPlayerNotifications(player);
+    for (auto* entry : kNotifications.GetList()) {
         if (entry->GetType() != Notifications::Types::NOTIFICATION_DIPLOMACY_SESSION) continue;
         const auto candidate = static_cast<DiplomacySession*>(entry)->CreateStatement();
         const auto* candidateStatement = candidate.get();
@@ -173,7 +175,7 @@ void DiplomacySession::DismissMatching(PlayerTypes player, const Diplomacy::Stat
             matches.push_back(id);
         }
     }
-    for (const auto& id : matches) Manager::Edit().Dismiss(id);
+    for (auto& id : matches) Manager::Edit().Dismiss(id);
 }
 
 // Linux XP2 RVA 0x2d2bbc0
