@@ -57,9 +57,9 @@ bool SpySiphonFunds::CanStart(const GameCore::Unit::Instance * pkUnit,
     bool, GameCore::Unit::Operations::ResultsType * pkResults) const {
     if (!pkUnit) return false;
 
-    const auto * pkUnitDefinition = GameCore::Definitions::GetUnitDefinitions().At(
+    const auto * pkUnitInfo = GameCore::Definitions::GetUnitDefinitions().At(
         static_cast<uint>(pkUnit->GetType()));
-    if (pkUnitDefinition && !pkUnitDefinition->IsSpy()) return false;
+    if (pkUnitInfo && !pkUnitInfo->IsSpy()) return false;
     if (!pkUnit->GetLocation().IsValid()) return false;
     if (!pkPlot->GetLocation().IsValid()) return false;
     if (pkPlot->GetOwner() == pkUnit->GetOwner()) return false;
@@ -73,25 +73,26 @@ bool SpySiphonFunds::CanStart(const GameCore::Unit::Instance * pkUnit,
     const auto * pkCity = GameCore::City::CManager::GetCity(
         pkPlot->GetCityAttributes().GetOwningCity());
     const auto & kOperations = GameCore::Definitions::GetUnitOperationDefinitions();
-    const auto * rOperationDef = kOperations.Find(GetHash());
-    const auto pDistrict = rOperationDef->GetTargetDistrictReference();
-    if (!pDistrict) return false;
-    const auto eDistrict = static_cast<GameCore::DistrictTypes>(pDistrict->GetCollectionIndex());
-    if (!pkCity->GetDistricts().HasDistrict(eDistrict, true, true)) return false;
-    if (GameCore::Rules::Espionage::Get().IsRequiredDistrictContaminated(pkCity, eDistrict))
-        return false;
-
-    if (pkResults) {
-        using DestinationFixedArray = ::Types::Vector<unsigned int,
-            ::Types::LinearAlloc::DefaultInline<unsigned int, 128, 51, 0>>;
-        DestinationFixedArray kDestinations;
-        const auto * pkDistrict = pkCity->GetDistricts().GetDistrict(eDistrict, true);
-        if (GameCore::Rules::Espionage::Get().DoesPlayerHaveMissionUnderwayAt(
-                pkUnit->GetOwner(), GetOperationType(), pkDistrict->GetLocation())) return false;
-        kDestinations.push_back(pkDistrict->GetPlot()->GetIndex());
-        pkResults->SetVariant(0x7341ab55u, kDestinations.begin(), kDestinations.size());
+    const GameCore::Definition::DistrictReference pDistrict =
+        kOperations.Find(GetHash())->GetTargetDistrictReference();
+    if (pDistrict) {
+        const auto eDistrict = static_cast<GameCore::DistrictTypes>(pDistrict->GetCollectionIndex());
+        if (pkCity->GetDistricts().HasDistrict(eDistrict, true, true) &&
+                !GameCore::Rules::Espionage::Get().IsRequiredDistrictContaminated(pkCity, eDistrict)) {
+            if (pkResults) {
+                using DestinationFixedArray = ::Types::Vector<unsigned int,
+                    ::Types::LinearAlloc::DefaultInline<unsigned int, 128, 51, 0>>;
+                DestinationFixedArray kDestinations;
+                const auto * pkDistrict = pkCity->GetDistricts().GetDistrict(eDistrict, true);
+                if (GameCore::Rules::Espionage::Get().DoesPlayerHaveMissionUnderwayAt(
+                        pkUnit->GetOwner(), GetOperationType(), pkDistrict->GetLocation())) return false;
+                kDestinations.push_back(pkDistrict->GetPlot()->GetIndex());
+                pkResults->SetVariant(0x7341ab55u, kDestinations.begin(), kDestinations.size());
+            }
+            return true;
+        }
     }
-    return true;
+    return false;
 }
 
 } // namespace GameCore::Unit::Operations::XP1
