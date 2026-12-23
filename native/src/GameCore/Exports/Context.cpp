@@ -201,7 +201,7 @@ void Context::RequestAction(GameCore::ActionTypes eAction, GameCore::PlayerTypes
     }
     case ActionTypes::ACTION_PLAYER_SWAP: {
         const auto* parameter = kParameters.FindVariant(0xaad94993);
-        const int targetPlayerID = parameter ? static_cast<int>(*parameter) : -1;
+        int targetPlayerID = parameter ? static_cast<int>(*parameter) : -1;
         Messages::PlayerSwap message(requestPlayerID, static_cast<PlayerTypes>(targetPlayerID));
         Messages::Manager::BroadcastMessage(message);
         break;
@@ -266,7 +266,7 @@ void Context::RequestAction(GameCore::ActionTypes eAction, GameCore::PlayerTypes
             if (const char* name = static_cast<const char*>(*parameter)) gameName = name;
         }
         const auto* kind = kParameters.FindVariant(0x6065b5cf);
-        const int notifyType = kind ? static_cast<int>(*kind) : 0;
+        int notifyType = kind ? static_cast<int>(*kind) : 0;
         const auto* match = kParameters.FindVariant(0xf4eda5cb);
         const int matchID = match ? static_cast<int>(*match) : -1;
         Localization::String message;
