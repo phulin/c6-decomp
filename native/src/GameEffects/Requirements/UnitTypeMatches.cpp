@@ -1,3 +1,4 @@
+#include "GameCore/Unit/IInstance.inl"
 #include "GameEffects/Requirements/UnitTypeMatches.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Congress/Manager.hpp"

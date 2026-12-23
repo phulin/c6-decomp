@@ -4,7 +4,7 @@
 #include "FAutoArchiveClassContainer.inl"
 #include "AutoVariableString.hpp"
 #include "AutoVariable/Functions.hpp"
-#include "GameCore/Unit/IInstance.hpp"
+#include "GameCore/Unit/IInstance.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definitions/GetUnitDefinitions.hpp"
@@ -48,11 +48,6 @@ UnitTypes IInstance::GetType() const {
 // Linux XP2 RVA 0x2004620
 const PlotCoord& IInstance::GetLocation() const {
     return m_kLocation.get();
-}
-
-// Linux XP2 RVA 0x2004670
-PlayerTypes IInstance::GetOwner() const {
-    return m_eOwner.get();
 }
 
 // Linux XP2 RVA 0x2021490
