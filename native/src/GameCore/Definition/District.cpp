@@ -14,11 +14,6 @@ bool GameCore::Definition::District::IsOnePerCity() const {
     return m_OnePerCity;
 }
 
-// Linux XP2 RVA 0x1fe2500
-bool GameCore::Definition::District::IsInternalOnly() const {
-    return m_InternalOnly;
-}
-
 // Linux XP2 RVA 0x1fe2af0
 bool GameCore::Definition::District::IsRequiresPopulation() const {
     return m_RequiresPopulation;
