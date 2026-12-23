@@ -182,7 +182,8 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
         # InfluenceMap's district callback at 0x2141d10 does the same
         # through its generated move constructor at 0x21427c0.
         # NearestCityJob (0x26d8130) constructs its PlotCoord without
-        # an unwind edge to Platform::Job::~Job.
+        # an unwind edge to Platform::Job::~Job. ProtectUnitNode (0x26d8f30)
+        # and MakeFormationNode (0x26d9e20 + 0x143) also see the constructor.
         # At 0x21676d0 the OperationTeam copy keeps its FormationPairs
         # vector alive across six PlotCoord copies without cleanup edges.
         # The two loyalty visitor constructors (0x2878100 and 0x2878140)
@@ -199,6 +200,8 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
                                  ROOT / "native/src/GameCore/AI/InfluenceMap.cpp",
                                  ROOT / "native/src/GameCore/AI/Operation/Operation.cpp",
                                  ROOT / "native/src/GameCore/AI/BehaviorTree/NearestCityJob.cpp",
+                                 ROOT / "native/src/GameCore/AI/BehaviorTree/ProtectUnitNode.cpp",
+                                 ROOT / "native/src/GameCore/AI/BehaviorTree/MakeFormationNode.cpp",
                                  ROOT / "native/src/GameCore/Barbarian/Manager.cpp",
                                  ROOT / "native/src/GameCore/Unit/Espionage.cpp",
                                  ROOT / "native/src/GameCore/Unit/Operations/SwapUnits.cpp",
