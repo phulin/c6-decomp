@@ -400,8 +400,9 @@ bool Builder::CanHaveImprovement(const GameCore::Map::Plot::Instance* pkPlot,
         const auto terrainHash = Utilities::MakeHash(validTerrain->GetTerrainType());
         const auto& terrainDefinitions = Definitions::GetTerrainDefinitions();
         const auto terrain = std::find_if(terrainDefinitions.begin(), terrainDefinitions.end(),
-            [terrainHash](const GameCore::Definition::Terrain* const& candidate) {
-                return candidate && candidate->GetTerrainTypeHash() == terrainHash;
+            // Linux XP2 RVA 0x2a3d690
+            [&terrainHash](const GameCore::Definition::Terrain* const& candidate) {
+                return candidate->GetTypeHash() == terrainHash;
             });
         if (terrain == terrainDefinitions.end() ||
             (*terrain)->GetCollectionIndex() != static_cast<unsigned int>(terrainType)) continue;
@@ -409,8 +410,9 @@ bool Builder::CanHaveImprovement(const GameCore::Map::Plot::Instance* pkPlot,
         const auto improvementHash = Utilities::MakeHash(validTerrain->GetImprovementType());
         const auto& improvementDefinitions = Definitions::GetImprovementDefinitions();
         const auto matchingImprovement = std::find_if(improvementDefinitions.begin(), improvementDefinitions.end(),
-            [improvementHash](const GameCore::Definition::Improvement* const& candidate) {
-                return candidate && candidate->GetTypeHash() == improvementHash;
+            // Linux XP2 RVA 0x2a3d6b0
+            [&improvementHash](const GameCore::Definition::Improvement* const& candidate) {
+                return candidate->GetTypeHash() == improvementHash;
             });
         if (matchingImprovement == improvementDefinitions.end() ||
             (*matchingImprovement)->GetCollectionIndex() != static_cast<unsigned int>(eImprovement)) continue;
@@ -427,8 +429,9 @@ bool Builder::CanHaveImprovement(const GameCore::Map::Plot::Instance* pkPlot,
                     const auto civicHash = Utilities::MakeHash(civicName);
                     const auto& civicDefinitions = Definitions::GetCivicDefinitions();
                     const auto civic = std::find_if(civicDefinitions.begin(), civicDefinitions.end(),
-                        [civicHash](const GameCore::Definition::Civic* const& candidate) {
-                            return candidate && candidate->GetTypeHash() == civicHash;
+                        // Linux XP2 RVA 0x2a3d6d0
+                        [&civicHash](const GameCore::Definition::Civic* const& candidate) {
+                            return candidate->GetTypeHash() == civicHash;
                         });
                     if (civic != civicDefinitions.end() && validTerrain->GetPrereqCivicReference())
                         hasCivic = player.GetCulture().HasCivic(GameCore::CivicTypes{
@@ -443,8 +446,9 @@ bool Builder::CanHaveImprovement(const GameCore::Map::Plot::Instance* pkPlot,
                     const auto technologyHash = Utilities::MakeHash(technologyName);
                     const auto& technologyDefinitions = Definitions::GetTechnologyDefinitions();
                     const auto technology = std::find_if(technologyDefinitions.begin(), technologyDefinitions.end(),
-                        [technologyHash](const GameCore::Definition::Technology* const& candidate) {
-                            return candidate && candidate->GetTypeHash() == technologyHash;
+                        // Linux XP2 RVA 0x2a3d6f0
+                        [&technologyHash](const GameCore::Definition::Technology* const& candidate) {
+                            return candidate->GetTypeHash() == technologyHash;
                         });
                     if (technology != technologyDefinitions.end() && validTerrain->GetPrereqTechReference())
                         hasTech = player.GetTechs().HasTech(GameCore::TechTypes{

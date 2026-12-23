@@ -386,24 +386,27 @@ int GameCore::Rules::Improvements::Instance::UnitTakeMovementDamage(
     int iDamageDealt = 0;
     const GameCore::Map::Plot::Instance * pkCenterPlot = pkPlot;
     int iPropertyIncrementValue = 1;
+    // Linux XP2 RVA 0x2bebfa0
     auto tilecheck = [this, &iDamageDealt, &iPlayerDamage, &pkCenterPlot, &kPlayerDiplomacy,
                       &iPropertyIncrementValue](const GameCore::Map::Plot::Instance * pkOtherPlot) {
         if (!pkOtherPlot) return;
-        const GameCore::ImprovementTypes eImprovement = pkOtherPlot->GetImprovementType();
-        if (eImprovement == GameCore::ImprovementTypes(-1)) return;
-        const GameCore::PlayerTypes eOwner = pkOtherPlot->GetImprovementOwner();
-        if (eOwner == GameCore::PlayerTypes(-1) || pkOtherPlot->IsImprovementPillaged()) return;
-        if (!kPlayerDiplomacy.IsAtWarWith(eOwner)) return;
+        if (pkOtherPlot->GetImprovementType() == GameCore::ImprovementTypes(-1)) return;
+        if (pkOtherPlot->GetImprovementOwner() == GameCore::PlayerTypes(-1) ||
+            pkOtherPlot->IsImprovementPillaged()) return;
+        if (!kPlayerDiplomacy.IsAtWarWith(pkOtherPlot->GetImprovementOwner())) return;
         const GameCore::Definition::Improvement * const pkImprovementDef =
-            GameCore::Definitions::GetImprovementDefinitions().Find(static_cast<uint>(eImprovement));
+            GameCore::Definitions::GetImprovementDefinitions().Find(
+                static_cast<uint>(pkOtherPlot->GetImprovementType()));
         if (!pkImprovementDef) return;
-        const GameCore::Definition::Property * pProp = pkImprovementDef->FindProperty(
-            pkOtherPlot->GetLocation() == pkCenterPlot->GetLocation() ? 0x7d27db83 : 0x8634aa0f);
+        uint uiPropertyType = 0x8634aa0f;
+        if (pkOtherPlot->GetLocation() == pkCenterPlot->GetLocation())
+            uiPropertyType = 0x7d27db83;
+        const GameCore::Definition::Property * pProp = pkImprovementDef->FindProperty(uiPropertyType);
         if (!pProp) return;
-        const int iPropertyValue = static_cast<int>(*pProp);
-        if (iPropertyValue <= 0) return;
-        iDamageDealt += iPropertyValue;
-        iPlayerDamage[static_cast<int>(eOwner)] += iPropertyValue;
+        if (static_cast<int>(*pProp) <= 0) return;
+        iDamageDealt += static_cast<int>(*pProp);
+        iPlayerDamage[static_cast<int>(pkOtherPlot->GetImprovementOwner())] +=
+            static_cast<int>(*pProp);
         HandleImprovementVisUpdates(pkOtherPlot, iPropertyIncrementValue);
     };
     pkMap->IterateNeighbors(pkCenterPlot, 1, tilecheck);
