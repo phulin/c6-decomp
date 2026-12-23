@@ -22,13 +22,11 @@ GameEffectAnalysis::AnalysisData* AdjustImprovementHousingEffect::InitializeData
 
 // Linux XP2 RVA 0x20c6d30
 bool AdjustImprovementHousingEffect::Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
-    if (!baseData) return false;
-    if (!analysis.City || !analysis.Player) return false;
-    const int amount = static_cast<const ImprovementHousingData*>(baseData)->m_amount;
-    const auto& city = *analysis.City;
-    const auto value = ValueManager::HousingModifierValue(city.GetCityBuildAI(), city.GetGrowth(),
-        FixedPoint{analysis.DiscountRate}, city.GetPopulation(), amount, analysis.StartTurn, analysis.TimeHorizon);
-    analysis.ExpectedBonusValue += unsigned(value.AsInt());
+    const auto* data = static_cast<const ImprovementHousingData*>(baseData);
+    if (!data || !analysis.Player || !analysis.City) return false;
+    analysis.ExpectedBonusValue += unsigned(ValueManager::HousingModifierValue(
+        analysis.City->GetCityBuildAI(), analysis.City->GetGrowth(), analysis.DiscountRate,
+        analysis.City->GetPopulation(), data->m_amount, analysis.StartTurn, analysis.TimeHorizon).AsInt());
     return true;
 }
 
