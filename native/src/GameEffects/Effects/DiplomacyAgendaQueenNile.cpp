@@ -1,6 +1,8 @@
 #include "FixedPointT.inl"
 #include "GameEffects/Effects/DiplomacyAgendaQueenNile.hpp"
 #include "FixedPointT.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/EffectParameters.hpp"
@@ -19,6 +21,40 @@ const char * DiplomacyAgendaQueenNile::GetTypeName() { return "EFFECT_DIPLOMACY_
 
 // Linux XP2 RVA 0x2364980
 void DiplomacyAgendaQueenNile::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2364b20
+bool DiplomacyAgendaQueenNile::Apply(const GameEffects::PlayerReference & object, int modifierId) {
+    int diploAdjustment = 0;
+    if (object->IsMajor()) {
+        const int mainPlayerStrength = GetOwner()->GetStats().GetMilitaryStrength(
+            static_cast<GameCore::DomainTypes>(-1), false);
+        const int otherPlayerStrength = object->GetStats().GetMilitaryStrength(
+            static_cast<GameCore::DomainTypes>(-1), false);
+        if (otherPlayerStrength > (1.0f + m_EquivalentMilitaryPercentage) * mainPlayerStrength) {
+            diploAdjustment = m_BetterMilitaryBonus;
+        } else if (otherPlayerStrength < (1.0f - m_EquivalentMilitaryPercentage) * mainPlayerStrength) {
+            diploAdjustment = 0u - m_BetterMilitaryBonus;
+        }
+
+        int numActivePlayers = 1;
+        int ranking = 1;
+        for (GameCore::Player::Instance * pkPlayer : GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
+            if (pkPlayer->GetID() != object->GetID() && pkPlayer->IsMajor()) {
+                ++numActivePlayers;
+                ranking += pkPlayer->GetStats().GetMilitaryStrength(
+                    static_cast<GameCore::DomainTypes>(-1), false) > otherPlayerStrength;
+            }
+        }
+        if (ranking <= m_TopMilitaryPercentage * numActivePlayers) {
+            diploAdjustment += m_TopMilitaryBonus;
+        } else if (ranking >= (1.0f - m_TopMilitaryPercentage) * numActivePlayers) {
+            diploAdjustment -= m_TopMilitaryBonus;
+        }
+    }
+    SetModifierValue(diploAdjustment);
+    DiplomacySimpleEffect::Apply(object, modifierId);
+    return true;
+}
 
 // Linux XP2 RVA 0x2364d10
 bool DiplomacyAgendaQueenNile::Remove(const GameEffects::PlayerReference &, int) { return true; }
