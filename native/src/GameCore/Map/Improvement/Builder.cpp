@@ -1091,6 +1091,7 @@ bool Builder::SetWonderType(GameCore::Map::Plot::Instance* pkPlot, GameCore::Bui
     const auto oldImprovement = pkPlot->GetImprovementType();
     bool result = true;
     if (oldWonder == eNewValue) return result;
+    pkPlot->GetArea();
     const auto owner = pkPlot->GetOwner();
     if (oldImprovement != GameCore::ImprovementTypes{-1}) {
         SetImprovementPillaged(pkPlot, false, GameCore::PlayerTypes{-1});
@@ -1123,10 +1124,13 @@ bool Builder::SetWonderType(GameCore::Map::Plot::Instance* pkPlot, GameCore::Bui
         }
     } else {
         attributes.SetWonderType(eNewValue);
-        auto* district = city->EditDistricts().EditDistrictAt(pkPlot->GetIndex());
+        const auto owningCity = attributes.GetOwningCity();
+        auto* owningCityInstance = City::CManager::EditCity(owningCity);
+        if (!owningCityInstance) return true;
+        auto* district = owningCityInstance->EditDistricts().EditDistrictAt(pkPlot->GetIndex());
         const auto* canal = Definitions::GetDistrictDefinitions().Find(0x62f1b509);
         if (district && canal && district->GetType() == GameCore::DistrictTypes{static_cast<int>(canal->GetCollectionIndex())})
-            city->EditDistricts().Destroy(district);
+            owningCityInstance->EditDistricts().Destroy(district);
     }
     return result;
 }
