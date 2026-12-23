@@ -1,8 +1,16 @@
+#include "FixedPointT.inl"
 #include "GameEffects/TextProvider.hpp"
 #include "Database/IDatabaseConnection1.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Context/Instance.hpp"
+#include "GameEffects/ArgumentDefinition.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/IModifier.hpp"
+#include "GameEffects/IModifierDefinition.hpp"
+#include "GameEffects/LexicalConversion/Functions.hpp"
+#include "Localization/Functions.hpp"
+#include "Localization/String.hpp"
 
 namespace GameEffects {
 
@@ -43,6 +51,40 @@ std::string TextProvider::GetRequirementTextKeyByContext(
         }
     }
     return text_key;
+}
+
+// Linux XP2 RVA 0x233bbb0
+LocalizedString TextProvider::GetText(ModifierReference modifier, const std::string& key,
+                                      ModifierObjectReference subject) const {
+    LocalizedString str = Localization::Lookup(key.c_str());
+    PushKnownArguments(modifier->GetDefinition(), str, modifier->GetOwner());
+    modifier->PushTextArguments(str, subject);
+    return str;
+}
+
+// Linux XP2 RVA 0x233c460
+void TextProvider::PushKnownArguments(const ModifierDefinitionReference& definition,
+                                      LocalizedString& str,
+                                      const ModifierObjectReference& owner) const {
+    if (!definition) return;
+
+    const auto& arguments = definition->GetArguments();
+    ArgumentProcessor processor(arguments, owner);
+    for (const auto& arg : arguments) {
+        const auto lexicalType = LexicalConversion::GetLexicalType(arg.Value);
+        switch (lexicalType) {
+        case LexicalConversion::LexicalType::Integer:
+        case LexicalConversion::LexicalType::Real: {
+            const auto value = processor.GetNumericValue(arg.Name.c_str(), ArgumentNumeric(0));
+            str << value.AsFloat();
+            break;
+        }
+        default:
+            str << arg.Value.c_str();
+            break;
+        }
+        str.NameArgument(str.GetArgumentCount(), arg.Name.c_str());
+    }
 }
 
 } // namespace GameEffects
