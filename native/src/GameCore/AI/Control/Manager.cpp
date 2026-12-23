@@ -77,6 +77,7 @@
 #include "GameCore/Utilities/WeightedVector.hpp"
 #include "Serialization/Enum.inl"
 #include "Serialization/FieldStreams.inl"
+#include "Serialization/RecycledIDStreams.inl"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 #include "ASL/StdLib/Sort.inl"
