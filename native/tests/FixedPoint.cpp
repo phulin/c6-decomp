@@ -10,6 +10,7 @@ int main() {
     assert(x.GetRaw() == -384 && x.AsInt() == -2);
     assert(x.Floor() == -2 && x.Ceil() == -1 && x.Round() == -1);
     assert(x.Abs() == FP(1.5f) && (-x).IsPositive());
+    assert(x.AsFloat() == -1.5f && FP(1.5f).Abs().AsFloat() == 1.5f);
     assert((x * FP(0.5f)).GetRaw() == -192);
     assert((x / FP(4)).GetRaw() == -96);
     assert((x += FP(2)) == FP(0.5f));
@@ -25,12 +26,20 @@ int main() {
     low.SetRaw(INT32_MIN);
     unit.SetRaw(1);
     assert(high + unit == low && low - unit == high);
+    assert(high.AddClamped(low, &overflow).GetRaw() == -1 && !overflow);
+    assert(low.AddClamped(high, &overflow).GetRaw() == -1 && !overflow);
+    assert(FP(0).AddClamped(low, &overflow) == low && !overflow);
     assert(high.AddClamped(unit, &overflow) == high && overflow);
     overflow = false;
     assert(low.AddClamped(-unit, &overflow) == low && overflow);
     overflow = false;
     assert(high.ScaleByPercentageClamped(FP(200), &overflow) == high && overflow);
     assert(high.ScaleByPercentage(FP(200), nullptr).GetRaw() == -2);
+    overflow = false;
+    assert(low.ScaleByPercentageInvertedClamped(FP(0), &overflow) == low && !overflow);
+    assert(low.ScaleByPercentageInvertedClamped(FP(50), &overflow) == low && overflow);
+    overflow = false;
+    assert(low.ScaleByPercentageClamped(FP(-200), &overflow) == high && overflow);
     assert(Platform::Min(high, low) == low && Platform::Max(low, high) == high);
     GameCore::Optional<FP> floor;
     floor = FP(3);

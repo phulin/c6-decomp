@@ -2,7 +2,6 @@
 
 #include "FixedPointT.hpp"
 
-#include <algorithm>
 #include <cmath>
 #include <limits>
 
@@ -45,8 +44,8 @@ FixedPointT<Precision>& FixedPointT<Precision>::operator=(float source) {
 template<unsigned int Precision>
 float FixedPointT<Precision>::AsFloat() const {
     constexpr unsigned scale = 1u << Precision;
-    const float fraction = static_cast<float>(m_rawValue & (scale - 1)) / scale;
-    return static_cast<float>(m_rawValue >> Precision) + fraction;
+    return static_cast<float>(m_rawValue >> Precision) +
+           static_cast<float>(m_rawValue & (scale - 1)) / scale;
 }
 
 // Linux XP2 RVA 0x2c9b110
@@ -229,24 +228,27 @@ bool FixedPointT<Precision>::IsZero() const {
 // Linux XP2 RVA 0x2003760
 template<unsigned int Precision>
 FixedPointT<Precision> FixedPointT<Precision>::Abs() const {
-    FixedPointT result(*this);
-    if (!result.IsPositive()) result *= FixedPointT(-1);
-    return result;
+    if (m_rawValue >= 0) return *this;
+    return *this * FixedPointT(-1);
 }
 
 // Linux XP2 RVA 0x294ae50
 template<unsigned int Precision>
 FixedPointT<Precision> FixedPointT<Precision>::AddClamped(const FixedPointT& rhs, bool* overflow) const {
     FixedPointT result;
-    if (IsPositive(rhs.m_rawValue) && m_rawValue > MAX_POSITIVE_RAW_VALUE - rhs.m_rawValue) {
-        result.m_rawValue = MAX_POSITIVE_RAW_VALUE;
-        if (overflow) *overflow = true;
-    } else if (rhs.m_rawValue < 0 && m_rawValue < MAX_NEGATIVE_RAW_VALUE - rhs.m_rawValue) {
+    // Unsigned distances can represent the full span between the signed limits.
+    if (IsPositive(rhs.m_rawValue)) {
+        if (static_cast<unsigned>(rhs.m_rawValue) > static_cast<unsigned>(MAX_POSITIVE_RAW_VALUE) - m_rawValue) {
+            result.m_rawValue = MAX_POSITIVE_RAW_VALUE;
+            if (overflow) *overflow = true;
+            return result;
+        }
+    } else if (0u - rhs.m_rawValue > static_cast<unsigned>(m_rawValue) - MAX_NEGATIVE_RAW_VALUE) {
         result.m_rawValue = MAX_NEGATIVE_RAW_VALUE;
         if (overflow) *overflow = true;
-    } else {
-        result.m_rawValue = m_rawValue + rhs.m_rawValue;
+        return result;
     }
+    result.m_rawValue = m_rawValue + rhs.m_rawValue;
     return result;
 }
 
@@ -255,7 +257,8 @@ template<unsigned int Precision>
 FixedPointT<Precision> FixedPointT<Precision>::ScaleByPercentage(
     const FixedPointT& rhs, bool* overflow) const {
     FixedPointT result;
-    const auto value = std::int64_t{m_rawValue} * rhs.m_rawValue / FixedPointT(100).m_rawValue;
+    const FixedPointT divisor(100);
+    const auto value = std::int64_t{m_rawValue} * rhs.m_rawValue / divisor.m_rawValue;
     if (overflow && (value < INT32_MIN || value > INT32_MAX)) *overflow = true;
     result.m_rawValue = static_cast<int>(value);
     return result;
@@ -266,9 +269,17 @@ template<unsigned int Precision>
 FixedPointT<Precision> FixedPointT<Precision>::ScaleByPercentageClamped(
     const FixedPointT& rhs, bool* overflow) const {
     FixedPointT result;
-    const auto value = std::int64_t{m_rawValue} * rhs.m_rawValue / FixedPointT(100).m_rawValue;
-    if (overflow && (value < INT32_MIN || value > INT32_MAX)) *overflow = true;
-    result.m_rawValue = static_cast<int>(std::clamp<std::int64_t>(value, INT32_MIN, INT32_MAX));
+    const FixedPointT divisor(100);
+    const auto value = std::int64_t{m_rawValue} * rhs.m_rawValue / divisor.m_rawValue;
+    if (value > MAX_POSITIVE_RAW_VALUE) {
+        result.m_rawValue = MAX_POSITIVE_RAW_VALUE;
+        if (overflow) *overflow = true;
+    } else if (value < MAX_NEGATIVE_RAW_VALUE) {
+        result.m_rawValue = MAX_NEGATIVE_RAW_VALUE;
+        if (overflow) *overflow = true;
+    } else {
+        result.m_rawValue = static_cast<int>(value);
+    }
     return result;
 }
 
@@ -276,10 +287,20 @@ FixedPointT<Precision> FixedPointT<Precision>::ScaleByPercentageClamped(
 template<unsigned int Precision>
 FixedPointT<Precision> FixedPointT<Precision>::ScaleByPercentageInvertedClamped(
     const FixedPointT& rhs, bool* overflow) const {
-    if (rhs.IsZero()) return *this;
-    FixedPointT result;
-    const auto value = std::int64_t{m_rawValue} * FixedPointT(100).m_rawValue / rhs.m_rawValue;
-    if (overflow && (value < INT32_MIN || value > INT32_MAX)) *overflow = true;
-    result.m_rawValue = static_cast<int>(std::clamp<std::int64_t>(value, INT32_MIN, INT32_MAX));
-    return result;
+    if (rhs.m_rawValue != 0) {
+        FixedPointT result;
+        const FixedPointT multiplier(100);
+        const auto value = std::int64_t{m_rawValue} * multiplier.m_rawValue / rhs.m_rawValue;
+        if (value > MAX_POSITIVE_RAW_VALUE) {
+            result.m_rawValue = MAX_POSITIVE_RAW_VALUE;
+            if (overflow) *overflow = true;
+        } else if (value < MAX_NEGATIVE_RAW_VALUE) {
+            result.m_rawValue = MAX_NEGATIVE_RAW_VALUE;
+            if (overflow) *overflow = true;
+        } else {
+            result.m_rawValue = static_cast<int>(value);
+        }
+        return result;
+    }
+    return *this;
 }
