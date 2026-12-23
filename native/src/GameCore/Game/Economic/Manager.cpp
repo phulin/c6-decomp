@@ -848,12 +848,13 @@ void Manager::EstablishIndustry(GameCore::PlayerTypes player, GameCore::PlotCoor
     const GameCore::Map::Plot::Instance * plot = map->GetPlot(location);
     if (player == GameCore::PlayerTypes::NO_PLAYER || !location.IsValid()) return;
     const GameCore::ResourceTypes resource = plot->GetResourceType();
-    if (resource == GameCore::ResourceTypes::NO_RESOURCE) return;
-    PlayerIndustry industry;
-    industry.m_ePlayer = player;
-    industry.m_eResource = resource;
-    industry.m_bDisabled = false;
-    m_aPlayerIndustries.edit().push_back(industry);
+    if (resource != GameCore::ResourceTypes::NO_RESOURCE) {
+        PlayerIndustry industry;
+        industry.m_ePlayer = player;
+        industry.m_eResource = resource;
+        industry.m_bDisabled = false;
+        m_aPlayerIndustries.edit().push_back(industry);
+    }
     HandleLogging(::String::Basic("Industry Established"), resource, 2, player);
 }
 
