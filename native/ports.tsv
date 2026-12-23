@@ -299,7 +299,7 @@ rva	output	evidence	linkage
 0x1fe2af0	src/GameCore/Definition/District.cpp	instructions	_ZNK8GameCore10Definition8District20IsRequiresPopulationEv
 0x1fe2b40	src/AutoVariableString.cpp	native	_ZN18AutoVariableStringC2EPKc
 0x1fe31d0	src/GameCore/Analysis/Manager.cpp	included	_ZN8GameCore7Context7Globals10GetLoggingEv
-0x1fe3900	src/GameCore/Game/Signals.cpp	native	_ZN8GameCore4Game8Instance10GetSignalsEv
+0x1fe3900	src/GameCore/Game/Signals.cpp	included	_ZN8GameCore4Game8Instance10GetSignalsEv
 0x1fe3a80	src/GameCore/AI/Control/Contract.cpp	source	_ZN8GameCore2AI7Control6HandleptEv
 0x1fe3a90	src/GameCore/AI/Control/Contract.cpp	source	_ZN8GameCore2AI7Control8Contract12FailContractEv
 0x1fe3bf0	src/GameCore/City/CityHexspace.cpp	native	_ZN8GameCore4City12CityHexspace11GetNumPlotsEv
@@ -3857,7 +3857,7 @@ rva	output	evidence	linkage
 0x21e3b40	src/GameCore/Player/Instance.cpp	native	_ZNK8GameCore6Player8Instance9IsScratchEv
 0x21e3c50	src/GameCore/Definition/Era.cpp	source	_ZNK8GameCore10Definition3Era10GetEraTypeEv
 0x21e3cd0	src/GameCore/Definition/GameSpeed.cpp	source	_ZNK8GameCore10Definition9GameSpeed16GetGameSpeedTypeEv
-0x21e3ef0	src/GameCore/Context/Globals.cpp	source	_ZN8GameCore7Context7Globals8EditGameEv
+0x21e3ef0	src/GameCore/Context/Globals.cpp	included	_ZN8GameCore7Context7Globals8EditGameEv
 0x21e4d50	src/GameCore/Definition/GameSpeed.cpp	native	_ZNK8GameCore10Definition9GameSpeed11GetTypeHashEv
 0x21e5240	src/GameCore/Analysis/Technology.cpp	source	_ZN8GameCore8Analysis10TechnologyC2Ev
 0x21e5250	src/GameCore/Analysis/Technology.cpp	source	_ZN8GameCore8Analysis10Technology10InitializeEv

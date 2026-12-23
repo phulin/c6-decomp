@@ -1,7 +1,7 @@
 #include "GameCore/Unit/Commands/HeroCreateRandomResource.hpp"
-#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Context/EditGame.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
-#include "GameCore/Definition/Resource.hpp"
+#include "GameCore/Definition/Resource.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/Economic/Manager.hpp"
 #include "GameCore/Game/Instance.hpp"
@@ -112,8 +112,8 @@ void HeroCreateRandomResource::Start(GameCore::Unit::Instance* pkUnit, const Com
 
     const bool restrict = GameCore::Game::Economic::Manager::Get().IsActive();
     GameCore::Utilities::WeightedVector<GameCore::ResourceTypes, 1> choices;
-    const auto& resources = Definitions::GetResourceDefinitions();
-    for (auto* const pkResourceInfo : resources) {
+    auto resourceType = static_cast<GameCore::ResourceTypes>(-1);
+    for (auto* const pkResourceInfo : Definitions::GetResourceDefinitions()) {
         if (restrict && map->GetResourceCount(
                             static_cast<GameCore::ResourceTypes>(pkResourceInfo->GetCollectionIndex())) <= 0) continue;
         if (!ResourceIsValidAtTarget(pkResourceInfo, plot)) continue;
@@ -128,7 +128,7 @@ void HeroCreateRandomResource::Start(GameCore::Unit::Instance* pkUnit, const Com
 
     auto rndFcn = fastdelegate::MakeDelegate(Context::Globals::EditGame(),
                                              &GameCore::Game::Instance::GetRandNum);
-    const auto resourceType = choices.ChooseByWeight(
+    resourceType = choices.ChooseByWeight(
         &rndFcn, "[HeroCreateRandomResource::Start] Selecting ResourceType by weight");
     if (resourceType != static_cast<GameCore::ResourceTypes>(-1)) {
         auto* editMap = Context::Globals::EditMap();
