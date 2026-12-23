@@ -610,7 +610,7 @@ rva	output	evidence	linkage
 0x2004f10	src/GameCore/Map/IInstance.cpp	native	_ZNK8GameCore3Map9IInstance7IsWrapXEv
 0x2004f20	src/GameCore/Map/IInstance.cpp	included	_ZNK8GameCore3Map9IInstance12GetGridWidthEv
 0x2004fc0	src/GameCore/Player/Manager.cpp	native	_ZNK8GameCore6Player7Manager7IsValidENS_11PlayerTypesE
-0x2005000	src/GameCore/Player/Manager.cpp	native	_ZNK8GameCore6Player7Manager12IsValidRangeENS_11PlayerTypesE
+0x2005000	src/GameCore/Player/Manager.cpp	included	_ZNK8GameCore6Player7Manager12IsValidRangeENS_11PlayerTypesE
 0x2005450	src/GameCore/Map/Player/Visibility/Instance.cpp	native	_ZNK8GameCore3Map6Player10Visibility8Instance5Layer8GetCountEj
 0x2006720	src/GameCore/Player/ComponentID.cpp	source	_ZNK8GameCore6Player11ComponentIDeqERKS1_
 0x2009400	src/Serialization/IStream.cpp	native	_ZN13Serialization7IStream10ReadObjectERf

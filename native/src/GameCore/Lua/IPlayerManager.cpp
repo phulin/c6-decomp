@@ -1,7 +1,7 @@
 #include "GameCore/Lua/IPlayerManager.hpp"
 #include "Platform/Memory.hpp"
 #include "GameCore/Lua/IPlayer.hpp"
-#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Manager.inl"
 #include "lua_State.hpp"
 #include "GameCore/Lua/API.hpp"
 #include "GameCore/Lua/StaticVirtualInstance.inl"

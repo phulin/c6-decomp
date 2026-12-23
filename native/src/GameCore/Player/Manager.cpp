@@ -649,11 +649,6 @@ const PlayerTypes * Manager::GetPlayerToID() const {
     return m_aIDToID.data();
 }
 
-// Linux XP2 RVA 0x2005000
-bool Manager::IsValidRange(PlayerTypes ePlayer) const {
-    return static_cast<uint>(ePlayer) < static_cast<uint>(PlayerTypes::MAX_PLAYER_ID);
-}
-
 // Linux XP2 RVA 0x2004fc0
 bool Manager::IsValid(PlayerTypes ePlayer) const {
     return IsValidRange(ePlayer) && m_aIDToIndex[static_cast<int>(ePlayer)] != -1;
