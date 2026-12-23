@@ -1,4 +1,11 @@
 #include "GameCore/AI/CityIsOwnerCapitalContinentRequirement.hpp"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/City/IInstance.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
 
 namespace GameCore::AI {
 
@@ -6,6 +13,18 @@ namespace GameCore::AI {
 GameRequirementAnalysis::DataPtr CityIsOwnerCapitalContinentRequirement::InitializeData(
     const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
     return nullptr;
+}
+
+// Linux XP2 RVA 0x20ef080
+bool CityIsOwnerCapitalContinentRequirement::MeetsRequirement(
+    GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
+    if (!analysis.City) return false;
+    const GameCore::PlayerTypes ePlayer = analysis.City->GetOwner();
+    if (ePlayer == GameCore::PlayerTypes::NO_PLAYER) return false;
+    const GameCore::Player::Instance& OwningPlayer =
+        GameCore::Player::Manager::GetInstance().GetPlayer(ePlayer);
+    if (!OwningPlayer.GetCities().GetCapitalCity()) return true;
+    return OwningPlayer.GetCapitalContinent() == analysis.City->GetPlot()->GetContinentType();
 }
 
 } // namespace GameCore::AI
