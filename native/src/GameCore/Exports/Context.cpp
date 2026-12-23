@@ -10,7 +10,7 @@
 #include "GameCore/Configuration/Game/Instance.hpp"
 #include "GameCore/Configuration/Player/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
-#include "GameCore/Context/Instance.hpp"
+#include "GameCore/Context/Instance.inl"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
 #include "GameCore/Events/CacheEventData.hpp"
 #include "GameCore/Exports/Calendar.hpp"
@@ -295,7 +295,7 @@ void Context::RequestAction(GameCore::ActionTypes eAction, GameCore::PlayerTypes
         Data::TypedVariantVectorMap values;
         values.SetVariant(0xb7e81d78, matchID);
         values.SetVariant(0xca3a1440, gameName.c_str());
-        m_pkContext->GetConfiguration().GetPlayerConfiguration(static_cast<uint>(eRequester));
+        const auto& kPlayerConfig = m_pkContext->GetConfiguration().GetPlayerConfiguration(static_cast<uint>(eRequester));
         Localization::String message;
         message = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_PLAYBYCLOUD_UNSEENCOMPLETE"));
         Localization::String summary;
