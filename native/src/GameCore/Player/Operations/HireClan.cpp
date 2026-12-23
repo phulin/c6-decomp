@@ -46,8 +46,9 @@ HireClan::HireClan() {
 bool HireClan::CanStart(bool bIsExclusionTest, ResultsType * pkResults) const {
     if (!Barbarian::Manager::Get().GetClansManager().IsActive()) return false;
 
-    const int iPlot = m_kParameters.GetVariant(0xd893a64u);
-    const auto * pkPlot = Context::Globals::GetMap()->GetPlot(iPlot);
+    int iPlotIndex = m_kParameters.GetVariant(0xd893a64u);
+    const Map::Instance * pkMap = Context::Globals::GetMap();
+    const Map::Plot::Instance * const pkPlot = pkMap->GetPlot(iPlotIndex);
     if (!pkPlot) return false;
 
     auto * pkTribe = Barbarian::Manager::Edit().GetTribeByCampLocation(pkPlot->GetLocation());
@@ -58,41 +59,48 @@ bool HireClan::CanStart(bool bIsExclusionTest, ResultsType * pkResults) const {
         Reporting::AddString(*pkResults, 0xa3540d8du, text);
     }
 
-    if (!Definitions::GetBarbarianTribeDefinitions().At(
-            static_cast<uint32_t>(pkTribe->GetTribeType()))) return false;
+    const Definition::BarbarianTribe * const pkTribeInfo =
+        Definitions::GetBarbarianTribeDefinitions().At(
+            static_cast<uint32_t>(pkTribe->GetTribeType()));
+    if (!pkTribeInfo) return false;
 
-    auto & kManager = Barbarian::Manager::Edit();
-    const int iInterval = Barbarian::Manager::Get().GetClansManager().GetOperationInterval(
+    auto & kBarbarianManager = Barbarian::Manager::Edit();
+    int iInterval = Barbarian::Manager::Get().GetClansManager().GetOperationInterval(
         *pkTribe, m_eOperationType);
     if (iInterval > 0) {
-        const int iLastTurn = pkTribe->GetStats(m_ePlayer).m_iLastTurnHired;
-        if (iLastTurn >= 0) {
-            const int iTurnsSinceLast = Context::Globals::GetGame()->GetCurrentGameTurn() - iLastTurn;
-            const int iTurnsRemaining = iInterval - iTurnsSinceLast;
-            if (iTurnsRemaining > 0 && pkResults) {
-                Localization::String text("LOC_UNITCOMMAND_FAILURE_CLANS_RECENTLY_HIRED");
-                text << iTurnsRemaining;
-                Reporting::AddString(*pkResults, 0x87150719u, text);
+        int iLastTurnHired = pkTribe->GetStats(m_ePlayer).m_iLastTurnHired;
+        if (iLastTurnHired >= 0) {
+            int iTurnsSinceLastHire = Context::Globals::GetGame()->GetCurrentGameTurn()
+                - iLastTurnHired;
+            int iTurnsRemaining = iInterval - iTurnsSinceLastHire;
+            if (iTurnsRemaining > 0) {
+                if (pkResults) {
+                    Localization::String text("LOC_UNITCOMMAND_FAILURE_CLANS_RECENTLY_HIRED");
+                    text << iTurnsRemaining;
+                    Reporting::AddString(*pkResults, 0x87150719u, text);
+                }
             }
-            if (iInterval > iTurnsSinceLast) return bIsExclusionTest;
+            if (iInterval > iTurnsSinceLastHire) return bIsExclusionTest;
         }
     }
 
-    const auto eUnitType = kManager.GetClansManager().SelectBestTribeHireUnit(*pkTribe);
-    if (eUnitType == static_cast<UnitTypes>(-1)) return false;
+    const UnitTypes eUnitToHire = kBarbarianManager.GetClansManager().SelectBestTribeHireUnit(
+        *pkTribe);
+    if (eUnitToHire == static_cast<UnitTypes>(-1)) return false;
 
-    const int iCost = kManager.GetClansManager().GetHireClanGoldCost(
-        pkTribe->GetTribeIndex(), m_ePlayer, eUnitType);
-    if (iCost < 0) return false;
-    if (iCost == 0) return true;
+    int iGoldCost = kBarbarianManager.GetClansManager().GetHireClanGoldCost(
+        pkTribe->GetTribeIndex(), m_ePlayer, eUnitToHire);
+    if (iGoldCost < 0) return false;
+    if (iGoldCost == 0) return true;
 
-    const auto xGoldBalance = Context::Globals::GetPlayer(m_ePlayer).GetTreasury().GetGoldBalance();
-    const FixedPointT<8> xCost(iCost);
-    const bool bCanAfford = !(xGoldBalance < xCost);
-    const bool bCanStart = bCanAfford || bIsExclusionTest;
-    if (pkResults && !bCanAfford) {
+    const auto & kPlayer = Context::Globals::GetPlayer(m_ePlayer);
+    const auto xGoldBalance = kPlayer.GetTreasury().GetGoldBalance();
+    const FixedPointT<8> xCost(iGoldCost);
+    const bool bInsufficientGold = xGoldBalance < xCost;
+    const bool bCanStart = !bInsufficientGold || bIsExclusionTest;
+    if (pkResults && bInsufficientGold) {
         Localization::String text("LOC_OPERATION_FAILURE_NOT_ENOUGH_GOLD");
-        text << iCost;
+        text << iGoldCost;
         Reporting::AddString(*pkResults, 0x87150719u, text);
         return bIsExclusionTest;
     }
