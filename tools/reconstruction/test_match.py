@@ -903,6 +903,37 @@ class MatcherTest(unittest.TestCase):
                 self.assertEqual(score(peer), {"different": 1})
                 self.code = self.original
 
+    def test_catalog_requires_unique_ordered_bodies_across_lambda_numbering_gaps(self):
+        from match_elf import closure_pairs
+
+        def operator(index, size, symbol):
+            name = f"_ZZN4Game4InitEvENK3$_{index}clEi"
+            return symbol._replace(name=name, info=2, size=size, value=symbol.value + index * 16)
+
+        peers = [operator(0, 6, self.sym), operator(2, 1, self.sym)]
+        local = [operator(4, 6, self.candidate), operator(5, 1, self.candidate)]
+        self.image.functions = {s.name: [s] for s in peers}
+        self.image.code = lambda s: self.original[:s.size]
+        self.obj.code = lambda s: self.code[:s.size]
+
+        def counts():
+            self.obj.functions = {s.name: [s] for s in reversed(local)}
+            # The first operator is the only one in scope, but its sibling
+            # must also pass. Caller relocation pairing stays conservative.
+            self.assertIsNone(closure_pairs(self.obj.functions, local[0], peers))
+            return coverage({"0x2000": "direct"}, [], self.image, {"a.cpp": self.obj}, {})["counts"]
+
+        self.assertEqual(counts(), {"exact": 1})
+        self.obj.code = lambda s: self.code if s == local[0] else b"\xc3"
+        self.assertEqual(counts(), {"ambiguous": 1})
+        self.obj.code = lambda s: self.code[:s.size]
+        local[:] = [operator(4, 1, self.candidate), operator(5, 6, self.candidate)]
+        self.assertEqual(counts(), {"ambiguous": 1})
+        local[0] = operator(4, 6, self.candidate)
+        peers[1] = operator(2, 6, self.sym)
+        self.image.functions = {s.name: [s] for s in peers}
+        self.assertEqual(counts(), {"ambiguous": 1})
+
     def test_catalog_rejects_incomplete_callback_groups(self):
         name = "_ZZN4Game4InitEvENK3$_1clEi"
         self.obj.functions = {name: [self.candidate._replace(name=name, info=2)]}
