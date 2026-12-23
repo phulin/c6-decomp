@@ -97,7 +97,7 @@ GameEffects::RequirementReference RequirementSystem::GetRequirement(
         const int subject_id = subject->GetInstanceId();
         auto req = subject->GetRequirement(id, context_id);
         if (!req) {
-        auto definition = GetRequirementDefinition(id);
+        const auto& definition = GetRequirementDefinition(id);
         if (definition) {
             const auto& factory = m_RequirementLibrary.GetRequirementFactoryByType(definition->GetTypeId());
             if (factory) {
@@ -139,7 +139,7 @@ GameEffects::RequirementSetReference RequirementSystem::GetRequirementSet(
         const int subject_id = subject->GetInstanceId();
         auto req = subject->GetRequirementSet(id, context_id);
         if (!req) {
-        auto definition = GetRequirementSetDefinition(id);
+        const auto& definition = GetRequirementSetDefinition(id);
         if (definition) {
             const auto& factory = m_RequirementLibrary.GetRequirementSetFactoryByType(definition->GetTypeId());
             if (factory) {
