@@ -52,19 +52,9 @@ const char * Resource_Consumption::GetTypeName() const {
     return m_ResourceType.c_str();
 }
 
-// Linux XP2 RVA 0x20e0290
-bool Resource_Consumption::IsAccumulate() const {
-    return m_Accumulate;
-}
-
 // Linux XP2 RVA 0x226c680
 void Resource_Consumption::SetIsAccumulate(bool accumulate) {
     m_Accumulate = accumulate;
-}
-
-// Linux XP2 RVA 0x2b74a60
-int32 Resource_Consumption::GetBaseExtractionRate() const {
-    return m_BaseExtractionRate;
 }
 
 // Linux XP2 RVA 0x226c690
@@ -80,11 +70,6 @@ int32 Resource_Consumption::GetCO2perkWh() const {
 // Linux XP2 RVA 0x226c6a0
 void Resource_Consumption::SetCO2perkWh(int32 cO2perkWh) {
     m_CO2perkWh = cO2perkWh;
-}
-
-// Linux XP2 RVA 0x21d5f90
-int32 Resource_Consumption::GetImprovedExtractionRate() const {
-    return m_ImprovedExtractionRate;
 }
 
 // Linux XP2 RVA 0x226c6b0

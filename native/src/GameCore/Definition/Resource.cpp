@@ -150,11 +150,6 @@ void Resource::SetCollectionIndex(uint32 index) {
     m_CollectionIndex = index;
 }
 
-// Linux XP2 RVA 0x1fe7d70
-uint32 Resource::GetTypeHash() const {
-    return m_ResourceTypeHash;
-}
-
 // Linux XP2 RVA 0x20e33f0
 const char * Resource::GetTypeName() const {
     return m_ResourceType.c_str();
@@ -284,11 +279,6 @@ void Resource::SetResourceClassType(const char * resourceClassType) {
 // Linux XP2 RVA 0x1fe6ad0
 const char * Resource::GetResourceType() const {
     return m_ResourceType.c_str();
-}
-
-// Linux XP2 RVA 0x20dfa00
-uint32 Resource::GetResourceTypeHash() const {
-    return m_ResourceTypeHash;
 }
 
 // Linux XP2 RVA 0x22152a0
