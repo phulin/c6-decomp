@@ -133,16 +133,16 @@ void Religious::InitializeSignals() {
         Message::Slot(this, &Religious::OnReligionCreated));
     m_religiousBeliefAddedSignal = m_player->GetSignals().OnReligiousBeliefAdded.Subscribe(
         Message::Slot(this, &Religious::OnReligiousBeliefAdded));
-    if (m_player->IsMajor()) {
-        m_offTurnSignal = m_player->GetSignals().OnOffTurnProcessing.Subscribe(
-            Message::Slot(this, &Religious::DoOffTurn));
-    }
     m_receivedContractSignal = m_player->GetSignals().OnReceivedNewContract.Subscribe(
         Message::Slot(this, &Religious::ReceiveContract));
     m_getEfficiencySignal = m_player->GetSignals().NeedsUnitEfficiency.Subscribe(
         Message::Slot(this, &Religious::ClaimedHeroes));
     m_religionFoundedSignal = Context::Globals::GetGame()->GetSignals().OnReligionFounded.Subscribe(
         Message::Slot(this, &Religious::OnReligionFounded));
+    if (m_player->IsMajor()) {
+        m_offTurnSignal = m_player->GetSignals().OnOffTurnProcessing.Subscribe(
+            Message::Slot(this, &Religious::DoOffTurn));
+    }
     m_jobAnalyzer.Initialize(m_beliefAnalyzers.edit());
 }
 
@@ -634,6 +634,7 @@ void Religious::InitializePostLoad() {
 bool Religious::ReceiveContract(GameCore::AI::Control::Handle & contract) {
     if (!contract->Validate(*this)) return false;
     m_managedContracts.edit().push_back(contract);
+    contract->LogContract<Religious>(Context::Globals::GetLogging()->GetLogFile(0xcbf885ac), *this);
     return true;
 }
 
@@ -650,22 +651,20 @@ FAutoArchive & Religious::GetAutoArchive() {
 
 // Linux XP2 RVA 0x2b624c0
 void Religious::ChoosePantheon() {
-    m_mustFoundPantheon.edit() = true;
+    m_mustFoundPantheon = true;
 }
 
 // Linux XP2 RVA 0x2ca03e0
 void Religious::SetFavoredReligion(GameCore::ReligionTypes rel) {
-    m_favoredReligion.edit() = rel;
+    m_favoredReligion = rel;
 }
 
 // Linux XP2 RVA 0x2171ea0
 void Religious::InitializeBeliefAnalyzers() {
-    const auto count = Context::Globals::GetContext() && Context::Globals::GetDefinitions()
-        ? Definitions::GetBeliefDefinitions().GetCount() : 0u;
-    auto& beliefs = m_beliefAnalyzers.edit();
-    beliefs.resize(count);
-    for (unsigned i = 0; i < count; ++i)
-        beliefs[i].Initialize(static_cast<BeliefTypes>(i), m_player);
+    const unsigned int numBeliefs = Definitions::GetBeliefDefinitions().GetCount();
+    m_beliefAnalyzers.edit().resize(numBeliefs);
+    for (uint i = 0; i < numBeliefs; ++i)
+        m_beliefAnalyzers.edit()[i].Initialize(static_cast<BeliefTypes>(i), m_player);
 }
 
 } // namespace GameCore::AI
