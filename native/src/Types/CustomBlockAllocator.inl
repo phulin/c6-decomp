@@ -65,7 +65,8 @@ void CustomBlockAllocator<T, Bytes, Hook, Align>::AllocateNewBlock() {
     ++m_nCapacityInBlocks;
     block->pNextNode = m_pHead;
     m_pHead = block;
-    for (uint i = ElementsPerBlock(); i-- > 0;) {
+    constexpr auto count = (Bytes - sizeof(Node*)) / sizeof(T);
+    for (auto i = count; i-- > 0;) {
         T* slot = &m_pHead->at(i);
         slot->ALLOC_SetNext(m_pEmptyListHead);
         m_pEmptyListHead = slot;
