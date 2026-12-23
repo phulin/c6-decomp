@@ -36,9 +36,12 @@ Instance::Instance() = default;
 
 // Linux XP2 RVA 0x2916d70
 Instance::~Instance() {
-    for (auto* statement : m_kHistoricalStatements) delete statement;
-    for (auto* statement : m_kPendingStatements) delete statement;
-    for (auto* statement : m_kQueuedStatements) delete statement;
+    for (auto itr = m_kHistoricalStatements.begin(); itr != m_kHistoricalStatements.end(); ++itr)
+        delete *itr;
+    for (auto itr = m_kPendingStatements.begin(); itr != m_kPendingStatements.end(); ++itr)
+        delete *itr;
+    for (auto itr = m_kQueuedStatements.begin(); itr != m_kQueuedStatements.end(); ++itr)
+        delete *itr;
 }
 
 // Linux XP2 RVA 0x2917470
