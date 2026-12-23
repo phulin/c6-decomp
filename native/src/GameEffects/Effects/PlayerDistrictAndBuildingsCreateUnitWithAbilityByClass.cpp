@@ -51,7 +51,10 @@ bool PlayerDistrictAndBuildingsCreateUnitWithAbilityByClass::Initialize(const Ga
         args.GetDefinitionIndex("UnitPromotionClass", GameCore::Definitions::GetUnitPromotionClassDefinitions(), -1));
     m_UnitAbilityType = GameCore::UnitAbilityTypes(
         args.GetDefinitionIndex("UnitAbilityType", GameCore::Definitions::GetUnitAbilityDefinitions(), -1));
-    return int(m_DistrictType) != -1 && int(m_UnitPromotionClassTypes) != -1;
+    if (int(m_DistrictType) != -1) {
+        if (int(m_UnitPromotionClassTypes) != -1) return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2370930

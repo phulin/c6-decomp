@@ -1,6 +1,7 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/DiplomacyAgendaAmbiorixArmy.hpp"
 #include "FixedPointT.hpp"
+#include "FixedPointT.inl"
 #include "GameCore/Player/Stats.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/EffectParameters.hpp"
@@ -27,17 +28,19 @@ bool DiplomacyAgendaAmbiorixArmy::Remove(const GameEffects::PlayerReference &, i
 
 // Linux XP2 RVA 0x23600c0
 const char * DiplomacyAgendaAmbiorixArmy::GetEffectNameTextKey(GameCore::PlayerTypes other) const {
-    const int value = int(other) == -1 ? 0 : GetCurrentValue(other);
-    if (value < 0) return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_AMBIORIX_ARMY_NEGATIVE";
-    if (value > 0) return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_AMBIORIX_ARMY_POSITIVE";
-    return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_AMBIORIX_ARMY";
+    if (int(other) == -1) return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_AMBIORIX_ARMY";
+    const int curVal = GetCurrentValue(other);
+    if (curVal < 0) return "LOC_TOOLTIP_SAMPLE_DIPLOMACY_AMBIORIX_ARMY_NEGATIVE";
+    return curVal == 0 ? "LOC_TOOLTIP_SAMPLE_DIPLOMACY_AMBIORIX_ARMY"
+                       : "LOC_TOOLTIP_SAMPLE_DIPLOMACY_AMBIORIX_ARMY_POSITIVE";
 }
 
 // Linux XP2 RVA 0x235fe30
 bool DiplomacyAgendaAmbiorixArmy::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
     const ArgumentProcessor args(parameters);
     m_minUnitsNeeded = args.GetNumericValue("MinUnitsNeeded", 5).AsInt();
-    m_deltaUnits = std::max(1, args.GetNumericValue("DeltaUnits", 5).AsInt());
+    m_deltaUnits = args.GetNumericValue("DeltaUnits", 5).AsInt();
+    if (m_deltaUnits <= 0) m_deltaUnits = 1;
     m_maxSteps = args.GetNumericValue("MaxSteps", 4).AsInt();
     m_adjustPerStep = args.GetNumericValue("AdjustPerStep", 4).AsInt();
     return true;

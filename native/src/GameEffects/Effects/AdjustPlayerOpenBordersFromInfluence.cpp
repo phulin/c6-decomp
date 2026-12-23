@@ -22,9 +22,9 @@ void AdjustPlayerOpenBordersFromInfluence::GetTypeInfo(GameEffects::TypeInfo &) 
 
 // Linux XP2 RVA 0x234f600
 bool AdjustPlayerOpenBordersFromInfluence::Initialize(const GameEffects::EffectParameters & parameters) {
-    const auto* owner = parameters.Owner ? parameters.Owner->TryQueryInterface<IPlayerInterface>() : nullptr;
-    if (!owner) return false;
-    m_OwnerID = owner->GetPlayerId();
+    const auto* playerInterface = parameters.Owner->TryQueryInterface<IPlayerInterface>();
+    if (!playerInterface) return false;
+    m_OwnerID = playerInterface->GetPlayerId();
     return true;
 }
 
