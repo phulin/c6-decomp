@@ -1,9 +1,10 @@
-#include "FAutoVariableAccess.inl"
+#include "FAutoVariableCopy.inl"
 #include "FAutoVariableConstructor.inl"
 #include "FAutoVariableDestructor.inl"
 #include "Types/Vector.inl"
 #include "GameCore/Game/DiplomaticRelationship.inl"
 #include "GameCore/Game/DiplomaticRelations.hpp"
+#include "GameCore/Game/GrievanceLogItem.hpp"
 #include "Serialization/FieldStreams.inl"
 
 template<class T>

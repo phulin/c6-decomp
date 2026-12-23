@@ -1,3 +1,4 @@
+#include "FAutoVariableCopy.inl"
 #include "Database/IDatabaseConnection1.hpp"
 #include "Database/IDatabaseQuery1.hpp"
 #include "FixedPointT.inl"

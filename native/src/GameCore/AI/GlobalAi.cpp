@@ -1,6 +1,6 @@
 #include "GameCore/Message/Functions.inl"
 #include "FixedPointT.inl"
-#include "FAutoVariableAccess.inl"
+#include "FAutoVariableCopy.inl"
 #include "FAutoVariableDestructor.inl"
 #include "Types/VectorLifetime.inl"
 

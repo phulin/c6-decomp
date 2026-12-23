@@ -1,4 +1,4 @@
-#include "FAutoVariableAccess.inl"
+#include "FAutoVariableCopy.inl"
 #include "GameCore/AI/GovernorAnalysis.hpp"
 #include "GameCore/AI/GovernorPromotionAnalysis.hpp"
 #include "GameCore/AI/Governors.hpp"

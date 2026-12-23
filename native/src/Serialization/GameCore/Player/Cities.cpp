@@ -1,4 +1,4 @@
-#include "FAutoVariableAccess.inl"
+#include "FAutoVariableCopy.inl"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/BuildingReplace.hpp"
 #include "GameCore/Definitions/Functions.hpp"

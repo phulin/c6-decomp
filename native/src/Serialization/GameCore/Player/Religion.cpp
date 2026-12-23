@@ -1,4 +1,4 @@
-#include "FAutoVariableAccess.inl"
+#include "FAutoVariableCopy.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/UnitPromotionClass.hpp"
 #include "GameCore/Definitions/Functions.hpp"

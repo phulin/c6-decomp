@@ -1,3 +1,5 @@
+#include "Types/Vector.inl"
+#include "FAutoVariableCopy.inl"
 #include "GameCore/Player/Espionage.hpp"
 #include "Serialization/FieldStreams.inl"
 #include "GameCore/Player/CityWithSources.hpp"

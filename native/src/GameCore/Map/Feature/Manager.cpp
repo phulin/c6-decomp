@@ -1,6 +1,6 @@
 #include "FAutoVariableDestructor.inl"
 #include "GameCore/IndexList.inl"
-#include "FAutoVariableAccess.inl"
+#include "FAutoVariableCopy.inl"
 #include "FAutoArchiveClassContainer.inl"
 #include "Serialization/FieldStreams.inl"
 #include "GameCore/Map/Feature/Manager.hpp"

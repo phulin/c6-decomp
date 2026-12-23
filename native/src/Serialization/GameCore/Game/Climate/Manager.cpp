@@ -1,4 +1,5 @@
-#include "FAutoVariableAccess.inl"
+#include "FixedPointT.inl"
+#include "FAutoVariableCopy.inl"
 #include "GameCore/Game/Climate/Manager.hpp"
 #include "Serialization/FieldStreams.inl"
 

@@ -1,4 +1,4 @@
-#include "FAutoVariableAccess.inl"
+#include "FAutoVariableCopy.inl"
 #include "FixedPointT.inl"
 #include "GameCore/AI/CivicAnalysis.hpp"
 #include "GameCore/AI/CultureAi.hpp"
@@ -10,6 +10,7 @@
 #include "GameCore/Definition/Civic.hpp"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/Government.hpp"
+#include "GameCore/Player/Operations/Request.hpp"
 #include "GameCore/Definition/GovernmentSlot.hpp"
 #include "GameCore/Definition/Policy.hpp"
 #include "GameCore/Definition/PseudoYield.hpp"
