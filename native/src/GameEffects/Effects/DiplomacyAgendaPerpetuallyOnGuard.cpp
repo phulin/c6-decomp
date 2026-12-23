@@ -2,8 +2,11 @@
 #include "GameEffects/Effects/DiplomacyAgendaPerpetuallyOnGuard.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/City/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
+#include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
@@ -36,6 +39,30 @@ const char * DiplomacyAgendaPerpetuallyOnGuard::GetEffectNameTextKey(GameCore::P
 bool DiplomacyAgendaPerpetuallyOnGuard::DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters) {
     const ArgumentProcessor args(parameters);
     m_PenaltyPerOccupiedCity = args.GetNumericValue("PenaltyPerOccupiedCity", -2).AsFloat();
+    return true;
+}
+
+// Linux XP2 RVA 0x2364790
+bool DiplomacyAgendaPerpetuallyOnGuard::Apply(const GameEffects::PlayerReference & object, int modifierId) {
+    int diploAdjustment = 0;
+    if (object->IsMajor()) {
+        int iNumCurrentlyOccupied = 0;
+        for (const GameCore::City::Instance & kCity : object->GetCities()) {
+            if (!kCity.IsOccupied(true)) continue;
+
+            const GameCore::PlayerTypes eOccupiedFrom = kCity.GetOwnerBeforeOccupation();
+            GameCore::Player::Diplomacy & kMyDiplomacy = GetOwner()->EditDiplomacy();
+            if (kMyDiplomacy.IsAtWarWith(eOccupiedFrom)) continue;
+            if (kMyDiplomacy.HasDenounced(eOccupiedFrom)) continue;
+            if (!GameCore::Context::Globals::GetPlayer(eOccupiedFrom)
+                     .GetDiplomacy().HasDenounced(GetOwner()->GetID())) {
+                ++iNumCurrentlyOccupied;
+            }
+        }
+        diploAdjustment = iNumCurrentlyOccupied * m_PenaltyPerOccupiedCity;
+    }
+    SetModifierValue(diploAdjustment);
+    DiplomacySimpleEffect::Apply(object, modifierId);
     return true;
 }
 
