@@ -196,11 +196,12 @@ bool CityPlanner::EvaluateSettleLocation(
             if (!visibility.IsRevealed(cell->GetLocation())) return;
 
             const int distance = map->GetPlotDistance(cell->GetLocation(), plot->GetLocation());
-            const auto owner = cell->GetOwner();
-            if (owner != GameCore::PlayerTypes{-1} && owner != playerId) {
-                if (cell->IsCity())
-                    scratchpad.NearestEnemyCity = std::min(scratchpad.NearestEnemyCity, distance);
-                return;
+            if (cell->GetOwner() != GameCore::PlayerTypes{-1}) {
+                if (cell->GetOwner() != playerId) {
+                    if (cell->IsCity())
+                        scratchpad.NearestEnemyCity = std::min(distance, scratchpad.NearestEnemyCity);
+                    return;
+                }
             }
             if (!distance || distance > Context::Globals::GetParameters()->CITY_MIN_RANGE()) return;
 
@@ -227,7 +228,7 @@ bool CityPlanner::EvaluateSettleLocation(
                     resource, GameCore::ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true) &&
                 !Definition::Utility::IsResourceBonus(resource))
                 ++scratchpad.NewResourcesInInnerRing;
-            scratchpad.NumResourcesInnerRing[static_cast<unsigned long>(resource)] += count;
+            scratchpad.NumResourcesInnerRing[static_cast<unsigned long>(resource)] += cell->GetResourceCount();
         });
 
     scratchpad.IsValid = true;
