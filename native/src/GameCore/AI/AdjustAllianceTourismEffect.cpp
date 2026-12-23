@@ -2,6 +2,15 @@
 #include "GameCore/AI/AdjustAllianceTourismEffect.hpp"
 #include "FixedPointT.inl"
 #include "GameEffects/ArgumentProcessor.inl"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Stats.hpp"
+
+namespace GameCore {
+extern PseudoYieldTypes PSEUDOYIELD_TOURISM;
+}
 
 namespace GameCore::AI {
 
@@ -18,6 +27,25 @@ GameEffectAnalysis::AnalysisData* AdjustAllianceTourismEffect::InitializeData(
         data->m_Amount = amount;
     }
     return data;
+}
+
+// Linux XP2 RVA 0x20dc4d0
+bool AdjustAllianceTourismEffect::Analyze(
+    GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
+    const auto* data = static_cast<const AllianceTourismData*>(baseData);
+    if (!data) return false;
+    if (!analysis.Player) return true;
+    if (analysis.Opponent == PlayerTypes{-1}) return true;
+
+    const FixedPoint partnerTourism = Player::Manager::GetInstance()
+        .GetPlayer(analysis.Opponent).GetStats().GetTourism();
+    const auto income = ValueManager::NormalizePseudoYields(
+        partnerTourism * data->m_Amount, GameCore::PSEUDOYIELD_TOURISM,
+        analysis.Player, PlayerTypes{-1});
+    const auto bonusValue = ValueManager::DiscountTimedIncomeStream(
+        income, FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
+    analysis.ExpectedBonusValue += bonusValue.AsInt();
+    return true;
 }
 
 } // namespace GameCore::AI
