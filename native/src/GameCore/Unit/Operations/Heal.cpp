@@ -112,18 +112,16 @@ bool Heal::CannotHealThisTerritory(const Unit::Instance * pkUnit) const {
     const auto & player = Context::Globals::GetPlayer(pkUnit->GetOwner());
     auto & movement = Rules::Movement::Get();
     const auto territory = movement.GetDiplomaticTerritory(pkUnit->GetOwner(), pkUnit->GetPlot());
-    bool cannotHeal = false;
-    switch (territory) {
-    case TerritoryTypes::ENEMY_TERRITORY:
-        cannotHeal = player.GetUnits().IsNoForeignHeal();
-        break;
-    case TerritoryTypes::NEUTRAL_TERRITORY:
-        cannotHeal = player.GetUnits().IsNoNeutralHeal();
-        break;
-    default:
-        break;
+    if (territory == TerritoryTypes::ENEMY_TERRITORY) {
+        if (player.GetUnits().IsNoForeignHeal()) {
+            return true;
+        }
+    } else if (territory == TerritoryTypes::NEUTRAL_TERRITORY) {
+        if (player.GetUnits().IsNoNeutralHeal()) {
+            return true;
+        }
     }
-    return cannotHeal;
+    return false;
 }
 
 } // namespace GameCore::Unit::Operations
