@@ -57,27 +57,26 @@ void PlotAdjacentFriendlyUnitTypeMatches::GetTypeInfo(GameEffects::TypeInfo& inf
 
 // Linux XP2 RVA 0x238aec0
 bool PlotAdjacentFriendlyUnitTypeMatches::OnInitialize(const RequirementParameters& parameters) {
-    ArgumentProcessor arguments(parameters);
+    ArgumentProcessor args(parameters);
     m_eUnitType = GameCore::UnitTypes(
-        arguments.GetDefinitionIndex("UnitType", GameCore::Definitions::GetUnitDefinitions(), UINT32_MAX));
-    m_bIncludeCenter = arguments.GetBooleanValue("IncludeCenter", false);
+        args.GetDefinitionIndex("UnitType", GameCore::Definitions::GetUnitDefinitions(), UINT32_MAX));
+    m_bIncludeCenter = args.GetBooleanValue("IncludeCenter", false);
 
-    bool initialized = false;
-    const auto* plot = GetSubject()->QueryInterface<IPlotInterface>();
-    if (plot) {
-        if (m_eUnitType != GameCore::UnitTypes::NO_UNIT) {
-            initialized = true;
-            if (!plot->IsFixedLocation()) {
-                m_OnUnitMovedEventHandle = parameters.GameEffects.GetSignals().OnUnitMoved.Subscribe(
-                    // Linux XP2 RVA 0x2405940
-                    [this](GameCore::Unit::Instance* pUnit, const GameCore::PlotCoord& from,
-                           const GameCore::PlotCoord& to) {
-                        OnUnitMoved(pUnit, from, to);
-                    });
-            }
+    auto* subjectPlotIFace = GetSubject()->QueryInterface<IPlotInterface>();
+    if (m_eUnitType != GameCore::UnitTypes::NO_UNIT && subjectPlotIFace) {
+        if (!subjectPlotIFace->IsFixedLocation()) {
+            auto listener =
+                // Linux XP2 RVA 0x2405940
+                [this](GameCore::Unit::Instance* pUnit, const GameCore::PlotCoord& from,
+                       const GameCore::PlotCoord& to) {
+                    OnUnitMoved(pUnit, from, to);
+                };
+            auto& e = parameters.GameEffects.GetSignals().OnUnitMoved;
+            m_OnUnitMovedEventHandle = e.Subscribe(listener);
         }
+        return true;
     }
-    return initialized;
+    return false;
 }
 
 // Linux XP2 RVA 0x238b0b0
