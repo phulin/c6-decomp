@@ -557,7 +557,7 @@ bool BehaviorTree::Update(Control::ControlPriority priority) {
                 m_actionStates.edit()[0] = ACTION_STATE::BT_ERROR;
         }
 
-        const ACTION_STATE topActionState = m_actionStates.get()[0];
+        ACTION_STATE topActionState = m_actionStates.get()[0];
         if (topActionState != ACTION_STATE::BT_READY && topActionState != ACTION_STATE::BT_ERROR &&
             topActionState != ACTION_STATE::BT_DEFERRED) {
             DoGameCoreActions(priority);
@@ -571,7 +571,7 @@ bool BehaviorTree::Update(Control::ControlPriority priority) {
 // Linux XP2 RVA 0x26b6890
 ACTION_STATE BehaviorTree::UpdateNode(unsigned int index, const GameCore::Player::Instance& owner,
                                       NodeDefinition& definition, DecisionState& decision) {
-    const unsigned int parentIndex = m_decisionStates.get()[index].Parent;
+    unsigned int parentIndex = m_decisionStates.get()[index].Parent;
     bool runFromDeferred = false;
     if (parentIndex != index) {
         runFromDeferred = true;
@@ -586,7 +586,7 @@ ACTION_STATE BehaviorTree::UpdateNode(unsigned int index, const GameCore::Player
         if (!s_DecisionUpdateFunctions[definition.NodeType]) return ACTION_STATE::BT_ERROR;
         auto update = s_DecisionUpdateFunctions[definition.NodeType];
         NodeData& data = definition.Data;
-        const ACTION_STATE selectorState = m_actionStates.get()[index];
+        ACTION_STATE selectorState = m_actionStates.get()[index];
         result = update(data, selectorState, runFromDeferred, owner, *this);
         break;
     }
@@ -682,7 +682,7 @@ GameCore::IdList BehaviorTree::ReleaseUnits(Control::ControlPriority priority, i
                 m_treeManager->GetOwner()->GetAiControlManager().GetMyUnits(m_controlId.get(), ownedUnits);
                 const GameCore::Player::Units& playerUnits = m_treeManager->GetOwner()->GetUnits();
                 for (unsigned int& unitId : ownedUnits) {
-                    GameCore::Unit::Instance* unit = playerUnits.Find(unitId);
+                    GameCore::Unit::Instance *const & unit = playerUnits.Find(unitId);
                     if (!unit || unit->IsDelayedDeath()) continue;
                     if (unit->GetFormation()->GetUnitCount() == 1) releasedUnits.push_back(unitId);
                 }
@@ -696,12 +696,12 @@ GameCore::IdList BehaviorTree::ReleaseUnits(Control::ControlPriority priority, i
 unsigned int BehaviorTree::ParentUpdate(unsigned int index) {
     unsigned int parent = m_decisionStates.get()[index].Parent;
     while (parent < index) {
-        const NODE_TYPE nodeType = m_definitions.get()[parent].NodeType;
+        NODE_TYPE nodeType = m_definitions.get()[parent].NodeType;
         const NODE_SHAPE nodeShape = m_definitions.get()[parent].NodeShape;
         if (nodeShape != NODE_SHAPE::NS_PARENT && nodeShape != NODE_SHAPE::NS_DECORATOR)
             break;
+        if (!s_SelectorParentFunctions[nodeType]) break;
         auto update = s_SelectorParentFunctions[nodeType];
-        if (!update) break;
 
         ACTION_STATE& currentState = m_actionStates.edit()[parent];
         const ACTION_STATE childState = m_actionStates.edit()[index];
@@ -710,7 +710,7 @@ unsigned int BehaviorTree::ParentUpdate(unsigned int index) {
         const unsigned int nextIndex = update(currentState, childState, index, data, decision);
         if (!nextIndex) break;
         if (nextIndex > ParentUpdate(m_decisionStates.get()[index].Parent)) return nextIndex;
-        index = parent;
+        index = m_decisionStates.get()[index].Parent;
         parent = m_decisionStates.get()[index].Parent;
     }
     return 0;
