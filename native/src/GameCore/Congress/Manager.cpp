@@ -276,12 +276,6 @@ template bool Manager::SubmitResolutionDecisionFromUi<FeatureTypes>(PlayerTypes,
 // Linux XP2 RVA 0x2050a90
 template bool Manager::SubmitResolutionDecisionFromUi<UnitOperationTypes>(PlayerTypes, ResolutionTypes, const UnitOperationTypes&, int);
 
-// Linux XP2 RVA 0x2c4d580
-template void Manager::GetPossibleResolutionTargets<String::Basic>(PlayerTypes, ResolutionTypes, TargetVector<String::Basic>&) const;
-
-// Linux XP2 RVA 0x2c4d630
-template void Manager::GetPossibleResolutionTargetsForUI<String::Basic>(PlayerTypes, ResolutionTypes, TargetVector<String::Basic>&) const;
-
 // Linux XP2 RVA 0x2c49cc0
 const Manager& Manager::Get() {
     return *static_cast<const Manager*>(Game::GetInstance().GetComponentByIndex(ms_uiComponentIndex));
@@ -742,6 +736,30 @@ Policy* Manager::EditPolicy(const Policy& PolicyToEdit) {
     if (pDiscussion < first || pDiscussion >= last) return nullptr;
     const std::ptrdiff_t index = pDiscussion - first;
     return &m_Discussions.edit()[static_cast<size_t>(index)];
+}
+
+// Linux XP2 RVA 0x2c4d580
+template<>
+void Manager::GetPossibleResolutionTargets<String::Basic>(
+    PlayerTypes player, ResolutionTypes type, TargetVector<String::Basic>& output) const {
+    const auto id = Types::GetIndex(type);
+    const auto& entries = m_Resolutions.get();
+    const auto it = std::find_if(entries.begin(), entries.end(),
+        // Linux XP2 RVA 0x2c4e860
+        [id](const Resolution& entry) { return entry.GetResolutionType() == id; });
+    if (it != entries.end() && it) it->GetResolutionTargets(player, output);
+}
+
+// Linux XP2 RVA 0x2c4d630
+template<>
+void Manager::GetPossibleResolutionTargetsForUI<String::Basic>(
+    PlayerTypes player, ResolutionTypes type, TargetVector<String::Basic>& output) const {
+    const auto id = Types::GetIndex(type);
+    const auto& entries = m_Resolutions.get();
+    const auto it = std::find_if(entries.begin(), entries.end(),
+        // Linux XP2 RVA 0x2c4e880
+        [id](const Resolution& entry) { return entry.GetResolutionType() == id; });
+    if (it != entries.end() && it) it->GetResolutionTargetsForUI(player, output);
 }
 
 // Linux XP2 RVA 0x2c4d6e0
