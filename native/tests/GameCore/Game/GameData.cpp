@@ -2,7 +2,7 @@
 #include "GameCore/Game/Capabilities/InstanceComparator.hpp"
 #include "GameCore/Game/ArchaeologicalRecord.hpp"
 #include "GameCore/Game/Capabilities/PlayerAllowances.hpp"
-#include "GameCore/Game/Gossip/TurnVisibility.hpp"
+#include "GameCore/Game/Gossip/TurnVisibility.inl"
 
 #include <cassert>
 
