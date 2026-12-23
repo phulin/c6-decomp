@@ -265,7 +265,9 @@ bool VictorySupportFunctions::IsInEra(const GameCore::Player::Instance & player,
                                       .At(static_cast<uint32>(player.GetEra()))->GetChronologyIndex();
     if (currentChronology >= era->GetChronologyIndex()) return true;
     return false;
-}// Linux XP2 RVA 0x21dac90
+}
+
+// Linux XP2 RVA 0x21dac90
 bool VictorySupportFunctions::HasGreatWorks(const GameCore::Player::Instance & player, int threshold, const char *) {
     int numGreatWorks = 0;
     for (const auto & greatWork : GameCore::Game::Culture::Get().GetGreatWorks()) {
