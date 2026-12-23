@@ -5,7 +5,16 @@
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/UnitOperation.inl"
 #include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Unit/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
+
+namespace GameCore {
+extern PseudoYieldTypes PSEUDOYIELD_UNIT_SPY;
+}
 
 namespace GameCore::AI {
 
@@ -24,6 +33,26 @@ GameEffectAnalysis::AnalysisData* AdjustUnitSpyOperationTimeEffect::InitializeDa
     data->m_Amount = amount;
     data->opType = UnitOperationTypes(operation);
     return data;
+}
+
+// Linux XP2 RVA 0x20db180
+bool AdjustUnitSpyOperationTimeEffect::Analyze(
+    GameModifierAnalysis& analysis, const GameEffectAnalysis::AnalysisData* baseData,
+    AiMapChanges&) const {
+    const auto* data = static_cast<const OperationData*>(baseData);
+    if (!data) return false;
+
+    if (analysis.Unit && data->opType != GameCore::UnitOperationTypes{-1}) {
+        const bool isOperation = analysis.Unit->GetEspionage().GetOperation() == data->opType;
+        const FixedPoint expectedValue = ValueManager::NormalizePseudoYields(
+            FixedPoint{float(data->m_Amount) * (isOperation ? 1.0f : 0.5f) * 0.01f},
+            GameCore::PSEUDOYIELD_UNIT_SPY,
+            &GameCore::Player::Manager::GetInstance().GetPlayer(analysis.Unit->GetOwner()),
+            GameCore::PlayerTypes{-1});
+        analysis.ExpectedBonusValue += ValueManager::DiscountFixedAmount(
+            expectedValue, FixedPoint{analysis.DiscountRate}, analysis.StartTurn).AsInt();
+    }
+    return true;
 }
 
 } // namespace GameCore::AI
