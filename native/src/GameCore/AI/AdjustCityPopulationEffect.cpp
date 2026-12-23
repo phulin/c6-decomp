@@ -1,7 +1,16 @@
 #include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustCityPopulationEffect.hpp"
 #include "FixedPointT.inl"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Rules/Economic/Functions.hpp"
+#include "GameCore/Rules/Economic/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
+
+namespace GameCore {
+extern YieldTypes YIELD_FOOD;
+}
 
 namespace GameCore::AI {
 
@@ -15,6 +24,24 @@ GameEffectAnalysis::AnalysisData* AdjustCityPopulationEffect::InitializeData(con
         1549, 0x33, 0) CityPopData;
     data->m_amount = amount;
     return data;
+}
+
+// Linux XP2 RVA 0x20c1950
+bool AdjustCityPopulationEffect::Analyze(
+    GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
+    const auto* data = static_cast<const CityPopData*>(baseData);
+    if (!data) return false;
+    if (!analysis.City) return true;
+
+    int foodNeeded = 0;
+    for (int extraPop = 0; extraPop < data->m_amount; ++extraPop) {
+        foodNeeded += Rules::Economic::Get().GetGrowthThreshold(analysis.City->GetPopulation() + extraPop);
+    }
+    const auto value = ValueManager::DiscountFixedAmount(
+        ValueManager::NormalizeYields(FixedPoint{foodNeeded}, GameCore::YIELD_FOOD, nullptr),
+        FixedPoint{analysis.DiscountRate}, analysis.StartTurn);
+    analysis.ExpectedBonusValue += value.AsInt();
+    return true;
 }
 
 } // namespace GameCore::AI
