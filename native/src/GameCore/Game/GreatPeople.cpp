@@ -1,7 +1,6 @@
 #include <climits>
 #include <EASTL/algorithm.h>
 #include "GameCore/Interfaces/ILoggingManager1.hpp"
-#include "String/BasicT.inl"
 #include "String/Basic.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
@@ -27,7 +26,7 @@
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Project.hpp"
 #include "GameCore/Definition/StartEra.hpp"
-#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Context/Logging.inl"
 #include "GameCore/Context/Instance.hpp"
 #include "GameCore/Definition/GreatPersonClass.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"

@@ -26,11 +26,6 @@ GameCore::Player::Manager & GameCore::Context::Globals::GetPlayerManager() {
 
 namespace GameCore::Context {
 
-// Linux XP2 RVA 0x1fe31d0
-GameCore::Interfaces::ILoggingManager1 * Globals::GetLogging() {
-    return ms_pkLoggingManager;
-}
-
 // Linux XP2 RVA 0x290b8c0
 GameCore::Interfaces::ILogFile1 * Globals::GetLogFile() {
     auto* loggingManager = ms_pkLoggingManager;

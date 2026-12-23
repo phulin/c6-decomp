@@ -38,7 +38,7 @@
 #include "AutoVariableString.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Religion.hpp"
-#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Context/Logging.inl"
 #include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Game/History/Manager.hpp"
 #include "GameCore/Game/IInstance.hpp"
@@ -80,7 +80,7 @@
 #include "FAutoVariableDestructor.inl"
 #include "FAutoArchiveClassContainer.inl"
 #include "Types/Vector.inl"
-#include "String/BasicT.inl"
+#include "String/Basic.hpp"
 
 namespace GameCore { extern YieldTypes YIELD_SCIENCE; }
 
