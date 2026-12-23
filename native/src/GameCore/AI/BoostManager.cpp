@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "Types/VectorLifetime.inl"
 #include "GameCore/AI/BoostManager.hpp"
 #include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"
