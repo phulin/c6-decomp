@@ -912,9 +912,6 @@ int Eras::GetPlayerEraScorePerUnitPromotionEarned(GameCore::PlayerTypes ePlayer)
 
 } // namespace GameCore::Game
 
-// Linux XP2 RVA 0x21d5c00
-int GameCore::Game::Eras::GetThresholdShiftFromGovernment(GameCore::GovernmentTypes) { return 0; }
-
 namespace GameCore::Game {
 
 // Linux XP2 RVA 0x2996140
@@ -1084,8 +1081,10 @@ void Eras::DoTurn() {
      if (iPlayer < 0 || iPlayer >= static_cast<int>(m_vCurrentThresholds.get().size())) return;
      if (m_vCurrentThresholds.get()[iPlayer].vThresholdShifts.size() != 11) return;
 
-     int iNonCapitalCitiesCount = 0;
-     if (kPlayer.GetCities().GetCount() > 0)
+     int iNonCapitalCitiesCount;
+     if (static_cast<int>(kPlayer.GetCities().GetCount()) <= 0)
+         iNonCapitalCitiesCount = 0;
+     else
          iNonCapitalCitiesCount = kPlayer.GetCities().GetCount() - 1;
      m_vCurrentThresholds.edit()[iPlayer].vThresholdShifts[0] = iNonCapitalCitiesCount *
          Context::Globals::GetParameters()->THRESHOLD_SHIFT_PER_CITY();
@@ -1149,9 +1148,9 @@ void Eras::DoTurn() {
          const GameCore::Definition::Era_XP2* const pkCurrentEraXP2Info =
              Definitions::GetEra_XP2Definitions().Find(pkCurrentEraInfo->GetEraTypeHash());
          if (pkCurrentEraXP2Info) {
-             const auto kEraScoreThresholdShift = pkCurrentEraXP2Info->GetEraScoreThresholdShift();
-             if (kEraScoreThresholdShift.IsValid())
-                 m_vCurrentThresholds.edit()[iPlayer].vThresholdShifts[10] = kEraScoreThresholdShift.Get();
+             if (pkCurrentEraXP2Info->GetEraScoreThresholdShift().IsValid())
+                 m_vCurrentThresholds.edit()[iPlayer].vThresholdShifts[10] +=
+                     pkCurrentEraXP2Info->GetEraScoreThresholdShift().Get();
          }
      }
      Reporting::Event::Send(Reporting::Event::Type(0x788b7534u), iPlayer);
