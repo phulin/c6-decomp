@@ -49,10 +49,17 @@ bool DiplomacyAgendaTrieuDefender::DiplomacySimpleEffect_Initialize(const GameEf
 bool DiplomacyAgendaTrieuDefender::Apply(const GameEffects::PlayerReference & object, int modifierId) {
     const auto other = object->GetID();
     const bool war = GetOwner()->GetDiplomacy().IsAtWarWith(other);
-    SetMaxValue(war ? int(0u - m_maxPenalty) : m_maxBonus);
-    SetInitialValue(war ? -1 : 1);
-    SetIncrementValue(war ? -1 : 1);
-    SetIncrementTurns(war ? m_incrementWar : m_incrementPeace);
+    if (war) {
+        SetMaxValue(-m_maxPenalty);
+        SetInitialValue(-1);
+        SetIncrementValue(-1);
+        SetIncrementTurns(m_incrementWar);
+    } else {
+        SetMaxValue(m_maxBonus);
+        SetInitialValue(1);
+        SetIncrementValue(1);
+        SetIncrementTurns(m_incrementPeace);
+    }
     DiplomacySimpleEffect::Apply(object, modifierId);
     return true;
 }

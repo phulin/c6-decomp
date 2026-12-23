@@ -37,8 +37,11 @@ bool DiplomacyAgendaTurtler::DiplomacySimpleEffect_Initialize(const GameEffects:
 bool DiplomacyAgendaTurtler::Apply(const GameEffects::PlayerReference & object, int modifierId) {
     int value = 0;
     if (object->IsMajor() && GetOwner()->GetCities().GetCount()) {
-        value = object->GetCities().GetNumOriginalCapitalsCaptured() > 0
-            ? m_BottomRankingDiploMod : m_TopRankingDiploMod;
+        if (object->GetCities().GetNumOriginalCapitalsCaptured() > 0) {
+            value = m_BottomRankingDiploMod;
+        } else {
+            value = m_TopRankingDiploMod;
+        }
     }
     SetModifierValue(value);
     DiplomacySimpleEffect::Apply(object, modifierId);
