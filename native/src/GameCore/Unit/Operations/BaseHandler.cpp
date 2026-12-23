@@ -14,7 +14,7 @@
 #include "GameCore/Unit/Operations/SkipTurn.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameCore/Utilities/Queue.hpp"
-#include "GameCore/Unit/Operations/BaseHandler.hpp"
+#include "GameCore/Unit/Operations/BaseHandler.inl"
 #include "Data/TypedVariantMap.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/SharedParameters/Instance.hpp"
@@ -59,11 +59,6 @@ static bool IsReadyToSelect(Unit::Instance * pkUnit) {
 
 // Linux XP2 RVA 0x2d95600
 BaseHandler::BaseHandler() noexcept = default;
-
-// Linux XP2 RVA 0x2d95610
-UnitOperationTypes BaseHandler::GetType() const {
-    return m_eOperationType;
-}
 
 // Linux XP2 RVA 0x2d95620
 // Linux XP2 RVA 0x2d96880

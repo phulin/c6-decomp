@@ -5,7 +5,7 @@
 #include "GameCore/SharedParameters/SingleUnit.hpp"
 #include "GameCore/Unit/CManager.hpp"
 #include "GameCore/Unit/Instance.hpp"
-#include "GameCore/Unit/Operations/BaseHandler.hpp"
+#include "GameCore/Unit/Operations/BaseHandler.inl"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Operations/Node.hpp"
 #include "GameCore/Unit/Operations/ProcessingData.hpp"
@@ -56,7 +56,8 @@ void WaitFor::Insert(Unit::Instance * pkUnit, Unit::Instance * pkWaitForUnit) {
         pHandler->EditParameters(kOperationNode.pkParameters.get())->SetAsUnitID(pkWaitForUnit->GetComponentID());
         kOperationNode.iFlags = 0;
         Manager::Edit().GetPushNodeDefaults(kOperationNode, pkUnit);
-        Manager::Edit().GetQueue(pkUnit).PushFront(kOperationNode);
+        auto & kQueue = Manager::Edit().GetQueue(pkUnit);
+        kQueue.PushFront(kOperationNode);
         Reporting::Event::Send(Reporting::Event::Type(0x15c35863u), pkUnit->GetComponentID(), static_cast<int>(kOperationNode.eOperation));
     }
 }
