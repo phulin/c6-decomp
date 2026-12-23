@@ -56,4 +56,10 @@ GameCore::AI::TargetList & TargetList::operator=(GameCore::AI::TargetList && rhs
     return *this;
 }
 
+// Linux XP2 RVA 0x21ad8c0
+GameCore::AI::TargetList & TargetList::operator=(const GameCore::AI::TargetList & rhs) {
+    m_targets.operator=(rhs.m_targets);
+    return *this;
+}
+
 } // namespace GameCore::AI
