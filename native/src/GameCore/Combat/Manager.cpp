@@ -2097,28 +2097,69 @@ void Manager::ResolveAirUnitVsUnitCombat(const Results& kResults, uint uiParentE
                     << Unit::CManager::GetTypeName(pkAttacker)
                     << kResults.GetDamageFrom(MEMBER_DEFENDER);
             } else {
-                const bool bBombard = kResults.GetType() == CombatTypes::COMBAT_BOMBARD &&
-                    pkAttacker->GetBombardCombat() > 0;
-                const char* szAttackerKey = kResults.GetAttackIsRanged()
-                    ? "LOC_COMBAT_YOUR_UNIT_STRAFED_ENEMY"
-                    : bBombard ? "LOC_COMBAT_YOUR_UNIT_BOMBARDED_ENEMY"
-                               : "LOC_COMBAT_YOUR_UNIT_STRAFED_ENEMY";
-                const char* szDefenderKey = kResults.GetAttackIsRanged()
-                    ? "LOC_COMBAT_YOUR_UNIT_WAS_STRAFED_BY_ENEMY"
-                    : bBombard ? "LOC_COMBAT_YOUR_UNIT_WAS_BOMBARDED_BY_ENEMY"
-                               : "LOC_COMBAT_YOUR_UNIT_WAS_STRAFED_BY_ENEMY";
-                {
-                    const Localization::String szLookup = Localization::Lookup(szAttackerKey);
-                    szStringAttacker = szLookup;
+                if (kResults.GetAttackIsRanged()) {
+                    {
+                        const Localization::String szLookup = Localization::Lookup(
+                            "LOC_COMBAT_YOUR_UNIT_STRAFED_ENEMY");
+                        szStringAttacker = szLookup;
+                    }
+                    szStringAttacker << Unit::CManager::GetTypeName(pkAttacker)
+                        << Unit::CManager::GetTypeName(pkDefender) << iDamageToDefender;
+                    {
+                        const Localization::String szLookup = Localization::Lookup(
+                            "LOC_COMBAT_YOUR_UNIT_WAS_STRAFED_BY_ENEMY");
+                        szStringDefender = szLookup;
+                    }
+                    szStringDefender << Unit::CManager::GetTypeName(pkDefender)
+                        << Unit::CManager::GetTypeName(pkAttacker) << iDamageToDefender;
+                } else if (kResults.GetAttackIsBombard()) {
+                    if (pkAttacker->GetBombardCombat() > 0) {
+                        {
+                            const Localization::String szLookup = Localization::Lookup(
+                                "LOC_COMBAT_YOUR_UNIT_BOMBARDED_ENEMY");
+                            szStringAttacker = szLookup;
+                        }
+                        szStringAttacker << Unit::CManager::GetTypeName(pkAttacker)
+                            << Unit::CManager::GetTypeName(pkDefender) << iDamageToDefender;
+                        {
+                            const Localization::String szLookup = Localization::Lookup(
+                                "LOC_COMBAT_YOUR_UNIT_WAS_BOMBARDED_BY_ENEMY");
+                            szStringDefender = szLookup;
+                        }
+                        szStringDefender << Unit::CManager::GetTypeName(pkDefender)
+                            << Unit::CManager::GetTypeName(pkAttacker) << iDamageToDefender;
+                    } else {
+                        {
+                            const Localization::String szLookup = Localization::Lookup(
+                                "LOC_COMBAT_YOUR_UNIT_STRAFED_ENEMY");
+                            szStringAttacker = szLookup;
+                        }
+                        szStringAttacker << Unit::CManager::GetTypeName(pkAttacker)
+                            << Unit::CManager::GetTypeName(pkDefender) << iDamageToDefender;
+                        {
+                            const Localization::String szLookup = Localization::Lookup(
+                                "LOC_COMBAT_YOUR_UNIT_WAS_STRAFED_BY_ENEMY");
+                            szStringDefender = szLookup;
+                        }
+                        szStringDefender << Unit::CManager::GetTypeName(pkDefender)
+                            << Unit::CManager::GetTypeName(pkAttacker) << iDamageToDefender;
+                    }
+                } else {
+                    {
+                        const Localization::String szLookup = Localization::Lookup(
+                            "LOC_COMBAT_YOUR_UNIT_STRAFED_ENEMY");
+                        szStringAttacker = szLookup;
+                    }
+                    szStringAttacker << Unit::CManager::GetTypeName(pkAttacker)
+                        << Unit::CManager::GetTypeName(pkDefender) << iDamageToDefender;
+                    {
+                        const Localization::String szLookup = Localization::Lookup(
+                            "LOC_COMBAT_YOUR_UNIT_WAS_STRAFED_BY_ENEMY");
+                        szStringDefender = szLookup;
+                    }
+                    szStringDefender << Unit::CManager::GetTypeName(pkDefender)
+                        << Unit::CManager::GetTypeName(pkAttacker) << iDamageToDefender;
                 }
-                szStringAttacker << Unit::CManager::GetTypeName(pkAttacker)
-                    << Unit::CManager::GetTypeName(pkDefender) << iDamageToDefender;
-                {
-                    const Localization::String szLookup = Localization::Lookup(szDefenderKey);
-                    szStringDefender = szLookup;
-                }
-                szStringDefender << Unit::CManager::GetTypeName(pkDefender)
-                    << Unit::CManager::GetTypeName(pkAttacker) << iDamageToDefender;
             }
             Reporting::Status::Send(uiParentEventID, pkAttacker->GetOwner(), szStringAttacker);
             Reporting::Status::Send(uiParentEventID, pkDefender->GetOwner(), szStringDefender);
@@ -2587,7 +2628,7 @@ void Manager::ResolveAirUnitVsDistrictCombat(const Results& kResults, uint uiPar
             ResolveNonFatalAttackerInterception(pkAttacker, pkInterceptor, kResults, uiParentEventID);
     }
     if (pkAntiAir && !bAttackerKilledByInterceptor) {
-        if (bAttackerKilledByAA && !bAttackerKilledByInterceptor)
+        if (bAttackerKilledByAA)
             ResolveAttackerKilledByAntiAir(pkAttacker, pkAntiAir, kResults, uiParentEventID);
         else
             ResolveNonFatalAttackerAntiAir(pkAttacker, pkAntiAir, kResults, uiParentEventID);
