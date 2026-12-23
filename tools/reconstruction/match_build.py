@@ -100,7 +100,8 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
              "  command = $compiler $flags -MD -MF $out.d -MT $out -c $in -o $out",
              "  depfile = $out.d", "  deps = gcc", "  description = Codegen $flags $in"]
     objects = {}
-    for source in sorted(set(sources)):
+    sources = sorted(set(sources))
+    for source in sources:
         inputs = (str(source.resolve()), str(eastl.resolve()), inline_get, str(tree.resolve()))
         if inline_assign:
             inputs += ("assign",)
@@ -533,6 +534,9 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
                 and dispatcher not in includes and source.name != "IHistoricMomentDispatcher.cpp"
                 and "Listen(" in source.read_text()):
             context = ["-include", dispatcher]
+        if context and len(sources) <= 20:
+            print(f"Automatic includes for {source.relative_to(ROOT) if source.is_relative_to(ROOT) else source}"
+                  f" {shlex.join(context)}", file=sys.stderr)
         for profile in profiles:
             directory = profile + "-common-text" if common_text else profile
             obj = Path("match") / directory / (key + ".o")
