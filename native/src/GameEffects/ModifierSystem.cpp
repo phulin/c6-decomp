@@ -1,6 +1,8 @@
 #include "MSVC2012.inl"
 #include "GameEffects/Memory/Allocator.inl"
 #include "GameEffects/ModifierSystem.hpp"
+#include "uint.hpp"
+#include "uint64.hpp"
 #include "FAutoArchive.hpp"
 #include "FAutoArchiveHeader.hpp"
 #include "FAutoVariableBase.hpp"
@@ -119,15 +121,14 @@ bool GameEffects::ModifierSystem::GetDynamicModifierDetails(
     GameEffects::ModifierTypeId modifierTypeId,
     GameEffects::CollectionTypeId& collectionTypeId,
     GameEffects::EffectTypeId& effectTypeId) const {
-    bool result = false;
     const auto& factory = m_ModifierLibrary.GetModifierFactoryByType(modifierTypeId);
     if (factory) {
         collectionTypeId = factory->GetCollectionTypeId();
         effectTypeId = factory->GetEffectTypeId();
         if (collectionTypeId == 0) collectionTypeId = m_CollectionOwnerTypeId;
-        result = true;
+        return true;
     }
-    return result;
+    return false;
 }
 
 // Linux XP2 RVA 0x232f2d0
@@ -160,13 +161,14 @@ GameEffects::AttachModifierResult GameEffects::ModifierSystem::AttachModifier(
 
     auto modifier = factory->Create(owner, definition);
     if (!modifier) {
-        const GameEffects::ValidateDefinitionResult valid = factory->ValidateDefinition(definition);
+        GameEffects::ValidateDefinitionResult valid = factory->ValidateDefinition(definition);
         if (valid == GameEffects::ValidateDefinitionResult::InvalidArguments) {
             GameEffects::Logging::FailedToAttachModifier(definition, owner->ToString(), "Invalid Arguments");
-            return GameEffects::AttachModifierResult(GameEffects::AttachModifierResultCode::InvalidArguments);
+        } else {
+            GameEffects::Logging::FailedToAttachModifier(definition, owner->ToString(), "Invalid Definition");
+            return GameEffects::AttachModifierResult(GameEffects::AttachModifierResultCode::UnknownError);
         }
-        GameEffects::Logging::FailedToAttachModifier(definition, owner->ToString(), "Invalid Definition");
-        return GameEffects::AttachModifierResult(GameEffects::AttachModifierResultCode::UnknownError);
+        return GameEffects::AttachModifierResult(GameEffects::AttachModifierResultCode::InvalidArguments);
     }
 
     modifier->SetInstanceId(m_nextModifierId++);
@@ -196,12 +198,13 @@ GameEffects::AttachModifierResult GameEffects::ModifierSystem::AttachModifier(
     GameEffects::ArgumentList extraArguments, bool bActivate) {
     if (!definition)
         return GameEffects::AttachModifierResult(GameEffects::AttachModifierResultCode::UnknownError);
-    if (extraArguments.end() == extraArguments.begin())
-        return AttachModifier(owner, definition, bActivate);
-    GameEffects::Memory::Allocator<GameEffects::IModifierDefinition> alloc;
-    std::shared_ptr<GameEffects::SimpleModifierDefinition> extended =
-        std::allocate_shared<GameEffects::SimpleModifierDefinition>(alloc, *definition, extraArguments);
-    return AttachModifier(owner, extended, bActivate);
+    if (extraArguments.end() != extraArguments.begin()) {
+        GameEffects::Memory::Allocator<GameEffects::IModifierDefinition> alloc;
+        std::shared_ptr<GameEffects::SimpleModifierDefinition> extended =
+            std::allocate_shared<GameEffects::SimpleModifierDefinition>(alloc, *definition, extraArguments);
+        return AttachModifier(owner, extended, bActivate);
+    }
+    return AttachModifier(owner, definition, bActivate);
 }
 
 // Linux XP2 RVA 0x232f920
@@ -242,13 +245,14 @@ GameEffects::AttachModifierResult GameEffects::ModifierSystem::AttachModifierWit
     factory->ExtendArguments(definition);
     auto modifier = factory->Create(owner, definition);
     if (!modifier) {
-        const GameEffects::ValidateDefinitionResult valid = factory->ValidateDefinition(definition);
+        GameEffects::ValidateDefinitionResult valid = factory->ValidateDefinition(definition);
         if (valid == GameEffects::ValidateDefinitionResult::InvalidArguments) {
             GameEffects::Logging::FailedToAttachModifier(definition, owner->ToString(), "Invalid Arguments");
-            return GameEffects::AttachModifierResult(GameEffects::AttachModifierResultCode::InvalidArguments);
+        } else {
+            GameEffects::Logging::FailedToAttachModifier(definition, owner->ToString(), "Invalid Definition");
+            return GameEffects::AttachModifierResult(GameEffects::AttachModifierResultCode::UnknownError);
         }
-        GameEffects::Logging::FailedToAttachModifier(definition, owner->ToString(), "Invalid Definition");
-        return GameEffects::AttachModifierResult(GameEffects::AttachModifierResultCode::UnknownError);
+        return GameEffects::AttachModifierResult(GameEffects::AttachModifierResultCode::InvalidArguments);
     }
 
     modifier->SetInstanceId(instanceId);
@@ -274,23 +278,23 @@ FAutoArchive* GameEffects::ModifierSystem::CreateDynamicModifier(
         tempModifier.WasActivated(), tempModifier.GetInstanceId());
     if (result.Code != GameEffects::AttachModifierResultCode::Success) {
         char szTmp[0x117];
-        unsigned int uiLen = Platform::vscprintf_dargs(
+        uint uiLen = Platform::vscprintf_dargs(
             "CreateDynamicModifier failed to create modifier! ErrorCode: %i\r\n",
             static_cast<int>(result.Code));
-        unsigned long globalTimestampEnable = 1;
-        unsigned long globalDisplayAssertEnable = 1;
+        uint64 globalTimestampEnable = 1;
+        uint64 globalDisplayAssertEnable = 1;
         Platform::GetLoggingOptions(globalTimestampEnable, globalDisplayAssertEnable);
         if (globalTimestampEnable) {
             Platform::DateTime time;
             Platform::LocalTimeFromEpoch(&time, Platform::GetSecondsSinceEpoch());
-            const unsigned int uiMaxBufferSize = 0x17;
-            const unsigned int uiTimestampLength = Platform::snprintf(
+            const uint uiMaxBufferSize = 0x17;
+            const uint uiTimestampLength = Platform::snprintf(
                 szTmp, uiMaxBufferSize, "[%04d-%02d-%02d %02d:%02d:%02d]\t",
                 time.Year, time.Month, time.Day, time.Hour, time.Minute, time.Second);
             uiLen += uiTimestampLength;
             if (uiLen >= 0x118) {
-                const unsigned int uiTotalLength = uiLen + 1;
-                const unsigned int uiFullLength = uiLen;
+                const uint uiTotalLength = uiLen + 1;
+                const uint uiFullLength = uiLen;
                 const char* const file = "../../Public/Mac/GameCore/AutoGen/../../../../../Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ModifierSystem.cpp";
                 char* szHeapTmp = static_cast<char*>(Platform::Malloc(uiTotalLength, file, 0x13f, 3, 0));
                 char* szHeapTmp2 = static_cast<char*>(Platform::Malloc(uiTotalLength, file, 0x13f, 3, 0));
@@ -350,26 +354,27 @@ void GameEffects::ModifierSystem::ClearModifier(
 // Linux XP2 RVA 0x23307d0
 void GameEffects::ModifierSystem::DynamicModifierDesynced(FAutoVariableBase* desyncedVariable) {
     GameCore::Player::ComponentID modifierID{desyncedVariable->GetOwnerID()};
-    auto modifierRef = GameCore::Context::Globals::GetGame()->GetGameEffects()->GetModifierSystem().GetModifier(modifierID.GetID());
+    GameEffects::ModifierReference modifierRef =
+        GameCore::Context::Globals::GetGame()->GetGameEffects()->GetModifierSystem().GetModifier(modifierID.GetID());
     if (!modifierRef) {
         char szTmp[0x117];
-        unsigned int uiLen = Platform::vscprintf_dargs(
+        uint uiLen = Platform::vscprintf_dargs(
             "DynamicModifierDesynced failed to find desynced modifier (%i)\r\n",
             modifierID.GetID());
-        unsigned long globalTimestampEnable = 1;
-        unsigned long globalDisplayAssertEnable = 1;
+        uint64 globalTimestampEnable = 1;
+        uint64 globalDisplayAssertEnable = 1;
         Platform::GetLoggingOptions(globalTimestampEnable, globalDisplayAssertEnable);
         if (globalTimestampEnable) {
             Platform::DateTime time;
             Platform::LocalTimeFromEpoch(&time, Platform::GetSecondsSinceEpoch());
-            const unsigned int uiMaxBufferSize = 0x17;
-            const unsigned int uiTimestampLength = Platform::snprintf(
+            const uint uiMaxBufferSize = 0x17;
+            const uint uiTimestampLength = Platform::snprintf(
                 szTmp, uiMaxBufferSize, "[%04d-%02d-%02d %02d:%02d:%02d]\t",
                 time.Year, time.Month, time.Day, time.Hour, time.Minute, time.Second);
             uiLen += uiTimestampLength;
             if (uiLen >= 0x118) {
-                const unsigned int uiTotalLength = uiLen + 1;
-                const unsigned int uiFullLength = uiLen;
+                const uint uiTotalLength = uiLen + 1;
+                const uint uiFullLength = uiLen;
                 const char* const file = "../../Public/Mac/GameCore/AutoGen/../../../../../Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ModifierSystem.cpp";
                 char* szHeapTmp = static_cast<char*>(Platform::Malloc(uiTotalLength, file, 0x15a, 3, 0));
                 char* szHeapTmp2 = static_cast<char*>(Platform::Malloc(uiTotalLength, file, 0x15a, 3, 0));
@@ -399,11 +404,11 @@ void GameEffects::ModifierSystem::DynamicModifierDesynced(FAutoVariableBase* des
         }
         return;
     } else {
-    auto owner = modifierRef->GetOwner();
-    auto definition = modifierRef->GetDefinition();
-    auto subjects = modifierRef->GetSubjects();
-    auto trackedObjects = modifierRef->GetTrackedObjects();
-    auto ignoredObjects = modifierRef->GetIgnoredObjects();
+    GameEffects::ModifierObjectReference owner = modifierRef->GetOwner();
+    GameEffects::ModifierDefinitionReference definition = modifierRef->GetDefinition();
+    GameEffects::ModifierObjectReferenceList subjects = modifierRef->GetSubjects();
+    GameEffects::ModifierObjectReferenceList trackedObjects = modifierRef->GetTrackedObjects();
+    GameEffects::ModifierObjectReferenceList ignoredObjects = modifierRef->GetIgnoredObjects();
     bool activated = modifierRef->IsActivated();
     bool wasActivated = modifierRef->WasActivated();
     modifierRef->Disable();
@@ -415,22 +420,22 @@ void GameEffects::ModifierSystem::DynamicModifierDesynced(FAutoVariableBase* des
             std::move(ignoredObjects), activated, wasActivated, modifierID.GetID());
     if (result.Code != GameEffects::AttachModifierResultCode::Success) {
         char szTmp[0x117];
-        unsigned int uiLen = Platform::vscprintf_dargs(
+        uint uiLen = Platform::vscprintf_dargs(
             "DynamicModifierDesynced failed to create modifier!\r\n");
-        unsigned long globalTimestampEnable = 1;
-        unsigned long globalDisplayAssertEnable = 1;
+        uint64 globalTimestampEnable = 1;
+        uint64 globalDisplayAssertEnable = 1;
         Platform::GetLoggingOptions(globalTimestampEnable, globalDisplayAssertEnable);
         if (globalTimestampEnable) {
             Platform::DateTime time;
             Platform::LocalTimeFromEpoch(&time, Platform::GetSecondsSinceEpoch());
-            const unsigned int uiMaxBufferSize = 0x17;
-            const unsigned int uiTimestampLength = Platform::snprintf(
+            const uint uiMaxBufferSize = 0x17;
+            const uint uiTimestampLength = Platform::snprintf(
                 szTmp, uiMaxBufferSize, "[%04d-%02d-%02d %02d:%02d:%02d]\t",
                 time.Year, time.Month, time.Day, time.Hour, time.Minute, time.Second);
             uiLen += uiTimestampLength;
             if (uiLen >= 0x118) {
-                const unsigned int uiTotalLength = uiLen + 1;
-                const unsigned int uiFullLength = uiLen;
+                const uint uiTotalLength = uiLen + 1;
+                const uint uiFullLength = uiLen;
                 const char* const file = "../../Public/Mac/GameCore/AutoGen/../../../../../Civ6/Src/GameCore/Core/Common/GameEffects/GameEffects_ModifierSystem.cpp";
                 char* szHeapTmp = static_cast<char*>(Platform::Malloc(uiTotalLength, file, 0x16f, 3, 0));
                 char* szHeapTmp2 = static_cast<char*>(Platform::Malloc(uiTotalLength, file, 0x16f, 3, 0));
