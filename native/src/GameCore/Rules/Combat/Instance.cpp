@@ -7,7 +7,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definition/Unit_XP2.hpp"
-#include "GameCore/Definition/UnitPromotion.hpp"
+#include "GameCore/Definition/UnitPromotion.inl"
 #include "GameCore/Definition/UnitPromotionClass.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Resource.hpp"
