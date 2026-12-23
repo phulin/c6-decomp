@@ -1,6 +1,8 @@
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/AI/AiTarget.hpp"
 #include "GameCore/AI/BarbarianKnowledge.inl"
+#include "FAutoVariableConstructor.inl"
+#include "fastdelegate/FastDelegate1.inl"
 #include "FAutoVariableDestructor.inl"
 #include "FAutoArchiveClassContainer.inl"
 #include "GameCore/AI/DistrictDefenses.hpp"
@@ -10,6 +12,7 @@
 #include "GameCore/Player/DistrictID.hpp"
 #include "Types/Vector.inl"
 #include "FAutoVariableAccess.inl"
+#include "FixedPointT.inl"
 #include "ASL/StdLib/Sort.inl"
 #include "GameCore/AI/Operation/Operation.hpp"
 #include "AutoVariableString.hpp"
@@ -21,6 +24,11 @@
 #include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/AI/Military.hpp"
 #include "GameCore/AI/Operation/OperationEvaluator.hpp"
+#include "AutoVariable/Functions.hpp"
+#include "Database/IDatabaseConnection1.hpp"
+#include "Database/IDatabaseQuery1.hpp"
+#include "GameCore/Definition/Era.hpp"
+#include "GameCore/IdList.hpp"
 #include "GameCore/AI/Operation/OperationTeam.hpp"
 #include "GameCore/AI/Operation/TeamDefinition.hpp"
 #include "GameCore/AI/Operation/TeamRequirement.hpp"
@@ -33,6 +41,7 @@
 #include "GameCore/Map/Plot/CityAttributes.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Context/Instance.hpp"
 #include "GameCore/Definition/TargetType.hpp"
 #include "GameCore/Definition/UnitAiType.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
@@ -47,6 +56,7 @@
 #include "RecycledIDContainer.hpp"
 #include "String/Basic.hpp"
 #include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/InvalidID.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Interfaces/ILogFile1.hpp"
@@ -69,6 +79,7 @@
 
 namespace GameCore::AI {
 extern AiTargetType TARGET_MY_CITY;
+extern AiTargetType TARGET_NAVAL_SUPERIORITY;
 extern AiTargetType TARGET_ENEMY_COMBAT_DISTRICT;
 extern AiTargetType TARGET_ENEMY_PASSIVE_DISTRICT;
 extern AiTargetType TARGET_BARBARIAN_CAMP;
@@ -586,6 +597,217 @@ void Operation::SetTargetAndRallyPoints(const GameCore::PlotCoord & target, cons
         team.SetRallyPoint(m_rallyPoint.get());
         team.SetTargetPoint(m_target.get().Location);
     }
+}
+
+} // namespace GameCore::AI::Operation
+
+
+namespace GameCore::AI::Operation {
+
+// Linux XP2 RVA 0x215d1d0
+void Operation::FillInList(GameCore::AI::Operation::OperationDefList & list) {
+    auto * connection = Context::Globals::GetContext()->GetGameplayDatabase();
+    std::unique_ptr<Database::IDatabaseQuery1> teams(connection->Query(
+        "SELECT TEAM.TeamName, TEAM.MinUnits, TEAM.MaxUnits, TEAM.InitialStrengthAdvantage, "
+        "TEAM.OngoingStrengthAdvantage, Team.SafeRallyPoint, TEAM.Condition "
+        "FROM AiOperationTeams TEAM WHERE TEAM.OperationName = ?", -1));
+    std::unique_ptr<Database::IDatabaseQuery1> requirements(connection->Query(
+        "SELECT REQ.AiType, REQ.MinNumber, REQ.MaxNumber, REQ.MinPercentage, REQ.MaxPercentage, "
+        "REQ.ReconsiderWhilePreparing, REQ.AiTypeDependence FROM OpTeamRequirements REQ WHERE REQ.TeamName = ?", -1));
+    if (!teams || !requirements) return;
+
+    for (auto & definition : list) {
+        definition.Teams.clear();
+        teams->BindText(1, definition.OpName.c_str(), -1);
+        while (teams->Step()) {
+            definition.Teams.push_back();
+            auto & team = definition.Teams.back();
+            team.MinUnits = teams->GetInt(1);
+            team.MaxUnits = teams->GetInt(2);
+            team.StrengthAdvantage = static_cast<float>(teams->GetReal(3));
+            team.OngoingStrengthAdvantage = static_cast<float>(teams->GetReal(4));
+            team.SafeRallyPoint = teams->GetBool(5);
+            team.ConditionHash = teams->GetText(6)
+                ? Utilities::MakeHash(teams->GetText(6)) : UINT32_MAX;
+            team.Requirements.clear();
+
+            requirements->BindText(1, teams->GetText(0), -1);
+            while (requirements->Step()) {
+                team.Requirements.push_back();
+                auto & requirement = team.Requirements.back();
+                requirement.UnitTagHash = static_cast<int>(Utilities::MakeHash(requirements->GetText(0)));
+                requirement.UnitRequirementHash = requirements->GetText(6)
+                    ? static_cast<int>(Utilities::MakeHash(requirements->GetText(6))) : -1;
+                if (requirements->ColumnType(1) != Database::ColumnTypes::COLTYPE_NULL)
+                    requirement.MinUnits = requirements->GetInt(1);
+                if (requirements->ColumnType(2) != Database::ColumnTypes::COLTYPE_NULL)
+                    requirement.MaxUnits = requirements->GetInt(2);
+                requirement.MinPercentage = static_cast<float>(requirements->GetReal(3));
+                requirement.MaxPercentage = static_cast<float>(requirements->GetReal(4));
+                requirement.ReconsiderUntilReady = requirements->GetBool(5);
+            }
+            requirements->Reset();
+        }
+        teams->Reset();
+    }
+}
+
+// Linux XP2 RVA 0x21626b0
+void Operation::UpdateEnemyInfo() {
+    if (m_forceTargetSwitch.get() && m_backupTarget.get().Location.IsValid()) {
+        SwitchToBackupTarget();
+        m_forceTargetSwitch = false;
+    }
+
+    const auto & knowledge = m_player->GetTargets().GetKnowledgeBase();
+    const auto * map = Context::Globals::GetMap();
+    m_knownEnemyDistricts.clear();
+    m_targetStrength = 0;
+    m_knownEnemies.clear();
+
+    int enemyTargetStrength = 0;
+    GameCore::AI::CivKnowledge::ArmyInfo tempEnemies;
+    for (const auto & playerId : GameCore::Player::Manager::GetInstance().GetAliveIDs()) {
+        if (playerId != m_target.get().Enemy) {
+            if (m_target.get().Enemy != GameCore::PlayerTypes{-1}) continue;
+            if (!m_player->IsAtWarWith(playerId)) continue;
+            m_targetStrength = m_targetStrength.get() + knowledge.GetArmyAt(
+                playerId, m_target.get().Location, 3, tempEnemies, 0, 2, false);
+        } else {
+            enemyTargetStrength = knowledge.GetArmyAt(
+                playerId, m_target.get().Location, 3, tempEnemies, 0, 2, false);
+            m_targetStrength = m_targetStrength.get() + enemyTargetStrength;
+        }
+
+        for (uint i = 0; i < knowledge.NumKnownCities(); ++i) {
+            const auto & city = knowledge.GetKnownCity(i);
+            if (city.OwnedBy(playerId) &&
+                map->GetPlotDistance(city.GetLocation(), m_target.get().Location) <= 3)
+                m_knownEnemyDistricts.push_back(city);
+        }
+
+        for (const auto & unitInfo : tempEnemies) {
+            bool addedOn = false;
+            for (auto & fullUnitInfo : m_knownEnemies) {
+                if (fullUnitInfo.UnitType != unitInfo.UnitType) continue;
+                fullUnitInfo.Num += unitInfo.Num;
+                addedOn = true;
+                break;
+            }
+            if (!addedOn) m_knownEnemies.push_back(unitInfo);
+        }
+    }
+
+    bool isAttackingCity = false;
+    if (m_target.get().Enemy != GameCore::PlayerTypes{-1})
+        isAttackingCity = !GameCore::Player::Manager::GetInstance().IsMajor(m_target.get().Enemy);
+
+    for (auto & cityInfo : m_knownEnemyDistricts) {
+        m_targetStrength.edit() += cityInfo.GetDefense(false);
+        if (cityInfo.GetDefense(false) > 0 && !isAttackingCity) {
+            isAttackingCity = true;
+            if (enemyTargetStrength < GameCore::Player::Manager::GetInstance()
+                    .GetPlayer(cityInfo.GetId().GetOwner())
+                    .GetStats().GetMaxMeleeStrengthTrained())
+                m_targetStrength = m_targetStrength.get() +
+                    GameCore::Player::Manager::GetInstance()
+                        .GetPlayer(cityInfo.GetId().GetOwner())
+                        .GetStats().GetMaxMeleeStrengthTrained() - enemyTargetStrength;
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2162b20
+void Operation::UpdateUnits(bool lockTeamUnits, bool clearNewUnits) {
+    m_opStrength = 0;
+    if (GetOpDef().TargetType == TARGET_NAVAL_SUPERIORITY) {
+        if (auto * tree =
+                m_player->GetBehaviorTreeManager().FindById(m_treeManagerId.get())) {
+            const GameCore::EraTypes gameEra = m_player->GetEra();
+            if (gameEra != GameCore::EraTypes{-1}) {
+                tree->SetPresentValue(FixedPointT<8>(
+                    GameCore::Definitions::GetEraDefinitions()
+                        .At(static_cast<uint>(gameEra))->GetChronologyIndex() * 100));
+            }
+        }
+    }
+
+    GameCore::IdList myUnits;
+    m_player->GetAiControlManager().GetMyUnits(m_treeControlId.get(), myUnits);
+    bool addedNewUnit = false;
+    for (const auto & ownedUnit : myUnits) {
+        bool hasUnitOnTeam = false;
+        for (const auto & team : m_teams.get()) {
+            if (std::find(team.begin(), team.end(), ownedUnit) != team.end())
+                hasUnitOnTeam = true;
+        }
+        if (hasUnitOnTeam) continue;
+
+        auto * unit = m_player->GetUnits().Find(ownedUnit);
+        if (!unit || unit->IsDelayedDeath()) continue;
+        m_teams.edit()[0].AssignToTeam(unit);
+        addedNewUnit = true;
+    }
+
+    for (auto & team : m_teams.edit()) {
+        const auto * enemy = m_target.get().Enemy == GameCore::PlayerTypes{-1}
+            ? nullptr
+            : &GameCore::Player::Manager::GetInstance().GetPlayer(m_target.get().Enemy);
+        const int delta = team.UpdateUnits(
+            m_treeControlId.get(), FixedPointT<8>(m_targetStrength.get()), enemy,
+            lockTeamUnits, clearNewUnits && !addedNewUnit);
+        m_opStrength = int(unsigned(m_opStrength.get()) + unsigned(delta));
+        if (m_opDefinition.get().UpdateTeamPoints) team.UpdateMovePoints();
+    }
+
+    m_currentCombatStrength = 0;
+    for (auto & team : m_teams.edit()) {
+        const int delta = team.FindBattleLinesAgainst(
+            m_target.get().Enemy, m_opDefinition.get().OpName.c_str());
+        m_currentCombatStrength =
+            int(unsigned(m_currentCombatStrength.get()) + unsigned(delta));
+    }
+}
+
+// Linux XP2 RVA 0x215de60
+void Operation::SyncTeamDefs(FAutoVariableBase * teams) {
+    const unsigned long ownerId = teams->GetOwnerID();
+    const GameCore::Player::ComponentID componentId(ownerId);
+    const GameCore::PlayerTypes owningPlayer = componentId.GetPlayer();
+    auto & militaryAi = GameCore::Player::Manager::GetInstance()
+        .GetPlayer(owningPlayer).GetMilitaryAI();
+    GameCore::AI::Operation::Operation * operation =
+        militaryAi.EditOperation(componentId.GetID());
+    operation->InitializeTeamDefs();
+}
+
+// Linux XP2 RVA 0x21618e0
+Operation::Operation()
+    : m_syncArchive(*this, "AI::Operation", AutoVariable::GetSyncManager()),
+      m_player(nullptr),
+      m_opDefinition("m_opDefinition", m_syncArchive),
+      m_controlId("m_controlId", m_syncArchive, GameCore::INVALID_ID, false),
+      m_teams("m_teams", m_syncArchive),
+      m_target("m_target", m_syncArchive),
+      m_rallyPoint("m_rallyPoint", m_syncArchive),
+      m_blockedTurns("m_blockedTurns", m_syncArchive, 0, false),
+      m_backupTarget("m_backupTarget", m_syncArchive),
+      m_forceTargetSwitch("m_forceTargetSwitch", m_syncArchive, false, false),
+      m_opStrength("m_opStrength", m_syncArchive, 0, false),
+      m_targetStrength("m_targetStrength", m_syncArchive, 0, false),
+      m_currentCombatStrength("m_currentCombatStrength", m_syncArchive, 0, false),
+      m_forceReady("m_forceReady", m_syncArchive, false, false),
+      m_warReady("m_warReady", m_syncArchive, false, false),
+      m_isEmergency("m_isEmergency", m_syncArchive, false, false),
+      m_treeControlId("m_treeControlId", m_syncArchive, GameCore::INVALID_ID, false),
+      m_treeManagerId("m_treeManagerId", m_syncArchive, GameCore::INVALID_ID, false) {
+    m_teams.SetDeltaDesyncCallback(
+        fastdelegate::FastDelegate1<FAutoVariableBase *, void>(&Operation::SyncTeamDefs));
+    Context::Globals::GetLogging()->SetLogFileName(
+        AI_OPERATION_LOGGING, L"AI_Operation.csv", 0,
+        "Game Turn, Player, Operation, Notes, Team, Team Notes, Team Members, Terrain");
+    Context::Globals::GetLogging()->SetTypeEnabled(
+        AI_OPERATION_LOGGING, Context::Globals::GetLogging()->IsEnabled(0x10b39140));
 }
 
 } // namespace GameCore::AI::Operation
