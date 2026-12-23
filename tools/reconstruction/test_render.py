@@ -130,6 +130,9 @@ class RenderTest(unittest.TestCase):
     def test_diplomatic_can_trigger_private_state_transitions(self):
         self.assertIn("friend class Diplomatic;", self.draw(record("GameCore::AI::DiplomaticState")))
 
+    def test_state_vector_can_iterate_private_diplomatic_transitions(self):
+        self.assertIn("friend class StateVector;", self.draw(record("GameCore::AI::DiplomaticState")))
+
     def test_economic_can_manage_trade_routes(self):
         self.assertIn("friend class GameCore::AI::Economic;", self.draw(record("GameCore::AI::Trade::Player")))
 

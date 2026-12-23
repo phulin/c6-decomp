@@ -461,7 +461,8 @@ def _render(record, records, problems, parents, anonymous):
             ("Factory", "0x201cb53, 0x201cb75"),
             ("Manager", "0x201d048")],
         "GameCore::AI::DiplomaticState": [
-            ("Diplomatic", "Trigger calls at 0x2061eb4, 0x2061f3e, 0x20621be")],
+            ("Diplomatic", "Trigger calls at 0x2061eb4, 0x2061f3e, 0x20621be"),
+            ("StateVector", "Execute reads m_opponent at 0x20966f8 and iterates m_transitions at 0x2096702")],
         "GameCore::AI::Trade::Player": [
             ("GameCore::AI::Economic", "ManageTradeRoutes call at 0x20a63a4")],
         "GameCore::AI::CityBuild": [
