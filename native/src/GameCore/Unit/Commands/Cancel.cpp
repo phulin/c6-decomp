@@ -45,7 +45,10 @@ Cancel::Cancel() {
 
 // Linux XP2 RVA 0x2d7f050
 bool Cancel::CanStart(const GameCore::Unit::Instance* pkUnit, const Command& kRequest, bool bIsExclusionTest, ResultsType* kResults) {
-    return !pkUnit->IsAutomated() && pkUnit->HasPendingOperations();
+    if (!pkUnit->IsAutomated()) {
+        if (pkUnit->HasPendingOperations()) return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2d7f080
