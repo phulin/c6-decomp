@@ -72,21 +72,24 @@ bool SpySiphonFunds::CanStart(const GameCore::Unit::Instance * pkUnit,
 
     const auto * pkCity = GameCore::City::CManager::GetCity(
         pkPlot->GetCityAttributes().GetOwningCity());
-    const auto * pkOperationDefinition = GameCore::Definitions::GetUnitOperationDefinitions().Find(GetHash());
-    const auto * pkTargetDistrict = pkOperationDefinition->GetTargetDistrictReference();
-    if (!pkTargetDistrict) return false;
-    const auto districtType = static_cast<GameCore::DistrictTypes>(pkTargetDistrict->GetCollectionIndex());
-    if (!pkCity->GetDistricts().HasDistrict(districtType, true, true)) return false;
-    if (GameCore::Rules::Espionage::Get().IsRequiredDistrictContaminated(pkCity, districtType)) return false;
+    const auto & kOperations = GameCore::Definitions::GetUnitOperationDefinitions();
+    const auto * rOperationDef = kOperations.Find(GetHash());
+    const auto pDistrict = rOperationDef->GetTargetDistrictReference();
+    if (!pDistrict) return false;
+    const auto eDistrict = static_cast<GameCore::DistrictTypes>(pDistrict->GetCollectionIndex());
+    if (!pkCity->GetDistricts().HasDistrict(eDistrict, true, true)) return false;
+    if (GameCore::Rules::Espionage::Get().IsRequiredDistrictContaminated(pkCity, eDistrict))
+        return false;
 
     if (pkResults) {
-        ::Types::Vector<unsigned int,
-            ::Types::LinearAlloc::DefaultInline<unsigned int, 128, 51, 0>> plotIndices;
-        const auto * pkDistrict = pkCity->GetDistricts().GetDistrict(districtType, true);
+        using DestinationFixedArray = ::Types::Vector<unsigned int,
+            ::Types::LinearAlloc::DefaultInline<unsigned int, 128, 51, 0>>;
+        DestinationFixedArray kDestinations;
+        const auto * pkDistrict = pkCity->GetDistricts().GetDistrict(eDistrict, true);
         if (GameCore::Rules::Espionage::Get().DoesPlayerHaveMissionUnderwayAt(
                 pkUnit->GetOwner(), GetOperationType(), pkDistrict->GetLocation())) return false;
-        plotIndices.push_back(pkDistrict->GetPlot()->GetIndex());
-        pkResults->SetVariant(0x7341ab55u, plotIndices.begin(), plotIndices.size());
+        kDestinations.push_back(pkDistrict->GetPlot()->GetIndex());
+        pkResults->SetVariant(0x7341ab55u, kDestinations.begin(), kDestinations.size());
     }
     return true;
 }

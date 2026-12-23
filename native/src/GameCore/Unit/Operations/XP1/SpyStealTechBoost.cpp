@@ -72,43 +72,43 @@ bool SpyStealTechBoost::CanStart(const GameCore::Unit::Instance * pkUnit,
         GameCore::CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE) return false;
 
     const auto & pkPlayer = GameCore::Player::Manager::GetInstance().GetPlayer(pkUnit->GetOwner());
-    const int iNumTechsResearched = pkPlayer.GetTechs().GetNumTechsResearched(false);
-    const bool bHasTechToSteal = iNumTechsResearched != pkPlayer.GetTechs().NumTechs();
-    if (!bHasTechToSteal) return false;
-    if (bIsExclusionTest) return bHasTechToSteal;
+    if (pkPlayer.GetTechs().GetNumTechsResearched(false) == pkPlayer.GetTechs().NumTechs())
+        return false;
+    if (bIsExclusionTest) return true;
 
-    ::Types::Vector<uint, ::Types::LinearAlloc::DefaultInline<uint, 128, 51, 0>> aDestinationPlots;
-    const auto * pkOperationDefinition = GameCore::Definitions::GetUnitOperationDefinitions().Find(
-        static_cast<uint>(GetHash()));
-    const auto * pkTargetDistrict = pkOperationDefinition->GetTargetDistrictReference();
-    if (!pkTargetDistrict) return false;
+    using DestinationFixedArray = ::Types::Vector<unsigned int,
+        ::Types::LinearAlloc::DefaultInline<unsigned int, 128, 51, 0>>;
+    DestinationFixedArray kDestinations;
+    const auto & kOperations = GameCore::Definitions::GetUnitOperationDefinitions();
+    const auto * rOperationDef = kOperations.Find(static_cast<uint>(GetHash()));
+    const auto pDistrict = rOperationDef->GetTargetDistrictReference();
+    if (!pDistrict) return false;
 
     const auto * pkCity = GameCore::City::CManager::GetCity(
         pkPlot->GetCityAttributes().GetOwningCity());
     const auto * pkDistrict = pkCity->GetDistricts().GetDistrict(
-        static_cast<GameCore::DistrictTypes>(pkTargetDistrict->GetCollectionIndex()), true);
+        static_cast<GameCore::DistrictTypes>(pDistrict->GetCollectionIndex()), true);
     if (!pkDistrict) return false;
     if (GameCore::Rules::Espionage::Get().IsRequiredDistrictContaminated(pkCity,
-            static_cast<GameCore::DistrictTypes>(pkTargetDistrict->GetCollectionIndex()))) return false;
+            static_cast<GameCore::DistrictTypes>(pDistrict->GetCollectionIndex()))) return false;
 
     bool bCanStart = GameCore::Rules::Espionage::Get().DoesPlayerHaveMissionUnderwayAt(
         pkUnit->GetOwner(), GetOperationType(), pkDistrict->GetLocation());
-    if (bIsExclusionTest | bCanStart) {
-        bCanStart ^= 1;
-        return bCanStart;
-    }
+    if (!(bIsExclusionTest | bCanStart)) {
+        if (pkResults) {
+            kDestinations.push_back(pkDistrict->GetPlot()->GetIndex());
+            pkResults->SetVariant(0x7341ab55u, kDestinations.begin(), kDestinations.size());
+        }
+        if (GameCore::Unit::Operations::XP1::SpyStealTechBoost::FindBestBoostToSteal(
+                pkUnit->GetOwner(), pkPlot->GetOwner()) != static_cast<GameCore::TechTypes>(-1)) return true;
+        if (!pkResults) return false;
 
-    if (pkResults) {
-        aDestinationPlots.push_back(pkDistrict->GetPlot()->GetIndex());
-        pkResults->SetVariant(0x7341ab55u, aDestinationPlots.begin(), aDestinationPlots.size());
+        const auto text = Localization::Lookup("LOC_ESPIONAGE_NO_TECH_BOOST_TO_STEAL");
+        GameCore::Reporting::AddString(*pkResults, 0x87150719u, text);
+        return false;
     }
-    if (GameCore::Unit::Operations::SpyStealTechBoost::FindBestBoostToSteal(
-            pkUnit->GetOwner(), pkPlot->GetOwner()) != static_cast<GameCore::TechTypes>(-1)) return true;
-    if (!pkResults) return false;
-
-    const auto text = Localization::Lookup("LOC_ESPIONAGE_NO_TECH_BOOST_TO_STEAL");
-    GameCore::Reporting::AddString(*pkResults, 0x87150719u, text);
-    return false;
+    bCanStart ^= 1;
+    return bCanStart;
 }
 
 // Linux XP2 RVA 0x2dc1580
