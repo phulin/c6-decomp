@@ -1414,7 +1414,7 @@ void Units::DoTurnActivate() {
 void Units::DoEndTurn() {
     if (!m_kUnits.Size()) return;
 
-    const int waterDamageBase = Context::Globals::GetParameters()->PLOT_WATER_DAMAGE_BASE();
+    int waterDamageBase = Context::Globals::GetParameters()->PLOT_WATER_DAMAGE_BASE();
     ::Types::Vector<Unit::Instance*, ::Types::LinearAlloc::Default<1, 0>> destroyUnits;
     for (auto itr = m_kUnits.Begin(); itr != m_kUnits.End(); ++itr) {
         if ((*itr).IsDelayedDeath()) {
@@ -1433,7 +1433,7 @@ void Units::DoEndTurn() {
                 if (!delayedDamageVariant || static_cast<int>(*delayedDamageVariant) <
                         Context::Globals::GetGame()->GetCurrentGameTurn()) {
                     int iContaminationDamage = Game::Fallout::Manager::GetInstance().GetFalloutDamage();
-                    const int iFalloutResistPercent = pUnit->GetCombatModifiers().GetWMDFalloutResistance();
+                    int iFalloutResistPercent = pUnit->GetCombatModifiers().GetWMDFalloutResistance();
                     if (iFalloutResistPercent > 0) {
                         const FixedPoint xResistance(static_cast<float>(iFalloutResistPercent) * 0.01f);
                         const FixedPoint xDamage(iContaminationDamage);
@@ -1458,7 +1458,7 @@ void Units::DoEndTurn() {
 
             if (waterDamageBase > 0 && pkPlot->IsWater()) {
                 int curWaterDamage = waterDamageBase;
-                const int waterDamageResistPercent = pUnit->GetCombatModifiers().GetWaterDamageResistance();
+                int waterDamageResistPercent = pUnit->GetCombatModifiers().GetWaterDamageResistance();
                 if (waterDamageResistPercent > 0) {
                     const FixedPoint xResistance(static_cast<float>(waterDamageResistPercent) * 0.01f);
                     const FixedPoint xDamage(waterDamageBase);
@@ -1479,9 +1479,10 @@ void Units::DoEndTurn() {
             }
         }
 
-        const auto* pkLifespanProp = pUnit->GetDynamicProperties().FindVariant(0xb16c65f9u);
+        const Data::TypedVariant *const pkLifespanProp =
+            pUnit->GetDynamicProperties().FindVariant(0xb16c65f9u);
         if (pkLifespanProp) {
-            const int iLifespanRemaining = static_cast<int>(*pkLifespanProp);
+            int iLifespanRemaining = static_cast<int>(*pkLifespanProp);
             if (iLifespanRemaining > 0) {
                 pUnit->EditDynamicProperties().SetVariant(0xb16c65f9u, iLifespanRemaining - 1);
                 Context::Globals::GetGame()->GetSignals().OnUnitPropertyChanged.Dispatch(pUnit, 0xb16c65f9u);
@@ -1491,10 +1492,17 @@ void Units::DoEndTurn() {
                 Reporting::Event::Send(Reporting::Event::Type(0x35c46e9e), pUnit->GetComponentID());
                 Localization::String szMessage("LOC_NOTIFICATION_UNIT_LOST_LIFESPAN_EXPIRED_MESSAGE");
                 Localization::String szSummary("LOC_NOTIFICATION_UNIT_LOST_LIFESPAN_EXPIRED_SUMMARY");
-                szSummary << Unit::CManager::GetTypeName(pUnit);
                 if (pUnit->IsHero()) {
-                    szMessage = Localization::Lookup("LOC_NOTIFICATION_HERO_LOST_LIFESPAN_EXPIRED_MESSAGE");
-                    szSummary = Localization::Lookup("LOC_NOTIFICATION_HERO_LOST_LIFESPAN_EXPIRED_SUMMARY");
+                    {
+                        const auto heroMessage =
+                            Localization::Lookup("LOC_NOTIFICATION_HERO_LOST_LIFESPAN_EXPIRED_MESSAGE");
+                        szMessage = heroMessage;
+                    }
+                    {
+                        const auto heroSummary =
+                            Localization::Lookup("LOC_NOTIFICATION_HERO_LOST_LIFESPAN_EXPIRED_SUMMARY");
+                        szSummary = heroSummary;
+                    }
                     szSummary << Unit::CManager::GetTypeName(pUnit);
 
                     Data::TypedVariantVectorMap kVarMap;
@@ -1504,6 +1512,17 @@ void Units::DoEndTurn() {
                     Reporting::Notification::Send(eOwner, Reporting::Notification::Type(0xd1b78a2b),
                                                   szMessage, szSummary, kVarMap);
                 } else {
+                    {
+                        const auto message =
+                            Localization::Lookup("LOC_NOTIFICATION_UNIT_LOST_LIFESPAN_EXPIRED_MESSAGE");
+                        szMessage = message;
+                    }
+                    {
+                        const auto summary =
+                            Localization::Lookup("LOC_NOTIFICATION_UNIT_LOST_LIFESPAN_EXPIRED_SUMMARY");
+                        szSummary = summary;
+                    }
+                    szSummary << Unit::CManager::GetTypeName(pUnit);
                     Reporting::Notification::Send(eOwner, Reporting::Notification::Type(0x3f11d594),
                                                   kLocation, szMessage, szSummary);
                 }
@@ -1513,12 +1532,14 @@ void Units::DoEndTurn() {
         }
 
         const auto* pLastTile = pUnit->GetDynamicProperties().FindVariant(0xa281ca07u);
-        const Map::Plot::Instance* pUnitPlot = pUnit->GetPlot();
-        if (pUnitPlot && (!pLastTile || static_cast<int>(*pLastTile) != pUnitPlot->GetIndex())) {
-            Rules::Improvements::Get().UnitTakeMovementDamage(pUnit, pUnitPlot->GetLocation());
+        if (pUnit->GetPlot() &&
+            (!pLastTile || static_cast<int>(*pLastTile) != pUnit->GetPlot()->GetIndex())) {
+            Rules::Improvements::Get().UnitTakeMovementDamage(
+                pUnit, pUnit->GetPlot()->GetLocation());
         }
         pLastTile = pUnit->GetDynamicProperties().FindVariant(0xa281ca07u);
-        if (pLastTile && pUnitPlot && static_cast<int>(*pLastTile) == pUnitPlot->GetIndex()) {
+        if (pLastTile && pUnit->GetPlot() &&
+            static_cast<int>(*pLastTile) == pUnit->GetPlot()->GetIndex()) {
             pUnit->SetEligibleToHeal(false);
         }
         pUnit->EditDynamicProperties().SetVariant(0xa281ca07u, -1);
@@ -1526,7 +1547,7 @@ void Units::DoEndTurn() {
         if (pUnit->IsHero()) pUnit->EditHero().DoEndTurn();
         Unit::Manager::Edit().FinishMoves(pUnit);
 
-        const UnitActivityTypes eActivityType = pUnit->GetActivityType();
+        UnitActivityTypes eActivityType = pUnit->GetActivityType();
         if (eActivityType == UnitActivityTypes::ACTIVITY_HOLD) {
             if (!pUnit->IsHuman() && pUnit->GetFortifyTurns()) continue;
             Unit::Operations::Manager::Edit().SetActivityType(pUnit, UnitActivityTypes::ACTIVITY_AWAKE);
