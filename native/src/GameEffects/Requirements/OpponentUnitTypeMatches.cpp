@@ -17,6 +17,7 @@
 #include "GameCore/Unit/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Instance.hpp"
+#include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
 #include "GameEffects/IProposedCombatInterface.hpp"
 #include "GameEffects/Modifiers/DynamicModifier.hpp"
