@@ -110,27 +110,40 @@ void UnitNearReligiousCity::OnCityChangedReligion(
 // Linux XP2 RVA 0x2397d60
 RequirementState UnitNearReligiousCity::Test() {
     const auto& subject = GetSubject();
-    if (!subject->QueryInterface<IPlotInterface>()) return RequirementState::NeverMet;
-    const auto* view = subject->TryQueryInterface<IUnitInterface>();
-    if (!view) return RequirementState::NotMet;
-    const auto* unit = view->GetUnit();
-    const auto* plot = GameCore::Context::Globals::GetMap()->GetPlot(unit->GetLocation());
-    if (!plot) return RequirementState::NotMet;
+    auto* subjectPlotIFace = subject->QueryInterface<IPlotInterface>();
+    if (subjectPlotIFace) {
+        auto* subjectUnitInterface = subject->TryQueryInterface<IUnitInterface>();
+        if (subjectUnitInterface != nullptr) {
+            const auto* pkUnit = subjectUnitInterface->GetUnit();
+            const auto* map = GameCore::Context::Globals::GetMap();
+            const auto* pkPlot = map->GetPlot(pkUnit->GetLocation());
+            if (pkPlot != nullptr) {
+                const auto& kPlayer = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
+                auto ePlayerReligion = kPlayer.GetReligion().GetReligionTypeCreated();
+                if (ePlayerReligion == GameCore::ReligionTypes::NO_RELIGION &&
+                    kPlayer.GetReligion().GainsFounderBeliefOfMajorityReligion()) {
+                    ePlayerReligion = kPlayer.GetReligion().GetReligionInMajorityOfCities();
+                }
+                const auto* pkCity = GameCore::City::CManager::GetCity(pkPlot->GetCityAttributes().GetOwningCity());
+                if (pkCity == nullptr || ePlayerReligion == GameCore::ReligionTypes::NO_RELIGION)
+                    return RequirementState::NotMet;
 
-    const auto& player = GameCore::Context::Globals::GetPlayer(unit->GetOwner());
-    auto religion = player.GetReligion().GetReligionTypeCreated();
-    if (religion == GameCore::ReligionTypes::NO_RELIGION &&
-        player.GetReligion().GainsFounderBeliefOfMajorityReligion())
-        religion = player.GetReligion().GetReligionInMajorityOfCities();
-    const auto* city = GameCore::City::CManager::GetCity(plot->GetCityAttributes().GetOwningCity());
-    if (religion == GameCore::ReligionTypes::NO_RELIGION || !city) return RequirementState::NotMet;
-    const bool friendly = m_bFriendlyCity;
-    const auto majority = city->GetReligion().GetMajorityReligion();
-    const auto owner = city->GetOwner();
-    const bool sameOwner = owner == unit->GetOwner();
-    if (friendly)
-        return sameOwner && majority == religion ? RequirementState::Met : RequirementState::NotMet;
-    return !sameOwner && majority == religion ? RequirementState::Met : RequirementState::NotMet;
+                if (m_bFriendlyCity) {
+                    auto eCityReligion = pkCity->GetReligion().GetMajorityReligion();
+                    if (pkCity->GetOwner() == pkUnit->GetOwner() && ePlayerReligion == eCityReligion)
+                        return RequirementState::Met;
+                    return RequirementState::NotMet;
+                } else {
+                    auto eCityReligion = pkCity->GetReligion().GetMajorityReligion();
+                    if (pkCity->GetOwner() != pkUnit->GetOwner() && ePlayerReligion == eCityReligion)
+                        return RequirementState::Met;
+                    return RequirementState::NotMet;
+                }
+            }
+        }
+        return RequirementState::NotMet;
+    }
+    return RequirementState::NeverMet;
 }
 
 } // namespace GameEffects::Requirements

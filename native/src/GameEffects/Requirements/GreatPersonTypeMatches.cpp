@@ -61,25 +61,27 @@ bool GreatPersonTypeMatches::OnInitialize(const GameEffects::RequirementParamete
 
 // Linux XP2 RVA 0x23b5960
 GameEffects::RequirementState GreatPersonTypeMatches::Test() {
-    const auto* unitInterface = GetSubject()->QueryInterface<IUnitInterface>();
-    if (!unitInterface) return GameEffects::RequirementState::NeverMet;
-    const auto* unit = unitInterface->GetUnit();
-    if (!unit) return GameEffects::RequirementState::NeverMet;
-    if (unit->IsGreatPerson()) {
-        const auto& kGreatPerson = unit->GetGreatPerson();
-        if (m_eGreatPersonType == kGreatPerson.GetClass())
-            return GameEffects::RequirementState::AlwaysMet;
-    } else {
-        const auto& definitions = GameCore::Definitions::GetGreatPersonClassDefinitions();
-        const auto* def = definitions.At(static_cast<unsigned int>(m_eGreatPersonType));
-        if (def) {
-            const auto& unitDefinitions = GameCore::Definitions::GetUnitDefinitions();
-            const auto* unitDef = unitDefinitions.Find(def->GetUnitTypeHash());
-            if (unitDef && static_cast<unsigned int>(unit->GetType()) == unitDef->GetCollectionIndex())
-                return GameEffects::RequirementState::NotMet;
+    auto* unitInterface = GetSubject()->QueryInterface<IUnitInterface>();
+    if (unitInterface) {
+        const auto* unit = unitInterface->GetUnit();
+        if (unit) {
+            if (unit->IsGreatPerson()) {
+                const auto& kGreatPerson = unit->GetGreatPerson();
+                if (m_eGreatPersonType == kGreatPerson.GetClass())
+                    return RequirementState::AlwaysMet;
+            } else {
+                const auto& definitions = GameCore::Definitions::GetGreatPersonClassDefinitions();
+                const auto& def = definitions.At(static_cast<unsigned int>(m_eGreatPersonType));
+                if (def) {
+                    const auto& unitDefinitions = GameCore::Definitions::GetUnitDefinitions();
+                    const auto& unitDef = unitDefinitions.Find(def->GetUnitTypeHash());
+                    if (unitDef && unit->GetType() == static_cast<GameCore::UnitTypes>(unitDef->GetCollectionIndex()))
+                        return RequirementState::NotMet;
+                }
+            }
         }
     }
-    return GameEffects::RequirementState::NeverMet;
+    return RequirementState::NeverMet;
 }
 
 // Linux XP2 RVA 0x23b5a40

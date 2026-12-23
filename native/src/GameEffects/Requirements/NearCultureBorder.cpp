@@ -53,53 +53,63 @@ bool NearCultureBorder::OnInitialize(const GameEffects::RequirementParameters & 
 
 // Linux XP2 RVA 0x23b5d20
 GameEffects::RequirementState NearCultureBorder::Test() {
-    auto* ownerPlayerInterface = GetContext()->QueryInterface<GameEffects::IPlayerInterface>();
-    auto* opponentPlayerInterface = GetSubject()->QueryInterface<GameEffects::IPlayerInterface>();
-    if (!ownerPlayerInterface || !opponentPlayerInterface) return GameEffects::RequirementState::NotMet;
-    const auto* playerOwner = ownerPlayerInterface->GetPlayer();
-    const auto* playerOpponent = opponentPlayerInterface->GetPlayer();
-    if (playerOwner == playerOpponent) return GameEffects::RequirementState::NeverMet;
-
-    const int since = std::max(0, GameCore::Context::Globals::GetGame()->GetCurrentGameTurn() -
-        m_iNumberOfTurnsToIgnoreTroopsAfterLiberation);
-    if (playerOwner->GetDiplomacy().GetIncursionsSince(
-            playerOpponent->GetID(), GameCore::PromiseTypes::INCURSION_LIBERATED_CITY, since, nullptr) > 0)
-        return GameEffects::RequirementState::NeverMet;
-
-    const auto* map = GameCore::Context::Globals::GetMap();
-    const GameCore::PlayerTypes ownerId = playerOwner->GetID();
-    const auto& knownArmy = playerOwner->GetTargets().GetKnowledgeBase().GetArmyKnowledge(playerOpponent->GetID());
     int numUnitsInRange = 0;
     int numUnitsInRangeButInTheirTerritory = 0;
-    for (auto unitTypeKnowledge = knownArmy.begin(); unitTypeKnowledge != knownArmy.end(); ++unitTypeKnowledge) {
-        const int unitType = unitTypeKnowledge - knownArmy.begin();
-        const auto* unitDef = GameCore::Definitions::GetUnitDefinitions().At(static_cast<unsigned int>(unitType));
-        if (unitDef->IsMakeTradeRoute() || unitDef->IsSpy() ||
-            GameCore::Definition::Utility::NameToFormationClassType(unitDef->GetFormationClassHash()) ==
-                GameCore::FormationClassTypes::FORMATION_CLASS_CIVILIAN)
-            continue;
-        for (const auto& unitKnowledge : *unitTypeKnowledge) {
-            if (unitKnowledge.TurnsSinceObservation > 2) continue;
-            const HEXVec_i hexLoc(unitKnowledge.Location.x, unitKnowledge.Location.y);
-            bool inRange = false;
-            // Linux XP2 RVA 0x24115b0
-            auto visit = [&inRange, map, ownerId](const HEXVec_i& coord) {
-                inRange |= map->GetPlot(coord.i, coord.j) &&
-                    map->GetPlot(coord.i, coord.j)->GetOwner() == ownerId;
-            };
-            Hex::EnumerateNeighborhood(hexLoc, static_cast<unsigned>(m_AllowedDistance), visit);
-            if (inRange) {
-                const auto* plot = map->GetPlot(unitKnowledge.Location.x, unitKnowledge.Location.y);
-                if (plot->GetOwner() != playerOpponent->GetID()) ++numUnitsInRange;
-                else ++numUnitsInRangeButInTheirTerritory;
+    auto* ownerPlayerInterface = GetContext()->QueryInterface<GameEffects::IPlayerInterface>();
+    auto* opponentPlayerInterface = GetSubject()->QueryInterface<GameEffects::IPlayerInterface>();
+    if (ownerPlayerInterface && opponentPlayerInterface) {
+        const auto* playerOwner = ownerPlayerInterface->GetPlayer();
+        const auto* playerOpponent = opponentPlayerInterface->GetPlayer();
+        if (playerOwner == playerOpponent) return RequirementState::NeverMet;
+
+        int currentTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
+        int sinceTurn = currentTurn - m_iNumberOfTurnsToIgnoreTroopsAfterLiberation;
+        sinceTurn = std::max(0, sinceTurn);
+        if (playerOwner->GetDiplomacy().GetIncursionsSince(
+                playerOpponent->GetID(), GameCore::PromiseTypes::INCURSION_LIBERATED_CITY, sinceTurn, nullptr) > 0)
+            return RequirementState::NeverMet;
+
+        const auto* const map = GameCore::Context::Globals::GetMap();
+        const GameCore::PlayerTypes ownerId = playerOwner->GetID();
+        const auto& knownArmy = playerOwner->GetTargets().GetKnowledgeBase().GetArmyKnowledge(playerOpponent->GetID());
+        for (auto unitTypeKnowledge = knownArmy.begin(); unitTypeKnowledge != knownArmy.end(); ++unitTypeKnowledge) {
+            int unitType = unitTypeKnowledge - knownArmy.begin();
+            const auto* const unitDef = GameCore::Definitions::GetUnitDefinitions().At(static_cast<unsigned int>(unitType));
+            if (unitDef->IsMakeTradeRoute() || unitDef->IsSpy() ||
+                GameCore::Definition::Utility::NameToFormationClassType(unitDef->GetFormationClassHash()) ==
+                    GameCore::FormationClassTypes::FORMATION_CLASS_CIVILIAN)
+                continue;
+
+            for (const auto& unitKnowledge : *unitTypeKnowledge) {
+                if (unitKnowledge.TurnsSinceObservation <= 2) {
+                    const auto& location = unitKnowledge.Location;
+                    HEXVec_i hexLoc(location.x, location.y);
+                    bool inRange = false;
+                    // Linux XP2 RVA 0x24115b0
+                    auto enumerateNeighborhood = [&inRange, map, ownerId](const HEXVec_i& coord) {
+                        inRange |= map->GetPlot(coord.i, coord.j) &&
+                            map->GetPlot(coord.i, coord.j)->GetOwner() == ownerId;
+                    };
+                    Hex::EnumerateNeighborhood(hexLoc, static_cast<unsigned>(m_AllowedDistance), enumerateNeighborhood);
+                    if (inRange) {
+                        if (map->GetPlot(location.x, location.y)->GetOwner() == playerOpponent->GetID()) {
+                            ++numUnitsInRangeButInTheirTerritory;
+                        } else {
+                            ++numUnitsInRange;
+                        }
+                    }
+                }
             }
         }
+
+        numUnitsInRange = numUnitsInRange + numUnitsInRangeButInTheirTerritory / 4;
+        if (numUnitsInRange >= m_NumberUnits) {
+            ownerPlayerInterface->EditPlayer()->EditDiplomacy().UpdatePromise(
+                playerOpponent->GetID(), GameCore::PromiseTypes::PLEDGE_KEEP_TROOPS_AWAY_FROM_ME);
+            return RequirementState::Met;
+        }
     }
-    if (numUnitsInRange + numUnitsInRangeButInTheirTerritory / 4 < m_NumberUnits)
-        return GameEffects::RequirementState::NotMet;
-    ownerPlayerInterface->EditPlayer()->EditDiplomacy().UpdatePromise(
-        playerOpponent->GetID(), GameCore::PromiseTypes::PLEDGE_KEEP_TROOPS_AWAY_FROM_ME);
-    return GameEffects::RequirementState::Met;
+    return RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23b5ca0
