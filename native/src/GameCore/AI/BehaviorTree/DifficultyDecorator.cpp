@@ -19,37 +19,43 @@ unsigned int DifficultyDecorator::Next(unsigned int current, const GameCore::AI:
 ACTION_STATE DifficultyDecorator::Update(DecisionState & decision, NodeData & data, const GameCore::Player::Instance & owner, BehaviorTree & currentTree) {
     auto & myData = data.InDifficulty;
     if (myData.LowDifficulty == HandicapTypes{} && myData.HighDifficulty == HandicapTypes{}) {
-        int difficultyIndex = -1;
-        if (myData.LowEndDifficulty.Get()) {
+        if (myData.LowEndDifficulty.Get() == nullptr) {
+            myData.LowDifficulty = HandicapTypes::NO_HANDICAP;
+        } else {
             const auto * difficultyDef = GameCore::Definitions::GetDifficultyDefinitions().Find(
                 GameCore::Utilities::MakeHash(myData.LowEndDifficulty.Get()->c_str()));
-            if (difficultyDef) difficultyIndex = static_cast<int>(difficultyDef->GetCollectionIndex());
+            myData.LowDifficulty = difficultyDef != nullptr
+                ? static_cast<HandicapTypes>(difficultyDef->GetCollectionIndex())
+                : HandicapTypes::NO_HANDICAP;
         }
-        myData.LowDifficulty = static_cast<HandicapTypes>(difficultyIndex);
 
-        difficultyIndex = -1;
-        if (myData.HighEndDifficulty.Get()) {
+        if (myData.HighEndDifficulty.Get() == nullptr) {
+            myData.HighDifficulty = HandicapTypes::NO_HANDICAP;
+        } else {
             const auto * difficultyDef = GameCore::Definitions::GetDifficultyDefinitions().Find(
                 GameCore::Utilities::MakeHash(myData.HighEndDifficulty.Get()->c_str()));
-            if (difficultyDef) difficultyIndex = static_cast<int>(difficultyDef->GetCollectionIndex());
+            myData.HighDifficulty = difficultyDef != nullptr
+                ? static_cast<HandicapTypes>(difficultyDef->GetCollectionIndex())
+                : HandicapTypes::NO_HANDICAP;
         }
-        myData.HighDifficulty = static_cast<HandicapTypes>(difficultyIndex);
     }
 
-    if ((static_cast<int>(myData.HighDifficulty) & static_cast<int>(myData.LowDifficulty)) == -1)
+    if (myData.HighDifficulty == HandicapTypes::NO_HANDICAP &&
+        myData.LowDifficulty == HandicapTypes::NO_HANDICAP)
         return ACTION_STATE::BT_ERROR;
 
     auto handicap = owner.GetHandicap();
     if (myData.ApplyToOpponent.Get() && *myData.ApplyToOpponent.Get())
         handicap = currentTree.GetTrigger().Handicap;
 
-    if (handicap != static_cast<HandicapTypes>(-1)) {
-        ACTION_STATE failCase = ACTION_STATE::BT_SUCCESS;
-        if (myData.FailIfOutside.Get())
-            failCase = *myData.FailIfOutside.Get() ? ACTION_STATE::BT_FAILURE : ACTION_STATE::BT_SUCCESS;
-
-        if ((myData.LowDifficulty != static_cast<HandicapTypes>(-1) && handicap < myData.LowDifficulty) ||
-            (myData.HighDifficulty != static_cast<HandicapTypes>(-1) && handicap > myData.HighDifficulty)) {
+    if (handicap != HandicapTypes::NO_HANDICAP) {
+        ACTION_STATE failCase = myData.FailIfOutside.Get() && *myData.FailIfOutside.Get()
+            ? ACTION_STATE::BT_FAILURE : ACTION_STATE::BT_SUCCESS;
+        if (myData.LowDifficulty != HandicapTypes::NO_HANDICAP && handicap < myData.LowDifficulty) {
+            decision.StartAt = decision.Jump;
+            return failCase;
+        }
+        if (myData.HighDifficulty != HandicapTypes::NO_HANDICAP && handicap > myData.HighDifficulty) {
             decision.StartAt = decision.Jump;
             return failCase;
         }

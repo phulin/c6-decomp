@@ -1,10 +1,11 @@
 #include "GameCore/AI/BehaviorTree/ClearPlotNode.hpp"
 #include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"
+#include "GameCore/AI/BehaviorTree/SharedData.inl"
 #include "GameCore/AI/BehaviorTree/NodeData.hpp"
 #include "GameCore/AI/Control/Manager.hpp"
 #include "GameCore/AI/Planning/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
-#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Operations/HarvestResource.hpp"
@@ -13,6 +14,7 @@
 #include "GameCore/Unit/Operations/RemoveFeature.hpp"
 #include "GameCore/Unit/Operations/RemoveImprovement.hpp"
 #include "GameCore/Unit/Operations/Request.hpp"
+#include "Types/Vector.inl"
 
 namespace GameCore::AI::BehaviorTree {
 
@@ -23,31 +25,30 @@ ACTION_STATE ClearPlotNode::Update(NodeData& data, const Player::Instance& owner
     myData.ChosenBuilder = static_cast<GameCore::IDType>(-1);
 
     GameCore::IdList myUnits;
-    if (myData.BuilderUnit.Get()) {
+    if (!myData.BuilderUnit.Get()) {
+        owner.GetAiControlManager().GetMyUnits(tree.GetControlId(), myUnits);
+    } else {
         const auto* idList = myData.BuilderUnit.Get();
         for (auto it = idList->begin(); it != idList->end(); ++it)
             myUnits.push_back(it->Item);
-    } else {
-        owner.GetAiControlManager().GetMyUnits(tree.GetControlId(), myUnits);
     }
 
     bool hasBuilderOnWay = false;
     for (GameCore::IdList::const_iterator it = myUnits.begin(); it != myUnits.end(); ++it) {
         auto* unit = owner.GetUnits().Find(*it);
-        if (!unit) continue;
-        if (unit->IsDelayedDeath()) continue;
-        if (unit->GetBuildCharges() <= 0) continue;
-
-        if (!goal || unit->GetLocation() == *goal ||
-            (unit->GetAiPlanner() && unit->GetAiPlanner()->CanReach(*goal, 1, true, 0, nullptr))) {
-            myData.ChosenBuilder = unit->GetID();
-            return ACTION_STATE::BT_SUCCESS;
+        if (unit && !unit->IsDelayedDeath() && unit->GetBuildCharges() > 0) {
+            if (!goal || unit->GetLocation() == *goal ||
+                (unit->GetAiPlanner() && unit->GetAiPlanner()->CanReach(*goal, 1, true, 0, nullptr))) {
+                myData.ChosenBuilder = unit->GetID();
+                return ACTION_STATE::BT_SUCCESS;
+            } else if (unit->GetAiPlanner() && unit->GetAiPlanner()->CanReach(*goal, 1, false, 0, nullptr)) {
+                hasBuilderOnWay = true;
+            }
         }
-        if (unit->GetAiPlanner() && unit->GetAiPlanner()->CanReach(*goal, 1, false, 0, nullptr))
-            hasBuilderOnWay = true;
     }
 
-    return hasBuilderOnWay ? ACTION_STATE::BT_RUNNING : ACTION_STATE::BT_FAILURE;
+    if (hasBuilderOnWay) return ACTION_STATE::BT_RUNNING;
+    return ACTION_STATE::BT_FAILURE;
 }
 
 // Linux XP2 RVA 0x26df7d0

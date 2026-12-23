@@ -15,25 +15,18 @@ ACTION_STATE IsAtWarNode::Update(NodeData & data, ACTION_STATE, bool,
                                  BehaviorTree & currentTree) {
     IsAtWarData & myData = data.IsAtWar;
 
-    const int * count = myData.MinimumNeeded.Get();
-    const int minNumberNeeded = count ? *myData.MinimumNeeded.Get() : 1;
+    int minNumberNeeded = myData.MinimumNeeded.Get() != nullptr ? *myData.MinimumNeeded.Get() : 1;
+    bool includeBarbarians = myData.IncludeBarbarians.Get() != nullptr && *myData.IncludeBarbarians.Get();
+    bool withOpTarget = myData.WithOperationTarget.Get() != nullptr && *myData.WithOperationTarget.Get();
 
-    const bool includeBarbarians =
-        myData.IncludeBarbarians.Get() && *myData.IncludeBarbarians.Get();
+    // XP2 checks the SkipMinors binding, then reads WithOperationTarget.
+    bool skipMinors = myData.SkipMinors.Get() != nullptr && *myData.WithOperationTarget.Get();
 
-    bool withOpTarget =
-        myData.WithOperationTarget.Get() && *myData.WithOperationTarget.Get();
+    const GameCore::AI::Operation::Operation * const operation = currentTree.GetOperation();
+    if (withOpTarget && operation == nullptr) return ACTION_STATE::BT_ERROR;
 
-    // XP2 checks the +0x30 SkipMinors binding, then reads +0x20 WithOperationTarget.
-    bool skipMinors = false;
-    if (myData.SkipMinors.Get()) skipMinors = *myData.WithOperationTarget.Get();
-
-    const GameCore::AI::Operation::Operation * operation = currentTree.GetOperation();
-    if (withOpTarget && !operation) return ACTION_STATE::BT_ERROR;
-
-    const GameCore::PlayerTypes neededPlayer = withOpTarget
-        ? operation->GetEnemyPlayer()
-        : static_cast<GameCore::PlayerTypes>(-1);
+    GameCore::PlayerTypes neededPlayer = withOpTarget
+        ? operation->GetEnemyPlayer() : GameCore::PlayerTypes::NO_PLAYER;
 
     myData.CurrentWars = 0;
     if (skipMinors && operation &&
@@ -41,14 +34,13 @@ ACTION_STATE IsAtWarNode::Update(NodeData & data, ACTION_STATE, bool,
         return ACTION_STATE::BT_SUCCESS;
 
     for (GameCore::PlayerTypes i : GameCore::Player::Manager::GetInstance().GetAliveIDs()) {
-        if (i == owner.GetID() ||
-            (GameCore::Player::Manager::GetInstance().IsBarbarian(i) && !includeBarbarians))
-            continue;
-        if (!owner.IsAtWarWith(i)) continue;
-
-        if (i == neededPlayer) withOpTarget = false;
-        if (!withOpTarget && ++myData.CurrentWars >= minNumberNeeded)
-            return ACTION_STATE::BT_SUCCESS;
+        if (i != owner.GetID() &&
+            (!GameCore::Player::Manager::GetInstance().IsBarbarian(i) || includeBarbarians) &&
+            owner.IsAtWarWith(i)) {
+            if (i == neededPlayer) withOpTarget = false;
+            if (!withOpTarget && ++myData.CurrentWars >= minNumberNeeded)
+                return ACTION_STATE::BT_SUCCESS;
+        }
     }
 
     return ACTION_STATE::BT_FAILURE;
