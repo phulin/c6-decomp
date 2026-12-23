@@ -5,7 +5,7 @@
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Player/Districts.hpp"
-#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
 #include "Types/Vector.inl"
 #include "Serialization/Array.inl"
 #include "Serialization/FieldStreams.inl"

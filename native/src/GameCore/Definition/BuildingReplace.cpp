@@ -24,11 +24,6 @@ uint32 GameCore::Definition::BuildingReplace::GetCivUniqueBuildingTypeHash() con
     return m_CivUniqueBuildingTypeHash;
 }
 
-// Linux XP2 RVA 0x2a5be20
-uint32 GameCore::Definition::BuildingReplace::GetCollectionIndex() const {
-    return m_CollectionIndex;
-}
-
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21ed920

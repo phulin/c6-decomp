@@ -34,4 +34,9 @@ inline bool Building::IsAllowsHolyCity() const {
     return m_AllowsHolyCity;
 }
 
+// Linux XP2 RVA 0x26ac1f0
+inline const BuildingReplaceReferenceCollection & Building::GetReplacesCollection() const {
+    return m_ReplacesCollection;
+}
+
 } // namespace GameCore::Definition
