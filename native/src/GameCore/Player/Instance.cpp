@@ -747,11 +747,6 @@ GameCore::AI::Homeland & Instance::GetHomelandAI() {
     return *m_pkHomelandAI;
 }
 
-// Linux XP2 RVA 0x2020570
-GameCore::AI::Tactical & Instance::GetTacticalAI() {
-    return *m_pkTacticalAI;
-}
-
 // Linux XP2 RVA 0x208ea40
 const GameCore::Player::WMDs & Instance::GetWMDs() const {
     return *m_pkWMDs;
@@ -804,16 +799,6 @@ GameCore::AI::Military & Instance::GetMilitaryAI() {
 // Linux XP2 RVA 0x1fcd0f0
 const GameCore::Player::Trade & Instance::GetTrade() const {
     return *m_pkTrade;
-}
-
-// Linux XP2 RVA 0x1fcd110
-const GameCore::Player::Techs & Instance::GetTechs() const {
-    return *m_pkTechs;
-}
-
-// Linux XP2 RVA 0x1fcd150
-const GameCore::AI::Targets & Instance::GetTargets() const {
-    return *m_pkTargetingAI;
 }
 
 // Linux XP2 RVA 0x1fcd190
@@ -964,11 +949,6 @@ const GameCore::Player::StartingValues & Instance::GetStartingValues() {
 // Linux XP2 RVA 0x2103ff0
 bool Instance::WasEverAlive() const {
     return m_bWasEverAlive.get();
-}
-
-// Linux XP2 RVA 0x2189e70
-GameCore::Player::Techs & Instance::EditTechs() {
-    return *m_pkTechs;
 }
 
 // Linux XP2 RVA 0x21de240

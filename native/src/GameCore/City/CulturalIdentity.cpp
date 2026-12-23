@@ -1,3 +1,4 @@
+#include "GameCore/Context/Logging.inl"
 #include "FixedPointT.inl"
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "FAutoVariableAccess.inl"

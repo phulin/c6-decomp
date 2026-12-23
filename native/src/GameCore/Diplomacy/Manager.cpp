@@ -1,3 +1,4 @@
+#include "GameCore/Diplomacy/Action/Instance.inl"
 #include "GameCore/Diplomacy/Manager.hpp"
 #include "GameCore/Diplomacy/Action/Instance.hpp"
 #include "GameCore/Diplomacy/Deal/Manager.hpp"

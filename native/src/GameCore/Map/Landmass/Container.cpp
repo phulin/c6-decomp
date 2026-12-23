@@ -1,3 +1,4 @@
+#include "GameCore/Map/Landmass/Instance.inl"
 #include "GameCore/Map/Landmass/Instance.hpp"
 #include "RecycledIDContainer.inl"
 #include "ASL/StdLib/Sort.inl"

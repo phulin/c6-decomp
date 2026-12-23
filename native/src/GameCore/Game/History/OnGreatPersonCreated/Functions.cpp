@@ -1,3 +1,4 @@
+#include "GameCore/Definition/GreatPersonIndividual.inl"
 #include "GameCore/Game/History/OnGreatPersonCreated/Functions.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Functions.hpp"

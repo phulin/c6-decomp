@@ -40,4 +40,14 @@ inline GameCore::ResourceTypes Instance::GetResourceType() const {
     return static_cast<ResourceTypes>(m_kVariants.m_eResourceType);
 }
 
+// Linux XP2 RVA 0x20f31b0
+inline int Instance::GetX() const {
+    return m_kConstants.m_iX;
+}
+
+// Linux XP2 RVA 0x20f31c0
+inline int Instance::GetY() const {
+    return m_kConstants.m_iY;
+}
+
 } // namespace GameCore::Map::Plot

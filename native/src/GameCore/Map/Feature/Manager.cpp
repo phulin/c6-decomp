@@ -1,3 +1,4 @@
+#include "GameCore/Map/Feature/Volcano.inl"
 #include "FixedPointT.inl"
 #include "FAutoVariableAccess.inl"
 #include "FAutoVariableConstructor.inl"

@@ -1,3 +1,4 @@
+#include "GameCore/Player/Instance.inl"
 #include "FAutoVariableAccess.inl"
 #include "AutoVariable/Functions.hpp"
 #include "FAutoVariableConstructor.inl"

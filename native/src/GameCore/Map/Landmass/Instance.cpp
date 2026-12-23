@@ -42,11 +42,6 @@ void Landmass::Instance::SetID(int iID) {
     m_iID = iID;
 }
 
-// Linux XP2 RVA 0x2907700
-int Landmass::Instance::GetPlotCount() const {
-    return m_iNumPlots;
-}
-
 // Linux XP2 RVA 0x2d19d20
 const GameCore::PlotCoord & Landmass::Instance::GetCentroid() const {
     return m_kCentroid;

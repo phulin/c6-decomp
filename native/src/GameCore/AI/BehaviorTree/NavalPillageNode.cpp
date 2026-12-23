@@ -1,3 +1,6 @@
+#include "GameCore/AI/Planning/Instance.inl"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Unit/Instance.inl"
 #include "GameCore/AI/CombatOrders.hpp"
 #include "GameCore/AI/TargetList.inl"
 #include "GameCore/AI/BehaviorTree/NavalPillageNode.hpp"

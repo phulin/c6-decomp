@@ -19,20 +19,11 @@ uint Instance::GetSubType() const { return m_eSubType; }
 // Linux XP2 RVA 0x2910570
 void Instance::SetSubType(uint eSubType) { m_eSubType = eSubType; }
 
-// Linux XP2 RVA 0x206f930
-PlayerTypes Instance::GetFromPlayer() const { return m_eFromPlayer; }
-
 // Linux XP2 RVA 0x290e8c0
 void Instance::SetFromPlayer(PlayerTypes ePlayer) { m_eFromPlayer = ePlayer; }
 
-// Linux XP2 RVA 0x290e8a0
-PlayerTypes Instance::GetToPlayer() const { return m_eToPlayer; }
-
 // Linux XP2 RVA 0x290e8d0
 void Instance::SetToPlayer(PlayerTypes ePlayer) { m_eToPlayer = ePlayer; }
-
-// Linux XP2 RVA 0x29155a0
-uint Instance::GetFlags() const { return m_uiOptionFlags; }
 
 // Linux XP2 RVA 0x29155e0
 void Instance::SetFlags(uint uiFlags) { m_uiOptionFlags = uiFlags; }
