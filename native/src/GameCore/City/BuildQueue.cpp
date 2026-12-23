@@ -78,6 +78,7 @@ const GameCore::City::Instance & BuildQueue::GetCity() const {
 #include "GameCore/Definition/MutuallyExclusiveDistrict.hpp"
 #include "GameCore/Definition/Project.hpp"
 #include "GameCore/Definition/Project_XP1.hpp"
+#include "GameCore/Definition/ProjectReference.hpp"
 #include "GameCore/Definition/Project_MODE.hpp"
 #include "GameCore/Definition/Project_XP2.hpp"
 #include "GameCore/Definition/ProjectPrereq.hpp"
@@ -2655,14 +2656,17 @@ bool BuildQueue::CanAdvance(GameCore::ProjectTypes eProject, bool bIsExclusionTe
     if (GetCity().IsDelayedDeath()) return false;
 
     auto & kPlayer = Context::Globals::GetPlayer(GetCity().GetOwner());
-    const auto * pProjectInfo = Definitions::GetProjectDefinitions().At(uint(eProject));
+    const GameCore::Definition::ProjectReference pProjectInfo =
+        Definitions::GetProjectDefinitions().At(uint(eProject));
     if (!pProjectInfo || kPlayer.GetCities().IsCityProductionBanned(eProject)) return false;
     if (pProjectInfo->IsUnlocksFromEffect() && !kPlayer.GetSpecialAllowedProject(eProject)) return false;
 
-    const auto * pProjectXP1Info = Definitions::GetProject_XP1Definitions().Find(pProjectInfo->GetTypeHash());
+    const GameCore::Definition::Project_XP1 *const pProjectXP1Info =
+        Definitions::GetProject_XP1Definitions().Find(pProjectInfo->GetTypeHash());
     if (pProjectXP1Info && pProjectXP1Info->IsUnlocksFromEffect() &&
         !kPlayer.GetSpecialAllowedProject(eProject)) return false;
-    const auto * pProjectXP2Info = Definitions::GetProject_XP2Definitions().Find(pProjectInfo->GetTypeHash());
+    const GameCore::Definition::Project_XP2 *const pProjectXP2Info =
+        Definitions::GetProject_XP2Definitions().Find(pProjectInfo->GetTypeHash());
     if (pProjectXP2Info && pProjectXP2Info->IsUnlocksFromEffect() &&
         !kPlayer.GetSpecialAllowedProject(eProject)) return false;
 
@@ -2693,30 +2697,34 @@ bool BuildQueue::CanAdvance(GameCore::ProjectTypes eProject, bool bIsExclusionTe
         !kHeroesManager.CanAdvanceProject(GetCity(), eProject, bIsExclusionTest, pkResults)) return false;
 
     bool bPrereqProjectsValid = true;
-    for (const auto * pPrereqsInfo : pProjectInfo->GetPrereqProjectCollectionReference()) {
+    for (const GameCore::Definition::ProjectPrereq *const pPrereqsInfo :
+         pProjectInfo->GetPrereqProjectCollectionReference()) {
         if (!pPrereqsInfo) continue;
-        const auto * pPrereqProjectInfo = pPrereqsInfo->GetPrereqProjectReference();
+        const GameCore::Definition::ProjectReference pPrereqProjectInfo =
+            pPrereqsInfo->GetPrereqProjectReference();
         if (pPrereqProjectInfo &&
             kPlayer.GetStats().GetNumProjectsAdvanced(ProjectTypes(pPrereqProjectInfo->GetCollectionIndex())) <
                 pPrereqsInfo->GetMinimumPlayerInstances()) bPrereqProjectsValid = false;
     }
     if (!bPrereqProjectsValid) return false;
 
-    const auto * prereqTech = pProjectInfo->GetPrereqTechReference();
+    const GameCore::Definition::Technology *const prereqTech = pProjectInfo->GetPrereqTechReference();
     if (prereqTech && !kPlayer.GetTechs().HasTech(TechTypes(prereqTech->GetCollectionIndex()))) return false;
-    const auto * prereqCivic = pProjectInfo->GetPrereqCivicReference();
+    const GameCore::Definition::Civic *const prereqCivic = pProjectInfo->GetPrereqCivicReference();
     if (prereqCivic && !kPlayer.GetCulture().HasCivic(CivicTypes(prereqCivic->GetCollectionIndex()))) return false;
 
     bool bDistrictValid = true;
-    const auto * prereqDistrict = pProjectInfo->GetPrereqDistrictReference();
+    const GameCore::Definition::District *const prereqDistrict = pProjectInfo->GetPrereqDistrictReference();
     if (prereqDistrict) {
         auto ePrereqDistrict = DistrictTypes(prereqDistrict->GetCollectionIndex());
         if (!GetCity().GetDistricts().HasDistrict(ePrereqDistrict, false, false)) {
             bDistrictValid = false;
-            const auto & replacementDistricts = prereqDistrict->GetReplacedByCollection();
-            for (const auto * replacementDistrictRef : replacementDistricts) {
+            const GameCore::Definition::DistrictReplaceReferenceCollection & replacementDistricts =
+                prereqDistrict->GetReplacedByCollection();
+            for (const GameCore::Definition::DistrictReplace *const & replacementDistrictRef : replacementDistricts) {
                 if (!replacementDistrictRef) continue;
-                const auto * replacementDistrict = replacementDistrictRef->GetReplacementDistrictReference();
+                const GameCore::Definition::District *const replacementDistrict =
+                    replacementDistrictRef->GetReplacementDistrictReference();
                 if (!replacementDistrict) continue;
                 const auto eReplacementDistrict = DistrictTypes(replacementDistrict->GetCollectionIndex());
                 if (kPlayer.GetDistricts().CanEverZone(eReplacementDistrict) &&
@@ -2731,19 +2739,21 @@ bool BuildQueue::CanAdvance(GameCore::ProjectTypes eProject, bool bIsExclusionTe
     }
 
     const auto & kCityBuildings = GetCity().GetBuildings();
-    for (const auto * pProjectBuildingCostInfo : Definitions::GetProject_BuildingCostDefinitions()) {
+    for (GameCore::Definition::Project_BuildingCost *const pProjectBuildingCostInfo :
+         Definitions::GetProject_BuildingCostDefinitions()) {
         if (!pProjectBuildingCostInfo || pProjectBuildingCostInfo->GetProjectTypeHash() !=
                 pProjectInfo->GetProjectTypeHash()) continue;
         if (!pProjectBuildingCostInfo->GetConsumedBuildingReference()) continue;
-        const auto eConsumeBuilding = BuildingTypes(
+        auto eConsumeBuilding = BuildingTypes(
             pProjectBuildingCostInfo->GetConsumedBuildingReference()->GetCollectionIndex());
         if (eConsumeBuilding != BuildingTypes(-1) && !kCityBuildings.HasBuilding(eConsumeBuilding)) return false;
     }
 
     if (pProjectXP2Info) {
-        const auto * pRequiredBuildingInfo = pProjectXP2Info->GetRequiredBuildingReference();
+        const GameCore::Definition::Building *const pRequiredBuildingInfo =
+            pProjectXP2Info->GetRequiredBuildingReference();
         if (pRequiredBuildingInfo) {
-            const auto eRequiredBuilding = kPlayer.GetCities().GetBuildBuilding(
+            const GameCore::BuildingTypes eRequiredBuilding = kPlayer.GetCities().GetBuildBuilding(
                 BuildingTypes(pRequiredBuildingInfo->GetCollectionIndex()));
             if (eRequiredBuilding != BuildingTypes(-1) && !kCityBuildings.HasBuilding(eRequiredBuilding))
                 return false;
@@ -2751,7 +2761,7 @@ bool BuildQueue::CanAdvance(GameCore::ProjectTypes eProject, bool bIsExclusionTe
     }
 
     if (pProjectXP2Info && pProjectXP2Info->GetCreateBuildingReference()) {
-        const auto eCreateBuilding = BuildingTypes(
+        auto eCreateBuilding = BuildingTypes(
             pProjectXP2Info->GetCreateBuildingReference()->GetCollectionIndex());
         if (Context::Globals::GetPlayer(GetCity().GetOwner()).GetCities().IsCityProductionBanned(eCreateBuilding))
             return false;
@@ -2771,7 +2781,7 @@ bool BuildQueue::CanAdvance(GameCore::ProjectTypes eProject, bool bIsExclusionTe
 
     if (pProjectInfo->IsOuterDefenseRepair()) {
         const auto & kCombat = GetCity().GetCombat();
-        const int iLastDamageTurn = kCombat.GetLastTurnAnyDistrictDamaged();
+        int iLastDamageTurn = kCombat.GetLastTurnAnyDistrictDamaged();
         const int iCurrentTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
         const int iCooldown = Context::Globals::GetParameters()->COMBAT_HEAL_OUTER_DEFENSES_COOLDOWN();
         if (kCombat.GetOuterDefenseHitPoints() <= 0 || kCombat.GetHighestOuterDefenseDamage() <= 0 ||
@@ -2830,7 +2840,7 @@ bool BuildQueue::CanAdvance(GameCore::ProjectTypes eProject, bool bIsExclusionTe
         if (!kEconomicManager.CityHasResourceCorporation(&GetCity(), eResource, true, pkResults)) return false;
     }
 
-    const auto * prereqResource = pProjectInfo->GetPrereqResourceReference();
+    const GameCore::Definition::Resource *const prereqResource = pProjectInfo->GetPrereqResourceReference();
     if (prereqResource && !Map::Resource::Manager::CanAccessResourceForProjectProduction(
             GetCity(), ResourceTypes(prereqResource->GetCollectionIndex()))) {
         if (!pkResults) return false;
@@ -2842,14 +2852,14 @@ bool BuildQueue::CanAdvance(GameCore::ProjectTypes eProject, bool bIsExclusionTe
     }
 
     const auto & kResourceCosts = Definitions::GetProject_ResourceCostDefinitions();
-    for (const auto * pkResourceCostInfo : kResourceCosts) {
+    for (GameCore::Definition::Project_ResourceCost *const pkResourceCostInfo : kResourceCosts) {
         if (!pkResourceCostInfo || !pkResourceCostInfo->GetProjectReference() ||
             !pkResourceCostInfo->GetResourceReference() ||
             pkResourceCostInfo->GetProjectReference()->GetCollectionIndex() != uint(eProject)) continue;
         const auto eResource = ResourceTypes(pkResourceCostInfo->GetResourceReference()->GetCollectionIndex());
-        const int iNumResourcesNeeded = Rules::Economic::Get().AdjustForGameSpeed(
+        int iNumResourcesNeeded = Rules::Economic::Get().AdjustForGameSpeed(
             pkResourceCostInfo->GetStartProductionCost());
-        const int iAvailableResourceAmount = kPlayer.GetResources().GetResourceAmount(
+        int iAvailableResourceAmount = kPlayer.GetResources().GetResourceAmount(
             eResource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
         if (iAvailableResourceAmount < iNumResourcesNeeded) {
             if (!pkResults) return false;
@@ -2865,12 +2875,14 @@ bool BuildQueue::CanAdvance(GameCore::ProjectTypes eProject, bool bIsExclusionTe
         }
     }
 
-    const auto * pRequiredBuildingInfo = pProjectInfo->GetRequiredBuildingReference();
+    const GameCore::Definition::Building *const pRequiredBuildingInfo =
+        pProjectInfo->GetRequiredBuildingReference();
     if (pRequiredBuildingInfo) {
-        const auto eRequiredBuilding = kPlayer.GetCities().GetBuildBuilding(
+            const GameCore::BuildingTypes eRequiredBuilding = kPlayer.GetCities().GetBuildBuilding(
             BuildingTypes(pRequiredBuildingInfo->GetCollectionIndex()));
         if (eRequiredBuilding != BuildingTypes(-1)) {
-            const auto * pRequiredBuilding = Definitions::GetBuildingDefinitions().At(uint(eRequiredBuilding));
+            const GameCore::Definition::Building *const pRequiredBuilding =
+                Definitions::GetBuildingDefinitions().At(uint(eRequiredBuilding));
             if (!kCityBuildings.HasBuilding(eRequiredBuilding)) {
                 if (!pkResults) return false;
                 Localization::String szString = Localization::Lookup("LOC_PROJECT_FAILED_RESOURCE_REQUIREMENT");
