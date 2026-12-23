@@ -200,6 +200,43 @@ def needed_variants(image, obj, names, linked):
                 yield peer, name
 
 
+def template_aliases(image, objects, needed, aliases):
+    """Verify unregistered weak aliases using every definition in the catalog."""
+    # An explicit instantiation can export C1 and C2 at the same address,
+    # while other users of the template emit C2 alone. Require the actual
+    # alias in at least one object and check every emitted body independently.
+    names = set(needed) | set(needed.values())
+    emitted = defaultdict(list)
+    for obj in objects.values():
+        for name in names.intersection(obj.functions):
+            emitted[name].append(obj)
+    verified = {}
+    pending = {peer: name for peer, name in needed.items() if emitted[name]}
+    while pending:
+        proven = {}
+        for peer, name in pending.items():
+            if not all(verified_peer(image, obj, name, peer, aliases) for obj in emitted[name]):
+                continue
+            target, = image.functions[peer]
+            for obj in emitted[peer]:
+                copies = obj.functions[peer]
+                if len(copies) != 1 or copies[0].info != 34:
+                    break
+                if name in obj.functions:
+                    if obj.functions[name][0].info != 34:
+                        break
+                elif compare(image, target, obj, copies[0], aliases).status not in MATCHES:
+                    break
+            else:
+                proven[peer] = name
+        if not proven:
+            break
+        for peer, name in proven.items():
+            aliases[name] = verified[name] = (peer, "candidate")
+            del pending[peer]
+    return verified
+
+
 def candidate_aliases(args, image, groups, objects, profile, linked):
     """Follow registered definitions and prove their ABI variants from the leaves up."""
     needed = {}
@@ -232,6 +269,8 @@ def candidate_aliases(args, image, groups, objects, profile, linked):
         for row in csv.DictReader(stream, delimiter="\t"):
             definitions[row["linkage"]].append(ROOT / "native" / row["output"])
 
+    # Only a full catalog build includes all template instantiation units.
+    weak = {peer: name for peer, name in needed.items() if peer not in definitions}
     compiled = objects.copy()
     pending = {}
     while needed:
@@ -255,6 +294,8 @@ def candidate_aliases(args, image, groups, objects, profile, linked):
         for peer, name in proven.items():
             aliases[name] = verified[name] = (peer, "candidate")
             del pending[peer]
+    if weak and getattr(args, "catalog", False):
+        verified.update(template_aliases(image, objects, weak, aliases))
     return verified
 
 
