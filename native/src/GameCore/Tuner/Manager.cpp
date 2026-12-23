@@ -1,5 +1,6 @@
 #include "GameCore/Tuner/Manager.hpp"
 #include "Types/List.inl"
+#include "String/Buffer.inl"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Interfaces/IScriptSystem1.hpp"
 #include "lua_State.hpp"
