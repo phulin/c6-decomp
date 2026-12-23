@@ -3,7 +3,7 @@
 #include "GameCore/Optional.inl"
 #include "GameCore/Utilities/Functions.hpp"
 #include <utility>
-#include "GameCore/Definition/Civic.hpp"
+#include "GameCore/Definition/Civic.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/AI/ValueManager.hpp"
@@ -28,16 +28,6 @@
 #include "GameCore/Player/Processor.hpp"
 #include "GameCore/Unit/RockBand.hpp"
 #include "GameCore/Utilities/Queue.hpp"
-
-// Linux XP2 RVA 0x1fccdd0
-uint32 GameCore::Definition::Civic::GetCollectionIndex() const {
-    return m_CollectionIndex;
-}
-
-// Linux XP2 RVA 0x20172a0
-uint32 GameCore::Definition::Civic::GetTypeHash() const {
-    return m_CivicTypeHash;
-}
 
 // Linux XP2 RVA 0x20a0e60
 int32 GameCore::Definition::Civic::GetCost() const {

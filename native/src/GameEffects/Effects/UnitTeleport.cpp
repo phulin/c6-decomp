@@ -1,3 +1,5 @@
+#include "GameCore/Map/IInstance.inl"
+#include "GameCore/PlotCoord.inl"
 #include "FixedPointT.inl"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/UnitTeleport.hpp"
@@ -74,22 +76,19 @@ bool UnitTeleport::Apply(GameEffects::UnitReference object) {
     Types::BufferVector<uint16> aCandidates(pCandidatesBuffer, uiBufferSize);
     int iLargestEffectiveAreaRadius = kMap.GetGridWidth() / 2 > kMap.GetGridHeight() / 2
         ? kMap.GetGridWidth() / 2 : kMap.GetGridHeight() / 2;
-    int iMaxRange = std::min(m_iMaxRange, iLargestEffectiveAreaRadius);
+    int iMaxRange = std::min(iLargestEffectiveAreaRadius, m_iMaxRange);
     int iMinRange = std::min(m_iMinRange, iMaxRange);
-    int iRange = iMinRange - 1;
-    for (;;) {
-        ++iRange;
-        kMap.IterateRing(pkAreaCenter, static_cast<unsigned int>(iRange),
-            // Linux XP2 RVA 0x23fcec0
-            [&aCandidates, object](const GameCore::Map::Plot::Instance * plot) {
-                const unsigned int size = aCandidates.size();
-                if (!plot) return;
-                if (size > 36) return;
-                if (!GameCore::Unit::Operations::TeleportTo::IsValidTeleportDestination(object, plot)) return;
-                aCandidates.push_back(static_cast<unsigned short>(plot->GetIndex()));
-            });
+    // Linux XP2 RVA 0x23fcec0
+    auto checkCandidateFn = [&aCandidates, object](const GameCore::Map::Plot::Instance * plot) {
+        const unsigned int size = aCandidates.size();
+        if (!plot) return;
+        if (size > 36) return;
+        if (!GameCore::Unit::Operations::TeleportTo::IsValidTeleportDestination(object, plot)) return;
+        aCandidates.push_back(static_cast<unsigned short>(plot->GetIndex()));
+    };
+    for (int iRange = iMinRange; iRange <= iMaxRange; ++iRange) {
+        kMap.IterateRing(pkAreaCenter, static_cast<unsigned int>(iRange), checkCandidateFn);
         if (aCandidates.size() > 36) break;
-        if (iRange >= iMaxRange) break;
     }
 
     if (aCandidates.size()) {

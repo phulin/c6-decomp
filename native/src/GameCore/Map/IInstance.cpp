@@ -451,11 +451,6 @@ bool IInstance::IsNearContinent(const GameCore::Map::Plot::Instance * pkPlot,
 
 namespace GameCore::Map {
 
-// Linux XP2 RVA 0x21436d0
-int IInstance::GetGridHeight() const {
-    return m_kConstants.m_iGridHeight;
-}
-
 // Linux XP2 RVA 0x2799060
 GameCore::MapSizeTypes IInstance::GetMapSize() const {
     return m_kConstants.m_eMapSizeType;

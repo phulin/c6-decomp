@@ -1,3 +1,5 @@
+#include "GameCore/Player/ComponentIDAccess.inl"
+#include "GameCore/Player/Instance.inl"
 #include "GameEffects/Effects/KillEmergencyTargetSpyInCity.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -48,29 +50,25 @@ bool KillEmergencyTargetSpyInCity::Apply(GameEffects::CityReference object) {
     auto & manager = GameCore::Emergency::Manager::Edit();
     GameEffects::ModifierObjectReferenceList modifiers;
     auto * emergencyInterface = m_Owner->QueryInterface<GameEffects::IEmergencyInterface>();
-    if (!emergencyInterface)
-        return false;
-
-    auto * emergency = manager.EditEmergency(emergencyInterface->GetEmergency());
-    if (!emergency)
-        return true;
-
-    const auto * map = GameCore::Context::Globals::GetMap();
-    const auto & unitContainer = map->GetUnits();
-    const auto * plot = object->GetPlot();
-    const GameCore::PlotCoord location = plot->GetLocation();
-    const auto & units = unitContainer.GetUnits(location, 2);
-    for (auto unit = units.begin(); unit != units.end(); ++unit) {
-        if (unit->IsValid()) {
-            auto & player = GameCore::Context::Globals::GetPlayer(unit->GetOwner());
-            auto * spy = player.GetUnits().Find(unit->GetID());
-            if (spy && spy->GetOwner() == emergency->GetTarget()) {
-                auto & espionage = GameCore::Rules::Espionage::Get();
-                espionage.CaptureSpy(spy->GetEspionage().GetOperation(), spy, nullptr);
+    if (emergencyInterface) {
+        const auto & emergencyRef = emergencyInterface->GetEmergency();
+        auto * emergency = manager.EditEmergency(emergencyRef);
+        if (emergency) {
+            const auto & unitContainer = GameCore::Context::Globals::GetMap()->GetUnits();
+            const auto & units = unitContainer.GetUnits(object->GetPlot()->GetLocation(), 2);
+            for (auto unit = units.begin(); unit != units.end(); ++unit) {
+                if (unit->IsValid()) {
+                    auto & player = GameCore::Context::Globals::GetPlayer(unit->GetOwner());
+                    auto * spy = player.GetUnits().Find(unit->GetID());
+                    if (spy && spy->GetOwner() == emergency->GetTarget()) {
+                        GameCore::Rules::Espionage::Get().CaptureSpy(spy->GetEspionage().GetOperation(), spy, nullptr);
+                    }
+                }
             }
         }
+        return true;
     }
-    return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x23aec60

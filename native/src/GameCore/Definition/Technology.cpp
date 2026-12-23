@@ -29,11 +29,6 @@
 #include "GameCore/Player/Techs.hpp"
 #include "GameCore/Utilities/Queue.hpp"
 
-// Linux XP2 RVA 0x20165d0
-uint32 GameCore::Definition::Technology::GetTypeHash() const {
-    return m_TechnologyTypeHash;
-}
-
 // Linux XP2 RVA 0x210ce20
 int32 GameCore::Definition::Technology::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;

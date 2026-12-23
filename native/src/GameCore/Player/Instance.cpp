@@ -836,11 +836,6 @@ const GameCore::Player::Stats & Instance::GetStats() const {
     return *m_pkStats;
 }
 
-// Linux XP2 RVA 0x1fe28b0
-const GameCore::Player::Culture & Instance::GetCulture() const {
-    return *m_pkCulture;
-}
-
 // Linux XP2 RVA 0x1fe50a0
 GameCore::AI::Economic & Instance::GetEconomicAI() {
     return *m_pkEconomicAI;

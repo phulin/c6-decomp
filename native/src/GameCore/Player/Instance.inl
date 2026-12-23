@@ -90,4 +90,9 @@ inline GameCore::Player::Units & Instance::EditUnits() {
     return *m_pkUnits;
 }
 
+// Linux XP2 RVA 0x1fe28b0
+inline const GameCore::Player::Culture & Instance::GetCulture() const {
+    return *m_pkCulture;
+}
+
 } // namespace GameCore::Player
