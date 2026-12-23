@@ -3,7 +3,7 @@
 #include "GameCore/Player/DistrictID.hpp"
 #include "GameCore/Map/CityContainer.hpp"
 #include "GameCore/Map/IInstance.hpp"
-#include "GameCore/Map/Plot/CityAttributes.hpp"
+#include "GameCore/Map/Plot/CityAttributes.inl"
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/PlotCoord.hpp"
 

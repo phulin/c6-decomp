@@ -1,5 +1,5 @@
 #include "GameCore/Player/ComponentID.inl"
-#include "GameCore/Map/Plot/CityAttributes.hpp"
+#include "GameCore/Map/Plot/CityAttributes.inl"
 #include "GameCore/Cache/Map/CityPlots.hpp"
 #include "GameCore/Cache/City/Instance.hpp"
 #include "GameCore/Cache/Map/Instance.hpp"
