@@ -248,13 +248,13 @@ bool CityBuild::DoTurn(GameCore::AI::Control::ControlPriority priority) {
 
 // Linux XP2 RVA 0x1fdc450
 GameCore::DistrictTypes CityBuild::GetBestDistrict(GameCore::PlotCoord& location) const {
-    const int numDistricts = Definitions::GetDistrictDefinitions().GetCount();
+    int numDistricts = Definitions::GetDistrictDefinitions().GetCount();
     GameCore::FixedPoint bestPresentValue = ValueManager::INVALID_PV;
     GameCore::DistrictTypes bestDistrict = GameCore::DistrictTypes(-1);
     for (const GameCore::AI::CityPlotEvaluation& plotEval : m_plotEvaluations) {
         const GameCore::AI::CityPlotInfo& eval = plotEval.GetEvaluation();
         if (!eval.CanBuildDistrict || (!eval.Owned && !eval.CanPurchase)) continue;
-        const GameCore::FixedPoint reservationValue = IsValidReservation(*eval.Reservation)
+        GameCore::FixedPoint reservationValue = IsValidReservation(*eval.Reservation)
             ? eval.Reservation->Value : ValueManager::INVALID_PV;
         for (int i = 0; i < numDistricts; ++i) {
             const GameCore::FixedPoint& presentValue = eval.DistrictPresentValue[i];
@@ -1463,19 +1463,23 @@ GameCore::FixedPoint CityBuild::PresentValueOf(
     GameCore::FixedPoint best = ValueManager::INVALID_PV;
     if (improvement == GameCore::ImprovementTypes(-1)) return best;
     if (plot) {
-        const GameCore::PlotCoord location = plot->GetLocation();
+        GameCore::PlotCoord location = plot->GetLocation();
         for (const GameCore::AI::CityPlotEvaluation& evaluation : m_plotEvaluations) {
             const GameCore::AI::CityPlotInfo& info = evaluation.GetEvaluation();
-            if (info.Location == location) return info.ImprovementPresentValue[static_cast<int>(improvement)];
+            if (info.Location == location)
+                return info.ImprovementPresentValue[static_cast<int>(improvement)];
         }
         return best;
     }
     for (const GameCore::AI::CityPlotEvaluation& evaluation : m_plotEvaluations) {
-        const GameCore::AI::CityPlotInfo& info = evaluation.GetEvaluation();
-        if (info.Location.IsValid() && info.ImprovementPresentValue && info.Owned &&
-            !IsValidReservation(*info.Reservation) &&
-            info.ImprovementPresentValue[static_cast<int>(improvement)] > best)
-            best = info.ImprovementPresentValue[static_cast<int>(improvement)];
+        if (evaluation.GetEvaluation().Location.IsValid() &&
+            evaluation.GetEvaluation().ImprovementPresentValue &&
+            evaluation.GetEvaluation().Owned &&
+            !IsValidReservation(*evaluation.GetEvaluation().Reservation)) {
+            const GameCore::FixedPoint value =
+                evaluation.GetEvaluation().ImprovementPresentValue[static_cast<int>(improvement)];
+            if (value > best) best = value;
+        }
     }
     return best;
 }
@@ -1570,7 +1574,7 @@ const GameCore::Map::Plot::Instance* CityBuild::GetBestLocationFor(
         if (resource != GameCore::ResourceTypes(-1) && info.Resource != resource) continue;
         if (bestLocation.IsValid() && !(value > bestValue)) continue;
         if (checkResource) {
-            const GameCore::Map::Plot::Instance* plot =
+            const GameCore::Map::Plot::Instance* const plot =
                 Context::Globals::GetMap()->GetPlot(info.Location);
             if (info.Resource == GameCore::ResourceTypes(-1) || !plot ||
                 !Context::Globals::GetMap()->GetImprovementBuilder().CanHaveImprovement(
@@ -1689,7 +1693,7 @@ void CityBuild::CheckForThreat() {
 // Linux XP2 RVA 0x1fdd100
 void CityBuild::DoTurnActivate(GameCore::AI::Control::ControlPriority priority,
                                bool firstActivation) {
-    if (m_priority != priority) return;
+    if (!(m_priority == priority)) return;
     GameCore::Player::Instance& player = Context::Globals::GetPlayer(m_pCity->GetOwner());
     if (player.IsFreeCities()) {
         m_cityThreat = CalculateIsUnderThreat();
@@ -1697,8 +1701,7 @@ void CityBuild::DoTurnActivate(GameCore::AI::Control::ControlPriority priority,
     }
     if (firstActivation) {
         UpdateWorkingContract();
-        const GameCore::City::Power& power = m_pCity->GetPower();
-        m_powerSurplus = power.GetFreePower() - power.GetRequiredPower();
+        m_powerSurplus = m_pCity->GetPower().GetFreePower() - m_pCity->GetPower().GetRequiredPower();
         GameCore::AI::BehaviorTree::Manager& treeManager = player.GetBehaviorTreeManager();
         for (uint& treeId : m_eventTrees.edit()) {
             if (treeId != GameCore::INVALID_ID && !treeManager.FindById(treeId))
@@ -1727,9 +1730,9 @@ void CityBuild::DoTurnActivate(GameCore::AI::Control::ControlPriority priority,
 // Linux XP2 RVA 0x1fdc610
 void CityBuild::CheckForImprovement() {
     if (m_eventTrees.get().at(3) != GameCore::INVALID_ID ||
-        m_eventHandles.get().size() <= 3 || m_eventHandles.get().at(3).IsEmpty())
+        m_eventHandles.get().at(3).IsEmpty())
         return;
-    const GameCore::ImprovementTypes bestImprovement = GetBestImprovementToMake();
+    GameCore::ImprovementTypes bestImprovement = GetBestImprovementToMake();
     const GameCore::Map::Plot::Instance* bestPlot =
         GetBestLocationFor(bestImprovement, GameCore::ResourceTypes(-1), false);
     if (bestImprovement == GameCore::ImprovementTypes(-1) || !bestPlot ||
@@ -1743,11 +1746,8 @@ void CityBuild::CheckForImprovement() {
     ::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII> cityName;
     cityName.Format("City %s", m_pCity->GetName());
     GameCore::AI::BehaviorTree::Manager& treeManager = player.GetBehaviorTreeManager();
-    ::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII> eventHandle(
-        m_eventHandles.get().at(3).c_str());
-    ::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII> treeName(cityName.c_str());
     GameCore::AI::BehaviorTree::BehaviorTree* tree =
-        treeManager.CreateOneUseBehaviorTree(eventHandle, treeName);
+        treeManager.CreateOneUseBehaviorTree(m_eventHandles.get().at(3).c_str(), cityName.c_str());
     if (tree) {
         tree->AddToAiControl(player, m_priority.get());
         m_eventTrees.edit()[3] = tree->GetTreeId();
@@ -1758,13 +1758,13 @@ void CityBuild::CheckForImprovement() {
 // Linux XP2 RVA 0x1fdc1b0
 void CityBuild::CheckForDistrict() {
     if (m_eventTrees.get().at(2) != GameCore::INVALID_ID ||
-        m_eventHandles.get().size() <= 2 || m_eventHandles.get().at(2).IsEmpty())
+        m_eventHandles.get().at(2).IsEmpty())
         return;
     GameCore::PlotCoord districtLocation;
-    const GameCore::DistrictTypes bestDistrict = GetBestDistrict(districtLocation);
+    GameCore::DistrictTypes bestDistrict = GetBestDistrict(districtLocation);
     if (bestDistrict == GameCore::DistrictTypes(-1)) return;
     GameCore::Player::Instance& player = Context::Globals::GetPlayer(m_pCity->GetOwner());
-    const GameCore::Definition::District* districtDefinition =
+    const auto& districtDefinition =
         Definitions::GetDistrictDefinitions().At(static_cast<unsigned>(bestDistrict));
     GameCore::TechTypes techNeeded{-1};
     if (!player.GetTechs().HasTechFor(bestDistrict))
@@ -1783,11 +1783,8 @@ void CityBuild::CheckForDistrict() {
     ::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII> cityName;
     cityName.Format("City %s", m_pCity->GetName());
     GameCore::AI::BehaviorTree::Manager& treeManager = player.GetBehaviorTreeManager();
-    ::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII> eventHandle(
-        m_eventHandles.get().at(2).c_str());
-    ::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII> treeName(cityName.c_str());
     GameCore::AI::BehaviorTree::BehaviorTree* tree =
-        treeManager.CreateOneUseBehaviorTree(eventHandle, treeName);
+        treeManager.CreateOneUseBehaviorTree(m_eventHandles.get().at(2).c_str(), cityName.c_str());
     if (tree) {
         tree->AddToAiControl(player, m_priority.get());
         m_eventTrees.edit()[2] = tree->GetTreeId();
@@ -1998,44 +1995,46 @@ void CityBuild::CheckForUnitOrBuilding() {
 
 // Linux XP2 RVA 0x1fdcbe0
 void CityBuild::CheckForWonder() {
-    if (m_eventTrees.get().at(4) != GameCore::INVALID_ID || m_eventHandles.get().size() <= 4 ||
-        m_eventHandles.get()[4].IsEmpty()) return;
+    if (m_eventTrees.get().at(4) != GameCore::INVALID_ID || m_eventHandles.get().at(4).IsEmpty()) return;
 
     GameCore::Player::Instance& player = Context::Globals::GetPlayer(m_pCity->GetOwner());
     GameCore::BuildingTypes bestWonder{-1};
     GameCore::PlotCoord wonderLocation;
-    GameCore::FixedPoint bestWonderValue(0.0f);
+    GameCore::FixedPoint curBestWonderValue(0);
     const auto& buildings = Definitions::GetBuildingDefinitions();
-    if (!m_numBuildings.get()) return;
-
-    for (uint i = 0; i < m_numBuildings.get(); ++i) {
-        const GameCore::Definition::Building* definition = buildings.At(i);
+    for (uint bldg = 0; bldg < m_numBuildings.get(); ++bldg) {
+        const GameCore::BuildingTypes building = GameCore::BuildingTypes(static_cast<int>(bldg));
+        const GameCore::Definition::Building* definition = buildings.At(bldg);
         if (!definition->IsIsWonder()) continue;
 
         GameCore::FixedPoint bestValue = ValueManager::INVALID_PV;
         GameCore::PlotCoord bestLocation;
-        for (const GameCore::AI::CityPlotEvaluation& evaluation : m_plotEvaluations) {
-            const GameCore::AI::CityPlotInfo& plotEval = evaluation.GetEvaluation();
-            if (!plotEval.Location.IsValid() || !plotEval.Owned || !plotEval.CanPlaceBuilding ||
-                IsValidReservation(*plotEval.Reservation)) continue;
-            const GameCore::FixedPoint& value = plotEval.BuildingAdjacencyBonuses[i];
-            if (value > bestValue) {
-                bestValue = value;
-                bestLocation = plotEval.Location;
-            }
+        const GameCore::FixedPoint* valueIt = m_buildingEvaluations.get().begin() + bldg;
+        if (valueIt < m_buildingEvaluations.get().end()) {
+            int evalIndex = 0;
+            do {
+                if (*valueIt > bestValue) {
+                    const GameCore::AI::CityPlotInfo& plotEval = m_plotEvaluations[evalIndex].GetEvaluation();
+                    if (plotEval.Owned && plotEval.CanPlaceBuilding &&
+                        !IsValidReservation(*plotEval.Reservation)) {
+                        bestValue = *valueIt;
+                        bestLocation = plotEval.Location;
+                    }
+                }
+                valueIt += m_numBuildings.get();
+                ++evalIndex;
+            } while (valueIt < m_buildingEvaluations.get().end());
         }
 
-        const GameCore::AI::BuildingPreference preference = m_cityPlanner->GetWonderPreference(
-            GameCore::BuildingTypes(definition->GetCollectionIndex()));
-        if (bestValue < bestWonderValue) continue;
-        if (preference != GameCore::AI::BuildingPreference(1)) {
-            if (preference == GameCore::AI::BuildingPreference(-1) || bestValue <= bestWonderValue ||
-                player.GetTargets().GetKnowledgeBase().IsAnyoneBuilding(
-                    GameCore::BuildingTypes(definition->GetCollectionIndex()), true)) continue;
+        if (!(bestValue >= curBestWonderValue)) continue;
+        if (m_cityPlanner->GetWonderPreference(building) != GameCore::AI::BuildingPreference(1)) {
+            const GameCore::AI::BuildingPreference preference = m_cityPlanner->GetWonderPreference(building);
+            if (preference == GameCore::AI::BuildingPreference(-1) || !(bestValue > curBestWonderValue) ||
+                player.GetTargets().GetKnowledgeBase().IsAnyoneBuilding(building, true)) continue;
         }
-        bestWonder = GameCore::BuildingTypes(definition->GetCollectionIndex());
+        bestWonder = building;
         wonderLocation = bestLocation;
-        bestWonderValue = bestValue;
+        curBestWonderValue = bestValue;
     }
     if (bestWonder == GameCore::BuildingTypes(-1)) return;
 
@@ -2043,17 +2042,18 @@ void CityBuild::CheckForWonder() {
     trigger.Building = bestWonder;
     trigger.City = m_pCity;
     trigger.Plot = Context::Globals::GetMap()->GetPlot(wonderLocation);
-    trigger.ExpectedBonusValue = bestWonderValue.AsInt();
-    const GameCore::Definition::Building* definition = buildings.At(static_cast<unsigned>(bestWonder));
-    if (!player.GetTechs().HasTechFor(bestWonder) && definition->GetPrereqTechReference())
-        trigger.Technology = GameCore::TechTypes(definition->GetPrereqTechReference()->GetCollectionIndex());
-    if (!player.GetCulture().HasCivicsFor(bestWonder) && definition->GetPrereqCivicReference())
-        trigger.Civic = GameCore::CivicTypes(definition->GetPrereqCivicReference()->GetCollectionIndex());
+    trigger.ExpectedBonusValue = curBestWonderValue.AsInt();
+    const auto& prereqTech = buildings.At(static_cast<unsigned>(bestWonder))->GetPrereqTechReference();
+    if (prereqTech && !player.GetTechs().HasTech(GameCore::TechTypes(prereqTech->GetCollectionIndex())))
+        trigger.Technology = GameCore::TechTypes(prereqTech->GetCollectionIndex());
+    const auto& prereqCivic = buildings.At(static_cast<unsigned>(bestWonder))->GetPrereqCivicReference();
+    if (prereqCivic && !player.GetCulture().HasCivic(GameCore::CivicTypes(prereqCivic->GetCollectionIndex())))
+        trigger.Civic = GameCore::CivicTypes(prereqCivic->GetCollectionIndex());
 
     String::BasicT<::Platform::StaticHeapAllocator<5, 0>, String::ASCII> cityName;
     cityName.Format("City %s", m_pCity->GetName());
     GameCore::AI::BehaviorTree::BehaviorTree* tree = player.GetBehaviorTreeManager().CreateOneUseBehaviorTree(
-        m_eventHandles.edit()[4], cityName.c_str());
+        m_eventHandles.get().at(4).c_str(), cityName.c_str());
     if (!tree) return;
     tree->AddToAiControl(player, m_priority.get());
     m_eventTrees.edit()[4] = tree->GetTreeId();
