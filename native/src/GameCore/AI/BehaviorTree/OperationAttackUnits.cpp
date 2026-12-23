@@ -182,8 +182,7 @@ void OperationAttackUnits::Execute(
             if (target.TargetId.GetOwner() == owner) return false;
             if (!playerDiplo.IsAtWarWith(target.TargetId.GetOwner())) return false;
             const int distance = map->GetPlotDistance(target.Location, targetPosition);
-            const int maxDistance = targetNearRange + target.TargetRange;
-            return distance <= maxDistance;
+            return distance <= targetNearRange + target.TargetRange;
         };
         const auto eitherFunc = [](const GameCore::AI::AiTarget &) { return true; };
 
@@ -207,13 +206,13 @@ void OperationAttackUnits::Execute(
                 if (targetUnit) {
                     log->Message(
                         "%d, %d, %s, Op Attack Units Targets, Target %d, Owner %d, %s, %d:%d",
-                        gameTurn, owner, op->GetOpDef().OpName.c_str(), i,
+                        gameTurn, player.GetID(), op->GetOpDef().OpName.c_str(), i,
                         targetUnit->GetOwner(), targetUnit->GetDefinition()->GetUnitType(),
                         targetUnit->GetLocation().x, targetUnit->GetLocation().y);
                 } else {
                     log->Message(
                         "%d, %d, %s, Op Attack Units Targets, Target %d, NULL TARGET",
-                        gameTurn, owner, op->GetOpDef().OpName.c_str(), i);
+                        gameTurn, player.GetID(), op->GetOpDef().OpName.c_str(), i);
                 }
             }
         }
@@ -229,9 +228,9 @@ void OperationAttackUnits::Execute(
                 if (unit && log->IsEnabled()) {
                     log->Message(
                         "%d, %d, %s, Operation Attack Units, %s, At %d:%d, Move %d:%d, Attack %d:%d",
-                        gameTurn, owner, op->GetOpDef().OpName.c_str(),
+                        gameTurn, player.GetID(), op->GetOpDef().OpName.c_str(),
                         unit->GetDefinition()->GetUnitType(),
-                        order.CurrentPosition.x, order.CurrentPosition.y,
+                        unit->GetLocation().x, unit->GetLocation().y,
                         order.MovePosition.x, order.MovePosition.y,
                         order.AttackPosition.x, order.AttackPosition.y);
                 }
