@@ -47,7 +47,7 @@ const GameCore::AI::CityKnowledge & CivKnowledge::GetKnownCity(uint i) const {
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/Region/Instance.hpp"
 #include "GameCore/Player/CityID.hpp"
-#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"
