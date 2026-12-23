@@ -358,6 +358,12 @@ each relocation offset in the JSON results.
   single object span and the callee bytes to match XP2 after relocation.
   Nested constructor and destructor calls require the same proof at every
   step. A circular dependency alone proves nothing.
+  The full `--catalog` build can also prove an unregistered weak template
+  alias. At least one object must emit both variants at the same span.
+  Every object defining the variant absent from XP2 must supply that
+  proof. All emitted copies of the XP2 variant must match independently,
+  including copies that lack the alias. File-only comparisons can leave
+  these references unresolved because they omit the instantiation units.
   With `--source`, the matcher identifies unregistered callers by RVA and
   object symbol before following the same registered callees. The matcher
   skips these auxiliary builds for `--object`.
