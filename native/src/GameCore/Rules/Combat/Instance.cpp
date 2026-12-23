@@ -2782,7 +2782,9 @@ bool Instance::CanWMDStrikePlot(PlayerTypes eAttacker,
         }
         if (pkTarget->GetUnitCount() <= 0) return;
         const auto& kUnitIDs = ::GameCore::Map::GetInstance().GetUnits().GetUnits(pkTarget->GetLocation());
-        for (auto unitIt = kUnitIDs.begin(); unitIt != kUnitIDs.end(); ++unitIt) {
+        auto unitIt = kUnitIDs.begin();
+        const auto unitEnd = kUnitIDs.end();
+        for (; unitIt != unitEnd; ++unitIt) {
             Player::ComponentID kUnitID(*unitIt);
             const Unit::Instance* pkUnit = Unit::CManager::GetUnit(kUnitID);
             if (pkUnit && pkUnit->GetOwner() != eAttacker &&
