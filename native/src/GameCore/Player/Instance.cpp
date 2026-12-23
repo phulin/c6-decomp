@@ -956,11 +956,6 @@ GameCore::Player::Stats & Instance::EditStats() {
     return *m_pkStats;
 }
 
-// Linux XP2 RVA 0x24243d0
-GameCore::Player::Districts & Instance::EditDistricts() {
-    return *m_pkDistricts;
-}
-
 // Linux XP2 RVA 0x2428ac0
 GameCore::Player::CulturalIdentity & Instance::EditCulturalIdentity() {
     return *m_pkCulturalIdentity;

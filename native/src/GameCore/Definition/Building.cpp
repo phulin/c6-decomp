@@ -576,11 +576,6 @@ void Building::SetReplacedByCollection(BuildingReplaceReferenceCollection && rep
     m_ReplacedByCollection = std::move(replacedByCollection);
 }
 
-// Linux XP2 RVA 0x26ac1f0
-const BuildingReplaceReferenceCollection & Building::GetReplacesCollection() const {
-    return m_ReplacesCollection;
-}
-
 // Linux XP2 RVA 0x2285c40
 void Building::SetReplacesCollection(BuildingReplaceReferenceCollection && replacesCollection) {
     m_ReplacesCollection = std::move(replacesCollection);

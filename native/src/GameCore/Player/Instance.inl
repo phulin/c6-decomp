@@ -125,4 +125,9 @@ inline GameCore::Player::Influence & Instance::EditInfluence() {
     return *m_pkInfluence;
 }
 
+// Linux XP2 RVA 0x24243d0
+inline GameCore::Player::Districts & Instance::EditDistricts() {
+    return *m_pkDistricts;
+}
+
 } // namespace GameCore::Player
