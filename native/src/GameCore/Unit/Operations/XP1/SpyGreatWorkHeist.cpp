@@ -11,6 +11,7 @@
 #include "GameCore/Definitions/GetUnitDefinitions.hpp"
 #include "GameCore/Definitions/GetUnitOperationDefinitions.hpp"
 #include "GameCore/District/Instance.hpp"
+#include "GameCore/GreatWorkListIndex.hpp"
 #include "GameCore/Map/Plot/CityAttributes.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
@@ -68,45 +69,41 @@ bool SpyGreatWorkHeist::CanStart(const GameCore::Unit::Instance * pkUnit,
     if (!pkPlot->IsCity()) return false;
     if (GameCore::Context::Globals::GetPlayer(pkPlot->GetOwner()).GetDiplomacy().HasAllied(
             pkUnit->GetOwner())) return false;
-    if (pkUnit->GetEspionage().GetOperation() == static_cast<GameCore::UnitOperationTypes>(-1)) {
+    if (pkUnit->GetEspionage().GetOperation() != GameCore::UnitOperationTypes::NO_OPERATION) return false;
 
-        using DestinationFixedArray = ::Types::Vector<unsigned int,
-            ::Types::LinearAlloc::DefaultInline<unsigned int, 128, 51, 0>>;
-        DestinationFixedArray kDestinations;
+    using DestinationFixedArray = ::Types::Vector<unsigned int,
+        ::Types::LinearAlloc::DefaultInline<unsigned int, 128, 51, 0>>;
+    DestinationFixedArray kDestinations;
 
-        const auto & kOperations = GameCore::Definitions::GetUnitOperationDefinitions();
-        const auto pDistrict = kOperations.Find(GetHash())->GetTargetDistrictReference();
-        const auto * pkCity = GameCore::City::CManager::GetCity(
-            pkPlot->GetCityAttributes().GetOwningCity());
-        const auto * pkDistrict = pkCity->GetDistricts().GetDistrict(
-            static_cast<GameCore::DistrictTypes>(pDistrict->GetCollectionIndex()), true);
-        if (pkDistrict) {
-            if (GameCore::Rules::Espionage::Get().IsRequiredDistrictContaminated(pkCity,
-                    static_cast<GameCore::DistrictTypes>(pDistrict->GetCollectionIndex())))
-                return false;
-            if (GameCore::Rules::Espionage::Get().DoesPlayerHaveMissionUnderwayAt(
-                    pkUnit->GetOwner(), GetOperationType(), pkDistrict->GetLocation()))
-                return false;
+    const auto & kOperations = GameCore::Definitions::GetUnitOperationDefinitions();
+    const auto pDistrict = kOperations.Find(GetHash())->GetTargetDistrictReference();
+    const auto * pkCity = GameCore::City::CManager::GetCity(
+        pkPlot->GetCityAttributes().GetOwningCity());
+    const auto * pkDistrict = pkCity->GetDistricts().GetDistrict(
+        static_cast<GameCore::DistrictTypes>(pDistrict->GetCollectionIndex()), true);
+    if (!pkDistrict) return false;
+    if (GameCore::Rules::Espionage::Get().IsRequiredDistrictContaminated(pkCity,
+            static_cast<GameCore::DistrictTypes>(pDistrict->GetCollectionIndex())))
+        return false;
+    if (GameCore::Rules::Espionage::Get().DoesPlayerHaveMissionUnderwayAt(
+            pkUnit->GetOwner(), GetOperationType(), pkDistrict->GetLocation()))
+        return false;
+    if (GameCore::Context::Globals::GetPlayer(pkPlot->GetOwner()).GetLevel() ==
+        GameCore::CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE) return false;
+    if (bIsExclusionTest) return true;
 
-            bool bCanStart = GameCore::Context::Globals::GetPlayer(pkPlot->GetOwner()).GetLevel() !=
-                GameCore::CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE;
-            if (!bCanStart || bIsExclusionTest) return false;
-
-            if (pkResults) {
-                kDestinations.push_back(pkDistrict->GetPlot()->GetIndex());
-                pkResults->SetVariant(0x7341ab55u, kDestinations.begin(), kDestinations.size());
-            }
-
-            bCanStart = HasGreatWorkToSteal(pkUnit, pkCity) != static_cast<GameCore::GreatWorkListIndex>(-1);
-            if (bCanStart) return false;
-            if (pkResults) {
-                auto text = Localization::Lookup("LOC_ESPIONAGE_NO_GREAT_WORK_TO_STEAL");
-                GameCore::Reporting::AddString(*pkResults, 0x87150719u, text);
-            }
-        }
-
+    if (pkResults) {
+        kDestinations.push_back(pkDistrict->GetPlot()->GetIndex());
+        pkResults->SetVariant(0x7341ab55u, kDestinations.begin(), kDestinations.size());
     }
 
-    return false;
+    if (HasGreatWorkToSteal(pkUnit, pkCity) == GameCore::GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM) {
+        if (pkResults) {
+            auto szString = Localization::Lookup("LOC_ESPIONAGE_NO_GREAT_WORK_TO_STEAL");
+            GameCore::Reporting::AddString(*pkResults, 0x87150719u, szString);
+        }
+        return false;
+    }
+    return true;
 }
 } // namespace GameCore::Unit::Operations::XP1

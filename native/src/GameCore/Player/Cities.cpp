@@ -1,6 +1,6 @@
 #include "FAutoVariableAccess.inl"
 #include "FAutoVariableDestructor.inl"
-#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Cities.inl"
 #include "GameCore/ParentPtr.inl"
 
 namespace GameCore::Player {
@@ -53,11 +53,6 @@ RecycledIDContainer<GameCore::City::Instance, 8, 16>::const_iterator Cities::beg
 // Linux XP2 RVA 0x1fe2880
 RecycledIDContainer<GameCore::City::Instance, 8, 16>::const_iterator Cities::end() const {
     return m_kCities.end();
-}
-
-// Linux XP2 RVA 0x20039a0
-const GameCore::Player::Cities::CityList & Cities::GetList() const {
-    return m_kCities;
 }
 
 // Linux XP2 RVA 0x20a8cc0

@@ -9,4 +9,9 @@ inline uint32 District::GetCollectionIndex() const {
     return m_CollectionIndex;
 }
 
+// Linux XP2 RVA 0x1fe2500
+inline bool District::IsInternalOnly() const {
+    return m_InternalOnly;
+}
+
 } // namespace GameCore::Definition

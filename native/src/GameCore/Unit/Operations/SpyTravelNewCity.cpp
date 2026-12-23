@@ -9,11 +9,11 @@
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Plot/CityAttributes.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
-#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Cities.inl"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/Espionage.hpp"
-#include "GameCore/Player/Instance.hpp"
-#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Player/Manager.inl"
 #include "GameCore/Player/UnitID.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
@@ -30,6 +30,7 @@
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Operations/Request.hpp"
 #include "Platform/Memory.hpp"
+#include "RecycledIDContainer.inl"
 #include "Types/LinearAlloc/DefaultInline.hpp"
 #include "Types/Vector.hpp"
 #include "Types/Vector.inl"
@@ -77,34 +78,32 @@ bool SpyTravelNewCity::CanStart(const Unit::Instance * pkUnit,
     auto kTargetLocation = kRequest.pkParameters
         ? GetParameters(kRequest.pkParameters.get())->AsLocation()
         : PlotCoord();
-    if (kTargetLocation.IsValid()) {
-        const auto & kMap = Map::GetInstance();
-        const auto * pkPlot = kMap.GetPlot(kTargetLocation);
-        const auto targetOwner = pkPlot->GetOwner();
-        if (Context::Globals::GetPlayer(targetOwner).GetDiplomacy().HasAllied(
-                pkUnit->GetOwner())) return false;
-        if (IsValidTeleportDestination(pkUnit, kTargetLocation)) return true;
-        return false;
-    }
-
-    if (pkResults) {
-        using DestinationFixedArray = ::Types::Vector<unsigned int,
-            ::Types::LinearAlloc::DefaultInline<unsigned int, 128, 51, 0>>;
-        DestinationFixedArray kDestinations;
-        for (auto * pkPlayer : Player::Manager::GetInstance().GetAlive()) {
-            for (const auto & kPlayerCity : pkPlayer->GetCities().GetList()) {
-                const auto * const pkPlayerCityPlot = kPlayerCity.GetPlot();
-                if (pkPlayerCityPlot && IsValidTeleportDestination(pkUnit,
-                        pkPlayerCityPlot->GetLocation())) {
-                    kDestinations.push_back(static_cast<unsigned int>(pkPlayerCityPlot->GetIndex()));
+    if (!kTargetLocation.IsValid()) {
+        if (pkResults) {
+            using DestinationFixedArray = ::Types::Vector<unsigned int,
+                ::Types::LinearAlloc::DefaultInline<unsigned int, 128, 51, 0>>;
+            DestinationFixedArray kDestinations;
+            for (auto * pkPlayer : Player::Manager::GetInstance().GetAlive()) {
+                for (const auto & kPlayerCity : pkPlayer->GetCities().GetList()) {
+                    const auto * const pkPlayerCityPlot = kPlayerCity.GetPlot();
+                    if (pkPlayerCityPlot && IsValidTeleportDestination(pkUnit,
+                            pkPlayerCityPlot->GetLocation())) {
+                        kDestinations.push_back(static_cast<unsigned int>(pkPlayerCityPlot->GetIndex()));
+                    }
                 }
             }
-        }
 
-        if (!kDestinations.empty()) {
-            pkResults->SetVariant(0x7341ab55u, kDestinations.begin(), kDestinations.size());
-            return true;
+            if (!kDestinations.empty()) {
+                pkResults->SetVariant(0x7341ab55u, kDestinations.begin(), kDestinations.size());
+                return true;
+            }
         }
+    } else {
+        const auto & kMap = Map::GetInstance();
+        const auto * pkPlot = kMap.GetPlot(kTargetLocation);
+        if (Context::Globals::GetPlayer(pkPlot->GetOwner()).GetDiplomacy().HasAllied(
+                pkUnit->GetOwner())) return false;
+        if (IsValidTeleportDestination(pkUnit, kTargetLocation)) return true;
     }
     return false;
 }
