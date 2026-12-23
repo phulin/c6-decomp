@@ -86,6 +86,7 @@ class RenderTest(unittest.TestCase):
 
     def test_control_handle_can_manage_contract_references(self):
         self.assertIn("friend class Handle;", self.draw(record("GameCore::AI::Control::Contract")))
+        self.assertIn("friend class MoveList;", self.draw(record("GameCore::AI::Move")))
 
     def test_city_manager_can_run_private_city_build_turn_methods(self):
         self.assertIn("friend class CityManager;", self.draw(record("GameCore::AI::CityBuild")))
