@@ -473,6 +473,8 @@ GameCore::PlayerTypes Diplomatic::GetPlayerId() const {
 #include "GameCore/Player/Espionage.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Resources.hpp"
+#include "GameCore/Rules/Economic/Functions.hpp"
+#include "GameCore/Rules/Economic/Instance.hpp"
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/Player/Treasury.hpp"
 #include "GameCore/Rules/Players/Instance.hpp"
@@ -2298,14 +2300,6 @@ bool Diplomatic::CanBuildDeal(
     Evaluations outgoing;
     FixedPoint received{};
     FixedPoint given{};
-    const auto room = [&](PlayerTypes recipient, ResourceTypes resource) {
-        const auto& player = Context::Globals::GetPlayer(recipient);
-        const auto& stock = player.GetResources();
-        const int cap = stock.GetResourceStockpileCap(resource);
-        const int amount = stock.GetResourceAmount(
-            resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
-        return std::min(20, std::max(0, int(unsigned(cap) - unsigned(amount))));
-    };
 
     // Rank up to three valuable requests by their complete score, retaining
     // the original assembly's preference for fewer high-value items.
@@ -2339,13 +2333,19 @@ bool Diplomatic::CanBuildDeal(
                 case Item::Types::CITIES:
                     continue;
                 case Item::Types::RESOURCES: {
-                    const ResourceTypes resource{static_cast<int>(item->GetValueType())};
-                    const auto& otherStock = Context::Globals::GetPlayer(opponent).GetResources();
+                    const auto& otherStock = Player::Manager::GetInstance().GetPlayer(opponent).GetResources();
+                    const ResourceTypes resource{static_cast<int>(static_cast<uint>(item->GetValueType()))};
                     if (otherStock.GetResourceAmount(
                             resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true) < 2)
                         continue;
-                    item->SetAmount(item->GetDuration() ? 1 : std::min(room(owner, resource), item->GetAmount()));
-                    const FixedPoint cap{Definition::Utility::IsResourceStrategic(resource) ? 750 : 200};
+                    const int limit = Rules::Economic::Get().AdjustForGameSpeed(20);
+                    const ResourceTypes requested{static_cast<int>(static_cast<uint>(item->GetValueType()))};
+                    const int capacity = m_pPlayer->GetResources().GetResourceStockpileCap(requested);
+                    const int owned = m_pPlayer->GetResources().GetResourceAmount(
+                        requested, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
+                    const int room = std::min(limit, std::max(0, capacity - owned));
+                    item->SetAmount(item->GetDuration() ? 1 : std::min(room, item->GetAmount()));
+                    const FixedPoint cap{Definition::Utility::IsResourceStrategic(requested) ? 750 : 200};
                     value = std::min(EvaluateDealItem(*item, false), cap);
                     break;
                 }
@@ -2458,7 +2458,14 @@ bool Diplomatic::CanBuildDeal(
                     } else if (Definition::Utility::IsResourceStrategic(resource) &&
                                otherStock.GetResourceAmount(
                                    resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true) <= 1) {
-                        item->SetAmount(std::min(room(opponent, resource), item->GetAmount()));
+                        const int limit = Rules::Economic::Get().AdjustForGameSpeed(20);
+                        const ResourceTypes offered{static_cast<int>(static_cast<uint>(item->GetValueType()))};
+                        const auto& recipient = Player::Manager::GetInstance().GetPlayer(opponent);
+                        const int capacity = recipient.GetResources().GetResourceStockpileCap(offered);
+                        const int owned = recipient.GetResources().GetResourceAmount(
+                            offered, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
+                        const int room = std::min(limit, std::max(0, capacity - owned));
+                        item->SetAmount(std::min(room, item->GetAmount()));
                         strategic = true;
                         floor = FixedPoint{5};
                     } else continue;
