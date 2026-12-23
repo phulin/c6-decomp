@@ -2,6 +2,19 @@
 #include "GameCore/AI/AdjustSpyBonusEffect.hpp"
 #include "FixedPointT.inl"
 #include "GameEffects/ArgumentProcessor.inl"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Units.hpp"
+#include "GameCore/Types/Functions.hpp"
+#include "GameCore/Utilities/Functions.hpp"
+
+namespace GameCore {
+extern PseudoYieldTypes PSEUDOYIELD_UNIT_SPY;
+}
 
 namespace GameCore::AI {
 
@@ -18,6 +31,29 @@ GameEffectAnalysis::AnalysisData* AdjustSpyBonusEffect::InitializeData(
     data->m_Offense = offense;
     data->m_Amount = amount;
     return data;
+}
+
+// Linux XP2 RVA 0x20d90c0
+bool AdjustSpyBonusEffect::Analyze(
+    GameModifierAnalysis& analysis, const GameEffectAnalysis::AnalysisData* baseData,
+    AiMapChanges&) const {
+    const auto* data = static_cast<const SpyBonusData*>(baseData);
+    if (!data) return false;
+    if (!analysis.Player) return true;
+
+    const auto* spyID = Definitions::GetUnitDefinitions().Find(
+        Utilities::MakeHash("UNIT_SPY"));
+    if (!spyID) return false;
+
+    const int numSpies = analysis.Player->GetUnits().GetNumUnitsOfType(
+        static_cast<UnitTypes>(spyID->GetCollectionIndex()));
+    analysis.ExpectedBonusValue += ValueManager::DiscountFixedAmount(
+        ValueManager::NormalizePseudoYields(
+            FixedPoint{float(numSpies * data->m_Amount) * 0.05f},
+            GameCore::PSEUDOYIELD_UNIT_SPY, analysis.Player,
+            GameCore::PlayerTypes{-1}),
+        FixedPoint{analysis.DiscountRate}, analysis.StartTurn).AsInt();
+    return true;
 }
 
 } // namespace GameCore::AI
