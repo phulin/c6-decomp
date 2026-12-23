@@ -5,6 +5,7 @@
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/Improvement.hpp"
+#include "GameCore/Definition/ImprovementReference.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/District/Instance.hpp"
@@ -81,16 +82,17 @@ GameEffects::RequirementState AttackerPlotImprovementDefenseStrength::TestPlot(
     if (plot) {
         if (!plot->IsImprovementPillaged()) {
             if (plot->GetImprovementType() != GameCore::ImprovementTypes::NO_IMPROVEMENT) {
-                const auto* improvement = GameCore::Definitions::GetImprovementDefinitions().Find(
-                    static_cast<unsigned>(plot->GetImprovementType()));
+                const GameCore::Definition::ImprovementReference improvementDef =
+                    GameCore::Definitions::GetImprovementDefinitions().Find(
+                        static_cast<unsigned>(plot->GetImprovementType()));
                 const int amount = m_iAmount;
-                const int defense = improvement->GetDefenseModifier();
-                if (amount > defense) return GameEffects::RequirementState::NotMet;
+                if (amount > improvementDef->GetDefenseModifier())
+                    return GameEffects::RequirementState::NotMet;
                 return GameEffects::RequirementState::Met;
             }
         }
         return GameEffects::RequirementState::NotMet;
-    }
+        }
     return GameEffects::RequirementState::NeverMet;
 }
 // Linux XP2 RVA 0x23745e0

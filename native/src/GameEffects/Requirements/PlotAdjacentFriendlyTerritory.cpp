@@ -65,13 +65,14 @@ void PlotAdjacentFriendlyTerritory::OnPlotAnnexed(GameCore::Map::Plot::Instance 
 // Linux XP2 RVA 0x23c4bc0
 RequirementState PlotAdjacentFriendlyTerritory::TestAdjacentPlot(
     const GameCore::Map::Plot::Instance*, const GameCore::Map::Plot::Instance* plot) {
-    const auto* view = GetContext()->TryQueryInterface<IUnitInterface>();
-    if (!view) return RequirementState::NotMet;
-    const auto* unit = view->GetUnit();
-    if (!unit) return RequirementState::NotMet;
-    const auto territory = GameCore::Rules::Movement::Get().GetDiplomaticTerritory(unit->GetOwner(), plot);
-    return territory == GameCore::TerritoryTypes::FRIENDLY_TERRITORY
-        ? RequirementState::Met : RequirementState::NotMet;
+    const auto* ownerUnitInterface = GetContext()->TryQueryInterface<IUnitInterface>();
+    if (!ownerUnitInterface) return RequirementState::NotMet;
+    const auto* pkUnit = ownerUnitInterface->GetUnit();
+    if (!pkUnit) return RequirementState::NotMet;
+    if (GameCore::Rules::Movement::Get().GetDiplomaticTerritory(pkUnit->GetOwner(), plot) !=
+        GameCore::TerritoryTypes::FRIENDLY_TERRITORY)
+        return RequirementState::NotMet;
+    return RequirementState::Met;
 }
 
 } // namespace GameEffects::Requirements
