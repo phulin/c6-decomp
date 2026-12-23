@@ -70,6 +70,16 @@ bool Instance::Initialize(GameCore::IDType id, Callbacks* functionoid) {
     return false;
 }
 
+// Linux XP2 RVA 0x200df60
+GameCore::IDType Instance::GetID() const {
+    return m_id;
+}
+
+// Linux XP2 RVA 0x2020dc0
+bool Instance::IsValid() const {
+    return m_callbacks != nullptr;
+}
+
 // Linux XP2 RVA 0x200dc90
 Callbacks& Instance::GetCallbacks() const {
     return *m_callbacks;
