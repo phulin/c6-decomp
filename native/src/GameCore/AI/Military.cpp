@@ -1,15 +1,16 @@
+#include "FAutoVariableAccess.inl"
+#include "GameCore/IndexList.inl"
 #include "GameCore/Message/Functions.inl"
 #include "GameCore/Message/Signal.inl"
 #include "GameCore/AI/Operation/TeamDefinition.hpp"
 #include "GameCore/AI/Operation/TeamRequirement.hpp"
+#include "GameCore/AI/Operation/OperationTeam.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/DefinitionCollection.inl"
 #include "GameCore/Definitions/Functions.hpp"
-#include "GameCore/IndexList.inl"
 #include "GameCore/Player/ComponentID.hpp"
 #include "Types/Vector.inl"
-#include "FAutoVariableAccess.inl"
 #include "FAutoVariableDestructor.inl"
 #include "FAutoArchiveClassContainer.inl"
 #include "RecycledIDContainer.inl"
@@ -48,10 +49,12 @@
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Units.hpp"
 #include "GameCore/Player/Signals.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Unit/Experience.hpp"
+#include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Operations/Fortify.hpp"
 #include "GameCore/Unit/Upgrade/Manager.hpp"
 #include "Serialization/IStream.hpp"
@@ -66,6 +69,106 @@ namespace GameCore::AI {
 // Linux XP2 RVA 0x1fe2650
 bool Military::CanConstructUnits() const {
     return m_allowUnitConstruction.get();
+}
+
+// Linux XP2 RVA 0x21143c0
+::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> >& Military::GetAllowedOperationTypes() {
+    return m_allowedOperationTypes.edit();
+}
+
+// Linux XP2 RVA 0x208e930
+bool Military::IsPreparingForWarWith(GameCore::PlayerTypes player) const {
+    return m_prepareForWarWith.get()[static_cast<unsigned long>(player)];
+}
+
+// Linux XP2 RVA 0x210f9d0
+::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0> >& Military::GetScoutUses() {
+    return m_scoutUsePreferences.edit().edit();
+}
+
+// Linux XP2 RVA 0x2c9ff00
+void Military::AllowUnitConstruction(bool allow) {
+    m_allowUnitConstruction = allow;
+}
+
+// Linux XP2 RVA 0x214c940
+void Military::SetRival(GameCore::PlayerTypes rival) {
+    if (rival == GameCore::PlayerTypes{-1}) return;
+    m_playerRivals.edit()[static_cast<unsigned long>(rival)] = true;
+}
+
+// Linux XP2 RVA 0x214c710
+void Military::PrepareForWarWith(GameCore::PlayerTypes player, bool prepare) {
+    if (prepare && !m_prepareForWarWith.get().at(static_cast<unsigned long>(player)))
+        Context::Globals::GetGame()->GetSignals().OnAiBeginWarPreparation.Dispatch(*m_player, player);
+    m_prepareForWarWith.edit()[static_cast<unsigned long>(player)] = prepare;
+}
+
+// Linux XP2 RVA 0x214d200
+bool Military::DestroyOperation(FAutoArchiveHeader& destroyArchive) {
+    const GameCore::Player::ComponentID operationId{destroyArchive.GetID()};
+    GameCore::Player::Instance& player = Context::Globals::GetPlayer(operationId.GetPlayer());
+    GameCore::AI::Military& military = player.GetMilitaryAI();
+    GameCore::AI::Operation::Operation* op =
+        military.m_activeOperations.Find(operationId.GetID());
+    if (!op) return false;
+    military.m_activeOperations.Remove(operationId.GetID());
+    return true;
+}
+
+// Linux XP2 RVA 0x214d170
+FAutoArchive* Military::CreateOperation(FAutoArchiveHeader& archiveHeader,
+                                        Serialization::IStream& archiveData) {
+    const GameCore::Player::ComponentID operationId{archiveHeader.GetID()};
+    GameCore::Player::Instance& player = Context::Globals::GetPlayer(operationId.GetPlayer());
+    GameCore::AI::Military& military = player.GetMilitaryAI();
+    GameCore::AI::Operation::Operation* op =
+        military.m_activeOperations.AddAt(operationId.GetID());
+    if (op) {
+        op->GetAutoArchive().load(archiveData);
+        op->InitializeTeamDefs();
+        return &op->GetAutoArchive();
+    }
+    return nullptr;
+}
+
+// Linux XP2 RVA 0x21486f0
+void Military::EndOperation(unsigned int id) {
+    GameCore::AI::Operation::Operation* op = m_activeOperations.Find(id);
+    if (op && op->GetControlId() == id) {
+        const int opType = op->GetOpDef().OpType;
+        if (opType >= 0) --m_currentOperationTypes.edit()[opType];
+        m_activeOperations.Remove(id);
+    }
+}
+
+// Linux XP2 RVA 0x2148540
+void Military::EndOperationsAgainst(GameCore::PlayerTypes player) {
+    for (auto& operation : m_activeOperations) {
+        if (operation.IsActive() && operation.GetEnemyPlayer() == player)
+            operation.Uninitialize();
+    }
+    m_prepareForWarWith.edit()[static_cast<unsigned long>(player)] = false;
+}
+
+// Linux XP2 RVA 0x2148600
+void Military::EndNonwarOperations() {
+    for (auto& operation : m_activeOperations) {
+        if (!operation.IsActive()) continue;
+        if (operation.GetEnemyPlayer() == GameCore::PlayerTypes{-1}) continue;
+        if (operation.IsReady()) continue;
+        if (m_player->GetDiplomacy().IsAtWarWith(operation.GetEnemyPlayer())) continue;
+        if (static_cast<int>(operation.GetOpDef().Priority) > 3) continue;
+        operation.Uninitialize();
+    }
+}
+
+// Linux XP2 RVA 0x2148ff0
+void Military::OnPlayerConnectionChanged(GameCore::PlayerTypes player) {
+    if (m_player->GetID() != player) return;
+    if (!m_player->IsHuman()) return;
+    for (auto& operation : m_activeOperations) operation.Uninitialize();
+    m_activeOperations.Clear();
 }
 
 // Linux XP2 RVA 0x1fe4a80
@@ -226,6 +329,26 @@ GameCore::AI::Operation::Operation* Military::StartMilitaryOperation(
     return nullptr;
 }
 
+// Linux XP2 RVA 0x2147d40
+GameCore::AI::Operation::Operation* Military::StartMilitaryOperation(
+    const GameCore::AI::Operation::OperationDef& op, GameCore::PlayerTypes enemy,
+    const GameCore::PlotCoord& target, const GameCore::PlotCoord& rally) {
+    if (m_player->IsHuman()) return nullptr;
+
+    const int numCurrentWars = m_player->GetDiplomacy().NumMajorCivWars();
+    if (op.OpType >= 0 && m_currentOperationTypes.get()[op.OpType] >=
+            m_allowedOperationTypes.get()[op.OpType] +
+                numCurrentWars * m_perWarOperationTypes.get()[op.OpType]) return nullptr;
+
+    GameCore::AI::Operation::Operation* newOp = nullptr;
+    const unsigned int id = m_activeOperations.Add(&newOp);
+    if (newOp) {
+        newOp->Initialize(m_player, id, op, enemy, target, rally);
+        if (op.OpType >= 0) ++m_currentOperationTypes.edit()[op.OpType];
+    }
+    return newOp;
+}
+
 // Linux XP2 RVA 0x2148300
 bool Military::HasActiveOperationAgainst(GameCore::PlayerTypes player, bool mustBeReady,
                                          GameCore::PlotCoord location, int range) const {
@@ -235,6 +358,29 @@ bool Military::HasActiveOperationAgainst(GameCore::PlayerTypes player, bool must
             if (Context::Globals::GetMap()->GetPlotDistance(location, op.GetTargetPoint()) <= range)
                 return true;
         }
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x214c780
+bool Military::HasOperationAgainst(GameCore::PlayerTypes player, bool mustBeReady,
+                                   int unitRange,
+                                   GameCore::AI::Operation::OPERATION_POINTS position) const {
+    const GameCore::Map::Instance* const map = Context::Globals::GetMap();
+    for (const auto& op : GetAllOperations()) {
+        if (!op.IsActive() || op.GetEnemyPlayer() != player) continue;
+        if (mustBeReady && (!op.IsReady() || !op.IsWarReady())) continue;
+        if (position == -1) return true;
+        for (const auto& team : op) {
+            const GameCore::PlotCoord desiredLocation(team.GetOpPosition(position));
+            for (const unsigned int& unitId : team) {
+                GameCore::Unit::Instance* const unit = m_player->GetUnits().Find(unitId);
+                if (!unit || unit->IsDelayedDeath()) continue;
+                if (map->GetPlotDistance(desiredLocation, unit->GetLocation()) <= unitRange)
+                    return true;
+            }
+        }
+        return false;
     }
     return false;
 }
