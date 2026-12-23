@@ -162,10 +162,9 @@ class Object(Elf):
         return target.value
 
     def data_target(self, image, sym):
-        """Resolve a single named scalar with the same initializer on both sides."""
+        """Verify a named scalar or an object with one leading vptr and literal fields."""
         sec = self.sections[sym.section]
-        if (sym.info != 3 or sym.value or sec.kind != 1 or not sec.name.startswith(".data.")
-                or sec.size not in (1, 2, 4, 8) or self.relocations.get(sym.section)):
+        if sym.info != 3 or sym.value or sec.kind != 1 or not sec.name.startswith(".data."):
             return None
         name = sec.name[6:]
         local = self.initialized.get(name, ())
@@ -176,8 +175,22 @@ class Object(Elf):
         data = image.sections[target.section]
         offset = target.value - data.address
         if (obj.section != sym.section or obj.value or obj.size != sec.size or target.size != obj.size
-                or data.name != ".data" or not 0 <= offset <= data.size - obj.size
-                or any(i in image.data_fixups for i in range(target.value - 7, target.value + obj.size))):
+                or data.name != ".data" or not 0 <= offset <= data.size - obj.size):
+            return None
+        relocations = self.relocations.get(sym.section, ())
+        fixups = {i for i in range(target.value - 7, target.value + obj.size) if i in image.data_fixups}
+        if relocations:
+            # City::ms_empty has a vptr followed by packed plot attributes.
+            # Both ELF files must use the same absolute vtable relocation.
+            # Compare the entire initializer below, including padding.
+            if len(relocations) != 1 or obj.size < 8 or fixups != {target.value}:
+                return None
+            rel, = relocations
+            if (rel.offset or rel.kind != 1 or rel.symbol.info != 16 or rel.symbol.section
+                    or rel.symbol.value or not rel.symbol.name.startswith("_ZTV") or rel.addend != 16
+                    or image.data_vptrs.get(target.value) != (rel.symbol.name, rel.addend)):
+                return None
+        elif obj.size not in (1, 2, 4, 8) or fixups:
             return None
         pos = data.offset + offset
         if self.data[sec.offset:sec.offset + sec.size] != image.data[pos:pos + obj.size]:
@@ -230,6 +243,7 @@ class Image(Elf):
         self.plt = {}
         self.labels = {}
         self.data_fixups = set()
+        self.data_vptrs = {}
         self.string_pointers = {}
         relro = self.named[".data.rel.ro"]
         strings = self.named[".rodata"]
@@ -241,6 +255,13 @@ class Image(Elf):
                         and strings.address <= addend < strings.address + strings.size):
                     self.string_pointers[address] = addend
                 if data_section.address <= address < data_section.address + data_section.size:
+                    if address in self.data_fixups:
+                        self.data_vptrs.pop(address, None)
+                    elif info & 0xffffffff == 1:  # R_X86_64_64
+                        symbol = dyn[info >> 32]
+                        if (symbol.name.startswith("_ZTV") and symbol.info == 17
+                                and symbol.section and 0 <= addend < symbol.size):
+                            self.data_vptrs[address] = (symbol.name, addend)
                     self.data_fixups.add(address)
                     # R_X86_64_RELATIVE with the address itself as the addend.
                     if info == 8 and addend == address and self.dso_handles == [address]:
