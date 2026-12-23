@@ -54,7 +54,9 @@ OStream& operator<<(OStream& saveTo, const GameEffects::RequirementSystem& requi
         {
             int id = context ? context->GetInstanceId() : 0;
             saveTo << id;
-            id = subject->GetInstanceId();
+        }
+        {
+            int id = subject->GetInstanceId();
             saveTo << id;
         }
         const unsigned char state = static_cast<unsigned char>(req->GetState());
