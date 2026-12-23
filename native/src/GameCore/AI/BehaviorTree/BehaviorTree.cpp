@@ -1,3 +1,4 @@
+#include "GameCore/Unit/FormationAccess.inl"
 #include <algorithm>
 #include <cstring>
 #include "FixedPointT.inl"
@@ -667,25 +668,17 @@ GameCore::IdList BehaviorTree::ReleaseUnits(Control::ControlPriority priority, i
                                             bool steal, GameCore::IDType requestor) {
     GameCore::IdList ownedUnits;
     GameCore::IdList releasedUnits;
-    if (!m_treeManager || !m_treeManager->GetOwner()) return ownedUnits;
-    if (m_controlId.get() != requestor) {
-        if (CanRecruit() | steal) {
-            bool release = false;
-            if (m_requestPriority.get() < priority) {
-                release = true;
-            } else if (CanRecruit()) {
-                if (m_requestPriority.get() == priority &&
-                    m_presentValue.get().AsInt() < value)
-                    release = true;
-            }
-            if (release) {
-                m_treeManager->GetOwner()->GetAiControlManager().GetMyUnits(m_controlId.get(), ownedUnits);
-                const GameCore::Player::Units& playerUnits = m_treeManager->GetOwner()->GetUnits();
-                for (unsigned int& unitId : ownedUnits) {
-                    GameCore::Unit::Instance *const & unit = playerUnits.Find(unitId);
-                    if (!unit || unit->IsDelayedDeath()) continue;
-                    if (unit->GetFormation()->GetUnitCount() == 1) releasedUnits.push_back(unitId);
-                }
+    if (!m_treeManager) return ownedUnits;
+    if (!m_treeManager->GetOwner()) return ownedUnits;
+    if (m_controlId.get() != requestor && (CanRecruit() || steal)) {
+        if (m_requestPriority.get() < priority ||
+            (CanRecruit() && m_requestPriority.get() == priority && m_presentValue.get().AsInt() < value)) {
+            m_treeManager->GetOwner()->GetAiControlManager().GetMyUnits(m_controlId.get(), ownedUnits);
+            const GameCore::Player::Units& playerUnits = m_treeManager->GetOwner()->GetUnits();
+            for (unsigned int& unitId : ownedUnits) {
+                GameCore::Unit::Instance *const & unit = playerUnits.Find(unitId);
+                if (unit && !unit->IsDelayedDeath() && unit->GetFormation()->GetUnitCount() == 1)
+                    releasedUnits.push_back(unitId);
             }
         }
     }
@@ -958,4 +951,4 @@ FAutoArchive & BehaviorTree::GetAutoArchive() {
 const GameCore::AI::GameModifierAnalysis & GameCore::AI::BehaviorTree::BehaviorTree::GetTrigger() const { return m_trigger.get(); }
 
 // Linux XP2 RVA 0x2167520
-bool GameCore::AI::BehaviorTree::BehaviorTree::CanRecruit() const { return m_allowRecruiting.get(); }
+inline bool GameCore::AI::BehaviorTree::BehaviorTree::CanRecruit() const { return m_allowRecruiting.get(); }

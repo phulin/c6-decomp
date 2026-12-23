@@ -1,3 +1,5 @@
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Unit/FormationAccess.inl"
 #include "GameCore/Message/Functions.inl"
 #include "FAutoArchiveClassContainer.inl"
 #include "GameCore/Player/ComponentID.hpp"
@@ -45,7 +47,7 @@
 #include "GameCore/Definition/BarbarianTribe_MapCondition.hpp"
 #include "GameCore/Definition/BarbarianTribe_MapConditionSet.hpp"
 #include "GameCore/Definition/Difficulty.hpp"
-#include "GameCore/Formation/Instance.hpp"
+#include "GameCore/Formation/Instance.inl"
 #include "GameCore/FreeCities/Manager.hpp"
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Game/Instance.hpp"
@@ -350,16 +352,15 @@ void Manager::RecruitUnits(GameCore::AI::Control::ControlPriority priority,
     if (evaluator->ChooseUnitsFrom(availableUnits)) {
         for (GameCore::Unit::Instance * unit : availableUnits) {
             unit->SetAiController(id);
-            if (unit->GetFormation()->GetUnitCount() < 2) continue;
-
-            for (unsigned int unitId : unit->GetFormation()->GetUnits()) {
-                if (unitId == unit->GetID()) continue;
-                GameCore::Unit::Instance * formationUnit = kPlayerUnits.Find(unitId);
-                if (!formationUnit || formationUnit->GetAiController() == GameCore::INVALID_ID) continue;
-
-                auto & commands = GameCore::Unit::Commands::Manager::Edit();
-                if (commands.CanStart(unit, exitFormation, false, nullptr)) {
-                    GameCore::Unit::Commands::Manager::Edit().Start(unit, exitFormation);
+            if (unit->GetFormation()->GetUnitCount() > 1) {
+                for (unsigned int unitId : unit->GetFormation()->GetUnits()) {
+                    if (unitId != unit->GetID()) {
+                        auto* formationUnit = kPlayerUnits.Find(unitId);
+                        if (formationUnit && formationUnit->GetAiController() != GameCore::INVALID_ID &&
+                            GameCore::Unit::Commands::Manager::Edit().CanStart(unit, exitFormation, false, nullptr)) {
+                            GameCore::Unit::Commands::Manager::Edit().Start(unit, exitFormation);
+                        }
+                    }
                 }
             }
         }
@@ -384,10 +385,8 @@ void Manager::RecruitUnits(GameCore::AI::Control::ControlPriority priority,
     if (availableUnits.size() != 0 && evaluator->ChooseUnitsFrom(availableUnits)) {
         for (GameCore::Unit::Instance * it : availableUnits) {
             it->SetAiController(id);
-            if (it->GetFormation()->GetUnitCount() < 2) continue;
-
-            auto & commands = GameCore::Unit::Commands::Manager::Edit();
-            if (commands.CanStart(it, exitFormation, false, nullptr)) {
+            if (it->GetFormation()->GetUnitCount() > 1 &&
+                GameCore::Unit::Commands::Manager::Edit().CanStart(it, exitFormation, false, nullptr)) {
                 GameCore::Unit::Commands::Manager::Edit().Start(it, exitFormation);
             }
         }

@@ -57,11 +57,6 @@ GameCore::AI::TriggeredTreeVector & Manager::EditTriggeredTrees() {
     return m_triggeredTrees;
 }
 
-// Linux XP2 RVA 0x26b8170
-GameCore::Player::Instance * Manager::GetOwner() {
-    return m_player;
-}
-
 // Linux XP2 RVA 0x26e4910
 void Manager::InitializePostLoad() {
     for (auto& tree : m_behaviorTrees) tree.InitializePostLoad();

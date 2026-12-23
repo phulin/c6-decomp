@@ -5,7 +5,7 @@
 #include "FAutoVariableDestructor.inl"
 #include "Types/Vector.inl"
 #include "GameCore/InvalidID.hpp"
-#include "GameCore/Formation/Instance.hpp"
+#include "GameCore/Formation/Instance.inl"
 #include "FAutoArchive.hpp"
 #include "AutoVariable/Functions.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -110,17 +110,11 @@ GameCore::IDType Instance::GetID() const { return m_id.get(); }
 // Linux XP2 RVA 0x213d320
 GameCore::FixedPoint Instance::GetMovesRemaining() const { return m_xMovesRemaining.get(); }
 
-// Linux XP2 RVA 0x20214f0
-uint Instance::GetUnitCount() const { return m_kUnitIDList.get().size(); }
-
 // Linux XP2 RVA 0x2424880
 GameCore::IDType Instance::GetUnitID(uint uiIndex) const {
     const auto & kUnitIDList = m_kUnitIDList.get();
     return uiIndex < kUnitIDList.size() ? kUnitIDList[uiIndex] : GameCore::Player::ComponentID::INVALID_ID;
 }
-
-// Linux XP2 RVA 0x2021500
-const UnitIDList & Instance::GetUnits() const { return m_kUnitIDList.get(); }
 
 // Linux XP2 RVA 0x293c150
 bool Instance::CanAddUnit(GameCore::IDType iUnitID) const {

@@ -813,8 +813,8 @@ rva	output	evidence	linkage
 0x20214c0	src/GameCore/Unit/IInstance.cpp	native	_ZNK8GameCore4Unit9IInstance16HasProcessedTurnEv
 0x20214d0	src/GameCore/Unit/Commands/Request.cpp	native	_ZN8GameCore4Unit8Commands7RequestC2Ev
 0x20214e0	src/GameCore/Unit/Operations/TeleportTo.cpp	included	_ZNK8GameCore4Unit8Instance12GetFormationEv
-0x20214f0	src/GameCore/Formation/Instance.cpp	native	_ZNK8GameCore9Formation8Instance12GetUnitCountEv
-0x2021500	src/GameCore/Formation/Instance.cpp	native	_ZNK8GameCore9Formation8Instance8GetUnitsEv
+0x20214f0	src/GameCore/AI/Control/Manager.cpp	native	_ZNK8GameCore9Formation8Instance12GetUnitCountEv
+0x2021500	src/GameCore/AI/Control/Manager.cpp	native	_ZNK8GameCore9Formation8Instance8GetUnitsEv
 0x20216e0	src/GameCore/City/Instance.cpp	native	_ZN8GameCore4City8Instance15SetAiControllerEj
 0x2021b80	src/GameCore/Unit/Commands/Command.cpp	native	_ZN8GameCore4Unit8Commands7CommandC2Ev
 0x2026f80	src/GameCore/Player/Signals.cpp	source	_ZN8GameCore6Player7Signals12CollectorOneC2Ev
@@ -21141,7 +21141,7 @@ rva	output	evidence	linkage
 0x26b72b0	src/GameCore/AI/BehaviorTree/BehaviorTree.cpp	native	_ZN8GameCore2AI12BehaviorTree12BehaviorTree12ParentUpdateEj
 0x26b7460	src/GameCore/AI/BehaviorTree/BehaviorTree.cpp	source	_ZN8GameCore2AI12BehaviorTree12BehaviorTree20SyncDefsToBlackboardEv
 0x26b7760	src/GameCore/AI/BehaviorTree/BehaviorTree.cpp	native	_ZNK8GameCore2AI12BehaviorTree12BehaviorTree11GetTreeNameEv
-0x26b8170	src/GameCore/AI/BehaviorTree/Manager.cpp	source	_ZN8GameCore2AI12BehaviorTree7Manager8GetOwnerEv
+0x26b8170	src/GameCore/AI/BehaviorTree/BehaviorTree.cpp	source	_ZN8GameCore2AI12BehaviorTree7Manager8GetOwnerEv
 0x26b82a0	src/GameCore/AI/BehaviorTree/BehaviorTree.cpp	included	_ZN8GameCore2AI12BehaviorTree7Manager14EditBlackboardEv
 0x26b8400	src/GameCore/AI/BehaviorTree/BehaviorTree.cpp	native	_ZNK8GameCore2AI12BehaviorTree12BehaviorTree14GetActionStateEv
 0x26b8430	src/GameCore/AI/BehaviorTree/Manager.cpp	accessor	_ZNK8GameCore2AI12BehaviorTree7Manager13GetBlackboardEv
