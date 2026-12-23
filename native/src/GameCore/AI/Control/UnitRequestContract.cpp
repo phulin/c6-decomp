@@ -10,6 +10,7 @@
 #include "GameCore/PlotCoord.inl"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/Control/Callbacks.hpp"
+#include "GameCore/AI/Control/Contract.inl"
 #include "GameCore/AI/Control/Handle.hpp"
 #include "GameCore/AI/Control/Instance.hpp"
 #include "GameCore/AI/Control/Manager.hpp"
@@ -19,7 +20,7 @@
 #include "GameCore/AI/Religious.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/City/Instance.hpp"
-#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Context/Logging.inl"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Utility.hpp"
@@ -36,7 +37,7 @@
 #include "GameCore/Message/Functions.inl"
 #include "GameCore/Message/Signal.inl"
 #include "GameCore/Message/SignalBase/ProtoSignal.inl"
-#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/Districts.hpp"
 #include "GameCore/Player/Manager.hpp"
@@ -362,50 +363,52 @@ bool UnitRequestContract::Execute(GameCore::AI::Economic& controller) {
 // Linux XP2 RVA 0x200b8d0
 bool UnitRequestContract::Execute(GameCore::AI::Religious& controller) {
     if (m_desiredUnit != GameCore::UnitTypes{-1}) {
+        GameCore::City::Instance* city = nullptr;
         auto& player = Context::Globals::GetPlayer(controller.GetOwner());
-        GameCore::City::Instance* city = m_requiredCity != GameCore::INVALID_ID
-            ? player.GetCities().Find(m_requiredCity.get()) : nullptr;
+        if (m_requiredCity != GameCore::INVALID_ID)
+            city = player.GetCities().Find(m_requiredCity.get());
 
         GameCore::Message::Handle unitCreatedHandle;
         unitCreatedHandle = player.GetSignals().OnUnitCreated.Subscribe(
             [this](GameCore::Unit::Instance* unit) { UnitCreated(unit, GameCore::INVALID_ID); });
-        if (!controller.TryPurchaseUnit(city, m_desiredUnit.get(), GameCore::MilitaryFormationTypes{0})) {
+        if (controller.TryPurchaseUnit(city, m_desiredUnit.get(), GameCore::MilitaryFormationTypes{0})) {
+            SetStatus(ContractProgress::CP_COMPLETED);
             player.GetSignals().OnUnitCreated.Unsubscribe(unitCreatedHandle);
-            return false;
+            auto* log = Context::Globals::GetLogging()->GetLogFile(0xcbf885ac);
+            if (log) {
+                const auto& contractOwner = Context::Globals::GetPlayer(controller.GetOwner());
+                const auto* controlInstance = contractOwner.GetAiControlManager().Find(GetOwner());
+                if (m_desiredUnit != GameCore::UnitTypes{-1}) {
+                    log->Message("%d, %d, FAITH PURCHASE, , , %s, %s, CONTRACT %d",
+                                 Context::Globals::GetGame()->GetCurrentGameTurn(), controller.GetOwner(),
+                                 Definitions::GetUnitDefinitions().At(unsigned(m_desiredUnit.get()))->GetUnitType(),
+                                 controlInstance ? controlInstance->GetCallbacks().GetName().c_str() : "Unknown",
+                                 GetId());
+                }
+            }
+            return true;
         }
-        SetStatus(ContractProgress::CP_COMPLETED);
         player.GetSignals().OnUnitCreated.Unsubscribe(unitCreatedHandle);
-        if (auto* log = Context::Globals::GetLogging()->GetLogFile(0xcbf885ac)) {
-            const auto& contractOwner = Context::Globals::GetPlayer(controller.GetOwner());
-            const auto* controlInstance = contractOwner.GetAiControlManager().Find(GetOwner());
-            if (m_desiredUnit != GameCore::UnitTypes{-1}) {
-                log->Message("%d, %d, FAITH PURCHASE, , , %s, %s, CONTRACT %d",
-                             Context::Globals::GetGame()->GetCurrentGameTurn(), controller.GetOwner(),
-                             Definitions::GetUnitDefinitions().At(unsigned(m_desiredUnit.get()))->GetUnitType(),
-                             controlInstance ? controlInstance->GetCallbacks().GetName().c_str() : "Unknown",
-                             GetId());
+    } else if (m_desiredBuilding != GameCore::BuildingTypes{-1}) {
+        GameCore::City::Instance* city = nullptr;
+        if (m_requiredCity != GameCore::INVALID_ID)
+            city = Context::Globals::GetPlayer(controller.GetOwner()).GetCities().Find(m_requiredCity.get());
+        if (controller.TryPurchaseBuilding(city, m_desiredBuilding.get())) {
+            SetStatus(ContractProgress::CP_COMPLETED);
+            auto* log = Context::Globals::GetLogging()->GetLogFile(0xcbf885ac);
+            if (log) {
+                const auto& contractOwner = Context::Globals::GetPlayer(controller.GetOwner());
+                const auto* controlInstance = contractOwner.GetAiControlManager().Find(GetOwner());
+                if (m_desiredUnit != GameCore::UnitTypes{-1}) {
+                    log->Message("%d, %d, FAITH PURCHASE, , , %s, %s, CONTRACT %d",
+                                 Context::Globals::GetGame()->GetCurrentGameTurn(), controller.GetOwner(),
+                                 Definitions::GetBuildingDefinitions().At(unsigned(m_desiredBuilding.get()))->GetBuildingType(),
+                                 controlInstance ? controlInstance->GetCallbacks().GetName().c_str() : "Unknown",
+                                 GetId());
+                }
             }
+            return true;
         }
-        return true;
-    }
-    if (m_desiredBuilding != GameCore::BuildingTypes{-1}) {
-        GameCore::City::Instance* city = m_requiredCity != GameCore::INVALID_ID
-            ? Context::Globals::GetPlayer(controller.GetOwner()).GetCities().Find(m_requiredCity.get())
-            : nullptr;
-        if (!controller.TryPurchaseBuilding(city, m_desiredBuilding.get())) return false;
-        SetStatus(ContractProgress::CP_COMPLETED);
-        if (auto* log = Context::Globals::GetLogging()->GetLogFile(0xcbf885ac)) {
-            const auto& contractOwner = Context::Globals::GetPlayer(controller.GetOwner());
-            const auto* controlInstance = contractOwner.GetAiControlManager().Find(GetOwner());
-            if (m_desiredUnit != GameCore::UnitTypes{-1}) {
-                log->Message("%d, %d, FAITH PURCHASE, , , %s, %s, CONTRACT %d",
-                             Context::Globals::GetGame()->GetCurrentGameTurn(), controller.GetOwner(),
-                             Definitions::GetBuildingDefinitions().At(unsigned(m_desiredBuilding.get()))->GetBuildingType(),
-                             controlInstance ? controlInstance->GetCallbacks().GetName().c_str() : "Unknown",
-                             GetId());
-            }
-        }
-        return true;
     }
     return false;
 }

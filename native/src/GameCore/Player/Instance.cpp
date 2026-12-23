@@ -796,11 +796,6 @@ GameCore::AI::Research & Instance::GetResearchAI() {
     return *m_pkResearchAI;
 }
 
-// Linux XP2 RVA 0x1fd02a0
-GameCore::Player::Signals & Instance::GetSignals() {
-    return *m_pkPlayerSignals;
-}
-
 // Linux XP2 RVA 0x1fd0e40
 GameCore::AI::CityManager & Instance::GetCityManager() {
     return *m_pkCityAIManager;

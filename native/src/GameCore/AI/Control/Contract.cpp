@@ -219,9 +219,6 @@ void GameCore::AI::Control::Contract::InitializePostLoad() {
 
 namespace GameCore::AI::Control {
 
-// Linux XP2 RVA 0x200dca0
-IDType Contract::GetId() const { return m_id.get(); }
-
 // Linux XP2 RVA 0x200dc60
 IDType Contract::GetOwner() const { return m_owner.get(); }
 

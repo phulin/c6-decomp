@@ -5,6 +5,11 @@
 
 namespace GameCore::Player {
 
+// Linux XP2 RVA 0x1fd02a0
+inline GameCore::Player::Signals & Instance::GetSignals() {
+    return *m_pkPlayerSignals;
+}
+
 // Linux XP2 RVA 0x1fcc8d0
 inline GameCore::AI::GrandStrategic & Instance::GetGrandStrategicAI() {
     return *m_pkGrandStrategicAI;

@@ -125,7 +125,7 @@ rva	output	evidence	linkage
 0x1fcffa0	src/GameCore/AI/CityManager.cpp	native	_ZNK8GameCore2AI11CityManager13IsDoneOffTurnEv
 0x1fd0030	src/GameCore/AI/CityManager.cpp	native	_ZN8GameCore2AI11CityManager17CreateCityBuildAiER18FAutoArchiveHeaderRN13Serialization7IStreamE
 0x1fd00c0	src/GameCore/AI/CityManager.cpp	native	_ZN8GameCore2AI11CityManager18DestroyCityBuildAiER18FAutoArchiveHeader
-0x1fd02a0	src/GameCore/Player/Instance.cpp	native	_ZN8GameCore6Player8Instance10GetSignalsEv
+0x1fd02a0	src/GameCore/AI/Control/UnitRequestContract.cpp	included	_ZN8GameCore6Player8Instance10GetSignalsEv
 0x1fd0700	src/GameCore/AI/CityManager.cpp	source	_ZNK8GameCore2AI11CityManager13IsInitializedEv
 0x1fd0a10	src/GameCore/AI/CityBuild.cpp	native	_ZNK8GameCore2AI9CityBuild23HasAnalyzedSurroundingsEv
 0x1fd0a50	src/GameCore/AI/CityEvaluationJob.cpp	instructions	_ZN8GameCore2AI17CityEvaluationJob9ResetTurnEv
@@ -671,7 +671,7 @@ rva	output	evidence	linkage
 0x200dc60	src/GameCore/AI/Control/Contract.cpp	native	_ZNK8GameCore2AI7Control8Contract8GetOwnerEv
 0x200dc70	src/GameCore/AI/CityBuild.cpp	source	_ZN8GameCore2AI9CityBuild7GetCityEv
 0x200dc90	src/GameCore/AI/Control/Instance.cpp	native	_ZNK8GameCore2AI7Control8Instance12GetCallbacksEv
-0x200dca0	src/GameCore/AI/Control/Contract.cpp	native	_ZNK8GameCore2AI7Control8Contract5GetIdEv
+0x200dca0	src/GameCore/AI/Control/UnitRequestContract.cpp	included	_ZNK8GameCore2AI7Control8Contract5GetIdEv
 0x200dcb0	src/GameCore/Definition/District.cpp	source	_ZNK8GameCore10Definition8District15GetDistrictTypeEv
 0x200dcc0	src/GameCore/AI/Control/Contract.cpp	source	_ZN8GameCore2AI7Control8Contract11SetEstimateEi
 0x200dce0	src/GameCore/AI/CityBuild.cpp	source	_ZNK8GameCore2AI9CityBuild7GetCityEv

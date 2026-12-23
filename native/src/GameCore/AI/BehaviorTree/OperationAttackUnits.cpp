@@ -24,7 +24,8 @@
 #include "GameCore/Map/Plot/CityAttributes.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
-#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Player/ComponentIDAccess.inl"
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/Unit/CManager.hpp"
 #include "GameCore/Unit/Instance.hpp"
@@ -78,10 +79,8 @@ void OperationAttackUnits::Execute(
     GameCore::AI::BehaviorTree::Manager &,
     GameCore::Player::Instance & player) {
     auto & myData = data.OperationAttackUnits;
-    bool allowUnequalAttacks = false;
-    if (myData.AllowUnequalAttacks.Get()) {
-        allowUnequalAttacks = *myData.AllowUnequalAttacks.Get();
-    }
+    bool allowUnequalAttacks = myData.AllowUnequalAttacks.Get()
+        ? *myData.AllowUnequalAttacks.Get() : false;
 
     const auto * op = currentTree.GetOperation();
     const auto * map = GameCore::Context::Globals::GetMap();
@@ -89,21 +88,10 @@ void OperationAttackUnits::Execute(
     if (player.IsHuman()) return;
 
     const GameCore::PlotCoord targetPoint = op->GetTargetPoint();
-    bool targetIsFriendlyCity;
-    if (targetPoint.IsValid()) {
-        if (map->GetPlot(targetPoint)) {
-            const GameCore::Map::Plot::CityAttributes cityAttr =
-                map->GetPlot(targetPoint)->GetCityAttributes();
-            if (cityAttr.IsCity()) {
-                targetIsFriendlyCity = cityAttr.GetPlayer() == player.GetID();
-            } else {
-                targetIsFriendlyCity = false;
-            }
-        } else {
-            targetIsFriendlyCity = false;
-        }
-    } else {
-        targetIsFriendlyCity = false;
+    bool targetIsFriendlyCity = false;
+    if (targetPoint.IsValid() && map->GetPlot(targetPoint)) {
+        const auto cityAttr = map->GetPlot(targetPoint)->GetCityAttributes();
+        targetIsFriendlyCity = cityAttr.IsCity() && cityAttr.GetPlayer() == player.GetID();
     }
 
     auto * log = GameCore::Context::Globals::GetLogging()->GetLogFile(0x52137a3fu);
@@ -130,23 +118,23 @@ void OperationAttackUnits::Execute(
         teamUnits.reserve(team.size());
         for (const auto & unitId : team) {
             auto * unit = player.GetUnits().Find(unitId);
-            if (!unit || unit->IsDelayedDeath()) continue;
-            if (!unit->CanMove()) continue;
-            if (unit->GetFormation()->GetUnitCount() != 1) continue;
-            if (!unit->GetBombardCombat() || targetIsFriendlyCity ||
-                unit->GetAIType() == GameCore::UnitAITypes(4)) {
+            if (unit && !unit->IsDelayedDeath() && unit->CanMove() &&
+                unit->GetFormation()->GetUnitCount() == 1 &&
+                (!unit->GetBombardCombat() || targetIsFriendlyCity ||
+                 unit->GetAIType() == GameCore::UnitAITypes(4))) {
                 teamUnits.push_back(unit);
             }
         }
 
         const GameCore::PlayerTypes owner = player.GetID();
         const GameCore::Player::Diplomacy & playerDiplo = player.GetDiplomacy();
-        int targetNearRange = 3;
-        const auto takeAllFunc = [](const GameCore::AI::AiTarget & target) {
+        // Linux XP2 RVA 0x26f4810
+        auto takeAllFunc = [](const GameCore::AI::AiTarget & target) {
             return target.TargetType >= GameCore::AI::TARGET_CIVILIAN &&
                    target.TargetType <= GameCore::AI::TARGET_HIGH_PRIORITY_UNIT;
         };
-        const auto closeUnitsFunc = [&teamUnits, &map, &playerDiplo, owner, enemyPlayer](
+        // Linux XP2 RVA 0x26f4830
+        auto closeUnitsFunc = [&teamUnits, &map, &playerDiplo, owner, enemyPlayer](
             const GameCore::AI::AiTarget & target) {
             if (target.TargetId.GetOwner() == owner) return false;
             if (!playerDiplo.IsAtWarWith(target.TargetId.GetOwner()) &&
@@ -160,31 +148,35 @@ void OperationAttackUnits::Execute(
             }
             for (const auto * unit : teamUnits) {
                 const int distance = map->GetPlotDistance(target.Location, unit->GetLocation());
-                const int maxMoves = unit->GetMovesRemaining().AsInt() >= 2
-                    ? unit->GetMovesRemaining().AsInt() : 2;
-                if (distance <= maxMoves) return true;
+                if (distance <= (unit->GetMovesRemaining().AsInt() < 2
+                        ? 2 : unit->GetMovesRemaining().AsInt())) return true;
             }
             return false;
         };
-        const auto alongMarchFunc = [&direction, &current, enemyPlayer](
+        // Linux XP2 RVA 0x26f4960
+        auto alongMarchFunc = [&direction, &current, enemyPlayer](
             const GameCore::AI::AiTarget & target) {
             if (target.TargetId.GetOwner() == enemyPlayer) return false;
-            const HEXVec_i * marchDirection = &direction;
+            const HEXVec_i & marchDirection = direction;
             const HEXVec_i targetHex(
                 GameCore::Map::Hexspace::PlotXToX(target.Location), target.Location.y);
             const HEXVec_i delta(
                 targetHex.i - current.i, targetHex.j - current.j, targetHex.k - current.k);
-            return marchDirection->i * delta.i + marchDirection->j * delta.j +
-                   marchDirection->k * delta.k > 0;
+            return marchDirection.i * delta.i + marchDirection.j * delta.j +
+                   marchDirection.k * delta.k > 0;
         };
-        const auto nearTargetPos = [owner, targetNearRange, targetPosition, &playerDiplo, &map](
+        auto eitherFunc = [](const GameCore::AI::AiTarget &) { return true; };
+
+        int targetNearRange = 3;
+        // Linux XP2 RVA 0x26f49f0
+        auto nearTargetPos = [owner, targetNearRange, targetPosition, &playerDiplo, &map](
             const GameCore::AI::AiTarget & target) {
-            if (target.TargetId.GetOwner() == owner) return false;
-            if (!playerDiplo.IsAtWarWith(target.TargetId.GetOwner())) return false;
-            const int distance = map->GetPlotDistance(target.Location, targetPosition);
-            return distance <= targetNearRange + target.TargetRange;
+            if (target.TargetId.GetOwner() != owner &&
+                playerDiplo.IsAtWarWith(target.TargetId.GetOwner()) &&
+                map->GetPlotDistance(target.Location, targetPosition) <= targetNearRange + target.TargetRange)
+                return true;
+            return false;
         };
-        const auto eitherFunc = [](const GameCore::AI::AiTarget &) { return true; };
 
         GameCore::AI::TargetList targets;
         targets = player.GetTargets().GetTargetList().Filter(takeAllFunc);
@@ -201,8 +193,7 @@ void OperationAttackUnits::Execute(
         const int gameTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
         if (targets.size() && log && log->IsEnabled()) {
             for (uint i = 0; i < targets.size(); ++i) {
-                const auto & target = targets[i];
-                const auto * targetUnit = GameCore::Unit::CManager::GetUnit(target.TargetId);
+                const auto * const targetUnit = GameCore::Unit::CManager::GetUnit(targets[i].TargetId);
                 if (targetUnit) {
                     log->Message(
                         "%d, %d, %s, Op Attack Units Targets, Target %d, Owner %d, %s, %d:%d",
@@ -224,8 +215,8 @@ void OperationAttackUnits::Execute(
 
         for (const auto & order : orders) {
             if (log && order.MoveIndex >= 0) {
-                const auto * unit = player.GetUnits().Find(order.SourceUnit.GetID());
-                if (unit && log->IsEnabled()) {
+                auto * const unit = player.GetUnits().Find(order.SourceUnit.GetID());
+                if (unit) {
                     log->Message(
                         "%d, %d, %s, Operation Attack Units, %s, At %d:%d, Move %d:%d, Attack %d:%d",
                         gameTurn, player.GetID(), op->GetOpDef().OpName.c_str(),
