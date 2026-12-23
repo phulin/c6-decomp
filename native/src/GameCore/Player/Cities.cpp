@@ -63,9 +63,6 @@ RecycledIDContainer<GameCore::City::Instance, 8, 16>::iterator Cities::end() {
 
 } // namespace GameCore::Player
 
-// Linux XP2 RVA 0x2425490
-uint GameCore::Player::Cities::GetPeakCities() const { return m_uiPeakCities; }
-
 // Linux XP2 RVA 0x241ff20
 void GameCore::Player::Cities::SetCitiesFreshWaterHousingBonus(bool value) { this->m_bCitiesFreshWaterHousingBonus = value; }
 
