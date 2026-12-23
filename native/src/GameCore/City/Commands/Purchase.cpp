@@ -171,58 +171,56 @@ bool Purchase::CanStart(const GameCore::City::Instance* pkCity, const GameCore::
     uint cityID = pkCity->GetID();
 
     if (pkParameters->eDirective == 1) {
-        const auto eBuilding = pkParameters->eBuildingType;
-        const auto location = pkParameters->AsLocation();
-        if (!kQueue.CanConstruct(eBuilding, bIsExclusionTest, location,
-                pkResults, false, false, false, false, false)) return false;
-        if (pkCity->GetBuildings().IsPillaged(eBuilding)) return false;
-        if (bIsExclusionTest) return true;
-        const auto ePurchaseYield = pkParameters->eYieldType;
-        if (ePurchaseYield == YIELD_GOLD)
-            return treasury.CanAffordBuilding(cityID, eBuilding);
-        return religion.CanAffordBuilding(cityID, eBuilding);
-    }
-
-    if (pkParameters->eDirective == 0) {
+        if (kQueue.CanConstruct(pkParameters->eBuildingType, bIsExclusionTest,
+                pkParameters->AsLocation(), pkResults, false, false, false, false, false)) {
+            if (!pkCity->GetBuildings().IsPillaged(pkParameters->eBuildingType)) {
+                if (bIsExclusionTest) return true;
+                const auto eBuilding = pkParameters->eBuildingType;
+                const auto ePurchaseYield = pkParameters->eYieldType;
+                if (ePurchaseYield == YIELD_GOLD)
+                    return treasury.CanAffordBuilding(cityID, eBuilding);
+                return religion.CanAffordBuilding(cityID, eBuilding);
+            }
+        }
+    } else if (pkParameters->eDirective == 0) {
         const auto eUnit = pkParameters->eUnitType;
         const auto eFormation = pkParameters->eMilitaryFormationType;
-        if (!kQueue.CanTrain(eUnit, bIsExclusionTest, pkResults,
-                eFormation, false, true)) return false;
-        if (bIsExclusionTest) return true;
+        if (kQueue.CanTrain(eUnit, bIsExclusionTest, pkResults,
+                eFormation, false, true)) {
+            if (bIsExclusionTest) return true;
 
-        bool bCanPurchase = true;
-        if (!pkCity->GetGold().CanPlaceUnit(eUnit)) {
-            if (pkResults) {
-                Localization::String szString("LOC_CITY_UNIT_STACK_ILLEGAL");
-                Reporting::AddString(*pkResults, 0x87150719u, szString);
+            bool bCanPurchase = true;
+            if (!pkCity->GetGold().CanPlaceUnit(eUnit)) {
+                if (pkResults) {
+                    Localization::String szString("LOC_CITY_UNIT_STACK_ILLEGAL");
+                    Reporting::AddString(*pkResults, 0x87150719u, szString);
+                }
+                bCanPurchase = false;
             }
-            bCanPurchase = false;
-        }
-        const auto* const pUnitInfo = Definitions::GetUnitDefinitions().At(static_cast<uint>(eUnit));
-        if (pUnitInfo) {
-            if (const auto* const pResourceInfo = pUnitInfo->GetStrategicResourceReference()) {
-                GameCore::DomainTypes eDomain = Definition::Utility::NameToDomainType(pUnitInfo->GetDomainHash());
-                const auto eRequiredResource = static_cast<ResourceTypes>(pResourceInfo->GetCollectionIndex());
-                if (!Map::Resource::Manager::CanAccessResourceForUnitPurchase(
-                        *pkCity, eDomain, eRequiredResource, pkResults))
-                    bCanPurchase = false;
+            const auto* const pUnitInfo = Definitions::GetUnitDefinitions().At(static_cast<uint>(eUnit));
+            if (pUnitInfo) {
+                if (const auto* const pResourceInfo = pUnitInfo->GetStrategicResourceReference()) {
+                    GameCore::DomainTypes eDomain = Definition::Utility::NameToDomainType(pUnitInfo->GetDomainHash());
+                    const auto eRequiredResource = static_cast<ResourceTypes>(pResourceInfo->GetCollectionIndex());
+                    if (!Map::Resource::Manager::CanAccessResourceForUnitPurchase(
+                            *pkCity, eDomain, eRequiredResource, pkResults))
+                        bCanPurchase = false;
+                }
+            } else {
+                bCanPurchase = false;
             }
-        } else {
-            bCanPurchase = false;
+
+            const auto ePurchaseYield = pkParameters->eYieldType;
+            if (ePurchaseYield == YIELD_GOLD) {
+                if (!treasury.CanAffordUnit(cityID, eUnit, eFormation)) bCanPurchase = false;
+            } else if (ePurchaseYield == YIELD_FAITH) {
+                if (!religion.CanAffordUnit(cityID, eUnit, eFormation)) bCanPurchase = false;
+            }
+            if (bCanPurchase) return true;
         }
-
-        const auto ePurchaseYield = pkParameters->eYieldType;
-        if (ePurchaseYield == YIELD_GOLD)
-            return treasury.CanAffordUnit(cityID, eUnit, eFormation) && bCanPurchase;
-        if (ePurchaseYield == YIELD_FAITH)
-            return religion.CanAffordUnit(cityID, eUnit, eFormation) && bCanPurchase;
-        return bCanPurchase;
-    }
-
-    if (pkParameters->eDirective == 4) {
+    } else if (pkParameters->eDirective == 4) {
         if (!Context::Globals::GetContext()->GetCapabilities()->HasCapability(0x44f5fe2au)) return false;
         if (pkCity->GetGold().CanPurchasePlots(pkResults)) return true;
-        return false;
     }
     return false;
 }
@@ -239,8 +237,7 @@ void Purchase::Start(GameCore::City::Instance* pkCity, GameCore::District::Insta
     auto& queue = pkCity->EditBuildQueue();
     auto* map = Context::Globals::GetMap();
 
-    switch (parameters->eDirective) {
-    case 1: {
+    if (parameters->eDirective == 1) {
         const BuildingTypes eBuilding = parameters->eBuildingType;
         const auto* const pBuildingInfo = Definitions::GetBuildingDefinitions().At(static_cast<uint>(eBuilding));
         const auto* const prereqDistrict = pBuildingInfo->GetPrereqDistrictReference();
@@ -265,9 +262,8 @@ void Purchase::Start(GameCore::City::Instance* pkCity, GameCore::District::Insta
         }
         Reporting::Event::Send(Reporting::Event::Type(0x418bc436u, 0xd8a30267u),
             pkCity->GetComponentID(), pkCity->GetLocation(), static_cast<int>(eBuilding), 0);
-        break;
-    }
-    case 0: {
+        BaseHandler::Start(pkCity, pkDistrict, kRequest);
+    } else if (parameters->eDirective == 0) {
         UnitTypes eUnit = parameters->eUnitType;
         const auto* const pUnitInfo = Definitions::GetUnitDefinitions().At(static_cast<uint>(eUnit));
         const auto& location = pkCity->GetLocation();
@@ -281,12 +277,8 @@ void Purchase::Start(GameCore::City::Instance* pkCity, GameCore::District::Insta
             religion.ChangeFaithBalance(FixedPoint(-iGoldCost));
 
         if (pUnitInfo->GetPopulationCost().IsValid()) {
-            int iPopulationToRemove;
-            if (pUnitInfo->GetPopulationCost().Get() < pkCity->GetPopulation() - 1) {
-                iPopulationToRemove = pUnitInfo->GetPopulationCost().Get();
-            } else {
-                iPopulationToRemove = pkCity->GetPopulation() - 1;
-            }
+            int iPopulationToRemove = pUnitInfo->GetPopulationCost().Get() < pkCity->GetPopulation() - 1
+                ? pUnitInfo->GetPopulationCost().Get() : pkCity->GetPopulation() - 1;
             pkCity->ChangePopulation(-iPopulationToRemove);
         }
 
@@ -298,9 +290,8 @@ void Purchase::Start(GameCore::City::Instance* pkCity, GameCore::District::Insta
             Reporting::Event::Send(Reporting::Event::Type(0x418bc436u, 0x15d11e18u),
                 pkCity->GetComponentID(), pkCity->GetLocation(), static_cast<int>(eUnit), 0);
         }
-        break;
-    }
-    case 4: {
+        BaseHandler::Start(pkCity, pkDistrict, kRequest);
+    } else if (parameters->eDirective == 4) {
         GameCore::PlotCoord location = parameters->AsLocation();
         if (location.IsValid()) {
             int iGoldCost = pkCity->GetGold().GetPlotPurchaseCost(location, false);
@@ -315,12 +306,8 @@ void Purchase::Start(GameCore::City::Instance* pkCity, GameCore::District::Insta
                 gameSignals.OnPlotPurchased.Dispatch(player, pkCity, pkPlot);
             }
         }
-        break;
+        BaseHandler::Start(pkCity, pkDistrict, kRequest);
     }
-    default:
-        return;
-    }
-    BaseHandler::Start(pkCity, pkDistrict, kRequest);
 }
 
 // Linux XP2 RVA 0x281d600
