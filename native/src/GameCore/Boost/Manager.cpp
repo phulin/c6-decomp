@@ -693,7 +693,10 @@ void Manager::RemoveRequirement(const GameEffects::RequirementSetReference& requ
         }
     }
     const auto end = std::remove_if(m_RequirementSets.begin(), m_RequirementSets.end(),
-        [](auto& entry) { return !std::get<1>(entry); });
+        // Linux XP2 RVA 0x28498f0
+        [](const std::tuple<Message::Handle, GameEffects::RequirementSetReference>& entry) {
+            return !std::get<1>(entry);
+        });
     m_RequirementSets.erase(end, m_RequirementSets.end());
 }
 
