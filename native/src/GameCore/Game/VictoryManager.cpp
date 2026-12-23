@@ -39,6 +39,7 @@
 #include "Platform/String.hpp"
 
 #include <algorithm>
+#include <memory>
 #include <string>
 #include <tuple>
 #include <utility>
@@ -148,7 +149,7 @@ bool VictoryManager::InitializeGlobalDefeats() {
     GameCore::Game::Instance * game = GameCore::Context::Globals::GetGame();
     GameEffects::Instance * gameEffects = game->GetGameEffects();
     GameEffects::RequirementSystem & requirementSystem = gameEffects->GetRequirementSystem();
-    GameEffects::ModifierObjectReference gameObject =
+    std::shared_ptr<GameEffects::IModifierObject> gameObject =
         GameEffects::MakeGameObject(GameEffects::GameSubType::Base, 0);
 
     char szLogMsg[256] = {};
@@ -160,9 +161,9 @@ bool VictoryManager::InitializeGlobalDefeats() {
         if (defeat->IsGlobal() && m_EnabledDefeats[defeat->GetCollectionIndex()]) {
             GameEffects::Logging::LogMessage(std::string(defeat->GetTypeName()));
 
-            const GameCore::DefeatTypes defeatType =
+            GameCore::DefeatTypes defeatType =
                 static_cast<GameCore::DefeatTypes>(defeat->GetCollectionIndex());
-            GameEffects::RequirementSetReference requirement =
+            std::shared_ptr<GameEffects::IRequirementSet> requirement =
                 requirementSystem.GetRequirementSet(
                     gameObject, gameObject, std::string(defeat->GetRequirementSetId()));
             if (requirement) {
@@ -235,8 +236,8 @@ bool VictoryManager::InitializePlayer(const GameCore::Player::Instance * player)
         return false;
     }
 
-    const GameCore::PlayerTypes playerId = player->GetID();
-    const GameCore::TeamTypes teamId = player->GetTeam();
+    GameCore::PlayerTypes playerId = player->GetID();
+    GameCore::TeamTypes teamId = player->GetTeam();
     GameCore::Game::Instance * game = GameCore::Context::Globals::GetGame();
     GameEffects::Instance * gameEffects = game->GetGameEffects();
     GameEffects::RequirementSystem & requirementSystem = gameEffects->GetRequirementSystem();
@@ -244,7 +245,7 @@ bool VictoryManager::InitializePlayer(const GameCore::Player::Instance * player)
         defeatDefinitions = GameCore::Definitions::GetDefeatDefinitions();
     const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Victory> &
         victoryDefinitions = GameCore::Definitions::GetVictoryDefinitions();
-    GameEffects::ModifierObjectReference playerObject = GameEffects::MakeObject(player);
+    std::shared_ptr<GameEffects::IModifierObject> playerObject = GameEffects::MakeObject(player);
 
     char szLogMsg[256] = {};
     GameEffects::Logging::LogMessage(std::string(szLogMsg));
@@ -261,14 +262,14 @@ bool VictoryManager::InitializePlayer(const GameCore::Player::Instance * player)
                               static_cast<int>(teamId));
             GameEffects::Logging::LogMessage(std::string(szLogMsg));
 
-            GameEffects::ModifierObjectReference teamObject = GameEffects::MakeObject(teamId);
+            std::shared_ptr<GameEffects::IModifierObject> teamObject = GameEffects::MakeObject(teamId);
             for (GameCore::Definition::Victory * const & victory : victoryDefinitions) {
                 if (m_EnabledVictories[victory->GetCollectionIndex()]) {
                     GameEffects::Logging::LogMessage(std::string(victory->GetTypeName()));
 
-                    const GameCore::VictoryTypes victoryType =
+                    GameCore::VictoryTypes victoryType =
                         static_cast<GameCore::VictoryTypes>(victory->GetCollectionIndex());
-                    GameEffects::RequirementSetReference requirement =
+                    std::shared_ptr<GameEffects::IRequirementSet> requirement =
                         requirementSystem.GetRequirementSet(
                             teamObject, teamObject, std::string(victory->GetRequirementSetId()));
                     if (requirement) {
@@ -306,9 +307,9 @@ bool VictoryManager::InitializePlayer(const GameCore::Player::Instance * player)
         if (!defeat->IsGlobal() && m_EnabledDefeats[defeat->GetCollectionIndex()]) {
             GameEffects::Logging::LogMessage(std::string(defeat->GetTypeName()));
 
-            const GameCore::DefeatTypes defeatType =
+            GameCore::DefeatTypes defeatType =
                 static_cast<GameCore::DefeatTypes>(defeat->GetCollectionIndex());
-            GameEffects::RequirementSetReference requirement =
+            std::shared_ptr<GameEffects::IRequirementSet> requirement =
                 requirementSystem.GetRequirementSet(
                     playerObject, playerObject, std::string(defeat->GetRequirementSetId()));
             if (requirement) {
@@ -419,8 +420,7 @@ void VictoryManager::HandlePlayerDefeat(GameCore::PlayerTypes defeatedPlayer,
                 szSummary << pDefeatedPlayer->GetName();
 
                 const bool atWar = pkOtherPlayer->GetDiplomacy().IsAtWarWith(defeatedPlayer);
-                const GameCore::PlayerTypes notificationPlayer = pkOtherPlayer->GetID();
-                const bool isRemote = notificationPlayer != kPlayerManager.GetLocalPlayer();
+                const bool isRemote = pkOtherPlayer->GetID() != kPlayerManager.GetLocalPlayer();
                 if (atWar && !isRemote) {
                     bShowDefeatDiplo = true;
                 }
@@ -430,7 +430,7 @@ void VictoryManager::HandlePlayerDefeat(GameCore::PlayerTypes defeatedPlayer,
                     static_cast<int>(defeatedPlayer));
                 const GameCore::Reporting::Value metValue(0xa4e45887, true);
                 const GameCore::Reporting::Value warValue(0x2c48e22f, atWar && isRemote);
-                GameCore::Reporting::Notification::Send(notificationPlayer, type,
+                GameCore::Reporting::Notification::Send(pkOtherPlayer->GetID(), type,
                     szMessage, szSummary, locationValue, playerValue, metValue, warValue);
             } else {
                 szMessage = static_cast<const Localization::String &>(Localization::Lookup(
@@ -452,11 +452,11 @@ void VictoryManager::HandlePlayerDefeat(GameCore::PlayerTypes defeatedPlayer,
 
     for (DefeatRequirement & entry : m_DefeatRequirements) {
         if (entry.PlayerId == defeatedPlayer) {
-            entry.RequirementSetEventHandle.Unsubscribe();
+            entry.RequirementSet->GetOnStateChanged().Unsubscribe(entry.RequirementSetEventHandle);
         }
     }
 
-    const GameCore::TeamTypes teamId = pDefeatedPlayer->GetTeam();
+    GameCore::TeamTypes teamId = pDefeatedPlayer->GetTeam();
     bool destroyVictoryRequirements = true;
     for (GameCore::Player::Instance * pkOtherPlayer : kPlayerManager.GetAlive()) {
         if (pkOtherPlayer->GetTeam() == teamId && pkOtherPlayer->GetID() != defeatedPlayer) {
@@ -489,7 +489,7 @@ void VictoryManager::HandlePlayerDefeat(GameCore::PlayerTypes defeatedPlayer,
         m_DefeatRequirements.end());
 
     {
-        const GameCore::Player::List & aliveMajors = kPlayerManager.GetAliveMajors();
+        const auto& aliveMajors = kPlayerManager.GetAliveMajors();
         std::vector<GameCore::TeamTypes> teams;
         teams.reserve(aliveMajors.size());
         for (GameCore::Player::Instance * pkOtherPlayer : aliveMajors) {
