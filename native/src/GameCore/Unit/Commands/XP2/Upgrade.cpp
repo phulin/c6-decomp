@@ -30,6 +30,7 @@
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.hpp"
 #include "GameCore/Definition/Resource.hpp"
 #include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/UnitReference.hpp"
 #include "GameCore/Definition/UnitAbility.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/Climate/Manager.hpp"
@@ -79,34 +80,34 @@ GameCore::Unit::Commands::XP2::Upgrade * Upgrade::Create() {
 
 // Linux XP2 RVA 0x2d94230
 void Upgrade::Start(GameCore::Unit::Instance* pkUnit, const GameCore::Unit::Commands::Command& kCommand) {
-    const GameCore::PlayerTypes owner = pkUnit->GetOwner();
-    GameCore::Player::Instance& player = Context::Globals::GetPlayer(owner);
-    const GameCore::UnitTypes upgradeType = GameCore::Unit::Upgrade::Manager::Get().GetUpgradeUnitType(pkUnit);
+    GameCore::PlayerTypes owner = pkUnit->GetOwner();
+    GameCore::Player::Instance* player = &Context::Globals::GetPlayer(owner);
+    GameCore::UnitTypes upgradeType = GameCore::Unit::Upgrade::Manager::Get().GetUpgradeUnitType(pkUnit);
 
     Reporting::Event::Send(Reporting::Event::Type(0xfc7db95eu, GetHash()), pkUnit->GetComponentID(), 0);
 
     const char* veteranName = pkUnit->GetExperience().GetVeteranName().c_str();
-    const int damage = pkUnit->GetDamage();
-    const GameCore::MilitaryFormationTypes formation = pkUnit->GetMilitaryFormation();
-    const int experience = pkUnit->GetExperience().GetExperiencePoints();
-    const GameCore::FixedPoint experienceModifier = pkUnit->GetExperience().GetExperienceModifier(false);
-    const int level = pkUnit->GetExperience().GetLevel();
-    const bool canPromote = pkUnit->GetExperience().CanPromote();
-    const GameCore::PlotCoord location = pkUnit->GetLocation();
-    const bool levied = pkUnit->IsLevied();
-    const GameCore::UnitActivityTypes activity = pkUnit->GetActivityType();
-    const GameCore::PlayerTypes originalOwner = pkUnit->GetOriginalOwner();
+    int damage = pkUnit->GetDamage();
+    GameCore::MilitaryFormationTypes formation = pkUnit->GetMilitaryFormation();
+    int experience = pkUnit->GetExperience().GetExperiencePoints();
+    GameCore::FixedPoint experienceModifier = pkUnit->GetExperience().GetExperienceModifier(false);
+    int level = pkUnit->GetExperience().GetLevel();
+    bool canPromote = pkUnit->GetExperience().CanPromote();
+    GameCore::PlotCoord location = pkUnit->GetLocation();
+    bool levied = pkUnit->IsLevied();
+    GameCore::UnitActivityTypes activity = pkUnit->GetActivityType();
+    GameCore::PlayerTypes originalOwner = pkUnit->GetOriginalOwner();
     GameCore::ObjectPairing::Manager& objectPairing = GameCore::ObjectPairing::Manager::GetInstance();
     const GameCore::Player::ComponentID parent = objectPairing.GetParent(pkUnit->GetComponentID());
-    const int upgradeCost = GameCore::Unit::Upgrade::Manager::Get().GetUpgradeCost(pkUnit);
+    int upgradeCost = GameCore::Unit::Upgrade::Manager::Get().GetUpgradeCost(pkUnit);
 
     ::Types::Vector<GameCore::UnitAbilityTypes, ::Types::LinearAlloc::Default<1, 0>> abilities;
     abilities = pkUnit->GetAbilities();
 
     GameCore::Unit::Manager::Edit().Kill(pkUnit, true, GameCore::PlayerTypes(-1));
-    GameCore::Unit::Instance* upgraded = GameCore::Unit::Manager::Edit().InitUnit(&player, upgradeType, location);
+    GameCore::Unit::Instance* upgraded = GameCore::Unit::Manager::Edit().InitUnit(player, upgradeType, location);
     if (upgraded) {
-        player.EditTreasury().ChangeGoldBalance(FixedPoint(-upgradeCost));
+        player->EditTreasury().ChangeGoldBalance(FixedPoint(-upgradeCost));
         upgraded->SetEmbarked(pkUnit->IsEmbarked());
 
         if (*veteranName)
@@ -127,7 +128,7 @@ void Upgrade::Start(GameCore::Unit::Instance* pkUnit, const GameCore::Unit::Comm
         if (canPromote)
             upgraded->EditExperience().ResetCanPromote(canPromote);
 
-        const int promotionCount = static_cast<int>(Definitions::GetUnitPromotionDefinitions().GetCount());
+        int promotionCount = static_cast<int>(Definitions::GetUnitPromotionDefinitions().GetCount());
         std::vector<GameCore::UnitPromotionTypes> promotions;
         for (int i = 0; i < promotionCount; ++i) {
             if (pkUnit->GetExperience().HasPromotion(static_cast<GameCore::UnitPromotionTypes>(i)))
@@ -155,12 +156,12 @@ void Upgrade::Start(GameCore::Unit::Instance* pkUnit, const GameCore::Unit::Comm
         upgraded->FinishMoves();
         upgraded->SetProcessedTurn(true);
 
-        if (player.IsMajor()) {
-            const auto* unitDefinition = Definitions::GetUnitDefinitions().At(
+        if (player->IsMajor()) {
+            const GameCore::Definition::UnitReference unitDefinition = Definitions::GetUnitDefinitions().At(
                 static_cast<unsigned int>(pkUnit->GetType()));
-            const auto* upgradeDefinition = Definitions::GetUnitDefinitions().At(
+            const GameCore::Definition::UnitReference& upgradeDefinition = Definitions::GetUnitDefinitions().At(
                 static_cast<unsigned int>(upgradeType));
-            const auto* resource = upgradeDefinition->GetStrategicResourceReference();
+            const GameCore::Definition::Resource* const resource = upgradeDefinition->GetStrategicResourceReference();
             if (resource) {
                 const auto* plot = upgraded->GetPlot();
                 if (plot) {
@@ -168,19 +169,19 @@ void Upgrade::Start(GameCore::Unit::Instance* pkUnit, const GameCore::Unit::Comm
                     if (cityID.IsValid()) {
                         const GameCore::City::Instance* city = GameCore::City::CManager::GetCity(cityID);
                         if (city && !city->GetBuildQueue().CanIgnoreStrategicResourceRequirements() &&
-                            !(player.GetIgnoreStrategicResourceLevied() && levied)) {
+                            !(player->GetIgnoreStrategicResourceLevied() && levied)) {
                             if (unitDefinition) {
                                 if (unitDefinition->GetStrategicResourceReference())
                                     unitDefinition->GetStrategicResourceReference()->GetCollectionIndex();
                             }
-                            const int resourceCost = GameCore::Unit::Upgrade::Manager::Get().GetUpgradeResourceCost(pkUnit);
-                            GameCore::Player::Resources& resources = player.EditResources();
-                            const GameCore::ResourceTypes resourceType =
+                            int resourceCost = GameCore::Unit::Upgrade::Manager::Get().GetUpgradeResourceCost(pkUnit);
+                            GameCore::Player::Resources& resources = player->EditResources();
+                            GameCore::ResourceTypes resourceType =
                                 static_cast<GameCore::ResourceTypes>(resource->GetCollectionIndex());
                             resources.ChangeResourceAmount(
                                 resourceType, static_cast<GameCore::ResourceOwnershipTypes>(0), -resourceCost);
                             GameCore::Game::Climate::Manager::Edit().ConsumeResource(
-                                player.GetID(), resourceType, resourceCost,
+                                player->GetID(), resourceType, resourceCost,
                                 static_cast<GameCore::ResourceUsageType>(3));
                         }
                     }
@@ -188,7 +189,7 @@ void Upgrade::Start(GameCore::Unit::Instance* pkUnit, const GameCore::Unit::Comm
             }
         }
 
-        player.EditStats().UnitUpgraded(upgraded);
+        player->EditStats().UnitUpgraded(upgraded);
         Reporting::Event::Send(Reporting::Event::Type(0x4b7440e9u), upgraded->GetComponentID(),
                                static_cast<int>(upgraded->GetType()));
         std::vector<GameCore::Unit::Instance*> upgradedUnits;
