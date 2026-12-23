@@ -17,7 +17,7 @@ auto CollectorOr<TResult>::Result() -> CollectorResult {
 // Linux XP2 RVA 0x2026e70
 template<class TResult>
 TResult CollectorOr<TResult>::operator()(TResult r) {
-    m_result |= r;
+    m_result = r || m_result;
     return true;
 }
 
