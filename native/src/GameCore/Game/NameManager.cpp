@@ -31,7 +31,7 @@
 #include "fastdelegate/MakeDelegate.inl"
 #include "../../../../include/Collection/UnsortedUnique.hpp"
 
-namespace String { bool IsNullOrEmpty(const char * text); }
+namespace String { static bool IsNullOrEmpty(const char * text); }
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Unit/Instance.hpp"
 
@@ -63,9 +63,10 @@ NameManager::NameManager()
       m_bSkipContinentSearches(false),
       m_UsedCityNames(AutoVariableString("m_UsedCityNames"), m_syncArchive),
       m_UnitNameParts() {
-    m_syncArchive.SetID(GameCore::Player::ComponentID(
+    const GameCore::Player::ComponentID componentID(
         GameCore::PlayerTypes(-1), 0,
-        GameCore::Player::ComponentID::GAME_NAMEMANAGER).GetBits());
+        GameCore::Player::ComponentID::GAME_NAMEMANAGER);
+    m_syncArchive.SetID(componentID.GetBits());
 }
 
 // Linux XP2 RVA 0x29ff870
@@ -447,8 +448,8 @@ uint NameManager::GetUnitNameSuffix(const GameCore::Unit::Instance & unit) {
             case 0x0d3ca786: result = 0xb914a956; break;
             case 0x99e11a9f:
             case 0x1ccacbf9: result = 0xba51fd63; break;
-            case 0x30fa72c3: result = 0x597a3134; break;
             case 0x7c2e488b: result = 0x6945c414; break;
+            case 0x30fa72c3: result = 0x597a3134; break;
             case 0xf056b486:
             case 0x15780fde: result = 0x61ad12f2; break;
             }
@@ -490,3 +491,10 @@ bool NameManager::GenerateUnitName(const GameCore::Unit::Instance & unit,
 }
 
 } // namespace GameCore::Game
+
+namespace String {
+// Linux XP2 RVA 0x2a00970
+static bool IsNullOrEmpty(const char * text) {
+    return !text || !*text;
+}
+} // namespace String
