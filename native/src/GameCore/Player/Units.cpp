@@ -941,33 +941,40 @@ int Units::RecomputeCost(UnitTypes eUnit) {
 // Linux XP2 RVA 0x2ba2a30
 void Units::SetCanEverTrain() {
     const auto& units = Definitions::GetUnitDefinitions();
+    m_unitBuildMap.edit().clear();
     auto& buildMap = m_unitBuildMap.edit();
-    buildMap.clear();
+    const uint unitCount = units.GetCount();
     const UnitTypes noUnit = static_cast<UnitTypes>(-1);
-    buildMap.resize(units.GetCount(), noUnit);
+    buildMap.resize(unitCount, noUnit);
 
     const auto& configuration = Context::Globals::GetContext()->GetConfiguration();
     const auto& playerConfiguration = configuration.GetPlayerConfiguration(
         static_cast<uint>(m_pkParent->GetID()));
     const auto* civilization = Definitions::GetCivilizationDefinitions().Find(
         static_cast<uint>(playerConfiguration.GetCivilizationTypeID()));
+    auto civilizationLevelType = m_pkParent->GetLevel();
     const auto* civilizationLevel = Definitions::GetCivilizationLevelDefinitions().Find(
-        static_cast<uint>(m_pkParent->GetLevel()));
+        static_cast<uint>(civilizationLevelType));
+    const auto& leaderConfiguration = configuration.GetPlayerConfiguration(
+        static_cast<uint>(m_pkParent->GetID()));
     const auto* leader = Definitions::GetLeaderDefinitions().Find(
-        static_cast<uint>(playerConfiguration.GetLeaderTypeID()));
+        static_cast<uint>(leaderConfiguration.GetLeaderTypeID()));
 
-    for (auto it = units.begin(); it != units.end(); ++it) {
-        const auto* unit = *it;
+    auto it = units.begin();
+    const auto end = units.end();
+    for (; it != end; ++it) {
+        auto* const& unit = *it;
         const UnitTypes unitType = static_cast<UnitTypes>(unit->GetCollectionIndex());
         const uint unitIndex = unit->GetCollectionIndex();
         if (FindFreePass(unitType)) {
-            m_unitBuildMap.edit()[unitIndex] = unitType;
+            m_unitBuildMap.edit()[unit->GetCollectionIndex()] = unitType;
             continue;
         }
         if (m_unitBuildMap.get()[unitIndex] != noUnit) continue;
 
-        m_unitBuildMap.edit()[unitIndex] = unitType;
-        const uint levelHash = static_cast<uint>(m_pkParent->GetLevel());
+        m_unitBuildMap.edit()[unit->GetCollectionIndex()] =
+            static_cast<UnitTypes>(unit->GetCollectionIndex());
+        const uint levelHash = static_cast<uint>(civilizationLevelType);
         uint restrictionProperty = 0;
         if (levelHash == 0xc2577075u) restrictionProperty = 0xcfccbbbeu;
         else if (levelHash == 0xd959ec24u) restrictionProperty = 0x36816838u;
@@ -976,26 +983,25 @@ void Units::SetCanEverTrain() {
         if (restrictionProperty) {
             const Data::TypedVariant* property = unit->FindProperty(restrictionProperty);
             if (property && !static_cast<bool>(*property)) {
-                m_unitBuildMap.edit()[unitIndex] = noUnit;
+                m_unitBuildMap.edit()[unit->GetCollectionIndex()] = noUnit;
             }
         }
         if (!unit->IsCanTrain()) {
-            m_unitBuildMap.edit()[unitIndex] = noUnit;
+            m_unitBuildMap.edit()[unit->GetCollectionIndex()] = noUnit;
             continue;
         }
         if (unit->IsFoundCity() && civilizationLevel &&
             !civilizationLevel->IsCanFoundCities()) {
-            m_unitBuildMap.edit()[unitIndex] = noUnit;
+            m_unitBuildMap.edit()[unit->GetCollectionIndex()] = noUnit;
             continue;
         }
 
-        const auto* requiredTrait = unit->GetTraitReference();
-        if (!requiredTrait) continue;
-        m_unitBuildMap.edit()[unitIndex] = noUnit;
+        if (!unit->GetTraitReference()) continue;
+        m_unitBuildMap.edit()[unit->GetCollectionIndex()] = noUnit;
         bool canBuild = m_pkParent->IsBarbarian() && unit->IsAllowBarbarians();
         if (civilization && !canBuild) {
             for (const auto* trait : civilization->GetTraitCollection()) {
-                if (trait == requiredTrait) {
+                if (trait == unit->GetTraitReference()) {
                     canBuild = true;
                     break;
                 }
@@ -1004,14 +1010,15 @@ void Units::SetCanEverTrain() {
         for (const auto* currentLeader = leader; currentLeader && !canBuild;
              currentLeader = currentLeader->GetInheritLeaderReference()) {
             for (const auto* trait : currentLeader->GetTraitCollection()) {
-                if (trait == requiredTrait) {
+                if (trait == unit->GetTraitReference()) {
                     canBuild = true;
                     break;
                 }
             }
         }
         if (!canBuild) continue;
-        m_unitBuildMap.edit()[unitIndex] = unitType;
+        m_unitBuildMap.edit()[unit->GetCollectionIndex()] =
+            static_cast<UnitTypes>(unit->GetCollectionIndex());
 
         const auto& replaces = unit->GetReplacesCollection();
         for (auto replace = replaces.begin(); replace != replaces.end(); ++replace) {
@@ -1019,7 +1026,9 @@ void Units::SetCanEverTrain() {
             if (!replacement) continue;
             const auto* baseUnit = replacement->GetBaseUnitReference();
             if (baseUnit) {
-                m_unitBuildMap.edit()[baseUnit->GetCollectionIndex()] = unitType;
+                const uint baseUnitIndex = baseUnit->GetCollectionIndex();
+                const auto replacementType = static_cast<UnitTypes>(unit->GetCollectionIndex());
+                m_unitBuildMap.edit()[baseUnitIndex] = replacementType;
             }
         }
     }
