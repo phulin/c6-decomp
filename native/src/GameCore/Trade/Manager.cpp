@@ -336,16 +336,14 @@ bool Manager::IsRouteAllowed(Player::CityID originCity, Player::CityID destinati
     const City::Instance * pOriginCity = City::CManager::GetCity(originCity);
     const City::Instance * pDestinationCity = City::CManager::GetCity(destinationCity);
     if (!pOriginCity || !pDestinationCity) return false;
-    const PlayerTypes originOwner = originCity.GetPlayer();
-    const PlayerTypes destinationOwner = destinationCity.GetPlayer();
-    Player::Instance & originPlayer = Context::Globals::GetPlayer(originOwner);
-    Player::Instance & destinationPlayer = Context::Globals::GetPlayer(destinationOwner);
+    Player::Instance & originPlayer = Context::Globals::GetPlayer(originCity.GetPlayer());
+    Player::Instance & destinationPlayer = Context::Globals::GetPlayer(destinationCity.GetPlayer());
 
-    if (originOwner == destinationOwner) {
+    if (originCity.GetPlayer() == destinationCity.GetPlayer()) {
         if (originPlayer.GetTrade().IsDomesticTradeDisabled()) return false;
     } else {
-        if (!originPlayer.GetDiplomacy().HasMet(destinationOwner)) return false;
-        if (originPlayer.IsAtWarWith(destinationOwner)) return false;
+        if (!originPlayer.GetDiplomacy().HasMet(destinationCity.GetPlayer())) return false;
+        if (originPlayer.IsAtWarWith(destinationCity.GetPlayer())) return false;
         const bool bMajorCivInvolved = originPlayer.IsMajor() || destinationPlayer.IsMajor();
         const bool bMinorCivInvolved = !originPlayer.IsMajor() || !destinationPlayer.IsMajor();
         if (bMajorCivInvolved &&
@@ -362,7 +360,7 @@ bool Manager::IsRouteAllowed(Player::CityID originCity, Player::CityID destinati
     if (originPlayer.IsMajor() && !visibility.IsRevealed(pDestinationCity->GetLocation())) return false;
     if (HasOutgoingRoute(originCity, destinationCity)) return false;
     if (ignoreCapacity) return true;
-    const int outgoingRoutes = CountOutgoingRoutes(originOwner);
+    const int outgoingRoutes = CountOutgoingRoutes(originCity.GetPlayer());
     return outgoingRoutes < originPlayer.GetTrade().GetOutgoingRouteCapacity();
 }
 
@@ -383,10 +381,10 @@ bool Manager::FindPotentialRouteDestinations(const Unit::Instance & traderUnit,
         for (auto destinationCity = kPlayerCities.Begin(); destinationCity != kPlayerCities.End(); ++destinationCity) {
             if (!CanStartRoute(originCity, destinationCity->GetComponentID(), false)) continue;
             const Map::Plot::Instance * pDestinationPlot = destinationCity->GetPlot();
-            if (!pDestinationPlot) continue;
-            if (!pDestinations) return true;
-            const uint plotIndex = static_cast<uint>(pDestinationPlot->GetIndex());
-            pDestinations->push_back(plotIndex);
+            if (pDestinationPlot) {
+                if (!pDestinations) return true;
+                pDestinations->push_back(static_cast<uint>(pDestinationPlot->GetIndex()));
+            }
         }
     }
     return false;
@@ -425,8 +423,7 @@ void Manager::CalculateOriginYieldsFromPotentialRoute(Player::CityID originCity,
                                                        Player::CityID destinationCity,
                                                        FixedPointBufferVector * paYields) const {
     const uint uiYieldCount = Definitions::GetYieldDefinitions().GetCount();
-    FixedPoint zero(0);
-    paYields->assign(uiYieldCount, zero);
+    paYields->assign(uiYieldCount, FixedPoint(0));
     const PlayerTypes originOwner = originCity.GetOwner();
     const PlayerTypes destinationOwner = destinationCity.GetOwner();
     const City::Instance * pOriginCity = City::CManager::GetCity(originCity);
@@ -512,18 +509,24 @@ FixedPoint Manager::CalculateOriginYieldFromPath(Player::CityID originCity,
              FixedPoint(transportationFeatures.foreignTradingPosts);
     value += originPlayerTrade.GetYieldPerTradingPostInOwnCity(yield) *
              FixedPoint(transportationFeatures.ownTradingPosts);
-    const FixedPoint tileYield = originPlayerTrade.GetYieldPerPathTile(yield);
-    FixedPoint valueFromPathLength = tileYield * FixedPoint(pathLength);
-    valueFromPathLength += tileYield / FixedPoint(2);
+    FixedPoint valueFromPathLength =
+        originPlayerTrade.GetYieldPerPathTile(yield) * FixedPoint(pathLength);
+    valueFromPathLength += originPlayerTrade.GetYieldPerPathTile(yield) / FixedPoint(2);
     value += FixedPoint(valueFromPathLength.Floor());
     if (pathLength > 0 && yield == YIELD_GOLD) {
         int transportationEfficiencyScore = transportationFeatures.CalculateTransportationEfficiencyScore();
         FixedPoint transportationEfficiencyRatio = FixedPoint(transportationEfficiencyScore) / FixedPoint(pathLength);
-        const FixedPoint maxRatio(Context::Globals::GetParameters()->TRADE_ROUTE_TRANSPORTATION_EFFICIENCY_MAX_RATIO());
-        if (transportationEfficiencyRatio >= maxRatio) transportationEfficiencyRatio = maxRatio;
-        if (transportationEfficiencyRatio > FixedPoint(0))
-            value += CalculateOriginYieldFromPotentialRoute(originCity, destinationCity, yield) *
-                     transportationEfficiencyRatio;
+        transportationEfficiencyRatio =
+            transportationEfficiencyRatio <
+                    FixedPoint(Context::Globals::GetParameters()->TRADE_ROUTE_TRANSPORTATION_EFFICIENCY_MAX_RATIO())
+                ? transportationEfficiencyRatio
+                : FixedPoint(Context::Globals::GetParameters()->TRADE_ROUTE_TRANSPORTATION_EFFICIENCY_MAX_RATIO());
+        if (transportationEfficiencyRatio > FixedPoint(0)) {
+            FixedPoint baseGoldAmount =
+                CalculateOriginYieldFromPotentialRoute(originCity, destinationCity, yield);
+            FixedPoint modifiedGoldAmount = baseGoldAmount * transportationEfficiencyRatio;
+            value += modifiedGoldAmount;
+        }
     }
     return value;
 }
@@ -1444,7 +1447,9 @@ void Manager::PlunderTrader(Unit::Instance & plunderingUnit, Unit::Instance & tr
             const City::Instance * pOriginCity = City::CManager::GetCity(originCity);
             const City::Instance * pDestinationCity = City::CManager::GetCity(destinationCity);
             if (pOriginCity && pDestinationCity) {
-                szSummary = Localization::Lookup("LOC_NOTIFICATION_TRADE_ROUTE_PLUNDERED_SUMMARY_ACTIVE_ROUTE");
+                const Localization::String activeRouteSummary = Localization::Lookup(
+                    "LOC_NOTIFICATION_TRADE_ROUTE_PLUNDERED_SUMMARY_ACTIVE_ROUTE");
+                szSummary = activeRouteSummary;
                 szSummary << kPlunderPlayer.GetCivilizationDescription();
                 szSummary << pOriginCity->GetName();
                 szSummary << pDestinationCity->GetName();
@@ -1460,8 +1465,13 @@ void Manager::PlunderTrader(Unit::Instance & plunderingUnit, Unit::Instance & tr
 
     const int plunderGoldInteger = plunderGold.AsInt();
     if (plunderGoldInteger < 51) plunderGold = 50;
-    plunderGold += plunderGold * FixedPoint(plunderingUnit.GetCombatModifiers().GetPlunderYieldModifier()) /
-                   FixedPoint(100);
+    else plunderGold = plunderGold.AsInt();
+    FixedPoint plunderYieldModifier(plunderingUnit.GetCombatModifiers().GetPlunderYieldModifier());
+    FixedPoint zero(0);
+    if (plunderYieldModifier > zero) {
+        FixedPoint extraPlunderGold = plunderGold * plunderYieldModifier / FixedPoint(100);
+        plunderGold += extraPlunderGold;
+    }
     kPlunderPlayer.GrantYield(YIELD_GOLD, FixedPoint(plunderGold.AsInt()));
     if (Context::Globals::ObserverCanSeePlayer(traderUnit.GetOwner()) ||
         Context::Globals::ObserverCanSeePlayer(plunderPlayer)) {
