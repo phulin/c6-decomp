@@ -110,22 +110,20 @@ void Instance::StoreRiverFloodingData() {
     const auto realism = Context::Globals::GetConfiguration()->GetRealism();
     const FixedPointT<8> zero(0);
     const auto& definitions = Definitions::GetRandomEventDefinitions();
-    auto it = definitions.begin();
-    const auto end = definitions.end();
-    for (; it != end; ++it) {
-        if (!*it || (*it)->GetEffectOperatorTypeHash() != 0x4916dab4u) continue;
-        const int severity = (*it)->GetSeverity();
+    for (const auto& randomEvent : definitions) {
+        if (!randomEvent || randomEvent->GetEffectOperatorTypeHash() != 0x4916dab4u) continue;
+        const int severity = randomEvent->GetSeverity();
         while (severity >= static_cast<int>(m_floodPeriodsBySeverity.size())) {
             m_floodPeriodsBySeverity.push_back(FixedPointT<8>(-1));
             m_floodChanceBySeverity.push_back(FixedPointT<8>(0));
         }
         const float frequency = randomEvents.GetFrequency(realism,
-            static_cast<RandomEventTypes>((*it)->GetCollectionIndex()));
+            static_cast<RandomEventTypes>(randomEvent->GetCollectionIndex()));
         if (!(frequency > 0.0f)) continue;
         const FixedPointT<8> frequencyFixed(frequency);
         m_floodPeriodsBySeverity[severity] = expectedTurns / frequencyFixed;
         const FixedPointT<8> hundred(100);
-        m_floodChanceBySeverity[severity] = m_floodPeriodsBySeverity[severity] / hundred;
+        m_floodChanceBySeverity[severity] = hundred / m_floodPeriodsBySeverity[severity];
     }
 }
 
@@ -310,10 +308,7 @@ void Instance::SetFlooded(const Flood& kFlood) {
     if (Context::Globals::IsGenerating()) return;
 
     const auto& map = Map::GetInstance();
-    auto it = m_aFloodplainIndices.begin();
-    const auto end = m_aFloodplainIndices.end();
-    for (; it != end; ++it) {
-        const int plot = *it;
+    for (const int plot : m_aFloodplainIndices) {
         Reporting::Event::Type type(0xfc5eac6eu, 0x1c8fa8d7u);
         const PlotCoord location = map.GetPlotXY(plot);
         Reporting::Value locationValue(0x8c468e3cu, location);
@@ -333,10 +328,7 @@ void Instance::DoTurn(int iCurrentTurn) {
     if (flood.m_iTurn + flood.m_iDuration != iCurrentTurn) return;
 
     const auto& map = Map::GetInstance();
-    auto it = m_aFloodplainIndices.begin();
-    const auto end = m_aFloodplainIndices.end();
-    for (; it != end; ++it) {
-        const int plot = *it;
+    for (const int plot : m_aFloodplainIndices) {
         Reporting::Event::Type type(0xfc5eac6eu, 0x1c8fa8d7u);
         const PlotCoord location = map.GetPlotXY(plot);
         Reporting::Value locationValue(0x8c468e3cu, location);
