@@ -202,7 +202,7 @@ void CityKnowledge::Update(const GameCore::City::Instance & city) {
 
 // Linux XP2 RVA 0x1ffe090
 CityKnowledge::CityKnowledge(const GameCore::Player::CityID & id)
-    : m_id(id), m_turnsSinceObservation(-1), m_population(m_turnsSinceObservation), m_currentLoyalty(0),
+    : m_id(id), m_turnsSinceObservation(-1), m_population(0), m_currentLoyalty(0),
       m_loyaltyChangePerTurn(0), m_nextCivIdentity(GameCore::PlayerTypes(-1)) {
     const auto buildingCount = Definitions::GetBuildingDefinitions().GetCount();
     const auto districtCount = Definitions::GetDistrictDefinitions().GetCount();
