@@ -302,8 +302,9 @@ ExpelOptions::ExpelFailedHandlerFunc Instance::GetExpelFailedFunction(Player::Di
             Localization::String szMessage = Localization::Lookup("LOC_NOTIFICATION_AIRCRAFT_BASE_OVERRUN_MESSAGE");
             Localization::String szSummary = Localization::Lookup("LOC_NOTIFICATION_AIRCRAFT_BASE_OVERRUN_SUMMARY");
             szSummary << pkUnit->GetName();
+            const GameCore::PlayerTypes eOwner = pkUnit->GetOwner();
             const GameCore::Reporting::Notification::Type kType(0xf9daff70);
-            GameCore::Reporting::Notification::Send(pkUnit->GetOwner(), kType, kLocation, szMessage, szSummary);
+            GameCore::Reporting::Notification::Send(eOwner, kType, kLocation, szMessage, szSummary);
         }
         return pkOptions ? pkOptions->eOnFailureAction : ExpelOptions::KILL_ON_FAILURE;
     };
@@ -320,13 +321,17 @@ ExpelOptions::ExpelTerrioryCheckFunction Instance::GetExpelPlayerTerritoryCheckF
         if (pkType->IsSpy() || pkType->IsMakeTradeRoute() || pkUnit->GetMovementModifiers().IsEnterForeignLands())
             return false;
         const GameCore::PlayerTypes ePlotOwner = pkPlot->GetCityAttributes().GetPlayer();
-        const GameCore::PlayerTypes eExpeller = pkOptions->kExpeller.GetPlayer();
-        if (ePlotOwner == static_cast<GameCore::PlayerTypes>(-1) || ePlotOwner != eExpeller) return true;
+        const GameCore::PlayerTypes eTerritoryPlayer = pkOptions->kExpeller.GetPlayer();
+        if (ePlotOwner == static_cast<GameCore::PlayerTypes>(-1) || ePlotOwner != eTerritoryPlayer) return false;
         const GameCore::PlayerTypes eUnitOwner = pkUnit->GetOwner();
-        if (eExpeller == eUnitOwner) return false;
-        const GameCore::PlayerTypes eExpellee = pkOptions->kExpellee.GetPlayer();
-        if (eExpellee != static_cast<GameCore::PlayerTypes>(-1) && eExpellee != eUnitOwner) return true;
-        return !GameCore::Context::Globals::GetPlayer(eUnitOwner).GetDiplomacy().AreTeamsFriendly(ePlotOwner);
+        if (eTerritoryPlayer != eUnitOwner) {
+            if (pkOptions->kExpellee.GetPlayer() == static_cast<GameCore::PlayerTypes>(-1) ||
+                pkOptions->kExpellee.GetPlayer() == eUnitOwner) {
+                return !GameCore::Context::Globals::GetPlayer(eUnitOwner).GetDiplomacy().AreTeamsFriendly(ePlotOwner);
+            }
+            return true;
+        }
+        return false;
     };
 }
 
@@ -340,17 +345,18 @@ ExpelOptions::ExpelTerrioryCheckFunction Instance::GetExpelCityTerritoryCheckFun
         if (!pkType) return true;
         if (pkType->IsSpy() || pkType->IsMakeTradeRoute() || pkUnit->GetMovementModifiers().IsEnterForeignLands())
             return false;
-        const GameCore::Player::ComponentID kExpeller(pkOptions->kExpeller);
-        const GameCore::PlayerTypes eExpeller = kExpeller.GetPlayer();
-        if (eExpeller == static_cast<GameCore::PlayerTypes>(-1)) return false;
-        const GameCore::Player::ComponentID kOwningCity = pkPlot->GetCityAttributes().GetOwningCity();
-        if (kOwningCity != kExpeller) return false;
+        const GameCore::Player::ComponentID kCheckCityID(pkOptions->kExpeller);
+        if (kCheckCityID.GetPlayer() == static_cast<GameCore::PlayerTypes>(-1)) return false;
+        if (!(pkPlot->GetCityAttributes().GetOwningCity() == kCheckCityID)) return false;
         const GameCore::PlayerTypes eUnitOwner = pkUnit->GetOwner();
-        if (kExpeller.GetPlayer() == eUnitOwner) return false;
-        const GameCore::Player::ComponentID kExpellee(pkOptions->kExpellee);
-        const GameCore::PlayerTypes eExpellee = kExpellee.GetPlayer();
-        if (eExpellee != static_cast<GameCore::PlayerTypes>(-1) && eExpellee != eUnitOwner) return true;
-        return !GameCore::Context::Globals::GetPlayer(eUnitOwner).GetDiplomacy().AreTeamsFriendly(kExpeller.GetPlayer());
+        if (kCheckCityID.GetPlayer() != eUnitOwner) {
+            if (pkOptions->kExpellee.GetPlayer() == static_cast<GameCore::PlayerTypes>(-1) ||
+                pkOptions->kExpellee.GetPlayer() == eUnitOwner) {
+                return !GameCore::Context::Globals::GetPlayer(eUnitOwner).GetDiplomacy().AreTeamsFriendly(kCheckCityID.GetPlayer());
+            }
+            return true;
+        }
+        return false;
     };
 }
 
