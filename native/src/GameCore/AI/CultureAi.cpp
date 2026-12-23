@@ -723,8 +723,9 @@ void CultureAi::PurchaseAndSlotPolicies(GameCore::CivicTypes completedCivic) {
         completedCivic != GameCore::CivicTypes{-1}) {
         const auto & civicDefinitions = Definitions::GetCivicDefinitions();
         const int turn = Context::Globals::GetGame()->GetCurrentGameTurn();
+        const GameCore::PlayerTypes playerId = m_player->GetID();
         const auto * civic = civicDefinitions.At(static_cast<unsigned int>(completedCivic));
-        log->Message("%d, %d, Completed Civic, %s", turn, m_player->GetID(),
+        log->Message("%d, %d, Completed Civic, %s", turn, playerId,
                      civic->GetCivicType());
     }
 
@@ -774,8 +775,9 @@ void CultureAi::PurchaseAndSlotPolicies(GameCore::CivicTypes completedCivic) {
         message.Execute();
         if (log != nullptr && log->IsEnabled()) {
             const int turn = Context::Globals::GetGame()->GetCurrentGameTurn();
+            const GameCore::PlayerTypes playerId = m_player->GetID();
             const auto * government = allGovts.At(static_cast<unsigned int>(bestGovernment));
-            log->Message("%d, %d, Government Change, %s", turn, m_player->GetID(),
+            log->Message("%d, %d, Government Change, %s", turn, playerId,
                          government->GetGovernmentType());
         }
     }
@@ -814,8 +816,9 @@ void CultureAi::PurchaseAndSlotPolicies(GameCore::CivicTypes completedCivic) {
         message.Execute();
         if (log != nullptr && log->IsEnabled()) {
             const int turn = Context::Globals::GetGame()->GetCurrentGameTurn();
+            const GameCore::PlayerTypes playerId = m_player->GetID();
             const auto * policy = policyDefinitions.At(static_cast<unsigned int>(bestPolicy));
-            log->Message("%d, %d, Slot Policy, %s, %d", turn, m_player->GetID(),
+            log->Message("%d, %d, Slot Policy, %s, %d", turn, playerId,
                          policy->GetPolicyType(), bestPolicyScore.AsInt());
         }
     }
