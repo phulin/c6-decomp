@@ -17,6 +17,9 @@ struct hash<unsigned> : Detail::_Bitwise_hash<unsigned> {};
 template<>
 struct hash<unsigned long> : Detail::_Bitwise_hash<unsigned long> {};
 
+template<class T>
+struct hash<T*> : Detail::_Bitwise_hash<T*> {};
+
 template<>
 struct hash<std::string> {
     // Linux XP2 RVA 0x20ead40
