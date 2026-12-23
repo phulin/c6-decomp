@@ -1,5 +1,5 @@
 #include "FixedPointT.inl"
-#include "Types/VectorLifetime.inl"
+#include "Types/Vector.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/AI/BeliefAnalysis.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
@@ -53,7 +53,7 @@ BeliefAnalysis::BeliefAnalysis()
 
 // Linux XP2 RVA 0x2172170
 BeliefAnalysis::BeliefAnalysis(GameCore::AI::BeliefAnalysis && rhs)
-    : BeliefAnalysis() {
+    : m_player(nullptr), m_belief{-1}, m_beliefClass{-1}, m_isTaken(false), m_expectedBonusValue{-1} {
     std::swap(m_player, rhs.m_player);
     std::swap(m_belief, rhs.m_belief);
     std::swap(m_beliefClass, rhs.m_beliefClass);
