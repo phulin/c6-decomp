@@ -1,3 +1,8 @@
+#include "FixedPointT.inl"
+#include "FAutoVariableAccess.inl"
+#include "FAutoVariableDestructor.inl"
+#include "Types/VectorLifetime.inl"
+
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/AI/BehaviorTree/Functions.hpp"
 #include "GameCore/AI/Functions.hpp"
@@ -16,6 +21,8 @@
 #include "GameCore/AI/Research.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Congress/Manager.hpp"
+#include "GameCore/Configuration/Game/Instance.hpp"
+#include "GameCore/Configuration/Player/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Agenda.hpp"
 #include "GameCore/Definition/AiBuildSpecialization.hpp"
@@ -47,6 +54,7 @@
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Game/IInstance.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/Interfaces/IEngineUtility1.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Player/EventManager.hpp"
@@ -55,8 +63,19 @@
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Instance.hpp"
 #include "Platform/Job.hpp"
+#include "Platform/JobID.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+
+namespace Platform {
+
+class JobManager {
+public:
+    static void PushJobOntoList(JobListHandle, Job *, JobSet *, JobID);
+    static void SpawnList(JobListHandle);
+};
+
+} // namespace Platform
 
 // Linux XP2 RVA 0x20fafb0
 void GameCore::AI::GlobalAi::InitializePostLoad() {
@@ -68,6 +87,85 @@ bool GameCore::AI::GlobalAi::AreJobsRunning() const {
 }
 
 namespace GameCore::AI {
+
+int GlobalAi::s_barbarianLeader = -1;
+
+// Linux XP2 RVA 0x1fe5720
+uint GlobalAi::GetNumStartingCities() const {
+    return m_numStartingCities.get();
+}
+
+// Linux XP2 RVA 0x1fcc8e0
+int GlobalAi::GetHorizon(ValueHorizon horizon) const {
+    return m_valueHorizons.get()[static_cast<unsigned long>(static_cast<int>(horizon))];
+}
+
+// Linux XP2 RVA 0x2127fd0
+GameCore::FixedPoint GlobalAi::GetDefaultAiDiscount() const {
+    return m_defaultAiDiscount.get();
+}
+
+// Linux XP2 RVA 0x20faff0
+GameCore::FixedPoint GlobalAi::GetAverageYieldError(GameCore::YieldTypes yield) const {
+    return m_yieldError.get()[static_cast<unsigned long>(static_cast<int>(yield))];
+}
+
+// Linux XP2 RVA 0x20fafc0
+GameCore::FixedPoint GlobalAi::GetAverageYield(GameCore::YieldTypes yield) const {
+    return m_yieldAdvantage.get()[static_cast<unsigned long>(static_cast<int>(yield))];
+}
+
+// Linux XP2 RVA 0x20faa30
+void GlobalAi::WaitForJobs() {
+    m_aiJobs.Wait(nullptr, 0);
+    m_bJobsRunning = false;
+    if (m_bJobsReleasedGameCoreLock) {
+        Context::Globals::GetEngineUtility()->GetGameCoreLock();
+    }
+    m_bJobsReleasedGameCoreLock = false;
+}
+
+// Linux XP2 RVA 0x20fb070
+void GlobalAi::RunJobs() {
+    if (!m_bJobsRunning) {
+        m_bJobsReleasedGameCoreLock = Context::Globals::GetEngineUtility()->HasGameCoreLock();
+        if (m_bJobsReleasedGameCoreLock) {
+            Context::Globals::GetEngineUtility()->ReleaseGameCoreLock();
+        }
+        m_bJobsRunning = true;
+    }
+    Platform::JobManager::SpawnList(m_aiJobList);
+}
+
+// Linux XP2 RVA 0x20fb020
+void GlobalAi::SubmitJob(Platform::Job & job, const char * jobName) {
+    const Platform::JobListHandle jobList = m_aiJobList;
+    Platform::JobSet * pkJobSet = &m_aiJobs;
+    Platform::JobID jobID(jobName, 31);
+    Platform::JobManager::PushJobOntoList(jobList, &job, pkJobSet, jobID);
+}
+
+// Linux XP2 RVA 0x20fb0f0
+GameCore::LeaderTypes GlobalAi::GetLeaderType(const GameCore::Player::Instance * player) {
+    if (player->IsBarbarian()) {
+        if (s_barbarianLeader < 0) {
+            const GameCore::Definition::LeaderCollection & leaders = Definitions::GetLeaderDefinitions();
+            for (auto it = leaders.begin(); it != leaders.end(); ++it) {
+                if ((*it)->IsIsBarbarianLeader()) {
+                    s_barbarianLeader = (*it)->GetCollectionIndex();
+                    break;
+                }
+            }
+        }
+        return static_cast<GameCore::LeaderTypes>(s_barbarianLeader);
+    }
+
+    const GameCore::Configuration::Player::Instance & kConfig =
+        Context::Globals::GetConfiguration()->GetPlayerConfiguration(
+            static_cast<unsigned int>(player->GetID()));
+    GameCore::LeaderTypes eLeaderType = kConfig.GetLeaderTypeID();
+    return Types::GetIndex(eLeaderType);
+}
 
 // Linux XP2 RVA 0x1fcc340
 GameCore::AI::Lists::Handler<GameCore::AI::BoostSupport> & GlobalAi::GetTechBoostHandler() {
@@ -162,14 +260,17 @@ void GlobalAi::InitializeAnalyzers() {
 
 // Linux XP2 RVA 0x20fb200
 const GameCore::AI::GlobalAi & GlobalAi::Get() {
-    const auto* game = Context::Globals::GetGame();
-    return game->GetGlobalAi();
+    const GameCore::Game::Instance & game = GameCore::Game::Instance::Get();
+    return game.GetGlobalAi();
 }
 
 // Linux XP2 RVA 0x20fb240
 bool GlobalAi::IsInstanced() {
-    const auto* game = Context::Globals::GetGame();
-    return game && game->HasGlobalAi();
+    if (!GameCore::Game::Instance::IsInstanced()) {
+        return false;
+    }
+    const GameCore::Game::Instance & game = GameCore::Game::Instance::Get();
+    return game.HasGlobalAi();
 }
 
 // Linux XP2 RVA 0x2118e40
