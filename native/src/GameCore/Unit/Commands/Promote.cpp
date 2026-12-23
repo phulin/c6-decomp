@@ -6,7 +6,8 @@
 #include "GameCore/Unit/Commands/Manager.hpp"
 #include "Data/TypedVariant.hpp"
 #include "Data/TypedVariantMap.hpp"
-#include "GameCore/Definition/UnitPromotion.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/UnitPromotion.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Barbarian/ClansManager.hpp"
 #include "GameCore/Cache/Map/Plot/Instance.hpp"
@@ -101,34 +102,28 @@ bool Promote::CanStart(const GameCore::Unit::Instance* pkUnit,
                        bool,
                        ResultsType* pkResults) {
     const auto& experience = pkUnit->GetExperience();
-    if (!pkUnit->CanMove() || !experience.CanPromote() || pkUnit->HasPendingOperations())
-        return false;
-
-    bool canStart = false;
-    if (pkResults) {
-        eastl::fixed_vector<int, 64, true, eastl::allocator> promotions;
-        const auto& definitions = GameCore::Definitions::GetUnitPromotionDefinitions();
-        auto it = definitions.begin();
-        if (it != definitions.end()) {
-            do {
+    if (pkUnit->CanMove() && experience.CanPromote() && !pkUnit->HasPendingOperations()) {
+        if (pkResults) {
+            eastl::fixed_vector<int, 64, true, eastl::allocator> promotions;
+            const auto& definitions = GameCore::Definitions::GetUnitPromotionDefinitions();
+            for (auto it = definitions.begin(); it != definitions.end(); ++it) {
                 const auto promotion = static_cast<GameCore::UnitPromotionTypes>((*it)->GetCollectionIndex());
                 if (experience.CanEarnPromotion(promotion, false)) {
-                    using PromotionVector = eastl::vector<
-                        int, eastl::fixed_vector_allocator<4, 64, 4, 0, true, eastl::allocator>>;
-                    static_cast<PromotionVector&>(promotions).push_back(static_cast<int>(promotion));
+                    promotions.base_type::push_back(static_cast<int>(promotion));
                 }
-            } while (++it != definitions.end());
-        }
-        pkResults->SetVariant(0x315247e7u, &promotions.front(), promotions.size());
-        canStart = promotions.size() != 0;
-    } else if (kRequest.pkParameters) {
-        const auto promotion = GetParameters(kRequest.pkParameters)->ePromotion;
-        if (promotion != GameCore::UnitPromotionTypes{-1}) {
-            canStart = true;
-            if (!experience.CanEarnPromotion(promotion, false)) canStart = false;
+            }
+            pkResults->SetVariant(0x315247e7u, &promotions.front(), promotions.size());
+            return promotions.size() != 0;
+        } else {
+            const auto promotion = kRequest.pkParameters
+                ? GetParameters(kRequest.pkParameters)->ePromotion
+                : GameCore::UnitPromotionTypes::NO_PROMOTION;
+            if (promotion != GameCore::UnitPromotionTypes::NO_PROMOTION) {
+                if (experience.CanEarnPromotion(promotion, false)) return true;
+            }
         }
     }
-    return canStart;
+    return false;
 }
 
 // Linux XP2 RVA 0x2d8fc70
@@ -137,31 +132,26 @@ bool Promote::GetResults(const GameCore::Unit::Instance* pkUnit,
                          bool,
                          ResultsType* pkResults) {
     const auto experience = pkUnit->GetExperience();
-    bool canStart = false;
     if (pkResults) {
         eastl::fixed_vector<int, 64, true, eastl::allocator> promotions;
         const auto& definitions = GameCore::Definitions::GetUnitPromotionDefinitions();
-        auto it = definitions.begin();
-        if (it != definitions.end()) {
-            do {
-                const auto promotion = static_cast<GameCore::UnitPromotionTypes>((*it)->GetCollectionIndex());
-                if (experience.CanEarnPromotion(promotion, false)) {
-                    using PromotionVector = eastl::vector<
-                        int, eastl::fixed_vector_allocator<4, 64, 4, 0, true, eastl::allocator>>;
-                    static_cast<PromotionVector&>(promotions).push_back(static_cast<int>(promotion));
-                }
-            } while (++it != definitions.end());
+        for (auto it = definitions.begin(); it != definitions.end(); ++it) {
+            const auto promotion = static_cast<GameCore::UnitPromotionTypes>((*it)->GetCollectionIndex());
+            if (experience.CanEarnPromotion(promotion, false)) {
+                promotions.base_type::push_back(static_cast<int>(promotion));
+            }
         }
         pkResults->SetVariant(0x315247e7u, &promotions.front(), promotions.size());
-        canStart = promotions.size() != 0;
-    } else if (kRequest.pkParameters) {
-        const auto promotion = GetParameters(kRequest.pkParameters)->ePromotion;
-        if (promotion != GameCore::UnitPromotionTypes{-1}) {
-            canStart = true;
-            if (!experience.CanEarnPromotion(promotion, false)) canStart = false;
+        return promotions.size() != 0;
+    } else {
+        const auto promotion = kRequest.pkParameters
+            ? GetParameters(kRequest.pkParameters)->ePromotion
+            : GameCore::UnitPromotionTypes::NO_PROMOTION;
+        if (promotion != GameCore::UnitPromotionTypes::NO_PROMOTION) {
+            if (experience.CanEarnPromotion(promotion, false)) return true;
         }
     }
-    return canStart;
+    return false;
 }
 
 // Linux XP2 RVA 0x2d8fe30
