@@ -9,6 +9,11 @@
 
 namespace GameEffects::Effects {
 
+// Linux XP2 RVA 0x2352040
+const char * AdjustPlayerValidBuilding::GetTypeName() {
+    return "EFFECT_ADJUST_PLAYER_VALID_BUILDING";
+}
+
 // Linux XP2 RVA 0x2352050
 void AdjustPlayerValidBuilding::GetTypeInfo(GameEffects::TypeInfo &) {}
 

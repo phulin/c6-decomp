@@ -1207,11 +1207,6 @@ bool AdjustPlayerBanChop::Remove(GameEffects::PlayerReference object) {
     return true;
 }
 
-// Linux XP2 RVA 0x2352040
-const char * AdjustPlayerValidBuilding::GetTypeName() {
-    return "EFFECT_ADJUST_PLAYER_VALID_BUILDING";
-}
-
 // Linux XP2 RVA 0x236c280
 bool GrantPlayerSpecificTechnology::Apply(GameEffects::PlayerReference object) {
     if (!object->GetTechs().HasTech(m_TechType)) object->EditTechs().SetTech(m_TechType, true);
