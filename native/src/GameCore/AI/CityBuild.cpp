@@ -888,7 +888,7 @@ void CityBuild::DoFoundCity() {
     CalculateYields();
 
     const uint numYields = Definitions::GetYieldDefinitions().GetCount();
-    Types::Vector<GameCore::FixedPoint, Types::LinearAlloc::Default<1, 0>> yieldAdvantages;
+    ::Types::Vector<GameCore::FixedPoint, ::Types::LinearAlloc::Default<1, 0>> yieldAdvantages;
     yieldAdvantages.assign(numYields, GameCore::FixedPoint(0.0f));
     for (uint i = 0; i < numYields; ++i) {
         yieldAdvantages[i] = YieldAdvantage(static_cast<GameCore::YieldTypes>(i), true);
