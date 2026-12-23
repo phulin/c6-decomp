@@ -51,10 +51,9 @@ bool PlayerPlotYields::OnInitialize(const CollectionParameters& parameters) {
 
 // Linux XP2 RVA 0x2341e90
 bool PlayerPlotYields::ObjectRelevant(const ModifierObjectReference& object) const {
-    auto* subject = object->QueryInterface<IPlayerInterface>();
-    if (!subject) return false;
-    const auto playerId = m_ePlayer;
-    if (playerId == subject->GetPlayerId()) return true;
+    if (auto* subject = object->QueryInterface<IPlayerInterface>()) {
+        if (m_ePlayer == subject->GetPlayerId()) return true;
+    }
     return false;
 }
 

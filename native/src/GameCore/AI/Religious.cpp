@@ -505,8 +505,9 @@ bool Religious::ClaimedHeroes(GameCore::UnitTypes unit) {
     const Game::HeroesManager& heroes = Game::HeroesManager::Get();
     const GameCore::HeroClassTypes heroType =
         static_cast<GameCore::HeroClassTypes>(Game::HeroesManager::GetUnitHeroClassType(unit));
-    if (heroType == GameCore::HeroClassTypes{-1}) return false;
-    if (heroes.GetHeroClaimPlayer(heroType) == m_player->GetID()) return true;
+    if (heroType != GameCore::HeroClassTypes{-1}) {
+        if (heroes.GetHeroClaimPlayer(heroType) == m_player->GetID()) return true;
+    }
     return false;
 }
 

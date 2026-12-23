@@ -128,8 +128,9 @@ bool Manager::GetFalloutPreventsWork(int iPlotID) const {
 
 // Linux XP2 RVA 0x29a8d40
 bool Manager::HasFallout(int iPlotID) const {
-    if (iPlotID < 0 || iPlotID >= static_cast<int>(m_Plots.get().size())) return false;
-    if (m_Plots.get()[iPlotID].iTurnsRemaining > 0) return true;
+    if (iPlotID >= 0 && iPlotID < static_cast<int>(m_Plots.get().size())) {
+        if (m_Plots.get()[iPlotID].iTurnsRemaining > 0) return true;
+    }
     return false;
 }
 
