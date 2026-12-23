@@ -1,5 +1,8 @@
+#include "FixedPointT.inl"
+#include "FAutoVariable.inl"
 #include "GameCore/IndexList.inl"
-#include "FAutoVariableAccess.inl"
+#include "GameCore/Message/Signal.inl"
+#include "GameCore/PlotCoord.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/IndexSerializer/Functions.hpp"
 #include "GameCore/Types/Functions.hpp"
@@ -30,14 +33,18 @@
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Signals.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Map/Region/Container.hpp"
+#include "GameCore/Map/Region/Instance.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Religion.hpp"
+#include "GameCore/Player/Signals.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameEffects/Modifiers/DynamicModifier.hpp"
@@ -48,8 +55,7 @@ namespace GameCore::AI {
 
 // Linux XP2 RVA 0x1fe2950
 bool GrandStrategic::IsProjectFavored(GameCore::ProjectTypes project) const {
-    const auto index = static_cast<unsigned>(project);
-    return index < m_favoredProjects.size() && m_favoredProjects[index] > 0;
+    return m_favoredProjects[static_cast<long>(project)] > 0;
 }
 
 // Linux XP2 RVA 0x1fe4760
@@ -59,7 +65,7 @@ GameCore::AI::UnitProduction & GrandStrategic::GetUnitProduction() {
 
 // Linux XP2 RVA 0x200dc10
 int GrandStrategic::GetUnitPriorityBoost(GameCore::UnitTypes unit) const {
-    return m_unitPriorityBoost.at(static_cast<unsigned>(unit));
+    return m_unitPriorityBoost[static_cast<long>(unit)];
 }
 
 // Linux XP2 RVA 0x20def80
@@ -102,18 +108,50 @@ const GameCore::AI::UnitProduction & GrandStrategic::GetUnitProduction() const {
     return m_favoredCommemorations;
 }
 
+// Linux XP2 RVA 0x2122f70
+GameCore::AI::OffTurnProcessingStatus GrandStrategic::DoOffTurn(
+    GameCore::AI::ShouldContinueFunction shouldContinue) {
+    if (m_unitProduction.IsReady())
+        return GameCore::AI::OffTurnProcessingStatus::NOT_PROCESSED;
+
+    auto& globalAi = Context::Globals::GetGame()->GetGlobalAi();
+    globalAi.SubmitJob(m_victoryManager.edit(), "Victory Conditions");
+    for (auto& region : m_settleCities.edit())
+        globalAi.SubmitJob(region, "Settle City Evaluation");
+    globalAi.RunJobs();
+    m_unitProduction.CalculateBestUnits();
+    return shouldContinue();
+}
+
+// Linux XP2 RVA 0x2123670
+int GrandStrategic::GetBestSettleLocationInArea(GameCore::PlotCoord& location,
+                                                GameCore::IDType area) const {
+    GameCore::FixedPoint bestScore(0);
+    const auto& regions = Context::Globals::GetMap()->GetRegions();
+    for (const auto& evaluator : m_settleCities.get()) {
+        if (!evaluator.HasLocation()) continue;
+        const auto* region = regions.Get(evaluator.GetRegion());
+        if (!region || region->GetArea() != area) continue;
+        if (evaluator.begin()->Score > bestScore) {
+            bestScore = evaluator.begin()->Score;
+            location = evaluator.begin()->Location;
+        }
+    }
+    return bestScore.AsInt();
+}
+
 // Linux XP2 RVA 0x2121570
 void GrandStrategic::Uninitialize() {
     m_syncArchive.SetID(UINT32_MAX);
     GetCityPlanner().Uninitialize();
     if (m_pPlayer) {
-        m_turnActivatedSignal.Unsubscribe();
-        m_startTurnSignal.Unsubscribe();
-        m_offTurnSignal.Unsubscribe();
-        m_playerYieldBonus.Unsubscribe();
-        m_cityConverted.Unsubscribe();
-        m_populationChangedHandle.Unsubscribe();
-        m_eraChanged.Unsubscribe();
+        m_pPlayer->GetSignals().OnTurnActivate.Unsubscribe(m_turnActivatedSignal);
+        m_pPlayer->GetSignals().OnStartNewTurn.Unsubscribe(m_startTurnSignal);
+        m_pPlayer->GetSignals().OnOffTurnProcessing.Unsubscribe(m_offTurnSignal);
+        m_pPlayer->GetSignals().YieldBonus.Unsubscribe(m_playerYieldBonus);
+        Context::Globals::GetGame()->GetSignals().OnCityChangesReligion.Unsubscribe(m_cityConverted);
+        Context::Globals::GetGame()->GetSignals().OnCityPopulationChanged.Unsubscribe(m_populationChangedHandle);
+        Context::Globals::GetGame()->GetSignals().OnGameEraChanged.Unsubscribe(m_eraChanged);
     }
     m_pPlayer = nullptr;
     m_settleCities.edit().clear();
@@ -136,7 +174,12 @@ bool GrandStrategic::BeginTurn(GameCore::AI::Control::ControlPriority priority) 
 
 // Linux XP2 RVA 0x29fbcc0
 int GrandStrategic::GetAgendaPreference(GameCore::AgendaTypes agenda) const {
-    return m_favoredAgendas.at(static_cast<unsigned>(agenda));
+    return m_favoredAgendas[static_cast<long>(agenda)];
+}
+
+// Linux XP2 RVA 0x2123af0
+GameCore::FixedPoint GrandStrategic::GetPlayerDiscount() const {
+    return Context::Globals::GetGame()->GetGlobalAi().GetDefaultAiDiscount();
 }
 
 // Linux XP2 RVA 0x21205d0
