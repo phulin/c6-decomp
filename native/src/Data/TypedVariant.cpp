@@ -94,12 +94,6 @@ void TypedVariant::Set(const char* value) {
     m_value.Set(value, 0);
 }
 
-// Linux XP2 RVA 0x28e5dd0
-TypedVariant::operator const TypedVariantVector*() const {
-    return m_type.GetType() == VariantValueType::dvt_TypedVariantVector
-        ? m_value.m_pkTypedVariantVector : nullptr;
-}
-
 // Linux XP2 RVA 0x206fd10
 bool TypedVariant::IsArray() const {
     return m_value.HasFlag(ArrayVariant::ElementFlags::ValueIsArray);
@@ -108,22 +102,6 @@ bool TypedVariant::IsArray() const {
 // Linux XP2 RVA 0x206f0d0
 TypedVariant::operator int() const {
     int32 value = 0;
-    if (!IsArray()) {
-        if (m_type.GetType() == VariantValueType::dvt_Bool
-            || m_type.GetType() == VariantValueType::dvt_char8
-            || m_type.GetType() == VariantValueType::dvt_UInt32
-            || m_type.GetType() == VariantValueType::dvt_Int32
-            || m_type.GetType() == VariantValueType::dvt_UInt64
-            || m_type.GetType() == VariantValueType::dvt_Int64) {
-            std::memcpy(&value, &m_value, sizeof(value));
-        }
-    }
-    return value;
-}
-
-// Linux XP2 RVA 0x206f270
-TypedVariant::operator unsigned int() const {
-    uint32 value = 0;
     if (!IsArray()) {
         if (m_type.GetType() == VariantValueType::dvt_Bool
             || m_type.GetType() == VariantValueType::dvt_char8
@@ -203,12 +181,6 @@ TypedVariant::operator const char*() const {
         return m_value.m_pchBuffer;
     }
     return nullptr;
-}
-
-// Linux XP2 RVA 0x28e3e40
-TypedVariant::operator const TypedVariantMap*() const {
-    return m_type.GetType() == VariantValueType::dvt_TypedVariantMap
-        ? m_value.m_pkTypedVariantMap : nullptr;
 }
 
 // Linux XP2 RVA 0x28e5d10
