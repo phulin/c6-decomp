@@ -70,23 +70,21 @@ void PlayerCivilized::OnTurnStarted(const GameEffects::PlayerReference player) {
 RequirementState PlayerCivilized::Test() {
     const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
     const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
-    const auto observer = context->GetID();
-    if (observer == subject->GetID()) return RequirementState::NotMet;
+    if (context->GetID() == subject->GetID()) return RequirementState::NotMet;
     const int cleared = context->GetStats().GetMetOtherPlayerClearedBanditCampCount(subject->GetID());
     int ignored = 0;
     for (const auto& city : subject->GetCities()) {
         const auto location = city.GetLocation();
         for (const auto& camp : context->GetTargets().GetKnowledgeBase().GetKnownBarbCamps()) {
             const auto campLocation = camp.GetLocation();
-            if (GameCore::Context::Globals::GetMap()->GetPlotDistance(location, campLocation) <= m_iCampToCityDistanceThreshold)
+            const int dist = GameCore::Context::Globals::GetMap()->GetPlotDistance(location, campLocation);
+            if (dist <= m_iCampToCityDistanceThreshold)
                 ++ignored;
         }
     }
-    int score;
+    int score = static_cast<int>(static_cast<unsigned>(cleared) * m_iClearedBanditCampValue);
     if (ignored > 0)
         score = -ignored * m_iIgnoredBanditCampValue;
-    else
-        score = cleared * m_iClearedBanditCampValue;
     if (m_bBelowThreshold) {
         if (score < m_iTotalScoreThreshold) return RequirementState::Met;
     } else if (score > m_iTotalScoreThreshold) {

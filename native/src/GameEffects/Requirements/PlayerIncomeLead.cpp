@@ -60,17 +60,19 @@ void PlayerIncomeLead::OnTurnStarted(const GameCore::Player::Instance * player) 
 RequirementState PlayerIncomeLead::Test() {
     const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
     const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
-    const auto a = context->GetTreasury().GetLastIncome();
-    const auto b = subject->GetTreasury().GetLastIncome();
-    if (b > GameCore::FixedPoint(0) && std::abs((a - b).AsInt()) >= m_MinimumDelta &&
-        m_YieldRatio > 0) {
-        if (a < GameCore::FixedPoint(0) || b >= a * GameCore::FixedPoint(m_YieldRatio))
-            return RequirementState::Met;
+    auto ownerIncome = context->GetTreasury().GetLastIncome();
+    auto opponentIncome = subject->GetTreasury().GetLastIncome();
+    if (opponentIncome > 0 && std::abs((ownerIncome - opponentIncome).AsInt()) >= m_MinimumDelta) {
+        if (m_YieldRatio > 0) {
+            if (ownerIncome < 0 || opponentIncome >= ownerIncome * m_YieldRatio)
+                return RequirementState::Met;
+        }
     }
-    if (a > GameCore::FixedPoint(0) && std::abs((a - b).AsInt()) >= m_MinimumDelta &&
-        m_YieldRatio < 0) {
-        if (b < GameCore::FixedPoint(0)) return RequirementState::Met;
-        if (a >= b * GameCore::FixedPoint(-m_YieldRatio)) return RequirementState::Met;
+    if (ownerIncome > 0 && std::abs((ownerIncome - opponentIncome).AsInt()) >= m_MinimumDelta) {
+        if (m_YieldRatio < 0) {
+            if (opponentIncome < 0 || ownerIncome >= opponentIncome * -m_YieldRatio)
+                return RequirementState::Met;
+        }
     }
     return RequirementState::NotMet;
 }

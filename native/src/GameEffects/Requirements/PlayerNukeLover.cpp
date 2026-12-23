@@ -58,14 +58,19 @@ RequirementState PlayerNukeLover::Test() {
     const auto* context = GetContext()->QueryInterface<IPlayerInterface>()->GetPlayer();
     const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
     if (context->GetID() == subject->GetID()) return RequirementState::NotMet;
+    int total = 0;
     unsigned used = 0;
-    for (int id = 0; id < static_cast<int>(GameCore::PlayerTypes::MAX_PLAYERS); ++id) {
+    unsigned known = 0;
+    for (unsigned id = 0; id < static_cast<unsigned>(GameCore::PlayerTypes::MAX_PLAYERS); ++id) {
         const auto* victim = GameCore::Player::Manager::GetInstance().GetValidPlayer(
             static_cast<GameCore::PlayerTypes>(id));
-        if (victim) used += victim->GetDiplomacy().NukesUsedAgainstMe(subject->GetID());
+        if (victim != nullptr) {
+            used += victim->GetDiplomacy().NukesUsedAgainstMe(subject->GetID());
+        }
     }
-    const unsigned known = context->GetStats().GetOtherPlayerKnownWMDCount(subject->GetID());
-    const int total = static_cast<int>(used * m_iUsedNukeValue + known * m_iBuiltNukeValue);
+    known = context->GetStats().GetOtherPlayerKnownWMDCount(subject->GetID());
+    total += used * m_iUsedNukeValue;
+    total += known * m_iBuiltNukeValue;
     if (m_bBelowThreshold) {
         if (total < m_iTotalScoreThreshold) return RequirementState::Met;
     } else {
