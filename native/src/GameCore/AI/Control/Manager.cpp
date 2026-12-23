@@ -1,10 +1,13 @@
 #include "GameCore/Message/Functions.inl"
+#include "FAutoArchiveClassContainer.inl"
 #include "GameCore/Player/ComponentID.hpp"
 #include "RecycledIDContainer.inl"
 #include "Types/Vector.inl"
 #include "FAutoVariableAccess.inl"
 #include "FAutoVariableConstructor.inl"
 #include "FAutoVariableDestructor.inl"
+#include "AutoVariable/Functions.hpp"
+#include "AutoVariableString.hpp"
 #include "GameCore/AI/Control/Functions.hpp"
 #include "GameCore/AI/Control/Manager.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
@@ -59,6 +62,7 @@
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/Player/Processor.hpp"
 #include "GameCore/Player/Signals.hpp"
@@ -71,6 +75,8 @@
 #include "GameCore/Unit/Commands/Request.hpp"
 #include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Utilities/WeightedVector.hpp"
+#include "Serialization/Enum.inl"
+#include "Serialization/FieldStreams.inl"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 #include "ASL/StdLib/Sort.inl"
@@ -78,6 +84,18 @@
 #include <algorithm>
 
 namespace GameCore::AI::Control {
+
+// Linux XP2 RVA 0x201d2b0
+Manager::Manager()
+    : m_syncArchive(*this, AutoVariableString("AI::Control::Manager"), AutoVariable::GetSyncManager()),
+      m_player(nullptr),
+      m_hasOutOfTurnProcessing(AutoVariableString("m_hasOutOfTurnProcessing"), m_syncArchive, false, false),
+      m_bInitialized(AutoVariableString("m_bInitialized"), m_syncArchive, false, false),
+      m_bSyncTurns(AutoVariableString("m_bSyncTurns"), m_syncArchive, false, false),
+      m_bRunningAsHuman(AutoVariableString("m_bRunningAsHuman"), m_syncArchive, false, false),
+      m_currentPriority(AutoVariableString("m_currentPriority"), m_syncArchive,
+                        ControlPriority::CP_INVALID_PRIORITY, false),
+      m_destroying(AutoVariableString("m_destroying"), m_syncArchive, GameCore::INVALID_ID, false) {}
 
 // Linux XP2 RVA 0x201d690
 Manager::~Manager() {
@@ -215,6 +233,28 @@ GameCore::PlayerTypes Manager::GetPlayer() const {
     return m_player->GetID();
 }
 
+// Linux XP2 RVA 0x201f2c0
+void Manager::GetMyUnits(GameCore::IDType id, GameCore::IdList & unitList) const {
+    unitList.clear();
+    const GameCore::Player::Units & kPlayerUnits = m_player->GetUnits();
+    for (auto it = kPlayerUnits.Begin(); it != kPlayerUnits.End(); ++it) {
+        if (it->GetAiController() == id && !it->IsDelayedDeath()) {
+            unitList.push_back(it->GetID());
+        }
+    }
+}
+
+// Linux XP2 RVA 0x201f3a0
+void Manager::GetMyCities(GameCore::IDType id, GameCore::IdList & cityList) const {
+    cityList.clear();
+    const GameCore::Player::Cities & kPlayerCities = m_player->GetCities();
+    for (auto it = kPlayerCities.Begin(); it != kPlayerCities.End(); ++it) {
+        if (it->GetAiController() == id) {
+            cityList.push_back(it->GetID());
+        }
+    }
+}
+
 // Linux XP2 RVA 0x201f020
 bool Manager::IsDoneTurn() const {
     return m_currentPriority == ControlPriority::CP_INVALID_PRIORITY;
@@ -274,6 +314,15 @@ void Manager::OnUnitCreated(GameCore::Unit::Instance * unit) {
 
         if (m_currentPriority == ControlPriority::CP_INVALID_PRIORITY) {
             m_currentPriority = ControlPriority::CP_DEFAULT_PRIORITY;
+        }
+    }
+}
+
+// Linux XP2 RVA 0x201dd70
+void Manager::OnPlayerConnectionChange(GameCore::PlayerTypes player) {
+    if (m_player->GetID() == player && m_player->IsHuman()) {
+        for (Contract *& contract : m_managedContracts) {
+            contract->CancelContract();
         }
     }
 }
@@ -536,6 +585,89 @@ void Manager::RemoveContract(GameCore::IDType id) {
             [id](const Contract * contract) {
                 return contract && contract->GetId() == id;
             }));
+}
+
+// Linux XP2 RVA 0x201d810
+void Manager::Uninitialize() {
+    m_syncArchive.SetID(GameCore::INVALID_ID);
+    while (m_controllers.Size()) {
+        auto controller = m_controllers.Begin();
+        m_controllers.Remove(controller->GetID());
+    }
+    if (m_player) {
+        m_player->GetSignals().OnUnitCreated.Unsubscribe(m_unitCreatedHandle);
+        GameCore::Context::Globals::GetGame()->GetSignals().OnPlayerConnected.Unsubscribe(m_connectionSignal);
+        GameCore::Context::Globals::GetGame()->GetSignals().OnPlayerDisconnected.Unsubscribe(m_disconnectionSignal);
+    }
+    m_player = nullptr;
+    m_hasOutOfTurnProcessing = false;
+    m_bInitialized = false;
+    m_currentPriority = ControlPriority::CP_INVALID_PRIORITY;
+    m_destroying = GameCore::INVALID_ID;
+    // Destroying a contract removes it from this vector, so restart after each delete.
+retryManagedContracts:
+    if (m_managedContracts.size()) {
+        for (Contract *& contract : m_managedContracts) {
+            if (contract) {
+                delete contract;
+                goto retryManagedContracts;
+            }
+        }
+        m_managedContracts.size();
+    }
+    m_managedContracts.clear();
+}
+
+// Linux XP2 RVA 0x201cf80
+void Manager::Write(Serialization::OStream & stream) const {
+    unsigned int version = 2;
+    stream << version;
+    stream << m_player->GetID();
+    stream << m_currentPriority;
+    stream << m_controllers;
+    stream << m_hasOutOfTurnProcessing;
+    stream << m_bRunningAsHuman;
+    stream << m_managedContracts.size();
+    for (Contract * const & contract : m_managedContracts) {
+        if (contract) {
+            Serialization::EnumToStream(stream, contract->m_contractType);
+            stream << *contract;
+        } else {
+            stream << int(-1);
+        }
+    }
+}
+
+// Linux XP2 RVA 0x201d0c0
+void Manager::Read(Serialization::IStream & stream) {
+    unsigned int version;
+    stream >> version;
+    int owner;
+    stream >> owner;
+    m_player = &GameCore::Context::Globals::GetPlayer(static_cast<GameCore::PlayerTypes>(owner));
+    Initialize(m_player);
+    InitArchive();
+    stream >> m_currentPriority;
+    stream >> m_controllers;
+    stream >> m_hasOutOfTurnProcessing;
+    Serialization::ReadVersioned(stream, m_bRunningAsHuman.edit(), version, 2, false);
+    int numContracts;
+    stream >> numContracts;
+    m_managedContracts.reserve(numContracts);
+    for (int i = 0; i < numContracts; ++i) {
+        GameCore::AI::Control::ContractType contractType;
+        Serialization::EnumFromStream(stream, contractType);
+        if (contractType != static_cast<GameCore::AI::Control::ContractType>(-1)) {
+            Contract * contract = GameCore::Context::Globals::GetGame()->GetGlobalAi()
+                .GetControlFactory().CreateRawContract(contractType);
+            stream >> *contract;
+            m_managedContracts.push_back(contract);
+        }
+    }
+    const GameCore::Configuration::Game::Instance & kConfiguration =
+        *GameCore::Context::Globals::GetConfiguration();
+    m_bSyncTurns = kConfiguration.IsNetworkMultiplayer();
+    m_bInitialized = true;
 }
 
 } // namespace GameCore::AI::Control
