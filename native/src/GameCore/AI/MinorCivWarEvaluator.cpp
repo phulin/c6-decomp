@@ -1,10 +1,91 @@
 #include "FixedPointT.inl"
 #include "GameCore/AI/MinorCivWarEvaluator.hpp"
 #include "GameCore/AI/Diplomatic.hpp"
+#include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/Influence.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
 
 namespace GameCore::AI {
+
+extern DiplomaticActions INDEX_DIPLOACTION_DECLARE_WAR_MINOR_CIV;
+
+// Linux XP2 RVA 0x208b430
+GameCore::FixedPoint MinorCivWarEvaluator::Desirability(
+    const GameCore::Player::Instance & owner,
+    const GameCore::Player::Instance & other,
+    const GameCore::AI::Diplomatic * diplo) {
+    GameCore::AI::DiplomaticPreference actionFavorability =
+        diplo->GetActionDesirability(INDEX_DIPLOACTION_DECLARE_WAR_MINOR_CIV);
+    if (actionFavorability == GameCore::AI::DiplomaticPreference::NEUTRAL) {
+        actionFavorability = diplo->GetPartnerActionPreference(
+            other.GetID(), INDEX_DIPLOACTION_DECLARE_WAR_MINOR_CIV);
+    }
+
+    if (actionFavorability != GameCore::AI::DiplomaticPreference::DISFAVORED) {
+        if (other.IsMajor() || other.IsBarbarian()) return 0;
+
+        const GameCore::Player::Influence & minorCivInfluence = other.GetInfluence();
+        const int tokensIveGiven = minorCivInfluence.GetTokensReceived(owner.GetID());
+        GameCore::FixedPoint baseWarValue(GameCore::AI::ValueManager::Value(
+            GameCore::WarTypes::SURPRISE_WAR, owner.GetGrandStrategicAI().GetPlayerDiscount(),
+            5, owner, other.GetID(),
+            actionFavorability == GameCore::AI::DiplomaticPreference::FAVORED));
+        GameCore::FixedPoint minorCivWarCost{0};
+
+        if (actionFavorability != GameCore::AI::DiplomaticPreference::FAVORED) {
+            minorCivWarCost = GameCore::AI::ValueManager::InfluenceValue(
+                tokensIveGiven, owner.GetGrandStrategicAI().GetPlayerDiscount(), 5,
+                GameCore::Context::Globals::GetGame()->GetGlobalAi().GetHorizon(
+                    GameCore::AI::ValueHorizon::STANDARD),
+                owner, other, &other.GetDiplomaticAI().GetInfluenceModifiers());
+
+            const int DECLARED_FRIEND_SUZERAIN = 200;
+            const int ALLY_SUZERAIN = 800;
+            const GameCore::PlayerTypes suzerain = other.GetInfluence().GetSuzerain();
+            if (suzerain != GameCore::PlayerTypes::NO_PLAYER) {
+                if (owner.GetDiplomacy().HasAllied(suzerain)) {
+                    baseWarValue = 0;
+                    minorCivWarCost += ALLY_SUZERAIN;
+                } else if (owner.GetDiplomacy().HasDeclaredFriendship(suzerain)) {
+                    minorCivWarCost += DECLARED_FRIEND_SUZERAIN;
+                }
+            }
+        }
+
+        if (tokensIveGiven >= 2) {
+            const int excessTokensNeeded =
+                actionFavorability == GameCore::AI::DiplomaticPreference::FAVORED ? 0 : 2;
+            if (minorCivInfluence.GetMostTokensReceived() > tokensIveGiven + excessTokensNeeded) {
+                if (actionFavorability == GameCore::AI::DiplomaticPreference::FAVORED) {
+                    return GameCore::AI::ValueManager::INVALID_PV;
+                }
+
+                const GameCore::AI::Diplomatic & myDiploAi = owner.GetDiplomaticAI();
+                for (GameCore::Player::Instance * const & majorCiv :
+                     GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
+                    if (minorCivInfluence.GetSuzerain() != majorCiv->GetID()) continue;
+                    if (myDiploAi.GetDiplomaticScore(majorCiv->GetID()) >= -5 &&
+                        !owner.GetDiplomacy().IsAtWarWith(majorCiv->GetID())) {
+                        continue;
+                    }
+                    return GameCore::AI::ValueManager::INVALID_PV;
+                }
+                return 0;
+            }
+            return 0;
+        } else {
+            return baseWarValue - minorCivWarCost;
+        }
+    } else {
+        return GameCore::AI::ValueManager::INVALID_PV;
+    }
+}
 
 // Linux XP2 RVA 0x20935e0
 GameCore::FixedPoint MinorCivWarEvaluator::Cost(const GameCore::Player::Instance &, const GameCore::Player::Instance &, const GameCore::AI::Diplomatic *) {
