@@ -1,4 +1,5 @@
 #include "GameCore/AI/Operation/OperationsListReader.inl"
+#include "Types/VectorCapacity.inl"
 #include "GameCore/Utilities/SortedList.inl"
 #include "GameCore/AI/Operation/Operation.hpp"
 

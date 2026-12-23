@@ -1,4 +1,5 @@
 #include "GameCore/Context/Instance.hpp"
+#include "Types/VectorCapacity.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/DiplomaticAction.hpp"
 #include "GameCore/Definition/Happiness.hpp"
