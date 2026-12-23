@@ -1,6 +1,6 @@
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Definitions/Functions.hpp"
-#include "GameCore/AI/CityKnowledge.hpp"
+#include "GameCore/AI/CityKnowledge.inl"
 #include "AutoVariableString.hpp"
 #include "GameCore/AI/DistrictDefenses.hpp"
 #include "GameCore/AI/ValueManager.hpp"
@@ -119,9 +119,6 @@ CityKnowledge::CityKnowledge()
 }
 
 } // namespace GameCore::AI
-
-// Linux XP2 RVA 0x2004100
-const GameCore::PlotCoord & GameCore::AI::CityKnowledge::GetLocation() const { return m_location; }
 
 // Linux XP2 RVA 0x21d66c0
 const ::Types::Vector<GameCore::GreatWorkListIndex, ::Types::LinearAlloc::Default<1, 0> > & GameCore::AI::CityKnowledge::GetCityGreatWorks() const { return m_greatWorksInCity; }
