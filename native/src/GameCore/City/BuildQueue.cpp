@@ -2033,17 +2033,16 @@ bool BuildQueue::CanConstruct(BuildingTypes eBuilding, Requirements::Results & k
 
     const auto * buildingDefXp2 = Definitions::GetBuilding_XP2Definitions().Find(pBuildingInfo->GetBuildingTypeHash());
     if (buildingDefXp2 && buildingDefXp2->IsBlocksCoastalFlooding()) {
-        const auto kCityID = GetCity().GetComponentID();
+        auto kCityID = GetCity().GetComponentID();
         auto & kCoastalLowlands = Map::Terrain::Manager::Edit().EditCoastalLowlands();
         bool bFoundLowland = false;
         // Linux XP2 RVA 0x2855e00
         auto checkAtLeastOneValidTile = [kCityID, &bFoundLowland](PlotCoord kLocation) {
-            const auto * pPlot = Context::Globals::GetMap()->GetPlot(kLocation);
+            const auto * pPlot = Map::GetInstance().GetPlot(kLocation);
             if (!pPlot || !(pPlot->GetCityAttributes().GetOwningCity() == kCityID)) return;
-            const int iPlotIndex = pPlot->GetIndex();
-            const auto eLowland = Map::Terrain::Manager::Get().GetCoastalLowlandType(iPlotIndex);
+            const auto eLowland = Map::Terrain::Manager::Get().GetCoastalLowlandType(pPlot->GetIndex());
             if (eLowland != CoastalLowlandTypes::NO_COASTAL_LOWLAND &&
-                !Map::Terrain::Manager::Get().IsSubmerged(iPlotIndex))
+                !Map::Terrain::Manager::Get().IsSubmerged(pPlot->GetIndex()))
                 bFoundLowland = true;
         };
         kCoastalLowlands.EnumerateCityCoastalLowlands(kCityID, checkAtLeastOneValidTile);
