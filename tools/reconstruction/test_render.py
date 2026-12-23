@@ -119,6 +119,9 @@ class RenderTest(unittest.TestCase):
         self.assertIn("friend class CivKnowledge;", self.draw(record("GameCore::AI::CityKnowledge")))
         self.assertIn("friend class CivKnowledge;", self.draw(record("GameCore::AI::BarbarianKnowledge")))
 
+    def test_diplomatic_can_trigger_private_state_transitions(self):
+        self.assertIn("friend class Diplomatic;", self.draw(record("GameCore::AI::DiplomaticState")))
+
     def test_city_manager_can_run_private_city_build_turn_methods(self):
         self.assertIn("friend class CityManager;", self.draw(record("GameCore::AI::CityBuild")))
 
