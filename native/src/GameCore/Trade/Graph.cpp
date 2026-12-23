@@ -723,9 +723,10 @@ void Graph::RemoveRoutesByCity(Player::CityID city, CityRouteInfoArray & removed
 // Linux XP2 RVA 0x2bfa0c0
 void Graph::RemoveRoutesByPlayer(PlayerTypes player, CityRouteInfoArray & removedRoutes) {
     for (auto* edge : m_kEdgeMap) {
+        if (!edge->m_bHasActiveRoute.get()) continue;
         const auto& from = edge->m_kFromVertex.get();
         const auto& to = edge->m_kToVertex.get();
-        if (!edge->m_bHasActiveRoute.get() || from.m_eType != Vertex::VertexTypes::VERTEX_CITY ||
+        if (from.m_eType != Vertex::VertexTypes::VERTEX_CITY ||
             to.m_eType != Vertex::VertexTypes::VERTEX_CITY) continue;
         if (from.GetPlayer() != player && to.GetPlayer() != player) continue;
         CityRouteInfo removed;
