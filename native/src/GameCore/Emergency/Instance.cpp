@@ -16,9 +16,6 @@ bool GameCore::Emergency::Instance::IsExpired() const {
     return bExpired;
 }
 
-// Linux XP2 RVA 0x208e960
-GameCore::EmergencyTypes GameCore::Emergency::Instance::GetType() const { return eEmergencyType; }
-
 // Linux XP2 RVA 0x2939630
 int GameCore::Emergency::Instance::GetStartingTurn() const { return iStartingTurn; }
 

@@ -14,4 +14,9 @@ inline int GlobalParameters::COMBAT_HEAL_RELIGIOUS_CHARGE() const {
     return m_COMBAT_HEAL_RELIGIOUS_CHARGE;
 }
 
+// Linux XP2 RVA 0x203b5c0
+inline int GlobalParameters::FAVOR_COST_FOR_EMERGENCY() const {
+    return m_FAVOR_COST_FOR_EMERGENCY;
+}
+
 } // namespace GameCore::Game

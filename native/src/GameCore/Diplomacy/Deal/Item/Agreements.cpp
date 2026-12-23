@@ -1,4 +1,4 @@
-#include "GameCore/Diplomacy/Deal/Item/Agreements.hpp"
+#include "GameCore/Diplomacy/Deal/Item/Agreements.inl"
 #include "Data/TypedVariant.inl"
 #include "Data/TypedVariantMap.hpp"
 #include "GameCore/AI/DiplomaticActions.hpp"
@@ -412,9 +412,8 @@ void Agreements::ReadParameters(Serialization::IStream& kLoadFrom) {
 void Agreements::WriteParameters(Serialization::OStream& kSaveTo) {
     Data::TypedVariantMap kTemp(m_kParameters);
     if (GetAgreementType() == AgreementTypes::RESEARCH_AGREEMENT) {
-        const GameCore::TechTypes eTech = static_cast<GameCore::TechTypes>(
-            static_cast<int>(GetValueType()));
-        kTemp.SetVariant(0x234988cfu, static_cast<int>(GameCore::Types::GetHash(eTech)));
+        kTemp.SetVariant(0x234988cfu, static_cast<int>(GameCore::Types::GetHash(
+            static_cast<GameCore::TechTypes>(static_cast<int>(GetValueType())))));
     }
     kSaveTo << CurrentParameterVersion;
     Data::operator<<(kSaveTo, kTemp);

@@ -1,3 +1,4 @@
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Instance.hpp"
@@ -5,7 +6,7 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Map/Player/Visibility/Manager.hpp"
 #include "GameCore/Emergency/EmergencySignal.hpp"
-#include "GameCore/Definition/EmergencyAlliance.hpp"
+#include "GameCore/Definition/EmergencyAlliance.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/Capabilities/Manager.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
@@ -57,7 +58,7 @@
 #include "GameEffects/GameSubType.hpp"
 #include "GameCore/Emergency/Manager.hpp"
 #include "GameCore/Message/Signal.inl"
-#include "GameCore/Emergency/Instance.hpp"
+#include "GameCore/Emergency/Instance.inl"
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/ReligionData.hpp"
@@ -188,9 +189,9 @@ void Manager::EditPlayersEmergencies(::Types::Vector<Instance *, ::Types::Linear
 ::Types::Vector<const Instance *, ::Types::LinearAlloc::Default<1, 0> > Manager::GetPlayersEmergencies(PlayerTypes eMember, EmergencyTypes eEmergency) const {
     EmergencyItemConstReferences result;
     for (const auto& entry : m_Emergencies) {
-        if (entry.bExpired) continue;
-        if (int(eEmergency) != -1 && entry.GetType() != eEmergency) continue;
-        if (entry.ContainsPlayerID(eMember)) result.push_back(&entry);
+        if (!entry.bExpired && (int(eEmergency) == -1 || entry.GetType() == eEmergency) &&
+            entry.ContainsPlayerID(eMember))
+            result.push_back(&entry);
     }
     return result;
 }
@@ -199,10 +200,8 @@ void Manager::EditPlayersEmergencies(::Types::Vector<Instance *, ::Types::Linear
 ::Types::Vector<const Instance *, ::Types::LinearAlloc::Default<1, 0> > Manager::GetPlayersCompletedEmergencies(PlayerTypes eMember, EmergencyTypes eEmergency) const {
     EmergencyItemConstReferences result;
     for (const auto& entry : m_Emergencies) {
-        if (entry.GetType() != eEmergency) continue;
-        if (!entry.ContainsPlayerID(eMember)) continue;
-        if (!entry.bComplete) continue;
-        result.push_back(&entry);
+        if (entry.GetType() == eEmergency && entry.ContainsPlayerID(eMember) && entry.bComplete)
+            result.push_back(&entry);
     }
     return result;
 }

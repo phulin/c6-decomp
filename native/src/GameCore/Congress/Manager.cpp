@@ -1,3 +1,5 @@
+#include "GameCore/Context/Parameters.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "FAutoVariableAccess.inl"
 #include "FAutoVariableDestructor.inl"
 #include "FAutoVariableConstructor.inl"
@@ -16,27 +18,27 @@
 #include "GameAttribute.hpp"
 #include "GameCore/Interfaces/ILoggingManager1.hpp"
 #include "GameCore/Interfaces/ILogFile1.hpp"
-#include "GameCore/Definition/Discussion.hpp"
+#include "GameCore/Definition/Discussion.inl"
 #include "GameCore/Definition/EmergencyAlliance.hpp"
 #include "GameCore/Definition/EmergencyAlliance_XP2.hpp"
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/Resolution.hpp"
 #include "GameCore/Definition/ResolutionEffect.hpp"
 #include "GameCore/Definitions/Functions.hpp"
-#include "GameCore/Emergency/Instance.hpp"
+#include "GameCore/Emergency/Instance.inl"
 #include "GameCore/Emergency/Manager.hpp"
 #include "GameCore/Game/Capabilities/Manager.hpp"
 #include "GameCore/Game/Climate/Manager.hpp"
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Game/Functions.hpp"
-#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Game/GlobalParameters.inl"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/GameSpeed_ScalingTypes.hpp"
 #include "GameCore/Lua/Args/Handle.hpp"
 #include "GameCore/Lua/Utility/Functions.hpp"
 #include "GameCore/Phase/Processor.hpp"
 #include "GameCore/Player/Cities.hpp"
-#include "GameCore/Player/Congress.hpp"
+#include "GameCore/Player/Congress.inl"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/Influence.hpp"
 #include "GameCore/Player/Instance.hpp"
@@ -819,10 +821,10 @@ bool Manager::SubmitDiscussionDecision(PlayerTypes eSubmitted, PlayerTypes eTarg
     const auto* pDefinition = Definitions::GetDiscussionDefinitions().Find(static_cast<uint>(chosenType));
     if (!pDefinition) return false;
     Discussion newDiscussion(eTarget, eSubmitted);
-    newDiscussion.eDiscussionPoint = static_cast<DiscussionTypes>(pDefinition->GetCollectionIndex());
     newDiscussion.vPossibleDiscussions.clear();
     newDiscussion.vPossibleDiscussions.push_back(
         static_cast<DiscussionTypes>(pDefinition->GetCollectionIndex()));
+    newDiscussion.eDiscussionPoint = static_cast<DiscussionTypes>(pDefinition->GetCollectionIndex());
     m_Discussions.edit().push_back(newDiscussion);
     auto& playerCongress = Player::Congress::Edit(eSubmitted);
     playerCongress.ChangeDiplomaticFavor(-std::min(playerCongress.GetDiplomaticFavor(),
@@ -910,12 +912,10 @@ void Manager::FindDiscussionInjections() {
     Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
         Context::Globals::GetGame(), &Game::Instance::GetRandNum);
     Utilities::WeightedVector<DiscussionTypes, 1> wvDiscussions;
-    const auto& definitions = Definitions::GetDiscussionDefinitions();
-    for (const auto& kDiscussion : definitions) {
+    for (const auto& kDiscussion : Definitions::GetDiscussionDefinitions()) {
         if (!kDiscussion->GetEmergencyType()) continue;
-        const Emergency::Manager& emergencyManager = Emergency::Manager::Get();
-        const auto emergencyType = Types::GetIndex(static_cast<EmergencyTypes>(kDiscussion->GetEmergencyTypeHash()));
-        const Emergency::Instance* pEmergency = emergencyManager.GetEmergency(PlayerTypes::NO_PLAYER, emergencyType);
+        const Emergency::Instance* pEmergency = Emergency::Manager::Get().GetEmergency(
+            PlayerTypes::NO_PLAYER, Types::GetIndex(static_cast<EmergencyTypes>(kDiscussion->GetEmergencyTypeHash())));
         if (pEmergency && pEmergency->GetTarget() == PlayerTypes::NO_PLAYER && pEmergency->iEndingTurn == -1) {
             wvDiscussions.push_back(static_cast<DiscussionTypes>(kDiscussion->GetDiscussionTypeHash()), 1);
             newDiscussion.vPossibleDiscussions.push_back(

@@ -7,11 +7,6 @@
 #include "GameCore/Definition/EmergencyAlliance.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 
-// Linux XP2 RVA 0x2038e00
-uint32 GameCore::Definition::Discussion::GetCollectionIndex() const {
-    return m_CollectionIndex;
-}
-
 // Linux XP2 RVA 0x20511f0
 uint32 GameCore::Definition::Discussion::GetTypeHash() const {
     return m_DiscussionTypeHash;
@@ -40,11 +35,6 @@ uint32 GameCore::Definition::Discussion::GetProposalTypeHash() const {
 // Linux XP2 RVA 0x27ba8c0
 uint32 GameCore::Definition::Discussion::GetEmergencyTypeHash() const {
     return m_EmergencyTypeHash;
-}
-
-// Linux XP2 RVA 0x2c4f9d0
-uint32 GameCore::Definition::Discussion::GetDiscussionTypeHash() const {
-    return m_DiscussionTypeHash;
 }
 
 namespace GameCore::Definition {
