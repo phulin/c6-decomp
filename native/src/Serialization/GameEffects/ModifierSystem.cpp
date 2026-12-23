@@ -1,3 +1,4 @@
+#include "MSVC2012.inl"
 #include "GameEffects/Functions.hpp"
 #include "GameEffects/AttachModifierResult.hpp"
 #include "GameEffects/IModifier.hpp"
@@ -31,7 +32,9 @@ OStream& operator<<(OStream& saveTo, const GameEffects::ModifierSystem& modifier
 
     saveTo << modifierSystem.GetNextModifierId();
 
-    GameEffects::ModifierReferenceList modifiers = modifierSystem.GetAllModifiers();
+    std::vector<std::shared_ptr<GameEffects::IModifier>,
+                GameEffects::Memory::Allocator<std::shared_ptr<GameEffects::IModifier>>> modifiers =
+        modifierSystem.GetAllModifiers();
     std::vector<GameEffects::ModifierDefinitionReference> persist_definitions;
     {
         std::MSVC2012::unordered_set<GameEffects::IModifierDefinition*,
@@ -53,7 +56,7 @@ OStream& operator<<(OStream& saveTo, const GameEffects::ModifierSystem& modifier
 
     saveTo << static_cast<uint32_t>(modifiers.size());
 
-    const auto getInstanceId = [](const GameEffects::ModifierObjectReference& object) {
+    auto getInstanceId = [](const GameEffects::ModifierObjectReference& object) {
         if (!object || object->IsTemporary()) return 0;
         return object->GetInstanceId();
     };
@@ -162,7 +165,7 @@ IStream& operator>>(IStream& loadFrom, GameEffects::ModifierSystem& modifierSyst
             Serialization::operator>>(loadFrom, trackedObjectIds);
             Serialization::operator>>(loadFrom, ignoredObjectIds);
 
-            const auto getObjectById = [&pool](int id) { return pool->FindObject(id); };
+            auto getObjectById = [&pool](int id) { return pool->FindObject(id); };
             owner = getObjectById(ownerId);
             subjects.reserve(subjectIds.size());
             std::transform(subjectIds.begin(), subjectIds.end(), std::back_inserter(subjects), getObjectById);
