@@ -83,66 +83,80 @@ bool WMDStrike::CanStart(const GameCore::City::Instance* pkCity,
                          const GameCore::District::Instance*, const Command& kRequest,
                          bool bIsExclusionTest, ResultsType* pkResults) {
     const auto* parameters = GetParameters(kRequest.pkParameters.get());
-    if (!pkCity || !parameters) return false;
-    const auto eOwner = pkCity->GetOwner();
-    if (eOwner == PlayerTypes(-1)) return false;
+    if (pkCity && parameters) {
+        const auto eOwner = pkCity->GetOwner();
+        if (eOwner == PlayerTypes(-1)) return false;
 
-    const auto kLocation0 = parameters->AsLocation0();
-    const auto kLocation1 = parameters->AsLocation1();
-    const auto eWMDType = parameters->eWMDType;
-    const auto* pkMap = Context::Globals::GetMap();
-    const auto& kVisibility = Context::Globals::GetPlayerVisibility(eOwner);
-    const auto* pkPlot = pkMap->GetPlot(kLocation0);
-    if (!pkPlot) return false;
-    const auto eImprovement = pkPlot->GetImprovementType();
-    if (eImprovement == ImprovementTypes(-1) || pkPlot->IsImprovementPillaged()) return false;
-    const auto* pkImprovement = Definitions::GetImprovementDefinitions().At(
-        static_cast<unsigned>(eImprovement));
-    if (pkImprovement && !pkImprovement->GetWeaponSlots()) return false;
-    if (bIsExclusionTest) return true;
-    if (eWMDType == WMDTypes(-1)) return false;
-
-    const auto& kPlayer = Context::Globals::GetPlayer(eOwner);
-    if (kPlayer.GetWMDs().GetWeaponCount(eWMDType) <= 0) {
-        if (pkResults) {
-            const auto text = Localization::Lookup("LOC_ACTION_PANEL_NO_AVAILABLE_WARHEADS");
-            Reporting::AddString(*pkResults, 0x87150719u, text);
-        }
-        return false;
-    }
-
-    const auto* pkWMD = Definitions::GetWMDDefinitions().At(
-        static_cast<unsigned>(eWMDType));
-    const int iRange = pkWMD->GetICBMStrikeRange();
-    const int iBlastRadius = pkWMD->GetBlastRadius();
-    if (kLocation1.IsValid()) {
-        const int iDistance = pkMap->GetPlotDistance(kLocation0, kLocation1);
-        if (iDistance > iRange || iDistance <= iBlastRadius || !kVisibility.IsRevealed(kLocation1))
+        const auto kLocation0 = parameters->AsLocation0();
+        const auto kLocation1 = parameters->AsLocation1();
+        const auto eWMDType = parameters->eWMDType;
+        const auto* pkMap = Context::Globals::GetMap();
+        const auto& kVisibility = Context::Globals::GetPlayerVisibility(eOwner);
+        const auto* pkPlot = pkMap->GetPlot(kLocation0);
+        if (!pkPlot) return false;
+        const auto eImprovement = pkPlot->GetImprovementType();
+        if (eImprovement == ImprovementTypes(-1)) return false;
+        if (pkPlot->IsImprovementPillaged()) {
             return false;
-        return Rules::Combat::Get().CanWMDStrikePlot(kVisibility.GetPlayerID(), eWMDType,
-                                                   pkMap->GetPlot(kLocation1));
-    }
+        } else {
+            const auto* const pkImprovement = Definitions::GetImprovementDefinitions().At(
+                static_cast<unsigned>(eImprovement));
+            if (pkImprovement) {
+                if (pkImprovement->GetWeaponSlots() == 0) return false;
+            }
+        }
+        if (bIsExclusionTest) return true;
+        if (eWMDType == WMDTypes(-1)) return false;
 
-    if (!pkResults) return false;
-    const int iMinimumDistance = iBlastRadius + 1;
-    ::Types::Vector<unsigned,
-        ::Types::LinearAlloc::DefaultInline<unsigned, 64u, 51u, 0u>> plots;
-    // Linux XP2 RVA 0x281fb00
-    const auto visit = [&plots, pkMap, iRange, iMinimumDistance,
-                        &kLocation0, &kVisibility, eWMDType](
-                           const GameCore::Map::Plot::Instance* plot) {
-        if (!kVisibility.IsRevealed(plot->GetLocation())) return;
-        const int distance = pkMap->GetPlotDistance(kLocation0, plot->GetLocation());
-        if (distance > iRange || distance < iMinimumDistance) return;
-        if (Rules::Combat::Get().CanWMDStrikePlot(
-                kVisibility.GetPlayerID(), eWMDType, plot))
-            plots.push_back(plot->GetIndex());
-    };
-    pkMap->IterateNeighbors(kLocation0,
-        static_cast<unsigned>(iRange), visit);
-    if (!plots.size()) return false;
-    pkResults->SetVariant(0x7341ab55u, &plots.front(), plots.size());
-    return plots.size() > 0;
+        const auto& pkWMDs = Context::Globals::GetPlayer(eOwner).GetWMDs();
+        if (pkWMDs.GetWeaponCount(eWMDType) <= 0) {
+            if (pkResults) {
+                const auto text = Localization::Lookup("LOC_ACTION_PANEL_NO_AVAILABLE_WARHEADS");
+                Reporting::AddString(*pkResults, 0x87150719u, text);
+            }
+            return false;
+        }
+
+        const auto* pkWMD = Definitions::GetWMDDefinitions().At(
+            static_cast<unsigned>(eWMDType));
+        const int iRange = pkWMD->GetICBMStrikeRange();
+        const int iBlastRadius = pkWMD->GetBlastRadius();
+        if (!kLocation1.IsValid()) {
+            if (pkResults) {
+                const int iMinimumDistance = iBlastRadius + 1;
+                ::Types::Vector<unsigned,
+                    ::Types::LinearAlloc::DefaultInline<unsigned, 64u, 51u, 0u>> plots;
+                // Linux XP2 RVA 0x281fb00
+                const auto visit = [&plots, pkMap, iRange, iMinimumDistance,
+                                    &kLocation0, &kVisibility, eWMDType](
+                                       const GameCore::Map::Plot::Instance* plot) {
+                    if (!kVisibility.IsRevealed(plot->GetLocation())) return;
+                    const int distance = pkMap->GetPlotDistance(kLocation0, plot->GetLocation());
+                    if (distance > iRange || distance < iMinimumDistance) return;
+                    if (Rules::Combat::Get().CanWMDStrikePlot(
+                            kVisibility.GetPlayerID(), eWMDType, plot))
+                        plots.push_back(plot->GetIndex());
+                };
+                pkMap->IterateNeighbors(kLocation0,
+                    static_cast<unsigned>(iRange), visit);
+                if (plots.size() > 0) {
+                    pkResults->SetVariant(0x7341ab55u, &plots.front(), plots.size());
+                    return plots.size() > 0;
+                }
+                return false;
+            }
+        } else {
+            const int iDistance = pkMap->GetPlotDistance(kLocation0, kLocation1);
+            if (iDistance <= iRange && iDistance > iBlastRadius) {
+                if (kVisibility.IsRevealed(kLocation1)) {
+                    if (Rules::Combat::Get().CanWMDStrikePlot(kVisibility.GetPlayerID(), eWMDType,
+                                                              pkMap->GetPlot(kLocation1)))
+                        return true;
+                }
+            }
+        }
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x281f7b0
