@@ -3,6 +3,7 @@
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Utilities/WeightedVector.inl"
 #include "Types/Vector.inl"
+#include "ASL/StdLib/Sort.inl"
 #include "GameCore/Message/Functions.inl"
 #include "GameCore/Message/Signal.inl"
 #include "GameCore/Player/Instance.hpp"
@@ -2208,22 +2209,23 @@ void CityBuild::GetBestQueueItems(uint numItems, GameCore::FixedPoint minScore,
         }
     };
 
-    if (m_plotEvaluations.empty() || !m_plotEvaluations[0].GetEvaluation().UnitPresentValue) return;
     const GameCore::AI::CityPlotInfo& center = m_plotEvaluations[0].GetEvaluation();
+    if (!center.UnitPresentValue) return;
+    if (m_plotEvaluations.size() == 0) return;
     const auto& units = Definitions::GetUnitDefinitions();
     const auto& buildings = Definitions::GetBuildingDefinitions();
     const auto& projects = Definitions::GetProjectDefinitions();
     const auto& districts = Definitions::GetDistrictDefinitions();
     for (uint i = 0; i < units.GetCount(); ++i) {
         const GameCore::FixedPoint value = center.UnitPresentValue[i];
-        if (value.GetRaw() > cutoff.GetRaw() && queue.CanTrain(GameCore::UnitTypes(i), false, nullptr,
+        if (value > cutoff && queue.CanTrain(GameCore::UnitTypes(i), false, nullptr,
                 GameCore::MilitaryFormationTypes(0), false, false)) offer(unit, static_cast<int>(i), value);
     }
     const auto offerBuildings = [&](const GameCore::AI::CityPlotInfo& info,
                                     const GameCore::PlotCoord& location) {
         for (uint i = 0; i < buildings.GetCount(); ++i) {
             const GameCore::FixedPoint value = info.BuildingAdjacencyBonuses[i];
-            if (value.GetRaw() > cutoff.GetRaw() && queue.CanConstruct(GameCore::BuildingTypes(i), false,
+            if (value > cutoff && queue.CanConstruct(GameCore::BuildingTypes(i), false,
                     location, nullptr, false, false, false, false, false))
                 offer(building, static_cast<int>(i), value);
         }
@@ -2231,7 +2233,7 @@ void CityBuild::GetBestQueueItems(uint numItems, GameCore::FixedPoint minScore,
     offerBuildings(center, GameCore::PlotCoord());
     for (uint i = 0; i < projects.GetCount(); ++i) {
         const GameCore::FixedPoint value = center.ProjectPresentValue[i];
-        if (value.GetRaw() > cutoff.GetRaw() && queue.CanAdvance(GameCore::ProjectTypes(i), false, nullptr, false))
+        if (value > cutoff && queue.CanAdvance(GameCore::ProjectTypes(i), false, nullptr, false))
             offer(project, static_cast<int>(i), value);
     }
     for (const GameCore::AI::CityPlotEvaluation& evaluation : m_plotEvaluations) {
@@ -2241,12 +2243,12 @@ void CityBuild::GetBestQueueItems(uint numItems, GameCore::FixedPoint minScore,
         if (info.CanBuildDistrict) {
             for (uint i = 0; i < districts.GetCount(); ++i) {
                 const GameCore::FixedPoint value = info.DistrictPresentValue[i];
-                if (value.GetRaw() > cutoff.GetRaw() && queue.CanZone(GameCore::DistrictTypes(i), false,
+                if (value > cutoff && queue.CanZone(GameCore::DistrictTypes(i), false,
                         info.Location, nullptr)) offer(district, static_cast<int>(i), value);
             }
         }
     }
-    std::sort(items.begin(), items.end(), [](const BuildRecommedation& a, const BuildRecommedation& b) {
+    ASL::StdLib::Sort::sort(items.begin(), items.end(), [](const BuildRecommedation& a, const BuildRecommedation& b) {
         return b.score < a.score;
     });
     for (const BuildRecommedation& item : items) {
