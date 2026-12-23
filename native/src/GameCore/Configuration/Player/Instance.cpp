@@ -301,16 +301,16 @@ SlotStatus Instance::GetSlotStatus() const {
 
 // Linux XP2 RVA 0x28ebec0
 const char* Instance::GetPlayerName() const {
-    const auto status = GetSlotStatus();
-    if (status == SlotStatus::SS_COMPUTER) goto leaderName;
-    if (status == SlotStatus::SS_CANDIDATE_COMPUTER) goto leaderName;
-    if (status == SlotStatus::SS_TAKEN) {
+    switch (GetSlotStatus()) {
+    case SlotStatus::SS_TAKEN:
         if (Context::Globals::GetConfiguration()->IsAnyMultiplayer()) return GetNickName();
-        goto leaderName;
+        [[fallthrough]];
+    case SlotStatus::SS_COMPUTER:
+    case SlotStatus::SS_CANDIDATE_COMPUTER:
+        return GetLeaderName();
+    default:
+        return GetSlotName();
     }
-    return GetSlotName();
-leaderName:
-    return GetLeaderName();
 }
 
 // Linux XP2 RVA 0x28ebf10
