@@ -4,6 +4,10 @@
 #include "String/BasicT.inl"
 #include "GameCore/IndexList.inl"
 #include "FAutoVariableAccess.inl"
+#include "AutoVariable/Functions.hpp"
+#include "FAutoVariableConstructor.inl"
+#include "FAutoVariableDestructor.inl"
+#include "FAutoArchiveClassContainer.inl"
 #include "GameCore/AI/Diplomatic.hpp"
 #include "FAutoArchive.hpp"
 #include "Database/IDatabaseConnection1.hpp"
@@ -13,6 +17,7 @@
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/CityKnowledge.hpp"
 #include "GameCore/AI/Control/Handle.hpp"
+#include "GameCore/AI/Control/Contract.hpp"
 #include "GameCore/AI/CultureAi.hpp"
 #include "GameCore/AI/DealItemEval.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
@@ -27,6 +32,9 @@
 #include "GameCore/AI/Targets.hpp"
 #include "GameCore/AI/TradeItem.hpp"
 #include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/AI/TradeItemDesirability.hpp"
+#include "GameCore/AI/PlayerKnowledge.hpp"
+#include "GameCore/AI/PlayerKnowledge.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/City/Commands/RangeAttack.hpp"
 #include "GameCore/City/CulturalIdentity.hpp"
@@ -41,6 +49,10 @@
 #include "GameCore/Definition/Alliance.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/DiplomaticAction.hpp"
+#include "GameCore/Definition/AiOperationType.hpp"
+#include "GameCore/Definition/EmergencyAlliance.hpp"
+#include "GameCore/Definition/EmergencyAlliance_XP2.hpp"
+#include "GameCore/Definition/EmergencyScoreSource.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/GreatWork.hpp"
 #include "GameCore/Definition/GreatWork_YieldChange.hpp"
@@ -53,35 +65,53 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Diplomacy/Action/Instance.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
+#include "GameCore/Diplomacy/Deal/Manager.hpp"
 #include "GameCore/Diplomacy/Deal/Item/Agreements.hpp"
 #include "GameCore/Diplomacy/Deal/Item/Instance.hpp"
+#include "GameCore/Diplomacy/Deal/Item/Types.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"
 #include "GameCore/Emergency/Manager.hpp"
+#include "GameCore/Emergency/Instance.hpp"
 #include "GameCore/Formation/Instance.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Game/VictoryManager.hpp"
+#include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Interfaces/ILoggingManager1.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Messages/DiplomacyDeal.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Stats.hpp"
+#include "GameCore/District/Instance.hpp"
+#include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Player/Signals.hpp"
+#include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Reporting/Value.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "GameCore/Tag/Repository.hpp"
 #include "GameCore/WorldBuilder/Manager.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/DatabaseUtility.hpp"
 #include "GameEffects/Instance.hpp"
+#include "GameEffects/Functions.hpp"
+#include "GameEffects/ModifierSystem.hpp"
+#include "GameEffects/IModifier.hpp"
+#include "GameEffects/Functions.hpp"
+#include "GameEffects/ModifierSystem.hpp"
 #include "GameEffects/IModifierDefinition.hpp"
 #include "GameEffects/IRequirementDefinition.hpp"
 #include "GameEffects/IRequirementSetDefinition.hpp"
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameEffects/Validation.hpp"
 #include "Localization/String.hpp"
+#include "Localization/Functions.hpp"
+#include "Localization/Functions.hpp"
 
 // Linux XP2 RVA 0x208ea70
 void GameCore::AI::Diplomatic::SetTradeWithHuman(bool trade) {
@@ -456,6 +486,7 @@ extern YieldTypes YIELD_GOLD;
 extern PseudoYieldTypes PSEUDOYIELD_DIPLOMATIC_FAVOR;
 extern PseudoYieldTypes PSEUDOYIELD_UNIT_SPY;
 extern PseudoYieldTypes PSEUDOYIELD_RESOURCE_LUXURY;
+extern PseudoYieldTypes PSEUDOYIELD_DIPLOMATIC_BONUS;
 }
 
 namespace GameCore::AI {
@@ -464,6 +495,12 @@ extern DiplomaticActions INDEX_DIPLOACTION_OPEN_BORDERS;
 extern DiplomaticActions INDEX_DIPLOACTION_DIPLOMATIC_DELEGATION;
 extern DiplomaticActions INDEX_DIPLOACTION_DECLARE_FRIENDSHIP;
 extern DiplomaticActions INDEX_DIPLOACTION_RESIDENT_EMBASSY;
+extern DiplomaticActions INDEX_DIPLOACTION_PROPOSE_TRADE;
+extern DiplomaticActions INDEX_DIPLOACTION_THIRD_PARTY_WAR;
+extern DiplomaticActions INDEX_DIPLOACTION_MAKE_PEACE;
+extern DiplomaticActions INDEX_DIPLOACTION_JOINT_WAR;
+extern DiplomaticActions INDEX_DIPLOACTION_DEFENSIVE_PACT;
+extern DiplomaticActions INDEX_DIPLOACTION_RESEARCH_AGREEMENT;
 extern DiplomaticActions INDEX_DIPLOACTION_ALLIANCE;
 extern DiplomaticActions INDEX_DIPLOACTION_LIBERATE_CITY;
 extern DiplomaticActions INDEX_DIPLOACTION_KEEP_PROMISE_DONT_SPY;
@@ -847,6 +884,1265 @@ GameCore::FixedPoint Diplomatic::EvaluateDealItemConst(
         break;
     }
     return value;
+}
+
+} // namespace GameCore::AI
+
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x206f9d0
+bool Diplomatic::WantsToBefriend(GameCore::PlayerTypes player) const {
+    return m_bestPotentialFriend.get() == player;
+}
+
+// Linux XP2 RVA 0x206f370
+bool Diplomatic::IsMajorThreat(GameCore::PlayerTypes opponent) const {
+    return m_playerMajorThreats.get()[int(opponent)];
+}
+
+// Linux XP2 RVA 0x206f9e0
+GameCore::FixedPoint Diplomatic::GetMinimalForceStrengthToWatch() const {
+    return m_minForceToNotice.get();
+}
+
+// Linux XP2 RVA 0x206fa00
+GameCore::FixedPoint Diplomatic::GetMinimalForceStrengthToWorry() const {
+    return m_minTroublingForce.get();
+}
+
+// Linux XP2 RVA 0x2062b50
+const char * Diplomatic::GetDiplomaticState(GameCore::PlayerTypes player) const {
+    return m_diplomaticStates.get()[static_cast<int>(player)].GetStateName();
+}
+
+// Linux XP2 RVA 0x2062b70
+int Diplomatic::GetDiplomaticStateIndex(GameCore::PlayerTypes player) const {
+    return m_diplomaticStates.get()[static_cast<int>(player)].GetStateIndex();
+}
+
+// Linux XP2 RVA 0x206fa20
+int Diplomatic::GetDiplomaticScore(GameCore::PlayerTypes player) const {
+    return m_diplomaticScores.get()[int(player)].AsInt();
+}
+
+// Linux XP2 RVA 0x2c70430
+void Diplomatic::TrackTradedFavor(int favorAmt) {
+    m_favorTradedThisTurn.edit() = int(unsigned(m_favorTradedThisTurn.get()) + unsigned(favorAmt));
+}
+
+// Linux XP2 RVA 0x206e1c0
+GameCore::FixedPoint Diplomatic::GetTrustValue(GameCore::PlayerTypes opponent) const {
+    return m_playerTrusts.get()[int(opponent)];
+}
+
+// Linux XP2 RVA 0x208c510
+GameCore::FixedPoint Diplomatic::GetThreatValue(GameCore::PlayerTypes opponent) const {
+    return m_playerThreats.get()[int(opponent)];
+}
+
+// Linux XP2 RVA 0x206f9a0
+int Diplomatic::GetKnownDiplomaticScore(GameCore::PlayerTypes player, GameCore::DiplomaticVisibilityTypes vis) const {
+    return m_visibleScores.get()[int(vis)][int(player)].AsInt();
+}
+
+// Linux XP2 RVA 0x20632e0
+bool Diplomatic::GetPartnerActionClosed(GameCore::PlayerTypes opponent, GameCore::AI::DiplomaticActions action) const {
+    return action != DiplomaticActions{-1} && m_closedPartnerAction.get().at(int(opponent))[int(action)];
+}
+
+// Linux XP2 RVA 0x206dcd0
+void Diplomatic::AdjustTrustValue(GameCore::PlayerTypes opponent, GameCore::FixedPoint value) {
+    m_playerTrusts.edit()[int(opponent)] += value;
+}
+
+// Linux XP2 RVA 0x2060290
+GameCore::AI::DiplomaticPreference Diplomatic::GetPartnerActionPreference(GameCore::PlayerTypes opponent, GameCore::AI::DiplomaticActions action) const {
+    if (action == DiplomaticActions{-1}) return DiplomaticPreference::DISFAVORED;
+    const int value = m_partnerActionPreference.get().at(static_cast<int>(opponent))[static_cast<int>(action)];
+    return value > 0 ? DiplomaticPreference::FAVORED :
+           value < 0 ? DiplomaticPreference::DISFAVORED : DiplomaticPreference::NEUTRAL;
+}
+
+// Linux XP2 RVA 0x206d9b0
+GameCore::AI::DiplomaticPreference Diplomatic::GetActionDesirability(GameCore::AI::DiplomaticActions action) const {
+    if (action == DiplomaticActions{-1}) return DiplomaticPreference::NEUTRAL;
+    const int value = m_actionPreference.get().at(static_cast<int>(action));
+    return value > 0 ? DiplomaticPreference::FAVORED :
+           value < 0 ? DiplomaticPreference::DISFAVORED : DiplomaticPreference::NEUTRAL;
+}
+
+// Linux XP2 RVA 0x2063290
+GameCore::FixedPoint Diplomatic::GetPartnerActionWorth(GameCore::PlayerTypes opponent, GameCore::AI::DiplomaticActions action) const {
+    if (action == DiplomaticActions{-1}) return FixedPoint{0};
+    return m_partnerActionWorth.get().at(static_cast<int>(opponent))[static_cast<int>(action)];
+}
+
+// Linux XP2 RVA 0x2063900
+void Diplomatic::SetExcludedItem(GameCore::PlayerTypes otherPlayer, uint itemType, uint itemSubtype) {
+    GameCore::AI::TradeItem item;
+    item.OtherPlayer = otherPlayer;
+    item.ItemType = itemType;
+    item.ItemSubType = itemSubtype;
+    m_excludedItems.edit().push_back(item);
+}
+
+// Linux XP2 RVA 0x20612d0
+bool Diplomatic::ReceiveContract(GameCore::AI::Control::Handle & contract) {
+    if (contract == nullptr || !contract->Validate(*this)) return false;
+    m_managedContracts.edit().push_back(contract);
+    return true;
+}
+
+// Linux XP2 RVA 0x2063120
+GameCore::FixedPoint Diplomatic::PseudoYieldBonus(GameCore::PseudoYieldTypes yield, GameCore::PlayerTypes opponent) const {
+    const auto index = static_cast<int>(opponent);
+    if (index == -1 || yield != GameCore::PSEUDOYIELD_DIPLOMATIC_BONUS) return {};
+    const auto& state = m_diplomaticStates.get()[index];
+    return state.IsValid() ? state.GetDiplomaticBonus() : FixedPoint{};
+}
+
+// Linux XP2 RVA 0x2063b50
+GameCore::AI::CityDisposition Diplomatic::DisposeOfRebelledCity(
+    const GameCore::City::Instance * rebelledCity) const {
+    const GameCore::PlayerTypes previous = rebelledCity->GetJustRebelledFrom();
+    if (previous == GameCore::PlayerTypes{-1}) return GameCore::AI::CityDisposition{0};
+    if (!GetPlayer()->GetDiplomacy().HasAllied(previous)) return GameCore::AI::CityDisposition{0};
+    return GetPlayer()->GetDiplomacy().HasPermanentAlliance(previous)
+        ? GameCore::AI::CityDisposition{0} : GameCore::AI::CityDisposition{4};
+}
+
+// Linux XP2 RVA 0x2062070
+void Diplomatic::OnDenounce(const GameCore::Player::Instance * first, const GameCore::Player::Instance * second) {
+    const auto* other = m_pPlayer == first ? second : m_pPlayer == second ? first : nullptr;
+    if (other) m_diplomaticStates.edit()[static_cast<int>(other->GetID())].Trigger(DiplomaticTriggers{2});
+}
+
+// Linux XP2 RVA 0x20620f0
+void Diplomatic::OnDenounceEnded(const GameCore::Player::Instance * first, const GameCore::Player::Instance * second) {
+    const auto* other = m_pPlayer == first ? second : m_pPlayer == second ? first : nullptr;
+    if (other) m_diplomaticStates.edit()[static_cast<int>(other->GetID())].Trigger(DiplomaticTriggers{3});
+}
+
+// Linux XP2 RVA 0x2062230
+void Diplomatic::OnDeclaredFriendEnded(const GameCore::Player::Instance * first, const GameCore::Player::Instance * second) {
+    const auto* other = m_pPlayer == first ? second : m_pPlayer == second ? first : nullptr;
+    if (other) m_diplomaticStates.edit()[static_cast<int>(other->GetID())].Trigger(DiplomaticTriggers{5});
+}
+
+// Linux XP2 RVA 0x20622b0
+void Diplomatic::OnAlliance(const GameCore::Player::Instance * first, const GameCore::Player::Instance * second, unsigned int) {
+    const auto* other = m_pPlayer == first ? second : m_pPlayer == second ? first : nullptr;
+    if (other) m_diplomaticStates.edit()[static_cast<int>(other->GetID())].Trigger(DiplomaticTriggers{6});
+}
+
+// Linux XP2 RVA 0x2062b90
+void Diplomatic::AdjustBaseDiplomacy(GameCore::PlayerTypes player, int amount) {
+    m_baseDiploScores.edit()[int(player)] += FixedPoint{amount};
+    AdjustDiplomaticScore(FixedPoint{amount}, player, DiplomaticVisibilityTypes{5});
+}
+
+// Linux XP2 RVA 0x2063730
+bool Diplomatic::IsItemExcluded(GameCore::PlayerTypes otherPlayer, unsigned int itemType, unsigned int itemSubtype) const {
+    for (const auto& item : m_excludedItems.get())
+        if (item.OtherPlayer == otherPlayer && item.ItemType == itemType && item.ItemSubType == itemSubtype)
+            return true;
+    return false;
+}
+
+// Linux XP2 RVA 0x2062c10
+void Diplomatic::AdjustDiplomaticScore(GameCore::FixedPoint adjustment, GameCore::PlayerTypes player, GameCore::DiplomaticVisibilityTypes visibility) {
+    m_diplomaticScores.edit()[int(player)] += adjustment;
+    for (int i = int(visibility); i <= 4; ++i)
+        m_visibleScores.edit()[i][int(player)] += adjustment;
+}
+
+// Linux XP2 RVA 0x2063190
+GameCore::FixedPoint Diplomatic::DealValue(GameCore::AI::DiplomaticActions action, GameCore::PlayerTypes opponent) const {
+    const auto& other = Context::Globals::GetPlayer(opponent);
+    if (!m_pPlayer->GetDiplomacy().IsDiplomaticActionValid(
+            action, opponent, false, true, true, nullptr, true)) return FixedPoint{0};
+    return m_diploActionEvaluator.get()[static_cast<int>(other.GetID())]
+        .Desirability(action, nullptr, nullptr, DealDirection{0});
+}
+
+// Linux XP2 RVA 0x2063d50
+GameCore::AI::DiplomaticActions Diplomatic::ConvertDealActionToDiplomaticAction(GameCore::Diplomacy::Deal::Item::ActionTypes action) {
+    switch (static_cast<std::uint32_t>(action)) {
+    case 0xb4f62da2u: return INDEX_DIPLOACTION_THIRD_PARTY_WAR;
+    case 0xd836ccfcu: return INDEX_DIPLOACTION_RESIDENT_EMBASSY;
+    case 0xf18dfd9au: return INDEX_DIPLOACTION_OPEN_BORDERS;
+    case 0x209afa81u: return INDEX_DIPLOACTION_MAKE_PEACE;
+    case 0x236dda8au: return INDEX_DIPLOACTION_JOINT_WAR;
+    case 0x580f9d64u: return INDEX_DIPLOACTION_DEFENSIVE_PACT;
+    case 0x607fb415u: return INDEX_DIPLOACTION_RESEARCH_AGREEMENT;
+    case 0x6932036bu: return INDEX_DIPLOACTION_ALLIANCE;
+    default: return DiplomaticActions{-1};
+    }
+}
+
+// Linux XP2 RVA 0x2061ef0
+void Diplomatic::MakePeaceWith(GameCore::Player::Instance * first, GameCore::Player::Instance * second) {
+    const auto* other = m_pPlayer == first ? second : m_pPlayer == second ? first : nullptr;
+    if (!other) return;
+    m_diplomaticStates.edit()[static_cast<int>(other->GetID())].Trigger(DiplomaticTriggers{1});
+    m_pPlayer->GetMilitaryAI().EndOperationsAgainst(other->GetID());
+}
+
+// Linux XP2 RVA 0x2062170
+void Diplomatic::OnDeclaredFriend(const GameCore::Player::Instance * first, const GameCore::Player::Instance * second) {
+    const auto* other = m_pPlayer == first ? second : m_pPlayer == second ? first : nullptr;
+    if (other) {
+        m_diplomaticStates.edit()[static_cast<int>(other->GetID())].Trigger(DiplomaticTriggers{4});
+        m_pPlayer->GetMilitaryAI().EndOperationsAgainst(other->GetID());
+    }
+}
+
+// Linux XP2 RVA 0x2062330
+void Diplomatic::OnAllianceEnded(const GameCore::Player::Instance * first, const GameCore::Player::Instance * second, unsigned int) {
+    if (first && second && first->GetDiplomacy().HasPermanentAlliance(second->GetID())) return;
+    const auto* other = m_pPlayer == first ? second : m_pPlayer == second ? first : nullptr;
+    if (other) m_diplomaticStates.edit()[static_cast<int>(other->GetID())].Trigger(DiplomaticTriggers{7});
+}
+
+// Linux XP2 RVA 0x2061e30
+void Diplomatic::GoToWarWith(GameCore::Player::Instance * first, GameCore::Player::Instance * second, GameCore::WarTypes war, bool bIsJointWar) {
+    const auto* other = m_pPlayer == first ? second : m_pPlayer == second ? first : nullptr;
+    if (!other) return;
+    m_diplomaticStates.edit()[static_cast<int>(other->GetID())].Trigger(DiplomaticTriggers{0});
+    m_pPlayer->GetMilitaryAI().EndNonwarOperations();
+    m_pPlayer->GetMilitaryAI().PrepareForWarWith(other->GetID(), false);
+}
+
+// Linux XP2 RVA 0x20633f0
+int Diplomatic::GetThreatRanking(GameCore::PlayerTypes opponent) const {
+    const auto& threats = m_playerThreats.get();
+    const auto value = threats[int(opponent)];
+    if (value < FixedPoint{0}) return -1;
+    // Linux XP2 RVA 0x20698f0
+    const auto stronger = [value](const FixedPoint& other) { return other > value; };
+    return 1 + std::count_if(threats.begin(), threats.end(), stronger);
+}
+
+// Linux XP2 RVA 0x20634c0
+GameCore::FixedPoint Diplomatic::GetTradeDiscountValue(GameCore::PlayerTypes opponent) const {
+    auto discount = m_pPlayer->GetGrandStrategicAI().GetPlayerDiscount();
+    auto trust = GetTrustValue(opponent);
+    trust *= FixedPoint{0.05f};
+    FixedPoint scale{3};
+    scale -= trust;
+    discount *= std::max(scale, FixedPoint{1});
+    return discount;
+}
+
+// Linux XP2 RVA 0x20641a0
+GameCore::FixedPoint Diplomatic::EvaluateDealItem(GameCore::Diplomacy::Deal::Item::Instance & item, bool isEmergency) const {
+    int value = item.GetValueType();
+    unsigned second = ~0u;
+    if (const auto* parameter = item.GetParameters().FindVariant(0xc9f3bfe3u))
+        second = parameter->GetValue();
+    const auto score = EvaluateDealItemConst(item, value, second, isEmergency);
+    if (item.GetType() == 0x8bbf84ccu) {
+        item.SetValueType(Data::TypedVariant{value});
+        if (second != ~0u) item.EditParameters().SetVariant(0xc9f3bfe3u, second);
+    }
+    return score;
+}
+
+// Linux XP2 RVA 0x20623f0
+void Diplomatic::OnChangedDiplomaticState(GameCore::PlayerTypes opponent, int oldState, int newState) {
+    if (opponent != PlayerTypes{-1} && newState >= 0)
+        m_diploActionEvaluator.edit()[int(opponent)].Execute(0);
+    Reporting::Event::Send(
+        Reporting::Event::Type{0xeaa9d373u, 0x8654469fu},
+        Reporting::Value{0xd6fcf3e4u, static_cast<int>(m_pPlayer->GetID())},
+        Reporting::Value{0xa1fbc372u, static_cast<int>(opponent)},
+        Reporting::Value{0x15808e44u, oldState != newState});
+}
+
+// Linux XP2 RVA 0x20628c0
+void Diplomatic::SetPartnerActionPreference(GameCore::PlayerTypes opponent, GameCore::AI::DiplomaticActions action, GameCore::AI::DiplomaticPreference preference) {
+    const int i = static_cast<int>(opponent);
+    const int j = static_cast<int>(action);
+    switch (preference) {
+    case DiplomaticPreference::FAVORED:
+    case DiplomaticPreference::DISFAVORED: {
+        auto& value = m_partnerActionPreference.edit()[i][j];
+        value = static_cast<int>(static_cast<unsigned>(value) + static_cast<int>(preference));
+        break;
+    }
+    case DiplomaticPreference::NEUTRAL: {
+        const int previous = m_partnerActionPreference.get().at(i)[j];
+        auto& value = m_partnerActionPreference.edit()[i][j];
+        value = previous > 0 ? value - 1 : std::min(0, value + 1);
+        break;
+    }
+    }
+}
+
+// Linux XP2 RVA 0x2062a30
+void Diplomatic::OnEmergencyAllianceEnded(GameCore::PlayerTypes target, GameCore::EmergencyTypes emergencyType, int turn) {
+    const auto* alliance = Definitions::GetEmergencyAllianceDefinitions().At(
+        static_cast<uint>(emergencyType));
+    const auto* emergency = Emergency::Manager::Get().GetEmergency(target, emergencyType);
+    if (emergency && emergency->ContainsPlayerID(m_pPlayer->GetID())) {
+        const auto* xp2Alliance = Definitions::GetEmergencyAlliance_XP2Definitions().Find(
+            alliance->GetEmergencyTypeHash());
+        if (xp2Alliance) {
+            for (const auto* const & source : xp2Alliance->GetScoreSources()) {
+                if (!source->IsFromGold()) continue;
+                SetPartnerActionPreference(target, INDEX_DIPLOACTION_PROPOSE_TRADE,
+                                           DiplomaticPreference::NEUTRAL);
+                ChangePartnerActionWorth(target, INDEX_DIPLOACTION_PROPOSE_TRADE,
+                    FixedPoint{-Context::Globals::GetParameters()->AI_TRADE_VALUE_FOR_AID()});
+            }
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2062510
+void Diplomatic::OnEmergencyAllianceOffered(GameCore::PlayerTypes target, GameCore::EmergencyTypes emergencyType, int turn) {
+    /* XP2 assembly
+    0x2062510: push   rbp
+    0x2062511: push   r15
+    0x2062513: push   r14
+    0x2062515: push   r13
+    0x2062517: push   r12
+    0x2062519: push   rbx
+    0x206251a: sub    rsp,0x28
+    0x206251e: mov    ebx,ecx
+    0x2062520: mov    r14d,edx
+    0x2062523: mov    r12d,esi
+    0x2062526: mov    rbp,rdi
+    0x2062529: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
+    0x206252e: mov    rdi,rax
+    0x2062531: call   1fb9188 <GameCore::Game::Instance::GetCurrentGameTurn() const@plt>
+    0x2062536: cmp    eax,ebx
+    0x2062538: jne    206265b
+    0x206253e: call   1e68cd0 <GameCore::Emergency::Manager::Edit()@plt>
+    0x2062543: mov    rbx,rax
+    0x2062546: mov    rdi,QWORD PTR [rbp+0xa0]
+    0x206254d: call   1e87800 <GameCore::Player::Instance::IsHuman() const@plt>
+    0x2062552: test   al,al
+    0x2062554: jne    206265b
+    0x206255a: mov    rdi,QWORD PTR [rbp+0xa0]
+    0x2062561: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
+    0x2062566: cmp    eax,r12d
+    0x2062569: je     206265b
+    0x206256f: mov    rdi,QWORD PTR [rbp+0xa0]
+    0x2062576: call   1f267a0 <GameCore::Player::Instance::GetGrandStrategicAI()@plt>
+    0x206257b: lea    rdi,[rsp+0x10]
+    0x2062580: mov    rsi,rax
+    0x2062583: call   1f8b0a0 <GameCore::AI::GrandStrategic::GetPlayerDiscount() const@plt>
+    0x2062588: mov    rdi,rbx
+    0x206258b: mov    esi,r12d
+    0x206258e: mov    edx,r14d
+    0x2062591: call   1e365f0 <GameCore::Emergency::Manager::GetEmergency(GameCore::PlayerTypes, GameCore::EmergencyTypes) const@plt>
+    0x2062596: mov    r15,rax
+    0x2062599: test   r15,r15
+    0x206259c: je     206265b
+    0x20625a2: xor    esi,esi
+    0x20625a4: mov    rdi,r15
+    0x20625a7: call   1ec6dd0 <GameCore::Emergency::Instance::GetData(GameCore::Emergency::Instance::DataTypes) const@plt>
+    0x20625ac: mov    rbx,rax
+    0x20625af: mov    rdi,r15
+    0x20625b2: call   1f9b560 <GameCore::Emergency::Instance::GetDataEnd() const@plt>
+    0x20625b7: cmp    rbx,rax
+    0x20625ba: je     2062605
+    0x20625bc: mov    edi,DWORD PTR [rbx]
+    0x20625be: call   1f7df10 <GameCore::City::CManager::GetCityAt(unsigned int)@plt>
+    0x20625c3: mov    rbx,rax
+    0x20625c6: test   rbx,rbx
+    0x20625c9: je     2062605
+    0x20625cb: mov    rdi,QWORD PTR [rbp+0xa0]
+    0x20625d2: call   1f84000 <GameCore::Player::Instance::EditTargets()@plt>
+    0x20625d7: mov    rdi,rax
+    0x20625da: call   1e5b400 <GameCore::AI::Targets::EditKnowledgeBase()@plt>
+    0x20625df: mov    r13,rax
+    0x20625e2: mov    rdi,rbx
+    0x20625e5: call   1e3de70 <GameCore::City::Instance::GetDistrict() const@plt>
+    0x20625ea: lea    rbx,[rsp+0x20]
+    0x20625ef: mov    rdi,rbx
+    0x20625f2: mov    rsi,rax
+    0x20625f5: call   1eb1070 <GameCore::District::Instance::GetComponentID() const@plt>
+    0x20625fa: mov    rdi,r13
+    0x20625fd: mov    rsi,rbx
+    0x2062600: call   1f39b70 <GameCore::AI::CivKnowledge::UpdateCity(GameCore::Player::ComponentID const&)@plt>
+    0x2062605: mov    BYTE PTR [rsp+0xf],0x0
+    0x206260a: lea    rbx,[rsp+0x18]
+    0x206260f: lea    rsi,[rsp+0x10]
+    0x2062614: mov    rdi,rbx
+    0x2062617: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
+    0x206261c: mov    rdi,r15
+    0x206261f: call   1f4fda0 <GameCore::Emergency::Instance::GetTurnsRemaining() const@plt>
+    0x2062624: mov    r9,QWORD PTR [rbp+0xa0]
+    0x206262b: lea    r10,[rsp+0xf]
+    0x2062630: lea    rbp,[rsp+0x20]
+    0x2062635: mov    ecx,0x0
+    0x206263a: mov    esi,r14d
+    0x206263d: mov    rdi,rbp
+    0x2062640: mov    rdx,rbx
+    0x2062643: mov    r8d,eax
+    0x2062646: push   r10
+    0x2062648: push   r12
+    0x206264a: call   1e08280 <GameCore::AI::ValueManager::Value(GameCore::EmergencyTypes, FixedPointT<8u>, int, int, GameCore::Player::Instance const&, GameCore::PlayerTypes, bool&)@plt>
+    0x206264f: add    rsp,0x10
+    0x2062653: mov    rdi,rbp
+    0x2062656: call   1edd680 <FixedPointT<8u>::AsInt() const@plt>
+    0x206265b: add    rsp,0x28
+    0x206265f: pop    rbx
+    0x2062660: pop    r12
+    0x2062662: pop    r13
+    0x2062664: pop    r14
+    0x2062666: pop    r15
+    0x2062668: pop    rbp
+    0x2062669: ret
+    */
+    if (Context::Globals::GetGame()->GetCurrentGameTurn() != turn) return;
+    auto& manager = Emergency::Manager::Edit();
+    if (m_pPlayer->IsHuman() || target == m_pPlayer->GetID()) return;
+    const auto* emergency = manager.GetEmergency(target, emergencyType);
+    if (!emergency) return;
+    const auto firstData = emergency->GetData(Emergency::Instance::CITY_ID);
+    if (firstData != emergency->GetDataEnd()) {
+        if (const auto* city = City::CManager::GetCityAt(*firstData)) {
+            const auto id = city->GetDistrict().GetComponentID();
+            m_pPlayer->EditTargets().EditKnowledgeBase().UpdateCity(id);
+        }
+    }
+    bool ignoreFavored = false;
+    ValueManager::Value(emergencyType, m_pPlayer->GetGrandStrategicAI().GetPlayerDiscount(), 0,
+                        emergency->GetTurnsRemaining(), *m_pPlayer, target, ignoreFavored).AsInt();
+}
+
+// Linux XP2 RVA 0x2062670
+void Diplomatic::OnEmergencyAllianceStarted(GameCore::PlayerTypes target, GameCore::EmergencyTypes emergencyType, int turn) {
+    /* XP2 assembly
+    0x2062670: push   rbp
+    0x2062671: push   r15
+    0x2062673: push   r14
+    0x2062675: push   r13
+    0x2062677: push   r12
+    0x2062679: push   rbx
+    0x206267a: sub    rsp,0x28
+    0x206267e: mov    ebx,edx
+    0x2062680: mov    DWORD PTR [rsp+0xc],esi
+    0x2062684: mov    QWORD PTR [rsp+0x10],rdi
+    0x2062689: call   1f1b9a0 <GameCore::Definitions::GetEmergencyAllianceDefinitions()@plt>
+    0x206268e: mov    rdi,rax
+    0x2062691: mov    esi,ebx
+    0x2062693: call   1e71cf0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::EmergencyAlliance>::At(unsigned int) const@plt>
+    0x2062698: mov    r15,rax
+    0x206269b: test   r15,r15
+    0x206269e: je     206289c
+    0x20626a4: call   1e202e0 <GameCore::Emergency::Manager::Get()@plt>
+    0x20626a9: mov    rdi,rax
+    0x20626ac: mov    esi,DWORD PTR [rsp+0xc]
+    0x20626b0: mov    edx,ebx
+    0x20626b2: call   1e365f0 <GameCore::Emergency::Manager::GetEmergency(GameCore::PlayerTypes, GameCore::EmergencyTypes) const@plt>
+    0x20626b7: mov    rbx,rax
+    0x20626ba: test   rbx,rbx
+    0x20626bd: je     206289c
+    0x20626c3: mov    rax,QWORD PTR [rsp+0x10]
+    0x20626c8: mov    rdi,QWORD PTR [rax+0xa0]
+    0x20626cf: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
+    0x20626d4: mov    rdi,rbx
+    0x20626d7: mov    esi,eax
+    0x20626d9: call   1e9d4f0 <GameCore::Emergency::Instance::ContainsPlayerID(GameCore::PlayerTypes) const@plt>
+    0x20626de: test   al,al
+    0x20626e0: je     206289c
+    0x20626e6: mov    rdi,r15
+    0x20626e9: call   1f95a50 <GameCore::Definition::EmergencyAlliance::IsWarOnTarget() const@plt>
+    0x20626ee: test   al,al
+    0x20626f0: je     20627dc
+    0x20626f6: mov    rdi,rbx
+    0x20626f9: call   1e0c960 <GameCore::Emergency::Instance::GetTarget() const@plt>
+    0x20626fe: mov    ebp,eax
+    0x2062700: mov    rax,QWORD PTR [rsp+0x10]
+    0x2062705: mov    rdi,QWORD PTR [rax+0xa0]
+    0x206270c: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
+    0x2062711: cmp    ebp,eax
+    0x2062713: je     20627dc
+    0x2062719: xor    esi,esi
+    0x206271b: mov    rdi,rbx
+    0x206271e: call   1ec6dd0 <GameCore::Emergency::Instance::GetData(GameCore::Emergency::Instance::DataTypes) const@plt>
+    0x2062723: test   rax,rax
+    0x2062726: je     20627dc
+    0x206272c: mov    edi,DWORD PTR [rax]
+    0x206272e: call   1f7df10 <GameCore::City::CManager::GetCityAt(unsigned int)@plt>
+    0x2062733: mov    r12,rax
+    0x2062736: test   r12,r12
+    0x2062739: je     20627dc
+    0x206273f: mov    rdi,r12
+    0x2062742: call   1ed4ef0 <GameCore::City::IInstance::GetOwner() const@plt>
+    0x2062747: cmp    eax,DWORD PTR [rsp+0xc]
+    0x206274b: jne    20627dc
+    0x2062751: call   1ed3bd0 <GameCore::Definitions::GetAiOperationTypeDefinitions()@plt>
+    0x2062756: mov    rbx,rax
+    0x2062759: lea    rdi,[rip+0xda191c]        # 2e0407c <typeinfo name for GameCore::AI::Diplomatic::InitializeLists(GameCore::Player::Instance const*)::$_7+0x4dc>
+    0x2062760: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
+    0x2062765: mov    rdi,rbx
+    0x2062768: mov    esi,eax
+    0x206276a: call   1e1dd60 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::AiOperationType>::Find(unsigned int) const@plt>
+    0x206276f: mov    rbx,rax
+    0x2062772: test   rbx,rbx
+    0x2062775: je     20627dc
+    0x2062777: mov    rax,QWORD PTR [rsp+0x10]
+    0x206277c: mov    rdi,QWORD PTR [rax+0xa0]
+    0x2062783: call   1e126b0 <GameCore::Player::Instance::GetMilitaryAI()@plt>
+    0x2062788: mov    r14,rax
+    0x206278b: mov    rdi,rbx
+    0x206278e: call   1f05b50 <GameCore::Definition::AiOperationType::GetValue() const@plt>
+    0x2062793: mov    ebp,eax
+    0x2062795: lea    rsi,[rip+0xf199e5]        # 2f7c181 <typeinfo name for GameCore::Lua::ICombatManager::lIsAttackChangeWarState(lua_State*)::$_0+0x911>
+    0x206279c: lea    rdi,[rsp+0x18]
+    0x20627a1: call   1f9cfb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(char const*)@plt>
+    0x20627a6: mov    rdi,r12
+    0x20627a9: call   1eb8090 <GameCore::City::IInstance::GetLocation() const@plt>
+    0x20627ae: mov    rbx,rax
+    0x20627b1: mov    rdi,r12
+    0x20627b4: call   1eb8090 <GameCore::City::IInstance::GetLocation() const@plt>
+    0x20627b9: lea    rdx,[rsp+0x18]
+    0x20627be: mov    rdi,r14
+    0x20627c1: mov    esi,ebp
+    0x20627c3: mov    ecx,DWORD PTR [rsp+0xc]
+    0x20627c7: mov    r8,rbx
+    0x20627ca: mov    r9,rax
+    0x20627cd: call   1ec1480 <GameCore::AI::Military::StartEmergencyOperation(unsigned int, String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0> const&, GameCore::PlayerTypes, GameCore::PlotCoord const&, GameCore::PlotCoord const&)@plt>
+    0x20627d2: lea    rdi,[rsp+0x18]
+    0x20627d7: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x20627dc: call   1e32a90 <GameCore::Definitions::GetEmergencyAlliance_XP2Definitions()@plt>
+    0x20627e1: mov    rbx,rax
+    0x20627e4: mov    rdi,r15
+    0x20627e7: call   1e325c0 <GameCore::Definition::EmergencyAlliance::GetEmergencyTypeHash() const@plt>
+    0x20627ec: mov    rdi,rbx
+    0x20627ef: mov    esi,eax
+    0x20627f1: call   1efb480 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::EmergencyAlliance_XP2>::Find(unsigned int) const@plt>
+    0x20627f6: test   rax,rax
+    0x20627f9: je     206289c
+    0x20627ff: mov    rdi,rax
+    0x2062802: call   1e9f720 <GameCore::Definition::EmergencyAlliance_XP2::GetScoreSources() const@plt>
+    0x2062807: mov    rbp,rax
+    0x206280a: mov    rdi,rbp
+    0x206280d: call   1f0ebe0 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::EmergencyScoreSource>::begin() const@plt>
+    0x2062812: mov    rbx,rax
+    0x2062815: mov    rdi,rbp
+    0x2062818: call   1eb4950 <GameCore::Definition::DefinitionReferenceCollection<GameCore::Definition::EmergencyScoreSource>::end() const@plt>
+    0x206281d: mov    r12,rax
+    0x2062820: cmp    rbx,r12
+    0x2062823: je     206289c
+    0x2062825: lea    r15,[rsp+0x20]
+    0x206282a: mov    r13,QWORD PTR [rsp+0x10]
+    0x206282f: mov    r14d,DWORD PTR [rsp+0xc]
+    0x2062834: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
+    0x2062840: mov    rdi,QWORD PTR [rbx]
+    0x2062843: call   1f67e20 <GameCore::Definition::EmergencyScoreSource::IsFromGold() const@plt>
+    0x2062848: test   al,al
+    0x206284a: je     2062893
+    0x206284c: mov    rax,QWORD PTR [rip+0x1aa70fd]        # 3b09950 <GameCore::AI::INDEX_DIPLOACTION_PROPOSE_TRADE-0xf7058>
+    0x2062853: mov    rbp,rax
+    0x2062856: mov    edx,DWORD PTR [rbp+0x0]
+    0x2062859: mov    ecx,0x1
+    0x206285e: mov    rdi,r13
+    0x2062861: mov    esi,r14d
+    0x2062864: call   1fa7df0 <GameCore::AI::Diplomatic::SetPartnerActionPreference(GameCore::PlayerTypes, GameCore::AI::DiplomaticActions, GameCore::AI::DiplomaticPreference)@plt>
+    0x2062869: mov    ebp,DWORD PTR [rbp+0x0]
+    0x206286c: call   1ebacf0 <GameCore::Context::Globals::GetParameters()@plt>
+    0x2062871: mov    rdi,rax
+    0x2062874: call   1f2ba40 <GameCore::Game::GlobalParameters::AI_TRADE_VALUE_FOR_AID() const@plt>
+    0x2062879: mov    rdi,r15
+    0x206287c: mov    esi,eax
+    0x206287e: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
+    0x2062883: mov    rdi,r13
+    0x2062886: mov    esi,r14d
+    0x2062889: mov    edx,ebp
+    0x206288b: mov    rcx,r15
+    0x206288e: call   1eb2330 <GameCore::AI::Diplomatic::ChangePartnerActionWorth(GameCore::PlayerTypes, GameCore::AI::DiplomaticActions, FixedPointT<8u>)@plt>
+    0x2062893: add    rbx,0x8
+    0x2062897: cmp    r12,rbx
+    0x206289a: jne    2062840
+    0x206289c: add    rsp,0x28
+    0x20628a0: pop    rbx
+    0x20628a1: pop    r12
+    0x20628a3: pop    r13
+    0x20628a5: pop    r14
+    0x20628a7: pop    r15
+    0x20628a9: pop    rbp
+    0x20628aa: ret
+    0x20628ab: mov    rbx,rax
+    0x20628ae: lea    rdi,[rsp+0x18]
+    0x20628b3: call   1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
+    0x20628b8: mov    rdi,rbx
+    0x20628bb: call   1f76d40 <_Unwind_Resume@plt>
+    */
+    const auto* alliance = Definitions::GetEmergencyAllianceDefinitions().At(
+        static_cast<uint>(emergencyType));
+    if (!alliance) return;
+    const auto* emergency = Emergency::Manager::Get().GetEmergency(target, emergencyType);
+    if (!emergency || !emergency->ContainsPlayerID(m_pPlayer->GetID())) return;
+
+    if (alliance->IsWarOnTarget() && emergency->GetTarget() != m_pPlayer->GetID()) {
+        const auto plot = emergency->GetData(Emergency::Instance::CITY_ID);
+        if (plot) {
+            const auto* city = City::CManager::GetCityAt(*plot);
+            if (city && city->GetOwner() == target) {
+                const auto* operationType = Definitions::GetAiOperationTypeDefinitions().Find(
+                    Utilities::MakeHash("CITY_ASSAULT"));
+                if (operationType) {
+                    auto& military = m_pPlayer->GetMilitaryAI();
+                    const auto operationTypeHash = operationType->GetValue();
+                    const String::Basic targetType{"WAR"};
+                    const auto targetPlot = city->GetLocation();
+                    const auto rallyPlot = city->GetLocation();
+                    military.StartEmergencyOperation(operationTypeHash, targetType, target,
+                                                     targetPlot, rallyPlot);
+                }
+            }
+        }
+    }
+
+    const auto* xp2Alliance = Definitions::GetEmergencyAlliance_XP2Definitions().Find(
+        alliance->GetEmergencyTypeHash());
+    if (!xp2Alliance) return;
+    for (const auto* const & source : xp2Alliance->GetScoreSources()) {
+        if (!source->IsFromGold()) continue;
+        SetPartnerActionPreference(target, INDEX_DIPLOACTION_PROPOSE_TRADE,
+                                   DiplomaticPreference::FAVORED);
+        ChangePartnerActionWorth(target, INDEX_DIPLOACTION_PROPOSE_TRADE,
+            FixedPoint{Context::Globals::GetParameters()->AI_TRADE_VALUE_FOR_AID()});
+    }
+}
+
+// Linux XP2 RVA 0x205e370
+Diplomatic::~Diplomatic() = default;
+
+// Linux XP2 RVA 0x2063f10
+GameCore::FixedPoint Diplomatic::EvaluateDeal(const GameCore::Diplomacy::Deal::Instance & deal, eastl::vector<int> * invalidDealItems) const {
+    const auto owner = m_pPlayer->GetID();
+    const auto opponent = deal.GetOtherPlayer(owner);
+    bool emergency = false;
+    if (m_pPlayer->GetDiplomacy().IsAtWarWith(opponent)) {
+        const auto score = m_pPlayer->GetTargets().GetKnowledgeBase().GetWarKnowledge(opponent).CurrentWarScore();
+        const auto& handler = m_diploActionEvaluator.get()[static_cast<int>(opponent)];
+        if (handler.IsInitialized()) {
+            const auto worth = handler.Desirability(INDEX_DIPLOACTION_MAKE_PEACE,
+                                                    nullptr, nullptr, DealDirection{0});
+            emergency = score < 0 && worth > 0 && score.Abs() > worth / FixedPoint{2};
+        }
+    }
+    FixedPoint total;
+    bool invalid = false;
+    const auto& items = deal.GetItems();
+    for (auto it = items.begin(); it != items.end(); ++it) {
+        if (!*it) continue;
+        const auto value = EvaluateDealItem(**it, emergency);
+        total += value;
+        if (invalidDealItems && value == ValueManager::INVALID_PV) {
+            invalidDealItems->push_back(int(it - items.begin()));
+            invalid = true;
+        }
+    }
+    return invalid ? ValueManager::INVALID_PV : total;
+}
+
+// Linux XP2 RVA 0x2060b70
+GameCore::AI::OffTurnProcessingStatus Diplomatic::DoOffTurn(GameCore::AI::ShouldContinueFunction shouldContinue) {
+    if (m_doneOffTurn.get()) return OffTurnProcessingStatus::NOT_PROCESSED;
+    if (!m_pPlayer->GetMilitaryAI().HasAnalyzedForces())
+        return OffTurnProcessingStatus::PROCESSED_CONTINUE;
+    if (!m_diploActionEvaluator.get().IsReady()) {
+        auto& scores = m_diplomaticScores.edit();
+        const auto& base = m_baseDiploScores.get();
+        const auto& diplomacy = m_pPlayer->GetDiplomacy();
+        const auto& board = diplomacy.GetBlackboard();
+        std::copy(base.begin(), base.end(), scores.begin());
+        for (const auto playerId : Context::Globals::GetPlayerManager().GetAliveIDs()) {
+            const int id = static_cast<int>(playerId);
+            scores[id] += board.GetDiplomaticModifier(playerId, DiplomaticVisibilityTypes{-1});
+            for (int access = 0; access < 5; ++access)
+                m_visibleScores.edit()[access][id] = board.GetDiplomaticModifier(
+                    playerId, static_cast<DiplomaticVisibilityTypes>(access));
+        }
+        CalculateThreatAndTrust();
+        for (auto& state : m_diplomaticStates.edit()) state.UpdateScore(this);
+    }
+    const auto result = shouldContinue();
+    m_doneOffTurn.edit() = true;
+    return result;
+}
+
+// Linux XP2 RVA 0x2061510
+void Diplomatic::ReinitializeStates(const GameCore::Player::Instance * revivedPlayer) {
+    auto* owner = m_pPlayer;
+    const auto& diplomacy = owner->GetDiplomacy();
+    const auto& world = Game::DiplomaticRelations::Get();
+    const auto restore = [&](int id) {
+        const PlayerTypes opponent{id};
+        m_diploActionEvaluator.edit()[id].Initialize(GetPlayerId(), opponent);
+        auto& state = m_diplomaticStates.edit()[id];
+        state.Initialize(GetPlayerId(), opponent, false);
+        state.Activate(true);
+    };
+    if (owner != revivedPlayer) {
+        if (!owner->IsBarbarian() && diplomacy.HasMet(revivedPlayer->GetID()) &&
+            world.HasMet(owner->GetID(), revivedPlayer->GetID()))
+            restore(static_cast<int>(revivedPlayer->GetID()));
+        return;
+    }
+
+    // Declarations dispatch synchronously and may rebuild the manager's lists.
+    const auto alive = Context::Globals::GetPlayerManager().GetAliveMajorIDs();
+    for (const auto other : alive) {
+        const int id = static_cast<int>(other);
+        if (!diplomacy.HasMet(other) || !world.HasMet(owner->GetID(), other)) continue;
+        restore(id);
+        if (!diplomacy.HasPermanentAlliance(other) || !world.IsPermanentlyAllied(owner->GetID(), other)) continue;
+        const auto candidates = Context::Globals::GetPlayerManager().GetAliveMajorIDs();
+        for (const auto enemyId : candidates) {
+            if (!world.IsAtWar(other, enemyId)) continue;
+            owner->EditDiplomacy().IndividualDeclareWarOn(enemyId, world.GetWarType(other, enemyId), true, false);
+            if (m_pPlayer != owner) return;
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2060870
+void Diplomatic::AnalyzeDiplomaticPartners() {
+    m_bestPotentialFriend.edit() = PlayerTypes{-1};
+    const auto& diplomacy = m_pPlayer->GetDiplomacy();
+    const auto& world = Game::DiplomaticRelations::Get();
+    const auto& game = *Context::Globals::GetGame();
+    const int expiry = game.GetCurrentGameTurn() - 29;
+    int budget = 1;
+    int best = 0;
+    for (const auto* otherPlayer : Context::Globals::GetPlayerManager().GetAliveMajors()) {
+        const auto& other = *otherPlayer;
+        const auto id = other.GetID();
+        if (&other == m_pPlayer || !diplomacy.HasMet(id) || !world.HasMet(m_pPlayer->GetID(), id)) continue;
+        const auto visibility = diplomacy.GetVisibilityOn(id);
+        // External major slots may not have supplied an AI score table.
+        const auto& partner = other.GetDiplomaticAI();
+        const int score = !partner.m_visibleScores.get().empty()
+            ? partner.GetKnownDiplomaticScore(GetPlayerId(), visibility) : 0;
+        if (diplomacy.HasDeclaredFriendship(id) && world.HasDeclaredFriendship(m_pPlayer->GetID(), id)) {
+            if (score <= best || world.GetDeclaredFriendshipTurn(m_pPlayer->GetID(), id) > expiry) {
+                budget -= 2;
+                continue;
+            }
+            --budget;
+        } else if (diplomacy.IsAtWarWith(id) || other.GetDiplomacy().HasDenounced(m_pPlayer->GetID())) {
+            ++budget;
+            continue;
+        } else if (score <= best) continue;
+
+        best = score;
+        m_bestPotentialFriend.edit() = id;
+    }
+    if (budget <= 0) m_bestPotentialFriend.edit() = PlayerTypes{-1};
+}
+
+// Linux XP2 RVA 0x205fd60
+void Diplomatic::AdjustAllianceCosts() {
+    if (!Context::Globals::GetContext() || !Context::Globals::GetDefinitions()) return;
+    const auto& alliances = Definitions::GetAllianceDefinitions();
+    const auto visit = [&](auto&& action) {
+        for (const auto& alliance : alliances)
+            for (const auto* row : alliance->GetActionCollection())
+                if (row) action(static_cast<DiplomaticActions>(row->GetCollectionIndex()));
+    };
+    const auto& players = Context::Globals::GetPlayerManager();
+    for (auto& handler : m_diploActionEvaluator.edit()) {
+        if (!handler.IsInitialized()) continue;
+        const auto& other = players.GetPlayer(handler.GetOpponent());
+        const bool ai = other.IsAI();
+        const auto desirability = [&](DiplomaticActions action) {
+            return handler.Desirability(action, nullptr, nullptr, DealDirection{0});
+        };
+        const auto cost = [](const DiplomaticActionHandler& source, DiplomaticActions action) {
+            return source.Cost(action, nullptr, nullptr, DealDirection{1});
+        };
+        FixedPoint best{};
+        DiplomaticActions preferred{-1};
+        visit([&](DiplomaticActions action) {
+            const auto value = desirability(action);
+            if (value > best) {
+                best = value;
+                preferred = action;
+            }
+        });
+        if (preferred == DiplomaticActions{-1}) continue;
+        visit([&](DiplomaticActions action) {
+            const auto value = desirability(action);
+            const auto gap = best - value;
+            handler.ChangeDesirability(action, gap * FixedPoint{-1});
+            if (ai) {
+                const auto& reverse = other.GetDiplomaticAI().GetDiploActionEvaluators()[
+                    static_cast<int>(m_pPlayer->GetID())];
+                if (cost(reverse, action) > value)
+                    handler.ChangeDesirability(action, desirability(action) * FixedPoint{-1});
+            }
+            handler.ChangeCost(action, gap);
+            if (cost(handler, action) < FixedPoint{} && action != preferred)
+                handler.ChangeCost(action, cost(handler, action) * FixedPoint{-1} + FixedPoint{50});
+        });
+    }
+}
+
+// Linux XP2 RVA 0x205eab0
+void Diplomatic::Uninitialize() {
+    m_syncArchive.SetID(UINT32_MAX);
+    for (auto& handler : m_diploActionEvaluator.edit()) handler.Uninitialize();
+    m_diplomaticStates.edit().Uninitialize();
+    m_diploActionEvaluator.edit().Uninitialize();
+    m_influenceModifiers.clear();
+    m_managedContracts.edit().clear();
+    m_requestedItems.edit().clear();
+    m_excludedItems.edit().clear();
+    m_favorTradedThisTurn.edit() = 0;
+    if (!m_pPlayer) return;
+    m_metPlayerSignal.Unsubscribe();
+    m_turnActivatedSignal.Unsubscribe();
+    m_startTurnSignal.Unsubscribe();
+    m_offTurnSignal.Unsubscribe();
+    m_gaveInfluenceSignal.Unsubscribe();
+    m_receivedInfluenceSignal.Unsubscribe();
+    m_warStartedSignal.Unsubscribe();
+    m_warEndedSignal.Unsubscribe();
+    m_dealEnactedSignal.Unsubscribe();
+    m_dealRenegedSignal.Unsubscribe();
+    m_denouncementHandle.Unsubscribe();
+    m_denouncementEndedHandle.Unsubscribe();
+    m_declaredFriendHandle.Unsubscribe();
+    m_declaredFriendEndedHandle.Unsubscribe();
+    m_allianceHandle.Unsubscribe();
+    m_allianceEndedHandle.Unsubscribe();
+    m_receivedContractSignal.Unsubscribe();
+    m_playerRevivedSignal.Unsubscribe();
+    m_playerIntroducedSignal.Unsubscribe();
+    m_changedDiplomaticStateSignal.Unsubscribe();
+    m_emergencyAllianceSignal.Unsubscribe();
+    m_emergencyStartedSignal.Unsubscribe();
+    m_emergencyEndedSignal.Unsubscribe();
+    // Both jobs have cleared their slots before the final XP2 teardown loops.
+    m_pPlayer = nullptr;
+}
+
+// Linux XP2 RVA 0x2060e10
+void Diplomatic::CalculateThreatAndTrust() {
+    const auto& diplomacy = m_pPlayer->GetDiplomacy();
+    const auto& world = Game::DiplomaticRelations::Get();
+    const auto& game = *Context::Globals::GetGame();
+    const auto& victory = game.GetVictoryManager();
+    const auto& knowledge = m_pPlayer->GetTargets().GetKnowledgeBase();
+    const int ownStrength = m_pPlayer->GetStats().GetMilitaryStrength(DomainTypes{-1}, true);
+    m_numMajorsMet.edit() = 0;
+    auto& threats = m_playerThreats.edit();
+    auto& major = m_playerMajorThreats.edit();
+    std::fill(threats.begin(), threats.end(), FixedPoint{});
+    std::fill(major.begin(), major.end(), false);
+    for (const auto playerId : Context::Globals::GetPlayerManager().GetAliveMajorIDs()) {
+        const int id = static_cast<int>(playerId);
+        if (id != static_cast<int>(m_pPlayer->GetID()) &&
+            (!diplomacy.HasMet(playerId) || !world.HasMet(m_pPlayer->GetID(), playerId))) continue;
+        ++m_numMajorsMet.edit();
+        const auto& other = Context::Globals::GetPlayer(playerId);
+        auto& threat = threats[id];
+        const auto progress = knowledge.GetPlayerKnowledge(playerId).VictoryProgress();
+        const FixedPoint threshold{0.4f};
+        if (threshold < progress) {
+            auto excess = progress - threshold;
+            excess *= FixedPoint{100};
+            threat += excess;
+        }
+        if (diplomacy.GetAllianceLevelWithPlayer(playerId) <= 2 &&
+            world.GetAllianceType(m_pPlayer->GetID(), playerId) == AllianceTypes{-1} &&
+            victory.GetWinningTeam() == TeamTypes{-1}) {
+            for (const auto& victory : Definitions::GetVictoryDefinitions()) {
+                const auto type = static_cast<VictoryTypes>(victory->GetCollectionIndex());
+                if (!game.GetVictoryManager().IsVictoryEnabled(type)) continue;
+                const int critical = victory->GetCriticalPercentage();
+                int current, total;
+                (void)game.GetVictoryManager().GetVictoryProgress(other.GetTeam(), type, current, total);
+                if (critical < 100 && int(unsigned(critical) * total) <= int(100u * current)) major[id] = true;
+            }
+        }
+        const auto addStrength = [&](int strength, float weight) {
+            const int difference = int(unsigned(strength) - unsigned(ownStrength));
+            if (difference > 100) threat += FixedPoint{float(difference) * weight};
+        };
+        addStrength(other.GetStats().GetMilitaryStrength(DomainTypes{-1}, true), 0.05f);
+        addStrength(m_pPlayer->GetMilitaryAI().GetRegionalStrengthOf(PlayerTypes{id}), 0.2f);
+    }
+}
+
+// Linux XP2 RVA 0x20617f0
+std::vector<std::pair<FixedPointT<8>, Localization::String>> Diplomatic::GetDiplomaticModifiers(GameCore::PlayerTypes player) const {
+    std::vector<std::pair<FixedPoint, Localization::String>> result;
+    if (m_pPlayer->IsBarbarian()) return result;
+    auto* active = Context::Globals::GetGame();
+    auto* effects = active ? active->GetGameEffects() : nullptr;
+    if (!effects || !m_modTagQuery) return result;
+    auto modifiers = effects->GetModifierSystem().GetModifiersOwnedBy(GameEffects::MakeObject(m_pPlayer));
+    // Linux XP2 RVA 0x2069880
+    const auto remove = std::remove_if(modifiers.begin(), modifiers.end(), [this](const auto& modifier) {
+        m_modTagQuery->Bind(1, int(modifier->GetDefinition()->GetTypeId()));
+        bool remove = true;
+        while (m_modTagQuery->Step()) remove = false;
+        m_modTagQuery->Reset();
+        return remove;
+    });
+    modifiers.erase(remove, modifiers.end());
+    auto subject = GameEffects::MakeObject(&Context::Globals::GetPlayer(player));
+    auto& metadata = effects->GetMetaDataProvider();
+    auto& text = effects->GetTextProvider();
+    result.reserve(modifiers.size());
+    for (auto& modifier : modifiers) {
+        FixedPoint value{};
+        GameEffects::ModifierReference reference = modifier;
+        if (!metadata.GetValue(reference, "DiplomaticValue", subject, value) || value.IsZero()) continue;
+        const auto key = text.GetTextKeyByContext(modifier->GetDefinition()->GetId(), "Sample");
+        result.emplace_back(value, key.empty() ? Localization::Lookup("LOC_TOOLTIP_DIPLOMACY_UNKNOWN_REASON")
+                                               : text.GetText(reference, key, subject));
+    }
+    return result;
+}
+
+// Linux XP2 RVA 0x2064fb0
+GameCore::AI::TradeItemDesirability Diplomatic::EvaluateDealItemDesirability(const GameCore::Diplomacy::Deal::Item::Instance & item) const {
+    namespace Item = Diplomacy::Deal::Item;
+    const auto owner = m_pPlayer->GetID();
+    GetTradeDiscountValue(PlayerTypes{item.GetOtherPlayer(owner)});
+    const auto discount = m_pPlayer->GetGrandStrategicAI().GetPlayerDiscount();
+    const auto pseudo = [](const char* name) {
+        return Definitions::GetPseudoYieldDefinitions().At(
+            Definitions::GetPseudoYieldDefinitions().FindIndex(name))->GetDefaultValue();
+    };
+    const auto yield = [](const char* name) {
+        const auto& rows = Definitions::GetYieldDefinitions();
+        return FixedPoint{rows.At(rows.FindIndex(name))->GetDefaultValue()};
+    };
+    FixedPoint base{1};
+    switch (item.GetType()) {
+    case static_cast<uint>(Item::Types::GOLD):
+        base = ValueManager::DiscountTimedIncomeStream(yield("YIELD_GOLD") * FixedPoint{item.GetAmount()},
+                                                      discount, 0, item.GetDuration());
+        break;
+    case static_cast<uint>(Item::Types::FAVOR): base = FixedPoint{pseudo("PSEUDOYIELD_DIPLOMATIC_FAVOR")}; break;
+    case static_cast<uint>(Item::Types::RESOURCES):
+        base = ValueManager::DiscountTimedIncomeStream(5, discount, 0, item.GetDuration());
+        break;
+    case static_cast<uint>(Item::Types::CITIES): base = 1000; break;
+    case static_cast<uint>(Item::Types::AGREEMENTS): base = 100; break;
+    case static_cast<uint>(Item::Types::CAPTIVE): base = FixedPoint{pseudo("PSEUDOYIELD_UNIT_SPY") * 7.5f} + 100; break;
+    case static_cast<uint>(Item::Types::GREATWORK): {
+        const auto culture = yield("YIELD_CULTURE");
+        const FixedPoint tourism{pseudo("PSEUDOYIELD_TOURISM")};
+        const auto* row = Definitions::GetGreatWorkDefinitions().At(static_cast<int>(item.GetValueType()));
+        base = tourism * FixedPoint{row->GetTourism()};
+        for (auto* change : row->GetYieldChanges()) base += culture * FixedPoint{change->GetYieldChange()};
+        base = ValueManager::DiscountTimedIncomeStream(
+            base, discount, 0, Context::Globals::GetGame()->GetGlobalAi().GetHorizon(ValueHorizon{1}));
+        break;
+    }
+    }
+    if (item.GetFromPlayer() == owner) base *= FixedPoint{-1};
+    if (base.Abs() < 1) base = 1;
+    // XP2 passes scratch slots here. Seed them from the agreement so an
+    // alliance can resolve its specific action without writing back to the item.
+    int extra = static_cast<int>(item.GetValueType());
+    unsigned second = ~0u;
+    if (const auto* parameter = item.GetParameters().FindVariant(0xc9f3bfe3u))
+        second = static_cast<unsigned>(*parameter);
+    const auto value = EvaluateDealItemConst(item, extra, second, false);
+    if (value == ValueManager::INVALID_PV || value == -ValueManager::INVALID_PV)
+        return TradeItemDesirability::FORBIDDEN;
+    if (value < 0) return TradeItemDesirability::POOR;
+    const auto ratio = value / base;
+    if (ratio >= FixedPoint{1.3f}) return TradeItemDesirability::DESIRED;
+    return ratio < FixedPoint{0.7f} ? TradeItemDesirability::DISFAVORED
+                                    : TradeItemDesirability::NEUTRAL;
+}
+
+// Linux XP2 RVA 0x2065630
+GameCore::Diplomacy::Deal::ItemArray Diplomatic::GetGoldToBalance(GameCore::PlayerTypes owner, GameCore::PlayerTypes opponent, GameCore::Diplomacy::Deal::Instance & currentDeal, GameCore::FixedPoint goldNeeded, bool requireItem, bool isEmergency) const {
+    namespace Deal = Diplomacy::Deal;
+    auto discount = m_pPlayer->GetGrandStrategicAI().GetPlayerDiscount();
+    bool mine = false, theirs = false, timed = false;
+    for (const auto& item : currentDeal.GetItems()) {
+        if (item->GetType() == static_cast<uint>(Deal::Item::Types::GOLD)) {
+            goldNeeded += EvaluateDealItem(*item, isEmergency);
+            continue;
+        }
+        if (item->GetFromPlayer() == owner) mine = true;
+        else if (item->GetFromPlayer() == opponent) theirs = true;
+        timed |= item->GetDuration() > 0;
+    }
+    Deal::ItemArray possible;
+    const auto generate = [&](PlayerTypes from, PlayerTypes to) {
+        Diplomacy::Deal::Manager::GetPossibleDealItems(
+            &currentDeal, from, to, Deal::Item::Types::GOLD, possible);
+    };
+    if (theirs && !mine) {
+        generate(owner, opponent);
+        goldNeeded = std::min(goldNeeded, FixedPoint{1}).Abs();
+    } else if (mine && !theirs) {
+        generate(opponent, owner);
+        goldNeeded = std::max(goldNeeded, FixedPoint{1});
+    } else if (goldNeeded < 0) {
+        generate(owner, opponent);
+        goldNeeded *= FixedPoint{-1};
+    } else if (goldNeeded > 0) {
+        generate(opponent, owner);
+        discount = GetTradeDiscountValue(opponent);
+    }
+    goldNeeded = std::max(goldNeeded, FixedPoint{1});
+    const auto& treasury = Context::Globals::GetPlayer(owner).GetTreasury();
+    const int income = std::max(0, treasury.GetLastIncomeExcludingTrade().AsInt());
+    FixedPoint available;
+    for (const auto& item : possible) {
+        if (!isEmergency && item->GetDuration() >= 2 && item->GetAmount() > income) item->SetAmount(income);
+        available += EvaluateDealItem(*item, false);
+    }
+    if (available.Abs() < goldNeeded && !isEmergency) return {};
+
+    // Price the stream first, then fit the remaining value with lump gold.
+    bool adjusted = false;
+    for (bool stream : {true, false}) {
+        FixedPoint otherValue;
+        for (const auto& item : possible) {
+            if (stream == (item->GetDuration() == 0)) {
+                otherValue = EvaluateDealItem(*item, false).Abs();
+                continue;
+            }
+            if ((goldNeeded <= 5 && item->GetDuration() > 0) || (goldNeeded <= 0 && !requireItem)) {
+                item->SetAmount(0);
+                continue;
+            }
+            auto value = EvaluateDealItem(*item, false).Abs();
+            if (value > goldNeeded) {
+                const auto gold = YieldTypes{Definitions::GetYieldDefinitions().FindIndex("YIELD_GOLD")};
+                const auto unit = ValueManager::DiscountTimedIncomeStream(
+                    ValueManager::NormalizeYields(1, gold, m_pPlayer), discount, 0, item->GetDuration());
+                const auto amount = goldNeeded / (unit == 0 ? FixedPoint{1} : unit);
+                if ((unit > goldNeeded && (!timed || otherValue > goldNeeded) && item->GetDuration() > 0) ||
+                    (amount.Round() <= 0 && (adjusted || !requireItem))) {
+                    item->SetAmount(0);
+                    value = 0;
+                } else {
+                    if (amount < FixedPoint{item->GetAmount()}) item->SetAmount(std::max(1, amount.Round()));
+                    value = EvaluateDealItem(*item, false).Abs();
+                    adjusted = true;
+                }
+            }
+            goldNeeded -= value;
+        }
+    }
+    Deal::ItemArray result;
+    for (auto& item : possible) result.push_back(std::move(item));
+    return result;
+}
+
+// Linux XP2 RVA 0x205ef60
+void Diplomatic::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation) {
+    if (priority != m_priority.get() || !firstActivation) return;
+
+    m_diploActionEvaluator.edit().Execute(0);
+    auto& states = m_diplomaticStates.edit();
+    states.Execute(0);
+
+    using Progress = Control::Contract::ContractProgress;
+    auto& contracts = m_managedContracts.edit();
+    for (auto& contract : contracts) {
+        if (!contract.get() || !contract->Validate(*this) ||
+            (contract->GetProgress() != Progress::CP_IN_PROGRESS &&
+             contract->GetProgress() != Progress::CP_ACCEPTED)) {
+            contract.Release();
+        } else if (contract->Update(*this)) {
+            contract->Execute(*this);
+        }
+    }
+    auto* end = std::remove(contracts.begin(), contracts.end(), nullptr);
+    contracts.erase(end, contracts.end());
+
+    const int turn = Context::Globals::GetGame()->GetCurrentGameTurn();
+    const int cutoff = static_cast<int>(static_cast<unsigned>(turn) - 50u);
+    auto& requests = m_requestedItems.edit();
+    auto* expired = std::remove_if(requests.begin(), requests.end(), [cutoff](const TradeItem& item) {
+        return item.GameTurn <= cutoff;
+    });
+    requests.erase(expired, requests.end());
+    m_favorTradedThisTurn.edit() = 0;
+    AdjustAllianceCosts();
+
+    auto& minNotice = m_minForceToNotice.edit();
+    auto& minTroubling = m_minTroublingForce.edit();
+    minNotice = FixedPoint{};
+    minTroubling = FixedPoint{};
+    const auto& cities = m_pPlayer->GetCities();
+    for (auto it = cities.begin(); it != cities.end(); ++it) {
+        const auto& city = *it;
+        const auto defense = city.GetDistrict().GetDefenseStrength(false);
+        if (minNotice.IsZero() || defense < minNotice) minNotice = defense;
+        if (defense > minTroubling) minTroubling = defense;
+    }
+
+    const auto& diplomacy = m_pPlayer->GetDiplomacy();
+    for (auto& state : states) {
+        state.UpdateState(this);
+        if (!state.IsValid() && state.GetOpponent() != PlayerTypes{-1} &&
+            diplomacy.HasMet(state.GetOpponent()))
+            state.Activate(true);
+    }
+
+    if (m_pPlayer->IsHuman() || m_pPlayer->IsMajor()) return;
+    std::array<bool, 64> acted{};
+    for (;;) {
+        FixedPoint best{};
+        int bestPlayer = -1;
+        DiplomaticActions bestAction{-1};
+        bool bestFavored = false;
+        for (PlayerTypes other : Context::Globals::GetPlayerManager().GetAliveMajorIDs()) {
+            const int id = static_cast<int>(other);
+            if (id < 0 || id >= static_cast<int>(acted.size()) || acted[id] ||
+                id >= 64) continue;
+            const auto& state = states[id];
+            if (!state.IsValid() || state.HasChangedState()) continue;
+            const auto& handler = m_diploActionEvaluator.get()[id];
+            if (!handler.IsInitialized()) continue;
+            for (const auto action : state.GetAllowedActions()) {
+                const auto preference = GetActionDesirability(action);
+                const auto partnerPreference = GetPartnerActionPreference(other, action);
+                if (preference == DiplomaticPreference::DISFAVORED ||
+                    partnerPreference == DiplomaticPreference::DISFAVORED ||
+                    !diplomacy.IsDiplomaticActionValid(action, other, false, false, false, nullptr, true))
+                    continue;
+                const auto value = handler.Desirability(action, nullptr, nullptr, DealDirection{0});
+                if (value <= best) continue;
+                if (!handler.IsReady(action, true)) {
+                    m_diploActionEvaluator.edit()[id].PrepareForAction(action);
+                    continue;
+                }
+                best = value;
+                bestPlayer = id;
+                bestAction = action;
+                bestFavored = preference == DiplomaticPreference::FAVORED ||
+                               partnerPreference == DiplomaticPreference::FAVORED;
+            }
+        }
+        if (bestPlayer < 0) break;
+        acted[bestPlayer] = true;
+        m_diploActionEvaluator.edit()[bestPlayer].TakeAction(bestAction);
+        if (bestFavored) m_diploActionEvaluator.edit()[bestPlayer].PrepareForAction(bestAction);
+    }
+}
+
+// Linux XP2 RVA 0x205d5a0
+Diplomatic::Diplomatic()
+    : m_syncArchive(*this, "AI::Diplomatic", AutoVariable::GetSyncManager()),
+      m_pPlayer(nullptr),
+      m_priority("m_priority", m_syncArchive, Control::ControlPriority{3}),
+      m_doneOffTurn("m_doneOffTurn", m_syncArchive),
+      m_diplomaticScores("m_diplomaticScores", m_syncArchive),
+      m_baseDiploScores("m_baseDiploScores", m_syncArchive),
+      m_visibleScores("m_visibleScores", m_syncArchive),
+      m_diploActionEvaluator("m_diploActionEvaluator", m_syncArchive),
+      m_diplomaticStates("m_diplomaticStates", m_syncArchive),
+      m_canAcceptPeace("m_canAcceptPeace", m_syncArchive, true, false),
+      m_actionPreference("m_actionPreference", m_syncArchive),
+      m_partnerActionPreference("m_partnerActionPreference", m_syncArchive),
+      m_partnerActionWorth("m_partnerActionWorth", m_syncArchive),
+      m_closedPartnerAction("m_closedPartnerAction", m_syncArchive),
+      m_numMajorsMet("m_numMajorsMet", m_syncArchive),
+      m_playerThreats("m_playerThreats", m_syncArchive),
+      m_playerMajorThreats("m_playerMajorThreats", m_syncArchive),
+      m_playerTrusts("m_playerTrusts", m_syncArchive),
+      m_requestedItems("m_requestedItems", m_syncArchive),
+      m_excludedItems("m_excludedItems", m_syncArchive),
+      m_favorTradedThisTurn("m_favorTradedThisTurn", m_syncArchive),
+      m_managedContracts("m_managedContracts", m_syncArchive),
+      m_bestPotentialFriend("m_bestPotentialFriend", m_syncArchive, PlayerTypes{-1}),
+      m_minForceToNotice("m_minForceToNotice", m_syncArchive),
+      m_minTroublingForce("m_minTroublingForce", m_syncArchive),
+      m_tradeWithHuman(false) {}
+
+// Linux XP2 RVA 0x2067fd0
+GameCore::Diplomacy::Deal::ProposalAction Diplomatic::ProcessDeal(
+    GameCore::Diplomacy::Deal::ProposalAction action,
+    const GameCore::Diplomacy::Deal::Instance& deal, bool isEvaluation) {
+    namespace Deal = GameCore::Diplomacy::Deal;
+    const auto owner = m_pPlayer->GetID();
+    const auto opponent = deal.GetOtherPlayer(owner);
+    if (action == Deal::ProposalAction::ACCEPTED) {
+        Deal::Manager::EnactWorkingDeal(opponent, owner, nullptr);
+        return Deal::ProposalAction::CLOSED;
+    }
+
+    eastl::vector<int, eastl::allocator> invalidItems;
+    const auto value = EvaluateDeal(deal, &invalidItems);
+    auto result = action;
+    if (action == Deal::ProposalAction::PROPOSED && value < FixedPoint{})
+        result = Deal::ProposalAction::REJECTED;
+    else if (action == Deal::ProposalAction::ADJUSTED && value < FixedPoint{-5})
+        result = Deal::ProposalAction::REJECTED;
+    else if (action == Deal::ProposalAction::INSPECT && value < FixedPoint{-0.5f})
+        result = Deal::ProposalAction::REJECTED;
+    else if (action == Deal::ProposalAction::REJECTED ||
+             action == Deal::ProposalAction::REJECTED_PERMANENT)
+        result = Deal::ProposalAction::CLOSED;
+
+    if (action == Deal::ProposalAction::REJECTED_PERMANENT) {
+        for (const auto& item : deal.GetItems()) {
+            if (item->GetFromPlayer() != owner && item->IsUnacceptable())
+                SetExcludedItem(item->GetFromPlayer(), item->GetType(), item->GetSubType());
+        }
+    }
+    if (isEvaluation) return result;
+
+    Deal::Manager::CopyIncomingToOutgoingWorkingDeal(owner, opponent);
+    if (result != Deal::ProposalAction::INSPECT)
+        Deal::Manager::SendWorkingDeal(result, owner, opponent, action, nullptr);
+    return result;
+}
+
+// Linux XP2 RVA 0x2065eb0
+bool Diplomatic::CanBuildDeal(
+    GameCore::Diplomacy::Deal::Instance& deal, GameCore::FixedPoint allowedDelta,
+    ::Types::Vector<TradeItem, ::Types::LinearAlloc::Default<1, 0>>& requestedItems,
+    GameCore::FixedPoint baseWorth, bool isEmergencyDeal,
+    GameCore::PlayerTypes noChange, bool goldChangeOnly) const {
+    namespace Deal = GameCore::Diplomacy::Deal;
+    const auto owner = m_pPlayer->GetID();
+    const auto opponent = deal.GetOtherPlayer(owner);
+    if (deal.GetPlayer1() != owner && deal.GetPlayer2() != owner) return false;
+
+    auto currentValue = EvaluateDeal(deal, nullptr) + baseWorth;
+    if (!goldChangeOnly && currentValue.Abs() <= allowedDelta) return true;
+
+    bool hasItemFromOwner = false;
+    bool hasItemFromOpponent = false;
+    for (const auto& item : deal.GetItems()) {
+        hasItemFromOwner |= item->GetFromPlayer() == owner;
+        hasItemFromOpponent |= item->GetFromPlayer() == opponent;
+    }
+    bool requireItem = goldChangeOnly;
+    if (noChange == opponent && !hasItemFromOwner) requireItem = true;
+    if (noChange == owner && !hasItemFromOpponent) requireItem = true;
+
+    const auto target = currentValue < FixedPoint{} ? -currentValue : currentValue;
+    auto items = GetGoldToBalance(owner, opponent, deal, target, requireItem, isEmergencyDeal);
+    if (items.empty() && requireItem) return false;
+    for (const auto& item : items) {
+        TradeItem request{};
+        request.OtherPlayer = item->GetFromPlayer() == owner ? opponent : owner;
+        request.ItemType = item->GetType();
+        request.ItemSubType = item->GetSubType();
+        request.ItemValue = static_cast<unsigned>(item->GetValueType());
+        request.GameTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+        requestedItems.push_back(request);
+    }
+    deal.AddItems(items);
+    currentValue = EvaluateDeal(deal, nullptr) + baseWorth;
+    return currentValue.Abs() <= allowedDelta || (isEmergencyDeal && currentValue <= allowedDelta);
 }
 
 } // namespace GameCore::AI
