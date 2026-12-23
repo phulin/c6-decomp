@@ -845,6 +845,7 @@ void Culture::AnnexPlot(PlotCoord kLocation) {
     if (pkOldCity == nullptr) return;
     --pkOldCity->EditCulture().m_iPlotsAcquired;
     pkOldCity->EditCitizens().ReallocateCitizens();
+    Reporting::Event::Send(Reporting::Event::Type(0xfb5f1edbu), kOldCityID, kLocation);
 }
 
 // Linux XP2 RVA 0x2881e20
