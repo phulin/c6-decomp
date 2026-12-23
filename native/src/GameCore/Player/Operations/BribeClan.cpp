@@ -75,15 +75,14 @@ bool BribeClan::CanStart(bool bIsExclusionTest, ResultsType * pkResults) const {
         if (iLastTurnBribed >= 0) {
             int iTurnsSinceLastBribe = Context::Globals::GetGame()->GetCurrentGameTurn()
                 - iLastTurnBribed;
-            int iTurnsRemaining = iInterval - iTurnsSinceLastBribe;
-            if (iTurnsRemaining > 0) {
+            if (iTurnsSinceLastBribe < iInterval) {
                 if (pkResults) {
                     Localization::String text("LOC_UNITCOMMAND_FAILURE_CLANS_ACTIVE_BRIBE");
-                    text << iTurnsRemaining;
+                    text << (iInterval - iTurnsSinceLastBribe);
                     Reporting::AddString(*pkResults, 0x87150719u, text);
                 }
+                return bIsExclusionTest;
             }
-            if (iInterval > iTurnsSinceLastBribe) return bIsExclusionTest;
         }
     }
 
@@ -93,17 +92,15 @@ bool BribeClan::CanStart(bool bIsExclusionTest, ResultsType * pkResults) const {
     if (iGoldCost == 0) return true;
 
     const auto & kPlayer = Context::Globals::GetPlayer(m_ePlayer);
-    const auto xGoldBalance = kPlayer.GetTreasury().GetGoldBalance();
-    const FixedPointT<8> xCost(iGoldCost);
-    const bool bInsufficientGold = xGoldBalance < xCost;
-    const bool bCanStart = !bInsufficientGold || bIsExclusionTest;
-    if (pkResults && bInsufficientGold) {
-        Localization::String text("LOC_OPERATION_FAILURE_NOT_ENOUGH_GOLD");
-        text << iGoldCost;
-        Reporting::AddString(*pkResults, 0x87150719u, text);
+    if (kPlayer.GetTreasury().GetGoldBalance() < FixedPointT<8>(iGoldCost)) {
+        if (pkResults) {
+            Localization::String text("LOC_OPERATION_FAILURE_NOT_ENOUGH_GOLD");
+            text << iGoldCost;
+            Reporting::AddString(*pkResults, 0x87150719u, text);
+        }
         return bIsExclusionTest;
     }
-    return bCanStart;
+    return true;
 }
 
 // Linux XP2 RVA 0x26a49e0

@@ -72,15 +72,14 @@ bool HireClan::CanStart(bool bIsExclusionTest, ResultsType * pkResults) const {
         if (iLastTurnHired >= 0) {
             int iTurnsSinceLastHire = Context::Globals::GetGame()->GetCurrentGameTurn()
                 - iLastTurnHired;
-            int iTurnsRemaining = iInterval - iTurnsSinceLastHire;
-            if (iTurnsRemaining > 0) {
+            if (iTurnsSinceLastHire < iInterval) {
                 if (pkResults) {
                     Localization::String text("LOC_UNITCOMMAND_FAILURE_CLANS_RECENTLY_HIRED");
-                    text << iTurnsRemaining;
+                    text << (iInterval - iTurnsSinceLastHire);
                     Reporting::AddString(*pkResults, 0x87150719u, text);
                 }
+                return bIsExclusionTest;
             }
-            if (iInterval > iTurnsSinceLastHire) return bIsExclusionTest;
         }
     }
 
@@ -94,17 +93,15 @@ bool HireClan::CanStart(bool bIsExclusionTest, ResultsType * pkResults) const {
     if (iGoldCost == 0) return true;
 
     const auto & kPlayer = Context::Globals::GetPlayer(m_ePlayer);
-    const auto xGoldBalance = kPlayer.GetTreasury().GetGoldBalance();
-    const FixedPointT<8> xCost(iGoldCost);
-    const bool bInsufficientGold = xGoldBalance < xCost;
-    const bool bCanStart = !bInsufficientGold || bIsExclusionTest;
-    if (pkResults && bInsufficientGold) {
-        Localization::String text("LOC_OPERATION_FAILURE_NOT_ENOUGH_GOLD");
-        text << iGoldCost;
-        Reporting::AddString(*pkResults, 0x87150719u, text);
+    if (kPlayer.GetTreasury().GetGoldBalance() < FixedPointT<8>(iGoldCost)) {
+        if (pkResults) {
+            Localization::String text("LOC_OPERATION_FAILURE_NOT_ENOUGH_GOLD");
+            text << iGoldCost;
+            Reporting::AddString(*pkResults, 0x87150719u, text);
+        }
         return bIsExclusionTest;
     }
-    return bCanStart;
+    return true;
 }
 
 // Linux XP2 RVA 0x26a5390
