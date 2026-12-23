@@ -6,7 +6,7 @@
 #include "GameCore/AI/Control/Manager.hpp"
 #include "GameCore/AI/Economic.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
-#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/Unit/Commands/Delete.hpp"
 #include "GameCore/Unit/Commands/Manager.hpp"

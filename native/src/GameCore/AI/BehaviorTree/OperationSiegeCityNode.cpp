@@ -24,7 +24,7 @@
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/DistrictID.hpp"
-#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/UnitID.hpp"
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/Unit/CombatModifiers.hpp"
