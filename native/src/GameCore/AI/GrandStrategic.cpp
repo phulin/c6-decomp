@@ -88,19 +88,9 @@ const GameCore::AI::UnitProduction & GrandStrategic::GetUnitProduction() const {
     return m_favoredProjects;
 }
 
-// Linux XP2 RVA 0x210f2a0
-::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0> > & GrandStrategic::GetPseudoyieldPriorityBoosts() {
-    return m_pseudoYieldPriorityBoost.edit();
-}
-
 // Linux XP2 RVA 0x2110130
 ::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0> > & GrandStrategic::GetYieldPriorityBoosts() {
     return m_yieldPriorityBoost;
-}
-
-// Linux XP2 RVA 0x2110eb0
-::Types::Vector<FixedPointT<8>, ::Types::LinearAlloc::Default<1, 0> > & GrandStrategic::GetYieldSensitivities() {
-    return m_yieldSensitivity.edit();
 }
 
 // Linux XP2 RVA 0x2112870
@@ -143,7 +133,7 @@ int GrandStrategic::GetBestSettleLocationInArea(GameCore::PlotCoord& location,
 // Linux XP2 RVA 0x2121570
 void GrandStrategic::Uninitialize() {
     m_syncArchive.SetID(UINT32_MAX);
-    GetCityPlanner().Uninitialize();
+    m_cityPlanner.edit().Uninitialize();
     if (m_pPlayer) {
         m_pPlayer->GetSignals().OnTurnActivate.Unsubscribe(m_turnActivatedSignal);
         m_pPlayer->GetSignals().OnStartNewTurn.Unsubscribe(m_startTurnSignal);
