@@ -166,10 +166,10 @@ ACTION_STATE DecodeTriggerNode::Update(
             } else {
                 FixedPoint bestValue(0);
                 for (const GameCore::City::Instance & city : owner.GetCities().GetList()) {
-                    const GameCore::AI::CityBuild & cityAi = city.GetCityBuildAI();
-                    FixedPoint cityValue = cityAi.PresentValueOf(trigger.Improvement, plot);
+                    FixedPoint cityValue = city.GetCityBuildAI().PresentValueOf(trigger.Improvement, plot);
                     const GameCore::Map::Plot::Instance * improvementPlot =
-                        cityAi.GetBestLocationFor(trigger.Improvement, GameCore::ResourceTypes(-1), false);
+                        city.GetCityBuildAI().GetBestLocationFor(
+                            trigger.Improvement, GameCore::ResourceTypes(-1), false);
                     if (improvementPlot) {
                         bestValue = bestValue > cityValue ? bestValue : cityValue;
                         if (bestValue == cityValue &&
@@ -190,44 +190,44 @@ ACTION_STATE DecodeTriggerNode::Update(
             addedAnything = true;
         } else if (trigger.BestImprovement) {
             GameCore::ImprovementTypes bestImprovement = static_cast<GameCore::ImprovementTypes>(-1);
-            FixedPoint bestValue(0);
             if (trigger.City) {
                 const GameCore::AI::CityBuild & cityAi = trigger.City->GetCityBuildAI();
                 bestImprovement = cityAi.GetBestImprovementToMake();
                 const GameCore::Map::Plot::Instance * bestPlot = cityAi.GetBestLocationFor(
                     bestImprovement, GameCore::ResourceTypes(-1), false);
-                FixedPoint cityValue = cityAi.PresentValueOf(bestImprovement, bestPlot);
                 if (bestImprovement != GameCore::ImprovementTypes(-1) && bestPlot) {
-                    if (cityValue > bestValue) {
-                        bestValue = cityValue;
-                        if (location) {
-                            *location = bestPlot->GetLocation();
-                            locationSet = true;
-                        }
+                    improvements->push_back(ImprovementPriority(
+                        bestImprovement, -1, BEHAVIOR_TREE_PRIORITY::BTP_NO_PRIORITY));
+                    if (location) {
+                        *location = bestPlot->GetLocation();
+                        locationSet = true;
                     }
+                    presentValue += cityAi.PresentValueOf(bestImprovement, bestPlot).AsInt();
+                    addedAnything = true;
                 }
             } else {
-                for (const GameCore::City::Instance & city : owner.GetCities().GetList()) {
+                FixedPoint bestValue(0);
+                for (const GameCore::City::Instance & city : owner.GetCities()) {
                     const GameCore::AI::CityBuild & cityAi = city.GetCityBuildAI();
                     GameCore::ImprovementTypes cityImprovement = cityAi.GetBestImprovementToMake();
                     const GameCore::Map::Plot::Instance * bestPlot = cityAi.GetBestLocationFor(
                         cityImprovement, GameCore::ResourceTypes(-1), false);
                     FixedPoint cityValue = cityAi.PresentValueOf(cityImprovement, bestPlot);
                     if (cityImprovement != GameCore::ImprovementTypes(-1) && bestPlot && cityValue > bestValue) {
-                        bestValue = cityAi.PresentValueOf(cityImprovement, bestPlot);
-                        bestImprovement = cityImprovement;
                         if (location) {
                             *location = bestPlot->GetLocation();
                             locationSet = true;
                         }
+                        bestValue = cityValue;
+                        bestImprovement = cityImprovement;
                     }
                 }
-            }
-            if (bestImprovement != GameCore::ImprovementTypes(-1)) {
-                improvements->push_back(ImprovementPriority(
-                    bestImprovement, -1, BEHAVIOR_TREE_PRIORITY::BTP_NO_PRIORITY));
-                presentValue += bestValue.AsInt();
-                addedAnything = true;
+                if (bestValue > FixedPoint(0)) {
+                    improvements->push_back(ImprovementPriority(
+                        bestImprovement, -1, BEHAVIOR_TREE_PRIORITY::BTP_NO_PRIORITY));
+                    presentValue += bestValue.AsInt();
+                    addedAnything = true;
+                }
             }
         }
     }
@@ -313,7 +313,7 @@ ACTION_STATE DecodeTriggerNode::Update(
     if (trigger.UnitList.size()) {
         GameCore::Unit::Commands::Request exitFormation;
         GameCore::Unit::Commands::ExitFormation::MakeRequests(&exitFormation);
-        for (GameCore::IDType unitId : trigger.UnitList) {
+        for (const GameCore::IDType & unitId : trigger.UnitList) {
             GameCore::Unit::Instance * unit = owner.GetUnits().Find(unitId);
             if (unit && !unit->IsDelayedDeath()) {
                 const GameCore::Formation::Instance * formation = unit->GetFormation();
