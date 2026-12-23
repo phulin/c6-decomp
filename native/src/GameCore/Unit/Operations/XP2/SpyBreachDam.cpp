@@ -128,33 +128,35 @@ bool SpyBreachDam::CanStart(const Unit::Instance *pkUnit, const Operation &,
     if (!pkPlot->GetLocation().IsValid()) return false;
     if (pkPlot->GetOwner() == pkUnit->GetOwner()) return false;
     if (!pkPlot->IsCity()) return false;
-    if (Context::Globals::GetPlayer(pkPlot->GetOwner()).GetDiplomacy().HasAllied(
-            pkUnit->GetOwner())) return false;
-
-    const auto *pkCity = City::CManager::GetCity(
-        pkPlot->GetCityAttributes().GetOwningCity());
-    using DestinationFixedArray = ::Types::Vector<unsigned int,
-        ::Types::LinearAlloc::DefaultInline<unsigned int, 128, 51, 0>>;
-    DestinationFixedArray kDestinations;
-    const auto &kOperations = Definitions::GetUnitOperationDefinitions();
-    const auto *rOperationDef = kOperations.Find(GetHash());
-    if (!rOperationDef) return false;
-
-    const auto pDistrict = rOperationDef->GetTargetDistrictReference();
-    const auto *pkDistrict = pkCity->GetDistricts().GetDistrict(
-        static_cast<DistrictTypes>(pDistrict->GetCollectionIndex()), true);
-    if (!pkDistrict) return false;
-
-    bool bCanStart = false;
-    if (HasDamToBreach(pkUnit, pkCity)) {
-        bCanStart = true;
-        if (pkResults) {
-            kDestinations.push_back(
-                static_cast<unsigned int>(pkDistrict->GetPlot()->GetIndex()));
-            pkResults->SetVariant(0x7341ab55u, kDestinations.begin(), kDestinations.size());
+    if (!Context::Globals::GetPlayer(pkPlot->GetOwner()).GetDiplomacy().HasAllied(
+            pkUnit->GetOwner())) {
+        const auto *pkCity = City::CManager::GetCity(
+            pkPlot->GetCityAttributes().GetOwningCity());
+        using DestinationFixedArray = ::Types::Vector<unsigned int,
+            ::Types::LinearAlloc::DefaultInline<unsigned int, 128, 51, 0>>;
+        DestinationFixedArray kDestinations;
+        const auto &kOperations = Definitions::GetUnitOperationDefinitions();
+        const auto *rOperationDef = kOperations.Find(GetHash());
+        if (rOperationDef) {
+            const auto pDistrict = rOperationDef->GetTargetDistrictReference();
+            const auto *pkDistrict = pkCity->GetDistricts().GetDistrict(
+                static_cast<DistrictTypes>(pDistrict->GetCollectionIndex()), true);
+            if (pkDistrict) {
+                bool bCanStart = false;
+                if (HasDamToBreach(pkUnit, pkCity)) {
+                    bCanStart = true;
+                    if (pkResults) {
+                        kDestinations.push_back(
+                            static_cast<unsigned int>(pkDistrict->GetPlot()->GetIndex()));
+                        pkResults->SetVariant(0x7341ab55u, kDestinations.begin(),
+                            kDestinations.size());
+                    }
+                }
+                return bCanStart;
+            }
         }
     }
-    return bCanStart;
+    return false;
 }
 
 // Linux XP2 RVA 0x2dc91b0
