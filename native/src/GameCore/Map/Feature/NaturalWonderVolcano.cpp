@@ -51,16 +51,12 @@ void NaturalWonderVolcano::SetErupting(const Eruption& kEruption) {
     const auto& map = Map::GetInstance();
     if (m_aPlotIndices.empty()) return;
 
-    const Reporting::Event::Type event(0xfc5eac6eu, 0x280f6a6fu);
-    const PlotCoord location = map.GetPlotXY(m_aPlotIndices.front());
-    const Reporting::Value locationValue(0x8c468e3cu, location);
-    const Reporting::Value activeValue(0x15808e44u, true);
-    const auto& visibility = Context::Globals::GetMap()->GetPlayerVisibility();
-    const auto& observerVisibility = visibility.GetVisibility(Context::Globals::GetLocalObserver());
-    const Reporting::Value revealedStateValue(
-        0xf36f4928u,
-        static_cast<int>(observerVisibility.GetRevealedState(m_aPlotIndices.front())));
-    Reporting::Event::Send(event, locationValue, activeValue, revealedStateValue);
+    Reporting::Event::Send(Reporting::Event::Type(0xfc5eac6eu, 0x280f6a6fu),
+        Reporting::Value(0x8c468e3cu, map.GetPlotXY(m_aPlotIndices.front())),
+        Reporting::Value(0x15808e44u, true),
+        Reporting::Value(0xf36f4928u, static_cast<int>(Context::Globals::GetMap()
+            ->GetPlayerVisibility().GetVisibility(Context::Globals::GetLocalObserver())
+            .GetRevealedState(m_aPlotIndices.front()))));
 }
 
 // Linux XP2 RVA 0x2dd2880
@@ -71,16 +67,12 @@ void NaturalWonderVolcano::DoTurn(int iCurrentTurn) {
     const auto& map = Map::GetInstance();
     if (m_aPlotIndices.empty()) return;
 
-    const Reporting::Event::Type event(0xfc5eac6eu, 0x280f6a6fu);
-    const PlotCoord location = map.GetPlotXY(m_aPlotIndices.front());
-    const Reporting::Value locationValue(0x8c468e3cu, location);
-    const Reporting::Value activeValue(0x15808e44u, false);
-    const auto& visibility = Context::Globals::GetMap()->GetPlayerVisibility();
-    const auto& observerVisibility = visibility.GetVisibility(Context::Globals::GetLocalObserver());
-    const Reporting::Value revealedStateValue(
-        0xf36f4928u,
-        static_cast<int>(observerVisibility.GetRevealedState(m_aPlotIndices.front())));
-    Reporting::Event::Send(event, locationValue, activeValue, revealedStateValue);
+    Reporting::Event::Send(Reporting::Event::Type(0xfc5eac6eu, 0x280f6a6fu),
+        Reporting::Value(0x8c468e3cu, map.GetPlotXY(m_aPlotIndices.front())),
+        Reporting::Value(0x15808e44u, false),
+        Reporting::Value(0xf36f4928u, static_cast<int>(Context::Globals::GetMap()
+            ->GetPlayerVisibility().GetVisibility(Context::Globals::GetLocalObserver())
+            .GetRevealedState(m_aPlotIndices.front()))));
 }
 
 } // namespace GameCore::Map::Feature
