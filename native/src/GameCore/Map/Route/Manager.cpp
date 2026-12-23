@@ -32,11 +32,6 @@ void GameCore::Map::Route::Manager::Reset() {
 
 namespace GameCore::Map {
 
-// Linux XP2 RVA 0x2bd0070
-Data::TypedVariantManager * Route::Manager::GetPropertyValueManager() {
-    return Map::GetInstance().GetPropertyValueManager();
-}
-
 // Linux XP2 RVA 0x2bcfea0
 void Route::Manager::RegisterComponent(
     const char * pszComponentID, GameCore::Map::CreateComponentFunc kFunc) {
@@ -59,6 +54,11 @@ void Route::Manager::Initialize(GameCore::Map::IInstance * pkParent) {
     m_pkParent = pkParent;
     GetPropertyValueManager()->RegisterKey("Route");
     m_kMapAreaPortals.Initialize(pkParent->GetGridWidth(), pkParent->GetGridHeight());
+}
+
+// Linux XP2 RVA 0x2bd0070
+Data::TypedVariantManager * Route::Manager::GetPropertyValueManager() {
+    return Map::GetInstance().GetPropertyValueManager();
 }
 
 // Linux XP2 RVA 0x2bd00f0
