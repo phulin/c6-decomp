@@ -73,6 +73,27 @@ bool UnitProduction::IsReady() const {
     return m_hasTargets && m_offenseUnits.size() != 0;
 }
 
+// Linux XP2 RVA 0x20dfff0
+UnitProduction::const_iterator UnitProduction::begin() const {
+    return m_offenseUnits.begin();
+}
+
+// Linux XP2 RVA 0x20e0000
+UnitProduction::const_iterator UnitProduction::end() const {
+    return m_offenseUnits.end();
+}
+
+// Linux XP2 RVA 0x21bedf0
+bool UnitProduction::OffenseSort(const GameCore::AI::UnitEfficiencyInfo & a,
+                                 const GameCore::AI::UnitEfficiencyInfo & b) {
+    if (a.CanBuild != b.CanBuild) return a.CanBuild;
+    if (a.EfficiencyAgainstAllEnemies != b.EfficiencyAgainstAllEnemies)
+        return a.EfficiencyAgainstAllEnemies > b.EfficiencyAgainstAllEnemies;
+    if (a.EfficiencyAgainstEveryone != b.EfficiencyAgainstEveryone)
+        return a.EfficiencyAgainstEveryone > b.EfficiencyAgainstEveryone;
+    return a.MainCombatStrength > b.MainCombatStrength;
+}
+
 // Linux XP2 RVA 0x21bdf00
 void UnitProduction::CalculateBestUnits() {
     EfficiencyInfoList unitList;
