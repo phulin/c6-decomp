@@ -4,7 +4,10 @@
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Treasury.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
+
+namespace GameCore { extern YieldTypes YIELD_GOLD; }
 
 namespace GameCore::AI {
 
@@ -18,6 +21,31 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustUnitPurchaseCostEffect::I
         5345, 0x33, 0) UnitPurchaseData;
     data->m_amount = amount;
     return data;
+}
+
+// Linux XP2 RVA 0x20cf910
+bool AdjustUnitPurchaseCostEffect::Analyze(
+    GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
+    if (!baseData) return false;
+    if (!analysis.Player) return true;
+
+    const auto* data = static_cast<const UnitPurchaseData*>(baseData);
+    FixedPoint expectedValue{0};
+    const FixedPoint halfTreasury =
+        analysis.Player->GetTreasury().GetGoldBalance() * FixedPoint{0.25f};
+    const FixedPoint halfIncome =
+        analysis.Player->GetTreasury().GetGoldYield() * FixedPoint{0.25f};
+
+    expectedValue += ValueManager::DiscountFixedAmount(
+        ValueManager::NormalizeYields(
+            halfTreasury * FixedPoint{data->m_amount}, YIELD_GOLD, analysis.Player),
+        FixedPoint{analysis.DiscountRate}, analysis.StartTurn);
+    expectedValue += ValueManager::DiscountTimedIncomeStream(
+        ValueManager::NormalizeYields(
+            halfIncome * FixedPoint{data->m_amount}, YIELD_GOLD, analysis.Player),
+        FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
+    analysis.ExpectedBonusValue += expectedValue.AsInt();
+    return true;
 }
 
 } // namespace GameCore::AI
