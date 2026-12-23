@@ -14,13 +14,14 @@
 #include "GameCore/FeatureTypes.hpp"
 #include "GameCore/FixedPoint.hpp"
 #include "GameCore/Game/Religion.hpp"
-#include "GameCore/Game/ReligionData.hpp"
+#include "GameCore/Game/ReligionData.inl"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/Religion.hpp"
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/ReligionTypes.hpp"
@@ -121,15 +122,11 @@ void FoundCity::Start(Unit::Instance * pkUnit, const Node &, StartData & kCaller
         }
     }
 
-    const Reporting::Event::Type kFoundCityEvent(0x981a9186u, 0x9308ffc2u);
-    {
-        const auto kComponentID = pkUnit->GetComponentID();
-        const Reporting::Value kUnitID(0xf0548bb7u, kComponentID);
-        const Reporting::Value kLocation(0x8c468e3cu, pkUnit->GetLocation());
-        const Reporting::Value kVisible(0x6e3a8f43u,
-            Context::Globals::GetLocalPlayerVisibility().IsVisible(pkUnit->GetLocation()));
-        Reporting::Event::Send(kFoundCityEvent, kUnitID, kLocation, kVisible);
-    }
+    Reporting::Event::Send(Reporting::Event::Type(0x981a9186u, 0x9308ffc2u),
+        Reporting::Value(0xf0548bb7u, pkUnit->GetComponentID()),
+        Reporting::Value(0x8c468e3cu, pkUnit->GetLocation()),
+        Reporting::Value(0x6e3a8f43u,
+            Context::Globals::GetLocalPlayerVisibility().IsVisible(pkUnit->GetLocation())));
     Reporting::Event::Send(Reporting::Event::Type(0xc1300ee7u), pkUnit->GetComponentID(), 0);
     player.EditUnits().DelayedDestroy(pkUnit);
     kCallerData.bAction = true;

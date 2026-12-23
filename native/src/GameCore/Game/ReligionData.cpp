@@ -1,6 +1,6 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Instance.hpp"
-#include "GameCore/Game/ReligionData.hpp"
+#include "GameCore/Game/ReligionData.inl"
 #include "GameCore/Types/Functions.hpp"
 
 namespace GameCore::Game {
@@ -33,11 +33,6 @@ int ReligionData::HasBelief(GameCore::BeliefTypes eBelief) const {
 // Linux XP2 RVA 0x2a15a90
 void ReligionData::SetCustomName(String::Basic szName) {
     m_szCustomName = szName;
-}
-
-// Linux XP2 RVA 0x2d9e7b0
-bool ReligionData::IsAutoSpreadsToNewCities() const {
-    return m_bAutoSpreadsToNewCities;
 }
 
 // Linux XP2 RVA 0x2422250

@@ -8,9 +8,10 @@
 #include "GameCore/Map/UnitContainer.hpp"
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/PlotCoord.hpp"
-#include "GameCore/SharedParameters/Instance.hpp"
+#include "GameCore/SharedParameters/Instance.inl"
 #include "GameCore/Unit/CManager.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/FormationAccess.inl"
 #include "GameCore/Unit/InstanceArray.hpp"
 #include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
@@ -58,29 +59,30 @@ void SwapUnits::Start(Unit::Instance * pkUnit, const Node & kNode, StartData & k
     kCallerData.bDelete = true;
     const PlotCoord kTargetLocation = kNode.pkParameters
         ? GetParameters(kNode.pkParameters.get())->AsLocation() : PlotCoord();
-    Unit::Instance * pkOtherUnit = GetSwapUnit(pkUnit, kTargetLocation);
-    if (!pkUnit || !pkOtherUnit) return;
+    Unit::Instance * pkSwapUnit = GetSwapUnit(pkUnit, kTargetLocation);
+    if (pkUnit && pkSwapUnit) {
+        Unit::InstanceArray aFormationUnits;
+        pkUnit->GetFormation()->GetUnits(&aFormationUnits);
+        for (Unit::Instance *& pkOtherUnit : aFormationUnits) {
+            if (pkOtherUnit != pkUnit) {
+                Unit::Operations::Manager::Edit().Clear(pkOtherUnit);
+                Unit::Operations::Manager::Edit().SetActivityType(pkOtherUnit, UnitActivityTypes::ACTIVITY_AWAKE);
+            }
+        }
 
-    Unit::InstanceArray aFormationUnits;
-    pkUnit->GetFormation()->GetUnits(&aFormationUnits);
-    for (Unit::Instance *& pkOtherUnit : aFormationUnits) {
-        if (pkOtherUnit == pkUnit) continue;
-        Unit::Operations::Manager::Edit().Clear(pkOtherUnit);
-        Unit::Operations::Manager::Edit().SetActivityType(pkOtherUnit, UnitActivityTypes::ACTIVITY_AWAKE);
+        const PlotCoord kStartLocation = pkUnit->GetLocation();
+        Formation::Movement::MoveTo(pkUnit->EditFormation(), kTargetLocation,
+            kNode.pkParameters->GetModifiers() | 4);
+
+        pkSwapUnit->GetFormation()->GetUnits(&aFormationUnits);
+        for (Unit::Instance *& pkOtherUnit : aFormationUnits) {
+            Unit::Operations::Manager::Edit().Clear(pkOtherUnit);
+            Unit::Operations::Manager::Edit().SetActivityType(pkOtherUnit, UnitActivityTypes::ACTIVITY_AWAKE);
+        }
+
+        Formation::Movement::MoveTo(pkSwapUnit->EditFormation(), kStartLocation,
+            kNode.pkParameters->GetModifiers());
     }
-
-    const PlotCoord kStartLocation = pkUnit->GetLocation();
-    Formation::Movement::MoveTo(pkUnit->EditFormation(), kTargetLocation,
-        kNode.pkParameters->GetModifiers() | 4);
-
-    pkOtherUnit->GetFormation()->GetUnits(&aFormationUnits);
-    for (Unit::Instance *& pkOtherUnit : aFormationUnits) {
-        Unit::Operations::Manager::Edit().Clear(pkOtherUnit);
-        Unit::Operations::Manager::Edit().SetActivityType(pkOtherUnit, UnitActivityTypes::ACTIVITY_AWAKE);
-    }
-
-    Formation::Movement::MoveTo(pkOtherUnit->EditFormation(), kStartLocation,
-        kNode.pkParameters->GetModifiers());
 }
 
 // Linux XP2 RVA 0x2db7a20
