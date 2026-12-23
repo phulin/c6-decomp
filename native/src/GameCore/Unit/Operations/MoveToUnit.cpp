@@ -64,23 +64,14 @@ int MoveToUnit::CalculateTimer(Unit::Instance * pkUnit, const Node & kNode, int 
 bool MoveToUnit::CanStart(const Unit::Instance * pkUnit, const Operation & kRequest,
                           const Map::Plot::Instance * pkPlot, bool bIsExclusionTest,
                           ResultsType * pkResults) const {
-    if (!kRequest.pkParameters) {
-        return false;
-    }
-    if (!GetParameters(kRequest.pkParameters.get())->AsUnitID().IsValid()) {
-        return false;
-    }
+    if (kRequest.pkParameters && GetParameters(kRequest.pkParameters.get())->AsUnitID().IsValid()) {
+        const auto * pTargetUnit = Unit::CManager::GetUnit(GetParameters(kRequest.pkParameters.get())->AsUnitID());
+        if (pTargetUnit->IsImmobile()) return false;
 
-    const auto * pkTarget = Unit::CManager::GetUnit(GetParameters(kRequest.pkParameters.get())->AsUnitID());
-    bool bCanStart = false;
-    if (!pkTarget->IsImmobile()) {
-        if (pkTarget != nullptr) {
-            if (pkTarget->GetLocation() != pkPlot->GetLocation()) {
-                bCanStart = true;
-            }
-        }
+        if (pTargetUnit != nullptr && pTargetUnit->GetLocation() != pkPlot->GetLocation())
+            return true;
     }
-    return bCanStart;
+    return false;
 }
 
 // Linux XP2 RVA 0x2da5030

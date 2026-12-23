@@ -63,21 +63,21 @@ bool PillageRoute::CanStart(const Unit::Instance * pkUnit, const Operation & kRe
     }
 
     if (pkPlot->GetCityAttributes().GetDistrictType() != DistrictTypes::NO_DISTRICT) return false;
-    const bool advancedPillaging = pkUnit->GetCombatModifiers().GetAdvancedPillaging();
-    const auto * parameters = Context::Globals::GetParameters();
-    const int movementCost = advancedPillaging ? parameters->PILLAGE_ADVANCED_MOVEMENT_COST() : parameters->PILLAGE_MOVEMENT_COST();
+    int movementCost;
+    if (pkUnit->GetCombatModifiers().GetAdvancedPillaging())
+        movementCost = Context::Globals::GetParameters()->PILLAGE_ADVANCED_MOVEMENT_COST();
+    else
+        movementCost = Context::Globals::GetParameters()->PILLAGE_MOVEMENT_COST();
+
     if (!pkUnit->CanMove()) return false;
-    if (pkPlot->GetRouteType() == RouteTypes::NO_ROUTE) return false;
+    const auto route = pkPlot->GetRouteType();
+    if (route == RouteTypes::NO_ROUTE) return false;
     if (pkPlot->IsRoutePillaged()) return false;
     if (bIsExclusionTest) return true;
 
-    const FixedPoint movesRemaining = pkUnit->GetMovesRemaining();
-    const FixedPoint maxMoves(pkUnit->GetMaxMoves());
-    if (movesRemaining < maxMoves) {
-        const FixedPoint currentMoves = pkUnit->GetMovesRemaining();
-        const FixedPoint pillageCost(movementCost);
-        return !(currentMoves < pillageCost);
-    }
+    if (pkUnit->GetMovesRemaining() < pkUnit->GetMaxMoves() &&
+        pkUnit->GetMovesRemaining() < movementCost)
+        return false;
     return true;
 }
 

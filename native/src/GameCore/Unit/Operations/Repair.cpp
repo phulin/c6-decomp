@@ -94,40 +94,52 @@ AutoVariableString Repair::ClassParameters::toString() const {
 // Linux XP2 RVA 0x2daa2b0
 bool Repair::CanStart(const Unit::Instance * pkUnit, const Operation &, const Map::Plot::Instance * pkPlot,
     bool, ResultsType *) const {
-    if (pkUnit->GetBuildCharges() <= 0 || !pkUnit->CanMove()) return false;
+    if (pkUnit->GetBuildCharges() <= 0) return false;
+    if (!pkUnit->CanMove()) return false;
 
     const auto improvementType = pkPlot->GetImprovementType();
-    if (improvementType == ImprovementTypes{-1} || !pkPlot->IsImprovementPillaged()) return false;
+    if (improvementType == ImprovementTypes::NO_IMPROVEMENT) return false;
+    if (!pkPlot->IsImprovementPillaged()) return false;
 
     const auto * improvement = Definitions::GetImprovementDefinitions().Find(
         static_cast<unsigned>(improvementType));
     if (improvement) {
+        bool correctUnit = false;
         const auto & validBuildUnits = improvement->GetValidBuildUnits();
-        const auto * mode = Definitions::GetImprovement_MODEDefinitions().Find(
+        const auto * const mode = Definitions::GetImprovement_MODEDefinitions().Find(
             static_cast<unsigned>(improvementType));
-        if (mode && (mode->IsIndustry() || mode->IsCorporation())) goto checkOwner;
-
-        auto unit = validBuildUnits.begin();
-        const auto end = validBuildUnits.end();
-        if (unit != end) {
-            ++unit;
-            do {
-                const auto * validBuildUnit = *(unit - 1);
-                if (!validBuildUnit->IsValidRepairOnly()) goto checkOwner;
-                if (validBuildUnit->GetUnitReference()->GetUnitTypeHash() ==
-                    pkUnit->GetDefinition()->GetTypeHash()) goto checkOwner;
-            } while (unit++ != end);
+        if (mode && (mode->IsIndustry() || mode->IsCorporation())) {
+            correctUnit = true;
+        } else {
+            for (const auto & validUnit : validBuildUnits) {
+                if (validUnit->IsValidRepairOnly()) {
+                    if (validUnit->GetUnitReference()->GetUnitTypeHash() ==
+                        pkUnit->GetDefinition()->GetTypeHash()) {
+                        correctUnit = true;
+                        break;
+                    }
+                } else {
+                    correctUnit = true;
+                    break;
+                }
+            }
         }
-        if (validBuildUnits.GetCount() != 0) return false;
+        if (!correctUnit && validBuildUnits.GetCount() != 0) return false;
     }
 
-checkOwner:
     const auto owner = pkPlot->GetOwner();
-    bool canStart = true;
-    if (owner != PlayerTypes{-1} && owner != pkUnit->GetOwner()) {
-        canStart = Context::Globals::GetPlayer(owner).GetInfluence().GetSuzerain() == pkUnit->GetOwner();
+    if (owner != PlayerTypes::NO_PLAYER) {
+        bool friendlyTerritory = false;
+        if (owner == pkUnit->GetOwner()) {
+            friendlyTerritory = true;
+        } else {
+            const auto & plotOwner = Context::Globals::GetPlayer(owner);
+            if (plotOwner.GetInfluence().GetSuzerain() == pkUnit->GetOwner())
+                friendlyTerritory = true;
+        }
+        if (!friendlyTerritory) return false;
     }
-    return canStart;
+    return true;
 }
 
 // Linux XP2 RVA 0x2daa430
