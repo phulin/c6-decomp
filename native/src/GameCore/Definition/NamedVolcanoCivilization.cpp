@@ -47,9 +47,6 @@ void NamedVolcanoCivilization::ResolveProperties(::Database::IDatabaseQuery1 *) 
 // Linux XP2 RVA 0x2dd9650
 const char * NamedVolcanoCivilization::GetCivilizationType() const { return m_CivilizationType.c_str(); }
 
-// Linux XP2 RVA 0x2dd9660
-const GameCore::Definition::NamedVolcano * NamedVolcanoCivilization::GetNamedVolcanoReference() const { return m_NamedVolcanoReference; }
-
 // Linux XP2 RVA 0x227e6a0
 // Linux XP2 RVA 0x227e6d0
 NamedVolcanoCivilization::~NamedVolcanoCivilization() = default;

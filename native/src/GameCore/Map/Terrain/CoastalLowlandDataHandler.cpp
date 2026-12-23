@@ -1,3 +1,7 @@
+#include "GameCore/Unit/IInstance.inl"
+#include "GameCore/Definition/Unit.inl"
+#include "Types/Vector.inl"
+#include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Player/ComponentIDAccess.inl"
 #include "GameCore/Map/Instance.hpp"
@@ -412,8 +416,8 @@ void CoastalLowlandDataHandler::SubmergeTile(int iPlotIndex) {
         GameCore::DistrictTypes eDistrict = pkPlot->GetCityAttributes().GetDistrictType();
         if (eDistrict != GameCore::DistrictTypes(-1)) {
             eDistrict = pkPlot->GetCityAttributes().GetDistrictType();
-            GameCore::Player::CityID kCityID = pkPlot->GetCityAttributes().GetOwningCity();
-            GameCore::City::Instance* pkCity = GameCore::City::CManager::EditCity(kCityID);
+            GameCore::City::Instance* pkCity = GameCore::City::CManager::EditCity(
+                pkPlot->GetCityAttributes().GetOwningCity());
             if (pkCity) {
                 GameCore::District::Instance* pkDistrict = pkCity->EditDistricts().EditDistrictAt(kPlotLocation);
                 if (pkDistrict) pkCity->EditDistricts().RemoveDistrict(pkDistrict);
@@ -447,10 +451,9 @@ void CoastalLowlandDataHandler::SubmergeTile(int iPlotIndex) {
                 }
             } else {
                 GameCore::PlotCoord kPreferredLocation;
-                const auto eResult = GameCore::Unit::Placement::IsValidLocation(
+                if (GameCore::Unit::Placement::IsValidLocation(
                     pkUnit->GetFormation(), pkUnit->GetLocation(), 0x10, &kPreferredLocation, 0x7fffffff,
-                    std::function<bool(const GameCore::Map::Plot::Instance*, const GameCore::Unit::Instance*, const GameCore::Definition::Unit*)>());
-                if (eResult == 2)
+                    std::function<bool(const GameCore::Map::Plot::Instance*, const GameCore::Unit::Instance*, const GameCore::Definition::Unit*)>()) == 2)
                     GameCore::Unit::Placement::Set(pkUnit->EditFormation(), kPreferredLocation, 1, 0);
             }
         }

@@ -25,11 +25,6 @@ uint32 GameCore::Definition::NamedVolcano::GetTypeHash() const {
     return m_NamedVolcanoTypeHash;
 }
 
-// Linux XP2 RVA 0x2907600
-uint32 GameCore::Definition::NamedVolcano::GetCollectionIndex() const {
-    return m_CollectionIndex;
-}
-
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2204520
@@ -68,11 +63,6 @@ const char * NamedVolcano::GetName() const { return m_Name.c_str(); }
 // Linux XP2 RVA 0x227e640
 // Linux XP2 RVA 0x227e680
 NamedVolcano::~NamedVolcano() = default;
-
-// Linux XP2 RVA 0x2dd96e0
-const CivilizationReferenceCollection & NamedVolcano::GetVolcanoCivilizations() const {
-    return m_VolcanoCivilizations;
-}
 
 // Linux XP2 RVA 0x229a5a0
 void NamedVolcano::SetVolcanoCivilizations(CivilizationReferenceCollection && volcanoCivilizations) {

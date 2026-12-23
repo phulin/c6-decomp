@@ -60,11 +60,6 @@ const ::Data::TypedVariantMap& IInstance::GetDynamicProperties() const {
     return m_kProperties.get();
 }
 
-// Linux XP2 RVA 0x20037c0
-Definition::UnitReference IInstance::GetDefinition() const {
-    return m_kDefinitionRef;
-}
-
 // Linux XP2 RVA 0x213cd10
 int IInstance::GetX() const {
     return m_kLocation.get().x;

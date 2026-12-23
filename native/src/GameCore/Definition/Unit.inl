@@ -60,4 +60,14 @@ inline bool Unit::IsFoundReligion() const {
     return m_FoundReligion;
 }
 
+// Linux XP2 RVA 0x20b4490
+inline bool Unit::IsSpy() const {
+    return m_Spy;
+}
+
+// Linux XP2 RVA 0x200ddf0
+inline bool Unit::IsMakeTradeRoute() const {
+    return m_MakeTradeRoute;
+}
+
 } // namespace GameCore::Definition

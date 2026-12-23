@@ -53,7 +53,7 @@
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Map/River/Flood.hpp"
-#include "GameCore/Map/River/Instance.hpp"
+#include "GameCore/Map/River/Instance.inl"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Utilities/WeightedVector.hpp"
@@ -674,25 +674,30 @@ GameCore::NamedRiverTypes Manager::ChooseRiverName(GameCore::CivilizationTypes e
 
 namespace GameCore::Map::River {
 
-// Linux XP2 RVA 0x2de7960
-GameCore::FeatureTypes Manager::GetValidFloodplain(int iPlotIndex) const {
-    const GameCore::Map::Instance & kMap = GameCore::Map::GetInstance();
-    const GameCore::Map::Terrain::Builder & kTerrainBuilder = kMap.GetTerrainBuilder();
-    const GameCore::Definition::FeatureCollection & kFeatureDefs =
-        GameCore::Definitions::GetFeatureDefinitions();
-    for (GameCore::Definition::Feature * const & kFeature : kFeatureDefs) {
-        const GameCore::FeatureTypes eFeature =
-            static_cast<GameCore::FeatureTypes>(kFeature->GetCollectionIndex());
-        const auto * pkFloodplainInfo =
-            GameCore::Definitions::GetFeature_FloodplainDefinitions().Find(
-                kFeature->GetFeatureTypeHash());
-        if (!pkFloodplainInfo) continue;
-        const GameCore::Map::Plot::Instance * pkPlot = kMap.GetPlot(iPlotIndex);
-        if (pkPlot && (pkPlot->GetFeatureType() == eFeature ||
-                       kTerrainBuilder.CanHaveFeature(pkPlot, eFeature)))
-            return eFeature;
+// Linux XP2 RVA 0x2de7540
+void Manager::GenerateFloodplains(bool bRiversStartInland, int iMinSize, int iMaxSize,
+                                  GameCore::Map::River::PlotIndexVector * pkOutput) {
+    GameCore::Map::Terrain::Builder & kTerrainBuilder =
+        GameCore::Context::Globals::EditMap()->GetTerrainBuilder();
+    if (pkOutput) pkOutput->clear();
+    auto & aRivers = EditRiverModel().m_aRivers;
+    for (auto * pkRiver : aRivers) {
+        eastl::vector<int> aFloodPlainHexes =
+            GenerateOneFloodplain(*pkRiver, bRiversStartInland, iMinSize, iMaxSize);
+        for (int iPlotIndex : aFloodPlainHexes) {
+            GameCore::Map::Plot::Instance * pkPlot = GameCore::Map::Edit().EditPlot(iPlotIndex);
+            GameCore::FeatureTypes eFloodplain = GetValidFloodplain(iPlotIndex);
+            if (pkPlot) kTerrainBuilder.SetFeatureType(
+                pkPlot, eFloodplain, static_cast<GameCore::DirectionTypes>(-1));
+            pkRiver->m_aFloodplainIndices.push_back(iPlotIndex);
+            if (iPlotIndex >= 0 &&
+                iPlotIndex < static_cast<int>(EditRiverModel().m_aRiverFloodPlains.get().Size())) {
+                EditRiverModel().m_aRiverFloodPlains.edit()[iPlotIndex].push_back(pkRiver->GetID());
+            }
+            if (pkOutput) pkOutput->push_back(iPlotIndex);
+        }
+        pkRiver->StoreRiverFloodingData();
     }
-    return GameCore::FeatureTypes{-1};
 }
 
 // Linux XP2 RVA 0x2de7750
@@ -734,6 +739,27 @@ GameCore::Map::River::PlotIndexVector Manager::GenerateOneFloodplain(
     return aReturnPlotIndices;
 }
 
+// Linux XP2 RVA 0x2de7960
+GameCore::FeatureTypes Manager::GetValidFloodplain(int iPlotIndex) const {
+    const GameCore::Map::Instance & kMap = GameCore::Map::GetInstance();
+    const GameCore::Map::Terrain::Builder & kTerrainBuilder = kMap.GetTerrainBuilder();
+    const GameCore::Definition::FeatureCollection & kFeatureDefs =
+        GameCore::Definitions::GetFeatureDefinitions();
+    for (GameCore::Definition::Feature * const & kFeature : kFeatureDefs) {
+        const GameCore::FeatureTypes eFeature =
+            static_cast<GameCore::FeatureTypes>(kFeature->GetCollectionIndex());
+        const auto * pkFloodplainInfo =
+            GameCore::Definitions::GetFeature_FloodplainDefinitions().Find(
+                kFeature->GetFeatureTypeHash());
+        if (!pkFloodplainInfo) continue;
+        const GameCore::Map::Plot::Instance * pkPlot = kMap.GetPlot(iPlotIndex);
+        if (pkPlot && (pkPlot->GetFeatureType() == eFeature ||
+                       kTerrainBuilder.CanHaveFeature(pkPlot, eFeature)))
+            return eFeature;
+    }
+    return GameCore::FeatureTypes{-1};
+}
+
 // Linux XP2 RVA 0x2de7b70
 bool Manager::FindFloodplain(const GameCore::Map::River::Instance & river,
                              GameCore::Map::River::PlotIndexVector & aReturnPlotIndices) {
@@ -773,32 +799,6 @@ void Manager::RestoreFloodplains() {
                     continue;
                 kRiverModel.m_aRiverFloodPlains.edit()[iPlotIndex].push_back(pkRiver->GetID());
             }
-        }
-        pkRiver->StoreRiverFloodingData();
-    }
-}
-
-// Linux XP2 RVA 0x2de7540
-void Manager::GenerateFloodplains(bool bRiversStartInland, int iMinSize, int iMaxSize,
-                                  GameCore::Map::River::PlotIndexVector * pkOutput) {
-    GameCore::Map::Terrain::Builder & kTerrainBuilder =
-        GameCore::Context::Globals::EditMap()->GetTerrainBuilder();
-    if (pkOutput) pkOutput->clear();
-    auto & aRivers = EditRiverModel().m_aRivers;
-    for (auto * pkRiver : aRivers) {
-        eastl::vector<int> aFloodPlainHexes =
-            GenerateOneFloodplain(*pkRiver, bRiversStartInland, iMinSize, iMaxSize);
-        for (int iPlotIndex : aFloodPlainHexes) {
-            GameCore::Map::Plot::Instance * pkPlot = GameCore::Map::Edit().EditPlot(iPlotIndex);
-            GameCore::FeatureTypes eFloodplain = GetValidFloodplain(iPlotIndex);
-            if (pkPlot) kTerrainBuilder.SetFeatureType(
-                pkPlot, eFloodplain, static_cast<GameCore::DirectionTypes>(-1));
-            pkRiver->m_aFloodplainIndices.push_back(iPlotIndex);
-            if (iPlotIndex >= 0 &&
-                iPlotIndex < EditRiverModel().m_aRiverFloodPlains.get().Size()) {
-                EditRiverModel().m_aRiverFloodPlains.edit()[iPlotIndex].push_back(pkRiver->GetID());
-            }
-            if (pkOutput) pkOutput->push_back(iPlotIndex);
         }
         pkRiver->StoreRiverFloodingData();
     }

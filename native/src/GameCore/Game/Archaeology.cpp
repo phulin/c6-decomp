@@ -11,7 +11,7 @@
 #include "GameCore/Game/ArchaeologySiteList.hpp"
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/Game/History/Manager.hpp"
-#include "GameCore/Game/History/Moment.hpp"
+#include "GameCore/Game/History/Moment.inl"
 #include "GameCore/Game/GreatWork.hpp"
 #include "Data/TypedVariant.hpp"
 #include "GameCore/Game/TempArchaeologicalRecord.hpp"
@@ -438,13 +438,13 @@ void Archaeology::RecordSite(GameCore::Game::TempVectorRecord & kRec,
     const GameCore::Game::History::MomentList & kMoments = kHistoryManager.GetMomentList();
     GameCore::Map::Instance * pkMap = Context::Globals::EditMap();
     GameCore::Map::Resource::Builder & kBuilder = pkMap->GetResourceBuilder();
-    const GameCore::Map::Plot::Instance * pkPlot = pkMap->GetPlot(kRec.m_iMapIndex);
-    GameCore::PlotCoord kLocation = pkPlot->GetLocation();
+    GameCore::PlotCoord kLocation = pkMap->GetPlot(kRec.m_iMapIndex)->GetLocation();
     GameCore::Game::ArtifactType eArtifactType = GameCore::Game::ArtifactType::NO_TYPE;
     GameCore::PlayerTypes eActingPlayerID = GameCore::PlayerTypes::NO_PLAYER;
     GameCore::PlayerTypes eTargetPlayerID = GameCore::PlayerTypes::NO_PLAYER;
     GameCore::EraTypes eActingPlayerEra = GameCore::EraTypes::NO_ERA;
     GameCore::EraTypes eTargetPlayerEra = GameCore::EraTypes::NO_ERA;
+    GameCore::ResourceTypes eResource = eAntiquitySite;
     if (kRec.m_iMomentIndex >= 0) {
         GameCore::Game::History::Moment kMoment(kMoments[kRec.m_iMomentIndex]);
         switch (kMoment.GetType()) {
@@ -464,14 +464,14 @@ void Archaeology::RecordSite(GameCore::Game::TempVectorRecord & kRec,
     } else {
         const bool bWater = pkMap->GetPlot(kRec.m_iMapIndex)->IsWater();
         eActingPlayerID = GetBestFakePlayer(kRec.m_iMapIndex, GameCore::PlayerTypes::NO_PLAYER);
-        eActingPlayerEra = eTargetPlayerEra = GetRandomEra(
+        eActingPlayerEra = GetRandomEra(
             Context::Globals::GetPlayer(eActingPlayerID).GetEras().GetEra());
+        eTargetPlayerEra = eActingPlayerEra;
         eTargetPlayerID = GetBestFakePlayer(kRec.m_iMapIndex, eActingPlayerID);
         ++m_aPlayerCounts[static_cast<uint32>(eActingPlayerID)];
         ++m_aPlayerCounts[static_cast<uint32>(eTargetPlayerID)];
-        eArtifactType = bWater
-            ? static_cast<GameCore::Game::ArtifactType>(4)
-            : static_cast<GameCore::Game::ArtifactType>(3);
+        eArtifactType = bWater ? static_cast<GameCore::Game::ArtifactType>(4)
+                               : static_cast<GameCore::Game::ArtifactType>(3);
     }
     if (static_cast<int>(eActingPlayerEra) > Context::Globals::GetParameters()->ARCHAEOLOGY_MAX_ERA())
         eActingPlayerEra = static_cast<GameCore::EraTypes>(
@@ -479,8 +479,8 @@ void Archaeology::RecordSite(GameCore::Game::TempVectorRecord & kRec,
     if (static_cast<int>(eTargetPlayerEra) > Context::Globals::GetParameters()->ARCHAEOLOGY_MAX_ERA())
         eTargetPlayerEra = static_cast<GameCore::EraTypes>(
             Context::Globals::GetParameters()->ARCHAEOLOGY_MAX_ERA());
-    GameCore::ResourceTypes eResource =
-        eArtifactType == static_cast<GameCore::Game::ArtifactType>(4) ? eShipwreck : eAntiquitySite;
+    if (eArtifactType == static_cast<GameCore::Game::ArtifactType>(4))
+        eResource = eShipwreck;
     if (eResource != GameCore::ResourceTypes::NO_RESOURCE) {
         WriteRecord(eArtifactType, kLocation, eActingPlayerID, eActingPlayerEra,
                     eTargetPlayerID, eTargetPlayerEra);
