@@ -193,11 +193,13 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
                                  ROOT / "native/src/GameCore/AI/BehaviorTree/NearestCityJob.cpp",
                                  ROOT / "native/src/GameCore/Barbarian/Manager.cpp",
                                  ROOT / "native/src/GameCore/Unit/Espionage.cpp",
+                                 ROOT / "native/src/GameCore/Unit/Operations/XP1/SpyCounterspy.cpp",
                                  ROOT / "native/src/GameCore/Unit/Operations/XP1/SpyDisruptRocketry.cpp",
                                  ROOT / "native/src/GameCore/Unit/Operations/XP1/SpyGreatWorkHeist.cpp",
                                  ROOT / "native/src/GameCore/Unit/Operations/XP1/SpyRecruitPartisans.cpp",
                                  ROOT / "native/src/GameCore/Unit/Operations/XP1/SpySabotageProduction.cpp",
                                  ROOT / "native/src/GameCore/Unit/Operations/XP1/SpySiphonFunds.cpp",
+                                 ROOT / "native/src/GameCore/Unit/Operations/XP1/SpyStealTechBoost.cpp",
                                  ROOT / "native/src/GameEffects/Effects/AddMountainPortal.cpp")
                 and "GameCore/PlotCoord.cpp" not in includes):
             context.extend(["-include", "GameCore/PlotCoord.cpp"])
@@ -342,6 +344,13 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
                 and processor not in includes
                 and re.search(r"\bArgumentProcessor[ (]", source.read_text())):
             context.extend(["-include", processor])
+        # The diplomacy base and agenda share _GameEffects_XP2_All.cpp.
+        # At 0x2362530 Clang sees the SetModifierValue body (0x235f5b0)
+        # when ordering the district count and score loads.
+        diplomacy = "GameEffects/Effects/DiplomacyModifiers.cpp"
+        if (source.resolve() == ROOT / "native/src/GameEffects/Effects/DiplomacyAgendaHammurabiDistricts.cpp"
+                and diplomacy not in includes):
+            context.extend(["-include", diplomacy])
         # _GameEffects_XP2_All.cpp includes the final accessors for both
         # requirement bases. XP2 omits cleanup for GetSubject both when
         # it follows GetContext (0x2386fd0) and when used alone during
