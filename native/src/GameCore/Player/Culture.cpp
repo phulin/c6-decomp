@@ -96,6 +96,8 @@ GameCore::Player::Instance & Culture::EditPlayer() {
 #include "FAutoVariableDestructor.inl"
 #include "AutoVariableString.hpp"
 #include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/UnitReference.hpp"
+#include "GameCore/Definition/ImprovementReference.hpp"
 #include "GameCore/Types/Functions.hpp"
 #include "GameCore/Game/Culture.hpp"
 #include "GameCore/Game/Signals.hpp"
@@ -2031,8 +2033,7 @@ bool Culture::HasGreatWork(GameCore::GreatWorkListIndex iIndex,
         GameCore::Player::CityID* pCityId, GameCore::BuildingTypes* pBuilding, int* pSlot) const {
     const auto& cities = GetPlayer().GetCities();
     auto city = cities.Begin();
-    const auto cityEnd = cities.End();
-    for (; city != cityEnd; ++city) {
+    for (; city != cities.End(); ++city) {
         if (!city->GetBuildings().IsInCity(iIndex)) continue;
         if (pCityId) *pCityId = city->GetComponentID();
         if (pBuilding) {
@@ -2059,7 +2060,10 @@ bool Culture::HasSlotsForGreatWorks(const GreatWorkList& itemsToAdd,
         const GreatWorkList& itemsToRemove, GameCore::GreatWorkListIndex additionalItem) const {
     GameCore::City::GreatWorkSlotArray greatWorkSlots;
     const auto& cities = GetPlayer().GetCities();
-    for (const auto& city : cities) {
+    auto cityIterator = cities.begin();
+    const auto cityEnd = cities.end();
+    if (cityIterator != cityEnd) do {
+        const auto& city = *cityIterator;
         for (const auto& building : city.GetBuildings().GetGreatWorkBuildings()) {
             for (const auto& slot : building.m_kSlots) {
                 if (slot.m_eGreatWorkIndex == GameCore::GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM
@@ -2069,7 +2073,8 @@ bool Culture::HasSlotsForGreatWorks(const GreatWorkList& itemsToAdd,
                 }
             }
         }
-    }
+        ++cityIterator;
+    } while (cityIterator != cityEnd);
 
     auto& gameCulture = GameCore::Game::Culture::Edit();
     const auto& greatWorkDefinitions = GameCore::Definitions::GetGreatWorkDefinitions();
@@ -2105,41 +2110,48 @@ bool Culture::HasSlotsForGreatWorks(const GreatWorkList& itemsToAdd,
 // Linux XP2 RVA 0x2a78520
 int Culture::GetCostToUnlockPolicies() const {
     if (CivicCompletedThisTurn() || GetNumPolicySlotsOpen() > 0) return 0;
-    int iCost = 100;
-    const auto eGameSpeed = GameCore::Context::Globals::GetConfiguration()->GetGameSpeedType();
-    const auto* gameSpeed = GameCore::Definitions::GetGameSpeedDefinitions().Find(
-        static_cast<unsigned int>(eGameSpeed));
-    if (gameSpeed) {
+    int iReturnValue = 100;
+    const GameCore::GameSpeedTypes gameSpeed =
+        GameCore::Context::Globals::GetConfiguration()->GetGameSpeedType();
+    const auto& definitions = GameCore::Definitions::GetGameSpeedDefinitions();
+    const GameCore::Definition::GameSpeed*const definition = definitions.Find(
+        static_cast<unsigned int>(gameSpeed));
+    if (definition) {
         const int iTechPercent = GetPlayer().GetTechs().GetPercentCompleteAllTechs();
         const int iCivicPercent = GetPlayer().GetCulture().GetPercentCompleteAllCivics();
-        const int iProgressPercent = iTechPercent > iCivicPercent ? iTechPercent : iCivicPercent;
-        const int iEscalation = GameCore::Context::Globals::GetParameters()->GAME_COST_ESCALATION();
-        iCost = GameCore::Rules::Economic::Get().ComputeCostEscalation(
+        int iPercentResearched;
+        if (iTechPercent > iCivicPercent)
+            iPercentResearched = GetPlayer().GetTechs().GetPercentCompleteAllTechs();
+        else
+            iPercentResearched = GetPlayer().GetCulture().GetPercentCompleteAllCivics();
+        const int iScalingFactor = GameCore::Context::Globals::GetParameters()->GAME_COST_ESCALATION();
+        const int iMaxCost = definition->GetCivicUnlockMaxCost();
+        iReturnValue = GameCore::Rules::Economic::Get().ComputeCostEscalation(
             GameCore::CostProgressionModels::COST_PROGRESSION_GAME_PROGRESS,
-            gameSpeed->GetCivicUnlockMaxCost(), iEscalation, iProgressPercent, m_pPlayer.get());
-        const int iMinimumCost = GameCore::Rules::Economic::Get().ComputeCostEscalation(
+            iMaxCost, iScalingFactor, iPercentResearched, m_pPlayer.get());
+        const int iMinCost = GameCore::Rules::Economic::Get().ComputeCostEscalation(
             GameCore::CostProgressionModels::COST_PROGRESSION_GAME_PROGRESS,
-            gameSpeed->GetCivicUnlockMinCost(),
+            definition->GetCivicUnlockMinCost(),
             GameCore::Context::Globals::GetParameters()->GAME_COST_ESCALATION(),
-            iProgressPercent, m_pPlayer.get());
-        const int iPerTurnDrop = GameCore::Rules::Economic::Get().ComputeCostEscalation(
+            iPercentResearched, m_pPlayer.get());
+        int iPerTurnDrop = GameCore::Rules::Economic::Get().ComputeCostEscalation(
             GameCore::CostProgressionModels::COST_PROGRESSION_GAME_PROGRESS,
-            gameSpeed->GetCivicUnlockPerTurnDrop(),
+            definition->GetCivicUnlockPerTurnDrop(),
             GameCore::Context::Globals::GetParameters()->GAME_COST_ESCALATION(),
-            iProgressPercent, m_pPlayer.get());
-        const int iTurnsSinceAdoption = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn()
+            iPercentResearched, m_pPlayer.get());
+        const int iTurnsSinceLastChange = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn()
             - 1 - m_iTurnAdopted.get();
-        iCost -= iTurnsSinceAdoption * iPerTurnDrop;
-        if (iMinimumCost > iCost) iCost = iMinimumCost;
+        iReturnValue -= iTurnsSinceLastChange * iPerTurnDrop;
+        if (iMinCost > iReturnValue) iReturnValue = iMinCost;
     }
-    const auto* parameters = GameCore::Context::Globals::GetParameters();
-    if (parameters->GOVERNMENT_UNLOCK_WITH_FAITH()) {
-        const int iGoldEquivalent = parameters->GOLD_EQUIVALENT_OTHER_YIELDS();
-        if (iGoldEquivalent > 0) iCost /= iGoldEquivalent;
+    if (GameCore::Context::Globals::GetParameters()->GOVERNMENT_UNLOCK_WITH_FAITH()) {
+        const int iGoldEquivalent =
+            GameCore::Context::Globals::GetParameters()->GOLD_EQUIVALENT_OTHER_YIELDS();
+        if (iGoldEquivalent > 0) iReturnValue /= iGoldEquivalent;
     }
-    const int iPurchaseDivisor = parameters->PURCHASE_DIVISOR();
-    iCost -= iCost % iPurchaseDivisor;
-    return iCost;
+    const int iPurchaseDivisor = GameCore::Context::Globals::GetParameters()->PURCHASE_DIVISOR();
+    iReturnValue -= iReturnValue % iPurchaseDivisor;
+    return iReturnValue;
 }
 
 // Linux XP2 RVA 0x2a76c10
@@ -2299,11 +2311,9 @@ void Culture::GrantRandomBoostsByEra(int iNumFreeBoosts, GameCore::EraTypes eSta
     const auto* endEra = eraDefinitions.Find(static_cast<unsigned int>(eEndEra));
     const auto& gameCivics = GameCore::Game::Culture::Get();
     if (startEra && endEra) {
-        const int firstChronology = startEra->GetChronologyIndex();
-        const int lastChronology = endEra->GetChronologyIndex();
         for (const auto* era : eraDefinitions) {
-            const int chronology = era->GetChronologyIndex();
-            if (chronology < firstChronology || chronology > lastChronology) continue;
+            if (era->GetChronologyIndex() < startEra->GetChronologyIndex()) continue;
+            if (era->GetChronologyIndex() > endEra->GetChronologyIndex()) continue;
             const auto& civicReferences = era->GetCivicCollectionReference();
             for (auto civic = civicReferences.begin(); civic != civicReferences.end(); ++civic) {
                 if (!*civic || !GameCore::Boost::Manager::HasBoost(*civic)) continue;
@@ -2337,11 +2347,10 @@ void Culture::GrantRandomBoostGoodyHut(int iNumFreeBoosts, GameCore::BoostSource
         const auto* civic = GameCore::Definitions::GetCivicDefinitions().Find(
             static_cast<unsigned int>(eCivic));
         if (!civic || HasCivic(eCivic) || HasBoostBeenTriggered(eCivic)) continue;
-        const auto* era = civic->GetEraReference();
-        if (earliestEra
-            && era->GetChronologyIndex() >= earliestEra->GetChronologyIndex()) continue;
+        if (earliestEra && civic->GetEraReference()->GetChronologyIndex()
+            >= earliestEra->GetChronologyIndex()) continue;
         if (!civic->GetBoostCollectionRef().GetCount()) continue;
-        earliestEra = era;
+        earliestEra = civic->GetEraReference();
     }
 
     if (earliestEra) {
@@ -2395,36 +2404,37 @@ void Culture::GrantRandomCivics(int iNumCivics) {
 
 // Linux XP2 RVA 0x2a77f50
 bool Culture::HasCivicsFor(GameCore::UnitTypes type) const {
-    const auto& civics = GameCore::Definitions::GetCivicDefinitions();
-    const auto* row = GameCore::Definitions::GetUnitDefinitions().At(
+    const GameCore::Definition::CivicCollection& kCivics = GameCore::Definitions::GetCivicDefinitions();
+    const GameCore::Definition::UnitReference& unitInfo = GameCore::Definitions::GetUnitDefinitions().At(
         static_cast<unsigned int>(type));
-    bool allowed = row != nullptr;
-    if (allowed && row->GetPrereqCivic()) {
-        const auto hash = GameCore::Utilities::MakeHash(row->GetPrereqCivic());
-        const auto found = std::find_if(civics.begin(), civics.end(),
-            [&hash](const GameCore::Definition::Civic* const& civic) {
-                return civic->GetTypeHash() == hash;
+    bool allowed = unitInfo != nullptr;
+    if (allowed && unitInfo->GetPrereqCivic()) {
+        const uint prereqHash = GameCore::Utilities::MakeHash(unitInfo->GetPrereqCivic());
+        const auto it = std::find_if(kCivics.begin(), kCivics.end(),
+            [&prereqHash](const GameCore::Definition::Civic* const& civic) {
+                return civic->GetTypeHash() == prereqHash;
             });
-        allowed = found == civics.end()
-            || HasCivic(static_cast<GameCore::CivicTypes>((*found)->GetCollectionIndex()));
+        allowed = it == kCivics.end()
+            || HasCivic(static_cast<GameCore::CivicTypes>((*it)->GetCollectionIndex()));
     }
     return allowed;
 }
 
 // Linux XP2 RVA 0x2a78150
 bool Culture::HasCivicsFor(GameCore::ImprovementTypes type) const {
-    const auto& civics = GameCore::Definitions::GetCivicDefinitions();
-    const auto* row = GameCore::Definitions::GetImprovementDefinitions().At(
+    const GameCore::Definition::CivicCollection& kCivics = GameCore::Definitions::GetCivicDefinitions();
+    const GameCore::Definition::ImprovementReference& improvementInfo =
+        GameCore::Definitions::GetImprovementDefinitions().At(
         static_cast<unsigned int>(type));
-    bool allowed = row != nullptr;
-    if (allowed && row->GetPrereqCivic()) {
-        const auto hash = GameCore::Utilities::MakeHash(row->GetPrereqCivic());
-        const auto found = std::find_if(civics.begin(), civics.end(),
-            [&hash](const GameCore::Definition::Civic* const& civic) {
-                return civic->GetTypeHash() == hash;
+    bool allowed = improvementInfo != nullptr;
+    if (allowed && improvementInfo->GetPrereqCivic()) {
+        const uint prereqHash = GameCore::Utilities::MakeHash(improvementInfo->GetPrereqCivic());
+        const auto it = std::find_if(kCivics.begin(), kCivics.end(),
+            [&prereqHash](const GameCore::Definition::Civic* const& civic) {
+                return civic->GetTypeHash() == prereqHash;
             });
-        allowed = found == civics.end()
-            || HasCivic(static_cast<GameCore::CivicTypes>((*found)->GetCollectionIndex()));
+        allowed = it == kCivics.end()
+            || HasCivic(static_cast<GameCore::CivicTypes>((*it)->GetCollectionIndex()));
     }
     return allowed;
 }
@@ -3401,8 +3411,7 @@ GameCore::FixedPoint Culture::ComputeTourismOn(GameCore::PlayerTypes ePlayer) co
 
     auto city = GetPlayer().GetCities().Begin();
     for (; city != GetPlayer().GetCities().End(); ++city) {
-        const auto* pCity = city.operator->();
-        int iReligiousTourism = pCity->GetCulture().GetReligiousTourism();
+        int iReligiousTourism = city->GetCulture().GetReligiousTourism();
         if (iReligiousTourism > 0) {
             const int iReduction = kPlayer.GetCulture().GetReligiousTourismReduction();
             if (iReduction > 0 && !IsAlwaysFullReligiousTourism()) {
@@ -3415,19 +3424,19 @@ GameCore::FixedPoint Culture::ComputeTourismOn(GameCore::PlayerTypes ePlayer) co
             }
         }
 
-        int iCityTourism = iReligiousTourism + pCity->GetCulture().GetNonreligiousTourism();
+        int iCityTourism = iReligiousTourism + city->GetCulture().GetNonreligiousTourism();
         if (iCityTourism <= 0) continue;
 
-        const auto eCityMinEra = pCity->GetCulture().GetMinEraEnhancedTourism();
+        const auto eCityMinEra = city->GetCulture().GetMinEraEnhancedTourism();
         if (eCityMinEra != GameCore::EraTypes(-1)) {
             const auto* pOtherEra = GameCore::Definitions::GetEraDefinitions().At(
                 static_cast<unsigned int>(kPlayer.GetEras().GetEra()));
-            const auto* pCityEra = GameCore::Definitions::GetEraDefinitions().At(
-                static_cast<unsigned int>(eCityMinEra));
+            const auto* pCityEra = GameCore::Definitions::GetEraDefinitions().At(static_cast<unsigned int>(
+                city->GetCulture().GetMinEraEnhancedTourism()));
             if (pOtherEra && pCityEra
                 && pOtherEra->GetChronologyIndex() >= pCityEra->GetChronologyIndex()) {
                 iCityTourism = iCityTourism
-                    * (100 + pCity->GetCulture().GetEnhancedTourismModifier()) / 100;
+                    * (100 + city->GetCulture().GetEnhancedTourismModifier()) / 100;
             }
         }
         xTourismThisTurn += GameCore::FixedPoint(iCityTourism);
@@ -3435,8 +3444,7 @@ GameCore::FixedPoint Culture::ComputeTourismOn(GameCore::PlayerTypes ePlayer) co
 
     if (xTourismThisTurn > GameCore::FixedPoint(0)) {
         int iModifiers = 0;
-        const auto eMyPlayer = GetPlayer().GetID();
-        if (GameCore::Trade::Manager::Get().HasAnyRoute(eMyPlayer, ePlayer)) {
+        if (GameCore::Trade::Manager::Get().HasAnyRoute(GetPlayer().GetID(), kPlayer.GetID())) {
             iModifiers += GameCore::Context::Globals::GetParameters()->
                 TOURISM_TRADE_ROUTE_BONUS();
             iModifiers += GetExtraTradeRouteTourismModifier();
@@ -3446,7 +3454,7 @@ GameCore::FixedPoint Culture::ComputeTourismOn(GameCore::PlayerTypes ePlayer) co
                 TOURISM_OPEN_BORDERS_BONUS();
         }
 
-        const auto eMyGovernment = GetCurrentGovernment();
+        const auto eMyGovernment = GetPlayer().GetCulture().GetCurrentGovernment();
         const auto eTheirGovernment = kPlayer.GetCulture().GetCurrentGovernment();
         if (eMyGovernment != GameCore::GovernmentTypes(-1)
             && eTheirGovernment != GameCore::GovernmentTypes(-1)
@@ -3461,17 +3469,18 @@ GameCore::FixedPoint Culture::ComputeTourismOn(GameCore::PlayerTypes ePlayer) co
         }
 
         const auto& kEconomicManager = GameCore::Game::Economic::Manager::Get();
-        if (kEconomicManager.IsAllowedToUse(eMyPlayer)) {
-            const int iMonopolyTourism = kEconomicManager.GetTourismFromMonopolies(eMyPlayer);
+        if (kEconomicManager.IsAllowedToUse(GetPlayer().GetID())) {
+            const int iMonopolyTourism = kEconomicManager.GetTourismFromMonopolies(GetPlayer().GetID());
             if (iMonopolyTourism > 0) iModifiers += iMonopolyTourism;
         }
 
         iModifiers -= kPlayer.GetCulture().GetOverallTourismReduction();
         if (iModifiers < -100) iModifiers = -100;
-        xTourismThisTurn *= GameCore::FixedPoint(100 + iModifiers);
-        xTourismThisTurn /= GameCore::FixedPoint(100);
+        xTourismThisTurn = xTourismThisTurn * GameCore::FixedPoint(100 + iModifiers)
+            / GameCore::FixedPoint(100);
     }
-    return xTourismThisTurn + m_axCachedAllianceTourismBonus.get();
+    xTourismThisTurn += m_axCachedAllianceTourismBonus.get();
+    return xTourismThisTurn;
 }
 
 // Linux XP2 RVA 0x2a79140
@@ -3517,7 +3526,7 @@ bool Culture::SetCulturalProgress(GameCore::CivicTypes eCivic, GameCore::FixedPo
             < GameCore::FixedPoint(GetCultureCost(eCivicIndex))
             ? xNewValue : GameCore::FixedPoint(GetCultureCost(eCivicIndex));
         xNewValue = xCapped;
-        const GameCore::FixedPoint xDelta = xNewValue
+        GameCore::FixedPoint xDelta = xNewValue
             - m_axCulturalProgress.edit()[static_cast<size_t>(eCivicIndex)];
         m_axCulturalProgress.edit()[static_cast<size_t>(eCivicIndex)] = xNewValue;
         if (xDelta > GameCore::FixedPoint(0)) {
@@ -3545,7 +3554,8 @@ bool Culture::SetCulturalProgress(GameCore::CivicTypes eCivic, GameCore::FixedPo
             {
                 Data::TypedVariantVectorMap kVarMap;
                 kVarMap.SetVariant(0xe4d94f18u, static_cast<int>(eCivicIndex));
-                const auto& kCivicDefinitions = GameCore::Definitions::GetCivicDefinitions();
+                const GameCore::Definition::CivicCollection& kCivicDefinitions =
+                    GameCore::Definitions::GetCivicDefinitions();
                 Localization::String szSummary;
                 Localization::String szMessage;
                 szMessage = static_cast<const Localization::String&>(
