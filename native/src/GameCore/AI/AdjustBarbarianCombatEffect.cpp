@@ -1,8 +1,17 @@
 #include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustBarbarianCombatEffect.hpp"
 #include "FixedPointT.inl"
+#include "GameCore/AI/CivKnowledge.hpp"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/Targets.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Map/Area/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Unit/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
 
 namespace GameCore::AI {
@@ -17,6 +26,32 @@ GameEffectAnalysis::AnalysisData* AdjustBarbarianCombatEffect::InitializeData(co
         6263, 0x33, 0) CombatAdjustmentData;
     data->m_multiplier = std::exp(Context::Globals::GetParameters()->COMBAT_POWER_SCALING() * float(amount));
     return data;
+}
+
+// Linux XP2 RVA 0x20d32a0
+bool AdjustBarbarianCombatEffect::Analyze(
+    GameModifierAnalysis& analysis, const GameEffectAnalysis::AnalysisData* baseData, AiMapChanges&) const {
+    const auto* data = static_cast<const CombatAdjustmentData*>(baseData);
+    if (!data) return false;
+    if (!analysis.Unit || !analysis.Player) return true;
+    if (!analysis.Unit->GetPlot() || !analysis.Unit->IsCombat()) return true;
+
+    const CivKnowledge& playerKnowledge = analysis.Player->GetTargets().GetKnowledgeBase();
+    const auto* unitArea = analysis.Unit->GetPlot()->GetArea();
+    const Player::Manager& playerManager = Player::Manager::GetInstance();
+    FixedPoint barbarianStrength{0};
+    for (const PlayerTypes& babarians : playerManager.GetAliveBarbarianIDs()) {
+        barbarianStrength += FixedPoint{
+            playerKnowledge.GetArmyStrength(babarians, unitArea, nullptr, 10)};
+    }
+    const FixedPoint myStrength{
+        playerKnowledge.GetArmyStrength(analysis.Player->GetID(), unitArea, nullptr, 10)};
+    if (myStrength < barbarianStrength) {
+        const FixedPoint value = ValueManager::DiscountTimedIncomeStream(
+            data->m_multiplier, FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
+        analysis.ExpectedBonusValue += value.AsInt();
+    }
+    return true;
 }
 
 } // namespace GameCore::AI
