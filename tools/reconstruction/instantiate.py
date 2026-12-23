@@ -124,8 +124,6 @@ def member_signatures(records):
         if owner not in MEMBER_TEMPLATES and (
                 owner.partition("<")[0] not in MEMBERS or not owner.endswith(">")):
             continue
-        if owner.startswith("GameCore::Lua::") and "::AI::" in owner:
-            continue
         if ai_event_pool(owner):
             continue
         allocator = owner.startswith("GameEffects::Memory::Allocator<")
@@ -140,7 +138,7 @@ def member_signatures(records):
             if m.get("artificial"):
                 # Only the observed IndexList special members are explicitly
                 # defaulted and available for individual instantiation.
-                if not owner.startswith("GameCore::IndexList<") or "::AI::" in owner:
+                if not owner.startswith("GameCore::IndexList<"):
                     continue
                 params = [p["type"] for p in m["params"]]
                 if not (m["name"] == "~IndexList" and not params or
@@ -434,7 +432,14 @@ def instances(tree, batch_size=32):
                 groups[row["owner"]].add(row["name"])
     for owner in MEMBER_TEMPLATES:
         groups[owner].update(methods.get(owner, ()))
-    for key, values in sorted(groups.items()):
+    # Keep NPC binding objects independent so their extra includes do not
+    # affect the code generated for the other Lua translation units.
+    batches = defaultdict(set)
+    for key, values in groups.items():
+        for value in values:
+            npc = key.startswith("GameCore::Lua::") and "::AI::" in value
+            batches[key, npc].add(value)
+    for (key, npc), values in sorted(batches.items()):
         names = sorted(values)
         for start in range(0, len(names), batch_size):
             headers = set()
@@ -473,4 +478,6 @@ def instances(tree, batch_size=32):
             stem = key.split("::")[-1]
             if key == "GameCore::GameSummary::AutoRegister":
                 stem = "GameSummaryAutoRegister"
+            if npc:
+                stem += "_AI"
             yield f"{stem}_{start // batch_size}", "\n".join(lines + [""] + definitions) + "\n"
