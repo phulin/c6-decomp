@@ -244,8 +244,11 @@ void Culture::Fill(const GameCore::Player::Culture * pkCulture, Culture::Values 
 // Linux XP2 RVA 0x27ca7f0
 bool Culture::IsPolicyObsolete(GameCore::HashID ePolicyHash) const {
     const auto policy = GameCore::Types::GetIndexT<GameCore::PolicyTypes>(ePolicyHash);
-    if (policy == static_cast<GameCore::PolicyTypes>(-1)) return false;
-    return GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture().IsPolicyObsolete(policy);
+    if (policy != static_cast<GameCore::PolicyTypes>(-1)) {
+        const auto & culture = GameCore::Context::Globals::GetPlayer(m_pkPlayer->GetID()).GetCulture();
+        if (culture.IsPolicyObsolete(policy)) return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x27ca960
