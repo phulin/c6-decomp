@@ -49,16 +49,6 @@ void ActionEvalVector::Execute(const uint32 nThreadID) {
 
 namespace GameCore::AI {
 
-// Linux XP2 RVA 0x206d980
-const GameCore::AI::DiplomaticActionHandler & ActionEvalVector::operator[](int i) const {
-    return m_actions[i];
-}
-
-// Linux XP2 RVA 0x206da00
-GameCore::AI::DiplomaticActionHandler & ActionEvalVector::operator[](int i) {
-    return m_actions[i];
-}
-
 // Linux XP2 RVA 0x2086380
 ActionEvalVector::ActionEvalVector() : m_isUpdated(false) {}
 

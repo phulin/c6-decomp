@@ -36,7 +36,7 @@
 #include "GameCore/AI/DiplomaticActionEvaluators.hpp"
 #include "GameCore/AI/Diplomatic.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
-#include "GameCore/AI/Military.hpp"
+#include "GameCore/AI/Military.inl"
 #include "GameCore/AI/ModifierAnalyzer.hpp"
 #include "GameCore/AI/Operation/OperationEvaluator.hpp"
 #include "GameCore/AI/Research.inl"
