@@ -5,6 +5,8 @@
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Resource/Manager.hpp"
 #include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Resources.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 
@@ -21,6 +23,18 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * GrantFreeResourceVisibilityEffe
         6919, 0x33, 0) FreeResourceVisbilityData;
     data->m_resource = ResourceTypes(resource);
     return data;
+}
+
+// Linux XP2 RVA 0x20d54a0
+bool GrantFreeResourceVisibilityEffect::Analyze(
+    GameModifierAnalysis& analysis, const GameEffectAnalysis::AnalysisData* baseData,
+    AiMapChanges&) const {
+    if (!baseData || !analysis.Player) return false;
+    const auto* const data = static_cast<const FreeResourceVisbilityData*>(baseData);
+    if (!analysis.Player->GetResources().IsResourceVisible(data->m_resource)) {
+        analysis.ExpectedBonusValue += 150;
+    }
+    return true;
 }
 
 } // namespace GameCore::AI

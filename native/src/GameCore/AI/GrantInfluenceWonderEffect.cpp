@@ -1,7 +1,15 @@
 #include "Platform/Memory.hpp"
 #include "GameCore/AI/GrantInfluenceWonderEffect.hpp"
 #include "FixedPointT.inl"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Player/Influence.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
+
+namespace GameCore {
+extern PseudoYieldTypes PSEUDOYIELD_INFLUENCE;
+}
 
 namespace GameCore::AI {
 
@@ -16,6 +24,23 @@ GameEffectAnalysis::AnalysisData* GrantInfluenceWonderEffect::InitializeData(
         6729, 0x33, 0) GrantInfluenceData;
     data->m_amount = amount;
     return data;
+}
+
+// Linux XP2 RVA 0x20d4ab0
+bool GrantInfluenceWonderEffect::Analyze(
+    GameModifierAnalysis& analysis, const GameEffectAnalysis::AnalysisData* baseData,
+    AiMapChanges&) const {
+    if (!baseData) return false;
+    const auto* const data = static_cast<const GrantInfluenceData*>(baseData);
+    const int numInfluenceGained = static_cast<int>(
+        static_cast<unsigned int>(data->m_amount) *
+        static_cast<unsigned int>(analysis.Player->GetInfluence().GetPointsThreshold()));
+    analysis.ExpectedBonusValue += ValueManager::DiscountFixedAmount(
+        ValueManager::NormalizePseudoYields(
+            FixedPoint{numInfluenceGained}, PSEUDOYIELD_INFLUENCE,
+            analysis.Player, PlayerTypes{-1}),
+        FixedPoint{analysis.DiscountRate}, analysis.StartTurn).AsInt();
+    return true;
 }
 
 } // namespace GameCore::AI

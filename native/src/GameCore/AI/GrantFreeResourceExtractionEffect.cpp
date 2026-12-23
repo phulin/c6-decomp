@@ -1,10 +1,15 @@
 #include "Platform/Memory.hpp"
 #include "GameCore/AI/GrantFreeResourceExtractionEffect.hpp"
 #include "FixedPointT.inl"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/City/Resources.hpp"
 #include "GameCore/Definition/DefinitionCollection.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/Resource.inl"
 #include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
 
 namespace GameCore::AI {
@@ -23,6 +28,22 @@ GameEffectAnalysis::AnalysisData* GrantFreeResourceExtractionEffect::InitializeD
     data->m_amount = amount;
     data->m_resource = ResourceTypes(resource);
     return data;
+}
+
+// Linux XP2 RVA 0x20d52f0
+bool GrantFreeResourceExtractionEffect::Analyze(
+    GameModifierAnalysis& analysis, const GameEffectAnalysis::AnalysisData* baseData,
+    AiMapChanges&) const {
+    if (!baseData || !analysis.City || !analysis.Player) return false;
+    const auto* const data = static_cast<const FreeResourceExtractionData*>(baseData);
+    const City::Resources& cityResources = analysis.City->GetResources();
+    if (cityResources.CountLocalResourceTypes(data->m_resource, true) <= 0) return true;
+
+    const int iBonus = cityResources.CountLocalResourceTypes(data->m_resource, true) * data->m_amount;
+    analysis.ExpectedBonusValue += ValueManager::GainResourceValue(
+        *analysis.Player, data->m_resource, iBonus, FixedPoint{analysis.DiscountRate},
+        analysis.StartTurn, analysis.TimeHorizon).AsInt();
+    return true;
 }
 
 } // namespace GameCore::AI

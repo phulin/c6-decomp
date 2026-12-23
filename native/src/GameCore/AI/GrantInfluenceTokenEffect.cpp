@@ -3,7 +3,13 @@
 #include "FixedPointT.inl"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Player/Influence.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
+
+namespace GameCore {
+extern PseudoYieldTypes PSEUDOYIELD_INFLUENCE;
+}
 
 namespace GameCore::AI {
 
@@ -17,6 +23,29 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * GrantInfluenceTokenEffect::Init
         6953, 0x33, 0) GrantInfluenceTokenData;
     data->m_amount = amount;
     return data;
+}
+
+// Linux XP2 RVA 0x20d55e0
+bool GrantInfluenceTokenEffect::Analyze(
+    GameModifierAnalysis& analysis, const GameEffectAnalysis::AnalysisData* baseData,
+    AiMapChanges&) const {
+    if (!baseData) return false;
+    const auto* const data = static_cast<const GrantInfluenceTokenData*>(baseData);
+    int estimatedTokenValueAsGold;
+    if (analysis.Player) {
+        estimatedTokenValueAsGold = analysis.Player->GetInfluence().GetPointsThreshold();
+    } else {
+        estimatedTokenValueAsGold = 30;
+    }
+    estimatedTokenValueAsGold = static_cast<int>(
+        static_cast<unsigned int>(estimatedTokenValueAsGold) *
+        static_cast<unsigned int>(data->m_amount));
+    analysis.ExpectedBonusValue += ValueManager::DiscountFixedAmount(
+        ValueManager::NormalizePseudoYields(
+            FixedPoint{estimatedTokenValueAsGold}, PSEUDOYIELD_INFLUENCE,
+            analysis.Player, PlayerTypes{-1}),
+        FixedPoint{analysis.DiscountRate}, analysis.StartTurn).AsInt();
+    return true;
 }
 
 } // namespace GameCore::AI
