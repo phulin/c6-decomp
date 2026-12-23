@@ -328,7 +328,7 @@ bool UnitRequestContract::Validate(const GameCore::AI::CityBuild& controller) co
                 const auto& districtDefinitions = Definitions::GetDistrictDefinitions();
                 auto& owner = Player::Manager::GetInstance().GetPlayer(controller.GetCity()->GetOwner());
                 const auto& ownerDistricts = owner.GetDistricts();
-                for (const auto districtId : controller.GetCity()->GetDistricts()) {
+                for (const auto& districtId : controller.GetCity()->GetDistricts()) {
                     auto* district = ownerDistricts.Find(districtId);
                     if (!district || !district->IsComplete()) continue;
                     if (Definition::Utility::NameToDomainType(
