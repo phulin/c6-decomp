@@ -1,5 +1,6 @@
 #include "FixedPointT.inl"
 #include "GameCore/AI/EspionageCityAnalysis.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 #include "AutoVariableString.hpp"
 #include "GameCore/Player/CityID.hpp"
 
@@ -8,7 +9,7 @@ namespace GameCore::AI {
 // Linux XP2 RVA 0x20b00e0
 void EspionageCityAnalysis::Initialize(GameCore::Player::CityID cityId, int numCaptures) {
     m_cityId = cityId;
-    for (auto& value : m_actionValues) value = FixedPoint{-9999};
+    for (auto& value : m_actionValues) value = ValueManager::INVALID_PV;
     m_numCaptures = numCaptures;
 }
 

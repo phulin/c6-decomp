@@ -1,3 +1,5 @@
+#include "FixedPointT.inl"
+#include "Types/Vector.inl"
 #include "GameCore/AI/GovernorAnalysis.hpp"
 #include "AutoVariableString.hpp"
 #include "GameCore/Player/CityID.hpp"
@@ -15,13 +17,13 @@ void GovernorAnalysis::Initialize(GameCore::GovernorTypes governor, const GameCo
 
 // Linux XP2 RVA 0x21167b0
 GameCore::FixedPoint GovernorAnalysis::Value() const {
-    if (m_values.empty()) return FixedPoint{-1};
-    return *std::max_element(m_values.begin(), m_values.end());
+    const auto bestValue = std::max_element(m_values.begin(), m_values.end());
+    return bestValue ? *bestValue : FixedPoint{-1};
 }
 
 // Linux XP2 RVA 0x2116850
 GameCore::FixedPoint GovernorAnalysis::Value(GameCore::Player::CityID cityId) const {
-    if (m_cityIds.size() != m_values.size() || m_cityIds.empty()) return FixedPoint{-1};
+    if (m_cityIds.size() != m_values.size()) return FixedPoint{-1};
     for (std::size_t i = 0; i < m_cityIds.size(); ++i) {
         if (m_cityIds[i] == cityId) return m_values[i];
     }
@@ -33,6 +35,7 @@ GameCore::FixedPoint GovernorAnalysis::Value(GameCore::Player::CityID cityId) co
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x2116270
-GovernorAnalysis::GovernorAnalysis() = default;
+GovernorAnalysis::GovernorAnalysis()
+    : m_player(nullptr), m_governor(static_cast<GameCore::GovernorTypes>(-1)) {}
 
 } // namespace GameCore::AI
