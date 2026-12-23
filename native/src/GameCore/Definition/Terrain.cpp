@@ -320,11 +320,6 @@ void Terrain::SetStartBiasTerrainCollection(StartBiasTerrainReferenceCollection 
     m_StartBiasTerrainCollection = std::move(startBiasTerrainCollection);
 }
 
-// Linux XP2 RVA 0x2427270
-const TerrainClassReferenceCollection & Terrain::GetTerrainClasses() const {
-    return m_TerrainClasses;
-}
-
 // Linux XP2 RVA 0x2322ed0
 void Terrain::SetTerrainClasses(TerrainClassReferenceCollection && terrainClasses) {
     m_TerrainClasses = std::move(terrainClasses);

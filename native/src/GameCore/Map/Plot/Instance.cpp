@@ -687,11 +687,6 @@ bool Plot::Instance::IsOwned() const {
     return GetCityAttributes().GetOwningCity().GetOwner() != PlayerTypes{-1};
 }
 
-// Linux XP2 RVA 0x212a1c0
-int Plot::Instance::GetResourceCount() const {
-    return m_kVariants.m_iResourceNum;
-}
-
 // Linux XP2 RVA 0x2bc96f0
 int Plot::Instance::GetCachedAppeal() const {
     return m_kVariants.m_iPlotAppeal;

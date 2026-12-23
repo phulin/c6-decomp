@@ -1,3 +1,10 @@
+#include "GameCore/Definition/TerrainClass.inl"
+#include "GameCore/Definition/Terrain.inl"
+#include "GameCore/Player/Instance.inl"
+#include "RecycledIDContainer.inl"
+#include "GameCore/Map/Plot/Instance.inl"
+#include "GameCore/Map/Plot/TerrainAccess.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "FixedPointT.inl"
 #include "AutoVariableString.hpp"
 #include "AutoVariable/Functions.hpp"
@@ -31,10 +38,8 @@
 #include "GameCore/Map/Landmass/Instance.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Map/Instance.hpp"
-#include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/Plot/CityAttributes.hpp"
 #include "GameCore/Player/EventManager.hpp"
-#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Districts.hpp"
 #include "GameCore/Player/Improvements.hpp"
 #include "GameCore/Player/Manager.hpp"
@@ -52,8 +57,6 @@
 #include "GameCore/Definition/RandomEvent.hpp"
 #include "GameCore/Definition/Feature.hpp"
 #include "GameCore/Definition/Era.hpp"
-#include "GameCore/Definition/Terrain.hpp"
-#include "GameCore/Definition/TerrainClass.hpp"
 #include "GameCore/Definition/Technology.hpp"
 #include "GameCore/Definition/UnitPromotionClass.hpp"
 #include "GameCore/Definition/Yield.hpp"
@@ -933,21 +936,22 @@ int Stats::GetNumDifferentTerrainTypesForCities() const {
     ::Types::Vector<bool, ::Types::LinearAlloc::Default<1, 0>> aTerrainClasses;
     aTerrainClasses.resize(static_cast<uint>(iTerrainClassCount), false);
     for (auto it = GetPlayer().GetCities().Begin(); it != GetPlayer().GetCities().End(); ++it) {
-        const auto* plot = it->GetPlot();
-        if (plot) {
+        if (it->GetPlot() != nullptr) {
             const TerrainTypes eTerrain = it->GetPlot()->GetTerrainType();
             const auto& terrains = Definitions::GetTerrainDefinitions();
             const auto* terrain = terrains.Find(static_cast<uint>(eTerrain));
             if (terrain) {
                 const auto& terrainClasses = terrain->GetTerrainClasses();
-                for (const auto* const& terrainClass : terrainClasses) {
+                for (const auto& terrainClass : terrainClasses) {
                     const int iIndex = static_cast<int>(terrainClass->GetCollectionIndex());
                     aTerrainClasses[static_cast<size_t>(iIndex)] = true;
                 }
             }
         }
     }
-    for (int i = 0; i < iTerrainClassCount; ++i) iReturnValue += aTerrainClasses[static_cast<size_t>(i)];
+    for (int i = 0; i < iTerrainClassCount; ++i) {
+        if (aTerrainClasses[static_cast<size_t>(i)]) ++iReturnValue;
+    }
     return iReturnValue;
 }
 

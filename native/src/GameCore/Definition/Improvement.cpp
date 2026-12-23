@@ -634,11 +634,6 @@ void Improvement::SetValidFeatures(FeatureReferenceCollection && validFeatures) 
     m_ValidFeatures = std::move(validFeatures);
 }
 
-// Linux XP2 RVA 0x21d5f40
-const Improvement_ValidResourceReferenceCollection & Improvement::GetValidResources() const {
-    return m_ValidResources;
-}
-
 // Linux XP2 RVA 0x2298560
 void Improvement::SetValidResources(Improvement_ValidResourceReferenceCollection && validResources) {
     m_ValidResources = std::move(validResources);

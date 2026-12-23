@@ -14,4 +14,14 @@ inline uint32 Resource::GetResourceClassTypeHash() const {
     return m_ResourceClassTypeHash;
 }
 
+// Linux XP2 RVA 0x1fe7d70
+inline uint32 Resource::GetTypeHash() const {
+    return m_ResourceTypeHash;
+}
+
+// Linux XP2 RVA 0x20dfa00
+inline uint32 Resource::GetResourceTypeHash() const {
+    return m_ResourceTypeHash;
+}
+
 } // namespace GameCore::Definition

@@ -1,3 +1,16 @@
+#include "GameCore/City/Resources.inl"
+#include "GameCore/Definition/Improvement_ValidResource.inl"
+#include "GameCore/Definition/Improvement.inl"
+#include "Types/Vector.inl"
+#include "GameCore/Player/ResourceSource.inl"
+#include "GameCore/Player/ResourceSourceSummary.inl"
+#include "GameCore/Definition/Resource_Consumption.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/Resource.inl"
+#include "RecycledIDContainer.inl"
+#include "GameCore/Map/Plot/Instance.inl"
+#include "GameCore/Map/Plot/TerrainAccess.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "FixedPointT.inl"
 #include "ASL/StdLib/Sort.inl"
 #include <EASTL/sort.h>
@@ -24,8 +37,6 @@ GameCore::Player::Instance & Resources::EditPlayer() {
 } // namespace GameCore::Player
 
 #include "GameCore/Context/Globals.hpp"
-#include "GameCore/Definition/Resource.hpp"
-#include "GameCore/Definition/Resource_Consumption.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/Signals.hpp"
@@ -44,7 +55,6 @@ GameCore::Player::Instance & Resources::EditPlayer() {
 #include "GameCore/Governor/Instance.hpp"
 #include "GameCore/City/Power.hpp"
 #include "GameCore/City/Growth.hpp"
-#include "GameCore/City/Resources.hpp"
 #include "GameCore/IndexList.inl"
 #include "FAutoArchiveClassContainer.inl"
 #include "GameCore/Player/CityID.hpp"
@@ -59,12 +69,8 @@ GameCore::Player::Instance & Resources::EditPlayer() {
 #include "GameCore/Map/Player/Visibility/VisibilityMask.hpp"
 #include "GameCore/Map/Resource/Builder.hpp"
 #include "GameCore/Player/DistrictID.hpp"
-#include "GameCore/Definition/Improvement_ValidResource.hpp"
-#include "GameCore/Definition/Improvement.hpp"
 #include "GameCore/Map/Plot/CityAttributes.hpp"
 #include "GameCore/Player/Cities.hpp"
-#include "GameCore/Player/ResourceSource.hpp"
-#include "GameCore/Player/ResourceSourceSummary.hpp"
 #include "GameCore/Player/Eras.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -77,7 +83,6 @@ GameCore::Player::Instance & Resources::EditPlayer() {
 #include "GameCore/Game/Climate/Manager.hpp"
 #include "GameCore/Game/NationalParks.hpp"
 #include "GameCore/ImprovementInitializationParameters.hpp"
-#include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/ResourceUsageType.hpp"
 #include "GameCore/Rules/Economic/Functions.hpp"
@@ -292,27 +297,29 @@ void Resources::GetResourcesExtractedByCity(uint cityID, GameCore::Player::Resou
     kMapCityPlots.GetPurchasedPlots(kCityID, kPlots);
     for (int iPlot : kPlots) {
         const GameCore::Map::Plot::Instance * pkPlot = kMap.GetPlot(iPlot);
-        if (pkPlot == nullptr) continue;
-        ResourceTypes eResource = GetResourceExtractableAt(pkPlot);
-        if (eResource == ResourceTypes(-1)) continue;
-        GameCore::Player::ResourceSource kSource;
-        kSource.m_eResource = eResource;
-        kSource.m_uiPlotIndex = static_cast<uint>(iPlot);
-        kSource.m_bPillaged = pkPlot->IsImprovementPillaged();
-        const auto pkResourceInfo = GameCore::Definitions::GetResourceDefinitions().At(static_cast<uint>(eResource));
-        if (pkResourceInfo != nullptr) {
-            const auto pkResourceConsumption = GameCore::Definitions::GetResource_ConsumptionDefinitions().Find(pkResourceInfo->GetTypeHash());
-            if (pkResourceConsumption != nullptr && pkResourceConsumption->IsAccumulate()) {
-                int iExtractionRate = pkResourceConsumption->GetBaseExtractionRate();
-                ImprovementTypes eImprovement = pkPlot->GetImprovementType();
-                if (eImprovement != ImprovementTypes(-1) && !pkPlot->IsImprovementPillaged())
-                    iExtractionRate += pkResourceConsumption->GetImprovedExtractionRate();
-                kSource.m_iResourceAmount = iExtractionRate;
-            } else {
-                kSource.m_iResourceAmount = pkPlot->GetResourceCount();
+        if (pkPlot != nullptr) {
+            ResourceTypes eResource = GetResourceExtractableAt(pkPlot);
+            if (eResource != ResourceTypes(-1)) {
+                GameCore::Player::ResourceSource kSource;
+                kSource.m_eResource = eResource;
+                kSource.m_uiPlotIndex = static_cast<uint>(iPlot);
+                kSource.m_bPillaged = pkPlot->IsImprovementPillaged();
+                const auto pkResourceInfo = GameCore::Definitions::GetResourceDefinitions().At(static_cast<uint>(eResource));
+                if (pkResourceInfo != nullptr) {
+                    const auto pkResourceConsumption = GameCore::Definitions::GetResource_ConsumptionDefinitions().Find(pkResourceInfo->GetTypeHash());
+                    if (pkResourceConsumption != nullptr && pkResourceConsumption->IsAccumulate()) {
+                        int iExtractionRate = pkResourceConsumption->GetBaseExtractionRate();
+                        ImprovementTypes eImprovement = pkPlot->GetImprovementType();
+                        if (eImprovement != ImprovementTypes(-1) && !pkPlot->IsImprovementPillaged())
+                            iExtractionRate += pkResourceConsumption->GetImprovedExtractionRate();
+                        kSource.m_iResourceAmount = iExtractionRate;
+                    } else {
+                        kSource.m_iResourceAmount = pkPlot->GetResourceCount();
+                    }
+                }
+                kList.push_back(kSource);
             }
         }
-        kList.push_back(kSource);
     }
 }
 
@@ -325,42 +332,44 @@ void Resources::GetResourcesExtractedByCity(uint cityID, GameCore::Player::Resou
     kMapCityPlots.GetPurchasedPlots(kCityID, kPlots);
     for (int iPlot : kPlots) {
         const GameCore::Map::Plot::Instance * pkPlot = kMap.GetPlot(iPlot);
-        if (pkPlot == nullptr) continue;
-        ResourceTypes eResource = GetResourceExtractableAt(pkPlot);
-        if (eResource == ResourceTypes(-1)) continue;
-        auto itr = std::find_if(kList.begin(), kList.end(), [&eResource](const GameCore::Player::ResourceSourceSummary & entry) {
-            return entry.m_eResource == eResource;
-        });
-        int iResourceAmount = 0;
-        const auto pkResourceInfo = GameCore::Definitions::GetResourceDefinitions().At(static_cast<uint>(eResource));
-        if (pkResourceInfo != nullptr) {
-            const auto pkResourceConsumption = GameCore::Definitions::GetResource_ConsumptionDefinitions().Find(
-                pkResourceInfo->GetTypeHash());
-            if (pkResourceConsumption != nullptr && pkResourceConsumption->IsAccumulate()) {
-                iResourceAmount = pkResourceConsumption->GetBaseExtractionRate();
-                ImprovementTypes eImprovement = pkPlot->GetImprovementType();
-                if (eImprovement == ImprovementTypes(-1)) {
-                    const GameCore::District::Instance * pkDistrict =
-                        GameCore::City::CManager::GetDistrictAt(static_cast<uint>(iPlot));
-                    if (pkDistrict != nullptr && pkDistrict->IsComplete() && !pkDistrict->IsPillaged())
-                        iResourceAmount += pkResourceConsumption->GetImprovedExtractionRate();
-                } else {
-                    if (!pkPlot->IsImprovementPillaged())
-                        iResourceAmount += pkResourceConsumption->GetImprovedExtractionRate();
+        if (pkPlot != nullptr) {
+            ResourceTypes eResource = GetResourceExtractableAt(pkPlot);
+            if (eResource != ResourceTypes(-1)) {
+                auto itr = std::find_if(kList.begin(), kList.end(), [&eResource](const GameCore::Player::ResourceSourceSummary & entry) {
+                    return entry.m_eResource == eResource;
+                });
+                int iResourceAmount = 0;
+                const auto pkResourceInfo = GameCore::Definitions::GetResourceDefinitions().At(static_cast<uint>(eResource));
+                if (pkResourceInfo != nullptr) {
+                    const auto pkResourceConsumption = GameCore::Definitions::GetResource_ConsumptionDefinitions().Find(
+                        pkResourceInfo->GetTypeHash());
+                    if (pkResourceConsumption != nullptr && pkResourceConsumption->IsAccumulate()) {
+                        int iExtractionRate = pkResourceConsumption->GetBaseExtractionRate();
+                        ImprovementTypes eImprovement = pkPlot->GetImprovementType();
+                        if (eImprovement != ImprovementTypes(-1) && !pkPlot->IsImprovementPillaged()) {
+                            iExtractionRate += pkResourceConsumption->GetImprovedExtractionRate();
+                        } else if (eImprovement == ImprovementTypes(-1)) {
+                            const GameCore::District::Instance * pkDistrict =
+                                GameCore::City::CManager::GetDistrictAt(static_cast<uint>(iPlot));
+                            if (pkDistrict != nullptr && pkDistrict->IsComplete() && !pkDistrict->IsPillaged())
+                                iExtractionRate += pkResourceConsumption->GetImprovedExtractionRate();
+                        }
+                        iResourceAmount = iExtractionRate;
+                    } else {
+                        iResourceAmount = pkPlot->GetResourceCount();
+                    }
                 }
-            } else {
-                iResourceAmount = pkPlot->GetResourceCount();
+                if (itr != kList.end()) {
+                    itr->m_iResourceAmount += iResourceAmount;
+                    itr->m_bAnyPillaged |= pkPlot->IsImprovementPillaged();
+                } else {
+                    GameCore::Player::ResourceSourceSummary kSource;
+                    kSource.m_eResource = eResource;
+                    kSource.m_bAnyPillaged = pkPlot->IsImprovementPillaged();
+                    kSource.m_iResourceAmount = iResourceAmount;
+                    kList.push_back(kSource);
+                }
             }
-        }
-        if (itr == kList.end()) {
-            GameCore::Player::ResourceSourceSummary kSource;
-            kSource.m_eResource = eResource;
-            kSource.m_iResourceAmount = iResourceAmount;
-            kSource.m_bAnyPillaged = pkPlot->IsImprovementPillaged();
-            kList.push_back(kSource);
-        } else {
-            itr->m_iResourceAmount += iResourceAmount;
-            itr->m_bAnyPillaged |= pkPlot->IsImprovementPillaged();
         }
     }
 }
@@ -582,10 +591,10 @@ void Resources::IncrementAccumulatedResources() {
             if (eResource == ResourceTypes(-1)) continue;
             const GameCore::Definition::Resource * const resourceInfo =
                 GameCore::Definitions::GetResourceDefinitions().Find(static_cast<uint>(eResource));
-            const GameCore::Definition::Resource_Consumption * const pkConsumption =
-                GameCore::Definitions::GetResource_ConsumptionDefinitions().Find(resourceInfo->GetTypeHash());
-            if (resourceInfo == nullptr || pkConsumption == nullptr) continue;
-            (void)IsObsolete(eResource);
+            if (resourceInfo == nullptr) continue;
+            const auto & kConsumptionDefinitions = GameCore::Definitions::GetResource_ConsumptionDefinitions();
+            const auto pkConsumption = kConsumptionDefinitions.Find(resourceInfo->GetTypeHash());
+            if (pkConsumption == nullptr || IsObsolete(eResource)) continue;
             if (!pkConsumption->IsAccumulate()) continue;
 
             int iExtractionRate = pkConsumption->GetBaseExtractionRate();
@@ -596,11 +605,10 @@ void Resources::IncrementAccumulatedResources() {
                     GameCore::Definitions::GetImprovementDefinitions().Find(static_cast<uint>(eImprovement));
                 if (improvementInfo != nullptr) {
                     const auto & kValidResources = improvementInfo->GetValidResources();
-                    for (const auto * const pResource : kValidResources) {
+                    for (const auto& pResource : kValidResources) {
                         if (pResource == nullptr) continue;
                         const auto * const pResourceRef = pResource->GetResourceReference();
-                        if (pResourceRef == nullptr) continue;
-                        if (pResourceRef->GetResourceTypeHash() == resourceInfo->GetResourceTypeHash())
+                        if (pResourceRef && pResourceRef->GetResourceTypeHash() == resourceInfo->GetResourceTypeHash())
                             bCanExtractResource = true;
                     }
                 }
@@ -618,16 +626,11 @@ void Resources::IncrementAccumulatedResources() {
                 iExtractionRate += iPlayerExtraAccumulation;
             }
 
-            const int iCityExtraAccumulation = it->GetResources().GetExtraAccumulationModifier();
-            if (iCityExtraAccumulation > 0)
+            if (it->GetResources().GetExtraAccumulationModifier() > 0)
                 iExtractionRate += it->GetResources().GetExtraAccumulationModifier();
-            const int iResourceExtraAccumulation =
-                it->GetResources().GetExtraAccumulationSpecificResourceModifier(eResource);
-            if (iResourceExtraAccumulation > 0)
+            if (it->GetResources().GetExtraAccumulationSpecificResourceModifier(eResource) > 0)
                 iExtractionRate += it->GetResources().GetExtraAccumulationSpecificResourceModifier(eResource);
-            const int iStrategicDiversity =
-                it->GetResources().GetExtraAccumulationForStrategicDiversityModifier();
-            if (iStrategicDiversity > 0) {
+            if (it->GetResources().GetExtraAccumulationForStrategicDiversityModifier() > 0) {
                 const auto & kResources = GameCore::Definitions::GetResourceDefinitions();
                 for (const auto * const kRes : kResources) {
                     const auto * const pkConsumption =
@@ -640,18 +643,16 @@ void Resources::IncrementAccumulatedResources() {
             }
 
             const GameCore::TerrainTypes eTerrainType = pkPlot->GetTerrainType();
+            int iTerrainExtraction = 1;
             if (eTerrainType != GameCore::TerrainTypes(-1)) {
                 const GameCore::Player::CityID kOwningCityID = pkPlot->GetCityAttributes().GetOwningCity();
                 const GameCore::City::Instance * const pkOwningCity = GameCore::City::CManager::GetCity(kOwningCityID);
-                int iTerrainExtraction = 1;
                 if (pkOwningCity != nullptr)
                     iTerrainExtraction = pkOwningCity->GetResources().GetExtraAccumulationTerrainModifier(eTerrainType);
                 if (iTerrainExtraction > 0) {
-                    const FixedPoint xExtractionRate(iExtractionRate);
-                    const FixedPoint xTerrainPercent(100 + iTerrainExtraction);
-                    const FixedPoint xScaledExtraction = xExtractionRate * xTerrainPercent;
-                    const FixedPoint xHundred(100);
-                    iExtractionRate = (xScaledExtraction / xHundred).Ceil();
+                    const FixedPoint xExtractionRate =
+                        FixedPoint(iExtractionRate) * FixedPoint(100 + iTerrainExtraction) / FixedPoint(100);
+                    iExtractionRate = xExtractionRate.Ceil();
                 }
             }
             if (iExtractionRate == 0) continue;
@@ -666,6 +667,7 @@ void Resources::IncrementAccumulatedResources() {
         GameCore::Reporting::Event::Send(kEvent, static_cast<int>(GetPlayer().GetID()), static_cast<int>(eSendResource));
     }
 }
+
 // Linux XP2 RVA 0x2b6ea90
 void Resources::AllocateLuxuries() {
     struct CityHousingLevel {
@@ -1151,12 +1153,10 @@ void Resources::GetResourceStockpileCaps(::Types::Vector<int, ::Types::LinearAll
 #include "GameCore/City/Power.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/IProperties.hpp"
-#include "GameCore/Definition/Resource.hpp"
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/ImprovementInitializationParameters.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"
-#include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Player/CityID.hpp"
 #include "GameCore/Player/CityResource.hpp"
 #include "GameCore/Player/ComponentID.hpp"
@@ -1166,8 +1166,6 @@ void Resources::GetResourceStockpileCaps(::Types::Vector<int, ::Types::LinearAll
 #include "GameCore/Unit/RockBand.hpp"
 #include "GameCore/Map/Plot/CityAttributes.hpp"
 #include "GameCore/City/CManager.hpp"
-#include "GameCore/Definition/Improvement.hpp"
-#include "GameCore/Definition/Improvement_ValidResource.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Player/Units.hpp"
 

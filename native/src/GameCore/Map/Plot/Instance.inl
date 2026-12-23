@@ -55,4 +55,9 @@ inline bool Instance::IsImprovementPillaged() const {
     return m_kVariants.m_bImprovementPillaged;
 }
 
+// Linux XP2 RVA 0x212a1c0
+inline int Instance::GetResourceCount() const {
+    return m_kVariants.m_iResourceNum;
+}
+
 } // namespace GameCore::Map::Plot

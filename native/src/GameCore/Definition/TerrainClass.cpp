@@ -30,11 +30,6 @@ uint32 GameCore::Definition::TerrainClass::GetTerrainClassTypeHash() const {
     return m_TerrainClassTypeHash;
 }
 
-// Linux XP2 RVA 0x295bb20
-uint32 GameCore::Definition::TerrainClass::GetCollectionIndex() const {
-    return m_CollectionIndex;
-}
-
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x2219e90
