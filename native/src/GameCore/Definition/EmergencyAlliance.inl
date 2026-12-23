@@ -9,4 +9,9 @@ inline const EmergencyBuffReferenceCollection & EmergencyAlliance::GetEffects() 
     return m_Effects;
 }
 
+// Linux XP2 RVA 0x2038de0
+inline uint32 EmergencyAlliance::GetCollectionIndex() const {
+    return m_CollectionIndex;
+}
+
 } // namespace GameCore::Definition

@@ -1,7 +1,7 @@
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Game/DiplomaticRelations.hpp"
-#include "GameCore/Player/Manager.hpp"
-#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.inl"
+#include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Map/Player/Visibility/Manager.hpp"
@@ -44,7 +44,7 @@
 #include "GameCore/Definition/EmergencyScoreSource.hpp"
 #include "GameCore/Definition/EmergencyBuff.inl"
 #include "GameCore/Definition/EmergencyReward.hpp"
-#include "GameCore/Definition/EmergencyAlliance_XP2.hpp"
+#include "GameCore/Definition/EmergencyAlliance_XP2.inl"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Types/Functions.hpp"
 #include "GameEffects/Functions.hpp"
@@ -1367,30 +1367,31 @@ void Manager::StartEmergency(PlayerTypes eTarget,
 
 // Linux XP2 RVA 0x2933580
 void Manager::ExpandEmergencyInvitees(Instance * pEmergency) {
-    if (!pEmergency || pEmergency->eEmergencyType == static_cast<EmergencyTypes>(-1)) return;
-    const auto * definition = Definitions::GetEmergencyAlliance_XP2Definitions().Find(
-        Definitions::GetEmergencyAllianceDefinitions().At(
-            static_cast<uint>(pEmergency->eEmergencyType))->GetEmergencyTypeHash());
-    if (!definition || !definition->IsHostile()) return;
-    const auto * emergencyDefinition = Definitions::GetEmergencyAllianceDefinitions().At(
-        static_cast<uint>(pEmergency->eEmergencyType));
-    auto & playerManager = Context::Globals::GetPlayerManager();
-    auto & requirementSystem = EditParent()->GetGameEffects()->GetRequirementSystem();
-    const auto emergencyReference = GameEffects::MakeEmergencyReference(
-        pEmergency->eTarget, pEmergency->eEmergencyType, pEmergency->iStartingTurn);
-    const auto emergencyObject = GameEffects::MakeObject(emergencyReference);
-    const char * memberRequirements = emergencyDefinition->GetMemberRequirementSet();
-    pEmergency->m_Members.clear();
-    for (auto * player : playerManager.GetAliveMajors()) {
-        if (!player->GetDiplomacy().HasMet(pEmergency->eTarget)) continue;
-        if (memberRequirements && memberRequirements[0]) {
-            const auto playerObject = GameEffects::MakeObject(player);
-            const auto requirementSet = requirementSystem.GetRequirementSet(
-                emergencyObject, playerObject, memberRequirements);
-            if (!requirementSet || !requirementSet->IsMet()) continue;
+    auto * pGameEffects = EditParent()->GetGameEffects();
+    auto & requirementSystem = pGameEffects->GetRequirementSystem();
+    const auto * kEmergency = Definitions::GetEmergencyAllianceDefinitions().Find(
+        static_cast<uint>(pEmergency->GetType()));
+    const auto * targetPlayer = Player::Manager::GetInstance().GetValidPlayer(pEmergency->GetTarget());
+    if (kEmergency && targetPlayer) {
+        const auto * kEmergencyXP2 = Definitions::GetEmergencyAlliance_XP2Definitions().Find(
+            kEmergency->GetEmergencyTypeHash());
+        if (kEmergencyXP2) {
+            decltype(pEmergency->m_Members) memberPlayers;
+            const char * szMemberRequirementSet = kEmergency->GetMemberRequirementSet();
+            auto emergencyObject = GameEffects::MakeObject(GameEffects::MakeEmergencyReference(
+                pEmergency->GetTarget(), static_cast<EmergencyTypes>(kEmergency->GetCollectionIndex()), -1));
+
+            for (const auto & memberPlayer : Context::Globals::GetPlayerManager().GetAliveMajors()) {
+                auto memberRequirementSet = requirementSystem.GetRequirementSet(
+                    emergencyObject, GameEffects::MakeObject(memberPlayer), szMemberRequirementSet);
+                if (memberPlayer->GetDiplomacy().HasMet(pEmergency->GetTarget()) && memberRequirementSet->IsMet()) {
+                    if (memberPlayer->GetTeam() == targetPlayer->GetTeam() && kEmergencyXP2->IsHostile())
+                        continue;
+                    memberPlayers.push_back(memberPlayer->GetID());
+                }
+            }
+            pEmergency->m_Members = memberPlayers;
         }
-        if (player->GetTeam() == playerManager.GetPlayer(pEmergency->eTarget).GetTeam()) continue;
-        pEmergency->m_Members.push_back(player->GetID());
     }
 }
 

@@ -18,7 +18,7 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Game/Instance.hpp"
-#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Game/Signals.inl"
 #include "GameCore/Governor/Instance.inl"
 #include "GameCore/Map/Plot/CityAttributes.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
@@ -304,69 +304,13 @@ void SpyFabricateScandal::ResolveOperation(Unit::Instance *pkUnit) {
 
     auto eResult = Rules::Espionage::Get().GetEspionageResult(eOperation, pkUnit, pkCounterSpy);
     if (pkUnit->GetPlot()->IsCity()) {
-        const bool bMinor = Context::Globals::GetPlayer(pkUnit->GetPlot()->GetOwner()).IsMinor();
-        eResult = static_cast<Rules::EspionageResultTypes>(
-            bMinor && eResult == Rules::EspionageResultTypes::ESPIONAGE_CAPTURED
-                ? 0 : static_cast<int>(eResult));
+        if (Context::Globals::GetPlayer(pkUnit->GetPlot()->GetOwner()).IsMinor()) {
+            if (eResult == Rules::EspionageResultTypes::ESPIONAGE_CAPTURED)
+                eResult = Rules::EspionageResultTypes::ESPIONAGE_KILLED;
+        }
     }
 
     switch (eResult) {
-    case Rules::EspionageResultTypes::ESPIONAGE_KILLED:
-        Rules::Espionage::Get().AwardCounterYield(pkUnit, pkCity->GetOwner());
-        Rules::Espionage::Get().KillSpy(eOperation, pkUnit, pkCounterSpy);
-        if (pkCounterSpy) Rules::Espionage::Get().RewardCounterSpy(eOperation, eResult, pkCounterSpy);
-        break;
-    case Rules::EspionageResultTypes::ESPIONAGE_CAPTURED:
-        Rules::Espionage::Get().AwardCounterYield(pkUnit, pkCity->GetOwner());
-        Rules::Espionage::Get().CaptureSpy(eOperation, pkUnit, pkCounterSpy);
-        if (pkCounterSpy) Rules::Espionage::Get().RewardCounterSpy(eOperation, eResult, pkCounterSpy);
-        break;
-    case Rules::EspionageResultTypes::ESPIONAGE_FAIL_MUST_ESCAPE:
-        pkUnit->EditEspionage().SetIsEscaping(true);
-        Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_SLEEP);
-        Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage().CheckNotifications();
-        break;
-    case Rules::EspionageResultTypes::ESPIONAGE_FAIL_UNDETECTED:
-        Rules::Espionage::Get().ResetFailedSpy(eOperation, pkUnit);
-        break;
-    case Rules::EspionageResultTypes::ESPIONAGE_SUCCESS_MUST_ESCAPE: {
-        AffectedPlayerList govList = RemoveGovernors(pkUnit, pkCity);
-        AffectedPlayerList envoyList = RemoveEnvoys(pkUnit, pkCity);
-        Context::Globals::GetGame()->GetSignals().OnSpyFabricateScandal.Dispatch(pkUnit->GetOwner(), pkCity, true);
-        Rules::Espionage::Get().LevelUpSpy(pkUnit);
-
-        Localization::String szSummary;
-        {
-            const Localization::String text = Localization::Lookup("LOC_NOTIFICATION_SPY_FABRICATE_SCANDAL_SUMMARY");
-            szSummary = text;
-        }
-        szSummary << pkUnit->GetName();
-        szSummary << pkCity->GetName();
-        Localization::String szMessage;
-        {
-            const Localization::String text = Localization::Lookup("LOC_NOTIFICATION_SPY_FABRICATE_SCANDAL_MESSAGE");
-            szMessage = text;
-        }
-        Reporting::Notification::Send(pkUnit->GetOwner(), Reporting::Notification::Type(0xb8d11e4bu), pkUnit->GetComponentID(), szMessage, szSummary);
-
-        for (auto ePlayer : envoyList) {
-            {
-                const Localization::String text = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_FABRICATE_SCANDAL_SUMMARY");
-                szSummary = text;
-            }
-            szSummary << pkCity->GetName();
-            {
-                const Localization::String message = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_FABRICATE_SCANDAL_MESSAGE");
-                szMessage = message;
-            }
-            Reporting::Notification::Send(ePlayer, Reporting::Notification::Type(0x26235ad5u), pkUnit->GetLocation(), szMessage, szSummary);
-        }
-
-        pkUnit->EditEspionage().SetIsEscaping(true);
-        Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_SLEEP);
-        Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage().CheckNotifications();
-        break;
-    }
     case Rules::EspionageResultTypes::ESPIONAGE_SUCCESS_UNDETECTED: {
         AffectedPlayerList govList = RemoveGovernors(pkUnit, pkCity);
         AffectedPlayerList envoyList = RemoveEnvoys(pkUnit, pkCity);
@@ -377,33 +321,65 @@ void SpyFabricateScandal::ResolveOperation(Unit::Instance *pkUnit) {
         Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_AWAKE);
 
         Localization::String szSummary;
-        {
-            const Localization::String text = Localization::Lookup("LOC_NOTIFICATION_SPY_FABRICATE_SCANDAL_SUMMARY");
-            szSummary = text;
-        }
+        szSummary = Localization::Lookup("LOC_NOTIFICATION_SPY_FABRICATE_SCANDAL_SUMMARY");
         szSummary << pkUnit->GetName();
         szSummary << pkCity->GetName();
         Localization::String szMessage;
-        {
-            const Localization::String text = Localization::Lookup("LOC_NOTIFICATION_SPY_FABRICATE_SCANDAL_MESSAGE");
-            szMessage = text;
-        }
+        szMessage = Localization::Lookup("LOC_NOTIFICATION_SPY_FABRICATE_SCANDAL_MESSAGE");
         Reporting::Notification::Send(pkUnit->GetOwner(), Reporting::Notification::Type(0xb8d11e4bu), pkUnit->GetComponentID(), szMessage, szSummary);
 
         for (auto ePlayer : envoyList) {
-            {
-                const Localization::String text = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_FABRICATE_SCANDAL_SUMMARY");
-                szSummary = text;
-            }
+            szSummary = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_FABRICATE_SCANDAL_SUMMARY");
             szSummary << pkCity->GetName();
-            {
-                const Localization::String message = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_FABRICATE_SCANDAL_MESSAGE");
-                szMessage = message;
-            }
+            szMessage = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_FABRICATE_SCANDAL_MESSAGE");
             Reporting::Notification::Send(ePlayer, Reporting::Notification::Type(0x26235ad5u), pkUnit->GetLocation(), szMessage, szSummary);
         }
         break;
     }
+    case Rules::EspionageResultTypes::ESPIONAGE_SUCCESS_MUST_ESCAPE: {
+        AffectedPlayerList govList = RemoveGovernors(pkUnit, pkCity);
+        AffectedPlayerList envoyList = RemoveEnvoys(pkUnit, pkCity);
+        Context::Globals::GetGame()->GetSignals().OnSpyFabricateScandal.Dispatch(pkUnit->GetOwner(), pkCity, true);
+        Rules::Espionage::Get().LevelUpSpy(pkUnit);
+
+        Localization::String szSummary;
+        szSummary = Localization::Lookup("LOC_NOTIFICATION_SPY_FABRICATE_SCANDAL_SUMMARY");
+        szSummary << pkUnit->GetName();
+        szSummary << pkCity->GetName();
+        Localization::String szMessage;
+        szMessage = Localization::Lookup("LOC_NOTIFICATION_SPY_FABRICATE_SCANDAL_MESSAGE");
+        Reporting::Notification::Send(pkUnit->GetOwner(), Reporting::Notification::Type(0xb8d11e4bu), pkUnit->GetComponentID(), szMessage, szSummary);
+
+        for (auto ePlayer : envoyList) {
+            szSummary = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_FABRICATE_SCANDAL_SUMMARY");
+            szSummary << pkCity->GetName();
+            szMessage = Localization::Lookup("LOC_NOTIFICATION_SPY_ENEMY_FABRICATE_SCANDAL_MESSAGE");
+            Reporting::Notification::Send(ePlayer, Reporting::Notification::Type(0x26235ad5u), pkUnit->GetLocation(), szMessage, szSummary);
+        }
+
+        pkUnit->EditEspionage().SetIsEscaping(true);
+        Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_SLEEP);
+        Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage().CheckNotifications();
+        break;
+    }
+    case Rules::EspionageResultTypes::ESPIONAGE_FAIL_UNDETECTED:
+        Rules::Espionage::Get().ResetFailedSpy(eOperation, pkUnit);
+        break;
+    case Rules::EspionageResultTypes::ESPIONAGE_FAIL_MUST_ESCAPE:
+        pkUnit->EditEspionage().SetIsEscaping(true);
+        Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_SLEEP);
+        Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage().CheckNotifications();
+        break;
+    case Rules::EspionageResultTypes::ESPIONAGE_CAPTURED:
+        Rules::Espionage::Get().AwardCounterYield(pkUnit, pkCity->GetOwner());
+        Rules::Espionage::Get().CaptureSpy(eOperation, pkUnit, pkCounterSpy);
+        if (pkCounterSpy) Rules::Espionage::Get().RewardCounterSpy(eOperation, eResult, pkCounterSpy);
+        break;
+    case Rules::EspionageResultTypes::ESPIONAGE_KILLED:
+        Rules::Espionage::Get().AwardCounterYield(pkUnit, pkCity->GetOwner());
+        Rules::Espionage::Get().KillSpy(eOperation, pkUnit, pkCounterSpy);
+        if (pkCounterSpy) Rules::Espionage::Get().RewardCounterSpy(eOperation, eResult, pkCounterSpy);
+        break;
     default:
         break;
     }
@@ -412,12 +388,11 @@ void SpyFabricateScandal::ResolveOperation(Unit::Instance *pkUnit) {
         pkUnit->EditEspionage().SetOperation(UnitOperationTypes::NO_OPERATION);
     pkUnit->EditEspionage().SetOperationEndTurn(0);
 
-    const auto owner = pkUnit->GetOwner();
-    auto &nameManager = Context::Globals::GetPlayer(owner).GetNameManager();
-    int iNameIndex = nameManager.GetIndexFromCitizenName(pkUnit->GetName());
+    int iNameIndex = Context::Globals::GetPlayer(pkUnit->GetOwner())
+                         .GetNameManager().GetIndexFromCitizenName(pkUnit->GetName());
     int iLevel = pkUnit->GetExperience().GetLevel() + pkUnit->GetExperience().CanPromote();
-    auto &playerEspionage = Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage();
-    playerEspionage.AddSpyMission(iNameIndex, eOperation, pkCity->GetOwner(), iPlotIndex, pkCity->GetID(), eResult, iLevel, -1);
+    Context::Globals::EditPlayer(pkUnit->GetOwner()).EditEspionage().AddSpyMission(
+        iNameIndex, eOperation, pkCity->GetOwner(), iPlotIndex, pkCity->GetID(), eResult, iLevel, -1);
 }
 
 // Linux XP2 RVA 0x2dbc800

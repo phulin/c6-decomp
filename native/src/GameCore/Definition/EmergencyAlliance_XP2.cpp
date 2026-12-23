@@ -12,11 +12,6 @@ uint32 GameCore::Definition::EmergencyAlliance_XP2::GetTypeHash() const {
     return m_EmergencyTypeHash;
 }
 
-// Linux XP2 RVA 0x21d5ad0
-bool GameCore::Definition::EmergencyAlliance_XP2::IsHostile() const {
-    return m_Hostile;
-}
-
 // Linux XP2 RVA 0x22315e0
 void GameCore::Definition::EmergencyAlliance_XP2::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
