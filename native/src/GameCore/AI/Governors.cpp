@@ -1,39 +1,97 @@
+#include <algorithm>
+#include "FAutoVariableAccess.inl"
+#include "FAutoVariableConstructor.inl"
+#include "FAutoVariableDestructor.inl"
+#include "FAutoArchiveClassContainer.inl"
+#include "FixedPointT.inl"
+#include "GameCore/IndexList.inl"
 #include "GameCore/ParentPtr.inl"
+#include "AutoVariable/Functions.hpp"
+#include "GameCore/Player/CityID.hpp"
 #include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Governor/Instance.hpp"
 #include "GameCore/AI/Governors.hpp"
 #include "GameCore/AI/Control/Handle.hpp"
 #include "GameCore/AI/CultureAi.hpp"
+#include "GameCore/AI/Diplomatic.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
-#include "GameCore/City/Instance.hpp"
+#include "GameCore/AI/UnitProduction.hpp"
+#include "GameCore/Interfaces/ILoggingManager1.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Governor.hpp"
 #include "GameCore/Definition/GovernorPromotion.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
-#include "GameCore/Messages/Manager.hpp"
 #include "GameCore/Messages/PlayerOperation.hpp"
-#include "GameCore/Player/CityID.hpp"
 #include "GameCore/Player/Governors.hpp"
 #include "GameCore/Player/IInstance.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Operations/Manager.hpp"
+#include "GameCore/Player/Operations/Request.hpp"
+#include "GameCore/Player/Signals.hpp"
+#include "Data/TypedVariantVectorMap.hpp"
+#include "GameCore/Message/Functions.inl"
+#include "GameCore/Message/Signal.inl"
 
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x2116c00
 const GameCore::AI::Governors & Governors::Get(const GameCore::Player::IInstance & player) {
-    return Get(&player);
+    return static_cast<const Governors &>(*player.GetAIComponentByIndex(ms_uiComponentIndex));
 }
 
 // Linux XP2 RVA 0x2116c70
 GameCore::AI::Governors & Governors::Edit(GameCore::Player::IInstance & player) {
-    return Edit(&player);
+    return static_cast<Governors &>(*player.EditAIComponentByIndex(ms_uiComponentIndex));
 }
 
 // Linux XP2 RVA 0x2116d00
 GameCore::AI::Governors * Governors::Create() {
-    return new Governors;
+    return new (Platform::GetMemBlockType(),
+                "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/Governors.cpp",
+                0x186, 0x33, 0) Governors();
 }
+
+// Linux XP2 RVA 0x2116be0
+const GameCore::AI::Governors & Governors::Get(const GameCore::Player::IInstance * player) {
+    return static_cast<const Governors &>(*player->GetAIComponentByIndex(ms_uiComponentIndex));
+}
+
+// Linux XP2 RVA 0x2116c50
+GameCore::AI::Governors & Governors::Edit(GameCore::Player::IInstance * player) {
+    return static_cast<Governors &>(*player->EditAIComponentByIndex(ms_uiComponentIndex));
+}
+
+// Linux XP2 RVA 0x2116bb0
+const GameCore::AI::Governors & Governors::Get(GameCore::PlayerTypes player) {
+    const auto & instance = GameCore::Player::Manager::GetInstance().GetPlayer(player);
+    return static_cast<const Governors &>(*instance.GetAIComponentByIndex(ms_uiComponentIndex));
+}
+
+// Linux XP2 RVA 0x2116c20
+GameCore::AI::Governors & Governors::Edit(GameCore::PlayerTypes player) {
+    auto & instance = GameCore::Player::Manager::GetInstance().GetPlayer(player);
+    return static_cast<Governors &>(*instance.EditAIComponentByIndex(ms_uiComponentIndex));
+}
+
+// Linux XP2 RVA 0x2117060
+void Governors::Initialize(GameCore::Player::IInstance * player) {
+    m_player = static_cast<GameCore::Player::Instance *>(player);
+    InitArchive();
+    InitializeLists();
+}
+
+// Linux XP2 RVA 0x2116c90
+void Governors::Register(const char * componentID, GameCore::Player::CreateAIComponentFunc create) {
+    ms_uiComponentIndex = GameCore::Player::Manager::GetInstance().RegisterAIComponent(componentID, create);
+}
+
+// Linux XP2 RVA 0x2116fb0
+// Linux XP2 RVA 0x2117040
+Governors::~Governors() = default;
 
 // Linux XP2 RVA 0x21170b0
 void Governors::Uninitialize() {
@@ -52,8 +110,174 @@ bool Governors::ReceiveContract(GameCore::AI::Control::Handle & contract) {
 // Linux XP2 RVA 0x2115d40
 void Governors::InitArchive() {
     m_syncArchive.SetID(m_player->IsParticipant()
-        ? Player::ComponentID{m_player->GetID(), 0, Player::ComponentID::AI_GOVERNORS}.GetBits()
+        ? GameCore::Player::ComponentID{m_player->GetID(), 0,
+                                        GameCore::Player::ComponentID::AI_GOVERNORS}.GetBits()
         : UINT32_MAX);
+    GameCore::Context::Globals::GetLogging()->SetLogFileName(
+        AI_GOVERNOR_LOGGING, L"AI_Governors.csv", 0,
+        "Game Turn, Player, Governor, Assignment, Promotions");
+    GameCore::Context::Globals::GetLogging()->SetTypeEnabled(
+        AI_GOVERNOR_LOGGING,
+        GameCore::Context::Globals::GetLogging()->IsEnabled(0x10b39140));
+}
+
+// Linux XP2 RVA 0x2118080
+GameCore::AI::OffTurnProcessingStatus Governors::DoOffTurn(
+    GameCore::AI::ShouldContinueFunction shouldContinue) {
+    GameCore::AI::OffTurnProcessingStatus status =
+        GameCore::AI::OffTurnProcessingStatus::NOT_PROCESSED;
+    if (!m_doneOffTurn.get() && m_player->GetGrandStrategicAI().GetUnitProduction().IsReady() &&
+        m_player->GetCultureAI().HasAnalyzedPolicyTree() &&
+        m_player->GetDiplomaticAI().HasAnalyzedDiplomaticRelations()) {
+        GameCore::AI::GlobalAi & globalAi = GameCore::Context::Globals::GetGame()->GetGlobalAi();
+        globalAi.SubmitJob(m_governorAnalyzer, "Governor Analyzer");
+        globalAi.RunJobs();
+        m_doneOffTurn = true;
+        status = shouldContinue();
+    }
+    return status;
+}
+
+// Linux XP2 RVA 0x2117eb0
+GameCore::FixedPoint Governors::BestGovernorValue() const {
+    const GameCore::Player::Governors & playerGovernors =
+        GameCore::Player::Governors::Get(m_player->GetID());
+    GameCore::FixedPoint bestValue(0);
+    for (uint governor = 0;
+         governor < GameCore::Definitions::GetGovernorDefinitions().GetCount(); ++governor) {
+        if (playerGovernors.HasGovernor(static_cast<GameCore::GovernorTypes>(governor))) {
+            for (const auto & promotionAnalysis : m_governorPromotionAnalyzers.get()) {
+                if (promotionAnalysis.HasGovernor(static_cast<GameCore::GovernorTypes>(governor)) &&
+                    promotionAnalysis.Value() > bestValue) {
+                    bestValue = promotionAnalysis.Value();
+                }
+            }
+        } else {
+            bestValue = std::max(bestValue, m_governorAnalyzers.get()[governor].Value());
+        }
+    }
+    return bestValue;
+}
+
+// Linux XP2 RVA 0x2116d70
+Governors::Governors()
+    : m_syncArchive(*this, "AI::Governors", AutoVariable::GetSyncManager()),
+      m_doneOffTurn("m_doneOffTurn", m_syncArchive, false, false),
+      m_governorAnalyzers("m_governorAnalyzers", m_syncArchive),
+      m_governorPromotionAnalyzers("m_governorPromotionAnalyzers", m_syncArchive) {}
+
+// Linux XP2 RVA 0x2115e10
+void Governors::InitializeLists() {
+    m_offTurnSignal = m_player->GetSignals().OnOffTurnProcessing.Subscribe(
+        GameCore::Message::Slot(this, &Governors::DoOffTurn));
+    m_receivedContractSignal = m_player->GetSignals().OnReceivedNewContract.Subscribe(
+        GameCore::Message::Slot(this, &Governors::ReceiveContract));
+    m_startTurnSignal = m_player->GetSignals().OnStartNewTurn.Subscribe(
+        [this](GameCore::AI::Control::ControlPriority) {
+            m_doneOffTurn.edit() = false;
+            m_governorAnalyzer.ResetTurn();
+            return true;
+        });
+
+    m_governorAnalyzers.edit().Reset();
+    m_governorPromotionAnalyzers.edit().Reset();
+    for (uint i = 0; i < GameCore::Definitions::GetGovernorDefinitions().GetCount(); ++i) {
+        m_governorAnalyzers.edit()[static_cast<int>(i)].Initialize(
+            static_cast<GameCore::GovernorTypes>(i), m_player.get());
+    }
+    for (uint i = 0; i < GameCore::Definitions::GetGovernorPromotionDefinitions().GetCount(); ++i) {
+        m_governorPromotionAnalyzers.edit()[static_cast<int>(i)].Initialize(
+            static_cast<GameCore::GovernorPromotionTypes>(i), m_player.get());
+    }
+    m_governorAnalyzer.Initialize(m_governorAnalyzers.edit(), m_governorPromotionAnalyzers.edit(),
+                                  m_player->IsMajor());
+}
+
+// Linux XP2 RVA 0x2117120
+void Governors::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool) {
+    if (priority != GameCore::AI::Control::ControlPriority{2}) return;
+    LogGovernorAnalysis();
+    if (m_player->IsHuman()) return;
+
+    const GameCore::Player::Governors & playerGovernors =
+        GameCore::Player::Governors::Get(m_player.get());
+    GameCore::FixedPoint bestScore(0);
+    if (playerGovernors.CanAppoint() || playerGovernors.CanPromote()) {
+        const auto & kGovernors = GameCore::Definitions::GetGovernorDefinitions();
+        const auto & governorPromotions = GameCore::Definitions::GetGovernorPromotionDefinitions();
+        (void)governorPromotions;
+        GameCore::GovernorTypes bestGovernor{-1};
+        GameCore::GovernorPromotionTypes bestPromotion{-1};
+        for (auto it = kGovernors.begin(); it != kGovernors.end(); ++it) {
+            const auto & governorDefinition = *it;
+            const GameCore::GovernorTypes governor =
+                static_cast<GameCore::GovernorTypes>(governorDefinition->GetCollectionIndex());
+            if (playerGovernors.HasGovernor(governor)) {
+                for (const auto * const & promotion : governorDefinition->GetPromotionCollection()) {
+                    if (!promotion) continue;
+                    if (m_governorPromotionAnalyzers.get()[
+                            static_cast<int>(promotion->GetCollectionIndex())].Value() > bestScore) {
+                        if (playerGovernors.GetGovernor(governor)) {
+                            if (!playerGovernors.GetGovernor(governor)->HasPromotion(
+                                    static_cast<GameCore::GovernorPromotionTypes>(
+                                        promotion->GetCollectionIndex()))) {
+                                if (playerGovernors.CanEarnPromotion(
+                                        playerGovernors.GetGovernor(governor),
+                                        static_cast<GameCore::GovernorPromotionTypes>(
+                                            promotion->GetCollectionIndex()))) {
+                                    if (m_governorPromotionAnalyzers.get()[
+                                            static_cast<int>(promotion->GetCollectionIndex())].Value() >
+                                        bestScore) {
+                                        bestScore = m_governorPromotionAnalyzers.get()[
+                                            static_cast<int>(promotion->GetCollectionIndex())].Value();
+                                        bestPromotion = static_cast<GameCore::GovernorPromotionTypes>(
+                                            promotion->GetCollectionIndex());
+                                        bestGovernor = governor;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            } else if (m_governorAnalyzers.get()[static_cast<int>(governor)].Value() > bestScore) {
+                bestScore = m_governorAnalyzers.get()[static_cast<int>(governor)].Value();
+                bestPromotion = GameCore::GovernorPromotionTypes{-1};
+                bestGovernor = governor;
+            }
+        }
+
+        if (bestGovernor != GameCore::GovernorTypes{-1}) {
+            if (bestPromotion != GameCore::GovernorPromotionTypes{-1}) {
+                GameCore::Player::Operations::Request promoteGovernorRequest;
+                GameCore::Player::Operations::ParameterMap promoteGovernorData;
+                promoteGovernorData.SetVariant(0xaf5e1625u, static_cast<int>(bestGovernor));
+                promoteGovernorData.SetVariant(0x6d4bd4eau, static_cast<int>(bestPromotion));
+                GameCore::Player::Operations::Manager::MakeRequest(
+                    m_player->GetID(), GameCore::Player::Operations::Types::PROMOTE_GOVERNOR,
+                    promoteGovernorData, &promoteGovernorRequest);
+                if (GameCore::Player::Operations::Manager::CanStart(
+                        m_player->GetID(), promoteGovernorRequest, false, nullptr)) {
+                    GameCore::Messages::PlayerOperation promoteGovernor(
+                        m_player->GetID(), promoteGovernorRequest);
+                    promoteGovernor.Execute();
+                }
+            } else {
+                GameCore::Player::Operations::Request appointGovernorRequest;
+                GameCore::Player::Operations::ParameterMap appointGovernorData;
+                appointGovernorData.SetVariant(0xaf5e1625u, static_cast<int>(bestGovernor));
+                GameCore::Player::Operations::Manager::MakeRequest(
+                    m_player->GetID(), GameCore::Player::Operations::Types::APPOINT_GOVERNOR,
+                    appointGovernorData, &appointGovernorRequest);
+                if (GameCore::Player::Operations::Manager::CanStart(
+                        m_player->GetID(), appointGovernorRequest, false, nullptr)) {
+                    GameCore::Messages::PlayerOperation appointGovernor(
+                        m_player->GetID(), appointGovernorRequest);
+                    appointGovernor.Execute();
+                }
+            }
+        }
+    }
+    DoKnapsackAssignments();
 }
 
 } // namespace GameCore::AI
