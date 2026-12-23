@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/AI/VictorySupportFunctions.hpp"
@@ -15,19 +16,34 @@
 #include "GameCore/Definition/PseudoYield.hpp"
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Game/Eras.hpp"
+#include "GameCore/Game/Culture.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
+#include "GameCore/Game/GreatWork.hpp"
 #include "GameCore/Game/Religion.hpp"
+#include "GameCore/Message/Functions.inl"
+#include "GameCore/AI/CityKnowledge.hpp"
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Religion.hpp"
 #include "GameCore/Player/Stats.hpp"
+#include "GameCore/Utilities/Functions.hpp"
+
+#include <utility>
+
+namespace GameCore {
+extern YieldTypes YIELD_FAITH, YIELD_CULTURE, YIELD_SCIENCE;
+}
 
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x21d9db0
 bool VictorySupportFunctions::MeetsCondition(uint conditionHash, const GameCore::Player::Instance & player, int threshold, const char * stringVal) {
     auto found = m_victoryConditionFunctions.find(conditionHash);
-    return found != m_victoryConditionFunctions.end() && found->second(player, threshold, stringVal);
+    if (found != m_victoryConditionFunctions.end())
+        return m_victoryConditionFunctions[conditionHash](player, threshold, stringVal);
+    return false;
 }
 
 // Linux XP2 RVA 0x21dba50
@@ -47,6 +63,147 @@ namespace GameCore::AI {
 // Linux XP2 RVA 0x21d9ee0
 VictorySupportFunctions::VictorySupportFunctions() = default;
 
+// Linux XP2 RVA 0x21d9f10
+void VictorySupportFunctions::Initialize() {
+    m_victoryConditionFunctions[static_cast<const uint &>(GameCore::Utilities::MakeHash("Good Faith City"))] =
+        // Linux XP2 RVA 0x21dc250
+        [this](const GameCore::Player::Instance & player, int threshold, const char *) {
+            return GoodYieldCity(player, threshold, GameCore::YIELD_FAITH);
+        };
+    m_victoryConditionFunctions[static_cast<const uint &>(GameCore::Utilities::MakeHash("Founded Religion"))] =
+        GameCore::Message::Slot(this, &VictorySupportFunctions::FoundedReligion);
+    m_victoryConditionFunctions[static_cast<const uint &>(GameCore::Utilities::MakeHash("Unconverted Cities"))] =
+        GameCore::Message::Slot(this, &VictorySupportFunctions::UnconvertedCities);
+    m_victoryConditionFunctions[static_cast<const uint &>(GameCore::Utilities::MakeHash("Good Culture City"))] =
+        // Linux XP2 RVA 0x21dc350
+        [this](const GameCore::Player::Instance & player, int threshold, const char *) {
+            return GoodYieldCity(player, threshold, GameCore::YIELD_CULTURE);
+        };
+    m_victoryConditionFunctions[static_cast<const uint &>(GameCore::Utilities::MakeHash("Good Culture"))] =
+        // Linux XP2 RVA 0x21dc450
+        [this](const GameCore::Player::Instance & player, int threshold, const char *) {
+            return GoodYieldEmpire(player, threshold, GameCore::YIELD_CULTURE);
+        };
+    m_victoryConditionFunctions[static_cast<const uint &>(GameCore::Utilities::MakeHash("Has Great Writer"))] =
+        // Linux XP2 RVA 0x21dc550
+        [this](const GameCore::Player::Instance & player, int threshold, const char *) {
+            return HasGreatPerson(player, threshold,
+                                  GameCore::Definitions::GetGreatPersonClassDefinitions().Find(
+                                      GameCore::Utilities::MakeHash("GREAT_PERSON_CLASS_WRITER")));
+        };
+    m_victoryConditionFunctions[static_cast<const uint &>(GameCore::Utilities::MakeHash("Has Great Artist"))] =
+        // Linux XP2 RVA 0x21dc680
+        [this](const GameCore::Player::Instance & player, int threshold, const char *) {
+            return HasGreatPerson(player, threshold,
+                                  GameCore::Definitions::GetGreatPersonClassDefinitions().Find(
+                                      GameCore::Utilities::MakeHash("GREAT_PERSON_CLASS_ARTIST")));
+        };
+    m_victoryConditionFunctions[static_cast<const uint &>(GameCore::Utilities::MakeHash("Has Great Musician"))] =
+        // Linux XP2 RVA 0x21dc7b0
+        [this](const GameCore::Player::Instance & player, int threshold, const char *) {
+            return HasGreatPerson(player, threshold,
+                                  GameCore::Definitions::GetGreatPersonClassDefinitions().Find(
+                                      GameCore::Utilities::MakeHash("GREAT_PERSON_CLASS_MUSICIAN")));
+        };
+    m_victoryConditionFunctions[static_cast<const uint &>(GameCore::Utilities::MakeHash("Has Great Works"))] =
+        GameCore::Message::Slot(this, &VictorySupportFunctions::HasGreatWorks);
+    m_victoryConditionFunctions[static_cast<const uint &>(GameCore::Utilities::MakeHash("Tourists Taken"))] =
+        GameCore::Message::Slot(this, &VictorySupportFunctions::TouristsTaken);
+    m_victoryConditionFunctions[static_cast<const uint &>(GameCore::Utilities::MakeHash("Has Taken Capital"))] =
+        GameCore::Message::Slot(this, &VictorySupportFunctions::HasTakenCapital);
+    m_victoryConditionFunctions[static_cast<const uint &>(GameCore::Utilities::MakeHash("Has Opponents"))] =
+        GameCore::Message::Slot(this, &VictorySupportFunctions::HasOpponents);
+    m_victoryConditionFunctions[static_cast<const uint &>(GameCore::Utilities::MakeHash("Leads Military"))] =
+        GameCore::Message::Slot(this, &VictorySupportFunctions::AheadInMilitary);
+    m_victoryConditionFunctions[static_cast<const uint &>(GameCore::Utilities::MakeHash("Leads Score"))] =
+        GameCore::Message::Slot(this, &VictorySupportFunctions::AheadInScore);
+    m_victoryConditionFunctions[static_cast<const uint &>(GameCore::Utilities::MakeHash("Next Lower Score"))] =
+        GameCore::Message::Slot(this, &VictorySupportFunctions::LeadsNextPlaceInScore);
+    m_victoryConditionFunctions[static_cast<const uint &>(GameCore::Utilities::MakeHash("Good Tech City"))] =
+        // Linux XP2 RVA 0x21dc8e0
+        [this](const GameCore::Player::Instance & player, int threshold, const char *) {
+            return GoodYieldCity(player, threshold, GameCore::YIELD_SCIENCE);
+        };
+    m_victoryConditionFunctions[static_cast<const uint &>(GameCore::Utilities::MakeHash("Is Ancient"))] =
+        // Linux XP2 RVA 0x21dc9e0
+        [this](const GameCore::Player::Instance & player, int threshold, const char *) {
+            return IsInEra(player, threshold, GameCore::Utilities::MakeHash("ERA_ANCIENT"));
+        };
+    m_victoryConditionFunctions[static_cast<const uint &>(GameCore::Utilities::MakeHash("Is Classical"))] =
+        // Linux XP2 RVA 0x21dcaf0
+        [this](const GameCore::Player::Instance & player, int threshold, const char *) {
+            return IsInEra(player, threshold, GameCore::Utilities::MakeHash("ERA_CLASSICAL"));
+        };
+    m_victoryConditionFunctions[static_cast<const uint &>(GameCore::Utilities::MakeHash("Is Medieval"))] =
+        // Linux XP2 RVA 0x21dcc00
+        [this](const GameCore::Player::Instance & player, int threshold, const char *) {
+            return IsInEra(player, threshold, GameCore::Utilities::MakeHash("ERA_MEDIEVAL"));
+        };
+    m_victoryConditionFunctions[static_cast<const uint &>(GameCore::Utilities::MakeHash("Is Renaissance"))] =
+        // Linux XP2 RVA 0x21dcd10
+        [this](const GameCore::Player::Instance & player, int threshold, const char *) {
+            return IsInEra(player, threshold, GameCore::Utilities::MakeHash("ERA_RENAISSANCE"));
+        };
+    m_victoryConditionFunctions[static_cast<const uint &>(GameCore::Utilities::MakeHash("Is Industrial"))] =
+        // Linux XP2 RVA 0x21dce20
+        [this](const GameCore::Player::Instance & player, int threshold, const char *) {
+            return IsInEra(player, threshold, GameCore::Utilities::MakeHash("ERA_INDUSTRIAL"));
+        };
+    m_victoryConditionFunctions[static_cast<const uint &>(GameCore::Utilities::MakeHash("Is Modern"))] =
+        // Linux XP2 RVA 0x21dcf30
+        [this](const GameCore::Player::Instance & player, int threshold, const char *) {
+            return IsInEra(player, threshold, GameCore::Utilities::MakeHash("ERA_MODERN"));
+        };
+    m_victoryConditionFunctions[static_cast<const uint &>(GameCore::Utilities::MakeHash("Is Atomic"))] =
+        // Linux XP2 RVA 0x21dd040
+        [this](const GameCore::Player::Instance & player, int threshold, const char *) {
+            return IsInEra(player, threshold, GameCore::Utilities::MakeHash("ERA_ATOMIC"));
+        };
+    m_victoryConditionFunctions[static_cast<const uint &>(GameCore::Utilities::MakeHash("Is Information"))] =
+        // Linux XP2 RVA 0x21dd150
+        [this](const GameCore::Player::Instance & player, int threshold, const char *) {
+            return IsInEra(player, threshold, GameCore::Utilities::MakeHash("ERA_INFORMATION"));
+        };
+    m_victoryConditionFunctions[static_cast<const uint &>(GameCore::Utilities::MakeHash("Has Science Wonders"))] =
+        GameCore::Message::Slot(this, &VictorySupportFunctions::HasScientificWonder);
+    m_victoryConditionFunctions[static_cast<const uint &>(GameCore::Utilities::MakeHash("Has Tech Lead"))] =
+        GameCore::Message::Slot(this, &VictorySupportFunctions::HasTechLead);
+    m_victoryConditionFunctions[static_cast<const uint &>(GameCore::Utilities::MakeHash("Finished Space Project"))] =
+        GameCore::Message::Slot(this, &VictorySupportFunctions::FinishedSpaceProject);
+    m_victoryConditionFunctions[static_cast<const uint &>(GameCore::Utilities::MakeHash("Lags Military"))] =
+        GameCore::Message::Slot(this, &VictorySupportFunctions::BehindInMilitary);
+    m_victoryConditionFunctions[static_cast<const uint &>(GameCore::Utilities::MakeHash("Has Diplomatic Victory Points"))] =
+        GameCore::Message::Slot(this, &VictorySupportFunctions::HasTakenCapital);
+    m_victoryConditionFunctions[static_cast<const uint &>(GameCore::Utilities::MakeHash("Leads Diplomatic Victory Points"))] =
+        GameCore::Message::Slot(this, &VictorySupportFunctions::HasTakenCapital);
+    m_victoryConditionFunctions[static_cast<const uint &>(GameCore::Utilities::MakeHash("Percentage Diplomatic Victory Points"))] =
+        GameCore::Message::Slot(this, &VictorySupportFunctions::HasTakenCapital);
+    m_victoryConditionFunctions[static_cast<const uint &>(GameCore::Utilities::MakeHash("Has Agenda"))] =
+        GameCore::Message::Slot(this, &VictorySupportFunctions::HasAgenda);
+    m_victoryConditionFunctions[static_cast<const uint &>(GameCore::Utilities::MakeHash("Has Settle Spot"))] =
+        GameCore::Message::Slot(this, &VictorySupportFunctions::CanSeeSettleSpot);
+    m_victoryConditionFunctions[static_cast<const uint &>(GameCore::Utilities::MakeHash("Fewer Cities"))] =
+        GameCore::Message::Slot(this, &VictorySupportFunctions::FewCities);
+    m_victoryConditionFunctions[static_cast<const uint &>(GameCore::Utilities::MakeHash("Cities Under Threat"))] =
+        GameCore::Message::Slot(this, &VictorySupportFunctions::FewCityUnderThreat);
+    m_victoryConditionFunctions[static_cast<const uint &>(GameCore::Utilities::MakeHash("Major Civ Wars"))] =
+        GameCore::Message::Slot(this, &VictorySupportFunctions::FewMajorWars);
+    m_victoryConditionFunctions[static_cast<const uint &>(GameCore::Utilities::MakeHash("Is In Dark Age"))] =
+        GameCore::Message::Slot(this, &VictorySupportFunctions::IsInDarkAge);
+    m_victoryConditionFunctions[static_cast<const uint &>(GameCore::Utilities::MakeHash("Call Lua Function"))] =
+        GameCore::Message::Slot(this, &VictorySupportFunctions::CallLuaFunction);
+    m_victoryConditionFunctions[static_cast<const uint &>(GameCore::Utilities::MakeHash("Is On Island"))] =
+        GameCore::Message::Slot(this, &VictorySupportFunctions::IsOnIsland);
+    m_victoryConditionFunctions[static_cast<const uint &>(GameCore::Utilities::MakeHash("Cannot Found Religion"))] =
+        GameCore::Message::Slot(this, &VictorySupportFunctions::CannotFoundReligion);
+    m_victoryConditionFunctions[static_cast<const uint &>(GameCore::Utilities::MakeHash("Handicap at or below"))] =
+        GameCore::Message::Slot(this, &VictorySupportFunctions::HandicapBelow);
+    m_victoryConditionFunctions[static_cast<const uint &>(GameCore::Utilities::MakeHash("Religion Destroyed"))] =
+        GameCore::Message::Slot(this, &VictorySupportFunctions::ReligionDestroyed);
+    m_victoryConditionFunctions[static_cast<const uint &>(GameCore::Utilities::MakeHash("Is Not Major"))] =
+        GameCore::Message::Slot(this, &VictorySupportFunctions::IsNotMajorCiv);
+}
+
 // Linux XP2 RVA 0x21db850
 bool VictorySupportFunctions::FewCities(const GameCore::Player::Instance & player, int threshold, const char *) {
     return static_cast<int>(player.GetCities().GetCount()) <= threshold;
@@ -60,6 +217,179 @@ bool VictorySupportFunctions::HandicapBelow(const GameCore::Player::Instance & p
 // Linux XP2 RVA 0x21dbc90
 bool VictorySupportFunctions::IsNotMajorCiv(const GameCore::Player::Instance & player, int threshold, const char *) {
     return !player.IsMajor();
+}
+
+} // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x21daab0
+bool VictorySupportFunctions::FoundedReligion(const GameCore::Player::Instance & player, int, const char *) {
+    return player.GetReligion().HasCreatedReligion();
+}
+
+// Linux XP2 RVA 0x21db920
+bool VictorySupportFunctions::FewMajorWars(const GameCore::Player::Instance & player, int threshold, const char *) {
+    return player.GetDiplomacy().NumMajorCivWars() <= threshold;
+}
+
+// Linux XP2 RVA 0x21db940
+bool VictorySupportFunctions::IsInDarkAge(const GameCore::Player::Instance & player, int, const char *) {
+    return GameCore::Game::Eras::Get().HasDarkAge(player.GetID());
+}
+
+// Linux XP2 RVA 0x21dbee0
+bool VictorySupportFunctions::HasGreatPerson(const GameCore::Player::Instance & player, int threshold,
+                                              const GameCore::Definition::GreatPersonClass * gpType) {
+    if (!gpType) return false;
+    const GameCore::GreatPersonClassTypes greatPerson =
+        static_cast<GameCore::GreatPersonClassTypes>(gpType->GetCollectionIndex());
+    return GameCore::Game::GreatPeople::Get().CountPeopleReceivedByPlayer(greatPerson, player.GetID()) >= threshold;
+}
+
+// Linux XP2 RVA 0x21db7f0
+bool VictorySupportFunctions::CanSeeSettleSpot(const GameCore::Player::Instance & player, int threshold, const char *) {
+    GameCore::PlotCoord bestSpot;
+    return player.GetGrandStrategicAI().GetBestSettleLocation(bestSpot, GameCore::PlotCoord{}) >= threshold;
+}
+
+// Linux XP2 RVA 0x21dbf30
+bool VictorySupportFunctions::IsInEra(const GameCore::Player::Instance & player, int, uint eraHash) {
+    const auto * era = GameCore::Definitions::GetEraDefinitions().Find(eraHash);
+    if (!era || static_cast<int>(player.GetEra()) == -1) return false;
+    const int currentChronology = GameCore::Definitions::GetEraDefinitions()
+                                      .At(static_cast<uint32>(player.GetEra()))->GetChronologyIndex();
+    if (currentChronology >= era->GetChronologyIndex()) return true;
+    return false;
+}
+
+// Linux XP2 RVA 0x21dac90
+bool VictorySupportFunctions::HasGreatWorks(const GameCore::Player::Instance & player, int threshold, const char *) {
+    int numGreatWorks = 0;
+    for (const auto & greatWork : GameCore::Game::Culture::Get().GetGreatWorks()) {
+        if (greatWork.m_ePlayer == player.GetID()) ++numGreatWorks;
+    }
+    return numGreatWorks >= threshold;
+}
+
+// Linux XP2 RVA 0x21daad0
+bool VictorySupportFunctions::UnconvertedCities(const GameCore::Player::Instance & player, int threshold,
+                                                 const char *) {
+    int numNonreligiousCities = 0;
+    const auto & knowledge = player.GetTargets().GetKnowledgeBase();
+    for (const auto & cityKnowledge : knowledge.GetKnownCities()) {
+        if (static_cast<int>(cityKnowledge.GetReligion()) <= 0) ++numNonreligiousCities;
+    }
+    return numNonreligiousCities >= threshold;
+}
+
+// Linux XP2 RVA 0x21db770
+bool VictorySupportFunctions::HasAgenda(const GameCore::Player::Instance & player, int, const char * agendaName) {
+    const auto * agendaDef = GameCore::Definitions::GetAgendaDefinitions().Find(agendaName);
+    const GameCore::AgendaTypes agenda = agendaDef
+        ? static_cast<GameCore::AgendaTypes>(agendaDef->GetCollectionIndex())
+        : static_cast<GameCore::AgendaTypes>(-1);
+    const auto & playerAgendas = player.GetAgendas();
+    return std::find(playerAgendas.begin(), playerAgendas.end(), agenda) != playerAgendas.end();
+}
+
+// Linux XP2 RVA 0x21db5f0
+bool VictorySupportFunctions::FinishedSpaceProject(const GameCore::Player::Instance & player, int threshold,
+                                                    const char *) {
+    int numCompleted = 0;
+    const auto & playerStats = player.GetStats();
+    for (const auto & project : GameCore::Definitions::GetProjectDefinitions()) {
+        if (project->IsSpaceRace() &&
+            playerStats.GetNumProjectsAdvanced(static_cast<GameCore::ProjectTypes>(project->GetCollectionIndex())) > 0)
+            ++numCompleted;
+    }
+    return numCompleted >= threshold;
+}
+
+// Linux XP2 RVA 0x21db0b0
+bool VictorySupportFunctions::LeadsNextPlaceInScore(const GameCore::Player::Instance & player, int threshold,
+                                                     const char *) {
+    const int numAliveMajors = GameCore::Player::Manager::GetInstance().GetAliveMajorsCount();
+    const int score = player.GetScore();
+    int ranking = numAliveMajors;
+    const auto & aliveMajors = GameCore::Player::Manager::GetInstance().GetAliveMajors();
+    int nextLowestScore = -1;
+    for (const auto * aliveMajor : aliveMajors) {
+        const int currentScore = aliveMajor->GetScore();
+        if (currentScore < score) {
+            --ranking;
+            if (currentScore >= nextLowestScore || nextLowestScore < 0) nextLowestScore = currentScore;
+        }
+    }
+    return nextLowestScore + threshold < score;
+}
+
+// Linux XP2 RVA 0x21dae90
+bool VictorySupportFunctions::HasOpponents(const GameCore::Player::Instance & player, int threshold, const char *) {
+    int numOpponents = 0;
+    const auto & playerDiplomacy = player.GetDiplomacy();
+    for (const GameCore::PlayerTypes & other : GameCore::Player::Manager::GetInstance().GetAliveMajorIDs()) {
+        if (playerDiplomacy.HasDenounced(other) || playerDiplomacy.HasBeenDenouncedBy(other) ||
+            playerDiplomacy.IsAtWarWith(other)) {
+            ++numOpponents;
+        }
+    }
+    return numOpponents >= threshold;
+}
+
+// Linux XP2 RVA 0x21db870
+bool VictorySupportFunctions::FewCityUnderThreat(const GameCore::Player::Instance & player, int threshold,
+                                                  const char *) {
+    int numUnderThreat = 0;
+    for (const auto & city : player.GetCities()) {
+        if (city.GetCityBuildAI().IsUnderThreat()) {
+            if (numUnderThreat >= threshold) return false;
+            ++numUnderThreat;
+        }
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x21db000
+bool VictorySupportFunctions::AheadInScore(const GameCore::Player::Instance & player, int threshold, const char *) {
+    int numAliveMajors = GameCore::Player::Manager::GetInstance().GetAliveMajorsCount();
+    int ranking = numAliveMajors;
+    const int score = player.GetScore();
+    const int currentRanking = static_cast<int>(threshold * 0.01f * numAliveMajors + 0.5f);
+    for (const auto * aliveMajor : GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
+        if (aliveMajor->GetScore() > score && --ranking <= currentRanking) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x21dbcb0
+bool VictorySupportFunctions::GoodYieldCity(const GameCore::Player::Instance & player, int threshold,
+                                             GameCore::YieldTypes yield) {
+    for (const auto & city : player.GetCities().GetList()) {
+        if (city.GetCityBuildAI().YieldAdvantage(yield, false) >= GameCore::FixedPoint{threshold}) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x21dbd90
+bool VictorySupportFunctions::GoodYieldEmpire(const GameCore::Player::Instance & player, int threshold,
+                                               GameCore::YieldTypes yield) {
+    const auto playerYield = player.GetStats().GetYield(yield, true);
+    const auto & playerDiplomacy = player.GetDiplomacy();
+    int ranking = 0;
+    int numMajorsMet = 0;
+    for (const GameCore::Player::Instance * const & major :
+         GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
+        if (major->GetID() == player.GetID()) {
+            ++ranking;
+            ++numMajorsMet;
+        } else if (playerDiplomacy.HasMet(major->GetID())) {
+            ++numMajorsMet;
+            if (major->GetStats().GetYield(yield, true) <= playerYield) ++ranking;
+        }
+    }
+    const int neededRanking = numMajorsMet * threshold / 100;
+    return ranking >= neededRanking;
 }
 
 } // namespace GameCore::AI
