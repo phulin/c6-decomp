@@ -478,11 +478,6 @@ GameCore::AI::DiplomaticStates Diplomacy::GetDiplomaticState(GameCore::PlayerTyp
 // Linux XP2 RVA 0x2aa0a90
 Diplomacy::~Diplomacy() = default;
 
-// Linux XP2 RVA 0x206da50
-const GameCore::Player::DiplomacyBlackboard & Diplomacy::GetBlackboard() const {
-    return m_blackboard.get();
-}
-
 // Linux XP2 RVA 0x206dec0
 GameCore::DiplomaticVisibilityTypes Diplomacy::GetVisibilityOn(GameCore::PlayerTypes player) const {
     return m_diplomaticVisibility.get()[static_cast<size_t>(player)];

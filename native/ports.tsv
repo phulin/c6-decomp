@@ -1124,7 +1124,7 @@ rva	output	evidence	linkage
 0x206da00	src/GameCore/AI/Diplomatic.cpp	included	_ZN8GameCore2AI16ActionEvalVectorixEi
 0x206da10	src/GameCore/AI/Military.cpp	instructions	_ZNK8GameCore2AI8Military17HasAnalyzedForcesEv
 0x206da20	src/GameCore/AI/ActionEvalVector.cpp	instructions	_ZNK8GameCore2AI16ActionEvalVector7IsReadyEv
-0x206da50	src/GameCore/Player/Diplomacy.cpp	native	_ZNK8GameCore6Player9Diplomacy13GetBlackboardEv
+0x206da50	src/GameCore/AI/Diplomatic.cpp	included	_ZNK8GameCore6Player9Diplomacy13GetBlackboardEv
 0x206da80	src/GameCore/Player/Instance.cpp	native	_ZN8GameCore6Player8Instance13EditDiplomacyEv
 0x206dcd0	src/GameCore/AI/Diplomatic.cpp	native	_ZN8GameCore2AI10Diplomatic16AdjustTrustValueENS_11PlayerTypesE11FixedPointTILj8EE
 0x206dd00	src/GameCore/Player/Religion.cpp	included	_ZN8GameCore9Reporting5Event4TypeC2Ejj
