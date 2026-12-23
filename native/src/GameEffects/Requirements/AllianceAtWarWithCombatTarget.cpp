@@ -38,6 +38,7 @@ void AllianceAtWarWithCombatTarget::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x23af850
 bool AllianceAtWarWithCombatTarget::OnInitialize(const GameEffects::RequirementParameters &) {
+    GameEffects::RequirementState state = GameEffects::RequirementState::NeverMet;
     auto * alliance = GetContext()->QueryInterface<GameEffects::IAllianceInterface>();
     if (alliance) {
         const auto [player1, player2, allianceType] = alliance->GetAlliance();
@@ -45,7 +46,7 @@ bool AllianceAtWarWithCombatTarget::OnInitialize(const GameEffects::RequirementP
         auto * combatInterface = GetSubject()->QueryInterface<GameEffects::IProposedCombatInterface>();
         auto * manager = &GameCore::Context::Globals::GetPlayerManager();
         if (combatInterface) {
-            const auto * combat = combatInterface->EditCombat();
+            auto * combat = combatInterface->EditCombat();
             const GameCore::Player::Instance * player = nullptr;
             GameCore::PlayerTypes owner = GameCore::PlayerTypes::NO_PLAYER;
             if (combat->AttackingDistrict) {
@@ -78,12 +79,12 @@ bool AllianceAtWarWithCombatTarget::OnInitialize(const GameEffects::RequirementP
             const bool atWar = player && (player->IsMinor() || player->IsMajor()) &&
                                player->GetDiplomacy().IsAtWarWith(player1) &&
                                player->GetDiplomacy().IsAtWarWith(player2);
-            SetState(static_cast<GameEffects::RequirementState>(3 - static_cast<int>(atWar)));
-            return true;
+            state = static_cast<GameEffects::RequirementState>(3 - static_cast<int>(atWar));
+            goto set_state;
         }
     }
 set_state:
-    SetState(GameEffects::RequirementState::NeverMet);
+    SetState(state);
     return true;
 }
 
