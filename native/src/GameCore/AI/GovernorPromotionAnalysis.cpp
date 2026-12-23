@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/AI/GovernorPromotionAnalysis.hpp"
 #include "AutoVariableString.hpp"
 #include "GameCore/AI/Governors.hpp"

@@ -1,3 +1,4 @@
+#include "Types/VectorLifetime.inl"
 #include "GameCore/AI/Operation/OperationDef.hpp"
 #include "AutoVariableString.hpp"
 #include "GameCore/AI/Operation/TeamDefinition.hpp"

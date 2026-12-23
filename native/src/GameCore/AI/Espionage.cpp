@@ -1,3 +1,4 @@
+#include "FAutoVariableDestructor.inl"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Player/ComponentID.hpp"
 #include "Types/Vector.inl"

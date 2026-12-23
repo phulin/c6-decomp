@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/AI/DefaultDiplomaticActionEvaluator.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/AI/Diplomatic.hpp"

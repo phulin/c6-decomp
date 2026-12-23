@@ -1,3 +1,4 @@
+#include "Types/VectorLifetime.inl"
 #include "FixedPointT.hpp"
 #include "GameCore/AI/Planning/Instance.hpp"
 #include "GameCore/Formation/Movement.hpp"

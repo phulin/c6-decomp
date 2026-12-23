@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/AI/DiplomaticState.hpp"
 #include "AutoVariableString.hpp"

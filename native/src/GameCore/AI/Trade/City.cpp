@@ -1,3 +1,4 @@
+#include "Types/VectorLifetime.inl"
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/AI/Trade/City.hpp"
 #include "AutoVariableString.hpp"
