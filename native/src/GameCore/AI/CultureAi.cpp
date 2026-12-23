@@ -905,10 +905,10 @@ void CultureAi::DoTurnActivate(GameCore::AI::Control::ControlPriority priority,
         GameCore::Congress::Manager & congressManager = GameCore::Congress::Manager::Edit();
         const GameCore::Player::Congress & playerCongress =
             GameCore::Player::Congress::Get(m_player->GetID());
-        Types::Vector<GameCore::DiscussionTypes, Types::LinearAlloc::Default<1u, 0u>> discussions;
-        Types::Vector<GameCore::PlayerTypes, Types::LinearAlloc::Default<1u, 0u>> targets;
-        Types::Vector<GameCore::ProposalRestrictionReasons,
-                      Types::LinearAlloc::Default<1u, 0u>> restrictions;
+        ::Types::Vector<GameCore::DiscussionTypes, ::Types::LinearAlloc::Default<1u, 0u>> discussions;
+        ::Types::Vector<GameCore::PlayerTypes, ::Types::LinearAlloc::Default<1u, 0u>> targets;
+        ::Types::Vector<GameCore::ProposalRestrictionReasons,
+                      ::Types::LinearAlloc::Default<1u, 0u>> restrictions;
         congressManager.GetDiscussionsToDecideOn(
             discussions, targets, restrictions, m_player->GetID());
         if (discussions.size() == targets.size() && discussions.size() == restrictions.size()) {
@@ -975,7 +975,7 @@ void CultureAi::DoTurnActivate(GameCore::AI::Control::ControlPriority priority,
             return left.SoloValue() > right.SoloValue();
         });
 
-    Types::Vector<GameCore::CivicTypes, Types::LinearAlloc::Default<1u, 0u>> desiredCivics;
+    ::Types::Vector<GameCore::CivicTypes, ::Types::LinearAlloc::Default<1u, 0u>> desiredCivics;
     desiredCivics.reserve(m_civicAnalyzers.get().size());
     for (const CivicAnalysis & civic : m_civicAnalyzers.get()) {
         if (civic.TurnsNeeded() >= 0 && !civic.HasBoost())
