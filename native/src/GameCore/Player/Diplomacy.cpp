@@ -3958,10 +3958,12 @@ void Diplomacy::OnPromiseBroken(PlayerTypes eOtherPlayer, PromiseTypes ePromiseT
             fromPlayerID, fromType, fromTarget, szFromMessage, szFromSummary);
 
         Context::Globals::GetGame()->GetSignals().OnPromiseBroken.Dispatch(
-            &owningPlayer, &otherPlayer, ePromiseType);
+            &GetPlayer(), &Context::Globals::GetPlayer(eOtherPlayer), ePromiseType);
         GameCore::Game::DiplomaticRelations::Edit().LogPromiseBroken(
-            &owningPlayer, &otherPlayer, ePromiseType, true);
+            &GetPlayer(), &otherPlayer, ePromiseType, true);
     } else {
+        szPromiseType = static_cast<const Localization::String&>(
+            Localization::Lookup("LOC_NOTIFICATION_PROMISE_TYPE_ON_BORDER"));
         blackboard.ChangeBrokenPledgesOn(eOtherPlayer, 1);
         Localization::String szToMessage =
             Localization::Lookup("LOC_NOTIFICATION_DIPLO_PLEDGE_TO_BROKEN_MESSAGE");
@@ -4042,15 +4044,15 @@ void Diplomacy::OnPromiseBehaviorRepeated(PlayerTypes eOtherPlayer,
         fromPlayerID, fromType, fromTarget, szFromMessage, szFromSummary);
 
     Context::Globals::GetGame()->GetSignals().OnPromiseBroken.Dispatch(
-        &owningPlayer, &otherPlayer, ePromiseType);
+        &GetPlayer(), &Context::Globals::GetPlayer(eOtherPlayer), ePromiseType);
     GameCore::Game::DiplomaticRelations::Edit().LogPromiseBroken(
-        &owningPlayer, &otherPlayer, ePromiseType, false);
+        &GetPlayer(), &otherPlayer, ePromiseType, false);
 }
 
 // Linux XP2 RVA 0x2ab0800
 void Diplomacy::OnPromiseKept(PlayerTypes eOtherPlayer, PromiseTypes ePromiseType) {
     Instance& otherPlayer = Context::Globals::GetPlayer(eOtherPlayer);
-    Instance& owningPlayer = Context::Globals::EditPlayer(GetPlayer().GetID());
+    Instance& owningPlayer = EditPlayer();
     DiplomacyBlackboard& blackboard = owningPlayer.EditDiplomacy().EditBlackboard();
     const bool bPledge = static_cast<unsigned>(ePromiseType) == 0x9c55a0d8u;
 
@@ -4100,10 +4102,12 @@ void Diplomacy::OnPromiseKept(PlayerTypes eOtherPlayer, PromiseTypes ePromiseTyp
             fromPlayerID, fromType, fromTarget, szFromMessage, szFromSummary);
         blackboard.ChangeKeptPromisesOn(otherPlayer.GetID(), 1);
         Context::Globals::GetGame()->GetSignals().OnPromiseKept.Dispatch(
-            &owningPlayer, &otherPlayer, ePromiseType);
+            &GetPlayer(), &otherPlayer, ePromiseType);
         GameCore::Game::DiplomaticRelations::Edit().LogPromiseKept(
-            &owningPlayer, &otherPlayer, ePromiseType);
+            &GetPlayer(), &otherPlayer, ePromiseType);
     } else {
+        szPromiseType = static_cast<const Localization::String&>(
+            Localization::Lookup("LOC_NOTIFICATION_PROMISE_TYPE_ON_BORDER"));
         Localization::String szToMessage =
             Localization::Lookup("LOC_NOTIFICATION_DIPLO_PLEDGE_TO_KEPT_MESSAGE");
         Localization::String szToSummary =
