@@ -92,6 +92,39 @@ int ArmyKnowledge::UnitsAt(uint index, const GameCore::PlotCoord& loc, uint rang
     return static_cast<int>(info.size());
 }
 
+// Linux XP2 RVA 0x1ffef20
+GameCore::IDType ArmyKnowledge::GetUnit(uint unitType, uint index) const {
+    if (unitType >= m_armySize.size()) return static_cast<GameCore::IDType>(-1);
+    if (index >= m_armySize[unitType].size()) return static_cast<GameCore::IDType>(-1);
+    return m_armySize[unitType][index].UnitId;
+}
+
+// Linux XP2 RVA 0x1fff100
+int ArmyKnowledge::UnitsIn(uint index, GameCore::IDType area, GameCore::IDType region,
+                           GameCore::AI::ArmyKnowledge::UnitInfoList& info) const {
+    if (index >= m_armySize.size()) return 0;
+    const auto* map = Context::Globals::GetMap();
+    (void)map;
+    info.clear();
+    for (const auto& unit : m_armySize[index]) {
+        if (unit.AreaId == area || unit.RegionId == region) info.push_back(unit);
+    }
+    return static_cast<int>(info.size());
+}
+
+// Linux XP2 RVA 0x1ffef80
+int ArmyKnowledge::At(uint index, const GameCore::PlotCoord& loc, uint range,
+                      uint numTurns) const {
+    int numInRange = 0;
+    if (index >= m_armySize.size()) return numInRange;
+    const auto* map = Context::Globals::GetMap();
+    for (const auto& info : m_armySize[index]) {
+        if (info.TurnsSinceObservation > numTurns) continue;
+        if (map->GetPlotDistance(loc, info.Location) <= range) ++numInRange;
+    }
+    return numInRange;
+}
+
 // Linux XP2 RVA 0x1fff1a0
 int ArmyKnowledge::Units(uint index, GameCore::AI::ArmyKnowledge::UnitInfoList & info) const {
     if (index >= m_armySize.size()) return 0;
