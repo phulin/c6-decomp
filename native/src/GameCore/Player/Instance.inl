@@ -40,4 +40,9 @@ inline const GameCore::Player::NameManager & Instance::GetNameManager() const {
     return *m_pkNameManager;
 }
 
+// Linux XP2 RVA 0x1fe5670
+inline const GameCore::Player::Diplomacy & Instance::GetDiplomacy() const {
+    return *m_pkDiplomacy;
+}
+
 } // namespace GameCore::Player

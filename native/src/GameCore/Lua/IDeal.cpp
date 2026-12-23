@@ -1,3 +1,4 @@
+#include "GameCore/Diplomacy/Deal/Item/Instance.inl"
 #include "GameCore/Lua/IDeal.hpp"
 #include "GameCore/Diplomacy/Deal/Item/Types.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"

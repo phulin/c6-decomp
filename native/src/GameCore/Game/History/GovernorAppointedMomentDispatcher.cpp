@@ -1,3 +1,4 @@
+#include "GameCore/Governor/Instance.inl"
 #include "GameCore/Game/History/GovernorAppointedMomentDispatcher.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Governor.hpp"

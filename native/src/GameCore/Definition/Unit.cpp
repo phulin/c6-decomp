@@ -344,11 +344,6 @@ uint32 GameCore::Definition::Unit::GetFormationClassHash() const {
     return m_FormationClassHash;
 }
 
-// Linux XP2 RVA 0x242d1e0
-uint32 GameCore::Definition::Unit::GetPromotionClassHash() const {
-    return m_PromotionClassHash;
-}
-
 // Linux XP2 RVA 0x26d76c0
 bool GameCore::Definition::Unit::IsLaunchInquisition() const {
     return m_LaunchInquisition;

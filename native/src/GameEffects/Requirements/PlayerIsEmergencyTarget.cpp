@@ -1,3 +1,4 @@
+#include "GameCore/Emergency/Instance.inl"
 #include "GameEffects/Requirements/PlayerIsEmergencyTarget.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/City/Districts.hpp"

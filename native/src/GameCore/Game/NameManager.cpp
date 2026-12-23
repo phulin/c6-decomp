@@ -1,3 +1,4 @@
+#include "GameCore/Definition/Unit.inl"
 #include "FAutoVariableAccess.inl"
 #include "FAutoVariableConstructor.inl"
 #include "FAutoVariableDestructor.inl"

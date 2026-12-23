@@ -388,9 +388,4 @@ const GameCore::Map::Instance & Territory::Builder::GetParent() const {
     return *static_cast<Map::Instance*>(m_pkParent);
 }
 
-// Linux XP2 RVA 0x2d1bf30
-GameCore::Map::Instance & Territory::Builder::EditParent() {
-    return *static_cast<Map::Instance*>(m_pkParent);
-}
-
 } // namespace GameCore::Map

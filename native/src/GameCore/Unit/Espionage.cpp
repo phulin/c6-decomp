@@ -141,11 +141,6 @@ void Espionage::SetStolenGreatWork(GreatWorkListIndex iIndex) {
     m_iStolenGreatWorkIndex = iIndex;
 }
 
-// Linux XP2 RVA 0x2bea320
-void Espionage::SetOperationEndTurn(int iNewValue) {
-    m_iOperationEndTurn = iNewValue;
-}
-
 // Linux XP2 RVA 0x2bea330
 void Espionage::SetOperationEndDestination(PlotCoord kNewValue) {
     m_kOperationEndDestination = kNewValue;

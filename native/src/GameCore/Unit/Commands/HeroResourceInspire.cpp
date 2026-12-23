@@ -1,3 +1,5 @@
+#include "GameCore/Definition/Resource.inl"
+#include "GameCore/Map/Plot/Instance.inl"
 #include "GameCore/Unit/Commands/HeroResourceInspire.hpp"
 #include "Data/TypedVariant.hpp"
 #include "GameCore/Definition/UnitCommand.hpp"

@@ -1,3 +1,4 @@
+#include "GameCore/Player/Instance.inl"
 #include "FixedPointT.inl"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Instance.hpp"

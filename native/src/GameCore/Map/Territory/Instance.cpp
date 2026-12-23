@@ -11,11 +11,6 @@
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 
-// Linux XP2 RVA 0x2ccf6f0
-int GameCore::Map::Territory::Instance::GetID() const {
-    return m_iID;
-}
-
 // Linux XP2 RVA 0x2ccf720
 int GameCore::Map::Territory::Instance::GetRiverEdgeCount() const {
     return m_iRiverEdgeCount;

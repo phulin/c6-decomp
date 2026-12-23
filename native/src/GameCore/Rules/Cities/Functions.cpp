@@ -1,3 +1,4 @@
+#include "GameCore/Context/Configuration.inl"
 #include "GameCore/Rules/Cities/Functions.hpp"
 
 #include "Data/TypedVariantVectorMap.hpp"

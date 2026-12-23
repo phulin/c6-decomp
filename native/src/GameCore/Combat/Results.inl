@@ -14,4 +14,24 @@ inline const Member* Results::GetCombatMember(CombatMemberTypes memberType) cons
     return static_cast<unsigned>(memberType) < MEMBER_COUNT ? &m_kCombatMembers[memberType] : nullptr;
 }
 
+// Linux XP2 RVA 0x21b9920
+inline void Results::SetLocation(const PlotCoord& kLocation) {
+    m_kTargetLocation = kLocation;
+}
+
+// Linux XP2 RVA 0x26de520
+inline void Results::SetType(GameCore::CombatTypes value) {
+    this->m_eCombatType = value;
+}
+
+// Linux XP2 RVA 0x28e0480
+inline void Results::SetWMDType(GameCore::WMDTypes value) {
+    this->m_eWMDType = value;
+}
+
+// Linux XP2 RVA 0x28e0490
+inline void Results::SetAltSourceLocation(const PlotCoord& kLocation) {
+    m_kAltSourceLocation = kLocation;
+}
+
 } // namespace GameCore::Combat

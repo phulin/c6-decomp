@@ -1,3 +1,5 @@
+#include "GameCore/Map/IInstance.inl"
+#include "GameCore/Map/Territory/Builder.inl"
 #include "Platform/HeapAllocator.inl"
 #include "Types/ArrayWrapper.inl"
 #include "Hex/HexGridData.inl"

@@ -1,3 +1,4 @@
+#include "GameCore/Unit/Espionage.inl"
 #include "GameCore/Unit/Operations/SpyGainSources.hpp"
 #include "GameCore/City/CManager.hpp"
 #include "GameCore/City/Instance.hpp"

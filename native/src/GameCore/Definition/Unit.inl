@@ -34,4 +34,9 @@ inline const GameCore::Definition::Technology * Unit::GetPrereqTechReference() c
     return m_PrereqTechReference;
 }
 
+// Linux XP2 RVA 0x242d1e0
+inline uint32 Unit::GetPromotionClassHash() const {
+    return m_PromotionClassHash;
+}
+
 } // namespace GameCore::Definition
