@@ -7,16 +7,19 @@
 namespace String {
 
 // Linux XP2 RVA 0x27240d0
+// Linux XP2 RVA 0x290da20
 template<unsigned N, class Allocator>
 PaletteAllocator<N, Allocator>::PaletteAllocator() : m_pBins(nullptr), m_pAllocs(nullptr) {}
 
 // Linux XP2 RVA 0x27240e0
+// Linux XP2 RVA 0x290da40
 template<unsigned N, class Allocator>
 PaletteAllocator<N, Allocator>::~PaletteAllocator() {
     Release();
 }
 
 // Linux XP2 RVA 0x2724130
+// Linux XP2 RVA 0x290dbb0
 template<unsigned N, class Allocator>
 void PaletteAllocator<N, Allocator>::Release() {
     auto* allocation = m_pAllocs;

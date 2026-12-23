@@ -80,7 +80,10 @@
 #include "Platform/Logging.hpp"
 #include "Platform/Memory.hpp"
 #include "Platform/String.hpp"
+#include "GameCore/Reflection/ReflectionGroup.hpp"
+#include "GameCore/Reflection/ReflectionWriterType.hpp"
 #include "String/Buffer.inl"
+#include "String/PaletteT.inl"
 #include "Types/guid_t.hpp"
 #include "Types/Functions.hpp"
 
@@ -117,6 +120,13 @@ void FAutoArchive_ShutdownClassNameMap();
 
 namespace GameCore::Context {
 static const int CurrentVersion = 5;
+}
+
+// Linux XP2 RVA 0x290c000
+GameCore::Context::Instance::Instance()
+    : m_Initialized(false), m_pkGame(nullptr), m_pkParameters(nullptr), m_uiReflectionID(0),
+      m_pkTutorial(nullptr), m_pkWorldBuilder(nullptr), m_pkCacheContext(nullptr), m_bIsLoading(false) {
+    m_Achievements.reset(new Achievements(this));
 }
 
 // Linux XP2 RVA 0x290c910
