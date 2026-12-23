@@ -3893,18 +3893,17 @@ void Diplomacy::ClearIncursionData(PlayerTypes otherPlayer, PromiseTypes promise
 // Linux XP2 RVA 0x2aaeab0
 bool Diplomacy::HasFavorFor(uint warningHash) const {
     const auto statementType = GameCore::Diplomacy::Statement::Types::Type(warningHash);
-    if (GameCore::Diplomacy::Statement::Warning::GetPromiseType(statementType) == PromiseTypes(-1))
-        return false;
-    const PromiseTypes promiseType =
-        GameCore::Diplomacy::Statement::Warning::GetPromiseType(statementType);
-    const auto& actionDefs = Definitions::GetDiplomaticAction_XP2Definitions();
-    int favorNeeded;
-    favorNeeded = 0;
-    for (auto* const& singleActionDef : actionDefs) {
-        if (singleActionDef->GetPromiseTypeHash() == static_cast<uint>(promiseType))
-            favorNeeded += singleActionDef->GetFavorCost();
+    if (GameCore::Diplomacy::Statement::Warning::GetPromiseType(statementType) != PromiseTypes(-1)) {
+        const PromiseTypes promiseType =
+            GameCore::Diplomacy::Statement::Warning::GetPromiseType(statementType);
+        const auto& actionDefs = Definitions::GetDiplomaticAction_XP2Definitions();
+        int favorNeeded = 0;
+        for (auto* const& singleActionDef : actionDefs) {
+            if (singleActionDef->GetPromiseTypeHash() == static_cast<uint>(promiseType))
+                favorNeeded += singleActionDef->GetFavorCost();
+        }
+        if (Congress::Get(m_pPlayer.get()).GetDiplomaticFavor() < favorNeeded) return false;
     }
-    if (Congress::Get(m_pPlayer.get()).GetDiplomaticFavor() < favorNeeded) return false;
     return true;
 }
 

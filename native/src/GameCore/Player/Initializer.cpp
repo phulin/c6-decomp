@@ -312,17 +312,19 @@ bool Initializer::ObsoleteWonders(const GameCore::Configuration::Game::Instance 
     const GameCore::EraTypes eEra = GameCore::Types::GetIndex(kConfig.GetStartEra());
     const GameCore::Definition::EraReference eraRef =
         GameCore::Definitions::GetEraDefinitions().Find(static_cast<uint>(eEra));
-    if (!eraRef) return false;
-    const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Building> & pBuildings =
-        GameCore::Definitions::GetBuildingDefinitions();
-    const GameCore::Definition::Building * const buidingDef =
-        GameCore::Definitions::GetBuildingDefinitions().Find(static_cast<uint>(eBuilding));
-    if (!buidingDef) return false;
-    const uint eraHash = GameCore::Utilities::MakeHash(buidingDef->GetObsoleteEra());
-    const GameCore::Definition::EraReference buildingEraRef =
-        GameCore::Definitions::GetEraDefinitions().Find(eraHash);
-    if (!buildingEraRef) return false;
-    return eraRef->GetChronologyIndex() < buildingEraRef->GetChronologyIndex();
+    if (eraRef) {
+        const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Building> & pBuildings =
+            GameCore::Definitions::GetBuildingDefinitions();
+        const GameCore::Definition::Building * const buidingDef =
+            GameCore::Definitions::GetBuildingDefinitions().Find(static_cast<uint>(eBuilding));
+        if (!buidingDef) return false;
+        const uint eraHash = GameCore::Utilities::MakeHash(buidingDef->GetObsoleteEra());
+        const GameCore::Definition::EraReference buildingEraRef =
+            GameCore::Definitions::GetEraDefinitions().Find(eraHash);
+        if (buildingEraRef && eraRef->GetChronologyIndex() >= buildingEraRef->GetChronologyIndex())
+            return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2b2bcd0
