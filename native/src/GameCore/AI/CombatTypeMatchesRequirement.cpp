@@ -23,14 +23,19 @@ GameRequirementAnalysis::DataPtr CombatTypeMatchesRequirement::InitializeData(
 
 // Linux XP2 RVA 0x20ef1d0
 bool CombatTypeMatchesRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr data, AiMapChanges&) const {
-    const auto* const classData = static_cast<const CombatTypeData*>(data);
-    if (!classData || analysis.Unit1 == static_cast<UnitTypes>(-1)) return false;
-    const auto* const unitDef = Definitions::GetUnitDefinitions().At(unsigned(analysis.Unit1));
-    if (!unitDef) return false;
-    if (classData->m_combatType == CombatTypes::COMBAT_RANGED && unitDef->GetRangedCombat() > 0) return true;
-    if (classData->m_combatType == CombatTypes::COMBAT_BOMBARD && unitDef->GetBombard() > 0) return true;
-    if (classData->m_combatType == CombatTypes::COMBAT_MELEE &&
-        !unitDef->GetRangedCombat() && !unitDef->GetBombard()) return true;
+    if (analysis.Unit1 != UnitTypes::NO_UNIT && data != nullptr) {
+        const auto* const classData = static_cast<const CombatTypeData*>(data);
+        const auto* const unitDef = Definitions::GetUnitDefinitions().At(unsigned(analysis.Unit1));
+        if (unitDef) {
+            if (classData->m_combatType == CombatTypes::COMBAT_RANGED && unitDef->GetRangedCombat() > 0) {
+                return true;
+            } else if (classData->m_combatType == CombatTypes::COMBAT_BOMBARD && unitDef->GetBombard() > 0) {
+                return true;
+            } else if (classData->m_combatType == CombatTypes::COMBAT_MELEE) {
+                if (unitDef->GetRangedCombat() == 0 && unitDef->GetBombard() == 0) return true;
+            }
+        }
+    }
     return false;
 }
 

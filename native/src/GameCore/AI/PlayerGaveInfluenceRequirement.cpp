@@ -25,15 +25,14 @@ GameRequirementAnalysis::DataPtr PlayerGaveInfluenceRequirement::InitializeData(
 // Linux XP2 RVA 0x20f07f0
 bool PlayerGaveInfluenceRequirement::MeetsRequirement(
     GameModifierAnalysis& analysis, DataPtr data, AiMapChanges&) const {
-    if (analysis.Opponent == GameCore::PlayerTypes::NO_PLAYER) return false;
-    if (data == nullptr) return false;
-    if (analysis.Player == nullptr) return false;
-
-    const int& influenceNeeded = static_cast<const InfluenceTypeData*>(data)->m_requiredAmount;
-    const GameCore::Player::Instance& opponent =
-        GameCore::Player::Manager::GetInstance().GetPlayer(analysis.Opponent);
-    return influenceNeeded <=
-        opponent.GetInfluence().GetTokensReceived(analysis.Player->GetID()) + analysis.Count;
+    if (analysis.Opponent != GameCore::PlayerTypes::NO_PLAYER && analysis.Player != nullptr && data != nullptr) {
+        const int& influenceNeeded = static_cast<const InfluenceTypeData*>(data)->m_requiredAmount;
+        const GameCore::Player::Instance& opponent =
+            GameCore::Player::Manager::GetInstance().GetPlayer(analysis.Opponent);
+        return influenceNeeded <=
+            opponent.GetInfluence().GetTokensReceived(analysis.Player->GetID()) + analysis.Count;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x20f0860
