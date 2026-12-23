@@ -409,38 +409,38 @@ void BuildQueue::Check(const GameCore::City::BuildQueue * pkCityBuildQueue, cons
 
     ProductionProgressArray progress;
     ProductionCostArray cost, corps, army, resource, corpsResource, armyResource;
-    const auto units = pkCityBuildQueue->GetUnitListSize();
-    progress.resize(units);
-    cost.resize(units);
-    pkCityBuildQueue->GetUnitsProgress(progress.data(), units);
-    pkCityBuildQueue->GetUnitsCost(cost.data(), units);
+    uint uiSize = pkCityBuildQueue->GetUnitListSize();
+    progress.resize(uiSize);
+    cost.resize(uiSize);
+    pkCityBuildQueue->GetUnitsProgress(progress.data(), uiSize);
+    pkCityBuildQueue->GetUnitsCost(cost.data(), uiSize);
     // XP2 leaves these two scratch arrays empty, so both calls receive null.
-    pkCityBuildQueue->GetUnitsCorpsCost(corps.data(), units);
-    pkCityBuildQueue->GetUnitsArmyCost(army.data(), units);
-    resource.resize(units);
-    corpsResource.resize(units);
-    armyResource.resize(units);
-    pkCityBuildQueue->GetUnitsResourceCost(resource.data(), units);
-    pkCityBuildQueue->GetUnitsCorpsResourceCost(corpsResource.data(), units);
-    pkCityBuildQueue->GetUnitsArmyResourceCost(armyResource.data(), units);
+    pkCityBuildQueue->GetUnitsCorpsCost(corps.data(), uiSize);
+    pkCityBuildQueue->GetUnitsArmyCost(army.data(), uiSize);
+    resource.resize(uiSize);
+    corpsResource.resize(uiSize);
+    armyResource.resize(uiSize);
+    pkCityBuildQueue->GetUnitsResourceCost(resource.data(), uiSize);
+    pkCityBuildQueue->GetUnitsCorpsResourceCost(corpsResource.data(), uiSize);
+    pkCityBuildQueue->GetUnitsArmyResourceCost(armyResource.data(), uiSize);
 
-    const auto buildings = pkCityBuildQueue->GetBuildingListSize();
-    progress.resize(buildings);
-    cost.resize(buildings);
-    pkCityBuildQueue->GetBuildingsProgress(progress.data(), buildings);
-    pkCityBuildQueue->GetBuildingsCost(cost.data(), buildings);
+    uiSize = pkCityBuildQueue->GetBuildingListSize();
+    progress.resize(uiSize);
+    cost.resize(uiSize);
+    pkCityBuildQueue->GetBuildingsProgress(progress.data(), uiSize);
+    pkCityBuildQueue->GetBuildingsCost(cost.data(), uiSize);
 
-    const auto districts = pkCityBuildQueue->GetDistrictListSize();
-    progress.resize(districts);
-    cost.resize(districts);
-    pkCityBuildQueue->GetDistrictsProgress(progress.data(), districts);
-    pkCityBuildQueue->GetDistrictsCost(cost.data(), districts);
+    uiSize = pkCityBuildQueue->GetDistrictListSize();
+    progress.resize(uiSize);
+    cost.resize(uiSize);
+    pkCityBuildQueue->GetDistrictsProgress(progress.data(), uiSize);
+    pkCityBuildQueue->GetDistrictsCost(cost.data(), uiSize);
 
-    const auto projects = pkCityBuildQueue->GetProjectListSize();
-    progress.resize(projects);
-    cost.resize(projects);
-    pkCityBuildQueue->GetProjectsProgress(progress.data(), projects);
-    pkCityBuildQueue->GetProjectsCost(cost.data(), projects);
+    uiSize = pkCityBuildQueue->GetProjectListSize();
+    progress.resize(uiSize);
+    cost.resize(uiSize);
+    pkCityBuildQueue->GetProjectsProgress(progress.data(), uiSize);
+    pkCityBuildQueue->GetProjectsCost(cost.data(), uiSize);
 }
 
 // Linux XP2 RVA 0x2709a90
