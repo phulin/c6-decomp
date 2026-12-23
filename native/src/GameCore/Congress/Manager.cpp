@@ -8,6 +8,7 @@
 #include "GameCore/Types/Functions.hpp"
 #include "Types/Vector.inl"
 #include <algorithm>
+#include <EASTL/algorithm.h>
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Context/Instance.hpp"
@@ -693,21 +694,18 @@ bool Manager::GetDiscussionsToDecideOn(TargetVector<DiscussionTypes>& outputVec,
 // Linux XP2 RVA 0x2c4d010
 bool Manager::SubmitResolutionVotes(PlayerTypes votingPlayer, ResolutionTypes votedOption, int numVotes) {
     const auto resolutionID = Types::GetIndex(votedOption);
-    Resolution* actualOption = nullptr;
-    for (auto& resolution : m_Resolutions.edit()) {
-        if (resolution.GetResolutionType() == resolutionID) {
-            actualOption = &resolution;
-            break;
-        }
-    }
-    if (!actualOption || !Player::Manager::HasInstance()) return false;
+    auto* actualOption = std::find_if(m_Resolutions.edit().begin(), m_Resolutions.edit().end(),
+        // Linux XP2 RVA 0x2c4e840
+        [resolutionID](const Resolution& entry) { return entry.GetResolutionType() == resolutionID; });
+    if (actualOption == m_Resolutions.get().end()) return false;
     auto& pPlayerManager = Player::Manager::GetInstance();
+    if (!Player::Manager::HasInstance() || !actualOption) return false;
     Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(0xab763662);
     if (!pPlayerManager.EditValidPlayer(votingPlayer)) return false;
     auto& ourPlayerCongress = Player::Congress::Edit(votingPlayer);
     const uint maxVotes = static_cast<uint>(Rules::Economic::Get().GetMaxVoteswithFavor(ourPlayerCongress.GetDiplomaticFavor()));
     const uint absVotes = static_cast<uint>(numVotes < 0 ? -numVotes : numVotes);
-    const uint ourVotes = std::min(maxVotes, absVotes);
+    const uint ourVotes = eastl::min(maxVotes, absVotes);
     const int finalVotes = numVotes < 0 ? -static_cast<int>(ourVotes) : static_cast<int>(ourVotes);
     if (!actualOption->IsVotingAllowed() || !actualOption->SetPlayerVotes(votingPlayer, finalVotes)) return false;
     ourPlayerCongress.ChangeDiplomaticFavor(-Rules::Economic::Get().GetFavorCostOfVotes(static_cast<int>(ourVotes)),
