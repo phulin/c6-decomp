@@ -235,7 +235,7 @@ bool UnitRequestContract::Update(const GameCore::AI::CityBuild& controller) {
         const auto evaluated = controller.PresentValueOf(building, plot);
         SetPresentValue(presentValue < evaluated ? evaluated : presentValue);
         SetEstimate(controller.GetCity()->GetBuildQueue().GetTurnsLeft(
-            building, FixedPointT<8>(0), GameCore::FeatureTypes{-1},
+            m_desiredBuilding.get(), FixedPointT<8>(0), GameCore::FeatureTypes{-1},
             GameCore::ResourceTypes{-1}));
     } else if (m_desiredUnit != GameCore::UnitTypes{-1}) {
         const auto presentValue = GetPresentValue();
@@ -250,7 +250,7 @@ bool UnitRequestContract::Update(const GameCore::AI::CityBuild& controller) {
         const auto evaluated = controller.PresentValueOf(district, plot);
         SetPresentValue(presentValue < evaluated ? evaluated : presentValue);
         SetEstimate(controller.GetCity()->GetBuildQueue().GetTurnsLeft(
-            district, GameCore::FeatureTypes{-1}, GameCore::ResourceTypes{-1},
+            m_desiredDistrict.get(), GameCore::FeatureTypes{-1}, GameCore::ResourceTypes{-1},
             FixedPointT<8>(0), nullptr));
     }
     if (m_desiredBuilding != GameCore::BuildingTypes{-1} &&
