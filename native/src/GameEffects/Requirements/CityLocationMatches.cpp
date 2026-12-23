@@ -1,7 +1,7 @@
 #include "GameEffects/Requirements/CityLocationMatches.hpp"
 #include "GameEffects/ICityInterface.hpp"
 #include "GameEffects/IModifierObject.hpp"
-#include "FixedPointT.hpp"
+#include "FixedPointT.inl"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
@@ -32,24 +32,22 @@ void CityLocationMatches::GetTypeInfo(GameEffects::TypeInfo & info) {
 
 // Linux XP2 RVA 0x2377770
 bool CityLocationMatches::OnInitialize(const GameEffects::RequirementParameters & parameters) {
-    const GameEffects::ArgumentProcessor args(parameters);
+    GameEffects::ArgumentProcessor args(parameters);
     GameCore::PlotCoord location;
-    location.x = args.GetNumericValue("X", GameEffects::ArgumentNumeric(-1)).AsInt();
-    location.y = args.GetNumericValue("Y", GameEffects::ArgumentNumeric(-1)).AsInt();
+    location.x = args.GetNumericValue("X", -1).AsInt();
+    location.y = args.GetNumericValue("Y", -1).AsInt();
 
-    const auto * view = GetSubject()->QueryInterface<GameEffects::ICityInterface>();
-    const bool locationValid = location.IsValid();
-    bool initialized = false;
-    if (view) {
-        if (locationValid) {
-            const auto * city = view->GetCity();
-            SetState(city && city->GetLocation() == location
-                ? GameEffects::RequirementState::AlwaysMet
-                : GameEffects::RequirementState::NeverMet);
-            initialized = true;
+    auto state = RequirementState::NeverMet;
+    auto * cityInterface = GetSubject()->QueryInterface<GameEffects::ICityInterface>();
+    if (location.IsValid() && cityInterface) {
+        const auto * pCity = cityInterface->GetCity();
+        if (pCity && pCity->GetLocation() == location) {
+            state = RequirementState::AlwaysMet;
         }
+        SetState(state);
+        return true;
     }
-    return initialized;
+    return false;
 }
 
 } // namespace GameEffects::Requirements

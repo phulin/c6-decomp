@@ -37,33 +37,32 @@ void UnitTagMatches::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x23986f0
 bool UnitTagMatches::OnInitialize(const GameEffects::RequirementParameters & parameters) {
-    GameEffects::ArgumentProcessor arguments(parameters);
+    GameEffects::ArgumentProcessor args(parameters);
     auto state = GameEffects::RequirementState::NeverMet;
-    auto tag = arguments.GetStringValue("Tag", "");
+    auto tag = args.GetStringValue("Tag", "");
     if (tag.empty()) return false;
 
-    const auto & subject = GetSubject();
-    const auto * unitInterface = subject->TryQueryInterface<GameEffects::IUnitInterface>();
     const GameCore::Unit::Instance * unit = nullptr;
+    auto * unitInterface = GetSubject()->TryQueryInterface<GameEffects::IUnitInterface>();
     if (unitInterface) {
         unit = unitInterface->GetUnit();
-        if (!unit) return false;
     } else {
-        const auto * playerInterface =
+        auto * playerInterface =
             GetContext()->TryQueryInterface<GameEffects::IPlayerInterface>();
-        const auto * combatInterface =
-            subject->TryQueryInterface<GameEffects::IProposedCombatInterface>();
-        if (!playerInterface || !combatInterface) return false;
-
-        const auto * player = playerInterface->GetPlayer();
-        const auto * combat = combatInterface->GetCombat();
-        unit = combat->PlayerIsAttacking(player->GetID())
-            ? combat->AttackingUnit
-            : combat->DefendingUnit;
-        if (!unit) return false;
+        auto * combatInterface =
+            GetSubject()->TryQueryInterface<GameEffects::IProposedCombatInterface>();
+        if (playerInterface && combatInterface) {
+            const auto * player = playerInterface->GetPlayer();
+            const auto * combat = combatInterface->GetCombat();
+            unit = combat->PlayerIsAttacking(player->GetID())
+                ? combat->AttackingUnit
+                : combat->DefendingUnit;
+        }
     }
 
-    const auto * pkUnitDefinition = GameCore::Definitions::GetUnitDefinitions().At(
+    if (!unit) return false;
+
+    const auto * const pkUnitDefinition = GameCore::Definitions::GetUnitDefinitions().At(
         static_cast<uint32_t>(unit->GetType()));
     if (pkUnitDefinition) {
         const unsigned int unitType = pkUnitDefinition->GetTypeHash();

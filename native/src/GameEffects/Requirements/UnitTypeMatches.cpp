@@ -18,6 +18,7 @@
 #include "GameCore/Unit/Operations/Fortify.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
 #include "GameEffects/IProposedCombatInterface.hpp"
 #include "GameEffects/IUnitInterface.hpp"
@@ -38,27 +39,26 @@ void UnitTypeMatches::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x23988c0
 bool UnitTypeMatches::OnInitialize(const GameEffects::RequirementParameters & parameters) {
-    ArgumentProcessor arguments(parameters);
-    const auto unitType = arguments.GetDefinitionIndex(
-        "UnitType", GameCore::Definitions::GetUnitDefinitions(), UINT32_MAX);
-    auto eUnitType = static_cast<GameCore::UnitTypes>(unitType);
-    bool bInvert = arguments.GetBooleanValue("Invert", false);
+    ArgumentProcessor args(parameters);
+    auto eUnitType = static_cast<GameCore::UnitTypes>(args.GetDefinitionIndex(
+        "UnitType", GameCore::Definitions::GetUnitDefinitions(), UINT32_MAX));
+    bool bInvert = args.GetBooleanValue("Invert", false);
     auto state = RequirementState::NeverMet;
 
-    const auto * unitInterface = GetSubject()->TryQueryInterface<IUnitInterface>();
     const GameCore::Unit::Instance * unit = nullptr;
+    auto * unitInterface = GetSubject()->TryQueryInterface<IUnitInterface>();
     if (unitInterface) {
         unit = unitInterface->GetUnit();
     } else {
-        const auto * playerInterface = GetContext()->TryQueryInterface<IPlayerInterface>();
-        const auto * combatInterface = GetSubject()->TryQueryInterface<IProposedCombatInterface>();
-        if (!playerInterface || !combatInterface) return false;
-
-        const auto * player = playerInterface->GetPlayer();
-        const auto * combat = combatInterface->GetCombat();
-        unit = combat->PlayerIsAttacking(player->GetID())
-            ? combat->AttackingUnit
-            : combat->DefendingUnit;
+        auto * playerInterface = GetContext()->TryQueryInterface<IPlayerInterface>();
+        auto * combatInterface = GetSubject()->TryQueryInterface<IProposedCombatInterface>();
+        if (playerInterface && combatInterface) {
+            const auto * player = playerInterface->GetPlayer();
+            const auto * combat = combatInterface->GetCombat();
+            unit = combat->PlayerIsAttacking(player->GetID())
+                ? combat->AttackingUnit
+                : combat->DefendingUnit;
+        }
     }
     if (!unit) return false;
 
