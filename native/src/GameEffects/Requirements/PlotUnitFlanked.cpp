@@ -8,6 +8,7 @@
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Tag/Repository.hpp"
+#include "GameCore/Unit/IInstance.inl"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Unit/Operations/Fortify.hpp"
@@ -22,7 +23,8 @@
 #include "GameCore/Message/Signal.inl"
 #include "GameCore/DirectionTypes.hpp"
 #include "GameCore/Map/UnitContainer.hpp"
-#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/ComponentID.inl"
+#include "GameCore/Player/ComponentIDAccess.inl"
 #include "GameCore/Player/Instance.hpp"
 #include "GameEffects/IModifierObject.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
@@ -58,36 +60,38 @@ bool PlotUnitFlanked::PlotRequirement_OnInitialize(const RequirementParameters& 
 // Linux XP2 RVA 0x23901c0
 RequirementState PlotUnitFlanked::TestPlot(const GameCore::Map::Plot::Instance*) {
     const auto& context = GetContext();
-    const auto* plotInterface = context->QueryInterface<IPlotInterface>();
-    if (!plotInterface) return RequirementState::NeverMet;
-    const auto* player = context->QueryInterface<IPlayerInterface>()->GetPlayer();
-    if (!player) return RequirementState::NeverMet;
-    (void)player->GetID();
+    auto* plotInterface = context->QueryInterface<IPlotInterface>();
+    if (plotInterface) {
+        const auto* player = context->QueryInterface<IPlayerInterface>()->GetPlayer();
+        if (player) {
+            (void)player->GetID();
+            const auto* map = GameCore::Context::Globals::GetMap();
+            const auto location = plotInterface->GetPlotLocation();
+            const auto& unitContainer = map->GetUnits();
+            unsigned layerID = 0;
+            auto unitIDs = map->GetUnits().GetUnits(location, layerID);
 
-    const auto& map = *GameCore::Context::Globals::GetMap();
-    const auto location = plotInterface->GetPlotLocation();
-    const auto& unitContainer = map.GetUnits();
-    auto unitIDs = map.GetUnits().GetUnits(location, 0u);
-    for (const auto& unitID : unitIDs) {
-        auto* unit = GameCore::Unit::CManager::GetUnit(unitID);
-        int enemyCount = 0;
-        for (int direction = 0; direction < 6; ++direction) {
-            const auto* adjacent = map.GetAdjacentPlot(
-                location, static_cast<GameCore::DirectionTypes>(direction));
-            if (!adjacent) continue;
-
-            const auto& adjacentUnitIDs = unitContainer.GetUnits(adjacent->GetLocation(), 0u);
-            for (auto adjacentUnitID = adjacentUnitIDs.begin();
-                 adjacentUnitID != adjacentUnitIDs.end(); ++adjacentUnitID) {
-                if (!adjacentUnitID->IsValid()) continue;
-                auto* adjacentUnit = GameCore::Unit::CManager::GetUnit(*adjacentUnitID);
-                if (!adjacentUnit) continue;
-                if (!adjacentUnit->IsCombat()) continue;
-                if (adjacentUnit->IsDelayedDeath()) continue;
-                if (adjacentUnit->GetOwner() != unit->GetOwner()) ++enemyCount;
+            for (auto& unitID : unitIDs) {
+                const auto* unit = GameCore::Unit::CManager::GetUnit(unitID);
+                int enemyCount = 0;
+                for (int direction = 0; direction < 6; ++direction) {
+                    const auto* const adjacent = map->GetAdjacentPlot(
+                        location, static_cast<GameCore::DirectionTypes>(direction));
+                    if (adjacent) {
+                        const auto& adjacentUnitIDs = unitContainer.GetUnits(adjacent->GetLocation(), layerID);
+                        for (auto itr = adjacentUnitIDs.begin(); itr != adjacentUnitIDs.end(); ++itr) {
+                            if (itr->IsValid()) {
+                                const auto* adjacentUnit = GameCore::Unit::CManager::GetUnit(*itr);
+                                if (adjacentUnit && adjacentUnit->IsCombat() && !adjacentUnit->IsDelayedDeath()) {
+                                    if (adjacentUnit->GetOwner() != unit->GetOwner()) ++enemyCount;
+                                }
+                            }
+                        }
+                    }
+                }
+                if (enemyCount >= 2) return RequirementState::Met;
             }
         }
-        if (enemyCount >= 2) return RequirementState::Met;
     }
     return RequirementState::NeverMet;
 }
