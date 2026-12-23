@@ -34,10 +34,10 @@ namespace GameCore::AI {
 GameEffectAnalysis::AnalysisData* AdjustBuildingProductionEffect::InitializeData(
     const GameEffects::ArgumentList& arguments) const {
     const GameEffects::ArgumentProcessor processor(arguments, {});
-    const auto& buildings = Definitions::GetBuildingDefinitions();
-    const auto building = processor.GetDefinitionIndex("BuildingType", buildings, UINT32_MAX);
-    const auto& districts = Definitions::GetDistrictDefinitions();
-    const auto district = processor.GetDefinitionIndex("DistrictType", districts, UINT32_MAX);
+    const auto building = processor.GetDefinitionIndex(
+        "BuildingType", Definitions::GetBuildingDefinitions(), UINT32_MAX);
+    const auto district = processor.GetDefinitionIndex(
+        "DistrictType", Definitions::GetDistrictDefinitions(), UINT32_MAX);
     if (building == UINT32_MAX && district == UINT32_MAX) return nullptr;
     const int amount = processor.GetNumericValue("Amount", 0).AsInt();
     auto* data = new (Platform::GetMemBlockType(),
@@ -46,24 +46,42 @@ GameEffectAnalysis::AnalysisData* AdjustBuildingProductionEffect::InitializeData
     data->m_multiplier = float(amount) * 0.01f;
     data->m_building = BuildingTypes(int(building));
     data->m_district = DistrictTypes(int(district));
-    const auto index = [](const auto* row) { return row ? int(row->GetCollectionIndex()) : -1; };
-    const auto prerequisites = [&](const auto& row) {
-        data->m_requiredTech = TechTypes(index(row.GetPrereqTechReference()));
-        data->m_requiredCivic = CivicTypes(index(row.GetPrereqCivicReference()));
-    };
-    data->m_alreadyBuilt = false;
     if (building != UINT32_MAX) {
-        const auto& row = *buildings.At(building);
-        data->m_requiredDistrict = DistrictTypes(index(row.GetPrereqDistrictReference()));
-        prerequisites(row);
-        data->m_requiresPlacement = row.IsRequiresPlacement();
-        if (row.GetMaxWorldInstances() > 0) {
-            data->m_alreadyBuilt = City::Manager::GetNumBuildings(data->m_building) >= row.GetMaxWorldInstances();
+        const auto* row = Definitions::GetBuildingDefinitions().At(building);
+        int requiredDistrict = -1;
+        if (row->GetPrereqDistrictReference())
+            requiredDistrict = row->GetPrereqDistrictReference()->GetCollectionIndex();
+        data->m_requiredDistrict = DistrictTypes(requiredDistrict);
+        int requiredTech = -1;
+        if (row->GetPrereqTechReference())
+            requiredTech = row->GetPrereqTechReference()->GetCollectionIndex();
+        data->m_requiredTech = TechTypes(requiredTech);
+        int requiredCivic = -1;
+        if (row->GetPrereqCivicReference())
+            requiredCivic = row->GetPrereqCivicReference()->GetCollectionIndex();
+        data->m_requiredCivic = CivicTypes(requiredCivic);
+        data->m_requiresPlacement = row->IsRequiresPlacement();
+        bool alreadyBuilt;
+        if (row->GetMaxWorldInstances() > 0) {
+            alreadyBuilt =
+                City::Manager::GetNumBuildings(data->m_building) >= row->GetMaxWorldInstances();
+        } else {
+            alreadyBuilt = false;
         }
+        data->m_alreadyBuilt = alreadyBuilt;
     } else {
-        data->m_requiredDistrict = static_cast<DistrictTypes>(-1);
-        prerequisites(*districts.At(district));
+        const auto* row = Definitions::GetDistrictDefinitions().At(district);
+        data->m_requiredDistrict = DistrictTypes(-1);
+        int requiredTech = -1;
+        if (row->GetPrereqTechReference())
+            requiredTech = row->GetPrereqTechReference()->GetCollectionIndex();
+        data->m_requiredTech = TechTypes(requiredTech);
+        int requiredCivic = -1;
+        if (row->GetPrereqCivicReference())
+            requiredCivic = row->GetPrereqCivicReference()->GetCollectionIndex();
+        data->m_requiredCivic = CivicTypes(requiredCivic);
         data->m_requiresPlacement = true;
+        data->m_alreadyBuilt = false;
     }
     return data;
 }
