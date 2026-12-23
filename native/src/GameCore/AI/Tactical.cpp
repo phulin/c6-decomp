@@ -1266,32 +1266,34 @@ void Tactical::PlotAirRebaseMoves() {
                                                   targetPlots);
 
         int minDistance = -1;
+        bool mustRebase = false;
         for (uint& plotIndex : targetPlots) {
             const Map::Plot::Instance* const& mapPlot = map->GetPlot(plotIndex);
-            const Player::ComponentID cityId =
+            const Player::CityID cityId =
                 mapPlot->GetCityAttributes().GetOwningCity();
             if (!cityId.IsValid()) continue;
             const City::Instance* const city = City::CManager::GetCity(cityId);
             if (!city) continue;
 
-            bool mustRebase = false;
+            bool cityHasAircraft = false;
             for (uint district : city->GetDistricts()) {
                 const Player::ComponentID districtChild(
                     city->GetOwner(), district, Player::ComponentID::DISTRICT);
+                ObjectPairing::Manager& kPairingMgr =
+                    ObjectPairing::Manager::GetInstance();
                 const ObjectPairing::IDArray& children =
-                    ObjectPairing::Manager::GetInstance().GetChildren(
-                        districtChild);
+                    kPairingMgr.GetChildren(districtChild);
                 for (const Player::ComponentID& districtChild : children) {
                     if (districtChild.GetType() != Player::ComponentID::UNIT)
                         continue;
                     const Unit::Instance* const childUnit =
                         Unit::CManager::GetUnit(districtChild);
                     if (childUnit && childUnit->GetDomain() == DomainTypes{1}) {
-                        mustRebase = true;
+                        cityHasAircraft = true;
                         break;
                     }
                 }
-                if (mustRebase) break;
+                if (cityHasAircraft) break;
             }
 
             const UnitPromotionClassTypes fighterClass =
@@ -1309,18 +1311,19 @@ void Tactical::PlotAirRebaseMoves() {
             const bool cityUnderThreat = city->GetCityBuildAI().IsUnderThreat();
             const Player::ComponentID currentCity =
                 unit->GetPlot()->GetCityAttributes().GetOwningCity();
-            if (numFighters >= numCitiesUnderThreat && !mustRebase &&
+            if (numFighters >= numCitiesUnderThreat && !cityHasAircraft &&
                 cityUnderThreat && cityId != currentCity) {
                 preferredRebase = mapPlot->GetLocation();
-                continue;
+                mustRebase = true;
+            } else {
+                const int distance =
+                    map->GetPlotDistance(mapPlot->GetIndex(),
+                                         unit->GetPlot()->GetIndex());
+                if (minDistance >= 0 && distance >= minDistance) continue;
+                preferredRebase = mapPlot->GetLocation();
+                minDistance = distance;
             }
-
-            const int distance =
-                map->GetPlotDistance(mapPlot->GetIndex(),
-                                     unit->GetPlot()->GetIndex());
-            if (minDistance >= 0 && distance >= minDistance) continue;
-            preferredRebase = mapPlot->GetLocation();
-            minDistance = distance;
+            if (mustRebase) break;
         }
 
         if (static_cast<float>(damage) <
