@@ -1,4 +1,5 @@
 #include "GameCore/Combat/Results.inl"
+#include "GameCore/Combat/Member.inl"
 #include "FixedPointT.inl"
 #include "GameCore/City/CManager.hpp"
 #include "GameCore/City/Buildings.hpp"
