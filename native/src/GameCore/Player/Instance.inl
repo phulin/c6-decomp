@@ -10,4 +10,19 @@ inline ::Data::TypedVariantMap& Instance::EditDynamicProperties() {
     return m_kProperties.edit();
 }
 
+// Linux XP2 RVA 0x1fe58f0
+inline const GameCore::AI::Control::Manager & Instance::GetAiControlManager() const {
+    return *m_pkAiControlManager;
+}
+
+// Linux XP2 RVA 0x21269d0
+inline const GameCore::AI::InfluenceMap & Instance::GetInfluenceMap() const {
+    return *m_pkInfluenceMap;
+}
+
+// Linux XP2 RVA 0x1fccc70
+inline const GameCore::Player::Units & Instance::GetUnits() const {
+    return *m_pkUnits;
+}
+
 } // namespace GameCore::Player

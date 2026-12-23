@@ -1,7 +1,7 @@
 #include "GameCore/Message/Signal.inl"
 #include "GameCore/ParentPtr.inl"
 #include "FAutoVariableAccess.inl"
-#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
 #include "GameCore/AI/EspionageManager.hpp"
 #include "GameCore/AI/ReligiousManager.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
@@ -796,11 +796,6 @@ const GameCore::Player::Cities & Instance::GetCities() const {
     return *m_pkCities;
 }
 
-// Linux XP2 RVA 0x1fccc70
-const GameCore::Player::Units & Instance::GetUnits() const {
-    return *m_pkUnits;
-}
-
 // Linux XP2 RVA 0x1fcccd0
 const GameCore::Player::Districts & Instance::GetDistricts() const {
     return *m_pkDistricts;
@@ -906,11 +901,6 @@ const GameCore::Player::Diplomacy & Instance::GetDiplomacy() const {
     return *m_pkDiplomacy;
 }
 
-// Linux XP2 RVA 0x1fe58f0
-const GameCore::AI::Control::Manager & Instance::GetAiControlManager() const {
-    return *m_pkAiControlManager;
-}
-
 // Linux XP2 RVA 0x2020230
 GameCore::AI::Planning::Manager & Instance::EditUnitPlanning() {
     return *m_pkUnitPlanningManager;
@@ -989,11 +979,6 @@ const GameCore::Player::StartingValues & Instance::GetStartingValues() {
 // Linux XP2 RVA 0x2103ff0
 bool Instance::WasEverAlive() const {
     return m_bWasEverAlive.get();
-}
-
-// Linux XP2 RVA 0x21269d0
-const GameCore::AI::InfluenceMap & Instance::GetInfluenceMap() const {
-    return *m_pkInfluenceMap;
 }
 
 // Linux XP2 RVA 0x2189e70
