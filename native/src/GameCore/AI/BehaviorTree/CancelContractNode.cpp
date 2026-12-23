@@ -3,7 +3,7 @@
 #include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"
 #include "GameCore/AI/BehaviorTree/NodeData.hpp"
 #include "GameCore/AI/Control/Contract.hpp"
-#include "GameCore/AI/Control/Handle.hpp"
+#include "GameCore/AI/Control/Handle.inl"
 
 namespace GameCore::AI::BehaviorTree {
 

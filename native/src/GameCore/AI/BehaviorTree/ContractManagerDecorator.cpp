@@ -4,7 +4,7 @@
 #include "GameCore/AI/BehaviorTree/DecisionState.hpp"
 #include "GameCore/AI/BehaviorTree/NodeData.hpp"
 #include "GameCore/AI/Control/Contract.hpp"
-#include "GameCore/AI/Control/Handle.hpp"
+#include "GameCore/AI/Control/Handle.inl"
 #include "GameCore/Player/Instance.hpp"
 
 #include <algorithm>
