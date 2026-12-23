@@ -76,23 +76,20 @@ bool GrantReligiousPressureVersusEmergencyMembers::Apply(GameEffects::CityRefere
             .GetReligion().GetReligionTypeCreated());
     }
 
-    auto & players = GameCore::Player::Manager::GetInstance().GetWasEverAlive();
-    for (auto * player : players) {
-        auto & cities = player->EditCities();
-        auto city = cities.Begin();
-        for (; city != cities.End(); ++city) {
+    for (auto * pkLoopPlayer : GameCore::Player::Manager::GetInstance().GetWasEverAlive()) {
+        auto & kPlayerCities = pkLoopPlayer->EditCities();
+        auto city = kPlayerCities.Begin();
+        for (; city != kPlayerCities.End(); ++city) {
             if (GameCore::Context::Globals::GetMap()->GetPlotDistance(
-                    city->GetLocation(), object->GetLocation()) > m_Range) {
-                continue;
-            }
-
-            city->EditReligion().AddReligiousPressure(
-                GameCore::City::FOLLOWER_CHANGE_EMERGENCY, religion,
-                FixedPointT<8>(m_Amount), static_cast<GameCore::PlayerTypes>(-1));
-            for (const auto memberReligion : memberReligions) {
-                if (memberReligion != GameCore::ReligionTypes::NO_RELIGION) {
-                    city->EditReligion().RemovePressureOneReligion(
-                        memberReligion, FixedPointT<8>(m_Amount), emergency->GetTarget());
+                    city->GetLocation(), object->GetLocation()) <= m_Range) {
+                city->EditReligion().AddReligiousPressure(
+                    GameCore::City::FOLLOWER_CHANGE_EMERGENCY, religion,
+                    FixedPointT<8>(m_Amount), static_cast<GameCore::PlayerTypes>(-1));
+                for (const auto eMemberReligion : memberReligions) {
+                    if (eMemberReligion != GameCore::ReligionTypes::NO_RELIGION) {
+                        city->EditReligion().RemovePressureOneReligion(
+                            eMemberReligion, FixedPointT<8>(m_Amount), emergency->GetTarget());
+                    }
                 }
             }
         }
