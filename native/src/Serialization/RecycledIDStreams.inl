@@ -7,6 +7,7 @@ static const unsigned RecycledIDContainerVersion_Current = 0x10001;
 
 namespace Serialization {
 
+// Linux XP2 RVA 0x2021970
 // Linux XP2 RVA 0x2a5b840
 // Linux XP2 RVA 0x2ae3000
 // Linux XP2 RVA 0x2b04f20
@@ -41,6 +42,7 @@ OStream& operator<<(OStream& stream, const RecycledIDContainer<T, N, Bits>& entr
     return stream;
 }
 
+// Linux XP2 RVA 0x2021720
 // Linux XP2 RVA 0x2a5baa0
 // Linux XP2 RVA 0x2ae3240
 // Linux XP2 RVA 0x2b050a0
