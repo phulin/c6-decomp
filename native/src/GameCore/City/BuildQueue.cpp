@@ -994,7 +994,9 @@ void BuildQueue::UpdateProjectProgress(const GameCore::City::BuildQueueNode * pF
 
     if (!bHasProgress && !CanIgnoreStrategicResourceRequirements()) {
         const auto& kResourceCosts = Definitions::GetProject_ResourceCostDefinitions();
-        for (auto it = kResourceCosts.begin(); it != kResourceCosts.end(); ++it) {
+        auto it = kResourceCosts.begin();
+        const auto itEnd = kResourceCosts.end();
+        for (; it != itEnd; ++it) {
             const auto* pResourceCostInfo = *it;
             if (!pResourceCostInfo || !pResourceCostInfo->GetProjectReference() ||
                 !pResourceCostInfo->GetResourceReference()) continue;
@@ -1015,17 +1017,19 @@ void BuildQueue::UpdateProjectProgress(const GameCore::City::BuildQueueNode * pF
     const FixedPoint xRequiredProgress(GetCurrentBuildProgressRequired());
     const FixedPoint xUsableProgress = xRequiredProgress < kParams.xProgress
         ? xRequiredProgress : kParams.xProgress;
-    if (!bHasProgress) {
+    if (m_axProjectProgress[int(eProjectType)] <= FixedPoint(0)) {
         Context::Globals::GetGame()->GetSignals().OnProjectStartedInCity.Dispatch(&GetCity(), eProjectType);
     }
 
-    kParams.xProgress = xUsableProgress * kParams.xTotalBonuses;
+    kParams.xProgress *= kParams.xTotalBonuses;
     m_axProjectProgress[int(eProjectType)] += kParams.xProgress;
     const auto* pkProjectInfo = Definitions::GetProjectDefinitions().Find(uint(eProjectType));
     if (pkProjectInfo) {
         const auto& kYieldConversions = pkProjectInfo->GetYieldConversionsCollectionReference();
         bool bHasYields = false;
-        for (auto it = kYieldConversions.begin(); it != kYieldConversions.end(); ++it) {
+        auto it = kYieldConversions.begin();
+        const auto itEnd = kYieldConversions.end();
+        for (; it != itEnd; ++it) {
             const auto* pkYieldConversionInfo = *it;
             if (!pkYieldConversionInfo) continue;
             const auto* pkYieldInfo = pkYieldConversionInfo->GetYieldReference();
@@ -1040,7 +1044,7 @@ void BuildQueue::UpdateProjectProgress(const GameCore::City::BuildQueueNode * pF
                 GovernmentBonusTypes::GOVERNMENTBONUS_DISTRICT_PROJECTS);
             const FixedPoint xYieldGovernmentBonus = FixedPoint(iProjectYieldBonus) / FixedPoint(100);
             xAmount += xAmount * xYieldGovernmentBonus;
-            if (xAmount < FixedPoint(0)) xAmount = 0;
+            if (!(xAmount >= FixedPoint(0))) xAmount = 0;
             EditCity().m_aProjectYield.edit()[int(eYield)] += xAmount;
             bHasYields = true;
         }
@@ -1055,13 +1059,15 @@ void BuildQueue::UpdateProjectProgress(const GameCore::City::BuildQueueNode * pF
 
     if (eVisualBuilding != BuildingTypes::NO_BUILDING) {
         const int iProgressPercentage = GetPercentComplete(eProjectType);
-        if (iProgressPercentage < 100 && m_aiConstructionPlot[int(eVisualBuilding)] >= 0) {
+        if (iProgressPercentage < 100) {
             const int iBuildingPlotIndex = m_aiConstructionPlot[int(eVisualBuilding)];
-            const auto kBuildingLocation = Map::GetInstance().GetPlotXY(iBuildingPlotIndex);
-            Rules::Cities::Get().OnConstructionChanged(eVisualBuilding, kBuildingLocation,
-                &EditCity(), iProgressPercentage, false);
-            Reporting::Event::Send(Reporting::Event::Type(0xe66012a7, 0xccb6d5be),
-                GetCity().GetComponentID(), kBuildingLocation, int(eProjectType), iProgressPercentage);
+            if (iBuildingPlotIndex >= 0) {
+                const auto kBuildingLocation = Map::GetInstance().GetPlotXY(iBuildingPlotIndex);
+                Rules::Cities::Get().OnConstructionChanged(eVisualBuilding, kBuildingLocation,
+                    m_pCity.edit(), iProgressPercentage, false);
+                Reporting::Event::Send(Reporting::Event::Type(0xe66012a7, 0xccb6d5be),
+                    GetCity().GetComponentID(), kBuildingLocation, int(eProjectType), iProgressPercentage);
+            }
         }
     }
 
