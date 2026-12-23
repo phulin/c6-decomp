@@ -145,7 +145,7 @@ FixedPoint CityPlotEvaluation::BestNetPresentValue(
 void CityPlotEvaluation::Execute(const uint32_t) {
     if (!m_plot.IsValid()) return;
 
-    const uint numYields = Definitions::GetYieldDefinitions().GetCount();
+    uint numYields = Definitions::GetYieldDefinitions().GetCount();
     auto& info = m_evaluation;
     info.Location = m_plot;
 
@@ -160,21 +160,21 @@ void CityPlotEvaluation::Execute(const uint32_t) {
     const auto* plot = map.GetPlot(m_plot);
     const auto* city = City::CManager::GetCity(m_cityId);
     const auto* const& cityPlanner = city->GetCityBuildAI().GetCityPlanner();
-    const auto& districts = Definitions::GetDistrictDefinitions();
+    const Definition::DistrictCollection& districts = Definitions::GetDistrictDefinitions();
     const auto& player = Context::Globals::GetPlayer(city->GetOwner());
     const auto discount = player.GetGrandStrategicAI().GetPlayerDiscount();
     const auto& globalAi = Context::Globals::GetGame()->GetGlobalAi();
-    const int standardHorizon = globalAi.GetHorizon(ValueHorizon::STANDARD);
-    const int longHorizon = globalAi.GetHorizon(ValueHorizon::LONG);
+    int standardHorizon = globalAi.GetHorizon(ValueHorizon::STANDARD);
+    int longHorizon = globalAi.GetHorizon(ValueHorizon::LONG);
     info.Owned = plot->GetOwner() == m_cityId.GetPlayer();
     info.Worked = plot->IsBeingWorked();
     info.Resource = Context::Globals::GetPlayer(m_cityId.GetPlayer()).GetResources().GetVisibleResource(
         plot->GetResourceType());
     info.Feature = plot->GetFeatureType();
-    const bool cityIsProducingSomething = !city->GetBuildQueue().IsEmpty();
-    const auto curProductionUnit = city->GetBuildQueue().GetCurrentProductionUnit();
-    const auto curProductionBuilding = city->GetBuildQueue().GetCurrentProductionBuilding();
-    const auto curProductionDistrict = city->GetBuildQueue().GetCurrentProductionDistrict();
+    bool cityIsProducingSomething = !city->GetBuildQueue().IsEmpty();
+    auto curProductionUnit = city->GetBuildQueue().GetCurrentProductionUnit();
+    auto curProductionBuilding = city->GetBuildQueue().GetCurrentProductionBuilding();
+    auto curProductionDistrict = city->GetBuildQueue().GetCurrentProductionDistrict();
     info.HasImprovement = plot->GetImprovementType() != ImprovementTypes{-1};
     if (info.HasImprovement) info.HasPillagedImprovement = plot->IsImprovementPillaged();
 
@@ -200,13 +200,13 @@ void CityPlotEvaluation::Execute(const uint32_t) {
             do { *districtValues++ = ValueManager::INVALID_PV; } while (--remaining > 1);
         }
         info.CanBuildImprovement = false;
-        const auto& improvements = Definitions::GetImprovementDefinitions();
+        const Definition::ImprovementCollection& improvements = Definitions::GetImprovementDefinitions();
         auto* improvementValues = info.ImprovementPresentValue;
         if (const int count = improvements.GetCount(); count > 0) {
             int64_t remaining = static_cast<int64_t>(count) + 1;
             do { *improvementValues++ = ValueManager::INVALID_PV; } while (--remaining > 1);
         }
-        const auto& buildings = Definitions::GetBuildingDefinitions();
+        const Definition::BuildingCollection& buildings = Definitions::GetBuildingDefinitions();
         info.CanPlaceBuilding = false;
         auto* buildingValues = info.BuildingAdjacencyBonuses;
         if (const int count = buildings.GetCount(); count > 0) {
@@ -216,8 +216,7 @@ void CityPlotEvaluation::Execute(const uint32_t) {
         return;
     }
 
-    const auto plotDistrict = plot->GetCityAttributes().GetDistrictType();
-    if (plotDistrict != DistrictTypes{-1}) {
+    if (plot->GetCityAttributes().GetDistrictType() != DistrictTypes{-1}) {
         info.HasDistrict = city->GetDistricts().GetDistrictAt(plot->GetIndex())->IsComplete() &&
             !city->GetDistricts().GetDistrictAt(plot->GetIndex())->IsPillaged();
     } else {
@@ -244,12 +243,12 @@ void CityPlotEvaluation::Execute(const uint32_t) {
                 const auto* existing = city->GetDistricts().GetDistrict(district, false);
                 canBuildDistrict = existing->GetPlot() == plot;
             }
-            const bool modifiedValidFeature = city->GetBuildQueue().GetValidFeatureForDistrict(
+            bool modifiedValidFeature = city->GetBuildQueue().GetValidFeatureForDistrict(
                 district, plot->GetFeatureType());
             if (!canBuildDistrict || districtDef->IsInternalOnly() ||
                 cityPlanner->GetDistrictPreference(district) == BuildingPreference{-1} ||
                 !player.GetDistricts().CanEverZone(district)) continue;
-            if (plotDistrict != district && !builder.CanHaveDistrict(
+            if (plot->GetCityAttributes().GetDistrictType() != district && !builder.CanHaveDistrict(
                 plot, district, m_cityId.GetPlayer(), true, true, true, modifiedValidFeature, city)) continue;
 
             info.CanBuildDistrict = true;
@@ -291,7 +290,7 @@ void CityPlotEvaluation::Execute(const uint32_t) {
 
     if (plot->IsCity() && info.UnitPresentValue) {
         const auto& units = Definitions::GetUnitDefinitions();
-        const bool canTrainUnits = player.GetMilitaryAI().CanConstructUnits();
+        bool canTrainUnits = player.GetMilitaryAI().CanConstructUnits();
         for (const auto& unitDef : units) {
             const auto unit = UnitTypes{static_cast<int>(unitDef->GetCollectionIndex())};
             const auto unitIndex = static_cast<uint32_t>(unit);
@@ -334,7 +333,7 @@ void CityPlotEvaluation::Execute(const uint32_t) {
                     const int build = city->GetBuildQueue().GetTurnsLeft(
                         prereqBuilding, FixedPoint(0), FeatureTypes{-1}, ResourceTypes{-1});
                     buildingDelay = prerequisite + build;
-                    if (city->GetBuildQueue().GetCurrentProductionBuilding() != prereqBuilding)
+                    if (curProductionBuilding != prereqBuilding)
                         buildingDelay += 10;
                 }
                 if (buildingDelay <= timeToPrereq) timeToPrereq = buildingDelay;
@@ -366,7 +365,7 @@ void CityPlotEvaluation::Execute(const uint32_t) {
             if (projectDef->GetMaxPlayerInstances().IsValid() &&
                 player.GetStats().GetNumProjectsAdvanced(project) >= projectDef->GetMaxPlayerInstances().Get())
                 mayContinue = false;
-            const auto* xpDef = Definitions::GetProject_XP2Definitions().Find(projectDef->GetTypeHash());
+            const auto* const& xpDef = Definitions::GetProject_XP2Definitions().Find(projectDef->GetTypeHash());
             if (projectDef->IsUnlocksFromEffect() || (xpDef && xpDef->IsUnlocksFromEffect()))
                 mayContinue = mayContinue && player.GetSpecialAllowedProject(project);
             if (mayContinue && projectDef->GetMaxPlayerInstances().IsValid()) {
@@ -398,7 +397,7 @@ void CityPlotEvaluation::Execute(const uint32_t) {
                         static_cast<int>(projectDef->GetRequiredBuildingReference()->GetCollectionIndex())});
             }
             if (hasAllPrereqs) {
-                for (const auto* projectPrereq : projectDef->GetPrereqProjectCollectionReference()) {
+                for (const auto* const& projectPrereq : projectDef->GetPrereqProjectCollectionReference()) {
                     if (!projectPrereq) continue;
                     const auto* requiredProject = projectPrereq->GetPrereqProjectReference();
                     if (!requiredProject || player.GetStats().GetNumProjectsAdvanced(
@@ -422,10 +421,10 @@ void CityPlotEvaluation::Execute(const uint32_t) {
     }
 
     info.CanPlaceBuilding = false;
-    const auto& buildings = Definitions::GetBuildingDefinitions();
+    const Definition::BuildingCollection& buildings = Definitions::GetBuildingDefinitions();
     const auto& builder = map.GetImprovementBuilder();
     for (const auto& building : buildings) {
-        const auto buildingType = BuildingTypes{static_cast<int>(building->GetCollectionIndex())};
+        auto buildingType = BuildingTypes{static_cast<int>(building->GetCollectionIndex())};
         const auto index = building->GetCollectionIndex();
         if (building->IsIsWonder() && !m_evaluateWonders) {
             info.BuildingAdjacencyBonuses[index] = ValueManager::INVALID_PV;
@@ -495,7 +494,7 @@ void CityPlotEvaluation::Execute(const uint32_t) {
             continue;
         }
 
-        if (!plot->IsCity() || city->GetLocation() != plot->GetLocation() ||
+        if (!plot->IsCity() || !(city->GetLocation() == m_plot) ||
             !player.GetCities().CanEverConstruct(buildingType)) {
             info.BuildingAdjacencyBonuses[index] = ValueManager::INVALID_PV;
             continue;
@@ -568,12 +567,12 @@ void CityPlotEvaluation::Execute(const uint32_t) {
         const auto& mapBuilder = map.GetImprovementBuilder();
         const auto& bonuses = map.GetImprovementYields();
         (void)bonuses;
-        const auto& improvements = Definitions::GetImprovementDefinitions();
+        const Definition::ImprovementCollection& improvements = Definitions::GetImprovementDefinitions();
         const auto owner = city->GetOwner();
         info.CanBuildImprovement = false;
         for (const auto& improvementDef : improvements) {
             const auto index = improvementDef->GetCollectionIndex();
-            const auto improvement = ImprovementTypes{static_cast<int>(index)};
+            auto improvement = ImprovementTypes{static_cast<int>(index)};
             if (!mapBuilder.CanBuildImprovement(improvement, owner, UnitTypes{-1}, true) ||
                 !mapBuilder.CanHaveImprovement(plot, improvement, owner, true)) {
                 info.ImprovementPresentValue[index] = ValueManager::INVALID_PV;
