@@ -25,4 +25,14 @@ TechAnalyzer::TechAnalyzer()
 // Linux XP2 RVA 0x2184a00
 void TechAnalyzer::Initialize(::Types::Vector<GameCore::AI::TechTreeAnalysis, ::Types::LinearAlloc::Default<1, 0> > & analyzers) { m_analyzers = &analyzers; }
 
+// Linux XP2 RVA 0x2184a10
+void TechAnalyzer::Execute(const uint32) {
+    if (m_analyzers) {
+        for (GameCore::AI::TechTreeAnalysis &analyzer : *m_analyzers) {
+            analyzer.Evaluate();
+        }
+    }
+    m_isUpdated = true;
+}
+
 } // namespace GameCore::AI
