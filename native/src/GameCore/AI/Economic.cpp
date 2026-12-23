@@ -1,6 +1,8 @@
 #include "FAutoVariableAccess.inl"
 #include "FAutoVariableConstructor.inl"
+#include "FAutoArchiveClassContainer.inl"
 #include "FAutoVariableDestructor.inl"
+#include "AutoVariable/Functions.hpp"
 #include "FixedPointT.inl"
 #include "Serialization/Array.inl"
 #include "Serialization/FieldStreams.inl"
@@ -37,6 +39,7 @@
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/GovernorPromotion.hpp"
+#include "GameCore/Definition/GreatPersonClass.hpp"
 #include "GameCore/Definition/Improvement.hpp"
 #include "GameCore/Definition/Leader.hpp"
 #include "GameCore/Definition/MutuallyExclusiveBuilding.hpp"
@@ -69,10 +72,13 @@
 #include "GameCore/Player/Religion.hpp"
 #include "GameCore/Player/Signals.hpp"
 #include "GameCore/Player/Techs.hpp"
+#include "GameCore/Player/Units.hpp"
 #include "GameCore/Player/Treasury.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Tag/Repository.hpp"
+#include "GameCore/Unit/GreatPerson.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Commands/Delete.hpp"
 #include "GameCore/Unit/Commands/Manager.hpp"
 #include "GameCore/Unit/Commands/Request.hpp"
 #include "GameCore/Unit/Commands/Upgrade.hpp"
@@ -411,6 +417,133 @@ void Economic::PayOffTribes() {
 
 namespace GameCore::AI {
 
+// Linux XP2 RVA 0x20a5a90
+void Economic::DoTurnActivate(GameCore::AI::Control::ControlPriority priority,
+                              bool firstActivation) {
+    if (priority != m_priority.get()) return;
+    if (m_player->IsBarbarian()) return;
+    if (m_player->IsFreeCities()) return;
+    if (!firstActivation) return;
+
+    FixedPoint netIncome = m_player->GetTreasury().GetGoldBalance() - m_currentBalance.get();
+    FixedPoint grossIncome = m_player->GetTreasury().GetLastIncome();
+
+    if (netIncome < FixedPoint{0}) {
+        m_turnsWithNegativeIncome = m_turnsWithNegativeIncome.get() + 1;
+    } else {
+        m_turnsWithNegativeIncome = 0;
+    }
+
+    FixedPoint amountSaved{0};
+    for (int i = 0; i < 4; ++i) {
+        FixedPoint ratio{static_cast<float>(m_savingWeights.get()[i]) /
+                         static_cast<float>(m_totalSavingWeight.get())};
+        m_savings.edit()[i] += ratio * netIncome;
+        amountSaved += ratio * netIncome;
+        if (m_savings.get()[i] < FixedPoint{0}) {
+            amountSaved -= m_savings.get()[i];
+            m_savings.edit()[i] = 0;
+        }
+    }
+
+    m_yieldPriorityBoost.edit()[static_cast<int>(GameCore::YIELD_GOLD)] = 0;
+    if (grossIncome < FixedPoint{0}) {
+        m_yieldPriorityBoost.edit()[static_cast<int>(GameCore::YIELD_GOLD)] =
+            netIncome * FixedPoint{0.1f};
+    }
+
+    const int MAX_SAVINGS_FOR_PLOTS = 150;
+    if (m_savings.get()[static_cast<int>(SAVINGS_TYPE::EXPANSION_SAVING)] >
+        FixedPoint{MAX_SAVINGS_FOR_PLOTS}) {
+        FixedPoint excess =
+            m_savings.get()[static_cast<int>(SAVINGS_TYPE::EXPANSION_SAVING)] -
+            FixedPoint{MAX_SAVINGS_FOR_PLOTS};
+        m_savings.edit()[static_cast<int>(SAVINGS_TYPE::SLUSH_FUND)] += excess;
+        m_savings.edit()[static_cast<int>(SAVINGS_TYPE::EXPANSION_SAVING)] =
+            MAX_SAVINGS_FOR_PLOTS;
+    }
+
+    const GameCore::Game::GreatPeople & greatPeople = GameCore::Game::GreatPeople::Get();
+    bool greatPeopleLeft = false;
+    const GameCore::Definition::DefinitionCollectionWithTypeIndex<
+        GameCore::Definition::GreatPersonClass> & greatPeopleClasses =
+            GameCore::Definitions::GetGreatPersonClassDefinitions();
+    for (auto classIt = greatPeopleClasses.begin(); classIt != greatPeopleClasses.end(); ++classIt) {
+        const GameCore::Definition::GreatPersonClass * greatPersonClass = *classIt;
+        const GameCore::GreatPersonClassTypes greatPersonClassType =
+            static_cast<GameCore::GreatPersonClassTypes>(greatPersonClass->GetCollectionIndex());
+        if (greatPeople.IsClassAvailable(greatPersonClassType)) {
+            greatPeopleLeft = true;
+            break;
+        }
+    }
+    if (!greatPeopleLeft) {
+        m_savings.edit()[static_cast<int>(SAVINGS_TYPE::SLUSH_FUND)] +=
+            m_savings.get()[static_cast<int>(SAVINGS_TYPE::GREAT_PERSON_SAVING)];
+        m_savings.edit()[static_cast<int>(SAVINGS_TYPE::GREAT_PERSON_SAVING)] = 0;
+    }
+
+    FixedPoint excess = netIncome - amountSaved;
+    m_savings.edit()[static_cast<int>(SAVINGS_TYPE::SLUSH_FUND)] += excess;
+    if (m_savings.get()[static_cast<int>(SAVINGS_TYPE::SLUSH_FUND)] < FixedPoint{0}) {
+        if (m_player->GetTreasury().GetGoldBalance() <= 0) {
+            for (FixedPoint & account : m_savings.edit()) account = 0;
+        } else {
+            excess = -m_savings.get()[static_cast<int>(SAVINGS_TYPE::SLUSH_FUND)];
+            m_savings.edit()[static_cast<int>(SAVINGS_TYPE::SLUSH_FUND)] = 0;
+            for (FixedPoint & account : m_savings.edit()) {
+                FixedPoint deduction = excess < account ? excess : account;
+                account -= deduction;
+                excess -= deduction;
+            }
+        }
+    }
+
+    FixedPoint totalSaved{0};
+    for (int i = 0; i < 4; ++i) totalSaved += m_savings.get()[i];
+    m_currentBalance = m_player->GetTreasury().GetGoldBalance();
+
+    auto & contracts = m_managedContracts.edit();
+    auto newEnd = std::remove_if(contracts.begin(), contracts.end(), [this](const Control::Handle & contract) {
+        if (contract == nullptr) return true;
+        if (contract->GetProgress() != Control::Contract::ContractProgress::CP_ACCEPTED) return true;
+        return !contract->Validate(*this);
+    });
+    contracts.erase(newEnd, contracts.end());
+    std::stable_sort(contracts.begin(), contracts.end(), [](const Control::Handle & left,
+                                                            const Control::Handle & right) {
+        return left->GetPriority() > right->GetPriority();
+    });
+
+    if (!m_player->IsHuman()) {
+        for (Control::Handle & contract : contracts) {
+            if (contract != nullptr && contract->Validate(*this)) contract->Execute(*this);
+        }
+    }
+
+    PurchaseGreatPeople();
+    PurchasePlots();
+    PayOffTribes();
+
+    if (netIncome < FixedPoint{0}) {
+        FixedPoint unitMaintenanceNeeded{0};
+        FixedPoint minimumGoldBalance = netIncome * FixedPoint{-3};
+        if (FixedPoint{m_player->GetTreasury().GetGoldBalance()} < minimumGoldBalance) {
+            unitMaintenanceNeeded = netIncome * FixedPoint{-1};
+        } else if (m_turnsWithNegativeIncome.get() >= 11) {
+            FixedPoint one{1};
+            FixedPoint scaledIncome = netIncome * FixedPoint{-20};
+            FixedPoint scaledMaintenance =
+                scaledIncome / FixedPoint{m_player->GetTreasury().GetGoldBalance()};
+            unitMaintenanceNeeded = one < scaledMaintenance ? scaledMaintenance : one;
+        }
+        DestroyUnitsForMaintenance(unitMaintenanceNeeded);
+        m_turnsWithNegativeIncome = 0;
+    }
+
+    m_tradeManager.edit().ManageTradeRoutes(this);
+}
+
 // Linux XP2 RVA 0x20a3fe0
 void Economic::InitializeSignals() {
     m_doneOffTurn = false;
@@ -520,6 +653,332 @@ bool Economic::TryUpgradeUnit(GameCore::Unit::Instance * unit) {
         return true;
     }
     return false;
+}
+
+} // namespace GameCore::AI
+
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x20a34b0
+Economic::Economic()
+    : m_syncArchive(*this, "AI::Economic", AutoVariable::GetSyncManager()),
+      m_Initialized(false),
+      m_player(nullptr),
+      m_priority("m_priority", m_syncArchive, Control::ControlPriority{3}, false),
+      m_doneOffTurn(false),
+      m_currentBalance("m_currentBalance", m_syncArchive, FixedPoint{0}, false),
+      m_cityIncome("m_cityIncome", m_syncArchive, FixedPoint{0}, false),
+      m_religiousIncome("m_religiousIncome", m_syncArchive, FixedPoint{0}, false),
+      m_diplomaticIncome("m_diplomaticIncome", m_syncArchive, FixedPoint{0}, false),
+      m_percentageBonusesIncome("m_percentageBonusesIncome", m_syncArchive, FixedPoint{0}, false),
+      m_cityExpenses("m_cityExpenses", m_syncArchive, FixedPoint{0}, false),
+      m_turnsWithNegativeIncome("m_turnsWithNegativeIncome", m_syncArchive, 0, false),
+      m_totalSavingWeight("m_totalSavingWeight", m_syncArchive, 0, false),
+      m_savingWeights("m_savingWeights", m_syncArchive),
+      m_yieldPriorityBoost("m_yieldPriorityBoost", m_syncArchive),
+      m_savings("m_savings", m_syncArchive),
+      m_managedContracts("m_managedContracts", m_syncArchive),
+      m_tradeManager("m_tradeManager", m_syncArchive) {}
+
+// Linux XP2 RVA 0x20a5050
+bool Economic::TryPurchaseBuilding(GameCore::City::Instance * city,
+                                   GameCore::BuildingTypes building) {
+    if (city == nullptr || building == GameCore::BuildingTypes{-1}) return false;
+
+    const GameCore::Definition::Building * buildingDefinition =
+        GameCore::Definitions::GetBuildingDefinitions().At(static_cast<unsigned>(building));
+    if (buildingDefinition->IsRequiresPlacement()) return false;
+
+    FixedPoint & savedForUnits =
+        m_savings.edit()[static_cast<int>(SAVINGS_TYPE::PURCHASE_SAVING)];
+    FixedPoint & slushFund = m_savings.edit()[static_cast<int>(SAVINGS_TYPE::SLUSH_FUND)];
+    FixedPoint oneHalf{0.5f};
+    bool purchasedBuilding = false;
+
+    if (!city->GetBuildQueue().CanConstruct(building, false, GameCore::PlotCoord{}, nullptr,
+                                             false, false, false, false, false)) {
+        return purchasedBuilding;
+    }
+
+    FixedPoint cost{city->GetGold().GetBuildingPurchaseCost(GameCore::YIELD_GOLD, building)};
+    if (city->GetCityBuildAI().PresentValueOf(building, nullptr) <
+        ValueManager::NormalizeYields(cost, GameCore::YIELD_GOLD, m_player) *
+            FixedPoint{0.25f}) {
+        return purchasedBuilding;
+    }
+
+    if (!(cost >= FixedPoint{0})) return purchasedBuilding;
+    if (!(savedForUnits + slushFund > cost)) return purchasedBuilding;
+    if (!(savedForUnits > oneHalf * cost) &&
+        !(slushFund > FixedPoint{2} * cost)) return purchasedBuilding;
+
+    GameCore::City::Commands::Request purchaseRequest;
+    if (!GameCore::City::Commands::Purchase::MakeRequest(
+            building, city->GetLocation(), GameCore::YIELD_GOLD, &purchaseRequest)) {
+        return purchasedBuilding;
+    }
+    if (!GameCore::City::Commands::Manager::Edit().CanStart(
+            city, nullptr, purchaseRequest, false, nullptr)) {
+        return purchasedBuilding;
+    }
+    GameCore::City::Commands::Manager::Edit().Start(city, nullptr, purchaseRequest);
+
+    slushFund -= cost - savedForUnits > FixedPoint{0}
+        ? cost - savedForUnits
+        : FixedPoint{0};
+    savedForUnits = savedForUnits - cost > FixedPoint{0}
+        ? savedForUnits - cost
+        : FixedPoint{0};
+    m_currentBalance = m_currentBalance.get() - cost;
+    purchasedBuilding = true;
+    return purchasedBuilding;
+}
+
+// Linux XP2 RVA 0x20a4af0
+bool Economic::TryPurchaseUnit(GameCore::City::Instance * city,
+                               GameCore::UnitTypes unit,
+                               GameCore::MilitaryFormationTypes eMilitaryFormation) {
+    FixedPoint & savedForUnits =
+        m_savings.edit()[static_cast<int>(SAVINGS_TYPE::PURCHASE_SAVING)];
+    FixedPoint & slushFund = m_savings.edit()[static_cast<int>(SAVINGS_TYPE::SLUSH_FUND)];
+    FixedPoint oneHalf{0.5f};
+    bool purchasedUnit = false;
+
+    GameCore::Player::Cities & kPlayerCities = m_player->EditCities();
+    for (auto tryCity = kPlayerCities.Begin(); tryCity != kPlayerCities.End(); ++tryCity) {
+        if (city != nullptr && &*tryCity != city) continue;
+
+        FixedPoint cost{tryCity->GetGold().GetUnitPurchaseCost(
+            GameCore::YIELD_GOLD, unit, eMilitaryFormation)};
+        const bool isCityUnderThreat = tryCity->GetCityBuildAI().IsUnderThreat();
+        if (!(cost >= FixedPoint{0})) continue;
+
+        if (!(savedForUnits + slushFund > cost)) continue;
+        if (!(savedForUnits > oneHalf * cost) &&
+            !(slushFund > FixedPoint{2} * cost) &&
+            !(isCityUnderThreat && m_currentBalance.get() >= cost)) {
+            continue;
+        }
+
+        GameCore::City::Commands::Request purchaseRequest;
+        if (!GameCore::City::Commands::Purchase::MakeRequest(
+                unit, eMilitaryFormation, tryCity->GetLocation(), GameCore::YIELD_GOLD,
+                &purchaseRequest)) {
+            continue;
+        }
+        if (!GameCore::City::Commands::Manager::Edit().CanStart(
+                &*tryCity, nullptr, purchaseRequest, false, nullptr)) {
+            continue;
+        }
+        GameCore::City::Commands::Manager::Edit().Start(&*tryCity, nullptr, purchaseRequest);
+
+        if (isCityUnderThreat) {
+            for (FixedPoint & account : m_savings.edit()) {
+                FixedPoint deduction = cost < account ? cost : account;
+                cost -= deduction;
+                account -= deduction;
+                m_currentBalance = m_currentBalance.get() - deduction;
+                if (cost <= FixedPoint{0}) break;
+            }
+            m_currentBalance = m_currentBalance.get() - cost;
+        } else {
+            slushFund -= cost - savedForUnits > FixedPoint{0}
+                ? cost - savedForUnits
+                : FixedPoint{0};
+            savedForUnits = savedForUnits - cost > FixedPoint{0}
+                ? savedForUnits - cost
+                : FixedPoint{0};
+            m_currentBalance = m_currentBalance.get() - cost;
+        }
+        purchasedUnit = true;
+        return purchasedUnit;
+    }
+    return purchasedUnit;
+}
+
+// Linux XP2 RVA 0x20a6470
+void Economic::PurchaseGreatPeople() {
+    FixedPoint & savedForGreatPeople =
+        m_savings.edit()[static_cast<int>(SAVINGS_TYPE::GREAT_PERSON_SAVING)];
+    FixedPoint & slushFund = m_savings.edit()[static_cast<int>(SAVINGS_TYPE::SLUSH_FUND)];
+    FixedPoint oneHalf{0.5f};
+
+    const GameCore::Definition::DefinitionCollectionWithTypeIndex<
+        GameCore::Definition::GreatPersonClass> & greatPeople =
+            GameCore::Definitions::GetGreatPersonClassDefinitions();
+    const GameCore::Game::GreatPeople & timeline = GameCore::Game::GreatPeople::Get();
+    FixedPoint bestCostPerson{-1};
+    GameCore::GreatPersonIndividualTypes bestGreatPerson{-1};
+    ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0> > possibleUseSpots;
+
+    auto classIt = greatPeople.begin();
+    auto classEnd = greatPeople.end();
+    for (; classIt != classEnd; ++classIt) {
+        GameCore::Definition::GreatPersonClass * const & greatPersonClass = *classIt;
+        const GameCore::GreatPersonClassTypes gpClass =
+            static_cast<GameCore::GreatPersonClassTypes>(greatPersonClass->GetCollectionIndex());
+        const GameCore::GreatPersonIndividualTypes gpIndividual =
+            timeline.GetAvailablePersonByClass(gpClass);
+        if (gpIndividual == GameCore::GreatPersonIndividualTypes{-1}) continue;
+
+        if (timeline.CanRecruitPerson(m_player->GetID(), gpIndividual)) {
+            GameCore::Player::Operations::Request recruitRequest;
+            GameCore::Player::Operations::ParameterMap gpData;
+            gpData.SetVariant(0x385fc342u, static_cast<int>(gpIndividual));
+            GameCore::Player::Operations::Manager::MakeRequest(
+                m_player->GetID(), GameCore::Player::Operations::Types::RECRUIT_GREAT_PERSON,
+                gpData, &recruitRequest);
+            if (GameCore::Player::Operations::Manager::CanStart(
+                    m_player->GetID(), recruitRequest, false, nullptr)) {
+                GameCore::Messages::PlayerOperation recruitOperation(
+                    m_player->GetID(), recruitRequest);
+                recruitOperation.Execute();
+                continue;
+            }
+        }
+
+        if (!timeline.CanPatronizePerson(m_player->GetID(), gpIndividual,
+                                         GameCore::YIELD_GOLD)) continue;
+        FixedPoint patronCost{timeline.GetPatronizeCost(
+            m_player->GetID(), gpIndividual, GameCore::YIELD_GOLD)};
+        if (bestCostPerson >= FixedPoint{0} && patronCost >= bestCostPerson) continue;
+        if (!(savedForGreatPeople + slushFund > patronCost)) continue;
+        if (!(savedForGreatPeople > oneHalf * patronCost)) continue;
+
+        possibleUseSpots.clear();
+        GameCore::Unit::GreatPerson::GetActivationPlots(
+            gpIndividual, m_player->GetID(), possibleUseSpots);
+        if (possibleUseSpots.size() == 0) continue;
+
+        bestCostPerson = patronCost;
+        bestGreatPerson = gpIndividual;
+    }
+
+    if (bestGreatPerson == GameCore::GreatPersonIndividualTypes{-1}) return;
+
+    GameCore::Player::Operations::Request patronizeRequest;
+    GameCore::Player::Operations::ParameterMap greatPersonData;
+    greatPersonData.SetVariant(0x385fc342u, static_cast<int>(bestGreatPerson));
+    greatPersonData.SetVariant(0x2b8aba02u, static_cast<int>(GameCore::YIELD_GOLD));
+    GameCore::Player::Operations::Manager::MakeRequest(
+        m_player->GetID(), GameCore::Player::Operations::Types::PATRONIZE_GREAT_PERSON,
+        greatPersonData, &patronizeRequest);
+    if (!GameCore::Player::Operations::Manager::CanStart(
+            m_player->GetID(), patronizeRequest, false, nullptr)) {
+        return;
+    }
+
+    GameCore::Messages::PlayerOperation patronizeOperation(m_player->GetID(), patronizeRequest);
+    patronizeOperation.Execute();
+    slushFund -= bestCostPerson - savedForGreatPeople > FixedPoint{0}
+        ? bestCostPerson - savedForGreatPeople
+        : FixedPoint{0};
+    savedForGreatPeople = savedForGreatPeople - bestCostPerson > FixedPoint{0}
+        ? savedForGreatPeople - bestCostPerson
+        : FixedPoint{0};
+    m_currentBalance = m_currentBalance.get() - bestCostPerson;
+}
+
+// Linux XP2 RVA 0x20a7050
+void Economic::DestroyUnitsForMaintenance(GameCore::FixedPoint maintenanceNeeded) {
+    int curMaintenanceDiscount = m_player->GetTreasury().GetMaintDiscountPerUnit();
+    FixedPoint zero{0};
+    while (maintenanceNeeded > zero) {
+        bool foundUnitToDelete = false;
+        GameCore::Unit::Instance * bestUnit = nullptr;
+        unsigned bestUnitNumPromotions = 0;
+        bool bestUnitInOwnTerritory = false;
+        bool bestUnitUnclaimed = false;
+        bool bestUnitIsObsolete = false;
+        int bestUnitCombatStrength = 0;
+
+        for (GameCore::Unit::Instance & unit : m_player->EditUnits()) {
+            if (unit.IsDelayedDeath()) continue;
+            if (unit.IsDead()) continue;
+            if (!unit.GetLocation().IsValid()) continue;
+
+            const GameCore::IDType aiController = unit.GetAiController();
+            const bool curUnitUnclaimed = aiController == GameCore::IDType{0xffffffffu};
+            unsigned curUnitNumPromotions;
+            {
+                ::Types::Vector<GameCore::UnitPromotionTypes,
+                                ::Types::LinearAlloc::Default<1, 0> > promotions =
+                    unit.GetExperience().GetPromotions();
+                curUnitNumPromotions = static_cast<unsigned>(promotions.size());
+            }
+
+            const bool hasPlot = unit.GetPlot() != nullptr;
+            bool curUnitInOwnTerritory = false;
+            if (hasPlot) {
+                curUnitInOwnTerritory = unit.GetPlot()->GetOwner() == m_player->GetID();
+            }
+            int curUnitCombatStrength = unit.GetCombat(false);
+            if (!curUnitUnclaimed) continue;
+            const bool curUnitIsObsolete =
+                unit.GetDefinition()->GetMaintenance() > curMaintenanceDiscount;
+            if (!curUnitIsObsolete) continue;
+            foundUnitToDelete = true;
+
+            if (bestUnit == nullptr ||
+                curUnitNumPromotions < bestUnitNumPromotions) {
+                bestUnit = &unit;
+                bestUnitNumPromotions = curUnitNumPromotions;
+                bestUnitUnclaimed = curUnitUnclaimed;
+                bestUnitInOwnTerritory = curUnitInOwnTerritory;
+                bestUnitIsObsolete = curUnitIsObsolete;
+                bestUnitCombatStrength = curUnitCombatStrength;
+            } else if (curUnitNumPromotions == bestUnitNumPromotions) {
+                if (curUnitUnclaimed != bestUnitUnclaimed) {
+                    if (curUnitUnclaimed) {
+                        bestUnit = &unit;
+                        bestUnitNumPromotions = curUnitNumPromotions;
+                        bestUnitUnclaimed = curUnitUnclaimed;
+                        bestUnitInOwnTerritory = curUnitInOwnTerritory;
+                        bestUnitIsObsolete = curUnitIsObsolete;
+                        bestUnitCombatStrength = curUnitCombatStrength;
+                    }
+                } else if (curUnitInOwnTerritory != bestUnitInOwnTerritory) {
+                    if (curUnitInOwnTerritory) {
+                        bestUnit = &unit;
+                        bestUnitNumPromotions = curUnitNumPromotions;
+                        bestUnitUnclaimed = curUnitUnclaimed;
+                        bestUnitInOwnTerritory = curUnitInOwnTerritory;
+                        bestUnitIsObsolete = curUnitIsObsolete;
+                        bestUnitCombatStrength = curUnitCombatStrength;
+                    }
+                } else if (curUnitIsObsolete != bestUnitIsObsolete) {
+                    if (curUnitIsObsolete) {
+                        bestUnit = &unit;
+                        bestUnitNumPromotions = curUnitNumPromotions;
+                        bestUnitUnclaimed = curUnitUnclaimed;
+                        bestUnitInOwnTerritory = curUnitInOwnTerritory;
+                        bestUnitIsObsolete = curUnitIsObsolete;
+                        bestUnitCombatStrength = curUnitCombatStrength;
+                    }
+                } else if (curUnitCombatStrength < bestUnitCombatStrength) {
+                    bestUnit = &unit;
+                    bestUnitNumPromotions = curUnitNumPromotions;
+                    bestUnitUnclaimed = curUnitUnclaimed;
+                    bestUnitInOwnTerritory = curUnitInOwnTerritory;
+                    bestUnitIsObsolete = curUnitIsObsolete;
+                    bestUnitCombatStrength = curUnitCombatStrength;
+                }
+            }
+        }
+
+        if (!foundUnitToDelete) return;
+        GameCore::Unit::Commands::Request request;
+        request.eCommand = GameCore::Unit::Commands::Delete::GetCommandType();
+        if (!GameCore::Unit::Commands::Manager::Edit().CanStart(
+                bestUnit, request, false, nullptr)) {
+            return;
+        }
+        FixedPoint savedMaintenance{
+            bestUnit->GetDefinition()->GetMaintenance() - curMaintenanceDiscount};
+        maintenanceNeeded -= savedMaintenance;
+        GameCore::Unit::Commands::Manager::Edit().Start(bestUnit, request);
+    }
 }
 
 } // namespace GameCore::AI
