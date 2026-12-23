@@ -12,14 +12,13 @@ namespace GameCore::AI {
 // Linux XP2 RVA 0x20bf380
 GameEffectAnalysis::AnalysisData* AdjustCityUnitProductionEffect::InitializeData(
     const GameEffects::ArgumentList& arguments) const {
+    CityUnitsData* data = nullptr;
     const GameEffects::ArgumentProcessor processor(arguments, {});
-    const int amount = processor.GetNumericValue("Amount", 0).AsInt();
-    const auto& eras = Definitions::GetEraDefinitions();
-    const auto start = processor.GetDefinitionIndex("StartEra", eras, UINT32_MAX);
-    const auto end = processor.GetDefinitionIndex("EndEra", eras, UINT32_MAX);
-    const float multiplier = float(amount) * 0.01f;
+    const float multiplier = float(processor.GetNumericValue("Amount", 0).AsInt()) * 0.01f;
+    const auto start = processor.GetDefinitionIndex("StartEra", Definitions::GetEraDefinitions(), UINT32_MAX);
+    const auto end = processor.GetDefinitionIndex("EndEra", Definitions::GetEraDefinitions(), UINT32_MAX);
     if (!multiplier) return nullptr;
-    auto* data = new (Platform::GetMemBlockType(),
+    data = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
         891, 0x33, 0) CityUnitsData;
     data->m_amount = multiplier;

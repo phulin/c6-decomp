@@ -11,12 +11,14 @@ namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20c9ed0
 GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustPlayerReligiousTourismEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+    TourismData* data = nullptr;
     const GameEffects::ArgumentProcessor processor(arguments, {});
-    if (!processor.GetBooleanValue("Enable", false)) return nullptr;
-    auto* data = new (Platform::GetMemBlockType(),
+    const bool value = processor.GetBooleanValue("Enable", false);
+    if (!value) return nullptr;
+    data = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
         3854, 0x33, 0) TourismData;
-    data->m_enable = true;
+    data->m_enable = value;
     return data;
 }
 

@@ -12,11 +12,12 @@ namespace GameCore::AI {
 // Linux XP2 RVA 0x20cc7e0
 GameEffectAnalysis::AnalysisData* AdjustTradeRouteYieldEffect::InitializeData(
     const GameEffects::ArgumentList& arguments) const {
+    TradeData* data = nullptr;
     const GameEffects::ArgumentProcessor processor(arguments, {});
     const int amount = processor.GetNumericValue("Amount", 0).AsInt();
     const auto yield = processor.GetDefinitionIndex("YieldType", Definitions::GetYieldDefinitions(), UINT32_MAX);
     if (!amount || yield == UINT32_MAX) return nullptr;
-    auto* data = new (Platform::GetMemBlockType(),
+    data = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
         4556, 0x33, 0) TradeData;
     data->m_amount = amount;

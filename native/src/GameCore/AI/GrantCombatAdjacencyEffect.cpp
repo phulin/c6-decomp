@@ -11,12 +11,14 @@ namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20d4e50
 GameCore::AI::GameEffectAnalysis::AnalysisData * GrantCombatAdjacencyEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+    GrantAdjacencyData* data = nullptr;
     const GameEffects::ArgumentProcessor processor(arguments, {});
-    if (!processor.GetBooleanValue("Enable", false)) return nullptr;
-    auto* data = new (Platform::GetMemBlockType(),
+    const bool value = processor.GetBooleanValue("Enable", false);
+    if (!value) return nullptr;
+    data = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
         6804, 0x33, 0) GrantAdjacencyData;
-    data->m_enable = true;
+    data->m_enable = value;
     return data;
 }
 

@@ -12,10 +12,11 @@ namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20d4840
 GameCore::AI::GameEffectAnalysis::AnalysisData * GrantBuildingEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+    GrantBuildingData* data = nullptr;
     const GameEffects::ArgumentProcessor processor(arguments, {});
     const auto building = processor.GetDefinitionIndex("BuildingType", Definitions::GetBuildingDefinitions(), UINT32_MAX);
     if (building == UINT32_MAX) return nullptr;
-    auto* data = new (Platform::GetMemBlockType(),
+    data = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
         6694, 0x33, 0) GrantBuildingData;
     data->m_building = BuildingTypes(int(building));

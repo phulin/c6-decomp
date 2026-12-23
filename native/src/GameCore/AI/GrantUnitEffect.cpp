@@ -12,11 +12,12 @@ namespace GameCore::AI {
 // Linux XP2 RVA 0x20d6420
 GameEffectAnalysis::AnalysisData* GrantUnitEffect::InitializeData(
     const GameEffects::ArgumentList& arguments) const {
+    GrantUnitData* data = nullptr;
     const GameEffects::ArgumentProcessor processor(arguments, {});
-    const int amount = processor.GetNumericValue("Amount", 256).AsInt();
+    const int amount = processor.GetNumericValue("Amount", 1).AsInt();
     const auto type = processor.GetDefinitionIndex("UnitType", Definitions::GetUnitDefinitions(), UINT32_MAX);
     if (!amount || type == UINT32_MAX) return nullptr;
-    auto* data = new (Platform::GetMemBlockType(),
+    data = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
         7245, 0x33, 0) GrantUnitData;
     data->m_amount = amount;

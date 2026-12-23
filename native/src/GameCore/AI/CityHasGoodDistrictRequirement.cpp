@@ -13,12 +13,13 @@ namespace GameCore::AI {
 // Linux XP2 RVA 0x20eec00
 GameRequirementAnalysis::DataPtr CityHasGoodDistrictRequirement::InitializeData(
     const GameEffects::Arguments&, const GameEffects::ArgumentList& newArguments) const {
+    DistrictData* data = nullptr;
     const GameEffects::ArgumentProcessor processor(newArguments, {});
     const int amount = processor.GetNumericValue("Amount", 0).AsInt();
     const auto yield = processor.GetDefinitionIndex("YieldType", Definitions::GetYieldDefinitions(), UINT32_MAX);
     const auto district = processor.GetDefinitionIndex("DistrictType", Definitions::GetDistrictDefinitions(), UINT32_MAX);
     if (yield == UINT32_MAX || district == UINT32_MAX) return nullptr;
-    auto* data = new (Platform::GetMemBlockType(),
+    data = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp",
         617, 0x33, 0) DistrictData;
     data->m_amount = amount;

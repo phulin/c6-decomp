@@ -16,10 +16,11 @@ namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20d08d0
 GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustWonderFeaturesEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+    WonderFeatureData* data = nullptr;
     const GameEffects::ArgumentProcessor processor(arguments, {});
     const auto feature = processor.GetDefinitionIndex("FeatureType", Definitions::GetFeatureDefinitions(), UINT32_MAX);
     if (feature == UINT32_MAX) return nullptr;
-    auto* data = new (Platform::GetMemBlockType(),
+    data = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
         5630, 0x33, 0) WonderFeatureData;
     data->m_feature = FeatureTypes(int(feature));
