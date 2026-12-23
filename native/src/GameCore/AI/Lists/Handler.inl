@@ -6,6 +6,9 @@
 
 namespace GameCore::AI::Lists {
 
+template<class T>
+Handler<T>::Handler() {}
+
 // Linux XP2 RVA 0x20f7eb0
 // Linux XP2 RVA 0x20f8080
 // Linux XP2 RVA 0x20f8250
