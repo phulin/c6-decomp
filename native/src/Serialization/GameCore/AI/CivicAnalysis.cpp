@@ -1,3 +1,4 @@
+#include "GameCore/Player/Manager.hpp"
 #include "GameCore/AI/CivicAnalysis.hpp"
 #include "GameCore/Definition/Civic.hpp"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
@@ -23,6 +24,33 @@ OStream& operator<<(OStream& stream, const GameCore::AI::CivicAnalysis& value) {
     stream << value.m_soloValue;
     stream << value.m_fullValue;
     stream << value.m_turnsToUnlock;
+    return stream;
+}
+
+// Linux XP2 RVA 0x20281a0
+IStream& operator>>(IStream& stream, GameCore::AI::CivicAnalysis& value) {
+    unsigned int version;
+    stream >> version;
+    GameCore::PlayerTypes player;
+    stream >> player;
+    value.m_player = &GameCore::Player::Manager::GetInstance().GetPlayer(player);
+    value.m_civic = static_cast<GameCore::CivicTypes>(
+        ReadHashToIndex(stream, GameCore::Definitions::GetCivicDefinitions()));
+    value.m_nextCivicNeeded = static_cast<GameCore::CivicTypes>(
+        ReadHashToIndex(stream, GameCore::Definitions::GetCivicDefinitions()));
+    stream >> value.m_isOwned;
+    stream >> value.m_isFavored;
+    stream >> value.m_hasBoost;
+    ReadVersioned(stream, value.m_isRepeatable, version, 2,
+                  value.m_civic != GameCore::CivicTypes(-1) &&
+                      GameCore::Definitions::GetCivicDefinitions().At(
+                          static_cast<unsigned int>(value.m_civic))->IsRepeatable());
+    stream >> value.m_soloValue;
+    stream >> value.m_fullValue;
+    stream >> value.m_turnsToUnlock;
+    if (value.m_civic != GameCore::CivicTypes(-1)) {
+        value.Initialize(value.m_civic, value.m_player);
+    }
     return stream;
 }
 
