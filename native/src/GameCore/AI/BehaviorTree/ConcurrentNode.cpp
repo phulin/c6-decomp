@@ -24,26 +24,29 @@ unsigned int ConcurrentNode::ParentUpdate(ACTION_STATE& currentState,
     int* maxFailures = myData.MaxFailures.Get();
     bool forceExit = false;
 
-    if (childState == ACTION_STATE::BT_FAILURE) {
-        bool failed = maxFailures == nullptr;
-        if (maxFailures != nullptr && myData.LastChildIndex < childIndex) {
-            myData.CurrentFailures = static_cast<int>(
-                static_cast<unsigned int>(myData.CurrentFailures) + 1);
-            failed = myData.CurrentFailures >= *maxFailures;
-        }
-        currentState = std::max(currentState, failed
-            ? ACTION_STATE::BT_FAILURE : ACTION_STATE::BT_SUCCESS);
-    } else {
+    if (childState != ACTION_STATE::BT_FAILURE) {
         myData.LastChildIndex = childIndex;
-        forceExit = myData.ExitOnSuccess.Get() != nullptr &&
-                    *myData.ExitOnSuccess.Get() &&
-                    childState == ACTION_STATE::BT_SUCCESS;
-        currentState = forceExit ? childState : std::max(currentState, childState);
+        if (myData.ExitOnSuccess.Get() != nullptr && *myData.ExitOnSuccess.Get() &&
+            childState == ACTION_STATE::BT_SUCCESS) {
+            currentState = childState;
+            forceExit = true;
+        } else {
+            currentState = std::max(currentState, childState);
+        }
+    } else {
+        if (maxFailures != nullptr &&
+            (myData.LastChildIndex >= childIndex ||
+             (myData.CurrentFailures += 1u) < *maxFailures)) {
+            currentState = std::max(currentState, ACTION_STATE::BT_SUCCESS);
+        } else {
+            currentState = std::max(currentState, ACTION_STATE::BT_FAILURE);
+        }
     }
 
     if (currentState == ACTION_STATE::BT_FAILURE ||
-        currentState == ACTION_STATE::BT_ERROR || forceExit ||
-        (decision.LastChild == childIndex && childState != ACTION_STATE::BT_READY)) {
+        currentState == ACTION_STATE::BT_ERROR ||
+        (decision.LastChild == childIndex && childState != ACTION_STATE::BT_READY) ||
+        forceExit) {
         return decision.Jump;
     }
     return 0;
