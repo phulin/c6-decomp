@@ -599,7 +599,8 @@ int32 IUnit::lGetExperience(lua_State* L) {
 
 // Linux XP2 RVA 0x2ce2ba0
 int32 IUnit::lGetOperationType(lua_State* L) {
-    const auto& queue = GetInstance(L, 1, true)->GetOperationQueue();
+    auto* pkInstance = GetInstance(L, 1, true);
+    const auto& queue = pkInstance->GetOperationQueue();
     lua_pushinteger(L, queue.GetSize() ? int(Types::GetHash(queue.Front()->eOperation)) : -1);
     return 1;
 }
