@@ -2,6 +2,8 @@
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "RecycledIDContainer.inl"
 
 namespace GameCore::AI {
 
@@ -9,6 +11,23 @@ namespace GameCore::AI {
 void AllianceCitiesAnalyzer::Reset(GameCore::AI::GameModifierAnalysis & analysis) const {
     analysis.CollectionIndex.FoundItem = false;
     analysis.CollectionIndex.IteratorIndex = 0;
+}
+
+// Linux XP2 RVA 0x20bbe60
+bool AllianceCitiesAnalyzer::GetNext(GameCore::AI::GameModifierAnalysis & analysis) const {
+    if (!analysis.Player || analysis.Opponent == PlayerTypes{-1}) {
+        return false;
+    }
+
+    const GameCore::Player::Cities & playerCities = analysis.Player->GetCities();
+    while (analysis.CollectionIndex.IteratorIndex <= playerCities.GetList().GetLastIndex()) {
+        analysis.City = playerCities.GetList().GetAtIndex(analysis.CollectionIndex.IteratorIndex++);
+        if (analysis.City) {
+            return true;
+        }
+    }
+
+    return false;
 }
 
 // Linux XP2 RVA 0x20bbef0
