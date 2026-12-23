@@ -33,6 +33,7 @@ class StringTest(unittest.TestCase):
         self.assertIn("static const CharType * const EmptyString;", base)
         self.assertIn("static const CharType Terminator;", base)
         self.assertIn("bool IsEmpty() const;", base)
+        self.assertIn("bool Equals(const CharType * text) const;", base)
         self.assertIn("int Compare(const CharType * text) const;", base)
         self.assertIn("int CompareNoCase(const CharType * text) const;", base)
         self.assertEqual(records[2]["decl"], "template<String::Encoding TEncoding> class TempT;")
