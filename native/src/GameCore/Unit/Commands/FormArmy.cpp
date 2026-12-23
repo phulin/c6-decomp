@@ -225,7 +225,7 @@ void FormArmy::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) 
         const ::Types::Vector<GameCore::UnitPromotionTypes,
                               ::Types::LinearAlloc::Default<1, 0>> promotions =
             pOther->GetExperience().GetPromotions();
-        for (std::size_t i = 0; i < promotions.size(); ++i) {
+        for (uint i = 0; i < promotions.size(); ++i) {
             if (!pkUnit->GetExperience().HasPromotion(promotions[i]))
                 pkUnit->EditExperience().GrantPromotion(promotions[i], true);
         }
@@ -245,7 +245,7 @@ void FormArmy::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand) 
             pOther->GetAbilities();
         const auto& abilityDefinitions =
             GameCore::Definitions::GetUnitAbilityDefinitions();
-        for (std::size_t i = 0; i < abilities.size(); ++i) {
+        for (uint i = 0; i < abilities.size(); ++i) {
             if (!pkUnit->HasAbility(abilities[i]) &&
                 abilityDefinitions.At(static_cast<unsigned int>(abilities[i]))->IsPermanent())
                 pkUnit->AddAbilityCount(abilities[i]);
