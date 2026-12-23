@@ -1,3 +1,4 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustUnitProductionEffect.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/Definition/DefinitionCollection.inl"
@@ -17,12 +18,14 @@ GameEffectAnalysis::AnalysisData* AdjustUnitProductionEffect::InitializeData(
     const auto type = processor.GetDefinitionIndex("UnitType", units, UINT32_MAX);
     const int amount = processor.GetNumericValue("Amount", 0).AsInt();
     if (type == UINT32_MAX || !amount) return nullptr;
-    auto data = std::make_unique<UnitProductionData>();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        5278, 0x33, 0) UnitProductionData;
     data->m_multiplier = float(amount) * 0.01f;
     data->m_unit = UnitTypes(int(type));
     const auto* tech = units.At(type)->GetPrereqTechReference();
     data->m_requiredTech = TechTypes(tech ? int(tech->GetCollectionIndex()) : -1);
-    return data.release();
+    return data;
 }
 
 } // namespace GameCore::AI

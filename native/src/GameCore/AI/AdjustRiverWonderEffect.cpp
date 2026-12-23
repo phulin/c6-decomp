@@ -1,3 +1,4 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustRiverWonderEffect.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/AI/CityBuild.hpp"
@@ -20,9 +21,11 @@ GameEffectAnalysis::AnalysisData* AdjustRiverWonderEffect::InitializeData(
     const GameEffects::ArgumentProcessor processor(arguments, {});
     const int amount = processor.GetNumericValue("Amount", 0).AsInt();
     if (!amount) return nullptr;
-    auto data = std::make_unique<AdjustCostData>();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        4399, 0x33, 0) AdjustCostData;
     data->m_amount = float(amount) * 0.01f;
-    return data.release();
+    return data;
 }
 
 // Linux XP2 RVA 0x20cc060

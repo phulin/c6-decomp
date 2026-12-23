@@ -1,3 +1,4 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/AI/GrantAbilityEffect.hpp"
 #include "FixedPointT.inl"
@@ -28,7 +29,9 @@ GameEffectAnalysis::AnalysisData* GrantAbilityEffect::InitializeData(const GameE
     const auto& abilities = Definitions::GetUnitAbilityDefinitions();
     const auto type = processor.GetDefinitionIndex("AbilityType", abilities, UINT32_MAX);
     if (type == UINT32_MAX) return nullptr;
-    auto data = std::make_unique<AbilityData>();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        6138, 0x33, 0) AbilityData;
     const auto& modifiers = abilities.At(type)->GetUnitAbilityModifierCollection();
     data->m_subModifiers.reserve(modifiers.GetCount());
     for (const auto* row : modifiers) {
@@ -39,7 +42,7 @@ GameEffectAnalysis::AnalysisData* GrantAbilityEffect::InitializeData(const GameE
         game->GetGlobalAi().GetEffectAnalyzer().InitializeModifierAnalysis(
             definition, data->m_subModifiers.emplace_back());
     }
-    return data.release();
+    return data;
 }
 
 // Linux XP2 RVA 0x20d2cb0

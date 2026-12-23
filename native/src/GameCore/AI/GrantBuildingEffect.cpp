@@ -1,3 +1,4 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/GrantBuildingEffect.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -14,9 +15,11 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * GrantBuildingEffect::Initialize
     const GameEffects::ArgumentProcessor processor(arguments, {});
     const auto building = processor.GetDefinitionIndex("BuildingType", Definitions::GetBuildingDefinitions(), UINT32_MAX);
     if (building == UINT32_MAX) return nullptr;
-    auto data = std::make_unique<GrantBuildingData>();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        6694, 0x33, 0) GrantBuildingData;
     data->m_building = BuildingTypes(int(building));
-    return data.release();
+    return data;
 }
 
 } // namespace GameCore::AI

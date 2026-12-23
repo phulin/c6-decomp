@@ -16,7 +16,7 @@ class GameEffectAnalysis {
 public:
     struct AnalysisData {
         // XP2 declaration 0x20df110
-        AnalysisData();
+        AnalysisData() = default;
         // XP2 declaration 0x20e0c40
         // XP2 declaration 0x20e2340
         virtual ~AnalysisData();

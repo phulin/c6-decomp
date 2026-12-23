@@ -1,3 +1,4 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustPlotYieldEffect.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/Definition/DefinitionCollection.inl"
@@ -14,7 +15,9 @@ GameEffectAnalysis::AnalysisData* AdjustPlotYieldEffect::InitializeData(const Ga
     const int amount = processor.GetNumericValue("Amount", 0).AsInt();
     const auto yield = processor.GetDefinitionIndex("YieldType", Definitions::GetYieldDefinitions(), UINT32_MAX);
     if (!amount || yield == UINT32_MAX) return nullptr;
-    auto* data = new AdjustYieldData;
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        4202, 0x33, 0) AdjustYieldData;
     data->m_amount = amount;
     data->m_yield = YieldTypes(yield);
     return data;

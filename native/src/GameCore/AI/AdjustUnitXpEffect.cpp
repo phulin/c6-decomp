@@ -1,3 +1,4 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustUnitXpEffect.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/AI/ValueManager.hpp"
@@ -14,10 +15,12 @@ GameEffectAnalysis::AnalysisData* AdjustUnitXpEffect::InitializeData(const GameE
     const GameEffects::ArgumentProcessor processor(arguments, {});
     const int amount = processor.GetNumericValue("Amount", 0).AsInt();
     if (!amount) return nullptr;
-    auto data = std::make_unique<XpData>();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        4646, 0x33, 0) XpData;
     const auto gold = Definitions::GetYieldDefinitions().FindIndex("YIELD_GOLD");
     data->m_amount = ValueManager::NormalizeYields(FixedPoint{float(amount) * 0.01f}, YieldTypes(gold), nullptr);
-    return data.release();
+    return data;
 }
 
 } // namespace GameCore::AI

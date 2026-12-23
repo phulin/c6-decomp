@@ -1,3 +1,4 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustPlayerWarWearinessModEffect.hpp"
 #include "FixedPointT.inl"
 #include "GameEffects/ArgumentProcessor.inl"
@@ -12,10 +13,12 @@ GameEffectAnalysis::AnalysisData* AdjustPlayerWarWearinessModEffect::InitializeD
     const bool overall = processor.GetBooleanValue("Overall", false);
     const int amount = processor.GetNumericValue("Amount", 0).AsInt();
     if (!(enemy || domestic || overall) || !amount) return nullptr;
-    auto data = std::make_unique<WarWearinessData>();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        8695, 0x33, 0) WarWearinessData;
     data->m_Amount = amount;
     data->m_Halved = !overall && (enemy != domestic);
-    return data.release();
+    return data;
 }
 
 } // namespace GameCore::AI

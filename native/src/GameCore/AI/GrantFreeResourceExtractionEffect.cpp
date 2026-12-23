@@ -1,3 +1,4 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/GrantFreeResourceExtractionEffect.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/Definition/DefinitionCollection.inl"
@@ -15,10 +16,12 @@ GameEffectAnalysis::AnalysisData* GrantFreeResourceExtractionEffect::InitializeD
     const int amount = processor.GetNumericValue("Amount", 0).AsInt();
     const auto resource = processor.GetDefinitionIndex("ResourceType", Definitions::GetResourceDefinitions(), UINT32_MAX);
     if (!amount || resource == UINT32_MAX) return nullptr;
-    auto data = std::make_unique<FreeResourceExtractionData>();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        6879, 0x33, 0) FreeResourceExtractionData;
     data->m_amount = amount;
     data->m_resource = ResourceTypes(resource);
-    return data.release();
+    return data;
 }
 
 } // namespace GameCore::AI

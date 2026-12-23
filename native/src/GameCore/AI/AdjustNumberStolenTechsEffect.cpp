@@ -1,3 +1,4 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustNumberStolenTechsEffect.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
@@ -15,7 +16,9 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustNumberStolenTechsEffect::
     const GameEffects::ArgumentProcessor processor(arguments, {});
     const int amount = processor.GetNumericValue("Amount", 0).AsInt();
     if (!amount) return nullptr;
-    auto* data = new SpyBonusData();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        8031, 0x33, 0) SpyBonusData;
     data->m_Amount = amount;
     return data;
 }

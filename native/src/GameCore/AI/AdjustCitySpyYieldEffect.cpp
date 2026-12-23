@@ -1,3 +1,4 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustCitySpyYieldEffect.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
@@ -16,10 +17,12 @@ GameEffectAnalysis::AnalysisData* AdjustCitySpyYieldEffect::InitializeData(
     const GameEffects::ArgumentProcessor processor(arguments, {});
     const int amount = processor.GetNumericValue("Percent", 0).AsInt();
     if (!amount) return nullptr;
-    auto data = std::make_unique<SpyYieldData>();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        8074, 0x33, 0) SpyYieldData;
     data->m_percentage = FixedPoint{float(amount) * 0.01f};
     data->m_yield = YieldTypes(processor.GetDefinitionIndex("YieldType", Definitions::GetYieldDefinitions(), UINT32_MAX));
-    return data.release();
+    return data;
 }
 
 // Linux XP2 RVA 0x20d95e0

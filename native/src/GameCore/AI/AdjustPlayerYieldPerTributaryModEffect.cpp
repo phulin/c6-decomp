@@ -1,3 +1,4 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustPlayerYieldPerTributaryModEffect.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/Definition/DefinitionCollection.inl"
@@ -15,10 +16,12 @@ GameEffectAnalysis::AnalysisData* AdjustPlayerYieldPerTributaryModEffect::Initia
     const int amount = processor.GetNumericValue("Amount", 0).AsInt();
     const auto yield = processor.GetDefinitionIndex("YieldType", Definitions::GetYieldDefinitions(), UINT32_MAX);
     if (!amount || yield == UINT32_MAX) return nullptr;
-    auto data = std::make_unique<YieldChangeData>();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        8277, 0x33, 0) YieldChangeData;
     data->m_multiplier = float(amount) * 0.01f;
     data->m_yield = static_cast<YieldTypes>(yield);
-    return data.release();
+    return data;
 }
 
 } // namespace GameCore::AI

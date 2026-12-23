@@ -1,3 +1,4 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustGrievanceGenerationEffect.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/AI/Diplomatic.hpp"
@@ -14,7 +15,9 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustGrievanceGenerationEffect
     const GameEffects::ArgumentProcessor processor(arguments, {});
     const int amount = processor.GetNumericValue("Amount", 0).AsInt();
     if (!amount) return nullptr;
-    auto* data = new GrievanceData();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        3487, 0x33, 0) GrievanceData;
     data->m_amount = amount;
     return data;
 }

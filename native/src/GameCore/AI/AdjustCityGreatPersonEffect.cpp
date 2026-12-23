@@ -1,3 +1,4 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustCityGreatPersonEffect.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/AI/CityBuild.hpp"
@@ -19,10 +20,12 @@ GameEffectAnalysis::AnalysisData* AdjustCityGreatPersonEffect::InitializeData(
     const GameEffects::ArgumentProcessor processor(arguments, {});
     const int amount = processor.GetNumericValue("Amount", 0).AsInt();
     if (!amount) return nullptr;
-    auto data = std::make_unique<GreatPersonData>();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        1361, 0x33, 0) GreatPersonData;
     // XP2 applies the percentage conversion twice before Q8 assignment.
     data->m_percentIncrease = float(amount) * 0.01f * 0.01f;
-    return data.release();
+    return data;
 }
 
 // Linux XP2 RVA 0x20c0f30

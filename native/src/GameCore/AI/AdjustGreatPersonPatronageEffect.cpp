@@ -1,3 +1,4 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustGreatPersonPatronageEffect.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/Definition/DefinitionCollection.inl"
@@ -14,11 +15,13 @@ GameEffectAnalysis::AnalysisData* AdjustGreatPersonPatronageEffect::InitializeDa
     const GameEffects::ArgumentProcessor processor(arguments, {});
     const int amount = processor.GetNumericValue("Amount", 0).AsInt();
     if (!amount) return nullptr;
-    auto data = std::make_unique<PatronageData>();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        6349, 0x33, 0) PatronageData;
     data->yieldType = YieldTypes(int(processor.GetDefinitionIndex(
         "YieldType", Definitions::GetYieldDefinitions(), UINT32_MAX)));
     data->m_amount = amount;
-    return data.release();
+    return data;
 }
 
 } // namespace GameCore::AI

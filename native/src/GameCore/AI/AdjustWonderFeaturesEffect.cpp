@@ -1,3 +1,4 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustWonderFeaturesEffect.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/AI/CityBuild.hpp"
@@ -18,9 +19,11 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustWonderFeaturesEffect::Ini
     const GameEffects::ArgumentProcessor processor(arguments, {});
     const auto feature = processor.GetDefinitionIndex("FeatureType", Definitions::GetFeatureDefinitions(), UINT32_MAX);
     if (feature == UINT32_MAX) return nullptr;
-    auto data = std::make_unique<WonderFeatureData>();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        5630, 0x33, 0) WonderFeatureData;
     data->m_feature = FeatureTypes(int(feature));
-    return data.release();
+    return data;
 }
 
 // Linux XP2 RVA 0x20d09a0

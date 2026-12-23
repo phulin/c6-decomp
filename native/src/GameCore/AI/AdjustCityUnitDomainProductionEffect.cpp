@@ -1,3 +1,4 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustCityUnitDomainProductionEffect.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/Definition/Utility.hpp"
@@ -13,10 +14,12 @@ GameEffectAnalysis::AnalysisData* AdjustCityUnitDomainProductionEffect::Initiali
     const int amount = processor.GetNumericValue("Amount", 0).AsInt();
     const auto domain = processor.GetStringValue("UnitDomain", "NO_DOMAIN");
     if (!amount) return nullptr;
-    auto data = std::make_unique<CityUnitsDomainData>();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        932, 0x33, 0) CityUnitsDomainData;
     data->m_amount = amount;
     data->m_domain = DomainTypes{Definition::Utility::NameToDomainType(Utilities::MakeHash(domain.c_str()))};
-    return data.release();
+    return data;
 }
 
 } // namespace GameCore::AI

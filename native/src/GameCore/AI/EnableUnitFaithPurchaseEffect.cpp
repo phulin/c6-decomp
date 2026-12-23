@@ -1,3 +1,4 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/EnableUnitFaithPurchaseEffect.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
@@ -9,9 +10,11 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * EnableUnitFaithPurchaseEffect::
     const GameEffects::ArgumentProcessor processor(arguments, {});
     const auto tag = processor.GetStringValue("Tag", nullptr);
     if (tag.empty()) return nullptr;
-    auto data = std::make_unique<UnitTagData>();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        5910, 0x33, 0) UnitTagData;
     data->m_tag = tag.c_str();
-    return data.release();
+    return data;
 }
 
 // Linux XP2 RVA 0x20d1b70

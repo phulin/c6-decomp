@@ -1,3 +1,4 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustGovernmentSlotsEffect.hpp"
 #include "GameCore/AI/CultureAi.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
@@ -16,9 +17,11 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustGovernmentSlotsEffect::In
     const auto slot = processor.GetDefinitionIndex("GovernmentSlotType", Definitions::GetGovernmentSlotDefinitions(),
                                                    UINT32_MAX);
     if (slot == UINT32_MAX) return nullptr;
-    auto data = std::make_unique<GovernmentData>();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        3402, 0x33, 0) GovernmentData;
     data->m_slotType = GovernmentSlotTypes(slot);
-    return data.release();
+    return data;
 }
 
 } // namespace GameCore::AI

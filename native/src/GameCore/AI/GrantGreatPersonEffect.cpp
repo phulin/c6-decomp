@@ -1,3 +1,4 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/GrantGreatPersonEffect.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/ValueManager.hpp"
@@ -16,9 +17,11 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * GrantGreatPersonEffect::Initial
     const auto type = processor.GetDefinitionIndex(
         "GreatPersonClassType", Definitions::GetGreatPersonClassDefinitions(), UINT32_MAX);
     if (type == UINT32_MAX) return nullptr;
-    auto data = std::make_unique<GrantGreatPersonData>();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        6836, 0x33, 0) GrantGreatPersonData;
     data->m_gpClass = GreatPersonClassTypes(int(type));
-    return data.release();
+    return data;
 }
 
 } // namespace GameCore::AI

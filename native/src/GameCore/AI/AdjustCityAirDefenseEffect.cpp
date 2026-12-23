@@ -1,3 +1,4 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustCityAirDefenseEffect.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/AI/CityBuild.hpp"
@@ -17,9 +18,11 @@ GameEffectAnalysis::AnalysisData* AdjustCityAirDefenseEffect::InitializeData(
     const GameEffects::ArgumentProcessor processor(arguments, {});
     const int amount = processor.GetNumericValue("Amount", 0).AsInt();
     if (!amount) return nullptr;
-    auto data = std::make_unique<AirDefenseData>();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        851, 0x33, 0) AirDefenseData;
     data->m_amount = FixedPoint{amount / 100};
-    return data.release();
+    return data;
 }
 
 // Linux XP2 RVA 0x20bf2b0

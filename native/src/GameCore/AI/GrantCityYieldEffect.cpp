@@ -1,3 +1,4 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/GrantCityYieldEffect.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/Definition/DefinitionCollection.inl"
@@ -14,10 +15,12 @@ GameEffectAnalysis::AnalysisData* GrantCityYieldEffect::InitializeData(
     const GameEffects::ArgumentProcessor processor(arguments, {});
     const int amount = processor.GetNumericValue("UnitProductionPercent", 0).AsInt();
     if (amount <= 0) return nullptr;
-    auto data = std::make_unique<GrantCityYieldData>();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        6760, 0x33, 0) GrantCityYieldData;
     data->m_unitCostPercentage = FixedPoint{float(amount) * 0.01f};
     data->m_yield = YieldTypes(processor.GetDefinitionIndex("YieldType", Definitions::GetYieldDefinitions(), UINT32_MAX));
-    return data.release();
+    return data;
 }
 
 } // namespace GameCore::AI

@@ -1,3 +1,4 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustCityEraTagUnitProductionEffect.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/Definition/DefinitionCollection.inl"
@@ -17,11 +18,13 @@ GameEffectAnalysis::AnalysisData* AdjustCityEraTagUnitProductionEffect::Initiali
     const auto era = processor.GetDefinitionIndex("EraType", Definitions::GetEraDefinitions(), UINT32_MAX);
     const int amount = processor.GetNumericValue("Amount", 0).AsInt();
     if (era == UINT32_MAX || !amount) return nullptr;
-    auto data = std::make_unique<EraTagData>();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        8631, 0x33, 0) EraTagData;
     data->m_Amount = amount;
     data->m_ClassTag = UnitPromotionClassTypes(promotion);
     data->m_EraType = EraTypes(era);
-    return data.release();
+    return data;
 }
 
 } // namespace GameCore::AI

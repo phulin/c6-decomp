@@ -1,3 +1,4 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustCitySpyDefenseEffect.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/AI/CityBuild.hpp"
@@ -17,9 +18,11 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustCitySpyDefenseEffect::Ini
     const GameEffects::ArgumentProcessor processor(arguments, {});
     const bool amount = processor.GetBooleanValue("Protected", false);
     if (!amount) return nullptr;
-    auto data = std::make_unique<CitySpyData>();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        1828, 0x33, 0) CitySpyData;
     data->m_amount = FixedPoint{0.01f};
-    return data.release();
+    return data;
 }
 
 // Linux XP2 RVA 0x20c2780

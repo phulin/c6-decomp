@@ -1,3 +1,4 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustBuildingProductionEffect.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/City/Manager.hpp"
@@ -22,7 +23,9 @@ GameEffectAnalysis::AnalysisData* AdjustBuildingProductionEffect::InitializeData
     const auto district = processor.GetDefinitionIndex("DistrictType", districts, UINT32_MAX);
     if (building == UINT32_MAX && district == UINT32_MAX) return nullptr;
     const int amount = processor.GetNumericValue("Amount", 0).AsInt();
-    auto data = std::make_unique<BuildingProductionData>();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        499, 0x33, 0) BuildingProductionData;
     data->m_multiplier = float(amount) * 0.01f;
     data->m_building = BuildingTypes(int(building));
     data->m_district = DistrictTypes(int(district));
@@ -45,7 +48,7 @@ GameEffectAnalysis::AnalysisData* AdjustBuildingProductionEffect::InitializeData
         prerequisites(*districts.At(district));
         data->m_requiresPlacement = true;
     }
-    return data.release();
+    return data;
 }
 
 } // namespace GameCore::AI

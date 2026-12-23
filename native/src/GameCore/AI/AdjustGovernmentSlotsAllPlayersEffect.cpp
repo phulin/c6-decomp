@@ -1,3 +1,4 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustGovernmentSlotsAllPlayersEffect.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/Definition/DefinitionCollection.inl"
@@ -15,10 +16,12 @@ GameEffectAnalysis::AnalysisData* AdjustGovernmentSlotsAllPlayersEffect::Initial
     const auto slot = processor.GetDefinitionIndex("GovernmentSlotType", Definitions::GetGovernmentSlotDefinitions(),
                                                    UINT32_MAX);
     if (slot == UINT32_MAX) return nullptr;
-    auto data = std::make_unique<GovernmentData>();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        3012, 0x33, 0) GovernmentData;
     data->m_slotType = GovernmentSlotTypes(slot);
     data->m_amount = processor.GetNumericValue("Amount", 0).AsInt();
-    return data.release();
+    return data;
 }
 
 } // namespace GameCore::AI

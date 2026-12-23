@@ -1,3 +1,4 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustPlayerReligiousTourismEffect.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/ValueManager.hpp"
@@ -12,9 +13,11 @@ namespace GameCore::AI {
 GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustPlayerReligiousTourismEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
     const GameEffects::ArgumentProcessor processor(arguments, {});
     if (!processor.GetBooleanValue("Enable", false)) return nullptr;
-    auto data = std::make_unique<TourismData>();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+        3854, 0x33, 0) TourismData;
     data->m_enable = true;
-    return data.release();
+    return data;
 }
 
 } // namespace GameCore::AI
