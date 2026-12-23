@@ -3,6 +3,8 @@
 #include "GameEffects/Effects/DiplomacyAgendaHorseLord.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/Definition/UnitPromotionClass.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/EffectParameters.hpp"
@@ -38,6 +40,39 @@ bool DiplomacyAgendaHorseLord::DiplomacySimpleEffect_Initialize(const GameEffect
     m_BottomPercentage = args.GetNumericValue("BottomPercentage", 30).AsInt() * 0.01f;
     m_TopRankingDiploMod = args.GetNumericValue("TopRankingDiploMod", 6).AsInt();
     m_BottomRankingDiploMod = args.GetNumericValue("BottomRankingDiploMod", -7).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x23daaf0
+bool DiplomacyAgendaHorseLord::Apply(const GameEffects::PlayerReference & object, int modifierId) {
+    if (int(m_eFirstClass) == -1) return false;
+
+    int mainPlayerStrength = GetOwner()->GetStats().GetNumUnitsOfPromotionClass(m_eFirstClass);
+    if (int(m_eSecondClass) != -1)
+        mainPlayerStrength += GetOwner()->GetStats().GetNumUnitsOfPromotionClass(m_eSecondClass);
+    if (!mainPlayerStrength) return false;
+
+    int diploAdjustment = 0;
+    if (object->IsMajor()) {
+        int thisPlayerStrength = object->GetStats().GetNumUnitsOfPromotionClass(m_eFirstClass);
+        if (int(m_eSecondClass) != -1)
+            thisPlayerStrength += object->GetStats().GetNumUnitsOfPromotionClass(m_eSecondClass);
+        if (!thisPlayerStrength) {
+            diploAdjustment = m_BottomRankingDiploMod;
+        } else {
+            for (GameCore::Player::Instance * pkPlayer :
+                 GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
+                if (pkPlayer->GetID() != object->GetID() && pkPlayer->IsMajor()) {
+                    int otherPlayerStrength = pkPlayer->GetStats().GetNumUnitsOfPromotionClass(m_eFirstClass);
+                    if (int(m_eSecondClass) != -1)
+                        otherPlayerStrength += pkPlayer->GetStats().GetNumUnitsOfPromotionClass(m_eSecondClass);
+                }
+            }
+            diploAdjustment = m_TopRankingDiploMod;
+        }
+    }
+    SetModifierValue(diploAdjustment);
+    DiplomacySimpleEffect::Apply(object, modifierId);
     return true;
 }
 
