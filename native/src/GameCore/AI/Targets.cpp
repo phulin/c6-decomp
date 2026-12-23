@@ -85,6 +85,7 @@ extern GameCore::AI::AiTargetType TARGET_RELIGIOUS_UNIT;
 extern GameCore::AI::AiTargetType TARGET_TRADER;
 extern GameCore::AI::AiTargetType TARGET_CIVILIAN;
 extern GameCore::AI::AiTargetType TARGET_LOW_PRIORITY_UNIT;
+extern GameCore::AI::AiTargetType TARGET_MEDIUM_PRIORITY_UNIT;
 extern GameCore::AI::AiTargetType TARGET_ENEMY_IMPROVEMENT;
 extern GameCore::AI::AiTargetType TARGET_GOODY_HUT;
 extern GameCore::AI::AiTargetType TARGET_ALLY_SUPPORT;
@@ -603,6 +604,25 @@ void Targets::CollectTargets() {
     m_knowledgeBase.get().LogCivKnowledge();
 }
 
+// Linux XP2 RVA 0x21aa8b0
+void Targets::PrioritizeCivilianEscorts() {
+    const GameCore::Map::Instance & map = GameCore::Context::Globals::GetGame()->GetMap();
+    GameCore::AI::TargetList & targets = m_targets.edit();
+    auto target = targets.begin();
+    const auto targetEnd = targets.end();
+    for (; target != targetEnd; ++target) {
+        if (target->TargetType != TARGET_LOW_PRIORITY_UNIT) continue;
+        const GameCore::Map::ComponentIDFixedVector & units = map.GetUnits().GetUnits(target->Location, 0u);
+        if (units.size() < 2) continue;
+        for (auto unitId = units.begin(); unitId != units.end(); ++unitId) {
+            const GameCore::Unit::Instance * unit = GameCore::Unit::CManager::GetUnit(*unitId);
+            if (!unit || unit->IsCombat()) continue;
+            target->TargetType = TARGET_MEDIUM_PRIORITY_UNIT;
+            break;
+        }
+    }
+}
+
 // Linux XP2 RVA 0x21aa9b0
 void Targets::UpdateKnowledgeBase(GameCore::AI::Control::ControlPriority) {
     const GameCore::Map::Instance & map = GameCore::Context::Globals::GetGame()->GetMap();
@@ -660,6 +680,14 @@ void Targets::UpdateKnowledgeBase(GameCore::AI::Control::ControlPriority) {
         for (const auto & city : m_player->GetCities().GetList())
             m_operationStartPoints.edit().push_back(city.GetLocation());
     }
+}
+
+// Linux XP2 RVA 0x21ab630
+void Targets::RevealedPlot(const GameCore::Unit::Instance * unit,
+                           const GameCore::Map::Plot::Instance * plot) {
+    if (unit->GetOwner() != m_player->GetID()) return;
+    if (plot->GetCityAttributes().GetDistrictType() == GameCore::DistrictTypes::NO_DISTRICT) return;
+    m_knowledgeBase.edit().UpdateCity(plot->GetCityAttributes().GetDistrict());
 }
 
 } // namespace GameCore::AI
