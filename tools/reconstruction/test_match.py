@@ -1044,6 +1044,50 @@ class MatcherTest(unittest.TestCase):
                    [] if args[2] == twin else verified(*args)):
             self.assertIsNone(resolve())
 
+    def test_empty_callback_requires_a_bare_return_in_both_call_slots(self):
+        slot = Symbol("_ZNSt3__110__function6__funcI3$_0EclEv", 2, 3, 0, 1)
+        peer = slot._replace(value=0x3000)
+        self.obj.relocations[3] = []
+        self.obj.code = self.image.code = lambda s: b"\xc3"
+
+        def resolve():
+            return closure_callback(self.image, self.obj, peer, slot, {}, 0)
+
+        self.assertTrue(resolve()["empty"])
+        self.image.code = lambda s: b"\x90"
+        self.assertIsNone(resolve())
+        self.image.code = lambda s: b"\xc3"
+        self.obj.relocations[3] = [Relocation(0, PC32, self.external, -4)]
+        self.assertIsNone(resolve())
+
+    def test_reference_return_verifies_both_wrapper_calls_and_callback(self):
+        slot = Symbol("_ZNSt3__110__function6__funcI3$_1EclEv", 2, 3, 0, 8)
+        wrapper = Symbol("_ZNSt3__128__invoke_void_return_wrapperIRiE6__callIJRZ4InitE3$_1EE",
+                         2, 4, 0, 8)
+        body = Symbol("_ZZ4InitvENK3$_1clEv", 2, 5, 0, 1)
+        peer, invoke, op = [s._replace(value=addr, name=s.name.replace("3$_1", "4$_42"))
+                            for s, addr in zip((slot, wrapper, body), (0x3000, 0x3100, 0x3200))]
+        self.image.functions = {s.name: [s] for s in (peer, invoke, op)}
+        self.image.vtables = {}
+        self.obj.functions = {s.name: [s] for s in (slot, wrapper, body)}
+        self.obj.literal = lambda s: None
+        self.obj.relocations = {3: [Relocation(2, PC32, wrapper, -4)],
+                                4: [Relocation(2, PC32, body, -4)], 5: []}
+
+        def call(delta):
+            return b"\x50\xe8" + struct.pack("<i", delta) + b"\x59\xc3"
+
+        self.obj.code = lambda s: call(0) if s != body else b"\xc3"
+
+        def resolve(first=0xfa, second=0xfa, code=b"\xc3"):
+            self.image.code = {peer: call(first), invoke: call(second), op: code}.__getitem__
+            return closure_callback(self.image, self.obj, peer, slot, {}, 0)
+
+        self.assertEqual(resolve()["address"], "0x3200")
+        self.assertIsNone(resolve(first=0xfb))
+        self.assertIsNone(resolve(second=0xfb))
+        self.assertIsNone(resolve(code=b"\x90"))
+
     def test_closure_wrapper_moves_argument_then_calls_operator(self):
         name = "_ZNSt3__128__invoke_void_return_wrapperIvE6__callIJRZ4InitE3$_1EE"
         wrapper = Symbol(name, 2, 3, 0, 11)

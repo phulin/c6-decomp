@@ -417,28 +417,46 @@ def closure_callback(image, obj, peer, func, aliases, depth):
             return None
         actual, expected = obj.code(func), image.code(peer)
         rels = obj.relocations[func.section]
-        # A nontrivial by-value argument makes libc++ call the lambda
-        # and restore its stack frame. Verify every byte and relocation
-        # of the wrapper, including the move constructor and lambda body.
-        if (func.name.startswith("_ZNSt3__128__invoke_void_return_wrapper")
-                and depth < 7 and len(actual) == len(expected) and actual.endswith(b"\xc3")):
+        # Empty list initializers have no surviving lambda operator. The
+        # vtable call slot itself is the entire callback (e.g. 0x20fb810).
+        # closure_table still requires a verified group for duplicate bodies.
+        is_slot = func.name.startswith("_ZNSt3__110__function6__funcI")
+        if is_slot and not rels and actual == expected == b"\xc3":
+            return dict(symbol=func.name, peer=peer.name, address=hex(peer.value),
+                        references={}, empty=True)
+        # Reference returns can prevent tail calls in both libc++ wrappers.
+        # Verify the whole chain, including moves of by-value arguments.
+        if depth < 7 and len(actual) == len(expected) and actual.endswith(b"\xc3"):
             result = compare(image, peer, obj, func, aliases, depth + 1)
             if result.status != "relocated":
                 return None
-            callbacks = [proof for proof in result.evidence.values()
-                         if proof["kind"] == "function" and proof["symbol"].startswith("_ZZ")
-                         and closure_key(proof["symbol"])]
-            if len(callbacks) != 1:
-                return None
-            callback, = callbacks
 
             def ordinal(name):
                 return re.search(r"\$_\d+", name)[0]
 
-            if (ordinal(callback["symbol"]) != ordinal(func.name)
-                    or ordinal(callback.get("peer", callback["symbol"])) != ordinal(peer.name)):
+            def callee(references, prefix):
+                calls = [p for p in references.values()
+                         if p["kind"] == "function" and p["symbol"].startswith(prefix)
+                         and closure_key(p["symbol"])]
+                if len(calls) != 1:
+                    return None
+                call, = calls
+                if (ordinal(call["symbol"]) != ordinal(func.name)
+                        or ordinal(call.get("peer", call["symbol"])) != ordinal(peer.name)):
+                    return None
+                return call
+
+            refs = result.evidence
+            if is_slot:
+                wrapper = callee(refs, "_ZNSt3__128__invoke_void_return_wrapper")
+                if not wrapper:
+                    return None
+                refs = wrapper["references"]
+            callback = callee(refs, "_ZZ")
+            if not callback:
                 return None
-            return dict(callback, wrapper=hex(peer.value), wrapper_references=result.evidence)
+            return dict(callback, wrapper=wrapper["address"] if is_slot else hex(peer.value),
+                        wrapper_references=refs)
         if (len(rels) != 1 or rels[0].kind != PC32 or rels[0].addend != -4
                 or rels[0].offset != func.value + len(actual) - 4 or actual[-5:] != b"\xe9\0\0\0\0"):
             return None
