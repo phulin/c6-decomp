@@ -42,45 +42,44 @@ GameEffectAnalysis::AnalysisData* AdjustBuildingYieldForDistrictEffect::Initiali
 // Linux XP2 RVA 0x20beef0
 bool AdjustBuildingYieldForDistrictEffect::Analyze(
     GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
-    if (!baseData) return false;
-    if (!analysis.Player) return false;
-    if (!analysis.City) return true;
-
+    if (!baseData || !analysis.Player) return false;
     const auto* data = static_cast<const DistrictYieldData*>(baseData);
-    const District::Instance* district = analysis.DistrictInstance;
-    if (!district) {
-        district = analysis.City->GetDistricts().GetDistrict(data->m_district, true);
-        if (!district) return true;
-    }
 
-    const Definition::District* districtDef =
-        Definitions::GetDistrictDefinitions().At(static_cast<uint32_t>(district->GetType()));
-    if (districtDef->GetReplacesCollection().GetCount()) {
-        districtDef = districtDef->GetReplacesCollection().At(0)->GetBaseDistrictReference();
-    }
+    if (analysis.City) {
+        const auto* district = analysis.DistrictInstance;
+        if (!district) {
+            district = analysis.City->GetDistricts().GetDistrict(data->m_district, true);
+        }
 
-    for (const Definition::Building* const districtBuilding :
-         districtDef->GetBuildingCollectionReference()) {
-        if (analysis.Player && analysis.Player->GetCities().CanEverConstruct(
-                static_cast<BuildingTypes>(districtBuilding->GetCollectionIndex()))) {
-            int currentYield = 0;
-            for (const Definition::Building_YieldChange* const& bldgYield :
-                 districtBuilding->GetYieldChanges()) {
-                if (bldgYield->GetYieldReference()->GetCollectionIndex() ==
-                    static_cast<uint32_t>(data->m_yield)) {
-                    currentYield += bldgYield->GetYieldChange();
+        if (district) {
+            const auto* districtDef =
+                Definitions::GetDistrictDefinitions().At(static_cast<uint32_t>(district->GetType()));
+            if (districtDef->GetReplacesCollection().GetCount()) {
+                districtDef = districtDef->GetReplacesCollection().At(0)->GetBaseDistrictReference();
+            }
+            for (const auto* const districtBuilding : districtDef->GetBuildingCollectionReference()) {
+                if (analysis.Player && !analysis.Player->GetCities().CanEverConstruct(
+                        static_cast<BuildingTypes>(districtBuilding->GetCollectionIndex()))) {
+                    continue;
                 }
-            }
 
-            FixedPoint bonus = ValueManager::DiscountTimedIncomeStream(
-                ValueManager::NormalizeYields(data->m_amount * FixedPoint{currentYield},
-                                              data->m_yield, analysis.Player),
-                FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
-            if (!analysis.City->GetBuildings().HasBuilding(
-                    static_cast<BuildingTypes>(districtBuilding->GetCollectionIndex()))) {
-                bonus *= FixedPoint{0.5f};
+                int currentYield = 0;
+                for (const auto& bldgYield : districtBuilding->GetYieldChanges()) {
+                    if (bldgYield->GetYieldReference()->GetCollectionIndex() ==
+                        static_cast<uint32_t>(data->m_yield)) {
+                        currentYield += bldgYield->GetYieldChange();
+                    }
+                }
+
+                FixedPoint bonus = ValueManager::DiscountTimedIncomeStream(
+                    ValueManager::NormalizeYields(data->m_amount * currentYield, data->m_yield, analysis.Player),
+                    analysis.DiscountRate, analysis.StartTurn, analysis.TimeHorizon);
+                if (!analysis.City->GetBuildings().HasBuilding(
+                        static_cast<BuildingTypes>(districtBuilding->GetCollectionIndex()))) {
+                    bonus *= 0.5f;
+                }
+                analysis.ExpectedBonusValue += bonus.AsInt();
             }
-            analysis.ExpectedBonusValue += bonus.AsInt();
         }
     }
     return true;
