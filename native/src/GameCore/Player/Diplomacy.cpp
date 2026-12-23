@@ -56,6 +56,7 @@ static bool WarTypeNeedsDenouncement(WarTypes type) {
 #include "Data/TypedVariantMap.hpp"
 #include "GameCore/AI/Diplomatic.hpp"
 #include "GameCore/AI/DiplomaticActions.hpp"
+#include "GameCore/Diplomacy/Deal/Item/ActionTypes.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/Targets.hpp"
 #include "GameCore/City/Culture.hpp"
@@ -4277,54 +4278,49 @@ void Diplomacy::OnWarDeclared(const Instance* declarer, const Instance* receiver
 
 // Linux XP2 RVA 0x2aa8b60
 static unsigned int ConvertAIDiplomaticActionID(GameCore::AI::DiplomaticActions action) {
-    unsigned int convertedAction = 0xffffffffu;
-    switch (Types::GetHash(action)) {
-    case 0x49ec28f1u:
-    case 0x209afa81u:
-    case 0x01d50f1cu:
-    case 0x82c56017u:
-    case 0x8ae1da02u:
-    case 0x15b9a4dbu:
-    case 0x1b4d9d8fu:
-    case 0x64219cd1u:
-    case 0xb79338fau:
-    case 0x254de4eau:
-    case 0x3d16f838u:
-    case 0x1379da9eu:
-    case 0x79083542u:
-        convertedAction = 0x44001a67u;
-        break;
-    case 0x580f9d64u:
-    case 0xaf21f087u:
-    case 0xb4f62da2u:
-    case 0x236dda8au:
-    case 0x00eb1858u:
-    case 0x653f02a1u:
-    case 0x607fb415u:
-    case 0x03d12c08u:
-    case 0x6a6803f9u:
-        convertedAction = 0x84e9dc8au;
-        break;
-    case 0x6932036bu:
-        convertedAction = 0xcae88246u;
-        break;
-    case 0xa9b9dcbfu:
-        convertedAction = 0x95fde458u;
-        break;
-    case 0x1ec6b6b0u:
-        convertedAction = 0xc08d3473u;
-        break;
-    case 0xd836ccfcu:
-        convertedAction = 0xe7bac8f1u;
-        break;
-    case 0xe6955567u:
-        convertedAction = 0xc0b4a8bfu;
-        break;
-    case 0xf18dfd9au:
-        convertedAction = 0xb4f9542du;
-        break;
+    using Action = GameCore::Diplomacy::Deal::Item::ActionTypes;
+    switch (static_cast<Action>(Types::GetHash(action))) {
+    case Action::RESIDENT_EMBASSY:
+        return 0xe7bac8f1u;
+    case Action::DECLARE_FRIENDSHIP:
+        return 0xc0b4a8bfu;
+    case Action::DIPLOMATIC_DELEGATION:
+        return 0xc08d3473u;
+    case Action::ALLIANCE:
+        return 0xcae88246u;
+    case Action::MAKE_PEACE:
+    case Action::DECLARE_WAR_MINOR_CIV:
+    case Action::DECLARE_SURPRISE_WAR:
+    case Action::DECLARE_FORMAL_WAR:
+    case Action::DECLARE_HOLY_WAR:
+    case Action::DECLARE_LIBERATION_WAR:
+    case Action::DECLARE_RECONQUEST_WAR:
+    case Action::DECLARE_PROTECTORATE_WAR:
+    case Action::DECLARE_COLONIAL_WAR:
+    case Action::DECLARE_TERRITORIAL_WAR:
+    case Action::DECLARE_GOLDEN_AGE_WAR:
+    case Action::DECLARE_WAR_OF_RETRIBUTION:
+    case Action::DECLARE_IDEOLOGICAL_WAR:
+        return 0x44001a67u;
+    case Action::DENOUNCE:
+        return 0x95fde458u;
+    case Action::DEFENSIVE_PACT:
+    case Action::JOINT_WAR:
+    case Action::RESEARCH_AGREEMENT:
+    case Action::DEMAND_TRIBUTE:
+    case Action::REQUEST_ASSISTANCE:
+    case Action::GIFT_UNIT:
+    case Action::MILITARY_REQUEST:
+    case Action::PROPOSE_TRADE:
+    case Action::THIRD_PARTY_WAR:
+        return 0x84e9dc8au;
+    case Action::OPEN_BORDERS:
+        return 0xb4f9542du;
+    case Action::GRANT_INFLUENCE_TOKEN:
+        return 0xffffffffu;
+    default:
+        return 0xffffffffu;
     }
-    return convertedAction;
 }
 
 } // namespace GameCore::Player
