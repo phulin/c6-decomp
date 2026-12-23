@@ -254,6 +254,11 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
                                  ROOT / "native/src/GameCore/AI/BehaviorTree/MakeFormationNode.cpp",
                                  ROOT / "native/src/GameCore/Rules/Placement/Instance.cpp",
                                  ROOT / "native/src/GameCore/Barbarian/Manager.cpp",
+                                 # ChangeOwner (0x26af340) and city destruction
+                                 # (0x2a591e0) construct a coordinate without
+                                 # an unwind edge in the original object.
+                                 ROOT / "native/src/GameCore/Unit/Manager.cpp",
+                                 ROOT / "native/src/GameCore/Player/Cities.cpp",
                                  ROOT / "native/src/GameCore/Unit/Espionage.cpp",
                                  ROOT / "native/src/GameCore/Unit/Operations/SwapUnits.cpp",
                                  ROOT / "native/src/GameCore/Unit/Operations/XP1/SpyCounterspy.cpp",
@@ -348,6 +353,12 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
                          "GameCore/Game/Signals.cpp"):
                 if path not in includes:
                     context.extend(["-include", path])
+        # OnInitialize (0x23397e0) and the CollectionParameters
+        # constructor share _GameEffects_XP2_All.cpp. Construction at
+        # +0x1ae has no cleanup edge in that unit.
+        if (source.resolve() == ROOT / "native/src/GameEffects/Requirements/CollectionRequirement.cpp"
+                and "GameEffects/CollectionParameters.cpp" not in includes):
+            context.extend(["-include", "GameEffects/CollectionParameters.cpp"])
         # The four Validation::Check_No*References methods (0x233d790
         # through 0x233dde0) and MakeObject overloads (e.g. 0x233e320)
         # use the same translation-unit-local pool.
