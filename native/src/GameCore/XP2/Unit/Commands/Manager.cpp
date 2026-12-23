@@ -58,6 +58,7 @@
 #include "GameCore/Unit/Operations/MakeTradeRoute.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Upgrade/Manager.hpp"
+#include "Platform/Memory.hpp"
 
 namespace GameCore::XP2::Unit::Commands {
 
@@ -66,7 +67,9 @@ Manager::Manager() = default;
 
 // Linux XP2 RVA 0x2d7be40
 Manager* Manager::CreateComponent() {
-    return new Manager();
+    return new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Target/Target_Unit_Commands_Manager.cpp",
+        57, 51, 0) Manager();
 }
 
 // Linux XP2 RVA 0x2d7bed0
