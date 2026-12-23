@@ -68,27 +68,34 @@ bool SpySabotageProduction::CanStart(const GameCore::Unit::Instance * pkUnit,
         GameCore::CivilizationLevelTypes::CIVILIZATION_LEVEL_CITY_STATE) return false;
 
     const auto * pkCity = GameCore::City::CManager::GetCity(pkPlot->GetCityAttributes().GetOwningCity());
-    if (!HasBuildingToPillage(pkUnit, pkCity)) return false;
+    if (HasBuildingToPillage(pkUnit, pkCity)) {
+        ::Types::Vector<uint, ::Types::LinearAlloc::DefaultInline<uint, 128, 51, 0>>
+            aDestinationPlots;
+        const auto * pkOperationDefinition =
+            GameCore::Definitions::GetUnitOperationDefinitions().Find(GetHash());
+        if (pkOperationDefinition) {
+            const GameCore::Definition::DistrictReference pkTargetDistrict =
+                pkOperationDefinition->GetTargetDistrictReference();
+            const auto * pkDistrict = pkCity->GetDistricts().GetDistrict(
+                static_cast<GameCore::DistrictTypes>(pkTargetDistrict->GetCollectionIndex()), true);
+            if (pkDistrict) {
+                if (GameCore::Rules::Espionage::Get().IsRequiredDistrictContaminated(pkCity,
+                        static_cast<GameCore::DistrictTypes>(pkTargetDistrict->GetCollectionIndex())))
+                    return false;
+                if (GameCore::Rules::Espionage::Get().DoesPlayerHaveMissionUnderwayAt(
+                        pkUnit->GetOwner(), GetOperationType(), pkDistrict->GetLocation()))
+                    return false;
 
-    ::Types::Vector<uint, ::Types::LinearAlloc::DefaultInline<uint, 128, 51, 0>> aDestinationPlots;
-    const auto * pkOperationDefinition = GameCore::Definitions::GetUnitOperationDefinitions().Find(GetHash());
-    if (!pkOperationDefinition) return false;
-
-    const auto * pkTargetDistrict = pkOperationDefinition->GetTargetDistrictReference();
-    const auto * pkDistrict = pkCity->GetDistricts().GetDistrict(
-        static_cast<GameCore::DistrictTypes>(pkTargetDistrict->GetCollectionIndex()), true);
-    if (!pkDistrict) return false;
-
-    if (GameCore::Rules::Espionage::Get().IsRequiredDistrictContaminated(pkCity,
-            static_cast<GameCore::DistrictTypes>(pkTargetDistrict->GetCollectionIndex()))) return false;
-    if (GameCore::Rules::Espionage::Get().DoesPlayerHaveMissionUnderwayAt(pkUnit->GetOwner(), GetOperationType(),
-            pkDistrict->GetLocation())) return false;
-
-    if (pkResults) {
-        aDestinationPlots.push_back(pkDistrict->GetPlot()->GetIndex());
-        pkResults->SetVariant(0x7341ab55u, aDestinationPlots.begin(), aDestinationPlots.size());
+                if (pkResults) {
+                    aDestinationPlots.push_back(pkDistrict->GetPlot()->GetIndex());
+                    pkResults->SetVariant(0x7341ab55u, aDestinationPlots.begin(),
+                        aDestinationPlots.size());
+                }
+                return true;
+            }
+        }
     }
-    return true;
+    return false;
 }
 
 } // namespace GameCore::Unit::Operations::XP1

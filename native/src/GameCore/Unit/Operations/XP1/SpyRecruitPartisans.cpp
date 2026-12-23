@@ -86,23 +86,31 @@ bool SpyRecruitPartisans::CanStart(const Unit::Instance *pkUnit, const Operation
     const Definition::UnitOperationCollection &kOperations =
         Definitions::GetUnitOperationDefinitions();
     const Definition::UnitOperation *rOperationDef = kOperations.Find(GetHash());
-    if (!rOperationDef) return false;
-    const Definition::DistrictReference pDistrict = rOperationDef->GetTargetDistrictReference();
-    if (!pDistrict) return false;
-    const DistrictTypes eDistrict = static_cast<DistrictTypes>(pDistrict->GetCollectionIndex());
-    if (!HasDistrictsToRecruit(pkCity)) return false;
-
-    if (pkResults) {
-        using DestinationFixedArray = ::Types::Vector<unsigned int,
-            ::Types::LinearAlloc::DefaultInline<unsigned int, 128, 51, 0>>;
-        DestinationFixedArray kDestinations;
-        const District::Instance *pkDistrict = pkCity->GetDistricts().GetDistrict(eDistrict, true);
-        if (Rules::Espionage::Get().DoesPlayerHaveMissionUnderwayAt(
-                pkUnit->GetOwner(), GetOperationType(), pkDistrict->GetLocation())) return false;
-        kDestinations.push_back(pkDistrict->GetPlot()->GetIndex());
-        pkResults->SetVariant(0x7341ab55u, kDestinations.begin(), kDestinations.size());
+    if (rOperationDef) {
+        const Definition::DistrictReference pDistrict =
+            rOperationDef->GetTargetDistrictReference();
+        if (pDistrict) {
+            const DistrictTypes eDistrict =
+                static_cast<DistrictTypes>(pDistrict->GetCollectionIndex());
+            if (HasDistrictsToRecruit(pkCity)) {
+                if (pkResults) {
+                    using DestinationFixedArray = ::Types::Vector<unsigned int,
+                        ::Types::LinearAlloc::DefaultInline<unsigned int, 128, 51, 0>>;
+                    DestinationFixedArray kDestinations;
+                    const District::Instance *pkDistrict =
+                        pkCity->GetDistricts().GetDistrict(eDistrict, true);
+                    if (Rules::Espionage::Get().DoesPlayerHaveMissionUnderwayAt(
+                            pkUnit->GetOwner(), GetOperationType(), pkDistrict->GetLocation()))
+                        return false;
+                    kDestinations.push_back(pkDistrict->GetPlot()->GetIndex());
+                    pkResults->SetVariant(0x7341ab55u, kDestinations.begin(),
+                        kDestinations.size());
+                }
+                return true;
+            }
+        }
     }
-    return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2dbfda0
