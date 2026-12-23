@@ -56,25 +56,31 @@ bool CityFollowsReligion::OnInitialize(const RequirementParameters& parameters) 
 
 // Linux XP2 RVA 0x2374ec0
 RequirementState CityFollowsReligion::Test() {
-    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
-    const auto* city = view ? view->GetCity() : nullptr;
-    if (!city) return RequirementState::NotMet;
-    const auto& owner = GameCore::Context::Globals::GetPlayer(city->GetOwner());
-    const auto& context = GetContext();
-    if (const auto* religion = context->TryQueryInterface<IReligionInterface>()) {
-        const auto type = std::get<1>(religion->GetReligion());
-        RequirementState result = RequirementState::Met;
-        if (city->GetReligion().GetMajorityReligion() != type) {
-            if (!owner.GetReligion().GainsAllFollowerBeliefs()) result = RequirementState::NotMet;
-            else if (city->GetReligion().GetNumFollowers(type) <= 0) result = RequirementState::NotMet;
+    auto* cityInterface = GetSubject()->QueryInterface<ICityInterface>();
+    if (cityInterface) {
+        const auto* city = cityInterface->GetCity();
+        if (city) {
+            auto& kPlayer = GameCore::Context::Globals::GetPlayer(city->GetOwner());
+            auto* religionInterface = GetContext()->TryQueryInterface<IReligionInterface>();
+            if (religionInterface) {
+                auto religion = religionInterface->GetReligion();
+                if (city->GetReligion().GetMajorityReligion() == std::get<1>(religion))
+                    return RequirementState::Met;
+                if (kPlayer.GetReligion().GainsAllFollowerBeliefs()) {
+                    if (city->GetReligion().GetNumFollowers(std::get<1>(religion)) > 0)
+                        return RequirementState::Met;
+                }
+            } else {
+                auto* playerInterface = GetContext()->QueryInterface<IPlayerInterface>();
+                if (playerInterface) {
+                    auto* religion = playerInterface->GetPlayer()->GetReligion().GetReligionCreated();
+                    if (religion && city->GetReligion().GetMajorityReligion() == religion->m_eReligion)
+                        return RequirementState::Met;
+                }
+            }
         }
-        return result;
     }
-    const auto* player = context->QueryInterface<IPlayerInterface>();
-    if (!player) return RequirementState::NotMet;
-    const auto* created = player->GetPlayer()->GetReligion().GetReligionCreated();
-    return created && city->GetReligion().GetMajorityReligion() == created->m_eReligion
-        ? RequirementState::Met : RequirementState::NotMet;
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
