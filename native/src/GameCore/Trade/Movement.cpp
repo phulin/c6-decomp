@@ -31,6 +31,7 @@
 #include "GameCore/Map/Route/Manager.hpp"
 #include "GameCore/Map/Route/Portal/Instance.hpp"
 #include "GameCore/Trade/TradePathCacheData.hpp"
+#include "Platform/Memory.hpp"
 #include "GameCore/Map/Feature/Instance.hpp"
 #include "GameCore/Map/Functions.hpp"
 #include "GameCore/Map/IInstance.hpp"
@@ -105,7 +106,9 @@ void Movement::Initialize(GameCore::Map::Instance * pkParent) {
     kParams.UninitializeDelegate = fastdelegate::MakeDelegate(this, &Movement::PathUninitialize);
 
     while (m_kPathFinders.size() < m_uiMaxPathFinders) {
-        MovementPathFinderPtr pkPathfinder(new MovementPathFinder());
+        MovementPathFinderPtr pkPathfinder(new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/Trade_Movement.cpp",
+            0x6a, 0x33, 0) MovementPathFinder());
         pkPathfinder->Initialize(kParams);
         pkPathfinder->SetScratchPointer1(nullptr);
         pkPathfinder->SetScratchPointer2(nullptr);
@@ -135,14 +138,13 @@ void Movement::PathInitialize(const void * pointer, GameCore::Pathfinder::Instan
     pCacheData->m_bLandRouteAllowed = Trade::Manager::Get().IsLandRouteAllowed(
         static_cast<MovementPathFinder *>(pkFinder)->m_ePlayer, pkFinder->GetDestX(), pkFinder->GetDestY());
     pCacheData->m_bOwnerIsMajor = kPlayer.IsMajor();
-    if (pCacheData->m_bLandRouteAllowed)
+    if (pCacheData->m_bLandRouteAllowed) {
         pCacheData->m_iBaseRange = kPlayer.GetTrade().GetRouteRange();
-    else
-        pCacheData->m_iBaseRange = 3;
-    if (pCacheData->m_bLandRouteAllowed)
         pCacheData->m_iLandRangeRefuel = kPlayer.GetTrade().GetLandRangeRefuel();
-    else
+    } else {
+        pCacheData->m_iBaseRange = 3;
         pCacheData->m_iLandRangeRefuel = 3;
+    }
     pCacheData->m_iWaterRangeRefuel = kPlayer.GetTrade().GetWaterRangeRefuel();
     pCacheData->m_iDestinationDistrictRangeRefuel = 3;
 
@@ -180,27 +182,27 @@ GameCore::FixedPoint Movement::PathCost(GameCore::Pathfinder::WorkingNode * pkPa
     }
 
     int iAdditionalCost = 0;
-    if ((pkToPlot->HasCityAttributes() &&
-         pkToPlot->GetCityAttributes().AreAllDomainsValid(static_cast<GameCore::DomainMask>(5))) ||
-        (pkToPlot->IsMountain() && Map::Route::Manager::Get().GetPortalAtPlot(pkToPlot)) ||
-        pkToPlot->IsCity()) {
-        iAdditionalCost = 0;
-    } else if (pkToPlot->IsRoute()) {
-        if (pkCacheData->GetBestRoute() != static_cast<RouteTypes>(-1) &&
-            pkCacheData->GetBestRoute() == pkToPlot->GetRouteType()) {
-            iAdditionalCost = 10;
-        } else {
+    if (!((pkToPlot->HasCityAttributes() &&
+           pkToPlot->GetCityAttributes().AreAllDomainsValid(static_cast<GameCore::DomainMask>(5))) ||
+          (pkToPlot->IsMountain() && Map::Route::Manager::Get().GetPortalAtPlot(pkToPlot)) ||
+          pkToPlot->IsCity())) {
+        if (pkToPlot->IsRoute()) {
+            if (pkCacheData->GetBestRoute() != static_cast<RouteTypes>(-1) &&
+                pkCacheData->GetBestRoute() == pkToPlot->GetRouteType()) {
+                iAdditionalCost = 10;
+            } else {
+                iAdditionalCost = 50;
+            }
+        } else if (pkToPlot->IsWater()) {
             iAdditionalCost = 50;
+        } else {
+            const int iPlotMovementCost = pkToPlot->GetMovementCost();
+            if (iPlotMovementCost <= 0)
+                return xCost;
+            if (iPlotMovementCost == 0x7fffffff)
+                return GameCore::FixedPoint(0x7fffffff);
+            iAdditionalCost = iPlotMovementCost * 100;
         }
-    } else if (pkToPlot->IsWater()) {
-        iAdditionalCost = 50;
-    } else {
-        const int iPlotMovementCost = pkToPlot->GetMovementCost();
-        if (iPlotMovementCost <= 0)
-            return xCost;
-        if (iPlotMovementCost == 0x7fffffff)
-            return GameCore::FixedPoint(iPlotMovementCost);
-        iAdditionalCost = iPlotMovementCost * 100;
     }
     const GameCore::FixedPoint xAdditionalCost(iAdditionalCost);
     xCost += xAdditionalCost;
@@ -279,8 +281,7 @@ int Movement::PathValid(GameCore::Pathfinder::WorkingNode * pkParent,
     }
 
     CalculateMovementPoints(pkParent, pkCheckNode, pointer, pkFinder);
-    GameCore::FixedPoint xZero(0);
-    return pkCacheData->m_xLastMovementRange >= xZero;
+    return !(pkCacheData->m_xLastMovementRange < GameCore::FixedPoint(0));
 }
 
 // Linux XP2 RVA 0x2c10740
@@ -303,23 +304,22 @@ void Movement::CalculateMovementPoints(GameCore::Pathfinder::WorkingNode * pkPar
             const auto *const pkFromPlot = m_pkParent->GetPlot(kFromLocation);
             const auto *const pkToPlot = m_pkParent->GetPlot(kToLocation);
             if (IsHardDomainTransition(pkFromPlot, pkToPlot)) {
-                GameCore::FixedPoint xOne(1);
-                if (xMoveRangeAtParent > xOne)
-                    xMoveRangeAtParent = xOne;
+                if (xMoveRangeAtParent > GameCore::FixedPoint(1))
+                    xMoveRangeAtParent = 1;
             }
             if (!pkCacheData->IsLandRouteAllowed() && IsOnlyLandPlot(pkToPlot)) {
-                GameCore::FixedPoint xOne(1);
-                if (xMoveRangeAtParent > xOne)
-                    xMoveRangeAtParent = xOne;
+                if (xMoveRangeAtParent > GameCore::FixedPoint(1))
+                    xMoveRangeAtParent = 1;
             }
 
-            const auto kFromDistrictID = pkFromPlot->GetCityAttributes().GetDistrict();
-            const auto *const pkFromDistrict = City::CManager::GetDistrict(kFromDistrictID);
-            if (pkFromDistrict && pkFromDistrict->GetDefinition() &&
-                pkFromDistrict->GetDefinition()->IsTradeEmbark()) {
+            const auto *const pkFromDistrict = City::CManager::GetDistrict(
+                pkFromPlot->GetCityAttributes().GetDistrict());
+            const auto *const pkDistrictRef = pkFromDistrict
+                ? pkFromDistrict->GetDefinition() : nullptr;
+            if (pkDistrictRef && pkDistrictRef->IsTradeEmbark()) {
                 const auto *const pkCity = pkFromDistrict->GetCity();
                 if (pkCity) {
-                    const bool bTradingPost = pkCity->GetTrade().HasActiveTradingPost(pkCacheData->GetOwner());
+                    const bool bTradingPost = pkCity->GetTrade().HasActiveTradingPost(pkCacheData->m_ePlayerID);
                     const bool bStartCity = pkCity->GetX() == pkFinder->GetStartX() &&
                                             pkCity->GetY() == pkFinder->GetStartY();
                     const bool bEndCity = pkCity->GetX() == pkFinder->GetDestX() &&
@@ -421,14 +421,13 @@ void Movement::MoveTo(GameCore::Formation::Instance * pkFormation, const GameCor
                 pkBuilder.SetRouteType(pkEditPlot, eRouteType, pkFormation->GetOwner());
             }
         }
-    }
-    if (pLocation->IsRoute()) {
-        auto & pkBuilder = GameCore::Map::EditInstance().GetRouteBuilder();
-        auto nConnectivityMask = pkBuilder.CalculateRouteConnectivity(pLocation, 0x3f);
-        const GameCore::Reporting::Event::Type kEventType(0x7b65ff2e, 0xa5eea1c0);
-        const auto kLocation = pLocation->GetLocation();
-        GameCore::Reporting::Event::Send(kEventType, kLocation,
-                                         nConnectivityMask.GetHighBits(), nConnectivityMask.GetLowBits());
+        if (pLocation->IsRoute()) {
+            auto & pkBuilder = GameCore::Map::EditInstance().GetRouteBuilder();
+            auto nConnectivityMask = pkBuilder.CalculateRouteConnectivity(pLocation, 0x3f);
+            GameCore::Reporting::Event::Send(
+                GameCore::Reporting::Event::Type(0x7b65ff2e, 0xa5eea1c0), pLocation->GetLocation(),
+                nConnectivityMask.GetHighBits(), nConnectivityMask.GetLowBits());
+        }
     }
 
     if (Context::Globals::GetPlayer(pkFormation->GetOwner()).GetTrade().IsGainTilesEnRoute() &&
