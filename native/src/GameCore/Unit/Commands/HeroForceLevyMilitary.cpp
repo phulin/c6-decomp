@@ -61,7 +61,7 @@ bool HeroForceLevyMilitary::CanStart(const GameCore::Unit::Instance* pkUnit,
     const auto* plot = map->GetPlot(location);
     if (!plot) return false;
 
-    bool canStart = false;
+    bool bValidTarget = false;
     if (plot->GetOwner() == GameCore::PlayerTypes{-1}) {
         Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_NOT_IN_SUZERAIN_TERRITORY");
         errors.push_back(error);
@@ -71,17 +71,19 @@ bool HeroForceLevyMilitary::CanStart(const GameCore::Unit::Instance* pkUnit,
             Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_NOT_IN_SUZERAIN_TERRITORY");
             errors.push_back(error);
         } else {
-            canStart = CanLevyPlayerMilitary(pkUnit->GetOwner(), minorPlayer.GetID(), pkResults);
+            bValidTarget = CanLevyPlayerMilitary(pkUnit->GetOwner(), minorPlayer.GetID(), pkResults);
         }
     }
 
-    if (pkResults && !canStart && errors.size()) {
-        for (const auto& error : errors) {
-            Localization::String text(error);
-            GameCore::Reporting::AddString(*pkResults, 0x87150719u, text);
+    if (!bValidTarget && pkResults) {
+        if (errors.size() > 0) {
+            for (Localization::String text : errors) {
+                GameCore::Reporting::AddString(*pkResults, 0x87150719u, text);
+            }
         }
     }
-    return canStart | bIsExclusionTest;
+
+    return bValidTarget || bIsExclusionTest;
 }
 
 // Linux XP2 RVA 0x2d861b0

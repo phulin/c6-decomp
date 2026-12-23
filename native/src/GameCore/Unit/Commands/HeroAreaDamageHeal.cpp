@@ -62,20 +62,21 @@ bool HeroAreaDamageHeal::CanStart(const GameCore::Unit::Instance* pkUnit,
 
     bool bValidTarget = false;
     for (int eDirection = 0; eDirection < 6; ++eDirection) {
-        const auto* plot = map->GetAdjacentPlot(
+        const auto* const plot = map->GetAdjacentPlot(
             location, static_cast<GameCore::DirectionTypes>(eDirection));
-        if (plot && PlotHasValidTarget(pkUnit, *plot)) {
+        if (!plot) continue;
+
+        if (PlotHasValidTarget(pkUnit, *plot)) {
             bValidTarget = true;
             break;
         }
     }
 
-    if (pkResults) {
-        if (!bValidTarget) {
-            Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_NO_TARGETS");
-            GameCore::Reporting::AddString(*pkResults, 0x87150719u, error);
-        }
+    if (!bValidTarget && pkResults) {
+        Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_NO_TARGETS");
+        GameCore::Reporting::AddString(*pkResults, 0x87150719u, error);
     }
+
     return bValidTarget || bIsExclusionTest;
 }
 
