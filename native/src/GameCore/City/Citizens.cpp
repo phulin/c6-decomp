@@ -19,8 +19,9 @@ const GameCore::City::Instance & Citizens::GetCity() const {
 #include "GameCore/City/Growth.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/City/SimpleScoring.inl"
+#include "GameCore/Player/ComponentID.inl"
 #include "GameCore/City/CityHexspace.hpp"
-#include "../../../../include/GameCore/BoundedKnapsack.hpp"
+#include "GameCore/BoundedKnapsack.inl"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/District.hpp"
@@ -179,6 +180,7 @@ bool Citizens::TryAssignAllWorkers(bool sendEvents) {
     if (availablePlots.size() != 0) {
         SimpleScoring* lastWorkerSpot = GameCore::BOUNDEDKNAPSACK_ALGORITHM::bounded_knapsack(
             availablePlots.begin(), availablePlots.end(), m_iNumUnassignedCitizens,
+            // Linux XP2 RVA 0x2870430
             [foodNeeded](const SimpleScoring& trial, const SimpleScoring& incumbent) {
                 return (incumbent.NumFood < foodNeeded && trial.NumFood >= foodNeeded)
                     || trial > incumbent;
