@@ -15,6 +15,7 @@
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/PlotCoord.inl"
 #include "GameCore/Utilities/Functions.hpp"
 
 namespace GameCore::AI {
@@ -42,23 +43,18 @@ GameCore::AI::BehaviorTree::ACTION_STATE NavalChooseTargetDecorator::Update(
     GameCore::AI::BehaviorTree::NodeData & data,
     const GameCore::Player::Instance & owner,
     GameCore::AI::BehaviorTree::BehaviorTree & currentTree) {
+    GameCore::AI::BehaviorTree::NavalChooseTargetData & myData = data.NavalChooseTarget;
     GameCore::AI::Operation::Operation * op = currentTree.EditOperation();
     if (!op) return ACTION_STATE::BT_ERROR;
 
-    GameCore::AI::BehaviorTree::NavalChooseTargetData & myData = data.NavalChooseTarget;
-    ACTION_STATE failOnNoTarget = ACTION_STATE::BT_FAILURE;
-    if (myData.FailIfNoTarget.Get()) {
-        failOnNoTarget = *myData.FailIfNoTarget.Get()
-            ? ACTION_STATE::BT_FAILURE
-            : ACTION_STATE::BT_SUCCESS;
-    }
+    bool failOnNoTarget = myData.FailIfNoTarget.Get() == nullptr || *myData.FailIfNoTarget.Get();
 
-    if (myData.ActualDomain == GameCore::DomainTypes{0}) {
+    if (myData.ActualDomain == GameCore::DomainTypes::DOMAIN_SEA) {
         if (myData.DomainString.Get()) {
             myData.ActualDomain = GameCore::Definition::Utility::NameToDomainType(
                 GameCore::Utilities::MakeHash(myData.DomainString.Get()->c_str()));
         } else {
-            myData.ActualDomain = GameCore::DomainTypes{2};
+            myData.ActualDomain = GameCore::DomainTypes::DOMAIN_LAND;
         }
     }
 
@@ -71,23 +67,20 @@ GameCore::AI::BehaviorTree::ACTION_STATE NavalChooseTargetDecorator::Update(
         }
         if (!map->GetPlot(target.Location)) return false;
         return map->GetPlot(target.Location)->IsWater() ==
-            (myData.ActualDomain == GameCore::DomainTypes{0});
+            (myData.ActualDomain == GameCore::DomainTypes::DOMAIN_SEA);
     };
-    const GameCore::AI::TargetList & allTargets = owner.GetTargets().GetTargetList();
-    GameCore::AI::TargetList goodTargets = allTargets.Filter(domainFilter);
+    GameCore::AI::TargetList goodTargets = owner.GetTargets().GetTargetList().Filter(domainFilter);
 
     GameCore::PlotCoord bestLocation;
     int bestDistance = 0;
     myData.FoundValidTarget = false;
     for (const GameCore::AI::AiTarget & target : goodTargets) {
         const int distance = map->GetPlotDistance(op->GetTargetPoint(), target.Location);
-        const bool bestLocationIsValid = bestLocation.IsValid();
-        if (distance >= bestDistance) {
-            if (bestLocationIsValid) continue;
+        if (!bestLocation.IsValid() || distance < bestDistance) {
+            bestDistance = distance;
+            bestLocation = target.Location;
+            myData.FoundValidTarget = true;
         }
-        bestLocation = target.Location;
-        myData.FoundValidTarget = true;
-        bestDistance = distance;
     }
 
     if (bestLocation.IsValid()) {
@@ -96,7 +89,7 @@ GameCore::AI::BehaviorTree::ACTION_STATE NavalChooseTargetDecorator::Update(
         return ACTION_STATE::BT_SUCCESS;
     }
     decision.StartAt = decision.Jump;
-    return failOnNoTarget;
+    return failOnNoTarget ? ACTION_STATE::BT_FAILURE : ACTION_STATE::BT_SUCCESS;
 }
 
 } // namespace GameCore::AI::BehaviorTree
