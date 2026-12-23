@@ -15,4 +15,9 @@ inline TribeInstanceVector & Manager::EditTribes() {
     return m_tribes.edit();
 }
 
+// Linux XP2 RVA 0x263d340
+inline const Player::Instance * Manager::GetPlayer() const {
+    return m_player;
+}
+
 } // namespace GameCore::Barbarian

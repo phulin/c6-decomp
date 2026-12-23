@@ -233,11 +233,6 @@ const TribeInstanceVector & Manager::GetTribes() const {
     return m_tribes.get();
 }
 
-// Linux XP2 RVA 0x263d340
-const Player::Instance * Manager::GetPlayer() const {
-    return m_player;
-}
-
 // Linux XP2 RVA 0x2830fe0
 const Instance * Manager::GetTribe(int iTribeIndex) const {
     if (iTribeIndex < 0 || iTribeIndex >= int(m_tribes.get().size())) return nullptr;
