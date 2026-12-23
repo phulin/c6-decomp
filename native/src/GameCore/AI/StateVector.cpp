@@ -30,6 +30,15 @@ void StateVector::Initialize(int numPlayers) {
     m_states.resize(numPlayers);
 }
 
+// Linux XP2 RVA 0x20966b0
+void StateVector::Execute(const uint32 nThreadID) {
+    for (auto& state : m_states) {
+        if (!state.IsValid() || state.m_opponent == GameCore::PlayerTypes{-1}) continue;
+        for (auto& transition : state.m_transitions) transition.EvaluateTransition();
+    }
+    m_isUpdated = true;
+}
+
 } // namespace GameCore::AI
 
 namespace GameCore::AI {
