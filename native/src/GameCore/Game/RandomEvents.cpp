@@ -288,56 +288,38 @@ void RandomEvents::ApplyEvent(const GameCore::Game::PossibleEvent& kEventIn) {
     kThisTurnEvent.m_eRiver = kEvent.m_eRiver;
     kThisTurnEvent.m_eVolcano = kEvent.m_eVolcano;
     kThisTurnEvent.m_eNaturalWonderVolcano = kEvent.m_eNaturalWonderVolcano;
-    const int iCurrentTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
-    kThisTurnEvent.m_iStartTurn = iCurrentTurn;
-    kThisTurnEvent.m_iEndTurn = iCurrentTurn;
+    kThisTurnEvent.m_iStartTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+    kThisTurnEvent.m_iEndTurn = kThisTurnEvent.m_iStartTurn;
     if (kEvent.m_eSeverity == GameCore::RandomEventSeverityTypes(-2))
         kThisTurnEvent.m_bSpread = true;
     if (kEvent.m_eSeverity == GameCore::RandomEventSeverityTypes(-1) ||
         kEvent.m_eSeverity == GameCore::RandomEventSeverityTypes(-2))
         kEvent.m_eSeverity = static_cast<GameCore::RandomEventSeverityTypes>(pkEvent->GetSeverity());
 
-    const unsigned int eEffectOperator = pkEvent->GetEffectOperatorTypeHash();
     using Operator = GameCore::RandomEventEffectOperatorTypes::TypeHash;
-    switch (eEffectOperator) {
-    case static_cast<unsigned int>(Operator::VOLCANO):
+    const auto eEffectOperator = static_cast<Operator>(pkEvent->GetEffectOperatorTypeHash());
+    if (eEffectOperator == Operator::VOLCANO) {
         kFeatureManager.TriggerEvent(kEvent, kThisTurnEvent);
-        break;
-    case static_cast<unsigned int>(Operator::FLOODPLAIN):
+    } else if (eEffectOperator == Operator::FLOODPLAIN) {
         kRiverManager.TriggerEvent(kEvent, kThisTurnEvent);
-        break;
-    case static_cast<unsigned int>(Operator::FEATURE):
-        if (pNaturalWonderInfo)
-            kFeatureManager.TriggerNaturalWonderEvent(kEvent, kThisTurnEvent);
-        break;
-    case static_cast<unsigned int>(Operator::FIRE):
-    case static_cast<unsigned int>(Operator::METEOR_SHOWER):
-    case static_cast<unsigned int>(Operator::SOLAR_FLARE):
-    case static_cast<unsigned int>(Operator::COMET_STRIKE):
-    case static_cast<unsigned int>(Operator::STORM):
-    case static_cast<unsigned int>(Operator::ONE_OFF): {
-        auto& kClimateManager = GameCore::Game::Climate::Manager::Edit();
-        kClimateManager.TriggerEvent(kEvent, kThisTurnEvent);
-        kThisTurnEvent.m_iEndTurn = iCurrentTurn + pkEvent->GetDuration();
-        break;
-    }
-    case static_cast<unsigned int>(Operator::SEA_LEVEL): {
-        auto& kClimateManager = GameCore::Game::Climate::Manager::Edit();
-        kClimateManager.TriggerEvent(kEvent, kThisTurnEvent);
-        break;
-    }
-    case static_cast<unsigned int>(Operator::DROUGHT): {
-        auto& kClimateManager = GameCore::Game::Climate::Manager::Edit();
-        kClimateManager.TriggerEvent(kEvent, kThisTurnEvent);
-        kThisTurnEvent.m_iEndTurn = iCurrentTurn +
+    } else if (eEffectOperator == Operator::STORM) {
+        GameCore::Game::Climate::Manager::Edit().TriggerEvent(kEvent, kThisTurnEvent);
+        kThisTurnEvent.m_iEndTurn = kThisTurnEvent.m_iStartTurn + pkEvent->GetDuration();
+    } else if (eEffectOperator == Operator::DROUGHT) {
+        GameCore::Game::Climate::Manager::Edit().TriggerEvent(kEvent, kThisTurnEvent);
+        kThisTurnEvent.m_iEndTurn = kThisTurnEvent.m_iStartTurn +
             Rules::Economic::Get().AdjustForGameSpeed(pkEvent->GetDuration());
-        break;
-    }
-    case static_cast<unsigned int>(Operator::NUCLEAR_ACCIDENT):
+    } else if (eEffectOperator == Operator::FIRE || eEffectOperator == Operator::METEOR_SHOWER ||
+               eEffectOperator == Operator::SOLAR_FLARE || eEffectOperator == Operator::COMET_STRIKE ||
+               eEffectOperator == Operator::ONE_OFF) {
+        GameCore::Game::Climate::Manager::Edit().TriggerEvent(kEvent, kThisTurnEvent);
+        kThisTurnEvent.m_iEndTurn = kThisTurnEvent.m_iStartTurn + pkEvent->GetDuration();
+    } else if (pNaturalWonderInfo && eEffectOperator == Operator::FEATURE) {
+        kFeatureManager.TriggerNaturalWonderEvent(kEvent, kThisTurnEvent);
+    } else if (eEffectOperator == Operator::NUCLEAR_ACCIDENT) {
         GameCore::Game::Fallout::Manager::GetInstance().TriggerNuclearAccident(kEvent, kThisTurnEvent);
-        break;
-    default:
-        break;
+    } else if (eEffectOperator == Operator::SEA_LEVEL) {
+        GameCore::Game::Climate::Manager::Edit().TriggerEvent(kEvent, kThisTurnEvent);
     }
 
     m_aHistoricalEvents.push_back(kThisTurnEvent);
