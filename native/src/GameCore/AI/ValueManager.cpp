@@ -119,6 +119,7 @@
 #include "GameCore/Game/NationalParks.hpp"
 #include "GameCore/Map/Feature/Volcano.hpp"
 #include "GameCore/Map/Feature/Manager.hpp"
+#include "GameCore/Map/Functions.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Map/Instance.hpp"
@@ -578,11 +579,12 @@ GameCore::FixedPoint ValueManager::Value(
         const auto & coastalLowlands = GameCore::Map::Terrain::Manager::Get().GetCoastalLowlands();
         auto countFloodPlots = [&numFloodablePlots, &numFloodablePlotsWithDistricts,
                                 &coastalLowlands](GameCore::PlotCoord location) {
-            const int plotIndex = Context::Globals::GetMap()->GetPlotIndex(location);
-            if (coastalLowlands.GetCoastalLowlandType(plotIndex) == GameCore::CoastalLowlandTypes{-1} ||
-                coastalLowlands.IsSubmerged(plotIndex)) return;
+            const auto * const plot = GameCore::Map::GetInstance().GetPlot(location);
+            if (coastalLowlands.GetCoastalLowlandType(plot->GetIndex()) ==
+                    GameCore::CoastalLowlandTypes{-1} ||
+                coastalLowlands.IsSubmerged(plot->GetIndex())) return;
             ++numFloodablePlots;
-            if (Context::Globals::GetMap()->GetPlot(location)->GetCityAttributes().GetDistrictType() !=
+            if (plot->GetDistrictType() !=
                 GameCore::DistrictTypes{-1}) ++numFloodablePlotsWithDistricts;
         };
         coastalLowlands.EnumerateCityCoastalLowlands(city.GetComponentID(),
