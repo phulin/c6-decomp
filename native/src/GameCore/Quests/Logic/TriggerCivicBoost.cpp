@@ -123,7 +123,11 @@ bool TriggerCivicBoost::IsBoostValid(PlayerTypes eActor, CivicTypes eCivic) cons
     const auto* info = Definitions::GetCivicDefinitions().At(uint(eCivic));
     if (!info || !Boost::Manager::HasBoost(info)) return false;
     const auto* era = info->GetEraReference();
-    return era && EraTypes(era->GetCollectionIndex()) == player.GetEra();
+    if (era) {
+        const auto eraType = EraTypes(era->GetCollectionIndex());
+        if (eraType == player.GetEra()) return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2c990c0
