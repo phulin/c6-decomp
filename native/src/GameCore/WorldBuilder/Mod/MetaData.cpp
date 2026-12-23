@@ -3,6 +3,10 @@
 #include "GameCore/WorldBuilder/ValueChangedEntry.hpp"
 #include "Types/guid_t.hpp"
 
+namespace Platform {
+void ClearGUID(::Types::GUID &);
+}
+
 // Linux XP2 RVA 0x2d69ac0
 uint GameCore::WorldBuilder::Mod::MetaData::GetVersion() const {
     return m_uiVersion;
@@ -19,7 +23,7 @@ MetaData::MetaData()
 // Linux XP2 RVA 0x2d67460
 void MetaData::Clear() {
     m_uiVersion = 1;
-    m_id = {};
+    Platform::ClearGUID(m_id);
     m_szType = "WorldBuilderMap";
     m_szTitle.Empty();
     m_szTeaser.Empty();
