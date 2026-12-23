@@ -49,7 +49,8 @@
 #include "Platform/Memory.hpp"
 #include "Platform/String.hpp"
 #include "Serialization/IStream.hpp"
-#include "VertexToIndex.hpp"
+#include "VertexToIndex.inl"
+#include "Types/HashMap.inl"
 
 #include <algorithm>
 
