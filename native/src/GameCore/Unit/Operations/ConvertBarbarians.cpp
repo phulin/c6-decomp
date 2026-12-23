@@ -8,6 +8,7 @@
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/UnitContainer.hpp"
 #include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/ComponentIDAccess.inl"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/UnitID.hpp"
 #include "GameCore/Player/Units.hpp"
@@ -93,19 +94,21 @@ void ConvertBarbarians::Start(Unit::Instance * pkUnit, const Node &,
     auto & player = Context::Globals::GetPlayer(pkUnit->GetOwner());
     Reporting::Event::Send(Reporting::Event::Type(0x3d4006f2u, GetHash()),
         pkUnit->GetComponentID(), 0);
-    if (Context::Globals::GetLocalPlayerVisibility().IsVisible(pkUnit)) {
+    const bool bVisible = Context::Globals::GetLocalPlayerVisibility().IsVisible(pkUnit);
+    if (bVisible) {
         Reporting::Event::Send(Reporting::Event::Type(0x981a9186u, 0x70d07fdeu),
             pkUnit->GetComponentID());
     }
 
     eastl::vector<Player::ComponentID> converted;
+    const uint uiLayerID = 0u;
     for (int direction = 0; direction < 6; ++direction) {
         const auto * plot = map->GetAdjacentPlot(pkUnit->GetLocation(),
             static_cast<DirectionTypes>(direction));
         if (!plot) continue;
 
         const auto & units = Context::Globals::GetMap()->GetUnits().GetUnits(
-            plot->GetLocation(), 0u);
+            plot->GetLocation(), uiLayerID);
         for (auto unit = units.begin(); unit != units.end(); ++unit) {
             if (!Context::Globals::GetPlayer(unit->GetOwner()).IsBarbarian()) continue;
             Player::ComponentID convertedUnit;
@@ -116,7 +119,7 @@ void ConvertBarbarians::Start(Unit::Instance * pkUnit, const Node &,
     }
 
     const auto & units = Context::Globals::GetMap()->GetUnits().GetUnits(
-        pkUnit->GetLocation(), 0u);
+        pkUnit->GetLocation(), uiLayerID);
     auto unit = units.begin();
     if (unit != units.end()) {
         do {

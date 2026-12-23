@@ -81,8 +81,8 @@ void ReligiousHeal::Start(Unit::Instance * pkUnit, const Node &, StartData & kCa
     bool didHeal = false;
     if (healTargets.size() != 0) {
         const int damageDelta = -healAmount;
-        for (auto targetID = healTargets.begin(); targetID != healTargets.end(); ++targetID) {
-            const Player::UnitID copiedTargetID(*targetID);
+        for (const auto & targetID : healTargets) {
+            const Player::UnitID copiedTargetID(targetID);
             auto * target = Unit::CManager::EditUnit(copiedTargetID);
             if (!target) continue;
             target->ChangeDamage(damageDelta);
@@ -116,13 +116,17 @@ eastl::vector<Player::UnitID, eastl::allocator> ReligiousHeal::GetHealTargets(
     const auto & samePlotUnits = map->GetUnits().GetUnits(pHealingUnit->GetLocation(), layer);
     Map::ComponentIDFixedVector samePlotIDs(samePlotUnits);
 
-    for (auto unitID = samePlotIDs.begin(); unitID != samePlotIDs.end(); ++unitID) {
-        const auto * target = Unit::CManager::GetUnit(*unitID);
-        if (!target) continue;
-        if (target->GetReligion().GetReligiousStrength() <= 0) continue;
-        if (target->GetReligion().GetReligionType() != religionType) continue;
-        if (target->GetDamage() <= 0) continue;
-        healTargets.push_back(target->GetComponentID());
+    auto unitID = samePlotIDs.begin();
+    if (unitID != samePlotIDs.end()) {
+        do {
+            const auto * target = Unit::CManager::GetUnit(*unitID);
+            if (target && target->GetReligion().GetReligiousStrength() > 0 &&
+                target->GetReligion().GetReligionType() == religionType &&
+                target->GetDamage() > 0) {
+                healTargets.push_back(target->GetComponentID());
+            }
+            ++unitID;
+        } while (unitID != samePlotIDs.end());
     }
 
     for (int direction = 0; direction < 6; ++direction) {
@@ -130,13 +134,17 @@ eastl::vector<Player::UnitID, eastl::allocator> ReligiousHeal::GetHealTargets(
             static_cast<DirectionTypes>(direction));
         if (!adjacentPlot) continue;
         const auto & adjacentUnits = map->GetUnits().GetUnits(adjacentPlot->GetLocation(), layer);
-        for (auto unitID = adjacentUnits.begin(); unitID != adjacentUnits.end(); ++unitID) {
-            const auto * target = Unit::CManager::GetUnit(*unitID);
-            if (!target) continue;
-            if (target->GetReligion().GetReligiousStrength() <= 0) continue;
-            if (target->GetReligion().GetReligionType() != religionType) continue;
-            if (target->GetDamage() <= 0) continue;
-            healTargets.push_back(target->GetComponentID());
+        auto unitID = adjacentUnits.begin();
+        if (unitID != adjacentUnits.end()) {
+            do {
+                const auto * target = Unit::CManager::GetUnit(*unitID);
+                if (target && target->GetReligion().GetReligiousStrength() > 0 &&
+                    target->GetReligion().GetReligionType() == religionType &&
+                    target->GetDamage() > 0) {
+                    healTargets.push_back(target->GetComponentID());
+                }
+                ++unitID;
+            } while (unitID != adjacentUnits.end());
         }
     }
     return healTargets;
