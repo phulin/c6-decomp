@@ -115,4 +115,14 @@ inline const GameCore::Player::Stats & Instance::GetStats() const {
     return *m_pkStats;
 }
 
+// Linux XP2 RVA 0x208ec20
+inline const GameCore::Player::Influence & Instance::GetInfluence() const {
+    return *m_pkInfluence;
+}
+
+// Linux XP2 RVA 0x208ec80
+inline GameCore::Player::Influence & Instance::EditInfluence() {
+    return *m_pkInfluence;
+}
+
 } // namespace GameCore::Player

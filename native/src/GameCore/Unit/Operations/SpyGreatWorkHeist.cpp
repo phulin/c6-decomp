@@ -1,4 +1,6 @@
 #include "GameCore/Unit/Operations/SpyGreatWorkHeist.hpp"
+#include "GameCore/PlotCoord.inl"
+#include "GameCore/Player/Instance.inl"
 #include "Data/TypedVariantMap.hpp"
 #include "GameCore/City/Buildings.hpp"
 #include "GameCore/City/BuildingTypeArray.hpp"
@@ -324,7 +326,6 @@ GreatWorkListIndex SpyGreatWorkHeist::FindBestGreatWorkToSteal(PlayerTypes eSpyi
     auto & kSpyingPlayer = Context::Globals::GetPlayer(eSpyingPlayer);
     eastl::vector<GreatWorkListIndex> aStealableGreatWorks;
     const auto * pkCity = pkDistrict->GetCity();
-    GreatWorkListIndex iReturnValue = static_cast<GreatWorkListIndex>(-1);
     if (pkCity && pkCity->GetLocation().IsValid()) {
         const auto & kBuildings = pkCity->GetBuildings();
         City::BuildingTypeArray districtBuildings;
@@ -340,11 +341,11 @@ GreatWorkListIndex SpyGreatWorkHeist::FindBestGreatWorkToSteal(PlayerTypes eSpyi
                         aStealableGreatWorks.push_back(iIndex);
                 }
             }
+            if (aStealableGreatWorks.size() != 0)
+                return aStealableGreatWorks[0];
         }
     }
-    if (aStealableGreatWorks.size() != 0)
-        iReturnValue = aStealableGreatWorks[0];
-    return iReturnValue;
+    return static_cast<GreatWorkListIndex>(-1);
 }
 
 // Linux XP2 RVA 0x2db1210
