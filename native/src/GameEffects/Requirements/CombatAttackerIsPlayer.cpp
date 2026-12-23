@@ -36,22 +36,18 @@ void CombatAttackerIsPlayer::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x23b4680
 bool CombatAttackerIsPlayer::OnInitialize(const RequirementParameters&) {
-    auto* owner = GetContext()->QueryInterface<IPlayerInterface>();
-    const auto* subject = GetSubject()->QueryInterface<IProposedCombatInterface>();
     RequirementState state = RequirementState::NeverMet;
-    if (owner && subject) {
-        const auto* player = owner->EditPlayer();
-        const auto* combat = subject->GetCombat();
-        if (player && combat) {
-            if (combat->AttackingUnit) {
-                state = combat->AttackingUnit->GetOwner() == player->GetID()
-                    ? RequirementState::AlwaysMet
-                    : RequirementState::NeverMet;
-            } else if (combat->AttackingDistrict) {
-                state = combat->AttackingDistrict->GetOwner() == player->GetID()
-                    ? RequirementState::AlwaysMet
-                    : RequirementState::NeverMet;
-            }
+    auto* playerInterface = GetContext()->QueryInterface<IPlayerInterface>();
+    auto* combatInterface = GetSubject()->QueryInterface<IProposedCombatInterface>();
+    if (playerInterface && combatInterface) {
+        auto* player = playerInterface->EditPlayer();
+        const auto* combat = combatInterface->GetCombat();
+        if (player && combat && (combat->AttackingUnit || combat->AttackingDistrict)) {
+            const auto owner = combat->AttackingUnit
+                ? combat->AttackingUnit->GetOwner()
+                : combat->AttackingDistrict->GetOwner();
+            if (owner == player->GetID())
+                state = RequirementState::AlwaysMet;
         }
     }
     SetState(state);
