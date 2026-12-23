@@ -18,7 +18,7 @@ Vector<T, A>::Vector(Vector&& other) : m_nCurrSize(0), m_nPadding(0) {
 // Linux XP2 RVA 0x212ce50
 template<class T, class A>
 Vector<T, A>& Vector<T, A>::operator=(Vector&& other) {
-    if (this == &other) return *this;
+    if (&other == this) return *this;
     if (static_cast<A&>(*this) == static_cast<A&>(other)) {
         deallocate();
         m_kBlock.pBlock = other.m_kBlock.pBlock;
@@ -83,7 +83,7 @@ void Vector<T, A>::RequestLinearBlock(unsigned requested, bool exact) {
 template<class T, class A>
 unsigned Vector<T, A>::push_back() {
     if (m_nCurrSize == m_kBlock.nElements) RequestLinearBlock(m_kBlock.nElements + 1, false);
-    ::new (m_kBlock.pBlock + m_nCurrSize) T();
+    ::new (m_kBlock.pBlock + m_nCurrSize) T;
     return m_nCurrSize++;
 }
 
@@ -227,9 +227,10 @@ T* Vector<T, A>::erase(T* pos) {
 template<class T, class A>
 void Vector<T, A>::resize(size_t count) {
     if (count > m_kBlock.nElements) RequestLinearBlock(count, false);
-    if (count < m_nCurrSize) Destroy(m_kBlock.pBlock + count, m_nCurrSize - count);
-    for (unsigned i = m_nCurrSize; i < count; ++i) ::new (m_kBlock.pBlock + i) T;
-    m_nCurrSize = count;
+    const unsigned size = static_cast<unsigned>(count);
+    if (size < m_nCurrSize) Destroy(m_kBlock.pBlock + count, m_nCurrSize - size);
+    for (unsigned i = m_nCurrSize; i < size; ++i) ::new (m_kBlock.pBlock + i) T;
+    m_nCurrSize = size;
 }
 
 // Linux XP2 RVA 0x2052860
