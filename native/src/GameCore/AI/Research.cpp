@@ -1,14 +1,17 @@
 #include "FAutoVariableAccess.inl"
+#include "AutoVariable/Functions.hpp"
 #include "FAutoVariableConstructor.inl"
 #include "FAutoVariableDestructor.inl"
 #include "FAutoArchiveClassContainer.inl"
 #include "FixedPointT.inl"
+#include "Serialization/FieldStreams.inl"
 #include "GameCore/IndexList.inl"
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Utilities/WeightedVector.inl"
 #include "GameCore/AI/Control/Contract.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
+#include "GameCore/Reporting/Event/Type.hpp"
 #include "GameCore/AI/Research.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/Control/Handle.hpp"
@@ -18,6 +21,7 @@
 #include "GameCore/AI/ModifierAnalyzer.hpp"
 #include "GameCore/AI/Religious.hpp"
 #include "GameCore/AI/TechTreeAnalysis.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/GovernorPromotion.hpp"
 #include "GameCore/Definition/Leader.hpp"
@@ -288,6 +292,211 @@ void Research::InitializeLists(const GameCore::Player::Instance * player) {
                 return shouldContinue();
             });
     }
+}
+
+// Linux XP2 RVA 0x2184a60
+Research::Research()
+    : m_syncArchive(*this, AutoVariableString("AI::Research"), AutoVariable::GetSyncManager()),
+      m_Initialized(false),
+      m_priority("m_priority", m_syncArchive, Control::ControlPriority{3}, false),
+      m_doneOffTurn("m_doneOffTurn", m_syncArchive, false, false),
+      m_managedContracts("m_managedContracts", m_syncArchive),
+      m_boostManager("m_boostManager", m_syncArchive),
+      m_treeAnalysis("m_treeAnalysis", m_syncArchive),
+      m_turnsToResearchUnit("m_turnsToResearchUnit", m_syncArchive),
+      m_researchTarget("m_researchTarget", m_syncArchive, GameCore::TechTypes{-1}, false),
+      m_favoredTechs("m_favoredTechs", m_syncArchive),
+      m_turnsRemainingOnCurrentResearch("m_turnsRemainingOnCurrentResearch", m_syncArchive) {
+    m_pPlayer = nullptr;
+}
+
+// Linux XP2 RVA 0x2187000
+GameCore::FixedPoint Research::TechValue(GameCore::TechTypes tech) const {
+    if (tech == GameCore::TechTypes{-1}) return ValueManager::INVALID_PV;
+    return m_treeAnalysis.get()[static_cast<int>(tech)].Value();
+}
+
+// Linux XP2 RVA 0x2186670
+void Research::DoTurnDeactivate(GameCore::AI::Control::ControlPriority priority) {
+    UpdateTreeSearchInfo();
+    if (m_pPlayer->GetTechs().GetResearchingTech() == GameCore::TechTypes{-1} &&
+        !m_pPlayer->IsHuman()) {
+        QueueNextTech(GameCore::TechTypes{-1});
+    }
+}
+
+// Linux XP2 RVA 0x2186aa0
+GameCore::AI::OffTurnProcessingStatus Research::DoOffTurn(
+    GameCore::AI::ShouldContinueFunction shouldContinue) {
+    if (m_doneOffTurn.get()) return GameCore::AI::OffTurnProcessingStatus::NOT_PROCESSED;
+    m_doneOffTurn = true;
+    AnalyzeMilitaryTech();
+    return shouldContinue();
+}
+
+// Linux XP2 RVA 0x2186f00
+bool Research::ReceiveContract(GameCore::AI::Control::Handle& contract) {
+    if (contract != nullptr && contract->Validate(*this)) {
+        m_managedContracts.edit().push_back(contract);
+        return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2183d20
+void Research::Write(Serialization::OStream& stream) const {
+    uint version = 4;
+    stream << version;
+    GameCore::PlayerTypes owner = m_pPlayer->GetID();
+    stream << owner;
+    Serialization::WriteIndexToHash(
+        stream, static_cast<uint>(m_researchTarget.get()), Definitions::GetTechnologyDefinitions());
+    Serialization::WriteIndexHashArray(
+        stream, m_turnsToResearchUnit.get().data(), Definitions::GetUnitDefinitions());
+    stream << m_favoredTechs;
+    Serialization::WriteIndexHashArray(
+        stream, m_treeAnalysis.get().data(), Definitions::GetTechnologyDefinitions());
+    stream << m_doneOffTurn;
+    stream << m_managedContracts;
+    stream << m_boostManager;
+    stream << m_turnsRemainingOnCurrentResearch;
+}
+
+// Linux XP2 RVA 0x21866c0
+void Research::UpdateTreeSearchInfo() {
+    const int numTechs = Definitions::GetTechnologyDefinitions().GetCount();
+    const int numUnits = Definitions::GetUnitDefinitions().GetCount();
+    m_turnsToResearchUnit.edit().assign(numUnits, 0);
+    for (int i = 0; i < numTechs; ++i) {
+        const int turns = m_treeAnalysis.get()[i].GetNumTurns();
+        if (turns < 0) continue;
+        for (int j = 0; j < m_treeAnalysis.get()[i].GetNumUnits(); ++j) {
+            m_turnsToResearchUnit.edit()[static_cast<int>(m_treeAnalysis.get()[i].GetUnit(j))] = turns;
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2183e40
+void Research::Read(Serialization::IStream& stream) {
+    uint version;
+    stream >> version;
+    int owner;
+    stream >> owner;
+    m_pPlayer = &Context::Globals::GetPlayer(GameCore::PlayerTypes{owner});
+    InitializeLists(m_pPlayer);
+    m_researchTarget = static_cast<GameCore::TechTypes>(
+        Serialization::ReadHashToIndex(stream, Definitions::GetTechnologyDefinitions()));
+
+    if (version <= 1) {
+        stream >> m_turnsToResearchUnit;
+        stream >> m_favoredTechs;
+        m_turnsToResearchUnit.edit().resize(Definitions::GetUnitDefinitions().GetCount());
+        m_favoredTechs.edit().Reset();
+    } else {
+        Serialization::ReadIndexHashArray(
+            stream, m_turnsToResearchUnit.edit().data(), Definitions::GetUnitDefinitions());
+        stream >> m_favoredTechs;
+    }
+
+    Serialization::ReadIndexHashArray(
+        stream, m_treeAnalysis.edit().data(), Definitions::GetTechnologyDefinitions());
+    m_treeAnalyzer.SetUpdated();
+    auto& controller = m_pPlayer->GetAiControlManager();
+    (void)controller;
+    Serialization::ReadVersioned(stream, m_doneOffTurn.edit(), version, 3, false);
+    stream >> m_managedContracts;
+    stream >> m_boostManager;
+    Serialization::ReadVersioned(stream, m_turnsRemainingOnCurrentResearch, version, 4, 0);
+    InitArchive();
+    m_Initialized = true;
+}
+
+// Linux XP2 RVA 0x2185a70
+void Research::DoTurnActivate(GameCore::AI::Control::ControlPriority priority,
+                              bool firstActivation) {
+    const auto& controlManager = m_pPlayer->GetAiControlManager();
+    (void)controlManager;
+    if (!(m_priority == priority) || !firstActivation) return;
+
+    m_turnsRemainingOnCurrentResearch = m_pPlayer->GetTechs().GetTurnsLeft();
+    for (auto& contract : m_managedContracts.edit()) {
+        if (contract.get() &&
+            (contract->GetProgress() == Control::Contract::ContractProgress::CP_IN_PROGRESS ||
+             contract->GetProgress() == Control::Contract::ContractProgress::CP_ACCEPTED) &&
+            contract->Validate(*this)) {
+            if (contract->Update(*this)) contract->Execute(*this);
+        } else {
+            if (contract.get()) contract->Update(*this);
+            contract.Release();
+        }
+    }
+
+    for (auto& analysis : m_treeAnalysis.edit()) {
+        analysis.CalculateFullValue(m_treeAnalysis.get(),
+                                    m_favoredTechs.get()[static_cast<int>(analysis.GoalTech())]);
+    }
+    m_managedContracts.edit().erase(
+        std::remove(m_managedContracts.edit().begin(), m_managedContracts.edit().end(), nullptr),
+        m_managedContracts.edit().end());
+
+    GameCore::TechTypes currentResearch = m_pPlayer->GetTechs().GetResearchingTech();
+    if (currentResearch == GameCore::TechTypes{-1}) {
+        if (!m_pPlayer->IsHuman()) QueueNextTech(GameCore::TechTypes{-1});
+    } else {
+        const auto* parameters = Context::Globals::GetParameters();
+        int progressBias = parameters->AI_CURRENT_TASK_BIAS();
+        GameCore::FixedPoint currentScore = m_treeAnalysis.get()[static_cast<int>(
+            m_researchTarget != GameCore::TechTypes{-1} ? m_researchTarget.get() : currentResearch)]
+                                      .Value();
+        // Linux XP2 RVA 0x2187280
+        const auto replace = [](const TechTreeAnalysis& best,
+                                const TechTreeAnalysis& challenger) {
+            return best.Value() < challenger.Value() && !challenger.HasTech();
+        };
+        const TechTreeAnalysis* bestScoringTech = m_treeAnalysis.get().begin();
+        if (bestScoringTech != m_treeAnalysis.get().end()) {
+            for (auto* challenger = bestScoringTech + 1;
+                 challenger != m_treeAnalysis.get().end(); ++challenger) {
+                if (replace(*bestScoringTech, *challenger)) bestScoringTech = challenger;
+            }
+        }
+        if (bestScoringTech != m_treeAnalysis.get().end() &&
+            bestScoringTech->NextTech() != currentResearch &&
+            bestScoringTech->Value() >
+                currentScore + GameCore::FixedPoint{progressBias * 10} &&
+            m_pPlayer->GetTechs().CanResearch(bestScoringTech->NextTech()) &&
+            bestScoringTech->NextTech() == bestScoringTech->GoalTech()) {
+            for (auto& contract : m_managedContracts.edit()) contract->Update(*this);
+            if (!m_pPlayer->IsHuman()) QueueNextTech(GameCore::TechTypes{-1});
+        }
+    }
+
+    Reporting::Event::Send(Reporting::Event::Type{0x48062f97u},
+                           static_cast<int>(m_pPlayer->GetID()), -1);
+    if (m_pPlayer->IsHuman()) return;
+
+    std::stable_sort(
+        m_treeAnalysis.edit().begin(), m_treeAnalysis.edit().end(),
+        // Linux XP2 RVA 0x2187620
+        [](const TechTreeAnalysis& first, const TechTreeAnalysis& second) {
+            return first.SoloValue() > second.SoloValue();
+        });
+    {
+        ::Types::Vector<GameCore::TechTypes, ::Types::LinearAlloc::Default<1, 0>> desiredTechs;
+        desiredTechs.reserve(m_treeAnalysis.edit().size());
+        for (auto& analysis : m_treeAnalysis.edit()) {
+            if (analysis.GetNumTurns() >= 0 && !analysis.HasBoost())
+                desiredTechs.push_back(analysis.GoalTech());
+        }
+        m_boostManager.edit().ManageBoosts(desiredTechs, "Seek Tech Boost");
+        std::stable_sort(
+            m_treeAnalysis.edit().begin(), m_treeAnalysis.edit().end(),
+            // Linux XP2 RVA 0x2188460
+            [](const TechTreeAnalysis& first, const TechTreeAnalysis& second) {
+                return first.GoalTech() < second.GoalTech();
+            });
+    }
+    if (firstActivation) LogTechScores();
 }
 
 // Linux XP2 RVA 0x2185930
