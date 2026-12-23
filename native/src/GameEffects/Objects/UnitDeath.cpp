@@ -33,44 +33,44 @@ UnitDeath::UnitDeath(const GameCore::Combat::Results * combatResults, int Unique
     m_Turn = -1;
     if (!combatResults) return;
 
-    for (auto & random : m_RandNumbers) {
-        random = GameCore::Context::Globals::GetGame()->GetRandNum(
+    for (auto & i : m_RandNumbers) {
+        i = GameCore::Context::Globals::GetGame()->GetRandNum(
             100, "Random value for UnitDeath Object");
     }
 
     if (combatResults->GetUnit(GameCore::Combat::MEMBER_ATTACKER) &&
         combatResults->GetUnit(GameCore::Combat::MEMBER_ATTACKER)->IsDelayedDeath()) {
         if (combatResults->GetUnit(GameCore::Combat::MEMBER_DEFENDER)) {
-            const auto * killer = combatResults->GetUnit(GameCore::Combat::MEMBER_DEFENDER);
-            m_KillingUnit = killer->GetType();
-            m_KillingPlayer = killer->GetOwner();
+            const auto * pDefender = combatResults->GetUnit(GameCore::Combat::MEMBER_DEFENDER);
+            m_KillingUnit = pDefender->GetType();
+            m_KillingPlayer = pDefender->GetOwner();
         } else if (combatResults->GetDistrict(GameCore::Combat::MEMBER_DEFENDER)) {
-            const auto * killer = combatResults->GetDistrict(GameCore::Combat::MEMBER_DEFENDER);
-            m_KillingDistrict = killer->GetType();
-            m_KillingPlayer = killer->GetOwner();
+            const auto * pDefender = combatResults->GetDistrict(GameCore::Combat::MEMBER_DEFENDER);
+            m_KillingDistrict = pDefender->GetType();
+            m_KillingPlayer = pDefender->GetOwner();
         }
 
-        const auto * victim = combatResults->GetUnit(GameCore::Combat::MEMBER_ATTACKER);
-        m_VictimUnit = victim->GetType();
-        m_VictimPlayer = victim->GetOwner();
+        const auto * pUnit = combatResults->GetUnit(GameCore::Combat::MEMBER_ATTACKER);
+        m_VictimUnit = pUnit->GetType();
+        m_VictimPlayer = pUnit->GetOwner();
         m_Turn = UnitDeath::GetGame()->GetCurrentGameTurn();
     } else {
         if (!combatResults->GetUnit(GameCore::Combat::MEMBER_DEFENDER) ||
             !combatResults->GetUnit(GameCore::Combat::MEMBER_DEFENDER)->IsDelayedDeath()) return;
 
         if (combatResults->GetUnit(GameCore::Combat::MEMBER_ATTACKER)) {
-            const auto * killer = combatResults->GetUnit(GameCore::Combat::MEMBER_ATTACKER);
-            m_KillingUnit = killer->GetType();
-            m_KillingPlayer = killer->GetOwner();
+            const auto * pDefender = combatResults->GetUnit(GameCore::Combat::MEMBER_ATTACKER);
+            m_KillingUnit = pDefender->GetType();
+            m_KillingPlayer = pDefender->GetOwner();
         } else if (combatResults->GetDistrict(GameCore::Combat::MEMBER_ATTACKER)) {
-            const auto * killer = combatResults->GetDistrict(GameCore::Combat::MEMBER_ATTACKER);
-            m_KillingDistrict = killer->GetType();
-            m_KillingPlayer = killer->GetOwner();
+            const auto * pDefender = combatResults->GetDistrict(GameCore::Combat::MEMBER_ATTACKER);
+            m_KillingDistrict = pDefender->GetType();
+            m_KillingPlayer = pDefender->GetOwner();
         }
 
-        const auto * victim = combatResults->GetUnit(GameCore::Combat::MEMBER_DEFENDER);
-        m_VictimUnit = victim->GetType();
-        m_VictimPlayer = victim->GetOwner();
+        const auto * pUnit = combatResults->GetUnit(GameCore::Combat::MEMBER_DEFENDER);
+        m_VictimUnit = pUnit->GetType();
+        m_VictimPlayer = pUnit->GetOwner();
         m_Turn = UnitDeath::GetGame()->GetCurrentGameTurn();
     }
 
