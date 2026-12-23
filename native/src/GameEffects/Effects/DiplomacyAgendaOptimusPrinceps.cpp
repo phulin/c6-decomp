@@ -3,6 +3,8 @@
 #include "FixedPointT.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/Map/Instance.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/EffectParameters.hpp"
@@ -21,6 +23,38 @@ const char * DiplomacyAgendaOptimusPrinceps::GetTypeName() { return "EFFECT_DIPL
 
 // Linux XP2 RVA 0x2363cf0
 void DiplomacyAgendaOptimusPrinceps::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x2363e90
+bool DiplomacyAgendaOptimusPrinceps::Apply(const GameEffects::PlayerReference & object, int modifierId) {
+    int diploAdjustment = 0;
+    if (object->IsMajor()) {
+        const int mainPlayerStrength = GetOwner()->GetStats().GetNumOwnedTiles();
+        const int otherPlayerStrength = object->GetStats().GetNumOwnedTiles();
+        if (otherPlayerStrength > (1.0f + m_EquivalentTerritoryPercentage) * mainPlayerStrength) {
+            diploAdjustment = m_BetterTerritoryBonus;
+        } else if ((1.0f - m_EquivalentTerritoryPercentage) * mainPlayerStrength > otherPlayerStrength) {
+            diploAdjustment = -m_BetterTerritoryBonus;
+        }
+
+        int numActivePlayers = 1;
+        int ranking = 1;
+        for (GameCore::Player::Instance * pkPlayer : GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
+            if (pkPlayer->GetID() != object->GetID() && pkPlayer->IsMajor()) {
+                ++numActivePlayers;
+                ranking += pkPlayer->GetStats().GetNumOwnedTiles() > otherPlayerStrength;
+            }
+        }
+
+        if (ranking <= m_TopTerritoryPercentage * numActivePlayers) {
+            diploAdjustment += m_TopTerritoryBonus;
+        } else if (ranking >= (1.0f - m_TopTerritoryPercentage) * numActivePlayers) {
+            diploAdjustment -= m_TopTerritoryBonus;
+        }
+    }
+    SetModifierValue(diploAdjustment);
+    DiplomacySimpleEffect::Apply(object, modifierId);
+    return true;
+}
 
 // Linux XP2 RVA 0x2364070
 bool DiplomacyAgendaOptimusPrinceps::Remove(const GameEffects::PlayerReference &, int) { return true; }
