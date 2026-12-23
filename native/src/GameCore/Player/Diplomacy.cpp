@@ -69,6 +69,7 @@ static bool WarTypeNeedsDenouncement(WarTypes type) {
 #include "GameCore/Configuration/Game/Instance.hpp"
 #include "GameCore/Definition/Civic.hpp"
 #include "GameCore/Definition/Discussion.hpp"
+#include "GameCore/Definition/DiplomaticActionReference.hpp"
 #include "GameCore/Definition/DiplomaticVisibilitySource.hpp"
 #include "GameCore/Definition/DiplomaticVisibilitySource_XP1.hpp"
 #include "GameCore/Definition/Technology.hpp"
@@ -1060,8 +1061,8 @@ void Diplomacy::ForgiveGrievancesFromPlayer(PlayerTypes ePlayer, int iGrievanceD
     const int generationModifier = GetGrievanceGenerationModifier();
     const int otherGenerationModifier =
         Manager::GetInstance().GetPlayer(ePlayer).GetDiplomacy().GetGrievanceGenerationModifier();
-    const int iMultiplier = int(unsigned(generationModifier) +
-                                unsigned(otherGenerationModifier) + 100u);
+    int iMultiplier = int(unsigned(generationModifier) +
+                          unsigned(otherGenerationModifier) + 100u);
     int adjustedDrop = static_cast<int>(static_cast<double>(
         static_cast<int>(unsigned(iMultiplier) * unsigned(iGrievanceDrop))) * 0.01);
 
@@ -1750,9 +1751,11 @@ int Diplomacy::ComputeCityWarmongerPoints(const City::Instance* city,
         }
     }
 
-    const auto& actions = Definitions::GetDiplomaticActionDefinitions();
+    const Definition::DiplomaticActionCollection& actions =
+        Definitions::GetDiplomaticActionDefinitions();
     const uint formalWar = 0x1379da9eu;
     uint action = static_cast<uint>(-1);
+    Definition::DiplomaticActionReference actionRef = nullptr;
     switch (warType) {
     case WarTypes::JOINT_WAR:
         action = 0x236dda8au;
@@ -1809,7 +1812,9 @@ int Diplomacy::ComputeCityWarmongerPoints(const City::Instance* city,
                 break;
             }
         }
-        if (!emergencyParticipant || raze || city->GetOriginalOwner() != city->GetOwner()) {
+        if (!emergencyParticipant) {
+            actionRef = actions.Find(formalWar);
+        } else if (raze || city->GetOriginalOwner() != city->GetOwner()) {
             action = formalWar;
         }
         break;
@@ -1822,16 +1827,14 @@ int Diplomacy::ComputeCityWarmongerPoints(const City::Instance* city,
         break;
     }
 
-    int rate = 0;
-    if (action != static_cast<uint>(-1)) {
-        const auto* definition = actions.Find(action);
-        if (definition) {
-            rate = raze ? definition->GetRazeWarmongerPercent()
-                        : definition->GetCaptureWarmongerPercent();
-        }
+    int iWarmongerPercent = 0;
+    if (!actionRef && action != static_cast<uint>(-1)) actionRef = actions.Find(action);
+    if (actionRef) {
+        iWarmongerPercent = raze ? actionRef->GetRazeWarmongerPercent()
+                                 : actionRef->GetCaptureWarmongerPercent();
     }
     const int percent = Context::Globals::GetParameters()->WARMONGER_CITY_PERCENT_OF_DOW();
-    return AdjustCityWarmongerBySize(rate * percent / 100, city);
+    return AdjustCityWarmongerBySize(iWarmongerPercent * percent / 100, city);
 }
 
 // Linux XP2 RVA 0x2aad070
@@ -2841,7 +2844,8 @@ int Diplomacy::AdjustAnyWarmongerByFriendship(int warmongerPoints, PlayerTypes o
 // Linux XP2 RVA 0x2aac690
 int Diplomacy::ComputeDOWWarmongerPoints(PlayerTypes warRecipient, WarTypes warType) const {
     int iEraWarmongerPoints = 0;
-    const auto& kActions = Definitions::GetDiplomaticActionDefinitions();
+    const Definition::DiplomaticActionCollection& kActions =
+        Definitions::GetDiplomaticActionDefinitions();
     AI::DiplomaticActions action = AI::DiplomaticActions(-1);
     switch (warType) {
     case WarTypes::SURPRISE_WAR:
@@ -2885,13 +2889,14 @@ int Diplomacy::ComputeDOWWarmongerPoints(PlayerTypes warRecipient, WarTypes warT
     }
 
     if (action != AI::DiplomaticActions(-1)) {
-        const auto* actionRef = kActions.Find(static_cast<unsigned>(action));
+        Definition::DiplomaticActionReference actionRef =
+            kActions.Find(static_cast<unsigned>(action));
         if (actionRef) iEraWarmongerPoints = actionRef->GetWarmongerPercent();
     }
-    const int iMaxWarmongerPercent = GetMaxWarmongerPercent();
-    const int iFinalPoints = iEraWarmongerPoints <= iMaxWarmongerPercent
-                                 ? iEraWarmongerPoints
-                                 : iMaxWarmongerPercent;
+    int iMaxWarmongerPercent = GetMaxWarmongerPercent();
+    int iFinalPoints = iEraWarmongerPoints <= iMaxWarmongerPercent
+                           ? iEraWarmongerPoints
+                           : iMaxWarmongerPercent;
     return iFinalPoints;
 }
 
@@ -3892,8 +3897,9 @@ bool Diplomacy::HasFavorFor(uint warningHash) const {
         return false;
     const PromiseTypes promiseType =
         GameCore::Diplomacy::Statement::Warning::GetPromiseType(statementType);
-    int favorNeeded = 0;
     const auto& actionDefs = Definitions::GetDiplomaticAction_XP2Definitions();
+    int favorNeeded;
+    favorNeeded = 0;
     for (auto* const& singleActionDef : actionDefs) {
         if (singleActionDef->GetPromiseTypeHash() == static_cast<uint>(promiseType))
             favorNeeded += singleActionDef->GetFavorCost();
