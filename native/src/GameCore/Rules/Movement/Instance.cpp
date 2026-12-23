@@ -117,12 +117,11 @@ bool Instance::IsInEnemyZOC(GameCore::PlayerTypes player, GameCore::DomainTypes 
         const auto* district = GameCore::City::CManager::GetDistrict(attributes.GetDistrict());
         if (district && district->IsDefensible() && diplomacy.IsAtWarWith(adjacent->GetOwner())) {
             found = true;
-            if (final_destination == adjacent && !will_be_stacked) return false;
+            if (adjacent == final_destination && !will_be_stacked) return false;
             continue;
         }
         if (adjacent->IsRiverCrossing(GameCore::Map::Hexspace::Direction::TurnAround(direction)) &&
             !adjacent->IsCity()) continue;
-        const bool non_final_or_stacked = adjacent != final_destination || will_be_stacked;
         const auto& occupants = units.GetUnitsByIndex(adjacent->GetX(), adjacent->GetY(), layer_index);
         for (auto it = occupants.begin(); it != occupants.end(); ++it) {
             if (it->GetOwner() == player) continue;
@@ -136,7 +135,7 @@ bool Instance::IsInEnemyZOC(GameCore::PlayerTypes player, GameCore::DomainTypes 
             }
             if (!visibility.IsVisible(unit)) continue;
             found = true;
-            if (!non_final_or_stacked) return false;
+            if (adjacent == final_destination && !will_be_stacked) return false;
         }
     }
     return (found & 1) != 0;
@@ -281,7 +280,7 @@ void Instance::Embarking(GameCore::Formation::MovementCost::Values& values) {
     if (!values.pFormation->CanEmbark()) return;
     bool destination_is_water = values.pkToPlot->IsWater();
     if (!destination_is_water) return;
-    if (values.pkToPlot->IsCity()) {
+    if (values.pkToPlot->HasCityAttributes()) {
         destination_is_water &= !values.pkToPlot->GetCityAttributes().IsDomainValid(values.pFormation->GetDomain());
     }
     if (!destination_is_water) return;
@@ -297,7 +296,8 @@ void Instance::Embarking(GameCore::Formation::MovementCost::Values& values) {
         free_embark = GameCore::Definitions::GetDistrictDefinitions().At(
             static_cast<uint32_t>(to_type))->IsFreeEmbark();
     }
-    if (!free_embark && !values.pFormation->GetIgnoreShores()) {
+    if (!free_embark) free_embark = values.pFormation->GetIgnoreShores();
+    if (!free_embark) {
         values.ChangeRegularCost(GameCore::FixedPoint(
             GameCore::Context::Globals::GetParameters()->MOVEMENT_EMBARK_COST()));
     }
@@ -311,30 +311,35 @@ void Instance::Disembarking(GameCore::Formation::MovementCost::Values& values) {
     if (!values.pkToPlot || !values.pkFromPlot) return;
     if (!values.pFormation) return;
     if (!values.pFormation->CanEmbark()) return;
-    bool source_is_water = values.pkFromPlot->IsWater();
-    if (!source_is_water) return;
-    if (values.pkFromPlot->IsCity()) {
-        source_is_water &= !values.pkFromPlot->GetCityAttributes().IsDomainValid(values.pFormation->GetDomain());
+    bool bFromPlotIsWater = values.pkFromPlot->IsWater();
+    bool bDisembarking = false;
+    if (bFromPlotIsWater) {
+        bDisembarking = true;
+        if (values.pkFromPlot->HasCityAttributes()) {
+            bDisembarking &= !values.pkFromPlot->GetCityAttributes().IsDomainValid(values.pFormation->GetDomain());
+        }
     }
-    if (!source_is_water) return;
-    if (values.pkToPlot->IsWater() || !values.pkFromPlot->IsAdjacentToLand()) return;
-    const auto from_type = values.pkFromPlot->GetCityAttributes().GetDistrictType();
-    const auto to_type = values.pkToPlot->GetCityAttributes().GetDistrictType();
-    bool free_embark = false;
-    if (from_type != GameCore::DistrictTypes(-1) && values.pkFromPlot->GetCityAttributes().IsDistrictComplete()) {
-        free_embark = GameCore::Definitions::GetDistrictDefinitions().At(
-            static_cast<uint32_t>(from_type))->IsFreeEmbark();
-    }
-    if (to_type != GameCore::DistrictTypes(-1) && values.pkFromPlot->GetCityAttributes().IsDistrictComplete()) {
-        free_embark = GameCore::Definitions::GetDistrictDefinitions().At(
-            static_cast<uint32_t>(to_type))->IsFreeEmbark();
-    }
-    if (!free_embark && !values.pFormation->GetIgnoreShores()) {
-        values.ChangeRegularCost(GameCore::FixedPoint(
-            GameCore::Context::Globals::GetParameters()->MOVEMENT_EMBARK_COST()));
-    }
-    if (values.xBaseMoves < values.xMovesRemaining) {
-        values.ChangeToPlotExitCost(values.xMovesRemaining - values.xBaseMoves);
+    if (!bDisembarking || values.pkToPlot->IsWater()) return;
+    {
+        const auto from_type = values.pkFromPlot->GetCityAttributes().GetDistrictType();
+        const auto to_type = values.pkToPlot->GetCityAttributes().GetDistrictType();
+        bool free_embark = false;
+        if (from_type != GameCore::DistrictTypes(-1) && values.pkFromPlot->GetCityAttributes().IsDistrictComplete()) {
+            free_embark = GameCore::Definitions::GetDistrictDefinitions().At(
+                static_cast<uint32_t>(from_type))->IsFreeEmbark();
+        }
+        if (to_type != GameCore::DistrictTypes(-1) && values.pkFromPlot->GetCityAttributes().IsDistrictComplete()) {
+            free_embark = GameCore::Definitions::GetDistrictDefinitions().At(
+                static_cast<uint32_t>(to_type))->IsFreeEmbark();
+        }
+        if (!free_embark) free_embark = values.pFormation->GetIgnoreShores();
+        if (!free_embark) {
+            values.ChangeRegularCost(GameCore::FixedPoint(
+                GameCore::Context::Globals::GetParameters()->MOVEMENT_EMBARK_COST()));
+        }
+        if (values.xBaseMoves < values.xMovesRemaining) {
+            values.ChangeToPlotExitCost(values.xMovesRemaining - values.xBaseMoves);
+        }
     }
 }
 
@@ -347,7 +352,9 @@ bool Instance::CanEmbarkTo(const GameCore::Formation::Instance* formation,
     auto* map = GameCore::Context::Globals::GetMap();
     const auto source = from->GetLocation();
     const auto destination = to->GetLocation();
-    if (from->IsCliffCrossing(map->GetDirectionToPlot(source, destination)) && !from->IsCity() &&
+    GameCore::DirectionTypes direction = map->GetDirectionToPlot(source, destination);
+    bool is_cliff_crossing = from->IsCliffCrossing(direction);
+    if (is_cliff_crossing && !from->IsCity() &&
         !to->IsCity() && !formation->GetIgnoreCliffs()) return false;
     return GameCore::Unit::Placement::IsValidLocation(formation, to->GetLocation(), 1, nullptr,
         0x7fffffff, std::function<bool(const GameCore::Map::Plot::Instance*, const GameCore::Unit::Instance*,
@@ -363,7 +370,9 @@ bool Instance::CanDisembarkTo(const GameCore::Formation::Instance* formation,
     auto* map = GameCore::Context::Globals::GetMap();
     const auto source = from->GetLocation();
     const auto destination = to->GetLocation();
-    if (from->IsCliffCrossing(map->GetDirectionToPlot(source, destination)) && !from->IsCity() &&
+    GameCore::DirectionTypes direction = map->GetDirectionToPlot(source, destination);
+    bool is_cliff_crossing = from->IsCliffCrossing(direction);
+    if (is_cliff_crossing && !from->IsCity() &&
         !to->IsCity() && !formation->GetIgnoreCliffs()) return false;
     return GameCore::Unit::Placement::IsValidLocation(formation, to->GetLocation(),
         (break_mixed_formation ? 128u : 0u) | 1u, nullptr, 0x7fffffff,
@@ -396,7 +405,7 @@ bool Instance::GetReBaseLocations(const GameCore::Unit::Instance* unit,
     auto& player = GameCore::Context::Globals::GetPlayer(unit->GetOwner());
     auto& pairing = GameCore::ObjectPairing::Manager::GetInstance();
     const auto* map = GameCore::Context::Globals::GetMap();
-    const auto current_location = current_base->GetLocation();
+    const auto& current_location = current_base->GetLocation();
     const auto& visibility = GameCore::Context::Globals::GetPlayerVisibility(unit->GetOwner());
     const auto range = unit->GetMaxMoves() * 2;
     const auto& districts = player.GetDistricts().GetList();
@@ -410,10 +419,14 @@ bool Instance::GetReBaseLocations(const GameCore::Unit::Instance* unit,
             it.operator->()->GetAirSlots() <= pairing.GetNumChildren(it.operator->()->GetComponentID())) continue;
         const auto distance = map->GetPlotDistance(it.operator->()->GetLocation(), current_location);
         if (distance > range) continue;
-        const auto district_location = it.operator->()->GetLocation();
-        if (district_location == unit->GetLocation() &&
-            unit->GetActivityType() != GameCore::UnitActivityTypes(0x5ff1bbdf)) continue;
-        target_plots.push_back(it.operator->()->GetPlot()->GetIndex());
+        const auto& district_location = it.operator->()->GetLocation();
+        if (district_location == unit->GetLocation()) {
+            if (unit->GetActivityType() == GameCore::UnitActivityTypes(0x5ff1bbdf)) {
+                target_plots.push_back(it.operator->()->GetPlot()->GetIndex());
+            }
+        } else {
+            target_plots.push_back(it.operator->()->GetPlot()->GetIndex());
+        }
     }
 
     const auto& units = player.GetUnits().GetList();
@@ -422,9 +435,13 @@ bool Instance::GetReBaseLocations(const GameCore::Unit::Instance* unit,
         if (!(pairing.GetParent(unit_id) == it.operator->()->GetComponentID()) &&
             it.operator->()->GetAirSlots() <= pairing.GetNumChildren(it.operator->()->GetComponentID())) continue;
         if (map->GetPlotDistance(it.operator->()->GetLocation(), current_location) > range) continue;
-        if (it.operator->()->GetLocation() == unit->GetLocation() &&
-            unit->GetActivityType() != GameCore::UnitActivityTypes(0x5ff1bbdf)) continue;
-        target_plots.push_back(it.operator->()->GetPlot()->GetIndex());
+        if (it.operator->()->GetLocation() == unit->GetLocation()) {
+            if (unit->GetActivityType() == GameCore::UnitActivityTypes(0x5ff1bbdf)) {
+                target_plots.push_back(it.operator->()->GetPlot()->GetIndex());
+            }
+        } else {
+            target_plots.push_back(it.operator->()->GetPlot()->GetIndex());
+        }
     }
 
     // Linux XP2 RVA 0x2beedb0
@@ -461,20 +478,19 @@ GameCore::PlotCoord Instance::GetBestRetreatLocation(const GameCore::Unit::Insta
     const auto& player = GameCore::Context::Globals::GetPlayer(unit->GetOwner());
     const auto& districts = player.GetDistricts().GetList();
     int distance = 0x7fffffff;
-    for (auto it = districts.begin(); it != districts.end(); ++it) {
-        const auto& district = *it;
+    for (const auto& district : districts) {
         const auto* plot = district.GetPlot();
-        const GameCore::Player::CityID city(district.GetOwner(), district.GetCityID());
+        GameCore::Player::CityID city(district.GetOwner(), district.GetCityID());
         if (!plot || plot->GetOwner() != unit->GetOwner() ||
             !(plot->GetLocation() != unit->GetLocation()) ||
             !(city != offlimits_city)) continue;
         const bool is_city = plot->IsCity();
         if (domain != GameCore::DomainTypes(0) && !is_city) continue;
-        const auto location = plot->GetLocation();
+        GameCore::PlotCoord location = plot->GetLocation();
         if (GameCore::Unit::Placement::IsValidLocation(unit, location, 0, nullptr,
                 0x7fffffff, std::function<bool(const GameCore::Map::Plot::Instance*, const GameCore::Unit::Instance*,
                     const GameCore::Definition::Unit*)>{}) != 1) continue;
-        const int candidate = map->GetPlotDistance(unit->GetLocation(), location);
+        int candidate = map->GetPlotDistance(unit->GetLocation(), location);
         if (candidate < distance) {
             best = location;
             distance = candidate;
