@@ -42,6 +42,7 @@
 #include "Localization/Functions.hpp"
 #include "Data/VariantKey.hpp"
 #include "Data/TypedVariant.inl"
+#include "Data/VariantType.inl"
 #include "Data/TypedVariantVector.hpp"
 #include "GameCore/Configuration/Predicates.hpp"
 #include "GameCore/Definitions/Functions.hpp"

@@ -42,7 +42,7 @@ GameCore::Player::Instance & Espionage::EditPlayer() {
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
-#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/List.hpp"
 #include "GameCore/Player/OffMapSpyList.hpp"
