@@ -672,11 +672,6 @@ int GameCore::Game::GlobalParameters::AI_TURNS_BETWEEN_TRADES() const {
     return m_AI_TURNS_BETWEEN_TRADES;
 }
 
-// Linux XP2 RVA 0x20dec00
-float GameCore::Game::GlobalParameters::COMBAT_POWER_SCALING() const {
-    return m_COMBAT_POWER_SCALING;
-}
-
 // Linux XP2 RVA 0x20df1a0
 float GameCore::Game::GlobalParameters::AI_ZONE_OF_CONTROL_DISCOUNT() const {
     return m_AI_ZONE_OF_CONTROL_DISCOUNT;

@@ -29,4 +29,9 @@ inline int32 Unit::GetBaseMoves() const {
     return m_BaseMoves;
 }
 
+// Linux XP2 RVA 0x1fe2680
+inline const GameCore::Definition::Technology * Unit::GetPrereqTechReference() const {
+    return m_PrereqTechReference;
+}
+
 } // namespace GameCore::Definition

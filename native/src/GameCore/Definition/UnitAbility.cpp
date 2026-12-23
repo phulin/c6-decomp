@@ -96,11 +96,6 @@ const char * UnitAbility::GetName() const {
 // Linux XP2 RVA 0x2281490
 UnitAbility::~UnitAbility() = default;
 
-// Linux XP2 RVA 0x20dfbb0
-const UnitAbilityModifierReferenceCollection & UnitAbility::GetUnitAbilityModifierCollection() const {
-    return m_UnitAbilityModifierCollection;
-}
-
 // Linux XP2 RVA 0x2324c80
 void UnitAbility::SetUnitAbilityModifierCollection(UnitAbilityModifierReferenceCollection && unitAbilityModifierCollection) {
     m_UnitAbilityModifierCollection = std::move(unitAbilityModifierCollection);
