@@ -1,6 +1,11 @@
 #include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustPlayerWarWearinessModEffect.hpp"
 #include "FixedPointT.inl"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
 
 namespace GameCore::AI {
@@ -21,6 +26,30 @@ GameEffectAnalysis::AnalysisData* AdjustPlayerWarWearinessModEffect::InitializeD
     data->m_Amount = amount;
     data->m_Halved = !overall && (enemy != domestic);
     return data;
+}
+
+// Linux XP2 RVA 0x20dba60
+bool AdjustPlayerWarWearinessModEffect::Analyze(
+    GameModifierAnalysis& analysis, const GameEffectAnalysis::AnalysisData* baseData,
+    AiMapChanges&) const {
+    if (!baseData) return false;
+
+    const auto* data = static_cast<const WarWearinessData*>(baseData);
+    if (!analysis.Player) return true;
+
+    for (const auto& thiscity : analysis.Player->GetCities()) {
+        const int weariness =
+            analysis.Player->GetDiplomacy().GetCityWarWeariness(&thiscity);
+        float amenitiesSaved = static_cast<float>(weariness) *
+            (1.0f + static_cast<float>(data->m_Amount) * -0.01f);
+        if (data->m_Halved) amenitiesSaved *= 0.5f;
+
+        analysis.ExpectedBonusValue += ValueManager::AmenityValue(
+            *analysis.Player, thiscity, static_cast<int>(amenitiesSaved),
+            FixedPoint{analysis.DiscountRate}, analysis.StartTurn,
+            analysis.TimeHorizon).AsInt();
+    }
+    return true;
 }
 
 } // namespace GameCore::AI
