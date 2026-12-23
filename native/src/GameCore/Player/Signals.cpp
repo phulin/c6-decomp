@@ -1,4 +1,6 @@
-#include "GameCore/Player/Signals.hpp"
+#include "GameCore/Player/Signals.inl"
+#include "GameCore/Message/CollectorOr.inl"
+#include "GameCore/PlotCoord.hpp"
 #include "GameCore/AI/Control/Handle.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/District/Instance.hpp"
@@ -6,6 +8,9 @@
 #include "GameCore/Unit/Instance.hpp"
 
 namespace GameCore::Player {
+
+template Signals::CollectorFirstValid<PlotCoord>::CollectorFirstValid();
+template Signals::CollectorVector<::Types::Vector<unsigned, ::Types::LinearAlloc::Default<1, 0>>>::CollectorVector();
 
 // Linux XP2 RVA 0x2026f80
 Signals::CollectorOne::CollectorOne()
@@ -21,3 +26,5 @@ bool Signals::CollectorOne::operator()(AI::OffTurnProcessingStatus res) {
 }
 
 } // namespace GameCore::Player
+
+template GameCore::Message::CollectorOr<bool>::CollectorOr();
