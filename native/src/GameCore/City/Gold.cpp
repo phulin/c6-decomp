@@ -215,21 +215,21 @@ bool Gold::CanPlaceAtLocation(GameCore::UnitTypes eUnit,
 bool Gold::CanPlaceUnit(GameCore::UnitTypes eUnit) const {
     if (!m_pCity.get()) return false;
     Context::Globals::GetMap();
-    Rules::Placement::GetInstance().GetDefaultMapLayer(eUnit);
     const auto* unit = Definitions::GetUnitDefinitions().At(static_cast<uint>(eUnit));
     if (unit->IsStackable()) return true;
 
-    const bool tracksReligion = unit->IsTrackReligion();
-    if (tracksReligion || Game::HeroesManager::Get().IsHeroUnitSpawnAtHolySite(eUnit)) {
+    Rules::Placement::GetInstance().GetDefaultMapLayer(eUnit);
+    const bool bSpawnAtHolySite = unit->IsTrackReligion() ||
+        Game::HeroesManager::Get().IsHeroUnitSpawnAtHolySite(eUnit);
+    if (bSpawnAtHolySite) {
         GameCore::PlotCoord location;
         const auto& districtDefinitions = Definitions::GetDistrictDefinitions();
         const auto& districts = GetCity().GetDistricts();
         for (auto districtIndex = districts.Begin(); districtIndex != districts.End(); ++districtIndex) {
             const auto* district = districts.Find(*districtIndex);
             if (!district || !district->IsComplete() || district->IsPillaged()) continue;
-            const auto type = district->GetType();
-            if (districts.IsOccupiedByEnemy(type)) continue;
-            if (!districtDefinitions.At(static_cast<uint>(type))->IsAllowsHolyCity()) continue;
+            if (districts.IsOccupiedByEnemy(district->GetType())) continue;
+            if (!districtDefinitions.At(static_cast<uint>(district->GetType()))->IsAllowsHolyCity()) continue;
             location = district->GetPlot()->GetLocation();
         }
         if (location.IsValid() && CanPlaceAtLocation(eUnit, location)) return true;
