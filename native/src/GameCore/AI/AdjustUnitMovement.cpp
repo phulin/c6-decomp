@@ -34,15 +34,13 @@ GameEffectAnalysis::AnalysisData* AdjustUnitMovement::InitializeData(const GameE
 bool AdjustUnitMovement::Analyze(
     GameModifierAnalysis& analysis, const GameEffectAnalysis::AnalysisData* baseData,
     AiMapChanges&) const {
-    const auto* data = static_cast<const MoveData*>(baseData);
+    const auto* const data = static_cast<const MoveData*>(baseData);
     if (analysis.Unit && !analysis.Unit->IsDelayedDeath() && analysis.Unit->IsCombat() &&
         analysis.Unit->GetPlot()) {
-        const float amount = data->m_amount * 0.33f;
-        const FixedPoint cost{
-            float(analysis.Player->GetUnits().GetCost(analysis.Unit->GetType())) * amount};
-        const FixedPoint value = ValueManager::NormalizePseudoYields(
-            cost, GameCore::PSEUDOYIELD_UNIT_COMBAT, nullptr, PlayerTypes{-1});
-        analysis.ExpectedBonusValue = std::max(analysis.ExpectedBonusValue, value.AsInt());
+        FixedPoint cost = data->m_amount * 0.33f * analysis.Player->GetUnits().GetCost(analysis.Unit->GetType());
+        analysis.ExpectedBonusValue = std::max(analysis.ExpectedBonusValue,
+            ValueManager::NormalizePseudoYields(
+                cost, GameCore::PSEUDOYIELD_UNIT_COMBAT, nullptr, PlayerTypes{-1}).AsInt());
     } else if (analysis.City) {
         analysis.ExpectedBonusValue += ValueManager::DiscountTimedIncomeStream(
             ValueManager::NormalizePseudoYields(

@@ -33,21 +33,15 @@ bool AdjustUnitUpgradeDiscountEffect::Analyze(
     AiMapChanges&) const {
     const auto* data = static_cast<const DiscountData*>(baseData);
     if (!data) return false;
-    if (!analysis.Player) return true;
-
-    const auto& units = analysis.Player->GetUnits();
-    for (const auto& unit : units) {
-        if (!GameCore::Unit::Upgrade::Manager::Get().CanUpgrade(&unit, true, nullptr)) continue;
-
-        int upgradeCost =
-            GameCore::Unit::Upgrade::Manager::Get().GetUpgradeCost(&unit);
-        GameCore::FixedPoint discount =
-            GameCore::FixedPoint{upgradeCost} * data->m_amount;
-        analysis.ExpectedBonusValue +=
-            (ValueManager::NormalizeYields(
-                 discount, GameCore::YIELD_GOLD, analysis.Player) *
-             GameCore::FixedPoint{0.75f})
-                .AsInt();
+    if (analysis.Player) {
+        for (const auto& unit : analysis.Player->GetUnits()) {
+            if (GameCore::Unit::Upgrade::Manager::Get().CanUpgrade(&unit, true, nullptr)) {
+                int upgradeCost = GameCore::Unit::Upgrade::Manager::Get().GetUpgradeCost(&unit);
+                FixedPoint discount = data->m_amount * upgradeCost;
+                analysis.ExpectedBonusValue +=
+                    (ValueManager::NormalizeYields(discount, GameCore::YIELD_GOLD, analysis.Player) * 0.75f).AsInt();
+            }
+        }
     }
     return true;
 }

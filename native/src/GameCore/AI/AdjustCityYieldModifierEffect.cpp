@@ -1,3 +1,5 @@
+#include <algorithm>
+
 #include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustCityYieldModifierEffect.hpp"
 #include "FixedPointT.inl"
@@ -33,16 +35,16 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustCityYieldModifierEffect::
 bool AdjustCityYieldModifierEffect::Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
     const auto* data = static_cast<const YieldModifierData*>(baseData);
     if (!data) return false;
-    if (!analysis.City || (analysis.Yield != static_cast<YieldTypes>(-1) && analysis.Yield != data->m_yield)) return false;
-    const auto& city = *analysis.City;
-    const int current = city.GetYield(data->m_yield).AsInt();
-    const int product = int(unsigned(std::min(current, 100)) * unsigned(data->m_multiplier));
-    const auto income = ValueManager::NormalizeYields(FixedPoint{float(product) * 0.01f},
-                                                      data->m_yield, analysis.Player);
-    const auto result = ValueManager::DiscountTimedIncomeStream(
-        income, FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
-    analysis.ExpectedBonusValue += unsigned(result.AsInt());
-    return true;
+    if (analysis.City && (analysis.Yield == static_cast<YieldTypes>(-1) || analysis.Yield == data->m_yield)) {
+        FixedPoint value = ValueManager::NormalizeYields(
+            int(unsigned(std::min(analysis.City->GetYield(data->m_yield).AsInt(), 100)) *
+                unsigned(data->m_multiplier)) * 0.01f,
+            data->m_yield, analysis.Player);
+        analysis.ExpectedBonusValue += unsigned(ValueManager::DiscountTimedIncomeStream(
+            value, analysis.DiscountRate, analysis.StartTurn, analysis.TimeHorizon).AsInt());
+        return true;
+    }
+    return false;
 }
 
 } // namespace GameCore::AI
