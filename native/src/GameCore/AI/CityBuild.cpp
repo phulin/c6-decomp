@@ -2476,4 +2476,14 @@ void CityBuild::UpdateBuildQueueForThreat() {
     m_pCity->EditBuildQueue().RemoveAll();
 }
 
+// Linux XP2 RVA 0x1fe0830
+bool CityBuild::DesiresGarrison(const GameCore::Unit::Instance* unit) const {
+    if (!m_pCity->IsOccupied(false) && static_cast<int>(m_cityThreat.get()) <= 2 &&
+        !(m_pCity->GetCulturalIdentity().GetLastLoyaltyChnage() < GameCore::FixedPoint(0)))
+        return false;
+
+    if (!m_pCity->GetDistrict().HasGarrisonedUnit()) return true;
+    return m_pCity->GetDistrict().GetGarrisonedUnit() == unit;
+}
+
 } // namespace GameCore::AI
