@@ -554,8 +554,8 @@ GameCore::FixedPoint CulturalIdentity::GetIdentityPressureFromOwnership(GameCore
 // Linux XP2 RVA 0x28770a0
 bool CulturalIdentity::CanIgnoreIdentityPressureFromPlayer(GameCore::PlayerTypes eCityPlayer,
     GameCore::PlayerTypes eIdentityPlayer) {
-    if (eCityPlayer != eIdentityPlayer && eCityPlayer != PlayerTypes::NO_PLAYER &&
-        eIdentityPlayer != PlayerTypes::NO_PLAYER) {
+    if (eCityPlayer != PlayerTypes::NO_PLAYER && eIdentityPlayer != PlayerTypes::NO_PLAYER &&
+        eCityPlayer != eIdentityPlayer) {
         const GameCore::AllianceTypes eAllianceCultural =
             GameCore::Types::GetIndex(GameCore::AllianceTypes::ALLIANCE_CULTURAL);
         const GameCore::PlayerTypes eCityCulturalAlly = Context::Globals::GetPlayerManager()
