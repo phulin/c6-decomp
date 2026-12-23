@@ -4,6 +4,8 @@
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Map/Instance.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/EffectParameters.hpp"
@@ -38,6 +40,44 @@ bool DiplomacyAgendaParanoid::DiplomacySimpleEffect_Initialize(const GameEffects
     m_NearbyCityRange = args.GetNumericValue("NearbyCityRange", 6).AsInt();
     m_ParanoiaModifier = args.GetNumericValue("ParanoiaModifier", -6).AsInt();
     m_NoThreatModifier = args.GetNumericValue("NoThreatModifier", 8).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x2364340
+bool DiplomacyAgendaParanoid::Apply(const GameEffects::PlayerReference & object, int modifierId) {
+    int diploAdjustment = 0;
+    if (object->IsMajor()) {
+        const GameCore::Map::Instance * pkMap = GameCore::Context::Globals::GetMap();
+        const int mainPlayerStrength = GetOwner()->GetStats().GetMilitaryStrength(
+            static_cast<GameCore::DomainTypes>(-1), true);
+        const int otherPlayerStrength = object->GetStats().GetMilitaryStrength(
+            static_cast<GameCore::DomainTypes>(-1), true);
+        if (otherPlayerStrength > (1.0f + m_DominantMilitaryPercentage) * mainPlayerStrength) {
+            diploAdjustment = static_cast<int>(m_ParanoiaModifier);
+        } else if ((1.0f + m_DominantMilitaryPercentage) * otherPlayerStrength > mainPlayerStrength) {
+            diploAdjustment = static_cast<int>(m_NoThreatModifier);
+        } else {
+            auto it = GetOwner()->GetCities().Begin();
+            if (it != GetOwner()->GetCities().End()) {
+                do {
+                    const GameCore::City::Instance & kCity = *it;
+                    for (auto it2 = object->GetCities().Begin(); it2 != object->GetCities().End(); it2++) {
+                        const GameCore::City::Instance & kCity2 = *it2;
+                        const int iDist = pkMap->GetPlotDistance(kCity.GetLocation(), kCity2.GetLocation());
+                        if (iDist > static_cast<int>(m_NearbyCityRange)) continue;
+                        diploAdjustment = static_cast<int>(m_ParanoiaModifier);
+                        break;
+                    }
+                    it++;
+                    const bool hasNextCity = it != GetOwner()->GetCities().End();
+                    if (diploAdjustment) break;
+                    if (!hasNextCity) break;
+                } while (true);
+            }
+        }
+    }
+    SetModifierValue(diploAdjustment);
+    DiplomacySimpleEffect::Apply(object, modifierId);
     return true;
 }
 
