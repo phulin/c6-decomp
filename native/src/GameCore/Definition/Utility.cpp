@@ -92,15 +92,15 @@ DiplomaticSourceTypes Utility::NameToDiplomaticSourceType(int diploSourceType) {
 // Linux XP2 RVA 0x21f1230
 CostProgressionModels Utility::NameToCostProgressionModel(int modelName) {
     switch (static_cast<unsigned>(modelName)) {
-    case 0x33b005a1u: return CostProgressionModels::COST_PROGRESSION_PREVIOUS_COPIES;
-    case 0x12897359u: return CostProgressionModels::COST_PROGRESSION_GAME_PROGRESS;
     case 0xc3359851u: return CostProgressionModels::COST_PROGRESSION_EXP_COPIES_PLUS_TECH;
-    case 0x20325b0cu: return CostProgressionModels::COST_PROGRESSION_NUM_CITIES_PLUS_TECH;
+    case 0x12897359u: return CostProgressionModels::COST_PROGRESSION_GAME_PROGRESS;
+    case 0xe8a4b88du: return CostProgressionModels::COST_PROGRESSION_CURRENT_COPIES;
+    case 0xb0746159u: return CostProgressionModels::COST_PROGRESSION_PREVIOUS_GROUP_COPIES;
     case 0xe3b02906u: return CostProgressionModels::COST_PROGRESSION_NUM_OVER_AVG_PLUS_TECH;
     case 0xf594ad38u: return CostProgressionModels::COST_PROGRESSION_NUM_UNDER_AVG_PLUS_TECH;
-    case 0xe8a4b88du: return CostProgressionModels::COST_PROGRESSION_CURRENT_COPIES;
+    case 0x33b005a1u: return CostProgressionModels::COST_PROGRESSION_PREVIOUS_COPIES;
     case 0x582cdfd9u: return CostProgressionModels::COST_PROGRESSION_ERA_FLAT;
-    case 0xb0746159u: return CostProgressionModels::COST_PROGRESSION_PREVIOUS_GROUP_COPIES;
+    case 0x20325b0cu: return CostProgressionModels::COST_PROGRESSION_NUM_CITIES_PLUS_TECH;
     default: return CostProgressionModels::NO_COST_PROGRESSION;
     }
 }
