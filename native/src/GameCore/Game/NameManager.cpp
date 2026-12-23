@@ -29,7 +29,7 @@
 #include "Platform/Functions.hpp"
 #include "ASL/StdLib/Sort.inl"
 #include "fastdelegate/MakeDelegate.inl"
-#include "../../../../include/Collection/UnsortedUnique.hpp"
+#include "Collection/UnsortedUnique.inl"
 
 namespace String { static bool IsNullOrEmpty(const char * text); }
 #include "GameCore/PlotCoord.hpp"
