@@ -5,7 +5,17 @@
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/Era.inl"
 #include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/IInstance.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
+
+namespace GameCore {
+extern YieldTypes YIELD_PRODUCTION;
+}
 
 namespace GameCore::AI {
 
@@ -25,6 +35,30 @@ GameEffectAnalysis::AnalysisData* AdjustCityUnitProductionEffect::InitializeData
     data->m_startEra = EraTypes(int(start));
     data->m_endEra = EraTypes(int(end));
     return data;
+}
+
+// Linux XP2 RVA 0x20bf540
+bool AdjustCityUnitProductionEffect::Analyze(
+    GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
+    if (!baseData || !analysis.City) return false;
+
+    const auto* data = static_cast<const CityUnitsData*>(baseData);
+    const GameCore::Player::Instance* player = analysis.Player;
+    if (!player) {
+        player = &GameCore::Player::Manager::GetInstance().GetPlayer(analysis.City->GetOwner());
+    }
+
+    if (player->GetEra() < data->m_startEra && data->m_startEra != EraTypes::NO_ERA) return true;
+    if (player->GetEra() > data->m_endEra && data->m_endEra != EraTypes::NO_ERA) return true;
+
+    const auto normalized = ValueManager::NormalizeYields(
+        analysis.City->GetYield(YIELD_PRODUCTION) * data->m_amount,
+        YIELD_PRODUCTION, analysis.Player);
+    const auto value = ValueManager::DiscountTimedIncomeStream(
+        normalized,
+        FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
+    analysis.ExpectedBonusValue += value.AsInt() >> 1;
+    return true;
 }
 
 } // namespace GameCore::AI
