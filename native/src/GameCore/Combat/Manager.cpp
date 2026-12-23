@@ -1172,42 +1172,37 @@ Unit::Instance* Manager::GetBestInterceptor(const PlotCoord& kLocation, const Un
 PlotCoord Manager::FindRetreatWhenKilledPlot(const Unit::Instance* pkUnit, bool bExclusionTest) {
     const auto* map = Context::Globals::GetMap();
     if (!pkUnit || !map) return PlotCoord();
-    const auto* originPlot = pkUnit->GetPlot();
-    if (!originPlot) return PlotCoord();
+    if (!pkUnit->GetPlot()) return PlotCoord();
     const auto* player = Player::Manager::Get().GetValidPlayer(pkUnit->GetOwner());
-    if (!player) return PlotCoord();
     const auto& retreatDefinitions = Definitions::GetUnitRetreat_XP1Definitions();
     const auto& buildingDefinitions = Definitions::GetBuildingDefinitions();
     const auto& improvementDefinitions = Definitions::GetImprovementDefinitions();
     const auto& unitDefinitions = Definitions::GetUnitDefinitions();
     const auto* unitDefinition = unitDefinitions.At(static_cast<uint>(pkUnit->GetType()));
-    if (!unitDefinition) return PlotCoord();
+    if (!player || !unitDefinition) return PlotCoord();
 
-    const PlotCoord origin = originPlot->GetLocation();
+    const PlotCoord origin = pkUnit->GetPlot()->GetLocation();
     PlotCoord best;
     int nearestDistance = INT_MAX;
-    for (auto rule = retreatDefinitions.begin(); rule != retreatDefinitions.end(); ++rule) {
-        const auto* retreat = *rule;
+    for (const auto* retreat : retreatDefinitions) {
         if (retreat->GetUnitTypeHash() != unitDefinition->GetTypeHash()) continue;
         if (retreat->GetBuildingType()) {
             const auto buildingIndex = buildingDefinitions.FindIndex(retreat->GetBuildingTypeHash());
             if (buildingIndex != static_cast<uint>(-1)) {
                 const auto building = static_cast<BuildingTypes>(buildingIndex);
-                const auto& cities = player->GetCities();
-                for (auto city = cities.begin(); city != cities.end(); ++city) {
-                    const auto& buildings = city->GetBuildings();
-                    if (!buildings.HasBuilding(building)) continue;
-                    const auto* plot = map->GetPlot(buildings.GetBuildingLocation(building));
+                for (const auto& city : player->GetCities()) {
+                    if (!city.GetBuildings().HasBuilding(building)) continue;
+                    const auto* plot = map->GetPlot(city.GetBuildings().GetBuildingLocation(building));
                     if (!plot) continue;
-                    const PlotCoord location = plot->GetLocation();
-                    if (location == origin ||
-                        Unit::Placement::IsValidLocation(pkUnit, location, 8, nullptr, INT_MAX, {}) != 1)
-                        continue;
-                    if (bExclusionTest) return location;
-                    const int distance = map->GetPlotDistance(location, origin);
-                    if (distance < nearestDistance) {
-                        nearestDistance = distance;
-                        best = location;
+                    if (plot->GetLocation() != origin &&
+                        Unit::Placement::IsValidLocation(pkUnit, plot->GetLocation(), 8, nullptr,
+                            INT_MAX, {}) == 1) {
+                        if (bExclusionTest) return plot->GetLocation();
+                        const int distance = map->GetPlotDistance(plot->GetLocation(), origin);
+                        if (distance < nearestDistance) {
+                            nearestDistance = distance;
+                            best = plot->GetLocation();
+                        }
                     }
                 }
             }
@@ -1216,22 +1211,23 @@ PlotCoord Manager::FindRetreatWhenKilledPlot(const Unit::Instance* pkUnit, bool 
             const auto improvementIndex = improvementDefinitions.FindIndex(retreat->GetImprovementTypeHash());
             if (improvementIndex == static_cast<uint>(-1)) continue;
             const auto improvement = static_cast<ImprovementTypes>(improvementIndex);
-            const auto& plots = player->GetImprovements().GetImprovementPlots();
-            for (auto plotIndex = plots.begin(); plotIndex != plots.end(); ++plotIndex) {
-                const auto* plot = map->GetPlot(*plotIndex);
-                if (!plot || plot->GetLocation() == origin || plot->GetImprovementType() != improvement ||
-                    plot->IsImprovementPillaged()) continue;
-                const PlotCoord location = plot->GetLocation();
-                if (Unit::Placement::IsValidLocation(pkUnit, location, 8, nullptr, INT_MAX, {}) != 1) continue;
-                if (bExclusionTest) return location;
-                const int distance = map->GetPlotDistance(location, origin);
-                if (distance < nearestDistance) {
-                    nearestDistance = distance;
-                    best = location;
+            for (const int& plotIndex : player->GetImprovements().GetImprovementPlots()) {
+                const auto* plot = map->GetPlot(plotIndex);
+                if (plot && plot->GetLocation() != origin &&
+                    plot->GetImprovementType() == improvement && !plot->IsImprovementPillaged() &&
+                    Unit::Placement::IsValidLocation(pkUnit, plot->GetLocation(), 8, nullptr,
+                        INT_MAX, {}) == 1) {
+                    if (bExclusionTest) return plot->GetLocation();
+                    const int distance = map->GetPlotDistance(plot->GetLocation(), origin);
+                    if (distance < nearestDistance) {
+                        nearestDistance = distance;
+                        best = plot->GetLocation();
+                    }
                 }
             }
         }
     }
+    if (!best.IsValid()) return PlotCoord();
     return best;
 }
 
@@ -3378,13 +3374,14 @@ bool Manager::GenerateMeleeUnitVsUnitCombatResults(Results* pkCombatResults,
         if (iTotalDamageToDefender >= pkDefender->GetMaxDamage()) {
             const auto* combatReference = combatProposals.GetCombatInfo(handle);
             const bool bUnitCapture = combatReference->CanCaptureCombatUnits();
-            if (bUnitCapture && pkAttacker->GetDomain() == pkDefender->GetDomain() &&
-                pkCombatResults && !bAbridgedResults && !pkAttacker->IsBarbarian()) {
-                const int iCaptureChance = Rules::Combat::Get().GetCaptureChance(pkAttacker,
-                    pkDefender);
-                auto szString = Localization::Lookup("LOC_COMBAT_PREVIEW_CAPTURE_CHANCE");
-                szString << iCaptureChance;
-                pkCombatResults->AddPreviewText(MEMBER_ATTACKER, Member::OPPONENT, szString);
+            if (bUnitCapture && pkAttacker->GetDomain() == pkDefender->GetDomain()) {
+                if (pkCombatResults && !bAbridgedResults && !pkAttacker->IsBarbarian()) {
+                    const int iCaptureChance = Rules::Combat::Get().GetCaptureChance(pkAttacker,
+                        pkDefender);
+                    auto szString = Localization::Lookup("LOC_COMBAT_PREVIEW_CAPTURE_CHANCE");
+                    szString << iCaptureChance;
+                    pkCombatResults->AddPreviewText(MEMBER_ATTACKER, Member::OPPONENT, szString);
+                }
             }
 
             if (iTotalDamageToAttacker >= pkAttacker->GetMaxDamage()) {
@@ -3416,16 +3413,18 @@ bool Manager::GenerateMeleeUnitVsUnitCombatResults(Results* pkCombatResults,
     pkCombatResults->SetStrengthModifier(MEMBER_DEFENDER, xDefenseStrengthModifier.Round());
     pkCombatResults->SetMaxHitPoints(MEMBER_ATTACKER, pkAttacker->GetMaxDamage());
     pkCombatResults->SetMaxHitPoints(MEMBER_DEFENDER, pkDefender->GetMaxDamage());
-    const int iMaxHP = Context::Globals::GetParameters()->COMBAT_MAX_HIT_POINTS();
-    const bool bDefeated = iTotalDamageToDefender >= iMaxHP;
     pkCombatResults->SetExperience(MEMBER_DEFENDER,
         Rules::Combat::Get().CalculateExperienceEarned(false, pkAttacker, pkDefender,
-            CombatTypes::COMBAT_MELEE, CombatVersusTypes::COMBAT_UNIT_VS_UNIT, bDefeated,
+            CombatTypes::COMBAT_MELEE, CombatVersusTypes::COMBAT_UNIT_VS_UNIT,
+            iTotalDamageToDefender >= Context::Globals::GetParameters()->COMBAT_MAX_HIT_POINTS(),
             PlayerTypes::NO_PLAYER));
     pkCombatResults->SetExperience(MEMBER_ATTACKER,
         Rules::Combat::Get().CalculateExperienceEarned(true, pkAttacker, pkDefender,
-            CombatTypes::COMBAT_MELEE, CombatVersusTypes::COMBAT_UNIT_VS_UNIT, bDefeated,
+            CombatTypes::COMBAT_MELEE, CombatVersusTypes::COMBAT_UNIT_VS_UNIT,
+            iTotalDamageToDefender >= Context::Globals::GetParameters()->COMBAT_MAX_HIT_POINTS(),
             PlayerTypes::NO_PLAYER));
+    const int iMaxHP = Context::Globals::GetParameters()->COMBAT_MAX_HIT_POINTS();
+    (void)iMaxHP;
     const auto& location = pkCombatResults->GetLocation();
     const bool bAdvance = GetDefenderCount(location, pkDefender->GetOwner(), false) < 2;
     pkCombatResults->SetAttackerAdvances(bAdvance);
@@ -3442,7 +3441,7 @@ bool Manager::GenerateMeleeUnitVsDistrictCombatResults(Results* pkCombatResults,
     const auto eDefenseType = Rules::Combat::Get().GetDefenseType(pkDefender,
         pkCombatResults->GetLocation(), pkAttacker, CombatTypes::COMBAT_MELEE);
     bool bAmphibiousAttack = false;
-    if (pkPlot && pkAttacker->IsEmbarked())
+    if (pkAttacker->IsEmbarked() && pkPlot)
         bAmphibiousAttack = pkPlot->IsCoastalLand(-1);
     FixedPoint xAttackerStrength(pkAttacker->GetCombat(bAmphibiousAttack));
     FixedPoint xDefenderStrength = pkDefender->GetBaseDefenseStrength();
@@ -3455,26 +3454,38 @@ bool Manager::GenerateMeleeUnitVsDistrictCombatResults(Results* pkCombatResults,
     GameEffects::ProposedCombat combat(pkAttacker, pkDefender, pkPlot,
         CombatTypes::COMBAT_MELEE);
     const auto handle = combatProposals.ProposeCombat(combat);
-    xAttackerStrengthModifier = Rules::Combat::Get().GetAttackStrengthModifier(pkAttacker,
-        pkCombatResults->GetLocation(), pkDefender, eDefenseType, CombatTypes::COMBAT_MELEE,
-        handle, bAbridgedResults ? nullptr : pkCombatResults, true);
-    const auto xAdditionalDefenseStrengthModifier = Rules::Combat::Get().GetDefenseStrengthModifier(
-        pkDefender, eDefenseType, pkAttacker, CombatTypes::COMBAT_MELEE, handle,
-        bAbridgedResults ? nullptr : pkCombatResults, MEMBER_DEFENDER);
-    xDefenseStrengthModifier += xAdditionalDefenseStrengthModifier;
+    if (bAbridgedResults) {
+        xAttackerStrengthModifier = Rules::Combat::Get().GetAttackStrengthModifier(pkAttacker,
+            pkCombatResults->GetLocation(), pkDefender, eDefenseType, CombatTypes::COMBAT_MELEE,
+            handle, nullptr, true);
+        xDefenseStrengthModifier += Rules::Combat::Get().GetDefenseStrengthModifier(
+            pkDefender, eDefenseType, pkAttacker, CombatTypes::COMBAT_MELEE, handle,
+            nullptr, MEMBER_DEFENDER);
+    } else {
+        xAttackerStrengthModifier = Rules::Combat::Get().GetAttackStrengthModifier(pkAttacker,
+            pkCombatResults->GetLocation(), pkDefender, eDefenseType, CombatTypes::COMBAT_MELEE,
+            handle, pkCombatResults, true);
+        xDefenseStrengthModifier += Rules::Combat::Get().GetDefenseStrengthModifier(
+            pkDefender, eDefenseType, pkAttacker, CombatTypes::COMBAT_MELEE, handle,
+            pkCombatResults, MEMBER_DEFENDER);
+    }
     combatProposals.ForgetCombat(handle);
 
-    const FixedPoint xCombinedDefenseStrength = xDefenderStrength + xDefenseStrengthModifier;
-    const FixedPoint xCombinedAttackerStrength = xAttackerStrength + xAttackerStrengthModifier;
-    int iDamageToDistrict = Rules::Combat::Get().CalculateDamage(pkDefender,
-        xCombinedDefenseStrength, pkAttacker, xCombinedAttackerStrength,
-        CombatTypes::COMBAT_MELEE, bUseAverageDamage);
-    int iDamageToAttacker = Rules::Combat::Get().CalculateDamage(pkAttacker,
-        xCombinedAttackerStrength, pkDefender, xCombinedDefenseStrength,
+    int iDamageToDistrict = 0;
+    int iDamageToAttacker = 0;
+    int iDamageToDistrictDefenses = 0;
+    iDamageToDistrict = Rules::Combat::Get().CalculateDamage(pkDefender,
+        xDefenderStrength + xDefenseStrengthModifier, pkAttacker,
+        xAttackerStrength + xAttackerStrengthModifier, CombatTypes::COMBAT_MELEE,
+        bUseAverageDamage);
+    iDamageToAttacker = Rules::Combat::Get().CalculateDamage(pkAttacker,
+        xAttackerStrength + xAttackerStrengthModifier, pkDefender,
+        xDefenderStrength + xDefenseStrengthModifier,
         DefenseTypes::DISTRICT_DEFENSE_GARRISON, CombatTypes::COMBAT_MELEE,
         bUseAverageDamage);
-    int iDamageToDistrictDefenses = Rules::Combat::Get().CalculateDamage(pkAttacker,
-        xCombinedAttackerStrength, pkDefender, xCombinedDefenseStrength,
+    iDamageToDistrictDefenses = Rules::Combat::Get().CalculateDamage(pkAttacker,
+        xAttackerStrength + xAttackerStrengthModifier, pkDefender,
+        xDefenderStrength + xDefenseStrengthModifier,
         DefenseTypes::DISTRICT_DEFENSE_OUTER, CombatTypes::COMBAT_MELEE,
         bUseAverageDamage);
     int iTotalDamageToAttacker = pkAttacker->GetDamage() + iDamageToAttacker;
@@ -3497,6 +3508,8 @@ bool Manager::GenerateMeleeUnitVsDistrictCombatResults(Results* pkCombatResults,
             iTotalDamageToAttacker = pkAttacker->GetDamage() + iDamageToAttacker;
         }
     }
+    const bool bIsCaptured = pkDefender->IsCityCenter() &&
+        iTotalDamageToDistrict >= pkDefender->GetMaxDamage(DefenseTypes::DISTRICT_DEFENSE_GARRISON);
 
     pkCombatResults->SetType(CombatTypes::COMBAT_MELEE);
     pkCombatResults->SetDamageTo(MEMBER_DEFENDER, iDamageToDistrict);
@@ -3516,24 +3529,25 @@ bool Manager::GenerateMeleeUnitVsDistrictCombatResults(Results* pkCombatResults,
         pkDefender->GetMaxDamage(DefenseTypes::DISTRICT_DEFENSE_GARRISON));
     pkCombatResults->SetMaxDefenseHitPoints(MEMBER_DEFENDER,
         pkDefender->GetMaxDamage(DefenseTypes::DISTRICT_DEFENSE_OUTER));
-    auto& attackerPlayer = Context::Globals::GetPlayer(pkAttacker->GetOwner());
-    auto& defenderPlayer = Context::Globals::GetPlayer(pkDefender->GetOwner());
     const int experience = Rules::Combat::Get().CalculateExperienceEarned(true, pkAttacker,
         nullptr, CombatTypes::COMBAT_MELEE, CombatVersusTypes::COMBAT_UNIT_VS_DISTRICT,
-        bUseAverageDamage, pkDefender->GetOwner());
+        bIsCaptured, pkDefender->GetOwner());
     pkCombatResults->SetExperience(MEMBER_DEFENDER, 0);
     pkCombatResults->SetExperience(MEMBER_ATTACKER, experience);
     bool bAdvance = false;
-    if (iTotalDamageToDistrict >= pkDefender->GetMaxDamage(DefenseTypes::DISTRICT_DEFENSE_GARRISON))
-        bAdvance = Rules::Combat::Get().CanCapture(pkAttacker, pkDefender) &&
-            (pkAttacker->GetDomain() != DomainTypes::DOMAIN_LAND || !pkDefender->IsCityCenter() ||
-             attackerPlayer.IsMajor());
-    else
-        bAdvance = false;
+    if (iTotalDamageToDistrict >= pkDefender->GetMaxDamage(DefenseTypes::DISTRICT_DEFENSE_GARRISON)) {
+        bAdvance = Rules::Combat::Get().CanCapture(pkAttacker, pkDefender);
+        if (bAdvance && pkAttacker->GetDomain() == DomainTypes::DOMAIN_SEA &&
+            pkDefender->IsCityCenter()) {
+            bAdvance &= Player::Manager::GetInstance().GetPlayer(pkAttacker->GetOwner()).IsMajor();
+        }
+    }
     pkCombatResults->SetAttackerAdvances(bAdvance);
     pkCombatResults->SetDefenderRetaliates(true);
-    pkCombatResults->SetEra(MEMBER_ATTACKER, attackerPlayer.GetEra());
-    pkCombatResults->SetEra(MEMBER_DEFENDER, defenderPlayer.GetEra());
+    pkCombatResults->SetEra(MEMBER_ATTACKER,
+        Context::Globals::GetPlayer(pkAttacker->GetOwner()).GetEra());
+    pkCombatResults->SetEra(MEMBER_DEFENDER,
+        Context::Globals::GetPlayer(pkDefender->GetOwner()).GetEra());
     return true;
 }
 
