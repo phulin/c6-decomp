@@ -140,8 +140,7 @@ bool HeroNavalGoldRaid::PlotHasValidTarget(const GameCore::Unit::Instance* pkUni
                                             const GameCore::Map::Plot::Instance& kPlot) {
     const auto& kPlayer = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
     const auto& kPlayerVis = kPlayer.GetVisibility();
-    GameCore::PlotCoord kLocation(kPlot.GetLocation());
-    if (!kPlayerVis.IsVisible(kLocation)) return false;
+    if (!kPlayerVis.IsVisible(kPlot.GetLocation())) return false;
 
     const auto* pkMap = GameCore::Context::Globals::GetMap();
     if (!pkMap) return false;
@@ -159,13 +158,13 @@ bool HeroNavalGoldRaid::PlotHasValidTarget(const GameCore::Unit::Instance* pkUni
     }
 
     const auto ePlotImprovement = kPlot.GetImprovementType();
-    if (ePlotImprovement == static_cast<GameCore::ImprovementTypes>(-1)) return false;
-    const auto eBarbarianCampHash =
-        GameCore::Utilities::MakeHash("IMPROVEMENT_BARBARIAN_CAMP");
-    const GameCore::HashID barbarianCampHashID(static_cast<int>(eBarbarianCampHash));
-    const auto eBarbarianImprovementType = GameCore::Types::GetIndexT<GameCore::ImprovementTypes>(
-        barbarianCampHashID);
-    if (ePlotImprovement == eBarbarianImprovementType) return true;
+    if (ePlotImprovement != static_cast<GameCore::ImprovementTypes>(-1)) {
+        const auto eBarbarianCampHash = static_cast<GameCore::ImprovementTypes>(
+            GameCore::Utilities::MakeHash("IMPROVEMENT_BARBARIAN_CAMP"));
+        const auto eBarbarianImprovementType = GameCore::Types::GetIndexT<GameCore::ImprovementTypes>(
+            GameCore::HashID(static_cast<int>(eBarbarianCampHash)));
+        if (ePlotImprovement == eBarbarianImprovementType) return true;
+    }
     return false;
 }
 
