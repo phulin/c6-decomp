@@ -36,6 +36,7 @@
 #include "GameCore/AI/Military.hpp"
 #include "GameCore/AI/Research.hpp"
 #include "GameCore/AI/Targets.hpp"
+#include "GameCore/AI/Trade/CityTradeConnection.hpp"
 #include "GameCore/AI/UnitProduction.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Barbarian/ClansManager.hpp"
