@@ -46,7 +46,9 @@ RequirementState RequirementSetIsMet::Test() {
 
 // Linux XP2 RVA 0x2391470
 bool RequirementSetIsMet::References(const ModifierObjectReference& object) const {
-    return SimpleRequirement::References(object) || (m_RequirementSet && m_RequirementSet->References(object));
+    if (SimpleRequirement::References(object)) return true;
+    if (m_RequirementSet && m_RequirementSet->References(object)) return true;
+    return false;
 }
 
 } // namespace GameEffects::Requirements
