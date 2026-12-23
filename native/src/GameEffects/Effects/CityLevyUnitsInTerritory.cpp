@@ -1,3 +1,4 @@
+#include "Types/Vector.inl"
 #include "FixedPointT.inl"
 #include "Data/TypedVariantMap.hpp"
 #include "GameCore/City/CityHexspace.hpp"
@@ -43,8 +44,8 @@ bool CityLevyUnitsInTerritory::Apply(GameEffects::CityReference object) {
             GameCore::Context::Globals::GetMap()->GetCityPlots().GetWorkingCity(plot->GetLocation());
         if (workingCity == nullptr || workingCity->GetID() != object->GetID()) continue;
 
-        const auto & unitContainer = GameCore::Context::Globals::GetMap()->GetUnits();
-        const auto & plotUnits = unitContainer.GetUnits(plot->GetLocation(), 0u);
+        const auto & plotUnits = GameCore::Context::Globals::GetMap()->GetUnits().GetUnits(
+                plot->GetLocation(), 0u);
         for (const auto & unit : plotUnits) units.push_back(unit);
     }
 

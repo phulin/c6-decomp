@@ -14,24 +14,9 @@
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 
-// Linux XP2 RVA 0x1fe2990
-bool GameCore::Definition::Building::IsIsWonder() const {
-    return m_IsWonder;
-}
-
 // Linux XP2 RVA 0x1fe29a0
 bool GameCore::Definition::Building::IsRequiresPlacement() const {
     return m_RequiresPlacement;
-}
-
-// Linux XP2 RVA 0x1fe2ac0
-int32 GameCore::Definition::Building::GetMaxWorldInstances() const {
-    return m_MaxWorldInstances;
-}
-
-// Linux XP2 RVA 0x1fe2ad0
-int32 GameCore::Definition::Building::GetMaxPlayerInstances() const {
-    return m_MaxPlayerInstances;
 }
 
 // Linux XP2 RVA 0x1fe4c50
@@ -52,11 +37,6 @@ bool GameCore::Definition::Building::IsMustPurchase() const {
 // Linux XP2 RVA 0x1fe5b70
 uint32 GameCore::Definition::Building::GetTypeHash() const {
     return m_BuildingTypeHash;
-}
-
-// Linux XP2 RVA 0x2003800
-int32 GameCore::Definition::Building::GetCost() const {
-    return m_Cost;
 }
 
 // Linux XP2 RVA 0x200dd40

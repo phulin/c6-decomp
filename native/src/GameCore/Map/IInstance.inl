@@ -29,4 +29,9 @@ inline bool IInstance::IsWrapX() const {
     return m_kConstants.m_bWrapX;
 }
 
+// Linux XP2 RVA 0x21436d0
+inline int IInstance::GetGridHeight() const {
+    return m_kConstants.m_iGridHeight;
+}
+
 } // namespace GameCore::Map

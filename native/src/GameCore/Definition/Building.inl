@@ -9,4 +9,24 @@ inline uint32 Building::GetCollectionIndex() const {
     return m_CollectionIndex;
 }
 
+// Linux XP2 RVA 0x1fe2990
+inline bool Building::IsIsWonder() const {
+    return m_IsWonder;
+}
+
+// Linux XP2 RVA 0x1fe2ac0
+inline int32 Building::GetMaxWorldInstances() const {
+    return m_MaxWorldInstances;
+}
+
+// Linux XP2 RVA 0x1fe2ad0
+inline int32 Building::GetMaxPlayerInstances() const {
+    return m_MaxPlayerInstances;
+}
+
+// Linux XP2 RVA 0x2003800
+inline int32 Building::GetCost() const {
+    return m_Cost;
+}
+
 } // namespace GameCore::Definition

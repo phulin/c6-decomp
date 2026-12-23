@@ -150,6 +150,10 @@ T& Vector<T, A>::back() { return m_kBlock.pBlock[m_nCurrSize - 1]; }
 template<class T, class A>
 unsigned Vector<T, A>::size() const { return m_nCurrSize; }
 
+// Linux XP2 RVA 0x2423d00
+template<class T, class A>
+T& Vector<T, A>::at(size_t i) { return m_kBlock.pBlock[i]; }
+
 // Linux XP2 RVA 0x26cb2d0
 template<class T, class A>
 T& Vector<T, A>::operator[](size_t i) { return m_kBlock.pBlock[i]; }
