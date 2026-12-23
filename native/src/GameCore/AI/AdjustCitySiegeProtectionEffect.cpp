@@ -29,14 +29,19 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustCitySiegeProtectionEffect
 bool AdjustCitySiegeProtectionEffect::Analyze(
     GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
     if (!baseData) return false;
-    if (!analysis.City) return true;
-    const auto& knowledge = analysis.Player->GetTargets().GetKnowledgeBase();
-    const auto* known = knowledge.GetKnownCity(analysis.City->GetComponentID());
-    if (!known) return true;
-    const bool threat = analysis.City->GetCityBuildAI().IsUnderThreat();
-    const auto value = ValueManager::CityValue(*known, analysis.Player) *
-                       FixedPoint{threat ? 0.2f : 0.01f};
-    analysis.ExpectedBonusValue += unsigned(value.AsInt());
+    if (analysis.City) {
+        const auto* const cityKnowledge = analysis.Player->GetTargets().GetKnowledgeBase()
+            .GetKnownCity(analysis.City->GetComponentID());
+        if (cityKnowledge) {
+            if (analysis.City->GetCityBuildAI().IsUnderThreat()) {
+                analysis.ExpectedBonusValue += unsigned(
+                    (ValueManager::CityValue(*cityKnowledge, analysis.Player) * FixedPoint{0.2f}).AsInt());
+            } else {
+                analysis.ExpectedBonusValue += unsigned(
+                    (ValueManager::CityValue(*cityKnowledge, analysis.Player) * FixedPoint{0.01f}).AsInt());
+            }
+        }
+    }
     return true;
 }
 

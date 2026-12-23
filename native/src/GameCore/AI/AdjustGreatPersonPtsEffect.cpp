@@ -33,13 +33,14 @@ GameEffectAnalysis::AnalysisData* AdjustGreatPersonPtsEffect::InitializeData(
 bool AdjustGreatPersonPtsEffect::Analyze(
     GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
     if (!baseData) return false;
-    const auto& data = *static_cast<const GreatPersonData*>(baseData);
-    const auto* row = Definitions::GetGreatPersonClassDefinitions().Find(unsigned(data.m_greatPerson));
-    if (!row || !row->GetPseudoYieldReference()) return false;
-    const auto yield = PseudoYieldTypes(int(row->GetPseudoYieldReference()->GetCollectionIndex()));
-    const auto income = ValueManager::NormalizePseudoYields(FixedPoint{data.m_amount}, yield, analysis.Player, static_cast<PlayerTypes>(-1));
-    const auto value = ValueManager::DiscountIncomeStream(income, FixedPoint{analysis.DiscountRate}, analysis.TimeHorizon);
-    analysis.ExpectedBonusValue += unsigned(value.AsInt());
+    const auto* data = static_cast<const GreatPersonData*>(baseData);
+    const auto& greatpersonDefs = Definitions::GetGreatPersonClassDefinitions();
+    const auto pseudoYield = PseudoYieldTypes(greatpersonDefs.Find(unsigned(data->m_greatPerson))
+        ->GetPseudoYieldReference()->GetCollectionIndex());
+    FixedPoint bonusPoints = ValueManager::NormalizePseudoYields(
+        data->m_amount, pseudoYield, analysis.Player, PlayerTypes::NO_PLAYER);
+    analysis.ExpectedBonusValue += unsigned(ValueManager::DiscountIncomeStream(
+        bonusPoints, analysis.DiscountRate, analysis.TimeHorizon).AsInt());
     return true;
 }
 

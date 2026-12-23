@@ -25,14 +25,13 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * GrantCombatAdjacencyEffect::Ini
 // Linux XP2 RVA 0x20d4f20
 bool GrantCombatAdjacencyEffect::Analyze(
     GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
+    if (!baseData) return false;
     const auto* data = static_cast<const GrantAdjacencyData*>(baseData);
-    if (!data) return false;
-    if (!analysis.Player) return true;
-    if (!data->m_enable) return true;
-    const FixedPoint income{analysis.Player->GetStats().GetMilitaryStrength(static_cast<DomainTypes>(-1), false)};
-    const auto value = ValueManager::DiscountTimedIncomeStream(
-        income, FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
-    analysis.ExpectedBonusValue += unsigned(value.AsInt());
+    if (data->m_enable && analysis.Player) {
+        analysis.ExpectedBonusValue += unsigned(ValueManager::DiscountTimedIncomeStream(
+            analysis.Player->GetStats().GetMilitaryStrength(DomainTypes::NO_DOMAIN, false),
+            analysis.DiscountRate, analysis.StartTurn, analysis.TimeHorizon).AsInt());
+    }
     return true;
 }
 
