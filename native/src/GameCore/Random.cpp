@@ -90,9 +90,10 @@ GameCore::Random::IntRange GameCore::Random::Get(IntRange usNum, const char* psz
 
     auto* pkLogFile = Context::Globals::GetLogging()->GetLogFile(0xfcf144abu);
     if (pkLogFile && pkLogFile->IsEnabled() && m_bSynchronous) {
+        auto* pkGame = Context::Globals::GetGame();
         pkLogFile->Message("%d, %u, %u, %u, %s, %s\n",
-                           Context::Globals::GetGame()->GetCurrentGameTurn(), usNum, usValue,
-                           GetSeed(), m_bSynchronous ? "sync" : "async",
+                           pkGame->GetCurrentGameTurn(), usNum, usValue, GetSeed(),
+                           m_bSynchronous ? "sync" : "async",
                            pszLog ? pszLog : "Unknown");
     }
 
