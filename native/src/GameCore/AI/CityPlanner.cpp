@@ -34,11 +34,8 @@
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Resources.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 #include "String/Basic.hpp"
-
-namespace GameCore::AI::SiteEvaluators {
-extern std::array<EvalFunc, 12> evalFunctions;
-}
 
 // Linux XP2 RVA 0x2127bd0
 int GameCore::AI::CityPlanner::GetExpansionScore() const {
@@ -236,6 +233,125 @@ bool CityPlanner::EvaluateSettleLocation(
     scratchpad.IsValid = true;
     evaluation.Score = ScorePlot(scratchpad, nullptr).Value();
     return evaluation.Score > GameCore::FixedPoint{0};
+}
+
+namespace SiteEvaluators {
+std::array<EvalFunc, 12> evalFunctions{{
+    // Linux XP2 RVA 0x21244a0
+    [](const CitySiteEvaluation & eval, const PlotEvaluation & plot, const GameCore::Player::Instance &) {
+        if (eval.ThresholdValue > 0) {
+            if (plot.NearestEnemyCity < eval.ThresholdValue) return -9999;
+            return 0;
+        }
+        return plot.NearestEnemyCity * eval.Value;
+    },
+    // Linux XP2 RVA 0x2124590
+    [](const CitySiteEvaluation & eval, const PlotEvaluation & plot, const GameCore::Player::Instance &) {
+        if (eval.ThresholdValue > 0) {
+            if (plot.MyNearestCity < eval.ThresholdValue) return -9999;
+            return 0;
+        }
+        return plot.MyNearestCity * eval.Value;
+    },
+    // Linux XP2 RVA 0x2124680
+    [](const CitySiteEvaluation & eval, const PlotEvaluation & plot, const GameCore::Player::Instance &) {
+        if (eval.ThresholdValue > 0) {
+            if (plot.NewResourcesInInnerRing < eval.ThresholdValue) return -9999;
+            return 0;
+        }
+        return plot.NewResourcesInInnerRing * eval.Value;
+    },
+    // Linux XP2 RVA 0x2124780
+    [](const CitySiteEvaluation & eval, const PlotEvaluation & plot, const GameCore::Player::Instance &) {
+        unsigned total = 0;
+        for (const auto & yield : Definitions::GetYieldDefinitions()) {
+            const int index = yield->GetCollectionIndex();
+            if (!eval.YieldValues[index]) continue;
+            total += unsigned(eval.YieldValues[index]) * plot.InnerRingYield[index];
+        }
+        return static_cast<int>(total);
+    },
+    // Linux XP2 RVA 0x2124900
+    [](const CitySiteEvaluation & eval, const PlotEvaluation & plot, const GameCore::Player::Instance &) {
+        unsigned total = 0;
+        for (const auto & yield : Definitions::GetYieldDefinitions()) {
+            const int index = yield->GetCollectionIndex();
+            if (!eval.YieldValues[index]) continue;
+            total += unsigned(eval.YieldValues[index]) * plot.FullCityYield[index];
+        }
+        return static_cast<int>(total);
+    },
+    // Linux XP2 RVA 0x2124a80
+    [](const CitySiteEvaluation & eval, const PlotEvaluation & plot, const GameCore::Player::Instance &) {
+        if (eval.ThresholdValue > 0) return plot.IsCoastal ? 0 : -9999;
+        return plot.IsCoastal && !plot.HasFreshWater ? eval.Value : 0;
+    },
+    // Linux XP2 RVA 0x2124b80
+    [](const CitySiteEvaluation & eval, const PlotEvaluation & plot, const GameCore::Player::Instance &) {
+        if (eval.ThresholdValue > 0) return plot.HasFreshWater ? 0 : -9999;
+        return plot.HasFreshWater ? eval.Value : 0;
+    },
+    // Linux XP2 RVA 0x2124c70
+    [](const CitySiteEvaluation & eval, const PlotEvaluation & plot, const GameCore::Player::Instance &) {
+        unsigned total = 0;
+        for (const auto & resource : Definitions::GetResourceDefinitions()) {
+            const int index = resource->GetCollectionIndex();
+            if (!eval.ResourceValues[index]) continue;
+            total += unsigned(eval.ResourceValues[index]) * plot.NumResources[index];
+        }
+        return static_cast<int>(total);
+    },
+    // Linux XP2 RVA 0x2124df0
+    [](const CitySiteEvaluation & eval, const PlotEvaluation & plot, const GameCore::Player::Instance &) {
+        unsigned total = 0;
+        for (const auto & feature : Definitions::GetFeatureDefinitions()) {
+            const int index = feature->GetCollectionIndex();
+            if (!eval.FeatureValues[index]) continue;
+            total += unsigned(eval.FeatureValues[index]) * plot.NumFeatures[index];
+        }
+        return static_cast<int>(total);
+    },
+    // Linux XP2 RVA 0x2124f70
+    [](const CitySiteEvaluation & eval, const PlotEvaluation & plot, const GameCore::Player::Instance &) {
+        const uint bonus = Utilities::MakeHash("RESOURCECLASS_BONUS");
+        const uint luxury = Utilities::MakeHash("RESOURCECLASS_LUXURY");
+        const uint strategic = Utilities::MakeHash("RESOURCECLASS_STRATEGIC");
+        unsigned total = 0;
+        for (const auto & resource : Definitions::GetResourceDefinitions()) {
+            const int index = resource->GetCollectionIndex();
+            if (plot.NumResources[index] <= 0) continue;
+            const uint resourceClass = Utilities::MakeHash(resource->GetResourceClassType());
+            if (resourceClass == bonus) {
+                total += unsigned(eval.ResourceClassValues[0]) * plot.NumResources[index];
+            } else if (resourceClass == luxury) {
+                total += unsigned(eval.ResourceClassValues[1]) * plot.NumResources[index];
+            } else if (resourceClass == strategic) {
+                total += unsigned(eval.ResourceClassValues[2]) * plot.NumResources[index];
+            }
+        }
+        return static_cast<int>(total);
+    },
+    // Linux XP2 RVA 0x2125190
+    [](const CitySiteEvaluation & eval, const PlotEvaluation & plot, const GameCore::Player::Instance & player) {
+        int total = 0;
+        if (eval.ThresholdValue > 0 && plot.Continent != ContinentTypes{-1} &&
+            !player.GetCities().HasCityOnContinent(plot.Continent))
+            total = eval.ThresholdValue;
+        if (plot.Continent != ContinentTypes{-1} &&
+            player.GetCities().GetHomeContinent() != ContinentTypes{-1} &&
+            player.GetCities().GetHomeContinent() != plot.Continent)
+            total += eval.Value;
+        return total;
+    },
+    // Linux XP2 RVA 0x21252e0
+    [](const CitySiteEvaluation & eval, const PlotEvaluation & plot, const GameCore::Player::Instance &) {
+        if (eval.ThresholdValue < 0) {
+            if (plot.CulturalPressure <= eval.ThresholdValue) return -9999;
+            return 0;
+        }
+        return plot.CulturalPressure * eval.Value;
+    }
+}};
 }
 
 // Linux XP2 RVA 0x211f6e0
