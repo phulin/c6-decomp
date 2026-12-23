@@ -6,7 +6,7 @@
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/Leader.hpp"
 #include "GameCore/Definitions/Functions.hpp"
-#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Manager.inl"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/WorldBuilder/Player/Serializer.hpp"

@@ -10,7 +10,7 @@
 #include "GameCore/Definition/Terrain.hpp"
 #include "GameCore/Definition/TerrainClass.hpp"
 #include "GameCore/Types/Functions.hpp"
-#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Manager.inl"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/StartingValues.hpp"
 #include "GameCore/Context/Instance.hpp"

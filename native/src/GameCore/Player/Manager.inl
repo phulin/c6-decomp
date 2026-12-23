@@ -10,4 +10,9 @@ inline const GameCore::Player::List & Manager::GetWasEverAliveMajors() const { r
 // Linux XP2 RVA 0x2004210
 inline const GameCore::Player::IDList & Manager::GetAliveMajorIDs() const { return m_aAliveMajorCivIDs; }
 
+// Linux XP2 RVA 0x2005000
+inline bool Manager::IsValidRange(PlayerTypes ePlayer) const {
+    return static_cast<uint>(ePlayer) < static_cast<uint>(PlayerTypes::MAX_PLAYER_ID);
+}
+
 } // namespace GameCore::Player
