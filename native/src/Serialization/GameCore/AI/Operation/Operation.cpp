@@ -1,3 +1,10 @@
+#include "FAutoVariableAccess.inl"
+#include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"
+#include "GameCore/AI/BehaviorTree/Manager.hpp"
+#include "GameCore/AI/Operation/TeamDefinition.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/InvalidID.hpp"
+#include "Types/Vector.inl"
 #include "GameCore/AI/Operation/Operation.hpp"
 #include "GameCore/AI/Operation/OperationTeam.hpp"
 #include "GameCore/Player/Instance.hpp"
@@ -27,6 +34,45 @@ OStream& operator<<(OStream& stream, const GameCore::AI::Operation::Operation& v
     stream << value.m_warReady;
     stream << value.m_isEmergency;
     stream << value.m_controlId;
+    return stream;
+}
+
+// Linux XP2 RVA 0x215c5d0
+IStream& operator>>(IStream& stream, GameCore::AI::Operation::Operation& value) {
+    unsigned int version;
+    stream >> version;
+    int playerId;
+    stream >> playerId;
+    stream >> value.m_opDefinition;
+    stream >> value.m_teams;
+    stream >> value.m_target;
+    stream >> value.m_rallyPoint;
+    ReadVersioned(stream, value.m_blockedTurns, version, 4, 0);
+    stream >> value.m_treeControlId;
+    stream >> value.m_treeManagerId;
+    stream >> value.m_backupTarget;
+    stream >> value.m_forceTargetSwitch;
+    stream >> value.m_opStrength;
+    stream >> value.m_targetStrength;
+    stream >> value.m_currentCombatStrength;
+    ReadVersioned(stream, value.m_forceReady, version, 5, false);
+    ReadVersioned(stream, value.m_warReady, version, 2, false);
+    ReadVersioned(stream, value.m_isEmergency, version, 6, false);
+    ReadVersioned(stream, value.m_controlId, version, 3, GameCore::INVALID_ID);
+    value.m_player = playerId >= 0
+        ? &GameCore::Context::Globals::GetPlayer(static_cast<GameCore::PlayerTypes>(playerId)) : nullptr;
+    if (value.m_player) {
+        for (unsigned int i = 0; i < value.m_teams.get().size(); ++i) {
+            value.m_teams.edit()[i].Initialize(value.m_player, value.m_opDefinition.get().Teams[i]);
+        }
+    }
+    if (value.m_treeManagerId != GameCore::INVALID_ID && value.m_player) {
+        auto* behaviorTree = value.m_player->GetBehaviorTreeManager().FindById(value.m_treeManagerId.get());
+        if (behaviorTree) {
+            behaviorTree->AssignOperation(&value);
+        }
+    }
+    value.InitArchive();
     return stream;
 }
 
