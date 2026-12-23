@@ -1,4 +1,6 @@
 #include "FixedPointT.inl"
+#include "ASL/StdLib/Sort.inl"
+#include "String/BasicT.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/AI/DiplomaticState.hpp"
 #include "AutoVariableString.hpp"
@@ -12,6 +14,12 @@
 #include "GameCore/Definition/DiplomaticStateTransition.hpp"
 #include "GameCore/Definition/DiplomaticTrigger.hpp"
 #include "GameCore/Definition/DiplomaticTriggeredTransition.hpp"
+#include "GameCore/Configuration/Game/Instance.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Message/Signal.inl"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Signals.hpp"
 
 // Linux XP2 RVA 0x206d8d0
 bool GameCore::AI::DiplomaticState::IsValid() const {
@@ -58,6 +66,85 @@ const GameCore::AI::ActionList & DiplomaticState::GetResponseActions() const {
     return m_responseActions;
 }
 
+// Linux XP2 RVA 0x2094e90
+void DiplomaticState::ChangeState(int stateIndex, bool fromLoad) {
+    const auto* stateDef = Definitions::GetDiplomaticStateDefinitions().At(stateIndex);
+    if (!stateDef) return;
+
+    const int oldStateIndex = m_stateIndex;
+    m_stateName = stateDef->GetStateType();
+    m_stateIndex = stateIndex;
+    m_diplomaticBonus = stateDef->GetDiplomaticYieldBonus() * 0.01f;
+    m_hasChangedState = true;
+    m_allowedActions.clear();
+    m_responseActions.clear();
+    m_transitions.clear();
+    m_transitions.reserve(stateDef->GetTransitionsOut().GetCount());
+    m_triggers.clear();
+    m_triggers.reserve(Definitions::GetDiplomaticTriggerDefinitions().GetCount());
+
+    for (const auto* const& action : stateDef->GetValidActions()) {
+        if (!action || !action->GetDiplomaticActionReference()) continue;
+        if (action->IsAiAllowed() && !action->GetTransitionStateReference()) {
+            m_allowedActions.push_back(
+                DiplomaticActions(action->GetDiplomaticActionReference()->GetCollectionIndex()));
+        } else {
+            m_responseActions.push_back(
+                DiplomaticActions(action->GetDiplomaticActionReference()->GetCollectionIndex()));
+        }
+    }
+    ASL::StdLib::Sort::sort(m_allowedActions.begin(), m_allowedActions.end());
+    ASL::StdLib::Sort::sort(m_responseActions.begin(), m_responseActions.end());
+
+    for (const auto* const& transition : stateDef->GetTransitionsOut()) {
+        m_transitions.push_back();
+        m_transitions.back().Initialize(transition->GetCollectionIndex(), m_allowedActions);
+    }
+
+    const GameCore::CivilizationLevelTypes civLevel = Context::Globals::GetConfiguration()
+        ->GetPlayerConfiguration(static_cast<unsigned>(m_owner)).GetCivilizationLevelTypeID();
+    const GameCore::CivilizationLevelTypes opponentCivLevel = Context::Globals::GetConfiguration()
+        ->GetPlayerConfiguration(static_cast<unsigned>(m_opponent)).GetCivilizationLevelTypeID();
+    for (const auto* const& trigger : Definitions::GetDiplomaticTriggeredTransitionDefinitions()) {
+        if (trigger->GetCivLevelReference()->GetCivilizationLevelTypeHash() != static_cast<uint32_t>(civLevel) ||
+            trigger->GetOpponentCivLevelReference()->GetCivilizationLevelTypeHash() != static_cast<uint32_t>(opponentCivLevel))
+            continue;
+        if (trigger->GetTriggerReference()->GetRequiredStateCollection().GetCount() != 0 &&
+            !trigger->GetTriggerReference()->GetRequiredStateCollection().Contains(stateDef))
+            continue;
+        m_triggers.push_back();
+        m_triggers.back().Initialize(trigger);
+    }
+
+    if (m_isActive && !fromLoad) {
+        auto& player = Player::Manager::GetInstance().GetPlayer(m_owner);
+        player.GetSignals().ChangedDiplomaticState.Dispatch(m_opponent, oldStateIndex, m_stateIndex);
+    }
+}
+
+// Linux XP2 RVA 0x2096040
+void DiplomaticState::Initialize(GameCore::PlayerTypes owner, GameCore::PlayerTypes opponent,
+                                 bool allowSecondStateChange) {
+    const bool changeToDefaultState = m_hasChangedState;
+    m_isActive = m_isUpdating = false;
+    m_hasChangedState = false;
+    m_diplomaticBonus = 0;
+    m_opponent = opponent;
+    m_owner = owner;
+    if (changeToDefaultState && !allowSecondStateChange) return;
+
+    const GameCore::CivilizationLevelTypes civLevel = Context::Globals::GetPlayer(owner).GetLevel();
+    const auto* civLevelDef = Definitions::GetCivilizationLevelDefinitions().Find(static_cast<unsigned>(civLevel));
+    if (!civLevelDef) return;
+    const auto opponentCivLevel = Context::Globals::GetConfiguration()
+        ->GetPlayerConfiguration(static_cast<unsigned>(opponent)).GetCivilizationLevelTypeID();
+    for (const auto* const& diplomaticStart : civLevelDef->GetDiplomaticStartCollection()) {
+        if (diplomaticStart->GetOpponentCivLevelReference()->GetTypeHash() != static_cast<uint32_t>(opponentCivLevel)) continue;
+        ChangeState(diplomaticStart->GetDiplomaticStateReference()->GetCollectionIndex(), false);
+        return;
+    }
+}
+
 // Linux XP2 RVA 0x2095d70
 DiplomaticState::~DiplomaticState() {
     m_transitions.clear();
@@ -65,20 +152,22 @@ DiplomaticState::~DiplomaticState() {
 }
 
 // Linux XP2 RVA 0x2095de0
-DiplomaticState::DiplomaticState(GameCore::AI::DiplomaticState && rhs) {
+DiplomaticState::DiplomaticState(GameCore::AI::DiplomaticState && rhs)
+    : m_opponent(PlayerTypes{-1}), m_stateName(), m_stateIndex(-1), m_diplomaticBonus(0),
+      m_isActive(false), m_isUpdating(false), m_hasChangedState(false), m_allowedActions(),
+      m_responseActions(), m_desiredActions(), m_transitions(), m_triggers(), m_owner(PlayerTypes{-1}) {
     *this = std::move(rhs);
 }
 
 // Linux XP2 RVA 0x2096140
 void DiplomaticState::Uninitialize(GameCore::AI::Diplomatic * ownerDiplomacy) {
     m_opponent = PlayerTypes{-1};
-    if (ownerDiplomacy && ownerDiplomacy->GetPlayer() && Context::Globals::GetContext())
-        (void)Context::Globals::GetPlayer(ownerDiplomacy->GetPlayerId());
+    (void)Context::Globals::GetPlayer(ownerDiplomacy->GetPlayerId());
     m_owner = PlayerTypes{-1};
     // XP2 leaves m_isActive intact.
     m_isUpdating = m_hasChangedState = false;
     m_diplomaticBonus = 0;
-    m_stateName = "";
+    m_stateName.Empty();
     m_stateIndex = -1;
     m_allowedActions.clear();
     m_responseActions.clear();
@@ -97,32 +186,50 @@ void DiplomaticState::UpdateState(GameCore::AI::Diplomatic * ownerDiplomacy) {
     m_hasChangedState = false;
     m_desiredActions.clear();
     for (auto action : m_allowedActions)
-        if (FixedPoint{} < ownerDiplomacy->DealValue(action, m_opponent)) m_desiredActions.push_back(action);
+        if (ownerDiplomacy->DealValue(action, m_opponent) > FixedPoint{0})
+            m_desiredActions.push_back(action);
+
+    const int gameTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+    (void)gameTurn;
 
     for (auto& transition : m_transitions) {
         if (!transition.MustTransition()) continue;
         const bool change = transition.RunTransitionScript();
-        if (!change && !m_hasChangedState) continue;
-        if (!m_hasChangedState) ChangeState(transition.GetStateIndex(), false);
-        m_isUpdating = false;
-        return;
+        if (change) {
+            if (!m_hasChangedState) ChangeState(transition.GetStateIndex(), false);
+            m_isUpdating = false;
+            return;
+        }
+        if (m_hasChangedState) {
+            m_isUpdating = false;
+            return;
+        }
     }
 
-    DiplomaticTransition* best = nullptr;
+    FixedPoint bestTransitionScore{0};
+    DiplomaticTransition* bestTransition = nullptr;
     for (auto& transition : m_transitions) {
         if (!transition.WantsTransition()) continue;
-        const auto compatible = [&](DiplomaticActions action) {
-            const auto& valid = Definitions::GetDiplomaticActionDefinitions().At(unsigned(action))->GetValidStates();
-            // XP2 compares to the transition row index here, not its destination.
-            return std::any_of(valid.begin(), valid.end(), [&](const auto* row) {
-                return row && int(row->GetCollectionIndex()) == transition.GetTransitionIndex();
-            });
-        };
-        if (!std::all_of(m_desiredActions.begin(), m_desiredActions.end(), compatible)) continue;
-        if (!best || best->TransitionScore() < transition.TransitionScore()) best = &transition;
+        bool willLoseDesiredAction = false;
+        for (const auto& desiredAction : m_desiredActions) {
+            const auto* actionDef = Definitions::GetDiplomaticActionDefinitions().At(unsigned(desiredAction));
+            willLoseDesiredAction = true;
+            for (const auto* actionState : actionDef->GetValidStates()) {
+                if (actionState && int(actionState->GetCollectionIndex()) == transition.GetTransitionIndex()) {
+                    willLoseDesiredAction = false;
+                    break;
+                }
+            }
+            if (willLoseDesiredAction) break;
+        }
+        if (willLoseDesiredAction) continue;
+        if (!bestTransition || transition.TransitionScore() > bestTransitionScore) {
+            bestTransitionScore = transition.TransitionScore();
+            bestTransition = &transition;
+        }
     }
-    if (best && best->RunTransitionScript() && !m_hasChangedState)
-        ChangeState(best->GetStateIndex(), false);
+    if (bestTransition && bestTransition->RunTransitionScript() && !m_hasChangedState)
+        ChangeState(bestTransition->GetStateIndex(), false);
     m_isUpdating = false;
 }
 
@@ -150,7 +257,10 @@ void DiplomaticState::Trigger(GameCore::AI::DiplomaticTriggers trigger) {
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x2095c90
-DiplomaticState::DiplomaticState() = default;
+DiplomaticState::DiplomaticState()
+    : m_opponent(PlayerTypes{-1}), m_stateName(), m_stateIndex(-1), m_diplomaticBonus(0),
+      m_isActive(false), m_isUpdating(false), m_hasChangedState(false), m_allowedActions(),
+      m_responseActions(), m_desiredActions(), m_transitions(), m_triggers(), m_owner(PlayerTypes{-1}) {}
 
 // Linux XP2 RVA 0x2095ef0
 GameCore::AI::DiplomaticState & DiplomaticState::operator=(GameCore::AI::DiplomaticState && rhs) {
