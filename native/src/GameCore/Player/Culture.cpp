@@ -472,19 +472,20 @@ void Culture::DoEndTurn() {
 void Culture::DoCulture() {
     if (GetPlayer().IsMajor()) SetLastTurnStaycationers(GetStaycationers());
     m_eCivicCompletedThisTurn = GameCore::CivicTypes(-1);
-    m_bCivicCompletedThisTurn = false;
+    m_bGovernmentChangeConsidered = false;
 
     if (IsInAnarchy()
         && GameCore::Context::Globals::GetGame()->GetCurrentGameTurn() >= m_iAnarchyEndTurn.get()) {
         EndAnarchy();
         GameCore::Reporting::Event::Send(
             GameCore::Reporting::Event::Type(0x77838837u),
-            static_cast<int>(GetPlayer().GetID()));
+            static_cast<int>(m_pPlayer->GetID()));
         m_bCivicCompletedThisTurn = true;
         SetCurrentGovernment(m_ePostAnarchyGovernment.get());
     }
 
-    const GameCore::FixedPoint cultureThisTurn = GetCultureYield() + m_xCulturalOverflow.get();
+    GameCore::FixedPoint cultureThisTurn = GetCultureYield();
+    cultureThisTurn = cultureThisTurn + m_xCulturalOverflow.get();
     m_xCulturalOverflow = GameCore::FixedPoint(0);
     const auto progressingCivic = GetProgressingCivic();
     if (progressingCivic == GameCore::CivicTypes(-1)) {
@@ -503,14 +504,14 @@ void Culture::DoCulture() {
     }
 
     if (!m_bCivicCompletedThisTurn.get()) {
-        const auto& eras = GetPlayer().GetEras();
-        const auto currentTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
-        if (eras.HasDarkAge()
-            && GameCore::Game::Eras::Get().GetCurrentEraStartTurn() == currentTurn) {
+        if (m_pPlayer->GetEras().HasDarkAge()
+            && GameCore::Game::Eras::Get().GetCurrentEraStartTurn()
+                == GameCore::Context::Globals::GetGame()->GetCurrentGameTurn()) {
             m_bCivicCompletedThisTurn = true;
         }
-        if (!m_bCivicCompletedThisTurn.get() && eras.HasGoldenAge()
-            && GameCore::Game::Eras::Get().GetCurrentEraStartTurn() == currentTurn) {
+        if (!m_bCivicCompletedThisTurn.get() && m_pPlayer->GetEras().HasGoldenAge()
+            && GameCore::Game::Eras::Get().GetCurrentEraStartTurn()
+                == GameCore::Context::Globals::GetGame()->GetCurrentGameTurn()) {
             m_bCivicCompletedThisTurn = true;
         }
     }
@@ -558,8 +559,8 @@ bool GameCore::Player::Culture::SetCurrentGovernment(GameCore::GovernmentTypes e
     const auto* government = governments.At(static_cast<unsigned int>(eGovernment));
     if (!government) return false;
 
-    const auto previousGovernment = GetCurrentGovernment();
-    if (previousGovernment != GameCore::GovernmentTypes(-1)) {
+    const auto previousGovernment = m_eCurrentGovernment.get();
+    if (m_eCurrentGovernment != GameCore::GovernmentTypes(-1)) {
         GameCore::Context::Globals::GetGame()->GetSignals().OnGovernmentRetracted.Dispatch(
             m_pPlayer.edit(), previousGovernment);
     }
@@ -576,7 +577,7 @@ bool GameCore::Player::Culture::SetCurrentGovernment(GameCore::GovernmentTypes e
     }
 
     int iAnarchyTurns = 0;
-    if (previousGovernment != eGovernment) {
+    if (m_eCurrentGovernment != eGovernment) {
         if (previousGovernment != GameCore::GovernmentTypes(-1)) {
             iAnarchyTurns = GetAnarchyTurns(eGovernment);
         }
@@ -588,7 +589,7 @@ bool GameCore::Player::Culture::SetCurrentGovernment(GameCore::GovernmentTypes e
                 m_pPlayer.get(), eGovernment, previousGovernment, iAnarchyTurns);
             GameCore::Reporting::Event::Send(
                 GameCore::Reporting::Event::Type(0x862d3681u),
-                static_cast<int>(GetPlayer().GetID()));
+                static_cast<int>(m_pPlayer->GetID()));
         } else {
             m_eCurrentGovernment = eGovernment;
             m_aiGovernmentUsageCount.edit()[static_cast<unsigned int>(eGovernment)] = 1;
@@ -603,10 +604,10 @@ bool GameCore::Player::Culture::SetCurrentGovernment(GameCore::GovernmentTypes e
     if (iAnarchyTurns == 0) {
         BuildSlots(eGovernment);
         GameCore::Context::Globals::GetGame()->GetSignals().OnGovernmentEnacted.Dispatch(
-            m_pPlayer.edit(), GetCurrentGovernment());
+            m_pPlayer.edit(), m_eCurrentGovernment.get());
         GameCore::Reporting::Event::Send(
             GameCore::Reporting::Event::Type(0x90fb33e4u),
-            static_cast<int>(GetPlayer().GetID()), static_cast<int>(GetCurrentGovernment()));
+            static_cast<int>(GetPlayer().GetID()), static_cast<int>(m_eCurrentGovernment.get()));
     }
     CheckGovernmentNotifications();
     return true;
@@ -707,11 +708,9 @@ GameAttribute Culture::CalculateCultureYield(bool bIncludeSteps) const {
         GetPlayer().GetGreatPeoplePoints().GetYieldModifierFromEarnedGreatPeople(GameCore::YIELD_CULTURE),
         "LOC_PLAYER_YIELD_CULTURE_MODIFIER_FROM_EARNED_GREAT_PEOPLE");
     if (cultureYield.Value() != GameCore::FixedPoint(0)) {
-        const GameCore::FixedPoint allianceCulture =
-            GetPlayer().GetDiplomacy().GetCultureFromAlliances();
-        const GameCore::FixedPoint allianceModifier = GameCore::FixedPoint(100) * allianceCulture
-            / cultureYield.Value();
-        cultureYield.Modifier().AddStep(allianceModifier,
+        cultureYield.Modifier().AddStep(
+            GameCore::FixedPoint(100) * GetPlayer().GetDiplomacy().GetCultureFromAlliances()
+                / cultureYield.Value(),
             "LOC_PLAYER_YIELD_CULTURE_FROM_ALLIANCES");
     }
     return cultureYield;
@@ -1449,8 +1448,9 @@ bool Culture::HasCivicsFor(DistrictTypes type) const {
 
 // Linux XP2 RVA 0x2a73140
 void Culture::ObsoletePolicies() {
-    const bool hasDarkAge = GetPlayer().GetEras().HasDarkAge();
-    const bool hasGoldenAge = GetPlayer().GetEras().HasGoldenAge();
+    auto* pGame = GameCore::Context::Globals::GetGame();
+    const bool hasDarkAge = m_pPlayer->GetEras().HasDarkAge();
+    const bool hasGoldenAge = m_pPlayer->GetEras().HasGoldenAge();
     const auto& policyDefinitions = GameCore::Definitions::GetPolicyDefinitions();
     const auto& policyXP1Definitions = GameCore::Definitions::GetPolicy_XP1Definitions();
     const auto& eraDefinitions = GameCore::Definitions::GetEraDefinitions();
@@ -1462,7 +1462,7 @@ void Culture::ObsoletePolicies() {
             SetPolicyActive(ePolicy, false);
             m_aActivePolicies.edit()[static_cast<size_t>(slotIndex)].m_ePolicyType =
                 GameCore::PolicyTypes(-1);
-            GameCore::Context::Globals::GetGame()->GetSignals().OnPolicyRetracted.Dispatch(
+            pGame->GetSignals().OnPolicyObsoleted.Dispatch(
                 m_pPlayer.edit(), ePolicy);
             GameCore::Reporting::Event::Send(
                 GameCore::Reporting::Event::Type(0xd127ff37u),
@@ -1471,36 +1471,27 @@ void Culture::ObsoletePolicies() {
         const auto* policy = policyDefinitions.At(static_cast<unsigned int>(ePolicy));
         const auto* policyXP1 = policyXP1Definitions.Find(policy->GetPolicyTypeHash());
         if (!policyXP1) continue;
-        if (policyXP1->IsRequiresDarkAge() && !hasDarkAge
-            && !static_cast<bool>(GetPlayer().GetDynamicProperties().GetVariant(0x45c5bd3eu))) {
+        if ((policyXP1->IsRequiresDarkAge() && !hasDarkAge
+                && !static_cast<bool>(m_pPlayer->GetDynamicProperties().GetVariant(0x45c5bd3eu)))
+            || (policyXP1->IsRequiresGoldenAge() && !hasGoldenAge)) {
             SetPolicyActive(ePolicy, false);
             m_aActivePolicies.edit()[static_cast<size_t>(slotIndex)].m_ePolicyType =
                 GameCore::PolicyTypes(-1);
-            GameCore::Context::Globals::GetGame()->GetSignals().OnPolicyRetracted.Dispatch(
+            pGame->GetSignals().OnPolicyObsoleted.Dispatch(
                 m_pPlayer.edit(), ePolicy);
             GameCore::Reporting::Event::Send(
                 GameCore::Reporting::Event::Type(0xd127ff37u),
                 static_cast<int>(GetPlayer().GetID()), static_cast<int>(ePolicy));
         }
-        if (policyXP1->IsRequiresGoldenAge() && !hasGoldenAge) {
-            SetPolicyActive(ePolicy, false);
-            m_aActivePolicies.edit()[static_cast<size_t>(slotIndex)].m_ePolicyType =
-                GameCore::PolicyTypes(-1);
-            GameCore::Context::Globals::GetGame()->GetSignals().OnPolicyRetracted.Dispatch(
-                m_pPlayer.edit(), ePolicy);
-            GameCore::Reporting::Event::Send(
-                GameCore::Reporting::Event::Type(0xd127ff37u),
-                static_cast<int>(GetPlayer().GetID()), static_cast<int>(ePolicy));
-        }
-        const auto* maximumEra = policyXP1->GetMaximumGameEraReference();
-        if (maximumEra) {
+        if (policyXP1->GetMaximumGameEraReference()) {
             const auto* currentEra = eraDefinitions.Find(
                 static_cast<unsigned int>(GameCore::Game::Eras::Get().GetCurrentEra()));
-            if (currentEra && maximumEra->GetChronologyIndex() < currentEra->GetChronologyIndex()) {
+            if (currentEra && policyXP1->GetMaximumGameEraReference()->GetChronologyIndex()
+                    < currentEra->GetChronologyIndex()) {
                 SetPolicyActive(ePolicy, false);
                 m_aActivePolicies.edit()[static_cast<size_t>(slotIndex)].m_ePolicyType =
                     GameCore::PolicyTypes(-1);
-                GameCore::Context::Globals::GetGame()->GetSignals().OnPolicyRetracted.Dispatch(
+                pGame->GetSignals().OnPolicyObsoleted.Dispatch(
                     m_pPlayer.edit(), ePolicy);
                 GameCore::Reporting::Event::Send(
                     GameCore::Reporting::Event::Type(0xd127ff37u),
@@ -1516,51 +1507,60 @@ void Culture::SetProgressingCivic(GameCore::CivicTypes eCivic, InsertMode eWhere
     const auto* civic = GameCore::Definitions::GetCivicDefinitions().At(
         static_cast<unsigned int>(eCivicIndex));
     if (!civic || !GameCore::Game::Culture::Get().HasCivic(eCivicIndex)) return;
-    const bool canRepeat = !HasCivic(eCivicIndex) || civic->IsRepeatable();
-    auto& queue = m_kCivicQueue.edit();
-    const GameCore::CivicTypes eOldFront = queue.IsEmpty()
-        ? GameCore::CivicTypes(-1) : *queue.Front();
+
+    const bool bCanSetProgressing = !HasCivic(eCivicIndex) || civic->IsRepeatable();
+    bool bFrontChanged = false;
+    bool bQueueChanged = false;
     if (eWhere == APPEND) {
-        if (!canRepeat || queue.Contains(eCivic)) return;
-        queue.PushBack(eCivic);
+        if (!bCanSetProgressing || m_kCivicQueue.get().Contains(eCivic)) return;
+        m_kCivicQueue.edit().PushBack(eCivic);
+        bQueueChanged = true;
+        bFrontChanged = m_kCivicQueue.get().GetSize() == 1;
     } else if (eWhere == PREPEND) {
+        const auto& queue = m_kCivicQueue.get();
         const int iSize = queue.GetSize();
         if (iSize == 0) {
-            queue.PushFront(eCivic);
-        } else if (eOldFront == eCivic) {
+            m_kCivicQueue.edit().PushFront(eCivic);
+        } else if (*queue.GetAt(0) == eCivic) {
             if (iSize == 1) return;
-            queue.Clear();
-            queue.PushBack(eCivic);
+            m_kCivicQueue.edit().Clear();
+            m_kCivicQueue.edit().PushBack(eCivic);
         } else {
-            if (!canRepeat) return;
-            queue.RemoveByValue(eCivic);
-            queue.PushFront(eCivic);
+            if (!bCanSetProgressing) return;
+            m_kCivicQueue.edit().RemoveByValue(eCivic);
+            m_kCivicQueue.edit().PushFront(eCivic);
         }
+        bFrontChanged = true;
+        bQueueChanged = true;
     } else if (eWhere == EXCLUSIVE) {
+        const auto& queue = m_kCivicQueue.get();
         if (queue.IsEmpty()) {
-            if (!canRepeat) return;
-            queue.PushBack(eCivic);
-        } else if (eOldFront == eCivic) {
+            if (!bCanSetProgressing) return;
+            m_kCivicQueue.edit().PushBack(eCivic);
+        } else if (*queue.GetAt(0) == eCivic) {
             if (queue.GetSize() == 1) return;
-            queue.Clear();
-            queue.PushBack(eCivic);
+            m_kCivicQueue.edit().Clear();
+            m_kCivicQueue.edit().PushBack(eCivic);
         } else {
-            if (!canRepeat) return;
-            queue.Clear();
-            queue.PushBack(eCivic);
+            if (!bCanSetProgressing) return;
+            m_kCivicQueue.edit().Clear();
+            m_kCivicQueue.edit().PushBack(eCivic);
         }
+        bFrontChanged = true;
+        bQueueChanged = true;
     } else {
         return;
     }
-    const GameCore::CivicTypes eNewFront = queue.IsEmpty()
-        ? GameCore::CivicTypes(-1) : *queue.Front();
-    if (eNewFront != eOldFront) {
+
+    if (bFrontChanged) {
         GameCore::Reporting::Event::Send(
             GameCore::Reporting::Event::Type(0xc5613042u),
-            static_cast<int>(GetPlayer().GetID()), static_cast<int>(eNewFront));
+            static_cast<int>(GetPlayer().GetID()), static_cast<int>(eCivic));
     }
-    GameCore::Reporting::Event::Send(
-        GameCore::Reporting::Event::Type(0xac2769a3u), static_cast<int>(GetPlayer().GetID()));
+    if (bQueueChanged) {
+        GameCore::Reporting::Event::Send(
+            GameCore::Reporting::Event::Type(0xac2769a3u), static_cast<int>(GetPlayer().GetID()));
+    }
 }
 
 // Linux XP2 RVA 0x2a74130

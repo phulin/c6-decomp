@@ -51,6 +51,7 @@
 #include "GameCore/Reporting/Event/Type.inl"
 #include "GameCore/Reporting/Notification/Functions.hpp"
 #include "GameCore/Reporting/Notification/Type.inl"
+#include "Localization/Functions.hpp"
 #include "GameCore/Rules/Economic/Functions.hpp"
 #include "GameCore/Rules/Economic/Instance.hpp"
 #include "GameCore/Rules/Placement/Functions.hpp"
@@ -256,8 +257,8 @@ void CulturalIdentity::Initialize(GameCore::City::Instance * pCity) {
 
 // Linux XP2 RVA 0x28734e0
 void CulturalIdentity::BeginMartialLaw(GameCore::PlayerTypes eResistingPlayer) {
-    const GameCore::PlayerTypes eCityOwner = GetCity().GetOwner();
-    if (eResistingPlayer != PlayerTypes::NO_PLAYER && eResistingPlayer != eCityOwner &&
+    if (eResistingPlayer != PlayerTypes::NO_PLAYER &&
+        eResistingPlayer != GetCity().GetOwner() &&
         Context::Globals::GetPlayerManager().IsMajor(eResistingPlayer))
         m_eMartialLawTarget = eResistingPlayer;
 }
@@ -652,22 +653,24 @@ GameCore::FixedPoint CulturalIdentity::CalculateIdentityPerTurn(GameCore::Player
 
 // Linux XP2 RVA 0x28747e0
 void CulturalIdentity::ChangeLoyalty(GameCore::FixedPoint xLoyaltyChange) {
-    if (xLoyaltyChange == FixedPoint(0)) return;
-    m_xLoyalty = m_xLoyalty.get() + xLoyaltyChange;
-    m_xLastLoyaltyChange = xLoyaltyChange;
-    const FixedPoint xLoyaltyMax(Context::Globals::GetParameters()->LOYALTY_MAXIMUM());
-    if (m_xLoyalty.get() >= xLoyaltyMax) m_xLoyalty = xLoyaltyMax;
-    if (m_xLoyalty.get() <= FixedPoint(0)) {
-        m_xLoyalty = FixedPoint(0);
-        m_eTransferTo = GetPotentialTransferPlayer();
-    } else {
-        m_eTransferTo = PlayerTypes::NO_PLAYER;
+    if (xLoyaltyChange != FixedPoint(0)) {
+        m_xLoyalty = m_xLoyalty.get() + xLoyaltyChange;
+        m_xLastLoyaltyChange = xLoyaltyChange;
+        if (m_xLoyalty.get() >=
+            FixedPoint(Context::Globals::GetParameters()->LOYALTY_MAXIMUM()))
+            m_xLoyalty = FixedPoint(Context::Globals::GetParameters()->LOYALTY_MAXIMUM());
+        if (m_xLoyalty.get() <= FixedPoint(0)) {
+            m_xLoyalty = FixedPoint(0);
+            m_eTransferTo = GetPotentialTransferPlayer();
+        } else {
+            m_eTransferTo = PlayerTypes::NO_PLAYER;
+        }
+        if (GameCore::Game::Instance* pkGame = Context::Globals::EditGame())
+            pkGame->GetSignals().OnCityLoyaltyScoreChanged.Dispatch(m_pCity);
+        GameCore::Reporting::Event::Send(
+            GameCore::Reporting::Event::Type(0x89de2474), m_pCity->GetComponentID());
+        RecalculateConversionTrends();
     }
-    if (GameCore::Game::Instance* pkGame = Context::Globals::EditGame())
-        pkGame->GetSignals().OnCityLoyaltyScoreChanged.Dispatch(m_pCity);
-    GameCore::Reporting::Event::Send(
-        GameCore::Reporting::Event::Type(0x89de2474), GetCity().GetComponentID());
-    RecalculateConversionTrends();
 }
 
 // Linux XP2 RVA 0x2877690
@@ -706,7 +709,7 @@ void CulturalIdentity::ChangeAccumulatedIdentity(GameCore::PlayerTypes ePlayer, 
     if (it && it != m_aIdentitiesPresent.get().end()) {
         if (!it->bRejectedCity) {
             it->xIdentityTotal += xIdentityChange;
-            if (it->xIdentityTotal < FixedPoint(0)) it->xIdentityTotal = FixedPoint(0);
+            if (it->xIdentityTotal < FixedPoint(0)) it->xIdentityTotal = 0;
         }
     } else if (xIdentityChange > FixedPoint(0)) {
         PlayerIdentityPresence kNewPlayerIdentity;
@@ -833,29 +836,36 @@ void CulturalIdentity::DoTurnActivate() {
         for (const GameCore::City::WonderIdentityPressure& kPressure : kWonderIdentityPressures)
             ChangeAccumulatedIdentity(kPressure.eWonderOwner, kPressure.xIdentityPressureFromWonder);
     }
+    FixedPoint xLoyaltyChange(0);
     const FixedPoint xPreviousLoyalty = GetLoyalty();
     const GameCore::IdentityConversionOutcome ePreviousOutcome = m_eConversionOutcome;
     if (IsAlwaysFullyLoyal()) {
-        const FixedPoint xLoyaltyChange =
+        xLoyaltyChange =
             FixedPoint(Context::Globals::GetParameters()->LOYALTY_MAXIMUM()) - GetLoyalty();
         ChangeLoyalty(xLoyaltyChange);
+        m_eConversionOutcome = GameCore::IdentityConversionOutcome::STABLE;
+        m_iTurnsToConversion = -1;
     } else {
-        ChangeLoyalty(CalculateLoyaltyPerTurn());
+        xLoyaltyChange = CalculateLoyaltyPerTurn();
+        ChangeLoyalty(xLoyaltyChange);
         const GameCore::LoyaltyLevels eCurrentLoyaltyLevel = GetLoyaltyLevel();
         if (eCurrentLoyaltyLevel != m_eLoyaltyLevel.get()) m_eLoyaltyLevel = eCurrentLoyaltyLevel;
     }
     RecalculateConversionTrends();
-    if (ePreviousOutcome != m_eConversionOutcome &&
-        m_eConversionOutcome == GameCore::IdentityConversionOutcome::LOSING_LOYALTY) {
-        GameCore::Reporting::Notification::Send(
-            eCityOwner, GameCore::Reporting::Notification::Type(0x8d5c2ec4), GetCity().GetComponentID());
-    } else {
+    if (!(ePreviousOutcome != m_eConversionOutcome &&
+          m_eConversionOutcome == GameCore::IdentityConversionOutcome::LOSING_LOYALTY)) {
         const FixedPoint xWarningThreshold(
             Context::Globals::GetParameters()->LOYALTY_MAXIMUM() / 4);
-        if (xPreviousLoyalty > xWarningThreshold && GetLoyalty() <= xWarningThreshold)
-            GameCore::Reporting::Notification::Send(
-                eCityOwner, GameCore::Reporting::Notification::Type(0x8d5c2ec4), GetCity().GetComponentID());
+        if (!(xPreviousLoyalty > xWarningThreshold && GetLoyalty() <= xWarningThreshold)) return;
     }
+    Localization::String szMessage = Localization::Lookup(
+        "LOC_NOTIFICATION_CITY_LOSING_CULTURAL_IDENTITY_MESSAGE");
+    Localization::String szSummary = Localization::Lookup(
+        "LOC_NOTIFICATION_CITY_LOSING_CULTURAL_IDENTITY_SUMMARY");
+    szSummary << m_pCity->GetName();
+    GameCore::Reporting::Notification::Send(
+        m_pCity->GetOwner(), GameCore::Reporting::Notification::Type(0x8d5c2ec4),
+        m_pCity->GetComponentID(), szMessage, szSummary);
 }
 
 // Linux XP2 RVA 0x2874b60
