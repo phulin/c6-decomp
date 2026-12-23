@@ -112,6 +112,7 @@ rva	output	evidence	linkage
 0x1fd3340	src/Serialization/GameCore/AI.cpp	stream	_ZN13SerializationrsERNS_7IStreamERN8GameCore2AI9CityBuildE
 0x1fd3bb0	src/GameCore/AI/CityEvaluationJob.cpp	source	_ZN8GameCore2AI17CityEvaluationJobC2Ev
 0x1fd3c40	src/GameCore/AI/CityPlotEvaluation.cpp	native	_ZN8GameCore2AI18CityPlotEvaluation7ExecuteEj
+0x1fd74c0	src/GameCore/AI/CityBuild.cpp	native	_ZN8GameCore2AI9CityBuild10InitializeEPNS_4City8InstanceEb
 0x1fd81c0	src/GameCore/AI/CityBuild.cpp	transform	_ZN8GameCore2AI9CityBuild15AddPlayerAgendaENS_11AgendaTypesE
 0x1fd9590	src/GameCore/AI/CityBuild.cpp	native	_ZN8GameCore2AI9CityBuild14QueueNextBuildEv
 0x1fdc450	src/GameCore/AI/CityBuild.cpp	native	_ZNK8GameCore2AI9CityBuild15GetBestDistrictERNS_9PlotCoordE
@@ -1948,8 +1949,10 @@ rva	output	evidence	linkage
 0x212a220	src/GameCore/Player/Cities.cpp	accessor	_ZNK8GameCore6Player6Cities16GetHomeContinentEv
 0x2134860	src/Serialization/GameCore/AI.cpp	stream	_ZN13SerializationlsERNS_7OStreamERKN8GameCore2AI8HomelandE
 0x21348f0	src/Serialization/GameCore/AI.cpp	stream	_ZN13SerializationrsERNS_7IStreamERN8GameCore2AI8HomelandE
+0x2134910	src/GameCore/AI/Homeland.cpp	native	_ZN8GameCore2AI8Homeland4ReadERN13Serialization7IStreamE
 0x2134b80	src/GameCore/AI/HomelandUnit.cpp	source	_ZN8GameCore2AI12HomelandUnitC2Ev
 0x2134bd0	src/GameCore/AI/HomelandAiControlCallbacks.cpp	source	_ZN8GameCore2AI26HomelandAiControlCallbacksC2EPNS0_8HomelandE
+0x2134f20	src/GameCore/AI/Homeland.cpp	native	_ZN8GameCore2AI8Homeland10InitializeEPNS_6Player8InstanceE
 0x21351c0	src/GameCore/AI/Homeland.cpp	transform	_ZN8GameCore2AI8Homeland11InitArchiveEv
 0x2135230	src/GameCore/AI/Homeland.cpp	native	_ZN8GameCore2AI8Homeland14DoTurnActivateENS0_7Control15ControlPriorityEb
 0x2135330	src/GameCore/AI/Homeland.cpp	native	_ZN8GameCore2AI8Homeland6DoTurnENS0_7Control15ControlPriorityE
@@ -2038,12 +2041,14 @@ rva	output	evidence	linkage
 0x21436d0	src/GameCore/Map/IInstance.cpp	native	_ZNK8GameCore3Map9IInstance13GetGridHeightEv
 0x21449c0	src/Serialization/IStream.cpp	native	_ZN13Serialization7IStream10ReadObjectERs
 0x2144b60	src/Serialization/OStream.cpp	native	_ZN13Serialization7OStream11WriteObjectERKs
+0x2145be0	src/GameCore/AI/Military.cpp	native	_ZN8GameCore2AI8Military15InitializeListsEPKNS_6Player8InstanceE
 0x2146360	src/GameCore/AI/Military.cpp	transform	_ZN8GameCore2AI8Military11InitArchiveEv
 0x2146480	src/GameCore/AI/MilitaryDefense.cpp	source	_ZN8GameCore2AI15MilitaryDefenseC2Ev
 0x21464e0	src/GameCore/AI/MilitaryDefense.cpp	source	_ZN8GameCore2AI15MilitaryDefenseC2EOS1_
 0x2146660	src/GameCore/AI/MilitaryDefense.cpp	native	_ZN8GameCore2AI15MilitaryDefense10InitializeEPKNS_4City8InstanceE
 0x21466a0	src/GameCore/AI/MilitaryDefense.cpp	source	_ZN8GameCore2AI15MilitaryDefense10InitializeEPKNS_6Player8InstanceEj
 0x2147540	src/GameCore/AI/Military.cpp	source	_ZN8GameCore2AI8MilitaryD2Ev
+0x2147700	src/GameCore/AI/Military.cpp	native	_ZN8GameCore2AI8Military10InitializeEPNS_6Player8InstanceE
 0x2148300	src/GameCore/AI/Military.cpp	native	_ZNK8GameCore2AI8Military25HasActiveOperationAgainstENS_11PlayerTypesEbNS_9PlotCoordEi
 0x2148410	src/GameCore/AI/Military.cpp	native	_ZNK8GameCore2AI8Military12GetOperationEj
 0x2148450	src/GameCore/AI/Military.cpp	native	_ZN8GameCore2AI8Military13EditOperationEj
@@ -2247,6 +2252,7 @@ rva	output	evidence	linkage
 0x2184fa0	src/GameCore/AI/Research.cpp	source	_ZN8GameCore2AI8ResearchD2Ev
 0x2185090	src/GameCore/AI/Research.cpp	source	_ZN8GameCore2AI8Research10InitializeEPNS_6Player8InstanceE
 0x2185100	src/GameCore/AI/Research.cpp	transform	_ZN8GameCore2AI8Research11InitArchiveEv
+0x21851b0	src/GameCore/AI/Research.cpp	native	_ZN8GameCore2AI8Research15InitializeListsEPKNS_6Player8InstanceE
 0x2185920	src/GameCore/AI/Research.cpp	instructions	_ZNK8GameCore2AI8Research13IsInitializedEv
 0x2185930	src/GameCore/AI/Research.cpp	source	_ZN8GameCore2AI8Research12UninitializeEv
 0x2186af0	src/GameCore/AI/Research.cpp	source	_ZN8GameCore2AI8Research19AnalyzeMilitaryTechEv
@@ -2345,6 +2351,7 @@ rva	output	evidence	linkage
 0x21a7450	src/GameCore/Player/UnitID.cpp	source	_ZN8GameCore6Player6UnitIDC2Ev
 0x21a78b0	src/Serialization/GameCore/AI.cpp	stream	_ZN13SerializationlsERNS_7OStreamERKN8GameCore2AI15ExplorationInfoE
 0x21a7900	src/Serialization/GameCore/AI.cpp	stream	_ZN13SerializationrsERNS_7IStreamERN8GameCore2AI15ExplorationInfoE
+0x21a7f20	src/GameCore/AI/Targets.cpp	native	_ZN8GameCore2AI7Targets17InitializeSignalsEv
 0x21a8570	src/GameCore/AI/Targets.cpp	transform	_ZN8GameCore2AI7Targets11InitArchiveEv
 0x21a86f0	src/GameCore/AI/AiTarget.cpp	native	_ZN8GameCore2AI8AiTargetC2Ev
 0x21a8c80	src/GameCore/AI/TargetList.cpp	source	_ZN8GameCore2AI10TargetListC2Ev
@@ -2353,6 +2360,7 @@ rva	output	evidence	linkage
 0x21a8ce0	src/GameCore/AI/TargetList.cpp	source	_ZN8GameCore2AI10TargetListC2EOS1_
 0x21a8d30	src/GameCore/AI/TargetList.cpp	source	_ZN8GameCore2AI10TargetListaSEOS1_
 0x21a8d50	src/GameCore/AI/Targets.cpp	source	_ZN8GameCore2AI7TargetsD2Ev
+0x21a8e60	src/GameCore/AI/Targets.cpp	native	_ZN8GameCore2AI7Targets10InitializeEPNS_6Player8InstanceE
 0x21a8f80	src/GameCore/AI/Targets.cpp	instructions	_ZNK8GameCore2AI7Targets13IsInitializedEv
 0x21a9150	src/GameCore/AI/Targets.cpp	instructions	_ZN8GameCore2AI7Targets18InitializePostLoadEv
 0x21a9160	src/GameCore/AI/Targets.cpp	native	_ZN8GameCore2AI7Targets14CollectTargetsEv
@@ -28775,6 +28783,7 @@ rva	output	evidence	linkage
 0x2b304e0	src/GameCore/Player/Instance.cpp	native	_ZN8GameCore6Player8Instance8SetAliveEb
 0x2b305f0	src/GameCore/Player/Instance.cpp	native	_ZN8GameCore6Player8Instance12UninitializeEv
 0x2b30a70	src/GameCore/Player/Instance.cpp	native	_ZN8GameCore6Player8Instance12SharedClearsEv
+0x2b30cd0	src/GameCore/Player/Instance.cpp	native	_ZN8GameCore6Player8Instance19InitializeAiSystemsEv
 0x2b30eb0	src/GameCore/Player/Instance.cpp	instructions	_ZN8GameCore6Player8Instance22InitializeCivilizationEv
 0x2b30ec0	src/GameCore/Player/Instance.cpp	native	_ZN8GameCore6Player8Instance19InitializeListenersEv
 0x2b30ef0	src/GameCore/Player/Instance.cpp	native	_ZN8GameCore6Player8Instance5ResetEv
