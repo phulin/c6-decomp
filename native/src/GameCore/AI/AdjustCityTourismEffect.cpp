@@ -1,12 +1,19 @@
 #include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustCityTourismEffect.hpp"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/Definition/DefinitionCollection.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/GreatWorkObjectType.inl"
 #include "GameCore/Definition/Improvement.inl"
+#include "GameCore/City/Instance.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
+
+namespace GameCore {
+extern PseudoYieldTypes PSEUDOYIELD_TOURISM;
+}
 
 namespace GameCore::AI {
 
@@ -26,6 +33,32 @@ GameEffectAnalysis::AnalysisData* AdjustCityTourismEffect::InitializeData(
         processor.GetDefinitionIndex("GreatWorkObjectType", Definitions::GetGreatWorkObjectTypeDefinitions(), UINT32_MAX));
     data->m_effectsWonders = processor.GetBooleanValue("BoostsWonders", false);
     return data;
+}
+
+// Linux XP2 RVA 0x20c2a80
+bool AdjustCityTourismEffect::Analyze(
+    GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
+    const auto* data = static_cast<const CityTourismData*>(baseData);
+    if (!data) return false;
+    if (!analysis.City) return true;
+
+    FixedPoint extraTourism{0};
+    if (data->m_greatWorkType != GreatWorkObjectTypes{-1}) {
+        const auto& gwDefs = Definitions::GetGreatWorkObjectTypeDefinitions();
+        (void)gwDefs;
+        const int numGreatWorks = analysis.City->GetBuildings().GetNumGreatWorks(data->m_greatWorkType);
+        if (numGreatWorks > 0) {
+            const int baseTourism = analysis.City->GetBuildings().GetTourismFromGreatWorks(false) / numGreatWorks;
+            extraTourism += data->m_multiplier * FixedPoint{baseTourism};
+        }
+    }
+
+    const FixedPoint tourismBonus = ValueManager::NormalizePseudoYields(
+        extraTourism, GameCore::PSEUDOYIELD_TOURISM, analysis.Player, PlayerTypes{-1});
+    const auto value = ValueManager::DiscountTimedIncomeStream(
+        tourismBonus, FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
+    analysis.ExpectedBonusValue += value.AsInt();
+    return true;
 }
 
 } // namespace GameCore::AI
