@@ -9,4 +9,9 @@ inline GameCore::Configuration::Player::Instance& Instance::EditPlayerConfigurat
     return m_aPlayerConfigurations[playerIndex];
 }
 
+// Linux XP2 RVA 0x2003e70
+inline const PlayerIDList& Instance::GetParticipantsIDs() const {
+    return m_aParticipantIDs;
+}
+
 } // namespace GameCore::Configuration::Game

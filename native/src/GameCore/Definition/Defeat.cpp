@@ -29,19 +29,9 @@ uint32 GameCore::Definition::Defeat::GetTypeHash() const {
     return m_DefeatTypeHash;
 }
 
-// Linux XP2 RVA 0x295c750
-uint32 GameCore::Definition::Defeat::GetCollectionIndex() const {
-    return m_CollectionIndex;
-}
-
 // Linux XP2 RVA 0x2a349e0
 bool GameCore::Definition::Defeat::IsEnabledByDefault() const {
     return m_EnabledByDefault;
-}
-
-// Linux XP2 RVA 0x2a34a00
-bool GameCore::Definition::Defeat::IsGlobal() const {
-    return m_Global;
 }
 
 namespace GameCore::Definition {

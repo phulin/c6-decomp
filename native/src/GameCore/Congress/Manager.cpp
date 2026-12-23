@@ -12,7 +12,7 @@
 #include <algorithm>
 #include <EASTL/algorithm.h>
 #include "GameCore/City/Instance.hpp"
-#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Context/Logging.inl"
 #include "GameCore/Context/Instance.hpp"
 #include "GameCore/Context/ScriptSystem.inl"
 #include "GameAttribute.hpp"
