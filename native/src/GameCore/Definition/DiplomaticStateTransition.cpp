@@ -1,6 +1,6 @@
 #include "String/BasicT.inl"
 #include "GameCore/Optional.inl"
-#include "GameCore/Definition/DiplomaticStateTransition.hpp"
+#include "GameCore/Definition/DiplomaticStateTransition.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/DiplomaticState.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -51,9 +51,6 @@ namespace GameCore::Definition {
 const char * DiplomaticStateTransition::GetTransitionState() const {
     return m_TransitionState.c_str();
 }
-
-// Linux XP2 RVA 0x2096aa0
-const GameCore::Definition::DiplomaticState * DiplomaticStateTransition::GetTransitionStateReference() const { return m_TransitionStateReference; }
 
 // Linux XP2 RVA 0x2096b50
 const char * DiplomaticStateTransition::GetAllowTransitionCheck() const {

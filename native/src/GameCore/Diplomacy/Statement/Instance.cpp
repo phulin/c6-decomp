@@ -22,12 +22,6 @@ namespace GameCore::Diplomacy::Statement {
 // Linux XP2 RVA 0x2918120
 Instance::~Instance() = default;
 
-// Linux XP2 RVA 0x29156d0
-Types::Type Instance::GetType() const { return m_eType; }
-
-// Linux XP2 RVA 0x29156e0
-SubTypes::Type Instance::GetSubType() const { return m_eSubType; }
-
 // Linux XP2 RVA 0x291b2a0
 void Instance::SetSubType(SubTypes::Type eSubType) { m_eSubType = eSubType; }
 

@@ -1,7 +1,7 @@
 #include "String/BasicT.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include <utility>
-#include "GameCore/Definition/DiplomaticState.hpp"
+#include "GameCore/Definition/DiplomaticState.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 
@@ -91,11 +91,6 @@ const char * DiplomaticState::GetName() const {
 // Linux XP2 RVA 0x227a8b0
 DiplomaticState::~DiplomaticState() = default;
 
-// Linux XP2 RVA 0x2096c70
-const DiplomaticStateActionReferenceCollection & DiplomaticState::GetTransitionActionCollection() const {
-    return m_TransitionActionCollection;
-}
-
 // Linux XP2 RVA 0x228c4f0
 void DiplomaticState::SetTransitionActionCollection(DiplomaticStateActionReferenceCollection && transitionActionCollection) {
     m_TransitionActionCollection = std::move(transitionActionCollection);
@@ -109,11 +104,6 @@ const DiplomaticStateTransitionReferenceCollection & DiplomaticState::GetTransit
 // Linux XP2 RVA 0x228c870
 void DiplomaticState::SetTransitionsOut(DiplomaticStateTransitionReferenceCollection && transitionsOut) {
     m_TransitionsOut = std::move(transitionsOut);
-}
-
-// Linux XP2 RVA 0x208c4a0
-const DiplomaticStateActionReferenceCollection & DiplomaticState::GetValidActions() const {
-    return m_ValidActions;
 }
 
 // Linux XP2 RVA 0x228c930

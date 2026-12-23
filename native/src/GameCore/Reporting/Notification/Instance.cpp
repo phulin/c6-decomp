@@ -1,5 +1,5 @@
 #include "GameCore/Player/ComponentID.inl"
-#include "GameCore/Reporting/Notification/Instance.hpp"
+#include "GameCore/Reporting/Notification/Instance.inl"
 #include "GameCore/Configuration/Game/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Notification.hpp"
@@ -46,9 +46,6 @@ Serialization::IStream& operator>>(Serialization::IStream&, TypedVariantVectorMa
 // Linux XP2 RVA 0x2d2e650
 void GameCore::Reporting::Notification::Instance::RegisterDefault() {
 }
-
-// Linux XP2 RVA 0x2722dc0
-GameCore::Notifications::Types GameCore::Reporting::Notification::Instance::GetType() const { return m_eType; }
 
 // Linux XP2 RVA 0x2cd05c0
 GameCore::Notifications::Severity::Types GameCore::Reporting::Notification::Instance::GetSeverity() const { return m_eSeverity; }

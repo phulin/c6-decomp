@@ -1,9 +1,9 @@
+#include "GameCore/Player/IncursionData.inl"
 #include "GameCore/Player/DiplomaticModifierTracker.hpp"
 #include "AutoVariable/Functions.hpp"
 #include "FAutoVariableConstructor.inl"
 #include "Types/VectorLifetime.inl"
 #include "FixedPointT.inl"
-#include "GameCore/ParentPtr.inl"
 #include "FAutoVariableAccess.inl"
 #include "FAutoVariableDestructor.inl"
 #include "GameCore/Player/ComponentID.inl"
@@ -11,23 +11,12 @@
 #include "GameCore/Message/Functions.inl"
 #include "GameCore/Message/Signal.inl"
 #include "Types/Vector.inl"
-#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/DiplomacyPlayerAccess.inl"
 #include "GameCore/Game/Gossip/TurnVisibility.inl"
-
-namespace GameCore::Player {
-
-// Linux XP2 RVA 0x27cf1e0
-const Instance & Diplomacy::GetPlayer() const {
-    return *m_pPlayer;
-}
-
-// Linux XP2 RVA 0x2ab6e00
-Instance & Diplomacy::EditPlayer() {
-    return *m_pPlayer;
-}
-
-} // namespace GameCore::Player
-
+#include "RecycledIDContainer.inl"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Player/ComponentIDAccess.inl"
+#include "GameCore/Unit/FormationAccess.inl"
 
 namespace GameCore::Player {
 
@@ -104,7 +93,7 @@ static bool WarTypeNeedsDenouncement(WarTypes type) {
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Espionage.hpp"
 #include "GameCore/Player/Functions.hpp"
-#include "GameCore/Player/IncursionData.hpp"
+#include "GameCore/Player/IncursionData.inl"
 #include "GameCore/Player/IncursionMadeList.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Governors.hpp"

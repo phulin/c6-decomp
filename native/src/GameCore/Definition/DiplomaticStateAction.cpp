@@ -1,6 +1,6 @@
 #include "String/BasicT.inl"
 #include "GameCore/Optional.inl"
-#include "GameCore/Definition/DiplomaticStateAction.hpp"
+#include "GameCore/Definition/DiplomaticStateAction.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/DiplomaticAction.hpp"
 #include "GameCore/Definition/DiplomaticState.hpp"
@@ -13,11 +13,6 @@ int32 GameCore::Definition::DiplomaticStateAction::GetCost() const {
 // Linux XP2 RVA 0x208c500
 int32 GameCore::Definition::DiplomaticStateAction::GetWorth() const {
     return m_Worth;
-}
-
-// Linux XP2 RVA 0x2096bd0
-bool GameCore::Definition::DiplomaticStateAction::IsAiAllowed() const {
-    return m_AiAllowed;
 }
 
 // Linux XP2 RVA 0x222ce60
@@ -71,12 +66,6 @@ bool GameCore::Definition::DiplomaticStateAction::IsTeamOnly() const {
 }
 
 namespace GameCore::Definition {
-
-// Linux XP2 RVA 0x208c4d0
-const GameCore::Definition::DiplomaticAction * DiplomaticStateAction::GetDiplomaticActionReference() const { return m_DiplomaticActionReference; }
-
-// Linux XP2 RVA 0x2096be0
-const GameCore::Definition::DiplomaticState * DiplomaticStateAction::GetTransitionStateReference() const { return m_TransitionStateReference; }
 
 // Linux XP2 RVA 0x21f35c0
 void DiplomaticStateAction::SetTransitionToState(const char * transitionToState) {
