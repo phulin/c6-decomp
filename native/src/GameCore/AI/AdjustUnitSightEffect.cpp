@@ -1,7 +1,18 @@
 #include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustUnitSightEffect.hpp"
 #include "FixedPointT.inl"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Units.hpp"
+#include "GameCore/Unit/IInstance.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Definition/Yield.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
+
+namespace GameCore {
+extern YieldTypes YIELD_PRODUCTION;
+}
 
 namespace GameCore::AI {
 
@@ -15,6 +26,24 @@ GameEffectAnalysis::AnalysisData* AdjustUnitSightEffect::InitializeData(const Ga
         5511, 0x33, 0) SightData;
     data->m_amount = amount;
     return data;
+}
+
+// Linux XP2 RVA 0x20d0340
+bool AdjustUnitSightEffect::Analyze(
+    GameModifierAnalysis& analysis, const GameEffectAnalysis::AnalysisData* baseData,
+    AiMapChanges&) const {
+    const auto* data = static_cast<const SightData*>(baseData);
+    if (!data) return false;
+
+    if (analysis.Unit && analysis.Player) {
+        const float bonus = static_cast<float>(analysis.Player->GetUnits().GetCost(analysis.Unit->GetType())) * 0.25f *
+            static_cast<float>(data->m_amount) / static_cast<float>(analysis.Unit->GetSightRange());
+        analysis.ExpectedBonusValue += ValueManager::DiscountFixedAmount(
+            ValueManager::NormalizeYields(FixedPoint{bonus}, YIELD_PRODUCTION, analysis.Player),
+            FixedPoint{analysis.DiscountRate}, analysis.StartTurn).AsInt();
+    }
+
+    return true;
 }
 
 } // namespace GameCore::AI
