@@ -72,6 +72,9 @@ FAMILIES = {
         "GameCore/Player/CityID.hpp", "GameCore/Definitions/Functions.hpp", "GameCore/Definition/DefinitionCollection.inl",
         "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl",
         "FixedPointT.inl", "GameCore/IndexList.inl"),
+    "GameCore::AI::RegionEvaluator": (
+        "FixedPointT.inl", "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl",
+        "GameCore/IndexList.inl", "GameCore/AI/RegionEvaluator.inl"),
     **{"GameCore::AI::BehaviorTree::" + family:
        ("GameCore/AI/BehaviorTree/SharedData.inl", "FixedPointT.inl")
        for family in ("BlackboardData", "BlackboardVector", "SharedData")},
@@ -102,7 +105,7 @@ FAMILIES = {
 # cannot use the copy initializer. Some queue elements have no equality
 # operator. Instantiate only operations observed in XP2.
 MEMBERS = {"GameCore::Lua::" + family for family in LUA_INSTANCES} | {
-           "Lua::Details::ToLuaAnalog",
+           "Lua::Details::ToLuaAnalog", "GameCore::AI::RegionEvaluator",
            "GameCore::Lua::MethodWrapper", "GameEffects::Memory::Allocator", "GameCore::IndexList",
            "GameCore::Cache::BlockAllocatorEventStreamNodePolicy",
            "GameCore::Utilities::Queue", "GameCore::Utilities::WeightedVector"}
