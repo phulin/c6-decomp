@@ -604,8 +604,8 @@ void Manager::DoTurn() {
         return;
     }
 
-    const int currentTurn = GetParent()->GetCurrentGameTurn();
-    const EraTypes eGameEra = Game::Eras::Get().GetCurrentEra();
+    int currentTurn = GetParent()->GetCurrentGameTurn();
+    EraTypes eGameEra = Game::Eras::Get().GetCurrentEra();
     auto& rPlayerManager = Player::Manager::GetInstance();
     AwardFavor();
     Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(0xab763662);
@@ -661,7 +661,7 @@ bool Manager::GetDiscussionsToDecideOn(TargetVector<DiscussionTypes>& outputVec,
                                         TargetVector<PlayerTypes>& targetsVec,
                                         TargetVector<ProposalRestrictionReasons>& alreadySuggested,
                                         PlayerTypes choosingPlayer) const {
-    const bool canPropose = CanCallSpecialSession();
+    bool canPropose = CanCallSpecialSession();
     if (Phase::Processor::IsCurrentTurnSegment(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_1) ||
         Phase::Processor::IsCurrentTurnSegment(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_2)) return false;
     bool haveAny = false;
@@ -711,15 +711,18 @@ bool Manager::SubmitResolutionVotes(PlayerTypes votingPlayer, ResolutionTypes vo
 // Linux XP2 RVA 0x2c4d1b0
 bool Manager::SubmitVotes(PlayerTypes votingPlayer, const Policy& rvotedOption, int numVotes) {
     Policy* pVotedOption = EditPolicy(rvotedOption);
-    if (!pVotedOption || !Player::Manager::HasInstance()) return false;
+    if (!pVotedOption) return false;
     auto& pPlayerManager = Player::Manager::GetInstance();
-    if (!pPlayerManager.EditValidPlayer(votingPlayer)) return false;
+    if (!Player::Manager::HasInstance()) return false;
     Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(0xab763662);
+    if (!pPlayerManager.EditValidPlayer(votingPlayer)) return false;
     auto& ourPlayerCongress = Player::Congress::Edit(votingPlayer);
-    const int maxVotes = Rules::Economic::Get().GetMaxVoteswithFavor(ourPlayerCongress.GetDiplomaticFavor());
-    const int absVotes = numVotes < 0 ? -numVotes : numVotes;
-    const int ourVotes = std::min(maxVotes, absVotes);
-    const int finalVotes = numVotes < 0 ? -ourVotes : ourVotes;
+    uint maxVotes = static_cast<uint>(
+        Rules::Economic::Get().GetMaxVoteswithFavor(ourPlayerCongress.GetDiplomaticFavor()));
+    uint absVotes = static_cast<uint>(numVotes < 0 ? -numVotes : numVotes);
+    uint ourVotes = static_cast<uint>(eastl::min<int>(
+        static_cast<int>(maxVotes), static_cast<int>(absVotes)));
+    const int finalVotes = numVotes < 0 ? -static_cast<int>(ourVotes) : static_cast<int>(ourVotes);
     if (!pVotedOption->IsVotingAllowed() || !pVotedOption->SetPlayerVotes(votingPlayer, finalVotes)) return false;
     ourPlayerCongress.ChangeDiplomaticFavor(-Rules::Economic::Get().GetFavorCostOfVotes(ourVotes),
         static_cast<FavorChangeReason>(2));
@@ -731,10 +734,8 @@ bool Manager::SubmitVotes(PlayerTypes votingPlayer, const Policy& rvotedOption, 
 Policy* Manager::EditPolicy(const Policy& PolicyToEdit) {
     if (PolicyToEdit.GetPolicyType() != CongressPolicyTypes::DISCUSSION) return nullptr;
     const auto* pDiscussion = static_cast<const Discussion*>(&PolicyToEdit);
-    const auto first = m_Discussions.get().begin();
-    const auto last = m_Discussions.get().end();
-    if (pDiscussion < first || pDiscussion >= last) return nullptr;
-    const std::ptrdiff_t index = pDiscussion - first;
+    if (pDiscussion < m_Discussions.get().begin() || pDiscussion >= m_Discussions.get().end()) return nullptr;
+    const std::ptrdiff_t index = pDiscussion - m_Discussions.get().begin();
     return &m_Discussions.edit()[static_cast<size_t>(index)];
 }
 
@@ -771,7 +772,7 @@ void Manager::FindDiscussionOptions(PlayerTypes sendingPlayer, PlayerTypes targe
         auto* pEmergency = Emergency::Manager::Edit().EditEmergency(
             targetPlayer, Types::GetIndex(static_cast<EmergencyTypes>(kDiscussion->GetEmergencyTypeHash())));
         if (!pEmergency) continue;
-        if (pEmergency->GetEndingTurn() == -1) {
+        if (pEmergency->iEndingTurn == -1) {
             if (Emergency::Manager::Get().ConfirmEmergency(pEmergency, false) != -1) {
                 pEmergency->bComplete = true;
                 pEmergency->iEndingTurn = pEmergency->iStartingTurn;
@@ -779,12 +780,17 @@ void Manager::FindDiscussionOptions(PlayerTypes sendingPlayer, PlayerTypes targe
             }
         }
         if (!pEmergency->ContainsPlayerID(sendingPlayer) || pEmergency->GetTarget() == PlayerTypes::NO_PLAYER ||
-            pEmergency->GetEndingTurn() != -1) continue;
+            pEmergency->iEndingTurn != -1) continue;
         const auto* emergencyXP2Def = Definitions::GetEmergencyAlliance_XP2Definitions().Find(kDiscussion->GetEmergencyTypeHash());
         if (!emergencyXP2Def) continue;
-        const bool hostile = emergencyXP2Def->IsHostile();
-        if ((sendingPlayer == targetPlayer && !hostile) || (sendingPlayer != targetPlayer && hostile))
-            outputDiscussions.push_back(static_cast<DiscussionTypes>(kDiscussion->GetDiscussionTypeHash()));
+        if (sendingPlayer == targetPlayer) {
+            if (!emergencyXP2Def->IsHostile())
+                outputDiscussions.push_back(static_cast<DiscussionTypes>(kDiscussion->GetDiscussionTypeHash()));
+        }
+        if (sendingPlayer != targetPlayer) {
+            if (emergencyXP2Def->IsHostile())
+                outputDiscussions.push_back(static_cast<DiscussionTypes>(kDiscussion->GetDiscussionTypeHash()));
+        }
     }
 }
 
@@ -797,13 +803,13 @@ void Manager::FilterDiscussionOptions() {
         nDiscussion.vPossibleDiscussions.clear();
         nDiscussion.vPossibleDiscussions.reserve(outputVector.size());
         for (auto eDisc : outputVector) {
-            const auto value = static_cast<uint>(eDisc);
-            if (value < Definitions::GetDiscussionDefinitions().GetCount())
-                (void)Definitions::GetDiscussionDefinitions().At(value);
+            if (static_cast<int>(eDisc) < static_cast<int>(Definitions::GetDiscussionDefinitions().GetCount()))
+                (void)Definitions::GetDiscussionDefinitions().At(static_cast<uint>(eDisc));
             else
-                (void)Definitions::GetDiscussionDefinitions().Find(value);
+                (void)Definitions::GetDiscussionDefinitions().Find(static_cast<uint>(eDisc));
             nDiscussion.vPossibleDiscussions.push_back(eDisc);
         }
+        nDiscussion.vPossibleDiscussions = TargetVector<DiscussionTypes>(outputVector);
     }
 }
 
@@ -814,7 +820,9 @@ bool Manager::SubmitDiscussionDecision(PlayerTypes eSubmitted, PlayerTypes eTarg
     if (!pDefinition) return false;
     Discussion newDiscussion(eTarget, eSubmitted);
     newDiscussion.eDiscussionPoint = static_cast<DiscussionTypes>(pDefinition->GetCollectionIndex());
-    newDiscussion.vPossibleDiscussions.push_back(newDiscussion.eDiscussionPoint);
+    newDiscussion.vPossibleDiscussions.clear();
+    newDiscussion.vPossibleDiscussions.push_back(
+        static_cast<DiscussionTypes>(pDefinition->GetCollectionIndex()));
     m_Discussions.edit().push_back(newDiscussion);
     auto& playerCongress = Player::Congress::Edit(eSubmitted);
     playerCongress.ChangeDiplomaticFavor(-std::min(playerCongress.GetDiplomaticFavor(),
@@ -851,7 +859,7 @@ void Manager::OnPlayerTurnStarted(PlayerTypes pP) {
             TargetVector<PlayerTypes> targetsVec;
             TargetVector<ProposalRestrictionReasons> alreadySuggested;
             if (GetDiscussionsToDecideOn(outputVec, targetsVec, alreadySuggested, pP)) {
-                for (size_t i = 0; i < alreadySuggested.size(); ++i) {
+                for (uint i = 0; i < alreadySuggested.size(); ++i) {
                     if (static_cast<int>(alreadySuggested[i]) != -1) continue;
                     const auto* pEmergency = DiscussionToEmergency(outputVec[i], targetsVec[i]);
                     const int startingTurn = pEmergency->GetStartingTurn();
@@ -889,21 +897,22 @@ void Manager::OnPlayerTurnStarted(PlayerTypes pP) {
 // Linux XP2 RVA 0x2c4c2c0
 void Manager::FindDiscussionInjections() {
     Discussion newDiscussion(PlayerTypes::NO_PLAYER, PlayerTypes::NO_PLAYER);
+    Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
+        Context::Globals::GetGame(), &Game::Instance::GetRandNum);
     Utilities::WeightedVector<DiscussionTypes, 1> wvDiscussions;
     const auto& definitions = Definitions::GetDiscussionDefinitions();
     for (const auto& kDiscussion : definitions) {
         if (!kDiscussion->GetEmergencyType()) continue;
+        const Emergency::Manager& emergencyManager = Emergency::Manager::Get();
         const auto emergencyType = Types::GetIndex(static_cast<EmergencyTypes>(kDiscussion->GetEmergencyTypeHash()));
-        const Emergency::Instance* pEmergency = Emergency::Manager::Get().GetEmergency(PlayerTypes::NO_PLAYER, emergencyType);
-        if (pEmergency && pEmergency->GetTarget() == PlayerTypes::NO_PLAYER && pEmergency->GetEndingTurn() == -1) {
-            const DiscussionTypes type = static_cast<DiscussionTypes>(kDiscussion->GetDiscussionTypeHash());
-            wvDiscussions.push_back(type, 1);
-            newDiscussion.vPossibleDiscussions.push_back(type);
+        const Emergency::Instance* pEmergency = emergencyManager.GetEmergency(PlayerTypes::NO_PLAYER, emergencyType);
+        if (pEmergency && pEmergency->GetTarget() == PlayerTypes::NO_PLAYER && pEmergency->iEndingTurn == -1) {
+            wvDiscussions.push_back(static_cast<DiscussionTypes>(kDiscussion->GetDiscussionTypeHash()), 1);
+            newDiscussion.vPossibleDiscussions.push_back(
+                static_cast<DiscussionTypes>(kDiscussion->GetDiscussionTypeHash()));
         }
     }
-    if (wvDiscussions.size() > 0) {
-        Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
-            Context::Globals::GetGame(), &Game::Instance::GetRandNum);
+    if (newDiscussion.vPossibleDiscussions.size() > 0) {
         const auto chosen = wvDiscussions.RemoveAtRandom(&fcn, "World Congress Resolutions");
         newDiscussion.eDiscussionPoint = chosen;
         m_Discussions.edit().push_back(newDiscussion);
@@ -920,21 +929,27 @@ void Manager::OnPhaseEnded() {
             ApplyResolution(rRes);
             RefundVotes(rRes);
         }
-    }
-
-    TargetVector<Discussion*> discussionsToApply;
-    GetDiscussionsToApplyThisTurn(discussionsToApply);
-    for (auto* thisDiscussion : discussionsToApply) {
-        if (Phase::Processor::IsCurrentTurnSegment(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_1)) {
+        TargetVector<Discussion*> discussionsToApply;
+        GetDiscussionsToApplyThisTurn(discussionsToApply);
+        for (auto* thisDiscussion : discussionsToApply) {
             Emergency::Instance* pEmergency = EditDiscussionToEmergency(*thisDiscussion);
             if (pEmergency && pEmergency->GetTarget() == PlayerTypes::NO_PLAYER) {
-                for (auto ePlayer : *pEmergency)
-                    if (thisDiscussion->iPlayerVotes[static_cast<int>(ePlayer)] == 0)
-                        thisDiscussion->iPlayerVotes[static_cast<int>(ePlayer)] = -1;
+                for (const PlayerTypes* ePlayer = pEmergency->GetMemberPlayers();
+                     ePlayer != pEmergency->GetMemberPlayersEnd(); ++ePlayer) {
+                    if (thisDiscussion->iPlayerVotes[static_cast<int>(*ePlayer)] == 0)
+                        thisDiscussion->iPlayerVotes[static_cast<int>(*ePlayer)] = -1;
+                }
             }
+            ApplyDiscussion(*thisDiscussion);
+            RefundVotes(*thisDiscussion);
         }
-        ApplyDiscussion(*thisDiscussion);
-        RefundVotes(*thisDiscussion);
+    } else if (Phase::Processor::IsCurrentTurnSegment(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_2)) {
+        TargetVector<Discussion*> discussionsToApply;
+        GetDiscussionsToApplyThisTurn(discussionsToApply);
+        for (auto* thisDiscussion : discussionsToApply) {
+            ApplyDiscussion(*thisDiscussion);
+            RefundVotes(*thisDiscussion);
+        }
     }
 }
 
@@ -965,8 +980,9 @@ void Manager::ApplyDiscussion(Discussion& pPolicy) {
     const Emergency::Instance* pEmergency = DiscussionToEmergency(pPolicy);
     int iMemberVotes = 0;
     if (pEmergency) {
-        for (auto eMember : *pEmergency)
-            iMemberVotes += std::max(0, pPolicy.iPlayerVotes[static_cast<int>(eMember)]);
+        for (const PlayerTypes* eMember = pEmergency->GetMemberPlayers();
+             eMember != pEmergency->GetMemberPlayersEnd(); ++eMember)
+            iMemberVotes += std::max(0, pPolicy.iPlayerVotes[static_cast<int>(*eMember)]);
     }
     if (!pEmergency || iTotalVotes <= 0 || iMemberVotes == 0) {
         pPolicy.ePassed = 0;
@@ -986,12 +1002,12 @@ void Manager::ApplyDiscussion(Discussion& pPolicy) {
         Emergency::Manager::Edit().RejectEmergency(static_cast<PlayerTypes>(i),
             static_cast<PlayerTypes>(pPolicy.GetTarget()), pEmergency->GetType());
     }
-    const auto* pEmDef = Definitions::GetEmergencyAllianceDefinitions().At(static_cast<uint>(pEmergency->GetType()));
-    const int currentTurn = GetParent()->GetCurrentGameTurn();
+    const auto* const& pEmDef =
+        Definitions::GetEmergencyAllianceDefinitions().At(static_cast<uint>(pEmergency->GetType()));
     const int duration = Rules::Economic::Get().AdjustForGameSpeed(
         pEmDef->GetDuration(), static_cast<GameSpeed_ScalingTypes>(0xafc894aa));
-    pEditableEmergency->iStartingTurn = currentTurn;
-    pEditableEmergency->iEndingTurn = currentTurn + duration + 1;
+    pEditableEmergency->iStartingTurn = GetParent()->GetCurrentGameTurn();
+    pEditableEmergency->iEndingTurn = GetParent()->GetCurrentGameTurn() + duration + 1;
 }
 
 // Linux XP2 RVA 0x2c4cf40
@@ -1016,8 +1032,8 @@ bool Manager::GetDiscussionsToVoteOn(DiscussionVector& outputVec,
     if (Phase::Processor::IsCurrentTurnSegment(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_1)) {
         for (const auto& disc : m_Discussions.get()) {
             const Emergency::Instance* pEmergency = DiscussionToEmergency(disc);
-            if (!pEmergency || pEmergency->IsExpired() || pEmergency->GetEndingTurn() != -1 ||
-                pEmergency->GetTarget() != PlayerTypes::NO_PLAYER) continue;
+            if (!pEmergency || pEmergency->bExpired || pEmergency->GetEndingTurn() != -1 ||
+                pEmergency->eTarget != PlayerTypes::NO_PLAYER) continue;
             outputVec.push_back(&disc);
             eVotingRestrictions.push_back(static_cast<VotingRestrictionReasons>(0x16032d43));
         }
@@ -1028,23 +1044,24 @@ bool Manager::GetDiscussionsToVoteOn(DiscussionVector& outputVec,
     const Player::Instance& cPlayer = Player::Manager::GetInstance().GetPlayer(choosingPlayer);
     for (const auto& disc : m_Discussions.get()) {
         const Emergency::Instance* pEmergency = DiscussionToEmergency(disc);
-        if (!pEmergency || pEmergency->IsExpired() || pEmergency->GetEndingTurn() != -1 ||
-            pEmergency->GetTarget() == PlayerTypes::NO_PLAYER) continue;
+        if (!pEmergency || pEmergency->bExpired || pEmergency->GetEndingTurn() != -1 ||
+            pEmergency->eTarget == PlayerTypes::NO_PLAYER) continue;
         const auto* emergencyDefinition = Definitions::GetEmergencyAllianceDefinitions().At(
             static_cast<uint>(pEmergency->GetType()));
         const auto* pEmergencyXP2Definition = Definitions::GetEmergencyAlliance_XP2Definitions().Find(
             emergencyDefinition->GetTypeHash());
         if (!pEmergencyXP2Definition) continue;
         VotingRestrictionReasons reason = static_cast<VotingRestrictionReasons>(0x16032d43);
-        if (!cPlayer.GetDiplomacy().HasMet(pEmergency->GetTarget()) && pEmergency->GetTarget() != choosingPlayer)
+        if (!cPlayer.GetDiplomacy().HasMet(pEmergency->GetTarget()) &&
+            pEmergency->GetTarget() != choosingPlayer)
             reason = static_cast<VotingRestrictionReasons>(0x132c85af);
-        else if (pEmergencyXP2Definition->IsHostile() && pEmergency->GetTarget() == choosingPlayer)
+        else if (pEmergencyXP2Definition->IsHostile() && pEmergency->eTarget == choosingPlayer)
             reason = static_cast<VotingRestrictionReasons>(0xe828215b);
         else if (!pEmergency->ContainsPlayerID(choosingPlayer))
             reason = static_cast<VotingRestrictionReasons>(0x3b9d34a2);
-        else if (!pEmergencyXP2Definition->IsHostile() && pEmergency->GetTarget() == choosingPlayer)
+        else if (!pEmergencyXP2Definition->IsHostile() && pEmergency->eTarget == choosingPlayer)
             reason = static_cast<VotingRestrictionReasons>(0x40aeebb6);
-        eVotingRestrictions.push_back(reason);
+        eVotingRestrictions.push_back(static_cast<VotingRestrictionReasons>(reason));
         outputVec.push_back(&disc);
     }
     return true;
@@ -1055,11 +1072,11 @@ void Manager::OnNewPhaseStarted(int iPreviousPhase) {
     Player::Manager::GetInstance();
     if (!Player::Manager::HasInstance()) return;
     if (Phase::Processor::IsCurrentTurnSegment(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_1)) {
-        m_iLastNormalSession = GetParent()->GetCurrentGameTurn();
+        m_iLastNormalSession.edit() = GetParent()->GetCurrentGameTurn();
         EditParent()->GetSignals().OnWorldCongressNormalStageThisPhase.Dispatch(*this);
 
         const auto& pResDefs = Definitions::GetResolutionDefinitions();
-        TargetVector<ResolutionTypes> v_OldResolutions;
+        ::Types::Vector<ResolutionTypes, ::Types::LinearAlloc::Default<1, 0>> v_OldResolutions;
         for (const auto& oldRes : m_Resolutions.get()) {
             v_OldResolutions.push_back(oldRes.GetResolutionType());
             m_LastResolutionsOfTypes.edit()[static_cast<int>(oldRes.GetResolutionType())].Copy(oldRes);
@@ -1067,15 +1084,16 @@ void Manager::OnNewPhaseStarted(int iPreviousPhase) {
         m_Resolutions.edit().clear();
 
         auto* scriptSystem = Context::Globals::GetScriptSystem();
-        std::vector<bool> allowed_resolutions(pResDefs.size(), true);
+        std::vector<bool> allowed_resolutions;
+        allowed_resolutions.resize(pResDefs.size(), true);
         Data::TypedVariantMap map;
-        const uint key = map.GetManager()->RegisterKey("Resolutions");
+        unsigned int key = map.GetManager()->RegisterKey("Resolutions");
         Data::TypedVariant kVariant;
         Data::TypedVariantVector* values = map.GetManager()->CreateVariantVector(kVariant);
         map.SetVariant(key, std::move(kVariant));
         for (const auto& resolution : pResDefs) {
-            const EraTypes currentEra = Game::Eras::Get().GetCurrentEra();
-            const auto* currentEraDef = Definitions::GetEraDefinitions().Find(static_cast<uint>(currentEra));
+            EraTypes currentEra = Game::Eras::Get().GetCurrentEra();
+            const auto* const& currentEraDef = Definitions::GetEraDefinitions().Find(static_cast<uint>(currentEra));
             if (resolution->GetEarliestEra()) {
                 const auto* earlyEraDef = Definitions::GetEraDefinitions().Find(resolution->GetEarliestEraHash());
                 if (earlyEraDef && earlyEraDef->GetChronologyIndex() > currentEraDef->GetChronologyIndex()) continue;
@@ -1097,7 +1115,7 @@ void Manager::OnNewPhaseStarted(int iPreviousPhase) {
                 const Data::TypedVariantMap* pValuesVector = *pValuesVariant;
                 if (pValuesVector) {
                     for (const auto& value : *pValuesVector) {
-                        const uint hash = value.second;
+                        uint32_t hash = value.second;
                         const auto* def = pResDefs.Find(hash);
                         if (def) allowed_resolutions[def->GetCollectionIndex()] = true;
                     }
@@ -1116,10 +1134,10 @@ void Manager::OnNewPhaseStarted(int iPreviousPhase) {
             else resolutions.push_back(type, 1);
         }
 
-        const int count = std::min(2, resolutions.size());
+        int count = std::min(2, resolutions.size());
         int bigCount = count + 1;
         if (bigCount >= resolutions.size()) bigCount = resolutions.size();
-        TargetVector<ResolutionTypes> newPossibleResolutions;
+        ::Types::Vector<ResolutionTypes, ::Types::LinearAlloc::Default<1, 0>> newPossibleResolutions;
         for (int i = 0; i < bigCount; ++i)
             newPossibleResolutions.push_back(resolutions.RemoveAtRandom(&fcn, "World Congress Resolutions"));
 
@@ -1127,7 +1145,7 @@ void Manager::OnNewPhaseStarted(int iPreviousPhase) {
         for (int i = 0; i < static_cast<int>(newPossibleResolutions.size()); ++i) {
             const ResolutionTypes outputRes = newPossibleResolutions[static_cast<size_t>(i)];
             bool isRepeat = false;
-            for (const auto repeatRes : v_OldResolutions)
+            for (ResolutionTypes repeatRes : v_OldResolutions)
                 if (repeatRes == outputRes) isRepeat = true;
             if (isRepeat && i == 0 && static_cast<int>(newPossibleResolutions.size()) > count) continue;
             if (pushed < count) {
@@ -1158,7 +1176,7 @@ void Manager::OnNewPhaseStarted(int iPreviousPhase) {
         StoreFavorEnteringCongress();
         EditParent()->GetSignals().OnWorldCongressReadyForStage1.Dispatch(*this);
     } else if (Phase::Processor::IsCurrentTurnSegment(TurnSegmentTypes::TURNSEG_WORLDCONGRESS_2)) {
-        m_iLastSpecialSession = GetParent()->GetCurrentGameTurn();
+        m_iLastSpecialSession.edit() = GetParent()->GetCurrentGameTurn();
         EditParent()->GetSignals().OnWorldCongressSpecialStageThisPhase.Dispatch(*this);
         Reporting::Event::Send(Reporting::Event::Type(0x3b75bad7));
         TargetVector<Discussion> vDiscussionCopy;
@@ -1166,7 +1184,7 @@ void Manager::OnNewPhaseStarted(int iPreviousPhase) {
         m_Discussions.edit().clear();
         for (const auto& nDiscussion : vDiscussionCopy) {
             bool duplicated = false;
-            for (const auto& item : m_Discussions.get()) {
+            for (auto item : m_Discussions.get()) {
                 if (item.GetTarget() == nDiscussion.GetTarget() &&
                     item.GetDiscussionType() == nDiscussion.GetDiscussionType()) {
                     duplicated = true;
