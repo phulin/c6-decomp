@@ -21,9 +21,13 @@ GameCore::AI::DealItemEval DealItemEval::operator+(const GameCore::AI::DealItemE
         total.DealItemValue = DealItemValue + rhs.DealItemValue;
         total.NumItems = NumItems + rhs.NumItems;
     } else {
-        const auto& best = DealItemValue > rhs.DealItemValue ? *this : rhs;
-        total.DealItemValue = best.DealItemValue;
-        total.NumItems = best.NumItems;
+        if (DealItemValue > rhs.DealItemValue) {
+            total.DealItemValue = DealItemValue;
+            total.NumItems = NumItems;
+        } else {
+            total.DealItemValue = rhs.DealItemValue;
+            total.NumItems = rhs.NumItems;
+        }
     }
     return total;
 }

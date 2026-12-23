@@ -67,73 +67,82 @@ void TradeKnowledge::CalculateBestTradeRouteValue() {
     if (!player) return;
 
     uint uiYieldCount = GameCore::Definitions::GetYieldDefinitions().GetCount();
-    auto* storage = static_cast<GameCore::FixedPoint*>(
-        __builtin_alloca(sizeof(GameCore::FixedPoint) * uiYieldCount));
-    GameCore::FixedPointBufferVector aTradeRouteOriginYields(storage, uiYieldCount);
-    storage = static_cast<GameCore::FixedPoint*>(
-        __builtin_alloca(sizeof(GameCore::FixedPoint) * uiYieldCount));
-    GameCore::FixedPointBufferVector aTradeRouteDestinationYields(storage, uiYieldCount);
+    GameCore::FixedPointBufferVector aTradeRouteOriginYields(
+        static_cast<GameCore::FixedPoint*>(
+            __builtin_alloca(sizeof(GameCore::FixedPoint) * uiYieldCount)),
+        uiYieldCount);
+    GameCore::FixedPointBufferVector aTradeRouteDestinationYields(
+        static_cast<GameCore::FixedPoint*>(
+            __builtin_alloca(sizeof(GameCore::FixedPoint) * uiYieldCount)),
+        uiYieldCount);
     GameCore::AI::CityTradeInfo kTemp;
 
-    for (const auto& city : player->GetCities().GetList()) {
-        const auto& cityTrade = city.GetCityBuildAI().GetTrade();
-        for (const auto& cityKnowledge : player->GetTargets().GetKnowledgeBase().GetKnownCities()) {
-            if (!cityTrade.HasTradePathTo(cityKnowledge.GetId())) continue;
+    const auto& cities = player->GetCities().GetList();
+    auto cityIt = cities.begin();
+    const auto cityEnd = cities.end();
+    if (cityIt != cityEnd) {
+        do {
+            const auto& city = *cityIt;
+            const auto& cityTrade = city.GetCityBuildAI().GetTrade();
+            for (const auto& cityKnowledge : player->GetTargets().GetKnowledgeBase().GetKnownCities()) {
+                if (!cityTrade.HasTradePathTo(cityKnowledge.GetId())) continue;
 
-            kTemp.Clear();
-            GameCore::FixedPoint xValue{0};
-            GameCore::FixedPoint xHighestOriginValue{0};
-            GameCore::FixedPoint xHighestDestinationValue{0};
-            if (cityKnowledge.GetOwner() != player->GetID() &&
-                !player->IsAtWarWith(cityKnowledge.GetOwner())) {
-                GameCore::Rules::Economic::Get().CalculateTradeRouteOriginYields(
-                    city.GetComponentID(), cityKnowledge.GetId(), &aTradeRouteOriginYields,
-                    static_cast<GameCore::ResourceTypes>(-1), true);
+                kTemp.Clear();
+                GameCore::FixedPoint xValue{0};
+                GameCore::FixedPoint xHighestOriginValue{0};
+                GameCore::FixedPoint xHighestDestinationValue{0};
+                if (cityKnowledge.GetOwner() != player->GetID() &&
+                    !player->IsAtWarWith(cityKnowledge.GetOwner())) {
+                    GameCore::Rules::Economic::Get().CalculateTradeRouteOriginYields(
+                        city.GetComponentID(), cityKnowledge.GetId(), &aTradeRouteOriginYields,
+                        static_cast<GameCore::ResourceTypes>(-1), true);
 
-                for (const auto& yield : GameCore::Definitions::GetYieldDefinitions()) {
-                    const auto yieldType = static_cast<GameCore::YieldTypes>(yield->GetCollectionIndex());
-                    xValue = GameCore::AI::ValueManager::NormalizeYields(
-                        aTradeRouteOriginYields[static_cast<size_t>(yieldType)], yieldType, player);
-                    kTemp.m_kTradeYieldValuesForOriginCity[static_cast<unsigned int>(yieldType)] = xValue;
-                    kTemp.m_xTotalValue += xValue;
-                    if (xValue >= xHighestOriginValue) {
-                        xHighestOriginValue = xValue;
-                        kTemp.m_eBestYieldForOriginCity = yieldType;
+                    for (const auto& yield : GameCore::Definitions::GetYieldDefinitions()) {
+                        const auto yieldType = static_cast<GameCore::YieldTypes>(yield->GetCollectionIndex());
+                        xValue = GameCore::AI::ValueManager::NormalizeYields(
+                            aTradeRouteOriginYields[static_cast<size_t>(yieldType)], yieldType, player);
+                        kTemp.m_kTradeYieldValuesForOriginCity[static_cast<unsigned int>(yieldType)] = xValue;
+                        kTemp.m_xTotalValue += xValue;
+                        if (xValue >= xHighestOriginValue) {
+                            xHighestOriginValue = xValue;
+                            kTemp.m_eBestYieldForOriginCity = yieldType;
+                        }
+                    }
+                } else if (cityKnowledge.GetOwner() == player->GetID()) {
+                    GameCore::Rules::Economic::Get().CalculateTradeRouteOriginYields(
+                        city.GetComponentID(), cityKnowledge.GetId(), &aTradeRouteOriginYields,
+                        static_cast<GameCore::ResourceTypes>(-1), true);
+                    GameCore::Rules::Economic::Get().CalculateTradeRouteDestinationYields(
+                        city.GetComponentID(), cityKnowledge.GetId(), &aTradeRouteDestinationYields,
+                        static_cast<GameCore::ResourceTypes>(-1), true);
+
+                    for (const auto& yield : GameCore::Definitions::GetYieldDefinitions()) {
+                        const auto yieldType = static_cast<GameCore::YieldTypes>(yield->GetCollectionIndex());
+                        xValue = GameCore::AI::ValueManager::NormalizeYields(
+                            aTradeRouteOriginYields[static_cast<size_t>(yieldType)], yieldType, player);
+                        kTemp.m_kTradeYieldValuesForOriginCity[static_cast<unsigned int>(yieldType)] = xValue;
+                        kTemp.m_xTotalValue += xValue;
+                        if (xValue >= xHighestOriginValue) {
+                            xHighestOriginValue = xValue;
+                            kTemp.m_eBestYieldForOriginCity = yieldType;
+                        }
+
+                        xValue = GameCore::AI::ValueManager::NormalizeYields(
+                            aTradeRouteDestinationYields[static_cast<size_t>(yieldType)], yieldType, player);
+                        kTemp.m_kTradeYieldValuesForDestinationCity[static_cast<unsigned int>(yieldType)] = xValue;
+                        kTemp.m_xTotalValue += xValue;
+                        if (xValue >= xHighestDestinationValue) {
+                            xHighestDestinationValue = xValue;
+                            kTemp.m_eBestYieldForDestinationCity = yieldType;
+                        }
                     }
                 }
-            } else if (cityKnowledge.GetOwner() == player->GetID()) {
-                GameCore::Rules::Economic::Get().CalculateTradeRouteOriginYields(
-                    city.GetComponentID(), cityKnowledge.GetId(), &aTradeRouteOriginYields,
-                    static_cast<GameCore::ResourceTypes>(-1), true);
-                GameCore::Rules::Economic::Get().CalculateTradeRouteDestinationYields(
-                    city.GetComponentID(), cityKnowledge.GetId(), &aTradeRouteDestinationYields,
-                    static_cast<GameCore::ResourceTypes>(-1), true);
 
-                for (const auto& yield : GameCore::Definitions::GetYieldDefinitions()) {
-                    const auto yieldType = static_cast<GameCore::YieldTypes>(yield->GetCollectionIndex());
-                    xValue = GameCore::AI::ValueManager::NormalizeYields(
-                        aTradeRouteOriginYields[static_cast<size_t>(yieldType)], yieldType, player);
-                    kTemp.m_kTradeYieldValuesForOriginCity[static_cast<unsigned int>(yieldType)] = xValue;
-                    kTemp.m_xTotalValue += xValue;
-                    if (xValue >= xHighestOriginValue) {
-                        xHighestOriginValue = xValue;
-                        kTemp.m_eBestYieldForOriginCity = yieldType;
-                    }
-
-                    xValue = GameCore::AI::ValueManager::NormalizeYields(
-                        aTradeRouteDestinationYields[static_cast<size_t>(yieldType)], yieldType, player);
-                    kTemp.m_kTradeYieldValuesForDestinationCity[static_cast<unsigned int>(yieldType)] = xValue;
-                    kTemp.m_xTotalValue += xValue;
-                    if (xValue >= xHighestDestinationValue) {
-                        xHighestDestinationValue = xValue;
-                        kTemp.m_eBestYieldForDestinationCity = yieldType;
-                    }
-                }
+                if (m_bestTradeCity.m_xTotalValue < kTemp.m_xTotalValue)
+                    m_bestTradeCity = std::move(kTemp);
             }
-
-            if (m_bestTradeCity.m_xTotalValue < kTemp.m_xTotalValue)
-                m_bestTradeCity = std::move(kTemp);
-        }
+            ++cityIt;
+        } while (cityIt != cityEnd);
     }
 }
 
