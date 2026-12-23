@@ -412,9 +412,9 @@ PlayerTypes Resolution::CalculateWinningPlayer() {
 
     int trueWinnerOption1 = -1;
     int trueWinnerOption2 = -1;
-    if (maxVotesOption1 != 0 && winningTargetsOption1.size() == 1)
+    if (winningTargetsOption1.size() == 1 && maxVotesOption1 != 0)
         trueWinnerOption1 = static_cast<int>(winningTargetsOption1[0]);
-    if (maxVotesOption2 != 0 && winningTargetsOption2.size() == 1)
+    if (winningTargetsOption2.size() == 1 && maxVotesOption2 != 0)
         trueWinnerOption2 = static_cast<int>(winningTargetsOption2[0]);
 
     if (maxVotesOption1 != 0 && trueWinnerOption1 == -1) {
@@ -467,11 +467,11 @@ PlayerTypes Resolution::CalculateWinningPlayer() {
             winningTargetsOption1 = vWinnerTemp;
         }
         if (winningTargetsOption1.size() >= 2) {
+            vWinnerTemp.clear();
             TargetVector<int> vSpecialTotalFavor;
             for (uint winningTarget : winningTargetsOption1)
                 vSpecialTotalFavor.push_back(vPlayerTotalFavor[winningTarget]);
             int lowestFavor = *std::min_element(vSpecialTotalFavor.begin(), vSpecialTotalFavor.end());
-            vWinnerTemp.clear();
             for (uint winningTarget : winningTargetsOption1) {
                 if (vPlayerTotalFavor[winningTarget] == lowestFavor) vWinnerTemp.push_back(winningTarget);
             }
@@ -530,11 +530,11 @@ PlayerTypes Resolution::CalculateWinningPlayer() {
             winningTargetsOption2 = vWinnerTemp;
         }
         if (winningTargetsOption2.size() >= 2) {
+            vWinnerTemp.clear();
             TargetVector<int> vSpecialTotalFavor;
             for (uint winningTarget : winningTargetsOption2)
                 vSpecialTotalFavor.push_back(vPlayerTotalFavor[winningTarget]);
             int lowestFavor = *std::min_element(vSpecialTotalFavor.begin(), vSpecialTotalFavor.end());
-            vWinnerTemp.clear();
             for (uint winningTarget : winningTargetsOption2) {
                 if (vPlayerTotalFavor[winningTarget] == lowestFavor) vWinnerTemp.push_back(winningTarget);
             }
