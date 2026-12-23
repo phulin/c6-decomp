@@ -122,6 +122,93 @@ void Research::OnResearchCompleted(GameCore::TechTypes completedTech) {
     QueueNextTech(completedTech);
 }
 
+// Linux XP2 RVA 0x2185a70
+void Research::DoTurnActivate(GameCore::AI::Control::ControlPriority priority,
+                              bool firstActivation) {
+    const auto& controlManager = m_pPlayer->GetAiControlManager();
+    (void)controlManager;
+    if (!(m_priority == priority) || !firstActivation) return;
+
+    m_turnsRemainingOnCurrentResearch = m_pPlayer->GetTechs().GetTurnsLeft();
+    for (auto& contract : m_managedContracts.edit()) {
+        if (contract.get() &&
+            (contract->GetProgress() == Control::Contract::ContractProgress::CP_IN_PROGRESS ||
+             contract->GetProgress() == Control::Contract::ContractProgress::CP_ACCEPTED) &&
+            contract->Validate(*this)) {
+            if (contract->Update(*this)) contract->Execute(*this);
+        } else {
+            if (contract.get()) contract->Update(*this);
+            contract.Release();
+        }
+    }
+
+    for (auto& analysis : m_treeAnalysis.edit()) {
+        analysis.CalculateFullValue(m_treeAnalysis.get(),
+                                    m_favoredTechs.get()[static_cast<int>(analysis.GoalTech())]);
+    }
+    m_managedContracts.edit().erase(
+        std::remove(m_managedContracts.edit().begin(), m_managedContracts.edit().end(), nullptr),
+        m_managedContracts.edit().end());
+
+    GameCore::TechTypes currentResearch = m_pPlayer->GetTechs().GetResearchingTech();
+    if (currentResearch == GameCore::TechTypes{-1}) {
+        if (!m_pPlayer->IsHuman()) QueueNextTech(GameCore::TechTypes{-1});
+    } else {
+        int progressBias = Context::Globals::GetParameters()->AI_CURRENT_TASK_BIAS();
+        GameCore::FixedPoint currentScore = m_treeAnalysis.get()[static_cast<int>(
+            m_researchTarget != GameCore::TechTypes{-1} ? m_researchTarget.get() : currentResearch)]
+                                      .Value();
+        // Linux XP2 RVA 0x2187280
+        const auto replace = [](const TechTreeAnalysis& best,
+                                const TechTreeAnalysis& challenger) {
+            return best.Value() < challenger.Value() && !challenger.HasTech();
+        };
+        const TechTreeAnalysis* bestScoringTech = m_treeAnalysis.get().begin();
+        if (bestScoringTech != m_treeAnalysis.get().end()) {
+            for (auto* challenger = bestScoringTech + 1;
+                 challenger != m_treeAnalysis.get().end(); ++challenger) {
+                if (replace(*bestScoringTech, *challenger)) bestScoringTech = challenger;
+            }
+        }
+        if (bestScoringTech != m_treeAnalysis.get().end() &&
+            bestScoringTech->NextTech() != currentResearch &&
+            bestScoringTech->Value() >
+                currentScore + GameCore::FixedPoint{progressBias * 10} &&
+            m_pPlayer->GetTechs().CanResearch(bestScoringTech->NextTech()) &&
+            bestScoringTech->NextTech() == bestScoringTech->GoalTech()) {
+            for (auto& contract : m_managedContracts.edit()) contract->Update(*this);
+            if (!m_pPlayer->IsHuman()) QueueNextTech(GameCore::TechTypes{-1});
+        }
+    }
+
+    Reporting::Event::Send(Reporting::Event::Type{0x48062f97u},
+                           static_cast<int>(m_pPlayer->GetID()), -1);
+    if (m_pPlayer->IsHuman()) return;
+
+    std::stable_sort(
+        m_treeAnalysis.edit().begin(), m_treeAnalysis.edit().end(),
+        // Linux XP2 RVA 0x2187620
+        [](const TechTreeAnalysis& first, const TechTreeAnalysis& second) {
+            return first.SoloValue() > second.SoloValue();
+        });
+    {
+        ::Types::Vector<GameCore::TechTypes, ::Types::LinearAlloc::Default<1, 0>> desiredTechs;
+        desiredTechs.reserve(m_treeAnalysis.edit().size());
+        for (auto& analysis : m_treeAnalysis.edit()) {
+            if (analysis.GetNumTurns() >= 0 && !analysis.HasBoost())
+                desiredTechs.push_back(analysis.GoalTech());
+        }
+        m_boostManager.edit().ManageBoosts(desiredTechs, "Seek Tech Boost");
+        std::stable_sort(
+            m_treeAnalysis.edit().begin(), m_treeAnalysis.edit().end(),
+            // Linux XP2 RVA 0x2188460
+            [](const TechTreeAnalysis& first, const TechTreeAnalysis& second) {
+                return first.GoalTech() < second.GoalTech();
+            });
+    }
+    if (firstActivation) LogTechScores();
+}
+
 // Linux XP2 RVA 0x2186110
 void Research::QueueNextTech(GameCore::TechTypes completedTech) {
     if (m_pPlayer->IsHuman()) return;
@@ -409,94 +496,6 @@ void Research::Read(Serialization::IStream& stream) {
     Serialization::ReadVersioned(stream, m_turnsRemainingOnCurrentResearch, version, 4, 0);
     InitArchive();
     m_Initialized = true;
-}
-
-// Linux XP2 RVA 0x2185a70
-void Research::DoTurnActivate(GameCore::AI::Control::ControlPriority priority,
-                              bool firstActivation) {
-    const auto& controlManager = m_pPlayer->GetAiControlManager();
-    (void)controlManager;
-    if (!(m_priority == priority) || !firstActivation) return;
-
-    m_turnsRemainingOnCurrentResearch = m_pPlayer->GetTechs().GetTurnsLeft();
-    for (auto& contract : m_managedContracts.edit()) {
-        if (contract.get() &&
-            (contract->GetProgress() == Control::Contract::ContractProgress::CP_IN_PROGRESS ||
-             contract->GetProgress() == Control::Contract::ContractProgress::CP_ACCEPTED) &&
-            contract->Validate(*this)) {
-            if (contract->Update(*this)) contract->Execute(*this);
-        } else {
-            if (contract.get()) contract->Update(*this);
-            contract.Release();
-        }
-    }
-
-    for (auto& analysis : m_treeAnalysis.edit()) {
-        analysis.CalculateFullValue(m_treeAnalysis.get(),
-                                    m_favoredTechs.get()[static_cast<int>(analysis.GoalTech())]);
-    }
-    m_managedContracts.edit().erase(
-        std::remove(m_managedContracts.edit().begin(), m_managedContracts.edit().end(), nullptr),
-        m_managedContracts.edit().end());
-
-    GameCore::TechTypes currentResearch = m_pPlayer->GetTechs().GetResearchingTech();
-    if (currentResearch == GameCore::TechTypes{-1}) {
-        if (!m_pPlayer->IsHuman()) QueueNextTech(GameCore::TechTypes{-1});
-    } else {
-        const auto* parameters = Context::Globals::GetParameters();
-        int progressBias = parameters->AI_CURRENT_TASK_BIAS();
-        GameCore::FixedPoint currentScore = m_treeAnalysis.get()[static_cast<int>(
-            m_researchTarget != GameCore::TechTypes{-1} ? m_researchTarget.get() : currentResearch)]
-                                      .Value();
-        // Linux XP2 RVA 0x2187280
-        const auto replace = [](const TechTreeAnalysis& best,
-                                const TechTreeAnalysis& challenger) {
-            return best.Value() < challenger.Value() && !challenger.HasTech();
-        };
-        const TechTreeAnalysis* bestScoringTech = m_treeAnalysis.get().begin();
-        if (bestScoringTech != m_treeAnalysis.get().end()) {
-            for (auto* challenger = bestScoringTech + 1;
-                 challenger != m_treeAnalysis.get().end(); ++challenger) {
-                if (replace(*bestScoringTech, *challenger)) bestScoringTech = challenger;
-            }
-        }
-        if (bestScoringTech != m_treeAnalysis.get().end() &&
-            bestScoringTech->NextTech() != currentResearch &&
-            bestScoringTech->Value() >
-                currentScore + GameCore::FixedPoint{progressBias * 10} &&
-            m_pPlayer->GetTechs().CanResearch(bestScoringTech->NextTech()) &&
-            bestScoringTech->NextTech() == bestScoringTech->GoalTech()) {
-            for (auto& contract : m_managedContracts.edit()) contract->Update(*this);
-            if (!m_pPlayer->IsHuman()) QueueNextTech(GameCore::TechTypes{-1});
-        }
-    }
-
-    Reporting::Event::Send(Reporting::Event::Type{0x48062f97u},
-                           static_cast<int>(m_pPlayer->GetID()), -1);
-    if (m_pPlayer->IsHuman()) return;
-
-    std::stable_sort(
-        m_treeAnalysis.edit().begin(), m_treeAnalysis.edit().end(),
-        // Linux XP2 RVA 0x2187620
-        [](const TechTreeAnalysis& first, const TechTreeAnalysis& second) {
-            return first.SoloValue() > second.SoloValue();
-        });
-    {
-        ::Types::Vector<GameCore::TechTypes, ::Types::LinearAlloc::Default<1, 0>> desiredTechs;
-        desiredTechs.reserve(m_treeAnalysis.edit().size());
-        for (auto& analysis : m_treeAnalysis.edit()) {
-            if (analysis.GetNumTurns() >= 0 && !analysis.HasBoost())
-                desiredTechs.push_back(analysis.GoalTech());
-        }
-        m_boostManager.edit().ManageBoosts(desiredTechs, "Seek Tech Boost");
-        std::stable_sort(
-            m_treeAnalysis.edit().begin(), m_treeAnalysis.edit().end(),
-            // Linux XP2 RVA 0x2188460
-            [](const TechTreeAnalysis& first, const TechTreeAnalysis& second) {
-                return first.GoalTech() < second.GoalTech();
-            });
-    }
-    if (firstActivation) LogTechScores();
 }
 
 // Linux XP2 RVA 0x2185930
