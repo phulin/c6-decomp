@@ -1,0 +1,68 @@
+#include "FixedPointT.inl"
+#include "GameCore/AI/RequestAssistanceEvaluator.hpp"
+#include "GameCore/AI/DiploActions/Functions.hpp"
+#include "GameCore/AI/Diplomatic.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include <algorithm>
+
+namespace GameCore::AI {
+
+extern DiplomaticActions INDEX_DIPLOACTION_REQUEST_ASSISTANCE;
+
+// Linux XP2 RVA 0x208b2e0
+GameCore::FixedPoint RequestAssistanceEvaluator::Desirability(
+    const GameCore::Player::Instance & owner,
+    const GameCore::Player::Instance & other,
+    const GameCore::AI::Diplomatic * diplo) {
+    GameCore::FixedPoint worth = DiploActions::GetActionWorth(
+        owner, other, diplo, INDEX_DIPLOACTION_REQUEST_ASSISTANCE);
+
+    const int numWars = owner.GetDiplomacy().NumMajorCivWars();
+    worth *= GameCore::FixedPoint{numWars} /
+        GameCore::FixedPoint{std::max(
+            1, GameCore::Player::Manager::GetInstance().GetAliveMajorsCount())};
+
+    const int ownerThreat = diplo->GetThreatRanking(GameCore::PlayerTypes{owner.GetID()});
+    const int otherThreat = diplo->GetThreatRanking(GameCore::PlayerTypes{other.GetID()});
+    const int bestThreat = std::min(ownerThreat, otherThreat);
+    worth += GameCore::FixedPoint{bestThreat * 10 - 10};
+    return worth;
+}
+
+// Linux XP2 RVA 0x208b1d0
+GameCore::FixedPoint RequestAssistanceEvaluator::Cost(
+    const GameCore::Player::Instance & owner,
+    const GameCore::Player::Instance & other,
+    const GameCore::AI::Diplomatic * diplo) {
+    GameCore::FixedPoint cost = DiploActions::GetActionCost(
+        owner, other, diplo, INDEX_DIPLOACTION_REQUEST_ASSISTANCE);
+
+    const auto & aliveMajorIDs = GameCore::Player::Manager::GetInstance().GetAliveMajorIDs();
+    auto begin = aliveMajorIDs.begin();
+    const auto end = aliveMajorIDs.end();
+    int numWars;
+    if (begin == end) {
+        numWars = 1;
+    } else {
+        numWars = 0;
+        do {
+            const GameCore::PlayerTypes & civId = *begin;
+            numWars += owner.GetDiplomacy().IsAtWarWith(civId);
+            ++begin;
+        } while (begin != end);
+        ++numWars;
+    }
+
+    GameCore::FixedPoint warCount{numWars};
+    cost *= warCount;
+
+    const int ownerThreat = diplo->GetThreatRanking(GameCore::PlayerTypes{owner.GetID()});
+    const int otherThreat = diplo->GetThreatRanking(GameCore::PlayerTypes{other.GetID()});
+    const int bestThreat = std::min(ownerThreat, otherThreat);
+    cost -= GameCore::FixedPoint{bestThreat * 10 - 10};
+    return cost;
+}
+
+} // namespace GameCore::AI
