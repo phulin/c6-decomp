@@ -3,8 +3,15 @@
 #include "FixedPointT.inl"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Stats.hpp"
+#include "GameCore/Unit/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
+
+namespace GameCore {
+extern PseudoYieldTypes PSEUDOYIELD_UNIT_COMBAT;
+}
 
 namespace GameCore::AI {
 
@@ -18,6 +25,30 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustUnitStrengthReductionEffe
         8591, 0x33, 0) StengthData;
     data->m_Amount = amount;
     return data;
+}
+
+// Linux XP2 RVA 0x20db390
+bool AdjustUnitStrengthReductionEffect::Analyze(
+    GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
+    if (!baseData) return false;
+
+    const auto* data = static_cast<const StengthData*>(baseData);
+    if (analysis.Unit) {
+        const float multiplier =
+            static_cast<float>(analysis.Unit->GetCombat(false)) /
+            static_cast<float>(Player::Manager::GetInstance()
+                                   .GetPlayer(analysis.Unit->GetOwner())
+                                   .GetStats()
+                                   .GetMaxMeleeStrengthTrained()) * 0.5f;
+        const FixedPoint expectedValue = ValueManager::NormalizePseudoYields(
+            FixedPoint{static_cast<float>(data->m_Amount) * multiplier * 0.01f},
+            GameCore::PSEUDOYIELD_UNIT_COMBAT,
+            &Player::Manager::GetInstance().GetPlayer(analysis.Unit->GetOwner()),
+            static_cast<PlayerTypes>(-1));
+        analysis.ExpectedBonusValue += ValueManager::DiscountFixedAmount(
+            expectedValue, FixedPoint{analysis.DiscountRate}, analysis.StartTurn).AsInt();
+    }
+    return true;
 }
 
 } // namespace GameCore::AI
