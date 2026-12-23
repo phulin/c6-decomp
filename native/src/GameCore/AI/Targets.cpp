@@ -357,8 +357,8 @@ void Targets::UnitKilled(const GameCore::Combat::Results & results) {
     if (attacker == m_player->GetID()) {
         if (attacker == GameCore::PlayerTypes(-1) || defender == GameCore::PlayerTypes(-1)) return;
     } else {
-        if (defender == GameCore::PlayerTypes(-1) || attacker == GameCore::PlayerTypes(-1)) return;
         if (defender != m_player->GetID()) return;
+        if (defender == GameCore::PlayerTypes(-1) || attacker == GameCore::PlayerTypes(-1)) return;
     }
 
     if (attackingUnit && attackingUnit->IsDead()) {

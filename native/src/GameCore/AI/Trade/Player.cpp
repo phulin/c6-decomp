@@ -251,7 +251,7 @@ void Player::ManageTradeRoutes(GameCore::AI::Economic*) {
 
 // Linux XP2 RVA 0x21b51a0
 void Player::UnlockNewRoute(GameCore::RouteTypes route) {
-    if (m_bestTechDrivenRoad < route) m_bestTechDrivenRoad = route;
+    m_bestTechDrivenRoad = std::max(m_bestTechDrivenRoad, route);
 }
 
 } // namespace GameCore::AI::Trade
