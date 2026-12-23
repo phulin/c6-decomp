@@ -2,6 +2,7 @@
 #include "FAutoVariableDestructor.inl"
 #include "Types/VectorLifetime.inl"
 #include "GameCore/Game/Climate/ClimateDataHandler.hpp"
+#include "GameCore/Game/Climate/ClimateDataModel.inl"
 #include "FAutoArchive.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"

@@ -90,10 +90,3 @@ bool StormModel::HasHexSufferedStorm(int iPlotIndex) const {
 }
 
 } // namespace GameCore::Game::Climate
-
-namespace GameCore::Game::Climate {
-
-// Linux XP2 RVA 0x2730d00
-StormModel::StormModel() = default;
-
-} // namespace GameCore::Game::Climate

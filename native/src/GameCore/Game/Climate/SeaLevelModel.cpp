@@ -25,9 +25,6 @@
 
 namespace GameCore::Game::Climate {
 
-// Linux XP2 RVA 0x2730cd0
-SeaLevelModel::SeaLevelModel() = default;
-
 // Linux XP2 RVA 0x29752e0
 int SeaLevelModel::GetClimateChangeForLastSeaLevelEvent() const {
     return ClimateData::GetClimateChangeForLastSeaLevelEvent();

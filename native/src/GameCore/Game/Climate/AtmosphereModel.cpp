@@ -110,10 +110,3 @@ int AtmosphereModel::GetFertilityRemovalChance() const {
 }
 
 } // namespace GameCore::Game::Climate
-
-namespace GameCore::Game::Climate {
-
-// Linux XP2 RVA 0x2730ce0
-AtmosphereModel::AtmosphereModel() = default;
-
-} // namespace GameCore::Game::Climate
