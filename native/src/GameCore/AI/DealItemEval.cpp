@@ -30,7 +30,11 @@ GameCore::AI::DealItemEval DealItemEval::operator+(const GameCore::AI::DealItemE
 
 // Linux XP2 RVA 0x2065600
 bool DealItemEval::operator>(const GameCore::AI::DealItemEval & rhs) const {
-    if ((NumItems < 3) != (rhs.NumItems < 3)) return NumItems < 3;
+    if (NumItems >= 3) {
+        if (rhs.NumItems < 3) return false;
+    } else if (rhs.NumItems >= 3) {
+        return true;
+    }
     return DealItemValue > rhs.DealItemValue;
 }
 
