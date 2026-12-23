@@ -9,6 +9,7 @@
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/CivicAnalysis.hpp"
 #include "GameCore/AI/Control/Handle.hpp"
+#include "GameCore/AI/Control/Contract.hpp"
 #include "GameCore/AI/Control/Manager.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
@@ -376,6 +377,126 @@ void CultureAi::InitArchive() {
     logging->SetTypeEnabled(
         0xbbf4c665u,
         Context::Globals::GetLogging()->IsEnabled(0x10b39140u));
+}
+
+// Linux XP2 RVA 0x202cf40
+GameCore::Player::Culture & CultureAi::GetCulture() {
+    return m_player->EditCulture();
+}
+
+// Linux XP2 RVA 0x202cf60
+const GameCore::Player::Culture & CultureAi::GetCulture() const {
+    return m_player->GetCulture();
+}
+
+// Linux XP2 RVA 0x2036990
+bool CultureAi::IsResolutionDisfavored(GameCore::ResolutionTypes res) const {
+    return m_favoredResolutions.get().at(static_cast<std::size_t>(res)) < 0;
+}
+
+// Linux XP2 RVA 0x2038e30
+bool CultureAi::IsDiscussionDisfavored(GameCore::DiscussionTypes res) const {
+    return m_favoredDiscussions.get().at(static_cast<std::size_t>(res)) < 0;
+}
+
+// Linux XP2 RVA 0x2036970
+bool CultureAi::IsResolutionFavored(GameCore::ResolutionTypes res) const {
+    return m_favoredResolutions.get().at(static_cast<std::size_t>(res)) > 0;
+}
+
+// Linux XP2 RVA 0x2038e10
+bool CultureAi::IsDiscussionFavored(GameCore::DiscussionTypes res) const {
+    return m_favoredDiscussions.get().at(static_cast<std::size_t>(res)) > 0;
+}
+
+// Linux XP2 RVA 0x21d5580
+GameCore::FixedPoint CultureAi::GetValueOfGovt(GameCore::GovernmentTypes govt) const {
+    return m_govtValues.get()[static_cast<int>(govt)];
+}
+
+// Linux XP2 RVA 0x21d5bc0
+GameCore::FixedPoint CultureAi::BestPolicyValue(GameCore::GovernmentSlotTypes slotType) const {
+    return m_bestSlotPolicyValues.get().at(static_cast<std::size_t>(slotType));
+}
+
+// Linux XP2 RVA 0x202d110
+GameCore::FixedPoint CultureAi::GetValueOfPolicy(GameCore::PolicyTypes policy) const {
+    if (policy != GameCore::PolicyTypes{-1}) {
+        return m_policyAnalyzers.get()[static_cast<int>(policy)].Value();
+    }
+    return GameCore::FixedPoint{0};
+}
+
+// Linux XP2 RVA 0x202b230
+GameCore::FixedPoint CultureAi::CivicValue(GameCore::CivicTypes civic) const {
+    if (civic != GameCore::CivicTypes{-1}) {
+        return m_civicAnalyzers.get()[static_cast<int>(civic)].Value();
+    }
+    return ValueManager::INVALID_PV;
+}
+
+// Linux XP2 RVA 0x20307c0
+bool CultureAi::ReceiveContract(GameCore::AI::Control::Handle & contract) {
+    if (!contract->Validate(*this)) return false;
+    m_managedContracts.edit().push_back(contract);
+    return true;
+}
+
+// Linux XP2 RVA 0x202d070
+void CultureAi::IncreasePriority(GameCore::CivicTypes civic, GameCore::FixedPoint amount) {
+    if (m_civicAnalyzers.get()[static_cast<int>(civic)].Value() >= GameCore::FixedPoint{0}) {
+        m_civicAnalyzers.edit()[static_cast<int>(civic)].Increase(amount);
+    }
+}
+
+// Linux XP2 RVA 0x2030df0
+void CultureAi::OnEmergencyStarts(GameCore::PlayerTypes target,
+                                  GameCore::EmergencyTypes emergency,
+                                  int startingTurn) {
+    const auto & emergencyDefn = Definitions::GetEmergencyAllianceDefinitions().At(
+        static_cast<uint>(emergency));
+    const auto * emergency_Xp2Defn = Definitions::GetEmergencyAlliance_XP2Definitions().Find(
+        emergencyDefn->GetEmergencyTypeHash());
+    if (emergency_Xp2Defn != nullptr) {
+        for (const auto *const & discussionDef : emergency_Xp2Defn->GetDiscussionCollectionReference()) {
+            GameCore::DiscussionTypes discussion{
+                static_cast<int>(discussionDef->GetCollectionIndex())};
+            if (IsDiscussionFavored(discussion)) {
+                for (const auto *const & aiChange : discussionDef->GetAiChangeCollectionReference()) {
+                    if (aiChange->GetPseudoYieldReference() != nullptr) {
+                        GameCore::FixedPoint value{aiChange->GetValue()};
+                        m_congressPseudoYieldPreferences.edit()[static_cast<std::size_t>(
+                            aiChange->GetPseudoYieldReference()->GetCollectionIndex())] += value;
+                    }
+                }
+            }
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2030f50
+void CultureAi::OnEmergencyEnds(GameCore::PlayerTypes target,
+                                GameCore::EmergencyTypes emergency,
+                                int startingTurn) {
+    const auto & emergencyDefn = Definitions::GetEmergencyAllianceDefinitions().At(
+        static_cast<uint>(emergency));
+    const auto * emergency_Xp2Defn = Definitions::GetEmergencyAlliance_XP2Definitions().Find(
+        emergencyDefn->GetEmergencyTypeHash());
+    if (emergency_Xp2Defn != nullptr) {
+        for (const auto *const & discussionDef : emergency_Xp2Defn->GetDiscussionCollectionReference()) {
+            GameCore::DiscussionTypes discussion{
+                static_cast<int>(discussionDef->GetCollectionIndex())};
+            if (IsDiscussionFavored(discussion)) {
+                for (const auto *const & aiChange : discussionDef->GetAiChangeCollectionReference()) {
+                    if (aiChange->GetPseudoYieldReference() != nullptr) {
+                        GameCore::FixedPoint value{aiChange->GetValue()};
+                        m_congressPseudoYieldPreferences.edit()[static_cast<std::size_t>(
+                            aiChange->GetPseudoYieldReference()->GetCollectionIndex())] -= value;
+                    }
+                }
+            }
+        }
+    }
 }
 
 } // namespace GameCore::AI
