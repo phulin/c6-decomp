@@ -1387,9 +1387,6 @@ int GameCore::Unit::Instance::GetMaxDamage() const {
     return GameCore::Context::Globals::GetParameters()->COMBAT_MAX_HIT_POINTS();
 }
 
-// Linux XP2 RVA 0x20a9180
-int GameCore::Unit::Instance::GetDamage() const { return m_iDamage.get(); }
-
 // Linux XP2 RVA 0x2c43a70
 bool GameCore::Unit::Instance::GetNeedsMovementCompletion() const { return m_bNeedsMovementCompletion.get(); }
 

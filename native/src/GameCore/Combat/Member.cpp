@@ -106,17 +106,8 @@ Member::PreviewText* Member::FindPreviewText(Member::PreviewTextType eType) {
 // Linux XP2 RVA 0x28e15b0
 int Member::GetDamageFrom() const { return m_iDamageFrom; }
 
-// Linux XP2 RVA 0x28e05f0
-void Member::SetDamageFrom(int iDamageFrom) { m_iDamageFrom = static_cast<int16>(iDamageFrom); }
-
 // Linux XP2 RVA 0x2168330
 int Member::GetDamageTo() const { return m_iDamageTo; }
-
-// Linux XP2 RVA 0x28e05d0
-void Member::SetDamageTo(int iDamage) { m_iDamageTo = static_cast<int16>(iDamage); }
-
-// Linux XP2 RVA 0x28e05e0
-void Member::SetFinalDamageTo(int iFinalDamage) { m_iFinalDamageTo = static_cast<int16>(iFinalDamage); }
 
 // Linux XP2 RVA 0x2168340
 int Member::GetDefenseDamageTo() const { return m_iDefenseDamageTo; }

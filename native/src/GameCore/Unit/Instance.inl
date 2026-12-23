@@ -5,6 +5,11 @@
 
 namespace GameCore::Unit {
 
+// Linux XP2 RVA 0x20a9180
+inline int Instance::GetDamage() const {
+    return m_iDamage.get();
+}
+
 // Linux XP2 RVA 0x213d020
 inline Experience& Instance::EditExperience() {
     return m_kExperience.edit();

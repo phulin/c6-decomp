@@ -797,11 +797,6 @@ int GameCore::Game::GlobalParameters::BARBARIAN_DEFENSE_RANGED_UNITS() const {
     return m_BARBARIAN_DEFENSE_RANGED_UNITS;
 }
 
-// Linux XP2 RVA 0x21c1170
-int GameCore::Game::GlobalParameters::COMBAT_MAX_HIT_POINTS() const {
-    return m_COMBAT_MAX_HIT_POINTS;
-}
-
 // Linux XP2 RVA 0x21d5900
 int GameCore::Game::GlobalParameters::STRATEGIC_RESOURCE_MINIMUM_FOR_PRODUCTION_ANYWHERE() const {
     return m_STRATEGIC_RESOURCE_MINIMUM_FOR_PRODUCTION_ANYWHERE;
