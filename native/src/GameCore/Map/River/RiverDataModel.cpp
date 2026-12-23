@@ -205,6 +205,11 @@ bool RiverDataModel::HasWonderOnFloodplain(BuildingTypes eBuilding, NamedRiverTy
     return false;
 }
 
+// Linux XP2 RVA 0x2dea1e0
+bool Manager::AvoidsRandomEvent(int iPlotIndex, GameCore::RandomEventTypes eEvent) const {
+    return GetRiverModel().RiverDataModel::AvoidsRandomEvent(iPlotIndex, eEvent);
+}
+
 // Linux XP2 RVA 0x2de5ee0
 bool RiverDataModel::AvoidsRandomEvent(int iPlotIndex, RandomEventTypes eEvent) const {
     const auto * definition = GameCore::Definitions::GetRandomEventDefinitions().Find(static_cast<uint32_t>(eEvent));

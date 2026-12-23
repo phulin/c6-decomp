@@ -240,11 +240,6 @@ bool River::Manager::HasWonderOnFloodplain(GameCore::BuildingTypes eBuilding, Ga
     return GetRiverModel().GameCore::Map::River::RiverDataModel::HasWonderOnFloodplain(eBuilding, eRiver, false, eFilterByPlayer, eOwningPlayer);
 }
 
-// Linux XP2 RVA 0x2dea1e0
-bool River::Manager::AvoidsRandomEvent(int iPlotIndex, GameCore::RandomEventTypes eEvent) const {
-    return GetRiverModel().GameCore::Map::River::RiverDataModel::AvoidsRandomEvent(iPlotIndex, eEvent);
-}
-
 // Linux XP2 RVA 0x21d5730
 bool River::Manager::IsPlotFloodable(int plotIndex) const {
     return GetRiverModel().GameCore::Map::River::RiverDataModel::IsPlotFloodable(plotIndex);

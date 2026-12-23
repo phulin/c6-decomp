@@ -1,4 +1,4 @@
-#include "Types/VectorLifetime.inl"
+#include "Types/Vector.inl"
 #include "GameCore/Cache/Player/WMDs.hpp"
 #include "GameCore/Cache/Player/Instance.hpp"
 #include "GameCore/Cache/PlayerWMDs/EventStream/Entry.hpp"
