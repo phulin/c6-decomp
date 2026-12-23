@@ -9,7 +9,7 @@
 #include "GameCore/Message/Functions.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/AI/Economic.hpp"
-#include "GameCore/AI/Control/Contract.hpp"
+#include "GameCore/AI/Control/Contract.inl"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/Control/Handle.hpp"

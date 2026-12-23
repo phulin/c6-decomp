@@ -6,7 +6,7 @@
 #include "FAutoVariableDestructor.inl"
 #include "GameCore/InvalidID.hpp"
 #include "AutoVariable/Functions.hpp"
-#include "GameCore/AI/Control/Contract.hpp"
+#include "GameCore/AI/Control/Contract.inl"
 #include "FAutoArchive.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/AI/CityBuild.hpp"
@@ -15,6 +15,10 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include <utility>
+#include "GameCore/AI/Control/CivicResearchContract.hpp"
+#include "GameCore/AI/Control/DiplomaticActionContract.hpp"
+#include "GameCore/AI/Control/PurchasePlotContract.hpp"
+#include "GameCore/AI/Control/TechResearchContract.hpp"
 #include "GameCore/AI/Control/UnitRequestContract.hpp"
 #include "GameCore/AI/CultureAi.hpp"
 #include "GameCore/AI/Diplomatic.hpp"
@@ -415,6 +419,25 @@ void Contract::MarkContractAccepted() {
 void Contract::SetTimeLimit(int limit) {
     m_timeLimit = limit;
 }
+
+template void Contract::LogContract<Religious>(GameCore::Interfaces::ILogFile1*, const Religious&) const;
+
+// Linux XP2 RVA 0x1fe4c00
+template const UnitRequestContract* Handle::As<UnitRequestContract>() const;
+// Linux XP2 RVA 0x26d1670
+template const TechResearchContract* Handle::As<TechResearchContract>() const;
+// Linux XP2 RVA 0x26d1690
+template const CivicResearchContract* Handle::As<CivicResearchContract>() const;
+// Linux XP2 RVA 0x26d16b0
+template TechResearchContract* Handle::As<TechResearchContract>();
+// Linux XP2 RVA 0x26d1760
+template CivicResearchContract* Handle::As<CivicResearchContract>();
+// Linux XP2 RVA 0x26e0200
+template const PurchasePlotContract* Handle::As<PurchasePlotContract>() const;
+// Linux XP2 RVA 0x26e0210
+template PurchasePlotContract* Handle::As<PurchasePlotContract>();
+// Linux XP2 RVA 0x2702ed0
+template DiplomaticActionContract* Handle::As<DiplomaticActionContract>();
 
 } // namespace GameCore::AI::Control
 

@@ -25,6 +25,7 @@
 #include "GameCore/AI/CityPlotEvaluation.hpp"
 #include "GameCore/AI/CityPlotReservationInfo.hpp"
 #include "GameCore/AI/Control/Contract.hpp"
+#include "GameCore/AI/Control/Handle.inl"
 #include "GameCore/AI/Control/Handle.hpp"
 #include "GameCore/AI/Control/Manager.hpp"
 #include "GameCore/AI/Control/UnitRequestContract.hpp"
