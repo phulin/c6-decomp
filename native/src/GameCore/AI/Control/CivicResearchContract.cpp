@@ -4,6 +4,8 @@
 #include "GameCore/Definition/Civic.hpp"
 #include "FixedPointT.inl"
 #include "Serialization/FieldStreams.inl"
+#include "FAutoVariableConstructor.inl"
+#include "FAutoVariableDestructor.inl"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/AI/Control/CivicResearchContract.hpp"
 #include "GameCore/AI/Control/Handle.hpp"
@@ -16,8 +18,8 @@ namespace GameCore::AI::Control {
 
 // Linux XP2 RVA 0x200c9d0
 CivicResearchContract::CivicResearchContract()
-    : m_goalCivic("m_goalCivic", m_syncArchive, CivicTypes{-1}),
-      m_nextCivic("m_nextCivic", m_syncArchive, CivicTypes{-1}) {}
+    : m_goalCivic("m_goalCivic", m_syncArchive, CivicTypes{-1}, false),
+      m_nextCivic("m_nextCivic", m_syncArchive, CivicTypes{-1}, false) {}
 
 } // namespace GameCore::AI::Control
 
@@ -32,6 +34,12 @@ Handle CivicResearchContract::Initialize(CivicTypes goalCivic, int priority, int
     m_goalCivic = goalCivic;
     SetPresentValue(FixedPoint{presentValue});
     return InitializeBase(owner, UINT32_MAX, priority);
+}
+
+// Linux XP2 RVA 0x200cb50
+bool CivicResearchContract::Execute(CultureAi& controller) {
+    controller.IncreasePriority(m_goalCivic.get(), GetPresentValue());
+    return true;
 }
 
 // Linux XP2 RVA 0x200cb90
