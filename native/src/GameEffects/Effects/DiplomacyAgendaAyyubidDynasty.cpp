@@ -46,12 +46,39 @@ bool DiplomacyAgendaAyyubidDynasty::DiplomacySimpleEffect_Initialize(const GameE
     return true;
 }
 
+// Linux XP2 RVA 0x2360890
+bool DiplomacyAgendaAyyubidDynasty::Apply(const GameEffects::PlayerReference & object, int modifierId) {
+    int diploAdjustment = 0;
+    if (object->IsMajor()) {
+        const GameCore::ReligionTypes eOurReligion = GetOwner()->GetReligion().GetReligionTypeCreated();
+        if (eOurReligion != GameCore::ReligionTypes::NO_RELIGION) {
+            const bool bStartedReligion = object->GetReligion().HasCreatedReligion();
+            if (bStartedReligion) {
+                diploAdjustment = m_StartedOtherReligionPenalty;
+                if (AtWarWithOurReligion(object->GetID(), eOurReligion))
+                    diploAdjustment += m_FightingOurReligionPenalty;
+            } else {
+                const GameCore::BuildingTypes eOurBuilding = GetOwner()->GetReligion().GetWorshipBuilding();
+                if (eOurBuilding != GameCore::BuildingTypes::NO_BUILDING &&
+                    HasOurReligiousBuilding(object->GetID(), eOurBuilding))
+                    diploAdjustment = m_HasBuildingBonus;
+            }
+        }
+    }
+    SetModifierValue(diploAdjustment);
+    DiplomacySimpleEffect::Apply(object, modifierId);
+    return true;
+}
+
 // Linux XP2 RVA 0x2360970
 bool DiplomacyAgendaAyyubidDynasty::AtWarWithOurReligion(GameCore::PlayerTypes ePlayer, GameCore::ReligionTypes eReligion) {
     const auto& player = GameCore::Context::Globals::GetPlayer(ePlayer);
-    for (const auto* major : GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
-        if (player.GetDiplomacy().IsAtWarWith(major->GetID()) &&
-            major->GetReligion().GetReligionInMajorityOfCities() == eReligion) return true;
+    const auto& majors = GameCore::Player::Manager::GetInstance().GetAliveMajors();
+    auto major = majors.begin();
+    const auto end = majors.end();
+    for (; major != end; ++major) {
+        if (player.GetDiplomacy().IsAtWarWith((*major)->GetID()) &&
+            (*major)->GetReligion().GetReligionInMajorityOfCities() == eReligion) return true;
     }
     return false;
 }
