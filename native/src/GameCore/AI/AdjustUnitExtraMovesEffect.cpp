@@ -1,7 +1,18 @@
 #include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustUnitExtraMovesEffect.hpp"
 #include "FixedPointT.inl"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/GrandStrategic.hpp"
+#include "GameCore/AI/UnitProduction.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Unit/IInstance.hpp"
+#include "GameCore/Unit/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
+
+namespace GameCore {
+extern YieldTypes YIELD_PRODUCTION;
+}
 
 namespace GameCore::AI {
 
@@ -16,6 +27,31 @@ GameEffectAnalysis::AnalysisData* AdjustUnitExtraMovesEffect::InitializeData(
         4803, 0x33, 0) MoveData;
     data->m_amount = amount;
     return data;
+}
+
+// Linux XP2 RVA 0x20cd700
+bool AdjustUnitExtraMovesEffect::Analyze(
+    GameModifierAnalysis& analysis,
+    const GameEffectAnalysis::AnalysisData* baseData,
+    AiMapChanges&) const {
+    const MoveData* const data = static_cast<const MoveData*>(baseData);
+    if (!data) return false;
+
+    if (analysis.Unit && analysis.Player) {
+        FixedPoint bonus{0};
+        if (analysis.Unit->GetMaxMoves() > 0) {
+            const FixedPoint unitEfficiency =
+                analysis.Player->GetGrandStrategicAI().GetUnitProduction().GetUnitEfficiency(
+                    analysis.Unit->GetType());
+            bonus = unitEfficiency * FixedPoint{data->m_amount} /
+                    FixedPoint{analysis.Unit->GetMaxMoves()};
+        }
+        const auto value = ValueManager::DiscountTimedIncomeStream(
+            ValueManager::NormalizeYields(bonus, YIELD_PRODUCTION, analysis.Player),
+            FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
+        analysis.ExpectedBonusValue += value.AsInt();
+    }
+    return true;
 }
 
 } // namespace GameCore::AI
