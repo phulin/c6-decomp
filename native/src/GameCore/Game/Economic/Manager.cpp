@@ -951,7 +951,7 @@ bool Manager::CanHaveIndustry(GameCore::PlayerTypes player, GameCore::ResourceTy
         }
         return false;
     }
-    for (const PlayerCorporation & corporation : m_aPlayerCorporations.get()) {
+    for (const PlayerCorporation corporation : m_aPlayerCorporations.get()) {
         if (corporation.m_ePlayer != player || corporation.m_eResource != resource) continue;
         if (results) {
             Localization::String message = Localization::Lookup(
@@ -962,6 +962,8 @@ bool Manager::CanHaveIndustry(GameCore::PlayerTypes player, GameCore::ResourceTy
     }
     const GameCore::Definition::Resource * resourceInfo =
         Definitions::GetResourceDefinitions().At(static_cast<unsigned int>(resource));
+    const GameCore::Player::Instance & kPlayer = Context::Globals::GetPlayer(player);
+    const GameCore::Player::Techs & kPlayerTechs = kPlayer.GetTechs();
     if (!resourceInfo) return false;
     const GameCore::Definition::TechnologyCollection & technologies =
         Definitions::GetTechnologyDefinitions();
@@ -970,11 +972,26 @@ bool Manager::CanHaveIndustry(GameCore::PlayerTypes player, GameCore::ResourceTy
         [&requiredIndustryTechHash](const GameCore::Definition::Technology * const & technology) {
             return technology->GetTypeHash() == requiredIndustryTechHash;
         });
-    if (requiredTech == technologies.end()) return false;
-    if (!Player::Manager::Get().GetPlayer(player).GetTechs().HasTech(
-            static_cast<GameCore::TechTypes>((*requiredTech)->GetCollectionIndex()))) return false;
+    bool bHasTech = false;
+    if (requiredTech != technologies.end())
+        bHasTech = kPlayerTechs.HasTech(
+            static_cast<GameCore::TechTypes>((*requiredTech)->GetCollectionIndex()));
+    if (!bHasTech) return false;
+
+    if (resource == GameCore::ResourceTypes::NO_RESOURCE ||
+        m_iNumResources <= static_cast<int>(resource)) return false;
+    const auto & playerResources = m_aPlayerControlledResources.get();
+    const unsigned int playerIndex = static_cast<unsigned int>(player);
+    if (playerIndex >= playerResources.size()) return false;
+    const auto & controlledResources = playerResources[playerIndex];
+    const unsigned int resourceIndex = static_cast<unsigned int>(resource);
+    if (resourceIndex >= controlledResources.size()) return false;
+
     const unsigned int luxuryHash = Utilities::MakeHash("RESOURCECLASS_LUXURY");
-    if (resourceInfo->GetResourceClassTypeHash() != luxuryHash) {
+    const unsigned int classHash = Utilities::MakeHash(resourceInfo->GetResourceClassType());
+    const int required = Context::Globals::GetParameters()->INDUSTRY_NUM_REQUIRED_RESOURCES();
+    const int * const controlledResourceCount = &controlledResources[resourceIndex];
+    if (classHash != luxuryHash) {
         if (results) {
             Localization::String message = Localization::Lookup(
                 "LOC_HUD_UNIT_ACTION_INDUSTRY_INVALID_RESOURCE_CLASS");
@@ -982,14 +999,12 @@ bool Manager::CanHaveIndustry(GameCore::PlayerTypes player, GameCore::ResourceTy
         }
         return false;
     }
-    const int required = Context::Globals::GetParameters()->INDUSTRY_NUM_REQUIRED_RESOURCES();
-    const int controlled = GetNumControlledResources(player, resource);
-    if (controlled < required) {
+    if (*controlledResourceCount < required) {
         if (results) {
             Localization::String message = Localization::Lookup(
                 "LOC_HUD_UNIT_ACTION_INDUSTRY_INVALID_RESOURCE_AMOUNT");
             message << required;
-            message << controlled;
+            message << controlledResources[resourceIndex];
             Reporting::AddString(*results, 0x87150719u, message);
         }
         return false;
@@ -1000,18 +1015,31 @@ bool Manager::CanHaveIndustry(GameCore::PlayerTypes player, GameCore::ResourceTy
 // Linux XP2 RVA 0x26494f0
 bool Manager::CanHaveCorporation(GameCore::PlayerTypes player, GameCore::ResourceTypes resource,
                                  GameCore::Unit::Operations::ResultsType * results) const {
-    if (player == GameCore::PlayerTypes::NO_PLAYER || !IsAllowedToUse(player)) return false;
-    bool hasIndustry = false;
-    for (const PlayerIndustry & industry : m_aPlayerIndustries.get())
-        if (industry.m_ePlayer == player && industry.m_eResource == resource) hasIndustry = true;
+    if (player == GameCore::PlayerTypes::NO_PLAYER || resource == GameCore::ResourceTypes::NO_RESOURCE ||
+        !IsAllowedToUse(player)) return false;
     for (const PlayerCorporation & corporation : m_aPlayerCorporations.get()) {
-        if (corporation.m_ePlayer != player || corporation.m_eResource != resource) continue;
-        if (results) {
-            Localization::String message = Localization::Lookup(
-                "LOC_HUD_UNIT_ACTION_INDUSTRY_INVALID_ALREADY_HAVE_RESOURCE_CORPORATION");
-            Reporting::AddString(*results, 0x87150719u, message);
+        if (corporation.m_eResource != resource) continue;
+        if (corporation.m_ePlayer == player) {
+            if (results) {
+                Localization::String message = Localization::Lookup(
+                    "LOC_HUD_UNIT_ACTION_INDUSTRY_INVALID_ALREADY_HAVE_RESOURCE_CORPORATION");
+                Reporting::AddString(*results, 0x87150719u, message);
+            }
+            return false;
         }
-        return false;
+
+        const int iCurrentOwnerControlled = GetNumControlledResources(corporation.m_ePlayer, resource);
+        const int iPotentialOwnerControlled = GetNumControlledResources(player, resource);
+        if (iCurrentOwnerControlled >= iPotentialOwnerControlled) {
+            if (results) {
+                Localization::String message = Localization::Lookup(
+                    "LOC_HUD_UNIT_ACTION_CORPORATION_INVALID_RESOURCE_AMOUNT_TO_STEAL");
+                message << iCurrentOwnerControlled;
+                message << iPotentialOwnerControlled;
+                Reporting::AddString(*results, 0x87150719u, message);
+            }
+            return false;
+        }
     }
     for (const PlayerIndustry & industry : m_aPlayerIndustries.get()) {
         if (industry.m_ePlayer != player || industry.m_eResource != resource) continue;
@@ -1024,6 +1052,8 @@ bool Manager::CanHaveCorporation(GameCore::PlayerTypes player, GameCore::Resourc
     }
     const GameCore::Definition::Resource * resourceInfo =
         Definitions::GetResourceDefinitions().At(static_cast<unsigned int>(resource));
+    const GameCore::Player::Instance & kPlayer = Context::Globals::GetPlayer(player);
+    const GameCore::Player::Techs & kPlayerTechs = kPlayer.GetTechs();
     if (!resourceInfo) return false;
     const GameCore::Definition::TechnologyCollection & technologies =
         Definitions::GetTechnologyDefinitions();
@@ -1032,26 +1062,33 @@ bool Manager::CanHaveCorporation(GameCore::PlayerTypes player, GameCore::Resourc
         [&requiredCorporationTechHash](const GameCore::Definition::Technology * const & technology) {
             return technology->GetTypeHash() == requiredCorporationTechHash;
         });
-    if (requiredTech == technologies.end()) return false;
-    if (!Player::Manager::Get().GetPlayer(player).GetTechs().HasTech(
-            static_cast<GameCore::TechTypes>((*requiredTech)->GetCollectionIndex()))) return false;
+    bool bHasTech = false;
+    if (requiredTech != technologies.end())
+        bHasTech = kPlayerTechs.HasTech(
+            static_cast<GameCore::TechTypes>((*requiredTech)->GetCollectionIndex()));
+    if (!bHasTech) return false;
+
+    if (resource == GameCore::ResourceTypes::NO_RESOURCE ||
+        m_iNumResources <= static_cast<int>(resource)) return false;
+    const auto & playerResources = m_aPlayerControlledResources.get();
+    const unsigned int playerIndex = static_cast<unsigned int>(player);
+    if (playerIndex >= playerResources.size()) return false;
+    const auto & controlledResources = playerResources[playerIndex];
+    const unsigned int resourceIndex = static_cast<unsigned int>(resource);
+    if (resourceIndex >= controlledResources.size()) return false;
+
     const unsigned int luxuryHash = Utilities::MakeHash("RESOURCECLASS_LUXURY");
-    if (resourceInfo->GetResourceClassTypeHash() != luxuryHash) {
-        if (results) {
-            Localization::String message = Localization::Lookup(
-                "LOC_HUD_UNIT_ACTION_INDUSTRY_INVALID_RESOURCE_CLASS");
-            Reporting::AddString(*results, 0x87150719u, message);
-        }
-        return false;
-    }
-    const int required = Context::Globals::GetParameters()->CORPORATION_NUM_REQUIRED_RESOURCES();
-    const int controlled = GetNumControlledResources(player, resource);
-    if (controlled < required) {
+    const unsigned int classHash = Utilities::MakeHash(resourceInfo->GetResourceClassType());
+    if (classHash != luxuryHash) return false;
+    int iNumResourcesRequired = Context::Globals::GetParameters()->CORPORATION_NUM_REQUIRED_RESOURCES();
+    if (GetNumResourceType(resource) < iNumResourcesRequired)
+        iNumResourcesRequired = GetNumResourceType(resource);
+    if (controlledResources[resourceIndex] < iNumResourcesRequired) {
         if (results) {
             Localization::String message = Localization::Lookup(
                 "LOC_HUD_UNIT_ACTION_INDUSTRY_INVALID_RESOURCE_AMOUNT");
-            message << required;
-            message << controlled;
+            message << iNumResourcesRequired;
+            message << controlledResources[resourceIndex];
             Reporting::AddString(*results, 0x87150719u, message);
         }
         return false;
