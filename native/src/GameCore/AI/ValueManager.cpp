@@ -3408,16 +3408,16 @@ GameCore::FixedPoint ValueManager::Value(
     GameCore::EmergencyTypes emergencyType, GameCore::FixedPoint discountRate,
     int startTurn, int endTurn, const GameCore::Player::Instance & owner,
     GameCore::PlayerTypes target, bool & ignoreFavored) {
-    ignoreFavored = false;
-    if (startTurn >= endTurn) return INVALID_PV;
-    const auto & manager = GameCore::Emergency::Manager::Get();
     const auto * const definition = GameCore::Definitions::GetEmergencyAllianceDefinitions().At(
         static_cast<unsigned>(emergencyType));
     const auto * const extension = GameCore::Definitions::GetEmergencyAlliance_XP2Definitions().Find(
         definition->GetTypeHash());
+    const auto & manager = GameCore::Emergency::Manager::Get();
     const auto * const emergency = manager.GetEmergency(target, emergencyType);
+    ignoreFavored = false;
     if (!emergency || !emergency->ContainsPlayerID(owner.GetID())) return GameCore::FixedPoint{-1000};
 
+    // Linux XP2 RVA 0x21ce770
     const auto getEmergencyStrength = [&definition](const GameCore::Player::Instance & player) {
         if (definition->GetGoalTriggerHash() == 0xda9861cd)
             return player.GetStats().GetNumReligiousUnits(false);
@@ -3426,7 +3426,7 @@ GameCore::FixedPoint ValueManager::Value(
         return player.GetStats().GetMilitaryStrength(static_cast<GameCore::DomainTypes>(-1), false);
     };
     const bool active = emergency->IsActive();
-    const int ownerStrength = getEmergencyStrength(owner);
+    getEmergencyStrength(owner);
     int memberStrength = 0;
     for (const auto member : *emergency) {
         if (member != owner.GetID())
@@ -3437,86 +3437,67 @@ GameCore::FixedPoint ValueManager::Value(
     if (emergency->GetTarget() == GameCore::PlayerTypes{-1})
         return active ? GameCore::FixedPoint{0} : GameCore::FixedPoint{50};
     if (emergency->GetTarget() == owner.GetID()) {
+        const int ownerStrength = getEmergencyStrength(
+            GameCore::Context::Globals::GetPlayer(emergency->GetTarget()));
         ignoreFavored = true;
         if (extension && !extension->IsHostile()) return GameCore::FixedPoint{100};
         if (active) return GameCore::FixedPoint{0};
-        if (memberStrength > ownerStrength * 2) return GameCore::FixedPoint{-50};
-        if (memberStrength > ownerStrength) return GameCore::FixedPoint{-1};
+        if (ownerStrength > memberStrength * 2) return GameCore::FixedPoint{-1};
+        if (ownerStrength > memberStrength) return GameCore::FixedPoint{-50};
         return GameCore::FixedPoint{-1000};
     }
 
     auto & targetPlayer = GameCore::Context::Globals::GetPlayer(emergency->GetTarget());
-    const bool hostile = !extension || extension->IsHostile();
-    const int targetStrength = getEmergencyStrength(hostile ? targetPlayer : owner);
+    const int targetStrength = getEmergencyStrength(
+        !extension || extension->IsHostile() ? targetPlayer : owner);
     if (!targetStrength) return GameCore::FixedPoint{1000};
     const GameCore::FixedPoint targetStrengthValue{targetStrength};
     GameCore::FixedPoint allies{0};
-    GameCore::FixedPoint memberThreat{0};
-    GameCore::FixedPoint othersThinkOfMyChance{0};
-    GameCore::FixedPoint bestOtherChance{0};
-    GameCore::FixedPoint secondBestOtherChance{0};
+    GameCore::FixedPoint ours{0};
+    GameCore::FixedPoint strongest{0};
+    GameCore::FixedPoint previous{0};
     for (const auto member : *emergency) {
         const auto & memberPlayer = GameCore::Context::Globals::GetPlayer(member);
-        const GameCore::FixedPoint strength{getEmergencyStrength(memberPlayer)};
-        GameCore::FixedPoint joinProbability{0.5f};
-        if (memberPlayer.GetDiplomacy().IsAtWarWith(emergency->GetTarget()))
-            joinProbability = GameCore::FixedPoint{1.8f};
-        else if (extension && !extension->IsHostile()) {
-            if (memberPlayer.GetDiplomacy().HasDeclaredFriendship(emergency->GetTarget()))
-                joinProbability = GameCore::FixedPoint{1.8f};
+        const GameCore::FixedPoint power{getEmergencyStrength(memberPlayer)};
+        GameCore::FixedPoint commitment{0.5f};
+        if (!extension || extension->IsHostile()) {
+            if (memberPlayer.GetDiplomacy().IsAtWarWith(emergency->GetTarget()))
+                commitment *= GameCore::FixedPoint{1.8f};
+            else if (memberPlayer.GetDiplomacy().HasDenounced(emergency->GetTarget()))
+                commitment *= GameCore::FixedPoint{1.2f};
+            else if (!extension &&
+                     memberPlayer.GetDiplomacy().HasDeclaredFriendship(emergency->GetTarget()))
+                commitment *= GameCore::FixedPoint{1.2f};
         } else if (memberPlayer.GetDiplomacy().HasAllied(emergency->GetTarget())) {
-            joinProbability = GameCore::FixedPoint{1.8f};
+            commitment *= GameCore::FixedPoint{1.8f};
         } else if (memberPlayer.GetDiplomacy().HasDenounced(emergency->GetTarget())) {
-            joinProbability = GameCore::FixedPoint{1.2f};
+            commitment *= GameCore::FixedPoint{1.2f};
         }
-        const GameCore::FixedPoint successChance =
-            strength / targetStrengthValue * joinProbability;
+        if (active) commitment = GameCore::FixedPoint{1};
+
+        float fronts = 1.0f;
+        for (const auto * const other : GameCore::Player::Manager::GetInstance().GetAlive()) {
+            if (other->GetID() == member || other->GetID() == emergency->GetTarget()) continue;
+            if (!memberPlayer.GetDiplomacy().IsAtWarWith(other->GetID())) continue;
+            fronts += other->IsMajor() ? 1.0f : 0.25f;
+        }
+
+        const GameCore::FixedPoint successChance = power / targetStrengthValue *
+            GameCore::FixedPoint{0.5f} * commitment / GameCore::FixedPoint{fronts};
         if (memberPlayer.GetID() == owner.GetID()) {
-            othersThinkOfMyChance = successChance;
+            ours = successChance;
         } else {
-            if (successChance > bestOtherChance) {
-                secondBestOtherChance = bestOtherChance;
-                bestOtherChance = successChance;
-            } else if (successChance > secondBestOtherChance) {
-                secondBestOtherChance = successChance;
+            if (successChance > strongest) {
+                previous = strongest;
+                strongest = successChance;
             }
             allies += successChance;
         }
     }
 
-    for (const auto member : *emergency) {
-        const auto & memberPlayer = GameCore::Context::Globals::GetPlayer(member);
-        GameCore::FixedPoint joinProbability{0.5f};
-        if (memberPlayer.GetDiplomacy().IsAtWarWith(emergency->GetTarget()))
-            joinProbability = GameCore::FixedPoint{1.8f};
-        else if (memberPlayer.GetDiplomacy().HasDenounced(emergency->GetTarget()))
-            joinProbability = GameCore::FixedPoint{1.2f};
-        memberThreat += memberPlayer.GetDiplomaticAI().GetThreatValue(emergency->GetTarget()) * joinProbability;
-        if (memberPlayer.IsAtWarWith(owner.GetID())) {
-            const auto memberWar = Value(static_cast<GameCore::WarTypes>(-1), discountRate,
-                startTurn, memberPlayer, owner.GetID(), false);
-            memberThreat += -memberWar;
-        }
-    }
-
-    float numWars = 1.0f;
-    for (const auto * const other : GameCore::Player::Manager::GetInstance().GetAlive()) {
-        if (other->GetID() == owner.GetID() || other->GetID() == emergency->GetTarget()) continue;
-        if (!owner.GetDiplomacy().IsAtWarWith(other->GetID())) continue;
-        numWars += other->IsMajor() ? 1.0f : 0.25f;
-    }
-    const GameCore::FixedPoint myContribution =
-        GameCore::FixedPoint{ownerStrength} / targetStrengthValue;
-    const GameCore::FixedPoint indirectEffectiveness{0.5f};
-    const GameCore::FixedPoint otherSuccessChance = myContribution * indirectEffectiveness *
-        GameCore::FixedPoint{numWars};
-    const GameCore::FixedPoint potentialAllyChance = std::min(
-        otherSuccessChance, GameCore::FixedPoint{1});
-    allies += potentialAllyChance;
-    if (otherSuccessChance - bestOtherChance > GameCore::FixedPoint{1.5f} ||
-        otherSuccessChance + myContribution - secondBestOtherChance > GameCore::FixedPoint{1.5f})
-        return GameCore::FixedPoint{1000};
-    allies += othersThinkOfMyChance * indirectEffectiveness;
+    const GameCore::FixedPoint surplus = ours > previous ? allies - strongest :
+        allies + ours - previous - strongest;
+    if (surplus > GameCore::FixedPoint{1.5f}) return GameCore::FixedPoint{1000};
 
     const auto & map = *GameCore::Context::Globals::GetMap();
     const auto & ownerKnowledge = owner.GetTargets().GetKnowledgeBase();
@@ -3525,16 +3506,15 @@ GameCore::FixedPoint ValueManager::Value(
         const auto cityPlot = emergency->GetData(GameCore::Emergency::Instance::CITY_ID);
         if (cityPlot != emergency->GetDataEnd()) city = GameCore::City::CManager::GetCityAt(*cityPlot);
     } else {
-        city = targetPlayer.GetCities().GetCapitalCity();
+        city = GameCore::Context::Globals::GetPlayer(emergency->GetTarget())
+            .GetCities().GetCapitalCity();
     }
 
     GameCore::FixedPoint local{0};
-    bool myCityIsTarget = false;
     if (city) {
-        myCityIsTarget = city->GetOwner() == owner.GetID() ||
+        ignoreFavored = city->GetOwner() == owner.GetID() ||
             city->GetOwnerBeforeOccupation() == owner.GetID() ||
             city->GetOriginalOwner() == owner.GetID();
-        if (myCityIsTarget) ignoreFavored = true;
         if (owner.GetVisibility().IsRevealed(city->GetLocation())) {
             GameCore::AI::CivKnowledge::ArmyInfo armyInfo;
             const int range = (endTurn - startTurn) / 2;
@@ -3560,30 +3540,50 @@ GameCore::FixedPoint ValueManager::Value(
                 }
             }
             (void)bestCityToAttack;
-            local = GameCore::FixedPoint{0.5f} * bestCityAttack / targetStrengthValue;
+            local = allies * GameCore::FixedPoint{0.5f} * bestCityAttack / targetStrengthValue;
         }
     }
 
+    local = std::max(local, ours);
     const int targetKnownWMDs = owner.GetStats().GetOtherPlayerKnownWMDCount(target);
     const bool targetHasNukes = targetKnownWMDs > 0 ||
         owner.GetDiplomacy().NukesUsedAgainstMe(target) > 0;
     const bool ownerHasNukes = owner.GetWMDs().GetAllWMDCounts() > 0;
     if (!ownerHasNukes && targetHasNukes && local + allies < GameCore::FixedPoint{0.7f} &&
-        !myCityIsTarget) return GameCore::FixedPoint{-1000};
+        !ignoreFavored) return GameCore::FixedPoint{-1000};
 
-    const auto threat = owner.GetDiplomaticAI().GetThreatValue(emergency->GetTarget());
+    auto threat = owner.GetDiplomaticAI().GetThreatValue(emergency->GetTarget());
     auto warValue = Value(static_cast<GameCore::WarTypes>(-1), discountRate,
         startTurn, owner, emergency->GetTarget(), false);
-    GameCore::FixedPoint threatFactor{1};
+    warValue *= GameCore::FixedPoint{
+        warValue > GameCore::FixedPoint{0} ? 1.5f : 0.5f};
     if (owner.GetDiplomacy().IsAtWarWith(emergency->GetTarget())) {
-        warValue = std::max(warValue * GameCore::FixedPoint{1.8f}, GameCore::FixedPoint{0});
-        threatFactor = GameCore::FixedPoint{1.8f};
+        warValue = std::max(warValue.AsFloat() * 1.8f, 0.0f);
+        threat *= GameCore::FixedPoint{1.8f};
     } else if (owner.GetDiplomacy().HasDenounced(emergency->GetTarget())) {
         if (warValue > GameCore::FixedPoint{0}) warValue *= GameCore::FixedPoint{1.2f};
-        threatFactor = GameCore::FixedPoint{1.2f};
+        threat *= GameCore::FixedPoint{1.2f};
     }
-    const auto adjustedThreat = threat * threatFactor;
-    auto value = (local + allies) * (adjustedThreat - memberThreat);
+
+    GameCore::FixedPoint memberThreat{0};
+    for (const auto member : *emergency) {
+        const auto & memberPlayer = GameCore::Context::Globals::GetPlayer(member);
+        GameCore::FixedPoint weight{0.5f};
+        if (memberPlayer.GetDiplomacy().IsAtWarWith(emergency->GetTarget()))
+            weight *= GameCore::FixedPoint{1.8f};
+        else if (memberPlayer.GetDiplomacy().HasDenounced(emergency->GetTarget()))
+            weight *= GameCore::FixedPoint{1.2f};
+        weight *= allies + ours;
+        weight = active ? 1.0f : std::min(weight.AsFloat(), 1.0f);
+        memberThreat += memberPlayer.GetDiplomaticAI().GetThreatValue(emergency->GetTarget()) * weight;
+        if (memberPlayer.IsAtWarWith(owner.GetID())) {
+            const auto memberWar = Value(static_cast<GameCore::WarTypes>(-1), discountRate,
+                startTurn, owner, member, false);
+            memberThreat += -memberWar * weight;
+        }
+    }
+
+    auto value = (local + allies) * (threat - memberThreat);
     if (extension && !extension->IsHostile()) value *= GameCore::FixedPoint{-1};
     else value += warValue;
     if (ignoreFavored) value = std::max(value, GameCore::FixedPoint{10});
@@ -3594,7 +3594,6 @@ GameCore::FixedPoint ValueManager::Value(
             if (!(knownCity.GetId() == city->GetComponentID())) continue;
             value += CityValue(knownCity, &owner);
             if (ignoreFavored) value *= GameCore::FixedPoint{2};
-            break;
         }
     }
     (void)map;
