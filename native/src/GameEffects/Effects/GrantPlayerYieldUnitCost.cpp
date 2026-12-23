@@ -39,26 +39,27 @@ bool GrantPlayerYieldUnitCost::Initialize(const EffectParameters& parameters) {
 }
 
 // Linux XP2 RVA 0x236c3d0
-bool GrantPlayerYieldUnitCost::Apply(GameEffects::UnitReference object) {
-    if (!object) return false;
+bool GrantPlayerYieldUnitCost::Apply(GameEffects::UnitReference kUnitInfo) {
+    if (!kUnitInfo) return false;
 
-    auto & player = GameCore::Context::Globals::GetPlayer(object->GetOwner());
-    const auto & units = GameCore::Definitions::GetUnitDefinitions();
-    const GameCore::UnitTypes unitType = object->GetType();
-    const auto unit = units.At(static_cast<uint32_t>(unitType));
+    GameCore::Player::Instance & kPlayer =
+        GameCore::Context::Globals::GetPlayer(kUnitInfo->GetOwner());
+    const auto unit = GameCore::Definitions::GetUnitDefinitions().At(
+        static_cast<uint32_t>(kUnitInfo->GetType()));
     if (!unit) return false;
 
-    const int purchaseCost = GameCore::Rules::Economic::Get()
+    const int iPurchaseCost = GameCore::Rules::Economic::Get()
         .CalculatePurchaseCostFromProductionCost(unit->GetCost(), GameCore::YIELD_GOLD);
-    const int adjustedCost = GameCore::Rules::Economic::Get().AdjustForGameSpeed(purchaseCost);
-    const FixedPointT<8u> cost(adjustedCost);
-    if (!(cost > FixedPointT<8u>(0))) return false;
+    const FixedPointT<8u> xCost(
+        GameCore::Rules::Economic::Get().AdjustForGameSpeed(iPurchaseCost));
+    if (!(xCost > FixedPointT<8u>(0))) return false;
 
-    const FixedPointT<8u> amount = cost * FixedPointT<8u>(m_UnitCostPercent)
+    const int iPercentOfCost = m_UnitCostPercent;
+    const FixedPointT<8u> xAmount = xCost * FixedPointT<8u>(iPercentOfCost)
         / FixedPointT<8u>(100);
-    if (!(amount > FixedPointT<8u>(0))) return false;
+    if (!(xAmount > FixedPointT<8u>(0))) return false;
 
-    player.GrantYield(m_Yield, FixedPointT<8u>(amount.AsInt()));
+    kPlayer.GrantYield(m_Yield, FixedPointT<8u>(xAmount.AsInt()));
     return true;
 }
 

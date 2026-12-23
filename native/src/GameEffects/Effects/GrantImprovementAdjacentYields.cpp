@@ -49,27 +49,27 @@ bool GrantImprovementAdjacentYields::Apply(const GameEffects::ModifierObjectRefe
     auto * map = GameCore::Context::Globals::EditMap();
     bool result = false;
     if (plotInterface && map && plotInterface->GetPlotLocation().IsValid()) {
-        auto improvement = map->EditPlot(plotInterface->GetPlotLocation())->EditImprovement();
-        if (improvement.IsValid()) {
-            Data::TypedVariant changes;
-            auto * changeMap = static_cast<Data::TypedVariantKeyedContainer *>(
-                improvement.EditProperties().GetManager()->CreateVariantMap(changes));
-            if (changeMap) {
-                for (int direction = 0; direction < 6; ++direction) {
-                    const auto * neighbor = map->GetAdjacentPlot(
-                        plotInterface->GetPlotLocation(), static_cast<GameCore::DirectionTypes>(direction));
-                    if (!neighbor) continue;
-                    for (const auto * yield : GameCore::Definitions::GetYieldDefinitions()) {
-                        const auto currentHash = yield->GetYieldTypeHash();
-                        const auto current = static_cast<int>(changeMap->GetVariant(currentHash));
-                        const auto updatedHash = yield->GetYieldTypeHash();
-                        const auto value = neighbor->GetYield(
-                            static_cast<GameCore::YieldTypes>(yield->GetCollectionIndex()));
-                        const auto scaled = static_cast<int>(std::int64_t{value} * m_iScalingFactor / 100);
-                        changeMap->SetVariant(updatedHash, static_cast<int>(std::int64_t{current} + scaled));
+        GameCore::Map::Improvement::Instance rImprovement =
+            map->EditPlot(plotInterface->GetPlotLocation())->EditImprovement();
+        if (rImprovement.IsValid()) {
+            Data::TypedVariant kInternalData;
+            if (auto * pInternalData = static_cast<Data::TypedVariantKeyedContainer *>(
+                    rImprovement.EditProperties().GetManager()->CreateVariantMap(kInternalData))) {
+                for (int dir = 0; dir < 6; ++dir) {
+                    const GameCore::Map::Plot::Instance * neighbor = map->GetAdjacentPlot(
+                        plotInterface->GetPlotLocation(), static_cast<GameCore::DirectionTypes>(dir));
+                    if (neighbor != nullptr) {
+                        for (const auto * pYieldDef : GameCore::Definitions::GetYieldDefinitions()) {
+                            const int32_t iPreviousValue = static_cast<int>(
+                                pInternalData->GetVariant(pYieldDef->GetYieldTypeHash()));
+                            pInternalData->SetVariant(pYieldDef->GetYieldTypeHash(),
+                                iPreviousValue + static_cast<int>(std::int64_t{neighbor->GetYield(
+                                    static_cast<GameCore::YieldTypes>(pYieldDef->GetCollectionIndex()))}
+                                    * m_iScalingFactor / 100));
+                        }
                     }
                 }
-                improvement.EditProperties().SetVariant(0x877b95f0u, std::move(changes));
+                rImprovement.EditProperties().SetVariant(0x877b95f0u, std::move(kInternalData));
                 result = true;
             }
         }
