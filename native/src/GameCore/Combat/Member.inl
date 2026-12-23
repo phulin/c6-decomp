@@ -14,4 +14,13 @@ inline int Member::GetMaxHitPoints() const { return m_iMaxHitPoints; }
 // Linux XP2 RVA 0x2429c80
 inline int Member::GetFinalDamageTo() const { return m_iFinalDamageTo; }
 
+// Linux XP2 RVA 0x28e05d0
+inline void Member::SetDamageTo(int iDamage) { m_iDamageTo = static_cast<int16>(iDamage); }
+
+// Linux XP2 RVA 0x28e05e0
+inline void Member::SetFinalDamageTo(int iFinalDamage) { m_iFinalDamageTo = static_cast<int16>(iFinalDamage); }
+
+// Linux XP2 RVA 0x28e05f0
+inline void Member::SetDamageFrom(int iDamageFrom) { m_iDamageFrom = static_cast<int16>(iDamageFrom); }
+
 } // namespace GameCore::Combat

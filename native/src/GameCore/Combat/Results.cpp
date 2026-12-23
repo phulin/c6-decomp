@@ -32,9 +32,6 @@ Results::Results()
 
 } // namespace GameCore::Combat
 
-// Linux XP2 RVA 0x2100a10
-const GameCore::PlotCoord & GameCore::Combat::Results::GetLocation() const { return m_kTargetLocation; }
-
 // Linux XP2 RVA 0x28e07d0
 const GameCore::PlotCoord & GameCore::Combat::Results::GetAltSourceLocation() const { return m_kAltSourceLocation; }
 
@@ -44,14 +41,8 @@ GameCore::CombatTypes GameCore::Combat::Results::GetType() const { return m_eCom
 // Linux XP2 RVA 0x28e09b0
 bool GameCore::Combat::Results::GetAttackerAdvances() const { return m_bAttackerAdvances; }
 
-// Linux XP2 RVA 0x28e06f0
-void GameCore::Combat::Results::SetAttackerAdvances(bool value) { this->m_bAttackerAdvances = value; }
-
 // Linux XP2 RVA 0x28e0a20
 bool GameCore::Combat::Results::GetDefenderRetaliates() const { return m_bDefenderRetaliates; }
-
-// Linux XP2 RVA 0x28e0700
-void GameCore::Combat::Results::SetDefenderRetaliates(bool value) { this->m_bDefenderRetaliates = value; }
 
 // Linux XP2 RVA 0x28e3e10
 void GameCore::Combat::Results::SetDefenderCaptured(bool value) { this->m_bDefenderCaptured = value; }
@@ -280,27 +271,12 @@ int Results::GetDamageFrom(CombatMemberTypes memberType) const {
     return m_kCombatMembers[memberType].GetDamageFrom();
 }
 
-// Linux XP2 RVA 0x28e0630
-void Results::SetDamageFrom(CombatMemberTypes memberType, int iDamage) {
-    m_kCombatMembers[memberType].SetDamageFrom(iDamage);
-}
-
 // Linux XP2 RVA 0x21678a0
 int Results::GetDamageTo(CombatMemberTypes memberType) const { return m_kCombatMembers[memberType].GetDamageTo(); }
-
-// Linux XP2 RVA 0x28e0610
-void Results::SetDamageTo(CombatMemberTypes memberType, int iDamage) {
-    m_kCombatMembers[memberType].SetDamageTo(iDamage);
-}
 
 // Linux XP2 RVA 0x265afe0
 int Results::GetFinalDamageTo(CombatMemberTypes memberType) const {
     return m_kCombatMembers[memberType].GetFinalDamageTo();
-}
-
-// Linux XP2 RVA 0x28e0650
-void Results::SetFinalDamageTo(CombatMemberTypes memberType, int iFinalDamage) {
-    m_kCombatMembers[memberType].SetFinalDamageTo(iFinalDamage);
 }
 
 // Linux XP2 RVA 0x21678c0

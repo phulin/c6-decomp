@@ -34,4 +34,9 @@ inline int GlobalParameters::ESPIONAGE_FABRICATE_SCANDAL_LEVEL_ENVOYS_REMOVED() 
     return m_ESPIONAGE_FABRICATE_SCANDAL_LEVEL_ENVOYS_REMOVED;
 }
 
+// Linux XP2 RVA 0x21c1170
+inline int GlobalParameters::COMBAT_MAX_HIT_POINTS() const {
+    return m_COMBAT_MAX_HIT_POINTS;
+}
+
 } // namespace GameCore::Game
