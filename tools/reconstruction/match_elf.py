@@ -542,16 +542,16 @@ def closure_table(image, obj, sym, targets, aliases, depth):
     return target.value, proof
 
 
-def closure_pairs(symbols, sym, targets):
+def closure_pairs(symbols, sym, targets, key_for=closure_key):
     """Require a complete group, identical scope and signature, and one ordinal shift.
 
     Callers independently verify each pair, including all relocations, before
     using this correspondence. Never select a peer by caller displacement.
     """
-    key = closure_key(sym.name)
-    if not key or any(closure_key(t.name) != key for t in targets):
+    key = key_for(sym.name)
+    if not key or any(key_for(t.name) != key for t in targets):
         return None
-    siblings = [v for name, entries in symbols.items() if closure_key(name) == key for v in entries]
+    siblings = [v for name, entries in symbols.items() if key_for(name) == key for v in entries]
     if len(siblings) != len(targets) or sym not in siblings:
         return None
 

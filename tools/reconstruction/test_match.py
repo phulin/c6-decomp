@@ -751,6 +751,30 @@ class MatcherTest(unittest.TestCase):
         self.image.functions[sibling] = [self.sym._replace(name=sibling, info=2, value=0x4000)]
         self.assertEqual(score(rows), {"ambiguous": 1})
 
+    def test_catalog_verifies_all_lambda_arguments_of_a_local_template(self):
+        name = "_Z4InitIZ1fvE3$_8Z1fvE3$_9Z1fvE4$_10Z1fvE4$_11EvT_T0_T1_T2_"
+        local = self.candidate._replace(name=name, info=2)
+        self.image.functions = {name: [self.sym._replace(name=name, info=2)]}
+        self.obj.functions = {name: [local]}
+        proof = dict(symbol=name, kind="function", address="0x2000", references={})
+        rows = [dict(rva="0x3000", status="relocated", evidence={2: proof})]
+
+        def score(registered):
+            return coverage({"0x2000": "direct"}, registered, self.image,
+                            {"a.cpp": self.obj}, {})["counts"]
+
+        self.assertEqual(score([]), {"missing": 1})
+        self.assertEqual(score(rows), {"exact": 1})
+        self.code = b"\xc3"
+        self.assertEqual(score(rows), {"different": 1})
+        self.code = self.original
+        shifted = "_Z4InitIZ1fvE3$_0Z1fvE3$_1Z1fvE3$_2Z1fvE3$_3EvT_T0_T1_T2_"
+        self.obj.functions = {shifted: [local._replace(name=shifted)]}
+        self.assertEqual(score(rows), {"exact": 1})
+        wrong = shifted.replace("3$_2", "3$_5")
+        self.obj.functions = {wrong: [local._replace(name=wrong)]}
+        self.assertEqual(score(rows), {"missing": 1})
+
     def test_catalog_checks_lambda_copy_and_destructor_bodies(self):
         for suffix in ("C2ERKS4_", "D2Ev"):
             name = "_ZZN4Game4InitEvEN3$_1" + suffix

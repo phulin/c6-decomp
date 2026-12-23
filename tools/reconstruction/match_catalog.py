@@ -1,5 +1,6 @@
 """Count every original catalog RVA once, including shared template instantiations."""
 from collections import Counter, defaultdict
+import re
 
 from match_elf import closure_key, closure_pairs, compare, verify_short_tail
 
@@ -77,11 +78,25 @@ def catalog(root):
             for addr in sorted(addresses, key=lambda a: int(a, 16))}
 
 
+def callback_key(name):
+    """Preserve relative ordinals for helpers taking multiple local lambdas."""
+    if name.count("$_") < 2:
+        return closure_key(name)
+    # Handler::Initialize takes four different lambdas from one scope.
+    # A TU split may shift all four ordinals, never just one of them.
+    tokens = list(re.finditer(r"(\d+)\$_(\d+)", name))
+    if (not name.startswith("_Z") or len(tokens) != name.count("$_")
+            or any(int(t[1]) != len(t[2]) + 2 for t in tokens)):
+        return None
+    first = int(tokens[0][2])
+    return re.sub(r"\d+\$_(\d+)", lambda m: f"$_[{int(m[1]) - first}]", name)
+
+
 def callbacks(functions, helpers):
     """Group local lambda methods by enclosing function and full signature."""
     groups = defaultdict(list)
     for name, symbols in functions.items():
-        if "$_" not in name or not (key := closure_key(name)):
+        if "$_" not in name or not (key := callback_key(name)):
             continue
         method = name.startswith("_ZZ") and any(part in key for part in ("$_clE", "$_C2E", "$_D2E"))
         if method or key in helpers:
@@ -96,7 +111,7 @@ def scan_callbacks(image, obj, source, originals, aliases, wanted, copies):
         targets = originals.get(key, ())
         if not local or not any(hex(t.value) in wanted for t in targets):
             continue
-        pairs = closure_pairs(obj.functions, local[0], targets)
+        pairs = closure_pairs(obj.functions, local[0], targets, callback_key)
         results = {}
         if pairs:
             for candidate, target in pairs:
@@ -174,7 +189,7 @@ def scan(image, objects, aliases, wanted, registered):
     # Template helpers taking local lambdas can be renumbered too. Require
     # a verified call to the XP2 symbol, then compare all emitted siblings
     # and copies independently, just as for the lambda methods themselves.
-    helper_keys = {key for name, address in helpers if (key := closure_key(name))
+    helper_keys = {key for name, address in helpers if (key := callback_key(name))
                    and any(hex(t.value) == address and t.info == 2
                            for t in image.functions.get(name, ()))}
     originals_by_callback = callbacks(image.functions, helper_keys)
