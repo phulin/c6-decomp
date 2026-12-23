@@ -141,13 +141,9 @@ bool Pillage::CanStart(const Unit::Instance * pkUnit, const Operation &, const M
     if (improvement != ImprovementTypes{-1}) {
         if (pkPlot->IsImprovementPillaged()) return false;
 
-        bool canStart = true;
-        if (Barbarian::Manager::Get().GetClansManager().IsActive()) {
-            const auto barbarianCamp = Context::Globals::GetMap()
-                ->GetImprovementBuilder().GetBarbarianCampImprovement();
-            canStart = barbarianCamp != improvement;
-        }
-        if (!canStart) return false;
+        if (Barbarian::Manager::Get().GetClansManager().IsActive() &&
+            Context::Globals::GetMap()->GetImprovementBuilder().GetBarbarianCampImprovement() == improvement)
+            return false;
         if (bIsExclusionTest) return true;
     } else {
         const auto * district = City::CManager::GetDistrictAt(pkPlot->GetLocation());
@@ -202,11 +198,12 @@ bool Pillage::CanStart(const Unit::Instance * pkUnit, const Operation &, const M
     const FixedPoint currentMoves = pkUnit->GetMovesRemaining();
     const FixedPoint pillageCost(movementCost);
     const bool canAfford = !(currentMoves < pillageCost);
-    if (!pkResults || canAfford) return canAfford;
-
-    auto text = Localization::Lookup("LOC_HUD_UNIT_ACTION_PILLAGE_REQUIRES_MOVEMENT");
-    Reporting::AddString(*pkResults, 0x87150719u, text);
-    return false;
+    if (pkResults && !canAfford) {
+        auto text = Localization::Lookup("LOC_HUD_UNIT_ACTION_PILLAGE_REQUIRES_MOVEMENT");
+        Reporting::AddString(*pkResults, 0x87150719u, text);
+        return false;
+    }
+    return canAfford;
 }
 
 // Linux XP2 RVA 0x2da5820
