@@ -1215,7 +1215,7 @@ bool Units::AddRandomBasePromotion(UnitTypes eUnit) {
     const uint promotionClass = unitDefinition->GetPromotionClassHash();
     eastl::vector<UnitPromotionTypes, eastl::allocator> candidates;
     for (const auto* promotion : Definitions::GetUnitPromotionDefinitions()) {
-        if (promotion->GetPromotionClassHash() == promotionClass) {
+        if (promotionClass == promotion->GetPromotionClassHash()) {
             if (!HasBasePromotion(eUnit, static_cast<UnitPromotionTypes>(
                     promotion->GetCollectionIndex()))) {
                 candidates.push_back(static_cast<UnitPromotionTypes>(promotion->GetCollectionIndex()));
@@ -1223,9 +1223,10 @@ bool Units::AddRandomBasePromotion(UnitTypes eUnit) {
         }
     }
     UnitPromotionTypes promotion = UnitPromotionTypes(-1);
-    if (candidates.size() > 0) {
+    const int iNumPromotionsInClass = static_cast<int>(candidates.size());
+    if (iNumPromotionsInClass > 0) {
         promotion = candidates[GameCore::Context::Globals::GetGame()->GetRandNum(
-            static_cast<unsigned short>(candidates.size()), "Random Base Promotion")];
+            static_cast<unsigned short>(iNumPromotionsInClass), "Random Base Promotion")];
     }
     const bool added = ChangeBasePromotionCount(eUnit, promotion, 1);
     if (added) AssignBasePromotionsToUnits();
@@ -1313,7 +1314,7 @@ eastl::vector<UnitPromotionTypes, eastl::allocator> Units::GetUnitBasePromotions
 
 // Linux XP2 RVA 0x2ba7360
 void Units::DoTurnActivate() {
-    const auto& units = Definitions::GetUnitDefinitions();
+    Definitions::GetUnitDefinitions();
     const auto& resources = Definitions::GetResourceDefinitions();
     m_aiUnitFuelDemands.edit().clear();
     m_aiUnitFuelDemands.edit().resize(resources.GetCount(), 0);
@@ -1323,7 +1324,7 @@ void Units::DoTurnActivate() {
         if (unit.GetIgnoreResourceMaintenance()) continue;
 
         const auto eUnit = unit.GetType();
-        const auto pUnitInfo = units.At(static_cast<uint>(eUnit));
+        const auto pUnitInfo = Definitions::GetUnitDefinitions().At(static_cast<uint>(eUnit));
         if (!pUnitInfo) continue;
         const auto pUnitXP2Info = Definitions::GetUnit_XP2Definitions().Find(pUnitInfo->GetTypeHash());
         if (!pUnitXP2Info) continue;
@@ -1332,74 +1333,76 @@ void Units::DoTurnActivate() {
 
         const auto* strategic = resources.Find(pUnitXP2Info->GetResourceMaintenanceTypeHash());
         if (strategic) {
-            m_aiUnitFuelDemands.edit()[static_cast<int>(strategic->GetCollectionIndex())] +=
+            m_aiUnitFuelDemands.edit()[strategic->GetCollectionIndex()] +=
                 pUnitXP2Info->GetResourceMaintenanceAmount();
         }
     }
 
     Reporting::Event::BeginBlock(0x1153df52);
-    auto& kPlayerResources = m_pkParent->EditResources();
-    for (uint i = 0; i < m_aiUnitFuelDemands.get().size(); ++i) {
-        const int iFuelDemand = m_aiUnitFuelDemands.get()[i];
-        if (iFuelDemand <= 0) continue;
+    if (m_pkParent->IsMajor()) {
+        auto& kPlayerResources = Context::Globals::EditPlayer(m_pkParent->GetID()).EditResources();
+        for (uint i = 0; i < m_aiUnitFuelDemands.get().size(); ++i) {
+            const int iFuelDemand = m_aiUnitFuelDemands.get()[i];
+            if (iFuelDemand <= 0) continue;
 
-        const ResourceTypes eFuelType = static_cast<ResourceTypes>(i);
-        const int availableFuel = kPlayerResources.GetResourceAmount(
-            eFuelType, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
-        const int iDeficit = iFuelDemand - availableFuel;
-        if (iDeficit > 0) {
-            kPlayerResources.ChangeResourceAmount(
-                eFuelType, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, -availableFuel);
-            Game::Climate::Manager::Edit().ConsumeResource(
-                m_pkParent->GetID(), eFuelType, availableFuel, ResourceUsageType::RESOURCE_USAGE_UNIT);
+            const ResourceTypes eFuelType = static_cast<ResourceTypes>(i);
+            const int availableFuel = kPlayerResources.GetResourceAmount(
+                eFuelType, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
+            const int iDeficit = iFuelDemand - availableFuel;
+            if (iDeficit > 0) {
+                kPlayerResources.ChangeResourceAmount(
+                    eFuelType, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, -availableFuel);
+                Game::Climate::Manager::Edit().ConsumeResource(
+                    m_pkParent->GetID(), eFuelType, availableFuel, ResourceUsageType::RESOURCE_USAGE_UNIT);
 
-            const int iPercentDeficit = iDeficit * 100 / iFuelDemand;
-            const FixedPoint xMaxReduction(
-                Context::Globals::GetParameters()->UNIT_MAX_STR_REDUCTION_INSUFFICIENT_RESOURCES());
-            const FixedPoint xPercentDeficit(static_cast<float>(iPercentDeficit) * 0.01f);
-            const FixedPoint xReduction = xPercentDeficit * xMaxReduction;
+                const int iPercentDeficit = iDeficit * 100 / iFuelDemand;
+                const FixedPoint xMaxReduction(
+                    Context::Globals::GetParameters()->UNIT_MAX_STR_REDUCTION_INSUFFICIENT_RESOURCES());
+                const FixedPoint xPercentDeficit(static_cast<float>(iPercentDeficit) * 0.01f);
+                const FixedPoint xReduction = xPercentDeficit * xMaxReduction;
 
-            for (auto& unit : m_kUnits) {
-                const auto eUnit = unit.GetType();
-                const auto pUnitInfo = units.At(static_cast<uint>(eUnit));
-                if (!pUnitInfo) continue;
-                const auto pUnitXP2Info = Definitions::GetUnit_XP2Definitions().Find(pUnitInfo->GetTypeHash());
-                if (!pUnitXP2Info) continue;
-                const auto fuel = pUnitXP2Info->GetResourceMaintenanceType();
-                if (!fuel) continue;
-                const auto* strategic = resources.Find(pUnitXP2Info->GetResourceMaintenanceTypeHash());
-                if (!strategic || strategic->GetCollectionIndex() != i) continue;
+                for (auto& unit : m_kUnits) {
+                    const auto eUnit = unit.GetType();
+                    const auto pUnitInfo = Definitions::GetUnitDefinitions().At(static_cast<uint>(eUnit));
+                    if (!pUnitInfo) continue;
+                    const auto pUnitXP2Info = Definitions::GetUnit_XP2Definitions().Find(pUnitInfo->GetTypeHash());
+                    if (!pUnitXP2Info) continue;
+                    const auto fuel = pUnitXP2Info->GetResourceMaintenanceType();
+                    if (!fuel) continue;
+                    const auto* strategic = resources.Find(pUnitXP2Info->GetResourceMaintenanceTypeHash());
+                    if (!strategic || strategic->GetCollectionIndex() != i) continue;
 
-                unit.EditCombatModifiers().SetFuelStrengthReductionModifier(xReduction.AsInt());
-                if (Context::Globals::ObserverCanSeePlayer(unit.GetOwner())) {
-                    const auto* resource = pUnitXP2Info->GetResourceReference();
-                    if (resource) {
-                        Localization::String szMessage = Localization::Lookup(
-                            "LOC_WORLD_UNIT_LOW_FUEL_WARNING_FLOATER");
-                        szMessage << Localization::Lookup(resource->GetName());
-                        Reporting::Event::Send(Reporting::Event::Type(0x45b517d6),
-                                               unit.GetComponentID(), unit.GetLocation(), szMessage);
+                    unit.EditCombatModifiers().SetFuelStrengthReductionModifier(xReduction.AsInt());
+                    if (Context::Globals::ObserverCanSeePlayer(unit.GetOwner())) {
+                        const auto* resource = pUnitXP2Info->GetResourceReference();
+                        if (resource) {
+                            Localization::String szMessage = Localization::Lookup(
+                                "LOC_WORLD_UNIT_LOW_FUEL_WARNING_FLOATER");
+                            szMessage << Localization::Lookup(resource->GetName());
+                            Reporting::Event::Send(Reporting::Event::Type(0x45b517d6),
+                                                   unit.GetComponentID(), unit.GetLocation(), szMessage);
+                        }
                     }
                 }
-            }
-        } else {
-            kPlayerResources.ChangeResourceAmount(
-                eFuelType, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, -iFuelDemand);
-            Game::Climate::Manager::Edit().ConsumeResource(
-                m_pkParent->GetID(), eFuelType, iFuelDemand, ResourceUsageType::RESOURCE_USAGE_UNIT);
+            } else {
+                kPlayerResources.ChangeResourceAmount(
+                    eFuelType, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, -iFuelDemand);
+                Game::Climate::Manager::Edit().ConsumeResource(
+                    m_pkParent->GetID(), eFuelType, iFuelDemand, ResourceUsageType::RESOURCE_USAGE_UNIT);
 
-            for (auto& unit : m_kUnits) {
-                const auto eUnit = unit.GetType();
-                const auto pUnitInfo = units.At(static_cast<uint>(eUnit));
-                if (!pUnitInfo) continue;
-                const auto pUnitXP2Info = Definitions::GetUnit_XP2Definitions().Find(pUnitInfo->GetTypeHash());
-                if (!pUnitXP2Info) continue;
-                const auto fuel = pUnitXP2Info->GetResourceMaintenanceType();
-                if (!fuel) continue;
-                const auto* strategic = resources.Find(pUnitXP2Info->GetResourceMaintenanceTypeHash());
-                if (!strategic || strategic->GetCollectionIndex() != i) continue;
+                for (auto& unit : m_kUnits) {
+                    const auto eUnit = unit.GetType();
+                    const auto pUnitInfo = Definitions::GetUnitDefinitions().At(static_cast<uint>(eUnit));
+                    if (!pUnitInfo) continue;
+                    const auto pUnitXP2Info = Definitions::GetUnit_XP2Definitions().Find(pUnitInfo->GetTypeHash());
+                    if (!pUnitXP2Info) continue;
+                    const auto fuel = pUnitXP2Info->GetResourceMaintenanceType();
+                    if (!fuel) continue;
+                    const auto* strategic = resources.Find(pUnitXP2Info->GetResourceMaintenanceTypeHash());
+                    if (!strategic || strategic->GetCollectionIndex() != i) continue;
 
-                unit.EditCombatModifiers().SetFuelStrengthReductionModifier(0);
+                    unit.EditCombatModifiers().SetFuelStrengthReductionModifier(0);
+                }
             }
         }
     }
