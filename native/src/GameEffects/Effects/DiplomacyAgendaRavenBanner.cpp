@@ -1,11 +1,15 @@
 #include "FixedPointT.inl"
 #include "GameEffects/Effects/DiplomacyAgendaRavenBanner.hpp"
 #include "FixedPointT.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+
+#include <algorithm>
 
 namespace GameEffects::Effects {
 
@@ -14,6 +18,34 @@ const char * DiplomacyAgendaRavenBanner::GetTypeName() { return "EFFECT_DIPLOMAC
 
 // Linux XP2 RVA 0x23dbc80
 void DiplomacyAgendaRavenBanner::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23dbe20
+bool DiplomacyAgendaRavenBanner::Apply(const GameEffects::PlayerReference & object, int modifierId) {
+    int diploAdjustment = 0;
+    if (object->IsMajor()) {
+        const int mainPlayerLevyGold = GetOwner()->GetStats().GetGoldSpentLevying();
+        const int otherPlayerLevyGold = object->GetStats().GetGoldSpentLevying();
+        int numActivePlayers = 1;
+        int ranking = 1;
+        for (GameCore::Player::Instance * pkPlayer : GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
+            if (pkPlayer->GetID() != object->GetID() && pkPlayer->IsMajor()) {
+                ++numActivePlayers;
+                ranking += pkPlayer->GetStats().GetGoldSpentLevying() > otherPlayerLevyGold;
+            }
+        }
+        if (numActivePlayers > 1) {
+            if (otherPlayerLevyGold > 0
+                && ranking <= std::max(1, static_cast<int>((1.0f - m_TopPercentage) * numActivePlayers))) {
+                diploAdjustment = m_TopRankingDiploMod;
+            } else if (mainPlayerLevyGold > 0 && ranking >= (1.0f - m_BottomPercentage) * numActivePlayers) {
+                diploAdjustment = m_BottomRankingDiploMod;
+            }
+        }
+    }
+    SetModifierValue(diploAdjustment);
+    DiplomacySimpleEffect::Apply(object, modifierId);
+    return true;
+}
 
 // Linux XP2 RVA 0x23dbfe0
 bool DiplomacyAgendaRavenBanner::Remove(const GameEffects::PlayerReference &, int) { return true; }
