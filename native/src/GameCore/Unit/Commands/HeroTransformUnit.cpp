@@ -152,13 +152,11 @@ bool HeroTransformUnit::PlotHasValidTarget(
     const auto& unitContainer = map->GetUnits();
     const auto layer = pkUnit->GetLocationLayer();
     const auto& units = unitContainer.GetUnits(kPlot.GetLocation(), layer);
-    auto unit = units.begin();
-    const auto end = units.end();
-    for (; unit != end; ++unit) {
-        if (unit->GetOwner() != pkUnit->GetOwner()) continue;
-        if (unit->GetID() == pkUnit->GetID()) continue;
+    for (const auto& unit : units) {
+        if (unit.GetOwner() != pkUnit->GetOwner()) continue;
+        if (unit.GetID() == pkUnit->GetID()) continue;
 
-        const auto* target = GameCore::Unit::CManager::GetUnit(*unit);
+        const auto* target = GameCore::Unit::CManager::GetUnit(unit);
         if (!target) continue;
         if (target->GetDefinition()->GetTypeHash() == m_uiTargetUnitTypeHash) continue;
         if (!target->IsCombat()) continue;
@@ -169,11 +167,11 @@ bool HeroTransformUnit::PlotHasValidTarget(
         if (target->IsHero()) return false;
 
         const auto* definition = target->GetDefinition();
-        if (!definition) return true;
-        const auto* promotionClass = definition->GetPromotionClassReference();
-        if (!promotionClass) return true;
-        if (promotionClass->GetTypeHash() != 0x0d3ca786u) return true;
-        return false;
+        if (definition) {
+            const auto* promotionClass = definition->GetPromotionClassReference();
+            if (promotionClass && promotionClass->GetTypeHash() == 0x0d3ca786u) return false;
+        }
+        return true;
     }
     return false;
 }
