@@ -238,8 +238,9 @@ void Builder::BuildBodiesOfWater() {
                 GameCore::Map::Hexspace::XToPlotX(hiPos.i, hiPos.j), hiPos.j);
             const GameCore::Map::Plot::Instance * pPlot = m_pkParent->GetPlot(kPlotCoord);
             if (pPlot->IsWater()) {
+                const GameCore::Map::Landmass::Instance * pLandmass = pPlot->GetLandmass();
                 CachedPlotData & rValue = kPlotCache.GetValue(i2Curr);
-                rValue.iLandmassID = pPlot->GetLandmass()->GetID();
+                rValue.iLandmassID = pLandmass->GetID();
             } else {
                 CachedPlotData & rValue = kPlotCache.GetValue(i2Curr);
                 rValue.iLandmassID = -1;
