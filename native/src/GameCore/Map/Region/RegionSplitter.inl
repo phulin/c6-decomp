@@ -21,8 +21,10 @@ inline void RegionSplitter::SplitAreaIntoContinents(
         return;
     }
 
-    MarkData kBlank;
-    m_kTerrainGrid.SetAll(kBlank);
+    {
+        MarkData kBlank;
+        m_kTerrainGrid.SetAll(kBlank);
+    }
     MarkPassableAreaTiles_Padded(nAreaID, m_kTerrainGrid, 0);
 
     HEXVec_i hiSeed;
@@ -41,7 +43,8 @@ inline void RegionSplitter::SplitAreaIntoContinents(
     uint nSingularPoints = 0;
     while (nSingularPoints < nSplits) {
         CopyMarkGrid(m_kTempGridA, m_kTerrainGrid);
-        m_kTempGridB.SetAll(kBlank);
+        MarkData kTempBlank;
+        m_kTempGridB.SetAll(kTempBlank);
         uint nSeeds = AppendFloodfillSeedLocationsFromMarkBoundary(
             0, 255, 254, m_kTempGridA, 0);
         for (uint i = 0; i < nSingularPoints; ++i) {
@@ -49,7 +52,6 @@ inline void RegionSplitter::SplitAreaIntoContinents(
                                      m_kTempGridA, 0);
         }
         nSeeds = ExecuteFloodfill(m_kTempGridA, nSeeds, 255);
-        if (!nSeeds) break;
         HEXVec_i hiLastSeed = m_aStack[nSeeds - 1];
         bool bAlreadyPresent = false;
         for (uint i = 0; i < nSingularPoints; ++i) {
@@ -74,9 +76,10 @@ inline void RegionSplitter::SplitAreaIntoContinents(
                 [](const ContinentData &a, const ContinentData &b) {
                     return a.nPlots < b.nPlots;
                 });
-    for (uint i = 0; i < nSingularPoints; ++i) {
+    for (uint8 i = 0; i < nSingularPoints; ++i) {
+        static_cast<void>(CountMark(m_kTempGridA, i));
         BuildContinentFromMark(aOutContinentList, aContinentIndices,
-                               m_kTempGridA, static_cast<uint8>(i));
+                               m_kTempGridA, i);
     }
     if (!aOutContinentList.size()) {
         BuildContinentFromArea(aOutContinentList, nAreaID, aContinentIndices);

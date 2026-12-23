@@ -913,12 +913,12 @@ bool Builder::_SetFeatureType(Map::Plot::Instance* pkPlot, FeatureParam kFeature
         if (!pkFeature) return false;
         eNewFeature = FeatureTypes(static_cast<int>(pkFeature->GetCollectionIndex()));
         if (eNewFeature == FeatureTypes{-1}) return false;
-        const int iTiles = pkFeature->GetTiles();
-        if (!uiMultiTileIndex && iTiles >= 2) {
+        if (!uiMultiTileIndex && pkFeature->GetTiles() >= 2) {
             return SetMultiTiledFeatureType(pkPlot, FeatureParam(eNewFeature, kFeature.eDirection));
         }
         bSetDirection = true;
-        if (iTiles == 1 && pkFeature->IsLake()) SetTerrainType(pkPlot, TerrainTypes{15});
+        if (pkFeature->GetTiles() == 1 && pkFeature->IsLake())
+            SetTerrainType(pkPlot, TerrainTypes{15});
     }
 
     const FeatureTypes eOldFeature = pkPlot->GetFeatureType();
@@ -928,18 +928,18 @@ bool Builder::_SetFeatureType(Map::Plot::Instance* pkPlot, FeatureParam kFeature
     Feature::Manager::Edit().OnFeatureChanged(pkPlot->GetIndex(), eNewFeature, eOldFeature);
     if (bSetDirection) pkPlot->EditFeature().SetDirection(kFeature.eDirection);
     if (uiMultiTileIndex <= 1 && pkFeature && pkFeature->IsNaturalWonder()) {
+        Map::EditInstance().ChangeNaturalWonderCount(1);
         if (auto* pkArea = pkPlot->GetArea()) pkArea->ChangeNaturalWonderCount(1);
     }
     OnTerrainOrFeatureChanged(pkPlot);
-    auto& kSignals = Context::Globals::GetGame()->GetSignals();
-    kSignals.OnFeaturePlaced.Dispatch(pkPlot, eNewFeature);
-    kSignals.OnFeatureRemoved.Dispatch(pkPlot, eOldFeature);
-    if (Context::Globals::GetMap()->GetPlayerVisibility().AreVisibilityUpdateMessagesDisabled() ||
+    Context::Globals::GetGame()->GetSignals().OnFeaturePlaced.Dispatch(pkPlot, eNewFeature);
+    Context::Globals::GetGame()->GetSignals().OnFeatureRemoved.Dispatch(pkPlot, eOldFeature);
+    if (Map::GetInstance().GetPlayerVisibility().AreVisibilityUpdateMessagesDisabled() ||
         !bSetDirection) return true;
 
     Reporting::Event::Send(Reporting::Event::Type(0xb39c906a), pkPlot->GetLocation(), static_cast<int>(eNewFeature));
     Reporting::Event::Send(Reporting::Event::Type(0xf7807ff9), pkPlot->GetLocation(), static_cast<int>(eNewFeature));
-    const auto& kVisibility = Context::Globals::GetMap()->GetPlayerVisibility().GetVisibility(Context::Globals::GetLocalObserver());
+    const auto& kVisibility = Map::GetInstance().GetPlayerVisibility().GetVisibility(Context::Globals::GetLocalObserver());
     const auto eState = kVisibility.GetRevealedState(pkPlot->GetIndex());
     if (eState == RevealedState::VISIBLE)
         Reporting::Event::Send(Reporting::Event::Type(0x878cd252), pkPlot->GetLocation(), static_cast<int>(eState));
