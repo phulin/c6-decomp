@@ -340,6 +340,38 @@ class MatcherTest(unittest.TestCase):
         obj.relocations[1] = [Relocation(0, 1, target, 0)]
         self.assertIsNone(obj.data_target(self.image, section))
 
+    def test_initialized_object_requires_matching_vptr_and_literal_fields(self):
+        obj = Object.__new__(Object)
+        section = Symbol("", 3, 1, 0, 0)
+        obj.sections = [None, SimpleNamespace(name=".data.empty", kind=1, size=16, offset=0)]
+        local = Symbol("empty", 1, 1, 0, 16)
+        obj.initialized = {"empty": [local]}
+        obj.data = bytes(8) + bytes.fromhex("ff ff ff ff 00 00 00 00")
+        vtable = Symbol("_ZTV4Plot", 16, 0, 0, 0)
+        rel = Relocation(0, 1, vtable, 16)
+        obj.relocations = {1: [rel]}
+        image = self.image
+        image.sections = [None, SimpleNamespace(name=".data", address=0x4000, size=16, offset=0)]
+        image.initialized = {"empty": [local._replace(value=0x4000)]}
+        image.data = obj.data
+        image.data_fixups = {0x4000}
+        image.data_vptrs = {0x4000: (vtable.name, 16)}
+        self.assertEqual(obj.data_target(image, section), 0x4000)
+        for refs in ([], [rel, rel], [rel._replace(offset=8)], [rel._replace(kind=PC32)],
+                     [rel._replace(addend=8)], [rel._replace(symbol=vtable._replace(name="_ZTV4City"))]):
+            obj.relocations[1] = refs
+            self.assertIsNone(obj.data_target(image, section))
+        obj.relocations[1] = [rel]
+        for fixups in (set(), {0x4000, 0x4008}, {0x3fff, 0x4000}):
+            image.data_fixups = fixups
+            self.assertIsNone(obj.data_target(image, section))
+        image.data_fixups = {0x4000}
+        image.data = bytes(16)
+        self.assertIsNone(obj.data_target(image, section))
+        image.data = obj.data
+        image.data_vptrs.clear()
+        self.assertIsNone(obj.data_target(image, section))
+
     def test_dso_reference_requires_a_verified_handle(self):
         self.external = Symbol("__dso_handle", 16, 0, 0, 0)
         self.obj.literal = lambda sym: None
