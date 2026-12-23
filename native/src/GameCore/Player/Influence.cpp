@@ -1325,13 +1325,13 @@ void Influence::OnPlayersMet(GameCore::Player::Instance * firstPlayer,
 
 // Linux XP2 RVA 0x2b24460
 void Influence::UpdateSuzerain() {
-    PlayerTypes oldSuzerain = GetSuzerain();
+    PlayerTypes oldSuzerain = m_eSuzerain.get();
     PlayerTypes newSuzerain = PlayerTypes::NO_PLAYER;
     if (GetPlayer().IsAlive()) {
         if (!CanReceiveInfluence()) return;
         int minimumTokensRequired = Context::Globals::GetParameters()->INFLUENCE_TOKENS_MINIMUM_FOR_SUZERAIN();
         int highestTokenAmount = -1;
-        for (const PlayerTypes playerID : Manager::GetInstance().GetAliveIDs()) {
+        for (const PlayerTypes playerID : Context::Globals::GetPlayerManager().GetAliveIDs()) {
             int tokenAmount = GetTokensReceived(playerID);
             if (tokenAmount < minimumTokensRequired) continue;
             if (tokenAmount > highestTokenAmount) {
@@ -1350,7 +1350,7 @@ void Influence::UpdateSuzerain() {
         auto & oldPlayer = Context::Globals::EditPlayer(oldSuzerain);
         const auto & gameDiplomacy = Game::DiplomaticRelations::Get();
         for (auto * player : Context::Globals::GetPlayerManager().GetAlive()) {
-            if (!player || player->GetID() == GetPlayer().GetID() || player->IsBarbarian() ||
+            if (!player || player->GetID() == m_pPlayer->GetID() || player->IsBarbarian() ||
                 player->IsFreeCities() || !GetPlayer().IsAtWarWith(player->GetID()) ||
                 player->GetID() == oldSuzerain) continue;
             if (player->IsMajor() && gameDiplomacy.StartedWarWith(player->GetID(), GetPlayer().GetID())) continue;
@@ -1366,7 +1366,8 @@ void Influence::UpdateSuzerain() {
         Localization::String summary = Localization::Lookup("LOC_NOTIFICATION_CITYSTATE_USURPED_SUMMARY");
         summary << GetPlayer().GetCivilizationDescription();
         GameCore::PlotCoord location;
-        if (const auto * capital = GetPlayer().GetCities().GetCapitalCity()) location = capital->GetLocation();
+        if (GetPlayer().GetCities().GetCapitalCity() != nullptr)
+            location = GetPlayer().GetCities().GetCapitalCity()->GetLocation();
         GameCore::Player::ComponentID componentID(GetPlayer().GetID(), 0,
                                                    GameCore::Player::ComponentID::PLAYER);
         Reporting::Notification::Send(oldSuzerain, Reporting::Notification::Type(0x167aade4u),
@@ -1374,11 +1375,11 @@ void Influence::UpdateSuzerain() {
     }
 
     m_eSuzerain = newSuzerain;
-    ++m_iSuzerainChangedCount.edit();
+    ++m_iSuzerainChangedCount;
     if (newSuzerain != PlayerTypes::NO_PLAYER) {
         auto & newPlayer = Context::Globals::EditPlayer(newSuzerain);
         for (auto * player : Context::Globals::GetPlayerManager().GetAlive()) {
-            if (player && player->GetID() != GetPlayer().GetID() && !player->IsBarbarian() &&
+            if (player && player->GetID() != m_pPlayer->GetID() && !player->IsBarbarian() &&
                 !player->IsFreeCities() && newPlayer.IsAtWarWith(player->GetID()))
                 EditPlayer().EditDiplomacy().DeclareWarOn(
                     player->GetID(), WarTypes(0x5064ce64u), false, false, false);
@@ -1399,8 +1400,13 @@ void Influence::UpdateSuzerain() {
         const int owned = GetPlayer().GetResources().GetResourceAmount(
             resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
         if (owned <= 0) continue;
-        if (oldSuzerain != PlayerTypes::NO_PLAYER)
-            Context::Globals::EditPlayer(oldSuzerain).EditResources().EndImportResource(resource, owned);
+        if (oldSuzerain != PlayerTypes::NO_PLAYER) {
+            const int resourceAmount = GetPlayer().GetResources().GetResourceAmount(
+                resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
+            if (resourceAmount > 0)
+                Context::Globals::EditPlayer(oldSuzerain).EditResources().EndImportResource(resource,
+                                                                                             resourceAmount);
+        }
         if (newSuzerain != PlayerTypes::NO_PLAYER)
             Context::Globals::EditPlayer(newSuzerain).EditResources().BeginImportResource(resource, owned);
     }

@@ -318,10 +318,9 @@ void Manager::TriggerEvent(GameCore::Game::PossibleEvent & kEvent,
 
         SetClimateChangeForLastSeaLevelEvent(pkEvent->GetClimateChangePoints());
         SetSeverityForLastSeaLevelEvent(pkEvent->GetSeverity());
-        GameCore::Game::Climate::ClimateData & kClimate = m_kValues.EditValues();
-        kClimate.m_bHaltFloodFertility = pkEvent->IsHaltsFloodFertility();
-        kClimate.m_bHaltStormFertility = pkEvent->IsHaltsStormFertility();
-        kClimate.m_iFertilityRemovalChance = pkEvent->GetFertilityRemovalChance();
+        m_kValues.EditValues().m_bHaltFloodFertility = pkEvent->IsHaltsFloodFertility();
+        m_kValues.EditValues().m_bHaltStormFertility = pkEvent->IsHaltsStormFertility();
+        m_kValues.EditValues().m_iFertilityRemovalChance = pkEvent->GetFertilityRemovalChance();
         GameCore::Map::Feature::Manager::Edit().MeltIce(
             static_cast<GameCore::RandomEventTypes>(pkEvent->GetCollectionIndex()));
         GameCore::Game::Instance * const pkGame = GameCore::Context::Globals::GetGame();
@@ -357,8 +356,8 @@ void Manager::TriggerEvent(GameCore::Game::PossibleEvent & kEvent,
         kStorm.m_szName = GetStormName(iPlotIndex);
 
         const uint uiStormID = static_cast<uint>(GetValues().m_aStorms.get().size());
-        m_kValues.EditValues().m_aStorms.edit().push_back(kStorm);
-        m_kValues.EditValues().m_aActiveStorms.push_back(GameCore::StormID(uiStormID));
+        EditValues().m_aStorms.edit().push_back(kStorm);
+        EditValues().m_aActiveStorms.push_back(GameCore::StormID(uiStormID));
         int iTilesDamaged = 0;
         int iPopLost = 0;
         int iFertilityAdded = 0;
@@ -376,20 +375,25 @@ void Manager::TriggerEvent(GameCore::Game::PossibleEvent & kEvent,
         kThisTurnEvent.m_szName = kStorm.m_szName;
 
         if (!GameCore::Context::Globals::IsGenerating()) {
-            GameCore::Reporting::Event::Type kEventType(0x13b135e4);
-            GameCore::Reporting::Value kID(0x57c6ed, uiStormID);
-            const GameCore::PlotCoord kLocation = pkMap->GetPlot(iPlotIndex)->GetLocation();
-            GameCore::Reporting::Value kPlot(0x8c468e3c, kLocation);
-            const GameCore::Map::Player::Visibility::Instance & kPlayerVisibility =
-                pkMap->GetPlayerVisibility().GetVisibility(GameCore::Context::Globals::GetLocalObserver());
-            GameCore::Reporting::Value kRevealed(0xd6fcf3e4,
-                static_cast<int>(kPlayerVisibility.GetRevealedState(iPlotIndex)));
-            GameCore::Reporting::Event::Send(kEventType, kID, kPlot, kRevealed);
-            GameCore::Reporting::Event::Type kHistoryType(0xe869c8ff,
-                static_cast<uint>(kEvent.m_eRandomEvent));
-            GameCore::Reporting::Value kHistoryPlot(0x8c468e3c, kLocation);
-            GameCore::Reporting::Value kSeverity(0x5a38d38c, pkEvent->GetSeverity());
-            GameCore::Reporting::Event::Send(kHistoryType, kHistoryPlot, kSeverity);
+            {
+                GameCore::Reporting::Event::Type kEventType(0x13b135e4);
+                GameCore::Reporting::Value kID(0x57c6ed, uiStormID);
+                const GameCore::PlotCoord kLocation = GameCore::Map::GetInstance().GetPlotXY(iPlotIndex);
+                GameCore::Reporting::Value kPlot(0x8c468e3c, kLocation);
+                const GameCore::Map::Player::Visibility::Instance & kPlayerVisibility =
+                    pkMap->GetPlayerVisibility().GetVisibility(GameCore::Context::Globals::GetLocalObserver());
+                GameCore::Reporting::Value kRevealed(0xd6fcf3e4,
+                    static_cast<int>(kPlayerVisibility.GetRevealedState(iPlotIndex)));
+                GameCore::Reporting::Event::Send(kEventType, kID, kPlot, kRevealed);
+            }
+            {
+                GameCore::Reporting::Event::Type kHistoryType(0xe869c8ff,
+                    static_cast<uint>(kEvent.m_eRandomEvent));
+                const GameCore::PlotCoord kLocation = pkMap->GetPlot(iPlotIndex)->GetLocation();
+                GameCore::Reporting::Value kHistoryPlot(0x8c468e3c, kLocation);
+                GameCore::Reporting::Value kSeverity(0x5a38d38c, pkEvent->GetSeverity());
+                GameCore::Reporting::Event::Send(kHistoryType, kHistoryPlot, kSeverity);
+            }
         }
         return;
     }
@@ -416,8 +420,8 @@ void Manager::TriggerEvent(GameCore::Game::PossibleEvent & kEvent,
         kDrought.m_aTurnEndPlots = ComputeDroughtPlots(kDrought);
 
         const uint uiDroughtID = static_cast<uint>(GetValues().m_aDroughts.get().size());
-        m_kValues.EditValues().m_aDroughts.edit().push_back(kDrought);
-        m_kValues.EditValues().m_aActiveDroughts.push_back(GameCore::DroughtID(uiDroughtID));
+        EditValues().m_aDroughts.edit().push_back(kDrought);
+        EditValues().m_aActiveDroughts.push_back(GameCore::DroughtID(uiDroughtID));
         int iTilesDamaged = 0;
         int iPopLost = 0;
         int iFertilityAdded = 0;
@@ -435,20 +439,25 @@ void Manager::TriggerEvent(GameCore::Game::PossibleEvent & kEvent,
         kThisTurnEvent.m_szName = kDrought.m_szName;
 
         if (!GameCore::Context::Globals::IsGenerating()) {
-            GameCore::Reporting::Event::Type kEventType(0x07f2abd3);
-            GameCore::Reporting::Value kID(0x57c6ed, uiDroughtID);
-            const GameCore::PlotCoord kLocation = pkMap->GetPlot(iPlotIndex)->GetLocation();
-            GameCore::Reporting::Value kPlot(0x8c468e3c, kLocation);
-            const GameCore::Map::Player::Visibility::Instance & kPlayerVisibility =
-                pkMap->GetPlayerVisibility().GetVisibility(GameCore::Context::Globals::GetLocalObserver());
-            GameCore::Reporting::Value kRevealed(0xd6fcf3e4,
-                static_cast<int>(kPlayerVisibility.GetRevealedState(iPlotIndex)));
-            GameCore::Reporting::Event::Send(kEventType, kID, kPlot, kRevealed);
-            GameCore::Reporting::Event::Type kHistoryType(0xe869c8ff,
-                static_cast<uint>(kEvent.m_eRandomEvent));
-            GameCore::Reporting::Value kHistoryPlot(0x8c468e3c, kLocation);
-            GameCore::Reporting::Value kSeverity(0x5a38d38c, pkEvent->GetSeverity());
-            GameCore::Reporting::Event::Send(kHistoryType, kHistoryPlot, kSeverity);
+            {
+                GameCore::Reporting::Event::Type kEventType(0x07f2abd3);
+                GameCore::Reporting::Value kID(0x57c6ed, uiDroughtID);
+                const GameCore::PlotCoord kLocation = GameCore::Map::GetInstance().GetPlotXY(iPlotIndex);
+                GameCore::Reporting::Value kPlot(0x8c468e3c, kLocation);
+                const GameCore::Map::Player::Visibility::Instance & kPlayerVisibility =
+                    pkMap->GetPlayerVisibility().GetVisibility(GameCore::Context::Globals::GetLocalObserver());
+                GameCore::Reporting::Value kRevealed(0xd6fcf3e4,
+                    static_cast<int>(kPlayerVisibility.GetRevealedState(iPlotIndex)));
+                GameCore::Reporting::Event::Send(kEventType, kID, kPlot, kRevealed);
+            }
+            {
+                GameCore::Reporting::Event::Type kHistoryType(0xe869c8ff,
+                    static_cast<uint>(kEvent.m_eRandomEvent));
+                const GameCore::PlotCoord kLocation = pkMap->GetPlot(iPlotIndex)->GetLocation();
+                GameCore::Reporting::Value kHistoryPlot(0x8c468e3c, kLocation);
+                GameCore::Reporting::Value kSeverity(0x5a38d38c, pkEvent->GetSeverity());
+                GameCore::Reporting::Event::Send(kHistoryType, kHistoryPlot, kSeverity);
+            }
         }
         return;
     }
@@ -478,22 +487,26 @@ void Manager::TriggerEvent(GameCore::Game::PossibleEvent & kEvent,
     kOneOff.m_iStartPlot = iPlotIndex;
     kOneOff.m_vPlots = ComputeOneOffPlots(kOneOff, iPlotIndex);
     kOneOff.m_szName = GetOneOffName(iPlotIndex);
-    m_kValues.EditValues().m_aOneOffs.edit().push_back(kOneOff);
+    EditValues().m_aOneOffs.edit().push_back(kOneOff);
     const uint uiEventID = static_cast<uint>(GetValues().m_aOneOffs.get().size() - 1);
     if (!GameCore::Context::Globals::IsGenerating()) {
         const GameCore::PlotCoord kLocation = pkMap->GetPlot(iPlotIndex)->GetLocation();
-        GameCore::Reporting::Event::Type kEventType(0xec289c5b,
-            static_cast<uint>(kEvent.m_eRandomEvent));
-        GameCore::Reporting::Value kID(0x57c6ed, static_cast<int>(uiEventID));
-        GameCore::Reporting::Value kPlot(0x8c468e3c, kLocation);
-        GameCore::Reporting::Value kSeverity(0x5a38d38c, pkEvent->GetSeverity());
-        GameCore::Reporting::Event::Send(kEventType, kID, kPlot, kSeverity);
-        GameCore::Reporting::Event::Type kHistoryType(0xd109a8fc,
-            static_cast<uint>(kEvent.m_eRandomEvent));
-        GameCore::Reporting::Value kHistoryPlot(0x8c468e3c, kLocation);
-        GameCore::Reporting::Value kHistorySeverity(0x5a38d38c, pkEvent->GetSeverity());
-        GameCore::Reporting::Value kHistoryID(0x57c6ed, static_cast<int>(uiEventID));
-        GameCore::Reporting::Event::Send(kHistoryType, kHistoryPlot, kHistorySeverity, kHistoryID);
+        {
+            GameCore::Reporting::Event::Type kEventType(0xec289c5b,
+                static_cast<uint>(kEvent.m_eRandomEvent));
+            GameCore::Reporting::Value kID(0x57c6ed, static_cast<int>(uiEventID));
+            GameCore::Reporting::Value kPlot(0x8c468e3c, kLocation);
+            GameCore::Reporting::Value kSeverity(0x5a38d38c, pkEvent->GetSeverity());
+            GameCore::Reporting::Event::Send(kEventType, kID, kPlot, kSeverity);
+        }
+        {
+            GameCore::Reporting::Event::Type kHistoryType(0xd109a8fc,
+                static_cast<uint>(kEvent.m_eRandomEvent));
+            GameCore::Reporting::Value kHistoryPlot(0x8c468e3c, kLocation);
+            GameCore::Reporting::Value kHistorySeverity(0x5a38d38c, pkEvent->GetSeverity());
+            GameCore::Reporting::Value kHistoryID(0x57c6ed, static_cast<int>(uiEventID));
+            GameCore::Reporting::Event::Send(kHistoryType, kHistoryPlot, kHistorySeverity, kHistoryID);
+        }
     }
 
     int iTilesDamaged = 0;
@@ -502,7 +515,7 @@ void Manager::TriggerEvent(GameCore::Game::PossibleEvent & kEvent,
     int iUnitsLost = 0;
     ApplyOneOffEffects(kOneOff, iTilesDamaged, iPopLost, iUnitsLost, iFertilityAdded);
     if (pkEvent->GetDuration() >= 2) {
-        m_kValues.EditValues().m_aActiveOneOffs.push_back(GameCore::OneOffID(uiEventID));
+        EditValues().m_aActiveOneOffs.push_back(GameCore::OneOffID(uiEventID));
     }
     SendNotification(kOneOff, iTilesDamaged, iPopLost, iUnitsLost, iFertilityAdded);
 
@@ -515,13 +528,23 @@ void Manager::TriggerEvent(GameCore::Game::PossibleEvent & kEvent,
     kThisTurnEvent.m_iFertilityAdded += iFertilityAdded;
     kThisTurnEvent.m_szName = kOneOff.GetName();
     if (!GameCore::Context::Globals::IsGenerating()) {
-        const GameCore::PlotCoord kLocation = GameCore::Map::GetInstance().GetPlotXY(iPlotIndex);
-        GameCore::Reporting::Event::Type kEventType(0xd548fc58,
-            static_cast<uint>(kEvent.m_eRandomEvent));
-        GameCore::Reporting::Value kID(0x57c6ed, static_cast<int>(uiEventID));
-        GameCore::Reporting::Value kPlot(0x8c468e3c, kLocation);
-        GameCore::Reporting::Value kSeverity(0x5a38d38c, pkEvent->GetSeverity());
-        GameCore::Reporting::Event::Send(kEventType, kID, kPlot, kSeverity);
+        const GameCore::PlotCoord kLocation = pkMap->GetPlot(iPlotIndex)->GetLocation();
+        {
+            GameCore::Reporting::Event::Type kEventType(0xd548fc58,
+                static_cast<uint>(kEvent.m_eRandomEvent));
+            GameCore::Reporting::Value kID(0x57c6ed, static_cast<int>(uiEventID));
+            GameCore::Reporting::Value kPlot(0x8c468e3c, kLocation);
+            GameCore::Reporting::Value kSeverity(0x5a38d38c, pkEvent->GetSeverity());
+            GameCore::Reporting::Event::Send(kEventType, kID, kPlot, kSeverity);
+        }
+        {
+            GameCore::Reporting::Event::Type kHistoryType(0xe869c8ff,
+                static_cast<uint>(kEvent.m_eRandomEvent));
+            GameCore::Reporting::Value kHistoryPlot(0x8c468e3c, kLocation);
+            GameCore::Reporting::Value kHistorySeverity(0x5a38d38c, pkEvent->GetSeverity());
+            GameCore::Reporting::Value kHistoryID(0x57c6ed, static_cast<int>(uiEventID));
+            GameCore::Reporting::Event::Send(kHistoryType, kHistoryPlot, kHistorySeverity, kHistoryID);
+        }
     }
 }
 
