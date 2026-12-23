@@ -14,7 +14,8 @@
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/UnitContainer.hpp"
 #include "GameCore/Player/ComponentID.hpp"
-#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/ComponentIDAccess.inl"
+#include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/UnitID.hpp"
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/PlotCoord.hpp"
@@ -105,70 +106,68 @@ bool FormCorps::CanStart(const GameCore::Unit::Instance* pkUnit,
             static_cast<GameCore::MilitaryFormationTypes>(1), pkUnit))
         return false;
 
-    const GameCore::Player::UnitID unitID =
+    GameCore::Player::UnitID unitID =
         GetParameters(kRequest.pkParameters)
             ? GetParameters(kRequest.pkParameters)->AsUnitID()
             : GameCore::Player::UnitID();
     if (unitID.IsValid()) {
-        const auto& player = GameCore::Context::Globals::GetPlayer(unitID.GetPlayer());
-        const GameCore::Unit::Instance* pOther =
+        auto& player = GameCore::Context::Globals::GetPlayer(unitID.GetPlayer());
+        GameCore::Unit::Instance* pOther =
             player.GetUnits().Find(unitID.GetID());
-        if (!pOther) return false;
-
-        const GameCore::Map::Plot::Instance* pOtherPlot = pOther->GetPlot();
-        if (!pOther->IsCombat() || !pOtherPlot) return false;
-        if (!pOtherPlot->IsAdjacent(pkUnit->GetPlot())) return false;
-        if (pOther->GetOwner() != pkUnit->GetOwner()) return false;
-        if (pkUnit->GetType() != pOther->GetType()) return false;
-        if (pOther->IsLevied()) return false;
-        if (pOther->GetMilitaryFormation() !=
-            static_cast<GameCore::MilitaryFormationTypes>(0))
-            return false;
-        return true;
-    }
-
-    using ComponentVector = eastl::vector<
-        GameCore::Player::ComponentID,
-        eastl::fixed_vector_allocator<8, 32, 8, 0, true, eastl::allocator>>;
-    eastl::fixed_vector<GameCore::Player::ComponentID, 32, true, eastl::allocator>
-        candidates;
-    const GameCore::Map::Instance* pMap = GameCore::Context::Globals::GetMap();
-    const auto& location = pkUnit->GetLocation();
-    const uint layer = pkUnit->GetLocationLayer();
-    for (int direction = 0; direction < 6; ++direction) {
-        const GameCore::Map::Plot::Instance* pPlot = pMap->GetAdjacentPlot(
-            location, static_cast<GameCore::DirectionTypes>(direction));
-        if (!pPlot) continue;
-
-        const auto& units = GameCore::Context::Globals::GetMap()->GetUnits().GetUnits(
-            pPlot->GetLocation(), layer);
-        auto it = units.begin();
-        while (it != units.end()) {
-            const GameCore::Player::ComponentID& componentID = *it;
-            if (componentID.IsValid()) {
-                const auto& owner =
-                    GameCore::Context::Globals::GetPlayer(componentID.GetOwner());
-                const GameCore::Unit::Instance* pCandidate =
-                    owner.GetUnits().Find(componentID.GetID());
-                if (pCandidate && pCandidate->IsCombat() &&
-                    pCandidate->GetOwner() == pkUnit->GetOwner() &&
-                    pkUnit->GetType() == pCandidate->GetType() &&
-                    !pCandidate->IsLevied() &&
-                    pCandidate->GetMilitaryFormation() ==
-                        static_cast<GameCore::MilitaryFormationTypes>(0))
-                    static_cast<ComponentVector&>(candidates).push_back(
-                        pCandidate->GetComponentID());
+        if (pOther) {
+            const auto* pOtherPlot = pOther->GetPlot();
+            if (pOther->IsCombat() && pOtherPlot && pOtherPlot->IsAdjacent(pkUnit->GetPlot())) {
+                if (pOther->GetOwner() == pkUnit->GetOwner()) {
+                    if (pkUnit->GetType() == pOther->GetType()) {
+                        if (!pOther->IsLevied() &&
+                            pOther->GetMilitaryFormation() == static_cast<GameCore::MilitaryFormationTypes>(0))
+                            return true;
+                    }
+                }
             }
-            ++it;
         }
-    }
+    } else {
+        using ComponentVector = eastl::vector<
+            GameCore::Player::ComponentID,
+            eastl::fixed_vector_allocator<8, 32, 8, 0, true, eastl::allocator>>;
+        eastl::fixed_vector<GameCore::Player::ComponentID, 32, true, eastl::allocator>
+            candidates;
+        const GameCore::Map::Instance* pMap = GameCore::Context::Globals::GetMap();
+        const auto& location = pkUnit->GetLocation();
+        const uint layer = pkUnit->GetLocationLayer();
+        for (int direction = 0; direction < 6; ++direction) {
+            const GameCore::Map::Plot::Instance* pPlot = pMap->GetAdjacentPlot(
+                location, static_cast<GameCore::DirectionTypes>(direction));
+            if (!pPlot) continue;
 
-    if (pkResults) {
-        pkResults->SetVariant<GameCore::Player::ComponentID>(
-            0x1525901cu, &candidates.front(), candidates.size(),
-            static_cast<Data::VariantValueType>(0x401), 0x1000000u);
+            const auto& unitContainer = GameCore::Context::Globals::GetMap()->GetUnits();
+            const auto& units = unitContainer.GetUnits(pPlot->GetLocation(), layer);
+            for (auto it = units.begin(); it != units.end(); ++it) {
+                if (it->IsValid()) {
+                    auto& owner =
+                        GameCore::Context::Globals::GetPlayer(it->GetOwner());
+                    GameCore::Unit::Instance* pCandidate =
+                        owner.GetUnits().Find(it->GetID());
+                    if (pCandidate && pCandidate->IsCombat() &&
+                        pCandidate->GetOwner() == pkUnit->GetOwner() &&
+                        pkUnit->GetType() == pCandidate->GetType() &&
+                        !pCandidate->IsLevied() &&
+                        pCandidate->GetMilitaryFormation() ==
+                            static_cast<GameCore::MilitaryFormationTypes>(0))
+                        static_cast<ComponentVector&>(candidates).push_back(
+                            pCandidate->GetComponentID());
+                }
+            }
+        }
+
+        if (pkResults) {
+            pkResults->SetVariant<GameCore::Player::ComponentID>(
+                0x1525901cu, &candidates.front(), candidates.size(),
+                static_cast<Data::VariantValueType>(0x401), 0x1000000u);
+        }
+        return candidates.size() != 0;
     }
-    return candidates.size() != 0;
+    return false;
 }
 
 // Linux XP2 RVA 0x2d822b0
@@ -189,10 +188,8 @@ void FormCorps::Start(GameCore::Unit::Instance* pkUnit, const Command& kCommand)
         const int otherBuildCharges = pOther->GetBuildCharges();
         const int parkCharges = pkUnit->GetParkCharges();
         const int otherParkCharges = pOther->GetParkCharges();
-        const int maxBuildCharges =
-            buildCharges < otherBuildCharges ? otherBuildCharges : buildCharges;
-        const int maxParkCharges =
-            parkCharges < otherParkCharges ? otherParkCharges : parkCharges;
+        const int maxBuildCharges = std::max(buildCharges, otherBuildCharges);
+        const int maxParkCharges = std::max(parkCharges, otherParkCharges);
         pkUnit->SetBuildCharges(maxBuildCharges);
         pkUnit->SetParkCharges(maxParkCharges);
 
