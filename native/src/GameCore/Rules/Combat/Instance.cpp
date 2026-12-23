@@ -838,16 +838,17 @@ bool Instance::HasEnemyUnit(PlayerTypes ePlayer, const Unit::ConstInstanceArray&
 bool Instance::HasEnemyUnit(PlayerTypes ePlayer,
                             const Unit::ConstInstanceArray& kCompareList,
                             bool* pbIsCombat) {
+    bool bResult = false;
     if (pbIsCombat) *pbIsCombat = false;
     const Player::Instance* pkPlayer = Player::Manager::Get().GetValidPlayer(ePlayer);
-    if (!pkPlayer) return false;
-    const Player::Diplomacy& kDiplomacy = pkPlayer->GetDiplomacy();
-    bool bResult = false;
-    for (const Unit::Instance* pkUnit : kCompareList) {
-        for (const Unit::Instance* pkCompareUnit : kCompareList) {
-            if (kDiplomacy.IsAtWarWith(pkCompareUnit->GetOwner())) {
-                bResult = true;
-                if (pbIsCombat) *pbIsCombat |= pkCompareUnit->IsCombat();
+    if (pkPlayer) {
+        const Player::Diplomacy& kDiplomacy = pkPlayer->GetDiplomacy();
+        for (const Unit::Instance* pkUnit : kCompareList) {
+            for (const Unit::Instance* pkCompareUnit : kCompareList) {
+                if (kDiplomacy.IsAtWarWith(pkCompareUnit->GetOwner())) {
+                    bResult = true;
+                    if (pbIsCombat) *pbIsCombat |= pkCompareUnit->IsCombat();
+                }
             }
         }
     }

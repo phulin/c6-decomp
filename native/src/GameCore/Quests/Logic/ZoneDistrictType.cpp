@@ -127,15 +127,17 @@ void ZoneDistrictType::OnDistrictConstructed(District::Instance * pDistrict, boo
 // Linux XP2 RVA 0x2c9a550
 bool ZoneDistrictType::IsDistrictValid(PlayerTypes eActor, DistrictTypes eDistrict) const {
     const auto& player = Context::Globals::GetPlayer(eActor);
-    if (!player.GetDistricts().CanEverZone(eDistrict) || !Rules::Economic::Get().IsSpecialtyDistrict(eDistrict))
-        return false;
-    const auto required = Rules::Era::Get().GetEraOfPrereqs(eDistrict);
-    const auto era = player.GetEra();
-    if (int(required) == -1 || Rules::Era::Get().GetMaxEra(required, era) != era) return false;
-    const auto* info = Definitions::GetDistrictDefinitions().Find(uint(eDistrict));
-    if (info->GetMaxPerPlayer() < 0) return true;
-    const int count = player.GetStats().GetNumDistrictsOfType(eDistrict, true, true, true);
-    return count < info->GetMaxPerPlayer();
+    if (player.GetDistricts().CanEverZone(eDistrict) && Rules::Economic::Get().IsSpecialtyDistrict(eDistrict)) {
+        const auto required = Rules::Era::Get().GetEraOfPrereqs(eDistrict);
+        const auto era = player.GetEra();
+        if (int(required) != -1 && Rules::Era::Get().GetMaxEra(required, era) == era) {
+            const auto* info = Definitions::GetDistrictDefinitions().Find(uint(eDistrict));
+            if (info->GetMaxPerPlayer() < 0 ||
+                player.GetStats().GetNumDistrictsOfType(eDistrict, true, true, true) < info->GetMaxPerPlayer())
+                return true;
+        }
+    }
+    return false;
 }
 
 } // namespace GameCore::Quests::Logic
