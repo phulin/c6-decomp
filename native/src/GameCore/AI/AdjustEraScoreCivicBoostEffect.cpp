@@ -30,21 +30,21 @@ bool AdjustEraScoreCivicBoostEffect::Analyze(GameCore::AI::GameModifierAnalysis 
     const EraScoreData *const data = static_cast<const EraScoreData *>(baseData);
     if (data == nullptr) return false;
 
-    if (analysis.Player == nullptr || analysis.DiscountRate != 0.0f) return true;
+    if (analysis.Player && analysis.DiscountRate == 0.0f) {
+        int numAvailable = 0;
+        const GameCore::Player::Culture & playerCivics = analysis.Player->GetCulture();
+        int curEraIndex = GameCore::Definitions::GetEraDefinitions().At(
+            static_cast<unsigned int>(GameCore::Game::Eras::Get().GetCurrentEra()))->GetChronologyIndex();
 
-    int numAvailable = 0;
-    const GameCore::Player::Culture & playerCivics = analysis.Player->GetCulture();
-    int curEraIndex = GameCore::Definitions::GetEraDefinitions().At(
-        static_cast<unsigned int>(GameCore::Game::Eras::Get().GetCurrentEra()))->GetChronologyIndex();
+        for (const auto & civic : GameCore::Definitions::GetCivicDefinitions()) {
+            GameCore::CivicTypes civ = static_cast<GameCore::CivicTypes>(civic->GetCollectionIndex());
+            if (playerCivics.HasCivic(civ)) continue;
+            if (playerCivics.HasBoostBeenTriggered(civ)) continue;
+            if (civic->GetEraReference()->GetChronologyIndex() <= curEraIndex) ++numAvailable;
+        }
 
-    for (const auto & civic : GameCore::Definitions::GetCivicDefinitions()) {
-        GameCore::CivicTypes civ = static_cast<GameCore::CivicTypes>(civic->GetCollectionIndex());
-        if (playerCivics.HasCivic(civ)) continue;
-        if (playerCivics.HasBoostBeenTriggered(civ)) continue;
-        if (civic->GetEraReference()->GetChronologyIndex() <= curEraIndex) ++numAvailable;
+        analysis.ExpectedBonusValue += numAvailable;
     }
-
-    analysis.ExpectedBonusValue += numAvailable;
     return true;
 }
 
