@@ -36,7 +36,7 @@ bool AdjustPlayerTradeRouteFavorEffect::Analyze(
 
     if (analysis.Player && analysis.Opponent != PlayerTypes{-1} &&
         analysis.Player->GetID() != analysis.Opponent) {
-        const auto& tradeManager = Trade::Manager::Get();
+        const auto& tradeManager = GameCore::Trade::Manager::Get();
         const int routesToOpponent = tradeManager.CountOutgoingRoutesTo(
             analysis.Player->GetID(), analysis.Opponent);
         const FixedPoint discounted = ValueManager::DiscountTimedIncomeStream(
