@@ -1,12 +1,17 @@
 #include "FixedPointT.inl"
 #include "GameEffects/Effects/DiplomacyAgendaShortLifeGlory.hpp"
 #include "FixedPointT.hpp"
+#include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
+#include "GameCore/Game/Instance.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+
+#include <algorithm>
 
 // Linux XP2 RVA 0x23ac630
 bool GameEffects::Effects::DiplomacyAgendaShortLifeGlory::SupportsRemove() const {
@@ -26,6 +31,31 @@ const char * DiplomacyAgendaShortLifeGlory::GetEffectNameTextKey(GameCore::Playe
     const int value = int(other) == -1 ? 0 : GetCurrentValue(other);
     return value > 0 ? "LOC_DIPLO_MODIFIER_SHORT_LIFE_GLORY_AT_WAR"
                       : "LOC_DIPLO_MODIFIER_SHORT_LIFE_GLORY_NOT_AT_WAR";
+}
+
+// Linux XP2 RVA 0x23ac550
+bool DiplomacyAgendaShortLifeGlory::Apply(const GameEffects::PlayerReference & object, int modifierId) {
+    int diploAdjustment = 0;
+    if (object->IsMajor()) {
+        const GameCore::Player::Diplomacy & kOtherDiplomacy = object->GetDiplomacy();
+        const bool bAtWarWithMajor = kOtherDiplomacy.IsAtWarWithAnyMajorCiv();
+        if (bAtWarWithMajor) {
+            diploAdjustment = m_iMajorWarBonus;
+            const int iWarsDeclared = kOtherDiplomacy.GetNumWarsDeclared();
+            diploAdjustment += std::min(iWarsDeclared, m_iMaxWarDeclaredBonus);
+        } else {
+            diploAdjustment = m_iNotAtWarPenalty;
+            const int iTurnEnteredWar =
+                std::max(kOtherDiplomacy.GetTurnLastWarInitiated(), kOtherDiplomacy.GetTurnLastWarReceived());
+            const int iTurnsSinceEnteredWar =
+                GameCore::Context::Globals::GetGame()->GetCurrentGameTurn() - iTurnEnteredWar;
+            if (m_iSinceWarPenaltyTurns > 0)
+                diploAdjustment -= iTurnsSinceEnteredWar / m_iSinceWarPenaltyTurns;
+        }
+    }
+    SetModifierValue(diploAdjustment);
+    DiplomacySimpleEffect::Apply(object, modifierId);
+    return true;
 }
 
 // Linux XP2 RVA 0x23ac620
