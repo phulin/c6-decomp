@@ -44,7 +44,9 @@
 #include "GameCore/Game/NameManager.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Signals.hpp"
 #include "GameCore/Player/Stats.hpp"
@@ -170,6 +172,58 @@ GameCore::FixedPoint Military::GetOperationAdvantage(
     const GameCore::FixedPoint zero(0);
     (void)(multiplier > zero);
     return multiplier * baseStrength;
+}
+
+// Linux XP2 RVA 0x2147a50
+GameCore::AI::Operation::Operation* Military::StartMilitaryOperation(
+    unsigned int opHash, GameCore::PlotCoord target, bool allowInvalidStart) {
+    if (m_player->IsHuman()) return nullptr;
+
+    const int numCurrentWars = m_player->GetDiplomacy().NumMajorCivWars();
+    const GameCore::Map::Plot::Instance* targetPlot = Context::Globals::GetMap()->GetPlot(target);
+    const GameCore::PlayerTypes presumedEnemy = targetPlot
+        ? targetPlot->GetOwner()
+        : GameCore::PlayerTypes{-1};
+
+    for (auto& opEval : m_opEvaluators) {
+        GameCore::AI::Operation::Operation* runningOperation =
+            m_activeOperations.Find(opEval.GetRunningOperation());
+        if (!runningOperation && opEval.GetRunningOperation() != UINT32_MAX) continue;
+        if (!opEval.GetOp()) continue;
+        if (static_cast<unsigned int>(opEval.GetOp()->NameHash) != opHash) continue;
+        if (opEval.GetEnemy() == GameCore::PlayerTypes{-1}) {
+            if (runningOperation) continue;
+        } else {
+            if (opEval.GetEnemy() != presumedEnemy) continue;
+            if (runningOperation) continue;
+        }
+        if (!allowInvalidStart && !opEval.IsValid()) continue;
+
+        const int opType = opEval.GetOp()->OpType;
+        if (opType >= 0 && m_currentOperationTypes.get()[opType] >=
+                m_allowedOperationTypes.get()[opType] +
+                    numCurrentWars * m_perWarOperationTypes.get()[opType]) return nullptr;
+
+        GameCore::AI::Operation::Operation* newOp = nullptr;
+        const unsigned int id = m_activeOperations.Add(&newOp);
+        if (!newOp || !newOp->Initialize(m_player, id, *opEval.GetOp(),
+                GameCore::PlayerTypes{-1}, target.IsValid() ? target : opEval.GetTarget(),
+                opEval.GetRally())) {
+            m_activeOperations.Remove(id);
+            return nullptr;
+        }
+
+        if (opType >= 0) ++m_currentOperationTypes.edit()[static_cast<unsigned long>(opType)];
+        if (allowInvalidStart && !newOp->GetTargetPoint().IsValid()) {
+            GameCore::AI::Operation::Operation& operation = *newOp;
+            opEval.SetBackupTargetSearch(operation.GetTargetPoint(), operation.GetCombatStrength(), &operation);
+            opEval.Execute(0);
+            operation.SetBackupTarget(opEval);
+            operation.SwitchToBackupTarget();
+        }
+        return newOp;
+    }
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x2148300
