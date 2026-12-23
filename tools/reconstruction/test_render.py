@@ -51,6 +51,11 @@ class RenderTest(unittest.TestCase):
         self.assertIn("mutable T m_Value;", body)
         self.assertIn("mutable bool m_bIsCached;", body)
 
+    def test_diplomatic_support_can_bind_transition_functions(self):
+        body = self.draw(record("GameCore::AI::DiplomaticTransition"))
+        self.assertIn("friend class DiplomaticSupport;", body)
+        self.assertIn("0x209c983", self.problems[0]["witness"])
+
     def test_diplomacy_can_name_savings_account(self):
         account = member("enum", "SAVINGS_TYPE", "enum class SAVINGS_TYPE { SLUSH_FUND };", "private")
         infer_access([record("GameCore::AI::Economic", account)], self.problems)
