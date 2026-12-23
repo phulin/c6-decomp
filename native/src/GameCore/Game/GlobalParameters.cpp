@@ -622,11 +622,6 @@ int GameCore::Game::GlobalParameters::COMBAT_ARMY_STRENGTH_MODIFIER() const {
     return m_COMBAT_ARMY_STRENGTH_MODIFIER;
 }
 
-// Linux XP2 RVA 0x203b5c0
-int GameCore::Game::GlobalParameters::FAVOR_COST_FOR_EMERGENCY() const {
-    return m_FAVOR_COST_FOR_EMERGENCY;
-}
-
 // Linux XP2 RVA 0x206de20
 int GameCore::Game::GlobalParameters::AI_TRADE_VALUE_FOR_AID() const {
     return m_AI_TRADE_VALUE_FOR_AID;

@@ -234,11 +234,6 @@ const char * EmergencyAlliance::GetMemberRequirementSet() const { return m_Membe
 // Linux XP2 RVA 0x227b3c0
 EmergencyAlliance::~EmergencyAlliance() = default;
 
-// Linux XP2 RVA 0x272e8e0
-const EmergencyBuffReferenceCollection & EmergencyAlliance::GetEffects() const {
-    return m_Effects;
-}
-
 // Linux XP2 RVA 0x228ffb0
 void EmergencyAlliance::SetEffects(EmergencyBuffReferenceCollection && effects) {
     m_Effects = std::move(effects);
