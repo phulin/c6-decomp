@@ -1,6 +1,9 @@
 #include "FixedPointT.inl"
+#include "GameCore/Message/Functions.inl"
+#include "GameCore/Message/Signal.inl"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Signals.hpp"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/AI/CityBuild.hpp"
 #include "FAutoArchive.hpp"
@@ -41,14 +44,17 @@
 #include "GameCore/Definitions/GetBuildingDefinitions.hpp"
 #include "GameCore/Definitions/GetDistrictDefinitions.hpp"
 #include "GameCore/Definitions/GetProjectDefinitions.hpp"
+#include "GameCore/Definitions/GetResourceDefinitions.hpp"
 #include "GameCore/Definitions/GetUnitDefinitions.hpp"
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Formation/Instance.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Signals.hpp"
 #include "GameCore/Interfaces/ILogFile1.hpp"
 #include "GameCore/Interfaces/ILoggingManager1.hpp"
+#include "GameCore/InvalidID.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Message/ISignal.hpp"
@@ -71,6 +77,68 @@ namespace GameCore::AI {
 
 // Linux XP2 RVA 0x21d52e0
 int CityBuild::GetCityThreat() const { return static_cast<int>(m_cityThreat.get()); }
+
+// Linux XP2 RVA 0x1fd74c0
+void CityBuild::Initialize(GameCore::City::Instance* pCity, bool bIsPreUnserialize) {
+    m_doneOffTurn = false;
+    m_pCity = pCity;
+    m_cityId = m_pCity->GetID();
+    m_playerOwner = m_pCity->GetOwner();
+    m_cityTrade.edit().Initialize(pCity);
+    InitializeArchive();
+    m_cityThreat = GameCore::AI::Control::ControlPriority(-1);
+    m_underAttack = false;
+    m_desiredDefenders = 0;
+
+    GameCore::Player::Instance& player = Context::Globals::GetPlayer(m_pCity->GetOwner());
+    m_numDistricts = Definitions::GetDistrictDefinitions().GetCount();
+    m_numBuildings = Definitions::GetBuildingDefinitions().GetCount();
+    m_numImprovements = Definitions::GetImprovementDefinitions().GetCount();
+    m_eventTrees.edit().assign(6, GameCore::INVALID_ID);
+
+    int numPlots = GameCore::City::CityHexspace::GetNumPlots();
+    m_currentGpps.edit().Reset(GameCore::FixedPoint(0));
+    m_currentYields.edit().Reset(GameCore::FixedPoint(0));
+    m_currentBaseYields.edit().Reset(GameCore::FixedPoint(0));
+    m_plotEvaluations.resize(numPlots);
+    m_districtEvaluations.edit().assign(m_numDistricts.get() * numPlots, GameCore::FixedPoint(0));
+    m_buildingEvaluations.edit().assign(m_numBuildings.get() * numPlots, GameCore::FixedPoint(0));
+    m_improvementEvaluations.edit().assign(m_numImprovements.get() * numPlots, GameCore::FixedPoint(0));
+    m_unitEvaluations.edit().assign(Definitions::GetUnitDefinitions().GetCount(), GameCore::FixedPoint(0));
+    m_cachedUnitEvaluations.edit().assign(Definitions::GetUnitDefinitions().GetCount(), GameCore::FixedPoint(0));
+    m_projectEvaluations.edit().assign(Definitions::GetProjectDefinitions().GetCount(), GameCore::FixedPoint(0));
+    m_reservations.edit().assign(numPlots, CityPlotReservationInfo());
+    m_unimprovedResources.edit().assign(Definitions::GetResourceDefinitions().GetCount(), 0);
+    m_powerSurplus = GameCore::FixedPoint(0);
+    m_defaultBuildPresentValue = GameCore::FixedPoint(0);
+
+    if (m_pCity->GetLocation().IsValid()) InitializePlotAnalyzers();
+
+    m_threadedEvaluator.Initialize(m_plotEvaluations);
+    m_cityPlanner = &player.GetGrandStrategicAI().GetCityPlanner();
+
+    m_receivedContractSignal = player.GetSignals().OnReceivedNewContract.Subscribe(
+        Message::Slot(this, &CityBuild::ReceiveContract));
+    m_districtStartedSignal = player.GetSignals().OnStartDistrictConstruction.Subscribe(
+        Message::Slot(this, &CityBuild::ReconsiderDistrictConstruction));
+
+    GameCore::Game::Signals& gameSignals = Context::Globals::GetGame()->GetSignals();
+    m_buildingStartedSignal = gameSignals.OnWonderStarted.Subscribe(
+        Message::Slot(this, &CityBuild::ReconsiderWonderConstruction));
+    m_tradeRouteStartedCallback = gameSignals.OnTradeRouteStarted.Subscribe(
+        // Linux XP2 RVA 0x1fe1040
+        [this](const GameCore::Player::CityID& origin, const GameCore::Player::CityID& destination) {
+            m_cityTrade.edit().StartTradeRouteFrom(origin, destination);
+        });
+    m_tradeRouteEndedCallback = gameSignals.OnTradeRouteEnded.Subscribe(
+        // Linux XP2 RVA 0x1fe1190
+        [this](GameCore::Player::Instance* fromPlayer, GameCore::Player::Instance* toPlayer,
+               GameCore::Player::CityID origin, GameCore::Player::CityID, bool) {
+            m_cityTrade.edit().EndTradeRouteFrom(fromPlayer, toPlayer, origin);
+        });
+
+    if (!bIsPreUnserialize) InitializeLists();
+}
 
 // Linux XP2 RVA 0x1fe0940
 GameCore::FixedPoint CityBuild::BestExpectedYieldFor(GameCore::BuildingTypes building) const {
