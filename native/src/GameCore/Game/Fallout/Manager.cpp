@@ -501,7 +501,7 @@ void Manager::TriggerNuclearAccident(PossibleEvent& kEvent, HistoricalEvent& kTh
         const int iNumRings = pEvent->GetHexes();
         for (int iNumRing = 0; iNumRing < iNumRings; ++iNumRing) {
             pkMap->IterateRing(kLocation, static_cast<unsigned>(iNumRing + 1),
-                [iPercentChance, &kRandEvts, kDamage, &allDamageDealt](const Map::Plot::Instance* plot) {
+                [iPercentChance, &kRandEvts, &kDamage, &allDamageDealt](const Map::Plot::Instance* plot) {
                     if (plot->IsImpassable()) return;
                     const int plotIndex = plot->GetIndex();
                     if (Game::GetInstance().GetRandNum(100, "Pillage Improvement Chance") >= iPercentChance) return;
