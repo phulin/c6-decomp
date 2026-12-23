@@ -4,7 +4,6 @@
 #include "Types/LinearAlloc/LinearBlock.inl"
 #include "Platform/StaticHeapAllocator.inl"
 
-#include <algorithm>
 #include <cstdint>
 
 namespace Types::LinearAlloc {
@@ -36,8 +35,13 @@ LinearBlock<T> DefaultInlineStatic<T, N, A>::AllocLinearBlock(
     }
     if (count == old.nElements) return old;
     LINEAR_BLOCK block;
-    if (!exact && old.nElements >= count) return old;
-    block.nElements = exact ? count : std::max(2 * old.nElements, count);
+    unsigned capacity = count;
+    if (!exact) {
+        if (old.nElements >= count) return old;
+        const unsigned doubled = 2 * old.nElements;
+        if (doubled >= count) capacity = doubled;
+    }
+    block.nElements = capacity;
     const unsigned bytes = block.nElements * static_cast<unsigned>(sizeof(T));
     block.pBlock = static_cast<T*>(A::StaticAlloc(bytes, DefaultAlignment));
     return block;
