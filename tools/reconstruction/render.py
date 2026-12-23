@@ -715,6 +715,13 @@ def _render(record, records, problems, parents, anonymous):
             problems.append(dict(name=owner, reason="inferred trivial flags destructor",
                                  witness="0x233b160, 0x233b240"))
             decl = "~ModifierFlags() = default;"
+        # Only a parent pointer and scalar arrays. InstanceValues skips
+        # this member entirely when unwinding after a later constructor.
+        if (owner == "GameCore::Cache::AI::Diplomatic" and not addresses
+                and decl == "~Diplomatic();"):
+            problems.append(dict(name=owner, reason="inferred trivial cached diplomacy destructor",
+                                 witness="0x27e2060"))
+            decl = "~Diplomatic() = default;"
         # These providers store references only. Their owner emits no calls
         # to destroy them, even when construction of another member fails.
         if (owner in {"GameEffects::DatabaseUtility", "GameEffects::MetaDataProvider",
