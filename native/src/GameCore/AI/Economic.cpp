@@ -1,7 +1,11 @@
 #include "FAutoVariableAccess.inl"
+#include "FAutoVariableConstructor.inl"
+#include "FAutoVariableDestructor.inl"
+#include "FixedPointT.inl"
 #include "Types/Vector.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/AI/Economic.hpp"
+#include "GameCore/AI/Control/Contract.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/Control/Handle.hpp"
@@ -51,8 +55,12 @@
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Tag/Repository.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Commands/Manager.hpp"
+#include "GameCore/Unit/Commands/Request.hpp"
+#include "GameCore/Unit/Commands/Upgrade.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameCore/Unit/Upgrade/Manager.hpp"
+#include "GameCore/Interfaces/ILoggingManager1.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 
@@ -72,6 +80,7 @@ void Economic::InitializePostLoad() {
 bool Economic::ReceiveContract(GameCore::AI::Control::Handle & contract) {
     if (!contract->Validate(*this)) return false;
     m_managedContracts.edit().push_back(contract);
+    contract->LogContract<Economic>(Context::Globals::GetLogging()->GetLogFile(0xcbf885acu), *this);
     return true;
 }
 
@@ -101,6 +110,71 @@ void Economic::InitArchive() {
     m_syncArchive.SetID(m_player->IsParticipant()
         ? Player::ComponentID{m_player->GetID(), 0, Player::ComponentID::AI_ECONOMIC}.GetBits()
         : UINT32_MAX);
+}
+
+} // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x20a5a70
+void Economic::UnlockNewTradeRoute(GameCore::RouteTypes route) {
+    m_tradeManager.edit().UnlockNewRoute(route);
+}
+
+// Linux XP2 RVA 0x2127f70
+GameCore::FixedPoint Economic::YieldBonus(GameCore::YieldTypes yield) const {
+    return m_yieldPriorityBoost.get()[static_cast<int>(yield)];
+}
+
+// Linux XP2 RVA 0x20a5920
+void Economic::Spend(GameCore::FixedPoint cost, SAVINGS_TYPE savings) {
+    FixedPoint & savedForUnits = m_savings.edit()[static_cast<int>(savings)];
+    FixedPoint & slushFund = m_savings.edit()[static_cast<int>(SAVINGS_TYPE::SLUSH_FUND)];
+    slushFund -= cost - savedForUnits > FixedPoint(0)
+        ? cost - savedForUnits
+        : FixedPoint(0);
+    savedForUnits = savedForUnits - cost > FixedPoint(0)
+        ? savedForUnits - cost
+        : FixedPoint(0);
+    m_currentBalance = m_currentBalance.get() - cost;
+}
+
+// Linux XP2 RVA 0x20a5450
+bool Economic::TryUpgradeUnit(GameCore::Unit::Instance * unit) {
+    FixedPoint & savedForUnits = m_savings.edit()[static_cast<int>(SAVINGS_TYPE::PURCHASE_SAVING)];
+    FixedPoint & slushFund = m_savings.edit()[static_cast<int>(SAVINGS_TYPE::SLUSH_FUND)];
+    GameCore::Unit::Commands::Request request;
+    request.eCommand = GameCore::Unit::Commands::Upgrade::GetCommandType();
+    FixedPoint upgradeCost = GameCore::Unit::Upgrade::Manager::Get().GetUpgradeCost(unit);
+
+    if (slushFund + savedForUnits >= upgradeCost) {
+        slushFund -= upgradeCost - savedForUnits > FixedPoint(0)
+            ? upgradeCost - savedForUnits
+            : FixedPoint(0);
+        savedForUnits = savedForUnits - upgradeCost > FixedPoint(0)
+            ? savedForUnits - upgradeCost
+            : FixedPoint(0);
+        m_currentBalance = m_currentBalance.get() - upgradeCost;
+        if (GameCore::Unit::Commands::Manager::Edit().CanStart(unit, request, false, nullptr)) {
+            GameCore::Unit::Commands::Manager::Edit().Start(unit, request);
+            return true;
+        }
+        return false;
+    }
+
+    if (!(m_currentBalance.get() > upgradeCost)) return false;
+    for (FixedPoint & account : m_savings.edit()) {
+        FixedPoint deduction = upgradeCost < account ? upgradeCost : account;
+        upgradeCost -= deduction;
+        account -= deduction;
+        m_currentBalance = m_currentBalance.get() - deduction;
+        if (upgradeCost <= FixedPoint(0)) break;
+    }
+    if (GameCore::Unit::Commands::Manager::Edit().CanStart(unit, request, false, nullptr)) {
+        GameCore::Unit::Commands::Manager::Edit().Start(unit, request);
+        return true;
+    }
+    return false;
 }
 
 } // namespace GameCore::AI
