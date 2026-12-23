@@ -87,35 +87,39 @@ void PlayerHasCompStompVictory::AddStatusIcon(const char* statusName,
 
 // Linux XP2 RVA 0x23808a0
 GameEffects::RequirementState PlayerHasCompStompVictory::Test() {
-    const auto notMet = GameEffects::RequirementState::NotMet;
-    const auto* context = GetContext()->QueryInterface<GameEffects::IGameInterface>();
-    if (!context) return notMet;
-
-    const auto& object = GetSubject();
-    auto* subject = object->QueryInterface<GameEffects::IPlayerInterface>();
-    if (!subject) subject = object->QueryInterface<GameEffects::IPlayerInterface>();
-    if (!subject) return notMet;
-
-    const auto owner = subject->GetPlayerId();
-    const auto* game = context->GetGame();
-    if (!game) return notMet;
-
-    const auto& majors = game->GetPlayerManager().GetAliveMajors();
-    if (std::any_of(majors.begin(), majors.end(),
-        // Linux XP2 RVA 0x24018b0
-        [](const GameCore::Player::Instance* player) { return player->IsAI(); }))
-        return notMet;
-    if (!std::any_of(majors.begin(), majors.end(),
-        // Linux XP2 RVA 0x24018c0
-        [&owner](const GameCore::Player::Instance* player) { return player->GetID() == owner; }))
-        return notMet;
-
-    PlayerScoreVec points;
-    CalculatePoints(points, majors, GetAICitiesCaptured);
-    FilterByHighestScore(points);
-    if (ContainsPlayer(points, owner) && points.size() == 1)
-        return GameEffects::RequirementState::Met;
-    return ScoreTieBreaker(points, owner);
+    auto result = GameEffects::RequirementState::NotMet;
+    auto* gameInterface = GetContext()->QueryInterface<GameEffects::IGameInterface>();
+    if (gameInterface) {
+        const auto& object = GetSubject();
+        auto* playerInterface = object->QueryInterface<GameEffects::IPlayerInterface>();
+        if (!playerInterface)
+            playerInterface = object->QueryInterface<GameEffects::IPlayerInterface>();
+        if (playerInterface) {
+            const auto playerId = playerInterface->GetPlayerId();
+            const auto* game = gameInterface->GetGame();
+            if (game) {
+                const auto& players = game->GetPlayerManager().GetAliveMajors();
+                const bool aiPlayerAlive = std::any_of(players.begin(), players.end(),
+                    // Linux XP2 RVA 0x24018b0
+                    [](const GameCore::Player::Instance* player) { return player->IsAI(); });
+                const bool hasOurPlayer = !aiPlayerAlive && std::any_of(players.begin(), players.end(),
+                    // Linux XP2 RVA 0x24018c0
+                    [&playerId](const GameCore::Player::Instance* player) {
+                        return player->GetID() == playerId;
+                    });
+                if (hasOurPlayer) {
+                    PlayerScoreVec player_points;
+                    CalculatePoints(player_points, players, GetAICitiesCaptured);
+                    FilterByHighestScore(player_points);
+                    if (ContainsPlayer(player_points, playerId) && player_points.size() == 1)
+                        result = GameEffects::RequirementState::Met;
+                    else
+                        result = ScoreTieBreaker(player_points, playerId);
+                }
+            }
+        }
+    }
+    return result;
 }
 
 // Linux XP2 RVA 0x2380c60
