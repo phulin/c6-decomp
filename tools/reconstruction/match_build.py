@@ -167,8 +167,11 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
         # into the heap closure without a cleanup edge after allocation.
         # InfluenceMap's district callback at 0x2141d10 does the same
         # through its generated move constructor at 0x21427c0.
+        # NearestCityJob (0x26d8130) constructs its PlotCoord without
+        # an unwind edge to Platform::Job::~Job.
         if (source.resolve() in (ROOT / "native/src/GameCore/Game/SecretSociety.cpp",
                                  ROOT / "native/src/GameCore/AI/InfluenceMap.cpp",
+                                 ROOT / "native/src/GameCore/AI/BehaviorTree/NearestCityJob.cpp",
                                  ROOT / "native/src/GameCore/Barbarian/Manager.cpp",
                                  ROOT / "native/src/GameCore/Unit/Espionage.cpp",
                                  ROOT / "native/src/GameEffects/Effects/AddMountainPortal.cpp")
