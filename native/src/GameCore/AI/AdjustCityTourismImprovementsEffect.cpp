@@ -7,6 +7,10 @@
 #include "GameCore/City/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
 
+namespace GameCore {
+extern PseudoYieldTypes PSEUDOYIELD_TOURISM;
+}
+
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20c2bc0
@@ -19,6 +23,23 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustCityTourismImprovementsEf
         1918, 0x33, 0) CityTourismImprovementData;
     data->m_amount = amount;
     return data;
+}
+
+// Linux XP2 RVA 0x20c2cb0
+bool AdjustCityTourismImprovementsEffect::Analyze(
+    GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
+    if (!baseData) return false;
+    if (analysis.City && analysis.Player) {
+        const auto* data = static_cast<const CityTourismImprovementData*>(baseData);
+        FixedPoint tourism{0};
+        tourism += FixedPoint{analysis.City->GetCulture().GetTourismFromImprovements() + data->m_amount};
+        const auto income = ValueManager::NormalizePseudoYields(
+            tourism, GameCore::PSEUDOYIELD_TOURISM, analysis.Player, PlayerTypes{-1});
+        const auto value = ValueManager::DiscountTimedIncomeStream(
+            income, FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
+        analysis.ExpectedBonusValue += value.AsInt();
+    }
+    return true;
 }
 
 } // namespace GameCore::AI
