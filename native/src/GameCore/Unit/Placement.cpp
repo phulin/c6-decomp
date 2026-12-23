@@ -144,9 +144,9 @@ GameCore::Unit::Placement::PLACEMENT_RESULT GameCore::Unit::Placement::Set(
         GameCore::Reporting::Event::Type placementEvent(0xb8515a41);
         GameCore::Reporting::Value unitValue(0xf0548bb7, unitID);
         GameCore::Reporting::Value locationValue(0x8c468e3c, unit->GetLocation());
-        GameCore::Reporting::Value mapLayerValue(0xd6fcf3e4, mapLayer);
+        GameCore::Reporting::Value mapLayerValue(0xd6fcf3e4, static_cast<int>(mapLayer));
         GameCore::Reporting::Value chargeValue(0xa1fbc372, charges);
-        GameCore::Reporting::Value defaultLayerValue(0x15808e44, intendedLayer);
+        GameCore::Reporting::Value defaultLayerValue(0x15808e44, static_cast<int>(intendedLayer));
         GameCore::Reporting::Value visibleValue(0x6e3a8f43, currentlyVisible);
         GameCore::Reporting::Event::Send(placementEvent, unitValue, locationValue, mapLayerValue,
                                          chargeValue, defaultLayerValue, visibleValue);
@@ -154,7 +154,7 @@ GameCore::Unit::Placement::PLACEMENT_RESULT GameCore::Unit::Placement::Set(
     if (currentlyVisible != previousVisible && currentlyVisible) {
         CompleteMovement(unit);
         if (!GameCore::Context::Globals::GetPlayerVisibility().AreVisibilityUpdateMessagesDisabled())
-            GameCore::Reporting::Event::Send(0xc1300ee7, unitID, revealedState, !previousLocationValid);
+            GameCore::Reporting::Event::Send(0xc1300ee7, unitID, revealedState);
     }
 
     if (previousLayer != UINT_MAX) CompleteMovement(unit);
@@ -210,23 +210,33 @@ GameCore::Unit::Placement::PLACEMENT_RESULT GameCore::Unit::Placement::Set(
     }
     GameCore::Context::Globals::GetGame()->GetSignals().OnUnitMoved.Dispatch(unit, previous, destination);
 
-    auto updateCityUnitState = [&](const GameCore::Map::Plot::CityAttributes& attributes) {
-        if (attributes.IsCity()) {
-            const auto cityID = attributes.GetOwningCity();
-            if (auto* city = GameCore::City::CManager::EditCity(cityID))
-                city->EditCulturalIdentity().DoCityUnitChanged();
-            GameCore::Reporting::Event::Send(0x89facdc3, unitID, cityID);
-        } else if (attributes.GetDistrictType() != static_cast<GameCore::DistrictTypes>(-1)) {
-            const auto cityID = attributes.GetOwningCity();
-            if (auto* city = GameCore::City::CManager::EditCity(cityID))
-                city->EditCulturalIdentity().DoCityUnitChanged();
-            GameCore::Reporting::Event::Send(0xc1f57315, unitID, attributes.GetDistrict());
-        }
-    };
-    updateCityUnitState(destinationPlot->GetCityAttributes());
+    const auto& destinationAttributes = destinationPlot->GetCityAttributes();
+    if (destinationAttributes.IsCity()) {
+        const auto cityID = destinationAttributes.GetOwningCity();
+        if (auto* city = GameCore::City::CManager::EditCity(cityID))
+            city->EditCulturalIdentity().DoCityUnitChanged();
+        GameCore::Reporting::Event::Send(0x89facdc3, unitID, cityID);
+    } else if (destinationAttributes.GetDistrictType() != static_cast<GameCore::DistrictTypes>(-1)) {
+        const auto cityID = destinationAttributes.GetOwningCity();
+        if (auto* city = GameCore::City::CManager::EditCity(cityID))
+            city->EditCulturalIdentity().DoCityUnitChanged();
+        GameCore::Reporting::Event::Send(0xc1f57315, unitID, destinationAttributes.GetDistrict());
+    }
     GameCore::Rules::Combat::Get().CheckForSiegeNear(unit->GetLocation(), unit->GetOwner());
-    if (const auto* previousPlot = map->GetPlot(previous))
-        updateCityUnitState(previousPlot->GetCityAttributes());
+    if (const auto* previousPlot = map->GetPlot(previous)) {
+        const auto& previousAttributes = previousPlot->GetCityAttributes();
+        if (previousAttributes.IsCity()) {
+            const auto cityID = previousAttributes.GetOwningCity();
+            if (auto* city = GameCore::City::CManager::EditCity(cityID))
+                city->EditCulturalIdentity().DoCityUnitChanged();
+            GameCore::Reporting::Event::Send(0x8ee31e6f, unitID, cityID);
+        } else if (previousAttributes.GetDistrictType() != static_cast<GameCore::DistrictTypes>(-1)) {
+            const auto cityID = previousAttributes.GetOwningCity();
+            if (auto* city = GameCore::City::CManager::EditCity(cityID))
+                city->EditCulturalIdentity().DoCityUnitChanged();
+            GameCore::Reporting::Event::Send(0x4ce3627a, unitID, previousAttributes.GetDistrict());
+        }
+    }
 
     auto& placementRules = GameCore::Rules::Placement::GetInstance();
     placementRules.AwardPostMoveBonuses(unit, destination);
