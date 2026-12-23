@@ -1,6 +1,8 @@
 #include "FixedPointT.inl"
 #include "String/BasicT.inl"
 #include "Types/Vector.inl"
+#include "GameCore/Player/ComponentID.inl"
+#include "GameCore/ResourceTypes.hpp"
 #include "GameCore/PlotCoord.inl"
 #include "GameCore/IndexList.inl"
 #include "GameCore/AI/CityReligionAnalysis.hpp"
@@ -19,6 +21,19 @@
 #include "GameCore/Unit/MovementNode.hpp"
 
 namespace Types {
+
+using UIntVector = Vector<unsigned, LinearAlloc::Default<1, 0>>;
+using FixedVector = Vector<FixedPointT<8>, LinearAlloc::Default<1, 0>>;
+using ResourceVector = Vector<GameCore::ResourceTypes, LinearAlloc::Default<1, 0>>;
+
+template UIntVector::Vector();
+template UIntVector::Vector(const UIntVector&);
+template UIntVector::~Vector();
+template FixedVector::Vector(const FixedVector&);
+template FixedVector::~Vector();
+template ResourceVector::Vector();
+template ResourceVector::~Vector();
+template Vector<GameCore::Player::ComponentID, LinearAlloc::Default<1, 0>>::~Vector();
 
 // Linux XP2 RVA 0x1ff1ef0
 template void Vector<GameCore::AI::Trade::CityTradeConnection, LinearAlloc::Default<1, 0>>::push_back(
