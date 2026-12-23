@@ -9,6 +9,10 @@ bool GameCore::AI::RockBandAnalysis::IsNationalPark() const {
 
 namespace GameCore::AI {
 
+// Linux XP2 RVA 0x202b410
+RockBandAnalysis::RockBandAnalysis()
+    : m_player{-1}, m_baseValue{0}, m_district{-1}, m_improvement{-1}, m_nationalPark(false) {}
+
 // Linux XP2 RVA 0x202b440
 void RockBandAnalysis::Initialize(GameCore::PlayerTypes player, const GameCore::PlotCoord & plot, GameCore::FixedPoint baseValue, GameCore::DistrictTypes district, GameCore::ImprovementTypes improvement, bool isPark) {
     m_player = player;

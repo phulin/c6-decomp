@@ -2,11 +2,16 @@
 #include "Types/VectorLifetime.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/AI/BeliefAnalysis.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
+#include "GameCore/AI/GameEffectAnalyzer.hpp"
 #include "AutoVariableString.hpp"
 #include "GameCore/AI/ModifierAnalyzer.hpp"
+#include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Belief.hpp"
 #include "GameCore/Definition/BeliefClass.hpp"
+#include "GameCore/Game/Instance.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameEffects/DatabaseUtility.hpp"
 #include "GameEffects/Instance.hpp"
 
 // Linux XP2 RVA 0x2179f10
@@ -15,6 +20,32 @@ bool GameCore::AI::BeliefAnalysis::IsTaken() const {
 }
 
 namespace GameCore::AI {
+
+// Linux XP2 RVA 0x2171790
+void BeliefAnalysis::Initialize(GameCore::BeliefTypes belief, const GameCore::Player::Instance * player) {
+    m_belief = belief;
+    m_player = player;
+
+    const GameCore::Definition::Belief * const & beliefDef =
+        Definitions::GetBeliefDefinitions().At(static_cast<uint>(m_belief));
+    if (!beliefDef) return;
+
+    m_beliefClass = static_cast<GameCore::BeliefClassTypes>(
+        beliefDef->GetBeliefClassTypeReference()->GetCollectionIndex());
+
+    if (m_modAnalyzers.size() != 0) return;
+
+    GameEffects::DatabaseUtility & databaseUtility =
+        GameCore::Context::Globals::GetGame()->GetGameEffects()->GetDatabaseUtility();
+    const char * modQuery = GameEffects::DatabaseUtility::GetBeliefModifiersSql();
+    auto modifiers = databaseUtility.GetModifierDefinitions(modQuery, beliefDef->GetBeliefType());
+    m_modAnalyzers.reserve(static_cast<uint>(modifiers.size()));
+    for (auto & mod : modifiers) {
+        m_modAnalyzers.push_back();
+        GameCore::Context::Globals::GetGame()->GetGlobalAi().GetEffectAnalyzer()
+            .InitializeModifierAnalysis(mod, m_modAnalyzers.back());
+    }
+}
 
 // Linux XP2 RVA 0x2172130
 BeliefAnalysis::BeliefAnalysis()

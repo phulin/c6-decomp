@@ -1,4 +1,5 @@
 #include "GameCore/Definitions/Functions.hpp"
+#include "Types/VectorLifetime.inl"
 #include "GameCore/Types/Functions.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/AI/CitySiteEvaluation.hpp"
@@ -8,6 +9,14 @@
 #include "GameCore/Definition/Yield.hpp"
 
 namespace GameCore::AI {
+
+// Linux XP2 RVA 0x2192520
+CitySiteEvaluation::CitySiteEvaluation() : ThresholdValue(0), Value(0) {
+    ResourceValues.assign(Definitions::GetResourceDefinitions().GetCount(), 0);
+    FeatureValues.assign(Definitions::GetFeatureDefinitions().GetCount(), 0);
+    YieldValues.assign(Definitions::GetYieldDefinitions().GetCount(), 0);
+    ResourceClassValues.assign(3, 0);
+}
 
 // Linux XP2 RVA 0x21131d0
 void CitySiteEvaluation::Initialize(int i) {
