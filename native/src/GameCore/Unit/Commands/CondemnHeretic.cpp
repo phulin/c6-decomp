@@ -57,8 +57,8 @@ bool CondemnHeretic::CanStart(const GameCore::Unit::Instance* pkUnit,
     if (pkUnit->IsEmbarked()) return false;
 
     const auto& player = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
-    const auto* plot = pkUnit->GetPlot();
-    const auto* map = GameCore::Context::Globals::GetMap();
+    const auto* const plot = pkUnit->GetPlot();
+    const auto* const map = GameCore::Context::Globals::GetMap();
     if (!plot || !map) return false;
 
     const auto& units = map->GetUnits().GetUnits(plot->GetX(), plot->GetY(), 3);
@@ -72,14 +72,12 @@ bool CondemnHeretic::CanStart(const GameCore::Unit::Instance* pkUnit,
     if (bIsExclusionTest) return false;
 
     plot->IsWater();
-    auto unitIt = units.begin();
-    const auto unitEnd = units.end();
     int foreignReligionAtWar = 0;
     bool sameReligionAtWar = false;
     bool requiresWar = false;
-    for (; unitIt != unitEnd; ++unitIt) {
-        const auto& otherPlayer = GameCore::Context::Globals::GetPlayer(unitIt->GetOwner());
-        auto* otherUnit = otherPlayer.GetUnits().Find(unitIt->GetID());
+    for (const auto& unitID : units) {
+        const auto& otherPlayer = GameCore::Context::Globals::GetPlayer(unitID.GetOwner());
+        auto* const otherUnit = otherPlayer.GetUnits().Find(unitID.GetID());
         if (!otherUnit) continue;
         if (otherUnit->GetOwner() == pkUnit->GetOwner()) continue;
 
@@ -98,12 +96,12 @@ bool CondemnHeretic::CanStart(const GameCore::Unit::Instance* pkUnit,
     if (foreignReligionAtWar > 0) return true;
     if (!pkResults) return false;
     if (requiresWar) {
-        const auto text = Localization::Lookup(
+        auto text = Localization::Lookup(
             "LOC_UNITCOMMAND_CONDEMN_HERETIC_REQUIRES_WAR_DECLARATION");
         GameCore::Reporting::AddString(*pkResults, 0x87150719u, text);
     }
     if (sameReligionAtWar) {
-        const auto text = Localization::Lookup(
+        auto text = Localization::Lookup(
             "LOC_UNITCOMMAND_CONDEMN_HERETIC_STARTED_THIS_RELIGION");
         GameCore::Reporting::AddString(*pkResults, 0x87150719u, text);
     }
@@ -115,7 +113,7 @@ void CondemnHeretic::Start(GameCore::Unit::Instance* pkUnit, const Command& kCom
     auto& player = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
     const auto* plot = pkUnit->GetPlot();
     const auto* map = GameCore::Context::Globals::GetMap();
-    const auto* game = GameCore::Context::Globals::GetGame();
+    auto* game = GameCore::Context::Globals::GetGame();
     if (!plot || !map || !game) return;
 
     if (GameCore::Context::Globals::ObserverCanSeePlayer(pkUnit->GetOwner())) {
@@ -124,11 +122,9 @@ void CondemnHeretic::Start(GameCore::Unit::Instance* pkUnit, const Command& kCom
     }
 
     const auto& units = map->GetUnits().GetUnits(plot->GetX(), plot->GetY(), 3);
-    auto unitIt = units.begin();
-    const auto unitEnd = units.end();
-    for (; unitIt != unitEnd; ++unitIt) {
-        auto& otherPlayer = GameCore::Context::Globals::GetPlayer(unitIt->GetOwner());
-        auto* otherUnit = otherPlayer.GetUnits().Find(unitIt->GetID());
+    for (const auto& unitID : units) {
+        auto& otherPlayer = GameCore::Context::Globals::GetPlayer(unitID.GetOwner());
+        auto* const otherUnit = otherPlayer.GetUnits().Find(unitID.GetID());
         if (!otherUnit) continue;
         if (otherUnit->GetOwner() == pkUnit->GetOwner()) continue;
         if (!player.IsAtWarWith(otherPlayer.GetID())) continue;
@@ -140,11 +136,11 @@ void CondemnHeretic::Start(GameCore::Unit::Instance* pkUnit, const Command& kCom
         Localization::String message;
         Localization::String summary;
         {
-            const auto text = Localization::Lookup("LOC_NOTIFICATION_UNIT_DIED");
+            auto text = Localization::Lookup("LOC_NOTIFICATION_UNIT_DIED");
             message = text;
         }
         {
-            const auto text = Localization::Lookup("LOC_COMBAT_YOUR_UNIT_DIED_DEFENDING");
+            auto text = Localization::Lookup("LOC_COMBAT_YOUR_UNIT_DIED_DEFENDING");
             summary = text;
         }
         Localization::String& summaryText =
