@@ -581,35 +581,48 @@ int Movement::PathValid(GameCore::Pathfinder::WorkingNode * parent,
                         GameCore::Pathfinder::WorkingNode * node, int data,
                         const void * pointer, GameCore::Pathfinder::Instance * finder) {
     PathNodeInitializeCache(parent, node, data, pointer, finder);
+    const PlotCoord location(node->m_iX, node->m_iY);
+    const auto * to = m_pkParent->GetPlotUnchecked(location);
+    const auto * formation = static_cast<const Formation::Instance *>(pointer);
+    const PlotCoord formationLocation = formation->GetLocation();
+    auto & cache = *static_cast<UnitPathCacheData *>(finder->GetScratchBuffer());
+    const PlayerTypes owner = cache.GetOwner();
     CalculateMovementPoints(parent, node, pointer, finder);
     if (!parent) return 1;
-    const PlotCoord location(node->m_iX, node->m_iY);
-    auto & cache = *static_cast<UnitPathCacheData *>(finder->GetScratchBuffer());
     const auto & child = node->m_kCostCacheData;
-    if (location == cache.m_kStartLocation || child.bBlockEntry) return 0;
+    if (location == formationLocation || child.bBlockEntry) return 0;
     const PlotCoord fromLocation(parent->m_iX, parent->m_iY);
     const auto * from = m_pkParent->GetPlotUnchecked(fromLocation);
-    const bool manual = cache.IsHuman() && !cache.IsAutomated();
-    const bool unrestricted = (finder->GetInfo() & 4) != 0;
+    const bool automated = cache.IsAutomated();
+    const DomainTypes domain = cache.GetDomainType();
+    const bool canAttack = cache.CanAttack();
+    const bool human = cache.IsHuman();
+    const uint info = finder->GetInfo();
+    const PlayerTypes territory = from->GetOwner();
+    const int destinationX = finder->GetDestX();
+    const int destinationY = finder->GetDestY();
+    const int lastMovementTurns = cache.GetLastMovementTurns();
+    const bool manual = human && !automated;
+    const bool unrestricted = (info & 4) != 0;
     int nextTurn = -1;
     bool obstruction = false;
     auto * current = node;
-    int turn = cache.GetLastMovementTurns();
+    int turn = lastMovementTurns;
     bool first = true;
     while (current) {
-        const bool destination = finder->IsPathDest(current->m_iX, current->m_iY);
+        const bool destination = current->m_iX == destinationX && current->m_iY == destinationY;
         const auto & stop = current->m_kCostCacheData;
         if ((nextTurn != -1 || destination) && (turn != nextTurn || obstruction)) {
             if (stop.bPlotVisibleToTeam) {
                 if (!(stop.bContainsVisibleEnemyCity && cache.CanAttack()) &&
                     stop.GetNumFriendlyUnitsOfType() >= cache.m_uiUnitPlotLimit &&
-                    !unrestricted && (!(finder->GetInfo() & 0x1000) || turn < 2)) {
+                    !unrestricted && (!(info & 0x1000) || turn < 2)) {
                     if (destination) finder->SetAbort(true);
                     return 0;
                 }
                 if ((stop.bIsMountain || stop.bIsCanyon) &&
                     (!stop.bCanEndTurnOnTerrain || (!unrestricted && !manual))) return 0;
-                if ((finder->GetInfo() & 0x80) && stop.bIsWater) return 0;
+                if ((info & 0x80) && stop.bIsWater) return 0;
             }
             if (!unrestricted && stop.bContainsVisibleOtherFriendlyTeamCity) return 0;
         }
@@ -622,54 +635,58 @@ int Movement::PathValid(GameCore::Pathfinder::WorkingNode * parent,
     }
 
     const auto & previous = parent->m_kCostCacheData;
-    const auto * formation = static_cast<const Formation::Instance *>(pointer);
-    if (child.bIsRevealedToTeam && (cache.IncludesLandUnit() || cache.IncludesNavalUnit())) {
-        if (cache.IncludesLandUnit() && child.bIsWater != previous.bIsWater) {
+    const bool includesLand = cache.IncludesLandUnit();
+    const bool includesNaval = cache.IncludesNavalUnit();
+    if (child.bIsRevealedToTeam && (includesLand || includesNaval)) {
+        if (includesLand && child.bIsWater != previous.bIsWater) {
             if (child.bIsWater) {
-                if (!Rules::Movement::Get().CanEmbarkTo(formation, from,
-                        m_pkParent->GetPlotUnchecked(location), true)) return 0;
-            } else if (!Rules::Movement::Get().CanDisembarkTo(formation, from,
-                           m_pkParent->GetPlotUnchecked(location), true,
-                           (finder->GetInfo() & 0x2000) != 0)) return 0;
+                if (!Rules::Movement::Get().CanEmbarkTo(formation, from, to, true)) return 0;
+            } else if (!Rules::Movement::Get().CanDisembarkTo(formation, from, to, true,
+                           (info & 0x2000) != 0)) return 0;
         } else if (!child.bCanEnterTerrain) {
             return 0;
         }
     }
-    if (cache.GetDomainType() != static_cast<DomainTypes>(1)) {
-        const bool attack = cache.CanAttack() &&
-            ((finder->GetInfo() & 0x10)
-                ? finder->GetDestX() == -9999 || finder->GetDestY() == -9999 ||
-                    finder->IsPathDest(node->m_iX, node->m_iY)
-                : (finder->GetInfo() & 0x1000) && cache.GetLastMovementTurns() > 1);
+    if (domain != static_cast<DomainTypes>(1)) {
+        const bool attack = canAttack &&
+            ((info & 0x10)
+                ? destinationX == -9999 || destinationY == -9999 ||
+                    (node->m_iX == destinationX && node->m_iY == destinationY)
+                : (info & 0x1000) && lastMovementTurns > 1);
         if (!attack && (child.bContainsVisibleEnemyCity || child.bContainsVisibleEnemyOutpost ||
                         child.bContainsVisibleEnemy)) return 0;
-        if (cache.CanAttack() && !unrestricted && child.bContainsVisibleEnemy &&
+        if (canAttack && !unrestricted && child.bContainsVisibleEnemy &&
             Map::IsAdjacentPlotCoord(cache.m_kStartLocation, location,
                 m_pkParent->GetGridWidth(), m_pkParent->GetGridHeight(),
                 m_pkParent->IsWrapX(), m_pkParent->IsWrapY()) &&
             child.bContainsVisibleEnemyDefender && previous.bIsAtFriendlyLimit) return 0;
     }
-    const PlayerTypes territory = from->GetOwner();
     if (territory != static_cast<PlayerTypes>(-1)) {
-        const auto & diplomacy = Context::Globals::GetPlayer(cache.GetOwner()).GetDiplomacy();
-        if ((finder->GetInfo() & 2) && diplomacy.IsAtWarWith(territory)) return 0;
-        if (cache.GetBarbarianTribeIndex() >= 0 && Barbarian::ClansManager::IsActive()) {
-            const auto * tribe = Barbarian::Manager::Get().GetTribe(cache.GetBarbarianTribeIndex());
-            if (tribe && tribe->GetPlayerBribeTurnsRemaining(territory) > 0) return 0;
+        if (info & 2) {
+            if (Context::Globals::GetPlayer(owner).GetDiplomacy().IsAtWarWith(territory)) return 0;
+        }
+        if (cache.GetBarbarianTribeIndex() >= 0) {
+            const auto & barbarianManager = Barbarian::Manager::Get();
+            if (barbarianManager.GetClansManager().IsActive()) {
+                const auto * tribe = barbarianManager.GetTribe(cache.GetBarbarianTribeIndex());
+                if (tribe && tribe->GetPlayerBribeTurnsRemaining(territory) > 0) return 0;
+            }
         }
     }
-    const auto & player = Context::Globals::GetPlayer(cache.GetOwner());
-    const bool influenced = player.GetInfluenceMap().GetInfluence(location) > 0;
-    if (((finder->GetInfo() & 8) || cache.IsAutomated()) && parent->m_iData2 <= 1 && influenced)
+    if (((info & 8) || automated) && parent->m_iData2 <= 1 &&
+        Context::Globals::GetPlayer(owner).GetInfluenceMap().GetInfluence(to->GetIndex()) > 0)
         return 0;
-    if ((finder->GetInfo() & 0x8000) && parent->m_iData2 <= 1 && child.bIsWater && influenced)
+    if ((info & 0x8000) && parent->m_iData2 <= 1 && child.bIsWater &&
+        Context::Globals::GetPlayer(owner).GetInfluenceMap().GetInfluence(to->GetIndex()) > 0)
         return 0;
-    if (!(finder->GetInfo() & 1) || fromLocation == cache.m_kStartLocation) return 1;
+    if (!(info & 1) || fromLocation == formationLocation) return 1;
     if (!previous.bIsRevealedToTeam) return 0;
-    if (territory == cache.GetOwner() || territory == static_cast<PlayerTypes>(-1)) return 1;
+    if (territory == owner || territory == static_cast<PlayerTypes>(-1)) return 1;
     const auto & foreignDiplomacy = Context::Globals::GetPlayer(territory).GetDiplomacy();
-    return !foreignDiplomacy.CanEnforceBorders() || foreignDiplomacy.IsAtWarWith(cache.GetOwner()) ||
-        player.GetDiplomacy().HasOpenBordersFrom(territory);
+    if (!foreignDiplomacy.CanEnforceBorders()) return 1;
+    if (foreignDiplomacy.IsAtWarWith(owner)) return 1;
+    return Context::Globals::GetPlayer(owner).GetDiplomacy().HasOpenBordersFrom(
+        Context::Globals::GetPlayer(territory).GetID());
 }
 
 // Linux XP2 RVA 0x2945160
@@ -737,13 +754,13 @@ GameCore::FixedPoint Movement::PathCost(
     CalculateMovementPoints(parent, node, pointer, finder);
 
     GameCore::FixedPoint score = cache->GetLastMovementCost() * GameCore::FixedPoint(1000);
+    const bool explore = (finder->GetInfo() & 0x40) != 0;
     const uint modifiers = finder->GetInfo();
-    const bool explore = (modifiers & 0x40) != 0;
     const bool revealed = node->m_kCostCacheData.bIsRevealedToTeam;
     const bool water = to->IsWater();
     GameCore::FixedPoint zero(0);
     if (cache->GetLastMovementRemaining() <= zero) {
-        score += GameCore::FixedPoint(4);
+        score = score + GameCore::FixedPoint(4);
         if (revealed) {
             if (cache->IncludesLandUnit() && !from->IsWater() && water &&
                 !Rules::Movement::Get().CanEmbarkTo(
@@ -758,10 +775,11 @@ GameCore::FixedPoint Movement::PathCost(
             }
             if (explore && !to->IsHills()) score += GameCore::FixedPoint(300);
             const uint unitLimit = Context::Globals::GetParameters()->PLOT_UNIT_LIMIT();
-            if (unitLimit && !(modifiers & 4)) {
+            if (unitLimit && !(finder->GetInfo() & 4)) {
                 const auto & occupants = m_pkParent->GetUnits().GetUnits(to->GetLocation(), cache->m_uiLayerID);
                 if (Unit::Placement::GetFriendlyUnitsOfTypeCount(
-                        static_cast<const Formation::Instance *>(pointer), occupants, false) >= unitLimit) {
+                        static_cast<const Formation::Instance *>(pointer), occupants, false) >=
+                    Context::Globals::GetParameters()->PLOT_UNIT_LIMIT()) {
                     score += GameCore::FixedPoint(1000000);
                 }
             }
@@ -773,10 +791,9 @@ GameCore::FixedPoint Movement::PathCost(
         }
     }
     if (explore) {
-        const PlotCoord location = to->GetLocation();
-        const auto & visibility = cache->GetPlayerVisibility();
-        const unsigned int count = visibility.GetAdjacentNonRevealedCount(location);
-        const unsigned int unseen = !visibility.IsRevealed(location);
+        const unsigned int count = cache->GetPlayerVisibility().GetAdjacentNonRevealedCount(
+            to->GetLocation());
+        const unsigned int unseen = !cache->GetPlayerVisibility().IsRevealed(to->GetLocation());
         score += GameCore::FixedPoint(static_cast<int>(7u - count - unseen) * 10);
     }
     if (revealed && cache->IncludesLandUnit() && water &&
@@ -1085,26 +1102,29 @@ void Movement::CalculateMovementPoints(GameCore::Pathfinder::WorkingNode * paren
         cache->m_pkLastCostSource = nullptr;
         cache->m_pkLastCostDest = node;
         cache->m_xLastMovementCost = 0;
-        cache->m_xLastMovementRemaining = cache->m_xStartingMovementRemaining;
+        cache->m_xLastMovementRemaining = cache->GetStartingMovementRemaining();
         cache->m_xLastMovementExitCost = 0;
         cache->m_iLastMovementTurns = 1;
         return;
     }
     const auto * from = m_pkParent->GetPlotUnchecked(parent->m_iX, parent->m_iY);
     const auto * to = m_pkParent->GetPlotUnchecked(node->m_iX, node->m_iY);
+    const auto * finalDestination = cache->GetFinalDestination();
     const bool revealed = parent->m_kCostCacheData.bIsRevealedToTeam ||
                           node->m_kCostCacheData.bIsRevealedToTeam;
     const bool water = revealed ? to->IsWater() : parent->m_kCostCacheData.bLastRevealedIsWater;
     int turns = parent->m_iData2;
     GameCore::FixedPoint available = parent->m_xData1;
     bool slowed = false;
-    if (available <= GameCore::FixedPoint(0)) {
+    if (!(available > GameCore::FixedPoint(0))) {
         ++turns;
         slowed = IsSlowedByZOC(static_cast<const Formation::Instance *>(pointer), from, to,
-                               cache->m_pkFinalDestination, finder);
-        const bool renewWater = slowed ? from->IsWater() : water;
-        available = GameCore::FixedPoint(cache->GetBaseMoves(
-            static_cast<DomainTypes>(renewWater ? 0 : 2)));
+                               finalDestination, finder);
+        if (slowed) {
+            available = cache->GetBaseMoves(static_cast<DomainTypes>(from->IsWater() ? 0 : 2));
+        } else {
+            available = cache->GetBaseMoves(static_cast<DomainTypes>(water ? 0 : 2));
+        }
     }
     GameCore::FixedPoint cost = parent->m_xExitCost;
     GameCore::FixedPoint exit(0);
@@ -1116,9 +1136,9 @@ void Movement::CalculateMovementPoints(GameCore::Pathfinder::WorkingNode * paren
         GameCore::Formation::MovementCost::Values values(
             formation, from, to, baseMoves, GameCore::FixedPoint(cache->GetMaxMoves()),
             available, parent->m_xExitCost, zoc);
-        cost += MovementCost(values, cache->m_pkFinalDestination, movementFinder->m_uiModifiers);
+        cost = cost + MovementCost(values, finalDestination, movementFinder->m_uiModifiers);
         exit = values.GetToPlotExitCost();
-    } else if (cost == GameCore::FixedPoint(0)) {
+    } else if (cost.IsZero()) {
         cost = 1;
     }
     GameCore::FixedPoint remaining = available - cost;
@@ -1126,7 +1146,9 @@ void Movement::CalculateMovementPoints(GameCore::Pathfinder::WorkingNode * paren
         remaining = 0;
         exit = 0;
         if (parent->m_iData2 == turns &&
-            !(from->GetLocation() == cache->m_kStartLocation && (finder->GetInfo() & 0x100))) {
+            !(PlotCoord(parent->m_iX, parent->m_iY) ==
+              static_cast<const Formation::Instance *>(pointer)->GetLocation() &&
+              (finder->GetInfo() & 0x100))) {
             ++turns;
         } else if (available > GameCore::FixedPoint(0)) {
             cost = available;

@@ -375,16 +375,18 @@ void OperationMoveNode::Execute(NodeData & data, BehaviorTree & currentTree, Man
                 (!unit->GetCombat(false) && unitCount == 1)) flags |= 8;
             if (unit->GetDomain() == static_cast<DomainTypes>(2) &&
                 !formation->IncludesUnitOfClass(static_cast<FormationClassTypes>(3))) flags |= 0x8000;
-            const bool leader = unitCount <= 1 &&
-                UnitProduction::HasUnitAiType(unit->GetType(), myData.LeaderAiType);
-            int range = std::min(groupingDistance, unitCount > 1 || leader ? 0 : unit->GetRange());
+            int range = std::min(groupingDistance,
+                unitCount > 1 || (unitCount <= 1 &&
+                    UnitProduction::HasUnitAiType(unit->GetType(), myData.LeaderAiType))
+                    ? 0 : unit->GetRange());
             if (unit->GetLocation() != goalPos &&
                 (!Unit::Placement::IsValidLocation(unit, goalPos, 0x40, nullptr, INT_MAX, {}) ||
                  Unit::Placement::HasVisibleEnemyUnit(player.GetID(), plotUnits) ||
                  Unit::Placement::GetFriendlyUnitsOfTypeCount(formation, plotUnits, false))) {
                 range = std::max(range, 1);
             } else if (groupingDistance > 0 && myData.LeaderAiType != static_cast<UnitAITypes>(-1) &&
-                       unitCount == 1 && !leader) {
+                       unitCount == 1 &&
+                       !UnitProduction::HasUnitAiType(unit->GetType(), myData.LeaderAiType)) {
                 range = std::max(range, 1);
             }
 
@@ -437,9 +439,8 @@ void OperationMoveNode::Execute(NodeData & data, BehaviorTree & currentTree, Man
                 Unit::Commands::ResultsType results;
                 if (Unit::Commands::Manager::Edit().CanStart(unit, paradropRequest, false, &results)) {
                     const uint targetArrayId = 0x7341ab55;
-                    const Data::TypedVariant & targetVariant = results.GetVariant(targetArrayId);
-                    const int * const & targetPlots = targetVariant.GetAs<int>();
-                    int numTargetPlots = targetVariant.GetElementCount();
+                    const int * const & targetPlots = results.GetVariant(targetArrayId).GetAs<int>();
+                    int numTargetPlots = results.GetVariant(targetArrayId).GetElementCount();
                     const Map::Plot::Instance * targetPlot = map->GetPlot(goalPos);
                     int goalIndex = targetPlot ? targetPlot->GetIndex() : -1;
                     int bestRange = -1;
