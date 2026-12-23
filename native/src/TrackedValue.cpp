@@ -180,17 +180,16 @@ void TrackedValue::load(Serialization::IStream& loadFrom) {
     Serialization::ReadVersioned(loadFrom, iSteps, iVersion, 1, 0);
     m_Steps.reserve(iSteps);
     for (int i = 0; i < iSteps; ++i) {
-        Localization::String savedString;
-        TrackedValue savedValue(true, FixedPointT<8>(0));
         TrackedValuePriority savedPriority;
         TrackedValueId savedID;
+        Localization::String savedString;
+        TrackedValue savedValue(true, FixedPointT<8>(0));
         Serialization::ReadVersioned(loadFrom, savedPriority, iVersion, 1, 0);
         Serialization::ReadVersioned(loadFrom, savedID, iVersion, 1, 0);
         Serialization::ReadVersioned(loadFrom, savedString, iVersion, 1, Localization::String());
         Serialization::ReadVersioned(loadFrom, savedValue, iVersion, 1,
                                      TrackedValue(true, FixedPointT<8>(0)));
-        TrackedStep savedStep(savedValue, savedString, savedID, savedPriority);
-        m_Steps.push_back(std::move(savedStep));
+        m_Steps.push_back(TrackedStep(savedValue, savedString, savedID, savedPriority));
     }
 }
 

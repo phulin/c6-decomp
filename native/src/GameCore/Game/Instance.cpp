@@ -340,9 +340,8 @@ Instance::Instance(GameCore::Context::Instance * pkParent)
       m_pkAnalysisManager(nullptr), m_uiGameStateLock(0), m_Initialized(false),
       m_Initializing(false), m_Uninitializing(false), m_autoPlayerGame(true) {
     m_kSyncRandom.edit().SetSynchronous(true);
-    GameCore::Game::GameID componentID(
-        GameCore::PlayerTypes(-1), 0, GameCore::Player::ComponentID::GAME);
-    m_syncArchive.SetID(componentID.GetBits());
+    m_syncArchive.SetID(GameCore::Game::GameID(
+        GameCore::PlayerTypes(-1), 0, GameCore::Player::ComponentID::GAME).GetBits());
 }
 
 // Linux XP2 RVA 0x1fe5240
