@@ -1,3 +1,4 @@
+#include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Formation/Instance.hpp"

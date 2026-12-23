@@ -7,7 +7,7 @@
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/UnitContainer.hpp"
-#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Player/ComponentIDAccess.inl"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/UnitID.hpp"
