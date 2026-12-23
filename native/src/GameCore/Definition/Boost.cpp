@@ -218,19 +218,9 @@ void Boost::SetBoostingCivicReference(const Civic * boostingCivicReference) {
     m_BoostingCivicReference = boostingCivicReference;
 }
 
-// Linux XP2 RVA 0x1fccd20
-const Technology * Boost::GetBoostingTechReference() const {
-    return m_BoostingTechReference;
-}
-
 // Linux XP2 RVA 0x22842b0
 void Boost::SetBoostingTechReference(const Technology * boostingTechReference) {
     m_BoostingTechReference = boostingTechReference;
-}
-
-// Linux XP2 RVA 0x1fccb90
-const BoostName * Boost::GetBoostReference() const {
-    return m_BoostReference;
 }
 
 // Linux XP2 RVA 0x2284340
@@ -238,29 +228,14 @@ void Boost::SetBoostReference(const BoostName * boostReference) {
     m_BoostReference = boostReference;
 }
 
-// Linux XP2 RVA 0x1fccc50
-const Building * Boost::GetBuildingReference() const {
-    return m_BuildingReference;
-}
-
 // Linux XP2 RVA 0x2284370
 void Boost::SetBuildingReference(const Building * buildingReference) {
     m_BuildingReference = buildingReference;
 }
 
-// Linux XP2 RVA 0x1fccdc0
-const Civic * Boost::GetCivicReference() const {
-    return m_CivicReference;
-}
-
 // Linux XP2 RVA 0x22843a0
 void Boost::SetCivicReference(const Civic * civicReference) {
     m_CivicReference = civicReference;
-}
-
-// Linux XP2 RVA 0x1fccce0
-const District * Boost::GetDistrictReference() const {
-    return m_DistrictReference;
 }
 
 // Linux XP2 RVA 0x22843d0
@@ -278,11 +253,6 @@ void Boost::SetGovernmentTierReference(const GovernmentTier * governmentTierRefe
     m_GovernmentTierReference = governmentTierReference;
 }
 
-// Linux XP2 RVA 0x1fccd00
-const Improvement * Boost::GetImprovementReference() const {
-    return m_ImprovementReference;
-}
-
 // Linux XP2 RVA 0x2284490
 void Boost::SetImprovementReference(const Improvement * improvementReference) {
     m_ImprovementReference = improvementReference;
@@ -298,29 +268,14 @@ void Boost::SetResourceReference(const Resource * resourceReference) {
     m_ResourceReference = resourceReference;
 }
 
-// Linux XP2 RVA 0x1fccd40
-const Technology * Boost::GetTechnologyReference() const {
-    return m_TechnologyReference;
-}
-
 // Linux XP2 RVA 0x22844f0
 void Boost::SetTechnologyReference(const Technology * technologyReference) {
     m_TechnologyReference = technologyReference;
 }
 
-// Linux XP2 RVA 0x1fccca0
-const Unit * Boost::GetUnit1Reference() const {
-    return m_Unit1Reference;
-}
-
 // Linux XP2 RVA 0x2284520
 void Boost::SetUnit1Reference(const Unit * unit1Reference) {
     m_Unit1Reference = unit1Reference;
-}
-
-// Linux XP2 RVA 0x1fcccc0
-const Unit * Boost::GetUnit2Reference() const {
-    return m_Unit2Reference;
 }
 
 // Linux XP2 RVA 0x2284550

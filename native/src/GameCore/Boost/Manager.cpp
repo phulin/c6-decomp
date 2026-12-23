@@ -67,9 +67,20 @@
 #include "GameCore/Message/Signal.inl"
 #include "Platform/Memory.hpp"
 
+#include "GameCore/Configuration/Game/Instance.hpp"
+#include "GameCore/Configuration/Player/Instance.hpp"
+#include "GameCore/Definition/GameSpeed.hpp"
+#include "GameCore/Types/Functions.hpp"
+#include "Telemetry/TagData.inl"
+
 #include <algorithm>
 #include <cstring>
 #include <tuple>
+
+namespace Telemetry {
+unsigned long GetSessionHash();
+void PublishEvent(TagData&);
+}
 
 namespace GameCore::Boost {
 
@@ -703,6 +714,32 @@ void Manager::RemoveRequirement(const GameEffects::RequirementSetReference& requ
     m_RequirementSets.erase(end, m_RequirementSets.end());
 }
 
+// Linux XP2 RVA 0x2842390
+void Manager::PublishTelemetry(const GameCore::Player::Instance* player, const char* systemBoosted) {
+    Telemetry::TagData event(4);
+    event.SetTelemetryEventType("GameCore");
+    event.SetTelemetryEventName("Game_Boost");
+    event.Add("Session", Telemetry::GetSessionHash());
+    auto* game = Context::Globals::GetGame();
+    if (!game) return;
+
+    event.Add("Turn", static_cast<long>(game->GetCurrentGameTurn()));
+    event.Add("PlayerID", static_cast<long>(player->GetID()));
+    event.Add("PlayerType", player->IsHuman() ? "Human" : "AI");
+    const auto& config = player->GetConfiguration();
+    if (config.GetCivilizationTypeName(false))
+        event.Add("CivType", config.GetCivilizationTypeName(false));
+    if (config.GetCivilizationLevelTypeName())
+        event.Add("CivLevel", config.GetCivilizationLevelTypeName());
+    event.Add("Handicap", static_cast<long>(player->GetHandicap()));
+    const auto speed = Types::GetIndex(Context::Globals::GetConfiguration()->GetGameSpeedType());
+    const auto* gameSpeed = Definitions::GetGameSpeedDefinitions().At(static_cast<unsigned>(speed));
+    event.Add("GameSpeed", gameSpeed->GetGameSpeedType());
+    event.Add("Boost", systemBoosted);
+    event.AddConfig("CurrentTurn", static_cast<long>(game->GetCurrentGameTurn()));
+    Telemetry::PublishEvent(event);
+}
+
 // Linux XP2 RVA 0x2842570
 void Manager::TriggerBoost(const GameCore::Definition::BoostReference& kBoost,
                            GameCore::Player::Instance* pkPlayer) {
@@ -716,9 +753,7 @@ void Manager::TriggerBoost(const GameCore::Definition::BoostReference& kBoost,
         if (pkPlayer) {
             if (!pkPlayer->GetTechs().HasBoostBeenTriggered(eTechnology) &&
                 !pkPlayer->GetTechs().HasTech(eTechnology)) {
-                const auto progress = pkPlayer->GetTechs().GetResearchProgress(eTechnology);
-                const FixedPointT<8> zero(0);
-                const bool bHasStarted = progress != zero;
+                const bool bHasStarted = pkPlayer->GetTechs().GetResearchProgress(eTechnology) != FixedPointT<8>(0);
                 pkPlayer->EditTechs().TriggerBoost(eTechnology, BOOST_SOURCE_TRIGGER);
                 const bool bHasFinished = pkPlayer->GetTechs().HasTech(eTechnology);
                 systemBoosted = pkTechnology->GetTechnologyType();
@@ -738,9 +773,7 @@ void Manager::TriggerBoost(const GameCore::Definition::BoostReference& kBoost,
         if (pkPlayer) {
             if (!pkPlayer->GetCulture().HasBoostBeenTriggered(eCivic) &&
                 !pkPlayer->GetCulture().HasCivic(eCivic)) {
-                const auto progress = pkPlayer->GetCulture().GetCulturalProgress(eCivic);
-                const FixedPointT<8> zero(0);
-                const bool bHasStarted = progress != zero;
+                const bool bHasStarted = pkPlayer->GetCulture().GetCulturalProgress(eCivic) != FixedPointT<8>(0);
                 pkPlayer->EditCulture().TriggerBoost(eCivic, BOOST_SOURCE_TRIGGER);
                 const bool bHasFinished = pkPlayer->GetCulture().HasCivic(eCivic);
                 systemBoosted = pkCivic->GetCivicType();
