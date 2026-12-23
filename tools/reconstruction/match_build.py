@@ -165,7 +165,10 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
         # nonthrowing PlotCoord constructor after constructing both vectors.
         # The camp-distance callback at 0x2831600 also copies PlotCoord
         # into the heap closure without a cleanup edge after allocation.
+        # InfluenceMap's district callback at 0x2141d10 does the same
+        # through its generated move constructor at 0x21427c0.
         if (source.resolve() in (ROOT / "native/src/GameCore/Game/SecretSociety.cpp",
+                                 ROOT / "native/src/GameCore/AI/InfluenceMap.cpp",
                                  ROOT / "native/src/GameCore/Barbarian/Manager.cpp",
                                  ROOT / "native/src/GameCore/Unit/Espionage.cpp",
                                  ROOT / "native/src/GameEffects/Effects/AddMountainPortal.cpp")
