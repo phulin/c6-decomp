@@ -71,9 +71,12 @@ HeroTransformUnit::HeroTransformUnit() : m_iTargetUnitLifespan(10) {
     m_bOneUsePerTurn = true;
     m_iMovesCost = 1;
     m_uiTargetUnitTypeHash = Utilities::MakeHash("UNIT_QUESTING_KNIGHT");
-    if (const auto* unit = Definitions::GetUnitDefinitions().Find(m_uiTargetUnitTypeHash))
-        m_iTargetUnitLifespan = Rules::Units::Shared::Instance::GetUnitBaseLifespan(
-            static_cast<UnitTypes>(unit->GetCollectionIndex()));
+    if (const GameCore::Definition::Unit* const pkTargetUnitInfo =
+            Definitions::GetUnitDefinitions().Find(m_uiTargetUnitTypeHash)) {
+        const GameCore::UnitTypes eTargetUnitType =
+            static_cast<GameCore::UnitTypes>(pkTargetUnitInfo->GetCollectionIndex());
+        m_iTargetUnitLifespan = Rules::Units::Shared::Instance::GetUnitBaseLifespan(eTargetUnitType);
+    }
     Initialize();
 }
 
