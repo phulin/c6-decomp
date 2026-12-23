@@ -239,10 +239,10 @@ GameCore::CityOperationTypes Build::GetOperationType() {
 
 // Linux XP2 RVA 0x2821cb0
 bool Build::MakeRequest(const ::Data::TypedVariantMap & kParameters, Request * pkRequest) const {
+    bool bSuccess;
     BaseHandler::MakeRequest(kParameters, pkRequest);
     pkRequest->pkParameters = MakeParameters();
     ClassParameters & kRequestParameters = *Build::EditParameters(*pkRequest);
-    bool bSuccess;
     const Data::TypedVariant *pkVariant = GameCore::Utilities::FindVariant(kParameters, 0x97b20a17u);
     if (pkVariant)
         kRequestParameters.SetModifiers(static_cast<uint>(*pkVariant));
@@ -251,42 +251,33 @@ bool Build::MakeRequest(const ::Data::TypedVariantMap & kParameters, Request * p
     if (pkVariant) {
         if (static_cast<int>(*pkVariant) == 0x1609071a) {
             pkRequest->eInsertMode = Request::APPEND;
-            goto check_insert_mode;
         } else if (static_cast<int>(*pkVariant) == 0x39d9fbb1) {
             pkRequest->eInsertMode = Request::PREPEND;
-            goto check_insert_mode;
         } else if (static_cast<int>(*pkVariant) == 0x97fea5c6) {
             pkRequest->eInsertMode = Request::EXCLUSIVE;
-            goto check_insert_mode;
         } else if (static_cast<int>(*pkVariant) == 0x53d9d24d) {
             pkRequest->eInsertMode = Request::POP_BACK;
-            goto check_insert_mode;
         } else if (static_cast<int>(*pkVariant) == 0xa7792282) {
             pkRequest->eInsertMode = Request::POP_FRONT;
-            goto check_insert_mode;
         } else if (static_cast<int>(*pkVariant) == 0x6f471c0c) {
             pkRequest->eInsertMode = Request::CLEAR;
-            goto check_insert_mode;
         } else if (static_cast<int>(*pkVariant) == 0xd3a03c77) {
             pkRequest->eInsertMode = Request::INSERT_AT;
-            goto find_insert_index;
+            pkVariant = GameCore::Utilities::FindVariant(kParameters, 0x2ebeeed3u);
+            if (!pkVariant) return false;
+            pkRequest->iQueueDestinationLocation = static_cast<int>(*pkVariant);
         } else if (static_cast<int>(*pkVariant) == 0x2b00ae42) {
             pkRequest->eInsertMode = Request::REMOVE_AT;
-            goto find_insert_index;
+            pkVariant = GameCore::Utilities::FindVariant(kParameters, 0x2ebeeed3u);
+            if (!pkVariant) return false;
+            pkRequest->iQueueDestinationLocation = static_cast<int>(*pkVariant);
         } else {
             goto parse_late_insert_modes;
         }
     }
-    goto check_insert_mode;
-
-find_insert_index:
-    pkVariant = GameCore::Utilities::FindVariant(kParameters, 0x2ebeeed3u);
-    if (pkVariant)
-        pkRequest->iQueueDestinationLocation = static_cast<int>(*pkVariant);
-    goto check_insert_mode;
 
 check_insert_mode:
-    if (pkRequest->eInsertMode >= Request::POP_FRONT && pkRequest->eInsertMode <= Request::CLEAR) {
+    if (pkRequest->eInsertMode >= Request::POP_FRONT && pkRequest->eInsertMode < Request::CLEAR) {
         pkRequest->eDirective = 7;
     } else if (pkRequest->eInsertMode == Request::SWAP) {
         pkRequest->eDirective = 8;
@@ -310,13 +301,18 @@ check_insert_mode:
 
         if (pkRequest->eDirective == 1 || pkRequest->eDirective == static_cast<uint>(-1)) {
             const auto *building = GameCore::Definitions::GetBuildingDefinitions().Find(static_cast<uint>(*pkVariant));
-            if (!building) return false;
-            kRequestParameters.SetBuildingType(static_cast<GameCore::BuildingTypes>(building->GetCollectionIndex()));
-            pkRequest->eDirective = 1;
-        } else if (pkRequest->eDirective == 0) {
+            if (building) {
+                kRequestParameters.SetBuildingType(static_cast<GameCore::BuildingTypes>(building->GetCollectionIndex()));
+                pkRequest->eDirective = 1;
+            } else if (pkRequest->eDirective == 1) {
+                return false;
+            }
+        }
+        if (pkRequest->eDirective == 0 || pkRequest->eDirective == static_cast<uint>(-1)) {
             const auto *unit = GameCore::Definitions::GetUnitDefinitions().Find(static_cast<uint>(*pkVariant));
             if (!unit) return false;
             kRequestParameters.SetUnitType(static_cast<GameCore::UnitTypes>(unit->GetCollectionIndex()));
+            pkRequest->eDirective = 0;
             pkVariant = GameCore::Utilities::FindVariant(kParameters, 0x7ec3eadfu);
             if (pkVariant) {
                 kRequestParameters.SetMilitaryFormationType(
@@ -324,16 +320,22 @@ check_insert_mode:
             } else {
                 kRequestParameters.SetMilitaryFormationType(static_cast<GameCore::MilitaryFormationTypes>(0));
             }
-        } else if (pkRequest->eDirective == 2) {
+        }
+        if (pkRequest->eDirective == static_cast<uint>(-1)) {
             const auto *district = GameCore::Definitions::GetDistrictDefinitions().Find(static_cast<uint>(*pkVariant));
             if (!district) return false;
             kRequestParameters.SetDistrictType(static_cast<GameCore::DistrictTypes>(district->GetCollectionIndex()));
+            pkRequest->eDirective = 2;
         } else if (pkRequest->eDirective == 3) {
             const auto *project = GameCore::Definitions::GetProjectDefinitions().Find(static_cast<uint>(*pkVariant));
             if (!project) return false;
             kRequestParameters.SetProjectType(static_cast<GameCore::ProjectTypes>(project->GetCollectionIndex()));
-        } else {
-            return false;
+            pkRequest->eDirective = 3;
+        } else if (pkRequest->eDirective == 2) {
+            const auto *district = GameCore::Definitions::GetDistrictDefinitions().Find(static_cast<uint>(*pkVariant));
+            if (!district) return false;
+            kRequestParameters.SetDistrictType(static_cast<GameCore::DistrictTypes>(district->GetCollectionIndex()));
+            pkRequest->eDirective = 2;
         }
     }
 
@@ -343,9 +345,7 @@ check_insert_mode:
         GameCore::PlotCoord kLocation;
         kLocation.x = static_cast<int>(*pkVariant);
         pkVariant = GameCore::Utilities::FindVariant(kParameters, 0x4a6c4a44u);
-        if (!pkVariant) {
-            bSuccess = false;
-        } else {
+        if (pkVariant) {
             kLocation.y = static_cast<int>(*pkVariant);
             kRequestParameters.SetLocation(kLocation);
         }

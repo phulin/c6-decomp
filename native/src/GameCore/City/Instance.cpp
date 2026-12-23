@@ -105,23 +105,25 @@ namespace GameCore::City {
 GameCore::FixedPoint CalculateYieldFromBuildingType(
     const GameCore::Definition::BuildingReference& pkBuildingType,
     GameCore::YieldTypes eYield, bool bCityIsPowered, int iModifiedPowerYield) {
+    if (!pkBuildingType) return FixedPoint(0);
+
     FixedPoint xYield(0);
-    if (!pkBuildingType) return xYield;
 
     for (const auto* pkYieldChange : pkBuildingType->GetYieldChanges()) {
-        if (pkYieldChange && pkYieldChange->GetYieldReference() &&
-            pkYieldChange->GetYieldReference()->GetCollectionIndex() == int(eYield)) {
+        if (pkYieldChange && pkYieldChange->GetYieldReference()->GetCollectionIndex() == int(eYield)) {
             xYield += FixedPoint(pkYieldChange->GetYieldChange());
         }
     }
     if (bCityIsPowered) {
-        for (const auto* pkYieldChange : Definitions::GetBuilding_YieldChangeBonusWithPowerDefinitions()) {
+        for (auto* const pkYieldChange : Definitions::GetBuilding_YieldChangeBonusWithPowerDefinitions()) {
             if (pkYieldChange->GetBuildingTypeHash() == pkBuildingType->GetBuildingTypeHash() &&
-                pkYieldChange->GetYieldReference() &&
-                pkYieldChange->GetYieldReference()->GetCollectionIndex() != -1 &&
-                pkYieldChange->GetYieldReference()->GetCollectionIndex() == int(eYield)) {
-                xYield += FixedPoint(pkYieldChange->GetYieldChange());
-                xYield += FixedPoint(iModifiedPowerYield);
+                pkYieldChange->GetYieldReference()) {
+                const GameCore::YieldTypes ePoweredYieldType = static_cast<GameCore::YieldTypes>(
+                    pkYieldChange->GetYieldReference()->GetCollectionIndex());
+                if (ePoweredYieldType != GameCore::YieldTypes(-1) && ePoweredYieldType == eYield) {
+                    xYield += FixedPoint(pkYieldChange->GetYieldChange());
+                    xYield += FixedPoint(iModifiedPowerYield);
+                }
             }
         }
     }
