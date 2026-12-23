@@ -1,7 +1,7 @@
 #include "FixedPointT.inl"
 #include "GameCore/ParentPtr.inl"
 #include "Types/Vector.inl"
-#include "String/BasicT.inl"
+#include "String/BasicT.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Game/Instance.hpp"
