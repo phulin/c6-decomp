@@ -35,18 +35,14 @@ bool CityCommands::CanStart(
             city = player.GetCities().Find(kCityOrDistrict.GetID());
             district = nullptr;
         }
-        if (!city) return false;
-
-        GameCore::City::Commands::Request request;
-        bool result;
-        if (GameCore::City::Commands::Manager::Get().MakeRequest(
-                eCommand, kParameters, &request)) {
-            result = GameCore::City::Commands::Manager::Edit().CanStart(
-                city, district, request, bIsExclusionTest, pkResults);
-        } else {
-            result = false;
+        if (city) {
+            GameCore::City::Commands::Request request;
+            if (GameCore::City::Commands::Manager::Get().MakeRequest(
+                    eCommand, kParameters, &request)) {
+                return GameCore::City::Commands::Manager::Edit().CanStart(
+                    city, district, request, bIsExclusionTest, pkResults);
+            }
         }
-        return result;
     }
     return false;
 }

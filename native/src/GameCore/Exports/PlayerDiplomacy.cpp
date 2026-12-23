@@ -30,7 +30,7 @@ unsigned int PlayerDiplomacy::IncrementReference() {
 // Linux XP2 RVA 0x2c8f1c0
 unsigned int PlayerDiplomacy::DecrementReference() {
     if (m_uiRefCount != 1) return --m_uiRefCount;
-    delete this;
+    operator delete(this);
     return 0;
 }
 
