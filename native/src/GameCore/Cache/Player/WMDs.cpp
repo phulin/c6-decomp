@@ -21,14 +21,16 @@ void WMDs::Update(const GameCore::Cache::PlayerWMDs::EventStream::Entry & kEvent
 
 // Linux XP2 RVA 0x27f6300
 int WMDs::GetWeaponCount(GameCore::WMDTypes eType) const {
+    if (eType == GameCore::WMDTypes::NO_WMD) return -1;
     const int index = static_cast<int>(eType);
-    return index == -1 ? -1 : m_kValues.m_aiWMDs[index];
+    return m_kValues.m_aiWMDs[index];
 }
 
 // Linux XP2 RVA 0x27f6320
 bool WMDs::CanDeployWMD(GameCore::WMDTypes eWMD) const {
+    if (eWMD == GameCore::WMDTypes::NO_WMD) return false;
     const int index = static_cast<int>(eWMD);
-    return index != -1 && m_kValues.m_aiWMDs[index] > 0;
+    return m_kValues.m_aiWMDs[index] > 0;
 }
 
 } // namespace GameCore::Cache::Player
