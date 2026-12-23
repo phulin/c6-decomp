@@ -1,0 +1,23 @@
+#include "GameCore/AI/RockBandAnalysis.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/Improvement.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "Serialization/FieldStreams.inl"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x2028be0
+IStream& operator>>(IStream& stream, GameCore::AI::RockBandAnalysis& value) {
+    unsigned int version;
+    stream >> version;
+    stream >> value.m_player;
+    stream >> value.m_baseValue;
+    stream >> value.m_location;
+    value.m_district = static_cast<GameCore::DistrictTypes>(ReadHashToIndex(stream, GameCore::Definitions::GetDistrictDefinitions()));
+    value.m_improvement = static_cast<GameCore::ImprovementTypes>(ReadHashToIndex(stream, GameCore::Definitions::GetImprovementDefinitions()));
+    stream >> value.m_nationalPark;
+    return stream;
+}
+
+} // namespace Serialization

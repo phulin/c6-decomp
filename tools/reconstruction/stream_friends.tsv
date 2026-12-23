@@ -20,6 +20,10 @@
 0x201ce50	GameCore::AI::Control::Instance	Read
 0x201cf60	GameCore::AI::Control::Manager	Write
 0x201d0a0	GameCore::AI::Control::Manager	Read
+0x2028be0	GameCore::AI::RockBandAnalysis	m_baseValue,m_district,m_improvement,m_location,m_nationalPark,m_player
+0x20841f0	GameCore::AI::ActionEvalVector	m_actions,m_isUpdated
+0x2084240	GameCore::AI::ActionEvalVector	m_actions,m_isUpdated
+0x2094810	GameCore::AI::StateVector	m_isUpdated,m_states
 0x20a30f0	GameCore::AI::Economic	Write
 0x20a3240	GameCore::AI::Economic	Read
 0x20ba5e0	GameCore::AI::FlavorManager	Write
@@ -32,6 +36,7 @@
 0x211e290	GameCore::AI::GrandStrategic	Read
 0x2134860	GameCore::AI::Homeland	Write
 0x21348f0	GameCore::AI::Homeland	Read
+0x2140e00	GameCore::AI::InfluenceMap	m_influence,m_religiousInfluence
 0x215a380	GameCore::AI::Move	m_move,m_priority
 0x215a3f0	GameCore::AI::Move	m_move,m_priority
 0x215a450	GameCore::AI::MoveList	m_baseMoves,m_moves
@@ -40,6 +45,8 @@
 0x2183e20	GameCore::AI::Research	Read
 0x2195460	GameCore::AI::Tactical	Write
 0x21954f0	GameCore::AI::Tactical	Read
+0x21a7950	GameCore::AI::TargetList	m_targets
+0x21a7990	GameCore::AI::TargetList	m_targets
 0x2372a20	GameEffects::Objects::ArtifactExtraction	m_PlotID,m_Turn
 0x23739b0	GameEffects::Objects::UnitDeath	m_UniqueID,m_VictimUnit,m_VictimPlayer,m_KillingPlayer,m_KillingUnit,m_KillingDistrict,m_PlotID,m_Turn
 0x2373a60	GameEffects::Objects::UnitDeath	m_VictimUnit,m_VictimPlayer,m_KillingPlayer,m_KillingUnit,m_KillingDistrict,m_PlotID,m_Turn
