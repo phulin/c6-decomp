@@ -12,6 +12,7 @@
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Definition/Improvement.hpp"
+#include "GameCore/Definition/ImprovementReference.hpp"
 #include "GameCore/Definition/Improvement_YieldChange.hpp"
 #include "GameCore/Definition/Improvement_ValidBuildUnit.hpp"
 #include "GameCore/Definition/Improvement_XP2.hpp"
@@ -159,9 +160,9 @@ bool BuildImprovementAdjacent::CanStart(const GameCore::Unit::Instance * pkUnit,
 
     const auto * const parameters =
         static_cast<const ClassParameters *>(kRequest.pkParameters.get());
-    const GameCore::ImprovementTypes eImprovement =
+    GameCore::ImprovementTypes eImprovement =
         parameters ? parameters->eImprovementType : GameCore::ImprovementTypes{-1};
-    const GameCore::Definition::Improvement * const pkSpecifiedImprovement =
+    const GameCore::Definition::ImprovementReference pkSpecifiedImprovement =
         eImprovement == GameCore::ImprovementTypes{-1}
             ? nullptr : GetImprovementReference(eImprovement);
     GameCore::PlotCoord kSpecifiedLocation =
@@ -178,12 +179,13 @@ bool BuildImprovementAdjacent::CanStart(const GameCore::Unit::Instance * pkUnit,
     if (!pkSpecifiedImprovement || !kSpecifiedLocation.IsValid()) {
         if (!pkResults) return false;
 
-        const GameCore::PlayerTypes ePlayer = pkUnit->GetOwner();
-        const GameCore::Map::Plot::Instance * const pkFromWhere = pkPlot;
+        GameCore::PlayerTypes ePlayer = pkUnit->GetOwner();
+        const GameCore::Map::Plot::Instance * pkFromWhere = pkPlot;
+        if (!pkFromWhere) pkFromWhere = pkUnit->GetPlot();
         eastl::fixed_vector<int, 64, true, eastl::allocator> aCanBuildList;
         eastl::fixed_vector<int, 7, true, eastl::allocator> aLocationList;
         if (pkFromWhere) {
-            GameCore::Player::Instance & kPlayer =
+            const GameCore::Player::Instance & kPlayer =
                 GameCore::Context::Globals::GetPlayer(ePlayer);
             pkMap->IterateRing(pkFromWhere, 1,
                 std::function<void(const GameCore::Map::Plot::Instance *)>(
@@ -217,7 +219,8 @@ bool BuildImprovementAdjacent::CanStart(const GameCore::Unit::Instance * pkUnit,
                     }
 
                     bool bUnitCanBuild = false;
-                    const auto & kValidBuildUnits = (*itr)->GetValidBuildUnits();
+                    const GameCore::Definition::Improvement_ValidBuildUnitReferenceCollection &
+                        kValidBuildUnits = (*itr)->GetValidBuildUnits();
                     for (const auto * const & pValidUnit : kValidBuildUnits) {
                         if (pValidUnit->GetUnitReference()->GetUnitTypeHash() ==
                             pkUnit->GetDefinition()->GetTypeHash())
@@ -262,11 +265,12 @@ bool BuildImprovementAdjacent::CanStart(const GameCore::Unit::Instance * pkUnit,
     if (!pkImprovementPlot) return false;
 
     if (pkResults) {
-        const auto & kImprovementYieldChanges = pkSpecifiedImprovement->GetYieldChanges();
+        const GameCore::Definition::Improvement_YieldChangeReferenceCollection &
+            kImprovementYieldChanges = pkSpecifiedImprovement->GetYieldChanges();
         for (const auto * const & improvementYield : kImprovementYieldChanges) {
-            const GameCore::YieldTypes eLoopYield =
+            GameCore::YieldTypes eLoopYield =
                 static_cast<GameCore::YieldTypes>(improvementYield->GetYieldReference()->GetCollectionIndex());
-            const int iYieldAmount = GameCore::Context::Globals::GetMap()
+            int iYieldAmount = GameCore::Context::Globals::GetMap()
                 ->GetImprovementYields().GetYieldFrom(eImprovement, eLoopYield, pkImprovementPlot,
                     nullptr);
             if (iYieldAmount > 0) {
@@ -281,8 +285,10 @@ bool BuildImprovementAdjacent::CanStart(const GameCore::Unit::Instance * pkUnit,
             }
         }
 
-        if (const auto * const appealYield = pkSpecifiedImprovement->GetYieldFromAppealReference()) {
-            const GameCore::YieldTypes eYieldFromAppeal =
+        if (pkSpecifiedImprovement->GetYieldFromAppealReference()) {
+            const GameCore::Definition::Yield * const appealYield =
+                pkSpecifiedImprovement->GetYieldFromAppealReference();
+            GameCore::YieldTypes eYieldFromAppeal =
                 static_cast<GameCore::YieldTypes>(appealYield->GetCollectionIndex());
             if (eYieldFromAppeal != GameCore::YieldTypes{-1}) {
                 const int iAppeal = pkImprovementPlot->GetAppeal();
@@ -376,17 +382,19 @@ bool BuildImprovementAdjacent::CanStart(const GameCore::Unit::Instance * pkUnit,
     if (pkUnitPlot && pkUnitPlot->IsWater() != pkImprovementPlot->IsWater()) return false;
 
     bool bUnitCanBuild = false;
-    const auto & kValidBuildUnits = pkSpecifiedImprovement->GetValidBuildUnits();
+    const GameCore::Definition::Improvement_ValidBuildUnitReferenceCollection & kValidBuildUnits =
+        pkSpecifiedImprovement->GetValidBuildUnits();
     for (const auto * const & pValidUnit : kValidBuildUnits) {
         if (pValidUnit->GetUnitReference()->GetUnitTypeHash() ==
             pkUnit->GetDefinition()->GetTypeHash())
             bUnitCanBuild = true;
     }
+    GameCore::ImprovementTypes eImprovementType =
+        static_cast<GameCore::ImprovementTypes>(pkSpecifiedImprovement->GetCollectionIndex());
     if (!bUnitCanBuild) return false;
 
-    const GameCore::ImprovementTypes eImprovementType =
-        static_cast<GameCore::ImprovementTypes>(pkSpecifiedImprovement->GetCollectionIndex());
-    return pkMap->GetImprovementBuilder().CanHaveImprovement(pkImprovementPlot, eImprovementType,
+    return GameCore::Context::Globals::GetMap()->GetImprovementBuilder().CanHaveImprovement(
+        pkImprovementPlot, eImprovementType,
         pkUnit->GetOwner(), false);
 }
 
@@ -402,15 +410,16 @@ void BuildImprovementAdjacent::Start(GameCore::Unit::Instance * pkUnit,
     GameCore::Player::Instance & kPlayer =
         GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
     const auto * const parameters = static_cast<const ClassParameters *>(kNode.pkParameters.get());
-    const auto * const pkImprovement = GetImprovementReference(parameters->eImprovementType);
+    const GameCore::Definition::ImprovementReference pkImprovement =
+        GetImprovementReference(parameters->eImprovementType);
     if (pkImprovement) {
-        const GameCore::ImprovementTypes eImprovement =
+        GameCore::ImprovementTypes eImprovement =
             static_cast<GameCore::ImprovementTypes>(pkImprovement->GetCollectionIndex());
         const GameCore::PlotCoord & kLocation = parameters->AsLocation();
         GameCore::Map::Instance & kMap = GameCore::Map::EditInstance();
         GameCore::Map::Improvement::Builder & kImprovementBuilder =
             kMap.GetImprovementBuilder();
-        const GameCore::DirectionTypes eDirection =
+        GameCore::DirectionTypes eDirection =
             kMap.GetDirectionToPlot(kLocation, pkUnit->GetLocation());
         kImprovementBuilder.SetImprovementType(kMap.EditPlot(kLocation), eImprovement,
             pkUnit->GetOwner(), eDirection, false);
@@ -420,11 +429,11 @@ void BuildImprovementAdjacent::Start(GameCore::Unit::Instance * pkUnit,
                 pkImprovement->GetImprovementTypeHash());
         if (pkImprovementXP2 && pkImprovementXP2->IsAllowImpassableMovement()) {
             GameCore::Map::Route::Builder & kRouteBuilder = kMap.GetRouteBuilder();
-            const GameCore::PlayerTypes ePlayer = kPlayer.GetID();
-            const GameCore::UnitTypes eUnit = pkUnit->GetType();
-            const GameCore::RouteTypes eRouteToBuild =
+            GameCore::PlayerTypes ePlayer = kPlayer.GetID();
+            GameCore::UnitTypes eUnit = pkUnit->GetType();
+            GameCore::RouteTypes eRouteToPlace =
                 kRouteBuilder.GetBestRouteToBuild(kLocation, ePlayer, eUnit);
-            kRouteBuilder.SetRouteType(kLocation, eRouteToBuild, GameCore::PlayerTypes{-1});
+            kRouteBuilder.SetRouteType(kLocation, eRouteToPlace, GameCore::PlayerTypes{-1});
         }
 
         bool bOwnedTiles;
@@ -443,14 +452,15 @@ void BuildImprovementAdjacent::Start(GameCore::Unit::Instance * pkUnit,
         }
 
         const GameCore::Player::Resources & kPlayerResources = kPlayer.GetResources();
-        const GameCore::ResourceTypes eResource = pkUnit->GetPlot()->GetResourceType();
+        GameCore::ResourceTypes eResource = pkUnit->GetPlot()->GetResourceType();
         kPlayerResources.GetVisibleResource(eResource);
 
         if (pkImprovement->GetGrantFortification() > 0) {
-            const GameCore::Map::Instance * const pkMap = GameCore::Context::Globals::GetMap();
+            const GameCore::Map::Instance * pkMap = GameCore::Context::Globals::GetMap();
             const GameCore::Map::ComponentIDFixedVector & kPlotUnits =
                 pkMap->GetUnits().GetUnits(kLocation, static_cast<uint>(0));
-            for (auto itr = kPlotUnits.begin(); itr != kPlotUnits.end(); ++itr) {
+            for (GameCore::Map::ComponentIDFixedVector::const_iterator itr = kPlotUnits.begin();
+                 itr != kPlotUnits.end(); ++itr) {
                 GameCore::Unit::Instance * pkFortifiedUnit =
                     GameCore::Unit::CManager::EditUnit(*itr);
                 pkFortifiedUnit->SetFortifyTurns(pkImprovement->GetGrantFortification());
@@ -459,7 +469,7 @@ void BuildImprovementAdjacent::Start(GameCore::Unit::Instance * pkUnit,
             }
         }
 
-        const GameCore::Map::Instance * const pkMap = GameCore::Context::Globals::GetMap();
+        const GameCore::Map::Instance * pkMap = GameCore::Context::Globals::GetMap();
         const GameCore::Map::Plot::Instance * pkPlot = pkMap->GetPlot(kLocation);
         if (pkPlot) {
             if (GameCore::City::Instance * pCity =
