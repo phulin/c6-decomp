@@ -7,6 +7,17 @@
 #include "GameCore/ParentPtr.inl"
 #include "Data/TypedVariantMap.hpp"
 #include "Data/VariantMap.hpp"
+#include "GameCore/AI/ActionEvalVector.hpp"
+#include "GameCore/AI/BoostSupport.hpp"
+#include "GameCore/Player/Operations/Request.hpp"
+#include "GameCore/AI/BoostManager.hpp"
+#include "GameCore/AI/CivKnowledge.hpp"
+#include "GameCore/AI/CultureAi_GreatWorks.hpp"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/MoveList.hpp"
+#include "GameCore/AI/Operation/OperationTarget.hpp"
+#include "GameCore/AI/StateVector.hpp"
+#include "GameCore/AI/Trade/City.hpp"
 #include "GameCore/City/Citizens.hpp"
 #include "GameCore/City/Culture.hpp"
 #include "GameCore/City/Gold.hpp"
@@ -44,6 +55,15 @@ Serialization::IStream& operator>>(Serialization::IStream&, VariantMap&);
 Serialization::OStream& operator<<(Serialization::OStream&, const VariantMap&);
 }
 
+namespace GameCore::AI {
+namespace BehaviorTree { class BehaviorTree; }
+namespace Operation { class Operation; }
+class CityBuild;
+class CultureAi;
+class Diplomatic;
+class Homeland;
+class Targets;
+}
 namespace GameCore::Unit { class IInstance; }
 namespace GameCore::Player { class Instance; }
 namespace GameCore::Game { class Instance; }
@@ -112,3 +132,34 @@ template void CopyAssignment(FAutoVariable<GameCore::Unit::RockBand, GameCore::U
 // Linux XP2 RVA 0x2c2d570
 template void CopyAssignment(FAutoVariable<GameCore::Unit::Hero, GameCore::Unit::Instance>&,
                              const GameCore::Unit::Hero&);
+
+// Linux XP2 RVA 0x1ff1b70
+template void FAutoVariable<GameCore::AI::Trade::City, GameCore::AI::CityBuild>::reset();
+
+// Linux XP2 RVA 0x20437e0
+template void FAutoVariable<GameCore::AI::BoostManager, GameCore::AI::CultureAi>::reset();
+
+// Linux XP2 RVA 0x2046a00
+template void FAutoVariable<GameCore::AI::CultureAi_GreatWorks, GameCore::AI::CultureAi>::reset();
+
+// Linux XP2 RVA 0x2075450
+template void FAutoVariable<GameCore::AI::ActionEvalVector, GameCore::AI::Diplomatic>::reset();
+
+// Linux XP2 RVA 0x20763d0
+template void FAutoVariable<GameCore::AI::StateVector, GameCore::AI::Diplomatic>::reset();
+
+// Linux XP2 RVA 0x213f670
+template void FAutoVariable<GameCore::AI::MoveList, GameCore::AI::Homeland>::reset();
+
+// Linux XP2 RVA 0x216d4e0
+template void FAutoVariable<GameCore::AI::Operation::OperationTarget, GameCore::AI::Operation::Operation>::reset();
+
+// Linux XP2 RVA 0x21b0c40
+template void FAutoVariable<GameCore::AI::CivKnowledge, GameCore::AI::Targets>::reset();
+
+// Linux XP2 RVA 0x26c05f0
+template void FAutoVariable<GameCore::AI::GameModifierAnalysis, GameCore::AI::BehaviorTree::BehaviorTree>::reset();
+
+// Linux XP2 RVA 0x203dde0
+template void CopyAssignment(FAutoVariable<GameCore::AI::CultureAi_GreatWorks, GameCore::AI::CultureAi>&,
+                             const GameCore::AI::CultureAi_GreatWorks&);
