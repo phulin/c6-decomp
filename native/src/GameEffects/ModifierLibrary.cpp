@@ -27,7 +27,7 @@ ModifierLibrary::~ModifierLibrary() = default;
 
 // Linux XP2 RVA 0x232eca0
 void ModifierLibrary::Initialize() {
-    const CollectionTypeId collection_owner = GameCore::Utilities::MakeHash("COLLECTION_OWNER");
+    CollectionTypeId collection_owner = GameCore::Utilities::MakeHash("COLLECTION_OWNER");
     auto& effectFactories = Registry<IModifierEffectFactory>::GetTypes();
     auto& collectionFactories = Registry<IModifierCollectionFactory>::GetTypes();
     auto dynamicModifiers = m_GameEffects.GetDatabaseUtility().GetDynamicModifiers();
