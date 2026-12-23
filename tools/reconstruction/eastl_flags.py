@@ -130,6 +130,37 @@ def xp2_mutable_erase(header):
         header.write_text(text)
 
 
+def xp2_iterator_access(include):
+    """Restore XP2 exception coverage for vector and tree iteration."""
+    # The diplomacy reader (0x2a9c9b0) has separate cleanup entries
+    # for mutable rbtree and vector_map begin/end calls. vector_map
+    # inherits these accessors from vector. The river query (0x2de7750)
+    # likewise has cleanup for const reverse iteration.
+    signatures = {
+        "internal/red_black_tree.h": ("rbtree<K, V, C, A, E, bM, bU>", (
+            ("iterator", "begin()"), ("iterator", "end()"))),
+        "vector.h": ("vector<T, Allocator>", (
+            ("iterator", "begin()"), ("iterator", "end()"),
+            ("const_reverse_iterator", "rbegin() const"),
+            ("const_reverse_iterator", "rend() const"))),
+    }
+    for name, (owner, methods) in signatures.items():
+        header = include / "EASTL" / name
+        original = header.read_text()
+        lines = original.splitlines(keepends=True)
+        for result, method in methods:
+            for signature in (f"{result} {method};", f"{owner}::{method}"):
+                indices = [i for i, line in enumerate(lines)
+                           if " ".join(line.replace(" EA_NOEXCEPT", "").split()) == signature]
+                if len(indices) != 1:
+                    raise ValueError(f"Unexpected EASTL {name} signature: {signature}")
+                i = indices[0]
+                lines[i] = lines[i].replace(" EA_NOEXCEPT", "")
+        updated = "".join(lines)
+        if updated != original:
+            header.write_text(updated)
+
+
 def xp2_pair(header):
     """Keep the implicit move ABI for pairs of trivial elements."""
     # XP2 vector_map::insert at 0x2ab5070 returns pair<iterator, bool>
@@ -390,6 +421,7 @@ if __name__ == "__main__":
     xp2_vector_capacity(INCLUDE / "EASTL/vector.h")
     xp2_vector_growth(INCLUDE / "EASTL/vector.h")
     xp2_vector_insertion(INCLUDE / "EASTL/vector.h")
+    xp2_iterator_access(INCLUDE)
     xp2_pair(INCLUDE / "EASTL/utility.h")
     xp2_make_pair(INCLUDE / "EASTL/utility.h")
     xp2_converting_pair(INCLUDE / "EASTL/utility.h")
