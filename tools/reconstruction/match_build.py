@@ -283,6 +283,7 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
                                  # to safety (0x219fe60) see coordinate copies.
                                  ROOT / "native/src/GameCore/AI/Tactical.cpp",
                                  ROOT / "native/src/GameCore/Map/Route/Builder.cpp",
+                                 ROOT / "native/src/GameCore/Map/Terrain/CoastalLowlandDataHandler.cpp",
                                  ROOT / "native/src/GameCore/Unit/Espionage.cpp",
                                  ROOT / "native/src/GameCore/Unit/Operations/SwapUnits.cpp",
                                  ROOT / "native/src/GameCore/Unit/Operations/XP1/SpyCounterspy.cpp",
