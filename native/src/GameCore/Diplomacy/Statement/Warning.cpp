@@ -57,92 +57,82 @@ void Warning::Process(GameCore::Diplomacy::Session::Instance * pkSession) {
             delete action;
 
             if (result == GameCore::Diplomacy::Deal::ProposalAction::ACCEPTED) {
-                const auto session = GetSessionID();
-                Manager::AddStatement(session,
+                Manager::AddStatement(GetSessionID(),
                     MakeResponse(ResponseTypes::Type::POSITIVE, SubTypes::Type::POSITIVE));
-                const GameCore::PlayerTypes from = GetFromPlayer();
-                const GameCore::PlayerTypes to = GetToPlayer();
-                const GameCore::PromiseTypes promise = GetPromiseType(GetType());
-                Manager::SendActionFrom(from, GameCore::Diplomacy::Action::SetPromise::Create(
-                    from, to, promise, GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(), false), 1);
+                Manager::SendAction(GameCore::Diplomacy::Action::SetPromise::Create(
+                    GetFromPlayer(), GetToPlayer(), GetPromiseType(GetType()),
+                    GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(), false), 1);
             } else {
-                const auto session = GetSessionID();
-                Manager::AddStatement(session,
+                Manager::AddStatement(GetSessionID(),
                     MakeResponse(ResponseTypes::Type::NEGATIVE, SubTypes::Type::NEGATIVE));
                 Manager::SendAction(GameCore::Diplomacy::Action::SetPromise::Create(
                     GetFromPlayer(), GetToPlayer(), GetPromiseType(GetType()),
                     GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(), true), 1);
             }
+        } else {
+            Instance::Process(pkSession);
         }
     } else {
-        const GameCore::PlayerTypes from = GetFromPlayer();
-        const GameCore::PlayerTypes initiator = GetInitiator();
-        const bool fromIsHuman = GameCore::Player::Manager::GetInstance().GetPlayer(GetFromPlayer()).IsHuman();
-        if (from == initiator) {
-            if (fromIsHuman) {
-                Manager::CloseSession(GetSessionID());
-                return;
-            }
-            Instance::Process(pkSession);
-            return;
-        }
-        if (!fromIsHuman) {
-            Instance::Process(pkSession);
-            return;
-        }
+        if (GetFromPlayer() != GetInitiator()) {
+            if (GameCore::Player::Manager::GetInstance().GetPlayer(GetFromPlayer()).IsHuman()) {
+                if (GetResponseType() == ResponseTypes::Type::POSITIVE) {
+                    if (GetInitiatorType() == InitiatorTypes::Type::AI) {
+                        Manager::AddStatement(GetSessionID(),
+                            MakeResponse(ResponseTypes::Type::POSITIVE, SubTypes::Type::POSITIVE));
+                        Manager::SendActionFrom(GetFromPlayer(), GameCore::Diplomacy::Action::SetPromise::Create(
+                            GetToPlayer(), GetFromPlayer(), GetPromiseType(GetType()),
+                            GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(), false), 1);
+                    } else {
+                        Manager::CloseSession(GetSessionID());
+                    }
+                    return;
+                }
 
-        if (GetResponseType() == ResponseTypes::Type::POSITIVE) {
-            const auto initiatorType = GetInitiatorType();
-            const auto session = GetSessionID();
-            if (initiatorType == InitiatorTypes::Type::AI) {
-                Manager::AddStatement(session,
-                    MakeResponse(ResponseTypes::Type::POSITIVE, SubTypes::Type::POSITIVE));
-                const GameCore::PlayerTypes sender = GetFromPlayer();
-                Manager::SendActionFrom(sender, GameCore::Diplomacy::Action::SetPromise::Create(
-                    GetToPlayer(), GetFromPlayer(), GetPromiseType(GetType()),
-                    GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(), false), 1);
+                if (GetResponseType() == ResponseTypes::Type::NEGATIVE) {
+                    if (GetInitiatorType() != InitiatorTypes::Type::AI) {
+                        Manager::CloseSession(GetSessionID());
+                        return;
+                    }
+
+                    if (GetType() == Types::Type::WARNING_TOO_MANY_TROOPS_NEAR_ME) {
+                        auto * statement = DeclareWar::Create(
+                            Types::Type::DECLARE_SURPRISE_WAR, GetFromPlayer(), GetToPlayer());
+                        statement->SetResponseType(ResponseTypes::Type::INITIAL);
+                        statement->SetInitiator(GetFromPlayer());
+                        Manager::AddStatement(GetSessionID(), statement);
+                        return;
+                    }
+
+                    GameCore::Context::Globals::EditPlayer(GetToPlayer())
+                        .EditDiplomacy().EditBlackboard().ChangeNoPromisesOn(GetFromPlayer(), 1);
+                    Manager::SendActionFrom(GetFromPlayer(), GameCore::Diplomacy::Action::SetPromise::Create(
+                        GetToPlayer(), GetFromPlayer(), GetPromiseType(GetType()),
+                        GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(), true), 1);
+                    Manager::AddStatement(GetSessionID(),
+                        MakeResponse(ResponseTypes::Type::NEGATIVE, SubTypes::Type::NEGATIVE));
+                    return;
+                }
+
+                if (GetResponseType() == ResponseTypes::Type::RESPONSE_IGNORE) {
+                    if (GetInitiatorType() != InitiatorTypes::Type::AI) {
+                        Manager::CloseSession(GetSessionID());
+                        return;
+                    }
+
+                    Manager::SendActionFrom(GetFromPlayer(), GameCore::Diplomacy::Action::SetPromise::Create(
+                        GetToPlayer(), GetFromPlayer(), GetPromiseType(GetType()),
+                        GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(), true), 1);
+                    Manager::CloseSession(GetSessionID());
+                    return;
+                }
             } else {
-                Manager::CloseSession(session);
+                Instance::Process(pkSession);
             }
-            return;
-        }
-
-        if (GetResponseType() == ResponseTypes::Type::NEGATIVE) {
-            if (GetInitiatorType() != InitiatorTypes::Type::AI) {
+        } else {
+            if (GameCore::Player::Manager::GetInstance().GetPlayer(GetFromPlayer()).IsHuman())
                 Manager::CloseSession(GetSessionID());
-                return;
-            }
-
-            if (GetType() == Types::Type::WARNING_TOO_MANY_TROOPS_NEAR_ME) {
-                auto * statement = DeclareWar::Create(
-                    Types::Type::DECLARE_SURPRISE_WAR, GetFromPlayer(), GetToPlayer());
-                statement->SetResponseType(ResponseTypes::Type::INITIAL);
-                statement->SetInitiator(GetFromPlayer());
-                Manager::AddStatement(GetSessionID(), statement);
-                return;
-            }
-
-            GameCore::Context::Globals::EditPlayer(GetToPlayer())
-                .EditDiplomacy().EditBlackboard().ChangeNoPromisesOn(GetFromPlayer(), 1);
-            Manager::SendActionFrom(GetFromPlayer(), GameCore::Diplomacy::Action::SetPromise::Create(
-                GetToPlayer(), GetFromPlayer(), GetPromiseType(GetType()),
-                GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(), true), 1);
-            Manager::AddStatement(GetSessionID(),
-                MakeResponse(ResponseTypes::Type::NEGATIVE, SubTypes::Type::NEGATIVE));
-            return;
-        }
-
-        if (GetResponseType() == ResponseTypes::Type::RESPONSE_IGNORE) {
-            if (GetInitiatorType() != InitiatorTypes::Type::AI) {
-                Manager::CloseSession(GetSessionID());
-                return;
-            }
-
-            Manager::SendActionFrom(GetFromPlayer(), GameCore::Diplomacy::Action::SetPromise::Create(
-                GetToPlayer(), GetFromPlayer(), GetPromiseType(GetType()),
-                GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(), true), 1);
-            Manager::CloseSession(GetSessionID());
-            return;
+            else
+                Instance::Process(pkSession);
         }
     }
 }
