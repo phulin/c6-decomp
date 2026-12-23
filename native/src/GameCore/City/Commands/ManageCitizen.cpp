@@ -81,7 +81,10 @@ ManageCitizen::ManageCitizen() {
 // Linux XP2 RVA 0x281a990
 bool ManageCitizen::CanStart(const GameCore::City::Instance* pkCity, const GameCore::District::Instance* pkDistrict, const Command& kRequest, bool bIsExclusionTest, ResultsType* pkResults) {
     const auto* parameters = GetParameters(kRequest.pkParameters.get());
-    return parameters && parameters->eDirective == 5 && pkCity->GetManagedPlots(pkResults);
+    if (parameters && parameters->eDirective == 5) {
+        if (pkCity->GetManagedPlots(pkResults)) return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x281aab0
