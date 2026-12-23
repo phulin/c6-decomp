@@ -39,9 +39,11 @@
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/Targets.hpp"
 #include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/BuildQueueNode.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/City/CManager.hpp"
 #include "GameCore/City/Manager.hpp"
+#include "GameCore/District/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Agenda.hpp"
 #include "GameCore/Definition/AiOperationType.hpp"
@@ -51,6 +53,7 @@
 #include "GameCore/Definition/PseudoYield.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definition/Technology.hpp"
+#include "GameCore/Definition/UnitAiType.hpp"
 #include "GameCore/Emergency/Manager.hpp"
 #include "GameCore/Emergency/Instance.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
@@ -77,9 +80,11 @@
 #include "GameCore/Player/Signals.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Player/Techs.hpp"
+#include "GameCore/Player/WMDs.hpp"
 #include "GameCore/Rules/Economic/Instance.hpp"
 #include "GameCore/Rules/Economic/Functions.hpp"
 #include "GameCore/Types/Functions.hpp"
+#include "GameCore/UnitAITypes.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 #include "fastdelegate/MakeDelegate.inl"
@@ -395,6 +400,83 @@ GameCore::AI::Operation::Operation* Military::StartMilitaryOperation(
     return newOp;
 }
 
+// Linux XP2 RVA 0x2147e70
+GameCore::AI::Operation::Operation* Military::StartEmergencyOperation(
+    unsigned int operationTypeHash, const String::Basic& targetType,
+    GameCore::PlayerTypes enemy, const GameCore::PlotCoord& target,
+    const GameCore::PlotCoord& rally) {
+    if (m_player->IsHuman()) return nullptr;
+
+    if (HasActiveOperationAgainst(enemy, false, target, 0)) {
+        for (auto& operation : m_activeOperations) {
+            if (!operation.IsActive() || operation.GetEnemyPlayer() != enemy) continue;
+            if (operation.GetTargetPoint() == target) {
+                operation.SetIsEmergency(true);
+                GameCore::AI::BehaviorTree::BehaviorTree* tree =
+                    m_player->GetBehaviorTreeManager().FindById(operation.GetTreeManagerId());
+                if (tree) {
+                    tree->ChangeOwnerName("Emergency Op");
+                    tree->SetRecruitPriority(
+                        GameCore::AI::Control::ControlPriority::CP_STRATEGIC_PRIORITY);
+                }
+            }
+            return nullptr;
+        }
+    }
+
+    const int curNumUnits = m_player->GetUnits().GetCount();
+    const GameCore::City::Instance* const city = GameCore::City::CManager::GetCityAt(target);
+    const GameCore::AI::Operation::OperationDef* bestOpDef = nullptr;
+    int smallestNumUnitsNeeded = -1;
+
+    for (const GameCore::AI::Operation::OperationDef& opDef : m_allowedOperations) {
+        if (opDef.OpType != static_cast<int>(operationTypeHash)) continue;
+        if (!(opDef.EnemyType == targetType)) continue;
+        if (opDef.MustBeAtWar && !m_player->GetDiplomacy().IsAtWarWith(enemy)) continue;
+        if (opDef.MustHaveNukes && m_player->GetWMDs().GetAllWMDCounts() <= 0) continue;
+        if (city && city->GetDistrict().HasWalls() != (opDef.TargetParameter != 0)) continue;
+
+        if (bestOpDef) {
+            if (curNumUnits >= opDef.MustHaveMinUnits) {
+                if (opDef.MustHaveMinUnits <= bestOpDef->MustHaveMinUnits) continue;
+            } else {
+                if (smallestNumUnitsNeeded < 0) continue;
+                if (curNumUnits >= opDef.MustHaveMinUnits) continue;
+                if (opDef.MustHaveMinUnits >= bestOpDef->MustHaveMinUnits) continue;
+            }
+        }
+
+        bestOpDef = &opDef;
+        smallestNumUnitsNeeded = opDef.MustHaveMinUnits;
+        if (curNumUnits >= smallestNumUnitsNeeded) smallestNumUnitsNeeded = -1;
+    }
+
+    GameCore::AI::Operation::Operation* newOp = nullptr;
+    if (bestOpDef) {
+        const unsigned int id = m_activeOperations.Add(&newOp);
+        if (newOp) {
+            newOp->Initialize(m_player, id, *bestOpDef, enemy, target, rally);
+            newOp->SetIsEmergency(true);
+
+            GameCore::AI::BehaviorTree::BehaviorTree* tree =
+                m_player->GetBehaviorTreeManager().FindById(newOp->GetTreeManagerId());
+            if (tree) {
+                GameCore::AI::GameModifierAnalysis trigger;
+                trigger.Count = 1000;
+                tree->AssignTrigger(trigger);
+                tree->ChangeOwnerName("Emergency Op");
+                tree->SetRecruitPriority(static_cast<GameCore::AI::Control::ControlPriority>(
+                    std::min(4, static_cast<int>(tree->GetRecruitPriority()) + 1)));
+            }
+
+            if (bestOpDef->OpType >= 0)
+                ++m_currentOperationTypes.edit()[
+                    static_cast<unsigned long>(bestOpDef->OpType)];
+        }
+    }
+    return newOp;
+}
+
 // Linux XP2 RVA 0x2148300
 bool Military::HasActiveOperationAgainst(GameCore::PlayerTypes player, bool mustBeReady,
                                          GameCore::PlotCoord location, int range) const {
@@ -456,6 +538,146 @@ void Military::Initialize(GameCore::Player::Instance* player) {
     m_currentNavalExplorers = 0;
     m_allowUnitConstruction = true;
     m_mostDesiredTech = GameCore::TechTypes{-1};
+}
+
+// Linux XP2 RVA 0x214bcd0
+void Military::AnalyzeExplorers() {
+    const GameCore::Definition::UnitAiTypeCollection& aiTypes =
+        Definitions::GetUnitAiTypeDefinitions();
+    const uint navalTypeHash = Utilities::MakeHash("UNITTYPE_NAVAL");
+    const auto aiTypeRef = std::find_if(
+        aiTypes.begin(), aiTypes.end(),
+        // Linux XP2 RVA 0x214d410
+        [&navalTypeHash](const GameCore::Definition::UnitAiType* const& aiType) {
+            return aiType->GetAiTypeHash() == navalTypeHash;
+        });
+    const GameCore::UnitAITypes navalType =
+        static_cast<GameCore::UnitAITypes>((*aiTypeRef)->GetCollectionIndex());
+
+    m_currentExplorers = 0;
+    m_currentNavalExplorers = 0;
+    for (auto unit = m_player->GetUnits().Begin(); unit != m_player->GetUnits().End(); ++unit) {
+        if (unit->GetAIType() != GameCore::UnitAITypes::UNITAI_EXPLORE) continue;
+        if (UnitProduction::HasUnitAiType(unit->GetType(), navalType))
+            ++m_currentNavalExplorers;
+        else
+            ++m_currentExplorers;
+    }
+
+    for (auto city = m_player->GetCities().Begin(); city != m_player->GetCities().End(); ++city) {
+        const GameCore::City::BuildQueue& buildQueue = city->GetBuildQueue();
+        if (!buildQueue.Front() ||
+            buildQueue.Front()->eDirective != GameCore::OrderTypes::ORDER_TRAIN) continue;
+        const GameCore::UnitTypes buildingUnit = buildQueue.Front()->GetUnitType();
+        if (!UnitProduction::HasUnitAiType(
+                buildingUnit, GameCore::UnitAITypes::UNITAI_EXPLORE)) continue;
+        if (UnitProduction::HasUnitAiType(buildingUnit, navalType))
+            ++m_currentNavalExplorers;
+        else
+            ++m_currentExplorers;
+    }
+
+    GameCore::Player::Units& kPlayerUnits = m_player->EditUnits();
+    Definitions::GetUnitDefinitions();
+
+    if (m_currentExplorers.get() < m_desiredNumExplorers.get()) {
+        for (auto unit = kPlayerUnits.Begin(); unit != kPlayerUnits.End(); ++unit) {
+            if (unit->GetAiController() != -1) continue;
+            if (unit->GetAIType() == GameCore::UnitAITypes::UNITAI_EXPLORE) continue;
+            if (unit->GetAIType() == GameCore::UnitAITypes::UNITAI_DEFENDER) continue;
+            if (!m_player->GetGrandStrategicAI().GetUnitProduction().HasUnitAiType(
+                    unit->GetType(), GameCore::UnitAITypes::UNITAI_EXPLORE)) continue;
+            unit->SetAIType(GameCore::UnitAITypes::UNITAI_EXPLORE);
+            ++m_currentExplorers;
+            if (m_currentExplorers.get() >= m_desiredNumExplorers.get()) break;
+        }
+        if (m_currentExplorers.get() < m_desiredNumExplorers.get()) {
+            for (auto unit = kPlayerUnits.Begin(); unit != kPlayerUnits.End(); ++unit) {
+                if (unit->GetAiController() != -1) continue;
+                if (unit->GetAIType() == GameCore::UnitAITypes::UNITAI_EXPLORE) continue;
+                if (!m_player->GetGrandStrategicAI().GetUnitProduction().HasUnitAiType(
+                        unit->GetType(), GameCore::UnitAITypes::UNITAI_COMBAT)) continue;
+                unit->SetAIType(GameCore::UnitAITypes::UNITAI_EXPLORE);
+                ++m_currentExplorers;
+                if (m_currentExplorers.get() >= m_desiredNumExplorers.get()) break;
+            }
+        }
+    } else if (m_currentExplorers.get() > m_desiredNumExplorers.get()) {
+        for (auto unit = kPlayerUnits.Begin(); unit != kPlayerUnits.End(); ++unit) {
+            if (unit->GetAiController() != -1) continue;
+            if (unit->GetAIType() != GameCore::UnitAITypes::UNITAI_EXPLORE) continue;
+            if (!UnitProduction::HasUnitAiType(
+                    unit->GetType(), GameCore::UnitAITypes::UNITAI_COMBAT)) continue;
+            unit->SetAIType(GameCore::UnitAITypes::UNITAI_COMBAT);
+            --m_currentExplorers;
+            if (m_currentExplorers.get() <= m_desiredNumExplorers.get()) break;
+        }
+    }
+
+    if (m_currentNavalExplorers.get() < m_desiredNumNavalExplorers.get()) {
+        for (auto unit = kPlayerUnits.Begin(); unit != kPlayerUnits.End(); ++unit) {
+            if (unit->GetAiController() != -1) continue;
+            if (unit->GetAIType() == GameCore::UnitAITypes::UNITAI_EXPLORE) continue;
+            if (!UnitProduction::HasUnitAiType(
+                    unit->GetType(), GameCore::UnitAITypes::UNITAI_EXPLORE)) continue;
+            if (!UnitProduction::HasUnitAiType(unit->GetType(), navalType)) continue;
+            unit->SetAIType(GameCore::UnitAITypes::UNITAI_EXPLORE);
+            ++m_currentNavalExplorers;
+            if (m_currentNavalExplorers.get() >= m_desiredNumNavalExplorers.get()) break;
+        }
+    } else if (m_currentNavalExplorers.get() > m_desiredNumNavalExplorers.get()) {
+        for (auto unit = kPlayerUnits.Begin(); unit != kPlayerUnits.End(); ++unit) {
+            if (unit->GetAiController() != -1) continue;
+            if (unit->GetAIType() != GameCore::UnitAITypes::UNITAI_EXPLORE) continue;
+            if (!UnitProduction::HasUnitAiType(
+                    unit->GetType(), GameCore::UnitAITypes::UNITAI_COMBAT)) continue;
+            if (!UnitProduction::HasUnitAiType(unit->GetType(), navalType)) continue;
+            unit->SetAIType(GameCore::UnitAITypes::UNITAI_COMBAT);
+            --m_currentNavalExplorers;
+            if (m_currentNavalExplorers.get() <= m_desiredNumNavalExplorers.get()) break;
+        }
+    }
+}
+
+// Linux XP2 RVA 0x214b9a0
+void Military::AnalyzeDefenses() {
+    using Type = MilitaryDefense::DefenseType;
+    for (auto cityIt = m_player->GetCities().Begin();
+         cityIt != m_player->GetCities().End(); ++cityIt) {
+        int numDefenders = !cityIt->IsCapital() || cityIt->GetPopulation() > 4;
+        if (cityIt->GetDistricts().GetNumDistricts(false, false, false, false, false) > 3)
+            ++numDefenders;
+        if (!numDefenders) continue;
+        const GameCore::IDType cityId = cityIt->GetID();
+        // Linux XP2 RVA 0x214d430
+        const auto matchesCity = [cityId](const MilitaryDefense& row) {
+            return row.IsType(Type::CITY) && row.GetId() == cityId;
+        };
+        auto defIt = std::find_if(m_civDefense.begin(), m_civDefense.end(), matchesCity);
+        if (defIt == m_civDefense.end()) {
+            auto& cityDefense = m_civDefense.emplace_back();
+            cityDefense.Initialize(&*cityIt);
+            cityDefense.SetNeededDefenders(numDefenders);
+        } else {
+            defIt->SetNeededDefenders(numDefenders);
+        }
+    }
+
+    const GameCore::Map::Region::Container& regions = Context::Globals::GetMap()->GetRegions();
+    for (const unsigned int regionId : m_player->GetGrandStrategicAI().GetPrimaryRegions()) {
+        const GameCore::Map::Region::Instance* region = regions.Get(static_cast<int>(regionId));
+        if (!region) continue;
+        for (const unsigned int chokepointId : *region) {
+            // Linux XP2 RVA 0x214d470
+            const auto matchesLink = [chokepointId](const MilitaryDefense& row) {
+                return row.IsType(Type::CHOKE) && row.GetId() == chokepointId;
+            };
+            if (std::any_of(m_civDefense.begin(), m_civDefense.end(), matchesLink)) continue;
+            auto& chokeDef = m_civDefense.emplace_back();
+            chokeDef.Initialize(m_player, chokepointId);
+            chokeDef.SetNeededDefenders(0);
+        }
+    }
 }
 
 // Linux XP2 RVA 0x2145be0
@@ -700,47 +922,6 @@ GameCore::AI::OffTurnProcessingStatus Military::UpdateOffTurn(
     }
     m_doneOffTurn = true;
     return shouldContinue();
-}
-
-// Linux XP2 RVA 0x214b9a0
-void Military::AnalyzeDefenses() {
-    using Type = MilitaryDefense::DefenseType;
-    for (auto cityIt = m_player->GetCities().Begin();
-         cityIt != m_player->GetCities().End(); ++cityIt) {
-        int numDefenders = !cityIt->IsCapital() || cityIt->GetPopulation() > 4;
-        if (cityIt->GetDistricts().GetNumDistricts(false, false, false, false, false) > 3)
-            ++numDefenders;
-        if (!numDefenders) continue;
-        const GameCore::IDType cityId = cityIt->GetID();
-        // Linux XP2 RVA 0x214d430
-        const auto matchesCity = [cityId](const MilitaryDefense& row) {
-            return row.IsType(Type::CITY) && row.GetId() == cityId;
-        };
-        auto defIt = std::find_if(m_civDefense.begin(), m_civDefense.end(), matchesCity);
-        if (defIt == m_civDefense.end()) {
-            auto& cityDefense = m_civDefense.emplace_back();
-            cityDefense.Initialize(&*cityIt);
-            cityDefense.SetNeededDefenders(numDefenders);
-        } else {
-            defIt->SetNeededDefenders(numDefenders);
-        }
-    }
-
-    const GameCore::Map::Region::Container& regions = Context::Globals::GetMap()->GetRegions();
-    for (const unsigned int regionId : m_player->GetGrandStrategicAI().GetPrimaryRegions()) {
-        const GameCore::Map::Region::Instance* region = regions.Get(static_cast<int>(regionId));
-        if (!region) continue;
-        for (const unsigned int chokepointId : *region) {
-            // Linux XP2 RVA 0x214d470
-            const auto matchesLink = [chokepointId](const MilitaryDefense& row) {
-                return row.IsType(Type::CHOKE) && row.GetId() == chokepointId;
-            };
-            if (std::any_of(m_civDefense.begin(), m_civDefense.end(), matchesLink)) continue;
-            auto& chokeDef = m_civDefense.emplace_back();
-            chokeDef.Initialize(m_player, chokepointId);
-            chokeDef.SetNeededDefenders(0);
-        }
-    }
 }
 
 // Linux XP2 RVA 0x2149d00
