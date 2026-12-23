@@ -25,7 +25,7 @@
 #include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/HomelandAiRecruiter.hpp"
-#include "GameCore/AI/HomelandUnit.hpp"
+#include "GameCore/AI/HomelandUnit.inl"
 #include "GameCore/AI/InfluenceMap.hpp"
 #include "GameCore/AI/ModifierAnalyzer.hpp"
 #include "GameCore/AI/Planning/Instance.hpp"
