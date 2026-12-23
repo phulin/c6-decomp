@@ -14,6 +14,7 @@
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/UnitID.hpp"
 #include "GameCore/Player/Units.hpp"
@@ -103,7 +104,9 @@ void CauseDisaster::Start(GameCore::Unit::Instance * pkUnit,
         GameCore::Reporting::Event::Send(
             GameCore::Reporting::Event::Type(0xb6b48d9cu), pkUnit->GetX(), pkUnit->GetY());
     }
-    GameCore::Context::Globals::GetLocalPlayerVisibility().IsVisible(pkUnit->GetLocation());
+    const bool bVisible =
+        GameCore::Context::Globals::GetLocalPlayerVisibility().IsVisible(pkUnit->GetLocation());
+    (void)bVisible;
     GameCore::Reporting::Event::Send(
         GameCore::Reporting::Event::Type(0x3d4006f2u, GetHash()), pkUnit->GetComponentID(), 0);
 
@@ -118,12 +121,12 @@ void CauseDisaster::Start(GameCore::Unit::Instance * pkUnit,
             pkUnit->GetOwner(), -operation->GetCO2Production());
     }
 
-    if (pkUnit->GetDisasterCharges() > 0) {
-        pkUnit->FinishMoves();
-    } else {
+    if (pkUnit->GetDisasterCharges() <= 0) {
         GameCore::Reporting::Event::Send(
             GameCore::Reporting::Event::Type(0xc1300ee7u), pkUnit->GetComponentID(), 0);
         player.EditUnits().DelayedDestroy(pkUnit);
+    } else {
+        pkUnit->FinishMoves();
     }
 }
 

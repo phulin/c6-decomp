@@ -20,4 +20,13 @@ inline GameCore::Player::ComponentID::Type ComponentID::GetType() const {
     return static_cast<Type>(m_eType);
 }
 
+// Linux XP2 RVA 0x1fd0e30
+inline GameCore::PlayerTypes ComponentID::GetPlayer() const { return PlayerTypes{m_eOwner}; }
+
+// Linux XP2 RVA 0x2724930
+inline void ComponentID::SetID(uint value) { m_nID = value; }
+
+// Linux XP2 RVA 0x277c7f0
+inline void ComponentID::SetPlayer(GameCore::PlayerTypes player) { m_eOwner = static_cast<std::int16_t>(player); }
+
 } // namespace GameCore::Player

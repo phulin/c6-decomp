@@ -12,9 +12,6 @@ ComponentID::ComponentID(uint64 newBits)
     std::memcpy(this, &newBits, sizeof(newBits));
 }
 
-// Linux XP2 RVA 0x1fd0e30
-GameCore::PlayerTypes ComponentID::GetPlayer() const { return PlayerTypes{m_eOwner}; }
-
 // Linux XP2 RVA 0x1fe21f0
 ComponentID::ComponentID()
     : m_eOwner(-1), m_eType(UNDEFINED), m_nID(INVALID_ID) {}
@@ -47,9 +44,6 @@ ComponentID::ComponentID(const GameCore::Player::ComponentID * prhs)
 // Linux XP2 RVA 0x2724910
 void ComponentID::SetOwner(GameCore::PlayerTypes player) { m_eOwner = static_cast<std::int16_t>(player); }
 
-// Linux XP2 RVA 0x2724930
-void ComponentID::SetID(uint value) { m_nID = value; }
-
 // Linux XP2 RVA 0x2724940
 void ComponentID::SetType(GameCore::Player::ComponentID::Type kind) { m_eType = static_cast<std::int16_t>(kind); }
 
@@ -58,9 +52,6 @@ void ComponentID::Set(GameCore::PlayerTypes player, uint value) {
     m_eOwner = static_cast<std::int16_t>(player);
     m_nID = value;
 }
-
-// Linux XP2 RVA 0x277c7f0
-void ComponentID::SetPlayer(GameCore::PlayerTypes player) { m_eOwner = static_cast<std::int16_t>(player); }
 
 // Linux XP2 RVA 0x2c9b100
 void ComponentID::Set(GameCore::PlayerTypes player, uint value, GameCore::Player::ComponentID::Type kind) {

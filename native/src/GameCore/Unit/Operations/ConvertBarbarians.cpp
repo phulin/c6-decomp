@@ -10,6 +10,7 @@
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Player/ComponentIDAccess.inl"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/UnitID.hpp"
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
@@ -18,6 +19,7 @@
 #include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Unit/Religion.hpp"
 #include "Platform/Memory.hpp"
+#include "Types/Vector.inl"
 
 namespace GameCore::Unit::Operations {
 
@@ -120,22 +122,18 @@ void ConvertBarbarians::Start(Unit::Instance * pkUnit, const Node &,
 
     const auto & units = Context::Globals::GetMap()->GetUnits().GetUnits(
         pkUnit->GetLocation(), uiLayerID);
-    auto unit = units.begin();
-    if (unit != units.end()) {
-        do {
-            if (Context::Globals::GetPlayer(unit->GetOwner()).IsBarbarian()) {
-                Player::ComponentID convertedUnit;
-                convertedUnit.SetID(unit->GetID());
-                convertedUnit.SetPlayer(unit->GetOwner());
-                converted.push_back(convertedUnit);
-            }
-            ++unit;
-        } while (unit != units.end());
+    for (auto unit = units.begin(); unit != units.end(); ++unit) {
+        if (Context::Globals::GetPlayer(unit->GetOwner()).IsBarbarian()) {
+            Player::ComponentID convertedUnit;
+            convertedUnit.SetID(unit->GetID());
+            convertedUnit.SetPlayer(unit->GetOwner());
+            converted.push_back(convertedUnit);
+        }
     }
 
     for (auto & unit : converted) {
-        auto * convertedUnit = Context::Globals::GetPlayer(unit.GetPlayer()).GetUnits().Find(
-            unit.GetID());
+        auto & kConvertedPlayer = Context::Globals::GetPlayer(unit.GetPlayer());
+        auto * convertedUnit = kConvertedPlayer.GetUnits().Find(unit.GetID());
         Unit::Manager::Edit().ChangeOwner(convertedUnit, pkUnit->GetOwner(), false, true, nullptr);
     }
 

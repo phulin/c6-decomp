@@ -1,4 +1,4 @@
-#include "GameCore/SharedParameters/Instance.hpp"
+#include "GameCore/SharedParameters/Instance.inl"
 #include "AutoVariableString.hpp"
 #include "Data/TypedVariantMap.hpp"
 #include "Serialization/IStream.hpp"
@@ -30,6 +30,3 @@ AutoVariableString Instance::toString() const {
 bool Instance::Write(::Data::TypedVariantMap &) const { return false; }
 
 } // namespace GameCore::SharedParameters
-
-// Linux XP2 RVA 0x2d9c430
-uint GameCore::SharedParameters::Instance::GetModifiers() const { return uiModifiers; }
