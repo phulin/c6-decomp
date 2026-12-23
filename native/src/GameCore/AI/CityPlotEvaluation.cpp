@@ -9,6 +9,7 @@
 #include "GameCore/AI/Military.hpp"
 #include "GameCore/AI/Research.hpp"
 #include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/CityHexspace.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/City/Buildings.hpp"
@@ -55,6 +56,86 @@ const GameCore::AI::CityPlotInfo & CityPlotEvaluation::GetEvaluation() const { r
 
 // Linux XP2 RVA 0x1fe59a0
 GameCore::AI::CityPlotReservationInfo & CityPlotEvaluation::GetReservation() { return *m_evaluation.Reservation; }
+
+// Linux XP2 RVA 0x1fd5910
+void CityPlotEvaluation::Initialize(const City::Instance * city, int plotIndex, int dataIndex,
+    FixedPoint * districtInfo, FixedPoint * buildingInfo, FixedPoint * improvementInfo,
+    FixedPoint * unitInfo, FixedPoint * projectInfo, CityPlotReservationInfo * reservationInfo) {
+    m_index = plotIndex;
+    m_cityId = city->GetComponentID();
+    Context::Globals::GetGame()->GetMap();
+    const auto * plot = City::CityHexspace::GetPlotFromCityIndex(city, plotIndex);
+    if (plot) {
+        m_plot = plot->GetLocation();
+        m_evaluation.Location = m_plot;
+    }
+
+    const uint numDistricts = Definitions::GetDistrictDefinitions().GetCount();
+    m_evaluation.DistrictPresentValue = districtInfo + numDistricts * dataIndex;
+    const uint numBuildings = Definitions::GetBuildingDefinitions().GetCount();
+    m_evaluation.BuildingAdjacencyBonuses = buildingInfo + numBuildings * dataIndex;
+    const uint numImprovements = Definitions::GetImprovementDefinitions().GetCount();
+    m_evaluation.ImprovementPresentValue = improvementInfo + numImprovements * dataIndex;
+    const uint numUnits = Definitions::GetUnitDefinitions().GetCount();
+    if (plotIndex == 0) {
+        m_evaluation.UnitPresentValue = unitInfo;
+        m_evaluation.ProjectPresentValue = projectInfo;
+    }
+    m_evaluation.Reservation = reservationInfo + dataIndex;
+    const auto level = Context::Globals::GetPlayer(city->GetOwner()).GetLevel();
+    m_evaluateWonders = Definitions::GetCivilizationLevelDefinitions().Find(
+        static_cast<uint32_t>(level))->IsCanBuildWonders();
+    (void)numUnits;
+}
+
+// Linux XP2 RVA 0x1fd5a60
+void CityPlotEvaluation::FindNeighbors(
+    const ::Types::Vector<CityPlotEvaluation, ::Types::LinearAlloc::Default<1, 0>> & evaluators) {
+    const auto * map = Context::Globals::GetMap();
+    int curNeighbor = 0;
+    // Linux XP2 RVA 0x1fe0e90
+    auto setNeighbors = [this, &curNeighbor, &evaluators](const Map::Plot::Instance * plot) {
+        CityPlotEvaluation * const self = this;
+        if (plot->GetLocation() == self->m_plot) return;
+        const auto * const pEvaluators = &evaluators;
+        auto it = pEvaluators->begin();
+        const auto end = pEvaluators->end();
+        for (; it != end; ++it) {
+            if (it->GetEvaluation().Location == plot->GetLocation()) break;
+        }
+        if (it == end) {
+            self->m_evaluation.Neighbors[curNeighbor++] = -1;
+        } else {
+            self->m_evaluation.Neighbors[curNeighbor++] = static_cast<short>(it - evaluators.data());
+        }
+    };
+    map->IterateNeighbors(m_evaluation.Location, 1, setNeighbors);
+}
+
+// Linux XP2 RVA 0x1fd5b30
+FixedPoint CityPlotEvaluation::BestNetPresentValue(
+    int, ImprovementTypes & bestImprovement, bool & needsClearing) const {
+    bestImprovement = ImprovementTypes{-1};
+    needsClearing = false;
+    FixedPoint presentValue = ValueManager::INVALID_PV;
+    const auto * plot = Context::Globals::GetMap()->GetPlot(m_plot);
+    if (m_evaluation.CanBuildImprovement) {
+        const int numImprovements = Definitions::GetImprovementDefinitions().GetCount();
+        for (int improvement = 0; improvement < numImprovements; ++improvement) {
+            const FixedPoint netValue = m_evaluation.ImprovementPresentValue[improvement];
+            if (netValue >= FixedPoint(0) && netValue > presentValue) {
+                bestImprovement = ImprovementTypes{improvement};
+                presentValue = netValue;
+            }
+        }
+    }
+    const auto & builder = Context::Globals::GetMap()->GetImprovementBuilder();
+    const int improvement = static_cast<int>(bestImprovement);
+    if (improvement != -1 && !builder.CanHaveImprovement(
+            plot, bestImprovement, plot->GetOwner(), false))
+        needsClearing = true;
+    return presentValue;
+}
 
 // Linux XP2 RVA 0x1fd3c40
 void CityPlotEvaluation::Execute(const uint32_t) {
