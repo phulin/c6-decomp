@@ -8,6 +8,7 @@
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Building.hpp"
+#include "GameCore/District/Instance.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
@@ -24,6 +25,16 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustCityInnerDefenseEffect::I
         1483, 0x33, 0) InnerDefenseData;
     data->m_amount = amount;
     return data;
+}
+
+// Linux XP2 RVA 0x20c1680
+bool AdjustCityInnerDefenseEffect::Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges &) const {
+    if (!baseData) return false;
+    if (analysis.City && analysis.City->GetDistrict().GetAttackStrength(false) > FixedPointT<8>(0) &&
+        analysis.City->GetDistrict().GetDefenseStrength(false).AsInt() > 0) {
+        analysis.ExpectedBonusValue += static_cast<const InnerDefenseData *>(baseData)->m_amount;
+    }
+    return true;
 }
 
 } // namespace GameCore::AI
