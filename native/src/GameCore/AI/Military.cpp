@@ -1,5 +1,6 @@
 #include "GameCore/AI/Operation/TeamDefinition.hpp"
 #include "GameCore/AI/Operation/TeamRequirement.hpp"
+#include "FixedPointT.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/DefinitionCollection.inl"
 #include "GameCore/Definitions/Functions.hpp"
@@ -7,6 +8,9 @@
 #include "GameCore/Player/ComponentID.hpp"
 #include "Types/Vector.inl"
 #include "FAutoVariableAccess.inl"
+#include "FAutoVariableDestructor.inl"
+#include "FAutoArchiveClassContainer.inl"
+#include "RecycledIDContainer.inl"
 #include "GameCore/AI/Military.hpp"
 #include "FAutoArchive.hpp"
 #include "FAutoArchiveHeader.hpp"
@@ -31,6 +35,7 @@
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Emergency/Manager.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
+#include "GameCore/Interfaces/ILoggingManager1.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/NameManager.hpp"
@@ -54,19 +59,19 @@ namespace GameCore::AI {
 
 // Linux XP2 RVA 0x1fe2650
 bool Military::CanConstructUnits() const {
-    return m_allowUnitConstruction;
+    return m_allowUnitConstruction.get();
 }
 
 // Linux XP2 RVA 0x1fe4a80
 bool Military::IsOnWarFooting() const {
-    return m_onWarFooting;
+    return m_onWarFooting.get();
 }
 
 // Linux XP2 RVA 0x2148990
 bool Military::NeedsMoreMilitary() const {
     if (!m_player) return false;
-    const unsigned own = m_regionalCombatStrength;
-    return int(own + 20u) < m_regionalEnemyStrength || int(own + 60u) < m_regionalOtherStrength;
+    const int own = m_regionalCombatStrength.get();
+    return own + 20 < m_regionalEnemyStrength.get() || own + 60 < m_regionalOtherStrength.get();
 }
 
 // Linux XP2 RVA 0x21490f0
@@ -88,7 +93,92 @@ GameCore::AI::Operation::Operation * Military::GetOperationForTree(GameCore::IDT
 
 // Linux XP2 RVA 0x21d6320
 GameCore::TechTypes Military::GetDesiredTech() const {
-    return m_mostDesiredTech;
+    return m_mostDesiredTech.get();
+}
+
+// Linux XP2 RVA 0x208e970
+const Military::OperationContainer& Military::GetAllOperations() const {
+    return m_activeOperations;
+}
+
+// Linux XP2 RVA 0x206df40
+int Military::GetRegionalStrengthOf(GameCore::PlayerTypes player) const {
+    return m_regionalMilitaryStrength.get()[static_cast<size_t>(player)];
+}
+
+// Linux XP2 RVA 0x2127f10
+GameCore::FixedPoint Military::PseudoYieldBonus(GameCore::PseudoYieldTypes yield) const {
+    return m_pseudoYieldPreferences.get()[static_cast<size_t>(yield)];
+}
+
+// Linux XP2 RVA 0x2148450
+GameCore::AI::Operation::Operation* Military::EditOperation(GameCore::IDType id) {
+    GameCore::AI::Operation::Operation* op = m_activeOperations.Find(id);
+    if (op && op->GetControlId() != id) return nullptr;
+    return op;
+}
+
+// Linux XP2 RVA 0x2148410
+const GameCore::AI::Operation::Operation* Military::GetOperation(GameCore::IDType id) const {
+    const GameCore::AI::Operation::Operation* op = m_activeOperations.Find(id);
+    if (op && op->GetControlId() != id) return nullptr;
+    return op;
+}
+
+// Linux XP2 RVA 0x2148490
+bool Military::IsActivelyTargeting(const GameCore::PlotCoord& location) const {
+    for (const auto& op : m_activeOperations) {
+        if (op.IsActive() && op.GetTargetPoint() == location) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x2148880
+GameCore::FixedPoint Military::GetUnitPreference(GameCore::UnitPromotionClassTypes unitClass) const {
+    GameCore::FixedPoint unitPreference(1);
+    if (unitClass != static_cast<GameCore::UnitPromotionClassTypes>(-1) &&
+        m_defaultUnitPreferences.get().size() > static_cast<unsigned int>(unitClass)) {
+        if (m_defaultUnitPreferences.get().at(static_cast<unsigned int>(unitClass)) ==
+            GameCore::FixedPoint(0)) return GameCore::FixedPoint(0);
+        unitPreference = m_defaultUnitPreferences.get().at(static_cast<unsigned int>(unitClass)) +
+            m_modifiedUnitPreferences.get().at(static_cast<unsigned int>(unitClass));
+    }
+    const GameCore::FixedPoint minimum(0.1f);
+    return unitPreference < minimum ? minimum : unitPreference;
+}
+
+// Linux XP2 RVA 0x2148770
+GameCore::FixedPoint Military::GetOperationAdvantage(
+    GameCore::FixedPoint multiplier, const GameCore::Player::Instance* enemy,
+    GameCore::FixedPoint enemyStrength) const {
+    const int MAGIC_VALUE_NEGATIVE_STRENGTH = -5;
+    if (multiplier <= GameCore::FixedPoint(MAGIC_VALUE_NEGATIVE_STRENGTH))
+        return -enemyStrength;
+
+    GameCore::FixedPoint highestMilitaryStrength(
+        m_player->GetStats().GetMaxMeleeStrengthTrained());
+    GameCore::FixedPoint highestEnemyStrength = enemy
+        ? GameCore::FixedPoint(enemy->GetStats().GetMaxMeleeStrengthTrained())
+        : highestMilitaryStrength;
+    const GameCore::FixedPoint& highestStrength =
+        highestEnemyStrength < highestMilitaryStrength ? highestEnemyStrength : highestMilitaryStrength;
+    GameCore::FixedPoint baseStrength(highestStrength);
+    const GameCore::FixedPoint zero(0);
+    (void)(multiplier > zero);
+    return multiplier * baseStrength;
+}
+
+// Linux XP2 RVA 0x2148300
+bool Military::HasActiveOperationAgainst(GameCore::PlayerTypes player, bool mustBeReady,
+                                         GameCore::PlotCoord location, int range) const {
+    for (const auto& op : m_activeOperations) {
+        if (op.IsActive() && op.GetEnemyPlayer() == player && (!mustBeReady || op.IsReady())) {
+            if (!location.IsValid()) return true;
+            if (Context::Globals::GetMap()->GetPlotDistance(location, op.GetTargetPoint()) <= range)
+                return true;
+        }
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2147540
@@ -124,6 +214,16 @@ void Military::InitArchive() {
         ? Player::ComponentID{m_player->GetID(), 0, Player::ComponentID::AI_MILITARY}.GetBits()
         : UINT32_MAX);
     m_syncArchive.getHeader().SetPriority(4);
+    Context::Globals::GetLogging()->SetLogFileName(
+        0xad8594ccu, L"AI_Military.csv", 0,
+        "Game Turn, Player, Regional Strength, Enemy Strength, Other Strength, Current Explorers, Desired Explorers, Fav Tech, Combat Desire");
+    Context::Globals::GetLogging()->SetTypeEnabled(
+        0xad8594ccu, Context::Globals::GetLogging()->IsEnabled(0x10b39140u));
+    Context::Globals::GetLogging()->SetLogFileName(
+        0x54e4b54bu, L"AI_Operation_Eval.csv", 0,
+        "Game Turn, Player, Enemy, Operation Name, Value");
+    Context::Globals::GetLogging()->SetTypeEnabled(
+        0x54e4b54bu, Context::Globals::GetLogging()->IsEnabled(0x54e4b54bu));
 }
 
 // Linux XP2 RVA 0x21490a0
