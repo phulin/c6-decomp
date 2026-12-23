@@ -147,7 +147,7 @@ GameCore::Definition::GoodyHutSubTypeReference Goody_Hut::GetNewType(
         FixedPointT<8> xWeight = FixedPointT<8>(EXPECTED_NUM_GOODIES) *
             FixedPointT<8>(kGoodyTypes.At(iI)->GetWeight());
         int iValid = 0;
-        const int iNumSubGoodies = kGoodyTypes.At(iI)->GetSubTypeGoodyHutCollection().GetCount();
+        int iNumSubGoodies = kGoodyTypes.At(iI)->GetSubTypeGoodyHutCollection().GetCount();
         for (int iJ = 0; iJ < iNumSubGoodies; ++iJ) {
             int iSubWeight = kGoodyTypes.At(iI)->GetSubTypeGoodyHutCollection().At(iJ)->GetWeight();
             const GameCore::Definition::GoodyHutSubTypeReference & kSubType =
@@ -170,13 +170,13 @@ GameCore::Definition::GoodyHutSubTypeReference Goody_Hut::GetNewType(
     }
 
     if (aHuts.size() <= 0) return nullptr;
-    const int iChoice = aHuts.ChooseByWeight(&rndFcn, "Choosing a Goody Hut Type");
+    int iChoice = aHuts.ChooseByWeight(&rndFcn, "Choosing a Goody Hut Type");
     int iNumSubTypes = kGoodyTypes.At(iChoice)->GetSubTypeGoodyHutCollection().GetCount();
     if (iNumSubTypes == 0) return nullptr;
     GameCore::Utilities::WeightedVector<int, 20> aSubTypes;
     iNumSubTypes = kGoodyTypes.At(iChoice)->GetSubTypeGoodyHutCollection().GetCount();
     for (int iI = 0; iI < iNumSubTypes; ++iI) {
-        const int iWeight = kGoodyTypes.At(iChoice)->GetSubTypeGoodyHutCollection().At(iI)->GetWeight();
+        int iWeight = kGoodyTypes.At(iChoice)->GetSubTypeGoodyHutCollection().At(iI)->GetWeight();
         const GameCore::Definition::GoodyHutSubTypeReference & kSubType =
             kGoodyTypes.At(iChoice)->GetSubTypeGoodyHutCollection().At(iI);
         if (iWeight > 0 && kSubType != nullptr && IsValid(kSubType, pkUnit, pkPlot)) {
@@ -185,10 +185,12 @@ GameCore::Definition::GoodyHutSubTypeReference Goody_Hut::GetNewType(
     }
 
     if (aSubTypes.size() <= 0) return nullptr;
-    const int iSubChoice = aSubTypes.ChooseByWeight(&rndFcn, "Choosing a Sub Type");
+    int iSubChoice = aSubTypes.ChooseByWeight(&rndFcn, "Choosing a Sub Type");
     const GameCore::Definition::GoodyHutSubTypeReference & kSubType =
         kGoodyTypes.At(iChoice)->GetSubTypeGoodyHutCollection().At(iSubChoice);
-    m_aiPlayerGoodies.edit()[iChoice] += 1;
+    int iPreviousGoodies = m_aiPlayerGoodies.get()[iChoice];
+    int & iPlayerGoodies = m_aiPlayerGoodies.edit()[iChoice];
+    iPlayerGoodies = iPreviousGoodies + 1;
     return kSubType;
 }
 
@@ -211,7 +213,7 @@ bool Goody_Hut::IsValid(const GameCore::Definition::GoodyHutSubTypeReference & k
             !Rules::Units::Get().CanUpgradeUnitWithGoodyHut(pkUnit)) return false;
         if (kSubType->IsExperience() && !pkUnit->GetExperience().CanEarnExperience(nullptr)) return false;
 
-        const int iMax = Context::Globals::GetParameters()->COMBAT_MAX_HIT_POINTS();
+        int iMax = Context::Globals::GetParameters()->COMBAT_MAX_HIT_POINTS();
         if (kSubType->GetHeal() > 0 && pkUnit->GetDamage() < iMax / kSubType->GetHeal()) return false;
 
         GameCore::PlotCoord kLocation = pkUnit->GetLocation();
@@ -244,10 +246,10 @@ bool Goody_Hut::IsValid(const GameCore::Definition::GoodyHutSubTypeReference & k
             bool bValidResource = false;
             for (GameCore::Definition::Resource * kRes : kResources) {
                 if (kRes->GetResourceClassTypeHash() != Utilities::MakeHash("RESOURCECLASS_STRATEGIC")) continue;
-                const GameCore::ResourceTypes eResource =
+                GameCore::ResourceTypes eResource =
                     static_cast<GameCore::ResourceTypes>(kRes->GetCollectionIndex());
                 if (!kPlayer.GetResources().IsResourceVisible(eResource)) continue;
-                const int iCap = kPlayer.GetResources().GetResourceStockpileCap(eResource);
+                int iCap = kPlayer.GetResources().GetResourceStockpileCap(eResource);
                 if (kPlayer.GetResources().GetResourceAmount(
                         eResource, static_cast<GameCore::ResourceOwnershipTypes>(0), true) < iCap) {
                     bValidResource = true;
@@ -381,11 +383,11 @@ void Goody_Hut::ApplyGoodyHut(GameCore::Unit::Instance * pkUnit,
                               GameCore::ImprovementTypes goodyHutType) {
     if (m_applyingGoody) return;
     m_applyingGoody = true;
-    const GameCore::Definition::GoodyHutSubTypeReference kGoodyTypes =
+    GameCore::Definition::GoodyHutSubTypeReference kGoodyTypes =
         GetNewType(pkUnit, pkPlot, goodyHutType);
     if (!kGoodyTypes) return;
 
-    const GameCore::GoodyHutTypes eGoodyChosen =
+    GameCore::GoodyHutTypes eGoodyChosen =
         static_cast<GameCore::GoodyHutTypes>(kGoodyTypes->GetCollectionIndex());
     GameEffects::DatabaseUtility & databaseUtility =
         Context::Globals::GetGame()->GetGameEffects()->GetDatabaseUtility();
@@ -427,9 +429,10 @@ void Goody_Hut::ApplyGoodyHut(GameCore::Unit::Instance * pkUnit,
                                Utilities::MakeHash(kGoodyTypes->GetSubTypeGoodyHut()));
     } else if (pkPlot && pkPlot->GetOwner() != GameCore::PlayerTypes(-1)) {
         Context::Globals::GetPlayer(pkPlot->GetOwner());
-        const GameCore::Player::CityID kPlotCity = pkPlot->GetCityAttributes().GetOwningCity();
+        GameCore::Player::CityID kPlotCity = pkPlot->GetCityAttributes().GetOwningCity();
         if (kPlotCity != ComponentID(nullptr)) {
-            const GameCore::City::Instance * pkCity = City::CManager::GetCity(kPlotCity);
+            const GameCore::City::Instance * pkCity =
+                City::CManager::GetCity(pkPlot->GetCityAttributes().GetOwningCity());
             if (pkCity) {
                 VisualizeGoodyBonus(pkCity->GetComponentID(), pkPlot->GetLocation(), kGoodyTypes, eUnit, iAmount);
                 Context::Globals::GetGame()->GetSignals().OnPlotTriggerGoodyHut.Dispatch(pkPlot, eGoodyChosen);
