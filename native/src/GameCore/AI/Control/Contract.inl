@@ -1,8 +1,13 @@
 #pragma once
 
+#include "FAutoVariableAccess.inl"
+
 #include "GameCore/AI/Control/Contract.hpp"
 
 namespace GameCore::AI::Control {
+
+// Linux XP2 RVA 0x200dca0
+inline IDType Contract::GetId() const { return m_id.get(); }
 
 // Linux XP2 RVA 0x200e970
 // Linux XP2 RVA 0x200e980

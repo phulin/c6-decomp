@@ -142,22 +142,16 @@ void OperationEvaluator::Execute(uint32 threadId) {
     GameCore::PlotCoord targetLocation;
     GameCore::FixedPoint targetValue{0};
 
-    for (;;) {
-        if (!GetNextPotentialTarget(targetIndex, targetLocation, opponentStrength, targetValue)) {
-            m_isValid = false;
-            return;
-        }
+    while (GetNextPotentialTarget(targetIndex, targetLocation, opponentStrength, targetValue)) {
         if (m_enemy && targetValue <= GameCore::FixedPoint{0})
             continue;
 
         const GameCore::Map::Plot::Instance * targetPlot = map->GetPlot(targetLocation);
         if (!targetPlot && m_operation->TargetType != GameCore::AI::TARGET_SCRIPT_SUPPLIED) {
-            m_isValid = false;
             return;
         }
 
-        for (const GameCore::PlotCoord & start : m_owner->GetTargets().GetOperationStartPoints()) {
-            GameCore::PlotCoord originLocation(start);
+        for (GameCore::PlotCoord originLocation : m_owner->GetTargets().GetOperationStartPoints()) {
             if (m_searchPoint.IsValid())
                 originLocation = m_searchPoint;
             const int dist = map->GetPlotDistance(originLocation, targetLocation);
@@ -169,27 +163,33 @@ void OperationEvaluator::Execute(uint32 threadId) {
                 continue;
 
             if (m_operation->TargetType != GameCore::AI::TARGET_SCRIPT_SUPPLIED) {
-                const int maxDistance = cityPlot->GetArea() != targetPlot->GetArea()
-                    ? m_operation->MaxDistInWorld
-                    : cityPlot->GetRegion() != targetPlot->GetRegion()
-                        ? m_operation->MaxDistInArea
-                        : m_operation->MaxDistInRegion;
-                if (maxDistance >= 0 && dist > maxDistance)
+                if (cityPlot->GetArea() == targetPlot->GetArea()) {
+                    if (cityPlot->GetRegion() == targetPlot->GetRegion()) {
+                        if (m_operation->MaxDistInRegion >= 0 && dist > m_operation->MaxDistInRegion)
+                            continue;
+                    } else if (m_operation->MaxDistInArea >= 0 && dist > m_operation->MaxDistInArea) {
+                        continue;
+                    }
+                } else if (m_operation->MaxDistInWorld >= 0 && dist > m_operation->MaxDistInWorld) {
                     continue;
+                }
             }
 
-            int combat = m_combatStrength;
-            if (combat < 0) {
+            int combat;
+            if (m_combatStrength >= 0) {
+                combat = m_combatStrength;
+            } else {
                 GameCore::AI::CivKnowledge::ArmyInfo armyInfo;
                 combat = knowledge.GetArmyAt(m_owner->GetID(), originLocation, 10, armyInfo, 0, 2, false);
             }
 
             const int enemy = m_enemy ? std::max(1, m_enemy->GetStats().GetMaxMeleeStrengthTrained()) : 1;
             const int own = std::max(1, m_owner->GetStats().GetMaxMeleeStrengthTrained());
+            const int baseUnitStrength = std::min(enemy, own);
             const int advantage = static_cast<int>(static_cast<unsigned>(combat) - static_cast<unsigned>(opponentStrength));
+            const float base = std::min(
+                (static_cast<float>(advantage) / static_cast<float>(baseUnitStrength) + 1.0f) * 0.5f, 0.9f);
             const int deficit = std::max(0, static_cast<int>(static_cast<unsigned>(opponentStrength) - static_cast<unsigned>(combat)));
-            const float base = std::min(0.9f,
-                (static_cast<float>(advantage) / static_cast<float>(std::min(own, enemy)) + 1.0f) * 0.5f);
             const int delay = static_cast<int>(static_cast<unsigned>(deficit) +
                 static_cast<unsigned>(static_cast<int>(static_cast<float>(dist) * TIME_DISCOUNT)));
             float odds = std::pow(0.97f, static_cast<float>(delay)) * base;
@@ -198,7 +198,7 @@ void OperationEvaluator::Execute(uint32 threadId) {
                 if (own < enemy)
                     odds = std::min(odds, static_cast<float>(enemy - own) * -0.75f / 25.0f + 1.0f);
                 else
-                    odds = std::max(odds, std::min(static_cast<float>(own - enemy) * 0.75f / 25.0f, 1.0f));
+                    odds = std::max(odds, std::min(1.0f, static_cast<float>(own - enemy) * 0.75f / 25.0f));
             }
 
             if ((m_operation->MinOddsOfSuccess <= 0.0f || odds > m_operation->MinOddsOfSuccess) &&
