@@ -1,12 +1,44 @@
 #pragma once
 
 #include "Types/List.hpp"
+#include "Types/SparseVector.inl"
 
 namespace Types {
 
 // Linux XP2 RVA 0x2d4d680
 template<class T, unsigned int Pool, unsigned int SubID>
 List<T, Pool, SubID>::List() = default;
+
+// Linux XP2 RVA 0x2d4d690
+// Linux XP2 RVA 0x2d56a80
+template<class Allocator>
+CustomList_Tail_Member<Allocator>::~CustomList_Tail_Member() {
+    m_kAllocator.clear();
+}
+
+// Linux XP2 RVA 0x2d4db20
+template<class Allocator>
+Allocator& CustomList_Tail_Member<Allocator>::get_allocator() {
+    return m_kAllocator;
+}
+
+// Linux XP2 RVA 0x2d4de40
+template<class T>
+ListNodePolicy<T>::ListNodePolicy(const T& x) : data(x) {}
+
+// Linux XP2 RVA 0x2d4de10
+template<class T, class Allocator, class Tail>
+unsigned CustomList_Core<T, Allocator, Tail>::push_back(const T& x) {
+    const unsigned index = this->get_allocator().Alloc(x);
+    push_back_existing(index);
+    return index;
+}
+
+// Linux XP2 RVA 0x2d4d780
+template<class T, unsigned int Pool, unsigned int SubID>
+unsigned List<T, Pool, SubID>::push_back(const T& x) {
+    return BASE_TYPE::push_back(ListNodePolicy<T>(x));
+}
 
 // Linux XP2 RVA 0x2d4d6e0
 template<class T, class Allocator, class Tail>

@@ -40,6 +40,24 @@ unsigned SparseVector<T, A>::Alloc() {
     return index;
 }
 
+// Linux XP2 RVA 0x2d4de50
+template<class T, class A>
+unsigned SparseVector<T, A>::Alloc(const T& value) {
+    unsigned index = m_uiFirstEmpty;
+    if (index == ms_uiAnchorNodeIndex) {
+        index = m_vec.size();
+        m_vec[m_vec.push_back(value)].SV_SetDeleted(false);
+    } else {
+        auto& node = m_vec[index];
+        m_uiFirstEmpty = node.SV_GetNext();
+        node.~T();
+        ::new (&node) T(value);
+        node.SV_SetDeleted(false);
+    }
+    ++m_uiSize;
+    return index;
+}
+
 // Linux XP2 RVA 0x27bbbc0
 template<class T>
 void SparseVectorNodePolicy<T>::SV_SetDeleted(bool deleted) {
