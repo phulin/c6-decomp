@@ -78,7 +78,8 @@ void Trade::SetActiveRoute(Player::CityID kOriginTradeCity, Player::CityID kDest
 
 // Linux XP2 RVA 0x2c48670
 bool Trade::IsOnActiveRoute() const {
-    if (!(m_pUnit != nullptr) || m_kOriginTradeCity.IsInvalid() || m_kDestinationTradeCity.IsInvalid()) return false;
+    if (!(m_pUnit != nullptr)) return false;
+    if (m_kOriginTradeCity.IsInvalid() || m_kDestinationTradeCity.IsInvalid()) return false;
     if (!Context::Globals::GetGame()) return false;
     return GameCore::Trade::Manager::Get().HasOutgoingRoute(m_kOriginTradeCity, m_kDestinationTradeCity,
                                                           m_pUnit->GetComponentID());
