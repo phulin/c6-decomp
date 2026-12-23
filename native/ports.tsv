@@ -599,7 +599,7 @@ rva	output	evidence	linkage
 0x20045e0	src/GameCore/AI/CivKnowledge.cpp	native	_ZN8GameCore2AI12CivKnowledge12ArmyUnitInfoC2ENS_9UnitTypesERKNS_9PlotCoordE
 0x2004610	src/GameCore/Unit/CInstance.cpp	accessor	_ZNK8GameCore4Unit9CInstance14IsDelayedDeathEv
 0x2004620	src/GameCore/Unit/IInstance.cpp	native	_ZNK8GameCore4Unit9IInstance11GetLocationEv
-0x2004670	src/GameCore/Unit/IInstance.cpp	native	_ZNK8GameCore4Unit9IInstance8GetOwnerEv
+0x2004670	src/GameEffects/Requirements/UnitTypeMatches.cpp	included	_ZNK8GameCore4Unit9IInstance8GetOwnerEv
 0x2004680	src/GameCore/Player/Manager.cpp	native	_ZNK8GameCore6Player7Manager16GetPlayerToIndexEv
 0x20046c0	src/GameCore/AI/PlayerKnowledge.cpp	native	_ZNK8GameCore2AI15PlayerKnowledge15VictoryProgressEv
 0x2004700	src/GameCore/AI/WarKnowledge.cpp	native	_ZNK8GameCore2AI12WarKnowledge15CurrentWarScoreEv
