@@ -1,3 +1,4 @@
+#include "GameCore/Player/Manager.hpp"
 #include "GameCore/AI/PolicyAnalysis.hpp"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/GovernmentSlot.hpp"
@@ -22,6 +23,26 @@ OStream& operator<<(OStream& stream, const GameCore::AI::PolicyAnalysis& value) 
     stream << value.m_minEraChronology;
     stream << value.m_maxEraChronology;
     stream << value.m_value;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2028730
+IStream& operator>>(IStream& stream, GameCore::AI::PolicyAnalysis& value) {
+    unsigned int version;
+    stream >> version;
+    GameCore::PlayerTypes player;
+    stream >> player;
+    value.m_player = &GameCore::Player::Manager::GetInstance().GetPlayer(player);
+    value.m_policy = static_cast<GameCore::PolicyTypes>(
+        ReadHashToIndex(stream, GameCore::Definitions::GetPolicyDefinitions()));
+    value.m_slotType = static_cast<GameCore::GovernmentSlotTypes>(
+        ReadHashToIndexVersioned(stream, GameCore::Definitions::GetGovernmentSlotDefinitions(), version, 2, -1));
+    ReadVersioned(stream, value.m_darkAgePolicy, version, 3, false);
+    ReadVersioned(stream, value.m_goldenAgePolicy, version, 4, false);
+    ReadVersioned(stream, value.m_minEraChronology, version, 3, -1);
+    ReadVersioned(stream, value.m_maxEraChronology, version, 3, -1);
+    stream >> value.m_value;
+    value.Initialize(value.m_policy, value.m_player);
     return stream;
 }
 

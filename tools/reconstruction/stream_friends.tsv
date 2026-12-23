@@ -24,7 +24,9 @@
 0x201d0a0	GameCore::AI::Control::Manager	Read
 0x20280d0	GameCore::AI::CivicAnalysis	m_civic,m_fullValue,m_hasBoost,m_isFavored,m_isOwned,m_isRepeatable,m_nextCivicNeeded,m_player,m_soloValue,m_turnsToUnlock
 0x2028680	GameCore::AI::PolicyAnalysis	m_darkAgePolicy,m_goldenAgePolicy,m_maxEraChronology,m_minEraChronology,m_player,m_policy,m_slotType,m_value
+0x2028730	GameCore::AI::PolicyAnalysis	m_darkAgePolicy,m_goldenAgePolicy,m_maxEraChronology,m_minEraChronology,m_player,m_policy,m_slotType,m_value
 0x2028950	GameCore::AI::ResolutionAnalysis	m_bestOption,m_optionOneValue,m_optionTwoValue,m_player,m_resolution,m_value
+0x20289e0	GameCore::AI::ResolutionAnalysis	m_bestOption,m_optionOneValue,m_optionTwoValue,m_player,m_resolution,m_value
 0x2028b50	GameCore::AI::RockBandAnalysis	m_baseValue,m_district,m_improvement,m_location,m_nationalPark,m_player
 0x2028be0	GameCore::AI::RockBandAnalysis	m_baseValue,m_district,m_improvement,m_location,m_nationalPark,m_player
 0x20841f0	GameCore::AI::ActionEvalVector	m_actions,m_isUpdated
@@ -33,6 +35,8 @@
 0x2094860	GameCore::AI::StateVector	m_isUpdated,m_states
 0x20a30f0	GameCore::AI::Economic	Write
 0x20a3240	GameCore::AI::Economic	Read
+0x20af660	GameCore::AI::EspionageCityAnalysis	m_actionValues,m_cityId,m_numCaptures
+0x20af6c0	GameCore::AI::EspionageCityAnalysis	m_actionValues,m_cityId,m_numCaptures
 0x20af790	GameCore::AI::Espionage	m_analyses,m_citySpyMemoryCaptures,m_citySpyMemoryCityId,m_citySpyMemoryTurn,m_doneOffTurn,m_player,m_priority,m_spyMissionsAgainstMe
 0x20ba5e0	GameCore::AI::FlavorManager	Write
 0x20ba660	GameCore::AI::FlavorManager	Read
@@ -69,6 +73,7 @@
 0x21b4770	GameCore::AI::Trade::Player	m_bestTechDrivenRoad,m_controlId,m_player,m_turnsSinceRailroadTree
 0x21b47e0	GameCore::AI::Trade::Player	m_Initialized,m_bestTechDrivenRoad,m_controlId,m_player,m_turnsSinceRailroadTree
 0x21b7420	GameCore::AI::Planning::Instance	m_combatRange,m_hasKill,m_turnsToSearch,m_unit
+0x21b74b0	GameCore::AI::Planning::Instance	m_combatRange,m_hasKill,m_turnsToSearch,m_unit
 0x21b7560	GameCore::AI::Planning::Manager	m_player
 0x21b75b0	GameCore::AI::Planning::Manager	m_Initialized,m_player,InitArchive,InitializeSignals
 0x21bcce0	GameCore::AI::UnitProduction	m_hasTargets,m_offenseUnits,m_player
