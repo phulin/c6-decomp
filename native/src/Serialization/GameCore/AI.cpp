@@ -376,7 +376,7 @@ OStream& operator<<(OStream& stream, const GameCore::AI::ExplorationInfo& value)
 
 // Linux XP2 RVA 0x21a7900
 IStream& operator>>(IStream& stream, GameCore::AI::ExplorationInfo& value) {
-    int version;
+    int version = 1;
     stream >> version;
     stream >> value.NumCells;
     stream >> value.CellsVisible;
