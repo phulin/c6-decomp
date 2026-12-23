@@ -1,3 +1,4 @@
+#include "GameCore/AI/CollectionIndexData.inl"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "Types/Vector.inl"
 #include "GameCore/City/Instance.hpp"

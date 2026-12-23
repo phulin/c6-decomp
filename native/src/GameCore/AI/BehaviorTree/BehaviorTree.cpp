@@ -107,7 +107,7 @@
 #include "GameCore/Definition/NodeDefinition.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Player/ComponentID.hpp"
-#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Signals.hpp"
 #include "GameCore/Player/Units.hpp"
