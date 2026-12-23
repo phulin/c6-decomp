@@ -61,33 +61,25 @@ bool GreatPersonTypeMatches::OnInitialize(const GameEffects::RequirementParamete
 
 // Linux XP2 RVA 0x23b5960
 GameEffects::RequirementState GreatPersonTypeMatches::Test() {
-    const auto* view = GetSubject()->QueryInterface<IUnitInterface>();
-    GameEffects::RequirementState state = GameEffects::RequirementState::NeverMet;
-    if (view) {
-        const auto* unit = view->GetUnit();
-        if (unit) {
-            if (unit->IsGreatPerson()) {
-                const auto& greatPerson = unit->GetGreatPerson();
-                const auto greatPersonType = m_eGreatPersonType;
-                if (greatPersonType == greatPerson.GetClass())
-                    state = GameEffects::RequirementState::AlwaysMet;
-            } else {
-                const auto* greatPersonClass = GameCore::Definitions::GetGreatPersonClassDefinitions().At(
-                    static_cast<unsigned int>(m_eGreatPersonType));
-                if (greatPersonClass) {
-                    const auto* unitDefinition = GameCore::Definitions::GetUnitDefinitions().Find(
-                        greatPersonClass->GetUnitTypeHash());
-                    if (unitDefinition) {
-                        const auto unitType = unit->GetType();
-                        const auto unitDefinitionIndex = unitDefinition->GetCollectionIndex();
-                        if (static_cast<unsigned int>(unitType) == unitDefinitionIndex)
-                            state = GameEffects::RequirementState::NotMet;
-                    }
-                }
-            }
+    const auto* unitInterface = GetSubject()->QueryInterface<IUnitInterface>();
+    if (!unitInterface) return GameEffects::RequirementState::NeverMet;
+    const auto* unit = unitInterface->GetUnit();
+    if (!unit) return GameEffects::RequirementState::NeverMet;
+    if (unit->IsGreatPerson()) {
+        const auto& kGreatPerson = unit->GetGreatPerson();
+        if (m_eGreatPersonType == kGreatPerson.GetClass())
+            return GameEffects::RequirementState::AlwaysMet;
+    } else {
+        const auto& definitions = GameCore::Definitions::GetGreatPersonClassDefinitions();
+        const auto* def = definitions.At(static_cast<unsigned int>(m_eGreatPersonType));
+        if (def) {
+            const auto& unitDefinitions = GameCore::Definitions::GetUnitDefinitions();
+            const auto* unitDef = unitDefinitions.Find(def->GetUnitTypeHash());
+            if (unitDef && static_cast<unsigned int>(unit->GetType()) == unitDef->GetCollectionIndex())
+                return GameEffects::RequirementState::NotMet;
         }
     }
-    return state;
+    return GameEffects::RequirementState::NeverMet;
 }
 
 // Linux XP2 RVA 0x23b5a40

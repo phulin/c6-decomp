@@ -82,16 +82,17 @@ void PlayerAtWarAndHaveMet::OnPeaceDeclared(
 
 // Linux XP2 RVA 0x23b7660
 RequirementState PlayerAtWarAndHaveMet::Test() {
-    const auto player = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer()->GetID();
-    auto* context = GetContext()->QueryInterface<IPlayerInterface>()->EditPlayer();
-    auto& board = context->EditDiplomacy().EditBlackboard();
-    if (board.Get<bool>(m_modifierId, HAS_MET_AND_BEEN_TO_WAR, static_cast<int>(player)))
+    const auto* playerOpponent = GetSubject()->QueryInterface<IPlayerInterface>()->GetPlayer();
+    const GameCore::PlayerTypes opponentId = playerOpponent->GetID();
+    auto* playerOwner = GetContext()->QueryInterface<IPlayerInterface>()->EditPlayer();
+    auto& ownerBlackboard = playerOwner->EditDiplomacy().EditBlackboard();
+    if (ownerBlackboard.Get<bool>(m_modifierId, HAS_MET_AND_BEEN_TO_WAR, static_cast<int>(opponentId)))
         return RequirementState::AlwaysMet;
-    const auto& relations = GameCore::Game::DiplomaticRelations::Get();
-    if (!relations.HasMet(context->GetID(), player)) return RequirementState::NotMet;
-    for (auto other : GameCore::Player::Manager::GetInstance().GetAliveMajorIDs()) {
-        if (relations.IsAtWar(player, other)) {
-            board.Get<bool>(m_modifierId, HAS_MET_AND_BEEN_TO_WAR, static_cast<int>(player)) = true;
+    const auto& gameDiplomacy = GameCore::Game::DiplomaticRelations::Get();
+    if (!gameDiplomacy.HasMet(playerOwner->GetID(), opponentId)) return RequirementState::NotMet;
+    for (const auto& majorCivId : GameCore::Player::Manager::GetInstance().GetAliveMajorIDs()) {
+        if (gameDiplomacy.IsAtWar(opponentId, majorCivId)) {
+            ownerBlackboard.Get<bool>(m_modifierId, HAS_MET_AND_BEEN_TO_WAR, static_cast<int>(opponentId)) = true;
             return RequirementState::AlwaysMet;
         }
     }
