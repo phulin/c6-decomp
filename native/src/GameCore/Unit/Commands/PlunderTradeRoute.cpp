@@ -50,30 +50,32 @@ bool PlunderTradeRoute::CanStart(const GameCore::Unit::Instance* pkUnit,
     if (pkUnit->IsEmbarked()) return false;
 
     const auto& player = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
-    const auto* plot = pkUnit->GetPlot();
-    const auto* map = GameCore::Context::Globals::GetMap();
+    const auto* const plot = pkUnit->GetPlot();
+    const auto* const map = GameCore::Context::Globals::GetMap();
     if (!plot || !map) return false;
 
-    const auto& units = map->GetUnits().GetUnits(plot->GetX(), plot->GetY(), 1);
+    const GameCore::Map::UnitContainer& mapUnits = map->GetUnits();
+    const GameCore::Map::ComponentIDFixedVector& units =
+        mapUnits.GetUnits(plot->GetX(), plot->GetY(), 1);
     if (units.empty()) return false;
 
-    bool hasForeignUnit = false;
-    for (const auto& unitID : units) {
-        if (unitID.GetOwner() != pkUnit->GetOwner()) hasForeignUnit = true;
+    {
+        bool hasForeignUnit = false;
+        for (const auto& unitID : units) {
+            if (unitID.GetOwner() != pkUnit->GetOwner()) hasForeignUnit = true;
+        }
+        if (!hasForeignUnit) return false;
     }
-    if (!hasForeignUnit) return false;
     if (bIsExclusionTest) return false;
 
     const auto domain = plot->IsWater() ? GameCore::DomainTypes::DOMAIN_SEA
                                        : GameCore::DomainTypes::DOMAIN_LAND;
-    auto unitIt = units.begin();
-    const auto unitEnd = units.end();
     int notImmuneAtWar = 0;
     bool blockedByImmunity = false;
     bool requiresWar = false;
-    for (; unitIt != unitEnd; ++unitIt) {
-        const auto& otherPlayer = GameCore::Context::Globals::GetPlayer(unitIt->GetOwner());
-        auto* otherUnit = otherPlayer.GetUnits().Find(unitIt->GetID());
+    for (const auto& unitID : units) {
+        const auto& otherPlayer = GameCore::Context::Globals::GetPlayer(unitID.GetOwner());
+        auto* const otherUnit = otherPlayer.GetUnits().Find(unitID.GetID());
         if (!otherUnit) continue;
         if (otherUnit->GetOwner() == pkUnit->GetOwner()) continue;
 
