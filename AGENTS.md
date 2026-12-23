@@ -61,6 +61,22 @@ an implementation. Do not remove it while moving a method from a pending
 source body to an implementation, since changing the shared header can rebuild
 unrelated targets.
 
+# Native disassembly matching
+
+Review related files together and compare the group after each round of
+edits. For each mismatch, try at least three distinct source changes before
+reporting a blocker, unless the method matches sooner. A baseline run,
+an unchanged rebuild or a cosmetic edit does not count. Keep trying while
+the evidence suggests a useful next experiment. Preserve defined behavior.
+
+Use XP2 source lines, columns and local scopes to check the order of guards
+and declarations. For extra branches near exception cleanup, compare which
+calls share a cleanup target and check visibility of getters, iterators and
+template definitions. When a method remains blocked, report the RVA, the
+changes tried, their effect on the comparison and any shared definition
+needed from the coordinator. Retain verified improvements and remove failed
+experiments.
+
 # Worker handoff
 
 Each worker must briefly state what they knew at the start, what they wish
