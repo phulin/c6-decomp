@@ -1,6 +1,6 @@
 #include "GameEffects/IUnitInterface.hpp"
 #include "GameEffects/Effects/AttachUnitModifier.hpp"
-#include "GameCore/Combat/Results.hpp"
+#include "GameCore/Combat/Results.inl"
 #include "GameCore/Unit/Experience.hpp"
 #include "GameCore/Unit/IInstance.hpp"
 #include "GameCore/Unit/Instance.hpp"

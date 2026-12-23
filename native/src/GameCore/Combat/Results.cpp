@@ -154,9 +154,6 @@ Member* Results::EditCombatMember(CombatMemberTypes memberType) {
     return static_cast<unsigned>(memberType) < MEMBER_COUNT ? &m_kCombatMembers[memberType] : nullptr;
 }
 
-// Linux XP2 RVA 0x21009d0
-Unit::Instance* Results::GetUnit(CombatMemberTypes memberType) const { return m_pUnits[memberType]; }
-
 // Linux XP2 RVA 0x28e31d0
 void Results::SetUnit(CombatMemberTypes memberType, Unit::Instance* pkUnit) {
     m_pUnits[memberType] = pkUnit;
