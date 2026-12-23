@@ -36,47 +36,47 @@ void BoostSupportFunctions::SetUpFunctions(::Types::Vector<GameCore::AI::BoostSu
 // Linux XP2 RVA 0x1fca5f0
 void BoostSupportFunctions::Initialize() {
     // Linux XP2 RVA 0x1fcb920
-    m_techBoostFunctions[Utilities::MakeHash("HasAnyUnit")] =
+    m_techBoostFunctions[static_cast<const unsigned int&>(Utilities::MakeHash("HasAnyUnit"))] =
         [this](const Definition::Boost& boost, const Player::Instance& player) {
             return HasAnyUnit(boost, player);
         };
     // Linux XP2 RVA 0x1fcba20
-    m_techBoostFunctions[Utilities::MakeHash("HasUnit")] =
+    m_techBoostFunctions[static_cast<const unsigned int&>(Utilities::MakeHash("HasUnit"))] =
         [this](const Definition::Boost& boost, const Player::Instance& player) {
             return HasUnit(boost, player);
         };
     // Linux XP2 RVA 0x1fcbb20
-    m_techBoostFunctions[Utilities::MakeHash("HasScout")] =
+    m_techBoostFunctions[static_cast<const unsigned int&>(Utilities::MakeHash("HasScout"))] =
         [this](const Definition::Boost& boost, const Player::Instance& player) {
             return HasScout(boost, player);
         };
     // Linux XP2 RVA 0x1fcbc20
-    m_techBoostFunctions[Utilities::MakeHash("HasTradeRoute")] =
+    m_techBoostFunctions[static_cast<const unsigned int&>(Utilities::MakeHash("HasTradeRoute"))] =
         [this](const Definition::Boost& boost, const Player::Instance& player) {
             return HasTradeRoute(boost, player);
         };
     // Linux XP2 RVA 0x1fcbd20
-    m_techBoostFunctions[Utilities::MakeHash("CannotDeployUnit")] =
+    m_techBoostFunctions[static_cast<const unsigned int&>(Utilities::MakeHash("CannotDeployUnit"))] =
         [this](const Definition::Boost& boost, const Player::Instance& player) {
             return CannotDeployUnit(boost, player);
         };
     // Linux XP2 RVA 0x1fcbe20
-    m_techBoostFunctions[Utilities::MakeHash("NoCampKnowledge")] =
+    m_techBoostFunctions[static_cast<const unsigned int&>(Utilities::MakeHash("NoCampKnowledge"))] =
         [this](const Definition::Boost& boost, const Player::Instance& player) {
             return NoCampKnowledge(boost, player);
         };
     // Linux XP2 RVA 0x1fcbf20
-    m_techBoostFunctions[Utilities::MakeHash("NoResourceToImprove")] =
+    m_techBoostFunctions[static_cast<const unsigned int&>(Utilities::MakeHash("NoResourceToImprove"))] =
         [this](const Definition::Boost& boost, const Player::Instance& player) {
             return NoResourceToImprove(boost, player);
         };
     // Linux XP2 RVA 0x1fcc020
-    m_techBoostFunctions[Utilities::MakeHash("NoSpecificResource")] =
+    m_techBoostFunctions[static_cast<const unsigned int&>(Utilities::MakeHash("NoSpecificResource"))] =
         [this](const Definition::Boost& boost, const Player::Instance& player) {
             return NoSpecificResource(boost, player);
         };
     // Linux XP2 RVA 0x1fcc120
-    m_techBoostFunctions[Utilities::MakeHash("NoTechFor")] =
+    m_techBoostFunctions[static_cast<const unsigned int&>(Utilities::MakeHash("NoTechFor"))] =
         [this](const Definition::Boost& boost, const Player::Instance& player) {
             return NoTechFor(boost, player);
         };

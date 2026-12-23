@@ -1,5 +1,6 @@
+#include "FAutoVariableAccess.inl"
 #include "FixedPointT.inl"
-#include "Types/VectorLifetime.inl"
+#include "Types/Vector.inl"
 #include "GameCore/AI/BoostManager.hpp"
 #include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"
 #include "AutoVariableString.hpp"
@@ -12,27 +13,28 @@
 #include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/Military.hpp"
-#include "GameCore/AI/Operation/Operation.hpp"
+#include "GameCore/AI/Operation/Operation.inl"
 #include "GameCore/AI/Research.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/Context/Globals.hpp"
-#include "GameCore/Definition/Building.hpp"
-#include "GameCore/Definition/Boost.hpp"
+#include "GameCore/Definition/Building.inl"
+#include "GameCore/Definition/Boost.inl"
 #include "GameCore/Definition/BoostName.hpp"
-#include "GameCore/Definition/Civic.hpp"
-#include "GameCore/Definition/District.hpp"
-#include "GameCore/Definition/Improvement.hpp"
+#include "GameCore/Definition/Civic.inl"
+#include "GameCore/Definition/District.inl"
+#include "GameCore/Definition/Improvement.inl"
 #include "GameCore/Definition/Leader.hpp"
 #include "GameCore/Definition/PseudoYield.hpp"
-#include "GameCore/Definition/Technology.hpp"
-#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/Technology.inl"
+#include "GameCore/Definition/Unit.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/Player/BoostSupportAccess.inl"
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/Districts.hpp"
-#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/PlotCoord.hpp"
 
@@ -253,9 +255,8 @@ void BoostManager::ManageBoosts(
 
         if (!supportInfo.BehaviorTreeName.IsEmpty()) {
             GameCore::AI::BehaviorTree::Manager & manager = m_player->GetBehaviorTreeManager();
-            String::Basic treeName(supportInfo.BehaviorTreeName.c_str());
             GameCore::AI::BehaviorTree::BehaviorTree * tree = manager.CreateOneUseBehaviorTree(
-                treeName, desiredIndex < 0 ? "UNKNOWN" : nameFcn(desiredIndex).c_str());
+                supportInfo.BehaviorTreeName.c_str(), desiredIndex >= 0 ? nameFcn(desiredIndex).c_str() : "UNKNOWN");
             if (tree) {
                 tree->AddToAiControl(*m_player, GameCore::AI::Control::ControlPriority{2});
                 if (desiredBoost->GetBoostReference()->GetBoostValue() == 12)
@@ -265,16 +266,18 @@ void BoostManager::ManageBoosts(
                 m_managedBoosts.back().BehaviorTreeControlId = tree->GetControlId();
                 m_managedBoosts.back().BoostUniquenessHash = supportInfo.UniquenessHash;
             }
-        } else if (GameCore::AI::Operation::Operation * operation =
-                       m_player->GetMilitaryAI().StartMilitaryOperation(
-                           supportInfo.OperationNameHash, GameCore::PlotCoord{}, true)) {
-            m_managedBoosts.push_back();
-            m_managedBoosts.back().BehaviorTreeControlId = operation->GetTreeControlId();
-            m_managedBoosts.back().BoostUniquenessHash = supportInfo.UniquenessHash;
-            const uint treeId = operation->GetTreeManagerId();
-            GameCore::AI::BehaviorTree::BehaviorTree * behaviorTree =
-                m_player->GetBehaviorTreeManager().FindById(treeId);
-            if (behaviorTree) behaviorTree->AssignTrigger(analysis);
+        } else if (supportInfo.OperationNameHash != 0xffffffff) {
+            GameCore::AI::Operation::Operation * op = m_player->GetMilitaryAI().StartMilitaryOperation(
+                supportInfo.OperationNameHash, GameCore::PlotCoord{}, true);
+            if (op) {
+                m_managedBoosts.push_back();
+                m_managedBoosts.back().BehaviorTreeControlId = op->GetTreeControlId();
+                m_managedBoosts.back().BoostUniquenessHash = supportInfo.UniquenessHash;
+                const uint treeId = op->GetTreeManagerId();
+                GameCore::AI::BehaviorTree::BehaviorTree * behaviorTree =
+                    m_player->GetBehaviorTreeManager().FindById(treeId);
+                if (behaviorTree) behaviorTree->AssignTrigger(analysis);
+            }
         }
         if (m_managedBoosts.size() >= m_allowedActiveBoosts) break;
     }
