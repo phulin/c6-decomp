@@ -411,8 +411,8 @@ const GameCore::Map::Plot::Instance* GameCore::Unit::Placement::FindAlternateLoc
     const GameCore::Unit::Instance* unit, const GameCore::PlotCoord& center, int range,
     bool notOriginalHex, TerritoryCheckFunc check) {
     auto* map = GameCore::Context::Globals::GetMap();
-    const auto owner = unit->GetOwner();
-    const auto& visibility = GameCore::Context::Globals::GetPlayerVisibility(owner);
+    const auto& visibility =
+        GameCore::Context::Globals::GetPlayerVisibility(unit->GetOwner());
     uint layer = unit->GetLocationLayer();
     if (layer == UINT_MAX) {
         layer = GameCore::Rules::Placement::GetInstance().GetDefaultMapLayer(unit->GetType());
@@ -424,7 +424,7 @@ const GameCore::Map::Plot::Instance* GameCore::Unit::Placement::FindAlternateLoc
         const auto closestWater = map->GetTerrainBuilder().GetClosestWater(center,
             GameCore::Map::Terrain::Builder::WaterSearchOptions::AnyWaterAnyDepthFavorOcean, -1);
         const auto* waterPlot = map->GetPlot(closestWater);
-        if (waterPlot) favorAreaID = waterPlot->GetArea()->GetID();
+        if (waterPlot) favorAreaID = waterPlot->GetAreaID();
     }
     const GameCore::Map::Plot::Instance* bestPlot = nullptr;
     int bestValue = INT_MAX;
@@ -432,13 +432,13 @@ const GameCore::Map::Plot::Instance* GameCore::Unit::Placement::FindAlternateLoc
         for (int dy = -range; dy <= range; ++dy) {
             const auto* plot = map->GetPlotFromDeltaWithRangeCheck(center, dx, dy, range);
             if (!plot || (notOriginalHex && dx == 0 && dy == 0)) continue;
-            const auto location = plot->GetLocation();
-            if (IsValidLocation(unit, location, VALIDATE_FIND_ALTERNATE, nullptr, INT_MAX, check) == INVALID_LOCATION) continue;
-            if (!visibility.IsRevealed(location)) continue;
+            if (IsValidLocation(unit, plot->GetLocation(), VALIDATE_FIND_ALTERNATE, nullptr,
+                    INT_MAX, check) == INVALID_LOCATION) continue;
+            if (!visibility.IsRevealed(plot->GetLocation())) continue;
             bool occupied = false;
-            const auto& plotUnits = map->GetUnits().GetUnits(location, layer);
+            const auto& plotUnits = map->GetUnits().GetUnits(plot->GetLocation(), layer);
             for (const auto& plotUnitId : plotUnits) {
-                if (plotUnitId.GetOwner() != owner) {
+                if (plotUnitId.GetOwner() != unit->GetOwner()) {
                     occupied = true;
                     break;
                 }
@@ -451,7 +451,7 @@ const GameCore::Map::Plot::Instance* GameCore::Unit::Placement::FindAlternateLoc
                 }
             }
             if (occupied) continue;
-            int value = map->GetPlotDistance(center, location);
+            int value = map->GetPlotDistance(center, plot->GetLocation());
             if (plot->GetArea()->GetID() != favorAreaID) value *= 3;
             if (value < bestValue) {
                 bestValue = value;
@@ -495,15 +495,18 @@ uint GameCore::Unit::Placement::GetFriendlyUnitsOfTypeCount(
     const auto& player = GameCore::Player::Manager::GetInstance().GetPlayer(owner);
     const auto& diplomacy = player.GetDiplomacy();
     int numberOfSameType = 0;
-    auto itr = units.begin();
+    GameCore::Map::ComponentIDFixedVector::const_iterator itr = units.begin();
     while (itr != units.end()) {
         const auto* loopUnit = GameCore::Unit::CManager::GetUnit(*itr);
         if (loopUnit && !diplomacy.IsAtWarWith(loopUnit->GetOwner())) {
             if (loopUnit->GetOwner() != owner || AreUnitsOfSameType(unit, loopUnit, false)) {
                 if (!loopUnit->IsCargo()) {
                     const auto* definition = loopUnit->GetDefinition();
-                        numberOfSameType += !definition || definition->IsMakeTradeRoute() || definition->IsSpy() ||
-                            !GameCore::Rules::Combat::Get().AreRivalUnits(unit, loopUnit);
+                    if (definition && (definition->IsMakeTradeRoute() || definition->IsSpy())) {
+                        ++numberOfSameType;
+                    } else if (!GameCore::Rules::Combat::Get().AreRivalUnits(unit, loopUnit)) {
+                        ++numberOfSameType;
+                    }
                 }
             }
         }
@@ -616,8 +619,8 @@ bool GameCore::Unit::Placement::HasVisibleEnemyUnit(
 bool GameCore::Unit::Placement::HasVisibleEnemyUnit(
     GameCore::PlayerTypes player, const GameCore::Map::ComponentIDFixedVector& units,
     bool* isCombatUnit) {
-    GameCore::Unit::ConstInstanceArray opposing;
     if (isCombatUnit) *isCombatUnit = false;
+    GameCore::Unit::ConstInstanceArray opposing;
     if (GetVisibleOpposingUnits(player, units, &opposing) &&
         GameCore::Rules::Combat::Get().HasEnemyUnit(player, opposing, isCombatUnit)) return true;
     return false;
