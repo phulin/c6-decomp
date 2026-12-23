@@ -1,20 +1,24 @@
 #include "FixedPointT.inl"
+#include "Types/Vector.inl"
 #include "GameCore/Message/Functions.inl"
 #include "GameCore/Message/Signal.inl"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Signals.hpp"
 #include "FAutoVariableAccess.inl"
+#include "String/BasicT.inl"
 #include "GameCore/AI/CityBuild.hpp"
 #include "FAutoArchive.hpp"
+#include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/AI/CityPlanner.hpp"
 #include "GameCore/AI/CityPlotEvaluation.hpp"
 #include "GameCore/AI/CityPlotReservationInfo.hpp"
 #include "GameCore/AI/Control/Contract.hpp"
 #include "GameCore/AI/Control/Handle.hpp"
-#include "GameCore/AI/Economic.hpp"
+#include "GameCore/AI/Control/Manager.hpp"
 #include "GameCore/AI/Control/UnitRequestContract.hpp"
+#include "GameCore/AI/Economic.hpp"
 #include "GameCore/AI/CultureAi.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
@@ -33,6 +37,7 @@
 #include "GameCore/City/Operations/Operation.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/CivilizationLevel.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Improvement.hpp"
 #include "GameCore/Definition/Leader.hpp"
@@ -42,6 +47,7 @@
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Definitions/GetBuildingDefinitions.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definitions/GetDistrictDefinitions.hpp"
 #include "GameCore/Definitions/GetProjectDefinitions.hpp"
 #include "GameCore/Definitions/GetResourceDefinitions.hpp"
@@ -56,14 +62,20 @@
 #include "GameCore/Interfaces/ILoggingManager1.hpp"
 #include "GameCore/InvalidID.hpp"
 #include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Message/ISignal.hpp"
 #include "GameCore/Messages/Manager.hpp"
 #include "GameCore/Messages/PlayerOperation.hpp"
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/Culture.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Religion.hpp"
+#include "GameCore/Player/Techs.hpp"
+#include "GameCore/City/Growth.hpp"
+#include "GameCore/Rules/Economic/Functions.hpp"
+#include "GameCore/Rules/Economic/Instance.hpp"
 #include "GameCore/Tag/Repository.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
@@ -72,6 +84,12 @@
 #include "Serialization/OStream.hpp"
 
 #include <algorithm>
+
+namespace GameCore {
+extern YieldTypes YIELD_FOOD;
+extern YieldTypes YIELD_PRODUCTION;
+extern UnitTypes UNIT_BUILDER;
+}
 
 namespace GameCore::AI {
 
@@ -473,6 +491,406 @@ void CityBuild::AssignDefender(GameCore::Unit::Instance * defender) {
     defender->SetAiController(UINT32_MAX);
     defender->SetAIType(UnitAITypes::UNITAI_DEFENDER);
     defender->SetBarbarianTribeIndex(int(m_pCity->GetID()));
+}
+
+} // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x1fded80
+int CityBuild::NumUnimprovedResources(GameCore::ResourceTypes resource) const {
+    return m_unimprovedResources.get()[static_cast<size_t>(static_cast<int>(resource))];
+}
+
+// Linux XP2 RVA 0x21d68c0
+GameCore::FixedPoint CityBuild::GetCityBaseYield(GameCore::YieldTypes yield) const {
+    return m_currentBaseYields.get()[static_cast<int>(yield)];
+}
+
+// Linux XP2 RVA 0x1fd7b60
+void CityBuild::InitializeArchive() {
+    m_syncArchive.SetID(GetComponentID().GetBits());
+    m_syncArchive.getHeader().SetPriority(6);
+    m_syncArchive.SetDebugFullPayloadDeltaUnion(true);
+}
+
+// Linux XP2 RVA 0x1fd7ec0
+void CityBuild::ReconsiderDistrictConstruction(GameCore::DistrictTypes district) {
+    for (GameCore::AI::Control::Handle& handle : m_managedContracts.edit()) {
+        GameCore::AI::Control::UnitRequestContract* unitContract =
+            handle.As<GameCore::AI::Control::UnitRequestContract>();
+        if (unitContract && unitContract->GetDistrict() == district &&
+            unitContract->GetProgress() !=
+                GameCore::AI::Control::Contract::ContractProgress::CP_IN_PROGRESS) {
+            unitContract->CancelContract();
+            handle.Release();
+        }
+    }
+}
+
+// Linux XP2 RVA 0x1fdf190
+bool CityBuild::GetNextFoodBoundary(int startTurn, int& nextBoundary, int& population,
+                                    GameCore::FixedPoint& foodLoss) const {
+    const GameCore::FixedPoint* foodLossIterator = m_foodLossAmounts.get().begin();
+    const int* foodPopIterator = m_foodLossPopulations.get().begin();
+    for (const int& turn : m_foodLossTurns.get()) {
+        if (turn > startTurn) {
+            foodLoss = *foodLossIterator;
+            nextBoundary = turn;
+            population = *foodPopIterator;
+            return true;
+        }
+        ++foodLossIterator;
+        ++foodPopIterator;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x1fd7f60
+void CityBuild::ReconsiderWonderConstruction(GameCore::City::Instance* source,
+                                              GameCore::BuildingTypes building) {
+    const GameCore::Definition::Building* definition =
+        Definitions::GetBuildingDefinitions().At(static_cast<unsigned>(building));
+    if (!definition->IsIsWonder() || source == m_pCity ||
+        source->GetOwner() != m_pCity->GetOwner()) return;
+
+    GameCore::Player::Instance& player = Context::Globals::GetPlayer(m_pCity->GetOwner());
+    GameCore::AI::BehaviorTree::Manager& treeManager = player.GetBehaviorTreeManager();
+    for (GameCore::AI::Control::Handle& contract : m_managedContracts.edit()) {
+        (void)contract;
+        GameCore::AI::BehaviorTree::BehaviorTree* tree =
+            treeManager.FindById(m_eventTrees.get().at(4));
+        if (tree && tree->GetTrigger().Building == building) tree->MarkForDestroy();
+    }
+}
+
+// Linux XP2 RVA 0x1fd80b0
+void CityBuild::InitializeLists() {
+    GameCore::Player::Instance& player = Player::Manager::GetInstance().GetPlayer(m_pCity->GetOwner());
+    if (GlobalAi::HasAiPersonality(&player)) {
+        GameCore::AI::Lists::Handler<::String::BasicT<::Platform::StaticHeapAllocator<5, 0>,
+                                                       ::String::ASCII>>& eventQuery =
+            Context::Globals::GetGame()->GetGlobalAi().GetCityEventHandler();
+        const GameCore::LeaderTypes type = GlobalAi::GetLeaderType(&player);
+        if (type != GameCore::LeaderTypes(-1)) {
+            const GameCore::Definition::Leader* leader =
+                Definitions::GetLeaderDefinitions().At(static_cast<unsigned>(type));
+            const char* leaderName = leader->GetLeaderType();
+            eventQuery.ExecuteLeaderQuery(m_eventHandles.edit(), leaderName,
+                                          player.GetCivilizationType(), player.GetHandicap());
+        }
+    }
+
+    const uint numYields = Definitions::GetYieldDefinitions().GetCount();
+    m_yields[0].assign(numYields, 0);
+    m_yields[1].assign(numYields, 0);
+}
+
+// Linux XP2 RVA 0x1fd7bc0
+void CityBuild::InitializePlotAnalyzers() {
+    int fullRing = GameCore::City::CityHexspace::GetNumPlots();
+    const GameCore::Player::Instance& player =
+        Context::Globals::GetPlayer(m_pCity->GetOwner());
+    const GameCore::CivilizationLevelTypes civLevel = player.GetLevel();
+    const auto& civLevels = Definitions::GetCivilizationLevelDefinitions();
+    const GameCore::Definition::CivilizationLevel* const& civLevelInfo =
+        civLevels.Find(static_cast<uint32_t>(civLevel));
+    if (civLevelInfo) {
+        int dataIndex = 0;
+        for (int i = 0; i < fullRing; ++i) {
+            const GameCore::Map::Plot::Instance* plot =
+                GameCore::City::CityHexspace::GetPlotFromCityIndex(m_pCity, i);
+            if (plot) {
+                GameCore::AI::CityPlotEvaluation& eval =
+                    m_plotEvaluations[static_cast<size_t>(dataIndex)];
+                eval.Initialize(m_pCity, i, dataIndex,
+                                m_districtEvaluations.edit().data(),
+                                m_buildingEvaluations.edit().data(),
+                                m_improvementEvaluations.edit().data(),
+                                m_unitEvaluations.edit().data(),
+                                m_projectEvaluations.edit().data(),
+                                m_reservations.edit().data());
+                ++dataIndex;
+            }
+        }
+    }
+    for (GameCore::AI::CityPlotEvaluation& eval : m_plotEvaluations)
+        eval.FindNeighbors(m_plotEvaluations);
+}
+
+// Linux XP2 RVA 0x1fd8a70
+GameCore::FixedPoint CityBuild::YieldAdvantage(GameCore::YieldTypes yield,
+                                               bool fullPotential) const {
+    const GameCore::AI::GlobalAi& globalAi = Context::Globals::GetGame()->GetGlobalAi();
+    const int yieldIndex = static_cast<int>(yield);
+    const int numHexes = fullPotential ? GameCore::City::CityHexspace::GetNumPlots() : 6;
+    const GameCore::FixedPoint hexError(fullPotential ? 6.083f : 2.449f);
+    GameCore::FixedPoint averageYield = globalAi.GetAverageYield(yield);
+    averageYield = averageYield * GameCore::FixedPoint(numHexes);
+    GameCore::FixedPoint averageError = globalAi.GetAverageYieldError(yield);
+    averageError = averageError * hexError;
+
+    const GameCore::Player::Instance& player =
+        Context::Globals::GetPlayer(m_pCity->GetOwner());
+    const GameCore::AI::CivKnowledge& knowledge = player.GetTargets().GetKnowledgeBase();
+    if (knowledge.NumKnownCities() >= globalAi.GetNumStartingCities()) {
+        averageYield = knowledge.GetAverageYield(yield);
+        averageError = knowledge.GetYieldError(yield);
+    }
+
+    const GameCore::FixedPoint myYield = m_pCity->GetYield(yield);
+    const GameCore::FixedPoint potential = m_yields[fullPotential][yieldIndex];
+    const GameCore::FixedPoint best =
+        myYield > potential ? m_pCity->GetYield(yield) : potential;
+    const GameCore::FixedPoint delta = best - averageYield;
+    const GameCore::FixedPoint zero(0.0f);
+    if (averageError > zero) return delta / averageError;
+    return delta;
+}
+
+// Linux XP2 RVA 0x1fddef0
+void CityBuild::AnalyzeCityPlots() {
+    m_bestPlotToBuy.edit().SetInvalid();
+    std::fill(m_unimprovedResources.edit().begin(), m_unimprovedResources.edit().end(), 0);
+    GameCore::FixedPoint bestAdjacency(0);
+    uint numPlots = GameCore::City::CityHexspace::GetNumPlots();
+    (void)numPlots;
+    const GameCore::AI::CityPlotInfo* bestEval = nullptr;
+    for (const GameCore::AI::CityPlotEvaluation& eval : m_plotEvaluations) {
+        const GameCore::AI::CityPlotInfo& plotEval = eval.GetEvaluation();
+        if (plotEval.Owned && plotEval.Resource != GameCore::ResourceTypes(-1) &&
+            !plotEval.HasImprovement) {
+            ++m_unimprovedResources.edit()[
+                static_cast<size_t>(static_cast<int>(plotEval.Resource))];
+        }
+        if (!plotEval.CanPurchase || plotEval.Resource == GameCore::ResourceTypes(-1)) continue;
+        if (!bestEval) {
+            bestEval = &plotEval;
+            continue;
+        }
+        if (bestEval->Resource == GameCore::ResourceTypes(-1) ||
+            (bestEval->Feature != GameCore::FeatureTypes(-1) &&
+             plotEval.Feature == GameCore::FeatureTypes(-1))) {
+            bestAdjacency = plotEval.ImprovementPresentValue[0];
+            for (uint j = 1; j < m_numImprovements.get(); ++j) {
+                if (plotEval.ImprovementPresentValue[j] > bestAdjacency) {
+                    bestAdjacency = plotEval.ImprovementPresentValue[j];
+                }
+            }
+            bestEval = &plotEval;
+            continue;
+        }
+        for (uint j = 0; j < m_numImprovements.get(); ++j) {
+            if (plotEval.ImprovementPresentValue[j] > bestAdjacency) {
+                bestAdjacency = plotEval.ImprovementPresentValue[j];
+                bestEval = &plotEval;
+            }
+        }
+    }
+    if (bestEval) m_bestPlotToBuy = bestEval->Location;
+}
+
+// Linux XP2 RVA 0x1fdf2d0
+GameCore::ImprovementTypes CityBuild::GetBestImprovementFor(
+    const GameCore::PlotCoord& plot, const GameCore::Unit::Instance* builder,
+    bool canBuildNow) const {
+    GameCore::ImprovementTypes bestImprovement{-1};
+    GameCore::UnitTypes builderType{-1};
+    if (builder) builderType = builder->GetType();
+
+    for (const GameCore::AI::CityPlotEvaluation& eval : m_plotEvaluations) {
+        if (eval.GetEvaluation().Location == plot) {
+            const GameCore::AI::CityPlotInfo& plotEval = eval.GetEvaluation();
+            const uint numImprovements = Definitions::GetImprovementDefinitions().GetCount();
+            if (canBuildNow) {
+                GameCore::FixedPoint bestCurrentScore(0);
+                const GameCore::Map::Improvement::Builder& improvementBuilder =
+                    Context::Globals::GetMap()->GetImprovementBuilder();
+                const GameCore::Map::Plot::Instance* const mapPlot =
+                    Context::Globals::GetMap()->GetPlot(plot);
+                const GameCore::PlayerTypes owner = m_pCity->GetOwner();
+                for (uint i = 0; i < numImprovements; ++i) {
+                    const GameCore::FixedPoint& value = plotEval.ImprovementPresentValue[i];
+                    if (value > bestCurrentScore &&
+                        improvementBuilder.CanBuildImprovement(GameCore::ImprovementTypes(i), owner,
+                                                                builderType, true) &&
+                        improvementBuilder.CanHaveImprovement(mapPlot, GameCore::ImprovementTypes(i),
+                                                              owner, false)) {
+                        bestCurrentScore = value;
+                        bestImprovement = GameCore::ImprovementTypes(i);
+                    }
+                }
+            } else {
+                const GameCore::FixedPoint* const bestImprovementIt =
+                    plotEval.ImprovementPresentValue;
+                const GameCore::FixedPoint* const end = bestImprovementIt + numImprovements;
+                const GameCore::FixedPoint* best = std::max_element(bestImprovementIt, end);
+                if (best != end) {
+                    bestImprovement = GameCore::ImprovementTypes(
+                        static_cast<int>(best - bestImprovementIt));
+                }
+            }
+        }
+    }
+    return bestImprovement;
+}
+
+// Linux XP2 RVA 0x1fd8e00
+void CityBuild::AnalyzeTerrain() {
+    int numPlots = GameCore::City::CityHexspace::GetNumPlots();
+    (void)numPlots;
+    const GameCore::Player::Instance& player =
+        Context::Globals::GetPlayer(m_pCity->GetOwner());
+    m_bestPlotToClear = GameCore::PlotCoord();
+    m_bestImprovementToMake = GameCore::ImprovementTypes(-1);
+    const GameCore::Map::Improvement::Builder& improvementBuilder =
+        Context::Globals::GetMap()->GetImprovementBuilder();
+    (void)improvementBuilder;
+    const auto& improvements = Definitions::GetImprovementDefinitions();
+    (void)improvements;
+    bool hasTechForImprovement = false;
+    GameCore::FixedPoint bestPresentValue = ValueManager::INVALID_PV;
+    for (const GameCore::AI::CityPlotEvaluation& evaluation : m_plotEvaluations) {
+        if (!evaluation.GetEvaluation().Owned) continue;
+        GameCore::ImprovementTypes curImprovement{-1};
+        bool plotIsCleared = false;
+        GameCore::FixedPoint curValue =
+            evaluation.BestNetPresentValue(0, curImprovement, plotIsCleared);
+        if (IsValidReservation(*evaluation.GetEvaluation().Reservation)) continue;
+        if (!(curValue > bestPresentValue) &&
+            (hasTechForImprovement || curImprovement == GameCore::ImprovementTypes(-1))) {
+            continue;
+        }
+
+        if (curImprovement != GameCore::ImprovementTypes(-1)) {
+            const bool hasTech = player.GetTechs().HasTechFor(curImprovement);
+            const bool hasCulture = player.GetCulture().HasCivicsFor(curImprovement);
+            const bool hasTechAndCulture = hasTech && hasCulture;
+            if (hasTechForImprovement && !hasTechAndCulture) continue;
+            if (!improvementBuilder.CanBuildImprovement(curImprovement, player.GetID(),
+                                                        GameCore::UNIT_BUILDER, false)) continue;
+            hasTechForImprovement = hasTechAndCulture;
+        }
+        bestPresentValue = curValue;
+        m_bestImprovementToMake = curImprovement;
+        if (plotIsCleared || curImprovement != GameCore::ImprovementTypes(-1))
+            m_bestPlotToClear = evaluation.GetEvaluation().Location;
+    }
+}
+
+// Linux XP2 RVA 0x1fde140
+void CityBuild::CalculateFoodCurve() {
+    m_foodLossTurns.edit().clear();
+    m_foodLossAmounts.edit().clear();
+    m_foodLossPopulations.edit().clear();
+
+    const GameCore::City::Growth& cityGrowth = m_pCity->GetGrowth();
+    GameCore::FixedPoint baseSurplus = cityGrowth.GetFoodSurplus();
+    GameCore::FixedPoint curSurplusReduction = cityGrowth.GetHousingGrowthModifier();
+    if (curSurplusReduction != GameCore::FixedPoint(1)) {
+        m_foodLossTurns.edit().emplace_back() = 0;
+        m_foodLossAmounts.edit().emplace_back() =
+            (-baseSurplus) * (curSurplusReduction - GameCore::FixedPoint(1));
+        m_foodLossPopulations.edit().emplace_back() = m_pCity->GetPopulation();
+    }
+
+    int curTurn = cityGrowth.GetTurnsUntilGrowth();
+    int curHousing = cityGrowth.GetHousing();
+    int curPop = m_pCity->GetPopulation();
+    if (curTurn < m_foodProjectionHorizon.get()) {
+        --curHousing;
+        curHousing -= curPop;
+        ++curPop;
+        do {
+            if (Rules::Economic::Get().GetHousingSurplusReduction(curHousing) !=
+                curSurplusReduction) {
+                curSurplusReduction =
+                    Rules::Economic::Get().GetHousingSurplusReduction(curHousing);
+                m_foodLossTurns.edit().emplace_back() = curTurn;
+                m_foodLossAmounts.edit().emplace_back() =
+                    (-baseSurplus) * (curSurplusReduction - GameCore::FixedPoint(1));
+                m_foodLossPopulations.edit().emplace_back() = curPop;
+            }
+
+            const GameCore::FixedPoint foodNeeded(
+                Rules::Economic::Get().GetGrowthThreshold(curPop));
+            const GameCore::FixedPoint growthRate = curSurplusReduction * baseSurplus;
+            const GameCore::FixedPoint zero(0);
+            if (growthRate > zero) {
+                curTurn += (foodNeeded / growthRate).AsInt();
+                baseSurplus = baseSurplus - GameCore::FixedPoint(2);
+                baseSurplus = baseSurplus < zero ? zero : baseSurplus;
+            }
+            --curHousing;
+            ++curPop;
+        } while (curTurn < m_foodProjectionHorizon.get());
+    }
+}
+
+// Linux XP2 RVA 0x1fd82e0
+void CityBuild::DoFoundCity() {
+    InitializePlotAnalyzers();
+    CalculateYields();
+
+    const uint numYields = Definitions::GetYieldDefinitions().GetCount();
+    Types::Vector<GameCore::FixedPoint, Types::LinearAlloc::Default<1, 0>> yieldAdvantages;
+    yieldAdvantages.assign(numYields, GameCore::FixedPoint(0.0f));
+    for (uint i = 0; i < numYields; ++i) {
+        yieldAdvantages[i] = YieldAdvantage(static_cast<GameCore::YieldTypes>(i), true);
+    }
+
+    GameCore::Player::Instance& owner = Context::Globals::GetPlayer(m_pCity->GetOwner());
+    owner.GetGrandStrategicAI().OnFoundCity(m_pCity);
+    owner.GetGrandStrategicAI().GetUnitProduction().CalculateBestUnitsInCity(
+        m_pCity, m_cityUnitEfficiencies);
+    m_cityPlanner->InitializeCityPriorities(yieldAdvantages, m_yieldPreferences.edit());
+
+    GameCore::Interfaces::ILogFile1* log =
+        Context::Globals::GetLogging()->GetLogFile(AI_CITY_BUILD_LOGGING);
+    const char* cityName = m_pCity->GetName();
+    if (log) {
+        ::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII> yieldSummary("");
+        ::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII> yieldEntry;
+        uint yieldIndex = 0;
+        for (const GameCore::FixedPoint& preference : m_yieldPreferences.get()) {
+            const char* yieldName = Definitions::GetYieldDefinitions().At(yieldIndex)->GetYieldType();
+            yieldEntry.Format("%s: %3.1f, ", yieldName, preference.AsFloat());
+            yieldSummary += yieldEntry;
+            ++yieldIndex;
+        }
+        const int turn = Context::Globals::GetGame()->GetCurrentGameTurn();
+        const int cityOwner = static_cast<int>(m_pCity->GetOwner());
+        const float foodAdvantage =
+            yieldAdvantages[static_cast<unsigned>(GameCore::YIELD_FOOD)].AsFloat();
+        const float productionAdvantage =
+            yieldAdvantages[static_cast<unsigned>(GameCore::YIELD_PRODUCTION)].AsFloat();
+        log->Message("%d, %d, %s, %3.2f, %3.2f, , %s, ", turn, cityOwner, cityName,
+                     foodAdvantage, productionAdvantage, yieldSummary.c_str());
+    }
+
+    DoOffTurn([] { return GameCore::AI::OffTurnProcessingStatus::PROCESSED_CONTINUE; });
+    Context::Globals::GetGame()->GetGlobalAi().WaitForJobs();
+    AnalyzeTerrain();
+    if (Context::Globals::GetLogging()->GetTypeLevel(0x8e162635u)) LogAnalyzedPlots();
+
+    if (!m_eventHandles.get().at(0).IsEmpty()) {
+        ::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII> cityName;
+        cityName.Format("City %s", m_pCity->GetName());
+        GameCore::AI::BehaviorTree::Manager& treeManager = owner.GetBehaviorTreeManager();
+        const char* eventHandleName = m_eventHandles.get().at(0).c_str();
+        ::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII> eventHandle(
+            eventHandleName);
+        const char* treeNameValue = cityName.c_str();
+        ::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII> treeName(
+            treeNameValue);
+        GameCore::AI::BehaviorTree::BehaviorTree* tree =
+            treeManager.CreateBehaviorTree(eventHandle, treeName, nullptr, nullptr);
+        if (tree) {
+            tree->AddToAiControl(owner, GameCore::AI::Control::ControlPriority(2));
+            m_eventTrees.edit()[0] = tree->GetTreeId();
+            owner.GetAiControlManager().AssignCity(m_pCity->GetID(), tree->GetControlId());
+        }
+    }
 }
 
 } // namespace GameCore::AI
