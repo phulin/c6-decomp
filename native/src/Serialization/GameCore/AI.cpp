@@ -1,7 +1,9 @@
+#include "GameCore/AI/BarbarianKnowledge.hpp"
 #include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"
 #include "GameCore/AI/BehaviorTree/Blackboard.hpp"
 #include "GameCore/AI/BehaviorTree/DecisionState.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
+#include "GameCore/AI/BehaviorTree/NodeDefinition.hpp"
 #include "GameCore/AI/BehaviorTree/StringTable.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/CityKnowledge.hpp"
@@ -21,6 +23,8 @@
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/Homeland.hpp"
 #include "GameCore/AI/MayhemTracker.hpp"
+#include "GameCore/AI/Move.hpp"
+#include "GameCore/AI/MoveList.hpp"
 #include "GameCore/AI/Operation/TeamRequirement.hpp"
 #include "GameCore/AI/PlayerKnowledge.hpp"
 #include "GameCore/AI/Research.hpp"
@@ -28,7 +32,17 @@
 #include "GameCore/AI/Trade/CityTradeConnection.hpp"
 #include "GameCore/AI/TradeItem.hpp"
 #include "GameCore/AI/WarKnowledge.hpp"
+#include "GameCore/Definition/AllowedMove.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/NodeDefinition.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/PlotCoord.hpp"
 #include "Serialization/Array.inl"
+#include "Serialization/Enum.inl"
+#include "Serialization/Sequence.inl"
+#include "Types/Vector.inl"
+#include <cstring>
 
 namespace Serialization {
 
@@ -474,6 +488,104 @@ IStream& operator>>(IStream& stream, GameCore::AI::Control::ControlPriority& val
     int raw;
     stream >> raw;
     value = static_cast<GameCore::AI::Control::ControlPriority>(raw);
+    return stream;
+}
+
+// Linux XP2 RVA 0x1ffcfe0
+OStream& operator<<(OStream& stream, const GameCore::AI::BarbarianKnowledge& value) {
+    stream << 1u;
+    stream << value.m_campLocation;
+    stream << value.m_turnsSinceObservation;
+    WriteIndexToHash(stream, static_cast<uint>(value.m_guard), GameCore::Definitions::GetUnitDefinitions());
+    return stream;
+}
+
+// Linux XP2 RVA 0x1ffd040
+IStream& operator>>(IStream& stream, GameCore::AI::BarbarianKnowledge& value) {
+    uint version;
+    stream >> version;
+    stream >> value.m_campLocation;
+    stream >> value.m_turnsSinceObservation;
+    value.m_guard = static_cast<GameCore::UnitTypes>(ReadHashToIndex(stream, GameCore::Definitions::GetUnitDefinitions()));
+    return stream;
+}
+
+// Linux XP2 RVA 0x215a380
+OStream& operator<<(OStream& stream, const GameCore::AI::Move& value) {
+    uint version = 2;
+    stream << version;
+    if (version == 1)
+        EnumToStream(stream, value.m_move);
+    else
+        WriteIndexToHash(stream, static_cast<uint>(value.m_move), GameCore::Definitions::GetAllowedMoveDefinitions());
+    stream << value.m_priority;
+    return stream;
+}
+
+// Linux XP2 RVA 0x215a3f0
+IStream& operator>>(IStream& stream, GameCore::AI::Move& value) {
+    uint version;
+    stream >> version;
+    if (version == 1)
+        EnumFromStream(stream, value.m_move);
+    else
+        value.m_move = static_cast<GameCore::AI::MoveType>(
+            ReadHashToIndex(stream, GameCore::Definitions::GetAllowedMoveDefinitions()));
+    stream >> value.m_priority;
+    return stream;
+}
+
+// Linux XP2 RVA 0x215a450
+OStream& operator<<(OStream& stream, const GameCore::AI::MoveList& value) {
+    stream << 1u;
+    stream << value.m_baseMoves;
+    stream << value.m_moves;
+    return stream;
+}
+
+// Linux XP2 RVA 0x215a4a0
+IStream& operator>>(IStream& stream, GameCore::AI::MoveList& value) {
+    uint version;
+    stream >> version;
+    stream >> value.m_baseMoves;
+    stream >> value.m_moves;
+    return stream;
+}
+
+// Linux XP2 RVA 0x26e9e90
+OStream& operator<<(OStream& stream, const GameCore::AI::BehaviorTree::ACTION_STATE& state) {
+    EnumToStream(stream, state);
+    return stream;
+}
+
+// Linux XP2 RVA 0x26e9ea0
+IStream& operator>>(IStream& stream, GameCore::AI::BehaviorTree::ACTION_STATE& state) {
+    EnumFromStream(stream, state);
+    return stream;
+}
+
+// Linux XP2 RVA 0x26e9f80
+OStream& operator<<(OStream& stream, const GameCore::AI::BehaviorTree::NodeDefinition& value) {
+    stream << 3;
+    EnumToStream(stream, value.NodeShape);
+    WriteIndexToHash(stream, static_cast<uint>(value.NodeType), GameCore::Definitions::GetNodeDefinitionDefinitions());
+    value.Data.WriteNodeData(stream, value.NodeType);
+    stream << value.NumSharedData;
+    return stream;
+}
+
+// Linux XP2 RVA 0x26eaf70
+IStream& operator>>(IStream& stream, GameCore::AI::BehaviorTree::NodeDefinition& value) {
+    int version;
+    stream >> version;
+    std::memset(&value.Data, 0, sizeof(value.Data));
+    EnumFromStream(stream, value.NodeShape);
+    if (version < 2) EnumFromStream(stream, value.NodeType);
+    value.NodeType = static_cast<GameCore::AI::BehaviorTree::NODE_TYPE>(
+        ReadHashToIndexVersioned(stream, GameCore::Definitions::GetNodeDefinitionDefinitions(),
+                                 version, 2, static_cast<int>(value.NodeType)));
+    value.Data.ReadNodeData(stream, value.NodeType);
+    ReadVersioned(stream, value.NumSharedData, version, 3, 0);
     return stream;
 }
 
