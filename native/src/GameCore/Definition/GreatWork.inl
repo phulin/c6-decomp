@@ -14,4 +14,23 @@ inline const BuildingReferenceCollection & GreatWork::GetBuildingCollection() co
     return m_BuildingCollection;
 }
 
+// Linux XP2 RVA 0x203b8f0
+inline const GreatWorkObjectType * GreatWork::GetGreatWorkObjectReference() const { return m_GreatWorkObjectReference; }
+
+// Linux XP2 RVA 0x20591c0
+inline const GreatPersonIndividual * GreatWork::GetGreatPersonReference() const { return m_GreatPersonReference; }
+
+// Linux XP2 RVA 0x2059230
+inline const Era * GreatWork::GetEraReference() const { return m_EraReference; }
+
+// Linux XP2 RVA 0x20592c0
+inline const GreatWork_YieldChangeReferenceCollection & GreatWork::GetYieldChanges() const {
+    return m_YieldChanges;
+}
+
+// Linux XP2 RVA 0x2059310
+inline int32 GreatWork::GetTourism() const {
+    return m_Tourism;
+}
+
 } // namespace GameCore::Definition

@@ -2,49 +2,9 @@
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Optional.inl"
 #include <utility>
-#include "GameCore/Definition/Building_GreatWork.hpp"
+#include "GameCore/Definition/Building_GreatWork.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
-
-// Linux XP2 RVA 0x2058fe0
-int32 GameCore::Definition::Building_GreatWork::GetNumSlots() const {
-    return m_NumSlots;
-}
-
-// Linux XP2 RVA 0x2058ff0
-uint32 GameCore::Definition::Building_GreatWork::GetGreatWorkSlotTypeHash() const {
-    return m_GreatWorkSlotTypeHash;
-}
-
-// Linux XP2 RVA 0x2059000
-bool GameCore::Definition::Building_GreatWork::IsThemingUniquePerson() const {
-    return m_ThemingUniquePerson;
-}
-
-// Linux XP2 RVA 0x2059010
-bool GameCore::Definition::Building_GreatWork::IsThemingSameEras() const {
-    return m_ThemingSameEras;
-}
-
-// Linux XP2 RVA 0x2059020
-int32 GameCore::Definition::Building_GreatWork::GetNonUniquePersonYield() const {
-    return m_NonUniquePersonYield;
-}
-
-// Linux XP2 RVA 0x2059030
-int32 GameCore::Definition::Building_GreatWork::GetNonUniquePersonTourism() const {
-    return m_NonUniquePersonTourism;
-}
-
-// Linux XP2 RVA 0x2059040
-int32 GameCore::Definition::Building_GreatWork::GetThemingYieldMultiplier() const {
-    return m_ThemingYieldMultiplier;
-}
-
-// Linux XP2 RVA 0x2059050
-int32 GameCore::Definition::Building_GreatWork::GetThemingTourismMultiplier() const {
-    return m_ThemingTourismMultiplier;
-}
 
 // Linux XP2 RVA 0x22273c0
 void GameCore::Definition::Building_GreatWork::SetDatabaseRowId(int32 rowId) {

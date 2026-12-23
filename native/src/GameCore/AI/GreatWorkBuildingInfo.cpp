@@ -2,7 +2,7 @@
 #include "Types/VectorLifetime.inl"
 #include "GameCore/AI/GreatWorkBuildingInfo.hpp"
 #include "GameCore/AI/ValueManager.hpp"
-#include "GameCore/Definition/Building_GreatWork.hpp"
+#include "GameCore/Definition/Building_GreatWork.inl"
 #include "GameCore/Definition/Utility.hpp"
 #include "GameCore/PseudoYieldTypes.hpp"
 #include "GameCore/PlayerTypes.hpp"
@@ -22,9 +22,9 @@ GreatWorkBuildingInfo::GreatWorkBuildingInfo(GameCore::BuildingTypes building, G
     if (!slotDef) return;
 
     Index = index;
-    Capacity = slotDef->GetNumSlots();
     BuildingType = building;
     CityId = cityId;
+    Capacity = slotDef->GetNumSlots();
     SlotType = GameCore::Definition::Utility::NameToGreatWorkSlotType(slotDef->GetGreatWorkSlotTypeHash());
     ThemedByCreator = slotDef->IsThemingUniquePerson();
     ThemedByEra = slotDef->IsThemingSameEras();
