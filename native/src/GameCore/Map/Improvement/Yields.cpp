@@ -612,7 +612,6 @@ GameCore::AdjacencyBonusTypes Yields::GetAdjacencyBonusType(GameCore::PlayerType
 
     const int directionValue = static_cast<int>(direction);
     const int opposite = directionValue > 2 ? directionValue - 3 : directionValue + 3;
-    const auto * across = map->GetAdjacentPlot(plot->GetX(), plot->GetY(), static_cast<GameCore::DirectionTypes>(opposite));
     const auto & adjacency = districtDefinition->GetAdjacencyYieldChanges();
     auto it = adjacency.begin();
     const auto adjacencyEnd = adjacency.end();
@@ -685,10 +684,12 @@ GameCore::AdjacencyBonusTypes Yields::GetAdjacencyBonusType(GameCore::PlayerType
                 return definition->IsInternalOnly() ? Bonus::ADJACENCY_WONDER : Bonus::ADJACENCY_DISTRICT;
             }
         }
-        if (row->IsAdjacentRiver() && across) {
-            if (across->IsRiverCrossing(map->GetDirectionToPlot(across->GetLocation(), plot->GetLocation()))) {
-                return Bonus::ADJACENCY_RIVER;
-            }
+        if (row->IsAdjacentRiver()) {
+            const auto * riverMap = Context::Globals::GetMap();
+            const auto * across = riverMap->GetAdjacentPlot(plot->GetX(), plot->GetY(),
+                static_cast<GameCore::DirectionTypes>(opposite));
+            if (across && across->IsRiverCrossing(Context::Globals::GetMap()->GetDirectionToPlot(
+                    across->GetLocation(), plot->GetLocation()))) return Bonus::ADJACENCY_RIVER;
         }
     }
 
@@ -696,7 +697,7 @@ GameCore::AdjacencyBonusTypes Yields::GetAdjacencyBonusType(GameCore::PlayerType
     if (!manager.IsValid(player)) {
         return Bonus::NO_ADJACENCY;
     }
-    const auto * city = playerInstance.GetCities().Find(cityID);
+    const auto * city = Context::Globals::GetPlayer(player).GetCities().Find(cityID);
     if (!city) {
         return Bonus::NO_ADJACENCY;
     }
@@ -722,8 +723,12 @@ GameCore::AdjacencyBonusTypes Yields::GetAdjacencyBonusType(GameCore::PlayerType
                 return Bonus::ADJACENCY_IMPROVEMENT;
             }
         }
-        if (row.m_bRiver && across && across->IsRiverCrossing(map->GetDirectionToPlot(across->GetLocation(), plot->GetLocation()))) {
-            return Bonus::ADJACENCY_RIVER;
+        if (row.m_bRiver) {
+            const auto * riverMap = Context::Globals::GetMap();
+            const auto * across = riverMap->GetAdjacentPlot(plot->GetX(), plot->GetY(),
+                static_cast<GameCore::DirectionTypes>(opposite));
+            if (across && across->IsRiverCrossing(Context::Globals::GetMap()->GetDirectionToPlot(
+                    across->GetLocation(), plot->GetLocation()))) return Bonus::ADJACENCY_RIVER;
         }
         if (row.m_bAdjacentDistrict && plot->GetCityAttributes().GetPlayer() == player) {
             const auto type = plot->GetCityAttributes().GetDistrictType();
