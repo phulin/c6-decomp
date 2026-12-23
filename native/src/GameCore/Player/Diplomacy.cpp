@@ -1304,48 +1304,48 @@ bool Diplomacy::IsJointWarTypeAllowed(WarTypes warType, PlayerTypes partner,
     if (!otherPlayer->IsAlive()) return false;
     if (!enemyPlayer->IsAlive()) return false;
 
-    AI::DiplomaticActions action;
+    const AI::DiplomaticActions* action;
     switch (warType) {
         case WarTypes::PROTECTORATE_WAR:
-            action = AI::DiplomaticActions::DIPLOACTION_DECLARE_PROTECTORATE_WAR;
+            action = &AI::INDEX_DIPLOACTION_DECLARE_PROTECTORATE_WAR;
             break;
         case WarTypes::FORMAL_WAR:
-            action = AI::DiplomaticActions::DIPLOACTION_DECLARE_FORMAL_WAR;
+            action = &AI::INDEX_DIPLOACTION_DECLARE_FORMAL_WAR;
             break;
         case WarTypes::GOLDEN_AGE_WAR:
-            action = AI::DiplomaticActions::DIPLOACTION_DECLARE_GOLDEN_AGE_WAR;
+            action = &AI::INDEX_DIPLOACTION_DECLARE_GOLDEN_AGE_WAR;
             break;
         case WarTypes::WAR_OF_RETRIBUTION:
-            action = AI::DiplomaticActions::DIPLOACTION_DECLARE_WAR_OF_RETRIBUTION;
+            action = &AI::INDEX_DIPLOACTION_DECLARE_WAR_OF_RETRIBUTION;
             break;
         case WarTypes::LIBERATION_WAR:
-            action = AI::DiplomaticActions::DIPLOACTION_DECLARE_LIBERATION_WAR;
+            action = &AI::INDEX_DIPLOACTION_DECLARE_LIBERATION_WAR;
             break;
         case WarTypes::HOLY_WAR:
-            action = AI::DiplomaticActions::DIPLOACTION_DECLARE_HOLY_WAR;
+            action = &AI::INDEX_DIPLOACTION_DECLARE_HOLY_WAR;
             break;
         case WarTypes::TERRITORIAL_WAR:
-            action = AI::DiplomaticActions::DIPLOACTION_DECLARE_TERRITORIAL_WAR;
+            action = &AI::INDEX_DIPLOACTION_DECLARE_TERRITORIAL_WAR;
             break;
         case WarTypes::RECONQUEST_WAR:
-            action = AI::DiplomaticActions::DIPLOACTION_DECLARE_RECONQUEST_WAR;
+            action = &AI::INDEX_DIPLOACTION_DECLARE_RECONQUEST_WAR;
             break;
         case WarTypes::IDEOLOGICAL_WAR:
-            action = AI::DiplomaticActions::DIPLOACTION_DECLARE_IDEOLOGICAL_WAR;
+            action = &AI::INDEX_DIPLOACTION_DECLARE_IDEOLOGICAL_WAR;
             break;
         case WarTypes::COLONIAL_WAR:
-            action = AI::DiplomaticActions::DIPLOACTION_DECLARE_COLONIAL_WAR;
+            action = &AI::INDEX_DIPLOACTION_DECLARE_COLONIAL_WAR;
             break;
         default:
             return false;
     }
 
-    if (IsDiplomaticActionValidIgnoringNotifications(action, opponent, false, false, false,
+    if (IsDiplomaticActionValidIgnoringNotifications(*action, opponent, false, false, false,
                                                      nullptr)) {
         return true;
     }
     return otherPlayer->GetDiplomacy().IsDiplomaticActionValidIgnoringNotifications(
-        action, opponent, false, false, false, nullptr);
+        *action, opponent, false, false, false, nullptr);
 }
 
 // Linux XP2 RVA 0x2aa9bb0
@@ -1363,14 +1363,14 @@ bool Diplomacy::IsThirdPartyWarTypeAllowed(WarTypes warType, PlayerTypes partner
 
     if (Game::DiplomaticRelations::Get().GetWarType(partner, opponent) == warType) return true;
 
+    if (warType == WarTypes::FORMAL_WAR) {
+        return IsDiplomaticActionValid(AI::INDEX_DIPLOACTION_DECLARE_FORMAL_WAR, opponent, false,
+                                       true, true, nullptr, false);
+    }
     if (warType == WarTypes::RECONQUEST_WAR) {
         return IsDiplomaticActionValid(
             AI::INDEX_DIPLOACTION_DECLARE_RECONQUEST_WAR, opponent, false, false, false, nullptr,
             false);
-    }
-    if (warType == WarTypes::FORMAL_WAR) {
-        return IsDiplomaticActionValid(AI::INDEX_DIPLOACTION_DECLARE_FORMAL_WAR, opponent, false,
-                                       true, true, nullptr, false);
     }
 
     switch (warType) {
