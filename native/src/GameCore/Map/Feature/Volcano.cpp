@@ -29,11 +29,6 @@ bool Feature::Volcano::IsActive() const {
     return m_iTurnActive > 0;
 }
 
-// Linux XP2 RVA 0x2dd9610
-const eastl::vector<FixedPointT<8>, eastl::allocator> & Feature::Volcano::GetEruptionPeriods() const {
-    return m_eruptionPeriodsBySeverity;
-}
-
 } // namespace GameCore::Map
 
 namespace GameCore::Map::Feature {

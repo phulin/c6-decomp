@@ -39,7 +39,7 @@
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Player/CityID.hpp"
 #include "GameCore/Player/Instance.hpp"
-#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Manager.inl"
 #include "GameCore/Map/Feature/IVolcano.hpp"
 #include "GameCore/Map/Feature/FeatureYields.hpp"
 #include "GameCore/Map/IInstance.hpp"
@@ -435,17 +435,14 @@ void Manager::SetVolcanoActive(bool bMustBeNamed) {
         it->m_iTurnActive = iGameTurn;
         const GameCore::PlotCoord kLocation =
             GameCore::Map::GetInstance().GetPlotXY(it->m_iPlotIndex);
-        {
-            GameCore::Reporting::Event::Type eventType(0xfc5eac6eu, 0x43086f87u);
-            GameCore::Reporting::Value locationValue(0x8c468e3cu, kLocation);
-            GameCore::Reporting::Value activeValue(0x15808e44u, true);
-            auto & visibility = GameCore::Context::Globals::GetMap()->GetPlayerVisibility();
-            const auto observer = GameCore::Context::Globals::GetLocalObserver();
-            const GameCore::RevealedState revealed = visibility.GetVisibility(observer).GetRevealedState(
-                static_cast<uint>(it->m_iPlotIndex));
-            GameCore::Reporting::Value revealedValue(0xf36f4928u, static_cast<int>(revealed));
-            GameCore::Reporting::Event::Send(eventType, locationValue, activeValue, revealedValue);
-        }
+        GameCore::Reporting::Event::Send(
+            GameCore::Reporting::Event::Type(0xfc5eac6eu, 0x43086f87u),
+            GameCore::Reporting::Value(0x8c468e3cu, kLocation),
+            GameCore::Reporting::Value(0x15808e44u, true),
+            GameCore::Reporting::Value(0xf36f4928u, static_cast<int>(
+                GameCore::Context::Globals::GetMap()->GetPlayerVisibility()
+                    .GetVisibility(GameCore::Context::Globals::GetLocalObserver())
+                    .GetRevealedState(static_cast<uint>(it->m_iPlotIndex)))));
 
         Localization::String szMessage;
         Localization::String szSummary;
@@ -454,8 +451,8 @@ void Manager::SetVolcanoActive(bool bMustBeNamed) {
         szSummary = static_cast<const Localization::String &>(
             Localization::Lookup("LOC_NOTIFICATION_VOLCANO_ACTIVE_SUMMARY"));
         szSummary << GetVolcanoName(it->m_iPlotIndex);
-        const auto & aliveMajors = GameCore::Player::Manager::GetInstance().GetAliveMajors();
-        for (GameCore::Player::Instance * const & kPlayer : aliveMajors) {
+        for (GameCore::Player::Instance * const & kPlayer :
+             GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
             if (!kPlayer->GetVisibility().IsRevealed(kLocation)) continue;
             GameCore::Reporting::Notification::Send(
                 kPlayer->GetID(), GameCore::Reporting::Notification::Type(0x83a55269u),
@@ -482,17 +479,14 @@ void Manager::SetVolcanoInactive(bool bMustBeNamed) {
         it->m_iTurnActive = -1;
         const GameCore::PlotCoord kLocation =
             GameCore::Map::GetInstance().GetPlotXY(it->m_iPlotIndex);
-        {
-            GameCore::Reporting::Event::Type eventType(0xfc5eac6eu, 0x43086f87u);
-            GameCore::Reporting::Value locationValue(0x8c468e3cu, kLocation);
-        GameCore::Reporting::Value activeValue(0x15808e44u, true);
-            auto & visibility = GameCore::Context::Globals::GetMap()->GetPlayerVisibility();
-            const auto observer = GameCore::Context::Globals::GetLocalObserver();
-            const GameCore::RevealedState revealed = visibility.GetVisibility(observer).GetRevealedState(
-                static_cast<uint>(it->m_iPlotIndex));
-            GameCore::Reporting::Value revealedValue(0xf36f4928u, static_cast<int>(revealed));
-            GameCore::Reporting::Event::Send(eventType, locationValue, activeValue, revealedValue);
-        }
+        GameCore::Reporting::Event::Send(
+            GameCore::Reporting::Event::Type(0xfc5eac6eu, 0x43086f87u),
+            GameCore::Reporting::Value(0x8c468e3cu, kLocation),
+            GameCore::Reporting::Value(0x15808e44u, true),
+            GameCore::Reporting::Value(0xf36f4928u, static_cast<int>(
+                GameCore::Context::Globals::GetMap()->GetPlayerVisibility()
+                    .GetVisibility(GameCore::Context::Globals::GetLocalObserver())
+                    .GetRevealedState(static_cast<uint>(it->m_iPlotIndex)))));
 
         Localization::String szMessage;
         Localization::String szSummary;
@@ -501,8 +495,8 @@ void Manager::SetVolcanoInactive(bool bMustBeNamed) {
         szSummary = static_cast<const Localization::String &>(
             Localization::Lookup("LOC_NOTIFICATION_VOLCANO_INACTIVE_SUMMARY"));
         szSummary << GetVolcanoName(it->m_iPlotIndex);
-        const auto & aliveMajors = GameCore::Player::Manager::GetInstance().GetAliveMajors();
-        for (GameCore::Player::Instance * const & kPlayer : aliveMajors) {
+        for (GameCore::Player::Instance * const & kPlayer :
+             GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
             if (!kPlayer->GetVisibility().IsRevealed(kLocation)) continue;
             GameCore::Reporting::Notification::Send(
                 kPlayer->GetID(), GameCore::Reporting::Notification::Type(0xd387ec4du),
@@ -1195,15 +1189,13 @@ GameCore::FixedPoint Manager::GetVolcanicPeriod(int plotIndex, int minSeverity) 
     for (const auto & volcanoName : GetVolcanosEffecting(plotIndex)) {
         const Volcano * const volcano = GetVolcano(volcanoName);
         const auto & volcanoPeriods = volcano->GetEruptionPeriods();
-        if (minSeverity < 0 || minSeverity > static_cast<int>(volcanoPeriods.size())) continue;
-        auto period = volcanoPeriods.begin() + minSeverity;
-        for (; period < volcanoPeriods.end(); ++period) {
-            inversePeriod += GameCore::FixedPoint(100) / *period;
+        if (static_cast<int>(volcanoPeriods.size()) >= minSeverity && minSeverity >= 0) {
+            for (auto period = volcanoPeriods.begin() + minSeverity; period < volcanoPeriods.end(); ++period)
+                inversePeriod += GameCore::FixedPoint(100) / *period;
         }
     }
-    if (inversePeriod > GameCore::FixedPoint(0))
-        return GameCore::FixedPoint(100) / inversePeriod;
-    return GameCore::FixedPoint(-1);
+    return inversePeriod > GameCore::FixedPoint(0)
+        ? GameCore::FixedPoint(100) / inversePeriod : GameCore::FixedPoint(-1);
 }
 
 // Linux XP2 RVA 0x2dd6cb0

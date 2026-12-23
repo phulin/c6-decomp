@@ -1,6 +1,6 @@
 #pragma once
 
-#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndexIterators.inl"
 #include "GameCore/Utilities/Functions.hpp"
 #include "ASL/StdLib/Lower_bound.inl"
 
@@ -61,38 +61,6 @@ void DefinitionCollectionWithTypeIndex<T>::push_back(T* value) {
             return left < static_cast<uint32_t>(rhs->GetTypeHash());
         });
     m_DefinitionsByHash.emplace(where, value);
-}
-
-// Linux XP2 template DefinitionCollectionWithTypeIndex.begin
-template<class T>
-auto DefinitionCollectionWithTypeIndex<T>::begin() -> iterator {
-    return m_Definitions.begin();
-}
-
-template<class T>
-auto DefinitionCollectionWithTypeIndex<T>::begin() const -> const_iterator {
-    return m_Definitions.begin();
-}
-
-template<class T>
-auto DefinitionCollectionWithTypeIndex<T>::cbegin() const -> const_iterator {
-    return m_Definitions.cbegin();
-}
-
-// Linux XP2 template DefinitionCollectionWithTypeIndex.end
-template<class T>
-auto DefinitionCollectionWithTypeIndex<T>::end() -> iterator {
-    return m_Definitions.end();
-}
-
-template<class T>
-auto DefinitionCollectionWithTypeIndex<T>::end() const -> const_iterator {
-    return m_Definitions.end();
-}
-
-template<class T>
-auto DefinitionCollectionWithTypeIndex<T>::cend() const -> const_iterator {
-    return m_Definitions.cend();
 }
 
 // Linux XP2 template DefinitionCollectionWithTypeIndex.At

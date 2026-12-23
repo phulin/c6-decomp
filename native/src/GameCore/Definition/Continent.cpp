@@ -19,11 +19,6 @@ uint32 GameCore::Definition::Continent::GetTypeHash() const {
     return m_ContinentTypeHash;
 }
 
-// Linux XP2 RVA 0x295bd10
-uint32 GameCore::Definition::Continent::GetCollectionIndex() const {
-    return m_CollectionIndex;
-}
-
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x21f0ef0
