@@ -1,13 +1,16 @@
 #include "Platform/Memory.hpp"
 #include "GameCore/AI/AddReligiousUnitEffect.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "FixedPointT.inl"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/DefinitionCollection.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/Unit.inl"
 #include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/PlotCoord.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
 
 namespace GameCore::AI {
@@ -24,6 +27,28 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AddReligiousUnitEffect::Initial
         457, 0x33, 0) UnitData;
     data->m_religiousUnit = UnitTypes(int(type));
     return data;
+}
+
+// Linux XP2 RVA 0x20bda80
+bool AddReligiousUnitEffect::Analyze(
+    GameModifierAnalysis& analysis, const GameEffectAnalysis::AnalysisData* baseData,
+    AiMapChanges&) const {
+    if (!baseData || !analysis.Player) return false;
+
+    const auto* data = static_cast<const UnitData*>(baseData);
+    if (data->m_religiousUnit == static_cast<UnitTypes>(-1)) return true;
+
+    FixedPoint unitValue(0);
+    GameCore::PlotCoord invalidPlot;
+    for (const GameCore::City::Instance& city : analysis.Player->GetCities()) {
+        const FixedPoint cityValue = ValueManager::Value(
+            data->m_religiousUnit, FixedPoint(analysis.DiscountRate), analysis.StartTurn,
+            analysis.TimeHorizon, *analysis.Player, city) / FixedPoint(10);
+        unitValue = std::max(unitValue, cityValue);
+    }
+
+    analysis.ExpectedBonusValue += unitValue.AsInt();
+    return true;
 }
 
 } // namespace GameCore::AI
