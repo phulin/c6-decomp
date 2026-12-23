@@ -259,6 +259,9 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
                                  # an unwind edge in the original object.
                                  ROOT / "native/src/GameCore/Unit/Manager.cpp",
                                  ROOT / "native/src/GameCore/Player/Cities.cpp",
+                                 # Both expulsion paths construct their
+                                 # location without a cleanup at +0xf5 / +0xed.
+                                 ROOT / "native/src/GameCore/Player/Diplomacy.cpp",
                                  ROOT / "native/src/GameCore/Unit/Espionage.cpp",
                                  ROOT / "native/src/GameCore/Unit/Operations/SwapUnits.cpp",
                                  ROOT / "native/src/GameCore/Unit/Operations/XP1/SpyCounterspy.cpp",
@@ -353,6 +356,15 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
                          "GameCore/Game/Signals.cpp"):
                 if path not in includes:
                     context.extend(["-include", path])
+        # The archive readers share their gameplay translation units.
+        # Each initializes a record before extraction without an unwind
+        # edge at the constructor (0x29ce0b0 and 0x2a9d6c5).
+        if (source.resolve() == ROOT / "native/src/Serialization/GameCore/Game/GreatPeople.cpp"
+                and "GameCore/Game/GreatPeople.cpp" not in includes):
+            context.extend(["-include", "GameCore/Game/GreatPeople.cpp"])
+        if (source.resolve() == ROOT / "native/src/Serialization/GameCore/Player/Diplomacy.cpp"
+                and "GameCore/Player/PromiseData.cpp" not in includes):
+            context.extend(["-include", "GameCore/Player/PromiseData.cpp"])
         # OnInitialize (0x23397e0) and the CollectionParameters
         # constructor share _GameEffects_XP2_All.cpp. Construction at
         # +0x1ae has no cleanup edge in that unit.
