@@ -59,7 +59,7 @@ ACTION_STATE MakeFormationNode::Update(NodeData & data, const Player::Instance &
 // Linux XP2 RVA 0x26d9e20
 void MakeFormationNode::Execute(NodeData & data, BehaviorTree & currentTree, Manager &, Player::Instance & player) {
     MakeFormationData & myData = data.MakeFormation;
-    Operation::Operation * const op = currentTree.EditOperation();
+    Operation::Operation * op = currentTree.EditOperation();
     if (player.IsHuman()) return;
 
     IdList myUnits;
@@ -73,8 +73,7 @@ void MakeFormationNode::Execute(NodeData & data, BehaviorTree & currentTree, Man
         for (unsigned int unitId : myUnits) {
             Unit::Instance * unit = player.GetUnits().Find(unitId);
             if (unit->GetFormation()->GetUnitCount() < 2) continue;
-            Unit::Commands::Manager & commands = Unit::Commands::Manager::Edit();
-            if (commands.CanStart(unit, exitFormation, false, nullptr)) {
+            if (Unit::Commands::Manager::Edit().CanStart(unit, exitFormation, false, nullptr)) {
                 Unit::Commands::Manager::Edit().Start(unit, exitFormation);
             }
         }
@@ -109,8 +108,7 @@ void MakeFormationNode::Execute(NodeData & data, BehaviorTree & currentTree, Man
                 Unit::Commands::Request enterFormation;
                 if (Unit::Commands::EnterFormation::MakeRequests(
                         player.GetID(), unitPair, &enterFormation)) {
-                    Unit::Commands::Manager & commands = Unit::Commands::Manager::Edit();
-                    if (commands.CanStart(unit, enterFormation, false, nullptr)) {
+                    if (Unit::Commands::Manager::Edit().CanStart(unit, enterFormation, false, nullptr)) {
                         Unit::Commands::Manager::Edit().Start(unit, enterFormation);
                     }
                 }
