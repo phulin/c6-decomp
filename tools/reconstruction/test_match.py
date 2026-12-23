@@ -720,6 +720,29 @@ class MatcherTest(unittest.TestCase):
                                             code=lambda _: b"\xc3")
         self.assertEqual(score(), {"mixed": 1})
 
+    def test_catalog_tracks_local_helpers_called_only_by_implicit_members(self):
+        body = Symbol("_ZL6helperv", 2, 3, 0, 1)
+        target = body._replace(value=0x3000)
+        self.image.functions[body.name] = [target]
+        self.obj.functions = {body.name: [body], "method": [self.candidate._replace(info=34)]}
+        self.obj.relocations = {2: [Relocation(0x11, PC32, body, -4)], 3: []}
+        self.obj.literal = lambda s: None
+        self.obj.code = lambda s: b"\xc3" if s == body else b"\xe8\0\0\0\0\xc3"
+        self.image.code = lambda s: b"\xc3" if s == target else b"\xe8\xfb\x0f\0\0\xc3"
+        objects = {"one.cpp": self.obj}
+        addresses = {"0x2000": "unmapped", "0x3000": "unmapped"}
+
+        def score():
+            return coverage(addresses, [], self.image, objects, {})["counts"]
+
+        self.assertEqual(score(), {"relocated": 1, "exact": 1})
+        objects["two.cpp"] = SimpleNamespace(functions={body.name: [body]},
+                                            relocations={3: []}, code=lambda s: b"\x90")
+        self.assertEqual(score(), {"relocated": 1, "mixed": 1})
+        objects["two.cpp"].functions = {"method": self.obj.functions["method"]}
+        objects["two.cpp"].relocations = {2: []}
+        self.assertEqual(score(), {"mixed": 1, "missing": 1})
+
     def test_same_named_static_helpers_need_bijective_unit_proofs_and_matching_bodies(self):
         name = "_ZL6helperv"
         first = self.sym._replace(name=name, info=2)
