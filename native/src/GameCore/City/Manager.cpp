@@ -583,9 +583,8 @@ GameCore::City::Instance * Manager::Transfer(GameCore::City::Instance * pkCity,
     for (const auto * pkBuilding : kBuildingDefinitions) {
         const GameCore::BuildingTypes eBuilding =
             static_cast<GameCore::BuildingTypes>(pkBuilding->GetCollectionIndex());
-        const GameCore::Definition::District * pkPrereqDistrict =
-            pkBuilding->GetPrereqDistrictReference();
-        if ((pkPrereqDistrict && pkPrereqDistrict->IsCaptureRemovesDistrict()) ||
+        if ((pkBuilding->GetPrereqDistrictReference() &&
+             pkBuilding->GetPrereqDistrictReference()->IsCaptureRemovesDistrict()) ||
             pkBuilding->IsCapital()) {
             kNewCityBuildings.SetBuildingLocation(eBuilding, -1);
             continue;
@@ -596,9 +595,10 @@ GameCore::City::Instance * Manager::Transfer(GameCore::City::Instance * pkCity,
         const GameCore::BuildingTypes eThisCivsBuilding =
             kNewOwner.GetCities().GetBuildBuilding(eGenericBuilding);
         bool bNewBuildingValid = true;
-        if (pkPrereqDistrict) {
+        if (pkBuilding->GetPrereqDistrictReference()) {
             bNewBuildingValid = pkNewCity->GetDistricts().HasDistrict(
-                static_cast<GameCore::DistrictTypes>(pkPrereqDistrict->GetCollectionIndex()), true, true);
+                static_cast<GameCore::DistrictTypes>(
+                    pkBuilding->GetPrereqDistrictReference()->GetCollectionIndex()), true, true);
         }
         if (eThisCivsBuilding == eBuilding) continue;
         if (bNewBuildingValid) {
@@ -609,9 +609,9 @@ GameCore::City::Instance * Manager::Transfer(GameCore::City::Instance * pkCity,
             if (pkReplacement)
                 kNewCityBuildings.SetEraCreated(eThisCivsBuilding, kNewCityBuildings.GetEraCreated(eBuilding));
             kNewCityBuildings.SetEraCreated(eBuilding, static_cast<GameCore::EraTypes>(-1));
-            for (const auto & kBuildingWorks : kGreatWorks) {
+            for (auto & kBuildingWorks : kGreatWorks) {
                 if (kBuildingWorks.m_eBuilding != eBuilding) continue;
-                for (const auto & kWork : kBuildingWorks.m_kSlots) {
+                for (auto & kWork : kBuildingWorks.m_kSlots) {
                     if (kWork.m_eGreatWorkIndex == static_cast<GameCore::GreatWorkListIndex>(-1)) continue;
                     kNewCityBuildings.RemoveGreatWork(kWork.m_eGreatWorkIndex);
                     kNewOwner.EditCulture().ReceiveGreatWork(kWork.m_eGreatWorkIndex);
@@ -628,20 +628,26 @@ GameCore::City::Instance * Manager::Transfer(GameCore::City::Instance * pkCity,
         const GameCore::BuildingTypes eBuilding =
             static_cast<GameCore::BuildingTypes>(pkBuilding->GetCollectionIndex());
         if (!kNewCityBuildings.HasBuilding(eBuilding)) continue;
-        const GameCore::PlotCoord kBuildingLocation =
-            kMap.GetPlotXY(kNewCityBuildings.GetBuildingLocation(eBuilding));
-        GameCore::Rules::Cities::Get().OnConstructionComplete(eBuilding, kBuildingLocation, pkNewCity, true);
+        GameCore::Rules::Cities::Get().OnConstructionComplete(eBuilding, kLocation, pkNewCity, true);
         const int iBuildingLocation = kNewCityBuildings.GetBuildingLocation(eBuilding);
         kGame.GetSignals().OnBuildingConstructed.Dispatch(
             pkNewCity, eBuilding, iBuildingLocation, false);
-        const GameCore::Reporting::Event::Type kBuilt(0x07c83dae);
-        GameCore::Reporting::Event::Send(kBuilt, pkNewCity->GetComponentID(), kBuildingLocation,
-                                         static_cast<int>(eBuilding), 100);
-        const auto eVisibility = GameCore::Context::Globals::GetLocalPlayerVisibility().
-            GetRevealedState(kBuildingLocation);
-        if (eVisibility != static_cast<GameCore::RevealedState>(0)) {
-            const GameCore::Reporting::Event::Type kRevealed(0x037a1bee, static_cast<uint>(eBuilding));
-            GameCore::Reporting::Event::Send(kRevealed, kBuildingLocation, static_cast<int>(eVisibility));
+        const GameCore::PlotCoord kBuildingLocation =
+            kMap.GetPlotXY(kNewCityBuildings.GetBuildingLocation(eBuilding));
+        if (kBuildingLocation.IsValid()) {
+            const GameCore::Reporting::Event::Type kConstruction(0x07c83dae);
+            GameCore::Reporting::Event::Send(
+                kConstruction, kBuildingLocation, static_cast<int>(eBuilding), 0);
+            const GameCore::Reporting::Event::Type kBuilt(0xe66012a7, 0x79f8c073);
+            GameCore::Reporting::Event::Send(kBuilt, pkNewCity->GetComponentID(), kBuildingLocation,
+                                             static_cast<int>(eBuilding), 100);
+            const auto eVisibility = GameCore::Context::Globals::GetLocalPlayerVisibility().
+                GetRevealedState(kBuildingLocation);
+            if (eVisibility != static_cast<GameCore::RevealedState>(0)) {
+                const GameCore::Reporting::Event::Type kRevealed(0x037a1bee, static_cast<uint>(eBuilding));
+                GameCore::Reporting::Event::Send(
+                    kRevealed, kBuildingLocation, static_cast<int>(eVisibility));
+            }
         }
         if (kNewCityBuildings.IsPillaged(eBuilding))
             kNewCityBuildings.SetPillaged(eBuilding, true, true,
@@ -673,8 +679,9 @@ GameCore::City::Instance * Manager::Transfer(GameCore::City::Instance * pkCity,
                 pkImprovementPlot, true, static_cast<GameCore::PlayerTypes>(-1));
     }
 
-    pkNewCity->EditReligion() = kTempReligion;
-    pkNewCity->EditReligion().DoConquest(kTempReligion.GetMajorityReligion(), eNewOwner, pkNewCity);
+    GameCore::City::Religion & kNewCityReligion = pkNewCity->EditReligion();
+    kNewCityReligion = kTempReligion;
+    kNewCityReligion.DoConquest(kTempReligion.GetMajorityReligion(), eNewOwner, pkNewCity);
     GameCore::Rules::Espionage::Get().DisplaceSpiesOnCityCapture(pkNewCity);
     if (pkNewCity->HasCityBuildAI()) pkNewCity->EditCityBuildAI().DoFoundCity();
     GameCore::Game::Economic::Manager::Edit().CalculateResourceMonopolies();
