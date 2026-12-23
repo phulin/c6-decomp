@@ -1,3 +1,9 @@
+#include "RecycledIDContainer.inl"
+#include "GameCore/Optional.inl"
+#include "GameCore/Barbarian/Manager.inl"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Unit/FormationAccess.inl"
+#include "GameCore/Definition/Unit.inl"
 #include "Types/Vector.inl"
 #include "GameCore/Definition/Civic.hpp"
 #include "GameCore/Definition/Technology.hpp"
@@ -26,7 +32,7 @@
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/Context/Globals.hpp"
-#include "GameCore/Definition/BarbarianTribe.hpp"
+#include "GameCore/Definition/BarbarianTribe.inl"
 #include "GameCore/Definition/BarbarianTribe_MapCondition.hpp"
 #include "GameCore/Definition/BarbarianTribe_MapConditionSet.hpp"
 #include "GameCore/Definition/Difficulty.hpp"
@@ -51,7 +57,7 @@
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/BarbarianAttackForce.hpp"
-#include "GameCore/Definition/BarbarianTribeName.hpp"
+#include "GameCore/Definition/BarbarianTribeName.inl"
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Player/Instance.hpp"
@@ -648,45 +654,45 @@ bool Instance::CreateDefender(const PlotCoord & location) {
 // Linux XP2 RVA 0x2826820
 ::Types::Vector<Unit::Instance *, ::Types::LinearAlloc::Default<1, 0> > Instance::CreateUnits(
     const char * tag, const PlotCoord & location, int range, int numUnits, bool bUnitTypeNotTag) {
-    ::Types::Vector<Unit::Instance *, ::Types::LinearAlloc::Default<1, 0> > createdUnits;
-    if (!tag) return createdUnits;
     UnitTypes bestUnit = static_cast<UnitTypes>(-1);
-    if (bUnitTypeNotTag) {
-        const auto * pUnit = Definitions::GetUnitDefinitions().Find(tag);
-        if (!pUnit) return createdUnits;
-        const int collectionIndex = int(pUnit->GetCollectionIndex());
-        bestUnit = static_cast<UnitTypes>(collectionIndex);
-        if (collectionIndex == -1) return createdUnits;
-    } else {
-        bestUnit = FindBestAvailableUnit(tag);
-        if (int(bestUnit) == -1) return createdUnits;
-    }
-    const int numToSpawn = numUnits;
-    const auto * pkUnitInfo = Definitions::GetUnitDefinitions().At(uint(bestUnit));
-    const DomainTypes domain = Definition::Utility::NameToDomainType(pkUnitInfo->GetDomainHash());
-    int numSpawned = 0;
-    // Linux XP2 RVA 0x2828c30
-    auto unitPlacer = [&numSpawned, &createdUnits, numToSpawn, domain, bestUnit, this](const Map::Plot::Instance * plot) {
-        if (numSpawned >= numToSpawn || plot->IsImpassable() ||
-            int(plot->GetCityAttributes().GetDistrictType()) != -1 || plot->GetUnitCount() != 0 ||
-            plot->IsWater() != (domain == static_cast<DomainTypes>(0))) return;
-        auto * unit = Unit::Manager::Edit().InitUnit(m_player, bestUnit, PlotCoord());
-        if (!unit) return;
-        unit->SetBarbarianTribeIndex(m_tribeIndex);
-        PlotCoord kSpawnLoc;
-        if (!Unit::Placement::IsValidLocation(unit, plot->GetLocation(), 16, &kSpawnLoc, 2, {})) {
-            Unit::Manager::Edit().Kill(unit, true, PlayerTypes(-1));
-            return;
+    DomainTypes domain;
+    ::Types::Vector<Unit::Instance *, ::Types::LinearAlloc::Default<1, 0> > createdUnits;
+    if (tag) {
+        if (!bUnitTypeNotTag) {
+            bestUnit = FindBestAvailableUnit(tag);
+        } else {
+            const auto * pUnit = Definitions::GetUnitDefinitions().Find(tag);
+            if (pUnit) bestUnit = static_cast<UnitTypes>(pUnit->GetCollectionIndex());
         }
-        Unit::Placement::Set(unit, kSpawnLoc, 1, 0);
-        createdUnits.push_back(unit);
-        ++numSpawned;
-        Context::Globals::GetGame()->GetSignals().OnUnitInitialized.Dispatch(unit, nullptr);
-        const int turn = Context::Globals::GetGame()->GetCurrentGameTurn();
-        if (auto * log = Context::Globals::GetLogging()->GetLogFile(0x94da6ae3u))
-            log->Message("%i, %i, %s", turn, m_tribeIndex, unit->GetDefinition()->GetName());
-    };
-    Context::Globals::GetMap()->IterateNeighbors(location, uint(range), unitPlacer);
+        if (int(bestUnit) != -1) {
+            const auto * const pkUnitInfo = Definitions::GetUnitDefinitions().At(uint(bestUnit));
+            domain = Definition::Utility::NameToDomainType(pkUnitInfo->GetDomainHash());
+            int numSpawned = 0;
+            int numToSpawn = numUnits;
+            // Linux XP2 RVA 0x2828c30
+            auto unitPlacer = [&numSpawned, &createdUnits, numToSpawn, domain, bestUnit, this](const Map::Plot::Instance * plot) {
+                if (numSpawned >= numToSpawn || plot->IsImpassable() ||
+                    int(plot->GetCityAttributes().GetDistrictType()) != -1 || plot->GetUnitCount() != 0 ||
+                    plot->IsWater() != (domain == static_cast<DomainTypes>(0))) return;
+                auto * unit = Unit::Manager::Edit().InitUnit(m_player, bestUnit, PlotCoord());
+                if (!unit) return;
+                unit->SetBarbarianTribeIndex(m_tribeIndex);
+                PlotCoord kSpawnLoc;
+                if (!Unit::Placement::IsValidLocation(unit, plot->GetLocation(), 16, &kSpawnLoc, 2, {})) {
+                    Unit::Manager::Edit().Kill(unit, true, PlayerTypes(-1));
+                    return;
+                }
+                Unit::Placement::Set(unit, kSpawnLoc, 1, 0);
+                createdUnits.push_back(unit);
+                ++numSpawned;
+                Context::Globals::GetGame()->GetSignals().OnUnitInitialized.Dispatch(unit, nullptr);
+                const int turn = Context::Globals::GetGame()->GetCurrentGameTurn();
+                if (auto * log = Context::Globals::GetLogging()->GetLogFile(0x94da6ae3u))
+                    log->Message("%i, %i, %s", turn, m_tribeIndex, unit->GetDefinition()->GetName());
+            };
+            Context::Globals::GetMap()->IterateNeighbors(location, uint(range), unitPlacer);
+        }
+    }
     return createdUnits;
 }
 
@@ -900,16 +906,13 @@ void Instance::OnBehaviorTreeNotice(IDType treeId) {
     trigger.UnitList.clear();
     if (!trigger.City) return;
     trigger.Plot = trigger.City->GetPlot();
-    const Player::Instance & opponent = Player::Manager::GetInstance().GetPlayer(trigger.City->GetOwner());
-    trigger.Handicap = opponent.GetHandicap();
+    trigger.Handicap = Player::Manager::GetInstance().GetPlayer(trigger.City->GetOwner()).GetHandicap();
     std::function<bool(const AI::GameModifierAnalysis &)> startTree;
     ::Types::Vector<Player::ComponentID, ::Types::LinearAlloc::Default<1, 0> > * recordCityList = &m_scoutedCities;
     bool readyForNextPhase = true;
     if (m_scoutingBehaviorTree != IDType(-1) && treeId == m_scoutingBehaviorTree) {
-        if (tribeDef->GetRaidingBoldness().IsValid())
-            neededBoldness = tribeDef->GetRaidingBoldness().Get();
-        else
-            neededBoldness = tribeDef->GetTribeTypeReference()->GetRaidingBoldness();
+        neededBoldness = tribeDef->GetRaidingBoldness().IsValid() ? tribeDef->GetRaidingBoldness().Get()
+            : tribeDef->GetTribeTypeReference()->GetRaidingBoldness();
         startTree = Message::Slot(this, &Instance::StartRaidingBehaviorTree);
         readyForNextPhase = m_raidingBehaviorTree == IDType(-1);
         IdList scoutingUnits;
@@ -923,10 +926,13 @@ void Instance::OnBehaviorTreeNotice(IDType treeId) {
         startTree = Message::Slot(this, &Instance::StartCityAttackBehaviorTree);
         recordCityList = &m_raidedCities;
     }
-    const bool notBribed = GetPlayerBribeTurnsRemaining(trigger.City->GetOwner()) <= 0;
-    if (m_boldness >= neededBoldness && readyForNextPhase && notBribed && startTree &&
-        !startTree(trigger)) return;
-    recordCityList->push_back(trigger.City->GetComponentID());
+    if (GetPlayerBribeTurnsRemaining(trigger.City->GetOwner()) > 0) readyForNextPhase = false;
+    if (m_boldness >= neededBoldness && readyForNextPhase) {
+        if (startTree && !startTree(trigger))
+            recordCityList->push_back(trigger.City->GetComponentID());
+    } else {
+        recordCityList->push_back(trigger.City->GetComponentID());
+    }
 }
 
 // Linux XP2 RVA 0x2827260
@@ -1025,10 +1031,8 @@ void Instance::ExpelTribeUnitsFromPlayerTerritory(PlayerTypes ePlayer) {
         if (kBarbClanManager.IsClanExcludeUnitType(pkUnit->GetType())) continue;
         if (!pkUnit->GetPlot() || pkUnit->GetPlot()->GetOwner() != ePlayer) continue;
         PlotCoord alternateLocation;
-        const Formation::Instance * formation = pkUnit->GetFormation();
-        const auto result = Unit::Placement::IsValidLocation(
-            formation, pkUnit->GetLocation(), 0x20, &alternateLocation, INT_MAX, pFunc);
-        if (int(result) != 2) continue;
+        if (int(Unit::Placement::IsValidLocation(pkUnit->GetFormation(), pkUnit->GetLocation(),
+                0x20, &alternateLocation, INT_MAX, pFunc)) != 2) continue;
         Unit::Placement::Set(pkUnit->EditFormation(), alternateLocation, 1, 0);
         Unit::Operations::Manager::Edit().Clear(pkUnit);
         Unit::Operations::Manager::Edit().SetActivityType(pkUnit, UnitActivityTypes::ACTIVITY_AWAKE);

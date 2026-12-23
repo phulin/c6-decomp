@@ -8,11 +8,11 @@
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Instance.hpp"
-#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Game/Signals.inl"
 #include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
-#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Player/Operations/Request.hpp"
@@ -95,8 +95,8 @@ void RansomClan::Start() {
     if (!pkRansomUnit) return;
 
     const UnitTypes eRansomUnit = pkRansomUnit->GetType();
-    static_cast<void>(Player::ComponentID(pkRansomUnit->GetComponentID()));
-    static_cast<void>(pkRansomUnit->GetOwner());
+    Player::ComponentID kPreRansomUnitID(pkRansomUnit->GetComponentID());
+    [[maybe_unused]] PlayerTypes ePreRansomOwner = pkRansomUnit->GetOwner();
 
     const int iGoldCost = kBarbarianManager.GetClansManager().GetRansomClanGoldCost(
         pkTribe->GetTribeIndex(), m_ePlayer, pkRansomUnit);
