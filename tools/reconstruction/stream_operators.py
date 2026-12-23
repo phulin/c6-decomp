@@ -550,8 +550,6 @@ def candidates(base, native):
         second = row["params"][1]["type"]
         owner = second.removeprefix("const ").removesuffix(" &")
         arg = ("const " if write else "") + owner + " &"
-        if owner.startswith("GameCore::AI::"):
-            continue
         if not re.fullmatch(QUALIFIED, owner) or owner not in homes or second != arg:
             continue
         code = native.body(addr)
