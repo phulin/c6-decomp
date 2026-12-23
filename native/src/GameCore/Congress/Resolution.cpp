@@ -325,13 +325,13 @@ void Resolution::FindResolutionOptions() {
 
     for (const PlayerTypes& aliveId : Player::Manager::GetInstance().GetAliveMajorIDs()) {
         Data::TypedVariantMap map;
-        const uint key = map.GetManager()->RegisterKey("ResolutionOptions");
+        unsigned int key = map.GetManager()->RegisterKey("ResolutionOptions");
         Data::TypedVariant kVariant;
         Data::TypedVariantVector* values = map.GetManager()->CreateVariantVector(kVariant);
         map.SetVariant(key, std::move(kVariant));
         values->BeginChanges();
 
-        TargetVector<uint> targetHashes;
+        ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0>> targetHashes;
         m_target->GetPossibleResolutionTargetHashesFor(aliveId, targetHashes);
         for (const unsigned int& hash : targetHashes) values->AddVariant(hash);
         values->EndChanges();
