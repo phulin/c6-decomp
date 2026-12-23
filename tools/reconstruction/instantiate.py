@@ -341,6 +341,10 @@ def stream_batches(tree, homes, declarations, batch_size, prefix, source):
     for start in range(0, len(ordered), batch_size):
         batch = ordered[start:start + batch_size]
         headers = {"uint32.hpp", "FixedPointT.inl", "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"}
+        if prefix == "AIStreamHelpers":
+            # The array readers also destroy temporary governor and belief records.
+            headers.update(("Types/VectorLifetime.inl", "GameCore/Player/CityID.hpp",
+                            "GameCore/AI/ModifierAnalyzer.hpp"))
         for decl in batch:
             for token in re.findall(r"(?:\w+::)+\w+", decl):
                 path = homes.get(token, token.replace("::", "/") + ".hpp")
