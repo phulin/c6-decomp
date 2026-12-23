@@ -2095,39 +2095,41 @@ void CityBuild::GetBestQueueItems(uint numItems, GameCore::FixedPoint minScore,
     scores.clear();
     itemHashes.clear();
     enum ItemKind { unit, building, project, district };
-    struct BuildRecommendation {
+    struct BuildRecommedation {
         int kind;
         int index;
         GameCore::FixedPoint score;
-        BuildRecommendation(int itemKind, int itemIndex, GameCore::FixedPoint itemScore)
+        // Linux XP2 RVA 0x1fe0b80
+        BuildRecommedation(int itemKind, int itemIndex, GameCore::FixedPoint itemScore)
             : kind(itemKind), index(itemIndex), score(itemScore) {}
     };
-    ::Types::Vector<BuildRecommendation, ::Types::LinearAlloc::Default<1, 0>> items;
+    ::Types::Vector<BuildRecommedation, ::Types::LinearAlloc::Default<1, 0>> items;
     items.reserve(numItems);
     const GameCore::City::BuildQueue& queue = m_pCity->GetBuildQueue();
     GameCore::FixedPoint cutoff = minScore;
+    // Linux XP2 RVA 0x1fe0520
     const auto offer = [&](int kind, int index, GameCore::FixedPoint value) {
-        auto* match = std::find_if(items.begin(), items.end(), [&](const BuildRecommendation& item) {
+        auto* match = std::find_if(items.begin(), items.end(), [&](const BuildRecommedation& item) {
             return item.kind == kind && item.index == index;
         });
         if (match != items.end()) {
             if (value.GetRaw() >= match->score.GetRaw()) match->score = value;
-            cutoff = std::min_element(items.begin(), items.end(), [](const BuildRecommendation& a,
-                                                                      const BuildRecommendation& b) {
+            cutoff = std::min_element(items.begin(), items.end(), [](const BuildRecommedation& a,
+                                                                      const BuildRecommedation& b) {
                 return a.score.GetRaw() < b.score.GetRaw();
             })->score;
         } else if (items.size() < numItems && value.GetRaw() >= cutoff.GetRaw()) {
             if (items.empty()) cutoff = value;
-            items.emplace_back(kind, index, value);
+            items.push_back(BuildRecommedation(kind, index, value));
             if (value.GetRaw() < cutoff.GetRaw()) cutoff = value;
         } else if (value.GetRaw() > cutoff.GetRaw()) {
-            auto* replace = std::find_if(items.begin(), items.end(), [&](const BuildRecommendation& item) {
+            auto* replace = std::find_if(items.begin(), items.end(), [&](const BuildRecommedation& item) {
                 return item.score == cutoff;
             });
             if (replace == items.end()) return;
-            *replace = BuildRecommendation(kind, index, value);
-            cutoff = std::min_element(items.begin(), items.end(), [](const BuildRecommendation& a,
-                                                                      const BuildRecommendation& b) {
+            *replace = BuildRecommedation(kind, index, value);
+            cutoff = std::min_element(items.begin(), items.end(), [](const BuildRecommedation& a,
+                                                                      const BuildRecommedation& b) {
                 return a.score.GetRaw() < b.score.GetRaw();
             })->score;
         }
@@ -2171,10 +2173,10 @@ void CityBuild::GetBestQueueItems(uint numItems, GameCore::FixedPoint minScore,
             }
         }
     }
-    std::sort(items.begin(), items.end(), [](const BuildRecommendation& a, const BuildRecommendation& b) {
+    std::sort(items.begin(), items.end(), [](const BuildRecommedation& a, const BuildRecommedation& b) {
         return b.score.GetRaw() < a.score.GetRaw();
     });
-    for (const BuildRecommendation& item : items) {
+    for (const BuildRecommedation& item : items) {
         scores.push_back(item.score.AsInt());
         unsigned hash = 0;
         switch (item.kind) {
