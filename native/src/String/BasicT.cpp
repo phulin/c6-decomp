@@ -8,6 +8,19 @@ template bool Base<ASCII>::IsEmpty() const;
 template bool Base<UTF8>::IsEmpty() const;
 template int Base<ASCII>::Compare(const char*) const;
 template int Base<UTF8>::Compare(const char*) const;
-template BasicT<Platform::StaticHeapAllocator<5, 0>, ASCII>::~BasicT();
+
+// Provide complete-object symbols to callers that only see declarations.
+using AsciiString = BasicT<Platform::StaticHeapAllocator<5, 0>, ASCII>;
+using Utf8String = BasicT<Platform::StaticHeapAllocator<5, 0>, UTF8>;
+template AsciiString::BasicT();
+template AsciiString::BasicT(const AsciiString&);
+template AsciiString::BasicT(AsciiString&&);
+template AsciiString::BasicT(const char*);
+template AsciiString::~BasicT();
+template Utf8String::BasicT();
+template Utf8String::BasicT(const Utf8String&);
+template Utf8String::BasicT(Utf8String&&);
+template Utf8String::BasicT(const char*);
+template Utf8String::~BasicT();
 
 } // namespace String
