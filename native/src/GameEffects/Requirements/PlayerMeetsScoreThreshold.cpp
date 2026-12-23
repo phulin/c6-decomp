@@ -47,15 +47,16 @@ GameEffects::RequirementState PlayerMeetsScoreThreshold::Test() {
         if (!playerInterface)
             playerInterface = GetSubject()->QueryInterface<GameEffects::IPlayerInterface>();
         if (playerInterface) {
-            const int subjectId = static_cast<int>(playerInterface->GetPlayerId());
+            const GameCore::PlayerTypes playerId = playerInterface->GetPlayerId();
             const auto * game = gameInterface->GetGame();
             if (game) {
-                const auto & aliveMajors = game->GetPlayerManager().GetAliveMajors();
-                if (std::any_of(aliveMajors.begin(), aliveMajors.end(),
+                const auto & players = game->GetPlayerManager().GetAliveMajors();
+                const bool hasOurPlayer = std::any_of(players.begin(), players.end(),
                     // Linux XP2 RVA 0x2404970
-                    [&subjectId](const GameCore::Player::Instance * player) {
-                        return static_cast<int>(player->GetID()) == subjectId;
-                    })) {
+                    [&playerId](const GameCore::Player::Instance * player) {
+                        return player->GetID() == playerId;
+                    });
+                if (hasOurPlayer) {
                     const int requiredScore = GetRequiredScoreThisDifficulty(
                         playerInterface->GetPlayer()->GetHandicap());
                     result = playerInterface->GetPlayer()->GetScore() < requiredScore

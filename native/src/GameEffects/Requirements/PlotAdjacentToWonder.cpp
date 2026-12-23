@@ -60,9 +60,10 @@ RequirementState PlotAdjacentToWonder::TestAdjacentPlot(
     const GameCore::Map::Plot::Instance* plot) {
     if (!plot) return RequirementState::NeverMet;
     if (center->GetOwner() != plot->GetOwner()) return RequirementState::NotMet;
-    const auto& attributes = GameCore::City::CManager::GetAttributes(plot);
-    if (attributes.IsDistrictPillaged()) return RequirementState::NotMet;
-    return attributes.IsWonderComplete() ? RequirementState::Met : RequirementState::NotMet;
+    const auto& kCityAttributes = GameCore::City::CManager::GetAttributes(plot);
+    if (kCityAttributes.IsDistrictPillaged()) return RequirementState::NotMet;
+    if (!kCityAttributes.IsWonderComplete()) return RequirementState::NotMet;
+    return RequirementState::Met;
 }
 
 // Linux XP2 RVA 0x238c680

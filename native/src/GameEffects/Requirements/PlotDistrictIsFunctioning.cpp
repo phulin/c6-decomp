@@ -65,13 +65,18 @@ bool PlotDistrictIsFunctioning::PlotRequirement_OnInitialize(const RequirementPa
 
 // Linux XP2 RVA 0x23c5fc0
 RequirementState PlotDistrictIsFunctioning::TestPlot(const GameCore::Map::Plot::Instance* plot) {
-    const auto* district = GameCore::City::CManager::GetDistrictAt(plot->GetLocation());
-    if (!district) return RequirementState::NotMet;
-    if (!GameCore::Rules::Districts::Get().IsFunctioning(district)) return RequirementState::NotMet;
-    const auto& definitions = GameCore::Definitions::GetDistrictDefinitions();
-    const auto* definition = definitions.Find(static_cast<unsigned>(district->GetType()));
-    if (!definition) return RequirementState::NotMet;
-    return static_cast<RequirementState>(definition->IsInternalOnly());
+    RequirementState state = RequirementState::NotMet;
+    const GameCore::District::Instance * const& pDistrict =
+        GameCore::City::CManager::GetDistrictAt(plot->GetLocation());
+    if (pDistrict) {
+        if (!GameCore::Rules::Districts::Get().IsFunctioning(pDistrict)) return state;
+        const auto& districts = GameCore::Definitions::GetDistrictDefinitions();
+        const GameCore::Definition::District * const& district =
+            districts.Find(static_cast<unsigned>(pDistrict->GetType()));
+        if (!district) return state;
+        return static_cast<RequirementState>(district->IsInternalOnly());
+    }
+    return state;
 }
 
 } // namespace GameEffects::Requirements
