@@ -863,7 +863,11 @@ void CultureAi::DoTurnActivate(GameCore::AI::Control::ControlPriority priority,
                 if (allowsAnyPolicy) return left.Value() < right.Value();
                 const bool leftMatches = left.SlotType() == slotType;
                 const bool rightMatches = right.SlotType() == slotType;
-                if (leftMatches != rightMatches) return !leftMatches;
+                if (leftMatches) {
+                    if (rightMatches) return left.Value() < right.Value();
+                    return false;
+                }
+                if (rightMatches) return true;
                 return left.Value() < right.Value();
             });
         if (bestPolicy == policies.end()) {
