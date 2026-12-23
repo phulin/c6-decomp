@@ -264,13 +264,14 @@ void Eras::SetCurrentEra(GameCore::EraTypes eEra) {
 bool Eras::HasHeroicGoldenAge(GameCore::PlayerTypes ePlayer) const {
     const int iPlayer = static_cast<int>(ePlayer);
     if (iPlayer == -1 || iPlayer >= static_cast<int>(m_vCurrentChoices.get().size())) return false;
-    if (!HasGoldenAge(ePlayer)) return false;
-    const int iActiveCommemorations = static_cast<int>(
-        m_vCurrentChoices.get()[iPlayer].vActiveCommemorations.size());
-    const int iTotalCommemorations = iActiveCommemorations +
-        m_vCurrentChoices.get()[iPlayer].iNumAllowedCommemorations;
-     if (iTotalCommemorations > 1) return true;
-     return false;
+    if (HasGoldenAge(ePlayer)) {
+        const int iActiveCommemorations = static_cast<int>(
+            m_vCurrentChoices.get()[iPlayer].vActiveCommemorations.size());
+        const int iTotalCommemorations = iActiveCommemorations +
+            m_vCurrentChoices.get()[iPlayer].iNumAllowedCommemorations;
+        if (iTotalCommemorations > 1) return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x299a2a0
