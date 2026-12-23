@@ -209,7 +209,7 @@ void GlobalAi::Initialize() {
         [](::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> >&) {},
         // Linux XP2 RVA 0x20fb910
         [](Database::IDatabaseQuery1* query, int& value, bool remove) {
-            value += Lists::GetQueryVal<bool>(query) != remove ? 1 : -1;
+            value += (remove ? -1 : 1) * (Lists::GetQueryVal<bool>(query) ? 1 : -1);
         },
         // Linux XP2 RVA 0x20fb9f0
         [](Player::Instance& player) -> auto& {
@@ -225,7 +225,7 @@ void GlobalAi::Initialize() {
         [](::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> >&) {},
         // Linux XP2 RVA 0x20fbe60
         [](Database::IDatabaseQuery1* query, int& value, bool remove) {
-            value += Lists::GetQueryVal<bool>(query) != remove ? 1 : -1;
+            value += (remove ? -1 : 1) * (Lists::GetQueryVal<bool>(query) ? 1 : -1);
         },
         // Linux XP2 RVA 0x20fbf40
         [](Player::Instance& player) -> auto& {
@@ -241,7 +241,7 @@ void GlobalAi::Initialize() {
         [](::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> >&) {},
         // Linux XP2 RVA 0x20fc3b0
         [](Database::IDatabaseQuery1* query, int& value, bool remove) {
-            value += Lists::GetQueryVal<bool>(query) != remove ? 1 : -1;
+            value += (remove ? -1 : 1) * (Lists::GetQueryVal<bool>(query) ? 1 : -1);
         },
         // Linux XP2 RVA 0x20fc490
         [](Player::Instance& player) -> auto& {
@@ -366,7 +366,7 @@ void GlobalAi::Initialize() {
         [](::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> >&) {},
         // Linux XP2 RVA 0x20fd9f0
         [](Database::IDatabaseQuery1* query, int& value, bool remove) {
-            value += Lists::GetQueryVal<bool>(query) != remove ? 1 : -1;
+            value += (remove ? -1 : 1) * (Lists::GetQueryVal<bool>(query) ? 1 : -1);
         }, {});
 
     const auto& districts = Definitions::GetDistrictDefinitions();
@@ -378,7 +378,7 @@ void GlobalAi::Initialize() {
         [](::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> >&) {},
         // Linux XP2 RVA 0x20fde80
         [](Database::IDatabaseQuery1* query, int& value, bool remove) {
-            value += Lists::GetQueryVal<bool>(query) != remove ? 1 : -1;
+            value += (remove ? -1 : 1) * (Lists::GetQueryVal<bool>(query) ? 1 : -1);
         },
         // Linux XP2 RVA 0x20fdf60
         [](Player::Instance& player) -> auto& {
@@ -394,7 +394,7 @@ void GlobalAi::Initialize() {
         [](::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> >&) {},
         // Linux XP2 RVA 0x20fe3e0
         [](Database::IDatabaseQuery1* query, int& value, bool remove) {
-            value += Lists::GetQueryVal<bool>(query) != remove ? 1 : -1;
+            value += (remove ? -1 : 1) * (Lists::GetQueryVal<bool>(query) ? 1 : -1);
         },
         // Linux XP2 RVA 0x20fe4c0
         [](Player::Instance& player) -> auto& {
@@ -427,7 +427,7 @@ void GlobalAi::Initialize() {
         [](::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> >&) {},
         // Linux XP2 RVA 0x20fee90
         [](Database::IDatabaseQuery1* query, int& value, bool remove) {
-            value += Lists::GetQueryVal<bool>(query) != remove ? 1 : -1;
+            value += (remove ? -1 : 1) * (Lists::GetQueryVal<bool>(query) ? 1 : -1);
         },
         // Linux XP2 RVA 0x20fef70
         [](Player::Instance& player) -> auto& {
