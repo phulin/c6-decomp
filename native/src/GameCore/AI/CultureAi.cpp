@@ -1,3 +1,4 @@
+#include "GameCore/Message/Functions.inl"
 #include "GameCore/ParentPtr.inl"
 #include "GameCore/Player/ComponentID.hpp"
 #include "FAutoVariableAccess.inl"
@@ -17,11 +18,14 @@
 #include "GameCore/AI/ResolutionAnalysis.hpp"
 #include "GameCore/AI/RockBandAnalysis.hpp"
 #include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/AI/Lists/Handler.inl"
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/CongressAiChange.hpp"
+#include "GameCore/Definition/Civic.hpp"
 #include "GameCore/Definition/Discussion.hpp"
 #include "GameCore/Definition/EmergencyAlliance.hpp"
 #include "GameCore/Definition/EmergencyAlliance_XP2.hpp"
@@ -29,13 +33,16 @@
 #include "GameCore/Definition/GreatPersonIndividual.hpp"
 #include "GameCore/Definition/GreatWork.hpp"
 #include "GameCore/Definition/GreatWorkObjectType.hpp"
+#include "GameCore/Definition/Government.hpp"
 #include "GameCore/Definition/Leader.hpp"
 #include "GameCore/Definition/Policy.hpp"
 #include "GameCore/Definition/PseudoYield.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Emergency/Manager.hpp"
 #include "GameCore/Game/Archaeology.hpp"
+#include "GameCore/Game/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Signals.hpp"
 #include "GameCore/Game/NationalParks.hpp"
 #include "GameCore/Interfaces/ILoggingManager1.hpp"
 #include "FixedPointT.inl"
@@ -47,6 +54,7 @@
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Signals.hpp"
+#include "GameCore/Message/Signal.inl"
 #include "GameCore/Unit/RockBand.hpp"
 #include "GameCore/Utilities/Queue.hpp"
 #include "GameCore/Utilities/WeightedVector.hpp"
@@ -101,6 +109,155 @@ void CultureAi::Initialize(GameCore::Player::Instance * player) {
     m_greatWorkManager.edit().Initialize(player);
     InitArchive();
     InitializeLists();
+}
+
+// Linux XP2 RVA 0x20293b0
+void CultureAi::InitializeLists() {
+    m_turnActivatedSignal = m_player->GetSignals().OnTurnActivate.Subscribe(
+        Message::Slot(this, &CultureAi::DoTurnActivate));
+    m_startTurnSignal = m_player->GetSignals().OnStartNewTurn.Subscribe(
+        // Linux XP2 RVA 0x2032cc0
+        [this](Control::ControlPriority const&) -> bool {
+            m_threadedCivicAnalyzer.ResetTurn();
+            m_threadedPolicyAnalyzer.ResetTurn();
+            m_threadedResolutionAnalyzer.ResetTurn();
+            m_threadedRockbandAnalyzer.ResetTurn();
+            m_greatWorkManager.edit().ResetTurn();
+            m_doneOffTurn = false;
+            return true;
+        });
+    m_civicCompletedSignal = m_player->GetSignals().OnCivicCompleted.Subscribe(
+        // Linux XP2 RVA 0x2032e00
+        [this](GameCore::CivicTypes civic) {
+            PurchaseAndSlotPolicies(civic);
+            QueueNextCivic(civic);
+        });
+    m_policySlotsChangedSignal = m_player->GetSignals().OnGovernmentPolicySlotsChanged.Subscribe(
+        Message::Slot(this, &CultureAi::PurchaseAndSlotPolicies));
+    m_receivedContractSignal = m_player->GetSignals().OnReceivedNewContract.Subscribe(
+        Message::Slot(this, &CultureAi::ReceiveContract));
+
+    if (m_player->IsBarbarian()) {
+        m_offTurnSignal = m_player->GetSignals().OnOffTurnProcessing.Subscribe(
+            // Linux XP2 RVA 0x2032f30
+            [this](ShouldContinueFunction shouldContinue) {
+                if (m_doneOffTurn.get()) return OffTurnProcessingStatus::NOT_PROCESSED;
+                m_doneOffTurn = true;
+                return shouldContinue();
+            });
+    } else {
+        m_offTurnSignal = m_player->GetSignals().OnOffTurnProcessing.Subscribe(
+            Message::Slot(this, &CultureAi::DoOffTurn));
+    }
+
+    m_worldCongressResolutionVote = Game::GetInstance().GetSignals().OnWorldCongressReadyForStage1.Subscribe(
+        Message::Slot(this, &CultureAi::VoteForWorldCongressResolution));
+    m_worldCongressResolutionBid = Game::GetInstance().GetSignals().OnWorldCongressReadyForStage2.Subscribe(
+        Message::Slot(this, &CultureAi::BidOnWorldCongressResolution));
+    m_worldCongressChooseOption = Game::GetInstance().GetSignals().OnWorldCongressReadyForStage3.Subscribe(
+        Message::Slot(this, &CultureAi::ChooseWorldCongressResolutionOptions));
+    m_emergencyStarted = Game::GetInstance().GetSignals().OnEmergencyStarted.Subscribe(
+        Message::Slot(this, &CultureAi::OnEmergencyStarts));
+    m_emergencyEnded = Game::GetInstance().GetSignals().OnEmergencyEnded.Subscribe(
+        Message::Slot(this, &CultureAi::OnEmergencyEnds));
+
+    m_boostManager.edit().Initialize(m_player.edit(), 3);
+
+    m_congressPseudoYieldPreferences.edit().assign(
+        Definitions::GetPseudoYieldDefinitions().GetCount(), FixedPoint{0});
+    m_pseudoYieldPreferences.edit().assign(
+        Definitions::GetPseudoYieldDefinitions().GetCount(), FixedPoint{0});
+    m_bestSlotPolicyValues.edit().assign(
+        Definitions::GetGovernmentSlotDefinitions().GetCount(), FixedPoint{0});
+
+    m_civicAnalyzers.edit().assign(
+        Definitions::GetCivicDefinitions().GetCount(), CivicAnalysis{});
+    m_policyAnalyzers.edit().assign(
+        Definitions::GetPolicyDefinitions().GetCount(), PolicyAnalysis{});
+    m_resolutionAnalyzers.edit().assign(
+        Definitions::GetResolutionDefinitions().GetCount(), ResolutionAnalysis{});
+    m_govtValues.edit().assign(Definitions::GetGovernmentDefinitions().GetCount(), FixedPoint{0});
+
+    if (GlobalAi::HasAiPersonality(m_player.get())) {
+        LeaderTypes type = GlobalAi::GetLeaderType(m_player.get());
+        auto& civicListReader = Context::Globals::GetGame()->GetGlobalAi().GetCivicsHandler();
+        auto& policyListReader = Context::Globals::GetGame()->GetGlobalAi().GetPoliciesHandler();
+        auto& resolutionListReader = Context::Globals::GetGame()->GetGlobalAi().GetResolutionHandler();
+        auto& discussionListReader = Context::Globals::GetGame()->GetGlobalAi().GetDiscussionHandler();
+        if (type != LeaderTypes{-1}) {
+            const auto* leader = Definitions::GetLeaderDefinitions().At(
+                static_cast<uint>(type));
+            const char* leaderName = leader->GetLeaderType();
+            civicListReader.ExecuteLeaderQuery(m_favoredCivics.edit(), leaderName,
+                m_player->GetCivilizationType(), m_player->GetHandicap());
+            policyListReader.ExecuteLeaderQuery(m_favoredPolicies.edit(), leaderName,
+                m_player->GetCivilizationType(), m_player->GetHandicap());
+            resolutionListReader.ExecuteLeaderQuery(m_favoredResolutions.edit(), leaderName,
+                m_player->GetCivilizationType(), m_player->GetHandicap());
+            discussionListReader.ExecuteLeaderQuery(m_favoredDiscussions.edit(), leaderName,
+                m_player->GetCivilizationType(), m_player->GetHandicap());
+        }
+    }
+
+    for (uint i = 0; i < Definitions::GetCivicDefinitions().GetCount(); ++i) {
+        m_civicAnalyzers.edit()[i].Initialize(CivicTypes{static_cast<int>(i)}, m_player.get());
+    }
+    for (uint i = 0; i < Definitions::GetPolicyDefinitions().GetCount(); ++i) {
+        m_policyAnalyzers.edit()[i].Initialize(PolicyTypes{static_cast<int>(i)}, m_player.get());
+    }
+    for (uint i = 0; i < Definitions::GetResolutionDefinitions().GetCount(); ++i) {
+        m_resolutionAnalyzers.edit()[i].Initialize(ResolutionTypes{static_cast<int>(i)}, m_player.get());
+    }
+
+    auto& effectAnalyzer = Context::Globals::GetGame()->GetGlobalAi().GetEffectAnalyzer();
+    auto& databaseUtility = Context::Globals::GetGame()->GetGameEffects()->GetDatabaseUtility();
+
+    m_governmentModifiers.reserve(Definitions::GetGovernmentDefinitions().GetCount());
+    const char* govtModQuery = GameEffects::DatabaseUtility::GetGovernmentModifiersSql();
+    for (GameCore::Definition::Government *const& government : Definitions::GetGovernmentDefinitions()) {
+        GameCore::GovernmentTypes govtType = GameCore::GovernmentTypes(government->GetCollectionIndex());
+        const char* governmentTypeName = government->GetGovernmentType();
+        auto modifiers = databaseUtility.GetModifierDefinitions(govtModQuery, governmentTypeName);
+        m_governmentModifiers.push_back();
+        m_governmentModifiers.back().reserve(static_cast<uint>(modifiers.size()));
+        for (auto& modifier : modifiers) {
+            m_governmentModifiers.back().push_back();
+            effectAnalyzer.InitializeModifierAnalysis(modifier, m_governmentModifiers.back().back());
+        }
+    }
+
+    m_policyModifiers.reserve(Definitions::GetPolicyDefinitions().GetCount());
+    const char* policyModQuery = GameEffects::DatabaseUtility::GetPolicyModifiersSql();
+    for (GameCore::Definition::Policy *const& policy : Definitions::GetPolicyDefinitions()) {
+        GameCore::PolicyTypes policyType = GameCore::PolicyTypes(policy->GetCollectionIndex());
+        const char* policyTypeName = policy->GetPolicyType();
+        auto modifiers = databaseUtility.GetModifierDefinitions(policyModQuery, policyTypeName);
+        m_policyModifiers.push_back();
+        m_policyModifiers.back().reserve(static_cast<uint>(modifiers.size()));
+        for (auto& modifier : modifiers) {
+            m_policyModifiers.back().push_back();
+            effectAnalyzer.InitializeModifierAnalysis(modifier, m_policyModifiers.back().back());
+        }
+    }
+
+    m_civicModifiers.reserve(Definitions::GetCivicDefinitions().GetCount());
+    const char* civicModQuery = GameEffects::DatabaseUtility::GetCivicModifiersSql();
+    for (GameCore::Definition::Civic *const& civic : Definitions::GetCivicDefinitions()) {
+        GameCore::CivicTypes civicType = GameCore::CivicTypes(civic->GetCollectionIndex());
+        const char* civicTypeName = civic->GetCivicType();
+        auto modifiers = databaseUtility.GetModifierDefinitions(civicModQuery, civicTypeName);
+        m_civicModifiers.push_back();
+        m_civicModifiers.back().reserve(static_cast<uint>(modifiers.size()));
+        for (auto& modifier : modifiers) {
+            m_civicModifiers.back().push_back();
+            effectAnalyzer.InitializeModifierAnalysis(modifier, m_civicModifiers.back().back());
+        }
+    }
+
+    m_threadedCivicAnalyzer.Initialize(m_civicAnalyzers.edit());
+    m_threadedPolicyAnalyzer.Initialize(m_policyAnalyzers.edit());
+    m_threadedResolutionAnalyzer.Initialize(m_resolutionAnalyzers.edit());
+    m_threadedRockbandAnalyzer.Initialize(m_rockbandAnalyzers.edit(), m_player->GetID());
 }
 
 // Linux XP2 RVA 0x20310b0
