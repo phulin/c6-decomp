@@ -32,11 +32,11 @@ namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23dc550
 bool DiplomacyThirdPartyWarmonger::Apply(const GameEffects::PlayerReference & object, int modifierId) {
-    const int delta = GetTotalGrievancesAgainst(GetOwner()->GetID(), object->GetID()) -
-                      GetTotalGrievancesAgainst(object->GetID(), GetOwner()->GetID());
+    const int againstMe = GetTotalGrievancesAgainst(GetOwner()->GetID(), object->GetID());
+    const int againstThem = GetTotalGrievancesAgainst(object->GetID(), GetOwner()->GetID());
     int value = 0;
-    if (delta < 0) {
-        value = delta * m_PercentOfGrievanceDelta / 100;
+    if (againstMe < againstThem) {
+        value = (againstMe - againstThem) * m_PercentOfGrievanceDelta / 100;
         if (value < m_LowerLimit)
             value = m_LowerLimit;
     }

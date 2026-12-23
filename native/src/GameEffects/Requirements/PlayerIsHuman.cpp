@@ -61,10 +61,13 @@ bool PlayerIsHuman::OnInitialize(const RequirementParameters& parameters) {
 
 // Linux XP2 RVA 0x2386320
 RequirementState PlayerIsHuman::Test() {
-    const auto* view = GetSubject()->QueryInterface<IPlayerInterface>();
-    const auto* player = view ? view->GetPlayer() : nullptr;
-    return player && player->IsHuman()
-        ? RequirementState::Met : RequirementState::NotMet;
+    RequirementState state = RequirementState::NotMet;
+    auto* view = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (view) {
+        const auto* player = view->GetPlayer();
+        if (player && player->IsHuman()) state = RequirementState::Met;
+    }
+    return state;
 }
 
 // Linux XP2 RVA 0x2386360
