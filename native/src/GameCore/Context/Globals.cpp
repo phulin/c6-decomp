@@ -100,6 +100,8 @@ GameCore::Map::Player::Visibility::Manager & Globals::EditPlayerVisibility() {
 
 } // namespace GameCore::Context
 
+// XP2 .bss 0x3c051a0
+GameCore::Context::Instance* GameCore::Context::Globals::ms_pkCurrentContext = nullptr;
 GameCore::Game::Instance* GameCore::Context::Globals::ms_pkCurrentGame = nullptr;
 
 // Linux XP2 RVA 0x290b8a0
