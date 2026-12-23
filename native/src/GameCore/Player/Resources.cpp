@@ -769,13 +769,14 @@ void Resources::SupplementCityPowerWithResources() {
     }
     ::eastl::sort(vPowerResources.begin(), vPowerResources.end(), [this](const PowerResource & lhs, const PowerResource & rhs) {
         if (lhs.second != rhs.second) return lhs.second > rhs.second;
-        const int lhsAmount = GetResourceAmount(lhs.first, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
-        const int rhsAmount = GetResourceAmount(rhs.first, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
-        if (lhsAmount != rhsAmount) return lhsAmount > rhsAmount;
-        const FixedPoint lhsAccumulation = GetResourceAccumulationPerTurn(lhs.first);
-        const FixedPoint rhsAccumulation = GetResourceAccumulationPerTurn(rhs.first);
-        if (lhsAccumulation != rhsAccumulation) return lhsAccumulation > rhsAccumulation;
-        return lhs.first > rhs.first;
+        if (GetResourceAmount(lhs.first, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true) ==
+            GetResourceAmount(rhs.first, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true)) {
+            if (GetResourceAccumulationPerTurn(lhs.first) == GetResourceAccumulationPerTurn(rhs.first))
+                return lhs.first > rhs.first;
+            return GetResourceAccumulationPerTurn(lhs.first) > GetResourceAccumulationPerTurn(rhs.first);
+        }
+        return GetResourceAmount(lhs.first, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true) >
+            GetResourceAmount(rhs.first, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
     });
 
     GameCore::Reporting::Event::BeginBlock(0x1153df52u);
