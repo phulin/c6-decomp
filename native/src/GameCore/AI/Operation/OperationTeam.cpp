@@ -180,4 +180,46 @@ int OperationTeam::AddUnitList() {
     return int(m_memberStorage.size() - 1);
 }
 
+// Linux XP2 RVA 0x214f370
+OperationTeam::const_iterator OperationTeam::begin() const {
+    return m_teamMembers.begin();
+}
+
+// Linux XP2 RVA 0x214f380
+OperationTeam::const_iterator OperationTeam::end() const {
+    return m_teamMembers.end();
+}
+
+// Linux XP2 RVA 0x26d7660
+OperationTeam::iterator OperationTeam::begin() {
+    return m_teamMembers.begin();
+}
+
+// Linux XP2 RVA 0x26d7670
+OperationTeam::iterator OperationTeam::end() {
+    return m_teamMembers.end();
+}
+
+// Linux XP2 RVA 0x21602d0
+void OperationTeam::RemoveUnit(GameCore::IDType unitId) {
+    m_teamMembers.erase(std::remove(m_teamMembers.begin(), m_teamMembers.end(), unitId), m_teamMembers.end());
+}
+
+// Linux XP2 RVA 0x215dde0
+bool OperationTeam::DoesUnitNeedFormation(GameCore::IDType unit, GameCore::IDType & partner, GameCore::PlotCoord & location) const {
+    for (const FormationPairs & formation : m_formationPairs) {
+        if (formation.FirstUnit == unit) {
+            partner = formation.SecondUnit;
+            location = formation.Location;
+            return true;
+        }
+        if (formation.SecondUnit == unit) {
+            partner = formation.FirstUnit;
+            location = formation.Location;
+            return true;
+        }
+    }
+    return false;
+}
+
 } // namespace GameCore::AI::Operation
