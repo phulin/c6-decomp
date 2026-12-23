@@ -330,8 +330,10 @@ class RenderTest(unittest.TestCase):
         self.assertNotIn("= default;", self.draw(record("GameCore::AI::PlayerComponent", dtor)))
 
     def test_trivial_destructors_preserve_addressed_definitions(self):
-        for name in ("TextProvider", "MetaDataProvider", "DatabaseUtility", "ModifierFlags"):
-            owner = "GameEffects::" + name
+        for owner in ("GameEffects::TextProvider", "GameEffects::MetaDataProvider",
+                      "GameEffects::DatabaseUtility", "GameEffects::ModifierFlags",
+                      "GameCore::Cache::AI::Diplomatic"):
+            name = owner.split("::")[-1]
             destructor = member("method", "~" + name, f"~{name}();")
             self.assertIn(f"~{name}() = default;", self.draw(record(owner, destructor)))
             addressed = dict(destructor, rva=0x1234)
