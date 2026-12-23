@@ -12,7 +12,7 @@
 #include "GameCore/AI/CultureAi.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/CivicAnalysis.hpp"
-#include "GameCore/AI/Control/Handle.hpp"
+#include "GameCore/AI/Control/Handle.inl"
 #include "GameCore/AI/Control/Contract.hpp"
 #include "GameCore/AI/Control/Manager.hpp"
 #include "GameCore/AI/Functions.hpp"

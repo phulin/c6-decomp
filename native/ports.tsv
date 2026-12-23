@@ -312,9 +312,9 @@ rva	output	evidence	linkage
 0x1fe4830	src/GameCore/AI/BehaviorTree/BehaviorTree.cpp	native	_ZNK8GameCore2AI12BehaviorTree12BehaviorTree9GetTreeIdEv
 0x1fe4890	src/GameCore/Lua/ICity.cpp	included	_ZN8GameCore4City8Instance14EditBuildQueueEv
 0x1fe48a0	src/GameCore/City/BuildQueue.cpp	native	_ZN8GameCore4City10BuildQueue5FrontEv
-0x1fe48b0	src/GameCore/AI/Control/Contract.cpp	source	_ZNK8GameCore2AI7Control6HandleeqEPKNS1_8ContractE
+0x1fe48b0	src/GameCore/AI/CityBuild.cpp	included	_ZNK8GameCore2AI7Control6HandleeqEPKNS1_8ContractE
 0x1fe48c0	src/GameCore/AI/Control/Contract.cpp	native	_ZNK8GameCore2AI7Control8Contract11GetProgressEv
-0x1fe48d0	src/GameCore/AI/Control/Contract.cpp	source	_ZNK8GameCore2AI7Control6HandleneEPKNS1_8ContractE
+0x1fe48d0	src/GameCore/AI/CityBuild.cpp	included	_ZNK8GameCore2AI7Control6HandleneEPKNS1_8ContractE
 0x1fe48e0	src/GameCore/AI/Control/Contract.cpp	native	_ZNK8GameCore2AI7Control8Contract15GetPresentValueEv
 0x1fe4900	src/GameCore/AI/Control/Contract.cpp	source	_ZNK8GameCore2AI7Control6HandleptEv
 0x1fe4a50	src/GameCore/City/Operations/Request.cpp	native	_ZN8GameCore4City10Operations7RequestC2Ev

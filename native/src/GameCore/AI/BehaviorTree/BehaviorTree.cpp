@@ -92,7 +92,7 @@
 #include "GameCore/AI/BehaviorTree/WillUseNukesNode.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/Control/Contract.hpp"
-#include "GameCore/AI/Control/Handle.hpp"
+#include "GameCore/AI/Control/Handle.inl"
 #include "GameCore/AI/Control/Instance.hpp"
 #include "GameCore/AI/Control/Manager.hpp"
 #include "GameCore/AI/Military.hpp"

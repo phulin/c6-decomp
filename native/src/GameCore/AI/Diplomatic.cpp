@@ -16,7 +16,7 @@
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/CityKnowledge.hpp"
-#include "GameCore/AI/Control/Handle.hpp"
+#include "GameCore/AI/Control/Handle.inl"
 #include "GameCore/AI/Control/Contract.hpp"
 #include "GameCore/AI/CultureAi.hpp"
 #include "GameCore/AI/DealItemEval.hpp"

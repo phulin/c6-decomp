@@ -14,7 +14,7 @@
 #include "GameCore/Reporting/Event/Type.hpp"
 #include "GameCore/AI/Research.hpp"
 #include "GameCore/AI/CityBuild.hpp"
-#include "GameCore/AI/Control/Handle.hpp"
+#include "GameCore/AI/Control/Handle.inl"
 #include "GameCore/AI/Economic.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/AI/Governors.hpp"
