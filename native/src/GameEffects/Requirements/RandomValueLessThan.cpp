@@ -1,6 +1,7 @@
 #include "GameEffects/Requirements/RandomValueLessThan.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/City/Instance.hpp"
+#include "GameCore/PlotCoord.inl"
 #include "GameEffects/RequirementParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
@@ -35,24 +36,25 @@ bool RandomValueLessThan::OnInitialize(const GameEffects::RequirementParameters 
     auto * random = subject->QueryInterface<GameEffects::IRandomInterface>();
     auto state = GameEffects::RequirementState::NeverMet;
     if (populationScaling) {
-        auto * plot = subject->QueryInterface<GameEffects::IPlotInterface>();
-        if (plot && plot->GetPlot() && plot->GetPlotLocation().IsValid()) {
+        auto * plotInterface = subject->QueryInterface<GameEffects::IPlotInterface>();
+        if (plotInterface && plotInterface->GetPlot() && plotInterface->GetPlotLocation().IsValid()) {
+            auto * plot = plotInterface->GetPlot();
             const auto * city = GameCore::City::CManager::GetCity(
-                plot->GetPlot()->GetCityAttributes().GetOwningCity());
+                plot->GetCityAttributes().GetOwningCity());
             if (city) chance *= Q8(city->GetPopulation());
         }
     }
     if (random) {
         const auto roll = random->GetRandomValue(index);
         if (scaling != "") {
-            const auto scalingHash = GameCore::Utilities::MakeHash(scaling.c_str());
-            auto & economic = GameCore::Rules::Economic::Get();
-            const auto speed = economic.AdjustForGameSpeed(
+            const int scalingHash = GameCore::Utilities::MakeHash(scaling.c_str());
+            const int speed = GameCore::Rules::Economic::Get().AdjustForGameSpeed(
                 100, static_cast<GameCore::GameSpeed_ScalingTypes>(scalingHash));
             chance = chance * Q8(100.0f) / Q8(speed);
         }
-        state = roll <= chance.AsInt() ? GameEffects::RequirementState::AlwaysMet
-                                       : GameEffects::RequirementState::NeverMet;
+        if (roll <= chance.AsInt()) {
+            state = GameEffects::RequirementState::AlwaysMet;
+        }
     }
     SetState(state);
     return true;

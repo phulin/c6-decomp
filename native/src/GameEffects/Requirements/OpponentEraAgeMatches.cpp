@@ -12,7 +12,7 @@
 #include "GameCore/Player/Religion.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Tag/Repository.hpp"
-#include "GameCore/Unit/IInstance.hpp"
+#include "GameCore/Unit/IInstance.inl"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Experience.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
@@ -53,78 +53,50 @@ void OpponentEraAgeMatches::GetTypeInfo(GameEffects::TypeInfo& info) {
 
 // Linux XP2 RVA 0x23b62b0
 bool OpponentEraAgeMatches::OnInitialize(const GameEffects::RequirementParameters& parameters) {
-    const GameEffects::ArgumentProcessor args(parameters);
+    auto state = RequirementState::NeverMet;
+    ArgumentProcessor args(parameters);
     const auto age = args.GetStringValue("Type", "NONE");
     if (age == "NONE") m_Type = -1;
     else if (age == "DARK") m_Type = -2;
     else if (age == "GOLDEN") m_Type = -3;
     else return false;
 
-    const auto* context = GetContext()->QueryInterface<GameEffects::IPlayerInterface>();
-    const auto& subjectObject = GetSubject();
-    const auto* subject = subjectObject->QueryInterface<GameEffects::IProposedCombatInterface>();
-    GameEffects::RequirementState state;
-    if (!context || !subject) {
-        state = GameEffects::RequirementState::NeverMet;
-        goto set_state;
-    }
-
-    {
-        const auto* player = context->GetPlayer();
-        const auto* combat = subject->GetCombat();
+    auto* playerInterface = GetContext()->QueryInterface<IPlayerInterface>();
+    const auto& subject = GetSubject();
+    auto* combatInterface = subject->QueryInterface<IProposedCombatInterface>();
+    if (playerInterface && combatInterface) {
+        const auto* player = playerInterface->GetPlayer();
+        const auto* combat = combatInterface->GetCombat();
         auto opponent = GameCore::PlayerTypes::NO_PLAYER;
-        const GameCore::Unit::IInstance* unit = nullptr;
         if (combat->PlayerIsAttacking(player->GetID())) {
             if (combat->DefendingDistrict) {
                 opponent = combat->DefendingDistrict->GetOwner();
-                goto opponent_selected;
+            } else if (combat->DefendingUnit) {
+                opponent = combat->DefendingUnit->GetOwner();
             }
-            unit = combat->DefendingUnit;
-            if (!unit) {
-                opponent = GameCore::PlayerTypes::NO_PLAYER;
-                goto opponent_selected;
+        } else {
+            if (combat->AttackingDistrict) {
+                opponent = combat->AttackingDistrict->GetOwner();
+            } else if (combat->AttackingUnit) {
+                opponent = combat->AttackingUnit->GetOwner();
             }
-            goto unit_owner;
-unit_owner:
-            opponent = unit->GetOwner();
-            goto opponent_selected;
-        }
-        if (combat->AttackingDistrict) opponent = combat->AttackingDistrict->GetOwner();
-        else {
-            unit = combat->AttackingUnit;
-            if (unit) goto unit_owner;
-        }
-opponent_selected:
-
-        const auto* game = subjectObject->QueryInterface<GameEffects::IGameInterface>();
-        if (!game->GetGame()) {
-            state = GameEffects::RequirementState::NeverMet;
-            goto set_state;
         }
 
-        const auto& eras = GameCore::Game::Eras::Get();
-        if (m_Type == -2 && eras.HasDarkAge(opponent)) {
-            state = GameEffects::RequirementState::AlwaysMet;
-            goto set_state;
-        }
-        if (m_Type == -3 && eras.HasGoldenAge(opponent)) {
-            state = GameEffects::RequirementState::AlwaysMet;
-            goto set_state;
-        }
-        if (m_Type == -1) {
-            if (eras.HasGoldenAge(opponent)) {
-                state = GameEffects::RequirementState::NeverMet;
-                goto set_state;
+        auto* gameInterface = subject->QueryInterface<IGameInterface>();
+        const auto* game = gameInterface->GetGame();
+        if (game) {
+            const auto& eras = GameCore::Game::Eras::Get();
+            if (m_Type == -2 && eras.HasDarkAge(opponent)) {
+                state = RequirementState::AlwaysMet;
+            } else if (m_Type == -3 && eras.HasGoldenAge(opponent)) {
+                state = RequirementState::AlwaysMet;
+            } else if (m_Type == -1) {
+                if (!eras.HasGoldenAge(opponent) && !eras.HasDarkAge(opponent)) {
+                    state = RequirementState::AlwaysMet;
+                }
             }
-            state = eras.HasDarkAge(opponent)
-                ? GameEffects::RequirementState::NeverMet
-                : GameEffects::RequirementState::AlwaysMet;
-            goto set_state;
         }
-        state = GameEffects::RequirementState::NeverMet;
     }
-
-set_state:
     SetState(state);
     return true;
 }

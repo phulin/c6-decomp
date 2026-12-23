@@ -9,7 +9,8 @@
 #include "GameCore/Player/Cities.inl"
 #include "GameCore/Player/Units.inl"
 #include "GameCore/Unit/Instance.hpp"
-#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/Unit.inl"
 #include "GameCore/Definitions/GetUnitDefinitions.hpp"
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
@@ -49,8 +50,10 @@ void PlayerDefaultDefeat::GetTypeInfo(GameEffects::TypeInfo & info) {
 bool PlayerDefaultDefeat::OnInitialize(const GameEffects::RequirementParameters & parameters) {
     GameEffects::ArgumentProcessor arguments(parameters);
     const auto & subject = GetSubject();
-    const auto * playerInterface = subject ? subject->QueryInterface<GameEffects::IPlayerInterface>() : nullptr;
-    if (playerInterface) m_PlayerId = playerInterface->GetPlayerId();
+    if (subject) {
+        auto * playerInterface = subject->QueryInterface<GameEffects::IPlayerInterface>();
+        if (playerInterface) m_PlayerId = playerInterface->GetPlayerId();
+    }
     if (m_PlayerId == GameCore::PlayerTypes::NO_PLAYER) return false;
 
     m_bIgnoreUnits = arguments.GetBooleanValue("IgnoreUnits", false);
@@ -73,14 +76,14 @@ bool PlayerDefaultDefeat::OnInitialize(const GameEffects::RequirementParameters 
 
     auto & signals = parameters.GameEffects.GetSignals();
     if (!m_bIgnoreCities) {
-        m_OnCityDestroyedEventHandle = signals.OnCityDestroyed.Subscribe(
-            // Linux XP2 RVA 0x2400580
-            [this](GameCore::City::Instance * city) { OnCityDestroyed(city); });
+        // Linux XP2 RVA 0x2400580
+        auto cityDestroyed = [this](GameCore::City::Instance * city) { OnCityDestroyed(city); };
+        m_OnCityDestroyedEventHandle = signals.OnCityDestroyed.Subscribe(cityDestroyed);
     }
     if (!m_bIgnoreUnits) {
-        m_OnUnitDestroyedEventHandle = signals.OnUnitDestroyed.Subscribe(
-            // Linux XP2 RVA 0x2400660
-            [this](GameCore::Unit::Instance * unit) { OnUnitDestroyed(unit); });
+        // Linux XP2 RVA 0x2400660
+        auto unitDestroyed = [this](GameCore::Unit::Instance * unit) { OnUnitDestroyed(unit); };
+        m_OnUnitDestroyedEventHandle = signals.OnUnitDestroyed.Subscribe(unitDestroyed);
     }
     return true;
 }
