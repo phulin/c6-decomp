@@ -16,11 +16,11 @@
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Player/DistrictID.hpp"
-#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Unit/CInstance.hpp"
-#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Instance.inl"
 
 namespace GameCore::AI {
 extern AiTargetType TARGET_ENEMY_COMBAT_DISTRICT;
@@ -33,18 +33,18 @@ ACTION_STATE CanAlphaStrikeCityNode::Update(NodeData &, ACTION_STATE, bool,
                                              const GameCore::Player::Instance & owner,
                                              BehaviorTree & currentTree) {
     const GameCore::AI::Operation::Operation * op = currentTree.GetOperation();
-    if (!op || op->IsFinished()) return ACTION_STATE::BT_FAILURE;
+    if (!op) return ACTION_STATE::BT_FAILURE;
+    if (op->IsFinished()) return ACTION_STATE::BT_FAILURE;
 
     GameCore::PlotCoord goalLocation = op->GetTargetPoint();
     if (!goalLocation.IsValid()) return ACTION_STATE::BT_FAILURE;
 
-    const GameCore::Map::Plot::Instance * plot =
-        GameCore::Context::Globals::GetMap()->GetPlot(goalLocation);
-    const GameCore::Player::CityID cityId = plot->GetCityAttributes().GetOwningCity();
+    const GameCore::Player::CityID cityId =
+        GameCore::Context::Globals::GetMap()->GetPlot(goalLocation)->GetCityAttributes().GetOwningCity();
     const auto & city = GameCore::City::CManager::GetCity(cityId);
     if (!city) return ACTION_STATE::BT_FAILURE;
 
-    const GameCore::Player::DistrictID cityCenterId = city->GetDistrict().GetComponentID();
+    GameCore::Player::DistrictID cityCenterId = city->GetDistrict().GetComponentID();
     const GameCore::Map::Instance * const map = GameCore::Context::Globals::GetMap();
     (void)map;
 
@@ -55,34 +55,30 @@ ACTION_STATE CanAlphaStrikeCityNode::Update(NodeData &, ACTION_STATE, bool,
 
         for (const unsigned int & unitId : team) {
             const auto & unit = owner.GetUnits().Find(unitId);
-            if (!unit) continue;
-            if (unit->IsDelayedDeath()) continue;
-            if (!unit->CanMove()) continue;
-            if (!unit->GetAiPlanner()) continue;
-
-            const GameCore::AI::Planning::Instance * planner = unit->GetAiPlanner();
-            const GameCore::AI::Planning::Instance::TargetInformation * cityTarget =
-                planner->TargetInfo(cityCenterId, GameCore::AI::TARGET_ENEMY_COMBAT_DISTRICT);
-            if (cityTarget && cityTarget->NumAttackPositions > 0) {
-                const int bestDamage = *std::max_element(
-                    cityTarget->ExpectedDamage,
-                    cityTarget->ExpectedDamage + cityTarget->NumAttackPositions);
-                expectedGarrisonDamage = static_cast<int>(
-                    static_cast<unsigned int>(expectedGarrisonDamage) +
-                    static_cast<unsigned int>(bestDamage));
+            if (unit && !unit->IsDelayedDeath() && unit->CanMove()) {
+                if (unit->GetAiPlanner()) {
+                    const auto * cityTarget = unit->GetAiPlanner()->TargetInfo(
+                        cityCenterId, GameCore::AI::TARGET_ENEMY_COMBAT_DISTRICT);
+                    if (cityTarget && cityTarget->NumAttackPositions > 0) {
+                        const int bestDamage = *std::max_element(
+                            cityTarget->ExpectedDamage,
+                            cityTarget->ExpectedDamage + cityTarget->NumAttackPositions);
+                        expectedGarrisonDamage = static_cast<int>(
+                            static_cast<unsigned int>(expectedGarrisonDamage) +
+                            static_cast<unsigned int>(bestDamage));
+                    }
+                }
+                teamUnits.push_back(unit);
             }
-
-            teamUnits.push_back(unit);
         }
     }
 
-    const float expectedDamage = static_cast<float>(expectedGarrisonDamage);
-    const int remainingGarrison =
-        city->GetDistrict().GetMaxDamage(GameCore::DefenseTypes::DISTRICT_DEFENSE_GARRISON) -
-        city->GetDistrict().GetDamage(GameCore::DefenseTypes::DISTRICT_DEFENSE_GARRISON);
-    return expectedDamage < static_cast<float>(remainingGarrison) * 0.5f
-        ? ACTION_STATE::BT_FAILURE
-        : ACTION_STATE::BT_SUCCESS;
+    if (expectedGarrisonDamage >= 0.5f * (
+            city->GetDistrict().GetMaxDamage(GameCore::DefenseTypes::DISTRICT_DEFENSE_GARRISON) -
+            city->GetDistrict().GetDamage(GameCore::DefenseTypes::DISTRICT_DEFENSE_GARRISON)))
+        return ACTION_STATE::BT_SUCCESS;
+
+    return ACTION_STATE::BT_FAILURE;
 }
 
 } // namespace GameCore::AI::BehaviorTree
