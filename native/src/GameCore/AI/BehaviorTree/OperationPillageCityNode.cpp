@@ -1,4 +1,5 @@
 #include "GameCore/AI/BehaviorTree/SharedData.inl"
+#include "FixedPointT.inl"
 #include "GameCore/AI/BehaviorTree/OperationPillageCityNode.hpp"
 #include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"
 #include "GameCore/AI/BehaviorTree/NodeData.hpp"
@@ -71,7 +72,7 @@ void OperationPillageCityNode::Execute(
     GameCore::AI::BehaviorTree::Manager&,
     GameCore::Player::Instance& player) {
     const OperationPillageData& myData = data.OperationPillage;
-    const GameCore::AI::Operation::OPERATION_POINTS movePoint =
+    GameCore::AI::Operation::OPERATION_POINTS movePoint =
         GameCore::AI::Operation::OP_TARGET_POSITION;
     const GameCore::AI::Operation::Operation* op = currentTree.GetOperation();
     const GameCore::Map::Instance* map = GameCore::Context::Globals::GetMap();
@@ -99,7 +100,7 @@ void OperationPillageCityNode::Execute(
             continue;
 
         GameCore::PlotCoord bestMoveLocation;
-        const GameCore::Map::Plot::Instance* plot = map->GetPlot(target.Location);
+        const GameCore::Map::Plot::Instance* const plot = map->GetPlot(target.Location);
         const bool pillagingWater = plot->IsWater();
         if (cityTargetId != -1 &&
             static_cast<GameCore::IDType>(plot->GetCityAttributes().GetOwningCity().GetID()) != cityTargetId)
@@ -140,8 +141,8 @@ void OperationPillageCityNode::Execute(
                     coastalRaider = unit->GetCombatModifiers().CanConductRaid();
 
                 const GameCore::PlotCoord& curLocation = unit->GetLocation();
-                const int distToTarget = map->GetPlotDistance(target.Location, curLocation);
-                const int pillageMovesNeeded = 2 * movesRemaining.AsInt();
+                int distToTarget = map->GetPlotDistance(target.Location, curLocation);
+                int pillageMovesNeeded = 2 * movesRemaining.AsInt();
                 if (distToTarget >= pillageMovesNeeded &&
                     target.TargetType != GameCore::AI::TARGET_GOODY_HUT)
                     continue;
@@ -191,7 +192,7 @@ void OperationPillageCityNode::Execute(
             if (log) {
                 log->Message("%d, %d, %s, Operation Pillage City, %s, From %d:%d, Goal: %d:%d, Move %d:%d",
                              gameTurn, player.GetID(), op->GetOpDef().OpName.c_str(),
-                             bestUnit->GetDefinition()->GetUnitType(), startLocation.x, startLocation.y,
+                             bestUnit->GetDefinition()->GetUnitType(), bestUnit->GetLocation().x, bestUnit->GetLocation().y,
                              target.Location.x, target.Location.y, bestMoveLocation.x, bestMoveLocation.y);
             }
         } else if (bestUnit->GetLocation() == target.Location) {
@@ -201,7 +202,7 @@ void OperationPillageCityNode::Execute(
             if (log) {
                 log->Message("%d, %d, %s, Operation Pillage City, %s, From %d:%d, Goal: %d:%d, Move %d:%d",
                              gameTurn, player.GetID(), op->GetOpDef().OpName.c_str(),
-                             bestUnit->GetDefinition()->GetUnitType(), startLocation.x, startLocation.y,
+                             bestUnit->GetDefinition()->GetUnitType(), bestUnit->GetLocation().x, bestUnit->GetLocation().y,
                              target.Location.x, target.Location.y, bestMoveLocation.x, bestMoveLocation.y);
             }
         }
@@ -210,7 +211,7 @@ void OperationPillageCityNode::Execute(
         if (log && bestUnit->GetLocation() != startLocation) {
             log->Message("%d, %d, %s, Operation Pillage City, %s, From %d:%d, Goal: %d:%d, Move %d:%d",
                          gameTurn, player.GetID(), op->GetOpDef().OpName.c_str(),
-                         bestUnit->GetDefinition()->GetUnitType(), startLocation.x, startLocation.y,
+                         bestUnit->GetDefinition()->GetUnitType(), bestUnit->GetLocation().x, bestUnit->GetLocation().y,
                          target.Location.x, target.Location.y, bestMoveLocation.x, bestMoveLocation.y);
         }
     }
