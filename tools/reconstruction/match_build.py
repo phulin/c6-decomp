@@ -116,6 +116,15 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
         # visible Clang can eliminate the unused receiver, even at -O1.
         # These are isolated comparison objects and are never linked.
         context = []
+        # XP2 Operation.cpp (DWARF unit 0x012e1418) defines OperationTeam's
+        # IsFullStrengfth (0x215e410) alongside IsFullStrength (0x2163060).
+        # Clang omits the unused player argument when it sees both bodies.
+        team = "GameCore/AI/Operation/OperationTeam.cpp"
+        if (source.resolve() == ROOT / "native/src/GameCore/AI/Operation/Operation.cpp"
+                and team not in includes):
+            if "FAutoVariableAccess.inl" not in includes:
+                context.extend(["-include", "FAutoVariableAccess.inl"])
+            context.extend(["-include", team])
         # The district reader (0x2884a90) immediately precedes InitializeLists
         # (0x2884c20). Its call at 0x2884aac omits the unused receiver.
         districts = "GameCore/City/Districts.cpp"
