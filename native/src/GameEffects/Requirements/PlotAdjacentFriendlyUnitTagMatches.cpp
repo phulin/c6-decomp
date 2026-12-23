@@ -62,20 +62,20 @@ bool PlotAdjacentFriendlyUnitTagMatches::OnInitialize(const GameEffects::Require
     m_bIncludeCenter = arguments.GetBooleanValue("IncludeCenter", true);
 
     if (tag.empty()) return false;
-    const auto* tags = GameCore::Context::Globals::GetTags();
-    const auto* plot = GetSubject()->QueryInterface<GameEffects::IPlotInterface>();
-    if (!tags || !plot) return false;
+    const GameCore::Tag::Repository* const tags = GameCore::Context::Globals::GetTags();
+    GameEffects::IPlotInterface* plotInterface = GetSubject()->QueryInterface<GameEffects::IPlotInterface>();
+    if (!tags || !plotInterface) return false;
 
     uint32_t tagId = 0;
     if (!tags->GetTagLookupId(tag.c_str(), tagId)) return false;
 
     const auto& definitions = GameCore::Definitions::GetUnitDefinitions();
     m_ValidUnitTypes.reserve(definitions.size());
-    for (const auto* type : definitions) {
+    for (const auto* const& type : definitions) {
         m_ValidUnitTypes.push_back(tags->HasTag(type->GetTypeHash(), tagId));
     }
 
-    if (!plot->IsFixedLocation()) {
+    if (!plotInterface->IsFixedLocation()) {
         m_OnUnitMovedEventHandle = parameters.GameEffects.GetSignals().OnUnitMoved.Subscribe(
             // Linux XP2 RVA 0x2405860
             [this](GameCore::Unit::Instance* unit, const GameCore::PlotCoord& from,
@@ -161,10 +161,10 @@ void PlotAdjacentFriendlyUnitTagMatches::OnUnitMoved(
     if (!m_ValidUnitTypes[static_cast<int>(unit->GetType())] ||
         !IsFriendlyUnit(observer, GameCore::Context::Globals::GetPlayer(unit->GetOwner()))) return;
 
-    const GameCore::PlotCoord destination(to);
-    const auto center = plot->GetPlotLocation();
-    if (!destination.IsValid() || !center.IsValid()) return;
-    if (destination == center) {
+    const GameCore::PlotCoord unitLocation(to);
+    const GameCore::PlotCoord subjectLocation = plot->GetPlotLocation();
+    if (!unitLocation.IsValid() || !subjectLocation.IsValid()) return;
+    if (unitLocation == subjectLocation) {
         if (m_bIncludeCenter) SetState(GameEffects::RequirementState::Met, true);
         else Invalidate();
         return;
@@ -174,14 +174,14 @@ void PlotAdjacentFriendlyUnitTagMatches::OnUnitMoved(
     const auto* map = GameCore::Context::Globals::GetMap();
     for (int direction = 0; direction < 6; ++direction) {
         const auto neighbor = map->GetAdjacentPlotLocation(
-            center, static_cast<GameCore::DirectionTypes>(direction));
+            subjectLocation, static_cast<GameCore::DirectionTypes>(direction));
         if (from == neighbor) leaving = true;
-        if (neighbor == destination) {
+        if (neighbor == unitLocation) {
             SetState(GameEffects::RequirementState::Met, true);
             return;
         }
     }
-    if (leaving || from == center) Invalidate();
+    if (leaving || from == subjectLocation) Invalidate();
 }
 
 } // namespace GameEffects::Requirements
