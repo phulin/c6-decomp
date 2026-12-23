@@ -1,7 +1,9 @@
 #include "AutoVariableString.hpp"
+#include "AutoVariable/Functions.hpp"
 #include "FAutoVariableAccess.inl"
 #include "FAutoVariableConstructor.inl"
 #include "FAutoVariableDestructor.inl"
+#include "FAutoArchiveClassContainer.inl"
 #include "FixedPointT.inl"
 #include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/AI/Planning/Instance.hpp"
@@ -15,6 +17,7 @@
 #include "GameCore/Definition/TargetType.hpp"
 #include "GameCore/Formation/Movement.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
+#include "GameCore/Game/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Interfaces/ILoggingManager1.hpp"
 #include "GameCore/Map/Instance.hpp"
@@ -29,6 +32,7 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Processor.hpp"
 #include "GameCore/Player/Signals.hpp"
+#include "GameCore/Player/Units.hpp"
 #include "GameCore/Rules/Movement/Instance.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "GameCore/Unit/Instance.hpp"
@@ -151,6 +155,18 @@ bool GameCore::AI::Planning::Manager::IsInitialized() const {
     return m_Initialized;
 }
 
+// Linux XP2 RVA 0x21b8d60
+void GameCore::AI::Planning::Manager::Uninitialize() {
+    if (!m_Initialized) return;
+    m_Initialized = false;
+    m_syncArchive.SetID(UINT32_MAX);
+    if (m_player) {
+        m_player->GetSignals().OnTurnActivate.Unsubscribe(m_turnActivatedSignal);
+        m_player->GetSignals().OnDoTurnDeactivate.Unsubscribe(m_turnDeactivatedSignal);
+    }
+    m_unitPlanners.edit().clear();
+}
+
 namespace GameCore::AI::Planning {
 
 // Linux XP2 RVA 0x21b8d20
@@ -163,6 +179,15 @@ bool Manager::Initialize(GameCore::Player::Instance * player) {
     }
     return true;
 }
+
+// Linux XP2 RVA 0x21b8b80
+Manager::Manager()
+    : m_syncArchive(*this, AutoVariableString("AI::Planning::Manager"),
+                    AutoVariable::GetSyncManager()),
+      m_Initialized(false),
+      m_player(nullptr),
+      m_priority("m_priority", m_syncArchive, Control::ControlPriority{3}, false),
+      m_unitPlanners("m_unitPlanners", m_syncArchive) {}
 
 // Linux XP2 RVA 0x21b8ce0
 Manager::~Manager() = default;
@@ -196,6 +221,65 @@ void Manager::InitArchive() {
     GameCore::Interfaces::ILoggingManager1 * logging = Context::Globals::GetLogging();
     logging->SetTypeEnabled(AI_PLANNING_LOG,
                             Context::Globals::GetLogging()->IsEnabled(0x10b39140u));
+}
+
+// Linux XP2 RVA 0x21b9280
+void Manager::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool) {
+    if (!(m_priority == priority) || !m_player) return;
+
+    {
+        auto& planners = m_unitPlanners.edit();
+        const Instance empty;
+        planners.push_back_copy(empty, m_player->GetUnits().GetList().Size());
+    }
+
+    auto planner = m_unitPlanners.edit().begin();
+    auto& units = m_player->EditUnits();
+    for (auto unit = units.Begin(); unit != units.End(); ++planner, ++unit) {
+        unit->SetAiPlanner(planner);
+        planner->Initialize(&*unit, m_player->GetTargets(), 2);
+    }
+    RunPlanningJobs();
+}
+
+// Linux XP2 RVA 0x21b9400
+void Manager::DoTurnDeactivate(GameCore::AI::Control::ControlPriority) {
+    m_unitPlanners.edit().clear();
+    auto& units = m_player->EditUnits();
+    for (auto unit = units.Begin(); unit != units.End(); ++unit)
+        unit->SetAiPlanner(nullptr);
+}
+
+// Linux XP2 RVA 0x21b8de0
+void Manager::RunPlanningJobs() {
+    uint uiWorkSize = m_unitPlanners.get().size();
+    if (!uiWorkSize) return;
+
+    Game::Instance::Edit().IncrementGameStateLock();
+    uint uiThreadCount = std::min(
+        uiWorkSize, Formation::Movement::GetInstance().GetMaxPathFinders());
+    if (uiThreadCount <= 1) {
+        for (auto& job : m_unitPlanners.edit()) job.Execute();
+    } else {
+        PlannerInUseVector aPlannersInUse;
+        aPlannersInUse.resize(m_unitPlanners.get().size(), 0);
+        ::Types::Vector<UnitPlanningJob, ::Types::LinearAlloc::Default<1, 0> > kPlanningJobs;
+        kPlanningJobs.resize(uiThreadCount);
+
+        auto* pPlanners = &m_unitPlanners.edit();
+        for (auto& kJob : kPlanningJobs) kJob.Intialize(pPlanners, &aPlannersInUse);
+
+        auto& globalAi = Game::GetInstance().GetGlobalAi();
+        for (uint uiJobInstance = 1; uiJobInstance < kPlanningJobs.size(); ++uiJobInstance)
+            globalAi.SubmitJob(kPlanningJobs[uiJobInstance], "AI Unit Planning");
+        globalAi.RunJobs();
+        kPlanningJobs[0].Execute(0);
+        globalAi.WaitForJobs();
+    }
+
+    for (auto& planner : m_unitPlanners.edit()) planner.DoCombatSimulations();
+    Game::Instance::Edit().DecrementGameStateLock();
+    LogPlanningOutput();
 }
 
 } // namespace GameCore::AI::Planning
