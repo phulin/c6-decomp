@@ -32,7 +32,7 @@
 #include "GameCore/Reporting/Notification/Functions.hpp"
 #include "GameCore/Reporting/Notification/Manager.hpp"
 #include "GameCore/Reporting/Notification/Type.inl"
-#include "GameCore/Stopwatch.hpp"
+#include "GameCore/Stopwatch.inl"
 #include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Unit/Placement.hpp"
 #include "Localization/Functions.hpp"
@@ -823,10 +823,9 @@ void Processor::Update(Instance & kPlayer) {
     if (kPlayer.IsHuman()) {
         stopwatch.SetDisabled(true);
     } else if (GameCore::Stopwatch::GetGlobalEnabled()) {
-        const int playerID = static_cast<int>(kPlayer.GetID());
-        const int turn = static_cast<int>(GameCore::Game::GetInstance().GetCurrentGameTurn());
         message.Format("Player::Processor::Update player=%d turnActive=%d turn=%d",
-                       playerID, static_cast<int>(turnActive), turn);
+                       static_cast<int>(kPlayer.GetID()), static_cast<int>(turnActive),
+                       static_cast<int>(GameCore::Game::GetInstance().GetCurrentGameTurn()));
         stopwatch.SetMessage(message.c_str());
         stopwatch.SetData0(static_cast<int>(kPlayer.GetID()));
     }

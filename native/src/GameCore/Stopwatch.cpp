@@ -87,9 +87,6 @@ void Stopwatch::End() {
 // Linux XP2 RVA 0x2b5cb20
 void Stopwatch::SetMessage(const char * value) { m_szMessage = value; }
 
-// Linux XP2 RVA 0x2b5cb30
-void Stopwatch::SetData0(int value) { m_iData0 = value; }
-
 // Linux XP2 RVA 0x2d525a0
 double Stopwatch::GetDeltaInSeconds() const { return m_dtseconds; }
 

@@ -1,15 +1,10 @@
 #include "FixedPointT.inl"
 #include "FAutoVariableAccess.inl"
 #include "FAutoVariableDestructor.inl"
-#include "GameCore/Player/Treasury.hpp"
+#include "GameCore/Player/Treasury.inl"
 #include "GameCore/ParentPtr.inl"
 
 namespace GameCore::Player {
-
-// Linux XP2 RVA 0x2b9c7f0
-const GameCore::Player::Instance & Treasury::GetPlayer() const {
-    return *m_pPlayer;
-}
 
 GameCore::Player::Instance & Treasury::EditPlayer() {
     return *m_pPlayer;
@@ -37,7 +32,7 @@ GameCore::Player::Instance & Treasury::EditPlayer() {
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Unit.hpp"
-#include "GameCore/Definition/WMD.hpp"
+#include "GameCore/Definition/WMD.inl"
 #include "GameCore/Diplomacy/Deal/Item/Instance.hpp"
 #include "GameCore/Diplomacy/Deal/Manager.hpp"
 #include "GameCore/Game/Capabilities/Manager.hpp"
@@ -457,7 +452,7 @@ void Treasury::DisbandUnit() {
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Unit.hpp"
-#include "GameCore/Definition/WMD.hpp"
+#include "GameCore/Definition/WMD.inl"
 #include "GameCore/Diplomacy/Deal/Item/Instance.hpp"
 #include "GameCore/Diplomacy/Deal/Manager.hpp"
 #include "GameCore/Game/Capabilities/Manager.hpp"
@@ -775,11 +770,6 @@ GameCore::FixedPoint Treasury::GetGoldRateChange() const {
 // Linux XP2 RVA 0x2b9c960
 GameCore::FixedPoint Treasury::GetGoldInterestPercent() const {
     return m_xGoldInterestPercent.get();
-}
-
-// Linux XP2 RVA 0x2b9cdc0
-int Treasury::GetMaintDiscountPerWMDModifier() const {
-    return m_iMaintDiscountPerWMDModifier.get();
 }
 
 // Linux XP2 RVA 0x2bf5460

@@ -732,11 +732,6 @@ namespace GameCore { extern YieldTypes YIELD_CULTURE, YIELD_GOLD, YIELD_SCIENCE,
 
 namespace GameCore::Player {
 
-// Linux XP2 RVA 0x2020280
-GameCore::AI::Diplomatic & Instance::GetDiplomaticAI() {
-    return *m_pkDiplomaticAi;
-}
-
 // Linux XP2 RVA 0x20204a0
 GameCore::AI::Homeland & Instance::GetHomelandAI() {
     return *m_pkHomelandAI;
@@ -829,11 +824,6 @@ const GameCore::AI::CultureAi & Instance::GetCultureAI() const {
 // Linux XP2 RVA 0x1fe2640
 const GameCore::AI::Military & Instance::GetMilitaryAI() const {
     return *m_pkMilitaryAI;
-}
-
-// Linux XP2 RVA 0x1fe27b0
-const GameCore::Player::Stats & Instance::GetStats() const {
-    return *m_pkStats;
 }
 
 // Linux XP2 RVA 0x1fe50a0

@@ -1,3 +1,4 @@
+#include "GameCore/Context/Configuration.inl"
 #include "FAutoVariableAccess.inl"
 #include "FAutoVariableArithmetic.inl"
 #include "FAutoArchiveClassContainer.inl"
@@ -5,7 +6,7 @@
 #include "AutoVariable/Functions.hpp"
 #include "AutoVariableString.hpp"
 #include "ASL/StdLib/Sort.inl"
-#include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/Culture.inl"
 #include "GameCore/ParentPtr.inl"
 
 namespace GameCore::Player {
@@ -78,11 +79,6 @@ Culture::Culture(GameCore::Player::Instance * pPlayer)
       m_iAllGreatWorksTourismModifier("m_iAllGreatWorksTourismModifier", m_syncArchive),
       m_iAllGreatWorksYieldModifier("m_iAllGreatWorksYieldModifier", m_syncArchive) {}
 
-// Linux XP2 RVA 0x2a80080
-const GameCore::Player::Instance & Culture::GetPlayer() const {
-    return *m_pPlayer;
-}
-
 // Linux XP2 RVA 0x2a80c00
 GameCore::Player::Instance & Culture::EditPlayer() {
     return *m_pPlayer;
@@ -147,7 +143,7 @@ GameCore::Player::Instance & Culture::EditPlayer() {
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Signals.hpp"
 #include "GameCore/Player/Processor.hpp"
-#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Manager.inl"
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/Stats.hpp"
@@ -3187,18 +3183,15 @@ void Culture::CheckForDominance() {
     const int iTourists = GetTouristsTo();
     const auto ePlayer = GetPlayer().GetID();
     const auto eTeam = GetPlayer().GetTeam();
-    const auto& aliveMajors = GameCore::Player::Manager::GetInstance().GetAliveMajors();
-    auto major = aliveMajors.begin();
-    const auto majorEnd = aliveMajors.end();
-    for (; major != majorEnd; ++major) {
-        const auto eOtherPlayer = (*major)->GetID();
-        if ((*major)->GetTeam() == eTeam || !GetPlayer().GetDiplomacy().HasMet(eOtherPlayer)) {
+    for (auto* const& majorCiv : GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
+        const auto eOtherPlayer = majorCiv->GetID();
+        if (eTeam == majorCiv->GetTeam() || !GetPlayer().GetDiplomacy().HasMet(eOtherPlayer)) {
             SetDominantOver(eOtherPlayer, false);
             SetTurnsUntilDominant(eOtherPlayer, -1);
             continue;
         }
 
-        const int iStaycationers = (*major)->GetCulture().GetStaycationers();
+        const int iStaycationers = majorCiv->GetCulture().GetStaycationers();
         if (iTourists > iStaycationers) {
             SetTurnsUntilDominant(eOtherPlayer, 0);
             if (IsDominantOver(eOtherPlayer)) continue;
@@ -3275,11 +3268,8 @@ void Culture::CheckForDominance() {
         GetPlayer().GetID(), GameCore::Reporting::Notification::Type(0xe5c810cau),
         GameCore::PlotCoord(), szMessage, szSummary);
 
-    const auto& victoryMajors = GameCore::Player::Manager::GetInstance().GetAliveMajors();
-    auto victoryMajor = victoryMajors.begin();
-    const auto victoryMajorEnd = victoryMajors.end();
-    for (; victoryMajor != victoryMajorEnd; ++victoryMajor) {
-        if (!GetPlayer().GetDiplomacy().HasMet((*victoryMajor)->GetID())) continue;
+    for (auto* const& majorCiv : GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
+        if (!GetPlayer().GetDiplomacy().HasMet(majorCiv->GetID())) continue;
         {
             const auto lookup = Localization::Lookup(
                 "LOC_NOTIFICATION_OTHER_CULTURE_VICTORY_SOON_MESSAGE");
@@ -3294,7 +3284,7 @@ void Culture::CheckForDominance() {
             GetPlayerConfiguration(static_cast<unsigned int>(GetPlayer().GetID())).
             GetCivilizationShortDescription();
         GameCore::Reporting::Notification::Send(
-            (*victoryMajor)->GetID(), GameCore::Reporting::Notification::Type(0x63eaf28cu),
+            majorCiv->GetID(), GameCore::Reporting::Notification::Type(0x63eaf28cu),
             GameCore::PlotCoord(), szMessage, szSummary);
     }
 }

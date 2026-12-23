@@ -108,11 +108,6 @@ int32 GameCore::Definition::WMD::GetFalloutDuration() const {
     return m_FalloutDuration;
 }
 
-// Linux XP2 RVA 0x2b9cdd0
-int32 GameCore::Definition::WMD::GetMaintenance() const {
-    return m_Maintenance;
-}
-
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x20e3270

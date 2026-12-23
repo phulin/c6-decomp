@@ -95,4 +95,14 @@ inline const GameCore::Player::Culture & Instance::GetCulture() const {
     return *m_pkCulture;
 }
 
+// Linux XP2 RVA 0x2020280
+inline GameCore::AI::Diplomatic & Instance::GetDiplomaticAI() {
+    return *m_pkDiplomaticAi;
+}
+
+// Linux XP2 RVA 0x1fe27b0
+inline const GameCore::Player::Stats & Instance::GetStats() const {
+    return *m_pkStats;
+}
+
 } // namespace GameCore::Player
