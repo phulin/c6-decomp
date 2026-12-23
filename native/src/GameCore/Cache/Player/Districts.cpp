@@ -1,3 +1,5 @@
+#include "GameCore/Player/ComponentID.hpp"
+#include "Types/Vector.inl"
 #include "GameCore/Cache/Player/Districts.hpp"
 #include "ReflectedIDContainer.inl"
 #include "GameCore/Cache/District/EventStream/Entry.hpp"
