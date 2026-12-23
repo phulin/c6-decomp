@@ -87,6 +87,8 @@
 0x215c490	GameCore::AI::Operation::Operation	m_backupTarget,m_blockedTurns,m_controlId,m_currentCombatStrength,m_forceReady,m_forceTargetSwitch,m_isEmergency,m_opDefinition,m_opStrength,m_player,m_rallyPoint,m_target,m_targetStrength,m_teams,m_treeControlId,m_treeManagerId,m_warReady
 0x2171680	GameCore::AI::BeliefAnalysis	m_belief,m_beliefClass,m_expectedBonusValue,m_isTaken,m_player
 0x2171710	GameCore::AI::BeliefAnalysis	m_belief,m_beliefClass,m_expectedBonusValue,m_isTaken,m_player
+0x2171a40	GameCore::AI::Religious	m_beliefAnalyzers,m_conversionInfo,m_favoredReligion,m_isInitialized,m_isReligionComplete,m_managedContracts,m_onlyConvertOwnCities,m_player,m_religiousUnitContract,m_yieldPriorityBoost
+0x2171b50	GameCore::AI::Religious	m_beliefAnalyzers,m_conversionInfo,m_favoredReligion,m_isInitialized,m_isReligionComplete,m_managedContracts,m_onlyConvertOwnCities,m_player,m_religiousUnitContract,m_yieldPriorityBoost
 0x2182800	GameCore::AI::ReligiousManager	m_aPlayerReligious
 0x2182880	GameCore::AI::ReligiousManager	m_aPlayerReligious
 0x2183b10	GameCore::AI::TechTreeAnalysis	m_fullValue,m_hasBoost,m_hasTech,m_isLeaf,m_isRepeatable,m_nextTech,m_player,m_tech,m_turnsToResearch,m_value
