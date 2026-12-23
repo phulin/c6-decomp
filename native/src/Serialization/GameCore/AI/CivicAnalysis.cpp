@@ -1,0 +1,29 @@
+#include "GameCore/AI/CivicAnalysis.hpp"
+#include "GameCore/Definition/Civic.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "Serialization/FieldStreams.inl"
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x20280d0
+OStream& operator<<(OStream& stream, const GameCore::AI::CivicAnalysis& value) {
+    const unsigned int version = 2;
+    stream << version;
+    stream << value.m_player->GetID();
+    WriteIndexToHash(stream, static_cast<unsigned int>(value.m_civic),
+                     GameCore::Definitions::GetCivicDefinitions());
+    WriteIndexToHash(stream, static_cast<unsigned int>(value.m_nextCivicNeeded),
+                     GameCore::Definitions::GetCivicDefinitions());
+    stream << value.m_isOwned;
+    stream << value.m_isFavored;
+    stream << value.m_hasBoost;
+    stream << value.m_isRepeatable;
+    stream << value.m_soloValue;
+    stream << value.m_fullValue;
+    stream << value.m_turnsToUnlock;
+    return stream;
+}
+
+} // namespace Serialization

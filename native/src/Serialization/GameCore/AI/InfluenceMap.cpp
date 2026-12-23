@@ -12,4 +12,13 @@ OStream& operator<<(OStream& stream, const GameCore::AI::InfluenceMap& value) {
     return stream;
 }
 
+// Linux XP2 RVA 0x2140e50
+IStream& operator>>(IStream& stream, GameCore::AI::InfluenceMap& value) {
+    unsigned int version;
+    stream >> version;
+    stream >> value.m_influence;
+    ReadVersioned(stream, value.m_religiousInfluence, version, 2, value.m_religiousInfluence);
+    return stream;
+}
+
 } // namespace Serialization

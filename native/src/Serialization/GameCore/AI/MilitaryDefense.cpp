@@ -1,3 +1,6 @@
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "Serialization/Enum.inl"
 #include "GameCore/AI/MilitaryDefense.hpp"
 #include "Serialization/FieldStreams.inl"
 
@@ -18,6 +21,34 @@ IStream& operator>>(IStream& stream, GameCore::AI::MilitaryDefense::Assignment& 
     stream >> version;
     stream >> value.AssignedUnit;
     stream >> value.Location;
+    return stream;
+}
+
+// Linux XP2 RVA 0x21452f0
+OStream& operator<<(OStream& stream, const GameCore::AI::MilitaryDefense& value) {
+    const unsigned int version = 1;
+    stream << version;
+    EnumToStream(stream, value.m_player->GetID());
+    EnumToStream(stream, value.m_type);
+    stream << value.m_subject;
+    stream << value.m_desiredNumUnits;
+    stream << value.m_currentNumUnits;
+    stream << value.m_assignments;
+    return stream;
+}
+
+// Linux XP2 RVA 0x2145370
+IStream& operator>>(IStream& stream, GameCore::AI::MilitaryDefense& value) {
+    unsigned int version;
+    stream >> version;
+    GameCore::PlayerTypes player;
+    EnumFromStream(stream, player);
+    value.m_player = &GameCore::Context::Globals::GetPlayer(player);
+    EnumFromStream(stream, value.m_type);
+    stream >> value.m_subject;
+    stream >> value.m_desiredNumUnits;
+    stream >> value.m_currentNumUnits;
+    stream >> value.m_assignments;
     return stream;
 }
 

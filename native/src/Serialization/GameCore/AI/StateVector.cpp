@@ -12,4 +12,13 @@ OStream& operator<<(OStream& stream, const GameCore::AI::StateVector& value) {
     return stream;
 }
 
+// Linux XP2 RVA 0x2094860
+IStream& operator>>(IStream& stream, GameCore::AI::StateVector& value) {
+    unsigned int version;
+    stream >> version;
+    stream >> value.m_states;
+    ReadVersioned(stream, value.m_isUpdated, version, 2, false);
+    return stream;
+}
+
 } // namespace Serialization
