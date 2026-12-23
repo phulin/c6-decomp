@@ -11,11 +11,6 @@ void GameCore::AI::TacticalUnit::SetAuxIntData(int iAuxData) {
     this->m_iAuxData = iAuxData;
 }
 
-// Linux XP2 RVA 0x21a36a0
-int GameCore::AI::TacticalUnit::GetID() const {
-    return m_iID;
-}
-
 // Linux XP2 RVA 0x21a3930
 int GameCore::AI::TacticalUnit::GetExpectedSelfDamage() const {
     return m_expectedSelfDamage;
@@ -24,11 +19,6 @@ int GameCore::AI::TacticalUnit::GetExpectedSelfDamage() const {
 // Linux XP2 RVA 0x21a3940
 int GameCore::AI::TacticalUnit::GetExpectedTargetDamage() const {
     return m_expectedTargetDamage;
-}
-
-// Linux XP2 RVA 0x21a3a60
-int GameCore::AI::TacticalUnit::GetAuxIntData() const {
-    return m_iAuxData;
 }
 
 // Linux XP2 RVA 0x21a3bb0

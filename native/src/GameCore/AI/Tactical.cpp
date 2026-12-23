@@ -26,7 +26,7 @@
 #include "GameCore/AI/InfluenceMap.hpp"
 #include "GameCore/AI/Planning/Instance.hpp"
 #include "GameCore/AI/TacticalAiRecruiter.hpp"
-#include "GameCore/AI/TacticalUnit.hpp"
+#include "GameCore/AI/TacticalUnit.inl"
 #include "GameCore/AI/TargetList.hpp"
 #include "GameCore/AI/Targets.hpp"
 #include "GameCore/AI/TargetList.inl"
@@ -83,7 +83,7 @@
 #include "GameCore/Rules/Units/Instance.hpp"
 #include "GameCore/Unit/Experience.hpp"
 #include "GameCore/Unit/CManager.hpp"
-#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/FormationAccess.inl"
 #include "GameCore/Unit/Commands/CondemnHeretic.hpp"
 #include "GameCore/Unit/Commands/Delete.hpp"
 #include "GameCore/Unit/Commands/EnterFormation.hpp"
@@ -2248,28 +2248,29 @@ void Tactical::ExecuteChaseTargetMoves() {
 
 // Linux XP2 RVA 0x219fa50
 void Tactical::ExecuteLeaderFormationMoves() {
-    for (::Types::Vector<TacticalUnit, ::Types::LinearAlloc::Default<1, 0>>::iterator it =
-             m_UnitsForMove.begin();
-         it != m_UnitsForMove.end(); ++it) {
+    ::Types::Vector<TacticalUnit, ::Types::LinearAlloc::Default<1, 0> >::const_iterator it;
+    for (it = m_UnitsForMove.begin(); it != m_UnitsForMove.end(); ++it) {
         Unit::Instance* unit = m_pPlayer->GetUnits().Find(it->GetID());
-        if (!unit) continue;
-        const Map::Plot::Instance* targetPlot = it->GetTarget();
-        const PlotCoord targetLocation = targetPlot->GetLocation();
-        Unit::Operations::Manager::Edit().Add(
-            unit, Unit::Operations::MoveTo::MakeRequest(targetLocation.x, targetLocation.y, 0),
-            Unit::Operations::USE_REQUEST);
-        if (unit->GetPlot() == targetPlot) {
-            Unit::Commands::Request request;
-            const Player::UnitID otherId(m_pPlayer->GetID(), it->GetAuxIntData());
-            Unit::Commands::EnterFormation::MakeRequests(otherId, &request);
-            if (Unit::Commands::Manager::Edit().CanStart(unit, request, false, nullptr)) {
-                Unit::Commands::Manager::Edit().Start(unit, request);
-                Unit::Instance* otherUnit = m_pPlayer->GetUnits().Find(it->GetAuxIntData());
-                if (otherUnit) otherUnit->SetProcessedTurn(true);
+        if (unit) {
+            Unit::Operations::Manager::Edit().Add(
+                unit, Unit::Operations::MoveTo::MakeRequest(
+                    it->GetTarget()->GetLocation().x, it->GetTarget()->GetLocation().y, 0),
+                Unit::Operations::USE_REQUEST);
+            if (unit->GetPlot() == it->GetTarget()) {
+                Unit::Commands::Request request;
+                Unit::Commands::EnterFormation::MakeRequests(
+                    Player::UnitID(m_pPlayer->GetID(), it->GetAuxIntData()), &request);
+                if (Unit::Commands::Manager::Edit().CanStart(unit, request, false, nullptr)) {
+                    Unit::Commands::Manager::Edit().Start(unit, request);
+                    Unit::Instance* otherUnit = m_pPlayer->GetUnits().Find(it->GetAuxIntData());
+                    if (otherUnit) {
+                        otherUnit->SetProcessedTurn(true);
+                    }
+                }
             }
+            unit->SetProcessedTurn(true);
+            RemoveUnitFromTurnList(unit->GetID());
         }
-        unit->SetProcessedTurn(true);
-        RemoveUnitFromTurnList(unit->GetID());
     }
 }
 
@@ -2657,19 +2658,17 @@ void Tactical::ExecuteCoastalRaids() {
 
 // Linux XP2 RVA 0x219fe60
 void Tactical::ExecuteMovesToSafety() {
+    ::Types::Vector<TacticalUnit, ::Types::LinearAlloc::Default<1, 0> >::const_iterator it;
     const InfluenceMap& influenceMap = m_pPlayer->GetInfluenceMap();
     ::Types::Vector<PlotCoord, ::Types::LinearAlloc::Default<1, 0> > usedSafetyPoints;
     usedSafetyPoints.reserve(m_UnitsForMove.size());
-    ::Types::Vector<TacticalUnit, ::Types::LinearAlloc::Default<1, 0> >::const_iterator it =
-        m_UnitsForMove.begin();
-    for (; it != m_UnitsForMove.end(); ++it) {
-        Unit::Instance* unit = m_pPlayer->GetUnits().Find(it->GetID());
-        if (!unit) continue;
-        const Map::Plot::Instance* bestPlot = influenceMap.GetSafestMovePlotFor(
-            unit, unit->GetFormation()->GetMovesRemaining(), &usedSafetyPoints, false, PlotCoord(), 0);
-        if (bestPlot) {
-            usedSafetyPoints.push_back(bestPlot->GetLocation());
-            ExecuteMoveToPlot(unit->GetID(), bestPlot->GetLocation(), false);
+    for (it = m_UnitsForMove.begin(); it != m_UnitsForMove.end(); ++it) {
+        if (Unit::Instance* unit = m_pPlayer->GetUnits().Find(it->GetID())) {
+            if (const Map::Plot::Instance* bestPlot = influenceMap.GetSafestMovePlotFor(
+                unit, unit->GetFormation()->GetMovesRemaining(), &usedSafetyPoints, false, PlotCoord(), 0)) {
+                usedSafetyPoints.push_back(bestPlot->GetLocation());
+                ExecuteMoveToPlot(unit->GetID(), bestPlot->GetLocation(), false);
+            }
         }
     }
 }

@@ -1,15 +1,5 @@
 #include "GameCore/AI/HomelandUnit.inl"
 
-// Linux XP2 RVA 0x213ca30
-void GameCore::AI::HomelandUnit::SetID(uint id) {
-    this->m_id = id;
-}
-
-// Linux XP2 RVA 0x213ca40
-void GameCore::AI::HomelandUnit::SetMarkComplete(bool mark) {
-    this->m_markComplete = mark;
-}
-
 // Linux XP2 RVA 0x213d110
 bool GameCore::AI::HomelandUnit::MarkComplete() const {
     return m_markComplete;

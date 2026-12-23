@@ -36,7 +36,7 @@
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/City/Instance.hpp"
-#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Context/Logging.inl"
 #include "GameCore/Definition/AllowedMove.hpp"
 #include "GameCore/Definition/Leader.hpp"
 #include "GameCore/Definition/Improvement.hpp"
@@ -62,10 +62,10 @@
 #include "GameCore/Player/UnitID.hpp"
 #include "GameCore/Interfaces/ILogFile1.hpp"
 #include "GameCore/Interfaces/ILoggingManager1.hpp"
-#include "GameCore/PlotCoord.hpp"
+#include "GameCore/PlotCoord.inl"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "GameCore/Unit/Experience.hpp"
-#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/FormationAccess.inl"
 #include "GameCore/Unit/CManager.hpp"
 #include "GameCore/Unit/Placement.hpp"
 #include "GameCore/Unit/Commands/PlunderTradeRoute.hpp"
@@ -318,7 +318,7 @@ void Homeland::AssignMoves() {
 // Linux XP2 RVA 0x2135c60
 void Homeland::PlotExplorerMoves(bool hasBeenReleased) {
     GameCore::Game::Instance *const game = GameCore::Context::Globals::GetGame();
-    GameCore::Map::Instance & map = game->GetMap();
+    GameCore::Map::Instance *const map = &game->GetMap();
     const GameCore::Player::Units & unitList = m_pPlayer->GetUnits();
     const GameCore::AI::InfluenceMap & influenceMap = m_pPlayer->GetInfluenceMap();
     HomelandUnit order;
@@ -326,13 +326,14 @@ void Homeland::PlotExplorerMoves(bool hasBeenReleased) {
     GameCore::Interfaces::ILogFile1 * log =
         GameCore::Context::Globals::GetLogging()->GetLogFile(AI_TACTICAL_LOGGING);
     const unsigned int moveFlags = hasBeenReleased ? 0x40u : 0x42u;
-    int processingTimes = 0;
-    bool hasExplorerMovesRemaining = false;
     bool hasProcessedExploreMoves = false;
+    bool hasExplorerMovesRemaining = true;
+    int processingTimes = 0;
+    const int MAX_EXPLORE_PROCESS = 3;
     (void)map;
     (void)influenceMap;
 
-    while (true) {
+    while (hasExplorerMovesRemaining && processingTimes < MAX_EXPLORE_PROCESS) {
         hasExplorerMovesRemaining = false;
         for (unsigned int & unitId : m_CurrentTurnUnits) {
             GameCore::Unit::Instance * unit = unitList.Find(unitId);
@@ -349,20 +350,14 @@ void Homeland::PlotExplorerMoves(bool hasBeenReleased) {
             startLocations.push_back(exploreLocation);
             order.SetID(unit->GetID());
             order.SetMarkComplete(false);
-            {
-                GameCore::Unit::Operations::Request moveRequest =
-                    GameCore::Unit::Operations::MoveTo::MakeRequest(
-                        exploreLocation.x, exploreLocation.y, static_cast<int>(moveFlags));
-                order.SetUnitOrder(moveRequest);
-            }
+            order.SetUnitOrder(GameCore::Unit::Operations::MoveTo::MakeRequest(
+                exploreLocation.x, exploreLocation.y, static_cast<int>(moveFlags)));
             hasExplorerMovesRemaining = true;
             m_currentMoves.push_back(order);
         }
         ExecuteCurrentMoves();
         ++processingTimes;
-        if (processingTimes > 2) break;
         hasProcessedExploreMoves = true;
-        if (!hasExplorerMovesRemaining) break;
     }
 }
 
