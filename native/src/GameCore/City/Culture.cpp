@@ -70,6 +70,9 @@ const GameCore::City::Instance & Culture::GetCity() const {
 #include "GameCore/Rules/Placement/Functions.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.hpp"
+#include "GameCore/Reporting/Notification/Functions.hpp"
+#include "GameCore/Reporting/Notification/Type.hpp"
+#include "Localization/Functions.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 #include "Types/Vector.inl"
 #include <cmath>
@@ -793,7 +796,16 @@ void Culture::AnnexPlot(PlotCoord kLocation) {
     if (pkAnnexPlot->GetUnitCount() > 0) {
         Rules::Placement::ExpelOptions kExpelOptions;
         kExpelOptions.eOnFailureAction = Rules::Placement::ExpelOptions::FailureAction(0);
-        kExpelOptions.ExpelFailedHandler = [](Unit::Instance*, PlotCoord, Rules::Placement::ExpelOptions*) {
+        // Linux XP2 RVA 0x2882a00
+        kExpelOptions.ExpelFailedHandler = [](Unit::Instance* unit, PlotCoord location, Rules::Placement::ExpelOptions*) {
+            if (unit && unit->GetDomain() == DomainTypes::DOMAIN_AIR) {
+                auto message = Localization::Lookup("LOC_NOTIFICATION_AIRCRAFT_BASE_OVERRUN_MESSAGE");
+                auto summary = Localization::Lookup("LOC_NOTIFICATION_AIRCRAFT_BASE_OVERRUN_SUMMARY");
+                summary << unit->GetName();
+                Reporting::Notification::Send(unit->GetOwner(), Reporting::Notification::Type(0xf9daff70),
+                                              location, message, summary);
+                return Rules::Placement::ExpelOptions::KILL_ON_FAILURE;
+            }
             return Rules::Placement::ExpelOptions::KEEP_ON_FAILURE;
         };
         Rules::Placement::Get().ExpelFromPlot(kLocation, &kExpelOptions);
