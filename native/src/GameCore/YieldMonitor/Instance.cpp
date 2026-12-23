@@ -78,6 +78,7 @@ void Instance::InitializeTradeYields() {
 
 // Linux XP2 RVA 0x2c662b0
 void Instance::RegisterEvents() {
+    // Linux XP2 RVA 0x2c66950
     const auto ignoreCacheEvent = [](const GameCore::Events::CacheEventData &) {};
     GameCore::Cache::Dispatcher::Register(
         0x9ea4c222,

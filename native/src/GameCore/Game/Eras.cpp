@@ -1483,10 +1483,10 @@ void Eras::DoTurn() {
          });
 
      // Linux XP2 RVA 0x299cd40
-    const auto kSpyCallback = [this](GameCore::PlayerTypes ePlayer, const GameCore::City::Instance* pkCity, bool) {
+     const auto kSpyCallback = [this](GameCore::PlayerTypes ePlayer, GameCore::City::Instance* pkCity, bool) {
          if (!pkCity) return;
          const int iPlayer = static_cast<int>(ePlayer);
-         if (iPlayer == -1 || iPlayer >= static_cast<int>(m_vCurrentScores.get().size())) return;
+         if (iPlayer >= static_cast<int>(m_vCurrentScores.get().size())) return;
          const int iAmount = m_vCurrentScores.get()[iPlayer].iEraScorePerSpySuccessfulMission;
          if (iAmount) ChangeEraScore(ePlayer, iAmount, EraScoreTypes::SPY_SUCCESSFUL_MISSIONS);
      };
@@ -1497,8 +1497,8 @@ void Eras::DoTurn() {
      m_kOnSpySiphonFunds = kSignals.OnSpySiphonFunds.Subscribe(kSpyCallback);
      m_kOnSpyStealTechBoost = kSignals.OnSpyStealTechBoost.Subscribe(kSpyCallback);
      m_kOnSpyFabricateScandal = kSignals.OnSpyFabricateScandal.Subscribe(kSpyCallback);
-     m_kOnSpyFomentUnrest = kSignals.OnSpyFomentUnrest.Subscribe(kSpyCallback);
      m_kOnSpyNeutralizeGovernor = kSignals.OnSpyNeutralizeGovernor.Subscribe(kSpyCallback);
+     m_kOnSpyFomentUnrest = kSignals.OnSpyFomentUnrest.Subscribe(kSpyCallback);
      m_kOnSpyBreachDam = kSignals.OnSpyBreachDam.Subscribe(kSpyCallback);
      m_kOnArtifactExtracted = kSignals.OnArtifactExtracted.Subscribe(
          // Linux XP2 RVA 0x299ce60
