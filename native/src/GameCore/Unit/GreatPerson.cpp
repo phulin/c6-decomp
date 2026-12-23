@@ -282,7 +282,7 @@ bool GreatPerson::CanActivate(
         if (player.GetReligion().HasCreatedReligion()) canActivate = false;
         if (!GameCore::Unit::Operations::FoundReligion::GetEligibleHolyCity(ePlayer, plot)) {
             const GameCore::Definition::District * holySite = GameCore::Definitions::GetDistrictDefinitions().Find(
-                GameCore::Utilities::MakeHash("DISTRICT_HOLY_SITE"));
+                0x32b15d10u);
             res.NeededDistrict = player.GetDistricts().GetBuildDistrict(
                 static_cast<GameCore::DistrictTypes>(holySite->GetCollectionIndex()));
             canActivate = false;
@@ -347,7 +347,7 @@ bool GreatPerson::CanActivate(
 
     if (individualDef->IsActionRequiresIncompleteWonder()) {
         const GameCore::Definition::District * wonderDistrict = GameCore::Definitions::GetDistrictDefinitions().Find(
-            GameCore::Utilities::MakeHash("DISTRICT_WONDER"));
+            0x62f1b509u);
         if (wonderDistrict) {
             res.NeedsIncompleteWonder = true;
             const GameCore::DistrictTypes requiredDistrict = player.GetDistricts().GetBuildDistrict(
@@ -409,10 +409,9 @@ bool GreatPerson::CanActivate(
         }
     }
 
-    const GameCore::Optional<int> goldCost = individualDef->GetActionRequiresGoldCost();
-    if (goldCost.IsValid()) {
-        const GameCore::FixedPoint activationGoldNeeded(goldCost.Get());
-        const GameCore::FixedPoint treasuryGold = player.GetTreasury().GetGoldBalance();
+    if (individualDef->GetActionRequiresGoldCost().IsValid()) {
+        GameCore::FixedPoint activationGoldNeeded(individualDef->GetActionRequiresGoldCost().Get());
+        GameCore::FixedPoint treasuryGold = player.GetTreasury().GetGoldBalance();
         if (treasuryGold < activationGoldNeeded) {
             res.NeededGold = activationGoldNeeded - treasuryGold;
             canActivate = false;
@@ -496,11 +495,11 @@ bool GreatPerson::CanActivate(
             const GameCore::Unit::Instance * plotUnit = GameCore::Unit::CManager::GetUnit(unitID);
             if (!plotUnit || plotUnit->GetMilitaryFormation() != requiredFormation || !plotUnit->IsCombat()
                 || plotUnit->GetOwner() != ePlayer) continue;
-            const GameCore::Definition::Unit * unitDef = plotUnit->GetDefinition();
-            const GameCore::Definition::Unit_XP2 * unitXP2Def = unitDef
-                ? GameCore::Definitions::GetUnit_XP2Definitions().Find(unitDef->GetUnitTypeHash()) : nullptr;
+            if (!plotUnit->GetDefinition()) continue;
+            const GameCore::Definition::Unit_XP2 * unitXP2Def =
+                GameCore::Definitions::GetUnit_XP2Definitions().Find(plotUnit->GetDefinition()->GetUnitTypeHash());
             if (unitXP2Def && !unitXP2Def->IsCanFormMilitaryFormation()) continue;
-            if (unitDef && unitDef->IsUseMaxMeleeTrainedStrength()) continue;
+            if (plotUnit->GetDefinition() && plotUnit->GetDefinition()->IsUseMaxMeleeTrainedStrength()) continue;
             requiredFormationFound = true;
             break;
         }
@@ -578,8 +577,7 @@ bool GreatPerson::CanActivate(
 
     if (individualDef->GetActionRequiresLandMilitaryUnitWithinXTiles().IsValid()) {
         const GameCore::Map::Instance * pkMap = GameCore::Context::Globals::GetMap();
-        const GameCore::Optional<int> landRange = individualDef->GetActionRequiresLandMilitaryUnitWithinXTiles();
-        const int requiredRange = landRange.Get();
+        const int requiredRange = individualDef->GetActionRequiresLandMilitaryUnitWithinXTiles().Get();
         if (requiredRange >= 0) {
             bool militaryUnitFoundWithinRange = false;
             const unsigned int range = static_cast<unsigned int>(requiredRange < 8 ? requiredRange : 8);
@@ -610,8 +608,7 @@ bool GreatPerson::CanActivate(
     if (individualDef->GetActionRequiresEnemyMilitaryUnitWithinXTiles().IsValid()) {
         const GameCore::Map::Instance * pkMap = GameCore::Context::Globals::GetMap();
         const GameCore::Player::Instance & rangePlayer = GameCore::Context::Globals::GetPlayer(ePlayer);
-        const GameCore::Optional<int> enemyRange = individualDef->GetActionRequiresEnemyMilitaryUnitWithinXTiles();
-        const int requiredRange = enemyRange.Get();
+        const int requiredRange = individualDef->GetActionRequiresEnemyMilitaryUnitWithinXTiles().Get();
         if (requiredRange >= 0) {
             bool enemyUnitFoundWithinRange = false;
             const unsigned int range = static_cast<unsigned int>(requiredRange < 8 ? requiredRange : 8);
@@ -689,12 +686,12 @@ bool GreatPerson::CanActivate(
             res.NeedsCityGreatWorkObjectType = GameCore::GreatWorkObjectTypes(-1);
             canActivate = false;
         } else {
+            const GameCore::GreatWorkObjectTypes requiredObjectType =
+                static_cast<GameCore::GreatWorkObjectTypes>(requiredObject->GetCollectionIndex());
             const GameCore::Player::CityID plotCity = plot->GetCityAttributes().GetOwningCity();
             const GameCore::City::Instance * city = GameCore::City::CManager::GetCity(plotCity);
-            if (city && city->GetBuildings().GetNumGreatWorks(
-                            static_cast<GameCore::GreatWorkObjectTypes>(requiredObject->GetCollectionIndex())) <= 0) {
-                res.NeedsCityGreatWorkObjectType =
-                    static_cast<GameCore::GreatWorkObjectTypes>(requiredObject->GetCollectionIndex());
+            if (city && city->GetBuildings().GetNumGreatWorks(requiredObjectType) <= 0) {
+                res.NeedsCityGreatWorkObjectType = requiredObjectType;
                 canActivate = false;
             }
         }
@@ -710,11 +707,9 @@ bool GreatPerson::CanActivate(
     }
 
     if (individualDef->GetActionRequiresMissingBuildingType()) {
-        const GameCore::Definition::Building * missingBuilding =
-            individualDef->GetActionRequiresMissingBuildingTypeReference();
-        if (missingBuilding) {
-            const GameCore::BuildingTypes buildingType =
-                static_cast<GameCore::BuildingTypes>(missingBuilding->GetCollectionIndex());
+        if (individualDef->GetActionRequiresMissingBuildingTypeReference()) {
+            const GameCore::BuildingTypes buildingType = static_cast<GameCore::BuildingTypes>(
+                individualDef->GetActionRequiresMissingBuildingTypeReference()->GetCollectionIndex());
             const GameCore::Player::CityID plotCity = plot->GetCityAttributes().GetOwningCity();
             const GameCore::City::Instance * city = GameCore::City::CManager::GetCity(plotCity);
             if (city && city->GetBuildings().HasBuilding(buildingType)) {
