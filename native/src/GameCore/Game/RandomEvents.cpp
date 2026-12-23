@@ -178,8 +178,7 @@ RandomEvents::~RandomEvents() = default;
 
 // Linux XP2 RVA 0x2a0f460
 void RandomEvents::Reset() {
-    GameCore::Game::Component::IInstance* pInstance = this;
-    pInstance->Initialize(m_pkParent);
+    RandomEvents::Initialize(m_pkParent);
 }
 
 // Linux XP2 RVA 0x2a0f570

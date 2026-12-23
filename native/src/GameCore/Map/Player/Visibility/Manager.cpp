@@ -908,7 +908,7 @@ void Manager::RevealAllPlots(GameCore::PlayerTypes ePlayer) {
         const GameCore::Map::Plot::Instance * pkPlot = pkMap->GetPlot(i);
         if (!pkPlot) continue;
         ChangeVisibilityCount(ePlayer, pkPlot->GetIndex(), 0,
-            GameCore::HiddenVisibilityTypes(-1), false, true, -1, 0,
+            GameCore::HiddenVisibilityTypes(-1), false, false, -1, 1,
             GameCore::Player::ComponentID());
     }
 }
