@@ -1,3 +1,15 @@
+#include "AutoVariable/Functions.hpp"
+#include "GameCore/AI/BehaviorTree/DataEntry.hpp"
+#include "FAutoVariable.inl"
+#include "FAutoArchiveClassContainer.inl"
+#include "FixedPointT.inl"
+#include "Database/IDatabaseConnection1.hpp"
+#include "GameCore/AI/BehaviorTree/Blackboard.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Context/Instance.hpp"
+#include "GameCore/Message/Functions.inl"
+#include "Serialization/FieldStreams.inl"
+#include "Serialization/RecycledIDStreams.inl"
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Interfaces/ILoggingManager1.hpp"
 #include "Database/IDatabaseQuery1.hpp"
@@ -296,6 +308,86 @@ void Manager::OnAiEvent(GameCore::AI::AiEvent aiEvent, GameCore::AI::GameModifie
         if (tree) tree->AssignTrigger(*trigger);
     }
     if (!operation->GetTargetPoint().IsValid()) operation->ForceTargetSwitch();
+}
+
+} // namespace GameCore::AI::BehaviorTree
+
+namespace Serialization {
+OStream& operator<<(OStream&, const GameCore::PlayerTypes&);
+}
+
+namespace GameCore::AI::BehaviorTree {
+
+// Linux XP2 RVA 0x26e4060
+void Manager::Write(Serialization::OStream& stream) const {
+    stream << 1u;
+    stream << m_player->GetID();
+    stream << m_blackboard;
+    stream << m_behaviorTrees;
+}
+
+// Linux XP2 RVA 0x26e40e0
+void Manager::Read(Serialization::IStream& stream) {
+    uint version;
+    int player;
+    stream >> version;
+    stream >> player;
+    m_player = &Context::Globals::GetPlayer(static_cast<PlayerTypes>(player));
+    stream >> m_blackboard;
+    stream >> m_behaviorTrees;
+    InitializeLists();
+    InitializeArchive();
+}
+
+// Linux XP2 RVA 0x26e4150
+Manager::Manager()
+    : m_syncArchive(*this, "AI::BehaviorTree::Manager", AutoVariable::GetSyncManager()),
+      m_blackboard("m_blackboard", m_syncArchive),
+      m_player(nullptr) {}
+
+// Linux XP2 RVA 0x26e4390
+Manager::~Manager() = default;
+
+// Linux XP2 RVA 0x26e4460
+void Manager::Initialize(Player::Instance* player) {
+    m_player = player;
+    m_blackboard.edit().Initialize();
+    InitializeLists();
+    InitializeArchive();
+}
+
+// Linux XP2 RVA 0x26e4490
+void Manager::InitializeLists() {
+    if (GlobalAi::HasAiPersonality(m_player)) {
+        auto* db = Context::Globals::GetContext()->GetGameplayDatabase();
+        m_treeCountQuery.reset(db->Query(
+            "SELECT COUNT(*) AS NumberOfNodes FROM BehaviorTreeNodes BTN INNER JOIN BehaviorTrees BT ON "
+            "BT.TreeName = BTN.TreeName WHERE BT.TreeName = ?", -1));
+        m_treeNodesQuery.reset(db->Query(
+            "SELECT BTN.NodeId, BTN.JumpTo, ND.NodeId, ND.ShapeId, BTN.TreeName FROM BehaviorTreeNodes BTN "
+            "INNER JOIN NodeDefinitions ND ON BTN.NodeType = ND.NodeType WHERE BTN.TreeName = ? ORDER BY "
+            "BTN.NodeId", -1));
+        m_treeNodeDataQuery.reset(db->Query(
+            "SELECT TD.DefnId, DT.DataId, TD.Tag, TD.DefaultData FROM TreeData TD INNER JOIN "
+            "BehaviorTreeNodes BTN ON BTN.NodeId = TD.NodeId AND BTN.TreeName = TD.TreeName INNER JOIN "
+            "NodeDataDefinitions NDD ON NDD.DefnId = TD.DefnId AND NDD.NodeType = BTN.NodeType INNER JOIN "
+            "DataTypes DT ON DT.TypeName = NDD.DataType WHERE TD.NodeId = ? AND TD.TreeName = ? AND "
+            "TD.ParentTag IS NULL ORDER BY TD.DefnId", -1));
+        auto& handler = Context::Globals::GetGame()->GetGlobalAi().GetTriggeredTreesHandler();
+        auto leader = GlobalAi::GetLeaderType(m_player);
+        if (leader != LeaderTypes::NO_LEADER) {
+            const auto* name = Definitions::GetLeaderDefinitions().At(static_cast<uint>(leader))->GetLeaderType();
+            handler.ExecuteLeaderQuery(m_triggeredTrees, name, m_player->GetCivilizationType(), m_player->GetHandicap());
+        }
+    }
+
+    m_turnActivatedSignal = GetOwner()->GetSignals().OnTurnActivate.Subscribe(Message::Slot(this, &Manager::DoTurnActivate));
+    m_turnSignal = GetOwner()->GetSignals().OnDoTurn.Subscribe(Message::Slot(this, &Manager::DoTurn));
+    m_aiEventSignal = GetOwner()->GetSignals().OnAiUnitEvent.Subscribe(Message::Slot(this, &Manager::OnAiEvent));
+    m_connectionSignal = Context::Globals::GetGame()->GetSignals().OnPlayerConnected.Subscribe(
+        Message::Slot(this, &Manager::OnPlayerConnectionChange));
+    m_disconnectionSignal = Context::Globals::GetGame()->GetSignals().OnPlayerDisconnected.Subscribe(
+        Message::Slot(this, &Manager::OnPlayerConnectionChange));
 }
 
 } // namespace GameCore::AI::BehaviorTree
