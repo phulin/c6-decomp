@@ -131,6 +131,14 @@ extern AiTargetType TARGET_RELIGIOUS_UNIT;
 
 extern template const char* const String::Base<String::UTF8>::EmptyString;
 
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x2134bd0
+HomelandAiControlCallbacks::HomelandAiControlCallbacks(GameCore::AI::Homeland * ai)
+    : m_parent(ai) {}
+
+} // namespace GameCore::AI
+
 // Linux XP2 RVA 0x2134c00
 GameCore::AI::Homeland::Homeland()
     : m_syncArchive(*this, AutoVariableString("AI::Homeland"),
@@ -767,9 +775,7 @@ void Homeland::PlotEndTurnMoves() {
         order.SetID(*it);
         order.SetMarkComplete(true);
         {
-            GameCore::Unit::Operations::Request request =
-                GameCore::Unit::Operations::SkipTurn::MakeRequest();
-            order.SetUnitOrder(request);
+            order.SetUnitOrder(GameCore::Unit::Operations::SkipTurn::MakeRequest());
         }
         m_currentMoves.push_back(order);
         if (log && log->IsEnabled()) {
@@ -808,11 +814,9 @@ void Homeland::PlotMoveToSafety() {
                 } else {
                     int acceptableDanger;
                     if (unit->GetBombardCombat() > 0) {
-                        const int combat = unit->GetCombat(false);
-                        const int bombardCombat = unit->GetBombardCombat() -
-                            GameCore::Context::Globals::GetParameters()->
-                                COMBAT_BOMBARD_VS_UNIT_STRENGTH_MODIFIER();
-                        if (combat > bombardCombat) {
+                        if (unit->GetCombat(false) > unit->GetBombardCombat() -
+                                GameCore::Context::Globals::GetParameters()->
+                                    COMBAT_BOMBARD_VS_UNIT_STRENGTH_MODIFIER()) {
                             acceptableDanger = unit->GetCombat(false);
                         } else {
                             acceptableDanger = unit->GetBombardCombat() -
@@ -820,9 +824,7 @@ void Homeland::PlotMoveToSafety() {
                                     COMBAT_BOMBARD_VS_UNIT_STRENGTH_MODIFIER();
                         }
                     } else {
-                        const int combat = unit->GetCombat(false);
-                        const int rangedCombat = unit->GetRangedCombat();
-                        if (combat > rangedCombat) {
+                        if (unit->GetCombat(false) > unit->GetRangedCombat()) {
                             acceptableDanger = unit->GetCombat(false);
                         } else {
                             acceptableDanger = unit->GetRangedCombat();
@@ -1134,7 +1136,7 @@ bool Homeland::IsValidExplorerEndTurnPlot(
         &GameCore::Player::Manager::GetInstance().GetPlayer(unit->GetOwner());
     const GameCore::Map::Player::Visibility::Instance & visibility =
         GameCore::Context::Globals::GetPlayerVisibility(player->GetID());
-    const bool released = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn() <
+    bool released = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn() <
         player->GetTargets().GetReleaseTurn();
     const GameCore::Game::Climate::StormModel & storm =
         GameCore::Game::Climate::Manager::Get().GetStormModel();
@@ -1147,8 +1149,8 @@ bool Homeland::IsValidExplorerEndTurnPlot(
             !player->GetDiplomacy().HasAllied(plot->GetOwner())) return false;
     }
     if (plot->GetUnitCount() > 0) return false;
-    const GameCore::DomainTypes domain = unit->GetDomain();
-    const GameCore::Map::Plot::Instance *const unitPlot = unit->GetPlot();
+    GameCore::DomainTypes domain = unit->GetDomain();
+    const GameCore::Map::Plot::Instance *unitPlot = unit->GetPlot();
     if (plot->GetArea() != unitPlot->GetArea() && !unit->CanEmbark()) {
         if (domain != static_cast<GameCore::DomainTypes>(0) || !plot->IsWater())
             return false;
@@ -1220,12 +1222,12 @@ const GameCore::Map::Plot::Instance * Homeland::GetClosestUnrevealedPlotInRegion
     const GameCore::Map::Player::Visibility::Instance & visibility =
         GameCore::Context::Globals::GetPlayerVisibility(
             static_cast<GameCore::PlayerTypes>(unit->GetOwner()));
-    const int numPlots = map->GetPlotCount();
+    int numPlots = map->GetPlotCount();
     const GameCore::Map::Plot::Instance * bestPlot = nullptr;
     int bestDistance = 0;
     for (int i = 0; i < numPlots; ++i) {
-        const GameCore::Map::Plot::Instance * plot = map->GetPlotUnchecked(i);
-        const unsigned int plotRegion = plot->GetRegion()
+        const GameCore::Map::Plot::Instance *const plot = map->GetPlotUnchecked(i);
+        unsigned int plotRegion = plot->GetRegion()
             ? plot->GetRegion()->GetID() : static_cast<unsigned int>(-1);
         if (std::find(regionIds.begin(), regionIds.end(), plotRegion) == regionIds.end())
             continue;
@@ -1250,13 +1252,13 @@ const GameCore::Map::Plot::Instance * Homeland::GetClosestUnrevealedPlotInArea(
     const GameCore::Map::Player::Visibility::Instance & visibility =
         GameCore::Context::Globals::GetPlayerVisibility(
             static_cast<GameCore::PlayerTypes>(unit->GetOwner()));
-    const int numPlots = map->GetPlotCount();
+    int numPlots = map->GetPlotCount();
     const GameCore::Map::Plot::Instance * bestPlot = nullptr;
     int bestDistance = 0;
     for (int i = 0; i < numPlots; ++i) {
-        const GameCore::Map::Plot::Instance * plot = map->GetPlotUnchecked(i);
+        const GameCore::Map::Plot::Instance *const plot = map->GetPlotUnchecked(i);
         if (!plot) continue;
-        const unsigned int plotArea = plot->GetArea()
+        unsigned int plotArea = plot->GetArea()
             ? static_cast<unsigned int>(plot->GetArea()->GetID())
             : static_cast<unsigned int>(-1);
         if (plotArea != areaId || visibility.IsRevealed(static_cast<unsigned int>(i))) continue;

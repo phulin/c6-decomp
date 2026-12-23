@@ -293,7 +293,7 @@ bool Economic::TryPurchasePlot(const GameCore::PlotCoord & location) {
     GameCore::City::Instance * bestPurchaseCity = nullptr;
     int bestPurchasePrice = -1;
     for (GameCore::City::Instance & city : m_player->EditCities()) {
-        const int price = city.GetGold().GetPlotPurchaseCost(location, false);
+        int price = city.GetGold().GetPlotPurchaseCost(location, false);
         if (price > 0 && (bestPurchaseCity == nullptr || price < bestPurchasePrice)) {
             bestPurchasePrice = price;
             bestPurchaseCity = &city;
@@ -310,7 +310,7 @@ bool Economic::TryPurchasePlot(const GameCore::PlotCoord & location) {
                         GameCore::City::Commands::Manager::Edit().Start(
                             bestPurchaseCity, nullptr, purchaseRequest);
 
-                        const FixedPoint cost{bestPurchasePrice};
+                        FixedPoint cost{bestPurchasePrice};
                         slushFund -= cost - savedForPlots > FixedPoint{0}
                             ? cost - savedForPlots
                             : FixedPoint{0};
@@ -337,7 +337,7 @@ void Economic::PurchasePlots() {
     for (auto it = kPlayerCities.Begin(); it != kPlayerCities.End(); ++it) {
         const GameCore::PlotCoord & plotToBuy = it->GetCityBuildAI().GetBestPlotToBuy();
         if (plotToBuy.IsValid()) {
-            const FixedPoint cost{it->GetGold().GetPlotPurchaseCost(plotToBuy, false)};
+            FixedPoint cost{it->GetGold().GetPlotPurchaseCost(plotToBuy, false)};
             if (cost >= FixedPoint{0}) {
                 if (savedForPlots + slushFund > cost) {
                     if (savedForPlots > oneHalf * cost) {
