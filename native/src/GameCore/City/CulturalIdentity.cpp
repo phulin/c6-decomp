@@ -576,8 +576,8 @@ GameCore::FixedPoint CulturalIdentity::GetIdentityPerTurnPerCitizen() const {
     if (rPlayer.GetCities().GetCapitalCity()) {
         xIdentity -= rPlayer.GetCities().GetCapitalCity()
             ->GetCulturalIdentity().GetExtraIdentityPerTurnPerCitizen();
+        xIdentity += m_xExtraIdentityPerTurnPerCitizen.get();
     }
-    xIdentity += m_xExtraIdentityPerTurnPerCitizen.get();
     if (GetCity().IsCapital())
         xIdentity += FixedPoint(Context::Globals::GetParameters()->CITIZEN_IDENTITY_PRESSURE_CAPITAL());
     GameCore::ProjectTypes eProductionProject =

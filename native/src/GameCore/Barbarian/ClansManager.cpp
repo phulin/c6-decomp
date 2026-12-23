@@ -1025,8 +1025,8 @@ void GameCore::Barbarian::ClansManager::OnUnitEnterBarbarianCamp(
             nearestCityDistance = distance;
     }
     GameCore::Unit::Commands::Request pRequest = GameCore::Unit::Commands::RaidClan::MakeRequest();
-    if (!(nearestCityDistance < 9 || GameCore::Unit::Commands::Manager::Edit().CanStart(
-            pkUnit, pRequest, false, nullptr)))
+    if (nearestCityDistance < 9 || !GameCore::Unit::Commands::Manager::Edit().CanStart(
+            pkUnit, pRequest, false, nullptr))
         pRequest = GameCore::Unit::Commands::DisperseClan::MakeRequest();
     if (GameCore::Unit::Commands::Manager::Edit().CanStart(pkUnit, pRequest, false, nullptr))
         GameCore::Unit::Commands::Manager::Edit().Start(pkUnit, pRequest);

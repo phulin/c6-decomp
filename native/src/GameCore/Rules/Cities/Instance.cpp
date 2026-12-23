@@ -655,7 +655,7 @@ void Instance::OnPostConstructionComplete(GameCore::BuildingTypes eBuilding,
     const auto* buildingDefinition = GameCore::Definitions::GetBuildingDefinitions().At(
         static_cast<std::uint32_t>(eBuilding));
     if (!buildingDefinition || !buildingDefinition->IsIsWonder()) return;
-    WonderConstructionComplete(eBuilding, kBuildingLocation, pkCity, bFromTransfer);
+    PostWonderConstructionComplete(eBuilding, kBuildingLocation, pkCity, bFromTransfer);
 }
 
 // Linux XP2 RVA 0x2bd5110
