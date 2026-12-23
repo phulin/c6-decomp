@@ -71,9 +71,11 @@ const char* GameTurnAtLeast::GetTypeName() {
 // Linux XP2 RVA 0x237a4a0
 bool GameTurnAtLeast::IsTurnAtLeast() const {
     const auto* view = GetSubject()->QueryInterface<IGameInterface>();
-    if (!view) return false;
-    const int turn = view->GetGame()->GetCurrentGameTurn();
-    return turn - view->GetGame()->GetGameStartTurn() >= m_MinGameTurn;
+    if (view) {
+        const int turn = view->GetGame()->GetCurrentGameTurn();
+        if (turn - view->GetGame()->GetGameStartTurn() >= m_MinGameTurn) return true;
+    }
+    return false;
 }
 
 } // namespace GameEffects::Requirements

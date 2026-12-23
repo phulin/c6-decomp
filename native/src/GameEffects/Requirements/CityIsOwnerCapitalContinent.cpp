@@ -58,16 +58,23 @@ void CityIsOwnerCapitalContinent::OnCapitalChanged(GameCore::PlayerTypes player)
 
 // Linux XP2 RVA 0x23773e0
 RequirementState CityIsOwnerCapitalContinent::Test() {
-    const auto* view = GetSubject()->QueryInterface<ICityInterface>();
-    if (!view) view = GetContext()->QueryInterface<ICityInterface>();
-    const auto* city = view ? view->GetCity() : nullptr;
-    if (!city) return RequirementState::NotMet;
-    const auto owner = city->GetOwner();
-    if (owner == GameCore::PlayerTypes::NO_PLAYER) return RequirementState::NotMet;
-    const auto& player = GameCore::Context::Globals::GetPlayer(owner);
-    if (!player.GetCities().GetCapitalCity()) return RequirementState::Met;
-    const auto continent = player.GetCapitalContinent();
-    return continent == city->GetPlot()->GetContinentType() ? RequirementState::Met : RequirementState::NotMet;
+    RequirementState state = RequirementState::NotMet;
+    const auto* cityInterface = GetSubject()->QueryInterface<ICityInterface>();
+    if (!cityInterface) cityInterface = GetContext()->QueryInterface<ICityInterface>();
+    const auto* myCity = cityInterface ? cityInterface->GetCity() : nullptr;
+    if (myCity) {
+        const auto ePlayer = myCity->GetOwner();
+        if (ePlayer != GameCore::PlayerTypes::NO_PLAYER) {
+            const auto& kPlayer = GameCore::Context::Globals::GetPlayer(ePlayer);
+            if (kPlayer.GetCities().GetCapitalCity()) {
+                if (kPlayer.GetCapitalContinent() == myCity->GetPlot()->GetContinentType())
+                    state = RequirementState::Met;
+            } else {
+                state = RequirementState::Met;
+            }
+        }
+    }
+    return state;
 }
 
 } // namespace GameEffects::Requirements

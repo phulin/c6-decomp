@@ -48,10 +48,12 @@ bool AllianceSharesSecretSociety::OnInitialize(const RequirementParameters& para
 // Linux XP2 RVA 0x23afed0
 RequirementState AllianceSharesSecretSociety::Test() {
     const auto* alliance = GetContext()->QueryInterface<IAllianceInterface>();
-    if (!alliance) return RequirementState::NotMet;
-    const auto [first, second, type] = alliance->GetAlliance();
-    const auto society = GameCore::Game::SecretSocietyManager::Get().AreMembersOfSameSociety(first, second);
-    return society == GameCore::SecretSocietyTypes::NO_SECRET_SOCIETY ? RequirementState::NotMet : RequirementState::Met;
+    if (alliance) {
+        const auto [first, second, type] = alliance->GetAlliance();
+        const auto society = GameCore::Game::SecretSocietyManager::Get().AreMembersOfSameSociety(first, second);
+        if (society != GameCore::SecretSocietyTypes::NO_SECRET_SOCIETY) return RequirementState::Met;
+    }
+    return RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

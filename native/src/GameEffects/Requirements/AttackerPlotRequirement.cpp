@@ -87,7 +87,10 @@ void AttackerPlotRequirement::OnUnitMoved(
 // Linux XP2 RVA 0x2374930
 bool AttackerPlotRequirement::IsFixedPlot() {
     const auto* view = GetSubject()->TryQueryInterface<IProposedCombatInterface>();
-    return view && view->GetCombat()->AttackingDistrict;
+    if (view) {
+        if (view->GetCombat()->AttackingDistrict) return true;
+    }
+    return false;
 }
 
 } // namespace GameEffects::Requirements
