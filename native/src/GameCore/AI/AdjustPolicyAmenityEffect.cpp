@@ -23,10 +23,10 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustPolicyAmenityEffect::Init
 // Linux XP2 RVA 0x20ca790
 bool AdjustPolicyAmenityEffect::Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
     const auto* data = static_cast<const PolicyAmenityData*>(baseData);
-    if (!data || !analysis.City || !analysis.Player) return false;
-    const auto value = ValueManager::AmenityValue(*analysis.Player, *analysis.City, data->m_amount,
-        FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
-    analysis.ExpectedBonusValue += unsigned(value.AsInt());
+    if (!data || !analysis.City) return false;
+    analysis.ExpectedBonusValue += unsigned(ValueManager::AmenityValue(
+        *analysis.Player, *analysis.City, data->m_amount, analysis.DiscountRate,
+        analysis.StartTurn, analysis.TimeHorizon).AsInt());
     return true;
 }
 

@@ -25,12 +25,10 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustPolicyHousingEffect::Init
 bool AdjustPolicyHousingEffect::Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
     const auto* data = static_cast<const PolicyHousingData*>(baseData);
     if (!data || !analysis.City) return false;
-    const auto& city = *analysis.City;
     // XP2 passes the signed comparison result as the housing increment.
-    const auto value = ValueManager::HousingModifierValue(city.GetCityBuildAI(), city.GetGrowth(),
-        FixedPoint{analysis.DiscountRate}, city.GetPopulation(), data->m_amount > 0,
-        analysis.StartTurn, analysis.TimeHorizon);
-    analysis.ExpectedBonusValue += unsigned(value.AsInt());
+    analysis.ExpectedBonusValue += unsigned(ValueManager::HousingModifierValue(
+        analysis.City->GetCityBuildAI(), analysis.City->GetGrowth(), analysis.DiscountRate,
+        analysis.City->GetPopulation(), data->m_amount > 0, analysis.StartTurn, analysis.TimeHorizon).AsInt());
     return true;
 }
 
