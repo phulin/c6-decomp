@@ -224,6 +224,11 @@ def scan(image, objects, aliases, wanted, registered):
     copies = defaultdict(list)
     helpers = set(referenced_helpers(registered))
     scoped = unit_helpers(image, registered, wanted)
+    # Implicit members can be the only callers of a file-local helper. Their
+    # relocation proofs become available as we compare unregistered copies.
+    # Defer the helper so object iteration order cannot affect coverage.
+    copy_helpers = defaultdict(set)
+    deferred = defaultdict(list)
     # Reject the entire group if any source has an extra or unattributed copy.
     emitted = defaultdict(set)
     # Template helpers taking local lambdas can be renumbered too. Require
@@ -249,7 +254,12 @@ def scan(image, objects, aliases, wanted, registered):
                     # member encodes the entire enclosing function. Require
                     # both objects to also define that unique function.
                     owner = local_class_owner(name)
-                    if not owner or len(image.functions.get(owner, ())) != 1:
+                    if not owner:
+                        address = hex(originals[0].value)
+                        if address in wanted and name.startswith("_Z"):
+                            deferred[name, address].append((source, obj, symbols, originals[0]))
+                        continue
+                    if len(image.functions.get(owner, ())) != 1:
                         continue
                     ambiguous_owner = (len(obj.functions.get(owner, ())) != 1
                                        or any(s.info != 2 or not s.size for s in symbols))
@@ -272,7 +282,20 @@ def scan(image, objects, aliases, wanted, registered):
                             entry["common_text"] = True
                     entry.update(status=result.status, original_size=orig.size,
                                  candidate_size=len(result.candidate))
+                    if result.status == "relocated" and result.evidence:
+                        copy_helpers[address].update(referenced_helpers([dict(evidence=result.evidence)]))
                 copies[address].append(entry)
+    for caller, proofs in copy_helpers.items():
+        if collapse(copies[caller]) != "relocated":
+            continue
+        for key in proofs:
+            for source, obj, symbols, orig in deferred.pop(key, ()):
+                entry = dict(source=str(source), linkage=orig.name, status="ambiguous")
+                if len(symbols) == 1 and symbols[0].info == 2 and symbols[0].size:
+                    result = compare(image, orig, obj, symbols[0], aliases)
+                    entry.update(status=result.status, original_size=orig.size,
+                                 candidate_size=len(result.candidate))
+                copies[hex(orig.value)].append(entry)
     for name, sources in emitted.items():
         mapping = scoped[name]
         if {str(src) for src in sources} != mapping.keys():
