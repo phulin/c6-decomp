@@ -1,12 +1,23 @@
 #include "GameCore/AI/BarbarianKnowledge.inl"
 #include "AutoVariableString.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Combat/Manager.hpp"
+#include "GameCore/Unit/Instance.hpp"
 
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x1fff4b0
 void BarbarianKnowledge::IncrementTurn() {
     m_turnsSinceObservation = int(unsigned(m_turnsSinceObservation) + 1);
+}
+
+// Linux XP2 RVA 0x1fff4c0
+void BarbarianKnowledge::UpdateCamp(const GameCore::Map::Plot::Instance & plot) {
+    m_turnsSinceObservation = 0;
+    const auto* unit = GameCore::Combat::Manager::GetBestDefender(
+        plot.GetLocation(), static_cast<GameCore::PlayerTypes>(-1),
+        static_cast<GameCore::PlayerTypes>(-1), nullptr, 1);
+    m_guard = unit ? unit->GetType() : static_cast<GameCore::UnitTypes>(-1);
 }
 
 } // namespace GameCore::AI
