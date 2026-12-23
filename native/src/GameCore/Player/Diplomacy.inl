@@ -15,4 +15,9 @@ inline GameCore::Player::DiplomacyBlackboard & Diplomacy::GetBlackboard() {
     return m_blackboard.edit();
 }
 
+// Linux XP2 RVA 0x206da50
+inline const GameCore::Player::DiplomacyBlackboard & Diplomacy::GetBlackboard() const {
+    return m_blackboard.get();
+}
+
 } // namespace GameCore::Player

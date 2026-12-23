@@ -84,7 +84,7 @@
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Messages/DiplomacyDeal.hpp"
-#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/Diplomacy.inl"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Instance.hpp"
