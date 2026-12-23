@@ -1,4 +1,5 @@
 #include "GameCore/Player/ComponentID.inl"
+#include "GameCore/Player/ComponentIDAccess.inl"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Plot/CityAttributes.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
@@ -44,6 +45,7 @@
 #include "GameCore/Trade/Manager.hpp"
 #include "GameCore/Types/Functions.hpp"
 #include "GameCore/Unit/Espionage.hpp"
+#include "GameCore/Unit/FormationAccess.inl"
 #include "GameCore/Unit/IInstance.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
@@ -151,7 +153,7 @@ void CoastalLowlandDataHandler::AddCoastalLowland(int iPlotIndex, GameCore::Coas
     }
     if (!GameCore::Context::Globals::IsGenerating()) {
         GameCore::Reporting::Event::Type kType(0xb3269430, 0xd1bb3ea);
-        const GameCore::PlotCoord& kCoord = GetParent().GetPlotXY(iPlotIndex);
+        const GameCore::PlotCoord kCoord = GetParent().GetPlotXY(iPlotIndex);
         GameCore::Reporting::Value kPlotValue(0x8c468e3c, kCoord);
         GameCore::Reporting::Value kLowlandValue(0xb7da8da, static_cast<int>(iLowlandIndex));
         GameCore::Reporting::Value kAddedValue(0x6e05ff7, bAdded);
@@ -166,8 +168,7 @@ void CoastalLowlandDataHandler::SetFlooded(int iPlotIndex, bool bNewValue) {
     pkTile->m_bFlooded = bNewValue;
     if (!GameCore::Context::Globals::IsGenerating()) {
         GameCore::Reporting::Event::Type kType(0xfc5eac6e, 0x1c8fa8d7);
-        const GameCore::PlotCoord& kCoord = GetParent().GetPlotXY(iPlotIndex);
-        GameCore::Reporting::Value kPlotValue(0x8c468e3c, kCoord);
+        GameCore::Reporting::Value kPlotValue(0x8c468e3c, GetParent().GetPlotXY(iPlotIndex));
         GameCore::Reporting::Value kValue(0x15808e44, bNewValue);
         const auto& kVisibility = GetParent().GetPlayerVisibility();
         const GameCore::PlayerTypes eObserver = GameCore::Context::Globals::GetLocalObserver();
@@ -187,8 +188,7 @@ void CoastalLowlandDataHandler::SetSubmerged(int iPlotIndex, bool bNewValue) {
     pkTile->m_bSubmerged = bNewValue;
     if (!GameCore::Context::Globals::IsGenerating()) {
         GameCore::Reporting::Event::Type kType(0xfc5eac6e, 0x9fa0d089);
-        const GameCore::PlotCoord& kCoord = GetParent().GetPlotXY(iPlotIndex);
-        GameCore::Reporting::Value kPlotValue(0x8c468e3c, kCoord);
+        GameCore::Reporting::Value kPlotValue(0x8c468e3c, GetParent().GetPlotXY(iPlotIndex));
         GameCore::Reporting::Value kValue(0x15808e44, bNewValue);
         const auto& kVisibility = GetParent().GetPlayerVisibility();
         const GameCore::PlayerTypes eObserver = GameCore::Context::Globals::GetLocalObserver();
@@ -208,8 +208,7 @@ void CoastalLowlandDataHandler::SetProtected(int iPlotIndex, bool bNewValue) {
     pkTile->m_bProtected = bNewValue;
     if (!GameCore::Context::Globals::IsGenerating()) {
         GameCore::Reporting::Event::Type kType(0xfc5eac6e, 0xc86a06f6);
-        GameCore::PlotCoord kCoord = GetParent().GetPlotXY(iPlotIndex);
-        GameCore::Reporting::Value kPlotValue(0x8c468e3c, kCoord);
+        GameCore::Reporting::Value kPlotValue(0x8c468e3c, GetParent().GetPlotXY(iPlotIndex));
         GameCore::Reporting::Value kValue(0x15808e44, bNewValue);
         const auto& kVisibility = GetParent().GetPlayerVisibility();
         const GameCore::PlayerTypes eObserver = GameCore::Context::Globals::GetLocalObserver();
@@ -249,21 +248,26 @@ void CoastalLowlandDataHandler::FloodCoast(GameCore::CoastalLowlandTypes eLowlan
     };
 
     const GameCore::Map::Instance& kMap = GetParent();
-    eastl::set<GameCore::Player::CityID> kMitigatingCities;
+    using CityIDSet = eastl::set<GameCore::Player::CityID>;
+    CityIDSet kMitigatingCities;
     eastl::vector<BestPlotEntry> aBestTargetPlots;
-    GameCore::Player::Manager& kPlayerManager = GameCore::Player::Manager::GetInstance();
+    const GameCore::Player::Manager& kPlayerManager = GameCore::Player::Manager::GetInstance();
     aBestTargetPlots.resize(kPlayerManager.GetAliveMajorsCount());
     bool bSomethingFlooded = false;
     const auto& aCoastalLowlands = m_aCoastalLowlands.get();
     for (const auto& kTile : aCoastalLowlands) {
         if (kTile.m_eLowland != eLowlandType) continue;
-        const GameCore::Map::Plot::Instance* pkPlot = kMap.GetPlot(kTile.m_iPlotIndex);
+        const GameCore::Map::Plot::Instance* const pkPlot = kMap.GetPlot(kTile.m_iPlotIndex);
         if (pkPlot->IsCity()) continue;
         GameCore::Player::CityID kCityID = pkPlot->GetCityAttributes().GetOwningCity();
         if (kCityID.IsValid()) {
-            if (kMitigatingCities.find(kCityID) != kMitigatingCities.end()) continue;
-            if (HasFloodProtection(kCityID, nullptr, nullptr)) {
-                kMitigatingCities.insert(kCityID);
+            if (kMitigatingCities.find(kCityID) == kMitigatingCities.end()) {
+                if (HasFloodProtection(kCityID, nullptr, nullptr)) {
+                    kMitigatingCities.insert(
+                        static_cast<const GameCore::Player::CityID&>(kCityID));
+                    continue;
+                }
+            } else {
                 continue;
             }
         }
@@ -274,7 +278,7 @@ void CoastalLowlandDataHandler::FloodCoast(GameCore::CoastalLowlandTypes eLowlan
         for (const GameCore::PlayerTypes ePlayer : aAliveMajors) {
             BestPlotEntry& kEntry = aBestTargetPlots[uiPlayerIndex++];
             if (kEntry.eScore == BestPlotEntry::OWNER_VISIBLE) continue;
-            const GameCore::RevealedState ePlotRevealedState = kMap.GetPlayerVisibility(ePlayer).GetRevealedState(kTile.m_iPlotIndex);
+            GameCore::RevealedState ePlotRevealedState = kMap.GetPlayerVisibility(ePlayer).GetRevealedState(kTile.m_iPlotIndex);
             BestPlotEntry::ScoreValues eScore = BestPlotEntry::NONE;
             if (ePlotRevealedState == GameCore::RevealedState(1)) {
                 eScore = BestPlotEntry::REVEALED;
@@ -290,7 +294,7 @@ void CoastalLowlandDataHandler::FloodCoast(GameCore::CoastalLowlandTypes eLowlan
     }
 
     GameCore::Game::Instance& kGame = GameCore::Game::GetInstance();
-    for (const GameCore::Player::CityID kCityID : kMitigatingCities) {
+    for (GameCore::Player::CityID kCityID : kMitigatingCities) {
         kGame.GetSignals().OnCoastalFloodMitigated.Dispatch(kCityID, eLowlandType);
         GameCore::Reporting::Event::Type kType(0xe55646ce);
         GameCore::Reporting::Event::Send(kType, kCityID);
@@ -307,7 +311,7 @@ void CoastalLowlandDataHandler::FloodCoast(GameCore::CoastalLowlandTypes eLowlan
         if (eEvent != GameCore::RandomEventTypes(-1)) {
             const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::RandomEvent>& pRandomEvents =
                 GameCore::Definitions::GetRandomEventDefinitions();
-            const GameCore::Definition::RandomEvent* pkEvent = pRandomEvents.Find(static_cast<unsigned int>(eEvent));
+            const GameCore::Definition::RandomEvent* const pkEvent = pRandomEvents.Find(static_cast<unsigned int>(eEvent));
             if (pkEvent && pkEvent->GetLongDescription()) {
                 Localization::String szTemp(szSummary);
                 szSummary = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_RISING_SEA_LEVEL_SUMMARY_TEMPLATE"));
@@ -329,7 +333,7 @@ void CoastalLowlandDataHandler::FloodCoast(GameCore::CoastalLowlandTypes eLowlan
             GameCore::Reporting::Event::Send(kType, static_cast<int>(ePlayer));
         }
     }
-    const int gameTurn = kGame.GetCurrentGameTurn();
+    int gameTurn = kGame.GetCurrentGameTurn();
     GameCore::Interfaces::ILogFile1* log = GameCore::Context::Globals::GetLogging()->GetLogFile(0x139cb572);
     if (log) {
         String::Basic logMessage;
@@ -355,7 +359,7 @@ void CoastalLowlandDataHandler::SubmergeCoast(GameCore::CoastalLowlandTypes eLow
         if (iSubmergedIndex == -1) iSubmergedIndex = kTile.m_iPlotIndex;
     }
     if (iSubmergedIndex < 0) return;
-    const GameCore::PlotCoord kLocation = GetParent().GetPlot(iSubmergedIndex)->GetLocation();
+    GameCore::PlotCoord kLocation = GetParent().GetPlot(iSubmergedIndex)->GetLocation();
     const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::CoastalLowland>& pCoastalLowlands =
         GameCore::Definitions::GetCoastalLowlandDefinitions();
     Localization::String szMessage;
@@ -367,7 +371,7 @@ void CoastalLowlandDataHandler::SubmergeCoast(GameCore::CoastalLowlandTypes eLow
     if (eEvent != GameCore::RandomEventTypes(-1)) {
         const GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::RandomEvent>& pRandomEvents =
             GameCore::Definitions::GetRandomEventDefinitions();
-        const GameCore::Definition::RandomEvent* pkEvent = pRandomEvents.Find(static_cast<unsigned int>(eEvent));
+        const GameCore::Definition::RandomEvent* const pkEvent = pRandomEvents.Find(static_cast<unsigned int>(eEvent));
         if (pkEvent && pkEvent->GetLongDescription()) {
             Localization::String szTemp(szSummary);
             szSummary = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_RISING_SEA_LEVEL_SUMMARY_TEMPLATE"));
@@ -376,18 +380,13 @@ void CoastalLowlandDataHandler::SubmergeCoast(GameCore::CoastalLowlandTypes eLow
         }
     }
     const GameCore::Player::Manager& kPlayerManager = GameCore::Player::Manager::GetInstance();
-    const GameCore::Player::List& aAliveMajors = kPlayerManager.GetAliveMajors();
-    for (GameCore::Player::Instance* pkPlayer : aAliveMajors) {
-        const GameCore::PlayerTypes ePlayer = pkPlayer->GetID();
-        const GameCore::Map::Player::Visibility::Instance& playerVisibility = GameCore::Context::Globals::GetPlayerVisibility(ePlayer);
-        GameCore::PlotCoord kPlayerLocation = kLocation;
-        if (!playerVisibility.IsVisible(kPlayerLocation)) kPlayerLocation.SetInvalid();
-        GameCore::Reporting::Notification::Type kNotification(0x604d1396);
-        GameCore::Reporting::Notification::Send(ePlayer, kNotification, kPlayerLocation, szMessage, szSummary);
-        GameCore::Reporting::Event::Type kType(0xb67b6b53);
-        GameCore::Reporting::Event::Send(kType, static_cast<int>(ePlayer));
+    for (GameCore::Player::Instance* pkPlayer : kPlayerManager.GetAliveMajors()) {
+        const GameCore::Map::Player::Visibility::Instance& playerVisibility = GameCore::Context::Globals::GetPlayerVisibility(pkPlayer->GetID());
+        if (!playerVisibility.IsVisible(kLocation)) kLocation.SetInvalid();
+        GameCore::Reporting::Notification::Type kNotification(0x44e27fc);
+        GameCore::Reporting::Notification::Send(pkPlayer->GetID(), kNotification, kLocation, szMessage, szSummary);
     }
-    const int gameTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
+    int gameTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
     GameCore::Interfaces::ILogFile1* log = GameCore::Context::Globals::GetLogging()->GetLogFile(0x139cb572);
     if (log) {
         String::Basic logMessage;
@@ -426,21 +425,21 @@ void CoastalLowlandDataHandler::SubmergeTile(int iPlotIndex) {
     for (uint uiLayer = 0; uiLayer < 4; ++uiLayer) {
         GameCore::Map::ComponentIDFixedVector aPlotUnits = kMap.GetUnits().GetUnits(kPlotLocation, uiLayer);
         for (GameCore::Player::ComponentID kUnitID : aPlotUnits) {
-            const GameCore::PlayerTypes ePlayer = kUnitID.GetPlayer();
+            GameCore::PlayerTypes ePlayer = kUnitID.GetPlayer();
             GameCore::Player::Units& kPlayerUnits = GameCore::Context::Globals::EditPlayer(ePlayer).EditUnits();
             GameCore::Unit::Instance* pkUnit = kPlayerUnits.Find(kUnitID.GetID());
             if (!pkUnit) continue;
             if (pkUnit->GetDefinition()->IsSpy()) {
-                const GameCore::UnitOperationTypes operation = pkUnit->GetEspionage().GetOperation();
+                GameCore::UnitOperationTypes operation = pkUnit->GetEspionage().GetOperation();
                 if (operation != GameCore::UnitOperationTypes(-1)) {
                     GameCore::Unit::Operations::Manager::Edit().Clear(pkUnit);
                     GameCore::Rules::Espionage::Get().AbortMission(operation, pkUnit);
                 }
             } else if (pkUnit->GetDefinition()->IsMakeTradeRoute()) {
                 if (pkUnit->GetTrade().IsOnActiveRoute()) {
-                    const GameCore::Player::CityID kOrigin = pkUnit->GetTrade().GetLastOriginTradeCity();
-                    const GameCore::Player::CityID kDestination = pkUnit->GetTrade().GetLastDestinationTradeCity();
-                    GameCore::Trade::Manager::Edit().CancelRoute(kOrigin, kDestination);
+                    GameCore::Trade::Manager::Edit().CancelRoute(
+                        pkUnit->GetTrade().GetLastOriginTradeCity(),
+                        pkUnit->GetTrade().GetLastDestinationTradeCity());
                 } else {
                     GameCore::PlotCoord alternateLocation;
                     alternateLocation.SetInvalid();
@@ -460,7 +459,7 @@ void CoastalLowlandDataHandler::SubmergeTile(int iPlotIndex) {
     kTerrainBuilder.SetFeatureType(pkPlot, GameCore::FeatureTypes(-1), GameCore::DirectionTypes(-1));
     kTerrainBuilder.SetTerrainType(pkPlot, GameCore::TerrainTypes(15));
     GameCore::Map::Resource::Builder& kResourceBuilder = GameCore::Context::Globals::EditMap()->GetResourceBuilder();
-    const GameCore::ResourceTypes eOldResource = pkPlot->GetResourceType();
+    GameCore::ResourceTypes eOldResource = pkPlot->GetResourceType();
     kResourceBuilder.SetResourceType(pkPlot, GameCore::ResourceTypes(-1), 0);
     if (eOldResource != GameCore::ResourceTypes(-1)) {
         const GameCore::Definition::Resource* pkOldResource = GameCore::Definitions::GetResourceDefinitions().Find(static_cast<unsigned int>(eOldResource));
