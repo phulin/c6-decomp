@@ -382,6 +382,7 @@ def _render(record, records, problems, parents, anonymous):
         "GameCore::AI::BehaviorTree::SharedData": [
             ("Factory", "0x26e1a88, 0x26e1b9b, 0x26e1dc8")],
         "GameCore::AI::BehaviorTree::BehaviorTree": [
+            ("Factory", "0x26e0ebb, 0x26e0ee1, 0x26e0ef8, 0x26e0f48"),
             ("Manager", "0x26e4e70, 0x26e4f0e, 0x26e53fe, 0x26e546e")],
         "GameCore::Shared::GameSummaryRepository": [
             ("GameCore::GameSummary::Instance", "0x2a21588, 0x2a21685")],
