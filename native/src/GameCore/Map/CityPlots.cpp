@@ -83,26 +83,19 @@ void CityPlots::SetValidDomains(Plot::Instance* plot) {
 
 // Linux XP2 RVA 0x2a41b40
 bool CityPlots::IsValidForDomain(const Plot::Instance* plot, DomainTypes domain) const {
-    bool valid = true;
     switch (domain) {
     case DomainTypes::DOMAIN_SEA:
-        if (!plot->IsWater() &&
-            (!plot->IsCity() || !plot->IsCoastalLand(1))) valid = false;
-        break;
-    case DomainTypes::DOMAIN_IMMOBILE:
-    case DomainTypes::DOMAIN_HOVER:
-        valid = false;
-        break;
+        if (!plot->IsWater() && (!plot->IsCity() || !plot->IsCoastalLand(1)))
+            return false;
+        return true;
     case DomainTypes::DOMAIN_LAND:
-        valid = !plot->IsWater();
-        break;
+        return !plot->IsWater();
     case DomainTypes::DOMAIN_AIR:
-        break;
+    case DomainTypes::DOMAIN_HOVER:
+        return true;
     default:
-        valid = false;
-        break;
+        return false;
     }
-    return valid;
 }
 
 // Linux XP2 RVA 0x2a41ca0
