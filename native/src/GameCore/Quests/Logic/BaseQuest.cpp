@@ -119,10 +119,9 @@ void BaseQuest::StartQuest(QuestData& questData, PlayerTypes client, PlayerTypes
     PlotCoord location;
     if (player.GetCities().GetCapitalCity())
         location = player.GetCities().GetCapitalCity()->GetLocation();
-    Reporting::Notification::Type notificationType(0xf7f19007u);
-    Player::ComponentID target(client, 0, Player::ComponentID::PLAYER);
     Reporting::Notification::Send(
-        actor, notificationType, target, location, message, summary);
+        actor, Reporting::Notification::Type(0xf7f19007u),
+        Player::ComponentID(client, 0, Player::ComponentID::PLAYER), location, message, summary);
 }
 
 // Linux XP2 RVA 0x2c95530
@@ -143,11 +142,9 @@ bool BaseQuest::CompleteQuest(QuestData& questData) {
     PlotCoord location;
     if (player.GetCities().GetCapitalCity())
         location = player.GetCities().GetCapitalCity()->GetLocation();
-    const PlayerTypes actor = questData.m_eActor;
-    Reporting::Notification::Type notificationType(0xa2fb7757u);
-    Player::ComponentID target(questData.m_eClient, 0, Player::ComponentID::PLAYER);
     Reporting::Notification::Send(
-        actor, notificationType, target, location, message, summary);
+        questData.m_eActor, Reporting::Notification::Type(0xa2fb7757u),
+        Player::ComponentID(questData.m_eClient, 0, Player::ComponentID::PLAYER), location, message, summary);
     CompleteQuest_Impl(questData);
     return true;
 }

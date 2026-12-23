@@ -13,7 +13,7 @@
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Map/River/Manager.hpp"
 #include "GameCore/Player/Cities.hpp"
-#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/ComponentIDAccess.inl"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"
@@ -103,7 +103,8 @@ void CityBuiltMomentDispatcher::OnSignal(const GameCore::City::Instance* city,
         moment.SetExtraData(GameCore::MomentDataTypes::MOMENT_DATA_TARGET_PLAYER,
                             static_cast<int>(nearby.GetOwner()));
         moment.SetCityName(city->GetName());
-        if (const auto* other = GameCore::City::CManager::GetCity(nearby))
+        const auto* const other = GameCore::City::CManager::GetCity(nearby);
+        if (other)
             moment.SetOtherCityName(other->GetName());
         HandleMoment(moment);
     }

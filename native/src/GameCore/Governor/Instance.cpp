@@ -24,6 +24,7 @@
 #include "Localization/Functions.hpp"
 #include "Localization/String.hpp"
 #include "String/Functions.hpp"
+#include "String/BasicT.inl"
 #include "Types/Vector.inl"
 
 // Linux XP2 RVA 0x2b0d770
@@ -318,15 +319,11 @@ void Instance::SetEstablished(bool established) {
 
     Localization::String szSummary = Localization::Lookup(
         "LOC_NOTIFICATION_GOVERNOR_ESTABLISHED_IN_CITY_SUMMARY");
-    {
-        const auto governorName = GetName();
-        szSummary << Localization::Lookup(governorName.c_str());
-    }
+    szSummary << Localization::Lookup(GetName().c_str());
     szSummary << Localization::Lookup(sCityName);
 
-    const auto owner = GetOwner();
     GameCore::Reporting::Notification::Send(
-        owner, GameCore::Reporting::Notification::Type(0x348a9494u),
+        GetOwner(), GameCore::Reporting::Notification::Type(0x348a9494u),
         GetAssignedCity()->GetLocation(), szMessage, szSummary);
 
     auto& kPlayer = GameCore::Context::Globals::GetPlayer(m_eOwningPlayer);
