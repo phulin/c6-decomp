@@ -1,4 +1,5 @@
 #include "GameEffects/Requirements/UnitPromotionClassMatches.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definitions/GetUnitDefinitions.hpp"
 #include "GameCore/Player/Instance.hpp"
@@ -27,15 +28,17 @@ bool UnitPromotionClassMatches::OnInitialize(
     const GameEffects::RequirementParameters & parameters) {
     GameEffects::ArgumentProcessor arguments(parameters);
     const auto promotionClass = arguments.GetStringValue("UnitPromotionClass", "");
-    const auto & subject = GetSubject();
-    const auto * unitInterface = subject->TryQueryInterface<GameEffects::IUnitInterface>();
+    auto state = GameEffects::RequirementState::NeverMet;
+
     const GameCore::Unit::Instance * unit = nullptr;
+    const auto & subject = GetSubject();
+    auto * unitInterface = subject->TryQueryInterface<GameEffects::IUnitInterface>();
     if (unitInterface) {
         unit = unitInterface->GetUnit();
     } else {
-        const auto * playerInterface =
+        auto * playerInterface =
             GetContext()->TryQueryInterface<GameEffects::IPlayerInterface>();
-        const auto * combatInterface =
+        auto * combatInterface =
             subject->TryQueryInterface<GameEffects::IProposedCombatInterface>();
         if (playerInterface && combatInterface) {
             const auto * player = playerInterface->GetPlayer();
@@ -46,11 +49,9 @@ bool UnitPromotionClassMatches::OnInitialize(
         }
     }
 
-    bool hasUnit = false;
     if (unit) {
-        auto state = GameEffects::RequirementState::NeverMet;
-        const auto * definition = GameCore::Definitions::GetUnitDefinitions().At(
-            static_cast<uint32_t>(unit->GetType()));
+        const auto & unitDefinitions = GameCore::Definitions::GetUnitDefinitions();
+        const auto * definition = unitDefinitions.At(static_cast<uint32_t>(unit->GetType()));
         if (definition) {
             const auto * actual = definition->GetPromotionClass();
             if (actual && promotionClass == actual) {
@@ -58,9 +59,9 @@ bool UnitPromotionClassMatches::OnInitialize(
             }
         }
         SetState(state);
-        hasUnit = true;
+        return true;
     }
-    return hasUnit;
+    return false;
 }
 
 } // namespace GameEffects::Requirements

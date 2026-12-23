@@ -5,6 +5,11 @@
 
 namespace GameCore::Game {
 
+// Linux XP2 RVA 0x2425350
+inline const GameCore::Map::Instance & Instance::GetMap() const {
+    return *m_pkMap;
+}
+
 // Linux XP2 RVA 0x24212c0
 inline ::Data::TypedVariantMap& Instance::EditDynamicProperties() {
     return m_kProperties.edit();

@@ -1,6 +1,6 @@
 #include "GameEffects/Requirements/CombatResultsUnitDied.hpp"
 #include "GameCore/Combat/CombatMemberTypes.hpp"
-#include "GameCore/Combat/Member.hpp"
+#include "GameCore/Combat/Member.inl"
 #include "GameCore/Combat/Results.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
@@ -25,27 +25,27 @@ bool CombatResultsUnitDied::OnInitialize(const GameEffects::RequirementParameter
     const bool excludeBarbs = arguments.GetBooleanValue("ExcludeBarbs", false);
 
     GameEffects::RequirementState state = GameEffects::RequirementState::NeverMet;
-    if (const auto * combatResultsInterface =
-            GetSubject()->QueryInterface<GameEffects::ICombatResultsInterface>()) {
+    auto * combatResultsInterface = GetSubject()->QueryInterface<GameEffects::ICombatResultsInterface>();
+    if (combatResultsInterface) {
         const auto * results = combatResultsInterface->GetCombatResults();
-        const auto * defender = results->GetCombatMember(GameCore::Combat::MEMBER_DEFENDER);
-        const auto * attacker = results->GetCombatMember(GameCore::Combat::MEMBER_ATTACKER);
+        const GameCore::Combat::Member * defender;
+        const GameCore::Combat::Member * attacker;
+        defender = results->GetCombatMember(GameCore::Combat::MEMBER_DEFENDER);
+        attacker = results->GetCombatMember(GameCore::Combat::MEMBER_ATTACKER);
         if (defender->IsUnit() && defender->GetMaxHitPoints() <= defender->GetFinalDamageTo()) {
-            bool special = GameCore::Player::Manager::GetInstance().IsBarbarian(defender->GetPlayer());
-            if (!special) {
-                special = GameCore::Player::Manager::GetInstance().IsFreeCities(defender->GetPlayer());
+            state = GameEffects::RequirementState::AlwaysMet;
+            const bool isBarb = GameCore::Player::Manager::GetInstance().IsBarbarian(defender->GetPlayer()) ||
+                                GameCore::Player::Manager::GetInstance().IsFreeCities(defender->GetPlayer());
+            if ((excludeBarbs && isBarb) || (onlyBarbs && !isBarb)) {
+                state = GameEffects::RequirementState::NeverMet;
             }
-            const bool excluded = excludeBarbs & special;
-            const bool met = (!onlyBarbs | special) ^ excluded;
-            state = static_cast<GameEffects::RequirementState>(3 - static_cast<int>(met));
         } else if (attacker->IsUnit() && attacker->GetMaxHitPoints() <= attacker->GetFinalDamageTo()) {
-            bool special = GameCore::Player::Manager::GetInstance().IsBarbarian(attacker->GetPlayer());
-            if (!special) {
-                special = GameCore::Player::Manager::GetInstance().IsFreeCities(attacker->GetPlayer());
+            state = GameEffects::RequirementState::AlwaysMet;
+            const bool isBarb = GameCore::Player::Manager::GetInstance().IsBarbarian(attacker->GetPlayer()) ||
+                                GameCore::Player::Manager::GetInstance().IsFreeCities(attacker->GetPlayer());
+            if ((excludeBarbs && isBarb) || (onlyBarbs && !isBarb)) {
+                state = GameEffects::RequirementState::NeverMet;
             }
-            const bool excluded = excludeBarbs & special;
-            const bool met = (!onlyBarbs | special) ^ excluded;
-            state = static_cast<GameEffects::RequirementState>(3 - static_cast<int>(met));
         }
     }
     SetState(state);
