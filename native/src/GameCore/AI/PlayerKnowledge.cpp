@@ -49,4 +49,9 @@ void PlayerKnowledge::Initialize(GameCore::PlayerTypes player) {
     m_playerId = player;
 }
 
+// Linux XP2 RVA 0x20046c0
+GameCore::FixedPoint PlayerKnowledge::VictoryProgress() const {
+    return m_victoryProgress;
+}
+
 } // namespace GameCore::AI
