@@ -38,52 +38,56 @@ void AllianceAtWarWithCombatTarget::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x23af850
 bool AllianceAtWarWithCombatTarget::OnInitialize(const GameEffects::RequirementParameters &) {
-    GameEffects::RequirementState state = GameEffects::RequirementState::NeverMet;
-    auto * alliance = GetContext()->QueryInterface<GameEffects::IAllianceInterface>();
-    if (alliance) {
-        const auto [player1, player2, allianceType] = alliance->GetAlliance();
-        (void)allianceType;
-        auto * combatInterface = GetSubject()->QueryInterface<GameEffects::IProposedCombatInterface>();
-        auto * manager = &GameCore::Context::Globals::GetPlayerManager();
+    RequirementState state = RequirementState::NeverMet;
+    auto* allianceInterface = GetContext()->QueryInterface<IAllianceInterface>();
+    if (allianceInterface) {
+        auto alliance = allianceInterface->GetAlliance();
+        const auto playera = std::get<0>(alliance);
+        const auto playerb = std::get<1>(alliance);
+        const auto alliancetype = std::get<2>(alliance);
+        (void)alliancetype;
+
+        auto* combatInterface = GetSubject()->QueryInterface<IProposedCombatInterface>();
+        auto& playerManager = GameCore::Context::Globals::GetPlayerManager();
         if (combatInterface) {
-            auto * combat = combatInterface->EditCombat();
-            const GameCore::Player::Instance * player = nullptr;
-            GameCore::PlayerTypes owner = GameCore::PlayerTypes::NO_PLAYER;
-            if (combat->AttackingDistrict) {
-                owner = combat->AttackingDistrict->GetOwner();
-            } else if (combat->AttackingUnit) {
-                owner = combat->AttackingUnit->GetOwner();
-            } else {
-                goto defending_side;
+            auto* combatInstance = combatInterface->EditCombat();
+            const GameCore::Player::Instance* playerToTest = nullptr;
+
+            if (combatInstance->AttackingDistrict) {
+                auto attackerOwner = combatInstance->AttackingDistrict->GetOwner();
+                if (attackerOwner != playera && attackerOwner != playerb) {
+                    playerToTest = playerManager.GetValidPlayer(attackerOwner);
+                }
+            } else if (combatInstance->AttackingUnit) {
+                auto attackerOwner = combatInstance->AttackingUnit->GetOwner();
+                if (attackerOwner != playera && attackerOwner != playerb) {
+                    playerToTest = playerManager.GetValidPlayer(attackerOwner);
+                }
             }
-            if (owner != player1 && owner != player2) {
-                player = manager->GetValidPlayer(owner);
-                if (player)
-                    goto evaluate_player;
+
+            if (!playerToTest) {
+                if (combatInstance->DefendingDistrict) {
+                    auto defenderOwner = combatInstance->DefendingDistrict->GetOwner();
+                    if (defenderOwner != playera && defenderOwner != playerb) {
+                        playerToTest = playerManager.GetValidPlayer(defenderOwner);
+                    }
+                } else if (combatInstance->AttackingUnit && combatInstance->DefendingUnit) {
+                    auto defenderOwner = combatInstance->DefendingUnit->GetOwner();
+                    if (defenderOwner != playera && defenderOwner != playerb) {
+                        playerToTest = playerManager.GetValidPlayer(defenderOwner);
+                    }
+                }
             }
-        defending_side:
-            if (combat->DefendingDistrict) {
-                owner = combat->DefendingDistrict->GetOwner();
-            } else if (combat->AttackingUnit && combat->DefendingUnit) {
-                owner = combat->DefendingUnit->GetOwner();
-            } else {
-                goto set_state;
+
+            if (playerToTest) {
+                if ((playerToTest->IsMinor() || playerToTest->IsMajor()) &&
+                    playerToTest->GetDiplomacy().IsAtWarWith(playera) &&
+                    playerToTest->GetDiplomacy().IsAtWarWith(playerb)) {
+                    state = RequirementState::AlwaysMet;
+                }
             }
-            if (owner != player1 && owner != player2) {
-                player = manager->GetValidPlayer(owner);
-                if (player)
-                    goto evaluate_player;
-            }
-            goto set_state;
-        evaluate_player:
-            const bool atWar = player && (player->IsMinor() || player->IsMajor()) &&
-                               player->GetDiplomacy().IsAtWarWith(player1) &&
-                               player->GetDiplomacy().IsAtWarWith(player2);
-            state = static_cast<GameEffects::RequirementState>(3 - static_cast<int>(atWar));
-            goto set_state;
         }
     }
-set_state:
     SetState(state);
     return true;
 }

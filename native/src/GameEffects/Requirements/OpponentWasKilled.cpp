@@ -20,7 +20,8 @@
 #include "GameEffects/TypeInfoArgument.hpp"
 #include "GameEffects/ICombatResultsInterface.hpp"
 #include "GameEffects/IPlayerInterface.hpp"
-#include "GameCore/Combat/Results.hpp"
+#include "GameCore/Combat/Results.inl"
+#include "GameCore/Unit/IInstance.inl"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameEffects/IModifierObject.hpp"
 
@@ -41,34 +42,26 @@ void OpponentWasKilled::GetTypeInfo(GameEffects::TypeInfo& info) {
 
 // Linux XP2 RVA 0x23b6d20
 bool OpponentWasKilled::OnInitialize(const GameEffects::RequirementParameters& parameters) {
-    const GameEffects::ArgumentProcessor args(parameters);
-    GameEffects::RequirementState state;
-    const auto* playerInterface = GetContext()->QueryInterface<GameEffects::IPlayerInterface>();
-    const auto* combatInterface = GetSubject()->QueryInterface<GameEffects::ICombatResultsInterface>();
-    state = GameEffects::RequirementState::NeverMet;
+    ArgumentProcessor args(parameters);
+    RequirementState state = RequirementState::NeverMet;
+    auto* playerInterface = GetContext()->QueryInterface<IPlayerInterface>();
+    auto* combatInterface = GetSubject()->QueryInterface<ICombatResultsInterface>();
     if (playerInterface && combatInterface) {
-        const GameCore::PlayerTypes playerId = playerInterface->GetPlayerId();
+        auto playerId = playerInterface->GetPlayerId();
         const auto* results = combatInterface->GetCombatResults();
         if (results) {
             auto* const attackingUnit = results->GetUnit(GameCore::Combat::MEMBER_ATTACKER);
             auto* const defendingUnit = results->GetUnit(GameCore::Combat::MEMBER_DEFENDER);
+            auto attackerId = attackingUnit ? attackingUnit->GetOwner() : GameCore::PlayerTypes::NO_PLAYER;
+            auto defenderId = defendingUnit ? defendingUnit->GetOwner() : GameCore::PlayerTypes::NO_PLAYER;
 
-            GameCore::PlayerTypes defenderId = GameCore::PlayerTypes::NO_PLAYER;
-            GameCore::PlayerTypes attackerId = GameCore::PlayerTypes::NO_PLAYER;
-            if (attackingUnit) attackerId = attackingUnit->GetOwner();
-            if (defendingUnit) defenderId = defendingUnit->GetOwner();
-
-            if (defendingUnit && attackerId == playerId && defendingUnit->IsDead()) {
-                state = GameEffects::RequirementState::AlwaysMet;
-                goto set_state;
-            }
-            if (attackingUnit && defenderId == playerId) {
-                state = attackingUnit->IsDead() ? GameEffects::RequirementState::AlwaysMet
-                                                : GameEffects::RequirementState::NeverMet;
+            if (attackerId == playerId && defendingUnit && defendingUnit->IsDead()) {
+                state = RequirementState::AlwaysMet;
+            } else if (defenderId == playerId && attackingUnit && attackingUnit->IsDead()) {
+                state = RequirementState::AlwaysMet;
             }
         }
     }
-set_state:
     SetState(state);
     return true;
 }
