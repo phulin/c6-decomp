@@ -1,4 +1,5 @@
 #include "FixedPointT.inl"
+#include "AutoVariableString.hpp"
 #include "GameCore/AI/BehaviorTree/Blackboard.inl"
 #include "GameCore/AI/BehaviorTree/DataEntry.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -98,11 +99,9 @@ void Blackboard::Clear() {
 // Linux XP2 RVA 0x26c48c0
 void Blackboard::CleanJobs() {
     const int turn = Context::Globals::GetGame()->GetCurrentGameTurn();
-    for (auto job = m_jobs.begin(); job != m_jobs.end();) {
+    for (auto job = m_jobs.begin(); job != m_jobs.end(); ++job) {
         if (job->Turn < turn)
-            job = m_jobs.erase(job);
-        else
-            ++job;
+            job = m_jobs.erase(job) - 1;
     }
 }
 
@@ -121,6 +120,13 @@ int Blackboard::AddJobs(::Platform::Job* jobs) {
     for (const auto& entry : m_jobs)
         if (entry.JobNumber == jobNumber) return entry.Jobs;
     return nullptr;
+}
+
+// Linux XP2 RVA 0x26c4270
+AutoVariableString Blackboard::toString() const {
+    AutoVariableString result;
+    result.reserve(0x40);
+    return result;
 }
 
 // Linux XP2 RVA 0x26c38f0
