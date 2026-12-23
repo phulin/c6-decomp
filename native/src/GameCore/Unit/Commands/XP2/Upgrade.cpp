@@ -1,3 +1,8 @@
+#include "GameCore/Unit/Experience.inl"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Player/ComponentIDAccess.inl"
+#include "GameCore/Definition/Resource.inl"
+#include "GameCore/Definition/Unit.inl"
 #include "GameCore/Unit/Commands/XP2/Upgrade.hpp"
 #include "GameCore/Unit/Commands/Manager.hpp"
 #include "GameCore/Unit/Commands/Types/TypeHash.hpp"
@@ -80,8 +85,7 @@ GameCore::Unit::Commands::XP2::Upgrade * Upgrade::Create() {
 
 // Linux XP2 RVA 0x2d94230
 void Upgrade::Start(GameCore::Unit::Instance* pkUnit, const GameCore::Unit::Commands::Command& kCommand) {
-    GameCore::PlayerTypes owner = pkUnit->GetOwner();
-    GameCore::Player::Instance* player = &Context::Globals::GetPlayer(owner);
+    GameCore::Player::Instance* player = &Context::Globals::GetPlayer(pkUnit->GetOwner());
     GameCore::UnitTypes upgradeType = GameCore::Unit::Upgrade::Manager::Get().GetUpgradeUnitType(pkUnit);
 
     Reporting::Event::Send(Reporting::Event::Type(0xfc7db95eu, GetHash()), pkUnit->GetComponentID(), 0);
@@ -138,15 +142,11 @@ void Upgrade::Start(GameCore::Unit::Instance* pkUnit, const GameCore::Unit::Comm
             upgraded->EditExperience().SetPromotion(promotion);
 
         const auto& abilityDefinitions = Definitions::GetUnitAbilityDefinitions();
-        if (abilities.size() != 0) {
-            std::size_t i = 0;
-            do {
-                if (!upgraded->HasAbility(abilities[i]) &&
-                    abilityDefinitions.At(static_cast<unsigned int>(abilities[i]))->IsPermanent()) {
-                    upgraded->AddAbilityCount(abilities[i]);
-                }
-                ++i;
-            } while (i < abilities.size());
+        for (uint i = 0; i < abilities.size(); ++i) {
+            if (!upgraded->HasAbility(abilities[i]) &&
+                abilityDefinitions.At(static_cast<unsigned int>(abilities[i]))->IsPermanent()) {
+                upgraded->AddAbilityCount(abilities[i]);
+            }
         }
 
         if (parent.IsValid())

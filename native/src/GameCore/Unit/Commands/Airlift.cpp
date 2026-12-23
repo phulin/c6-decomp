@@ -1,3 +1,8 @@
+#include "GameCore/Map/Improvement/Instance.inl"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Player/Districts.inl"
+#include "RecycledIDContainer.inl"
+#include "Types/Vector.inl"
 #include "GameCore/Unit/Commands/Airlift.hpp"
 #include "GameCore/Unit/Commands/Request.hpp"
 #include "GameCore/SharedParameters/SingleLocation.hpp"
@@ -95,8 +100,7 @@ bool Airlift::CanStart(const GameCore::Unit::Instance* pkUnit, const Command& kR
     if (!Definitions::GetUnitCommandDefinitions().Find(GetHash())) return false;
     if (!pkUnit->GetFormation()) return false;
     if (!pkUnit->CanMove()) return false;
-    if (static_cast<int>(pkUnit->GetDomain()) == 1) return false;
-    if (static_cast<int>(pkUnit->GetDomain()) == 0) return false;
+    if (static_cast<int>(pkUnit->GetDomain()) == 1 || static_cast<int>(pkUnit->GetDomain()) == 0) return false;
     if (pkUnit->GetDefinition()->IsSpy()) return false;
     if (pkUnit->GetDefinition()->IsMakeTradeRoute()) return false;
     if (pkUnit->IsGreatPerson()) return false;
@@ -105,15 +109,13 @@ bool Airlift::CanStart(const GameCore::Unit::Instance* pkUnit, const Command& kR
     if (!origin.IsValid()) return false;
 
     const auto& buildings = Definitions::GetBuildingDefinitions();
-    auto buildingIt = buildings.begin();
     GameCore::BuildingTypes requiredBuilding = static_cast<GameCore::BuildingTypes>(-1);
-    while (buildingIt != buildings.end()) {
+    for (auto buildingIt = buildings.begin(); buildingIt != buildings.end(); ++buildingIt) {
         const auto* technology = (*buildingIt)->GetPrereqTechReference();
         if (technology && std::strcmp(technology->GetTypeName(), "TECH_ADVANCED_FLIGHT") == 0) {
             requiredBuilding = static_cast<GameCore::BuildingTypes>((*buildingIt)->GetCollectionIndex());
             break;
         }
-        ++buildingIt;
     }
 
     if (!IsValidAirliftLocation(pkUnit, origin, requiredBuilding)) return false;
@@ -188,9 +190,10 @@ bool Airlift::CanStart(const GameCore::Unit::Instance* pkUnit, const Command& kR
     const auto* map = Context::Globals::GetMap();
     const auto& unitContainer = map->GetUnits();
     const auto& units = unitContainer.GetUnits(target, pkUnit->GetLocationLayer());
-    for (auto unitID = units.begin(); unitID != units.end(); unitID++) {
+    for (GameCore::Map::ComponentIDFixedVector::const_iterator unitID = units.begin();
+         unitID != units.end(); ++unitID) {
         if (unitID->IsValid()) {
-            auto& owner = Context::Globals::GetPlayer(unitID->GetOwner());
+            const auto& owner = Context::Globals::GetPlayer(unitID->GetOwner());
             auto* unit = owner.GetUnits().Find(unitID->GetID());
             if (unit) {
                 if (unit->GetOwner() != pkUnit->GetOwner()) return false;

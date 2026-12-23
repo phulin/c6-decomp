@@ -5,9 +5,6 @@
 
 namespace GameCore::Map::Improvement {
 
-// Linux XP2 RVA 0x2421440
-bool Instance::IsValid() const { return m_pkOwner != nullptr; }
-
 // Linux XP2 RVA 0x2a3e750
 GameCore::ImprovementTypes Instance::GetType() const { return m_pkOwner->GetImprovementType(); }
 

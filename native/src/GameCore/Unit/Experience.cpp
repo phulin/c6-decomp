@@ -353,12 +353,6 @@ FixedPoint Experience::GetExperienceModifier(bool bIsUnitAttacking) const {
     return m_xGeneralExperienceModifier + government + attack;
 }
 
-// Linux XP2 RVA 0x26b0c40
-void Experience::ResetCanPromote(bool bPromote) {
-    m_bCanPromote = bPromote;
-    m_bExperienceLocked = bPromote;
-}
-
 // Linux XP2 RVA 0x2d90160
 bool Experience::GetPromoteNoFinishMoves() const {
     return m_iPromoteNoFinishMoves > 0;
