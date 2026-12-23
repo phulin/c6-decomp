@@ -187,10 +187,8 @@ bool WMDStrike::CanStart(const Unit::Instance * pkUnit, const Operation & kReque
     pkMap->IterateNeighbors(kSource, iRange,
         [&aPlots, pkMap, iRange, iMinDistance, &kSource, &kPlayerVis, eWMD](
             const Map::Plot::Instance * pkPlot) {
-            const PlotCoord kLocation = pkPlot->GetLocation();
-            if (!kPlayerVis.IsRevealed(kLocation)) return;
-            const PlotCoord kPlotLocation = pkPlot->GetLocation();
-            const int iDistance = pkMap->GetPlotDistance(kSource, kPlotLocation);
+            if (!kPlayerVis.IsRevealed(pkPlot->GetLocation())) return;
+            const int iDistance = pkMap->GetPlotDistance(kSource, pkPlot->GetLocation());
             if (iDistance > iRange || iDistance < iMinDistance) return;
             if (!Rules::Combat::Get().CanWMDStrikePlot(kPlayerVis.GetPlayerID(),
                     eWMD, pkPlot)) return;

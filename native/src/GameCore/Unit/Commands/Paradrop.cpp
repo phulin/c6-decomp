@@ -134,14 +134,13 @@ bool Paradrop::CanStart(const GameCore::Unit::Instance* pkUnit, const Command& k
     targetPlots.reserve(32);
     // Linux XP2 RVA 0x2d8db50
     const auto visit = [pkUnit, &visibility, &targetPlots](const GameCore::Map::Plot::Instance* plot) {
-        const PlotCoord location(plot->GetLocation());
-        if (!visibility.IsVisible(location)) return;
+        if (!visibility.IsVisible(plot->GetLocation())) return;
         if (plot->IsWater()) return;
         if (static_cast<int>(GameCore::Unit::Placement::IsValidLocation(
-                pkUnit, location, 5, nullptr, 0x7fffffff, {})) != 1) {
+                pkUnit, plot->GetLocation(), 5, nullptr, 0x7fffffff, {})) != 1) {
             return;
         }
-        if (!Rules::Movement::Get().CanDropOnLocation(pkUnit, location)) return;
+        if (!Rules::Movement::Get().CanDropOnLocation(pkUnit, plot->GetLocation())) return;
         targetPlots.push_back(plot->GetIndex());
     };
     map->IterateNeighbors(origin, static_cast<uint>(range), visit);

@@ -131,9 +131,8 @@ bool WMDStrike::CanStart(const GameCore::City::Instance* pkCity,
     const auto visit = [&plots, pkMap, iRange, iMinimumDistance,
                         &kLocation0, &kVisibility, eWMDType](
                            const GameCore::Map::Plot::Instance* plot) {
-        const auto location = plot->GetLocation();
-        if (!kVisibility.IsRevealed(location)) return;
-        const int distance = pkMap->GetPlotDistance(kLocation0, location);
+        if (!kVisibility.IsRevealed(plot->GetLocation())) return;
+        const int distance = pkMap->GetPlotDistance(kLocation0, plot->GetLocation());
         if (distance > iRange || distance < iMinimumDistance) return;
         if (Rules::Combat::Get().CanWMDStrikePlot(
                 kVisibility.GetPlayerID(), eWMDType, plot))
