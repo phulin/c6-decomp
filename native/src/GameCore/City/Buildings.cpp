@@ -839,8 +839,8 @@ int Buildings::GetBuildingMaintenance(GameCore::BuildingTypes eBuilding) const {
 
 // Linux XP2 RVA 0x2867710
 int Buildings::GetTourismFromOneWonder(GameCore::BuildingTypes eBuilding) const {
-    int iReturnValue = Context::Globals::GetParameters()->TOURISM_BASE_FROM_WONDER();
     const auto* buildingDef = Definitions::GetBuildingDefinitions().At(static_cast<uint>(eBuilding));
+    int iReturnValue = Context::Globals::GetParameters()->TOURISM_BASE_FROM_WONDER();
     const bool bAdvancedTourism = Context::Globals::GetParameters()->TOURISM_ADVANCED_ERA_WONDER();
     if (bAdvancedTourism) {
         int iChronologyIndex = 1;
@@ -854,9 +854,9 @@ int Buildings::GetTourismFromOneWonder(GameCore::BuildingTypes eBuilding) const 
         const int iPlayerChronologyIndex = kEras.At(static_cast<uint>(kPlayer.GetEra()))->GetChronologyIndex();
         if (iPlayerChronologyIndex > iChronologyIndex)
             iReturnValue += iPlayerChronologyIndex - iChronologyIndex;
+        if (GetCity().GetCulture().GetWonderTourismModifier() != 100)
+            iReturnValue = GetCity().GetCulture().GetWonderTourismModifier() * iReturnValue / 100;
     }
-    if (GetCity().GetCulture().GetWonderTourismModifier() != 100)
-        iReturnValue = GetCity().GetCulture().GetWonderTourismModifier() * iReturnValue / 100;
     return iReturnValue;
 }
 
