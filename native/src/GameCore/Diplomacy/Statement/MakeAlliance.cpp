@@ -5,6 +5,11 @@
 
 namespace GameCore::Diplomacy::Statement {
 
+// Linux XP2 RVA 0x291a780
+bool MakeAlliance::GetNotificationText(Localization::String& kMessage, Localization::String& kSummary) const {
+    return GetDefaultNotificationText("MAKE_ALLIANCE", kMessage, kSummary);
+}
+
 // Linux XP2 RVA 0x291a7f0
 Instance* MakeAlliance::Create(Types::Type eStatementTypeID) {
     return new (Platform::GetMemBlockType(),

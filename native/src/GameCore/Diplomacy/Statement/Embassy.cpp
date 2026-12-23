@@ -5,6 +5,11 @@
 
 namespace GameCore::Diplomacy::Statement {
 
+// Linux XP2 RVA 0x2919a70
+bool Embassy::GetNotificationText(Localization::String& kMessage, Localization::String& kSummary) const {
+    return GetDefaultNotificationText("EMBASSY", kMessage, kSummary);
+}
+
 // Linux XP2 RVA 0x2919ae0
 Instance* Embassy::Create(Types::Type eStatementTypeID) {
     return new (Platform::GetMemBlockType(),

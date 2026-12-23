@@ -5,6 +5,11 @@
 
 namespace GameCore::Diplomacy::Statement {
 
+// Linux XP2 RVA 0x2918ca0
+bool DeclareFriend::GetNotificationText(Localization::String& kMessage, Localization::String& kSummary) const {
+    return GetDefaultNotificationText("DECLARE_FRIEND", kMessage, kSummary);
+}
+
 // Linux XP2 RVA 0x2918d40
 Instance* DeclareFriend::Create(Types::Type eStatementTypeID) {
     return new (Platform::GetMemBlockType(),
