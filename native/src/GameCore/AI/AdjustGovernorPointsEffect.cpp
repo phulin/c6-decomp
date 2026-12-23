@@ -1,7 +1,15 @@
 #include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustGovernorPointsEffect.hpp"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/Governors.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 #include "FixedPointT.inl"
 #include "GameEffects/ArgumentProcessor.inl"
+#include "GameCore/Player/Instance.hpp"
+
+namespace GameCore {
+extern PseudoYieldTypes PSEUDOYIELD_GOVERNOR;
+}
 
 namespace GameCore::AI {
 
@@ -16,6 +24,24 @@ GameEffectAnalysis::AnalysisData* AdjustGovernorPointsEffect::InitializeData(
         3450, 0x33, 0) GovernorData;
     data->m_amount = delta;
     return data;
+}
+
+// Linux XP2 RVA 0x20c8220
+bool AdjustGovernorPointsEffect::Analyze(
+    GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
+    if (!baseData) return false;
+
+    const auto* data = static_cast<const GovernorData*>(baseData);
+    if (analysis.Player) {
+        const Governors& playerGovernors = Governors::Get(analysis.Player->GetID());
+        FixedPoint value = ValueManager::NormalizePseudoYields(
+            playerGovernors.BestGovernorValue() * FixedPoint{data->m_amount},
+            GameCore::PSEUDOYIELD_GOVERNOR, analysis.Player, PlayerTypes{-1});
+        value = ValueManager::DiscountFixedAmount(
+            value, FixedPoint{analysis.DiscountRate}, analysis.StartTurn);
+        analysis.ExpectedBonusValue += value.AsInt();
+    }
+    return true;
 }
 
 } // namespace GameCore::AI
