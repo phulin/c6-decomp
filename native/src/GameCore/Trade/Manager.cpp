@@ -455,8 +455,7 @@ void Manager::CountTransportationFeaturesAlongPath(const PlotIndexArray & pathPl
     if (pathPlots.empty()) return;
     const Map::Instance * pMap = Context::Globals::GetMap();
     if (!pMap) return;
-    const int first = includeOrigin ? 0 : 1;
-    for (int i = first; i < static_cast<int>(pathPlots.size()); ++i) {
+    for (int i = includeOrigin ? 0 : 1; i < static_cast<int>(pathPlots.size()); ++i) {
         const int plotIndex = pathPlots[static_cast<unsigned>(i)];
         const Map::Plot::Instance * pPlot = pMap->GetPlot(plotIndex);
         if (!pPlot) continue;
@@ -467,8 +466,9 @@ void Manager::CountTransportationFeaturesAlongPath(const PlotIndexArray & pathPl
                 else ++transportationFeatures.foreignTradingPosts;
             }
         } else {
-            const auto & attributes = pPlot->GetCityAttributes();
-            if (attributes.IsDomainValid(DomainTypes(2)) && attributes.IsDomainValid(DomainTypes(0)))
+            if (pPlot->HasCityAttributes() &&
+                pPlot->GetCityAttributes().IsDomainValid(DomainTypes(2)) &&
+                pPlot->GetCityAttributes().IsDomainValid(DomainTypes(0)))
                 ++transportationFeatures.multipleDomainFeatures;
         }
         if (i > 0) {
@@ -478,7 +478,7 @@ void Manager::CountTransportationFeaturesAlongPath(const PlotIndexArray & pathPl
         }
         if (pPlot->IsRoute() && !pPlot->IsRoutePillaged()) {
             const RouteTypes bestRoute = pMap->GetRouteBuilder().GetBestRoutePossibleInGame();
-            if (bestRoute != RouteTypes::NO_ROUTE && pPlot->GetRouteType() == bestRoute)
+            if (bestRoute != RouteTypes::NO_ROUTE && bestRoute == pPlot->GetRouteType())
                 ++transportationFeatures.bestRouteTiles;
         }
         if (pPlot->IsWater()) ++transportationFeatures.waterTiles;
@@ -535,45 +535,48 @@ FixedPoint Manager::CalculateOriginYieldFromPath(Player::CityID originCity,
 void Manager::CalculateOriginYieldsFromPath(Player::CityID originCity,
                                             Player::CityID destinationCity,
                                             FixedPointBufferVector * paYields) const {
-    const uint uiYieldCount = Definitions::GetYieldDefinitions().GetCount();
-    FixedPoint zero(0);
-    paYields->assign(uiYieldCount, zero);
+    uint uiYieldCount = Definitions::GetYieldDefinitions().GetCount();
+    paYields->assign(uiYieldCount, FixedPoint(0));
     if (originCity.GetOwner() == PlayerTypes::NO_PLAYER ||
         destinationCity.GetOwner() == PlayerTypes::NO_PLAYER) return;
     int pathLength = 0;
     PathTransportationFeatures transportationFeatures;
-    PlotIndexArray newPath;
-    const PlotIndexArray * pExistingPath = GetExistingPath(originCity, destinationCity);
+    const PlotIndexArray *const pExistingPath = GetExistingPath(originCity, destinationCity);
     if (pExistingPath) {
         pathLength = static_cast<int>(pExistingPath->size());
         CountTransportationFeaturesAlongPath(*pExistingPath, originCity.GetOwner(), transportationFeatures, false);
-    } else if (FindNewPath(originCity, destinationCity, newPath)) {
-        pathLength = static_cast<int>(newPath.size());
-        CountTransportationFeaturesAlongPath(newPath, originCity.GetOwner(), transportationFeatures, false);
+    } else {
+        PlotIndexArray newPath;
+        if (FindNewPath(originCity, destinationCity, newPath)) {
+            pathLength = static_cast<int>(newPath.size());
+            CountTransportationFeaturesAlongPath(newPath, originCity.GetOwner(), transportationFeatures, false);
+        }
     }
 
     const Player::Trade & originPlayerTrade = Context::Globals::GetPlayer(originCity.GetOwner()).GetTrade();
     for (uint uiYield = 0; uiYield < uiYieldCount; ++uiYield) {
         const YieldTypes yield = static_cast<YieldTypes>(uiYield);
-        FixedPoint value(0);
-        value += originPlayerTrade.GetYieldPerTradingPostInForeignCity(yield) *
-                 FixedPoint(transportationFeatures.foreignTradingPosts);
-        value += originPlayerTrade.GetYieldPerTradingPostInOwnCity(yield) *
-                 FixedPoint(transportationFeatures.ownTradingPosts);
-        const FixedPoint tileYield = originPlayerTrade.GetYieldPerPathTile(yield);
-        FixedPoint valueFromPathLength = tileYield * FixedPoint(pathLength);
-        valueFromPathLength += tileYield / FixedPoint(2);
-        value += FixedPoint(valueFromPathLength.Floor());
+        (*paYields)[uiYield] += originPlayerTrade.GetYieldPerTradingPostInForeignCity(yield) *
+                                FixedPoint(transportationFeatures.foreignTradingPosts);
+        (*paYields)[uiYield] += originPlayerTrade.GetYieldPerTradingPostInOwnCity(yield) *
+                                FixedPoint(transportationFeatures.ownTradingPosts);
+        FixedPoint valueFromPathLength =
+            originPlayerTrade.GetYieldPerPathTile(yield) * FixedPoint(pathLength);
+        valueFromPathLength += originPlayerTrade.GetYieldPerPathTile(yield) / FixedPoint(2);
+        (*paYields)[uiYield] += FixedPoint(valueFromPathLength.Floor());
         if (pathLength > 0 && yield == YIELD_GOLD) {
-            const int transportationEfficiencyScore = transportationFeatures.CalculateTransportationEfficiencyScore();
+            int transportationEfficiencyScore = transportationFeatures.CalculateTransportationEfficiencyScore();
             FixedPoint transportationEfficiencyRatio = FixedPoint(transportationEfficiencyScore) / FixedPoint(pathLength);
-            const FixedPoint maxRatio(Context::Globals::GetParameters()->TRADE_ROUTE_TRANSPORTATION_EFFICIENCY_MAX_RATIO());
-            if (transportationEfficiencyRatio >= maxRatio) transportationEfficiencyRatio = maxRatio;
+            transportationEfficiencyRatio =
+                transportationEfficiencyRatio <
+                        FixedPoint(Context::Globals::GetParameters()->TRADE_ROUTE_TRANSPORTATION_EFFICIENCY_MAX_RATIO())
+                    ? transportationEfficiencyRatio
+                    : FixedPoint(Context::Globals::GetParameters()->TRADE_ROUTE_TRANSPORTATION_EFFICIENCY_MAX_RATIO());
             if (transportationEfficiencyRatio > FixedPoint(0))
-                value += CalculateOriginYieldFromPotentialRoute(originCity, destinationCity, yield) *
-                         transportationEfficiencyRatio;
+                (*paYields)[uiYield] +=
+                    CalculateOriginYieldFromPotentialRoute(originCity, destinationCity, yield) *
+                    transportationEfficiencyRatio;
         }
-        (*paYields)[uiYield] = value;
     }
 }
 
@@ -829,12 +832,10 @@ void Manager::CalculateDestinationYieldsFromModifiers(Player::CityID originCity,
                                                        ResourceTypes resourceType,
                                                        bool includeTempRoute,
                                                        YieldTypes onlyYield) {
-    const uint uiYieldCount = Definitions::GetYieldDefinitions().GetCount();
+    uint uiYieldCount = Definitions::GetYieldDefinitions().GetCount();
     paYields->assign(uiYieldCount, FixedPoint(0));
 
-    const PlayerTypes originPlayerID = originCity.GetOwner();
-    const PlayerTypes destinationPlayerID = destinationCity.GetOwner();
-    const bool domestic = originPlayerID == destinationPlayerID;
+    bool domestic = originCity.GetOwner() == destinationCity.GetOwner();
     const City::Instance * pOriginCity = City::CManager::GetCity(originCity);
     const City::Instance * pDestinationCity = City::CManager::GetCity(destinationCity);
     if (!pOriginCity || !pDestinationCity) {
@@ -842,16 +843,16 @@ void Manager::CalculateDestinationYieldsFromModifiers(Player::CityID originCity,
         return;
     }
 
-    Player::Instance & originOwner = Context::Globals::GetPlayer(originPlayerID);
-    Player::Instance & destinationOwner = Context::Globals::GetPlayer(destinationPlayerID);
+    Player::Instance & originOwner = Context::Globals::GetPlayer(originCity.GetOwner());
+    Player::Instance & destinationOwner = Context::Globals::GetPlayer(destinationCity.GetOwner());
     const Player::Trade & originPlayerTrade = originOwner.GetTrade();
     const Player::Trade & destinationPlayerTrade = destinationOwner.GetTrade();
     const City::Trade & originCityTrade = pOriginCity->GetTrade();
     const City::Trade & destinationCityTrade = pDestinationCity->GetTrade();
-    const bool bCityOwnersAllied = destinationOwner.GetDiplomacy().HasAllied(originPlayerID);
-    bool bCityOwnersSuzerain = originOwner.GetInfluence().GetSuzerain() == destinationPlayerID;
+    bool bCityOwnersAllied = destinationOwner.GetDiplomacy().HasAllied(originCity.GetOwner());
+    bool bCityOwnersSuzerain = originOwner.GetInfluence().GetSuzerain() == destinationCity.GetOwner();
     if (!bCityOwnersSuzerain)
-        bCityOwnersSuzerain = destinationOwner.GetInfluence().GetSuzerain() == originPlayerID;
+        bCityOwnersSuzerain = destinationOwner.GetInfluence().GetSuzerain() == originCity.GetOwner();
 
     Route * pRoute = nullptr;
     if (includeTempRoute) {
@@ -866,10 +867,10 @@ void Manager::CalculateDestinationYieldsFromModifiers(Player::CityID originCity,
 
     for (uint uiYield = 0; uiYield < uiYieldCount; ++uiYield) {
         if (onlyYield != static_cast<YieldTypes>(-1) && uiYield != static_cast<uint>(onlyYield)) continue;
-        const YieldTypes yield = static_cast<YieldTypes>(uiYield);
+        YieldTypes yield = static_cast<YieldTypes>(uiYield);
         FixedPoint value(0);
         if (domestic) {
-            const uint iNumPlotsAroundCity = City::CityHexspace::GetNumPlots();
+            uint iNumPlotsAroundCity = City::CityHexspace::GetNumPlots();
             for (uint iPlotIndex = 0; iPlotIndex < iNumPlotsAroundCity; ++iPlotIndex) {
                 const Map::Plot::Instance * pDestinationPlot =
                     City::CityHexspace::GetPlotFromCityIndex(pDestinationCity, iPlotIndex);
@@ -902,7 +903,7 @@ void Manager::CalculateDestinationYieldsFromModifiers(Player::CityID originCity,
                 value += originPlayerTrade.GetDestinationYieldForSuzerainRoute(yield);
             }
 
-            const uint iNumPlotsAroundCity = City::CityHexspace::GetNumPlots();
+            uint iNumPlotsAroundCity = City::CityHexspace::GetNumPlots();
             for (uint iPlotIndex = 0; iPlotIndex < iNumPlotsAroundCity; ++iPlotIndex) {
                 const Map::Plot::Instance * pDestinationPlot =
                     City::CityHexspace::GetPlotFromCityIndex(pDestinationCity, iPlotIndex);
@@ -1323,33 +1324,52 @@ void Manager::OnUnitDestroyed(Unit::Instance * unit) {
 
 // Linux XP2 RVA 0x2c0c2d0
 void Manager::OnCityDestroyed(City::Instance * city) {
-    if (!city || !Context::Globals::GetGame() || Context::Globals::GetGame()->IsUninitializing()) return;
-    CityRouteInfoArray removedRoutes;
-    m_kGraph.RemoveRoutesByCity(city->GetComponentID(), removedRoutes);
-    CleanupRemovedRoutes(removedRoutes, true, RouteEndedReason::CITY_DESTROYED);
+    if (city && Context::Globals::GetGame() && !Context::Globals::GetGame()->IsUninitializing()) {
+        CityRouteInfoArray removedRoutes;
+        m_kGraph.RemoveRoutesByCity(city->GetComponentID(), removedRoutes);
+        CleanupRemovedRoutes(removedRoutes, true, RouteEndedReason::CITY_DESTROYED);
 
-    Player::Instance & kCityOwner = Context::Globals::EditPlayer(city->GetOwner());
-    const Map::Instance & kMap = Map::GetInstance();
-    PlotCoord newTraderLocation;
-    newTraderLocation.SetInvalid();
-    int closestDistance = 0x7fffffff;
-    for (const City::Instance & kCity : kCityOwner.GetCities()) {
-        if (kCity.GetComponentID() == city->GetComponentID() || kCity.IsDelayedDeath()) continue;
-        const int distance = kMap.GetPlotDistance(city->GetLocation(), kCity.GetLocation());
-        if (distance < closestDistance) {
-            closestDistance = distance;
-            newTraderLocation = kCity.GetLocation();
+        Player::Instance & kCityOwner = Context::Globals::EditPlayer(city->GetOwner());
+        const Map::Instance & kMap = Map::GetInstance();
+        PlotCoord newTraderLocation;
+        newTraderLocation.SetInvalid();
+        const auto & cities = kCityOwner.GetCities();
+        auto cityIt = cities.begin();
+        auto cityEnd = cities.end();
+        if (cityIt != cityEnd) {
+            int closestDistance = 0x7fffffff;
+            do {
+                const City::Instance & kCity = *cityIt;
+                if (kCity.GetComponentID() != city->GetComponentID() && !kCity.IsDelayedDeath()) {
+                    int distance = kMap.GetPlotDistance(city->GetLocation(), kCity.GetLocation());
+                    if (distance < closestDistance) {
+                        closestDistance = distance;
+                        newTraderLocation = kCity.GetLocation();
+                    }
+                }
+                ++cityIt;
+            } while (cityIt != cityEnd);
         }
-    }
-    if (!newTraderLocation.IsValid()) return;
-    for (Unit::Instance & kUnit : kCityOwner.EditUnits()) {
-        if (kUnit.GetLocation() != city->GetLocation()) continue;
-        const Definition::Unit * pkUnitInfo = kUnit.GetDefinition();
-        if (!pkUnitInfo || !pkUnitInfo->IsMakeTradeRoute()) continue;
-        if (kUnit.GetTrade().IsOnActiveRoute()) continue;
-        Unit::Placement::Set(&kUnit, newTraderLocation, 0, 0);
-        Unit::Operations::Manager::Edit().Clear(&kUnit);
-        kUnit.FinishMoves();
+        if (newTraderLocation.IsValid()) {
+            auto & units = kCityOwner.EditUnits();
+            auto unitIt = units.begin();
+            auto unitEnd = units.end();
+            if (unitIt != unitEnd) {
+                do {
+                    Unit::Instance & kUnit = *unitIt;
+                    if (kUnit.GetLocation() == city->GetLocation()) {
+                        const Definition::Unit *const pkUnitInfo = kUnit.GetDefinition();
+                        if (pkUnitInfo && pkUnitInfo->IsMakeTradeRoute() &&
+                            !kUnit.GetTrade().IsOnActiveRoute()) {
+                            Unit::Placement::Set(&kUnit, newTraderLocation, 0, 0);
+                            Unit::Operations::Manager::Edit().Clear(&kUnit);
+                            kUnit.FinishMoves();
+                        }
+                    }
+                    ++unitIt;
+                } while (unitIt != unitEnd);
+            }
+        }
     }
 }
 
