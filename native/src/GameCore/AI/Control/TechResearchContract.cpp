@@ -2,11 +2,19 @@
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/Technology.hpp"
+#include "Types/Vector.inl"
+#include "FixedPointT.inl"
 #include "Serialization/FieldStreams.inl"
+#include "FAutoVariableConstructor.inl"
+#include "FAutoVariableDestructor.inl"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/AI/Control/TechResearchContract.hpp"
 #include "GameCore/AI/Control/Handle.hpp"
 #include "GameCore/AI/Research.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Techs.hpp"
+#include "GameCore/InvalidID.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Techs.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
@@ -15,15 +23,76 @@ namespace GameCore::AI::Control {
 
 // Linux XP2 RVA 0x200c310
 TechResearchContract::TechResearchContract()
-    : m_goalTech("m_goalTech", m_syncArchive, TechTypes{-1}),
-      m_nextTech("m_nextTech", m_syncArchive, TechTypes{-1}),
-      m_bestController("m_bestController", m_syncArchive, UINT32_MAX) {}
+    : m_goalTech("m_goalTech", m_syncArchive, TechTypes{-1}, false),
+      m_nextTech("m_nextTech", m_syncArchive, TechTypes{-1}, false),
+      m_bestController("m_bestController", m_syncArchive, GameCore::INVALID_ID, false) {}
 
 // Linux XP2 RVA 0x200c460
 GameCore::AI::Control::Handle TechResearchContract::Initialize(GameCore::TechTypes goalTech, int priority, int presentValue, GameCore::PlayerTypes owner) {
-    m_goalTech.edit() = goalTech;
+    m_goalTech = goalTech;
     SetPresentValue(FixedPoint{presentValue});
     return InitializeBase(owner, UINT32_MAX, priority);
+}
+
+// Linux XP2 RVA 0x200c4e0
+bool TechResearchContract::Execute(Research& controller) {
+    const TechTypes goalTech = m_goalTech.get();
+    controller.IncreasePriority(goalTech, GetPresentValue());
+    return true;
+}
+
+// Linux XP2 RVA 0x200c520
+bool TechResearchContract::Update(const Research& controller) {
+    const auto& player = Context::Globals::GetPlayer(GetPlayer());
+    const auto& playerTechs = player.GetTechs();
+    const auto& gameTechs = Game::Techs::Get();
+    (void)Definitions::GetTechnologyDefinitions();
+
+    if (m_goalTech == TechTypes{-1}) {
+        CancelContract();
+        return false;
+    }
+
+    if (GetProgress() == ContractProgress::CP_IN_PROGRESS &&
+        controller.GetCurrentResearch() != m_nextTech.get()) {
+        CancelContract();
+        return false;
+    }
+
+    if (playerTechs.HasTech(m_goalTech.get())) {
+        SetStatus(ContractProgress::CP_COMPLETED);
+    } else if (playerTechs.GetResearchingTech() == m_goalTech.get()) {
+        m_nextTech = m_goalTech.get();
+        SetStatus(ContractProgress::CP_IN_PROGRESS);
+    } else if (playerTechs.CanResearch(m_goalTech.get())) {
+        m_nextTech = m_goalTech.get();
+    } else if (m_nextTech == TechTypes{-1} || !playerTechs.CanResearch(m_nextTech.get())) {
+        ::Types::Vector<TechTypes, ::Types::LinearAlloc::Default<1, 0>> neededTechs;
+        neededTechs.push_back(m_goalTech.get());
+
+        while (neededTechs.size() != 0) {
+            TechTypes tech = neededTechs.back();
+            neededTechs.pop_back();
+
+            const auto& prerequisites = gameTechs.GetTechPrerequisites(tech);
+            bool canResearchTech = true;
+            for (const auto prereq : prerequisites) {
+                if (!playerTechs.HasTech(prereq)) {
+                    neededTechs.push_back(prereq);
+                    canResearchTech = false;
+                }
+            }
+
+            if (canResearchTech) {
+                m_nextTech = tech;
+                break;
+            }
+        }
+    } else {
+        return true;
+    }
+
+    return true;
 }
 
 } // namespace GameCore::AI::Control
@@ -48,7 +117,10 @@ void TechResearchContract::Read(Serialization::IStream& stream) {
         stream, Definitions::GetTechnologyDefinitions(), version, 2, -1));
     m_nextTech = TechTypes(Serialization::ReadHashToIndexVersioned(
         stream, Definitions::GetTechnologyDefinitions(), version, 2, -1));
-    if (version == 1) stream >> m_goalTech >> m_nextTech;
+    if (version == 1) {
+        stream >> m_goalTech;
+        stream >> m_nextTech;
+    }
     stream >> m_bestController;
 }
 
