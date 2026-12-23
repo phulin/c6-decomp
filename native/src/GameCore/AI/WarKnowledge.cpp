@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/AI/WarKnowledge.hpp"
 #include "AutoVariableString.hpp"
@@ -17,7 +18,26 @@ namespace GameCore::AI {
 
 // Linux XP2 RVA 0x1fff550
 WarKnowledge::WarKnowledge()
-    : m_opponent{-1}, m_isActive(false), m_goalScore{}, m_currentTally{} {}
+    : m_opponent{-1}, m_isActive(false), m_goalScore{0}, m_currentTally{0} {}
+
+// Linux XP2 RVA 0x2004700
+GameCore::FixedPoint WarKnowledge::CurrentWarScore() const {
+    return m_currentTally;
+}
+
+// Linux XP2 RVA 0x1fff5b0
+void WarKnowledge::DecayScore() {
+    const int SCORE_DECAY = 10;
+    int decayAmount = m_currentTally.Abs() > GameCore::FixedPoint{1000}
+        ? SCORE_DECAY * 10 : SCORE_DECAY;
+    if (m_currentTally.IsPositive()) {
+        m_currentTally = std::max(
+            m_currentTally - GameCore::FixedPoint{decayAmount}, GameCore::FixedPoint{0});
+    } else {
+        m_currentTally = std::min(
+            m_currentTally + GameCore::FixedPoint{decayAmount}, GameCore::FixedPoint{0});
+    }
+}
 
 // Linux XP2 RVA 0x1fff6a0
 void WarKnowledge::CaptureCity(GameCore::Player::CityID city) {}
@@ -48,14 +68,18 @@ namespace GameCore::AI {
 
 // Linux XP2 RVA 0x1fff7d0
 void WarKnowledge::BuildingPillaged(GameCore::BuildingTypes building, bool mine) {
-    const int value = Definitions::GetBuildingDefinitions().At(unsigned(building))->GetCost() >> 2;
-    m_currentTally += FixedPointT<8>(mine ? -value : value);
+    const int baseValue = Definitions::GetBuildingDefinitions().At(unsigned(building))->GetCost();
+    const int sign = 2 * !mine - 1;
+    const int value = sign * (baseValue >> 2);
+    m_currentTally += FixedPointT<8>(value);
 }
 
 // Linux XP2 RVA 0x1fff840
 void WarKnowledge::DistrictPillaged(GameCore::DistrictTypes district, bool mine) {
-    const int value = Definitions::GetDistrictDefinitions().At(unsigned(district))->GetCost() >> 2;
-    m_currentTally += FixedPointT<8>(mine ? -value : value);
+    const int baseValue = Definitions::GetDistrictDefinitions().At(unsigned(district))->GetCost();
+    const int sign = 2 * !mine - 1;
+    const int value = sign * (baseValue >> 2);
+    m_currentTally += FixedPointT<8>(value);
 }
 
 } // namespace GameCore::AI
