@@ -1069,6 +1069,36 @@ class MatcherTest(unittest.TestCase):
             self.original = call(a)
             self.assertEqual(prove(), {})
 
+    def test_catalog_template_alias_requires_all_weak_definitions(self):
+        name, peer = "_ZN1AIiEC1Ev", "_ZN1AIiEC2Ev"
+        self.image.imports = set()
+        self.image.plt = {peer: 0x1000}
+        self.image.functions = {peer: [self.sym._replace(name=peer, info=34)]}
+        caller = SimpleNamespace(functions={"caller": [self.candidate]}, locals={},
+                                 relocations={2: [Relocation(0x11, PLT32, self.external._replace(name=name), -4)]})
+        def unit(*names):
+            return SimpleNamespace(functions={n: [self.candidate._replace(name=n, info=34)] for n in names},
+                                   code=lambda s: self.code, locals={}, relocations={2: []})
+        objects = {"caller": caller, "use": unit(peer)}
+        def prove(catalog=True):
+            return candidate_aliases(SimpleNamespace(catalog=catalog), self.image,
+                                     {"caller": [{"linkage": "caller"}]}, objects, "O1", {})
+        with TemporaryDirectory() as tmp, patch("match.ROOT", Path(tmp)):
+            root = Path(tmp) / "native"
+            root.mkdir()
+            (root / "ports.tsv").write_text("linkage\toutput\n")
+            self.assertEqual(prove(), {})
+            objects["instance"] = unit(name, peer)
+            self.assertEqual(prove(False), {})
+            self.assertEqual(prove(), {name: (peer, "candidate")})
+            objects["use"].code = lambda s: b"\x90" * 6
+            self.assertEqual(prove(), {})
+            objects["use"] = unit(name)
+            self.assertEqual(prove(), {})
+            objects["use"] = unit(name, peer)
+            objects["use"].functions[name][0] = self.candidate._replace(name=name, info=34, section=4)
+            self.assertEqual(prove(), {})
+
     def test_candidate_alias_checks_span_and_body(self):
         name, peer = "_ZN1AC1Ei", "_ZN1AC2Ei"
         self.image.imports = set()
