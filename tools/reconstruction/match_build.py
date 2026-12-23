@@ -156,6 +156,13 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
                                  ROOT / "native/src/GameCore/ObjectPairing/Manager.cpp")
                 and "GameCore/Player/ComponentID.cpp" not in includes):
             context.extend(["-include", "GameCore/Player/ComponentID.cpp"])
+        # GameEffectAnalyzers.cpp instantiates the unit lookup in Find
+        # at 0x20c3e50 before the At call at 0x20cf4b8. The latter has
+        # no exception cleanup in XP2.
+        entry = "GameCore/AI/AdjustBlockUnitEntryEffect.cpp"
+        if (source.resolve() == ROOT / "native/src/GameCore/AI/AdjustUnitProductionEffect.cpp"
+                and entry not in includes):
+            context.extend(["-include", entry])
         # BarbarianManagement.cpp defines BarbarianRecruiter at lines 57
         # and 66 before the recruit node at line 209. The node (0x26b2ac0)
         # sees the constructor and GetNeededUnitTags during EH generation.
