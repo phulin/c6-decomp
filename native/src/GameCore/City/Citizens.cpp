@@ -206,9 +206,9 @@ void Citizens::SendPlotIndexWorkerChange(int index, int previousWorkers) const {
     const GameCore::Map::Plot::Instance* pPlot = CityHexspace::GetPlotFromCityIndex(m_pCity.get(), index);
     if (!pPlot) return;
     const GameCore::Reporting::Event::Type workerEvent(0x67001fe1);
+    const auto cityID = m_pCity->GetComponentID();
     const GameCore::PlotCoord plotLocation = pPlot->GetLocation();
-    GameCore::Reporting::Event::Send(
-        workerEvent, m_pCity->GetComponentID(), plotLocation, iCurrentWorkers, 0);
+    GameCore::Reporting::Event::Send(workerEvent, cityID, plotLocation, iCurrentWorkers, 0);
     if (pPlot->GetImprovementType() == GameCore::ImprovementTypes::NO_IMPROVEMENT
         || pPlot->GetImprovementOwner() != m_pCity->GetOwner()) return;
     if (iCurrentWorkers != 0) {

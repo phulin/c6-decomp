@@ -65,30 +65,25 @@ void NameCity::Start(GameCore::City::Instance* pkCity,
     const auto* parameters = GetParameters(kRequest.pkParameters.get());
     if (parameters) {
         if (pkCity) {
-            const auto& requestedName = parameters->sName;
+            const auto& sName = parameters->sName;
             auto& player = GameCore::Player::Manager::GetInstance().GetPlayer(pkCity->GetOwner());
-            String::BasicU8 name(requestedName);
-            int suffix = 0;
+            String::BasicU8 attemptStr(sName);
+            uint uiPrevDuplicateCount = 0;
+            uint uiDuplicateCount = 0;
             for (;;) {
-                int nextSuffix = suffix;
-                const auto& cities = player.GetCities();
-                auto city = cities.begin();
-                const auto end = cities.end();
-                while (city != end) {
-                    {
-                        String::BasicU8 cityName((*city).GetName());
-                        if (name == cityName) {
-                            nextSuffix = suffix + 1;
-                            name.Format("%s %d", requestedName.c_str(), nextSuffix);
-                            break;
-                        }
+                uiDuplicateCount = uiPrevDuplicateCount;
+                for (const auto& city : player.GetCities()) {
+                    String::BasicU8 sCityName(city.GetName());
+                    if (attemptStr == sCityName) {
+                        ++uiDuplicateCount;
+                        attemptStr.Format("%s %d", sName.c_str(), uiDuplicateCount);
+                        break;
                     }
-                    ++city;
                 }
-                if (suffix == nextSuffix) break;
-                suffix = nextSuffix;
+                if (uiPrevDuplicateCount == uiDuplicateCount) break;
+                uiPrevDuplicateCount = uiDuplicateCount;
             }
-            pkCity->SetName(name.c_str());
+            pkCity->SetName(attemptStr.c_str());
         }
         BaseHandler::Start(pkCity, pkDistrict, kRequest);
     }

@@ -54,10 +54,17 @@ void BaseHandler::Register(GameCore::CityCommandTypes eRegistration) {
 // Linux XP2 RVA 0x28192a0
 void BaseHandler::Start(GameCore::City::Instance* city, District::Instance* district, const Command&) {
     if (!city || city->GetOwner() != Context::Globals::GetLocalPlayer()) return;
-    const Reporting::Event::Type event(0x1d103404u);
-    const auto cityID = city->GetComponentID();
-    const auto districtID = (district ? *district : city->GetDistrict()).GetComponentID();
-    Reporting::Event::Send(event, cityID, districtID, static_cast<int>(GetHash()), 0);
+    if (district) {
+        const Reporting::Event::Type event(0x1d103404u);
+        const auto cityID = city->GetComponentID();
+        const auto districtID = district->GetComponentID();
+        Reporting::Event::Send(event, cityID, districtID, static_cast<int>(GetHash()), 0);
+    } else {
+        const Reporting::Event::Type event(0x1d103404u);
+        const auto cityID = city->GetComponentID();
+        const auto districtID = city->GetDistrict().GetComponentID();
+        Reporting::Event::Send(event, cityID, districtID, static_cast<int>(GetHash()), 0);
+    }
 }
 
 // Linux XP2 RVA 0x2705d00
