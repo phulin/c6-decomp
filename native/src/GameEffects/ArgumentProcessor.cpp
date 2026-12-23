@@ -177,18 +177,20 @@ void ArgumentProcessor::Tokenize(const std::string& text, std::vector<std::strin
 // Linux XP2 RVA 0x23267d0
 auto ArgumentProcessor::GetBooleanValues(ArgumentName name, ArgumentBoolList& values) const
     -> ArgumentBoolList::iterator {
-    auto out = values.begin();
+    std::uint32_t counter = 0;
     if (const auto* arg = FindArgument(name)) {
         std::vector<std::string> tokens;
         tokens.reserve(MAX_ARGUMENT_ITEMS);
         Tokenize(arg->Value, tokens);
         for (const auto& token : tokens) {
-            if (out == values.end()) break;
-            bool value;
-            if (Parse(token, value)) *out++ = value;
+            bool result;
+            if (Parse(token, result)) {
+                values[counter] = result;
+                ++counter;
+            }
         }
     }
-    return out;
+    return values.begin() + counter;
 }
 
 // Linux XP2 RVA 0x2326b90
