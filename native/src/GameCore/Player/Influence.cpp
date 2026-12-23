@@ -1,28 +1,11 @@
 #include "FixedPointT.inl"
 #include "FAutoVariableAccess.inl"
-#include "GameCore/Player/Influence.hpp"
-#include "GameCore/ParentPtr.inl"
+#include "GameCore/Player/Influence.inl"
 #include "FAutoArchiveClassContainer.inl"
 #include "FAutoVariableConstructor.inl"
 #include "FAutoVariableDestructor.inl"
 #include "AutoVariable/Functions.hpp"
 #include "String/BasicT.inl"
-
-namespace GameCore::Player {
-
-// Linux XP2 RVA 0x2b25010
-const GameCore::Player::Instance & Influence::GetPlayer() const {
-    return *m_pPlayer;
-}
-
-// Linux XP2 RVA 0x2b25870
-GameCore::Player::Instance & Influence::EditPlayer() {
-    return *m_pPlayer;
-}
-
-} // namespace GameCore::Player
-
-
 
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
@@ -74,6 +57,10 @@ GameCore::Player::Instance & Influence::EditPlayer() {
 #include "Localization/String.hpp"
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Player/Instance.inl"
+#include "GameCore/Player/Units.inl"
+#include "GameCore/Game/Signals.inl"
+#include "GameCore/Unit/IInstance.inl"
+#include "RecycledIDContainer.inl"
 
 
 namespace GameCore::Player {
@@ -849,15 +836,14 @@ namespace GameCore::Player {
 void Influence::ManageIndividualLevies() {
     eastl::vector<GameCore::Player::UnitID, eastl::allocator> unitsToReturn;
     for (const auto & unit : GetPlayer().GetUnits().GetList()) {
-        if (!unit.IsLevied() || unit.IsDelayedDeath() ||
-            unit.GetOriginalOwner() == unit.GetOwner()) continue;
-        const auto * pLevyTurn = unit.GetDynamicProperties().FindVariant(0xa61b2d8cu);
-        const auto * pLevyDuration = unit.GetDynamicProperties().FindVariant(0x22d3a66au);
-        if (!pLevyTurn || !pLevyDuration) continue;
-        const int levyTurn = static_cast<int>(*pLevyTurn);
-        const int levyDuration = static_cast<int>(*pLevyDuration);
-        if (levyTurn + levyDuration <= Context::Globals::GetGame()->GetCurrentGameTurn())
-            unitsToReturn.push_back(unit.GetComponentID());
+        if (unit.IsLevied() && !unit.IsDelayedDeath() && unit.GetOriginalOwner() != unit.GetOwner()) {
+            const auto * pLevyTurn = unit.GetDynamicProperties().FindVariant(0xa61b2d8cu);
+            const auto * pLevyDuration = unit.GetDynamicProperties().FindVariant(0x22d3a66au);
+            if (pLevyTurn && pLevyDuration &&
+                static_cast<int>(*pLevyTurn) + static_cast<int>(*pLevyDuration) <=
+                    Context::Globals::GetGame()->GetCurrentGameTurn())
+                unitsToReturn.push_back(unit.GetComponentID());
+        }
     }
     for (GameCore::Player::UnitID id : unitsToReturn) {
         if (auto * unit = Unit::CManager::EditUnit(id)) {
@@ -936,8 +922,8 @@ void Influence::LevyMilitary(PlayerTypes subjectPlayer) {
     int levyCost = GetLevyMilitaryCost(subjectPlayer);
     EditPlayer().EditTreasury().ChangeGoldBalance(FixedPoint(-levyCost));
 
-    eastl::vector<GameCore::Player::UnitID, eastl::allocator> unitsToLevy;
     GameCore::Player::Instance & kSubjectPlayer = Context::Globals::EditPlayer(subjectPlayer);
+    eastl::vector<GameCore::Player::UnitID, eastl::allocator> unitsToLevy;
     for (const auto & kUnit : kSubjectPlayer.GetUnits().GetList())
         if (kUnit.CanBeLevied(subjectPlayer)) unitsToLevy.push_back(kUnit.GetComponentID());
     for (GameCore::Player::UnitID id : unitsToLevy)

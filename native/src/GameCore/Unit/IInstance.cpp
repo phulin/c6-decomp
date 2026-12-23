@@ -144,13 +144,6 @@ uint IInstance::GetLocationLayer() const {
     return map.GetUnits().GetUnitLayerID(GetComponentID(), location.x, location.y);
 }
 
-} // namespace GameCore::Unit
-
-// Linux XP2 RVA 0x26b0c20
-GameCore::PlayerTypes GameCore::Unit::IInstance::GetOriginalOwner() const { return m_eOriginalOwner.get(); }
-
-namespace GameCore::Unit {
-
 // Linux XP2 RVA 0x20e82e0
 GameCore::Player::UnitID IInstance::GetComponentID() const {
     return Player::UnitID(m_eOwner.get(), m_id.get());

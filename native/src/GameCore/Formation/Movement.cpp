@@ -68,6 +68,8 @@
 #include "fastdelegate/FastDelegate4.inl"
 #include "GameCore/ObjectPairing/Manager.hpp"
 #include "GameCore/Player/ComponentID.inl"
+#include "GameCore/Player/ComponentIDAccess.inl"
+#include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/UnitID.hpp"
 #include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Unit/Placement.hpp"
@@ -448,10 +450,9 @@ bool Movement::MoveChildren(Formation::Instance * formation, const PlotCoord,
     bool bChildMoved = false;
     const auto * pkMap = Context::Globals::GetMap();
     auto & kPlayer = Context::Globals::GetPlayer(formation->GetOwner());
-    const auto & playerUnits = kPlayer.GetUnits();
     const uint uiCount = formation->GetUnitCount();
     for (uint uiIndex = 0; uiIndex < uiCount; ++uiIndex) {
-        auto * pkParentUnit = playerUnits.Find(formation->GetUnitID(uiIndex));
+        auto * pkParentUnit = kPlayer.GetUnits().Find(formation->GetUnitID(uiIndex));
         if (pkParentUnit) {
             const ObjectPairing::IDArray kChildArray =
                 ObjectPairing::Manager::GetInstance().GetChildren(pkParentUnit->GetComponentID());

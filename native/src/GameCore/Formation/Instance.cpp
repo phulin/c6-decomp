@@ -23,6 +23,8 @@
 #include "GameCore/Player/ComponentIDAccess.inl"
 #include "GameCore/Player/Formations.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Game/Signals.inl"
 #include "GameCore/Player/UnitID.hpp"
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
