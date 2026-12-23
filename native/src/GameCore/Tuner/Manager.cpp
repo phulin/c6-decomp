@@ -5,9 +5,7 @@
 namespace GameCore::Tuner {
 
 // Linux XP2 RVA 0x2d56390
-Manager::Manager() {
-    m_pkPrimaryLuaState = nullptr;
-}
+Manager::Manager() : m_pkPrimaryLuaState(nullptr) {}
 
 // Linux XP2 RVA 0x2d563a0
 Manager::~Manager() {
