@@ -612,11 +612,11 @@ void Instance::CalculateTradeRouteDestinationYields(
 
 // Linux XP2 RVA 0x2be46c0
 void Instance::DoCultureBombAt(GameCore::PlotCoord location, bool captureOwnedTerritory) {
+    // Linux XP2 RVA 0x2be4a30
+    // Linux XP2 RVA 0x2be5410
     struct CultureBombRecord {
         GameCore::PlayerTypes previousOwner;
         GameCore::PlotCoord location;
-        CultureBombRecord() : previousOwner(GameCore::PlayerTypes::NO_PLAYER), location() {}
-        bool SamePlayer(const CultureBombRecord& other) const { return previousOwner == other.previousOwner; }
     };
 
     eastl::vector<CultureBombRecord, eastl::allocator> aTilesAffected;
@@ -629,33 +629,36 @@ void Instance::DoCultureBombAt(GameCore::PlotCoord location, bool captureOwnedTe
                 const auto* neighbor = Context::Globals::GetMap()->GetAdjacentPlot(
                     location, static_cast<GameCore::DirectionTypes>(iI));
                 if (!neighbor) continue;
-                const auto previousOwner = neighbor->GetOwner();
-                if (previousOwner == eBombingPlayer) continue;
+                if (neighbor->GetOwner() == eBombingPlayer) continue;
                 if (!captureOwnedTerritory && neighbor->GetOwner() != GameCore::PlayerTypes::NO_PLAYER) continue;
                 if (Context::Globals::GetMap()->GetPlotDistance(pkCity->GetLocation(), neighbor->GetLocation()) >
                     Context::Globals::GetParameters()->CITY_MAX_BUY_PLOT_RANGE()) continue;
                 CultureBombRecord kRecord;
                 kRecord.location = location;
-                kRecord.previousOwner = previousOwner;
+                kRecord.previousOwner = neighbor->GetOwner();
                 auto iter = eastl::find_if(aTilesAffected.begin(), aTilesAffected.end(),
-                    [&kRecord](const CultureBombRecord& other) { return kRecord.SamePlayer(other); });
+                    // Linux XP2 RVA 0x2be5400
+                    [&kRecord](const CultureBombRecord& other) {
+                        return other.previousOwner == kRecord.previousOwner;
+                    });
                 const bool bTileAcquired = AcquireCultureBombTile(pkCity, neighbor->GetLocation(), location);
                 if (bTileAcquired && iter == aTilesAffected.end()) aTilesAffected.push_back(kRecord);
             }
 
-            Localization::String szSummary;
-            {
-                Localization::String kSummaryLookup = Localization::Lookup("LOC_NOTIFICATION_TILE_LOST_CULTURE_BOMB");
-                szSummary = kSummaryLookup;
-            }
             Localization::String szMessage;
-            for (auto iter = aTilesAffected.begin(); iter != aTilesAffected.end(); ++iter) {
-                Localization::String kMessageLookup = Localization::Lookup(
-                    "LOC_NOTIFICATION_TILE_LOST_CULTURE_BOMB_MESSAGE");
-                szMessage = kMessageLookup;
-                szMessage << Context::Globals::GetPlayer(eBombingPlayer).GetCivilizationDescription();
-                GameCore::Reporting::Notification::Send(iter->previousOwner,
-                    GameCore::Reporting::Notification::Type(0x67fc6cfc), iter->location, szSummary, szMessage);
+            {
+                const auto message = Localization::Lookup("LOC_NOTIFICATION_TILE_LOST_CULTURE_BOMB_MESSAGE");
+                szMessage = message;
+            }
+            Localization::String szSummary;
+            for (CultureBombRecord& kTileRecord : aTilesAffected) {
+                {
+                    const auto summary = Localization::Lookup("LOC_NOTIFICATION_TILE_LOST_CULTURE_BOMB_SUMMARY");
+                    szSummary = summary;
+                }
+                szSummary << Context::Globals::GetPlayer(eBombingPlayer).GetCivilizationDescription();
+                GameCore::Reporting::Notification::Send(kTileRecord.previousOwner,
+                    GameCore::Reporting::Notification::Type(0x67fc6cfc), kTileRecord.location, szMessage, szSummary);
             }
         }
     }
