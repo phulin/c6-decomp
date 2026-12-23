@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/City/Commands/RangeAttack.hpp"
 #include "GameCore/SharedParameters/SingleLocation.hpp"
 #include "Data/TypedVariant.hpp"
@@ -31,7 +32,10 @@
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 #include "Types/LinearAlloc/Default.hpp"
+#include "Types/LinearAlloc/Default.inl"
+#include "Types/LinearAlloc/DefaultInline.inl"
 #include "Types/Vector.hpp"
+#include "Types/Vector.inl"
 #include "Platform/Memory.hpp"
 
 namespace Serialization {
@@ -166,8 +170,9 @@ bool RangeAttack::CanStart(const GameCore::City::Instance* city,
         plotIndices.reserve(plots.size());
         attackTypes.reserve(plots.size());
         bool any = false;
-        for (const auto& entry : plots) {
-            const auto* plot = map->GetPlot(entry.m_uiIndex);
+        const auto& plotArray = plots;
+        for (auto entry = plotArray.begin(); entry != plotArray.end(); ++entry) {
+            const auto* plot = map->GetPlot(entry->m_uiIndex);
             GameCore::PlotCoord location = plot->GetLocation();
             if (map->GetPlotDistance(origin, location) > range) continue;
 
@@ -184,8 +189,9 @@ bool RangeAttack::CanStart(const GameCore::City::Instance* city,
         return any;
     }
 
-    for (const auto& entry : plots) {
-        const auto* plot = map->GetPlot(entry.m_uiIndex);
+    const auto& plotArray = plots;
+    for (auto entry = plotArray.begin(); entry != plotArray.end(); ++entry) {
+        const auto* plot = map->GetPlot(entry->m_uiIndex);
         GameCore::PlotCoord location = plot->GetLocation();
         if (map->GetPlotDistance(origin, location) <= range &&
             GameCore::Combat::Manager::TestRangedAttackInto(district, plot->GetLocation())) {
