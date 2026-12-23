@@ -8,6 +8,7 @@
 #include "FAutoVariableConstructor.inl"
 #include "FAutoVariableDestructor.inl"
 #include "AutoVariableString.hpp"
+#include "GameCore/Unit/FormationAccess.inl"
 #include "GameCore/Unit/Instance.inl"
 #include "GameCore/Player/UnitID.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
@@ -277,11 +278,6 @@ const Sight::PlotArray& Instance::GetSightPlots() const {
 // Linux XP2 RVA 0x2c27370
 void Instance::SetImmobile(bool bValue) {
     m_bImmobile = bValue;
-}
-
-// Linux XP2 RVA 0x20214e0
-const Formation::Instance* Instance::GetFormation() const {
-    return m_pkFormation;
 }
 
 // Linux XP2 RVA 0x20a8dc0
