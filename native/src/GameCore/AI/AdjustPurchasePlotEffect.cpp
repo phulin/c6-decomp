@@ -1,7 +1,17 @@
 #include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustPurchasePlotEffect.hpp"
 #include "FixedPointT.inl"
+#include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Treasury.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
+#include <cmath>
+
+namespace GameCore {
+extern YieldTypes YIELD_GOLD;
+}
 
 namespace GameCore::AI {
 
@@ -16,6 +26,32 @@ GameEffectAnalysis::AnalysisData* AdjustPurchasePlotEffect::InitializeData(
         7347, 0x33, 0) PurchasePlotData;
     data->m_multiplier = amount;
     return data;
+}
+
+// Linux XP2 RVA 0x20d6b50
+bool AdjustPurchasePlotEffect::Analyze(
+    GameModifierAnalysis& analysis, const GameEffectAnalysis::AnalysisData* baseData,
+    AiMapChanges&) const {
+    if (!baseData) return false;
+
+    analysis.Yield = GameCore::YIELD_GOLD;
+    if (analysis.City) {
+        if (analysis.City->GetCityBuildAI().GetBestPlotToBuy().IsValid()) {
+            const int baseCost = analysis.City->GetGold().GetPlotPurchaseCost(
+                analysis.City->GetCityBuildAI().GetBestPlotToBuy(), false);
+            const auto earning = analysis.Player->GetTreasury().GetGoldYield();
+            if (earning.AsInt() > 0) {
+                const int turnsToEarnPlot = baseCost / earning.AsInt();
+                const float discount = std::pow(
+                    1.0f + analysis.DiscountRate, static_cast<float>(turnsToEarnPlot));
+                if (discount != 0.0f) {
+                    analysis.ExpectedBonusValue +=
+                        static_cast<int>(static_cast<float>(baseCost) / discount);
+                }
+            }
+        }
+    }
+    return true;
 }
 
 } // namespace GameCore::AI
