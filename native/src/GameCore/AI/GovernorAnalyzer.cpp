@@ -13,7 +13,7 @@ namespace GameCore::AI {
 
 // Linux XP2 RVA 0x2116ad0
 GovernorAnalyzer::GovernorAnalyzer()
-    : m_analyses(nullptr), m_promotionAnalyses(nullptr), m_canUseGovernors(true), m_isUpdated(false) {}
+    : m_analyses(nullptr), m_canUseGovernors(true), m_isUpdated(false) {}
 
 // Linux XP2 RVA 0x2116b10
 void GovernorAnalyzer::Execute(const uint32 nThreadID) {

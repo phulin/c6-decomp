@@ -32,7 +32,14 @@ void GovernorPromotionAnalysis::Initialize(
 
 // Linux XP2 RVA 0x2118030
 bool GovernorPromotionAnalysis::HasGovernor(GameCore::GovernorTypes eGovernor) const {
-    return std::find(m_forGovernors.begin(), m_forGovernors.end(), eGovernor) != m_forGovernors.end();
+    auto begin = m_forGovernors.begin();
+    const auto end = m_forGovernors.end();
+    if (begin == end) return false;
+    do {
+        if (*begin == eGovernor) return true;
+        ++begin;
+    } while (begin != end);
+    return false;
 }
 
 // Linux XP2 RVA 0x2119370
@@ -45,6 +52,10 @@ GameCore::FixedPoint GovernorPromotionAnalysis::Value() const {
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x21168f0
-GovernorPromotionAnalysis::GovernorPromotionAnalysis() = default;
+GovernorPromotionAnalysis::GovernorPromotionAnalysis()
+    : m_player(nullptr),
+      m_promotion(static_cast<GameCore::GovernorPromotionTypes>(-1)),
+      m_forGovernors(),
+      m_value(0) {}
 
 } // namespace GameCore::AI
