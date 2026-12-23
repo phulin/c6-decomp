@@ -34,6 +34,7 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Signals.hpp"
 #include "GameCore/Player/Techs.hpp"
+#include "GameCore/Message/Functions.inl"
 #include "GameCore/Message/Signal.inl"
 #include "GameCore/Utilities/WeightedVector.hpp"
 #include "GameEffects/Instance.hpp"
@@ -125,6 +126,94 @@ bool Research::Initialize(GameCore::Player::Instance * pPlayer) {
         m_Initialized = true;
     }
     return true;
+}
+
+// Linux XP2 RVA 0x21851b0
+void Research::InitializeLists(const GameCore::Player::Instance * player) {
+    m_doneOffTurn = false;
+    const uint numTechs = Definitions::GetTechnologyDefinitions().GetCount();
+    m_treeAnalysis.edit().resize(numTechs);
+    for (uint i = 0; i < numTechs; ++i) {
+        m_treeAnalysis.edit()[i].Initialize(static_cast<GameCore::TechTypes>(i), *player);
+    }
+    m_treeAnalyzer.Initialize(m_treeAnalysis.edit());
+    m_boostManager.edit().Initialize(m_pPlayer, 3);
+
+    const uint numUnits = Definitions::GetUnitDefinitions().GetCount();
+    m_turnsToResearchUnit.edit().assign(numUnits, 0);
+
+    if (GlobalAi::HasAiPersonality(player)) {
+        const GameCore::LeaderTypes type = GlobalAi::GetLeaderType(player);
+        GameCore::AI::Lists::Handler<bool>& techHandler =
+            Context::Globals::GetGame()->GetGlobalAi().GetTechsHandler();
+        if (type != GameCore::LeaderTypes{-1}) {
+            const GameCore::Definition::Leader* leader =
+                Definitions::GetLeaderDefinitions().At(static_cast<uint>(type));
+            const char* leaderName = leader->GetLeaderType();
+            techHandler.ExecuteLeaderQuery(
+                m_favoredTechs.edit().edit(), leaderName, player->GetCivilizationType(),
+                player->GetHandicap());
+        } else {
+            m_favoredTechs.edit().Initialize(false);
+        }
+    }
+
+    m_techAddedSignal = m_pPlayer->GetSignals().OnTechAdded.Subscribe(
+        Message::Slot(this, &Research::OnResearchCompleted));
+    m_turnActivatedSignal = m_pPlayer->GetSignals().OnTurnActivate.Subscribe(
+        Message::Slot(this, &Research::DoTurnActivate));
+    m_turnDeactivatedSignal = m_pPlayer->GetSignals().OnDoTurnDeactivate.Subscribe(
+        Message::Slot(this, &Research::DoTurnDeactivate));
+    m_startNewTurnSignal = m_pPlayer->GetSignals().OnStartNewTurn.Subscribe(
+        // Linux XP2 RVA 0x21891a0
+        [this](const GameCore::AI::Control::ControlPriority&) {
+            m_treeAnalyzer.ResetTurn();
+            m_doneOffTurn = false;
+            return true;
+        });
+    m_receivedContractSignal = m_pPlayer->GetSignals().OnReceivedNewContract.Subscribe(
+        Message::Slot(this, &Research::ReceiveContract));
+    m_getEfficiencySignal = m_pPlayer->GetSignals().NeedsUnitEfficiency.Subscribe(
+        // Linux XP2 RVA 0x21892b0
+        [this](GameCore::UnitTypes unitType) {
+            return m_turnsToResearchUnit.get().at(static_cast<int>(unitType)) != 0;
+        });
+
+    GameCore::AI::GameEffectAnalyzer& effectAnalyzer =
+        Context::Globals::GetGame()->GetGlobalAi().GetEffectAnalyzer();
+    GameEffects::DatabaseUtility& databaseUtility =
+        Context::Globals::GetGame()->GetGameEffects()->GetDatabaseUtility();
+    m_techModifiers.reserve(Definitions::GetTechnologyDefinitions().GetCount());
+    const char* policyModQuery = GameEffects::DatabaseUtility::GetTechModifiersSql();
+    for (GameCore::Definition::Technology* const& tech :
+         Definitions::GetTechnologyDefinitions()) {
+        const GameCore::PolicyTypes techType =
+            static_cast<GameCore::PolicyTypes>(tech->GetCollectionIndex());
+        (void)techType;
+        auto modifiers = databaseUtility.GetModifierDefinitions(policyModQuery,
+                                                                 tech->GetTechnologyType());
+        m_techModifiers.push_back();
+        m_techModifiers.back().reserve(static_cast<uint>(modifiers.size()));
+        for (auto& mod : modifiers) {
+            m_techModifiers.back().push_back();
+            effectAnalyzer.InitializeModifierAnalysis(mod, m_techModifiers.back().back());
+        }
+    }
+
+    if (!player->IsBarbarian()) {
+        m_offTurnProcessingSignal = m_pPlayer->GetSignals().OnOffTurnProcessing.Subscribe(
+            Message::Slot(this, &Research::DoOffTurn));
+    } else {
+        m_offTurnProcessingSignal = m_pPlayer->GetSignals().OnOffTurnProcessing.Subscribe(
+            // Linux XP2 RVA 0x21893e0
+            [this](std::function<GameCore::AI::OffTurnProcessingStatus()> shouldContinue) {
+                if (m_doneOffTurn.get()) {
+                    return GameCore::AI::OffTurnProcessingStatus::NOT_PROCESSED;
+                }
+                m_doneOffTurn = true;
+                return shouldContinue();
+            });
+    }
 }
 
 // Linux XP2 RVA 0x2185930
