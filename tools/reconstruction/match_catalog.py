@@ -140,7 +140,7 @@ def scan_callbacks(image, obj, source, originals, aliases, wanted, copies):
         targets = originals.get(key, ())
         if not local or not any(hex(t.value) in wanted for t in targets):
             continue
-        pairs = closure_pairs(obj.functions, local[0], targets, callback_key)
+        pairs = closure_pairs(obj.functions, local[0], targets, callback_key, catalog_operators=True)
         results = {}
         if pairs:
             for candidate, target in pairs:

@@ -595,8 +595,8 @@ def closure_table(image, obj, sym, targets, aliases, depth):
     return target.value, proof
 
 
-def closure_pairs(symbols, sym, targets, key_for=closure_key):
-    """Require a complete group, identical scope and signature, and one ordinal shift.
+def closure_pairs(symbols, sym, targets, key_for=closure_key, *, catalog_operators=False):
+    """Require a complete group, identical scope and signature and preserved order.
 
     Callers independently verify each pair, including all relocations, before
     using this correspondence. Never select a peer by caller displacement.
@@ -614,9 +614,18 @@ def closure_pairs(symbols, sym, targets, key_for=closure_key):
     local = sorted(siblings, key=ordinal)
     peers = sorted(targets, key=ordinal)
     if (len(set(map(ordinal, local))) != len(local)
-            or len({p.value for p in peers}) != len(peers)
-            or len({ordinal(b) - ordinal(a) for a, b in zip(local, peers)}) != 1):
+            or len(set(map(ordinal, peers))) != len(peers)
+            or len({p.value for p in peers}) != len(peers)):
         return None
+    if len({ordinal(b) - ordinal(a) for a, b in zip(local, peers)}) != 1:
+        # Clang numbered QueueNextTech's predicate between two operators
+        # in DoTurnActivate. Only the catalog can use this independent
+        # pairing. It verifies every body before accepting any sibling.
+        if (not catalog_operators or not key.startswith("_ZZ") or "$_clE" not in key
+                or key.count("$_") != 1 or any(s.info != 2 or not s.size for s in local)
+                or len({s.size for s in local}) != len(local)
+                or any(a.size != b.size for a, b in zip(local, peers))):
+            return None
     return list(zip(local, peers))
 
 

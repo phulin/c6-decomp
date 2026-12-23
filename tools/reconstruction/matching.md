@@ -100,8 +100,12 @@ For other addresses the matcher checks global and weak function definitions
 in all native translation units and the same template instantiations as
 the native archive. The catalog also compares local lambda call operators,
 constructors and destructors by enclosing function and full signature. Both
-sides must have the same
-number of methods with a single consistent shift in lambda numbering.
+sides must have the same number of methods in the same order. Ordinals
+normally shift by a single constant. In the catalog alone, local lambda
+call operators can also be paired across numbering gaps when each body
+has a distinct size and the ordered sizes agree. Clang assigned
+`QueueNextTech` a number between two `DoTurnActivate` predicates in XP2.
+Caller relocations still require independent verification.
 If several methods share a signature, every pair must match in full,
 including all relocations. An incomplete or inconsistent group is
 ambiguous. The report records the original method as `peer` alongside
