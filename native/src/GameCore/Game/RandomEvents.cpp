@@ -739,25 +739,24 @@ int RandomEvents::PillageSpecifiedImprovement(int iPlotIndex, GameCore::RandomEv
                                                GameCore::PlayerTypes& iAffectedPlayer) {
     auto* pkPlot = Context::Globals::EditMap()->EditPlot(iPlotIndex);
     const auto eImprovement = pkPlot->GetImprovementType();
-    if (!pkPlot->IsOwned())
-        return 0;
-    if (eImprovement == GameCore::ImprovementTypes(-1))
-        return 0;
-    auto& kClimateManager = GameCore::Game::Climate::Manager::Edit();
-    if (!kClimateManager.GetDroughtModel().IsDroughtRelatedImprovement(eEvent, eImprovement))
-        return 0;
-    auto* city = GameCore::City::CManager::EditCity(pkPlot->GetCityAttributes().GetOwningCity());
-    if (!city)
-        return 0;
-    auto& kPlayer = Context::Globals::GetPlayer(city->GetOwner());
-    const auto& kPlayerGovernors = GameCore::Player::Governors::Get(kPlayer);
-    const auto* pkGovernor = kPlayerGovernors.GetAssignedGovernor(city);
-    if (pkGovernor && pkGovernor->IsEstablished() && pkGovernor->GetPreventStructuralDamage())
-        return 0;
-    Context::Globals::EditMap()->GetImprovementBuilder().SetImprovementPillaged(
-        pkPlot, true, GameCore::PlayerTypes(-1));
-    iAffectedPlayer = pkPlot->GetOwner();
-    return 1;
+    if (pkPlot->IsOwned() && eImprovement != GameCore::ImprovementTypes(-1)) {
+        auto& kClimateManager = GameCore::Game::Climate::Manager::Edit();
+        if (!kClimateManager.GetDroughtModel().IsDroughtRelatedImprovement(eEvent, eImprovement))
+            return 0;
+        auto* city = GameCore::City::CManager::EditCity(pkPlot->GetCityAttributes().GetOwningCity());
+        if (!city)
+            return 0;
+        auto& kPlayer = Context::Globals::GetPlayer(city->GetOwner());
+        const auto& kPlayerGovernors = GameCore::Player::Governors::Get(kPlayer);
+        const auto* pkGovernor = kPlayerGovernors.GetAssignedGovernor(city);
+        if (pkGovernor && pkGovernor->IsEstablished() && pkGovernor->GetPreventStructuralDamage())
+            return 0;
+        Context::Globals::EditMap()->GetImprovementBuilder().SetImprovementPillaged(
+            pkPlot, true, GameCore::PlayerTypes(-1));
+        iAffectedPlayer = pkPlot->GetOwner();
+        return 1;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2a10e40
@@ -765,26 +764,25 @@ int RandomEvents::DestroySpecifiedImprovement(int iPlotIndex, GameCore::RandomEv
                                                GameCore::PlayerTypes& iAffectedPlayer) {
     auto* pkPlot = Context::Globals::EditMap()->EditPlot(iPlotIndex);
     const auto eImprovement = pkPlot->GetImprovementType();
-    if (!pkPlot->IsOwned())
-        return 0;
-    if (eImprovement == GameCore::ImprovementTypes(-1))
-        return 0;
-    auto& kClimateManager = GameCore::Game::Climate::Manager::Edit();
-    if (!kClimateManager.GetDroughtModel().IsDroughtRelatedImprovement(eEvent, eImprovement))
-        return 0;
-    auto* city = GameCore::City::CManager::EditCity(pkPlot->GetCityAttributes().GetOwningCity());
-    if (!city)
-        return 0;
-    auto& kPlayer = Context::Globals::GetPlayer(city->GetOwner());
-    const auto& kPlayerGovernors = GameCore::Player::Governors::Get(kPlayer);
-    const auto* pkGovernor = kPlayerGovernors.GetAssignedGovernor(city);
-    if (pkGovernor && pkGovernor->IsEstablished() && pkGovernor->GetPreventStructuralDamage())
-        return 0;
-    auto& kBuilder = Context::Globals::EditMap()->GetImprovementBuilder();
-    kBuilder.SetImprovementType(pkPlot, GameCore::ImprovementTypes(-1), GameCore::PlayerTypes(-1),
-        GameCore::DirectionTypes(-1), false);
-    iAffectedPlayer = pkPlot->GetOwner();
-    return 1;
+    if (pkPlot->IsOwned() && eImprovement != GameCore::ImprovementTypes(-1)) {
+        auto& kClimateManager = GameCore::Game::Climate::Manager::Edit();
+        if (!kClimateManager.GetDroughtModel().IsDroughtRelatedImprovement(eEvent, eImprovement))
+            return 0;
+        auto* city = GameCore::City::CManager::EditCity(pkPlot->GetCityAttributes().GetOwningCity());
+        if (!city)
+            return 0;
+        auto& kPlayer = Context::Globals::GetPlayer(city->GetOwner());
+        const auto& kPlayerGovernors = GameCore::Player::Governors::Get(kPlayer);
+        const auto* pkGovernor = kPlayerGovernors.GetAssignedGovernor(city);
+        if (pkGovernor && pkGovernor->IsEstablished() && pkGovernor->GetPreventStructuralDamage())
+            return 0;
+        auto& kBuilder = Context::Globals::EditMap()->GetImprovementBuilder();
+        kBuilder.SetImprovementType(pkPlot, GameCore::ImprovementTypes(-1), GameCore::PlayerTypes(-1),
+            GameCore::DirectionTypes(-1), false);
+        iAffectedPlayer = pkPlot->GetOwner();
+        return 1;
+    }
+    return 0;
 }
 
 // Linux XP2 RVA 0x2a10f70
