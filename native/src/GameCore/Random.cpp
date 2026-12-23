@@ -67,7 +67,7 @@ bool GameCore::Random::operator==(const Random& kSource) const {
 
 // Linux XP2 RVA 0x2d48cb0
 // Linux XP2 RVA 0x2d48cd0
-GameCore::Random::~Random() = default;
+GameCore::Random::~Random() { Uninitialize(); }
 
 // Linux XP2 RVA 0x2d48cf0
 void GameCore::Random::Initialize(SeedType ulSeed) {
