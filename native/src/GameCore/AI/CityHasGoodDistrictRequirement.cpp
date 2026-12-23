@@ -1,5 +1,9 @@
 #include "Platform/Memory.hpp"
 #include "GameCore/AI/CityHasGoodDistrictRequirement.hpp"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/City/Districts.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/District/Instance.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/Definition/DefinitionCollection.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
@@ -38,6 +42,18 @@ GameRequirementAnalysis::DataPtr CityHasGoodDistrictRequirement::clone(DataPtr d
     copy->m_district = info->m_district;
     copy->m_yield = info->m_yield;
     return copy;
+}
+
+// Linux XP2 RVA 0x20eed80
+bool CityHasGoodDistrictRequirement::MeetsRequirement(
+    GameModifierAnalysis& analysis, DataPtr baseData, AiMapChanges&) const {
+    const auto* const data = static_cast<const DistrictData*>(baseData);
+    if (!data || !analysis.City) return false;
+    const auto* const district = analysis.City->GetDistricts().GetDistrict(data->m_district, true);
+    if (!district) return false;
+    if (district->GetAdjacencyYield(data->m_yield, false) < data->m_amount) return false;
+    analysis.DistrictInstance = district;
+    return true;
 }
 
 } // namespace GameCore::AI
