@@ -190,7 +190,10 @@ const int Manager::GetEraScore(GameCore::MomentTypes moment, GameCore::PlayerTyp
 void Manager::FindPlayerTopMoments(GameCore::EraTypes eGameEra, GameCore::PlayerTypes ePlayer,
                                    int iNumMoments, GameCore::Game::History::MomentList & kMoments) const {
     FindTopMoments(iNumMoments, kMoments, [eGameEra, ePlayer](const GameCore::Game::History::Moment& kMoment) {
-        return kMoment.GetGameEra() == eGameEra && kMoment.GetActingPlayerID() == ePlayer;
+        const GameCore::EraTypes eMomentEra = eGameEra;
+        if (!(eMomentEra == kMoment.GetGameEra())) return false;
+        const GameCore::PlayerTypes eMomentPlayer = ePlayer;
+        return eMomentPlayer == kMoment.GetActingPlayerID();
     });
 }
 
