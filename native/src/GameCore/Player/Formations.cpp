@@ -37,7 +37,7 @@ void Formations::Initialize(GameCore::Player::Instance * pkParent) {
 
 // Linux XP2 RVA 0x2b04e20
 GameCore::Formation::Instance * Formations::Create(const uint iUnitID) {
-    GameCore::Formation::Instance * formation = nullptr;
+    GameCore::Formation::Instance * formation;
     const GameCore::IDType id = m_kFormations.Add(&formation);
     if (formation) {
         formation->Initialize(m_pkParent);

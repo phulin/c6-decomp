@@ -63,7 +63,8 @@ bool InciteClan::CanStart(bool bIsExclusionTest, ResultsType * pkResults) const 
     if (!Barbarian::Manager::Get().GetClansManager().IsActive()) return false;
 
     const int iPlot = m_kParameters.GetVariant(0xd893a64u);
-    const auto * pkPlot = Context::Globals::GetMap()->GetPlot(iPlot);
+    const auto * pkMap = Context::Globals::GetMap();
+    const auto * pkPlot = pkMap->GetPlot(iPlot);
     if (!pkPlot) return false;
 
     auto * pkTribe = Barbarian::Manager::Edit().GetTribeByCampLocation(pkPlot->GetLocation());
@@ -95,12 +96,14 @@ bool InciteClan::CanStart(bool bIsExclusionTest, ResultsType * pkResults) const 
 
     if (eAgainstPlayer == static_cast<PlayerTypes>(-1)) {
         const auto targets = pkTribe->GetAvailableInciteTargetsForPlayer(m_ePlayer);
-        if (targets.size() != 0) return true;
-        if (pkResults) {
-            Localization::String text("LOC_OPERATION_FAILURE_HAS_NOT_MET_INCITE_TARGET");
-            Reporting::AddString(*pkResults, 0x87150719u, text);
+        if (targets.size() == 0) {
+            if (pkResults) {
+                Localization::String text("LOC_OPERATION_FAILURE_HAS_NOT_MET_INCITE_TARGET");
+                Reporting::AddString(*pkResults, 0x87150719u, text);
+            }
+            return bIsExclusionTest;
         }
-        return bIsExclusionTest;
+        return true;
     }
 
     const int iCost = kManager.GetClansManager().GetInciteClanGoldCost(
@@ -110,30 +113,30 @@ bool InciteClan::CanStart(bool bIsExclusionTest, ResultsType * pkResults) const 
 
     const auto xGoldBalance = Context::Globals::GetPlayer(m_ePlayer).GetTreasury().GetGoldBalance();
     const FixedPointT<8> xCost(iCost);
-    if (!(xGoldBalance < xCost)) return true;
-    if (pkResults) {
+    const bool bInsufficientGold = xGoldBalance < xCost;
+    if (pkResults && bInsufficientGold) {
         Localization::String text("LOC_OPERATION_FAILURE_NOT_ENOUGH_GOLD");
         text << iCost;
         Reporting::AddString(*pkResults, 0x87150719u, text);
     }
-    return bIsExclusionTest;
+    if (bInsufficientGold) return bIsExclusionTest;
+    return true;
 }
 
 // Linux XP2 RVA 0x26a5cc0
 PlayerTypes InciteClan::GetAgainstPlayer(const Barbarian::Instance & kTribe) const {
-    const auto & ePlayer = m_ePlayer;
     const auto * pkAgainstPlayer = m_kParameters.FindVariant(0xba2f6c9fu);
     if (pkAgainstPlayer) return static_cast<PlayerTypes>(static_cast<int>(*pkAgainstPlayer));
 
     const auto * pkFlags = m_kParameters.FindVariant(0xc65a8ea6u);
     if (pkFlags) {
         const int iFlags = *pkFlags;
-        auto & kPlayer = Context::Globals::GetPlayer(ePlayer);
+        auto & kPlayer = Context::Globals::GetPlayer(m_ePlayer);
         if (iFlags == 1 || kPlayer.IsAI()) {
-            return kTribe.SelectInciteTarget(ePlayer);
+            return kTribe.SelectInciteTarget(m_ePlayer);
         }
-    } else if (Context::Globals::GetPlayer(ePlayer).IsAI()) {
-        return kTribe.SelectInciteTarget(ePlayer);
+    } else if (Context::Globals::GetPlayer(m_ePlayer).IsAI()) {
+        return kTribe.SelectInciteTarget(m_ePlayer);
     }
     return static_cast<PlayerTypes>(-1);
 }
