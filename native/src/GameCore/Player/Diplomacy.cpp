@@ -4977,9 +4977,9 @@ bool Diplomacy::IsDiplomaticActionValid(GameCore::AI::DiplomaticActions action,
     const auto & civicDefinitions = Definitions::GetCivicDefinitions();
     const auto & technologyDefinitions = Definitions::GetTechnologyDefinitions();
 
-    const char * szInitiatorPrereqCivic = actionRef->GetInitiatorPrereqCivic();
-    if (szInitiatorPrereqCivic) {
-        const auto * civicRef = civicDefinitions.Find(Utilities::MakeHash(szInitiatorPrereqCivic));
+    if (actionRef->GetInitiatorPrereqCivic()) {
+        const auto * civicRef = civicDefinitions.Find(
+            Utilities::MakeHash(actionRef->GetInitiatorPrereqCivic()));
         if (!GetPlayer().GetCulture().HasCivic(static_cast<CivicTypes>(civicRef->GetCollectionIndex()))) {
             CivicTypes eOverrideCivic = static_cast<CivicTypes>(-1);
             TechTypes eOverrideTech = static_cast<TechTypes>(-1);
@@ -4990,23 +4990,23 @@ bool Diplomacy::IsDiplomaticActionValid(GameCore::AI::DiplomaticActions action,
         }
     }
 
-    const char * szTargetPrereqCivic = actionRef->GetTargetPrereqCivic();
-    if (szTargetPrereqCivic) {
-        const auto * civicRef = civicDefinitions.Find(Utilities::MakeHash(szTargetPrereqCivic));
+    if (actionRef->GetTargetPrereqCivic()) {
+        const auto * civicRef = civicDefinitions.Find(
+            Utilities::MakeHash(actionRef->GetTargetPrereqCivic()));
         if (!opponent.GetCulture().HasCivic(static_cast<CivicTypes>(civicRef->GetCollectionIndex())))
             return false;
     }
 
-    const char * szInitiatorObsoleteCivic = actionRef->GetInitiatorObsoleteCivic();
-    if (szInitiatorObsoleteCivic) {
-        const auto * civicRef = civicDefinitions.Find(Utilities::MakeHash(szInitiatorObsoleteCivic));
+    if (actionRef->GetInitiatorObsoleteCivic()) {
+        const auto * civicRef = civicDefinitions.Find(
+            Utilities::MakeHash(actionRef->GetInitiatorObsoleteCivic()));
         if (GetPlayer().GetCulture().HasCivic(static_cast<CivicTypes>(civicRef->GetCollectionIndex())))
             return false;
     }
 
-    const char * szInitiatorPrereqTech = actionRef->GetInitiatorPrereqTech();
-    if (szInitiatorPrereqTech) {
-        const auto * techRef = technologyDefinitions.Find(Utilities::MakeHash(szInitiatorPrereqTech));
+    if (actionRef->GetInitiatorPrereqTech()) {
+        const auto * techRef = technologyDefinitions.Find(
+            Utilities::MakeHash(actionRef->GetInitiatorPrereqTech()));
         if (!GetPlayer().GetTechs().HasTech(static_cast<TechTypes>(techRef->GetCollectionIndex()))) {
             CivicTypes eOverrideCivic = static_cast<CivicTypes>(-1);
             TechTypes eOverrideTech = static_cast<TechTypes>(-1);
@@ -5017,9 +5017,9 @@ bool Diplomacy::IsDiplomaticActionValid(GameCore::AI::DiplomaticActions action,
         }
     }
 
-    const char * szTargetPrereqTech = actionRef->GetTargetPrereqTech();
-    if (szTargetPrereqTech) {
-        const auto * techRef = technologyDefinitions.Find(Utilities::MakeHash(szTargetPrereqTech));
+    if (actionRef->GetTargetPrereqTech()) {
+        const auto * techRef = technologyDefinitions.Find(
+            Utilities::MakeHash(actionRef->GetTargetPrereqTech()));
         if (!opponent.GetTechs().HasTech(static_cast<TechTypes>(techRef->GetCollectionIndex())))
             return false;
     }
@@ -5033,13 +5033,14 @@ bool Diplomacy::IsDiplomaticActionValid(GameCore::AI::DiplomaticActions action,
     if (actionRef->IsNoCurrentResearchAgreement() &&
         GetResearchAgreementTech(eTargetPlayer) != static_cast<TechTypes>(-1)) return false;
     if (actionRef->IsNoCurrentDefensivePact() &&
-        (HasDefensivePact(eTargetPlayer) || GetPlayer().GetTeam() == opponent.GetTeam())) return false;
+        (HasDefensivePact(eTargetPlayer) ||
+         GetPlayer().GetTeam() == Context::Globals::GetPlayer(eTargetPlayer).GetTeam())) return false;
     if (actionRef->IsRequiresAlliance() && !HasAllied(eTargetPlayer)) return false;
     if (actionRefXP1 && actionRefXP1->IsRequiresAllianceSoonToEnd() &&
         GetAllianceTurnsUntilEnd(eTargetPlayer) > 5) return false;
     if (HasAllied(eTargetPlayer) && actionRefXP1 && actionRefXP1->GetAllianceType()) return false;
-    if (actionRef->IsRequiresTeamMembership() && GetPlayer().GetTeam() != opponent.GetTeam())
-        return false;
+    if (actionRef->IsRequiresTeamMembership() &&
+        GetPlayer().GetTeam() != Context::Globals::GetPlayer(eTargetPlayer).GetTeam()) return false;
 
     const int iCost = Rules::Economic::Get().GetDiplomaticActionCost(
         actionRef->GetDiplomaticActionTypeHash());
@@ -5094,8 +5095,8 @@ bool Diplomacy::IsDiplomaticActionValid(GameCore::AI::DiplomaticActions action,
     const AI::DiplomaticStates eState = static_cast<AI::DiplomaticStates>(
         m_pPlayer->GetDiplomaticAI().GetDiplomaticStateIndex(eTargetPlayer));
     if (static_cast<int>(eState) < 0) return false;
-    const unsigned int actionTypeHash = actionRef->GetTypeHash();
-    if (actionTypeHash != 0xd6c8e272u && actionTypeHash != 0x4802dde8u) {
+    if (actionRef->GetTypeHash() != 0xd6c8e272u &&
+        actionRef->GetTypeHash() != 0x4802dde8u) {
         const auto * state = Definitions::GetDiplomaticStateDefinitions().At(
             static_cast<unsigned>(eState));
         bool bFoundValidAction = false;
@@ -5108,7 +5109,7 @@ bool Diplomacy::IsDiplomaticActionValid(GameCore::AI::DiplomaticActions action,
             }
         }
         if (!bFoundValidAction && !assumeCorrectState &&
-            GetPlayer().IsMajor() == opponent.IsMajor()) return false;
+            m_pPlayer->IsMajor() == opponent.IsMajor()) return false;
     }
 
     if (actionRefXP1 && actionRefXP1->GetAllianceType()) {
@@ -5131,7 +5132,8 @@ bool Diplomacy::IsDiplomaticActionValid(GameCore::AI::DiplomaticActions action,
         }
     }
 
-    if (actionTypeHash == 0x209afa81u || actionTypeHash == 0x72f8ded3u)
+    if (actionRef->GetTypeHash() == 0x209afa81u ||
+        actionRef->GetTypeHash() == 0x72f8ded3u)
         return CanMakePeaceWith(eTargetPlayer, false, pkResults);
 
     if (actionRef->IsRequiresConvertedCity() &&
@@ -5146,20 +5148,20 @@ bool Diplomacy::IsDiplomaticActionValid(GameCore::AI::DiplomaticActions action,
         GetEraLeadOver(eTargetPlayer) < actionRef->GetRequiresLeadXEras()) return false;
     if (actionRef->IsRequiresAdjacentEmpires() && !AreAdjacentEmpires(eTargetPlayer)) return false;
 
-    const auto * actionRefForGoldenAge = diplomaticActionXP1Definitions.Find(
-        actionRef->GetTypeHash());
-    if (actionRefForGoldenAge &&
-        actionRefForGoldenAge->GetRequiresGoldenAgeCommemorationTypeReference() &&
+    const auto * actionRefForGoldenAge =
+        Definitions::GetDiplomaticAction_XP1Definitions().Find(actionRef->GetTypeHash());
+    const auto * goldenAgeType = actionRefForGoldenAge
+        ? actionRefForGoldenAge->GetRequiresGoldenAgeCommemorationTypeReference() : nullptr;
+    if (goldenAgeType &&
         !HasGoldenAgeWithCommemorationType(static_cast<CommemorationTypes>(
-            actionRefForGoldenAge->GetRequiresGoldenAgeCommemorationTypeReference()
-                ->GetCollectionIndex()))) return false;
+            goldenAgeType->GetCollectionIndex()))) return false;
 
     if (GetBannedDiploActions(action) ||
         GetBannedDiploActionsSpecificCivilizations(action, opponent.GetCivilizationType()))
         return false;
 
     PromiseTypes ePromiseType = static_cast<PromiseTypes>(-1);
-    switch (actionTypeHash) {
+    switch (actionRef->GetTypeHash()) {
     case 0x85e6ef32u:
         ePromiseType = static_cast<PromiseTypes>(0x1347b09fu);
         break;
