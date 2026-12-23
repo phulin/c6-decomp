@@ -1,3 +1,4 @@
+#include "GameCore/Player/ComponentID.inl"
 #include "GameCore/AI/BehaviorTree/SharedData.inl"
 #include "FixedPointT.inl"
 #include "GameCore/AI/BehaviorTree/OperationSiegeCityNode.hpp"
@@ -57,11 +58,10 @@ void OperationSiegeCityNode::Execute(NodeData &, BehaviorTree & currentTree, Man
     const GameCore::PlotCoord & target = op->GetTargetPoint();
     const GameCore::PlayerTypes enemyPlayer = op->GetEnemyPlayer();
     GameCore::Interfaces::ILogFile1 * log = GameCore::Context::Globals::GetLogging()->GetLogFile(0x52137a3f);
-    const int gameTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
+    int gameTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
 
     GameCore::IdList myUnits;
     player.GetAiControlManager().GetMyUnits(currentTree.GetControlId(), myUnits);
-    const GameCore::Player::Units & kMyUnitList = player.GetUnits();
 
     bool bHasUrbanDefenses = false;
     bool bPreventBypassOuterDefenses = false;
@@ -91,6 +91,7 @@ void OperationSiegeCityNode::Execute(NodeData &, BehaviorTree & currentTree, Man
     bPreventBypassOuterDefenses = bPreventBypassOuterDefenses || bHasUrbanDefenses;
     bMeleeAttackOuterDefenseses = bMeleeAttackOuterDefenseses || bPreventBypassOuterDefenses;
 
+    const GameCore::Player::Units & kMyUnitList = player.GetUnits();
     for (unsigned int unitId : myUnits) {
         GameCore::Unit::Instance * unit = kMyUnitList.Find(unitId);
         if (!unit || unit->IsDelayedDeath() || !unit->CanMove()) continue;
@@ -112,9 +113,9 @@ void OperationSiegeCityNode::Execute(NodeData &, BehaviorTree & currentTree, Man
             GameCore::Unit::Operations::USE_REQUEST);
     }
 
-    const GameCore::Map::Instance * map = GameCore::Context::Globals::GetMap();
-    const GameCore::Map::Plot::Instance * targetPlot = map->GetPlot(target);
-    const GameCore::Player::DistrictID districtId = targetPlot->GetCityAttributes().GetDistrict();
+    const GameCore::Map::Instance * const map = GameCore::Context::Globals::GetMap();
+    const GameCore::Player::DistrictID districtId =
+        map->GetPlot(target)->GetCityAttributes().GetDistrict();
     const GameCore::District::Instance * district = GameCore::City::CManager::GetDistrict(districtId);
     if (!district) return;
     bool alreadyBesieged = district->IsBesieged();
@@ -213,13 +214,16 @@ void OperationSiegeCityNode::Execute(NodeData &, BehaviorTree & currentTree, Man
             else if (!record.count) --uncoveredSpots;
             if (unit->ExertsZOC()) {
                 if (record.next) {
-                    const CoverageRecord & neighborRecord = coverage[(j + 1) % 6];
+                    int next = j + 1;
+                    if (next == 6) next = 0;
+                    const CoverageRecord & neighborRecord = coverage[next];
                     score += 1 + (neighborRecord.count == static_cast<int>(isAssigned));
                     if (isAssigned) getsBonus = getsBonus && neighborRecord.count == 1;
                     else if (!neighborRecord.count) --uncoveredSpots;
                 }
                 if (record.previous) {
-                    const CoverageRecord & neighborRecord = coverage[(j + 5) % 6];
+                    const int previous = j == 0 ? 5 : j - 1;
+                    const CoverageRecord & neighborRecord = coverage[previous];
                     score += 1 + (neighborRecord.count == static_cast<int>(isAssigned));
                     if (isAssigned) getsBonus = getsBonus && neighborRecord.count == 1;
                     else if (!neighborRecord.count) --uncoveredSpots;
@@ -341,7 +345,7 @@ void OperationSiegeCityNode::Execute(NodeData &, BehaviorTree & currentTree, Man
                 bool movingTarget = false;
                 for (const GameCore::Player::ComponentID & plotUnitId : plotUnits) {
                     // Linux XP2 RVA 0x26f9160
-                    if (std::find_if(coverage, coverage + 6, [&](const CoverageRecord & other) {
+                    if (std::find_if(coverage, coverage + 6, [plotUnitId](const CoverageRecord & other) {
                             return other.assigned && other.assigned->GetComponentID() == plotUnitId;
                         }) != coverage + 6) {
                         movingTarget = true;
