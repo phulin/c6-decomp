@@ -69,7 +69,7 @@ bool PillageRoute::CanStart(const Unit::Instance * pkUnit, const Operation & kRe
     if (!pkUnit->CanMove()) return false;
     if (pkPlot->GetRouteType() == RouteTypes::NO_ROUTE) return false;
     if (pkPlot->IsRoutePillaged()) return false;
-    if (bIsExclusionTest) return false;
+    if (bIsExclusionTest) return true;
 
     const FixedPoint movesRemaining = pkUnit->GetMovesRemaining();
     const FixedPoint maxMoves(pkUnit->GetMaxMoves());
