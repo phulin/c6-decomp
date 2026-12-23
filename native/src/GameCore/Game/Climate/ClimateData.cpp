@@ -44,7 +44,7 @@
 #include "GameCore/Definition/Map.hpp"
 #include "GameCore/Definition/Map_XP2.hpp"
 #include "GameCore/Definition/Improvement.hpp"
-#include "GameCore/Definition/RandomEvent.hpp"
+#include "GameCore/Definition/RandomEvent.inl"
 #include "GameCore/Definition/RandomEvent_PillagedImprovement.hpp"
 
 namespace GameCore::Configuration::Map {

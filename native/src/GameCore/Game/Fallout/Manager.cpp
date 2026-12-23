@@ -45,7 +45,7 @@
 #include "AutoVariableString.hpp"
 #include "GameCore/City/Instance.inl"
 #include "GameCore/Context/Globals.hpp"
-#include "GameCore/Definition/RandomEvent.hpp"
+#include "GameCore/Definition/RandomEvent.inl"
 #include "GameCore/Game/HistoricalEvent.hpp"
 #include "GameCore/Game/IInstance.hpp"
 #include "GameCore/Game/PossibleEvent.hpp"

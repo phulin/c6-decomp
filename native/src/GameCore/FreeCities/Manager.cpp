@@ -1,3 +1,4 @@
+#include "GameCore/Player/ComponentIDAccess.inl"
 #include "GameCore/IndexList.inl"
 #include "GameCore/ParentPtr.inl"
 #include "Platform/Memory.hpp"

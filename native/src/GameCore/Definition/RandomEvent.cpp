@@ -2,7 +2,7 @@
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Optional.inl"
 #include <utility>
-#include "GameCore/Definition/RandomEvent.hpp"
+#include "GameCore/Definition/RandomEvent.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Feature.hpp"
 #include "GameCore/Utilities/Functions.hpp"
@@ -137,11 +137,6 @@ int32 GameCore::Definition::RandomEvent::GetDuration() const {
     return m_Duration;
 }
 
-// Linux XP2 RVA 0x2973fd0
-int32 GameCore::Definition::RandomEvent::GetHexes() const {
-    return m_Hexes;
-}
-
 // Linux XP2 RVA 0x2974410
 int32 GameCore::Definition::RandomEvent::GetClimateChangePoints() const {
     return m_ClimateChangePoints;
@@ -172,11 +167,6 @@ uint32 GameCore::Definition::RandomEvent::GetRandomEventTypeHash() const {
     return m_RandomEventTypeHash;
 }
 
-// Linux XP2 RVA 0x2974670
-bool GameCore::Definition::RandomEvent::IsGlobal() const {
-    return m_Global;
-}
-
 // Linux XP2 RVA 0x29746e0
 int32 GameCore::Definition::RandomEvent::GetChanceIncreasePerDegree() const {
     return m_ChanceIncreasePerDegree;
@@ -185,11 +175,6 @@ int32 GameCore::Definition::RandomEvent::GetChanceIncreasePerDegree() const {
 // Linux XP2 RVA 0x2974790
 int32 GameCore::Definition::RandomEvent::GetMovement() const {
     return m_Movement;
-}
-
-// Linux XP2 RVA 0x2974940
-int32 GameCore::Definition::RandomEvent::GetSpacing() const {
-    return m_Spacing;
 }
 
 // Linux XP2 RVA 0x2974e60
