@@ -2,7 +2,9 @@
 #include "GameCore/AI/Operation/Operation.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Map/Instance.hpp"
+#include "GameCore/Message/Functions.inl"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 
 namespace GameCore::AI::Operation {
 
@@ -24,5 +26,22 @@ namespace GameCore::AI::Operation {
 
 // Linux XP2 RVA 0x215e070
 OperationConditionFunctions::OperationConditionFunctions() = default;
+
+// Linux XP2 RVA 0x215e0a0
+void OperationConditionFunctions::Initialize() {
+    auto slot = Message::Slot(this, &OperationConditionFunctions::IsCoastalTarget);
+    const uint hash = Utilities::MakeHash("IsCoastalTarget");
+    m_operationConditionFunctions[hash] = std::move(slot);
+}
+
+// Linux XP2 RVA 0x215e110
+bool OperationConditionFunctions::IsCoastalTarget(const GameCore::AI::Operation::Operation* op) {
+    if (op) {
+        const GameCore::PlotCoord target = op->GetTargetPoint();
+        const GameCore::Map::Plot::Instance* targetPlot = GameCore::Context::Globals::GetMap()->GetPlot(target);
+        if (targetPlot && targetPlot->IsCoastalLand(-1)) return true;
+    }
+    return false;
+}
 
 } // namespace GameCore::AI::Operation
