@@ -60,6 +60,27 @@ Instance::Instance()
 // Linux XP2 RVA 0x201cf10
 Instance::~Instance() = default;
 
+// Linux XP2 RVA 0x201cf20
+bool Instance::Initialize(GameCore::IDType id, Callbacks* functionoid) {
+    if (id != UINT32_MAX && functionoid != nullptr) {
+        m_id = id;
+        m_callbacks = functionoid;
+        return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x200dc90
+Callbacks& Instance::GetCallbacks() const {
+    return *m_callbacks;
+}
+
+// Linux XP2 RVA 0x213c870
+void Instance::SetRunPriority(ControlPriority priority) {
+    m_runPriority = priority;
+    m_recruitPriority = priority;
+}
+
 } // namespace GameCore::AI::Control
 
 // Linux XP2 RVA 0x2021440
