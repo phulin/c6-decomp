@@ -25,6 +25,15 @@ Instance & Cities::EditPlayer() {
 #include "GameCore/City/Buildings.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/BuildingCollection.hpp"
+#include "GameCore/Definition/CivilizationCollection.hpp"
+#include "GameCore/Definition/CivilizationLevelCollection.hpp"
+#include "GameCore/Definition/CivilizationLevelReference.hpp"
+#include "GameCore/Definition/CivilizationReference.hpp"
+#include "GameCore/Definition/LeaderCollection.hpp"
+#include "GameCore/Definition/LeaderReference.hpp"
+#include "GameCore/Map/LayerUnitIDVector.hpp"
+#include "GameCore/Player/IDList.hpp"
 #include <algorithm>
 
 namespace GameCore::Player {
@@ -498,7 +507,7 @@ GameCore::City::Instance * Cities::Create(
     GameCore::Game::Instance * pGame = GameCore::Context::Globals::GetGame();
     auto & cityBuiltInstance = pGame->GetSignals().OnCityBuilt;
     cityBuiltInstance.Dispatch(pkCity, bCopyingCity);
-    const auto cityContinent = pkCity->GetPlot()->GetContinentType();
+    auto cityContinent = pkCity->GetPlot()->GetContinentType();
     if (m_kCities.Size() == 1) m_eHomeContinent = cityContinent;
     const auto & settledContinents = m_aeSettledContinents.get();
     if (std::find(settledContinents.begin(), settledContinents.end(), cityContinent) ==
@@ -613,11 +622,12 @@ GameCore::IDType Cities::GetFirstRangedAttackCityID() const {
             GameCore::City::Commands::Request kRequest;
             const Data::TypedVariantMap kParameters;
             if (GameCore::City::Commands::Manager::Get().MakeRequest(
-                    GameCore::City::Commands::Types::RANGE_ATTACK, kParameters, &kRequest) &&
-                GameCore::City::Commands::Manager::Edit().CanStart(
-                    &kCity, const_cast<GameCore::District::Instance *>(&kCityCenter),
-                    kRequest, false, nullptr)) {
-                return kCity.GetID();
+                    GameCore::City::Commands::Types::RANGE_ATTACK, kParameters, &kRequest)) {
+                if (GameCore::City::Commands::Manager::Edit().CanStart(
+                        &kCity, const_cast<GameCore::District::Instance *>(&kCityCenter),
+                        kRequest, false, nullptr)) {
+                    return kCity.GetID();
+                }
             }
         }
         it++;
@@ -749,22 +759,29 @@ void Cities::SetCityProductionBanned(GameCore::ProjectTypes eProject, bool bBan)
 
 // Linux XP2 RVA 0x2a57e70
 void Cities::SetCanEverConstruct() {
-    const auto & buildings = GameCore::Definitions::GetBuildingDefinitions();
+    const GameCore::Definition::BuildingCollection & buildings =
+        GameCore::Definitions::GetBuildingDefinitions();
     m_buildingBuildMap.edit().clear();
     m_buildingBuildMap.edit().resize(buildings.GetCount(), GameCore::BuildingTypes(-1));
 
     const auto & kGameConfig = GameCore::Context::Globals::GetContext()->GetConfiguration();
-    const auto eCivilization = kGameConfig.GetPlayerConfiguration(
+    GameCore::CivilizationTypes eCivilization = kGameConfig.GetPlayerConfiguration(
         static_cast<uint>(GetPlayer().GetID())).GetCivilizationTypeID();
-    const auto & kCivs = GameCore::Definitions::GetCivilizationDefinitions();
-    const auto civ = kCivs.Find(static_cast<uint>(eCivilization));
-    const auto eCivilizationLevel = GetPlayer().GetLevel();
-    const auto & kCivLevels = GameCore::Definitions::GetCivilizationLevelDefinitions();
-    const auto civLevel = kCivLevels.Find(static_cast<uint>(eCivilizationLevel));
-    const auto eLeader = kGameConfig.GetPlayerConfiguration(
+    const GameCore::Definition::CivilizationCollection & kCivs =
+        GameCore::Definitions::GetCivilizationDefinitions();
+    const GameCore::Definition::CivilizationReference civ =
+        kCivs.Find(static_cast<uint>(eCivilization));
+    GameCore::CivilizationLevelTypes eCivilizationLevel = GetPlayer().GetLevel();
+    const GameCore::Definition::CivilizationLevelCollection & kCivLevels =
+        GameCore::Definitions::GetCivilizationLevelDefinitions();
+    const GameCore::Definition::CivilizationLevelReference civLevel =
+        kCivLevels.Find(static_cast<uint>(eCivilizationLevel));
+    GameCore::LeaderTypes eLeader = kGameConfig.GetPlayerConfiguration(
         static_cast<uint>(GetPlayer().GetID())).GetLeaderTypeID();
-    const auto & kLeaders = GameCore::Definitions::GetLeaderDefinitions();
-    const auto leader = kLeaders.Find(static_cast<uint>(eLeader));
+    const GameCore::Definition::LeaderCollection & kLeaders =
+        GameCore::Definitions::GetLeaderDefinitions();
+    const GameCore::Definition::LeaderReference leader =
+        kLeaders.Find(static_cast<uint>(eLeader));
     if (!civ && !leader) return;
 
     eastl::fixed_vector<GameCore::BuildingTypes, 4, true, eastl::allocator> playerUniques;
@@ -786,7 +803,7 @@ void Cities::SetCanEverConstruct() {
         }
 
         auto * pkPlayer = &GameCore::Context::Globals::GetPlayer(GetPlayer().GetID());
-        const bool bOsbolete = GameCore::Player::Initializer::ObsoleteWonders(
+        bool bOsbolete = GameCore::Player::Initializer::ObsoleteWonders(
             kGameConfig, pkPlayer,
             static_cast<GameCore::BuildingTypes>(bldgDef->GetCollectionIndex()));
         if (bOsbolete) {
@@ -796,7 +813,7 @@ void Cities::SetCanEverConstruct() {
         }
         if (m_buildingBuildMap.get()[static_cast<uint>(bldgDef->GetCollectionIndex())] !=
             GameCore::BuildingTypes(-1)) continue;
-        const auto buildingIndex = bldgDef->GetCollectionIndex();
+        const unsigned int buildingIndex = bldgDef->GetCollectionIndex();
         m_buildingBuildMap.edit()[static_cast<uint>(bldgDef->GetCollectionIndex())] =
             static_cast<GameCore::BuildingTypes>(buildingIndex);
         if (!bldgDef->GetTraitReference()) continue;
@@ -843,9 +860,10 @@ void Cities::SetCanEverConstruct() {
 
     for (const auto & kOverridePair : m_buildingBuildOverrides.get()) {
         m_buildingBuildMap.edit()[static_cast<uint>(kOverridePair.first)] = kOverridePair.second;
-        for (const auto uniqueBuilding : playerUniques) {
-            const auto & uniqueBuildingDefinitions = GameCore::Definitions::GetBuildingDefinitions();
-            const auto * pkUniqueBuildingInfo = uniqueBuildingDefinitions.Find(
+        for (GameCore::BuildingTypes uniqueBuilding : playerUniques) {
+            const GameCore::Definition::BuildingCollection & uniqueBuildingDefinitions =
+                GameCore::Definitions::GetBuildingDefinitions();
+            const GameCore::Definition::Building * const pkUniqueBuildingInfo = uniqueBuildingDefinitions.Find(
                 static_cast<uint>(uniqueBuilding));
             if (!pkUniqueBuildingInfo) continue;
             const auto & replaces = pkUniqueBuildingInfo->GetReplacesCollection();
@@ -865,7 +883,7 @@ void Cities::SetCanEverConstruct() {
 // Linux XP2 RVA 0x2a591e0
 void Cities::Destroy(GameCore::City::Instance * pkCity, bool toStayCity) {
     if (!pkCity) return;
-    const uint id = pkCity->GetID();
+    uint id = pkCity->GetID();
     pkCity->m_bDelayedDeath = true;
     pkCity->m_bTransferring = toStayCity;
     const GameCore::Map::Plot::Instance * const cityPlot = pkCity->GetPlot();
@@ -878,8 +896,8 @@ void Cities::Destroy(GameCore::City::Instance * pkCity, bool toStayCity) {
     }
 
     auto & kPlayerManager = GameCore::Player::Manager::GetInstance();
-    const auto playerList = kPlayerManager.GetAliveMajorIDs();
-    for (const auto ePlayer : playerList) {
+    const GameCore::Player::IDList playerList = kPlayerManager.GetAliveMajorIDs();
+    for (GameCore::PlayerTypes ePlayer : playerList) {
         auto & kPlayerGovernors = GameCore::Player::Governors::Edit(ePlayer);
         kPlayerGovernors.RemoveGovernorFromCity(pkCity);
     }
@@ -896,7 +914,7 @@ void Cities::Destroy(GameCore::City::Instance * pkCity, bool toStayCity) {
     auto & kMapCityPlots = GameCore::Context::Globals::EditMap()->GetCityPlots();
     GameCore::Map::CityPlotArray kPlots;
     kMapCityPlots.GetPurchasedPlots(pkCity->GetComponentID(), kPlots);
-    for (const auto kCityPlot : kPlots) {
+    for (int kCityPlot : kPlots) {
         auto * pkPlot = GameCore::Context::Globals::EditMap()->EditPlot(kCityPlot);
         if (pkPlot->GetImprovementType() != GameCore::ImprovementTypes(-1) &&
             pkPlot->GetImprovementOwner() == pkCity->GetOwner()) {
@@ -910,14 +928,15 @@ void Cities::Destroy(GameCore::City::Instance * pkCity, bool toStayCity) {
 
     if (!toStayCity) {
         const GameCore::Map::Instance * const pkMap = GameCore::Context::Globals::GetMap();
-        const auto plotUnits = pkMap->GetUnits().GetUnits(cityPlot->GetLocation(), uint(0));
+        const GameCore::Map::LayerUnitIDVector plotUnits =
+            pkMap->GetUnits().GetUnits(cityPlot->GetLocation(), uint(0));
         for (const auto & unitId : plotUnits) {
             auto * pkUnit = GameCore::Unit::CManager::EditUnit(unitId);
             if (!pkUnit || pkUnit->IsDelayedDeath() || pkUnit->GetDomain() != GameCore::DomainTypes(0)) continue;
-            const uint uiLayerID = 0;
+            uint uiLayerID = 0;
             GameCore::PlotCoord goodLocation;
             // Linux XP2 RVA 0x2a5b750
-            auto validSpot = [pkMap, &goodLocation, pkUnit, uiLayerID](
+            auto validSpot = [pkMap, &goodLocation, &pkUnit, uiLayerID](
                                  const GameCore::Map::Plot::Instance * pkPlot) {
                 if (!goodLocation.IsValid() && pkPlot->IsWater()) {
                     const GameCore::Map::ComponentIDFixedVector kPlotUnits =
@@ -944,45 +963,41 @@ void Cities::AddBuildingReplacementOverride(GameCore::BuildingTypes eBuildingToR
     if (eBuildingToReplace == GameCore::BuildingTypes(-1) ||
         eBuildingOverride == GameCore::BuildingTypes(-1)) return;
     const auto & overrides = m_buildingBuildOverrides.get();
-    const auto * pFound = eastl::find_if(
+    const auto * const pFound = eastl::find_if(
         overrides.begin(), overrides.end(),
         // Linux XP2 RVA 0x2a5b820
         [eBuildingToReplace, eBuildingOverride](const eastl::pair<GameCore::BuildingTypes,
                                                                      GameCore::BuildingTypes> & kPair) {
-            return (kPair.first == eBuildingToReplace) != (kPair.second == eBuildingOverride);
+            return kPair.first == eBuildingToReplace && kPair.second == eBuildingOverride;
         });
     if (pFound != overrides.end()) return;
 
     const auto k = eastl::make_pair<GameCore::BuildingTypes, GameCore::BuildingTypes>(
         GameCore::BuildingTypes(eBuildingToReplace), GameCore::BuildingTypes(eBuildingOverride));
     m_buildingBuildOverrides.edit().push_back(k);
-    const auto eOldBuildBuilding = GetBuildBuilding(eBuildingToReplace);
+    GameCore::BuildingTypes eOldBuildBuilding = GetBuildBuilding(eBuildingToReplace);
     SetCanEverConstruct();
-    const auto eNewBuildBuilding = GetBuildBuilding(eBuildingToReplace);
-    if (eOldBuildBuilding == eNewBuildBuilding) {
-        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xa8dbf775),
-                                         static_cast<int>(m_pPlayer->GetID()));
-        return;
-    }
-
-    auto it = Begin();
-    while (it != End()) {
-        auto & kCity = *it;
-        const auto & kCityBuildings = kCity.GetBuildings();
-        if (kCityBuildings.HasBuilding(eOldBuildBuilding)) {
-            eastl::vector<GameCore::GreatWorkListIndex, eastl::allocator> aGreatWorkIndices;
-            for (int i = 0; i < kCityBuildings.GetNumGreatWorkSlots(eOldBuildBuilding); ++i) {
-                const auto iW = kCityBuildings.GetGreatWorkInSlot(eOldBuildBuilding, i);
-                if (iW != GameCore::GreatWorkListIndex(-1)) aGreatWorkIndices.push_back(iW);
+    GameCore::BuildingTypes eNewBuildBuilding = GetBuildBuilding(eBuildingToReplace);
+    if (eOldBuildBuilding != eNewBuildBuilding) {
+        auto it = Begin();
+        while (it != End()) {
+            auto & kCity = *it;
+            const auto & kCityBuildings = kCity.GetBuildings();
+            if (kCityBuildings.HasBuilding(eOldBuildBuilding)) {
+                eastl::vector<GameCore::GreatWorkListIndex, eastl::allocator> aGreatWorkIndices;
+                for (int i = 0; i < kCityBuildings.GetNumGreatWorkSlots(eOldBuildBuilding); ++i) {
+                    GameCore::GreatWorkListIndex iW = kCityBuildings.GetGreatWorkInSlot(eOldBuildBuilding, i);
+                    if (iW != GameCore::GreatWorkListIndex(-1)) aGreatWorkIndices.push_back(iW);
+                }
+                kCity.EditBuildings().ReplaceBuilding(eOldBuildBuilding, eNewBuildBuilding);
+                GameCore::Rules::Cities::Get().OnCityBuildingOverrideAdded(
+                    kCity, eOldBuildBuilding, eNewBuildBuilding);
+                GameCore::Rules::Cities::Get().RelocateBuildingGreatWorks(kCity, aGreatWorkIndices);
+            } else {
+                kCity.EditBuildQueue().RemoveBuilding(eOldBuildBuilding);
             }
-            kCity.EditBuildings().ReplaceBuilding(eOldBuildBuilding, eNewBuildBuilding);
-            GameCore::Rules::Cities::Get().OnCityBuildingOverrideAdded(
-                kCity, eOldBuildBuilding, eNewBuildBuilding);
-            GameCore::Rules::Cities::Get().RelocateBuildingGreatWorks(kCity, aGreatWorkIndices);
-        } else {
-            kCity.EditBuildQueue().RemoveBuilding(eOldBuildBuilding);
+            it++;
         }
-        it++;
     }
     GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xa8dbf775),
                                      static_cast<int>(m_pPlayer->GetID()));
@@ -1002,33 +1017,29 @@ void Cities::RemoveBuildingReplacementOverride(GameCore::BuildingTypes eBuilding
         }
     }
 
-    const auto eOldBuildBuilding = GetBuildBuilding(eBuildingToReplace);
+    GameCore::BuildingTypes eOldBuildBuilding = GetBuildBuilding(eBuildingToReplace);
     SetCanEverConstruct();
-    const auto eNewBuildBuilding = GetBuildBuilding(eBuildingToReplace);
-    if (eOldBuildBuilding == eNewBuildBuilding) {
-        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xa8dbf775),
-                                         static_cast<int>(m_pPlayer->GetID()));
-        return;
-    }
-
-    auto it = Begin();
-    while (it != End()) {
-        auto & kCity = *it;
-        const auto & kCityBuildings = kCity.GetBuildings();
-        if (kCityBuildings.HasBuilding(eOldBuildBuilding)) {
-            eastl::vector<GameCore::GreatWorkListIndex, eastl::allocator> aGreatWorkIndices;
-            for (int i = 0; i < kCityBuildings.GetNumGreatWorkSlots(eOldBuildBuilding); ++i) {
-                const auto iW = kCityBuildings.GetGreatWorkInSlot(eOldBuildBuilding, i);
-                if (iW != GameCore::GreatWorkListIndex(-1)) aGreatWorkIndices.push_back(iW);
+    GameCore::BuildingTypes eNewBuildBuilding = GetBuildBuilding(eBuildingToReplace);
+    if (eOldBuildBuilding != eNewBuildBuilding) {
+        auto it = Begin();
+        while (it != End()) {
+            auto & kCity = *it;
+            const auto & kCityBuildings = kCity.GetBuildings();
+            if (kCityBuildings.HasBuilding(eOldBuildBuilding)) {
+                eastl::vector<GameCore::GreatWorkListIndex, eastl::allocator> aGreatWorkIndices;
+                for (int i = 0; i < kCityBuildings.GetNumGreatWorkSlots(eOldBuildBuilding); ++i) {
+                    GameCore::GreatWorkListIndex iW = kCityBuildings.GetGreatWorkInSlot(eOldBuildBuilding, i);
+                    if (iW != GameCore::GreatWorkListIndex(-1)) aGreatWorkIndices.push_back(iW);
+                }
+                kCity.EditBuildings().ReplaceBuilding(eOldBuildBuilding, eNewBuildBuilding);
+                GameCore::Rules::Cities::Get().OnCityBuildingOverrideRemoved(
+                    kCity, eOldBuildBuilding, eNewBuildBuilding);
+                GameCore::Rules::Cities::Get().RelocateBuildingGreatWorks(kCity, aGreatWorkIndices);
+            } else {
+                kCity.EditBuildQueue().RemoveBuilding(eOldBuildBuilding);
             }
-            kCity.EditBuildings().ReplaceBuilding(eOldBuildBuilding, eNewBuildBuilding);
-            GameCore::Rules::Cities::Get().OnCityBuildingOverrideRemoved(
-                kCity, eOldBuildBuilding, eNewBuildBuilding);
-            GameCore::Rules::Cities::Get().RelocateBuildingGreatWorks(kCity, aGreatWorkIndices);
-        } else {
-            kCity.EditBuildQueue().RemoveBuilding(eOldBuildBuilding);
+            it++;
         }
-        it++;
     }
     GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xa8dbf775),
                                      static_cast<int>(m_pPlayer->GetID()));
