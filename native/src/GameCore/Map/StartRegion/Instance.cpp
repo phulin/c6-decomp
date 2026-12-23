@@ -108,11 +108,6 @@ void StartRegion::Instance::SetNumDivisions(int iNewValue) {
     m_iNumDivisions = iNewValue;
 }
 
-// Linux XP2 RVA 0x2ccd6e0
-const GameCore::Map::Area::Boundaries & StartRegion::Instance::GetBoundaries() const {
-    return m_Boundaries;
-}
-
 // Linux XP2 RVA 0x2d03e60
 void StartRegion::Instance::SetBoundaries(const GameCore::Map::Area::Boundaries & newBoundaries) {
     m_Boundaries = newBoundaries;

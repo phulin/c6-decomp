@@ -1,0 +1,22 @@
+#pragma once
+
+#include "GameCore/Diplomacy/Action/Instance.hpp"
+
+namespace GameCore::Diplomacy::Action {
+
+// Linux XP2 RVA 0x206f930
+inline PlayerTypes Instance::GetFromPlayer() const {
+    return m_eFromPlayer;
+}
+
+// Linux XP2 RVA 0x290e8a0
+inline PlayerTypes Instance::GetToPlayer() const {
+    return m_eToPlayer;
+}
+
+// Linux XP2 RVA 0x29155a0
+inline uint Instance::GetFlags() const {
+    return m_uiOptionFlags;
+}
+
+} // namespace GameCore::Diplomacy::Action

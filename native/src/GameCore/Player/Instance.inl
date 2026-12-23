@@ -45,4 +45,24 @@ inline const GameCore::Player::Diplomacy & Instance::GetDiplomacy() const {
     return *m_pkDiplomacy;
 }
 
+// Linux XP2 RVA 0x1fcd110
+inline const GameCore::Player::Techs & Instance::GetTechs() const {
+    return *m_pkTechs;
+}
+
+// Linux XP2 RVA 0x2189e70
+inline GameCore::Player::Techs & Instance::EditTechs() {
+    return *m_pkTechs;
+}
+
+// Linux XP2 RVA 0x1fcd150
+inline const GameCore::AI::Targets & Instance::GetTargets() const {
+    return *m_pkTargetingAI;
+}
+
+// Linux XP2 RVA 0x2020570
+inline GameCore::AI::Tactical & Instance::GetTacticalAI() {
+    return *m_pkTacticalAI;
+}
+
 } // namespace GameCore::Player

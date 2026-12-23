@@ -1,3 +1,5 @@
+#include "GameCore/Map/Plot/Instance.inl"
+#include "GameCore/Map/StartRegion/Instance.inl"
 #include "EASTL/sort.h"
 #include <utility>
 #include "EASTL/algorithm.h"

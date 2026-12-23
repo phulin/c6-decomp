@@ -190,11 +190,6 @@ const Utilities::Queue<Operations::Node, 4>& Instance::GetOperationQueue() const
     return m_kOperations.get();
 }
 
-// Linux XP2 RVA 0x213ca00
-const AI::Planning::Instance* Instance::GetAiPlanner() const {
-    return m_aiPlanner;
-}
-
 // Linux XP2 RVA 0x213ccd0
 int Instance::GetActionCharges() const {
     return m_iActionCharges.get();
@@ -1020,11 +1015,6 @@ bool Instance::IsCombat() const {
 // Linux XP2 RVA 0x20df400
 int Instance::GetSightRange() const {
     return m_kSightModifiers.get().GetSightRange();
-}
-
-// Linux XP2 RVA 0x21a3c00
-Formation::Instance* Instance::EditFormation() {
-    return m_pkFormation;
 }
 
 // Linux XP2 RVA 0x2c28450

@@ -139,9 +139,6 @@ const GameCore::AI::Planning::Instance::TargetInformation * Instance::TargetInfo
 
 } // namespace GameCore::AI::Planning
 
-// Linux XP2 RVA 0x21a39d0
-const GameCore::AI::Planning::Instance::TargetPlanning & GameCore::AI::Planning::Instance::GetPotentialTargets() const { return m_availableTargets; }
-
 namespace GameCore::AI::Planning {
 
 // Linux XP2 RVA 0x21b88f0

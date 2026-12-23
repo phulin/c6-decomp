@@ -1,3 +1,6 @@
+#include "GameCore/Context/Logging.inl"
+#include "GameCore/PlotCoord.inl"
+#include "GameCore/Unit/FormationAccess.inl"
 #include "GameCore/Unit/Operations/AutomateExplore.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/AI/Homeland.hpp"

@@ -392,16 +392,6 @@ const GameCore::Map::Region::Instance* GameCore::Map::Plot::Instance::GetRegion(
 
 namespace GameCore::Map {
 
-// Linux XP2 RVA 0x20f31b0
-int Plot::Instance::GetX() const {
-    return m_kConstants.m_iX;
-}
-
-// Linux XP2 RVA 0x20f31c0
-int Plot::Instance::GetY() const {
-    return m_kConstants.m_iY;
-}
-
 // Linux XP2 RVA 0x2cc9d30
 bool Plot::Instance::IsAt(int x, int y) const {
     return m_kConstants.m_iX == x && m_kConstants.m_iY == y;

@@ -12,11 +12,6 @@
 #include "GameCore/Definition/GreatWorkObjectType.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 
-// Linux XP2 RVA 0x20591d0
-uint32 GameCore::Definition::GreatPersonIndividual::GetCollectionIndex() const {
-    return m_CollectionIndex;
-}
-
 // Linux XP2 RVA 0x2237eb0
 void GameCore::Definition::GreatPersonIndividual::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;

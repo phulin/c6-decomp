@@ -70,4 +70,9 @@ inline const Religion& Instance::GetReligion() const {
     return m_kReligion.get();
 }
 
+// Linux XP2 RVA 0x213ca00
+inline const AI::Planning::Instance* Instance::GetAiPlanner() const {
+    return m_aiPlanner;
+}
+
 } // namespace GameCore::Unit
