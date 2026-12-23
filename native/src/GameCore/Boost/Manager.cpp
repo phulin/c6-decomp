@@ -1337,13 +1337,16 @@ void Manager::OnCivsMet(GameCore::Player::Instance* first, GameCore::Player::Ins
 // Linux XP2 RVA 0x2844690
 void Manager::OnDOW(const GameCore::Player::Instance* initiator, const GameCore::Player::Instance* target,
                     WarTypes war, const GameCore::Definition::BoostReference& kBoost) {
-    const auto rawWar = static_cast<unsigned int>(war);
     if (kBoost->GetBoostReference()->GetBoostValue() == 53) {
-        const int signedWar = static_cast<int>(war);
-        if (signedWar <= 0x1d3fe968) {
-            if (rawWar == 0xfb189687u || rawWar == 0x01f4de45u) return;
-        } else if (rawWar == 0x1d3fe969u || rawWar == 0x4396d725u || rawWar == 0x73b8c966u) {
+        switch (war) {
+        case WarTypes::DEFENSIVE_PACT:
+        case WarTypes::EMERGENCY_WAR:
+        case WarTypes::JOINT_WAR:
+        case WarTypes::SURPRISE_WAR:
+        case WarTypes::FORMAL_WAR:
             return;
+        default:
+            break;
         }
     } else if (kBoost->GetBoostReference()->GetBoostValue() == 27) {
         if (!initiator->IsMajor()) return;
@@ -1414,8 +1417,8 @@ void Manager::PlayerResourceCheck(GameCore::Player::Instance* player, ResourceTy
         kBoost->GetBoostReference()->GetBoostValue() != 11 || plot->GetOwner() != player->GetID() ||
         static_cast<uint32_t>(resource) != kBoost->GetResourceReference()->GetCollectionIndex()) return;
     for (const auto* valid : kBoost->GetResourceReference()->GetImprovementCollection()) {
-        if (valid->GetImprovementReference()->GetCollectionIndex() ==
-                static_cast<uint32_t>(plot->GetImprovementType()) &&
+        const auto improvement = valid->GetImprovementReference()->GetCollectionIndex();
+        if (static_cast<uint32_t>(plot->GetImprovementType()) == improvement &&
             !plot->IsImprovementPillaged()) TriggerBoost(kBoost, player);
     }
 }
