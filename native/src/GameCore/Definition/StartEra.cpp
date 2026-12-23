@@ -1,6 +1,6 @@
 #include "String/BasicT.inl"
 #include "GameCore/Utilities/Functions.hpp"
-#include "GameCore/Definition/StartEra.hpp"
+#include "GameCore/Definition/StartEra.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/AI/CityBuild.hpp"
@@ -149,11 +149,6 @@ bool StartEra::IsIgnoreGoodyHutTurn() const {
 // Linux XP2 RVA 0x226ee90
 void StartEra::SetIsIgnoreGoodyHutTurn(bool ignoreGoodyHutTurn) {
     m_IgnoreGoodyHutTurn = ignoreGoodyHutTurn;
-}
-
-// Linux XP2 RVA 0x29d4480
-bool StartEra::IsObsoleteReligion() const {
-    return m_ObsoleteReligion;
 }
 
 // Linux XP2 RVA 0x226eea0

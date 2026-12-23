@@ -55,4 +55,9 @@ inline uint32 Unit::GetPromotionClassHash() const {
     return m_PromotionClassHash;
 }
 
+// Linux XP2 RVA 0x29d3d70
+inline bool Unit::IsFoundReligion() const {
+    return m_FoundReligion;
+}
+
 } // namespace GameCore::Definition
