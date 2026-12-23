@@ -77,6 +77,26 @@ class MigrationTest(unittest.TestCase):
             self.assertEqual(source.count("template "), 1)
             self.assertIn(f"template uint32_t {name}::GetDefinitionIndex<{rows}>(", source)
 
+    def test_ai_lua_receivers_keep_other_wrapper_batches_stable(self):
+        owner = "GameCore::Lua::ScopedInstance"
+        types = [f"{owner}<GameCore::Lua::IUnit, GameCore::Unit::Instance>",
+                 f"{owner}<GameCore::Lua::IAiMilitary, GameCore::AI::Military>"]
+        member = dict(kind="method", name="GetInstance", const=False, rvas=[1],
+                      type="void *", params=[dict(type="lua_State *"), dict(type="int")])
+        records = [dict(name=t, members=[member]) for t in types]
+        with TemporaryDirectory() as work:
+            root = Path(work)
+            for file in ("coverage", "free-functions"):
+                (root / (file + ".jsonl")).touch()
+            (root / "instances.jsonl").write_text("".join(
+                json.dumps(dict(name=t, owner=owner)) + "\n" for t in types))
+            (root / "member-instances.jsonl").write_text("".join(
+                json.dumps(row) + "\n" for row in member_signatures(records)))
+            batches = dict(instances(root))
+            self.assertIn(types[0], batches["ScopedInstance_0"])
+            self.assertNotIn(types[1], batches["ScopedInstance_0"])
+            self.assertIn(types[1], batches["ScopedInstance_AI_0"])
+
     def test_cache_nodes_use_the_observed_payload_constructor(self):
         node = "GameCore::Cache::BlockAllocatorEventStreamNodePolicy"
         payload = "GameCore::Cache::District::EventStream::Entry"
