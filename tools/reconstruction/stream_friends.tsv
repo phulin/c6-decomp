@@ -85,6 +85,7 @@
 0x215c250	GameCore::AI::Operation::OperationTeam	m_endangeredMembers,m_hasEnemiesNear,m_isAtMinimums,m_isFullStrength,m_isReady,m_localEnemyStrength,m_localTeamStrength,m_memberStorage,m_memberStorageLocation,m_neededUnit,m_newTeamMembers,m_opPositions,m_teamMembers
 0x215c340	GameCore::AI::Operation::OperationTeam	m_endangeredMembers,m_hasEnemiesNear,m_isAtMinimums,m_isFullStrength,m_isReady,m_localEnemyStrength,m_localTeamStrength,m_memberStorage,m_memberStorageLocation,m_neededUnit,m_newTeamMembers,m_opPositions,m_teamMembers
 0x215c490	GameCore::AI::Operation::Operation	m_backupTarget,m_blockedTurns,m_controlId,m_currentCombatStrength,m_forceReady,m_forceTargetSwitch,m_isEmergency,m_opDefinition,m_opStrength,m_player,m_rallyPoint,m_target,m_targetStrength,m_teams,m_treeControlId,m_treeManagerId,m_warReady
+0x215c5d0	GameCore::AI::Operation::Operation	m_backupTarget,m_blockedTurns,m_controlId,m_currentCombatStrength,m_forceReady,m_forceTargetSwitch,m_isEmergency,m_opDefinition,m_opStrength,m_player,m_rallyPoint,m_target,m_targetStrength,m_teams,m_treeControlId,m_treeManagerId,m_warReady,InitArchive
 0x2171680	GameCore::AI::BeliefAnalysis	m_belief,m_beliefClass,m_expectedBonusValue,m_isTaken,m_player
 0x2171710	GameCore::AI::BeliefAnalysis	m_belief,m_beliefClass,m_expectedBonusValue,m_isTaken,m_player
 0x2171a40	GameCore::AI::Religious	m_beliefAnalyzers,m_conversionInfo,m_favoredReligion,m_isInitialized,m_isReligionComplete,m_managedContracts,m_onlyConvertOwnCities,m_player,m_religiousUnitContract,m_yieldPriorityBoost
@@ -110,6 +111,8 @@
 0x21b75b0	GameCore::AI::Planning::Manager	m_Initialized,m_player,InitArchive,InitializeSignals
 0x21bcce0	GameCore::AI::UnitProduction	m_hasTargets,m_offenseUnits,m_player
 0x21bcd40	GameCore::AI::UnitProduction	m_hasTargets,m_offenseUnits,m_player
+0x21d7fe0	GameCore::AI::VictoryStrategy	m_forbiddenStrategies,m_meetsExclusiveCondition,m_mustChangeState,m_nextTurnChangeAllowed,m_player,m_pseudoYieldPriorities,m_pursuingStrategies,m_yieldPriorities
+0x21d8170	GameCore::AI::VictoryStrategy	m_forbiddenStrategies,m_meetsExclusiveCondition,m_mustChangeState,m_nextTurnChangeAllowed,m_player,m_pseudoYieldPriorities,m_pursuingStrategies,m_yieldPriorities,InitializeLists
 0x2372a20	GameEffects::Objects::ArtifactExtraction	m_PlotID,m_Turn
 0x23739b0	GameEffects::Objects::UnitDeath	m_UniqueID,m_VictimUnit,m_VictimPlayer,m_KillingPlayer,m_KillingUnit,m_KillingDistrict,m_PlotID,m_Turn
 0x2373a60	GameEffects::Objects::UnitDeath	m_VictimUnit,m_VictimPlayer,m_KillingPlayer,m_KillingUnit,m_KillingDistrict,m_PlotID,m_Turn
