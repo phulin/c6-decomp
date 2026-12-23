@@ -1,3 +1,4 @@
+#include "GameCore/Message/Functions.inl"
 #include "FixedPointT.inl"
 #include "FAutoVariableAccess.inl"
 #include "FAutoVariableDestructor.inl"
@@ -96,14 +97,6 @@ public:
 
 } // namespace Platform
 
-namespace GameCore::Message {
-
-template<class Owner, class R, class... Args>
-std::function<R(Args...)> Slot(Owner* object, R (Owner::*method)(Args...)) {
-    return [object, method](Args... args) -> R { return (object->*method)(args...); };
-}
-
-} // namespace GameCore::Message
 
 // Linux XP2 RVA 0x20fafb0
 void GameCore::AI::GlobalAi::InitializePostLoad() {
