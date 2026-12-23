@@ -86,8 +86,9 @@ void BaseQuest::SubscribeToSignals() {
 
 // Linux XP2 RVA 0x2c95230
 bool BaseQuest::IsValidToStartQuest(PlayerTypes eClient, PlayerTypes eActor) const {
-    if (GetType() == QuestTypes::NO_QUEST || eClient == eActor ||
-        eClient == PlayerTypes::NO_PLAYER || eActor == PlayerTypes::NO_PLAYER) return false;
+    if (GetType() == QuestTypes::NO_QUEST) return false;
+    if (eClient == PlayerTypes::NO_PLAYER || eActor == PlayerTypes::NO_PLAYER) return false;
+    if (eClient == eActor) return false;
     const auto& client = Context::Globals::GetPlayer(eClient);
     const auto& actor = Context::Globals::GetPlayer(eActor);
     return client.IsAlive() && actor.IsAlive() && client.GetQuests().CanProposeQuests() &&
