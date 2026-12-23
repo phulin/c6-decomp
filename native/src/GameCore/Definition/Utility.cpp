@@ -53,11 +53,11 @@ YieldTypes Utility::NameToYieldType(int name) {
 // Linux XP2 RVA 0x21f10f0
 BeliefClassTypes Utility::NameToBeliefClassType(int beliefClassName) {
     switch (static_cast<unsigned>(beliefClassName)) {
-    case 0x7fa7256eu: return BeliefClassTypes::BELIEF_CLASS_PANTHEON;
+    case 0x0ce5068cu: return BeliefClassTypes::BELIEF_CLASS_ENHANCER;
     case 0xe48fe0b5u: return BeliefClassTypes::BELIEF_CLASS_FOLLOWER;
     case 0x2bff8a3fu: return BeliefClassTypes::BELIEF_CLASS_WORSHIP;
     case 0xb1a49953u: return BeliefClassTypes::BELIEF_CLASS_FOUNDER;
-    case 0x0ce5068cu: return BeliefClassTypes::BELIEF_CLASS_ENHANCER;
+    case 0x7fa7256eu: return BeliefClassTypes::BELIEF_CLASS_PANTHEON;
     default: return BeliefClassTypes::NO_BELIEF_CLASS;
     }
 }
@@ -108,11 +108,11 @@ CostProgressionModels Utility::NameToCostProgressionModel(int modelName) {
 // Linux XP2 RVA 0x21f12d0
 DomainTypes Utility::NameToDomainType(int domainName) {
     switch (static_cast<unsigned>(domainName)) {
-    case 0x643eada3u: return DomainTypes::DOMAIN_SEA;
     case 0x5397d46fu: return DomainTypes::DOMAIN_AIR;
+    case 0x44c22cdbu: return DomainTypes::DOMAIN_HOVER;
     case 0xb6e1baacu: return DomainTypes::DOMAIN_LAND;
     case 0xc03bbd2fu: return DomainTypes::DOMAIN_IMMOBILE;
-    case 0x44c22cdbu: return DomainTypes::DOMAIN_HOVER;
+    case 0x643eada3u: return DomainTypes::DOMAIN_SEA;
     default: return DomainTypes::NO_DOMAIN;
     }
 }
@@ -120,11 +120,11 @@ DomainTypes Utility::NameToDomainType(int domainName) {
 // Linux XP2 RVA 0x21f1320
 FormationClassTypes Utility::NameToFormationClassType(int formationName) {
     switch (static_cast<unsigned>(formationName)) {
+    case 0x31b700cbu: return FormationClassTypes::FORMATION_CLASS_AIR;
     case 0x9ad485f8u: return FormationClassTypes::FORMATION_CLASS_LAND_COMBAT;
-    case 0xf1c32241u: return FormationClassTypes::FORMATION_CLASS_SUPPORT;
     case 0xc2510aa7u: return FormationClassTypes::FORMATION_CLASS_CIVILIAN;
     case 0xfeeb5b2fu: return FormationClassTypes::FORMATION_CLASS_NAVAL;
-    case 0x31b700cbu: return FormationClassTypes::FORMATION_CLASS_AIR;
+    case 0xf1c32241u: return FormationClassTypes::FORMATION_CLASS_SUPPORT;
     default: return FormationClassTypes::NO_FORMATION_CLASS;
     }
 }
@@ -132,9 +132,9 @@ FormationClassTypes Utility::NameToFormationClassType(int formationName) {
 // Linux XP2 RVA 0x21f1380
 PlunderTypes Utility::NameToPlunderType(int plunderName) {
     switch (static_cast<unsigned>(plunderName)) {
-    case 0x0b90a0a5u: return PlunderTypes::PLUNDER_SCIENCE;
-    case 0x3df735fbu: return PlunderTypes::PLUNDER_GOLD;
     case 0xda2e0de6u: return PlunderTypes::PLUNDER_CULTURE;
+    case 0x3df735fbu: return PlunderTypes::PLUNDER_GOLD;
+    case 0x0b90a0a5u: return PlunderTypes::PLUNDER_SCIENCE;
     case 0xc3e39b3au: return PlunderTypes::PLUNDER_FAITH;
     case 0xd3765604u: return PlunderTypes::PLUNDER_HEAL;
     default: return PlunderTypes::NO_PLUNDER;
