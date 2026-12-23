@@ -57,10 +57,16 @@ void TechCompletedMomentDispatcher::OnSignal(Player::Instance* player, TechTypes
         }
     }
 
-    if (firstTechnologyForPlayer) {
-        const MomentTypes momentType = firstInWorld
-                                           ? MomentTypes::MOMENT_TECH_RESEARCHED_IN_ERA_FIRST_IN_WORLD
-                                           : MomentTypes::MOMENT_TECH_RESEARCHED_IN_ERA_FIRST;
+    firstInWorld = firstTechnologyForPlayer && firstInWorld;
+
+    MomentTypes momentType = MomentTypes::NO_MOMENT;
+    if (firstInWorld) {
+        momentType = MomentTypes::MOMENT_TECH_RESEARCHED_IN_ERA_FIRST_IN_WORLD;
+    } else if (firstTechnologyForPlayer) {
+        momentType = MomentTypes::MOMENT_TECH_RESEARCHED_IN_ERA_FIRST;
+    }
+
+    if (momentType != MomentTypes::NO_MOMENT) {
         Moment moment(momentType, playerId, PlotCoord());
         moment.SetExtraData(MomentDataTypes::MOMENT_DATA_PLAYER_ERA, static_cast<int>(eEra));
         moment.SetExtraData(MomentDataTypes::MOMENT_DATA_TECHNOLOGY, static_cast<int>(technology));

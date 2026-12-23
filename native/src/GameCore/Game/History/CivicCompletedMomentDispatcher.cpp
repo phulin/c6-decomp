@@ -59,10 +59,16 @@ void CivicCompletedMomentDispatcher::OnSignal(Player::Instance* player, CivicTyp
         }
     }
 
-    if (completedOnce) {
-        const auto momentType = firstInWorld
-            ? MomentTypes::MOMENT_CIVIC_CULTURVATED_IN_ERA_FIRST_IN_WORLD
-            : MomentTypes::MOMENT_CIVIC_CULTURVATED_IN_ERA_FIRST;
+    firstInWorld = completedOnce && firstInWorld;
+
+    MomentTypes momentType = MomentTypes::NO_MOMENT;
+    if (firstInWorld) {
+        momentType = MomentTypes::MOMENT_CIVIC_CULTURVATED_IN_ERA_FIRST_IN_WORLD;
+    } else if (completedOnce) {
+        momentType = MomentTypes::MOMENT_CIVIC_CULTURVATED_IN_ERA_FIRST;
+    }
+
+    if (momentType != MomentTypes::NO_MOMENT) {
         Moment moment(momentType, playerID, PlotCoord());
         moment.SetExtraData(MomentDataTypes::MOMENT_DATA_PLAYER_ERA, static_cast<int>(eEra));
         moment.SetExtraData(MomentDataTypes::MOMENT_DATA_CIVIC, static_cast<int>(civicType));
