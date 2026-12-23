@@ -151,10 +151,13 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
         # ExpelOptions is inline. At 0x2882f20 the XP2 LSDA starts
         # cleanup at +0x29 (Clear), after both ComponentID constructors.
         # CityOperation (0x2d21610) also sees the default constructor.
+        # BaseQuest::StartQuest and CompleteQuest (0x2c95310, 0x2c95530)
+        # construct the notification player ID without a cleanup edge.
         # Trade::Manager (0x2c05300) sees the player constructor and
         # GetBits, but its generated CityID assignments call through
         # to the base assignment without tail-call optimization.
         if (source.resolve() in (ROOT / "native/src/GameCore/City/Placement.cpp",
+                                 ROOT / "native/src/GameCore/Quests/Logic/BaseQuest.cpp",
                                  ROOT / "native/src/GameCore/Trade/Manager.cpp",
                                  ROOT / "native/src/GameCore/Messages/CityOperation.cpp",
                                  ROOT / "native/src/GameCore/Map/Instance.cpp",
@@ -221,6 +224,8 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
         # SwapUnits::Start (0x2db7800) likewise sees both constructors.
         # The garrison node (0x26f6360) constructs its local coordinate
         # at +0x43b without cleanup. The attack node has different coverage.
+        # ExecuteForcedUnitRebase (0x2bef910) copies its destination
+        # without cleanup at the PlotCoord copy constructor.
         if (source.resolve() in (ROOT / "native/src/GameCore/Game/SecretSociety.cpp",
                                  ROOT / "native/src/GameCore/City/CulturalIdentity.cpp",
                                  ROOT / "native/src/GameEffects/Requirements/CityLocationMatches.cpp",
@@ -230,6 +235,7 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
                                  ROOT / "native/src/GameCore/AI/BehaviorTree/OperationGarrisonCityNode.cpp",
                                  ROOT / "native/src/GameCore/AI/BehaviorTree/ProtectUnitNode.cpp",
                                  ROOT / "native/src/GameCore/AI/BehaviorTree/MakeFormationNode.cpp",
+                                 ROOT / "native/src/GameCore/Rules/Placement/Instance.cpp",
                                  ROOT / "native/src/GameCore/Barbarian/Manager.cpp",
                                  ROOT / "native/src/GameCore/Unit/Espionage.cpp",
                                  ROOT / "native/src/GameCore/Unit/Operations/SwapUnits.cpp",
