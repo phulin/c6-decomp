@@ -1176,7 +1176,7 @@ rva	output	evidence	linkage
 0x206f240	src/GameCore/Diplomacy/Deal/Item/InstanceMethods.cpp	native	_ZNK8GameCore9Diplomacy4Deal4Item8Instance13GetFromPlayerEv
 0x206f250	src/GameCore/Diplomacy/Deal/Item/InstanceMethods.cpp	native	_ZNK8GameCore9Diplomacy4Deal4Item8Instance11GetToPlayerEv
 0x206f260	src/GameCore/Player/Instance.cpp	native	_ZNK8GameCore6Player8Instance12GetEspionageEv
-0x206f270	src/Data/TypedVariant.cpp	native	_ZNK4Data12TypedVariantcvjEv
+0x206f270	src/GameCore/Configuration/Game/Instance.cpp	included	_ZNK4Data12TypedVariantcvjEv
 0x206f2f0	src/GameCore/Player/DistrictID.cpp	source	_ZN8GameCore6Player10DistrictIDC2ENS_11PlayerTypesEj
 0x206f300	src/GameCore/AI/CityKnowledge.cpp	instructions	_ZNK8GameCore2AI13CityKnowledge10IsOccupiedEv
 0x206f310	src/GameCore/AI/Diplomatic.cpp	accessor	_ZNK8GameCore2AI10Diplomatic22GetFavorTradedThisTurnEv
@@ -1209,7 +1209,7 @@ rva	output	evidence	linkage
 0x206fa00	src/GameCore/AI/Diplomatic.cpp	native	_ZNK8GameCore2AI10Diplomatic30GetMinimalForceStrengthToWorryEv
 0x206fa20	src/GameCore/AI/Diplomatic.cpp	native	_ZNK8GameCore2AI10Diplomatic18GetDiplomaticScoreENS_11PlayerTypesE
 0x206fd10	src/Data/TypedVariant.cpp	native	_ZNK4Data12TypedVariant7IsArrayEv
-0x206fd20	src/Data/VariantType.cpp	native	_ZNK4Data11VariantType7GetTypeEv
+0x206fd20	src/GameCore/Configuration/Game/Instance.cpp	included	_ZNK4Data11VariantType7GetTypeEv
 0x206fd30	src/Data/ArrayVariant.cpp	native	_ZNK4Data12ArrayVariant7HasFlagENS0_12ElementFlagsE
 0x206fd40	src/Data/VariantType.cpp	native	_ZN4Data11VariantTypeC2Ev
 0x206fd50	src/Data/ArrayVariant.cpp	native	_ZN4Data12ArrayVariantC2Ev
@@ -25216,7 +25216,7 @@ rva	output	evidence	linkage
 0x28e3e10	src/GameCore/Combat/Results.cpp	accessor	_ZN8GameCore6Combat7Results19SetDefenderCapturedEb
 0x28e3e20	src/GameCore/Combat/Results.cpp	accessor	_ZN8GameCore6Combat7Results17SetWMDStrikeRangeEi
 0x28e3e30	src/GameCore/Combat/Results.cpp	accessor	_ZN8GameCore6Combat7Results12SetWMDStatusENS_9WMDStatusE
-0x28e3e40	src/Data/TypedVariant.cpp	native	_ZNK4Data12TypedVariantcvPKNS_15TypedVariantMapEEv
+0x28e3e40	src/GameCore/Configuration/Game/Instance.cpp	included	_ZNK4Data12TypedVariantcvPKNS_15TypedVariantMapEEv
 0x28e3e60	src/GameCore/Combat/Member.cpp	native	_ZN8GameCore6Combat6Member5SetIDERKNS_6Player11ComponentIDE
 0x28e3e70	src/GameCore/Combat/Member.cpp	native	_ZN8GameCore6Combat6Member11SetLocationERKNS_9PlotCoordE
 0x28e3e80	src/GameCore/Combat/Member.cpp	native	_ZNK8GameCore6Combat6Member10IsDistrictEv
@@ -25269,7 +25269,7 @@ rva	output	evidence	linkage
 0x28e5a10	src/GameCore/Configuration/Game/Functions.cpp	native	_ZN8GameCore13Configuration4GamersERN13Serialization7IStreamERNS1_8InstanceE
 0x28e5c80	src/GameCore/Definition/StartEra.cpp	native	_ZNK8GameCore10Definition8StartEra14GetEraTypeHashEv
 0x28e5d10	src/Data/TypedVariant.cpp	native	_ZN4Data12TypedVariantcvPNS_15TypedVariantMapEEv
-0x28e5dd0	src/Data/TypedVariant.cpp	native	_ZNK4Data12TypedVariantcvPKNS_18TypedVariantVectorEEv
+0x28e5dd0	src/GameCore/Configuration/Game/Instance.cpp	included	_ZNK4Data12TypedVariantcvPKNS_18TypedVariantVectorEEv
 0x28e5df0	src/Data/TypedVariantVector.cpp	native	_ZNK4Data18TypedVariantVector7GetSizeEv
 0x28e6f60	src/GameCore/Configuration/Game/Resolver/Functions.cpp	native	_ZN8GameCore13Configuration4Game8Resolver13NO_BARBARIANSERNS1_8InstanceE
 0x28e7180	src/GameCore/Configuration/Game/Resolver/Functions.cpp	native	_ZN8GameCore13Configuration4Game8Resolver16CITY_STATE_COUNTERNS1_8InstanceE

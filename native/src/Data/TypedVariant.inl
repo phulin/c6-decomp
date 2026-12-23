@@ -1,6 +1,9 @@
 #pragma once
 
 #include "Data/TypedVariant.hpp"
+#include "Data/VariantType.inl"
+
+#include <cstring>
 
 namespace Data {
 
@@ -27,6 +30,34 @@ T* TypedVariant::GetAs() {
 template<class T>
 const T* TypedVariant::GetAs() const {
     return IsArray() ? static_cast<const T*>(m_value.m_pBuffer) : nullptr;
+}
+
+// Linux XP2 RVA 0x206f270
+inline TypedVariant::operator unsigned int() const {
+    uint32 value = 0;
+    if (!IsArray()) {
+        if (m_type.GetType() == VariantValueType::dvt_Bool
+            || m_type.GetType() == VariantValueType::dvt_char8
+            || m_type.GetType() == VariantValueType::dvt_UInt32
+            || m_type.GetType() == VariantValueType::dvt_Int32
+            || m_type.GetType() == VariantValueType::dvt_UInt64
+            || m_type.GetType() == VariantValueType::dvt_Int64) {
+            std::memcpy(&value, &m_value, sizeof(value));
+        }
+    }
+    return value;
+}
+
+// Linux XP2 RVA 0x28e3e40
+inline TypedVariant::operator const TypedVariantMap*() const {
+    return m_type.GetType() == VariantValueType::dvt_TypedVariantMap
+        ? m_value.m_pkTypedVariantMap : nullptr;
+}
+
+// Linux XP2 RVA 0x28e5dd0
+inline TypedVariant::operator const TypedVariantVector*() const {
+    return m_type.GetType() == VariantValueType::dvt_TypedVariantVector
+        ? m_value.m_pkTypedVariantVector : nullptr;
 }
 
 } // namespace Data
