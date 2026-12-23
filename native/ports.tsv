@@ -236,7 +236,7 @@ rva	output	evidence	linkage
 0x1fe23c0	src/GameCore/Player/Instance.cpp	native	_ZNK8GameCore6Player8Instance19GetGrandStrategicAIEv
 0x1fe23d0	src/GameCore/Map/Plot/Instance.cpp	native	_ZNK8GameCore3Map4Plot8Instance8GetOwnerEv
 0x1fe2400	src/GameCore/Map/Plot/Instance.cpp	native	_ZNK8GameCore3Map4Plot8Instance13IsBeingWorkedEv
-0x1fe2410	src/GameCore/Map/Plot/Instance.cpp	native	_ZNK8GameCore3Map4Plot8Instance14GetFeatureTypeEv
+0x1fe2410	src/GameEffects/Requirements/PlayerHasFeature.cpp	included	_ZNK8GameCore3Map4Plot8Instance14GetFeatureTypeEv
 0x1fe2420	src/GameCore/City/BuildQueue.cpp	native	_ZNK8GameCore4City10BuildQueue7IsEmptyEv
 0x1fe2430	src/GameCore/Map/Plot/Instance.cpp	native	_ZNK8GameCore3Map4Plot8Instance18GetImprovementTypeEv
 0x1fe2440	src/GameCore/Map/Plot/Instance.cpp	native	_ZNK8GameCore3Map4Plot8Instance21IsImprovementPillagedEv

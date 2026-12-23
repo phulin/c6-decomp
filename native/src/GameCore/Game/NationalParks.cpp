@@ -10,7 +10,7 @@
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Game/IInstance.hpp"
 #include "GameCore/Game/Instance.hpp"
-#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.inl"
 #include "GameCore/NationalParkID.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "Localization/String.hpp"

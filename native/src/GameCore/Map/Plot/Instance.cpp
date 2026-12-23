@@ -15,7 +15,7 @@
 #include "GameCore/Rules/Yields/Functions.hpp"
 #include "GameCore/Map/Landmass/Container.hpp"
 #include "GameCore/Map/FeaturePlots.hpp"
-#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.inl"
 #include "GameCore/Map/Player/Visibility/Manager.hpp"
 #include "GameCore/Map/Region/Container.hpp"
 #include "AutoVariableString.hpp"
@@ -710,11 +710,6 @@ bool Plot::Instance::IsOwned() const {
 // Linux XP2 RVA 0x20e35a0
 GameCore::TerrainTypes Plot::Instance::GetTerrainType() const {
     return static_cast<TerrainTypes>(m_kConstants.m_eTerrainType);
-}
-
-// Linux XP2 RVA 0x1fe2410
-GameCore::FeatureTypes Plot::Instance::GetFeatureType() const {
-    return static_cast<FeatureTypes>(m_kVariants.m_eFeatureType);
 }
 
 // Linux XP2 RVA 0x20f3320
