@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "Types/VectorLifetime.inl"
 #include "GameCore/ParentPtr.inl"
 #include "GameCore/Definitions/Functions.hpp"
@@ -27,6 +28,16 @@ void GameCore::AI::VictoryStrategy::BeginTurn() {
 
 namespace GameCore::AI {
 
+// Linux XP2 RVA 0x2127c80
+FixedPointT<8> VictoryStrategy::PseudoYieldBonus(GameCore::PseudoYieldTypes yield) const {
+    return m_pseudoYieldPriorities[static_cast<long>(yield)];
+}
+
+// Linux XP2 RVA 0x2127f40
+FixedPointT<8> VictoryStrategy::YieldBonus(GameCore::YieldTypes yield) const {
+    return m_yieldPriorities[static_cast<long>(yield)];
+}
+
 // Linux XP2 RVA 0x21d87b0
 VictoryStrategy::VictoryStrategy()
     : m_player(nullptr) {
@@ -54,40 +65,51 @@ namespace GameCore::AI {
 
 // Linux XP2 RVA 0x21d89f0
 void VictoryStrategy::InitializePostLoad() {
-    if (m_pursuingStrategies.empty()) return;
     const auto& strategies = Definitions::GetStrategyDefinitions();
     for (unsigned i = 0; i < strategies.GetCount(); ++i)
-        if (m_pursuingStrategies.at(i)) StartStrategy(*strategies.At(i), false);
+        if (m_pursuingStrategies[i]) StartStrategy(*strategies.At(i), false);
 }
 
 // Linux XP2 RVA 0x21d8fd0
 void VictoryStrategy::DoTurnActivate() {
     const auto& strategies = Definitions::GetStrategyDefinitions();
+    bool hasExclusiveVictoryStrategy = false;
+    unsigned exclusiveStrategy = 0;
+    bool startedExclusive = false;
     for (unsigned i = 0; i < strategies.GetCount(); ++i) {
         if (!strategies.At(i)->GetVictoryReference() || !m_meetsExclusiveCondition[i] ||
             (!m_pursuingStrategies[i] && !m_mustChangeState[i])) continue;
-        for (unsigned j = 0; j < strategies.GetCount(); ++j)
-            if (i != j && strategies.At(j)->GetVictoryReference())
-                m_mustChangeState[j] = m_pursuingStrategies[j];
+        exclusiveStrategy = i;
+        hasExclusiveVictoryStrategy = true;
         break;
+    }
+    if (hasExclusiveVictoryStrategy) {
+        for (unsigned j = 0; j < strategies.GetCount(); ++j) {
+            if (!strategies.At(j)->GetVictoryReference() || j == exclusiveStrategy) continue;
+            const bool pursuing = m_pursuingStrategies[j];
+            bool& mustChange = m_mustChangeState[j];
+            if (pursuing) startedExclusive = true;
+            mustChange = pursuing;
+        }
     }
     for (unsigned i = 0; i < strategies.GetCount(); ++i) {
         if (!m_mustChangeState[i]) continue;
         if (m_pursuingStrategies[i]) {
-            EndStrategy(*strategies.At(i), true);
+            if (strategies.At(i)) EndStrategy(*strategies.At(i), true);
             m_pursuingStrategies[i] = false;
         } else if (!m_forbiddenStrategies[i]) {
-            StartStrategy(*strategies.At(i), true);
+            if (strategies.At(i)) StartStrategy(*strategies.At(i), true);
             m_pursuingStrategies[i] = true;
         }
     }
+    LogVictories(startedExclusive);
 }
 
 // Linux XP2 RVA 0x21d9ea0
 bool VictoryStrategy::IsPursuingStrategy(int iStrategyIndex) const {
     const auto& strategies = Definitions::GetStrategyDefinitions();
-    return iStrategyIndex >= 0 && unsigned(iStrategyIndex) < strategies.GetCount() &&
-           unsigned(iStrategyIndex) < m_pursuingStrategies.size() && m_pursuingStrategies[iStrategyIndex];
+    return iStrategyIndex >= 0 && iStrategyIndex < static_cast<int>(strategies.GetCount()) &&
+           m_pursuingStrategies[iStrategyIndex];
 }
 
 // Linux XP2 RVA 0x21d9e40
