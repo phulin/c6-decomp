@@ -19,6 +19,7 @@
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/Barbarian/Instance.hpp"
 #include "GameCore/City/Commands/RangeAttack.hpp"
+#include "GameCore/City/CManager.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -29,6 +30,8 @@
 #include "GameCore/Definition/PseudoYield.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definition/UnitAiType.hpp"
+#include "GameCore/DefenseTypes.hpp"
+#include "GameCore/District/Instance.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Formation/Instance.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
@@ -43,7 +46,12 @@
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "GameCore/Unit/Experience.hpp"
+#include "GameCore/Unit/CManager.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Commands/CondemnHeretic.hpp"
+#include "GameCore/Unit/Commands/Manager.hpp"
+#include "GameCore/Unit/Commands/PlunderTradeRoute.hpp"
+#include "GameCore/Unit/Commands/Request.hpp"
 #include "GameCore/Unit/Operations/CoastalRaid.hpp"
 #include "GameCore/Unit/Operations/Fortify.hpp"
 #include "GameCore/Unit/Operations/HarvestResource.hpp"
@@ -53,16 +61,20 @@
 #include "GameCore/Unit/Operations/Pillage.hpp"
 #include "GameCore/Unit/Operations/Request.hpp"
 #include "GameCore/Unit/Operations/RestRepair.hpp"
+#include "GameCore/Unit/Operations/RangeAttack.hpp"
+#include "GameCore/Unit/Operations/SwapUnits.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameCore/Utilities/WeightedVector.hpp"
 #include "GameCore/Utilities/WeightedVector.inl"
 #include "GameCore/Unit/Placement.hpp"
+#include "GameCore/GENERALIZEDASSIGNMENT_ALGORITHM/Functions.hpp"
 #include "GameCore/Random.hpp"
 #include "RecycledIDContainer.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
 #include "Types/Vector.inl"
 #include "fastdelegate/MakeDelegate.inl"
+#include <EASTL/sort.h>
 
 namespace GameCore::AI {
 extern MoveType MOVE_ATTACK_CAMP;
@@ -94,6 +106,8 @@ extern MoveType MOVE_BARBARIAN_RAMPAGE;
 extern MoveType MOVE_ZOMBIE_HORDE;
 extern AiTargetType TARGET_BARBARIAN_CAMP;
 extern AiTargetType TARGET_TRADER;
+extern AiTargetType TARGET_CIVILIAN;
+extern AiTargetType TARGET_RELIGIOUS_UNIT;
 extern AiTargetType TARGET_ENEMY_IMPROVEMENT;
 extern AiTargetType TARGET_ENEMY_PASSIVE_DISTRICT;
 extern AiTargetType TARGET_HIGH_PRIORITY_UNIT;
@@ -162,7 +176,8 @@ void Tactical::DoTurnEnd(Control::ControlPriority) {
     IdList::iterator it = myUnits.begin();
     for (; it != myUnits.end(); ++it) {
         Unit::Instance* unit = m_pPlayer->GetUnits().Find(*it);
-        if (unit) unit->SetAiController(UINT32_MAX);
+        if (!unit) continue;
+        unit->SetAiController(UINT32_MAX);
     }
 }
 
@@ -413,6 +428,383 @@ void Tactical::PlotWanderNearCampMoves() {
         }
         unit->FinishMoves();
         unit->SetProcessedTurn(true);
+    }
+}
+
+// Linux XP2 RVA 0x219db00
+void Tactical::PlanCombatMoves(const UnitList& units, const TargetList& targets,
+                               CombatOrderVector& orders, bool mustBeEqualAttack,
+                               bool maximizeSurvival) {
+    if (!units.size()) return;
+    orders.clear();
+    orders.resize(units.size());
+
+    struct TargetDamageInfo {
+        Player::ComponentID id;
+        PlotCoord location;
+        int threshold;
+        int damage;
+        int garrisonHeal;
+        bool outerDefense;
+        bool capture;
+        bool religious;
+        bool barbarian;
+        bool plunder;
+        ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>> assigned;
+
+        TargetDamageInfo()
+            : location(PlotCoord()), threshold(0), damage(0), garrisonHeal(0),
+              outerDefense(false), capture(false), religious(false), barbarian(false),
+              plunder(false) {}
+    };
+    struct AttackInfo {
+        int unit;
+        int target;
+        int damage;
+        int turn;
+        int profit;
+
+        AttackInfo(int iUnit, int iTarget, int iDamage, int iTurn)
+            : unit(iUnit), target(iTarget), damage(iDamage), turn(iTurn), profit(0) {}
+    };
+    struct PlotInfo {
+        PlotCoord location;
+        ::Types::Vector<AttackInfo, ::Types::LinearAlloc::Default<1, 0>> attacks;
+        int assignedUnit;
+        int assignedTarget;
+
+        PlotInfo() : location(PlotCoord()), assignedUnit(-1), assignedTarget(-1) {}
+    };
+
+    const FixedPoint excessDamageFraction(1.1f);
+    ::Types::Vector<TargetDamageInfo, ::Types::LinearAlloc::Default<1, 0>> targetDamageInfo;
+    targetDamageInfo.reserve(targets.size());
+    ::Types::Vector<PlotInfo, ::Types::LinearAlloc::Default<1, 0>> potentialAttacks;
+    int targetIndex = -1;
+    for (const AiTarget& target : targets) {
+        ++targetIndex;
+        TargetDamageInfo& current = targetDamageInfo.emplace_back();
+        current.id = target.TargetId;
+
+        if (target.TargetId.GetType() == 1) {
+            const Unit::Instance* targetUnit = Unit::CManager::GetUnit(current.id);
+            if (!targetUnit) continue;
+            current.threshold = (excessDamageFraction * FixedPoint(targetUnit->GetMaxDamage())).AsInt() -
+                                targetUnit->GetDamage();
+            current.location = targetUnit->GetLocation();
+            current.capture = target.TargetType == TARGET_CIVILIAN || target.TargetType == TARGET_TRADER;
+            current.religious = target.TargetType == TARGET_RELIGIOUS_UNIT;
+            current.barbarian = targetUnit->IsBarbarian();
+            current.plunder = target.TargetType == TARGET_TRADER;
+        } else if (target.TargetId.GetType() == 3) {
+            const District::Instance* district = City::CManager::GetDistrict(current.id);
+            if (!district || (!district->CanAttack() && !district->IsCityCenter())) continue;
+            const DefenseTypes garrison = DefenseTypes::DISTRICT_DEFENSE_GARRISON;
+            const DefenseTypes outer = DefenseTypes::DISTRICT_DEFENSE_OUTER;
+            current.threshold = (excessDamageFraction * FixedPoint(district->GetMaxDamage(garrison))).AsInt() -
+                                district->GetDamage(garrison);
+            current.location = district->GetLocation();
+            current.garrisonHeal = Context::Globals::GetParameters()->COMBAT_HEAL_CITY_GARRISON();
+            current.outerDefense = district->GetMaxDamage(outer) > district->GetDamage(outer);
+        }
+
+        const Map::Instance* map = Context::Globals::GetMap();
+        const Map::UnitContainer& mapUnits = map->GetUnits();
+        uint unitIndex = 0;
+        for (const Unit::Instance* unit : units) {
+            if (!(unit->GetMovesRemaining() > FixedPoint(0))) {
+                ++unitIndex;
+                continue;
+            }
+            const bool unitHasMoved = unit->HasMoved();
+            if (!unit->GetAiPlanner()) continue;
+            const Planning::Instance* planner = unit->GetAiPlanner();
+            const uint currentUnit = unitIndex++;
+            const Planning::Instance::TargetInformation* attackInfo =
+                planner->TargetInfo(current.id, AiTargetType{-1});
+            if (!attackInfo) continue;
+
+            const bool highPriority = target.TargetType == TARGET_HIGH_PRIORITY_UNIT;
+            const bool useMaxMelee = unit->GetDefinition()->IsUseMaxMeleeTrainedStrength();
+            const uint layer = unit->GetLocationLayer();
+            for (int attack = 0; attack < attackInfo->NumAttackPositions; ++attack) {
+                const int cost = attackInfo->ExpectedSelfDamage[attack] +
+                                 attackInfo->ExpectedReturnDamage[attack];
+                if (!highPriority && !useMaxMelee &&
+                    ((mustBeEqualAttack && cost > attackInfo->ExpectedDamage[attack] +
+                                                 attackInfo->ExpectedTargetReturnDamage[attack]) ||
+                     (maximizeSurvival && cost > unit->GetMaxDamage() - unit->GetDamage())))
+                    continue;
+
+                const int turn = attackInfo->AttackTurn[attack];
+                const PlotCoord& position = attackInfo->AttackPositions[attack];
+                if ((unit->GetAIType() == UnitAITypes{4} || (turn == 1 && unitHasMoved)) &&
+                    position != unit->GetLocation())
+                    continue;
+
+                bool validLocation = true;
+                const Map::ComponentIDFixedVector& plotUnits = mapUnits.GetUnits(position, layer);
+                for (const Player::ComponentID& unitId : plotUnits) {
+                    const Unit::Instance* plotUnit = Unit::CManager::GetUnit(unitId);
+                    if (!plotUnit || plotUnit->IsDelayedDeath() || unitId == current.id) continue;
+                    if (unitId.GetOwner() == unit->GetOwner() &&
+                        plotUnit->GetAiController() == unit->GetAiController() &&
+                        plotUnit->GetMovesRemaining() == FixedPoint(0))
+                        continue;
+                    if (plotUnit->GetFormationClass() == unit->GetFormationClass()) {
+                        validLocation = false;
+                        break;
+                    }
+                }
+                if (!validLocation) continue;
+
+                auto positionInfo = std::find_if(
+                    potentialAttacks.begin(), potentialAttacks.end(),
+                    [&position](const PlotInfo& plot) { return plot.location == position; });
+                if (positionInfo == potentialAttacks.end()) {
+                    potentialAttacks.emplace_back();
+                    positionInfo = potentialAttacks.end() - 1;
+                    positionInfo->location = position;
+                }
+                positionInfo->attacks.push_back(
+                    AttackInfo(static_cast<int>(currentUnit), targetIndex,
+                               attackInfo->ExpectedDamage[attack], turn));
+            }
+        }
+    }
+
+    using namespace GENERALIZEDASSIGNMENT_ALGORITHM;
+    const auto profit = [&](unsigned int unit, unsigned int plot, int) {
+        int best = 0;
+        for (AttackInfo& attack : potentialAttacks[plot].attacks) {
+            if (attack.unit != static_cast<int>(unit)) continue;
+            TargetDamageInfo& goal = targetDamageInfo[attack.target];
+            const bool enoughDamage = goal.damage >= goal.threshold;
+            if (std::find(goal.assigned.begin(), goal.assigned.end(), static_cast<int>(unit)) !=
+                goal.assigned.end())
+                return static_cast<unsigned int>(attack.damage / attack.turn + (enoughDamage ? 100 : 0));
+            attack.profit = enoughDamage ? 100 - goal.damage + goal.threshold : attack.damage / attack.turn;
+            if (goal.barbarian) attack.profit = static_cast<int>(float(attack.profit) * 0.8f);
+            best = std::max(best, attack.profit);
+        }
+        return static_cast<unsigned int>(best);
+    };
+    const auto setup = [](IntVector&) {};
+    const auto unitWeight = [](unsigned int, unsigned int) { return 1u; };
+    const auto plotCapacity = [](unsigned int) { return 1u; };
+    const auto assign = [&](unsigned int unit, int plot, int oldPlot, int) {
+        if (oldPlot >= 0) {
+            PlotInfo& previous = potentialAttacks[static_cast<unsigned int>(oldPlot)];
+            for (const AttackInfo& attack : previous.attacks) {
+                if (attack.unit != static_cast<int>(unit)) continue;
+                TargetDamageInfo& goal = targetDamageInfo[attack.target];
+                auto assigned = std::find(goal.assigned.begin(), goal.assigned.end(), static_cast<int>(unit));
+                if (assigned == goal.assigned.end()) continue;
+                goal.assigned.erase(assigned);
+                if (attack.turn == 1) goal.damage -= attack.damage;
+            }
+            previous.assignedUnit = -1;
+            previous.assignedTarget = -1;
+        }
+
+        PlotInfo& destination = potentialAttacks[static_cast<unsigned int>(plot)];
+        const int displaced = destination.assignedUnit;
+        if (displaced >= 0) {
+            for (const AttackInfo& attack : destination.attacks) {
+                if (attack.unit != displaced || attack.target != destination.assignedTarget) continue;
+                TargetDamageInfo& goal = targetDamageInfo[attack.target];
+                auto assigned = std::find(goal.assigned.begin(), goal.assigned.end(), displaced);
+                if (assigned != goal.assigned.end()) {
+                    goal.assigned.erase(assigned);
+                    if (attack.turn == 1) goal.damage -= attack.damage;
+                }
+                break;
+            }
+        }
+        const AttackInfo* bestAttack = nullptr;
+        for (const AttackInfo& attack : destination.attacks) {
+            if (attack.unit == static_cast<int>(unit) &&
+                (!bestAttack || bestAttack->profit < attack.profit))
+                bestAttack = &attack;
+        }
+        if (bestAttack) {
+            TargetDamageInfo& goal = targetDamageInfo[bestAttack->target];
+            goal.assigned.push_back(static_cast<int>(unit));
+            if (bestAttack->turn == 1) goal.damage += bestAttack->damage;
+            destination.assignedUnit = static_cast<int>(unit);
+            destination.assignedTarget = bestAttack->target;
+        }
+        return displaced;
+    };
+    const auto singleKnapsack = [](IntVector weights, IntVector profits, unsigned int capacity) {
+        IntVector selected(weights.size(), 0);
+        if (capacity) {
+            const auto best = std::max_element(profits.begin(), profits.end());
+            if (best != profits.end() && *best > 0) selected[best - profits.begin()] = 1;
+        }
+        return selected;
+    };
+    const IntVector assignments = generalized_assignment(
+        units.size(), potentialAttacks.size(), setup, profit, unitWeight, plotCapacity,
+        assign, singleKnapsack, 1);
+
+    for (uint i = 0; i < units.size(); ++i) {
+        if (assignments[i] < 0) continue;
+        CombatOrders& order = orders[i];
+        const PlotInfo& position = potentialAttacks[static_cast<uint>(assignments[i])];
+        for (const AttackInfo& attack : position.attacks) {
+            if (attack.unit != static_cast<int>(i)) continue;
+            const TargetDamageInfo& goal = targetDamageInfo[attack.target];
+            if (std::find(goal.assigned.begin(), goal.assigned.end(), static_cast<int>(i)) ==
+                goal.assigned.end())
+                continue;
+            order.SourceUnit.Set(units[i]->GetComponentID());
+            order.MovePosition = position.location;
+            order.CurrentPosition = units[i]->GetLocation();
+            order.AttackPosition = attack.turn == 1 ? goal.location : PlotCoord();
+            order.MoveIndex = 1;
+            order.MyDamage = units[i]->GetDamage();
+            order.TargetIsReligious = goal.religious;
+            order.TargetMustBeCaptured = goal.capture;
+            order.TargetMustBePlundered = goal.plunder;
+            break;
+        }
+    }
+
+    const Map::Instance* map = Context::Globals::GetMap();
+    const auto orderSort = [map](const CombatOrders& left, const CombatOrders& right) {
+        if (left.MovePosition.IsValid() != right.MovePosition.IsValid())
+            return left.MovePosition.IsValid();
+        if (left.CurrentPosition.IsValid() != right.CurrentPosition.IsValid())
+            return !left.CurrentPosition.IsValid();
+        if (left.MovePosition.IsValid() && left.MovePosition == right.CurrentPosition) return false;
+        if (left.CurrentPosition.IsValid() && left.CurrentPosition == right.MovePosition) return true;
+        const int leftDistance = map->GetPlotDistance(left.CurrentPosition, left.MovePosition);
+        const int rightDistance = map->GetPlotDistance(right.CurrentPosition, right.MovePosition);
+        if (leftDistance != rightDistance) return leftDistance < rightDistance;
+        if (left.MyDamage != right.MyDamage) return left.MyDamage < right.MyDamage;
+        return left.SourceUnit.GetID() < right.SourceUnit.GetID();
+    };
+    CombatOrderVector scratch;
+    scratch.resize(orders.size());
+    const auto sort = [&](const auto& self, uint first, uint last) -> void {
+        if (last - first < 2) return;
+        const uint middle = first + (last - first) / 2;
+        self(self, first, middle);
+        self(self, middle, last);
+        uint left = first;
+        uint right = middle;
+        for (uint i = first; i < last; ++i) {
+            const bool takeRight = left == middle ||
+                                   (right < last && orderSort(orders[right], orders[left]));
+            scratch[i] = orders[takeRight ? right++ : left++];
+        }
+        for (uint i = first; i < last; ++i) orders[i] = scratch[i];
+    };
+    sort(sort, 0, orders.size());
+}
+
+// Linux XP2 RVA 0x219e910
+void Tactical::ExecuteAttack(const CombatOrderVector& orders) {
+    const Map::UnitContainer& mapUnits = Context::Globals::GetMap()->GetUnits();
+    const Player::Units& unitList = m_pPlayer->GetUnits();
+    for (const CombatOrders& order : orders) {
+        if (order.MoveIndex < 0) continue;
+        Unit::Instance* unit = unitList.Find(order.SourceUnit.GetID());
+        if (!unit || unit->IsDelayedDeath()) continue;
+        if (unit->GetLocation() != order.MovePosition) {
+            Unit::Operations::Manager::Edit().Add(
+                unit, Unit::Operations::SwapUnits::MakeRequest(order.MovePosition.x, order.MovePosition.y, 0),
+                Unit::Operations::USE_REQUEST);
+            if (unit->GetLocation() != order.MovePosition) {
+                const Map::ComponentIDFixedVector& plotUnits =
+                    mapUnits.GetUnits(order.MovePosition, unit->GetLocationLayer());
+                if (Unit::Placement::HasVisibleEnemyUnit(m_pPlayer->GetID(), plotUnits)) continue;
+                if (Unit::Placement::GetFriendlyUnitsOfTypeCount(unit->GetFormation(), plotUnits, false)) continue;
+                Unit::Operations::Request request =
+                    Unit::Operations::MoveTo::MakeRequest(order.MovePosition.x, order.MovePosition.y, 0);
+                Unit::Operations::Manager::Edit().Add(unit, request, Unit::Operations::USE_REQUEST);
+            }
+        }
+    }
+
+    for (const CombatOrders& order : orders) {
+        if (order.MoveIndex < 0 || order.TargetMustBeCaptured) continue;
+        Unit::Instance* unit = unitList.Find(order.SourceUnit.GetID());
+        if (!unit || unit->IsDelayedDeath() || !unit->CanMove() || unit->GetBombardCombat() <= 0) continue;
+        if (order.AttackPosition.IsValid()) {
+            Unit::Operations::Request request;
+            Unit::Operations::RangeAttack::MakeRequest(order.AttackPosition, &request);
+            Unit::Operations::Manager::Edit().Add(unit, request, Unit::Operations::USE_REQUEST);
+        }
+        if (order.TargetMustBePlundered) {
+            Unit::Commands::Request request = Unit::Commands::PlunderTradeRoute::MakeRequest();
+            if (Unit::Commands::Manager::Edit().CanStart(unit, request, false, nullptr))
+                Unit::Commands::Manager::Edit().Start(unit, request);
+        }
+        if (order.TargetIsReligious) {
+            Unit::Commands::Request request = Unit::Commands::CondemnHeretic::MakeRequest();
+            if (Unit::Commands::Manager::Edit().CanStart(unit, request, false, nullptr))
+                Unit::Commands::Manager::Edit().Start(unit, request);
+        }
+        unit->FinishMoves();
+        unit->SetProcessedTurn(true);
+        RemoveUnitFromTurnList(unit->GetID());
+    }
+
+    for (const CombatOrders& order : orders) {
+        if (order.MoveIndex < 0 || order.TargetMustBeCaptured) continue;
+        Unit::Instance* unit = unitList.Find(order.SourceUnit.GetID());
+        bool preferMelee = false;
+        if (unit->GetCombat(false) > unit->GetRangedCombat()) {
+            preferMelee = unit->GetAiPlanner() &&
+                          unit->GetAiPlanner()->CanReach(order.AttackPosition, 1, false, 0, nullptr);
+        }
+        if (unit->IsDelayedDeath() || !unit->CanMove() || unit->GetRangedCombat() <= 0 || preferMelee)
+            continue;
+        if (order.AttackPosition.IsValid()) {
+            Unit::Operations::Request request;
+            Unit::Operations::RangeAttack::MakeRequest(order.AttackPosition, &request);
+            Unit::Operations::Manager::Edit().Add(unit, request, Unit::Operations::USE_REQUEST);
+        }
+        if (order.TargetMustBePlundered) {
+            Unit::Commands::Request request = Unit::Commands::PlunderTradeRoute::MakeRequest();
+            if (Unit::Commands::Manager::Edit().CanStart(unit, request, false, nullptr))
+                Unit::Commands::Manager::Edit().Start(unit, request);
+        }
+        if (order.TargetIsReligious) {
+            Unit::Commands::Request request = Unit::Commands::CondemnHeretic::MakeRequest();
+            if (Unit::Commands::Manager::Edit().CanStart(unit, request, false, nullptr))
+                Unit::Commands::Manager::Edit().Start(unit, request);
+        }
+        unit->FinishMoves();
+        unit->SetProcessedTurn(true);
+        RemoveUnitFromTurnList(unit->GetID());
+    }
+
+    for (const CombatOrders& order : orders) {
+        if (order.MoveIndex < 0) continue;
+        Unit::Instance* unit = unitList.Find(order.SourceUnit.GetID());
+        if (!unit || unit->IsDelayedDeath()) continue;
+        if (order.AttackPosition.IsValid()) {
+            Unit::Operations::Request request;
+            Unit::Operations::MoveTo::MakeRequest(order.AttackPosition, &request);
+            request.pkParameters->SetModifiers(0x10);
+            Unit::Operations::Manager::Edit().Add(unit, request, Unit::Operations::USE_REQUEST);
+        }
+        if (order.TargetMustBePlundered) {
+            Unit::Commands::Request request = Unit::Commands::PlunderTradeRoute::MakeRequest();
+            if (Unit::Commands::Manager::Edit().CanStart(unit, request, false, nullptr))
+                Unit::Commands::Manager::Edit().Start(unit, request);
+        }
+        if (order.TargetIsReligious) {
+            Unit::Commands::Request request = Unit::Commands::CondemnHeretic::MakeRequest();
+            if (Unit::Commands::Manager::Edit().CanStart(unit, request, false, nullptr))
+                Unit::Commands::Manager::Edit().Start(unit, request);
+        }
+        unit->FinishMoves();
+        unit->SetProcessedTurn(true);
+        RemoveUnitFromTurnList(unit->GetID());
     }
 }
 
