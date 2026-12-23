@@ -5,11 +5,11 @@
 #include "GameCore/AI/AiMapChange.hpp"
 #include "GameCore/AI/GameEffectAnalyzer.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
-#include "GameCore/AI/GlobalAi.hpp"
+#include "GameCore/AI/GlobalAi.inl"
 #include "GameCore/AI/ModifierAnalyzer.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
-#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Instance.inl"
 #include "GameEffects/ArgumentProcessor.inl"
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/ModifierSystem.hpp"
@@ -22,15 +22,17 @@ GameEffectAnalysis::AnalysisData* AttachModifierEffect::InitializeData(const Gam
     ModifierData* data = nullptr;
     const GameEffects::ArgumentProcessor processor(arguments, {});
     const auto id = processor.GetStringValue("ModifierId", nullptr);
-    if (id.empty()) return nullptr;
-    data = new (Platform::GetMemBlockType(),
-        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
-        355, 0x33, 0) ModifierData;
-    const auto definition = Context::Globals::GetGame()->GetGameEffects()
-        ->GetModifierSystem().GetModifierDefinition(id);
-    if (definition)
-        Context::Globals::GetGame()->GetGlobalAi().GetEffectAnalyzer().InitializeModifierAnalysis(
-            definition, data->m_subModifier);
+    if (!id.empty()) {
+        data = new (Platform::GetMemBlockType(),
+            "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
+            355, 0x33, 0) ModifierData;
+        const auto definition = Context::Globals::GetGame()->GetGameEffects()
+            ->GetModifierSystem().GetModifierDefinition(id);
+        if (definition) {
+            Context::Globals::GetGame()->GetGlobalAi().GetEffectAnalyzer().InitializeModifierAnalysis(
+                definition, data->m_subModifier);
+        }
+    }
     return data;
 }
 
@@ -39,10 +41,12 @@ bool AttachModifierEffect::Analyze(GameModifierAnalysis& analysis, const Analysi
     if (!baseData) return false;
     const auto* data = static_cast<const ModifierData*>(baseData);
     GameModifierAnalysis newModifierAnalysis(analysis);
-    if (!Context::Globals::GetGame()->GetGlobalAi().GetEffectAnalyzer()
-            .AnalyzeModifier(newModifierAnalysis, data->m_subModifier, changes)) return false;
-    analysis.ExpectedBonusValue = newModifierAnalysis.ExpectedBonusValue;
-    return true;
+    if (Context::Globals::GetGame()->GetGlobalAi().GetEffectAnalyzer()
+            .AnalyzeModifier(newModifierAnalysis, data->m_subModifier, changes)) {
+        analysis.ExpectedBonusValue = newModifierAnalysis.ExpectedBonusValue;
+        return true;
+    }
+    return false;
 }
 
 } // namespace GameCore::AI
