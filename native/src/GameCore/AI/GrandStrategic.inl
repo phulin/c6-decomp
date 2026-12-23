@@ -6,6 +6,11 @@
 
 namespace GameCore::AI {
 
+// Linux XP2 RVA 0x1fe4760
+inline GameCore::AI::UnitProduction & GrandStrategic::GetUnitProduction() {
+    return m_unitProduction;
+}
+
 // Linux XP2 RVA 0x1fe3fc0
 inline GameCore::AI::CityPlanner & GrandStrategic::GetCityPlanner() {
     return m_cityPlanner.edit();

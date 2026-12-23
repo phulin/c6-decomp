@@ -18,7 +18,7 @@
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/Culture.hpp"
-#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/Techs.hpp"
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/PlotCoord.hpp"
@@ -34,7 +34,7 @@ ACTION_STATE BuildFromCityNode::Update(NodeData& data, const Player::Instance& o
     const DistrictPriorityList* neededDistricts = myData.DesiredDistricts.Get();
     myData.MakeContract = false;
 
-    if (!neededUnits && !neededBuildings && !neededDistricts)
+    if (!neededBuildings && !neededUnits && !neededDistricts)
         return ACTION_STATE::BT_ERROR;
 
     if (myData.ContractId.Get()) {
@@ -44,14 +44,13 @@ ACTION_STATE BuildFromCityNode::Update(NodeData& data, const Player::Instance& o
             return ACTION_STATE::BT_FAILURE;
     }
 
+    IDType buildCity = UINT32_MAX;
     IdList cityList;
     owner.GetAiControlManager().GetMyCities(currentTree.GetControlId(), cityList);
-    IDType buildCity = UINT32_MAX;
-    if (cityList.size()) {
-        if (cityList.size() >= 2)
-            buildCity = cityList.at(0);
-    } else if (myData.RequiredCity.Get()) {
-        buildCity = *myData.RequiredCity.Get();
+    if (!cityList.size()) {
+        buildCity = myData.RequiredCity.Get() ? *myData.RequiredCity.Get() : UINT32_MAX;
+    } else if (cityList.size() > 1) {
+        buildCity = cityList.at(0);
     }
     myData.ChosenCity = buildCity;
 
@@ -59,19 +58,19 @@ ACTION_STATE BuildFromCityNode::Update(NodeData& data, const Player::Instance& o
     const BuildingTypes invalidBuilding = static_cast<BuildingTypes>(-1);
     const DistrictTypes invalidDistrict = static_cast<DistrictTypes>(-1);
     UnitTypes bestUnit = invalidUnit;
-    BuildingTypes bestBuilding = invalidBuilding;
-    DistrictTypes bestDistrict = invalidDistrict;
     int buildTurns = 0;
 
     if (neededUnits && neededUnits->size()) {
         bestUnit = neededUnits->at(0).Item;
         buildTurns = neededUnits->at(0).NumTurns;
     }
+    BuildingTypes bestBuilding = invalidBuilding;
     if (neededBuildings && neededBuildings->size()) {
         bestBuilding = neededBuildings->at(0).Item;
         if (buildTurns <= neededBuildings->at(0).NumTurns)
             buildTurns = neededBuildings->at(0).NumTurns;
     }
+    DistrictTypes bestDistrict = invalidDistrict;
     if (neededDistricts && neededDistricts->size()) {
         bestDistrict = neededDistricts->at(0).Item;
         if (buildTurns <= neededDistricts->at(0).NumTurns)
@@ -82,7 +81,8 @@ ACTION_STATE BuildFromCityNode::Update(NodeData& data, const Player::Instance& o
         bestDistrict == invalidDistrict)
         return ACTION_STATE::BT_SUCCESS;
 
-    if (auto* const city = owner.GetCities().Find(buildCity)) {
+    auto* const city = owner.GetCities().Find(buildCity);
+    if (city) {
         if (bestBuilding != invalidBuilding && city->GetBuildings().HasBuilding(bestBuilding) &&
             !city->GetBuildings().IsPillaged(bestBuilding))
             return ACTION_STATE::BT_SUCCESS;
@@ -92,18 +92,12 @@ ACTION_STATE BuildFromCityNode::Update(NodeData& data, const Player::Instance& o
             return ACTION_STATE::BT_SUCCESS;
     }
 
-    if (bestUnit != invalidUnit && owner.GetTechs().HasTechFor(bestUnit) &&
-        owner.GetCulture().HasCivicsFor(bestUnit)) {
-        myData.MakeContract = true;
-        return ACTION_STATE::BT_RUNNING;
-    }
-    if (bestBuilding != invalidBuilding && owner.GetTechs().HasTechFor(bestBuilding) &&
-        owner.GetCulture().HasCivicsFor(bestBuilding)) {
-        myData.MakeContract = true;
-        return ACTION_STATE::BT_RUNNING;
-    }
-    if (bestDistrict != invalidDistrict && owner.GetTechs().HasTechFor(bestDistrict) &&
-        owner.GetCulture().HasCivicsFor(bestDistrict)) {
+    if ((bestUnit != invalidUnit && owner.GetTechs().HasTechFor(bestUnit) &&
+         owner.GetCulture().HasCivicsFor(bestUnit)) ||
+        (bestBuilding != invalidBuilding && owner.GetTechs().HasTechFor(bestBuilding) &&
+         owner.GetCulture().HasCivicsFor(bestBuilding)) ||
+        (bestDistrict != invalidDistrict && owner.GetTechs().HasTechFor(bestDistrict) &&
+         owner.GetCulture().HasCivicsFor(bestDistrict))) {
         myData.MakeContract = true;
         return ACTION_STATE::BT_RUNNING;
     }
@@ -134,15 +128,15 @@ void BuildFromCityNode::Execute(NodeData & data, BehaviorTree & currentTree, Man
             ? *myData.DesiredLocation.Get() : GameCore::PlotCoord();
         contract = unitContract->Initialize(district, location, player.GetID(), currentTree.GetControlId(), priority, presentValue, myData.ChosenCity);
     } else if (myData.DesiredUnits.Get() && myData.DesiredUnits.Get()->size() != 0) {
-        const GameCore::UnitTypes desiredUnit = myData.DesiredUnits.Get()->at(0).Item;
-        const GameCore::UnitTypes unit = player.GetUnits().GetBuildUnit(desiredUnit);
+        GameCore::UnitTypes unit = myData.DesiredUnits.Get()->at(0).Item;
+        unit = player.GetUnits().GetBuildUnit(unit);
         if (static_cast<int>(unit) == -1) return;
 
         const bool holdControl = myData.ReleaseUnitWhenBuilt.Get() ? !*myData.ReleaseUnitWhenBuilt.Get() : false;
         contract = unitContract->Initialize(unit, player.GetID(), currentTree.GetControlId(), priority, presentValue, myData.ChosenCity, holdControl);
     } else if (myData.DesiredBuildings.Get() && myData.DesiredBuildings.Get()->size() != 0) {
-        const GameCore::BuildingTypes desiredBuilding = myData.DesiredBuildings.Get()->at(0).Item;
-        const GameCore::BuildingTypes building = player.GetCities().GetBuildBuilding(desiredBuilding);
+        GameCore::BuildingTypes building = myData.DesiredBuildings.Get()->at(0).Item;
+        building = player.GetCities().GetBuildBuilding(building);
         if (static_cast<int>(building) == -1) return;
         const GameCore::PlotCoord location = myData.DesiredLocation.Get() && myData.DesiredLocation.Get()->IsValid()
             ? *myData.DesiredLocation.Get() : GameCore::PlotCoord();

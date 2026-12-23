@@ -464,9 +464,6 @@ bool Unit::IsZoneOfControl() const { return m_ZoneOfControl; }
 // Linux XP2 RVA 0x21c1190
 const GameCore::Definition::Trait * Unit::GetTraitReference() const { return m_TraitReference; }
 
-// Linux XP2 RVA 0x21c11a0
-const GameCore::Definition::Resource * Unit::GetStrategicResourceReference() const { return m_StrategicResourceReference; }
-
 // Linux XP2 RVA 0x21d63c0
 const GameCore::Definition::District * Unit::GetPrereqDistrictReference() const { return m_PrereqDistrictReference; }
 

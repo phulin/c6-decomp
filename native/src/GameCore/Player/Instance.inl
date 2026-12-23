@@ -5,6 +5,11 @@
 
 namespace GameCore::Player {
 
+// Linux XP2 RVA 0x1fcc8d0
+inline GameCore::AI::GrandStrategic & Instance::GetGrandStrategicAI() {
+    return *m_pkGrandStrategicAI;
+}
+
 // Linux XP2 RVA 0x1fcca90
 inline GameCore::AI::Control::Manager & Instance::GetAiControlManager() {
     return *m_pkAiControlManager;

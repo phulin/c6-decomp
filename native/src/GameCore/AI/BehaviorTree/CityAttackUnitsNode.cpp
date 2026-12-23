@@ -3,7 +3,7 @@
 #include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"
 #include "GameCore/AI/BehaviorTree/NodeData.hpp"
 #include "GameCore/AI/Control/Manager.hpp"
-#include "GameCore/AI/GrandStrategic.hpp"
+#include "GameCore/AI/GrandStrategic.inl"
 #include "GameCore/AI/Targets.hpp"
 #include "GameCore/AI/UnitProduction.hpp"
 #include "GameCore/City/Commands/Manager.hpp"
@@ -13,7 +13,7 @@
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Combat/CombatMemberTypes.hpp"
 #include "GameCore/Combat/Manager.hpp"
-#include "GameCore/Combat/Results.hpp"
+#include "GameCore/Combat/Results.inl"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/UnitAiType.hpp"
 #include "GameCore/Definitions/Functions.hpp"
@@ -21,7 +21,7 @@
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/Districts.hpp"
-#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
 #include "GameCore/Unit/CManager.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Sight/Manager.hpp"
@@ -99,35 +99,32 @@ void CityAttackUnitsNode::Execute(NodeData& data, BehaviorTree& currentTree, Man
 
             for (AI::AiTarget& target : validTargets) {
                 Unit::Instance* targetUnit = Unit::CManager::EditUnit(target.TargetId);
-                if (!targetUnit) continue;
-                if (targetUnit->IsDelayedDeath()) continue;
-
-                const bool curUnitIsPreferred = myData.TagHash != UINT32_MAX &&
-                    player.GetGrandStrategicAI().GetUnitProduction().HasUnitAiType(
-                        targetUnit->GetType(), static_cast<UnitAITypes>(myData.TagHash));
-                if (targetIsPreferred) {
-                    if (targetIsPreferred != curUnitIsPreferred) continue;
+                if (targetUnit && !targetUnit->IsDelayedDeath()) {
+                    const bool curUnitIsPreferred = myData.TagHash != UINT32_MAX &&
+                        player.GetGrandStrategicAI().GetUnitProduction().HasUnitAiType(
+                            targetUnit->GetType(), static_cast<UnitAITypes>(myData.TagHash));
+                    if ((curUnitIsPreferred == targetIsPreferred || !targetIsPreferred) &&
+                        Unit::Sight::Manager::CanSeePlot(nullptr, player.GetID(), range, cityLocation, target.Location)) {
+                        Combat::Results simulatedCombat;
+                        simulatedCombat.SetType(CombatTypes::COMBAT_RANGED);
+                        simulatedCombat.SetDistrict(Combat::MEMBER_ATTACKER, district);
+                        simulatedCombat.SetUnit(Combat::MEMBER_DEFENDER, targetUnit);
+                        simulatedCombat.SetLocation(targetUnit->GetLocation());
+                        Combat::Manager::GenerateCombatResults(&simulatedCombat, true, true);
+                        const int attackDamage = simulatedCombat.GetDamageTo(Combat::MEMBER_DEFENDER);
+                        const int curDamage = targetUnit->GetDamage();
+                        const bool killingAttack = targetUnit->GetDamage() + attackDamage >= targetUnit->GetMaxDamage();
+                        if ((!canKillTarget || killingAttack) &&
+                            curDamage + attackDamage > bestDamage + curTargetDamage) {
+                            attackPos = targetUnit->GetLocation();
+                            myData.AttackedUnit = targetUnit->GetType();
+                            curTargetDamage = curDamage;
+                            bestDamage = attackDamage;
+                            canKillTarget = killingAttack;
+                            targetIsPreferred = curUnitIsPreferred;
+                        }
+                    }
                 }
-                if (!Unit::Sight::Manager::CanSeePlot(nullptr, player.GetID(), range, cityLocation, target.Location)) continue;
-
-                Combat::Results simulatedCombat;
-                simulatedCombat.SetType(CombatTypes::COMBAT_RANGED);
-                simulatedCombat.SetDistrict(Combat::MEMBER_ATTACKER, district);
-                simulatedCombat.SetUnit(Combat::MEMBER_DEFENDER, targetUnit);
-                simulatedCombat.SetLocation(targetUnit->GetLocation());
-                Combat::Manager::GenerateCombatResults(&simulatedCombat, true, true);
-                const int attackDamage = simulatedCombat.GetDamageTo(Combat::MEMBER_DEFENDER);
-                const int curDamage = targetUnit->GetDamage();
-                const bool killingAttack = targetUnit->GetDamage() + attackDamage >= targetUnit->GetMaxDamage();
-                if (canKillTarget && !killingAttack) continue;
-                if (curDamage + attackDamage <= bestDamage + curTargetDamage) continue;
-
-                canKillTarget = killingAttack;
-                attackPos = targetUnit->GetLocation();
-                myData.AttackedUnit = targetUnit->GetType();
-                curTargetDamage = curDamage;
-                bestDamage = attackDamage;
-                targetIsPreferred = curUnitIsPreferred;
             }
 
             if (bestDamage > 0) {
