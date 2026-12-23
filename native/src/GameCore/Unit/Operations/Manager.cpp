@@ -360,12 +360,16 @@ void Manager::Continue(GameCore::Unit::Instance* pkUnit, ProcessingData& kData) 
             break;
         }
 
-        const auto* node = queue.Front();
-        if (!kData.bDone &&
-            (pkUnit->CanMove() || pkFormation->CanMove()) &&
-            !IsDoingPartialMove(pkUnit) &&
-            GetHandler(node->eOperation)->Update(pkUnit, *node, kData)) {
-            break;
+        const auto* pkOperationData = queue.Front();
+        (void)pkOperationData;
+        if (!kData.bDone) {
+            if ((pkUnit->CanMove() || pkFormation->CanMove()) && !IsDoingPartialMove(pkUnit)) {
+                const auto& kNode = *queue.Front();
+                auto* pkHandler = GetHandler(kNode.eOperation);
+                if (pkHandler->Update(pkUnit, kNode, kData)) {
+                    break;
+                }
+            }
         }
 
         if (!kData.bDone && !kData.bSegmentDone && !queue.IsEmpty()) {
@@ -377,7 +381,7 @@ void Manager::Continue(GameCore::Unit::Instance* pkUnit, ProcessingData& kData) 
         }
 
         if (kData.bAction &&
-            (kData.bDone || kData.bSegmentDone || !pkFormation->CanMove()) &&
+            (kData.bSegmentDone || kData.bDone || !pkFormation->CanMove()) &&
             GameCore::Context::Globals::GetPlayerVisibility().IsVisibleToAnyHuman(
                 pkUnit->GetLocation())) {
             UpdateTimer(pkUnit, kData.iSteps);
@@ -397,14 +401,12 @@ void Manager::Continue(GameCore::Unit::Instance* pkUnit, ProcessingData& kData) 
             auto* handler = GetHandler(currentNode->eOperation);
             handler->TimerComplete(pkUnit, *currentNode, kData);
             GameCore::Unit::Placement::CompleteMovement(pkUnit);
-            Reporting::Event::Send(Reporting::Event::Type(0xcb0345f1u),
-                                   pkUnit->GetComponentID(), handler->GetHash(), 0);
             break;
         }
         if (kData.bSegmentDone || !pkFormation->CanMove() || IsDoingPartialMove(pkUnit)) {
             GameCore::Unit::Placement::CompleteMovement(pkUnit->EditFormation());
-            Reporting::Event::Send(Reporting::Event::Type(0xcb0345f1u),
-                                   pkUnit->GetComponentID(), kData.iSteps, 0);
+            Reporting::Event::Send(Reporting::Event::Type(0xcb0345f1u), pkUnit->GetComponentID(),
+                                   GetHandler(queue.Front()->eOperation)->GetHash(), 0);
             break;
         }
         ++kData.iSteps;
