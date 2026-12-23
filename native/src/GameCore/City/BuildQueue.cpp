@@ -1134,11 +1134,10 @@ bool BuildQueue::OnNewFrontProject() {
             auto& kPlayerResources = kPlayer.EditResources();
             const auto& kResourceCosts = Definitions::GetProject_ResourceCostDefinitions();
             bResult = true;
-            for (auto it = kResourceCosts.begin(); it != kResourceCosts.end(); ++it) {
-                const auto* pResourceCostInfo = *it;
+            for (const auto* pResourceCostInfo : kResourceCosts) {
                 if (!pResourceCostInfo || !pResourceCostInfo->GetProjectReference() ||
                     !pResourceCostInfo->GetResourceReference()) continue;
-                if (pResourceCostInfo->GetProjectReference()->GetCollectionIndex() != uint(eProject)) continue;
+                if (uint(eProject) != pResourceCostInfo->GetProjectReference()->GetCollectionIndex()) continue;
 
                 const auto eResource = ResourceTypes(pResourceCostInfo->GetResourceReference()->GetCollectionIndex());
                 const int iStartProductionCost = pResourceCostInfo->GetStartProductionCost();
@@ -1152,9 +1151,8 @@ bool BuildQueue::OnNewFrontProject() {
                 }
             }
 
-            if (bResult) {
-                const auto* pVisualBuildingInfo = pProjectInfo->GetVisualBuildingReference();
-                if (pVisualBuildingInfo) bResult = PreCreateBuilding(*pVisualBuildingInfo, pFront->GetLocation());
+            if (bResult && pProjectInfo->GetVisualBuildingReference()) {
+                bResult = PreCreateBuilding(*pProjectInfo->GetVisualBuildingReference(), pFront->GetLocation());
             }
         }
     }
@@ -1183,13 +1181,11 @@ bool BuildQueue::OnNewFrontDistrict() {
             const auto* pkMap = Context::Globals::GetMap();
             (void)pkMap->GetImprovementBuilder();
             const auto& kTerrainBuilder = pkMap->GetTerrainBuilder();
-            const auto& kLocation = pFront->GetLocation();
-            if (kLocation.IsValid()) {
-                const auto* pkDistrictPlot = pkMap->GetPlot(kLocation);
+            if (pFront->GetLocation().IsValid()) {
+                const auto* pkDistrictPlot = pkMap->GetPlot(pFront->GetLocation());
                 if (pkDistrictPlot) {
-                    const auto& kCity = GetCity();
-                    (void)kTerrainBuilder.CanCityRemoveFeature(pkDistrictPlot, kCity, false);
-                    (void)Map::Resource::Manager::CanCityAutoHarvestResource(pkDistrictPlot, kCity, false);
+                    (void)kTerrainBuilder.CanCityRemoveFeature(pkDistrictPlot, GetCity(), false);
+                    (void)Map::Resource::Manager::CanCityAutoHarvestResource(pkDistrictPlot, GetCity(), false);
                     (void)GetValidFeatureForDistrict(eDistrict, pkDistrictPlot->GetFeatureType());
                     bResult = PreCreateDistrict(*pDistrictInfo, pkDistrictPlot->GetLocation());
                 }
@@ -3480,7 +3476,7 @@ bool BuildQueue::CreateBuilding(GameCore::BuildingTypes eBuildingType,
                 const FixedPoint xProgress(iProgress);
                 m_axBuildingProgress[int(eBuildingType)] = xProgress;
 
-                const int iBuildingPlotIndex = GetConstructionPlot(eBuildingType);
+                const int iBuildingPlotIndex = m_aiConstructionPlot[static_cast<unsigned>(eBuildingType)];
                 if (iBuildingPlotIndex >= 0) {
                     const auto kBuildingLocation = Context::Globals::GetMap()->GetPlotXY(iBuildingPlotIndex);
                     Rules::Cities::Get().OnConstructionChanged(eBuildingType, kBuildingLocation,
