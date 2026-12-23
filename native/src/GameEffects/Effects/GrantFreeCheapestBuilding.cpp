@@ -1,6 +1,7 @@
 #include <algorithm>
 
 #include "FixedPointT.inl"
+#include "Types/Vector.inl"
 #include "GameEffects/Effects/GrantFreeCheapestBuilding.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -54,71 +55,90 @@ bool GrantFreeCheapestBuilding::Initialize(const GameEffects::EffectParameters &
 
 // Linux XP2 RVA 0x236a4c0
 bool GrantFreeCheapestBuilding::Apply(GameEffects::CityReference city) {
-    Types::Vector<GameCore::BuildingTypes, Types::LinearAlloc::Default<1, 0> > selected;
-    for (int pass = 0; pass < m_Amount; ++pass) {
-        GameCore::BuildingTypes best = static_cast<GameCore::BuildingTypes>(-1);
-        const auto & buildings = GameCore::Definitions::GetBuildingDefinitions();
-        auto building = buildings.begin();
-        if (building != buildings.end()) {
-            int bestCost = -1;
+    Types::Vector<GameCore::BuildingTypes, Types::LinearAlloc::Default<1, 0> > freeBuildings;
+    for (int i = 0; i < m_Amount; ++i) {
+        GameCore::BuildingTypes eBuilding = static_cast<GameCore::BuildingTypes>(-1);
+        const auto & kBuildings = GameCore::Definitions::GetBuildingDefinitions();
+        auto it = kBuildings.begin();
+        if (it != kBuildings.end()) {
+            int iCheapestCost = -1;
             do {
-                if (city->GetBuildings().HasBuilding(static_cast<GameCore::BuildingTypes>(
-                        (*building)->GetCollectionIndex()))) continue;
+                const auto * pkBuilding = *it;
+                if (!city->GetBuildings().HasBuilding(static_cast<GameCore::BuildingTypes>(
+                        pkBuilding->GetCollectionIndex()))) {
+                    auto freeBuilding = freeBuildings.begin();
+                    auto freeBuildingsEnd = freeBuildings.end();
+                    const GameCore::BuildingTypes buildingType = static_cast<GameCore::BuildingTypes>(
+                            pkBuilding->GetCollectionIndex());
+                    if (freeBuilding != freeBuildingsEnd) {
+                        do {
+                            if (*freeBuilding == buildingType) break;
+                            ++freeBuilding;
+                        } while (freeBuilding != freeBuildingsEnd);
+                    }
+                    if (freeBuilding == freeBuildings.end()) {
+                        if (city->GetBuildQueue().CanConstruct(buildingType, false,
+                                city->GetPlot()->GetLocation(), nullptr, false, false, false, false, false)) {
+                            auto & player = GameCore::Context::Globals::GetPlayer(city->GetOwner());
+                            const auto * building = GameCore::Definitions::GetBuildingDefinitions().At(
+                                    pkBuilding->GetCollectionIndex());
+                            if (building->GetPrereqCivic()) {
+                                bool bHasCivic = false;
+                                unsigned int prereqHash = GameCore::Utilities::MakeHash(
+                                        building->GetPrereqCivic());
+                                const auto & kCivics = GameCore::Definitions::GetCivicDefinitions();
+                                auto civic = std::find_if(kCivics.begin(), kCivics.end(),
+                                        [&prereqHash](const GameCore::Definition::Civic * const & candidate) {
+                                    return candidate->GetTypeHash() == prereqHash;
+                                });
+                                if (civic != kCivics.end()) {
+                                    bHasCivic = player.GetCulture().HasCivic(
+                                            static_cast<GameCore::CivicTypes>((*civic)->GetCollectionIndex()));
+                                }
+                                if (!bHasCivic && building->GetPrereqCivic()) continue;
+                            }
 
-                if (std::find(selected.begin(), selected.end(), static_cast<GameCore::BuildingTypes>(
-                        (*building)->GetCollectionIndex())) != selected.end()) continue;
+                            if (building->GetPrereqTech()) {
+                                bool bHasTech = false;
+                                auto & owner = GameCore::Context::Globals::GetPlayer(city->GetOwner());
+                                unsigned int prereqHash = GameCore::Utilities::MakeHash(
+                                        building->GetPrereqTech());
+                                const auto & kTechs = GameCore::Definitions::GetTechnologyDefinitions();
+                                auto technology = std::find_if(kTechs.begin(), kTechs.end(),
+                                        [&prereqHash](const GameCore::Definition::Technology * const & candidate) {
+                                    return candidate->GetTypeHash() == prereqHash;
+                                });
+                                if (technology != kTechs.end()) {
+                                    bHasTech = owner.GetTechs().HasTech(
+                                            static_cast<GameCore::TechTypes>((*technology)->GetCollectionIndex()));
+                                }
+                                if (!bHasTech && building->GetPrereqTech()) continue;
+                            }
 
-                if (!city->GetBuildQueue().CanConstruct(
-                        static_cast<GameCore::BuildingTypes>((*building)->GetCollectionIndex()), false,
-                        city->GetPlot()->GetLocation(), nullptr, false, false, false, false, false)) continue;
-
-                auto & player = GameCore::Context::Globals::GetPlayer(city->GetOwner());
-                const auto * definition = GameCore::Definitions::GetBuildingDefinitions().At(
-                        (*building)->GetCollectionIndex());
-                if (definition->GetPrereqCivic()) {
-                    const auto hash = GameCore::Utilities::MakeHash(definition->GetPrereqCivic());
-                    const auto & civics = GameCore::Definitions::GetCivicDefinitions();
-                    const auto civic = std::find_if(civics.begin(), civics.end(), [&hash](const GameCore::Definition::Civic * const & candidate) {
-                        return candidate->GetTypeHash() == hash;
-                    });
-                    if (civic == civics.end() || !player.GetCulture().HasCivic(
-                            static_cast<GameCore::CivicTypes>((*civic)->GetCollectionIndex()))) {
-                        if (definition->GetPrereqCivic()) continue;
+                            const int iCost = building->GetCost();
+                            if (building->GetMaxWorldInstances() == -1
+                                    && building->GetMaxPlayerInstances() == -1
+                                    && !building->IsIsWonder()
+                                    && (iCheapestCost < 0 || iCost < iCheapestCost)) {
+                                eBuilding = static_cast<GameCore::BuildingTypes>(
+                                        pkBuilding->GetCollectionIndex());
+                                iCheapestCost = iCost;
+                            }
+                        }
                     }
                 }
-
-                if (definition->GetPrereqTech()) {
-                    auto & owner = GameCore::Context::Globals::GetPlayer(city->GetOwner());
-                    const auto hash = GameCore::Utilities::MakeHash(definition->GetPrereqTech());
-                    const auto & technologies = GameCore::Definitions::GetTechnologyDefinitions();
-                    const auto technology = std::find_if(technologies.begin(), technologies.end(), [&hash](const GameCore::Definition::Technology * const & candidate) {
-                        return candidate->GetTypeHash() == hash;
-                    });
-                    if (technology == technologies.end() || !owner.GetTechs().HasTech(
-                            static_cast<GameCore::TechTypes>((*technology)->GetCollectionIndex()))) {
-                        if (definition->GetPrereqTech()) continue;
-                    }
-                }
-
-                const auto cost = definition->GetCost();
-                if (definition->GetMaxWorldInstances() != -1) continue;
-                if (definition->GetMaxPlayerInstances() != -1) continue;
-                if (definition->IsIsWonder()) continue;
-                if (bestCost >= 0 && cost >= bestCost) continue;
-                best = static_cast<GameCore::BuildingTypes>((*building)->GetCollectionIndex());
-                bestCost = cost;
-                ++building;
-            } while (building != buildings.end());
+                ++it;
+            } while (it != kBuildings.end());
         }
-        selected.push_back(best);
+        freeBuildings.push_back(eBuilding);
     }
 
-    const int selectedCount = selected.size();
-    const auto location = city->GetPlot()->GetLocation();
-    if (selectedCount > 0) {
-        for (long index = 0; index < selectedCount; ++index) {
-            if (selected.at(index) != static_cast<GameCore::BuildingTypes>(-1)) {
-                city->EditBuildQueue().CreateBuilding(selected.at(index), location, 100, false, false);
+    int size = freeBuildings.size();
+    GameCore::PlotCoord kPlotCoord = city->GetPlot()->GetLocation();
+    if (size > 0) {
+        for (int i = 0; i < size; ++i) {
+            if (freeBuildings.at(i) != static_cast<GameCore::BuildingTypes>(-1)) {
+                city->EditBuildQueue().CreateBuilding(freeBuildings.at(i), kPlotCoord, 100, false, false);
             }
         }
     }
