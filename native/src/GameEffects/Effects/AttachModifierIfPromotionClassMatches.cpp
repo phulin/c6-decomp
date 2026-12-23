@@ -67,52 +67,40 @@ bool AttachModifierIfPromotionClassMatches::Initialize(const GameEffects::Effect
 bool AttachModifierIfPromotionClassMatches::Apply(GameEffects::UnitReference object) {
     const GameCore::Definition::Unit * unit =
         GameCore::Definitions::GetUnitDefinitions().Find(static_cast<uint32_t>(object->GetType()));
-    if (unit == nullptr || m_pGameEffects == nullptr) {
-        return false;
+    if (unit && m_pGameEffects &&
+        unit->GetPromotionClassHash() == static_cast<uint32_t>(m_UnitPromotionClassType)) {
+        auto modifierObject = GameEffects::MakeObject(object);
+        if (object) {
+            auto result = m_pGameEffects->GetModifierSystem().AttachModifier(modifierObject, m_ModifierId, true);
+            if (result.Code == GameEffects::AttachModifierResultCode::Success) {
+                return true;
+            }
+        }
     }
-    if (unit->GetPromotionClassHash() != static_cast<uint32_t>(m_UnitPromotionClassType)) {
-        return false;
-    }
-
-    const GameEffects::ModifierObjectReference modifierObject = GameEffects::MakeObject(object);
-    if (object == nullptr) {
-        return false;
-    }
-
-    const GameEffects::AttachModifierResult result =
-        m_pGameEffects->GetModifierSystem().AttachModifier(modifierObject, m_ModifierId, true);
-    return result.Code == GameEffects::AttachModifierResultCode::Success;
+    return false;
 }
 
 // Linux XP2 RVA 0x23d8e90
 bool AttachModifierIfPromotionClassMatches::Remove(GameEffects::UnitReference object) {
     const GameCore::Definition::Unit * unit =
         GameCore::Definitions::GetUnitDefinitions().Find(static_cast<uint32_t>(object->GetType()));
-    if (unit == nullptr || m_pGameEffects == nullptr) {
-        return false;
+    if (unit && m_pGameEffects &&
+        unit->GetPromotionClassHash() == static_cast<uint32_t>(m_UnitPromotionClassType)) {
+        auto modifierObject = GameEffects::MakeObject(object);
+        if (object) {
+            auto modifiers = m_pGameEffects->GetModifierSystem().GetModifiersOwnedBy(modifierObject);
+            auto it = std::find_if(modifiers.begin(), modifiers.end(),
+                // Linux XP2 RVA 0x2419c10
+                [this](const GameEffects::ModifierReference & candidate) {
+                    return candidate->GetDefinition()->GetId() == m_ModifierId;
+                });
+            if (it != modifiers.end()) {
+                m_pGameEffects->GetModifierSystem().ClearModifier(*it);
+                return true;
+            }
+        }
     }
-    if (unit->GetPromotionClassHash() != static_cast<uint32_t>(m_UnitPromotionClassType)) {
-        return false;
-    }
-
-    const GameEffects::ModifierObjectReference modifierObject = GameEffects::MakeObject(object);
-    if (object == nullptr) {
-        return false;
-    }
-
-    const GameEffects::ModifierReferenceList modifiers =
-        m_pGameEffects->GetModifierSystem().GetModifiersOwnedBy(modifierObject);
-    const auto modifier = std::find_if(modifiers.begin(), modifiers.end(),
-        // Linux XP2 RVA 0x2419c10
-        [this](const GameEffects::ModifierReference & candidate) {
-            return candidate->GetDefinition()->GetId() == m_ModifierId;
-        });
-    if (modifier == modifiers.end()) {
-        return false;
-    }
-
-    m_pGameEffects->GetModifierSystem().ClearModifier(*modifier);
-    return true;
+    return false;
 }
 
 } // namespace GameEffects::Effects
