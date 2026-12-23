@@ -31,9 +31,12 @@ Compare migrated functions against the pinned image as described below.
 ## Current goal
 
 Match the disassembly of every in-scope function in the native tree using
-Clang 6 at `-O1`. Use fresh agents with `fork_turns: "none"`, one per
-.cpp in a persistent worktree. Each agent iterates until its file matches or
-reports specific blockers by address.
+Clang 6 at `-O1`. Use fresh agents with `fork_turns: "none"` in
+persistent worktrees. Give each agent a group of related files, balancing
+groups by the sizes of the XP2 methods. Draft the missing bodies together,
+then repeat `--file path.cpp RVA ...` for each file in one matcher invocation.
+Iterate on the group until each method matches or has a specific blocker.
+Report results by address.
 
 1. Keep ten `gpt-6-luna` agents at xhigh effort on files with missing
    implementations. Finish the missing bodies in each file first. Check
