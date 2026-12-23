@@ -1,3 +1,4 @@
+#include "GameCore/Player/ComponentIDAccess.inl"
 #include "GameCore/Context/Instance.hpp"
 #include "Types/VectorCapacity.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
