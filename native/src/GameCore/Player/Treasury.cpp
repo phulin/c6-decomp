@@ -663,37 +663,41 @@ void Treasury::ChangeGoldDiplomaticDeal(uint dealId, uint dealItemId, bool addDe
 // Linux XP2 RVA 0x2b9b1f0
 bool Treasury::CanAffordUnit(uint uiCityID, GameCore::UnitTypes eUnit, GameCore::MilitaryFormationTypes eFormation) const {
     const auto* pkCity = GetPlayer().GetCities().Find(uiCityID);
-    if (!pkCity) return false;
-    const int iGoldCost = pkCity->GetGold().GetUnitPurchaseCost(YIELD_GOLD, eUnit, eFormation);
-    if (iGoldCost > GetGoldBalance().AsInt()) return false;
-    return true;
+    if (pkCity) {
+        const int iGoldCost = pkCity->GetGold().GetUnitPurchaseCost(YIELD_GOLD, eUnit, eFormation);
+        if (iGoldCost <= GetGoldBalance().AsInt()) return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2b9b270
 bool Treasury::CanAffordBuilding(uint uiCityID, GameCore::BuildingTypes eBuilding) const {
     const auto* pkCity = GetPlayer().GetCities().Find(uiCityID);
-    if (!pkCity) return false;
-    const int iGoldCost = pkCity->GetGold().GetBuildingPurchaseCost(YIELD_GOLD, eBuilding);
-    if (iGoldCost > GetGoldBalance().AsInt()) return false;
-    return true;
+    if (pkCity) {
+        const int iGoldCost = pkCity->GetGold().GetBuildingPurchaseCost(YIELD_GOLD, eBuilding);
+        if (iGoldCost <= GetGoldBalance().AsInt()) return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2b9b2f0
 bool Treasury::CanAffordPlot(uint uiCityID, GameCore::PlotCoord& location) const {
     const auto* pkCity = GetPlayer().GetCities().Find(uiCityID);
-    if (!pkCity) return false;
-    const int iGoldCost = pkCity->GetGold().GetPlotPurchaseCost(location, false);
-    if (iGoldCost > GetGoldBalance().AsInt()) return false;
-    return true;
+    if (pkCity) {
+        const int iGoldCost = pkCity->GetGold().GetPlotPurchaseCost(location, false);
+        if (iGoldCost <= GetGoldBalance().AsInt()) return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2b9b380
 bool Treasury::CanAffordDistrict(uint uiCityID, GameCore::DistrictTypes eDistrict) const {
     const auto* pkCity = GetPlayer().GetCities().Find(uiCityID);
-    if (!pkCity) return false;
-    const int iGoldCost = pkCity->GetGold().GetDistrictPurchaseCost(YIELD_GOLD, eDistrict);
-    if (iGoldCost > GetGoldBalance().AsInt()) return false;
-    return true;
+    if (pkCity) {
+        const int iGoldCost = pkCity->GetGold().GetDistrictPurchaseCost(YIELD_GOLD, eDistrict);
+        if (iGoldCost <= GetGoldBalance().AsInt()) return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2b99a40

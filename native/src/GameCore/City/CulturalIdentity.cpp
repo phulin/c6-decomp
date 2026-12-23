@@ -511,15 +511,19 @@ bool CulturalIdentity::IsAlwaysFullyLoyal() const {
 // Linux XP2 RVA 0x2876e40
 bool CulturalIdentity::IsAlwaysFullyLoyalAtLocation(GameCore::PlayerTypes eCityPlayer,
     GameCore::PlotCoord kCityLocation, GameCore::PlayerTypes eCityOriginalOwner) {
-    if (eCityPlayer == PlayerTypes::NO_PLAYER || eCityPlayer != eCityOriginalOwner) return false;
-    const GameCore::Player::Instance& kCityPlayer = Context::Globals::GetPlayer(eCityPlayer);
-    if (!kCityPlayer.GetCulturalIdentity().IsAlwaysLoyalCoastalHomeContinent()) return false;
-    const GameCore::Map::IInstance* pkMap = Context::Globals::GetMap();
-    if (!pkMap) return false;
-    const GameCore::Map::Plot::Instance*const pkCityPlot = pkMap->GetPlot(kCityLocation);
-    if (!pkCityPlot || !pkCityPlot->IsCoastalLand(-1)) return false;
-    const GameCore::ContinentTypes eCityContinent = pkCityPlot->GetContinentType();
-    return eCityContinent == kCityPlayer.GetCities().GetHomeContinent();
+    if (eCityPlayer != PlayerTypes::NO_PLAYER && eCityPlayer == eCityOriginalOwner) {
+        const GameCore::Player::Instance& kCityPlayer = Context::Globals::GetPlayer(eCityPlayer);
+        if (kCityPlayer.GetCulturalIdentity().IsAlwaysLoyalCoastalHomeContinent()) {
+            const GameCore::Map::IInstance* pkMap = Context::Globals::GetMap();
+            if (!pkMap) return false;
+            const GameCore::Map::Plot::Instance* const pkCityPlot = pkMap->GetPlot(kCityLocation);
+            if (pkCityPlot && pkCityPlot->IsCoastalLand(-1)) {
+                const GameCore::ContinentTypes eCityContinent = pkCityPlot->GetContinentType();
+                if (eCityContinent == kCityPlayer.GetCities().GetHomeContinent()) return true;
+            }
+        }
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x28771b0

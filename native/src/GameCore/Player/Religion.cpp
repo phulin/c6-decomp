@@ -190,31 +190,31 @@ bool Religion::HasReligiousFoundingUnit() const {
 bool Religion::CanAffordUnit(uint uiCityID, GameCore::UnitTypes eUnit,
                              GameCore::MilitaryFormationTypes eFormation) const {
     const GameCore::City::Instance* pkCity = GetPlayer().GetCities().Find(uiCityID);
-    if (!pkCity) return false;
-    const int iFaithCost = pkCity->GetGold().GetUnitPurchaseCost(GameCore::YIELD_FAITH, eUnit, eFormation);
-    bool bCanAfford = true;
-    if (iFaithCost > GetFaithBalance().AsInt()) bCanAfford = false;
-    return bCanAfford;
+    if (pkCity) {
+        const int iFaithCost = pkCity->GetGold().GetUnitPurchaseCost(GameCore::YIELD_FAITH, eUnit, eFormation);
+        if (iFaithCost <= GetFaithBalance().AsInt()) return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2b60eb0
 bool Religion::CanAffordBuilding(uint uiCityID, GameCore::BuildingTypes eBuilding) const {
     const GameCore::City::Instance* pkCity = GetPlayer().GetCities().Find(uiCityID);
-    if (!pkCity) return false;
-    const int iFaithCost = pkCity->GetGold().GetBuildingPurchaseCost(GameCore::YIELD_FAITH, eBuilding);
-    bool bCanAfford = true;
-    if (iFaithCost > GetFaithBalance().AsInt()) bCanAfford = false;
-    return bCanAfford;
+    if (pkCity) {
+        const int iFaithCost = pkCity->GetGold().GetBuildingPurchaseCost(GameCore::YIELD_FAITH, eBuilding);
+        if (iFaithCost <= GetFaithBalance().AsInt()) return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2b60f30
 bool Religion::CanAffordDistrict(uint uiCityID, GameCore::DistrictTypes eDistrict) const {
     const GameCore::City::Instance* pkCity = GetPlayer().GetCities().Find(uiCityID);
-    if (!pkCity) return false;
-    const int iFaithCost = pkCity->GetGold().GetDistrictPurchaseCost(GameCore::YIELD_FAITH, eDistrict);
-    bool bCanAfford = true;
-    if (iFaithCost > GetFaithBalance().AsInt()) bCanAfford = false;
-    return bCanAfford;
+    if (pkCity) {
+        const int iFaithCost = pkCity->GetGold().GetDistrictPurchaseCost(GameCore::YIELD_FAITH, eDistrict);
+        if (iFaithCost <= GetFaithBalance().AsInt()) return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2b5fdb0
