@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustBlockUnitEntryEffect.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
@@ -10,6 +11,16 @@
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
+#include "GameCore/FixedPoint.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/List.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Utilities/Functions.hpp"
+#include <algorithm>
+
+namespace GameCore {
+extern PseudoYieldTypes PSEUDOYIELD_TOURISM;
+}
 
 namespace GameCore::AI {
 
@@ -24,6 +35,68 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustBlockUnitEntryEffect::Ini
         2251, 0x33, 0) BlockUnitEntryData;
     data->m_unit = UnitTypes(type);
     return data;
+}
+
+// Linux XP2 RVA 0x20c3e50
+bool AdjustBlockUnitEntryEffect::Analyze(
+    GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
+    const auto* data = static_cast<const BlockUnitEntryData*>(baseData);
+    if (!data) return false;
+    if (!analysis.Player) return true;
+    if (data->m_unit == static_cast<UnitTypes>(-1)) return true;
+
+    uint unitHash = Utilities::MakeHash("UNIT_ROCK_BAND");
+    const auto* const pUnitInfo = Definitions::GetUnitDefinitions().Find(unitHash);
+    if (!pUnitInfo) return true;
+    if (pUnitInfo->GetCollectionIndex() != static_cast<uint>(data->m_unit)) return true;
+
+    if (!analysis.Player->IsMajor()) return true;
+
+    const int iStaycationers = analysis.Player->GetCulture().GetStaycationers();
+    const PlayerTypes ePlayerId = analysis.Player->GetID();
+    const TeamTypes ePlayerTeam = analysis.Player->GetTeam();
+    int iScore = 0;
+    int iDominant = 0;
+    for (const auto& majorCiv : Player::Manager::GetInstance().GetAliveMajors()) {
+        const PlayerTypes eLoopPlayerId = majorCiv->GetID();
+        const TeamTypes eLoopPlayerTeam = majorCiv->GetTeam();
+        int iDominantLoop = 0;
+        if (ePlayerTeam != eLoopPlayerTeam && analysis.Player->GetDiplomacy().HasMet(eLoopPlayerId)) {
+            int iTourists = majorCiv->GetCulture().GetTouristsTo();
+            int iRockBands = majorCiv->GetStats().GetNumUnitsOfType(
+                data->m_unit, MilitaryFormationTypes(0), false, false);
+            if (iTourists + 1000 > iStaycationers && iTourists <= iStaycationers && iRockBands > 0) {
+                FixedPoint xRatio =
+                    (FixedPoint{1000} + FixedPoint{iTourists} - FixedPoint{iStaycationers}) /
+                    FixedPoint{100};
+                iScore += xRatio.Ceil() * iRockBands;
+                for (const auto& majorCiv2 : Player::Manager::GetInstance().GetAliveMajors()) {
+                    const PlayerTypes eLoopPlayerId2 = majorCiv2->GetID();
+                    const TeamTypes eLoopPlayerTeam2 = majorCiv2->GetTeam();
+                    if (eLoopPlayerTeam2 != eLoopPlayerTeam &&
+                        majorCiv->GetDiplomacy().HasMet(eLoopPlayerId2)) {
+                        iDominantLoop += majorCiv->GetCulture().IsDominantOver(eLoopPlayerId2);
+                    }
+                }
+            }
+        }
+        iDominant = std::max(iDominant, iDominantLoop);
+    }
+
+    if (iScore > 0) {
+        FixedPoint xAliveMajors{Player::Manager::GetInstance().GetAliveMajorsCount()};
+        FixedPoint baseValue = xAliveMajors - FixedPoint{1};
+        if (baseValue > FixedPoint{0}) {
+            const int percent =
+                (FixedPoint{iDominant} * FixedPoint{100} / baseValue).Floor();
+            const FixedPoint weight = ValueManager::NormalizePseudoYields(
+                FixedPoint{1}, GameCore::PSEUDOYIELD_TOURISM, analysis.Player,
+                static_cast<PlayerTypes>(-1));
+            analysis.ExpectedBonusValue +=
+                (weight * FixedPoint{iScore * percent}).AsInt();
+        }
+    }
+    return true;
 }
 
 } // namespace GameCore::AI
