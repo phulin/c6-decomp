@@ -73,10 +73,9 @@ GameEffects::RequirementState PlotResourceClassTypeMatches::TestPlot(
     const GameCore::Map::Plot::Instance * plot) {
     auto resource = GameCore::Definitions::GetResourceDefinitions().At(
         static_cast<unsigned int>(plot->GetResourceType()));
-    if (!resource) return GameEffects::RequirementState::NotMet;
-    auto state = GameEffects::RequirementState::Met;
-    if (std::strcmp(resource->GetResourceClassType(), m_ResourceClassType.c_str()))
-        state = GameEffects::RequirementState::NotMet;
+    auto state = GameEffects::RequirementState::NotMet;
+    if (resource && !std::strcmp(resource->GetResourceClassType(), m_ResourceClassType.c_str()))
+        state = GameEffects::RequirementState::Met;
     return state;
 }
 
