@@ -1,6 +1,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Types/Functions.hpp"
 #include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Player/ComponentID.inl"
 #include "FixedPointT.inl"
 #include "Types/Vector.inl"
 #include "GameCore/AI/AiMapChange.hpp"
