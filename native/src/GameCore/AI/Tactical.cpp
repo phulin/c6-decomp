@@ -69,6 +69,7 @@
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/Plot/CityAttributes.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/Signals.hpp"
 #include "GameCore/Message/Functions.inl"
@@ -2462,8 +2463,13 @@ void Tactical::PlotAttackUnitMoves(AiTargetType targetType, bool allowPoorOdds) 
     Interfaces::ILogFile1* log = Context::Globals::GetLogging()->GetLogFile(AI_TACTICAL_LOGGING);
     auto it = m_pPlayer->GetTargets().begin();
     for (; it != m_pPlayer->GetTargets().end(); ++it) {
-        if (it->TargetType != targetType) continue;
-        Unit::Instance* enemy = Unit::CManager::EditUnit(it->TargetId);
+        if (it->TargetType != targetType &&
+            (targetType != TARGET_LOW_PRIORITY_UNIT || it->TargetType != TARGET_RELIGIOUS_UNIT))
+            continue;
+        if (it->TargetType == TARGET_RELIGIOUS_UNIT &&
+            !m_pPlayer->GetDiplomacy().IsAtWarWith(it->TargetId.GetOwner()))
+            continue;
+        const Unit::Instance* enemy = Unit::CManager::GetUnit(it->TargetId);
         if (!enemy || enemy->IsDelayedDeath()) continue;
         const int enemyHP = enemy->GetMaxDamage() - enemy->GetDamage();
         (void)enemyHP;
@@ -2472,27 +2478,38 @@ void Tactical::PlotAttackUnitMoves(AiTargetType targetType, bool allowPoorOdds) 
                                          targetType != TARGET_HIGH_PRIORITY_UNIT,
                                          UnitAITypes{-1})) continue;
 
-        if (log && log->IsEnabled()) {
-            log->Message("%d, %d, %s, %s, %s (%d), Available Units: %d",
-                         Context::Globals::GetGame()->GetCurrentGameTurn(), m_pPlayer->GetID(),
-                         "Attack Unit", Targets::TargetName(targetType),
-                         Definitions::GetUnitDefinitions().At(uint(enemy->GetType()))->GetUnitType(),
-                         enemy->GetID(), m_UnitsForMove.size());
-        }
         UnitList units;
         units.reserve(m_UnitsForMove.size());
         for (const TacticalUnit& tacticalUnit : m_UnitsForMove)
             units.push_back(m_pPlayer->GetUnits().Find(tacticalUnit.GetID()));
 
         const Map::Instance* map = Context::Globals::GetMap();
-        const PlotCoord center = enemy->GetLocation();
-        const AiTargetType anchorType = it->TargetType;
-        const TargetList nearby = m_pPlayer->GetTargets().GetTargetList().Filter(
-            [anchorType, map, center](const AiTarget& candidate) {
-                return candidate.TargetType == anchorType && map->GetPlotDistance(center, candidate.Location) < 6;
-            });
+        const PlotCoord & enemyLocation = enemy->GetLocation();
+        const AiTargetType curTargetType = it->TargetType;
         CombatOrderVector orders;
-        PlanCombatMoves(units, nearby, orders, !allowPoorOdds, !allowPoorOdds);
+        PlanCombatMoves(
+            units,
+            m_pPlayer->GetTargets().GetTargetList().Filter(
+                [curTargetType, map, enemyLocation](const AiTarget& candidate) {
+                    return candidate.TargetType == curTargetType &&
+                           map->GetPlotDistance(enemyLocation, candidate.Location) < 6;
+                }),
+            orders, !allowPoorOdds, !allowPoorOdds);
+        if (log && log->IsEnabled()) {
+            for (CombatOrders & order : orders) {
+                if (order.MoveIndex < 0) continue;
+                const Player::Units & unitList = m_pPlayer->GetUnits();
+                const Unit::Instance * attacker = unitList.Find(order.SourceUnit.GetID());
+                log->Message(
+                    "%d, %d, %s, %s, %s (%d), %s (%d), Expected Damage: %d, Move %d %d Attack %d %d",
+                    Context::Globals::GetGame()->GetCurrentGameTurn(), m_pPlayer->GetID(), "Attack Units",
+                    Targets::TargetName(targetType),
+                    Definitions::GetUnitDefinitions().At(uint(enemy->GetType()))->GetUnitType(), enemy->GetID(),
+                    Definitions::GetUnitDefinitions().At(uint(attacker->GetType()))->GetUnitType(), attacker->GetID(),
+                    order.ExpectedDamage, order.MovePosition.x, order.MovePosition.y,
+                    order.AttackPosition.x, order.AttackPosition.y);
+            }
+        }
         ExecuteAttack(orders);
     }
 }
