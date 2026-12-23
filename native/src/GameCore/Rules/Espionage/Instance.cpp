@@ -468,7 +468,7 @@ void Instance::KillSpy(UnitOperationTypes operation, Unit::Instance* spy, Unit::
     const auto& operationDefinitions = Definitions::GetUnitOperationDefinitions();
     if (!spy->GetPlot()) return;
     City::Instance* city = City::CManager::EditCity(spy->GetPlot()->GetCityAttributes().GetOwningCity());
-    const PlayerTypes cityOwner = city ? city->GetOwner() : spy->GetOwner();
+    PlayerTypes cityOwner = city ? city->GetOwner() : spy->GetOwner();
 
     Reporting::Event::Type killEvent(0xc1300ee7u);
     Reporting::Event::Send(killEvent, spy->GetComponentID(), 0);
@@ -742,7 +742,8 @@ bool Instance::ArePoliceInPosition(Unit::Instance* spy) {
     }
     Random::RandomNumberDelegate rndFcn = fastdelegate::MakeDelegate(
         Context::Globals::GetGame(), &Game::Instance::GetRandNum);
-    return spyChoice == escapeRouteCovered.ChooseByWeight(&rndFcn, "Police Exit Covered");
+    DistrictTypes ePoliceChoice = escapeRouteCovered.ChooseByWeight(&rndFcn, "Police Exit Covered");
+    return spyChoice == ePoliceChoice;
 }
 
 // Linux XP2 RVA 0x2be8ba0
@@ -775,9 +776,8 @@ void Instance::ResolveEscape(Unit::Instance* spy) {
         Reporting::Notification::Send(city->GetOwner(), Reporting::Notification::Type(0x18051474u),
                                       city->GetLocation(), message, summary);
         const int returnTurn = Context::Globals::GetGame()->GetCurrentGameTurn() + travelTime;
-        if (City::Instance* capitalCity = spyPlayer.GetCities().GetCapitalCity()) {
-            const PlotCoord returnLocation = capitalCity->GetLocation();
-            spyPlayer.EditEspionage().MoveSpyOffMap(spy, returnTurn, returnLocation);
+        if (City::Instance * const capitalCity = spyPlayer.GetCities().GetCapitalCity()) {
+            spyPlayer.EditEspionage().MoveSpyOffMap(spy, returnTurn, capitalCity->GetLocation());
         } else {
             Unit::Manager::Edit().Kill(spy, true, PlayerTypes::NO_PLAYER);
         }
@@ -792,7 +792,7 @@ void Instance::ResolveEscape(Unit::Instance* spy) {
     }
     Unit::Operations::Manager::Edit().SetActivityType(spy, UnitActivityTypes::ACTIVITY_AWAKE);
     if (city) {
-        const int nameIndex = spyPlayer.GetNameManager().GetIndexFromCitizenName(spy->GetName());
+        const int nameIndex = Context::Globals::GetPlayer(spy->GetOwner()).GetNameManager().GetIndexFromCitizenName(spy->GetName());
         const int newLevel = spy->GetExperience().GetLevel() + spy->GetExperience().CanPromote();
         Context::Globals::EditPlayer(spy->GetOwner()).EditEspionage().UpdateWithEscapeResult(
             nameIndex, spy->GetEspionage().GetOperation(), city->GetOwner(), city->GetID(), result, newLevel);
