@@ -24,7 +24,7 @@
 #include "GameCore/Messages/DiplomacyDeal.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/EventManager.hpp"
-#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Resources.hpp"
 #include "GameCore/Player/Stats.hpp"
@@ -58,34 +58,35 @@ GameCore::FixedPoint ProposeDealEvaluator::Desirability(
     FixedPoint bestValue(0);
     for (const auto & item : items) {
         FixedPoint itemValue(0);
-        if (item) {
-            const uint type = item->GetType();
-            if (type != static_cast<uint>(Item::Types::GOLD) &&
-                type != static_cast<uint>(Item::Types::CITIES)) {
-                if (type == static_cast<uint>(Item::Types::RESOURCES)) {
-                    const auto & player = GameCore::Player::Manager::GetInstance().GetPlayer(other.GetID());
-                    const int MAX_RESOURCE_PURCHASE_VALUE = 2;
-                    if (player.GetResources().GetResourceAmount(
-                            static_cast<GameCore::ResourceTypes>(static_cast<uint>(item->GetValueType())),
-                            GameCore::ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true) >=
-                        MAX_RESOURCE_PURCHASE_VALUE) {
-                        item->SetAmount(1);
-                        itemValue = diplo->EvaluateDealItem(*item, false);
-                    }
-                } else {
-                    itemValue = diplo->EvaluateDealItem(*item, false);
-                }
+        if (!item)
+            continue;
+
+        switch (static_cast<Item::Types>(item->GetType())) {
+        case Item::Types::GOLD:
+        case Item::Types::CITIES:
+            break;
+        case Item::Types::RESOURCES:
+            if (GameCore::Player::Manager::GetInstance().GetPlayer(other.GetID())
+                    .GetResources().GetResourceAmount(
+                        static_cast<GameCore::ResourceTypes>(static_cast<uint>(item->GetValueType())),
+                        GameCore::ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true) >= 2) {
+                const int MAX_RESOURCE_PURCHASE_VALUE = 1;
+                item->SetAmount(MAX_RESOURCE_PURCHASE_VALUE);
+                itemValue = diplo->EvaluateDealItem(*item, false);
             }
+            break;
+        default:
+            itemValue = diplo->EvaluateDealItem(*item, false);
+            break;
         }
         bestValue = std::max(bestValue, itemValue);
     }
 
-    const auto & action = INDEX_DIPLOACTION_PROPOSE_TRADE;
     bestValue -= DiploActions::GetThreatValue(
-        owner, other, diplo, action,
+        owner, other, diplo, INDEX_DIPLOACTION_PROPOSE_TRADE,
         DiploActions::ActionScaling::MODERATE, true);
     return bestValue + DiploActions::GetActionWorth(
-        owner, other, &owner.GetDiplomaticAI(), action);
+        owner, other, &owner.GetDiplomaticAI(), INDEX_DIPLOACTION_PROPOSE_TRADE);
 }
 
 // Linux XP2 RVA 0x208ab70
