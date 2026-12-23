@@ -67,12 +67,12 @@ void NearestCityJob::Execute(const uint32) {
     bool isGreatPerson;
     ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0> > possiblePlots;
     if (unit->GetGreatPerson().GetClass() != GameCore::GreatPersonClassTypes(-1)) {
+        isGreatPerson = true;
         const GameCore::Definition::GreatPersonIndividual * const & gpIndividual =
             unit->GetGreatPerson().GetIndividualDefinition();
         GameCore::Unit::GreatPerson::GetActivationPlots(
             GameCore::GreatPersonIndividualTypes(gpIndividual->GetCollectionIndex()),
             m_ownerId, possiblePlots);
-        isGreatPerson = true;
     } else {
         isGreatPerson = false;
     }

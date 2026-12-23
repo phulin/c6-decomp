@@ -103,8 +103,8 @@ void ReBase::Start(GameCore::Unit::Instance * pkUnit, const Node & kNode,
 bool ReBase::CanStart(const GameCore::Unit::Instance * pkUnit, const Operation & kRequest,
                       const GameCore::Map::Plot::Instance *, bool bIsExclusionTest,
                       ResultsType * pkResults) const {
-    if (pkUnit->GetDomain() != GameCore::DomainTypes::DOMAIN_AIR ||
-        pkUnit->GetMovesRemaining() <= 0) return false;
+    if (pkUnit->GetDomain() != GameCore::DomainTypes::DOMAIN_AIR) return false;
+    if (pkUnit->GetMovesRemaining() <= 0) return false;
     if (bIsExclusionTest) return true;
 
     const auto * pkMap = GameCore::Context::Globals::GetMap();
