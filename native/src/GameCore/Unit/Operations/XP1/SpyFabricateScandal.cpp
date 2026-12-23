@@ -162,17 +162,16 @@ SpyFabricateScandal::AffectedPlayerList SpyFabricateScandal::RemoveEnvoys(Unit::
     Player::Instance &kCSPlayer = Context::Globals::EditPlayer(pkCity->GetOwner());
     int iTotal = kCSPlayer.GetInfluence().GetTotalTokensReceived();
     int iTotalAvailableForRemoval = iTotal - kCSPlayer.GetInfluence().GetTokensReceived(pkUnit->GetOwner());
-    if (iTotalAvailableForRemoval > iNumToRemove) {
+    if (iTotalAvailableForRemoval <= iNumToRemove) {
+        for (const auto playerID : Context::Globals::GetPlayerManager().GetAliveMajorIDs()) {
+            if (playerID == pkUnit->GetOwner()) continue;
+            int iTokensPresent = kCSPlayer.GetInfluence().GetTokensReceived(playerID);
+            if (iTokensPresent <= 0) continue;
+            kCSPlayer.EditInfluence().ChangeTokensReceived(playerID, -iTokensPresent);
+            aList.push_back(playerID);
+        }
+    } else {
         aList = DistributeEnvoyRemoval(pkCity->GetOwner(), pkUnit->GetOwner(), iNumToRemove);
-        return aList;
-    }
-
-    for (const auto playerID : Context::Globals::GetPlayerManager().GetAliveMajorIDs()) {
-        if (playerID == pkUnit->GetOwner()) continue;
-        int iTokensPresent = kCSPlayer.GetInfluence().GetTokensReceived(playerID);
-        if (iTokensPresent <= 0) continue;
-        kCSPlayer.EditInfluence().ChangeTokensReceived(playerID, -iTokensPresent);
-        aList.push_back(playerID);
     }
     return aList;
 }
@@ -221,7 +220,19 @@ SpyFabricateScandal::AffectedPlayerList SpyFabricateScandal::DistributeEnvoyRemo
         if (aTiedPlayers.size() > 0) {
             aTiedPlayers.push_back(eMostEnvoyPlayer);
             const int iRemaining = iNumToRemove - iNumRemoved;
-            if (iRemaining < static_cast<int>(aTiedPlayers.size())) {
+            if (iRemaining >= static_cast<int>(aTiedPlayers.size())) {
+                for (auto eTiedPlayer : aTiedPlayers) {
+                    auto it = eastl::find_if(aEnvoyInfo.begin(), aEnvoyInfo.end(),
+                        // Linux XP2 RVA 0x2dbcc40
+                        [&eTiedPlayer](const PlayerEnvoyRecord &kRecord) {
+                            return kRecord.ePlayer == eTiedPlayer;
+                        });
+                    if (it != aEnvoyInfo.end()) {
+                        ++it->iRemoved;
+                        ++iNumRemoved;
+                    }
+                }
+            } else {
                 AffectedPlayerList aPlayersLosingOne;
                 GameCore::Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
                     Context::Globals::GetGame(), &GameCore::Game::Instance::GetRandNum);
@@ -230,20 +241,12 @@ SpyFabricateScandal::AffectedPlayerList SpyFabricateScandal::DistributeEnvoyRemo
                     aPlayersLosingOne.push_back(aTiedPlayers[iChoice]);
                     aTiedPlayers.erase(&aTiedPlayers[iChoice]);
                 }
-                for (const auto eLosingPlayer : aPlayersLosingOne) {
-                    auto it = eastl::find_if(aEnvoyInfo.begin(), aEnvoyInfo.end(), [&eLosingPlayer](PlayerEnvoyRecord &kRecord) {
-                        return kRecord.ePlayer == eLosingPlayer;
-                    });
-                    if (it != aEnvoyInfo.end()) {
-                        ++it->iRemoved;
-                        ++iNumRemoved;
-                    }
-                }
-            } else {
-                for (const auto eLosingPlayer : aTiedPlayers) {
-                    auto it = eastl::find_if(aEnvoyInfo.begin(), aEnvoyInfo.end(), [&eLosingPlayer](PlayerEnvoyRecord &kRecord) {
-                        return kRecord.ePlayer == eLosingPlayer;
-                    });
+                for (auto eLosingPlayer : aPlayersLosingOne) {
+                    auto it = eastl::find_if(aEnvoyInfo.begin(), aEnvoyInfo.end(),
+                        // Linux XP2 RVA 0x2dbcc50
+                        [&eLosingPlayer](const PlayerEnvoyRecord &kRecord) {
+                            return kRecord.ePlayer == eLosingPlayer;
+                        });
                     if (it != aEnvoyInfo.end()) {
                         ++it->iRemoved;
                         ++iNumRemoved;
@@ -260,9 +263,11 @@ SpyFabricateScandal::AffectedPlayerList SpyFabricateScandal::DistributeEnvoyRemo
             }
             int iNumToRemoveFromMost = iMostEnvoysSeen - iSecondMost;
             if (iNumToRemoveFromMost > iNumToRemove) iNumToRemoveFromMost = iNumToRemove;
-            auto it = eastl::find_if(aEnvoyInfo.begin(), aEnvoyInfo.end(), [&eMostEnvoyPlayer](PlayerEnvoyRecord &kRecord) {
-                return kRecord.ePlayer == eMostEnvoyPlayer;
-            });
+            auto it = eastl::find_if(aEnvoyInfo.begin(), aEnvoyInfo.end(),
+                // Linux XP2 RVA 0x2dbcc60
+                [&eMostEnvoyPlayer](const PlayerEnvoyRecord &kRecord) {
+                    return kRecord.ePlayer == eMostEnvoyPlayer;
+                });
             if (it != aEnvoyInfo.end() && iNumToRemoveFromMost > 0) {
                 it->iRemoved += iNumToRemoveFromMost;
                 iNumRemoved += iNumToRemoveFromMost;
