@@ -153,15 +153,15 @@ void PlayerHasGoldenHordeVictory::AwardPoints(PlayerScoreVec& points,
 
 // Linux XP2 RVA 0x2382700
 GameEffects::RequirementState PlayerHasGoldenHordeVictory::Test() {
-    const auto* context = GetContext()->QueryInterface<GameEffects::IGameInterface>();
+    GameEffects::IGameInterface* gameInterface = GetContext()->QueryInterface<GameEffects::IGameInterface>();
     GameEffects::RequirementState state = GameEffects::RequirementState::NotMet;
-    if (context) {
+    if (gameInterface) {
         const auto& subjectObject = GetSubject();
-        auto* subject = subjectObject->QueryInterface<GameEffects::IPlayerInterface>();
-        if (!subject) subject = subjectObject->QueryInterface<GameEffects::IPlayerInterface>();
-        if (subject) {
-            const GameCore::PlayerTypes playerID = subject->GetPlayerId();
-            const auto* game = context->GetGame();
+        GameEffects::IPlayerInterface* playerInterface = subjectObject->QueryInterface<GameEffects::IPlayerInterface>();
+        if (!playerInterface) playerInterface = subjectObject->QueryInterface<GameEffects::IPlayerInterface>();
+        if (playerInterface) {
+            const GameCore::PlayerTypes playerID = playerInterface->GetPlayerId();
+            const GameCore::Game::Instance* game = gameInterface->GetGame();
             if (game) {
                 const auto& players = game->GetPlayerManager().GetAliveMajors();
                 if (std::any_of(players.begin(), players.end(),
