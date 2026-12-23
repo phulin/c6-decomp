@@ -1,6 +1,7 @@
 #include "GameEffects/Requirements/UnitDomainMatches.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Congress/Manager.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
@@ -33,17 +34,24 @@ void UnitDomainMatches::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x23968e0
 bool UnitDomainMatches::OnInitialize(const GameEffects::RequirementParameters & parameters) {
     const GameEffects::ArgumentProcessor arguments(parameters);
-    const auto domain = arguments.GetStringValue("UnitDomain", "");
-    const auto * view = GetSubject()->QueryInterface<GameEffects::IUnitInterface>();
-    const auto * unit = view ? view->GetUnit() : nullptr;
-    const auto * definition = unit
-        ? GameCore::Definitions::GetUnitDefinitions().At(
-              static_cast<uint32_t>(unit->GetType()))
-        : nullptr;
-    const auto * actualDomain = definition ? definition->GetDomain() : nullptr;
-    SetState(actualDomain && domain == actualDomain
-        ? GameEffects::RequirementState::AlwaysMet
-        : GameEffects::RequirementState::NeverMet);
+    auto strUnitDomain = arguments.GetStringValue("UnitDomain", "");
+    auto state = GameEffects::RequirementState::NeverMet;
+    const auto * unitInterface =
+        GetSubject()->QueryInterface<GameEffects::IUnitInterface>();
+    if (unitInterface) {
+        const auto * unit = unitInterface->GetUnit();
+        if (unit) {
+            const auto & unitDefinitions = GameCore::Definitions::GetUnitDefinitions();
+            const auto * definition = unitDefinitions.At(static_cast<uint32_t>(unit->GetType()));
+            if (definition) {
+                const auto * actualDomain = definition->GetDomain();
+                if (actualDomain && strUnitDomain == actualDomain) {
+                    state = GameEffects::RequirementState::AlwaysMet;
+                }
+            }
+        }
+    }
+    SetState(state);
     return true;
 }
 

@@ -2,6 +2,7 @@
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definitions/GetUnitDefinitions.hpp"
@@ -39,8 +40,9 @@ bool UnitTypeMatches::OnInitialize(const GameEffects::RequirementParameters & pa
     ArgumentProcessor arguments(parameters);
     const auto unitType = arguments.GetDefinitionIndex(
         "UnitType", GameCore::Definitions::GetUnitDefinitions(), UINT32_MAX);
-    const auto definitionType = static_cast<GameCore::UnitTypes>(unitType);
-    const bool invert = arguments.GetBooleanValue("Invert", false);
+    auto eUnitType = static_cast<GameCore::UnitTypes>(unitType);
+    bool bInvert = arguments.GetBooleanValue("Invert", false);
+    auto state = RequirementState::NeverMet;
 
     const auto * unitInterface = GetSubject()->TryQueryInterface<IUnitInterface>();
     const GameCore::Unit::Instance * unit = nullptr;
@@ -59,11 +61,10 @@ bool UnitTypeMatches::OnInitialize(const GameEffects::RequirementParameters & pa
     }
     if (!unit) return false;
 
-    const auto & owner = GameCore::Context::Globals::GetPlayer(unit->GetOwner());
-    auto state = RequirementState::NeverMet;
-    if (unit->GetType() == definitionType ||
-        unit->GetType() == owner.GetUnits().GetBuildUnit(definitionType)) {
-        state = invert ? RequirementState::NeverMet : RequirementState::AlwaysMet;
+    auto & kOwner = GameCore::Context::Globals::GetPlayer(unit->GetOwner());
+    if (unit->GetType() == eUnitType ||
+        unit->GetType() == kOwner.GetUnits().GetBuildUnit(eUnitType)) {
+        state = bInvert ? RequirementState::NeverMet : RequirementState::AlwaysMet;
     }
     SetState(state);
     return true;
