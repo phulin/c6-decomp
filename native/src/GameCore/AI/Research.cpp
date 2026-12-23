@@ -5,6 +5,7 @@
 #include "FixedPointT.inl"
 #include "GameCore/IndexList.inl"
 #include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Utilities/WeightedVector.inl"
 #include "GameCore/AI/Control/Contract.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
@@ -40,6 +41,8 @@
 #include "GameEffects/Instance.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+
+#include "fastdelegate/MakeDelegate.inl"
 
 // Linux XP2 RVA 0x2185920
 bool GameCore::AI::Research::IsInitialized() const {
@@ -113,6 +116,77 @@ void Research::OnResearchCompleted(GameCore::TechTypes completedTech) {
         }
     }
     QueueNextTech(completedTech);
+}
+
+// Linux XP2 RVA 0x2186110
+void Research::QueueNextTech(GameCore::TechTypes completedTech) {
+    if (m_pPlayer->IsHuman()) return;
+
+    GameCore::Player::Techs& tech = m_pPlayer->EditTechs();
+    auto bestTech = std::max_element(
+        m_treeAnalysis.get().begin(), m_treeAnalysis.get().end(),
+        // Linux XP2 RVA 0x21872e0
+        [completedTech](const TechTreeAnalysis& first, const TechTreeAnalysis& second) {
+            if (first.NextTech() == second.NextTech()) {
+                if (first.GetNumTurns() * second.GetNumTurns() > 0) {
+                    // Compare the remaining criteria below.
+                } else {
+                    return first.GetNumTurns() < second.GetNumTurns();
+                }
+            } else {
+                if (first.NextTech() == completedTech) return true;
+                if (second.NextTech() == completedTech) return false;
+            }
+
+            if (first.HasTech() != second.HasTech()) return first.HasTech();
+            if (first.IsLeaf()) {
+                if (!second.IsLeaf() && first.NextTech() == first.GoalTech()) {
+                    if (second.NextTech() != second.GoalTech()) return false;
+                    goto compare_values;
+                }
+            }
+            if (second.IsLeaf()) {
+                if (!first.IsLeaf()) {
+                    if (second.NextTech() == second.GoalTech()) {
+                        if (first.NextTech() != first.GoalTech()) return true;
+                    } else {
+                        goto compare_values;
+                    }
+                }
+            }
+        compare_values:
+            return first.Value() < second.Value();
+        });
+
+    if (bestTech != m_treeAnalysis.get().end() && bestTech->GetNumTurns() > 0 &&
+        tech.CanResearch(bestTech->NextTech())) {
+        m_researchTarget = bestTech->GoalTech();
+        tech.SetResearchingTech(bestTech->NextTech(), GameCore::Player::Techs::EXCLUSIVE);
+        m_turnsRemainingOnCurrentResearch = tech.GetTurnsLeft();
+        return;
+    }
+
+    size_t iTechCount = Definitions::GetTechnologyDefinitions().GetCount();
+    GameCore::Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
+        Context::Globals::GetGame(), &GameCore::Game::Instance::GetRandNum);
+    if (m_researchTarget == GameCore::TechTypes{-1} ||
+        m_pPlayer->GetTechs().HasTech(m_researchTarget.get())) {
+        GameCore::Utilities::WeightedVector<GameCore::TechTypes, 10> possibleTechs;
+        possibleTechs.clear();
+        for (unsigned int iI = 0; iI < iTechCount; ++iI) {
+            GameCore::TechTypes eTech = static_cast<GameCore::TechTypes>(iI);
+            if (!m_pPlayer->GetTechs().HasTech(eTech) && tech.CanResearch(eTech)) {
+                possibleTechs.push_back(eTech, 1);
+            }
+        }
+        if (possibleTechs.size() > 0) {
+            m_researchTarget = possibleTechs.ChooseAtRandom(&fcn, "BT Research Choice");
+            m_pPlayer->EditTechs().SetResearchingTech(
+                m_researchTarget.get(), GameCore::Player::Techs::EXCLUSIVE);
+            m_turnsRemainingOnCurrentResearch = m_pPlayer->GetTechs().GetTurnsLeft();
+            m_researchTarget = GameCore::TechTypes{-1};
+        }
+    }
 }
 
 // Linux XP2 RVA 0x2185090
