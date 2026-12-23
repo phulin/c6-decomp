@@ -8,16 +8,23 @@
 #include "GameCore/Definition/TargetType.hpp"
 #include "GameCore/Formation/Movement.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
+#include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Map/Route/Manager.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
+#include "GameCore/Map/UnitContainer.hpp"
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Player/Processor.hpp"
 #include "GameCore/Rules/Movement/Instance.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Operations/Fortify.hpp"
+#include "GameCore/Unit/Placement.hpp"
+#include "FixedPointT.inl"
 #include "RecycledIDContainer.hpp"
+#include "Types/Vector.inl"
+
+#include <algorithm>
 
 // Linux XP2 RVA 0x21a36f0
 bool GameCore::AI::Planning::Instance::HasPotentialKill() const {
@@ -43,22 +50,73 @@ void Instance::Reinitialize(const GameCore::AI::Targets & targets, int) {
     SetupTargets(targets);
 }
 
-// Linux XP2 RVA 0x21b8b00
-const GameCore::AI::Planning::Instance::TargetInformation * Instance::TargetInfo(GameCore::Player::ComponentID id, GameCore::AI::AiTargetType targetType) const {
-    // Linux XP2 RVA 0x21b9690
-    const auto matches = [&id, targetType](const TargetInformation& target) {
-        return target.TargetId == id && (targetType == AiTargetType{-1} || targetType == target.TargetType);
-    };
-    for (const auto& target : m_availableTargets)
-        if (matches(target)) return &target;
-    return nullptr;
-}
-
 // Linux XP2 RVA 0x21b9d80
 const GameCore::Unit::Instance * Instance::GetUnit() const { return m_unit; }
 
 // Linux XP2 RVA 0x21b9d90
 size_t Instance::size() const { return m_availablePlots.size(); }
+
+// Linux XP2 RVA 0x21b8910
+bool Instance::CanReach(const GameCore::PlotCoord & location, uint numTurns, bool movesRemain,
+                        uint distance, GameCore::PlotCoord * goodLocation) const {
+    // Linux XP2 RVA 0x21b9530
+    const auto exact = [&location, &numTurns, &movesRemain](const MoveInformation & move) {
+        if (!(move.ReachablePosition == location)) return false;
+        if (move.NumTurns > numTurns) return false;
+        if (movesRemain) return move.MovesRemaining > GameCore::FixedPoint(0);
+        return true;
+    };
+    if (!distance) {
+        const auto move = std::find_if(m_availablePlots.begin(), m_availablePlots.end(), exact);
+        if (move != m_availablePlots.end()) {
+            if (goodLocation) *goodLocation = move->ReachablePosition;
+            return true;
+        }
+    } else {
+        const auto * map = GameCore::Context::Globals::GetMap();
+        // Linux XP2 RVA 0x21b9590
+        const auto atDistance = [&](const MoveInformation & move) {
+            if (static_cast<uint>(map->GetPlotDistance(move.ReachablePosition, location)) != distance ||
+                move.NumTurns > numTurns ||
+                (movesRemain && !(move.MovesRemaining > GameCore::FixedPoint(0)))) return false;
+            const auto * formation = m_unit->GetFormation();
+            const auto & units = map->GetUnits().GetUnits(move.ReachablePosition,
+                                                          m_unit->GetLocationLayer());
+            return Unit::Placement::GetFriendlyUnitsOfTypeCount(formation, units, false) == 0 ||
+                   move.ReachablePosition == m_unit->GetLocation();
+        };
+        const auto move = std::find_if(m_availablePlots.begin(), m_availablePlots.end(), atDistance);
+        if (move != m_availablePlots.end()) {
+            if (goodLocation) *goodLocation = move->ReachablePosition;
+            return true;
+        }
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x21b8a70
+bool Instance::TurnsTo(const GameCore::PlotCoord & location, uint & numTurns,
+                       GameCore::FixedPoint & movesLeft) const {
+    // Linux XP2 RVA 0x21b9680
+    const auto matches = [&location](const MoveInformation & move) {
+        return move.ReachablePosition == location;
+    };
+    const auto move = std::find_if(m_availablePlots.begin(), m_availablePlots.end(), matches);
+    if (move == m_availablePlots.end()) return false;
+    numTurns = move->NumTurns;
+    movesLeft = move->MovesRemaining;
+    return true;
+}
+
+// Linux XP2 RVA 0x21b8b00
+const GameCore::AI::Planning::Instance::TargetInformation * Instance::TargetInfo(GameCore::Player::ComponentID id, GameCore::AI::AiTargetType targetType) const {
+    // Linux XP2 RVA 0x21b9690
+    const auto matches = [&id, targetType](const TargetInformation & target) {
+        return target.TargetId == id && (targetType == AiTargetType{-1} || target.TargetType == targetType);
+    };
+    const auto target = std::find_if(m_availableTargets.begin(), m_availableTargets.end(), matches);
+    return target == m_availableTargets.end() ? nullptr : &*target;
+}
 
 } // namespace GameCore::AI::Planning
 
