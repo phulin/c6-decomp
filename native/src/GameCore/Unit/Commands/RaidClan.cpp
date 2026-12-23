@@ -64,7 +64,7 @@ bool RaidClan::CanStart(const GameCore::Unit::Instance* pkUnit, const Command&,
     if (!pkUnit->CanMove()) return false;
     if (!pkUnit->IsCombat()) return false;
 
-    const PlotCoord location = pkUnit->GetLocation();
+    PlotCoord location(pkUnit->GetLocation());
     if (!location.IsValid()) return false;
 
     const auto* map = Context::Globals::GetMap();
@@ -76,42 +76,40 @@ bool RaidClan::CanStart(const GameCore::Unit::Instance* pkUnit, const Command&,
 
     eastl::vector<Localization::String, eastl::allocator> failureTexts;
     bool canStart = true;
+    bool canView = true;
     auto* tribe = Barbarian::Manager::Edit().GetTribeByCampLocation(location);
     if (!tribe) return false;
 
-    const auto* tribeDefinition = Definitions::GetBarbarianTribeDefinitions().At(
+    const auto* const tribeDefinition = Definitions::GetBarbarianTribeDefinitions().At(
         static_cast<uint32_t>(tribe->GetTribeType()));
     if (!tribeDefinition) return false;
 
-    if (const int raidInterval = static_cast<int>(tribeDefinition->GetProperty(0xbe5fbb29u));
-        raidInterval > 0) {
-        const auto owner = pkUnit->GetOwner();
-        const int lastTurn = tribe->GetStats(owner).m_iLastTurnRaided;
+    int raidInterval = tribeDefinition->GetProperty(0xbe5fbb29u);
+    if (raidInterval > 0) {
+        int lastTurn = tribe->GetStats(pkUnit->GetOwner()).m_iLastTurnRaided;
         if (lastTurn >= 0) {
-            const int currentTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
-            const int turnsSinceLastRaid = currentTurn - lastTurn;
-            if (const int turnsRemaining = raidInterval - turnsSinceLastRaid; turnsRemaining > 0) {
-                Localization::String text("LOC_UNITCOMMAND_FAILURE_CLANS_RECENTLY_RAIDED");
-                text << turnsRemaining;
-                failureTexts.push_back(text);
+            int turnsSinceLastRaid = Context::Globals::GetGame()->GetCurrentGameTurn() - lastTurn;
+            if (turnsSinceLastRaid < raidInterval) {
                 canStart = false;
+                Localization::String text("LOC_UNITCOMMAND_FAILURE_CLANS_RECENTLY_RAIDED");
+                text << (raidInterval - turnsSinceLastRaid);
+                failureTexts.push_back(text);
             }
         }
     }
 
-    if (pkResults) {
-        const Localization::String helpText = GetCommandHelpText(pkUnit->GetOwner(), pkUnit);
+    if (canView && pkResults) {
+        Localization::String helpText = GetCommandHelpText(pkUnit->GetOwner(), pkUnit);
         Reporting::AddString(*pkResults, 0xa3540d8du, helpText);
     }
-    if (pkResults && !canStart && failureTexts.size()) {
-        auto error = failureTexts.begin();
-        const auto end = failureTexts.end();
-        for (; error != end; ++error) {
-            Localization::String text(*error);
-            Reporting::AddString(*pkResults, 0x87150719u, text);
+    if (!canStart && pkResults) {
+        if (failureTexts.size() > 0) {
+            for (Localization::String text : failureTexts) {
+                Reporting::AddString(*pkResults, 0x87150719u, text);
+            }
         }
     }
-    return canStart || bIsExclusionTest;
+    return bIsExclusionTest ? canView : canStart;
 }
 
 // Linux XP2 RVA 0x2d90890
