@@ -98,29 +98,32 @@ void Resources::Enact(uint dealId) {
 GameCore::Diplomacy::Deal::ValidationResult Resources::IsValid(
     const GameCore::Diplomacy::Deal::Instance * pkDeal,
     GameCore::Diplomacy::Deal::ResultsType * pkResults) const {
-    auto result = Instance::IsValid(pkDeal, pkResults);
-    if (result == GameCore::Diplomacy::Deal::ValidationResult::VALID && !IsEnacted() && GetParentID() == 0) {
-        bool valid;
-        if (GetDuration() != 0) {
-            if (pkDeal && GetDeal() != pkDeal) {
-                valid = GetRemainingResourceAmount(m_eFromPlayer, GetResource(), pkDeal) >= m_iAmount;
+    auto eResult = Instance::IsValid(pkDeal, pkResults);
+    if (eResult == ValidationResult::VALID) {
+        if (!IsEnacted() && GetParentID() == 0) {
+            if (GetDuration() != 0) {
+                int iMaxAmount = !pkDeal || pkDeal == GetDeal()
+                    ? GetMaxAmount()
+                    : GetRemainingResourceAmount(m_eFromPlayer, GetResource(), pkDeal);
+                if (iMaxAmount < m_iAmount) {
+                    if (pkResults) {
+                        Localization::String szString =
+                            Localization::Lookup("LOC_DEAL_RESOURCES_NOT_ENOUGH");
+                        Reporting::AddString(*pkResults, 0x87150719, szString);
+                    }
+                    return ValidationResult::INVALID;
+                }
             } else {
-                valid = GetMaxAmount() >= m_iAmount;
-            }
-        } else {
-            const auto & receiver = Context::Globals::GetPlayer(m_eToPlayer).GetResources();
-            valid = receiver.GetResourceStockpileCap(GetResource()) >
-                    receiver.GetResourceAmount(GetResource(), ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
-        }
-        if (!valid) {
-            result = GameCore::Diplomacy::Deal::ValidationResult::INVALID;
-            if (pkResults) {
-                Reporting::AddString(*pkResults, 0x87150719,
-                                     Localization::Lookup("LOC_DEAL_RESOURCES_NOT_ENOUGH"));
+                const auto& toPlayerResources = Context::Globals::GetPlayer(m_eToPlayer).GetResources();
+                if (toPlayerResources.GetResourceStockpileCap(GetResource()) <=
+                    toPlayerResources.GetResourceAmount(
+                        GetResource(), ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true)) {
+                    return ValidationResult::INVALID;
+                }
             }
         }
     }
-    return result;
+    return eResult;
 }
 
 // Linux XP2 RVA 0x2c73110

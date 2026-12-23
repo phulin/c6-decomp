@@ -1,4 +1,4 @@
-#include "GameCore/Diplomacy/Deal/Instance.hpp"
+#include "GameCore/Diplomacy/Deal/Instance.inl"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
@@ -36,9 +36,6 @@ PlayerTypes Instance::GetPlayer1() const { return m_ePlayer1; }
 
 // Linux XP2 RVA 0x206f480
 PlayerTypes Instance::GetPlayer2() const { return m_ePlayer2; }
-
-// Linux XP2 RVA 0x206f070
-const ItemArray& Instance::GetItems() const { return m_Items; }
 
 // Linux XP2 RVA 0x2ca9930
 ItemArray& Instance::EditItems() { return m_Items; }
