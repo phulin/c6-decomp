@@ -138,14 +138,7 @@ bool Pillage::CanStart(const Unit::Instance * pkUnit, const Operation &, const M
     if (!pkUnit->CanMove()) return false;
 
     const auto improvement = pkPlot->GetImprovementType();
-    if (improvement != ImprovementTypes{-1}) {
-        if (pkPlot->IsImprovementPillaged()) return false;
-
-        if (Barbarian::Manager::Get().GetClansManager().IsActive() &&
-            Context::Globals::GetMap()->GetImprovementBuilder().GetBarbarianCampImprovement() == improvement)
-            return false;
-        if (bIsExclusionTest) return true;
-    } else {
+    if (improvement == ImprovementTypes{-1}) {
         const auto * district = City::CManager::GetDistrictAt(pkPlot->GetLocation());
         if (!district) return false;
 
@@ -153,8 +146,15 @@ bool Pillage::CanStart(const Unit::Instance * pkUnit, const Operation &, const M
             static_cast<unsigned>(district->GetType()));
         if (definition->IsInternalOnly() || !district->IsComplete()) return false;
         if (district->IsPillaged()) return false;
-        if (bIsExclusionTest) return true;
+    } else {
+        if (pkPlot->IsImprovementPillaged()) return false;
+
+        if (Barbarian::Manager::Get().GetClansManager().IsActive() &&
+            Context::Globals::GetMap()->GetImprovementBuilder().GetBarbarianCampImprovement() == improvement)
+            return false;
     }
+
+    if (bIsExclusionTest) return true;
 
     if (pkResults) {
         const auto plunderType = Combat::Manager::GetPlunderType(pkUnit, pkPlot->GetLocation());
@@ -180,10 +180,8 @@ bool Pillage::CanStart(const Unit::Instance * pkUnit, const Operation &, const M
             default: break;
             }
             if (yield != YieldTypes::NO_YIELD) {
-                const auto * definition = Definitions::GetYieldDefinitions().Find(static_cast<unsigned>(yield));
-                text << definition->GetIconString();
-                const auto * nameDefinition = Definitions::GetYieldDefinitions().Find(static_cast<unsigned>(yield));
-                text << nameDefinition->GetName();
+                text << Definitions::GetYieldDefinitions().Find(static_cast<unsigned>(yield))->GetIconString();
+                text << Definitions::GetYieldDefinitions().Find(static_cast<unsigned>(yield))->GetName();
             }
             Reporting::AddString(*pkResults, 0xa3540d8du, text);
         }
@@ -193,17 +191,15 @@ bool Pillage::CanStart(const Unit::Instance * pkUnit, const Operation &, const M
     const auto * parameters = Context::Globals::GetParameters();
     const int movementCost = advancedPillaging ? parameters->PILLAGE_ADVANCED_MOVEMENT_COST()
                                                : parameters->PILLAGE_MOVEMENT_COST();
-    if (!(pkUnit->GetMovesRemaining() < pkUnit->GetMaxMoves())) return true;
-
-    const FixedPoint currentMoves = pkUnit->GetMovesRemaining();
-    const FixedPoint pillageCost(movementCost);
-    const bool canAfford = !(currentMoves < pillageCost);
-    if (pkResults && !canAfford) {
-        auto text = Localization::Lookup("LOC_HUD_UNIT_ACTION_PILLAGE_REQUIRES_MOVEMENT");
-        Reporting::AddString(*pkResults, 0x87150719u, text);
+    if (pkUnit->GetMovesRemaining() < pkUnit->GetMaxMoves() &&
+        pkUnit->GetMovesRemaining() < movementCost) {
+        if (pkResults) {
+            auto text = Localization::Lookup("LOC_HUD_UNIT_ACTION_PILLAGE_REQUIRES_MOVEMENT");
+            Reporting::AddString(*pkResults, 0x87150719u, text);
+        }
         return false;
     }
-    return canAfford;
+    return true;
 }
 
 // Linux XP2 RVA 0x2da5820
