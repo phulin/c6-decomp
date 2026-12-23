@@ -6,6 +6,11 @@
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
+#include <algorithm>
+
+namespace GameCore {
+extern PseudoYieldTypes PSEUDOYIELD_UNIT_COMBAT;
+}
 
 namespace GameCore::AI {
 
@@ -19,6 +24,28 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustHealingFromDispersalEffec
         3725, 0x33, 0) DispersalHealingData;
     data->m_amount = amount;
     return data;
+}
+
+// Linux XP2 RVA 0x20c9800
+bool AdjustHealingFromDispersalEffect::Analyze(
+    GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
+    if (!baseData) return false;
+
+    const auto* data = static_cast<const DispersalHealingData*>(baseData);
+    if (analysis.Player) {
+        const FixedPoint xHealingScore =
+            (FixedPoint{data->m_amount} / FixedPoint{10}).Ceil();
+        const FixedPoint xNumCamps{
+            int(analysis.Player->GetTargets().GetKnowledgeBase().NumKnownCamps())};
+        const FixedPoint xScore = std::min(xNumCamps, FixedPoint{5}) * xHealingScore;
+        const FixedPoint value = ValueManager::NormalizePseudoYields(
+            xScore, GameCore::PSEUDOYIELD_UNIT_COMBAT, analysis.Player,
+            static_cast<PlayerTypes>(-1));
+        const FixedPoint discounted = ValueManager::DiscountFixedAmount(
+            value, FixedPoint{analysis.DiscountRate}, analysis.StartTurn);
+        analysis.ExpectedBonusValue += discounted.AsInt();
+    }
+    return true;
 }
 
 } // namespace GameCore::AI
