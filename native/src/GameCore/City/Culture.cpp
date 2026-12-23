@@ -348,24 +348,26 @@ void Culture::DoBorderExpansion() {
         const auto eCivLevel = GetPlayer().GetLevel();
         const auto* pCivLevelInfo = Definitions::GetCivilizationLevelDefinitions().Find(
             static_cast<std::uint32_t>(eCivLevel));
-        if (pCivLevelInfo != nullptr && pCivLevelInfo->IsCanAnnexTilesWithCulture()) {
-            FixedPoint xDiff = GetCultureYield();
-            const int iModifier = GetBorderExpansionModifier();
-            if (iModifier != 0) {
-                xDiff = (xDiff * FixedPoint(100 + iModifier)) / FixedPoint(100);
-            }
-            m_xCulture += xDiff;
-            if (m_xCulture >= FixedPoint(GetCultureCostNextPlot())) {
-                m_xCulture -= FixedPoint(GetCultureCostNextPlot());
-                const Map::Plot::Instance* nextPlot = nullptr;
-                if (m_iNextBuyablePlot != -1) {
-                    nextPlot = Context::Globals::GetMap()->GetPlot(m_iNextBuyablePlot);
-                    if (nextPlot != nullptr && nextPlot->GetOwner() != PlayerTypes(-1)) nextPlot = nullptr;
+        if (pCivLevelInfo != nullptr) {
+            if (pCivLevelInfo->IsCanAnnexTilesWithCulture()) {
+                FixedPoint xDiff = GetCultureYield();
+                const int iModifier = GetBorderExpansionModifier();
+                if (iModifier != 0) {
+                    xDiff = (xDiff * FixedPoint(100 + iModifier)) / FixedPoint(100);
                 }
-                if (nextPlot == nullptr) nextPlot = GetNextBuyablePlot();
-                if (nextPlot != nullptr) {
-                    AnnexPlot(nextPlot->GetLocation());
-                    ++m_iPlotsAcquiredFromCulture;
+                m_xCulture += xDiff;
+                if (m_xCulture >= FixedPoint(GetCultureCostNextPlot())) {
+                    m_xCulture -= FixedPoint(GetCultureCostNextPlot());
+                    const Map::Plot::Instance* nextPlot = nullptr;
+                    if (m_iNextBuyablePlot != -1) {
+                        nextPlot = Context::Globals::GetMap()->GetPlot(m_iNextBuyablePlot);
+                        if (nextPlot != nullptr && nextPlot->GetOwner() != PlayerTypes(-1)) nextPlot = nullptr;
+                    }
+                    if (nextPlot == nullptr) nextPlot = GetNextBuyablePlot();
+                    if (nextPlot != nullptr) {
+                        AnnexPlot(nextPlot->GetLocation());
+                        ++m_iPlotsAcquiredFromCulture;
+                    }
                 }
             }
             m_iNextBuyablePlot = -1;
@@ -566,7 +568,7 @@ void Culture::RecordTourismFromImprovements() {
         const Map::Plot::Instance* pPlot = CityHexspace::GetPlotFromCityIndex(&city, iI);
         if (pPlot == nullptr) continue;
         const auto kPlotCityID = pPlot->GetCityAttributes().GetOwningCity();
-        if (kPlotCityID.GetOwner() != city.GetOwner()) continue;
+        if (kPlotCityID.GetOwner() != m_pCity->GetOwner()) continue;
         const auto kWorkingCityID = pPlot->GetCityAttributes().GetOwningCity();
         if (kWorkingCityID.GetID() != city.GetID()) continue;
         const auto eImprovement = pPlot->GetImprovementType();
@@ -639,7 +641,7 @@ void Culture::ChangeGreatWorkYieldModifier(GreatWorkObjectTypes eObjectType, Yie
         m_aGreatWorkYieldModifiers.clear();
         for (GreatWorkYieldModifier& kModifier : aTemp) {
             if (kModifier.m_eGreatWorkObject != eObjectType || kModifier.m_eYield != eYield ||
-                kModifier.m_iYieldChange != -iYieldChange || kModifier.m_iScalingFactor != -iScalingFactor)
+                kModifier.m_iScalingFactor != -iScalingFactor || kModifier.m_iYieldChange != -iYieldChange)
                 m_aGreatWorkYieldModifiers.push_back(kModifier);
         }
     }
@@ -725,6 +727,7 @@ const Map::Plot::Instance* Culture::GetNextBuyablePlot() const {
 // Linux XP2 RVA 0x2881a50
 bool Culture::CanSwapPlotFromCity(PlotCoord kLocation) const {
     const auto* pkMap = Context::Globals::GetMap();
+    if (pkMap == nullptr) return false;
     const auto* pkPlot = pkMap->GetPlot(kLocation);
     if (pkPlot == nullptr) return false;
     const Player::CityID kFromCityID = pkPlot->GetCityAttributes().GetOwningCity();
@@ -743,22 +746,36 @@ bool Culture::CanSwapPlotFromCity(PlotCoord kLocation) const {
     const Player::CityID kThisCityID = GetCity().GetComponentID();
     bool bFoundAdjacentOwned = false;
     bool bFoundAdjacentOtherCityCenter = false;
-    auto checkAdjacent = [kThisCityID, &bFoundAdjacentOwned, &bFoundAdjacentOtherCityCenter](
-            const Map::Plot::Instance* pAdjacentPlot) {
-        const auto kAdjacentCityID = pAdjacentPlot->GetCityAttributes().GetOwningCity();
-        if (kAdjacentCityID == kThisCityID) bFoundAdjacentOwned = true;
-        else if (pAdjacentPlot->GetCityAttributes().IsCity()) bFoundAdjacentOtherCityCenter = true;
-    };
-    pkMap->IterateRing(pkPlot, 1, checkAdjacent);
+    pkMap->IterateRing(pkPlot, 1,
+        [kThisCityID, &bFoundAdjacentOwned, &bFoundAdjacentOtherCityCenter](
+                const Map::Plot::Instance* pAdjacentPlot) {
+            const auto kAdjacentCityID = pAdjacentPlot->GetCityAttributes().GetOwningCity();
+            if (kAdjacentCityID == kThisCityID) bFoundAdjacentOwned = true;
+            else if (pAdjacentPlot->GetCityAttributes().IsCity()) bFoundAdjacentOtherCityCenter = true;
+        });
     if (!bFoundAdjacentOwned || bFoundAdjacentOtherCityCenter) return false;
 
     if (!GameCore::Game::Economic::Manager::Get().IsAllowedToUse(GetCity().GetOwner())) return false;
-    if (eImprovement != ImprovementTypes(-1)) {
-        const auto* improvement = Definitions::GetImprovementDefinitions().At(static_cast<std::uint32_t>(eImprovement));
-        const auto mode = Definitions::GetImprovement_MODEDefinitions().Find(improvement->GetTypeHash());
-        if (mode == nullptr || mode->IsIndustry() || mode->IsCorporation()) return false;
+    bool bCanSwap = true;
+    const auto eFinalImprovement = pkPlot->GetImprovementType();
+    if (eFinalImprovement == ImprovementTypes(-1)) {
+        bCanSwap = false;
+    } else {
+        const auto* finalImprovement = Definitions::GetImprovementDefinitions().At(
+            static_cast<std::uint32_t>(eFinalImprovement));
+        if (finalImprovement == nullptr) {
+            bCanSwap = false;
+        } else {
+            const auto mode = Definitions::GetImprovement_MODEDefinitions().Find(
+                finalImprovement->GetTypeHash());
+            if (mode == nullptr) {
+                bCanSwap = false;
+            } else if (mode->IsIndustry() || mode->IsCorporation()) {
+                bCanSwap = false;
+            }
+        }
     }
-    return true;
+    return bCanSwap;
 }
 
 // Linux XP2 RVA 0x2881d60
