@@ -1,3 +1,4 @@
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/ParentPtr.inl"
 #include "FixedPointT.inl"
 #include "FAutoVariableAccess.inl"
@@ -7,7 +8,7 @@
 #include "GameCore/Player/Congress.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "AutoVariableString.hpp"
-#include "GameAttribute.hpp"
+#include "GameAttribute.inl"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Congress/ResolutionBuildingTarget.hpp"
 #include "GameCore/Congress/ResolutionDistrictTarget.hpp"
@@ -27,9 +28,9 @@
 #include "GameCore/Congress/ResolutionYieldTarget.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/IProperties.hpp"
-#include "GameCore/Definition/GovernmentSlot.hpp"
+#include "GameCore/Definition/GovernmentSlot.inl"
 #include "GameCore/Definition/GovernmentSlotCollection.hpp"
-#include "GameCore/Definition/Government_XP2.hpp"
+#include "GameCore/Definition/Government_XP2.inl"
 #include "GameCore/Definition/Government_XP2Collection.hpp"
 #include "GameCore/Definition/ResolutionEffect.hpp"
 #include "GameCore/Emergency/Manager.hpp"
@@ -40,7 +41,7 @@
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/IInstance.hpp"
-#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/Utilities/WeightedVector.hpp"
@@ -330,85 +331,61 @@ GameAttribute Congress::GetDiplomaticFavorPerTurn(bool includeSteps) const {
     favor.Base().AddStep(GameCore::FixedPoint(GetExtraFavorPerTurn()),
         "LOC_PLAYER_YIELD_FAVOR_PER_TURN_EXTRA");
 
-    {
-        const int amount = GameCore::Congress::Manager::Get().CalculateSuzerainFavor(m_pPlayer->GetID());
-        favor.Base().AddStep(GameCore::FixedPoint(amount),
-            "LOC_PLAYER_YIELD_FAVOR_PER_TURN_FROM_SUZERAIN");
-    }
-    {
-        const int amount = m_pPlayer->GetCulture().GetTourismIntoFavorCalculated();
-        favor.Base().AddStep(GameCore::FixedPoint(amount),
-            "LOC_PLAYER_YIELD_FAVOR_PER_TURN_FROM_TOURISM");
-    }
-    {
-        const int amount = m_pPlayer->GetCulture().CalcFavorPerTurnFromCurrentPolicies();
-        favor.Base().AddStep(GameCore::FixedPoint(amount),
-            "LOC_PLAYER_YIELD_FAVOR_PER_TURN_FROM_POLICIES");
-    }
-    {
-        const int amount = m_pPlayer->GetCulture().CalcFavorPerTurnFromCurrentBuildings();
-        favor.Base().AddStep(GameCore::FixedPoint(amount),
-            "LOC_PLAYER_YIELD_FAVOR_PER_TURN_FROM_BUILDINGS");
-    }
-    {
-        const int amount = GameCore::Congress::Manager::Get().CalculateCO2Favor(m_pPlayer->GetID());
-        favor.Base().AddStep(GameCore::FixedPoint(amount),
-            "LOC_PLAYER_YIELD_FAVOR_PER_TURN_FROM_CO2");
-    }
-    {
-        const int amount = GameCore::Congress::Manager::Get().CalculateGrievancesFavor(m_pPlayer->GetID());
-        favor.Base().AddStep(GameCore::FixedPoint(amount),
-            "LOC_PLAYER_YIELD_FAVOR_PER_TURN_FROM_GRIEVANCES");
-    }
-    {
-        const int amount = GameCore::Congress::Manager::Get().CalculateOriginalCapitalFavor(m_pPlayer->GetID());
-        favor.Base().AddStep(GameCore::FixedPoint(amount),
-            "LOC_PLAYER_YIELD_FAVOR_PER_TURN_FROM_ORIGINAL_CAPITALS");
-    }
+    const int fromSuzerain = GameCore::Congress::Manager::Get().CalculateSuzerainFavor(m_pPlayer->GetID());
+    favor.Base().AddStep(GameCore::FixedPoint(fromSuzerain),
+        "LOC_PLAYER_YIELD_FAVOR_PER_TURN_FROM_SUZERAIN");
+    const int fromTourism = m_pPlayer->GetCulture().GetTourismIntoFavorCalculated();
+    favor.Base().AddStep(GameCore::FixedPoint(fromTourism),
+        "LOC_PLAYER_YIELD_FAVOR_PER_TURN_FROM_TOURISM");
+    const int fromPolicies = m_pPlayer->GetCulture().CalcFavorPerTurnFromCurrentPolicies();
+    favor.Base().AddStep(GameCore::FixedPoint(fromPolicies),
+        "LOC_PLAYER_YIELD_FAVOR_PER_TURN_FROM_POLICIES");
+    const int fromBuildings = m_pPlayer->GetCulture().CalcFavorPerTurnFromCurrentBuildings();
+    favor.Base().AddStep(GameCore::FixedPoint(fromBuildings),
+        "LOC_PLAYER_YIELD_FAVOR_PER_TURN_FROM_BUILDINGS");
+    const int fromPollution = GameCore::Congress::Manager::Get().CalculateCO2Favor(m_pPlayer->GetID());
+    favor.Base().AddStep(GameCore::FixedPoint(fromPollution),
+        "LOC_PLAYER_YIELD_FAVOR_PER_TURN_FROM_CO2");
+    const int fromGrievances = GameCore::Congress::Manager::Get().CalculateGrievancesFavor(m_pPlayer->GetID());
+    favor.Base().AddStep(GameCore::FixedPoint(fromGrievances),
+        "LOC_PLAYER_YIELD_FAVOR_PER_TURN_FROM_GRIEVANCES");
+    const int fromCapitals = GameCore::Congress::Manager::Get().CalculateOriginalCapitalFavor(m_pPlayer->GetID());
+    favor.Base().AddStep(GameCore::FixedPoint(fromCapitals),
+        "LOC_PLAYER_YIELD_FAVOR_PER_TURN_FROM_ORIGINAL_CAPITALS");
 
     const GameCore::GovernmentTypes government = m_pPlayer->GetCulture().GetCurrentGovernment();
-    const bool inAnarchy = m_pPlayer->GetCulture().IsInAnarchy();
-    if (!inAnarchy && government != static_cast<GameCore::GovernmentTypes>(-1)) {
+    if (!m_pPlayer->GetCulture().IsInAnarchy() && government != static_cast<GameCore::GovernmentTypes>(-1)) {
+        uint32_t governmentFavor = 0;
         const GameCore::Definition::Government_XP2* definition =
             GameCore::Definitions::GetGovernment_XP2Definitions().Find(static_cast<uint32_t>(government));
-        uint32_t governmentFavor = static_cast<uint32_t>(definition ? definition->GetFavor() : 0);
+        if (definition) governmentFavor = static_cast<uint32_t>(definition->GetFavor());
         const GameCore::Definition::GovernmentSlotCollection& slots = GameCore::Definitions::GetGovernmentSlotDefinitions();
         for (const auto& slot : slots) {
             const GameCore::GovernmentSlotTypes type =
                 static_cast<GameCore::GovernmentSlotTypes>(slot->GetCollectionIndex());
             if (GetFavorFromGovernmentSlots(type) > 0) {
-                const int slotFavor = GetFavorFromGovernmentSlots(type);
-                governmentFavor += static_cast<uint32_t>(slotFavor) * static_cast<uint32_t>(
+                governmentFavor += static_cast<uint32_t>(GetFavorFromGovernmentSlots(type)) * static_cast<uint32_t>(
                     m_pPlayer->GetCulture().GetNumPolicySlotsSpecificType(type));
             }
         }
-        const int totalGovernmentFavor = static_cast<int>(governmentFavor);
-        if (totalGovernmentFavor > 0) {
-            favor.Base().AddStep(GameCore::FixedPoint(totalGovernmentFavor),
+        if (static_cast<int>(governmentFavor) > 0) {
+            favor.Base().AddStep(GameCore::FixedPoint(static_cast<int>(governmentFavor)),
                 "LOC_PLAYER_YIELD_FAVOR_PER_TURN_FROM_GOVERNMENT");
         }
     }
 
-    {
-        const int amount = m_pPlayer->GetTrade().CalcFavorPerTurnFromTradePartners();
-        favor.Base().AddStep(GameCore::FixedPoint(amount),
-            "LOC_PLAYER_YIELD_FAVOR_PER_TURN_FROM_TRADE_PARTNERS");
-    }
-    {
-        const int amount = m_pPlayer->GetDiplomacy().CalcFavorPerTurnFromAlliances();
-        favor.Base().AddStep(GameCore::FixedPoint(amount),
-            "LOC_PLAYER_YIELD_FAVOR_PER_TURN_FROM_ALLIANCES");
-    }
-    {
-        const int amount = m_pPlayer->GetDiplomacy().CalculateFavorPerDelegation();
-        favor.Base().AddStep(GameCore::FixedPoint(amount),
-            "LOC_PLAYER_YIELD_DELEGATIONS");
-    }
-    {
-        const int amount = m_pPlayer->GetDiplomacy().CalculateFavorPerEmbassy();
-        favor.Base().AddStep(GameCore::FixedPoint(amount),
-            "LOC_PLAYER_YIELD_EMBASSIES");
-    }
+    const int fromTradePartners = m_pPlayer->GetTrade().CalcFavorPerTurnFromTradePartners();
+    favor.Base().AddStep(GameCore::FixedPoint(fromTradePartners),
+        "LOC_PLAYER_YIELD_FAVOR_PER_TURN_FROM_TRADE_PARTNERS");
+    const int fromAlliances = m_pPlayer->GetDiplomacy().CalcFavorPerTurnFromAlliances();
+    favor.Base().AddStep(GameCore::FixedPoint(fromAlliances),
+        "LOC_PLAYER_YIELD_FAVOR_PER_TURN_FROM_ALLIANCES");
+    const int fromDelegations = m_pPlayer->GetDiplomacy().CalculateFavorPerDelegation();
+    favor.Base().AddStep(GameCore::FixedPoint(fromDelegations),
+        "LOC_PLAYER_YIELD_DELEGATIONS");
+    const int fromEmbassies = m_pPlayer->GetDiplomacy().CalculateFavorPerEmbassy();
+    favor.Base().AddStep(GameCore::FixedPoint(fromEmbassies),
+        "LOC_PLAYER_YIELD_EMBASSIES");
     return favor;
 }
 
