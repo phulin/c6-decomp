@@ -59,11 +59,6 @@ bool GameCore::Definition::District::IsAqueduct() const {
     return m_Aqueduct;
 }
 
-// Linux XP2 RVA 0x21d5910
-int32 GameCore::Definition::District::GetMaintenance() const {
-    return m_Maintenance;
-}
-
 // Linux XP2 RVA 0x21d5970
 int32 GameCore::Definition::District::GetHousing() const {
     return m_Housing;
