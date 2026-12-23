@@ -42,7 +42,7 @@
 #include "GameCore/Map/Route/Builder.hpp"
 #include "GameCore/Map/UnitContainer.hpp"
 #include "GameCore/ObjectPairing/Manager.hpp"
-#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Player/DistrictID.hpp"
 #include "GameCore/Player/Governors.hpp"
 #include "GameCore/Player/Manager.hpp"
@@ -87,7 +87,6 @@
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Player/Districts.hpp"
 #include "GameCore/Player/Instance.hpp"
-#include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/City/Manager.hpp"
 
@@ -305,6 +304,8 @@ int Manager::GetNumBuildings(GameCore::BuildingTypes eBuilding) {
 GameCore::City::Instance * Manager::Transfer(GameCore::City::Instance * pkCity,
                                              GameCore::PlayerTypes eNewOwner,
                                              GameCore::CityTransferTypes eTransferType) {
+    // Linux XP2 RVA 0x28bc8a0
+    // Linux XP2 RVA 0x28bc8e0
     struct DistrictEntry {
         GameCore::PlotCoord location;
         GameCore::DistrictTypes type;
@@ -314,20 +315,15 @@ GameCore::City::Instance * Manager::Transfer(GameCore::City::Instance * pkCity,
         int outerDamage;
         int cost;
         GameCore::Player::ComponentID id;
-
-        DistrictEntry()
-            : location(), type(static_cast<GameCore::DistrictTypes>(-1)),
-              complete(false), pillaged(false), garrisonDamage(0), outerDamage(0), cost(0), id{} {}
     };
+    // Linux XP2 RVA 0x28bc950
+    // Linux XP2 RVA 0x28bca70
+    // Linux XP2 RVA 0x28bcac0
     struct ImprovementEntry {
         GameCore::PlotCoord location;
         GameCore::ImprovementTypes type;
         GameCore::Player::ComponentID id;
         bool pillaged;
-
-        ImprovementEntry()
-            : location(), type(static_cast<GameCore::ImprovementTypes>(-1)),
-              id{}, pillaged(false) {}
     };
 
     GameCore::Context::Globals::GetGame()->GetSignals().OnCityTransferred.Dispatch(
