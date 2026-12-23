@@ -277,9 +277,9 @@ void SecretSocietyManager::UnsubscribeFromSignals() {
 bool SecretSocietyManager::IsMember(GameCore::PlayerTypes ePlayer,
                                     GameCore::SecretSocietyTypes eSociety) const {
     if (eSociety == GameCore::SecretSocietyTypes(-1) || !IsAllowedToUse(ePlayer)) return false;
-    const GameCore::Game::SecretSociety * pkSociety = GetSociety(eSociety);
+    const GameCore::Game::SecretSociety * const pkSociety = GetSociety(eSociety);
     if (!pkSociety) return false;
-    for (const GameCore::PlayerTypes eMember : pkSociety->m_vMemberPlayers) {
+    for (GameCore::PlayerTypes eMember : pkSociety->m_vMemberPlayers) {
         if (eMember == ePlayer) return true;
     }
     return false;
@@ -342,15 +342,13 @@ void SecretSocietyManager::AttemptDiscoverSociety(
         if (pkMap) {
             const Map::Plot::Instance * const pkDiscoveryLocation = pkMap->GetPlot(kDiscoveryLocation);
             if (pkDiscoveryLocation) {
-                const GameCore::ContinentTypes eDiscoveryContinent =
-                    pkDiscoveryLocation->GetContinentType();
-                if (eDiscoveryContinent != GameCore::ContinentTypes(-1)) {
+                if (pkDiscoveryLocation->GetContinentType() != GameCore::ContinentTypes(-1)) {
                     for (const GameCore::Game::SecretSociety & kSociety : m_vSecretSocieties.get()) {
                         if (!kSociety.m_kLocationFounded.IsValid() || kSociety.m_eType == eSociety) continue;
                         const Map::Plot::Instance * const pkLocationFounded =
                             pkMap->GetPlot(kSociety.m_kLocationFounded);
                         if (pkLocationFounded &&
-                            pkLocationFounded->GetContinentType() == eDiscoveryContinent) {
+                            pkLocationFounded->GetContinentType() == pkDiscoveryLocation->GetContinentType()) {
                             iDiscoverChanceProximity -= iDiscoverChanceProximityChangePerPreviousDiscovery;
                         }
                     }
@@ -368,11 +366,11 @@ void SecretSocietyManager::AttemptDiscoverSociety(
     int iDiscoverChanceAwareness = iDiscoverChanceAwarenessMax;
     const GameCore::Game::SecretSociety * pkSociety = GetSociety(eSociety);
     if (pkSociety) {
-        const int iNumAware = pkSociety->m_vAwarePlayers.size();
-        const int iNumMajors = Player::Manager::GetInstance().GetWasEverAliveMajorsCount();
+        int iNumAware = pkSociety->m_vAwarePlayers.size();
+        int iNumMajors = Player::Manager::GetInstance().GetWasEverAliveMajorsCount();
         if (iNumMajors > 0 && iNumAware <= iNumMajors) {
-            const FixedPoint xAwareRatio = FixedPoint(iNumAware) / FixedPoint(iNumMajors);
-            const FixedPoint xUnawareRatio = FixedPoint(1) - xAwareRatio;
+            FixedPoint xAwareRatio = FixedPoint(iNumAware) / FixedPoint(iNumMajors);
+            FixedPoint xUnawareRatio = FixedPoint(1) - xAwareRatio;
             iDiscoverChanceAwareness =
                 (FixedPoint(iDiscoverChanceAwarenessMax) * xUnawareRatio).AsInt();
             if (iDiscoverChanceAwareness < iDiscoverChanceAwarenessMin + 1)
@@ -399,7 +397,7 @@ void SecretSocietyManager::AttemptDiscoverSociety(
     sEvent.Format("Attempted Discovery by Player %d (chance = %d out of %d)",
         ePlayer, iDiscoverChance, iDiscoverChanceMax);
     LogEvent(eSociety, sEvent);
-    const int iRoll = EditParent()->GetRandNum(
+    int iRoll = EditParent()->GetRandNum(
         100, "Rolling for chance to discover a Secret Society");
     if (iDiscoverChance > iRoll) DiscoverSociety(ePlayer, eSociety, kDiscoveryLocation);
 }
@@ -462,7 +460,7 @@ void SecretSocietyManager::DiscoverSociety(GameCore::PlayerTypes ePlayer,
                                           GameCore::PlotCoord kDiscoveryLocation) {
     if (!Player::Manager::Get().IsMajor(ePlayer) ||
         eSociety == GameCore::SecretSocietyTypes(-1) || !IsAllowedToUse(ePlayer)) return;
-    const bool bFirstDiscoveryForPlayer = !IsAwareOfAnySociety(ePlayer);
+    bool bFirstDiscoveryForPlayer = !IsAwareOfAnySociety(ePlayer);
     if (!GetSociety(eSociety)) CreateSociety(eSociety, kDiscoveryLocation);
     GameCore::Game::SecretSociety * pkSociety = EditSociety(eSociety);
     if (!pkSociety || IsAware(ePlayer, eSociety)) return;
@@ -577,14 +575,9 @@ bool SecretSocietyManager::IsKnownMemberOfDifferentSociety(
         !IsMemberOfAnySociety(eOtherPlayer)) return false;
     for (auto it = vSocieties.begin(), itEnd = vSocieties.end(); it != itEnd; ++it) {
         const GameCore::Game::SecretSociety & kSociety = *it;
-        unsigned char bMembershipState = 3;
-        if (!IsMember(eViewingPlayer, kSociety.m_eType)) {
-            if (IsAware(eViewingPlayer, kSociety.m_eType))
-                bMembershipState = IsMember(eOtherPlayer, kSociety.m_eType);
-        }
-        bMembershipState &= 3;
-        if (bMembershipState == 3) continue;
-        if (bMembershipState) return true;
+        if (IsMember(eViewingPlayer, kSociety.m_eType)) continue;
+        if (!IsAware(eViewingPlayer, kSociety.m_eType)) continue;
+        if (IsMember(eOtherPlayer, kSociety.m_eType)) return true;
     }
     return false;
 }

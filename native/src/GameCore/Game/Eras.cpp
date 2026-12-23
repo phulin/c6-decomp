@@ -269,8 +269,8 @@ bool Eras::HasHeroicGoldenAge(GameCore::PlayerTypes ePlayer) const {
         m_vCurrentChoices.get()[iPlayer].vActiveCommemorations.size());
     const int iTotalCommemorations = iActiveCommemorations +
         m_vCurrentChoices.get()[iPlayer].iNumAllowedCommemorations;
-    if (iTotalCommemorations <= 1) return false;
-    return true;
+     if (iTotalCommemorations > 1) return true;
+     return false;
 }
 
 // Linux XP2 RVA 0x299a2a0
@@ -309,15 +309,16 @@ void Eras::Commemorate(GameCore::PlayerTypes ePlayer, GameCore::CommemorationTyp
 
     GameCore::Interfaces::ILogFile1* pLog = Context::Globals::GetLogging()->GetLogFile(0x40c815e3u);
     if (!pLog || !pLog->IsEnabled()) return;
+    const auto eCurrentEra = GetCurrentEra();
     const GameCore::Definition::Era* const pkEraInfo =
-        Definitions::GetEraDefinitions().At(static_cast<uint>(GetCurrentEra()));
+        Definitions::GetEraDefinitions().At(static_cast<uint>(eCurrentEra));
     if (!pkEraInfo) return;
     const GameCore::Player::Instance& kPlayer = Context::Globals::GetPlayer(ePlayer);
     ::String::Basic sLogString("");
     const GameCore::Definition::CommemorationType* const pkCommemorationInfo =
         Definitions::GetCommemorationTypeDefinitions().Find(static_cast<uint>(eCommemoration));
     if (!pkCommemorationInfo) return;
-    sLogString.Format("%d, %s, %s, %s", pkGame->GetCurrentGameTurn(), pkEraInfo->GetName(),
+    sLogString.Format("%d, %s, %s, %s", GetParent()->GetCurrentGameTurn(), pkEraInfo->GetName(),
         kPlayer.GetCivilizationDescription(), pkCommemorationInfo->GetCommemorationType());
     pLog->Message(sLogString.c_str());
 }
@@ -344,8 +345,8 @@ void Eras::ComplimentPrideMoment(GameCore::PlayerTypes ePlayer, int iMomentID) {
     if (iPlayer == -1 || iPlayer >= static_cast<int>(m_vCurrentChoices.get().size())) return;
     const auto& vChoices = m_vCurrentChoices.get()[iPlayer].vComplimentOptions;
     bool bValidMoment = false;
-    for (auto iValidID = vChoices.begin(); iValidID != vChoices.end(); ++iValidID) {
-        if (*iValidID == iMomentID) {
+    for (int iValidID : vChoices) {
+        if (iValidID == iMomentID) {
             bValidMoment = true;
             break;
         }
@@ -357,7 +358,7 @@ void Eras::ComplimentPrideMoment(GameCore::PlayerTypes ePlayer, int iMomentID) {
     const GameCore::Game::History::Moment* const pkMoment =
         GameCore::Game::History::Manager::Get().GetMomentByID(iMomentID);
     if (!pkMoment) return;
-    const GameCore::PlayerTypes eRecipient = pkMoment->GetActingPlayerID();
+    GameCore::PlayerTypes eRecipient = pkMoment->GetActingPlayerID();
     if (eRecipient == GameCore::PlayerTypes::NO_PLAYER) return;
     pkGame->GetSignals().OnPrideMomentComplimented.Dispatch(
         iMomentID, pkMoment->GetType(), ePlayer, eRecipient);
@@ -1174,23 +1175,35 @@ void Eras::DoTurn() {
      if (!Context::Globals::IsPlayerAlive(ePlayer)) return;
      GameCore::Player::Instance& kPlayer = Context::Globals::GetPlayer(ePlayer);
      if (!kPlayer.IsMajor()) return;
-     const GameCore::Definition::Difficulty* const pDifficultyDef =
+     const GameCore::Definition::Difficulty* pDifficultyDef =
          Definitions::GetDifficultyDefinitions().At(static_cast<uint>(kPlayer.GetHandicap()));
      if (!pDifficultyDef) return;
      const uint uiProperty = static_cast<uint>(kPlayer.IsHuman()
          ? GameCore::Definition::Properties::Types::DARK_AGE_CITIES_LOST_PLAYER
          : GameCore::Definition::Properties::Types::DARK_AGE_CITIES_LOST_AI);
-     const int iPercentCitiesLost = pDifficultyDef->GetProperty(uiProperty);
+     const int numCities = pDifficultyDef->GetProperty(uiProperty);
      const GameCore::Player::Manager& kPlayerManager = GameCore::Player::Manager::GetInstance();
      const auto& vFreeCityIDs = kPlayerManager.GetAliveFreeCityIDs();
      auto itFreeCity = vFreeCityIDs.begin();
-     if (itFreeCity == vFreeCityIDs.end() || iPercentCitiesLost == 0) return;
-     const GameCore::PlayerTypes eFreeCitiesPlayer = *itFreeCity;
+     GameCore::PlayerTypes eFreeCitiesPlayer = GameCore::PlayerTypes::NO_PLAYER;
+     if (itFreeCity != vFreeCityIDs.end()) {
+         if (numCities == 0) return;
+         eFreeCitiesPlayer = *itFreeCity;
+     } else {
+         return;
+     }
      if (eFreeCitiesPlayer == GameCore::PlayerTypes::NO_PLAYER) return;
 
      ::Types::Vector<GameCore::Player::CityID, ::Types::LinearAlloc::Default<1, 0>> kCities;
-     for (auto& kCity : kPlayer.EditCities()) {
-         if (!kCity.IsCapital()) kCities.push_back(kCity.GetComponentID());
+     GameCore::Player::Cities& kCityRange = kPlayer.EditCities();
+     auto itCity = kCityRange.begin();
+     const auto itCityEnd = kCityRange.end();
+     if (itCity != itCityEnd) {
+         do {
+             GameCore::City::Instance& kCity = *itCity;
+             if (!kCity.IsCapital()) kCities.push_back(kCity.GetComponentID());
+             ++itCity;
+         } while (itCity != itCityEnd);
      }
      // Linux XP2 RVA 0x299b4e0
     eastl::sort(kCities.begin(), kCities.end(), [](
@@ -1207,13 +1220,13 @@ void Eras::DoTurn() {
          return xFirstLoyalty < xSecondLoyalty;
      });
 
-     int iCityToFlip = static_cast<int>(std::round(
-         static_cast<float>(kCities.size() * iPercentCitiesLost) / 100.0f));
+     uint iCityToFlip = static_cast<int>(std::round(
+         static_cast<float>(kCities.size() * numCities) / 100.0f));
      if (iCityToFlip == 0 && kCities.size() != 0) iCityToFlip = 1;
      for (unsigned long iCity = 0; iCity < static_cast<unsigned long>(iCityToFlip) && iCity < kCities.size(); ++iCity) {
-         GameCore::City::Instance* const pFlippingCity = GameCore::City::CManager::EditCity(kCities[iCity]);
+         GameCore::City::Instance* pFlippingCity = GameCore::City::CManager::EditCity(kCities[iCity]);
          if (!pFlippingCity) continue;
-         GameCore::Game::Instance* const pkGame = Context::Globals::EditGame();
+         GameCore::Game::Instance* pkGame = Context::Globals::EditGame();
          if (!pkGame) break;
          pkGame->GetSignals().OnCityLostToDarkAge.Dispatch(pFlippingCity);
          kPlayer.EditTurnManager().TransferCityByCulturalIdentity(pFlippingCity, eFreeCitiesPlayer);
@@ -1234,23 +1247,24 @@ void Eras::DoTurn() {
          const int iPlayer = static_cast<int>(ePlayer);
          vPreviousGoldenAges[iPlayer] = HasGoldenAge(ePlayer);
          vPreviousDarkAges[iPlayer] = HasDarkAge(ePlayer);
-     }
-
-     for (GameCore::PlayerTypes ePlayer : Context::Globals::GetPlayerManager().GetAliveMajorIDs()) {
-         const int iPlayer = static_cast<int>(ePlayer);
-         const bool bWasGoldenAge = vPreviousGoldenAges[iPlayer];
-         const bool bWasDarkAge = vPreviousDarkAges[iPlayer];
          SetDarkAge(ePlayer, false);
          SetGoldenAge(ePlayer, false);
          const int iScore = GetPlayerCurrentScore(ePlayer);
          if (iScore >= GetPlayerGoldenAgeThreshold(ePlayer)) {
              SetGoldenAge(ePlayer, true);
              Reporting::Event::Send(Reporting::Event::Type(0x2c333ac8u), iPlayer);
-             if (bWasDarkAge && iPlayer < static_cast<int>(m_vCurrentChoices.get().size())) {
-                 const auto& kChoices = m_vCurrentChoices.get()[iPlayer];
-                 int iNumAllowedCommemorations = static_cast<int>(kChoices.vCommemorateOptions.size());
+             if (vPreviousDarkAges[iPlayer] &&
+                 iPlayer < m_vCurrentChoices.get().size()) {
+                 int iNumAllowedCommemorations = static_cast<int>(
+                    m_vCurrentChoices.get()[iPlayer].vCommemorateOptions.size());
                  const int iMaxCommemorations = Context::Globals::GetParameters()->COMMEMORATE_OPTIONS_MAX();
-                 if (iNumAllowedCommemorations > iMaxCommemorations) iNumAllowedCommemorations = iMaxCommemorations;
+                 if (iNumAllowedCommemorations < iMaxCommemorations) {
+                     iNumAllowedCommemorations = static_cast<int>(
+                        m_vCurrentChoices.get()[iPlayer].vCommemorateOptions.size());
+                 } else {
+                     iNumAllowedCommemorations =
+                        Context::Globals::GetParameters()->COMMEMORATE_OPTIONS_MAX();
+                 }
                  m_vCurrentChoices.edit()[iPlayer].iNumAllowedCommemorations = iNumAllowedCommemorations;
              }
              GameCore::Player::Instance& kPlayer = Context::Globals::EditPlayer(ePlayer);
@@ -1262,22 +1276,23 @@ void Eras::DoTurn() {
              Reporting::Event::Send(Reporting::Event::Type(0x2c333ac8u), iPlayer);
              HandleDarkAgeCityLoss(ePlayer);
          }
-         if (iPlayer >= static_cast<int>(m_vCurrentThresholds.get().size())) continue;
-         auto& kThresholds = m_vCurrentThresholds.edit()[iPlayer];
-         if (kThresholds.vThresholdShifts.size() != 11) continue;
-         kThresholds.vThresholdShifts[9] = 0;
-         kThresholds.SetBaseline(iScore);
+         if (iPlayer < 0 || iPlayer >= static_cast<int>(m_vCurrentThresholds.get().size())) continue;
+         if (m_vCurrentThresholds.get()[iPlayer].vThresholdShifts.size() != 11) continue;
+         m_vCurrentThresholds.edit()[iPlayer].vThresholdShifts[9] = 0;
+         m_vCurrentThresholds.edit()[iPlayer].SetBaseline(iScore);
          RecalculateThresholdShifts(ePlayer, eNewEra);
          if (HasGoldenAge(ePlayer)) {
-             kThresholds.vThresholdShifts[7] +=
-                 Context::Globals::GetParameters()->THRESHOLD_SHIFT_PER_PAST_GOLDEN_AGE();
+             int iThresholdShift =
+                Context::Globals::GetParameters()->THRESHOLD_SHIFT_PER_PAST_GOLDEN_AGE();
+            m_vCurrentThresholds.edit()[iPlayer].vThresholdShifts[7] += iThresholdShift;
          } else if (HasDarkAge(ePlayer)) {
-             kThresholds.vThresholdShifts[8] +=
-                 Context::Globals::GetParameters()->THRESHOLD_SHIFT_PER_PAST_DARK_AGE();
+             int iThresholdShift =
+                Context::Globals::GetParameters()->THRESHOLD_SHIFT_PER_PAST_DARK_AGE();
+            m_vCurrentThresholds.edit()[iPlayer].vThresholdShifts[8] += iThresholdShift;
          }
          Reporting::Event::Send(Reporting::Event::Type(0x2c333ac8u), iPlayer);
      }
-     LogGoldenAgesAndDarkAges(eOldEra, vPreviousGoldenAges, vPreviousDarkAges);
+     LogGoldenAgesAndDarkAges(eNewEra, vPreviousGoldenAges, vPreviousDarkAges);
  }
 
 
@@ -1556,14 +1571,14 @@ void Eras::DoTurn() {
      Reporting::Event::Send(Reporting::Event::Type(0x788b7534u), iPlayer, iAmount);
 
      if (Context::Globals::GetLogging()->GetTypeLevel(0xb10225beu) != 0 && iScoreType != 0) {
-         GameCore::Interfaces::ILogFile1* const pLog =
+         GameCore::Interfaces::ILogFile1* pLog =
              Context::Globals::GetLogging()->GetLogFile(0x40c815e3u);
          if (pLog && pLog->IsEnabled()) {
              const GameCore::Player::Instance& kPlayer = Context::Globals::GetPlayer(ePlayer);
              const GameCore::Definition::Era* const pkEraInfo =
                  Definitions::GetEraDefinitions().At(static_cast<uint>(GetCurrentEra()));
              if (pkEraInfo) {
-                 static const char* ScoreNames[] = {
+                 static const char* const ScoreNames[] = {
                      "PRIDE_MOMENT", "TECH_BOOST", "CIVIC_BOOST", "CITY_RELIGION_CONVERSIONS",
                      "DISTRICT_CONSTRUCTIONS", "CORPS_KILLED", "ARMY_KILLED", "NON_BARBARIAN_UNIT_KILLS",
                      "TRADE_ROUTE_COMPLETIONS", "MAP_DISCOVERIES", "NON_BARBARIAN_UNIT_SEA_KILLS",
