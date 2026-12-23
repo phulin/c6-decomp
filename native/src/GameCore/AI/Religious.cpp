@@ -10,7 +10,7 @@
 #include "GameCore/AI/Control/Handle.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/GENERALIZEDASSIGNMENT_ALGORITHM/Functions.hpp"
-#include "../../../../include/GameCore/BoundedKnapsack.hpp"
+#include "GameCore/BoundedKnapsack.inl"
 #include "GameCore/AI/Religious.hpp"
 #include "FAutoArchive.hpp"
 #include "GameCore/AI/BeliefAnalysis.hpp"
