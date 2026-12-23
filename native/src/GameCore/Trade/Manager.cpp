@@ -5,6 +5,8 @@
 #include "GameCore/Message/Functions.inl"
 #include "FAutoArchiveClassContainer.inl"
 #include "FAutoVariableConstructor.inl"
+#include "FAutoVariableAccess.inl"
+#include "FAutoVariableDestructor.inl"
 #include "FixedPointT.inl"
 #include "GameCore/Trade/Manager.hpp"
 #include "GameCore/Game/Instance.hpp"
@@ -59,8 +61,6 @@
 #include "GameCore/Reporting/Notification/Type.inl"
 #include "Localization/Functions.hpp"
 #include "Platform/Memory.hpp"
-#include "FAutoVariableAccess.inl"
-#include "FAutoVariableDestructor.inl"
 #include "GameCore/Definition/Route.hpp"
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Unit/Trade.hpp"
@@ -156,7 +156,7 @@ void Manager::LogEvent(const char * event, Player::CityID originCity,
 void Manager::StartRoute(Unit::Instance & traderUnit, Player::CityID originCity,
                          Player::CityID destinationCity, ResourceTypes resourceType) {
     Player::Instance & originPlayer = Context::Globals::GetGame()->GetPlayer(originCity.GetOwner());
-    City::Instance * pOriginCity = City::CManager::EditCity(originCity);
+    const City::Instance * pOriginCity = City::CManager::GetCity(originCity);
     City::Instance * pDestinationCity = City::CManager::EditCity(destinationCity);
     if (!pOriginCity || !pDestinationCity) return;
     if (!CanStartRouteWithResource(originCity, destinationCity, resourceType)) return;
@@ -195,17 +195,17 @@ void Manager::StartRoute(Unit::Instance & traderUnit, Player::CityID originCity,
     if (pPath) UpdateCitiesAlongPath(*pPath, originPlayer.GetID(), 1);
 
     if (originPlayer.GetTrade().IsImmediateTradingPost()) {
-        const City::Trade & originTrade = pOriginCity->GetTrade();
-        const PlayerTypes originOwner = originCity.GetOwner();
-        if (!originTrade.HasActiveTradingPost(originOwner) && !originTrade.HasInactiveTradingPost(originOwner)) {
-            Context::Globals::GetGame()->GetSignals().OnTradingPostChanged.Dispatch(
-                *pOriginCity, originPlayer.GetID(), true);
-            pOriginCity->EditTrade().SetHasConstructedTradingPost(originOwner, true);
+        if (!pDestinationCity->GetTrade().HasActiveTradingPost(originCity.GetOwner()) &&
+            !pDestinationCity->GetTrade().HasInactiveTradingPost(originCity.GetOwner())) {
+            Context::Globals::GetGame()->GetSignals().TradePostToBeCreated.Dispatch(
+                pDestinationCity, originPlayer);
+            pDestinationCity->EditTrade().SetHasConstructedTradingPost(originCity.GetOwner(), true);
             Localization::String szMessage = Localization::Lookup("LOC_NOTIFICATION_TRADING_POST_CREATED_MESSAGE");
             Localization::String szSummary = Localization::Lookup("LOC_NOTIFICATION_TRADING_POST_IMMEDIATELY_CREATED_SUMMARY");
-            szSummary << pOriginCity->GetName();
+            szSummary << pDestinationCity->GetName();
             Reporting::Notification::Type notificationType(0xb2a63b95u);
-            Reporting::Notification::Send(originOwner, notificationType, pOriginCity->GetLocation(), szMessage, szSummary);
+            Reporting::Notification::Send(originCity.GetOwner(), notificationType, pDestinationCity->GetLocation(),
+                                          szMessage, szSummary);
         }
     }
 
@@ -271,32 +271,31 @@ void Manager::ExpireRoute(Player::CityID originCity, Player::CityID destinationC
     City::Instance * pOriginCity = City::CManager::EditCity(originCity);
     City::Instance * pDestinationCity = City::CManager::EditCity(destinationCity);
     if (pOriginCity && pDestinationCity) {
-        const PlayerTypes routePlayer = originCity.GetOwner();
-        const City::Trade & originTrade = pOriginCity->GetTrade();
-        if (!originTrade.HasActiveTradingPost(routePlayer) && !originTrade.HasInactiveTradingPost(routePlayer)) {
-            Player::Instance & owner = Context::Globals::GetPlayer(routePlayer);
-            Context::Globals::GetGame()->GetSignals().OnTradingPostChanged.Dispatch(
-                *pOriginCity, owner.GetID(), true);
-            pOriginCity->EditTrade().SetHasConstructedTradingPost(routePlayer, true);
+        if (!pOriginCity->GetTrade().HasActiveTradingPost(originCity.GetOwner()) &&
+            !pOriginCity->GetTrade().HasInactiveTradingPost(originCity.GetOwner())) {
+            Player::Instance & owner = Context::Globals::GetPlayer(originCity.GetOwner());
+            Context::Globals::GetGame()->GetSignals().TradePostToBeCreated.Dispatch(
+                pOriginCity, owner);
+            pOriginCity->EditTrade().SetHasConstructedTradingPost(originCity.GetOwner(), true);
             Localization::String szMessage = Localization::Lookup("LOC_NOTIFICATION_TRADING_POST_CREATED_MESSAGE");
             Localization::String szSummary = Localization::Lookup("LOC_NOTIFICATION_TRADING_POST_CREATED_SUMMARY");
             szSummary << pOriginCity->GetName();
             Reporting::Notification::Type notificationType(0xb2a63b95u);
-            Reporting::Notification::Send(routePlayer, notificationType, pOriginCity->GetLocation(),
+            Reporting::Notification::Send(originCity.GetOwner(), notificationType, pOriginCity->GetLocation(),
                                           szMessage, szSummary);
         }
-        const City::Trade & destinationTrade = pDestinationCity->GetTrade();
-        if (!destinationTrade.HasActiveTradingPost(routePlayer) &&
-            !destinationTrade.HasInactiveTradingPost(routePlayer)) {
-            Player::Instance & owner = Context::Globals::GetPlayer(routePlayer);
-            Context::Globals::GetGame()->GetSignals().OnTradingPostChanged.Dispatch(
-                *pDestinationCity, owner.GetID(), true);
-            pDestinationCity->EditTrade().SetHasConstructedTradingPost(routePlayer, true);
+        if (!pDestinationCity->GetTrade().HasActiveTradingPost(originCity.GetOwner()) &&
+            !pDestinationCity->GetTrade().HasInactiveTradingPost(originCity.GetOwner())) {
+            Player::Instance & owner = Context::Globals::GetPlayer(originCity.GetOwner());
+            Context::Globals::GetGame()->GetSignals().TradePostToBeCreated.Dispatch(
+                pDestinationCity, owner);
+            pDestinationCity->EditTrade().SetHasConstructedTradingPost(originCity.GetOwner(), true);
             Localization::String szMessage = Localization::Lookup("LOC_NOTIFICATION_TRADING_POST_CREATED_MESSAGE");
             Localization::String szSummary = Localization::Lookup("LOC_NOTIFICATION_TRADING_POST_CREATED_SUMMARY");
             szSummary << pDestinationCity->GetName();
             Reporting::Notification::Type notificationType(0xb2a63b95u);
-            Reporting::Notification::Send(routePlayer, notificationType, pDestinationCity->GetLocation(),
+            Reporting::Notification::Send(originCity.GetOwner(), notificationType,
+                                          pDestinationCity->GetLocation(),
                                           szMessage, szSummary);
         }
     }
@@ -316,8 +315,9 @@ void Manager::PlaceRoadAlongPath(const PlotIndexArray & pathPlots, PlayerTypes t
         if (routeType == RouteTypes::NO_ROUTE) continue;
         if (!pMap->GetRouteBuilder().CanHaveRoute(pPlot, routeType)) continue;
         if (pPlot->GetRouteType() != routeType || pPlot->IsRoutePillaged()) {
+            Map::Route::Builder & routeBuilder = Map::EditInstance().GetRouteBuilder();
             Map::Plot::Instance * editPlot = Map::EditInstance().EditPlot(plotIndex);
-            Map::EditInstance().GetRouteBuilder().SetRouteType(editPlot, routeType, tradePlayer);
+            routeBuilder.SetRouteType(editPlot, routeType, tradePlayer);
         }
         if (!pPlot->IsRoute()) continue;
         Map::Route::Connections nConnectivityMask =
@@ -1353,8 +1353,8 @@ void Manager::OnCityDestroyed(City::Instance * city) {
 // Linux XP2 RVA 0x2c06c60
 void Manager::CleanupRemovedRoute(const CityRouteInfo & removedRoute, bool relocateTrader,
                                   RouteEndedReason reason) {
-    const Player::CityID originCity = removedRoute.m_kOriginCity;
-    const Player::CityID destinationCity = removedRoute.m_kDestinationCity;
+    const Player::CityID & originCity = removedRoute.m_kOriginCity;
+    const Player::CityID & destinationCity = removedRoute.m_kDestinationCity;
     const Route & route = removedRoute.m_kRoute;
     if (!originCity.IsValid() || originCity.GetOwner() == PlayerTypes::NO_PLAYER) return;
     if (!destinationCity.IsValid() || destinationCity.GetOwner() == PlayerTypes::NO_PLAYER) return;
@@ -1387,6 +1387,8 @@ void Manager::CleanupRemovedRoute(const CityRouteInfo & removedRoute, bool reloc
     const bool successfulCompletion = reason == RouteEndedReason::EXPIRED;
     Context::Globals::GetGame()->GetSignals().OnTradeRouteEnded.Dispatch(
         pOwner, pDestinationPlayer, originCity, destinationCity, successfulCompletion);
+    Reporting::Event::Type tradeEnded(0x20f2116e);
+    Reporting::Event::Send(tradeEnded, static_cast<int>(pOwner->GetID()));
     if (pPath) {
         const Map::Instance & map = kMap;
         for (int iPlot : *pPath) {
