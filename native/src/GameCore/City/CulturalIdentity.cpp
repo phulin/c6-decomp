@@ -882,7 +882,7 @@ GameCore::PlayerTypes CulturalIdentity::GetPotentialTransferPlayer() const {
     xPlayers.reserve(kPlayerManager.GetAliveMajorsCount());
     for (const GameCore::Player::Instance* pPlayer : kPlayerManager.GetAliveMajors()) {
         if (!pPlayer) continue;
-        GameCore::City::PlayerTotalIdentityPressure kPressure{};
+        GameCore::City::PlayerTotalIdentityPressure kPressure;
         kPressure.ePlayer = pPlayer->GetID();
         kPressure.xIdentityPressure = FixedPoint(0);
         xPlayers.push_back(kPressure);
@@ -1007,7 +1007,7 @@ GameCore::FixedPoint CulturalIdentity::GetLoyaltyPerTurnFromIdentityPressureRati
             const GameCore::Player::Instance& kIdentityPlayer = Context::Globals::GetPlayer(eIdentityPlayer);
             const GameCore::Player::Instance& kCityPlayer = Context::Globals::GetPlayer(eCityPlayer);
             if (eIdentityPlayer != eCityPlayer && kIdentityPlayer.GetTeam() == kCityPlayer.GetTeam()) return;
-            GameCore::City::CityIdentityPressure kPressure{};
+            GameCore::City::CityIdentityPressure kPressure;
             kPressure.kCityID = pkSourceCity->GetComponentID();
             const CulturalIdentity& kSourceIdentity = pkSourceCity->GetCulturalIdentity();
             kPressure.xIdentityPressureFromOwnership = kSourceIdentity.GetIdentityPressureFromOwnership(eCityPlayer);
@@ -1092,7 +1092,7 @@ GameCore::FixedPoint CulturalIdentity::GetIdentityPerTurnFromNearbyGovernors(
             }
             const FixedPoint xGovernorPressure(iPressure);
             if (pkSourcesList) {
-                GameCore::City::GovernorIdentityPressure kGovernorIdentityPressure{};
+                GameCore::City::GovernorIdentityPressure kGovernorIdentityPressure;
                 kGovernorIdentityPressure.kCityID = pkAssignedCity->GetComponentID();
                 kGovernorIdentityPressure.eGovernorOwner = ePlayer;
                 kGovernorIdentityPressure.xIdentityPressureFromGovernor = xGovernorPressure;
@@ -1141,7 +1141,7 @@ GameCore::FixedPoint CulturalIdentity::GetIdentityPerTurnFromNearbyGreatWorks(
             if (iNumGreatWorks <= 0) continue;
             const FixedPoint xPressure = xPerGreatWork * FixedPoint(iNumGreatWorks);
             if (pkSourcesList) {
-                GameCore::City::GreatWorkIdentityPressure kPressure{};
+                GameCore::City::GreatWorkIdentityPressure kPressure;
                 kPressure.kCityID = pkSourceCity->GetComponentID();
                 kPressure.eGreatWorkOwner = ePlayer;
                 kPressure.xIdentityPressureFromGreatWork = xPressure;
@@ -1190,7 +1190,7 @@ GameCore::FixedPoint CulturalIdentity::GetIdentityPerTurnFromNearbyWonders(
             if (iNumWonders <= 0) continue;
             const FixedPoint xPressure = xPerWonder * FixedPoint(iNumWonders);
             if (pkSourcesList) {
-                GameCore::City::WonderIdentityPressure kPressure{};
+                GameCore::City::WonderIdentityPressure kPressure;
                 kPressure.kCityID = pkSourceCity->GetComponentID();
                 kPressure.eWonderOwner = ePlayer;
                 kPressure.xIdentityPressureFromWonder = xPressure;

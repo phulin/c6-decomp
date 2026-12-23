@@ -238,7 +238,11 @@ bool OperationTeam::MatchUnitsForFormation(GameCore::UnitAITypes combatTag, Game
             }
         }
         if (!best) continue;
-        m_formationPairs.push_back({unit->GetID(), best->GetID(), unit->GetLocation()});
+        FormationPairs meetup;
+        meetup.FirstUnit = unit->GetID();
+        meetup.SecondUnit = best->GetID();
+        meetup.Location = unit->GetLocation();
+        m_formationPairs.push_back(meetup);
         if (bestTurns > 1) ready = false;
     }
     return ready;
