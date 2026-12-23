@@ -75,6 +75,7 @@ bool RaidClan::CanStart(const GameCore::Unit::Instance* pkUnit, const Command&,
     if (improvement == ImprovementTypes{-1} || improvement != m_eBarbCampImprovement) return false;
 
     eastl::vector<Localization::String, eastl::allocator> failureTexts;
+    bool canStart = true;
     auto* tribe = Barbarian::Manager::Edit().GetTribeByCampLocation(location);
     if (!tribe) return false;
 
@@ -82,16 +83,14 @@ bool RaidClan::CanStart(const GameCore::Unit::Instance* pkUnit, const Command&,
         static_cast<uint32_t>(tribe->GetTribeType()));
     if (!tribeDefinition) return false;
 
-    const int raidInterval = static_cast<int>(tribeDefinition->GetProperty(0xbe5fbb29u));
-    bool canStart = true;
-    if (raidInterval > 0) {
+    if (const int raidInterval = static_cast<int>(tribeDefinition->GetProperty(0xbe5fbb29u));
+        raidInterval > 0) {
         const auto owner = pkUnit->GetOwner();
         const int lastTurn = tribe->GetStats(owner).m_iLastTurnRaided;
         if (lastTurn >= 0) {
             const int currentTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
             const int turnsSinceLastRaid = currentTurn - lastTurn;
-            const int turnsRemaining = raidInterval - turnsSinceLastRaid;
-            if (turnsRemaining > 0) {
+            if (const int turnsRemaining = raidInterval - turnsSinceLastRaid; turnsRemaining > 0) {
                 Localization::String text("LOC_UNITCOMMAND_FAILURE_CLANS_RECENTLY_RAIDED");
                 text << turnsRemaining;
                 failureTexts.push_back(text);

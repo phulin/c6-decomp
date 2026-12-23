@@ -44,8 +44,13 @@ Wake::Wake() {
 
 // Linux XP2 RVA 0x2d92140
 bool Wake::CanStart(const GameCore::Unit::Instance* pkUnit, const Command& kRequest, bool bIsExclusionTest, ResultsType* pkResults) {
-    return pkUnit->GetActivityType() != UnitActivityTypes::ACTIVITY_INTERCEPT &&
-           !pkUnit->GetEspionage().IsEscapingSpy() && !pkUnit->IsAutomated() && pkUnit->IsWaiting();
+    bool canStart = true;
+    if (pkUnit->GetActivityType() == UnitActivityTypes::ACTIVITY_INTERCEPT ||
+        pkUnit->GetEspionage().IsEscapingSpy() || pkUnit->IsAutomated() ||
+        !pkUnit->IsWaiting()) {
+        canStart = false;
+    }
+    return canStart;
 }
 
 // Linux XP2 RVA 0x2d92190
