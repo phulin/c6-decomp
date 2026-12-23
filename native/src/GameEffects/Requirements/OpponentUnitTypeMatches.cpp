@@ -38,8 +38,8 @@ void OpponentUnitTypeMatches::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x237bf00
 bool OpponentUnitTypeMatches::OnInitialize(const GameEffects::RequirementParameters & parameters) {
     ArgumentProcessor args(parameters);
-    const auto unitType = args.GetDefinitionIndex(
-        "UnitType", GameCore::Definitions::GetUnitDefinitions(), UINT32_MAX);
+    const GameCore::UnitTypes eUnitType = static_cast<GameCore::UnitTypes>(args.GetDefinitionIndex(
+        "UnitType", GameCore::Definitions::GetUnitDefinitions(), UINT32_MAX));
     auto * playerInterface = GetContext()->QueryInterface<GameEffects::IPlayerInterface>();
     auto * combatInterface = GetSubject()->QueryInterface<GameEffects::IProposedCombatInterface>();
     RequirementState state = RequirementState::NeverMet;
@@ -50,9 +50,9 @@ bool OpponentUnitTypeMatches::OnInitialize(const GameEffects::RequirementParamet
             ? combat->DefendingUnit
             : combat->AttackingUnit;
         if (unit) {
-            const auto & owner = GameCore::Context::Globals::GetPlayer(unit->GetOwner());
+            GameCore::Player::Instance & kOwner = GameCore::Context::Globals::GetPlayer(unit->GetOwner());
             const auto type = unit->GetType();
-            state = type == owner.GetUnits().GetBuildUnit(static_cast<GameCore::UnitTypes>(unitType))
+            state = type == kOwner.GetUnits().GetBuildUnit(eUnitType)
                 ? RequirementState::AlwaysMet
                 : RequirementState::NeverMet;
         }
