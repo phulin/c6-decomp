@@ -2,6 +2,7 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/ScoringAccess.inl"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Scoring.hpp"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
@@ -22,11 +23,11 @@ namespace GameEffects::Requirements::Victory {
 void AddStatusIcon(const char* statusName, GameCore::TeamTypes subTeamID,
                    GameEffects::LocalizedString& str, const GameCore::Player::TeamMap& teamsMap,
                    GameEffects::Requirements::Victory::GetScoreFunction scoringFunction) {
+    GameEffects::SubRequirementState subStatus = GameEffects::SubRequirementState::InProgress;
     TeamScoreVec team_scores;
     CalculatePoints(team_scores, teamsMap, scoringFunction);
     FilterByHighestScore(team_scores);
 
-    GameEffects::SubRequirementState subStatus = GameEffects::SubRequirementState::InProgress;
     if (ContainsTeam(team_scores, subTeamID)) {
         subStatus = team_scores.size() == 1 ? GameEffects::SubRequirementState::Completed
                                             : GameEffects::SubRequirementState::Tied;
@@ -155,42 +156,47 @@ bool ScoreTieBreaker(TeamScoreVec& team_scores, GameCore::TeamTypes my_team) {
         std::get<1>(team) = score;
     }
     FilterByHighestScore(team_scores);
-    if (!ContainsTeam(team_scores, my_team)) return false;
-    if (team_scores.size() == 1) return true;
-
-    const auto& definitions = GameCore::Definitions::GetScoringLineItemDefinitions();
-    std::vector<const GameCore::Definition::ScoringLineItem*> sorted(definitions.begin(), definitions.end());
-    ASL::StdLib::Sort::sort(sorted.begin(), sorted.end(),
-        // Linux XP2 RVA 0x240a6a0
-        [](const GameCore::Definition::ScoringLineItem* const& a,
-           const GameCore::Definition::ScoringLineItem* const& b) {
-            return a->GetTieBreakerPriority() > b->GetTieBreakerPriority();
-        });
-
-    for (const auto*& lineItem : sorted) {
-        for (TeamScoreVec::value_type& team : team_scores) {
-            int score = 0;
-            const auto* teamPlayers = std::get<0>(team);
-            if (teamPlayers) {
-                for (GameCore::Player::Instance* const& player : *teamPlayers) {
-                    if (player) score += player->GetScoring().GetRawScore(lineItem);
-                }
-            }
-            std::get<1>(team) = score;
-        }
-        FilterByHighestScore(team_scores);
-        if (!ContainsTeam(team_scores, my_team)) return false;
+    if (ContainsTeam(team_scores, my_team)) {
         if (team_scores.size() == 1) return true;
-    }
 
-    auto& playerManager = GameCore::Context::Globals::GetPlayerManager();
-    const auto p = std::min_element(team_scores.begin(), team_scores.end(),
-        // Linux XP2 RVA 0x23f9060
-        [&playerManager](const TeamScoreVec::value_type& a, const TeamScoreVec::value_type& b) {
-            return std::abs(static_cast<int>(playerManager.GetListTeamID(std::get<0>(a)))) <
-                   std::abs(static_cast<int>(playerManager.GetListTeamID(std::get<0>(b))));
-        });
-    return p != team_scores.end() && playerManager.GetListTeamID(std::get<0>(*p)) == my_team;
+        const auto& definitions = GameCore::Definitions::GetScoringLineItemDefinitions();
+        std::vector<const GameCore::Definition::ScoringLineItem*> sorted(definitions.begin(), definitions.end());
+        ASL::StdLib::Sort::sort(sorted.begin(), sorted.end(),
+            // Linux XP2 RVA 0x240a6a0
+            [](const GameCore::Definition::ScoringLineItem* const& a,
+               const GameCore::Definition::ScoringLineItem* const& b) {
+                return a->GetTieBreakerPriority() > b->GetTieBreakerPriority();
+            });
+
+        for (const auto*& lineItem : sorted) {
+            for (TeamScoreVec::value_type& team : team_scores) {
+                int score = 0;
+                const auto* teamPlayers = std::get<0>(team);
+                if (teamPlayers) {
+                    for (GameCore::Player::Instance* const& player : *teamPlayers) {
+                        if (player) score += player->GetScoring().GetRawScore(lineItem);
+                    }
+                }
+                std::get<1>(team) = score;
+            }
+            FilterByHighestScore(team_scores);
+            if (!ContainsTeam(team_scores, my_team)) return false;
+            if (team_scores.size() == 1) return true;
+        }
+
+        auto& playerManager = GameCore::Context::Globals::GetPlayerManager();
+        const auto p = std::min_element(team_scores.cbegin(), team_scores.cend(),
+            // Linux XP2 RVA 0x23f9060
+            [&playerManager](const TeamScoreVec::value_type& a, const TeamScoreVec::value_type& b) {
+                return std::abs(static_cast<int>(playerManager.GetListTeamID(std::get<0>(a)))) <
+                       std::abs(static_cast<int>(playerManager.GetListTeamID(std::get<0>(b))));
+            });
+        if (p != team_scores.cend()) {
+            const auto team = playerManager.GetListTeamID(std::get<0>(*p));
+            if (team == my_team) return true;
+        }
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2398b10
