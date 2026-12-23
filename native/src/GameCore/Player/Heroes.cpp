@@ -308,26 +308,28 @@ bool Heroes::CouldClaimHeroNow(GameCore::HeroClassTypes eHeroClassType) const {
     if (!manager.IsHeroClassValid(eHeroClassType)) return false;
     if (manager.GetHeroClaimPlayer(eHeroClassType) != GameCore::PlayerTypes::NO_PLAYER) return false;
 
-    const auto* hero = Definitions::GetHeroClassDefinitions().At(
+    const auto* const pkHeroInfo = Definitions::GetHeroClassDefinitions().At(
         static_cast<unsigned int>(eHeroClassType));
-    if (!hero) return false;
+    if (!pkHeroInfo) return false;
 
     const GameCore::Player::Instance& kPlayer = Context::Globals::GetPlayer(m_pkParent->GetID());
-    const auto* project = Definitions::GetProjectDefinitions().Find(hero->GetCreationProjectTypeHash());
-    if (!project) return false;
-    const auto* unit = hero->GetUnitReference();
-    if (!unit) return false;
+    const auto* const pkCreationProjectInfo = Definitions::GetProjectDefinitions().Find(
+        pkHeroInfo->GetCreationProjectTypeHash());
+    if (!pkCreationProjectInfo) return false;
+    const auto* const pkUnitInfo = pkHeroInfo->GetUnitReference();
+    if (!pkUnitInfo) return false;
 
-    const GameCore::DomainTypes domain = Definition::Utility::NameToDomainType(unit->GetDomainHash());
-    bool bDomainMet = domain == static_cast<GameCore::DomainTypes>(2);
-    const auto* requiredDistrict = project->GetPrereqDistrictReference();
-    bool bDistrictMet = requiredDistrict == nullptr;
-    for (const auto& city : kPlayer.GetCities()) {
+    const GameCore::DomainTypes eDomain =
+        Definition::Utility::NameToDomainType(pkUnitInfo->GetDomainHash());
+    bool bDomainMet = eDomain == static_cast<GameCore::DomainTypes>(2);
+    const auto* const pkDistrictInfo = pkCreationProjectInfo->GetPrereqDistrictReference();
+    bool bDistrictMet = pkDistrictInfo == nullptr;
+    for (const auto& kCity : kPlayer.GetCities()) {
         if (bDomainMet && bDistrictMet) break;
-        if (requiredDistrict && city.GetDistricts().HasPrereqDistrict(
-                static_cast<GameCore::DistrictTypes>(requiredDistrict->GetCollectionIndex())))
+        if (pkDistrictInfo && kCity.GetDistricts().HasPrereqDistrict(
+                static_cast<GameCore::DistrictTypes>(pkDistrictInfo->GetCollectionIndex())))
             bDistrictMet = true;
-        if (domain != static_cast<GameCore::DomainTypes>(2) && city.CanBuildUnitsOfDomain(domain))
+        if (eDomain != static_cast<GameCore::DomainTypes>(2) && kCity.CanBuildUnitsOfDomain(eDomain))
             bDomainMet = true;
     }
     return bDomainMet && bDistrictMet;
@@ -363,12 +365,12 @@ GameCore::HeroClassTypes Heroes::GoodyHutAttemptDiscoverHero(bool bForce) {
         iTotalChance += iChanceIncrement;
         m_iGoodyHutDiscoveryChance = iTotalChance.AsInt();
 
-        if (m_iGoodyHutDiscoveryChance.get() <= 99) {
+        if (m_iGoodyHutDiscoveryChance.get() > 99) {
+            bSuccess = true;
+        } else {
             const int iRoll = pkGame->GetRandNum(
                 100, "Rolling for chance to discover a Hero via Goody Hut");
             bSuccess = m_iGoodyHutDiscoveryChance.get() >= iRoll;
-        } else {
-            bSuccess = true;
         }
     }
 
@@ -420,9 +422,10 @@ GameCore::HeroClassTypes Heroes::InfluenceCityStateAttemptDiscoverHero(
                 xChance = Context::Globals::GetParameters()->HERO_DISCOVER_CHANCE_CITY_STATE_SUZERAIN();
             xChance = Rules::Economic::Get().AdjustForGameSpeedInverted(xChance);
         } else {
-            FixedPoint xChanceIncrement(0);
-            if (Context::Globals::GetParameters()->HERO_DISCOVER_CHANCE_CITY_STATE_INFLUENCE() >= 0)
-                xChanceIncrement = Context::Globals::GetParameters()->HERO_DISCOVER_CHANCE_CITY_STATE_INFLUENCE();
+            FixedPoint xChanceIncrement(
+                Context::Globals::GetParameters()->HERO_DISCOVER_CHANCE_CITY_STATE_INFLUENCE() >= 0
+                    ? Context::Globals::GetParameters()->HERO_DISCOVER_CHANCE_CITY_STATE_INFLUENCE()
+                    : 0);
             xChanceIncrement = Rules::Economic::Get().AdjustForGameSpeedInverted(xChanceIncrement);
             FixedPoint xTotalChance(m_aiPlayerInfluenceChances.get()[iPlayerIDX]);
             xTotalChance += xChanceIncrement;
