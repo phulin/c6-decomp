@@ -291,11 +291,13 @@ void Manager::UnsubscribeFromSignals() {
 void Manager::CleanupFinishedQuests() {
     auto it = m_vCurrentQuestData.edit().begin();
     while (it != m_vCurrentQuestData.edit().end()) {
-        if (it->m_eState == QuestStates::COMPLETED)
+        if (it->m_eState != QuestStates::COMPLETED) {
+            if (it->m_eState != QuestStates::CANCELLED) {
+                ++it;
+                continue;
+            }
+        } else {
             m_vCompletedQuestData.edit().push_back(*it);
-        else if (it->m_eState != QuestStates::CANCELLED) {
-            ++it;
-            continue;
         }
         it = m_vCurrentQuestData.edit().erase(it);
     }

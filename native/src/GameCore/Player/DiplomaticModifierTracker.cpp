@@ -45,18 +45,24 @@ bool DiplomaticModifierTracker::Initialize(FixedPoint value, FixedPoint max, Fix
 void DiplomaticModifierTracker::Update() {
     m_accumulationTurnCount = int(unsigned(m_accumulationTurnCount) + 1);
     if (m_isActive) {
-        if (m_accumulationTurnCount < m_incrementTurns || m_currentValue == m_maxValue) return;
-        m_accumulationTurnCount = 0;
-        m_currentValue += m_increment;
-        if (m_increment == FixedPoint(0) || m_maxValue == FixedPoint(0)) m_currentValue = m_maxValue;
-        else if (m_maxValue > FixedPoint(0)) m_currentValue = std::min(m_currentValue, m_maxValue);
-        else m_currentValue = std::max(m_currentValue, m_maxValue);
-    } else if (m_currentValue != FixedPoint(0) && m_accumulationTurnCount >= m_cooldownTurns) {
+        if (m_accumulationTurnCount >= m_incrementTurns && m_currentValue != m_maxValue) {
+            m_accumulationTurnCount = 0;
+            m_currentValue += m_increment;
+            if (m_increment == FixedPoint(0) || m_maxValue == FixedPoint(0)) m_currentValue = m_maxValue;
+            else if (m_maxValue > FixedPoint(0))
+                m_currentValue = m_currentValue < m_maxValue ? m_currentValue : m_maxValue;
+            else
+                m_currentValue = m_currentValue > m_maxValue ? m_currentValue : m_maxValue;
+        }
+    }
+    if (!m_isActive && m_currentValue != FixedPoint(0) && m_accumulationTurnCount >= m_cooldownTurns) {
         m_accumulationTurnCount = 0;
         const auto previous = m_currentValue;
-        if (m_currentValue * m_reduction > FixedPoint(0)) m_currentValue -= m_reduction;
-        else m_currentValue += m_reduction;
-        if (m_currentValue * previous < FixedPoint(0)) m_currentValue = 0;
+        if (m_currentValue != FixedPoint(0)) {
+            if (m_currentValue * m_reduction > FixedPoint(0)) m_currentValue -= m_reduction;
+            else m_currentValue += m_reduction;
+            if (m_currentValue * previous < FixedPoint(0)) m_currentValue = 0;
+        }
     }
 }
 
