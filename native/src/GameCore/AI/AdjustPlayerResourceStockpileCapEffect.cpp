@@ -3,7 +3,12 @@
 #include "FixedPointT.inl"
 #include "GameCore/Definition/DefinitionCollection.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Definition/Resource.inl"
+#include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
 
@@ -21,6 +26,36 @@ GameEffectAnalysis::AnalysisData* AdjustPlayerResourceStockpileCapEffect::Initia
     data->m_resource = ResourceTypes(processor.GetDefinitionIndex("ResourceType",
         Definitions::GetResourceDefinitions(), UINT32_MAX));
     return data;
+}
+
+// Linux XP2 RVA 0x20d4260
+bool AdjustPlayerResourceStockpileCapEffect::Analyze(
+    GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
+    const auto* data = static_cast<const StockpileData*>(baseData);
+    if (!data) return false;
+    if (!analysis.Player || !analysis.City) return true;
+
+    const auto& cityAi = analysis.City->GetCityBuildAI();
+    FixedPoint bestValue(0);
+    const ResourceTypes resourceType = data->m_resource;
+    const auto& resources = Definitions::GetResourceDefinitions();
+    if (resourceType != ResourceTypes{-1}) {
+        const auto* resource = resources.At(static_cast<uint32>(data->m_resource));
+        for (const Definition::Unit* const& unitDef : resource->GetStrategicUnitCollection()) {
+            const auto value = cityAi.PresentValueOf(static_cast<UnitTypes>(unitDef->GetCollectionIndex()));
+            bestValue = bestValue < value ? value : bestValue;
+        }
+    } else {
+        for (Definition::Resource* const& resource : resources) {
+            for (const Definition::Unit* const& unitDef : resource->GetStrategicUnitCollection()) {
+                const auto value = cityAi.PresentValueOf(static_cast<UnitTypes>(unitDef->GetCollectionIndex()));
+                bestValue = bestValue < value ? value : bestValue;
+            }
+        }
+    }
+
+    analysis.ExpectedBonusValue += bestValue.AsInt();
+    return true;
 }
 
 } // namespace GameCore::AI
