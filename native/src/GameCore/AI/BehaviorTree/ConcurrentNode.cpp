@@ -36,8 +36,8 @@ unsigned int ConcurrentNode::ParentUpdate(ACTION_STATE& currentState,
     } else {
         myData.LastChildIndex = childIndex;
         forceExit = myData.ExitOnSuccess.Get() != nullptr &&
-                    childState == ACTION_STATE::BT_SUCCESS &&
-                    *myData.ExitOnSuccess.Get();
+                    *myData.ExitOnSuccess.Get() &&
+                    childState == ACTION_STATE::BT_SUCCESS;
         currentState = forceExit ? childState : std::max(currentState, childState);
     }
 
