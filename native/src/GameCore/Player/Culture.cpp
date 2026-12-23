@@ -1723,26 +1723,23 @@ int Culture::GetTourismAt(int iPlotIndex, Localization::String * pkDetailsString
 
                 const auto * pkDistrictDefinition = GameCore::Definitions::GetDistrictDefinitions().At(
                     static_cast<unsigned int>(eDistrict));
-                if (pkDistrictDefinition->IsAllowsHolyCity()) {
-                    GameCore::City::Instance * pkHolyCity = kPlayer.GetReligion().GetHolyCity();
-                    if (pkHolyCity && pkHolyCity->GetID() == pkCityInstance->GetID()) {
-                        GameCore::Game::ReligionData * pkReligion =
-                            kPlayer.GetReligion().GetReligionCreated();
-                        if (pkReligion) {
-                            const int iHolyCityTourism =
-                                GameCore::Context::Globals::GetParameters()->TOURISM_FROM_HOLY_CITY();
-                            Localization::String szTemp(szTourismInfoString);
-                            {
-                                const auto lookup = Localization::Lookup(
-                                    "LOC_TOURISM_LENS_HOLY_CITY_LINE_TOOLTIP");
-                                szTourismInfoString = lookup;
-                            }
-                            szTourismInfoString << szTemp;
-                            szTourismInfoString << pkReligion->GetName().c_str();
-                            const int iTourism = iHolyCityTourism * (100 + iModifier) / 100;
-                            szTourismInfoString << iTourism;
-                            iReturnValue += iTourism;
+                if (pkDistrictDefinition->IsAllowsHolyCity()
+                    && kPlayer.GetReligion().GetHolyCity()
+                    && kPlayer.GetReligion().GetHolyCity()->GetID() == pkCityInstance->GetID()) {
+                    if (kPlayer.GetReligion().GetReligionCreated()) {
+                        const int iHolyCityTourism =
+                            GameCore::Context::Globals::GetParameters()->TOURISM_FROM_HOLY_CITY();
+                        Localization::String szTemp(szTourismInfoString);
+                        {
+                            const auto lookup = Localization::Lookup(
+                                "LOC_TOURISM_LENS_HOLY_CITY_LINE_TOOLTIP");
+                            szTourismInfoString = lookup;
                         }
+                        szTourismInfoString << szTemp;
+                        szTourismInfoString << kPlayer.GetReligion().GetReligionCreated()->GetName().c_str();
+                        const int iTourism = iHolyCityTourism * (100 + iModifier) / 100;
+                        szTourismInfoString << iTourism;
+                        iReturnValue += iTourism;
                     }
                 }
 
@@ -1899,8 +1896,7 @@ int Culture::GetTourismAt(int iPlotIndex, Localization::String * pkDetailsString
 
     const GameCore::Game::ParkData * pkPark =
         GameCore::Game::NationalParks::Get().GetAtLocation(kLocation);
-    if (pkPark && pkPark->m_aPlotIndices.size() > 0
-        && pkPark->m_aPlotIndices[0] == iPlotIndex) {
+    if (pkPark && pkPark->m_aPlotIndices[0] == iPlotIndex) {
         int iTourism = GameCore::Game::NationalParks::Get().GetTourismFromParkAt(iPlotIndex);
         iTourism = iTourism * (100 + iModifier) / 100;
         iReturnValue += iTourism;
