@@ -151,7 +151,11 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
         # ExpelOptions is inline. At 0x2882f20 the XP2 LSDA starts
         # cleanup at +0x29 (Clear), after both ComponentID constructors.
         # CityOperation (0x2d21610) also sees the default constructor.
+        # Trade::Manager (0x2c05300) sees the player constructor and
+        # GetBits, but its generated CityID assignments call through
+        # to the base assignment without tail-call optimization.
         if (source.resolve() in (ROOT / "native/src/GameCore/City/Placement.cpp",
+                                 ROOT / "native/src/GameCore/Trade/Manager.cpp",
                                  ROOT / "native/src/GameCore/Messages/CityOperation.cpp",
                                  ROOT / "native/src/GameCore/Map/Instance.cpp",
                                  ROOT / "native/src/GameCore/Messages/CityCommand.cpp",

@@ -1,3 +1,4 @@
+#include "GameCore/Player/ComponentIDAssignment.inl"
 #include "GameCore/Messages/CityCommand.hpp"
 #include "Platform/Memory.hpp"
 #include "GameCore/City/Instance.hpp"
