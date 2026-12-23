@@ -105,21 +105,18 @@ bool AttachUnitModifier::Remove(const GameEffects::ModifierObjectReference & obj
         }
     }
 
-    if (!target) {
-        return false;
+    if (target) {
+        GameEffects::ModifierReferenceList modifiers =
+            m_pGameEffects->GetModifierSystem().GetModifiersOwnedBy(target);
+        const auto modifier = std::find_if(modifiers.begin(), modifiers.end(), [this](const GameEffects::ModifierReference & candidate) {
+            return candidate->GetDefinition()->GetId() == m_ModifierId;
+        });
+        if (modifier != modifiers.end()) {
+            m_pGameEffects->GetModifierSystem().ClearModifier(*modifier);
+            return true;
+        }
     }
-
-    GameEffects::ModifierReferenceList modifiers =
-        m_pGameEffects->GetModifierSystem().GetModifiersOwnedBy(target);
-    const auto modifier = std::find_if(modifiers.begin(), modifiers.end(), [this](const GameEffects::ModifierReference & candidate) {
-        return candidate->GetDefinition()->GetId() == m_ModifierId;
-    });
-    if (modifier == modifiers.end()) {
-        return false;
-    }
-
-    m_pGameEffects->GetModifierSystem().ClearModifier(*modifier);
-    return true;
+    return false;
 }
 
 } // namespace GameEffects::Effects
