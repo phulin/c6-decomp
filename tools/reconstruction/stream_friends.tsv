@@ -54,6 +54,8 @@
 0x20af6c0	GameCore::AI::EspionageCityAnalysis	m_actionValues,m_cityId,m_numCaptures
 0x20af790	GameCore::AI::Espionage	m_analyses,m_citySpyMemoryCaptures,m_citySpyMemoryCityId,m_citySpyMemoryTurn,m_doneOffTurn,m_player,m_priority,m_spyMissionsAgainstMe
 0x20af840	GameCore::AI::Espionage	m_Initialized,m_analyses,m_citySpyMemoryCaptures,m_citySpyMemoryCityId,m_citySpyMemoryTurn,m_doneOffTurn,m_player,m_priority,m_spyMissionsAgainstMe,InitArchive,InitializeSignals
+0x20b9200	GameCore::AI::EspionageManager	m_aPlayerEspionage
+0x20b9280	GameCore::AI::EspionageManager	m_aPlayerEspionage
 0x20ba5e0	GameCore::AI::FlavorManager	Write
 0x20ba660	GameCore::AI::FlavorManager	Read
 0x20f4140	GameCore::AI::MayhemTracker	m_currentMayhem
@@ -85,6 +87,8 @@
 0x215c490	GameCore::AI::Operation::Operation	m_backupTarget,m_blockedTurns,m_controlId,m_currentCombatStrength,m_forceReady,m_forceTargetSwitch,m_isEmergency,m_opDefinition,m_opStrength,m_player,m_rallyPoint,m_target,m_targetStrength,m_teams,m_treeControlId,m_treeManagerId,m_warReady
 0x2171680	GameCore::AI::BeliefAnalysis	m_belief,m_beliefClass,m_expectedBonusValue,m_isTaken,m_player
 0x2171710	GameCore::AI::BeliefAnalysis	m_belief,m_beliefClass,m_expectedBonusValue,m_isTaken,m_player
+0x2182800	GameCore::AI::ReligiousManager	m_aPlayerReligious
+0x2182880	GameCore::AI::ReligiousManager	m_aPlayerReligious
 0x2183b10	GameCore::AI::TechTreeAnalysis	m_fullValue,m_hasBoost,m_hasTech,m_isLeaf,m_isRepeatable,m_nextTech,m_player,m_tech,m_turnsToResearch,m_value
 0x2183be0	GameCore::AI::TechTreeAnalysis	m_fullValue,m_hasBoost,m_hasTech,m_isLeaf,m_isRepeatable,m_nextTech,m_player,m_tech,m_turnsToResearch,m_value
 0x2183d00	GameCore::AI::Research	Write
