@@ -1,3 +1,6 @@
+#include "GameCore/Message/Functions.inl"
+#include "GameCore/Message/Signal.inl"
+#include "GameCore/Player/Signals.hpp"
 #include "GameCore/AI/CityManager.hpp"
 #include "FAutoArchive.hpp"
 #include "FAutoArchiveHeader.hpp"
@@ -49,6 +52,27 @@
 #include "Serialization/OStream.hpp"
 
 namespace GameCore::AI {
+
+// Linux XP2 RVA 0x1fcf740
+void CityManager::Initialize(GameCore::Player::Instance * pkPlayer) {
+    m_eState = InitializationState::INITIALIZING;
+    m_cityAis.Clear();
+    m_pkPlayer = pkPlayer;
+
+    m_turnActivatedSignal = m_pkPlayer->GetSignals().OnTurnActivate.Subscribe(
+        Message::Slot(this, &CityManager::DoTurnActivate));
+    m_turnSignal = m_pkPlayer->GetSignals().OnDoTurn.Subscribe(
+        Message::Slot(this, &CityManager::DoTurn));
+    m_turnDeactivatedSignal = m_pkPlayer->GetSignals().OnDoTurnDeactivate.Subscribe(
+        Message::Slot(this, &CityManager::DoTurnDeactivate));
+    m_startTurnSignal = m_pkPlayer->GetSignals().OnStartNewTurn.Subscribe(
+        Message::Slot(this, &CityManager::StartTurn));
+    m_offTurnSignal = m_pkPlayer->GetSignals().OnOffTurnProcessing.Subscribe(
+        Message::Slot(this, &CityManager::DoOffTurn));
+
+    m_cityYieldsCalculated = false;
+    m_eState = InitializationState::INITIALIZED;
+}
 
 // Linux XP2 RVA 0x1fcfe00
 void CityManager::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
