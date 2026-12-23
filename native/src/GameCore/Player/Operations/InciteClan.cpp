@@ -1,4 +1,5 @@
 #include "GameCore/Player/Operations/InciteClan.hpp"
+#include "GameCore/Player/Operations/InciteClanDirectives.hpp"
 #include "GameCore/Barbarian/Instance.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/Barbarian/ClansManager.hpp"
@@ -17,6 +18,7 @@
 #include "GameCore/Reporting/Event/Type.inl"
 #include "GameCore/Reporting/Functions.hpp"
 #include "GameCore/Unit/Manager.hpp"
+#include "GameCore/Utilities/WeightedVector.inl"
 #include "GameCore/Unit/Operations/Fortify.hpp"
 #include "GameCore/Unit/Operations/HarvestResource.hpp"
 #include "FixedPointT.inl"
@@ -83,60 +85,60 @@ bool InciteClan::CanStart(bool bIsExclusionTest, ResultsType * pkResults) const 
         const int iLastTurn = pkTribe->GetStats(m_ePlayer).m_iLastTurnIncited;
         if (iLastTurn >= 0) {
             const int iTurnsSinceLast = Context::Globals::GetGame()->GetCurrentGameTurn() - iLastTurn;
-            const int iTurnsRemaining = iInterval - iTurnsSinceLast;
-            if (iTurnsRemaining > 0 && pkResults) {
-                Localization::String text("LOC_UNITCOMMAND_FAILURE_CLANS_RECENTLY_INCITED");
-                text << iTurnsRemaining;
-                Reporting::AddString(*pkResults, 0x87150719u, text);
+            if (iTurnsSinceLast < iInterval) {
+                if (pkResults) {
+                    Localization::String text("LOC_UNITCOMMAND_FAILURE_CLANS_RECENTLY_INCITED");
+                    text << (iInterval - iTurnsSinceLast);
+                    Reporting::AddString(*pkResults, 0x87150719u, text);
+                }
                 return bIsExclusionTest;
             }
-            if (iInterval > iTurnsSinceLast) return bIsExclusionTest;
         }
     }
 
-    if (eAgainstPlayer == static_cast<PlayerTypes>(-1)) {
-        const auto targets = pkTribe->GetAvailableInciteTargetsForPlayer(m_ePlayer);
-        if (targets.size() == 0) {
+    if (eAgainstPlayer != static_cast<PlayerTypes>(-1)) {
+        int iGoldCost = kManager.GetClansManager().GetInciteClanGoldCost(
+            pkTribe->GetTribeIndex(), m_ePlayer, eAgainstPlayer);
+        if (iGoldCost < 0) return false;
+        if (iGoldCost > 0) {
+            const auto & kPlayer = Context::Globals::GetPlayer(m_ePlayer);
+            if (kPlayer.GetTreasury().GetGoldBalance() < FixedPointT<8>(iGoldCost)) {
+                if (pkResults) {
+                    Localization::String text("LOC_OPERATION_FAILURE_NOT_ENOUGH_GOLD");
+                    text << iGoldCost;
+                    Reporting::AddString(*pkResults, 0x87150719u, text);
+                }
+                return bIsExclusionTest;
+            }
+        }
+    } else {
+        const auto & kAvailableTargets = pkTribe->GetAvailableInciteTargetsForPlayer(m_ePlayer);
+        if (kAvailableTargets.size() == 0) {
             if (pkResults) {
                 Localization::String text("LOC_OPERATION_FAILURE_HAS_NOT_MET_INCITE_TARGET");
                 Reporting::AddString(*pkResults, 0x87150719u, text);
             }
             return bIsExclusionTest;
         }
-        return true;
     }
-
-    const int iCost = kManager.GetClansManager().GetInciteClanGoldCost(
-        pkTribe->GetTribeIndex(), m_ePlayer, eAgainstPlayer);
-    if (iCost < 0) return false;
-    if (iCost == 0) return true;
-
-    const auto xGoldBalance = Context::Globals::GetPlayer(m_ePlayer).GetTreasury().GetGoldBalance();
-    const FixedPointT<8> xCost(iCost);
-    const bool bInsufficientGold = xGoldBalance < xCost;
-    if (pkResults && bInsufficientGold) {
-        Localization::String text("LOC_OPERATION_FAILURE_NOT_ENOUGH_GOLD");
-        text << iCost;
-        Reporting::AddString(*pkResults, 0x87150719u, text);
-    }
-    if (bInsufficientGold) return bIsExclusionTest;
     return true;
 }
 
 // Linux XP2 RVA 0x26a5cc0
 PlayerTypes InciteClan::GetAgainstPlayer(const Barbarian::Instance & kTribe) const {
-    const auto * pkAgainstPlayer = m_kParameters.FindVariant(0xba2f6c9fu);
-    if (pkAgainstPlayer) return static_cast<PlayerTypes>(static_cast<int>(*pkAgainstPlayer));
-
-    const auto * pkFlags = m_kParameters.FindVariant(0xc65a8ea6u);
-    if (pkFlags) {
-        const int iFlags = *pkFlags;
-        auto & kPlayer = Context::Globals::GetPlayer(m_ePlayer);
-        if (iFlags == 1 || kPlayer.IsAI()) {
-            return kTribe.SelectInciteTarget(m_ePlayer);
+    const auto *const pkOtherPlayerParam = m_kParameters.FindVariant(0xba2f6c9fu);
+    if (pkOtherPlayerParam) {
+        return static_cast<PlayerTypes>(static_cast<int>(*pkOtherPlayerParam));
+    } else {
+        InciteClanDirectives eDirective = InciteClanDirectives::NO_DIRECTIVE;
+        const auto *const pkFlagParam = m_kParameters.FindVariant(0xc65a8ea6u);
+        if (pkFlagParam) {
+            eDirective = static_cast<InciteClanDirectives>(static_cast<int>(*pkFlagParam));
         }
-    } else if (Context::Globals::GetPlayer(m_ePlayer).IsAI()) {
-        return kTribe.SelectInciteTarget(m_ePlayer);
+
+        const auto & kPlayer = Context::Globals::GetPlayer(m_ePlayer);
+        bool bAutoTarget = eDirective == InciteClanDirectives::AUTO_TARGET || kPlayer.IsAI();
+        if (bAutoTarget) return kTribe.SelectInciteTarget(m_ePlayer);
     }
     return static_cast<PlayerTypes>(-1);
 }
