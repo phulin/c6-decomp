@@ -134,7 +134,13 @@ DynamicModifier::DynamicModifier(GameEffects::Instance& gameEffects,
     if (m_Owner.get()) {
         m_OwnerDestroyedEventHandle = m_Owner.get()->GetOnDestroyed().Subscribe(
             // Linux XP2 RVA 0x23f93e0
-            [this](const GameEffects::ModifierObjectReference& object) { ObjectDestroyed(object); });
+            [this](const GameEffects::ModifierObjectReference&) {
+                GameEffects::Logging::LogWarning(
+                    "A modifier exists for which the owner of the modifier has been destroyed.  "
+                    "Did this modifier kill it's owner? Detaching modifier to avoid null references.");
+                auto keepAlive = shared_from_this();
+                m_GameEffects.GetModifierSystem().ClearModifier(DynamicModifier::GetInstanceId());
+            });
     }
 }
 

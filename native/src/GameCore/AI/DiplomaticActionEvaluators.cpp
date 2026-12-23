@@ -127,6 +127,14 @@ void DiplomaticActionEvaluators::AssociateWithWarType(
     m_reevaluateForDeals[index] = reevaluateForDeals;
 }
 
+// Linux XP2 RVA 0x2089de0
+bool ProposeAllianceEvaluator::IsReady(const Player::Instance &,
+                                       const Player::Instance &,
+                                       bool,
+                                       AllianceTypes) {
+    return false;
+}
+
 // Linux XP2 RVA 0x208da80
 template<class Evaluator>
 void DiplomaticActionEvaluators::AssociateWithAllianceType(
