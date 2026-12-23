@@ -53,32 +53,30 @@ bool AttachModifierToAdjacentPlotUnits::Initialize(const GameEffects::EffectPara
 
 // Linux XP2 RVA 0x23aaf50
 bool AttachModifierToAdjacentPlotUnits::Apply(const GameEffects::ModifierObjectReference & object, int) {
-    const auto * plot = object->QueryInterface<GameEffects::IPlotInterface>();
+    auto * plot = object->QueryInterface<GameEffects::IPlotInterface>();
     const auto * map = GameCore::Context::Globals::GetMap();
-    if (plot == nullptr || m_pGameEffects == nullptr || !plot->GetPlotLocation().IsValid() || map == nullptr) {
-        return false;
-    }
-
     bool attached = false;
-    const auto & units = GameCore::Context::Globals::GetMap()->GetUnits();
-    for (int direction = 0; direction < 6; ++direction) {
-        const auto * adjacent = map->GetAdjacentPlot(
-            plot->GetPlotLocation(), static_cast<GameCore::DirectionTypes>(direction));
-        if (adjacent == nullptr) {
-            continue;
-        }
+    if (plot && m_pGameEffects && plot->GetPlotLocation().IsValid() && map) {
+        const auto & units = GameCore::Context::Globals::GetMap()->GetUnits();
+        for (int direction = 0; direction < 6; ++direction) {
+            const auto * adjacent = map->GetAdjacentPlot(
+                plot->GetPlotLocation(), static_cast<GameCore::DirectionTypes>(direction));
+            if (adjacent == nullptr) {
+                continue;
+            }
 
-        for (int layer = 0; layer < units.GetLayerCount(); ++layer) {
-            const auto & ids = units.GetUnitsByIndex(adjacent->GetLocation(), layer);
-            for (auto id = ids.begin(); id != ids.end(); ++id) {
-                if (id->IsValid()) {
-                    GameCore::Player::Instance & player = GameCore::Context::Globals::GetPlayer(id->GetOwner());
-                    GameCore::Unit::Instance * unit = player.GetUnits().Find(id->GetID());
-                    if (unit != nullptr) {
-                        GameEffects::ModifierSystem & system = m_pGameEffects->GetModifierSystem();
-                        const GameEffects::AttachModifierResult result = system.AttachModifier(
-                            GameEffects::MakeObject(unit), m_ModifierId, m_Arguments, true);
-                        attached |= result.Code == GameEffects::AttachModifierResultCode::Success;
+            for (int layer = 0; layer < units.GetLayerCount(); ++layer) {
+                const auto & ids = units.GetUnitsByIndex(adjacent->GetLocation(), layer);
+                for (auto id = ids.begin(); id != ids.end(); ++id) {
+                    if (id->IsValid()) {
+                        GameCore::Player::Instance & player = GameCore::Context::Globals::GetPlayer(id->GetOwner());
+                        GameCore::Unit::Instance * unit = player.GetUnits().Find(id->GetID());
+                        if (unit != nullptr) {
+                            GameEffects::ModifierSystem & system = m_pGameEffects->GetModifierSystem();
+                            const GameEffects::AttachModifierResult result = system.AttachModifier(
+                                GameEffects::MakeObject(unit), m_ModifierId, m_Arguments, true);
+                            attached |= result.Code == GameEffects::AttachModifierResultCode::Success;
+                        }
                     }
                 }
             }

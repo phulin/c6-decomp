@@ -1,4 +1,4 @@
-#include "FixedPointT.inl"
+#include "FixedPointT.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/PlayerSendOutGoldToEmergenciesOfType.hpp"
 #include "GameCore/Definition/Building.hpp"
@@ -7,7 +7,7 @@
 #include "GameCore/Definition/MinorCivBonus.hpp"
 #include "GameCore/Definition/Policy.hpp"
 #include "GameCore/Emergency/Manager.hpp"
-#include "GameCore/Emergency/Instance.hpp"
+#include "GameCore/Emergency/Instance.inl"
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"
@@ -42,12 +42,13 @@ bool PlayerSendOutGoldToEmergenciesOfType::Apply(GameEffects::PlayerReference ob
     GameCore::Emergency::Manager::Get().GetCurrentEmergencies(emergencies);
 
     for (const auto* current : emergencies) {
-        if (current->GetTarget() == GameCore::PlayerTypes::NO_PLAYER ||
-            !current->ContainsPlayerID(object->GetID()) || current->GetTarget() == object->GetID()) continue;
-        if (static_cast<int>(current->GetType()) != GameCore::Definitions::GetEmergencyAllianceDefinitions().FindIndex(
-                static_cast<unsigned int>(m_eEmergency))) continue;
-        auto& target = GameCore::Player::Manager::GetInstance().GetPlayer(current->GetTarget());
-        target.EditTreasury().ChangeGoldBalance(m_xAmount);
+        if (current->GetTarget() != GameCore::PlayerTypes::NO_PLAYER &&
+            current->ContainsPlayerID(object->GetID()) && current->GetTarget() != object->GetID() &&
+            static_cast<int>(current->GetType()) == GameCore::Definitions::GetEmergencyAllianceDefinitions().FindIndex(
+                static_cast<unsigned int>(m_eEmergency))) {
+            auto& target = GameCore::Player::Manager::GetInstance().GetPlayer(current->GetTarget());
+            target.EditTreasury().ChangeGoldBalance(m_xAmount);
+        }
     }
     return true;
 }
