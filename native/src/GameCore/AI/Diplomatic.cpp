@@ -431,3 +431,422 @@ GameCore::PlayerTypes Diplomatic::GetPlayerId() const {
 }
 
 } // namespace GameCore::AI
+
+#include "GameCore/AI/Economic.hpp"
+#include "GameCore/AI/WarKnowledge.hpp"
+#include "GameCore/City/CManager.hpp"
+#include "GameCore/Player/CityID.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/DistrictID.hpp"
+#include "GameCore/Player/Espionage.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Resources.hpp"
+#include "GameCore/Player/Units.hpp"
+#include "GameCore/Player/Treasury.hpp"
+#include "GameCore/Rules/Players/Instance.hpp"
+#include "GameCore/Rules/Players/Functions.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Unit/Operations/Manager.hpp"
+#include "GameCore/Unit/Espionage.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Game/DiplomaticRelations.hpp"
+
+namespace GameCore {
+extern YieldTypes YIELD_GOLD;
+extern PseudoYieldTypes PSEUDOYIELD_DIPLOMATIC_FAVOR;
+extern PseudoYieldTypes PSEUDOYIELD_UNIT_SPY;
+extern PseudoYieldTypes PSEUDOYIELD_RESOURCE_LUXURY;
+}
+
+namespace GameCore::AI {
+
+extern DiplomaticActions INDEX_DIPLOACTION_OPEN_BORDERS;
+extern DiplomaticActions INDEX_DIPLOACTION_DIPLOMATIC_DELEGATION;
+extern DiplomaticActions INDEX_DIPLOACTION_DECLARE_FRIENDSHIP;
+extern DiplomaticActions INDEX_DIPLOACTION_RESIDENT_EMBASSY;
+extern DiplomaticActions INDEX_DIPLOACTION_ALLIANCE;
+extern DiplomaticActions INDEX_DIPLOACTION_LIBERATE_CITY;
+extern DiplomaticActions INDEX_DIPLOACTION_KEEP_PROMISE_DONT_SPY;
+extern DiplomaticActions INDEX_DIPLOACTION_KEEP_PROMISE_DONT_CONVERT;
+extern DiplomaticActions INDEX_DIPLOACTION_KEEP_PROMISE_DONT_DIG_ARTIFACTS;
+extern DiplomaticActions INDEX_DIPLOACTION_KEEP_PROMISE_DONT_SETTLE_TOO_NEAR;
+
+// Linux XP2 RVA 0x2061330
+void Diplomatic::OnHasMet(GameCore::Player::Instance * player1, GameCore::Player::Instance * player2) {
+    if (m_pPlayer == player1 && !m_diplomaticStates.get()[static_cast<int>(player2->GetID())].IsValid()) {
+        if (!player2->IsBarbarian() && !player2->IsFreeCities()) {
+            m_diploActionEvaluator.edit()[static_cast<int>(player2->GetID())].Initialize(m_pPlayer->GetID(), player2->GetID());
+            m_diploActionEvaluator.edit()[static_cast<int>(player2->GetID())].Execute(0);
+        }
+        m_diplomaticStates.edit()[static_cast<int>(player2->GetID())].Activate(true);
+        return;
+    }
+    if (m_pPlayer == player2 && !m_diplomaticStates.get()[static_cast<int>(player1->GetID())].IsValid()) {
+        if (!player1->IsBarbarian() && !player1->IsFreeCities()) {
+            m_diploActionEvaluator.edit()[static_cast<int>(player1->GetID())].Initialize(m_pPlayer->GetID(), player1->GetID());
+            m_diploActionEvaluator.edit()[static_cast<int>(player1->GetID())].Execute(0);
+        }
+        m_diplomaticStates.edit()[static_cast<int>(player1->GetID())].Activate(true);
+    }
+}
+
+// Linux XP2 RVA 0x2063960
+GameCore::AI::CityDisposition Diplomatic::DisposeOfCapturedCity(const GameCore::City::Instance * capturedCity) const {
+    const int MINIMUM_LOYALTY_TO_KEEP = -10;
+    CityDisposition defaultAction{0};
+    if (Rules::Players::Get().CanRaze(capturedCity, m_pPlayer->GetID()) &&
+        m_pPlayer->GetCities().GetCount() >= 3) {
+        const auto loyalty = City::CulturalIdentity::CalculateLoyaltyPerTurnAtPlot(
+            m_pPlayer->GetID(), capturedCity->GetLocation(), true);
+        defaultAction = CityDisposition{3};
+        if (!(loyalty < FixedPoint{MINIMUM_LOYALTY_TO_KEEP})) {
+            defaultAction = CityDisposition{0};
+            if (!capturedCity->GetPlot()->IsFreshWater() &&
+                !capturedCity->GetPlot()->IsCoastalLand(-1))
+                defaultAction = CityDisposition{3};
+        }
+    }
+
+    const auto actionFavorability = GetActionDesirability(INDEX_DIPLOACTION_LIBERATE_CITY);
+    if (actionFavorability == DiplomaticPreference::DISFAVORED) return defaultAction;
+
+    if (capturedCity->GetOriginalOwner() != capturedCity->GetJustConqueredFrom()) {
+        const auto & originalOwner = Player::Manager::GetInstance().GetPlayer(capturedCity->GetOriginalOwner());
+        if (actionFavorability == DiplomaticPreference::FAVORED || !originalOwner.IsMajor() ||
+            m_pPlayer->GetDiplomacy().HasAllied(originalOwner.GetID()))
+            return CityDisposition{2};
+    }
+
+    if (capturedCity->GetOwnerBeforeOccupation() != capturedCity->GetJustConqueredFrom() &&
+        (actionFavorability == DiplomaticPreference::FAVORED ||
+         m_pPlayer->GetDiplomacy().HasAllied(capturedCity->GetOwnerBeforeOccupation())))
+        return CityDisposition{1};
+    return defaultAction;
+}
+
+// Linux XP2 RVA 0x2062d80
+void Diplomatic::MakePromise(GameCore::PlayerTypes toPlayer, GameCore::PromiseTypes promise) {
+    const int targetPlayer = static_cast<int>(toPlayer);
+    const auto * map = Context::Globals::GetMap();
+    switch (static_cast<std::uint32_t>(promise)) {
+    case 0xfadf5055u: {
+        const int incursionDistance = Context::Globals::GetParameters()->CITY_MIN_DISTANCE_FOR_INCURSION();
+        const auto & units = m_pPlayer->GetUnits();
+        for (const auto& unit : units) {
+            if (!unit.GetDefinition()->IsFoundCity()) continue;
+            auto * behaviorTree = m_pPlayer->GetBehaviorTreeManager().FindById(unit.GetAiController());
+            if (!behaviorTree || !behaviorTree->GetOperation()) continue;
+            const PlotCoord operationGoal = behaviorTree->GetOperation()->GetTargetPoint();
+            if (!operationGoal.IsValid()) continue;
+            for (const auto& cityKnowledge : m_pPlayer->GetTargets().GetKnowledgeBase().GetKnownCities()) {
+                if (static_cast<int>(cityKnowledge.GetOwner()) == targetPlayer &&
+                    map->GetPlotDistance(cityKnowledge.GetLocation(), operationGoal) <= incursionDistance)
+                    behaviorTree->MarkForDestroy();
+            }
+        }
+        break;
+    }
+    case 0xc298a89cu: {
+        auto & units = m_pPlayer->EditUnits();
+        for (auto& unit : units) {
+            if (unit.GetEspionage().GetOperation() == GameCore::UnitOperationTypes{-1}) continue;
+            if (unit.GetPlot() && static_cast<int>(unit.GetPlot()->GetOwner()) == targetPlayer)
+                Unit::Operations::Manager::Edit().Clear(&unit);
+        }
+        break;
+    }
+    case 0x1347b09fu: {
+        const auto & units = m_pPlayer->GetUnits();
+        for (const auto& unit : units) {
+            if (!unit.GetDefinition()->IsExtractsArtifacts()) continue;
+            auto * behaviorTree = m_pPlayer->GetBehaviorTreeManager().FindById(unit.GetAiController());
+            if (!behaviorTree) continue;
+            const auto * goalPlot = behaviorTree->GetTrigger().Plot;
+            if (goalPlot && static_cast<int>(goalPlot->GetOwner()) == targetPlayer)
+                behaviorTree->MarkForDestroy();
+        }
+        break;
+    }
+    default:
+        break;
+    }
+}
+
+// Linux XP2 RVA 0x20692e0
+GameCore::Diplomacy::Deal::ProposalAction Diplomatic::ProcessAction(
+    const GameCore::Diplomacy::Action::Instance & kAction, GameCore::PlayerTypes eFromPlayer) {
+    using GameCore::Diplomacy::Deal::ProposalAction;
+    int response = 1;
+    DiplomaticActions proposedAction{-1};
+    bool forceActionValidity = false;
+
+    switch (static_cast<uint>(kAction.GetType())) {
+    case 0xb4f9542du:
+        proposedAction = INDEX_DIPLOACTION_OPEN_BORDERS;
+        break;
+    case 0xe7bac8f1u:
+        proposedAction = INDEX_DIPLOACTION_RESIDENT_EMBASSY;
+        break;
+    case 0xc08d3473u:
+        proposedAction = INDEX_DIPLOACTION_DIPLOMATIC_DELEGATION;
+        break;
+    case 0xc0b4a8bfu:
+        proposedAction = INDEX_DIPLOACTION_DECLARE_FRIENDSHIP;
+        break;
+    case 0x7a5c1020u:
+        switch (static_cast<uint>(kAction.GetSubType())) {
+        case 0x9c55a0d8u:
+            response = 2;
+            break;
+        case 0xc298a89cu:
+            proposedAction = INDEX_DIPLOACTION_KEEP_PROMISE_DONT_SPY;
+            break;
+        case 0xef5ea8c1u:
+            proposedAction = INDEX_DIPLOACTION_KEEP_PROMISE_DONT_CONVERT;
+            break;
+        case 0xfadf5055u:
+            proposedAction = INDEX_DIPLOACTION_KEEP_PROMISE_DONT_SETTLE_TOO_NEAR;
+            break;
+        case 0x1347b09fu:
+            proposedAction = INDEX_DIPLOACTION_KEEP_PROMISE_DONT_DIG_ARTIFACTS;
+            break;
+        default:
+            break;
+        }
+        break;
+    case 0x0f46727fu: {
+        AllianceTypes currentAllianceType = Game::DiplomaticRelations::Get().GetAllianceType(m_pPlayer->GetID(), eFromPlayer);
+        if (currentAllianceType != AllianceTypes{-1}) {
+            forceActionValidity = true;
+            const auto * alliance = Definitions::GetAllianceDefinitions().At(static_cast<uint>(currentAllianceType));
+            for (const auto * const & actionRef : alliance->GetActionCollection()) {
+                if (actionRef) {
+                    proposedAction = DiplomaticActions{int(actionRef->GetCollectionIndex())};
+                    break;
+                }
+            }
+        }
+        break;
+    }
+    default:
+        break;
+    }
+
+    if (!m_diploActionEvaluator.get()[static_cast<int>(kAction.GetFromPlayer())].IsInitialized()) {
+        m_diploActionEvaluator.edit()[static_cast<int>(kAction.GetFromPlayer())].Initialize(
+            m_pPlayer->GetID(), kAction.GetFromPlayer());
+        if (!m_diplomaticStates.get()[static_cast<int>(kAction.GetFromPlayer())].IsValid()) {
+            if (m_diplomaticStates.get()[static_cast<int>(kAction.GetFromPlayer())].GetStateIndex() == -1)
+                m_diplomaticStates.edit()[static_cast<int>(kAction.GetFromPlayer())].Initialize(
+                    m_pPlayer->GetID(), kAction.GetFromPlayer(), true);
+            m_diplomaticStates.edit()[static_cast<int>(kAction.GetFromPlayer())].Activate(true);
+        }
+        return static_cast<ProposalAction>(2);
+    }
+
+    if (proposedAction != DiplomaticActions{-1}) {
+        const auto & currentState = m_diplomaticStates.get()[static_cast<int>(kAction.GetFromPlayer())];
+        const auto & allowedActions = currentState.GetAllowedActions();
+        bool isValidAction = std::find(allowedActions.begin(), allowedActions.end(), proposedAction) != allowedActions.end();
+        if (!isValidAction) {
+            const auto & responseActions = currentState.GetResponseActions();
+            const bool isResponseAction =
+                std::find(responseActions.begin(), responseActions.end(), proposedAction) != responseActions.end();
+            isValidAction = forceActionValidity || isResponseAction;
+        }
+        if (!isValidAction || m_diploActionEvaluator.get()[static_cast<int>(kAction.GetFromPlayer())].Cost(
+                proposedAction, nullptr, nullptr, DealDirection{1}) > FixedPoint{0})
+            response = 2;
+        ChangePartnerActionClosed(eFromPlayer, proposedAction, false);
+    }
+    return static_cast<ProposalAction>(response);
+}
+
+// Linux XP2 RVA 0x2069740
+void Diplomatic::ProcessActionResult(const GameCore::Diplomacy::Action::Instance & kAction,
+                                    GameCore::PlayerTypes eToPlayer,
+                                    GameCore::Diplomacy::Deal::ProposalAction eResult) {
+    DiplomaticActions proposedAction{-1};
+    switch (static_cast<uint>(kAction.GetType())) {
+    case 0xb4f9542du:
+        proposedAction = INDEX_DIPLOACTION_OPEN_BORDERS;
+        break;
+    case 0xc08d3473u:
+        proposedAction = INDEX_DIPLOACTION_DIPLOMATIC_DELEGATION;
+        break;
+    case 0xc0b4a8bfu:
+        proposedAction = INDEX_DIPLOACTION_DECLARE_FRIENDSHIP;
+        break;
+    case 0xe7bac8f1u:
+        proposedAction = INDEX_DIPLOACTION_RESIDENT_EMBASSY;
+        break;
+    default:
+        break;
+    }
+
+    const auto * deal = Definitions::GetDiplomaticActionDefinitions().At(static_cast<uint>(proposedAction));
+    if (eResult != GameCore::Diplomacy::Deal::ProposalAction{1}) {
+        if (deal && deal->GetCost() > 0)
+            m_pPlayer->GetEconomicAI().Spend(FixedPoint{-deal->GetCost()}, Economic::SAVINGS_TYPE::EXPANSION_SAVING);
+        if (eResult == GameCore::Diplomacy::Deal::ProposalAction{12} && proposedAction != DiplomaticActions{-1})
+            ChangePartnerActionClosed(eToPlayer, proposedAction, true);
+    }
+    if (proposedAction != DiplomaticActions{-1})
+        m_diploActionEvaluator.edit()[static_cast<int>(eToPlayer)].ClearAction(proposedAction);
+}
+
+// Linux XP2 RVA 0x20642b0
+GameCore::FixedPoint Diplomatic::EvaluateDealItemConst(
+    const GameCore::Diplomacy::Deal::Item::Instance & item, int & dealValueItem,
+    uint & dealSecondParam, bool isEmergency) const {
+    FixedPoint value{0};
+    PlayerTypes curPlayer = m_pPlayer->GetID();
+    PlayerTypes otherPlayer = item.GetOtherPlayer(curPlayer);
+    FixedPoint otherPlayerDiscount = GetTradeDiscountValue(otherPlayer);
+    FixedPoint myDiscount = m_pPlayer->GetGrandStrategicAI().GetPlayerDiscount();
+    switch (item.GetType()) {
+    case 0x89431d84u: {
+        if (item.GetFromPlayer() == curPlayer) {
+            if (int(unsigned(item.GetAmount()) + unsigned(GetFavorTradedThisTurn())) > 20) {
+                value = ValueManager::INVALID_PV;
+                break;
+            }
+            const int points = Player::Manager::GetInstance().GetPlayer(otherPlayer).GetStats()
+                .GetDiplomaticVictoryPoints().Value().AsInt();
+            if (points > Context::Globals::GetParameters()->DIPLOMATIC_VICTORY_POINTS_REQUIRED() / 2) {
+                value = ValueManager::INVALID_PV;
+                break;
+            }
+        }
+        value = ValueManager::NormalizePseudoYields(
+            FixedPoint{item.GetAmount()}, GameCore::PSEUDOYIELD_DIPLOMATIC_FAVOR, m_pPlayer, PlayerTypes{-1});
+        value = item.GetFromPlayer() == curPlayer ? -(value * FixedPoint{10}) : value * FixedPoint{5};
+        break;
+    }
+    case 0xc03f9783u: {
+        const bool outgoing = item.GetFromPlayer() == curPlayer;
+        if (outgoing && !isEmergency && item.GetDuration() > 0 &&
+            item.GetAmount() > m_pPlayer->GetTreasury().GetLastIncomeExcludingTrade().AsInt()) {
+            value = ValueManager::INVALID_PV;
+            break;
+        }
+        const auto normalized = ValueManager::NormalizeYields(
+            FixedPoint{item.GetAmount()}, GameCore::YIELD_GOLD, m_pPlayer);
+        value = ValueManager::DiscountTimedIncomeStream(
+            normalized, outgoing ? myDiscount : otherPlayerDiscount, 0, item.GetDuration());
+        if (outgoing) value = -value;
+        break;
+    }
+    case 0x8bbf84ccu: {
+        DiplomaticActions agreement = ConvertDealActionToDiplomaticAction(
+            Diplomacy::Deal::Item::ActionTypes(static_cast<int>(item.GetSubType())));
+        if (agreement != DiplomaticActions{-1}) {
+            if (agreement == INDEX_DIPLOACTION_ALLIANCE) {
+                const auto * alliance = Definitions::GetAllianceDefinitions().Find(static_cast<uint>(dealValueItem));
+                if (alliance && alliance->GetActionCollection().GetCount() == 1)
+                    agreement = DiplomaticActions{int((*alliance->GetActionCollection().begin())->GetCollectionIndex())};
+            }
+            const auto & handler = m_diploActionEvaluator.get()[static_cast<int>(otherPlayer)];
+            value = item.GetFromPlayer() == curPlayer
+                ? -handler.Cost(agreement, &dealValueItem, &dealSecondParam, DealDirection{0})
+                : handler.Desirability(agreement, &dealValueItem, &dealSecondParam, DealDirection{1});
+            if (item.IsBidirectional()) value *= FixedPoint{0.5f};
+        }
+        break;
+    }
+    case 0x9cadb110u: {
+        const auto & otherPlayer = Player::Manager::GetInstance().GetPlayer(item.GetFromPlayer());
+        const auto * pkSpy = otherPlayer.GetEspionage().GetCapturedSpy(
+            item.GetToPlayer(), static_cast<int>(item.GetValueType()));
+        if (pkSpy) {
+            value = ValueManager::NormalizePseudoYields(
+                FixedPoint{1}, GameCore::PSEUDOYIELD_UNIT_SPY, m_pPlayer, PlayerTypes{-1}) * FixedPoint{7.5f};
+            value += FixedPoint{int(unsigned(pkSpy->m_iLevel) * 100u)};
+            if (item.GetFromPlayer() == curPlayer) value = -value;
+        }
+        break;
+    }
+    case 0x5eb0df7u: {
+        const bool outgoing = item.GetFromPlayer() == curPlayer;
+        const GreatWorkListIndex greatWorkIndex{static_cast<int>(item.GetValueType())};
+        if (outgoing && IsMajorThreat(otherPlayer) && !isEmergency) {
+            value = ValueManager::INVALID_PV;
+            break;
+        }
+        const auto & playerCulture = m_pPlayer->GetCultureAI();
+        value = playerCulture.GetGreatWorkValue(greatWorkIndex, outgoing);
+        if (outgoing) value = -value;
+        break;
+    }
+    case 0xd384eeb7u: {
+        const ResourceTypes resource{static_cast<int>(static_cast<uint>(item.GetValueType()))};
+        const auto & stock = m_pPlayer->GetResources();
+        const int turnsToNextCongress = Congress::Manager::Get().GetTurnsUntilNextNormalSession();
+        int startTurn = turnsToNextCongress;
+        if (!stock.IsBannedResource(resource)) startTurn = 0;
+        const int duration = item.GetDuration();
+        const PlayerTypes resourcePlayer = item.GetSubType() == 1 ? item.GetToPlayer() : item.GetFromPlayer();
+        if (resourcePlayer != curPlayer) {
+            if (duration && stock.GetAvailableResourceAmount(resource, true) && !stock.IsNoCapResource(resource) &&
+                !(m_pPlayer->GetGrandStrategicAI().PseudoYieldBonus(GameCore::PSEUDOYIELD_RESOURCE_LUXURY) > FixedPoint{0}))
+                break;
+            value = ValueManager::GainResourceValue(*m_pPlayer, resource, item.GetAmount(),
+                                                    otherPlayerDiscount, startTurn, duration);
+            break;
+        }
+        FixedPoint resourceValue = ValueManager::GainResourceValue(
+            *m_pPlayer, resource, -item.GetAmount(), myDiscount, startTurn, duration);
+        const FixedPoint minValue{duration ? -25 : -5};
+        resourceValue = resourceValue < minValue ? resourceValue : minValue;
+        if (duration > 0 && !isEmergency &&
+            stock.GetResourceAmount(resource, ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true) == item.GetAmount())
+            value = ValueManager::INVALID_PV;
+        else
+            value = resourceValue;
+        break;
+    }
+    case 0x7b595c2du: {
+        const PlayerTypes cityOwner = item.GetSubType() == 1 ? item.GetToPlayer() : item.GetFromPlayer();
+        const auto & knowledge = m_pPlayer->GetTargets().GetKnowledgeBase();
+        const Player::CityID cityId(cityOwner, static_cast<uint>(item.GetValueType()));
+        const City::Instance * actualCity = nullptr;
+        const CityKnowledge * city = knowledge.GetKnownCity(cityId);
+        if (!city) {
+            actualCity = City::CManager::GetCity(cityId);
+            if (actualCity) {
+                for (const auto district : actualCity->GetDistricts())
+                    m_pPlayer->EditTargets().EditKnowledgeBase().UpdateCity(
+                        Player::DistrictID{cityOwner, district});
+            }
+            city = knowledge.GetKnownCity(cityId);
+            if (!city) break;
+        }
+        const bool outgoing = item.GetFromPlayer() == curPlayer;
+        if (outgoing ? cityOwner != curPlayer : item.GetSubType() == 1) break;
+        const bool occupied = outgoing && city->IsOccupied();
+        if (outgoing && !occupied && !isEmergency) {
+            value = ValueManager::INVALID_PV;
+            break;
+        }
+        FixedPoint cityValue = ValueManager::CityValue(*city, m_pPlayer);
+        if (!outgoing) {
+            value = cityValue;
+            break;
+        }
+        if (!occupied) {
+            value = -(cityValue * FixedPoint{10});
+            break;
+        }
+        cityValue = std::max(cityValue, FixedPoint{});
+        int DEAL_CITY_VALUE_MULTIPLIER = 2;
+        value = -(cityValue * FixedPoint{DEAL_CITY_VALUE_MULTIPLIER});
+        if (knowledge.GetWarKnowledge(otherPlayer).CurrentWarScore() > FixedPoint{0}) value -= cityValue;
+        break;
+    }
+    default:
+        break;
+    }
+    return value;
+}
+
+} // namespace GameCore::AI
