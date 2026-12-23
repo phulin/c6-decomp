@@ -1,3 +1,4 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/CombatTypeMatchesRequirement.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/Definition/DefinitionCollection.inl"
@@ -21,9 +22,11 @@ bool CombatTypeMatchesRequirement::MeetsRequirement(GameModifierAnalysis& analys
 
 // Linux XP2 RVA 0x20ef270
 GameRequirementAnalysis::DataPtr CombatTypeMatchesRequirement::clone(DataPtr data) const {
-    auto copy = std::make_unique<CombatTypeData>();
+    auto* copy = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp",
+        789, 0x33, 0) CombatTypeData;
     copy->m_combatType = static_cast<const CombatTypeData*>(data)->m_combatType;
-    return copy.release();
+    return copy;
 }
 
 } // namespace GameCore::AI

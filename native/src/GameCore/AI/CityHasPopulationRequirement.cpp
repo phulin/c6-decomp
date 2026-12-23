@@ -1,3 +1,4 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/CityHasPopulationRequirement.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
@@ -11,17 +12,21 @@ GameRequirementAnalysis::DataPtr CityHasPopulationRequirement::InitializeData(co
     const GameEffects::ArgumentProcessor processor(newArguments, {});
     const int amount = processor.GetNumericValue("Amount", 0).AsInt();
     if (amount <= 0) return nullptr;
-    auto data = std::make_unique<PopulationData>();
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp",
+        658, 0x33, 0) PopulationData;
     data->m_amount = amount;
-    return data.release();
+    return data;
 }
 
 // Linux XP2 RVA 0x20eef80
 GameRequirementAnalysis::DataPtr CityHasPopulationRequirement::clone(DataPtr data) const {
     if (!data) return nullptr;
-    auto copy = std::make_unique<PopulationData>();
+    auto* copy = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp",
+        679, 0x33, 0) PopulationData;
     copy->m_amount = static_cast<const PopulationData*>(data)->m_amount;
-    return copy.release();
+    return copy;
 }
 
 // Linux XP2 RVA 0x20eef50

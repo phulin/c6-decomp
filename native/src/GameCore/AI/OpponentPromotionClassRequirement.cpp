@@ -1,3 +1,4 @@
+#include "Platform/Memory.hpp"
 #include "GameCore/AI/OpponentPromotionClassRequirement.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/Definition/DefinitionCollection.inl"
@@ -10,9 +11,11 @@ namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20efc30
 GameRequirementAnalysis::DataPtr OpponentPromotionClassRequirement::clone(DataPtr data) const {
-    auto copy = std::make_unique<PromotionClassData>();
+    auto* copy = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp",
+        1021, 0x33, 0) PromotionClassData;
     copy->m_promotionClass = static_cast<const PromotionClassData*>(data)->m_promotionClass;
-    return copy.release();
+    return copy;
 }
 
 // Linux XP2 RVA 0x20efbd0
