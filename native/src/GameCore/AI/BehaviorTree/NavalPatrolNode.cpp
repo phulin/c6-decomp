@@ -7,7 +7,7 @@
 #include "GameCore/AI/Control/Manager.hpp"
 #include "GameCore/AI/Homeland.hpp"
 #include "GameCore/IdList.hpp"
-#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Unit/Instance.hpp"

@@ -786,11 +786,6 @@ GameCore::AI::GrandStrategic & Instance::GetGrandStrategicAI() {
     return *m_pkGrandStrategicAI;
 }
 
-// Linux XP2 RVA 0x1fcca90
-GameCore::AI::Control::Manager & Instance::GetAiControlManager() {
-    return *m_pkAiControlManager;
-}
-
 // Linux XP2 RVA 0x1fcccd0
 const GameCore::Player::Districts & Instance::GetDistricts() const {
     return *m_pkDistricts;

@@ -1346,9 +1346,6 @@ void GlobalAi::InitializeFromStartPositions() {
 
 } // namespace GameCore::AI
 
-// Linux XP2 RVA 0x203af60
-GameCore::AI::GameEffectAnalyzer & GameCore::AI::GlobalAi::GetEffectAnalyzer() { return m_gameEffectsAnalyzer; }
-
 // Linux XP2 RVA 0x1fe4270
 GameCore::AI::Lists::Handler<::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII> > & GameCore::AI::GlobalAi::GetCityEventHandler() { return m_cityTriggersQuery; }
 
