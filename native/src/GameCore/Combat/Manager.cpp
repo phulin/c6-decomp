@@ -114,7 +114,7 @@
 #include "GameEffects/CombatProposals.hpp"
 #include "GameEffects/ProposedCombat.hpp"
 #include "GameCore/Map/ComponentIDFixedVector.hpp"
-#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.inl"
 #include "GameCore/Player/CityID.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Unit/Instance.hpp"
@@ -5028,28 +5028,28 @@ bool Manager::RangedAttackInto(Unit::Instance* pkAttacker, const PlotCoord& kLoc
 
 // Linux XP2 RVA 0x28cdcb0
 bool Manager::AirAttackInto(Unit::Instance* pkAttacker, const PlotCoord& kLocation) {
+    bool pillage = false;
     Results results;
     auto* combatResults = &results;
     combatResults->SetLocation(kLocation);
     combatResults->SetUnit(MEMBER_ATTACKER, pkAttacker);
     combatResults->SetType(CombatTypes::COMBAT_AIR);
     auto* district = GetEnemyDistrict(kLocation, pkAttacker->GetOwner());
-    bool pillage = false;
     if (district && district->IsDefensible()) {
         combatResults->SetDistrict(MEMBER_DEFENDER, district);
         AddSupportMembers(combatResults, NO_OPTIONS);
         if (auto* interceptor = combatResults->GetUnit(MEMBER_INTERCEPTOR))
             Unit::Operations::Manager::Edit().SetAutomateType(interceptor, UnitAutomateTypes::NO_AUTOMATE);
     } else {
-        const int bombard = pkAttacker->GetBombardCombat();
-        const int ranged = pkAttacker->GetRangedCombat();
+        const bool isBomber = pkAttacker->GetBombardCombat() > pkAttacker->GetRangedCombat();
         const uint options = (!Rules::Combat::Get().CanAttackDomain(pkAttacker, DomainTypes::DOMAIN_AIR, 0) << 4) |
                              MUST_BE_AT_WAR | CAN_BE_NON_COMBAT;
-        if (auto* defender = GetBestDefender(kLocation, PlayerTypes::NO_PLAYER, pkAttacker->GetOwner(),
-                                             pkAttacker, options)) {
+        auto* defender = GetBestDefender(kLocation, PlayerTypes::NO_PLAYER, pkAttacker->GetOwner(),
+                                             pkAttacker, options);
+        if (defender) {
             Unit::Operations::Manager::Edit().SetAutomateType(defender, UnitAutomateTypes::NO_AUTOMATE);
             combatResults->SetUnit(MEMBER_DEFENDER, defender);
-        } else if (bombard > ranged) {
+        } else if (isBomber) {
             if (district) {
                 pillage = true;
             } else {

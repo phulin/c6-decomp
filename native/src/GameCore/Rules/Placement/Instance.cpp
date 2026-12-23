@@ -1,3 +1,4 @@
+#include "Types/Vector.inl"
 #include "GameCore/Rules/Placement/Functions.hpp"
 #include "GameCore/Rules/Placement/Instance.hpp"
 #include "GameCore/City/Instance.hpp"

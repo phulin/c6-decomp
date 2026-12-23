@@ -1,3 +1,4 @@
+#include "GameCore/Player/ErasAccess.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Types/Functions.hpp"
 #include "GameCore/AI/ValueManager.hpp"
@@ -74,8 +75,8 @@
 #include "GameCore/Definition/Improvement_ValidBuildUnit.hpp"
 #include "GameCore/Definition/Improvement_ValidResource.hpp"
 #include "GameCore/Definition/Improvement_YieldChange.hpp"
-#include "GameCore/Definition/Policy.hpp"
-#include "GameCore/Definition/Policy_XP1.hpp"
+#include "GameCore/Definition/Policy.inl"
+#include "GameCore/Definition/Policy_XP1.inl"
 #include "GameCore/Definition/ProjectPrereq.hpp"
 #include "GameCore/Definition/Project.hpp"
 #include "GameCore/Definition/Project_BuildingCost.hpp"
@@ -782,15 +783,17 @@ GameCore::FixedPoint ValueManager::Value(
     modAnalysis.TimeHorizon = endTurn;
     modAnalysis.DiscountRate = discountRate.AsFloat();
 
-    const auto & policyDef = GameCore::Definitions::GetPolicyDefinitions().At(
+    const GameCore::Definition::Policy * const & policyDef = GameCore::Definitions::GetPolicyDefinitions().At(
         static_cast<unsigned>(policy));
     const auto * const & policyDefXP1 =
         GameCore::Definitions::GetPolicy_XP1Definitions().Find(policyDef->GetPolicyTypeHash());
-    if (policyDefXP1 && policyDefXP1->IsRequiresDarkAge() && player.GetEras().HasDarkAge()) {
-        policyValue += GameCore::FixedPoint{250};
-    } else if (policyDefXP1 && policyDefXP1->IsRequiresGoldenAge() &&
-               player.GetEras().HasGoldenAge()) {
-        policyValue += GameCore::FixedPoint{250};
+    const int DARK_AGE_POLICY_BONUS = 250;
+    if (policyDefXP1) {
+        if (policyDefXP1->IsRequiresDarkAge() && player.GetEras().HasDarkAge()) {
+            policyValue += DARK_AGE_POLICY_BONUS;
+        } else if (policyDefXP1->IsRequiresGoldenAge() && player.GetEras().HasGoldenAge()) {
+            policyValue += DARK_AGE_POLICY_BONUS;
+        }
     }
     if (mods) {
         GameCore::AI::AiMapChanges changes;
