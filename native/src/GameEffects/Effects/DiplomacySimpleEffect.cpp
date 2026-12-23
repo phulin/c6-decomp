@@ -33,6 +33,15 @@ bool GameEffects::Effects::DiplomacySimpleEffect::SupportsRemove() const {
 
 namespace GameEffects::Effects {
 
+// Linux XP2 RVA 0x2367cd0
+DiplomacySimpleEffect::DiplomacySimpleEffect()
+    : m_HasMessage(false), m_MessageThrottleTurns(20), m_MessageThreshold(0), m_modifierHash(0),
+      m_HasStatement(false), m_HiddenAgenda(false) {}
+
+// Linux XP2 RVA 0x2433e90
+// Linux XP2 RVA 0x2434220
+DiplomacySimpleEffect::~DiplomacySimpleEffect() = default;
+
 // Linux XP2 RVA 0x2367d70
 const char * DiplomacySimpleEffect::GetTypeName() { return "EFFECT_DIPLOMACY_SIMPLE_EFFECT"; }
 
