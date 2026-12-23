@@ -5,6 +5,7 @@
 #include "FAutoVariableDestructor.inl"
 #include "GameCore/ParentPtr.inl"
 #include "GameCore/Player/ComponentID.inl"
+#include "GameCore/Player/ComponentIDAccess.inl"
 #include "AutoVariable/Functions.hpp"
 #include "AutoVariableString.hpp"
 #include "Data/TypedVariantVectorMap.hpp"

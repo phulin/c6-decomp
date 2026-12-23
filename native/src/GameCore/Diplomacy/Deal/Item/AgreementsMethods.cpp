@@ -1,4 +1,4 @@
-#include "GameCore/Diplomacy/Deal/Item/Agreements.hpp"
+#include "GameCore/Diplomacy/Deal/Item/Agreements.inl"
 #include "GameCore/Types/Functions.hpp"
 
 namespace GameCore::Diplomacy::Deal::Item {
@@ -17,9 +17,6 @@ bool Agreements::IsBidirectional() const {
 
 // Linux XP2 RVA 0x2c6d190
 Types Agreements::GetValueCategory() const { return GetAgreementType() == AgreementTypes::RESEARCH_AGREEMENT ? Types::TECHNOLOGY : Types::NONE; }
-
-// Linux XP2 RVA 0x206f6f0
-AgreementTypes Agreements::GetAgreementType() const { return static_cast<AgreementTypes>(m_uiSubType); }
 
 // Linux XP2 RVA 0x2c6bf10
 void Agreements::SetAgreementType(AgreementTypes eAgreementType) { m_uiSubType = static_cast<uint>(eAgreementType); }

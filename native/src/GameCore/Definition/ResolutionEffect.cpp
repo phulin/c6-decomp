@@ -1,5 +1,5 @@
 #include "String/BasicT.inl"
-#include "GameCore/Definition/ResolutionEffect.hpp"
+#include "GameCore/Definition/ResolutionEffect.inl"
 #include "Database/IDatabaseQuery1.hpp"
 
 // Linux XP2 RVA 0x226b4d0
@@ -25,11 +25,6 @@ void GameCore::Definition::ResolutionEffect::SetCollectionIndex(uint32 index) {
 // Linux XP2 RVA 0x231f590
 int32 GameCore::Definition::ResolutionEffect::GetDatabaseRowId() const noexcept {
     return m_DatabaseRowId;
-}
-
-// Linux XP2 RVA 0x242c490
-int32 GameCore::Definition::ResolutionEffect::GetWhichEffect() const {
-    return m_WhichEffect;
 }
 
 namespace GameCore::Definition {

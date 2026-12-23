@@ -26,8 +26,8 @@
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Combat/CombatMemberTypes.hpp"
-#include "GameCore/Combat/Member.hpp"
-#include "GameCore/Combat/Results.hpp"
+#include "GameCore/Combat/Member.inl"
+#include "GameCore/Combat/Results.inl"
 
 namespace GameEffects::Requirements {
 
@@ -55,8 +55,7 @@ bool OpponentIsBarbarian::OnInitialize(const GameEffects::RequirementParameters 
     if (proposedCombatInterface) {
         const auto * player = owner->GetPlayer();
         const auto * combat = proposedCombatInterface->GetCombat();
-        const bool attacking = combat->PlayerIsAttacking(player->GetID());
-        if (attacking) {
+        if (combat->PlayerIsAttacking(player->GetID())) {
             if (combat->DefendingDistrict &&
                 GameCore::Player::Manager::GetInstance().IsBarbarian(combat->DefendingDistrict->GetOwner())) {
                 state = GameEffects::RequirementState::AlwaysMet;
