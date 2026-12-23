@@ -234,11 +234,6 @@ bool GameCore::Definition::Building::IsRequiresReligion() const {
     return m_RequiresReligion;
 }
 
-// Linux XP2 RVA 0x28c52f0
-bool GameCore::Definition::Building::IsAllowsHolyCity() const {
-    return m_AllowsHolyCity;
-}
-
 // Linux XP2 RVA 0x2a3e330
 bool GameCore::Definition::Building::IsRequiresRiver() const {
     return m_RequiresRiver;

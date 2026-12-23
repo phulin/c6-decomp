@@ -5,7 +5,7 @@
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/City/Religion.hpp"
 #include "GameCore/Context/Globals.hpp"
-#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/Building.inl"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/GreatPersonClass.hpp"
 #include "GameCore/Definition/GreatPersonIndividual.hpp"
@@ -156,27 +156,25 @@ void FoundReligion::Start(Unit::Instance * pkUnit, const Node &, StartData & kCa
 
 // Linux XP2 RVA 0x2d9ee10
 City::Instance * FoundReligion::GetEligibleHolyCity(PlayerTypes ePlayer, const Map::Plot::Instance * pkPlot) {
-    if (!pkPlot || pkPlot->GetOwner() != ePlayer) return nullptr;
+    if (pkPlot && pkPlot->GetOwner() == ePlayer) {
+        auto * city = City::CManager::EditCity(pkPlot->GetCityAttributes().GetOwningCity());
+        if (city && city->GetReligion().HasHolySite()) {
+            const auto * district = city->GetDistricts().GetDistrictAt(pkPlot->GetLocation());
+            if (district && district->IsComplete() && !district->IsPillaged()) {
+                const auto & districtDefinitions = Definitions::GetDistrictDefinitions();
+                const auto * definition = districtDefinitions.At(static_cast<uint32_t>(district->GetType()));
+                if (definition && definition->IsAllowsHolyCity()) return city;
+            }
 
-    auto * city = City::CManager::EditCity(pkPlot->GetCityAttributes().GetOwningCity());
-    if (!city || !city->GetReligion().HasHolySite()) return nullptr;
-
-    const auto * district = city->GetDistricts().GetDistrictAt(pkPlot->GetLocation());
-    if (district && district->IsComplete() && !district->IsPillaged()) {
-        const auto * definition = Definitions::GetDistrictDefinitions().At(static_cast<uint32_t>(district->GetType()));
-        if (definition && definition->IsAllowsHolyCity()) return city;
-    }
-
-    auto & buildingDefinitions = Definitions::GetBuildingDefinitions();
-    ::Types::Vector<BuildingTypes, ::Types::LinearAlloc::Default<1, 0> > buildings;
-    city->GetBuildings().GetBuildingsAtLocation(pkPlot->GetIndex(), buildings);
-    auto building = buildings.begin();
-    const auto buildingsEnd = buildings.end();
-    for (; building != buildingsEnd; ++building) {
-        const auto buildingType = *building;
-        if (!city->GetBuildings().IsPillaged(buildingType)) {
-            const auto * definition = buildingDefinitions.At(static_cast<uint32_t>(buildingType));
-            if (definition && definition->IsAllowsHolyCity()) return city;
+            const auto & buildingDefinitions = Definitions::GetBuildingDefinitions();
+            ::Types::Vector<BuildingTypes, ::Types::LinearAlloc::Default<1, 0> > buildings;
+            city->GetBuildings().GetBuildingsAtLocation(pkPlot->GetIndex(), buildings);
+            for (BuildingTypes buildingType : buildings) {
+                if (!city->GetBuildings().IsPillaged(buildingType)) {
+                    const auto * definition = buildingDefinitions.At(static_cast<uint32_t>(buildingType));
+                    if (definition && definition->IsAllowsHolyCity()) return city;
+                }
+            }
         }
     }
     return nullptr;

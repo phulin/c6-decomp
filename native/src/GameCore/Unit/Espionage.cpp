@@ -308,8 +308,10 @@ Localization::String GameCore::Unit::Espionage::GetLootName() const {
     }
 
     if (GetStolenGreatWork() != GreatWorkListIndex::NO_GREAT_WORK_LIST_ITEM) {
-        (void)GameCore::Game::Culture::Get().GetGreatWorks()[
-            static_cast<uint32_t>(GetStolenGreatWork())];
+        const auto& culture = GameCore::Game::Culture::Get();
+        const auto type = culture.GetGreatWorks()[
+            static_cast<uint32_t>(GetStolenGreatWork())].m_eType;
+        (void)type;
         result = greatWorkDefinitions.At(static_cast<uint32_t>(GetStolenGreatWork()))->GetName();
     }
 

@@ -29,4 +29,9 @@ inline int32 Building::GetCost() const {
     return m_Cost;
 }
 
+// Linux XP2 RVA 0x28c52f0
+inline bool Building::IsAllowsHolyCity() const {
+    return m_AllowsHolyCity;
+}
+
 } // namespace GameCore::Definition
