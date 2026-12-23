@@ -35,12 +35,14 @@ GameEffectAnalysis::AnalysisData* AdjustBuildingYieldEffect::InitializeData(cons
 bool AdjustBuildingYieldEffect::Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
     const auto* data = static_cast<const BuildingYieldData*>(baseData);
     if (!data || !analysis.Player) return false;
-    if (!analysis.City) return true;
-    auto income = ValueManager::NormalizeYields(FixedPoint{data->m_amount}, data->m_yield, analysis.Player);
-    if (!analysis.City->GetBuildings().HasBuilding(data->m_building)) income *= FixedPoint{0.5f};
-    auto value = ValueManager::DiscountIncomeStream(income, FixedPoint{analysis.DiscountRate}, analysis.TimeHorizon);
-    value -= ValueManager::DiscountIncomeStream(income, FixedPoint{analysis.DiscountRate}, analysis.StartTurn);
-    analysis.ExpectedBonusValue += unsigned(value.AsInt());
+    if (analysis.City) {
+        FixedPoint bonus = ValueManager::NormalizeYields(data->m_amount, data->m_yield, analysis.Player);
+        if (!analysis.City->GetBuildings().HasBuilding(data->m_building)) bonus *= FixedPoint{0.5f};
+        FixedPoint normalBonus =
+            ValueManager::DiscountIncomeStream(bonus, analysis.DiscountRate, analysis.TimeHorizon) -
+            ValueManager::DiscountIncomeStream(bonus, analysis.DiscountRate, analysis.StartTurn);
+        analysis.ExpectedBonusValue += unsigned(normalBonus.AsInt());
+    }
     return true;
 }
 

@@ -25,14 +25,14 @@ GameEffectAnalysis::AnalysisData* AdjustCityProductionDistrict::InitializeData(c
 
 // Linux XP2 RVA 0x20c1cf0
 bool AdjustCityProductionDistrict::Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
-    if (!baseData) return false;
-    if (!analysis.City && !analysis.DistrictInstance) return true;
-    const int amount = static_cast<const ProductionChange*>(baseData)->m_amount;
-    const FixedPoint production{float(amount) * 0.25f};
-    const auto value = ValueManager::DiscountTimedIncomeStream(
-        ValueManager::NormalizeYields(production, YIELD_PRODUCTION, nullptr),
-        FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
-    analysis.ExpectedBonusValue += unsigned(value.AsInt());
+    const auto* data = static_cast<const ProductionChange*>(baseData);
+    if (!data) return false;
+    if (analysis.City || analysis.DistrictInstance) {
+        FixedPoint bonusProduction = data->m_amount * 0.25f;
+        analysis.ExpectedBonusValue += unsigned(ValueManager::DiscountTimedIncomeStream(
+            ValueManager::NormalizeYields(bonusProduction, YIELD_PRODUCTION, nullptr),
+            analysis.DiscountRate, analysis.StartTurn, analysis.TimeHorizon).AsInt());
+    }
     return true;
 }
 
