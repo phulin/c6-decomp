@@ -3165,8 +3165,9 @@ GameCore::FixedPoint ValueManager::Value(
     if (unitXP2 && unitXP2->GetResourceReference()) {
         const auto resource = static_cast<GameCore::ResourceTypes>(
             unitXP2->GetResourceReference()->GetCollectionIndex());
-        if (player.GetResources().GetResourceAccumulationPerTurn(resource) -
-            player.GetResources().GetUnitResourceDemandPerTurn(resource) <= GameCore::FixedPoint{0})
+        const auto & resources = player.GetResources();
+        if (resources.GetResourceAccumulationPerTurn(resource) -
+            resources.GetUnitResourceDemandPerTurn(resource) <= GameCore::FixedPoint{0})
             value = GameCore::FixedPoint{0};
     }
 
@@ -3245,10 +3246,10 @@ GameCore::FixedPoint ValueManager::CityCaptureValue(
             }
 
             if (melee > 0 && nearestCity && checkStartingPoint) {
-                const GameCore::PlotCoord & startLocation = nearestCity->GetLocation();
-                const GameCore::PlotCoord & targetLocation = target->GetLocation();
-                const HEXVec_i startHex{startLocation.x, startLocation.y};
-                const HEXVec_i targetHex{targetLocation.x, targetLocation.y};
+                const HEXVec_i startHex{
+                    nearestCity->GetLocation().x, nearestCity->GetLocation().y};
+                const HEXVec_i targetHex{
+                    target->GetLocation().x, target->GetLocation().y};
                 const HEXVec_i direction{
                     startHex.i - targetHex.i, startHex.j - targetHex.j,
                     startHex.k - targetHex.k};
@@ -3263,18 +3264,22 @@ GameCore::FixedPoint ValueManager::CityCaptureValue(
                     if (supportingCity.GetOwner() != city.GetOwner()) continue;
                     const auto supportingCityId = supportingCity.GetId();
                     if (supportingCityId.GetID() == city.GetID()) continue;
-                    if (map->GetPlotDistance(supportingCity.GetLocation(), targetLocation) >
+                    if (map->GetPlotDistance(supportingCity.GetLocation(), target->GetLocation()) >
                         directionRange) {
                         continue;
                     }
                     const HEXVec_i supportingLocation{
                         supportingCity.GetLocation().x, supportingCity.GetLocation().y};
+                    const HEXVec_i directionToTarget{
+                        targetHex.i - startHex.i,
+                        targetHex.j - startHex.j,
+                        targetHex.k - startHex.k};
                     const HEXVec_i offset{
                         targetHex.i - supportingLocation.i,
                         targetHex.j - supportingLocation.j,
                         targetHex.k - supportingLocation.k};
-                    const int directionDotOffset = direction.i * offset.i +
-                        direction.j * offset.j + direction.k * offset.k;
+                    const int directionDotOffset = directionToTarget.i * offset.i +
+                        directionToTarget.j * offset.j + directionToTarget.k * offset.k;
                     if (directionDotOffset > 0) {
                         const GameCore::FixedPoint firstSupportDefense{
                             supportingCity.GetDefense(false)};
@@ -3284,9 +3289,13 @@ GameCore::FixedPoint ValueManager::CityCaptureValue(
                             GameCore::PlayerTypes{-1});
                         value -= firstDefenseValue * GameCore::FixedPoint{2};
 
-                        const int absOffsetI = offset.i < 0 ? -offset.i : offset.i;
-                        const int absOffsetJ = offset.j < 0 ? -offset.j : offset.j;
-                        const int absOffsetK = offset.k < 0 ? -offset.k : offset.k;
+                        const HEXVec_i closeOffset{
+                            targetHex.i - supportingLocation.i,
+                            targetHex.j - supportingLocation.j,
+                            targetHex.k - supportingLocation.k};
+                        const int absOffsetI = closeOffset.i < 0 ? -closeOffset.i : closeOffset.i;
+                        const int absOffsetJ = closeOffset.j < 0 ? -closeOffset.j : closeOffset.j;
+                        const int absOffsetK = closeOffset.k < 0 ? -closeOffset.k : closeOffset.k;
                         const int offsetRange = std::min(
                             absOffsetI + absOffsetJ,
                             std::min(absOffsetJ + absOffsetK,
