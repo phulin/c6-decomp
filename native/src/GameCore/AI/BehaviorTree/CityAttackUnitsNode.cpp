@@ -102,13 +102,9 @@ void CityAttackUnitsNode::Execute(NodeData& data, BehaviorTree& currentTree, Man
                 if (!targetUnit) continue;
                 if (targetUnit->IsDelayedDeath()) continue;
 
-                bool curUnitIsPreferred;
-                if (myData.TagHash != UINT32_MAX) {
-                    curUnitIsPreferred = player.GetGrandStrategicAI().GetUnitProduction().HasUnitAiType(
+                const bool curUnitIsPreferred = myData.TagHash != UINT32_MAX &&
+                    player.GetGrandStrategicAI().GetUnitProduction().HasUnitAiType(
                         targetUnit->GetType(), static_cast<UnitAITypes>(myData.TagHash));
-                } else {
-                    curUnitIsPreferred = false;
-                }
                 if (targetIsPreferred) {
                     if (targetIsPreferred != curUnitIsPreferred) continue;
                 }
