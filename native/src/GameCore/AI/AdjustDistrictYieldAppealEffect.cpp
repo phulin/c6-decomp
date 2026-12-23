@@ -1,10 +1,14 @@
 #include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustDistrictYieldAppealEffect.hpp"
 #include "FixedPointT.inl"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Definition/DefinitionCollection.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/Yield.inl"
 #include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/District/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
 
 namespace GameCore::AI {
@@ -24,6 +28,27 @@ GameEffectAnalysis::AnalysisData* AdjustDistrictYieldAppealEffect::InitializeDat
     data->m_requiredAppeal = requiredAppeal;
     data->m_yield = YieldTypes(int(yield));
     return data;
+}
+
+// Linux XP2 RVA 0x20c5900
+bool AdjustDistrictYieldAppealEffect::Analyze(
+    GameModifierAnalysis& analysis,
+    const AnalysisData* baseData,
+    AiMapChanges&) const {
+    const auto* data = static_cast<const YieldModifierData*>(baseData);
+    if (!data) return false;
+    if (analysis.DistrictInstance &&
+        analysis.DistrictInstance->GetPlot()->GetAppeal() >= data->m_requiredAppeal) {
+        const auto stream = ValueManager::NormalizeYields(FixedPoint{data->m_amount}, data->m_yield, nullptr);
+        const auto value =
+            ValueManager::DiscountIncomeStream(stream, FixedPoint{analysis.DiscountRate}, analysis.TimeHorizon) -
+            ValueManager::DiscountIncomeStream(stream, FixedPoint{analysis.DiscountRate}, analysis.StartTurn);
+        analysis.ExpectedBonusValue += unsigned(value.AsInt());
+    } else if (analysis.Plot && analysis.Plot->GetAppeal() >= data->m_requiredAppeal) {
+        analysis.Yield = data->m_yield;
+        analysis.ExpectedBonusValue += data->m_amount;
+    }
+    return true;
 }
 
 } // namespace GameCore::AI
