@@ -174,6 +174,8 @@ void OperationProtectUnits::Execute(NodeData & data, BehaviorTree & currentTree,
                     op->GetOpDef().OpName.c_str(), unit->GetDefinition()->GetUnitType(),
                     bestPlot->GetLocation().x, bestPlot->GetLocation().y);
             }
+            currentAdvantage = unit->GetCombat(false) > unit->GetRangedCombat()
+                ? unit->GetCombat(false) : unit->GetRangedCombat();
         }
 
         int promotionHorizon = GameCore::Context::Globals::GetGame()->GetGlobalAi().GetHorizon(
@@ -231,8 +233,8 @@ void OperationProtectUnits::Execute(NodeData & data, BehaviorTree & currentTree,
                     GameCore::Unit::Commands::Request request;
                     GameCore::Unit::Commands::Promote::MakeRequests(bestPromotion, &request);
                     GameCore::Unit::Operations::Manager::Edit().Clear(unit);
-                    GameCore::Unit::Commands::Manager & commands = GameCore::Unit::Commands::Manager::Edit();
-                    if (commands.CanStart(unit, request, false, nullptr)) commands.Start(unit, request);
+                    if (GameCore::Unit::Commands::Manager::Edit().CanStart(unit, request, false, nullptr))
+                        GameCore::Unit::Commands::Manager::Edit().Start(unit, request);
                     unit->SetProcessedTurn(true);
                     if (log) {
                         log->Message("%d, %d, %s, Operation Protect Units, %s, Promote",
@@ -279,8 +281,6 @@ void OperationProtectUnits::Execute(NodeData & data, BehaviorTree & currentTree,
                             op->GetOpDef().OpName.c_str(), unit->GetDefinition()->GetUnitType(),
                             bestPlot->GetLocation().x, bestPlot->GetLocation().y);
                     }
-            currentAdvantage = unit->GetCombat(false) > unit->GetRangedCombat()
-                ? unit->GetCombat(false) : unit->GetRangedCombat();
                 }
                 if (unit->IsDelayedDeath()) continue;
             }
