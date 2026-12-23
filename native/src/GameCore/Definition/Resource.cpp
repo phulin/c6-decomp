@@ -274,11 +274,6 @@ const char * Resource::GetResourceClassType() const {
     return m_ResourceClassType.c_str();
 }
 
-// Linux XP2 RVA 0x20a0de0
-uint32 Resource::GetResourceClassTypeHash() const {
-    return m_ResourceClassTypeHash;
-}
-
 // Linux XP2 RVA 0x2215260
 void Resource::SetResourceClassType(const char * resourceClassType) {
     if (resourceClassType) m_ResourceClassType = resourceClassType;

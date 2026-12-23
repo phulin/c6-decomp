@@ -711,11 +711,6 @@ GameCore::ContinentTypes Plot::Instance::GetContinentType() const {
     return m_kConstants.m_eContinentType;
 }
 
-// Linux XP2 RVA 0x1fcd1a0
-GameCore::ResourceTypes Plot::Instance::GetResourceType() const {
-    return static_cast<ResourceTypes>(m_kVariants.m_eResourceType);
-}
-
 // Linux XP2 RVA 0x212a1c0
 int Plot::Instance::GetResourceCount() const {
     return m_kVariants.m_iResourceNum;

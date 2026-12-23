@@ -35,4 +35,9 @@ inline bool Instance::IsMountain() const {
     return index <= 12u && ((0x1249u >> index) & 1u) != 0;
 }
 
+// Linux XP2 RVA 0x1fcd1a0
+inline GameCore::ResourceTypes Instance::GetResourceType() const {
+    return static_cast<ResourceTypes>(m_kVariants.m_eResourceType);
+}
+
 } // namespace GameCore::Map::Plot

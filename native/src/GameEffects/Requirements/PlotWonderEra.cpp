@@ -1,3 +1,4 @@
+#include "GameCore/Definition/Era.inl"
 #include "GameEffects/Requirements/PlotWonderEra.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/City/CManager.hpp"

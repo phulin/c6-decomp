@@ -1,3 +1,5 @@
+#include "GameCore/Context/Instance.inl"
+#include "GameCore/Player/Manager.inl"
 #include "FAutoVariableCopy.inl"
 #include "FAutoArchiveClassContainer.inl"
 #include "String/BasicT.inl"

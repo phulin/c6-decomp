@@ -1,5 +1,5 @@
 #include "FixedPointT.inl"
-#include "GameCore/PlotCoord.hpp"
+#include "GameCore/PlotCoord.inl"
 #include "GameCore/TPlotCoord2.inl"
 
 namespace GameCore {
@@ -12,9 +12,6 @@ PlotCoord::PlotCoord(int iX, int iY) : TPlotCoord2(iX, iY) {}
 
 // Linux XP2 RVA 0x1fe4d10
 PlotCoord::PlotCoord(const PlotCoord& rhs) : TPlotCoord2(rhs.x, rhs.y) {}
-
-// Linux XP2 RVA 0x1fe2340
-bool PlotCoord::IsValid() const { return x > INVALID_COORD && y > INVALID_COORD; }
 
 // Linux XP2 RVA 0x1fe5510
 void PlotCoord::SetInvalid() { x = y = INVALID_COORD; }

@@ -1,3 +1,4 @@
+#include "GameCore/PlotCoord.inl"
 #include "GameCore/Unit/Commands/HeroCompleteDistrict.hpp"
 #include "GameCore/Unit/Commands/Types/TypeHash.hpp"
 #include "GameCore/Unit/Commands/Manager.hpp"

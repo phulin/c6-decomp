@@ -173,8 +173,11 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
         # vector alive across six PlotCoord copies without cleanup edges.
         # The two loyalty visitor constructors (0x2878100 and 0x2878140)
         # and the Great Works and wonder closures copy a PlotCoord here.
+        # CityLocationMatches (0x2377770) has no cleanup for construction
+        # at +0x1a or the subsequent IsValid call at +0xcf.
         if (source.resolve() in (ROOT / "native/src/GameCore/Game/SecretSociety.cpp",
                                  ROOT / "native/src/GameCore/City/CulturalIdentity.cpp",
+                                 ROOT / "native/src/GameEffects/Requirements/CityLocationMatches.cpp",
                                  ROOT / "native/src/GameCore/AI/InfluenceMap.cpp",
                                  ROOT / "native/src/GameCore/AI/Operation/Operation.cpp",
                                  ROOT / "native/src/GameCore/AI/BehaviorTree/NearestCityJob.cpp",

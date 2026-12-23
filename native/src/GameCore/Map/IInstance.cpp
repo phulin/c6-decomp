@@ -461,11 +461,6 @@ GameCore::MapSizeTypes IInstance::GetMapSize() const {
     return m_kConstants.m_eMapSizeType;
 }
 
-// Linux XP2 RVA 0x2004f10
-bool IInstance::IsWrapX() const {
-    return m_kConstants.m_bWrapX;
-}
-
 // Linux XP2 RVA 0x2166e60
 bool IInstance::IsWrapY() const {
     return m_kConstants.m_bWrapY;

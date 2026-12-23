@@ -1,3 +1,4 @@
+#include "GameCore/Congress/Resolution.inl"
 #include "GameCore/Game/History/WorldCongressResolutionBidSuccessful.hpp"
 #include "GameCore/Congress/Resolution.hpp"
 #include "GameCore/Context/Globals.hpp"

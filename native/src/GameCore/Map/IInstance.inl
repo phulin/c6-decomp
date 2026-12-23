@@ -24,4 +24,9 @@ inline int IInstance::GetBottomLatitude() const {
     return m_kConstants.m_iBottomLatitude;
 }
 
+// Linux XP2 RVA 0x2004f10
+inline bool IInstance::IsWrapX() const {
+    return m_kConstants.m_bWrapX;
+}
+
 } // namespace GameCore::Map

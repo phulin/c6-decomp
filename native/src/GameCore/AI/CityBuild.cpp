@@ -1,3 +1,4 @@
+#include "GameCore/Context/Logging.inl"
 #include "FixedPointT.inl"
 #include "GameCore/IndexList.inl"
 #include "GameCore/Player/ComponentID.inl"

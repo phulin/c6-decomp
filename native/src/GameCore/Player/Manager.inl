@@ -18,4 +18,9 @@ inline bool Manager::IsValidRange(PlayerTypes ePlayer) const {
 // Linux XP2 RVA 0x206d900
 inline const GameCore::Player::List & Manager::GetAlive() const { return m_aAlivePlayers; }
 
+// Linux XP2 RVA 0x206deb0
+inline const GameCore::Player::List & Manager::GetAliveMajors() const {
+    return m_aAliveMajorCivs;
+}
+
 } // namespace GameCore::Player

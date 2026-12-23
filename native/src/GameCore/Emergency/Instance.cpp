@@ -16,9 +16,6 @@ bool GameCore::Emergency::Instance::IsExpired() const {
     return bExpired;
 }
 
-// Linux XP2 RVA 0x206dd50
-GameCore::PlayerTypes GameCore::Emergency::Instance::GetTarget() const { return eTarget; }
-
 // Linux XP2 RVA 0x208e960
 GameCore::EmergencyTypes GameCore::Emergency::Instance::GetType() const { return eEmergencyType; }
 

@@ -41,9 +41,6 @@ const GameCore::PlotCoord & GameCore::Combat::Results::GetAltSourceLocation() co
 // Linux XP2 RVA 0x21b9930
 GameCore::CombatTypes GameCore::Combat::Results::GetType() const { return m_eCombatType; }
 
-// Linux XP2 RVA 0x26de520
-void GameCore::Combat::Results::SetType(GameCore::CombatTypes value) { this->m_eCombatType = value; }
-
 // Linux XP2 RVA 0x28e09b0
 bool GameCore::Combat::Results::GetAttackerAdvances() const { return m_bAttackerAdvances; }
 
@@ -67,9 +64,6 @@ void GameCore::Combat::Results::SetLocationIsPillaged(bool value) { this->m_bLoc
 
 // Linux XP2 RVA 0x28e0510
 GameCore::WMDTypes GameCore::Combat::Results::GetWMDType() const { return m_eWMDType; }
-
-// Linux XP2 RVA 0x28e0480
-void GameCore::Combat::Results::SetWMDType(GameCore::WMDTypes value) { this->m_eWMDType = value; }
 
 // Linux XP2 RVA 0x28e3e20
 void GameCore::Combat::Results::SetWMDStrikeRange(int value) { this->m_iWMDStrikeRange = value; }
@@ -185,14 +179,8 @@ PlotCoord Results::GetLocation(CombatMemberTypes memberType) const {
     return member ? member->GetLocation() : PlotCoord();
 }
 
-// Linux XP2 RVA 0x21b9920
-void Results::SetLocation(const PlotCoord& kLocation) { m_kTargetLocation = kLocation; }
-
 // Linux XP2 RVA 0x28e3df0
 void Results::SetLocation(const PlotCoord* pkLocation) { if (pkLocation) m_kTargetLocation = *pkLocation; }
-
-// Linux XP2 RVA 0x28e0490
-void Results::SetAltSourceLocation(const PlotCoord& kLocation) { m_kAltSourceLocation = kLocation; }
 
 // Linux XP2 RVA 0x28e3e00
 void Results::SetAltSourceLocation(const PlotCoord* pkLocation) {

@@ -157,9 +157,6 @@ FAutoArchive & Instance::GetAutoArchive() {
 
 } // namespace GameCore::District
 
-// Linux XP2 RVA 0x20bcfa0
-bool GameCore::District::Instance::IsMarkedForDelete() const { return m_MarkedForDelete; }
-
 // Linux XP2 RVA 0x2886df0
 void GameCore::District::Instance::MarkForDelete() { m_MarkedForDelete = true; }
 

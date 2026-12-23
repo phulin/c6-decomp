@@ -76,9 +76,6 @@ void Resolution::Copy(const GameCore::Congress::Resolution & other) {
 
 } // namespace GameCore::Congress
 
-// Linux XP2 RVA 0x204bb50
-GameCore::ResolutionTypes GameCore::Congress::Resolution::GetResolutionType() const { return eResolution; }
-
 // Linux XP2 RVA 0x280cdf0
 GameCore::PlayerTypes GameCore::Congress::Resolution::GetWinningPlayer() const { return eWinningPlayer; }
 

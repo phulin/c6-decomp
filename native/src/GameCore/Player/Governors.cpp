@@ -1,3 +1,4 @@
+#include "GameCore/Context/Logging.inl"
 #include "Types/Vector.inl"
 #include "String/BasicT.inl"
 #include "GameCore/Reporting/Event/Functions.hpp"

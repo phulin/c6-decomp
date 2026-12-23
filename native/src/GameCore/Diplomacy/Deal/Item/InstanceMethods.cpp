@@ -54,12 +54,6 @@ PlayerTypes Instance::GetFromPlayer() const { return m_eFromPlayer; }
 // Linux XP2 RVA 0x206f250
 PlayerTypes Instance::GetToPlayer() const { return m_eToPlayer; }
 
-// Linux XP2 RVA 0x2ca9910
-void Instance::SetFromPlayer(PlayerTypes ePlayer) { m_eFromPlayer = ePlayer; }
-
-// Linux XP2 RVA 0x2ca9920
-void Instance::SetToPlayer(PlayerTypes ePlayer) { m_eToPlayer = ePlayer; }
-
 // Linux XP2 RVA 0x2b9c950
 int Instance::GetEnactedTurn() const { return m_iEnactTurn; }
 
