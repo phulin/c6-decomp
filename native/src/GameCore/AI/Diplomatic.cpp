@@ -982,9 +982,11 @@ void Diplomatic::SetExcludedItem(GameCore::PlayerTypes otherPlayer, uint itemTyp
 
 // Linux XP2 RVA 0x20612d0
 bool Diplomatic::ReceiveContract(GameCore::AI::Control::Handle & contract) {
-    if (contract == nullptr || !contract->Validate(*this)) return false;
-    m_managedContracts.edit().push_back(contract);
-    return true;
+    if (contract != nullptr && contract->Validate(*this)) {
+        m_managedContracts.edit().push_back(contract);
+        return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2063120
@@ -1007,26 +1009,38 @@ GameCore::AI::CityDisposition Diplomatic::DisposeOfRebelledCity(
 
 // Linux XP2 RVA 0x2062070
 void Diplomatic::OnDenounce(const GameCore::Player::Instance * first, const GameCore::Player::Instance * second) {
-    const auto* other = m_pPlayer == first ? second : m_pPlayer == second ? first : nullptr;
-    if (other) m_diplomaticStates.edit()[static_cast<int>(other->GetID())].Trigger(DiplomaticTriggers{2});
+    if (m_pPlayer == first) {
+        m_diplomaticStates.edit()[static_cast<int>(second->GetID())].Trigger(DiplomaticTriggers{2});
+    } else if (m_pPlayer == second) {
+        m_diplomaticStates.edit()[static_cast<int>(first->GetID())].Trigger(DiplomaticTriggers{2});
+    }
 }
 
 // Linux XP2 RVA 0x20620f0
 void Diplomatic::OnDenounceEnded(const GameCore::Player::Instance * first, const GameCore::Player::Instance * second) {
-    const auto* other = m_pPlayer == first ? second : m_pPlayer == second ? first : nullptr;
-    if (other) m_diplomaticStates.edit()[static_cast<int>(other->GetID())].Trigger(DiplomaticTriggers{3});
+    if (m_pPlayer == first) {
+        m_diplomaticStates.edit()[static_cast<int>(second->GetID())].Trigger(DiplomaticTriggers{3});
+    } else if (m_pPlayer == second) {
+        m_diplomaticStates.edit()[static_cast<int>(first->GetID())].Trigger(DiplomaticTriggers{3});
+    }
 }
 
 // Linux XP2 RVA 0x2062230
 void Diplomatic::OnDeclaredFriendEnded(const GameCore::Player::Instance * first, const GameCore::Player::Instance * second) {
-    const auto* other = m_pPlayer == first ? second : m_pPlayer == second ? first : nullptr;
-    if (other) m_diplomaticStates.edit()[static_cast<int>(other->GetID())].Trigger(DiplomaticTriggers{5});
+    if (m_pPlayer == first) {
+        m_diplomaticStates.edit()[static_cast<int>(second->GetID())].Trigger(DiplomaticTriggers{5});
+    } else if (m_pPlayer == second) {
+        m_diplomaticStates.edit()[static_cast<int>(first->GetID())].Trigger(DiplomaticTriggers{5});
+    }
 }
 
 // Linux XP2 RVA 0x20622b0
 void Diplomatic::OnAlliance(const GameCore::Player::Instance * first, const GameCore::Player::Instance * second, unsigned int) {
-    const auto* other = m_pPlayer == first ? second : m_pPlayer == second ? first : nullptr;
-    if (other) m_diplomaticStates.edit()[static_cast<int>(other->GetID())].Trigger(DiplomaticTriggers{6});
+    if (m_pPlayer == first) {
+        m_diplomaticStates.edit()[static_cast<int>(second->GetID())].Trigger(DiplomaticTriggers{6});
+    } else if (m_pPlayer == second) {
+        m_diplomaticStates.edit()[static_cast<int>(first->GetID())].Trigger(DiplomaticTriggers{6});
+    }
 }
 
 // Linux XP2 RVA 0x2062b90
@@ -1079,35 +1093,49 @@ GameCore::AI::DiplomaticActions Diplomatic::ConvertDealActionToDiplomaticAction(
 
 // Linux XP2 RVA 0x2061ef0
 void Diplomatic::MakePeaceWith(GameCore::Player::Instance * first, GameCore::Player::Instance * second) {
-    const auto* other = m_pPlayer == first ? second : m_pPlayer == second ? first : nullptr;
-    if (!other) return;
-    m_diplomaticStates.edit()[static_cast<int>(other->GetID())].Trigger(DiplomaticTriggers{1});
-    m_pPlayer->GetMilitaryAI().EndOperationsAgainst(other->GetID());
+    if (m_pPlayer == first) {
+        m_diplomaticStates.edit()[static_cast<int>(second->GetID())].Trigger(DiplomaticTriggers{1});
+        m_pPlayer->GetMilitaryAI().EndOperationsAgainst(second->GetID());
+    } else if (m_pPlayer == second) {
+        m_diplomaticStates.edit()[static_cast<int>(first->GetID())].Trigger(DiplomaticTriggers{1});
+        m_pPlayer->GetMilitaryAI().EndOperationsAgainst(first->GetID());
+    }
 }
 
 // Linux XP2 RVA 0x2062170
 void Diplomatic::OnDeclaredFriend(const GameCore::Player::Instance * first, const GameCore::Player::Instance * second) {
-    const auto* other = m_pPlayer == first ? second : m_pPlayer == second ? first : nullptr;
-    if (other) {
-        m_diplomaticStates.edit()[static_cast<int>(other->GetID())].Trigger(DiplomaticTriggers{4});
-        m_pPlayer->GetMilitaryAI().EndOperationsAgainst(other->GetID());
+    if (m_pPlayer == first) {
+        m_diplomaticStates.edit()[static_cast<int>(second->GetID())].Trigger(DiplomaticTriggers{4});
+        m_pPlayer->GetMilitaryAI().EndOperationsAgainst(second->GetID());
+    } else if (m_pPlayer == second) {
+        m_diplomaticStates.edit()[static_cast<int>(first->GetID())].Trigger(DiplomaticTriggers{4});
+        m_pPlayer->GetMilitaryAI().EndOperationsAgainst(first->GetID());
     }
 }
 
 // Linux XP2 RVA 0x2062330
 void Diplomatic::OnAllianceEnded(const GameCore::Player::Instance * first, const GameCore::Player::Instance * second, unsigned int) {
     if (first && second && first->GetDiplomacy().HasPermanentAlliance(second->GetID())) return;
-    const auto* other = m_pPlayer == first ? second : m_pPlayer == second ? first : nullptr;
-    if (other) m_diplomaticStates.edit()[static_cast<int>(other->GetID())].Trigger(DiplomaticTriggers{7});
+    if (second && m_pPlayer == first) {
+        m_diplomaticStates.edit()[static_cast<int>(second->GetID())].Trigger(DiplomaticTriggers{7});
+    } else if (first && m_pPlayer == second) {
+        m_diplomaticStates.edit()[static_cast<int>(first->GetID())].Trigger(DiplomaticTriggers{7});
+    }
 }
 
 // Linux XP2 RVA 0x2061e30
 void Diplomatic::GoToWarWith(GameCore::Player::Instance * first, GameCore::Player::Instance * second, GameCore::WarTypes war, bool bIsJointWar) {
-    const auto* other = m_pPlayer == first ? second : m_pPlayer == second ? first : nullptr;
-    if (!other) return;
-    m_diplomaticStates.edit()[static_cast<int>(other->GetID())].Trigger(DiplomaticTriggers{0});
-    m_pPlayer->GetMilitaryAI().EndNonwarOperations();
-    m_pPlayer->GetMilitaryAI().PrepareForWarWith(other->GetID(), false);
+    if (m_pPlayer == first) {
+        const auto opponent = second->GetID();
+        m_diplomaticStates.edit()[static_cast<int>(second->GetID())].Trigger(DiplomaticTriggers{0});
+        m_pPlayer->GetMilitaryAI().EndNonwarOperations();
+        m_pPlayer->GetMilitaryAI().PrepareForWarWith(opponent, false);
+    } else if (m_pPlayer == second) {
+        const auto opponent = first->GetID();
+        m_diplomaticStates.edit()[static_cast<int>(first->GetID())].Trigger(DiplomaticTriggers{0});
+        m_pPlayer->GetMilitaryAI().EndNonwarOperations();
+        m_pPlayer->GetMilitaryAI().PrepareForWarWith(opponent, false);
+    }
 }
 
 // Linux XP2 RVA 0x20633f0
@@ -1297,17 +1325,19 @@ void Diplomatic::OnEmergencyAllianceOffered(GameCore::PlayerTypes target, GameCo
     if (Context::Globals::GetGame()->GetCurrentGameTurn() != turn) return;
     auto& manager = Emergency::Manager::Edit();
     if (m_pPlayer->IsHuman() || target == m_pPlayer->GetID()) return;
+    const auto discount = m_pPlayer->GetGrandStrategicAI().GetPlayerDiscount();
     const auto* emergency = manager.GetEmergency(target, emergencyType);
     if (!emergency) return;
     const auto firstData = emergency->GetData(Emergency::Instance::CITY_ID);
     if (firstData != emergency->GetDataEnd()) {
         if (const auto* city = City::CManager::GetCityAt(*firstData)) {
+            auto& knowledgeBase = m_pPlayer->EditTargets().EditKnowledgeBase();
             const auto id = city->GetDistrict().GetComponentID();
-            m_pPlayer->EditTargets().EditKnowledgeBase().UpdateCity(id);
+            knowledgeBase.UpdateCity(id);
         }
     }
     bool ignoreFavored = false;
-    ValueManager::Value(emergencyType, m_pPlayer->GetGrandStrategicAI().GetPlayerDiscount(), 0,
+    ValueManager::Value(emergencyType, discount, 0,
                         emergency->GetTurnsRemaining(), *m_pPlayer, target, ignoreFavored).AsInt();
 }
 
@@ -1488,10 +1518,8 @@ void Diplomatic::OnEmergencyAllianceStarted(GameCore::PlayerTypes target, GameCo
                     auto& military = m_pPlayer->GetMilitaryAI();
                     const auto operationTypeHash = operationType->GetValue();
                     const String::Basic targetType{"WAR"};
-                    const auto targetPlot = city->GetLocation();
-                    const auto rallyPlot = city->GetLocation();
                     military.StartEmergencyOperation(operationTypeHash, targetType, target,
-                                                     targetPlot, rallyPlot);
+                                                     city->GetLocation(), city->GetLocation());
                 }
             }
         }
@@ -1547,57 +1575,59 @@ GameCore::AI::OffTurnProcessingStatus Diplomatic::DoOffTurn(GameCore::AI::Should
     if (!m_pPlayer->GetMilitaryAI().HasAnalyzedForces())
         return OffTurnProcessingStatus::PROCESSED_CONTINUE;
     if (!m_diploActionEvaluator.get().IsReady()) {
-        auto& scores = m_diplomaticScores.edit();
-        const auto& base = m_baseDiploScores.get();
-        const auto& diplomacy = m_pPlayer->GetDiplomacy();
-        const auto& board = diplomacy.GetBlackboard();
-        std::copy(base.begin(), base.end(), scores.begin());
-        for (const auto playerId : Context::Globals::GetPlayerManager().GetAliveIDs()) {
+        std::copy(m_baseDiploScores.edit().begin(), m_baseDiploScores.edit().end(),
+                  m_diplomaticScores.edit().begin());
+        for (const auto playerId : Player::Manager::GetInstance().GetAliveIDs()) {
             const int id = static_cast<int>(playerId);
-            scores[id] += board.GetDiplomaticModifier(playerId, DiplomaticVisibilityTypes{-1});
-            for (int access = 0; access < 5; ++access)
-                m_visibleScores.edit()[access][id] = board.GetDiplomaticModifier(
-                    playerId, static_cast<DiplomaticVisibilityTypes>(access));
+            m_diplomaticScores.edit()[id] += m_pPlayer->GetDiplomacy().GetBlackboard().GetDiplomaticModifier(
+                playerId, DiplomaticVisibilityTypes{-1});
+            if (Player::Manager::GetInstance().IsMinor(playerId))
+                m_pPlayer->IsMajor();
+            for (int access = 0; access < 5; ++access) {
+                m_visibleScores.edit()[access][id] =
+                    m_pPlayer->GetDiplomacy().GetBlackboard().GetDiplomaticModifier(
+                        playerId, static_cast<DiplomaticVisibilityTypes>(access));
+            }
         }
         CalculateThreatAndTrust();
         for (auto& state : m_diplomaticStates.edit()) state.UpdateScore(this);
     }
     const auto result = shouldContinue();
-    m_doneOffTurn.edit() = true;
+    m_doneOffTurn = true;
     return result;
 }
 
 // Linux XP2 RVA 0x2061510
 void Diplomatic::ReinitializeStates(const GameCore::Player::Instance * revivedPlayer) {
     auto* owner = m_pPlayer;
-    const auto& diplomacy = owner->GetDiplomacy();
-    const auto& world = Game::DiplomaticRelations::Get();
-    const auto restore = [&](int id) {
-        const PlayerTypes opponent{id};
-        m_diploActionEvaluator.edit()[id].Initialize(GetPlayerId(), opponent);
-        auto& state = m_diplomaticStates.edit()[id];
-        state.Initialize(GetPlayerId(), opponent, false);
-        state.Activate(true);
-    };
     if (owner != revivedPlayer) {
-        if (!owner->IsBarbarian() && diplomacy.HasMet(revivedPlayer->GetID()) &&
-            world.HasMet(owner->GetID(), revivedPlayer->GetID()))
-            restore(static_cast<int>(revivedPlayer->GetID()));
+        if (owner->IsBarbarian()) return;
+        const auto& diplomacy = owner->GetDiplomacy();
+        const auto revivedId = revivedPlayer->GetID();
+        if (!diplomacy.HasMet(revivedId)) return;
+        const int id = static_cast<int>(revivedPlayer->GetID());
+        m_diploActionEvaluator.edit()[id].Initialize(owner->GetID(), PlayerTypes{id});
+        m_diplomaticStates.edit()[id].Initialize(owner->GetID(), PlayerTypes{id}, false);
+        m_diplomaticStates.edit()[id].Activate(true);
         return;
     }
 
-    // Declarations dispatch synchronously and may rebuild the manager's lists.
-    const auto alive = Context::Globals::GetPlayerManager().GetAliveMajorIDs();
+    const auto& alive = Player::Manager::GetInstance().GetAliveIDs();
     for (const auto other : alive) {
         const int id = static_cast<int>(other);
-        if (!diplomacy.HasMet(other) || !world.HasMet(owner->GetID(), other)) continue;
-        restore(id);
-        if (!diplomacy.HasPermanentAlliance(other) || !world.IsPermanentlyAllied(owner->GetID(), other)) continue;
-        const auto candidates = Context::Globals::GetPlayerManager().GetAliveMajorIDs();
+        if (Player::Manager::GetInstance().GetPlayer(other).IsBarbarian()) continue;
+        if (!owner->GetDiplomacy().HasMet(other)) continue;
+        m_diploActionEvaluator.edit()[id].Initialize(owner->GetID(), other);
+        m_diplomaticStates.edit()[id].Initialize(owner->GetID(), other, false);
+        m_diplomaticStates.edit()[id].Activate(true);
+        if (!owner->GetDiplomacy().HasPermanentAlliance(other)) continue;
+
+        const auto& world = Game::DiplomaticRelations::Get();
+        const auto& candidates = Player::Manager::GetInstance().GetAliveIDs();
         for (const auto enemyId : candidates) {
+            if (Player::Manager::GetInstance().GetPlayer(enemyId).IsBarbarian()) continue;
             if (!world.IsAtWar(other, enemyId)) continue;
             owner->EditDiplomacy().IndividualDeclareWarOn(enemyId, world.GetWarType(other, enemyId), true, false);
-            if (m_pPlayer != owner) return;
         }
     }
 }
@@ -1744,49 +1774,46 @@ void Diplomatic::Uninitialize() {
 
 // Linux XP2 RVA 0x2060e10
 void Diplomatic::CalculateThreatAndTrust() {
-    const auto& diplomacy = m_pPlayer->GetDiplomacy();
-    const auto& world = Game::DiplomaticRelations::Get();
-    const auto& game = *Context::Globals::GetGame();
-    const auto& victory = game.GetVictoryManager();
-    const auto& knowledge = m_pPlayer->GetTargets().GetKnowledgeBase();
-    const int ownStrength = m_pPlayer->GetStats().GetMilitaryStrength(DomainTypes{-1}, true);
-    m_numMajorsMet.edit() = 0;
-    auto& threats = m_playerThreats.edit();
-    auto& major = m_playerMajorThreats.edit();
-    std::fill(threats.begin(), threats.end(), FixedPoint{});
-    std::fill(major.begin(), major.end(), false);
-    for (const auto playerId : Context::Globals::GetPlayerManager().GetAliveMajorIDs()) {
-        const int id = static_cast<int>(playerId);
-        if (id != static_cast<int>(m_pPlayer->GetID()) &&
-            (!diplomacy.HasMet(playerId) || !world.HasMet(m_pPlayer->GetID(), playerId))) continue;
-        ++m_numMajorsMet.edit();
-        const auto& other = Context::Globals::GetPlayer(playerId);
-        auto& threat = threats[id];
-        const auto progress = knowledge.GetPlayerKnowledge(playerId).VictoryProgress();
-        const FixedPoint threshold{0.4f};
-        if (threshold < progress) {
-            auto excess = progress - threshold;
-            excess *= FixedPoint{100};
-            threat += excess;
+    const auto& playerDiplomacy = m_pPlayer->GetDiplomacy();
+    const auto& playerKnowledge = m_pPlayer->GetTargets().GetKnowledgeBase();
+    const auto& playerMilitary = m_pPlayer->GetMilitaryAI();
+    const int myMilitaryStrength = m_pPlayer->GetStats().GetMilitaryStrength(DomainTypes{-1}, true);
+    m_numMajorsMet = 0;
+    std::fill(m_playerThreats.edit().begin(), m_playerThreats.edit().end(), FixedPoint{0});
+    std::fill(m_playerMajorThreats.edit().begin(), m_playerMajorThreats.edit().end(), false);
+    const auto& victoryManager = Context::Globals::GetGame()->GetVictoryManager();
+    for (const auto* const& majorCiv : Player::Manager::GetInstance().GetAliveMajors()) {
+        if (!playerDiplomacy.HasMet(majorCiv->GetID()) &&
+            majorCiv->GetID() != m_pPlayer->GetID()) continue;
+        ++m_numMajorsMet;
+        auto& currentThreat = m_playerThreats.edit()[static_cast<int>(majorCiv->GetID())];
+        const FixedPoint victoryThreat =
+            playerKnowledge.GetPlayerKnowledge(majorCiv->GetID()).VictoryProgress();
+        if (victoryThreat > FixedPoint{0.4f}) {
+            currentThreat += (victoryThreat - FixedPoint{0.4f}) * FixedPoint{100};
         }
-        if (diplomacy.GetAllianceLevelWithPlayer(playerId) <= 2 &&
-            world.GetAllianceType(m_pPlayer->GetID(), playerId) == AllianceTypes{-1} &&
-            victory.GetWinningTeam() == TeamTypes{-1}) {
+        if (playerDiplomacy.GetAllianceLevelWithPlayer(majorCiv->GetID()) <= 2 &&
+            victoryManager.GetWinningTeam() == TeamTypes{-1}) {
             for (const auto& victory : Definitions::GetVictoryDefinitions()) {
                 const auto type = static_cast<VictoryTypes>(victory->GetCollectionIndex());
-                if (!game.GetVictoryManager().IsVictoryEnabled(type)) continue;
+                if (!victoryManager.IsVictoryEnabled(type)) continue;
                 const int critical = victory->GetCriticalPercentage();
-                int current, total;
-                (void)game.GetVictoryManager().GetVictoryProgress(other.GetTeam(), type, current, total);
-                if (critical < 100 && int(unsigned(critical) * total) <= int(100u * current)) major[id] = true;
+                int totalProgress, curProgress;
+                (void)victoryManager.GetVictoryProgress(
+                    majorCiv->GetTeam(), type, curProgress, totalProgress);
+                const bool isMajor = critical < 100 &&
+                    critical * totalProgress <= 100 * curProgress;
+                m_playerMajorThreats.edit()[static_cast<int>(majorCiv->GetID())] |= isMajor;
             }
         }
-        const auto addStrength = [&](int strength, float weight) {
-            const int difference = int(unsigned(strength) - unsigned(ownStrength));
-            if (difference > 100) threat += FixedPoint{float(difference) * weight};
-        };
-        addStrength(other.GetStats().GetMilitaryStrength(DomainTypes{-1}, true), 0.05f);
-        addStrength(m_pPlayer->GetMilitaryAI().GetRegionalStrengthOf(PlayerTypes{id}), 0.2f);
+        const int militaryDelta =
+            majorCiv->GetStats().GetMilitaryStrength(DomainTypes{-1}, true) - myMilitaryStrength;
+        if (militaryDelta > 100)
+            currentThreat += FixedPoint{float(militaryDelta) * 0.05f};
+        const int regionMilitaryDelta =
+            playerMilitary.GetRegionalStrengthOf(majorCiv->GetID()) - myMilitaryStrength;
+        if (regionMilitaryDelta > 100)
+            currentThreat += FixedPoint{float(regionMilitaryDelta) * 0.2f};
     }
 }
 
