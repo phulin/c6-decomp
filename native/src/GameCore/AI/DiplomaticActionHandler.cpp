@@ -14,6 +14,19 @@
 
 namespace GameCore::AI {
 
+extern DiplomaticActions INDEX_DIPLOACTION_DECLARE_SURPRISE_WAR;
+extern DiplomaticActions INDEX_DIPLOACTION_DECLARE_COLONIAL_WAR;
+extern DiplomaticActions INDEX_DIPLOACTION_DECLARE_FORMAL_WAR;
+extern DiplomaticActions INDEX_DIPLOACTION_DECLARE_HOLY_WAR;
+extern DiplomaticActions INDEX_DIPLOACTION_DECLARE_LIBERATION_WAR;
+extern DiplomaticActions INDEX_DIPLOACTION_DECLARE_PROTECTORATE_WAR;
+extern DiplomaticActions INDEX_DIPLOACTION_DECLARE_RECONQUEST_WAR;
+extern DiplomaticActions INDEX_DIPLOACTION_DECLARE_TERRITORIAL_WAR;
+extern DiplomaticActions INDEX_DIPLOACTION_DECLARE_WAR_MINOR_CIV;
+extern DiplomaticActions INDEX_DIPLOACTION_DECLARE_GOLDEN_AGE_WAR;
+extern DiplomaticActions INDEX_DIPLOACTION_DECLARE_WAR_OF_RETRIBUTION;
+extern DiplomaticActions INDEX_DIPLOACTION_DECLARE_IDEOLOGICAL_WAR;
+
 // Linux XP2 RVA 0x206d990
 bool DiplomaticActionHandler::IsInitialized() const {
     return m_owner != PlayerTypes{-1} && m_opponent != PlayerTypes{-1};
@@ -77,6 +90,48 @@ void DiplomaticActionHandler::Uninitialize() {
     m_evaluators = nullptr;
     m_owner = m_opponent = PlayerTypes{-1};
     m_desirabilityEvaluators.clear();
+}
+
+// Linux XP2 RVA 0x2085cc0
+void DiplomaticActionHandler::ChangeDesirability(DiplomaticActions action, FixedPoint value) {
+    const int index = static_cast<int>(action);
+    const int size = static_cast<int>(m_desirability.size());
+    if (index >= 0 && size > index)
+        m_desirability[static_cast<unsigned>(index)] += value;
+
+    if (action != INDEX_DIPLOACTION_DECLARE_SURPRISE_WAR) return;
+    ChangeDesirability(INDEX_DIPLOACTION_DECLARE_COLONIAL_WAR, value);
+    ChangeDesirability(INDEX_DIPLOACTION_DECLARE_FORMAL_WAR, value);
+    ChangeDesirability(INDEX_DIPLOACTION_DECLARE_HOLY_WAR, value);
+    ChangeDesirability(INDEX_DIPLOACTION_DECLARE_LIBERATION_WAR, value);
+    ChangeDesirability(INDEX_DIPLOACTION_DECLARE_PROTECTORATE_WAR, value);
+    ChangeDesirability(INDEX_DIPLOACTION_DECLARE_RECONQUEST_WAR, value);
+    ChangeDesirability(INDEX_DIPLOACTION_DECLARE_TERRITORIAL_WAR, value);
+    ChangeDesirability(INDEX_DIPLOACTION_DECLARE_WAR_MINOR_CIV, value);
+    ChangeDesirability(INDEX_DIPLOACTION_DECLARE_GOLDEN_AGE_WAR, value);
+    ChangeDesirability(INDEX_DIPLOACTION_DECLARE_WAR_OF_RETRIBUTION, value);
+    ChangeDesirability(INDEX_DIPLOACTION_DECLARE_IDEOLOGICAL_WAR, value);
+}
+
+// Linux XP2 RVA 0x2085ec0
+void DiplomaticActionHandler::ChangeCost(DiplomaticActions action, FixedPoint value) {
+    const int index = static_cast<int>(action);
+    const int size = static_cast<int>(m_cost.size());
+    if (index >= 0 && size > index)
+        m_cost[static_cast<unsigned>(index)] += value;
+
+    if (action != INDEX_DIPLOACTION_DECLARE_SURPRISE_WAR) return;
+    ChangeCost(INDEX_DIPLOACTION_DECLARE_COLONIAL_WAR, value);
+    ChangeCost(INDEX_DIPLOACTION_DECLARE_FORMAL_WAR, value);
+    ChangeCost(INDEX_DIPLOACTION_DECLARE_HOLY_WAR, value);
+    ChangeCost(INDEX_DIPLOACTION_DECLARE_LIBERATION_WAR, value);
+    ChangeCost(INDEX_DIPLOACTION_DECLARE_PROTECTORATE_WAR, value);
+    ChangeCost(INDEX_DIPLOACTION_DECLARE_RECONQUEST_WAR, value);
+    ChangeCost(INDEX_DIPLOACTION_DECLARE_TERRITORIAL_WAR, value);
+    ChangeCost(INDEX_DIPLOACTION_DECLARE_WAR_MINOR_CIV, value);
+    ChangeCost(INDEX_DIPLOACTION_DECLARE_GOLDEN_AGE_WAR, value);
+    ChangeCost(INDEX_DIPLOACTION_DECLARE_WAR_OF_RETRIBUTION, value);
+    ChangeCost(INDEX_DIPLOACTION_DECLARE_IDEOLOGICAL_WAR, value);
 }
 
 // Linux XP2 RVA 0x2085ad0
