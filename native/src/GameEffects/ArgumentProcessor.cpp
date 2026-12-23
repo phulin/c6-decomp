@@ -58,7 +58,10 @@ bool ArgumentProcessor::GetArgumentDependencies(ArgumentName name, bool& depends
 // Linux XP2 RVA 0x23263c0
 bool ArgumentProcessor::TryGetValue(ArgumentName name, bool& out_value) const {
     const auto* arg = FindArgument(name);
-    return arg && Parse(arg->Value, out_value);
+    if (arg) {
+        if (Parse(arg->Value, out_value)) return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x23263f0
@@ -78,11 +81,14 @@ bool ArgumentProcessor::Parse(const ArgumentString& from, bool& to) {
 // Linux XP2 RVA 0x2326460
 bool ArgumentProcessor::TryGetValue(ArgumentName name, ArgumentNumeric& out_value) const {
     const auto* arg = FindArgument(name);
-    if (!arg) return false;
-    ArgumentNumeric base(0);
-    if (!Parse(arg->Value, base)) return false;
-    out_value = ProcessNumeric(arg->Function, base, arg->Extra, arg->SecondExtra);
-    return true;
+    if (arg) {
+        ArgumentNumeric base(0);
+        if (Parse(arg->Value, base)) {
+            out_value = ProcessNumeric(arg->Function, base, arg->Extra, arg->SecondExtra);
+            return true;
+        }
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x23264e0
