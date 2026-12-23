@@ -21,14 +21,15 @@ GameRequirementAnalysis::DataPtr UnitTagRequirement::clone(DataPtr data) const {
 // Linux XP2 RVA 0x20f2140
 bool UnitTagRequirement::MeetsRequirement(
     GameModifierAnalysis& analysis, DataPtr data, AiMapChanges&) const {
-    if (!data || !analysis.Unit) return false;
-    const auto* unitDef = Definitions::GetUnitDefinitions().At(
-        unsigned(analysis.Unit->GetType()));
-    if (!unitDef) return false;
-    const auto& neededTag = static_cast<const UnitTagData*>(data)->m_tag;
-    const auto typeHash = unitDef->GetTypeHash();
-    const auto* tags = Context::Globals::GetTags();
-    return tags->HasTag(typeHash, neededTag.c_str());
+    if (analysis.Unit != nullptr && data != nullptr) {
+        const auto& neededTag = static_cast<const UnitTagData*>(data)->m_tag;
+        const auto* const unitDef = Definitions::GetUnitDefinitions().At(unsigned(analysis.Unit->GetType()));
+        if (unitDef) {
+            const unsigned int unitType = unitDef->GetTypeHash();
+            return Context::Globals::GetTags()->HasTag(unitType, neededTag.c_str());
+        }
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x20f2030

@@ -37,32 +37,33 @@ GameRequirementAnalysis::DataPtr NearCultureBorderRequirement::InitializeData(
 // Linux XP2 RVA 0x20ef700
 bool NearCultureBorderRequirement::MeetsRequirement(
     GameModifierAnalysis& analysis, DataPtr data, AiMapChanges&) const {
-    int numUnitsInRange = 0;
-    const auto* borderData = static_cast<const CultureBorderData*>(data);
-    if (!analysis.Player || !borderData || analysis.Opponent == GameCore::PlayerTypes{-1})
-        return false;
-
-    const auto* map = Context::Globals::GetMap();
-    const auto ownerId = analysis.Player->GetID();
-    const auto& knownArmy = analysis.Player->GetTargets().GetKnowledgeBase().GetArmyKnowledge(
-        analysis.Opponent);
-    for (const auto& unitTypeKnowledge : knownArmy) {
-        for (const auto& unitKnowledge : unitTypeKnowledge) {
-            if (unitKnowledge.TurnsSinceObservation > 2) continue;
-            const GameCore::PlotCoord& location = unitKnowledge.Location;
-            const HEXVec_i hexLoc(location.x, location.y);
-            bool inRange = false;
-            // Linux XP2 RVA 0x20f2e30
-            auto enumerateNeighborhood = [&inRange, map, ownerId](const HEXVec_i& point) {
-                inRange |= map->GetPlot(point.i, point.j) &&
-                    map->GetPlot(point.i, point.j)->GetOwner() == ownerId;
-            };
-            Hex::EnumerateNeighborhood(hexLoc, static_cast<unsigned>(borderData->m_rangeToBorder),
-                                       enumerateNeighborhood);
-            numUnitsInRange += inRange;
+    if (analysis.Player != nullptr && analysis.Opponent != PlayerTypes::NO_PLAYER && data != nullptr) {
+        int numUnitsInRange = 0;
+        const auto* borderData = static_cast<const CultureBorderData*>(data);
+        const auto* const map = Context::Globals::GetMap();
+        const auto ownerId = analysis.Player->GetID();
+        const auto& knownArmy = analysis.Player->GetTargets().GetKnowledgeBase().GetArmyKnowledge(
+            analysis.Opponent);
+        for (const auto& unitTypeKnowledge : knownArmy) {
+            for (const auto& unitKnowledge : unitTypeKnowledge) {
+                if (unitKnowledge.TurnsSinceObservation <= 2) {
+                    const GameCore::PlotCoord& location = unitKnowledge.Location;
+                    HEXVec_i hexLoc(location.x, location.y);
+                    bool inRange = false;
+                    // Linux XP2 RVA 0x20f2e30
+                    auto enumerateNeighborhood = [&inRange, map, ownerId](const HEXVec_i& point) {
+                        inRange |= map->GetPlot(point.i, point.j) &&
+                            map->GetPlot(point.i, point.j)->GetOwner() == ownerId;
+                    };
+                    Hex::EnumerateNeighborhood(hexLoc, static_cast<unsigned>(borderData->m_rangeToBorder),
+                                               enumerateNeighborhood);
+                    if (inRange) ++numUnitsInRange;
+                }
+            }
         }
+        if (numUnitsInRange >= borderData->m_numberNeeded) return true;
     }
-    return numUnitsInRange >= borderData->m_numberNeeded;
+    return false;
 }
 
 // Linux XP2 RVA 0x20ef9e0
