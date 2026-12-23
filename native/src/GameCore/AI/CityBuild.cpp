@@ -2179,29 +2179,31 @@ void CityBuild::GetBestQueueItems(uint numItems, GameCore::FixedPoint minScore,
     const GameCore::City::BuildQueue& queue = m_pCity->GetBuildQueue();
     GameCore::FixedPoint cutoff = minScore;
     // Linux XP2 RVA 0x1fe0520
-    const auto offer = [&](int kind, int index, GameCore::FixedPoint value) {
-        auto* match = std::find_if(items.begin(), items.end(), [&](const BuildRecommedation& item) {
+    const auto offer = [&items, &cutoff, numItems](int kind, int index, GameCore::FixedPoint value) {
+        auto* match = std::find_if(items.begin(), items.end(), [kind, index](const BuildRecommedation& item) {
             return item.kind == kind && item.index == index;
         });
         if (match != items.end()) {
-            if (value.GetRaw() >= match->score.GetRaw()) match->score = value;
+            match->score = value < match->score ? match->score : value;
             cutoff = std::min_element(items.begin(), items.end(), [](const BuildRecommedation& a,
                                                                       const BuildRecommedation& b) {
-                return a.score.GetRaw() < b.score.GetRaw();
+                return a.score < b.score;
             })->score;
-        } else if (items.size() < numItems && value.GetRaw() >= cutoff.GetRaw()) {
-            if (items.empty()) cutoff = value;
+        } else if (items.size() < numItems && value >= cutoff) {
+            if (items.size() == 0) cutoff = value;
             items.push_back(BuildRecommedation(kind, index, value));
-            if (value.GetRaw() < cutoff.GetRaw()) cutoff = value;
-        } else if (value.GetRaw() > cutoff.GetRaw()) {
-            auto* replace = std::find_if(items.begin(), items.end(), [&](const BuildRecommedation& item) {
+            cutoff = std::min(value, cutoff);
+        } else if (value > cutoff) {
+            auto* replace = std::find_if(items.begin(), items.end(), [cutoff](const BuildRecommedation& item) {
                 return item.score == cutoff;
             });
             if (replace == items.end()) return;
-            *replace = BuildRecommedation(kind, index, value);
+            replace->kind = kind;
+            replace->index = index;
+            replace->score = value;
             cutoff = std::min_element(items.begin(), items.end(), [](const BuildRecommedation& a,
                                                                       const BuildRecommedation& b) {
-                return a.score.GetRaw() < b.score.GetRaw();
+                return a.score < b.score;
             })->score;
         }
     };
