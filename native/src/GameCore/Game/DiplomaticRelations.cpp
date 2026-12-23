@@ -238,11 +238,11 @@ int DiplomaticRelations::GetAlliancePointsPerTurn(GameCore::PlayerTypes a, GameC
     const GameCore::Player::Instance & player2 = GameCore::Player::Manager::GetInstance().GetPlayer(b);
     const GameCore::Player::Diplomacy & pDiplomacy2 = player2.GetDiplomacy();
     int multiplier = globals->ALLIANCE_POINTS_MULTIPLIER();
-    int points = multiplier;
+    int points = globals->ALLIANCE_POINTS_MULTIPLIER();
     if (TooltipString) {
-        Localization::String tempLocString;
-        tempLocString = Localization::Lookup("LOC_ALLIANCE_POINTS_FROM_DEFAULT");
-        tempLocString << (static_cast<float>(multiplier) / multiplier);
+        Localization::String tempLocString =
+            Localization::Lookup("LOC_ALLIANCE_POINTS_FROM_DEFAULT");
+        tempLocString << (static_cast<float>(points) / multiplier);
         TooltipString->Append(tempLocString.toUTF8());
     }
 
@@ -252,8 +252,8 @@ int DiplomaticRelations::GetAlliancePointsPerTurn(GameCore::PlayerTypes a, GameC
                       pDiplomacy1.GetAlliancePointsForTradeModifier() +
                       pDiplomacy2.GetAlliancePointsForTradeModifier();
         if (TooltipString) {
-            Localization::String tempLocString;
-            tempLocString = Localization::Lookup("LOC_ALLIANCE_POINTS_FROM_TRADE_ROUTES_TO_THEM");
+            Localization::String tempLocString =
+                Localization::Lookup("LOC_ALLIANCE_POINTS_FROM_TRADE_ROUTES_TO_THEM");
             tempLocString << (static_cast<float>(tradePoints) / multiplier);
             TooltipString->Append(tempLocString.toUTF8());
         }
@@ -266,8 +266,8 @@ int DiplomaticRelations::GetAlliancePointsPerTurn(GameCore::PlayerTypes a, GameC
                       pDiplomacy1.GetAlliancePointsForTradeModifier() +
                       pDiplomacy2.GetAlliancePointsForTradeModifier();
         if (TooltipString) {
-            Localization::String tempLocString;
-            tempLocString = Localization::Lookup("LOC_ALLIANCE_POINTS_FROM_TRADE_ROUTES_FROM_THEM");
+            Localization::String tempLocString =
+                Localization::Lookup("LOC_ALLIANCE_POINTS_FROM_TRADE_ROUTES_FROM_THEM");
             tempLocString << (static_cast<float>(tradePoints) / multiplier);
             TooltipString->Append(tempLocString.toUTF8());
         }
@@ -278,7 +278,8 @@ int DiplomaticRelations::GetAlliancePointsPerTurn(GameCore::PlayerTypes a, GameC
                     pDiplomacy2.GetAlliancePointsForCommonEnemyModifier();
     int pointsFromWar = 0;
     if (warPoints) {
-        for (GameCore::PlayerTypes otherPlayer : GameCore::Player::Manager::Get().GetAliveMajorIDs()) {
+        for (GameCore::PlayerTypes otherPlayer :
+             GameCore::Player::Manager::GetInstance().GetAliveMajorIDs()) {
             if (player1.IsAtWarWith(otherPlayer) && player2.IsAtWarWith(otherPlayer)) {
                 pointsFromWar = warPoints;
                 break;
@@ -287,8 +288,8 @@ int DiplomaticRelations::GetAlliancePointsPerTurn(GameCore::PlayerTypes a, GameC
         points += pointsFromWar;
     }
     if (TooltipString && pointsFromWar) {
-        Localization::String tempLocString;
-        tempLocString = Localization::Lookup("LOC_ALLIANCE_POINTS_FROM_COMMON_ENEMY");
+        Localization::String tempLocString =
+            Localization::Lookup("LOC_ALLIANCE_POINTS_FROM_COMMON_ENEMY");
         tempLocString << (static_cast<float>(pointsFromWar) / multiplier);
         TooltipString->Append(tempLocString.toUTF8());
     }
@@ -299,8 +300,8 @@ int DiplomaticRelations::GetAlliancePointsPerTurn(GameCore::PlayerTypes a, GameC
         const int societyPoints = globals->ALLIANCE_POINTS_FOR_SOCIETY();
         points += societyPoints;
         if (TooltipString) {
-            Localization::String tempLocString;
-            tempLocString = Localization::Lookup("LOC_ALLIANCE_POINTS_FROM_SOCIETIES");
+            Localization::String tempLocString =
+                Localization::Lookup("LOC_ALLIANCE_POINTS_FROM_SOCIETIES");
             tempLocString << (static_cast<float>(societyPoints) / multiplier);
             TooltipString->Append(tempLocString.toUTF8());
         }
@@ -310,8 +311,8 @@ int DiplomaticRelations::GetAlliancePointsPerTurn(GameCore::PlayerTypes a, GameC
     if (iModifier) {
         points += iModifier;
         if (TooltipString) {
-            Localization::String tempLocString;
-            tempLocString = Localization::Lookup("LOC_ALLIANCE_POINTS_FROM_YOUR_MODIFIER");
+            Localization::String tempLocString =
+                Localization::Lookup("LOC_ALLIANCE_POINTS_FROM_YOUR_MODIFIER");
             tempLocString << (static_cast<float>(iModifier) / multiplier);
             TooltipString->Append(tempLocString.toUTF8());
         }
@@ -320,8 +321,8 @@ int DiplomaticRelations::GetAlliancePointsPerTurn(GameCore::PlayerTypes a, GameC
     if (iModifier) {
         points += iModifier;
         if (TooltipString) {
-            Localization::String tempLocString;
-            tempLocString = Localization::Lookup("LOC_ALLIANCE_POINTS_FROM_THEIR_MODIFIER");
+            Localization::String tempLocString =
+                Localization::Lookup("LOC_ALLIANCE_POINTS_FROM_THEIR_MODIFIER");
             tempLocString << (static_cast<float>(iModifier) / multiplier);
             TooltipString->Append(tempLocString.toUTF8());
         }
@@ -330,18 +331,19 @@ int DiplomaticRelations::GetAlliancePointsPerTurn(GameCore::PlayerTypes a, GameC
     const GameCore::Player::Governors & kPlayerGovernorsA =
         GameCore::Player::Governors::Get(a);
     for (const GameCore::Governor::Instance & gov : kPlayerGovernorsA) {
-        if (const GameCore::Governor::Instance * pkGovernor =
-                kPlayerGovernorsA.GetAssignedGovernor(gov.GetAssignedCity())) {
-            if (pkGovernor->IsEstablished()) {
-                const int iPointsFromGovernors = pkGovernor->GetAlliancePoints();
-                if (iPointsFromGovernors > 0) {
-                    points += iPointsFromGovernors;
-                    if (TooltipString) {
-                        Localization::String tempLocString;
-                        tempLocString = Localization::Lookup(
-                            "LOC_ALLIANCE_POINTS_FROM_YOUR_GOVERNOR");
-                        tempLocString << (static_cast<float>(iPointsFromGovernors) / multiplier);
-                        TooltipString->Append(tempLocString.toUTF8());
+        if (gov.GetAssignedCity()) {
+            if (const GameCore::Governor::Instance * pkGovernor =
+                    kPlayerGovernorsA.GetAssignedGovernor(gov.GetAssignedCity())) {
+                if (pkGovernor->IsEstablished()) {
+                    const int iPointsFromGovernors = pkGovernor->GetAlliancePoints();
+                    if (iPointsFromGovernors > 0) {
+                        points += iPointsFromGovernors;
+                        if (TooltipString) {
+                            Localization::String tempLocString = Localization::Lookup(
+                                "LOC_ALLIANCE_POINTS_FROM_YOUR_GOVERNOR");
+                            tempLocString << (static_cast<float>(iPointsFromGovernors) / multiplier);
+                            TooltipString->Append(tempLocString.toUTF8());
+                        }
                     }
                 }
             }
@@ -351,18 +353,19 @@ int DiplomaticRelations::GetAlliancePointsPerTurn(GameCore::PlayerTypes a, GameC
     const GameCore::Player::Governors & kPlayerGovernorsB =
         GameCore::Player::Governors::Get(b);
     for (const GameCore::Governor::Instance & gov : kPlayerGovernorsB) {
-        if (const GameCore::Governor::Instance * pkGovernor =
-                kPlayerGovernorsB.GetAssignedGovernor(gov.GetAssignedCity())) {
-            if (pkGovernor->IsEstablished()) {
-                const int iPointsFromGovernors = pkGovernor->GetAlliancePoints();
-                if (iPointsFromGovernors > 0) {
-                    points += iPointsFromGovernors;
-                    if (TooltipString) {
-                        Localization::String tempLocString;
-                        tempLocString = Localization::Lookup(
-                            "LOC_ALLIANCE_POINTS_FROM_THEIR_GOVERNOR");
-                        tempLocString << (static_cast<float>(iPointsFromGovernors) / multiplier);
-                        TooltipString->Append(tempLocString.toUTF8());
+        if (gov.GetAssignedCity()) {
+            if (const GameCore::Governor::Instance * pkGovernor =
+                    kPlayerGovernorsB.GetAssignedGovernor(gov.GetAssignedCity())) {
+                if (pkGovernor->IsEstablished()) {
+                    const int iPointsFromGovernors = pkGovernor->GetAlliancePoints();
+                    if (iPointsFromGovernors > 0) {
+                        points += iPointsFromGovernors;
+                        if (TooltipString) {
+                            Localization::String tempLocString = Localization::Lookup(
+                                "LOC_ALLIANCE_POINTS_FROM_THEIR_GOVERNOR");
+                            tempLocString << (static_cast<float>(iPointsFromGovernors) / multiplier);
+                            TooltipString->Append(tempLocString.toUTF8());
+                        }
                     }
                 }
             }
@@ -407,9 +410,10 @@ bool DiplomaticRelations::IsAtWar(GameCore::PlayerTypes a, GameCore::PlayerTypes
 void DiplomaticRelations::DecayGrievanceScore(GameCore::PlayerTypes a, GameCore::PlayerTypes b) {
     auto & grievance = GetSymmetricDeal(a, b, m_numGrievances.edit());
     auto & holder = GetSymmetricDeal(a, b, m_grievanceHolder.edit());
-    grievance.Value += ComputeGrievanceChangePerTurn(a, b, nullptr);
-    if (grievance.Value < 0) grievance.Value = 0;
-    if (grievance.Value <= 0) holder.Value = static_cast<GameCore::PlayerTypes>(-1);
+    const int iDelta = ComputeGrievanceChangePerTurn(a, b, nullptr);
+    const int newValue = grievance.Value + iDelta;
+    grievance.Value = newValue < 0 ? 0 : newValue;
+    if (newValue <= 0) holder.Value = static_cast<GameCore::PlayerTypes>(-1);
 }
 
 // Linux XP2 RVA 0x2983c70
@@ -431,14 +435,16 @@ void DiplomaticRelations::SetIsAllied(GameCore::PlayerTypes a, GameCore::PlayerT
     relationship.Value = allied;
     relationship.GameTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
     auto & signals = GameCore::Context::Globals::GetGame()->GetSignals();
-    auto & playerA = GameCore::Player::Manager::GetInstance().GetPlayer(a);
-    auto & playerB = GameCore::Player::Manager::GetInstance().GetPlayer(b);
     if (allied != static_cast<GameCore::AllianceTypes>(-1)) {
-        signals.OnAllianceDeclared.Dispatch(&playerA, &playerB, allied);
+        signals.OnAllianceDeclared.Dispatch(
+            &GameCore::Player::Manager::GetInstance().GetPlayer(a),
+            &GameCore::Player::Manager::GetInstance().GetPlayer(b), allied);
         SetIsInDefensivePact(a, b, true);
         LogDiplomaticEvent(a, b, "Allied", "");
     } else {
-        signals.OnAllianceEnded.Dispatch(&playerA, &playerB, oldValue);
+        signals.OnAllianceEnded.Dispatch(
+            &GameCore::Player::Manager::GetInstance().GetPlayer(a),
+            &GameCore::Player::Manager::GetInstance().GetPlayer(b), oldValue);
         GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x068c17ef),
                                          static_cast<int>(a), static_cast<int>(b),
                                          static_cast<int>(oldValue));
@@ -452,17 +458,16 @@ void DiplomaticRelations::SetIsAllied(GameCore::PlayerTypes a, GameCore::PlayerT
     GameCore::Reporting::Value(0x15808e44,
                                relationship.Value != static_cast<GameCore::AllianceTypes>(0)));
 
-    if ((playerA.GetDiplomacy().IsAlliancesProvideSharedVis() ||
-         playerB.GetDiplomacy().IsAlliancesProvideSharedVis()) &&
+    if ((GameCore::Player::Manager::GetInstance().GetPlayer(a).GetDiplomacy().IsAlliancesProvideSharedVis() ||
+         GameCore::Player::Manager::GetInstance().GetPlayer(b).GetDiplomacy().IsAlliancesProvideSharedVis()) &&
         ((allied == static_cast<GameCore::AllianceTypes>(-1)) !=
          (oldValue == static_cast<GameCore::AllianceTypes>(-1)))) {
-        auto & visibility = GameCore::Map::Player::Visibility::Manager::GetInstance();
         if (allied == static_cast<GameCore::AllianceTypes>(-1)) {
-            visibility.RemoveOutgoingVisibility(a, b);
-            visibility.RemoveOutgoingVisibility(b, a);
+            GameCore::Map::Player::Visibility::Manager::GetInstance().RemoveOutgoingVisibility(a, b);
+            GameCore::Map::Player::Visibility::Manager::GetInstance().RemoveOutgoingVisibility(b, a);
         } else {
-            visibility.AddOutgoingVisibility(a, b);
-            visibility.AddOutgoingVisibility(b, a);
+            GameCore::Map::Player::Visibility::Manager::GetInstance().AddOutgoingVisibility(a, b);
+            GameCore::Map::Player::Visibility::Manager::GetInstance().AddOutgoingVisibility(b, a);
         }
     }
 }
@@ -474,13 +479,15 @@ void DiplomaticRelations::SetIsInDefensivePact(GameCore::PlayerTypes a, GameCore
     relationship.Value = pact;
     relationship.GameTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
     auto & signals = GameCore::Context::Globals::GetGame()->GetSignals();
-    auto & playerA = GameCore::Player::Manager::GetInstance().GetPlayer(a);
-    auto & playerB = GameCore::Player::Manager::GetInstance().GetPlayer(b);
     if (pact) {
-        signals.OnDefensivePactDeclared.Dispatch(&playerA, &playerB);
+        signals.OnDefensivePactDeclared.Dispatch(
+            &GameCore::Player::Manager::GetInstance().GetPlayer(a),
+            &GameCore::Player::Manager::GetInstance().GetPlayer(b));
         LogDiplomaticEvent(a, b, "Defensive Pact", "");
     } else {
-        signals.OnDefensivePactEnded.Dispatch(&playerA, &playerB);
+        signals.OnDefensivePactEnded.Dispatch(
+            &GameCore::Player::Manager::GetInstance().GetPlayer(a),
+            &GameCore::Player::Manager::GetInstance().GetPlayer(b));
         LogDiplomaticEvent(a, b, "Defensive Pact Ends", "");
     }
 }
