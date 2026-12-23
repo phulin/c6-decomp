@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "Data/TypedVariantMap.hpp"
 #include "GameCore/AI/Diplomatic.hpp"
 #include "GameCore/Context/Globals.hpp"
