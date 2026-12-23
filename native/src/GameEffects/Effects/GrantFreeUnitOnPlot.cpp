@@ -46,8 +46,7 @@ bool GrantFreeUnitOnPlot::Apply(const GameEffects::ModifierObjectReference & obj
     auto * plotInterface = object->QueryInterface<GameEffects::IPlotInterface>();
     bool result = false;
     if (playerInterface != nullptr && plotInterface != nullptr) {
-        result = playerInterface->GetPlayer() != nullptr;
-        if (result) {
+        if (playerInterface->GetPlayer() != nullptr) {
             GameCore::UnitTypes unitType;
             if (m_AllowUniqueOverride) {
                 unitType = playerInterface->GetPlayer()->GetUnits().GetBuildUnit(m_UnitType);
@@ -58,34 +57,33 @@ bool GrantFreeUnitOnPlot::Apply(const GameEffects::ModifierObjectReference & obj
             auto * unitDefinition = GameCore::Definitions::GetUnitDefinitions().Find(
                 static_cast<uint32_t>(m_UnitType));
             const bool validLocation = plotInterface->GetPlotLocation().IsValid();
+            result = true;
             if (unitDefinition != nullptr && validLocation) {
                 auto * unit = GameCore::Unit::Manager::Edit().InitUnit(
                     playerInterface->EditPlayer(), unitType, plotInterface->GetPlotLocation());
                 if (unit != nullptr) {
-                    bool skipStacking = false;
                     if (m_AllowAlternative) {
                         GameCore::PlotCoord alternateLocation;
-                        if (GameCore::Unit::Placement::IsValidLocation(unit->GetFormation(),
+                        const auto placement = GameCore::Unit::Placement::IsValidLocation(unit->GetFormation(),
                                 plotInterface->GetPlotLocation(), 16, &alternateLocation,
-                                0x7fffffff, {}) == 2) {
+                                0x7fffffff, {});
+                        if (placement == 2) {
                             GameCore::Unit::Placement::Set(unit->EditFormation(), alternateLocation, 1, 0);
-                            skipStacking = true;
-                        }
-                    }
-                    if (!skipStacking) {
-                        const GameCore::Map::ComponentIDFixedVector & units =
-                            GameCore::Context::Globals::GetMap()->GetUnits().GetUnits(
-                                unit->GetLocation(), unit->GetLocationLayer());
-                        int ownerCount = 0;
-                        for (auto it = units.begin(); it != units.end(); ++it) {
-                            if (it->GetPlayer() == unit->GetOwner()) ++ownerCount;
-                        }
-                        if (ownerCount > 1) {
-                            const auto * alternatePlot = GameCore::Unit::Placement::FindAlternateLocation(
-                                unit, plotInterface->GetPlotLocation(), 3, true, {});
-                            if (alternatePlot != nullptr) {
-                                GameCore::Unit::Placement::Set(unit->EditFormation(),
-                                    alternatePlot->GetLocation(), 1, 0);
+                        } else {
+                            const GameCore::Map::ComponentIDFixedVector & units =
+                                GameCore::Context::Globals::GetMap()->GetUnits().GetUnits(
+                                    unit->GetLocation(), unit->GetLocationLayer());
+                            int ownerCount = 0;
+                            for (auto it = units.begin(); it != units.end(); ++it) {
+                                if (it->GetPlayer() == unit->GetOwner()) ++ownerCount;
+                            }
+                            if (ownerCount > 1) {
+                                const auto * alternatePlot = GameCore::Unit::Placement::FindAlternateLocation(
+                                    unit, plotInterface->GetPlotLocation(), 3, true, {});
+                                if (alternatePlot != nullptr) {
+                                    GameCore::Unit::Placement::Set(unit->EditFormation(),
+                                        alternatePlot->GetLocation(), 1, 0);
+                                }
                             }
                         }
                     }

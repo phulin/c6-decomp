@@ -38,26 +38,27 @@ bool GrantFreeUnitByDomain::Initialize(const GameEffects::EffectParameters & par
 
 // Linux XP2 RVA 0x236b210
 bool GrantFreeUnitByDomain::Apply(GameEffects::UnitReference object) {
-    bool result = true;
-    const auto owner = object->GetOwner();
-    auto & player = GameCore::Context::Globals::GetPlayer(owner);
-    const auto domain = GameCore::Definition::Utility::NameToDomainType(
+    const GameCore::PlayerTypes owner = object->GetOwner();
+    GameCore::Player::Instance & kPlayer = GameCore::Context::Globals::GetPlayer(owner);
+    const GameCore::DomainTypes eUnitDomain = GameCore::Definition::Utility::NameToDomainType(
         GameCore::Utilities::MakeHash(m_Domain.c_str()));
-    const auto unitType = player.GetStats().GetBestUnitOfDomain(domain);
-    if (unitType != GameCore::UnitTypes::NO_UNIT) {
-        const auto * plot = object->GetPlot();
-        const auto location = plot->GetLocation();
-        if (location.IsValid()) {
-            const auto * definition = GameCore::Definitions::GetUnitDefinitions().At(
-                static_cast<uint32_t>(unitType));
-            GameCore::Unit::InitializationParameters parameters;
-            parameters.m_eUnitTypeHash = GameCore::Utilities::MakeHash(definition->GetUnitType());
-            auto * unit = GameCore::Unit::Manager::Edit().InitUnit(&player, location, parameters);
-            if (!unit) {
+    const GameCore::UnitTypes eBestUnit = kPlayer.GetStats().GetBestUnitOfDomain(eUnitDomain);
+    bool result = true;
+    if (eBestUnit != GameCore::UnitTypes::NO_UNIT) {
+        const GameCore::Map::Plot::Instance * plot = object->GetPlot();
+        GameCore::PlotCoord spawnLocation = plot->GetLocation();
+        if (spawnLocation.IsValid()) {
+            const GameCore::Definition::Unit * kUnitInfo = GameCore::Definitions::GetUnitDefinitions().At(
+                static_cast<uint32_t>(eBestUnit));
+            GameCore::Unit::InitializationParameters params;
+            params.m_eUnitTypeHash = GameCore::Utilities::MakeHash(kUnitInfo->GetUnitType());
+            GameCore::Unit::Instance * pkUnit = GameCore::Unit::Manager::Edit().InitUnit(
+                &kPlayer, spawnLocation, params);
+            if (pkUnit == nullptr) {
                 result = false;
             } else {
-                GameCore::Context::Globals::GetGame()->GetSignals().OnUnitInitialized.Dispatch(unit, nullptr);
-                player.EditStats().UnitConstructed(unit);
+                GameCore::Context::Globals::GetGame()->GetSignals().OnUnitInitialized.Dispatch(pkUnit, nullptr);
+                kPlayer.EditStats().UnitConstructed(pkUnit);
             }
         }
     }
