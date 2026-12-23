@@ -32,24 +32,24 @@ bool AdjustEraScoreTechBoostEffect::Analyze(
     const EraScoreData* const data = static_cast<const EraScoreData*>(baseData);
     if (!data) return false;
 
-    if (!analysis.Player || analysis.DiscountRate != 0.0f) return true;
-
-    int numAvailable = 0;
-    const GameCore::Player::Techs& playerTechs = analysis.Player->GetTechs();
-    const int curEraIndex = GameCore::Definitions::GetEraDefinitions()
-        .At(static_cast<uint32_t>(GameCore::Game::Eras::Get().GetCurrentEra()))
-        ->GetChronologyIndex();
-    for (auto* const& techDef :
-         GameCore::Definitions::GetTechnologyDefinitions()) {
-        GameCore::TechTypes tech =
-            static_cast<GameCore::TechTypes>(techDef->GetCollectionIndex());
-        if (playerTechs.HasTech(tech)) continue;
-        if (playerTechs.HasBoostBeenTriggered(tech)) continue;
-        if (techDef->GetEraReference()->GetChronologyIndex() <= curEraIndex) {
-            ++numAvailable;
+    if (analysis.Player && analysis.DiscountRate == 0.0f) {
+        int numAvailable = 0;
+        const GameCore::Player::Techs& playerTechs = analysis.Player->GetTechs();
+        const int curEraIndex = GameCore::Definitions::GetEraDefinitions()
+            .At(static_cast<uint32_t>(GameCore::Game::Eras::Get().GetCurrentEra()))
+            ->GetChronologyIndex();
+        for (auto* const& techDef :
+             GameCore::Definitions::GetTechnologyDefinitions()) {
+            GameCore::TechTypes tech =
+                static_cast<GameCore::TechTypes>(techDef->GetCollectionIndex());
+            if (playerTechs.HasTech(tech)) continue;
+            if (playerTechs.HasBoostBeenTriggered(tech)) continue;
+            if (techDef->GetEraReference()->GetChronologyIndex() <= curEraIndex) {
+                ++numAvailable;
+            }
         }
+        analysis.ExpectedBonusValue += numAvailable;
     }
-    analysis.ExpectedBonusValue += numAvailable;
     return true;
 }
 
