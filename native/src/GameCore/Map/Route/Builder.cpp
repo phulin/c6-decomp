@@ -554,14 +554,15 @@ bool Builder::FindTwoCitiesConnectedByRoute(
     }
 
     bool bFoundTwoCities = false;
+    // Linux XP2 RVA 0x2bce900
     auto visitNeighbor =
         [this, &bFoundTwoCities, eNeededRouteType, eCitiesOwner, &foundCities,
          &visited, pkMap](const GameCore::Map::Plot::Instance* pkNeighboringPlot) {
-            if (pkNeighboringPlot && !bFoundTwoCities) {
-                bFoundTwoCities = FindTwoCitiesConnectedByRoute(
-                    pkNeighboringPlot->GetLocation(), eNeededRouteType, eCitiesOwner,
-                    foundCities, visited, pkMap);
-            }
+            if (!pkNeighboringPlot) return;
+            if (bFoundTwoCities) return;
+            bFoundTwoCities = FindTwoCitiesConnectedByRoute(
+                pkNeighboringPlot->GetLocation(), eNeededRouteType, eCitiesOwner,
+                foundCities, visited, pkMap);
         };
     pkMap->IterateNeighbors(pkPlot, 1, visitNeighbor);
     return bFoundTwoCities;

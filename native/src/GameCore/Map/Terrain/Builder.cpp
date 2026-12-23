@@ -644,11 +644,11 @@ ContinentTypes Builder::GetClosestContinentType(PlotCoord kLocation) const {
         uint uiRing = 0;
         while (true) {
             ++uiRing;
+            // Linux XP2 RVA 0x2d19770
             pkMap->IterateRing(kLocation, uiRing, [&eType](const Map::Plot::Instance* pkPlot) {
-                if (eType == ContinentTypes{-1}) {
-                    const ContinentTypes ePlotType = pkPlot->GetContinentType();
-                    if (ePlotType != ContinentTypes{-1}) eType = ePlotType;
-                }
+                if (eType == ContinentTypes{-1} &&
+                    pkPlot->GetContinentType() != ContinentTypes{-1})
+                    eType = pkPlot->GetContinentType();
             });
             if (eType != ContinentTypes{-1}) break;
             if (uiRing >= uiRingCount) break;
