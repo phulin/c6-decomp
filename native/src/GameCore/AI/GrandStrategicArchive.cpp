@@ -124,10 +124,11 @@ void GrandStrategic::Read(Serialization::IStream& stream) {
         InitArchive();
         for (auto& settle : m_settleCities.edit()) {
             settle.InitializeFromLoad(
+                // Linux XP2 RVA 0x2126320
                 [this](const GameCore::Map::Plot::Instance* plot,
                        GameCore::AI::CitySettleSiteEvaluation& evaluation,
                        GameCore::AI::PlotEvaluation& scratchpad) {
-                    return m_cityPlanner.edit().EvaluateSettleLocation(
+                    return m_cityPlanner.get().EvaluateSettleLocation(
                         plot, evaluation, scratchpad);
                 });
         }
