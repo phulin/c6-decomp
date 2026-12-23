@@ -33,7 +33,7 @@
 #include "GameCore/AI/Targets.hpp"
 #include "GameCore/AI/TradeItem.hpp"
 #include "GameCore/AI/ValueManager.hpp"
-#include "../../../../include/GameCore/BoundedKnapsack.hpp"
+#include "GameCore/BoundedKnapsack.inl"
 #include "GameCore/AI/TradeItemDesirability.hpp"
 #include "GameCore/AI/PlayerKnowledge.hpp"
 #include "GameCore/AI/PlayerKnowledge.hpp"
