@@ -27,8 +27,9 @@ bool TacticalAiRecruiter::ChooseUnitsFrom(
             continue;
         }
 
-        if (static_cast<int>((*it)->GetAIType()) < 2 || (*it)->IsDelayedDeath() ||
-            !(*it)->GetLocation().IsValid() || (*it)->GetActionCharges() > 0) {
+        if ((*it)->GetAIType() < GameCore::UnitAITypes::UNITAI_EXPLORE ||
+            (*it)->IsDelayedDeath() || !(*it)->GetLocation().IsValid() ||
+            (*it)->GetActionCharges() > 0) {
             it = availableUnits.erase(it);
             continue;
         }

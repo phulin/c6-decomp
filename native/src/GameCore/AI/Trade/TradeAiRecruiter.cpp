@@ -18,8 +18,7 @@ bool TradeAiRecruiter::ChooseUnitsFrom(
                 static_cast<uint32_t>((*it)->GetType()));
 
         if (!unitDef->IsMakeTradeRoute() || (*it)->GetTrade().IsOnActiveRoute()) {
-            auto cur = it;
-            it = availableUnits.erase(cur);
+            it = availableUnits.erase(it);
         } else {
             ++it;
         }
