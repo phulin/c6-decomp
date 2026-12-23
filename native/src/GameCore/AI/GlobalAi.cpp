@@ -91,6 +91,7 @@ namespace Platform {
 class JobManager {
 public:
     static JobListHandle CreateJobList();
+    static void FreeJobList(JobListHandle);
     static void PushJobOntoList(JobListHandle, Job *, JobSet *, JobID);
     static void SpawnList(JobListHandle);
 };
@@ -898,6 +899,238 @@ GameCore::AI::Lists::Handler<GameCore::AI::TriggeredTreeInfo> & GlobalAi::GetTri
 
 // Linux XP2 RVA 0x20f6760
 GlobalAi::~GlobalAi() = default;
+
+} // namespace GameCore::AI
+
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/StartingValues.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/PlotCoord.hpp"
+#include "Serialization/Array.inl"
+#include "Serialization/FieldStreams.inl"
+
+#include <cmath>
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x20fb210
+const GlobalAi & GlobalAi::Get(const GameCore::Game::IInstance * pkGame) {
+    return static_cast<const GameCore::Game::Instance *>(pkGame)->GetGlobalAi();
+}
+
+// Linux XP2 RVA 0x2667960
+bool GlobalAi::IsProcessingAi() const {
+    return m_processingAis.get() > 0;
+}
+
+// Linux XP2 RVA 0x20fb260
+bool GlobalAi::IsInstanced(const GameCore::Game::IInstance * pkGame) {
+    return pkGame && static_cast<const GameCore::Game::Instance *>(pkGame)->HasGlobalAi();
+}
+
+// Linux XP2 RVA 0x2020cb0
+void GlobalAi::ProcessAi() {
+    ++m_processingAis;
+}
+
+// Linux XP2 RVA 0x2020e80
+void GlobalAi::EndAiProcessing() {
+    --m_processingAis;
+}
+
+// Linux XP2 RVA 0x20fb190
+GameCore::AgendaTypes GlobalAi::GetHistoricalAgenda(const GameCore::Player::Instance * pkPlayer) {
+    if (pkPlayer->IsBarbarian()) {
+        return GameCore::AgendaTypes::NO_AGENDUM;
+    }
+
+    const auto * configuration = Context::Globals::GetConfiguration();
+    const GameCore::AgendaTypes eAgendaType = configuration->GetPlayerConfiguration(
+        static_cast<uint>(pkPlayer->GetID())).GetAgendaTypeID();
+    if (static_cast<uint>(eAgendaType) + 1u < 2u) {
+        return GameCore::AgendaTypes::NO_AGENDUM;
+    }
+
+    const auto & agenda = Definitions::GetAgendaDefinitions().Find(static_cast<uint>(eAgendaType));
+    if (!agenda) {
+        return GameCore::AgendaTypes::NO_AGENDUM;
+    }
+    return static_cast<GameCore::AgendaTypes>(agenda->GetCollectionIndex());
+}
+
+// Linux XP2 RVA 0x20f41d0
+void GlobalAi::Write(Serialization::OStream & stream) const {
+    const uint version = 4;
+    stream << version;
+    stream << m_numStartingCities;
+    stream << m_mayhemTracker;
+    stream << m_controlFactory;
+    stream << m_espionageManager;
+    stream << m_religiousManager;
+    stream << m_defaultAiDiscount;
+    stream << m_valueHorizons;
+    Serialization::WriteIndexHashArray(stream, &m_yieldAdvantage.get().front(),
+                                       Definitions::GetYieldDefinitions());
+    Serialization::WriteIndexHashArray(stream, &m_yieldError.get().front(),
+                                       Definitions::GetYieldDefinitions());
+}
+
+// Linux XP2 RVA 0x20fa820
+void GlobalAi::Uninitialize() {
+    m_eState = InitializationState::UNINITIALIZING;
+    WaitForJobs();
+    m_unitEfficiencies.Uninitialize();
+    m_boostSupport.Uninitialize();
+    m_operationsSupport.Uninitialize();
+    m_victorySupport.Uninitialize();
+    m_congressSupport.Uninitialize();
+    m_diplomaticSupport.Uninitialize();
+    Platform::JobManager::FreeJobList(m_aiJobList);
+    m_aiJobList = 0;
+    if (m_diplomaticActionEvaluators) {
+        m_diplomaticActionEvaluators->Uninitialize();
+        m_diplomaticActionEvaluators.reset();
+    }
+    m_espionageManager.Destroy();
+    m_religiousManager.Destroy();
+    m_yieldAdvantage.edit().clear();
+    m_yieldError.edit().clear();
+    m_favoredCivicQuery.Uninitialize();
+    m_favoredPolicyQuery.Uninitialize();
+    m_favoredTechQuery.Uninitialize();
+    m_favoredWonderQuery.Uninitialize();
+    m_triggeredBehaviorTreesQuery.Uninitialize();
+    m_homelandMoveQuery.Uninitialize();
+    m_savingsQuery.Uninitialize();
+    m_tacticalMoveQuery.Uninitialize();
+    m_techBoostSupportQuery.Uninitialize();
+    m_cityTriggersQuery.Uninitialize();
+    m_playerYieldBonusQuery.Uninitialize();
+    m_playerYieldSensitivityQuery.Uninitialize();
+    m_unitPreferenceQuery.Uninitialize();
+    Operation::OperationEvaluator::ShutdownGame();
+    m_combatHandle.Unsubscribe();
+    m_warHandle.Unsubscribe();
+    m_denounceHandle.Unsubscribe();
+    m_buildingPillageHandle.Unsubscribe();
+    m_districtPillageHandle.Unsubscribe();
+    m_pillageHandle.Unsubscribe();
+    m_playerLostHandle.Unsubscribe();
+    m_nuclearLaunchHandle.Unsubscribe();
+    m_playerIntroducedHandle.Unsubscribe();
+    m_eState = InitializationState::UNINITIALIZED;
+}
+
+// Linux XP2 RVA 0x20f42d0
+void GlobalAi::Read(Serialization::IStream & stream) {
+    InitializeAnalyzers();
+    uint version;
+    stream >> version;
+    stream >> m_numStartingCities;
+    stream >> m_mayhemTracker;
+    stream >> m_controlFactory;
+    if (version >= 2) {
+        stream >> m_espionageManager;
+    }
+    stream >> m_religiousManager;
+    Serialization::ReadVersioned(stream, m_defaultAiDiscount, version, 3, FixedPoint{2});
+    Serialization::ReadVersioned(stream, m_valueHorizons, version, 3, m_valueHorizons);
+    m_processingAis = 0;
+
+    Serialization::ReadIndexHashArrayVersioned(
+        stream, &m_yieldAdvantage.edit().front(), Definitions::GetYieldDefinitions(),
+        version, 4, FixedPoint{0});
+    Serialization::ReadIndexHashArrayVersioned(
+        stream, &m_yieldError.edit().front(), Definitions::GetYieldDefinitions(),
+        version, 4, FixedPoint{0});
+
+    if (version <= 3) {
+        ::Types::Vector<float, ::Types::LinearAlloc::Default<1, 0> > yieldInfo;
+        yieldInfo.assign(Definitions::GetYieldDefinitions().size(), 0.0f);
+        Serialization::ReadIndexHashArray(stream, &yieldInfo.front(), Definitions::GetYieldDefinitions());
+        for (uint i = 0; i < yieldInfo.size(); ++i) {
+            m_yieldAdvantage.edit()[i] = FixedPoint{yieldInfo[i]};
+        }
+        Serialization::ReadIndexHashArray(stream, &yieldInfo.front(), Definitions::GetYieldDefinitions());
+        for (uint i = 0; i < yieldInfo.size(); ++i) {
+            m_yieldError.edit()[i] = FixedPoint{yieldInfo[i]};
+        }
+    }
+    InitArchive();
+}
+
+// Linux XP2 RVA 0x20faa70
+void GlobalAi::InitializeFromStartPositions() {
+    const uint numYields = Definitions::GetYieldDefinitions().GetCount();
+    m_numStartingCities = 0u;
+    int numHexesChecked = 0;
+
+    for (GameCore::Player::Instance * pkPlayer : GameCore::Player::Manager::GetInstance().GetAlive()) {
+        if (pkPlayer->IsBarbarian()) {
+            continue;
+        }
+        ++m_numStartingCities;
+        const GameCore::PlayerTypes ePlayer = pkPlayer->GetID();
+        const GameCore::PlotCoord kStartPlot = pkPlayer->GetStartingValues().GetLocation();
+        for (int x = -1; x < 2; ++x) {
+            for (int y = -1; y < 2; ++y) {
+                const GameCore::Map::Plot::Instance * plot =
+                    Context::Globals::GetMap()->GetPlotFromDeltaWithRangeCheck(kStartPlot, x, y, 1);
+                if (!plot) {
+                    continue;
+                }
+                ++numHexesChecked;
+                for (uint yield = 0; yield < numYields; ++yield) {
+                    m_yieldAdvantage.edit()[yield] +=
+                        plot->GetYield(static_cast<GameCore::YieldTypes>(yield), ePlayer, false);
+                }
+            }
+        }
+    }
+
+    if (numHexesChecked > 0) {
+        for (uint yield = 0; yield < numYields; ++yield) {
+            m_yieldAdvantage.edit()[yield] /= FixedPoint{numHexesChecked};
+        }
+    }
+
+    for (GameCore::Player::Instance * pkPlayer : GameCore::Player::Manager::GetInstance().GetAlive()) {
+        if (pkPlayer->IsBarbarian()) {
+            continue;
+        }
+        const GameCore::PlayerTypes ePlayer = pkPlayer->GetID();
+        const GameCore::PlotCoord kStartPlot = pkPlayer->GetStartingValues().GetLocation();
+        for (int x = -1; x < 2; ++x) {
+            for (int y = -1; y < 2; ++y) {
+                if (x != 0 && x == y) {
+                    continue;
+                }
+                const GameCore::Map::Plot::Instance * plot =
+                    Context::Globals::GetMap()->GetPlotAtHex(kStartPlot.x + x, kStartPlot.y + y);
+                if (!plot || !numYields) {
+                    continue;
+                }
+                for (uint yield = 0; yield < numYields; ++yield) {
+                    const FixedPoint average = m_yieldAdvantage.edit()[yield];
+                    const FixedPoint plotYield(
+                        plot->GetYield(static_cast<GameCore::YieldTypes>(yield), ePlayer, false));
+                    m_yieldError.edit()[yield] +=
+                        (plotYield - average) * (plotYield - average);
+                }
+            }
+        }
+    }
+
+    if (numHexesChecked < 2) {
+        return;
+    }
+    for (uint yield = 0; yield < numYields; ++yield) {
+        float value = m_yieldError.edit()[yield].AsFloat();
+        value /= static_cast<float>(numHexesChecked - 1);
+        value = std::sqrt(value);
+        m_yieldError.edit()[yield] = value;
+    }
+}
 
 } // namespace GameCore::AI
 
