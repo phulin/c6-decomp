@@ -165,6 +165,7 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
                                  ROOT / "native/src/GameCore/Game/Climate/Manager.cpp",
                                  ROOT / "native/src/GameCore/Game/GreatPeople.cpp",
                                  ROOT / "native/src/GameCore/Game/NameManager.cpp",
+                                 ROOT / "native/src/GameCore/Game/RandomEvents.cpp",
                                  ROOT / "native/src/GameCore/Game/Religion.cpp",
                                  ROOT / "native/src/GameCore/Game/SecretSocietyManager.cpp",
                                  ROOT / "native/src/GameCore/Game/Techs.cpp",

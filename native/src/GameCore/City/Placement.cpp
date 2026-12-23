@@ -1,3 +1,4 @@
+#include "GameCore/Player/ComponentID.inl"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/City/Placement.hpp"
 #include "GameCore/City/Instance.hpp"
