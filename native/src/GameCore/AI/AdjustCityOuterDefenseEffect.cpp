@@ -1,6 +1,9 @@
 #include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustCityOuterDefenseEffect.hpp"
 #include "FixedPointT.inl"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/District/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
 
 namespace GameCore::AI {
@@ -15,6 +18,16 @@ GameEffectAnalysis::AnalysisData* AdjustCityOuterDefenseEffect::InitializeData(c
         1516, 0x33, 0) OuterDefenseData;
     data->m_multiplier = amount;
     return data;
+}
+
+// Linux XP2 RVA 0x20c1810
+bool AdjustCityOuterDefenseEffect::Analyze(
+    GameModifierAnalysis& analysis, const GameEffectAnalysis::AnalysisData* baseData, AiMapChanges&) const {
+    if (!baseData) return false;
+    if (analysis.City && analysis.City->GetDistrict().HasWalls()) {
+        analysis.ExpectedBonusValue += static_cast<const OuterDefenseData*>(baseData)->m_multiplier;
+    }
+    return true;
 }
 
 } // namespace GameCore::AI
