@@ -36,31 +36,30 @@ GameEffectAnalysis::AnalysisData* AdjustSpaceRaceProductionEffect::InitializeDat
 bool AdjustSpaceRaceProductionEffect::Analyze(
     GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
     if (!baseData) return false;
-    if (!analysis.City) return true;
-
-    const auto& cityOwner = Player::Manager::GetInstance().GetPlayer(analysis.City->GetOwner());
-    const FixedPoint spaceRaceProjectValue = ValueManager::NormalizePseudoYields(
-        FixedPoint{1}, GameCore::PSEUDOYIELD_SPACE_RACE, &cityOwner, PlayerTypes{-1});
     const auto* data = static_cast<const AdjustSpaceRaceData*>(baseData);
-    const auto& buildQueue = analysis.City->GetBuildQueue();
 
-    for (const auto& projectDef : Definitions::GetProjectDefinitions()) {
-        const ProjectTypes project = ProjectTypes(projectDef->GetCollectionIndex());
-        if (!projectDef->IsSpaceRace()) continue;
-
-        if (cityOwner.GetStats().GetNumProjectsAdvanced(project)) {
-            analysis.ExpectedBonusValue += spaceRaceProjectValue.AsInt();
-            continue;
-        }
-
-        const int numTurnsToComplete = buildQueue.GetTurnsLeft(project, FixedPoint{0});
-        const int numTurnsToCompleteWithMod = buildQueue.GetTurnsLeft(project, data->m_amount);
-        if (numTurnsToCompleteWithMod < analysis.TimeHorizon) {
-            const FixedPoint discountedWithMod = ValueManager::DiscountFixedAmount(
-                spaceRaceProjectValue, FixedPoint{analysis.DiscountRate}, numTurnsToCompleteWithMod);
-            const FixedPoint discountedWithoutMod = ValueManager::DiscountFixedAmount(
-                spaceRaceProjectValue, FixedPoint{analysis.DiscountRate}, numTurnsToComplete);
-            analysis.ExpectedBonusValue += (discountedWithMod - discountedWithoutMod).AsInt();
+    if (analysis.City) {
+        const auto& cityOwner = Player::Manager::GetInstance().GetPlayer(analysis.City->GetOwner());
+        const FixedPoint spaceRaceProjectValue = ValueManager::NormalizePseudoYields(
+            1, GameCore::PSEUDOYIELD_SPACE_RACE, &cityOwner, PlayerTypes::NO_PLAYER);
+        const auto& buildQueue = analysis.City->GetBuildQueue();
+        for (const auto& projectDef : Definitions::GetProjectDefinitions()) {
+            const auto project = ProjectTypes(projectDef->GetCollectionIndex());
+            if (projectDef->IsSpaceRace()) {
+                if (cityOwner.GetStats().GetNumProjectsAdvanced(project) == 0) {
+                    const int numTurnsToComplete = buildQueue.GetTurnsLeft(project, 0);
+                    const int numTurnsToCompleteWithMod = buildQueue.GetTurnsLeft(project, data->m_amount);
+                    if (numTurnsToCompleteWithMod < analysis.TimeHorizon) {
+                        analysis.ExpectedBonusValue +=
+                            (ValueManager::DiscountFixedAmount(spaceRaceProjectValue, analysis.DiscountRate,
+                                                               numTurnsToCompleteWithMod) -
+                             ValueManager::DiscountFixedAmount(spaceRaceProjectValue, analysis.DiscountRate,
+                                                               numTurnsToComplete)).AsInt();
+                    }
+                } else {
+                    analysis.ExpectedBonusValue += spaceRaceProjectValue.AsInt();
+                }
+            }
         }
     }
     return true;

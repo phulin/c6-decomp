@@ -18,6 +18,8 @@
 #include "GameCore/Utilities/Functions.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
 
+#include <algorithm>
+
 namespace GameCore {
 extern PseudoYieldTypes PSEUDOYIELD_TOURISM;
 }
@@ -39,38 +41,39 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustUnitRockBandTourismBomVal
 // Linux XP2 RVA 0x20cfd60
 bool AdjustUnitRockBandTourismBomValuePeaceEffect::Analyze(
     GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
+    if (!baseData) return false;
     const auto* data = static_cast<const RockBandPeaceData*>(baseData);
-    if (!data) return false;
-    if (!analysis.Unit || !analysis.Player) return true;
 
-    const uint unitHash = Utilities::MakeHash("UNIT_ROCK_BAND");
-    const auto* const pUnitInfo = Definitions::GetUnitDefinitions().Find(unitHash);
-    if (!pUnitInfo) return true;
+    if (analysis.Unit && analysis.Player) {
+        uint unitHash = Utilities::MakeHash("UNIT_ROCK_BAND");
+        const auto* const pUnitInfo = Definitions::GetUnitDefinitions().Find(unitHash);
+        if (pUnitInfo) {
+            FixedPoint xNumRockBands = analysis.Player->GetStats().GetNumUnitsOfType(
+                static_cast<UnitTypes>(pUnitInfo->GetCollectionIndex()),
+                MilitaryFormationTypes::STANDARD_MILITARY_FORMATION, false, false);
+            int iTargets = 0;
+            const TeamTypes ePlayerTeam = analysis.Player->GetTeam();
 
-    const FixedPoint xNumRockBands{analysis.Player->GetStats().GetNumUnitsOfType(
-        static_cast<UnitTypes>(pUnitInfo->GetCollectionIndex()), MilitaryFormationTypes(0), false, false)};
-    const TeamTypes ePlayerTeam = analysis.Player->GetTeam();
-    int iTargets = 0;
-    for (Player::Instance* const& majorCiv : Player::Manager::GetInstance().GetAliveMajors()) {
-        const PlayerTypes eLoopPlayerId = majorCiv->GetID();
-        const TeamTypes eLoopPlayerTeam = majorCiv->GetTeam();
-        if (ePlayerTeam == eLoopPlayerTeam) continue;
-        if (!analysis.Player->GetDiplomacy().HasMet(eLoopPlayerId)) continue;
-        if (analysis.Player->GetCulture().IsDominantOver(eLoopPlayerId)) continue;
-        if (majorCiv->GetDiplomacy().IsAtWarWithAnyMajorCiv()) continue;
-        ++iTargets;
+            for (const auto& majorCiv : Player::Manager::GetInstance().GetAliveMajors()) {
+                const PlayerTypes eLoopPlayerId = majorCiv->GetID();
+                const TeamTypes eLoopPlayerTeam = majorCiv->GetTeam();
+                if (ePlayerTeam != eLoopPlayerTeam && analysis.Player->GetDiplomacy().HasMet(eLoopPlayerId)) {
+                    if (!analysis.Player->GetCulture().IsDominantOver(eLoopPlayerId) &&
+                        !majorCiv->GetDiplomacy().IsAtWarWithAnyMajorCiv()) {
+                        ++iTargets;
+                    }
+                }
+            }
+
+            FixedPoint xMultiplier = std::min(FixedPoint{iTargets}, xNumRockBands);
+            FixedPoint xTourismWonders = Rules::Tourism::GetTourismBombValueWonders();
+            const int iScore = (xTourismWonders * xMultiplier * FixedPoint{data->m_amount} / FixedPoint{100}).Ceil();
+            FixedPoint value = ValueManager::NormalizePseudoYields(
+                iScore, GameCore::PSEUDOYIELD_TOURISM, analysis.Player, PlayerTypes::NO_PLAYER);
+            analysis.ExpectedBonusValue += ValueManager::DiscountTimedIncomeStream(
+                value, analysis.DiscountRate, analysis.StartTurn, analysis.TimeHorizon).AsInt();
+        }
     }
-
-    const FixedPoint xTargets{iTargets};
-    const FixedPoint xMultiplier = xNumRockBands < xTargets ? xNumRockBands : xTargets;
-    const FixedPoint xTourismWonders =
-        FixedPoint{Rules::Tourism::GetTourismBombValueWonders()} * xMultiplier;
-    const FixedPoint normalized = ValueManager::NormalizePseudoYields(
-        FixedPoint{(xTourismWonders * FixedPoint{data->m_amount} / FixedPoint{100}).Ceil()},
-        GameCore::PSEUDOYIELD_TOURISM, analysis.Player, PlayerTypes{-1});
-    const FixedPoint discounted = ValueManager::DiscountTimedIncomeStream(
-        normalized, FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
-    analysis.ExpectedBonusValue += discounted.AsInt();
     return true;
 }
 

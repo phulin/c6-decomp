@@ -35,23 +35,28 @@ GameEffectAnalysis::AnalysisData* AdjustRiverWonderEffect::InitializeData(
 // Linux XP2 RVA 0x20cc060
 bool AdjustRiverWonderEffect::Analyze(
     GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
+    if (!baseData) return false;
     const auto* data = static_cast<const AdjustCostData*>(baseData);
-    if (!data) return false;
-    if (!analysis.City || !analysis.Player) return true;
-    const auto& build = analysis.City->GetCityBuildAI();
-    const auto& buildings = Definitions::GetBuildingDefinitions();
-    FixedPoint best{0};
-    for (const auto& row : buildings) {
-        const auto type = BuildingTypes(row->GetCollectionIndex());
-        const auto* plot = build.GetBestLocationFor(type, nullptr, nullptr);
-        if (!row->IsRequiresPlacement() || !plot || !plot->IsRiver()) continue;
-        const int cost = row->GetCost();
-        if (FixedPoint{cost} * data->m_amount > best)
-            best = FixedPoint{cost} * data->m_amount;
+
+    if (analysis.City && analysis.Player) {
+        const auto& cityAi = analysis.City->GetCityBuildAI();
+        const auto& buildingDefs = Definitions::GetBuildingDefinitions();
+        FixedPoint bestValue = 0;
+        for (const auto& building : buildingDefs) {
+            const auto buildingType = BuildingTypes(building->GetCollectionIndex());
+            const auto* plot = cityAi.GetBestLocationFor(buildingType, nullptr, nullptr);
+            if (building->IsRequiresPlacement() && plot && plot->IsRiver()) {
+                const int curCost = building->GetCost();
+                if (data->m_amount * curCost > bestValue) {
+                    bestValue = data->m_amount * curCost;
+                }
+            }
+        }
+
+        analysis.ExpectedBonusValue += unsigned(ValueManager::DiscountFixedAmount(
+            ValueManager::NormalizeYields(bestValue, YIELD_PRODUCTION, nullptr),
+            analysis.DiscountRate, analysis.StartTurn).AsInt());
     }
-    const auto value = ValueManager::DiscountFixedAmount(
-        ValueManager::NormalizeYields(best, YIELD_PRODUCTION, nullptr), FixedPoint{analysis.DiscountRate}, analysis.StartTurn);
-    analysis.ExpectedBonusValue += unsigned(value.AsInt());
     return true;
 }
 
