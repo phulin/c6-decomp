@@ -14,8 +14,11 @@
 #include "GameEffects/Logging/Functions.hpp"
 #include "GameEffects/Memory/Allocator.hpp"
 #include "GameEffects/Memory/Allocator.inl"
+#include "GameEffects/ModifierId.hpp"
 #include "GameEffects/ModifierFlags.hpp"
 #include "GameEffects/ModifierSystem.hpp"
+#include "GameEffects/RequirementId.hpp"
+#include "GameEffects/RequirementSetId.hpp"
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameEffects/SimpleModifierDefinition.hpp"
 #include "GameEffects/SimpleRequirementDefinition.hpp"
@@ -79,14 +82,14 @@ void DatabaseUtility::PopulateModifierDefinitions(Database::IDatabaseConnection1
 
     unsigned count = 0;
     while (pModifierQuery->Step()) {
-        std::string id = StringOrEmpty(pModifierQuery->GetText(0));
+        ModifierId id = StringOrEmpty(pModifierQuery->GetText(0));
         ModifierTypeId typeId = static_cast<ModifierTypeId>(pModifierQuery->GetInt(1));
         bool runOnce = pModifierQuery->GetBool(2);
         bool permanent = pModifierQuery->GetBool(3);
         bool newOnly = pModifierQuery->GetBool(4);
         bool repeatable = pModifierQuery->GetBool(5);
-        std::string ownerRequirementSetId = StringOrEmpty(pModifierQuery->GetText(6));
-        std::string subjectRequirementSetId = StringOrEmpty(pModifierQuery->GetText(7));
+        RequirementSetId ownerRequirementSetId = StringOrEmpty(pModifierQuery->GetText(6));
+        RequirementSetId subjectRequirementSetId = StringOrEmpty(pModifierQuery->GetText(7));
         int ownerStackLimit = pModifierQuery->GetInt(8);
         int subjectStackLimit = pModifierQuery->GetInt(9);
         if (id.empty()) continue;
@@ -139,7 +142,7 @@ void DatabaseUtility::PopulateRequirementDefinitions(Database::IDatabaseConnecti
     std::vector<RequirementDefinitionReference> requirements;
     unsigned count = 0;
     while (pQuery->Step()) {
-        std::string id = StringOrEmpty(pQuery->GetText(0));
+        RequirementId id = StringOrEmpty(pQuery->GetText(0));
         RequirementTypeId typeId = static_cast<RequirementTypeId>(pQuery->GetInt(1));
         bool inverse = pQuery->GetBool(2);
         bool persistent = pQuery->GetBool(3);
