@@ -203,9 +203,6 @@ int GameCore::Player::Units::GetEmbarkedMovementModifier() const { return m_iEmb
 // Linux XP2 RVA 0x2c45830
 int GameCore::Player::Units::GetRockBandAlbumSalesModifier() const { return m_iRockBandAlbumSalesModifier.get(); }
 
-// Linux XP2 RVA 0x24254a0
-uint GameCore::Player::Units::GetPeakUnits() const { return m_uiPeakUnits; }
-
 namespace GameCore::Player {
 
 // Linux XP2 RVA 0x1fe4ee0

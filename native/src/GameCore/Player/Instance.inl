@@ -25,4 +25,9 @@ inline const GameCore::Player::Units & Instance::GetUnits() const {
     return *m_pkUnits;
 }
 
+// Linux XP2 RVA 0x1fccc20
+inline const GameCore::Player::Cities & Instance::GetCities() const {
+    return *m_pkCities;
+}
+
 } // namespace GameCore::Player

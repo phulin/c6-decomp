@@ -791,11 +791,6 @@ GameCore::AI::Control::Manager & Instance::GetAiControlManager() {
     return *m_pkAiControlManager;
 }
 
-// Linux XP2 RVA 0x1fccc20
-const GameCore::Player::Cities & Instance::GetCities() const {
-    return *m_pkCities;
-}
-
 // Linux XP2 RVA 0x1fcccd0
 const GameCore::Player::Districts & Instance::GetDistricts() const {
     return *m_pkDistricts;
