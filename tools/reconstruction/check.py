@@ -113,6 +113,9 @@ build reconstruction/XP2.stamp: declarations {quote(src)} | {quote(wrapper)}
     # conflicts with another source in its batch. Preserve the original
     # linkage and leave subsequent batch indices unchanged.
     standalone = {
+        # CityKnowledge's sequence operators would instantiate the wrong
+        # stream overloads for GrandStrategic's archived region evaluators.
+        native / "src/GameCore/AI/CityKnowledge.cpp",
         # The file-local variant manager requires host startup support.
         native / "src/GameCore/AI/Operation/OperationEvaluator.cpp",
         native / "src/GameCore/Map/Instance.cpp",
