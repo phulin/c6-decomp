@@ -12,7 +12,7 @@ GameCore::Player::Instance & Treasury::EditPlayer() {
 
 } // namespace GameCore::Player
 
-#include "GameAttribute.hpp"
+#include "GameAttribute.inl"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -30,10 +30,10 @@ GameCore::Player::Instance & Treasury::EditPlayer() {
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/Building_XP2.hpp"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
-#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/District.inl"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definition/WMD.inl"
-#include "GameCore/Diplomacy/Deal/Item/Instance.hpp"
+#include "GameCore/Diplomacy/Deal/Item/Instance.inl"
 #include "GameCore/Diplomacy/Deal/Manager.hpp"
 #include "GameCore/Game/Capabilities/Manager.hpp"
 #include "GameCore/Game/Economic/Manager.hpp"
@@ -214,11 +214,12 @@ GameAttribute Treasury::CalculateTotalMaintenance(bool bIncludeSteps) const {
 
     TrackedValue fromTrade(bIncludeSteps, FixedPoint(0));
     for (const auto& dealId : m_aiGoldDiplomaticDeals.get()) {
-        const auto* dealItem = GameCore::Diplomacy::Deal::Manager::GetDealItemByID(dealId.first, dealId.second);
-        if (!dealItem || dealItem->GetFromPlayer() != m_pPlayer.operator->()->GetID()) continue;
-        GameCore::Player::Instance& otherPlayer = GameCore::Player::Manager::GetInstance().GetPlayer(dealItem->GetToPlayer());
-        fromTrade.AddStep(FixedPoint(dealItem->GetAmount()), "LOC_PLAYER_GOLD_COST_FROM_DEAL_ITEM", otherPlayer.GetName(),
-            dealItem->GetDuration() - Context::Globals::GetGame()->GetCurrentGameTurn() + dealItem->GetEnactedTurn());
+        const auto* const dealItem = GameCore::Diplomacy::Deal::Manager::GetDealItemByID(dealId.first, dealId.second);
+        if (dealItem && dealItem->GetFromPlayer() == m_pPlayer->GetID()) {
+            const GameCore::Player::Instance& otherPlayer = GameCore::Player::Manager::GetInstance().GetPlayer(dealItem->GetToPlayer());
+            fromTrade.AddStep(FixedPoint(dealItem->GetAmount()), "LOC_PLAYER_GOLD_COST_FROM_DEAL_ITEM", otherPlayer.GetName(),
+                dealItem->GetDuration() - Context::Globals::GetGame()->GetCurrentGameTurn() + dealItem->GetEnactedTurn());
+        }
     }
     value.Base().AddStep(std::move(fromTrade), "LOC_PLAYER_GOLD_COST_FROM_DEALS");
     return value;

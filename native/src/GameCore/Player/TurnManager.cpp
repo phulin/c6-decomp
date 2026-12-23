@@ -1,3 +1,4 @@
+#include "GameCore/City/Instance.inl"
 #include "GameCore/Context/Configuration.inl"
 #include "GameCore/Game/Signals.inl"
 #include "String/BasicT.inl"
@@ -138,8 +139,7 @@ void GameCore::Player::TurnManager::DoTurnActivate(bool bFirstTime) {
             RecycledIDContainer<GameCore::City::Instance, 8, 16>::iterator cityIt;
             ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1u, 0u> > transferCities(
                 kPlayerCities.GetList().Size());
-            cityIt = kPlayerCities.Begin();
-            for (; cityIt != kPlayerCities.End(); cityIt++) {
+            for (cityIt = kPlayerCities.Begin(); cityIt != kPlayerCities.End(); cityIt++) {
                 GameCore::City::Instance* pCity = kPlayerCities.Find(cityIt->GetID());
                 if (pCity) {
                     pCity->EditTurnManager().DoTurnActivate();
@@ -164,8 +164,7 @@ void GameCore::Player::TurnManager::DoTurnActivate(bool bFirstTime) {
         }
         GameCore::Player::Units& kPlayerUnits = m_pPlayer->EditUnits();
         RecycledIDContainer<GameCore::Unit::Instance, 8, 16>::iterator unitIt;
-        unitIt = kPlayerUnits.Begin();
-        for (; unitIt != kPlayerUnits.End(); unitIt++) {
+        for (unitIt = kPlayerUnits.Begin(); unitIt != kPlayerUnits.End(); unitIt++) {
             GameCore::Unit::Instance* pUnit = kPlayerUnits.Find(unitIt->GetID());
             GameCore::Unit::Manager::Edit().RestoreMovement(pUnit);
             GameCore::Unit::Manager::Edit().RestoreAttacksRemaining(pUnit);
@@ -175,12 +174,11 @@ void GameCore::Player::TurnManager::DoTurnActivate(bool bFirstTime) {
         }
         GameCore::Player::Formations& kFormation = m_pPlayer->EditFormations();
         RecycledIDContainer<GameCore::Formation::Instance, 8, 16>::iterator itrFormationEnd = kFormation.End();
-        RecycledIDContainer<GameCore::Formation::Instance, 8, 16>::iterator itrFormation = kFormation.Begin();
-        for (; itrFormation != itrFormationEnd; ++itrFormation) {
+        for (auto itrFormation = kFormation.Begin(); itrFormation != itrFormationEnd; ++itrFormation) {
             (*itrFormation).RestoreMovement();
         }
+        GameCore::Context::Globals::GetGame()->GetSignals().OnPlayerTurnInitializationComplete.Dispatch(m_pPlayer);
     }
-    GameCore::Context::Globals::GetGame()->GetSignals().OnPlayerTurnInitializationComplete.Dispatch(m_pPlayer);
     GameCore::Context::Globals::GetGame()->GetSignals().OnPlayerNewTurnPhaseStarted.Dispatch(m_pPlayer);
     m_pPlayer->UpdateInfluenceMap();
     m_pPlayer->GetAiControlManager().DoTurnActivate(true);

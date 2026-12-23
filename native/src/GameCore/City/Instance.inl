@@ -5,6 +5,16 @@
 
 namespace GameCore::City {
 
+// Linux XP2 RVA 0x28bdee0
+inline GameCore::City::TurnManager & Instance::EditTurnManager() {
+    return m_kTurnManager;
+}
+
+// Linux XP2 RVA 0x1fe5be0
+inline const GameCore::City::CulturalIdentity & Instance::GetCulturalIdentity() const {
+    return m_kCulturalIdentity;
+}
+
 // Linux XP2 RVA 0x1fe4890
 inline BuildQueue& Instance::EditBuildQueue() {
     return m_kBuildQueue.edit();

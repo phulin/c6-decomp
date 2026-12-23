@@ -15,9 +15,6 @@ GameCore::FixedPoint GameAttribute::Value() const {
 GameAttribute::GameAttribute(bool includeSteps, FixedPointT<8> base, FixedPointT<8> modifier)
     : m_Base(includeSteps, base), m_Modifier(includeSteps, modifier) {}
 
-// Linux XP2 RVA 0x2126a70
-TrackedValue& GameAttribute::Base() { return m_Base; }
-
 // Linux XP2 RVA 0x271be90
 const TrackedValue& GameAttribute::Base() const { return m_Base; }
 

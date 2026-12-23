@@ -582,11 +582,6 @@ const GameCore::City::Trade & Instance::GetTrade() const {
     return m_kTrade.get();
 }
 
-// Linux XP2 RVA 0x1fe5be0
-const GameCore::City::CulturalIdentity & Instance::GetCulturalIdentity() const {
-    return m_kCulturalIdentity;
-}
-
 // Linux XP2 RVA 0x2428490
 GameCore::City::CulturalIdentity & Instance::EditCulturalIdentity() {
     return m_kCulturalIdentity;
@@ -595,11 +590,6 @@ GameCore::City::CulturalIdentity & Instance::EditCulturalIdentity() {
 // Linux XP2 RVA 0x1fe5080
 const GameCore::City::Power & Instance::GetPower() const {
     return m_kPower.get();
-}
-
-// Linux XP2 RVA 0x28bdee0
-GameCore::City::TurnManager & Instance::EditTurnManager() {
-    return m_kTurnManager;
 }
 
 // Linux XP2 RVA 0x1fe4b70

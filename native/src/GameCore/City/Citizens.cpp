@@ -1,3 +1,4 @@
+#include "GameCore/Optional.inl"
 #include "GameCore/ParentPtr.inl"
 #include "Types/Vector.inl"
 #include "FAutoVariableAccess.inl"
@@ -270,9 +271,8 @@ uint Citizens::GetPlotWorkerCapacity(const GameCore::Map::Plot::Instance* pPlot)
     const auto& fallout = GameCore::Game::Fallout::Manager::GetInstance();
     if (fallout.HasFallout(pPlot->GetIndex())
         && !GameCore::Rules::Players::Get().IsAllowedToWorkFallout(pPlot->GetOwner(), pPlot->GetIndex())) return capacity;
-    if (GameCore::NUM_YIELD_TYPES <= 0) return capacity;
     bool bHasYield = false;
-    for (int i = 0; i < GameCore::NUM_YIELD_TYPES; ++i) {
+    for (int i = 0; i < GameCore::NUM_YIELD_TYPES && !bHasYield; ++i) {
         if (pPlot->GetYield(static_cast<GameCore::YieldTypes>(i), ePlayer, false) > 0) bHasYield = true;
     }
     if (!bHasYield) return capacity;
