@@ -89,11 +89,10 @@ void Cities::Enact(uint dealId) {
 
     Player::Instance& kFromPlayer = Player::Manager::GetInstance().GetPlayer(m_eFromPlayer);
     ::Types::StaticArray<int, 64> tempWarmonger;
-    const auto& majorIDs = Player::Manager::GetInstance().GetAliveMajorIDs();
-    for (GameCore::PlayerTypes playerID : majorIDs)
+    for (GameCore::PlayerTypes playerID : Player::Manager::GetInstance().GetAliveMajorIDs())
         tempWarmonger[static_cast<uint>(playerID)] = pkCity->GetLastWarmongerPenalty(playerID);
 
-    const bool bSetJustConquered =
+    bool bSetJustConquered =
         pkCity->GetOwner() != pkCity->GetOriginalOwner() ||
         pkCity->GetOwner() != pkCity->GetOwnerBeforeOccupation();
     if (bSetJustConquered) {
@@ -107,14 +106,14 @@ void Cities::Enact(uint dealId) {
                                         static_cast<GameCore::CityTransferTypes>(0x9368ee51));
     }
 
-    for (GameCore::PlayerTypes playerID : majorIDs)
+    for (GameCore::PlayerTypes playerID : Player::Manager::GetInstance().GetAliveMajorIDs())
         pkCity->SetLastWarmongerPenalty(playerID, tempWarmonger[static_cast<uint>(playerID)]);
 
     Rules::Placement::Get().ExpelFromCity(
         pkCity->GetComponentID(), Player::Diplomacy::ExpelReason::TRANSFER);
     Context::Globals::GetGame()->GetSignals().OnCityReturned.Dispatch(m_eFromPlayer, pkCity);
 
-    for (GameCore::PlayerTypes playerID : majorIDs)
+    for (GameCore::PlayerTypes playerID : Player::Manager::GetInstance().GetAliveMajorIDs())
         pkCity->SetLastWarmongerPenalty(playerID, 0);
     SetCityID(static_cast<uint>(-1));
     (void)kFromPlayer;
@@ -139,7 +138,8 @@ GameCore::Diplomacy::Deal::ValidationResult Cities::IsValid(
         } else if (GetSubType() == 1 && pkCity->GetOwnerBeforeOccupation() != GetFromPlayer()) {
             eResult = GameCore::Diplomacy::Deal::ValidationResult::INVALID;
         } else if (pkDeal) {
-            auto itr = pkDeal->GetItems().begin();
+            GameCore::Diplomacy::Deal::ItemArray::const_iterator itr =
+                pkDeal->GetItems().begin();
             for (; itr != pkDeal->GetItems().end(); ++itr) {
                 const auto* pkItem = itr->get();
                 if (pkItem == this || pkItem->GetType() != GetType()) continue;
@@ -195,19 +195,18 @@ void Cities::CreatePossible(const GameCore::Diplomacy::Deal::Instance* pkForDeal
     }
 
     for (auto itr = kFromPlayer.GetCities().Begin(); itr != kFromPlayer.GetCities().End(); ++itr) {
-        const City::Instance* pkCity = itr.operator->();
-        if (pkCity->IsDelayedDeath()) continue;
-        if (pkCity->IsTransferring()) continue;
-        if (!pkCity->GetDistricts().GetNumDistricts(false, false, false, false, false)) continue;
+        if (itr.operator->()->IsDelayedDeath()) continue;
+        if (itr.operator->()->IsTransferring()) continue;
+        if (!itr.operator->()->GetDistricts().GetNumDistricts(false, false, false, false, false)) continue;
 
-        bool cityIsDamaged = pkCity->GetDistrict().GetDamage(
+        bool cityIsDamaged = itr.operator->()->GetDistrict().GetDamage(
                                  GameCore::DefenseTypes::DISTRICT_DEFENSE_GARRISON) > 0;
         if (!cityIsDamaged)
-            cityIsDamaged = pkCity->GetDistrict().GetDamage(
+            cityIsDamaged = itr.operator->()->GetDistrict().GetDamage(
                                 GameCore::DefenseTypes::DISTRICT_DEFENSE_OUTER) > 0;
         if (!cityIsDamaged) {
-            for (const unsigned int cityDistrictId : pkCity->GetDistricts()) {
-                const auto* cityDistrict = kFromPlayer.GetDistricts().Find(cityDistrictId);
+            for (const unsigned int cityDistrictId : itr.operator->()->GetDistricts()) {
+                auto* const cityDistrict = kFromPlayer.GetDistricts().Find(cityDistrictId);
                 if (!cityDistrict || cityDistrict->IsCityCenter()) continue;
                 if (cityDistrict->GetMaxDamage(GameCore::DefenseTypes::DISTRICT_DEFENSE_GARRISON) <= 0)
                     continue;
@@ -219,32 +218,31 @@ void Cities::CreatePossible(const GameCore::Diplomacy::Deal::Instance* pkForDeal
             }
         }
 
-        if (pkCity->IsCapital() &&
-            (!pkCity->IsOccupied(true) || pkCity->GetOwnerBeforeOccupation() != eToPlayer))
+        if (itr.operator->()->IsCapital() &&
+            (!itr.operator->()->IsOccupied(true) || itr.operator->()->GetOwnerBeforeOccupation() != eToPlayer))
             continue;
 
-        if (((cityIsDamaged && !bIsPeaceDeal) || pkCity->IsOccupied(true)) &&
-            pkCity->GetOwnerBeforeOccupation() != eToPlayer)
+        if (((cityIsDamaged && !bIsPeaceDeal) || itr.operator->()->IsOccupied(true)) &&
+            itr.operator->()->GetOwnerBeforeOccupation() != eToPlayer)
             continue;
 
         Cities* pkItem = Create();
         pkItem->SetPlayers(eFromPlayer, eToPlayer);
-        pkItem->SetCityID(pkCity->GetID());
+        pkItem->SetCityID(itr.operator->()->GetID());
         pkItem->SetSubType(2);
         kItems.push_back(GameCore::Diplomacy::Deal::ItemRef(pkItem));
     }
 
     const Player::Instance& kToPlayer = Player::Manager::GetInstance().GetPlayer(eToPlayer);
     for (auto itr = kToPlayer.GetCities().Begin(); itr != kToPlayer.GetCities().End(); ++itr) {
-        const City::Instance* pkOccupiedCity = itr.operator->();
-        if (!pkOccupiedCity->IsOccupied(true) ||
-            pkOccupiedCity->GetOwnerBeforeOccupation() != eFromPlayer)
+        if (!itr.operator->()->IsOccupied(true) ||
+            itr.operator->()->GetOwnerBeforeOccupation() != eFromPlayer)
             continue;
-        Cities* pkItem = Create();
-        pkItem->SetPlayers(eToPlayer, eFromPlayer);
-        pkItem->SetCityID(pkOccupiedCity->GetID());
-        pkItem->SetSubType(1);
-        kItems.push_back(GameCore::Diplomacy::Deal::ItemRef(pkItem));
+        Cities* pkOccupiedCity = Create();
+        pkOccupiedCity->SetPlayers(eToPlayer, eFromPlayer);
+        pkOccupiedCity->SetCityID(itr.operator->()->GetID());
+        pkOccupiedCity->SetSubType(1);
+        kItems.push_back(GameCore::Diplomacy::Deal::ItemRef(pkOccupiedCity));
     }
     (void)uiSubType;
 }
