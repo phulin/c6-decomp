@@ -953,7 +953,7 @@ bool Manager::CanHaveIndustry(GameCore::PlayerTypes player, GameCore::ResourceTy
         Definitions::GetTechnologyDefinitions();
     const unsigned int requiredIndustryTechHash = Utilities::MakeHash("TECH_CURRENCY");
     auto requiredTech = std::find_if(technologies.begin(), technologies.end(),
-        [requiredIndustryTechHash](const GameCore::Definition::Technology * const & technology) {
+        [&requiredIndustryTechHash](const GameCore::Definition::Technology * const & technology) {
             return technology->GetTypeHash() == requiredIndustryTechHash;
         });
     if (requiredTech == technologies.end()) return false;
@@ -1015,7 +1015,7 @@ bool Manager::CanHaveCorporation(GameCore::PlayerTypes player, GameCore::Resourc
         Definitions::GetTechnologyDefinitions();
     const unsigned int requiredCorporationTechHash = Utilities::MakeHash("TECH_ECONOMICS");
     auto requiredTech = std::find_if(technologies.begin(), technologies.end(),
-        [requiredCorporationTechHash](const GameCore::Definition::Technology * const & technology) {
+        [&requiredCorporationTechHash](const GameCore::Definition::Technology * const & technology) {
             return technology->GetTypeHash() == requiredCorporationTechHash;
         });
     if (requiredTech == technologies.end()) return false;

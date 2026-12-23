@@ -194,34 +194,31 @@ void Instance::OnTradeRouteAdded(const GameCore::Trade::Route & rRoute) {
 void Instance::CheckForTradeYieldChanges() {
     // Linux XP2 RVA 0x2c66a30
     const auto visitRoute = [this](const GameCore::Trade::Route & rRoute) {
-        TradeYieldsKey key(rRoute.GetOriginCity(), rRoute.GetDestinationCity());
-        auto position = ASL::StdLib::Lower_bound::lower_bound(
-            m_TradeYields.begin(), m_TradeYields.end(), key);
-        if (position == m_TradeYields.end()) return;
+        auto itr = ASL::StdLib::Lower_bound::lower_bound(
+            m_TradeYields.begin(), m_TradeYields.end(),
+            TradeYieldsKey(rRoute.GetOriginCity(), rRoute.GetDestinationCity()));
+        if (itr == m_TradeYields.end()) return;
 
-        if (NUM_YIELD_TYPES > 0) {
-            auto& originYields = position->m_axOriginYields;
-            auto& destinationYields = position->m_axDestinationYields;
-            bool changed = false;
-            for (int yieldIndex = 0; yieldIndex < NUM_YIELD_TYPES; ++yieldIndex) {
-                const auto originYield = rRoute.GetOriginYieldAmount(
-                    static_cast<GameCore::YieldTypes>(yieldIndex));
-                if (originYield != originYields[yieldIndex]) {
-                    originYields[yieldIndex] = originYield;
-                    changed = true;
-                }
-                const auto destinationYield = rRoute.GetDestinationYieldAmount(
-                    static_cast<GameCore::YieldTypes>(yieldIndex));
-                if (destinationYield != destinationYields[yieldIndex]) {
-                    destinationYields[yieldIndex] = destinationYield;
-                    changed = true;
-                }
+        TradeYields & rYields = *itr;
+        bool bYieldChanged = false;
+        for (int i = 0; i < NUM_YIELD_TYPES; ++i) {
+            const GameCore::YieldTypes eYieldType = static_cast<GameCore::YieldTypes>(i);
+            const GameCore::FixedPoint xOriginYield = rRoute.GetOriginYieldAmount(eYieldType);
+            if (rYields.m_axOriginYields[i] != xOriginYield) {
+                rYields.m_axOriginYields[i] = xOriginYield;
+                bYieldChanged = true;
             }
-            if (changed) {
-                GameCore::Reporting::Event::Send(
-                    GameCore::Reporting::Event::Type(0x14deda5a),
-                    rRoute.GetOriginCity(), rRoute.GetDestinationCity());
+            const GameCore::FixedPoint xDestinationYield =
+                rRoute.GetDestinationYieldAmount(eYieldType);
+            if (rYields.m_axDestinationYields[i] != xDestinationYield) {
+                rYields.m_axDestinationYields[i] = xDestinationYield;
+                bYieldChanged = true;
             }
+        }
+        if (bYieldChanged) {
+            GameCore::Reporting::Event::Send(
+                GameCore::Reporting::Event::Type(0x14deda5a),
+                rRoute.GetOriginCity(), rRoute.GetDestinationCity());
         }
     };
     GameCore::Trade::Manager::Get().IterateRoutes(visitRoute);
