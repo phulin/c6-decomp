@@ -268,7 +268,7 @@ Diplomacy::Diplomacy()
       m_iTurnLastCityCaptured("m_iTurnLastCityCaptured", m_syncArchive),
       m_iNumWarsDeclared("m_iNumWarsDeclared", m_syncArchive),
       m_iNumSurpriseWarsDeclared("m_iNumSurpriseWarsDeclared", m_syncArchive),
-      m_iAlliancePointsPerPlayer("m_iAlliancePointsPerPlayer", m_syncArchive, eastl::vector<int>(64)),
+      m_iAlliancePointsPerPlayer("m_iAlliancePointsPerPlayer", m_syncArchive),
       m_aiBannedDiploActions("m_aiBannedDiploActions", m_syncArchive),
       m_bAvailableCongressDiscussions("m_bAvailableCongressDiscussions", m_syncArchive),
       m_AllianceScienceMultiplier("m_AllianceScienceMultiplier", m_syncArchive),
