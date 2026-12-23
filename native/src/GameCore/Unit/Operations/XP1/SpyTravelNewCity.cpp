@@ -51,49 +51,50 @@ bool SpyTravelNewCity::CanStart(const GameCore::Unit::Instance * pkUnit,
     const GameCore::Unit::Operations::Operation & kRequest,
     const GameCore::Map::Plot::Instance * pkPlot, bool bIsExclusionTest,
     GameCore::Unit::Operations::ResultsType * pkResults) const {
-    if (pkUnit->GetLocation().IsValid() && CanUnitEverTeleport(pkUnit) && !bIsExclusionTest &&
-        pkUnit->CanMove() && pkPlot->IsCity() &&
-        pkUnit->GetEspionage().GetOperation() == static_cast<GameCore::UnitOperationTypes>(-1)) {
-        const auto * pkUnitDefinition = GameCore::Definitions::GetUnitDefinitions().At(
-            static_cast<uint>(pkUnit->GetType()));
-        if (pkUnitDefinition && !pkUnitDefinition->IsSpy()) {
-            if (pkPlot->GetOwner() != pkUnit->GetOwner()) return false;
-        }
+    if (!pkUnit->GetLocation().IsValid()) return false;
+    if (!CanUnitEverTeleport(pkUnit)) return false;
+    if (bIsExclusionTest) return false;
+    if (!pkUnit->CanMove()) return false;
+    if (!pkPlot->IsCity()) return false;
+    if (pkUnit->GetEspionage().GetOperation() !=
+        static_cast<GameCore::UnitOperationTypes>(-1)) return false;
 
-        const auto destination = kRequest.pkParameters
-            ? GetParameters(kRequest.pkParameters.get())->AsLocation()
-            : GameCore::PlotCoord();
-        if (destination.IsValid()) {
-            const auto targetOwner = GameCore::Map::GetInstance().GetPlot(destination)->GetOwner();
-            if (GameCore::Context::Globals::GetPlayer(targetOwner).GetDiplomacy().HasAllied(
-                    pkUnit->GetOwner())) return false;
-            return IsValidTeleportDestination(pkUnit, destination) ? true : false;
-        }
+    const auto * pkUnitInfo = GameCore::Definitions::GetUnitDefinitions().At(
+        static_cast<uint>(pkUnit->GetType()));
+    if (pkUnitInfo && !pkUnitInfo->IsSpy()) {
+        if (pkPlot->GetOwner() != pkUnit->GetOwner()) return false;
+    }
 
-        if (pkResults) {
-            ::Types::Vector<unsigned int,
-                ::Types::LinearAlloc::DefaultInline<unsigned int, 128, 51, 0>> aDestinationPlots;
-            const auto & players = GameCore::Player::Manager::GetInstance().GetAlive();
-            auto player = players.begin();
-            const auto playerEnd = players.end();
-            while (player != playerEnd) {
-                const auto & cities = (*player)->GetCities().GetList();
-                auto city = cities.begin();
-                const auto cityEnd = cities.end();
-                while (city != cityEnd) {
-                    const auto * pkCityPlot = (*city).GetPlot();
-                    if (pkCityPlot && IsValidTeleportDestination(pkUnit, pkCityPlot->GetLocation())) {
-                        aDestinationPlots.push_back(static_cast<unsigned int>(pkCityPlot->GetIndex()));
-                    }
-                    ++city;
+    auto kTargetLocation = kRequest.pkParameters
+        ? GetParameters(kRequest.pkParameters.get())->AsLocation()
+        : GameCore::PlotCoord();
+    if (kTargetLocation.IsValid()) {
+        const auto & kMap = GameCore::Map::GetInstance();
+        const auto * pkPlot = kMap.GetPlot(kTargetLocation);
+        const auto targetOwner = pkPlot->GetOwner();
+        if (GameCore::Context::Globals::GetPlayer(targetOwner).GetDiplomacy().HasAllied(
+                pkUnit->GetOwner())) return false;
+        if (IsValidTeleportDestination(pkUnit, kTargetLocation)) return true;
+        return false;
+    }
+
+    if (pkResults) {
+        using DestinationFixedArray = ::Types::Vector<unsigned int,
+            ::Types::LinearAlloc::DefaultInline<unsigned int, 128, 51, 0>>;
+        DestinationFixedArray kDestinations;
+        for (auto * pkPlayer : GameCore::Player::Manager::GetInstance().GetAlive()) {
+            for (const auto & kPlayerCity : pkPlayer->GetCities().GetList()) {
+                const auto * const pkPlayerCityPlot = kPlayerCity.GetPlot();
+                if (pkPlayerCityPlot && IsValidTeleportDestination(pkUnit,
+                        pkPlayerCityPlot->GetLocation())) {
+                    kDestinations.push_back(static_cast<unsigned int>(pkPlayerCityPlot->GetIndex()));
                 }
-                ++player;
             }
+        }
 
-            if (!aDestinationPlots.empty()) {
-                pkResults->SetVariant(0x7341ab55u, aDestinationPlots.begin(), aDestinationPlots.size());
-                return true;
-            }
+        if (!kDestinations.empty()) {
+            pkResults->SetVariant(0x7341ab55u, kDestinations.begin(), kDestinations.size());
+            return true;
         }
     }
     return false;
