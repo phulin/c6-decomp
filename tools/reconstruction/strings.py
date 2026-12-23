@@ -51,6 +51,10 @@ def _base(instances):
                             decl=decl, access="public"))
     members.append(dict(kind="method", name="IsEmpty", type="bool", access="public",
                         decl="bool IsEmpty() const;"))
+    # XP2 0x20f1f7b tail-calls the ASCII overload. The host exports
+    # both byte encodings at 0x3c77528 (ASCII) and 0x3c77d12 (UTF8).
+    members.append(dict(kind="method", name="Equals", type="bool", access="public",
+                        decl="bool Equals(const CharType * text) const;"))
     # Civ6 VA 0x3c775e8 (ASCII) and 0x3c77dd2 (UTF8) both tail-call
     # Platform::strcmp, returning 1 for a null argument.
     members.append(dict(kind="method", name="Compare", type="int", access="public",
