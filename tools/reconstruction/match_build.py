@@ -270,8 +270,15 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
         # Both definitions are in _GameEffects_XP2_All.cpp. The count query
         # at 0x2331500 only reads its two explicit arguments. At 0x23a1dbe
         # the call remains but the unused receiver lookup is eliminated.
-        if (source.resolve().parent == ROOT / "native/src/GameEffects/Effects"
+        # DynamicModifier also calls this query when attaching or
+        # removing an effect (0x23348b0, 0x2334060).
+        if (source.resolve().parent in (ROOT / "native/src/GameEffects/Effects",
+                                        ROOT / "native/src/GameEffects/Modifiers")
                 and "GetModifierAffectedByCount(" in source.read_text()):
+            # Include the accessors before ModifierSystem instantiates
+            # FAutoVariable for the dynamic modifier fields (0x2330670).
+            if source.name == "DynamicModifier.cpp" and "FAutoVariableAccess.inl" not in includes:
+                context.extend(["-include", "FAutoVariableAccess.inl"])
             for path in ("GameEffects/ModifierSystem.cpp", "GameEffects/Instance.cpp"):
                 if path not in includes and path not in context:
                     context.extend(["-include", path])
