@@ -105,15 +105,18 @@ void DiplomaticState::ChangeState(int stateIndex, bool fromLoad) {
         ->GetPlayerConfiguration(static_cast<unsigned>(m_owner)).GetCivilizationLevelTypeID();
     const GameCore::CivilizationLevelTypes opponentCivLevel = Context::Globals::GetConfiguration()
         ->GetPlayerConfiguration(static_cast<unsigned>(m_opponent)).GetCivilizationLevelTypeID();
-    for (const auto* const& trigger : Definitions::GetDiplomaticTriggeredTransitionDefinitions()) {
-        if (trigger->GetCivLevelReference()->GetCivilizationLevelTypeHash() != static_cast<uint32_t>(civLevel) ||
-            trigger->GetOpponentCivLevelReference()->GetCivilizationLevelTypeHash() != static_cast<uint32_t>(opponentCivLevel))
+    const auto& triggerDefinitions = Definitions::GetDiplomaticTriggeredTransitionDefinitions();
+    auto triggerIt = triggerDefinitions.begin();
+    const auto triggerEnd = triggerDefinitions.end();
+    for (; triggerIt != triggerEnd; ++triggerIt) {
+        if ((*triggerIt)->GetCivLevelReference()->GetCivilizationLevelTypeHash() != static_cast<uint32_t>(civLevel) ||
+            (*triggerIt)->GetOpponentCivLevelReference()->GetCivilizationLevelTypeHash() != static_cast<uint32_t>(opponentCivLevel))
             continue;
-        if (trigger->GetTriggerReference()->GetRequiredStateCollection().GetCount() != 0 &&
-            !trigger->GetTriggerReference()->GetRequiredStateCollection().Contains(stateDef))
+        if ((*triggerIt)->GetTriggerReference()->GetRequiredStateCollection().GetCount() != 0 &&
+            !(*triggerIt)->GetTriggerReference()->GetRequiredStateCollection().Contains(stateDef))
             continue;
         m_triggers.push_back();
-        m_triggers.back().Initialize(trigger);
+        m_triggers.back().Initialize(*triggerIt);
     }
 
     if (m_isActive && !fromLoad) {
