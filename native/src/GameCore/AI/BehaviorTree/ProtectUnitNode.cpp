@@ -1,3 +1,4 @@
+#include "GameCore/Unit/FormationAccess.inl"
 #include "GameCore/AI/BehaviorTree/SharedData.inl"
 #include "FixedPointT.inl"
 #include "GameCore/AI/BehaviorTree/ProtectUnitNode.hpp"
@@ -14,7 +15,7 @@
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Operations/MoveTo.hpp"
 #include "GameCore/Unit/Operations/Request.hpp"
-#include "GameCore/PlotCoord.hpp"
+#include "GameCore/PlotCoord.inl"
 #include "GameCore/IdList.hpp"
 
 namespace GameCore::AI::BehaviorTree {
@@ -51,42 +52,40 @@ ACTION_STATE ProtectUnitNode::Update(NodeData & data, const GameCore::Player::In
 // Linux XP2 RVA 0x26d8f30
 void ProtectUnitNode::Execute(NodeData & data, BehaviorTree & currentTree, Manager &, GameCore::Player::Instance & player) {
     ProtectUnitData & myData = data.ProtectUnit;
-    if (player.IsHuman()) return;
-    if (myData.NumUnitsToProtect <= 0) return;
-
-    GameCore::IdList myUnits;
-    if (myData.UnitList.Get()) {
-        auto it = myData.UnitList.Get()->begin();
-        while (it != myData.UnitList.Get()->end()) {
-            myUnits.push_back(it->Item);
-            ++it;
-        }
-    } else {
-        player.GetAiControlManager().GetMyUnits(currentTree.GetControlId(), myUnits);
-    }
-
-    const FixedPoint healthPercent = myData.DamagePercentage.Get() ? *myData.DamagePercentage.Get() : FixedPoint(0.0f);
-    const GameCore::AI::InfluenceMap & influenceMap = player.GetInfluenceMap();
-    for (unsigned int & unitId : myUnits) {
-        GameCore::Unit::Instance * unit = player.GetUnits().Find(unitId);
-        if (!(unit->GetDamage() >= healthPercent.AsFloat() * unit->GetMaxDamage())) continue;
-        if (!unit->GetLocation().IsValid()) continue;
-        if (influenceMap.GetInfluence(unit->GetPlot()->GetIndex()) <= 0) continue;
-
-        const GameCore::Map::Plot::Instance * safePlot = influenceMap.GetSafestMovePlotFor(
-            unit, unit->GetFormation()->GetMovesRemaining(), nullptr, false, GameCore::PlotCoord(), 0);
-        if (safePlot && safePlot->GetLocation() != unit->GetLocation()) {
-            unit->SetProcessedTurn(true);
-            GameCore::Unit::Operations::Manager::Edit().Add(
-                unit,
-                GameCore::Unit::Operations::MoveTo::MakeRequest(
-                    safePlot->GetLocation().x, safePlot->GetLocation().y, 0),
-                GameCore::Unit::Operations::USE_REQUEST);
-            if (unit->IsFortifyable()) {
-                GameCore::Unit::Operations::Manager::Edit().Add(
-                    unit, GameCore::Unit::Operations::Fortify::MakeRequest(), GameCore::Unit::Operations::USE_REQUEST);
+    if (!player.IsHuman() && myData.NumUnitsToProtect > 0) {
+        GameCore::IdList myUnits;
+        if (myData.UnitList.Get()) {
+            auto it = myData.UnitList.Get()->begin();
+            while (it != myData.UnitList.Get()->end()) {
+                myUnits.push_back(it->Item);
+                ++it;
             }
-            unit->FinishMoves();
+        } else {
+            player.GetAiControlManager().GetMyUnits(currentTree.GetControlId(), myUnits);
+        }
+
+        FixedPoint healthPercent = myData.DamagePercentage.Get() ? *myData.DamagePercentage.Get() : FixedPoint(0.0f);
+        const GameCore::AI::InfluenceMap & influenceMap = player.GetInfluenceMap();
+        for (unsigned int & unitId : myUnits) {
+            GameCore::Unit::Instance * unit = player.GetUnits().Find(unitId);
+            if (unit->GetDamage() >= healthPercent.AsFloat() * unit->GetMaxDamage() &&
+                unit->GetLocation().IsValid() && influenceMap.GetInfluence(unit->GetPlot()->GetIndex()) > 0) {
+                const GameCore::Map::Plot::Instance * safePlot = influenceMap.GetSafestMovePlotFor(
+                    unit, unit->GetFormation()->GetMovesRemaining(), nullptr, false, GameCore::PlotCoord(), 0);
+                if (safePlot && safePlot->GetLocation() != unit->GetLocation()) {
+                    unit->SetProcessedTurn(true);
+                    GameCore::Unit::Operations::Manager::Edit().Add(
+                        unit,
+                        GameCore::Unit::Operations::MoveTo::MakeRequest(
+                            safePlot->GetLocation().x, safePlot->GetLocation().y, 0),
+                        GameCore::Unit::Operations::USE_REQUEST);
+                    if (unit->IsFortifyable()) {
+                        GameCore::Unit::Operations::Manager::Edit().Add(
+                            unit, GameCore::Unit::Operations::Fortify::MakeRequest(), GameCore::Unit::Operations::USE_REQUEST);
+                    }
+                    unit->FinishMoves();
+                }
+            }
         }
     }
 }
