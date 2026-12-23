@@ -92,83 +92,80 @@ bool HeroNavalGoldRaid::CanStart(const GameCore::Unit::Instance* pkUnit, const C
                                  bool bIsExclusionTest, ResultsType* pkResults) {
     if (!HeroBaseHandler::CanStart(pkUnit, kRequest, bIsExclusionTest, pkResults)) return false;
 
-    const GameCore::PlotCoord location(pkUnit->GetLocation());
-    const auto* map = GameCore::Context::Globals::GetMap();
-    if (!map) return false;
-    map->GetUnits();
+    GameCore::PlotCoord kSourceLocation(pkUnit->GetLocation());
+    const auto* pkMap = GameCore::Context::Globals::GetMap();
+    if (!pkMap) return false;
+    pkMap->GetUnits();
 
-    GameCore::PlotCoord target;
+    GameCore::PlotCoord kTargetLocation;
     if (kRequest.pkParameters) {
-        target = GetParameters(kRequest.pkParameters)->AsLocation();
+        kTargetLocation = GetParameters(kRequest.pkParameters)->AsLocation();
     }
 
-    bool canStart = false;
-    if (!target.IsValid()) {
-        eastl::vector<unsigned int> targetPlots;
-        targetPlots.reserve(32);
-        map->IterateNeighbors(location, 1,
-                              [pkUnit, &targetPlots](const GameCore::Map::Plot::Instance* plot) {
-                                  if (plot && PlotHasValidTarget(pkUnit, *plot)) {
-                                      targetPlots.push_back(plot->GetIndex());
+    bool bValidTarget = false;
+    if (!kTargetLocation.IsValid()) {
+        eastl::vector<unsigned int> aTargetPlots;
+        aTargetPlots.reserve(32);
+        pkMap->IterateNeighbors(kSourceLocation, 1,
+                              [pkUnit, &aTargetPlots](const GameCore::Map::Plot::Instance* pPlot) {
+                                  if (pPlot && PlotHasValidTarget(pkUnit, *pPlot)) {
+                                      aTargetPlots.push_back(pPlot->GetIndex());
                                   }
                               });
-        if (targetPlots.size()) {
+        if (aTargetPlots.size()) {
             if (pkResults) {
-                pkResults->SetVariant(0x7341ab55u, &targetPlots.front(), targetPlots.size());
+                pkResults->SetVariant(0x7341ab55u, &aTargetPlots.front(), aTargetPlots.size());
             }
             return true;
         }
     } else {
-        const auto* plot = map->GetPlot(target);
-        if (plot) {
-            if (PlotHasValidTarget(pkUnit, *plot)) {
-                canStart = true;
-            } else {
-                canStart = false;
-            }
+        const auto* pTargetPlot = pkMap->GetPlot(kTargetLocation);
+        if (pTargetPlot) {
+            bValidTarget = true;
+            if (!PlotHasValidTarget(pkUnit, *pTargetPlot)) bValidTarget = false;
         }
-        canStart = map->GetPlotDistance(pkUnit->GetLocation(), target) < 2 && canStart;
+        bValidTarget = pkMap->GetPlotDistance(pkUnit->GetLocation(), kTargetLocation) < 2 &&
+                       bValidTarget;
     }
 
-    if (pkResults && !canStart) {
+    if (pkResults && !bValidTarget) {
         Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_NO_TARGETS");
         GameCore::Reporting::AddString(*pkResults, 0x87150719u, error);
     }
-    return canStart || bIsExclusionTest;
+    return bValidTarget || bIsExclusionTest;
 }
 
 // Linux XP2 RVA 0x2d88310
 bool HeroNavalGoldRaid::PlotHasValidTarget(const GameCore::Unit::Instance* pkUnit,
                                             const GameCore::Map::Plot::Instance& kPlot) {
-    const auto& player = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
-    const auto& visibility = player.GetVisibility();
-    const GameCore::PlotCoord location(kPlot.GetLocation());
-    if (!visibility.IsVisible(location)) return false;
+    const auto& kPlayer = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
+    const auto& kPlayerVis = kPlayer.GetVisibility();
+    GameCore::PlotCoord kLocation(kPlot.GetLocation());
+    if (!kPlayerVis.IsVisible(kLocation)) return false;
 
-    const auto* map = GameCore::Context::Globals::GetMap();
-    if (!map) return false;
-    const auto& unitContainer = map->GetUnits();
-    const auto layer = pkUnit->GetLocationLayer();
-    const auto& occupants = unitContainer.GetUnits(kPlot.GetLocation(), layer);
-    auto unit = occupants.begin();
-    const auto end = occupants.end();
-    for (; unit != end; ++unit) {
-        const auto& diplomacy = player.GetDiplomacy();
-        if (!diplomacy.IsAtWarWith(unit->GetOwner())) continue;
+    const auto* pkMap = GameCore::Context::Globals::GetMap();
+    if (!pkMap) return false;
+    const auto& kMapUnits = pkMap->GetUnits();
+    const auto uiLayerID = pkUnit->GetLocationLayer();
+    const auto& kPlotUnits = kMapUnits.GetUnits(kPlot.GetLocation(), uiLayerID);
+    for (const auto& kTargetUnitID : kPlotUnits) {
+        const auto& kDiplomacy = kPlayer.GetDiplomacy();
+        if (!kDiplomacy.IsAtWarWith(kTargetUnitID.GetOwner())) continue;
 
-        const auto* target = GameCore::Unit::CManager::GetUnit(*unit);
-        if (!target) continue;
-        if (!target->IsCombat()) continue;
-        if (target->GetDomain() == static_cast<GameCore::DomainTypes>(0)) return true;
+        const auto* pkTargetUnit = GameCore::Unit::CManager::GetUnit(kTargetUnitID);
+        if (!pkTargetUnit) continue;
+        if (!pkTargetUnit->IsCombat()) continue;
+        if (pkTargetUnit->GetDomain() == static_cast<GameCore::DomainTypes>(0)) return true;
     }
 
-    const auto improvement = kPlot.GetImprovementType();
-    if (improvement == static_cast<GameCore::ImprovementTypes>(-1)) return false;
-    const auto campHash = GameCore::Utilities::MakeHash("IMPROVEMENT_BARBARIAN_CAMP");
-    const GameCore::HashID campHashID(static_cast<int>(campHash));
-    const auto campType = GameCore::Types::GetIndexT<GameCore::ImprovementTypes>(
-        campHashID);
-    if (improvement == campType) return true;
+    const auto ePlotImprovement = kPlot.GetImprovementType();
+    if (ePlotImprovement == static_cast<GameCore::ImprovementTypes>(-1)) return false;
+    const auto eBarbarianCampHash =
+        GameCore::Utilities::MakeHash("IMPROVEMENT_BARBARIAN_CAMP");
+    const GameCore::HashID barbarianCampHashID(static_cast<int>(eBarbarianCampHash));
+    const auto eBarbarianImprovementType = GameCore::Types::GetIndexT<GameCore::ImprovementTypes>(
+        barbarianCampHashID);
+    if (ePlotImprovement == eBarbarianImprovementType) return true;
     return false;
 }
 

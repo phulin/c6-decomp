@@ -53,60 +53,57 @@ bool PlunderTradeRoute::CanStart(const GameCore::Unit::Instance* pkUnit,
     if (pkUnit->IsEmbarked() &&
         !pkUnit->GetCombatModifiers().CanFightWhileEmbarked()) return false;
 
-    const auto& player = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
-    const auto* plot = pkUnit->GetPlot();
-    const auto* map = GameCore::Context::Globals::GetMap();
-    if (!plot || !map) return false;
+    const auto& kPlayer = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
+    const auto* pkPlot = pkUnit->GetPlot();
+    const auto* pkMap = GameCore::Context::Globals::GetMap();
+    if (!pkPlot || !pkMap) return false;
 
-    const auto& units = map->GetUnits().GetUnits(plot->GetX(), plot->GetY(), 1);
-    if (units.empty()) return false;
-    {
-        auto foreignUnitIt = units.begin();
-        const auto foreignUnitEnd = units.end();
-        bool hasForeignUnit = false;
-        for (; foreignUnitIt != foreignUnitEnd; ++foreignUnitIt) {
-            if (foreignUnitIt->GetOwner() != pkUnit->GetOwner()) hasForeignUnit = true;
-        }
-        if (!hasForeignUnit) return false;
+    const auto& kMapUnits = pkMap->GetUnits();
+    const auto& kPlotTraders = kMapUnits.GetUnits(pkPlot->GetX(), pkPlot->GetY(), 1);
+    if (kPlotTraders.empty()) return false;
+    bool bForeignTraderExists = false;
+    for (const auto& kTraderID : kPlotTraders) {
+        if (kTraderID.GetOwner() != pkUnit->GetOwner()) bForeignTraderExists = true;
     }
+    if (!bForeignTraderExists) return false;
     if (bIsExclusionTest) return false;
 
-    const auto domain = plot->IsWater() ? GameCore::DomainTypes::DOMAIN_SEA
-                                        : GameCore::DomainTypes::DOMAIN_LAND;
-    int blockedAtWar = 0;
-    bool blockedByImmunity = false;
-    bool requiresWar = false;
-    auto otherUnitIt = units.begin();
-    const auto otherUnitEnd = units.end();
-    for (; otherUnitIt != otherUnitEnd; ++otherUnitIt) {
-        const auto& otherPlayer = GameCore::Context::Globals::GetPlayer(otherUnitIt->GetOwner());
-        auto* otherUnit = otherPlayer.GetUnits().Find(otherUnitIt->GetID());
-        if (!otherUnit) continue;
-        if (otherUnit->GetOwner() == pkUnit->GetOwner()) continue;
+    const auto ePlotDomain = pkPlot->IsWater() ? GameCore::DomainTypes::DOMAIN_SEA
+                                               : GameCore::DomainTypes::DOMAIN_LAND;
+    int iValidTargets = 0;
+    bool bInvalidTargetFromWarState = false;
+    bool bInvalidTargetFromImmunity = false;
+    for (const auto& kTraderID : kPlotTraders) {
+        const auto& kTradePlayer = GameCore::Context::Globals::GetPlayer(kTraderID.GetOwner());
+        auto* pkTradeUnit = kTradePlayer.GetUnits().Find(kTraderID.GetID());
+        if (!pkTradeUnit) continue;
+        if (pkTradeUnit->GetOwner() == pkUnit->GetOwner()) continue;
 
-        if (otherPlayer.GetTrade().IsAnyonePlunder()) {
-            ++blockedAtWar;
+        if (kTradePlayer.GetTrade().IsAnyonePlunder()) {
+            ++iValidTargets;
             continue;
         }
-        if (player.IsAtWarWith(otherPlayer.GetID())) {
-            if (!otherUnit->GetTrade().IsImmuneToPlunder(domain)) {
-                ++blockedAtWar;
+        if (kPlayer.IsAtWarWith(kTradePlayer.GetID())) {
+            if (!pkTradeUnit->GetTrade().IsImmuneToPlunder(ePlotDomain)) {
+                ++iValidTargets;
                 continue;
             }
         }
 
-        if (!player.IsAtWarWith(otherPlayer.GetID())) requiresWar = true;
-        if (otherUnit->GetTrade().IsImmuneToPlunder(domain)) blockedByImmunity = true;
+        if (!kPlayer.IsAtWarWith(kTradePlayer.GetID())) bInvalidTargetFromWarState = true;
+        if (pkTradeUnit->GetTrade().IsImmuneToPlunder(ePlotDomain)) {
+            bInvalidTargetFromImmunity = true;
+        }
     }
 
-    if (blockedAtWar > 0) return false;
+    if (iValidTargets > 0) return false;
     if (!pkResults) return true;
-    if (requiresWar) {
+    if (bInvalidTargetFromWarState) {
         const auto text = Localization::Lookup(
             "LOC_UNITCOMMAND_PLUNDER_TRADE_ROUTE_REQUIRES_WAR_DECLARATION");
         GameCore::Reporting::AddString(*pkResults, 0x87150719u, text);
     }
-    if (blockedByImmunity) {
+    if (bInvalidTargetFromImmunity) {
         const auto text = Localization::Lookup(
             "LOC_UNITCOMMAND_PLUNDER_TRADE_ROUTE_BLOCKED_BY_IMMUNITY");
         GameCore::Reporting::AddString(*pkResults, 0x87150719u, text);
