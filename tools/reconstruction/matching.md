@@ -249,6 +249,30 @@ A matching function body says nothing about the implementations of its
 callees, exception tables or the behavior of the entire program. A mismatch
 alone is insufficient evidence of a gameplay bug.
 
+### Diagnosing register swaps
+
+If the calls, comparisons and loop instructions agree but registers differ,
+check the branch that enters the loop. At `0x20c4c10`, `0x20d3e20` and
+`0x20d4020`, an early return for a missing player or nonzero discount gave
+the count and the collection opposite registers from XP2. Keeping the null
+data return and enclosing the loop in
+`if (analysis.Player && analysis.DiscountRate == 0.0f)` matched all three.
+See the source diff in `5ca353001`.
+
+For the first method, Clang 6 emitted `fcmp une` for the early return and
+`fcmp oeq` for the positive check. LLVM 6's
+[branch heuristic](https://github.com/llvm/llvm-project/blob/llvmorg-6.0.0/llvm/lib/Analysis/BranchProbabilityInfo.cpp#L649-L684)
+favored the true edge for both
+[predicates](https://github.com/llvm/llvm-project/blob/llvmorg-6.0.0/llvm/lib/IR/Instructions.cpp#L3521-L3527).
+The loop entry probability changed from 37.5% to 62.5%. This changed spill
+weights and the eviction order for `r14` and `r15`.
+
+To diagnose similar cases, use the matcher's Clang command with
+`-mllvm -print-before-all -mllvm -filter-print-funcs=<mangled-name>`.
+Compare the successor probabilities in the machine IR immediately before
+greedy register allocation. Check short-circuit evaluation, NaN handling and
+the order of side effects before accepting a rewritten condition.
+
 ## Verifying relocations for the 565-method sample
 
 The historical experiment used the 1.11.03 headers and eight original source
