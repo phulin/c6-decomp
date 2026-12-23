@@ -9,8 +9,10 @@
 #include "GameCore/AI/Functions.hpp"
 #include "GameCore/Types/Functions.hpp"
 #include "GameCore/AI/GrandStrategic.inl"
+#include "GameCore/Player/ComponentID.inl"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/CitySettleSiteEvaluation.hpp"
+#include "GameCore/AI/Economic.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/AI/Military.hpp"
@@ -20,6 +22,8 @@
 #include "GameCore/AI/Targets.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Instance.hpp"
+#include "GameCore/City/CityHexspace.hpp"
+#include "GameCore/Configuration/Game/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Agenda.hpp"
 #include "GameCore/Definition/Civilization.hpp"
@@ -41,11 +45,13 @@
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/Region/Container.hpp"
+#include "GameCore/Map/Region/Chokepoint.hpp"
 #include "GameCore/Map/Region/Instance.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Religion.hpp"
 #include "GameCore/Player/Signals.hpp"
 #include "GameCore/Player/Stats.hpp"
@@ -53,11 +59,20 @@
 #include "GameEffects/Modifiers/DynamicModifier.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include <algorithm>
 #include <utility>
 
 namespace GameCore::AI {
 extern CitySettlementPreferences SETTLEMENT_MIN_VALUE_NEEDED;
 extern CitySettlementPreferences SETTLEMENT_ADDITIONAL_VALUE_PER_CITY;
+extern AiEvent AI_EVENT_RELIGIOUS_CITY_CONVERTED;
+}
+
+namespace GameCore {
+extern PseudoYieldTypes PSEUDOYIELD_GPP_GENERAL;
+extern PseudoYieldTypes PSEUDOYIELD_GPP_MUSICIAN;
+extern PseudoYieldTypes PSEUDOYIELD_GOLDENAGE_POINT;
+extern PseudoYieldTypes PSEUDOYIELD_DISTRICT;
 }
 
 namespace GameCore::AI {
@@ -281,6 +296,156 @@ void GrandStrategic::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
 // Linux XP2 RVA 0x2123170
 void GrandStrategic::OnEraChanged(GameCore::EraTypes, GameCore::EraTypes) {
     if (!m_pPlayer->IsHuman()) m_commemorateEra = true;
+}
+
+// Linux XP2 RVA 0x213cd50
+const GameCore::IdList& GrandStrategic::GetPrimaryRegions() const {
+    return m_primaryRegions.get();
+}
+
+// Linux XP2 RVA 0x213cd60
+const GameCore::IdList& GrandStrategic::GetSecondaryRegions() const {
+    return m_expansionRegions.get();
+}
+
+// Linux XP2 RVA 0x213cd70
+const GameCore::IdList& GrandStrategic::GetTertiaryRegions() const {
+    return m_tertiaryRegions.get();
+}
+
+// Linux XP2 RVA 0x2123b20
+void GrandStrategic::CreateTertiaryRegions(
+    const std::MSVC2012::unordered_set<unsigned int, std::MSVC2012::hash<unsigned int>,
+                                       std::equal_to<unsigned int>, std::allocator<unsigned int>>& knownRegions) {
+    m_tertiaryRegions.edit().clear();
+    for (const auto& regionId : knownRegions) m_tertiaryRegions.edit().push_back(regionId);
+}
+
+// Linux XP2 RVA 0x2123770
+GameCore::FixedPoint GrandStrategic::GetSettleScoreFor(const GameCore::PlotCoord& location) const {
+    FixedPointT<8> plotScore(-1);
+    for (const auto& settleRegions : m_settleCities.get()) {
+        for (const auto& plotEval : settleRegions) {
+            if (plotEval.Location == location) return plotEval.Score;
+        }
+    }
+    return plotScore;
+}
+
+// Linux XP2 RVA 0x2122b50
+int GrandStrategic::GetBestSettleLocation(GameCore::PlotCoord& location,
+                                          GameCore::PlotCoord excludeLocation) const {
+    FixedPointT<8> bestScore(0);
+    for (const auto& settleCity : m_settleCities.get()) {
+        if (settleCity.HasLocation() && settleCity.begin()->Score > bestScore &&
+            excludeLocation != settleCity.begin()->Location) {
+            bestScore = settleCity.begin()->Score;
+            location = settleCity.begin()->Location;
+        }
+    }
+    return bestScore.AsInt();
+}
+
+// Linux XP2 RVA 0x2123a00
+GameCore::FixedPoint GrandStrategic::YieldBonus(GameCore::YieldTypes yield) const {
+    return m_yieldPriorityBoost[static_cast<long>(yield)] +
+           m_victoryManager.get().YieldBonus(yield) +
+           m_yieldSensitivityBoost.get()[static_cast<int>(yield)] +
+           m_pPlayer->GetEconomicAI().YieldBonus(yield) +
+           m_pPlayer->GetReligiousAI().YieldBonus(yield);
+}
+
+// Linux XP2 RVA 0x21232f0
+void GrandStrategic::OnFoundCity(const GameCore::City::Instance* city) {
+    m_cityPlanner.edit().ResetExpansionScore(
+        m_settlementValues[static_cast<long>(SETTLEMENT_MIN_VALUE_NEEDED)],
+        m_settlementValues[static_cast<long>(SETTLEMENT_ADDITIONAL_VALUE_PER_CITY)]);
+
+    const auto* cityPlot = city->GetPlot();
+    const auto* area = cityPlot->GetArea();
+    (void)area;
+    const auto* cityRegion = cityPlot->GetRegion();
+    if (cityRegion) {
+        AddPrimaryRegion(cityRegion->GetID());
+        const int numCityPlots = static_cast<int>(GameCore::City::CityHexspace::GetNumPlots());
+        for (int plotIndex = 0; plotIndex < numCityPlots; ++plotIndex) {
+            const auto* plot = GameCore::City::CityHexspace::GetPlotFromCityIndex(city, plotIndex);
+            if (plot) {
+                if (plot->GetRegion() != cityRegion && plot->GetRegion()) {
+                    const GameCore::IDType plotRegion = plot->GetRegion()->GetID();
+                    AddPrimaryRegion(plotRegion);
+                }
+            }
+        }
+    } else {
+        AddPrimaryRegion(UINT32_MAX);
+    }
+}
+
+// Linux XP2 RVA 0x2123050
+void GrandStrategic::OnCityConverted(GameCore::City::Instance* city, GameCore::ReligionTypes from,
+                                     GameCore::ReligionTypes to) {
+    const auto* config = Context::Globals::GetConfiguration();
+    if (config && config->IsWorldBuilderEditor()) return;
+
+    const auto& player = GameCore::Player::Manager::GetInstance().GetPlayer(city->GetOwner());
+    if (!player.IsMajor()) return;
+    const GameCore::ReligionTypes favoredReligion = m_pPlayer->GetReligiousAI().GetFavoredReligion();
+    if (favoredReligion == GameCore::ReligionTypes{-1}) return;
+    if (from == to) return;
+    if (m_pPlayer->GetReligiousAI().GetFavoredReligion() != from) return;
+
+    GameModifierAnalysis treeTrigger;
+    treeTrigger.CityId = city->GetComponentID();
+    m_pPlayer->GetSignals().OnAiUnitEvent.Dispatch(AI_EVENT_RELIGIOUS_CITY_CONVERTED, &treeTrigger);
+}
+
+// Linux XP2 RVA 0x2123840
+GameCore::FixedPoint GrandStrategic::PseudoYieldBonus(GameCore::PseudoYieldTypes yield) const {
+    const int index = static_cast<int>(yield);
+    FixedPointT<8> value = std::max(
+        FixedPointT<8>(-1.0f),
+        m_pseudoYieldPriorityBoost[index] + m_pseudoYieldAdjustments[index] +
+            m_victoryManager.get().PseudoYieldBonus(yield) + m_pPlayer->GetMilitaryAI().PseudoYieldBonus(yield));
+
+    if (yield >= PSEUDOYIELD_GPP_GENERAL && yield <= PSEUDOYIELD_GPP_MUSICIAN) {
+        const int points = GameCore::Game::Eras::Get().GetPlayerEraScorePerGreatPersonEarned(m_pPlayer->GetID());
+        value += ValueManager::NormalizePseudoYields(
+            FixedPointT<8>(points), PSEUDOYIELD_GOLDENAGE_POINT, m_pPlayer, GameCore::PlayerTypes{-1});
+    }
+    if (yield == PSEUDOYIELD_DISTRICT) {
+        const auto* era = Definitions::GetEraDefinitions().At(
+            static_cast<uint32_t>(m_pPlayer->GetEra()));
+        value += FixedPointT<8>(era->GetChronologyIndex() * 0.5f);
+    }
+    return value;
+}
+
+// Linux XP2 RVA 0x2123400
+bool GrandStrategic::AddPrimaryRegion(GameCore::IDType regionId) {
+    const auto& primaryRegions = m_primaryRegions.get();
+    if (std::find(primaryRegions.begin(), primaryRegions.end(), regionId) != primaryRegions.end()) return true;
+
+    m_primaryRegions.edit().push_back(regionId);
+    auto& secondaryRegions = m_expansionRegions.edit();
+    const auto newEnd = std::remove(m_expansionRegions.edit().begin(), m_expansionRegions.edit().end(), regionId);
+    secondaryRegions.erase(newEnd, m_expansionRegions.edit().end());
+
+    const auto& regions = Context::Globals::GetMap()->GetRegions();
+    const auto* region = regions.Get(regionId);
+    if (region) {
+        for (const auto& chokepointId : *region) {
+            const auto* chokepoint = regions.GetChokepoint(chokepointId);
+            const GameCore::IDType expansionRegionId =
+                chokepoint->GetFront() == regionId ? chokepoint->GetBack() : chokepoint->GetFront();
+            const auto& currentSecondary = m_expansionRegions.get();
+            if (std::find(currentSecondary.begin(), currentSecondary.end(), expansionRegionId) ==
+                m_expansionRegions.get().end()) {
+                m_expansionRegions.edit().push_back(expansionRegionId);
+            }
+        }
+    }
+    return true;
 }
 
 } // namespace GameCore::AI
