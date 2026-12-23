@@ -37,15 +37,14 @@ GameRequirementAnalysis::DataPtr PlotAdjacentToDistrictRequirement::InitializeDa
 
 // Linux XP2 RVA 0x20ed8e0
 bool PlotAdjacentToDistrictRequirement::MeetsRequirement(
-    GameModifierAnalysis& analysis, DataPtr baseData, AiMapChanges& changes) const {
-    const auto* data = static_cast<const AdjacentDistrictData*>(baseData);
-    if (!data) return false;
-    if (analysis.Plot) {
+    GameModifierAnalysis& analysis, DataPtr data, AiMapChanges& changes) const {
+    if (analysis.Plot != nullptr && data != nullptr) {
         const auto& map = Context::Globals::GetMap();
-        const DistrictTypes matchingDistrict = data->m_district;
+        DistrictTypes matchingDistrict =
+            static_cast<const AdjacentDistrictData*>(data)->m_district;
         bool hasNeighborDistrict = false;
         // Linux XP2 RVA 0x20f25b0
-        const auto checkForDistrictFcn =
+        auto checkForDistrictFcn =
             [&hasNeighborDistrict, matchingDistrict, &changes](const Map::Plot::Instance* plot) {
                 const auto change = std::find_if(changes.begin(), changes.end(),
                     // Linux XP2 RVA 0x20f2650
