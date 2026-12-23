@@ -3443,9 +3443,9 @@ GameCore::FixedPoint ValueManager::Value(
                 GameCore::Player::Manager::GetInstance().GetPlayer(member));
     }
 
-    if (emergency->GetTarget() == GameCore::PlayerTypes{-1})
-        return active ? GameCore::FixedPoint{0} : GameCore::FixedPoint{50};
     if (emergency->GetTarget() == owner.GetID()) {
+        if (emergency->GetTarget() == GameCore::PlayerTypes{-1})
+            return active ? GameCore::FixedPoint{0} : GameCore::FixedPoint{50};
         const int ownerStrength = getEmergencyStrength(
             GameCore::Context::Globals::GetPlayer(emergency->GetTarget()));
         ignoreFavored = true;
@@ -3456,6 +3456,8 @@ GameCore::FixedPoint ValueManager::Value(
         return GameCore::FixedPoint{-1000};
     }
 
+    if (emergency->GetTarget() == GameCore::PlayerTypes{-1})
+        return active ? GameCore::FixedPoint{0} : GameCore::FixedPoint{50};
     auto & targetPlayer = GameCore::Context::Globals::GetPlayer(emergency->GetTarget());
     const int targetStrength = getEmergencyStrength(
         !extension || extension->IsHostile() ? targetPlayer : owner);
@@ -3469,24 +3471,24 @@ GameCore::FixedPoint ValueManager::Value(
         const auto & memberPlayer = GameCore::Context::Globals::GetPlayer(member);
         const GameCore::FixedPoint power{getEmergencyStrength(memberPlayer)};
         GameCore::FixedPoint commitment{0.5f};
-        if (!extension || extension->IsHostile()) {
-            if (memberPlayer.GetDiplomacy().IsAtWarWith(emergency->GetTarget()))
-                commitment *= GameCore::FixedPoint{1.8f};
-            else if (memberPlayer.GetDiplomacy().HasDenounced(emergency->GetTarget()))
-                commitment *= GameCore::FixedPoint{1.2f};
-            else if (!extension &&
-                     memberPlayer.GetDiplomacy().HasDeclaredFriendship(emergency->GetTarget()))
-                commitment *= GameCore::FixedPoint{1.2f};
-        } else if (memberPlayer.GetDiplomacy().HasAllied(emergency->GetTarget())) {
+        if ((!extension || extension->IsHostile()) &&
+            memberPlayer.GetDiplomacy().IsAtWarWith(emergency->GetTarget())) {
+            commitment *= GameCore::FixedPoint{1.8f};
+        } else if (extension && !extension->IsHostile() &&
+                   memberPlayer.GetDiplomacy().HasAllied(emergency->GetTarget())) {
             commitment *= GameCore::FixedPoint{1.8f};
         } else if (memberPlayer.GetDiplomacy().HasDenounced(emergency->GetTarget())) {
+            commitment *= GameCore::FixedPoint{1.2f};
+        } else if (extension && !extension->IsHostile() &&
+                   memberPlayer.GetDiplomacy().HasDeclaredFriendship(emergency->GetTarget())) {
             commitment *= GameCore::FixedPoint{1.2f};
         }
         if (active) commitment = GameCore::FixedPoint{1};
 
         float fronts = 1.0f;
         for (const auto * const other : GameCore::Player::Manager::GetInstance().GetAlive()) {
-            if (other->GetID() == member || other->GetID() == emergency->GetTarget()) continue;
+            if (other->GetID() == memberPlayer.GetID() ||
+                other->GetID() == targetPlayer.GetID()) continue;
             if (!memberPlayer.GetDiplomacy().IsAtWarWith(other->GetID())) continue;
             fronts += other->IsMajor() ? 1.0f : 0.25f;
         }
@@ -3592,12 +3594,13 @@ GameCore::FixedPoint ValueManager::Value(
         }
     }
 
+    const bool extensionIsHostile = extension && extension->IsHostile();
     auto value = (local + allies) * (threat - memberThreat);
-    if (extension && !extension->IsHostile()) value *= GameCore::FixedPoint{-1};
+    if (extension && !extensionIsHostile) value *= GameCore::FixedPoint{-1};
     else value += warValue;
     if (ignoreFavored) value = std::max(value, GameCore::FixedPoint{10});
 
-    if (active && city && (!extension || extension->IsHostile())) {
+    if (active && city && (!extension || extensionIsHostile)) {
         const auto & cityKnowledge = owner.GetTargets().GetKnowledgeBase().GetKnownCities();
         for (const auto & knownCity : cityKnowledge) {
             if (!(knownCity.GetId() == city->GetComponentID())) continue;
