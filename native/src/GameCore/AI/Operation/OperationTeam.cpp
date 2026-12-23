@@ -1,7 +1,8 @@
+#include "FixedPointT.inl"
+#include "Types/Vector.inl"
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/AI/AiTarget.hpp"
 #include "GameCore/Player/Units.hpp"
-#include "Types/Vector.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "Hex/Functions.hpp"
 #include "GameCore/AI/Operation/OperationTeam.hpp"
@@ -312,7 +313,7 @@ bool OperationTeam::ChooseForRecruiting(RecruitVector & possibleUnits, GameCore:
         const GameCore::PlotCoord from(ongoingRecruitment ? m_opPositions[1] : m_opPositions[0]);
         const auto * map = GameCore::Context::Globals::GetMap();
         auto newEnd = std::remove_if(possibleUnits.begin(), possibleUnits.end(),
-            [from, map, range](GameCore::Unit::Instance * unit) {
+            [from, &map, range](GameCore::Unit::Instance * unit) {
                 return map->GetPlotDistance(unit->GetLocation(), from) > range;
             });
         possibleUnits.erase(newEnd, possibleUnits.end());

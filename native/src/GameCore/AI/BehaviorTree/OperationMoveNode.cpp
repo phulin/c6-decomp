@@ -1,3 +1,5 @@
+#include "FixedPointT.inl"
+#include "Types/Vector.inl"
 #include "GameCore/AI/BehaviorTree/SharedData.inl"
 #include "GameCore/AI/BehaviorTree/OperationMoveNode.hpp"
 #include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"
@@ -17,6 +19,7 @@
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Map/Hexspace/Functions.hpp"
 #include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Functions.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/Area/Instance.hpp"
 #include "GameCore/Map/Region/Instance.hpp"
@@ -63,9 +66,9 @@ ACTION_STATE OperationMoveNode::Update(NodeData & data, const Player::Instance &
     if (myData.LeaderAiType == static_cast<UnitAITypes>(0)) {
         myData.LeaderAiType = static_cast<UnitAITypes>(-1);
         if (myData.LeaderUnitTag.Get()) {
-            const uint leaderHash = Utilities::MakeHash(myData.LeaderUnitTag.Get()->c_str());
+            uint leaderHash = Utilities::MakeHash(myData.LeaderUnitTag.Get()->c_str());
             const auto & aiTypes = Definitions::GetUnitAiTypeDefinitions();
-            const auto aiTypeRef = std::find_if(aiTypes.begin(), aiTypes.end(),
+            auto aiTypeRef = std::find_if(aiTypes.begin(), aiTypes.end(),
                 [leaderHash](const Definition::UnitAiType * const & aiType) {
                     return aiType->GetAiTypeHash() == leaderHash;
                 });
@@ -298,8 +301,8 @@ ACTION_STATE OperationMoveNode::Update(NodeData & data, const Player::Instance &
 // Linux XP2 RVA 0x26fbae0
 void OperationMoveNode::Execute(NodeData & data, BehaviorTree & currentTree, Manager &, Player::Instance & player) {
     OperationMoveData & myData = data.OperationMove;
-    int position = 0;
-    if (myData.MovePosition.Get()) position = *myData.MovePosition.Get();
+    Operation::OPERATION_POINTS movePoint = static_cast<Operation::OPERATION_POINTS>(0);
+    if (myData.MovePosition.Get()) movePoint = static_cast<Operation::OPERATION_POINTS>(*myData.MovePosition.Get());
     const Operation::Operation * op = currentTree.GetOperation();
     const Map::Instance * map = Context::Globals::GetMap();
 
@@ -316,7 +319,7 @@ void OperationMoveNode::Execute(NodeData & data, BehaviorTree & currentTree, Man
     int groupingDistance = 1;
     if (myData.InterUnitDistance.Get()) groupingDistance = *myData.InterUnitDistance.Get();
     for (const auto & team : *op) {
-        const PlotCoord & point = team.GetOpPosition(static_cast<Operation::OPERATION_POINTS>(position));
+        const PlotCoord & point = team.GetOpPosition(movePoint);
         if (!point.IsValid()) continue;
         Interfaces::ILogFile1 * log = Context::Globals::GetLogging()->GetLogFile(0x52137a3f);
 
@@ -351,8 +354,15 @@ void OperationMoveNode::Execute(NodeData & data, BehaviorTree & currentTree, Man
         });
         for (Unit::Instance * unit : mobileUnits) {
             const AI::Planning::Instance * unitPlanning = unit->GetAiPlanner();
-            PlotCoord goalPos = point;
-            unsigned int flags = 0x1001;
+            const int mapWidth = map->GetGridWidth();
+            const int mapHeight = map->GetGridHeight();
+            const bool wrapX = map->IsWrapX();
+            const bool wrapY = map->IsWrapY();
+            const int goalX = Map::CoordRange(point.x, mapWidth, wrapX);
+            const int goalY = Map::CoordRange(point.y, mapHeight, wrapY);
+            PlotCoord goalPos = goalX >= 0 && goalY < mapHeight && goalX < mapWidth && goalY >= 0
+                ? PlotCoord(goalX, goalY) : PlotCoord();
+            int flags = 0x1001;
             if (myData.CanExplore.Get() && *myData.CanExplore.Get() && !player.IsBarbarian()) flags = 0x1000;
             if (Context::Globals::GetParameters()->PLOT_WATER_DAMAGE_BASE() > 0) flags |= 0x80;
             if (unit->IsDelayedDeath()) continue;
@@ -382,21 +392,19 @@ void OperationMoveNode::Execute(NodeData & data, BehaviorTree & currentTree, Man
             const bool hasGoodTarget = unitPlanning &&
                 unitPlanning->CanReach(point, 2, false, static_cast<uint>(range), &goalPos);
             if (range > 0) {
-                const Map::Plot::Instance * targetPlot = map->GetPlot(point);
-                const Map::Plot::Instance * goalPlot = map->GetPlot(goalPos);
-                const Map::Region::Instance * targetRegion = targetPlot ? targetPlot->GetRegion() : nullptr;
-                const Map::Region::Instance * goalRegion = goalPlot ? goalPlot->GetRegion() : nullptr;
-                if (!hasGoodTarget || (targetRegion && goalRegion && targetRegion->GetID() != goalRegion->GetID())) {
+                if (!hasGoodTarget || !map->GetPlot(point)->GetRegion() || !map->GetPlot(goalPos)->GetRegion() ||
+                    map->GetPlot(point)->GetRegion()->GetID() != map->GetPlot(goalPos)->GetRegion()->GetID()) {
                     goalPos = originalGoalPos;
                     int closestValidDistance = -1;
                     bool hasGoalInRegion = false;
-                    const uint regionId = targetRegion ? targetRegion->GetID() : UINT32_MAX;
+                    const IDType goalRegion = map->GetPlot(point)->GetRegion() ?
+                        map->GetPlot(point)->GetRegion()->GetID() : static_cast<IDType>(-1);
                     map->IterateNeighbors(point, static_cast<uint>(range),
                                           [&closestValidDistance, &hasGoalInRegion, &map, &goalPos,
-                                           regionId, unit](const Map::Plot::Instance * candidate) {
+                                           goalRegion, unit](const Map::Plot::Instance * candidate) {
                         const Map::Region::Instance * candidateRegion = candidate->GetRegion();
                         const uint candidateRegionId = candidateRegion ? candidateRegion->GetID() : UINT32_MAX;
-                        const bool candidateInRegion = candidateRegionId != UINT32_MAX && candidateRegionId == regionId;
+                        const bool candidateInRegion = candidateRegionId != UINT32_MAX && candidateRegionId == goalRegion;
                         const int distance = map->GetPlotDistance(unit->GetLocation(), candidate->GetLocation());
                         if (closestValidDistance != -1 &&
                             (candidateInRegion == hasGoalInRegion ? distance >= closestValidDistance : !candidateInRegion)) return;
@@ -430,15 +438,15 @@ void OperationMoveNode::Execute(NodeData & data, BehaviorTree & currentTree, Man
                 if (Unit::Commands::Manager::Edit().CanStart(unit, paradropRequest, false, &results)) {
                     const uint targetArrayId = 0x7341ab55;
                     const Data::TypedVariant & targetVariant = results.GetVariant(targetArrayId);
-                    const int * targetPlots = targetVariant.GetAs<int>();
-                    const int numTargetPlots = targetVariant.GetElementCount();
+                    const int * const & targetPlots = targetVariant.GetAs<int>();
+                    int numTargetPlots = targetVariant.GetElementCount();
                     const Map::Plot::Instance * targetPlot = map->GetPlot(goalPos);
-                    const int goalIndex = targetPlot ? targetPlot->GetIndex() : -1;
+                    int goalIndex = targetPlot ? targetPlot->GetIndex() : -1;
                     int bestRange = -1;
                     int bestPlot = -1;
                     for (int i = 0; i < numTargetPlots; ++i) {
-                        const int currentTarget = targetPlots[i];
-                        const int distToGoal = map->GetPlotDistance(goalIndex, currentTarget);
+                        const int & currentTarget = targetPlots[i];
+                        int distToGoal = map->GetPlotDistance(goalIndex, currentTarget);
                         if (bestRange < 0 || distToGoal < bestRange) {
                             bestPlot = currentTarget;
                             bestRange = distToGoal;
