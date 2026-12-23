@@ -588,7 +588,7 @@ def closure_pairs(symbols, sym, targets, key_for=closure_key):
         return None
 
     def ordinal(symbol):
-        return int(re.search(r"\$_(\d+)", symbol.name)[1])
+        return int(re.search(r"\$_(\d+?)(?=8__invokeE|\D|$)", symbol.name)[1])
 
     local = sorted(siblings, key=ordinal)
     peers = sorted(targets, key=ordinal)

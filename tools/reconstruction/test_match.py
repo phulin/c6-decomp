@@ -801,6 +801,23 @@ class MatcherTest(unittest.TestCase):
             self.image.functions = {wrong: [self.sym._replace(name=wrong, info=2)]}
             self.assertEqual(coverage(addresses, [], self.image, objects, {})["counts"], {"missing": 1})
 
+    def test_catalog_recognizes_generic_namespace_and_invoke_callbacks(self):
+        for local in ("_ZZN4Game4InitEvENK3$_1clIiEEDaT_",
+                      "_ZNK4Game5Sites3$_1clEi",
+                      "_ZZN4Game4InitEvEN3$_18__invokeEi"):
+            with self.subTest(local=local):
+                peer = local.replace("3$_1", "4$_15")
+                self.obj.functions = {local: [self.candidate._replace(name=local, info=2)]}
+                def score(name):
+                    self.image.functions = {name: [self.sym._replace(name=name, info=2)]}
+                    return coverage({"0x2000": "direct"}, [], self.image, {"a.cpp": self.obj}, {})["counts"]
+                self.assertEqual(score(peer), {"exact": 1})
+                self.assertEqual(score(peer.replace("Game", "Test")), {"missing": 1})
+                self.assertEqual(score(peer.replace("4$_15", "3$_15")), {"missing": 1})
+                self.code = self.original[:-1] + b"\x90"
+                self.assertEqual(score(peer), {"different": 1})
+                self.code = self.original
+
     def test_catalog_rejects_incomplete_callback_groups(self):
         name = "_ZZN4Game4InitEvENK3$_1clEi"
         self.obj.functions = {name: [self.candidate._replace(name=name, info=2)]}
@@ -810,6 +827,24 @@ class MatcherTest(unittest.TestCase):
             self.image.functions[peer] = [self.sym._replace(name=peer, info=2, value=self.rva + i * 16)]
         result = coverage({"0x2000": "direct"}, [], self.image, {"a.cpp": self.obj}, {})
         self.assertEqual(result["counts"], {"ambiguous": 1})
+
+    def test_namespace_callbacks_require_every_sibling_even_outside_catalog(self):
+        name = "_ZNK4Game5Sites3$_1clEi"
+        other = name.replace("3$_1", "3$_2")
+        self.obj.functions = {name: [self.candidate._replace(name=name, info=2)]}
+        self.image.functions = {
+            name: [self.sym._replace(name=name, info=2)],
+            other: [self.sym._replace(name=other, info=2, value=self.rva + 16)]}
+
+        def counts():
+            return coverage({"0x2000": "direct"}, [], self.image, {"a.cpp": self.obj}, {})["counts"]
+
+        self.assertEqual(counts(), {"ambiguous": 1})
+        self.obj.functions[other] = [self.candidate._replace(name=other, info=2)]
+        self.obj.code = lambda sym: self.code if sym.name == name else self.code[:-1] + b"\x90"
+        self.assertEqual(counts(), {"ambiguous": 1})
+        self.obj.code = lambda sym: self.code
+        self.assertEqual(counts(), {"exact": 1})
 
     def test_summary_includes_failures_in_denominator(self):
         counts = summarize([dict(status=s) for s in ("different", "unresolved", "exact", "relocated")])
