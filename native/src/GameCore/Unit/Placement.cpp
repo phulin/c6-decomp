@@ -369,28 +369,28 @@ GameCore::Unit::Placement::PLACEMENT_RESULT GameCore::Unit::Placement::Set(
 
 // Linux XP2 RVA 0x2c42bb0
 void GameCore::Unit::Placement::Remove(GameCore::Unit::Instance* unit) {
-    auto location = unit->GetLocation();
-    if (!location.IsValid()) return;
+    GameCore::PlotCoord kLocation = unit->GetLocation();
+    if (!kLocation.IsValid()) return;
     auto* map = GameCore::Context::Globals::EditMap();
     if (!map) return;
     auto& units = map->EditUnits();
-    const auto id = unit->GetComponentID();
-    const uint removedLayer = units.RemoveUnit(id, location.x, location.y, UINT_MAX);
-    if (removedLayer == UINT_MAX) return;
-    if (removedLayer == 0) {
-        --map->EditPlot(location.x, location.y)->m_kVariants.m_cUnitCount;
+    GameCore::Player::UnitID kUnitID = unit->GetComponentID();
+    bool bWasOnLayer0 = units.IsUnitAt(kUnitID, kLocation.x, kLocation.y, 0);
+    if (units.RemoveUnit(kUnitID, kLocation.x, kLocation.y, UINT_MAX) == UINT_MAX) return;
+    if (bWasOnLayer0) {
+        --map->EditPlot(kLocation.x, kLocation.y)->m_kVariants.m_cUnitCount;
     }
-    GameCore::Unit::Sight::Manager::UpdateMap(unit, location, false);
+    GameCore::Unit::Sight::Manager::UpdateMap(unit, kLocation, false);
     const GameCore::PlotCoord invalid;
     unit->SetLocation(invalid);
-    GameCore::Reporting::Event::Send(0xd8adfd71, id);
-    const auto* plot = map->GetPlot(location);
+    GameCore::Reporting::Event::Send(0xd8adfd71, kUnitID);
+    const auto* plot = map->GetPlot(kLocation);
     if (!plot) return;
     const auto& attributes = plot->GetCityAttributes();
     if (attributes.IsCity()) {
-        GameCore::Reporting::Event::Send(0x8ee31e6f, id, attributes.GetOwningCity());
+        GameCore::Reporting::Event::Send(0x8ee31e6f, kUnitID, attributes.GetOwningCity());
     } else if (attributes.GetDistrictType() != static_cast<GameCore::DistrictTypes>(-1)) {
-        GameCore::Reporting::Event::Send(0x4ce3627a, id, attributes.GetDistrict());
+        GameCore::Reporting::Event::Send(0x4ce3627a, kUnitID, attributes.GetDistrict());
     }
 }
 
