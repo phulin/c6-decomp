@@ -618,12 +618,15 @@ void Resources::IncrementAccumulatedResources() {
                 iExtractionRate += iPlayerExtraAccumulation;
             }
 
-            const GameCore::City::Resources & kCityResources = it->GetResources();
-            const int iCityExtraAccumulation = kCityResources.GetExtraAccumulationModifier();
-            if (iCityExtraAccumulation > 0) iExtractionRate += iCityExtraAccumulation;
-            const int iResourceExtraAccumulation = kCityResources.GetExtraAccumulationSpecificResourceModifier(eResource);
-            if (iResourceExtraAccumulation > 0) iExtractionRate += iResourceExtraAccumulation;
-            const int iStrategicDiversity = kCityResources.GetExtraAccumulationForStrategicDiversityModifier();
+            const int iCityExtraAccumulation = it->GetResources().GetExtraAccumulationModifier();
+            if (iCityExtraAccumulation > 0)
+                iExtractionRate += it->GetResources().GetExtraAccumulationModifier();
+            const int iResourceExtraAccumulation =
+                it->GetResources().GetExtraAccumulationSpecificResourceModifier(eResource);
+            if (iResourceExtraAccumulation > 0)
+                iExtractionRate += it->GetResources().GetExtraAccumulationSpecificResourceModifier(eResource);
+            const int iStrategicDiversity =
+                it->GetResources().GetExtraAccumulationForStrategicDiversityModifier();
             if (iStrategicDiversity > 0) {
                 const auto & kResources = GameCore::Definitions::GetResourceDefinitions();
                 for (const auto * const kRes : kResources) {
@@ -631,8 +634,8 @@ void Resources::IncrementAccumulatedResources() {
                         GameCore::Definitions::GetResource_ConsumptionDefinitions().Find(kRes->GetTypeHash());
                     if (pkConsumption == nullptr || !pkConsumption->IsAccumulate()) continue;
                     const ResourceTypes eResource = static_cast<ResourceTypes>(kRes->GetCollectionIndex());
-                    if (kCityResources.CountLocalResourceTypes(eResource, true) > 0)
-                        iExtractionRate += kCityResources.GetExtraAccumulationForStrategicDiversityModifier();
+                    if (it->GetResources().CountLocalResourceTypes(eResource, true) > 0)
+                        iExtractionRate += it->GetResources().GetExtraAccumulationForStrategicDiversityModifier();
                 }
             }
 
@@ -660,7 +663,7 @@ void Resources::IncrementAccumulatedResources() {
     GameCore::Reporting::Event::EndBlock(0x1153df52u);
     if (eSendResource != ResourceTypes(-1)) {
         const GameCore::Reporting::Event::Type kEvent(0x1153df52u);
-        GameCore::Reporting::Event::Send(kEvent, static_cast<int>(m_pPlayer->GetID()), static_cast<int>(eSendResource));
+        GameCore::Reporting::Event::Send(kEvent, static_cast<int>(GetPlayer().GetID()), static_cast<int>(eSendResource));
     }
 }
 // Linux XP2 RVA 0x2b6ea90
