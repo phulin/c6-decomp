@@ -1,4 +1,5 @@
 #include "GameCore/Tuner/Manager.hpp"
+#include "Types/List.inl"
 #include "GameCore/Context/Globals.hpp"
 #include "lua_State.hpp"
 
