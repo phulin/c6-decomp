@@ -1,3 +1,6 @@
+#include "GameCore/Message/Functions.inl"
+#include "GameCore/Message/Signal.inl"
+#include "GameCore/Player/Signals.hpp"
 #include "FixedPointT.inl"
 #include "FAutoVariableAccess.inl"
 #include "Types/Vector.inl"
@@ -6,6 +9,7 @@
 #include "GameCore/AI/AiTargetType.hpp"
 #include "GameCore/AI/MoveType.hpp"
 #include "GameCore/AI/Move.hpp"
+#include "GameCore/AI/Control/Instance.hpp"
 #include "GameCore/AI/Control/Manager.hpp"
 #include "GameCore/AI/AiTarget.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
@@ -23,6 +27,8 @@
 #include "GameCore/Definition/AllowedMove.hpp"
 #include "GameCore/Definition/Leader.hpp"
 #include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/InvalidID.hpp"
 #include "GameCore/Definition/Utility.hpp"
 #include "GameCore/Formation/Instance.hpp"
 #include "GameCore/Formation/Movement.hpp"
@@ -59,6 +65,8 @@
 #include "fastdelegate/FastDelegate2.inl"
 #include "fastdelegate/MakeDelegate.inl"
 #include "Serialization/IStream.hpp"
+#include "Serialization/Enum.inl"
+#include "Serialization/FieldStreams.inl"
 #include "Serialization/OStream.hpp"
 #include "GameCore/Utilities/WeightedVector.inl"
 #include <algorithm>
@@ -107,6 +115,66 @@ void Homeland::InitArchive() {
     m_syncArchive.SetID(m_pPlayer->IsParticipant()
         ? Player::ComponentID{m_pPlayer->GetID(), 0, Player::ComponentID::AI_HOMELAND}.GetBits()
         : UINT32_MAX);
+}
+
+// Linux XP2 RVA 0x2134910
+void Homeland::Read(Serialization::IStream & stream) {
+    unsigned int version;
+    int owner;
+    stream >> version;
+    stream >> owner;
+    m_pPlayer = &Context::Globals::GetPlayer(static_cast<GameCore::PlayerTypes>(owner));
+    stream >> m_controlId;
+    Serialization::EnumFromStream(stream, m_additionalPriority.edit());
+    stream >> m_prioritizedMoves;
+    if (m_controlId != GameCore::INVALID_ID) {
+        GameCore::AI::Control::Instance * controller =
+            m_pPlayer->GetAiControlManager().Find(m_controlId.get());
+        controller->Initialize(m_controlId.get(), &m_callbacks);
+    }
+
+    m_turnActivatedSignal = m_pPlayer->GetSignals().OnTurnActivate.Subscribe(
+        Message::Slot(this, &Homeland::DoTurnActivate));
+    m_turnSignal = m_pPlayer->GetSignals().OnDoTurn.Subscribe(
+        Message::Slot(this, &Homeland::DoTurn));
+    m_turnEndSignal = m_pPlayer->GetSignals().OnDoTurnEnd.Subscribe(
+        Message::Slot(this, &Homeland::DoTurnEnd));
+    InitArchive();
+}
+
+// Linux XP2 RVA 0x2134f20
+bool Homeland::Initialize(GameCore::Player::Instance * pPlayer) {
+    if (!m_Initialized) {
+        m_pPlayer = pPlayer;
+        InitArchive();
+        if (GlobalAi::HasAiPersonality(pPlayer)) {
+            const GameCore::LeaderTypes type = GlobalAi::GetLeaderType(pPlayer);
+            if (type != static_cast<GameCore::LeaderTypes>(-1)) {
+                const GameCore::Definition::Leader * leader =
+                    Definitions::GetLeaderDefinitions().At(static_cast<unsigned int>(type));
+                const char * leaderName = leader->GetLeaderType();
+                m_prioritizedMoves.edit().Initialize(
+                    leaderName, pPlayer->GetCivilizationType(), MoveListType::HOMELAND_MOVE_LIST,
+                    pPlayer->GetHandicap());
+            }
+            m_prioritizedMoves.edit().Update();
+        }
+        GameCore::AI::Control::Instance * controller =
+            m_pPlayer->GetAiControlManager().CreateController(&m_callbacks);
+        if (controller) {
+            controller->SetRunPriority(GameCore::AI::Control::ControlPriority::CP_DEFAULT_PRIORITY);
+            m_controlId = controller->GetID();
+        }
+        m_turnActivatedSignal = m_pPlayer->GetSignals().OnTurnActivate.Subscribe(
+            Message::Slot(this, &Homeland::DoTurnActivate));
+        m_turnSignal = m_pPlayer->GetSignals().OnDoTurn.Subscribe(
+            Message::Slot(this, &Homeland::DoTurn));
+        m_turnEndSignal = m_pPlayer->GetSignals().OnDoTurnEnd.Subscribe(
+            Message::Slot(this, &Homeland::DoTurnEnd));
+        m_additionalPriority = GameCore::AI::Control::ControlPriority::CP_INVALID_PRIORITY;
+        m_Initialized = true;
+    }
+    return true;
 }
 
 // Linux XP2 RVA 0x2135330
@@ -209,13 +277,15 @@ void Homeland::PlotPlunderTraderMoves() {
             if (!unit->GetAiPlanner() ||
                 !unit->GetAiPlanner()->CanReach(location, TURNS_TO_PILLAGE, false, 0, nullptr)) continue;
             if (log && log->IsEnabled()) {
+                const int gameTurn = GameCore::Context::Globals::GetGame()->GetCurrentGameTurn();
+                const GameCore::PlayerTypes player = m_pPlayer->GetID();
+                const char * targetName = GameCore::AI::Targets::TargetName(TARGET_TRADER);
+                const char * unitTypeName = GameCore::Definitions::GetUnitDefinitions().At(
+                    static_cast<unsigned>(unit->GetType()))->GetUnitType();
+                const int unitId = unit->GetID();
                 log->Message("%d, %d, %s, %s, %s, %s (%d), Available Units: %d",
-                    GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(),
-                    m_pPlayer->GetID(), "Plunder Trader",
-                    GameCore::AI::Targets::TargetName(TARGET_TRADER),
-                    GameCore::Definitions::GetUnitDefinitions().At(
-                        static_cast<unsigned>(unit->GetType()))->GetUnitType(),
-                    "?", unit->GetID(), 1);
+                    gameTurn, player, "Plunder Trader", targetName, unitTypeName, "?",
+                    unitId, 1);
             }
             GameCore::Unit::Operations::Request moveRequest;
             GameCore::Unit::Operations::MoveTo::MakeRequest(location, &moveRequest);
