@@ -150,10 +150,10 @@ bool Instance::IsPlayerInFirstPlace(PlayerTypes playerID) const {
 bool Instance::IsPlayerInTopScoreBracket(PlayerTypes playerID) const {
     ::Types::Vector<std::tuple<GameCore::PlayerTypes, int>, ::Types::LinearAlloc::Default<1, 0> > scores;
     scores.reserve(m_Members.size());
-    for (auto member = m_Members.begin(), end = m_Members.end(); member != end; ++member) {
-        if (m_PlayerScores[static_cast<long>(*member)] > 0) {
+    for (const auto& playerIndex : m_Members) {
+        if (m_PlayerScores[static_cast<long>(playerIndex)] > 0) {
             scores.push_back(std::tuple<GameCore::PlayerTypes, int>(
-                *member, m_PlayerScores[static_cast<long>(*member)]));
+                playerIndex, m_PlayerScores[static_cast<long>(playerIndex)]));
         }
     }
     ASL::StdLib::Sort::sort(scores.begin(), scores.end(),
@@ -173,10 +173,10 @@ bool Instance::IsPlayerInTopScoreBracket(PlayerTypes playerID) const {
 bool Instance::IsPlayerInBottomScoreBracket(PlayerTypes playerID) const {
     ::Types::Vector<std::tuple<GameCore::PlayerTypes, int>, ::Types::LinearAlloc::Default<1, 0> > scores;
     scores.reserve(m_Members.size());
-    for (auto member = m_Members.begin(), end = m_Members.end(); member != end; ++member) {
-        if (m_PlayerScores[static_cast<long>(*member)] > 0) {
+    for (const auto& playerIndex : m_Members) {
+        if (m_PlayerScores[static_cast<long>(playerIndex)] > 0) {
             scores.push_back(std::tuple<GameCore::PlayerTypes, int>(
-                *member, m_PlayerScores[static_cast<long>(*member)]));
+                playerIndex, m_PlayerScores[static_cast<long>(playerIndex)]));
         }
     }
     ASL::StdLib::Sort::sort(scores.begin(), scores.end(),
