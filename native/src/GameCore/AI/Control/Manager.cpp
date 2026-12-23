@@ -1,3 +1,4 @@
+#include "GameCore/Message/Functions.inl"
 #include "GameCore/Player/ComponentID.hpp"
 #include "RecycledIDContainer.inl"
 #include "Types/Vector.inl"
@@ -14,9 +15,20 @@
 #include "GameCore/AI/Control/Handle.hpp"
 #include "GameCore/AI/Control/Instance.hpp"
 #include "GameCore/AI/Control/UnitEvaluator.hpp"
+#include "GameCore/AI/CityManager.hpp"
+#include "GameCore/AI/CultureAi.hpp"
+#include "GameCore/AI/Diplomatic.hpp"
+#include "GameCore/AI/Economic.hpp"
+#include "GameCore/AI/Espionage.hpp"
+#include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/Governors.hpp"
+#include "GameCore/AI/Homeland.hpp"
 #include "GameCore/AI/Military.hpp"
+#include "GameCore/AI/Planning/Manager.hpp"
+#include "GameCore/AI/Religious.hpp"
+#include "GameCore/AI/Research.hpp"
 #include "GameCore/AI/RegionEvaluator.hpp"
+#include "GameCore/AI/Tactical.hpp"
 #include "GameCore/AI/Targets.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
@@ -24,12 +36,15 @@
 #include "GameCore/City/CManager.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Configuration/Game/Instance.hpp"
 #include "GameCore/Definition/BarbarianAttackForce.hpp"
 #include "GameCore/Definition/BarbarianTribe.hpp"
 #include "GameCore/Definition/BarbarianTribe_MapCondition.hpp"
 #include "GameCore/Definition/BarbarianTribe_MapConditionSet.hpp"
 #include "GameCore/Definition/Difficulty.hpp"
 #include "GameCore/Formation/Instance.hpp"
+#include "GameCore/FreeCities/Manager.hpp"
+#include "GameCore/Game/Signals.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/IdList.hpp"
@@ -67,6 +82,95 @@ namespace GameCore::AI::Control {
 // Linux XP2 RVA 0x201d690
 Manager::~Manager() {
     Uninitialize();
+}
+
+// Linux XP2 RVA 0x201d9a0
+void Manager::Initialize(GameCore::Player::Instance * player) {
+    m_controllers.Clear();
+    const GameCore::Configuration::Game::Instance & kConfiguration =
+        *GameCore::Context::Globals::GetConfiguration();
+    m_bSyncTurns = kConfiguration.IsNetworkMultiplayer();
+    m_player = player;
+    m_bInitialized = true;
+    m_hasOutOfTurnProcessing = false;
+    m_bRunningAsHuman = false;
+    m_currentPriority = ControlPriority::CP_INVALID_PRIORITY;
+    m_destroying = GameCore::INVALID_ID;
+    InitArchive();
+
+    m_unitCreatedHandle = player->GetSignals().OnUnitCreated.Subscribe(
+        GameCore::Message::Slot(this, &Manager::OnUnitCreated));
+    m_connectionSignal = GameCore::Context::Globals::GetGame()->GetSignals().OnPlayerConnected.Subscribe(
+        GameCore::Message::Slot(this, &Manager::OnPlayerConnectionChange));
+    m_disconnectionSignal = GameCore::Context::Globals::GetGame()->GetSignals().OnPlayerDisconnected.Subscribe(
+        GameCore::Message::Slot(this, &Manager::OnPlayerConnectionChange));
+}
+
+// Linux XP2 RVA 0x201dde0
+void Manager::InitializePostLoad() {
+    if (!m_player) return;
+
+    m_activationFunctions.push_back(
+        GameCore::Message::Slot(m_player->GetCityManager(), &GameCore::AI::CityManager::DoTurnActivate));
+    if (m_player->IsBarbarian()) {
+        m_activationFunctions.push_back(GameCore::Message::Slot(
+            GameCore::Barbarian::Manager::Edit(), &GameCore::Barbarian::Manager::DoTurnActivate));
+    } else if (m_player->IsFreeCities()) {
+        m_activationFunctions.push_back(GameCore::Message::Slot(
+            GameCore::FreeCities::Manager::Edit(), &GameCore::FreeCities::Manager::DoTurnActivate));
+    }
+    m_activationFunctions.push_back(GameCore::Message::Slot(
+        m_player->GetBehaviorTreeManager(), &GameCore::AI::BehaviorTree::Manager::DoTurnActivate));
+    m_activationFunctions.push_back(GameCore::Message::Slot(
+        m_player->EditUnitPlanning(), &GameCore::AI::Planning::Manager::DoTurnActivate));
+    m_activationFunctions.push_back(GameCore::Message::Slot(
+        m_player->GetDiplomaticAI(), &GameCore::AI::Diplomatic::DoTurnActivate));
+    m_activationFunctions.push_back(GameCore::Message::Slot(
+        m_player->GetReligiousAI(), &GameCore::AI::Religious::DoTurnActivate));
+    m_activationFunctions.push_back(GameCore::Message::Slot(
+        m_player->EditTargets(), &GameCore::AI::Targets::DoTurnActivate));
+    m_activationFunctions.push_back(GameCore::Message::Slot(
+        m_player->GetGrandStrategicAI(), &GameCore::AI::GrandStrategic::DoTurnActivate));
+    m_activationFunctions.push_back(GameCore::Message::Slot(
+        GameCore::AI::Governors::Edit(m_player), &GameCore::AI::Governors::DoTurnActivate));
+    m_activationFunctions.push_back(GameCore::Message::Slot(
+        m_player->GetResearchAI(), &GameCore::AI::Research::DoTurnActivate));
+    m_activationFunctions.push_back(GameCore::Message::Slot(
+        m_player->GetEconomicAI(), &GameCore::AI::Economic::DoTurnActivate));
+    m_activationFunctions.push_back(GameCore::Message::Slot(
+        m_player->GetEspionageAI(), &GameCore::AI::Espionage::DoTurnActivate));
+    m_activationFunctions.push_back(GameCore::Message::Slot(
+        m_player->GetHomelandAI(), &GameCore::AI::Homeland::DoTurnActivate));
+    m_activationFunctions.push_back(GameCore::Message::Slot(
+        m_player->GetCultureAI(), &GameCore::AI::CultureAi::DoTurnActivate));
+    m_activationFunctions.push_back(GameCore::Message::Slot(
+        m_player->GetMilitaryAI(), &GameCore::AI::Military::DoTurnActivate));
+    m_activationFunctions.push_back(GameCore::Message::Slot(
+        m_player->GetTacticalAI(), &GameCore::AI::Tactical::DoTurnActivate));
+
+    m_turnFunctions.push_back(
+        GameCore::Message::Slot(m_player->EditTargets(), &GameCore::AI::Targets::DoTurn));
+    m_turnFunctions.push_back(
+        GameCore::Message::Slot(m_player->GetCityManager(), &GameCore::AI::CityManager::DoTurn));
+    m_turnFunctions.push_back(GameCore::Message::Slot(
+        m_player->GetBehaviorTreeManager(), &GameCore::AI::BehaviorTree::Manager::DoTurn));
+    m_turnFunctions.push_back(
+        GameCore::Message::Slot(m_player->GetReligiousAI(), &GameCore::AI::Religious::DoTurn));
+    m_turnFunctions.push_back(
+        GameCore::Message::Slot(m_player->GetHomelandAI(), &GameCore::AI::Homeland::DoTurn));
+    m_turnFunctions.push_back(
+        GameCore::Message::Slot(m_player->GetTacticalAI(), &GameCore::AI::Tactical::DoTurn));
+
+    m_deactivationFunctions.push_back(
+        GameCore::Message::Slot(m_player->GetHomelandAI(), &GameCore::AI::Homeland::DoTurnEnd));
+    m_deactivationFunctions.push_back(
+        GameCore::Message::Slot(m_player->GetTacticalAI(), &GameCore::AI::Tactical::DoTurnEnd));
+    m_deactivationFunctions.push_back(GameCore::Message::Slot(
+        m_player->GetBehaviorTreeManager(), &GameCore::AI::BehaviorTree::Manager::DoTurnEnd));
+
+    for (GameCore::AI::Control::Contract *& contract : m_managedContracts) {
+        if (contract) contract->InitializePostLoad();
+    }
 }
 
 } // namespace GameCore::AI::Control
