@@ -51,54 +51,56 @@ bool UnitTeleport::Apply(GameEffects::UnitReference object) {
         return true;
     }
 
-    const auto * formation = object->GetFormation();
-    if (formation && formation->GetUnitCount() >= 2 && formation->GetUnitID(0) != object->GetID()) {
+    const GameCore::Formation::Instance * pkFormation = object->GetFormation();
+    if (pkFormation && pkFormation->GetUnitCount() >= 2 &&
+        pkFormation->GetUnitID(0) != object->GetID()) {
         return true;
     }
 
-    auto & operations = GameCore::Unit::Operations::Manager::Edit();
-    GameCore::PlotCoord location = object->GetLocation();
-    const GameCore::Map::IInstance & map = GameCore::Map::Get();
-    if (!location.IsValid()) return false;
+    GameCore::Unit::Operations::Manager & kUnitOperationsManager =
+        GameCore::Unit::Operations::Manager::Edit();
+    GameCore::PlotCoord kLocation = object->GetLocation();
+    const GameCore::Map::Instance & kMap = GameCore::Map::Get();
+    if (!kLocation.IsValid()) return false;
 
-    const int oppositeX = (location.x + map.GetGridWidth() / 2) % map.GetGridWidth();
-    const int oppositeY = (location.y + map.GetGridHeight() / 2) % map.GetGridHeight();
-    const auto * opposite = map.GetPlot(oppositeX, oppositeY);
-    if (!opposite) return false;
+    int iAreaCenterX = (kLocation.x + kMap.GetGridWidth() / 2) % kMap.GetGridWidth();
+    int iAreaCenterY = (kLocation.y + kMap.GetGridHeight() / 2) % kMap.GetGridHeight();
+    const GameCore::Map::Plot::Instance *const pkAreaCenter =
+        kMap.GetPlot(iAreaCenterX, iAreaCenterY);
+    if (!pkAreaCenter) return false;
 
-    auto * storage = static_cast<unsigned short *>(__builtin_alloca(74));
-    Types::BufferVector<unsigned short> destinations(storage, 74);
-    const int halfWidth = map.GetGridWidth() / 2;
-    const int halfHeight = map.GetGridHeight() / 2;
-    const int halfMaxDimension = halfWidth > halfHeight
-        ? map.GetGridWidth() / 2 : map.GetGridHeight() / 2;
-    const int maxRadius = std::min(m_iMaxRange, halfMaxDimension);
-    int radius = std::min(m_iMinRange, maxRadius) - 1;
+    size_t uiBufferSize = 74;
+    uint16 * pCandidatesBuffer = static_cast<uint16 *>(__builtin_alloca(uiBufferSize));
+    Types::BufferVector<uint16> aCandidates(pCandidatesBuffer, uiBufferSize);
+    int iLargestEffectiveAreaRadius = kMap.GetGridWidth() / 2 > kMap.GetGridHeight() / 2
+        ? kMap.GetGridWidth() / 2 : kMap.GetGridHeight() / 2;
+    int iMaxRange = std::min(m_iMaxRange, iLargestEffectiveAreaRadius);
+    int iMinRange = std::min(m_iMinRange, iMaxRange);
+    int iRange = iMinRange - 1;
     for (;;) {
-        ++radius;
-        map.IterateRing(opposite, static_cast<unsigned int>(radius),
+        ++iRange;
+        kMap.IterateRing(pkAreaCenter, static_cast<unsigned int>(iRange),
             // Linux XP2 RVA 0x23fcec0
-            [&destinations, object](const GameCore::Map::Plot::Instance * plot) {
-                const unsigned int size = destinations.size();
+            [&aCandidates, object](const GameCore::Map::Plot::Instance * plot) {
+                const unsigned int size = aCandidates.size();
                 if (!plot) return;
                 if (size > 36) return;
                 if (!GameCore::Unit::Operations::TeleportTo::IsValidTeleportDestination(object, plot)) return;
-                destinations.push_back(static_cast<unsigned short>(plot->GetIndex()));
+                aCandidates.push_back(static_cast<unsigned short>(plot->GetIndex()));
             });
-        if (destinations.size() <= 36) {
-            if (radius < maxRadius) continue;
-        }
-        break;
+        if (aCandidates.size() > 36) break;
+        if (iRange >= iMaxRange) break;
     }
 
-    if (destinations.size()) {
-        const auto index = GameCore::Game::GetInstance().GetRandNum(
-            static_cast<GameCore::IntRange>(destinations.size()), "Unit Teleport to other side of world roll");
-        const GameCore::PlotCoord destination = map.GetPlotXY(destinations[index]);
-        if (destination.IsValid()) {
-            GameCore::Unit::Operations::Request request;
-            GameCore::Unit::Operations::TeleportTo::MakeRequest(destination, &request);
-            operations.Add(object, request, GameCore::Unit::Operations::APPEND);
+    if (aCandidates.size()) {
+        int iIndex = GameCore::Game::GetInstance().GetRandNum(
+            static_cast<GameCore::IntRange>(aCandidates.size()),
+            "Unit Teleport to other side of world roll");
+        GameCore::PlotCoord kBestPlot = kMap.GetPlotXY(aCandidates[iIndex]);
+        if (kBestPlot.IsValid()) {
+            GameCore::Unit::Operations::Request kRequest;
+            GameCore::Unit::Operations::TeleportTo::MakeRequest(kBestPlot, &kRequest);
+            kUnitOperationsManager.Add(object, kRequest, GameCore::Unit::Operations::APPEND);
         }
     }
     return true;

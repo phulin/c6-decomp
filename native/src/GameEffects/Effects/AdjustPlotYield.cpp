@@ -60,36 +60,46 @@ bool AdjustPlotYield::Initialize(const GameEffects::EffectParameters & parameter
         [](const unsigned int & index) { return GameCore::YieldTypes(index); });
 
     if (m_Yields.size() == 0) return false;
-    if (m_Amounts.size() == 1) return true;
-    return m_Amounts.size() == m_Yields.size();
+    if (m_Amounts.size() != 1) {
+        if (m_Amounts.size() != m_Yields.size()) return false;
+    }
+    return true;
 }
 
 // Linux XP2 RVA 0x2353110
 bool AdjustPlotYield::Apply(const GameEffects::ModifierObjectReference & object, int) {
-    auto * yields = object->QueryInterface<GameEffects::IPlotYieldsInterface>();
-    if (!yields || m_Amounts.empty() || m_Yields.empty()) return false;
+    GameEffects::IPlotYieldsInterface * plotYieldInterface =
+        object->QueryInterface<GameEffects::IPlotYieldsInterface>();
+    if (!plotYieldInterface || m_Amounts.size() == 0 || m_Yields.size() == 0) return false;
 
-    auto & data = yields->EditPlotYields();
-    for (auto yield = m_Yields.begin(); yield != m_Yields.end(); ++yield) {
-        auto amountIndex = static_cast<std::size_t>(yield - m_Yields.begin());
-        const auto yieldType = *yield;
-        if (amountIndex >= m_Amounts.size()) amountIndex = 0;
-        data.ChangePlotYield(yieldType, m_Amounts[amountIndex]);
+    GameEffects::PlotYieldData & plotYields = plotYieldInterface->EditPlotYields();
+    for (auto it = m_Yields.begin(); it != m_Yields.end(); ++it) {
+        uint32_t distance = it - m_Yields.begin();
+        const GameCore::YieldTypes yieldType = *it;
+        uint32_t index;
+        if (m_Amounts.size() > distance) index = distance;
+        else index = 0;
+        const int amount = m_Amounts[index];
+        plotYields.ChangePlotYield(yieldType, amount);
     }
     return true;
 }
 
 // Linux XP2 RVA 0x2353270
 bool AdjustPlotYield::Remove(const GameEffects::ModifierObjectReference & object, int) {
-    auto * yields = object->QueryInterface<GameEffects::IPlotYieldsInterface>();
-    if (!yields || m_Amounts.empty() || m_Yields.empty()) return false;
+    GameEffects::IPlotYieldsInterface * plotYieldInterface =
+        object->QueryInterface<GameEffects::IPlotYieldsInterface>();
+    if (!plotYieldInterface || m_Amounts.size() == 0 || m_Yields.size() == 0) return false;
 
-    auto & data = yields->EditPlotYields();
-    for (auto yield = m_Yields.begin(); yield != m_Yields.end(); ++yield) {
-        auto amountIndex = static_cast<std::size_t>(yield - m_Yields.begin());
-        const auto yieldType = *yield;
-        if (amountIndex >= m_Amounts.size()) amountIndex = 0;
-        data.ChangePlotYield(yieldType, static_cast<int>(0u - m_Amounts[amountIndex]));
+    GameEffects::PlotYieldData & plotYields = plotYieldInterface->EditPlotYields();
+    for (auto it = m_Yields.begin(); it != m_Yields.end(); ++it) {
+        uint32_t distance = it - m_Yields.begin();
+        const GameCore::YieldTypes yieldType = *it;
+        uint32_t index;
+        if (m_Amounts.size() > distance) index = distance;
+        else index = 0;
+        const int amount = static_cast<int>(0u - static_cast<unsigned int>(m_Amounts[index]));
+        plotYields.ChangePlotYield(yieldType, amount);
     }
     return true;
 }
