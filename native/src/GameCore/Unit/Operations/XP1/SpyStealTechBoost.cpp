@@ -80,8 +80,8 @@ bool SpyStealTechBoost::CanStart(const GameCore::Unit::Instance * pkUnit,
         ::Types::LinearAlloc::DefaultInline<unsigned int, 128, 51, 0>>;
     DestinationFixedArray kDestinations;
     const auto & kOperations = GameCore::Definitions::GetUnitOperationDefinitions();
-    const auto * rOperationDef = kOperations.Find(static_cast<uint>(GetHash()));
-    const auto pDistrict = rOperationDef->GetTargetDistrictReference();
+    const GameCore::Definition::DistrictReference pDistrict =
+        kOperations.Find(GetHash())->GetTargetDistrictReference();
     if (!pDistrict) return false;
 
     const auto * pkCity = GameCore::City::CManager::GetCity(
@@ -92,9 +92,9 @@ bool SpyStealTechBoost::CanStart(const GameCore::Unit::Instance * pkUnit,
     if (GameCore::Rules::Espionage::Get().IsRequiredDistrictContaminated(pkCity,
             static_cast<GameCore::DistrictTypes>(pDistrict->GetCollectionIndex()))) return false;
 
-    bool bCanStart = GameCore::Rules::Espionage::Get().DoesPlayerHaveMissionUnderwayAt(
-        pkUnit->GetOwner(), GetOperationType(), pkDistrict->GetLocation());
-    if (!(bIsExclusionTest | bCanStart)) {
+    if (GameCore::Rules::Espionage::Get().DoesPlayerHaveMissionUnderwayAt(
+        pkUnit->GetOwner(), GetOperationType(), pkDistrict->GetLocation())) return false;
+    if (!bIsExclusionTest) {
         if (pkResults) {
             kDestinations.push_back(pkDistrict->GetPlot()->GetIndex());
             pkResults->SetVariant(0x7341ab55u, kDestinations.begin(), kDestinations.size());
@@ -103,12 +103,11 @@ bool SpyStealTechBoost::CanStart(const GameCore::Unit::Instance * pkUnit,
                 pkUnit->GetOwner(), pkPlot->GetOwner()) != static_cast<GameCore::TechTypes>(-1)) return true;
         if (!pkResults) return false;
 
-        const auto text = Localization::Lookup("LOC_ESPIONAGE_NO_TECH_BOOST_TO_STEAL");
-        GameCore::Reporting::AddString(*pkResults, 0x87150719u, text);
+        Localization::String szString = Localization::Lookup("LOC_ESPIONAGE_NO_TECH_BOOST_TO_STEAL");
+        GameCore::Reporting::AddString(*pkResults, 0x87150719u, szString);
         return false;
     }
-    bCanStart ^= 1;
-    return bCanStart;
+    return true;
 }
 
 // Linux XP2 RVA 0x2dc1580
