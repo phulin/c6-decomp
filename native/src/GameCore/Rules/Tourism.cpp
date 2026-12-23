@@ -276,11 +276,10 @@ void Tourism::ResolveAdditionalTourismBombEffects(RockBandResultTypes eResult, U
             for (; it != end; ++it) {
                 const Player::Instance * pPlayer = *it;
                 const PlayerTypes ePlayer = pPlayer->GetID();
-                if (ePlayer == pkUnit->GetOwner() || ePlayer == pkPlot->GetOwner()) continue;
+                if (ePlayer == pkUnit->GetOwner() || pPlayer->GetID() == pkPlot->GetOwner()) continue;
                 auto pCity = pPlayer->GetCities().Begin();
-                auto pCityEnd = pPlayer->GetCities().End();
                 bool bAddedTourism = false;
-                while (pCity != pCityEnd) {
+                while (pCity != pPlayer->GetCities().End()) {
                     if (!bAddedTourism) {
                         const Map::Instance * pkMap = Context::Globals::GetMap();
                         const auto * pkCity = pCity.operator->();
@@ -293,7 +292,6 @@ void Tourism::ResolveAdditionalTourismBombEffects(RockBandResultTypes eResult, U
                         }
                     }
                     ++pCity;
-                    pCityEnd = pPlayer->GetCities().End();
                 }
             }
         }
