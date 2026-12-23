@@ -33,6 +33,16 @@ class RenderTest(unittest.TestCase):
         self.assertIn("uint m_nCapacity{};", storage)
         self.assertIn("uint * m_pHashes{};", storage)
 
+    def test_conversion_results_construct_both_power_fields_from_integer_zero(self):
+        name = "GameCore::Player::Resources::ConvertResourceResults"
+        body = self.draw(record(name,
+                                member("field", "iNumResourcesConverted", "int iNumResourcesConverted;"),
+                                member("field", "xTotalPowerGenerated", "FixedPoint xTotalPowerGenerated;"),
+                                member("field", "xPowerRemainder", "FixedPoint xPowerRemainder;")))
+        self.assertIn("int iNumResourcesConverted{0};", body)
+        self.assertIn("FixedPoint xTotalPowerGenerated{0};", body)
+        self.assertIn("FixedPoint xPowerRemainder{0};", body)
+
     def test_trade_path_counters_start_at_zero(self):
         counters = ("foreignTradingPosts", "ownTradingPosts", "multipleDomainFeatures",
                     "portalUses", "bestRouteTiles", "waterTiles")
