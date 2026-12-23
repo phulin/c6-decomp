@@ -2245,7 +2245,7 @@ void CityBuild::GetBestQueueItems(uint numItems, GameCore::FixedPoint minScore,
         }
     }
     std::sort(items.begin(), items.end(), [](const BuildRecommedation& a, const BuildRecommedation& b) {
-        return b.score.GetRaw() < a.score.GetRaw();
+        return b.score < a.score;
     });
     for (const BuildRecommedation& item : items) {
         scores.push_back(item.score.AsInt());
