@@ -762,7 +762,7 @@ def shared_text_callee(image, obj, sym, peer, aliases, depth):
                             address=hex(peer.value), common_text=True, references=references)
 
 
-def local_target(image, obj, rel, aliases, depth, caller, memo=None):
+def local_target(image, obj, rel, aliases, depth, caller, memo=None, enclosing=None):
     """Resolve one local function, constant or vtable using symbol evidence."""
     sym = rel.symbol
     if sym.info == 3 and sym.value == 0:  # STT_SECTION, local binding
@@ -782,6 +782,15 @@ def local_target(image, obj, rel, aliases, depth, caller, memo=None):
     else:
         return None
     candidates, targets = ours.get(sym.name, ()), theirs.get(sym.name, ())
+    if kind == "constant" and enclosing and "$_" in sym.name:
+        # A static local in a lambda-specialized template carries the
+        # enclosing function's ordinal. Derive its exact XP2 spelling from
+        # the pair being compared, never from the displacement or contents.
+        local, peer = enclosing
+        prefix = "_ZZ" + local[2:] + "E"
+        if (local != peer and sym.name.startswith(prefix) and closure_key(local)
+                and closure_key(local) == closure_key(peer)):
+            targets = theirs.get("_ZZ" + peer[2:] + "E" + sym.name[len(prefix):], ())
     owner = None
     if (kind == "function" and len(targets) > 1 and not closure_key(sym.name)
             and all(image.local_files.get(t) for t in targets)):
@@ -994,9 +1003,10 @@ def compare(image, original, obj, candidate, aliases=None, depth=0, memo=None):
                 # The displacement is still checked separately at every site.
                 if memo is None:
                     memo = {}
-                key = (original.value, depth, rel.symbol, rel.addend)
+                enclosing = (candidate.name, original.name)
+                key = (original.value, depth, rel.symbol, rel.addend, enclosing)
                 if key not in memo:
-                    memo[key] = local_target(image, obj, rel, aliases, depth, original.value, memo)
+                    memo[key] = local_target(image, obj, rel, aliases, depth, original.value, memo, enclosing)
                 resolved = memo[key]
                 if resolved:
                     target, evidence[off] = resolved

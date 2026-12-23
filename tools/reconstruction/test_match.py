@@ -1294,6 +1294,30 @@ class MatcherTest(unittest.TestCase):
             check.return_value = [(other, {}), (peer, {})]
             self.assertIsNone(resolve())
 
+    def test_static_constant_tracks_the_exact_enclosing_specialization(self):
+        self.candidate = self.candidate._replace(name="_Z4walkI3$_1EvT_")
+        self.sym = self.sym._replace(name="_Z4walkI4$_12EvT_")
+        local = Symbol("_ZZ4walkI3$_1EvT_E5index", 1, 3, 0, 4)
+        peer = local._replace(name="_ZZ4walkI4$_12EvT_E5index", value=0x4000)
+        self.external = Symbol("", 3, 3, 0, 0)
+        self.obj.locals = {3: [local]}
+        self.obj.constants = {local.name: [local]}
+        self.obj.sections = [SimpleNamespace(name=".rodata." + local.name, kind=1, size=4, offset=0)] * 4
+        self.obj.literal = lambda s: None
+        self.obj.data = b"1234"
+        self.image.sections = [SimpleNamespace(name=".rodata")] * 4
+        self.image.constants = {peer.name: [peer], local.name: [local._replace(value=0x5000)]}
+        self.image.literal_matches = lambda addr, data: data == b"1234"
+        result = self.resolve(PC32, 0x4000)
+        self.assertEqual(result.status, "relocated")
+        self.assertEqual(result.evidence[1]["peer"], peer.name)
+        self.assertEqual(self.resolve(PC32, 0x5000).status, "different")
+        self.obj.data = b"1235"
+        self.assertEqual(self.check().status, "unresolved")
+        self.obj.data = b"1234"
+        del self.image.constants[peer.name]
+        self.assertEqual(self.check().status, "unresolved")
+
     def test_named_constant_requires_all_bytes_and_no_fixups(self):
         self.external = Symbol("", 3, 3, 0, 0)
         value = Symbol("counts", 1, 3, 0, 4)
