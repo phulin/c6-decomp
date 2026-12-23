@@ -62,8 +62,9 @@ void ExecuteScript::Start(GameCore::Unit::Instance* pkUnit, const Command& kComm
         const auto& parameters = static_cast<const ClassParameters*>(kCommand.pkParameters.get())->kParameters;
         if (const auto* variant = parameters.FindVariant(0x4e0f1ae7u))
             data = GameCore::Utilities::GetNumberOrHash(variant);
-        const GameCore::Reporting::Event::Type event(0xfc7db95eu, GetHash());
-        GameCore::Reporting::Event::Send(event, pkUnit->GetComponentID(), result, data);
+        GameCore::Reporting::Event::Send(
+            GameCore::Reporting::Event::Type(0xfc7db95eu, GetHash()),
+            pkUnit->GetComponentID(), result, data);
     }
     scriptSystem->DestroyArgs(args);
 }

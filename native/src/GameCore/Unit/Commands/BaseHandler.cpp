@@ -69,8 +69,8 @@ void BaseHandler::Register(GameCore::UnitCommandTypes eRegistration) {
 // Linux XP2 RVA 0x2d7e730
 void BaseHandler::Start(GameCore::Unit::Instance* unit, const Command&) {
     if (unit->GetOwner() != Context::Globals::GetLocalPlayer()) return;
-    const Reporting::Event::Type event(0xfc7db95eu, GetHash());
-    Reporting::Event::Send(event, unit->GetComponentID(), 0, 0);
+    Reporting::Event::Send(Reporting::Event::Type(0xfc7db95eu, GetHash()),
+                           unit->GetComponentID(), 0, 0);
 }
 
 // Linux XP2 RVA 0x2d7d1c0
