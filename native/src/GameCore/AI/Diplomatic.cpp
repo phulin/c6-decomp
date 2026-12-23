@@ -1016,13 +1016,13 @@ GameCore::FixedPoint Diplomatic::PseudoYieldBonus(GameCore::PseudoYieldTypes yie
 // Linux XP2 RVA 0x2063b50
 GameCore::AI::CityDisposition Diplomatic::DisposeOfRebelledCity(
     const GameCore::City::Instance * rebelledCity) const {
-    if (rebelledCity->GetJustRebelledFrom() == GameCore::PlayerTypes{-1})
-        return GameCore::AI::CityDisposition{0};
-    const GameCore::PlayerTypes previous = rebelledCity->GetJustRebelledFrom();
-    if (!GetPlayer()->GetDiplomacy().HasAllied(previous)) return GameCore::AI::CityDisposition{0};
-    if (GetPlayer()->GetDiplomacy().HasPermanentAlliance(previous))
-        return GameCore::AI::CityDisposition{0};
-    return GameCore::AI::CityDisposition{4};
+    if (rebelledCity->GetJustRebelledFrom() != GameCore::PlayerTypes{-1}) {
+        const GameCore::PlayerTypes ownerBeforeRebellion = rebelledCity->GetJustRebelledFrom();
+        if (GetPlayer()->GetDiplomacy().HasAllied(ownerBeforeRebellion) &&
+            !GetPlayer()->GetDiplomacy().HasPermanentAlliance(ownerBeforeRebellion))
+            return GameCore::AI::CityDisposition{4};
+    }
+    return GameCore::AI::CityDisposition{0};
 }
 
 // Linux XP2 RVA 0x2062070
