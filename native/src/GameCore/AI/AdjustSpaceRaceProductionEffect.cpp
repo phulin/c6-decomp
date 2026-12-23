@@ -41,6 +41,7 @@ bool AdjustSpaceRaceProductionEffect::Analyze(
     const auto& cityOwner = Player::Manager::GetInstance().GetPlayer(analysis.City->GetOwner());
     const FixedPoint spaceRaceProjectValue = ValueManager::NormalizePseudoYields(
         FixedPoint{1}, GameCore::PSEUDOYIELD_SPACE_RACE, &cityOwner, PlayerTypes{-1});
+    const auto* data = static_cast<const AdjustSpaceRaceData*>(baseData);
     const auto& buildQueue = analysis.City->GetBuildQueue();
 
     for (const auto& projectDef : Definitions::GetProjectDefinitions()) {
@@ -53,7 +54,7 @@ bool AdjustSpaceRaceProductionEffect::Analyze(
         }
 
         const int numTurnsToComplete = buildQueue.GetTurnsLeft(project, FixedPoint{0});
-        const int numTurnsToCompleteWithMod = buildQueue.GetTurnsLeft(project, spaceRaceProjectValue);
+        const int numTurnsToCompleteWithMod = buildQueue.GetTurnsLeft(project, data->m_amount);
         if (numTurnsToCompleteWithMod < analysis.TimeHorizon) {
             const FixedPoint discountedWithMod = ValueManager::DiscountFixedAmount(
                 spaceRaceProjectValue, FixedPoint{analysis.DiscountRate}, numTurnsToCompleteWithMod);

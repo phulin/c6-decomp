@@ -17,7 +17,7 @@ bool AdjustImprovementAmenityEffect::Analyze(GameCore::AI::GameModifierAnalysis 
     if (!analysis.Player || !analysis.City) return false;
     const auto bonus = ValueManager::AmenityValue(*analysis.Player, *analysis.City, 1,
         FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
-    analysis.ExpectedBonusValue = static_cast<int>(static_cast<unsigned>(analysis.ExpectedBonusValue) + bonus.AsInt());
+    analysis.ExpectedBonusValue += bonus.AsInt();
     return true;
 }
 

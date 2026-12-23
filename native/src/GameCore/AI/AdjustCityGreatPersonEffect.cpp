@@ -32,16 +32,18 @@ GameEffectAnalysis::AnalysisData* AdjustCityGreatPersonEffect::InitializeData(
 bool AdjustCityGreatPersonEffect::Analyze(
     GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
     if (!baseData || !analysis.Player || !analysis.City) return false;
-    const auto increase = static_cast<const GreatPersonData*>(baseData)->m_percentIncrease;
     for (const auto& row : Definitions::GetGreatPersonClassDefinitions()) {
-        const auto* ref = row->GetPseudoYieldReference();
-        if (!ref || ref->GetCollectionIndex() == UINT32_MAX) continue;
-        const auto yield = PseudoYieldTypes(int(ref->GetCollectionIndex()));
-        const auto amount = analysis.City->GetCityBuildAI().GetCityPseudoYield(yield) * increase;
-        const auto income = ValueManager::NormalizePseudoYields(amount, yield, analysis.Player, static_cast<PlayerTypes>(-1));
+        if (!row->GetPseudoYieldReference()) continue;
+        const auto collectionIndex = row->GetPseudoYieldReference()->GetCollectionIndex();
+        if (collectionIndex == UINT32_MAX) continue;
+        const auto yield = PseudoYieldTypes(int(collectionIndex));
+        const auto currentYield = analysis.City->GetCityBuildAI().GetCityPseudoYield(yield);
+        const auto delta = currentYield * static_cast<const GreatPersonData*>(baseData)->m_percentIncrease;
         // Each valid class replaces the score, including any earlier bonus.
         analysis.ExpectedBonusValue = ValueManager::DiscountTimedIncomeStream(
-            income, FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon).AsInt();
+            ValueManager::NormalizePseudoYields(
+                delta, yield, analysis.Player, static_cast<PlayerTypes>(-1)),
+            FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon).AsInt();
     }
     return true;
 }
