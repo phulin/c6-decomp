@@ -150,13 +150,9 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
         # then resumes cleanup coverage for FAutoArchive::SetID.
         # ExpelOptions is inline. At 0x2882f20 the XP2 LSDA starts
         # cleanup at +0x29 (Clear), after both ComponentID constructors.
-        # The same ID constructor and assignments are visible to
-        # CityOperation (0x2d21610), the trade manager (0x2c05300) and
-        # trade route removal (0x2bf9c20).
+        # CityOperation (0x2d21610) also sees the default constructor.
         if (source.resolve() in (ROOT / "native/src/GameCore/City/Placement.cpp",
                                  ROOT / "native/src/GameCore/Messages/CityOperation.cpp",
-                                 ROOT / "native/src/GameCore/Trade/Manager.cpp",
-                                 ROOT / "native/src/GameCore/Trade/Graph.cpp",
                                  ROOT / "native/src/GameCore/Map/Instance.cpp",
                                  ROOT / "native/src/GameCore/Messages/CityCommand.cpp",
                                  ROOT / "native/src/GameCore/ObjectPairing/Manager.cpp")
