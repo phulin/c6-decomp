@@ -1,9 +1,35 @@
 #include "Platform/Memory.hpp"
 #include "GameCore/AI/DistrictMatchesRequirement.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/District/Instance.hpp"
 
+#include <algorithm>
+
 namespace GameCore::AI {
+
+// Linux XP2 RVA 0x20ef380
+GameRequirementAnalysis::DataPtr DistrictMatchesRequirement::InitializeData(
+    const GameEffects::Arguments& arguments, const GameEffects::ArgumentList&) const {
+    const auto districtIt = arguments.find("DistrictType");
+    if (districtIt == arguments.end()) return nullptr;
+
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp",
+        843, 0x33, 0) DistrictTypeData;
+    const auto& districtDefinitions = Definitions::GetDistrictDefinitions();
+    const auto districtType = std::find_if(
+        districtDefinitions.begin(), districtDefinitions.end(),
+        // Linux XP2 RVA 0x20f2dc0
+        [&districtIt](const Definition::District* const& district) {
+            return districtIt->second == district->GetDistrictType();
+        });
+    if (districtType != districtDefinitions.end()) {
+        data->m_district = DistrictTypes{static_cast<int>((*districtType)->GetCollectionIndex())};
+    }
+    return data;
+}
 
 // Linux XP2 RVA 0x20ef500
 GameRequirementAnalysis::DataPtr DistrictMatchesRequirement::clone(DataPtr data) const {
@@ -17,9 +43,12 @@ GameRequirementAnalysis::DataPtr DistrictMatchesRequirement::clone(DataPtr data)
 // Linux XP2 RVA 0x20ef4d0
 bool DistrictMatchesRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr data, AiMapChanges&) const {
     if (!data) return false;
-    const auto district = analysis.DistrictInstance
-        ? analysis.DistrictInstance->GetType() : analysis.District;
-    return district != static_cast<DistrictTypes>(-1) && district == static_cast<const DistrictTypeData*>(data)->m_district;
+    const auto* requirementData = static_cast<const DistrictTypeData*>(data);
+    if (analysis.DistrictInstance) {
+        return analysis.DistrictInstance->GetType() == requirementData->m_district;
+    }
+    const auto district = analysis.District;
+    return district != static_cast<DistrictTypes>(-1) && district == requirementData->m_district;
 }
 
 } // namespace GameCore::AI
