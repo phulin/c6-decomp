@@ -21,6 +21,7 @@
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/City/Districts.hpp"
+#include "GameCore/City/CManager.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/BarbarianAttackForce.hpp"
@@ -31,6 +32,7 @@
 #include "GameCore/Formation/Instance.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/Functions.hpp"
+#include "GameCore/IdList.hpp"
 #include "GameCore/InvalidID.hpp"
 #include "GameCore/ImprovementInitializationParameters.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
@@ -49,10 +51,16 @@
 #include "GameCore/Reporting/Event/Type.hpp"
 #include "GameCore/Rules/Cities/Instance.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Commands/ExitFormation.hpp"
+#include "GameCore/Unit/Commands/Manager.hpp"
+#include "GameCore/Unit/Commands/Request.hpp"
 #include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Utilities/WeightedVector.hpp"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include "ASL/StdLib/Sort.inl"
+
+#include <algorithm>
 
 namespace GameCore::AI::Control {
 
@@ -106,6 +114,130 @@ GameCore::PlayerTypes Manager::GetPlayer() const {
 // Linux XP2 RVA 0x201f020
 bool Manager::IsDoneTurn() const {
     return m_currentPriority == ControlPriority::CP_INVALID_PRIORITY;
+}
+
+// Linux XP2 RVA 0x201f930
+void Manager::AssignCity(GameCore::IDType cityId, GameCore::IDType controlId) const {
+    auto * city = GameCore::City::CManager::EditCity(
+        GameCore::Player::ComponentID{m_player->GetID(), cityId, GameCore::Player::ComponentID::CITY});
+    if (city) city->SetAiController(controlId);
+}
+
+// Linux XP2 RVA 0x201f250
+bool Manager::CheckContract(GameCore::IDType id) const {
+    for (Contract * contract : m_managedContracts) {
+        if (contract && contract->GetId() == id) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x201f1e0
+GameCore::AI::Control::Contract * Manager::FindContract(GameCore::IDType id) {
+    GameCore::AI::Control::Contract * result = nullptr;
+    auto it = m_managedContracts.begin();
+    auto end = m_managedContracts.end();
+    for (; it != end; ++it) {
+        if (*it && (*it)->GetId() == id) {
+            result = *it;
+            break;
+        }
+    }
+    return result;
+}
+
+// Linux XP2 RVA 0x201f040
+void Manager::SubmitContract(GameCore::AI::Control::Handle & contract) {
+    if (contract != nullptr &&
+        contract->GetProgress() <= Contract::ContractProgress::CP_CLAIMED) {
+        contract->SubmitContract();
+        m_managedContracts.push_back(contract.get());
+        if (m_player->GetSignals().OnReceivedNewContract.Dispatch(contract)) {
+            contract->MarkContractAccepted();
+        }
+    }
+}
+
+// Linux XP2 RVA 0x201dc60
+void Manager::OnUnitCreated(GameCore::Unit::Instance * unit) {
+    if (m_player->IsTurnActive() && !m_player->IsHuman()) {
+        for (auto controller = m_controllers.Begin(); controller != m_controllers.End(); ++controller) {
+            if (controller->GetRecruitPriority() == ControlPriority::CP_DEFAULT_PRIORITY) {
+                unit->SetProcessedTurn(true);
+                unit->FinishMoves();
+                break;
+            }
+        }
+
+        if (m_currentPriority == ControlPriority::CP_INVALID_PRIORITY) {
+            m_currentPriority = ControlPriority::CP_DEFAULT_PRIORITY;
+        }
+    }
+}
+
+// Linux XP2 RVA 0x201f470
+void Manager::RecruitUnits(GameCore::AI::Control::ControlPriority priority,
+                           GameCore::IDType id,
+                           GameCore::AI::Control::UnitEvaluator * evaluator,
+                           int value,
+                           bool overrideLocks) const {
+    if (!evaluator) return;
+
+    ::Types::Vector<GameCore::Unit::Instance *, ::Types::LinearAlloc::Default<1, 0> > availableUnits;
+    GameCore::Player::Units & kPlayerUnits = m_player->EditUnits();
+    for (auto it = kPlayerUnits.Begin(); it != kPlayerUnits.End(); ++it) {
+        if (it->GetAiController() == GameCore::INVALID_ID && !it->HasProcessedTurn() &&
+            !it->IsDelayedDeath()) {
+            availableUnits.push_back(&*it);
+        }
+    }
+
+    GameCore::Unit::Commands::Request exitFormation;
+    GameCore::Unit::Commands::ExitFormation::MakeRequests(&exitFormation);
+    if (evaluator->ChooseUnitsFrom(availableUnits)) {
+        for (GameCore::Unit::Instance * unit : availableUnits) {
+            unit->SetAiController(id);
+            if (unit->GetFormation()->GetUnitCount() < 2) continue;
+
+            for (unsigned int unitId : unit->GetFormation()->GetUnits()) {
+                if (unitId == unit->GetID()) continue;
+                GameCore::Unit::Instance * formationUnit = kPlayerUnits.Find(unitId);
+                if (!formationUnit || formationUnit->GetAiController() == GameCore::INVALID_ID) continue;
+
+                auto & commands = GameCore::Unit::Commands::Manager::Edit();
+                if (commands.CanStart(unit, exitFormation, false, nullptr)) {
+                    GameCore::Unit::Commands::Manager::Edit().Start(unit, exitFormation);
+                }
+            }
+        }
+    }
+
+    if (evaluator->IsDoneRecruiting()) return;
+
+    GameCore::IdList controllerUnits;
+    controllerUnits.clear();
+    availableUnits.clear();
+    controllerUnits = m_player->GetSignals().OnRequestUnits.Dispatch(
+        priority, value, overrideLocks, id);
+    ASL::StdLib::Sort::sort(controllerUnits.begin(), controllerUnits.end());
+
+    for (auto unitIt = controllerUnits.begin(); unitIt != controllerUnits.end(); ++unitIt) {
+        GameCore::Unit::Instance * unit = m_player->GetUnits().Find(*unitIt);
+        if (unit && !unit->HasProcessedTurn() && !unit->IsDelayedDeath()) {
+            availableUnits.push_back(unit);
+        }
+    }
+
+    if (availableUnits.size() != 0 && evaluator->ChooseUnitsFrom(availableUnits)) {
+        for (GameCore::Unit::Instance * it : availableUnits) {
+            it->SetAiController(id);
+            if (it->GetFormation()->GetUnitCount() < 2) continue;
+
+            auto & commands = GameCore::Unit::Commands::Manager::Edit();
+            if (commands.CanStart(it, exitFormation, false, nullptr)) {
+                GameCore::Unit::Commands::Manager::Edit().Start(it, exitFormation);
+            }
+        }
+    }
 }
 
 // Linux XP2 RVA 0x201e480
@@ -185,15 +317,13 @@ void Manager::DoTurnActivate(bool isFirstActivation) {
     };
     int processCount = -1;
     const int MAX_PROCESS_LOOPS = 25;
-    while (true) {
-        if (m_player->GetSignals().OnOffTurnProcessing.Dispatch(continueProcessing)) {
+    while (processCount < MAX_PROCESS_LOOPS) {
+        if (!m_player->GetSignals().OnOffTurnProcessing.Dispatch(continueProcessing)) {
             Context::Globals::GetGame()->GetGlobalAi().WaitForJobs();
-            ++processCount;
-            if (processCount < MAX_PROCESS_LOOPS) continue;
-        } else {
-            Context::Globals::GetGame()->GetGlobalAi().WaitForJobs();
+            break;
         }
-        break;
+        Context::Globals::GetGame()->GetGlobalAi().WaitForJobs();
+        ++processCount;
     }
 
     m_hasOutOfTurnProcessing = false;
@@ -295,5 +425,13 @@ void Manager::DoTurnDeactivate(bool finishProcessingFirst) {
     TurnComplete();
 }
 
+// Linux XP2 RVA 0x201f100
+void Manager::RemoveContract(GameCore::IDType id) {
+    m_managedContracts.erase(
+        std::remove_if(m_managedContracts.begin(), m_managedContracts.end(),
+            [id](const Contract * contract) {
+                return contract && contract->GetId() == id;
+            }));
+}
 
 } // namespace GameCore::AI::Control
