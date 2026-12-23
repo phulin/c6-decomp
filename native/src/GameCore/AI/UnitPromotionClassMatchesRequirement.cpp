@@ -11,6 +11,19 @@
 
 namespace GameCore::AI {
 
+// Linux XP2 RVA 0x20f1e10
+GameRequirementAnalysis::DataPtr UnitPromotionClassMatchesRequirement::InitializeData(
+    const GameEffects::Arguments& arguments, const GameEffects::ArgumentList&) const {
+    const auto classIt = arguments.find("UnitPromotionClass");
+    if (classIt == arguments.end()) return nullptr;
+
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp",
+        1726, 0x33, 0) PromotionClassData;
+    data->m_promotionClass = classIt->second.c_str();
+    return data;
+}
+
 // Linux XP2 RVA 0x20f1fa0
 GameRequirementAnalysis::DataPtr UnitPromotionClassMatchesRequirement::clone(DataPtr data) const {
     auto* copy = new (Platform::GetMemBlockType(),
