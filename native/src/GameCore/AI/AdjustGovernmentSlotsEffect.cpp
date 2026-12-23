@@ -3,7 +3,7 @@
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/Definition/DefinitionCollection.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
-#include "GameCore/Definition/GovernmentSlot.hpp"
+#include "GameCore/Definition/GovernmentSlot.inl"
 #include "GameCore/Definition/Policy.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/ArgumentProcessor.inl"

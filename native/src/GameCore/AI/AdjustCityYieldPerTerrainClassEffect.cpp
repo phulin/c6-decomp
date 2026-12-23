@@ -2,8 +2,8 @@
 #include "FixedPointT.inl"
 #include "GameCore/Definition/DefinitionCollection.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
-#include "GameCore/Definition/Improvement.hpp"
-#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Definition/Improvement.inl"
+#include "GameCore/Definition/Yield.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
 

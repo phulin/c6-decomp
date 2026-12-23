@@ -7,7 +7,7 @@
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
-#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/District.inl"
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/District/Instance.hpp"

@@ -1,5 +1,5 @@
 #include "GameEffects/Requirements/EraIs.hpp"
-#include "GameCore/Definition/Era.hpp"
+#include "GameCore/Definition/Era.inl"
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"

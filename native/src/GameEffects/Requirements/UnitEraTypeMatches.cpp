@@ -5,7 +5,7 @@
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Congress/Manager.hpp"
-#include "GameCore/Definition/Era.hpp"
+#include "GameCore/Definition/Era.inl"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"

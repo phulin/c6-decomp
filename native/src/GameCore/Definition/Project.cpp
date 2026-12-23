@@ -3,7 +3,7 @@
 #include "GameCore/Optional.inl"
 #include "GameCore/Utilities/Functions.hpp"
 #include <utility>
-#include "GameCore/Definition/Project.hpp"
+#include "GameCore/Definition/Project.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "FAutoVariable.hpp"
 #include "GameCore/AI/ValueManager.hpp"
@@ -28,11 +28,6 @@
 #include "GameCore/Player/Resources.hpp"
 #include "GameCore/Player/Treasury.hpp"
 #include "GameCore/Rules/Appeal/Instance.hpp"
-
-// Linux XP2 RVA 0x1fe2770
-uint32 GameCore::Definition::Project::GetCollectionIndex() const {
-    return m_CollectionIndex;
-}
 
 // Linux XP2 RVA 0x1fe2840
 uint32 GameCore::Definition::Project::GetTypeHash() const {

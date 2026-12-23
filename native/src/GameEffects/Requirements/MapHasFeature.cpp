@@ -1,6 +1,6 @@
 #include "GameEffects/Requirements/MapHasFeature.hpp"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
-#include "GameCore/Definition/Feature.hpp"
+#include "GameCore/Definition/Feature.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Map/Instance.hpp"

@@ -2,14 +2,9 @@
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Optional.inl"
 #include <utility>
-#include "GameCore/Definition/UnitAbility.hpp"
+#include "GameCore/Definition/UnitAbility.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
-
-// Linux XP2 RVA 0x20e3340
-uint32 GameCore::Definition::UnitAbility::GetCollectionIndex() const {
-    return m_CollectionIndex;
-}
 
 // Linux XP2 RVA 0x22752a0
 void GameCore::Definition::UnitAbility::SetDatabaseRowId(int32 rowId) {

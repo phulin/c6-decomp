@@ -1,6 +1,6 @@
 #include "GameCore/AI/AdjustDiplomaticBuildingFavorPerTurnEffect.hpp"
 #include "FixedPointT.inl"
-#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/Building.inl"
 #include "GameCore/Definition/DefinitionCollection.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definitions/Functions.hpp"

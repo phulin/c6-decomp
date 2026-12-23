@@ -2,18 +2,13 @@
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Optional.inl"
 #include <utility>
-#include "GameCore/Definition/Improvement.hpp"
+#include "GameCore/Definition/Improvement.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Civic.hpp"
 #include "GameCore/Definition/Technology.hpp"
 #include "GameCore/Definition/Trait.hpp"
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Utilities/Functions.hpp"
-
-// Linux XP2 RVA 0x1fccd10
-uint32 GameCore::Definition::Improvement::GetCollectionIndex() const {
-    return m_CollectionIndex;
-}
 
 // Linux XP2 RVA 0x1fe5b50
 uint32 GameCore::Definition::Improvement::GetImprovementTypeHash() const {

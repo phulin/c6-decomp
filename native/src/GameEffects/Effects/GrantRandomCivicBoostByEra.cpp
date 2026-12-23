@@ -1,7 +1,7 @@
 #include "FixedPointT.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/GrantRandomCivicBoostByEra.hpp"
-#include "GameCore/Definition/Era.hpp"
+#include "GameCore/Definition/Era.inl"
 #include "GameCore/Definition/GreatPersonClass.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Player/Culture.hpp"

@@ -3,7 +3,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/GrantUnitTypeUnlimitedPromotionChoices.hpp"
 #include "GameCore/City/Instance.hpp"
-#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/Unit.inl"
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Emergency/Manager.hpp"

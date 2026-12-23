@@ -10,7 +10,7 @@
 #include "GameCore/Definition/DefinitionCollection.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
-#include "GameCore/Definition/UnitAbility.hpp"
+#include "GameCore/Definition/UnitAbility.inl"
 #include "GameCore/Definition/UnitAbilityModifier.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"

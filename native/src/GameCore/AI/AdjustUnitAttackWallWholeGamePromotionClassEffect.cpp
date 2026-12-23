@@ -5,7 +5,7 @@
 #include "GameCore/Definition/DefinitionCollection.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/PseudoYield.hpp"
-#include "GameCore/Definition/UnitPromotionClass.hpp"
+#include "GameCore/Definition/UnitPromotionClass.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Stats.hpp"

@@ -1,6 +1,6 @@
 #include "FixedPointT.inl"
-#include "GameCore/Definition/Resource.hpp"
-#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Definition/Resource.inl"
+#include "GameCore/Definition/Yield.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Player/Instance.hpp"

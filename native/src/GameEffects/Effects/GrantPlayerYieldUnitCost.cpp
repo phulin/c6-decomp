@@ -1,3 +1,4 @@
+#include "GameCore/Definition/Yield.inl"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/Definitions/Functions.hpp"
@@ -5,7 +6,7 @@
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Gold.hpp"
 #include "GameCore/Context/Globals.hpp"
-#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/Unit.inl"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Rules/Economic/Functions.hpp"
 #include "GameCore/Rules/Economic/Instance.hpp"
