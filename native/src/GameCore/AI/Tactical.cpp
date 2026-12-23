@@ -685,23 +685,7 @@ void Tactical::PlanCombatMoves(const UnitList& units, const TargetList& targets,
         if (left.MyDamage != right.MyDamage) return left.MyDamage < right.MyDamage;
         return left.SourceUnit.GetID() < right.SourceUnit.GetID();
     };
-    CombatOrderVector scratch;
-    scratch.resize(orders.size());
-    const auto sort = [&](const auto& self, uint first, uint last) -> void {
-        if (last - first < 2) return;
-        const uint middle = first + (last - first) / 2;
-        self(self, first, middle);
-        self(self, middle, last);
-        uint left = first;
-        uint right = middle;
-        for (uint i = first; i < last; ++i) {
-            const bool takeRight = left == middle ||
-                                   (right < last && orderSort(orders[right], orders[left]));
-            scratch[i] = orders[takeRight ? right++ : left++];
-        }
-        for (uint i = first; i < last; ++i) orders[i] = scratch[i];
-    };
-    sort(sort, 0, orders.size());
+    eastl::stable_sort(orders.begin(), orders.end(), orderSort);
 }
 
 // Linux XP2 RVA 0x219e910
