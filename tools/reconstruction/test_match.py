@@ -645,6 +645,11 @@ class MatcherTest(unittest.TestCase):
             self.assertEqual(factory_context(Path(root), text),
                              '#include "GameEffects/Effects/Example.cpp"\n' + text)
 
+            source.with_name("BaseEffect.cpp").touch()
+            self.assertEqual(factory_context(Path(root), text),
+                             '#include "GameEffects/Effects/BaseEffect.cpp"\n'
+                             '#include "GameEffects/Effects/Example.cpp"\n' + text)
+
     def test_all_builds_common_sections_together_at_first_local_dependency(self):
         args = SimpleNamespace(all=True, object=None, calibrate=False)
         rows = [dict(rva=hex(a), linkage="method") for a in (1, 2, 3)]

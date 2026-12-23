@@ -14,10 +14,16 @@ def factory_context(root, text):
     # emplacing a default. XP2 can see that the getters preserve the vector.
     if '#include "GameEffects/Factories/RequirementFactory.inl"' in text:
         includes.append('#include "GameEffects/TypeInfo.cpp"')
+    # Effects such as ExploreEntireMap inherit BaseEffect::Initialize.
+    # The original unit sees its unconditional success in Create (0x24e1150).
+    base = "GameEffects/Effects/BaseEffect.cpp"
+    if ('#include "GameEffects/Factories/EffectFactory.inl"' in text
+            and (root / "native/src" / base).is_file()):
+        includes.append(f'#include "{base}"')
     for line in text.splitlines():
         if line.startswith('#include "GameEffects/') and line.endswith('.hpp"'):
             path = line.split('"')[1].removesuffix(".hpp") + ".cpp"
-            if (root / "native/src" / path).is_file():
+            if (root / "native/src" / path).is_file() and f'#include "{path}"' not in includes:
                 includes.append(f'#include "{path}"')
     return "\n".join(includes + [text])
 
