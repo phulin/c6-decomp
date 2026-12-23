@@ -51,8 +51,10 @@ int Scoring::CalculateScore(bool forceUpdates) {
     m_iCachedScore = 0;
     m_iLastTurnCalculated = turn;
 
-    const auto& categories = GameCore::Definitions::GetScoringCategoryDefinitions();
-    const auto& lineItems = GameCore::Definitions::GetScoringLineItemDefinitions();
+    const GameCore::Definition::ScoringCategoryCollection& categories =
+        GameCore::Definitions::GetScoringCategoryDefinitions();
+    const GameCore::Definition::ScoringLineItemCollection& lineItems =
+        GameCore::Definitions::GetScoringLineItemDefinitions();
     (void)lineItems;
     ::String::Basic categoryScoreText;
     for (auto category = categories.begin(); category != categories.end(); ++category) {
