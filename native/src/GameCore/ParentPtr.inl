@@ -22,7 +22,10 @@ ParentPtr<T>::~ParentPtr() = default;
 
 // Linux XP2 template ParentPtr.operator=Copy
 template<class T>
-ParentPtr<T>& ParentPtr<T>::operator=(const ParentPtr&) = default;
+ParentPtr<T>& ParentPtr<T>::operator=(const ParentPtr& rhs) {
+    if (this != &rhs) m_ptr = rhs.m_ptr;
+    return *this;
+}
 
 // Linux XP2 template ParentPtr.get
 template<class T>

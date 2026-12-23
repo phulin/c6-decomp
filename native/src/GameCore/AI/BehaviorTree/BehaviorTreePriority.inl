@@ -17,7 +17,9 @@ BehaviorTreePriority<T>::BehaviorTreePriority(T item, int turns, BEHAVIOR_TREE_P
 // Linux XP2 template BehaviorTreePriority.less
 template<class T>
 bool BehaviorTreePriority<T>::operator<(const BehaviorTreePriority& other) const {
-    return Priority == other.Priority ? NumTurns < other.NumTurns : Priority > other.Priority;
+    if (Priority > other.Priority) return true;
+    if (Priority == other.Priority) return NumTurns < other.NumTurns;
+    return false;
 }
 
 } // namespace GameCore::AI::BehaviorTree

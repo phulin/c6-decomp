@@ -36,7 +36,11 @@ Optional<T>::Optional(Optional&& other) : m_bIsValid(false) {
 
 // Linux XP2 template Optional.operator=Copy
 template<class T>
-Optional<T>& Optional<T>::operator=(const Optional&) = default;
+Optional<T>& Optional<T>::operator=(const Optional& rhs) {
+    m_bIsValid = rhs.m_bIsValid;
+    m_Value = rhs.m_Value;
+    return *this;
+}
 
 // Linux XP2 template Optional.operator=Move
 template<class T>
@@ -52,7 +56,8 @@ Optional<T>& Optional<T>::operator=(Optional&& other) {
 // Linux XP2 template Optional.operator=Value
 template<class T>
 Optional<T>& Optional<T>::operator=(const T& value) {
-    Assign(value);
+    m_bIsValid = true;
+    m_Value = value;
     return *this;
 }
 
