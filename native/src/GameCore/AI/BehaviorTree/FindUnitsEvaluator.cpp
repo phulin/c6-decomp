@@ -1,6 +1,6 @@
 #include "Types/Vector.inl"
 
-#include "GameCore/AI/BehaviorTree/FindUnitsEvaluator.hpp"
+#include "GameCore/AI/BehaviorTree/FindUnitsEvaluator.inl"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/PlotCoord.hpp"
@@ -8,14 +8,6 @@
 #include "GameCore/Unit/Upgrade/Manager.hpp"
 
 namespace GameCore::AI::BehaviorTree {
-
-// Linux XP2 RVA 0x26d7280
-FindUnitsEvaluator::FindUnitsEvaluator(
-    const UnitPriorityList & list, const GameCore::PlotCoord & location,
-    bool getUpgradeable)
-    : m_list(list),
-      m_location(location),
-      m_getUpgradeable(getUpgradeable) {}
 
 // Linux XP2 RVA 0x26d5220
 bool FindUnitsEvaluator::ChooseUnitsFrom(

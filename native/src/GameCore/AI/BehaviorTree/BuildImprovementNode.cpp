@@ -1,3 +1,4 @@
+#include "GameCore/Player/ComponentIDAccess.inl"
 #include "GameCore/AI/BehaviorTree/SharedData.inl"
 #include "GameCore/AI/BehaviorTree/BuildImprovementNode.hpp"
 #include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"
@@ -10,12 +11,12 @@
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Plot/CityAttributes.hpp"
-#include "GameCore/Map/Plot/Instance.hpp"
-#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.inl"
+#include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/Units.hpp"
-#include "GameCore/PlotCoord.hpp"
+#include "GameCore/PlotCoord.inl"
 #include "GameCore/Unit/CInstance.hpp"
-#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Instance.inl"
 #include "GameCore/Unit/Operations/BuildImprovement.hpp"
 #include "GameCore/Unit/Operations/InsertMode.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
@@ -34,17 +35,18 @@ ACTION_STATE BuildImprovementNode::Update(NodeData & data, const Player::Instanc
     myData.Repairing = false;
 
     GameCore::IdList myUnits;
-    if (workers) {
-        auto it = workers->begin();
-        for (; it != workers->end(); ++it) myUnits.push_back(it->Item);
-    } else {
+    if (workers == nullptr) {
         owner.GetAiControlManager().GetMyUnits(currentTree.GetControlId(), myUnits);
+    } else {
+        for (auto it = workers->begin(); it != workers->end(); ++it)
+            myUnits.push_back(it->Item);
     }
 
     const GameModifierAnalysis & trigger = currentTree.GetTrigger();
     bool isRailroad = trigger.City && trigger.CityId.IsValid();
-    if (myUnits.size() == 0) return ACTION_STATE::BT_FAILURE;
-    if ((!improvements || improvements->size() == 0) && !isRailroad) return ACTION_STATE::BT_FAILURE;
+    if (myUnits.size() == 0 ||
+        ((improvements == nullptr || improvements->size() == 0) && !isRailroad))
+        return ACTION_STATE::BT_FAILURE;
     if (!myData.ImprovementLocation.Get()) return ACTION_STATE::BT_FAILURE;
     const PlotCoord & location = *myData.ImprovementLocation.Get();
     if (!location.IsValid()) return ACTION_STATE::BT_FAILURE;
@@ -56,46 +58,42 @@ ACTION_STATE BuildImprovementNode::Update(NodeData & data, const Player::Instanc
 
     Unit::Instance * chosenBuilder = nullptr;
     bool hasUnitOnWay = false;
-    auto it = myUnits.begin();
-    for (; it != myUnits.end(); ++it) {
+    for (auto it = myUnits.begin(); it != myUnits.end(); ++it) {
         Unit::Instance * builder = owner.GetUnits().Find(*it);
-        if (!builder) continue;
-        if (builder->GetBuildCharges() <= 0) continue;
-        if (builder->GetLocation() == location) {
-            chosenBuilder = builder;
-            break;
-        }
-        if (builder->GetAiPlanner() &&
-            builder->GetAiPlanner()->CanReach(builderLocation, 1, true, 0, nullptr)) {
-            chosenBuilder = builder;
-            break;
-        }
-        if (builder->GetAiPlanner() &&
-            builder->GetAiPlanner()->CanReach(builderLocation, 1, false, 0, nullptr)) {
-            hasUnitOnWay = true;
+        if (builder != nullptr && builder->GetBuildCharges() > 0) {
+            if (builder->GetLocation() == location ||
+                (builder->GetAiPlanner() != nullptr &&
+                 builder->GetAiPlanner()->CanReach(builderLocation, 1, true, 0, nullptr))) {
+                myData.ChosenBuilder = builder->GetID();
+                chosenBuilder = builder;
+                break;
+            } else if (builder->GetAiPlanner() != nullptr &&
+                       builder->GetAiPlanner()->CanReach(builderLocation, 1, false, 0, nullptr)) {
+                hasUnitOnWay = true;
+            }
         }
     }
 
-    if (chosenBuilder) myData.ChosenBuilder = chosenBuilder->GetID();
     if (myData.ChosenBuilder == UINT32_MAX) {
-        return hasUnitOnWay ? ACTION_STATE::BT_RUNNING : ACTION_STATE::BT_FAILURE;
+        if (hasUnitOnWay) return ACTION_STATE::BT_RUNNING;
+        return ACTION_STATE::BT_FAILURE;
     }
 
     const Map::Improvement::Builder & improvementBuilder = Context::Globals::GetMap()->GetImprovementBuilder();
     const Map::Plot::Instance * chosenPlot = Context::Globals::GetMap()->GetPlot(location);
     myData.ChosenImprovement = ImprovementTypes(-1);
-    if (improvements) {
-        auto improvement = improvements->begin();
-        for (; improvement != improvements->end(); ++improvement) {
+    if (improvements != nullptr) {
+        for (auto improvement = improvements->begin(); improvement != improvements->end(); ++improvement) {
             if (chosenPlot->GetImprovementType() == improvement->Item && chosenPlot->IsImprovementPillaged()) {
                 myData.Repairing = true;
                 myData.ChosenImprovement = improvement->Item;
                 break;
             }
-            if (chosenPlot->GetCityAttributes().GetDistrictType() != DistrictTypes(-1)) continue;
-            if (!improvementBuilder.CanHaveImprovement(chosenPlot, improvement->Item, owner.GetID(), true)) continue;
-            myData.ChosenImprovement = improvement->Item;
-            break;
+            if (chosenPlot->GetCityAttributes().GetDistrictType() == DistrictTypes(-1) &&
+                improvementBuilder.CanHaveImprovement(chosenPlot, improvement->Item, owner.GetID(), true)) {
+                myData.ChosenImprovement = improvement->Item;
+                break;
+            }
         }
     }
 

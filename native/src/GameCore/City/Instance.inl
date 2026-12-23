@@ -68,4 +68,9 @@ inline Citizens& Instance::EditCitizens() {
     return m_kCitizens.edit();
 }
 
+// Linux XP2 RVA 0x1fcd170
+inline const GameCore::AI::CityBuild & Instance::GetCityBuildAI() const {
+    return *m_pCityBuildAI;
+}
+
 } // namespace GameCore::City

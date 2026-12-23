@@ -50,4 +50,9 @@ inline int Instance::GetY() const {
     return m_kConstants.m_iY;
 }
 
+// Linux XP2 RVA 0x1fe2440
+inline bool Instance::IsImprovementPillaged() const {
+    return m_kVariants.m_bImprovementPillaged;
+}
+
 } // namespace GameCore::Map::Plot

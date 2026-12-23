@@ -1,4 +1,4 @@
-#include "GameCore/AI/BehaviorTree/NearestCityJob.hpp"
+#include "GameCore/AI/BehaviorTree/NearestCityJob.inl"
 #include "FAutoVariableAccess.inl"
 #include "Types/Vector.inl"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
@@ -25,18 +25,7 @@
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Upgrade/Manager.hpp"
 
-// Linux XP2 RVA 0x26d7510
-bool GameCore::AI::BehaviorTree::NearestCityJob::GetNeedsGreatWorkBuilding() const {
-    return m_needsGreatWorkBuilding;
-}
-
 namespace GameCore::AI::BehaviorTree {
-
-// Linux XP2 RVA 0x26d7500
-GameCore::DistrictTypes NearestCityJob::GetNeededDistrict() const { return m_neededDistrict; }
-
-// Linux XP2 RVA 0x26d74c0
-GameCore::IDType NearestCityJob::GetUnit() const { return m_unitId; }
 
 // Linux XP2 RVA 0x26d74d0
 GameCore::PlotCoord NearestCityJob::GetPlot() const { return m_bestLocation; }

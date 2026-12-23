@@ -156,11 +156,6 @@ const char * GreatWork::GetGreatPersonIndividualType() const { return m_GreatPer
 // Linux XP2 RVA 0x227ce30
 GreatWork::~GreatWork() = default;
 
-// Linux XP2 RVA 0x26d7520
-const BuildingReferenceCollection & GreatWork::GetBuildingCollection() const {
-    return m_BuildingCollection;
-}
-
 // Linux XP2 RVA 0x2296460
 void GreatWork::SetBuildingCollection(BuildingReferenceCollection && buildingCollection) {
     m_BuildingCollection = std::move(buildingCollection);

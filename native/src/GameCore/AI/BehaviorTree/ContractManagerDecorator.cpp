@@ -68,19 +68,17 @@ ACTION_STATE ContractManagerDecorator::Update(DecisionState & decision,
         return ACTION_STATE::BT_ERROR;
 
     int turnLimit = *myData.TurnsUntilRun.Get();
-    int contractTurnsRemaining = -1;
-    if (myData.TurnsRemaining.Get())
-        contractTurnsRemaining = *myData.TurnsRemaining.Get();
+    int contractTurnsRemaining = myData.TurnsRemaining.Get() ? *myData.TurnsRemaining.Get() : -1;
     if (turnLimit < 0 && contractTurnsRemaining < 0)
         return ACTION_STATE::BT_ERROR;
 
-    const bool blockChildWhileRunning = myData.BlockWhileRunning.Get() == nullptr ||
-        *myData.BlockWhileRunning.Get();
+    bool blockChildWhileRunning = myData.BlockWhileRunning.Get()
+        ? *myData.BlockWhileRunning.Get() : true;
     decision.StartAt = decision.FirstChild;
     ACTION_STATE curState = ACTION_STATE::BT_READY;
     const int turnCount = myData.TurnsRunning;
     myData.TurnsRunning = static_cast<int>(static_cast<unsigned int>(turnCount) + 1);
-    const bool pastTurnLimit = turnLimit >= 0 && turnCount >= turnLimit;
+    const bool pastTurnLimit = turnCount >= turnLimit && turnLimit >= 0;
 
     bool underRemainingTime = false;
     bool resetTurnCount = true;
@@ -93,10 +91,10 @@ ACTION_STATE ContractManagerDecorator::Update(DecisionState & decision,
                                          blockChildWhileRunning,
                                          contractTurnsRemaining >= 0, curState);
         if (contract != nullptr) {
-            hasContract = true;
             underRemainingTime |= contractTurnsRemaining >= 0 &&
                 contract->TimeEstimate() >= 0 &&
                 contract->TimeEstimate() < contractTurnsRemaining;
+            hasContract = true;
         }
     }
 
@@ -107,10 +105,10 @@ ACTION_STATE ContractManagerDecorator::Update(DecisionState & decision,
                                              blockChildWhileRunning,
                                              contractTurnsRemaining >= 0, curState);
             if (contract != nullptr) {
-                hasContract = true;
                 underRemainingTime |= contractTurnsRemaining >= 0 &&
                     contract->TimeEstimate() >= 0 &&
                     contract->TimeEstimate() < contractTurnsRemaining;
+                hasContract = true;
             }
         }
     }
@@ -132,10 +130,11 @@ ACTION_STATE ContractManagerDecorator::Update(DecisionState & decision,
                     contract->FailContract();
             }
         }
-    } else if (!blockChildWhileRunning) {
-        curState = ACTION_STATE::BT_READY;
-        decision.StartAt = decision.FirstChild;
-        myData.TurnsRunning = 0;
+        if (!blockChildWhileRunning && curState != ACTION_STATE::BT_FAILURE) {
+            curState = ACTION_STATE::BT_READY;
+            decision.StartAt = decision.FirstChild;
+            myData.TurnsRunning = 0;
+        }
     }
 
     if (curState == ACTION_STATE::BT_SUCCESS ||
@@ -146,9 +145,13 @@ ACTION_STATE ContractManagerDecorator::Update(DecisionState & decision,
                (hasContract || curState == ACTION_STATE::BT_RUNNING)) {
         curState = ACTION_STATE::BT_RUNNING;
         decision.StartAt = decision.Jump;
-    } else if (contractTurnsRemaining >= 0 && !underRemainingTime) {
-        curState = ACTION_STATE::BT_RUNNING;
-        decision.StartAt = decision.Jump;
+    } else if (contractTurnsRemaining >= 0) {
+        if (!underRemainingTime) {
+            curState = ACTION_STATE::BT_RUNNING;
+            decision.StartAt = decision.Jump;
+        } else {
+            curState = ACTION_STATE::BT_READY;
+        }
     }
 
     return curState;

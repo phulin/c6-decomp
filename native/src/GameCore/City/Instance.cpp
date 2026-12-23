@@ -57,7 +57,7 @@
 #include "FAutoVariableDestructor.inl"
 #include "FAutoVariableConstructor.inl"
 #include "GameCore/Game/Functions.hpp"
-#include "GameCore/City/Instance.hpp"
+#include "GameCore/City/Instance.inl"
 #include "Data/TypedVariantMap.hpp"
 #include "Data/VariantMap.hpp"
 #include "FAutoArchive.hpp"
@@ -249,11 +249,6 @@ Instance::~Instance() {
         validation.Check_NoCityReferences(this);
     }
     Context::Globals::GetPlayer(m_eOwner.get()).GetCityManager().Destroy(m_pCityBuildAI);
-}
-
-// Linux XP2 RVA 0x1fcd170
-const GameCore::AI::CityBuild & Instance::GetCityBuildAI() const {
-    return *m_pCityBuildAI;
 }
 
 // Linux XP2 RVA 0x21274c0

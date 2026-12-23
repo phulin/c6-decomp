@@ -9,4 +9,9 @@ inline uint32 GreatPersonIndividual::GetCollectionIndex() const {
     return m_CollectionIndex;
 }
 
+// Linux XP2 RVA 0x203b8b0
+inline const GreatWorkReferenceCollection & GreatPersonIndividual::GetGreatWorkCollection() const {
+    return m_GreatWorkCollection;
+}
+
 } // namespace GameCore::Definition
