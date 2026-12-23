@@ -937,6 +937,7 @@ void Manager::ChangeRadiusVisibilityCount(GameCore::PlayerTypes ePlayer, int iCe
     pkMap->IterateNeighbors(pkCenter, static_cast<uint>(iRadius),
         // Linux XP2 RVA 0x2bc5330
         [this, ePlayer, iVisibilityChange](const GameCore::Map::Plot::Instance * pkPlot) {
+            if (!pkPlot) return;
             ChangeVisibilityCount(ePlayer, pkPlot->GetIndex(), iVisibilityChange,
                 GameCore::HiddenVisibilityTypes(-1), false, false, -1, 1,
                 GameCore::Player::ComponentID());
