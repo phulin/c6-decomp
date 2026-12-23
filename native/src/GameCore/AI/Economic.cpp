@@ -2,7 +2,10 @@
 #include "FAutoVariableConstructor.inl"
 #include "FAutoVariableDestructor.inl"
 #include "FixedPointT.inl"
+#include "Serialization/Array.inl"
+#include "Serialization/FieldStreams.inl"
 #include "Types/Vector.inl"
+#include "Data/TypedVariantVectorMap.hpp"
 #include "GameCore/Message/Functions.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/AI/Economic.hpp"
@@ -21,6 +24,11 @@
 #include "GameCore/AI/UnitProduction.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Barbarian/ClansManager.hpp"
+#include "GameCore/Barbarian/Instance.hpp"
+#include "GameCore/Barbarian/Manager.hpp"
+#include "GameCore/City/Commands/Manager.hpp"
+#include "GameCore/City/Commands/Purchase.hpp"
+#include "GameCore/City/Commands/Request.hpp"
 #include "GameCore/City/Commands/RangeAttack.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Instance.hpp"
@@ -48,13 +56,20 @@
 #include "GameCore/Messages/Manager.hpp"
 #include "GameCore/Messages/PlayerOperation.hpp"
 #include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Governors.hpp"
+#include "GameCore/Player/GreatPeoplePoints.hpp"
+#include "GameCore/Player/Influence.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Operations/Manager.hpp"
+#include "GameCore/Player/Operations/Request.hpp"
+#include "GameCore/Player/Operations/Types/TypeHash.hpp"
 #include "GameCore/Player/Religion.hpp"
 #include "GameCore/Player/Signals.hpp"
 #include "GameCore/Player/Techs.hpp"
+#include "GameCore/Player/Treasury.hpp"
 #include "GameCore/PlotCoord.hpp"
 #include "GameCore/Tag/Repository.hpp"
 #include "GameCore/Unit/Instance.hpp"
@@ -68,6 +83,8 @@
 #include "Serialization/OStream.hpp"
 
 #include <algorithm>
+
+namespace GameCore { extern YieldTypes YIELD_GOLD; }
 
 // Linux XP2 RVA 0x20a4380
 bool GameCore::AI::Economic::IsInitialized() const {
@@ -126,6 +143,268 @@ bool Economic::ReceiveContract(GameCore::AI::Control::Handle & contract) {
     m_managedContracts.edit().push_back(contract);
     contract->LogContract<Economic>(Context::Globals::GetLogging()->GetLogFile(0xcbf885acu), *this);
     return true;
+}
+
+} // namespace GameCore::AI
+
+namespace GameCore::AI {
+
+// Linux XP2 RVA 0x20a7440
+GameCore::AI::OffTurnProcessingStatus Economic::DoOffTurn(
+    GameCore::AI::ShouldContinueFunction shouldContinue) {
+    if (m_doneOffTurn) return OffTurnProcessingStatus::NOT_PROCESSED;
+    m_doneOffTurn = true;
+    AnalyzeIncome();
+    return shouldContinue();
+}
+
+// Linux XP2 RVA 0x20a5850
+bool Economic::CanAfford(GameCore::FixedPoint cost, SAVINGS_TYPE savings,
+                         GameCore::FixedPoint maxSlushFundPercentage) const {
+    const FixedPoint & savingsAccount = m_savings.get()[static_cast<int>(savings)];
+    const FixedPoint minimum = (FixedPoint{1} - maxSlushFundPercentage) * cost;
+    if (savingsAccount >= minimum) {
+        return m_savings.get()[static_cast<int>(savings)] +
+               m_savings.get()[static_cast<int>(SAVINGS_TYPE::SLUSH_FUND)] >= cost;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x20a5770
+bool Economic::CanPurchasePlot(const GameCore::PlotCoord & location) const {
+    if (!location.IsValid()) return false;
+    for (const GameCore::City::Instance & city : m_player->GetCities().GetList()) {
+        if (city.GetGold().GetPlotPurchaseCost(location, false) > 0) return true;
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x20a4390
+void Economic::Uninitialize() {
+    if (!m_Initialized) return;
+    m_Initialized = false;
+    m_syncArchive.SetID(UINT32_MAX);
+    m_managedContracts.edit().clear();
+    if (m_player) {
+        m_player->GetSignals().OnTurnActivate.Unsubscribe(m_turnActivatedSignal);
+        m_player->GetSignals().OnStartNewTurn.Unsubscribe(m_startTurnSignal);
+        m_player->GetSignals().OnOffTurnProcessing.Unsubscribe(m_offTurnSignal);
+        m_player->GetSignals().OnReceivedNewContract.Unsubscribe(m_receivedContractSignal);
+        m_player->GetSignals().OnUnitCreated.Unsubscribe(m_newUnitCallback);
+    }
+    m_savingWeights.edit().clear();
+    m_yieldPriorityBoost.edit().clear();
+    m_tradeManager.edit().Uninitialize();
+}
+
+// Linux XP2 RVA 0x20a3110
+void Economic::Write(Serialization::OStream & stream) const {
+    unsigned version = 4;
+    stream << version;
+    GameCore::PlayerTypes owner = m_player->GetID();
+    stream << owner;
+    stream << m_currentBalance;
+    stream << m_cityIncome;
+    stream << m_religiousIncome;
+    stream << m_diplomaticIncome;
+    stream << m_percentageBonusesIncome;
+    stream << m_cityExpenses;
+    stream << m_turnsWithNegativeIncome;
+    stream << m_totalSavingWeight;
+    stream << m_savingWeights;
+    stream << m_savings;
+    Serialization::WriteIndexHashArray(stream, m_yieldPriorityBoost.get().data(),
+                                       GameCore::Definitions::GetYieldDefinitions());
+    stream << m_managedContracts;
+    stream << m_tradeManager;
+}
+
+// Linux XP2 RVA 0x20a3260
+void Economic::Read(Serialization::IStream & stream) {
+    unsigned version;
+    int owner;
+    stream >> version;
+    stream >> owner;
+    stream >> m_currentBalance;
+    stream >> m_cityIncome;
+    Serialization::ReadVersioned(stream, m_religiousIncome.edit(), static_cast<int>(version),
+                                 2, FixedPoint{0});
+    Serialization::ReadVersioned(stream, m_diplomaticIncome.edit(), static_cast<int>(version),
+                                 2, FixedPoint{0});
+    Serialization::ReadVersioned(stream, m_percentageBonusesIncome.edit(), static_cast<int>(version),
+                                 3, FixedPoint{0});
+    stream >> m_cityExpenses;
+    m_player = &Context::Globals::GetPlayer(static_cast<GameCore::PlayerTypes>(owner));
+    if (!m_player->IsBarbarian()) InitializeSignals();
+    InitArchive();
+    stream >> m_turnsWithNegativeIncome;
+    stream >> m_totalSavingWeight;
+    stream >> m_savingWeights;
+    stream >> m_savings;
+    m_yieldPriorityBoost.edit().assign(
+        GameCore::Definitions::GetYieldDefinitions().GetCount(), FixedPoint{0});
+    Serialization::ReadIndexHashArrayVersioned(
+        stream, m_yieldPriorityBoost.edit().data(), GameCore::Definitions::GetYieldDefinitions(),
+        static_cast<int>(version), 4, FixedPoint{0});
+    stream >> m_managedContracts;
+    stream >> m_tradeManager;
+    m_Initialized = true;
+}
+
+// Linux XP2 RVA 0x20a44b0
+void Economic::AnalyzeIncome() {
+    m_cityIncome = FixedPoint{0};
+    m_religiousIncome = FixedPoint{0};
+    m_diplomaticIncome = FixedPoint{0};
+    m_percentageBonusesIncome = FixedPoint{0};
+    m_cityExpenses = m_player->GetTreasury().GetTotalMaintenance();
+
+    const GameCore::Player::Cities & cities = m_player->GetCities();
+    for (auto it = cities.Begin(); it != cities.End(); ++it) {
+        const GameCore::City::Instance & kCity = *it;
+        m_cityIncome = m_cityIncome.get() + kCity.GetYield(GameCore::YIELD_GOLD);
+    }
+
+    m_religiousIncome = m_player->GetReligion().GetYieldFromBeliefs(GameCore::YIELD_GOLD);
+    m_diplomaticIncome = m_player->GetInfluence().GetYieldFromGivenTokens(GameCore::YIELD_GOLD) +
+                         m_player->GetInfluence().GetYieldFromTributaries(GameCore::YIELD_GOLD);
+
+    FixedPoint unmodifiedIncome =
+        m_cityIncome.get() + m_religiousIncome.get() + m_diplomaticIncome.get();
+    FixedPoint percentBonusModifier =
+        m_player->GetInfluence().GetYieldModifierFromTributaries(GameCore::YIELD_GOLD);
+    percentBonusModifier += m_player->GetGreatPeoplePoints().GetYieldModifierFromEarnedGreatPeople(
+        GameCore::YIELD_GOLD);
+    m_percentageBonusesIncome = unmodifiedIncome * percentBonusModifier / FixedPoint{100};
+}
+
+// Linux XP2 RVA 0x20a47a0
+bool Economic::TryPurchasePlot(const GameCore::PlotCoord & location) {
+    FixedPoint & savedForPlots = m_savings.edit()[static_cast<int>(SAVINGS_TYPE::EXPANSION_SAVING)];
+    FixedPoint & slushFund = m_savings.edit()[static_cast<int>(SAVINGS_TYPE::SLUSH_FUND)];
+    FixedPoint oneQuarter{0.25f};
+
+    GameCore::City::Instance * bestPurchaseCity = nullptr;
+    int bestPurchasePrice = -1;
+    for (GameCore::City::Instance & city : m_player->EditCities()) {
+        const int price = city.GetGold().GetPlotPurchaseCost(location, false);
+        if (price > 0 && (bestPurchaseCity == nullptr || price < bestPurchasePrice)) {
+            bestPurchasePrice = price;
+            bestPurchaseCity = &city;
+        }
+    }
+
+    if (bestPurchaseCity != nullptr) {
+        if (savedForPlots >= oneQuarter * FixedPoint{bestPurchasePrice}) {
+            if ((savedForPlots + slushFund).AsInt() >= bestPurchasePrice) {
+                GameCore::City::Commands::Request purchaseRequest;
+                if (GameCore::City::Commands::Purchase::MakeRequest(location, &purchaseRequest)) {
+                    if (GameCore::City::Commands::Manager::Edit().CanStart(
+                            bestPurchaseCity, nullptr, purchaseRequest, false, nullptr)) {
+                        GameCore::City::Commands::Manager::Edit().Start(
+                            bestPurchaseCity, nullptr, purchaseRequest);
+
+                        const FixedPoint cost{bestPurchasePrice};
+                        slushFund -= cost - savedForPlots > FixedPoint{0}
+                            ? cost - savedForPlots
+                            : FixedPoint{0};
+                        savedForPlots = savedForPlots - cost > FixedPoint{0}
+                            ? savedForPlots - cost
+                            : FixedPoint{0};
+                        m_currentBalance = m_currentBalance.get() - cost;
+                        return true;
+                    }
+                }
+            }
+        }
+    }
+    return false;
+}
+
+// Linux XP2 RVA 0x20a69f0
+void Economic::PurchasePlots() {
+    FixedPoint & savedForPlots = m_savings.edit()[static_cast<int>(SAVINGS_TYPE::EXPANSION_SAVING)];
+    FixedPoint & slushFund = m_savings.edit()[static_cast<int>(SAVINGS_TYPE::SLUSH_FUND)];
+    FixedPoint oneHalf{0.5f};
+
+    GameCore::Player::Cities & kPlayerCities = m_player->EditCities();
+    for (auto it = kPlayerCities.Begin(); it != kPlayerCities.End(); ++it) {
+        const GameCore::PlotCoord & plotToBuy = it->GetCityBuildAI().GetBestPlotToBuy();
+        if (plotToBuy.IsValid()) {
+            const FixedPoint cost{it->GetGold().GetPlotPurchaseCost(plotToBuy, false)};
+            if (cost >= FixedPoint{0}) {
+                if (savedForPlots + slushFund > cost) {
+                    if (savedForPlots > oneHalf * cost) {
+                        GameCore::City::Commands::Request purchaseRequest;
+                        if (GameCore::City::Commands::Purchase::MakeRequest(
+                                plotToBuy, &purchaseRequest)) {
+                            if (GameCore::City::Commands::Manager::Edit().CanStart(
+                                    &*it, nullptr, purchaseRequest, false, nullptr)) {
+                                GameCore::City::Commands::Manager::Edit().Start(
+                                    &*it, nullptr, purchaseRequest);
+                                slushFund -= cost - savedForPlots > FixedPoint{0}
+                                    ? cost - savedForPlots
+                                    : FixedPoint{0};
+                                savedForPlots = savedForPlots - cost > FixedPoint{0}
+                                    ? savedForPlots - cost
+                                    : FixedPoint{0};
+                                m_currentBalance = m_currentBalance.get() - cost;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// Linux XP2 RVA 0x20a6d80
+void Economic::PayOffTribes() {
+    bool hasCityUnderThreat = false;
+    for (const GameCore::City::Instance & city : m_player->GetCities()) {
+        if (city.GetCityBuildAI().IsUnderThreat()) {
+            hasCityUnderThreat = true;
+            break;
+        }
+    }
+    if (!hasCityUnderThreat) return;
+
+    const GameCore::Map::Instance * const map = Context::Globals::GetMap();
+    const GameCore::Barbarian::Manager & barbManager = GameCore::Barbarian::Manager::Get();
+    const GameCore::Barbarian::Instance * const attackingTribe =
+        barbManager.GetAttackingTribe(m_player->GetID());
+    if (attackingTribe) {
+        const int tribePlotIndex = map->GetPlotIndex(attackingTribe->GetCampLocation());
+        GameCore::Player::Operations::Request bribeRequest;
+        GameCore::Player::Operations::ParameterMap tribeData;
+        tribeData.SetVariant(0xd893a64u, tribePlotIndex);
+        GameCore::Player::Operations::Manager::MakeRequest(
+            m_player->GetID(), GameCore::Player::Operations::Types::BRIBE_CLAN,
+            tribeData, &bribeRequest);
+        if (GameCore::Player::Operations::Manager::CanStart(
+                m_player->GetID(), bribeRequest, false, nullptr)) {
+            GameCore::Messages::PlayerOperation bribeOp(m_player->GetID(), bribeRequest);
+            bribeOp.Execute();
+            return;
+        }
+    }
+
+    const GameCore::Barbarian::Instance * const raidingTribe =
+        barbManager.GetRaidingTribe(m_player->GetID());
+    if (raidingTribe) {
+        const int tribePlotIndex = map->GetPlotIndex(raidingTribe->GetCampLocation());
+        GameCore::Player::Operations::Request bribeRequest;
+        GameCore::Player::Operations::ParameterMap tribeData;
+        tribeData.SetVariant(0xd893a64u, tribePlotIndex);
+        GameCore::Player::Operations::Manager::MakeRequest(
+            m_player->GetID(), GameCore::Player::Operations::Types::BRIBE_CLAN,
+            tribeData, &bribeRequest);
+        if (GameCore::Player::Operations::Manager::CanStart(
+                m_player->GetID(), bribeRequest, false, nullptr)) {
+            GameCore::Messages::PlayerOperation bribeOp(m_player->GetID(), bribeRequest);
+            bribeOp.Execute();
+        }
+    }
 }
 
 } // namespace GameCore::AI
