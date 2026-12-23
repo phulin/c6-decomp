@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "Types/VectorLifetime.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/AI/CivicAnalysis.hpp"
@@ -30,7 +31,7 @@ namespace GameCore::AI {
 // Linux XP2 RVA 0x202a7e0
 CivicAnalysis::CivicAnalysis()
     : m_player(nullptr), m_civic{-1}, m_isOwned(false),
-    m_isFavored(false), m_hasBoost(false), m_isRepeatable(false), m_soloValue{}, m_fullValue{},
+    m_isFavored(false), m_hasBoost(false), m_isRepeatable(false), m_soloValue(0), m_fullValue(0),
     m_turnsToUnlock(-1), m_nextCivicNeeded{-1} {}
 
 // Linux XP2 RVA 0x2037950
