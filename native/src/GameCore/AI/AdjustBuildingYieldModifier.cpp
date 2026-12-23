@@ -1,5 +1,9 @@
 #include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustBuildingYieldModifier.hpp"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Buildings.hpp"
+#include "GameCore/City/Instance.hpp"
 #include "FixedPointT.inl"
 #include "GameCore/Definition/Building.inl"
 #include "GameCore/Definition/DefinitionCollection.inl"
@@ -26,6 +30,23 @@ GameEffectAnalysis::AnalysisData* AdjustBuildingYieldModifier::InitializeData(
     data->m_building = BuildingTypes(int(building));
     data->m_yield = YieldTypes(int(yield));
     return data;
+}
+
+// Linux XP2 RVA 0x20bec20
+bool AdjustBuildingYieldModifier::Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData,
+                                          AiMapChanges&) const {
+    const auto* data = static_cast<const BuildingYieldData*>(baseData);
+    if (!data || !analysis.Player) return false;
+    if (!analysis.City) return true;
+    if (analysis.City->GetBuildings().HasBuilding(data->m_building)) {
+        const auto bonus = ValueManager::NormalizeYields(
+            analysis.City->CalculateYieldFromOwnedBuilding(data->m_building, data->m_yield) * data->m_amount,
+            data->m_yield, analysis.Player);
+        const auto normalBonus = ValueManager::DiscountTimedIncomeStream(
+            bonus, FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
+        analysis.ExpectedBonusValue += normalBonus.AsInt();
+    }
+    return true;
 }
 
 } // namespace GameCore::AI
