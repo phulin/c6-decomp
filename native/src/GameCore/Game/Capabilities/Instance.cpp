@@ -7,16 +7,6 @@ namespace GameCore::Game::Capabilities {
 // Linux XP2 RVA 0x2965ac0
 Instance::Instance(uint hType) : m_hType(hType), m_pkPlayerAllowances(nullptr) {}
 
-// Linux XP2 RVA 0x2965af0
-uint Instance::GetType() const {
-    return m_hType;
-}
-
-// Linux XP2 RVA 0x2965b00
-void Instance::SetAllowances(const PlayerAllowances* allowances) {
-    m_pkPlayerAllowances = allowances;
-}
-
 // Linux XP2 RVA 0x2965b70
 AllowanceTypes Instance::GetAllowance(PlayerTypes player) const {
     return m_pkPlayerAllowances ? m_pkPlayerAllowances->Get(player) : AllowanceTypes::Full;
