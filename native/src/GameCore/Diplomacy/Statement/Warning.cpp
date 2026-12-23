@@ -38,24 +38,22 @@ GameCore::PromiseTypes Warning::GetPromiseType(Types::Type eStatementType) {
 // Linux XP2 RVA 0x291c280
 void Warning::Process(GameCore::Diplomacy::Session::Instance * pkSession) {
     if (GetResponseType() == ResponseTypes::Type::INITIAL) {
-        auto * toPlayer = &GameCore::Player::Manager::GetInstance().GetPlayer(GetToPlayer());
+        auto & toPlayer = GameCore::Player::Manager::GetInstance().GetPlayer(GetToPlayer());
         const auto & definitions = GameCore::Definitions::GetDiplomaticAction_XP2Definitions();
-        auto definition = definitions.begin();
-        const auto definitionsEnd = definitions.end();
-        for (; definition != definitionsEnd; ++definition) {
-            if ((*definition)->GetPromiseTypeHash() == static_cast<uint32>(GetPromiseType(GetType()))) {
+        for (auto * const & singleDef : definitions) {
+            if (singleDef->GetPromiseTypeHash() == static_cast<uint32>(GetPromiseType(GetType()))) {
                 GameCore::Player::Congress::Edit(GetFromPlayer()).ChangeDiplomaticFavor(
-                    -(*definition)->GetFavorCost(), GameCore::FavorChangeReason::REQUEST);
+                    -singleDef->GetFavorCost(), GameCore::FavorChangeReason::REQUEST);
                 break;
             }
         }
 
-        if (toPlayer->IsAI()) {
+        if (toPlayer.IsAI()) {
             GameCore::Diplomacy::Action::SetPromise * action =
                 GameCore::Diplomacy::Action::SetPromise::Create(
                     GetFromPlayer(), GetToPlayer(), GetPromiseType(GetType()),
                     GameCore::Context::Globals::GetGame()->GetCurrentGameTurn(), false);
-            const auto result = toPlayer->GetDiplomaticAI().ProcessAction(*action, GetFromPlayer());
+            const auto result = toPlayer.GetDiplomaticAI().ProcessAction(*action, GetFromPlayer());
             delete action;
 
             if (result == GameCore::Diplomacy::Deal::ProposalAction::ACCEPTED) {

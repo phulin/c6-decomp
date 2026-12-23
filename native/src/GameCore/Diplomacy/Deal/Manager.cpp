@@ -458,8 +458,12 @@ ValidationResult Manager::SendWorkingDeal(ProposalAction eAction, PlayerTypes eT
     case ProposalAction::INSPECT: {
         const int iItemCountFromPlayer1 = pkDeal->GetItemCount(pkDeal->GetPlayer1(), pkDeal->GetPlayer2(), Item::Types::ALL, UINT32_MAX);
         const int iItemCountFromPlayer2 = pkDeal->GetItemCount(pkDeal->GetPlayer2(), pkDeal->GetPlayer1(), Item::Types::ALL, UINT32_MAX);
-        const bool bGift = (iItemCountFromPlayer1 > 0 && iItemCountFromPlayer2 == 0 && pkDeal->GetPlayer1() == eThisPlayer) ||
-                           (iItemCountFromPlayer2 > 0 && iItemCountFromPlayer1 == 0 && pkDeal->GetPlayer2() == eThisPlayer);
+        bool bGift = false;
+        if (iItemCountFromPlayer1 > 0 && iItemCountFromPlayer2 == 0) {
+            bGift = pkDeal->GetPlayer1() == eThisPlayer;
+        } else if (iItemCountFromPlayer1 == 0 && iItemCountFromPlayer2 > 0) {
+            bGift = pkDeal->GetPlayer2() == eThisPlayer;
+        }
         pkDeal->SetIsDemand(false);
         pkDeal->SetIsGift(bGift);
         break;
@@ -472,24 +476,50 @@ ValidationResult Manager::SendWorkingDeal(ProposalAction eAction, PlayerTypes eT
         break;
     }
 
-    Player::Manager& players = Player::Manager::GetInstance();
-    const bool bOtherIsHuman = players.IsHuman(eOtherPlayer);
-    const bool bThisIsHuman = players.IsHuman(eThisPlayer);
+    const bool bOtherIsHuman = Player::Manager::GetInstance().IsHuman(eOtherPlayer);
+    const bool bThisIsHuman = Player::Manager::GetInstance().IsHuman(eThisPlayer);
     const bool bImmediate = eRespondingToAction == ProposalAction::EQUALIZE || eRespondingToAction == ProposalAction::INSPECT;
     if (!bOtherIsHuman) {
-        if (!bThisIsHuman || (eAction >= ProposalAction::ADJUSTED && eAction <= ProposalAction::INSPECT)) {
-            ProcessDeal(eAction, eThisPlayer, eOtherPlayer, *pkDeal, bThisIsHuman);
+        if (!bThisIsHuman) {
+            ProcessDeal(eAction, eThisPlayer, eOtherPlayer, *pkDeal, false);
             return ValidationResult::VALID;
         }
-    } else if (bThisIsHuman && eThisPlayer != players.GetLocalPlayer()) {
-        return ValidationResult::VALID;
+        if (eAction >= ProposalAction::ADJUSTED && eAction <= ProposalAction::INSPECT) {
+            ProcessDeal(eAction, eThisPlayer, eOtherPlayer, *pkDeal, true);
+            return ValidationResult::VALID;
+        }
     }
 
-    PendingDeal kPendingDeal(eThisPlayer, eOtherPlayer);
-    ms_kPendingDeals.push_back(kPendingDeal);
-    if ((bThisIsHuman || (eOtherPlayer == players.GetLocalPlayer() && !bImmediate)) &&
-        (eAction == ProposalAction::ACCEPTED || eAction == ProposalAction::REJECTED ||
-         eAction == ProposalAction::CLOSED || eAction == ProposalAction::REJECTED_PERMANENT)) {
+    bool bSendStatement = false;
+    if (bOtherIsHuman) {
+        const PlayerTypes localPlayer = Player::Manager::GetInstance().GetLocalPlayer();
+        if (bThisIsHuman) {
+            if (eThisPlayer != localPlayer) return ValidationResult::VALID;
+            const uint actionIndex = static_cast<uint>(eAction) - 1;
+            if (actionIndex >= 12) {
+                bSendStatement = false;
+            } else {
+                bSendStatement = ((0x883u >> actionIndex) & 1u) != 0;
+            }
+        } else if ((static_cast<uint>(eRespondingToAction) | 1u) != 7u && eOtherPlayer == localPlayer) {
+            const uint actionIndex = static_cast<uint>(eAction) - 1;
+            if (actionIndex >= 12) {
+                bSendStatement = false;
+            } else {
+                bSendStatement = ((0x883u >> actionIndex) & 1u) != 0;
+            }
+        }
+    }
+
+    for (auto i = ms_kPendingDeals.begin(); i != ms_kPendingDeals.end(); ++i) {
+        if (i->GetFromPlayer() == eThisPlayer) (void)i->GetToPlayer();
+    }
+
+    {
+        PendingDeal kPendingDeal(eThisPlayer, eOtherPlayer);
+        ms_kPendingDeals.push_back(kPendingDeal);
+    }
+    if (bSendStatement) {
         Messages::DiplomacyDeal kMessage;
         kMessage.Init(eAction, eThisPlayer, eOtherPlayer, *pkDeal);
         Messages::Manager::BroadcastMessage(kMessage);
