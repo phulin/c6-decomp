@@ -751,16 +751,15 @@ void CultureAi::PurchaseAndSlotPolicies(GameCore::CivicTypes completedCivic) {
     const GameCore::FixedPoint discountRate = m_player->GetGrandStrategicAI().GetPlayerDiscount();
     m_changingGovernment = true;
     for (int i = 0; i < numGovernments; ++i) {
-        const auto * government = allGovts.At(static_cast<unsigned int>(i));
-        const GameCore::GovernmentTypes govtType{
-            static_cast<int>(government->GetCollectionIndex())};
+        const GameCore::GovernmentTypes govtType{i};
         if (!GetCulture().CanChangeGovernment(govtType) &&
             GetCulture().GetCurrentGovernment() != govtType)
             continue;
-        const int horizon = Context::Globals::GetGame()->GetGlobalAi().GetHorizon(
-            ValueHorizon::SHORT);
+        const auto * government = allGovts.At(static_cast<unsigned int>(i));
         const GameCore::FixedPoint govtValue = ValueManager::Value(
-            govtType, discountRate, 0, horizon, *m_player,
+            govtType, discountRate, 0,
+            Context::Globals::GetGame()->GetGlobalAi().GetHorizon(ValueHorizon::SHORT),
+            *m_player,
             &m_governmentModifiers[static_cast<std::size_t>(i)]);
         if (bestGovernment == GameCore::GovernmentTypes{-1} || govtValue > bestValue) {
             bestGovernment = govtType;
@@ -774,9 +773,11 @@ void CultureAi::PurchaseAndSlotPolicies(GameCore::CivicTypes completedCivic) {
             static_cast<int>(bestGovernment), 0);
         message.Execute();
         if (log != nullptr && log->IsEnabled()) {
+            const auto & governments = Definitions::GetGovernmentDefinitions();
             const int turn = Context::Globals::GetGame()->GetCurrentGameTurn();
             const GameCore::PlayerTypes playerId = m_player->GetID();
-            const auto * government = allGovts.At(static_cast<unsigned int>(bestGovernment));
+            const auto * government = governments.At(
+                static_cast<unsigned int>(bestGovernment));
             log->Message("%d, %d, Government Change, %s", turn, playerId,
                          government->GetGovernmentType());
         }
@@ -788,9 +789,10 @@ void CultureAi::PurchaseAndSlotPolicies(GameCore::CivicTypes completedCivic) {
     for (int slot = 0; slot < numSlots; ++slot) {
         const GameCore::PolicyTypes originalPolicy = GetCulture().GetSlotPolicy(slot);
         GameCore::PolicyTypes bestPolicy{-1};
-        GameCore::FixedPoint bestPolicyScore{-1};
+        GameCore::FixedPoint bestPolicyScore = originalPolicy == GameCore::PolicyTypes{-1}
+            ? GameCore::FixedPoint{-1}
+            : m_policyAnalyzers.get()[static_cast<std::size_t>(originalPolicy)].Value();
         if (originalPolicy != GameCore::PolicyTypes{-1}) {
-            bestPolicyScore = m_policyAnalyzers.get()[static_cast<std::size_t>(originalPolicy)].Value();
             if (!GetCulture().IsPolicyObsolete(originalPolicy)) {
                 bestPolicy = originalPolicy;
             } else {
@@ -800,12 +802,11 @@ void CultureAi::PurchaseAndSlotPolicies(GameCore::CivicTypes completedCivic) {
 
         for (int i = 0; i < numPolicies; ++i) {
             const GameCore::PolicyTypes policy{ i };
-            const GameCore::FixedPoint policyValue =
-                m_policyAnalyzers.get()[static_cast<std::size_t>(i)].Value();
-            if (policyValue > bestPolicyScore && GetCulture().CanSlotPolicy(policy, slot) &&
+            if (m_policyAnalyzers.get()[static_cast<std::size_t>(i)].Value() > bestPolicyScore &&
+                GetCulture().CanSlotPolicy(policy, slot) &&
                 !GetCulture().IsPolicyObsolete(policy)) {
                 bestPolicy = policy;
-                bestPolicyScore = policyValue;
+                bestPolicyScore = m_policyAnalyzers.get()[static_cast<std::size_t>(i)].Value();
             }
         }
 
@@ -815,9 +816,10 @@ void CultureAi::PurchaseAndSlotPolicies(GameCore::CivicTypes completedCivic) {
             static_cast<int>(bestPolicy), slot);
         message.Execute();
         if (log != nullptr && log->IsEnabled()) {
+            const auto & policies = Definitions::GetPolicyDefinitions();
             const int turn = Context::Globals::GetGame()->GetCurrentGameTurn();
             const GameCore::PlayerTypes playerId = m_player->GetID();
-            const auto * policy = policyDefinitions.At(static_cast<unsigned int>(bestPolicy));
+            const auto * policy = policies.At(static_cast<unsigned int>(bestPolicy));
             log->Message("%d, %d, Slot Policy, %s, %d", turn, playerId,
                          policy->GetPolicyType(), bestPolicyScore.AsInt());
         }
