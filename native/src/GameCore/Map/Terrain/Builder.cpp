@@ -1283,27 +1283,28 @@ bool Builder::_SetTerrainType(Map::Plot::Instance* pkPlot, TerrainTypes eNewValu
                 const auto* pkRiverDirection3Plot = pkMap->GetAdjacentPlot(kLocation, DirectionTypes{3});
                 if (pkPlot->IsRiver()) {
                     int iRemovedRiverEdges = 0;
-#define XP2_CLEAR_RIVER_EDGE(PLOT, FLAG, ADJACENT, DIRECTION) \
-                    if ((PLOT) && (ADJACENT) && (PLOT)->m_kConstants.FLAG) { \
+#define XP2_CLEAR_RIVER_EDGE(PLOT, FLAG, TEST, ADJACENT, DIRECTION) \
+                    if ((PLOT) && (ADJACENT) && (PLOT)->TEST()) { \
                         (PLOT)->m_kConstants.FLAG = false; \
                         ++iRemovedRiverEdges; \
                         Reporting::Event::Send(Reporting::Event::Type(0x932ee748), kLocation, DIRECTION, \
                                                (ADJACENT)->GetX(), (ADJACENT)->GetY()); \
                     }
-                    XP2_CLEAR_RIVER_EDGE(pkDirection0Plot, m_bNEOfRiver, pkDirection0Plot, 0)
-                    XP2_CLEAR_RIVER_EDGE(pkPlot, m_bWOfRiver, pkRiverDirection1Plot, 1)
-                    XP2_CLEAR_RIVER_EDGE(pkPlot, m_bNWOfRiver, pkRiverDirection2Plot, 2)
-                    XP2_CLEAR_RIVER_EDGE(pkPlot, m_bNEOfRiver, pkRiverDirection3Plot, 3)
-                    XP2_CLEAR_RIVER_EDGE(pkDirection4Plot, m_bWOfRiver, pkDirection4Plot, 4)
-                    XP2_CLEAR_RIVER_EDGE(pkDirection5Plot, m_bNWOfRiver, pkDirection5Plot, 5)
+                    XP2_CLEAR_RIVER_EDGE(pkPlot, m_bNEOfRiver, IsNEOfRiver, pkRiverDirection3Plot, 3)
+                    XP2_CLEAR_RIVER_EDGE(pkPlot, m_bNWOfRiver, IsNWOfRiver, pkRiverDirection2Plot, 2)
+                    XP2_CLEAR_RIVER_EDGE(pkPlot, m_bWOfRiver, IsWOfRiver, pkRiverDirection1Plot, 1)
+                    XP2_CLEAR_RIVER_EDGE(pkDirection0Plot, m_bNEOfRiver, IsNEOfRiver, pkDirection0Plot, 0)
+                    XP2_CLEAR_RIVER_EDGE(pkDirection5Plot, m_bNWOfRiver, IsNWOfRiver, pkDirection5Plot, 5)
+                    XP2_CLEAR_RIVER_EDGE(pkDirection4Plot, m_bWOfRiver, IsWOfRiver, pkDirection4Plot, 4)
 #undef XP2_CLEAR_RIVER_EDGE
-                    if (iRemovedRiverEdges) {
-                        if (auto* pkArea = pkPlot->GetArea()) pkArea->ChangeRiverEdgeCount(-iRemovedRiverEdges);
-                        pkPlot->UpdateRiverCrossing();
-                        if (pkDirection0Plot) pkDirection0Plot->UpdateRiverCrossing();
-                        if (pkDirection4Plot) pkDirection4Plot->UpdateRiverCrossing();
-                        if (pkDirection5Plot) pkDirection5Plot->UpdateRiverCrossing();
+                    pkPlot->UpdateRiverCrossing();
+                    for (int iDirection = 0; iDirection < 6; ++iDirection) {
+                        auto* pkNeighborPlot = pkMap->EditAdjacentPlot(
+                            kLocation, static_cast<DirectionTypes>(iDirection));
+                        if (pkNeighborPlot) pkNeighborPlot->UpdateRiverCrossing();
                     }
+                    if (auto* pkArea = pkPlot->GetArea())
+                        pkArea->ChangeRiverEdgeCount(-iRemovedRiverEdges);
                 }
             }
             auto* pkDirection0Plot = pkMap->EditAdjacentPlot(kLocation, DirectionTypes{0});
@@ -1313,19 +1314,19 @@ bool Builder::_SetTerrainType(Map::Plot::Instance* pkPlot, TerrainTypes eNewValu
             auto* pkDirection4Plot = pkMap->EditAdjacentPlot(kLocation, DirectionTypes{4});
             auto* pkDirection5Plot = pkMap->EditAdjacentPlot(kLocation, DirectionTypes{5});
             bool bChangedCliff = false;
-#define XP2_CLEAR_CLIFF_EDGE(PLOT, FLAG, ADJACENT, DIRECTION) \
-            if ((PLOT) && (ADJACENT) && (PLOT)->m_kConstants.FLAG) { \
+#define XP2_CLEAR_CLIFF_EDGE(PLOT, FLAG, TEST, ADJACENT, DIRECTION) \
+            if ((PLOT) && (ADJACENT) && (PLOT)->TEST()) { \
                 (PLOT)->m_kConstants.FLAG = false; \
                 bChangedCliff = true; \
                 Reporting::Event::Send(Reporting::Event::Type(0xbad6985f), kLocation, DIRECTION, \
                                        (ADJACENT)->GetX(), (ADJACENT)->GetY()); \
             }
-            XP2_CLEAR_CLIFF_EDGE(pkDirection0Plot, m_bNEOfCliff, pkDirection0Plot, 0)
-            XP2_CLEAR_CLIFF_EDGE(pkPlot, m_bWOfCliff, pkDirection1Plot, 1)
-            XP2_CLEAR_CLIFF_EDGE(pkPlot, m_bNWOfCliff, pkDirection2Plot, 2)
-            XP2_CLEAR_CLIFF_EDGE(pkPlot, m_bNEOfCliff, pkDirection3Plot, 3)
-            XP2_CLEAR_CLIFF_EDGE(pkDirection4Plot, m_bWOfCliff, pkDirection4Plot, 4)
-            XP2_CLEAR_CLIFF_EDGE(pkDirection5Plot, m_bNWOfCliff, pkDirection5Plot, 5)
+            XP2_CLEAR_CLIFF_EDGE(pkPlot, m_bNEOfCliff, IsNEOfCliff, pkDirection3Plot, 3)
+            XP2_CLEAR_CLIFF_EDGE(pkPlot, m_bNWOfCliff, IsNWOfCliff, pkDirection2Plot, 2)
+            XP2_CLEAR_CLIFF_EDGE(pkPlot, m_bWOfCliff, IsWOfCliff, pkDirection1Plot, 1)
+            XP2_CLEAR_CLIFF_EDGE(pkDirection0Plot, m_bNEOfCliff, IsNEOfCliff, pkDirection0Plot, 0)
+            XP2_CLEAR_CLIFF_EDGE(pkDirection5Plot, m_bNWOfCliff, IsNWOfCliff, pkDirection5Plot, 5)
+            XP2_CLEAR_CLIFF_EDGE(pkDirection4Plot, m_bWOfCliff, IsWOfCliff, pkDirection4Plot, 4)
 #undef XP2_CLEAR_CLIFF_EDGE
             if (bChangedCliff) {
                 pkPlot->UpdateCliffCrossing();
