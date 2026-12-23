@@ -80,6 +80,11 @@ class RenderTest(unittest.TestCase):
         self.assertIn("using CInstance::Initialize;",
                       self.draw(record("GameCore::Unit::Instance")))
 
+    def test_factory_can_initialize_shared_behavior_tree_data(self):
+        self.assertIn("friend class Factory;",
+                      self.draw(record("GameCore::AI::BehaviorTree::SharedData",
+                                       template_decl="template<class T>")))
+
     def test_behavior_tree_manager_can_run_private_turn_methods(self):
         self.assertIn("friend class Manager;",
                       self.draw(record("GameCore::AI::BehaviorTree::BehaviorTree")))

@@ -379,6 +379,8 @@ def _render(record, records, problems, parents, anonymous):
     # these callers use their collaborators' nonpublic members.
     friends = {
         "Lua::Table::Field": [("Table", "0x27754d0, 0x2785eb0, 0x278b810")],
+        "GameCore::AI::BehaviorTree::SharedData": [
+            ("Factory", "0x26e1a88, 0x26e1b9b, 0x26e1dc8")],
         "GameCore::AI::BehaviorTree::BehaviorTree": [
             ("Manager", "0x26e4e70, 0x26e4f0e, 0x26e53fe, 0x26e546e")],
         "GameCore::Shared::GameSummaryRepository": [
