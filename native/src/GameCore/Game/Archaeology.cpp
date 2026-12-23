@@ -159,9 +159,9 @@ void Archaeology::GenerateNavalSites() {
 
 // Linux XP2 RVA 0x295f060
 void Archaeology::GenerateAntiquitySites(bool bWater, int iTargetNumber) {
-    const GameCore::ResourceTypes eAntiquitySite = GameCore::Types::GetIndex(
+    GameCore::ResourceTypes eAntiquitySite = GameCore::Types::GetIndex(
         static_cast<GameCore::ResourceTypes>(GameCore::Utilities::MakeHash("RESOURCE_ANTIQUITY_SITE")));
-    const GameCore::ResourceTypes eShipwreck = GameCore::Types::GetIndex(
+    GameCore::ResourceTypes eShipwreck = GameCore::Types::GetIndex(
         static_cast<GameCore::ResourceTypes>(GameCore::Utilities::MakeHash("RESOURCE_SHIPWRECK")));
     if (bWater) {
         if (m_bSeaSitesGenerated.get()) return;
@@ -178,15 +178,16 @@ void Archaeology::GenerateAntiquitySites(bool bWater, int iTargetNumber) {
     const GameCore::Game::History::MomentList & kMoments = kHistoryManager.GetMomentList();
     m_kTempMap.clear();
     for (int iMomentIndex = 0; iMomentIndex < static_cast<int>(kMoments.size()); ++iMomentIndex) {
-        const GameCore::Game::History::Moment kMoment(kMoments[iMomentIndex]);
+        GameCore::Game::History::Moment kMoment(kMoments[iMomentIndex]);
         if (kMoment.GetType() != static_cast<GameCore::MomentTypes>(0xe1a9060b) &&
             kMoment.GetType() != static_cast<GameCore::MomentTypes>(0xcc33031a) &&
             kMoment.GetType() != static_cast<GameCore::MomentTypes>(0xba979044) &&
             kMoment.GetType() != static_cast<GameCore::MomentTypes>(0x9c51164c) &&
             kMoment.GetType() != static_cast<GameCore::MomentTypes>(0x4f0a785e)) continue;
+        const GameCore::MomentTypes eMomentType = kMoment.GetType();
         if (bWater) {
-            if (kMoment.GetType() != static_cast<GameCore::MomentTypes>(0x4f0a785e)) continue;
-        } else if (kMoment.GetType() == static_cast<GameCore::MomentTypes>(0x4f0a785e)) {
+            if (eMomentType != static_cast<GameCore::MomentTypes>(0x4f0a785e)) continue;
+        } else if (eMomentType == static_cast<GameCore::MomentTypes>(0x4f0a785e)) {
             continue;
         }
         if (!kMoment.GetActionPlot().IsValid()) continue;
@@ -204,17 +205,18 @@ void Archaeology::GenerateAntiquitySites(bool bWater, int iTargetNumber) {
             const GameCore::Map::Plot::Instance * neighbor = kMap.GetAdjacentPlot(
                 pkPlot->GetLocation(), static_cast<GameCore::DirectionTypes>(i));
             if (!neighbor || HavePlot(neighbor->GetIndex())) continue;
-            const int iNeighborIndex = neighbor->GetIndex();
-            if (CanHaveAntiquitySite(iNeighborIndex, !bWater, bWater) && ClearWithinOneHex(iNeighborIndex)) {
-                const int iScore = GetAntiquitySitePriority(iNeighborIndex) * 50;
+            if (CanHaveAntiquitySite(neighbor->GetIndex(), !bWater, bWater) &&
+                ClearWithinOneHex(neighbor->GetIndex())) {
+                const int iScore = GetAntiquitySitePriority(neighbor->GetIndex()) * 50;
                 const GameCore::Game::TempArchaeologicalRecord kRec(iScore, iMomentIndex);
-                m_kTempMap[iNeighborIndex] = kRec;
+                const int iMapIndex = neighbor->GetIndex();
+                m_kTempMap[iMapIndex] = kRec;
             }
         }
     }
 
     if (static_cast<int>(m_kTempMap.size()) < iTargetNumber) {
-        const int numPlots = kMap.GetPlotCount();
+        int numPlots = kMap.GetPlotCount();
         for (int iPlotIndex = 0; iPlotIndex < numPlots; ++iPlotIndex) {
             if (CanHaveAntiquitySite(iPlotIndex, !bWater, bWater) && ClearWithinOneHex(iPlotIndex)) {
                 const GameCore::Game::TempArchaeologicalRecord kRec(
@@ -227,7 +229,7 @@ void Archaeology::GenerateAntiquitySites(bool bWater, int iTargetNumber) {
     GameCore::Game::ArchaeologySiteList aPossibleSites;
     for (GameCore::Game::TempArchaeologicalMap::const_iterator it = m_kTempMap.begin();
          it != m_kTempMap.end(); ++it) {
-        const GameCore::Game::TempVectorRecord kVectorRecord(it->first,
+        GameCore::Game::TempVectorRecord kVectorRecord(it->first,
             it->second.m_iPriority, it->second.m_iMomentIndex);
         aPossibleSites.push_back(kVectorRecord);
     }
@@ -278,11 +280,11 @@ GameCore::GreatWorkTypes Archaeology::AssignArtifactType(
     const GameCore::Map::Plot::Instance * pkPlot) const {
     const GameCore::Definition::EraCollection & kEras = GameCore::Definitions::GetEraDefinitions();
     const GameCore::Definition::GreatWorkCollection & kGreatWorks = GameCore::Definitions::GetGreatWorkDefinitions();
-    const int iItemIndex = GetObjectAtPlot(pkPlot->GetIndex());
+    int iItemIndex = GetObjectAtPlot(pkPlot->GetIndex());
     if (iItemIndex == -1) return static_cast<GameCore::GreatWorkTypes>(-1);
     const Data::TypedVariant *const pRelicProp = pkPlot->GetDynamicProperties().FindVariant(0x311d2410);
     if (pRelicProp) {
-        const int iGreatWorkTypeHash = static_cast<int>(*pRelicProp);
+        int iGreatWorkTypeHash = static_cast<int>(*pRelicProp);
         const GameCore::Definition::GreatWork *const pkGreatWorkInfo =
             GameCore::Definitions::GetGreatWorkDefinitions().Find(static_cast<uint32>(iGreatWorkTypeHash));
         if (pkGreatWorkInfo) return static_cast<GameCore::GreatWorkTypes>(pkGreatWorkInfo->GetCollectionIndex());
@@ -290,14 +292,14 @@ GameCore::GreatWorkTypes Archaeology::AssignArtifactType(
 
     int iEra1Chronology = static_cast<int>(kEras.GetCount()) - 1;
     int iEra2Chronology = static_cast<int>(kEras.GetCount()) - 1;
-    const GameCore::EraTypes eEra1 = m_vkArchaeologyList.get()[iItemIndex].m_eActingPlayerEra;
-    const GameCore::EraTypes eEra2 = m_vkArchaeologyList.get()[iItemIndex].m_eTargetPlayerEra;
+    GameCore::EraTypes eEra1 = m_vkArchaeologyList.get()[iItemIndex].m_eActingPlayerEra;
+    GameCore::EraTypes eEra2 = m_vkArchaeologyList.get()[iItemIndex].m_eTargetPlayerEra;
     GameCore::Definition::EraReference eraRef =
         GameCore::Definitions::GetEraDefinitions().At(static_cast<uint32>(eEra1));
     if (eraRef) iEra1Chronology = eraRef->GetChronologyIndex();
     eraRef = GameCore::Definitions::GetEraDefinitions().At(static_cast<uint32>(eEra2));
     if (eraRef) iEra2Chronology = eraRef->GetChronologyIndex();
-    const GameCore::EraTypes eOldestEra = iEra1Chronology < iEra2Chronology ? eEra1 : eEra2;
+    GameCore::EraTypes eOldestEra = iEra1Chronology < iEra2Chronology ? eEra1 : eEra2;
 
     eastl::vector<int, eastl::allocator> aArtifactsUsed;
     const int zero = 0;
@@ -437,14 +439,14 @@ void Archaeology::RecordSite(GameCore::Game::TempVectorRecord & kRec,
     GameCore::Map::Instance * pkMap = Context::Globals::EditMap();
     GameCore::Map::Resource::Builder & kBuilder = pkMap->GetResourceBuilder();
     const GameCore::Map::Plot::Instance * pkPlot = pkMap->GetPlot(kRec.m_iMapIndex);
-    const GameCore::PlotCoord kLocation = pkPlot->GetLocation();
+    GameCore::PlotCoord kLocation = pkPlot->GetLocation();
     GameCore::Game::ArtifactType eArtifactType = GameCore::Game::ArtifactType::NO_TYPE;
     GameCore::PlayerTypes eActingPlayerID = GameCore::PlayerTypes::NO_PLAYER;
     GameCore::PlayerTypes eTargetPlayerID = GameCore::PlayerTypes::NO_PLAYER;
     GameCore::EraTypes eActingPlayerEra = GameCore::EraTypes::NO_ERA;
     GameCore::EraTypes eTargetPlayerEra = GameCore::EraTypes::NO_ERA;
     if (kRec.m_iMomentIndex >= 0) {
-        const GameCore::Game::History::Moment kMoment(kMoments[kRec.m_iMomentIndex]);
+        GameCore::Game::History::Moment kMoment(kMoments[kRec.m_iMomentIndex]);
         switch (kMoment.GetType()) {
         case static_cast<GameCore::MomentTypes>(0x9c51164c): eArtifactType = static_cast<GameCore::Game::ArtifactType>(1); break;
         case static_cast<GameCore::MomentTypes>(0xcc33031a):
@@ -477,7 +479,7 @@ void Archaeology::RecordSite(GameCore::Game::TempVectorRecord & kRec,
     if (static_cast<int>(eTargetPlayerEra) > Context::Globals::GetParameters()->ARCHAEOLOGY_MAX_ERA())
         eTargetPlayerEra = static_cast<GameCore::EraTypes>(
             Context::Globals::GetParameters()->ARCHAEOLOGY_MAX_ERA());
-    const GameCore::ResourceTypes eResource =
+    GameCore::ResourceTypes eResource =
         eArtifactType == static_cast<GameCore::Game::ArtifactType>(4) ? eShipwreck : eAntiquitySite;
     if (eResource != GameCore::ResourceTypes::NO_RESOURCE) {
         WriteRecord(eArtifactType, kLocation, eActingPlayerID, eActingPlayerEra,
