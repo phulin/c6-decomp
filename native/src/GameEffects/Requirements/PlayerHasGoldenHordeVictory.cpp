@@ -154,21 +154,20 @@ void PlayerHasGoldenHordeVictory::AwardPoints(PlayerScoreVec& points,
 // Linux XP2 RVA 0x2382700
 GameEffects::RequirementState PlayerHasGoldenHordeVictory::Test() {
     GameEffects::IGameInterface* gameInterface = GetContext()->QueryInterface<GameEffects::IGameInterface>();
-    GameEffects::RequirementState state = GameEffects::RequirementState::NotMet;
     if (gameInterface) {
-        const auto& subjectObject = GetSubject();
-        GameEffects::IPlayerInterface* playerInterface = subjectObject->QueryInterface<GameEffects::IPlayerInterface>();
-        if (!playerInterface) playerInterface = subjectObject->QueryInterface<GameEffects::IPlayerInterface>();
+        GameEffects::IPlayerInterface* playerInterface = GetSubject()->QueryInterface<GameEffects::IPlayerInterface>();
+        if (!playerInterface) playerInterface = GetSubject()->QueryInterface<GameEffects::IPlayerInterface>();
         if (playerInterface) {
-            const GameCore::PlayerTypes playerID = playerInterface->GetPlayerId();
+            auto playerID = playerInterface->GetPlayerId();
             const GameCore::Game::Instance* game = gameInterface->GetGame();
             if (game) {
                 const auto& players = game->GetPlayerManager().GetAliveMajors();
-                if (std::any_of(players.begin(), players.end(),
+                const bool hasOurPlayer = std::any_of(players.begin(), players.end(),
                     // Linux XP2 RVA 0x2402410
                     [&playerID](const GameCore::Player::Instance* player) {
                         return player->GetID() == playerID;
-                    })) {
+                    });
+                if (hasOurPlayer) {
                     PlayerScoreVec points;
                     CalculatePoints(points, players, GetBarbariansKilledScore);
                     CalculatePoints(points, players, GetBarbariansCampsClearedScore);
@@ -176,7 +175,7 @@ GameEffects::RequirementState PlayerHasGoldenHordeVictory::Test() {
                     FilterByHighestScore(points);
                     if (ContainsPlayer(points, playerID)) {
                         if (points.size() == 1) {
-                            state = GameEffects::RequirementState::Met;
+                            return GameEffects::RequirementState::Met;
                         } else {
                             PlayerScoreVec scores;
                             GameCore::Player::List tied;
@@ -189,18 +188,19 @@ GameEffects::RequirementState PlayerHasGoldenHordeVictory::Test() {
 
                             CalculatePoints(scores, tied, GetPlayerScore);
                             if (ContainsPlayer(scores, playerID)) {
-                                if (scores.size() == 1) {
-                                    state = GameEffects::RequirementState::Met;
+                                // XP2 checks the original points again after calculating tie scores.
+                                if (points.size() == 1) {
+                                    return GameEffects::RequirementState::Met;
                                 } else {
-                                    const auto first = std::min_element(scores.begin(), scores.end(),
+                                    const auto first = std::min_element(scores.cbegin(), scores.cend(),
                                         // Linux XP2 RVA 0x23f8fb0
                                         [](const PlayerScoreVec::value_type& a,
                                            const PlayerScoreVec::value_type& b) {
                                             return std::get<0>(a)->GetID() < std::get<0>(b)->GetID();
                                         });
-                                    if (first != scores.end()
+                                    if (first != scores.cend()
                                         && std::get<0>(*first)->GetID() == playerID)
-                                        state = GameEffects::RequirementState::Met;
+                                        return GameEffects::RequirementState::Met;
                                 }
                             }
                         }
@@ -209,7 +209,7 @@ GameEffects::RequirementState PlayerHasGoldenHordeVictory::Test() {
             }
         }
     }
-    return state;
+    return GameEffects::RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements

@@ -66,17 +66,19 @@ bool CityOccupied::OnInitialize(const RequirementParameters& parameters) {
 
 // Linux XP2 RVA 0x23b3c70
 RequirementState CityOccupied::Test() {
-    const auto* context = GetContext()->QueryInterface<IPlayerInterface>();
-    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
-    if (!context || !subject) return RequirementState::NotMet;
-    const auto* owner = context->GetPlayer();
-    const auto* occupier = subject->GetPlayer();
-    const auto ownerId = owner->GetID();
-    const auto occupierId = occupier->GetID();
-    for (auto id : GameCore::Player::Manager::GetInstance().GetAliveIDs()) {
-        if (id == occupierId || (id != ownerId && m_onlyOwnersCity)) continue;
-        const bool occupyingOriginalCity = occupier->GetDiplomacy().IsOccupyingOriginalCity(id);
-        if (occupyingOriginalCity) return RequirementState::Met;
+    auto* ownerPlayerInterface = GetContext()->QueryInterface<IPlayerInterface>();
+    auto* opponentPlayerInterface = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (ownerPlayerInterface && opponentPlayerInterface) {
+        const auto* playerOwner = ownerPlayerInterface->GetPlayer();
+        const auto* playerOpponent = opponentPlayerInterface->GetPlayer();
+        const auto ownerId = playerOwner->GetID();
+        const auto opponentId = playerOpponent->GetID();
+        for (auto playerId : GameCore::Player::Manager::GetInstance().GetAliveIDs()) {
+            if (playerId != opponentId && (!m_onlyOwnersCity || playerId == ownerId)) {
+                if (playerOpponent->GetDiplomacy().IsOccupyingOriginalCity(playerId))
+                    return RequirementState::Met;
+            }
+        }
     }
     return RequirementState::NotMet;
 }
