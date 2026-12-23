@@ -1,3 +1,4 @@
+#include "Platform/JobSet.inl"
 #include "GameCore/Message/Functions.inl"
 #include "FixedPointT.inl"
 #include "FAutoVariableCopy.inl"

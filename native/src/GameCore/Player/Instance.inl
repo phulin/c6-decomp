@@ -7,7 +7,7 @@ namespace GameCore::Player {
 
 // Linux XP2 RVA 0x1fd02a0
 inline GameCore::Player::Signals & Instance::GetSignals() {
-    return *m_pkPlayerSignals;
+    return *m_pkPlayerSignals.get();
 }
 
 // Linux XP2 RVA 0x1fccde0
