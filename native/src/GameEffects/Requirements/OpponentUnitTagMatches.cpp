@@ -4,7 +4,7 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Era.hpp"
-#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/Unit.inl"
 #include "GameCore/Definitions/GetUnitDefinitions.hpp"
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"

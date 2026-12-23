@@ -14,11 +14,6 @@
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 
-// Linux XP2 RVA 0x1fe4c20
-int32 GameCore::Definition::Unit::GetCombat() const {
-    return m_Combat;
-}
-
 // Linux XP2 RVA 0x1fe4c30
 int32 GameCore::Definition::Unit::GetBombard() const {
     return m_Bombard;
@@ -27,11 +22,6 @@ int32 GameCore::Definition::Unit::GetBombard() const {
 // Linux XP2 RVA 0x1fe5270
 bool GameCore::Definition::Unit::IsFoundCity() const {
     return m_FoundCity;
-}
-
-// Linux XP2 RVA 0x1fe52c0
-uint32 GameCore::Definition::Unit::GetTypeHash() const {
-    return m_UnitTypeHash;
 }
 
 // Linux XP2 RVA 0x1fe56b0
