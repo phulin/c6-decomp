@@ -190,11 +190,6 @@ bool GrandStrategic::IsProjectFavored(GameCore::ProjectTypes project) const {
     return m_favoredProjects[static_cast<long>(project)] > 0;
 }
 
-// Linux XP2 RVA 0x1fe4760
-GameCore::AI::UnitProduction & GrandStrategic::GetUnitProduction() {
-    return m_unitProduction;
-}
-
 // Linux XP2 RVA 0x200dc10
 int GrandStrategic::GetUnitPriorityBoost(GameCore::UnitTypes unit) const {
     return m_unitPriorityBoost[static_cast<long>(unit)];

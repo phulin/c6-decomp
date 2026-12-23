@@ -4,6 +4,9 @@
 
 namespace GameCore::Definition {
 
+// Linux XP2 RVA 0x21c11a0
+inline const GameCore::Definition::Resource * Unit::GetStrategicResourceReference() const { return m_StrategicResourceReference; }
+
 // Linux XP2 RVA 0x1fcccb0
 inline uint32 Unit::GetCollectionIndex() const {
     return m_CollectionIndex;

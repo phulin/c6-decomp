@@ -776,11 +776,6 @@ GameCore::PlayerTypes Instance::GetID() const {
     return m_id.get();
 }
 
-// Linux XP2 RVA 0x1fcc8d0
-GameCore::AI::GrandStrategic & Instance::GetGrandStrategicAI() {
-    return *m_pkGrandStrategicAI;
-}
-
 // Linux XP2 RVA 0x1fccde0
 GameCore::AI::BehaviorTree::Manager & Instance::GetBehaviorTreeManager() {
     return *m_pkBehaviorMonitor;

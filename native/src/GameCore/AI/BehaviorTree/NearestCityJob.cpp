@@ -1,4 +1,6 @@
 #include "GameCore/AI/BehaviorTree/NearestCityJob.inl"
+#include "RecycledIDContainer.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "FAutoVariableAccess.inl"
 #include "Types/Vector.inl"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
@@ -6,22 +8,22 @@
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
-#include "GameCore/Definition/District.hpp"
-#include "GameCore/Definition/GreatPersonIndividual.hpp"
-#include "GameCore/Definition/Resource.hpp"
-#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/District.inl"
+#include "GameCore/Definition/GreatPersonIndividual.inl"
+#include "GameCore/Definition/Resource.inl"
+#include "GameCore/Definition/Unit.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/Resource/Manager.hpp"
-#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Cities.inl"
 #include "GameCore/Player/Districts.hpp"
-#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/Requirements/Results.hpp"
 #include "GameCore/District/Instance.hpp"
-#include "GameCore/Unit/GreatPerson.hpp"
+#include "GameCore/Unit/GreatPerson.inl"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Upgrade/Manager.hpp"
 
@@ -53,7 +55,7 @@ void NearestCityJob::Execute(const uint32) {
 
     GameCore::DistrictTypes goalDistrict = m_goalDistrict;
     GameCore::BuildingTypes extraBuilding = GameCore::BuildingTypes(-1);
-    bool isGreatPerson;
+    bool isGreatPerson = false;
     ::Types::Vector<unsigned int, ::Types::LinearAlloc::Default<1, 0> > possiblePlots;
     if (unit->GetGreatPerson().GetClass() != GameCore::GreatPersonClassTypes(-1)) {
         isGreatPerson = true;
@@ -62,103 +64,93 @@ void NearestCityJob::Execute(const uint32) {
         GameCore::Unit::GreatPerson::GetActivationPlots(
             GameCore::GreatPersonIndividualTypes(gpIndividual->GetCollectionIndex()),
             m_ownerId, possiblePlots);
-    } else {
-        isGreatPerson = false;
     }
 
     GameCore::PlotCoord unitLoc = unit->GetLocation();
     uint unitIndex = unit->GetPlot()->GetIndex();
-    bool foundCity = false;
-    bool bestSpotHasThreat = false;
     int bestDistance = 0;
+    bool bestSpotHasThreat = false;
+    bool foundCity = false;
     if (isGreatPerson) {
         for (const unsigned int & plotIndex : possiblePlots) {
             int dist = map->GetPlotDistance(unitIndex, plotIndex);
-            if (!bestSpotHasThreat && foundCity && dist >= bestDistance) continue;
+            if (bestSpotHasThreat || !foundCity || dist < bestDistance) {
+                int influence = owner.GetInfluenceMap().GetInfluence(plotIndex);
+                if (m_bestLocation.IsValid() && !bestSpotHasThreat && influence > 0) continue;
 
-            int influence = owner.GetInfluenceMap().GetInfluence(plotIndex);
-            if (!bestSpotHasThreat && influence > 0 && m_bestLocation.IsValid()) continue;
-
-            GameCore::Requirements::Results res;
-            GameCore::PlotCoord curLocation = map->GetPlot(plotIndex)->GetLocation();
-            if (unit->GetGreatPerson().CanActivate(curLocation, res)) {
-                m_bestLocation = curLocation;
-                foundCity = true;
-                bestSpotHasThreat = influence > 0;
-                bestDistance = dist;
-            } else {
-                GameCore::DistrictTypes neededDistrict = res.NeededDistrict;
-                if (neededDistrict == GameCore::DistrictTypes(-1)) neededDistrict = m_neededDistrict;
-                m_neededDistrict = neededDistrict;
-                m_needsGreatWorkBuilding |= res.NeedsGreatWorkBuilding;
+                GameCore::Requirements::Results res;
+                GameCore::PlotCoord curLocation = map->GetPlot(plotIndex)->GetLocation();
+                if (unit->GetGreatPerson().CanActivate(curLocation, res)) {
+                    m_bestLocation = curLocation;
+                    foundCity = true;
+                    bestSpotHasThreat = influence > 0;
+                    bestDistance = dist;
+                } else {
+                    m_neededDistrict = res.NeededDistrict == GameCore::DistrictTypes(-1)
+                        ? m_neededDistrict : res.NeededDistrict;
+                    m_needsGreatWorkBuilding |= res.NeedsGreatWorkBuilding;
+                }
             }
         }
 
         for (const GameCore::District::Instance & district : owner.GetDistricts()) {
             int dist = map->GetPlotDistance(unitLoc, district.GetLocation());
-            if (!bestSpotHasThreat && foundCity && dist >= bestDistance) continue;
+            if (bestSpotHasThreat || !foundCity || dist < bestDistance) {
+                int influence = owner.GetInfluenceMap().GetInfluence(district.GetLocation());
+                if (m_bestLocation.IsValid() && !bestSpotHasThreat && influence > 0) continue;
 
-            int influence = owner.GetInfluenceMap().GetInfluence(district.GetLocation());
-            if (!bestSpotHasThreat && influence > 0 && m_bestLocation.IsValid()) continue;
+                GameCore::Requirements::Results res;
+                if (unit->GetGreatPerson().CanActivate(district.GetLocation(), res)) {
+                    m_bestLocation = district.GetLocation();
+                    foundCity = true;
+                    bestSpotHasThreat = influence > 0;
+                    bestDistance = dist;
+                } else {
+                    m_neededDistrict = res.NeededDistrict == GameCore::DistrictTypes(-1)
+                        ? m_neededDistrict : res.NeededDistrict;
+                    m_needsGreatWorkBuilding |= res.NeedsGreatWorkBuilding;
+                }
+            }
+        }
+    } else {
+        for (const GameCore::City::Instance & city : owner.GetCities().GetList()) {
+            bool isSeaUnit = unit->GetDomain() == GameCore::DomainTypes::DOMAIN_SEA;
+            const GameCore::UnitTypes upgradeUnit = GameCore::Unit::Upgrade::Manager::Get().GetUpgradeUnitType(unit);
+            GameCore::ResourceTypes requiredResource = GameCore::ResourceTypes(-1);
+            if (upgradeUnit != GameCore::UnitTypes(-1)) {
+                const GameCore::Definition::Resource * const & neededResourceDef =
+                    GameCore::Definitions::GetUnitDefinitions().At(static_cast<unsigned int>(upgradeUnit))
+                        ->GetStrategicResourceReference();
+                if (neededResourceDef) {
+                    requiredResource = static_cast<GameCore::ResourceTypes>(
+                        neededResourceDef->GetCollectionIndex());
+                }
+            }
+            if (requiredResource != GameCore::ResourceTypes(-1) &&
+                !GameCore::Map::Resource::Manager::CanAccessResourceForUnitUpgrade(
+                    owner.GetID(), unit->GetDomain(), requiredResource)) continue;
 
-            GameCore::Requirements::Results res;
-            GameCore::PlotCoord curLocation = district.GetLocation();
-            if (unit->GetGreatPerson().CanActivate(curLocation, res)) {
-                m_bestLocation = district.GetLocation();
+            GameCore::PlotCoord cityLocation = city.GetLocation();
+            if (isSeaUnit && !city.GetPlot()->IsCoastalLand(-1)) {
+                if (GameCore::Definitions::GetDistrictDefinitions().Find(0xcbecc739u)) {
+                    goalDistrict = GameCore::DistrictTypes(
+                        GameCore::Definitions::GetDistrictDefinitions().Find(0xcbecc739u)->GetCollectionIndex());
+                }
+            }
+            const GameCore::District::Instance * const & district =
+                city.GetDistricts().GetDistrict(goalDistrict, false);
+            if (district) {
+                cityLocation = district->GetLocation();
+            }
+            const int dist = map->GetPlotDistance(unitLoc, cityLocation);
+            if ((!foundCity || dist < bestDistance) &&
+                (!isSeaUnit || map->GetPlot(cityLocation)->IsWater() ||
+                 map->GetPlot(cityLocation)->IsCoastalLand(-1))) {
+                m_bestLocation = cityLocation;
                 foundCity = true;
-                bestSpotHasThreat = influence > 0;
                 bestDistance = dist;
-            } else {
-                GameCore::DistrictTypes neededDistrict = res.NeededDistrict;
-                if (neededDistrict == GameCore::DistrictTypes(-1)) neededDistrict = m_neededDistrict;
-                m_neededDistrict = neededDistrict;
-                m_needsGreatWorkBuilding |= res.NeedsGreatWorkBuilding;
             }
         }
-        return;
-    }
-
-    foundCity = false;
-    bestDistance = 0;
-    for (const GameCore::City::Instance & city : owner.GetCities().GetList()) {
-        bool isSeaUnit = unit->GetDomain() == GameCore::DomainTypes::DOMAIN_SEA;
-        const GameCore::UnitTypes upgradeUnit = GameCore::Unit::Upgrade::Manager::Get().GetUpgradeUnitType(unit);
-        GameCore::ResourceTypes requiredResource = GameCore::ResourceTypes(-1);
-        if (upgradeUnit != GameCore::UnitTypes(-1)) {
-            const GameCore::Definition::Unit * const & upgradeUnitDef =
-                GameCore::Definitions::GetUnitDefinitions().At(static_cast<unsigned int>(upgradeUnit));
-            const GameCore::Definition::Resource * const & neededResourceDef =
-                upgradeUnitDef->GetStrategicResourceReference();
-            if (neededResourceDef) {
-                requiredResource = static_cast<GameCore::ResourceTypes>(
-                    neededResourceDef->GetCollectionIndex());
-                if (requiredResource != GameCore::ResourceTypes(-1) &&
-                    !GameCore::Map::Resource::Manager::CanAccessResourceForUnitUpgrade(
-                        owner.GetID(), unit->GetDomain(), requiredResource)) continue;
-            }
-        }
-
-        GameCore::PlotCoord cityLocation = city.GetLocation();
-        if (isSeaUnit && !city.GetPlot()->IsCoastalLand(-1)) {
-            if (GameCore::Definitions::GetDistrictDefinitions().Find(0xcbecc739u)) {
-                goalDistrict = GameCore::DistrictTypes(
-                    GameCore::Definitions::GetDistrictDefinitions().Find(0xcbecc739u)->GetCollectionIndex());
-            }
-        }
-        const GameCore::District::Instance * const & district =
-            city.GetDistricts().GetDistrict(goalDistrict, false);
-        if (district) {
-            cityLocation = district->GetLocation();
-        }
-        const int dist = map->GetPlotDistance(unitLoc, cityLocation);
-        if (foundCity && dist >= bestDistance) continue;
-        if (isSeaUnit) {
-            const GameCore::Map::Plot::Instance * const plot = map->GetPlot(cityLocation);
-            if (!plot->IsWater() && !plot->IsCoastalLand(-1)) continue;
-        }
-        m_bestLocation = cityLocation;
-        foundCity = true;
-        bestDistance = dist;
     }
 }
 
