@@ -700,46 +700,36 @@ GameCore::Map::River::PlotIndexVector Manager::GenerateOneFloodplain(
     const GameCore::Map::River::Instance & river, bool bRiversStartInland,
     int iMinSize, int iMaxSize) {
     GameCore::Map::River::PlotIndexVector aReturnPlotIndices;
-    const GameCore::Map::River::PlotIndexVector & aRiverPlots = river.m_aPlotIndices;
     GameCore::Map::River::PlotIndexVector aIndicesStartingAtMouth;
     if (bRiversStartInland) {
-        auto itr = aRiverPlots.rbegin();
-        const auto end = aRiverPlots.rend();
-        while (itr != end) {
+        for (auto itr = river.m_aPlotIndices.rbegin(); itr != river.m_aPlotIndices.rend(); ++itr)
             aIndicesStartingAtMouth.push_back(*itr);
-            ++itr;
-        }
     } else {
-        auto itr = aRiverPlots.begin();
-        const auto end = aRiverPlots.end();
-        while (itr != end) {
-            aIndicesStartingAtMouth.push_back(*itr);
-            ++itr;
-        }
+        for (const int & iPlotIndex : river.m_aPlotIndices)
+            aIndicesStartingAtMouth.push_back(iPlotIndex);
     }
 
+    bool bHaveValidFloodplain = false;
     GameCore::Map::River::PlotIndexVector aCurrentFloodplainHexes;
-    auto itr = aIndicesStartingAtMouth.begin();
-    const auto end = aIndicesStartingAtMouth.end();
-    while (itr != end) {
-        const int iPlotIndex = *itr;
-        GameCore::FeatureTypes eFeature = GetValidFloodplain(iPlotIndex);
+    for (int iPotentialFloodplain : aIndicesStartingAtMouth) {
+        GameCore::FeatureTypes eFeature = GetValidFloodplain(iPotentialFloodplain);
         if (eFeature != GameCore::FeatureTypes{-1}) {
-            aCurrentFloodplainHexes.push_back(iPlotIndex);
-            if (static_cast<int>(aCurrentFloodplainHexes.size()) >= iMaxSize) break;
+            aCurrentFloodplainHexes.push_back(iPotentialFloodplain);
+            if (static_cast<int>(aCurrentFloodplainHexes.size()) >= iMaxSize) {
+                bHaveValidFloodplain = true;
+                break;
+            }
         } else {
-            if (static_cast<int>(aCurrentFloodplainHexes.size()) >= iMinSize) break;
+            if (static_cast<int>(aCurrentFloodplainHexes.size()) >= iMinSize) {
+                bHaveValidFloodplain = true;
+                break;
+            }
             aCurrentFloodplainHexes.clear();
         }
-        ++itr;
     }
-    if (static_cast<int>(aCurrentFloodplainHexes.size()) >= iMinSize) {
-        auto current = aCurrentFloodplainHexes.begin();
-        const auto currentEnd = aCurrentFloodplainHexes.end();
-        while (current != currentEnd) {
-            aReturnPlotIndices.push_back(*current);
-            ++current;
-        }
+    if (bHaveValidFloodplain || static_cast<int>(aCurrentFloodplainHexes.size()) >= iMinSize) {
+        for (int & iPlotIndex : aCurrentFloodplainHexes)
+            aReturnPlotIndices.push_back(iPlotIndex);
     }
     return aReturnPlotIndices;
 }
