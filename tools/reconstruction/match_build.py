@@ -233,8 +233,10 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
             context.extend(["-include", "GameEffects/Instance.cpp"])
         # The same unity source exposes GetModifierSystem during modifier
         # attachment. At 0x23d92a0 the first cleanup starts after the getter.
+        # AttachUnitModifier::Remove (0x23aba50) also sees it during the
+        # search through the attached modifiers.
         if (source.resolve().parent == ROOT / "native/src/GameEffects/Effects"
-                and source.name.startswith("AttachModifier")
+                and source.name.startswith(("AttachModifier", "AttachUnitModifier"))
                 and "GetModifierSystem(" in source.read_text()
                 and "GameEffects/Instance.cpp" not in includes
                 and "GameEffects/Instance.cpp" not in context):
