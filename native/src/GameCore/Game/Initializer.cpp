@@ -1,4 +1,5 @@
 #include "GameCore/Map/Generator.hpp"
+#include "GameCore/Map/Functions.hpp"
 #include "FAutoVariableAccess.inl"
 #include "FixedPointT.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
@@ -30,6 +31,7 @@
 #include "GameCore/Configuration/Game/Instance.inl"
 #include "GameCore/Configuration/Game/Resolver/Functions.hpp"
 #include "GameCore/Configuration/Map/Instance.hpp"
+#include "GameCore/Configuration/Map/Functions.hpp"
 #include "GameCore/Configuration/Player/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Context/Instance.hpp"
@@ -682,8 +684,8 @@ void Initializer::InitializeGameInstance(GameCore::Game::Instance* pkInstance,
     pkInstance->SetCurrentGameTurn(GetStartTurn(kConfig));
     GameCore::Boost::Manager::Edit().Reset();
 
-    GameCore::Random& kSyncRandom = pkInstance->GetSyncRandom();
-    if (kSyncRandom.GetSeed() == 0) kSyncRandom.Reset(kConfig.GetSyncRandomSeed());
+    if (pkInstance->GetSyncRandom().GetSeed() == 0)
+        pkInstance->GetSyncRandom().Reset(kConfig.GetSyncRandomSeed());
 
     for (uint uiComponentIndex = 0; uiComponentIndex < pkInstance->GetComponentCount(); ++uiComponentIndex)
         pkInstance->EditComponentByIndex(uiComponentIndex)->InitializeNewGame();
@@ -732,13 +734,14 @@ void Initializer::InitializeTeams(GameCore::Game::Instance*) {
     };
 
     eastl::vector<PlayerPair, eastl::allocator> aTeammates;
-    GameCore::Player::Manager& kPlayerManager = GameCore::Context::Globals::GetPlayerManager();
-    for (GameCore::Player::Instance* pkPlayer : kPlayerManager.GetAlive()) {
+    for (GameCore::Player::Instance* pkPlayer :
+         GameCore::Context::Globals::GetPlayerManager().GetAlive()) {
         const GameCore::Configuration::Player::Instance& playerConfig = pkPlayer->GetConfiguration();
         const GameCore::TeamTypes eOuterLoopPlayerTeam = playerConfig.GetTeam();
         if (eOuterLoopPlayerTeam == static_cast<GameCore::TeamTypes>(-1)) continue;
 
-        for (GameCore::Player::Instance* pkInnerLoopPlayer : kPlayerManager.GetAlive()) {
+        for (GameCore::Player::Instance* pkInnerLoopPlayer :
+             GameCore::Context::Globals::GetPlayerManager().GetAlive()) {
             const GameCore::Configuration::Player::Instance& innerLoopPlayerConfig =
                 pkInnerLoopPlayer->GetConfiguration();
             const GameCore::TeamTypes eInnerLoopPlayerTeam = innerLoopPlayerConfig.GetTeam();
@@ -787,7 +790,8 @@ void Initializer::InitializePlayers(GameCore::Game::Instance* pkInstance,
 
 // Linux XP2 RVA 0x29f6d10
 void Initializer::InitializePlayerHistoricalAgendas() {
-    for (GameCore::Player::Instance* pkPlayer : GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
+    for (GameCore::Player::Instance* const& pkPlayer :
+         GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
         const GameCore::AgendaTypes eAgenda = GameCore::AI::GlobalAi::GetHistoricalAgenda(pkPlayer);
         if (eAgenda != static_cast<GameCore::AgendaTypes>(-1))
             pkPlayer->AddAgenda(eAgenda, static_cast<GameCore::DiplomaticVisibilityTypes>(0));
@@ -801,9 +805,10 @@ void Initializer::InitializePlayerRandomAgendas(const GameCore::Configuration::G
     const GameCore::Definition::Era* pkStartEra = kEras.Find(static_cast<uint>(eStartEra));
     const int iStartEraChronology = pkStartEra->GetChronologyIndex();
     const GameCore::Definition::EraCollection& kAllEras = GameCore::Definitions::GetEraDefinitions();
-    for (auto era = kAllEras.begin(); era != kAllEras.end(); ++era) {
-        if ((*era)->GetChronologyIndex() <= iStartEraChronology)
-            InitializePlayerRandomAgendasForEra(static_cast<GameCore::EraTypes>((*era)->GetCollectionIndex()));
+    for (GameCore::Definition::Era* const& eraDefinition : kAllEras) {
+        if (eraDefinition->GetChronologyIndex() <= iStartEraChronology)
+            InitializePlayerRandomAgendasForEra(
+                static_cast<GameCore::EraTypes>(eraDefinition->GetCollectionIndex()));
     }
 }
 
@@ -970,13 +975,12 @@ bool Initializer::InitializeNewGame(GameCore::Game::Instance* pkInstance,
                                     GameCore::Configuration::Game::Instance& kConfig,
                                     GameCore::Interfaces::IErrorResults1* pkResults) {
     GameCore::Game::ms_bIsGenerating = true;
-    GameCore::WorldBuilder::Manager& worldBuilder = GameCore::WorldBuilder::Manager::GetInstance();
-    const bool worldBuilderActive = worldBuilder.IsActive();
-    if (worldBuilderActive) kConfig.EditMapConfiguration().SetWorldBuilder(true);
+    if (GameCore::WorldBuilder::Manager::GetInstance().IsActive())
+        kConfig.EditMapConfiguration().SetWorldBuilder(true);
 
     InitializeGameInstance(pkInstance, kConfig);
     InitializePlayers(pkInstance, kConfig);
-    if (!worldBuilder.IsActive()) {
+    if (!GameCore::WorldBuilder::Manager::GetInstance().IsActive()) {
         InitializeAISystems(pkInstance);
         InitializePlayerHistoricalAgendas();
         InitializePlayerRandomAgendas(kConfig);
@@ -986,9 +990,8 @@ bool Initializer::InitializeNewGame(GameCore::Game::Instance* pkInstance,
         0, 0, 90, -90, true, false, GameCore::MapSizeTypes::NO_MAPSIZE);
     GameCore::Map::Instance& map = pkInstance->GetMap();
     const GameCore::Configuration::Map::Instance& mapConfig = kConfig.GetMapConfiguration();
-    GameCore::Map::Player::Visibility::Manager& visibility =
-        GameCore::Context::Globals::EditPlayerVisibility();
-    const bool previousVisibilityState = visibility.DisableVisibilityUpdateMessages(true);
+    const bool previousVisibilityState =
+        GameCore::Context::Globals::EditPlayerVisibility().DisableVisibilityUpdateMessages(true);
     bool result = false;
 
     Path::FixedBuffer scriptPath;
@@ -997,11 +1000,13 @@ bool Initializer::InitializeNewGame(GameCore::Game::Instance* pkInstance,
         Path::GetFileExtension(scriptPath.c_str(), extension.GetBufferWriter(), extension.GetBufferSize());
         if (extension.CompareNoCase(L".lua") == 0) {
             GameCore::Map::Generator generator(scriptPath.c_str());
-            if (worldBuilder.IsActive()) mapParameters.m_bWrapX = mapConfig.GetMapWorldWrap();
+            if (GameCore::WorldBuilder::Manager::GetInstance().IsActive())
+                mapParameters.m_bWrapX =
+                    GameCore::Configuration::Map::GetInstance().GetMapWorldWrap();
             generator.GetMapInitData(mapParameters, mapConfig.GetMapSize());
             GameCore::Map::Generator::GetRandom().Reset(mapConfig.GetRandomSeed());
             map.Initialize(mapParameters);
-            visibility.DisableVisibilityUpdateMessages(true);
+            GameCore::Context::Globals::EditPlayerVisibility().DisableVisibilityUpdateMessages(true);
             result = generator.GenerateRandomMap();
             if (!result && pkResults)
                 pkResults->Add(GameCore::Error::Level::ERROR,
@@ -1018,12 +1023,14 @@ bool Initializer::InitializeNewGame(GameCore::Game::Instance* pkInstance,
             }
         } else if (extension.CompareNoCase(L".Civ6Map") == 0) {
             if (OpenWorldBuilderMap(kConfig)) {
+                GameCore::WorldBuilder::Manager& worldBuilder =
+                    GameCore::WorldBuilder::Manager::GetInstance();
                 worldBuilder.ResolvePlayerRemapping(kConfig);
                 worldBuilder.ReadRequiredConfigurationFromSerializationDatabase(kConfig);
                 worldBuilder.ReadGameStateFromSerializationDatabase();
                 pkInstance->GetSignals().OnMapGenerationComplete.Dispatch(
                     GameCore::Configuration::MapSourceTypes::WORLD_BUILDER);
-                visibility.DisableVisibilityUpdateMessages(true);
+                GameCore::Context::Globals::EditPlayerVisibility().DisableVisibilityUpdateMessages(true);
                 result = InitializePlayersFromStartPositions(pkInstance, kConfig, true);
                 if (result) {
                     Path::FixedBuffer directory;
@@ -1055,8 +1062,9 @@ bool Initializer::InitializeNewGame(GameCore::Game::Instance* pkInstance,
 
     if (result) {
         GameCore::Scripting::Manager::GetInstance().LoadGameplayScripts();
-        if (!worldBuilder.IsActive()) InitializeVictoryConditions(pkInstance);
-        if (!worldBuilder.IsActive())
+        if (!GameCore::WorldBuilder::Manager::GetInstance().IsActive())
+            InitializeVictoryConditions(pkInstance);
+        if (!GameCore::WorldBuilder::Manager::GetInstance().IsActive())
             GameCore::Lua::Utility::SendLuaEvent(GameCore::Context::Globals::GetScriptSystem(),
                                                   GameCore::Interfaces::IScriptSystem1::EventTarget::GAMECORE,
                                                   "NewGameInitialized", nullptr);
@@ -1073,7 +1081,7 @@ bool Initializer::InitializeNewGame(GameCore::Game::Instance* pkInstance,
     GameCore::UnitTest::Game::TestSetup(pkInstance);
     GameCore::UnitTest::Game::TestClassSizes();
     GameCore::UnitTest::Game::TestCleanUp();
-    visibility.DisableVisibilityUpdateMessages(previousVisibilityState);
+    GameCore::Context::Globals::EditPlayerVisibility().DisableVisibilityUpdateMessages(previousVisibilityState);
     GameCore::Game::ms_bIsGenerating = false;
     return result;
 }
@@ -1208,89 +1216,95 @@ bool Initializer::InitializePlayersFromStartPositions(GameCore::Game::Instance* 
     bool bSuccess = true;
     if (GameCore::WorldBuilder::Manager::GetInstance().IsActive()) return bSuccess;
 
-    const GameCore::UnitTypes eSettlerType = static_cast<GameCore::UnitTypes>(
+    GameCore::UnitTypes eSettlerType = static_cast<GameCore::UnitTypes>(
         GameCore::Utilities::MakeHash("UNIT_SETTLER"));
-    GameCore::Map::Instance& kMap = pkInstance->GetMap();
+    const GameCore::Map::Instance& kMap = GameCore::Map::GetInstance();
     const GameCore::Map::StartPositioner& kStartPositioner = kMap.GetStartPositioner();
-    const bool bPredefinedStartPositions = !kStartPositioner.GetStartPositions().empty();
+    const bool bPredefinedStartPositions = kStartPositioner.GetStartPositions().size() != 0;
     bool bMissingStartingPosition = false;
-    GameCore::Player::Manager& kPlayerManager = GameCore::Context::Globals::GetPlayerManager();
-
-    for (GameCore::Player::Instance* pkPlayer : kPlayerManager.GetAlive()) {
+    for (GameCore::Player::Instance* pkPlayer :
+         GameCore::Context::Globals::GetPlayerManager().GetAlive()) {
         if (pkPlayer->IsBarbarian()) continue;
 
-        const GameCore::Configuration::Player::Instance& kPlayerConfig =
-            kConfig.GetPlayerConfiguration(static_cast<uint>(pkPlayer->GetID()));
-        GameCore::PlotCoord kConfigStartingLocation = kPlayerConfig.GetStartingPosition();
-        bool bCheckConfig = kConfigStartingLocation.IsValid();
-        if (bCheckConfig && kMap.GetPlot(kConfigStartingLocation)) {
-            pkPlayer->EditStartingValues().SetLocation(*pkPlayer, kConfigStartingLocation);
-            continue;
-        }
+        GameCore::PlotCoord kStartPlot = pkPlayer->GetStartingValues().GetLocation();
+        if (kStartPlot.IsValid()) continue;
 
+        GameCore::Player::StartingValues* pkStartingValues = nullptr;
         const GameCore::City::Instance* pkCity = pkPlayer->GetCities().GetCapitalCity();
         if (pkCity) {
-            pkPlayer->EditStartingValues().SetLocation(*pkPlayer, pkCity->GetLocation());
-            continue;
-        }
-
-        const GameCore::Unit::Instance* pkUnit = nullptr;
-        if (pkPlayer->GetUnits().GetCount() != 0) {
-            pkUnit = pkPlayer->GetUnits().Find(eSettlerType);
-            if (!pkUnit) {
-                auto itr = pkPlayer->EditUnits().Begin();
-                const auto end = pkPlayer->EditUnits().End();
-                if (itr != end) pkUnit = &*itr;
-            }
-        }
-        if (pkUnit) {
-            pkPlayer->EditStartingValues().SetLocation(*pkPlayer, pkUnit->GetLocation());
-            continue;
-        }
-
-        int iStartPos = -1;
-        const int iStartPositionCount =
-            kStartPositioner.GetStartPositionCount(kPlayerConfig.GetLeaderTypeID());
-        if (iStartPositionCount > 0) {
-            const int iStartPositionIndex = iStartPositionCount == 1 ? 0 :
-                static_cast<int>(GameCore::Context::Globals::GetGame()->GetRandNum(
-                    static_cast<unsigned short>(iStartPositionCount), "Leader Start Position"));
-            iStartPos = kStartPositioner.GetStartPositionByIndex(
-                iStartPositionIndex, kPlayerConfig.GetLeaderTypeID());
-        }
-        if (iStartPos == -1) {
-            const int iCivilizationStartPositionCount =
-                kStartPositioner.GetStartPositionCount(kPlayerConfig.GetCivilizationTypeID());
-            if (iCivilizationStartPositionCount > 0) {
-                const int iStartPositionIndex = iCivilizationStartPositionCount == 1 ? 0 :
-                    static_cast<int>(GameCore::Context::Globals::GetGame()->GetRandNum(
-                        static_cast<unsigned short>(iCivilizationStartPositionCount), "Civ Start Position"));
-                iStartPos = kStartPositioner.GetStartPositionByIndex(
-                    iStartPositionIndex, kPlayerConfig.GetCivilizationTypeID());
-            }
-        }
-        if (iStartPos == -1) {
-            if (pkPlayer->IsFreeCities()) continue;
-            GameCore::Map::StartPosInfo kInfo = pkPlayer->IsMajor()
-                ? GameCore::Map::StartPosInfo::RandomMajor()
-                : GameCore::Map::StartPosInfo::RandomMinor();
-            const int iRandomStartPositionCount = kStartPositioner.GetStartPositionCount(kInfo);
-            if (iRandomStartPositionCount > 0) {
-                const int iStartPositionIndex = iRandomStartPositionCount == 1 ? 0 :
-                    static_cast<int>(GameCore::Context::Globals::GetGame()->GetRandNum(
-                        static_cast<unsigned short>(iRandomStartPositionCount), "Civ Type Start Position"));
-                iStartPos = kStartPositioner.GetStartPositionByIndex(iStartPositionIndex, kInfo);
-            }
-        }
-
-        if (kMap.IsPlot(static_cast<unsigned int>(iStartPos))) {
-            GameCore::PlotCoord kStartPlot = kMap.GetPlotXY(iStartPos);
-            pkPlayer->EditStartingValues().SetLocation(*pkPlayer, kStartPlot);
+            pkStartingValues = &pkPlayer->EditStartingValues();
+            kStartPlot = pkCity->GetLocation();
         } else {
-            bMissingStartingPosition = true;
-            GameCore::Interfaces::ILogFile1* log = GameCore::Context::Globals::GetLogFile();
-            if (log) log->Message("Player %i lacks a starting location", pkPlayer->GetID());
+            const GameCore::Unit::Instance* pkUnit = nullptr;
+            if (pkPlayer->GetUnits().GetCount() != 0) {
+                pkUnit = pkPlayer->GetUnits().Find(eSettlerType);
+                if (!pkUnit) {
+                    auto itr = pkPlayer->EditUnits().Begin();
+                    const auto end = pkPlayer->EditUnits().End();
+                    if (itr != end) pkUnit = &*itr;
+                }
+            }
+            if (pkUnit) {
+                pkStartingValues = &pkPlayer->EditStartingValues();
+                kStartPlot = pkUnit->GetLocation();
+            } else {
+                const GameCore::Configuration::Player::Instance& kPlayerConfig =
+                    kConfig.GetPlayerConfiguration(static_cast<uint>(pkPlayer->GetID()));
+                GameCore::PlotCoord kConfigStartingLocation = kPlayerConfig.GetStartingPosition();
+                bool bCheckConfig = kConfigStartingLocation.IsValid();
+                if (bCheckConfig && GameCore::Map::GetInstance().GetPlot(kConfigStartingLocation)) {
+                    pkStartingValues = &pkPlayer->EditStartingValues();
+                    kStartPlot = kConfigStartingLocation;
+                } else {
+
+                    int iStartPos = -1;
+                    int iStartPositionCount =
+                        kStartPositioner.GetStartPositionCount(kPlayerConfig.GetLeaderTypeID());
+                    if (iStartPositionCount > 0) {
+                        const int iStartPositionIndex = iStartPositionCount == 1 ? 0 :
+                            static_cast<int>(GameCore::Game::GetInstance().GetRandNum(
+                                static_cast<unsigned short>(iStartPositionCount), "Leader Start Position"));
+                        iStartPos = kStartPositioner.GetStartPositionByIndex(
+                            iStartPositionIndex, kPlayerConfig.GetLeaderTypeID());
+                    }
+                    if (iStartPos == -1) {
+                        int iCivilizationStartPositionCount =
+                            kStartPositioner.GetStartPositionCount(kPlayerConfig.GetCivilizationTypeID());
+                        if (iCivilizationStartPositionCount > 0) {
+                            const int iStartPositionIndex = iCivilizationStartPositionCount == 1 ? 0 :
+                                static_cast<int>(GameCore::Game::GetInstance().GetRandNum(
+                                    static_cast<unsigned short>(iCivilizationStartPositionCount), "Civ Start Position"));
+                            iStartPos = kStartPositioner.GetStartPositionByIndex(
+                                iStartPositionIndex, kPlayerConfig.GetCivilizationTypeID());
+                        }
+                    }
+                    if (iStartPos == -1) {
+                        if (pkPlayer->IsFreeCities()) continue;
+                        GameCore::Map::StartPosInfo kInfo = pkPlayer->IsMajor()
+                            ? GameCore::Map::StartPosInfo::RandomMajor()
+                            : GameCore::Map::StartPosInfo::RandomMinor();
+                        const int iRandomStartPositionCount = kStartPositioner.GetStartPositionCount(kInfo);
+                        if (iRandomStartPositionCount > 0) {
+                            const int iStartPositionIndex = iRandomStartPositionCount == 1 ? 0 :
+                                static_cast<int>(GameCore::Game::GetInstance().GetRandNum(
+                                    static_cast<unsigned short>(iRandomStartPositionCount), "Civ Type Start Position"));
+                            iStartPos = kStartPositioner.GetStartPositionByIndex(iStartPositionIndex, kInfo);
+                        }
+                    }
+
+                    if (kMap.IsPlot(static_cast<unsigned int>(iStartPos))) {
+                        pkStartingValues = &pkPlayer->EditStartingValues();
+                        kStartPlot = kMap.GetPlotXY(iStartPos);
+                    } else {
+                        bMissingStartingPosition = true;
+                        GameCore::Interfaces::ILogFile1* log = GameCore::Context::Globals::GetLogFile();
+                        if (log) log->Message("Player %i lacks a starting location", pkPlayer->GetID());
+                        continue;
+                    }
+                }
+            }
         }
+        pkStartingValues->SetLocation(*pkPlayer, kStartPlot);
     }
 
     if (bMissingStartingPosition && bCallScript) {
@@ -1303,13 +1317,15 @@ bool Initializer::InitializePlayersFromStartPositions(GameCore::Game::Instance* 
         }
     }
 
-    for (GameCore::Player::Instance* pkPlayer : kPlayerManager.GetAlive()) {
+    for (GameCore::Player::Instance* pkPlayer :
+         GameCore::Context::Globals::GetPlayerManager().GetAlive()) {
         if (pkPlayer->IsBarbarian() || pkPlayer->IsFreeCities()) continue;
         if (!pkPlayer->GetStartingValues().GetLocation().IsValid()) bSuccess = false;
     }
     if (!bSuccess) return bSuccess;
 
-    for (GameCore::Player::Instance* pkPlayer : kPlayerManager.GetAlive()) {
+    for (GameCore::Player::Instance* pkPlayer :
+         GameCore::Context::Globals::GetPlayerManager().GetAlive()) {
         if (!pkPlayer->IsBarbarian() && !pkPlayer->IsFreeCities()) {
             GameCore::Player::Initializer::InitializeStartingState(pkPlayer, kConfig);
             continue;

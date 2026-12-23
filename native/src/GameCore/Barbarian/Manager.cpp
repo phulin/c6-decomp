@@ -76,6 +76,7 @@
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Utilities/WeightedVector.hpp"
 #include "GameCore/Utilities/WeightedVector.inl"
+#include "ASL/StdLib/Lower_bound.inl"
 #include "GameCore/Reporting/Notification/Functions.hpp"
 #include "GameCore/Reporting/Notification/Type.inl"
 #include "Localization/Functions.hpp"
@@ -153,7 +154,7 @@ void Manager::InitializePlayer(Player::Instance* pkBarbarianPlayer) {
     m_totalCampsPlaced = 0u;
     m_allowedRaidOnPlayerTurn.edit().assign(64, 0);
 
-    for (const auto* improvement : Definitions::GetImprovementDefinitions()) {
+    for (auto* const& improvement : Definitions::GetImprovementDefinitions()) {
         if (improvement->IsBarbarianCamp())
             m_campImprovement = ImprovementTypes(improvement->GetCollectionIndex());
     }
@@ -621,8 +622,8 @@ void Manager::InitializeSignals() {
     m_turnActivatedHandle = playerSignals.OnTurnActivate.Subscribe(
         Message::Slot(this, &Manager::DoTurnActivate));
 
-    auto* globalTags = Context::Globals::GetTags();
-    for (const auto* unitDef : Definitions::GetUnitDefinitions()) {
+    const auto* const& globalTags = Context::Globals::GetTags();
+    for (auto* const& unitDef : Definitions::GetUnitDefinitions()) {
         if (globalTags->HasTag(unitDef->GetTypeHash(), "CLASS_ANTI_CAVALRY"))
             m_defenderTypes.edit().push_back(UnitTypes(unitDef->GetCollectionIndex()));
     }
@@ -640,14 +641,14 @@ void Manager::OnImprovementCreated(Map::Plot::Instance* plot,
         allowDuplicate = false;
     }
     if (int(tribeType) == -1) {
-        for (const auto* tribe : Definitions::GetBarbarianTribeDefinitions()) {
+        for (auto* const& tribe : Definitions::GetBarbarianTribeDefinitions()) {
             if (tribe->IsIsCoastal() && !IsCoastalPlot(plot)) continue;
-            const auto* requiredResource = tribe->GetRequiredResourceReference();
-            if (requiredResource) {
+            if (tribe->GetRequiredResourceReference()) {
+                const auto* map = Context::Globals::GetMap();
                 bool hasResource = false;
                 const Map::Plot::Instance* resourcePlot = nullptr;
-                const ResourceTypes resource = static_cast<ResourceTypes>(
-                    requiredResource->GetCollectionIndex());
+                ResourceTypes resource = static_cast<ResourceTypes>(
+                    tribe->GetRequiredResourceReference()->GetCollectionIndex());
                 const auto resourceCheck = [&hasResource, &resourcePlot, resource](
                     const Map::Plot::Instance* neighbor) {
                     if (neighbor->GetResourceType() == resource &&
@@ -656,8 +657,7 @@ void Manager::OnImprovementCreated(Map::Plot::Instance* plot,
                         resourcePlot = neighbor;
                     }
                 };
-                Context::Globals::GetMap()->IterateNeighbors(
-                    plot, tribe->GetResourceRange(), resourceCheck);
+                map->IterateNeighbors(plot, tribe->GetResourceRange(), resourceCheck);
                 if (!hasResource || !resourcePlot ||
                     resourcePlot->GetOwner() != PlayerTypes::NO_PLAYER) continue;
             }
@@ -666,7 +666,7 @@ void Manager::OnImprovementCreated(Map::Plot::Instance* plot,
         }
     }
 
-    const BarbarianNameTypes newTribe = FindTribeOfType(tribeType, allowDuplicate);
+    BarbarianNameTypes newTribe = FindTribeOfType(tribeType, allowDuplicate);
     if (int(newTribe) == -1) {
         m_managingCampsDirectly = true;
         Context::Globals::EditMap()->GetImprovementBuilder().SetImprovementType(
@@ -675,13 +675,13 @@ void Manager::OnImprovementCreated(Map::Plot::Instance* plot,
         return;
     }
 
-    m_numCamps = m_numCamps.get() + 1u;
-    m_totalCampsPlaced = m_totalCampsPlaced.get() + 1u;
+    ++m_numCamps;
+    ++m_totalCampsPlaced;
     CampLocation campLocation;
     campLocation.SetPlotIndex(plot->GetIndex());
     m_aCampLocations.edit().push_back(campLocation);
 
-    const int index = int(m_tribes.get().size());
+    int index = int(m_tribes.get().size());
     m_tribes.edit().push_back();
     m_tribes.edit().back().Initialize(m_player, index, newTribe, plot->GetLocation());
     auto* pkNewTribe = &m_tribes.edit()[index];
@@ -720,27 +720,27 @@ void Manager::OnImprovementDestroyed(Map::Plot::Instance* plot, PlayerTypes,
 
 // Linux XP2 RVA 0x282fa50
 void Manager::AcquireTechsAndCivics() {
-    auto& players = Context::Globals::GetPlayerManager().GetAliveMajors();
-    const int possibleCount = int(players.size());
+    const auto& players = Context::Globals::GetPlayerManager().GetAliveMajors();
+    int possibleCount = int(players.size());
     const int techPercent = Context::Globals::GetParameters()->BARBARIAN_TECH_PERCENT();
     int teamsNeeded = (possibleCount * techPercent + 50) / 100;
     if (teamsNeeded < 1) teamsNeeded = 1;
 
     for (const auto* tech : Definitions::GetTechnologyDefinitions()) {
-        const TechTypes techType = static_cast<TechTypes>(tech->GetCollectionIndex());
+        TechTypes techType = static_cast<TechTypes>(tech->GetCollectionIndex());
         if (m_player->GetTechs().HasTech(techType)) continue;
         int count = 0;
-        for (auto* player : players)
+        for (auto* player : Context::Globals::GetPlayerManager().GetAliveMajors())
             if (player->GetTechs().HasTech(techType)) ++count;
         if (count >= teamsNeeded || tech->IsBarbarianFree())
             m_player->EditTechs().SetTech(techType, true);
     }
 
     for (const auto* civic : Definitions::GetCivicDefinitions()) {
-        const CivicTypes civicType = static_cast<CivicTypes>(civic->GetCollectionIndex());
+        CivicTypes civicType = static_cast<CivicTypes>(civic->GetCollectionIndex());
         if (m_player->GetCulture().HasCivic(civicType)) continue;
         int count = 0;
-        for (auto* player : players)
+        for (auto* player : Context::Globals::GetPlayerManager().GetAliveMajors())
             if (player->GetCulture().HasCivic(civicType)) ++count;
         if (count >= teamsNeeded || civic->IsBarbarianFree())
             m_player->EditCulture().SetCivic(civicType, true);
@@ -859,7 +859,7 @@ bool Manager::StartOperationWithCityTarget(int tribe, const char* operationName,
     }
     if (!op) return false;
 
-    const PlotCoord tribeLocation = m_tribes.get()[tribe].GetCampLocation();
+    const PlotCoord& tribeLocation = m_tribes.get()[tribe].m_campLocation;
     op->SetTargetAndRallyPoints(city->GetLocation(), tribeLocation);
     op->SetEnemyPlayer(city->GetOwner());
     auto& behaviorTrees = m_player->GetBehaviorTreeManager();
@@ -883,7 +883,7 @@ void Manager::CreateCamps() {
     const ImprovementTypes noImprovement = static_cast<ImprovementTypes>(-1);
     if (m_campImprovement == noImprovement || m_numCamps.get() >= m_desiredCamps.get()) return;
 
-    auto* game = Context::Globals::GetGame();
+    Game::Instance* const game = Context::Globals::GetGame();
     auto& map = game->GetMap();
     auto& globalAi = game->GetGlobalAi();
     const auto& playerVisibility = map.GetPlayerVisibility();
@@ -895,8 +895,8 @@ void Manager::CreateCamps() {
 
     int numLandPlots = 0;
     int numNotVisiblePlots = 0;
-    const int numPlots = map.GetPlotCount();
-    for (int i = 0; i < numPlots; ++i) {
+    map.GetPlotCount();
+    for (int i = 0; i < map.GetPlotCount(); ++i) {
         const auto* loopPlot = map.GetPlot(i);
         if (loopPlot->IsWater()) continue;
         ++numLandPlots;
@@ -905,7 +905,7 @@ void Manager::CreateCamps() {
             ++numNotVisiblePlots;
     }
 
-    const int desiredNumCamps =
+    int desiredNumCamps =
         int(m_desiredCamps.get()) * numNotVisiblePlots / std::max(1, numLandPlots) -
         int(m_numCamps.get());
     int iAddedThisTurn = 0;
@@ -924,51 +924,56 @@ void Manager::CreateCamps() {
             Utilities::WeightedVector<AI::RegionEvaluator<CampLocationEvaluation, int>*, 1>
                 chosenRegion;
             GameCore::Random::RandomNumberDelegate random =
-                fastdelegate::MakeDelegate(game, &Game::Instance::GetRandNum);
+                fastdelegate::MakeDelegate(Context::Globals::GetGame(), &Game::Instance::GetRandNum);
             FixedPoint bestScore(-1);
             for (const auto& eval : m_campEvaluators) {
-                if (eval.HasLocation() && bestScore < eval.back().Score)
-                    bestScore = eval.back().Score;
+                if (eval.HasLocation()) {
+                    const auto& lastEvaluation = eval.back();
+                    if (bestScore < lastEvaluation.Score) bestScore = lastEvaluation.Score;
+                }
             }
 
             if (!(bestScore < FixedPoint(0))) {
                 chosenRegion.reserve(uint(m_campEvaluators.size()));
                 int totalWeight = 0;
-                const auto scoreCompare = [](const CampLocationEvaluation& a,
-                                             const CampLocationEvaluation& b) {
+                auto scoreCompare = [](const CampLocationEvaluation& a,
+                                       const CampLocationEvaluation& b) {
                     return a.Score < b.Score;
                 };
                 for (auto& eval : m_campEvaluators) {
-                    if (eval.back().Score != bestScore) continue;
-                    auto firstPossibleSpot = std::lower_bound(
-                        eval.begin(), eval.end(), eval.back(), scoreCompare);
-                    const int numPossibleSpots = int(eval.end() - firstPossibleSpot);
-                    chosenRegion.push_back(&eval, numPossibleSpots);
-                    totalWeight += numPossibleSpots;
+                    if (eval.back().Score == bestScore) {
+                        auto firstPossibleSpot = ASL::StdLib::Lower_bound::lower_bound(
+                            eval.begin(), eval.end(), eval.back(), scoreCompare);
+                        const int numPossibleSpots = int(eval.end() - firstPossibleSpot);
+                        chosenRegion.push_back(&eval, numPossibleSpots);
+                        totalWeight += numPossibleSpots;
+                    }
                 }
 
                 int i = 0;
                 while (i < iAddedThisTurn && totalWeight > 0) {
                     auto* campRegion = chosenRegion.ChooseByWeight(
                         &random, "Barbarian camp region placement");
-                    int index = 0;
-                    while (chosenRegion.GetElement(uint(index)) != campRegion) ++index;
-                    totalWeight -= chosenRegion.GetWeight(uint(index));
-                    chosenRegion.SetWeight(uint(index), 0);
+                    auto weightedRegion = chosenRegion.begin();
+                    const auto weightedRegionsEnd = chosenRegion.end();
+                    while (weightedRegion != weightedRegionsEnd &&
+                           weightedRegion->m_Element != campRegion) ++weightedRegion;
+                    totalWeight -= weightedRegion->m_iWeight;
+                    weightedRegion->m_iWeight = 0;
 
-                    auto firstPossibleSpot = std::lower_bound(
+                    auto firstPossibleSpot = ASL::StdLib::Lower_bound::lower_bound(
                         campRegion->begin(), campRegion->end(), campRegion->back(),
                         scoreCompare);
                     const int numPossibleSpots = int(campRegion->end() - firstPossibleSpot);
                     const uint16 spotIndex = random(uint16(numPossibleSpots), "Barbarian camp location");
-                    const PlotCoord chosenLocation = (firstPossibleSpot + spotIndex)->Location;
+                    PlotCoord chosenLocation = (firstPossibleSpot + spotIndex)->Location;
 
                     bool placeCamp = true;
                     if (iAddedThisTurn >= 2) {
-                        const int campMinDistance = Context::Globals::GetParameters()
+                        int campMinDistance = Context::Globals::GetParameters()
                             ->BARBARIAN_CAMP_MINIMUM_DISTANCE_ANOTHER_CAMP();
                         for (const auto& tribe : m_tribes.get()) {
-                            if (map.GetPlotDistance(chosenLocation, tribe.GetCampLocation()) <=
+                            if (map.GetPlotDistance(chosenLocation, tribe.m_campLocation) <=
                                 campMinDistance) {
                                 placeCamp = false;
                                 break;
@@ -999,7 +1004,7 @@ void Manager::CreateCamps() {
 
     auto* logFile = Context::Globals::GetLogging()->GetLogFile(0xde69960a);
     if (logFile && logFile->IsEnabled()) {
-        const int turn = game->GetCurrentGameTurn();
+        const int turn = Context::Globals::GetGame()->GetCurrentGameTurn();
         ::String::Basic logString(
             "Turn, Num Camps, Desired Camps, Added This Turn, Land Plots, No Visibility, Tribes");
         logString.Format("%d, %d, %d, %d, %d, %d, %d", turn, m_numCamps.get(),
