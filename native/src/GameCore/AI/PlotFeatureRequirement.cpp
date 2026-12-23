@@ -41,9 +41,12 @@ GameRequirementAnalysis::DataPtr PlotFeatureRequirement::clone(DataPtr data) con
 }
 
 // Linux XP2 RVA 0x20f0690
-bool PlotFeatureRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr baseData, AiMapChanges&) const {
-    const auto* data = static_cast<const FeatureData*>(baseData);
-    return data && analysis.Plot && analysis.Plot->GetFeature().GetType() == data->m_feature;
+bool PlotFeatureRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr data, AiMapChanges&) const {
+    if (analysis.Plot != nullptr && data != nullptr) {
+        const FeatureTypes& neededFeature = static_cast<const FeatureData*>(data)->m_feature;
+        return analysis.Plot->GetFeature().GetType() == neededFeature;
+    }
+    return false;
 }
 
 } // namespace GameCore::AI

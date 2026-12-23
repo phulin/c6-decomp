@@ -33,11 +33,12 @@ GameRequirementAnalysis::DataPtr PlotTerrainMatchRequirement::clone(DataPtr data
 }
 
 // Linux XP2 RVA 0x20f1c90
-bool PlotTerrainMatchRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr baseData, AiMapChanges&) const {
-    const auto* classData = static_cast<const TerrainTypeData*>(baseData);
-    if (!classData) return false;
-    if (!analysis.Plot) return false;
-    return analysis.Plot->GetTerrainType() == classData->m_terrain;
+bool PlotTerrainMatchRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr data, AiMapChanges&) const {
+    if (analysis.Plot != nullptr && data != nullptr) {
+        const auto* classData = static_cast<const TerrainTypeData*>(data);
+        return analysis.Plot->GetTerrainType() == classData->m_terrain;
+    }
+    return false;
 }
 
 } // namespace GameCore::AI
