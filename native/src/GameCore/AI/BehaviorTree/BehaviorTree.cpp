@@ -3,6 +3,8 @@
 #include "FixedPointT.inl"
 #include "Types/Vector.inl"
 #include "String/BasicT.inl"
+#include "AutoVariable/Functions.hpp"
+#include "FAutoVariableConstructor.inl"
 #include "FAutoVariableDestructor.inl"
 #include "FAutoArchiveClassContainer.inl"
 #include "FAutoVariableAccess.inl"
@@ -95,6 +97,11 @@
 #include "GameCore/AI/Control/Manager.hpp"
 #include "GameCore/AI/Military.hpp"
 #include "GameCore/AI/Operation/Operation.hpp"
+#include "GameCore/InvalidID.hpp"
+#include "GameCore/Formation/Instance.hpp"
+#include "GameCore/Interfaces/ILoggingManager1.hpp"
+#include "GameCore/Message/Functions.inl"
+#include "GameCore/Message/Signal.inl"
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/NodeDefinition.hpp"
@@ -102,9 +109,16 @@
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Signals.hpp"
+#include "GameCore/Player/Units.hpp"
 #include "RecycledIDContainer.hpp"
+#include "Serialization/FieldStreams.inl"
+#include "Serialization/Enum.inl"
 #include "Serialization/IStream.hpp"
 #include "Serialization/OStream.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "fastdelegate/FastDelegate1.inl"
+#include "fastdelegate/FastDelegate2.inl"
 
 #include "GameCore/AI/BehaviorTree/NodeTypes.hpp"
 #include "GameCore/IndexList.inl"
@@ -346,6 +360,362 @@ void BehaviorTree::InitializeUpdateFunctions() {
     s_LogFunctions[NT_WILL_USE_NUKES] = &WillUseNukesNode::Log;
 }
 
+// Linux XP2 RVA 0x26b38d0
+void BehaviorTree::Write(Serialization::OStream& stream) const {
+    const unsigned int version = 5;
+    stream << version;
+    stream << m_numNodes;
+    stream << m_treeManager->GetOwner()->GetID();
+    stream << m_controlId;
+    stream << m_isActive;
+    stream << m_isTemporary;
+    stream << m_markForDestroy;
+    stream << m_allowRecruiting;
+    stream << m_actionsTaken;
+    stream << m_name;
+    stream << m_ownerName;
+    Serialization::EnumToStream(stream, m_requestPriority);
+    Serialization::EnumToStream(stream, m_recruitPriority);
+    stream << m_treeId;
+    stream << m_operationId;
+    stream << m_presentValue;
+    stream << m_trigger;
+    stream << m_actionStates;
+    stream << m_decisionStates;
+    stream << m_definitions;
+    stream << m_managedContracts;
+}
+
+// Linux XP2 RVA 0x26b3a60
+void BehaviorTree::Read(Serialization::IStream& stream) {
+    Uninitialize();
+
+    unsigned int version;
+    stream >> version;
+    unsigned int numNodes;
+    stream >> numNodes;
+    GameCore::PlayerTypes ownerType;
+    Serialization::EnumFromStream(stream, ownerType);
+    GameCore::Player::Instance& player = GameCore::Context::Globals::GetPlayer(ownerType);
+    Initialize(numNodes, player.GetBehaviorTreeManager(), false);
+
+    stream >> m_controlId;
+    if (m_controlId != GameCore::INVALID_ID) {
+        if (auto* controller = player.GetAiControlManager().Find(m_controlId.get()))
+            controller->Initialize(m_controlId.get(), &m_callbacks);
+    }
+
+    stream >> m_isActive;
+    stream >> m_isTemporary;
+    stream >> m_markForDestroy;
+    Serialization::ReadVersioned(stream, m_allowRecruiting, version, 2, true);
+    Serialization::ReadVersioned(stream, m_actionsTaken, version, 5, false);
+    stream >> m_name;
+    stream >> m_ownerName;
+    Serialization::EnumFromStream(stream, m_requestPriority.edit());
+    Serialization::EnumFromStream(stream, m_recruitPriority.edit());
+    stream >> m_treeId;
+    Serialization::ReadVersioned(stream, m_operationId.edit(), version, 3, GameCore::INVALID_ID);
+    InitializeTreeId(m_treeId.get());
+    if (version <= 2) {
+        GameCore::AI::Operation::Operation* treeOp =
+            player.GetMilitaryAI().GetOperationForTree(m_controlId.get());
+        m_operationId = treeOp ? treeOp->GetControlId() : GameCore::INVALID_ID;
+    }
+    Serialization::ReadVersioned(stream, m_presentValue.edit(), version, 4, FixedPointT<8>(0));
+    stream >> m_trigger;
+    stream >> m_actionStates;
+    stream >> m_decisionStates;
+    stream >> m_definitions;
+    SyncDefsToBlackboard();
+    stream >> m_managedContracts;
+}
+
+// Linux XP2 RVA 0x26b3d60
+BehaviorTree::BehaviorTree()
+    : m_syncArchive(*this, "BehaviorTree", AutoVariable::GetSyncManager()),
+      m_numNodes("m_numNodes", m_syncArchive, 0u, false),
+      m_definitions("m_definitions", m_syncArchive),
+      m_decisionStates("m_decisionStates", m_syncArchive),
+      m_actionStates("m_actionStates", m_syncArchive),
+      m_parent(nullptr),
+      m_isActive("m_isActive", m_syncArchive, false, false),
+      m_isTemporary("m_isTemporary", m_syncArchive, false, false),
+      m_markForDestroy("m_markForDestroy", m_syncArchive, false, false),
+      m_allowRecruiting("m_allowRecruiting", m_syncArchive, true, false),
+      m_actionsTaken("m_actionsTaken", m_syncArchive, false, false),
+      m_controlId("m_controlId", m_syncArchive, GameCore::INVALID_ID, false),
+      m_treeId("m_treeId", m_syncArchive, GameCore::INVALID_ID, false),
+      m_requestPriority("m_requestPriority", m_syncArchive, Control::ControlPriority(-1), false),
+      m_recruitPriority("m_recruitPriority", m_syncArchive, Control::ControlPriority(-1), false),
+      m_presentValue("m_presentValue", m_syncArchive, FixedPointT<8>(0), false),
+      m_callbacks(this),
+      m_treeManager(nullptr),
+      m_onRequestUnitHandle(),
+      m_ownerName("m_ownerName", m_syncArchive),
+      m_name("m_name", m_syncArchive),
+      m_trigger("m_trigger", m_syncArchive),
+      m_operationId("m_operationId", m_syncArchive, GameCore::INVALID_ID, false),
+      m_managedContracts("m_managedContracts", m_syncArchive) {
+    if (!s_UpdateFunctionsInitialized) InitializeUpdateFunctions();
+    m_definitions.SetDeltaDesyncCallback(
+        fastdelegate::FastDelegate1<FAutoVariableBase*, void>(&BehaviorTree::SynchronizeDefinitions));
+}
+
+// Linux XP2 RVA 0x26b5ea0
+void BehaviorTree::Uninitialize() {
+    auto& contracts = m_managedContracts.edit();
+    for (auto& contract : contracts) {
+        if (contract.get() && contract->GetOwner() == GetControlId()) {
+            contract->CancelContract();
+            contract.Release();
+        }
+    }
+    m_managedContracts.edit().clear();
+
+    if (m_treeManager && m_treeManager->GetOwner()) {
+        GameCore::AI::Control::Manager* control = &m_treeManager->GetOwner()->GetAiControlManager();
+        if (m_controlId != GameCore::INVALID_ID) {
+            if (auto* controller = control->Find(m_controlId.get())) {
+                if (&controller->GetCallbacks() == &m_callbacks)
+                    control->DestroyController(m_controlId.get());
+            }
+        }
+        m_treeManager->GetOwner()->GetSignals().OnRequestUnits.Unsubscribe(m_onRequestUnitHandle);
+    }
+
+    for (auto& definition : m_definitions.edit())
+        definition.Data.UninitializeData(definition.NodeType);
+    m_definitions.edit().clear();
+    m_decisionStates.edit().clear();
+    m_actionStates.edit().clear();
+    m_numNodes = 0;
+    m_parent = nullptr;
+    m_isActive = false;
+    m_isTemporary = false;
+    m_markForDestroy = false;
+    m_allowRecruiting = true;
+    m_actionsTaken = false;
+    m_controlId = GameCore::INVALID_ID;
+    m_treeId = GameCore::INVALID_ID;
+    m_requestPriority = Control::ControlPriority(-1);
+    m_recruitPriority = Control::ControlPriority(-1);
+    m_ownerName.edit().Empty();
+    m_name.edit().Empty();
+    m_treeManager = nullptr;
+    if (auto* operation = EditOperation()) {
+        operation->Uninitialize();
+        m_operationId = GameCore::INVALID_ID;
+    }
+}
+
+// Linux XP2 RVA 0x26b6300
+void BehaviorTree::InitializeSignals() {
+    m_onRequestUnitHandle = m_treeManager->GetOwner()->GetSignals().OnRequestUnits.Subscribe(
+        GameCore::Message::Slot<BehaviorTree, GameCore::IdList, Control::ControlPriority,
+                                int, bool, GameCore::IDType>(this, &BehaviorTree::ReleaseUnits));
+}
+
+// Linux XP2 RVA 0x26b6520
+void BehaviorTree::Reset(Control::ControlPriority priority, bool firstActivation) {
+    if (m_requestPriority == priority) {
+        char* actionsBegin = reinterpret_cast<char*>(m_actionStates.edit().begin());
+        char* actionsEnd = reinterpret_cast<char*>(m_actionStates.edit().end());
+        if (actionsEnd - actionsBegin > 0) std::memset(actionsBegin, 0, actionsEnd - actionsBegin);
+        m_isActive = false;
+        if (m_treeManager) m_treeManager->EditBlackboard().CleanJobs();
+
+        for (auto& contract : m_managedContracts.edit()) {
+            if (contract == nullptr ||
+                contract->GetProgress() == Control::Contract::ContractProgress::CP_INVALID)
+                contract.Release();
+        }
+        m_managedContracts.edit().erase(
+            std::remove(m_managedContracts.edit().begin(), m_managedContracts.edit().end(), nullptr),
+            m_managedContracts.edit().end());
+        m_actionsTaken = false;
+    }
+}
+
+// Linux XP2 RVA 0x26b66b0
+bool BehaviorTree::Update(Control::ControlPriority priority) {
+    bool result = true;
+    if (m_numNodes.get() == 0 || !m_treeManager || !(m_requestPriority == priority) ||
+        m_markForDestroy.get())
+        return result;
+
+    GameCore::Player::Instance* owner = m_treeManager->GetOwner();
+    if (m_actionStates.get()[0] != ACTION_STATE::BT_READY &&
+        m_actionStates.get()[0] != ACTION_STATE::BT_DEFERRED) {
+        result = m_actionStates.get()[0] != ACTION_STATE::BT_READY;
+    } else {
+        for (unsigned int i = 0; i < m_numNodes.get(); i = Next(i)) {
+            NodeDefinition& definition = m_definitions.edit()[i];
+            DecisionState& decision = m_decisionStates.edit()[i];
+            m_actionStates.edit()[i] = UpdateNode(i, *owner, definition, decision);
+            if (m_actionStates.get()[i] == ACTION_STATE::BT_ERROR)
+                m_actionStates.edit()[0] = ACTION_STATE::BT_ERROR;
+        }
+
+        const ACTION_STATE topActionState = m_actionStates.get()[0];
+        if (topActionState != ACTION_STATE::BT_READY && topActionState != ACTION_STATE::BT_ERROR &&
+            topActionState != ACTION_STATE::BT_DEFERRED) {
+            DoGameCoreActions(priority);
+            m_actionsTaken = true;
+        }
+        result = topActionState != ACTION_STATE::BT_DEFERRED;
+    }
+    return result;
+}
+
+// Linux XP2 RVA 0x26b6890
+ACTION_STATE BehaviorTree::UpdateNode(unsigned int index, const GameCore::Player::Instance& owner,
+                                      NodeDefinition& definition, DecisionState& decision) {
+    const unsigned int parentIndex = m_decisionStates.get()[index].Parent;
+    bool runFromDeferred = false;
+    if (parentIndex != index) {
+        runFromDeferred = true;
+        if (m_actionStates.get()[parentIndex] != ACTION_STATE::BT_DEFERRED)
+            runFromDeferred = false;
+    }
+
+    ACTION_STATE result;
+    switch (definition.NodeShape) {
+    case NODE_SHAPE::NS_DECISION:
+    case NODE_SHAPE::NS_SUBTREE: {
+        if (!s_DecisionUpdateFunctions[definition.NodeType]) return ACTION_STATE::BT_ERROR;
+        auto update = s_DecisionUpdateFunctions[definition.NodeType];
+        NodeData& data = definition.Data;
+        const ACTION_STATE selectorState = m_actionStates.get()[index];
+        result = update(data, selectorState, runFromDeferred, owner, *this);
+        break;
+    }
+    case NODE_SHAPE::NS_PARENT:
+        if (!s_SelectorUpdateFunctions[definition.NodeType]) return ACTION_STATE::BT_ERROR;
+        result = s_SelectorUpdateFunctions[definition.NodeType](decision, definition.Data);
+        break;
+    case NODE_SHAPE::NS_LEAF:
+        if (!s_LeafUpdateFunctions[definition.NodeType]) return ACTION_STATE::BT_ERROR;
+        result = s_LeafUpdateFunctions[definition.NodeType](definition.Data, owner, *this);
+        break;
+    case NODE_SHAPE::NS_DECORATOR:
+        if (!s_DecoratorUpdateFunctions[definition.NodeType]) return ACTION_STATE::BT_ERROR;
+        result = s_DecoratorUpdateFunctions[definition.NodeType](
+            decision, definition.Data, owner, *this);
+        break;
+    default:
+        return ACTION_STATE::BT_ERROR;
+    }
+    if (runFromDeferred) return ACTION_STATE::BT_DEFERRED;
+    return result;
+}
+
+// Linux XP2 RVA 0x26b6a20
+unsigned int BehaviorTree::Next(unsigned int index) {
+    DecisionState& currentDecision = m_decisionStates.edit()[index];
+    const unsigned int nextIndex = s_NextIndexFunctions[m_definitions.get()[index].NodeType](
+        index, currentDecision);
+    const unsigned int parentsNextIndex = ParentUpdate(index);
+    return nextIndex > parentsNextIndex ? nextIndex : parentsNextIndex;
+}
+
+// Linux XP2 RVA 0x26b6a90
+void BehaviorTree::DoGameCoreActions(Control::ControlPriority priority) {
+    if (m_requestPriority.get() != priority || m_actionsTaken.get()) return;
+
+    GameCore::Context::Globals::GetLogging()->GetLogFile(0xfb86ecbfu);
+    for (unsigned int i = 0; i < m_numNodes.get(); ++i) {
+        const NodeDefinition& definition = m_definitions.get()[i];
+        const NODE_TYPE nodeType = definition.NodeType;
+        if (!s_ExecuteFunctions[nodeType]) continue;
+        if (m_actionStates.get()[i] == ACTION_STATE::BT_SUCCESS ||
+            m_actionStates.get()[i] == ACTION_STATE::BT_RUNNING) {
+            s_ExecuteFunctions[nodeType](m_definitions.edit()[i].Data, *this, *m_treeManager,
+                                         *m_treeManager->GetOwner());
+        }
+    }
+
+    if (!m_markForDestroy.get() &&
+        (!m_isTemporary.get() || GetActionState() == ACTION_STATE::BT_RUNNING ||
+         GetActionState() == ACTION_STATE::BT_READY))
+        ReleaseUnusedUnits();
+    m_actionsTaken = true;
+}
+
+// Linux XP2 RVA 0x26b6c40
+void BehaviorTree::ReleaseUnusedUnits() {
+    GameCore::Player::Instance* owner = m_treeManager->GetOwner();
+    GameCore::IdList myUnits;
+    if (!owner->IsHuman()) {
+        owner->GetAiControlManager().GetMyUnits(m_controlId.get(), myUnits);
+        GameCore::IdList::iterator it = myUnits.begin();
+        while (it != myUnits.end()) {
+            GameCore::Unit::Instance* unit = owner->GetUnits().Find(*it);
+            if (unit && !unit->HasProcessedTurn()) {
+                if (m_allowRecruiting.get() && m_operationId == GameCore::INVALID_ID)
+                    unit->SetAiController(GameCore::INVALID_ID);
+                else
+                    unit->SetProcessedTurn(true);
+            }
+            ++it;
+        }
+    }
+}
+
+// Linux XP2 RVA 0x26b6d70
+GameCore::IdList BehaviorTree::ReleaseUnits(Control::ControlPriority priority, int value,
+                                            bool steal, GameCore::IDType requestor) {
+    GameCore::IdList ownedUnits;
+    GameCore::IdList releasedUnits;
+    if (!m_treeManager || !m_treeManager->GetOwner()) return ownedUnits;
+    if (m_controlId.get() != requestor) {
+        if (CanRecruit() | steal) {
+            bool release = false;
+            if (m_requestPriority.get() < priority) {
+                release = true;
+            } else if (CanRecruit()) {
+                if (m_requestPriority.get() == priority &&
+                    m_presentValue.get().AsInt() < value)
+                    release = true;
+            }
+            if (release) {
+                m_treeManager->GetOwner()->GetAiControlManager().GetMyUnits(m_controlId.get(), ownedUnits);
+                const GameCore::Player::Units& playerUnits = m_treeManager->GetOwner()->GetUnits();
+                for (unsigned int& unitId : ownedUnits) {
+                    GameCore::Unit::Instance* unit = playerUnits.Find(unitId);
+                    if (!unit || unit->IsDelayedDeath()) continue;
+                    if (unit->GetFormation()->GetUnitCount() == 1) releasedUnits.push_back(unitId);
+                }
+            }
+        }
+    }
+    return releasedUnits;
+}
+
+// Linux XP2 RVA 0x26b72b0
+unsigned int BehaviorTree::ParentUpdate(unsigned int index) {
+    unsigned int parent = m_decisionStates.get()[index].Parent;
+    while (parent < index) {
+        const NODE_TYPE nodeType = m_definitions.get()[parent].NodeType;
+        const NODE_SHAPE nodeShape = m_definitions.get()[parent].NodeShape;
+        if (nodeShape != NODE_SHAPE::NS_PARENT && nodeShape != NODE_SHAPE::NS_DECORATOR)
+            break;
+        auto update = s_SelectorParentFunctions[nodeType];
+        if (!update) break;
+
+        ACTION_STATE& currentState = m_actionStates.edit()[parent];
+        const ACTION_STATE childState = m_actionStates.edit()[index];
+        NodeData& data = m_definitions.edit()[parent].Data;
+        DecisionState& decision = m_decisionStates.edit()[parent];
+        const unsigned int nextIndex = update(currentState, childState, index, data, decision);
+        if (!nextIndex) break;
+        if (nextIndex > ParentUpdate(m_decisionStates.get()[index].Parent)) return nextIndex;
+        index = parent;
+        parent = m_decisionStates.get()[index].Parent;
+    }
+    return 0;
+}
+
 // Linux XP2 RVA 0x1fcce50
 void BehaviorTree::AssignTrigger(const GameModifierAnalysis& trigger) {
     m_trigger = trigger;
@@ -535,8 +905,9 @@ const ::String::Basic& BehaviorTree::GetTreeName() const {
 
 // Linux XP2 RVA 0x26b8400
 ACTION_STATE BehaviorTree::GetActionState() const {
-    if (m_numNodes.get()) return m_actionStates.get()[0];
-    return ACTION_STATE::BT_ERROR;
+    ACTION_STATE result = ACTION_STATE::BT_ERROR;
+    if (m_numNodes.get()) result = m_actionStates.get()[0];
+    return result;
 }
 
 // Linux XP2 RVA 0x26d72c0
