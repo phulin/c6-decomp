@@ -62,6 +62,38 @@ void WarKnowledge::LoseCity(GameCore::Player::CityID city, const GameCore::AI::C
 // Linux XP2 RVA 0x2003ff0
 GameCore::PlayerTypes WarKnowledge::Opponent() const { return m_opponent; }
 
+// Linux XP2 RVA 0x1fff690
+void WarKnowledge::CaptureUnit(GameCore::UnitTypes capturedUnit, GameCore::FixedPoint unitValue) {
+    m_currentTally += unitValue;
+}
+
+// Linux XP2 RVA 0x2004720
+GameCore::FixedPoint WarKnowledge::Goal() const {
+    return m_goalScore;
+}
+
+// Linux XP2 RVA 0x1fff580
+void WarKnowledge::Initialize(GameCore::PlayerTypes opponent, GameCore::WarTypes, GameCore::FixedPoint goalScore) {
+    m_opponent = opponent;
+    m_goalScore = goalScore;
+    m_currentTally = 0;
+    m_isActive = true;
+}
+
+// Linux XP2 RVA 0x1fff6b0
+void WarKnowledge::EnemyKilledMyUnit(const GameCore::Unit::Instance * unit) {
+    const int baseValue = unit->GetDefinition()->GetCost();
+    const int score = (baseValue >> 2) + ((baseValue >> 4) * (unit->GetExperience().GetLevel() - 1));
+    m_currentTally -= GameCore::FixedPoint{score};
+}
+
+// Linux XP2 RVA 0x1fff720
+void WarKnowledge::KilledEnemyUnit(const GameCore::Unit::Instance * unit) {
+    const int baseValue = unit->GetDefinition()->GetCost();
+    const int score = (baseValue >> 2) + ((baseValue >> 4) * (unit->GetExperience().GetLevel() - 1));
+    m_currentTally += GameCore::FixedPoint{score};
+}
+
 } // namespace GameCore::AI
 
 namespace GameCore::AI {
