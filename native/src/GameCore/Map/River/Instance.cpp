@@ -1,6 +1,6 @@
+#include "GameCore/Map/River/Instance.inl"
 #include "Serialization/FieldStreams.inl"
 #include "FixedPointT.inl"
-#include "GameCore/Map/River/Instance.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Functions.hpp"
 #include "GameCore/Game/Functions.hpp"
@@ -17,16 +17,6 @@
 #include "GameCore/Reporting/Value.hpp"
 
 namespace GameCore::Map {
-
-// Linux XP2 RVA 0x2d61470
-int River::Instance::GetID() const {
-    return m_iRiverID;
-}
-
-// Linux XP2 RVA 0x2d66ff0
-GameCore::NamedRiverTypes River::Instance::GetType() const {
-    return m_eRiver;
-}
 
 // Linux XP2 RVA 0x2d67020
 void River::Instance::SetType(GameCore::NamedRiverTypes eType) {

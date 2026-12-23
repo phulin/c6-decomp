@@ -1,3 +1,4 @@
+#include "GameCore/Map/Route/Portal/Instance.inl"
 #include "GameCore/Map/Route/Manager.hpp"
 #include "Data/TypedVariantManager.hpp"
 #include "GameCore/Map/Area/Instance.hpp"
@@ -92,7 +93,8 @@ bool Route::Manager::ReadPortals(Serialization::IStream & loadFrom) {
     for (uint i = 0; i < uiCount; ++i) {
         GameCore::Map::Route::Portal::AreaInstance kPortal;
         kPortal.Read(loadFrom, uiRecordVersion);
-        *m_kMapAreaPortals.AddAt(kPortal.GetEntrancePlotIndex()) = std::move(kPortal);
+        auto * pkPortal = m_kMapAreaPortals.AddAt(kPortal.GetEntrancePlotIndex());
+        *pkPortal = std::move(kPortal);
     }
     return true;
 }

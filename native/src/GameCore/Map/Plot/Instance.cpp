@@ -1,3 +1,4 @@
+#include "GameCore/Map/Plot/ContinentAccess.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/Feature.hpp"
 #include "GameCore/Definition/Improvement.hpp"
@@ -689,11 +690,6 @@ bool Plot::Instance::IsOwned() const {
 // Linux XP2 RVA 0x20e35a0
 GameCore::TerrainTypes Plot::Instance::GetTerrainType() const {
     return static_cast<TerrainTypes>(m_kConstants.m_eTerrainType);
-}
-
-// Linux XP2 RVA 0x20f3320
-GameCore::ContinentTypes Plot::Instance::GetContinentType() const {
-    return m_kConstants.m_eContinentType;
 }
 
 // Linux XP2 RVA 0x212a1c0
