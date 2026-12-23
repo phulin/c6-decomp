@@ -7,6 +7,18 @@
 #include "GameCore/Definition/Unit.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
+#include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Units.hpp"
+
+namespace GameCore {
+extern YieldTypes YIELD_PRODUCTION;
+}
 
 namespace GameCore::AI {
 
@@ -26,6 +38,43 @@ GameEffectAnalysis::AnalysisData* AdjustUnitProductionEffect::InitializeData(
     data->m_requiredTech = unit->GetPrereqTechReference()
         ? TechTypes(unit->GetPrereqTechReference()->GetCollectionIndex()) : TechTypes(-1);
     return data;
+}
+
+// Linux XP2 RVA 0x20cf560
+bool AdjustUnitProductionEffect::Analyze(
+    GameModifierAnalysis& analysis,
+    const AnalysisData* baseData,
+    AiMapChanges&) const {
+    if (!baseData) return false;
+    if (!analysis.Player) return true;
+
+    const auto* data = static_cast<const UnitProductionData*>(baseData);
+    const int cost = analysis.Player->GetUnits().GetCost(data->m_unit);
+    (void)cost;
+
+    for (const auto& city : analysis.Player->GetCities().GetList()) {
+        if (analysis.City && analysis.City != &city) continue;
+
+        const int turnsToBuildWithout = city.GetBuildQueue().GetTurnsLeft(
+            data->m_unit, GameCore::MilitaryFormationTypes(0), FixedPoint{0});
+        (void)turnsToBuildWithout;
+        const int turnsToBuildWith = city.GetBuildQueue().GetTurnsLeft(
+            data->m_unit, GameCore::MilitaryFormationTypes(0), data->m_multiplier);
+        const int endTurn = analysis.TimeHorizon > analysis.StartTurn + turnsToBuildWith
+            ? analysis.StartTurn + turnsToBuildWith : analysis.TimeHorizon;
+
+        const auto& cityAi = city.GetCityBuildAI();
+        const auto baseOdds = cityAi.OddsOfBuilding(data->m_unit, analysis.TimeHorizon);
+        auto perTurnBonus = baseOdds * cityAi.GetCityYield(GameCore::YIELD_PRODUCTION) * data->m_multiplier;
+        const FixedPoint normalBonus =
+            ValueManager::DiscountIncomeStream(
+                perTurnBonus, FixedPoint{analysis.DiscountRate}, endTurn) -
+            ValueManager::DiscountIncomeStream(
+                perTurnBonus, FixedPoint{analysis.DiscountRate}, analysis.StartTurn);
+        analysis.ExpectedBonusValue +=
+            ValueManager::NormalizeYields(normalBonus, GameCore::YIELD_PRODUCTION, nullptr).AsInt();
+    }
+    return true;
 }
 
 } // namespace GameCore::AI
