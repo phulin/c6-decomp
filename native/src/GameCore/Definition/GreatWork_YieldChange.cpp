@@ -1,12 +1,7 @@
 #include "String/BasicT.inl"
-#include "GameCore/Definition/GreatWork_YieldChange.hpp"
+#include "GameCore/Definition/GreatWork_YieldChange.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Yield.hpp"
-
-// Linux XP2 RVA 0x20592f0
-int32 GameCore::Definition::GreatWork_YieldChange::GetYieldChange() const {
-    return m_YieldChange;
-}
 
 // Linux XP2 RVA 0x22396a0
 void GameCore::Definition::GreatWork_YieldChange::SetDatabaseRowId(int32 rowId) {
@@ -29,9 +24,6 @@ void GameCore::Definition::GreatWork_YieldChange::SetCollectionIndex(uint32 inde
 }
 
 namespace GameCore::Definition {
-
-// Linux XP2 RVA 0x2059300
-const GameCore::Definition::Yield * GreatWork_YieldChange::GetYieldReference() const { return m_YieldReference; }
 
 // Linux XP2 RVA 0x21fe280
 void GreatWork_YieldChange::SetGreatWorkType(const char * greatWorkType) {

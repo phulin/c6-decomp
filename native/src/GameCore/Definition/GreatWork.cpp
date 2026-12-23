@@ -9,11 +9,6 @@
 #include "GameCore/Definition/GreatWorkObjectType.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 
-// Linux XP2 RVA 0x2059310
-int32 GameCore::Definition::GreatWork::GetTourism() const {
-    return m_Tourism;
-}
-
 // Linux XP2 RVA 0x22389a0
 void GameCore::Definition::GreatWork::SetDatabaseRowId(int32 rowId) {
     this->m_DatabaseRowId = rowId;
@@ -50,15 +45,6 @@ uint32 GameCore::Definition::GreatWork::GetGreatWorkTypeHash() const {
 }
 
 namespace GameCore::Definition {
-
-// Linux XP2 RVA 0x203b8f0
-const GameCore::Definition::GreatWorkObjectType * GreatWork::GetGreatWorkObjectReference() const { return m_GreatWorkObjectReference; }
-
-// Linux XP2 RVA 0x20591c0
-const GameCore::Definition::GreatPersonIndividual * GreatWork::GetGreatPersonReference() const { return m_GreatPersonReference; }
-
-// Linux XP2 RVA 0x2059230
-const GameCore::Definition::Era * GreatWork::GetEraReference() const { return m_EraReference; }
 
 // Linux XP2 RVA 0x21fd440
 void GreatWork::SetAudio(const char * audio) {
@@ -159,11 +145,6 @@ GreatWork::~GreatWork() = default;
 // Linux XP2 RVA 0x2296460
 void GreatWork::SetBuildingCollection(BuildingReferenceCollection && buildingCollection) {
     m_BuildingCollection = std::move(buildingCollection);
-}
-
-// Linux XP2 RVA 0x20592c0
-const GreatWork_YieldChangeReferenceCollection & GreatWork::GetYieldChanges() const {
-    return m_YieldChanges;
 }
 
 // Linux XP2 RVA 0x22967e0

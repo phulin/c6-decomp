@@ -1,3 +1,5 @@
+#include "RecycledIDContainer.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndexIterators.inl"
 #include "FixedPointT.inl"
 #include "GameCore/Message/Functions.inl"
 #include "GameCore/Definitions/Functions.hpp"
@@ -8,7 +10,7 @@
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Feature.hpp"
 #include "GameCore/Definition/GreatPersonClass.hpp"
-#include "GameCore/Definition/GreatWorkObjectType.hpp"
+#include "GameCore/Definition/GreatWorkObjectType.inl"
 #include "GameCore/Definition/Policy.hpp"
 #include "GameCore/Definition/Resource.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
@@ -16,7 +18,7 @@
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Player/GreatPeoplePoints.hpp"
-#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
 #include "GameCore/Definition/Civic.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 
@@ -150,20 +152,13 @@ bool CongressSupport::GreatPersonClass(const GameCore::Player::Instance& owner, 
 bool CongressSupport::GreatWorkObjectType(const GameCore::Player::Instance& owner, int option, GameCore::AI::GameModifierAnalysis& output) {
     output.GreatWorkObject = GreatWorkObjectTypes{-1};
     std::map<GreatWorkObjectTypes, int> gwObjectTypesCount;
-    const auto& cities = owner.GetCities();
-    auto cityIterator = cities.begin();
-    auto cityEnd = cities.end();
-    if (cityIterator != cityEnd) {
-        do {
-            const auto& city = *cityIterator;
-            for (auto* greatWorkObject : Definitions::GetGreatWorkObjectTypeDefinitions()) {
-                GreatWorkObjectTypes eType =
-                    static_cast<GreatWorkObjectTypes>(greatWorkObject->GetCollectionIndex());
-                int iNumGWObjects = city.GetBuildings().GetNumGreatWorks(eType);
-                gwObjectTypesCount[eType] += iNumGWObjects;
-            }
-            ++cityIterator;
-        } while (cityIterator != cityEnd);
+    for (const auto& city : owner.GetCities()) {
+        for (auto* greatWorkObject : Definitions::GetGreatWorkObjectTypeDefinitions()) {
+            GreatWorkObjectTypes eType =
+                static_cast<GreatWorkObjectTypes>(greatWorkObject->GetCollectionIndex());
+            int iNumGWObjects = city.GetBuildings().GetNumGreatWorks(eType);
+            gwObjectTypesCount[eType] += iNumGWObjects;
+        }
     }
     if (option == 1) {
         int iThreshold = -1;
