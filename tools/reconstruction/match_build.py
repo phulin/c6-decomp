@@ -156,6 +156,13 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
                                  ROOT / "native/src/GameCore/ObjectPairing/Manager.cpp")
                 and "GameCore/Player/ComponentID.cpp" not in includes):
             context.extend(["-include", "GameCore/Player/ComponentID.cpp"])
+        # BarbarianManagement.cpp defines BarbarianRecruiter at lines 57
+        # and 66 before the recruit node at line 209. The node (0x26b2ac0)
+        # sees the constructor and GetNeededUnitTags during EH generation.
+        recruiter = "GameCore/AI/BehaviorTree/BarbarianRecruiter.cpp"
+        if (source.resolve() == ROOT / "native/src/GameCore/AI/BehaviorTree/BarbarianRecruitNode.cpp"
+                and recruiter not in includes):
+            context.extend(["-include", recruiter])
         # PlotCoord's inline definitions occur in multiple XP2 units. Both
         # SecretSociety constructors (0x2dcbe30, 0x2dcbea0) see the body of
         # SetInvalid, so the vector cleanup path for that call is absent.
