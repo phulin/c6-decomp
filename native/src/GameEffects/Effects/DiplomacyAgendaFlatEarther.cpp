@@ -4,8 +4,12 @@
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Project.hpp"
+#include "GameCore/Definitions/GetDistrictDefinitions.hpp"
+#include "GameCore/Definitions/GetProjectDefinitions.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Districts.hpp"
 #include "GameCore/Player/Stats.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
@@ -18,6 +22,37 @@ const char * DiplomacyAgendaFlatEarther::GetTypeName() { return "EFFECT_DIPLOMAC
 
 // Linux XP2 RVA 0x23da5d0
 void DiplomacyAgendaFlatEarther::GetTypeInfo(GameEffects::TypeInfo &) {}
+
+// Linux XP2 RVA 0x23da750
+bool DiplomacyAgendaFlatEarther::Apply(const GameEffects::PlayerReference & object, int modifierId) {
+    int diploAdjustment = 0;
+    if (object->IsMajor()) {
+        const bool bHasCircumnavigated = object->HasCircumnavigatedWorld();
+        diploAdjustment = bHasCircumnavigated ? m_DiploModForCircumnavigation : 0;
+
+        const auto * pkSpaceport = GameCore::Definitions::GetDistrictDefinitions().Find(
+            GameCore::Utilities::MakeHash("DISTRICT_SPACEPORT"));
+        if (pkSpaceport) {
+            const auto & kDistricts = object->GetDistricts();
+            const int iNumSpaceports = kDistricts.GetNumDistrictsOfType(
+                static_cast<GameCore::DistrictTypes>(pkSpaceport->GetCollectionIndex()), false, false);
+            diploAdjustment += iNumSpaceports * m_DiploModPerSpaceport;
+
+            int iSpaceRaceProjects = 0;
+            for (const auto & project : GameCore::Definitions::GetProjectDefinitions()) {
+                if (project->IsSpaceRace()) {
+                    iSpaceRaceProjects += object->GetStats().GetNumProjectsAdvanced(
+                        static_cast<GameCore::ProjectTypes>(project->GetCollectionIndex()));
+                }
+            }
+            diploAdjustment += iSpaceRaceProjects * m_DiploModPerSpaceProject;
+            if (!diploAdjustment) diploAdjustment = m_TopRankingDiploMod;
+        }
+    }
+    SetModifierValue(diploAdjustment);
+    DiplomacySimpleEffect::Apply(object, modifierId);
+    return true;
+}
 
 // Linux XP2 RVA 0x23da8b0
 bool DiplomacyAgendaFlatEarther::Remove(const GameEffects::PlayerReference &, int) { return true; }
