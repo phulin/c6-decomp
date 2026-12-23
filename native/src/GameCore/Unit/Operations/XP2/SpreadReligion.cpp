@@ -73,26 +73,27 @@ void SpreadReligion::Start(GameCore::Unit::Instance * pkUnit,
                 GameCore::Reporting::Event::Type(0x981a9186u, 0xcfeda39au), pkUnit->GetComponentID());
         }
 
-        const GameCore::ReligionTypes religion = pkUnit->GetReligion().GetReligionType();
-        if (religion != static_cast<GameCore::ReligionTypes>(-1)) {
-            const GameCore::FixedPoint pressure = ComputePressure(
+        GameCore::ReligionTypes eReligion = pkUnit->GetReligion().GetReligionType();
+        if (eReligion != static_cast<GameCore::ReligionTypes>(-1)) {
+            GameCore::FixedPoint xPressure = ComputePressure(
                 pkUnit, pkUnit->GetOwner() != pkCity->GetOwner());
-            const bool initiated = pkCity->GetReligion().HasBeenInitiated(religion);
+            bool bInitiated = pkCity->GetReligion().HasBeenInitiated(eReligion);
 
-            const auto * unitDefinition = GameCore::Definitions::GetUnitDefinitions().At(
+            const auto * const pkUnitInfo = GameCore::Definitions::GetUnitDefinitions().At(
                 static_cast<uint>(pkUnit->GetType()));
-            if (unitDefinition && pkUnit->GetReligion().GetEvictPercent() > 0) {
+            if (pkUnitInfo && pkUnit->GetReligion().GetEvictPercent() > 0) {
                 pkCity->EditReligion().RemoveOtherReligions(
-                    religion, pkUnit->GetReligion().GetEvictPercent(), player.GetID());
+                    eReligion, pkUnit->GetReligion().GetEvictPercent(), player.GetID());
             }
 
             pkCity->EditReligion().AddReligiousPressure(
-                GameCore::City::FOLLOWER_CHANGE_MISSIONARY, religion, pressure, player.GetID());
+                GameCore::City::FOLLOWER_CHANGE_MISSIONARY, eReligion, xPressure, player.GetID());
 
             auto text = Localization::Lookup("LOC_KILL_FAITH_PLUS");
-            text << pressure.AsInt();
-            if (const auto * religionData = GameCore::Game::Religion::Get().GetReligion(religion)) {
-                text << religionData->GetName().c_str();
+            text << xPressure.AsInt();
+            if (const auto * const pkReligion =
+                    GameCore::Game::Religion::Get().GetReligion(eReligion)) {
+                text << pkReligion->GetName().c_str();
             } else {
                 text << "";
             }
@@ -101,58 +102,58 @@ void SpreadReligion::Start(GameCore::Unit::Instance * pkUnit,
                     static_cast<uint>(GameCore::YIELD_FAITH)),
                 pkCity->GetComponentID(), pkCity->GetLocation(), text);
 
-            if (pkCity->GetReligion().GetMajorityReligion() == religion && !initiated) {
-                const auto & yields = GameCore::Definitions::GetYieldDefinitions();
-                auto it = yields.begin();
-                const auto end = yields.end();
-                while (it != end) {
-                    const auto yield = static_cast<GameCore::YieldTypes>((*it)->GetCollectionIndex());
-                    const auto initiationYield = pkUnit->GetReligion().GetInitiationYield();
+            if (pkCity->GetReligion().GetMajorityReligion() == eReligion && !bInitiated) {
+                const auto & kYields = GameCore::Definitions::GetYieldDefinitions();
+                for (GameCore::Definition::Yield * const & kYield : kYields) {
+                    GameCore::YieldTypes eYieldType =
+                        static_cast<GameCore::YieldTypes>(kYield->GetCollectionIndex());
+                    GameCore::YieldTypes eInitiationYield =
+                        pkUnit->GetReligion().GetInitiationYield();
                     const int initiationYieldPopulation =
-                        pkUnit->GetReligion().GetInitiationYieldPopulation(yield);
-                    int amount = GameCore::Rules::Economic::Get().AdjustForGameSpeed(
-                        pkCity->GetPopulation() * initiationYieldPopulation);
-                    if (yield == initiationYield) {
-                        amount += pkUnit->GetReligion().GetInitiationAmount();
+                        pkUnit->GetReligion().GetInitiationYieldPopulation(eYieldType);
+                    const int iPopulation = pkCity->GetPopulation();
+                    int iAmount = GameCore::Rules::Economic::Get().AdjustForGameSpeed(
+                        iPopulation * initiationYieldPopulation);
+                    if (eYieldType == eInitiationYield) {
+                        iAmount += pkUnit->GetReligion().GetInitiationAmount();
                     }
-                    if (amount > 0) {
-                        player.GrantYield(yield, GameCore::FixedPoint(amount));
+                    if (iAmount > 0) {
+                        player.GrantYield(eYieldType, GameCore::FixedPoint(iAmount));
 
                         Localization::String yieldText;
-                        if (yield == GameCore::YIELD_CULTURE) {
+                        if (eYieldType == GameCore::YIELD_CULTURE) {
                             {
                                 auto label = Localization::Lookup("LOC_KILL_CULTURE");
                                 yieldText = label;
                             }
-                            yieldText << amount;
-                        } else if (yield == GameCore::YIELD_FAITH) {
+                            yieldText << iAmount;
+                        } else if (eYieldType == GameCore::YIELD_FAITH) {
                             {
                                 auto label = Localization::Lookup("LOC_KILL_FAITH");
                                 yieldText = label;
                             }
-                            yieldText << amount;
-                        } else if (yield == GameCore::YIELD_GOLD) {
+                            yieldText << iAmount;
+                        } else if (eYieldType == GameCore::YIELD_GOLD) {
                             {
                                 auto label = Localization::Lookup("LOC_KILL_GOLD");
                                 yieldText = label;
                             }
-                            yieldText << amount;
-                        } else if (yield == GameCore::YIELD_SCIENCE) {
+                            yieldText << iAmount;
+                        } else if (eYieldType == GameCore::YIELD_SCIENCE) {
                             {
                                 auto label = Localization::Lookup("LOC_KILL_SCIENCE");
                                 yieldText = label;
                             }
-                            yieldText << amount;
+                            yieldText << iAmount;
                         }
 
                         if (GameCore::Context::Globals::ObserverCanSeePlayer(player.GetID())) {
                             GameCore::Reporting::Event::Send(
                                 GameCore::Reporting::Event::Type(0x45b517d6u,
-                                    static_cast<uint>(yield)),
+                                    static_cast<uint>(eYieldType)),
                                 pkUnit->GetComponentID(), pkUnit->GetLocation(), yieldText);
                         }
                     }
-                    ++it;
                 }
             }
         }
