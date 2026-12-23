@@ -1,3 +1,6 @@
+#include "FAutoVariableAccess.inl"
+#include "GameCore/Player/Manager.hpp"
+#include "Types/Vector.inl"
 #include "GameCore/AI/Espionage.hpp"
 #include "GameCore/AI/EspionageCityAnalysis.hpp"
 #include "GameCore/Player/CityID.hpp"
@@ -18,6 +21,27 @@ OStream& operator<<(OStream& stream, const GameCore::AI::Espionage& value) {
     stream << value.m_citySpyMemoryCaptures;
     stream << value.m_citySpyMemoryTurn;
     stream << value.m_spyMissionsAgainstMe;
+    return stream;
+}
+
+// Linux XP2 RVA 0x20af840
+IStream& operator>>(IStream& stream, GameCore::AI::Espionage& value) {
+    int version;
+    stream >> version;
+    GameCore::PlayerTypes player;
+    stream >> player;
+    value.m_player = &GameCore::Player::Manager::GetInstance().GetPlayer(player);
+    stream >> value.m_priority;
+    stream >> value.m_analyses;
+    ReadVersioned(stream, value.m_doneOffTurn, version, 2, false);
+    ReadVersioned(stream, value.m_citySpyMemoryCityId, version, 3, value.m_citySpyMemoryCityId);
+    ReadVersioned(stream, value.m_citySpyMemoryCaptures, version, 3, value.m_citySpyMemoryCaptures);
+    ReadVersioned(stream, value.m_citySpyMemoryTurn, version, 3, value.m_citySpyMemoryTurn);
+    ReadVersioned(stream, value.m_spyMissionsAgainstMe, version, 4, value.m_spyMissionsAgainstMe);
+    value.m_spyMissionsAgainstMe.edit().resize(11, 0);
+    value.InitializeSignals();
+    value.InitArchive();
+    value.m_Initialized = true;
     return stream;
 }
 

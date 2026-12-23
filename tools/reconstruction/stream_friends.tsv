@@ -1,3 +1,5 @@
+0x1fd2d20	GameCore::AI::CityPlotEvaluation	m_cityId,m_evaluateWonders,m_evaluation,m_index,m_plot
+0x1fd2e60	GameCore::AI::CityPlotEvaluation	m_cityId,m_evaluateWonders,m_evaluation,m_index,m_plot
 0x1fd2f90	GameCore::AI::CityBuild	Write
 0x1fd3340	GameCore::AI::CityBuild	Read
 0x1ffc7c0	GameCore::AI::CityKnowledge	Write
@@ -23,12 +25,15 @@
 0x201cf60	GameCore::AI::Control::Manager	Write
 0x201d0a0	GameCore::AI::Control::Manager	Read
 0x20280d0	GameCore::AI::CivicAnalysis	m_civic,m_fullValue,m_hasBoost,m_isFavored,m_isOwned,m_isRepeatable,m_nextCivicNeeded,m_player,m_soloValue,m_turnsToUnlock
+0x20281a0	GameCore::AI::CivicAnalysis	m_civic,m_fullValue,m_hasBoost,m_isFavored,m_isOwned,m_isRepeatable,m_nextCivicNeeded,m_player,m_soloValue,m_turnsToUnlock
 0x2028680	GameCore::AI::PolicyAnalysis	m_darkAgePolicy,m_goldenAgePolicy,m_maxEraChronology,m_minEraChronology,m_player,m_policy,m_slotType,m_value
 0x2028730	GameCore::AI::PolicyAnalysis	m_darkAgePolicy,m_goldenAgePolicy,m_maxEraChronology,m_minEraChronology,m_player,m_policy,m_slotType,m_value
 0x2028950	GameCore::AI::ResolutionAnalysis	m_bestOption,m_optionOneValue,m_optionTwoValue,m_player,m_resolution,m_value
 0x20289e0	GameCore::AI::ResolutionAnalysis	m_bestOption,m_optionOneValue,m_optionTwoValue,m_player,m_resolution,m_value
 0x2028b50	GameCore::AI::RockBandAnalysis	m_baseValue,m_district,m_improvement,m_location,m_nationalPark,m_player
 0x2028be0	GameCore::AI::RockBandAnalysis	m_baseValue,m_district,m_improvement,m_location,m_nationalPark,m_player
+0x2053dc0	GameCore::AI::CultureAi_GreatWorks	m_greatWorkValues,m_player,m_workingGreatWorkValues
+0x2053e30	GameCore::AI::CultureAi_GreatWorks	m_doneOffTurn,m_greatWorkValues,m_player,m_requests,m_workingGreatWorkValues
 0x20841f0	GameCore::AI::ActionEvalVector	m_actions,m_isUpdated
 0x2084240	GameCore::AI::ActionEvalVector	m_actions,m_isUpdated
 0x2094810	GameCore::AI::StateVector	m_isUpdated,m_states
@@ -38,6 +43,7 @@
 0x20af660	GameCore::AI::EspionageCityAnalysis	m_actionValues,m_cityId,m_numCaptures
 0x20af6c0	GameCore::AI::EspionageCityAnalysis	m_actionValues,m_cityId,m_numCaptures
 0x20af790	GameCore::AI::Espionage	m_analyses,m_citySpyMemoryCaptures,m_citySpyMemoryCityId,m_citySpyMemoryTurn,m_doneOffTurn,m_player,m_priority,m_spyMissionsAgainstMe
+0x20af840	GameCore::AI::Espionage	m_Initialized,m_analyses,m_citySpyMemoryCaptures,m_citySpyMemoryCityId,m_citySpyMemoryTurn,m_doneOffTurn,m_player,m_priority,m_spyMissionsAgainstMe,InitArchive,InitializeSignals
 0x20ba5e0	GameCore::AI::FlavorManager	Write
 0x20ba660	GameCore::AI::FlavorManager	Read
 0x20f4140	GameCore::AI::MayhemTracker	m_currentMayhem
@@ -46,9 +52,12 @@
 0x20f42b0	GameCore::AI::GlobalAi	Read
 0x2115780	GameCore::AI::GovernorAnalysis	m_cityIds,m_governor,m_player,m_values
 0x21159c0	GameCore::AI::GovernorPromotionAnalysis	m_forGovernors,m_player,m_promotion,m_value
+0x2115ba0	GameCore::AI::Governors	m_doneOffTurn,m_governorAnalyzers,m_governorPromotionAnalyzers,m_player
+0x2115c40	GameCore::AI::Governors	m_doneOffTurn,m_governorAnalyzers,m_governorPromotionAnalyzers,m_player,InitArchive,InitializeLists
 0x211e160	GameCore::AI::GrandStrategic	Write
 0x211e290	GameCore::AI::GrandStrategic	Read
 0x211e990	GameCore::AI::CityPlanner	m_expansionScore,m_player,m_turnsSinceCityFounding
+0x211e9f0	GameCore::AI::CityPlanner	m_expansionScore,m_player,m_turnsSinceCityFounding
 0x2134860	GameCore::AI::Homeland	Write
 0x21348f0	GameCore::AI::Homeland	Read
 0x2140e00	GameCore::AI::InfluenceMap	m_influence,m_religiousInfluence
@@ -59,9 +68,13 @@
 0x215a3f0	GameCore::AI::Move	m_move,m_priority
 0x215a450	GameCore::AI::MoveList	m_baseMoves,m_moves
 0x215a4a0	GameCore::AI::MoveList	m_baseMoves,m_moves
+0x215c250	GameCore::AI::Operation::OperationTeam	m_endangeredMembers,m_hasEnemiesNear,m_isAtMinimums,m_isFullStrength,m_isReady,m_localEnemyStrength,m_localTeamStrength,m_memberStorage,m_memberStorageLocation,m_neededUnit,m_newTeamMembers,m_opPositions,m_teamMembers
+0x215c340	GameCore::AI::Operation::OperationTeam	m_endangeredMembers,m_hasEnemiesNear,m_isAtMinimums,m_isFullStrength,m_isReady,m_localEnemyStrength,m_localTeamStrength,m_memberStorage,m_memberStorageLocation,m_neededUnit,m_newTeamMembers,m_opPositions,m_teamMembers
+0x215c490	GameCore::AI::Operation::Operation	m_backupTarget,m_blockedTurns,m_controlId,m_currentCombatStrength,m_forceReady,m_forceTargetSwitch,m_isEmergency,m_opDefinition,m_opStrength,m_player,m_rallyPoint,m_target,m_targetStrength,m_teams,m_treeControlId,m_treeManagerId,m_warReady
 0x2171680	GameCore::AI::BeliefAnalysis	m_belief,m_beliefClass,m_expectedBonusValue,m_isTaken,m_player
 0x2171710	GameCore::AI::BeliefAnalysis	m_belief,m_beliefClass,m_expectedBonusValue,m_isTaken,m_player
 0x2183b10	GameCore::AI::TechTreeAnalysis	m_fullValue,m_hasBoost,m_hasTech,m_isLeaf,m_isRepeatable,m_nextTech,m_player,m_tech,m_turnsToResearch,m_value
+0x2183be0	GameCore::AI::TechTreeAnalysis	m_fullValue,m_hasBoost,m_hasTech,m_isLeaf,m_isRepeatable,m_nextTech,m_player,m_tech,m_turnsToResearch,m_value
 0x2183d00	GameCore::AI::Research	Write
 0x2183e20	GameCore::AI::Research	Read
 0x2195460	GameCore::AI::Tactical	Write
