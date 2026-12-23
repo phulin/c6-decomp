@@ -371,23 +371,31 @@ bool Manager::AttackInto(Unit::Instance* pkAttacker, const PlotCoord& kLocation,
     if (pkDefender && !pkDefender->IsCombat() && eCombatType != CombatTypes::COMBAT_RELIGIOUS) {
         pkAttacker->SetFortifyTurns(0);
         Unit::Operations::Manager::Edit().Clear(pkAttacker);
-        Player::CityID kOfflimitsCity;
         if (TryCaptureUnit(pkDefender, pkAttacker, kLocation, UnitTypes::NO_UNIT,
-                false, kOfflimitsCity) == CaptureResultTypes::CAPTURE_RESULT_FAILED) {
+                false, Player::CityID()) == CaptureResultTypes::CAPTURE_RESULT_FAILED) {
             const RelicSource eRelicSource = pkDefender->GetReligion().IsRelicUponDeath();
             if (eRelicSource != RelicSource::NO_RELIC_SOURCE)
                 Context::Globals::EditPlayer(pkDefender->GetOwner()).EditReligion().CreateRelic(
                     pkDefender->GetLocation(), eRelicSource);
-            Unit::Manager::Edit().ChangeDamage(pkDefender, 100, pkAttacker->GetOwner());
+            Unit::Manager::Edit().ChangeDamage(pkDefender,
+                Context::Globals::GetParameters()->COMBAT_MAX_HIT_POINTS(), pkAttacker->GetOwner());
             const uint uiEventID = Reporting::Event::Send(Reporting::Event::Type(0x754cbd1bu),
                 pkDefender->GetComponentID(), pkAttacker->GetComponentID());
             Localization::String szMessage;
-            szMessage = Localization::Lookup("LOC_COMBAT_YOUR_UNIT_DESTROYED_ENEMY");
+            {
+                const Localization::String szLookup =
+                    Localization::Lookup("LOC_COMBAT_YOUR_UNIT_DESTROYED_ENEMY");
+                szMessage = szLookup;
+            }
             szMessage << Unit::CManager::GetTypeName(pkAttacker);
             szMessage << 0;
             szMessage << Unit::CManager::GetTypeName(pkDefender);
             Reporting::Status::Send(uiEventID, pkAttacker->GetOwner(), szMessage);
-            szMessage = Localization::Lookup("LOC_COMBAT_YOUR_UNIT_DIED_DEFENDING");
+            {
+                const Localization::String szLookup =
+                    Localization::Lookup("LOC_COMBAT_YOUR_UNIT_DIED_DEFENDING");
+                szMessage = szLookup;
+            }
             szMessage << Unit::CManager::GetOwnerCivilizationAdjective(pkDefender);
             szMessage << Unit::CManager::GetTypeName(pkDefender);
             szMessage << Unit::CManager::GetOwnerCivilizationAdjective(pkAttacker);
@@ -397,11 +405,11 @@ bool Manager::AttackInto(Unit::Instance* pkAttacker, const PlotCoord& kLocation,
             SendUnitDeathNotification(pkDefender, pkAttacker, kCombatResults.GetLocation(), szMessage);
             AwardPostCombatEffects(kCombatResults);
         }
-        const auto* formation = pkAttacker->GetFormation();
-        Unit::Placement::IsValidLocation(formation, kLocation, 1, nullptr, INT_MAX, {});
+        Unit::Placement::IsValidLocation(pkAttacker->GetFormation(), kLocation,
+            1, nullptr, INT_MAX, {});
         const auto& plotUnits = Context::Globals::GetMap()->GetUnits().GetUnits(
             kLocation, pkAttacker->GetLocationLayer());
-        if (!Unit::Placement::HasVisibleEnemyUnit(formation, plotUnits))
+        if (!Unit::Placement::HasVisibleEnemyUnit(pkAttacker->GetFormation(), plotUnits))
             Formation::Movement::MoveTo(pkAttacker->EditFormation(), kLocation, 0);
         return true;
     }
@@ -515,7 +523,7 @@ CaptureResultTypes Manager::TryCaptureUnit(Unit::Instance* pkUnit,
         pkUnit->FinishMoves();
         Unit::Operations::Manager::Edit().Clear(pkUnit);
         auto* pkGame = Context::Globals::GetGame();
-        if (pkGame) pkGame->GetSignals().OnUnitInitialized.Dispatch(pkUnit, nullptr);
+        if (pkGame) pkGame->GetSignals().OnUnitRetreated.Dispatch(pkUnit);
         return CaptureResultTypes::CAPTURE_RESULT_RETREATED;
     }
 
@@ -554,10 +562,10 @@ CaptureResultTypes Manager::TryCaptureUnit(Unit::Instance* pkUnit,
     const int iBuildCharges = pkUnit->GetBuildCharges();
     const int iDamage = pkUnit->GetDamage();
     const bool bEmbarked = pkUnit->IsEmbarked();
-    auto* pkGame = Context::Globals::GetGame();
-    pkGame->EditGlobalAi().GetMayhemTracker().LogCapture(pkCapturingUnit, pkUnit);
+    Game::Instance::Edit().EditGlobalAi().GetMayhemTracker().LogCapture(pkCapturingUnit, pkUnit);
     Unit::Manager::Edit().Kill(pkUnit, true, PlayerTypes::NO_PLAYER);
-    auto& player = Context::Globals::GetPlayer(pkCapturingUnit->GetOwner());
+    const PlayerTypes capturingPlayer = pkCapturingUnit->GetOwner();
+    auto& player = Context::Globals::GetPlayer(capturingPlayer);
     auto* capturedUnit = Unit::Manager::Edit().InitUnit(&player, eNewUnit, PlotCoord());
     if (!capturedUnit) return CaptureResultTypes::CAPTURE_RESULT_CAPTURED;
 
@@ -582,19 +590,27 @@ CaptureResultTypes Manager::TryCaptureUnit(Unit::Instance* pkUnit,
     treeTrigger.UnitList.push_back(capturedUnit->GetID());
     if (pkCapturingUnit->GetAiController() == UINT32_MAX || pkCapturingUnit->IsBarbarian())
         treeTrigger.UnitList.push_back(pkCapturingUnit->GetID());
-    pkGame->GetSignals().OnUnitInitialized.Dispatch(capturedUnit, nullptr);
+    Context::Globals::GetGame()->GetSignals().OnUnitInitialized.Dispatch(capturedUnit, nullptr);
     player.GetSignals().OnAiUnitEvent.Dispatch(AI::AI_EVENT_UNIT_CAPTURED, &treeTrigger);
     Reporting::Event::Send(Reporting::Event::Type(0x664a37b6u), originalUnitId,
-        static_cast<int>(eNewUnit), static_cast<int>(pkCapturingUnit->GetOwner()));
+        static_cast<int>(eNewUnit), static_cast<int>(capturingPlayer));
 
     Localization::String szMessage;
     Localization::String szSummary;
-    szMessage = Localization::Lookup("LOC_NOTIFICATION_UNIT_CAPTURED_MESSAGE");
-    szSummary = Localization::Lookup("LOC_NOTIFICATION_UNIT_CAPTURED_SUMMARY");
+    {
+        const Localization::String szLookup =
+            Localization::Lookup("LOC_NOTIFICATION_UNIT_CAPTURED_MESSAGE");
+        szMessage = szLookup;
+    }
+    {
+        const Localization::String szLookup =
+            Localization::Lookup("LOC_NOTIFICATION_UNIT_CAPTURED_SUMMARY");
+        szSummary = szLookup;
+    }
     szSummary << Unit::CManager::GetTypeName(capturedUnit);
     szSummary << Unit::CManager::GetTypeName(pkUnit);
-    szSummary << player.GetCivilizationDescription();
-    Reporting::Notification::Send(pkCapturingUnit->GetOwner(),
+    szSummary << Context::Globals::GetPlayer(capturingPlayer).GetCivilizationDescription();
+    Reporting::Notification::Send(capturingPlayer,
         Reporting::Notification::Type(0x3c00afddu), kTargetLocation, szMessage, szSummary);
     return CaptureResultTypes::CAPTURE_RESULT_CAPTURED;
 }
@@ -921,14 +937,14 @@ void Manager::AwardPostCombatEffects(const Results& kResults) {
 void Manager::ResolveCombat(Results& kResults) {
     const auto& visibility = Context::Globals::GetLocalPlayerVisibility();
     auto* pkAttacker = kResults.GetUnit(MEMBER_ATTACKER);
-    auto* pkDefender = kResults.GetUnit(MEMBER_DEFENDER);
-    auto* pkInterceptor = kResults.GetUnit(MEMBER_INTERCEPTOR);
     if (pkAttacker)
         Reporting::Event::Send(Reporting::Event::Type(0xc1300ee7u), pkAttacker->GetComponentID(),
             static_cast<int>(visibility.GetRevealedState(pkAttacker)));
+    auto* pkDefender = kResults.GetUnit(MEMBER_DEFENDER);
     if (pkDefender)
         Reporting::Event::Send(Reporting::Event::Type(0xc1300ee7u), pkDefender->GetComponentID(),
             static_cast<int>(visibility.GetRevealedState(pkDefender)));
+    auto* pkInterceptor = kResults.GetUnit(MEMBER_INTERCEPTOR);
     if (pkInterceptor)
         Reporting::Event::Send(Reporting::Event::Type(0xc1300ee7u), pkInterceptor->GetComponentID(),
             static_cast<int>(visibility.GetRevealedState(pkInterceptor)));
@@ -936,11 +952,14 @@ void Manager::ResolveCombat(Results& kResults) {
     auto* pkAttackingDistrict = kResults.GetDistrict(MEMBER_ATTACKER);
     auto* pkDefendingDistrict = kResults.GetDistrict(MEMBER_DEFENDER);
     bool bVisualize = visibility.IsVisible(kResults.GetLocation());
-    if (!bVisualize && pkAttacker) bVisualize = visibility.IsVisible(pkAttacker->GetLocation());
-    if (!bVisualize && pkDefender) bVisualize = visibility.IsVisible(pkDefender->GetLocation());
-    if (!bVisualize && !pkAttacker && kResults.GetType() == CombatTypes::COMBAT_ICBM &&
-        pkAttackingDistrict)
-        bVisualize = visibility.IsVisible(pkAttackingDistrict->GetLocation());
+    if (!bVisualize && kResults.GetUnit(MEMBER_ATTACKER))
+        bVisualize = visibility.IsVisible(kResults.GetUnit(MEMBER_ATTACKER)->GetLocation());
+    if (!bVisualize && kResults.GetUnit(MEMBER_DEFENDER))
+        bVisualize = visibility.IsVisible(kResults.GetUnit(MEMBER_DEFENDER)->GetLocation());
+    if (!bVisualize && !pkAttacker && kResults.GetType() == CombatTypes::COMBAT_ICBM) {
+        auto* pkDistrict = kResults.GetDistrict(MEMBER_ATTACKER);
+        if (pkDistrict) bVisualize = visibility.IsVisible(pkDistrict->GetLocation());
+    }
     kResults.SetVisualizeCombat(bVisualize);
     kResults.SetAttackerAdvancedVisualization(bVisualize);
 
@@ -973,9 +992,11 @@ void Manager::ResolveCombat(Results& kResults) {
     if (pkAttacker) {
         pkAttacker->ChangeAttacksRemaining(-1);
         if (!pkAttacker->GetCanMoveAfterAttacking()) {
-            auto* formation = pkAttacker->EditFormation();
-            if (pkAttacker->GetAttacksRemaining() <= 0) formation->FinishMoves();
-            formation->SyncMovesRemaining();
+            if (pkAttacker->GetAttacksRemaining() <= 0) {
+                auto* formation = pkAttacker->EditFormation();
+                formation->FinishMoves();
+            }
+            pkAttacker->EditFormation()->SyncMovesRemaining();
         }
         if (pkAttacker->GetCombatModifiers().CanForceRetreat() && pkDefender)
             TryForcedRetreat(pkAttacker, pkDefender, kResults, uiParentEventID);
@@ -990,9 +1011,10 @@ void Manager::ResolveCombat(Results& kResults) {
 
     auto* log = Context::Globals::GetLogging()->GetLogFile(COMBAT_LOGGING);
     if (log && log->IsEnabled()) {
-        const auto* attackerMember = kResults.GetCombatMember(MEMBER_ATTACKER);
-        const auto* defenderMember = kResults.GetCombatMember(MEMBER_DEFENDER);
-        if (attackerMember && defenderMember) {
+        if (kResults.GetCombatMember(MEMBER_ATTACKER) &&
+            kResults.GetCombatMember(MEMBER_DEFENDER)) {
+            const auto* attackerMember = kResults.GetCombatMember(MEMBER_ATTACKER);
+            const auto* defenderMember = kResults.GetCombatMember(MEMBER_DEFENDER);
             const Player::ComponentID attackerId(attackerMember->GetID());
             const Player::ComponentID defenderId(defenderMember->GetID());
             const auto* attackerDefinition = pkAttacker ? pkAttacker->GetDefinition() : nullptr;
@@ -1011,8 +1033,10 @@ void Manager::ResolveCombat(Results& kResults) {
                 static_cast<int>(attackerId.GetType()), static_cast<int>(attackerId.GetID()),
                 static_cast<int>(defenderId.GetType()), static_cast<int>(defenderId.GetID()),
                 attackerName, defenderName,
-                attackerMember->GetCombatStrength(), defenderMember->GetCombatStrength(),
-                attackerMember->GetStrengthModifier(), defenderMember->GetStrengthModifier(),
+                kResults.GetCombatMember(MEMBER_ATTACKER)->GetCombatStrength(),
+                kResults.GetCombatMember(MEMBER_DEFENDER)->GetCombatStrength(),
+                kResults.GetCombatMember(MEMBER_ATTACKER)->GetStrengthModifier(),
+                kResults.GetCombatMember(MEMBER_DEFENDER)->GetStrengthModifier(),
                 kResults.GetDamageTo(MEMBER_ATTACKER), kResults.GetDamageTo(MEMBER_DEFENDER));
         }
     }
