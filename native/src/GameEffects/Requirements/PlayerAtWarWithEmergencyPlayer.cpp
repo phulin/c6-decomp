@@ -54,18 +54,26 @@ void PlayerAtWarWithEmergencyPlayer::OnPlayerTurnStart(const GameEffects::Player
 
 // Linux XP2 RVA 0x23b7a30
 RequirementState PlayerAtWarWithEmergencyPlayer::Test() {
-    auto& manager = GameCore::Emergency::Manager::Edit();
-    ModifierObjectReferenceList objects;
-    const auto* context = GetContext()->QueryInterface<IEmergencyInterface>();
-    const auto* subject = GetSubject()->QueryInterface<IPlayerInterface>();
-    if (!context || !subject) return RequirementState::NotMet;
-    const auto* event = manager.EditEmergency(context->GetEmergency());
-    const auto* player = subject->GetPlayer();
-    if (!event || !player) return RequirementState::NotMet;
-    for (auto it = event->GetMemberPlayers(); it != event->GetMemberPlayersEnd(); ++it) {
-        if (player->GetDiplomacy().IsAtWarWith(*it)) return RequirementState::Met;
+    auto& emergencyManager = GameCore::Emergency::Manager::Edit();
+    RequirementState state = RequirementState::NotMet;
+    ModifierObjectReferenceList list;
+    const auto* emergencyInterface = GetContext()->QueryInterface<IEmergencyInterface>();
+    const auto* opponentPlayerInterface = GetSubject()->QueryInterface<IPlayerInterface>();
+    if (emergencyInterface && opponentPlayerInterface) {
+        const auto& emergencyRef = emergencyInterface->GetEmergency();
+        auto* pInstance = emergencyManager.EditEmergency(emergencyRef);
+        const auto* playerOpponent = opponentPlayerInterface->GetPlayer();
+        if (pInstance && playerOpponent) {
+            for (const auto* playerID = pInstance->GetMemberPlayers();
+                 playerID != pInstance->GetMemberPlayersEnd(); ++playerID) {
+                if (playerOpponent->GetDiplomacy().IsAtWarWith(*playerID)) {
+                    state = RequirementState::Met;
+                    break;
+                }
+            }
+        }
     }
-    return RequirementState::NotMet;
+    return state;
 }
 
 } // namespace GameEffects::Requirements
