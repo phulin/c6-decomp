@@ -45,11 +45,14 @@ PlayerIsCloseToVictory::PlayerIsCloseToVictory() = default;
 
 // Linux XP2 RVA 0x2386060
 RequirementState PlayerIsCloseToVictory::Test() {
+    RequirementState result = RequirementState::NotMet;
     auto* owner = GetContext()->QueryInterface<IPlayerInterface>();
     auto* target = GetSubject()->QueryInterface<IPlayerInterface>();
-    if (!owner || !target) return RequirementState::NotMet;
-    return owner->GetPlayer()->GetDiplomaticAI().IsMajorThreat(target->GetPlayerId())
-        ? RequirementState::Met : RequirementState::NotMet;
+    if (owner && target) {
+        if (owner->GetPlayer()->GetDiplomaticAI().IsMajorThreat(target->GetPlayerId()))
+            result = RequirementState::Met;
+    }
+    return result;
 }
 
 // Linux XP2 RVA 0x23860d0
