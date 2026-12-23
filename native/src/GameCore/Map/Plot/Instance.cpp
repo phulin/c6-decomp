@@ -113,15 +113,15 @@ void Instance::SetOwner(GameCore::PlayerTypes owner, GameCore::Player::Component
 
     if (GetOwner() == newOwner) {
         if (newOwner == GameCore::PlayerTypes{-1}) return;
+        if (GetCityAttributes().GetOwningCity().GetID() == city) return;
         GameCore::Player::CityID kOldCityOwner = GetCityAttributes().GetOwningCity();
-        if (kOldCityOwner.GetID() == city) return;
         GameCore::Player::CityID kNewCityOwner(newOwner, city);
         EditCityAttributes().SetOwningCity(kNewCityOwner);
+        GameCore::Reporting::Event::Type kEventType(0xf4fe1b62u);
         const GameCore::PlotCoord kLocation = GetLocation();
-        GameCore::Reporting::Event::Send(
-            GameCore::Reporting::Event::Type(0xf4fe1b62u), kLocation, static_cast<int>(newOwner));
+        GameCore::Reporting::Event::Send(kEventType, kLocation, static_cast<int>(newOwner));
         GameCore::Game::GetInstance().GetSignals().OnPlotCityOwnershipChanged.Dispatch(
-            kLocation, kNewCityOwner, kOldCityOwner);
+            GetLocation(), kNewCityOwner, kOldCityOwner);
         return;
     }
 
@@ -146,26 +146,17 @@ void Instance::SetOwner(GameCore::PlayerTypes owner, GameCore::Player::Component
         }
     }
 
-    const GameCore::PlotCoord kLocation = GetLocation();
     GameCore::Player::CityID kNewCityOwner;
     if (newOwner != GameCore::PlayerTypes{-1}) {
         static_cast<GameCore::Player::ComponentID&>(kNewCityOwner).Set(newOwner, city);
         EditCityAttributes().SetOwningCity(kNewCityOwner);
-    } else {
-        ClearCityAttributes();
-    }
-
-    if (newOwner != GameCore::PlayerTypes{-1}) {
+        GameCore::Reporting::Event::Type kEventType(0xf4fe1b62u);
+        const GameCore::PlotCoord kLocation = GetLocation();
         GameCore::Reporting::Event::Send(
-            GameCore::Reporting::Event::Type(0xf4fe1b62u), kLocation, static_cast<int>(newOwner));
-    } else {
-        GameCore::Reporting::Event::Send(
-            GameCore::Reporting::Event::Type(0xf4fe1b62u), kLocation, static_cast<int>(currentOwner));
-    }
-    GameCore::Game::GetInstance().GetSignals().OnPlotCityOwnershipChanged.Dispatch(
-        kLocation, kNewCityOwner, kOldCityOwner);
+            kEventType, kLocation, static_cast<int>(newOwner));
+        GameCore::Game::GetInstance().GetSignals().OnPlotCityOwnershipChanged.Dispatch(
+            kLocation, kNewCityOwner, kOldCityOwner);
 
-    if (newOwner != GameCore::PlayerTypes{-1}) {
         kPlayerVisibility.ChangeVisibilityCount(newOwner, GetIndex(), 1,
             static_cast<GameCore::HiddenVisibilityTypes>(1), true, false, -1, 1,
             GameCore::Player::ComponentID());
@@ -177,6 +168,14 @@ void Instance::SetOwner(GameCore::PlayerTypes owner, GameCore::Player::Component
                     static_cast<GameCore::HiddenVisibilityTypes>(1), true, false, -1, 1,
                     GameCore::Player::ComponentID());
         }
+    } else {
+        ClearCityAttributes();
+        GameCore::Reporting::Event::Type kEventType(0xf4fe1b62u);
+        const GameCore::PlotCoord kLocation = GetLocation();
+        GameCore::Reporting::Event::Send(
+            kEventType, kLocation, static_cast<int>(currentOwner));
+        GameCore::Game::GetInstance().GetSignals().OnPlotCityOwnershipChanged.Dispatch(
+            kLocation, kNewCityOwner, kOldCityOwner);
     }
 }
 
@@ -1088,15 +1087,11 @@ bool Instance::IsRiverCrossingFlowClockwise(GameCore::DirectionTypes eDirection)
 
 // Linux XP2 RVA 0x2bc9f80
 bool Instance::IsRiverConnection(GameCore::DirectionTypes eDirection) const {
-    switch (eDirection) {
-    case DirectionTypes{0}: return IsRiverCrossing(DirectionTypes{5}) || IsRiverCrossing(DirectionTypes{1});
-    case DirectionTypes{1}: return IsRiverCrossing(DirectionTypes{0}) || IsRiverCrossing(DirectionTypes{2});
-    case DirectionTypes{2}: return IsRiverCrossing(DirectionTypes{1}) || IsRiverCrossing(DirectionTypes{3});
-    case DirectionTypes{3}: return IsRiverCrossing(DirectionTypes{2}) || IsRiverCrossing(DirectionTypes{4});
-    case DirectionTypes{4}: return IsRiverCrossing(DirectionTypes{3}) || IsRiverCrossing(DirectionTypes{5});
-    case DirectionTypes{5}: return IsRiverCrossing(DirectionTypes{4}) || IsRiverCrossing(DirectionTypes{0});
-    default: return false;
-    }
+    const uint iDirection = static_cast<uint>(eDirection);
+    if (iDirection > 5u) return false;
+    const DirectionTypes ePrevious = static_cast<DirectionTypes>(iDirection == 0u ? 5u : iDirection - 1u);
+    const DirectionTypes eNext = static_cast<DirectionTypes>(iDirection == 5u ? 0u : iDirection + 1u);
+    return IsRiverCrossing(ePrevious) || IsRiverCrossing(eNext);
 }
 
 // Linux XP2 RVA 0x2bc9e80
@@ -1128,28 +1123,37 @@ bool Instance::IsRiverAdjacent() const {
 void Instance::UpdateRiverCrossing(GameCore::DirectionTypes eIndex) {
     const auto* pPlot = Context::Globals::GetMap()->GetAdjacentPlot(
         m_kConstants.m_iX, m_kConstants.m_iY, eIndex);
-    if (!pPlot) return;
-    if (pPlot->IsWater()) return;
+    if (pPlot && pPlot->IsWater()) return;
     if (IsWater()) return;
     bool bValid;
     switch (eIndex) {
-    case DirectionTypes{0}: bValid = pPlot->IsNEOfRiver(); break;
+    case DirectionTypes{0}:
+        if (!pPlot) return;
+        bValid = pPlot->IsNEOfRiver();
+        break;
     case DirectionTypes{1}: bValid = IsWOfRiver(); break;
     case DirectionTypes{2}: bValid = IsNWOfRiver(); break;
     case DirectionTypes{3}: bValid = IsNEOfRiver(); break;
-    case DirectionTypes{4}: bValid = pPlot->IsWOfRiver(); break;
-    case DirectionTypes{5}: bValid = pPlot->IsNWOfRiver(); break;
+    case DirectionTypes{4}:
+        if (!pPlot) return;
+        bValid = pPlot->IsWOfRiver();
+        break;
+    case DirectionTypes{5}:
+        if (!pPlot) return;
+        bValid = pPlot->IsNWOfRiver();
+        break;
     default: return;
     }
-    if (bValid != IsRiverCrossing(eIndex)) {
-        const char iFlowMask = static_cast<char>(1u << static_cast<uint>(eIndex));
-        if (bValid) {
+    if (bValid) {
+        if (!IsRiverCrossing(eIndex)) {
+            const char iFlowMask = static_cast<char>(1u << static_cast<uint>(eIndex));
             m_kConstants.m_cRiverCrossing |= iFlowMask;
             ChangeRiverCrossingCount(1);
-        } else if (IsRiverCrossing(eIndex)) {
-            m_kConstants.m_cRiverCrossing &= ~iFlowMask;
-            ChangeRiverCrossingCount(-1);
         }
+    } else if (IsRiverCrossing(eIndex)) {
+        const char iFlowMask = static_cast<char>(1u << static_cast<uint>(eIndex));
+        m_kConstants.m_cRiverCrossing &= ~iFlowMask;
+        ChangeRiverCrossingCount(-1);
     }
 }
 
@@ -1157,19 +1161,17 @@ void Instance::UpdateRiverCrossing(GameCore::DirectionTypes eIndex) {
 void Instance::UpdateCliffCrossing(GameCore::DirectionTypes eIndex) {
     const auto* pPlot = Context::Globals::GetMap()->GetAdjacentPlot(
         m_kConstants.m_iX, m_kConstants.m_iY, eIndex);
-    if (!pPlot) return;
-    const bool bAdjacentWater = pPlot->IsWater();
-    const bool bWater = IsWater();
-    if (bAdjacentWater == bWater) return;
-    bool bValid;
-    switch (eIndex) {
-    case DirectionTypes{0}: bValid = pPlot->IsNEOfCliff(); break;
-    case DirectionTypes{1}: bValid = IsWOfCliff(); break;
-    case DirectionTypes{2}: bValid = IsNWOfCliff(); break;
-    case DirectionTypes{3}: bValid = IsNEOfCliff(); break;
-    case DirectionTypes{4}: bValid = pPlot->IsWOfCliff(); break;
-    case DirectionTypes{5}: bValid = pPlot->IsNWOfCliff(); break;
-    default: return;
+    bool bValid = false;
+    if (pPlot && pPlot->IsWater() != IsWater()) {
+        switch (eIndex) {
+        case DirectionTypes{0}: bValid = pPlot->IsNEOfCliff(); break;
+        case DirectionTypes{1}: bValid = IsWOfCliff(); break;
+        case DirectionTypes{2}: bValid = IsNWOfCliff(); break;
+        case DirectionTypes{3}: bValid = IsNEOfCliff(); break;
+        case DirectionTypes{4}: bValid = pPlot->IsWOfCliff(); break;
+        case DirectionTypes{5}: bValid = pPlot->IsNWOfCliff(); break;
+        default: break;
+        }
     }
     const bool bCrossing = IsCliffCrossing(eIndex);
     if (bValid != bCrossing) {
