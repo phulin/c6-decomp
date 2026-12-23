@@ -495,11 +495,12 @@ void Instance::SetLeaderTypeName(const char* pszTypeName) {
         if (Platform::_stricmp(pszTypeName, "UNDEFINED") == 0) {
             m_pkVariants->RemoveVariant(Key_LeaderTypeName);
             m_pkVariants->RemoveVariant(Key_LeaderTypeID);
+            m_pkVariants->RemoveVariant(Key_LeaderRandomPoolID);
         } else {
             m_pkVariants->SetVariant(Key_LeaderTypeName, pszTypeName);
             m_pkVariants->SetVariant(Key_LeaderTypeID, int(Utilities::MakeHash(pszTypeName)));
+            m_pkVariants->RemoveVariant(Key_LeaderRandomPoolID);
         }
-        m_pkVariants->RemoveVariant(Key_LeaderRandomPoolID);
     }
 }
 
@@ -612,9 +613,10 @@ bool Instance::SetCivilizationDefaults() {
                 SetLeaderTypeName(leader.c_str());
             }
             query->Reset();
-            if (IsMajor() && ::IsNullOrEmpty(GetLeaderTypeName(false))) {
-                const auto* leader = Definitions::GetLeaderDefinitions().At(0);
-                SetLeaderTypeName(leader->GetLeaderType());
+            if (IsMajor()) {
+                if (::IsNullOrEmpty(GetLeaderTypeName(false))) {
+                    SetLeaderTypeName(Definitions::GetLeaderDefinitions().At(0)->GetLeaderType());
+                }
             }
         }
 
