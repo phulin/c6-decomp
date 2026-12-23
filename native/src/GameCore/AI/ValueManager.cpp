@@ -641,10 +641,11 @@ GameCore::FixedPoint ValueManager::Value(
     GameCore::WarTypes war, GameCore::FixedPoint discountRate, int startTurn,
     const GameCore::Player::Instance & player, GameCore::PlayerTypes opponent, bool ignoreCosts) {
     auto value = WarValue(discountRate, startTurn, player, opponent);
-    if (value == INVALID_PV || ignoreCosts) return value;
-    value += WarCost(discountRate, startTurn, player, opponent);
-    if (war != static_cast<GameCore::WarTypes>(-1))
-        value += WarmongerCost(war, discountRate, startTurn, player, opponent);
+    if (value != INVALID_PV && !ignoreCosts) {
+        value += WarCost(discountRate, startTurn, player, opponent);
+        if (war != static_cast<GameCore::WarTypes>(-1))
+            value += WarmongerCost(war, discountRate, startTurn, player, opponent);
+    }
     return value;
 }
 
