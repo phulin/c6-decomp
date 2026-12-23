@@ -21,16 +21,20 @@ void UnitFormationClassMatches::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x2396b40
 bool UnitFormationClassMatches::OnInitialize(const GameEffects::RequirementParameters & parameters) {
     GameEffects::ArgumentProcessor arguments(parameters);
-    const auto expected = arguments.GetStringValue("UnitFormationClass", "");
-    const auto * view = GetSubject()->QueryInterface<GameEffects::IUnitInterface>();
-    const auto * unit = view ? view->GetUnit() : nullptr;
+    auto strFormationClass = arguments.GetStringValue("UnitFormationClass", "");
     auto state = GameEffects::RequirementState::NeverMet;
-    if (unit) {
-        const auto * definition = GameCore::Definitions::GetUnitDefinitions().At(
-            static_cast<uint32_t>(unit->GetType()));
-        if (definition) {
-            const auto * actual = definition->GetFormationClass();
-            if (actual && expected == actual) state = GameEffects::RequirementState::AlwaysMet;
+    const auto * unitInterface = GetSubject()->QueryInterface<GameEffects::IUnitInterface>();
+    if (unitInterface) {
+        const auto * unit = unitInterface->GetUnit();
+        if (unit) {
+            const auto & unitDefinitions = GameCore::Definitions::GetUnitDefinitions();
+            const auto * definition = unitDefinitions.At(static_cast<uint32_t>(unit->GetType()));
+            if (definition) {
+                const auto * actual = definition->GetFormationClass();
+                if (actual && strFormationClass == actual) {
+                    state = GameEffects::RequirementState::AlwaysMet;
+                }
+            }
         }
     }
     SetState(state);

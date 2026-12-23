@@ -2,6 +2,7 @@
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definitions/Functions.hpp"
@@ -37,7 +38,8 @@ void UnitTagMatches::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x23986f0
 bool UnitTagMatches::OnInitialize(const GameEffects::RequirementParameters & parameters) {
     GameEffects::ArgumentProcessor arguments(parameters);
-    const auto tag = arguments.GetStringValue("Tag", "");
+    auto state = GameEffects::RequirementState::NeverMet;
+    auto tag = arguments.GetStringValue("Tag", "");
     if (tag.empty()) return false;
 
     const auto & subject = GetSubject();
@@ -61,13 +63,12 @@ bool UnitTagMatches::OnInitialize(const GameEffects::RequirementParameters & par
         if (!unit) return false;
     }
 
-    const auto * definition = GameCore::Definitions::GetUnitDefinitions().At(
+    const auto * pkUnitDefinition = GameCore::Definitions::GetUnitDefinitions().At(
         static_cast<uint32_t>(unit->GetType()));
-    auto state = GameEffects::RequirementState::NeverMet;
-    if (definition) {
-        const auto typeHash = definition->GetTypeHash();
+    if (pkUnitDefinition) {
+        const unsigned int unitType = pkUnitDefinition->GetTypeHash();
         const auto * tags = GameCore::Context::Globals::GetTags();
-        state = tags->HasTag(typeHash, tag)
+        state = tags->HasTag(unitType, tag)
             ? GameEffects::RequirementState::AlwaysMet
             : GameEffects::RequirementState::NeverMet;
     }

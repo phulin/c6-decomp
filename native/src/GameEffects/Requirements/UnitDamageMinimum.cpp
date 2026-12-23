@@ -36,12 +36,19 @@ void UnitDamageMinimum::GetTypeInfo(GameEffects::TypeInfo &) {}
 // Linux XP2 RVA 0x23961d0
 bool UnitDamageMinimum::OnInitialize(const RequirementParameters& parameters) {
     const ArgumentProcessor args(parameters);
-    const auto minimum = args.GetNumericValue("MinimumAmount", ArgumentNumeric(0)).AsInt();
-    const auto* view = GetSubject()->QueryInterface<IProposedCombatInterface>();
-    if (!view) return false;
-    const auto* defender = view->GetCombat()->DefendingUnit;
-    const bool met = defender && defender->GetDamage() >= minimum;
-    SetState(met ? RequirementState::AlwaysMet : RequirementState::NeverMet);
+    const auto minimumAmount = args.GetNumericValue("MinimumAmount", ArgumentNumeric(0)).AsInt();
+    auto state = RequirementState::NeverMet;
+    const auto* combatInterface = GetSubject()->QueryInterface<IProposedCombatInterface>();
+    if (!combatInterface) return false;
+    const auto* defender = combatInterface->GetCombat()->DefendingUnit;
+    if (defender) {
+        state = minimumAmount > defender->GetDamage()
+            ? RequirementState::NeverMet
+            : RequirementState::AlwaysMet;
+        SetState(state);
+        return true;
+    }
+    SetState(state);
     return true;
 }
 
