@@ -106,8 +106,8 @@ void Research::OnResearchCompleted(GameCore::TechTypes completedTech) {
             static_cast<GameCore::RouteTypes>(roadDef->GetCollectionIndex());
         const GameCore::TechTypes roadUnlock = static_cast<GameCore::TechTypes>(
             roadDef->GetPrereqTechReference()->GetCollectionIndex());
-        if (roadUnlock == completedTech && road != GameCore::RouteTypes{-1} &&
-            roadUnlock != GameCore::TechTypes{-1}) {
+        if (roadUnlock != GameCore::TechTypes{-1} && road != GameCore::RouteTypes{-1} &&
+            roadUnlock == completedTech) {
             m_pPlayer->GetEconomicAI().UnlockNewTradeRoute(road);
         }
     }
