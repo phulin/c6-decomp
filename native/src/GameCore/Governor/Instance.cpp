@@ -312,8 +312,8 @@ void Instance::SetEstablished(bool established) {
     governorEstablishedEvent.Dispatch(this, pkCity);
     const char* sCityName = pkCity->GetName();
 
-    GameCore::Reporting::Event::Type event(0xdb0807b6u);
-    GameCore::Reporting::Event::Send(event, pkCity->GetComponentID(),
+    GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xdb0807b6u),
+                                     pkCity->GetComponentID(),
                                      static_cast<int>(GetOwner()),
                                      static_cast<int>(GetType()));
 
@@ -330,15 +330,14 @@ void Instance::SetEstablished(bool established) {
     szSummary << Localization::Lookup(sCityName);
 
     const auto owner = GetOwner();
-    GameCore::Reporting::Notification::Type notificationType(0x348a9494u);
-    GameCore::Reporting::Notification::Send(owner, notificationType,
-                                             GetAssignedCity()->GetLocation(), szMessage,
-                                             szSummary);
+    GameCore::Reporting::Notification::Send(
+        owner, GameCore::Reporting::Notification::Type(0x348a9494u),
+        GetAssignedCity()->GetLocation(), szMessage, szSummary);
 
     auto& kPlayer = GameCore::Context::Globals::GetPlayer(m_eOwningPlayer);
     auto& kPlayerGovernors = GameCore::Player::Governors::Edit(kPlayer);
     kPlayerGovernors.HandleLogging(String::Basic("Governor Established"), this,
-                                   const_cast<GameCore::City::Instance*>(pkCity));
+                                   nullptr);
 }
 
 // Linux XP2 RVA 0x2a370f0
