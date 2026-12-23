@@ -33,6 +33,7 @@ bool RandomValueLessThan::OnInitialize(const GameEffects::RequirementParameters 
 
     const auto & subject = GetSubject();
     auto * random = subject->QueryInterface<GameEffects::IRandomInterface>();
+    auto state = GameEffects::RequirementState::NeverMet;
     if (populationScaling) {
         auto * plot = subject->QueryInterface<GameEffects::IPlotInterface>();
         if (plot && plot->GetPlot() && plot->GetPlotLocation().IsValid()) {
@@ -41,7 +42,6 @@ bool RandomValueLessThan::OnInitialize(const GameEffects::RequirementParameters 
             if (city) chance *= Q8(city->GetPopulation());
         }
     }
-    auto state = GameEffects::RequirementState::NeverMet;
     if (random) {
         const auto roll = random->GetRandomValue(index);
         if (scaling != "") {

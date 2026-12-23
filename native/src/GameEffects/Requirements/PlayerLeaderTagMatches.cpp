@@ -28,24 +28,23 @@ void PlayerLeaderTagMatches::GetTypeInfo(GameEffects::TypeInfo& info) {
 
 // Linux XP2 RVA 0x2387110
 bool PlayerLeaderTagMatches::OnInitialize(const GameEffects::RequirementParameters& parameters) {
-    GameEffects::ArgumentProcessor arguments(parameters);
-    const auto tag = arguments.GetStringValue("Tag", "");
+    GameEffects::ArgumentProcessor args(parameters);
+    const std::string tag = args.GetStringValue("Tag", "");
 
-    auto state = GameEffects::RequirementState::NeverMet;
+    GameEffects::RequirementState state = GameEffects::RequirementState::NeverMet;
     if (!tag.empty()) {
-        const auto* subject = GetSubject()->QueryInterface<GameEffects::IPlayerInterface>();
-        if (subject) {
-            const auto* configuration = GameCore::Context::Globals::GetConfiguration();
-            const auto playerId = subject->GetPlayerId();
-            const auto& playerConfiguration =
-                configuration->GetPlayerConfiguration(static_cast<unsigned>(playerId));
-            const auto leaderId = playerConfiguration.GetLeaderTypeID();
-            const auto* leader = GameCore::Definitions::GetLeaderDefinitions().Find(
-                static_cast<unsigned>(leaderId));
+        GameEffects::IPlayerInterface* playerInterface =
+            GetSubject()->QueryInterface<GameEffects::IPlayerInterface>();
+        if (playerInterface) {
+            const GameCore::LeaderTypes leaderType =
+                GameCore::Context::Globals::GetConfiguration()
+                    ->GetPlayerConfiguration(static_cast<unsigned>(playerInterface->GetPlayerId()))
+                    .GetLeaderTypeID();
+            const GameCore::Definition::Leader* leader =
+                GameCore::Definitions::GetLeaderDefinitions().Find(static_cast<unsigned>(leaderType));
             if (leader) {
-                const auto* tags = GameCore::Context::Globals::GetTags();
-                const auto leaderTypeHash = leader->GetLeaderTypeHash();
-                if (tags->HasTag(leaderTypeHash, tag))
+                const GameCore::Tag::Repository* tags = GameCore::Context::Globals::GetTags();
+                if (tags->HasTag(leader->GetLeaderTypeHash(), tag))
                     state = GameEffects::RequirementState::AlwaysMet;
             }
         }

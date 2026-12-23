@@ -35,17 +35,26 @@ void PlayerIsEmergencyTarget::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x23bf650
 bool PlayerIsEmergencyTarget::OnInitialize(const RequirementParameters&) {
-    auto& manager = GameCore::Emergency::Manager::Edit();
-    ModifierObjectReferenceList objects;
-    const auto* context = GetContext()->QueryInterface<IEmergencyInterface>();
-    const auto* event = context ? manager.EditEmergency(context->GetEmergency()) : nullptr;
-    const auto* subject = event ? GetSubject()->QueryInterface<IPlayerInterface>() : nullptr;
-    bool met = false;
-    if (subject) {
-        const auto player = subject->GetPlayerId();
-        met = player == event->GetTarget();
+    GameCore::Emergency::Manager& emergencyManager = GameCore::Emergency::Manager::Edit();
+    GameEffects::ModifierObjectReferenceList list;
+    GameEffects::IEmergencyInterface* emergencyInterface =
+        GetContext()->QueryInterface<GameEffects::IEmergencyInterface>();
+    GameEffects::RequirementState state = GameEffects::RequirementState::NeverMet;
+    if (emergencyInterface) {
+        const auto& emergencyRef = emergencyInterface->GetEmergency();
+        GameCore::Emergency::Instance* pInstance = emergencyManager.EditEmergency(emergencyRef);
+        if (pInstance) {
+            GameEffects::IPlayerInterface* playerInterface =
+                GetSubject()->QueryInterface<GameEffects::IPlayerInterface>();
+            if (playerInterface) {
+                const GameCore::PlayerTypes playerID = playerInterface->GetPlayerId();
+                state = playerID == pInstance->GetTarget()
+                    ? GameEffects::RequirementState::AlwaysMet
+                    : GameEffects::RequirementState::NeverMet;
+            }
+        }
     }
-    SetState(met ? RequirementState::AlwaysMet : RequirementState::NeverMet);
+    SetState(state);
     return true;
 }
 

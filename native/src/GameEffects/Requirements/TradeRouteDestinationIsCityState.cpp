@@ -23,14 +23,16 @@ void TradeRouteDestinationIsCityState::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x23c9c00
 bool TradeRouteDestinationIsCityState::OnInitialize(const GameEffects::RequirementParameters &) {
-    auto & players = GameCore::Player::Manager::GetInstance();
-    auto state = GameEffects::RequirementState::NeverMet;
-    auto * route = GetSubject()->QueryInterface<GameEffects::ITradeRouteInterface>();
-    if (route) {
-        const auto destination = route->GetDestinationCity();
-        const auto * player = players.GetValidPlayer(destination.GetOwner());
-        if (player) state = player->IsMinor() ? GameEffects::RequirementState::AlwaysMet
-                                              : GameEffects::RequirementState::NeverMet;
+    GameCore::Player::Manager& playerManager = GameCore::Player::Manager::GetInstance();
+    GameEffects::RequirementState state = GameEffects::RequirementState::NeverMet;
+    GameEffects::ITradeRouteInterface* routeInterface =
+        GetSubject()->QueryInterface<GameEffects::ITradeRouteInterface>();
+    if (routeInterface) {
+        const GameCore::PlayerTypes player2 = routeInterface->GetDestinationCity().GetOwner();
+        const GameCore::Player::Instance* pPlayer2 = playerManager.GetValidPlayer(player2);
+        if (pPlayer2)
+            state = pPlayer2->IsMinor() ? GameEffects::RequirementState::AlwaysMet
+                                        : GameEffects::RequirementState::NeverMet;
     }
     SetState(state);
     return true;

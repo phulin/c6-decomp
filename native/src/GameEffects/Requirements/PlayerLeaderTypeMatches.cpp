@@ -24,22 +24,23 @@ void PlayerLeaderTypeMatches::GetTypeInfo(GameEffects::TypeInfo& info) {
 
 // Linux XP2 RVA 0x2387290
 bool PlayerLeaderTypeMatches::OnInitialize(const GameEffects::RequirementParameters& parameters) {
-    GameEffects::ArgumentProcessor arguments(parameters);
-    const auto leaderType = arguments.GetStringValue("LeaderType", "");
+    GameEffects::ArgumentProcessor args(parameters);
+    const std::string leaderType = args.GetStringValue("LeaderType", "");
 
-    bool matches = false;
+    GameEffects::RequirementState state = GameEffects::RequirementState::NeverMet;
     if (!leaderType.empty()) {
-        const auto* playerInterface = GetSubject()->QueryInterface<GameEffects::IPlayerInterface>();
+        GameEffects::IPlayerInterface* playerInterface =
+            GetSubject()->QueryInterface<GameEffects::IPlayerInterface>();
         if (playerInterface) {
-            const auto* configuration = GameCore::Context::Globals::GetConfiguration();
-            const auto playerId = playerInterface->GetPlayerId();
-            const auto& playerConfiguration =
-                configuration->GetPlayerConfiguration(static_cast<unsigned>(playerId));
-            const auto* playerLeaderType = playerConfiguration.GetLeaderTypeName(false);
-            matches = playerLeaderType && leaderType == playerLeaderType;
+            const char* playerLeaderType =
+                GameCore::Context::Globals::GetConfiguration()
+                    ->GetPlayerConfiguration(static_cast<unsigned>(playerInterface->GetPlayerId()))
+                    .GetLeaderTypeName(false);
+            if (playerLeaderType && leaderType == playerLeaderType)
+                state = GameEffects::RequirementState::AlwaysMet;
         }
     }
-    SetState(matches ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet);
+    SetState(state);
     return true;
 }
 
