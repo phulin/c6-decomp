@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/AI/ResolutionAnalysis.hpp"
 #include "AutoVariableString.hpp"

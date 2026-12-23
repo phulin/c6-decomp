@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/AI/DealItemEval.hpp"
 
 namespace GameCore::AI {

@@ -1,3 +1,4 @@
+#include "Types/VectorLifetime.inl"
 #include "GameCore/Cache/AI/InfluenceMap.hpp"
 #include "GameCore/AI/InfluenceMap.hpp"
 #include "GameCore/Cache/Player/Instance.hpp"

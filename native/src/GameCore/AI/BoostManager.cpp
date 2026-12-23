@@ -1,3 +1,4 @@
+#include "Types/VectorLifetime.inl"
 #include "GameCore/AI/BoostManager.hpp"
 #include "AutoVariableString.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"

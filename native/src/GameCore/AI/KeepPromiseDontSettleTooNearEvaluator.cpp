@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/AI/KeepPromiseDontSettleTooNearEvaluator.hpp"
 #include "GameCore/AI/Diplomatic.hpp"
 #include "GameCore/AI/GlobalAi.hpp"

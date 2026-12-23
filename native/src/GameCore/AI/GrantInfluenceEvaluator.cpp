@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/AI/GrantInfluenceEvaluator.hpp"
 #include "GameCore/AI/Diplomatic.hpp"
 #include "GameCore/Player/Instance.hpp"

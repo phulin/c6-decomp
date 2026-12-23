@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/AI/ProposeDealEvaluator.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/Diplomatic.hpp"

@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/AI/DeclareWarEvaluator.hpp"
 #include "GameCore/AI/ActionEvalVector.hpp"
 #include "GameCore/AI/Diplomatic.hpp"

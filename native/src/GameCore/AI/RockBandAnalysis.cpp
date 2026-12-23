@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/AI/RockBandAnalysis.hpp"
 #include "AutoVariableString.hpp"
 

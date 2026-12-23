@@ -1,3 +1,4 @@
+#include "Types/VectorLifetime.inl"
 #include "GameCore/AI/GreatWorkCollectionAnalysis.hpp"
 #include "AutoVariableString.hpp"
 #include "GameCore/Definition/Building.hpp"

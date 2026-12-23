@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "Types/VectorLifetime.inl"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Cache/AI/CityBuild.hpp"

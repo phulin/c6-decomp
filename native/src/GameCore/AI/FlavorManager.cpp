@@ -1,3 +1,4 @@
+#include "FAutoVariableDestructor.inl"
 #include "GameCore/AI/FlavorManager.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "Serialization/IStream.hpp"

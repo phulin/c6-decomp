@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/Player/ComponentID.inl"
 #include "GameCore/AI/Trade/CityTradeConnection.hpp"
 

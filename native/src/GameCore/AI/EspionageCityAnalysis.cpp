@@ -1,3 +1,4 @@
+#include "FixedPointT.inl"
 #include "GameCore/AI/EspionageCityAnalysis.hpp"
 #include "AutoVariableString.hpp"
 #include "GameCore/Player/CityID.hpp"

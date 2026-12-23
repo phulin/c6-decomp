@@ -1,3 +1,5 @@
+#include "FixedPointT.inl"
+#include "Types/VectorLifetime.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/AI/BeliefAnalysis.hpp"
 #include "AutoVariableString.hpp"

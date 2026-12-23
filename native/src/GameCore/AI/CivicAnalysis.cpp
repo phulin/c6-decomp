@@ -1,3 +1,4 @@
+#include "Types/VectorLifetime.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/AI/CivicAnalysis.hpp"
 #include "AutoVariableString.hpp"
