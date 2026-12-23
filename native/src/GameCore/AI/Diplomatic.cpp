@@ -2382,7 +2382,8 @@ bool Diplomatic::CanBuildDeal(
                 if (a.NumItems != b.NumItems) return a.NumItems < b.NumItems;
                 return a.DealItemValue > b.DealItemValue;
             };
-            const auto end = bounded_knapsack(incoming.begin(), incoming.end(), 3, prefer);
+            const auto unitWeight = [](const DealItemEval&) { return 1u; };
+            const auto end = bounded_knapsack(incoming.begin(), incoming.end(), 3, prefer, unitWeight);
             for (auto it = incoming.begin(); it != end; ++it) {
                 const auto& item = requests[static_cast<unsigned>(it->DealItemIndex)];
                 received += it->DealItemValue;
