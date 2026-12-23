@@ -4,6 +4,11 @@
 
 namespace GameCore::Map {
 
+// Linux XP2 RVA 0x2036a60
+inline int IInstance::GetPlotCount() const {
+    return m_kConstants.m_iGridSize;
+}
+
 // Linux XP2 RVA 0x2004f20
 inline int IInstance::GetGridWidth() const {
     return m_kConstants.m_iGridWidth;

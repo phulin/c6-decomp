@@ -449,11 +449,6 @@ bool IInstance::IsNearContinent(const GameCore::Map::Plot::Instance * pkPlot,
 
 } // namespace GameCore::Map
 
-// Linux XP2 RVA 0x2036a60
-int GameCore::Map::IInstance::GetPlotCount() const {
-    return m_kConstants.m_iGridSize;
-}
-
 namespace GameCore::Map {
 
 // Linux XP2 RVA 0x21436d0

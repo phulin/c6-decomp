@@ -1,3 +1,4 @@
+#include "GameCore/Map/IInstance.inl"
 #include "FAutoVariableAccess.inl"
 #include "FAutoVariableDestructor.inl"
 #include "FixedPointT.inl"
@@ -13,7 +14,7 @@
 #include "GameCore/Game/Climate/NotificationData.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
-#include "GameCore/Definition/RandomEvent.hpp"
+#include "GameCore/Definition/RandomEvent.inl"
 #include "GameCore/Definition/Map.hpp"
 #include "GameCore/Definition/Map_XP2.hpp"
 #include "GameCore/Definition/Continent.hpp"
@@ -1695,93 +1696,88 @@ int Manager::ScoreOneOffPlot(const GameCore::Game::PossibleEvent & kEvent,
 
 // Linux XP2 RVA 0x296d840
 int Manager::ChooseStormStartPlot(GameCore::Game::PossibleEvent & kEvent) {
-    GameCore::Utilities::WeightedVector<int, 1> kPossibleStartPlots;
-    const GameCore::Definition::RandomEvent * pkEvent =
-        GameCore::Definitions::GetRandomEventDefinitions().Find(
-            static_cast<uint>(kEvent.m_eRandomEvent));
+    GameCore::Utilities::WeightedVector<int, 1> kPotentialStartPlots;
+    const auto& pRandomEvents = GameCore::Definitions::GetRandomEventDefinitions();
+    const auto* pkEvent = pRandomEvents.Find(static_cast<uint>(kEvent.m_eRandomEvent));
+    // XP2 reads iHexes at 0x296d876, then queries the event again for the radius.
+    [[maybe_unused]] int iHexes = pkEvent->GetHexes();
     int iRequiredTiles = 2;
     if (pkEvent->GetHexes() <= 18) {
         iRequiredTiles = pkEvent->GetHexes() > 2;
     }
     const GameCore::Map::Instance * pkMap = GameCore::Context::Globals::GetMap();
     int iPlotCount = pkMap->GetPlotCount();
-    int iPlotIndex = 0;
-    for (; iPlotIndex < iPlotCount; ++iPlotIndex) {
+    for (int iPlotIndex = 0; iPlotIndex < iPlotCount; ++iPlotIndex) {
         const GameCore::Map::Plot::Instance * pkPlot = pkMap->GetPlot(iPlotIndex);
         int iSpacing = pkEvent->GetSpacing();
         int iWeight = ScoreStormPlot(kEvent, pkPlot, iRequiredTiles, iSpacing);
         if (iWeight > 0) {
-            kPossibleStartPlots.push_back(iPlotIndex, iWeight);
+            kPotentialStartPlots.push_back(iPlotIndex, iWeight);
         }
     }
-    int iStartPlot = -1;
-    if (kPossibleStartPlots.size() > 0) {
+    if (kPotentialStartPlots.size() > 0) {
         GameCore::Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
             static_cast<GameCore::Game::Instance *>(GameCore::Context::Globals::GetGame()),
             &GameCore::Game::Instance::GetRandNum);
-        iStartPlot = kPossibleStartPlots.ChooseAtRandom(&fcn, "Pick Storm Start Plot");
+        int iChosenPlot = kPotentialStartPlots.ChooseAtRandom(&fcn, "Pick Storm Start Plot");
+        return iChosenPlot;
     }
-    return iStartPlot;
+    return -1;
 }
 
 // Linux XP2 RVA 0x296ed60
 int Manager::ChooseDroughtStartPlot(GameCore::Game::PossibleEvent & kEvent) {
-    GameCore::Utilities::WeightedVector<int, 1> kPossibleStartPlots;
-    const GameCore::Definition::RandomEvent * pkEvent =
-        GameCore::Definitions::GetRandomEventDefinitions().Find(
-            static_cast<uint>(kEvent.m_eRandomEvent));
+    GameCore::Utilities::WeightedVector<int, 1> kPotentialStartPlots;
+    const auto& pRandomEvents = GameCore::Definitions::GetRandomEventDefinitions();
+    const auto* pkEvent = pRandomEvents.Find(static_cast<uint>(kEvent.m_eRandomEvent));
     int iRequiredTiles = pkEvent->GetHexes();
     const GameCore::Map::Instance * pkMap = GameCore::Context::Globals::GetMap();
     int iPlotCount = pkMap->GetPlotCount();
-    int iPlotIndex = 0;
-    for (; iPlotIndex < iPlotCount; ++iPlotIndex) {
+    for (int iPlotIndex = 0; iPlotIndex < iPlotCount; ++iPlotIndex) {
         const GameCore::Map::Plot::Instance * pkPlot = pkMap->GetPlot(iPlotIndex);
         int iSpacing = pkEvent->GetSpacing();
         int iWeight = ScoreDroughtPlot(kEvent, pkPlot, iRequiredTiles, iSpacing);
         if (iWeight > 0) {
-            kPossibleStartPlots.push_back(iPlotIndex, iWeight);
+            kPotentialStartPlots.push_back(iPlotIndex, iWeight);
         }
     }
-    int iStartPlot = -1;
-    if (kPossibleStartPlots.size() > 0) {
+    if (kPotentialStartPlots.size() > 0) {
         GameCore::Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
             static_cast<GameCore::Game::Instance *>(GameCore::Context::Globals::GetGame()),
             &GameCore::Game::Instance::GetRandNum);
-        iStartPlot = kPossibleStartPlots.ChooseAtRandom(&fcn, "Pick Drought Start Plot");
+        int iChosenPlot = kPotentialStartPlots.ChooseAtRandom(&fcn, "Pick Drought Start Plot");
+        return iChosenPlot;
     }
-    return iStartPlot;
+    return -1;
 }
 
 // Linux XP2 RVA 0x296f860
 int Manager::ChooseOneOffStartPlot(const GameCore::Game::PossibleEvent & kEvent) const {
-    GameCore::Utilities::WeightedVector<int, 1> kPossibleStartPlots;
-    const GameCore::Definition::RandomEvent * pkEvent =
-        GameCore::Definitions::GetRandomEventDefinitions().Find(
-            static_cast<uint>(kEvent.m_eRandomEvent));
-    int iStartPlot = 0;
+    GameCore::Utilities::WeightedVector<int, 1> kPotentialStartPlots;
+    const auto& pRandomEvents = GameCore::Definitions::GetRandomEventDefinitions();
+    const auto* pkEvent = pRandomEvents.Find(static_cast<uint>(kEvent.m_eRandomEvent));
     if (!pkEvent->IsGlobal()) {
         int iRequiredTiles = pkEvent->GetHexes();
         const GameCore::Map::Instance * pkMap = GameCore::Context::Globals::GetMap();
         int iPlotCount = pkMap->GetPlotCount();
-        int iPlotIndex = 0;
-        for (; iPlotIndex < iPlotCount; ++iPlotIndex) {
+        for (int iPlotIndex = 0; iPlotIndex < iPlotCount; ++iPlotIndex) {
             const GameCore::Map::Plot::Instance * pkPlot = pkMap->GetPlot(iPlotIndex);
             int iSpacing = pkEvent->GetSpacing();
             int iWeight = ScoreOneOffPlot(kEvent, pkPlot, iRequiredTiles, iSpacing);
             if (iWeight > 0) {
-                kPossibleStartPlots.push_back(iPlotIndex, iWeight);
+                kPotentialStartPlots.push_back(iPlotIndex, iWeight);
             }
         }
-        if (kPossibleStartPlots.size() > 0) {
+        if (kPotentialStartPlots.size() > 0) {
             GameCore::Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
                 static_cast<GameCore::Game::Instance *>(GameCore::Context::Globals::GetGame()),
                 &GameCore::Game::Instance::GetRandNum);
-            iStartPlot = kPossibleStartPlots.ChooseAtRandom(&fcn, "Pick One Off Start Plot");
-        } else {
-            iStartPlot = -1;
+            int iChosenPlot = kPotentialStartPlots.ChooseAtRandom(&fcn, "Pick One Off Start Plot");
+            return iChosenPlot;
         }
+        return -1;
     }
-    return iStartPlot;
+    return 0;
 }
 
 // Linux XP2 RVA 0x29713c0

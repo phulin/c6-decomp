@@ -1,3 +1,4 @@
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "FixedPointT.inl"
 #include "FAutoVariableAccess.inl"
 #include "GameCore/Barbarian/Manager.inl"
