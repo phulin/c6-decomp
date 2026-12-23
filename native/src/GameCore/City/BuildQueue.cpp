@@ -2144,8 +2144,8 @@ bool BuildQueue::CanConstruct(BuildingTypes eBuilding, bool bIsExclusionTest,
         }
 
         const auto * pBuildingInfo = buildings.At(uint(queueResults.NeededBuilding));
-        const auto outerDefenseHitPoints = pBuildingInfo->GetOuterDefenseHitPoints();
-        if (outerDefenseHitPoints.IsValid() && outerDefenseHitPoints.Get() > 0) {
+        if (pBuildingInfo->GetOuterDefenseHitPoints().IsValid() &&
+            pBuildingInfo->GetOuterDefenseHitPoints().Get() > 0) {
             if (GetCity().GetCombat().GetHighestOuterDefenseDamage() > 0) {
                 Localization::String szString = Localization::Lookup(
                     "LOC_BUILDING_CONSTRUCT_REQUIRE_WALL_REPAIR");
@@ -2187,30 +2187,48 @@ bool BuildQueue::CanConstruct(BuildingTypes eBuilding, bool bIsExclusionTest,
                 !pkResourceCostInfo->GetResourceReference() ||
                 pkResourceCostInfo->GetBuildingReference()->GetCollectionIndex() != uint(eBuilding)) continue;
 
-            const auto * pResourceInfo = pkResourceCostInfo->GetResourceReference();
-            const auto eResource = ResourceTypes(pResourceInfo->GetCollectionIndex());
+            const auto eResource = ResourceTypes(
+                pkResourceCostInfo->GetResourceReference()->GetCollectionIndex());
             const int iRequiredAmount = pkResourceCostInfo->GetStartProductionCost();
             const int iAvailableAmount = kPlayer.GetResources().GetResourceAmount(eResource,
                 ResourceOwnershipTypes::RESOURCE_OWNERSHIP_OWNED, true);
             if (iAvailableAmount >= iRequiredAmount) continue;
 
-            Localization::String szString = Localization::Lookup(
-                iAvailableAmount > 0 ? "LOC_BUILDING_CONSTRUCT_REQUIRES_RESOURCE_AMOUNT_PARTIAL" :
+            if (iAvailableAmount > 0) {
+                Localization::String szString = Localization::Lookup(
+                    "LOC_BUILDING_CONSTRUCT_REQUIRES_RESOURCE_AMOUNT_PARTIAL");
+                szString << iRequiredAmount - iAvailableAmount;
+                szString << pkResourceCostInfo->GetResourceReference()->GetName();
+                String::Basic resourceIcon("[ICON_");
+                resourceIcon.Append(pkResourceCostInfo->GetResourceReference()->GetTypeName());
+                resourceIcon.AppendLiteral("]");
+                szString << resourceIcon.c_str();
+                Reporting::AddString(*pkResults, 0x87150719u, szString);
+            } else {
+                Localization::String szString = Localization::Lookup(
                     "LOC_BUILDING_CONSTRUCT_REQUIRES_RESOURCE_AMOUNT");
-            szString << (iAvailableAmount > 0 ? iRequiredAmount - iAvailableAmount : iRequiredAmount);
-            szString << pResourceInfo->GetName();
-            String::Basic resourceIcon("[ICON_");
-            resourceIcon.Append(pResourceInfo->GetTypeName());
-            resourceIcon.Append("]");
-            szString << resourceIcon.c_str();
-            Reporting::AddString(*pkResults, 0x87150719u, szString);
+                szString << iRequiredAmount;
+                szString << pkResourceCostInfo->GetResourceReference()->GetName();
+                String::Basic resourceIcon("[ICON_");
+                resourceIcon.Append(pkResourceCostInfo->GetResourceReference()->GetTypeName());
+                resourceIcon.AppendLiteral("]");
+                szString << resourceIcon.c_str();
+                Reporting::AddString(*pkResults, 0x87150719u, szString);
+            }
         }
         return false;
     }
 
     const auto * pBuildingInfo = Definitions::GetBuildingDefinitions().At(uint(eBuilding));
     if (!pBuildingInfo) return false;
-    if (!pBuildingInfo->IsRequiresPlacement() || HasBeenPlaced(eBuilding)) return true;
+    const GameCore::City::Buildings & kCityBuildings = GetCity().GetBuildings();
+    const bool bHasBuilding = kCityBuildings.HasBuilding(eBuilding);
+    if (pBuildingInfo->IsRequiresPlacement() && !kLocation.IsValid() &&
+        !HasBeenPlaced(eBuilding)) {
+        if (bHasBuilding) return true;
+    } else if (!pBuildingInfo->IsRequiresPlacement() || HasBeenPlaced(eBuilding)) {
+        return true;
+    }
 
     const auto * pkMap = Context::Globals::GetMap();
     if (kLocation.IsValid()) {
@@ -2229,8 +2247,8 @@ bool BuildQueue::CanConstruct(BuildingTypes eBuilding, bool bIsExclusionTest,
         const bool canAutomaticallyHarvestResource =
             Map::Resource::Manager::CanCityAutoHarvestResource(pkPlot, GetCity(), false);
         const bool canHaveWonder = kImprovementBuilder.CanHaveWonder(pkPlot, eBuilding,
-            kPlayer.GetID(), false, canAutomaticallyRemoveFeature, canAutomaticallyHarvestResource,
-            false, modifiedValidFeature, &GetCity());
+            GetCity().GetOwner(), false, canAutomaticallyRemoveFeature, canAutomaticallyHarvestResource,
+            false, modifiedValidFeature, m_pCity.get());
         if (!canHaveWonder) {
             if (pkResults) pkResults->SetVariant(0x42fe8848u, true);
             return false;
@@ -2238,10 +2256,10 @@ bool BuildQueue::CanConstruct(BuildingTypes eBuilding, bool bIsExclusionTest,
         if (!pkResults) return false;
 
         const bool canHaveWithoutRemovingFeature = kImprovementBuilder.CanHaveWonder(pkPlot, eBuilding,
-            kPlayer.GetID(), false, false, false, false, modifiedValidFeature, &GetCity());
+            GetCity().GetOwner(), false, false, false, false, modifiedValidFeature, m_pCity.get());
         const bool canHaveWithoutHarvestingResource = kImprovementBuilder.CanHaveWonder(pkPlot, eBuilding,
-            kPlayer.GetID(), false, canAutomaticallyRemoveFeature, false, false,
-            modifiedValidFeature, &GetCity());
+            GetCity().GetOwner(), false, canAutomaticallyRemoveFeature, false, false,
+            modifiedValidFeature, m_pCity.get());
         FeatureTypes eFeatureToRemove = FeatureTypes(-1);
         ResourceTypes eResourceToHarvest = ResourceTypes(-1);
         if (!canHaveWithoutRemovingFeature && eFeature != FeatureTypes(-1)) {
@@ -2276,15 +2294,15 @@ bool BuildQueue::CanConstruct(BuildingTypes eBuilding, bool bIsExclusionTest,
         return true;
     }
 
+    const auto & kImprovementBuilder = pkMap->GetImprovementBuilder();
     ::Types::Vector<uint, ::Types::LinearAlloc::Default<1, 0>> aTargetPlots;
     ::Types::Vector<uint, ::Types::LinearAlloc::Default<1, 0>> aMountainPlots;
     ::Types::Vector<uint, ::Types::LinearAlloc::Default<1, 0>> aBlockedPlots;
-    const uint iNumPlots = uint(CityHexspace::GetNumPlots());
-    aTargetPlots.reserve(iNumPlots);
-    aMountainPlots.reserve(iNumPlots);
-    aBlockedPlots.reserve(iNumPlots);
-    for (uint iPlotLoop = 1; iPlotLoop < iNumPlots; ++iPlotLoop) {
-        const auto * pLoopPlot = CityHexspace::GetPlotFromCityIndex(&GetCity(), int(iPlotLoop));
+    aTargetPlots.reserve(CityHexspace::GetNumPlots());
+    aMountainPlots.reserve(CityHexspace::GetNumPlots());
+    aBlockedPlots.reserve(CityHexspace::GetNumPlots());
+    for (uint iPlotLoop = 1; iPlotLoop < CityHexspace::GetNumPlots(); ++iPlotLoop) {
+        const auto * pLoopPlot = CityHexspace::GetPlotFromCityIndex(m_pCity.get(), int(iPlotLoop));
         if (!pLoopPlot) continue;
 
         const bool modifiedValidFeature = GetValidFeatureForWonder(pLoopPlot->GetFeatureType());
@@ -2292,17 +2310,17 @@ bool BuildQueue::CanConstruct(BuildingTypes eBuilding, bool bIsExclusionTest,
             pkMap->GetTerrainBuilder().CanCityRemoveFeature(pLoopPlot, GetCity(), false);
         const bool canAutomaticallyHarvestResource =
             Map::Resource::Manager::CanCityAutoHarvestResource(pLoopPlot, GetCity(), false);
-        if (pkMap->GetImprovementBuilder().CanHaveWonder(pLoopPlot, eBuilding, kPlayer.GetID(), false,
+        if (kImprovementBuilder.CanHaveWonder(pLoopPlot, eBuilding, GetCity().GetOwner(), false,
                 canAutomaticallyRemoveFeature, canAutomaticallyHarvestResource, false,
-                modifiedValidFeature, &GetCity())) {
+                modifiedValidFeature, m_pCity.get())) {
             aTargetPlots.push_back(pLoopPlot->GetIndex());
             continue;
         }
 
         if (pLoopPlot->GetOwner() != GetCity().GetOwner()) continue;
         if (pLoopPlot->IsMountain()) aMountainPlots.push_back(pLoopPlot->GetIndex());
-        if (pkMap->GetImprovementBuilder().CanHaveWonder(pLoopPlot, eBuilding, kPlayer.GetID(),
-                false, true, true, false, modifiedValidFeature, &GetCity()))
+        if (kImprovementBuilder.CanHaveWonder(pLoopPlot, eBuilding, GetCity().GetOwner(),
+                false, true, true, false, modifiedValidFeature, m_pCity.get()))
             aBlockedPlots.push_back(pLoopPlot->GetIndex());
     }
 
