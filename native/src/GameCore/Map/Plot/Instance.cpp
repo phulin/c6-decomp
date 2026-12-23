@@ -1123,37 +1123,33 @@ bool Instance::IsRiverAdjacent() const {
 void Instance::UpdateRiverCrossing(GameCore::DirectionTypes eIndex) {
     const auto* pPlot = Context::Globals::GetMap()->GetAdjacentPlot(
         m_kConstants.m_iX, m_kConstants.m_iY, eIndex);
-    if (pPlot && pPlot->IsWater()) return;
-    if (IsWater()) return;
-    bool bValid;
-    switch (eIndex) {
-    case DirectionTypes{0}:
-        if (!pPlot) return;
-        bValid = pPlot->IsNEOfRiver();
-        break;
-    case DirectionTypes{1}: bValid = IsWOfRiver(); break;
-    case DirectionTypes{2}: bValid = IsNWOfRiver(); break;
-    case DirectionTypes{3}: bValid = IsNEOfRiver(); break;
-    case DirectionTypes{4}:
-        if (!pPlot) return;
-        bValid = pPlot->IsWOfRiver();
-        break;
-    case DirectionTypes{5}:
-        if (!pPlot) return;
-        bValid = pPlot->IsNWOfRiver();
-        break;
-    default: return;
+    bool bValid = false;
+    if ((!pPlot || !pPlot->IsWater()) && !IsWater()) {
+        switch (eIndex) {
+        case DirectionTypes{0}:
+            if (pPlot) bValid = pPlot->IsNEOfRiver();
+            break;
+        case DirectionTypes{1}: bValid = IsWOfRiver(); break;
+        case DirectionTypes{2}: bValid = IsNWOfRiver(); break;
+        case DirectionTypes{3}: bValid = IsNEOfRiver(); break;
+        case DirectionTypes{4}:
+            if (pPlot) bValid = pPlot->IsWOfRiver();
+            break;
+        case DirectionTypes{5}:
+            if (pPlot) bValid = pPlot->IsNWOfRiver();
+            break;
+        default: break;
+        }
     }
-    if (bValid) {
-        if (!IsRiverCrossing(eIndex)) {
-            const char iFlowMask = static_cast<char>(1u << static_cast<uint>(eIndex));
+    if (bValid ^ IsRiverCrossing(eIndex)) {
+        const char iFlowMask = static_cast<char>(1u << static_cast<uint>(eIndex));
+        if (bValid) {
             m_kConstants.m_cRiverCrossing |= iFlowMask;
             ChangeRiverCrossingCount(1);
+        } else {
+            m_kConstants.m_cRiverCrossing &= ~iFlowMask;
+            ChangeRiverCrossingCount(-1);
         }
-    } else if (IsRiverCrossing(eIndex)) {
-        const char iFlowMask = static_cast<char>(1u << static_cast<uint>(eIndex));
-        m_kConstants.m_cRiverCrossing &= ~iFlowMask;
-        ChangeRiverCrossingCount(-1);
     }
 }
 
