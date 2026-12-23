@@ -62,8 +62,8 @@ bool PlotAdjacentFriendlyUnitTypeMatches::OnInitialize(const RequirementParamete
         arguments.GetDefinitionIndex("UnitType", GameCore::Definitions::GetUnitDefinitions(), UINT32_MAX));
     m_bIncludeCenter = arguments.GetBooleanValue("IncludeCenter", false);
 
-    const auto* plot = GetSubject()->QueryInterface<IPlotInterface>();
     bool initialized = false;
+    const auto* plot = GetSubject()->QueryInterface<IPlotInterface>();
     if (plot) {
         if (m_eUnitType != GameCore::UnitTypes::NO_UNIT) {
             initialized = true;
@@ -162,22 +162,21 @@ void PlotAdjacentFriendlyUnitTypeMatches::OnUnitMoved(
     }
 
     const auto* map = GameCore::Context::Globals::GetMap();
-    bool leaving = false;
+    bool fromAdjacent = false;
     for (int direction = 0; direction < 6; ++direction) {
         const auto adjacent = map->GetAdjacentPlotLocation(
             center, static_cast<GameCore::DirectionTypes>(direction));
-        if (from == adjacent) leaving = true;
+        if (from == adjacent) fromAdjacent = true;
         if (adjacent == destination) {
             SetState(RequirementState::Met, true);
             return;
         }
     }
-    if (leaving) {
-        SetState(RequirementState::Met, true);
+    if (fromAdjacent) {
+        Invalidate();
         return;
     }
-    if (!(from == center)) return;
-    SetState(RequirementState::Met, true);
+    if (from == center) Invalidate();
 }
 
 // Linux XP2 RVA 0x238b540
