@@ -719,7 +719,7 @@ void Military::AnalyzeDefenses() {
         auto defIt = std::find_if(m_civDefense.begin(), m_civDefense.end(), matchesCity);
         if (defIt == m_civDefense.end()) {
             auto& cityDefense = m_civDefense.emplace_back();
-            cityDefense.Initialize(cityIt.operator->());
+            cityDefense.Initialize(&*cityIt);
             cityDefense.SetNeededDefenders(numDefenders);
         } else {
             defIt->SetNeededDefenders(numDefenders);
@@ -946,17 +946,17 @@ void Military::UpdateOps() {
         const FixedPointT<8> discountRate = m_player->GetGrandStrategicAI().GetPlayerDiscount();
         for (const GameCore::AI::CityKnowledge& knownCity : cityKnowledge) {
             if (knownCity.GetOwner() == playerId) continue;
-            const GameCore::Player::CityID cityId = knownCity.GetId();
-            const GameCore::City::Instance* actualCity = GameCore::City::CManager::GetCity(cityId);
+            const GameCore::City::Instance* actualCity =
+                GameCore::City::CManager::GetCity(knownCity.GetId());
             const FixedPoint captureValue = ValueManager::CityCaptureValue(
-                cityId, discountRate, *m_player, false, true);
+                knownCity.GetId(), discountRate, *m_player, false, true);
             const char* cityName = actualCity ? actualCity->GetName() : "UNKNOWN CITY";
             evalLog->Message("%d, %d, -1, CITY VALUES, %3.1f, %s", gameTurn, playerId,
                              captureValue.AsFloat(), cityName);
         }
         for (const GameCore::PlayerTypes& minorCiv :
              GameCore::Player::Manager::GetInstance().GetAliveMinorIDs()) {
-            if (m_levyMilitaryValue.get().at(static_cast<unsigned long>(minorCiv)) <= FixedPoint(0))
+            if (!(m_levyMilitaryValue.get().at(static_cast<unsigned long>(minorCiv)) > FixedPoint(0)))
                 continue;
             evalLog->Message("%d, %d, %d, MINOR CIV LEVY, %3.1f, %3.1f", gameTurn,
                              playerId, minorCiv,
@@ -973,9 +973,9 @@ void Military::UpdateOps() {
     }
     for (GameCore::AI::Operation::Operation& operation : m_activeOperations) {
         if (log) {
-            const GameCore::PlotCoord& target = operation.GetTargetPoint();
             log->Message("%d, %d, %s running, TARGET %d:%d", gameTurn, playerId,
-                         operation.GetOpDef().OpName.c_str(), target.x, target.y);
+                         operation.GetOpDef().OpName.c_str(),
+                         operation.GetTargetPoint().x, operation.GetTargetPoint().y);
         }
         const int opType = operation.GetOpDef().OpType;
         if (opType >= 0)
