@@ -3,6 +3,8 @@
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "Serialization/FieldStreams.inl"
 #include "FAutoVariableAccess.inl"
+#include "FAutoVariableConstructor.inl"
+#include "FAutoVariableDestructor.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/AI/Control/UnitRequestContract.hpp"
 #include "GameCore/PlotCoord.inl"
@@ -46,6 +48,15 @@
 #include "Serialization/OStream.hpp"
 
 namespace GameCore::AI::Control {
+
+// Linux XP2 RVA 0x2009890
+UnitRequestContract::UnitRequestContract()
+    : m_desiredUnit("m_desiredUnit", m_syncArchive, GameCore::UnitTypes{-1}, false),
+      m_desiredBuilding("m_desiredBuilding", m_syncArchive, GameCore::BuildingTypes{-1}, false),
+      m_desiredDistrict("m_desiredDistrict", m_syncArchive, GameCore::DistrictTypes{-1}, false),
+      m_desiredLocation("m_desiredLocation", m_syncArchive, GameCore::PlotCoord{}, false),
+      m_requiredCity("m_requiredCity", m_syncArchive, GameCore::INVALID_ID, false),
+      m_keepControl("m_keepControl", m_syncArchive, false, false) {}
 
 // Linux XP2 RVA 0x2009f70
 void UnitRequestContract::BuildingCreated(GameCore::BuildingTypes building, unsigned cityId) {
