@@ -145,6 +145,8 @@ public:
         Detail::_Uhash_compare<unsigned, hash<unsigned>, std::equal_to<unsigned>>, A, false>>;
     using _Mybase::end;
     unordered_map();
+    M& operator[](const unsigned& key);
+    M& operator[](unsigned&& key);
     const_iterator find(const unsigned& key) const;
     const_iterator end() const;
     std::pair<const_iterator, bool> emplace(unsigned key, const M& value);
