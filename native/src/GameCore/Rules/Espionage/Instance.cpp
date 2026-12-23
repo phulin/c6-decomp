@@ -1,4 +1,5 @@
 #include "GameCore/City/Districts.hpp"
+#include "GameCore/Player/Instance.inl"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
@@ -754,7 +755,8 @@ void Instance::ResolveEscape(Unit::Instance* spy) {
     City::Instance* city = City::CManager::EditCity(spy->GetPlot()->GetCityAttributes().GetOwningCity());
     spy->EditEspionage().SetIsEscaping(false);
     const bool police = ArePoliceInPosition(spy);
-    Rules::EspionageResultTypes result = GetEscapeResult(spy, nullptr, police);
+    Unit::Instance* counterSpy = nullptr;
+    Rules::EspionageResultTypes result = GetEscapeResult(spy, counterSpy, police);
     if (spy->GetPlot()->IsCity() && Context::Globals::GetPlayer(spy->GetPlot()->GetOwner()).IsMinor() &&
         result == Rules::EspionageResultTypes::ESPIONAGE_CAPTURED)
         result = static_cast<Rules::EspionageResultTypes>(0);
@@ -762,8 +764,8 @@ void Instance::ResolveEscape(Unit::Instance* spy) {
     if (result == Rules::EspionageResultTypes::ESPIONAGE_FAIL_MUST_ESCAPE) {
         AwardLoot(spy);
         const int travelTime = districtDefinitions.At(static_cast<uint>(spy->GetEspionage().GetEscapeRoute()))->GetTravelTime();
-        Localization::String summary;
         Localization::String message;
+        Localization::String summary;
         summary = static_cast<const Localization::String&>(Localization::Lookup("LOC_NOTIFICATION_SPY_ESCAPED_CAPTURE_SUMMARY"));
         summary << spy->GetName();
         summary << travelTime;
@@ -783,10 +785,10 @@ void Instance::ResolveEscape(Unit::Instance* spy) {
         }
     } else if (result == Rules::EspionageResultTypes::ESPIONAGE_KILLED) {
         Shared::Instance::AwardCounterYield(spy, city->GetOwner());
-        KillSpy(spy->GetEspionage().GetOperation(), spy, spy);
+        KillSpy(spy->GetEspionage().GetOperation(), spy, counterSpy);
     } else if (result == Rules::EspionageResultTypes::ESPIONAGE_CAPTURED) {
         Shared::Instance::AwardCounterYield(spy, city->GetOwner());
-        CaptureSpy(spy->GetEspionage().GetOperation(), spy, spy);
+        CaptureSpy(spy->GetEspionage().GetOperation(), spy, counterSpy);
     } else {
         JumpToCityCenter(spy, static_cast<UnitOperationTypes>(-1));
     }

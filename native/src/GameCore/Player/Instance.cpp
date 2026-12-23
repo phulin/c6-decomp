@@ -856,16 +856,6 @@ const GameCore::Player::Treasury & Instance::GetTreasury() const {
     return *m_pkTreasury;
 }
 
-// Linux XP2 RVA 0x208ec20
-const GameCore::Player::Influence & Instance::GetInfluence() const {
-    return *m_pkInfluence;
-}
-
-// Linux XP2 RVA 0x208ec80
-GameCore::Player::Influence & Instance::EditInfluence() {
-    return *m_pkInfluence;
-}
-
 // Linux XP2 RVA 0x20a1090
 const GameCore::Player::GreatPeoplePoints & Instance::GetGreatPeoplePoints() const {
     return *m_pkGreatPeoplePoints;

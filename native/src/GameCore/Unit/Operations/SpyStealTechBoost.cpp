@@ -1,4 +1,7 @@
 #include "GameCore/Unit/Operations/SpyStealTechBoost.hpp"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndexIterators.inl"
+#include "GameCore/Definition/Technology.inl"
 #include "Data/TypedVariantMap.hpp"
 #include "GameCore/City/CManager.hpp"
 #include "GameCore/City/Districts.hpp"

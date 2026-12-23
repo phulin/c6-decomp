@@ -1,4 +1,7 @@
 #include "GameCore/Unit/Operations/XP1/SpyFabricateScandal.hpp"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Context/Parameters.inl"
+#include "GameCore/Game/GlobalParameters.inl"
 #include "GameCore/City/CManager.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/City/IInstance.hpp"
@@ -164,11 +167,13 @@ SpyFabricateScandal::AffectedPlayerList SpyFabricateScandal::RemoveEnvoys(Unit::
     int iTotalAvailableForRemoval = iTotal - kCSPlayer.GetInfluence().GetTokensReceived(pkUnit->GetOwner());
     if (iTotalAvailableForRemoval <= iNumToRemove) {
         for (const auto playerID : Context::Globals::GetPlayerManager().GetAliveMajorIDs()) {
-            if (playerID == pkUnit->GetOwner()) continue;
-            int iTokensPresent = kCSPlayer.GetInfluence().GetTokensReceived(playerID);
-            if (iTokensPresent <= 0) continue;
-            kCSPlayer.EditInfluence().ChangeTokensReceived(playerID, -iTokensPresent);
-            aList.push_back(playerID);
+            if (playerID != pkUnit->GetOwner()) {
+                int iTokensPresent = kCSPlayer.GetInfluence().GetTokensReceived(playerID);
+                if (iTokensPresent > 0) {
+                    kCSPlayer.EditInfluence().ChangeTokensReceived(playerID, -iTokensPresent);
+                    aList.push_back(playerID);
+                }
+            }
         }
     } else {
         aList = DistributeEnvoyRemoval(pkCity->GetOwner(), pkUnit->GetOwner(), iNumToRemove);
