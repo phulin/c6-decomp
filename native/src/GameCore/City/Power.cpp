@@ -279,11 +279,8 @@ bool Power::IsFullyPoweredByActiveProject() const {
         return false;
     }
 
-    if (!pkProjectXP2Info->IsFullyPoweredWhileActive().IsValid()) {
-        return false;
-    }
-    if (pkProjectXP2Info->IsFullyPoweredWhileActive().Get()) {
-        return true;
+    if (pkProjectXP2Info->IsFullyPoweredWhileActive().IsValid()) {
+        if (pkProjectXP2Info->IsFullyPoweredWhileActive().Get()) return true;
     }
     return false;
 }
