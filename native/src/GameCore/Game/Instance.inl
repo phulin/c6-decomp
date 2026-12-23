@@ -20,4 +20,9 @@ inline GameCore::Random & Instance::EditSyncRandom() {
     return m_kSyncRandom.edit();
 }
 
+// Linux XP2 RVA 0x1fcc330
+inline GameCore::AI::GlobalAi & Instance::GetGlobalAi() {
+    return *m_pkGlobalAi;
+}
+
 } // namespace GameCore::Game

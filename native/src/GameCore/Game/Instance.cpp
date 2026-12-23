@@ -98,11 +98,6 @@ const GameCore::GameSummary::Instance & Instance::GetGameSummary() const {
     return *m_pkGameSummary;
 }
 
-// Linux XP2 RVA 0x1fcc330
-GameCore::AI::GlobalAi & Instance::GetGlobalAi() {
-    return *m_pkGlobalAi;
-}
-
 // Linux XP2 RVA 0x21043d0
 const GameCore::AI::GlobalAi & Instance::GetGlobalAi() const {
     return *m_pkGlobalAi;

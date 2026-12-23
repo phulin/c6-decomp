@@ -1,15 +1,9 @@
-#include "GameCore/AI/Planning/UnitPlanningJob.hpp"
+#include "GameCore/AI/Planning/UnitPlanningJob.inl"
 #include "GameCore/AI/Planning/Instance.hpp"
 
 extern "C" int _InterlockedCompareExchange(volatile int * destination, int exchange, int comparand);
 
 namespace GameCore::AI::Planning {
-
-// Linux XP2 RVA 0x21b9ce0
-void UnitPlanningJob::Intialize(InstanceArray * planners, PlannerInUseVector * availablePlanners) {
-    m_planners = planners;
-    m_availablePlanners = availablePlanners;
-}
 
 // Linux XP2 RVA 0x21bc630
 UnitPlanningJob::UnitPlanningJob() : m_planners(nullptr), m_availablePlanners(nullptr) {}
