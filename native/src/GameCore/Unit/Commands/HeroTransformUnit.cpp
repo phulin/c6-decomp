@@ -90,48 +90,51 @@ bool HeroTransformUnit::CanStart(const GameCore::Unit::Instance* pkUnit,
 
     if (!Definitions::GetUnitDefinitions().Find(m_uiTargetUnitTypeHash)) return false;
 
-    const GameCore::PlotCoord location(pkUnit->GetLocation());
+    bool bValidTarget = false;
+    GameCore::PlotCoord kSourceLocation(pkUnit->GetLocation());
+    const auto* pkMap = Context::Globals::GetMap();
+    if (!pkMap) return false;
+    pkMap->GetUnits();
+    const int iRange = 1;
 
-    const auto* map = Context::Globals::GetMap();
-    if (!map) return false;
-    map->GetUnits();
-
-    GameCore::PlotCoord target;
+    GameCore::PlotCoord kTargetLocation;
     if (kRequest.pkParameters) {
-        target = GetParameters(kRequest.pkParameters)->AsLocation();
+        kTargetLocation = GetParameters(kRequest.pkParameters)->AsLocation();
     }
 
-    bool canStart = false;
-    if (target.IsValid()) {
-        const auto* plot = map->GetPlot(target);
-        if (plot) {
-            canStart = true;
-            if (!PlotHasValidTarget(pkUnit, *plot)) canStart = false;
-            canStart = map->GetPlotDistance(pkUnit->GetLocation(), target) < 2 && canStart;
-        }
-    } else {
-        eastl::vector<unsigned int> targetPlots;
-        targetPlots.reserve(32);
-        const auto visit = [this, pkUnit, &targetPlots](
-                               const GameCore::Map::Plot::Instance* plot) {
+    if (!kTargetLocation.IsValid()) {
+        eastl::vector<unsigned int> aTargetPlots;
+        aTargetPlots.reserve(32);
+
+        auto iterateLocalPlotsFcn = [this, pkUnit, &aTargetPlots](const GameCore::Map::Plot::Instance* plot) {
             if (plot && PlotHasValidTarget(pkUnit, *plot)) {
-                targetPlots.push_back(plot->GetIndex());
+                aTargetPlots.push_back(plot->GetIndex());
             }
         };
-        map->IterateNeighbors(location, 1, visit);
-        if (targetPlots.size()) {
+        pkMap->IterateNeighbors(kSourceLocation, iRange, iterateLocalPlotsFcn);
+
+        if (aTargetPlots.size() > 0) {
             if (pkResults) {
-                pkResults->SetVariant(0x7341ab55u, &targetPlots.front(), targetPlots.size());
+                pkResults->SetVariant(0x7341ab55u, &aTargetPlots.front(), aTargetPlots.size());
             }
             return true;
         }
+    } else {
+        bValidTarget = true;
+        const auto* pTargetPlot = pkMap->GetPlot(kTargetLocation);
+        if (!pTargetPlot || !PlotHasValidTarget(pkUnit, *pTargetPlot)) {
+            bValidTarget = false;
+        }
+        if (pkMap->GetPlotDistance(pkUnit->GetLocation(), kTargetLocation) > iRange) {
+            bValidTarget = false;
+        }
     }
 
-    if (pkResults && !canStart) {
+    if (!bValidTarget && pkResults) {
         Localization::String error("LOC_UNITCOMMAND_FAILURE_HERO_NO_TARGETS");
         Reporting::AddString(*pkResults, 0x87150719u, error);
     }
-    return canStart || bIsExclusionTest;
+    return bValidTarget || bIsExclusionTest;
 }
 
 // Linux XP2 RVA 0x2d8a220
