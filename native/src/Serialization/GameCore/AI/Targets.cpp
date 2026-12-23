@@ -49,7 +49,7 @@ IStream& operator>>(IStream& stream, GameCore::AI::Targets& value) {
         : &GameCore::AI::Targets::PrioritizeUnitsNearMyCities;
     if (version <= 2) {
         // SetBit reads the old word even though this field is discarded.
-        ::Types::StaticBitField<int, 16> tempField{};
+        ::Types::StaticBitField<int, 16> tempField;
         stream >> tempField;
         value.m_desiredTargets.Reset(true);
     } else {
