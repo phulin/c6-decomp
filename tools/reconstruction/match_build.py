@@ -333,6 +333,12 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
         # initialization (0x2389490, 0x2377770).
         if source.resolve().parent == ROOT / "native/src/GameEffects/Requirements":
             body = source.read_text()
+            # AdjacentPlotRequirement::TestPlot (0x2373ca0) reuses the
+            # captured center pointer across IsFixedPlot (0x2373e70).
+            # Both are defined in _GameEffects_XP2_All.cpp.
+            plot = "GameEffects/Requirements/PlotRequirement.cpp"
+            if source.stem == "AdjacentPlotRequirement" and plot not in includes:
+                context.extend(["-include", plot])
             # CombatVersusTypeMatches calls GetVersusType at 0x23b4c90.
             # The getter follows it in the XP2 unity build (0x23b4d70),
             # where Clang can see that it needs no exception cleanup.

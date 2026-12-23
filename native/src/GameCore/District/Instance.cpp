@@ -48,7 +48,7 @@
 #include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/Route/Builder.hpp"
-#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Player/Signals.hpp"
 #include "GameCore/Player/UnitID.hpp"
 #include "GameCore/Player/Districts.hpp"

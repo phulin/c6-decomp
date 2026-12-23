@@ -29,7 +29,7 @@
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/ObjectPairing/Manager.hpp"
 #include "GameCore/ObjectPairing/IDArray.hpp"
-#include "GameCore/Player/ComponentID.hpp"
+#include "GameCore/Player/ComponentID.inl"
 #include "GameCore/Player/Goody_Hut.hpp"
 #include "GameCore/Player/ImprovementPlotVec.hpp"
 #include "GameCore/Player/Improvements.hpp"
