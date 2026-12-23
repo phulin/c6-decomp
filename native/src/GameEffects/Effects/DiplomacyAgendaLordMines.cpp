@@ -1,6 +1,8 @@
 #include "FixedPointT.inl"
 #include "GameEffects/Effects/DiplomacyAgendaLordMines.hpp"
 #include "FixedPointT.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Treasury.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/EffectParameters.hpp"
@@ -11,6 +13,35 @@ namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23632e0
 const char * DiplomacyAgendaLordMines::GetTypeName() { return "EFFECT_DIPLOMACY_AGENDA_LORD_OF_MINES"; }
+
+// Linux XP2 RVA 0x2363490
+bool DiplomacyAgendaLordMines::Apply(const GameEffects::PlayerReference & object, int modifierId) {
+    int diploAdjustment = 0;
+    if (object->IsMajor()) {
+        (void)GetOwner()->GetTreasury().GetLastIncome();
+        const GameCore::FixedPoint mainPlayerIncome = object->GetTreasury().GetLastIncome();
+        int numActivePlayers = 1;
+        int ranking = 1;
+        for (const GameCore::Player::Instance * pkPlayer :
+             GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
+            if (pkPlayer->GetID() != object->GetID() && pkPlayer->IsMajor()) {
+                ++numActivePlayers;
+                const GameCore::FixedPoint otherPlayerIncome = pkPlayer->GetTreasury().GetLastIncome();
+                ranking += otherPlayerIncome > mainPlayerIncome;
+            }
+        }
+        if (numActivePlayers > 1) {
+            if (ranking <= std::max(1, int((1.0f - m_TopPercentage) * numActivePlayers))) {
+                diploAdjustment = m_TopRankingDiploMod;
+            } else if (ranking >= (1.0f - m_BottomPercentage) * numActivePlayers) {
+                diploAdjustment = m_BottomRankingDiploMod;
+            }
+        }
+    }
+    SetModifierValue(diploAdjustment);
+    DiplomacySimpleEffect::Apply(object, modifierId);
+    return true;
+}
 
 // Linux XP2 RVA 0x23632f0
 void DiplomacyAgendaLordMines::GetTypeInfo(GameEffects::TypeInfo &) {}
