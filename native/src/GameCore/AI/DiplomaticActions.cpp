@@ -1,16 +1,23 @@
 #include "FixedPointT.inl"
+#include "GameCore/AI/DeclareFriendEvaluator.hpp"
+#include "GameCore/AI/DemandTributeEvaluator.hpp"
 #include "GameCore/AI/DiploActions/Functions.hpp"
-
 #include "GameCore/AI/Diplomatic.hpp"
+#include "GameCore/AI/DiplomaticDelegationEvaluator.hpp"
+#include "GameCore/AI/DiplomaticEmbassyEvaluator.hpp"
+#include "GameCore/AI/Military.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Definition/DiplomaticAction.hpp"
 #include "GameCore/Definition/DiplomaticState.hpp"
 #include "GameCore/Definition/DiplomaticStateAction.hpp"
+#include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Stats.hpp"
 #include "GameCore/Rules/Economic/Functions.hpp"
 #include "GameCore/Rules/Economic/Instance.hpp"
-
 #include <algorithm>
 #include <cmath>
 
@@ -178,3 +185,181 @@ GameCore::FixedPoint GetTrustValue(const GameCore::Player::Instance &,
 }
 
 } // namespace GameCore::AI::DiploActions
+
+namespace GameCore::AI {
+
+extern DiplomaticActions INDEX_DIPLOACTION_DECLARE_FRIENDSHIP;
+extern DiplomaticActions INDEX_DIPLOACTION_DEMAND_TRIBUTE;
+extern DiplomaticActions INDEX_DIPLOACTION_DIPLOMATIC_DELEGATION;
+extern DiplomaticActions INDEX_DIPLOACTION_RESIDENT_EMBASSY;
+
+bool ms_bForceDelegationWithHuman = false;
+bool ms_bForceDelegationWithAI = false;
+
+// Linux XP2 RVA 0x2086450
+GameCore::FixedPoint DeclareFriendEvaluator::Cost(
+    const GameCore::Player::Instance & owner,
+    const GameCore::Player::Instance & other,
+    const GameCore::AI::Diplomatic * diplo) {
+    if (diplo->IsMajorThreat(GameCore::PlayerTypes{other.GetID()}))
+        return -ValueManager::INVALID_PV;
+
+    const auto & action = INDEX_DIPLOACTION_DECLARE_FRIENDSHIP;
+    GameCore::FixedPoint cost = DiploActions::GetActionCost(owner, other, diplo, action);
+    cost -= DiploActions::GetThreatValue(
+        owner, other, diplo, action, DiploActions::ActionScaling::MODERATE, false);
+    cost -= DiploActions::GetTrustValue(
+        owner, other, diplo, action, DiploActions::ActionScaling::MODERATE, true);
+    cost -= GameCore::FixedPoint(
+        diplo->WantsToBefriend(GameCore::PlayerTypes{other.GetID()}) ? 20 : 0);
+
+    if (owner.GetMilitaryAI().HasOperationAgainst(
+            GameCore::PlayerTypes{other.GetID()}, false, 0,
+            GameCore::AI::Operation::OP_NO_POSITION))
+        cost += GameCore::FixedPoint(30);
+
+    for (const GameCore::PlayerTypes & majorCivId :
+         GameCore::Player::Manager::GetInstance().GetAliveMajorIDs()) {
+        if (owner.GetDiplomacy().IsAtWarWith(majorCivId))
+            cost -= GameCore::FixedPoint(5);
+    }
+    return cost;
+}
+
+// Linux XP2 RVA 0x2086640
+GameCore::FixedPoint DeclareFriendEvaluator::Desirability(
+    const GameCore::Player::Instance & owner,
+    const GameCore::Player::Instance & other,
+    const GameCore::AI::Diplomatic * diplo) {
+    if (diplo->IsMajorThreat(GameCore::PlayerTypes{other.GetID()}))
+        return GameCore::FixedPoint(0);
+
+    const auto & action = INDEX_DIPLOACTION_DECLARE_FRIENDSHIP;
+    GameCore::FixedPoint worth = DiploActions::GetActionWorth(owner, other, diplo, action);
+    worth += DiploActions::GetThreatValue(
+        owner, other, diplo, action, DiploActions::ActionScaling::MODERATE, false);
+    worth += DiploActions::GetTrustValue(
+        owner, other, diplo, action, DiploActions::ActionScaling::MODERATE, true);
+    worth += GameCore::FixedPoint(
+        diplo->WantsToBefriend(GameCore::PlayerTypes{other.GetID()}) ? 20 : 0);
+
+    for (const GameCore::PlayerTypes & majorCivId :
+         GameCore::Player::Manager::GetInstance().GetAliveMajorIDs()) {
+        if (owner.GetDiplomacy().IsAtWarWith(majorCivId))
+            worth += GameCore::FixedPoint(20);
+    }
+    return worth;
+}
+
+// Linux XP2 RVA 0x2087ed0
+GameCore::FixedPoint DemandTributeEvaluator::Cost(
+    const GameCore::Player::Instance & owner,
+    const GameCore::Player::Instance & other,
+    const GameCore::AI::Diplomatic * diplo) {
+    const auto & action = INDEX_DIPLOACTION_DEMAND_TRIBUTE;
+    GameCore::FixedPoint cost = DiploActions::GetActionCost(
+        owner, other, diplo, action);
+    cost -= DiploActions::GetThreatValue(
+        owner, other, diplo, action,
+        DiploActions::ActionScaling::MODERATE, true);
+    return cost;
+}
+
+// Linux XP2 RVA 0x2087f40
+GameCore::FixedPoint DemandTributeEvaluator::Desirability(
+    const GameCore::Player::Instance & owner,
+    const GameCore::Player::Instance & other,
+    const GameCore::AI::Diplomatic * diplo) {
+    const auto & action = INDEX_DIPLOACTION_DEMAND_TRIBUTE;
+    GameCore::FixedPoint worth = DiploActions::GetActionWorth(
+        owner, other, diplo, action);
+    worth += GameCore::FixedPoint{
+        diplo->WantsToBefriend(GameCore::PlayerTypes{other.GetID()}) ? -10 : 0};
+
+    const int ownerStrength = owner.GetStats().GetMilitaryStrength(
+        static_cast<GameCore::DomainTypes>(-1), true);
+    const int otherStrength = other.GetStats().GetMilitaryStrength(
+        static_cast<GameCore::DomainTypes>(-1), true);
+    if (ownerStrength <= 2 * otherStrength) {
+        if (owner.GetEra() == other.GetEra()) return worth;
+        if (GameCore::Definitions::GetEraDefinitions()
+                .At(static_cast<unsigned int>(owner.GetEra()))
+                ->GetChronologyIndex() <=
+            GameCore::Definitions::GetEraDefinitions()
+                .At(static_cast<unsigned int>(other.GetEra()))
+                ->GetChronologyIndex())
+            return worth;
+    }
+    worth += GameCore::FixedPoint{20} - DiploActions::GetThreatValue(
+        owner, other, diplo, action,
+        DiploActions::ActionScaling::MODERATE, true);
+    return worth;
+}
+
+// Linux XP2 RVA 0x20881d0
+GameCore::FixedPoint DiplomaticDelegationEvaluator::Cost(
+    const GameCore::Player::Instance & owner,
+    const GameCore::Player::Instance & other,
+    const GameCore::AI::Diplomatic * diplo) {
+    FixedPoint cost = DiploActions::GetActionCost(
+        owner, other, diplo, INDEX_DIPLOACTION_DIPLOMATIC_DELEGATION);
+    cost -= DiploActions::GetThreatValue(
+        owner, other, diplo, INDEX_DIPLOACTION_DIPLOMATIC_DELEGATION,
+        DiploActions::ActionScaling::MINOR, true);
+    return cost;
+}
+
+// Linux XP2 RVA 0x2088230
+GameCore::FixedPoint DiplomaticDelegationEvaluator::Desirability(
+    const GameCore::Player::Instance & owner,
+    const GameCore::Player::Instance & other,
+    const GameCore::AI::Diplomatic * diplo) {
+    FixedPoint worth = DiploActions::GetActionWorth(
+        owner, other, diplo, INDEX_DIPLOACTION_DIPLOMATIC_DELEGATION);
+    worth += DiploActions::GetThreatValue(
+        owner, other, diplo, INDEX_DIPLOACTION_DIPLOMATIC_DELEGATION,
+        DiploActions::ActionScaling::MINOR, true);
+
+    if (ms_bForceDelegationWithHuman && !owner.IsHuman() && other.IsHuman())
+        return std::max(FixedPoint{20}, worth + FixedPoint{20});
+    if (ms_bForceDelegationWithAI && !owner.IsHuman() && !other.IsHuman())
+        return std::max(FixedPoint{20}, worth + FixedPoint{20});
+
+    worth += FixedPoint{diplo->WantsToBefriend(other.GetID()) ? 20 : 0};
+    return worth;
+}
+
+// Linux XP2 RVA 0x20885b0
+GameCore::FixedPoint DiplomaticEmbassyEvaluator::Cost(
+    const GameCore::Player::Instance & owner,
+    const GameCore::Player::Instance & other,
+    const GameCore::AI::Diplomatic * diplo) {
+    FixedPoint cost = DiploActions::GetActionCost(
+        owner, other, diplo, INDEX_DIPLOACTION_RESIDENT_EMBASSY);
+    cost -= DiploActions::GetThreatValue(
+        owner, other, diplo, INDEX_DIPLOACTION_RESIDENT_EMBASSY,
+        DiploActions::ActionScaling::MINOR, true);
+    return cost;
+}
+
+// Linux XP2 RVA 0x2088610
+GameCore::FixedPoint DiplomaticEmbassyEvaluator::Desirability(
+    const GameCore::Player::Instance & owner,
+    const GameCore::Player::Instance & other,
+    const GameCore::AI::Diplomatic * diplo) {
+    FixedPoint worth = DiploActions::GetActionWorth(
+        owner, other, diplo, INDEX_DIPLOACTION_RESIDENT_EMBASSY);
+    worth += DiploActions::GetThreatValue(
+        owner, other, diplo, INDEX_DIPLOACTION_RESIDENT_EMBASSY,
+        DiploActions::ActionScaling::MINOR, true);
+
+    if (ms_bForceDelegationWithHuman && !owner.IsHuman() && other.IsHuman())
+        return std::max(FixedPoint{20}, worth + FixedPoint{20});
+    if (ms_bForceDelegationWithAI && !owner.IsHuman() && !other.IsHuman())
+        return std::max(FixedPoint{20}, worth + FixedPoint{20});
+
+    worth += FixedPoint{diplo->WantsToBefriend(other.GetID()) ? 20 : 0};
+    return worth;
+}
+
+} // namespace GameCore::AI
