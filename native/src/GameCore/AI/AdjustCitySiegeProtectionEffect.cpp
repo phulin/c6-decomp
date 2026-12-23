@@ -36,7 +36,7 @@ bool AdjustCitySiegeProtectionEffect::Analyze(
     const bool threat = analysis.City->GetCityBuildAI().IsUnderThreat();
     const auto value = ValueManager::CityValue(*known, analysis.Player) *
                        FixedPoint{threat ? 0.2f : 0.01f};
-    analysis.ExpectedBonusValue = int(unsigned(analysis.ExpectedBonusValue) + unsigned(value.AsInt()));
+    analysis.ExpectedBonusValue += unsigned(value.AsInt());
     return true;
 }
 

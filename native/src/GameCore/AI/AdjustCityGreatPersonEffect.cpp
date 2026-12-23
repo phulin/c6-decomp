@@ -18,13 +18,13 @@ namespace GameCore::AI {
 GameEffectAnalysis::AnalysisData* AdjustCityGreatPersonEffect::InitializeData(
     const GameEffects::ArgumentList& arguments) const {
     const GameEffects::ArgumentProcessor processor(arguments, {});
-    const int amount = processor.GetNumericValue("Amount", 0).AsInt();
+    const float amount = float(processor.GetNumericValue("Amount", 0).AsInt()) * 0.01f;
     if (!amount) return nullptr;
     auto* data = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
         1361, 0x33, 0) GreatPersonData;
     // XP2 applies the percentage conversion twice before Q8 assignment.
-    data->m_percentIncrease = float(amount) * 0.01f * 0.01f;
+    data->m_percentIncrease = amount * 0.01f;
     return data;
 }
 

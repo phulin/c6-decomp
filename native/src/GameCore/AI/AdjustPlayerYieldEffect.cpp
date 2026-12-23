@@ -34,9 +34,10 @@ bool AdjustPlayerYieldEffect::Analyze(
     if (!data) return false;
     if (analysis.Yield == static_cast<YieldTypes>(-1) || analysis.Yield == data->m_yield) {
         const auto stream = ValueManager::NormalizeYields(FixedPoint{data->m_multiplier}, data->m_yield, nullptr);
-        const auto end = ValueManager::DiscountIncomeStream(stream, FixedPoint{analysis.DiscountRate}, analysis.TimeHorizon);
-        const auto start = ValueManager::DiscountIncomeStream(stream, FixedPoint{analysis.DiscountRate}, analysis.StartTurn);
-        analysis.ExpectedBonusValue = int(unsigned(analysis.ExpectedBonusValue) + unsigned((end - start).AsInt()));
+        const auto value =
+            ValueManager::DiscountIncomeStream(stream, FixedPoint{analysis.DiscountRate}, analysis.TimeHorizon) -
+            ValueManager::DiscountIncomeStream(stream, FixedPoint{analysis.DiscountRate}, analysis.StartTurn);
+        analysis.ExpectedBonusValue += unsigned(value.AsInt());
     }
     return true;
 }

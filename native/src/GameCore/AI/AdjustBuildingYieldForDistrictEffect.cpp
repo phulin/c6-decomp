@@ -17,12 +17,12 @@ GameEffectAnalysis::AnalysisData* AdjustBuildingYieldForDistrictEffect::Initiali
     const auto district = processor.GetDefinitionIndex("DistrictType", Definitions::GetDistrictDefinitions(), UINT32_MAX);
     const auto yield = processor.GetDefinitionIndex("YieldType", Definitions::GetYieldDefinitions(), UINT32_MAX);
     if (district == UINT32_MAX || yield == UINT32_MAX) return nullptr;
-    const int amount = processor.GetNumericValue("Amount", 0).AsInt();
+    const float amount = float(processor.GetNumericValue("Amount", 0).AsInt()) * 0.01f;
     if (!amount) return nullptr;
     auto* data = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
         780, 0x33, 0) DistrictYieldData;
-    data->m_amount = float(amount) * 0.01f;
+    data->m_amount = amount;
     data->m_district = DistrictTypes(int(district));
     data->m_yield = YieldTypes(int(yield));
     return data;

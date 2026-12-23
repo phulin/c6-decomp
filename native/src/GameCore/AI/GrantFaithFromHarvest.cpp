@@ -3,11 +3,11 @@
 #include "FixedPointT.inl"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/ValueManager.hpp"
-#include "GameCore/Definition/DefinitionCollection.inl"
-#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
-#include "GameCore/Definition/Yield.hpp"
-#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
+
+namespace GameCore {
+extern YieldTypes YIELD_FAITH;
+}
 
 namespace GameCore::AI {
 
@@ -28,10 +28,10 @@ bool GrantFaithFromHarvest::Analyze(
     GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
     if (!baseData) return false;
     const auto* data = static_cast<const FaithData*>(baseData);
-    const auto faith = YieldTypes(Definitions::GetYieldDefinitions().FindIndex("YIELD_FAITH"));
-    const auto amount = ValueManager::NormalizeYields(FixedPoint{data->m_amount}, faith, analysis.Player);
-    const auto value = ValueManager::DiscountFixedAmount(amount, FixedPoint{analysis.DiscountRate}, analysis.StartTurn);
-    analysis.ExpectedBonusValue = int(unsigned(analysis.ExpectedBonusValue) + unsigned(value.AsInt()));
+    const auto value = ValueManager::DiscountFixedAmount(
+        ValueManager::NormalizeYields(FixedPoint{data->m_amount}, YIELD_FAITH, analysis.Player),
+        FixedPoint{analysis.DiscountRate}, analysis.StartTurn);
+    analysis.ExpectedBonusValue += unsigned(value.AsInt());
     return true;
 }
 

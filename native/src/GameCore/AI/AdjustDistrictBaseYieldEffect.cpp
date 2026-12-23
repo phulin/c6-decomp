@@ -35,7 +35,7 @@ bool AdjustDistrictBaseYieldEffect::Analyze(GameModifierAnalysis& analysis, cons
         const auto income = ValueManager::NormalizeYields(FixedPoint{data->m_amount}, data->m_yield, nullptr);
         const auto value = ValueManager::DiscountTimedIncomeStream(income, FixedPoint{analysis.DiscountRate},
                                                                   analysis.StartTurn, analysis.TimeHorizon);
-        analysis.ExpectedBonusValue = int(unsigned(analysis.ExpectedBonusValue) + unsigned(value.AsInt()));
+        analysis.ExpectedBonusValue += unsigned(value.AsInt());
     } else if (analysis.Plot) {
         analysis.Yield = data->m_yield;
         analysis.ExpectedBonusValue = int(unsigned(analysis.ExpectedBonusValue) + unsigned(data->m_amount));

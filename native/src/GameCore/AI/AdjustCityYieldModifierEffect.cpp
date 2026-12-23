@@ -39,9 +39,9 @@ bool AdjustCityYieldModifierEffect::Analyze(GameModifierAnalysis& analysis, cons
     const int product = int(unsigned(std::min(current, 100)) * unsigned(data->m_multiplier));
     const auto income = ValueManager::NormalizeYields(FixedPoint{float(product) * 0.01f},
                                                       data->m_yield, analysis.Player);
-    const auto value = ValueManager::DiscountTimedIncomeStream(income, FixedPoint{analysis.DiscountRate},
-                                                              analysis.StartTurn, analysis.TimeHorizon);
-    analysis.ExpectedBonusValue = int(unsigned(analysis.ExpectedBonusValue) + unsigned(value.AsInt()));
+    const auto result = ValueManager::DiscountTimedIncomeStream(
+        income, FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
+    analysis.ExpectedBonusValue += unsigned(result.AsInt());
     return true;
 }
 

@@ -32,9 +32,10 @@ bool GrantYieldEffect::Analyze(
     GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
     const auto* data = static_cast<const GrantYieldData*>(baseData);
     if (!data) return false;
-    const auto amount = ValueManager::NormalizeYields(FixedPoint{data->m_amount}, data->m_yield, analysis.Player);
-    const auto value = ValueManager::DiscountFixedAmount(amount, FixedPoint{analysis.DiscountRate}, analysis.StartTurn);
-    analysis.ExpectedBonusValue = int(unsigned(analysis.ExpectedBonusValue) + unsigned(value.AsInt()));
+    const auto value = ValueManager::DiscountFixedAmount(
+        ValueManager::NormalizeYields(FixedPoint{data->m_amount}, data->m_yield, analysis.Player),
+        FixedPoint{analysis.DiscountRate}, analysis.StartTurn);
+    analysis.ExpectedBonusValue += unsigned(value.AsInt());
     return true;
 }
 

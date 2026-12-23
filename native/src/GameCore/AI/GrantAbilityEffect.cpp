@@ -26,21 +26,21 @@ namespace GameCore::AI {
 // Linux XP2 RVA 0x20d2a50
 GameEffectAnalysis::AnalysisData* GrantAbilityEffect::InitializeData(const GameEffects::ArgumentList& arguments) const {
     const GameEffects::ArgumentProcessor processor(arguments, {});
-    const auto& abilities = Definitions::GetUnitAbilityDefinitions();
-    const auto type = processor.GetDefinitionIndex("AbilityType", abilities, UINT32_MAX);
+    const auto type = processor.GetDefinitionIndex("AbilityType", Definitions::GetUnitAbilityDefinitions(), UINT32_MAX);
     if (type == UINT32_MAX) return nullptr;
     auto* data = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
         6138, 0x33, 0) AbilityData;
-    const auto& modifiers = abilities.At(type)->GetUnitAbilityModifierCollection();
-    data->m_subModifiers.reserve(modifiers.GetCount());
-    for (const auto* row : modifiers) {
+    const auto* ability = Definitions::GetUnitAbilityDefinitions().At(type);
+    data->m_subModifiers.reserve(ability->GetUnitAbilityModifierCollection().GetCount());
+    for (const auto& row : ability->GetUnitAbilityModifierCollection()) {
         if (!row) continue;
-        auto* game = Context::Globals::GetGame();
-        const auto definition = game->GetGameEffects()->GetModifierSystem().GetModifierDefinition(row->GetModifierId());
+        const auto definition = Context::Globals::GetGame()->GetGameEffects()
+            ->GetModifierSystem().GetModifierDefinition(row->GetModifierId());
         if (!definition) continue;
-        game->GetGlobalAi().GetEffectAnalyzer().InitializeModifierAnalysis(
-            definition, data->m_subModifiers.emplace_back());
+        data->m_subModifiers.push_back();
+        Context::Globals::GetGame()->GetGlobalAi().GetEffectAnalyzer().InitializeModifierAnalysis(
+            definition, data->m_subModifiers.back());
     }
     return data;
 }

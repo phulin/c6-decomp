@@ -15,13 +15,14 @@ namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20c2670
 GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustCitySpyDefenseEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
+    CitySpyData* data = nullptr;
     const GameEffects::ArgumentProcessor processor(arguments, {});
     const bool amount = processor.GetBooleanValue("Protected", false);
     if (!amount) return nullptr;
-    auto* data = new (Platform::GetMemBlockType(),
+    data = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
         1828, 0x33, 0) CitySpyData;
-    data->m_amount = FixedPoint{0.01f};
+    data->m_amount = float(amount) * 0.01f;
     return data;
 }
 
@@ -37,7 +38,7 @@ bool AdjustCitySpyDefenseEffect::Analyze(
     // The native 0.001f coefficient quantizes to zero in Q8.
     const auto value = ValueManager::CityValue(*known, analysis.Player) *
                        FixedPoint{count} * FixedPoint{0.001f};
-    analysis.ExpectedBonusValue = int(unsigned(analysis.ExpectedBonusValue) + unsigned(value.AsInt()));
+    analysis.ExpectedBonusValue += unsigned(value.AsInt());
     return true;
 }
 

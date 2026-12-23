@@ -37,9 +37,10 @@ bool AdjustPlayerTradeRouteDomesticEffect::Analyze(
     if (!analysis.Player) return true;
     const int amount = int(unsigned(analysis.Player->GetTrade().GetOutgoingRouteCapacity()) * unsigned(data->m_Amount));
     const auto stream = ValueManager::NormalizeYields(FixedPoint{amount}, data->m_Yield, analysis.Player);
-    const auto end = ValueManager::DiscountIncomeStream(stream, FixedPoint{analysis.DiscountRate}, analysis.TimeHorizon);
-    const auto start = ValueManager::DiscountIncomeStream(stream, FixedPoint{analysis.DiscountRate}, analysis.StartTurn);
-    analysis.ExpectedBonusValue = int(unsigned(analysis.ExpectedBonusValue) + unsigned((end - start).AsInt()));
+    const auto value =
+        ValueManager::DiscountIncomeStream(stream, FixedPoint{analysis.DiscountRate}, analysis.TimeHorizon) -
+        ValueManager::DiscountIncomeStream(stream, FixedPoint{analysis.DiscountRate}, analysis.StartTurn);
+    analysis.ExpectedBonusValue += unsigned(value.AsInt());
     return true;
 }
 

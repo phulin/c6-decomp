@@ -4,11 +4,11 @@
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Instance.hpp"
-#include "GameCore/Definition/DefinitionCollection.inl"
-#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
-#include "GameCore/Definition/Yield.hpp"
-#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
+
+namespace GameCore {
+extern YieldTypes YIELD_CULTURE;
+}
 
 namespace GameCore::AI {
 
@@ -32,15 +32,14 @@ bool AdjustCityBorderEffect::Analyze(
     if (!baseData || !analysis.Player) return false;
     if (!analysis.City) return true;
     const auto& city = *analysis.City;
-    const auto culture = YieldTypes(Definitions::GetYieldDefinitions().FindIndex("YIELD_CULTURE"));
-    if (culture == static_cast<YieldTypes>(-1)) return false;
-    const auto amount = city.GetYield(culture) *
-                        static_cast<const CultureYieldData*>(baseData)->m_percentIncrease;
-    const auto income = ValueManager::NormalizeYields(amount, culture, analysis.Player);
-    const auto stream = income * FixedPoint{0.5f};
-    const auto end = ValueManager::DiscountIncomeStream(stream, FixedPoint{analysis.DiscountRate}, analysis.TimeHorizon);
-    const auto start = ValueManager::DiscountIncomeStream(stream, FixedPoint{analysis.DiscountRate}, analysis.StartTurn);
-    analysis.ExpectedBonusValue = int(unsigned(analysis.ExpectedBonusValue) + unsigned((end - start).AsInt()));
+    const auto* data = static_cast<const CultureYieldData*>(baseData);
+    auto stream = ValueManager::NormalizeYields(
+        data->m_percentIncrease * city.GetYield(YIELD_CULTURE), YIELD_CULTURE, analysis.Player);
+    stream *= FixedPoint{0.5f};
+    const auto value =
+        ValueManager::DiscountIncomeStream(stream, FixedPoint{analysis.DiscountRate}, analysis.TimeHorizon) -
+        ValueManager::DiscountIncomeStream(stream, FixedPoint{analysis.DiscountRate}, analysis.StartTurn);
+    analysis.ExpectedBonusValue += unsigned(value.AsInt());
     return true;
 }
 

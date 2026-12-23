@@ -40,7 +40,7 @@ bool GrantYieldFromYieldRateEffect::Analyze(
     const auto amount = ValueManager::NormalizeYields(rate * FixedPoint{data->m_multiplier},
         data->m_yieldGranted, analysis.Player);
     const auto value = ValueManager::DiscountFixedAmount(amount, FixedPoint{analysis.DiscountRate}, analysis.StartTurn);
-    analysis.ExpectedBonusValue = int(unsigned(analysis.ExpectedBonusValue) + unsigned(value.AsInt()));
+    analysis.ExpectedBonusValue += unsigned(value.AsInt());
     return true;
 }
 

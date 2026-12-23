@@ -33,7 +33,7 @@ bool AdjustCitySpyYieldEffect::Analyze(
     if (!analysis.Player) return true;
     const auto& data = *static_cast<const SpyYieldData*>(baseData);
     const auto value = ValueManager::NormalizeYields(data.m_percentage * FixedPoint{100}, data.m_yield, analysis.Player);
-    analysis.ExpectedBonusValue = int(unsigned(analysis.ExpectedBonusValue) + unsigned(value.AsInt()));
+    analysis.ExpectedBonusValue += unsigned(value.AsInt());
     return true;
 }
 

@@ -30,7 +30,7 @@ bool AdjustCityAmenetiesGovEffect::Analyze(
     const auto* city = analysis.DistrictInstance->GetCity();
     const auto value = ValueManager::AmenityValue(*player, *city, 1, FixedPoint{analysis.DiscountRate},
                                                   analysis.StartTurn, analysis.TimeHorizon);
-    analysis.ExpectedBonusValue = int(unsigned(analysis.ExpectedBonusValue) + unsigned(value.AsInt()));
+    analysis.ExpectedBonusValue += unsigned(value.AsInt());
     return true;
 }
 

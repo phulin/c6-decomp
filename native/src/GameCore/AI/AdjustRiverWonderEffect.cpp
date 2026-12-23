@@ -13,6 +13,10 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
 
+namespace GameCore {
+extern YieldTypes YIELD_PRODUCTION;
+}
+
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20cbf20
@@ -35,19 +39,19 @@ bool AdjustRiverWonderEffect::Analyze(
     if (!data) return false;
     if (!analysis.City || !analysis.Player) return true;
     const auto& build = analysis.City->GetCityBuildAI();
+    const auto& buildings = Definitions::GetBuildingDefinitions();
     FixedPoint best{0};
-    for (const auto& row : Definitions::GetBuildingDefinitions()) {
+    for (const auto& row : buildings) {
         const auto type = BuildingTypes(row->GetCollectionIndex());
         const auto* plot = build.GetBestLocationFor(type, nullptr, nullptr);
         if (!row->IsRequiresPlacement() || !plot || !plot->IsRiver()) continue;
         const int cost = row->GetCost();
-        const auto amount = FixedPoint{cost} * data->m_amount;
-        if (amount > best) best = amount;
+        if (FixedPoint{cost} * data->m_amount > best)
+            best = FixedPoint{cost} * data->m_amount;
     }
-    const auto production = YieldTypes(Definitions::GetYieldDefinitions().FindIndex("YIELD_PRODUCTION"));
-    const auto income = ValueManager::NormalizeYields(best, production, nullptr);
-    const auto value = ValueManager::DiscountFixedAmount(income, FixedPoint{analysis.DiscountRate}, analysis.StartTurn);
-    analysis.ExpectedBonusValue = int(unsigned(analysis.ExpectedBonusValue) + unsigned(value.AsInt()));
+    const auto value = ValueManager::DiscountFixedAmount(
+        ValueManager::NormalizeYields(best, YIELD_PRODUCTION, nullptr), FixedPoint{analysis.DiscountRate}, analysis.StartTurn);
+    analysis.ExpectedBonusValue += unsigned(value.AsInt());
     return true;
 }
 

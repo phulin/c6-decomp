@@ -27,7 +27,7 @@ bool AdjustTradeRouteCapacityEffect::Analyze(
     if (!analysis.Player) return true;
     const auto value = ValueManager::TradeRouteValue(analysis.Player, FixedPoint{analysis.DiscountRate},
                                                       analysis.StartTurn, analysis.TimeHorizon, data->m_amount);
-    analysis.ExpectedBonusValue = int(unsigned(analysis.ExpectedBonusValue) + unsigned(value.AsInt()));
+    analysis.ExpectedBonusValue += unsigned(value.AsInt());
     return true;
 }
 

@@ -4,11 +4,11 @@
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Instance.hpp"
-#include "GameCore/Definition/DefinitionCollection.inl"
-#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
-#include "GameCore/Definition/Yield.hpp"
-#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
+
+namespace GameCore {
+extern YieldTypes YIELD_GOLD;
+}
 
 namespace GameCore::AI {
 
@@ -35,11 +35,11 @@ bool AdjustCityPopulationGoldEffect::Analyze(
         analysis.ExpectedBonusValue = int(unsigned(analysis.ExpectedBonusValue) + unsigned(population));
     } else {
         const int amount = static_cast<const PopulationGoldData*>(baseData)->m_amount;
-        const auto gold = YieldTypes(Definitions::GetYieldDefinitions().FindIndex("YIELD_GOLD"));
-        const auto stream = ValueManager::NormalizeYields(FixedPoint{int(unsigned(amount) * unsigned(population))}, gold, nullptr);
-        const auto end = ValueManager::DiscountIncomeStream(stream, FixedPoint{analysis.DiscountRate}, analysis.TimeHorizon);
-        const auto start = ValueManager::DiscountIncomeStream(stream, FixedPoint{analysis.DiscountRate}, analysis.StartTurn);
-        analysis.ExpectedBonusValue = int(unsigned(analysis.ExpectedBonusValue) + unsigned((end - start).AsInt()));
+        const auto stream = ValueManager::NormalizeYields(FixedPoint{int(unsigned(amount) * unsigned(population))}, YIELD_GOLD, nullptr);
+        const auto value =
+            ValueManager::DiscountIncomeStream(stream, FixedPoint{analysis.DiscountRate}, analysis.TimeHorizon) -
+            ValueManager::DiscountIncomeStream(stream, FixedPoint{analysis.DiscountRate}, analysis.StartTurn);
+        analysis.ExpectedBonusValue += unsigned(value.AsInt());
     }
     return true;
 }

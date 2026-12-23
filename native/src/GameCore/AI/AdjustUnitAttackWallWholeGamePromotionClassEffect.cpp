@@ -20,7 +20,8 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustUnitAttackWallWholeGamePr
     auto* data = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameEffectAnalyzers.cpp",
         4900, 0x33, 0) AttackPromotionClassData;
-    data->m_enable = processor.GetBooleanValue("Enable", true);
+    const bool enable = processor.GetBooleanValue("Enable", true);
+    data->m_enable = enable;
     data->m_ClassTag = UnitPromotionClassTypes(processor.GetDefinitionIndex(
         "PromotionClass", Definitions::GetUnitPromotionClassDefinitions(), UINT32_MAX));
     return data;

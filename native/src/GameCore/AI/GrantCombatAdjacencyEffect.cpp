@@ -32,7 +32,7 @@ bool GrantCombatAdjacencyEffect::Analyze(
     const FixedPoint income{analysis.Player->GetStats().GetMilitaryStrength(static_cast<DomainTypes>(-1), false)};
     const auto value = ValueManager::DiscountTimedIncomeStream(
         income, FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
-    analysis.ExpectedBonusValue = int(unsigned(analysis.ExpectedBonusValue) + unsigned(value.AsInt()));
+    analysis.ExpectedBonusValue += unsigned(value.AsInt());
     return true;
 }
 
