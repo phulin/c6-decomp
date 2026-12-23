@@ -9,15 +9,29 @@
 
 namespace GameCore::AI {
 
+// Linux XP2 RVA 0x20ef0f0
+GameRequirementAnalysis::DataPtr CombatTypeMatchesRequirement::InitializeData(
+    const GameEffects::Arguments& arguments, const GameEffects::ArgumentList&) const {
+    const auto combatTypeIt = arguments.find("CombatType");
+    if (combatTypeIt == arguments.end()) return nullptr;
+    auto* data = new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp",
+        751, 0x33, 0) CombatTypeData;
+    data->m_combatType = CombatTypes(Utilities::MakeHash(combatTypeIt->second.c_str()));
+    return data;
+}
+
 // Linux XP2 RVA 0x20ef1d0
 bool CombatTypeMatchesRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr data, AiMapChanges&) const {
-    if (!data || analysis.Unit1 == static_cast<UnitTypes>(-1)) return false;
-    const auto* row = Definitions::GetUnitDefinitions().At(unsigned(analysis.Unit1));
-    if (!row) return false;
-    const auto type = unsigned(static_cast<const CombatTypeData*>(data)->m_combatType);
-    if (type == Utilities::MakeHash("COMBAT_RANGED")) return row->GetRangedCombat() > 0;
-    if (type == Utilities::MakeHash("COMBAT_BOMBARD")) return row->GetBombard() > 0;
-    return type == Utilities::MakeHash("COMBAT_MELEE") && !row->GetRangedCombat() && !row->GetBombard();
+    const auto* const classData = static_cast<const CombatTypeData*>(data);
+    if (!classData || analysis.Unit1 == static_cast<UnitTypes>(-1)) return false;
+    const auto* const unitDef = Definitions::GetUnitDefinitions().At(unsigned(analysis.Unit1));
+    if (!unitDef) return false;
+    if (classData->m_combatType == CombatTypes::COMBAT_RANGED && unitDef->GetRangedCombat() > 0) return true;
+    if (classData->m_combatType == CombatTypes::COMBAT_BOMBARD && unitDef->GetBombard() > 0) return true;
+    if (classData->m_combatType == CombatTypes::COMBAT_MELEE &&
+        !unitDef->GetRangedCombat() && !unitDef->GetBombard()) return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x20ef270
