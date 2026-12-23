@@ -5,6 +5,10 @@
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
 
+namespace GameCore {
+extern PseudoYieldTypes PSEUDOYIELD_UNIT_SPY;
+}
+
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x20d6280
@@ -17,6 +21,23 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * GrantSpyEffect::InitializeData(
         7212, 0x33, 0) SpyData;
     data->m_amount = amount;
     return data;
+}
+
+// Linux XP2 RVA 0x20d6370
+bool GrantSpyEffect::Analyze(
+    GameModifierAnalysis& analysis, const GameEffectAnalysis::AnalysisData* baseData,
+    AiMapChanges&) const {
+    if (!baseData) return false;
+    const auto* const data = static_cast<const SpyData*>(baseData);
+    if (analysis.Player) {
+        analysis.ExpectedBonusValue += ValueManager::DiscountTimedIncomeStream(
+            ValueManager::NormalizePseudoYields(
+                FixedPoint{data->m_amount}, PSEUDOYIELD_UNIT_SPY,
+                analysis.Player, PlayerTypes{-1}),
+            FixedPoint{analysis.DiscountRate}, analysis.StartTurn,
+            analysis.TimeHorizon).AsInt();
+    }
+    return true;
 }
 
 } // namespace GameCore::AI
