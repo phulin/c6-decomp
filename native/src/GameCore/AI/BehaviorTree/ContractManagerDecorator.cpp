@@ -160,12 +160,13 @@ unsigned int ContractManagerDecorator::ParentUpdate(ACTION_STATE & current,
                                                      unsigned int,
                                                      NodeData & data,
                                                      DecisionState & decision) {
-    ContractData & myData = data.Contracts;
     if (current == ACTION_STATE::BT_READY) current = child;
+
+    ContractData & myData = data.Contracts;
     if (myData.BlockWhileRunning.Get()) {
         myData.BlockWhileRunning.Get();
-        current = std::max(current, child);
     }
+    current = std::max(current, child);
     return current == ACTION_STATE::BT_READY ? 0 : decision.Jump;
 }
 

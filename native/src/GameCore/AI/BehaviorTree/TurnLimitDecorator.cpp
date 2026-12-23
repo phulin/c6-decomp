@@ -24,34 +24,21 @@ unsigned int TurnLimitDecorator::ParentUpdate(ACTION_STATE & currentState,
                                                unsigned int,
                                                NodeData & data,
                                                DecisionState & decision) {
-    const int currentTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
-    const bool isMinimumTurns = data.TurnLimit.TurnLimitIsMinimum.Get() &&
-                                *data.TurnLimit.TurnLimitIsMinimum.Get();
-
-    if (isMinimumTurns) {
-        const int startTurn = data.TurnLimit.NumTurns;
-        const int * turnLimit = data.TurnLimit.TurnLimit.Get();
-        if (childState != ACTION_STATE::BT_FAILURE &&
-            childState != ACTION_STATE::BT_ERROR) {
-            if (currentTurn - startTurn <= *turnLimit) {
-                currentState = ACTION_STATE::BT_RUNNING;
-                return childState == ACTION_STATE::BT_READY ? 0 : decision.Jump;
-            }
-        }
-    }
-
-    if (childState == ACTION_STATE::BT_RUNNING) {
-        const int numTurnsRunning = currentTurn - data.TurnLimit.NumTurns;
-        if (numTurnsRunning >= GameCore::Rules::Economic::Get().AdjustForGameSpeed(
-                *data.TurnLimit.TurnLimit.Get())) {
-            if (data.TurnLimit.FailAtLimit.Get()) {
-                currentState = *data.TurnLimit.FailAtLimit.Get()
-                    ? ACTION_STATE::BT_FAILURE : ACTION_STATE::BT_SUCCESS;
-            } else {
-                currentState = ACTION_STATE::BT_FAILURE;
-            }
+    TurnLimitData & myData = data.TurnLimit;
+    int currentTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+    bool isMinimumTurns = myData.TurnLimitIsMinimum.Get() != nullptr &&
+                          *myData.TurnLimitIsMinimum.Get();
+    int numTurnsRunning = currentTurn - myData.NumTurns;
+    if (isMinimumTurns && numTurnsRunning <= *myData.TurnLimit.Get() &&
+        childState != ACTION_STATE::BT_FAILURE && childState != ACTION_STATE::BT_ERROR) {
+        currentState = ACTION_STATE::BT_RUNNING;
+    } else if (childState == ACTION_STATE::BT_RUNNING &&
+               currentTurn - myData.NumTurns >= GameCore::Rules::Economic::Get().AdjustForGameSpeed(
+                   *myData.TurnLimit.Get())) {
+        if (myData.FailAtLimit.Get() == nullptr || *myData.FailAtLimit.Get()) {
+            currentState = ACTION_STATE::BT_FAILURE;
         } else {
-            currentState = childState;
+            currentState = ACTION_STATE::BT_SUCCESS;
         }
     } else {
         currentState = childState;

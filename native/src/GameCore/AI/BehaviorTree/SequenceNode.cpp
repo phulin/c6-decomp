@@ -30,15 +30,16 @@ unsigned int SequenceNode::ParentUpdate(ACTION_STATE& currentState,
         } else {
             decision.StartAt = decision.FirstChild;
         }
-    } else {
-        if (childState == ACTION_STATE::BT_READY || decision.LastChild != index) {
-            return 0;
-        }
+        return decision.Jump;
+    }
+
+    if (decision.LastChild == index && childState != ACTION_STATE::BT_READY) {
         if (currentState == ACTION_STATE::BT_SUCCESS) {
             decision.StartAt = decision.FirstChild;
         }
+        return decision.Jump;
     }
-    return decision.Jump;
+    return 0;
 }
 
 } // namespace GameCore::AI::BehaviorTree
