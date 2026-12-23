@@ -52,70 +52,75 @@ bool PlayerHasHighestScore::OnInitialize(const RequirementParameters& parameters
 
 // Linux XP2 RVA 0x2382c90
 RequirementState PlayerHasHighestScore::Test() {
-    const auto* context = GetContext()->QueryInterface<IGameInterface>();
-    if (!context) return RequirementState::NotMet;
+    auto* gameInterface = GetContext()->QueryInterface<IGameInterface>();
+    if (gameInterface) {
+        auto* playerInterface = GetSubject()->QueryInterface<IPlayerInterface>();
+        if (!playerInterface)
+            playerInterface = GetSubject()->QueryInterface<IPlayerInterface>();
+        if (playerInterface) {
+            auto playerId = playerInterface->GetPlayerId();
+            const auto* game = gameInterface->GetGame();
+            if (game) {
+                const auto& players = game->GetPlayerManager().GetAliveMajors();
+                const bool hasOurPlayer = std::any_of(players.begin(), players.end(),
+                    // Linux XP2 RVA 0x2402620
+                    [&playerId](const GameCore::Player::Instance* candidate) {
+                        return candidate->GetID() == playerId;
+                    });
+                if (hasOurPlayer) {
+                    std::vector<PlayerScore> scores;
+                    scores.reserve(players.size());
+                    std::transform(players.begin(), players.end(), std::back_inserter(scores),
+                        // Linux XP2 RVA 0x2402640
+                        [](const GameCore::Player::Instance* candidate) {
+                            return std::tuple<const GameCore::Player::Instance*, int>(
+                                candidate, candidate->GetScore());
+                        });
+                    FilterByHighestScore(scores);
+                    if (ContainsPlayer(scores, playerId)) {
+                        if (scores.size() == 1) {
+                            return RequirementState::Met;
+                        } else {
+                            const auto& definitions = GameCore::Definitions::GetScoringLineItemDefinitions();
+                            std::vector<const GameCore::Definition::ScoringLineItem*> sorted(
+                                definitions.begin(), definitions.end());
+                            ASL::StdLib::Sort::sort(sorted.begin(), sorted.end(),
+                                // Linux XP2 RVA 0x2402b80
+                                [](const GameCore::Definition::ScoringLineItem* const& a,
+                                   const GameCore::Definition::ScoringLineItem* const& b) {
+                                    return a->GetTieBreakerPriority() > b->GetTieBreakerPriority();
+                                });
 
-    const auto& object = GetSubject();
-    auto* subject = object->QueryInterface<IPlayerInterface>();
-    if (!subject) subject = object->QueryInterface<IPlayerInterface>();
-    if (!subject) return RequirementState::NotMet;
+                            for (auto& lineItem : sorted) {
+                                std::transform(scores.begin(), scores.end(), scores.begin(),
+                                    // Linux XP2 RVA 0x2402ea0
+                                    [&lineItem](PlayerScore& row) {
+                                        const auto* candidate = std::get<0>(row);
+                                        return std::tuple<const GameCore::Player::Instance*, int>(
+                                            candidate, candidate->GetScoring().GetRawScore(lineItem));
+                                    });
+                                FilterByHighestScore(scores);
+                                if (ContainsPlayer(scores, playerId)) {
+                                    if (scores.size() == 1) return RequirementState::Met;
+                                } else {
+                                    return RequirementState::NotMet;
+                                }
+                            }
 
-    const auto id = subject->GetPlayerId();
-    const auto* game = context->GetGame();
-    if (!game) return RequirementState::NotMet;
-
-    const auto& players = game->GetPlayerManager().GetAliveMajors();
-    if (std::any_of(players.begin(), players.end(),
-        // Linux XP2 RVA 0x2402620
-        [&id](const GameCore::Player::Instance* candidate) {
-            return candidate->GetID() == id;
-        })) {
-
-        std::vector<PlayerScore> scores;
-        scores.reserve(players.size());
-        std::transform(players.begin(), players.end(), std::back_inserter(scores),
-            // Linux XP2 RVA 0x2402640
-            [](const GameCore::Player::Instance* candidate) {
-                return std::tuple<const GameCore::Player::Instance*, int>(
-                    candidate, candidate->GetScore());
-            });
-        FilterByHighestScore(scores);
-        if (!ContainsPlayer(scores, id)) return RequirementState::NotMet;
-        if (scores.size() == 1) return RequirementState::Met;
-
-        const auto& definitions = GameCore::Definitions::GetScoringLineItemDefinitions();
-        std::vector<const GameCore::Definition::ScoringLineItem*> tieBreakers(
-            definitions.begin(), definitions.end());
-        ASL::StdLib::Sort::sort(tieBreakers.begin(), tieBreakers.end(),
-            // Linux XP2 RVA 0x2402b80
-            [](const GameCore::Definition::ScoringLineItem* const& a,
-               const GameCore::Definition::ScoringLineItem* const& b) {
-                return a->GetTieBreakerPriority() > b->GetTieBreakerPriority();
-            });
-
-        for (const auto& item : tieBreakers) {
-            std::transform(scores.begin(), scores.end(), scores.begin(),
-                // Linux XP2 RVA 0x2402ea0
-                [&item](PlayerScore& row) {
-                    const auto* candidate = std::get<0>(row);
-                    return std::tuple<const GameCore::Player::Instance*, int>(
-                        candidate, candidate->GetScoring().GetRawScore(item));
-                });
-            FilterByHighestScore(scores);
-            if (!ContainsPlayer(scores, id)) return RequirementState::NotMet;
-            if (scores.size() == 1) return RequirementState::Met;
+                            const auto first = std::min_element(scores.cbegin(), scores.cend(),
+                                // Linux XP2 RVA 0x23f8ff0
+                                [](const PlayerScore& a, const PlayerScore& b) {
+                                    return std::get<0>(a)->GetID() < std::get<0>(b)->GetID();
+                                });
+                            if (first != scores.cend() && std::get<0>(*first)->GetID() == playerId)
+                                return RequirementState::Met;
+                        }
+                    }
+                }
+            }
         }
-
-        const auto first = std::min_element(scores.begin(), scores.end(),
-            // Linux XP2 RVA 0x23f8ff0
-            [](const PlayerScore& a, const PlayerScore& b) {
-                return std::get<0>(a)->GetID() < std::get<0>(b)->GetID();
-            });
-        return std::get<0>(*first)->GetID() == id
-            ? RequirementState::Met : RequirementState::NotMet;
-    } else {
-        return RequirementState::NotMet;
     }
+    return RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x2382ff0

@@ -26,29 +26,31 @@ bool CombatOtherPlayerIsHuman::OnInitialize(const GameEffects::RequirementParame
 
 // Linux XP2 RVA 0x2377d60
 RequirementState CombatOtherPlayerIsHuman::Test() {
-    const auto* context = GetContext()->QueryInterface<IPlayerInterface>();
-    const auto* subject = GetSubject()->QueryInterface<IProposedCombatInterface>();
-    if (context && subject) {
-        const auto* player = context->GetPlayer();
-        const auto* combat = subject->GetCombat();
-        if (player && combat) {
-            auto other = GameCore::PlayerTypes::NO_PLAYER;
-            if ((combat->AttackingDistrict && combat->AttackingDistrict->GetOwner() == player->GetID()) ||
-                (combat->AttackingUnit && combat->AttackingUnit->GetOwner() == player->GetID())) {
-                if (combat->DefendingDistrict) other = combat->DefendingDistrict->GetOwner();
-                else if (combat->DefendingUnit) other = combat->DefendingUnit->GetOwner();
-            } else if ((combat->DefendingDistrict && combat->DefendingDistrict->GetOwner() == player->GetID()) ||
-                       (combat->DefendingUnit && combat->DefendingUnit->GetOwner() == player->GetID())) {
-                if (combat->AttackingDistrict) other = combat->AttackingDistrict->GetOwner();
-                else if (combat->AttackingUnit) other = combat->AttackingUnit->GetOwner();
+    auto state = RequirementState::NotMet;
+    auto* ownerPlayerInterface = GetContext()->QueryInterface<IPlayerInterface>();
+    auto* combatInterface = GetSubject()->QueryInterface<IProposedCombatInterface>();
+    if (ownerPlayerInterface && combatInterface) {
+        const auto* ownerPlayer = ownerPlayerInterface->GetPlayer();
+        const auto* combat = combatInterface->GetCombat();
+        auto otherPlayer = GameCore::PlayerTypes::NO_PLAYER;
+        if (ownerPlayer && combat) {
+            if ((combat->AttackingDistrict && combat->AttackingDistrict->GetOwner() == ownerPlayer->GetID()) ||
+                (combat->AttackingUnit && combat->AttackingUnit->GetOwner() == ownerPlayer->GetID())) {
+                otherPlayer = combat->DefendingDistrict ? combat->DefendingDistrict->GetOwner() :
+                    (combat->DefendingUnit ? combat->DefendingUnit->GetOwner() : GameCore::PlayerTypes::NO_PLAYER);
+            } else if ((combat->DefendingDistrict && combat->DefendingDistrict->GetOwner() == ownerPlayer->GetID()) ||
+                       (combat->DefendingUnit && combat->DefendingUnit->GetOwner() == ownerPlayer->GetID())) {
+                otherPlayer = combat->AttackingDistrict ? combat->AttackingDistrict->GetOwner() :
+                    (combat->AttackingUnit ? combat->AttackingUnit->GetOwner() : GameCore::PlayerTypes::NO_PLAYER);
             }
-            if (other != GameCore::PlayerTypes::NO_PLAYER &&
-                GameCore::Context::Globals::GetPlayer(other).IsValid() &&
-                GameCore::Context::Globals::GetPlayer(other).IsHuman())
-                return RequirementState::Met;
+        }
+        if (otherPlayer != GameCore::PlayerTypes::NO_PLAYER &&
+            GameCore::Context::Globals::GetPlayer(otherPlayer).IsValid() &&
+            GameCore::Context::Globals::GetPlayer(otherPlayer).IsHuman()) {
+            state = RequirementState::Met;
         }
     }
-    return RequirementState::NotMet;
+    return state;
 }
 
 } // namespace GameEffects::Requirements
