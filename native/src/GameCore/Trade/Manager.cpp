@@ -110,8 +110,7 @@ void Manager::SubscribeToSignals() {
 // Linux XP2 RVA 0x2c06420
 void Manager::LogRouteStarted(Player::CityID originCity, Player::CityID destinationCity,
                               const Route & route) const {
-    const ::String::Basic routeInfo = route.toLogString();
-    LogEvent("Route Started", originCity, destinationCity, routeInfo.c_str());
+    LogEvent("Route Started", originCity, destinationCity, route.toLogString().c_str());
 }
 
 // Linux XP2 RVA 0x2c0bf90
