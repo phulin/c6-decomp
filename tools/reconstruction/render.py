@@ -779,6 +779,12 @@ def _render(record, records, problems, parents, anonymous):
             problems.append(dict(name=owner, reason="inferred empty signal callback default",
                                  witness="0x2662484, 0x2662492, 0x266249c"))
             decl = "Signal(const Signal::CallbackFunction & method = {});"
+        if owner == "GameCore::AI::ExplorationInfo" and 0x21ac7e0 in addresses:
+            # The default EASTL pair constructor passes zero to the sole
+            # ExplorationInfo constructor when the map creates an entry.
+            problems.append(dict(name=owner, reason="inferred default arguments",
+                                 witness="0x21ad57a, 0x21ad57c"))
+            decl = decl.replace("uint cells);", "uint cells = 0);")
         if owner == "TrackedValue" and 0x2128a20 in addresses:
             problems.append(dict(name=owner, reason="inferred default arguments",
                                  witness="0x2b87a70, 0x2b882b0"))
