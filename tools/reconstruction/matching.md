@@ -112,6 +112,13 @@ a registered method references it through a verified relocation. The
 matcher rechecks the helper body and all its relocations in every object
 that emits it. A helper can match even when its caller differs.
 
+For constructors, destructors and assignments of named local classes,
+the symbol encodes the complete enclosing function signature. The matcher
+can identify these members independently when both objects also define
+that unique enclosing function. When a template takes multiple lambdas,
+the same ordinal shift must apply to every lambda in every sibling.
+Every sibling must match, including all relocations.
+
 The comparison includes concrete GameEffects methods
 in their factory units to reproduce the visibility of definitions in
 `_GameEffects_XP2_All.cpp`. The definition repository also sees the collection builder definitions

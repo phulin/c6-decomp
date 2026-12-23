@@ -775,6 +775,59 @@ class MatcherTest(unittest.TestCase):
         self.obj.functions = {wrong: [local._replace(name=wrong)]}
         self.assertEqual(score(rows), {"missing": 1})
 
+    def test_named_local_class_requires_unique_owner_and_every_copy(self):
+        owner = "_Z4worki"
+        name = "_ZZ4workiEN5EntryC2Ev"
+        member = self.sym._replace(name=name, info=2)
+        self.image.functions = {owner: [self.sym._replace(name=owner, value=0x3000)], name: [member]}
+        self.obj.functions = {owner: [self.candidate._replace(name=owner)],
+                              name: [self.candidate._replace(name=name, info=2)]}
+        sources = {"one.cpp": self.obj}
+
+        def counts():
+            return coverage({"0x2000": "direct"}, [], self.image, sources, {})["counts"]
+
+        self.assertEqual(counts(), {"exact": 1})
+        sources["two.cpp"] = SimpleNamespace(functions=self.obj.functions, relocations={2: []},
+                                              code=lambda _: b"\xc3")
+        self.assertEqual(counts(), {"mixed": 1})
+        del sources["two.cpp"]
+        del self.obj.functions[owner]
+        self.assertEqual(counts(), {"ambiguous": 1})
+        self.image.functions[owner].append(self.sym._replace(name=owner, value=0x4000))
+        self.assertEqual(counts(), {"missing": 1})
+
+    def test_named_local_class_in_two_lambda_template_requires_same_shift(self):
+        def add(table, first, second, sym):
+            owner = f"_Z4workIZ1fvE3$_{first}Z1fvE3$_{second}EvT_T0_"
+            name = "_ZZ" + owner[2:] + "EN5EntryaSERKS1_"
+            table[owner] = [sym._replace(name=owner, info=2, value=sym.value + 16)]
+            table[name] = [sym._replace(name=name, info=2)]
+
+        def counts():
+            return coverage({"0x2000": "direct", "0x3000": "direct"}, [], self.image,
+                            {"one.cpp": self.obj}, {})["counts"]
+
+        self.image.functions.clear()
+        self.obj.functions.clear()
+        add(self.image.functions, 5, 6, self.sym)
+        add(self.image.functions, 8, 9, self.sym._replace(value=0x3000))
+        add(self.obj.functions, 0, 1, self.candidate)
+        self.assertEqual(counts(), {"ambiguous": 2})
+        add(self.obj.functions, 3, 4, self.candidate._replace(value=0x20))
+        self.assertEqual(counts(), {"exact": 2})
+        owner = next(n for n in self.obj.functions if n.startswith("_Z4work"))
+        function = self.obj.functions.pop(owner)
+        self.assertEqual(counts(), {"ambiguous": 2})
+        self.obj.functions[owner] = function
+        self.obj.code = lambda s: self.original if s.value == 0x10 else b"\xc3"
+        self.assertEqual(counts(), {"ambiguous": 2})
+        self.obj.code = lambda s: self.original
+        self.obj.functions.clear()
+        add(self.obj.functions, 0, 1, self.candidate)
+        add(self.obj.functions, 3, 5, self.candidate._replace(value=0x20))
+        self.assertEqual(counts(), {"ambiguous": 2})
+
     def test_catalog_checks_lambda_copy_and_destructor_bodies(self):
         for suffix in ("C2ERKS4_", "D2Ev"):
             name = "_ZZN4Game4InitEvEN3$_1" + suffix

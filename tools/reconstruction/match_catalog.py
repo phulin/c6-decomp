@@ -99,6 +99,20 @@ def callback_key(name):
     return re.sub(r"\d+\$_(\d+)", lambda m: f"$_[{int(m[1]) - first}]", name)
 
 
+def local_class_owner(name):
+    """Recover the enclosing function of a named local class special member."""
+    if not name.startswith("_ZZ"):
+        return None
+    # Itanium local-name: Z <function encoding> E N <source-name> C2 E ...
+    # Consume the identifier length before testing for the ABI operation.
+    for match in re.finditer(r"EN([1-9][0-9]*)", name):
+        end = match.end() + int(match[1])
+        if (name[end:end + 3] in ("C2E", "D2E", "aSE")
+                and re.fullmatch(r"[a-zA-Z_]\w*", name[match.end():end])):
+            return "_Z" + name[3:match.start()]
+    return None
+
+
 def callbacks(functions, helpers):
     """Group local lambda methods by enclosing function and full signature."""
     groups = defaultdict(list)
@@ -111,6 +125,9 @@ def callbacks(functions, helpers):
         method = name.startswith(("_ZZ", "_ZNK")) and ("$_clE" in key or "$_clI" in key)
         method |= name.startswith("_ZZ") and any(
             part in key for part in ("$_C2E", "$_D2E", "$_8__invokeE"))
+        # A local class in a lambda-specialized template retains the full
+        # template signature, including the relative numbers of all lambdas.
+        method |= local_class_owner(name) is not None
         if method or key in helpers:
             groups[key].extend(sym for sym in symbols if sym.info == 2 and sym.size)
     return groups
@@ -127,6 +144,11 @@ def scan_callbacks(image, obj, source, originals, aliases, wanted, copies):
         results = {}
         if pairs:
             for candidate, target in pairs:
+                owner = local_class_owner(candidate.name)
+                if owner and (len(obj.functions.get(owner, ())) != 1
+                              or len(image.functions.get(local_class_owner(target.name), ())) != 1):
+                    results.clear()
+                    break
                 result = compare(image, target, obj, candidate, aliases)
                 results[target.value] = dict(source=str(source), linkage=candidate.name,
                                              peer=target.name, status=result.status,
@@ -212,18 +234,25 @@ def scan(image, objects, aliases, wanted, registered):
                 emitted[name].add(source)
                 continue
             originals = image.functions.get(name, ())
+            ambiguous_owner = False
             if not any(sym.info in (18, 34) for sym in symbols):
-                # Require a unique XP2 local, a verified call reference, and
-                # recompare every emitted copy, even in other source files.
-                if ("$_" in name or len(originals) != 1 or originals[0].info != 2
-                        or (name, hex(originals[0].value)) not in helpers):
+                if "$_" in name or len(originals) != 1 or originals[0].info != 2:
                     continue
+                if (name, hex(originals[0].value)) not in helpers:
+                    # Unlike a static helper, the name of a local class
+                    # member encodes the entire enclosing function. Require
+                    # both objects to also define that unique function.
+                    owner = local_class_owner(name)
+                    if not owner or len(image.functions.get(owner, ())) != 1:
+                        continue
+                    ambiguous_owner = (len(obj.functions.get(owner, ())) != 1
+                                       or any(s.info != 2 or not s.size for s in symbols))
             for orig in originals:
                 address = hex(orig.value)
                 if address not in wanted:
                     continue
                 entry = dict(source=str(source), linkage=name)
-                if len(originals) != 1 or len(symbols) != 1:
+                if ambiguous_owner or len(originals) != 1 or len(symbols) != 1:
                     entry.update(status="ambiguous")
                 else:
                     candidate, = symbols
