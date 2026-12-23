@@ -39,9 +39,9 @@ void OpponentUnitTagMatches::GetTypeInfo(GameEffects::TypeInfo &) {}
 bool OpponentUnitTagMatches::OnInitialize(const GameEffects::RequirementParameters & parameters) {
     GameEffects::ArgumentProcessor args(parameters);
     const auto tag = args.GetStringValue("Tag", "");
+    auto state = GameEffects::RequirementState::NeverMet;
     auto * playerInterface = GetContext()->QueryInterface<GameEffects::IPlayerInterface>();
     auto * combatInterface = GetSubject()->QueryInterface<GameEffects::IProposedCombatInterface>();
-    auto state = GameEffects::RequirementState::NeverMet;
     if (playerInterface && combatInterface) {
         const auto * player = playerInterface->GetPlayer();
         const auto * combat = combatInterface->GetCombat();

@@ -52,23 +52,20 @@ void OpponentEraAtLeast::GetTypeInfo(GameEffects::TypeInfo& info) {
 
 // Linux XP2 RVA 0x23b6640
 bool OpponentEraAtLeast::OnInitialize(const GameEffects::RequirementParameters& parameters) {
+    auto state = GameEffects::RequirementState::NeverMet;
     const GameEffects::ArgumentProcessor args(parameters);
     m_MinimumEra = static_cast<GameCore::EraTypes>(args.GetDefinitionIndex(
         "MinimumEraType", GameCore::Definitions::GetEraDefinitions(), UINT32_MAX));
 
     const auto* owner = GetContext()->QueryInterface<GameEffects::IPlayerInterface>();
     const auto* subject = GetSubject()->QueryInterface<GameEffects::IProposedCombatInterface>();
-    auto state = GameEffects::RequirementState::NeverMet;
     if (owner && subject) {
         const auto* player = owner->GetPlayer();
         const auto* combat = subject->GetCombat();
-        const bool attacking = combat->PlayerIsAttacking(player->GetID());
-        GameCore::UnitTypes unit;
-        if (attacking) {
-            if (!combat->DefendingUnit) goto set_state;
-            unit = combat->DefendingUnit->GetType();
-        } else {
-            if (!combat->AttackingUnit) goto set_state;
+        GameCore::UnitTypes unit = static_cast<GameCore::UnitTypes>(-1);
+        if (combat->PlayerIsAttacking(player->GetID())) {
+            if (combat->DefendingUnit) unit = combat->DefendingUnit->GetType();
+        } else if (combat->AttackingUnit) {
             unit = combat->AttackingUnit->GetType();
         }
         if (unit != static_cast<GameCore::UnitTypes>(-1)) {
@@ -80,7 +77,6 @@ bool OpponentEraAtLeast::OnInitialize(const GameEffects::RequirementParameters& 
             }
         }
     }
-set_state:
     SetState(state);
     return true;
 }
