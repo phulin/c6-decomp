@@ -4,6 +4,10 @@
 
 namespace Hex {
 
+// Linux XP2 RVA 0x20d2140
+// Linux XP2 RVA 0x20d21d0
+// Linux XP2 RVA 0x20d7830
+// Linux XP2 RVA 0x20d78c0
 // Linux XP2 RVA 0x20ee4c0
 // Linux XP2 RVA 0x20ef850
 // Linux XP2 RVA 0x23b6040
