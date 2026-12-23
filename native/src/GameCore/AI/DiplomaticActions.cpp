@@ -6,10 +6,15 @@
 #include "GameCore/AI/Diplomatic.hpp"
 #include "GameCore/AI/DiplomaticDelegationEvaluator.hpp"
 #include "GameCore/AI/DiplomaticEmbassyEvaluator.hpp"
+#include "GameCore/AI/KeepPromiseDontConvertEvaluator.hpp"
+#include "GameCore/AI/KeepPromiseDontDigArtifactsEvaluator.hpp"
+#include "GameCore/AI/KeepPromiseDontSettleTooNearEvaluator.hpp"
+#include "GameCore/AI/KeepPromiseDontSpyEvaluator.hpp"
 #include "GameCore/AI/MakeAllianceEvaluator.hpp"
 #include "GameCore/AI/Military.hpp"
 #include "GameCore/AI/OpenBordersEvaluator.hpp"
 #include "GameCore/AI/Targets.hpp"
+#include "GameCore/AI/ThirdPartyWarEvaluator.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -200,8 +205,13 @@ extern DiplomaticActions INDEX_DIPLOACTION_ALLIANCE;
 extern DiplomaticActions INDEX_DIPLOACTION_DECLARE_FRIENDSHIP;
 extern DiplomaticActions INDEX_DIPLOACTION_DEMAND_TRIBUTE;
 extern DiplomaticActions INDEX_DIPLOACTION_DIPLOMATIC_DELEGATION;
+extern DiplomaticActions INDEX_DIPLOACTION_KEEP_PROMISE_DONT_CONVERT;
+extern DiplomaticActions INDEX_DIPLOACTION_KEEP_PROMISE_DONT_DIG_ARTIFACTS;
+extern DiplomaticActions INDEX_DIPLOACTION_KEEP_PROMISE_DONT_SETTLE_TOO_NEAR;
+extern DiplomaticActions INDEX_DIPLOACTION_KEEP_PROMISE_DONT_SPY;
 extern DiplomaticActions INDEX_DIPLOACTION_OPEN_BORDERS;
 extern DiplomaticActions INDEX_DIPLOACTION_RESIDENT_EMBASSY;
+extern DiplomaticActions INDEX_DIPLOACTION_THIRD_PARTY_WAR;
 
 bool ms_bForceDelegationWithHuman = false;
 bool ms_bForceDelegationWithAI = false;
@@ -462,6 +472,85 @@ GameCore::FixedPoint OpenBordersEvaluator::Desirability(
         worth += GameCore::FixedPoint{(40 - minDistanceToBorders) >> 1};
     if (diplo->WantsToBefriend(GameCore::PlayerTypes{other.GetID()}))
         worth += GameCore::FixedPoint{10};
+    return worth;
+}
+
+// Linux XP2 RVA 0x208bff0
+GameCore::FixedPoint KeepPromiseDontConvertEvaluator::Cost(
+    const GameCore::Player::Instance & owner,
+    const GameCore::Player::Instance & other,
+    const GameCore::AI::Diplomatic * diplo) {
+    const auto & action = INDEX_DIPLOACTION_KEEP_PROMISE_DONT_CONVERT;
+    GameCore::FixedPoint cost = DiploActions::GetActionCost(owner, other, diplo, action);
+    cost -= DiploActions::GetThreatValue(
+        owner, other, diplo, action, DiploActions::ActionScaling::MINOR, false);
+    cost -= DiploActions::GetTrustValue(
+        owner, other, diplo, action, DiploActions::ActionScaling::MAJOR, true);
+    return cost;
+}
+
+// Linux XP2 RVA 0x208c0f0
+GameCore::FixedPoint KeepPromiseDontDigArtifactsEvaluator::Cost(
+    const GameCore::Player::Instance & owner,
+    const GameCore::Player::Instance & other,
+    const GameCore::AI::Diplomatic * diplo) {
+    const auto & action = INDEX_DIPLOACTION_KEEP_PROMISE_DONT_DIG_ARTIFACTS;
+    GameCore::FixedPoint cost = DiploActions::GetActionCost(owner, other, diplo, action);
+    cost -= DiploActions::GetThreatValue(
+        owner, other, diplo, action, DiploActions::ActionScaling::MINOR, false);
+    cost -= DiploActions::GetTrustValue(
+        owner, other, diplo, action, DiploActions::ActionScaling::MAJOR, true);
+    return cost;
+}
+
+// Linux XP2 RVA 0x208c1f0
+GameCore::FixedPoint KeepPromiseDontSettleTooNearEvaluator::Cost(
+    const GameCore::Player::Instance & owner,
+    const GameCore::Player::Instance & other,
+    const GameCore::AI::Diplomatic * diplo) {
+    const auto & action = INDEX_DIPLOACTION_KEEP_PROMISE_DONT_SETTLE_TOO_NEAR;
+    GameCore::FixedPoint cost = DiploActions::GetActionCost(owner, other, diplo, action);
+    cost -= DiploActions::GetThreatValue(
+        owner, other, diplo, action, DiploActions::ActionScaling::MINOR, false);
+    cost -= DiploActions::GetTrustValue(
+        owner, other, diplo, action, DiploActions::ActionScaling::MAJOR, true);
+    return cost;
+}
+
+// Linux XP2 RVA 0x208bef0
+GameCore::FixedPoint KeepPromiseDontSpyEvaluator::Cost(
+    const GameCore::Player::Instance & owner,
+    const GameCore::Player::Instance & other,
+    const GameCore::AI::Diplomatic * diplo) {
+    const auto & action = INDEX_DIPLOACTION_KEEP_PROMISE_DONT_SPY;
+    GameCore::FixedPoint cost = DiploActions::GetActionCost(owner, other, diplo, action);
+    cost -= DiploActions::GetThreatValue(
+        owner, other, diplo, action, DiploActions::ActionScaling::MINOR, false);
+    cost -= DiploActions::GetTrustValue(
+        owner, other, diplo, action, DiploActions::ActionScaling::MAJOR, true);
+    return cost;
+}
+
+// Linux XP2 RVA 0x20892b0
+GameCore::FixedPoint ThirdPartyWarEvaluator::Desirability(
+    const GameCore::Player::Instance & owner,
+    const GameCore::Player::Instance & other,
+    const GameCore::AI::Diplomatic * diplo) {
+    if (owner.GetDiplomacy().NumMajorCivWars() == 0)
+        return GameCore::AI::ValueManager::INVALID_PV;
+    if (owner.GetDiplomacy().IsAtWarWith(other.GetID()))
+        return GameCore::AI::ValueManager::INVALID_PV;
+
+    const int VALUE_PER_MAJOR_WAR = 50;
+    const GameCore::AI::DiplomaticActions * const action =
+        &INDEX_DIPLOACTION_THIRD_PARTY_WAR;
+    GameCore::FixedPoint worth = DiploActions::GetActionWorth(owner, other, diplo, *action);
+    worth += GameCore::FixedPoint{
+        owner.GetDiplomacy().NumMajorCivWars() * VALUE_PER_MAJOR_WAR};
+    worth += DiploActions::GetThreatValue(
+        owner, other, diplo, *action, DiploActions::ActionScaling::MAJOR, true);
+    worth += DiploActions::GetTrustValue(
+        owner, other, diplo, *action, DiploActions::ActionScaling::MODERATE, true);
     return worth;
 }
 
