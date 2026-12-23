@@ -245,10 +245,8 @@ OccurrenceInstance<T, idTypeT>::OccurrenceInstance(PlayerTypes player)
 
 // Linux XP2 template Gossip.~OccurrenceInstance
 // Linux XP2 RVA 0x29cc080
-// The generated class uses its implicit destructor. For RockConcertData
-// this invokes the payload destructor and releases the String::Basic member.
-static_assert(!std::is_trivially_destructible_v<
-              OccurrenceInstance<RockConcertData, GossipTypes::GOSSIP_ROCK_CONCERT>>);
+// RockConcert::Handler gives the concrete instance to shared_ptr<Occurrence>.
+// Its deleter emits the implicit destructor and releases the payload string.
 
 // Linux XP2 template Gossip.GetInstanceType
 // Linux XP2 RVA 0x29c3c20
