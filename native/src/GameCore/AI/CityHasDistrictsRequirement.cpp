@@ -32,9 +32,12 @@ GameRequirementAnalysis::DataPtr CityHasDistrictsRequirement::clone(DataPtr data
 
 // Linux XP2 RVA 0x20eeae0
 bool CityHasDistrictsRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr data, AiMapChanges&) const {
-    if (!data || !analysis.City) return false;
-    return analysis.City->GetDistricts().GetNumDistricts(true, true, false, true, false) >=
-                        static_cast<const NumDistrictsData*>(data)->m_numDistricts;
+    if (data && analysis.City) {
+        const auto* const classData = static_cast<const NumDistrictsData*>(data);
+        if (analysis.City->GetDistricts().GetNumDistricts(true, true, false, true, false) >=
+            classData->m_numDistricts) return true;
+    }
+    return false;
 }
 
 } // namespace GameCore::AI

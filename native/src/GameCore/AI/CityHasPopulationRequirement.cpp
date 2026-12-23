@@ -21,7 +21,6 @@ GameRequirementAnalysis::DataPtr CityHasPopulationRequirement::InitializeData(co
 
 // Linux XP2 RVA 0x20eef80
 GameRequirementAnalysis::DataPtr CityHasPopulationRequirement::clone(DataPtr data) const {
-    if (!data) return nullptr;
     auto* copy = new (Platform::GetMemBlockType(),
         "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GameRequirementAnalyzers.cpp",
         679, 0x33, 0) PopulationData;
@@ -31,8 +30,11 @@ GameRequirementAnalysis::DataPtr CityHasPopulationRequirement::clone(DataPtr dat
 
 // Linux XP2 RVA 0x20eef50
 bool CityHasPopulationRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr baseData, AiMapChanges&) const {
-    return baseData && analysis.City &&
-           analysis.City->GetPopulation() >= static_cast<const PopulationData*>(baseData)->m_amount;
+    if (baseData && analysis.City) {
+        const auto* const data = static_cast<const PopulationData*>(baseData);
+        if (analysis.City->GetPopulation() >= data->m_amount) return true;
+    }
+    return false;
 }
 
 } // namespace GameCore::AI
