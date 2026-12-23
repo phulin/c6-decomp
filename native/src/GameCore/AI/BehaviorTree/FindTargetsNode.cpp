@@ -83,20 +83,15 @@ ACTION_STATE FindTargetsNode::Update(NodeData& data, ACTION_STATE, bool,
 
         const GameCore::Definition::GreatPersonIndividual* const& gpIndividual =
             unit->GetGreatPerson().GetIndividualDefinition();
-        const auto& greatWorks = gpIndividual->GetGreatWorkCollection();
-        for (auto work = greatWorks.begin(), workEnd = greatWorks.end(); work != workEnd; ++work) {
-            const GameCore::Definition::GreatWork* const& greatWork = *work;
+        for (const GameCore::Definition::GreatWork* const& greatWork :
+             gpIndividual->GetGreatWorkCollection()) {
             if (!greatWork) continue;
-            const auto& buildingCandidates = greatWork->GetBuildingCollection();
-            for (auto building = buildingCandidates.begin(), buildingEnd = buildingCandidates.end();
-                 building != buildingEnd; ++building) {
-                const GameCore::Definition::Building* const& candidate = *building;
+            for (const GameCore::Definition::Building* const& candidate :
+                 greatWork->GetBuildingCollection()) {
                 if (!candidate) continue;
                 const GameCore::BuildingTypes buildingType =
                     static_cast<GameCore::BuildingTypes>(candidate->GetCollectionIndex());
-                const GameCore::Player::Cities& cities = owner.GetCities();
-                for (auto city = cities.begin(), cityEnd = cities.end(); city != cityEnd; ++city) {
-                    const GameCore::City::Instance& cityInstance = *city;
+                for (const GameCore::City::Instance& cityInstance : owner.GetCities()) {
                     const GameCore::AI::CityBuild& cityAi = cityInstance.GetCityBuildAI();
                     FixedPointT<8> buildingValue = cityAi.PresentValueOf(
                         buildingType, cityAi.GetBestLocationFor(buildingType, nullptr, nullptr));
