@@ -1,7 +1,7 @@
 #include "String/BasicT.inl"
 #include "GameCore/Optional.inl"
 #include "GameCore/Utilities/Functions.hpp"
-#include "GameCore/Definition/UnitOperation.hpp"
+#include "GameCore/Definition/UnitOperation.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Definition/Civic.hpp"
@@ -52,11 +52,6 @@ int32 UnitOperation::GetDatabaseRowId() const noexcept {
 // Linux XP2 RVA 0x2275d90
 void UnitOperation::SetDatabaseRowId(int32 rowId) {
     m_DatabaseRowId = rowId;
-}
-
-// Linux XP2 RVA 0x20b42c0
-uint32 UnitOperation::GetCollectionIndex() const {
-    return m_CollectionIndex;
 }
 
 // Linux XP2 RVA 0x2313ed0

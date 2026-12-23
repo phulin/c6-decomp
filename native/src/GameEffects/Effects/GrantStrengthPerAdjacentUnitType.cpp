@@ -1,3 +1,4 @@
+#include "GameCore/Definition/Unit.inl"
 #include "FixedPointT.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Context/Globals.hpp"

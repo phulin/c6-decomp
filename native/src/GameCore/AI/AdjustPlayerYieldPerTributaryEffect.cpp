@@ -4,7 +4,7 @@
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Definition/DefinitionCollection.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
-#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Definition/Yield.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Player/Influence.hpp"
 #include "GameCore/Player/Instance.hpp"

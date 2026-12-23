@@ -2,7 +2,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/GrantUnitWithExperience.hpp"
 #include "GameCore/Context/Globals.hpp"
-#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/Unit.inl"
 #include "GameCore/Definition/UnitAbility.hpp"
 #include "GameCore/Definition/UnitPromotion.hpp"
 #include "GameCore/Game/Instance.hpp"

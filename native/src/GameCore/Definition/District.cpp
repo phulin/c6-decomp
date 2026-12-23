@@ -2,17 +2,12 @@
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Optional.inl"
 #include <utility>
-#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/District.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Civic.hpp"
 #include "GameCore/Definition/Technology.hpp"
 #include "GameCore/Definition/Trait.hpp"
 #include "GameCore/Utilities/Functions.hpp"
-
-// Linux XP2 RVA 0x1fcccf0
-uint32 GameCore::Definition::District::GetCollectionIndex() const {
-    return m_CollectionIndex;
-}
 
 // Linux XP2 RVA 0x1fe24f0
 bool GameCore::Definition::District::IsOnePerCity() const {

@@ -7,7 +7,7 @@
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definition/UnitPromotionClass.hpp"
-#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Definition/Yield.inl"
 #include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Player/Goody_Hut.hpp"
 #include "GameCore/Player/Instance.hpp"

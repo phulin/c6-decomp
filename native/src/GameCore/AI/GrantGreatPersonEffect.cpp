@@ -3,7 +3,7 @@
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Definition/DefinitionCollection.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
-#include "GameCore/Definition/GreatPersonClass.hpp"
+#include "GameCore/Definition/GreatPersonClass.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
 #include "GameEffects/ArgumentProcessor.inl"

@@ -1,15 +1,10 @@
 #include "String/BasicT.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include <utility>
-#include "GameCore/Definition/GreatWorkObjectType.hpp"
+#include "GameCore/Definition/GreatWorkObjectType.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/PseudoYield.hpp"
 #include "GameCore/Utilities/Functions.hpp"
-
-// Linux XP2 RVA 0x203b950
-uint32 GameCore::Definition::GreatWorkObjectType::GetCollectionIndex() const {
-    return m_CollectionIndex;
-}
 
 // Linux XP2 RVA 0x203be90
 uint32 GameCore::Definition::GreatWorkObjectType::GetTypeHash() const {

@@ -3,7 +3,7 @@
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Definition/DefinitionCollection.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
-#include "GameCore/Definition/Era.hpp"
+#include "GameCore/Definition/Era.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
 

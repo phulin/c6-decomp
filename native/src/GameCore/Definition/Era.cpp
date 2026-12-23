@@ -2,18 +2,13 @@
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Optional.inl"
 #include <utility>
-#include "GameCore/Definition/Era.hpp"
+#include "GameCore/Definition/Era.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x20368d0
 int32 GameCore::Definition::Era::GetChronologyIndex() const {
     return m_ChronologyIndex;
-}
-
-// Linux XP2 RVA 0x2059240
-uint32 GameCore::Definition::Era::GetCollectionIndex() const {
-    return m_CollectionIndex;
 }
 
 // Linux XP2 RVA 0x21df1a0

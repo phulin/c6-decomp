@@ -3,7 +3,7 @@
 #include "GameCore/Optional.inl"
 #include "GameCore/Utilities/Functions.hpp"
 #include <utility>
-#include "GameCore/Definition/Feature.hpp"
+#include "GameCore/Definition/Feature.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/AI/AiMapChange.hpp"
 #include "GameCore/AI/CityBuild.hpp"
@@ -143,11 +143,6 @@ int32 Feature::GetDatabaseRowId() const noexcept {
 // Linux XP2 RVA 0x22338a0
 void Feature::SetDatabaseRowId(int32 rowId) {
     m_DatabaseRowId = rowId;
-}
-
-// Linux XP2 RVA 0x1fe8250
-uint32 Feature::GetCollectionIndex() const {
-    return m_CollectionIndex;
 }
 
 // Linux XP2 RVA 0x22cac00

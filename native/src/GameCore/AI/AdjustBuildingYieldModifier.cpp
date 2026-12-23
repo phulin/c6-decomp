@@ -1,9 +1,9 @@
 #include "GameCore/AI/AdjustBuildingYieldModifier.hpp"
 #include "FixedPointT.inl"
-#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/Building.inl"
 #include "GameCore/Definition/DefinitionCollection.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
-#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Definition/Yield.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
 

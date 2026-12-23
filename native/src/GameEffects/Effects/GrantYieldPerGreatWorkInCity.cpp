@@ -11,7 +11,7 @@
 #include "GameCore/Definition/GreatWorkSlotType.hpp"
 #include "GameCore/Definition/Improvement.hpp"
 #include "GameCore/Definition/Utility.hpp"
-#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Definition/Yield.inl"
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Player/Instance.hpp"

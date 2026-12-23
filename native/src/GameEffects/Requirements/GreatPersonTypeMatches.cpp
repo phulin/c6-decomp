@@ -2,7 +2,7 @@
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Definition/Era.hpp"
-#include "GameCore/Definition/GreatPersonClass.hpp"
+#include "GameCore/Definition/GreatPersonClass.inl"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Definitions/Functions.hpp"

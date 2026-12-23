@@ -1,16 +1,11 @@
 #include "String/BasicT.inl"
-#include "GameCore/Definition/WMD.hpp"
+#include "GameCore/Definition/WMD.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x20df540
 int32 GameCore::Definition::WMD::GetBlastRadius() const {
     return m_BlastRadius;
-}
-
-// Linux XP2 RVA 0x20e3280
-uint32 GameCore::Definition::WMD::GetCollectionIndex() const {
-    return m_CollectionIndex;
 }
 
 // Linux XP2 RVA 0x2277930

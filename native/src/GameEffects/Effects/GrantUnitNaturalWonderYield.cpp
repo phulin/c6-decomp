@@ -5,7 +5,7 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Feature.hpp"
 #include "GameCore/Definition/Terrain.hpp"
-#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Definition/Yield.inl"
 #include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"

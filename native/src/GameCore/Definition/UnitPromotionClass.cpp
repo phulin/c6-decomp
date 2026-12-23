@@ -1,14 +1,9 @@
 #include "String/BasicT.inl"
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include <utility>
-#include "GameCore/Definition/UnitPromotionClass.hpp"
+#include "GameCore/Definition/UnitPromotionClass.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
-
-// Linux XP2 RVA 0x20a1160
-uint32 GameCore::Definition::UnitPromotionClass::GetCollectionIndex() const {
-    return m_CollectionIndex;
-}
 
 // Linux XP2 RVA 0x20e9c50
 uint32 GameCore::Definition::UnitPromotionClass::GetTypeHash() const {

@@ -2,7 +2,7 @@
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Utilities/Functions.hpp"
 #include <utility>
-#include "GameCore/Definition/Terrain.hpp"
+#include "GameCore/Definition/Terrain.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/AI/AiMapChange.hpp"
 #include "GameCore/AI/CityBuild.hpp"
@@ -140,11 +140,6 @@ int32 Terrain::GetDatabaseRowId() const noexcept {
 // Linux XP2 RVA 0x2271f70
 void Terrain::SetDatabaseRowId(int32 rowId) {
     m_DatabaseRowId = rowId;
-}
-
-// Linux XP2 RVA 0x20e3240
-uint32 Terrain::GetCollectionIndex() const {
-    return m_CollectionIndex;
 }
 
 // Linux XP2 RVA 0x230b4b0

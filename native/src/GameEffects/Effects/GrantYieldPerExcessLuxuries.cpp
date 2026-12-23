@@ -4,7 +4,7 @@
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
-#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Definition/Yield.inl"
 #include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Resources.hpp"

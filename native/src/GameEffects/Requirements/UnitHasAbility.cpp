@@ -1,5 +1,5 @@
 #include "GameEffects/Requirements/UnitHasAbility.hpp"
-#include "GameCore/Definition/UnitAbility.hpp"
+#include "GameCore/Definition/UnitAbility.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"

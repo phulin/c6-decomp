@@ -5,7 +5,7 @@
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/City/CManager.hpp"
 #include "GameCore/Context/Globals.hpp"
-#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/Unit.inl"
 #include "GameCore/Definition/UnitPromotionClass.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/Signals.hpp"

@@ -1,12 +1,7 @@
 #include "String/BasicT.inl"
-#include "GameCore/Definition/GovernmentSlot.hpp"
+#include "GameCore/Definition/GovernmentSlot.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
-
-// Linux XP2 RVA 0x2036810
-uint32 GameCore::Definition::GovernmentSlot::GetCollectionIndex() const {
-    return m_CollectionIndex;
-}
 
 // Linux XP2 RVA 0x203b490
 bool GameCore::Definition::GovernmentSlot::IsAllowsAnyPolicy() const {

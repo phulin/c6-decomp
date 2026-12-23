@@ -1,3 +1,4 @@
+#include "GameCore/Definition/Unit.inl"
 #include "GameEffects/Requirements/UnitDeathKilledBySpecificUnitType.hpp"
 #include "GameCore/Definitions/GetUnitDefinitions.hpp"
 #include "GameEffects/Objects/UnitDeath.hpp"
