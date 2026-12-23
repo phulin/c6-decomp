@@ -639,18 +639,18 @@ void Homeland::PlotBuilderResourceGrab() {
                                 const GameCore::Map::Plot::Instance * plot) {
             if (plot->GetOwner() != owner ||
                 plot->GetImprovementType() != static_cast<GameCore::ImprovementTypes>(-1)) return;
+            if (plot->GetResourceType() == static_cast<GameCore::ResourceTypes>(-1)) return;
             const GameCore::ResourceTypes resource = plot->GetResourceType();
-            if (resource == static_cast<GameCore::ResourceTypes>(-1)) return;
             if (!GameCore::Definition::Utility::IsResourceLuxury(resource) &&
                 !GameCore::Definition::Utility::IsResourceStrategic(resource)) return;
 
             GameCore::City::Instance * city = m_pPlayer->GetCities().Find(
                 plot->GetCityAttributes().GetOwningCity().GetID());
             if (city && city->GetOwner() == owner) {
-                const GameCore::PlotCoord cityLocation = city->GetPlot()->GetLocation();
-                const GameCore::PlotCoord plotLocation = plot->GetLocation();
-                const int ringDistance = map->GetPlotDistance(cityLocation, plotLocation);
-                const int unitDistance = map->GetPlotDistance(plotLocation, unitLocation);
+                const int ringDistance = map->GetPlotDistance(
+                    city->GetPlot()->GetLocation(), plot->GetLocation());
+                const int unitDistance = map->GetPlotDistance(
+                    plot->GetLocation(), unitLocation);
                 if (ringDistance >= 4 && unitDistance < bestDistance) {
                     bestDistance = unitDistance;
                     bestPlot = plot->GetLocation();
