@@ -1,7 +1,20 @@
 #include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustAllianceYieldFromReligionEffect.hpp"
 #include "FixedPointT.inl"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/City/Instance.hpp"
+#include "GameCore/City/Religion.hpp"
+#include "GameCore/Game/Religion.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Religion.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
+
+namespace GameCore {
+extern YieldTypes YIELD_FAITH;
+}
 
 namespace GameCore::AI {
 
@@ -18,6 +31,30 @@ GameEffectAnalysis::AnalysisData* AdjustAllianceYieldFromReligionEffect::Initial
         data->m_Amount = amount;
     }
     return data;
+}
+
+// Linux XP2 RVA 0x20dc710
+bool AdjustAllianceYieldFromReligionEffect::Analyze(
+    GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
+    const auto* data = static_cast<const AllianceYieldData*>(baseData);
+    if (!data) return false;
+    if (!analysis.Player || analysis.Opponent == static_cast<PlayerTypes>(-1)) return true;
+
+    const auto* partnerReligion =
+        Player::Manager::GetInstance().GetPlayer(analysis.Opponent).GetReligion().GetReligionCreated();
+    if (!partnerReligion) return true;
+
+    FixedPoint bonusValue{0};
+    for (const auto& city : analysis.Player->GetCities()) {
+        bonusValue += ValueManager::NormalizeYields(
+            data->m_Amount * FixedPoint{city.GetReligion().GetNumFollowers(partnerReligion->m_eReligion)},
+            YIELD_FAITH, analysis.Player);
+    }
+
+    const auto value = ValueManager::DiscountTimedIncomeStream(
+        bonusValue, FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
+    analysis.ExpectedBonusValue += value.AsInt();
+    return true;
 }
 
 } // namespace GameCore::AI
