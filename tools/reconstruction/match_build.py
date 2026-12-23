@@ -202,6 +202,14 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
                 and "GameEffects/Instance.cpp" not in includes
                 and "GameEffects/Instance.cpp" not in context):
             context.extend(["-include", "GameEffects/Instance.cpp"])
+        # The same unity source exposes GetModifierSystem during modifier
+        # attachment. At 0x23d92a0 the first cleanup starts after the getter.
+        if (source.resolve().parent == ROOT / "native/src/GameEffects/Effects"
+                and source.name.startswith("AttachModifier")
+                and "GetModifierSystem(" in source.read_text()
+                and "GameEffects/Instance.cpp" not in includes
+                and "GameEffects/Instance.cpp" not in context):
+            context.extend(["-include", "GameEffects/Instance.cpp"])
         # _GameEffects_XP2_All.cpp has the getter (0x2329280) and
         # GetDynamicModifiers (0x232eed0) in the same unit as Initialize
         # (0x232eca0). The database query does not use its receiver.
@@ -221,8 +229,14 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
         # Validation::PreInit_Database_CheckDynamicModifiers (0x2328ad0)
         # beside Instance::Initialize (0x2328480). Its two GetSignals
         # accessors also see the header-defined game getter (0x1fe3900).
+        # Its constructor (0x23282d0) omits cleanup for the three provider
+        # constructors. The destructor (0x23284e0) likewise sees the clear
+        # operations in both systems in the original unity translation unit.
         if source.resolve() == ROOT / "native/src/GameEffects/Instance.cpp":
-            for path in ("GameEffects/Validation.cpp", "GameEffects/ObjectPool.cpp",
+            for path in ("GameEffects/DatabaseUtility.cpp", "GameEffects/MetaDataProvider.cpp",
+                         "GameEffects/TextProvider.cpp", "GameEffects/ModifierSystem.cpp",
+                         "GameEffects/RequirementSystem.cpp",
+                         "GameEffects/Validation.cpp", "GameEffects/ObjectPool.cpp",
                          "GameCore/Game/Signals.cpp"):
                 if path not in includes:
                     context.extend(["-include", path])

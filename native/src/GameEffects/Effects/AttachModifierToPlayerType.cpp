@@ -94,22 +94,19 @@ bool AttachModifierToPlayerType::Remove(const GameEffects::ModifierObjectReferen
         return false;
     }
 
-    const GameEffects::ModifierObjectReference target = GameEffects::MakeObject(player);
-    if (!target) {
-        return false;
+    auto target = GameEffects::MakeObject(player);
+    if (target) {
+        auto modifiers = m_pGameEffects->GetModifierSystem().GetModifiersOwnedBy(target);
+        auto it = std::find_if(modifiers.begin(), modifiers.end(),
+            [this](const GameEffects::ModifierReference & candidate) {
+                return candidate->GetDefinition()->GetId() == m_ModifierId;
+            });
+        if (it != modifiers.end()) {
+            m_pGameEffects->GetModifierSystem().ClearModifier(*it);
+            return true;
+        }
     }
-
-    const auto modifiers =
-        m_pGameEffects->GetModifierSystem().GetModifiersOwnedBy(target);
-    const auto modifier = std::find_if(modifiers.begin(), modifiers.end(), [this](const GameEffects::ModifierReference & candidate) {
-        return candidate->GetDefinition()->GetId() == m_ModifierId;
-    });
-    if (modifier == modifiers.end()) {
-        return false;
-    }
-
-    m_pGameEffects->GetModifierSystem().ClearModifier(*modifier);
-    return true;
+    return false;
 }
 
 } // namespace GameEffects::Effects
