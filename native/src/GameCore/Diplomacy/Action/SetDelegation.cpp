@@ -37,48 +37,36 @@ void SetDelegation::Process() {
     GameCore::Player::Instance & to =
         GameCore::Context::Globals::GetPlayer(GetToPlayer());
 
-    if (from.GetID() == to.GetID())
-        return;
+    if (from.GetID() != to.GetID()) {
+        if (m_bState) {
+            if (to.IsHuman() && ShowUI()) {
+                GameCore::Diplomacy::Manager::RequestSession(
+                    GameCore::Diplomacy::Statement::Delegation::Create(
+                        from.GetID(), to.GetID()));
+            } else {
+                auto result = GameCore::Diplomacy::Deal::ProposalAction::ACCEPTED;
+                if (!to.IsHuman()) {
+                    result = to.GetDiplomaticAI().ProcessAction(*this, from.GetID());
+                }
+                if (result == GameCore::Diplomacy::Deal::ProposalAction::ACCEPTED) {
+                    int cost = GameCore::Rules::Economic::Get().GetDiplomaticActionCost(
+                        GameCore::Utilities::MakeHash("DIPLOACTION_DIPLOMATIC_DELEGATION"));
+                    if (from.GetTreasury().GetGoldBalance() >= GameCore::FixedPoint(cost)) {
+                        from.EditTreasury().ChangeGoldBalance(GameCore::FixedPoint(-cost));
+                        from.EditDiplomacy().SetHasDelegationAt(to.GetID(), true);
+                        from.EditDiplomacy().RecheckVisibilityOn(to.GetID());
+                        to.EditTreasury().ChangeGoldBalance(GameCore::FixedPoint(cost));
+                    }
+                }
 
-    if (m_bState) {
-        if (to.IsHuman() && ShowUI()) {
-            GameCore::Diplomacy::Manager::RequestSession(
-                GameCore::Diplomacy::Statement::Delegation::Create(
-                    from.GetID(), to.GetID()));
-            return;
-        }
-
-        GameCore::Diplomacy::Deal::ProposalAction result;
-        if (!to.IsHuman()) {
-            result = to.GetDiplomaticAI().ProcessAction(*this, from.GetID());
-            if (result != GameCore::Diplomacy::Deal::ProposalAction::ACCEPTED)
-                goto process_result;
-        }
-
-        {
-            const int cost = GameCore::Rules::Economic::Get().GetDiplomaticActionCost(
-                GameCore::Utilities::MakeHash("DIPLOACTION_DIPLOMATIC_DELEGATION"));
-            const GameCore::FixedPoint goldBalance =
-                from.GetTreasury().GetGoldBalance();
-            const GameCore::FixedPoint fixedCost(cost);
-            const bool hasGold = goldBalance >= fixedCost;
-            result = GameCore::Diplomacy::Deal::ProposalAction::ACCEPTED;
-            if (hasGold) {
-                from.EditTreasury().ChangeGoldBalance(GameCore::FixedPoint(-cost));
-                from.EditDiplomacy().SetHasDelegationAt(to.GetID(), true);
-                from.EditDiplomacy().RecheckVisibilityOn(to.GetID());
-                to.EditTreasury().ChangeGoldBalance(GameCore::FixedPoint(cost));
+                if (!from.IsHuman())
+                    from.GetDiplomaticAI().ProcessActionResult(*this, to.GetID(), result);
             }
+        } else {
+            from.EditDiplomacy().SetHasDelegationAt(to.GetID(), false);
+            from.EditDiplomacy().RecheckVisibilityOn(to.GetID());
         }
-
-process_result:
-        if (!from.IsHuman())
-            from.GetDiplomaticAI().ProcessActionResult(*this, to.GetID(), result);
-        return;
     }
-
-    from.EditDiplomacy().SetHasDelegationAt(to.GetID(), false);
-    return from.EditDiplomacy().RecheckVisibilityOn(to.GetID());
 }
 
 // Linux XP2 RVA 0x290edf0
