@@ -52,6 +52,22 @@ class InlineTest(unittest.TestCase):
                     with self.assertRaises(ValueError):
                         verify_symbols(archive, expected, {"accessor"})
 
+    def test_explicit_include_cannot_also_be_pasted_into_generated_header(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "src").mkdir()
+            (root / "src/Owner.cpp").write_text('#include "Owner.inl"\n')
+            (root / "src/Owner.inl").write_text("#pragma once\n// Linux XP2 RVA 0x1\n")
+            table = root / "ports.tsv"
+            for evidence in ("inline", "source-inline", "included"):
+                table.write_text("rva\toutput\tevidence\tlinkage\n"
+                                 f"0x1\tsrc/Owner.cpp\t{evidence}\tmethod\n")
+                if evidence == "included":
+                    self.assertEqual(inline_definitions(root), {})
+                else:
+                    with self.assertRaisesRegex(ValueError, "use included evidence"):
+                        inline_definitions(root)
+
     def test_missing_marker_or_wrong_linkage_is_rejected(self):
         with TemporaryDirectory() as folder:
             root = Path(folder)
