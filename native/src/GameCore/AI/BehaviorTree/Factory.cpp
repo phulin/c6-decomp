@@ -214,9 +214,9 @@ void Factory::CreateBehaviorTree(BehaviorTree & tree, const ::String::Basic & tr
 void Factory::CopyBehaviorTree(BehaviorTree & newTree, const ::String::Basic & treeName,
                                const ::String::Basic & ownerName,
                                Manager & newTreeManager) const {
-    const GameCore::Definition::BehaviorTreeCollection & treeDefs =
+    const GameCore::Definition::DefinitionCollection<GameCore::Definition::BehaviorTree> & treeDefs =
         GameCore::Definitions::GetBehaviorTreeDefinitions();
-    const uint nameHash = GameCore::Utilities::MakeHash(treeName.c_str());
+    uint nameHash = GameCore::Utilities::MakeHash(treeName.c_str());
     const auto treeDef = std::find_if(treeDefs.begin(), treeDefs.end(),
         [nameHash](const GameCore::Definition::BehaviorTree * definition) {
             return definition->GetTreeNameHash() == nameHash;
@@ -236,9 +236,7 @@ void Factory::CopyBehaviorTree(BehaviorTree & newTree, const ::String::Basic & t
         int newIndex;
         DataIndexLookup() : oldIndex(static_cast<uint>(-1)), newIndex(-1) {}
     };
-    using DataIndexLookupVector =
-        ::Types::Vector<DataIndexLookup, ::Types::LinearAlloc::Default<1, 0> >;
-    DataIndexLookupVector dataChanges[12];
+    ::Types::Vector<DataIndexLookup, ::Types::LinearAlloc::Default<1, 0> > dataChanges[12];
 
     CopyAssignment(newTree.m_definitions, prototype.m_definitions.get());
     for (uint i = 0; i < prototype.m_definitions.get().size(); ++i) {
@@ -249,14 +247,15 @@ void Factory::CopyBehaviorTree(BehaviorTree & newTree, const ::String::Basic & t
             if (!curData.m_storage) continue;
 
             const int curDataType = curData.m_dataType;
-            DataIndexLookupVector & dataChangeForType = dataChanges[curDataType];
-            const uint oldIndex = curData.m_index;
+            ::Types::Vector<DataIndexLookup, ::Types::LinearAlloc::Default<1, 0> > & dataChangeForType =
+                dataChanges[curDataType];
+            uint oldIndex = curData.m_index;
             DataIndexLookup * const existingChange = std::find_if(
                 dataChangeForType.begin(), dataChangeForType.end(),
                 [oldIndex](const DataIndexLookup & change) {
                     return change.oldIndex == oldIndex;
                 });
-            const bool needsNewIndex = existingChange == dataChangeForType.end();
+            bool needsNewIndex = existingChange == dataChangeForType.end();
             bool hasNewData = false;
             int newIndex;
 
