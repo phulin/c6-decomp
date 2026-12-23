@@ -2803,18 +2803,19 @@ bool Instance::CanWMDStrikePlot(PlayerTypes eAttacker,
 // Linux XP2 RVA 0x2be1ab0
 void Instance::CheckForSiegeNear(PlotCoord kLocation, PlayerTypes eBesiegingPlayer) {
     Map::IInstance* pkMap = Context::Globals::EditMap();
+    // Linux XP2 RVA 0x2be1ff0
     const auto checkPlot = [eBesiegingPlayer, pkMap, iRange = 3, &kLocation](
         const Map::Plot::Instance* pkPlot) {
-        const PlotCoord kPlotLocation = pkPlot->GetLocation();
-        if (kPlotLocation == kLocation) return;
-        if (pkMap->GetPlotDistance(kLocation, kPlotLocation) > iRange) return;
-        if (pkPlot->GetOwner() == PlayerTypes::NO_PLAYER) return;
-        if (!pkPlot->IsCity()) return;
-        if (pkPlot->GetOwner() == eBesiegingPlayer) return;
-        const Player::ComponentID kDistrictID = pkPlot->GetCityAttributes().GetDistrict();
-        if (!kDistrictID.IsValid()) return;
-        District::Instance* pkDistrict = City::CManager::EditDistrict(kDistrictID);
-        pkDistrict->SetSiegeStatus(pkDistrict->IsBesieged());
+        if (pkPlot->GetLocation() != kLocation) {
+            if (pkMap->GetPlotDistance(kLocation, pkPlot->GetLocation()) > iRange) return;
+            if (pkPlot->GetOwner() == PlayerTypes::NO_PLAYER) return;
+            if (!pkPlot->IsCity()) return;
+            if (pkPlot->GetOwner() == eBesiegingPlayer) return;
+            const Player::DistrictID kID = pkPlot->GetCityAttributes().GetDistrict();
+            if (!kID.IsValid()) return;
+            District::Instance* pkDistrict = City::CManager::EditDistrict(kID);
+            pkDistrict->SetSiegeStatus(pkDistrict->IsBesieged());
+        }
     };
     pkMap->IterateNeighbors(kLocation, 3, checkPlot);
 }

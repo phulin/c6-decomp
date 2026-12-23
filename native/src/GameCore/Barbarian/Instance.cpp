@@ -665,26 +665,26 @@ bool Instance::CreateDefender(const PlotCoord & location) {
     const auto * pkUnitInfo = Definitions::GetUnitDefinitions().At(uint(bestUnit));
     const DomainTypes domain = Definition::Utility::NameToDomainType(pkUnitInfo->GetDomainHash());
     int numSpawned = 0;
+    // Linux XP2 RVA 0x2828c30
     auto unitPlacer = [&numSpawned, &createdUnits, numToSpawn, domain, bestUnit, this](const Map::Plot::Instance * plot) {
         if (numSpawned >= numToSpawn || plot->IsImpassable() ||
             int(plot->GetCityAttributes().GetDistrictType()) != -1 || plot->GetUnitCount() != 0 ||
             plot->IsWater() != (domain == static_cast<DomainTypes>(0))) return;
-        PlotCoord unitLocation = plot->GetLocation();
-        auto * unit = Unit::Manager::Edit().InitUnit(m_player, bestUnit, unitLocation);
+        auto * unit = Unit::Manager::Edit().InitUnit(m_player, bestUnit, PlotCoord());
         if (!unit) return;
         unit->SetBarbarianTribeIndex(m_tribeIndex);
-        PlotCoord destination;
-        if (!Unit::Placement::IsValidLocation(unit, plot->GetLocation(), 16, &destination, 2, {})) {
+        PlotCoord kSpawnLoc;
+        if (!Unit::Placement::IsValidLocation(unit, plot->GetLocation(), 16, &kSpawnLoc, 2, {})) {
             Unit::Manager::Edit().Kill(unit, true, PlayerTypes(-1));
             return;
         }
-        Unit::Placement::Set(unit, destination, 1, 0);
+        Unit::Placement::Set(unit, kSpawnLoc, 1, 0);
         createdUnits.push_back(unit);
         ++numSpawned;
         Context::Globals::GetGame()->GetSignals().OnUnitInitialized.Dispatch(unit, nullptr);
         const int turn = Context::Globals::GetGame()->GetCurrentGameTurn();
         if (auto * log = Context::Globals::GetLogging()->GetLogFile(0x94da6ae3u))
-            log->Message("%d, %d, %s", turn, m_tribeIndex, unit->GetDefinition()->GetName());
+            log->Message("%i, %i, %s", turn, m_tribeIndex, unit->GetDefinition()->GetName());
     };
     Context::Globals::GetMap()->IterateNeighbors(location, uint(range), unitPlacer);
     return createdUnits;
