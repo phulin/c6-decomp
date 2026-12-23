@@ -481,11 +481,6 @@ void GreatPersonIndividual::SetAreaHighlightRadius(const GameCore::Optional<int>
     m_AreaHighlightRadius = areaHighlightRadius;
 }
 
-// Linux XP2 RVA 0x203b8b0
-const GreatWorkReferenceCollection & GreatPersonIndividual::GetGreatWorkCollection() const {
-    return m_GreatWorkCollection;
-}
-
 // Linux XP2 RVA 0x2296380
 void GreatPersonIndividual::SetGreatWorkCollection(GreatWorkReferenceCollection && greatWorkCollection) {
     m_GreatWorkCollection = std::move(greatWorkCollection);

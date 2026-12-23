@@ -412,11 +412,6 @@ bool Plot::Instance::IsStartingPlot() const {
     return m_kVariants.m_bStartingPlot;
 }
 
-// Linux XP2 RVA 0x1fe2440
-bool Plot::Instance::IsImprovementPillaged() const {
-    return m_kVariants.m_bImprovementPillaged;
-}
-
 // Linux XP2 RVA 0x21d5a10
 GameCore::DistrictTypes Plot::Instance::GetDistrictType() const {
     return GetCityAttributes().GetDistrictType();
