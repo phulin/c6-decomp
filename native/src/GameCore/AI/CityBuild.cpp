@@ -2338,15 +2338,18 @@ CityBuild::~CityBuild() {
     GameCore::Player::Instance& player = Context::Globals::GetPlayer(m_pCity->GetOwner());
     player.GetSignals().OnReceivedNewContract.Unsubscribe(m_receivedContractSignal);
     player.GetSignals().OnStartDistrictConstruction.Unsubscribe(m_districtStartedSignal);
-    Context::Globals::GetGame()->GetSignals().OnWonderStarted.Unsubscribe(m_buildingStartedSignal);
-    Context::Globals::GetGame()->GetSignals().OnTradeRouteStarted.Unsubscribe(m_tradeRouteStartedCallback);
-    Context::Globals::GetGame()->GetSignals().OnTradeRouteEnded.Unsubscribe(m_tradeRouteEndedCallback);
+    auto& gameSignals = Context::Globals::GetGame()->GetSignals();
+    gameSignals.OnWonderStarted.Unsubscribe(m_buildingStartedSignal);
+    gameSignals.OnTradeRouteStarted.Unsubscribe(m_tradeRouteStartedCallback);
+    gameSignals.OnTradeRouteEnded.Unsubscribe(m_tradeRouteEndedCallback);
     GameCore::AI::BehaviorTree::Manager& treeManager = player.GetBehaviorTreeManager();
-    for (uint treeId : m_eventTrees.edit()) {
-        if (treeId != GameCore::INVALID_ID && treeManager.FindById(treeId))
-            treeManager.DestroyTree(treeId, GameCore::INVALID_ID);
+    auto& eventTrees = m_eventTrees.edit();
+    for (auto it = eventTrees.begin(), end = eventTrees.end(); it != end; ++it) {
+        if (*it != GameCore::INVALID_ID && treeManager.FindById(*it))
+            treeManager.DestroyTree(*it, GameCore::INVALID_ID);
     }
-    if (m_managedWorkingContract.get() != nullptr && !Context::Globals::IsShuttingDown())
+    if (m_managedWorkingContract.get().get() != nullptr &&
+        !Context::Globals::IsShuttingDown())
         m_managedWorkingContract.edit()->FailContract();
     m_eventHandles.edit().clear();
 }
