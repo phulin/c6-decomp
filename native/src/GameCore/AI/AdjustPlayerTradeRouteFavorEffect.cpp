@@ -5,7 +5,13 @@
 #include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Trade/Manager.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
+
+namespace GameCore {
+extern PseudoYieldTypes PSEUDOYIELD_DIPLOMATIC_FAVOR;
+}
 
 namespace GameCore::AI {
 
@@ -19,6 +25,28 @@ GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustPlayerTradeRouteFavorEffe
         3894, 0x33, 0) TradeData;
     data->m_amount = amount;
     return data;
+}
+
+// Linux XP2 RVA 0x20ca1e0
+bool AdjustPlayerTradeRouteFavorEffect::Analyze(
+    GameModifierAnalysis& analysis, const GameEffectAnalysis::AnalysisData* baseData,
+    AiMapChanges&) const {
+    const auto* data = static_cast<const TradeData*>(baseData);
+    if (!data) return false;
+
+    if (analysis.Player && analysis.Opponent != PlayerTypes{-1} &&
+        analysis.Player->GetID() != analysis.Opponent) {
+        const auto& tradeManager = Trade::Manager::Get();
+        const int routesToOpponent = tradeManager.CountOutgoingRoutesTo(
+            analysis.Player->GetID(), analysis.Opponent);
+        const FixedPoint discounted = ValueManager::DiscountTimedIncomeStream(
+            ValueManager::NormalizePseudoYields(
+                FixedPoint{routesToOpponent}, GameCore::PSEUDOYIELD_DIPLOMATIC_FAVOR,
+                analysis.Player, PlayerTypes{-1}) * FixedPoint{data->m_amount},
+            FixedPoint{analysis.DiscountRate}, analysis.StartTurn, analysis.TimeHorizon);
+        analysis.ExpectedBonusValue += discounted.AsInt();
+    }
+    return true;
 }
 
 } // namespace GameCore::AI
