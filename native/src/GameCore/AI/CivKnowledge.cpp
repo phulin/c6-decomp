@@ -263,6 +263,59 @@ void CivKnowledge::IncrementTurn() {
     GenerateCalculatedValues();
 }
 
+// Linux XP2 RVA 0x2001540
+int CivKnowledge::GetArmyAt(GameCore::PlayerTypes player, const GameCore::PlotCoord & location,
+                            uint range, ArmyInfo & info, int referenceStrength,
+                            uint turnsSinceSeen, bool includeCityAttacks) const {
+    info.clear();
+    uint numUnitTypes = GameCore::Definitions::GetUnitDefinitions().GetCount();
+    int armyStrength = 0;
+    ::Types::Vector<GameCore::AI::UnitInfo, ::Types::LinearAlloc::Default<1, 0> > units;
+    const int damageReductionMax = GameCore::Context::Globals::GetParameters()->COMBAT_WOUNDED_DAMAGE_MULTIPLIER();
+    const int playerCorpsModifier = GameCore::Player::Manager::GetInstance().GetPlayer(player).GetUnits()
+                                        .GetModifiedArmyCorpsStrength(true, true);
+    const int playerArmyModifier = GameCore::Player::Manager::GetInstance().GetPlayer(player).GetUnits()
+                                       .GetModifiedArmyCorpsStrength(true, false);
+
+    for (uint i = 0; i < numUnitTypes; ++i) {
+        int num = m_playerArmies[int(player)].UnitsAt(i, location, range, units, turnsSinceSeen);
+        if (num > 0) {
+            const auto & unitDef = GameCore::Definitions::GetUnitDefinitions().At(i);
+            int combatStrength = std::max(unitDef->GetCombat(), unitDef->GetRangedCombat());
+            if (combatStrength >= referenceStrength) {
+                armyStrength += combatStrength * num;
+                for (const GameCore::AI::UnitInfo & unit : units) {
+                    armyStrength -= int(float(unit.KnownDamage * damageReductionMax) * 0.01f);
+                    const int formation = int(unit.MilitaryFormation);
+                    if (formation == 1) {
+                        armyStrength += playerCorpsModifier;
+                        armyStrength += GameCore::Context::Globals::GetParameters()->COMBAT_CORPS_STRENGTH_MODIFIER();
+                    } else if (formation == 2) {
+                        armyStrength += playerArmyModifier;
+                        armyStrength += GameCore::Context::Globals::GetParameters()->COMBAT_ARMY_STRENGTH_MODIFIER();
+                    }
+                }
+
+                info.push_back(ArmyUnitInfo(GameCore::UnitTypes(int(i)), uint(num)));
+            }
+        }
+    }
+
+    if (includeCityAttacks) {
+        const auto * map = GameCore::Context::Globals::GetMap();
+        for (const GameCore::AI::CityKnowledge & city : m_knownCities) {
+            if (city.GetOwner() != player) continue;
+            for (const GameCore::AI::DistrictDefenses & defense : city.m_cityDefenses) {
+                if (defense.AttackStrength > FixedPointT<8>(0) &&
+                    uint(map->GetPlotDistance(defense.Location, location)) <= range)
+                    armyStrength += defense.AttackStrength.AsInt();
+            }
+        }
+    }
+
+    return armyStrength;
+}
+
 // Linux XP2 RVA 0x2001d20
 void CivKnowledge::GetUnseenUnits(GameCore::PlayerTypes playerId, ArmyInfo & info,
                                   int turnsSinceSeen, int allowedRange) const {
