@@ -380,55 +380,58 @@ int Instance::ComputeCostEscalation(GameCore::CostProgressionModels eModel, int 
                                     int iParam1, int iData1,
                                     const GameCore::Player::Instance* pkPlayer) {
     int iReturnValue = iBaseCost;
-    switch (eModel) {
-    case GameCore::CostProgressionModels::COST_PROGRESSION_PREVIOUS_COPIES:
-    case GameCore::CostProgressionModels::COST_PROGRESSION_CURRENT_COPIES:
-    case GameCore::CostProgressionModels::COST_PROGRESSION_PREVIOUS_GROUP_COPIES:
-        return iBaseCost + iParam1 * iData1;
-    case GameCore::CostProgressionModels::COST_PROGRESSION_GAME_PROGRESS: {
-        const int target = iParam1 * iBaseCost / 100;
-        return iBaseCost + (target - iBaseCost) * iData1 / 100;
-    }
-    case GameCore::CostProgressionModels::COST_PROGRESSION_EXP_COPIES_PLUS_TECH: {
-        const double dGrowthRate = static_cast<double>(iData1) * (iParam1 / 100.0);
-        iReturnValue = static_cast<int>(iBaseCost * std::exp(dGrowthRate));
-        if (iData1 <= 0) return iReturnValue;
-        break;
-    }
-    case GameCore::CostProgressionModels::COST_PROGRESSION_NUM_CITIES_PLUS_TECH: {
-        const double dGrowthRate = static_cast<double>(iData1) * (iParam1 / 100.0);
-        iReturnValue = static_cast<int>(iBaseCost * std::exp(dGrowthRate));
-        if (iData1 <= 0) return iReturnValue;
-        break;
-    }
-    case GameCore::CostProgressionModels::COST_PROGRESSION_NUM_OVER_AVG_PLUS_TECH: {
-        const double dGrowthRate = (static_cast<float>(iData1) / 100.0f) * (iParam1 / 100.0);
-        iReturnValue = static_cast<int>(iBaseCost * std::exp(dGrowthRate));
-        if (iData1 <= 0) return iReturnValue;
-        break;
-    }
-    case GameCore::CostProgressionModels::COST_PROGRESSION_NUM_UNDER_AVG_PLUS_TECH:
-        if (iData1 != 0) iReturnValue = (100 - iParam1) * iBaseCost / 100;
-        break;
-        break;
-    case GameCore::CostProgressionModels::COST_PROGRESSION_ERA_FLAT: {
-        const GameCore::EraTypes eCurrentEra = Game::Eras::Get().GetCurrentEra();
-        const auto* pkEraInfo = Definitions::GetEraDefinitions().At(static_cast<uint>(eCurrentEra));
-        if (eCurrentEra == GameCore::EraTypes::NO_ERA || !pkEraInfo) return iReturnValue;
-        const int chronology = pkEraInfo->GetChronologyIndex();
-        if (chronology < 2) return iReturnValue;
-        return iReturnValue + (chronology - 1) * iParam1;
-    }
-    default:
-        return iReturnValue;
-    }
+    for (;;) {
+        switch (eModel) {
+        case GameCore::CostProgressionModels::COST_PROGRESSION_PREVIOUS_COPIES:
+        case GameCore::CostProgressionModels::COST_PROGRESSION_CURRENT_COPIES:
+        case GameCore::CostProgressionModels::COST_PROGRESSION_PREVIOUS_GROUP_COPIES:
+            return iBaseCost + iParam1 * iData1;
+        case GameCore::CostProgressionModels::COST_PROGRESSION_GAME_PROGRESS: {
+            const int target = iParam1 * iBaseCost / 100;
+            return iBaseCost + (target - iBaseCost) * iData1 / 100;
+        }
+        case GameCore::CostProgressionModels::COST_PROGRESSION_EXP_COPIES_PLUS_TECH: {
+            const double dGrowthRate = static_cast<double>(iData1) * (iParam1 / 100.0);
+            iReturnValue = static_cast<int>(iBaseCost * std::exp(dGrowthRate));
+            if (iData1 <= 0) return iReturnValue;
+            break;
+        }
+        case GameCore::CostProgressionModels::COST_PROGRESSION_NUM_CITIES_PLUS_TECH: {
+            const double dGrowthRate = static_cast<double>(iData1) * (iParam1 / 100.0);
+            iReturnValue = static_cast<int>(iBaseCost * std::exp(dGrowthRate));
+            if (iData1 <= 0) return iReturnValue;
+            break;
+        }
+        case GameCore::CostProgressionModels::COST_PROGRESSION_NUM_OVER_AVG_PLUS_TECH: {
+            const double dGrowthRate = (static_cast<float>(iData1) / 100.0f) * (iParam1 / 100.0);
+            iReturnValue = static_cast<int>(iBaseCost * std::exp(dGrowthRate));
+            if (iData1 <= 0) return iReturnValue;
+            break;
+        }
+        case GameCore::CostProgressionModels::COST_PROGRESSION_NUM_UNDER_AVG_PLUS_TECH:
+            if (iData1 != 0) iReturnValue = (100 - iParam1) * iBaseCost / 100;
+            break;
+        case GameCore::CostProgressionModels::COST_PROGRESSION_ERA_FLAT: {
+            GameCore::EraTypes eCurrentEra = Game::Eras::Get().GetCurrentEra();
+            const GameCore::Definition::Era *const pkEraInfo =
+                Definitions::GetEraDefinitions().At(static_cast<uint>(eCurrentEra));
+            if (!pkEraInfo) return iReturnValue;
+            const int chronology = pkEraInfo->GetChronologyIndex();
+            if (chronology < 2) return iReturnValue;
+            return iReturnValue + (chronology - 1) * iParam1;
+        }
+        default:
+            return iReturnValue;
+        }
 
-    int iPercentResearched = pkPlayer->GetTechs().GetPercentCompleteAllTechs();
-    const int iPercentCivics = pkPlayer->GetCulture().GetPercentCompleteAllCivics();
-    if (iPercentResearched < iPercentCivics) iPercentResearched = iPercentCivics;
-    const int iGameCostEscalation = Context::Globals::GetParameters()->GAME_COST_ESCALATION();
-    const int target = iGameCostEscalation * iReturnValue / 100;
-    return iReturnValue + (target - iReturnValue) * iPercentResearched / 100;
+        int iPercentResearched = pkPlayer->GetTechs().GetPercentCompleteAllTechs();
+        const int iPercentCivics = pkPlayer->GetCulture().GetPercentCompleteAllCivics();
+        if (iPercentResearched < iPercentCivics) iPercentResearched = iPercentCivics;
+        iParam1 = Context::Globals::GetParameters()->GAME_COST_ESCALATION();
+        iData1 = iPercentResearched;
+        iBaseCost = iReturnValue;
+        eModel = GameCore::CostProgressionModels::COST_PROGRESSION_GAME_PROGRESS;
+    }
 }
 
 // Linux XP2 RVA 0x2be30c0
@@ -492,7 +495,7 @@ int Instance::CalculateHarvestYield(int iBaseAmount, const GameCore::Player::Ins
     const GameCore::Player::CityID kOwningCityID = pkPlot->GetCityAttributes().GetOwningCity();
     const auto* pkOwningCity = GameCore::City::CManager::GetCity(kOwningCityID);
     if (pkOwningCity) {
-        const int iBonusModifier = pkOwningCity->GetResources().GetHarvestBonusModifier();
+        int iBonusModifier = pkOwningCity->GetResources().GetHarvestBonusModifier();
         iAmount = (100 + iBonusModifier) * iAmount / 100;
     }
     return iAmount;
@@ -530,7 +533,7 @@ void Instance::CalculateTradeRouteOriginYields(
         outYields->assign(outYields->capacity(), GameCore::FixedPoint(0));
     GameCore::Trade::Manager& rTradeManager = GameCore::Trade::Manager::Edit();
     rTradeManager.CalculateOriginYieldsFromPotentialRoute(originCity, destinationCity, outYields);
-    const uint uiYieldCount = Definitions::GetYieldDefinitions().GetCount();
+    uint uiYieldCount = Definitions::GetYieldDefinitions().GetCount();
     auto* storage = static_cast<GameCore::FixedPoint*>(__builtin_alloca(sizeof(GameCore::FixedPoint) * uiYieldCount));
     GameCore::FixedPointBufferVector aYields(storage, uiYieldCount);
     rTradeManager.CalculateOriginYieldsFromAttachingResource(originCity, destinationCity, &aYields, resource);
@@ -546,10 +549,12 @@ void Instance::CalculateTradeRouteOriginYields(
     for (uint yieldType = 0; yieldType < uiYieldCount; ++yieldType) {
         const auto type = static_cast<GameCore::YieldTypes>(yieldType);
         if (originCity.GetOwner() == destinationCity.GetOwner()) {
-            (*outYields)[yieldType] = (*outYields)[yieldType] * kOriginCityTrade.GetOriginYieldModifier(type);
+            (*outYields)[yieldType] = (*outYields)[yieldType] *
+                kOriginCityTrade.GetOriginYieldModifier(type);
         } else {
-            (*outYields)[yieldType] = (*outYields)[yieldType] * kOriginCityTrade.GetOriginYieldModifier(type);
-            (*outYields)[yieldType] = (*outYields)[yieldType] * kOriginCityTrade.GetInternationalYieldModifier(type);
+            (*outYields)[yieldType] = (*outYields)[yieldType] *
+                kOriginCityTrade.GetOriginYieldModifier(type) *
+                kOriginCityTrade.GetInternationalYieldModifier(type);
         }
     }
 }
@@ -587,7 +592,7 @@ void Instance::CalculateTradeRouteDestinationYields(
         outYields->assign(outYields->capacity(), GameCore::FixedPoint(0));
     GameCore::Trade::Manager& rTradeManager = GameCore::Trade::Manager::Edit();
     rTradeManager.CalculateDestinationYieldsFromPotentialRoute(originCity, destinationCity, outYields);
-    const uint uiYieldCount = Definitions::GetYieldDefinitions().GetCount();
+    uint uiYieldCount = Definitions::GetYieldDefinitions().GetCount();
     auto* storage = static_cast<GameCore::FixedPoint*>(__builtin_alloca(sizeof(GameCore::FixedPoint) * uiYieldCount));
     GameCore::FixedPointBufferVector aYields(storage, uiYieldCount);
     rTradeManager.CalculateDestinationYieldsFromAttachingResource(originCity, destinationCity, &aYields, resource);
@@ -603,10 +608,12 @@ void Instance::CalculateTradeRouteDestinationYields(
     for (uint yieldType = 0; yieldType < uiYieldCount; ++yieldType) {
         const auto type = static_cast<GameCore::YieldTypes>(yieldType);
         if (originCity.GetOwner() == destinationCity.GetOwner()) {
-            (*outYields)[yieldType] = (*outYields)[yieldType] * kDestinationCityTrade.GetDestinationYieldModifier(type);
+            (*outYields)[yieldType] = (*outYields)[yieldType] *
+                kDestinationCityTrade.GetDestinationYieldModifier(type);
         } else {
-            (*outYields)[yieldType] = (*outYields)[yieldType] * kDestinationCityTrade.GetDestinationYieldModifier(type);
-            (*outYields)[yieldType] = (*outYields)[yieldType] * kDestinationCityTrade.GetInternationalYieldModifier(type);
+            (*outYields)[yieldType] = (*outYields)[yieldType] *
+                kDestinationCityTrade.GetDestinationYieldModifier(type) *
+                kDestinationCityTrade.GetInternationalYieldModifier(type);
         }
     }
 }
@@ -668,12 +675,11 @@ void Instance::DoCultureBombAt(GameCore::PlotCoord location, bool captureOwnedTe
 // Linux XP2 RVA 0x2be4ab0
 bool Instance::AcquireCultureBombTile(GameCore::City::Instance* acquiringCity,
                                       GameCore::PlotCoord location, GameCore::PlotCoord stealerLocation) {
-    auto* map = Context::Globals::EditMap();
-    auto* pkPlot = map->EditPlot(location);
+    auto* pkPlot = Context::Globals::EditMap()->EditPlot(location);
     if (!pkPlot) return false;
 
-    const GameCore::PlayerTypes eOwningPlayer = pkPlot->GetOwner();
-    const bool bIsNationalPark = GameCore::Game::NationalParks::Get().IsNationalPark(location);
+    GameCore::PlayerTypes eOwningPlayer = pkPlot->GetOwner();
+    bool bIsNationalPark = GameCore::Game::NationalParks::Get().IsNationalPark(location);
     GameCore::BuildingTypes eRemovedWonder = static_cast<GameCore::BuildingTypes>(-1);
     GameCore::ImprovementTypes eImprovementStolen = GameCore::ImprovementTypes::NO_IMPROVEMENT;
     GameCore::ReligionTypes eNewReligion = GameCore::ReligionTypes::NO_RELIGION;
@@ -686,47 +692,48 @@ bool Instance::AcquireCultureBombTile(GameCore::City::Instance* acquiringCity,
     GameCore::Player::Instance& kPlayer = Context::Globals::GetPlayer(acquiringCity->GetOwner());
     auto* pkLosingCity = GameCore::City::CManager::EditCity(pkPlot->GetCityAttributes().GetOwningCity());
     eNewReligion = kPlayer.GetReligion().GetReligionInMajorityOfCities();
-    const bool bConvert = kPlayer.GetCulture().DoesCultureBombConvertsCity() &&
+    bool bConvert = kPlayer.GetCulture().DoesCultureBombConvertsCity() &&
         kPlayer.GetReligion().HasCreatedReligion() &&
         pkLosingCity->GetReligion().GetMajorityReligion() != eNewReligion;
 
-    const GameCore::DistrictTypes eDistrict = pkPlot->GetCityAttributes().GetDistrictType();
-    if (eDistrict == GameCore::DistrictTypes::NO_DISTRICT &&
+    if (pkPlot->GetCityAttributes().GetDistrictType() == GameCore::DistrictTypes::NO_DISTRICT &&
         pkPlot->GetImprovementType() == GameCore::ImprovementTypes::NO_IMPROVEMENT && !bIsNationalPark) {
         acquiringCity->EditCulture().AnnexPlot(location);
         if (bConvert) {
             GameCore::FixedPoint xReligiousPressure =
-                pkLosingCity->GetReligion().PressureNeededForMajority(eNewReligion);
-            xReligiousPressure = xReligiousPressure * GameCore::FixedPoint(2);
+                pkLosingCity->GetReligion().PressureNeededForMajority(eNewReligion) *
+                GameCore::FixedPoint(2);
             pkLosingCity->EditReligion().AddReligiousPressure(
                 static_cast<GameCore::City::ReligiousFollowerChangeReason>(9), eNewReligion,
                 xReligiousPressure, GameCore::PlayerTypes::NO_PLAYER);
         }
-    } else if (eDistrict != GameCore::DistrictTypes::NO_DISTRICT || bIsNationalPark) {
-        const GameCore::BuildingTypes eWonder = pkPlot->GetCityAttributes().GetWonderType();
-        if (eWonder != GameCore::BuildingTypes::NO_BUILDING) {
+    } else if (pkPlot->GetCityAttributes().GetDistrictType() != GameCore::DistrictTypes::NO_DISTRICT ||
+               bIsNationalPark) {
+        if (pkPlot->GetCityAttributes().GetWonderType() != GameCore::BuildingTypes::NO_BUILDING) {
             if (pkPlot->GetCityAttributes().IsWonderComplete()) return false;
+            GameCore::BuildingTypes eWonder = pkPlot->GetCityAttributes().GetWonderType();
             eRemovedWonder = eWonder;
             pkLosingCity->EditBuildQueue().RemoveBuilding(eWonder);
             acquiringCity->EditCulture().AnnexPlot(location);
             if (bConvert) {
                 GameCore::FixedPoint xReligiousPressure =
-                    pkLosingCity->GetReligion().PressureNeededForMajority(eNewReligion);
-                xReligiousPressure = xReligiousPressure * GameCore::FixedPoint(2);
+                    pkLosingCity->GetReligion().PressureNeededForMajority(eNewReligion) *
+                    GameCore::FixedPoint(2);
                 pkLosingCity->EditReligion().AddReligiousPressure(
                     static_cast<GameCore::City::ReligiousFollowerChangeReason>(9), eNewReligion,
                     xReligiousPressure, GameCore::PlayerTypes::NO_PLAYER);
             }
         } else {
-            if (eDistrict == GameCore::DistrictTypes::NO_DISTRICT ||
+            if (pkPlot->GetCityAttributes().GetDistrictType() == GameCore::DistrictTypes::NO_DISTRICT ||
                 pkPlot->GetCityAttributes().IsDistrictComplete()) return false;
+            GameCore::DistrictTypes eDistrict = pkPlot->GetCityAttributes().GetDistrictType();
             pkLosingCity->EditDistricts().RemoveDistrict(eDistrict);
             pkLosingCity->EditBuildQueue().RemoveDistrict(eDistrict);
             acquiringCity->EditCulture().AnnexPlot(location);
             if (bConvert) {
                 GameCore::FixedPoint xReligiousPressure =
-                    pkLosingCity->GetReligion().PressureNeededForMajority(eNewReligion);
-                xReligiousPressure = xReligiousPressure * GameCore::FixedPoint(2);
+                    pkLosingCity->GetReligion().PressureNeededForMajority(eNewReligion) *
+                    GameCore::FixedPoint(2);
                 pkLosingCity->EditReligion().AddReligiousPressure(
                     static_cast<GameCore::City::ReligiousFollowerChangeReason>(9), eNewReligion,
                     xReligiousPressure, GameCore::PlayerTypes::NO_PLAYER);
@@ -734,22 +741,25 @@ bool Instance::AcquireCultureBombTile(GameCore::City::Instance* acquiringCity,
         }
     } else {
         eImprovementStolen = pkPlot->GetImprovementType();
-        const bool bPillaged = pkPlot->IsImprovementPillaged();
-        map->GetImprovementBuilder().SetImprovementType(pkPlot, GameCore::ImprovementTypes::NO_IMPROVEMENT,
+        bool bPillaged = pkPlot->IsImprovementPillaged();
+        Context::Globals::EditMap()->GetImprovementBuilder().SetImprovementType(
+            pkPlot, GameCore::ImprovementTypes::NO_IMPROVEMENT,
             GameCore::PlayerTypes::NO_PLAYER, GameCore::DirectionTypes::NO_DIRECTION, false);
         acquiringCity->EditCulture().AnnexPlot(location);
-        if (map->GetImprovementBuilder().CanBuildImprovement(eImprovementStolen, acquiringCity->GetOwner(),
+        if (Context::Globals::EditMap()->GetImprovementBuilder().CanBuildImprovement(
+                eImprovementStolen, acquiringCity->GetOwner(),
                 GameCore::UnitTypes::NO_UNIT, false)) {
-            map->GetImprovementBuilder().SetImprovementType(pkPlot, eImprovementStolen, acquiringCity->GetOwner(),
+            Context::Globals::EditMap()->GetImprovementBuilder().SetImprovementType(
+                pkPlot, eImprovementStolen, acquiringCity->GetOwner(),
                 GameCore::DirectionTypes::NO_DIRECTION, false);
-            if (bPillaged) map->GetImprovementBuilder().SetImprovementPillaged(
+            if (bPillaged) Context::Globals::EditMap()->GetImprovementBuilder().SetImprovementPillaged(
                 pkPlot, true, GameCore::PlayerTypes::NO_PLAYER);
             acquiringCity->EditCitizens().ReallocateCitizens();
         }
         if (bConvert) {
             GameCore::FixedPoint xReligiousPressure =
-                pkLosingCity->GetReligion().PressureNeededForMajority(eNewReligion);
-            xReligiousPressure = xReligiousPressure * GameCore::FixedPoint(2);
+                pkLosingCity->GetReligion().PressureNeededForMajority(eNewReligion) *
+                GameCore::FixedPoint(2);
             pkLosingCity->EditReligion().AddReligiousPressure(
                 static_cast<GameCore::City::ReligiousFollowerChangeReason>(9), eNewReligion,
                 xReligiousPressure, GameCore::PlayerTypes::NO_PLAYER);
