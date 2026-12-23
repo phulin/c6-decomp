@@ -214,11 +214,12 @@ bool CoastalRaid::CanStart(
     const GameCore::Unit::Operations::Operation & kRequest,
     const GameCore::Map::Plot::Instance *, bool bIsExclusionTest,
     GameCore::Unit::Operations::ResultsType * pkResults) const {
-    bool bCanStart = false;
-    if (pkUnit->IsCombat() && pkUnit->GetPlot() &&
-        pkUnit->GetDomain() == GameCore::DomainTypes::DOMAIN_SEA) {
-        bCanStart = pkUnit->GetCombatModifiers().CanConductRaid();
-        if (!bCanStart || bIsExclusionTest) return bCanStart;
+    if (!pkUnit->IsCombat()) return false;
+    if (!pkUnit->GetPlot()) return false;
+    if (pkUnit->GetDomain() != GameCore::DomainTypes::DOMAIN_SEA) return false;
+
+    if (!pkUnit->GetCombatModifiers().CanConductRaid()) return false;
+    if (!bIsExclusionTest) {
         const bool advancedPillaging = pkUnit->GetCombatModifiers().GetAdvancedPillaging();
         const auto * parameters = GameCore::Context::Globals::GetParameters();
         int iPillageMoveCost = advancedPillaging
@@ -231,59 +232,53 @@ bool CoastalRaid::CanStart(
                     "LOC_HUD_UNIT_ACTION_PILLAGE_REQUIRES_MOVEMENT");
                 GameCore::Reporting::AddString(*pkResults, 0x87150719u, szString);
             }
-            bCanStart = false;
-            return bCanStart;
+            return false;
         }
 
         const auto * pkMap = GameCore::Context::Globals::GetMap();
         const GameCore::PlotCoord kLocation(pkUnit->GetLocation());
-        const auto ePlayer = pkUnit->GetOwner();
+        const GameCore::PlayerTypes ePlayer = pkUnit->GetOwner();
         GameCore::PlotCoord kTargetLocation;
         if (kRequest.pkParameters) {
             kTargetLocation = GetParameters(kRequest.pkParameters.get())->AsLocation();
         }
         auto & attackingPlayer = GameCore::Context::Globals::GetPlayer(pkUnit->GetOwner());
-        if (kTargetLocation.IsValid()) {
+        if (!kTargetLocation.IsValid()) {
+            if (pkResults) {
+                using PlotResultArray = ::Types::Vector<unsigned int,
+                    ::Types::LinearAlloc::DefaultInline<unsigned int, 8u, 51u, 0u>>;
+                PlotResultArray aStrikePlots;
+                for (int dir = 0; dir < 6; ++dir) {
+                    const auto * neighborPlot = pkMap->GetAdjacentPlot(
+                        kLocation, static_cast<GameCore::DirectionTypes>(dir));
+                    if (neighborPlot) {
+                        if (neighborPlot->GetOwner() != GameCore::PlayerTypes::NO_PLAYER) {
+                            if (neighborPlot->GetOwner() != ePlayer) {
+                                if (attackingPlayer.IsAtWarWith(neighborPlot->GetOwner())) {
+                                    if (CanRaidPlot(pkUnit, neighborPlot))
+                                        aStrikePlots.push_back(neighborPlot->GetIndex());
+                                }
+                            }
+                        } else if (CanRaidPlot(pkUnit, neighborPlot)) {
+                            aStrikePlots.push_back(neighborPlot->GetIndex());
+                        }
+                    }
+                }
+                if (aStrikePlots.size() != 0) {
+                    pkResults->SetVariant(0x7341ab55u, &aStrikePlots.front(), aStrikePlots.size());
+                    return aStrikePlots.size() != 0;
+                }
+            }
+        } else {
             const auto * targetPlot = pkMap->GetPlot(kTargetLocation);
-            if (targetPlot->GetOwner() == ePlayer) {
-                bCanStart = false;
-                return bCanStart;
-            }
-            if (!targetPlot->IsAdjacent(pkUnit->GetPlot())) {
-                bCanStart = false;
-                return bCanStart;
-            }
-            bCanStart = CanRaidPlot(pkUnit, targetPlot);
-            return bCanStart;
+            if (targetPlot->GetOwner() == ePlayer) return false;
+            if (!targetPlot->IsAdjacent(pkUnit->GetPlot())) return false;
+            return CanRaidPlot(pkUnit, targetPlot);
         }
-
-        bCanStart = false;
-        if (!pkResults) return bCanStart;
-        using PlotResultArray = ::Types::Vector<unsigned int,
-            ::Types::LinearAlloc::DefaultInline<unsigned int, 8u, 51u, 0u>>;
-        PlotResultArray aStrikePlots;
-        for (int dir = 0; dir < 6; ++dir) {
-            const auto * neighborPlot = pkMap->GetAdjacentPlot(
-                kLocation, static_cast<GameCore::DirectionTypes>(dir));
-            if (!neighborPlot) continue;
-            if (neighborPlot->GetOwner() == GameCore::PlayerTypes::NO_PLAYER) {
-                if (CanRaidPlot(pkUnit, neighborPlot))
-                    aStrikePlots.push_back(neighborPlot->GetIndex());
-                continue;
-            }
-            if (neighborPlot->GetOwner() == ePlayer) continue;
-            if (!attackingPlayer.IsAtWarWith(neighborPlot->GetOwner())) continue;
-            if (CanRaidPlot(pkUnit, neighborPlot))
-                aStrikePlots.push_back(neighborPlot->GetIndex());
-        }
-        bCanStart = aStrikePlots.size() != 0;
-        if (bCanStart) {
-            pkResults->SetVariant(0x7341ab55u, &aStrikePlots.front(), aStrikePlots.size());
-            bCanStart = aStrikePlots.size() != 0;
-        }
-        return bCanStart;
+    } else {
+        return true;
     }
-    return bCanStart;
+    return false;
 }
 
 // Linux XP2 RVA 0x2d9ab50

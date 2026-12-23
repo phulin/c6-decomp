@@ -75,16 +75,7 @@ bool Pillage::CanStart(const GameCore::Unit::Instance * pkUnit,
     if (!pkUnit->CanMove()) return false;
 
     const auto improvement = pkPlot->GetImprovementType();
-    if (improvement != GameCore::ImprovementTypes{-1}) {
-        if (pkPlot->IsImprovementPillaged()) return false;
-
-        if (GameCore::Barbarian::Manager::Get().GetClansManager().IsActive()) {
-            const auto barbarianCamp = GameCore::Context::Globals::GetMap()
-                ->GetImprovementBuilder().GetBarbarianCampImprovement();
-            if (barbarianCamp == improvement) return false;
-        }
-        if (bIsExclusionTest) return true;
-    } else {
+    if (improvement == GameCore::ImprovementTypes{-1}) {
         const auto * district = GameCore::City::CManager::GetDistrictAt(pkPlot->GetLocation());
         if (!district) return false;
 
@@ -93,8 +84,17 @@ bool Pillage::CanStart(const GameCore::Unit::Instance * pkUnit,
         if (definition->IsInternalOnly() || !district->IsComplete()) return false;
         const bool eligible = !district->IsPillaged();
         if (!eligible) return false;
-        if (bIsExclusionTest) return true;
+    } else {
+        if (pkPlot->IsImprovementPillaged()) return false;
+
+        if (GameCore::Barbarian::Manager::Get().GetClansManager().IsActive()) {
+            const auto barbarianCamp = GameCore::Context::Globals::GetMap()
+                ->GetImprovementBuilder().GetBarbarianCampImprovement();
+            if (barbarianCamp == improvement) return false;
+        }
     }
+
+    if (bIsExclusionTest) return true;
 
     if (pkResults) {
         const auto plunderType = GameCore::Combat::Manager::GetPlunderType(
@@ -128,12 +128,8 @@ bool Pillage::CanStart(const GameCore::Unit::Instance * pkUnit,
                 default: break;
                 }
                 if (yield != GameCore::YieldTypes::NO_YIELD) {
-                    const auto * definition = GameCore::Definitions::GetYieldDefinitions().Find(
-                        static_cast<unsigned>(yield));
-                    text << definition->GetIconString();
-                    const auto * nameDefinition = GameCore::Definitions::GetYieldDefinitions().Find(
-                        static_cast<unsigned>(yield));
-                    text << nameDefinition->GetName();
+                    text << GameCore::Definitions::GetYieldDefinitions().Find(static_cast<unsigned>(yield))->GetIconString();
+                    text << GameCore::Definitions::GetYieldDefinitions().Find(static_cast<unsigned>(yield))->GetName();
                 }
                 GameCore::Reporting::AddString(*pkResults, 0xa3540d8du, text);
             }
@@ -144,16 +140,15 @@ bool Pillage::CanStart(const GameCore::Unit::Instance * pkUnit,
     const auto * parameters = GameCore::Context::Globals::GetParameters();
     const int movementCost = advancedPillaging ? parameters->PILLAGE_ADVANCED_MOVEMENT_COST()
                                                : parameters->PILLAGE_MOVEMENT_COST();
-    if (!(pkUnit->GetMovesRemaining() < pkUnit->GetMaxMoves())) return true;
-
-    const GameCore::FixedPoint currentMoves = pkUnit->GetMovesRemaining();
-    const GameCore::FixedPoint pillageCost(movementCost);
-    const bool canAfford = !(currentMoves < pillageCost);
-    if (!pkResults || canAfford) return canAfford;
-
-    auto text = Localization::Lookup("LOC_HUD_UNIT_ACTION_PILLAGE_REQUIRES_MOVEMENT");
-    GameCore::Reporting::AddString(*pkResults, 0x87150719u, text);
-    return false;
+    if (pkUnit->GetMovesRemaining() < pkUnit->GetMaxMoves() &&
+        pkUnit->GetMovesRemaining() < movementCost) {
+        if (pkResults) {
+            auto text = Localization::Lookup("LOC_HUD_UNIT_ACTION_PILLAGE_REQUIRES_MOVEMENT");
+            GameCore::Reporting::AddString(*pkResults, 0x87150719u, text);
+        }
+        return false;
+    }
+    return true;
 }
 
 } // namespace GameCore::Unit::Operations::XP2
