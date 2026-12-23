@@ -34,7 +34,8 @@ bool CInstance::Initialize(UnitTypes eUnitType) {
 void CInstance::InitializeDomain() {
     auto domain = DomainTypes::NO_DOMAIN;
     if (const auto* definition = GetDefinition()) {
-        switch (static_cast<DomainTypes>(definition->GetDomainHash())) {
+        const uint uiHash = definition->GetDomainHash();
+        switch (static_cast<DomainTypes>(uiHash)) {
         case DomainTypes::HASH_DOMAIN_SEA: domain = DomainTypes::DOMAIN_SEA; break;
         case DomainTypes::HASH_DOMAIN_AIR: domain = DomainTypes::DOMAIN_AIR; break;
         case DomainTypes::HASH_DOMAIN_LAND: domain = DomainTypes::DOMAIN_LAND; break;
