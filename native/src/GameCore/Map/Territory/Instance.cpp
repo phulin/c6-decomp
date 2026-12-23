@@ -188,8 +188,8 @@ void Instance::Initialize(uint iID, GameCore::TerrainClassTypes eType) {
     m_ePrimaryTerrainClass = eType;
     m_kCentroidDelta.x = 0;
     m_kCentroidDelta.y = 0;
-    m_kCentroid.x = 0;
-    m_kCentroid.y = 0;
+    m_kCentroid.x = -1;
+    m_kCentroid.y = -1;
     m_aFeatureCounts.assign(Definitions::GetFeatureDefinitions().GetCount(), 0);
 }
 
@@ -268,19 +268,20 @@ void Instance::GetTopAndBottomLatitudes(int * piTopLatitude, int * piBottomLatit
     const GameCore::Map::Instance & map = GameCore::Map::GetInstance();
     const int iGridHeight = map.GetGridHeight();
     const bool bVertical = !map.IsWrapX() && map.IsWrapY();
-    const int * piTopEdge = bVertical ? &m_Boundaries.m_iEastEdge : &m_Boundaries.m_iNorthEdge;
-    const int * piBottomEdge = bVertical ? &m_Boundaries.m_iWestEdge : &m_Boundaries.m_iSouthEdge;
-    const int iTopPercent = *piTopEdge * 100 / iGridHeight;
-    const int iBottomPercent = *piBottomEdge * 100 / iGridHeight;
+    const int iTopEdge = bVertical ? m_Boundaries.m_iEastEdge : m_Boundaries.m_iNorthEdge;
+    const int iBottomEdge = bVertical ? m_Boundaries.m_iWestEdge : m_Boundaries.m_iSouthEdge;
+    int iTopPercent = iTopEdge * 100;
+    int iBottomPercent = iBottomEdge * 100;
+    iTopPercent /= iGridHeight;
+    iBottomPercent /= iGridHeight;
     const int iTopMapLatitude = map.GetTopLatitude();
     const int iBottomMapLatitude = map.GetBottomLatitude();
     const int iLatitudeRange = iTopMapLatitude - iBottomMapLatitude;
-    const int iBottomLatitude = iBottomMapLatitude + iBottomPercent * iLatitudeRange / 100;
-    const int iBottomAbsLatitude = iBottomLatitude < 0 ? -iBottomLatitude : iBottomLatitude;
-    if (piTopLatitude) {
-        const int iTopLatitude = iBottomMapLatitude + iTopPercent * iLatitudeRange / 100;
-        *piTopLatitude = iTopLatitude < 0 ? -iTopLatitude : iTopLatitude;
-    }
+    const int iTopValue = iBottomMapLatitude + iTopPercent * iLatitudeRange / 100;
+    const int iBottomValue = iBottomMapLatitude + iBottomPercent * iLatitudeRange / 100;
+    const int iTopAbsLatitude = iTopValue < 0 ? -iTopValue : iTopValue;
+    const int iBottomAbsLatitude = iBottomValue < 0 ? -iBottomValue : iBottomValue;
+    if (piTopLatitude) *piTopLatitude = iTopAbsLatitude;
     if (piBottomLatitude) *piBottomLatitude = iBottomAbsLatitude;
 }
 
