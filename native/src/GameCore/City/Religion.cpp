@@ -218,7 +218,7 @@ void Religion::DoConquest(GameCore::ReligionTypes eOldReligion, GameCore::Player
 void Religion::RecomputeFollowers(GameCore::City::ReligiousFollowerChangeReason eReason,
                                   GameCore::ReligionTypes eOldMajorityReligion,
                                   GameCore::PlayerTypes eResponsibleParty) {
-    const int iOldFollowers = GetNumFollowers(eOldMajorityReligion);
+    int iOldFollowers = GetNumFollowers(eOldMajorityReligion);
     const int iPopulation = GetCity().GetPopulation();
     if (iPopulation <= 0)
         return;
@@ -237,13 +237,13 @@ void Religion::RecomputeFollowers(GameCore::City::ReligiousFollowerChangeReason 
         xTotalPressure = religion.m_xPressure;
     }
 
-    const FixedPoint xPressurePerFollower = xTotalPressure / FixedPoint(iPopulation);
+    FixedPoint xPressurePerFollower = xTotalPressure / FixedPoint(iPopulation);
     int iUnassignedFollowers = iPopulation;
     for (GameCore::City::ReligionInCity & it : m_ReligionStatus) {
-        const FixedPoint xNumFollowers = it.m_xPressure / xPressurePerFollower;
+        FixedPoint xNumFollowers = it.m_xPressure / xPressurePerFollower;
         it.m_iFollowers = xNumFollowers.AsInt();
         iUnassignedFollowers -= it.m_iFollowers;
-        const FixedPoint xPressure = FixedPoint(it.m_iFollowers) * xPressurePerFollower;
+        FixedPoint xPressure = FixedPoint(it.m_iFollowers) * xPressurePerFollower;
         it.m_xRemainder = it.m_xPressure - xPressure;
     }
 
@@ -262,9 +262,9 @@ void Religion::RecomputeFollowers(GameCore::City::ReligiousFollowerChangeReason 
         }
     }
 
-    const GameCore::ReligionTypes eMajority = ComputeReligiousMajority(nullptr);
+    GameCore::ReligionTypes eMajority = ComputeReligiousMajority(nullptr);
     SetMajorityReligion(eMajority);
-    const int iFollowers = GetNumFollowers(eMajority);
+    int iFollowers = GetNumFollowers(eMajority);
     if (eMajority == eOldMajorityReligion && iFollowers == iOldFollowers)
         return;
 
@@ -310,7 +310,7 @@ GameCore::ReligionTypes Religion::ComputeReligiousMajority(GameCore::City::Relig
     int iTotalFollowers = 0;
     int iMostFollowers = -1;
     GameCore::ReligionTypes eMostFollowers = GameCore::ReligionTypes(-1);
-    for (GameCore::City::ReligionInCity * religionIt = pkListToUse->begin(); religionIt != pkListToUse->end(); ++religionIt) {
+    for (auto religionIt = pkListToUse->begin(); religionIt != pkListToUse->end(); ++religionIt) {
         if (religionIt->m_iFollowers >= iMostFollowers && religionIt->m_xPressure >= xMostFollowerPressure) {
             iMostFollowers = religionIt->m_iFollowers;
             xMostFollowerPressure = religionIt->m_xPressure;
@@ -365,7 +365,7 @@ void Religion::AddReligiousPressure(GameCore::City::ReligiousFollowerChangeReaso
             }
         }
     }
-    const GameCore::ReligionTypes eOldMajorityReligion = GetMajorityReligion();
+    GameCore::ReligionTypes eOldMajorityReligion = GetMajorityReligion();
     AddReligiousPressureToList(eReligion, xPressure, m_ReligionStatus);
     RecomputeFollowers(eReason, eOldMajorityReligion, eResponsiblePlayer);
 }
@@ -383,28 +383,28 @@ void Religion::DoReligionFounded(GameCore::ReligionTypes eReligion) {
 GameCore::FixedPoint Religion::PressureNeededForMajority(GameCore::ReligionTypes eReligion) const {
     if (m_pCity->GetPopulation() <= 0)
         return FixedPoint(0);
-    FixedPoint xTotalPressure(0);
     FixedPoint xPressure(0);
+    FixedPoint xTotalPressure(0);
     for (const GameCore::City::ReligionInCity & it : m_ReligionStatus) {
         xTotalPressure += it.m_xPressure;
         if (it.m_eReligion == eReligion) {
             xPressure = it.m_xPressure;
         }
     }
-    const int iMajorityCitizens = ((m_pCity->GetPopulation() + 1) & ~1);
+    int iMajorityCitizens = ((m_pCity->GetPopulation() + 1) / 2) * 2;
     return xTotalPressure * FixedPoint(iMajorityCitizens) / FixedPoint(m_pCity->GetPopulation()) + FixedPoint(1) - xPressure;
 }
 
 // Linux XP2 RVA 0x28c3a40
 GameCore::FixedPoint Religion::GetPressureFromCity() const {
-    const GameCore::ReligionTypes eReligion = m_pCity->GetReligion().GetMajorityReligion();
+    FixedPoint xPressure(0);
+    GameCore::ReligionTypes eReligion = m_pCity->GetReligion().GetMajorityReligion();
     if (eReligion == GameCore::ReligionTypes(-1))
-        return FixedPoint(0);
+        return xPressure;
     const GameCore::Game::ReligionData * pReligion = GameCore::Game::Religion::Get().GetReligion(eReligion);
     if (!pReligion)
-        return FixedPoint(0);
+        return xPressure;
 
-    FixedPoint xPressure;
     xPressure = Context::Globals::GetParameters()->RELIGION_SPREAD_ADJACENT_PER_TURN_PRESSURE();
     const GameCore::Player::Instance & rPlayer = Context::Globals::GetPlayer(m_pCity->GetOwner());
     bool bHolyCity = m_pCity->GetLocation() == pReligion->m_kHolyCityCoord;
@@ -426,12 +426,12 @@ GameCore::FixedPoint Religion::GetPressureFromCity() const {
         xPressure = xPressure * FixedPoint(Context::Globals::GetParameters()->RELIGION_SPREAD_HOLY_SITE_PRESSURE_MULTIPLIER());
 
     int iModifier = rPlayer.GetReligion().GetSpreadModifier() + m_iPressureModifier;
-    const GameCore::ProjectTypes eProductionProject = m_pCity->GetBuildQueue().GetCurrentProductionProject();
+    GameCore::ProjectTypes eProductionProject = GetCity().GetBuildQueue().GetCurrentProductionProject();
     if (eProductionProject != GameCore::ProjectTypes(-1)) {
-        const GameCore::Definition::Project * pkProjectInfo =
+        const GameCore::Definition::Project * const pkProjectInfo =
             Definitions::GetProjectDefinitions().Find(static_cast<unsigned int>(eProductionProject));
         if (pkProjectInfo) {
-            const GameCore::Definition::Project_XP2 * pkProjectInfoXP2 =
+            const GameCore::Definition::Project_XP2 * const pkProjectInfoXP2 =
                 Definitions::GetProject_XP2Definitions().Find(pkProjectInfo->GetProjectTypeHash());
             if (pkProjectInfoXP2 && pkProjectInfoXP2->GetReligiousPressureModifier())
                 iModifier += pkProjectInfoXP2->GetReligiousPressureModifier();
@@ -439,7 +439,8 @@ GameCore::FixedPoint Religion::GetPressureFromCity() const {
     }
     iModifier += 100;
     xPressure = xPressure * FixedPoint(iModifier) / FixedPoint(100);
-    return Rules::Economic::Get().AdjustForGameSpeedInverted(xPressure);
+    xPressure = Rules::Economic::Get().AdjustForGameSpeedInverted(xPressure);
+    return xPressure;
 }
 
 // Linux XP2 RVA 0x28c3d20
@@ -453,13 +454,14 @@ GameCore::FixedPoint Religion::GetTotalPressureOnCity(GameCore::ReligionTypes eR
     for (; playerIt != playersEnd; ++playerIt) {
         GameCore::Player::Instance * pkLoopPlayer = *playerIt;
         const GameCore::Player::Cities & cities = pkLoopPlayer->GetCities();
-        for (auto city = cities.Begin(); city != cities.End(); ++city) {
+        for (auto city = cities.Begin(); city != pkLoopPlayer->GetCities().End(); ++city) {
             const GameCore::City::Instance * pkSourceCity = city.operator->();
             const GameCore::PlotCoord & sourceLocation = pkSourceCity->GetLocation();
             const GameCore::PlotCoord & destinationLocation = pkCity->GetLocation();
             if (sourceLocation.x != destinationLocation.x || sourceLocation.y != destinationLocation.y) {
-                const FixedPoint xPressure =
-                    pkLoopPlayer->GetReligion().GetAdjacentCityReligiousPressure(eReligion, &*city, pkCity);
+                FixedPoint xPressure =
+                    pkLoopPlayer->GetReligion().GetAdjacentCityReligiousPressure(
+                        eReligion, &*city, pkCity);
                 if (xPressure > FixedPoint(0))
                     xTotalPressure = xTotalPressure + xPressure;
             }
@@ -494,17 +496,16 @@ void Religion::GetReligiousPressureBreakdown(GameCore::City::CityReligiousPressu
     for (; playerIt != playerEnd; ++playerIt) {
         GameCore::Player::Instance * pkLoopPlayer = *playerIt;
         const GameCore::Player::Cities & cities = pkLoopPlayer->GetCities();
-        for (auto city = cities.Begin(); city != cities.End(); ++city) {
-            const GameCore::City::Instance * pkOtherCity = city.operator->();
-            const GameCore::PlotCoord & otherLocation = pkOtherCity->GetLocation();
-            if (otherLocation.x != kCityLocation.x || otherLocation.y != kCityLocation.y) {
-                const GameCore::ReligionTypes eReligion = city.operator->()->GetReligion().GetMajorityReligion();
-                const FixedPoint xReligiousPressure =
-                    GetAdjacentCityReligiousPressure(eReligion, city.operator->()->GetComponentID());
+        for (auto pkOtherCity = cities.Begin(); pkOtherCity != pkLoopPlayer->GetCities().End(); ++pkOtherCity) {
+            const GameCore::PlotCoord & otherLocation = pkOtherCity.operator->()->GetLocation();
+            if (otherLocation != kCityLocation) {
+                GameCore::ReligionTypes eReligion = pkOtherCity.operator->()->GetReligion().GetMajorityReligion();
+                FixedPoint xReligiousPressure =
+                    GetAdjacentCityReligiousPressure(eReligion, pkOtherCity.operator->()->GetComponentID());
                 if (xReligiousPressure != FixedPoint(0)) {
                     GameCore::City::CityReligiousPressure kPlotCityReligiousPressure;
-                    kPlotCityReligiousPressure.kCityID = city.operator->()->GetComponentID();
-                    kPlotCityReligiousPressure.eReligionType = city.operator->()->GetReligion().GetMajorityReligion();
+                    kPlotCityReligiousPressure.kCityID = pkOtherCity.operator->()->GetComponentID();
+                    kPlotCityReligiousPressure.eReligionType = pkOtherCity.operator->()->GetReligion().GetMajorityReligion();
                     kPlotCityReligiousPressure.xReligiousPressureFromCity = xReligiousPressure;
                     kPlotCityReligiousPressure.xReligiousPressureFromTrade = FixedPoint(0.0f);
                     vBreakdown.push_back(kPlotCityReligiousPressure);
@@ -608,12 +609,12 @@ void Religion::AddReligiousPressureToList(GameCore::ReligionTypes eReligion, Gam
 // Linux XP2 RVA 0x28c48a0
 void Religion::RemovePressureOneReligion(GameCore::ReligionTypes eReligion, GameCore::FixedPoint xPressureRemoved,
                                           GameCore::PlayerTypes eResponsiblePlayer) {
-    const GameCore::ReligionTypes eOldMajorityReligion = GetMajorityReligion();
+    GameCore::ReligionTypes eOldMajorityReligion = GetMajorityReligion();
     GameCore::City::ReligionInCityList tempReligionStatus;
     for (const GameCore::City::ReligionInCity & religion : m_ReligionStatus)
         tempReligionStatus.push_back(religion);
     m_ReligionStatus.clear();
-    for (GameCore::City::ReligionInCity * it = tempReligionStatus.begin(); it != tempReligionStatus.end(); ++it) {
+    for (auto it = tempReligionStatus.begin(); it != tempReligionStatus.end(); ++it) {
         GameCore::FixedPoint xPressure = it->m_xPressure;
         if (it->m_eReligion == eReligion)
             xPressure = xPressure - xPressureRemoved;
@@ -634,7 +635,7 @@ void Religion::SimulateSpreadReligion(GameCore::ReligionTypes eReligion, int iRe
     AddReligiousPressureToList(eReligion, xPressureAdded, tempReligionStatus);
     RecomputeFollowersForList(eReligion, tempReligionStatus, eMajorityResult, iNumFollowers);
     eMajorityResult = ComputeReligiousMajority(&tempReligionStatus);
-    for (GameCore::City::ReligionInCity * it = tempReligionStatus.begin(); it != tempReligionStatus.end(); ++it) {
+    for (auto it = tempReligionStatus.begin(); it != tempReligionStatus.end(); ++it) {
         if (it->m_eReligion == eReligion) {
             iNumFollowers = it->m_iFollowers;
             break;
@@ -656,10 +657,10 @@ void Religion::RecomputeFollowersForList(GameCore::ReligionTypes eReligion,
     if (xTotalPressure <= FixedPoint(0))
         return;
 
-    const FixedPoint xPressurePerFollower = xTotalPressure / FixedPoint(iPopulation);
+    FixedPoint xPressurePerFollower = xTotalPressure / FixedPoint(iPopulation);
     int iUnassignedFollowers = iPopulation;
     for (GameCore::City::ReligionInCity & it : cityReligions) {
-        const FixedPoint xNumFollowers = it.m_xPressure / xPressurePerFollower;
+        FixedPoint xNumFollowers = it.m_xPressure / xPressurePerFollower;
         it.m_iFollowers = xNumFollowers.AsInt();
         iUnassignedFollowers -= it.m_iFollowers;
         const FixedPoint xPressure = FixedPoint(it.m_iFollowers) * xPressurePerFollower;
@@ -668,7 +669,7 @@ void Religion::RecomputeFollowersForList(GameCore::ReligionTypes eReligion,
     for (int iI = 0; iI < iUnassignedFollowers; ++iI) {
         FixedPoint xLargestRemainder(0);
         GameCore::City::ReligionInCity * itLargestRemainder = nullptr;
-        for (GameCore::City::ReligionInCity * iter = cityReligions.begin(); iter != cityReligions.end(); ++iter) {
+        for (auto iter = cityReligions.begin(); iter != cityReligions.end(); ++iter) {
             if (iter && iter->m_xRemainder >= xLargestRemainder) {
                 xLargestRemainder = iter->m_xRemainder;
                 itLargestRemainder = iter;

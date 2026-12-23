@@ -1,6 +1,7 @@
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/Player/Cities.hpp"
+#include "RecycledIDContainer.inl"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Signals.hpp"
@@ -163,7 +164,9 @@ bool Religion::IsInSomePantheon(BeliefTypes eBelief) const {
     const auto & players = Player::Manager::GetInstance().GetWasEverAlive();
     for (const auto * player : players) {
         const auto pantheon = player->GetReligion().GetPantheon();
-        if (pantheon == eBelief) return pantheon != BeliefTypes(-1);
+        if (pantheon == eBelief) {
+            if (eBelief != BeliefTypes(-1)) return true;
+        }
     }
     return false;
 }
@@ -174,12 +177,11 @@ void Religion::UpdatePlayerCities(PlayerTypes ePlayer) {
     auto & player = Context::Globals::GetPlayer(ePlayer);
     auto city = player.GetCities().Begin();
     while (city != player.GetCities().End()) {
-        const Reporting::Event::Type event(0x51c84cbau);
-        const auto componentID = city.operator->()->GetComponentID();
-        Reporting::Event::Send(event, componentID, 0);
+        Reporting::Event::Send(Reporting::Event::Type(0x51c84cbau),
+            city.operator->()->GetComponentID(), 0);
         if (log && log->IsEnabled()) {
-            const int turn = Context::Globals::GetGame()->GetCurrentGameTurn();
-            log->Message("%d, %d, Adopt Pantheon, N/A, %s", turn, ePlayer,
+            log->Message("%d, %d, Adopt Pantheon, N/A, %s",
+                Context::Globals::GetGame()->GetCurrentGameTurn(), ePlayer,
                 city.operator->()->GetName());
         }
         ++city;
@@ -209,8 +211,8 @@ void Religion::FoundReligion(PlayerTypes ePlayer, ReligionTypes eReligion, const
 
     auto & cities = player.EditCities();
     for (auto city = cities.Begin(); city != cities.End(); ++city) {
-        auto * instance = city.operator->();
-        if (instance->GetReligion().HasHolySite()) instance->EditReligion().DoReligionFounded(data.m_eReligion);
+        if (city.operator->()->GetReligion().HasHolySite())
+            city.operator->()->EditReligion().DoReligionFounded(data.m_eReligion);
     }
 
     Reporting::Event::Send(Reporting::Event::Type(0x314df199u), static_cast<int>(ePlayer),
@@ -219,12 +221,10 @@ void Religion::FoundReligion(PlayerTypes ePlayer, ReligionTypes eReligion, const
     player.GetSignals().OnAiUnitEvent.Dispatch(AI::AI_EVENT_FOUNDED_RELIGION, nullptr);
     if (auto * log = Context::Globals::GetLogging()->GetLogFile(0xe0537466u)) {
         if (log->IsEnabled()) {
-            const int turn = game->GetCurrentGameTurn();
+            const int turn = Context::Globals::GetGame()->GetCurrentGameTurn();
             const auto * definition = Definitions::GetReligionDefinitions().At(static_cast<std::uint32_t>(religionIndex));
-            if (definition) {
-                log->Message("%d, %d, Found Religion, %s, N/A", turn, ePlayer,
-                    definition->GetReligionType());
-            }
+            log->Message("%d, %d, Found Religion, %s, N/A", turn, ePlayer,
+                definition->GetReligionType());
         }
     }
 }
@@ -244,14 +244,12 @@ void Religion::AddBelief(PlayerTypes ePlayer, BeliefTypes eBelief) {
         static_cast<int>(beliefIndex));
     if (auto * log = Context::Globals::GetLogging()->GetLogFile(0xe0537466u)) {
         if (log->IsEnabled()) {
-            const int turn = game->GetCurrentGameTurn();
+            const int turn = Context::Globals::GetGame()->GetCurrentGameTurn();
             const auto name = religion->GetName();
             const char * religionName = name.c_str();
             const auto * definition = Definitions::GetBeliefDefinitions().At(static_cast<std::uint32_t>(beliefIndex));
-            if (definition) {
-                log->Message("%d, %d, Add belief to %s, %s, N/A", turn, ePlayer,
-                    religionName, definition->GetBeliefType());
-            }
+            log->Message("%d, %d, Add belief to %s, %s, N/A", turn, ePlayer,
+                religionName, definition->GetBeliefType());
         }
     }
     UpdateCitiesInReligion(religion->m_eReligion);
@@ -271,23 +269,18 @@ ReligionData * Religion::GetReligionCreatedByPlayer(PlayerTypes ePlayer) {
 void Religion::UpdateCitiesInReligion(ReligionTypes eReligion) {
     auto * log = Context::Globals::GetLogging()->GetLogFile(0xe0537466u);
     const auto & players = Player::Manager::GetInstance().GetAlive();
-    auto player = players.begin();
-    const auto playerEnd = players.end();
-    while (player != playerEnd) {
-        auto * currentPlayer = *player;
+    for (auto * currentPlayer : players) {
         auto city = currentPlayer->GetCities().Begin();
         while (city != currentPlayer->GetCities().End()) {
-            const Reporting::Event::Type event(0x51c84cbau);
-            const auto componentID = city.operator->()->GetComponentID();
-            Reporting::Event::Send(event, componentID, static_cast<int>(eReligion));
+            Reporting::Event::Send(Reporting::Event::Type(0x51c84cbau),
+                city.operator->()->GetComponentID(), static_cast<int>(eReligion));
             if (log && log->IsEnabled()) {
-                const int turn = Context::Globals::GetGame()->GetCurrentGameTurn();
-                log->Message("%d, %d, Adopt Religion, N/A, %s", turn, currentPlayer->GetID(),
+                log->Message("%d, %d, Adopt Religion, N/A, %s",
+                    Context::Globals::GetGame()->GetCurrentGameTurn(), currentPlayer->GetID(),
                     city.operator->()->GetName());
             }
             ++city;
         }
-        ++player;
     }
 }
 
@@ -311,9 +304,15 @@ bool Religion::HasBeliefEachType(ReligionTypes, PlayerTypes ePlayer) const {
 // Linux XP2 RVA 0x2a16f10
 bool Religion::IsInSomeReligion(BeliefTypes eBelief) const {
     const auto & religions = m_kReligions.get();
-    for (const auto & religion : religions)
-        for (const auto belief : religion.m_Beliefs)
-            if (belief == eBelief) return true;
+    auto religion = religions.begin();
+    while (religion != religions.end()) {
+        auto belief = religion->m_Beliefs.begin();
+        while (belief != religion->m_Beliefs.end()) {
+            if (*belief == eBelief) return true;
+            ++belief;
+        }
+        ++religion;
+    }
     return false;
 }
 
@@ -327,19 +326,14 @@ bool Religion::IsNewTypeForReligion(BeliefTypes eBelief, ReligionTypes eReligion
 // Linux XP2 RVA 0x2a16fe0
 bool Religion::HasBeliefOfClass(unsigned int uiClassHash, ReligionTypes eReligion) const {
     const auto & definitions = Definitions::GetBeliefDefinitions();
-    auto religion = m_kReligions.get().begin();
-    while (religion != m_kReligions.get().end()) {
-        if (religion->m_eReligion != eReligion) {
-            ++religion;
+    for (const auto & religion : m_kReligions.get()) {
+        if (religion.m_eReligion != eReligion) {
             continue;
         }
-        auto beliefIndex = religion->m_Beliefs.begin();
-        while (beliefIndex != religion->m_Beliefs.end()) {
-            const auto * belief = definitions.At(static_cast<std::uint32_t>(*beliefIndex));
-            if (belief && belief->GetBeliefClassTypeHash() == uiClassHash) return true;
-            ++beliefIndex;
+        for (const auto belief : religion.m_Beliefs) {
+            const auto * beliefReference = definitions.At(static_cast<std::uint32_t>(belief));
+            if (beliefReference && beliefReference->GetBeliefClassTypeHash() == uiClassHash) return true;
         }
-        ++religion;
     }
     return false;
 }
