@@ -318,8 +318,7 @@ void Congress::DoTurn() {
     Localization::String summary = Localization::Lookup("LOC_NOTIFICATION_GAIN_DIPLO_POINTS_SUMMARY");
     summary << change;
     const GameCore::Reporting::Value value(0xd6fcf3e4, change);
-    const GameCore::PlayerTypes player = m_pPlayer->GetID();
-    GameCore::Reporting::Notification::Send(player,
+    GameCore::Reporting::Notification::Send(m_pPlayer->GetID(),
         GameCore::Reporting::Notification::Type(0xbafc3368), message, summary, value);
     m_iDiploVPLastTurn = static_cast<int>(static_cast<uint32_t>(change) +
         static_cast<uint32_t>(m_iDiploVPLastTurn.get()));
@@ -377,11 +376,9 @@ GameAttribute Congress::GetDiplomaticFavorPerTurn(bool includeSteps) const {
             GameCore::Definitions::GetGovernment_XP2Definitions().Find(static_cast<uint32_t>(government));
         uint32_t governmentFavor = static_cast<uint32_t>(definition ? definition->GetFavor() : 0);
         const GameCore::Definition::GovernmentSlotCollection& slots = GameCore::Definitions::GetGovernmentSlotDefinitions();
-        auto slot = slots.begin();
-        const auto end = slots.end();
-        for (; slot != end; ++slot) {
+        for (const auto& slot : slots) {
             const GameCore::GovernmentSlotTypes type =
-                static_cast<GameCore::GovernmentSlotTypes>((*slot)->GetCollectionIndex());
+                static_cast<GameCore::GovernmentSlotTypes>(slot->GetCollectionIndex());
             if (GetFavorFromGovernmentSlots(type) > 0) {
                 const int slotFavor = GetFavorFromGovernmentSlots(type);
                 governmentFavor += static_cast<uint32_t>(slotFavor) * static_cast<uint32_t>(
