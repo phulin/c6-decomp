@@ -33,7 +33,7 @@ bool DiplomacyAgendaBullMoose::DiplomacySimpleEffect_Initialize(const GameEffect
 
 // Linux XP2 RVA 0x235f460
 bool DiplomacyAgendaBullMoose::Apply(const GameEffects::PlayerReference & object, int modifierId) {
-    const int diploAdjustment = modifierId;
+    int diploAdjustment = 0;
     const GameCore::Map::Instance & map = GameCore::Map::Get();
     uint plotsOfGoodAppeal = 0;
     uint plotsOfBadAppeal = 0;
@@ -41,24 +41,24 @@ bool DiplomacyAgendaBullMoose::Apply(const GameEffects::PlayerReference & object
 
     for (int i = 0; i < map.GetPlotCount(); ++i) {
         const GameCore::Map::Plot::Instance * const & plot = map.GetPlotUnchecked(i);
-        if (plot->GetOwner() != object->GetID()) continue;
-        if (plot->GetAppeal() >= 4) {
-            ++plotsOfGoodAppeal;
-        } else if (plot->GetAppeal() < 2) {
-            ++plotsOfBadAppeal;
+        if (plot->GetOwner() == object->GetID()) {
+            if (plot->GetAppeal() >= 4) {
+                ++plotsOfGoodAppeal;
+            } else if (plot->GetAppeal() < 2) {
+                ++plotsOfBadAppeal;
+            }
         }
     }
 
-    int modifierValue = 0;
     if (plotsOfGoodAppeal > plotsOfBadAppeal
         && plotsOfGoodAppeal - plotsOfBadAppeal >= numCities * 2) {
-        modifierValue = 8;
-    } else if (plotsOfBadAppeal - plotsOfGoodAppeal >= numCities
-        && plotsOfBadAppeal > plotsOfGoodAppeal) {
-        modifierValue = -8;
+        diploAdjustment = 8;
+    } else if (plotsOfBadAppeal > plotsOfGoodAppeal
+        && plotsOfBadAppeal - plotsOfGoodAppeal >= numCities) {
+        diploAdjustment = -8;
     }
-    SetModifierValue(modifierValue);
-    DiplomacySimpleEffect::Apply(object, diploAdjustment);
+    SetModifierValue(diploAdjustment);
+    DiplomacySimpleEffect::Apply(object, modifierId);
     return true;
 }
 

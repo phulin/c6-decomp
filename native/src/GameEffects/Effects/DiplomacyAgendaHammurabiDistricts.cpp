@@ -3,17 +3,19 @@
 #include "FixedPointT.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Instance.hpp"
-#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
+#include "GameCore/Definition/District.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/IndexList.hpp"
 #include "GameCore/IndexList.inl"
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/Districts.hpp"
-#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+#include "RecycledIDContainer.inl"
 
 #include <algorithm>
 
@@ -59,19 +61,12 @@ bool DiplomacyAgendaHammurabiDistricts::Apply(const GameEffects::PlayerReference
     GameCore::IndexList<int, GameCore::Definition::DistrictCollection,
         &GameCore::Definitions::GetDistrictDefinitions, void> districtCounts(0);
 
-    const auto& cities = object->GetCities();
-    auto cityIt = cities.begin();
-    const auto cityEnd = cities.end();
-    if (cityIt != cityEnd) {
-        do {
-            const auto& city = *cityIt;
-            int numDistricts = city.GetDistricts().GetNumDistricts(true, true, true, false, false);
-            if (numDistricts + 1 >= city.GetDistricts().GetNumAllowedDistricts())
-                diploAdjustment += m_bonusForFullCity;
-            else
-                diploAdjustment -= m_penaltyForEmptyCity;
-            ++cityIt;
-        } while (cityIt != cityEnd);
+    for (const auto& city : object->GetCities()) {
+        if (city.GetDistricts().GetNumDistricts(true, true, true, false, false) + 1 >=
+            city.GetDistricts().GetNumAllowedDistricts())
+            diploAdjustment += m_bonusForFullCity;
+        else
+            diploAdjustment -= m_penaltyForEmptyCity;
     }
 
     int numCities = static_cast<int>(object->GetCities().GetCount());
@@ -80,12 +75,12 @@ bool DiplomacyAgendaHammurabiDistricts::Apply(const GameEffects::PlayerReference
     for (const auto& districtDef : GameCore::Definitions::GetDistrictDefinitions()) {
         int numDistricts = object->GetDistricts().GetNumDistrictsOfType(
             static_cast<GameCore::DistrictTypes>(districtDef->GetCollectionIndex()), true, false);
-        if (numDistricts <= 0) continue;
-        numTooOften += numDistricts >= numCities * 0.75f;
-        if (numCities * 0.5f > numDistricts)
-            ++numGood;
-        else
-            continue;
+        if (numDistricts > 0) {
+            if (numDistricts >= numCities * 0.75f)
+                ++numTooOften;
+            if (numDistricts < numCities * 0.5f)
+                ++numGood;
+        }
     }
 
     diploAdjustment -= m_penaltyForBadSpread * numTooOften;

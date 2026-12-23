@@ -66,20 +66,24 @@ bool DiplomacyTradeRelations::Apply(const GameEffects::PlayerReference & object,
 
     int modifier = 0;
     if (incoming > 0) {
-        modifier = (m_applyBonusPerTradeRoute ? incoming : 1) * static_cast<int>(m_TradeBonus);
+        if (m_applyBonusPerTradeRoute)
+            modifier += m_TradeBonus * incoming;
+        else
+            modifier += m_TradeBonus;
     }
-    if (!m_onlyExamineInboundTrade && outgoing > 0 &&
-        (m_applyBonusPerTradeRoute || incoming == 0)) {
-        modifier += (m_applyBonusPerTradeRoute ? outgoing : 1) * static_cast<int>(m_TradeBonus);
+    if (!m_onlyExamineInboundTrade && (m_applyBonusPerTradeRoute || incoming == 0) && outgoing > 0) {
+        if (m_applyBonusPerTradeRoute)
+            modifier += m_TradeBonus * outgoing;
+        else
+            modifier += m_TradeBonus;
     }
 
     const bool hasWaitingTrader = HasTraderWaitingToRenew(object->GetID(), GetOwner()->GetID());
     const int routeCount = GameCore::Trade::Manager::Get().CountOutgoingRoutes(object->GetID());
-    const bool noRelevantRoutes = m_onlyExamineInboundTrade
-        ? routeCount > 0 && incoming == 0
-        : (outgoing | incoming) == 0;
-    if (noRelevantRoutes && !hasWaitingTrader) {
-        modifier -= static_cast<int>(m_noTradePenalty);
+    const bool inboundTradeProblematic = m_onlyExamineInboundTrade && routeCount > 0 && incoming == 0;
+    const bool totalTradeProblematic = !m_onlyExamineInboundTrade && outgoing == 0 && incoming == 0;
+    if (!hasWaitingTrader && (inboundTradeProblematic || totalTradeProblematic)) {
+        modifier -= m_noTradePenalty;
     }
 
     SetModifierValue(modifier);
