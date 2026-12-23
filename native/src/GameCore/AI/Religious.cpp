@@ -11,6 +11,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/GENERALIZEDASSIGNMENT_ALGORITHM/Functions.hpp"
 #include "GameCore/BoundedKnapsack.inl"
+#include "GameCore/AI/CityReligionAnalysis.hpp"
 #include "GameCore/AI/Religious.hpp"
 #include "FAutoArchive.hpp"
 #include "GameCore/AI/BeliefAnalysis.hpp"
@@ -680,6 +681,20 @@ namespace GameCore::AI {
 // Linux XP2 RVA 0x21738a0
 GameCore::PlayerTypes Religious::GetOwner() const {
     return m_player->GetID();
+}
+
+// Linux XP2 RVA 0x21738b0
+GameCore::PlotCoord Religious::GetBestCityForMissionary(
+    const GameCore::Unit::Instance* missionary) const {
+    const GameCore::IDType unitId = missionary->GetID();
+    for (const auto& conversionInfo : m_conversionInfo.get()) {
+        const auto assigned = std::find(conversionInfo.AssignedUnits.begin(),
+                                        conversionInfo.AssignedUnits.end(), unitId);
+        if (assigned != conversionInfo.AssignedUnits.end()) {
+            return conversionInfo.ReachableLocation;
+        }
+    }
+    return GameCore::PlotCoord{};
 }
 
 // Linux XP2 RVA 0x2172c40
