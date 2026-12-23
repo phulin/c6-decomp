@@ -59,7 +59,13 @@ def inline_definitions(native):
             source = Path(row["output"]).relative_to("src")
             header_path = str(source.with_suffix(".hpp"))
             if header_path not in result:
-                body = (native / "src" / source.with_suffix(".inl")).read_text()
+                inl = source.with_suffix(".inl")
+                body = (native / "src" / inl).read_text()
+                # A separate include already supplies the definitions. Pasting
+                # them into a generated header defeats the file's pragma once.
+                caller = native / row["output"]
+                if caller.is_file() and f'#include "{inl}"' in caller.read_text().splitlines():
+                    raise ValueError(f"{row['rva']} directly includes {inl}, use included evidence")
                 result[header_path] = body
             if f"// Linux XP2 RVA {row['rva']}\n" not in result[header_path]:
                 raise ValueError(f"missing inline body for {row['rva']}")
