@@ -169,8 +169,11 @@ def compile_sources(sources, profiles, tree, jobs, *, eastl=INCLUDE, inline_get=
         # through its generated move constructor at 0x21427c0.
         # NearestCityJob (0x26d8130) constructs its PlotCoord without
         # an unwind edge to Platform::Job::~Job.
+        # At 0x21676d0 the OperationTeam copy keeps its FormationPairs
+        # vector alive across six PlotCoord copies without cleanup edges.
         if (source.resolve() in (ROOT / "native/src/GameCore/Game/SecretSociety.cpp",
                                  ROOT / "native/src/GameCore/AI/InfluenceMap.cpp",
+                                 ROOT / "native/src/GameCore/AI/Operation/Operation.cpp",
                                  ROOT / "native/src/GameCore/AI/BehaviorTree/NearestCityJob.cpp",
                                  ROOT / "native/src/GameCore/Barbarian/Manager.cpp",
                                  ROOT / "native/src/GameCore/Unit/Espionage.cpp",
