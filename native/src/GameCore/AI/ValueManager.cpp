@@ -2405,150 +2405,170 @@ GameCore::FixedPoint ValueManager::Value(
     int startTurn, int endTurn, const GameCore::Player::Instance & player,
     const GameCore::City::Instance & city, const ModList * mods) {
     if (startTurn >= endTurn) return INVALID_PV;
-    const auto * const definition = GameCore::Definitions::GetProjectDefinitions().At(
+    GameCore::FixedPoint projectValue{0};
+    const auto * const & projectDef = GameCore::Definitions::GetProjectDefinitions().At(
         static_cast<unsigned>(project));
-    if (!definition) return INVALID_PV;
-    if (definition->GetMaxPlayerInstances().IsValid() &&
-        player.GetStats().GetNumProjectsAdvanced(project) >= definition->GetMaxPlayerInstances().Get())
-        return INVALID_PV;
-
-    GameCore::FixedPoint value{0};
-    if (definition->IsSpaceRace()) {
-        std::function<int(int, const GameCore::Definition::Project * const &)> depth;
-        depth = [&depth](int level, const GameCore::Definition::Project * const & current) {
-            ++level;
-            for (const auto * const & link : current->GetPrereqProjectCollectionReference()) {
-                if (link) level = std::max(level, depth(level, link->GetPrereqProjectReference()));
-            }
-            return level;
-        };
-        const int level = depth(0, definition);
-        value += NormalizePseudoYields(GameCore::FixedPoint{level * level},
-            GameCore::PSEUDOYIELD_SPACE_RACE, &player, GameCore::PlayerTypes{-1});
-        for (const auto * const & candidate : GameCore::Definitions::GetProjectDefinitions()) {
-            if (candidate && candidate->IsSpaceRace() &&
-                player.GetStats().GetNumProjectsAdvanced(static_cast<GameCore::ProjectTypes>(
-                    candidate->GetCollectionIndex())) > 0)
-                value += NormalizePseudoYields(GameCore::FixedPoint{1},
-                    GameCore::PSEUDOYIELD_SPACE_RACE, &player, GameCore::PlayerTypes{-1});
-        }
+    const auto * const & projectDef_XP2 = GameCore::Definitions::GetProject_XP2Definitions().Find(
+        projectDef->GetProjectTypeHash());
+    if (projectDef->GetMaxPlayerInstances().IsValid()) {
+        const int maxPlayerInstances = projectDef->GetMaxPlayerInstances().Get();
+        if (player.GetStats().GetNumProjectsAdvanced(project) >= maxPlayerInstances)
+            return INVALID_PV;
     }
-    for (const auto * const & dependentLink : definition->GetAntecedantProjectCollectionReference()) {
-        if (!dependentLink || !dependentLink->GetProjectReference()) continue;
-        const auto * const dependent = dependentLink->GetProjectReference();
-        const auto nextProject = static_cast<GameCore::ProjectTypes>(dependent->GetCollectionIndex());
-        const int turns = city.GetBuildQueue().GetTurnsLeft(nextProject, GameCore::FixedPoint{0});
-        const auto dependentValue = Value(nextProject, discountRate, startTurn + turns,
-                                          endTurn, player, city, nullptr);
-        value += std::max(GameCore::FixedPoint{200}, dependentValue);
-        if (dependent->GetPrereqResourceReference()) {
-            value += NormalizePseudoYields(GameCore::FixedPoint{250},
+
+    for (const auto * const & descendant : projectDef->GetAntecedantProjectCollectionReference()) {
+        if (!descendant) continue;
+        const auto * const descendantProject = descendant->GetProjectReference();
+        const auto projectType = static_cast<GameCore::ProjectTypes>(descendantProject->GetCollectionIndex());
+        const int timeToBuild = city.GetBuildQueue().GetTurnsLeft(projectType, GameCore::FixedPoint{0});
+        const auto descendantValue = Value(projectType, discountRate, startTurn + timeToBuild,
+                                           endTurn, player, city, nullptr);
+        projectValue += std::max(GameCore::FixedPoint{200}, descendantValue);
+        if (descendantProject->GetPrereqResourceReference()) {
+            projectValue += NormalizePseudoYields(GameCore::FixedPoint{250.0f},
                 GameCore::PSEUDOYIELD_NUCLEAR_WEAPON, &player, GameCore::PlayerTypes{-1});
-            value += NormalizePseudoYields(GameCore::FixedPoint{500},
+            projectValue += NormalizePseudoYields(GameCore::FixedPoint{500},
                 GameCore::PSEUDOYIELD_NUCLEAR_WEAPON, &player, GameCore::PlayerTypes{-1}) -
                 NormalizePseudoYields(GameCore::FixedPoint{500},
                     GameCore::PSEUDOYIELD_NUCLEAR_WEAPON, nullptr, GameCore::PlayerTypes{-1});
         }
     }
-    for (const auto * const & points : definition->GetGreatPersonPointsReference()) {
-        if (!points || !points->GetGreatPersonClassReference()) continue;
-        const auto * const pseudo = points->GetGreatPersonClassReference()->GetPseudoYieldReference();
-        if (!pseudo) continue;
-        int pointsPerTurn = points->GetPoints();
-        const auto progression = GameCore::Definition::Utility::NameToCostProgressionModel(
-            static_cast<int>(points->GetPointProgressionModelHash()));
-        if (progression == GameCore::CostProgressionModels::COST_PROGRESSION_GAME_PROGRESS) {
-            const int tech = player.GetTechs().GetPercentCompleteAllTechs();
-            const int civic = player.GetCulture().GetPercentCompleteAllCivics();
-            pointsPerTurn = GameCore::Rules::Economic::Get().ComputeCostEscalation(
-                progression, pointsPerTurn, points->GetPointProgressionParam1(),
-                std::max(tech, civic), &player);
+
+    if (projectDef->IsSpaceRace()) {
+        std::function<int(int, const GameCore::Definition::Project * const &)> prereqLevelCheck =
+            // Linux XP2 RVA 0x21d3e40
+            [&prereqLevelCheck](int level, const GameCore::Definition::Project * const & current) {
+                ++level;
+                for (const auto * const & link : current->GetPrereqProjectCollectionReference()) {
+                    if (link) {
+                        const auto * const descendantProject = link->GetPrereqProjectReference();
+                        level = std::max(level, prereqLevelCheck(level, descendantProject));
+                    }
+                }
+                return level;
+            };
+        const int level = prereqLevelCheck(0, projectDef);
+        projectValue += NormalizePseudoYields(GameCore::FixedPoint{level * level},
+            GameCore::PSEUDOYIELD_SPACE_RACE, &player, GameCore::PlayerTypes{-1});
+        const auto & playerStats = player.GetStats();
+        for (auto * const & candidate : GameCore::Definitions::GetProjectDefinitions()) {
+            if (candidate->IsSpaceRace() &&
+                playerStats.GetNumProjectsAdvanced(static_cast<GameCore::ProjectTypes>(
+                    candidate->GetCollectionIndex())) > 0)
+                projectValue += NormalizePseudoYields(GameCore::FixedPoint{1},
+                    GameCore::PSEUDOYIELD_SPACE_RACE, &player, GameCore::PlayerTypes{-1});
         }
-        value += NormalizePseudoYields(GameCore::FixedPoint{4 * pointsPerTurn},
-            static_cast<GameCore::PseudoYieldTypes>(pseudo->GetCollectionIndex()), &player,
-            GameCore::PlayerTypes{-1});
+    }
+    for (const auto * const & gppPoint : projectDef->GetGreatPersonPointsReference()) {
+        if (!gppPoint) continue;
+        const auto yieldType = static_cast<GameCore::PseudoYieldTypes>(
+            gppPoint->GetGreatPersonClassReference()->GetPseudoYieldReference()->GetCollectionIndex());
+        const int basePoints = gppPoint->GetPoints();
+        const int param1 = gppPoint->GetPointProgressionParam1();
+        int data1 = player.GetTechs().GetPercentCompleteAllTechs();
+        if (data1 > player.GetCulture().GetPercentCompleteAllCivics())
+            data1 = player.GetTechs().GetPercentCompleteAllTechs();
+        else
+            data1 = player.GetCulture().GetPercentCompleteAllCivics();
+        data1 = GameCore::Rules::Economic::Get().ComputeCostEscalation(
+            GameCore::CostProgressionModels::COST_PROGRESSION_GAME_PROGRESS,
+            basePoints, param1, data1, &player);
+        const auto gppValue = NormalizePseudoYields(GameCore::FixedPoint{data1}, yieldType,
+            &player, GameCore::PlayerTypes{-1});
+        projectValue += gppValue * GameCore::FixedPoint{4};
     }
 
-    const auto * const projectXP2 = GameCore::Definitions::GetProject_XP2Definitions().Find(
-        definition->GetProjectTypeHash());
-    if (definition->IsOuterDefenseRepair()) {
-        const int damage = city.GetCombat().GetHighestOuterDefenseDamage();
-        if (damage > 0) {
-            const int districts = city.GetDistricts().GetNumDistricts(false, true, false, false, false);
-            value += GameCore::FixedPoint{damage * city.GetPopulation() * districts * 10};
-        }
+    if (projectDef->IsOuterDefenseRepair() && city.GetCombat().GetHighestOuterDefenseDamage() > 0) {
+        projectValue += GameCore::FixedPoint{
+            city.GetCombat().GetHighestOuterDefenseDamage() * city.GetPopulation() *
+            city.GetDistricts().GetNumDistricts(false, true, false, false, false) * 10};
     }
 
-    if ((definition->IsUnlocksFromEffect() ||
-         (projectXP2 && projectXP2->IsUnlocksFromEffect())) &&
-        player.GetSpecialAllowedProject(project) && projectXP2) {
-        int chronology = 1;
-        if (player.GetEra() != GameCore::EraTypes{-1}) {
-            const auto * const era = GameCore::Definitions::GetEraDefinitions().At(
-                static_cast<unsigned>(player.GetEra()));
-            if (!era) return INVALID_PV;
-            chronology = era->GetChronologyIndex();
-        }
-        for (const auto * const & source : projectXP2->GetEmergencyScoreCollectionReference()) {
-            if (!source) continue;
-            const auto * const alliance = GameCore::Definitions::GetEmergencyAllianceDefinitions().Find(
-                source->GetEmergencyTypeHash());
-            if (!alliance) continue;
-            const auto emergencies = GameCore::Emergency::Manager::Get().GetPlayersEmergencies(
-                player.GetID(), static_cast<GameCore::EmergencyTypes>(alliance->GetCollectionIndex()));
-            const auto points = NormalizePseudoYields(
-                GameCore::FixedPoint{0.5f} * GameCore::FixedPoint{chronology},
-                GameCore::PSEUDOYIELD_DIPLOMATIC_VICTORY_POINT,
-                &player, GameCore::PlayerTypes{-1});
-            value += points * GameCore::FixedPoint{static_cast<int>(emergencies.size())};
-        }
-    }
-
-    GameCore::FixedPoint result = DiscountFixedAmount(value, discountRate, startTurn);
-    const auto * const projectXP1 = GameCore::Definitions::GetProject_XP1Definitions().Find(
-        definition->GetProjectTypeHash());
-    if (projectXP1 && projectXP1->GetIdentityPerCitizenChange() != 0.0f &&
-        city.GetCulturalIdentity().CalculateLoyaltyPerTurn() < GameCore::FixedPoint{0}) {
-        const GameCore::FixedPoint loyalty{
-            city.GetPopulation() * projectXP1->GetIdentityPerCitizenChange()};
-        result += DiscountTimedIncomeStream(loyalty, discountRate, 0, startTurn);
-    }
-    GameCore::AI::AiMapChanges buildingChanges;
-    if (projectXP2 && projectXP2->GetCreateBuilding()) {
-        result += Value(static_cast<GameCore::BuildingTypes>(
-                            projectXP2->GetCreateBuildingReference()->GetCollectionIndex()),
-                        discountRate, startTurn, endTurn, player, city, city.GetLocation(), buildingChanges);
-        if (projectXP2->GetBuildingCostCollectionReference().GetCount()) {
-            bool consumedBuilding = false;
-            for (const auto * const & cost : projectXP2->GetBuildingCostCollectionReference()) {
-                if (!cost || !cost->GetConsumedBuildingReference()) continue;
-                const auto * const building = cost->GetConsumedBuildingReference();
-                const auto buildingType = static_cast<GameCore::BuildingTypes>(building->GetCollectionIndex());
-                if (!city.GetBuildings().HasBuilding(buildingType)) continue;
-                result -= Value(buildingType, discountRate, startTurn, endTurn,
-                                player, city, city.GetLocation(), buildingChanges);
-                consumedBuilding = true;
+    const GameCore::FixedPoint VALUE_PER_ERA_PER_EMERGENCY{0.5f};
+    const auto & emergencyManager = GameCore::Emergency::Manager::Get();
+    if (projectDef->IsUnlocksFromEffect() ||
+        (projectDef_XP2 && projectDef_XP2->IsUnlocksFromEffect())) {
+        if (player.GetSpecialAllowedProject(project)) {
+            int eraChronology = 1;
+            if (player.GetEra() != GameCore::EraTypes{-1}) {
+                const auto * const era = GameCore::Definitions::GetEraDefinitions().At(
+                    static_cast<unsigned>(player.GetEra()));
+                eraChronology = era->GetChronologyIndex();
             }
-            if (!consumedBuilding) return INVALID_PV;
+            if (projectDef_XP2) {
+                for (const auto * const & scoreSource : projectDef_XP2->GetEmergencyScoreCollectionReference()) {
+                    if (!scoreSource) continue;
+                    const auto * const actualEmergency =
+                        GameCore::Definitions::GetEmergencyAllianceDefinitions().Find(
+                            scoreSource->GetEmergencyTypeHash());
+                    if (!actualEmergency) continue;
+                    const auto curEmergencies = emergencyManager.GetPlayersEmergencies(
+                        player.GetID(), static_cast<GameCore::EmergencyTypes>(
+                            actualEmergency->GetCollectionIndex()));
+                    const auto emergencyValue = NormalizePseudoYields(
+                        VALUE_PER_ERA_PER_EMERGENCY * GameCore::FixedPoint{eraChronology},
+                        GameCore::PSEUDOYIELD_DIPLOMATIC_VICTORY_POINT,
+                        &player, GameCore::PlayerTypes{-1});
+                    projectValue += emergencyValue *
+                        GameCore::FixedPoint{static_cast<int>(curEmergencies.size())};
+                }
+            }
+        }
+    }
+
+    projectValue = DiscountFixedAmount(projectValue, discountRate, startTurn);
+    const auto * const projectDef_XP1 = GameCore::Definitions::GetProject_XP1Definitions().Find(
+        projectDef->GetProjectTypeHash());
+    if (projectDef_XP1 && projectDef_XP1->GetIdentityPerCitizenChange() != 0.0f &&
+        city.GetCulturalIdentity().CalculateLoyaltyPerTurn() < GameCore::FixedPoint{0}) {
+        projectValue += DiscountTimedIncomeStream(
+            GameCore::FixedPoint{
+                city.GetPopulation() * projectDef_XP1->GetIdentityPerCitizenChange()},
+            discountRate, 0, startTurn);
+    }
+
+    GameCore::AI::AiMapChanges buildingChanges;
+    if (projectDef_XP2 && projectDef_XP2->GetCreateBuilding()) {
+        projectValue += Value(static_cast<GameCore::BuildingTypes>(
+                                  projectDef_XP2->GetCreateBuildingReference()->GetCollectionIndex()),
+                              discountRate, startTurn, endTurn, player, city,
+                              GameCore::PlotCoord{}, buildingChanges);
+        const auto & buildingCosts = projectDef_XP2->GetBuildingCostCollectionReference();
+        auto cost = buildingCosts.begin();
+        const auto costEnd = buildingCosts.end();
+        if (cost != costEnd) {
+            bool hasConsumableBuilding = false;
+            for (; cost != costEnd; ++cost) {
+                if (city.GetBuildings().HasBuilding(static_cast<GameCore::BuildingTypes>(
+                        (*cost)->GetConsumedBuildingReference()->GetCollectionIndex()))) {
+                    projectValue -= Value(static_cast<GameCore::BuildingTypes>(
+                                              (*cost)->GetConsumedBuildingReference()->GetCollectionIndex()),
+                                          discountRate, startTurn, endTurn, player, city,
+                                          GameCore::PlotCoord{}, buildingChanges);
+                    hasConsumableBuilding = true;
+                }
+            }
+            if (!hasConsumableBuilding) return INVALID_PV;
         }
     }
 
     if (!mods) {
-        const auto & projectMods = GameCore::Context::Globals::GetGame()->GetGlobalAi()
+        const auto & projectMods = GameCore::Game::GetInstance().GetGlobalAi()
             .GetProjectModifierAnalyzers();
-        if (static_cast<unsigned>(project) >= projectMods.size()) return INVALID_PV;
-        mods = &projectMods[static_cast<unsigned>(project)];
+        mods = &projectMods[static_cast<size_t>(project)];
     }
-    GameCore::AI::GameModifierAnalysis analysis;
-    analysis.StartTurn = startTurn;
-    analysis.TimeHorizon = endTurn;
-    analysis.Player = &player;
-    analysis.City = &city;
-    analysis.Project = project;
-    analysis.DiscountRate = discountRate.AsFloat();
-    GameCore::AI::AiMapChanges changes;
-    result += ModifierValue(analysis, *mods, changes);
-    return result;
+    GameCore::AI::GameModifierAnalysis modAnalysis;
+    modAnalysis.StartTurn = startTurn;
+    modAnalysis.TimeHorizon = endTurn;
+    modAnalysis.Player = &player;
+    modAnalysis.City = &city;
+    modAnalysis.Project = project;
+    modAnalysis.DiscountRate = discountRate.AsFloat();
+    if (mods->size()) {
+        GameCore::AI::AiMapChanges changes;
+        projectValue += ModifierValue(modAnalysis, *mods, changes);
+    }
+    return projectValue;
 }
 
 // Linux XP2 RVA 0x21c9530
@@ -2819,13 +2839,17 @@ GameCore::FixedPoint ValueManager::Value(
             player.GetGrandStrategicAI().IsProjectFavored(projectType) ? 4 : 1};
         if (project->IsSpaceRace()) {
             std::function<int(int, const GameCore::Definition::Project * const &)> depth =
+                // Linux XP2 RVA 0x21d3f90
                 [&depth](int level, const GameCore::Definition::Project * const & current) {
-                ++level;
-                for (const auto * const & link : current->GetPrereqProjectCollectionReference()) {
-                    if (link) level = std::max(level, depth(level, link->GetPrereqProjectReference()));
-                }
-                return level;
-            };
+                    ++level;
+                    for (const auto * const & link : current->GetPrereqProjectCollectionReference()) {
+                        if (link) {
+                            const auto * const descendantProject = link->GetPrereqProjectReference();
+                            level = std::max(level, depth(level, descendantProject));
+                        }
+                    }
+                    return level;
+                };
             const int steps = depth(0, project);
             projectValue = NormalizePseudoYields(GameCore::FixedPoint{steps * steps},
                 GameCore::PSEUDOYIELD_SPACE_RACE, &player, GameCore::PlayerTypes{-1}) *
