@@ -9,6 +9,14 @@
 #include "GameCore/Definition/Yield.hpp"
 
 namespace GameCore::AI {
+extern CitySiteConditions YIELD_TOTAL;
+extern CitySiteConditions YIELD_INNER;
+extern CitySiteConditions SPECIFIC_RESOURCE;
+extern CitySiteConditions SPECIFIC_FEATURE;
+extern CitySiteConditions RESOURCE_CLASS;
+}
+
+namespace GameCore::AI {
 
 // Linux XP2 RVA 0x2192520
 CitySiteEvaluation::CitySiteEvaluation() : ThresholdValue(0), Value(0) {
@@ -29,32 +37,38 @@ namespace GameCore::AI {
 
 // Linux XP2 RVA 0x2192660
 void CitySiteEvaluation::AddSubValue(int value, const ::String::Basic & subType) {
-    // Resolve the condition indices from the active repository (0x1fc8bf5 onward).
-    const auto matches = [this](const char* name) {
-        return Condition == Types::GetIndex(static_cast<CitySiteConditions>(Utilities::MakeHash(name)));
-    };
-    const auto add = [value](int& slot) { slot = static_cast<int>(static_cast<unsigned>(slot) + value); };
-    if (matches("Total Yield") || matches("Inner Ring Yield")) {
-        if (const auto* row = Definitions::GetYieldDefinitions().Find(Utilities::MakeHash(subType.c_str())))
-            add(YieldValues.at(row->GetCollectionIndex()));
-    } else if (matches("Specific Resource")) {
-        if (const auto* row = Definitions::GetResourceDefinitions().Find(Utilities::MakeHash(subType.c_str())))
-            add(ResourceValues.at(row->GetCollectionIndex()));
-    } else if (matches("Specific Feature")) {
+    if (Condition == YIELD_TOTAL || Condition == YIELD_INNER) {
+        if (const auto* yield = Definitions::GetYieldDefinitions().Find(
+                Utilities::MakeHash(subType.c_str())))
+            YieldValues[yield->GetCollectionIndex()] += value;
+        return;
+    }
+    if (Condition == SPECIFIC_RESOURCE) {
+        if (const auto* resource = Definitions::GetResourceDefinitions().Find(
+                Utilities::MakeHash(subType.c_str())))
+            ResourceValues[resource->GetCollectionIndex()] += value;
+        return;
+    }
+    if (Condition == SPECIFIC_FEATURE) {
         const auto& features = Definitions::GetFeatureDefinitions();
-        const auto* row = features.Find(Utilities::MakeHash(subType.c_str()));
-        if (!row) return;
-        auto& slot = FeatureValues.at(row->GetCollectionIndex());
-        if (row->IsNaturalWonder()) {
-            // 0x21927ad indexes the matched feature again for every natural wonder.
-            for (const auto& feature : features)
-                if (feature->IsNaturalWonder()) add(slot);
-        } else add(slot);
-    } else if (matches("Resource Class")) {
+        const auto* matchedFeature = features.Find(Utilities::MakeHash(subType.c_str()));
+        if (!matchedFeature) return;
+        if (matchedFeature->IsNaturalWonder()) {
+            const auto& allFeatures = Definitions::GetFeatureDefinitions();
+            for (const auto& feature : allFeatures) {
+                if (feature->IsNaturalWonder())
+                    FeatureValues[matchedFeature->GetCollectionIndex()] += value;
+            }
+        } else {
+            FeatureValues[matchedFeature->GetCollectionIndex()] += value;
+        }
+        return;
+    }
+    if (Condition == RESOURCE_CLASS) {
         const auto hash = Utilities::MakeHash(subType.c_str());
-        if (hash == Utilities::MakeHash("RESOURCECLASS_BONUS")) add(ResourceClassValues[0]);
-        else if (hash == Utilities::MakeHash("RESOURCECLASS_LUXURY")) add(ResourceClassValues[1]);
-        else if (hash == Utilities::MakeHash("RESOURCECLASS_STRATEGIC")) add(ResourceClassValues[2]);
+        if (hash == Utilities::MakeHash("RESOURCECLASS_BONUS")) ResourceClassValues[0] += value;
+        else if (hash == Utilities::MakeHash("RESOURCECLASS_LUXURY")) ResourceClassValues[1] += value;
+        else if (hash == Utilities::MakeHash("RESOURCECLASS_STRATEGIC")) ResourceClassValues[2] += value;
     }
 }
 
