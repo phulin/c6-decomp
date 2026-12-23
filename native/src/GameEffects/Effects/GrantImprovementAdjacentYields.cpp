@@ -4,13 +4,14 @@
 #include "GameEffects/Effects/GrantImprovementAdjacentYields.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Feature.hpp"
 #include "GameCore/Definition/GreatPersonClass.hpp"
 #include "GameCore/Definition/Improvement.hpp"
 #include "GameCore/Definition/Resource.hpp"
 #include "GameCore/Definition/Terrain.hpp"
-#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Definition/Yield.inl"
 #include "GameCore/Definitions/GetYieldDefinitions.hpp"
 #include "GameCore/Map/IInstance.hpp"
 #include "GameCore/Map/Improvement/Instance.hpp"
@@ -48,13 +49,14 @@ bool GrantImprovementAdjacentYields::Apply(const GameEffects::ModifierObjectRefe
     auto * plotInterface = object->QueryInterface<GameEffects::IPlotInterface>();
     auto * map = GameCore::Context::Globals::EditMap();
     bool result = false;
-    if (plotInterface && map && plotInterface->GetPlotLocation().IsValid()) {
+    if (map && plotInterface && plotInterface->GetPlotLocation().IsValid()) {
         GameCore::Map::Improvement::Instance rImprovement =
             map->EditPlot(plotInterface->GetPlotLocation())->EditImprovement();
         if (rImprovement.IsValid()) {
             Data::TypedVariant kInternalData;
-            if (auto * pInternalData = static_cast<Data::TypedVariantKeyedContainer *>(
-                    rImprovement.EditProperties().GetManager()->CreateVariantMap(kInternalData))) {
+            auto * pInternalData = static_cast<Data::TypedVariantKeyedContainer *>(
+                    rImprovement.EditProperties().GetManager()->CreateVariantMap(kInternalData));
+            if (pInternalData) {
                 for (int dir = 0; dir < 6; ++dir) {
                     const GameCore::Map::Plot::Instance * neighbor = map->GetAdjacentPlot(
                         plotInterface->GetPlotLocation(), static_cast<GameCore::DirectionTypes>(dir));

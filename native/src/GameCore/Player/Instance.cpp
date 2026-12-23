@@ -926,11 +926,6 @@ const GameCore::Player::GreatPeoplePoints & Instance::GetGreatPeoplePoints() con
     return *m_pkGreatPeoplePoints;
 }
 
-// Linux XP2 RVA 0x20a8cb0
-GameCore::Player::Cities & Instance::EditCities() {
-    return *m_pkCities;
-}
-
 // Linux XP2 RVA 0x20e0980
 const GameCore::Player::Improvements & Instance::GetImprovements() const {
     return *m_pkImprovements;

@@ -40,11 +40,6 @@ void GameCore::Definition::Yield::SetCollectionIndex(uint32 index) {
     this->m_CollectionIndex = index;
 }
 
-// Linux XP2 RVA 0x24295a0
-uint32 GameCore::Definition::Yield::GetYieldTypeHash() const {
-    return m_YieldTypeHash;
-}
-
 namespace GameCore::Definition {
 
 // Linux XP2 RVA 0x1fe47c0

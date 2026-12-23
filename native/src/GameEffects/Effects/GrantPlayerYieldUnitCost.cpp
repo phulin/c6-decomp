@@ -39,28 +39,28 @@ bool GrantPlayerYieldUnitCost::Initialize(const EffectParameters& parameters) {
 }
 
 // Linux XP2 RVA 0x236c3d0
-bool GrantPlayerYieldUnitCost::Apply(GameEffects::UnitReference kUnitInfo) {
-    if (!kUnitInfo) return false;
-
-    GameCore::Player::Instance & kPlayer =
-        GameCore::Context::Globals::GetPlayer(kUnitInfo->GetOwner());
-    const auto unit = GameCore::Definitions::GetUnitDefinitions().At(
-        static_cast<uint32_t>(kUnitInfo->GetType()));
-    if (!unit) return false;
-
-    const int iPurchaseCost = GameCore::Rules::Economic::Get()
-        .CalculatePurchaseCostFromProductionCost(unit->GetCost(), GameCore::YIELD_GOLD);
-    const FixedPointT<8u> xCost(
-        GameCore::Rules::Economic::Get().AdjustForGameSpeed(iPurchaseCost));
-    if (!(xCost > FixedPointT<8u>(0))) return false;
-
-    const int iPercentOfCost = m_UnitCostPercent;
-    const FixedPointT<8u> xAmount = xCost * FixedPointT<8u>(iPercentOfCost)
-        / FixedPointT<8u>(100);
-    if (!(xAmount > FixedPointT<8u>(0))) return false;
-
-    kPlayer.GrantYield(m_Yield, FixedPointT<8u>(xAmount.AsInt()));
-    return true;
+bool GrantPlayerYieldUnitCost::Apply(GameEffects::UnitReference object) {
+    if (object) {
+        GameCore::Player::Instance & kPlayer = GameCore::Context::Globals::GetPlayer(object->GetOwner());
+        const auto kUnitInfo = GameCore::Definitions::GetUnitDefinitions().At(
+            static_cast<uint32_t>(object->GetType()));
+        if (kUnitInfo) {
+            const int iPurchaseCost = GameCore::Rules::Economic::Get()
+                .CalculatePurchaseCostFromProductionCost(kUnitInfo->GetCost(), GameCore::YIELD_GOLD);
+            const FixedPointT<8u> xCost(
+                GameCore::Rules::Economic::Get().AdjustForGameSpeed(iPurchaseCost));
+            if (xCost > FixedPointT<8u>(0)) {
+                const int iPercentOfCost = m_UnitCostPercent;
+                const FixedPointT<8u> xAmount = xCost * FixedPointT<8u>(iPercentOfCost)
+                    / FixedPointT<8u>(100);
+                if (xAmount > FixedPointT<8u>(0)) {
+                    kPlayer.GrantYield(m_Yield, FixedPointT<8u>(xAmount.AsInt()));
+                    return true;
+                }
+            }
+        }
+    }
+    return false;
 }
 
 } // namespace GameEffects::Effects

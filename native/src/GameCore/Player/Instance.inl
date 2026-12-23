@@ -65,4 +65,9 @@ inline GameCore::AI::Tactical & Instance::GetTacticalAI() {
     return *m_pkTacticalAI;
 }
 
+// Linux XP2 RVA 0x20a8cb0
+inline GameCore::Player::Cities & Instance::EditCities() {
+    return *m_pkCities;
+}
+
 } // namespace GameCore::Player

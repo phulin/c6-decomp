@@ -43,26 +43,26 @@ bool GrantFreeUnitByDomain::Apply(GameEffects::UnitReference object) {
     const GameCore::DomainTypes eUnitDomain = GameCore::Definition::Utility::NameToDomainType(
         GameCore::Utilities::MakeHash(m_Domain.c_str()));
     const GameCore::UnitTypes eBestUnit = kPlayer.GetStats().GetBestUnitOfDomain(eUnitDomain);
-    bool result = true;
     if (eBestUnit != GameCore::UnitTypes::NO_UNIT) {
         const GameCore::Map::Plot::Instance * plot = object->GetPlot();
         GameCore::PlotCoord spawnLocation = plot->GetLocation();
+        GameCore::Unit::Instance * pkUnit = nullptr;
         if (spawnLocation.IsValid()) {
             const GameCore::Definition::Unit * kUnitInfo = GameCore::Definitions::GetUnitDefinitions().At(
                 static_cast<uint32_t>(eBestUnit));
             GameCore::Unit::InitializationParameters params;
             params.m_eUnitTypeHash = GameCore::Utilities::MakeHash(kUnitInfo->GetUnitType());
-            GameCore::Unit::Instance * pkUnit = GameCore::Unit::Manager::Edit().InitUnit(
+            pkUnit = GameCore::Unit::Manager::Edit().InitUnit(
                 &kPlayer, spawnLocation, params);
-            if (pkUnit == nullptr) {
-                result = false;
-            } else {
+            if (pkUnit != nullptr) {
                 GameCore::Context::Globals::GetGame()->GetSignals().OnUnitInitialized.Dispatch(pkUnit, nullptr);
                 kPlayer.EditStats().UnitConstructed(pkUnit);
+            } else {
+                return false;
             }
         }
     }
-    return result;
+    return true;
 }
 
 // Linux XP2 RVA 0x236b360
