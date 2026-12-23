@@ -1,15 +1,10 @@
 #include "String/BasicT.inl"
 #include "GameCore/Optional.inl"
-#include "GameCore/Definition/HeroClass.hpp"
+#include "GameCore/Definition/HeroClass.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Utilities/Functions.hpp"
-
-// Linux XP2 RVA 0x20e32f0
-uint32 GameCore::Definition::HeroClass::GetCollectionIndex() const {
-    return m_CollectionIndex;
-}
 
 // Linux XP2 RVA 0x2239a40
 void GameCore::Definition::HeroClass::SetDatabaseRowId(int32 rowId) {
