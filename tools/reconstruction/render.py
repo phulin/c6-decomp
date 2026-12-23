@@ -448,7 +448,10 @@ def _render(record, records, problems, parents, anonymous):
         "GameCore::AI::Move": [("MoveList", "0x215a7b8, 0x215a7c6")],
         "GameCore::AI::CityKnowledge": [("CivKnowledge", "0x20014c0, 0x20014d4, 0x2000c46")],
         "GameCore::AI::BarbarianKnowledge": [("CivKnowledge", "0x2000920")],
-        "GameCore::AI::Control::Contract": [("Handle", "0x2018310, 0x2018430")],
+        "GameCore::AI::Control::UnitRequestContract": [("Factory", "0x201ca67")],
+        "GameCore::AI::Control::Contract": [
+            ("Handle", "0x2018310, 0x2018430"),
+            ("Factory", "0x201cb53, 0x201cb75")],
         "GameCore::AI::CityBuild": [
             ("GameCore::City::Instance", "0x2898780"),
             ("CityManager", "0x1fcfaed, 0x1fcfa60"),

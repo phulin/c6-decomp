@@ -98,6 +98,9 @@ class RenderTest(unittest.TestCase):
 
     def test_control_handle_can_manage_contract_references(self):
         self.assertIn("friend class Handle;", self.draw(record("GameCore::AI::Control::Contract")))
+        self.assertIn("friend class Factory;", self.draw(record("GameCore::AI::Control::UnitRequestContract")))
+        self.assertIn("friend class Factory;", self.draw(record("GameCore::AI::Control::Contract")))
+        self.assertIn("friend class Factory;", self.draw(record("GameCore::AI::Control::UnitRequestContract")))
         self.assertIn("friend class MoveList;", self.draw(record("GameCore::AI::Move")))
 
     def test_civ_knowledge_can_read_city_and_camp_observations(self):
