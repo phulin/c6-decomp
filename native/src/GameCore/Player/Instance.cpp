@@ -137,6 +137,7 @@ GameCore::Map::Player::Visibility::Instance & Instance::EditVisibility() {
 // Linux XP2 RVA 0x2b30eb0
 void GameCore::Player::Instance::InitializeCivilization() {
 }
+
 #include "GameCore/Game/Processor.hpp"
 #include "GameCore/Phase/Processor.hpp"
 #include <algorithm>
@@ -162,6 +163,28 @@ void GameCore::Player::Instance::InitializeCivilization() {
 #include "FixedPointT.inl"
 
 namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2b30cd0
+void Instance::InitializeAiSystems() {
+    if (!GameCore::AI::GlobalAi::IsInstanced()) return;
+    if (!GameCore::AI::GlobalAi::Get().IsInitialized()) return;
+
+    m_pkAiControlManager->Initialize(this);
+    m_pkUnitPlanningManager->Initialize(this);
+    m_pkInfluenceMap->Initialize(this);
+    m_pkCityAIManager->Initialize(this);
+    m_pkCultureAi->Initialize(this);
+    m_pkDiplomaticAi->Initialize(this);
+    m_pkEconomicAI->Initialize(this);
+    GameCore::AI::Governors::Edit(this).Initialize(this);
+    m_pkGrandStrategicAI->Initialize(this);
+    m_pkHomelandAI->Initialize(this);
+    m_pkMilitaryAI->Initialize(this);
+    m_pkResearchAI->Initialize(this);
+    m_pkTacticalAI->Initialize(this);
+    m_pkTargetingAI->Initialize(this);
+    m_pkBehaviorMonitor->Initialize(this);
+}
 
 // Linux XP2 RVA 0x2b2c900
 Instance::Instance(GameCore::PlayerTypes eID)
