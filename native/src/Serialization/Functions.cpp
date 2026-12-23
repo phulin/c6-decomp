@@ -441,7 +441,9 @@ namespace Serialization {
 
 // Linux XP2 RVA 0x2083d80
 ::Serialization::OStream & operator<<(::Serialization::OStream & out, const GameCore::AI::DiplomaticPreference & preference) {
-    return out << int(preference);
+    const int value = static_cast<int>(preference);
+    out << value;
+    return out;
 }
 
 // Linux XP2 RVA 0x23f8480
@@ -449,21 +451,39 @@ namespace Serialization {
     unsigned count = 0;
     in >> count;
     objects.resize(count);
-    for (auto& object : objects) in >> object;
+    for (unsigned i = 0; i < count; ++i) in >> objects[i];
     return in;
 }
 
 // Linux XP2 RVA 0x23f85e0
 ::Serialization::OStream & operator<<(::Serialization::OStream & out, const ::Types::GUID & guid) {
-    out << guid.data1 << guid.data2 << guid.data3;
-    for (auto byte : guid.data4) out << byte;
+    out << guid.data1;
+    out << guid.data2;
+    out << guid.data3;
+    out << guid.data4[0];
+    out << guid.data4[1];
+    out << guid.data4[2];
+    out << guid.data4[3];
+    out << guid.data4[4];
+    out << guid.data4[5];
+    out << guid.data4[6];
+    out << guid.data4[7];
     return out;
 }
 
 // Linux XP2 RVA 0x23f8680
 ::Serialization::IStream & operator>>(::Serialization::IStream & in, ::Types::GUID & guid) {
-    in >> guid.data1 >> guid.data2 >> guid.data3;
-    for (auto& byte : guid.data4) in >> byte;
+    in >> guid.data1;
+    in >> guid.data2;
+    in >> guid.data3;
+    in >> guid.data4[0];
+    in >> guid.data4[1];
+    in >> guid.data4[2];
+    in >> guid.data4[3];
+    in >> guid.data4[4];
+    in >> guid.data4[5];
+    in >> guid.data4[6];
+    in >> guid.data4[7];
     return in;
 }
 
@@ -493,12 +513,14 @@ namespace Serialization {
 
 // Linux XP2 RVA 0x2c9aba0
 ::Serialization::OStream & operator<<(::Serialization::OStream & out, const GameCore::PlayerTypes & player) {
-    return out << static_cast<int>(player);
+    const int value = static_cast<int>(player);
+    out << value;
+    return out;
 }
 
 // Linux XP2 RVA 0x2c9abd0
 ::Serialization::IStream & operator>>(::Serialization::IStream & in, GameCore::PlayerTypes & player) {
-    int word{};
+    int word;
     in >> word;
     player = static_cast<GameCore::PlayerTypes>(word);
     return in;
@@ -519,7 +541,7 @@ namespace Serialization {
 // Linux XP2 RVA 0x2d51b90
 ::Serialization::OStream & operator<<(::Serialization::OStream & out, const std::string & text) {
     out << static_cast<unsigned int>(text.size());
-    for (char c : text) out << c;
+    for (unsigned int i = 0; i < text.size(); ++i) out << text.at(i);
     return out;
 }
 
@@ -527,9 +549,8 @@ namespace Serialization {
 ::Serialization::IStream & operator>>(::Serialization::IStream & in, std::string & text) {
     unsigned int size = 0;
     in >> size;
-    if (size > in.GetSizeLeft()) throw std::runtime_error("short string body");
     text.resize(size, 'z');
-    for (char& c : text) in >> c;
+    for (unsigned int i = 0; i < size; ++i) in >> text.at(i);
     return in;
 }
 
