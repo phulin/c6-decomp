@@ -270,14 +270,14 @@ void Instance::AddReachablePosition(const GameCore::PlotCoord & location, const 
             if (checkForNextTurnAttack) {
                 const GameCore::Map::ComponentIDFixedVector & mapLayerUnits =
                     map->GetUnits().GetUnits(targetLocation, m_uiUnitLayerID);
-                bool alreadyOnList = true;
+                bool canMoveAndAttack = true;
                 for (const GameCore::Player::ComponentID & plotUnit : mapLayerUnits) {
                     if (plotUnit.GetOwner() != m_eUnitOwner) {
-                        alreadyOnList = false;
+                        canMoveAndAttack = false;
                         break;
                     }
                 }
-                if (alreadyOnList) distance = 0;
+                if (canMoveAndAttack) distance = 0;
             }
             if (movesRemaining == GameCore::FixedPoint(0) ||
                 (moveLocation != m_kUnitLocation && !m_bUnitCanAttackAfterMoving))
