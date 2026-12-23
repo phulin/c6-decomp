@@ -6,8 +6,9 @@
 #include "GameCore/AI/Control/Manager.hpp"
 #include "GameCore/AI/Operation/Operation.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
-#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/Units.hpp"
+#include "Types/Vector.inl"
 
 namespace GameCore::AI::BehaviorTree {
 
@@ -27,12 +28,12 @@ ACTION_STATE BarbarianRecruitNode::Update(
     barbarians.AdjustForceNeeded(
         *myData.TribeNumber.Get(), numMeleeNeeded, numRangedNeeded, numSiegeNeeded, numSupportNeeded,
         currentTree.GetTrigger().Handicap,
-        myData.RaidingParty.Get() ? *myData.RaidingParty.Get() : false);
+        myData.RaidingParty.Get() != nullptr && *myData.RaidingParty.Get());
 
     const Definition::BarbarianAttackForce * const & attackForceDef =
         barbarians.GetAttackForceForTribe(
             *myData.TribeNumber.Get(), currentTree.GetTrigger().Handicap,
-            myData.RaidingParty.Get() ? *myData.RaidingParty.Get() : false);
+            myData.RaidingParty.Get() != nullptr && *myData.RaidingParty.Get());
     BarbarianRecruiter recruiter(
         *myData.TribeNumber.Get(), numMeleeNeeded, numRangedNeeded, numSiegeNeeded,
         numSupportNeeded, attackForceDef);
@@ -42,17 +43,18 @@ ACTION_STATE BarbarianRecruitNode::Update(
 
     IdList myUnits;
     owner.GetAiControlManager().GetMyUnits(currentTree.GetControlId(), myUnits);
-    if (myUnits.size() == 0) {
+    if (myUnits.size() > 0) {
+        Operation::Operation * op = currentTree.EditOperation();
+        if (op) {
+            for (uint & unitId : myUnits) {
+                op->AssignToTeam(owner.GetUnits().Find(unitId), 0);
+            }
+        }
+        return ACTION_STATE::BT_SUCCESS;
+    } else {
         barbarians.SetNeededSpawns(*myData.TribeNumber.Get(), recruiter.GetNeededUnitTags());
         return ACTION_STATE::BT_RUNNING;
     }
-
-    if (Operation::Operation * op = currentTree.EditOperation()) {
-        for (uint & unitId : myUnits) {
-            op->AssignToTeam(owner.GetUnits().Find(unitId), 0);
-        }
-    }
-    return ACTION_STATE::BT_SUCCESS;
 }
 
 } // namespace GameCore::AI::BehaviorTree

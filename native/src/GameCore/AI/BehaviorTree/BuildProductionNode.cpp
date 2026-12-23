@@ -10,15 +10,16 @@
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/Plot/CityAttributes.hpp"
-#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/Unit/Commands/Command.hpp"
 #include "GameCore/Unit/Commands/DistrictProduction.hpp"
 #include "GameCore/Unit/Commands/Manager.hpp"
 #include "GameCore/Unit/Commands/Request.hpp"
 #include "GameCore/Unit/Commands/WonderProduction.hpp"
-#include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Unit/Instance.inl"
 #include "GameCore/PlotCoord.hpp"
+#include "Types/Vector.inl"
 
 namespace GameCore::AI::BehaviorTree {
 
@@ -73,14 +74,11 @@ ACTION_STATE BuildProductionNode::Update(
         if (owner.GetUnitModifiedDistrictPercent() <= 0) {
             return ACTION_STATE::BT_FAILURE;
         }
-    } else {
-        return ACTION_STATE::BT_FAILURE;
     }
 
     GameCore::IdList myUnits;
     owner.GetAiControlManager().GetMyUnits(currentTree.GetControlId(), myUnits);
-    ACTION_STATE result = ACTION_STATE::BT_SUCCESS;
-    if (myUnits.size() == 0) return result;
+    if (myUnits.size() == 0) return ACTION_STATE::BT_SUCCESS;
 
     myData.ChosenBuilder = UINT32_MAX;
     GameCore::Unit::Instance * chosenBuilder = nullptr;
@@ -88,29 +86,27 @@ ACTION_STATE BuildProductionNode::Update(
     for (auto it = myUnits.begin(); it != myUnits.end(); ++it) {
         GameCore::Unit::Instance * builder = owner.GetUnits().Find(*it);
         if (builder && builder->GetBuildCharges() > 0) {
-            if (builder->GetLocation() == location) {
+            if (builder->GetLocation() == location ||
+                (builder->GetAiPlanner() &&
+                 builder->GetAiPlanner()->CanReach(location, 1, true, 0, nullptr))) {
+                myData.ChosenBuilder = builder->GetID();
                 chosenBuilder = builder;
+                break;
             } else if (builder->GetAiPlanner() &&
-                builder->GetAiPlanner()->CanReach(location, 1, true, 0, nullptr)) {
-                chosenBuilder = builder;
-            } else if (builder->GetAiPlanner() &&
-                builder->GetAiPlanner()->CanReach(location, 1, false, 0, nullptr)) {
+                       builder->GetAiPlanner()->CanReach(location, 1, false, 0, nullptr)) {
                 hasUnitOnWay = true;
             }
-            if (chosenBuilder) break;
         }
     }
 
-    if (chosenBuilder) myData.ChosenBuilder = chosenBuilder->GetID();
-    if (myData.ChosenBuilder != UINT32_MAX) {
-        if (!myData.Release.Get() || *myData.Release.Get()) {
-            chosenBuilder->SetAiController(UINT32_MAX);
-        }
-    } else {
-        result = static_cast<ACTION_STATE>(hasUnitOnWay);
-        result = static_cast<ACTION_STATE>((static_cast<unsigned int>(result) & 1u) ^ 3u);
+    if (myData.ChosenBuilder == UINT32_MAX) {
+        if (hasUnitOnWay) return ACTION_STATE::BT_RUNNING;
+        return ACTION_STATE::BT_FAILURE;
     }
-    return result;
+    if (!myData.Release.Get() || *myData.Release.Get()) {
+        chosenBuilder->SetAiController(UINT32_MAX);
+    }
+    return ACTION_STATE::BT_SUCCESS;
 }
 
 } // namespace GameCore::AI::BehaviorTree
