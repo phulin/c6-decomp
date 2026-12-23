@@ -556,16 +556,22 @@ uint Instance::GetAdjacentNonRevealedCount(int iX, int iY) const {
 
 // Linux XP2 RVA 0x2bbb9e0
 bool Instance::IsVisible(const Unit::Instance * pkUnit) const {
-    if (!pkUnit) return false;
-    const auto location = pkUnit->GetLocation();
-    if (!location.IsValid() || !IsVisible(location)) return false;
-    if (pkUnit->GetOwner() != m_ePlayer && pkUnit->HasHiddenVisibility() &&
-        !IsLayerVisible(location, m_pkParent->GetHiddenVisibilityLayerID(HiddenVisibilityTypes{0}))) return false;
-    if (!pkUnit->GetDefinition()) return false;
-    if (pkUnit->GetDefinition()->IsTeamVisibility()) {
-        if (pkUnit->GetOwner() != m_ePlayer) return false;
+    if (pkUnit) {
+        PlotCoord kLocation = pkUnit->GetLocation();
+        if (kLocation.IsValid() && IsVisible(kLocation)) {
+            if (pkUnit->GetOwner() == m_ePlayer || !pkUnit->HasHiddenVisibility() ||
+                IsLayerVisible(kLocation, m_pkParent->GetHiddenVisibilityLayerID(HiddenVisibilityTypes{0}))) {
+                const auto* pUnitDef = pkUnit->GetDefinition();
+                if (pUnitDef) {
+                    if (pkUnit->GetDefinition()->IsTeamVisibility()) {
+                        if (pkUnit->GetOwner() != m_ePlayer) return false;
+                    }
+                    return true;
+                }
+            }
+        }
     }
-    return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2bbbac0

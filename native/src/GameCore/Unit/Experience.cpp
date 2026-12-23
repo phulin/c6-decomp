@@ -58,29 +58,30 @@ GameCore::Player::Instance& Experience::EditPlayer() {
 
 // Linux XP2 RVA 0x2c181d0
 bool Experience::CanEarnPromotion(UnitPromotionTypes ePromotion, bool bIgnoreRandomPromotionCheck) const {
-    const auto* promotion = GameCore::Definitions::GetUnitPromotionDefinitions().At(
+    const auto* const pPromotionInfo = GameCore::Definitions::GetUnitPromotionDefinitions().At(
         static_cast<unsigned int>(ePromotion));
-    if (!promotion || m_abPromotionsEarned[static_cast<int>(ePromotion)]) return false;
+    if (!pPromotionInfo) return false;
+    if (m_abPromotionsEarned[static_cast<int>(ePromotion)]) return false;
 
-    const auto* unit = GameCore::Definitions::GetUnitDefinitions().At(
-        static_cast<unsigned int>(m_pUnit->GetType()));
-    if (!bIgnoreRandomPromotionCheck && unit->GetNumRandomChoices() > 0 &&
-        !GetPlayer().GetUnits().IsProposedPromotion(m_pUnit->GetID(), ePromotion)) return false;
-
-    if (!GameCore::Rules::Combat::Get().IsPromotionOfValidClass(m_pUnit->GetType(), ePromotion)) return false;
-
-    promotion = GameCore::Definitions::GetUnitPromotionDefinitions().At(static_cast<unsigned int>(ePromotion));
-    const auto& prerequisites = promotion->GetPrereqUnitPromotionCollection();
-    bool hasPrereq = true;
-    for (const auto* it : prerequisites) {
-        const auto prerequisite = it->GetPrereqUnitPromotionReference()->GetCollectionIndex();
-        if (HasPromotion(static_cast<UnitPromotionTypes>(prerequisite))) {
-            hasPrereq = true;
-            break;
+    {
+        const auto* const pUnitInfo = GameCore::Definitions::GetUnitDefinitions().At(
+            static_cast<unsigned int>(m_pUnit->GetType()));
+        if (!bIgnoreRandomPromotionCheck && pUnitInfo->GetNumRandomChoices() > 0) {
+            if (!GetPlayer().GetUnits().IsProposedPromotion(m_pUnit->GetID(), ePromotion)) return false;
         }
-        hasPrereq = false;
     }
-    return hasPrereq;
+    if (GameCore::Rules::Combat::Get().IsPromotionOfValidClass(m_pUnit->GetType(), ePromotion)) {
+        const auto& kPromotions = GameCore::Definitions::GetUnitPromotionDefinitions();
+        const auto& pPromotionInfo = kPromotions.At(static_cast<unsigned int>(ePromotion));
+        bool hasPrereq = true;
+        for (const auto* it : pPromotionInfo->GetPrereqUnitPromotionCollection()) {
+            hasPrereq = HasPromotion(static_cast<UnitPromotionTypes>(
+                it->GetPrereqUnitPromotionReference()->GetCollectionIndex()));
+            if (hasPrereq) break;
+        }
+        if (hasPrereq) return true;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2c184c0
