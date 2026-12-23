@@ -1112,6 +1112,33 @@ class MatcherTest(unittest.TestCase):
         self.assertIsNone(resolve(second=0xfb))
         self.assertIsNone(resolve(code=b"\x90"))
 
+    def test_callback_slot_checks_result_after_calling_short_jump_thunk(self):
+        slot = Symbol("_ZNSt3__110__function6__funcI3$_0EclEv", 2, 3, 0, 10)
+        wrapper = Symbol("_ZNSt3__128__invoke_void_return_wrapperIbE6__callIJRZ4InitE3$_0EE",
+                         2, 4, 0, 5)
+        body = Symbol("_ZZ4InitvENK3$_0clEv", 2, 5, 0, 1)
+        peer, invoke, op = [s._replace(value=addr, name=s.name.replace("$_0", "$_3"))
+                            for s, addr in zip((slot, wrapper, body), (0x3000, 0x3100, 0x3110))]
+        invoke = invoke._replace(size=2)
+        self.image.functions = {s.name: [s] for s in (peer, invoke, op)}
+        self.image.vtables = {}
+        self.obj.functions = {s.name: [s] for s in (slot, wrapper, body)}
+        self.obj.relocations = {3: [Relocation(2, PC32, wrapper, -4)],
+                                4: [Relocation(1, PC32, body, -4)], 5: []}
+        self.obj.code = {slot: b"\x50\xe8" + bytes(4) + b"\xb0\x01\x59\xc3",
+                         wrapper: b"\xe9" + bytes(4), body: b"\xc3"}.__getitem__
+
+        def resolve(result=b"\xb0\x01", delta=0xfa, jump=b"\xeb\x0e", code=b"\xc3"):
+            call = b"\x50\xe8" + struct.pack("<i", delta) + result + b"\x59\xc3"
+            self.image.code = {peer: call, invoke: jump, op: code}.__getitem__
+            return closure_callback(self.image, self.obj, peer, slot, {}, 0)
+
+        self.assertEqual(resolve()["address"], "0x3110")
+        self.assertIsNone(resolve(result=b"\x31\xc0"))
+        self.assertIsNone(resolve(delta=0xfb))
+        self.assertIsNone(resolve(jump=b"\xeb\x0d"))
+        self.assertIsNone(resolve(code=b"\x90"))
+
     def test_closure_wrapper_moves_argument_then_calls_operator(self):
         name = "_ZNSt3__128__invoke_void_return_wrapperIvE6__callIJRZ4InitE3$_1EE"
         wrapper = Symbol(name, 2, 3, 0, 11)

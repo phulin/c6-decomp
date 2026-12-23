@@ -424,6 +424,33 @@ def closure_callback(image, obj, peer, func, aliases, depth):
         if is_slot and not rels and actual == expected == b"\xc3":
             return dict(symbol=func.name, peer=peer.name, address=hex(peer.value),
                         references={}, empty=True)
+        # In 0x214d530 the wrapper calls a short-jump thunk, then returns
+        # true itself. The lambda body alone cannot establish that result.
+        # Follow the call only after checking every other byte of the slot.
+        if (is_slot and len(rels) == 1 and len(expected) == len(actual)
+                and actual.endswith(b"\xc3")):
+            rel, = rels
+            off = rel.offset - func.value
+            if (rel.kind != PC32 or rel.addend != -4 or not 0 < off < len(actual) - 4
+                    or actual[off - 1] != 0xe8 or actual[:off] != expected[:off]
+                    or actual[off:off + 4] != bytes(4) or actual[off + 4:] != expected[off + 4:]):
+                return None
+            target = rel.symbol
+            if target.info == 3 and not target.value:
+                members = obj.locals.get(target.section, ())
+                if len(members) != 1 or members[0].value:
+                    return None
+                target = members[0]
+            if not target.name.startswith("_ZNSt3__128__invoke_void_return_wrapper"):
+                return None
+            address = peer.value + off + 4 + DISP.unpack_from(expected, off)[0]
+            peers = [t for t in closure_candidates(image, target.name) if t.value == address]
+            if (len(peers) != 1 or not closure_key(target.name)
+                    or re.search(r"\$_\d+", target.name)[0] != re.search(r"\$_\d+", func.name)[0]
+                    or re.search(r"\$_\d+", peers[0].name)[0] != re.search(r"\$_\d+", peer.name)[0]):
+                return None
+            func, peer = target, peers[0]
+            continue
         # Reference returns can prevent tail calls in both libc++ wrappers.
         # Verify the whole chain, including moves of by-value arguments.
         if depth < 7 and len(actual) == len(expected) and actual.endswith(b"\xc3"):
