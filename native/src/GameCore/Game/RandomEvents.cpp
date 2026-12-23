@@ -75,6 +75,7 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/ComponentID.inl"
+#include "GameCore/Player/ComponentIDAccess.inl"
 #include "GameCore/Rules/Economic/Functions.hpp"
 #include "GameCore/Rules/Economic/Instance.hpp"
 #include "GameCore/Types/Functions.hpp"
@@ -194,9 +195,9 @@ void RandomEvents::DoTurn() {
     if (!kCapabilities->HasCapability(0x72ce2afbu))
         return;
 
-    const GameCore::RealismSettingTypes eRealism = GetRealism();
-    const int iFirstTurnRandomEvents = Context::Globals::GetParameters()->RANDOM_EVENT_START_TURN();
-    const int iGameTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+    GameCore::RealismSettingTypes eRealism = GetRealism();
+    int iFirstTurnRandomEvents = Context::Globals::GetParameters()->RANDOM_EVENT_START_TURN();
+    int iGameTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
     if (iGameTurn < Context::Globals::GetGame()->GetGameStartTurn() + iFirstTurnRandomEvents - 1)
         return;
 
@@ -221,7 +222,7 @@ bool RandomEvents::ChangeVolcanoStatus(GameCore::RealismSettingTypes eRealism) {
     auto& kFeatureManager = GameCore::Map::Feature::Manager::Edit();
     const int iTotalVolcanoes = kFeatureManager.GetNumNormalVolcanoes(false);
     const int iTotalNamedVolcanoes = kFeatureManager.GetNumNormalVolcanoes(true);
-    const int iGameTurns = GetExpectedGameTurns();
+    int iGameTurns = GetExpectedGameTurns();
     const bool bEnoughActiveVolcanoes = iTotalNamedVolcanoes > 0 && iGameTurns > 0;
     if (bEnoughActiveVolcanoes) {
         const auto* pRealismSetting = Definitions::GetRealismSettingDefinitions().At(
@@ -282,7 +283,7 @@ void RandomEvents::ApplyEvent(const GameCore::Game::PossibleEvent& kEventIn) {
     if (!pkEvent || !IsEventAllowed(*pkEvent))
         return;
 
-    const auto* pNaturalWonderInfo = pkEvent->GetNaturalWonderReference();
+    const auto* const pNaturalWonderInfo = pkEvent->GetNaturalWonderReference();
     GameCore::Game::HistoricalEvent kThisTurnEvent;
     kThisTurnEvent.m_eRandomEvent = kEvent.m_eRandomEvent;
     kThisTurnEvent.m_eRiver = kEvent.m_eRiver;
@@ -297,7 +298,7 @@ void RandomEvents::ApplyEvent(const GameCore::Game::PossibleEvent& kEventIn) {
         kEvent.m_eSeverity = static_cast<GameCore::RandomEventSeverityTypes>(pkEvent->GetSeverity());
 
     using Operator = GameCore::RandomEventEffectOperatorTypes::TypeHash;
-    const auto eEffectOperator = static_cast<Operator>(pkEvent->GetEffectOperatorTypeHash());
+    Operator eEffectOperator = static_cast<Operator>(pkEvent->GetEffectOperatorTypeHash());
     if (eEffectOperator == Operator::VOLCANO) {
         kFeatureManager.TriggerEvent(kEvent, kThisTurnEvent);
     } else if (eEffectOperator == Operator::FLOODPLAIN) {
@@ -478,9 +479,9 @@ bool RandomEvents::IsPossibleToTriggerEventForTile(GameCore::PlayerTypes eTrigge
         kPlayer.GetVisibility().GetRevealedState(static_cast<unsigned int>(iTileLocation)) ==
             GameCore::RevealedState(0))
         return false;
-    const auto eOwner = pkTile->GetOwner();
-    if (!kPlayer.GetDiplomacy().IsAtWarWith(eOwner) &&
-        eOwner != eTriggerPlayer && eOwner != GameCore::PlayerTypes(-1))
+    if (!kPlayer.GetDiplomacy().IsAtWarWith(pkTile->GetOwner()) &&
+        pkTile->GetOwner() != eTriggerPlayer &&
+        pkTile->GetOwner() != GameCore::PlayerTypes(-1))
         return false;
 
     for (const auto& possibleEvent : m_aPossibleTriggerableEvents) {
@@ -509,10 +510,10 @@ GameCore::Game::PossibleEventList RandomEvents::GetPossibleTriggerableEventsForT
     if (!pkTile)
         return kOutputEvents;
 
-    const auto eOwner = pkTile->GetOwner();
-    if (eOwner != eTriggerPlayer && eOwner != GameCore::PlayerTypes(-1)) {
+    if (pkTile->GetOwner() != eTriggerPlayer &&
+        pkTile->GetOwner() != GameCore::PlayerTypes(-1)) {
         const auto& kPlayer = GameCore::Player::Manager::Get().GetPlayer(eTriggerPlayer);
-        if (!kPlayer.GetDiplomacy().IsAtWarWith(eOwner))
+        if (!kPlayer.GetDiplomacy().IsAtWarWith(pkTile->GetOwner()))
             return kOutputEvents;
     }
     for (const auto& possibleEvent : m_aPossibleTriggerableEvents) {
@@ -776,7 +777,7 @@ int RandomEvents::PillageBuilding(int iPlotIndex, GameCore::PlayerTypes& iAffect
         if (city) {
             auto* pkDistrict = GameCore::City::CManager::EditDistrictAt(pkPlot->GetLocation());
             if (pkDistrict) {
-                const GameCore::BuildingTypes eBuildingToPillage = pkDistrict->GetFirstPillagableBuilding();
+                GameCore::BuildingTypes eBuildingToPillage = pkDistrict->GetFirstPillagableBuilding();
                 if (eBuildingToPillage != GameCore::BuildingTypes(-1)) {
                     const auto& buildingDefinitions = Definitions::GetBuildingDefinitions();
                     const auto& buildingXp2Definitions = Definitions::GetBuilding_XP2Definitions();
@@ -818,7 +819,7 @@ int RandomEvents::PillageDistrict(int iPlotIndex, GameCore::PlayerTypes& iAffect
                     if (pkDistrict && pkDistrict->IsComplete() && pkDistrict->GetTypeHash() != 0x62f1b509u) {
                         const auto& buildingDefinitions = Definitions::GetBuildingDefinitions();
                         const auto& buildingXp2Definitions = Definitions::GetBuilding_XP2Definitions();
-                        for (const auto* building : buildingDefinitions) {
+                        for (auto* const& building : buildingDefinitions) {
                             const GameCore::BuildingTypes eBuilding =
                                 static_cast<GameCore::BuildingTypes>(building->GetCollectionIndex());
                             if (city->GetBuildings().HasBuilding(eBuilding) &&
@@ -844,7 +845,7 @@ int RandomEvents::PillageDistrict(int iPlotIndex, GameCore::PlayerTypes& iAffect
 int RandomEvents::PillageSpecifiedDistrict(int iPlotIndex, GameCore::RandomEventTypes eEvent,
                                             GameCore::PlayerTypes& iAffectedPlayer) {
     auto* pkPlot = Context::Globals::EditMap()->EditPlot(iPlotIndex);
-    const auto eDistrict = pkPlot->GetDistrictType();
+    auto eDistrict = pkPlot->GetDistrictType();
     const auto* pkEventDef = Definitions::GetRandomEventDefinitions().Find(static_cast<unsigned int>(eEvent));
     const auto* pkDistrictDef = Definitions::GetDistrictDefinitions().Find(static_cast<unsigned int>(eDistrict));
     if (!pkEventDef || !pkDistrictDef)
@@ -870,7 +871,7 @@ int RandomEvents::PillageSpecifiedDistrict(int iPlotIndex, GameCore::RandomEvent
         if (!pkDistrict || !pkDistrict->IsComplete() || pkDistrict->GetTypeHash() == 0x62f1b509u)
             continue;
         const auto& buildingDefinitions = Definitions::GetBuildingDefinitions();
-        for (const auto* building : buildingDefinitions) {
+        for (auto* const& building : buildingDefinitions) {
             const GameCore::BuildingTypes eBuilding =
                 static_cast<GameCore::BuildingTypes>(building->GetCollectionIndex());
             if (city->GetBuildings().HasBuilding(eBuilding) &&
@@ -989,34 +990,34 @@ int RandomEvents::DamageSpecifiedUnit(int iPlotIndex, GameCore::RandomEventTypes
         return iNumKilled;
     const auto kPlotUnits = pkMap->GetUnits().GetUnits(pkMap->GetPlot(iPlotIndex)->GetLocation(), 0u);
     const unsigned short uiRange = static_cast<unsigned short>(iMax - iMin);
-    for (const auto& kUnitID : kPlotUnits) {
+    for (auto itr = kPlotUnits.begin(); itr != kPlotUnits.end(); ++itr) {
         iNumKilled = 0;
-        auto* pkUnit = GameCore::Unit::CManager::EditUnit(kUnitID);
-        if (!pkUnit || pkUnit->IsDelayedDeath())
+        auto* pkLoopUnit = GameCore::Unit::CManager::EditUnit(*itr);
+        if (!pkLoopUnit || pkLoopUnit->IsDelayedDeath())
             continue;
         for (const auto* pDamageDef : Definitions::GetRandomEvent_DamagedUnitDefinitions()) {
             const auto* pUnitDef = Definitions::GetUnitDefinitions().Find(pDamageDef->GetUnitTypeHash());
             if (!pUnitDef || pDamageDef->GetRandomEventTypeHash() != pkEventDef->GetTypeHash() ||
-                pkUnit->GetType() != static_cast<GameCore::UnitTypes>(pUnitDef->GetCollectionIndex()))
+                pkLoopUnit->GetType() != static_cast<GameCore::UnitTypes>(pUnitDef->GetCollectionIndex()))
                 continue;
             GameCore::Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
                 Context::Globals::GetGame(), &GameCore::Game::Instance::GetRandNum);
-            const int iDieRoll = Context::Globals::GetGame()->GetRandNum(uiRange, "Random Event Unit Damage Roll");
+            int iDieRoll = Context::Globals::GetGame()->GetRandNum(uiRange, "Random Event Unit Damage Roll");
             int iDamage = iMin + iDieRoll;
-            if (pkUnit->GetOwner() != GameCore::PlayerTypes(-1)) {
-                auto& kUnitPlayer = Context::Globals::GetPlayer(pkUnit->GetOwner());
-                const auto ePlotOwner = pkMap->GetPlot(iPlotIndex)->GetOwner();
-                if (ePlotOwner != GameCore::PlayerTypes(-1)) {
-                    auto& kPlotPlayer = Context::Globals::GetPlayer(ePlotOwner);
+            if (pkLoopUnit->GetOwner() != GameCore::PlayerTypes(-1)) {
+                auto& kUnitPlayer = Context::Globals::GetPlayer(pkLoopUnit->GetOwner());
+                if (pkMap->GetPlot(iPlotIndex)->GetOwner() != GameCore::PlayerTypes(-1)) {
+                    auto& kPlotPlayer = Context::Globals::GetPlayer(
+                        pkMap->GetPlot(iPlotIndex)->GetOwner());
                     if (kUnitPlayer.GetDiplomacy().IsAtWarWith(kPlotPlayer.GetID()))
                         iDamage = (100 + kPlotPlayer.GetRandomEventModifiedDamageOpposingPlayer(eEvent)) * iDamage / 100;
                 }
                 if (kUnitPlayer.GetRandomEventNoUnitDamage(eEvent))
                     iDamage = 0;
-                iAffectedPlayer = pkUnit->GetOwner();
+                iAffectedPlayer = pkLoopUnit->GetOwner();
             }
-            GameCore::Unit::Manager::Edit().ChangeDamage(pkUnit, iDamage, GameCore::PlayerTypes(-1));
-            if (pkUnit->IsDead())
+            GameCore::Unit::Manager::Edit().ChangeDamage(pkLoopUnit, iDamage, GameCore::PlayerTypes(-1));
+            if (pkLoopUnit->IsDead())
                 ++iNumKilled;
         }
     }
@@ -1030,26 +1031,26 @@ int RandomEvents::DamageUnit(int iPlotIndex, GameCore::DomainTypes eDomain, int 
     const auto* pkMap = Context::Globals::GetMap();
     const auto kPlotUnits = pkMap->GetUnits().GetUnits(pkMap->GetPlot(iPlotIndex)->GetLocation(), 0u);
     const unsigned short uiRange = static_cast<unsigned short>(iMax - iMin);
-    for (const auto& kUnitID : kPlotUnits) {
-        auto* pkUnit = GameCore::Unit::CManager::EditUnit(kUnitID);
-        if (!pkUnit || pkUnit->IsDelayedDeath() ||
-            pkUnit->GetFormationClass() == GameCore::FormationClassTypes(2) || pkUnit->GetDomain() != eDomain)
+    for (auto itr = kPlotUnits.begin(); itr != kPlotUnits.end(); ++itr) {
+        auto* pkLoopUnit = GameCore::Unit::CManager::EditUnit(*itr);
+        if (!pkLoopUnit || pkLoopUnit->IsDelayedDeath() ||
+            pkLoopUnit->GetFormationClass() == GameCore::FormationClassTypes(2) || pkLoopUnit->GetDomain() != eDomain)
             continue;
         GameCore::Random::RandomNumberDelegate fcn = fastdelegate::MakeDelegate(
             Context::Globals::GetGame(), &GameCore::Game::Instance::GetRandNum);
         int iDamage = iMin + Context::Globals::GetGame()->GetRandNum(uiRange, "Random Event Unit Damage Roll");
-        if (pkUnit->GetOwner() != GameCore::PlayerTypes(-1)) {
-            auto& kUnitPlayer = Context::Globals::GetPlayer(pkUnit->GetOwner());
-            const auto ePlotOwner = pkMap->GetPlot(iPlotIndex)->GetOwner();
-            if (ePlotOwner != GameCore::PlayerTypes(-1)) {
-                auto& kPlotPlayer = Context::Globals::GetPlayer(ePlotOwner);
+        if (pkLoopUnit->GetOwner() != GameCore::PlayerTypes(-1)) {
+            auto& kUnitPlayer = Context::Globals::GetPlayer(pkLoopUnit->GetOwner());
+            if (pkMap->GetPlot(iPlotIndex)->GetOwner() != GameCore::PlayerTypes(-1)) {
+                auto& kPlotPlayer = Context::Globals::GetPlayer(
+                    pkMap->GetPlot(iPlotIndex)->GetOwner());
                 if (kUnitPlayer.GetDiplomacy().IsAtWarWith(kPlotPlayer.GetID()))
                     iDamage = (100 + kPlotPlayer.GetRandomEventModifiedDamageOpposingPlayer(eEvent)) * iDamage / 100;
             }
-            if (kUnitPlayer.GetRandomEventNoUnitDamage(eEvent) || pkUnit->GetDisasterCharges() > 0)
+            if (kUnitPlayer.GetRandomEventNoUnitDamage(eEvent) || pkLoopUnit->GetDisasterCharges() > 0)
                 iDamage = 0;
             const auto& unitRetreatDefinitions = Definitions::GetUnitRetreat_XP1Definitions();
-            const auto* pUnitDef = Definitions::GetUnitDefinitions().At(static_cast<unsigned int>(pkUnit->GetType()));
+            const auto* pUnitDef = Definitions::GetUnitDefinitions().At(static_cast<unsigned int>(pkLoopUnit->GetType()));
             if (pUnitDef) {
                 for (const auto* pRetreatDef : unitRetreatDefinitions) {
                     if (pRetreatDef->GetUnitTypeHash() == pUnitDef->GetTypeHash()) {
@@ -1058,15 +1059,15 @@ int RandomEvents::DamageUnit(int iPlotIndex, GameCore::DomainTypes eDomain, int 
                     }
                 }
             }
-            iAffectedPlayer = pkUnit->GetOwner();
+            iAffectedPlayer = pkLoopUnit->GetOwner();
         }
-        GameCore::Unit::Manager::Edit().ChangeDamage(pkUnit, iDamage, GameCore::PlayerTypes(-1));
-        if (pkUnit->IsDead()) {
+        GameCore::Unit::Manager::Edit().ChangeDamage(pkLoopUnit, iDamage, GameCore::PlayerTypes(-1));
+        if (pkLoopUnit->IsDead()) {
             ++iNumKilled;
         } else {
-            auto& kOperations = GameCore::Unit::Operations::Manager::Edit();
-            kOperations.Clear(pkUnit);
-            kOperations.SetActivityType(pkUnit, GameCore::UnitActivityTypes::ACTIVITY_AWAKE);
+            GameCore::Unit::Operations::Manager::Edit().Clear(pkLoopUnit);
+            GameCore::Unit::Operations::Manager::Edit().SetActivityType(
+                pkLoopUnit, GameCore::UnitActivityTypes::ACTIVITY_AWAKE);
         }
     }
     return iNumKilled;
@@ -1197,100 +1198,168 @@ void RandomEvents::CompilePossibleEvents(GameCore::RealismSettingTypes eRealism)
     const int iGameTurns = GetExpectedGameTurns();
     int iNukeChance = 0;
     const auto& pRandomEvents = Definitions::GetRandomEventDefinitions();
-    for (const auto* const& kEvent : pRandomEvents) {
-        const float fOccurrences = GetFrequency(eRealism,
+    for (auto* const& kEvent : pRandomEvents) {
+        float fOccurrences = GetFrequency(eRealism,
             static_cast<GameCore::RandomEventTypes>(kEvent->GetCollectionIndex()));
-        const auto* pNaturalWonderInfo = kEvent->GetNaturalWonderReference();
+        const auto* const pNaturalWonderInfo = kEvent->GetNaturalWonderReference();
         int iClimateIncreasedWeight = 0;
         if (fOccurrences <= 0.0f || !IsEventAllowed(*kEvent))
             continue;
-        const auto eEvent = static_cast<GameCore::RandomEventTypes>(kEvent->GetCollectionIndex());
-        const auto eEffectOperator = static_cast<GameCore::RandomEventEffectOperatorTypes::TypeHash>(
+        GameCore::RandomEventEffectOperatorTypes::TypeHash eEffectOperator =
+            static_cast<GameCore::RandomEventEffectOperatorTypes::TypeHash>(
             kEvent->GetEffectOperatorTypeHash());
-        const bool bUnitTriggered = kEvent->IsUnitTriggered();
-        auto* pkEventList = bUnitTriggered ? &m_aPossibleTriggerableEvents : &m_aPossibleEvents;
-        auto* pkWeightedList = bUnitTriggered ? &aWeightedEvents_scratch : &m_aWeightedEvents;
-        int iWeightAllocated = 0;
-        GameCore::FixedPoint* pChance = nullptr;
         GameCore::FixedPoint* pClimateChance = nullptr;
         switch (eEffectOperator) {
-        case GameCore::RandomEventEffectOperatorTypes::TypeHash::VOLCANO:
-            iWeightAllocated = kFeatureManager.PopulatePossibleEvents(eRealism, eEvent, fOccurrences,
-                pkEventList, pkWeightedList, iClimateIncreasedWeight);
-            pChance = &m_xEruptionPercentChance;
-            pClimateChance = &m_xEruptionClimateIncreasedChance;
+        case GameCore::RandomEventEffectOperatorTypes::TypeHash::VOLCANO: {
+            int iWeightAllocated;
+            if (kEvent->IsUnitTriggered()) {
+                iWeightAllocated = kFeatureManager.PopulatePossibleEvents(eRealism,
+                    static_cast<GameCore::RandomEventTypes>(kEvent->GetCollectionIndex()), fOccurrences,
+                    &m_aPossibleTriggerableEvents, &aWeightedEvents_scratch, iClimateIncreasedWeight);
+            } else {
+                iWeightAllocated = kFeatureManager.PopulatePossibleEvents(eRealism,
+                    static_cast<GameCore::RandomEventTypes>(kEvent->GetCollectionIndex()), fOccurrences,
+                    &m_aPossibleEvents, &m_aWeightedEvents, iClimateIncreasedWeight);
+                m_xEruptionPercentChance += GameCore::FixedPoint(iWeightAllocated);
+                pClimateChance = &m_xEruptionClimateIncreasedChance;
+            }
             break;
-        case GameCore::RandomEventEffectOperatorTypes::TypeHash::FEATURE:
+        }
+        case GameCore::RandomEventEffectOperatorTypes::TypeHash::FEATURE: {
             if (!pNaturalWonderInfo)
                 continue;
-            iWeightAllocated = kFeatureManager.PopulatePossibleEventsNaturalWonders(eRealism, eEvent,
-                fOccurrences, pkEventList, pkWeightedList,
-                static_cast<GameCore::FeatureTypes>(pNaturalWonderInfo->GetCollectionIndex()),
-                iClimateIncreasedWeight);
-            pChance = &m_xEruptionPercentChance;
-            pClimateChance = &m_xEruptionClimateIncreasedChance;
+            int iWeightAllocated;
+            if (kEvent->IsUnitTriggered()) {
+                iWeightAllocated = kFeatureManager.PopulatePossibleEventsNaturalWonders(eRealism,
+                    static_cast<GameCore::RandomEventTypes>(kEvent->GetCollectionIndex()), fOccurrences,
+                    &m_aPossibleTriggerableEvents, &aWeightedEvents_scratch,
+                    static_cast<GameCore::FeatureTypes>(pNaturalWonderInfo->GetCollectionIndex()),
+                    iClimateIncreasedWeight);
+            } else {
+                iWeightAllocated = kFeatureManager.PopulatePossibleEventsNaturalWonders(eRealism,
+                    static_cast<GameCore::RandomEventTypes>(kEvent->GetCollectionIndex()), fOccurrences,
+                    &m_aPossibleEvents, &m_aWeightedEvents,
+                    static_cast<GameCore::FeatureTypes>(pNaturalWonderInfo->GetCollectionIndex()),
+                    iClimateIncreasedWeight);
+                m_xEruptionPercentChance += GameCore::FixedPoint(iWeightAllocated);
+                pClimateChance = &m_xEruptionClimateIncreasedChance;
+            }
             break;
-        case GameCore::RandomEventEffectOperatorTypes::TypeHash::FLOODPLAIN:
-            iWeightAllocated = kRiverManager.PopulatePossibleEvents(eRealism, eEvent, fOccurrences,
-                pkEventList, pkWeightedList, iClimateIncreasedWeight);
-            pChance = &m_xFloodPercentChance;
-            pClimateChance = &m_xFloodClimateIncreasedChance;
+        }
+        case GameCore::RandomEventEffectOperatorTypes::TypeHash::FLOODPLAIN: {
+            int iWeightAllocated;
+            if (kEvent->IsUnitTriggered()) {
+                iWeightAllocated = kRiverManager.PopulatePossibleEvents(eRealism,
+                    static_cast<GameCore::RandomEventTypes>(kEvent->GetCollectionIndex()), fOccurrences,
+                    &m_aPossibleTriggerableEvents, &aWeightedEvents_scratch, iClimateIncreasedWeight);
+            } else {
+                iWeightAllocated = kRiverManager.PopulatePossibleEvents(eRealism,
+                    static_cast<GameCore::RandomEventTypes>(kEvent->GetCollectionIndex()), fOccurrences,
+                    &m_aPossibleEvents, &m_aWeightedEvents, iClimateIncreasedWeight);
+                m_xFloodPercentChance += GameCore::FixedPoint(iWeightAllocated);
+                pClimateChance = &m_xFloodClimateIncreasedChance;
+            }
             break;
-        case GameCore::RandomEventEffectOperatorTypes::TypeHash::NUCLEAR_ACCIDENT:
-            iWeightAllocated = GameCore::Game::Fallout::Manager::GetInstance().PopulatePossibleNuclearAccidents(
-                eRealism, eEvent, pkEventList, pkWeightedList);
-            if (!bUnitTriggered)
+        }
+        case GameCore::RandomEventEffectOperatorTypes::TypeHash::NUCLEAR_ACCIDENT: {
+            int iWeightAllocated;
+            if (kEvent->IsUnitTriggered()) {
+                iWeightAllocated = GameCore::Game::Fallout::Manager::GetInstance().PopulatePossibleNuclearAccidents(
+                    eRealism, static_cast<GameCore::RandomEventTypes>(kEvent->GetCollectionIndex()),
+                    &m_aPossibleTriggerableEvents, &aWeightedEvents_scratch);
+            } else {
+                iWeightAllocated = GameCore::Game::Fallout::Manager::GetInstance().PopulatePossibleNuclearAccidents(
+                    eRealism, static_cast<GameCore::RandomEventTypes>(kEvent->GetCollectionIndex()),
+                    &m_aPossibleEvents, &m_aWeightedEvents);
                 iNukeChance += iWeightAllocated;
+            }
             continue;
-        case GameCore::RandomEventEffectOperatorTypes::TypeHash::FIRE:
-            iWeightAllocated = GameCore::Game::Climate::Manager::Get().PopulatePossibleEvents(eRealism, eEvent,
-                fOccurrences, pkEventList, pkWeightedList, iClimateIncreasedWeight);
-            pChance = &m_xFirePercentChance;
-            pClimateChance = &m_xFireClimateIncreasedChance;
+        }
+        case GameCore::RandomEventEffectOperatorTypes::TypeHash::FIRE: {
+            int iWeightAllocated;
+            if (kEvent->IsUnitTriggered()) {
+                iWeightAllocated = GameCore::Game::Climate::Manager::Get().PopulatePossibleEvents(eRealism,
+                    static_cast<GameCore::RandomEventTypes>(kEvent->GetCollectionIndex()), fOccurrences,
+                    &m_aPossibleTriggerableEvents, &aWeightedEvents_scratch, iClimateIncreasedWeight);
+            } else {
+                iWeightAllocated = GameCore::Game::Climate::Manager::Get().PopulatePossibleEvents(eRealism,
+                    static_cast<GameCore::RandomEventTypes>(kEvent->GetCollectionIndex()), fOccurrences,
+                    &m_aPossibleEvents, &m_aWeightedEvents, iClimateIncreasedWeight);
+                m_xFirePercentChance += GameCore::FixedPoint(iWeightAllocated);
+                pClimateChance = &m_xFireClimateIncreasedChance;
+            }
             break;
-        case GameCore::RandomEventEffectOperatorTypes::TypeHash::STORM:
-            iWeightAllocated = GameCore::Game::Climate::Manager::Get().PopulatePossibleEvents(eRealism, eEvent,
-                fOccurrences, pkEventList, pkWeightedList, iClimateIncreasedWeight);
-            pChance = &m_xStormPercentChance;
-            pClimateChance = &m_xStormClimateIncreasedChance;
+        }
+        case GameCore::RandomEventEffectOperatorTypes::TypeHash::STORM: {
+            int iWeightAllocated;
+            if (kEvent->IsUnitTriggered()) {
+                iWeightAllocated = GameCore::Game::Climate::Manager::Get().PopulatePossibleEvents(eRealism,
+                    static_cast<GameCore::RandomEventTypes>(kEvent->GetCollectionIndex()), fOccurrences,
+                    &m_aPossibleTriggerableEvents, &aWeightedEvents_scratch, iClimateIncreasedWeight);
+            } else {
+                iWeightAllocated = GameCore::Game::Climate::Manager::Get().PopulatePossibleEvents(eRealism,
+                    static_cast<GameCore::RandomEventTypes>(kEvent->GetCollectionIndex()), fOccurrences,
+                    &m_aPossibleEvents, &m_aWeightedEvents, iClimateIncreasedWeight);
+                m_xStormPercentChance += GameCore::FixedPoint(iWeightAllocated);
+                pClimateChance = &m_xStormClimateIncreasedChance;
+            }
             break;
-        case GameCore::RandomEventEffectOperatorTypes::TypeHash::DROUGHT:
-            iWeightAllocated = GameCore::Game::Climate::Manager::Get().PopulatePossibleEvents(eRealism, eEvent,
-                fOccurrences, pkEventList, pkWeightedList, iClimateIncreasedWeight);
-            pChance = &m_xDroughtPercentChance;
-            pClimateChance = &m_xDroughtClimateIncreasedChance;
+        }
+        case GameCore::RandomEventEffectOperatorTypes::TypeHash::DROUGHT: {
+            int iWeightAllocated;
+            if (kEvent->IsUnitTriggered()) {
+                iWeightAllocated = GameCore::Game::Climate::Manager::Get().PopulatePossibleEvents(eRealism,
+                    static_cast<GameCore::RandomEventTypes>(kEvent->GetCollectionIndex()), fOccurrences,
+                    &m_aPossibleTriggerableEvents, &aWeightedEvents_scratch, iClimateIncreasedWeight);
+            } else {
+                iWeightAllocated = GameCore::Game::Climate::Manager::Get().PopulatePossibleEvents(eRealism,
+                    static_cast<GameCore::RandomEventTypes>(kEvent->GetCollectionIndex()), fOccurrences,
+                    &m_aPossibleEvents, &m_aWeightedEvents, iClimateIncreasedWeight);
+                m_xDroughtPercentChance += GameCore::FixedPoint(iWeightAllocated);
+                pClimateChance = &m_xDroughtClimateIncreasedChance;
+            }
             break;
+        }
         case GameCore::RandomEventEffectOperatorTypes::TypeHash::METEOR_SHOWER:
         case GameCore::RandomEventEffectOperatorTypes::TypeHash::SOLAR_FLARE:
         case GameCore::RandomEventEffectOperatorTypes::TypeHash::COMET_STRIKE:
-        case GameCore::RandomEventEffectOperatorTypes::TypeHash::ONE_OFF:
-            iWeightAllocated = GameCore::Game::Climate::Manager::Get().PopulatePossibleEvents(eRealism, eEvent,
-                fOccurrences, pkEventList, pkWeightedList, iClimateIncreasedWeight);
-            pChance = &m_xOneOffPercentChance;
-            pClimateChance = &m_xOneOffClimateIncreasedChance;
+        case GameCore::RandomEventEffectOperatorTypes::TypeHash::ONE_OFF: {
+            int iWeightAllocated;
+            if (kEvent->IsUnitTriggered()) {
+                iWeightAllocated = GameCore::Game::Climate::Manager::Get().PopulatePossibleEvents(eRealism,
+                    static_cast<GameCore::RandomEventTypes>(kEvent->GetCollectionIndex()), fOccurrences,
+                    &m_aPossibleTriggerableEvents, &aWeightedEvents_scratch, iClimateIncreasedWeight);
+            } else {
+                iWeightAllocated = GameCore::Game::Climate::Manager::Get().PopulatePossibleEvents(eRealism,
+                    static_cast<GameCore::RandomEventTypes>(kEvent->GetCollectionIndex()), fOccurrences,
+                    &m_aPossibleEvents, &m_aWeightedEvents, iClimateIncreasedWeight);
+                m_xOneOffPercentChance += GameCore::FixedPoint(iWeightAllocated);
+                pClimateChance = &m_xOneOffClimateIncreasedChance;
+            }
             break;
+        }
         default:
             continue;
         }
-        if (!bUnitTriggered) {
-            *pChance += GameCore::FixedPoint(iWeightAllocated);
-            if (iClimateIncreasedWeight > 0)
-                *pClimateChance += GameCore::FixedPoint(iClimateIncreasedWeight);
-        }
+        if (pClimateChance && iClimateIncreasedWeight > 0)
+            *pClimateChance += GameCore::FixedPoint(iClimateIncreasedWeight);
     }
 
     bool bForceFlood = false;
-    for (const auto* const& kEvent : pRandomEvents) {
-        const float fOccurrences = GetFrequency(eRealism,
+    for (auto* const& kEvent : pRandomEvents) {
+        float fOccurrences = GetFrequency(eRealism,
             static_cast<GameCore::RandomEventTypes>(kEvent->GetCollectionIndex()));
-        if (fOccurrences <= 0.0f || kEvent->GetEffectOperatorTypeHash() !=
-                static_cast<unsigned int>(GameCore::RandomEventEffectOperatorTypes::TypeHash::SEA_LEVEL))
+        GameCore::RandomEventEffectOperatorTypes::TypeHash eEffectOperator =
+            static_cast<GameCore::RandomEventEffectOperatorTypes::TypeHash>(
+                kEvent->GetEffectOperatorTypeHash());
+        if (fOccurrences <= 0.0f || eEffectOperator !=
+                GameCore::RandomEventEffectOperatorTypes::TypeHash::SEA_LEVEL)
             continue;
         auto& kClimateManager = GameCore::Game::Climate::Manager::Get();
-        const int iClimateChangeForLastSeaLevelEvent = kClimateManager.GetClimateChangeForLastSeaLevelEvent();
-        const int iClimateChangePoints = kEvent->GetClimateChangePoints();
-        if (iClimateChangeForLastSeaLevelEvent >= iClimateChangePoints ||
-            kClimateManager.GetClimateChangeLevel() < iClimateChangePoints)
+        int iClimateChangeForLastSeaLevelEvent = kClimateManager.GetClimateChangeForLastSeaLevelEvent();
+        int iCurrentClimateChangePoints = kEvent->GetClimateChangePoints();
+        if (iClimateChangeForLastSeaLevelEvent >= iCurrentClimateChangePoints ||
+            kClimateManager.GetClimateChangeLevel() < iCurrentClimateChangePoints)
             continue;
         m_aPossibleEvents.clear();
         m_aWeightedEvents.clear();
@@ -1311,7 +1380,7 @@ void RandomEvents::CompilePossibleEvents(GameCore::RealismSettingTypes eRealism)
     int iTotalWeight = iNukeChance + m_xEruptionPercentChance.AsInt() + m_xFloodPercentChance.AsInt() +
         m_xStormPercentChance.AsInt() + m_xDroughtPercentChance.AsInt() + m_xFirePercentChance.AsInt() +
         m_xOneOffPercentChance.AsInt();
-    const int iChanceOfSomething = iGameTurns * 10;
+    int iChanceOfSomething = iGameTurns * 10;
     int iDivisor;
     if (iChanceOfSomething > iTotalWeight) {
         if (!bForceFlood) {
@@ -1348,12 +1417,13 @@ eastl::vector<GameCore::Player::CityID, eastl::allocator> RandomEvents::GetCurre
         const auto* pkRandomEvent = pRandomEvents.Find(static_cast<unsigned int>(pkEvent->m_eRandomEvent));
         if (pkRandomEvent) {
             eastl::vector<int, eastl::allocator> aAffectedPlots;
-            const auto eEffectOperator = static_cast<GameCore::RandomEventEffectOperatorTypes::TypeHash>(
+            GameCore::RandomEventEffectOperatorTypes::TypeHash eEffectOperator =
+                static_cast<GameCore::RandomEventEffectOperatorTypes::TypeHash>(
                 pkRandomEvent->GetEffectOperatorTypeHash());
             switch (eEffectOperator) {
             case GameCore::RandomEventEffectOperatorTypes::TypeHash::STORM: {
                 auto& kClimateManager = GameCore::Game::Climate::Manager::Edit();
-                const auto kStormID = kClimateManager.GetStormModel().GetFirstActiveStorm();
+                GameCore::StormID kStormID = kClimateManager.GetStormModel().GetFirstActiveStorm();
                 kClimateManager.GetStormModel().GetStormPlots(kStormID, aAffectedPlots);
                 break;
             }
@@ -1377,7 +1447,7 @@ eastl::vector<GameCore::Player::CityID, eastl::allocator> RandomEvents::GetCurre
                 const auto* pVolcano = kFeatureManager.GetVolcanoAt(pkEvent->m_iCurrentPlot);
                 if (pVolcano) {
                     if (pVolcano->IsNaturalWonder()) {
-                        aAffectedPlots = kFeatureManager.GetAffectedNaturalWonderPlots(
+                        aAffectedPlots = GameCore::Map::Feature::Manager::Edit().GetAffectedNaturalWonderPlots(
                             pkEvent->m_eNaturalWonderVolcano);
                     } else {
                         aAffectedPlots = static_cast<const GameCore::Map::Feature::Volcano*>(pVolcano)->GetAffectedPlots();
@@ -1392,7 +1462,7 @@ eastl::vector<GameCore::Player::CityID, eastl::allocator> RandomEvents::GetCurre
             for (int& plotIndex : aAffectedPlots) {
                 const auto* pkPlot = pMap->GetPlot(plotIndex);
                 if (pkPlot->IsOwned()) {
-                    const GameCore::Player::CityID id = pkPlot->GetCityAttributes().GetOwningCity();
+                    GameCore::Player::CityID id = pkPlot->GetCityAttributes().GetOwningCity();
                     if (eastl::find(aReturnValue.begin(), aReturnValue.end(), id) == aReturnValue.end())
                         aReturnValue.push_back(id);
                 }
@@ -1450,9 +1520,12 @@ bool RandomEvents::IsPossibleEventOkayForTile(GameCore::Game::PossibleEvent& kPo
         const auto* pRiver = kRiverManager.GetRiver(kPossibleEvent.m_eRiver);
         if (!pRiver)
             return false;
-        const auto kRiverFloodplains = pRiver->GetFloodplains();
-        return eastl::find(kRiverFloodplains.begin(), kRiverFloodplains.end(), iTileLocation) !=
-            kRiverFloodplains.end();
+        auto kRiverFloodplains = pRiver->GetFloodplains();
+        for (const int iFloodplainLocation : kRiverFloodplains) {
+            if (iFloodplainLocation == iTileLocation)
+                return true;
+        }
+        return false;
     }
     case GameCore::RandomEventEffectOperatorTypes::TypeHash::STORM: {
         const auto* pkPlot = pkMap->GetPlot(iTileLocation);
