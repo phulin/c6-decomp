@@ -7,7 +7,7 @@
 #include "GameCore/AI/InfluenceMap.hpp"
 #include "GameCore/Formation/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
-#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Instance.inl"
 #include "GameCore/Player/Units.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Unit/Operations/Fortify.hpp"
