@@ -1,6 +1,7 @@
 #include "FixedPointT.inl"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Manager.hpp"
 #include "GameEffects/Effects/DiplomacyAgendaBushido.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/AI/ValueManager.hpp"
@@ -41,6 +42,42 @@ bool DiplomacyAgendaBushido::DiplomacySimpleEffect_Initialize(const GameEffects:
     m_TopFaithCulturePercentage = args.GetNumericValue("TopFaithCulturePercentage", 50).AsInt() * 0.01f;
     m_FollowsBushidoBonus = args.GetNumericValue("FollowsBushidoBonus", 8).AsInt();
     m_IgnoresBushidoPenalty = args.GetNumericValue("IgnoresBushidoPenalty", -6).AsInt();
+    return true;
+}
+
+// Linux XP2 RVA 0x2361270
+bool DiplomacyAgendaBushido::Apply(const GameEffects::PlayerReference & object, int modifierId) {
+    int diploAdjustment = 0;
+    if (object->IsMajor()) {
+        const int otherPlayerStrength = object->GetStats().GetMilitaryStrength(
+            static_cast<GameCore::DomainTypes>(-1), true);
+        const int otherPlayerFaithCulture = GetFaithCultureStrength(object->GetID());
+        int numActivePlayers = 1;
+        int militaryRanking = 1;
+        int faithCultureRanking = 1;
+        for (GameCore::Player::Instance * pkPlayer : GameCore::Player::Manager::GetInstance().GetAliveMajors()) {
+            if (pkPlayer->GetID() != object->GetID() && pkPlayer->IsMajor()) {
+                ++numActivePlayers;
+                if (pkPlayer->GetStats().GetMilitaryStrength(
+                        static_cast<GameCore::DomainTypes>(-1), true) > otherPlayerStrength) {
+                    ++militaryRanking;
+                }
+                if (GetFaithCultureStrength(pkPlayer->GetID()) > otherPlayerFaithCulture) {
+                    ++faithCultureRanking;
+                }
+            }
+        }
+        if (militaryRanking <= m_TopMilitaryPercentage * numActivePlayers) {
+            const float cutoff = numActivePlayers * m_TopFaithCulturePercentage;
+            if (faithCultureRanking <= cutoff) {
+                diploAdjustment = m_FollowsBushidoBonus;
+            } else if (1 - faithCultureRanking + numActivePlayers <= cutoff) {
+                diploAdjustment = m_IgnoresBushidoPenalty;
+            }
+        }
+    }
+    SetModifierValue(diploAdjustment);
+    DiplomacySimpleEffect::Apply(object, modifierId);
     return true;
 }
 
