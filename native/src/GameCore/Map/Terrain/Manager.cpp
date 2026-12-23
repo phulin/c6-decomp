@@ -191,36 +191,6 @@ void Manager::DiscoverTerritory(GameCore::Map::Territory::Instance * pkTerritory
     }
 }
 
-static bool IsNamedTerritoryInList(
-    const eastl::vector<NamedTerritory, eastl::allocator> & list, int type);
-
-// Linux XP2 RVA 0x2df13e0
-bool Manager::IsLakeInGame(NamedLakeTypes eLake) const {
-    return IsNamedTerritoryInList(m_aNamedLakes.get(), static_cast<int>(eLake));
-}
-
-// Linux XP2 RVA 0x2df13f0
-bool Manager::IsOceanInGame(NamedOceanTypes eOcean) const {
-    return IsNamedTerritoryInList(m_aNamedOceans.get(), static_cast<int>(eOcean));
-}
-
-// Linux XP2 RVA 0x2df1400
-bool Manager::IsSeaInGame(NamedSeaTypes eSea) const {
-    return IsNamedTerritoryInList(m_aNamedSeas.get(), static_cast<int>(eSea));
-}
-
-// Linux XP2 RVA 0x2df1410
-static bool IsNamedTerritoryInList(
-    const eastl::vector<NamedTerritory, eastl::allocator> & list, int type) {
-    const auto* current = list.begin();
-    const auto* end = list.end();
-    while (current != end) {
-        if (current->m_eNamedTerritory == type) return true;
-        ++current;
-    }
-    return false;
-}
-
 // Linux XP2 RVA 0x21d5420
 const GameCore::Map::Terrain::CoastalLowlandDataModel & Manager::GetCoastalLowlands() const {
     return m_kCoastalLowlandData;
@@ -652,6 +622,36 @@ GameCore::NamedSeaTypes Manager::ChooseSeaName(
         eReturnValue = static_cast<GameCore::NamedSeaTypes>(-1);
     }
     return eReturnValue;
+}
+
+static bool IsNamedTerritoryInList(
+    const eastl::vector<NamedTerritory, eastl::allocator> & list, int type);
+
+// Linux XP2 RVA 0x2df13e0
+bool Manager::IsLakeInGame(NamedLakeTypes eLake) const {
+    return IsNamedTerritoryInList(m_aNamedLakes.get(), static_cast<int>(eLake));
+}
+
+// Linux XP2 RVA 0x2df13f0
+bool Manager::IsOceanInGame(NamedOceanTypes eOcean) const {
+    return IsNamedTerritoryInList(m_aNamedOceans.get(), static_cast<int>(eOcean));
+}
+
+// Linux XP2 RVA 0x2df1400
+bool Manager::IsSeaInGame(NamedSeaTypes eSea) const {
+    return IsNamedTerritoryInList(m_aNamedSeas.get(), static_cast<int>(eSea));
+}
+
+// Linux XP2 RVA 0x2df1410
+static bool IsNamedTerritoryInList(
+    const eastl::vector<NamedTerritory, eastl::allocator> & list, int type) {
+    const auto* current = list.begin();
+    const auto* end = list.end();
+    while (current != end) {
+        if (current->m_eNamedTerritory == type) return true;
+        ++current;
+    }
+    return false;
 }
 
 // Linux XP2 RVA 0x2df1450
