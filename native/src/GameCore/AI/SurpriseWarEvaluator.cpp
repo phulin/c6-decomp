@@ -3,7 +3,10 @@
 #include "GameCore/AI/Diplomatic.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
+#include "GameCore/AI/Military.hpp"
 #include "GameCore/AI/ValueManager.hpp"
+#include "GameCore/Diplomacy/Action/SetWarState.hpp"
+#include "GameCore/Diplomacy/Manager.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include <algorithm>
@@ -42,6 +45,35 @@ GameCore::FixedPoint SurpriseWarEvaluator::Desirability(
         warValue = std::max(warValue, GameCore::FixedPoint{5});
     }
     return warValue;
+}
+
+// Linux XP2 RVA 0x208b9c0
+bool SurpriseWarEvaluator::IsReady(
+    const GameCore::Player::Instance & owner,
+    const GameCore::Player::Instance & other,
+    bool isPrepped,
+    GameCore::WarTypes) {
+    if (!owner.GetDiplomacy().CanDeclareWarOn(
+            other.GetID(), GameCore::WarTypes::SURPRISE_WAR,
+            false, false, -1, nullptr))
+        return false;
+    if (isPrepped) {
+        return owner.GetMilitaryAI().HasOperationAgainst(
+            other.GetID(), true, 2,
+            GameCore::AI::Operation::OP_NONWAR_TARGET_POSITION);
+    }
+    return true;
+}
+
+// Linux XP2 RVA 0x208bb80
+void SurpriseWarEvaluator::TakeAction(
+    GameCore::Player::Instance & owner,
+    const GameCore::Player::Instance & opponent,
+    GameCore::WarTypes) {
+    GameCore::Diplomacy::Manager::SendAction(
+        GameCore::Diplomacy::Action::SetWarState::Create(
+            owner.GetID(), opponent.GetID(),
+            GameCore::WarTypes::SURPRISE_WAR, false));
 }
 
 // Linux XP2 RVA 0x20925f0
