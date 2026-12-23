@@ -3,6 +3,18 @@
 #include "FAutoVariableDestructor.inl"
 #include "Types/VectorLifetime.inl"
 
+#include "String/BasicT.inl"
+#include "GameCore/AI/Lists/Handler.inl"
+#include "GameCore/AI/Lists/QueryValue.hpp"
+#include "GameCore/AI/GrandStrategic.inl"
+#include "GameCore/AI/BoostSupport.inl"
+#include "GameCore/AI/TriggeredTreeInfo.inl"
+#include "GameCore/AI/CitySiteEvaluation.hpp"
+#include "GameCore/Game/Signals.hpp"
+#include "GameCore/Rules/Economic/Functions.hpp"
+#include "GameCore/Rules/Economic/Instance.hpp"
+#include "Platform/Memory.hpp"
+
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/AI/BehaviorTree/Functions.hpp"
 #include "GameCore/AI/Functions.hpp"
@@ -14,6 +26,7 @@
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/AI/CultureAi.hpp"
 #include "GameCore/AI/DiplomaticActionEvaluators.hpp"
+#include "GameCore/AI/Diplomatic.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/Military.hpp"
 #include "GameCore/AI/ModifierAnalyzer.hpp"
@@ -45,6 +58,7 @@
 #include "GameCore/Definition/PlotEvalCondition.hpp"
 #include "GameCore/Definition/Policy.hpp"
 #include "GameCore/Definition/Project.hpp"
+#include "GameCore/Definition/Resolution.hpp"
 #include "GameCore/Definition/PseudoYield.hpp"
 #include "GameCore/Definition/SavingType.hpp"
 #include "GameCore/Definition/SettlementPreference.hpp"
@@ -54,6 +68,7 @@
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Game/IInstance.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Interfaces/IEngineUtility1.hpp"
 #include "GameCore/Map/Improvement/Yields.hpp"
 #include "GameCore/Map/Instance.hpp"
@@ -71,11 +86,21 @@ namespace Platform {
 
 class JobManager {
 public:
+    static JobListHandle CreateJobList();
     static void PushJobOntoList(JobListHandle, Job *, JobSet *, JobID);
     static void SpawnList(JobListHandle);
 };
 
 } // namespace Platform
+
+namespace GameCore::Message {
+
+template<class Owner, class R, class... Args>
+std::function<R(Args...)> Slot(Owner* object, R (Owner::*method)(Args...)) {
+    return [object, method](Args... args) -> R { return (object->*method)(args...); };
+}
+
+} // namespace GameCore::Message
 
 // Linux XP2 RVA 0x20fafb0
 void GameCore::AI::GlobalAi::InitializePostLoad() {
@@ -89,6 +114,400 @@ bool GameCore::AI::GlobalAi::AreJobsRunning() const {
 namespace GameCore::AI {
 
 int GlobalAi::s_barbarianLeader = -1;
+
+// Linux XP2 RVA 0x20f6b10
+void GlobalAi::Initialize() {
+    m_eState = InitializationState::INITIALIZING;
+    s_barbarianLeader = -1;
+    InitializeIndices();
+    BehaviorTree::InitializeBehaviorTreeNodeIndices();
+    Operation::OperationEvaluator::StartupGame();
+    m_aiJobList = Platform::JobManager::CreateJobList();
+    m_controlFactory.edit().Initialize();
+    m_unitEfficiencies.Initialize();
+    m_boostSupport.Initialize();
+    m_congressSupport.Initialize();
+    m_diplomaticSupport.Initialize();
+    m_operationsSupport.Initialize();
+    m_victorySupport.Initialize();
+    m_mayhemTracker.edit().Reset(*this);
+    m_diplomaticActionEvaluators.reset(new (Platform::GetMemBlockType(),
+        "../../Public/Mac/../../../Civ6/Src/GameCore/XP2/Common/AI/GlobalAi.cpp",
+        0x216, 0x33, 0) DiplomaticActionEvaluators());
+    m_diplomaticActionEvaluators->Initialize();
+    m_processingAis = 0;
+    m_defaultAiDiscount = Rules::Economic::Get().AdjustForGameSpeedInverted(
+        FixedPoint{Context::Globals::GetParameters()->AI_DISCOUNT_RATE()});
+    m_valueHorizons.edit().assign(4, 0);
+    m_valueHorizons.edit()[0] = Rules::Economic::Get().AdjustForGameSpeed(50);
+    m_valueHorizons.edit()[1] = Rules::Economic::Get().AdjustForGameSpeed(100);
+    m_valueHorizons.edit()[2] = Rules::Economic::Get().AdjustForGameSpeed(200);
+    m_valueHorizons.edit()[3] = 50;
+    const int yieldCount = Definitions::GetYieldDefinitions().GetCount();
+    m_yieldAdvantage.edit().assign(yieldCount, FixedPoint{0.0f});
+    m_yieldError.edit().assign(yieldCount, FixedPoint{0.0f});
+
+    m_citySettlementQuery.Initialize("SettlementPreferences", "PreferenceType", 0,
+        Definitions::GetSettlementPreferenceDefinitions(),
+        // Linux XP2 RVA 0x20fb320
+        [](Player::Instance& player) -> auto& {
+            return player.GetGrandStrategicAI().EditSettlementValues();
+        });
+    m_citySpecializationQuery.Initialize("AiBuildSpecializations", "SpecializationType", 0,
+        Definitions::GetAiBuildSpecializationDefinitions(), {});
+    m_favoredAgendaQuery.Initialize("Agendas", "AgendaType", 0,
+        Definitions::GetAgendaDefinitions(),
+        // Linux XP2 RVA 0x20fb3e0
+        [](Player::Instance& player) -> auto& {
+            return player.GetGrandStrategicAI().EditFavoredAgendas();
+        });
+    m_favoredCivicQuery.Initialize("Civics", "CivicType", false,
+        Definitions::GetCivicDefinitions(), {});
+    m_favoredPolicyQuery.Initialize("Policies", "PolicyType", false,
+        Definitions::GetPolicyDefinitions(), {});
+    m_favoredTechQuery.Initialize("Technologies", "TechnologyType", false,
+        Definitions::GetTechnologyDefinitions(),
+        // Linux XP2 RVA 0x20fb4a0
+        [](Player::Instance& player) -> auto& {
+            return player.GetResearchAI().EditFavoredTechs();
+        });
+    m_savingsQuery.Initialize("SavingTypes", "SavingType", 0,
+        Definitions::GetSavingTypeDefinitions(), {});
+    m_cityTriggersQuery.Initialize("CityEvents", "EventType", ::String::Basic(nullptr),
+        Definitions::GetCityEventDefinitions(), {});
+
+    const auto& projects = Definitions::GetProjectDefinitions();
+    m_favoredProjectQuery.Initialize("Projects", "ProjectType", "Projects", 0,
+        // Linux XP2 RVA 0x20fb680
+        [&projects] { return projects.GetCount(); },
+        // Linux XP2 RVA 0x20fb780
+        [&projects](int row) { return projects.AtRow(row)->GetCollectionIndex(); },
+        [](::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> >&) {},
+        // Linux XP2 RVA 0x20fb910
+        [](Database::IDatabaseQuery1* query, int& value, bool remove) {
+            value += Lists::GetQueryVal<bool>(query) != remove ? 1 : -1;
+        },
+        // Linux XP2 RVA 0x20fb9f0
+        [](Player::Instance& player) -> auto& {
+            return player.GetGrandStrategicAI().EditFavoredProjects();
+        });
+
+    const auto& resolutions = Definitions::GetResolutionDefinitions();
+    m_favoredResolutionQuery.Initialize("Resolutions", "ResolutionType", "Resolutions", 0,
+        // Linux XP2 RVA 0x20fbbd0
+        [&resolutions] { return resolutions.GetCount(); },
+        // Linux XP2 RVA 0x20fbcd0
+        [&resolutions](int row) { return resolutions.AtRow(row)->GetCollectionIndex(); },
+        [](::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> >&) {},
+        // Linux XP2 RVA 0x20fbe60
+        [](Database::IDatabaseQuery1* query, int& value, bool remove) {
+            value += Lists::GetQueryVal<bool>(query) != remove ? 1 : -1;
+        },
+        // Linux XP2 RVA 0x20fbf40
+        [](Player::Instance& player) -> auto& {
+            return player.GetCultureAI().EditFavoredResolutions();
+        });
+
+    const auto& discussions = Definitions::GetDiscussionDefinitions();
+    m_favoredDiscussionQuery.Initialize("Discussions", "DiscussionType", "Discussions", 0,
+        // Linux XP2 RVA 0x20fc120
+        [&discussions] { return discussions.GetCount(); },
+        // Linux XP2 RVA 0x20fc220
+        [&discussions](int row) { return discussions.AtRow(row)->GetCollectionIndex(); },
+        [](::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> >&) {},
+        // Linux XP2 RVA 0x20fc3b0
+        [](Database::IDatabaseQuery1* query, int& value, bool remove) {
+            value += Lists::GetQueryVal<bool>(query) != remove ? 1 : -1;
+        },
+        // Linux XP2 RVA 0x20fc490
+        [](Player::Instance& player) -> auto& {
+            return player.GetCultureAI().EditFavoredDiscussions();
+        });
+
+    m_playerPseudoYieldBonusQuery.Initialize("PseudoYields", "PseudoYieldType", FixedPoint{0},
+        Definitions::GetPseudoYieldDefinitions(),
+        // Linux XP2 RVA 0x20fc550
+        [](Player::Instance& player) -> auto& {
+            return player.GetGrandStrategicAI().GetPseudoyieldPriorityBoosts();
+        });
+    m_scoutUseQuery.Initialize("AiScoutUses", "ScoutUseType", FixedPoint{0},
+        Definitions::GetAiScoutUseDefinitions(),
+        // Linux XP2 RVA 0x20fc610
+        [](Player::Instance& player) -> auto& { return player.GetMilitaryAI().GetScoutUses(); });
+    m_playerYieldBonusQuery.Initialize("Yields", "YieldType", FixedPoint{0},
+        Definitions::GetYieldDefinitions(),
+        // Linux XP2 RVA 0x20fc6d0
+        [](Player::Instance& player) -> auto& {
+            return player.GetGrandStrategicAI().GetYieldPriorityBoosts();
+        });
+    m_unitPreferenceQuery.Initialize("UnitPromotionClasses", "PromotionClassType", FixedPoint{1},
+        Definitions::GetUnitPromotionClassDefinitions(), {});
+    m_playerYieldSensitivityQuery.Initialize("Yields", "YieldType", "YieldSensitivities", FixedPoint{0},
+        Definitions::GetYieldDefinitions(),
+        // Linux XP2 RVA 0x20fc790
+        [](Player::Instance& player) -> auto& {
+            return player.GetGrandStrategicAI().GetYieldSensitivities();
+        });
+
+    if (Context::Globals::GetGame()) {
+        auto& signals = Context::Globals::GetGame()->GetSignals();
+        signals.OnCombatOccurred.Unsubscribe(m_combatHandle);
+        m_combatHandle = signals.OnCombatOccurred.Subscribe(
+            // Linux XP2 RVA 0x20fc870
+            [this](const Combat::Results& results) {
+                m_mayhemTracker.edit().LogCombatEvent(results);
+            });
+        signals.OnWarDeclared.Unsubscribe(m_warHandle);
+        m_warHandle = signals.OnWarDeclared.Subscribe(
+            // Linux XP2 RVA 0x20fc960
+            [this](const Player::Instance* attacker, const Player::Instance* defender,
+                   WarTypes warType, bool) {
+                m_mayhemTracker.edit().LogWarDeclaration(attacker, defender, warType);
+            });
+        signals.OnPlayerDenounced.Unsubscribe(m_denounceHandle);
+        m_denounceHandle = signals.OnPlayerDenounced.Subscribe(
+            // Linux XP2 RVA 0x20fca70
+            [this](const Player::Instance* denouncer, const Player::Instance* denounced) {
+                m_mayhemTracker.edit().LogDenouncement(denouncer, denounced);
+            });
+        signals.OnBuildingPillageChanged.Unsubscribe(m_buildingPillageHandle);
+        m_buildingPillageHandle = signals.OnBuildingPillageChanged.Subscribe(
+            // Linux XP2 RVA 0x20fcb70
+            [this](const City::Instance* city, BuildingTypes building, bool pillaged) {
+                if (pillaged) m_mayhemTracker.edit().LogBuildingPillageEvent(city, building);
+            });
+        signals.OnDistrictPillaged.Unsubscribe(m_districtPillageHandle);
+        m_districtPillageHandle = signals.OnDistrictPillaged.Subscribe(
+            // Linux XP2 RVA 0x20fcc80
+            [this](District::Instance* district) {
+                m_mayhemTracker.edit().LogDistrictPillageEvent(district);
+            });
+        signals.OnImprovementPillaged.Unsubscribe(m_pillageHandle);
+        m_pillageHandle = signals.OnImprovementPillaged.Subscribe(
+            // Linux XP2 RVA 0x20fcd70
+            [this](Map::Plot::Instance* plot, ImprovementTypes improvement) {
+                m_mayhemTracker.edit().LogPillageEvent(plot, improvement);
+            });
+        signals.OnPlayerDestroyed.Unsubscribe(m_playerLostHandle);
+        m_playerLostHandle = signals.OnPlayerDestroyed.Subscribe(
+            // Linux XP2 RVA 0x20fce70
+            [this](Player::Instance* player) {
+                m_mayhemTracker.edit().LogPlayerDestruction(player);
+            });
+        signals.OnUnitWMDStrike.Unsubscribe(m_nuclearLaunchHandle);
+        m_nuclearLaunchHandle = signals.OnUnitWMDStrike.Subscribe(
+            // Linux XP2 RVA 0x20fcf60
+            [this](Unit::Instance* unit, const Map::Plot::Instance* plot, WMDTypes type) {
+                m_mayhemTracker.edit().LogNuclearLaunch(unit, plot, type);
+            });
+        signals.OnPlayerIntroduced.Unsubscribe(m_playerIntroducedHandle);
+        m_playerIntroducedHandle = signals.OnPlayerIntroduced.Subscribe(
+            Message::Slot(this, &GlobalAi::OnPlayerIntroduced));
+    }
+
+    const auto& events = Definitions::GetAiEventDefinitions();
+    const auto& triggeredTrees = Definitions::GetTriggeredBehaviorTreeDefinitions();
+    m_triggeredBehaviorTreesQuery.Initialize("TriggeredBehaviorTrees", "TriggerType", "TriggeredTrees",
+        TriggeredTreeInfo{},
+        // Linux XP2 RVA 0x20fd160
+        [&events] { return events.GetCount(); },
+        // Linux XP2 RVA 0x20fd260
+        [&triggeredTrees](int row) {
+            return triggeredTrees.AtRow(row)->GetEventReference()->GetCollectionIndex();
+        },
+        [](::Types::Vector<TriggeredTreeInfo, ::Types::LinearAlloc::Default<1, 0> >&) {},
+        // Linux XP2 RVA 0x20fd420
+        [&triggeredTrees](Database::IDatabaseQuery1* query, TriggeredTreeInfo& info, bool remove) {
+            if (remove) {
+                info.TreeName.Empty();
+                info.OpName.Empty();
+            } else if (info.TreeName.IsEmpty() && info.OpName.IsEmpty()) {
+                const auto* tree = triggeredTrees.AtRow(Lists::Handler<TriggeredTreeInfo>::GetIndexRow(query));
+                info.TreeName = tree->GetTreeName();
+                info.OpName = tree->GetOperationName();
+                info.Priority = tree->GetPriority();
+            }
+        },
+        // Linux XP2 RVA 0x20fd580
+        [](Player::Instance& player) -> auto& {
+            return player.GetBehaviorTreeManager().EditTriggeredTrees();
+        });
+
+    const auto& buildings = Definitions::GetBuildingDefinitions();
+    m_favoredWonderQuery.Initialize("Buildings", "BuildingType", "Buildings", 0,
+        // Linux XP2 RVA 0x20fd760
+        [&buildings] { return buildings.GetCount(); },
+        // Linux XP2 RVA 0x20fd860
+        [&buildings](int row) { return buildings.AtRow(row)->GetCollectionIndex(); },
+        [](::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> >&) {},
+        // Linux XP2 RVA 0x20fd9f0
+        [](Database::IDatabaseQuery1* query, int& value, bool remove) {
+            value += Lists::GetQueryVal<bool>(query) != remove ? 1 : -1;
+        }, {});
+
+    const auto& districts = Definitions::GetDistrictDefinitions();
+    m_favoredDistrictQuery.Initialize("Districts", "DistrictType", "Districts", 0,
+        // Linux XP2 RVA 0x20fdbf0
+        [&districts] { return districts.GetCount(); },
+        // Linux XP2 RVA 0x20fdcf0
+        [&districts](int row) { return districts.AtRow(row)->GetCollectionIndex(); },
+        [](::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> >&) {},
+        // Linux XP2 RVA 0x20fde80
+        [](Database::IDatabaseQuery1* query, int& value, bool remove) {
+            value += Lists::GetQueryVal<bool>(query) != remove ? 1 : -1;
+        },
+        // Linux XP2 RVA 0x20fdf60
+        [](Player::Instance& player) -> auto& {
+            return player.GetGrandStrategicAI().GetCityPlanner().EditDistrictPreferences();
+        });
+
+    const auto& commemorations = Definitions::GetCommemorationTypeDefinitions();
+    m_favoredCommemorationsQuery.Initialize("CommemorationTypes", "CommemorationType", "Commemorations", 0,
+        // Linux XP2 RVA 0x20fe150
+        [&commemorations] { return commemorations.GetCount(); },
+        // Linux XP2 RVA 0x20fe250
+        [&commemorations](int row) { return commemorations.AtRow(row)->GetCollectionIndex(); },
+        [](::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> >&) {},
+        // Linux XP2 RVA 0x20fe3e0
+        [](Database::IDatabaseQuery1* query, int& value, bool remove) {
+            value += Lists::GetQueryVal<bool>(query) != remove ? 1 : -1;
+        },
+        // Linux XP2 RVA 0x20fe4c0
+        [](Player::Instance& player) -> auto& {
+            return player.GetGrandStrategicAI().EditFavoredCommemorations();
+        });
+
+    const auto& alliances = Definitions::GetAllianceDefinitions();
+    m_favoredAllianceQuery.Initialize("Alliances", "AllianceType", "Alliances", DiplomaticPreference::NEUTRAL,
+        // Linux XP2 RVA 0x20fe6a0
+        [&alliances] { return alliances.GetCount(); },
+        // Linux XP2 RVA 0x20fe7a0
+        [&alliances](int row) { return alliances.AtRow(row)->GetCollectionIndex(); },
+        [](::Types::Vector<DiplomaticPreference, ::Types::LinearAlloc::Default<1, 0> >&) {},
+        // Linux XP2 RVA 0x20fe930
+        [](Database::IDatabaseQuery1* query, DiplomaticPreference& value, bool remove) {
+            value = Lists::GetQueryVal<bool>(query) != remove
+                ? DiplomaticPreference::FAVORED : DiplomaticPreference::DISFAVORED;
+        },
+        // Linux XP2 RVA 0x20fea10
+        [](Player::Instance& player) -> auto& {
+            return player.GetDiplomaticAI().EditAlliancePreferences().edit();
+        });
+
+    const auto& actions = Definitions::GetDiplomaticActionDefinitions();
+    m_favoredDiploActionQuery.Initialize("DiplomaticActions", "DiplomaticActionType", "DiplomaticActions", 0,
+        // Linux XP2 RVA 0x20fec00
+        [&actions] { return actions.GetCount(); },
+        // Linux XP2 RVA 0x20fed00
+        [&actions](int row) { return actions.AtRow(row)->GetCollectionIndex(); },
+        [](::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> >&) {},
+        // Linux XP2 RVA 0x20fee90
+        [](Database::IDatabaseQuery1* query, int& value, bool remove) {
+            value += Lists::GetQueryVal<bool>(query) != remove ? 1 : -1;
+        },
+        // Linux XP2 RVA 0x20fef70
+        [](Player::Instance& player) -> auto& {
+            return player.GetDiplomaticAI().EditDiplomaticPreferences();
+        });
+
+    const auto& conditions = Definitions::GetPlotEvalConditionDefinitions();
+    m_citySiteQuery.Initialize("PlotEvalConditions", "ConditionType", "PlotEvaluations", CitySiteEvaluation{},
+        // Linux XP2 RVA 0x20ff160
+        [&conditions] { return conditions.GetCount(); },
+        // Linux XP2 RVA 0x20ff260
+        [&conditions](int row) { return conditions.AtRow(row)->GetCollectionIndex(); },
+        // Linux XP2 RVA 0x20ff370
+        [&conditions](::Types::Vector<CitySiteEvaluation, ::Types::LinearAlloc::Default<1, 0> >& list) {
+            for (unsigned int i = 0; i < conditions.GetCount(); ++i)
+                list[i].Initialize(i);
+        },
+        // Linux XP2 RVA 0x20ff480
+        [](Database::IDatabaseQuery1* query, CitySiteEvaluation& site, bool remove) {
+            int delta = Lists::GetQueryVal<int>(query);
+            delta = remove ? -delta : delta;
+            if (Lists::GetQueryVal<bool>(query))
+                site.ThresholdValue += delta;
+            else
+                site.Value += delta;
+            site.AddSubValue(delta, Lists::GetQueryVal<::String::Basic>(query));
+            site.TooltipString = Lists::GetTooltipString(query).IsEmpty()
+                ? site.TooltipString : Lists::GetTooltipString(query);
+        },
+        // Linux XP2 RVA 0x20ff630
+        [](Player::Instance& player) -> auto& {
+            return player.GetGrandStrategicAI().GetCityPlanner().GetSettlePreferences();
+        });
+
+    const auto& boostNames = Definitions::GetBoostNameDefinitions();
+    const auto& boostHandlers = Definitions::GetBoostHandlerDefinitions();
+    m_techBoostSupportQuery.Initialize("BoostHandlers", "HandlerId", "TechBoosts", BoostSupport{},
+        // Linux XP2 RVA 0x20ff830
+        [&boostNames] { return boostNames.GetCount(); },
+        // Linux XP2 RVA 0x20ff930
+        [&boostHandlers](int row) {
+            return boostHandlers.AtRow(row)->GetBoostTypeReference()->GetBoostValue();
+        },
+        [](::Types::Vector<BoostSupport, ::Types::LinearAlloc::Default<1, 0> >&) {},
+        // Linux XP2 RVA 0x20ffaf0
+        [&boostHandlers](Database::IDatabaseQuery1* query, BoostSupport& support, bool) {
+            const auto* handler = boostHandlers.AtRow(Lists::Handler<BoostSupport>::GetIndexRow(query));
+            support.BehaviorTreeName.Assign(handler->GetBehaviorTree());
+            support.OperationNameHash = handler->GetOperationNameHash();
+            support.UniquenessHash = handler->GetUniquenessTagHash();
+            support.TestFunctionHash = handler->GetWinnowFunctionHash();
+        }, {});
+
+    const auto& moves = Definitions::GetAllowedMoveDefinitions();
+    m_homelandMoveQuery.Initialize("AllowedMoves", "AllowedMoveType", "Homeland", -1,
+        // Linux XP2 RVA 0x20ffd20
+        [&moves] { return moves.GetCount(); },
+        // Linux XP2 RVA 0x20ffe20
+        [&moves](int row) { return moves.AtRow(row)->GetCollectionIndex(); },
+        [](::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> >&) {},
+        // Linux XP2 RVA 0x20fffb0
+        [](Database::IDatabaseQuery1* query, int& priority, bool) {
+            const int value = Lists::GetQueryVal<int>(query) > 0
+                ? Lists::GetQueryVal<int>(query) : Lists::Handler<int>::GetRow(query);
+            priority += value;
+        }, {});
+    m_tacticalMoveQuery.Initialize("AllowedMoves", "AllowedMoveType", "Tactics", -1,
+        // Linux XP2 RVA 0x21001b0
+        [&moves] { return moves.GetCount(); },
+        // Linux XP2 RVA 0x21002b0
+        [&moves](int row) { return moves.AtRow(row)->GetCollectionIndex(); },
+        [](::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> >&) {},
+        // Linux XP2 RVA 0x2100440
+        [](Database::IDatabaseQuery1* query, int& priority, bool) {
+            const int value = Lists::GetQueryVal<int>(query) > 0
+                ? Lists::GetQueryVal<int>(query) : Lists::Handler<int>::GetRow(query);
+            priority += value;
+        }, {});
+
+    const auto& operationTypes = Definitions::GetAiOperationTypeDefinitions();
+    m_operationsQuery.Initialize("AiOperationTypes", "OperationType", 0,
+        Definitions::GetAiOperationTypeDefinitions(),
+        // Linux XP2 RVA 0x2100520
+        [](Player::Instance& player) -> auto& {
+            return player.GetMilitaryAI().GetAllowedOperationTypes();
+        });
+    m_perWarOperationsQuery.Initialize("AiOperationTypes", "OperationType", "PerWarOperationTypes", 0,
+        // Linux XP2 RVA 0x2100700
+        [&operationTypes] { return operationTypes.GetCount(); },
+        // Linux XP2 RVA 0x2100800
+        [&operationTypes](int row) { return operationTypes.AtRow(row)->GetCollectionIndex(); },
+        [](::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0> >&) {},
+        // Linux XP2 RVA 0x2100990
+        [](Database::IDatabaseQuery1* query, int& current, bool remove) {
+            const int value = Lists::GetQueryVal<int>(query);
+            current += remove ? -value : value;
+        }, {});
+    m_unitPriorityQuery.Initialize("Units", "UnitType", 0, Definitions::GetUnitDefinitions(), {});
+    m_victoryStrategyQuery.Initialize("Strategies", "StrategyType", 0,
+        Definitions::GetStrategyDefinitions(), {});
+
+    InitArchive();
+    m_eState = InitializationState::INITIALIZED;
+}
 
 // Linux XP2 RVA 0x1fe5720
 uint GlobalAi::GetNumStartingCities() const {
