@@ -1604,83 +1604,99 @@ void Diplomatic::ReinitializeStates(const GameCore::Player::Instance * revivedPl
 
 // Linux XP2 RVA 0x2060870
 void Diplomatic::AnalyzeDiplomaticPartners() {
-    m_bestPotentialFriend.edit() = PlayerTypes{-1};
-    const auto& diplomacy = m_pPlayer->GetDiplomacy();
-    const auto& world = Game::DiplomaticRelations::Get();
-    const auto& game = *Context::Globals::GetGame();
-    const int expiry = game.GetCurrentGameTurn() - 29;
-    int budget = 1;
-    int best = 0;
-    for (const auto* otherPlayer : Context::Globals::GetPlayerManager().GetAliveMajors()) {
-        const auto& other = *otherPlayer;
-        const auto id = other.GetID();
-        if (&other == m_pPlayer || !diplomacy.HasMet(id) || !world.HasMet(m_pPlayer->GetID(), id)) continue;
-        const auto visibility = diplomacy.GetVisibilityOn(id);
-        // External major slots may not have supplied an AI score table.
-        const auto& partner = other.GetDiplomaticAI();
-        const int score = !partner.m_visibleScores.get().empty()
-            ? partner.GetKnownDiplomaticScore(GetPlayerId(), visibility) : 0;
-        if (diplomacy.HasDeclaredFriendship(id) && world.HasDeclaredFriendship(m_pPlayer->GetID(), id)) {
-            if (score <= best || world.GetDeclaredFriendshipTurn(m_pPlayer->GetID(), id) > expiry) {
-                budget -= 2;
+    const auto& playerDiplomacy = m_pPlayer->GetDiplomacy();
+    const auto& gameDiplomacy = Game::DiplomaticRelations::Get();
+    const int currentTurn = Context::Globals::GetGame()->GetCurrentGameTurn();
+    const int allianceTimeLimit = Rules::Economic::Get().AdjustForGameSpeed(
+        Context::Globals::GetParameters()->DIPLOMACY_ALLIANCE_TIME_LIMIT(),
+        static_cast<GameSpeed_ScalingTypes>(0xafc894aa));
+    const int expiringFriendshipTurn = (currentTurn + 1) - allianceTimeLimit;
+    ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>> currentKnownScores;
+    currentKnownScores.assign(64, -1);
+    m_bestPotentialFriend = PlayerTypes{-1};
+    int numFriendsNeeded = 1;
+    int bestScore = 0;
+    for (auto* const otherPlayer : Context::Globals::GetPlayerManager().GetAliveMajors()) {
+        auto& other = *otherPlayer;
+        if (&other == m_pPlayer || !playerDiplomacy.HasMet(other.GetID())) continue;
+        const auto visibility = playerDiplomacy.GetVisibilityOn(other.GetID());
+        auto& partner = other.GetDiplomaticAI();
+        const int knownScore = partner.GetKnownDiplomaticScore(m_pPlayer->GetID(), visibility);
+        if (playerDiplomacy.HasDeclaredFriendship(other.GetID())) {
+            if (knownScore <= bestScore ||
+                gameDiplomacy.GetDeclaredFriendshipTurn(m_pPlayer->GetID(), other.GetID()) >
+                    expiringFriendshipTurn) {
+                numFriendsNeeded -= 2;
                 continue;
             }
-            --budget;
-        } else if (diplomacy.IsAtWarWith(id) || other.GetDiplomacy().HasDenounced(m_pPlayer->GetID())) {
-            ++budget;
-            continue;
-        } else if (score <= best) continue;
-
-        best = score;
-        m_bestPotentialFriend.edit() = id;
+            m_bestPotentialFriend = other.GetID();
+            --numFriendsNeeded;
+            bestScore = knownScore;
+        } else if (playerDiplomacy.IsAtWarWith(other.GetID()) ||
+                   other.GetDiplomacy().HasDenounced(m_pPlayer->GetID())) {
+            ++numFriendsNeeded;
+        } else if (knownScore > bestScore) {
+            m_bestPotentialFriend = other.GetID();
+            bestScore = knownScore;
+            --numFriendsNeeded;
+        }
     }
-    if (budget <= 0) m_bestPotentialFriend.edit() = PlayerTypes{-1};
+    if (numFriendsNeeded <= 0) m_bestPotentialFriend = PlayerTypes{-1};
 }
 
 // Linux XP2 RVA 0x205fd60
 void Diplomatic::AdjustAllianceCosts() {
-    if (!Context::Globals::GetContext() || !Context::Globals::GetDefinitions()) return;
     const auto& alliances = Definitions::GetAllianceDefinitions();
-    const auto visit = [&](auto&& action) {
-        for (const auto& alliance : alliances)
-            for (const auto* row : alliance->GetActionCollection())
-                if (row) action(static_cast<DiplomaticActions>(row->GetCollectionIndex()));
-    };
-    const auto& players = Context::Globals::GetPlayerManager();
-    for (auto& handler : m_diploActionEvaluator.edit()) {
-        if (!handler.IsInitialized()) continue;
-        const auto& other = players.GetPlayer(handler.GetOpponent());
-        const bool ai = other.IsAI();
-        const auto desirability = [&](DiplomaticActions action) {
-            return handler.Desirability(action, nullptr, nullptr, DealDirection{0});
-        };
-        const auto cost = [](const DiplomaticActionHandler& source, DiplomaticActions action) {
-            return source.Cost(action, nullptr, nullptr, DealDirection{1});
-        };
-        FixedPoint best{};
-        DiplomaticActions preferred{-1};
-        visit([&](DiplomaticActions action) {
-            const auto value = desirability(action);
-            if (value > best) {
-                best = value;
-                preferred = action;
+    for (auto& actionHandler : m_diploActionEvaluator.edit()) {
+        if (!actionHandler.IsInitialized()) continue;
+        const bool isAiOpponent =
+            GameCore::Player::Manager::GetInstance().IsAI(actionHandler.GetOpponent());
+        const auto& opponent =
+            GameCore::Player::Manager::GetInstance().GetPlayer(actionHandler.GetOpponent());
+        FixedPoint bestAllianceValue{0};
+        DiplomaticActions favoredAllianceAction{-1};
+        for (const auto& alliance : alliances) {
+            for (const auto* const& action : alliance->GetActionCollection()) {
+                if (!action) continue;
+                const auto actionIndex =
+                    static_cast<DiplomaticActions>(action->GetCollectionIndex());
+                const FixedPoint desire = actionHandler.Desirability(
+                    actionIndex, nullptr, nullptr, DealDirection{0});
+                if (desire > bestAllianceValue) {
+                    bestAllianceValue = desire;
+                    favoredAllianceAction = actionIndex;
+                }
             }
-        });
-        if (preferred == DiplomaticActions{-1}) continue;
-        visit([&](DiplomaticActions action) {
-            const auto value = desirability(action);
-            const auto gap = best - value;
-            handler.ChangeDesirability(action, gap * FixedPoint{-1});
-            if (ai) {
-                const auto& reverse = other.GetDiplomaticAI().GetDiploActionEvaluators()[
-                    static_cast<int>(m_pPlayer->GetID())];
-                if (cost(reverse, action) > value)
-                    handler.ChangeDesirability(action, desirability(action) * FixedPoint{-1});
+        }
+        if (favoredAllianceAction == DiplomaticActions{-1}) continue;
+        for (const auto& alliance : alliances) {
+            for (const auto* const& action : alliance->GetActionCollection()) {
+                if (!action) continue;
+                const auto actionIndex =
+                    static_cast<DiplomaticActions>(action->GetCollectionIndex());
+                const FixedPoint desire = actionHandler.Desirability(
+                    actionIndex, nullptr, nullptr, DealDirection{0});
+                const FixedPoint delta = bestAllianceValue - desire;
+                actionHandler.ChangeDesirability(actionIndex, delta * FixedPoint{-1});
+                if (isAiOpponent) {
+                    const auto& reverse = opponent.GetDiplomaticAI().GetDiploActionEvaluators()[
+                        static_cast<int>(m_pPlayer->GetID())];
+                    if (reverse.Cost(actionIndex, nullptr, nullptr, DealDirection{1}) > desire) {
+                        actionHandler.ChangeDesirability(
+                            actionIndex, actionHandler.Desirability(
+                                actionIndex, nullptr, nullptr, DealDirection{0}) * FixedPoint{-1});
+                    }
+                }
+                actionHandler.ChangeCost(actionIndex, delta);
+                if (actionHandler.Cost(actionIndex, nullptr, nullptr, DealDirection{1}) <
+                        FixedPoint{0} && actionIndex != favoredAllianceAction) {
+                    actionHandler.ChangeCost(
+                        actionIndex,
+                        actionHandler.Cost(actionIndex, nullptr, nullptr, DealDirection{1}) *
+                                FixedPoint{-1} + FixedPoint{50});
+                }
             }
-            handler.ChangeCost(action, gap);
-            if (cost(handler, action) < FixedPoint{} && action != preferred)
-                handler.ChangeCost(action, cost(handler, action) * FixedPoint{-1} + FixedPoint{50});
-        });
+        }
     }
 }
 
@@ -1694,32 +1710,35 @@ void Diplomatic::Uninitialize() {
     m_managedContracts.edit().clear();
     m_requestedItems.edit().clear();
     m_excludedItems.edit().clear();
-    m_favorTradedThisTurn.edit() = 0;
+    m_favorTradedThisTurn = 0;
     if (!m_pPlayer) return;
-    m_metPlayerSignal.Unsubscribe();
-    m_turnActivatedSignal.Unsubscribe();
-    m_startTurnSignal.Unsubscribe();
-    m_offTurnSignal.Unsubscribe();
-    m_gaveInfluenceSignal.Unsubscribe();
-    m_receivedInfluenceSignal.Unsubscribe();
-    m_warStartedSignal.Unsubscribe();
-    m_warEndedSignal.Unsubscribe();
-    m_dealEnactedSignal.Unsubscribe();
-    m_dealRenegedSignal.Unsubscribe();
-    m_denouncementHandle.Unsubscribe();
-    m_denouncementEndedHandle.Unsubscribe();
-    m_declaredFriendHandle.Unsubscribe();
-    m_declaredFriendEndedHandle.Unsubscribe();
-    m_allianceHandle.Unsubscribe();
-    m_allianceEndedHandle.Unsubscribe();
-    m_receivedContractSignal.Unsubscribe();
-    m_playerRevivedSignal.Unsubscribe();
-    m_playerIntroducedSignal.Unsubscribe();
-    m_changedDiplomaticStateSignal.Unsubscribe();
-    m_emergencyAllianceSignal.Unsubscribe();
-    m_emergencyStartedSignal.Unsubscribe();
-    m_emergencyEndedSignal.Unsubscribe();
-    // Both jobs have cleared their slots before the final XP2 teardown loops.
+    if (!Context::Globals::GetContext()->GetWorldBuilder().IsActive()) {
+        Context::Globals::GetGame()->GetSignals().OnPlayersMet.Unsubscribe(m_metPlayerSignal);
+        Context::Globals::GetGame()->GetSignals().OnWarDeclared.Unsubscribe(m_warStartedSignal);
+        Context::Globals::GetGame()->GetSignals().OnPeaceDeclared.Unsubscribe(m_warEndedSignal);
+        Context::Globals::GetGame()->GetSignals().OnDealEnacted.Unsubscribe(m_dealEnactedSignal);
+        Context::Globals::GetGame()->GetSignals().OnDealItemReneged.Unsubscribe(m_dealRenegedSignal);
+        Context::Globals::GetGame()->GetSignals().OnPlayerDenounced.Unsubscribe(m_denouncementHandle);
+        Context::Globals::GetGame()->GetSignals().OnDenounceEnded.Unsubscribe(m_denouncementEndedHandle);
+        Context::Globals::GetGame()->GetSignals().OnFriendshipDeclared.Unsubscribe(m_declaredFriendHandle);
+        Context::Globals::GetGame()->GetSignals().OnFriendshipEnded.Unsubscribe(m_declaredFriendEndedHandle);
+        Context::Globals::GetGame()->GetSignals().OnAllianceDeclared.Unsubscribe(m_allianceHandle);
+        Context::Globals::GetGame()->GetSignals().OnAllianceEnded.Unsubscribe(m_allianceEndedHandle);
+        Context::Globals::GetGame()->GetSignals().OnPlayerRevived.Unsubscribe(m_playerRevivedSignal);
+        Context::Globals::GetGame()->GetSignals().OnPlayerIntroduced.Unsubscribe(m_playerIntroducedSignal);
+        Context::Globals::GetGame()->GetSignals().OnEmergencyAvailable.Unsubscribe(m_emergencyAllianceSignal);
+        Context::Globals::GetGame()->GetSignals().OnEmergencyStarted.Unsubscribe(m_emergencyStartedSignal);
+        Context::Globals::GetGame()->GetSignals().OnEmergencyEnded.Unsubscribe(m_emergencyEndedSignal);
+        m_pPlayer->GetSignals().OnTurnActivate.Unsubscribe(m_turnActivatedSignal);
+        m_pPlayer->GetSignals().OnStartNewTurn.Unsubscribe(m_startTurnSignal);
+        m_pPlayer->GetSignals().OnOffTurnProcessing.Unsubscribe(m_offTurnSignal);
+        m_pPlayer->GetSignals().OnInfluenceGivenTo.Unsubscribe(m_gaveInfluenceSignal);
+        m_pPlayer->GetSignals().OnInfluenceReceivedFrom.Unsubscribe(m_receivedInfluenceSignal);
+        m_pPlayer->GetSignals().OnReceivedNewContract.Unsubscribe(m_receivedContractSignal);
+        m_pPlayer->GetSignals().ChangedDiplomaticState.Unsubscribe(m_changedDiplomaticStateSignal);
+    }
+    for (auto& state : m_diplomaticStates.edit()) state.Uninitialize(this);
+    for (auto& handler : m_diploActionEvaluator.edit()) handler.Uninitialize();
     m_pPlayer = nullptr;
 }
 
@@ -2052,8 +2071,8 @@ void Diplomatic::DoTurnActivate(GameCore::AI::Control::ControlPriority priority,
 Diplomatic::Diplomatic()
     : m_syncArchive(*this, "AI::Diplomatic", AutoVariable::GetSyncManager()),
       m_pPlayer(nullptr),
-      m_priority("m_priority", m_syncArchive, Control::ControlPriority{3}),
-      m_doneOffTurn("m_doneOffTurn", m_syncArchive),
+      m_priority("m_priority", m_syncArchive, Control::ControlPriority{3}, false),
+      m_doneOffTurn("m_doneOffTurn", m_syncArchive, false, false),
       m_diplomaticScores("m_diplomaticScores", m_syncArchive),
       m_baseDiploScores("m_baseDiploScores", m_syncArchive),
       m_visibleScores("m_visibleScores", m_syncArchive),
@@ -2064,17 +2083,18 @@ Diplomatic::Diplomatic()
       m_partnerActionPreference("m_partnerActionPreference", m_syncArchive),
       m_partnerActionWorth("m_partnerActionWorth", m_syncArchive),
       m_closedPartnerAction("m_closedPartnerAction", m_syncArchive),
-      m_numMajorsMet("m_numMajorsMet", m_syncArchive),
+      m_favoredAlliances(DiplomaticPreference::NEUTRAL),
+      m_numMajorsMet("m_numMajorsMet", m_syncArchive, 0, false),
       m_playerThreats("m_playerThreats", m_syncArchive),
       m_playerMajorThreats("m_playerMajorThreats", m_syncArchive),
       m_playerTrusts("m_playerTrusts", m_syncArchive),
       m_requestedItems("m_requestedItems", m_syncArchive),
       m_excludedItems("m_excludedItems", m_syncArchive),
-      m_favorTradedThisTurn("m_favorTradedThisTurn", m_syncArchive),
+      m_favorTradedThisTurn("m_favorTradedThisTurn", m_syncArchive, 0, false),
       m_managedContracts("m_managedContracts", m_syncArchive),
-      m_bestPotentialFriend("m_bestPotentialFriend", m_syncArchive, PlayerTypes{-1}),
-      m_minForceToNotice("m_minForceToNotice", m_syncArchive),
-      m_minTroublingForce("m_minTroublingForce", m_syncArchive),
+      m_bestPotentialFriend("m_bestPotentialFriend", m_syncArchive, PlayerTypes{-1}, false),
+      m_minForceToNotice("m_minForceToNotice", m_syncArchive, FixedPoint{}, false),
+      m_minTroublingForce("m_minTroublingForce", m_syncArchive, FixedPoint{}, false),
       m_tradeWithHuman(false) {}
 
 // Linux XP2 RVA 0x2067fd0

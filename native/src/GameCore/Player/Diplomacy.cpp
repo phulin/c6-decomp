@@ -898,20 +898,21 @@ void Diplomacy::RemovePendingNotificationsForAction(
                                     .GetPlayerNotifications(eThisPlayer)
                                     .GetList();
     for (const Reporting::Notification::Instance* notification : notifications) {
-        if (kNotificationID.IsValid() && notification->GetID() == kNotificationID) continue;
-        if (static_cast<unsigned int>(notification->GetType()) != 0xe661da67u ||
-            notification->IsExpired() || notification->IsDismissed()) {
-            continue;
-        }
-        const auto* session =
-            static_cast<const Reporting::Notification::DiplomacySession*>(notification);
-        if (session->GetOtherPlayer() != eOtherPlayer) continue;
-        std::unique_ptr<GameCore::Diplomacy::Statement::Instance> statement =
-            session->CreateStatement();
-        if (statement && static_cast<unsigned int>(statement->GetActionType()) == actionType &&
-            statement->ActionRequiresResponse()) {
-            Reporting::Notification::Manager::Edit().Dismiss(notification->GetID());
-            return;
+        if (!kNotificationID.IsValid() || notification->GetID() != kNotificationID) {
+            if (static_cast<unsigned int>(notification->GetType()) != 0xe661da67u ||
+                notification->IsExpired() || notification->IsDismissed()) {
+                continue;
+            }
+            const auto* session =
+                static_cast<const Reporting::Notification::DiplomacySession*>(notification);
+            if (session->GetOtherPlayer() != eOtherPlayer) continue;
+            std::unique_ptr<GameCore::Diplomacy::Statement::Instance> statement =
+                session->CreateStatement();
+            if (statement && static_cast<unsigned int>(statement->GetActionType()) == actionType &&
+                statement->ActionRequiresResponse()) {
+                Reporting::Notification::Manager::Edit().Dismiss(notification->GetID());
+                break;
+            }
         }
     }
 }
@@ -1212,7 +1213,7 @@ bool Diplomacy::IsDealItemValid(const GameCore::Diplomacy::Deal::Item::Instance&
             !Manager::GetInstance().IsMajor(opponent)) {
             return false;
         }
-        const PlayerTypes playerID = GetPlayer().GetID();
+        const PlayerTypes playerID = m_pPlayer->GetID();
         if (GameCore::Rules::Players::Get().AreOnSameTeam(playerID, opponent) ||
             GameCore::Rules::Players::Get().AreOnSameTeam(recipientID, opponent) ||
             HasAllied(opponent) || recipient.GetDiplomacy().HasAllied(opponent) ||
@@ -1250,7 +1251,7 @@ bool Diplomacy::IsDealItemValid(const GameCore::Diplomacy::Deal::Item::Instance&
             !recipient.GetDiplomacy().IsAtWarWith(opponent)) {
             return false;
         }
-        const PlayerTypes playerID = GetPlayer().GetID();
+        const PlayerTypes playerID = m_pPlayer->GetID();
         if (GameCore::Rules::Players::Get().AreOnSameTeam(playerID, opponent) ||
             HasAllied(opponent) || HasDeclaredFriendship(opponent) ||
             IsAtWarWith(opponent) || !HasMet(opponent) ||
@@ -1274,22 +1275,18 @@ bool Diplomacy::IsDealItemValid(const GameCore::Diplomacy::Deal::Item::Instance&
         const TechTypes eTech = static_cast<TechTypes>(Types::GetIndex(
             static_cast<TechTypes>(static_cast<uint>(kItem.GetValueType()))));
         if (recipient.GetTechs().HasBoostBeenTriggered(eTech) ||
-            GetPlayer().GetTechs().HasBoostBeenTriggered(eTech) ||
-            recipient.GetTechs().HasTech(eTech) || GetPlayer().GetTechs().HasTech(eTech)) {
+            m_pPlayer->GetTechs().HasBoostBeenTriggered(eTech) ||
+            recipient.GetTechs().HasTech(eTech) || m_pPlayer->GetTechs().HasTech(eTech)) {
             return false;
         }
         if (!recipient.GetTechs().CanResearch(eTech) &&
-            !GetPlayer().GetTechs().CanResearch(eTech)) {
+            !m_pPlayer->GetTechs().CanResearch(eTech)) {
             return false;
         }
-        bool valid = true;
-        for (const Instance* player : Context::Globals::GetPlayerManager().GetAliveMajors()) {
-            if (GetResearchAgreementTech(player->GetID()) == eTech) {
-                valid = false;
-                break;
-            }
+        for (auto* const player : Context::Globals::GetPlayerManager().GetAliveMajors()) {
+            if (GetResearchAgreementTech(player->GetID()) == eTech) return false;
         }
-        return valid;
+        return true;
     }
     default:
         return false;
@@ -1431,10 +1428,9 @@ bool Diplomacy::AreTeamsFriendly(PlayerTypes otherPlayer) const {
         for (auto* const pRecipientPlayer : Context::Globals::GetPlayerManager().GetAlive()) {
             if (pDeclarePlayer->GetID() == pRecipientPlayer->GetID()) continue;
             if (pRecipientPlayer->GetTeam() != eRecipientTeam) continue;
-            if (pDeclarePlayer->GetDiplomacy().HasDeclaredFriendship(pRecipientPlayer->GetID()))
-                return true;
-            if (pDeclarePlayer->GetDiplomacy().HasAllied(pRecipientPlayer->GetID())) return true;
-            if (pDeclarePlayer->GetDiplomacy().HasPermanentAlliance(pRecipientPlayer->GetID()))
+            if (pDeclarePlayer->GetDiplomacy().HasDeclaredFriendship(pRecipientPlayer->GetID()) ||
+                pDeclarePlayer->GetDiplomacy().HasAllied(pRecipientPlayer->GetID()) ||
+                pDeclarePlayer->GetDiplomacy().HasPermanentAlliance(pRecipientPlayer->GetID()))
                 return true;
         }
     }
@@ -2362,16 +2358,13 @@ bool Diplomacy::GetLastPromiseMade(PlayerTypes otherPlayer, PromiseTypes promise
                                    int* outTurnPromiseMade,
                                    bool* outIsPromiseBroken) const {
     auto promisesItr = m_LastPromisesMadeMap.get().find(otherPlayer);
-    if (promisesItr != m_LastPromisesMadeMap.get().end()) {
-        auto* promise = promisesItr->second.find(promiseType);
-        if (promise && promise != promisesItr->second.end()) {
-            if (!promise->second.m_bPromiseSkipped) return false;
-            if (outTurnPromiseMade) *outTurnPromiseMade = promise->second.m_TurnMade;
-            if (outIsPromiseBroken) *outIsPromiseBroken = promise->second.m_bPromiseBroken;
-            return true;
-        }
-    }
-    return false;
+    if (!(promisesItr != m_LastPromisesMadeMap.get().end())) return false;
+    auto* promise = promisesItr->second.find(promiseType);
+    if (!promise || promise == promisesItr->second.end() ||
+        !promise->second.m_bPromiseSkipped) return false;
+    if (outTurnPromiseMade) *outTurnPromiseMade = promise->second.m_TurnMade;
+    if (outIsPromiseBroken) *outIsPromiseBroken = promise->second.m_bPromiseBroken;
+    return true;
 }
 
 // Linux XP2 RVA 0x2aad7a0
@@ -2443,21 +2436,23 @@ void Diplomacy::RecheckVisibilityOn(PlayerTypes player) {
     DiplomaticVisibilitySources visibilitySource =
         DiplomaticVisibilitySources::NO_DIPLO_VISIBILITY_SOURCE;
 
-    const auto sourcesEnd = sources.end();
-    for (auto source = sources.begin(); source != sourcesEnd; ++source) {
+    for (auto* const& source : sources) {
         const auto visibilityType = static_cast<DiplomaticVisibilitySources>(
-            (*source)->GetCollectionIndex());
+            source->GetCollectionIndex());
 
         if (IsVisibilitySourceActive(player, visibilityType)) {
-            const auto* definitionXP1 = sourcesXP1.Find((*source)->GetTypeHash());
-            if ((*source)->GetPrereqTechReference() || (*source)->GetTraitReference() ||
-                (*source)->GetGreatPersonIndividualReference() ||
+            const auto* definitionXP1 = sourcesXP1.Find(source->GetTypeHash());
+            if (source->GetPrereqTechReference() || source->GetTraitReference() ||
+                source->GetGreatPersonIndividualReference() ||
                 (definitionXP1 && definitionXP1->GetTradePostTraitReference())) {
                 DynamicBonusList additions = GetDynamicVisibility(visibilityType);
                 if (additions.size() != 0) {
                     visibility += additions[0].m_iAmount;
                     visibilitySource = visibilityType;
                 }
+            } else {
+                ++visibility;
+                visibilitySource = visibilityType;
             }
         }
     }
