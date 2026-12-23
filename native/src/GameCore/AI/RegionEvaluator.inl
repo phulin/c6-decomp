@@ -149,16 +149,24 @@ const T& RegionEvaluator<T, U>::back() const { return m_evaluations.back(); }
 template<class T, class U>
 void RegionEvaluator<T, U>::Read(Serialization::IStream& stream) {
     int version;
-    stream >> version >> m_playerId >> m_regionId >> m_evaluations
-           >> m_intermediateData >> m_hasPositiveEval;
+    stream >> version;
+    stream >> m_playerId;
+    stream >> m_regionId;
+    stream >> m_evaluations;
+    stream >> m_intermediateData;
+    stream >> m_hasPositiveEval;
 }
 
 // Linux XP2 template RegionEvaluator.Write
 // Linux XP2 RVA 0x212c1f0
 template<class T, class U>
 void RegionEvaluator<T, U>::Write(Serialization::OStream& stream) const {
-    stream << 1 << m_playerId << m_regionId << m_evaluations
-           << m_intermediateData << m_hasPositiveEval;
+    stream << 1;
+    stream << m_playerId;
+    stream << m_regionId;
+    stream << m_evaluations;
+    stream << m_intermediateData;
+    stream << m_hasPositiveEval;
 }
 
 // Linux XP2 template RegionEvaluator.toString
