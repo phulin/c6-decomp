@@ -81,6 +81,13 @@ def catalog(root):
 def callback_key(name):
     """Preserve relative ordinals for helpers taking multiple local lambdas."""
     if name.count("$_") < 2:
+        # The length of "__invoke" immediately follows the ordinal, e.g.
+        # 3$_08__invoke. Keep it in the key so this cannot match operator().
+        if name.startswith("_ZZ") and "8__invokeE" in name:
+            token = re.search(r"(\d+)\$_(\d+)(?=8__invokeE)", name)
+            if not token or int(token[1]) != len(token[2]) + 2:
+                return None
+            return name[:token.start()] + "$_" + name[token.end():]
         return closure_key(name)
     # Handler::Initialize takes four different lambdas from one scope.
     # A TU split may shift all four ordinals, never just one of them.
@@ -98,7 +105,12 @@ def callbacks(functions, helpers):
     for name, symbols in functions.items():
         if "$_" not in name or not (key := callback_key(name)):
             continue
-        method = name.startswith("_ZZ") and any(part in key for part in ("$_clE", "$_C2E", "$_D2E"))
+        # Namespace-scope callback arrays have nested names, while lambdas
+        # defined in a function have local names. A generic lambda's call
+        # operator includes its template arguments after the cl token.
+        method = name.startswith(("_ZZ", "_ZNK")) and ("$_clE" in key or "$_clI" in key)
+        method |= name.startswith("_ZZ") and any(
+            part in key for part in ("$_C2E", "$_D2E", "$_8__invokeE"))
         if method or key in helpers:
             groups[key].extend(sym for sym in symbols if sym.info == 2 and sym.size)
     return groups
