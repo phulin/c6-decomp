@@ -74,12 +74,12 @@ bool CondemnHeretic::CanStart(const GameCore::Unit::Instance* pkUnit,
         if (unitID.GetOwner() != pkUnit->GetOwner()) hasForeignUnit = true;
     }
     if (!hasForeignUnit) return false;
-    if (bIsExclusionTest) return false;
+    if (bIsExclusionTest) return true;
 
     plot->IsWater();
     int foreignReligionAtWar = 0;
-    bool sameReligion = false;
     bool banned = false;
+    bool sameReligion = false;
     bool requiresWar = false;
     for (const auto& unitID : units) {
         const auto& otherPlayer = GameCore::Context::Globals::GetPlayer(unitID.GetOwner());
@@ -92,11 +92,9 @@ bool CondemnHeretic::CanStart(const GameCore::Unit::Instance* pkUnit,
             ? nullptr : GameCore::Game::Religion::Get().GetReligion(religionType);
         if (religionType == player.GetReligion().GetReligionTypeCreated()) {
             sameReligion = true;
-        } else if (!religion) {
-            continue;
-        } else if (religion->IsAnyoneCondemns()) {
+        } else if (religion && religion->IsAnyoneCondemns()) {
             ++foreignReligionAtWar;
-        } else if (religion->IsCondemnProhibited()) {
+        } else if (religion && religion->IsCondemnProhibited()) {
             banned = true;
         } else if (player.IsAtWarWith(otherPlayer.GetID())) {
             ++foreignReligionAtWar;
@@ -139,48 +137,42 @@ void CondemnHeretic::Start(GameCore::Unit::Instance* pkUnit,
                                          pkUnit->GetX(), pkUnit->GetY());
     }
 
-    const auto& units = map->GetUnits().GetUnits(plot->GetX(), plot->GetY(), 3);
+    const auto& mapUnits = map->GetUnits();
+    const auto& units = mapUnits.GetUnits(plot->GetX(), plot->GetY(), 3);
     for (const auto& unitID : units) {
-        auto& otherPlayer = GameCore::Context::Globals::GetPlayer(unitID.GetOwner());
+        const auto& otherPlayer = GameCore::Context::Globals::GetPlayer(unitID.GetOwner());
         auto* const otherUnit = otherPlayer.GetUnits().Find(unitID.GetID());
-        if (!otherUnit) continue;
-        if (otherUnit->GetOwner() == pkUnit->GetOwner()) continue;
+        if (otherUnit && otherUnit->GetOwner() != pkUnit->GetOwner()) {
+            auto religionType = otherUnit->GetReligion().GetReligionType();
+            const GameCore::Game::ReligionData* religion = nullptr;
+            if (religionType != GameCore::ReligionTypes(-1)) {
+                religion = GameCore::Game::Religion::Get().GetReligion(religionType);
+            }
+            if (!religion) continue;
+            if (!religion->IsAnyoneCondemns() && !player.IsAtWarWith(otherPlayer.GetID())) continue;
+            if (religionType == player.GetReligion().GetReligionTypeCreated()) continue;
 
-        auto religionType = otherUnit->GetReligion().GetReligionType();
-        if (religionType == GameCore::ReligionTypes(-1)) continue;
-        const auto* religion = GameCore::Game::Religion::Get().GetReligion(religionType);
-        if (!religion) continue;
-        if (!religion->IsAnyoneCondemns() && !player.IsAtWarWith(otherPlayer.GetID())) continue;
-        if (religionType == player.GetReligion().GetReligionTypeCreated()) continue;
+            GameCore::Unit::Manager::Edit().Kill(otherUnit, true, pkUnit->GetOwner());
 
-        GameCore::Unit::Manager::Edit().Kill(otherUnit, true, pkUnit->GetOwner());
+            Localization::String message;
+            Localization::String summary;
+            message = Localization::Lookup("LOC_NOTIFICATION_UNIT_DIED");
+            summary = Localization::Lookup("LOC_COMBAT_YOUR_UNIT_DIED_DEFENDING");
+            summary << GameCore::Unit::CManager::GetOwnerCivilizationAdjective(otherUnit)
+                    << GameCore::Unit::CManager::GetTypeName(otherUnit);
+            summary << GameCore::Unit::CManager::GetOwnerCivilizationAdjective(pkUnit)
+                    << GameCore::Unit::CManager::GetTypeName(pkUnit) << 0;
+            GameCore::Reporting::Notification::Send(
+                otherUnit->GetOwner(), GameCore::Reporting::Notification::Type(0x3f11d594u),
+                pkUnit->GetLocation(), message, summary);
 
-        Localization::String message;
-        Localization::String summary;
-        {
-            auto text = Localization::Lookup("LOC_NOTIFICATION_UNIT_DIED");
-            message = text;
-        }
-        {
-            auto text = Localization::Lookup("LOC_COMBAT_YOUR_UNIT_DIED_DEFENDING");
-            summary = text;
-        }
-        Localization::String& summaryText =
-            summary << GameCore::Unit::CManager::GetOwnerCivilizationAdjective(otherUnit);
-        summaryText << GameCore::Unit::CManager::GetTypeName(otherUnit);
-        Localization::String& actorSummary =
-            summary << GameCore::Unit::CManager::GetOwnerCivilizationAdjective(pkUnit);
-        actorSummary << GameCore::Unit::CManager::GetTypeName(pkUnit) << 0;
-        GameCore::Reporting::Notification::Send(
-            otherUnit->GetOwner(), GameCore::Reporting::Notification::Type(0x3f11d594u),
-            pkUnit->GetLocation(), message, summary);
-
-        player.EditReligion().ApplyReligiousCombatImpact(
-            GameCore::ReligionTypes(-1), otherUnit->GetReligion().GetReligionType(),
-            pkUnit->GetLocation(), pkUnit->GetOwner(), true);
-        if (religion->IsAnyoneCondemns()) {
-            GameCore::Player::Congress::Edit(player.GetID()).ChangeDiplomaticFavor(
-                religion->GetAnyoneCondemnsFavor(), GameCore::FavorChangeReason(1));
+            player.EditReligion().ApplyReligiousCombatImpact(
+                GameCore::ReligionTypes(-1), otherUnit->GetReligion().GetReligionType(),
+                pkUnit->GetLocation(), pkUnit->GetOwner(), true);
+            if (religion->IsAnyoneCondemns()) {
+                GameCore::Player::Congress::Edit(player.GetID()).ChangeDiplomaticFavor(
+                    religion->GetAnyoneCondemnsFavor(), GameCore::FavorChangeReason(1));
+            }
         }
     }
     pkUnit->FinishMoves();

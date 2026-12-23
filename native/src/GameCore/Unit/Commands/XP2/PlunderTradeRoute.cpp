@@ -66,7 +66,7 @@ bool PlunderTradeRoute::CanStart(const GameCore::Unit::Instance* pkUnit,
         if (kTraderID.GetOwner() != pkUnit->GetOwner()) bForeignTraderExists = true;
     }
     if (!bForeignTraderExists) return false;
-    if (bIsExclusionTest) return false;
+    if (bIsExclusionTest) return true;
 
     const auto ePlotDomain = pkPlot->IsWater() ? GameCore::DomainTypes::DOMAIN_SEA
                                                : GameCore::DomainTypes::DOMAIN_LAND;
@@ -96,8 +96,8 @@ bool PlunderTradeRoute::CanStart(const GameCore::Unit::Instance* pkUnit,
         }
     }
 
-    if (iValidTargets > 0) return false;
-    if (!pkResults) return true;
+    if (iValidTargets > 0) return true;
+    if (!pkResults) return false;
     if (bInvalidTargetFromWarState) {
         const auto text = Localization::Lookup(
             "LOC_UNITCOMMAND_PLUNDER_TRADE_ROUTE_REQUIRES_WAR_DECLARATION");
@@ -108,7 +108,7 @@ bool PlunderTradeRoute::CanStart(const GameCore::Unit::Instance* pkUnit,
             "LOC_UNITCOMMAND_PLUNDER_TRADE_ROUTE_BLOCKED_BY_IMMUNITY");
         GameCore::Reporting::AddString(*pkResults, 0x87150719u, text);
     }
-    return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x2d93e40
