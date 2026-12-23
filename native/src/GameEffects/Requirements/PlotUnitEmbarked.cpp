@@ -22,6 +22,7 @@
 #include "GameEffects/IPlotInterface.hpp"
 #include "GameCore/Game/Signals.hpp"
 #include "GameCore/Message/Signal.inl"
+#include "Types/Vector.inl"
 
 namespace GameEffects::Requirements {
 
@@ -51,18 +52,19 @@ bool PlotUnitEmbarked::PlotRequirement_OnInitialize(const RequirementParameters&
 
 // Linux XP2 RVA 0x23c8ef0
 RequirementState PlotUnitEmbarked::TestPlot(const GameCore::Map::Plot::Instance* plot) {
-    if (!plot || plot->GetUnitCount() <= 0) return RequirementState::NeverMet;
-
-    GameCore::Map::ComponentIDFixedVector units =
-        GameCore::Context::Globals::GetMap()->GetUnits().GetUnits(plot->GetLocation(), -1);
-    auto unit = units.begin();
-    const auto end = units.end();
-    while (unit != end) {
-        const auto* pUnit = GameCore::Unit::CManager::GetUnit(*unit);
-        if (pUnit->IsEmbarked()) return RequirementState::Met;
-        ++unit;
+    if (plot) {
+        if (plot->GetUnitCount() > 0) {
+            const auto* pMap = GameCore::Context::Globals::GetMap();
+            auto plotUnits = pMap->GetUnits().GetUnits(plot->GetLocation(), -1);
+            for (auto& unitId : plotUnits) {
+                const auto* unit = GameCore::Unit::CManager::GetUnit(unitId);
+                if (unit->IsEmbarked())
+                    return RequirementState::Met;
+            }
+            return RequirementState::NotMet;
+        }
     }
-    return RequirementState::NotMet;
+    return RequirementState::NeverMet;
 }
 
 // Linux XP2 RVA 0x23c8fd0

@@ -68,13 +68,12 @@ RequirementState PlotDistrictIsFunctioning::TestPlot(const GameCore::Map::Plot::
     RequirementState state = RequirementState::NotMet;
     const GameCore::District::Instance * const& pDistrict =
         GameCore::City::CManager::GetDistrictAt(plot->GetLocation());
-    if (pDistrict) {
-        if (!GameCore::Rules::Districts::Get().IsFunctioning(pDistrict)) return state;
+    if (pDistrict && GameCore::Rules::Districts::Get().IsFunctioning(pDistrict)) {
         const auto& districts = GameCore::Definitions::GetDistrictDefinitions();
         const GameCore::Definition::District * const& district =
             districts.Find(static_cast<unsigned>(pDistrict->GetType()));
-        if (!district) return state;
-        return static_cast<RequirementState>(district->IsInternalOnly());
+        if (district && !district->IsInternalOnly())
+            state = RequirementState::Met;
     }
     return state;
 }
