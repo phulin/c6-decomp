@@ -668,10 +668,10 @@ GameCore::FixedPoint CityBuild::YieldAdvantage(GameCore::YieldTypes yield,
     const int yieldIndex = static_cast<int>(yield);
     const int numHexes = fullPotential ? GameCore::City::CityHexspace::GetNumPlots() : 6;
     const GameCore::FixedPoint hexError(fullPotential ? 6.083f : 2.449f);
-    GameCore::FixedPoint averageYield = globalAi.GetAverageYield(yield);
-    averageYield = averageYield * GameCore::FixedPoint(numHexes);
-    GameCore::FixedPoint averageError = globalAi.GetAverageYieldError(yield);
-    averageError = averageError * hexError;
+    GameCore::FixedPoint averageYield =
+        globalAi.GetAverageYield(yield) * GameCore::FixedPoint(numHexes);
+    GameCore::FixedPoint averageError =
+        globalAi.GetAverageYieldError(yield) * hexError;
 
     const GameCore::Player::Instance& player =
         Context::Globals::GetPlayer(m_pCity->GetOwner());
@@ -682,9 +682,8 @@ GameCore::FixedPoint CityBuild::YieldAdvantage(GameCore::YieldTypes yield,
     }
 
     const GameCore::FixedPoint myYield = m_pCity->GetYield(yield);
-    const GameCore::FixedPoint potential = m_yields[fullPotential][yieldIndex];
-    const GameCore::FixedPoint best =
-        myYield > potential ? m_pCity->GetYield(yield) : potential;
+    const GameCore::FixedPoint best = myYield > m_yields[fullPotential][yieldIndex]
+        ? m_pCity->GetYield(yield) : m_yields[fullPotential][yieldIndex];
     const GameCore::FixedPoint delta = best - averageYield;
     const GameCore::FixedPoint zero(0.0f);
     if (averageError > zero) return delta / averageError;
@@ -921,13 +920,15 @@ void CityBuild::DoFoundCity() {
         cityName.Format("City %s", m_pCity->GetName());
         GameCore::AI::BehaviorTree::Manager& treeManager = owner.GetBehaviorTreeManager();
         const char* eventHandleName = m_eventHandles.get().at(0).c_str();
-        ::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII> eventHandle(
-            eventHandleName);
-        const char* treeNameValue = cityName.c_str();
-        ::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII> treeName(
-            treeNameValue);
-        GameCore::AI::BehaviorTree::BehaviorTree* tree =
-            treeManager.CreateBehaviorTree(eventHandle, treeName, nullptr, nullptr);
+        GameCore::AI::BehaviorTree::BehaviorTree* tree;
+        {
+            ::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII> eventHandle(
+                eventHandleName);
+            const char* treeNameValue = cityName.c_str();
+            ::String::BasicT<::Platform::StaticHeapAllocator<5, 0>, ::String::ASCII> treeName(
+                treeNameValue);
+            tree = treeManager.CreateBehaviorTree(eventHandle, treeName, nullptr, nullptr);
+        }
         if (tree) {
             tree->AddToAiControl(owner, GameCore::AI::Control::ControlPriority(2));
             m_eventTrees.edit()[0] = tree->GetTreeId();
