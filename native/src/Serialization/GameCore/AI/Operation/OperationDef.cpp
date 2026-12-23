@@ -1,3 +1,5 @@
+#include "GameCore/AI/Operation/TeamDefinition.hpp"
+#include "String/BasicT.inl"
 #include "GameCore/AI/Operation/OperationDef.hpp"
 #include "Serialization/Enum.inl"
 #include "Serialization/FieldStreams.inl"
@@ -30,6 +32,35 @@ OStream& operator<<(OStream& stream, const GameCore::AI::Operation::OperationDef
     stream << value.EnemyType;
     stream << value.TargetLuaScript;
     stream << value.ActiveEmergency;
+    return stream;
+}
+
+// Linux XP2 RVA 0x215bf90
+IStream& operator>>(IStream& stream, GameCore::AI::Operation::OperationDef& value) {
+    unsigned int version;
+    stream >> version;
+    stream >> value.OpName;
+    stream >> value.NameHash;
+    EnumFromStream(stream, value.TargetType);
+    stream >> value.TargetParameter;
+    ReadVersioned(stream, value.UpdateTeamPoints, version, 2, true);
+    stream >> value.OpType;
+    stream >> value.BehaviorTreeName;
+    EnumFromStream(stream, value.Priority);
+    stream >> value.Teams;
+    stream >> value.MaxDistInRegion;
+    stream >> value.MaxDistInArea;
+    stream >> value.MaxDistInWorld;
+    stream >> value.MaxTargetStrength;
+    stream >> value.MaxTargetDefense;
+    stream >> value.MinOddsOfSuccess;
+    stream >> value.SelfStart;
+    ReadVersioned(stream, value.MustBeAtWar, version, 3, false);
+    ReadVersioned(stream, value.MustHaveNukes, version, 3, false);
+    ReadVersioned(stream, value.MustHaveMinUnits, version, 5, -1);
+    ReadVersioned(stream, value.EnemyType, version, 4, "NONE");
+    ReadVersioned(stream, value.TargetLuaScript, version, 6, "");
+    ReadVersioned(stream, value.ActiveEmergency, version, 7, "");
     return stream;
 }
 
