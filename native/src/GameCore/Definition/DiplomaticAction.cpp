@@ -2,16 +2,11 @@
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Optional.inl"
 #include <utility>
-#include "GameCore/Definition/DiplomaticAction.hpp"
+#include "GameCore/Definition/DiplomaticAction.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Definition/Civic.hpp"
 #include "GameCore/Definition/Technology.hpp"
 #include "GameCore/Utilities/Functions.hpp"
-
-// Linux XP2 RVA 0x2017fb0
-uint32 GameCore::Definition::DiplomaticAction::GetCollectionIndex() const {
-    return m_CollectionIndex;
-}
 
 // Linux XP2 RVA 0x2018070
 uint32 GameCore::Definition::DiplomaticAction::GetTypeHash() const {

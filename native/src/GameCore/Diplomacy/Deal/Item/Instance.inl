@@ -14,4 +14,7 @@ inline void Instance::SetToPlayer(PlayerTypes ePlayer) {
     m_eToPlayer = ePlayer;
 }
 
+// Linux XP2 RVA 0x206f330
+inline int Instance::GetDuration() const { return m_iDuration; }
+
 } // namespace GameCore::Diplomacy::Deal::Item

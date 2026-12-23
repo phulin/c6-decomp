@@ -2,17 +2,12 @@
 #include "GameCore/Definition/DefinitionReferenceCollection.inl"
 #include "GameCore/Optional.inl"
 #include <utility>
-#include "GameCore/Definition/Alliance.hpp"
+#include "GameCore/Definition/Alliance.inl"
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 
 // Linux XP2 RVA 0x2082e90
 uint32 GameCore::Definition::Alliance::GetTypeHash() const {
-    return m_AllianceTypeHash;
-}
-
-// Linux XP2 RVA 0x208ebd0
-uint32 GameCore::Definition::Alliance::GetAllianceTypeHash() const {
     return m_AllianceTypeHash;
 }
 
@@ -82,11 +77,6 @@ const char * Alliance::GetName() const {
 // Linux XP2 RVA 0x2278570
 // Linux XP2 RVA 0x22785b0
 Alliance::~Alliance() = default;
-
-// Linux XP2 RVA 0x206de60
-const DiplomaticActionReferenceCollection & Alliance::GetActionCollection() const {
-    return m_ActionCollection;
-}
 
 // Linux XP2 RVA 0x2283240
 void Alliance::SetActionCollection(DiplomaticActionReferenceCollection && actionCollection) {
