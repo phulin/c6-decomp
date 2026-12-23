@@ -36,16 +36,16 @@ GameRequirementAnalysis::DataPtr UnitPromotionClassMatchesRequirement::clone(Dat
 // Linux XP2 RVA 0x20f1f20
 bool UnitPromotionClassMatchesRequirement::MeetsRequirement(
     GameModifierAnalysis& analysis, DataPtr data, AiMapChanges&) const {
-    const auto* classData = static_cast<const PromotionClassData*>(data);
-    const auto* unit = analysis.Unit;
-    if (!classData || !unit) {
-        if (analysis.City) return true;
-        return false;
+    if (analysis.Unit != nullptr && data != nullptr) {
+        const auto* const classData = static_cast<const PromotionClassData*>(data);
+        const auto* const unitDef = Definitions::GetUnitDefinitions().At(unsigned(analysis.Unit->GetType()));
+        if (unitDef && classData) {
+            return classData->m_promotionClass.Equals(unitDef->GetPromotionClass());
+        }
+    } else if (analysis.City != nullptr) {
+        return true;
     }
-    const auto* unitDef = Definitions::GetUnitDefinitions().At(unsigned(analysis.Unit->GetType()));
-    if (!classData) return false;
-    if (!unitDef) return false;
-    return classData->m_promotionClass == unitDef->GetPromotionClass();
+    return false;
 }
 
 } // namespace GameCore::AI
