@@ -22,16 +22,23 @@ void TradeRouteBetweenAllianceMembers::GetTypeInfo(GameEffects::TypeInfo &) {}
 
 // Linux XP2 RVA 0x23c9890
 bool TradeRouteBetweenAllianceMembers::OnInitialize(const GameEffects::RequirementParameters &) {
-    auto state = GameEffects::RequirementState::NeverMet;
-    const auto * alliance = GetContext()->QueryInterface<GameEffects::IAllianceInterface>();
-    if (alliance) {
-        const auto [first, second, type] = alliance->GetAlliance();
-        const auto * route = GetSubject()->QueryInterface<GameEffects::ITradeRouteInterface>();
-        if (route) {
-            state = (route->GetOriginCity().GetOwner() == first && route->GetDestinationCity().GetOwner() == second) ||
-                            (route->GetOriginCity().GetOwner() == second && route->GetDestinationCity().GetOwner() == first)
-                        ? GameEffects::RequirementState::AlwaysMet
-                        : GameEffects::RequirementState::NeverMet;
+    RequirementState state = RequirementState::NeverMet;
+    auto* allianceInterface = GetContext()->QueryInterface<IAllianceInterface>();
+    if (allianceInterface) {
+        auto alliance = allianceInterface->GetAlliance();
+        const auto playera = std::get<0>(alliance);
+        const auto playerb = std::get<1>(alliance);
+        const auto alliancetype = std::get<2>(alliance);
+        (void)alliancetype;
+
+        auto* routeInterface = GetSubject()->QueryInterface<ITradeRouteInterface>();
+        if (routeInterface) {
+            if ((routeInterface->GetOriginCity().GetOwner() == playera &&
+                 routeInterface->GetDestinationCity().GetOwner() == playerb) ||
+                (routeInterface->GetOriginCity().GetOwner() == playerb &&
+                 routeInterface->GetDestinationCity().GetOwner() == playera)) {
+                state = RequirementState::AlwaysMet;
+            }
         }
     }
     SetState(state);
