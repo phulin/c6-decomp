@@ -103,7 +103,7 @@ void CivicAnalysis::CalculateFullValue(
 
     for (int currentDepth = 0;
         currentDepth < ALLOWED_DEPTH && neededCivics.size(); ++currentDepth) {
-        for (const GameCore::CivicTypes civic : neededCivics) {
+        for (GameCore::CivicTypes civic : neededCivics) {
             if (civic == GameCore::CivicTypes{-1}
                 || static_cast<int>(civic) >= static_cast<int>(civicAnalysis.size()))
                 continue;
