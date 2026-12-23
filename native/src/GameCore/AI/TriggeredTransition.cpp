@@ -1,4 +1,5 @@
 #include "GameCore/AI/TriggeredTransition.hpp"
+#include "String/BasicT.inl"
 #include "GameCore/Definition/DiplomaticState.hpp"
 #include "GameCore/Definition/DiplomaticTrigger.hpp"
 #include "GameCore/Definition/DiplomaticTriggeredTransition.hpp"
@@ -27,6 +28,7 @@ GameCore::AI::DiplomaticTriggers TriggeredTransition::Trigger() const {
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x2095c20
-TriggeredTransition::TriggeredTransition() = default;
+TriggeredTransition::TriggeredTransition()
+    : m_nextStateIndex(-1), m_trigger(static_cast<DiplomaticTriggers>(-1)) {}
 
 } // namespace GameCore::AI
