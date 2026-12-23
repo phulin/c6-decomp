@@ -1,12 +1,16 @@
 #include "Platform/Memory.hpp"
 #include "GameCore/AI/AdjustCityYieldPerTerrainClassEffect.hpp"
 #include "FixedPointT.inl"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/ValueManager.hpp"
 #include "GameCore/Definition/DefinitionCollection.inl"
 #include "GameCore/Definition/DefinitionCollectionWithTypeIndex.inl"
 #include "GameCore/Definition/Improvement.inl"
 #include "GameCore/Definition/Yield.inl"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/ArgumentProcessor.inl"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Player/Stats.hpp"
 
 namespace GameCore::AI {
 
@@ -26,6 +30,27 @@ GameEffectAnalysis::AnalysisData* AdjustCityYieldPerTerrainClassEffect::Initiali
     data->m_yield = YieldTypes(yield);
     data->m_improvement = ImprovementTypes(improvement);
     return data;
+}
+
+// Linux XP2 RVA 0x20c49f0
+bool AdjustCityYieldPerTerrainClassEffect::Analyze(
+    GameModifierAnalysis& analysis, const GameEffectAnalysis::AnalysisData* baseData, AiMapChanges&) const {
+    if (!baseData) return false;
+    if (!analysis.Player) return true;
+
+    const int count = analysis.Player->GetStats().GetNumDifferentTerrainTypesForCities();
+    if (analysis.DiscountRate == 0.0f) {
+        analysis.ExpectedBonusValue = int(unsigned(analysis.ExpectedBonusValue) + unsigned(count));
+    } else {
+        const auto* data = static_cast<const YieldTerrainClassData*>(baseData);
+        const int total = int(unsigned(count) * unsigned(data->m_amount));
+        const auto income = ValueManager::NormalizeYields(FixedPoint{total}, data->m_yield, nullptr);
+        const auto value =
+            ValueManager::DiscountIncomeStream(income, FixedPoint{analysis.DiscountRate}, analysis.TimeHorizon) -
+            ValueManager::DiscountIncomeStream(income, FixedPoint{analysis.DiscountRate}, analysis.StartTurn);
+        analysis.ExpectedBonusValue += unsigned(value.AsInt());
+    }
+    return true;
 }
 
 } // namespace GameCore::AI
