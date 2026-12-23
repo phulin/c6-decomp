@@ -193,30 +193,47 @@ void CultureAi_GreatWorks::Execute(const uint32) {
         if (!validObjects)
             return -1000;
 
-        const int count = work.GreatWorkListIndices.size();
-        GameCore::FixedPoint score{std::max(0, count - 1)};
-        if (work.Building == static_cast<int>(buildingIndex))
+        GameCore::FixedPoint score{std::max(
+            0, static_cast<int>(work.GreatWorkListIndices.size()) - 1)};
+        if (work.Building >= 0 && work.Building == static_cast<int>(buildingIndex))
             score += GameCore::FixedPoint{1};
-        const bool themed = building.ThemedByCreator
-            ? work.ThemedByCreator
-            : building.ThemedByEra && work.ThemedByEra;
-        const int duplicates = building.ThemedByCreator
-            ? static_cast<int>(work.DuplicateCreators)
-            : static_cast<int>(work.DuplicateEras);
-        if (themed && count == 3) {
-            const auto tourism = work.BaseTourismScore.ScaleByPercentage(
-                GameCore::FixedPoint{100 + building.ThemedTourismBonus}, nullptr);
-            const auto yields = work.BaseYieldScore.ScaleByPercentage(
-                GameCore::FixedPoint{100 + building.ThemedYieldBonus}, nullptr);
-            score += (tourism + yields) * GameCore::FixedPoint{count};
-        } else if (!themed && (building.ThemedByCreator || building.ThemedByEra)) {
-            score += (work.BaseTourismScore + work.BaseYieldScore) *
-                         GameCore::FixedPoint{count - duplicates} +
-                     (building.NonUniqueTourismScore + building.NonUniqueYieldScore) *
-                         GameCore::FixedPoint{duplicates};
+
+        if (building.ThemedByCreator) {
+            if (work.ThemedByCreator && work.GreatWorkListIndices.size() == 3) {
+                const auto tourism = work.BaseTourismScore.ScaleByPercentage(
+                    GameCore::FixedPoint{100 + building.ThemedTourismBonus}, nullptr);
+                const auto yields = work.BaseYieldScore.ScaleByPercentage(
+                    GameCore::FixedPoint{100 + building.ThemedYieldBonus}, nullptr);
+                score += (tourism + yields) * GameCore::FixedPoint{
+                    static_cast<int>(work.GreatWorkListIndices.size())};
+            } else {
+                score += (work.BaseTourismScore + work.BaseYieldScore) *
+                             GameCore::FixedPoint{static_cast<int>(
+                                 work.GreatWorkListIndices.size()) -
+                                 static_cast<int>(work.DuplicateCreators)} +
+                         (building.NonUniqueTourismScore + building.NonUniqueYieldScore) *
+                             GameCore::FixedPoint{static_cast<int>(work.DuplicateCreators)};
+            }
+        } else if (building.ThemedByEra) {
+            if (work.ThemedByEra && work.GreatWorkListIndices.size() == 3) {
+                const auto tourism = work.BaseTourismScore.ScaleByPercentage(
+                    GameCore::FixedPoint{100 + building.ThemedTourismBonus}, nullptr);
+                const auto yields = work.BaseYieldScore.ScaleByPercentage(
+                    GameCore::FixedPoint{100 + building.ThemedYieldBonus}, nullptr);
+                score += (tourism + yields) * GameCore::FixedPoint{
+                    static_cast<int>(work.GreatWorkListIndices.size())};
+            } else {
+                score += (work.BaseTourismScore + work.BaseYieldScore) *
+                             GameCore::FixedPoint{static_cast<int>(
+                                 work.GreatWorkListIndices.size()) -
+                                 static_cast<int>(work.DuplicateEras)} +
+                         (building.NonUniqueTourismScore + building.NonUniqueYieldScore) *
+                             GameCore::FixedPoint{static_cast<int>(work.DuplicateEras)};
+            }
         } else {
             score += (work.BaseTourismScore + work.BaseYieldScore) *
-                     GameCore::FixedPoint{count};
+                     GameCore::FixedPoint{static_cast<int>(
+                         work.GreatWorkListIndices.size())};
         }
         return (score - work.AssignedScore).AsInt();
     };
@@ -242,7 +259,7 @@ void CultureAi_GreatWorks::Execute(const uint32) {
                     GameCore::FixedPoint{building.ThemedYieldBonus}, nullptr);
             for (const auto index : work.GreatWorkListIndices) {
                 for (auto& other : works) {
-                    const auto& indices = other.GreatWorkListIndices;
+                    auto& indices = other.GreatWorkListIndices;
                     if (std::find(indices.begin(), indices.end(), index) != indices.end())
                         other.AssignedScore += delta;
                 }
@@ -266,7 +283,7 @@ void CultureAi_GreatWorks::Execute(const uint32) {
                     continue;
                 }
                 for (auto& other : works) {
-                    const auto& indices = other.GreatWorkListIndices;
+                    auto& indices = other.GreatWorkListIndices;
                     if (std::find(indices.begin(), indices.end(), work.GreatWorkListIndices[i]) !=
                         indices.end())
                         other.AssignedScore += delta;
@@ -276,7 +293,7 @@ void CultureAi_GreatWorks::Execute(const uint32) {
             const GameCore::FixedPoint delta{1};
             for (uint i = 0; i < work.GreatWorkListIndices.size(); ++i) {
                 for (auto& other : works) {
-                    const auto& indices = other.GreatWorkListIndices;
+                    auto& indices = other.GreatWorkListIndices;
                     if (std::find(indices.begin(), indices.end(), work.GreatWorkListIndices[i]) !=
                         indices.end())
                         other.AssignedScore += delta;
@@ -288,7 +305,7 @@ void CultureAi_GreatWorks::Execute(const uint32) {
 
     // Linux XP2 RVA 0x20577d0
     const auto knapsack = [&](IntVector, IntVector profits, uint limit) {
-        for (uint i = 0; i < profits.size(); ++i)
+        for (uint i = 0; i < works.size(); ++i)
             works[i].WorkingScore = profits[i];
         auto candidates = works;
         // Linux XP2 RVA 0x2057f30
@@ -301,7 +318,8 @@ void CultureAi_GreatWorks::Execute(const uint32) {
         };
         const auto last = GameCore::BOUNDEDKNAPSACK_ALGORITHM::bounded_knapsack(
             candidates.begin(), candidates.end(), limit, better, size);
-        IntVector selected(works.size(), 0);
+        IntVector selected;
+        selected.assign(profits.size(), 0);
         int order = 0;
         for (auto candidate = candidates.begin(); candidate != last; ++candidate) {
             // Linux XP2 RVA 0x2058a70

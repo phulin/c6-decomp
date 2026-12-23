@@ -308,9 +308,9 @@ void Culture::AcquirePlots(int iNumPlots, bool bAdjacentRingFirst) {
     const PlayerTypes eCityOwner = m_pCity->GetOwner();
     if (bAdjacentRingFirst) {
         auto acquireInnerRing = [&iPlotsLeftToAcquire, eCityOwner, this](const Map::Plot::Instance* pkPlot) {
-            const PlayerTypes eOwner = pkPlot->GetOwner();
-            if (eOwner == PlayerTypes(-1) ||
-                (eOwner == eCityOwner && pkPlot->GetDistrictType() == DistrictTypes(-1))) {
+            if (pkPlot->GetOwner() == PlayerTypes(-1) ||
+                (pkPlot->GetOwner() == eCityOwner &&
+                 pkPlot->GetCityAttributes().GetDistrictType() == DistrictTypes(-1))) {
                 AnnexPlot(pkPlot->GetLocation());
                 --iPlotsLeftToAcquire;
             }
@@ -749,9 +749,12 @@ bool Culture::CanSwapPlotFromCity(PlotCoord kLocation) const {
     pkMap->IterateRing(pkPlot, 1,
         [kThisCityID, &bFoundAdjacentOwned, &bFoundAdjacentOtherCityCenter](
                 const Map::Plot::Instance* pAdjacentPlot) {
+            if (pAdjacentPlot == nullptr) return;
             const auto kAdjacentCityID = pAdjacentPlot->GetCityAttributes().GetOwningCity();
             if (kAdjacentCityID == kThisCityID) bFoundAdjacentOwned = true;
-            else if (pAdjacentPlot->GetCityAttributes().IsCity()) bFoundAdjacentOtherCityCenter = true;
+            else if (pAdjacentPlot->GetCityAttributes().GetOwningCity() != kThisCityID &&
+                     pAdjacentPlot->IsCity())
+                bFoundAdjacentOtherCityCenter = true;
         });
     if (!bFoundAdjacentOwned || bFoundAdjacentOtherCityCenter) return false;
 
