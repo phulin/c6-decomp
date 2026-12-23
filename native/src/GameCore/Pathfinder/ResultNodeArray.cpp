@@ -8,10 +8,11 @@ const ResultNode * ResultNodeArray::GetTurnDest(int iTurn) const {
     uint i = size();
     if (i == 0) return nullptr;
 
-    const ResultNode * current = &at(i - 1);
+    uint index = i - 1;
+    const ResultNode * current = &at(index);
     bool onTurn = current->m_iData2 == iTurn;
-    for (uint count = 1; count < i; ++count) {
-        const uint index = i - count - 1;
+    while (index != 0) {
+        --index;
         if (onTurn && at(index).m_iData2 > iTurn) return current;
         current = &at(index);
         onTurn = current->m_iData2 == iTurn;
