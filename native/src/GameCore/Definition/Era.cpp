@@ -6,11 +6,6 @@
 #include "Database/IDatabaseQuery1.hpp"
 #include "GameCore/Utilities/Functions.hpp"
 
-// Linux XP2 RVA 0x20368d0
-int32 GameCore::Definition::Era::GetChronologyIndex() const {
-    return m_ChronologyIndex;
-}
-
 // Linux XP2 RVA 0x21df1a0
 uint32 GameCore::Definition::Era::GetTypeHash() const {
     return m_EraTypeHash;
