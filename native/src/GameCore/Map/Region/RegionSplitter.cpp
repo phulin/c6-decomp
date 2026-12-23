@@ -106,6 +106,7 @@ void RegionSplitter::SplitAreaIntoContinents(
     FloodfillFromSingularPoints(m_kTempGridA,
                                 ::Types::ArrayWrapper<ContinentData>(aSingularPoints, nSingularPoints));
     eastl::sort(aSingularPoints, aSingularPoints + nSingularPoints,
+                // Linux XP2 RVA 0x2d08ad0
                 [](const ContinentData &a, const ContinentData &b) {
                     return a.nPlots < b.nPlots;
                 });
