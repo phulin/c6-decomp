@@ -52,16 +52,6 @@ int Religion::GetEvictPercent() const {
     return m_iEvictPercent;
 }
 
-// Linux XP2 RVA 0x213ce80
-ReligionTypes Religion::GetReligionType() const {
-    return m_eReligionType;
-}
-
-// Linux XP2 RVA 0x213ce90
-int Religion::GetReligiousStrength() const {
-    return m_iReligiousStrength;
-}
-
 // Linux XP2 RVA 0x213cfd0
 int Religion::GetReligiousHealCharges() const {
     return m_iReligiousHealCharges;

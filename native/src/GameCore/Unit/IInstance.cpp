@@ -45,11 +45,6 @@ UnitTypes IInstance::GetType() const {
     return m_eTypeIndex.get();
 }
 
-// Linux XP2 RVA 0x2004620
-const PlotCoord& IInstance::GetLocation() const {
-    return m_kLocation.get();
-}
-
 // Linux XP2 RVA 0x2021490
 uint IInstance::GetID() const {
     return m_id.get();

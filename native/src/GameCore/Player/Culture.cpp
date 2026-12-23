@@ -1570,55 +1570,57 @@ void Culture::SetProgressingCivic(GameCore::CivicTypes eCivic, InsertMode eWhere
 // Linux XP2 RVA 0x2a74130
 void Culture::SetProgressingCivic(const CivicQueue& kCivics, InsertMode eWhere) {
     bool bFrontChanged = false;
-    if (eWhere == APPEND) {
-        const auto& current = m_kCivicQueue.get();
-        if (!(kCivics != current)) return;
-        if (current.GetSize()) static_cast<void>(current.GetAt(0));
-        CivicQueue civicsList;
-        civicsList.PushBack(kCivics);
-        civicsList.Remove(current);
-        m_kCivicQueue.edit().PushBack(civicsList);
-        if (m_kCivicQueue.get().GetSize())
-            static_cast<void>(m_kCivicQueue.get().GetAt(0));
-        bFrontChanged = true;
-    } else if (eWhere == PREPEND) {
-        const auto& current = m_kCivicQueue.get();
-        if (!(kCivics != current)) return;
-        const GameCore::CivicTypes ePrevFront = current.GetSize()
-            ? *current.GetAt(0) : GameCore::CivicTypes(-1);
-        m_kCivicQueue.edit().Remove(kCivics);
-        m_kCivicQueue.edit().PushFront(kCivics);
-        const GameCore::CivicTypes eNewFront = m_kCivicQueue.get().GetSize()
-            ? *m_kCivicQueue.get().GetAt(0) : GameCore::CivicTypes(-1);
-        bFrontChanged = ePrevFront != eNewFront;
-    } else if (eWhere == EXCLUSIVE) {
-        const auto& current = m_kCivicQueue.get();
-        if (!(kCivics != current)) return;
-        const uint currentSize = current.GetSize();
-        const uint civicSize = kCivics.GetSize();
-        if (!currentSize) {
-            bFrontChanged = civicSize != 0;
-        } else if (!civicSize) {
-            bFrontChanged = false;
-        } else {
-            bFrontChanged = *kCivics.GetAt(0) != *current.GetAt(0);
+    bool bQueueChanged = false;
+    if (eWhere == EXCLUSIVE) {
+        if (kCivics != m_kCivicQueue.get()) {
+            if (m_kCivicQueue.get().GetSize() != 0) {
+                bFrontChanged = kCivics.GetSize() == 0 ||
+                    *kCivics.GetAt(0) != *m_kCivicQueue.get().GetAt(0);
+            } else {
+                bFrontChanged = kCivics.GetSize() != 0;
+            }
+            m_kCivicQueue.edit().Clear();
+            m_kCivicQueue.edit().PushBack(kCivics);
+            bQueueChanged = true;
         }
-        m_kCivicQueue.edit().Clear();
-        m_kCivicQueue.edit().PushBack(kCivics);
-    } else {
-        return;
+    } else if (eWhere == APPEND) {
+        if (kCivics != m_kCivicQueue.get()) {
+            // XP2 probes both fronts but always reports a change on append.
+            if (m_kCivicQueue.get().GetSize())
+                static_cast<void>(m_kCivicQueue.get().GetAt(0));
+            CivicQueue civicsList;
+            civicsList.PushBack(kCivics);
+            civicsList.Remove(m_kCivicQueue.get());
+            m_kCivicQueue.edit().PushBack(civicsList);
+            const auto eNewFront = m_kCivicQueue.get().GetSize()
+                ? *m_kCivicQueue.get().GetAt(0) : GameCore::CivicTypes(-1);
+            static_cast<void>(eNewFront);
+            bFrontChanged = true;
+            bQueueChanged = true;
+        }
+    } else if (eWhere == PREPEND) {
+        if (kCivics != m_kCivicQueue.get()) {
+            const GameCore::CivicTypes ePrevFront = m_kCivicQueue.get().GetSize()
+                ? *m_kCivicQueue.get().GetAt(0) : GameCore::CivicTypes(-1);
+            m_kCivicQueue.edit().Remove(kCivics);
+            m_kCivicQueue.edit().PushFront(kCivics);
+            const GameCore::CivicTypes eNewFront = m_kCivicQueue.get().GetSize()
+                ? *m_kCivicQueue.get().GetAt(0) : GameCore::CivicTypes(-1);
+            bFrontChanged = eNewFront != ePrevFront;
+            bQueueChanged = true;
+        }
     }
 
     if (bFrontChanged) {
-        const auto& queue = m_kCivicQueue.get();
-        const GameCore::CivicTypes eNewFront = queue.GetSize()
-            ? *queue.GetAt(0) : GameCore::CivicTypes(-1);
         GameCore::Reporting::Event::Send(
             GameCore::Reporting::Event::Type(0xc5613042u),
-            static_cast<int>(GetPlayer().GetID()), static_cast<int>(eNewFront));
+            static_cast<int>(GetPlayer().GetID()), m_kCivicQueue.get().GetSize()
+                ? static_cast<int>(*m_kCivicQueue.get().GetAt(0)) : -1);
     }
-    GameCore::Reporting::Event::Send(
-        GameCore::Reporting::Event::Type(0xac2769a3u), static_cast<int>(GetPlayer().GetID()));
+    if (bQueueChanged) {
+        GameCore::Reporting::Event::Send(
+            GameCore::Reporting::Event::Type(0xac2769a3u), static_cast<int>(GetPlayer().GetID()));
+    }
 }
 
 // Linux XP2 RVA 0x2a754b0

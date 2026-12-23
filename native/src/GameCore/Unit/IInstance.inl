@@ -15,4 +15,9 @@ inline PlayerTypes IInstance::GetOriginalOwner() const {
     return m_eOriginalOwner.get();
 }
 
+// Linux XP2 RVA 0x2004620
+inline const PlotCoord& IInstance::GetLocation() const {
+    return m_kLocation.get();
+}
+
 } // namespace GameCore::Unit

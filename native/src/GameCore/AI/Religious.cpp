@@ -1,3 +1,4 @@
+#include "RecycledIDContainer.inl"
 #include "GameCore/Player/ComponentID.hpp"
 #include "Data/TypedVariantVectorMap.hpp"
 #include "FAutoVariableAccess.inl"
@@ -615,17 +616,15 @@ bool Religious::TryPurchaseBuilding(GameCore::City::Instance* city,
 // Linux XP2 RVA 0x21734a0
 bool Religious::TryPurchaseUnit(GameCore::City::Instance* city, GameCore::UnitTypes unit,
                                 GameCore::MilitaryFormationTypes /*formation*/) {
+    bool purchasedUnit = false;
     auto& playerCities = m_player->EditCities();
     for (auto it = playerCities.Begin(); it != playerCities.End(); ++it) {
         if (city && &*it != city) continue;
-        if (it->GetCityBuildAI().IsUnderThreat()) {
-            const auto* unitDefinition = Definitions::GetUnitDefinitions().At(
-                static_cast<unsigned>(unit));
-            if (unitDefinition->GetCombat() == 0) continue;
+        if (it->GetCityBuildAI().IsUnderThreat() &&
+            Definitions::GetUnitDefinitions().At(static_cast<unsigned>(unit))->GetCombat() == 0) {
+            continue;
         }
-        const auto* unitDefinition = Definitions::GetUnitDefinitions().At(
-            static_cast<unsigned>(unit));
-        if (unitDefinition->GetReligiousStrength() != 0 &&
+        if (Definitions::GetUnitDefinitions().At(static_cast<unsigned>(unit))->GetReligiousStrength() != 0 &&
             !it->GetGold().IsUnitFaithPurchaseEnabled(unit) &&
             (m_favoredReligion == GameCore::ReligionTypes{-1} ||
              it->GetReligion().GetMajorityReligion() != m_favoredReligion.get())) {
@@ -634,15 +633,15 @@ bool Religious::TryPurchaseUnit(GameCore::City::Instance* city, GameCore::UnitTy
         GameCore::City::Commands::Request purchaseRequest;
         if (GameCore::City::Commands::Purchase::MakeRequest(
                 unit, GameCore::MilitaryFormationTypes{0}, it->GetLocation(),
-                GameCore::YIELD_FAITH, &purchaseRequest)) {
-            if (GameCore::City::Commands::Manager::Edit().CanStart(
+                GameCore::YIELD_FAITH, &purchaseRequest) &&
+            GameCore::City::Commands::Manager::Edit().CanStart(
                     &*it, nullptr, purchaseRequest, false, nullptr)) {
-                GameCore::City::Commands::Manager::Edit().Start(&*it, nullptr, purchaseRequest);
-                return true;
-            }
+            GameCore::City::Commands::Manager::Edit().Start(&*it, nullptr, purchaseRequest);
+            purchasedUnit = true;
+            break;
         }
     }
-    return false;
+    return purchasedUnit;
 }
 
 // Linux XP2 RVA 0x2173190
