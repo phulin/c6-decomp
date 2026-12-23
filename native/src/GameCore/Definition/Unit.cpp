@@ -34,11 +34,6 @@ uint32 GameCore::Definition::Unit::GetPurchaseYieldHash() const {
     return m_PurchaseYieldHash;
 }
 
-// Linux XP2 RVA 0x203b6f0
-int32 GameCore::Definition::Unit::GetParkCharges() const {
-    return m_ParkCharges;
-}
-
 // Linux XP2 RVA 0x206dff0
 bool GameCore::Definition::Unit::IsExtractsArtifacts() const {
     return m_ExtractsArtifacts;

@@ -1,3 +1,7 @@
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Player/Manager.inl"
+#include "GameCore/Player/ComponentIDAccess.inl"
+#include "RecycledIDContainer.inl"
 #include <algorithm>
 #include "FAutoVariableAccess.inl"
 #include "FAutoVariableConstructor.inl"
@@ -14,7 +18,6 @@
 #include "GameCore/GENERALIZEDASSIGNMENT_ALGORITHM/Functions.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Player/Cities.hpp"
-#include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Operations/Types/TypeHash.hpp"
 #include "GameCore/Player/Operations/Parameters/ParameterTypes.hpp"
 #include "GameCore/AI/Control/Handle.hpp"
@@ -35,8 +38,6 @@
 #include "GameCore/Messages/PlayerOperation.hpp"
 #include "GameCore/Player/Governors.hpp"
 #include "GameCore/Player/IInstance.hpp"
-#include "GameCore/Player/Instance.hpp"
-#include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Operations/Manager.hpp"
 #include "GameCore/Player/Operations/Request.hpp"
 #include "GameCore/Player/Signals.hpp"
@@ -327,11 +328,11 @@ void Governors::DoKnapsackAssignments() {
 
     int cityCount = 1;
     for (const auto & playerCity : playerCities) {
-        cityIds[cityCount++] = playerCity.GetComponentID();
+        cityIds[cityCount] = playerCity.GetComponentID();
+        ++cityCount;
     }
-    const auto & aliveMinors = GameCore::Player::Manager::GetInstance().GetAliveMinors();
-    for (const auto * minorCiv : aliveMinors) {
-        const auto * capital = minorCiv->GetCities().GetCapitalCity();
+    for (const auto & minorCiv : GameCore::Player::Manager::GetInstance().GetAliveMinors()) {
+        auto * const capital = minorCiv->GetCities().GetCapitalCity();
         if (capital) cityIds[cityCount] = capital->GetComponentID();
         ++cityCount;
     }
@@ -339,8 +340,6 @@ void Governors::DoKnapsackAssignments() {
     ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>> govsAssigned;
     govsAssigned.assign(cityIds.size(), -1);
     const auto & playerGovernors = GameCore::Player::Governors::Get(m_player->GetID());
-    const uint numGovernors = GameCore::Definitions::GetGovernorDefinitions().GetCount();
-    const uint numCities = cityIds.size();
     const auto setup = [&playerGovernors, &cityIds, &govsAssigned](
                            GameCore::GENERALIZEDASSIGNMENT_ALGORITHM::IntVector & assignments) {
         for (const auto & governor : playerGovernors) {
@@ -381,27 +380,31 @@ void Governors::DoKnapsackAssignments() {
         return selected;
     };
     auto assignments = GameCore::GENERALIZEDASSIGNMENT_ALGORITHM::generalized_assignment(
-        numGovernors, numCities, setup, profit, weight, capacity, assign, singleKnapsack, 1);
+        GameCore::Definitions::GetGovernorDefinitions().GetCount(), cityIds.size(),
+        setup, profit, weight, capacity, assign, singleKnapsack, 1);
 
     for (uint i = 0; i < assignments.size(); ++i) {
-        if (assignments[i] < 0) continue;
-        const GameCore::Player::CityID cityId = cityIds[assignments[i]];
-        GameCore::Player::Operations::Request request;
-        GameCore::Player::Operations::ParameterMap parameters;
-        parameters.SetVariant(
-            GameCore::Player::Operations::Parameters::PARAM_PLAYER_ONE,
-            static_cast<int>(cityId.GetOwner()));
-        parameters.SetVariant(
-            GameCore::Player::Operations::Parameters::PARAM_GOVERNOR_TYPE,
-            static_cast<int>(i));
-        parameters.SetVariant(
-            GameCore::Player::Operations::Parameters::PARAM_CITY_DEST, cityId.GetID());
-        GameCore::Player::Operations::Manager::MakeRequest(
-            m_player->GetID(), GameCore::Player::Operations::Types::ASSIGN_GOVERNOR,
-            parameters, &request);
-        if (GameCore::Player::Operations::Manager::CanStart(
-                m_player->GetID(), request, false, nullptr)) {
-            GameCore::Messages::PlayerOperation(m_player->GetID(), request).Execute();
+        GameCore::GovernorTypes gov = static_cast<GameCore::GovernorTypes>(i);
+        if (assignments[i] >= 0) {
+            GameCore::Player::CityID cityId = cityIds[assignments[i]];
+            GameCore::Player::Operations::Request request;
+            GameCore::Player::Operations::ParameterMap parameters;
+            parameters.SetVariant(
+                GameCore::Player::Operations::Parameters::PARAM_PLAYER_ONE,
+                static_cast<int>(cityId.GetOwner()));
+            parameters.SetVariant(
+                GameCore::Player::Operations::Parameters::PARAM_GOVERNOR_TYPE,
+                static_cast<int>(gov));
+            parameters.SetVariant(
+                GameCore::Player::Operations::Parameters::PARAM_CITY_DEST, cityId.GetID());
+            GameCore::Player::Operations::Manager::MakeRequest(
+                m_player->GetID(), GameCore::Player::Operations::Types::ASSIGN_GOVERNOR,
+                parameters, &request);
+            if (GameCore::Player::Operations::Manager::CanStart(
+                    m_player->GetID(), request, false, nullptr)) {
+                GameCore::Messages::PlayerOperation appointGovernor(m_player->GetID(), request);
+                appointGovernor.Execute();
+            }
         }
     }
 }

@@ -12,4 +12,9 @@ inline int Instance::GetPlotCount() const {
     return m_plotCount;
 }
 
+// Linux XP2 RVA 0x2002a60
+inline GameCore::IDType Instance::GetID() const {
+    return m_id;
+}
+
 } // namespace GameCore::Map::Region

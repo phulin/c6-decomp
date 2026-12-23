@@ -49,11 +49,6 @@ Instance::~Instance() = default;
 
 namespace GameCore::Map {
 
-// Linux XP2 RVA 0x2003570
-int Area::Instance::GetID() const {
-    return m_iID;
-}
-
 // Linux XP2 RVA 0x2bd0eb0
 bool Area::Instance::IsMountains() const {
     return m_bMountains;

@@ -1,3 +1,7 @@
+#include "GameCore/Unit/IInstance.inl"
+#include "GameCore/Definition/Unit.inl"
+#include "GameCore/Unit/Instance.inl"
+#include "GameCore/Map/Plot/Instance.inl"
 #include "GameCore/Message/Functions.inl"
 #include "GameCore/Message/Signal.inl"
 #include "GameCore/Player/Signals.hpp"
@@ -41,7 +45,6 @@
 #include "GameCore/Definition/Leader.hpp"
 #include "GameCore/Definition/Improvement.hpp"
 #include "GameCore/Definition/UnitPromotion.hpp"
-#include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/InvalidID.hpp"
 #include "GameCore/Definition/Utility.hpp"
@@ -52,7 +55,6 @@
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
-#include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/Plot/CityAttributes.hpp"
 #include "GameCore/Map/Route/Builder.hpp"
 #include "GameCore/Message/ISignal.hpp"
@@ -91,7 +93,6 @@
 #include "GameCore/Rules/Tourism.hpp"
 #include "GameCore/Game/NameManager.hpp"
 #include "GameCore/Unit/Sight/Manager.hpp"
-#include "GameCore/Utilities/WeightedVector.hpp"
 #include "GameEffects/DatabaseUtility.hpp"
 #include "GameEffects/Instance.hpp"
 #include "GameCore/Random.hpp"
@@ -1725,7 +1726,7 @@ void Homeland::PlotFoundNationalPark() {
         const GameCore::AI::Planning::Instance * const unitPlanner =
             curUnit->GetAiPlanner();
         const bool canFoundParkThisTurn = unitPlanner &&
-            unitPlanner->CanReach(bestLocation, 1, true, 1, nullptr);
+            unitPlanner->CanReach(bestLocation, 1, true, 0, nullptr);
         order.SetID(unitId);
         order.SetMarkComplete(!canFoundParkThisTurn);
         GameCore::Unit::Operations::Request moveRequest =
@@ -1734,6 +1735,7 @@ void Homeland::PlotFoundNationalPark() {
         order.SetUnitOrder(moveRequest);
         m_currentMoves.push_back(order);
         if (canFoundParkThisTurn) {
+            order.SetID(unitId);
             order.SetMarkComplete(true);
             {
                 GameCore::Unit::Operations::Request designateRequest =

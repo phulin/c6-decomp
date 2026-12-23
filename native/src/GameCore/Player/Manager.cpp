@@ -84,9 +84,6 @@ const GameCore::Player::IDList & GameCore::Player::Manager::GetWasEverAliveIDs()
 // Linux XP2 RVA 0x2423740
 const GameCore::Player::IDList & GameCore::Player::Manager::GetWasEverAliveMajorIDs() const { return m_aWasEverAliveMajorCivIDs; }
 
-// Linux XP2 RVA 0x20a0d40
-const GameCore::Player::List & GameCore::Player::Manager::GetAliveMinors() const { return m_aAliveMinorCivs; }
-
 // Linux XP2 RVA 0x208ea10
 const GameCore::Player::IDList & GameCore::Player::Manager::GetAliveMinorIDs() const { return m_aAliveMinorCivIDs; }
 
