@@ -36,7 +36,6 @@
 #include "GameCore/BoundedKnapsack.inl"
 #include "GameCore/AI/TradeItemDesirability.hpp"
 #include "GameCore/AI/PlayerKnowledge.hpp"
-#include "GameCore/AI/PlayerKnowledge.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/City/Commands/RangeAttack.hpp"
 #include "GameCore/City/CulturalIdentity.hpp"
@@ -89,7 +88,6 @@
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/District/Instance.hpp"
-#include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Player/Signals.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Reporting/Event/Type.hpp"
@@ -104,15 +102,12 @@
 #include "GameEffects/Functions.hpp"
 #include "GameEffects/ModifierSystem.hpp"
 #include "GameEffects/IModifier.hpp"
-#include "GameEffects/Functions.hpp"
-#include "GameEffects/ModifierSystem.hpp"
 #include "GameEffects/IModifierDefinition.hpp"
 #include "GameEffects/IRequirementDefinition.hpp"
 #include "GameEffects/IRequirementSetDefinition.hpp"
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameEffects/Validation.hpp"
 #include "Localization/String.hpp"
-#include "Localization/Functions.hpp"
 #include "Localization/Functions.hpp"
 
 // Linux XP2 RVA 0x208ea70
@@ -471,7 +466,6 @@ GameCore::PlayerTypes Diplomatic::GetPlayerId() const {
 #include "GameCore/Player/Cities.hpp"
 #include "GameCore/Player/DistrictID.hpp"
 #include "GameCore/Player/Espionage.hpp"
-#include "GameCore/Player/Manager.hpp"
 #include "GameCore/Player/Resources.hpp"
 #include "GameCore/Rules/Economic/Functions.hpp"
 #include "GameCore/Rules/Economic/Instance.hpp"
@@ -483,7 +477,6 @@ GameCore::PlayerTypes Diplomatic::GetPlayerId() const {
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Espionage.hpp"
 #include "GameCore/Unit/Instance.hpp"
-#include "GameCore/Game/DiplomaticRelations.hpp"
 
 namespace GameCore {
 extern YieldTypes YIELD_GOLD;
@@ -1048,10 +1041,13 @@ void Diplomatic::AdjustBaseDiplomacy(GameCore::PlayerTypes player, int amount) {
 
 // Linux XP2 RVA 0x2063730
 bool Diplomatic::IsItemExcluded(GameCore::PlayerTypes otherPlayer, unsigned int itemType, unsigned int itemSubtype) const {
-    for (const auto& item : m_excludedItems.get())
-        if (item.OtherPlayer == otherPlayer && item.ItemType == itemType && item.ItemSubType == itemSubtype)
-            return true;
-    return false;
+    const auto& items = m_excludedItems.get();
+    const auto excluded = std::find_if(items.begin(), items.end(),
+        // Linux XP2 RVA 0x2069900
+        [otherPlayer, itemType, itemSubtype](const TradeItem& item) {
+            return item.OtherPlayer == otherPlayer && item.ItemType == itemType && item.ItemSubType == itemSubtype;
+        });
+    return excluded != items.end();
 }
 
 // Linux XP2 RVA 0x2062c10
@@ -1788,7 +1784,7 @@ std::vector<std::pair<FixedPointT<8>, Localization::String>> Diplomatic::GetDipl
     if (!effects || !m_modTagQuery) return result;
     auto modifiers = effects->GetModifierSystem().GetModifiersOwnedBy(GameEffects::MakeObject(m_pPlayer));
     // Linux XP2 RVA 0x2069880
-    const auto remove = std::remove_if(modifiers.begin(), modifiers.end(), [this](const auto& modifier) {
+    const auto remove = std::remove_if(modifiers.begin(), modifiers.end(), [this](GameEffects::ModifierReference modifier) {
         m_modTagQuery->Bind(1, int(modifier->GetDefinition()->GetTypeId()));
         bool remove = true;
         while (m_modTagQuery->Step()) remove = false;
@@ -1971,7 +1967,8 @@ void Diplomatic::DoTurnActivate(GameCore::AI::Control::ControlPriority priority,
     const int turn = Context::Globals::GetGame()->GetCurrentGameTurn();
     const int cutoff = static_cast<int>(static_cast<unsigned>(turn) - 50u);
     auto& requests = m_requestedItems.edit();
-    auto* expired = std::remove_if(requests.begin(), requests.end(), [cutoff](const TradeItem& item) {
+    // Linux XP2 RVA 0x2069870
+    auto* expired = std::remove_if(requests.begin(), requests.end(), [cutoff](TradeItem& item) {
         return item.GameTurn <= cutoff;
     });
     requests.erase(expired, requests.end());
@@ -2293,7 +2290,7 @@ bool Diplomatic::CanBuildDeal(
     using GameCore::BOUNDEDKNAPSACK_ALGORITHM::bounded_knapsack;
     using Evaluations = ::Types::Vector<DealItemEval, ::Types::LinearAlloc::Default<1, 0>>;
     const auto initial = EvaluateDeal(deal, nullptr) + baseWorth;
-    const auto& terms = deal.GetItems();
+    using DealItem = Deal::ItemArray::value_type;
     Deal::ItemArray offers;
     Deal::ItemArray requests;
     Evaluations incoming;
@@ -2311,20 +2308,26 @@ bool Diplomatic::CanBuildDeal(
             const auto& history = m_requestedItems.get();
             const auto& excluded = m_excludedItems.get();
             for (int index = 0; index < static_cast<int>(requests.size()); ++index) {
-                const auto& item = requests[static_cast<unsigned>(index)];
+                auto& item = requests.at(static_cast<unsigned>(index));
                 if (!item) continue;
-                if (std::any_of(terms.begin(), terms.end(), [&](const auto& term) {
+                if (std::find_if(deal.GetItems().begin(), deal.GetItems().end(),
+                    // Linux XP2 RVA 0x2069ca0
+                    [&item](const DealItem& term) {
                         return term->IsEquivalent(*item) || term->IsMutuallyExclusiveWith(*item);
-                    })) continue;
-                if (std::any_of(history.begin(), history.end(), [&](const TradeItem& old) {
+                    }) != deal.GetItems().end()) continue;
+                if (std::find_if(history.begin(), history.end(),
+                    // Linux XP2 RVA 0x2069cf0
+                    [opponent, &item](const TradeItem& old) {
                         return old.OtherPlayer == opponent && old.ItemType == item->GetType() &&
                                old.ItemSubType == item->GetSubType() &&
                                old.ItemValue == static_cast<unsigned>(item->GetValueType());
-                    })) continue;
-                if (std::any_of(excluded.begin(), excluded.end(), [&](const TradeItem& old) {
+                    }) != history.end()) continue;
+                if (std::find_if(excluded.begin(), excluded.end(),
+                    // Linux XP2 RVA 0x2069d60
+                    [opponent, &item](const TradeItem& old) {
                         return old.OtherPlayer == opponent && old.ItemType == item->GetType() &&
                                old.ItemSubType == item->GetSubType();
-                    })) continue;
+                    }) != excluded.end()) continue;
 
                 const auto type = item->GetType();
                 FixedPoint value{};
@@ -2357,18 +2360,22 @@ bool Diplomatic::CanBuildDeal(
                     item->SetAmount(std::min(item->GetAmount(), 30));
                     break;
                 case Item::Types::AGREEMENTS:
-                    if (std::any_of(terms.begin(), terms.end(), [&](const auto& term) {
+                    if (std::find_if(deal.GetItems().begin(), deal.GetItems().end(),
+                        // Linux XP2 RVA 0x2069db0
+                        [&item](const DealItem& term) {
                             return term->GetType() == item->GetType() &&
                                    static_cast<unsigned>(term->GetValueType()) ==
                                        static_cast<unsigned>(item->GetValueType()) &&
                                    term->GetFromPlayer() == item->GetFromPlayer();
-                        })) continue;
-                    if (item->IsBidirectional() && std::any_of(terms.begin(), terms.end(), [&](const auto& term) {
+                        }) != deal.GetItems().end()) continue;
+                    if (item->IsBidirectional() && std::find_if(deal.GetItems().begin(), deal.GetItems().end(),
+                        // Linux XP2 RVA 0x2069e30
+                        [&item](const DealItem& term) {
                             return term->GetType() == item->GetType() &&
                                    static_cast<unsigned>(term->GetValueType()) ==
                                        static_cast<unsigned>(item->GetValueType()) &&
                                    term->GetToPlayer() == item->GetFromPlayer();
-                        })) continue;
+                        }) != deal.GetItems().end()) continue;
                     break;
                 default:
                     break;
@@ -2377,10 +2384,13 @@ bool Diplomatic::CanBuildDeal(
                     value = EvaluateDealItem(*item, false);
                 if (value > FixedPoint{25}) incoming.push_back(DealItemEval(index, value));
             }
+            // Linux XP2 RVA 0x206a000
             const auto prefer = [](const DealItemEval& a, const DealItemEval& b) {
-                if (a.DealItemValue <= FixedPoint{100}) return a > b;
-                if (a.NumItems != b.NumItems) return a.NumItems < b.NumItems;
-                return a.DealItemValue > b.DealItemValue;
+                if (a.DealItemValue > FixedPoint{100}) {
+                    if (a.NumItems == b.NumItems) return a.DealItemValue > b.DealItemValue;
+                    return a.NumItems < b.NumItems;
+                }
+                return a > b;
             };
             const auto unitWeight = [](const DealItemEval&) { return 1u; };
             const auto end = bounded_knapsack(incoming.begin(), incoming.end(), 3, prefer, unitWeight);
@@ -2406,15 +2416,19 @@ bool Diplomatic::CanBuildDeal(
         outgoing.reserve(offers.size());
         if (initial + received > FixedPoint{}) {
             for (int index = 0; index < static_cast<int>(offers.size()); ++index) {
-                const auto& item = offers[static_cast<unsigned>(index)];
+                auto& item = offers.at(static_cast<unsigned>(index));
                 if (!item) continue;
-                if (std::any_of(terms.begin(), terms.end(), [&](const auto& term) {
+                if (std::find_if(deal.GetItems().begin(), deal.GetItems().end(),
+                    // Linux XP2 RVA 0x206aa40
+                    [&item](const DealItem& term) {
                         return term->IsEquivalent(*item) || term->IsMutuallyExclusiveWith(*item);
-                    })) continue;
-                if (std::any_of(incoming.begin(), incoming.end(), [&](const DealItemEval& chosen) {
-                        const auto& request = requests[static_cast<unsigned>(chosen.DealItemIndex)];
-                        return request->IsEquivalent(*item) || request->IsMutuallyExclusiveWith(*item);
-                    })) continue;
+                    }) != deal.GetItems().end()) continue;
+                if (std::find_if(incoming.begin(), incoming.end(),
+                    // Linux XP2 RVA 0x206aa90
+                    [&item, &requests](const DealItemEval& chosen) {
+                        return requests.at(chosen.DealItemIndex)->IsEquivalent(*item) ||
+                               requests.at(chosen.DealItemIndex)->IsMutuallyExclusiveWith(*item);
+                    }) != incoming.end()) continue;
                 FixedPoint floor{};
                 bool strategic = false;
                 switch (static_cast<Item::Types>(item->GetType())) {
@@ -2432,16 +2446,20 @@ bool Diplomatic::CanBuildDeal(
                             GreatWorkListIndex{static_cast<int>(item->GetValueType())})) continue;
                     break;
                 case Item::Types::AGREEMENTS: {
-                    if (std::any_of(terms.begin(), terms.end(), [&](const auto& term) {
+                    if (std::find_if(deal.GetItems().begin(), deal.GetItems().end(),
+                        // Linux XP2 RVA 0x206aaf0
+                        [&item](const DealItem& term) {
                             return static_cast<unsigned>(term->GetValueType()) ==
                                        static_cast<unsigned>(item->GetValueType()) &&
                                    term->GetFromPlayer() == item->GetFromPlayer();
-                        })) continue;
-                    if (item->IsBidirectional() && std::any_of(terms.begin(), terms.end(), [&](const auto& term) {
+                        }) != deal.GetItems().end()) continue;
+                    if (item->IsBidirectional() && std::find_if(deal.GetItems().begin(), deal.GetItems().end(),
+                        // Linux XP2 RVA 0x206ab50
+                        [&item](const DealItem& term) {
                             return static_cast<unsigned>(term->GetValueType()) ==
                                        static_cast<unsigned>(item->GetValueType()) &&
                                    term->GetToPlayer() == item->GetFromPlayer();
-                        })) continue;
+                        }) != deal.GetItems().end()) continue;
                     const auto agreement = static_cast<const Item::Agreements&>(*item).GetAgreementType();
                     if (ConvertDealActionToDiplomaticAction(static_cast<Item::ActionTypes>(agreement)) ==
                         DiplomaticActions{-1}) continue;
@@ -2481,11 +2499,13 @@ bool Diplomatic::CanBuildDeal(
             }
             const auto balance = (initial + received).AsInt();
             const auto cash = m_pPlayer->GetTreasury().GetGoldBalance().AsInt();
+            // Linux XP2 RVA 0x206ad10
             const auto prefer = [limit = initial + received](const DealItemEval& a, const DealItemEval& b) {
                 if ((a.DealItemValue > limit) != (b.DealItemValue > limit))
                     return a.DealItemValue <= limit;
                 return a > b;
             };
+            // Linux XP2 RVA 0x206acf0
             const auto weight = [](const DealItemEval& item) { return item.DealItemValue.AsInt(); };
             const auto end = bounded_knapsack(outgoing.begin(), outgoing.end(),
                 static_cast<unsigned>(balance + std::min(100, cash >> 1)), prefer, weight);
