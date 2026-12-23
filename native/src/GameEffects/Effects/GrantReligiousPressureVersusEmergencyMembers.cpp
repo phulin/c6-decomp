@@ -1,4 +1,5 @@
 #include "FixedPointT.inl"
+#include "RecycledIDContainer.inl"
 #include "GameEffects/Effects/GrantReligiousPressureVersusEmergencyMembers.hpp"
 #include "GameCore/City/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -8,15 +9,15 @@
 #include "GameCore/Definition/UnitPromotionClass.hpp"
 #include "GameCore/Definition/Utility.hpp"
 #include "GameCore/Definition/Yield.hpp"
-#include "GameCore/Emergency/Instance.hpp"
+#include "GameCore/Emergency/Instance.inl"
 #include "GameCore/Emergency/Manager.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/Religion.hpp"
 #include "GameCore/Map/IInstance.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Player/Cities.hpp"
-#include "GameCore/Player/Instance.hpp"
-#include "GameCore/Player/Manager.hpp"
+#include "GameCore/Player/Instance.inl"
+#include "GameCore/Player/Manager.inl"
 #include "GameCore/Player/Religion.hpp"
 #include "GameCore/Player/Techs.hpp"
 #include "GameCore/Player/Units.hpp"
@@ -57,29 +58,28 @@ bool GrantReligiousPressureVersusEmergencyMembers::Apply(GameEffects::CityRefere
     auto & emergencyManager = GameCore::Emergency::Manager::Edit();
     GameEffects::ModifierObjectReferenceList modifierObjects;
     auto * emergencyInterface = m_Owner->QueryInterface<GameEffects::IEmergencyInterface>();
-    GameCore::Context::Globals::GetPlayer(object->GetOwner());
+    auto & player = GameCore::Context::Globals::GetPlayer(object->GetOwner());
+    static_cast<void>(player);
 
     if (!emergencyInterface) return true;
 
-    auto * emergency = emergencyManager.EditEmergency(emergencyInterface->GetEmergency());
+    const auto & emergencyRef = emergencyInterface->GetEmergency();
+    auto * emergency = emergencyManager.EditEmergency(emergencyRef);
     if (!emergency) return true;
 
-    const auto target = emergency->GetTarget();
-    const auto religion = GameCore::Context::Globals::GetPlayer(target)
+    const auto religion = GameCore::Context::Globals::GetPlayer(emergency->GetTarget())
         .GetReligion().GetReligionTypeCreated();
     if (religion == GameCore::ReligionTypes::NO_RELIGION) return false;
 
     ::Types::Vector<GameCore::ReligionTypes, ::Types::LinearAlloc::Default<1, 0> > memberReligions;
-    auto member = emergency->GetMemberPlayers();
-    for (; member != emergency->GetMemberPlayersEnd(); ++member) {
+    for (auto member = emergency->GetMemberPlayers(); member != emergency->GetMemberPlayersEnd(); ++member) {
         memberReligions.push_back(GameCore::Context::Globals::GetPlayer(*member)
             .GetReligion().GetReligionTypeCreated());
     }
 
     for (auto * pkLoopPlayer : GameCore::Player::Manager::GetInstance().GetWasEverAlive()) {
         auto & kPlayerCities = pkLoopPlayer->EditCities();
-        auto city = kPlayerCities.Begin();
-        for (; city != kPlayerCities.End(); ++city) {
+        for (auto city = kPlayerCities.Begin(); city != kPlayerCities.End(); ++city) {
             if (GameCore::Context::Globals::GetMap()->GetPlotDistance(
                     city->GetLocation(), object->GetLocation()) <= m_Range) {
                 city->EditReligion().AddReligiousPressure(

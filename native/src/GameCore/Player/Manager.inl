@@ -23,4 +23,7 @@ inline const GameCore::Player::List & Manager::GetAliveMajors() const {
     return m_aAliveMajorCivs;
 }
 
+// Linux XP2 RVA 0x24273f0
+inline const GameCore::Player::List & Manager::GetWasEverAlive() const { return m_aWasEverAlivePlayers; }
+
 } // namespace GameCore::Player
