@@ -1,3 +1,4 @@
+#include "GameCore/Player/ComponentID.inl"
 #include "Types/Vector.inl"
 #include "GameCore/Map/Player/Visibility/Manager.hpp"
 #include "GameCore/Player/Instance.hpp"
@@ -663,127 +664,171 @@ static void PropagateVisibilityChanges(GameCore::PlayerTypes ePlayer, int iPlotI
                                 VisibilityMask eVisibilityMask, bool bFirstReveal,
                                 int iSourceCenter, int iSightRange,
                                 GameCore::Player::ComponentID kOperator) {
-    const GameCore::Map::IInstance & kMap = GameCore::Map::GetInstance();
-    const GameCore::Map::Plot::Instance * pkPlot = kMap.GetPlot(iPlotIndex);
-    const GameCore::PlotCoord kLocation = pkPlot->GetLocation();
+    const GameCore::Map::Instance * pkMap = GameCore::Context::Globals::GetMap();
+    const GameCore::Map::Plot::Instance * pRevealedPlot =
+        GameCore::Context::Globals::GetMap()->GetPlot(iPlotIndex);
+    const GameCore::PlotCoord & kPlotLocation = pRevealedPlot->GetLocation();
     constexpr uint uiPlotEvent = 0x827289e6;
     GameCore::Reporting::Event::BeginBlock(uiPlotEvent);
-    const auto sendFull = [&](uint uiEvent, GameCore::RevealedState eState) {
-        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(uiEvent),
-            GameCore::Reporting::Value(0x8c468e3c, kLocation),
-            GameCore::Reporting::Value(0xd6fcf3e4, static_cast<int>(eState)),
+    if (eVisibilityMask & VISIBILITY_MASK_PLOT) {
+        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(uiPlotEvent),
+            GameCore::Reporting::Value(0x8c468e3c, kPlotLocation),
+            GameCore::Reporting::Value(0xd6fcf3e4, static_cast<int>(eVisState)),
             GameCore::Reporting::Value(0xa1fbc372, iSourceCenter),
             GameCore::Reporting::Value(0x38f292c8, iSightRange),
             GameCore::Reporting::Value(0x5b55a347, kOperator),
             GameCore::Reporting::Value(0xf06a2af2, static_cast<int>(ePlayer)));
-    };
-    if (eVisibilityMask & VISIBILITY_MASK_PLOT) {
-        sendFull(uiPlotEvent, eVisState);
         if (GameCore::Game::Fallout::Manager::GetInstance().HasFallout(iPlotIndex)) {
-            const int iState = eVisState == GameCore::RevealedState::REVEALED_VISIBLE ? 2 : 0;
             GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x8cbda9f3),
-                GameCore::Reporting::Value(0x8c468e3c, kLocation),
-                GameCore::Reporting::Value(0xd6fcf3e4, iState),
+                GameCore::Reporting::Value(0x8c468e3c, kPlotLocation),
+                GameCore::Reporting::Value(0xd6fcf3e4,
+                    eVisState == GameCore::RevealedState::REVEALED_VISIBLE ? 2 : 0),
                 GameCore::Reporting::Value(0xf06a2af2, static_cast<int>(ePlayer)));
         }
     }
-    if ((eVisibilityMask & VISIBILITY_MASK_FEATURES) &&
-        pkPlot->GetFeatureType() != GameCore::FeatureTypes(-1)) {
-        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x878cd252),
-            GameCore::Reporting::Value(0x8c468e3c, kLocation),
-            GameCore::Reporting::Value(0xd6fcf3e4, static_cast<int>(eVisState)),
-            GameCore::Reporting::Value(0x5b55a347, kOperator),
-            GameCore::Reporting::Value(0xf06a2af2, static_cast<int>(ePlayer)));
-        if (eVisState != GameCore::RevealedState::NOT_REVEALED && bFirstReveal &&
-            pkPlot->IsNaturalWonder() &&
-            !GameCore::Context::Globals::GetPlayer(ePlayer).GetRevealedFeature(pkPlot->GetFeatureType())) {
-            GameCore::Unit::Placement::CompleteMovement(kOperator);
-            GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x36c9b2b4),
-                GameCore::Reporting::Value(0x8c468e3c, kLocation),
-                GameCore::Reporting::Value(0xd6fcf3e4, static_cast<int>(pkPlot->GetFeatureType())),
-                GameCore::Reporting::Value(0xa1fbc372, static_cast<int>(bFirstReveal)),
+    if (eVisibilityMask & VISIBILITY_MASK_FEATURES) {
+        if (pRevealedPlot->GetFeatureType() != GameCore::FeatureTypes(-1)) {
+            GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x878cd252),
+                GameCore::Reporting::Value(0x8c468e3c, kPlotLocation),
+                GameCore::Reporting::Value(0xd6fcf3e4, static_cast<int>(eVisState)),
                 GameCore::Reporting::Value(0x5b55a347, kOperator),
                 GameCore::Reporting::Value(0xf06a2af2, static_cast<int>(ePlayer)));
+            if (eVisState != GameCore::RevealedState::NOT_REVEALED && bFirstReveal &&
+                pRevealedPlot->IsNaturalWonder()) {
+                GameCore::Player::Instance & kOwner =
+                    GameCore::Context::Globals::GetPlayer(ePlayer);
+                if (!kOwner.GetRevealedFeature(pRevealedPlot->GetFeatureType())) {
+                    GameCore::Unit::Placement::CompleteMovement(kOperator);
+                    GameCore::Reporting::Event::Send(
+                        GameCore::Reporting::Event::Type(0x36c9b2b4),
+                        GameCore::Reporting::Value(0x8c468e3c, kPlotLocation),
+                        GameCore::Reporting::Value(0xd6fcf3e4,
+                            static_cast<int>(pRevealedPlot->GetFeatureType())),
+                        GameCore::Reporting::Value(0xa1fbc372,
+                            static_cast<int>(bFirstReveal)),
+                        GameCore::Reporting::Value(0x5b55a347, kOperator),
+                        GameCore::Reporting::Value(0xf06a2af2, static_cast<int>(ePlayer)));
+                }
+            }
         }
     }
-    if ((eVisibilityMask & VISIBILITY_MASK_RESOURCES) &&
-        Manager::GetInstance().GetRevealedResourceType(ePlayer, iPlotIndex) !=
-            GameCore::ResourceTypes(-1))
-        sendFull(0x9aea8529, eVisState);
+    if (eVisibilityMask & VISIBILITY_MASK_RESOURCES) {
+        if (GameCore::Context::Globals::GetPlayerVisibility().GetRevealedResourceType(
+                ePlayer, iPlotIndex) != GameCore::ResourceTypes(-1))
+            GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x9aea8529),
+                GameCore::Reporting::Value(0x8c468e3c, kPlotLocation),
+                GameCore::Reporting::Value(0xd6fcf3e4, static_cast<int>(eVisState)),
+                GameCore::Reporting::Value(0xa1fbc372, iSourceCenter),
+                GameCore::Reporting::Value(0x38f292c8, iSightRange),
+                GameCore::Reporting::Value(0x5b55a347, kOperator),
+                GameCore::Reporting::Value(0xf06a2af2, static_cast<int>(ePlayer)));
+    }
     if (eVisibilityMask & VISIBILITY_MASK_IMPROVEMENTS) {
-        if (pkPlot->GetImprovementType() != GameCore::ImprovementTypes(-1))
-            sendFull(0xf391d7b3, eVisState);
-        if (pkPlot->GetRouteType() != GameCore::RouteTypes(-1))
-            sendFull(0x33d8725a, eVisState);
+        if (pRevealedPlot->GetImprovementType() != GameCore::ImprovementTypes(-1))
+            GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xf391d7b3),
+                GameCore::Reporting::Value(0x8c468e3c, kPlotLocation),
+                GameCore::Reporting::Value(0xd6fcf3e4, static_cast<int>(eVisState)),
+                GameCore::Reporting::Value(0xa1fbc372, iSourceCenter),
+                GameCore::Reporting::Value(0x38f292c8, iSightRange),
+                GameCore::Reporting::Value(0x5b55a347, kOperator),
+                GameCore::Reporting::Value(0xf06a2af2, static_cast<int>(ePlayer)));
+        if (pRevealedPlot->GetRouteType() != GameCore::RouteTypes(-1))
+            GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x33d8725a),
+                GameCore::Reporting::Value(0x8c468e3c, kPlotLocation),
+                GameCore::Reporting::Value(0xd6fcf3e4, static_cast<int>(eVisState)),
+                GameCore::Reporting::Value(0xa1fbc372, iSourceCenter),
+                GameCore::Reporting::Value(0x38f292c8, iSightRange),
+                GameCore::Reporting::Value(0x5b55a347, kOperator),
+                GameCore::Reporting::Value(0xf06a2af2, static_cast<int>(ePlayer)));
         const GameCore::Game::ParkData * pkPark =
-            GameCore::Game::NationalParks::Get().GetAtLocation(kLocation);
+            GameCore::Game::NationalParks::Get().GetAtLocation(kPlotLocation);
         if (pkPark)
             GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xd5243371),
-                GameCore::Reporting::Value(0x8c468e3c, kLocation),
+                GameCore::Reporting::Value(0x8c468e3c, kPlotLocation),
                 GameCore::Reporting::Value(0xd6fcf3e4, static_cast<int>(eVisState)),
                 GameCore::Reporting::Value(0x23739f42, pkPark->GetID()),
                 GameCore::Reporting::Value(0x5b55a347, kOperator),
                 GameCore::Reporting::Value(0xf06a2af2, static_cast<int>(ePlayer)));
     }
-    if ((eVisibilityMask & VISIBILITY_MASK_DISTRICTS) &&
-        pkPlot->GetCityAttributes().GetDistrictType() != GameCore::DistrictTypes(-1)) {
-        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x28d6ebbe),
-            GameCore::Reporting::Value(0x23739f42,
-                pkPlot->GetCityAttributes().GetDistrict()),
-            GameCore::Reporting::Value(0xd6fcf3e4, static_cast<int>(eVisState)),
-            GameCore::Reporting::Value(0x5b55a347, kOperator),
-            GameCore::Reporting::Value(0xf06a2af2, static_cast<int>(ePlayer)));
-    }
-    if (eVisibilityMask & VISIBILITY_MASK_BUILDINGS) {
-        const GameCore::City::Instance * pkCity =
-            GameCore::Context::Globals::EditMap()->GetCityPlots().GetPurchasedByCity(kLocation);
-        if (pkCity) {
-            const auto sendBuilding = [&](int iBuilding) {
-                GameCore::Reporting::Event::Send(
-                    GameCore::Reporting::Event::Type(0x037a1bee),
-                    GameCore::Reporting::Value(0x8c468e3c, kLocation),
-                    GameCore::Reporting::Value(0xd6fcf3e4, static_cast<int>(eVisState)),
-                    GameCore::Reporting::Value(0x23739f42, iBuilding),
-                    GameCore::Reporting::Value(0x5b55a347, kOperator),
-                    GameCore::Reporting::Value(0xf06a2af2, static_cast<int>(ePlayer)));
-            };
-            GameCore::City::BuildingTypeArray buildings;
-            pkCity->GetBuildings().GetBuildingsAtLocation(iPlotIndex, buildings);
-            for (auto it = buildings.begin(); it != buildings.end(); ++it)
-                sendBuilding(static_cast<int>(*it));
-            GameCore::City::BuildingTypeArray constructions;
-            pkCity->GetBuildQueue().GetConstructionsAtLocation(iPlotIndex, constructions);
-            for (auto it = constructions.begin(); it != constructions.end(); ++it)
-                sendBuilding(static_cast<int>(*it));
+    if (eVisibilityMask & VISIBILITY_MASK_DISTRICTS) {
+        if (pRevealedPlot->GetCityAttributes().GetDistrictType() !=
+            GameCore::DistrictTypes(-1)) {
+            const GameCore::Player::ComponentID kDistrict =
+                GameCore::Context::Globals::GetMap()->GetCities().GetDistrict(kPlotLocation);
+            GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x28d6ebbe),
+                GameCore::Reporting::Value(0xf343dc5a, kDistrict),
+                GameCore::Reporting::Value(0xd6fcf3e4, static_cast<int>(eVisState)),
+                GameCore::Reporting::Value(0x5b55a347, kOperator),
+                GameCore::Reporting::Value(0xf06a2af2, static_cast<int>(ePlayer)));
         }
     }
-    if ((eVisibilityMask & VISIBILITY_MASK_CITIES) && pkPlot->IsCity()) {
-        const GameCore::Player::ComponentID kCityID = kMap.GetCities().GetCity(kLocation);
-        GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x1d355e83),
-            GameCore::Reporting::Value(0x23739f42, kCityID),
-            GameCore::Reporting::Value(0xd6fcf3e4, static_cast<int>(eVisState)),
-            GameCore::Reporting::Value(0x5b55a347, kOperator),
-            GameCore::Reporting::Value(0xf06a2af2, static_cast<int>(ePlayer)));
-    }
-    if (eVisibilityMask & VISIBILITY_MASK_UNITS) {
-        const Instance & kVisibility = Manager::GetInstance().GetVisibility(ePlayer);
-        const GameCore::Map::UnitContainer & kMapUnits = kMap.GetUnits();
-        for (int iLayerIndex = 0; iLayerIndex < kMapUnits.GetLayerCount(); ++iLayerIndex) {
-            const GameCore::Map::ComponentIDFixedVector & kPlotUnits =
-                kMapUnits.GetUnits(kLocation, kMapUnits.GetLayerIndexID(iLayerIndex));
-            const GameCore::Map::ComponentIDFixedVector kSnapshot(kPlotUnits);
-            for (auto it = kSnapshot.begin(); it != kSnapshot.end(); ++it) {
-                const GameCore::Player::ComponentID kUnitID(*it);
-                const GameCore::Unit::Instance * pkUnit = GameCore::Unit::CManager::GetUnit(kUnitID);
-                if (!pkUnit) continue;
-                GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0xc1300ee7),
-                    GameCore::Reporting::Value(0xf0548bb7, kUnitID),
-                    GameCore::Reporting::Value(0xd6fcf3e4,
-                        static_cast<int>(kVisibility.GetRevealedState(pkUnit))),
+    if (eVisibilityMask & VISIBILITY_MASK_BUILDINGS) {
+        const GameCore::City::Instance * purchaseCity =
+            GameCore::Context::Globals::GetMap()->GetCityPlots().GetPurchasedByCity(
+                kPlotLocation);
+        if (purchaseCity) {
+            GameCore::City::BuildingTypeArray kBuildings;
+            purchaseCity->GetBuildings().GetBuildingsAtLocation(iPlotIndex, kBuildings);
+            for (uint iBuilding = 0;
+                 iBuilding < purchaseCity->GetBuildings().GetNumBuildingsAtLocation(iPlotIndex);
+                 ++iBuilding)
+                GameCore::Reporting::Event::Send(
+                    GameCore::Reporting::Event::Type(
+                        0x037a1bee, static_cast<uint>(kBuildings.at(iBuilding))),
+                    GameCore::Reporting::Value(0x8c468e3c, kPlotLocation),
+                    GameCore::Reporting::Value(0xd6fcf3e4, static_cast<int>(eVisState)),
                     GameCore::Reporting::Value(0xa1fbc372, iSourceCenter),
                     GameCore::Reporting::Value(0x38f292c8, iSightRange),
                     GameCore::Reporting::Value(0x5b55a347, kOperator),
                     GameCore::Reporting::Value(0xf06a2af2, static_cast<int>(ePlayer)));
+            const GameCore::City::BuildQueue & cityBuildQueue = purchaseCity->GetBuildQueue();
+            GameCore::City::BuildingTypeArray kConstructions;
+            cityBuildQueue.GetConstructionsAtLocation(iPlotIndex, kConstructions);
+            for (uint iBuilding = 0; iBuilding < kConstructions.size(); ++iBuilding)
+                GameCore::Reporting::Event::Send(
+                    GameCore::Reporting::Event::Type(
+                        0x037a1bee, static_cast<uint>(kConstructions.at(iBuilding))),
+                    GameCore::Reporting::Value(0x8c468e3c, kPlotLocation),
+                    GameCore::Reporting::Value(0xd6fcf3e4, static_cast<int>(eVisState)),
+                    GameCore::Reporting::Value(0xa1fbc372, iSourceCenter),
+                    GameCore::Reporting::Value(0x38f292c8, iSightRange),
+                    GameCore::Reporting::Value(0x5b55a347, kOperator),
+                    GameCore::Reporting::Value(0xf06a2af2, static_cast<int>(ePlayer)));
+        }
+    }
+    if (eVisibilityMask & VISIBILITY_MASK_CITIES) {
+        if (pRevealedPlot->IsCity()) {
+            const GameCore::Player::ComponentID kCity =
+                GameCore::Context::Globals::GetMap()->GetCities().GetCity(kPlotLocation);
+            GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type(0x1d355e83),
+                GameCore::Reporting::Value(0x23739f42, kCity),
+                GameCore::Reporting::Value(0xd6fcf3e4, static_cast<int>(eVisState)),
+                GameCore::Reporting::Value(0x5b55a347, kOperator),
+                GameCore::Reporting::Value(0xf06a2af2, static_cast<int>(ePlayer)));
+        }
+    }
+    if (eVisibilityMask & VISIBILITY_MASK_UNITS) {
+        const GameCore::Map::Player::Visibility::Instance & playerVisibility =
+            GameCore::Context::Globals::GetPlayerVisibility(ePlayer);
+        const GameCore::Map::UnitContainer & kMapUnits =
+            GameCore::Context::Globals::GetMap()->GetUnits();
+        for (int iLayerIndex = 0; iLayerIndex < kMapUnits.GetLayerCount(); ++iLayerIndex) {
+            const GameCore::Map::ComponentIDFixedVector vecUnits =
+                kMapUnits.GetUnitsByIndex(kPlotLocation, iLayerIndex);
+            for (auto itr = vecUnits.begin(); itr != vecUnits.end(); ++itr) {
+                const GameCore::Player::ComponentID kUnitID(&*itr);
+                const GameCore::Unit::Instance * pUnit =
+                    GameCore::Unit::CManager::GetUnit(kUnitID);
+                if (pUnit)
+                    GameCore::Reporting::Event::Send(
+                        GameCore::Reporting::Event::Type(0xc1300ee7),
+                        GameCore::Reporting::Value(0xf0548bb7, kUnitID),
+                        GameCore::Reporting::Value(0xd6fcf3e4,
+                            static_cast<int>(playerVisibility.GetRevealedState(pUnit))),
+                        GameCore::Reporting::Value(0xa1fbc372, iSourceCenter),
+                        GameCore::Reporting::Value(0x38f292c8, iSightRange),
+                        GameCore::Reporting::Value(0x5b55a347, kOperator),
+                        GameCore::Reporting::Value(0xf06a2af2, static_cast<int>(ePlayer)));
             }
         }
     }
