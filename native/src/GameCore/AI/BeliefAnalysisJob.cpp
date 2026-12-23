@@ -16,6 +16,6 @@ void BeliefAnalysisJob::Initialize(::Types::Vector<GameCore::AI::BeliefAnalysis,
 namespace GameCore::AI {
 
 // Linux XP2 RVA 0x21723e0
-BeliefAnalysisJob::BeliefAnalysisJob() = default;
+BeliefAnalysisJob::BeliefAnalysisJob() : m_evaluations(nullptr), m_isUpdated(false) {}
 
 } // namespace GameCore::AI
