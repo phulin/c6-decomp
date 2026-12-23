@@ -35,16 +35,13 @@ int DiplomaticRelations::GetSymmetricDealGameTurn(
     const ::Types::Vector<DiplomaticRelationship<T>, ::Types::LinearAlloc::Default<1, 0> > & vector) const {
     const int count = m_maxNumPlayers.get();
     const int symmetricDealCount = (count * (count - 1)) >> 1;
-    if (Player::Manager::GetInstance().IsValid(playerA) &&
-        Player::Manager::GetInstance().IsValid(playerB)) {
-        const int a = int(playerA);
-        const int b = int(playerB);
-        if (a < b)
-            return vector[symmetricDealCount - ((b * (b + 1)) >> 1) + a].GameTurn;
-        else
-            return vector[symmetricDealCount - ((a * (a + 1)) >> 1) + b].GameTurn;
-    }
-    return -1;
+    const int a = int(playerA);
+    const int b = int(playerB);
+    if (!Player::Manager::GetInstance().IsValid(playerA) ||
+        !Player::Manager::GetInstance().IsValid(playerB)) return -1;
+    if (a < b)
+        return vector[symmetricDealCount - ((b * (b + 1)) >> 1) + a].GameTurn;
+    return vector[symmetricDealCount - ((a * (a + 1)) >> 1) + b].GameTurn;
 }
 
 // Linux XP2 RVA 0x29886e0
