@@ -129,9 +129,8 @@ bool Manager::GetFalloutPreventsWork(int iPlotID) const {
 // Linux XP2 RVA 0x29a8d40
 bool Manager::HasFallout(int iPlotID) const {
     if (iPlotID < 0 || iPlotID >= static_cast<int>(m_Plots.get().size())) return false;
-    bool hasFallout = true;
-    if (m_Plots.get()[iPlotID].iTurnsRemaining <= 0) hasFallout = false;
-    return hasFallout;
+    if (m_Plots.get()[iPlotID].iTurnsRemaining > 0) return true;
+    return false;
 }
 
 // Linux XP2 RVA 0x29a8d80
@@ -485,10 +484,11 @@ void Manager::TriggerNuclearAccident(PossibleEvent& kEvent, HistoricalEvent& kTh
             const auto* pBuildingInfo = Definitions::GetBuildingDefinitions().Find(buildingInfo->GetBuildingTypeHash());
             if (!pBuildingInfo) continue;
             const BuildingTypes eReactor = static_cast<BuildingTypes>(pBuildingInfo->GetCollectionIndex());
-            if (eReactor == BuildingTypes::NO_BUILDING) continue;
-            if (pkPlot->GetDistrictType() != DistrictTypes::NO_DISTRICT && !pkPlot->IsCity()) {
-                if (auto* city = City::CManager::EditCity(pkPlot->GetCityAttributes().GetOwningCity()))
-                    city->EditBuildings().SetPillaged(eReactor, true, false, PlayerTypes::NO_PLAYER);
+            if (eReactor != BuildingTypes::NO_BUILDING) {
+                if (pkPlot->GetDistrictType() != DistrictTypes::NO_DISTRICT && !pkPlot->IsCity()) {
+                    if (auto* city = City::CManager::EditCity(pkPlot->GetCityAttributes().GetOwningCity()))
+                        city->EditBuildings().SetPillaged(eReactor, true, false, PlayerTypes::NO_PLAYER);
+                }
             }
             break;
         }

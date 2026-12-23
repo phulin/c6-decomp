@@ -384,7 +384,7 @@ GameCore::RandomEventTypes ClimateData::GetActiveDroughtTypeAtPlot(int iPlotInde
     GameCore::Game::Climate::PlotIndexVector kPlots;
     for (const GameCore::DroughtID kDroughtID : m_aActiveDroughts) {
         const GameCore::Game::Climate::Drought * pkDrought = GetDroughtByID(kDroughtID);
-        if (pkDrought) {
+        if (pkDrought && pkDrought->IsActive()) {
             GetDroughtPlots(*pkDrought, kPlots);
             if (eastl::find(kPlots.begin(), kPlots.end(), iPlotIndex) != kPlots.end())
                 return pkDrought->m_eDroughtType;
