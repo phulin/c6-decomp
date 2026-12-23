@@ -1,13 +1,17 @@
 #include "FixedPointT.inl"
+#include "GameCore/Context/Globals.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameEffects/Effects/DiplomacyAgendaEnvironment.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/Eras.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/TypeInfoArgument.hpp"
+
+#include <algorithm>
 
 // Linux XP2 RVA 0x2361f00
 bool GameEffects::Effects::DiplomacyAgendaEnvironment::SupportsRemove() const {
@@ -15,6 +19,42 @@ bool GameEffects::Effects::DiplomacyAgendaEnvironment::SupportsRemove() const {
 }
 
 namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x2361b20
+int DiplomacyAgendaEnvironment::CalculateScore(GameCore::PlayerTypes otherPlayer) const {
+    const GameCore::Configuration::Game::Instance * const pConfig =
+        GameCore::Context::Globals::GetConfiguration();
+    (void)pConfig;
+
+    const GameCore::EraTypes eMetEra = GetOwner()->GetDiplomacy().GetMetEra(otherPlayer);
+    int iErasPassed = 1;
+    if (static_cast<int>(eMetEra) != -1) {
+        const GameCore::EraTypes eCurrentEra = GetOwner()->GetEras().GetEra();
+        iErasPassed = std::max(0, static_cast<int>(eCurrentEra) - static_cast<int>(eMetEra)) + 1;
+    }
+
+    const int iRemovedCount =
+        GetOwner()->GetStats().GetMetOtherPlayerPlotFeatureRemovedCount(otherPlayer);
+    const unsigned iRemoved = static_cast<unsigned>(iRemovedCount) * m_iPlotFeatureRemovedValue;
+    const unsigned iAllowance = static_cast<unsigned>(iErasPassed) * m_iScoreAllowancePerEra;
+    unsigned iScore = iAllowance - iRemoved;
+    iScore = static_cast<unsigned>(std::min(0, static_cast<int>(iScore)));
+    iScore += static_cast<unsigned>(
+        GetOwner()->GetStats().GetMetOtherPlayerParkConstructedCount(otherPlayer))
+        * m_iNationalParkConstructedValue;
+    iScore += static_cast<unsigned>(
+        GetOwner()->GetStats().GetMetOtherPlayerPlacedForestCount(otherPlayer))
+        * m_iForestPlacedValue;
+
+    const int iScoreAsInt = static_cast<int>(iScore);
+    const int iMaxMagnitude = m_iMaxDiploMagnitude;
+    const int iMinMagnitude = -iMaxMagnitude;
+    const int iAfterMinimum = iScoreAsInt >= iMinMagnitude ? iScoreAsInt : iMinMagnitude;
+    const int iClampedScore = iAfterMinimum > iMaxMagnitude ? iMaxMagnitude : iAfterMinimum;
+    if (iClampedScore > m_iHighScoreThreshold) return iClampedScore;
+    if (iClampedScore >= m_iLowScoreThreshold) return 0;
+    return iClampedScore;
+}
 
 // Linux XP2 RVA 0x2361b00
 const char * DiplomacyAgendaEnvironment::GetTypeName() { return "EFFECT_DIPLOMACY_AGENDA_ENVIRONMENT"; }
